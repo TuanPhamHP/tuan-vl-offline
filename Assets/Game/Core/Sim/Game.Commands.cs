@@ -1,0 +1,198 @@
+// Port của src/sim/game.ts, phần lệnh công khai (người chơi và bot dùng chung) và thử võ công.
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using LacKiem.Core;
+using LacKiem.Data;
+
+namespace LacKiem.Sim
+{
+    public partial class Game
+    {
+        /* ================= Lệnh: người chơi và bot dùng chung ================= */
+        public bool MoveTo(double x, double y)
+        {
+            if (Dead) return false; Order = null; Channel = null; NpcGoal = null;
+            var path = PathFind.FindPath(Map, new Pt(Player.X, Player.Y), new Pt(x, y)); Player.Path = path; return path.Count > 0;
+        }
+        static readonly double[] NUDGE_K = { 0.9, 0.5 };
+        static double JsSign(double x) => double.IsNaN(x) ? double.NaN : x > 0 ? 1 : x < 0 ? -1 : x;
+        /** Đi thẳng theo hướng (WASD) */
+        public void Nudge(double dx, double dy)
+        {
+            var p = Player; if (Dead) return; Order = null; Channel = null; NpcGoal = null; double l = JsMath.Hypot(dx, dy); if (!Tr(l)) return;
+            foreach (var k in NUDGE_K) { var t = new Pt(p.X + dx / l * k, p.Y + dy / l * k); if (!Blocked(t.X, t.Y)) { p.Path = new List<Pt> { t }; return; } }
+            var tx = new Pt(p.X + JsSign(dx) * 0.4, p.Y); var ty = new Pt(p.X, p.Y + JsSign(dy) * 0.4);
+            if (Tr(dx) && !Blocked(tx.X, tx.Y)) p.Path = new List<Pt> { tx }; else if (Tr(dy) && !Blocked(ty.X, ty.Y)) p.Path = new List<Pt> { ty };
+        }
+        /** Tung chiêu quanh thân (nova, buff, hồi máu, triệu hồi). Đang dở đòn thì xếp hàng. */
+        public void Use(string id) { if (Dead || CanCast(id) != "ok") return; Channel = null; if (Player.State == "cast") Queued = id; else Cast(id); }
+        public void Stop() { Player.Path = new List<Pt>(); Order = null; Queued = null; NpcGoal = null; }
+        public void Attack(double target, string skill = null, bool repeat = true) { if (Dead) return; Channel = null; NpcGoal = null; Order = new Order { Target = target, Skill = skill ?? Skills.SectSkills(C.Sect)[0].Id, Repeat = repeat }; }
+        public void GoNpc(string id) { var n = NpcById(id); if (!Town || Dead) return; MoveTo(n.X, n.Y); NpcGoal = id; }
+        /// <summary>role: NpcDef.Role</summary>
+        public bool Near(string role)
+        {
+            if (!Town) return false;
+            foreach (var n in World.NPCS) if (n.Role == role && Dist(n.X, n.Y, Player.X, Player.Y) < 2.6) return true;
+            return false;
+        }
+        public Actor NearestMob(double max = 9)
+        {
+            double b = max; Actor r = null;
+            foreach (var m in Mobs) if (m.Hp > 0 && m.Returning != true) { double d = Dist(m.X, m.Y, Player.X, Player.Y) - (Tr(m.Target) ? 2 : 0); if (d < b) { b = d; r = m; } }
+            return r;
+        }
+
+        /**
+         * Uống thuốc. Không chỉ định phẩm cấp thì tự chọn bình nhỏ nhất đủ bù lượng đã mất (potPick).
+         * Thường, Tốt hồi lượng cố định; từ Hiếm hồi theo phần trăm lượng tối đa và có thêm phần hồi dần, từ Cực phẩm giải trạng thái xấu, Tiên phẩm có tác dụng thêm (POTS trong economy.ts).
+         */
+        /// <summary>k: PotKind ('hp' | 'mp')</summary>
+        public bool UsePot(string k, int? tier = null)
+        {
+            var c = C; var p = Player; bool hp = k == "hp"; if (Dead || (hp ? HpCd : MpCd) > 0) return false;
+            double max = hp ? p.St.HpMax : p.St.MpMax, cur = hp ? p.Hp : p.Mp; if (cur >= max) return false;
+            var row = c.Pots[k]; IReadOnlyList<double> ro = row;
+            int t = tier.HasValue ? (tier.Value >= 0 && tier.Value < ro.Count && row[tier.Value] > 0 ? tier.Value : -1) : Economy.PotPick(ro, max - cur, k, max); if (t < 0) return false;
+            var d = Economy.POTS[k][t]; var a = Economy.PotAmount(d, max); row[t]--;
+            if (hp) { HpCd = HpCdMax = d.Cd; HealPlayer(a.Now); } else { MpCd = MpCdMax = d.Cd; p.Mp = Math.Min(max, p.Mp + a.Now); }
+            if (d.Cleanse == true && p.Buffs.Exists(b => !b.Good)) p.Buffs = p.Buffs.FindAll(b => b.Good);
+            if (Tr(a.Hot) || Tr(d.Dr) || Tr(d.Haste))
+                AddBuff(p, new Buff { Id = "thuoc-" + k, Name = d.Name, T = Economy.POT_HOT, Dur = Economy.POT_HOT, Good = true, HpRegenP = hp ? a.Hot / Economy.POT_HOT / max : (double?)null, MpRegenP = hp ? (double?)null : a.Hot / Economy.POT_HOT / max, Dr = d.Dr, Haste = d.Haste, Color = hp ? "#ff7a6a" : "#7ab8ff" });
+            Rev++; return true;
+        }
+        public bool CanTravel(string id) => World.MAP[id].Town == true || C.Lvl >= World.MAP[id].Min - 2;
+        /** Phí thần hành: chỉ tính khi nhảy thẳng từ bãi này sang bãi khác */
+        public double TravelFee(string id) => Town || World.MAP[id].Town == true ? 0 : Economy.TRAVEL_FEE;
+        public bool Travel(string id)
+        {
+            if (Dead || id == Map.Def.Id || !CanTravel(id)) return false;
+            double fee = TravelFee(id); if (C.Money < fee) return false;
+            C.Money -= fee; Stop(); Channel = new TravelChannel { Map = id, T = 2.2 }; Rev++; return true;
+        }
+        public void Revive(bool here)
+        {
+            if (!Dead) return; var c = C; double cost = ReviveCost();
+            if (here && c.Money >= cost) { c.Money -= cost; var p = Player; p.State = "idle"; p.Hp = p.St.HpMax * 0.6; p.Mp = p.St.MpMax * 0.6; Rev++; return; }
+            Player.Hp = 0; Enter("lacha"); Player.Hp = Player.St.HpMax;
+        }
+        /** Giá cố định, gấp đôi theo số lần chết trong ngày (GMT+7) */
+        public double ReviveCost() => Economy.ReviveCost(C.Daily.Deaths);
+
+        /** Đủ điều kiện trùng sinh: cấp, tiền, linh thạch thường, Lõi Luân Hồi. Xem docs/thiet-ke/vo-cong.md mục 3 */
+        public bool CanRebirth() { var c = C; var k = Economy.RebirthCost(c.Rebirth); return c.Lvl >= Economy.REBIRTH_LEVEL && c.Money >= k.Money && c.LsT >= k.LsT && c.Mats["loiLuanHoi"] >= k.Core; }
+        /** Trùng sinh: về cấp 10, tiềm năng trả lại theo công thức mới; giữ võ công, đồ, tiền, nhiệm vụ */
+        public bool Rebirth()
+        {
+            var c = C; if (Dead || !Near("rebirth") || !CanRebirth()) return false;
+            var k = Economy.RebirthCost(c.Rebirth); c.Money -= k.Money; c.LsT -= k.LsT; c.Mats["loiLuanHoi"] = c.Mats["loiLuanHoi"] - k.Core;
+            c.Rebirth++; c.Lvl = Economy.REBIRTH_START; c.Xp = 0; c.Attr = Chars.EmptyAttr(); c.AttrPts = Chars.TotalPotential(Economy.REBIRTH_START, c.Rebirth);
+            Refresh(); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax;
+            Emit(new RebirthEvent { N = c.Rebirth }); Log("Trùng sinh lần " + Js.Num(c.Rebirth) + ". Về cấp " + Js.Num(Economy.REBIRTH_START) + ", mỗi cấp nhận " + Js.Num(Attrs.PotPerLevel(c.Rebirth)) + " điểm tiềm năng.", "good");
+            Rev++; return true;
+        }
+        /** Bái sư được không: đang là Tân Thủ, đủ cấp, đúng giới tính phái nhận */
+        public bool CanJoin(string id) { var c = C; var sd = Skills.SECTS[id]; return id != "tanthu" && c.Sect == "tanthu" && c.Lvl >= Skills.SECT_JOIN_LVL && (string.IsNullOrEmpty(sd.Gender) || sd.Gender == c.Gender); }
+        /**
+         * Bái sư nhập môn ở Sứ giả các phái: đổi phái, bỏ chiêu Tân Thủ và hoàn điểm võ công, học chiêu đầu của phái,
+         * tẩy tiềm năng miễn phí một lần, nhận một vũ khí của phái.
+         */
+        public bool JoinSect(string id)
+        {
+            var c = C; if (Dead || !Near("sect") || !CanJoin(id)) return false;
+            double spent = 0; foreach (var kv in c.Skills) spent += Skills.SKILL[kv.Key]?.Sect == "tanthu" ? kv.Value : 0;
+            c.Sect = id; c.Skills = new JsMap<double> { [Skills.SectSkills(id)[0].Id] = 1 }; c.SkillPts += Math.Max(0, spent - 1);
+            c.Attr = Chars.EmptyAttr(); c.AttrPts = Chars.TotalPotential(c.Lvl, c.Rebirth);
+            if (c.Bag.Count < Chars.BAG_MAX) { var it = Items.MakeItem(Rng, c.NextId++, id, c.Lvl, 1, "weapon", wpnRng); c.Bag.Add(it); Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q }); }
+            foreach (var qid in c.Quests.Keys()) if (Qstep(qid)?.Kind == "sect") Advance(qid);
+            Player.Look = Chars.LookOf(c); Order = null; Queued = null; Refresh();
+            Emit(new SectEvent { Id = id }); Log("Bái sư nhập môn " + Skills.SECTS[id].Name + ". Tiềm năng được trả lại để cộng theo đường của phái.", "good");
+            return true;
+        }
+        /// <summary>k: AttrId</summary>
+        public void AddAttr(string k, double n = 1) { var c = C; n = Math.Min(n, c.AttrPts); if (n <= 0) return; c.Attr[k] += n; c.AttrPts -= n; Refresh(); }
+        public bool Learn(string id)
+        {
+            var c = C; var sd = Skills.SKILL[id]; double lv = c.Skills[id]; if (!Tr(c.SkillPts) || lv >= Skills.SKILL_MAX || c.Lvl < sd.Unlock + lv * 2 - (Tr(lv) ? 1 : 0)) return false;
+            c.Skills[id] = lv + 1; c.SkillPts--; Refresh(); return true;
+        }
+        public bool CanLearn(string id) { var c = C; double lv = c.Skills[id]; return c.SkillPts > 0 && lv < Skills.SKILL_MAX && c.Lvl >= Skills.SKILL[id].Unlock + lv * 2 - (Tr(lv) ? 1 : 0); }
+
+        public void Equip(Item it) { var c = C; int i = c.Bag.IndexOf(it); if (i < 0 || !Chars.CanEquip(c, it)) return; c.Bag.RemoveAt(i); var old = c.Equip[it.Slot]; if (old != null) c.Bag.Add(old); c.Equip[it.Slot] = it; Refresh(); Player.Look = Chars.LookOf(c); }
+        /// <summary>s: Slot</summary>
+        public void Unequip(string s) { var c = C; var it = c.Equip[s]; if (it == null || c.Bag.Count >= Chars.BAG_MAX) return; c.Equip.Delete(s); c.Bag.Add(it); Refresh(); Player.Look = Chars.LookOf(c); }
+        /** Sửa đầy độ bền ở thợ rèn */
+        public bool Repair(Item it)
+        {
+            var c = C; double k = Items.RepairCost(it); if (!Near("smith") || !Tr(k) || c.Money < k) return false;
+            bool broken = it.Dur <= 0; c.Money -= k; it.Dur = it.DurMax; if (broken) Refresh(); Rev++; return true;
+        }
+        public double RepairAll() { double n = 0; foreach (var it in C.Equip.Values()) if (it != null && Tr(Items.RepairCost(it)) && Repair(it)) n++; return n; }
+        public bool Sell(Item it) { int i = C.Bag.IndexOf(it); if (i < 0 || !Near("merchant")) return false; C.Bag.RemoveAt(i); C.Money += Items.SellPrice(it); Rev++; return true; }
+        /** Phân giải làm được ở mọi nơi để bot không phải chạy về quá nhiều */
+        public bool Dismantle(Item it) { int i = C.Bag.IndexOf(it); if (i < 0) return false; C.Bag.RemoveAt(i); C.Iron += Items.IronYield(it); Rev++; return true; }
+        /// <summary>'ok' | 'fail' | 'no'</summary>
+        public string Enhance(Item it)
+        {
+            var c = C; if (!Near("smith") || it.Plus >= Items.PLUS_MAX) return "no"; var e = Items.EnhanceCost(it); if (c.Money < e.Money || c.Iron < e.Iron) return "no";
+            c.Money -= e.Money; c.Iron -= e.Iron; bool ok = Rng.Chance(e.Rate); if (ok) it.Plus++; else if (it.Plus >= 6) it.Plus--;
+            Emit(new EnhanceEvent { Ok = ok, Plus = it.Plus }); Log(ok ? Items.ItemName(it) + " lên +" + Js.Num(it.Plus) + "." : "Cường hóa " + Items.ItemName(it) + " thất bại, còn +" + Js.Num(it.Plus) + ".", ok ? "good" : "bad"); Refresh(); return ok ? "ok" : "fail";
+        }
+        /** Đổi tiền thường lấy linh thạch khóa ở chỗ thương nhân, giá rất cao */
+        public double BuyStone(double n)
+        {
+            var c = C; if (!Near("merchant")) return 0; n = Math.Min(n, Math.Floor(c.Money / Economy.LSK_PRICE)); if (n <= 0) return 0;
+            c.Money -= n * Economy.LSK_PRICE; c.LsK += n; Rev++; return n;
+        }
+        /** Mua n bình phẩm cấp t ở Dược sư; trả về số bình mua được */
+        public double BuyPot(string k, double n, int t)
+        {
+            var c = C; var P = Economy.POTS[k]; var d = P != null && t >= 0 && t < P.Length ? P[t] : null; if (d == null || !Near("doctor")) return 0; n = Math.Min(Math.Min(n, Math.Floor(c.Money / d.Price)), 999); if (n <= 0) return 0;
+            c.Money -= n * d.Price; c.Pots[k][t] += n; Rev++; return n;
+        }
+
+        /* ---------------- Thử võ công (mở từ Cài đặt, không lưu) ---------------- */
+        /** Bản chụp nhân vật lúc bắt đầu thử; null khi không thử. App không ghi save khi đang thử */
+        // Bản web giữ chuỗi JSON.stringify(c); ở đây giữ bản sao sâu (Json.DeepClone), cùng ý nghĩa
+        public Char Testing = null;
+        /** Thử mọi chiêu của một phái: cấp ít nhất 60, mọi chiêu tầng tối đa, không tốn nội lực, không hồi chiêu; gọi hình nhân nếu chưa có */
+        public void StartTest(string sect)
+        {
+            var c = C; if (Dead) return;
+            if (Testing == null) Testing = global::LacKiem.Save.Json.DeepClone(c);
+            c.Sect = sect; c.Lvl = Math.Max(Testing.Lvl, 60);
+            var sk = new JsMap<double>(); foreach (var s in Skills.SectSkills(sect)) sk[s.Id] = Skills.SKILL_MAX; c.Skills = sk;
+            Cds = new JsMap<double>(); Player.Look = Chars.LookOf(c); Refresh(); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax;
+            if (!Mobs.Exists(m => m.Def?.Id == "honhan" && m.Hp > 0)) CallDummies();
+            Log("Thử võ công " + Skills.SECTS[sect].Name + ": mọi chiêu tầng " + Js.Num(Skills.SKILL_MAX) + ", không tốn nội lực, không hồi chiêu. Không lưu gì.", "good");
+            Emit(new SectEvent { Id = sect }); Rev++;
+        }
+        /** Bảy hình nhân trước mặt: một ở giữa, sáu xếp vòng quanh, để chiêu đánh lan trúng nhiều con */
+        public void CallDummies()
+        {
+            if (Testing == null) return; var p = Player; double cx = p.X + JsMath.Cos(p.Dir) * 4, cy = p.Y + JsMath.Sin(p.Dir) * 4;
+            for (int i = 0; i < 7; i++)
+            {
+                double a = ((double)i / 6) * Math.PI * 2, r = i != 0 ? 1.8 : 0; var q = PathFind.NearestFree(Map, new Pt(cx + JsMath.Cos(a) * r, cy + JsMath.Sin(a) * r)); if (q == null) continue;
+                MkMob(World.MOBS["honhan"], C.Lvl, q.X, q.Y, false);
+            }
+            Rev++;
+        }
+        /** Thoát thử: nhân vật trở lại đúng như lúc bắt đầu, về chỗ cũ */
+        public void EndTest()
+        {
+            if (Testing == null) return; var c0 = Testing; var c = C; Testing = null;
+            // for (const k of Object.keys(c)) delete c[k]; Object.assign(c, c0): chép mọi trường của bản chụp vào chính đối tượng c
+            AssignAll(c, c0);
+            Cds = new JsMap<double>(); Enter(c0.Map, new Pt(c0.X, c0.Y)); Refresh();
+            Log("Thoát thử võ công, nhân vật trở lại như cũ.", "info"); Emit(new SectEvent { Id = c0.Sect }); Rev++;
+        }
+        static void AssignAll(Char dst, Char src)
+        {
+            var t = typeof(Char);
+            foreach (var f in t.GetFields(BindingFlags.Public | BindingFlags.Instance)) if (!f.IsInitOnly) f.SetValue(dst, f.GetValue(src));
+            foreach (var pr in t.GetProperties(BindingFlags.Public | BindingFlags.Instance)) if (pr.CanRead && pr.CanWrite && pr.GetIndexParameters().Length == 0) pr.SetValue(dst, pr.GetValue(src));
+        }
+    }
+}

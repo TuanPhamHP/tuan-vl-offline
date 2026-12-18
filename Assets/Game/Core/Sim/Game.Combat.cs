@@ -1,0 +1,467 @@
+// Port của src/sim/game.ts, phần giữa: võ công, đòn đánh, sát thương, hạ quái và thưởng, nhặt đồ, quái, cổ trùng, đạn, vùng.
+using System;
+using System.Collections.Generic;
+using LacKiem.Core;
+using LacKiem.Data;
+
+namespace LacKiem.Sim
+{
+    public partial class Game
+    {
+        /* ---------------- Võ công ---------------- */
+        public double SkillLv(string id) => C.Skills[id];
+        /// <summary>'ok' | 'cd' | 'mp' | 'lock'</summary>
+        public string CanCast(string id)
+        {
+            var sd = Skills.SKILL[id]; if (!Tr(SkillLv(id))) return "lock";
+            if (Tr(Cds[id])) return "cd"; if (Player.Mp < sd.Mp) return "mp"; return "ok";
+        }
+        /** Thử tung chiêu ngay. 'far' nghĩa là phải lại gần hơn. */
+        /// <summary>'ok' | 'cd' | 'mp' | 'lock' | 'far' | 'busy'</summary>
+        public string Cast(string id, Actor t = null)
+        {
+            var p = Player; var sd = Skills.SKILL[id]; if (p.State == "cast" || p.State == "dead" || Channel != null) return "busy";
+            var r = CanCast(id); if (r != "ok") return r;
+            bool needT = sd.Kind != "buff" && sd.Kind != "heal" && sd.Kind != "summon" && sd.Kind != "nova";
+            if (needT && t == null) return "far";
+            if (t != null && sd.Kind != "buff" && sd.Kind != "heal" && sd.Kind != "summon")
+            {
+                double d = Dist(p.X, p.Y, t.X, t.Y) - t.R * 0.6; if (d > sd.Range || !ClearLine(p.X, p.Y, t.X, t.Y, 0.05)) return "far";
+                p.Dir = JsMath.Atan2(t.Y - p.Y, t.X - p.X);
+            }
+            p.Mp -= sd.Mp; if (Tr(sd.Cd)) Cds[id] = sd.Cd * (1 - p.St.Cdr);
+            p.State = "cast"; p.StateT = 0; p.CastDur = sd.Cast / (1 + Math.Min(Attrs.CAPS.Haste, p.St.Haste + Mod(p, ModK.Haste))); p.Path = new List<Pt>();
+            pend = new Pending { Sd = sd, Target = t?.Id ?? 0, X = t?.X ?? p.X, Y = t?.Y ?? p.Y, Fired = false };
+            Emit(new CastEvent { Skill = id, X = p.X, Y = p.Y }); return "ok";
+        }
+        /** Loại đòn của chiêu: chiêu không ghi thì theo phái */
+        string DmgOf(SkillDef sd) => sd?.Dmg ?? Skills.SECTS[C.Sect].Dmg;
+        /** Công lực theo loại đòn, có tính bùa tăng công */
+        double Atk(Actor a, string t) => (t == "noi" ? a.St.Matk : a.St.Patk) * (1 + Mod(a, ModK.AtkP));
+        /** Loại đòn và hệ của một đòn đánh, theo chiêu, theo quái, hoặc theo cổ trùng */
+        void SrcInfo(Actor src, SkillDef sd, out string t, out string e)
+        {
+            if (sd != null) { t = DmgOf(sd); e = sd.Elem; return; }
+            if (src.Def != null) { t = src.Def.Dmg ?? "ngoai"; e = src.Def.Elem; return; }
+            t = Skills.SECTS[C.Sect].Dmg; e = "moc";
+        }
+
+        void Resolve(Pending q)
+        {
+            var p = Player; var sd = q.Sd; double lv = SkillLv(sd.Id), co = Skills.SkillCoef(sd, lv); var t = MobAlive(q.Target);
+            double tx = t?.X ?? q.X, ty = t?.Y ?? q.Y;
+            void fx(double x, double y, double r) => Emit(new FxEvent { Fx = sd.Fx, X = x, Y = y, Dir = p.Dir, R = r, Color = sd.Color, Skill = sd.Id });
+            List<Actor> around(double x, double y, double r) => Mobs.FindAll(m => m.Hp > 0 && JsMath.Hypot(m.X - x, m.Y - y) < r + m.R);
+            switch (sd.Kind)
+            {
+                case "strike":
+                    {
+                        fx(p.X, p.Y, sd.Radius + 0.9);
+                        foreach (var m in around(p.X, p.Y, sd.Radius + 0.7))
+                        {
+                            double da = JsMath.Atan2(m.Y - p.Y, m.X - p.X) - p.Dir; da = JsMath.Atan2(JsMath.Sin(da), JsMath.Cos(da));
+                            if (m == t || Math.Abs(da) < 1.15) Hit(p, m, co, sd);
+                        }
+                        break;
+                    }
+                case "nova":
+                    fx(p.X, p.Y, sd.Radius);
+                    if (Tr(sd.Ticks)) Zones.Add(new Zone { Id = nid++, X = p.X, Y = p.Y, R = sd.Radius, T = 0, Dur = sd.Ticks.Value * sd.Every.Value, Every = sd.Every.Value, Next = 0, Owner = p.Id, Skill = sd, Coef = co, Fx = sd.Fx, Color = sd.Color, Friendly = true, Follow = p.Id });
+                    else foreach (var m in around(p.X, p.Y, sd.Radius)) Hit(p, m, co, sd);
+                    if (Tr(sd.Heal)) HealPlayer(Atk(p, DmgOf(sd)) * sd.Heal.Value * (1 + 0.08 * (lv - 1)));
+                    break;
+                case "bolt":
+                    {
+                        double n = sd.Count ?? 1, b = JsMath.Atan2(ty - p.Y, tx - p.X);
+                        for (int i = 0; i < n; i++)
+                        {
+                            double a = b + (n > 1 ? (i / (n - 1) - 0.5) * (sd.Spread ?? 0) : 0), v = 13;
+                            Projs.Add(new Projectile { Id = nid++, X = p.X, Y = p.Y, Vx = JsMath.Cos(a) * v, Vy = JsMath.Sin(a) * v, Left = sd.Range + 1.2, Owner = p.Id, Skill = sd, Coef = co, Pierce = sd.Pierce == true, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = sd.Radius });
+                        }
+                        break;
+                    }
+                case "blast":
+                    fx(tx, ty, sd.Radius);
+                    if (Tr(sd.Ticks)) Zones.Add(new Zone { Id = nid++, X = tx, Y = ty, R = sd.Radius, T = 0, Dur = sd.Ticks.Value * sd.Every.Value, Every = sd.Every.Value, Next = 0.1, Owner = p.Id, Skill = sd, Coef = co, Fx = sd.Fx, Color = sd.Color, Friendly = true });
+                    else foreach (var m in around(tx, ty, sd.Radius)) Hit(p, m, co, sd);
+                    break;
+                case "dash":
+                    {
+                        double d = JsMath.Hypot(tx - p.X, ty - p.Y), dd = Tr(d) ? d : 1, k = Math.Max(0, d - 1) / dd, npx = p.X + (tx - p.X) * k, npy = p.Y + (ty - p.Y) * k;
+                        if (!Blocked(npx, npy)) { p.X = npx; p.Y = npy; }
+                        fx(tx, ty, sd.Radius); foreach (var m in around(tx, ty, sd.Radius)) Hit(p, m, co, sd);
+                        break;
+                    }
+                case "buff":
+                    {
+                        fx(p.X, p.Y, 1); var b = sd.Buff;
+                        var nb = b.Clone();
+                        nb.Id = sd.Id; nb.Name = sd.Name; nb.T = b.Dur * (1 + 0.03 * (lv - 1)); nb.Color = sd.Color;
+                        nb.Shield = Tr(b.Shield) ? b.Shield.Value * Atk(p, DmgOf(sd)) * (1 + 0.1 * (lv - 1)) : (double?)null;
+                        nb.Dr = Tr(b.Dr) ? b.Dr.Value + 0.012 * (lv - 1) : (double?)null;
+                        AddBuff(p, nb);
+                        break;
+                    }
+                case "heal":
+                    fx(p.X, p.Y, sd.Radius); HealPlayer(Atk(p, DmgOf(sd)) * sd.Heal.Value * (1 + 0.1 * (lv - 1)) + p.St.HpMax * 0.08);
+                    foreach (var m in around(p.X, p.Y, sd.Radius)) Hit(p, m, co, sd);
+                    break;
+                case "summon":
+                    {
+                        Pets = new List<Actor>(); fx(p.X, p.Y, 1.4);
+                        for (int i = 0; i < sd.Count.Value; i++)
+                        {
+                            double a = i * 2.1 + p.Dir; var s = PathFind.NearestFree(Map, new Pt(p.X + JsMath.Cos(a), p.Y + JsMath.Sin(a)));
+                            double sx = s?.X ?? p.X, sy = s?.Y ?? p.Y;
+                            double pa = Atk(p, DmgOf(sd)) * co * (1 + p.St.DotP * 0.6); var st = CloneStats(p.St);
+                            st.Patk = pa; st.Matk = pa; st.HpMax = p.St.HpMax * 0.3; st.Speed = 5; st.Leech = 0; st.Haste = 0; st.DodgeR = 300;
+                            Pets.Add(new Actor { Id = nid++, Kind = "pet", Name = "Cổ trùng", Lvl = p.Lvl, X = sx, Y = sy, Px = sx, Py = sy, Dir = p.Dir, R = 0.22, Hp = st.HpMax, Mp = 0, St = st, Buffs = new List<Buff>(), State = "idle", StateT = 0, CastDur = 0, Path = new List<Pt>(), Target = 0, Look = new Look { Body = "worm", C1 = "#a6d85e", C2 = "#4c6f2a", C3 = "#f0f5b2", Scale = 1 }, AtkCd = 0, Moved = 0, Life = 25, Repath = 0 });
+                        }
+                        break;
+                    }
+            }
+        }
+        void HealPlayer(double v) { var p = Player; v *= 1 + p.St.HealIn; double k = Math.Min(v, p.St.HpMax - p.Hp); if (k >= 1) { p.Hp += k; Emit(new HealEvent { X = p.X, Y = p.Y, V = Js.Round(k) }); } }
+        void AddBuff(Actor a, Buff b) { a.Buffs = a.Buffs.FindAll(x => x.Id != b.Id); a.Buffs.Add(b); if (a == Player) Rev++; }
+
+        void Hit(Actor src, Actor dst, double coef, SkillDef sd = null)
+        {
+            if (dst.Hp <= 0) return;
+            // Né tránh đối kháng: điểm né của người bị đánh đối với điểm chính xác của người đánh, cộng bùa né tạm thời
+            double dodge = Math.Min(Attrs.CAPS.Dodge, Attrs.DodgeChance(dst.St.DodgeR, src.St.AccR) + Mod(dst, ModK.Dodge));
+            if (Rng.Chance(dodge)) { Emit(new MissEvent { X = dst.X, Y = dst.Y }); if (dst.Kind == "mob") Aggro(dst, src); return; }
+            SrcInfo(src, sd, out var t, out var e); bool crit = Rng.Chance(Math.Min(Attrs.CAPS.Crit, src.St.Crit + Mod(src, ModK.Crit)));
+            double def = (t == "noi" ? dst.St.Mdef : dst.St.Pdef) * (1 + Mod(dst, ModK.DefP));
+            double d = Atk(src, t) * coef * Rng.Range(0.9, 1.1) * (crit ? src.St.CritD : 1) * (1 - def / (def + 50 + 10 * src.Lvl));
+            // Ngũ hành: tương khắc theo hệ của quái, rồi trừ kháng hệ của người bị đánh
+            d *= Attrs.ElemMul(e, dst.Def?.Elem ?? "vo") * (1 - Math.Min(Attrs.CAPS.EleRes, dst.St.Res[e]));
+            double gap = dst.Lvl - src.Lvl;
+            if (dst.Kind == "mob" && gap > 0) d *= Math.Max(0.35, 1 - gap * 0.045);
+            if (dst.Kind != "mob" && gap < 0) d *= Math.Min(1.8, 1 - gap * 0.05);
+            d *= 1 - Math.Min(0.7, dst.St.Dr + Mod(dst, ModK.Dr));
+            ApplyDamage(dst, d, crit, src.Id, false);
+            if (src == Player) Wear("weapon", Economy.REPAIR.WeaponWear);
+            else if (dst == Player) Wear(wearRng.Pick(WORN), Economy.REPAIR.ArmorWear);
+            if (src == Player)
+            {
+                if (Tr(src.St.Leech)) src.Hp = Math.Min(src.St.HpMax, src.Hp + d * src.St.Leech);
+                if (Tr(sd?.Heal) && sd.Kind == "bolt") HealPlayer(d * sd.Heal.Value);
+            }
+            if (sd?.Debuff != null && dst.Hp > 0)
+            {
+                var db = sd.Debuff; double lv = SkillLv(sd.Id); bool bossy = dst.Def?.Boss == true;
+                var nb = db.Clone();
+                nb.Id = sd.Id; nb.Name = sd.Name; nb.T = db.Dur; nb.Src = src.Id; nb.Color = sd.Color;
+                nb.Stun = bossy ? false : db.Stun; nb.Root = bossy ? false : db.Root; nb.Slow = bossy ? (db.Slow ?? 0) * 0.4 : db.Slow;
+                nb.Dps = Tr(db.Dps) ? db.Dps.Value * Atk(src, DmgOf(sd)) * (1 + 0.1 * (lv - 1)) * (1 + src.St.DotP) : (double?)null; nb.Tick = 0.5;
+                AddBuff(dst, nb);
+            }
+        }
+        /** Mòn đồ: mất 1 độ bền với xác suất p; về 0 thì món đồ mất tác dụng */
+        void Wear(string slot, double p)
+        {
+            var it = C.Equip[slot]; if (it == null || it.Dur <= 0 || !wearRng.Chance(p)) return;
+            it.Dur--;
+            if (it.Dur == 0) { Log(Items.ItemName(it) + " đã hỏng, mất hết tác dụng. Về thợ rèn sửa.", "bad"); Refresh(); }
+            else if (it.Dur == Math.Floor(it.DurMax * 0.2)) Rev++;
+        }
+        void Aggro(Actor m, Actor src)
+        {
+            if (Tr(m.Target) || m.Returning == true) return; m.Target = src.Id;
+            foreach (var o in Mobs) if (o != m && o.Camp.HasValue && o.Camp == m.Camp && !Tr(o.Target) && o.Hp > 0 && Dist(o.X, o.Y, m.X, m.Y) < 2.2) o.Target = src.Id;
+        }
+
+        void ApplyDamage(Actor a, double v, bool crit, double src, bool dot)
+        {
+            if (a.Hp <= 0) return; var p = Player;
+            if (a.Returning == true) v *= 0.2;
+            if (dot && a == p) v *= 1 - p.St.DotRed;
+            if (a == p || src == p.Id) CombatT = 0;
+            if (a == p) foreach (var b in p.Buffs) if (Tr(b.Shield) && v > 0) { double k = Math.Min(b.Shield.Value, v); b.Shield -= k; v -= k; if (b.Shield <= 0) b.T = 0; }
+            v = Math.Max(v > 0 ? 1 : 0, v); a.Hp -= v; if (!dot) a.Flash = 0.12;
+            if (v > 0) Emit(new DmgEvent { X = a.X, Y = a.Y, V = Js.Round(v), Crit = crit, ToPlayer = a.Kind != "mob", Dot = dot, Id = a.Id });
+            if (a.Kind == "mob" && !Tr(a.Target)) { var s = Actor(src); if (s != null) Aggro(a, s); }
+            if (a.Hp > 0) return;
+            a.Hp = 0;
+            if (a == p)
+            {
+                p.State = "dead"; p.StateT = 0; p.Path = new List<Pt>(); p.Buffs = new List<Buff>(); Order = null; Queued = null; pend = null; Channel = null; Pets = new List<Actor>();
+                C.Stat.Deaths++; C.Daily.Deaths++; double lost = Js.Round(C.Xp * 0.03); C.Xp -= lost;
+                DeadBy = Actor(src)?.Name ?? "độc phát"; Emit(new DeathEvent { By = DeadBy }); Log("Bị " + DeadBy + " đánh bại.", "bad"); Rev++;
+                foreach (var m in Mobs) if (Tr(m.Target)) { m.Target = 0; m.Returning = true; }
+            }
+            else if (a.Kind == "mob") KillMob(a);
+        }
+
+        /* ---------------- Hạ quái, thưởng ---------------- */
+        void KillMob(Actor m)
+        {
+            var c = C; var d = m.Def; bool boss = d.Boss == true; m.State = "dead"; m.StateT = 0; m.Buffs = new List<Buff>(); m.Path = new List<Pt>();
+            c.Stat.Kills++; if (boss) c.Stat.Bosses++;
+            double over = c.Lvl - m.Lvl, f = over > 5 ? Math.Max(0.08, 1 - (over - 5) * 0.11) : 1;
+            bool elite = m.Elite == true;
+            double xp = Js.Round(World.MobXp(m.Lvl) * d.Xp * (elite ? 4 : 1) * f * (1 + Player.St.XpP)); GainXp(xp);
+            Emit(new KillEvent { Mob = d.Id, Name = m.Name, Boss = boss, X = m.X, Y = m.Y, Xp = xp, Lvl = m.Lvl });
+            if (m.Camp.HasValue) respawn.Add(new RespawnAt { Camp = m.Camp.Value, At = c.Clock + Rng.Range(11, 18) });
+            if (boss) { bossId = 0; c.BossAt[d.Id] = c.Clock + (Map.Def.Boss?.Respawn ?? 200); Log("Đã hạ " + m.Name + ".", "good"); }
+            // Rơi đồ
+            void put(Drop x)
+            {
+                double a = Rng.Range(0, 6.28), r = Rng.Range(0.2, boss ? 1.4 : 0.6); var q = PathFind.NearestFree(Map, new Pt(m.X + JsMath.Cos(a) * r, m.Y + JsMath.Sin(a) * r));
+                x.Id = nid++; x.X = q?.X ?? m.X; x.Y = q?.Y ?? m.Y; x.T = 60;
+                Drops.Add(x);
+            }
+            // Quái cứng hơn thì mỗi con rơi nhiều hơn (lk, MOB_HARD.loot), thu mỗi giờ giữ gần như cũ; boss giữ nguyên
+            var ps = Player.St; double gm = 1 + ps.GoldP + ps.LuckGold, lk = boss ? 1 : World.MobLootK(m.Lvl), g = (2.5 + m.Lvl * 1.25) * gm * lk;
+            if (boss)
+            {
+                for (int i = 0; i < 5; i++) put(new Drop { Money = Js.Round(g * Rng.Range(3, 5)) });
+                put(new Drop { Iron = Js.Round(5 + m.Lvl * 0.5) }); put(new Drop { HpPot = 3, PotT = Economy.PotDropTier(m.Lvl, true) }); put(new Drop { LsK = Rng.Int(Economy.STONE_DROP.BossMin, Economy.STONE_DROP.BossMax) });
+            }
+            else
+            {
+                if (Rng.Chance(elite ? 1 : 0.55)) put(new Drop { Money = Math.Max(1, Js.Round(g * Rng.Range(0.7, 1.3) * (elite ? 4 : 1))) });
+                if (Rng.Chance((elite ? Economy.STONE_DROP.Elite : Economy.STONE_DROP.Mob) * (1 + ps.Stone) * lk)) put(new Drop { LsK = 1 });
+                if (Rng.Chance(0.035 * lk)) put(new Drop { HpPot = 1, PotT = Economy.PotDropTier(m.Lvl, false) });
+                if (Rng.Chance(0.025 * lk)) put(new Drop { MpPot = 1, PotT = Economy.PotDropTier(m.Lvl, false) });
+                if (Rng.Chance(elite ? 0.8 : 0.05 * lk)) put(new Drop { Iron = Rng.Int(1, 2 + Math.Floor(m.Lvl / 12)) });
+            }
+            if (boss && m.Lvl >= Economy.CORE_DROP.MinBossLvl && Rng.Chance(Economy.CORE_DROP.Rate * (1 + ps.Stone))) put(new Drop { Mat = "loiLuanHoi" });
+            double n = boss ? 3 : elite ? 1 : Rng.Chance(0.085 * (1 + ps.Drop) * lk) ? 1 : 0, luck = (boss ? 9 : elite ? 3.2 : 1) * (1 + ps.Qual);
+            for (int i = 0; i < n; i++)
+            {
+                double id = c.NextId++, lvl = m.Lvl + Rng.Int(-1, 1), q = boss && i == 0 ? Math.Max(2, Items.RollQuality(Rng, luck)) : Items.RollQuality(Rng, luck);
+                put(new Drop { Item = Items.MakeItem(Rng, id, c.Sect, lvl, q, null, wpnRng) });
+            }
+            if (Drops.Count > 80) Drops.RemoveRange(0, Drops.Count - 80);
+            // Tiến độ nhiệm vụ
+            // Thủ lĩnh của bước nhiệm vụ; bước hạ quái đếm mọi con đúng loại; bước thu vật phẩm tung xúc xắc bằng RNG riêng
+            var chief = Qobjs.Find(o => o.Mob == m.Id);
+            if (chief != null) { Qobjs = Qobjs.FindAll(o => o != chief); Log("Đã hạ " + m.Name + ".", "quest"); Progress(chief.Quest); }
+            foreach (var id in c.Quests.Keys())
+            {
+                var s = Qstep(id); if (s == null || s.Mob != d.Id) continue;
+                if (s.Kind == "kill") Progress(id);
+                else if (s.Kind == "collect" && qrng.Chance(s.Rate ?? 1)) { Log("Nhặt được " + s.Item + " (" + Js.Num(c.Quests[id].N + 1) + "/" + Js.Num(s.Need) + ").", "quest"); Progress(id); }
+            }
+            if (c.Bounty.On && c.Bounty.Mob == d.Id && c.Bounty.N < c.Bounty.Need) { c.Bounty.N++; Emit(new QuestEvent()); if (c.Bounty.N >= c.Bounty.Need) Log("Đủ số truy nã, về gặp Bổ đầu nhận thưởng.", "quest"); }
+        }
+        public void GainXp(double v)
+        {
+            var c = C; if (c.Lvl >= World.LEVEL_MAX) { c.Xp = 0; return; }
+            c.Xp += v;
+            while (c.Lvl < World.LEVEL_MAX && c.Xp >= World.XpNeed(c.Lvl, c.Rebirth))
+            {
+                c.Xp -= World.XpNeed(c.Lvl, c.Rebirth); c.Lvl++; c.AttrPts += Attrs.PotPerLevel(c.Rebirth); c.SkillPts++; Refresh(); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax;
+                Emit(new LevelEvent { Lvl = c.Lvl }); Log("Thăng cấp " + Js.Num(c.Lvl) + ".", "good");
+                foreach (var s in Skills.SectSkills(c.Sect)) if (s.Unlock == c.Lvl) Log("Có thể học " + s.Name + ".", "good");
+            }
+            if (c.Lvl >= World.LEVEL_MAX) c.Xp = 0;
+        }
+        public void Refresh()
+        {
+            var p = Player; double k = p.Hp / p.St.HpMax; var st = Chars.CalcStats(C); bool up = st.HpMax > p.St.HpMax; p.St = st; p.Lvl = C.Lvl;
+            p.Hp = p.State == "dead" ? 0 : Math.Min(st.HpMax, up ? Math.Max(p.Hp, st.HpMax * k) : p.Hp); p.Mp = Math.Min(p.Mp, st.MpMax); Rev++;
+        }
+
+        void TickDrops(double dt)
+        {
+            if (Drops.Count == 0) return; var p = Player;
+            foreach (var d in Drops) { d.T -= dt; if (!Dead && JsMath.Hypot(d.X - p.X, d.Y - p.Y) < 0.75) Pick(d); }
+            Drops = Drops.FindAll(d => d.T > 0);
+        }
+        static readonly string[] POT_KINDS = { "hp", "mp" };
+        void Pick(Drop d)
+        {
+            var c = C;
+            if (d.Item != null)
+            {
+                if (d.Item.Q < PickQ) return;
+                if (c.Bag.Count >= Chars.BAG_MAX) return;
+                c.Bag.Add(d.Item); Emit(new LootEvent { Kind = "item", Text = Items.ItemName(d.Item), Q = d.Item.Q });
+            }
+            if (Tr(d.Money)) { c.Money += d.Money.Value; Emit(new LootEvent { Kind = "money", Text = "", N = d.Money, Q = 0 }); }
+            if (Tr(d.LsK)) { c.LsK += d.LsK.Value; Emit(new LootEvent { Kind = "stone", Text = Js.Num(d.LsK.Value) + " linh thạch khóa", N = d.LsK, Q = 3 }); }
+            if (!string.IsNullOrEmpty(d.Mat)) { c.Mats[d.Mat] = c.Mats[d.Mat] + 1; Emit(new LootEvent { Kind = "mat", Text = Economy.MATS[d.Mat]?.Name ?? d.Mat, Q = 4 }); }
+            if (Tr(d.Iron)) { c.Iron += d.Iron.Value; Emit(new LootEvent { Kind = "iron", Text = Js.Num(d.Iron.Value) + " tinh thiết", Q = 0 }); }
+            foreach (var k in POT_KINDS)
+            {
+                double? n = k == "hp" ? d.HpPot : d.MpPot; int t = (int)(d.PotT ?? 0); if (!Tr(n)) continue;
+                c.Pots[k][t] += n.Value; Emit(new LootEvent { Kind = "pot", Text = Economy.POTS[k][t].Name, Q = t });
+            }
+            d.T = 0; Rev++;
+        }
+
+        /* ---------------- Quái ---------------- */
+        void TickMob(Actor m, double dt)
+        {
+            if (m.State == "dead") return;
+            var p = Player; var d = m.Def; double dp = Dist(m.X, m.Y, p.X, p.Y);
+            if (!Tr(m.Target) && m.Returning != true && dp > 17) return; // xa quá thì đứng yên cho nhẹ máy
+            TickBuffs(m, dt); if (m.Hp <= 0) return;
+            if (HasStun(m)) { if (m.State != "idle") { m.State = "idle"; m.StateT = 0; } return; }
+            m.AtkCd -= dt;
+            var home = m.Home;
+            if (m.Returning == true)
+            {
+                m.Hp = Math.Min(m.St.HpMax, m.Hp + m.St.HpMax * 0.25 * dt);
+                if (Dist(m.X, m.Y, home.X, home.Y) < 0.6) { m.Returning = false; m.Target = 0; m.Path = new List<Pt>(); m.State = "idle"; }
+                else { double ox = m.X, oy = m.Y; Chase(m, home.X, home.Y, 0.3, dt); if (ox == m.X && oy == m.Y && m.StateT > 4) { m.X = home.X; m.Y = home.Y; } }
+                return;
+            }
+            if (m.State == "cast")
+            {
+                if (Tr(m.Tele) && m.StateT >= m.CastDur * 0.5) { m.Tele = 0; MobStrike(m); }
+                if (m.StateT < m.CastDur) return; m.State = "idle"; m.StateT = 0;
+            }
+            Actor t = Tr(m.Target) ? Actor(m.Target) : null;
+            if (t != null && (t.Hp <= 0 || t.Kind == "mob")) { t = null; m.Target = 0; }
+            if (t == null)
+            {
+                double reach = d.Aggro * (p.Lvl - m.Lvl > 8 ? 0.4 : 1) + (m.Elite == true ? 1 : 0);
+                if (!Dead && dp < reach && ClearLine(m.X, m.Y, p.X, p.Y, 0.05)) { Aggro(m, p); t = p; }
+                else
+                {
+                    if (m.Path.Count > 0) { double sp = m.St.Speed; m.St.Speed = sp * 0.4; Follow(m, dt); m.St.Speed = sp; if (m.Path.Count == 0) { m.State = "idle"; m.StateT = 0; } }
+                    else if (Rng.Chance(dt * 0.18)) { double qx = home.X + Rng.Range(-1.8, 1.8), qy = home.Y + Rng.Range(-1.8, 1.8); if (ClearLine(m.X, m.Y, qx, qy)) m.Path = new List<Pt> { new Pt(qx, qy) }; }
+                    return;
+                }
+            }
+            if (Dist(m.X, m.Y, home.X, home.Y) > (d.Boss == true ? 15 : 12)) { m.Returning = true; m.Target = 0; m.Path = new List<Pt>(); m.StateT = 0; return; }
+            // Giãn bầy
+            foreach (var o in Mobs)
+                if (o != m && o.Hp > 0 && Tr(o.Target))
+                {
+                    double ox = m.X - o.X, oy = m.Y - o.Y, q = ox * ox + oy * oy, min = m.R + o.R + 0.12;
+                    if (q < min * min && q > 0.0001) { double l = Math.Sqrt(q), k = (min - l) * 0.35; double nx = m.X + ox / l * k, ny = m.Y + oy / l * k; if (!Blocked(nx, ny)) { m.X = nx; m.Y = ny; } }
+                }
+            {
+                double ox = m.X - t.X, oy = m.Y - t.Y, l = JsMath.Hypot(ox, oy), min = 0.55 + (m.R - 0.32);
+                if (l < min) { double a = l > 0.01 ? JsMath.Atan2(oy, ox) : m.Id, nx = t.X + JsMath.Cos(a) * min, ny = t.Y + JsMath.Sin(a) * min; if (!Blocked(nx, ny)) { m.X += (nx - m.X) * 0.3; m.Y += (ny - m.Y) * 0.3; } }
+            }
+            if (d.Boss == true && !string.IsNullOrEmpty(d.Special)) { m.SpecialCd -= dt; if (m.SpecialCd <= 0) { m.SpecialCd = Rng.Range(6, 8.5); BossSpecial(m, t); return; } }
+            double rg = d.Range + t.R * 0.5 + (m.R - 0.32);
+            if (Dist(m.X, m.Y, t.X, t.Y) <= rg && ClearLine(m.X, m.Y, t.X, t.Y, 0.05))
+            {
+                if (m.State == "move") { m.State = "idle"; m.StateT = 0; }
+                m.Path = new List<Pt>();
+                m.Dir = JsMath.Atan2(t.Y - m.Y, t.X - m.X);
+                if (m.AtkCd <= 0) { m.AtkCd = d.AtkCd * Rng.Range(0.9, 1.15); m.State = "cast"; m.StateT = 0; m.CastDur = 0.55; m.Tele = 1; }
+            }
+            else Chase(m, t.X, t.Y, rg * 0.9, dt);
+        }
+        void MobStrike(Actor m)
+        {
+            var d = m.Def; var t = Actor(m.Target); if (t == null || t.Hp <= 0) return;
+            if (!string.IsNullOrEmpty(d.Proj))
+            {
+                int n = d.Boss == true ? 3 : 1; double b = JsMath.Atan2(t.Y - m.Y, t.X - m.X);
+                for (int i = 0; i < n; i++) { double a = b + (n > 1 ? (i - 1) * 0.28 : 0); Projs.Add(new Projectile { Id = nid++, X = m.X, Y = m.Y, Vx = JsMath.Cos(a) * 7.5, Vy = JsMath.Sin(a) * 7.5, Left = d.Range + 2.5, Owner = m.Id, Coef = 1, Pierce = false, Hit = new List<double>(), Fx = d.Proj, Color = d.Look.C3, Friendly = false, R = 0.4 }); }
+            }
+            else if (Dist(m.X, m.Y, t.X, t.Y) < d.Range + 0.9) { Emit(new FxEvent { Fx = "claw", X = t.X, Y = t.Y, Dir = m.Dir, R = 0.6, Color = "#f3e6d0" }); Hit(m, t, 1); }
+        }
+        void Z(Actor m, double x, double y, double r, double delay, double coef, string fx, string color, double dur = 0, double every = 1)
+        {
+            Zones.Add(new Zone { Id = nid++, X = x, Y = y, R = r, T = -delay, Dur = dur, Every = every, Next = 0, Owner = m.Id, Coef = coef, Fx = fx, Color = color, Friendly = false });
+        }
+        void BossSpecial(Actor m, Actor t)
+        {
+            var k = m.Def.Special;
+            m.State = "cast"; m.StateT = 0; m.CastDur = 0.9; m.Tele = 0;
+            if (k == "slam") Z(m, m.X + JsMath.Cos(m.Dir) * 1.2, m.Y + JsMath.Sin(m.Dir) * 1.2, 2.8, 1.1, 2.3, "quake", "#ff8a4a");
+            if (k == "summon")
+            {
+                var c = Map.Def.Camps.Find(q => q.Mob == "soi");
+                if (Mobs.FindAll(o => o.Def.Id == "soi" && !o.Camp.HasValue && o.Hp > 0).Count < 3)
+                    for (int i = 0; i < 2; i++)
+                    {
+                        var s = PathFind.NearestFree(Map, new Pt(m.X + Rng.Range(-1.5, 1.5), m.Y + Rng.Range(-1.5, 1.5)));
+                        var w = MkMob(World.MOBS["soi"], c.Lvl + 5, s?.X ?? m.X, s?.Y ?? m.Y, false); w.Target = t.Id;
+                    }
+                Z(m, t.X, t.Y, 2, 1, 1.9, "quake", "#d94a3a");
+            }
+            if (k == "poison") for (int i = 0; i < 3; i++) Z(m, t.X + Rng.Range(-2.2, 2.2) * (i != 0 ? 1 : 0), t.Y + Rng.Range(-2.2, 2.2) * (i != 0 ? 1 : 0), 1.7, 1.1, 0.75, "swamp", "#9acb55", 4, 0.8);
+            if (k == "frost") for (int i = 0; i < 4; i++) Z(m, t.X + Rng.Range(-3, 3) * (i != 0 ? 1 : 0), t.Y + Rng.Range(-3, 3) * (i != 0 ? 1 : 0), 1.7, 1 + i * 0.25, 2, "frost", "#bfe9ff");
+            if (k == "blood")
+            {
+                double a0 = JsMath.Atan2(t.Y - m.Y, t.X - m.X);
+                for (int i = 0; i < 5; i++) { double a = a0 + i * 1.2566; Z(m, m.X + JsMath.Cos(a) * 3, m.Y + JsMath.Sin(a) * 3, 1.8, 1.1 + i * 0.12, 2.1, "lotus", "#ff3d4a"); }
+                if (m.Hp < m.St.HpMax * 0.5) m.Hp = Math.Min(m.St.HpMax, m.Hp + m.St.HpMax * 0.015);
+            }
+        }
+
+        /* ---------------- Cổ trùng ---------------- */
+        void TickPet(Actor a, double dt)
+        {
+            a.Life -= dt; a.AtkCd -= dt; var p = Player;
+            Actor t = Tr(a.Target) ? MobAlive(a.Target) : null;
+            if (t == null || Dist(p.X, p.Y, t.X, t.Y) > 9)
+            {
+                t = null;
+                if (Order != null) { double o = Order.Target; foreach (var m in Mobs) if (m.Id == o && m.Hp > 0 && Dist(m.X, m.Y, p.X, p.Y) < 8) { t = m; break; } }
+                if (t == null) { double b = 6.5; foreach (var m in Mobs) if (m.Hp > 0 && Tr(m.Target) && m.Returning != true) { double d = Dist(m.X, m.Y, p.X, p.Y); if (d < b) { b = d; t = m; } } }
+                a.Target = t?.Id ?? 0;
+            }
+            if (a.State == "cast") { if (a.StateT < a.CastDur) return; a.State = "idle"; }
+            if (t != null)
+            {
+                if (Dist(a.X, a.Y, t.X, t.Y) < 1 + t.R) { if (a.AtkCd <= 0) { a.AtkCd = 1; a.Dir = JsMath.Atan2(t.Y - a.Y, t.X - a.X); a.State = "cast"; a.StateT = 0; a.CastDur = 0.35; Hit(a, t, 1); if (Rng.Chance(0.2) && t.Hp > 0) t.Target = a.Id; } }
+                else Chase(a, t.X, t.Y, 0.9 + t.R, dt);
+            }
+            else if (Dist(a.X, a.Y, p.X, p.Y) > 1.8) Chase(a, p.X, p.Y, 1.4, dt); else if (a.State == "move") a.State = "idle";
+            if (Dist(a.X, a.Y, p.X, p.Y) > 12) { a.X = p.X; a.Y = p.Y; a.Path = new List<Pt>(); }
+        }
+
+        /* ---------------- Đạn, vùng ---------------- */
+        /// <summary>Thân vòng xét trúng của một viên đạn với một actor; true là dừng vòng (break)</summary>
+        bool ProjTry(Projectile q, Actor m)
+        {
+            if (m.Hp <= 0 || q.Hit.Contains(m.Id) || JsMath.Hypot(m.X - q.X, m.Y - q.Y) > q.R + m.R) return false;
+            q.Hit.Add(m.Id); var o = Actor(q.Owner);
+            if (o != null) { Hit(o, m, q.Coef, q.Skill); Emit(new FxEvent { Fx = "spark", X = m.X, Y = m.Y, Dir = JsMath.Atan2(q.Vy, q.Vx), R = 0.5, Color = q.Color }); }
+            if (!q.Pierce) { q.Left = 0; return true; }
+            return false;
+        }
+        void TickProj(double dt)
+        {
+            if (Projs.Count == 0) return; var p = Player;
+            var projs = Projs;
+            for (int pi = 0; pi < projs.Count; pi++)
+            {
+                var q = projs[pi];
+                const int sub = 2;
+                for (int s = 0; s < sub && q.Left > 0; s++)
+                {
+                    // const list = q.friendly ? this.mobs : [p, ...this.pets]: chụp mảng trước khi đánh
+                    if (q.Friendly) { var list = Mobs; for (int i = 0; i < list.Count; i++) if (ProjTry(q, list[i])) break; }
+                    else { var pets = Pets; if (!ProjTry(q, p)) for (int i = 0; i < pets.Count; i++) if (ProjTry(q, pets[i])) break; }
+                    // Xét trúng trước rồi mới bay tiếp, để quái đứng sát vách vẫn ăn đòn
+                    q.X += q.Vx * dt / sub; q.Y += q.Vy * dt / sub; q.Left -= JsMath.Hypot(q.Vx, q.Vy) * dt / sub;
+                    double fi = Math.Floor(q.X), fj = Math.Floor(q.Y); int n = (int)Map.N;
+                    if (fi < 0 || fj < 0 || fi >= n || fj >= n) { q.Left = 0; break; }
+                    int k = (int)fj * n + (int)fi;
+                    if (Map.Block[k] != 0 && Map.Water[k] == 0 && (q.Wall = (q.Wall ?? 0) + 1) > 1) { q.Left = 0; break; }
+                }
+            }
+            Projs = Projs.FindAll(q => q.Left > 0);
+        }
+        void TickZones(double dt)
+        {
+            if (Zones.Count == 0) return; var p = Player;
+            var zones = Zones;
+            for (int zi = 0; zi < zones.Count; zi++)
+            {
+                var z = zones[zi];
+                double was = z.T; z.T += dt; if (Tr(z.Follow)) { z.X = p.X; z.Y = p.Y; }
+                if (z.T < 0) continue;
+                if (was < 0) Emit(new FxEvent { Fx = z.Fx, X = z.X, Y = z.Y, Dir = 0, R = z.R, Color = z.Color });
+                z.Next -= dt; if (z.Next > 0) continue; z.Next += z.Every;
+                var o = Actor(z.Owner); if (o == null || (o.Hp <= 0 && !z.Friendly)) { z.T = z.Dur + 1; continue; }
+                if (z.Friendly) { var list = Mobs; for (int i = 0; i < list.Count; i++) ZoneTry(z, o, list[i]); }
+                else { var pets = Pets; ZoneTry(z, o, p); for (int i = 0; i < pets.Count; i++) ZoneTry(z, o, pets[i]); }
+            }
+            Zones = Zones.FindAll(z => z.T <= z.Dur);
+        }
+        void ZoneTry(Zone z, Actor o, Actor m) { if (m.Hp > 0 && JsMath.Hypot(m.X - z.X, m.Y - z.Y) < z.R + (z.Friendly ? m.R : 0)) Hit(o, m, z.Coef, z.Skill); }
+    }
+}

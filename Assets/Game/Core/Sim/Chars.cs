@@ -1,0 +1,266 @@
+// Port của src/sim/char.ts: hàm và hằng (kiểu dữ liệu ở Char.cs).
+using System;
+using System.Collections.Generic;
+using LacKiem.Bot;
+using LacKiem.Core;
+using LacKiem.Data;
+
+namespace LacKiem.Sim
+{
+    public static class Chars
+    {
+        /// <summary>Hàng số bình theo phẩm cấp, có n bình ở bậc t</summary>
+        public static List<double> PotRow(int t = 0, double n = 0)
+        {
+            var r = new List<double>(Economy.POT_TIERS);
+            for (int i = 0; i < Economy.POT_TIERS; i++) r.Add(i == t ? n : 0);
+            return r;
+        }
+        /// <summary>Tổng số bình một loại, tính từ phẩm cấp `from` trở lên</summary>
+        public static double PotTotal(Char c, string k, int from = 0)
+        {
+            double n = 0; var row = c.Pots[k];
+            for (int i = Math.Max(0, from); i < Economy.POT_TIERS; i++) n += i < row.Count ? row[i] : double.NaN;
+            return n;
+        }
+
+        /// <summary>Phiên bản cấu trúc save. Đổi cấu trúc Char thì tăng SAVE_V và thêm bước migrate trong SaveFile.cs.</summary>
+        public const double SAVE_V = 8;
+        public const int BAG_MAX = 48;
+        public static JsMap<double> EmptyAttr()
+        {
+            var m = new JsMap<double>();
+            foreach (var k in Attrs.ATTR_IDS) m[k] = 0;
+            return m;
+        }
+
+        /// <summary>Màu tóc và tên kiểu tóc cho màn tạo nhân vật</summary>
+        public static readonly string[] HAIR_COLORS = { "#1a1412", "#3a2418", "#6b4a2e", "#c9c2b8", "#6e1f2a" };
+        public static readonly JsMap<string[]> HAIR_STYLES = new JsMap<string[]> { ["nam"] = new[] { "Búi tó", "Tóc ngắn", "Đuôi ngựa" }, ["nu"] = new[] { "Tóc dài thả", "Búi cao", "Hai bím" } };
+
+        /// <summary>
+        /// Nhân vật mới là Tân Thủ, tới cấp 10 mới bái sư nhập môn. Bản web lấy `epoch` và `seen` từ Date.now(); C# bắt buộc truyền
+        /// `epoch` (ms UTC), `seen` mặc định bằng epoch.
+        /// </summary>
+        public static Char NewChar(string name, NewLook look, BotCfg bot, double epoch, double? seen = null)
+        {
+            return new Char
+            {
+                V = SAVE_V, Name = name, Sect = "tanthu", HairStyle = 0, HairColor = HAIR_COLORS[0], Species = look.Species, Gender = look.Gender ?? "nam", Lvl = 1, Xp = 0, Money = 60, LsK = 0, LsT = 0, Iron = 0,
+                Attr = EmptyAttr(), AttrPts = 0, Skills = new JsMap<double> { [Skills.SectSkills("tanthu")[0].Id] = 1 }, SkillPts = 0, Rebirth = 0,
+                Equip = new JsMap<Item>(), Bag = new List<Item>(), Pots = new JsMap<List<double>> { ["hp"] = PotRow(0, 10), ["mp"] = PotRow(0, 6) }, Mats = new JsMap<double>(),
+                Map = "lacha", X = Town.TOWN_ENTRY.X, Y = Town.TOWN_ENTRY.Y, NextId = 1,
+                Quests = new JsMap<QState>(), Qdone = new List<string>(), Bounty = new Bounty { On = false, Map = "", Mob = "", Need = 0, N = 0, Done = 0 }, BossAt = new JsMap<double>(),
+                Stat = new CharStat { Kills = 0, Deaths = 0, Time = 0, Bosses = 0, BotTime = 0 }, Bot = bot, BotOn = false, Seen = seen ?? epoch, Clock = 0,
+                Epoch = epoch, Daily = new Daily { Day = 0, Deaths = 0 },
+            };
+        }
+        /// <summary>Nhân vật dùng trong sim: đồng hồ bắt đầu từ mốc cố định để kết quả tất định</summary>
+        public static Char SimChar(string name, BotCfg bot, string species = "cao") => NewChar(name, new NewLook { Species = species }, bot, Economy.SIM_EPOCH);
+        public static double GearTier(double lvl) => Items.GearTier(lvl);
+
+        static readonly string[] LOOK_SLOTS = { "weapon", "armor", "helm", "boots" };
+        /// <summary>
+        /// Ngoại hình người chơi. Màu áo, mũ, râu theo phái: renderer 2D vẽ như vậy (chủ dự án thích cách cũ).
+        /// Renderer 3D thì áo quần theo đồ đang mặc (model = ao&lt;bậc áo&gt;, mặc cùng đồ thì giống nhau), xem look3d trong gfx/puppet.ts.
+        /// Giới tính, tóc theo lựa chọn lúc tạo; kiểu vũ khí và màu linh mạch theo phái.
+        /// </summary>
+        public static Look LookOf(Char c) => LookOf(c.Sect, c.Gender, c.HairStyle, c.HairColor, c.Species, c.Equip);
+        /// <summary>lookOf với Pick&lt;Char, 'sect' | 'gender' | 'hairStyle' | 'hairColor'&gt; &amp; { species?, equip? }</summary>
+        public static Look LookOf(string sect, string gender, double hairStyle, string hairColor, string species = null, JsMap<Item> e = null)
+        {
+            var sd = Skills.SECTS[sect]; bool female = gender == "nu";
+            Gear gear = null;
+            if (e != null)
+            {
+                gear = new Gear();
+                foreach (var s in LOOK_SLOTS)
+                {
+                    var it = e[s]; if (it == null) continue;
+                    var v = new[] { Items.GearTier(it.Lvl), it.Q };
+                    if (s == "weapon") gear.Weapon = v; else if (s == "armor") gear.Armor = v; else if (s == "helm") gear.Helm = v; else gear.Boots = v;
+                }
+                if (e["pendant"] != null) gear.Pendant = e["pendant"].Q; if (e["ring"] != null) gear.Ring = e["ring"].Q;
+            }
+            double t = gear?.Armor?[0] ?? 0;
+            // Binh khí vẽ theo loại của món đang cầm (the-gioi.md mục 9.4); chưa cầm hoặc loại chưa có hình thì theo phái
+            string wt = e?["weapon"]?.WeaponType;
+            string lk = !string.IsNullOrEmpty(wt) ? Equipment.WEAPON_TYPES[wt]?.Look : null;
+            string weapon = !string.IsNullOrEmpty(lk) ? lk : sd.Wpn;
+            return new Look
+            {
+                Body = "human", C1 = sd.C1, C2 = sd.C2, C3 = sd.C3, Hat = sd.Hat, Weapon = weapon, Hair = hairColor, Beard = female ? false : sd.Beard, Female = female, HairStyle = hairStyle,
+                Gear = gear, Model = "ao" + Js.Num(t), Aura = sd.Aura, Species = species,
+            };
+        }
+        /// <summary>Tổng điểm tiềm năng nhân vật có được ở cấp hiện tại, dùng khi tẩy điểm và migrate</summary>
+        public static double TotalPotential(double lvl, double rebirth)
+        {
+            double p = Attrs.PotPerLevel(rebirth);
+            return rebirth == 0 ? (lvl - 1) * p : 10 * p + 5 * rebirth + (lvl - 10) * p;
+        }
+
+        /* Bảng tra dựng một lần từ ATTRS: mỗi tiềm năng cộng vào chỉ số tuyến tính nào, đổ điểm vào đường cong nào.
+           Khóa LinKey, CurveKey đổi thành chỉ số mảng để calcStats không tạo object trong vòng lặp nóng. */
+        static readonly string[] LIN_KEYS = { "patk", "matk", "hp", "pdef", "mdef", "mp", "mpRegen", "dodgeR", "accR" };
+        static readonly string[] CURVE_KEYS = { "cdr", "resGain", "haste", "speed", "crit", "ccRes", "dotRed", "eleRes", "healIn", "tier2", "tier3", "drop", "luckGold", "stone", "qual" };
+        const int L_PATK = 0, L_MATK = 1, L_HP = 2, L_PDEF = 3, L_MDEF = 4, L_MP = 5, L_MPREGEN = 6, L_DODGER = 7, L_ACCR = 8;
+        const int C_CDR = 0, C_RESGAIN = 1, C_HASTE = 2, C_SPEED = 3, C_CRIT = 4, C_CCRES = 5, C_DOTRED = 6, C_ELERES = 7, C_HEALIN = 8, C_TIER2 = 9, C_TIER3 = 10, C_DROP = 11, C_LUCKGOLD = 12, C_STONE = 13, C_QUAL = 14;
+        static readonly (int, double)[][] LIN;
+        static readonly int[][] CUR;
+        /// <summary>CAP: Object.fromEntries(CUR.flat()); null là chưa có khóa (cap[k] ?? mặc định)</summary>
+        static readonly double?[] CAP = new double?[15];
+
+        static Chars()
+        {
+            LIN = new (int, double)[Attrs.ATTR_IDS.Length][];
+            CUR = new int[Attrs.ATTR_IDS.Length][];
+            for (int i = 0; i < Attrs.ATTR_IDS.Length; i++)
+            {
+                var d = Attrs.ATTRS[Attrs.ATTR_IDS[i]];
+                var lin = new List<(int, double)>();
+                if (d.Linear != null) foreach (var kv in d.Linear) lin.Add((Array.IndexOf(LIN_KEYS, kv.Key), kv.Value));
+                LIN[i] = lin.ToArray();
+                var cur = new List<int>();
+                if (d.Curve != null) foreach (var kv in d.Curve) { int ck = Array.IndexOf(CURVE_KEYS, kv.Key); cur.Add(ck); CAP[ck] = kv.Value; }
+                CUR[i] = cur.ToArray();
+            }
+        }
+
+        /* ---------- Mặc được và có hiệu lực (docs/thiet-ke/trang-bi.md mục 3.2) ---------- */
+        /// <summary>Loại vũ khí nhân vật dùng được: vũ khí nhập môn của phái; khi có nhánh (giai đoạn C) thì theo nhánh</summary>
+        public static IReadOnlyList<string> WeaponTypesOf(Char c) => Skills.SECTS[c.Sect].EntryWeaponTypes;
+        /// <summary>
+        /// Lệnh equip có nhận món này không. Đồ lớp nền (không có def) mặc được hết; điều kiện của đồ catalog và đồ nhánh
+        /// thêm ở giai đoạn B, C. Auto và giao diện hỏi hàm này, không tự xét.
+        /// </summary>
+        public static bool CanEquip(Char c, Item it) => true;
+        /// <summary>Lý do món đang mặc không có hiệu lực (InactiveWhy): hỏng (độ bền 0), sai loại vũ khí</summary>
+        public const string WHY_BROKEN = "broken", WHY_WEAPON = "weapon";
+        /// <summary>
+        /// Vì sao món đang mặc không có hiệu lực ('broken' | 'weapon'), null là có hiệu lực. Món mất hiệu lực vẫn nằm trên người, chỉ không cộng gì.
+        /// Luật loại vũ khí chỉ xét khi `weaponRule` bật (mặc định theo WEAPON_TYPE_RULE, đang tắt); vũ khí chưa có loại thì không xét.
+        /// calcStats gọi hàm này cho từng món, nên không tạo object.
+        /// </summary>
+        public static string InactiveWhy(Char c, Item it, bool weaponRule = Equipment.WEAPON_TYPE_RULE)
+        {
+            if (it.Dur <= 0) return WHY_BROKEN;
+            if (weaponRule && !string.IsNullOrEmpty(it.WeaponType))
+            {
+                var ts = WeaponTypesOf(c); bool has = false;
+                for (int i = 0; i < ts.Count; i++) if (ts[i] == it.WeaponType) { has = true; break; }
+                if (!has) return WHY_WEAPON;
+            }
+            return null;
+        }
+        public static bool IsActive(Char c, Item it) => it != null && InactiveWhy(c, it) == null;
+
+        /// <summary>Phần trăm từ đồ và tâm pháp: { atkP, hpP, defP, crit, critD, haste, leech, mpRegen, speed, xpP, goldP }</summary>
+        sealed class Pct
+        {
+            public double AtkP, HpP, DefP, Crit, CritD, Haste, Leech, MpRegen, Speed, XpP, GoldP;
+            public void Add(string k, double v)
+            {
+                switch (k)
+                {
+                    case "atkP": AtkP += v; break;
+                    case "hpP": HpP += v; break;
+                    case "defP": DefP += v; break;
+                    case "crit": Crit += v; break;
+                    case "critD": CritD += v; break;
+                    case "haste": Haste += v; break;
+                    case "leech": Leech += v; break;
+                    case "mpRegen": MpRegen += v; break;
+                    case "speed": Speed += v; break;
+                    case "xpP": XpP += v; break;
+                    case "goldP": GoldP += v; break;
+                    // Khóa lạ: bản web cộng vào p[k] = NaN rồi không ai đọc; bỏ qua
+                }
+            }
+        }
+
+        public static Stats CalcStats(Char c, JsMap<Item> equip = null)
+        {
+            if (equip == null) equip = c.Equip;
+            var sd = Skills.SECTS[c.Sect];
+            // a = { ...c.attr }: chỉ số theo thứ tự ATTR_IDS, cộng khóa tiềm năng trên đồ
+            var a = new double[Attrs.ATTR_IDS.Length];
+            for (int i = 0; i < a.Length; i++) { var k = Attrs.ATTR_IDS[i]; a[i] = c.Attr.TryGet(k, out var v) ? v : double.NaN; }
+            var p = new Pct();
+            double iAtk = 0, iDef = 0, iHp = 0, hpReg = 0, dotP = 0;
+            foreach (var kv in equip)
+            {
+                var it = kv.Value;
+                if (!IsActive(c, it)) continue;
+                double m = Items.PlusMul(it.Plus); iAtk += it.Atk * m; iDef += it.Def * m; iHp += it.Hp * m;
+                foreach (var f in it.Affix)
+                {
+                    // f.k in a: cộng vào tiềm năng (khóa ngoài ATTR_IDS thì không ai đọc); không thì vào phần trăm
+                    if (c.Attr.Has(f.K)) { int ai = Array.IndexOf(Attrs.ATTR_IDS, f.K); if (ai >= 0) a[ai] += f.V; }
+                    else p.Add(f.K, f.V);
+                }
+            }
+            foreach (var kv in c.Skills)
+            {
+                var ps = Skills.SKILL[kv.Key]?.Passive; if (ps == null) continue; double lv = kv.Value;
+                foreach (var e in ps)
+                {
+                    if (e.Key == "hpRegenP") hpReg += e.Value * lv; else if (e.Key == "dotP") dotP += e.Value * lv; else p.Add(e.Key, e.Value * lv);
+                }
+            }
+            // Cộng dồn phần tuyến tính và số điểm vào từng đường tiệm cận theo bảng ATTRS
+            var lin = new double[LIN_KEYS.Length];
+            var cp = new double[CURVE_KEYS.Length];
+            for (int i = 0; i < Attrs.ATTR_IDS.Length; i++)
+            {
+                double pts = a[i]; if (double.IsNaN(pts)) pts = 0; // a[k] ?? 0 (NaN không bị ?? bắt, nhưng `if (!pts) continue` bỏ qua)
+                if (pts == 0) continue;
+                foreach (var (lk, v) in LIN[i]) lin[lk] += pts * v;
+                foreach (var ck in CUR[i]) cp[ck] = cp[ck] + pts;
+            }
+            double cv(int k, double extra = 0) => Attrs.Curve(cp[k] + extra, CAP[k] ?? 0);
+            // Phần trăm từ đồ và tâm pháp cũ đổi thành điểm, đi chung đường cong để không phá trần
+            var CAPS = Attrs.CAPS;
+            double crit = Math.Min(CAPS.Crit, Attrs.CRIT_BASE + cv(C_CRIT, Attrs.RatingOf(p.Crit, CAP[C_CRIT] ?? 0.75)));
+            double haste = Math.Min(CAPS.Haste, cv(C_HASTE, Attrs.RatingOf(p.Haste, CAP[C_HASTE] ?? 1)));
+            double speed = Math.Min(CAPS.Speed, cv(C_SPEED, Attrs.RatingOf(p.Speed, CAP[C_SPEED] ?? 0.6)));
+            double hpMax = Js.Round((110 + c.Lvl * 20 + lin[L_HP] + iHp) * sd.HpK * (1 + p.HpP));
+            double er = Math.Min(CAPS.EleRes, Attrs.BaseRes(c.Lvl) + cv(C_ELERES));
+            var res = new JsMap<double>();
+            foreach (var e in Attrs.ELEMS) res[e] = er;
+            res["vo"] = 0;
+            double atkBase = 6 + c.Lvl * 2 + iAtk, defBase = 4 + c.Lvl * 1.2 + iDef;
+            return new Stats
+            {
+                Patk = (atkBase + lin[L_PATK]) * sd.AtkK * (1 + p.AtkP), Matk = (atkBase + lin[L_MATK]) * sd.AtkK * (1 + p.AtkP),
+                Pdef = (defBase + lin[L_PDEF]) * sd.DefK * (1 + p.DefP), Mdef = (defBase + lin[L_MDEF]) * sd.DefK * (1 + p.DefP),
+                HpMax = hpMax, MpMax = Js.Round(70 + c.Lvl * 5 + lin[L_MP]),
+                DodgeR = lin[L_DODGER], AccR = lin[L_ACCR], Crit = crit, CritD = Attrs.CRIT_DMG_BASE + p.CritD, Haste = haste, Speed = 4.3 * (1 + speed),
+                Cdr = Math.Min(CAPS.Cdr, cv(C_CDR)), ResGain = Math.Min(CAPS.ResGain, cv(C_RESGAIN)),
+                CcRes = Math.Min(CAPS.CcRes, cv(C_CCRES)), DotRed = Math.Min(CAPS.DotRed, cv(C_DOTRED)), HealIn = Math.Min(CAPS.HealIn, cv(C_HEALIN)), Res = res,
+                Tier2 = Math.Min(CAPS.Tier2, cv(C_TIER2)), Tier3 = Math.Min(CAPS.Tier3, cv(C_TIER3)), Drop = cv(C_DROP), LuckGold = cv(C_LUCKGOLD), Stone = cv(C_STONE), Qual = cv(C_QUAL),
+                Leech = p.Leech, HpRegen = 1 + c.Lvl * 0.25 + hpMax * hpReg, MpRegen = 2.2 + c.Lvl * 0.09 + lin[L_MPREGEN] + p.MpRegen,
+                Dr = 0, DotP = dotP, XpP = p.XpP, GoldP = p.GoldP,
+            };
+        }
+
+        /// <summary>Lực chiến: một con số để so đồ, gần đúng với (sát thương kỳ vọng) và (lượng máu hiệu dụng). dmg: 'ngoai' | 'noi'</summary>
+        public static double Power(Stats s, double lvl, string dmg)
+        {
+            double atk = dmg == "noi" ? s.Matk : s.Patk, def = (s.Pdef + s.Mdef) / 2;
+            double dps = atk * (1 + s.Crit * (s.CritD - 1)) * (1 + s.Haste * 0.85) * (1 + s.DotP * 0.35);
+            double dodge = Attrs.DodgeChance(s.DodgeR, Attrs.MobAcc(lvl, false));
+            double ehp = s.HpMax * (1 + def / (50 + 10 * lvl)) / (1 - dodge) * (1 + s.Leech * 5);
+            return Js.Round(dps * 5 + ehp * 0.55 + s.MpRegen * 4 + (s.Speed - 4.3) * 25 + s.XpP * 200 + s.GoldP * 60);
+        }
+        public static double CharPower(Char c) => Power(CalcStats(c), c.Lvl, Skills.SECTS[c.Sect].Dmg);
+        public static double PowerWith(Char c, Item it)
+        {
+            // { ...c.equip, [it.slot]: it }
+            var eq = new JsMap<Item>();
+            foreach (var kv in c.Equip) eq[kv.Key] = kv.Value;
+            eq[it.Slot] = it;
+            return Power(CalcStats(c, eq), c.Lvl, Skills.SECTS[c.Sect].Dmg);
+        }
+    }
+}

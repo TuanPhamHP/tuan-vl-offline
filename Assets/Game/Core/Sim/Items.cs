@@ -1,0 +1,149 @@
+// Port của src/sim/items.ts.
+using System;
+using System.Collections.Generic;
+using LacKiem.Core;
+using LacKiem.Data;
+
+namespace LacKiem.Sim
+{
+    /// <summary>Một dòng thuộc tính: tên, trị số tối đa theo cấp đồ, có phải phần trăm, ô được ra (null là mọi ô)</summary>
+    public sealed class AffixDef
+    {
+        public string Name;
+        public Func<double, double> Max;
+        public bool Pct;
+        public string[] Slots;
+    }
+
+    public sealed class EnhanceCostDef { public double Money, Iron, Rate; }
+
+    public static class Items
+    {
+        public static readonly string[] SLOTS = { "weapon", "helm", "armor", "boots", "pendant", "ring" };
+        public static readonly JsMap<string> SLOT_NAME = new JsMap<string> { ["weapon"] = "Vũ khí", ["helm"] = "Nón", ["armor"] = "Áo", ["boots"] = "Giày", ["pendant"] = "Ngọc bội", ["ring"] = "Nhẫn" };
+        public static readonly string[] Q_NAME = { "Thường", "Tốt", "Hiếm", "Cực phẩm", "Thần binh" };
+        public static readonly string[] Q_COLOR = { "#cfc3ad", "#7fc06a", "#68a9dd", "#c48be8", "#f2c14e" };
+        /// <summary>Màu sáu phẩm cấp dược phẩm: năm màu phẩm chất đồ, thêm đỏ cam cho Tiên phẩm</summary>
+        public static readonly string[] POT_COLOR = { "#cfc3ad", "#7fc06a", "#68a9dd", "#c48be8", "#f2c14e", "#ff7a45" };
+
+        static readonly string[] TIER = { "Thô", "Thanh Phong", "Huyền Thiết", "U Minh", "Hàn Tinh", "Xích Viêm", "Thiên Cương" };
+        static readonly JsMap<string[]> NOUN = new JsMap<string[]>
+        {
+            ["helm"] = new[] { "Khăn", "Mũ", "Quan" }, ["armor"] = new[] { "Trường Bào", "Giáp Y", "Chiến Bào" }, ["boots"] = new[] { "Hài", "Ngoa", "Bộ Vân Hài" },
+            ["pendant"] = new[] { "Ngọc Bội", "Hộ Phù", "Ngọc Hoàn" }, ["ring"] = new[] { "Chỉ Hoàn", "Nhẫn", "Ban Chỉ" },
+        };
+
+        /// <summary>Trị số tối đa của từng dòng thuộc tính theo cấp đồ</summary>
+        public static readonly JsMap<AffixDef> AFFIX = new JsMap<AffixDef>
+        {
+            ["atkP"] = new AffixDef { Name = "Công lực", Max = l => 0.04 + l * 0.0014, Pct = true, Slots = new[] { "weapon", "ring", "pendant" } },
+            ["hpP"] = new AffixDef { Name = "Sinh lực", Max = l => 0.04 + l * 0.0015, Pct = true, Slots = new[] { "armor", "helm", "pendant" } },
+            ["defP"] = new AffixDef { Name = "Phòng thủ", Max = l => 0.06 + l * 0.002, Pct = true, Slots = new[] { "armor", "helm", "boots" } },
+            ["crit"] = new AffixDef { Name = "Chí mạng", Max = l => 0.02 + l * 0.0006, Pct = true, Slots = new[] { "weapon", "ring", "helm" } },
+            ["critD"] = new AffixDef { Name = "Sát thương chí mạng", Max = l => 0.08 + l * 0.003, Pct = true, Slots = new[] { "weapon", "ring" } },
+            ["haste"] = new AffixDef { Name = "Tốc độ ra đòn", Max = l => 0.03 + l * 0.0008, Pct = true, Slots = new[] { "weapon", "ring", "boots" } },
+            ["leech"] = new AffixDef { Name = "Hút máu", Max = l => 0.01 + l * 0.0003, Pct = true, Slots = new[] { "weapon", "pendant" } },
+            ["mpRegen"] = new AffixDef { Name = "Hồi nội lực mỗi giây", Max = l => 0.6 + l * 0.05, Pct = false, Slots = new[] { "pendant", "helm", "armor" } },
+            ["speed"] = new AffixDef { Name = "Tốc độ chạy", Max = l => 0.04 + l * 0.0008, Pct = true, Slots = new[] { "boots" } },
+            ["xpP"] = new AffixDef { Name = "Kinh nghiệm nhận", Max = l => 0.03 + l * 0.0008, Pct = true, Slots = new[] { "pendant", "ring" } },
+            ["goldP"] = new AffixDef { Name = "Tiền rơi", Max = l => 0.06 + l * 0.0015, Pct = true, Slots = new[] { "boots", "ring" } },
+            ["coluc"] = new AffixDef { Name = "Cơ Lực", Max = l => 2 + l * 0.5, Pct = false },
+            ["noinang"] = new AffixDef { Name = "Nội Năng", Max = l => 2 + l * 0.5, Pct = false },
+            ["thechat"] = new AffixDef { Name = "Thể Chất", Max = l => 2 + l * 0.5, Pct = false },
+            ["khihai"] = new AffixDef { Name = "Khí Hải", Max = l => 2 + l * 0.5, Pct = false },
+            ["phanxa"] = new AffixDef { Name = "Phản Xạ", Max = l => 2 + l * 0.5, Pct = false },
+            ["cambien"] = new AffixDef { Name = "Cảm Biến", Max = l => 2 + l * 0.5, Pct = false },
+            ["ychi"] = new AffixDef { Name = "Ý Chí", Max = l => 2 + l * 0.5, Pct = false },
+            ["mayman"] = new AffixDef { Name = "May Mắn", Max = l => 2 + l * 0.5, Pct = false },
+        };
+        public static string FmtAffix(Affix a) =>
+            AFFIX[a.K].Name + " +" + (AFFIX[a.K].Pct ? Js.Fixed(a.V * 100, 1).Replace('.', ',') + "%" : (a.K == "mpRegen" ? Js.Fixed(a.V, 1).Replace('.', ',') : Js.Num(Js.Round(a.V))));
+
+        /// <summary>Độ bền tối đa theo phẩm chất</summary>
+        public static double DUR_MAX(double q) => 80 + q * 20;
+
+        /// <summary>Bậc áo 3D của một món đồ theo cấp: 1 (cấp 1 đến 15) tới 5 (từ cấp 61); chỉ dùng cho ngoại hình 3D (Look.gear, ARMOR_LOOK)</summary>
+        public static double GearTier(double lvl) => Math.Min(5, 1 + Math.Floor((Math.Max(1, lvl) - 1) / 15));
+        /// <summary>
+        /// Bậc tranh và tên của đồ lớp nền theo cấp, khớp tên bậc TIER: 1 (cấp 1 đến 9, Thô) tới 7 (từ cấp 60, Thiên Cương), mỗi bậc 10 cấp.
+        /// Tách khỏi gearTier: đổi số bậc tranh không đổi áo 3D (chủ dự án chốt 16/12/2026, docs/thiet-ke/giao-dien/trang-bi.md mục 4)
+        /// </summary>
+        public static double LookTier(double lvl) => 1 + Math.Min(TIER.Length - 1, Math.Floor(Math.Max(1, lvl) / 10));
+        /// <summary>Id tên và tranh của đồ lớp nền: bậc tranh và loại vũ khí (vũ khí) hoặc ô (món khác), ví dụ t1_sword, t2_helm</summary>
+        public static string LookKey(Item it) => "t" + Js.Num(LookTier(it.Lvl)) + "_" + (it.Slot == "weapon" ? it.WeaponType ?? "" : it.Slot);
+        /// <summary>Tên riêng, lời dẫn và tranh của món; món chưa có dòng trong BASE_LOOKS thì null</summary>
+        public static LacKiem.Data.ItemLook ItemLook(Item it) => ItemLooks.BASE_LOOKS[LookKey(it)];
+        /// <summary>Tên hiển thị: tên riêng theo bảng nếu có, không thì tên lưu trên món (đồ cũ giữ tên ghép trong save, chỉ đổi lúc hiển thị)</summary>
+        public static string ItemName(Item it) => ItemLook(it)?.Name ?? it.Name;
+
+        public static double PlusMul(double p) => 1 + 0.07 * p + (p > 7 ? 0.04 * (p - 7) : 0);
+
+        public static double RollQuality(Rng rng, double luck)
+        {
+            double r = rng.Next() / luck;
+            if (r < 0.003) return 4;
+            if (r < 0.022) return 3;
+            if (r < 0.10) return 2;
+            if (r < 0.34) return 1;
+            return 0;
+        }
+
+        /// <summary>
+        /// Sinh một món đồ lớp nền. Vũ khí mang một loại nhập môn của phái: phái có nhiều loại (Tân Thủ) thì gieo bằng `wrng`,
+        /// một RNG riêng để không làm lệch chuỗi ngẫu nhiên của chiến đấu; không truyền `wrng` thì lấy loại đầu.
+        /// </summary>
+        public static Item MakeItem(Rng rng, double id, string sect, double lvl, double q, string slot = null, Rng wrng = null)
+        {
+            string s = slot ?? rng.Pick(SLOTS);
+            double l = Math.Max(1, Js.Round(lvl));
+            double m = (1 + 0.13 * q) * rng.Range(0.94, 1.06);
+            var sd = Skills.SECTS[sect];
+            double dm = DUR_MAX(q);
+            var it = new Item { Id = id, Slot = s, Lvl = l, Q = q, Name = "", Atk = 0, Def = 0, Hp = 0, Affix = new List<Affix>(), Plus = 0, Dur = dm, DurMax = dm };
+            if (s == "weapon") { var ts = sd.EntryWeaponTypes; it.Atk = Js.Round((7 + 2.7 * l) * m); it.WeaponType = wrng != null && ts.Count > 1 ? wrng.Pick(ts) : ts[0]; }
+            if (s == "ring") it.Atk = Js.Round((2 + 0.8 * l) * m);
+            if (s == "armor") { it.Def = Js.Round((5 + 2.3 * l) * m); it.Hp = Js.Round((10 + 4 * l) * m); }
+            if (s == "helm") { it.Def = Js.Round((3 + 1.3 * l) * m); it.Hp = Js.Round((6 + 2.5 * l) * m); }
+            if (s == "boots") it.Def = Js.Round((3 + 1.3 * l) * m);
+            if (s == "pendant") it.Hp = Js.Round((18 + 7.5 * l) * m);
+            var pool = AFFIX.Keys().FindAll(k =>
+            {
+                var sl = AFFIX[k].Slots; return sl == null || Array.IndexOf(sl, s) >= 0;
+            });
+            for (int i = 0; i < q && pool.Count > 0; i++)
+            {
+                int at = (int)Math.Floor(rng.Next() * pool.Count);
+                string k = pool[at]; pool.RemoveAt(at);
+                double v = AFFIX[k].Max(l) * rng.Range(0.55, 1);
+                if (!AFFIX[k].Pct && k != "mpRegen") v = Math.Max(1, Js.Round(v));
+                it.Affix.Add(new Affix { K = k, V = v });
+            }
+            string tier = TIER[(int)LookTier(l) - 1];
+            // Tên riêng theo bảng BASE_LOOKS nếu có; chưa có thì giữ tên ghép bậc với tên vũ khí hoặc danh từ theo ô
+            it.Name = ItemLook(it)?.Name ?? (s == "weapon" ? tier + " " + Equipment.WEAPON_TYPES[it.WeaponType].Name : tier + " " + NOUN[s][(int)Math.Min(2, Math.Floor(q / 2))]);
+            return it;
+        }
+
+        static readonly double[] SELL_Q = { 1, 1.8, 3.5, 8, 20 };
+        static readonly double[] IRON_Q = { 1, 1.6, 3, 7, 18 };
+        static readonly double[] ENH_RATE = { 1, 1, 1, 1, 0.85, 0.72, 0.6, 0.48, 0.38, 0.3, 0.22, 0.16 };
+
+        public static double SellPrice(Item i) => Js.Round((4 + i.Lvl * 2.2) * SELL_Q[(int)i.Q]);
+        public static double IronYield(Item i) => Math.Max(1, Js.Round((1 + i.Lvl / 12) * IRON_Q[(int)i.Q]));
+        public static EnhanceCostDef EnhanceCost(Item i) => new EnhanceCostDef
+        {
+            Money = Js.Round((30 + i.Lvl * 14) * JsMath.Pow(1.35, i.Plus)),
+            Iron = Js.Round((2 + i.Lvl / 9) * JsMath.Pow(1.28, i.Plus)),
+            // [..][i.plus] ?? 0: ngoài mảng (hoặc chỉ số lẻ) là undefined
+            Rate = i.Plus >= 0 && i.Plus < ENH_RATE.Length && i.Plus == Math.Floor(i.Plus) ? ENH_RATE[(int)i.Plus] : 0,
+        };
+        public const double PLUS_MAX = 12;
+        /// <summary>Giá sửa đầy độ bền (nhóm B): theo cấp, phẩm chất, cường hóa; tăng theo bình phương phần đã hỏng</summary>
+        public static double RepairCost(Item i)
+        {
+            double lost = (i.DurMax - i.Dur) / i.DurMax;
+            var R = Economy.REPAIR;
+            return lost <= 0 ? 0 : Math.Max(1, Js.Round((R.Base + i.Lvl * R.PerLvl) * R.QMul[(int)i.Q] * (1 + i.Plus * R.Plus) * lost * lost));
+        }
+    }
+}

@@ -149,3 +149,5 @@ Chủ dự án bỏ hẳn yêu cầu khớp với bản web. Port trung thành �
 (Port nguyên lỗi, ghi lại ở đây để sửa sau khi sim đã khớp.)
 
 - Đợt 1b (`src/core`, `src/data`): không thấy lỗi logic. Chỉ có comment lệch số: `REPAIR` trong `economy.ts` ghi "quái cứng gấp 2,5" nhưng `MOB_HARD.hp` trong `world.ts` là 3,2 (`weaponWear`, `armorWear` vẫn là số chia 2,5). Không ảnh hưởng sim; C# chép nguyên comment.
+- Đợt 2a (`src/save/save.ts`): `v6to7` lấy `MAIN.slice(0, far)` với `far = -1` khi save chưa trả hồi nào và không có nhiệm vụ đang làm (save bản 5 trở về trước có `quest.idx = 0, on = false`, hoặc save bản 6 của nhân vật mới tinh). `slice(0, -1)` là mọi hồi trừ hồi cuối, nên nhân vật mới bị coi như đã xong 25 hồi chính tuyến. `SaveFile.V6to7` port nguyên. Sửa: `if (far < 0) return` trước vòng lặp.
+- Đợt 2a (`src/sim/char.ts`): `lookOf` đọc `WEAPON_TYPES[wt].look` không kiểm `wt` có trong registry; vũ khí mang loại lạ (save sửa tay) làm ném lỗi. `Chars.LookOf` dùng `?.` nên rơi về vũ khí theo phái thay vì ném lỗi (lệch duy nhất có chủ ý, không ảnh hưởng sim).

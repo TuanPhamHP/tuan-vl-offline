@@ -1,0 +1,335 @@
+// Port của src/sim/game.ts (phần đầu: trường, khởi tạo, vào map, sinh quái, vòng lặp, bùa, người chơi, di chuyển).
+// Các phần sau ở Game.Combat.cs (võ công, đòn đánh, thưởng, quái, cổ trùng, đạn, vùng), Game.Commands.cs (lệnh, thử võ công),
+// Game.Quest.cs (nhiệm vụ, truy nã). Thứ tự hàm giữ như bản gốc khi đọc lần lượt bốn tệp.
+/**
+ * Lõi mô phỏng. Không đụng DOM, không đọc đồng hồ hệ thống, chạy được trong Node.
+ * Người chơi và bot cùng gọi các hàm ở mục "Lệnh"; không có đường tắt riêng cho bot.
+ */
+using System;
+using System.Collections.Generic;
+using LacKiem.Core;
+using LacKiem.Data;
+
+namespace LacKiem.Sim
+{
+    /// <summary>Lệnh đánh đang theo: mục tiêu, chiêu, có lặp lại bằng đòn thường không</summary>
+    public class Order
+    {
+        public double Target;
+        public string Skill;
+        public bool Repeat;
+    }
+
+    /// <summary>Đang vận thần hành: map đích, giây còn lại</summary>
+    public class TravelChannel
+    {
+        public string Map;
+        public double T;
+    }
+
+    /// <summary>Thưởng truy nã (kiểu trả về của bountyReward)</summary>
+    public class BountyReward
+    {
+        public double Xp, Money, Iron, LsK;
+    }
+
+    public partial class Game
+    {
+        static double Dist(double ax, double ay, double bx, double by) => JsMath.Hypot(ax - bx, ay - by);
+        /** Các ô đồ mòn khi bị đánh trúng */
+        static readonly string[] WORN = { "helm", "armor", "boots", "pendant", "ring" };
+        static readonly Dictionary<string, MapRt> mapCache = new Dictionary<string, MapRt>();
+        public static MapRt GetMap(string id) { if (!mapCache.TryGetValue(id, out var m)) { m = MapGen.GenMap(World.MAP[id]); mapCache[id] = m; } return m; }
+
+        class Pending { public SkillDef Sd; public double Target; public double X, Y; public bool Fired; }
+        class RespawnAt { public double Camp; public double At; }
+
+        public Char C;
+        public MapRt Map; public Actor Player; public List<Actor> Mobs = new List<Actor>(); public List<Actor> Pets = new List<Actor>();
+        public List<Drop> Drops = new List<Drop>(); public List<Projectile> Projs = new List<Projectile>(); public List<Zone> Zones = new List<Zone>();
+        /** vật nhiệm vụ trên map hiện tại (tới nơi, điều tra, canh giữ) */
+        public List<QObj> Qobjs = new List<QObj>();
+        public List<GameEvent> Events = new List<GameEvent>(); public JsMap<double> Cds = new JsMap<double>(); public double HpCd = 0, MpCd = 0;
+        /** thời gian chờ của bình vừa uống, để HUD vẽ vòng hồi */
+        public double HpCdMax = 6, MpCdMax = 6;
+        public Order Order = null;
+        /** chiêu không cần mục tiêu, chờ dứt đòn hiện tại thì tung */
+        public string Queued = null; public string NpcGoal = null; public TravelChannel Channel = null;
+        /** tăng mỗi khi dữ liệu hiển thị trên panel đổi */
+        public double Rev = 0, PickQ = 0, CombatT = 99; public string DeadBy = "";
+        public readonly Rng Rng;
+        double nid = 1; List<RespawnAt> respawn = new List<RespawnAt>(); Pending pend = null;
+        double bossId = 0;
+        /** RNG riêng cho mòn đồ, để thêm độ bền không làm lệch chuỗi ngẫu nhiên của các đòn đánh */
+        readonly Rng wearRng;
+        /** Gieo loại vũ khí cho phái có nhiều loại nhập môn (Tân Thủ), tách khỏi RNG chiến đấu */
+        readonly Rng wpnRng;
+        /** RNG riêng cho vật phẩm nhiệm vụ rơi; id quái của đợt canh giữ đang đánh */
+        readonly Rng qrng; List<double> wave = new List<double>();
+        /** Canh giữ: giây cả đợt còn lại đều mất dấu người chơi, và nhịp gọi lại */
+        double waveIdle = 0, waveCall = 0;
+
+        // Điểm tạm cho ClearLine (không giữ lại điểm truyền vào), để vòng nóng không cấp phát
+        readonly Pt sa = new Pt(), sb = new Pt();
+        bool ClearLine(double ax, double ay, double bx, double by, double r = 0.28)
+        {
+            sa.X = ax; sa.Y = ay; sb.X = bx; sb.Y = by; return PathFind.ClearLine(Map, sa, sb, r);
+        }
+        bool Blocked(double x, double y) => PathFind.Blocked(Map, x, y);
+        /// <summary>Giá trị truthy của số tùy chọn: undefined, 0, NaN là false</summary>
+        static bool Tr(double? x) => x.HasValue && x.Value != 0 && !double.IsNaN(x.Value);
+        static bool Tr(double x) => x != 0 && !double.IsNaN(x);
+
+        /// <summary>Bản web mặc định seed = Math.random; ở đây bắt buộc truyền vào (quy ước mục 6)</summary>
+        public Game(Char c, double seed)
+        {
+            C = c;
+            int s = Js.ToInt32(seed);
+            Rng = new Rng(seed); wearRng = new Rng(s ^ 0x5bd1e995); wpnRng = new Rng(s ^ 0x6a09e667); qrng = new Rng(s ^ 0x2f6b1c3d);
+            // Nạp save đang ở trấn thì luôn về điểm tới: save cũ lưu tọa độ của trấn 36 × 36 (thanh-tri.md mục 6), mà SAVE_V không đổi
+            Enter(c.Map, World.MAP[c.Map]?.Town == true ? null : new Pt(c.X, c.Y));
+        }
+
+        public void Emit(GameEvent e) { if (Events.Count < 600) Events.Add(e); }
+        public void Log(string text, string tone = "info") { Emit(new LogEvent { Text = text, Tone = tone }); }
+        public Actor Actor(double id)
+        {
+            if (id == Player.Id) return Player;
+            foreach (var m in Mobs) if (m.Id == id) return m;
+            foreach (var m in Pets) if (m.Id == id) return m;
+            return null;
+        }
+        public bool Dead => Player.State == "dead";
+        public bool Town => Map.Def.Town == true;
+
+        /* ---------------- Vào map ---------------- */
+        public void Enter(string id, Pt at = null)
+        {
+            Map = GetMap(id); var c = C; c.Map = id;
+            var p = PathFind.NearestFree(Map, at ?? Map.Entry) ?? Map.Entry;
+            Actor old = Player; var st = Chars.CalcStats(c); Look look = Chars.LookOf(c);
+            Player = new Actor
+            {
+                Id = nid++, Kind = "player", Name = c.Name, Lvl = c.Lvl, X = p.X, Y = p.Y, Px = p.X, Py = p.Y, Dir = 0.6, R = 0.3,
+                Hp = old != null && old.Hp > 0 ? Math.Min(old.Hp, st.HpMax) : st.HpMax, Mp = old != null ? Math.Min(old.Mp, st.MpMax) : st.MpMax, St = st, Buffs = old?.Buffs ?? new List<Buff>(),
+                State = "idle", StateT = 0, CastDur = 0, Path = new List<Pt>(), Target = 0, Look = look, AtkCd = 0, Moved = 0,
+            };
+            Mobs = new List<Actor>(); Pets = new List<Actor>(); Drops = new List<Drop>(); Projs = new List<Projectile>(); Zones = new List<Zone>(); respawn = new List<RespawnAt>(); Order = null; Queued = null; pend = null; Channel = null; NpcGoal = null; bossId = 0;
+            for (int i = 0; i < Map.Camps.Count; i++) for (int k = 0; k < 5; k++) Spawn(i);
+            Qobjs = new List<QObj>(); wave = new List<double>(); SyncQuest();
+            Rev++; Emit(new MapEvent { Id = id });
+        }
+
+        static Stats CloneStats(Stats s) => new Stats
+        {
+            Patk = s.Patk, Matk = s.Matk, Pdef = s.Pdef, Mdef = s.Mdef, HpMax = s.HpMax, MpMax = s.MpMax, DodgeR = s.DodgeR, AccR = s.AccR,
+            Crit = s.Crit, CritD = s.CritD, Haste = s.Haste, Speed = s.Speed, Cdr = s.Cdr, ResGain = s.ResGain, CcRes = s.CcRes, DotRed = s.DotRed, HealIn = s.HealIn,
+            Res = s.Res, Tier2 = s.Tier2, Tier3 = s.Tier3, Drop = s.Drop, LuckGold = s.LuckGold, Stone = s.Stone, Qual = s.Qual,
+            Leech = s.Leech, HpRegen = s.HpRegen, MpRegen = s.MpRegen, Dr = s.Dr, DotP = s.DotP, XpP = s.XpP, GoldP = s.GoldP,
+        };
+        static Look CloneLook(Look l) => new Look
+        {
+            Body = l.Body, C1 = l.C1, C2 = l.C2, C3 = l.C3, Scale = l.Scale, Hat = l.Hat, Female = l.Female, HairStyle = l.HairStyle,
+            Weapon = l.Weapon, Hair = l.Hair, Skin = l.Skin, Tusk = l.Tusk, Stripes = l.Stripes, Bear = l.Bear, Beard = l.Beard,
+            Gear = l.Gear, Model = l.Model, Aura = l.Aura, Species = l.Species, Fur = l.Fur, Rig = l.Rig,
+        };
+
+        /// <summary>{ ...l, scale }</summary>
+        static Look ScaledLook(Look l, double scale) { var r = CloneLook(l); r.Scale = scale; return r; }
+
+        Actor MkMob(MobDef def, double lvl, double x, double y, bool elite)
+        {
+            double hp = World.MobHp(lvl, def.Boss == true) * def.Hp * (elite ? 3.2 : 1), atk = World.MobAtk(lvl, def.Boss == true) * def.Atk * (elite ? 1.3 : 1);
+            double dv = World.MobDef(lvl) * (def.Boss == true ? 1.25 : 1), r = Math.Min(0.3, Attrs.BaseRes(lvl));
+            var res = new JsMap<double>();
+            foreach (var e in Attrs.ELEMS) res[e] = e == def.Elem ? r + Attrs.OWN_ELEM_RES : r;
+            res["vo"] = 0;
+            var st = new Stats
+            {
+                Patk = atk, Matk = atk, Pdef = dv * (def.PdefK ?? 1), Mdef = dv * (def.MdefK ?? 1), HpMax = Js.Round(hp), MpMax = 0,
+                DodgeR = Attrs.MobDodge(lvl, def.Boss == true), AccR = Attrs.MobAcc(lvl, def.Boss == true), Crit = 0.05, CritD = 1.5, Haste = 0, Speed = def.Spd, Cdr = 0, ResGain = 0,
+                CcRes = 0, DotRed = 0, HealIn = 0, Res = res, Tier2 = 0, Tier3 = 0, Drop = 0, LuckGold = 0, Stone = 0, Qual = 0,
+                Leech = 0, HpRegen = 0, MpRegen = 0, Dr = 0, DotP = 0, XpP = 0, GoldP = 0,
+            };
+            var m = new Actor
+            {
+                Id = nid++, Kind = "mob", Name = elite ? def.Name + " tinh anh" : def.Name, Lvl = lvl, X = x, Y = y, Px = x, Py = y, Dir = Rng.Range(-3, 3), R = 0.32 * (def.Look.Scale ?? 1),
+                Hp = st.HpMax, Mp = 0, St = st, Buffs = new List<Buff>(), State = "idle", StateT = 0, CastDur = 0, Path = new List<Pt>(), Target = 0,
+                Look = elite ? ScaledLook(def.Look, (def.Look.Scale ?? 1) * 1.25) : def.Look,
+                AtkCd = 0, Moved = 0, Def = def, Home = new Pt(x, y), Elite = elite, SpecialCd = 4, Repath = Rng.Next(),
+            };
+            Mobs.Add(m); return m;
+        }
+        void Spawn(int camp)
+        {
+            var cp = Map.Camps[camp];
+            for (int i = 0; i < 12; i++)
+            {
+                double a = Rng.Range(0, 6.28), d = Math.Sqrt(Rng.Next()) * cp.R, x = cp.X + JsMath.Cos(a) * d, y = cp.Y + JsMath.Sin(a) * d;
+                if (Blocked(x, y)) continue;
+                var m = MkMob(World.MOBS[cp.Mob], cp.Lvl, x, y, Rng.Chance(0.045)); m.Camp = camp; return;
+            }
+        }
+        public double BossReadyIn(string id) => Math.Max(0, C.BossAt[id] - C.Clock);
+
+        /* ---------------- Vòng lặp ---------------- */
+        public void Tick(double dt)
+        {
+            var c = C; var p = Player; c.Clock += dt; c.Stat.Time += dt; CombatT += dt;
+            c.Epoch += dt * 1000; double day = Economy.DayOf(c.Epoch); if (day != c.Daily.Day) { c.Daily.Day = day; c.Daily.Deaths = 0; }
+            if (Cds.Count > 0) foreach (var k in Cds.Keys()) { Cds[k] -= dt; if (Cds[k] <= 0) Cds.Delete(k); }
+            HpCd = Math.Max(0, HpCd - dt); MpCd = Math.Max(0, MpCd - dt);
+            // Thử võ công: đầy nội lực, không hồi chiêu, hình nhân tụt dưới 40% máu thì hồi đầy
+            if (Testing != null) { p.Mp = p.St.MpMax; Cds = new JsMap<double>(); foreach (var m in Mobs) if (m.Def?.Id == "honhan" && m.Hp > 0 && m.Hp < m.St.HpMax * 0.4) m.Hp = m.St.HpMax; }
+            PreTick(p, dt); foreach (var a in Mobs) PreTick(a, dt); foreach (var a in Pets) PreTick(a, dt);
+            if (p.State != "dead") TickPlayer(dt);
+            // Duyệt theo chỉ số trên mảng chụp lúc bắt đầu: quái gọi thêm trong vòng (boss gọi sói) vẫn được duyệt như for…of của JS
+            { var mobs = Mobs; for (int i = 0; i < mobs.Count; i++) TickMob(mobs[i], dt); }
+            { var pets = Pets; for (int i = 0; i < pets.Count; i++) TickPet(pets[i], dt); }
+            TickProj(dt); TickZones(dt); TickDrops(dt); TickQuest(dt);
+            if (Mobs.Exists(m => m.State == "dead" && m.StateT > 1.1)) Mobs = Mobs.FindAll(m => !(m.State == "dead" && m.StateT > 1.1));
+            if (Pets.Count > 0) Pets = Pets.FindAll(m => m.Hp > 0 && (m.Life ?? 0) > 0);
+            if (respawn.Count > 0)
+            {
+                var keep = new List<RespawnAt>();
+                foreach (var r in respawn) { if (r.At > c.Clock) { keep.Add(r); continue; } Spawn((int)r.Camp); }
+                respawn = keep;
+            }
+            var b = Map.Def.Boss;
+            if (b != null && !Tr(bossId) && Map.Boss != null && BossReadyIn(b.Mob) <= 0)
+            {
+                var m = MkMob(World.MOBS[b.Mob], b.Lvl, Map.Boss.X, Map.Boss.Y, false); bossId = m.Id; Emit(new BossEvent { Name = m.Name });
+            }
+            c.X = p.X; c.Y = p.Y;
+        }
+        static void PreTick(Actor a, double dt) { a.Px = a.X; a.Py = a.Y; a.StateT += dt; if (Tr(a.Flash)) a.Flash = Math.Max(0, a.Flash.Value - dt); }
+
+        void TickBuffs(Actor a, double dt)
+        {
+            if (a.Buffs.Count == 0) return;
+            bool ended = false;
+            var buffs = a.Buffs;
+            for (int i = 0; i < buffs.Count; i++)
+            {
+                var b = buffs[i];
+                b.T -= dt; if (b.T <= 0) ended = true;
+                if (Tr(b.Dps))
+                {
+                    b.Tick = (b.Tick ?? 0.5) - dt;
+                    if (b.Tick <= 0) { b.Tick += 0.5; ApplyDamage(a, b.Dps.Value * 0.5, false, b.Src ?? 0, true); if (a.Hp <= 0) return; }
+                }
+            }
+            if (ended) a.Buffs = a.Buffs.FindAll(x => x.T > 0);
+        }
+        enum ModK { AtkP, DefP, Haste, Crit, Dodge, Speed, Dr, HpRegenP, MpRegenP }
+        double Mod(Actor a, ModK k)
+        {
+            double s = 0; var bs = a.Buffs;
+            for (int i = 0; i < bs.Count; i++)
+            {
+                var b = bs[i];
+                double? v;
+                switch (k)
+                {
+                    case ModK.AtkP: v = b.AtkP; break;
+                    case ModK.DefP: v = b.DefP; break;
+                    case ModK.Haste: v = b.Haste; break;
+                    case ModK.Crit: v = b.Crit; break;
+                    case ModK.Dodge: v = b.Dodge; break;
+                    case ModK.Speed: v = b.Speed; break;
+                    case ModK.Dr: v = b.Dr; break;
+                    case ModK.HpRegenP: v = b.HpRegenP; break;
+                    default: v = b.MpRegenP; break;
+                }
+                s += v ?? 0;
+            }
+            return s;
+        }
+        bool HasStun(Actor a) { foreach (var b in a.Buffs) if (b.Stun == true) return true; return false; }
+        bool HasRoot(Actor a) { foreach (var b in a.Buffs) if (b.Root == true) return true; return false; }
+        double SpeedOf(Actor a) { double slow = 0; foreach (var b in a.Buffs) slow = Math.Max(slow, b.Slow ?? 0); return a.St.Speed * (1 + Mod(a, ModK.Speed)) * (1 - slow); }
+
+        Actor MobAlive(double id) { foreach (var m in Mobs) if (m.Id == id && m.Hp > 0) return m; return null; }
+        static NpcDef NpcById(string id) { foreach (var n in World.NPCS) if (n.Id == id) return n; return null; }
+
+        void TickPlayer(double dt)
+        {
+            var p = Player; var c = C;
+            TickBuffs(p, dt); if (Dead) return;
+            double rest = CombatT > 6 ? 0.02 : 0;
+            p.Hp = Math.Min(p.St.HpMax, p.Hp + (p.St.HpRegen + p.St.HpMax * (Mod(p, ModK.HpRegenP) + rest)) * dt);
+            p.Mp = Math.Min(p.St.MpMax, p.Mp + (p.St.MpRegen + p.St.MpMax * (Mod(p, ModK.MpRegenP) + rest)) * dt);
+            if (Channel != null)
+            {
+                if ((Channel.T -= dt) <= 0) { var m = Channel.Map; Enter(m); Log("Đã tới " + World.MAP[m].Name + "."); }
+                return;
+            }
+            if (HasStun(p)) return;
+            if (p.State == "cast")
+            {
+                if (pend != null && !pend.Fired && p.StateT >= p.CastDur * 0.45) { pend.Fired = true; Resolve(pend); }
+                if (p.StateT < p.CastDur) return;
+                p.State = "idle"; p.StateT = 0; pend = null;
+            }
+            if (Queued != null) { var q = Queued; Queued = null; if (Cast(q) == "ok") return; }
+            if (Order != null)
+            {
+                var t = MobAlive(Order.Target);
+                if (t == null) Order = null;
+                else
+                {
+                    var o = Order;
+                    var r = Cast(o.Skill, t);
+                    if (r == "ok") { if (o.Repeat) o.Skill = Skills.SectSkills(c.Sect)[0].Id; else Order = null; return; }
+                    if (r == "cd" || r == "mp") o.Skill = Skills.SectSkills(c.Sect)[0].Id;
+                    if (r == "far")
+                    {
+                        double x0 = p.X, y0 = p.Y; Chase(p, t.X, t.Y, Skills.SKILL[o.Skill].Range * 0.85, dt);
+                        // cast đòi tầm nhìn chặt hơn chase: mục tiêu đứng sát mép ô chặn thì chase coi là đã thấy mà cast thì không, hai bên
+                        // đứng yên mãi (Đường Môn từng đứng 7 phút ở Huyết Liên Đàn). Không nhúc nhích thì bước về giữa ô trống gần nhất
+                        if (p.X == x0 && p.Y == y0) { var f = PathFind.NearestFree(Map, new Pt(Math.Floor(p.X) + 0.5, Math.Floor(p.Y) + 0.5)); if (f != null && Dist(f.X, f.Y, p.X, p.Y) > 0.05) Step(p, f.X, f.Y, dt); }
+                    }
+                }
+            }
+            else if (p.Path.Count > 0) Follow(p, dt);
+            else if (p.State == "move") { p.State = "idle"; p.StateT = 0; }
+            if (NpcGoal != null)
+            {
+                var n = NpcById(NpcGoal);
+                if (Dist(p.X, p.Y, n.X, n.Y) < 1.9) { p.Path = new List<Pt>(); p.Dir = JsMath.Atan2(n.Y - p.Y, n.X - p.X); NpcGoal = null; Emit(new NpcEvent { Id = n.Id }); }
+                else if (p.Path.Count == 0) NpcGoal = null;
+            }
+        }
+
+        /* ---------------- Di chuyển ---------------- */
+        bool Step(Actor a, double tx, double ty, double dt)
+        {
+            double dx = tx - a.X, dy = ty - a.Y, d = JsMath.Hypot(dx, dy), v = SpeedOf(a) * dt;
+            if (HasRoot(a)) return false;
+            if (a.State != "move") { a.State = "move"; a.StateT = 0; }
+            if (d > 0.02) a.Dir = JsMath.Atan2(dy, dx);
+            if (d <= v) { a.X = tx; a.Y = ty; a.Moved += d; return true; }
+            double nx = a.X + dx / d * v, ny = a.Y + dy / d * v;
+            // Lỡ đứng trong ô chặn thì cho đi ra, không để kẹt vĩnh viễn
+            if (!Blocked(nx, ny) || Blocked(a.X, a.Y)) { a.X = nx; a.Y = ny; a.Moved += v; return true; }
+            if (!Blocked(nx, a.Y) && Math.Abs(dx) > 0.05) { a.X = nx; a.Moved += v; return true; }
+            if (!Blocked(a.X, ny) && Math.Abs(dy) > 0.05) { a.Y = ny; a.Moved += v; return true; }
+            return false;
+        }
+        void Follow(Actor a, double dt)
+        {
+            var t = a.Path[0]; if (!Step(a, t.X, t.Y, dt)) { a.Path = new List<Pt>(); return; }
+            if (JsMath.Hypot(t.X - a.X, t.Y - a.Y) < 0.08) a.Path.RemoveAt(0);
+        }
+        // Bản web truyền thẳng actor làm đích của findPath, nên điểm cuối đường đi là chính actor và chạy theo vị trí sống của nó;
+        // ở đây điểm cuối là bản chụp tọa độ lúc tìm đường (tìm lại mỗi 0,7 giây). Chưa khớp từng bit chỗ này.
+        void Chase(Actor a, double tx, double ty, double range, double dt)
+        {
+            double d = Dist(a.X, a.Y, tx, ty); if (d <= range && ClearLine(a.X, a.Y, tx, ty, 0.1)) return;
+            if (ClearLine(a.X, a.Y, tx, ty)) { a.Path = new List<Pt>(); Step(a, tx, ty, dt); return; }
+            a.Repath = (a.Repath ?? 0) - dt;
+            if (a.Repath <= 0 || a.Path.Count == 0) { a.Path = PathFind.FindPath(Map, new Pt(a.X, a.Y), new Pt(tx, ty)); a.Repath = 0.7; }
+            if (a.Path.Count > 0) Follow(a, dt);
+        }
+    }
+}

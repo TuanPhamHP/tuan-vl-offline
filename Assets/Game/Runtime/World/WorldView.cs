@@ -1,0 +1,438 @@
+using System.Collections.Generic;
+using LacKiem.Core;
+using LacKiem.Data;
+using LacKiem.Sim;
+using UnityEngine;
+
+namespace LacKiem.Runtime
+{
+    /// <summary>
+    /// Renderer tạm cho demo (chưa phải lõi 2,5D tranh vẽ): nền là một Mesh gộp các hình thoi tô theo loại ô, nhà trong trấn
+    /// là khối hộp cắt theo đường chéo ô để xếp độ sâu, cây và vật là chấm tròn, nhân vật là hai chấm tròn (thân, đầu).
+    /// Chỉ đọc state của Game; dựng lại khi đổi map.
+    /// </summary>
+    public sealed class WorldView : MonoBehaviour
+    {
+        /// <summary>Nấc zoom cố định (orthographicSize, nửa chiều cao khung theo đơn vị Unity)</summary>
+        static readonly float[] ZOOMS = { 2.6f, 3.4f, 4.4f, 5.6f, 7.2f };
+        int zoomI = 2;
+
+        App app;
+        public Camera Cam { get; private set; }
+        Transform mapRoot, dyn;
+        /// <summary>Id con quái dưới con trỏ chuột (0 là không có)</summary>
+        public double Hover;
+        bool camSnap;
+        float now;
+
+        sealed class Theme { public Color Lo, Hi, Road, Water, Fog; }
+        static Theme T(string lo, string hi, string road, string water, string fog) =>
+            new Theme { Lo = Iso.Hex(lo), Hi = Iso.Hex(hi), Road = Iso.Hex(road), Water = Iso.Hex(water), Fog = Iso.Hex(fog) };
+        /// <summary>Màu nền theo kiểu map, lấy từ THEMES của src/render/ground.ts</summary>
+        static readonly Dictionary<string, Theme> THEMES = new Dictionary<string, Theme>
+        {
+            ["town"] = T("#7d786f", "#9a948a", "#3d4047", "#2f6f78", "#2a2016"),
+            ["bamboo"] = T("#2c5638", "#789c50", "#ad935f", "#2c6a74", "#10261e"),
+            ["ridge"] = T("#4a4a33", "#8b7f4b", "#a98d60", "#39606a", "#1b1a14"),
+            ["grave"] = T("#2f3c3a", "#59674f", "#6f685a", "#2d444c", "#0b1214"),
+            ["snow"] = T("#9fb9c8", "#f0f4f2", "#c3c6bf", "#5d9ab8", "#50707f"),
+            ["blood"] = T("#4e241d", "#9c4d2b", "#8d6c4b", "#6b1a20", "#170809"),
+        };
+
+        /* ---------- Hình động: nhân vật, đồ rơi, đạn, vùng ---------- */
+        sealed class AV { public Transform T; public SpriteRenderer Sh, Body, Head; public bool Seen; }
+        readonly Dictionary<double, AV> actors = new Dictionary<double, AV>();
+        readonly List<double> gone = new List<double>();
+        readonly List<AV> npcs = new List<AV>();
+
+        sealed class Pool
+        {
+            readonly List<SpriteRenderer> items = new List<SpriteRenderer>(); readonly Transform root; readonly Sprite s; int used;
+            public Pool(Transform r, Sprite sp) { root = r; s = sp; }
+            public SpriteRenderer Get()
+            {
+                if (used == items.Count) items.Add(Shapes.NewSprite(root, "p", s, Color.white));
+                var r = items[used++]; if (!r.enabled) r.enabled = true; return r;
+            }
+            public void Begin() => used = 0;
+            public void End() { for (int i = used; i < items.Count; i++) if (items[i].enabled) items[i].enabled = false; }
+        }
+        Pool dots, rings;
+
+        /* ---------- Nhà trong trấn ---------- */
+        sealed class BldView { public List<MeshRenderer> Rs = new List<MeshRenderer>(); public Bounds Box; public double Front; public bool Faded; }
+        readonly List<BldView> blds = new List<BldView>();
+        MaterialPropertyBlock fadeBlock, solidBlock;
+
+        Vector2 markAt; float markT;
+
+        public void Bind(App a)
+        {
+            app = a;
+            fadeBlock = new MaterialPropertyBlock(); fadeBlock.SetColor("_Color", new Color(1, 1, 1, 0.38f));
+            solidBlock = new MaterialPropertyBlock(); solidBlock.SetColor("_Color", Color.white);
+            SetupCamera();
+            dyn = new GameObject("Dyn").transform; dyn.SetParent(transform, false);
+            dots = new Pool(dyn, Shapes.Dot); rings = new Pool(dyn, Shapes.Ring);
+            Build(a.G);
+        }
+
+        void SetupCamera()
+        {
+            Cam = Camera.main;
+            if (Cam == null) { var go = new GameObject("Main Camera") { tag = "MainCamera" }; Cam = go.AddComponent<Camera>(); }
+            Cam.orthographic = true; Cam.orthographicSize = ZOOMS[zoomI];
+            Cam.clearFlags = CameraClearFlags.SolidColor;
+            Cam.transform.rotation = Quaternion.identity;
+            Cam.nearClipPlane = 0.1f; Cam.farClipPlane = 100;
+        }
+
+        public void ZoomStep(int d) => zoomI = Mathf.Clamp(zoomI + d, 0, ZOOMS.Length - 1);
+
+        public void OnEvent(GameEvent e)
+        {
+            if (e is MapEvent) Build(app.G);
+        }
+
+        /* ---------- Dựng map ---------- */
+        void Build(Game g)
+        {
+            if (mapRoot) Destroy(mapRoot.gameObject);
+            mapRoot = new GameObject("Map").transform; mapRoot.SetParent(transform, false);
+            foreach (var kv in actors) Destroy(kv.Value.T.gameObject);
+            actors.Clear(); npcs.Clear(); blds.Clear();
+            var m = g.Map; int n = (int)m.N;
+            THEMES.TryGetValue(m.Def.Theme ?? "", out var th); th ??= THEMES["bamboo"];
+            Cam.backgroundColor = th.Fog;
+            bool town = m.Def.Town == true;
+            var covered = new HashSet<int>();
+            if (town) BuildTown(n, covered); else BuildProps(m, n, covered);
+            BuildGround(m, n, th, town, covered);
+            if (town) foreach (var q in World.NPCS) npcs.Add(NewAV(mapRoot, "npc " + q.Id, q.X, q.Y, Body(q.Look, "#d8b878"), Iso.Hex(q.Look?.C3 ?? "#f0d8b0"), 1.05f * (float)(q.Look?.Scale ?? 1)));
+            camSnap = true;
+        }
+
+        static float Smooth(float a, float b, float v) { float t = Mathf.Clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); }
+
+        void BuildGround(MapRt m, int n, Theme th, bool town, HashSet<int> covered)
+        {
+            var vs = new List<Vector3>(n * n * 4); var cs = new List<Color32>(n * n * 4); var ts = new List<int>(n * n * 6);
+            float seed = (float)(m.Def.Seed % 97);
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    int k = y * n + x;
+                    float nz = Mathf.PerlinNoise(x * 0.13f + seed, y * 0.13f + seed * 0.7f) * 0.75f + Mathf.PerlinNoise(x * 0.9f + 50, y * 0.9f + 9) * 0.25f;
+                    Color c = Color.Lerp(th.Lo, th.Hi, Smooth(0.25f, 0.75f, nz));
+                    float rd = (float)m.Road[k];
+                    if (rd < 1.6f) c = Color.Lerp(c, th.Road, (1 - Smooth(0.6f, 1.6f, rd)) * 0.85f);
+                    if (m.Water[k] == 1) c = Color.Lerp(th.Water, th.Hi, nz * 0.15f);
+                    else if (m.Block[k] == 1 && !covered.Contains(k)) c = Color.Lerp(c, th.Fog, town && Town.IsWall(x, y, n) ? 0.55f : 0.35f);
+                    if (((x + y) & 1) == 1) c *= 0.965f;
+                    c.a = 1;
+                    Quad(vs, cs, ts, Iso.W(x, y), Iso.W(x + 1, y), Iso.W(x + 1, y + 1), Iso.W(x, y + 1), c);
+                }
+            var r = NewMesh(mapRoot, "Ground", vs, cs, ts); r.sortingOrder = -32000;
+        }
+
+        static void Quad(List<Vector3> vs, List<Color32> cs, List<int> ts, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color col)
+        {
+            int i = vs.Count; vs.Add(a); vs.Add(b); vs.Add(c); vs.Add(d);
+            Color32 k = col; cs.Add(k); cs.Add(k); cs.Add(k); cs.Add(k);
+            ts.Add(i); ts.Add(i + 1); ts.Add(i + 2); ts.Add(i); ts.Add(i + 2); ts.Add(i + 3);
+        }
+
+        static MeshRenderer NewMesh(Transform parent, string name, List<Vector3> vs, List<Color32> cs, List<int> ts)
+        {
+            var go = new GameObject(name); go.transform.SetParent(parent, false);
+            var mesh = new Mesh { name = name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            mesh.SetVertices(vs); mesh.SetColors(cs); mesh.SetTriangles(ts, 0); mesh.RecalculateBounds();
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = Shapes.MeshMat;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+            return r;
+        }
+
+        static readonly string[] WALLS = { "#5b5f6e", "#6e6258", "#535a52", "#6a5a6e" };
+
+        /// <summary>Nhà: mỗi ô một cột hộp; ô cùng đường chéo (i + j) của một tòa gộp một mesh để xếp độ sâu với nhân vật</summary>
+        void BuildTown(int n, HashSet<int> covered)
+        {
+            foreach (var b in Town.BLDS)
+            {
+                var r = b.R; int x0 = (int)r[0], y0 = (int)r[1], x1 = (int)r[2], y1 = (int)r[3];
+                float h = Mathf.Min((float)(b.H25 ?? b.H), 10f) * 0.3f;
+                Color wall = Iso.Hex(WALLS[(int)b.V & 3]), roof = Color.Lerp(wall, Color.white, 0.22f);
+                Color neon = b.Neon != null && Town.NEON.Has(b.Neon) ? Iso.Hex(Town.NEON[b.Neon]) : Iso.Hex(b.Neon ?? "#ffc94d");
+                bool In(int i, int j)
+                {
+                    if (i < x0 || j < y0 || i >= x1 || j >= y1) return false;
+                    if (b.Open != null) foreach (var o in b.Open) if (i >= o[0] && i < o[2] && j >= o[1] && j < o[3]) return false;
+                    return true;
+                }
+                var groups = new SortedDictionary<int, (List<Vector3>, List<Color32>, List<int>)>();
+                for (int j = y0; j < y1; j++)
+                    for (int i = x0; i < x1; i++)
+                    {
+                        if (!In(i, j)) continue;
+                        if (i >= 0 && j >= 0 && i < n && j < n) covered.Add(j * n + i);
+                        if (!groups.TryGetValue(i + j, out var gr)) groups[i + j] = gr = (new List<Vector3>(), new List<Color32>(), new List<int>());
+                        var (vs, cs, ts) = gr;
+                        Quad(vs, cs, ts, Iso.W(i, j, h), Iso.W(i + 1, j, h), Iso.W(i + 1, j + 1, h), Iso.W(i, j + 1, h), roof);
+                        if (!In(i, j + 1))
+                        {
+                            Quad(vs, cs, ts, Iso.W(i, j + 1), Iso.W(i + 1, j + 1), Iso.W(i + 1, j + 1, h), Iso.W(i, j + 1, h), wall * 0.82f);
+                            Quad(vs, cs, ts, Iso.W(i, j + 1, h - 0.14f), Iso.W(i + 1, j + 1, h - 0.14f), Iso.W(i + 1, j + 1, h - 0.08f), Iso.W(i, j + 1, h - 0.08f), neon);
+                        }
+                        if (!In(i + 1, j))
+                        {
+                            Quad(vs, cs, ts, Iso.W(i + 1, j), Iso.W(i + 1, j + 1), Iso.W(i + 1, j + 1, h), Iso.W(i + 1, j, h), wall * 0.64f);
+                            Quad(vs, cs, ts, Iso.W(i + 1, j, h - 0.14f), Iso.W(i + 1, j + 1, h - 0.14f), Iso.W(i + 1, j + 1, h - 0.08f), Iso.W(i + 1, j, h - 0.08f), neon * 0.8f);
+                        }
+                    }
+                var bv = new BldView { Front = x1 + y1 }; bool first = true;
+                foreach (var kv in groups)
+                {
+                    var (vs, cs, ts) = kv.Value;
+                    var mr = NewMesh(mapRoot, b.Id + " " + kv.Key, vs, cs, ts);
+                    mr.sortingOrder = Iso.Order(kv.Key * 0.5 + 0.75, kv.Key * 0.5 + 0.75);
+                    bv.Rs.Add(mr);
+                    if (first) { bv.Box = mr.bounds; first = false; } else bv.Box.Encapsulate(mr.bounds);
+                }
+                if (bv.Rs.Count > 0) blds.Add(bv);
+            }
+            foreach (var p in Town.TPROPS)
+            {
+                var (col, size, up) = TownProp(p.Kind);
+                Static(p.X, p.Y, Iso.Hex(col), size, up);
+            }
+        }
+
+        static (string, float, float) TownProp(string k) => k switch
+        {
+            "da" => ("#8c8a84", 0.42f, 0.16f),
+            "tru" => ("#6d6a70", 0.36f, 0.55f),
+            "den" => ("#ffd36a", 0.22f, 0.75f),
+            "chau" => ("#4f8a3c", 0.4f, 0.22f),
+            "sap" => ("#b0703a", 0.6f, 0.25f),
+            "xe" => ("#8a5a3a", 0.5f, 0.22f),
+            "bang" => ("#a08050", 0.45f, 0.4f),
+            "ghe" => ("#7a5a3a", 0.42f, 0.12f),
+            _ => ("#9a4a3a", 0.5f, 0.25f),
+        };
+
+        static (string, float, float) WildProp(string k) => k switch
+        {
+            "bamboo" => ("#4f8a3c", 0.75f, 0.85f),
+            "pine" => ("#2f5a3a", 0.9f, 0.8f),
+            "snowpine" => ("#d6e2e6", 0.9f, 0.8f),
+            "maple" => ("#b0402a", 0.9f, 0.75f),
+            "deadtree" => ("#5a4a3a", 0.7f, 0.7f),
+            "banner" => ("#a83a2a", 0.35f, 0.7f),
+            "lanternpost" => ("#d8a84a", 0.25f, 0.7f),
+            "bush" => ("#4f7a3a", 0.55f, 0.22f),
+            "rock" => ("#7a7a72", 0.5f, 0.16f),
+            "icerock" => ("#a8c8dc", 0.5f, 0.16f),
+            "grave" => ("#8a8a80", 0.45f, 0.22f),
+            _ => ("#6a6a60", 0.5f, 0.2f),
+        };
+
+        void BuildProps(MapRt m, int n, HashSet<int> covered)
+        {
+            foreach (var p in m.Props)
+            {
+                var (col, size, up) = WildProp(p.Kind);
+                float s = (float)p.S, v = 0.9f + 0.08f * ((int)p.V & 3);
+                Static(p.X, p.Y, Color.Lerp(Color.black, Iso.Hex(col), v), size * s, up * s);
+                int i = (int)p.X, j = (int)p.Y; if (i >= 0 && j >= 0 && i < n && j < n) covered.Add(j * n + i);
+            }
+        }
+
+        /// <summary>Vật đứng yên: bóng ở chân và một chấm tròn nổi lên theo độ cao</summary>
+        void Static(double x, double y, Color col, float size, float up)
+        {
+            var t = new GameObject("prop").transform; t.SetParent(mapRoot, false); t.position = Iso.W(x, y);
+            int o = Iso.Order(x, y);
+            var sh = Shapes.NewSprite(t, "sh", Shapes.Dot, new Color(0, 0, 0, 0.3f)); sh.transform.localScale = new Vector3(size * 0.9f, size * 0.4f, 1); sh.sortingOrder = o - 2;
+            var b = Shapes.NewSprite(t, "b", Shapes.Dot, col); b.transform.localPosition = new Vector3(0, up, 0); b.transform.localScale = new Vector3(size, size * (up > 0.5f ? 1.25f : 0.8f), 1); b.sortingOrder = o;
+            if (up > 0.5f)
+            {
+                // thân cây hoặc cột: dải hẹp từ đất lên
+                var st = Shapes.NewSprite(t, "st", Shapes.Dot, Color.Lerp(col, Color.black, 0.45f)); st.transform.localPosition = new Vector3(0, up * 0.45f, 0); st.transform.localScale = new Vector3(0.12f, up * 0.95f, 1); st.sortingOrder = o - 1;
+            }
+        }
+
+        AV NewAV(Transform parent, string name, double x, double y, Color body, Color head, float s)
+        {
+            var t = new GameObject(name).transform; t.SetParent(parent, false); t.position = Iso.W(x, y);
+            var av = new AV { T = t };
+            av.Sh = Shapes.NewSprite(t, "sh", Shapes.Dot, new Color(0, 0, 0, 0.35f));
+            av.Body = Shapes.NewSprite(t, "body", Shapes.Dot, body);
+            av.Head = Shapes.NewSprite(t, "head", Shapes.Dot, head);
+            Pose(av, x, y, s, 0, false, 0);
+            return av;
+        }
+
+        static Color Body(Look l, string fallback) => Iso.Hex(l?.C1 ?? fallback);
+
+        /// <summary>Đặt hình nhân vật: bóng, thân, đầu; nằm xuống khi chết</summary>
+        static void Pose(AV av, double x, double y, float s, float bob, bool dead, float pulse)
+        {
+            av.T.position = Iso.W(x, y);
+            int o = Iso.Order(x, y);
+            av.Sh.sortingOrder = o; av.Body.sortingOrder = o + 1; av.Head.sortingOrder = o + 2;
+            av.Sh.transform.localScale = new Vector3(0.5f * s, 0.22f * s, 1);
+            if (dead)
+            {
+                av.Body.transform.localPosition = new Vector3(0, 0.06f, 0); av.Body.transform.localScale = new Vector3(0.6f * s, 0.2f * s, 1);
+                av.Head.enabled = false; return;
+            }
+            av.Head.enabled = true;
+            float k = 1 + pulse;
+            av.Body.transform.localPosition = new Vector3(0, (0.3f + bob) * s, 0); av.Body.transform.localScale = new Vector3(0.4f * s * k, 0.5f * s, 1);
+            av.Head.transform.localPosition = new Vector3(0, (0.66f + bob) * s, 0); av.Head.transform.localScale = new Vector3(0.3f * s, 0.3f * s, 1);
+        }
+
+        /// <summary>Cỡ hình của actor: boss to hơn, tinh anh nhỉnh hơn</summary>
+        public static float SizeOf(Actor a)
+        {
+            float s = (float)(a.Look?.Scale ?? 1);
+            if (a.Def?.Boss == true) s *= 1.6f; else if (a.Elite == true) s *= 1.25f;
+            return s;
+        }
+
+        /// <summary>Vị trí nội suy giữa hai nhịp sim</summary>
+        public static Vector2 PosOf(Actor a, float al) => new Vector2((float)(a.Px + (a.X - a.Px) * al), (float)(a.Py + (a.Y - a.Py) * al));
+
+        static readonly Color PLAYER = Iso.Hex("#7ff0c8"), PET = Iso.Hex("#8fd0ff"), FOE = Iso.Hex("#d9584a"), BOSS = Iso.Hex("#ffcf3d"), ELITE = Iso.Hex("#ff9a3d");
+
+        /* ---------- Vẽ mỗi khung ---------- */
+        public void Draw(Game g, float dt, float al)
+        {
+            now += dt;
+            var p = g.Player; var pp = PosOf(p, al);
+            // Máy quay bám người chơi, mượt theo thời gian
+            var target = Iso.W(pp.x, pp.y, 0.35f); target.z = -10;
+            float k = camSnap ? 1 : 1 - Mathf.Pow(0.0008f, dt); camSnap = false;
+            Cam.transform.position = Vector3.Lerp(Cam.transform.position, target, k);
+            Cam.orthographicSize = Mathf.Lerp(Cam.orthographicSize, ZOOMS[zoomI], 1 - Mathf.Pow(0.001f, dt));
+
+            foreach (var kv in actors) kv.Value.Seen = false;
+            Actor(p, al, PLAYER, Iso.Hex(p.Look?.Aura ?? "#ffe6c8"));
+            foreach (var m in g.Mobs)
+            {
+                var c1 = Body(m.Look, "#a05040");
+                var body = m.Def?.Boss == true ? Color.Lerp(c1, BOSS, 0.55f) : m.Elite == true ? Color.Lerp(c1, ELITE, 0.45f) : Color.Lerp(c1, FOE, 0.3f);
+                Actor(m, al, body, Iso.Hex(m.Look?.C2 ?? "#3a2a20"));
+            }
+            foreach (var m in g.Pets) Actor(m, al, PET, Color.white);
+            gone.Clear();
+            foreach (var kv in actors) if (!kv.Value.Seen) gone.Add(kv.Key);
+            foreach (var id in gone) { Destroy(actors[id].T.gameObject); actors.Remove(id); }
+
+            dots.Begin(); rings.Begin();
+            // Vùng chiêu: vòng tròn trên đất
+            foreach (var z in g.Zones)
+            {
+                var col = Iso.Hex(z.Color ?? (z.Friendly ? "#9fe0ff" : "#ff6040"));
+                float rx = 1.414f * (float)z.R, ry = 0.707f * (float)z.R;
+                var f = dots.Get(); f.transform.position = Iso.W(z.X, z.Y); f.transform.localScale = new Vector3(rx, ry, 1); col.a = 0.16f; f.color = col; f.sortingOrder = -20000;
+                var r = rings.Get(); r.transform.position = Iso.W(z.X, z.Y); r.transform.localScale = new Vector3(rx, ry, 1); col.a = 0.7f; r.color = col; r.sortingOrder = -19999;
+            }
+            // Vòng dưới mục tiêu đang đánh và con dưới con trỏ
+            Ring(g, g.Order != null ? g.Order.Target : 0, al, new Color(1, 0.35f, 0.24f, 0.95f));
+            if (Hover != 0 && (g.Order == null || g.Order.Target != Hover)) Ring(g, Hover, al, new Color(1, 0.9f, 0.66f, 0.8f));
+            if (markT > 0)
+            {
+                markT -= dt; float u = markT / 0.5f;
+                var r = rings.Get(); r.transform.position = Iso.W(markAt.x, markAt.y); r.transform.localScale = new Vector3(0.55f * (1.4f - u), 0.28f * (1.4f - u), 1); r.color = new Color(1, 0.87f, 0.55f, u); r.sortingOrder = -19990;
+            }
+            // Đồ rơi
+            foreach (var d in g.Drops)
+            {
+                var col = d.Item != null ? Fmt.QColor(d.Item.Q) : d.Money != null ? Iso.Hex("#ffd75a") : d.LsK != null ? Iso.Hex("#9ff0ff") : d.Iron != null ? Iso.Hex("#a0a0a8")
+                    : d.HpPot != null ? Iso.Hex("#ff6a5a") : d.MpPot != null ? Iso.Hex("#6aa8ff") : Iso.Hex("#e0c090");
+                var s = dots.Get(); s.transform.position = Iso.W(d.X, d.Y, 0.08f + 0.03f * Mathf.Sin(now * 4 + (float)d.Id)); s.transform.localScale = new Vector3(0.2f, 0.2f, 1); s.color = col; s.sortingOrder = Iso.Order(d.X, d.Y, -1);
+            }
+            // Đạn
+            foreach (var pr in g.Projs)
+            {
+                double x = pr.X + pr.Vx * App.DT * al, y = pr.Y + pr.Vy * App.DT * al;
+                var s = dots.Get(); s.transform.position = Iso.W(x, y, 0.38f); s.transform.localScale = new Vector3(0.24f, 0.24f, 1); s.color = Iso.Hex(pr.Color ?? "#ffe08a"); s.sortingOrder = Iso.Order(x, y, 6);
+            }
+            // Vật nhiệm vụ
+            foreach (var o in g.Qobjs)
+            {
+                float pu = 0.85f + 0.15f * Mathf.Sin(now * 5);
+                var s = dots.Get(); s.transform.position = Iso.W(o.X, o.Y, 0.45f); s.transform.localScale = new Vector3(0.3f * pu, 0.3f * pu, 1); s.color = Iso.Hex("#ffe49a"); s.sortingOrder = Iso.Order(o.X, o.Y, 3);
+                var r = rings.Get(); r.transform.position = Iso.W(o.X, o.Y); r.transform.localScale = new Vector3(0.9f, 0.45f, 1); r.color = new Color(1, 0.9f, 0.6f, 0.8f); r.sortingOrder = -19980;
+            }
+            if (g.Town) foreach (var q in World.NPCS)
+                {
+                    var r = rings.Get(); r.transform.position = Iso.W(q.X, q.Y); r.transform.localScale = new Vector3(0.7f, 0.35f, 1); r.color = new Color(1, 0.85f, 0.45f, 0.75f); r.sortingOrder = -19985;
+                }
+            dots.End(); rings.End();
+
+            // Nhà che người chơi thì mờ đi
+            var foot = Iso.W(pp.x, pp.y, 0.4f); double ps = pp.x + pp.y;
+            foreach (var b in blds)
+            {
+                bool fade = ps < b.Front - 0.5 && foot.x > b.Box.min.x && foot.x < b.Box.max.x && foot.y > b.Box.min.y && foot.y < b.Box.max.y;
+                if (fade == b.Faded) continue; b.Faded = fade;
+                foreach (var r in b.Rs) r.SetPropertyBlock(fade ? fadeBlock : solidBlock);
+            }
+        }
+
+        void Actor(Actor a, float al, Color body, Color head)
+        {
+            if (!actors.TryGetValue(a.Id, out var av)) actors[a.Id] = av = NewAV(dyn, a.Kind + " " + a.Id, a.X, a.Y, body, head, SizeOf(a));
+            av.Seen = true;
+            var pos = PosOf(a, al); bool dead = a.State == "dead" || a.Hp <= 0;
+            float bob = a.State == "move" ? Mathf.Abs(Mathf.Sin(now * 11 + (float)a.Id)) * 0.05f : 0;
+            float pulse = a.State == "cast" ? 0.12f * Mathf.Sin(Mathf.Clamp01((float)(a.StateT / System.Math.Max(0.05, a.CastDur))) * Mathf.PI) : 0;
+            Pose(av, pos.x, pos.y, SizeOf(a), bob, dead, pulse);
+            bool flash = (a.Flash ?? 0) > 0;
+            var bc = flash ? Color.Lerp(body, Color.white, 0.7f) : body; if (dead) bc.a = 0.45f;
+            av.Body.color = bc; av.Head.color = head;
+        }
+
+        void Ring(Game g, double id, float al, Color col)
+        {
+            if (id == 0) return;
+            foreach (var m in g.Mobs)
+            {
+                if (m.Id != id || m.Hp <= 0) continue;
+                var pos = PosOf(m, al); float s = SizeOf(m);
+                var r = rings.Get(); r.transform.position = Iso.W(pos.x, pos.y); r.transform.localScale = new Vector3(0.75f * s, 0.37f * s, 1); r.color = col; r.sortingOrder = Iso.Order(pos.x, pos.y, -1);
+                return;
+            }
+        }
+
+        public void Mark(Vector2 sim) { markAt = sim; markT = 0.5f; }
+
+        /* ---------- Chọn bằng chuột ---------- */
+        public Vector3 ScreenToWorld(Vector2 screen) { var w = Cam.ScreenToWorldPoint(new Vector3(screen.x, screen.y, 10)); w.z = 0; return w; }
+        public Vector2 ScreenToSim(Vector2 screen) => Iso.ToSim(ScreenToWorld(screen));
+
+        static bool Hit(Vector3 w, double x, double y, float s, out float d)
+        {
+            var f = Iso.W(x, y); float dx = w.x - f.x, dy = w.y - f.y;
+            d = Mathf.Abs(dx) + Mathf.Abs(dy - 0.4f * s) * 0.5f;
+            return Mathf.Abs(dx) < Mathf.Max(0.22f, 0.3f * s) && dy > -0.15f && dy < 0.95f * s;
+        }
+
+        public Actor PickMob(Game g, Vector2 screen)
+        {
+            var w = ScreenToWorld(screen); Actor best = null; float bd = 1e9f;
+            foreach (var m in g.Mobs) if (m.Hp > 0 && Hit(w, m.X, m.Y, SizeOf(m), out var d) && d < bd) { bd = d; best = m; }
+            return best;
+        }
+
+        public NpcDef PickNpc(Game g, Vector2 screen)
+        {
+            if (!g.Town) return null; var w = ScreenToWorld(screen);
+            foreach (var q in World.NPCS) if (Hit(w, q.X, q.Y, 1.05f * (float)(q.Look?.Scale ?? 1), out _)) return q;
+            return null;
+        }
+    }
+}

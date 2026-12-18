@@ -1,0 +1,17 @@
+{
+    "name": "LacKiem.Runtime",
+    "rootNamespace": "LacKiem.Runtime",
+    "references": [
+        "LacKiem.Core",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

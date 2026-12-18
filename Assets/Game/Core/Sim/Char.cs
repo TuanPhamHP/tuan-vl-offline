@@ -1,0 +1,108 @@
+// Port của src/sim/char.ts: kiểu dữ liệu Char, QState, NewLook (hàm ở Chars.cs).
+// Tên trường JSON là camelCase của tên C# (CamelCaseNamingStrategy trong Save/Json.cs), trùng tên của bản web.
+using System.Collections.Generic;
+using LacKiem.Bot;
+using LacKiem.Core;
+
+namespace LacKiem.Sim
+{
+    /// <summary>Tiến độ một nhiệm vụ đang làm: bước hiện tại (bằng số bước là xong mọi bước, chờ trả) và bộ đếm của bước đó</summary>
+    public class QState
+    {
+        public double Step;
+        public double N;
+    }
+
+    /// <summary>Truy nã: { on, map, mob, need, n, done }</summary>
+    public class Bounty
+    {
+        public bool On;
+        public string Map;
+        public string Mob;
+        public double Need;
+        public double N;
+        public double Done;
+    }
+
+    /// <summary>Thống kê: { kills, deaths, time, bosses, botTime }</summary>
+    public class CharStat
+    {
+        public double Kills;
+        public double Deaths;
+        public double Time;
+        public double Bosses;
+        public double BotTime;
+    }
+
+    /// <summary>Bộ đếm trong ngày: { day, deaths }</summary>
+    public class Daily
+    {
+        public double Day;
+        public double Deaths;
+    }
+
+    /// <summary>Toàn bộ dữ liệu được lưu của một nhân vật. Đổi cấu trúc thì tăng SAVE_V và thêm bước migrate trong SaveFile.cs.</summary>
+    public class Char
+    {
+        // Thứ tự khai báo theo thứ tự trường của newChar, để JSON ra giống bản web
+        public double V;
+        public string Name;
+        /// <summary>SectId</summary>
+        public string Sect;
+        /// <summary>Giới tính, kiểu tóc (0 đến 2), màu tóc; chọn lúc tạo nhân vật</summary>
+        public double HairStyle;
+        public string HairColor;
+        /// <summary>Loài muông thú chibi chọn lúc tạo nhân vật (renderer 3D); xem SPECIES trong Data/Looks.cs</summary>
+        public string Species;
+        /// <summary>Gender: 'nam' | 'nu'</summary>
+        public string Gender;
+        public double Lvl;
+        public double Xp;
+        /// <summary>Tiền thường, đơn vị Đồng (1 Bạc = 1024 Đồng, 1 Vàng = 1024 Bạc)</summary>
+        public double Money;
+        /// <summary>Linh thạch khóa và linh thạch thường</summary>
+        public double LsK;
+        public double LsT;
+        public double Iron;
+        /// <summary>Record&lt;AttrId, number&gt;</summary>
+        public JsMap<double> Attr;
+        public double AttrPts;
+        public JsMap<double> Skills;
+        public double SkillPts;
+        /// <summary>Số lần đã trùng sinh</summary>
+        public double Rebirth;
+        /// <summary>Partial&lt;Record&lt;Slot, Item&gt;&gt;</summary>
+        public JsMap<Item> Equip;
+        public List<Item> Bag;
+        /// <summary>Số bình theo phẩm cấp 0 đến 5 (POTS trong Economy.cs), khóa 'hp', 'mp'</summary>
+        public JsMap<List<double>> Pots;
+        /// <summary>Vật phẩm xếp chồng theo id, xem MATS trong Data/Economy.cs</summary>
+        public JsMap<double> Mats;
+        public string Map;
+        public double X;
+        public double Y;
+        public double NextId;
+        /// <summary>Nhiệm vụ đang làm (id → bước hiện tại, bộ đếm của bước); nhiệm vụ đã trả</summary>
+        public JsMap<QState> Quests;
+        public List<string> Qdone;
+        public Bounty Bounty;
+        public JsMap<double> BossAt;
+        public CharStat Stat;
+        public BotCfg Bot;
+        public bool BotOn;
+        public double Seen;
+        public double Clock;
+        /// <summary>Đồng hồ giờ thật (ms UTC), chạy theo nhịp sim; dùng để tính ngày theo GMT+7</summary>
+        public double Epoch;
+        /// <summary>Bộ đếm trong ngày, về 0 khi qua ngày</summary>
+        public Daily Daily;
+    }
+
+    /// <summary>Ngoại hình chọn ở màn tạo nhân vật: loài (bản 3D), giới tính (bản 2,5D)</summary>
+    public class NewLook
+    {
+        public string Species;
+        /// <summary>null là 'nam'</summary>
+        public string Gender;
+    }
+}
