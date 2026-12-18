@@ -17,6 +17,8 @@ namespace LacKiem.Bot
         public bool Attr; public bool SkillUp;
         /// <summary>Phái tự bái sư khi đủ cấp (SectId); rỗng là để người chơi tự chọn</summary>
         public string AutoSect;
+        /// <summary>Nhánh tự chọn khi phái có nhánh (BranchDef.Id); rỗng là nhánh đầu của phái</summary>
+        public string AutoBranch;
 
         /// <summary>Bản sao nông, thay cho spread { ...cfg } (Skills dùng chung tham chiếu như JS)</summary>
         public BotCfg Clone() => (BotCfg)MemberwiseClone();
@@ -29,7 +31,7 @@ namespace LacKiem.Bot
             Map = "", Boss = true, Elite = true, Dodge = true, Kite = true, LvlOver = 1, Pull = 2, Skills = new JsMap<bool>(),
             HpAt = 0.6, MpAt = 0.25, PotMin = 2, PotBuy = 30, ReviveHere = false,
             PickQ = 0, PickGold = true, SellQ = 0, BreakQ = 2, AutoEquip = true, EnhanceTo = 7, RepairAt = 0.2,
-            Attr = true, SkillUp = true, AutoSect = "",
+            Attr = true, SkillUp = true, AutoSect = "", AutoBranch = "",
         };
     }
 }

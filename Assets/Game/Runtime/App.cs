@@ -6,7 +6,10 @@ using LacKiem.Data;
 using LacKiem.Sim;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.EnhancedTouch;
 using BotT = LacKiem.Bot.Bot;
+using ETouch = UnityEngine.InputSystem.EnhancedTouch.Touch;
+using TPhase = UnityEngine.InputSystem.TouchPhase;
 using CharT = LacKiem.Sim.Char;
 
 namespace LacKiem.Runtime
@@ -38,7 +41,10 @@ namespace LacKiem.Runtime
         void Awake()
         {
             Application.runInBackground = true;
-            Application.targetFrameRate = 120;
+            // Mức đồ họa, cảm ứng: đọc một lần trước khi dựng WorldView, Hud
+            Quality.Init();
+            Application.targetFrameRate = Quality.FrameRate;
+            if (!EnhancedTouchSupport.enabled) EnhancedTouchSupport.Enable();
             Slot = DevShot.Setup(this, Slot);
             View = new GameObject("WorldView").AddComponent<WorldView>();
             View.transform.SetParent(transform, false);
@@ -146,8 +152,16 @@ namespace LacKiem.Runtime
 
         public void UseSkill(int i)
         {
-            var g = G; var list = Skills.SectSkills(g.C.Sect); if (i < 0 || i >= list.Count || g.Dead) return;
-            var s = list[i]; var st = g.CanCast(s.Id);
+            var g = G; var list = Skills.Bar(g.C.Sect, g.C.Branch); if (i < 0 || i >= list.Count || g.Dead) return;
+            UseSkillId(list[i].Id);
+        }
+
+        /// <summary>Tung một chiêu theo id: chiêu quanh thân thì dùng ngay, chiêu cần mục tiêu thì đánh con quái đang trỏ hoặc gần nhất</summary>
+        public void UseSkillId(string id)
+        {
+            var g = G; var s = Skills.SKILL[id]; if (s == null || g.Dead) return;
+            if (s.Kind == "passive") { Hud.Toast($"{s.Name} là tâm pháp, học rồi thì tự có tác dụng."); return; }
+            var st = g.CanCast(s.Id);
             if (st == "lock") { Hud.Toast(g.C.Lvl >= s.Unlock ? $"Chưa học {s.Name}. Mở bảng Võ công để học." : $"{s.Name} học được từ cấp {s.Unlock}."); return; }
             if (st == "mp") { Hud.Toast("Không đủ nội lực."); return; }
             if (st == "cd") return;
@@ -196,6 +210,11 @@ namespace LacKiem.Runtime
                 if (kb.escapeKey.wasPressedThisFrame) { if (Hud.Panels != null && Hud.Panels.IsOpen) Hud.Panels.Close(); else Hud.CloseNpc(); }
                 if (kb.tabKey.wasPressedThisFrame) Cycle();
             }
+            // Joystick ảo (màn cảm ứng) đi như WASD: sx sang phải, sy xuống dưới màn hình
+            var st = Hud.Stick;
+            if (st.sqrMagnitude > 0.04f) { float sx = st.x, sy = -st.y; B.Yield(); g.Nudge(sx + sy, sy - sx); }
+            // Vừa có chạm thì bỏ chuột: trình duyệt điện thoại giả lập sự kiện chuột sau mỗi lần chạm
+            if (Touches(g, dt)) { View.Hover = 0; return; }
             if (mouse == null) return;
             Vector2 mp = mouse.position.ReadValue();
             bool overUi = Hud.OverUi(mp);
@@ -209,6 +228,62 @@ namespace LacKiem.Runtime
                 // Giữ chuột trên đất: đi theo con trỏ
                 holdT = 0.1f; var w = View.ScreenToSim(mp); B.Yield(); g.MoveTo(w.x, w.y);
             }
+        }
+
+        /* ---------- Cảm ứng ---------- */
+        /// <summary>Ngón đang chạm → bắt đầu trên giao diện (nút, joystick): ngón đó không thành lệnh trên bản đồ</summary>
+        readonly Dictionary<int, bool> fingerUi = new Dictionary<int, bool>();
+        float lastTouch = -10, pinch0; bool pinching; int holdFinger = -1;
+        const float PINCH_STEP = 1.25f, TOUCH_QUIET = 0.6f;
+
+        /// <summary>
+        /// Một ngón chạm đất như bấm chuột trái (đi, đánh, nói chuyện; giữ ngón trên đất thì đi theo ngón), hai ngón chụm, mở
+        /// đổi nấc zoom. Lần chạm đầu bật chế độ cảm ứng của HUD. Trả true khi vừa có chạm (để bỏ chuột giả lập).
+        /// </summary>
+        bool Touches(Game g, float dt)
+        {
+            if (!EnhancedTouchSupport.enabled) return false;
+            var list = ETouch.activeTouches;
+            int n = 0; Vector2 a = default, b = default; int aId = -1;
+            // Ngón đất đã chạm từ trước: có thì ngón mới là ngón thứ hai (chụm), không phải cú bấm
+            int held = 0;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var ph0 = list[i].phase;
+                if (ph0 != TPhase.Began && ph0 != TPhase.Ended && ph0 != TPhase.Canceled && !(fingerUi.TryGetValue(list[i].touchId, out var u0) && u0)) held++;
+            }
+            for (int i = 0; i < list.Count; i++)
+            {
+                var t = list[i]; int id = t.touchId; var p = t.screenPosition; var ph = t.phase;
+                lastTouch = Time.unscaledTime;
+                if (ph == TPhase.Began)
+                {
+                    fingerUi[id] = Hud.OverUi(p);
+                    if (!Quality.Touch) { Quality.Touch = true; Hud.SetTouch(true); }
+                }
+                bool ended = ph == TPhase.Ended || ph == TPhase.Canceled;
+                bool ui = fingerUi.TryGetValue(id, out var u) && u;
+                // Chạm nhanh có thể bắt đầu và kết thúc trong cùng khung: vẫn tính là một cú bấm
+                if (ph == TPhase.Began && !ui && !pinching && held == 0) { Click(p); holdFinger = id; held++; }
+                if (ended) { fingerUi.Remove(id); if (id == holdFinger) { holdFinger = -1; hold = null; } continue; }
+                if (ui) continue;
+                if (n == 0) { a = p; aId = id; } else if (n == 1) b = p;
+                n++;
+            }
+            if (n >= 2)
+            {
+                float d = Vector2.Distance(a, b);
+                if (!pinching) { pinching = true; pinch0 = Mathf.Max(d, 1); hold = null; holdFinger = -1; }
+                else if (d > pinch0 * PINCH_STEP) { View.ZoomStep(-1); pinch0 = d; }
+                else if (d < pinch0 / PINCH_STEP) { View.ZoomStep(1); pinch0 = Mathf.Max(d, 1); }
+            }
+            else if (n == 0) pinching = false;
+            else if (!pinching && aId == holdFinger && hold != null && (holdT += dt) > 0.22f)
+            {
+                // Giữ ngón trên đất: đi theo ngón như giữ chuột
+                holdT = 0.1f; var w = View.ScreenToSim(a); B.Yield(); g.MoveTo(w.x, w.y);
+            }
+            return Time.unscaledTime - lastTouch < TOUCH_QUIET;
         }
 
         void Click(Vector2 mp)

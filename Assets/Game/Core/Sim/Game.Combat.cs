@@ -13,15 +13,16 @@ namespace LacKiem.Sim
         /// <summary>'ok' | 'cd' | 'mp' | 'lock'</summary>
         public string CanCast(string id)
         {
-            var sd = Skills.SKILL[id]; if (!Tr(SkillLv(id))) return "lock";
+            var s0 = Skills.SKILL[id]; double lv = SkillLv(id); if (!Tr(lv) || !Skills.InUse(s0, C.Sect, C.Branch)) return "lock";
+            var sd = Skills.At(s0, lv); if (sd.Kind == "passive") return "lock";
             if (Tr(Cds[id])) return "cd"; if (Player.Mp < sd.Mp) return "mp"; return "ok";
         }
         /** Thử tung chiêu ngay. 'far' nghĩa là phải lại gần hơn. */
         /// <summary>'ok' | 'cd' | 'mp' | 'lock' | 'far' | 'busy'</summary>
         public string Cast(string id, Actor t = null)
         {
-            var p = Player; var sd = Skills.SKILL[id]; if (p.State == "cast" || p.State == "dead" || Channel != null) return "busy";
-            var r = CanCast(id); if (r != "ok") return r;
+            var p = Player; if (p.State == "cast" || p.State == "dead" || Channel != null) return "busy";
+            var r = CanCast(id); if (r != "ok") return r; var sd = Skills.At(Skills.SKILL[id], SkillLv(id));
             bool needT = sd.Kind != "buff" && sd.Kind != "heal" && sd.Kind != "summon" && sd.Kind != "nova";
             if (needT && t == null) return "far";
             if (t != null && sd.Kind != "buff" && sd.Kind != "heal" && sd.Kind != "summon")
@@ -31,11 +32,11 @@ namespace LacKiem.Sim
             }
             p.Mp -= sd.Mp; if (Tr(sd.Cd)) Cds[id] = sd.Cd * (1 - p.St.Cdr);
             p.State = "cast"; p.StateT = 0; p.CastDur = sd.Cast / (1 + Math.Min(Attrs.CAPS.Haste, p.St.Haste + Mod(p, ModK.Haste))); p.Path = new List<Pt>();
-            pend = new Pending { Sd = sd, Target = t?.Id ?? 0, X = t?.X ?? p.X, Y = t?.Y ?? p.Y, Fired = false };
+            pend = new Pending { Sd = Skills.SKILL[id], Target = t?.Id ?? 0, X = t?.X ?? p.X, Y = t?.Y ?? p.Y, Fired = false };
             Emit(new CastEvent { Skill = id, X = p.X, Y = p.Y }); return "ok";
         }
         /** Loại đòn của chiêu: chiêu không ghi thì theo phái */
-        string DmgOf(SkillDef sd) => sd?.Dmg ?? Skills.SECTS[C.Sect].Dmg;
+        string DmgOf(SkillDef sd) => sd?.Dmg ?? Skills.DmgOf(C.Sect, C.Branch);
         /** Công lực theo loại đòn, có tính bùa tăng công */
         double Atk(Actor a, string t) => (t == "noi" ? a.St.Matk : a.St.Patk) * (1 + Mod(a, ModK.AtkP));
         /** Loại đòn và hệ của một đòn đánh, theo chiêu, theo quái, hoặc theo cổ trùng */
@@ -43,12 +44,15 @@ namespace LacKiem.Sim
         {
             if (sd != null) { t = DmgOf(sd); e = sd.Elem; return; }
             if (src.Def != null) { t = src.Def.Dmg ?? "ngoai"; e = src.Def.Elem; return; }
-            t = Skills.SECTS[C.Sect].Dmg; e = "moc";
+            t = Skills.DmgOf(C.Sect, C.Branch); e = "moc";
         }
 
         void Resolve(Pending q)
         {
-            var p = Player; var sd = q.Sd; double lv = SkillLv(sd.Id), co = Skills.SkillCoef(sd, lv); var t = MobAlive(q.Target);
+            // Chiêu kiểu mới: số liệu đúng cấp lấy sẵn từ Skills.At, nên các hệ số "theo tầng" của chiêu cũ (lk) bằng 1
+            var p = Player; double lv = SkillLv(q.Sd.Id); bool nw = Skills.IsNew(q.Sd); var sd = Skills.At(q.Sd, lv);
+            double co = nw ? sd.Coef : Skills.SkillCoef(sd, lv); var t = MobAlive(q.Target);
+            double lk(double k) => nw ? 1 : 1 + k * (lv - 1);
             double tx = t?.X ?? q.X, ty = t?.Y ?? q.Y;
             void fx(double x, double y, double r) => Emit(new FxEvent { Fx = sd.Fx, X = x, Y = y, Dir = p.Dir, R = r, Color = sd.Color, Skill = sd.Id });
             List<Actor> around(double x, double y, double r) => Mobs.FindAll(m => m.Hp > 0 && JsMath.Hypot(m.X - x, m.Y - y) < r + m.R);
@@ -68,7 +72,7 @@ namespace LacKiem.Sim
                     fx(p.X, p.Y, sd.Radius);
                     if (Tr(sd.Ticks)) Zones.Add(new Zone { Id = nid++, X = p.X, Y = p.Y, R = sd.Radius, T = 0, Dur = sd.Ticks.Value * sd.Every.Value, Every = sd.Every.Value, Next = 0, Owner = p.Id, Skill = sd, Coef = co, Fx = sd.Fx, Color = sd.Color, Friendly = true, Follow = p.Id });
                     else foreach (var m in around(p.X, p.Y, sd.Radius)) Hit(p, m, co, sd);
-                    if (Tr(sd.Heal)) HealPlayer(Atk(p, DmgOf(sd)) * sd.Heal.Value * (1 + 0.08 * (lv - 1)));
+                    if (Tr(sd.Heal)) HealPlayer(Atk(p, DmgOf(sd)) * sd.Heal.Value * lk(0.08));
                     break;
                 case "bolt":
                     {
@@ -89,21 +93,21 @@ namespace LacKiem.Sim
                     {
                         double d = JsMath.Hypot(tx - p.X, ty - p.Y), dd = Tr(d) ? d : 1, k = Math.Max(0, d - 1) / dd, npx = p.X + (tx - p.X) * k, npy = p.Y + (ty - p.Y) * k;
                         if (!Blocked(npx, npy)) { p.X = npx; p.Y = npy; }
-                        fx(tx, ty, sd.Radius); foreach (var m in around(tx, ty, sd.Radius)) Hit(p, m, co, sd);
+                        fx(tx, ty, sd.Radius); if (co > 0) foreach (var m in around(tx, ty, sd.Radius)) Hit(p, m, co, sd);
                         break;
                     }
                 case "buff":
                     {
                         fx(p.X, p.Y, 1); var b = sd.Buff;
                         var nb = b.Clone();
-                        nb.Id = sd.Id; nb.Name = sd.Name; nb.T = b.Dur * (1 + 0.03 * (lv - 1)); nb.Color = sd.Color;
-                        nb.Shield = Tr(b.Shield) ? b.Shield.Value * Atk(p, DmgOf(sd)) * (1 + 0.1 * (lv - 1)) : (double?)null;
-                        nb.Dr = Tr(b.Dr) ? b.Dr.Value + 0.012 * (lv - 1) : (double?)null;
+                        nb.Id = sd.Id; nb.Name = sd.Name; nb.T = b.Dur * lk(0.03); nb.Color = sd.Color;
+                        nb.Shield = Tr(b.Shield) ? b.Shield.Value * Atk(p, DmgOf(sd)) * lk(0.1) : (double?)null;
+                        nb.Dr = Tr(b.Dr) ? b.Dr.Value + (nw ? 0 : 0.012 * (lv - 1)) : (double?)null;
                         AddBuff(p, nb);
                         break;
                     }
                 case "heal":
-                    fx(p.X, p.Y, sd.Radius); HealPlayer(Atk(p, DmgOf(sd)) * sd.Heal.Value * (1 + 0.1 * (lv - 1)) + p.St.HpMax * 0.08);
+                    fx(p.X, p.Y, sd.Radius); HealPlayer(Atk(p, DmgOf(sd)) * sd.Heal.Value * lk(0.1) + p.St.HpMax * 0.08);
                     foreach (var m in around(p.X, p.Y, sd.Radius)) Hit(p, m, co, sd);
                     break;
                 case "summon":
@@ -153,7 +157,7 @@ namespace LacKiem.Sim
                 var nb = db.Clone();
                 nb.Id = sd.Id; nb.Name = sd.Name; nb.T = db.Dur; nb.Src = src.Id; nb.Color = sd.Color;
                 nb.Stun = bossy ? false : db.Stun; nb.Root = bossy ? false : db.Root; nb.Slow = bossy ? (db.Slow ?? 0) * 0.4 : db.Slow;
-                nb.Dps = Tr(db.Dps) ? db.Dps.Value * Atk(src, DmgOf(sd)) * (1 + 0.1 * (lv - 1)) * (1 + src.St.DotP) : (double?)null; nb.Tick = 0.5;
+                nb.Dps = Tr(db.Dps) ? db.Dps.Value * Atk(src, DmgOf(sd)) * (Skills.IsNew(sd) ? 1 : 1 + 0.1 * (lv - 1)) * (1 + src.St.DotP) : (double?)null; nb.Tick = 0.5;
                 AddBuff(dst, nb);
             }
         }
@@ -254,7 +258,7 @@ namespace LacKiem.Sim
             {
                 c.Xp -= World.XpNeed(c.Lvl, c.Rebirth); c.Lvl++; c.AttrPts += Attrs.PotPerLevel(c.Rebirth); c.SkillPts++; Refresh(); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax;
                 Emit(new LevelEvent { Lvl = c.Lvl }); Log("Thăng cấp " + Js.Num(c.Lvl) + ".", "good");
-                foreach (var s in Skills.SectSkills(c.Sect)) if (s.Unlock == c.Lvl) Log("Có thể học " + s.Name + ".", "good");
+                foreach (var s in MySkills) if (s.Unlock == c.Lvl) Log("Có thể học " + s.Name + ".", "good");
             }
             if (c.Lvl >= World.LEVEL_MAX) c.Xp = 0;
         }

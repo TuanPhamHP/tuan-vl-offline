@@ -132,7 +132,7 @@ namespace LacKiem.Runtime
         // Các phần của HUD
         Label meName, buffs, mapName, coin, botTxt, banner, bannerSub, toast, tgtName;
         Bar hp, mp, xp, tgtBar;
-        VisualElement track, logBox, skillBar, tgtBox, deathBox, npcBox, bannerBox;
+        VisualElement track, logBox, skillBar, tgtBox, deathBox, npcBox, bannerBox, branchBox;
         Button autoBtn;
         readonly List<(Button b, Label cd, string id)> slots = new List<(Button, Label, string)>();
         Label potHp, potMp;
@@ -184,6 +184,10 @@ namespace LacKiem.Runtime
             // Bảng trọng thương và bảng NPC (giữa màn hình)
             deathBox = Box(18, "#1a0c0a", 0.92f); Center(deathBox, 420); deathBox.style.display = DisplayStyle.None; deathBox.pickingMode = PickingMode.Position; hud.Add(deathBox);
             npcBox = Box(16, "#140f0c", 0.94f); Center(npcBox, 520); npcBox.style.display = DisplayStyle.None; npcBox.pickingMode = PickingMode.Position; hud.Add(npcBox);
+            // Chọn nhánh miễn phí (save cũ của phái đã chia nhánh)
+            branchBox = Box(18, "#0c1418", 0.94f); Center(branchBox, 560); branchBox.style.display = DisplayStyle.None; branchBox.pickingMode = PickingMode.Position; hud.Add(branchBox);
+            // Joystick ảo cho màn cảm ứng (ẩn khi không phải .touch)
+            BuildStick(); root.EnableInClassList("touch", Quality.Touch);
         }
 
         static void Center(VisualElement e, float w)
@@ -202,10 +206,10 @@ namespace LacKiem.Runtime
         }
 
         /* ---------- Gắn với App ---------- */
-        string sect;
+        string sect, branch;
         public void Bind(App a)
         {
-            app = a; sect = null; logBox.Clear(); lastTrack = null;
+            app = a; sect = null; branch = null; branchKey = null; logBox.Clear(); lastTrack = null;
             Panels = new PanelHost(a, hud); PanelRegistry.Register(Panels);
         }
 
@@ -219,10 +223,99 @@ namespace LacKiem.Runtime
             var a = RuntimePanelUtils.ScreenToPanel(root.panel, Vector2.zero);
             var b = RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(Screen.width, Screen.height));
             var size = new Vector2(Mathf.Abs(b.x - a.x), Mathf.Abs(b.y - a.y));
-            if ((size - rootSize).sqrMagnitude < 0.25f) return;
+            if ((size - rootSize).sqrMagnitude < 0.25f && Screen.safeArea == safe) return;
             rootSize = size;
             root.style.right = StyleKeyword.Auto; root.style.bottom = StyleKeyword.Auto;
             root.style.width = size.x; root.style.height = size.y;
+            // Lề an toàn (tai thỏ, thanh điều hướng) cho lớp HUD; lớp chữ trên thế giới vẫn phủ cả màn
+            safe = Screen.safeArea;
+            float kx = size.x / Mathf.Max(1, Screen.width), ky = size.y / Mathf.Max(1, Screen.height);
+            hud.style.left = safe.xMin * kx; hud.style.right = (Screen.width - safe.xMax) * kx;
+            hud.style.top = (Screen.height - safe.yMax) * ky; hud.style.bottom = safe.yMin * ky;
+            // Nút chạm tối thiểu 56 điểm ảnh CSS (bản web) hoặc 56 dp (bản cài), quy ra đơn vị panel
+            touchSize = Mathf.Max(58, TOUCH_MIN * Quality.Dpr * ky);
+            TouchLayout();
+        }
+
+        /* ---------- Màn cảm ứng ---------- */
+        const float TOUCH_MIN = 56;
+        Rect safe;
+        /// <summary>Hướng joystick ảo, mỗi trục từ −1 tới 1 (x sang phải, y lên trên); (0, 0) khi không chạm</summary>
+        public Vector2 Stick { get; private set; }
+        VisualElement stickBase, stickKnob;
+        int stickPtr = -1;
+        /// <summary>Cỡ nút chạm tối thiểu quy ra đơn vị panel (FitRoot tính lại khi đổi cỡ màn hình)</summary>
+        float touchSize = 117;
+
+        /// <summary>Bật, tắt chế độ cảm ứng: lớp .touch trên gốc, joystick, nút chiêu và thuốc to hơn</summary>
+        public void SetTouch(bool on)
+        {
+            Quality.Touch = on;
+            root.EnableInClassList("touch", on);
+            if (!on) StickUp();
+            TouchLayout();
+        }
+
+        void TouchLayout()
+        {
+            bool on = Quality.Touch;
+            if (stickBase == null) return;
+            stickBase.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
+            float d = 2.2f * touchSize, k = 0.9f * touchSize;
+            stickBase.style.width = d; stickBase.style.height = d; Round(stickBase, d * 0.5f);
+            stickKnob.style.width = k; stickKnob.style.height = k; Round(stickKnob, k * 0.5f);
+            StickKnob(Stick);
+            // Nhật ký nhích lên trên joystick; thanh chiêu dồn sang phải để chừa góc trái cho ngón cái
+            logBox.style.bottom = on ? 24 + d + 12 : 150; logBox.style.width = on ? 380 : 460;
+            var dock = skillBar.parent;
+            if (dock != null) { dock.style.alignItems = on ? Align.FlexEnd : Align.Center; dock.style.paddingRight = on ? 16 : 0; }
+            foreach (var c in skillBar.Children()) SizeSlot(c);
+        }
+
+        /// <summary>Ô chiêu, thuốc: 104 × 58 khi dùng chuột, vuông tối thiểu touchSize khi cảm ứng</summary>
+        void SizeSlot(VisualElement b)
+        {
+            bool on = Quality.Touch;
+            b.style.width = on ? Mathf.Max(104, touchSize) : 104;
+            b.style.height = on ? Mathf.Max(58, touchSize) : 58;
+        }
+
+        static void Round(VisualElement e, float r) => e.style.borderTopLeftRadius = e.style.borderTopRightRadius = e.style.borderBottomLeftRadius = e.style.borderBottomRightRadius = r;
+
+        void BuildStick()
+        {
+            stickBase = new VisualElement { name = "joystick", pickingMode = PickingMode.Position };
+            Abs(stickBase, 24, null, null, 24);
+            stickBase.style.backgroundColor = C("#140f0c", 0.35f); Border(stickBase, "#c9a24a", 0.5f);
+            stickKnob = new VisualElement { pickingMode = PickingMode.Ignore };
+            stickKnob.style.position = Position.Absolute; stickKnob.style.backgroundColor = C("#c9a24a", 0.55f);
+            stickBase.Add(stickKnob); hud.Add(stickBase);
+            stickBase.RegisterCallback<PointerDownEvent>(e =>
+            {
+                if (stickPtr >= 0) return;
+                stickPtr = e.pointerId; stickBase.CapturePointer(e.pointerId); StickAt(e.localPosition); e.StopPropagation();
+            });
+            stickBase.RegisterCallback<PointerMoveEvent>(e => { if (e.pointerId == stickPtr) StickAt(e.localPosition); });
+            stickBase.RegisterCallback<PointerUpEvent>(e => { if (e.pointerId == stickPtr) { stickBase.ReleasePointer(e.pointerId); StickUp(); } });
+            stickBase.RegisterCallback<PointerCaptureOutEvent>(e => StickUp());
+            stickBase.style.display = DisplayStyle.None;
+        }
+
+        void StickAt(Vector3 local)
+        {
+            float r = stickBase.resolvedStyle.width * 0.5f; if (r <= 1) return;
+            var v = new Vector2(local.x - r, r - local.y) / r;
+            if (v.sqrMagnitude > 1) v.Normalize();
+            Stick = v; StickKnob(v);
+        }
+
+        void StickUp() { stickPtr = -1; Stick = Vector2.zero; StickKnob(Vector2.zero); }
+
+        void StickKnob(Vector2 v)
+        {
+            if (stickKnob == null) return;
+            float d = 2.2f * touchSize, k = 0.9f * touchSize, r = d * 0.5f, m = r - k * 0.5f;
+            stickKnob.style.left = r + v.x * m - k * 0.5f; stickKnob.style.top = r - v.y * m - k * 0.5f;
         }
 
         public void Frame(Game g, float dt, float al)
@@ -239,7 +332,7 @@ namespace LacKiem.Runtime
         void UpdateHud(Game g)
         {
             var c = g.C; var p = g.Player; var bot = app.B;
-            if (sect != c.Sect) BuildSkills(g);
+            if (sect != c.Sect || branch != c.Branch) BuildSkills(g);
             meName.text = $"{c.Name}  ·  Cấp {Fmt.Num(c.Lvl)}  ·  {Skills.SECTS[c.Sect]?.Name}";
             hp.Set(p.Hp, p.St.HpMax); mp.Set(p.Mp, p.St.MpMax);
             if (c.Lvl >= World.LEVEL_MAX) xp.Set(1, 1); else xp.Set(c.Xp, World.XpNeed(c.Lvl, c.Rebirth));
@@ -267,24 +360,25 @@ namespace LacKiem.Runtime
             if (t != null) { tgtName.text = $"{t.Name}, cấp {Fmt.Num(t.Lvl)}"; tgtBar.Set(t.Hp, t.St.HpMax); }
             Tracker(g);
             Death(g);
+            BranchPrompt(g);
             if (npcId != null && npcRev != g.Rev) RenderNpc();
         }
 
         void BuildSkills(Game g)
         {
-            sect = g.C.Sect; slots.Clear(); skillBar.Clear();
-            var list = Skills.SectSkills(sect);
+            sect = g.C.Sect; branch = g.C.Branch; slots.Clear(); skillBar.Clear();
+            var list = Skills.Bar(sect, branch);
             for (int i = 0; i < list.Count && i < 6; i++)
             {
                 int k = i; var s = list[i];
-                var b = Btn("", () => app.UseSkill(k), "#2a2030", 13); b.style.width = 104; b.style.height = 58; b.text = "";
+                var b = Btn("", () => app.UseSkill(k), "#2a2030", 13); SizeSlot(b); b.text = "";
                 b.style.flexDirection = FlexDirection.Column; b.style.justifyContent = Justify.Center;
                 var key = Lbl($"{k + 1}", 11, "#c9a24a", true); var nm = Lbl(s.Name, 12, "#f6ead0"); nm.style.unityTextAlign = TextAnchor.MiddleCenter;
                 var cd = Lbl("", 13, "#ff9a7a", true); cd.style.unityTextAlign = TextAnchor.MiddleCenter;
                 b.Add(key); b.Add(nm); b.Add(cd); skillBar.Add(b); slots.Add((b, cd, s.Id));
             }
-            var ph = Btn("", () => app.Pot("hp"), "#3a1a1a", 13); potHp = Lbl("", 12, "#ffd0c8"); ph.Add(potHp); ph.style.width = 104; ph.style.height = 58; ph.style.marginLeft = 14;
-            var pm = Btn("", () => app.Pot("mp"), "#1a243a", 13); potMp = Lbl("", 12, "#c8dcff"); pm.Add(potMp); pm.style.width = 104; pm.style.height = 58;
+            var ph = Btn("", () => app.Pot("hp"), "#3a1a1a", 13); potHp = Lbl("", 12, "#ffd0c8"); ph.Add(potHp); SizeSlot(ph); ph.style.marginLeft = 14;
+            var pm = Btn("", () => app.Pot("mp"), "#1a243a", 13); potMp = Lbl("", 12, "#c8dcff"); pm.Add(potMp); SizeSlot(pm);
             potHp.style.unityTextAlign = potMp.style.unityTextAlign = TextAnchor.MiddleCenter;
             skillBar.Add(ph); skillBar.Add(pm);
         }
@@ -339,6 +433,30 @@ namespace LacKiem.Runtime
             if (app.B.On) deathBox.Add(Lbl("Auto sẽ tự hồi sinh sau giây lát.", 13, "#bfb4a0"));
         }
 
+        /* ---------- Chọn nhánh ---------- */
+        string branchKey;
+        /// <summary>Phái đã chia nhánh mà nhân vật chưa có nhánh (save cũ): bảng giữa màn hình chọn nhánh miễn phí</summary>
+        void BranchPrompt(Game g)
+        {
+            var c = g.C; bool need = Skills.NeedBranch(c.Sect, c.Branch) && !g.Dead;
+            string key = need ? c.Sect : "";
+            if (key == branchKey) return; branchKey = key;
+            branchBox.style.display = need ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!need) return;
+            branchBox.Clear(); var sn = Skills.SECTS[c.Sect].Name;
+            branchBox.Add(Lbl($"Chọn nhánh {sn}", 24, "#bfe8ff", true));
+            branchBox.Add(Lbl($"{sn} đã chia nhánh, bộ võ công cũ không còn. Chọn một nhánh để học lại từ đầu, lần này miễn phí.", 14));
+            foreach (var b in Skills.BranchesOf(c.Sect))
+            {
+                var bid = b.Id; var card = UiB.Card(); card.style.marginTop = 8;
+                card.Add(Lbl($"{b.Name}  ·  {b.Weapon}  ·  {b.Role}", 16, "#ffe6a8", true));
+                card.Add(Lbl(b.Desc, 13, "#e6dccb"));
+                var r = new VisualElement(); r.style.flexDirection = FlexDirection.Row; r.style.marginTop = 6;
+                r.Add(Btn($"Theo {b.Name}", () => { if (g.ChooseBranch(bid)) branchKey = null; }, "#1f3a4a")); card.Add(r);
+                branchBox.Add(card);
+            }
+        }
+
         /* ---------- Bảng NPC tối giản ---------- */
         string npcId, npcSay; double npcRev = -1;
 
@@ -381,7 +499,12 @@ namespace LacKiem.Runtime
                     case "sect":
                         if (c.Sect != "tanthu") Say($"Đã là đệ tử {Skills.SECTS[c.Sect]?.Name}.");
                         else if (c.Lvl < Skills.SECT_JOIN_LVL) Say($"Tới cấp {Fmt.Num(Skills.SECT_JOIN_LVL)} mới bái sư được.");
-                        foreach (var s in Skills.JOINABLE) { var sid = s; if (g.CanJoin(sid)) body.Add(Btn($"Bái sư {Skills.SECTS[sid].Name}", () => g.JoinSect(sid), "#3a2a3a")); }
+                        foreach (var s in Skills.JOINABLE)
+                        {
+                            var sid = s; if (!g.CanJoin(sid)) continue; var bs = Skills.BranchesOf(sid);
+                            if (bs.Count == 0) { body.Add(Btn($"Bái sư {Skills.SECTS[sid].Name}", () => g.JoinSect(sid), "#3a2a3a")); continue; }
+                            foreach (var b in bs) { var bid = b.Id; body.Add(Btn($"Bái sư {Skills.SECTS[sid].Name}, nhánh {b.Name} ({b.Weapon}, {b.Role.ToLowerInvariant()})", () => g.JoinSect(sid, bid), "#3a2a3a")); }
+                        }
                         break;
                     case "doctor":
                         Say($"Đang có {Fmt.Num(Chars.PotTotal(c, "hp"))} bình sinh lực, {Fmt.Num(Chars.PotTotal(c, "mp"))} bình nội lực.");

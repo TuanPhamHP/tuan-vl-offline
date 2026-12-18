@@ -102,6 +102,7 @@ namespace LacKiem.Bot
             if (p.Hp / p.St.HpMax < f.HpAt) g.UsePot("hp");
             if (p.Mp / p.St.MpMax < f.MpAt) g.UsePot("mp");
             if (g.Channel != null) { Set("Thần hành tới " + World.MAP[g.Channel.Map].Name); return; }
+            if (Skills.NeedBranch(c.Sect, c.Branch)) g.ChooseBranch(PickBranch(c.Sect));
             Grow();
             if (c.Sect == "tanthu" && c.Lvl >= Skills.SECT_JOIN_LVL && string.IsNullOrEmpty(f.AutoSect) && !sectHint) { sectHint = true; g.Log("Đủ cấp bái sư. Gặp Sứ giả Tịch Phong trong trấn để chọn môn phái, hoặc chọn phái tự nhập trong Chỉnh auto.", "bot"); }
             if (g.Town) { DoTown(); return; }
@@ -116,18 +117,22 @@ namespace LacKiem.Bot
             g.Revive(Cfg.ReviveHere); deadT = 0; resting = false;
         }
 
+        /// <summary>Nhánh auto chọn: nhánh đặt trong cấu hình nếu phái có nhánh đó, không thì nhánh đầu</summary>
+        string PickBranch(string sect) { var b = Cfg.AutoBranch; return Skills.Branch(sect, b) != null ? b : Skills.BranchesOf(sect).Find(_ => true)?.Id; }
+
         /* ---------- Phát triển nhân vật ---------- */
         void Grow()
         {
             var g = G; var c = g.C; var f = Cfg;
             if (f.Attr && c.AttrPts > 0)
             {
-                // Cộng theo tỉ lệ gợi ý của phái, phần lẻ dồn vào tiềm năng chính
-                var r = Skills.SECTS[c.Sect].Ratio; var ks = r.Keys(); double sum = 0; foreach (var k in ks) sum += r[k];
+                // Cộng theo tỉ lệ gợi ý của nhánh (hoặc phái), phần lẻ dồn vào tiềm năng chính
+                var r = Skills.RatioOf(c.Sect, c.Branch); var ks = r.Keys(); double sum = 0; foreach (var k in ks) sum += r[k];
                 while (c.AttrPts >= sum) foreach (var k in ks) g.AddAttr(k, r[k]);
-                if (c.AttrPts > 0) g.AddAttr(Skills.SECTS[c.Sect].Main, c.AttrPts);
+                if (c.AttrPts > 0) g.AddAttr(Skills.MainOf(c.Sect, c.Branch), c.AttrPts);
             }
-            if (f.SkillUp && c.SkillPts > 0)
+            if (f.SkillUp && !string.IsNullOrEmpty(c.Branch)) SkillUpNew();
+            else if (f.SkillUp && c.SkillPts > 0)
             {
                 // Mở chiêu mới trước, sau đó tâm pháp, chiêu chính, rồi tới các chiêu còn lại
                 var ss = Skills.SectSkills(c.Sect);
@@ -247,7 +252,7 @@ namespace LacKiem.Bot
                 if (g.NpcGoal == null) g.GoNpc(id);
             };
             // Đủ cấp và đã chọn phái tự nhập thì đi bái sư trước mọi việc khác
-            if (!string.IsNullOrEmpty(f.AutoSect) && g.CanJoin(f.AutoSect)) { at("sect", "Bái sư nhập môn", () => g.JoinSect(f.AutoSect)); return; }
+            if (!string.IsNullOrEmpty(f.AutoSect) && g.CanJoin(f.AutoSect)) { at("sect", "Bái sư nhập môn", () => g.JoinSect(f.AutoSect, Skills.BranchesOf(f.AutoSect).Count > 0 ? PickBranch(f.AutoSect) : null)); return; }
             var tq = TownQuest(); if (tq != null) { at(tq.Npc, tq.Label, tq.Act); return; }
             if (c.Lvl >= 5)
             {
@@ -400,10 +405,28 @@ namespace LacKiem.Bot
         }
         bool Banned(Actor m) { if (!mobBan.TryGet(m.Id, out var t)) return false; if (t < G.C.Clock) { mobBan.Delete(m.Id); return false; } return true; }
 
+        /// <summary>
+        /// Học và lên cấp chiêu kiểu mới (tạm, chỉnh ở vòng cân bằng): học mọi chiêu vừa mở (miễn phí); lên cấp chiêu đang thấp nhất,
+        /// chiêu chủ động trước bị động, khi đủ kinh nghiệm và tiền tốn không quá 30% số đang có. Mỗi lần gọi làm một việc.
+        /// </summary>
+        void SkillUpNew()
+        {
+            var g = G; var c = g.C; SkillDef best = null; double bs = 1e9;
+            foreach (var s in g.MySkills)
+            {
+                if (g.LearnWhy(s.Id) != null) continue;
+                double lv = c.Skills[s.Id]; if (lv == 0) { g.Learn(s.Id); return; }
+                if (g.LearnCost(s.Id).Money > c.Money * 0.3) continue;
+                double sc = lv * 10 + (s.Kind == "passive" ? 5 : 0); if (sc < bs) { bs = sc; best = s; }
+            }
+            if (best != null) g.Learn(best.Id);
+        }
+
         /* ---------- Đánh ---------- */
         void Fight(Actor t, List<Actor> at)
         {
             var g = G; var p = g.Player; var f = Cfg; if (g.Queued != null || (p.State == "cast" && p.StateT < p.CastDur * 0.5)) return;
+            if (!string.IsNullOrEmpty(g.C.Branch)) { FightNew(t, at); return; }
             var ss = Skills.SectSkills(g.C.Sect); double d = Dist(t.X, t.Y, p.X, p.Y);
             Func<double, double, double, int> near = (x, y, r) => g.Mobs.FindAll(m => m.Hp > 0 && m.Returning != true && Dist(m.X, m.Y, x, y) < r + m.R).Count;
             var melee = at.FindAll(m => string.IsNullOrEmpty(m.Def.Proj) && Dist(m.X, m.Y, p.X, p.Y) < 1.7);
@@ -421,6 +444,35 @@ namespace LacKiem.Bot
                 if (s.Kind == "buff") { if ((at.Count > 0 || d < 6) && !p.Buffs.Exists(b => b.Id == s.Id)) { g.Use(s.Id); return; } continue; }
                 if (s.Kind == "summon") { if (g.Pets.Count == 0 && d < 8) { g.Use(s.Id); return; } continue; }
                 if (s.Kind == "heal") { if (p.Hp < p.St.HpMax * 0.72) { g.Use(s.Id); return; } continue; }
+                if (s.Kind == "nova") { int n = near(p.X, p.Y, s.Radius); if (n >= 2 || (n >= 1 && (big || tough))) { g.Use(s.Id); return; } continue; }
+                if (s.Kind == "bolt") { if (near(t.X, t.Y, 2) >= 2 || big || tough) { g.Attack(t.Id, s.Id); return; } continue; }
+                if (near(t.X, t.Y, s.Radius) >= 2 || big || tough) { g.Attack(t.Id, s.Id); return; }
+            }
+            if (g.Order == null || g.Order.Target != t.Id) g.Attack(t.Id, ss[0].Id);
+        }
+
+        /// <summary>
+        /// Đánh bằng bộ chiêu của nhánh (tạm, thay bằng auto đọc nhãn ở vòng auto của từng nhánh): duyệt chiêu chủ động từ chiêu mở
+        /// muộn nhất về sớm nhất, luật theo kiểu chiêu như bộ cũ; lướt không gây sát thương (dịch chuyển) để dành chạy thoát.
+        /// </summary>
+        void FightNew(Actor t, List<Actor> at)
+        {
+            var g = G; var p = g.Player; var f = Cfg; var ss = g.MySkills; double d = Dist(t.X, t.Y, p.X, p.Y);
+            Func<double, double, double, int> near = (x, y, r) => g.Mobs.FindAll(m => m.Hp > 0 && m.Returning != true && Dist(m.X, m.Y, x, y) < r + m.R).Count;
+            var melee = at.FindAll(m => string.IsNullOrEmpty(m.Def.Proj) && Dist(m.X, m.Y, p.X, p.Y) < 1.7);
+            if (f.Kite && Skills.RangeOf(g.C.Sect, g.C.Branch) > RANGED && melee.Count > 0 && kiteT <= 0 && p.Hp < p.St.HpMax * 0.6 && g.Pets.Count == 0)
+            {
+                var m = melee[0]; double a = JsMath.Atan2(p.Y - m.Y, p.X - m.X);
+                foreach (var o in new[] { 0, 0.7, -0.7, 1.3, -1.3 }) { double x = p.X + JsMath.Cos(a + o) * 3, y = p.Y + JsMath.Sin(a + o) * 3; if (!PathFind.Blocked(g.Map, x, y)) { g.MoveTo(x, y); kiteT = 3.2; return; } }
+            }
+            if (kiteT > 2.5) return;
+            double pa = Skills.DmgOf(g.C.Sect, g.C.Branch) == "noi" ? p.St.Matk : p.St.Patk; bool big = t.Def.Boss == true || t.Elite == true, tough = t.Hp > pa * 2.2;
+            for (int i = ss.Count - 1; i >= 1; i--)
+            {
+                var s0 = ss[i]; if (s0.Kind == "passive" || (f.Skills.TryGet(s0.Id, out var on) && on == false) || g.CanCast(s0.Id) != "ok") continue;
+                var s = Skills.At(s0, g.SkillLv(s0.Id));
+                if (s.Kind == "buff") { if ((at.Count > 0 || d < 6) && !p.Buffs.Exists(b => b.Id == s.Id)) { g.Use(s.Id); return; } continue; }
+                if (s.Kind == "dash" && s.Coef <= 0) continue;
                 if (s.Kind == "nova") { int n = near(p.X, p.Y, s.Radius); if (n >= 2 || (n >= 1 && (big || tough))) { g.Use(s.Id); return; } continue; }
                 if (s.Kind == "bolt") { if (near(t.X, t.Y, 2) >= 2 || big || tough) { g.Attack(t.Id, s.Id); return; } continue; }
                 if (near(t.X, t.Y, s.Radius) >= 2 || big || tough) { g.Attack(t.Id, s.Id); return; }

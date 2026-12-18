@@ -77,12 +77,36 @@ namespace LacKiem.Core
         public Buff Clone() => (Buff)MemberwiseClone();
     }
 
+    /// <summary>
+    /// Số liệu của chiêu kiểu mới ở một mốc cấp chiêu (cấp 20, hoặc cấp 30 của trấn phái); trường để null là giữ như mốc trước.
+    /// Cấp ở giữa nội suy tuyến tính (vo-cong.md mục 6, Cấp chiêu).
+    /// </summary>
+    public class SkillLv
+    {
+        public double? Range, Radius, Cd, Mp, Cast, Coef;
+        public double? Count, Spread, Ticks, Every, Heal;
+        public Buff Buff, Debuff;
+        public JsMap<double> Passive;
+    }
+
     // SkillKind: 'strike' | 'nova' | 'bolt' | 'blast' | 'dash' | 'buff' | 'heal' | 'summon' | 'passive'
     public class SkillDef
     {
         public string Id;
         /// <summary>SectId</summary>
         public string Sect;
+        /// <summary>Nhánh (BranchDef.Id); null là chiêu kiểu cũ của phái chưa làm lại, dùng chung cả phái</summary>
+        public string Branch;
+        /// <summary>
+        /// Cấp chiêu tối đa của chiêu kiểu mới (20, trấn phái 30). Có giá trị thì số liệu ở các trường thường là cấp 1, Hi là cấp 20,
+        /// Top là cấp 30, và chiêu đi theo luật mới: học miễn phí, lên cấp tốn kinh nghiệm và tiền. Null là chiêu kiểu cũ (tối đa 10).
+        /// </summary>
+        public double? Max;
+        public SkillLv Hi, Top;
+        /// <summary>Nhãn vai trò (vo-cong.md mục 7): aoe, single, control, buff, defense, mobility, trap, stealth…</summary>
+        public string[] Tags;
+        /// <summary>Tác dụng Yếu Quyết ở 100% hỗ trợ, chỉ để hiện; có tác dụng khi làm Mật Tịch</summary>
+        public string Yq;
         public string Name;
         public string Desc;
         /// <summary>SkillKind</summary>
@@ -104,6 +128,9 @@ namespace LacKiem.Core
         public string Fx;
         public string Color;
         public string Icon;
+
+        /// <summary>Bản sao nông (Skills.At dựng số liệu theo cấp chiêu từ đây)</summary>
+        public SkillDef CloneDef() => (SkillDef)MemberwiseClone();
     }
 
     /// <summary>Trang bị đang mặc, rút gọn cho việc vẽ: [bậc theo cấp đồ 1 đến 5, phẩm chất 0 đến 4]; mảng hai phần tử</summary>

@@ -100,7 +100,7 @@ namespace LacKiem.Tests
             var want = new Dictionary<double, string> { [1] = "sword", [2] = "short_staff", [3] = "staff", [4] = "whisk", [5] = "crossbow", [6] = "gu_blade", [7] = "sword", [8] = null, [9] = "claw" };
             var all = new List<Item> { m.Equip["weapon"] }; all.AddRange(m.Bag);
             foreach (var it in all) if (it.Slot == "weapon") Assert.AreEqual(want[it.Id], it.WeaponType, $"\"{it.Name}\"");
-            Assert.AreEqual(8, m.V, "bản 7 lên, mong 8");
+            Assert.AreEqual(Chars.SAVE_V, m.V, "bản 7 lên, mong bản hiện tại");
             Assert.IsTrue(m.Equip["ring"].WeaponType == null && m.Bag[8].WeaponType == null && m.Bag[6].WeaponType == null, "nhẫn, nón hoặc vũ khí tên lạ lại có loại vũ khí");
             Assert.IsTrue(m.Bag.Count == old7.Bag.Count && m.Equip.Count == 2, "migrate làm mất món đồ");
             // Ngoài loại vũ khí, mọi món giữ nguyên từng trường; lực chiến không đổi
@@ -138,7 +138,7 @@ namespace LacKiem.Tests
             var before = ListOf(JObject.Parse(raw)).Select(StripTok).ToList();
             var afterItems = r.Equip.Values().Concat(r.Bag).ToList();
             var after = afterItems.Select(Strip).ToList();
-            Assert.AreEqual(8, r.V, $"{label}: v, mong 8");
+            Assert.AreEqual(Chars.SAVE_V, r.V, $"{label}: v, mong bản hiện tại");
             Assert.AreEqual(string.Join("|", before), string.Join("|", after), $"{label}: món đồ bị mất hoặc đổi trường khác ngoài loại vũ khí");
             foreach (var it in afterItems) if (it != null && want.ContainsKey(it.Id)) Assert.AreEqual(want[it.Id], it.WeaponType, $"{label}: món {it.Id}");
             Assert.AreEqual(SaveFile.Serialize(r), SaveFile.Serialize(SaveFile.Parse(SaveFile.Serialize(r), NOW)), $"{label}: nạp lại bản 8 làm đổi dữ liệu");
@@ -183,7 +183,7 @@ namespace LacKiem.Tests
             Assert.IsNull(SaveFile.Parse("null", NOW));
             Assert.IsNull(SaveFile.Parse("[1,2]", NOW));
             Assert.IsNull(SaveFile.Parse("{\"lvl\":\"5\",\"sect\":\"vodang\",\"v\":8}", NOW), "lvl không phải số");
-            Assert.IsNull(SaveFile.Parse("{\"lvl\":5,\"sect\":\"vodang\",\"v\":9}", NOW), "bản mới hơn SAVE_V");
+            Assert.IsNull(SaveFile.Parse("{\"lvl\":5,\"sect\":\"vodang\",\"v\":10}", NOW), "bản mới hơn SAVE_V");
         }
 
         [Test]
@@ -191,7 +191,7 @@ namespace LacKiem.Tests
         {
             var c = Chars.SimChar("Thử", BotConfig.DefaultBot());
             var js = SaveFile.Serialize(c);
-            StringAssert.StartsWith("{\"v\":8,\"name\":\"Thử\",\"sect\":\"tanthu\",\"hairStyle\":0,", js);
+            StringAssert.StartsWith("{\"v\":9,\"name\":\"Thử\",\"sect\":\"tanthu\",\"branch\":\"\",\"hairStyle\":0,", js);
             StringAssert.Contains("\"pots\":{\"hp\":[10,0,0,0,0,0],\"mp\":[6,0,0,0,0,0]}", js);
             StringAssert.Contains("\"epoch\":1767229200000", js);
             StringAssert.Contains("\"bot\":{\"map\":\"\",\"boss\":true,", js);

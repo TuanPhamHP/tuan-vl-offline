@@ -62,8 +62,8 @@ namespace LacKiem.Runtime.UI
             s.Add(UiB.Switch("Lùi lại khi bị áp sát", "Chỉ có tác dụng với phái tầm xa, lúc máu dưới 60%", () => f.Kite, v => f.Kite = v));
 
             s.Add(Head("Chiêu được dùng"));
-            var list = Skills.SectSkills(g.C.Sect); int shown = 0;
-            for (int i = 1; i < list.Count && i < 5; i++)
+            var list = g.MySkills; int shown = 0; int cap = Skills.BranchesOf(g.C.Sect).Count > 0 ? list.Count : 5;
+            for (int i = 1; i < list.Count && i < cap; i++)
             {
                 var sd = list[i]; if (sd.Kind == "passive") continue; var id = sd.Id; shown++;
                 if (f.Skills == null) f.Skills = new LacKiem.Core.JsMap<bool>();
@@ -98,7 +98,13 @@ namespace LacKiem.Runtime.UI
             s.Add(UiB.Switch("Tự học võ công", "Chiêu mới trước, rồi tâm pháp", () => f.SkillUp, v => f.SkillUp = v));
             var sects = new List<(string, string)> { ("", "Không tự chọn") };
             foreach (var id in Skills.JOINABLE) { var sd = Skills.SECTS[id]; if (string.IsNullOrEmpty(sd.Gender) || sd.Gender == g.C.Gender) sects.Add((id, sd.Name)); }
-            s.Add(UiB.Choice($"Phái tự nhập khi đủ cấp {Fmt.Num(Skills.SECT_JOIN_LVL)}", null, sects.ToArray(), () => f.AutoSect ?? "", v => f.AutoSect = v));
+            s.Add(UiB.Choice($"Phái tự nhập khi đủ cấp {Fmt.Num(Skills.SECT_JOIN_LVL)}", null, sects.ToArray(), () => f.AutoSect ?? "", v => { f.AutoSect = v; Host.Refresh(); }));
+            var abs = string.IsNullOrEmpty(f.AutoSect) ? null : Skills.BranchesOf(f.AutoSect);
+            if (abs != null && abs.Count > 0)
+            {
+                var opts = new List<(string, string)>(); foreach (var b in abs) opts.Add((b.Id, $"{b.Name}, {b.Weapon}"));
+                s.Add(UiB.Choice("Nhánh tự chọn", "Phái này chia nhánh; bái sư là vào luôn nhánh", opts.ToArray(), () => Skills.Branch(f.AutoSect, f.AutoBranch) != null ? f.AutoBranch : abs[0].Id, v => f.AutoBranch = v));
+            }
 
             s.Add(Head("Thống kê từ lần bật auto"));
             s.Add(UiB.Note("Tính theo giờ trong game.", 12));
@@ -159,6 +165,13 @@ namespace LacKiem.Runtime.UI
             ("J", "nhiệm vụ"), ("O", "cài đặt"), ("Esc", "đóng bảng"),
         };
 
+        /// <summary>Thử võ công: tắt auto trước (auto đánh sẽ lẫn với việc thử), đóng bảng để thấy hình nhân</summary>
+        void StartTest(Game g, string sect, string branch)
+        {
+            if (App.B.On) App.ToggleBot();
+            g.StartTest(sect, branch); Host.Close();
+        }
+
         /* ---------- Dữ liệu ---------- */
         void DataTab(Game g, ScrollView s)
         {
@@ -167,6 +180,29 @@ namespace LacKiem.Runtime.UI
             s.Add(KV("Tên", c.Name));
             s.Add(KV("Phái", Skills.SECTS[c.Sect].Name));
             s.Add(KV("Cấp", Fmt.Num(c.Lvl) + (c.Rebirth > 0 ? $", trùng sinh {Fmt.Num(c.Rebirth)} lần" : "")));
+
+            s.Add(Head("Thử võ công"));
+            if (g.Testing == null)
+            {
+                s.Add(UiB.Note("Nhân vật tạm thành đệ tử phái chọn, cấp ít nhất 60, mọi chiêu ở cấp tối đa, không tốn nội lực, không hồi chiêu, kèm 7 hình nhân gỗ trước mặt. Không lưu gì; thoát thử là nhân vật trở lại như cũ."));
+                var tr = Row(); tr.style.flexWrap = Wrap.Wrap;
+                foreach (var id in Skills.JOINABLE)
+                {
+                    var sid = id; var bs = Skills.BranchesOf(sid);
+                    if (bs.Count == 0) { tr.Add(Btn(Skills.SECTS[sid].Name, () => StartTest(g, sid, null), "#24201a", 13)); continue; }
+                    foreach (var b in bs) { var bid = b.Id; tr.Add(Btn($"{Skills.SECTS[sid].Name} {b.Name}", () => StartTest(g, sid, bid), "#1f3a4a", 13)); }
+                }
+                s.Add(tr);
+            }
+            else
+            {
+                var br = Skills.Branch(c.Sect, c.Branch);
+                s.Add(UiB.Note($"Đang thử {Skills.SECTS[c.Sect].Name}{(br != null ? " " + br.Name : "")}. Mở bảng Võ công (K) để tung chiêu bất kỳ bằng nút Dùng."));
+                var tr = Row();
+                tr.Add(Btn("Gọi thêm hình nhân", () => g.CallDummies(), "#24201a", 13));
+                tr.Add(Btn("Thoát thử", () => { g.EndTest(); Host.Refresh(); }, "#5a3a18", 13));
+                s.Add(tr);
+            }
 
             s.Add(Head("Lưu"));
             s.Add(UiB.Note("Game tự lưu mỗi 30 giây và khi thoát. Đang thử võ công thì không lưu."));

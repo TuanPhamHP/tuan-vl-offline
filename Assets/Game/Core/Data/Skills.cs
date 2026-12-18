@@ -57,13 +57,28 @@ namespace LacKiem.Data
             S(new SkillDef { Id = "tl4", Elem = "kim", Sect = "thieulam", Name = "Sư Tử Hống", Kind = "nova", Unlock = 16, Range = 3, Radius = 3.6, Cd = 15, Mp = 24, Cast = 0.6, Coef = 1.3, Fx = "roar", Color = "#ffe6a8", Icon = "sutu", Debuff = new Buff { Dur = 1.8, Good = false, Stun = true }, Desc = "Gầm vang làm choáng kẻ địch xung quanh 1,8 giây." }),
             S(new SkillDef { Id = "tl5", Elem = "tho", Sect = "thieulam", Name = "Đạt Ma Chấn Địa", Kind = "dash", Unlock = 26, Range = 7, Radius = 2.8, Cd = 11, Mp = 30, Cast = 0.55, Coef = 3.1, Fx = "quake", Color = "#ff9a3d", Icon = "datma", Desc = "Phi thân giáng xuống mục tiêu, chấn động cả vùng." }),
             S(new SkillDef { Id = "tl6", Elem = "vo", Sect = "thieulam", Name = "Dịch Cân Tâm Pháp", Kind = "passive", Unlock = 6, Range = 0, Radius = 0, Cd = 0, Mp = 0, Cast = 0, Coef = 0, Fx = "", Color = "#e8c46a", Icon = "dichcan", Passive = new JsMap<double> { ["hpP"] = 0.018, ["hpRegenP"] = 0.001, ["leech"] = 0.003 }, Desc = "Tâm pháp: tăng sinh lực tối đa, tự hồi máu và hút máu." }),
-            // Võ Đang
-            S(new SkillDef { Id = "vd1", Elem = "kim", Sect = "vodang", Name = "Thái Cực Kiếm Khí", Kind = "bolt", Unlock = 1, Range = 5.5, Radius = 0.55, Cd = 0, Mp = 0, Cast = 0.62, Coef = 0.95, Pierce = true, Fx = "swordqi", Color = "#a9dbe8", Icon = "thaicuc", Desc = "Phóng kiếm khí xuyên qua mọi kẻ địch trên đường bay." }),
-            S(new SkillDef { Id = "vd2", Elem = "kim", Sect = "vodang", Name = "Thất Tinh Kiếm Trận", Kind = "nova", Unlock = 4, Range = 2.4, Radius = 2.8, Cd = 7, Mp = 16, Cast = 0.45, Coef = 0.55, Ticks = 6, Every = 0.5, Follow = true, Fx = "orbit", Color = "#bfe6f2", Icon = "thattinh", Desc = "Bảy thanh kiếm xoay quanh thân trong 3 giây, chém kẻ địch áp sát." }),
-            S(new SkillDef { Id = "vd3", Elem = "vo", Sect = "vodang", Name = "Thuần Dương Chân Khí", Kind = "buff", Unlock = 8, Range = 0, Radius = 0, Cd = 24, Mp = 24, Cast = 0.4, Coef = 0, Fx = "guard", Color = "#8fd0ff", Icon = "thuanduong", Buff = new Buff { Dur = 15, Good = true, Shield = 1.7, MpRegenP = 0.01 }, Desc = "Ngưng chân khí thành khiên hấp thụ sát thương theo công lực." }),
-            S(new SkillDef { Id = "vd4", Elem = "thuy", Sect = "vodang", Name = "Nhu Vân Kiếm Bộ", Kind = "dash", Unlock = 16, Range = 7, Radius = 2.1, Cd = 9, Mp = 20, Cast = 0.4, Coef = 2, Fx = "cloud", Color = "#dff3f7", Icon = "nhuvan", Debuff = new Buff { Dur = 3, Good = false, Slow = 0.45 }, Desc = "Lướt mây áp sát, chém và làm chậm kẻ địch quanh mục tiêu." }),
-            S(new SkillDef { Id = "vd5", Elem = "kim", Sect = "vodang", Name = "Vạn Kiếm Quy Tông", Kind = "blast", Unlock = 26, Range = 7, Radius = 3, Cd = 14, Mp = 40, Cast = 0.7, Coef = 0.95, Ticks = 6, Every = 0.35, Fx = "swordrain", Color = "#c9f0ff", Icon = "vankiem", Desc = "Mưa kiếm trút xuống một vùng liên tục trong 2 giây." }),
-            S(new SkillDef { Id = "vd6", Elem = "vo", Sect = "vodang", Name = "Thái Cực Thần Công", Kind = "passive", Unlock = 6, Range = 0, Radius = 0, Cd = 0, Mp = 0, Cast = 0, Coef = 0, Fx = "", Color = "#8fb7c9", Icon = "thaicucthan", Passive = new JsMap<double> { ["atkP"] = 0.016, ["mpRegen"] = 0.5, ["hpRegenP"] = 0.0006 }, Desc = "Tâm pháp: tăng nội công, hồi nội lực và hồi máu nhẹ." }),
+            // Võ Đang Đạo Gia (docs/thiet-ke/mon-phai/vo-dang.md mục 4). Kiểu mới: số ở trường thường là cấp 1, Hi là cấp 20, Top là cấp 30.
+            // Chiêu cần cơ chế chưa có trong sim tạm chạy như kiểu gần nhất (ghi "Tạm" ở cuối dòng), làm đúng ở vòng sau của kế hoạch Võ Đang.
+            S(new SkillDef { Id = "dg_kiemphap", Sect = "vodang", Branch = "daogia", Max = 20, Elem = "vo", Name = "Võ Đang Kiếm Pháp", Kind = "bolt", Tags = new[] { "single" }, Unlock = 10, Range = 6, Radius = 0.5, Cd = 0, Mp = 0, Cast = 0.62, Coef = 0.9, Hi = new SkillLv { Coef = 1.65 }, Fx = "swordqi", Color = "#a9dbe8", Icon = "thaicuc", Yq = "Nội công cơ bản +8%", Desc = "Đòn thường. Kiếm khí cơ bản bay thẳng vào mục tiêu." }),
+            S(new SkillDef { Id = "dg_tichduong", Sect = "vodang", Branch = "daogia", Max = 20, Elem = "hoa", Name = "Tích Dương Kiếm Khí", Kind = "bolt", Tags = new[] { "aoe" }, Unlock = 10, Range = 7, Radius = 0.6, Cd = 4, Mp = 18, Cast = 0.8, Coef = 1.5, Pierce = true, Hi = new SkillLv { Cd = 3, Mp = 45, Coef = 3 }, Fx = "swordqi", Color = "#ff8a4a", Icon = "tichduong", Yq = "Thi triển nhanh hơn 25%", Desc = "Kiếm khí hệ Hỏa bắn thẳng, trúng cả hàng." }),
+            S(new SkillDef { Id = "dg_kiemkinh", Sect = "vodang", Branch = "daogia", Max = 20, Elem = "vo", Name = "Võ Đang Kiếm Kinh", Kind = "passive", Tags = new[] { "buff" }, Unlock = 12, Passive = new JsMap<double> { ["mpP"] = 0.03, ["mpRegen"] = 0.3 }, Hi = new SkillLv { Passive = new JsMap<double> { ["mpP"] = 0.15, ["mpRegen"] = 1.5 } }, Fx = "", Color = "#8fb7c9", Icon = "kiemkinh", Yq = "Nội lực dưới 30% thì hồi nội lực gấp đôi", Desc = "Tâm pháp nhập môn: tăng nội lực tối đa, hồi nội lực." }),
+            S(new SkillDef { Id = "dg_trienmong", Sect = "vodang", Branch = "daogia", Max = 20, Elem = "moc", Name = "Triền Mộng Kiếm Ý", Kind = "blast", Tags = new[] { "control" }, Unlock = 15, Range = 7, Radius = 2, Cd = 15, Mp = 20, Cast = 0.2, Coef = 0.8, Debuff = new Buff { Dur = 8, Good = false, Slow = 0.5 }, Hi = new SkillLv { Cd = 12, Mp = 50, Coef = 1.6, Debuff = new Buff { Slow = 0.7 } }, Fx = "bind", Color = "#7fe08a", Icon = "trienmong", Yq = "Thời gian +60%, nội lực −40%", Desc = "Kiếm ý hệ Mộc quấn chân mục tiêu và quái quanh nó, tốc chạy giảm mạnh; thi triển tức thì." }),
+            S(new SkillDef { Id = "dg_vonga", Sect = "vodang", Branch = "daogia", Max = 20, Elem = "vo", Name = "Vô Ngã Tâm Pháp", Kind = "buff", Tags = new[] { "defense" }, Unlock = 20, Cd = 30, Mp = 30, Cast = 1, Buff = new Buff { Dur = 60, Good = true, Dr = 0.12 }, Hi = new SkillLv { Cd = 20, Mp = 60, Buff = new Buff { Dur = 180, Dr = 0.2 } }, Fx = "guard", Color = "#8fe3ff", Icon = "vonga", Yq = "Khi khiên bật: mỗi nội lực chặn thêm 1 sát thương, thời gian hiệu ứng xấu giảm 30%; thi triển nhanh hơn 60%", Desc = "Dồn nội khí thành tấm chắn: sát thương nhận vào trừ vào nội lực trước. Tạm: giảm sát thương nhận vào." }),
+            S(new SkillDef { Id = "dg_thaithanh", Sect = "vodang", Branch = "daogia", Max = 20, Elem = "kim", Name = "Thái Thanh Kiếm Khí", Kind = "strike", Tags = new[] { "aoe", "control" }, Unlock = 25, Range = 5, Radius = 4.3, Cd = 15, Mp = 25, Cast = 0.6, Coef = 1.8, Debuff = new Buff { Dur = 3, Good = false, Slow = 0.3 }, Hi = new SkillLv { Cd = 10, Mp = 60, Coef = 3.6 }, Fx = "fan", Color = "#e8eef5", Icon = "thaithanh", Yq = "Hồi chiêu −5 giây", Desc = "Một luồng kiếm khí hệ Kim quét hình quạt, làm chậm." }),
+            S(new SkillDef { Id = "dg_thaihu", Sect = "vodang", Branch = "daogia", Max = 20, Elem = "vo", Name = "Thái Hư Chân Khí", Kind = "passive", Tags = new[] { "buff", "defense" }, Unlock = 25, Passive = new JsMap<double> { ["mpP"] = 0.1 }, Hi = new SkillLv { Passive = new JsMap<double> { ["mpP"] = 0.5 } }, Fx = "", Color = "#8fb7c9", Icon = "thaihu", Yq = "Khi khiên Vô Ngã chặn đòn, 10% sát thương chặn được hoàn lại thành nội lực", Desc = "Nội lực tối đa tăng mạnh, Khí Hải cho nhiều nội lực hơn, khiên Vô Ngã chặn nhiều hơn. Tạm: chỉ phần nội lực tối đa." }),
+            S(new SkillDef { Id = "dg_lacsuong", Sect = "vodang", Branch = "daogia", Max = 20, Elem = "thuy", Name = "Lạc Sương Kiếm Ý", Kind = "blast", Tags = new[] { "control" }, Unlock = 30, Range = 7, Radius = 2.5, Cd = 15, Mp = 20, Cast = 0.4, Coef = 1, Debuff = new Buff { Dur = 8, Good = false, Slow = 0.3 }, Hi = new SkillLv { Cd = 12, Mp = 50, Coef = 2, Debuff = new Buff { Slow = 0.5 } }, Fx = "frost", Color = "#6cc4ff", Icon = "lacsuong", Yq = "Thời gian +60%, nội lực −40%", Desc = "Sương kiếm hệ Thủy khóa tay quái trong vùng, ra đòn chậm hẳn. Tạm: làm chậm bước chạy." }),
+            S(new SkillDef { Id = "dg_luongnghi", Sect = "vodang", Branch = "daogia", Max = 20, Elem = "vo", Name = "Chính Lưỡng Nghi Kiếm Pháp", Kind = "passive", Tags = new[] { "buff" }, Unlock = 35, Passive = new JsMap<double> { ["atkP"] = 0.03 }, Hi = new SkillLv { Passive = new JsMap<double> { ["atkP"] = 0.15 } }, Fx = "", Color = "#8fb7c9", Icon = "luongnghi", Yq = "Nội công thêm 5%", Desc = "Tăng nội công và tốc độ thi triển. Tạm: chỉ phần nội công." }),
+            S(new SkillDef { Id = "dg_huyenvu", Sect = "vodang", Branch = "daogia", Max = 20, Elem = "tho", Name = "Huyền Vũ Kiếm Trận", Kind = "blast", Tags = new[] { "trap", "control", "defense" }, Unlock = 40, Range = 8, Radius = 2.5, Cd = 60, Mp = 40, Cast = 0.8, Coef = 0.8, Ticks = 6, Every = 1, Hi = new SkillLv { Cd = 40, Mp = 90, Coef = 1.6, Ticks = 10 }, Fx = "wall", Color = "#e0b85a", Icon = "huyenvu", Yq = "Nội lực −40%, hồi chiêu −15 giây", Desc = "Dựng tường kiếm khí chặn đường; quái chạm tường bị đẩy lùi và nhận sát thương. Tạm: vùng sát thương." }),
+            S(new SkillDef { Id = "dg_ngukiem", Sect = "vodang", Branch = "daogia", Max = 20, Elem = "vo", Name = "Ngự Kiếm Quyết", Kind = "dash", Tags = new[] { "mobility" }, Unlock = 45, Range = 6, Radius = 0.5, Cd = 30, Mp = 20, Cast = 0.15, Coef = 0, Hi = new SkillLv { Range = 9, Cd = 20, Mp = 40 }, Fx = "blink", Color = "#8fe3ff", Icon = "ngukiem", Yq = "Hồi chiêu −12 giây", Desc = "Dịch chuyển tức thì tới điểm chọn, đi xuyên Huyền Vũ Kiếm Trận. Tạm: lướt tới sát mục tiêu." }),
+            S(new SkillDef { Id = "dg_nguhanh", Sect = "vodang", Branch = "daogia", Max = 20, Elem = "vo", Name = "Ngũ Hành Kiếm Ý", Kind = "passive", Tags = new[] { "buff" }, Unlock = 50, Passive = new JsMap<double>(), Fx = "", Color = "#8fb7c9", Icon = "nguhanh", Yq = "Đủ 5 hệ thì chiêu kế tiếp không tốn nội lực", Desc = "Đánh liên tiếp bằng nhiều hệ khác nhau thì sát thương tăng dần. Tạm: chưa có tác dụng." }),
+            S(new SkillDef { Id = "dg_batquai", Sect = "vodang", Branch = "daogia", Max = 20, Elem = "tho", Name = "Bát Quái Kiếm Khí", Kind = "blast", Tags = new[] { "aoe", "control" }, Unlock = 55, Range = 8, Radius = 3.5, Cd = 12, Mp = 50, Cast = 1.2, Coef = 0.9, Ticks = 4, Every = 0.5, Debuff = new Buff { Dur = 1, Good = false, Root = true }, Hi = new SkillLv { Radius = 4.5, Cd = 9, Mp = 110, Coef = 1.8 }, Fx = "bagua", Color = "#e0b85a", Icon = "batquai", Yq = "+10% tỉ lệ lên tầng 2", Desc = "Bát quái trận hệ Thổ khóa quái, gây sát thương cả một vùng rộng." }),
+            S(new SkillDef { Id = "dg_thaicuc", Sect = "vodang", Branch = "daogia", Max = 30, Elem = "vo", Name = "Vô Thượng Thái Cực Kiếm", Kind = "blast", Tags = new[] { "aoe", "control" }, Unlock = 60, Range = 8, Radius = 4, Cd = 30, Mp = 100, Cast = 1, Coef = 3, Ticks = 2, Every = 0.6, Hi = new SkillLv { Radius = 5.5, Cd = 20, Mp = 180, Coef = 5.5 }, Top = new SkillLv { Radius = 6, Cd = 18, Mp = 210, Coef = 7 }, Fx = "taiji", Color = "#f2f6ff", Icon = "thaicuc", Yq = "Nhịp dương làm choáng 1,5 giây", Desc = "Trấn phái. Thái cực âm dương: nhịp đầu hút quái về tâm, nhịp sau nổ; mang hệ khắc mục tiêu. Tạm: hai nhịp nổ Vô hệ." }),
+            S(new SkillDef { Id = "dg_tamthanh", Sect = "vodang", Branch = "daogia", Max = 20, Elem = "kim", Name = "Thái Ất Tam Thanh Kiếm", Kind = "bolt", Tags = new[] { "aoe" }, Unlock = 70, Range = 7, Radius = 0.6, Cd = 6, Mp = 40, Cast = 0.8, Coef = 1.2, Count = 3, Spread = 0.35, Pierce = true, Hi = new SkillLv { Cd = 4, Mp = 90, Coef = 2.3 }, Fx = "swordqi", Color = "#e8eef5", Icon = "tamthanh", Yq = "+10% tỉ lệ lên tầng 2", Desc = "Ba luồng kiếm khí hệ Kim xuyên thấu." }),
+            S(new SkillDef { Id = "dg_thanmon", Sect = "vodang", Branch = "daogia", Max = 20, Elem = "moc", Name = "Thần Môn Thập Tam Kiếm", Kind = "blast", Tags = new[] { "single", "control" }, Unlock = 80, Range = 6, Radius = 0.8, Cd = 10, Mp = 45, Cast = 0.5, Coef = 0.25, Ticks = 13, Every = 0.1, Debuff = new Buff { Dur = 4, Good = false, AtkP = -0.2 }, Hi = new SkillLv { Cd = 7, Mp = 95, Coef = 0.45, Debuff = new Buff { AtkP = -0.3 } }, Fx = "needles", Color = "#7fe08a", Icon = "thanmon", Yq = "+10% tỉ lệ lên tầng 2", Desc = "Chớp mắt chém 13 kiếm hệ Mộc vào huyệt Thần Môn, mục tiêu tạm mất sức đánh." }),
+            S(new SkillDef { Id = "dg_dianinh", Sect = "vodang", Branch = "daogia", Max = 20, Elem = "thuy", Name = "Địa Ninh Huyền Âm Kiếm", Kind = "blast", Tags = new[] { "aoe" }, Unlock = 90, Range = 8, Radius = 2.5, Cd = 8, Mp = 45, Cast = 0.8, Coef = 2.2, Hi = new SkillLv { Cd = 6, Mp = 100, Coef = 4.2 }, Fx = "earth", Color = "#6cc4ff", Icon = "dianinh", Yq = "+10% tỉ lệ lên tầng 2", Desc = "Kiếm khí hệ Thủy dẫn theo địa khí, mục tiêu không né được. Tạm: vẫn né được." }),
+            S(new SkillDef { Id = "dg_thienthanh", Sect = "vodang", Branch = "daogia", Max = 20, Elem = "hoa", Name = "Thiên Thanh Thuần Dương Kiếm", Kind = "bolt", Tags = new[] { "aoe" }, Unlock = 95, Range = 7, Radius = 0.6, Cd = 8, Mp = 50, Cast = 1, Coef = 0.9, Count = 5, Spread = 1, Hi = new SkillLv { Cd = 6, Mp = 110, Coef = 1.7 }, Fx = "swordqi", Color = "#ff8a4a", Icon = "thienthanh", Yq = "+10% tỉ lệ lên tầng 2", Desc = "Năm luồng kiếm khí hệ Hỏa bắn hình quạt, đứng sát cũng trúng." }),
+            S(new SkillDef { Id = "dg_huyenthien", Sect = "vodang", Branch = "daogia", Max = 20, Elem = "vo", Name = "Huyền Thiên Hộ Thể", Kind = "passive", Tags = new[] { "defense" }, Unlock = 100, Passive = new JsMap<double> { ["defP"] = 0.05 }, Hi = new SkillLv { Passive = new JsMap<double> { ["defP"] = 0.2 } }, Fx = "", Color = "#8fb7c9", Icon = "huyenthien", Yq = "Sinh lực dưới 30% thì tự dùng Ngự Kiếm Quyết ra xa 5 ô, mỗi 60 giây một lần", Desc = "Tăng phòng thủ; khi khiên Vô Ngã đang bật thì chịu đòn tốt hơn. Tạm: chỉ phần phòng thủ." }),
+            S(new SkillDef { Id = "dg_chanvu", Sect = "vodang", Branch = "daogia", Max = 20, Elem = "vo", Name = "Chân Vũ Thất Tiệt Kiếm", Kind = "blast", Tags = new[] { "aoe" }, Unlock = 110, Range = 8, Radius = 6, Cd = 30, Mp = 120, Cast = 1.5, Coef = 3, Ticks = 7, Every = 0.3, Hi = new SkillLv { Cd = 22, Mp = 200, Coef = 5 }, Fx = "stars", Color = "#c9f0ff", Icon = "chanvu", Yq = "Khi bảy sao xuất hiện, kẻ địch trong vùng giảm 50% tốc chạy", Desc = "Bảy sao Bắc Đẩu lần lượt giáng xuống một vùng rất rộng." }),
             // Nga Mi
             S(new SkillDef { Id = "nm1", Elem = "thuy", Sect = "ngami", Name = "Phi Tuyết Chỉ", Kind = "bolt", Unlock = 1, Range = 6, Radius = 0.5, Cd = 0, Mp = 0, Cast = 0.62, Coef = 1.12, Fx = "petal", Color = "#ffd3e0", Icon = "phituyet", Desc = "Điểm chỉ lực lạnh như tuyết vào một mục tiêu." }),
             S(new SkillDef { Id = "nm2", Elem = "hoa", Sect = "ngami", Name = "Phật Quang Phổ Chiếu", Kind = "heal", Unlock = 4, Range = 0, Radius = 3, Cd = 9, Mp = 22, Cast = 0.5, Coef = 1, Heal = 1.5, Fx = "light", Color = "#ffe9ad", Icon = "phatquang", Desc = "Hồi máu cho bản thân, phật quang gây sát thương kẻ địch gần." }),
@@ -107,6 +122,12 @@ namespace LacKiem.Data
                 {
                     s.Cast = Js.ParseFloat(Js.Fixed(s.Cast / ATK_SPEED, 3));
                     s.Coef = Js.ParseFloat(Js.Fixed(s.Coef / ATK_SPEED, 3));
+                    foreach (var h in new[] { s.Hi, s.Top })
+                    {
+                        if (h == null) continue;
+                        if (h.Cast.HasValue) h.Cast = Js.ParseFloat(Js.Fixed(h.Cast.Value / ATK_SPEED, 3));
+                        if (h.Coef.HasValue) h.Coef = Js.ParseFloat(Js.Fixed(h.Coef.Value / ATK_SPEED, 3));
+                    }
                 }
             SKILL = new JsMap<SkillDef>();
             foreach (var s in SKILLS) SKILL[s.Id] = s;
@@ -118,5 +139,120 @@ namespace LacKiem.Data
         public static readonly string[] JOINABLE = { "thieulam", "vodang", "ngami", "duongmon", "ngudoc" };
         public const double SKILL_MAX = 10;
         public static double SkillCoef(SkillDef d, double lv) => d.Coef * (1 + 0.08 * (lv - 1));
+
+        /* ---------- Nhánh (vo-cong.md mục 1, 7; file từng phái ở docs/thiet-ke/mon-phai/) ---------- */
+        /// <summary>
+        /// Nhánh có bộ chiêu kiểu mới. Phái chưa làm lại không có nhánh nào ở đây và giữ bộ chiêu cũ (Branch của chiêu là null).
+        /// Phái có nhánh thì bái sư phải chọn nhánh; thứ tự trong bảng là thứ tự hiện trên bảng bái sư.
+        /// </summary>
+        public static readonly List<BranchDef> BRANCHES = new List<BranchDef>
+        {
+            new BranchDef { Id = "daogia", Sect = "vodang", Name = "Đạo Gia", Weapon = "Kiếm", Role = "Nội công, đánh xa", Dmg = "noi", Main = "noinang", Ratio = new JsMap<double> { ["noinang"] = 3, ["cambien"] = 1, ["thechat"] = 1 }, Range = 6, WeaponTypes = new List<string> { "sword" }, Desc = "Kiếm khí đủ năm hệ cộng Vô hệ, khống chế từ xa, khiên nội lực, dịch chuyển. Đòi thao tác cao, đổi lại là sát thương mạnh nhất." },
+        };
+        public static List<BranchDef> BranchesOf(string sect) => BRANCHES.FindAll(b => b.Sect == sect);
+        public static BranchDef Branch(string sect, string id) => string.IsNullOrEmpty(id) ? null : BRANCHES.Find(b => b.Sect == sect && b.Id == id);
+        /// <summary>Phái có nhánh mà nhân vật chưa chọn: chưa có chiêu nào, phải chọn nhánh (miễn phí) mới đánh được</summary>
+        public static bool NeedBranch(string sect, string branch) => string.IsNullOrEmpty(branch) && BranchesOf(sect).Count > 0;
+        /// <summary>Bộ chiêu đang dùng: chiêu của nhánh đang theo, hoặc bộ chiêu cũ của phái chưa làm lại. Phần tử đầu là đòn thường.</summary>
+        public static List<SkillDef> Of(string sect, string branch)
+        {
+            if (BranchesOf(sect).Count == 0) return SectSkills(sect);
+            return SKILLS.FindAll(k => k.Sect == sect && k.Branch == branch && !string.IsNullOrEmpty(branch));
+        }
+        /// <summary>
+        /// Chiêu trên thanh 6 ô (tạm, tới khi có hai ô chuột và phím tắt): bộ chiêu cũ giữ nguyên thứ tự 6 chiêu;
+        /// nhánh kiểu mới lấy 6 chiêu chủ động đầu (chiêu khác tung từ bảng Võ công)
+        /// </summary>
+        public static List<SkillDef> Bar(string sect, string branch)
+        {
+            var l = Of(sect, branch); if (BranchesOf(sect).Count == 0) return l;
+            var r = l.FindAll(s => s.Kind != "passive"); return r.Count > 6 ? r.GetRange(0, 6) : r;
+        }
+        /// <summary>Đòn thường của bộ chiêu đang dùng; null khi chưa có chiêu (chưa chọn nhánh)</summary>
+        public static SkillDef Basic(string sect, string branch) { var l = Of(sect, branch); return l.Count > 0 ? l[0] : null; }
+        /// <summary>Chiêu này thuộc bộ chiêu đang dùng (chiêu của nhánh khác giữ cấp nhưng không có tác dụng)</summary>
+        public static bool InUse(SkillDef s, string sect, string branch) => s != null && (s.Branch == null || (s.Sect == sect && s.Branch == branch));
+        /// <summary>Loại đòn, tiềm năng chính, tỉ lệ cộng điểm, tầm đánh: theo nhánh nếu có, không thì theo phái</summary>
+        public static string DmgOf(string sect, string branch) => Branch(sect, branch)?.Dmg ?? SECTS[sect].Dmg;
+        public static string MainOf(string sect, string branch) => Branch(sect, branch)?.Main ?? SECTS[sect].Main;
+        public static JsMap<double> RatioOf(string sect, string branch) => Branch(sect, branch)?.Ratio ?? SECTS[sect].Ratio;
+        public static double RangeOf(string sect, string branch) => Branch(sect, branch)?.Range ?? SECTS[sect].Range;
+
+        /* ---------- Cấp chiêu kiểu mới (vo-cong.md mục 6, 7) ---------- */
+        public static bool IsNew(SkillDef s) => s.Max.HasValue;
+        public static double MaxLv(SkillDef s) => s.Max ?? SKILL_MAX;
+        /// <summary>
+        /// Cấp nhân vật cần để có cấp chiêu k: cấp mở + bước × (k − 1), bước = min(3, (125 − cấp mở) / (cấp tối đa − 1)).
+        /// Chiêu kiểu cũ giữ luật cũ: mỗi tầng thêm 2 cấp.
+        /// </summary>
+        public static double NeedLvl(SkillDef s, double k)
+        {
+            if (!IsNew(s)) return s.Unlock + (k - 1) * 2 - (k > 1 ? 1 : 0);
+            double step = Math.Min(3, (World.LEVEL_MAX - s.Unlock) / (s.Max.Value - 1));
+            return Math.Ceiling(s.Unlock + step * (k - 1) - 1e-9);
+        }
+
+        static readonly Dictionary<string, SkillDef[]> LV = new Dictionary<string, SkillDef[]>();
+        /// <summary>
+        /// Số liệu của chiêu ở cấp lv (đã nội suy, có bộ đệm). Chiêu kiểu cũ trả chính nó: hệ số theo cấp của chúng tính ở chỗ dùng
+        /// (SkillCoef, thời gian tăng sức…). Chiêu kiểu mới trả bản sao có Range, Radius, Cd, Mp, Cast, Coef, Buff, Debuff, Passive
+        /// đúng cấp; đừng sửa bản sao đó.
+        /// </summary>
+        public static SkillDef At(SkillDef s, double lv)
+        {
+            if (!IsNew(s)) return s;
+            int max = (int)s.Max.Value, l = (int)Math.Max(1, Math.Min(max, Math.Round(lv)));
+            if (!LV.TryGetValue(s.Id, out var arr)) LV[s.Id] = arr = new SkillDef[max + 1];
+            return arr[l] ?? (arr[l] = Build(s, l));
+        }
+        static SkillDef Build(SkillDef s, int l)
+        {
+            // Mốc: cấp 1 là trường thường, cấp 20 là Hi, cấp 30 là Top (chỉ trấn phái); trường mốc để null là giữ như mốc trước
+            double hiLv = Math.Min(20, s.Max.Value), t1 = hiLv > 1 ? (Math.Min(l, hiLv) - 1) / (hiLv - 1) : 1, t2 = l > 20 ? (l - 20) / (s.Max.Value - 20) : 0;
+            var h = s.Hi ?? new SkillLv(); var top = s.Top ?? new SkillLv();
+            double V(double a, double? b, double? c) { double v = a + ((b ?? a) - a) * t1; return l > 20 ? v + ((c ?? b ?? a) - v) * t2 : v; }
+            double? N(double? a, double? b, double? c) => a.HasValue ? V(a.Value, b, c) : (double?)null;
+            var r = s.CloneDef();
+            r.Range = V(s.Range, h.Range, top.Range); r.Radius = V(s.Radius, h.Radius, top.Radius); r.Cd = V(s.Cd, h.Cd, top.Cd);
+            r.Mp = Math.Round(V(s.Mp, h.Mp, top.Mp)); r.Cast = V(s.Cast, h.Cast, top.Cast); r.Coef = V(s.Coef, h.Coef, top.Coef);
+            r.Count = N(s.Count, h.Count, top.Count); r.Spread = N(s.Spread, h.Spread, top.Spread); r.Heal = N(s.Heal, h.Heal, top.Heal);
+            r.Ticks = s.Ticks.HasValue ? Math.Round(V(s.Ticks.Value, h.Ticks, top.Ticks)) : (double?)null; r.Every = N(s.Every, h.Every, top.Every);
+            r.Buff = LerpBuff(s.Buff, h.Buff, top.Buff, V); r.Debuff = LerpBuff(s.Debuff, h.Debuff, top.Debuff, V);
+            if (s.Passive != null)
+            {
+                r.Passive = new JsMap<double>();
+                foreach (var kv in s.Passive)
+                {
+                    double? b = h.Passive != null && h.Passive.TryGet(kv.Key, out var hb) ? hb : (double?)null;
+                    double? c = top.Passive != null && top.Passive.TryGet(kv.Key, out var tc) ? tc : (double?)null;
+                    r.Passive[kv.Key] = V(kv.Value, b, c);
+                }
+            }
+            return r;
+        }
+        static Buff LerpBuff(Buff a, Buff b, Buff c, Func<double, double?, double?, double> v)
+        {
+            if (a == null) return null;
+            var r = a.Clone(); b = b ?? new Buff(); c = c ?? new Buff();
+            double? N(double? x, double? y, double? z) => x.HasValue ? v(x.Value, y, z) : (double?)null;
+            r.Dur = v(a.Dur, b.Dur > 0 ? b.Dur : (double?)null, c.Dur > 0 ? c.Dur : (double?)null);
+            r.AtkP = N(a.AtkP, b.AtkP, c.AtkP); r.DefP = N(a.DefP, b.DefP, c.DefP); r.Dr = N(a.Dr, b.Dr, c.Dr); r.Haste = N(a.Haste, b.Haste, c.Haste);
+            r.Crit = N(a.Crit, b.Crit, c.Crit); r.Dodge = N(a.Dodge, b.Dodge, c.Dodge); r.Speed = N(a.Speed, b.Speed, c.Speed);
+            r.HpRegenP = N(a.HpRegenP, b.HpRegenP, c.HpRegenP); r.MpRegenP = N(a.MpRegenP, b.MpRegenP, c.MpRegenP); r.Shield = N(a.Shield, b.Shield, c.Shield);
+            r.Slow = N(a.Slow, b.Slow, c.Slow); r.Dps = N(a.Dps, b.Dps, c.Dps);
+            return r;
+        }
+    }
+
+    /// <summary>Nhánh của một phái (hệ phái kiểu VL2): bái sư ở cấp 10 là chọn luôn phái và nhánh</summary>
+    public class BranchDef
+    {
+        public string Id, Sect, Name, Weapon, Role, Desc;
+        /// <summary>Loại đòn (DmgType), tiềm năng chính, tỉ lệ cộng điểm gợi ý (auto dùng), tầm đánh (auto dùng để lùi lại)</summary>
+        public string Dmg, Main;
+        public JsMap<double> Ratio;
+        public double Range;
+        /// <summary>Loại vũ khí của nhánh (WeaponTypeId); phần tử đầu là loại của vũ khí tặng lúc bái sư</summary>
+        public List<string> WeaponTypes;
     }
 }

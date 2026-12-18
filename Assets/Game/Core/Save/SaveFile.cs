@@ -195,6 +195,20 @@ namespace LacKiem.Save
         }
 
         /// <summary>
+        /// Bản 9: nhánh (vo-cong.md mục 10). Mọi nhân vật thêm `branch` rỗng. Phái đã làm lại theo nhánh (Võ Đang) bỏ bộ chiêu cũ
+        /// (chiêu của phái mà không còn trong bảng chiêu); nhánh rỗng nghĩa là lần vào game kế tiếp được chọn nhánh miễn phí.
+        /// Điểm võ công giữ nguyên (phái cũ còn dùng; mức bù tiền cho phái đã làm lại chờ chốt).
+        /// </summary>
+        static void V8to9(JObject c)
+        {
+            if (!(c["branch"] is JValue b) || b.Type != JTokenType.String) c["branch"] = "";
+            var sect = KeyOf(c["sect"]);
+            if (sect != null && Skills.BranchesOf(sect).Count > 0 && c["skills"] is JObject sk)
+                foreach (var p in new List<JProperty>(sk.Properties())) if (!Skills.SKILL.Has(p.Name)) sk.Remove(p.Name);
+            c["v"] = 9.0;
+        }
+
+        /// <summary>
         /// Bản 6: nhiệm vụ nhiều bước. Hồi chính tuyến trước `quest.idx` coi như đã trả. Hồi đang làm: đã đủ số quái của bản cũ thì
         /// coi như xong mọi bước, chờ trả; chưa đủ thì vào đúng bước hạ loại quái đó, giữ bộ đếm.
         /// </summary>
@@ -274,6 +288,7 @@ namespace LacKiem.Save
                 if (Num(c["v"]) < 6) V5to6(c);
                 if (Num(c["v"]) < 7) V6to7(c);
                 if (Num(c["v"]) < 8) V7to8(c);
+                if (Num(c["v"]) < 9) V8to9(c);
                 // Bù trường thiếu cho save đang ở bản mới nhất nhưng thiếu dữ liệu
                 var bot = (JObject)Json.ParseTree(Json.Stringify(BotConfig.DefaultBot()));
                 if (c["bot"] is JObject ob) foreach (var p in ob.Properties()) bot[p.Name] = p.Value.DeepClone();

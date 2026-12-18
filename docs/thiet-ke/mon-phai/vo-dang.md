@@ -1,6 +1,6 @@
 # Võ Đang
 
-**Đã chốt ngày 18/12/2026.** Chủ dự án duyệt qua phiếu duyệt (artifact "Duyệt Võ Đang") hai vòng, mọi mục đã duyệt. Yếu Quyết khảm vào phụ lục mật tịch và có tác dụng theo dòng hỗ trợ ([../mat-tich.md](../mat-tich.md)); cột "Yếu Quyết" dưới đây là mức ở 100% hỗ trợ. Chưa code.
+**Đã chốt ngày 18/12/2026.** Chủ dự án duyệt qua phiếu duyệt (artifact "Duyệt Võ Đang") hai vòng, mọi mục đã duyệt. Yếu Quyết khảm vào phụ lục mật tịch và có tác dụng theo dòng hỗ trợ ([../mat-tich.md](../mat-tich.md)); cột "Yếu Quyết" dưới đây là mức ở 100% hỗ trợ. Đang code theo kế hoạch 16 vòng (vo-cong.md mục 2): vòng 1 đã nhập đủ 20 chiêu Đạo Gia vào `Assets/Game/Core/Data/Skills.cs` (id `dg_*`, nhánh `daogia`); chiêu cần cơ chế chưa có ghi "Tạm" trong mô tả và chạy như kiểu gần nhất. Tục Gia chưa code.
 
 Mô tả không có số liệu từng cấp có nguồn tin cậy, nên mọi số ở đây là số mình dựng theo thang của Thiếu Lâm, chốt bằng sim. Vài số trong mô tả là của VL2 bản CN (lá chắn Vô Ngã Tâm Pháp, Võ Đang Kiếm Kinh); mình giữ tỉ lệ, quy về thang của game.
 

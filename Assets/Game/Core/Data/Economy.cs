@@ -87,6 +87,19 @@ namespace LacKiem.Data
         /// </summary>
         public static readonly RepairDef REPAIR = new RepairDef { Base = 800, PerLvl = 240, QMul = new double[] { 1, 1.5, 2.5, 4, 6 }, Plus = 0.1, WeaponWear = 0.006, ArmorWear = 0.012 };
 
+        /* ---------- Lên cấp chiêu kiểu mới (vo-cong.md mục 6, Cấp chiêu) ---------- */
+        /// <summary>
+        /// Công thức tạm, chốt bằng sim ở vòng cân bằng của Võ Đang. Học (cấp 1) miễn phí. Lên cấp k tốn kinh nghiệm bằng
+        /// (XpBase + XpStep × k) phần kinh nghiệm cần của cấp nhân vật hiện tại, trừ vào phần đang tích, không làm tụt cấp;
+        /// và tiền bằng Money × (cấp nhân vật cần)² × k / 10 Đồng. Ở cấp tối đa kinh nghiệm không tích được nên chỉ tốn tiền.
+        /// </summary>
+        public const double SKILL_UP_XP_BASE = 0.02, SKILL_UP_XP_STEP = 0.005, SKILL_UP_MONEY = 2;
+        public static (double Xp, double Money) SkillUpCost(double k, double needLvl, double xpNeedNow)
+        {
+            if (k <= 1) return (0, 0);
+            return (Js.Round(xpNeedNow * (SKILL_UP_XP_BASE + SKILL_UP_XP_STEP * k)), Js.Round(SKILL_UP_MONEY * needLvl * needLvl * k / 10));
+        }
+
         /* ---------- Nhóm C: trùng sinh ---------- */
         public const double REBIRTH_LEVEL = 125, REBIRTH_START = 10;
         /// <summary>`n` là số lần đã trùng sinh</summary>

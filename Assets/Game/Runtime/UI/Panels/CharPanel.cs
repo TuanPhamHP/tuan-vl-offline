@@ -85,7 +85,7 @@ namespace LacKiem.Runtime.UI
             /* ---- Tiềm năng ---- */
             scroll.Add(GearUi.SecHead("Tiềm năng", c.AttrPts > 0 ? $"{Fmt.Num(c.AttrPts)} điểm chưa cộng" : "đã cộng hết", c.AttrPts > 0 ? Theme.OK : Theme.TX3));
             var ag = Grid2();
-            foreach (var k in Attrs.ATTR_IDS) ag.Add(AttrCell(g, k, sd != null && sd.Main == k));
+            foreach (var k in Attrs.ATTR_IDS) ag.Add(AttrCell(g, k, sd != null && Skills.MainOf(c.Sect, c.Branch) == k));
             scroll.Add(ag);
 
             /* ---- Chỉ số ---- */

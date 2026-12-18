@@ -28,7 +28,11 @@ namespace LacKiem.Sim
         /** Tung chiêu quanh thân (nova, buff, hồi máu, triệu hồi). Đang dở đòn thì xếp hàng. */
         public void Use(string id) { if (Dead || CanCast(id) != "ok") return; Channel = null; if (Player.State == "cast") Queued = id; else Cast(id); }
         public void Stop() { Player.Path = new List<Pt>(); Order = null; Queued = null; NpcGoal = null; }
-        public void Attack(double target, string skill = null, bool repeat = true) { if (Dead) return; Channel = null; NpcGoal = null; Order = new Order { Target = target, Skill = skill ?? Skills.SectSkills(C.Sect)[0].Id, Repeat = repeat }; }
+        public void Attack(double target, string skill = null, bool repeat = true) { if (Dead) return; skill = skill ?? BasicId; if (skill == null) return; Channel = null; NpcGoal = null; Order = new Order { Target = target, Skill = skill, Repeat = repeat }; }
+        /// <summary>Đòn thường của bộ chiêu đang dùng; null khi phái có nhánh mà chưa chọn nhánh</summary>
+        public string BasicId => Skills.Basic(C.Sect, C.Branch)?.Id;
+        /// <summary>Bộ chiêu đang dùng (theo nhánh, hoặc bộ cũ của phái chưa làm lại); phần tử đầu là đòn thường</summary>
+        public List<SkillDef> MySkills => Skills.Of(C.Sect, C.Branch);
         public void GoNpc(string id) { var n = NpcById(id); if (!Town || Dead) return; MoveTo(n.X, n.Y); NpcGoal = id; }
         /// <summary>role: NpcDef.Role</summary>
         public bool Near(string role)
@@ -96,29 +100,70 @@ namespace LacKiem.Sim
         /** Bái sư được không: đang là Tân Thủ, đủ cấp, đúng giới tính phái nhận */
         public bool CanJoin(string id) { var c = C; var sd = Skills.SECTS[id]; return id != "tanthu" && c.Sect == "tanthu" && c.Lvl >= Skills.SECT_JOIN_LVL && (string.IsNullOrEmpty(sd.Gender) || sd.Gender == c.Gender); }
         /**
-         * Bái sư nhập môn ở Sứ giả các phái: đổi phái, bỏ chiêu Tân Thủ và hoàn điểm võ công, học chiêu đầu của phái,
-         * tẩy tiềm năng miễn phí một lần, nhận một vũ khí của phái.
+         * Bái sư nhập môn ở Sứ giả các phái: đổi phái (và chọn nhánh nếu phái có nhánh), bỏ chiêu Tân Thủ và hoàn điểm võ công,
+         * học đòn thường, tẩy tiềm năng miễn phí một lần, nhận một vũ khí của phái. Phái có nhánh mà không nêu nhánh thì vào nhánh đầu.
          */
-        public bool JoinSect(string id)
+        public bool JoinSect(string id, string branch = null)
         {
             var c = C; if (Dead || !Near("sect") || !CanJoin(id)) return false;
+            var bs = Skills.BranchesOf(id); if (bs.Count > 0) { branch = branch ?? bs[0].Id; if (Skills.Branch(id, branch) == null) return false; } else branch = "";
             double spent = 0; foreach (var kv in c.Skills) spent += Skills.SKILL[kv.Key]?.Sect == "tanthu" ? kv.Value : 0;
-            c.Sect = id; c.Skills = new JsMap<double> { [Skills.SectSkills(id)[0].Id] = 1 }; c.SkillPts += Math.Max(0, spent - 1);
+            c.Sect = id; c.Branch = branch; c.Skills = new JsMap<double> { [Skills.Basic(id, branch).Id] = 1 }; c.SkillPts += Math.Max(0, spent - 1);
             c.Attr = Chars.EmptyAttr(); c.AttrPts = Chars.TotalPotential(c.Lvl, c.Rebirth);
             if (c.Bag.Count < Chars.BAG_MAX) { var it = Items.MakeItem(Rng, c.NextId++, id, c.Lvl, 1, "weapon", wpnRng); c.Bag.Add(it); Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q }); }
             foreach (var qid in c.Quests.Keys()) if (Qstep(qid)?.Kind == "sect") Advance(qid);
             Player.Look = Chars.LookOf(c); Order = null; Queued = null; Refresh();
-            Emit(new SectEvent { Id = id }); Log("Bái sư nhập môn " + Skills.SECTS[id].Name + ". Tiềm năng được trả lại để cộng theo đường của phái.", "good");
+            var bn = Skills.Branch(id, branch)?.Name;
+            Emit(new SectEvent { Id = id }); Log("Bái sư nhập môn " + Skills.SECTS[id].Name + (bn != null ? ", theo nhánh " + bn : "") + ". Tiềm năng được trả lại để cộng theo đường của phái.", "good");
+            return true;
+        }
+        /**
+         * Chọn nhánh miễn phí khi đã ở phái có nhánh mà nhánh còn trống (save cũ của phái đã làm lại theo nhánh).
+         * Làm được ở bất cứ đâu; học đòn thường của nhánh. Đổi nhánh khi đã có nhánh thì làm sau (gặp sứ giả, tốn bạc).
+         */
+        public bool ChooseBranch(string branch)
+        {
+            var c = C; if (Dead || !Skills.NeedBranch(c.Sect, c.Branch) || Skills.Branch(c.Sect, branch) == null) return false;
+            c.Branch = branch; var b = Skills.Basic(c.Sect, branch); if (!Tr(c.Skills[b.Id])) c.Skills[b.Id] = 1;
+            Player.Look = Chars.LookOf(c); Order = null; Queued = null; Cds = new JsMap<double>(); Refresh();
+            Emit(new SectEvent { Id = c.Sect }); Log("Theo nhánh " + Skills.Branch(c.Sect, branch).Name + " của " + Skills.SECTS[c.Sect].Name + ".", "good");
             return true;
         }
         /// <summary>k: AttrId</summary>
         public void AddAttr(string k, double n = 1) { var c = C; n = Math.Min(n, c.AttrPts); if (n <= 0) return; c.Attr[k] += n; c.AttrPts -= n; Refresh(); }
         public bool Learn(string id)
         {
-            var c = C; var sd = Skills.SKILL[id]; double lv = c.Skills[id]; if (!Tr(c.SkillPts) || lv >= Skills.SKILL_MAX || c.Lvl < sd.Unlock + lv * 2 - (Tr(lv) ? 1 : 0)) return false;
+            var c = C; var sd = Skills.SKILL[id]; if (sd == null) return false; double lv = c.Skills[id];
+            if (Skills.IsNew(sd))
+            {
+                if (LearnWhy(id) != null) return false; var k = LearnCost(id);
+                c.Xp -= k.Xp; c.Money -= k.Money; c.Skills[id] = lv + 1; Refresh(); return true;
+            }
+            if (!Tr(c.SkillPts) || lv >= Skills.SKILL_MAX || c.Lvl < sd.Unlock + lv * 2 - (Tr(lv) ? 1 : 0)) return false;
             c.Skills[id] = lv + 1; c.SkillPts--; Refresh(); return true;
         }
-        public bool CanLearn(string id) { var c = C; double lv = c.Skills[id]; return c.SkillPts > 0 && lv < Skills.SKILL_MAX && c.Lvl >= Skills.SKILL[id].Unlock + lv * 2 - (Tr(lv) ? 1 : 0); }
+        public bool CanLearn(string id)
+        {
+            var sd = Skills.SKILL[id]; if (sd == null) return false; if (Skills.IsNew(sd)) return LearnWhy(id) == null;
+            var c = C; double lv = c.Skills[id]; return c.SkillPts > 0 && lv < Skills.SKILL_MAX && c.Lvl >= sd.Unlock + lv * 2 - (Tr(lv) ? 1 : 0);
+        }
+        /// <summary>Kinh nghiệm và tiền để học hoặc lên cấp kế tiếp của chiêu kiểu mới (học là miễn phí)</summary>
+        public (double Xp, double Money) LearnCost(string id)
+        {
+            var c = C; var sd = Skills.SKILL[id]; double k = c.Skills[id] + 1;
+            double xpNeed = c.Lvl >= World.LEVEL_MAX ? 0 : World.XpNeed(c.Lvl, c.Rebirth);
+            return Economy.SkillUpCost(k, Skills.NeedLvl(sd, k), xpNeed);
+        }
+        /// <summary>Vì sao chưa học hoặc lên cấp được chiêu kiểu mới: null là được; 'max' | 'branch' | 'lvl' | 'xp' | 'money'</summary>
+        public string LearnWhy(string id)
+        {
+            var c = C; var sd = Skills.SKILL[id]; double lv = c.Skills[id];
+            if (lv >= Skills.MaxLv(sd)) return "max";
+            if (sd.Sect != c.Sect || sd.Branch != c.Branch) return "branch";
+            if (c.Lvl < Skills.NeedLvl(sd, lv + 1)) return "lvl";
+            var k = LearnCost(id); if (c.Xp < k.Xp) return "xp"; if (c.Money < k.Money) return "money";
+            return null;
+        }
 
         public void Equip(Item it) { var c = C; int i = c.Bag.IndexOf(it); if (i < 0 || !Chars.CanEquip(c, it)) return; c.Bag.RemoveAt(i); var old = c.Equip[it.Slot]; if (old != null) c.Bag.Add(old); c.Equip[it.Slot] = it; Refresh(); Player.Look = Chars.LookOf(c); }
         /// <summary>s: Slot</summary>
@@ -186,16 +231,21 @@ namespace LacKiem.Sim
         /** Bản chụp nhân vật lúc bắt đầu thử; null khi không thử. App không ghi save khi đang thử */
         // Bản web giữ chuỗi JSON.stringify(c); ở đây giữ bản sao sâu (Json.DeepClone), cùng ý nghĩa
         public Char Testing = null;
-        /** Thử mọi chiêu của một phái: cấp ít nhất 60, mọi chiêu tầng tối đa, không tốn nội lực, không hồi chiêu; gọi hình nhân nếu chưa có */
-        public void StartTest(string sect)
+        /// <summary>
+        /// Thử mọi chiêu của một phái (và nhánh, nếu phái có nhánh; bỏ trống là nhánh đầu): cấp ít nhất 60, mọi chiêu ở cấp tối đa,
+        /// không tốn nội lực, không hồi chiêu; gọi hình nhân nếu chưa có
+        /// </summary>
+        public void StartTest(string sect, string branch = null)
         {
             var c = C; if (Dead) return;
+            var bs = Skills.BranchesOf(sect); branch = bs.Count == 0 ? "" : Skills.Branch(sect, branch) != null ? branch : bs[0].Id;
             if (Testing == null) Testing = global::LacKiem.Save.Json.DeepClone(c);
-            c.Sect = sect; c.Lvl = Math.Max(Testing.Lvl, 60);
-            var sk = new JsMap<double>(); foreach (var s in Skills.SectSkills(sect)) sk[s.Id] = Skills.SKILL_MAX; c.Skills = sk;
-            Cds = new JsMap<double>(); Player.Look = Chars.LookOf(c); Refresh(); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax;
+            c.Sect = sect; c.Branch = branch; c.Lvl = Math.Max(Testing.Lvl, 60);
+            var sk = new JsMap<double>(); foreach (var s in Skills.Of(sect, branch)) sk[s.Id] = Skills.MaxLv(s); c.Skills = sk;
+            Cds = new JsMap<double>(); Order = null; Queued = null; Player.Look = Chars.LookOf(c); Refresh(); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax;
             if (!Mobs.Exists(m => m.Def?.Id == "honhan" && m.Hp > 0)) CallDummies();
-            Log("Thử võ công " + Skills.SECTS[sect].Name + ": mọi chiêu tầng " + Js.Num(Skills.SKILL_MAX) + ", không tốn nội lực, không hồi chiêu. Không lưu gì.", "good");
+            var bn = Skills.Branch(sect, branch)?.Name;
+            Log("Thử võ công " + Skills.SECTS[sect].Name + (bn != null ? " " + bn : "") + ": mọi chiêu ở cấp tối đa, không tốn nội lực, không hồi chiêu. Không lưu gì.", "good");
             Emit(new SectEvent { Id = sect }); Rev++;
         }
         /** Bảy hình nhân trước mặt: một ở giữa, sáu xếp vòng quanh, để chiêu đánh lan trúng nhiều con */

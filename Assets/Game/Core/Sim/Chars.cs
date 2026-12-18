@@ -25,7 +25,7 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Phiên bản cấu trúc save. Đổi cấu trúc Char thì tăng SAVE_V và thêm bước migrate trong SaveFile.cs.</summary>
-        public const double SAVE_V = 8;
+        public const double SAVE_V = 9;
         public const int BAG_MAX = 48;
         public static JsMap<double> EmptyAttr()
         {
@@ -46,7 +46,7 @@ namespace LacKiem.Sim
         {
             return new Char
             {
-                V = SAVE_V, Name = name, Sect = "tanthu", HairStyle = 0, HairColor = HAIR_COLORS[0], Species = look.Species, Gender = look.Gender ?? "nam", Lvl = 1, Xp = 0, Money = 60, LsK = 0, LsT = 0, Iron = 0,
+                V = SAVE_V, Name = name, Sect = "tanthu", Branch = "", HairStyle = 0, HairColor = HAIR_COLORS[0], Species = look.Species, Gender = look.Gender ?? "nam", Lvl = 1, Xp = 0, Money = 60, LsK = 0, LsT = 0, Iron = 0,
                 Attr = EmptyAttr(), AttrPts = 0, Skills = new JsMap<double> { [Skills.SectSkills("tanthu")[0].Id] = 1 }, SkillPts = 0, Rebirth = 0,
                 Equip = new JsMap<Item>(), Bag = new List<Item>(), Pots = new JsMap<List<double>> { ["hp"] = PotRow(0, 10), ["mp"] = PotRow(0, 6) }, Mats = new JsMap<double>(),
                 Map = "lacha", X = Town.TOWN_ENTRY.X, Y = Town.TOWN_ENTRY.Y, NextId = 1,
@@ -128,8 +128,8 @@ namespace LacKiem.Sim
         }
 
         /* ---------- Mặc được và có hiệu lực (docs/thiet-ke/trang-bi.md mục 3.2) ---------- */
-        /// <summary>Loại vũ khí nhân vật dùng được: vũ khí nhập môn của phái; khi có nhánh (giai đoạn C) thì theo nhánh</summary>
-        public static IReadOnlyList<string> WeaponTypesOf(Char c) => Skills.SECTS[c.Sect].EntryWeaponTypes;
+        /// <summary>Loại vũ khí nhân vật dùng được: theo nhánh nếu đã chọn nhánh, không thì vũ khí nhập môn của phái</summary>
+        public static IReadOnlyList<string> WeaponTypesOf(Char c) => Skills.Branch(c.Sect, c.Branch)?.WeaponTypes ?? Skills.SECTS[c.Sect].EntryWeaponTypes;
         /// <summary>
         /// Lệnh equip có nhận món này không. Đồ lớp nền (không có def) mặc được hết; điều kiện của đồ catalog và đồ nhánh
         /// thêm ở giai đoạn B, C. Auto và giao diện hỏi hàm này, không tự xét.
@@ -158,7 +158,7 @@ namespace LacKiem.Sim
         /// <summary>Phần trăm từ đồ và tâm pháp: { atkP, hpP, defP, crit, critD, haste, leech, mpRegen, speed, xpP, goldP }</summary>
         sealed class Pct
         {
-            public double AtkP, HpP, DefP, Crit, CritD, Haste, Leech, MpRegen, Speed, XpP, GoldP;
+            public double AtkP, HpP, DefP, Crit, CritD, Haste, Leech, MpRegen, Speed, XpP, GoldP, MpP;
             public void Add(string k, double v)
             {
                 switch (k)
@@ -174,6 +174,7 @@ namespace LacKiem.Sim
                     case "speed": Speed += v; break;
                     case "xpP": XpP += v; break;
                     case "goldP": GoldP += v; break;
+                    case "mpP": MpP += v; break;
                     // Khóa lạ: bản web cộng vào p[k] = NaN rồi không ai đọc; bỏ qua
                 }
             }
@@ -202,7 +203,9 @@ namespace LacKiem.Sim
             }
             foreach (var kv in c.Skills)
             {
-                var ps = Skills.SKILL[kv.Key]?.Passive; if (ps == null) continue; double lv = kv.Value;
+                // Chiêu kiểu cũ nhân số liệu với tầng; chiêu kiểu mới lấy số đúng cấp (Skills.At). Chiêu của nhánh khác không có tác dụng
+                var sk = Skills.SKILL[kv.Key]; if (sk?.Passive == null || !Skills.InUse(sk, c.Sect, c.Branch)) continue;
+                bool nw = Skills.IsNew(sk); double lv = nw ? 1 : kv.Value; var ps = nw ? Skills.At(sk, kv.Value).Passive : sk.Passive;
                 foreach (var e in ps)
                 {
                     if (e.Key == "hpRegenP") hpReg += e.Value * lv; else if (e.Key == "dotP") dotP += e.Value * lv; else p.Add(e.Key, e.Value * lv);
@@ -234,7 +237,7 @@ namespace LacKiem.Sim
             {
                 Patk = (atkBase + lin[L_PATK]) * sd.AtkK * (1 + p.AtkP), Matk = (atkBase + lin[L_MATK]) * sd.AtkK * (1 + p.AtkP),
                 Pdef = (defBase + lin[L_PDEF]) * sd.DefK * (1 + p.DefP), Mdef = (defBase + lin[L_MDEF]) * sd.DefK * (1 + p.DefP),
-                HpMax = hpMax, MpMax = Js.Round(70 + c.Lvl * 5 + lin[L_MP]),
+                HpMax = hpMax, MpMax = Js.Round((70 + c.Lvl * 5 + lin[L_MP]) * (1 + p.MpP)),
                 DodgeR = lin[L_DODGER], AccR = lin[L_ACCR], Crit = crit, CritD = Attrs.CRIT_DMG_BASE + p.CritD, Haste = haste, Speed = 4.3 * (1 + speed),
                 Cdr = Math.Min(CAPS.Cdr, cv(C_CDR)), ResGain = Math.Min(CAPS.ResGain, cv(C_RESGAIN)),
                 CcRes = Math.Min(CAPS.CcRes, cv(C_CCRES)), DotRed = Math.Min(CAPS.DotRed, cv(C_DOTRED)), HealIn = Math.Min(CAPS.HealIn, cv(C_HEALIN)), Res = res,
@@ -253,14 +256,14 @@ namespace LacKiem.Sim
             double ehp = s.HpMax * (1 + def / (50 + 10 * lvl)) / (1 - dodge) * (1 + s.Leech * 5);
             return Js.Round(dps * 5 + ehp * 0.55 + s.MpRegen * 4 + (s.Speed - 4.3) * 25 + s.XpP * 200 + s.GoldP * 60);
         }
-        public static double CharPower(Char c) => Power(CalcStats(c), c.Lvl, Skills.SECTS[c.Sect].Dmg);
+        public static double CharPower(Char c) => Power(CalcStats(c), c.Lvl, Skills.DmgOf(c.Sect, c.Branch));
         public static double PowerWith(Char c, Item it)
         {
             // { ...c.equip, [it.slot]: it }
             var eq = new JsMap<Item>();
             foreach (var kv in c.Equip) eq[kv.Key] = kv.Value;
             eq[it.Slot] = it;
-            return Power(CalcStats(c, eq), c.Lvl, Skills.SECTS[c.Sect].Dmg);
+            return Power(CalcStats(c, eq), c.Lvl, Skills.DmgOf(c.Sect, c.Branch));
         }
     }
 }

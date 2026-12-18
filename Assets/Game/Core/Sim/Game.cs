@@ -280,11 +280,11 @@ namespace LacKiem.Sim
                 {
                     var o = Order;
                     var r = Cast(o.Skill, t);
-                    if (r == "ok") { if (o.Repeat) o.Skill = Skills.SectSkills(c.Sect)[0].Id; else Order = null; return; }
-                    if (r == "cd" || r == "mp") o.Skill = Skills.SectSkills(c.Sect)[0].Id;
+                    if (r == "ok") { if (o.Repeat && BasicId != null) o.Skill = BasicId; else Order = null; return; }
+                    if ((r == "cd" || r == "mp") && BasicId != null) o.Skill = BasicId;
                     if (r == "far")
                     {
-                        double x0 = p.X, y0 = p.Y; Chase(p, t.X, t.Y, Skills.SKILL[o.Skill].Range * 0.85, dt);
+                        double x0 = p.X, y0 = p.Y; Chase(p, t.X, t.Y, Skills.At(Skills.SKILL[o.Skill], SkillLv(o.Skill)).Range * 0.85, dt);
                         // cast đòi tầm nhìn chặt hơn chase: mục tiêu đứng sát mép ô chặn thì chase coi là đã thấy mà cast thì không, hai bên
                         // đứng yên mãi (Đường Môn từng đứng 7 phút ở Huyết Liên Đàn). Không nhúc nhích thì bước về giữa ô trống gần nhất
                         if (p.X == x0 && p.Y == y0) { var f = PathFind.NearestFree(Map, new Pt(Math.Floor(p.X) + 0.5, Math.Floor(p.Y) + 0.5)); if (f != null && Dist(f.X, f.Y, p.X, p.Y) > 0.05) Step(p, f.X, f.Y, dt); }

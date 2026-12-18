@@ -49,6 +49,8 @@ namespace LacKiem.Sim
         public string Name;
         /// <summary>SectId</summary>
         public string Sect;
+        /// <summary>Nhánh đã chọn lúc bái sư (BranchDef.Id, save bản 9); rỗng khi là Tân Thủ hoặc phái chưa làm lại theo nhánh</summary>
+        public string Branch;
         /// <summary>Giới tính, kiểu tóc (0 đến 2), màu tóc; chọn lúc tạo nhân vật</summary>
         public double HairStyle;
         public string HairColor;
@@ -67,7 +69,9 @@ namespace LacKiem.Sim
         /// <summary>Record&lt;AttrId, number&gt;</summary>
         public JsMap<double> Attr;
         public double AttrPts;
+        /// <summary>Cấp từng chiêu đã học, gồm cả chiêu của nhánh cũ (giữ cấp, không có tác dụng)</summary>
         public JsMap<double> Skills;
+        /// <summary>Điểm võ công của bộ chiêu kiểu cũ; nhánh kiểu mới lên cấp chiêu bằng kinh nghiệm và tiền</summary>
         public double SkillPts;
         /// <summary>Số lần đã trùng sinh</summary>
         public double Rebirth;
