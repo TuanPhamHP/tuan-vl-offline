@@ -66,6 +66,9 @@ namespace LacKiem.Runtime
 
         Vector2 markAt; float markT;
 
+        /// <summary>Nhân vật chính 3D (Hero3D); null khi chưa có HeroKit thì người chơi vẫn là chấm tròn</summary>
+        Hero3D hero;
+
         public void Bind(App a)
         {
             app = a;
@@ -74,6 +77,7 @@ namespace LacKiem.Runtime
             SetupCamera();
             dyn = new GameObject("Dyn").transform; dyn.SetParent(transform, false);
             dots = new Pool(dyn, Shapes.Dot); rings = new Pool(dyn, Shapes.Ring);
+            hero = Hero3D.Create(transform);
             Build(a.G);
         }
 
@@ -84,7 +88,8 @@ namespace LacKiem.Runtime
             Cam.orthographic = true; Cam.orthographicSize = ZOOMS[zoomI];
             Cam.clearFlags = CameraClearFlags.SolidColor;
             Cam.transform.rotation = Quaternion.identity;
-            Cam.nearClipPlane = 0.1f; Cam.farClipPlane = 100;
+            // Vật 3D nằm ở z dương tới Iso.DEPTH0 (xem Iso.Depth), sprite và mesh phẳng ở z = 0
+            Cam.nearClipPlane = 0.1f; Cam.farClipPlane = Iso.DEPTH0 + 60;
         }
 
         public void ZoomStep(int d) => zoomI = Mathf.Clamp(zoomI + d, 0, ZOOMS.Length - 1);
@@ -95,6 +100,7 @@ namespace LacKiem.Runtime
         public void OnEvent(GameEvent e)
         {
             if (e is MapEvent) Build(app.G);
+            if (hero != null) hero.OnEvent(e);
         }
 
         /* ---------- Dựng map ---------- */
@@ -315,7 +321,7 @@ namespace LacKiem.Runtime
             now += dt;
             var p = g.Player; var pp = PosOf(p, al);
             // Máy quay bám người chơi, mượt theo thời gian
-            var target = Iso.W(pp.x, pp.y, 0.35f); target.z = -10;
+            var target = Iso.W(pp.x, pp.y, hero != null ? 0.55f : 0.35f); target.z = -10;
             float k = camSnap ? 1 : 1 - Mathf.Pow(0.0008f, dt); camSnap = false;
             Cam.transform.position = Vector3.Lerp(Cam.transform.position, target, k);
             Cam.orthographicSize = Mathf.Lerp(Cam.orthographicSize, ZOOMS[zoomI], 1 - Mathf.Pow(0.001f, dt));
@@ -394,6 +400,13 @@ namespace LacKiem.Runtime
             float bob = a.State == "move" ? Mathf.Abs(Mathf.Sin(now * 11 + (float)a.Id)) * 0.05f : 0;
             float pulse = a.State == "cast" ? 0.12f * Mathf.Sin(Mathf.Clamp01((float)(a.StateT / System.Math.Max(0.05, a.CastDur))) * Mathf.PI) : 0;
             Pose(av, pos.x, pos.y, SizeOf(a), bob, dead, pulse);
+            if (hero != null && a == app.G.Player)
+            {
+                // Người chơi là model 3D: giữ bóng tròn dưới chân, ẩn thân và đầu chấm tròn
+                av.Body.enabled = false; av.Head.enabled = false;
+                hero.Draw(app.G, a, pos, Time.unscaledDeltaTime, app.Hud != null && app.Hud.NpcOpen);
+                return;
+            }
             bool flash = (a.Flash ?? 0) > 0;
             var bc = flash ? Color.Lerp(body, Color.white, 0.7f) : body; if (dead) bc.a = 0.45f;
             av.Body.color = bc; av.Head.color = head;

@@ -342,6 +342,8 @@ namespace LacKiem.Runtime
         /* ---------- Bảng NPC tối giản ---------- */
         string npcId, npcSay; double npcRev = -1;
 
+        /// <summary>Bảng NPC đang mở (nhân vật chính 3D chuyển sang động tác nói chuyện)</summary>
+        public bool NpcOpen => npcId != null;
         public void OpenNpc(string id) { npcId = id; npcSay = null; npcRev = -1; npcBox.style.display = DisplayStyle.Flex; RenderNpc(); }
         public void CloseNpc() { npcId = null; npcBox.style.display = DisplayStyle.None; }
 

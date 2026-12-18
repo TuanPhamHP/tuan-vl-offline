@@ -19,6 +19,32 @@ namespace LacKiem.Runtime
         /// <summary>Thứ tự vẽ theo độ sâu: càng gần máy quay (x + y lớn) càng vẽ sau</summary>
         public static int Order(double x, double y, int bias = 0) => Mathf.Clamp((int)((x + y) * 16) + bias, -30000, 30000);
 
+        /* ---------- Vật 3D thật đặt trong cảnh chiếu 2:1 (nhân vật chính, nhan-vat-3d.md mục 4) ---------- */
+
+        /// <summary>
+        /// Xoay gốc của model 3D để mặt đất của model trùng hình thoi của ô sim: tương đương máy quay trực giao nghiêng 30° (sin 30° = 0,5
+        /// cho tỉ lệ 2:1) và xoay 45°. Trục cục bộ X theo hướng +x của sim, trục Z theo hướng −y của sim, Y là trục đứng.
+        /// Một đơn vị sim trên mặt đất dài <see cref="GROUND"/> đơn vị Unity trong không gian 3D này; một đoạn đứng dài L hiện trên màn hình
+        /// cao L × cos 30°.
+        /// </summary>
+        public static readonly Quaternion Tilt = Quaternion.AngleAxis(-30, Vector3.right) * Quaternion.AngleAxis(45, Vector3.up);
+
+        /// <summary>Độ dài 3D của một đơn vị sim trên mặt đất (√0,5)</summary>
+        public const float GROUND = 0.70710678f;
+        /// <summary>Hệ số đổi độ dài đứng 3D ra chiều cao trên màn hình (cos 30°)</summary>
+        public const float UPRIGHT = 0.8660254f;
+
+        /// <summary>
+        /// Độ sâu z của điểm mặt đất (x, y) cho vật 3D ghi ZWrite: đúng phép chiếu trực giao nên hai model chồng nhau tự che đúng.
+        /// Mọi giá trị dương (map tới khoảng 250 ô theo x + y) nên sprite, mesh phẳng ở z = 0 vẽ sau vẫn nằm trước model.
+        /// Máy quay cần farClipPlane lớn hơn DEPTH0 cộng 10.
+        /// </summary>
+        public static float Depth(double x, double y) => DEPTH0 - 0.4330127f * (float)(x + y);
+        public const float DEPTH0 = 120;
+
+        /// <summary>Hướng nhìn của actor (Dir của sim, radian) ra góc quay quanh trục đứng của model (độ, model nhìn theo +Z cục bộ)</summary>
+        public static float Yaw(double dir) => Mathf.Atan2((float)System.Math.Cos(dir), -(float)System.Math.Sin(dir)) * Mathf.Rad2Deg;
+
         public static Color Hex(string h, float a = 1)
         {
             if (h != null && ColorUtility.TryParseHtmlString(h, out var c)) { c.a *= a; return c; }

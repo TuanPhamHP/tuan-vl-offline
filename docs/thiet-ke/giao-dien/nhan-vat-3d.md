@@ -9,6 +9,8 @@ Bản đề xuất chờ chủ dự án duyệt, viết ngày 18/12/2026. Làm n
 | 18/12 | Nhân vật dựng **3D thật trong Unity**: model có xương, động tác thật, đặt trong cảnh isometric. Thay hướng tranh tách lớp 2D ([../nhan-vat-25d.md](../nhan-vat-25d.md)) và chibi ([nhan-vat.md](nhan-vat.md), [../the-gioi.md](../the-gioi.md) mục 9.1); hai tài liệu đó chỉ còn để tra cứu. Bản web từng dựng 3D bằng code nên xấu; lần này dùng model thật. |
 | 18/12 | Tỉ lệ **thật, 6–7 đầu**, kiểu tiên hiệp. Bỏ chibi 2,5 đầu. |
 | 18/12 | Phong cách **tiên hiệp cộng cyber**. Không bắt buộc theo tranh concept cũ. |
+| 18/12 | **Duyệt concept bản 2** (mốc M0): bốn ảnh ở `Art/_Example/nhan-vat-3d/concept-v2/`, prompt ở [concept-nhan-vat-3d.md](concept-nhan-vat-3d.md). Hai chỗ nhỏ sửa sau: linh mạch bậc 1 mờ hơn, khóa mặt bậc 5. |
+| 18/12 | **Model dựng bằng AI 3D miễn phí**: TRELLIS (MIT) dựng từ ảnh bảng quay góc, gắn xương và lấy động tác qua Mixamo (miễn phí, dùng được trong game), rồi nhập vào Unity dạng Humanoid. Chấp nhận giới hạn: mặt, tóc, áo nhiều lớp kém hơn model làm tay; áo dính thân nên tay áo, tà áo chưa bay (làm sau bằng tách mảnh hoặc shader gió). |
 
 ## 2. Tạo hình
 
@@ -82,8 +84,8 @@ Mốc trúng đòn của mỗi động tác phải khớp mốc ra đòn của s
 
 ## 6. Chưa chốt
 
-1. **Chọn hướng concept**: A, B, hay A làm dáng chung và mượn chi tiết của B (đề xuất).
-2. **Nguồn model 3D và động tác.** Đây là việc tốn công nhất. Agent code không tự nặn được model đẹp; bản web đã thất bại chính ở chỗ này. Ba đường:
+1. ~~Chọn hướng concept.~~ Đã chốt 18/12: duyệt concept bản 2.
+2. ~~Nguồn model 3D và động tác.~~ Đã chốt 18/12: AI 3D miễn phí (mục 1). Phần ghi trước khi chốt: Đây là việc tốn công nhất. Agent code không tự nặn được model đẹp; bản web đã thất bại chính ở chỗ này. Ba đường:
    - **(a) Mua** bộ nhân vật cổ trang có xương Humanoid và gói động tác võ thuật trên Unity Asset Store, rồi tự thêm lớp cyber (shader linh mạch, linh hạch, binh khí). Nhanh nhất, chất lượng chắc nhất, tốn vài chục tới vài trăm USD. Đề xuất đường này cho M1, M2.
    - **(b) AI 3D:** dùng TRELLIS hay Hunyuan3D dựng từ ảnh concept, tự gắn xương. Miễn phí, nhưng mặt, tóc, áo nhiều lớp ra kém, áo dính liền thân nên khó làm tay áo bay; hạn mức GPU miễn phí của Hugging Face rất thấp (hôm nay đã hết sau 2 ảnh).
    - **(c) Thuê họa sĩ 3D** theo concept đã duyệt. Đẹp và riêng nhất, nhưng chậm và đắt nhất.
