@@ -25,7 +25,7 @@ Dự án game nhập vai kiếm hiệp Lạc Hà Kiếm Ký, bản Unity ở rep
 
 ## 2. Icon chiêu thức
 
-**Đường dẫn:** `Assets/Game/Art/Icons/Skills/<id chiêu>.png`.
+**Đường dẫn:** `Assets/Game/Art/Icons/Resources/Icons/Skills/<id chiêu>.png`.
 
 Quy tắc hình, để chiêu cũ và chiêu mới cùng một kiểu:
 - **Nền** đặc, kín cả ô: trời đêm có tinh vân. Màu tinh vân theo ngũ hành `Elem`:
@@ -51,7 +51,7 @@ Quy tắc hình, để chiêu cũ và chiêu mới cùng một kiểu:
 
 ## 3. Icon tính năng trên HUD
 
-**Đường dẫn:** `Assets/Game/Art/Icons/Hud/<tên>.png`.
+**Đường dẫn:** `Assets/Game/Art/Icons/Resources/Icons/Hud/<tên>.png`.
 
 Quy cách:
 - Nền trong suốt; một biểu tượng dạng huy hiệu kim loại tối có viền linh quang màu trung tính, để game tự tô màu nhấn theo phái.
