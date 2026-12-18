@@ -7,6 +7,8 @@
 // Thân dưới áo thu vào trong theo pháp tuyến _Shrink (đơn vị thế giới) nhân UV1.w để da không xuyên áo.
 // Chạy được trên cả Renderer 2D (lượt Universal2D cộng SRPDefaultUnlit) lẫn Universal Renderer (UniversalForward cộng SRPDefaultUnlit).
 // ZWrite On để model tự che đúng; Queue Transparent để Renderer 2D xếp theo sortingOrder như sprite.
+// Lấp lánh của boss, tinh anh (_Shimmer > 0; 0 là tắt, không đổi gì): dải sáng kim nhũ pha cầu vồng quét chậm qua thân, ánh ngũ sắc
+// loang theo vị trí, hạt lấp lánh nháy ngẫu nhiên theo lưới 3D quanh gốc model, viền sáng và đường viền đổi màu theo nhịp.
 Shader "LacKiem/Toon"
 {
     Properties
@@ -29,6 +31,7 @@ Shader "LacKiem/Toon"
         _Glow ("Spirit Vein Strength", Float) = 0
         _Breath ("Breath Period (s)", Float) = 3.6
         _Shrink ("Shrink Under Cloth (world)", Float) = 0
+        _Shimmer ("Boss Shimmer", Range(0, 1.5)) = 0
     }
     SubShader
     {
@@ -57,6 +60,7 @@ Shader "LacKiem/Toon"
             half _Glow;
             float _Breath;
             float _Shrink;
+            half _Shimmer;
         CBUFFER_END
 
         struct Attributes
@@ -90,6 +94,41 @@ Shader "LacKiem/Toon"
             return max(max(hz, vt), edge);
         }
 
+        // Màu cầu vồng theo sắc độ h (0 đến 1)
+        half3 Hue(float h)
+        {
+            return saturate(abs(frac(h + float3(0.0, 0.6666667, 0.3333333)) * 6.0 - 3.0) - 1.0);
+        }
+
+        float Hash3(float3 p)
+        {
+            p = frac(p * 0.3183099 + 0.1) * 17.0;
+            return frac(p.x * p.y * p.z * (p.x + p.y + p.z));
+        }
+
+        // Lấp lánh: trả về (màu cộng thêm, a = phần nhuộm ngũ sắc). o là vị trí so với gốc model (đơn vị thế giới)
+        half4 Shimmer(float3 o, half rimEdge, half ndv)
+        {
+            float t = _Time.y;
+            half3 gold = half3(1.0, 0.8, 0.36);
+            // Dải sáng quét chéo, chậm (khoảng 2 giây một lượt qua thân)
+            float s = dot(o, float3(0.55, 0.8, 0.3)) * 2.4 - t * 0.6;
+            half band = pow(saturate(0.5 + 0.5 * sin(s * 3.14159)), 6.0);
+            half3 c = lerp(gold, Hue(frac(s * 0.23 + t * 0.06)), 0.55) * band * 0.6;
+            // Hạt lấp lánh: mỗi ô của lưới 3D một hạt, nháy theo pha, nhịp riêng; khoảng 45% số ô có hạt
+            float3 q = o * 13.0;
+            float3 cell = floor(q);
+            float h1 = Hash3(cell), h2 = Hash3(cell + 17.31);
+            half spot = saturate(1.0 - length(frac(q) - 0.5) * 3.0);
+            half tw = pow(saturate(sin(t * (1.8 + 3.2 * h2) + h1 * 6.2831853)), 20.0) * step(0.55, h1);
+            c += lerp(half3(1.0, 0.96, 0.82), Hue(h2), 0.35) * spot * spot * tw * 1.8;
+            // Viền sáng đổi màu theo nhịp
+            half3 rimc = lerp(gold, Hue(frac(t * 0.12)), 0.6) * (0.75 + 0.25 * sin(t * 2.6));
+            c += rimc * rimEdge * 1.1;
+            // Ánh ngũ sắc loang theo vị trí và góc nhìn (nhuộm nhẹ màu gốc)
+            return half4(c * _Shimmer, 0.28 * saturate(_Shimmer));
+        }
+
         Varyings ToonVert(Attributes i)
         {
             Varyings o;
@@ -119,14 +158,24 @@ Shader "LacKiem/Toon"
 
             // Viền sáng linh quang: mạnh hơn ở phía khuất nắng
             float3 v = GetWorldSpaceNormalizeViewDir(i.positionWS);
-            half rim = pow(saturate(1.0h - saturate(dot(n, v))), _RimPower);
-            rim = smoothstep(0.3h, 0.7h, rim) * _RimStrength * (1.0h - 0.5h * lit);
+            half ndv = saturate(dot(n, v));
+            half rimEdge = smoothstep(0.3h, 0.7h, pow(saturate(1.0h - ndv), _RimPower));
+            half rim = rimEdge * _RimStrength * (1.0h - 0.5h * lit);
             col += _RimColor.rgb * rim;
 
             // Linh mạch: sáng nhịp chậm theo hơi thở
             half breath = 0.72h + 0.28h * sin(_Time.y * 6.2831853 / max(0.5, _Breath));
             half vein = Circuit(i.vein.xy) * saturate(i.vein.z) * _Glow * breath;
             col += _GlowColor.rgb * vein;
+
+            // Lấp lánh của boss: nhuộm ngũ sắc nhẹ rồi cộng dải sáng, hạt, viền
+            if (_Shimmer > 0)
+            {
+                float3 o = i.positionWS - UNITY_MATRIX_M._m03_m13_m23;
+                half4 sh = Shimmer(o, rimEdge, ndv);
+                half3 iri = Hue(frac(dot(o, float3(0.4, 0.7, -0.3)) * 0.8 + ndv * 0.35 + _Time.y * 0.07)) * 1.25 + 0.15;
+                col = lerp(col, col * iri, sh.a) + sh.rgb;
+            }
 
             col = lerp(col, half3(1, 1, 1), _Flash);
             return half4(col, 1);
@@ -147,7 +196,11 @@ Shader "LacKiem/Toon"
 
         half4 OutlineFrag(Varyings i) : SV_Target
         {
-            return half4(lerp(_OutlineColor.rgb, half3(1, 1, 1), _Flash), 1);
+            half3 c = _OutlineColor.rgb;
+            // Boss: đường viền ánh kim đổi màu theo nhịp
+            if (_Shimmer > 0)
+                c = lerp(c, lerp(half3(1.0, 0.8, 0.36), Hue(frac(_Time.y * 0.12 + 0.5)), 0.5), saturate(_Shimmer) * (0.45 + 0.2 * sin(_Time.y * 2.6)));
+            return half4(lerp(c, half3(1, 1, 1), _Flash), 1);
         }
         ENDHLSL
 

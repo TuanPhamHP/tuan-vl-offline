@@ -429,6 +429,15 @@ namespace LacKiem.Runtime
             flashShown = v; foreach (var m in mats) m.SetFloat("_Flash", v);
         }
 
+        float shimmerShown = -1;
+
+        /// <summary>Lấp lánh của boss, tinh anh (LacKiemToon _Shimmer; 0 tắt); gồm cả áo hanfu, đồ đeo</summary>
+        public void SetShimmer(float v)
+        {
+            if (v == shimmerShown) return;
+            shimmerShown = v; foreach (var m in mats) m.SetFloat("_Shimmer", v);
+        }
+
         /// <summary>Màu tóc, lông mày (nhân với texture xám của tóc Quaternius)</summary>
         public void SetHair(Color c)
         {

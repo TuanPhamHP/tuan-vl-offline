@@ -51,6 +51,8 @@ namespace LacKiem.EditorTools
         static Kind KindOf(string path)
         {
             if (path == null || !path.StartsWith(ROOT, StringComparison.Ordinal) || !path.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase)) return Kind.None;
+            // Thú (Generic) do AnimalImport lo
+            if (path.StartsWith(AnimalImport.DIR, StringComparison.Ordinal)) return Kind.None;
             if (path.Contains("/Anims/")) return Kind.Anim;
             if (path.Contains("/Hair/")) return Kind.Part;
             return Kind.Body;

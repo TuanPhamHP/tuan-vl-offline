@@ -10,15 +10,15 @@ Cấp là khoảng cấp các bãi của loài đó; map ngoài đã rộng gấ
 
 | Map | Id | Tên | Hệ | Cấp | Nhóm | Hiện trạng |
 | --- | --- | --- | --- | --- | --- | --- |
-| Thanh Trúc Lâm | `heo` | Heo rừng | Thổ | 1–5 | B | Chấm tròn |
-| | `ran` | Thanh xà | Mộc | 3–7 | C | Chấm tròn |
+| Thanh Trúc Lâm | `heo` | Heo rừng | Thổ | 1–5 | B | 3D Pig (Quaternius), lông nhuộm C1, C2, nanh dựng bằng code; thiếu clip đi, đánh mượn clip nhảy (18/12/2026, chờ soi) |
+| | `ran` | Thanh xà | Mộc | 3–7 | C | 3D Snake (Quaternius), chờ soi |
 | | `sontac` | Sơn tặc | Kim | 6–9 | A | 3D thân người, áo bậc 0 |
 | | `trai` | Độc Nhãn Trại Chủ (boss) | Kim | 11 | A | 3D, chưa có bịt mắt, rìu |
-| Hắc Phong Lĩnh | `soi` | Sói xám | Mộc | 10–16 | B | Chấm tròn |
+| Hắc Phong Lĩnh | `soi` | Sói xám | Mộc | 10–16 | B | 3D Wolf (Quaternius), chỉ có clip đứng, đi; đánh, chết dựng bằng code (chờ soi) |
 | | `thophi` | Thổ phỉ | Kim | 12–19 | A | 3D, áo bậc 0 |
 | | `cungthu` | Phỉ cung thủ | Kim | 14–17 | A | 3D, áo bậc 0, chưa có cung |
-| | `langvuong` | Huyết Nha Lang Vương (boss) | Mộc | 22 | B | Chấm tròn |
-| Cổ Mộ Hoang | `nhen` | Nhện mộ | Mộc | 20–26 | C | Chấm tròn |
+| | `langvuong` | Huyết Nha Lang Vương (boss) | Mộc | 22 | B | 3D Wolf to 1,6 lần, lông đỏ sẫm, lấp lánh boss (chờ soi) |
+| Cổ Mộ Hoang | `nhen` | Nhện mộ | Mộc | 20–26 | C | 3D Spider (Quaternius), chờ soi |
 | | `cuongthi` | Cương thi | Thủy | 21–30 | A | 3D, chưa có mặt nạ phù, da xám xanh |
 | | `uhon` | U hồn | Thủy | 24–29 | C | Chấm tròn |
 | | `thivuong` | Thiên Niên Thi Vương (boss) | Thủy | 33 | A | 3D, chưa có nét riêng |
