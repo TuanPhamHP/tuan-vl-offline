@@ -13,18 +13,25 @@ namespace LacKiem.Runtime.UI
     /// Nhân vật (p_char của panels.ts, giao-dien/trang-bi.md mục 2): lực chiến ở trên, 6 ô trang bị hai cột quanh khung chân dung
     /// (trái: vũ khí, nón, áo; phải: giày, ngọc bội, nhẫn), dưới là phái, cấp, loại vũ khí dùng được, kinh nghiệm, tổng chỉ số từ đồ,
     /// rồi tiềm năng, chỉ số, hành trình hai cột. Bấm ô trang bị thì thẻ đồ nổi trên bảng kèm nút Tháo ra.
-    /// Màn hình rộng thì Túi đồ mở kèm bên phải (PanelHost).
+    /// Màn hình rộng thì Túi đồ mở kèm bên phải (PanelHost). Dạng tờ (điện thoại) là tab cạnh Túi đồ: chân dung lớn giữa hai cột
+    /// ô to, lực chiến đè đáy chân dung; cột phải là tab phụ Tổng quan, Tiềm năng, Chỉ số, hoặc thẻ đồ khi chạm ô (RenderSheet).
     /// </summary>
     public sealed class CharPanel : GearPanelBase
     {
         public override string Id => "char";
         public override string Title => "Nhân vật";
-        public override Key? Hotkey => Key.C;
+        public override Key? Hotkey => Key.F3; // như VL2; C là phím tắt chiêu
         public override float Width => 540;
         public override string Companion => "bag";
         public override bool Themed => true;
+        public override bool SheetFill => true;
 
         const float SLOT = 68;
+        /// <summary>Dạng tờ (đơn vị tờ, 1,1 px CSS): ô trang bị 62 (68 px), cột phải, nút hành động</summary>
+        const float S_SLOT = 62, S_SIDE = 300, S_ACT = 48;
+        static readonly string[] SUBS = { "Tổng quan", "Tiềm năng", "Chỉ số" };
+        /// <summary>Tab phụ đang chọn ở cột phải của tờ</summary>
+        int sub;
         static readonly string[] LEFT = { "weapon", "helm", "armor" }, RIGHT = { "boots", "pendant", "ring" };
 
         string sel;
@@ -39,6 +46,7 @@ namespace LacKiem.Runtime.UI
         {
             var c = g.C; var s = g.Player.St; var sd = Skills.SECTS[c.Sect]; Theme.Use(c.Sect); var tone = Theme.Cur;
             if (sel != null && c.Equip[sel] == null) sel = null;
+            if (Sheet) { RenderSheet(g); return; }
             var scroll = GearUi.ScrollMax(640);
 
             /* ---- Lực chiến ---- */
@@ -91,26 +99,13 @@ namespace LacKiem.Runtime.UI
             /* ---- Chỉ số ---- */
             scroll.Add(GearUi.SecHead("Chỉ số"));
             var sg = Grid2();
-            void KV2(string k, string v) => sg.Add(Pair(k, v));
-            KV2("Ngoại công", Fmt.Num(s.Patk)); KV2("Nội công", Fmt.Num(s.Matk));
-            KV2("Ngoại phòng", Fmt.Num(s.Pdef)); KV2("Nội phòng", Fmt.Num(s.Mdef));
-            KV2("Sinh lực", Fmt.Num(s.HpMax)); KV2("Nội lực", Fmt.Num(s.MpMax));
-            KV2("Chí mạng", GearUi.Pct(s.Crit)); KV2("Sát thương chí mạng", GearUi.Pct(s.CritD));
-            KV2("Né quái cùng cấp", GearUi.Pct(Attrs.DodgeChance(s.DodgeR, Attrs.MobAcc(c.Lvl, false)))); KV2("Chính xác", Fmt.Num(s.AccR));
-            KV2("Tốc đánh", "+" + GearUi.Pct(s.Haste)); KV2("Tốc chạy", "+" + GearUi.Pct(s.Speed / 4.3 - 1));
-            KV2("Giảm hồi chiêu", GearUi.Pct(s.Cdr)); KV2("Kháng khống chế", GearUi.Pct(s.CcRes));
-            KV2("Kháng ngũ hành", GearUi.Pct(s.Res != null ? s.Res["kim"] : 0)); KV2("Hồi phục nhận được", "+" + GearUi.Pct(s.HealIn));
-            KV2("Lên tầng 2 và 3", $"{GearUi.Pct(s.Tier2)}, {GearUi.Pct(s.Tier3)}"); KV2("Rơi đồ thêm", "+" + GearUi.Pct(s.Drop));
-            KV2("Hút máu", GearUi.Pct(s.Leech)); KV2("Hồi nội lực", Js.Fixed(s.MpRegen, 1).Replace('.', ',') + "/giây");
-            KV2("Tiền", Fmt.Money(c.Money));
+            StatList(g, sg, 49);
             scroll.Add(sg);
 
             /* ---- Hành trình ---- */
             scroll.Add(GearUi.SecHead("Hành trình"));
             var hg = Grid2();
-            hg.Add(Pair("Đã chơi", Fmt.Dur(c.Stat.Time))); hg.Add(Pair("Trong đó auto", Fmt.Dur(c.Stat.BotTime)));
-            hg.Add(Pair("Quái đã hạ", Fmt.Num(c.Stat.Kills))); hg.Add(Pair("Boss đã hạ", Fmt.Num(c.Stat.Bosses)));
-            hg.Add(Pair("Trọng thương", Fmt.Num(c.Stat.Deaths)));
+            Journey(g, hg, 49);
             scroll.Add(hg);
 
             Body.Add(scroll);
@@ -126,6 +121,151 @@ namespace LacKiem.Runtime.UI
                     GearUi.BtnSub("Đóng thẻ", () => { sel = null; Msg = null; Note = null; Host.Refresh(); })));
                 Body.Add(layer);
             }
+        }
+
+        /// <summary>Các dòng chỉ số; pct là bề rộng mỗi dòng (49 cho hai cột, 100 cho một cột)</summary>
+        static void StatList(Game g, VisualElement sg, float pct)
+        {
+            var c = g.C; var s = g.Player.St;
+            void KV2(string k, string v) { var r = Pair(k, v); r.style.width = Length.Percent(pct); sg.Add(r); }
+            KV2("Ngoại công", Fmt.Num(s.Patk)); KV2("Nội công", Fmt.Num(s.Matk));
+            KV2("Ngoại phòng", Fmt.Num(s.Pdef)); KV2("Nội phòng", Fmt.Num(s.Mdef));
+            KV2("Sinh lực", Fmt.Num(s.HpMax)); KV2("Nội lực", Fmt.Num(s.MpMax));
+            KV2("Chí mạng", GearUi.Pct(s.Crit)); KV2("Sát thương chí mạng", GearUi.Pct(s.CritD));
+            KV2("Né quái cùng cấp", GearUi.Pct(Attrs.DodgeChance(s.DodgeR, Attrs.MobAcc(c.Lvl, false)))); KV2("Chính xác", Fmt.Num(s.AccR));
+            KV2("Tốc đánh", "+" + GearUi.Pct(s.Haste)); KV2("Tốc chạy", "+" + GearUi.Pct(s.Speed / 4.3 - 1));
+            KV2("Giảm hồi chiêu", GearUi.Pct(s.Cdr)); KV2("Kháng khống chế", GearUi.Pct(s.CcRes));
+            KV2("Kháng ngũ hành", GearUi.Pct(s.Res != null ? s.Res["kim"] : 0)); KV2("Hồi phục nhận được", "+" + GearUi.Pct(s.HealIn));
+            KV2("Lên tầng 2 và 3", $"{GearUi.Pct(s.Tier2)}, {GearUi.Pct(s.Tier3)}"); KV2("Rơi đồ thêm", "+" + GearUi.Pct(s.Drop));
+            KV2("Hút máu", GearUi.Pct(s.Leech)); KV2("Hồi nội lực", Js.Fixed(s.MpRegen, 1).Replace('.', ',') + "/giây");
+            KV2("Tiền", Fmt.Money(c.Money));
+        }
+
+        /// <summary>Hành trình: thời gian chơi, quái, boss, trọng thương</summary>
+        static void Journey(Game g, VisualElement hg, float pct)
+        {
+            var c = g.C;
+            void P(string k, string v) { var r = Pair(k, v); r.style.width = Length.Percent(pct); hg.Add(r); }
+            P("Đã chơi", Fmt.Dur(c.Stat.Time)); P("Trong đó auto", Fmt.Dur(c.Stat.BotTime));
+            P("Quái đã hạ", Fmt.Num(c.Stat.Kills)); P("Boss đã hạ", Fmt.Num(c.Stat.Bosses));
+            P("Trọng thương", Fmt.Num(c.Stat.Deaths));
+        }
+
+        /* =================== Dạng tờ (điện thoại) =================== */
+
+        /// <summary>
+        /// Hai khối lấp đầy tờ: giữa là 6 ô to hai bên chân dung 3D lớn (lực chiến đè đáy khung), phải là thẻ đồ khi chạm ô
+        /// (nút Tháo ra, Đóng thẻ ghim ở đáy) hoặc tab phụ Tổng quan, Tiềm năng, Chỉ số cuộn riêng.
+        /// </summary>
+        void RenderSheet(Game g)
+        {
+            var c = g.C; var sd = Skills.SECTS[c.Sect]; var tone = Theme.Cur;
+            var root = GearUi.Cols(); root.style.flexGrow = 1; root.style.flexShrink = 1; root.style.minHeight = 0; root.style.alignItems = Align.Stretch;
+
+            /* ---- Giữa: ô trang bị quanh chân dung ---- */
+            var mid = Row(); mid.style.flexGrow = 1; mid.style.flexShrink = 1; mid.style.alignItems = Align.Stretch;
+            mid.Add(SheetSlots(g, LEFT));
+            var pf = Portrait(c, sd, tone);
+            pf.style.height = StyleKeyword.Auto; pf.style.alignSelf = Align.Stretch; pf.style.minWidth = 150; pf.style.marginLeft = pf.style.marginRight = 8;
+            var pw = GearUi.El(); Abs(pw, 0, null, 0, 6); pw.style.alignItems = Align.Center;
+            pw.Add(GearUi.Cap("Lực chiến", Theme.TX3, 12, 3));
+            var pn = Lbl(Fmt.Num(g.Power()), 30, tone.Ac, true); pn.style.unityTextAlign = TextAnchor.MiddleCenter; pw.Add(pn);
+            pf.Add(pw);
+            mid.Add(pf);
+            mid.Add(SheetSlots(g, RIGHT));
+            root.Add(mid);
+
+            /* ---- Phải: thẻ đồ hoặc tab phụ ---- */
+            var right = GearUi.El(); right.style.width = S_SIDE; right.style.flexShrink = 0; right.style.marginLeft = 10;
+            if (sel != null)
+            {
+                var it = c.Equip[sel]; var k = sel;
+                var sc = Scroll(); sc.verticalScroller.style.width = 6;
+                GearUi.ArtScale = 0.5f;
+                try { sc.Add(GearUi.Card(g, it, "Đang mặc", false, false, null, null, S_SIDE - 14)); }
+                finally { GearUi.ArtScale = 1; }
+                right.Add(sc);
+                var acts = Row(); acts.style.flexShrink = 0; acts.style.marginTop = 6;
+                var off = GearUi.BtnDanger("Tháo ra", Act(() => Unequip(g, k)));
+                var shut = GearUi.BtnSub("Đóng thẻ", () => { sel = null; Msg = null; Note = null; Host.Refresh(); });
+                foreach (var b in new[] { off, shut }) { b.style.height = S_ACT; b.style.flexGrow = 1; b.style.flexBasis = 0; b.style.fontSize = 15; acts.Add(b); }
+                right.Add(acts);
+            }
+            else
+            {
+                var tabs = Row(); tabs.style.flexShrink = 0; tabs.style.marginBottom = 6; tabs.style.borderBottomWidth = 1; tabs.style.borderBottomColor = Theme.Col(Theme.LINE);
+                for (int i = 0; i < SUBS.Length; i++)
+                {
+                    int k = i;
+                    var b = GearUi.Tab(SUBS[i], sub == i, () => { sub = k; Host.Refresh(); });
+                    b.style.height = 42; b.style.fontSize = 15; b.style.flexGrow = 1; b.style.flexBasis = 0; b.style.marginRight = 0;
+                    if (k == 1 && c.AttrPts > 0) b.text += " •";
+                    tabs.Add(b);
+                }
+                right.Add(tabs);
+                var sc = Scroll(); sc.verticalScroller.style.width = 6;
+                if (sub == 0) Overview(g, sc);
+                else if (sub == 1)
+                {
+                    var hd = Lbl(c.AttrPts > 0 ? $"{Fmt.Num(c.AttrPts)} điểm chưa cộng" : "Đã cộng hết điểm tiềm năng", 13, c.AttrPts > 0 ? Theme.OK : Theme.TX3, true);
+                    hd.style.marginBottom = 6; sc.Add(hd);
+                    foreach (var k in Attrs.ATTR_IDS)
+                    {
+                        var cell = AttrCell(g, k, sd != null && Skills.MainOf(c.Sect, c.Branch) == k);
+                        cell.style.width = Length.Percent(100); sc.Add(cell);
+                    }
+                }
+                else StatList(g, sc, 100);
+                right.Add(sc);
+            }
+            root.Add(right);
+            Body.Add(root);
+            AddMsg();
+        }
+
+        /// <summary>Cột ba ô trang bị to, giãn đều theo chiều cao tờ, tên ô nhỏ bên dưới</summary>
+        VisualElement SheetSlots(Game g, string[] keys)
+        {
+            var col = GearUi.El(); col.style.width = S_SLOT + 6; col.style.alignItems = Align.Center; col.style.flexShrink = 0;
+            col.style.justifyContent = Justify.SpaceAround;
+            foreach (var k in keys)
+            {
+                var it = g.C.Equip[k]; var key = k;
+                var w = GearUi.El(); w.style.alignItems = Align.Center;
+                w.Add(GearUi.SlotCell(g, k, it, sel == k, () => { if (it == null) return; sel = sel == key ? null : key; Msg = null; Note = null; Host.Refresh(); }, S_SLOT));
+                var l = Lbl(Items.SLOT_NAME[k], 12, it != null ? Theme.TX2 : Theme.TX4); l.style.unityTextAlign = TextAnchor.MiddleCenter; l.style.marginTop = 2;
+                w.Add(l);
+                col.Add(w);
+            }
+            return col;
+        }
+
+        /// <summary>Tab Tổng quan: phái, cấp, vũ khí dùng được, kinh nghiệm, trùng sinh, tổng chỉ số từ đồ, hành trình</summary>
+        static void Overview(Game g, VisualElement sc)
+        {
+            var c = g.C; var sd = Skills.SECTS[c.Sect]; var tone = Theme.Cur;
+            sc.Add(Lbl($"{sd?.Name ?? c.Sect} · cấp {Fmt.Num(c.Lvl)}" + (c.Lvl >= World.LEVEL_MAX ? " (tối đa)" : ""), 16, Theme.TX1, true));
+            var wt = ""; var ts = Chars.WeaponTypesOf(c);
+            for (int i = 0; i < ts.Count; i++) { var w = Equipment.WEAPON_TYPES[ts[i]]; wt += (i > 0 ? ", " : "") + (w != null ? w.Name.ToLowerInvariant() : ts[i]); }
+            var wl = Lbl("Vũ khí dùng được: " + wt, 13, Theme.TX3); wl.style.marginTop = 2; sc.Add(wl);
+            double need = World.XpNeed(c.Lvl, c.Rebirth);
+            var xr = Row(); xr.style.marginTop = 8;
+            var xl = Lbl("Kinh nghiệm", 12, Theme.TX3); xl.style.width = 86; xl.style.flexShrink = 0; xr.Add(xl);
+            xr.Add(GearUi.Bar(c.Lvl >= World.LEVEL_MAX ? 1 : (float)(need > 0 ? c.Xp / need : 0), Theme.Col(tone.Ac2), 6));
+            sc.Add(xr);
+            var xv = Lbl(c.Lvl >= World.LEVEL_MAX ? "Đã đầy" : $"{Fmt.Short(c.Xp)} / {Fmt.Short(need)}, trùng sinh {Fmt.Num(c.Rebirth)} lần", 12, Theme.TX2);
+            xv.style.marginTop = 2; sc.Add(xv);
+            double atk = 0, def = 0, hp = 0;
+            foreach (var k in Items.SLOTS)
+            {
+                var it = c.Equip[k]; if (!Chars.IsActive(c, it)) continue;
+                atk += GearUi.BaseOf(it, "atk"); def += GearUi.BaseOf(it, "def"); hp += GearUi.BaseOf(it, "hp");
+            }
+            var boxes = Row(); boxes.style.marginTop = 8; boxes.style.alignItems = Align.Stretch;
+            boxes.Add(StatBox("Công lực từ đồ", atk)); boxes.Add(StatBox("Phòng thủ từ đồ", def)); boxes.Add(StatBox("Sinh lực từ đồ", hp));
+            sc.Add(boxes);
+            sc.Add(GearUi.SecHead("Hành trình"));
+            Journey(g, sc, 100);
         }
 
         VisualElement SlotCol(Game g, string[] keys)

@@ -1,0 +1,183 @@
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace LacKiem.Runtime.UI
+{
+    /// <summary>
+    /// Hình tạm của HUD vẽ bằng Painter2D (icon tính năng, bình thuốc, hình nhân, mũi tên gập mở, vòng quét hồi chiêu) tới khi có
+    /// tranh của agent thiết kế. Không bắt chuột; chỉ vẽ lại khi đổi kiểu, màu hay phần hồi chiêu còn lại.
+    /// </summary>
+    public sealed class HudIcon : VisualElement
+    {
+        string kind;
+        Color ink = Color.white, ink2 = Color.white;
+        float frac;
+        static readonly Color DARK = new Color(0, 0, 0, 0.55f);
+
+        public HudIcon(string kind)
+        {
+            this.kind = kind; pickingMode = PickingMode.Ignore;
+            generateVisualContent += Draw;
+            UseArt();
+        }
+
+        /// <summary>Có tranh icon HUD của agent thiết kế thì dùng tranh, bỏ hình vẽ tạm</summary>
+        Texture2D art;
+        void UseArt()
+        {
+            art = IconArt.Hud(kind);
+            style.backgroundImage = art != null ? new StyleBackground(art) : new StyleBackground(StyleKeyword.None);
+            style.unityBackgroundScaleMode = ScaleMode.ScaleToFit;
+        }
+
+        /// <summary>Kiểu hình: bag, char, skills, quests, map, settings, lock, hp, mp, auto, person, mob, up, down, left, right, cd</summary>
+        public string Kind { get => kind; set { if (kind == value) return; kind = value; UseArt(); MarkDirtyRepaint(); } }
+
+        /// <summary>Màu chính và màu nhấn; chỉ vẽ lại khi đổi</summary>
+        public void Paint(Color a, Color b)
+        {
+            if (a == ink && b == ink2) return;
+            ink = a; ink2 = b; MarkDirtyRepaint();
+        }
+
+        /// <summary>Phần hồi chiêu còn lại từ 0 tới 1 (kiểu cd); làm tròn 1/120 để không vẽ lại mỗi khung</summary>
+        public float Frac
+        {
+            get => frac;
+            set { float v = Mathf.Round(Mathf.Clamp01(value) * 120) / 120; if (v == frac) return; frac = v; MarkDirtyRepaint(); }
+        }
+
+        static void Disc(Painter2D p, Vector2 c, float r)
+        {
+            p.BeginPath(); p.Arc(c, r, Angle.Degrees(0), Angle.Degrees(360)); p.ClosePath(); p.Fill();
+        }
+
+        static void Ring(Painter2D p, Vector2 c, float r)
+        {
+            p.BeginPath(); p.Arc(c, r, Angle.Degrees(0), Angle.Degrees(360)); p.ClosePath(); p.Stroke();
+        }
+
+        void Draw(MeshGenerationContext mgc)
+        {
+            if (art != null) return; // đã có tranh, không vẽ hình tạm
+            var r = contentRect; float s = Mathf.Min(r.width, r.height);
+            if (s < 2 || float.IsNaN(s)) return;
+            var o = new Vector2(r.x + (r.width - s) / 2, r.y + (r.height - s) / 2);
+            Vector2 P(float x, float y) => o + new Vector2(x * s, y * s);
+            var p = mgc.painter2D;
+            p.lineCap = LineCap.Round; p.lineJoin = LineJoin.Round;
+            p.fillColor = ink; p.strokeColor = ink;
+            switch (kind)
+            {
+                case "cd":
+                    // Quạt tối từ đỉnh, quét theo chiều kim đồng hồ phần hồi chiêu còn lại
+                    if (frac <= 0) return;
+                    p.fillColor = ink;
+                    p.BeginPath(); p.MoveTo(P(.5f, .5f));
+                    p.Arc(P(.5f, .5f), s * .5f, Angle.Degrees(-90), Angle.Degrees(-90 + 360 * frac));
+                    p.ClosePath(); p.Fill();
+                    return;
+                case "bag":
+                    p.BeginPath(); p.MoveTo(P(.37f, .33f)); p.LineTo(P(.63f, .33f)); p.LineTo(P(.58f, .44f));
+                    p.BezierCurveTo(P(.88f, .52f), P(.86f, .86f), P(.5f, .86f));
+                    p.BezierCurveTo(P(.14f, .86f), P(.12f, .52f), P(.42f, .44f)); p.ClosePath(); p.Fill();
+                    p.strokeColor = ink2; p.lineWidth = s * .06f;
+                    p.BeginPath(); p.MoveTo(P(.38f, .45f)); p.LineTo(P(.62f, .45f)); p.Stroke();
+                    p.strokeColor = ink; p.lineWidth = s * .05f;
+                    p.BeginPath(); p.MoveTo(P(.41f, .33f)); p.LineTo(P(.33f, .2f)); p.MoveTo(P(.59f, .33f)); p.LineTo(P(.67f, .2f)); p.Stroke();
+                    return;
+                case "char":
+                case "person":
+                    Disc(p, P(.5f, .33f), s * .16f);
+                    p.BeginPath(); p.MoveTo(P(.18f, .88f)); p.BezierCurveTo(P(.18f, .5f), P(.82f, .5f), P(.82f, .88f)); p.ClosePath(); p.Fill();
+                    if (kind == "person") { p.strokeColor = ink2; p.lineWidth = s * .035f; p.BeginPath(); p.MoveTo(P(.5f, .6f)); p.LineTo(P(.5f, .86f)); p.Stroke(); }
+                    return;
+                case "mob":
+                    // Đầu thú có sừng, hai mắt
+                    p.BeginPath(); p.MoveTo(P(.26f, .34f)); p.LineTo(P(.18f, .12f)); p.LineTo(P(.4f, .26f)); p.ClosePath(); p.Fill();
+                    p.BeginPath(); p.MoveTo(P(.74f, .34f)); p.LineTo(P(.82f, .12f)); p.LineTo(P(.6f, .26f)); p.ClosePath(); p.Fill();
+                    Disc(p, P(.5f, .55f), s * .3f);
+                    p.fillColor = ink2; Disc(p, P(.4f, .52f), s * .055f); Disc(p, P(.6f, .52f), s * .055f);
+                    return;
+                case "skills":
+                    p.lineWidth = s * .09f;
+                    p.BeginPath(); p.MoveTo(P(.3f, .7f)); p.LineTo(P(.78f, .22f)); p.Stroke();
+                    p.strokeColor = ink2; p.lineWidth = s * .08f;
+                    p.BeginPath(); p.MoveTo(P(.22f, .6f)); p.LineTo(P(.4f, .78f)); p.Stroke();
+                    p.strokeColor = ink; p.lineWidth = s * .09f;
+                    p.BeginPath(); p.MoveTo(P(.3f, .7f)); p.LineTo(P(.19f, .81f)); p.Stroke();
+                    return;
+                case "quests":
+                    p.fillColor = new Color(ink.r, ink.g, ink.b, ink.a * .85f);
+                    p.BeginPath(); p.MoveTo(P(.3f, .24f)); p.LineTo(P(.7f, .24f)); p.LineTo(P(.7f, .76f)); p.LineTo(P(.3f, .76f)); p.ClosePath(); p.Fill();
+                    p.strokeColor = ink2; p.lineWidth = s * .1f;
+                    p.BeginPath(); p.MoveTo(P(.23f, .23f)); p.LineTo(P(.77f, .23f)); p.MoveTo(P(.23f, .77f)); p.LineTo(P(.77f, .77f)); p.Stroke();
+                    p.strokeColor = DARK; p.lineWidth = s * .045f;
+                    p.BeginPath();
+                    p.MoveTo(P(.38f, .4f)); p.LineTo(P(.62f, .4f)); p.MoveTo(P(.38f, .5f)); p.LineTo(P(.62f, .5f)); p.MoveTo(P(.38f, .6f)); p.LineTo(P(.55f, .6f));
+                    p.Stroke();
+                    return;
+                case "map":
+                    p.lineWidth = s * .06f; Ring(p, P(.5f, .5f), s * .33f);
+                    p.fillColor = ink2;
+                    p.BeginPath(); p.MoveTo(P(.5f, .2f)); p.LineTo(P(.59f, .5f)); p.LineTo(P(.41f, .5f)); p.ClosePath(); p.Fill();
+                    p.fillColor = ink;
+                    p.BeginPath(); p.MoveTo(P(.5f, .8f)); p.LineTo(P(.59f, .5f)); p.LineTo(P(.41f, .5f)); p.ClosePath(); p.Fill();
+                    p.fillColor = DARK; Disc(p, P(.5f, .5f), s * .045f);
+                    return;
+                case "settings":
+                    p.lineWidth = s * .13f; p.lineCap = LineCap.Butt;
+                    p.BeginPath();
+                    for (int k = 0; k < 8; k++)
+                    {
+                        float a = k * Mathf.PI / 4, cx = Mathf.Cos(a), cy = Mathf.Sin(a);
+                        p.MoveTo(P(.5f + cx * .2f, .5f + cy * .2f)); p.LineTo(P(.5f + cx * .36f, .5f + cy * .36f));
+                    }
+                    p.Stroke();
+                    Disc(p, P(.5f, .5f), s * .26f);
+                    p.fillColor = ink2; Disc(p, P(.5f, .5f), s * .1f);
+                    return;
+                case "lock":
+                    p.lineWidth = s * .07f; Ring(p, P(.5f, .5f), s * .27f);
+                    p.BeginPath();
+                    p.MoveTo(P(.5f, .1f)); p.LineTo(P(.5f, .3f)); p.MoveTo(P(.5f, .7f)); p.LineTo(P(.5f, .9f));
+                    p.MoveTo(P(.1f, .5f)); p.LineTo(P(.3f, .5f)); p.MoveTo(P(.7f, .5f)); p.LineTo(P(.9f, .5f));
+                    p.Stroke();
+                    p.fillColor = ink2; Disc(p, P(.5f, .5f), s * .07f);
+                    return;
+                case "hp":
+                case "mp":
+                    Disc(p, P(.5f, .63f), s * .25f);
+                    p.BeginPath(); p.MoveTo(P(.43f, .28f)); p.LineTo(P(.57f, .28f)); p.LineTo(P(.57f, .44f)); p.LineTo(P(.43f, .44f)); p.ClosePath(); p.Fill();
+                    p.fillColor = ink2;
+                    p.BeginPath(); p.MoveTo(P(.4f, .18f)); p.LineTo(P(.6f, .18f)); p.LineTo(P(.6f, .28f)); p.LineTo(P(.4f, .28f)); p.ClosePath(); p.Fill();
+                    p.fillColor = new Color(1, 1, 1, .4f); Disc(p, P(.42f, .57f), s * .06f);
+                    return;
+                case "auto":
+                {
+                    // Vòng tròn có mũi tên: tự chạy vòng
+                    float rr = s * .27f; var c = P(.5f, .5f);
+                    p.lineWidth = s * .09f;
+                    p.BeginPath(); p.Arc(c, rr, Angle.Degrees(-40), Angle.Degrees(250)); p.Stroke();
+                    float a = 250 * Mathf.Deg2Rad; var end = c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * rr;
+                    var dir = new Vector2(-Mathf.Sin(a), Mathf.Cos(a)); var nrm = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                    p.fillColor = ink2;
+                    p.BeginPath(); p.MoveTo(end + dir * s * .16f); p.LineTo(end + nrm * s * .12f); p.LineTo(end - nrm * s * .12f); p.ClosePath(); p.Fill();
+                    return;
+                }
+                case "up":
+                case "down":
+                case "left":
+                case "right":
+                    p.lineWidth = s * .12f;
+                    p.BeginPath();
+                    if (kind == "down") { p.MoveTo(P(.28f, .38f)); p.LineTo(P(.5f, .62f)); p.LineTo(P(.72f, .38f)); }
+                    else if (kind == "up") { p.MoveTo(P(.28f, .62f)); p.LineTo(P(.5f, .38f)); p.LineTo(P(.72f, .62f)); }
+                    else if (kind == "left") { p.MoveTo(P(.62f, .28f)); p.LineTo(P(.38f, .5f)); p.LineTo(P(.62f, .72f)); }
+                    else { p.MoveTo(P(.38f, .28f)); p.LineTo(P(.62f, .5f)); p.LineTo(P(.38f, .72f)); }
+                    p.Stroke();
+                    return;
+            }
+        }
+    }
+}

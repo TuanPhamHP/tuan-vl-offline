@@ -15,7 +15,9 @@ Kết quả nằm ở `Build/web/` (thư mục `Build/` đã có trong `.gitigno
 
 Lần build đầu lâu vì phải nhập lại texture cho WebGL và bật LTO. Các tệp `.meta` của texture sẽ đổi (thêm ghi đè WebGL), đó là thay đổi cần commit.
 
-Cài đặt chính: nén Brotli có Decompression Fallback, tên tệp là mã băm, Data Caching, Code Optimization Disk Size with LTO, Strip Engine Code, Managed Stripping Medium (`Assets/Game/link.xml` giữ `LacKiem.Core`, `LacKiem.Runtime`, `Newtonsoft.Json`), IL2CPP Optimize Size, exception "Explicitly Thrown Only", chỉ WebGL2, template `Assets/WebGLTemplates/LacKiem` (toàn màn hình, thanh tải, service worker `sw.js`).
+Trước khi build, `BuildWeb.Kits()` dựng đồng bộ các kit trong Resources (NatureKit, BeastKit, HeroKit, ActorKit) và in số mục mỗi kit vào log (dòng `[LacKiem] Kit trong Resources: …`); thiếu NatureKit hay HeroKit thì dừng build. `Configure()` đặt Instancing Variants = Keep All để cây cỏ vẽ instanced không bị mất biến thể shader.
+
+Cài đặt chính: nén Brotli có Decompression Fallback, tên tệp là mã băm, Data Caching, Code Optimization Disk Size with LTO, Strip Engine Code, Managed Stripping Medium (`Assets/Game/link.xml` giữ `LacKiem.Core`, `LacKiem.Runtime`, `Newtonsoft.Json`), IL2CPP Optimize Size, exception "Explicitly Thrown Only", chỉ WebGL2, bộ nhớ WebAssembly bắt đầu 256 MB, trần 1 GB, tăng theo cấp số (Safari iOS), template `Assets/WebGLTemplates/LacKiem` (toàn màn hình, thanh tải, service worker `sw.js`, độ phân giải vẽ tối đa `devicePixelRatio` 2 và điện thoại tự hạ về 1,5 khi 5 giây đầu dưới 40 khung/giây, hộp lỗi tiếng Việt có nội dung lỗi thật và nút Tải lại).
 
 Decompression Fallback là đánh đổi có chủ ý. Máy chủ gửi `Content-Encoding: br` thì trình duyệt tự giải nén, nhanh. Máy chủ không gửi (thử cục bộ, hoặc Cloudflare bỏ qua header) thì loader giải nén bằng JavaScript, game vẫn mở nhưng chậm hơn vài giây. Cái giá là tệp mang đuôi `.unityweb`, loader nặng thêm bộ giải nén và không dùng WebAssembly streaming.
 
@@ -30,7 +32,9 @@ python3 -m http.server 8000 -d Build/web
 
 Hai máy chủ này không đọc `_headers`, nên không gửi `Content-Encoding`; nhờ Decompression Fallback game vẫn chạy, chỉ mở chậm hơn bản trên Cloudflare. Thử trên điện thoại cùng mạng Wi-Fi: mở `http://<IP máy tính>:8000`. Service worker chỉ chạy trên `https` hoặc `localhost`.
 
-Thêm `?thap` vào địa chỉ để ép mức đồ họa Thấp trên máy tính, `?cao` để ép mức thường trên điện thoại.
+Thêm `?thap` vào địa chỉ để ép mức đồ họa Thấp trên máy tính, `?cao` để ép mức thường trên điện thoại, `?dpr=1.5` để ép độ phân giải vẽ.
+
+Safari báo lỗi của mã game (framework.js nạp từ `blob:` khi giải nén bằng JS) thành "Script error." không có chi tiết; hộp lỗi của template hiện kèm 12 dòng `console.error` gần nhất. Muốn xem đủ thì nối iPhone vào Mac, mở Safari → Develop → tên iPhone.
 
 ## 3. Deploy
 

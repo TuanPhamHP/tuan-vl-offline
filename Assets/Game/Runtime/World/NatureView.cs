@@ -107,6 +107,32 @@ namespace LacKiem.Runtime
                 }
         }
 
+        /// <summary>
+        /// Cây, bụi, đá thưa trên dải nền ngoài mép map (WorldView.SKIRT), chỉ là hình. Hai mép xa (x &lt; 0, y &lt; 0, sau người chơi):
+        /// cây theo kiểu map, dày sát mép rồi thưa dần. Hai mép gần máy quay (x ≥ n hoặc y ≥ n): chỉ bụi, đá thấp để không che người chơi.
+        /// Mức Thấp (BACKDROP_STEP lớn) thưa theo tỉ lệ.
+        /// </summary>
+        public void Skirt(int n, int s)
+        {
+            if (!NatureTable.SKIRT.TryGetValue(theme, out var sk)) return;
+            float q = sk.Density * Mathf.Min(1, 9f / Mathf.Max(1, NatureTable.BACKDROP_STEP)), far = s * 0.45f;
+            for (int y = -s; y < n + s; y++)
+                for (int x = -s; x < n + s; x++)
+                {
+                    if (x >= 0 && y >= 0 && x < n && y < n) continue;
+                    // số ô ra ngoài mép (1 là ô sát mép)
+                    int o = Mathf.Max(Mathf.Max(-x, -y), Mathf.Max(x + 1 - n, y + 1 - n));
+                    if (o > far) continue;
+                    bool near = x >= n || y >= n;
+                    float dens = near ? q * 0.4f * (1 - o / far) : q * (1.2f - o / far);
+                    uint h = Hash(x + 0.53, y + 0.29);
+                    if (Unit(h) >= dens) continue;
+                    uint h2 = Mix(h ^ 0x85ebca6bu);
+                    double px = x + 0.2 + 0.6 * Unit(h2), py = y + 0.2 + 0.6 * Unit(Mix(h2));
+                    Add(near ? sk.Low : sk.Tall, px, py, (int)(Unit(Mix(h2 + 5)) * 4), 0.9 + 0.35 * Unit(Mix(h2 + 9)));
+                }
+        }
+
         /// <summary>Núi làm phông ngoài hai mép xa (x &lt; 0 và y &lt; 0): sau mọi thứ trong map, không chặn đường</summary>
         public void Backdrop(int n)
         {

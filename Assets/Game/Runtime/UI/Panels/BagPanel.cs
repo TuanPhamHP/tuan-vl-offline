@@ -12,7 +12,8 @@ namespace LacKiem.Runtime.UI
     /// <summary>
     /// Túi đồ (p_bag của panels.ts, giao-dien/trang-bi.md mục 2): hàng tiền tệ, dược phẩm, tab lọc theo ô, lưới ô tranh 48 chỗ
     /// (ô trống mờ), bấm ô thì cột phải hiện hai thẻ cạnh nhau (đang mặc | đồ mới) kèm nút Mặc, Bán, Phân giải.
-    /// Màn hình rộng thì bảng Nhân vật mở kèm bên trái (PanelHost).
+    /// Màn hình rộng thì bảng Nhân vật mở kèm bên trái (PanelHost). Dạng tờ (điện thoại) là tab cạnh Nhân vật, ba cột:
+    /// tab lọc dọc, lưới ô to, cột thẻ đồ với nút Mặc, Bán, Phân giải to ghim ở đáy (RenderSheet).
     /// </summary>
     public sealed class BagPanel : GearPanelBase
     {
@@ -24,8 +25,11 @@ namespace LacKiem.Runtime.UI
         public override string Companion => "char";
         public override bool CompanionFirst => true;
         public override bool Themed => true;
+        public override bool SheetFill => true;
 
         const float CELL = 64, CMP_W = 476, CUR_W = 196, NEW_W = 250;
+        /// <summary>Dạng tờ (đơn vị tờ, 1,1 px CSS): ô 60 (66 px), cột tab lọc, cột thẻ đồ, nút hành động 48 (53 px)</summary>
+        const float S_CELL = 60, S_TABS = 88, S_CARD = 276, S_ACT = 48;
 
         Item sel;
         int tab;
@@ -70,6 +74,7 @@ namespace LacKiem.Runtime.UI
             var c = g.C; Theme.Use(c.Sect); var tone = Theme.Cur;
             if (sel != null && !c.Bag.Contains(sel)) sel = null;
             SyncBetter(c);
+            if (Sheet) { RenderSheet(g); return; }
 
             /* ---- Tiền tệ, dược phẩm ---- */
             var top = Row(true); top.style.justifyContent = Justify.SpaceBetween; top.style.alignItems = Align.FlexStart;
@@ -121,6 +126,115 @@ namespace LacKiem.Runtime.UI
             if (!g.Near("merchant")) leg.Add(Lbl("Bán đồ: đứng gần Thương nhân.", 11, Theme.TX4));
             Body.Add(leg);
             AddMsg();
+        }
+
+        /* =================== Dạng tờ (điện thoại) =================== */
+
+        /// <summary>Ba cột lấp đầy tờ: tab lọc dọc | lưới ô cuộn | thẻ đồ cuộn, nút ghim ở đáy (khi chưa chọn: tiền tệ, dược phẩm, chú thích)</summary>
+        void RenderSheet(Game g)
+        {
+            var c = g.C;
+            var root = GearUi.Cols(); root.style.flexGrow = 1; root.style.flexShrink = 1; root.style.minHeight = 0; root.style.alignItems = Align.Stretch;
+
+            /* ---- Cột tab lọc, nút thử nhỏ ở góc dưới ---- */
+            var tcol = GearUi.El(); tcol.style.width = S_TABS; tcol.style.flexShrink = 0; tcol.style.marginRight = 8;
+            var tsc = Scroll(); tsc.verticalScroller.style.width = 3;
+            for (int i = 0; i < TABS.Length; i++) { int k = i; tsc.Add(SheetTab(TABS[i], tab == i, () => { tab = k; Host.Refresh(); })); }
+            tcol.Add(tsc);
+            var test = Btn("Lấy đồ (thử)", () => g.TestKit(), "#2a3a2a", 12);
+            test.style.height = 32; test.style.marginLeft = test.style.marginRight = 0; test.style.paddingLeft = test.style.paddingRight = 4; test.style.opacity = 0.8f;
+            tcol.Add(test);
+            root.Add(tcol);
+
+            /* ---- Lưới ô ---- */
+            var mid = GearUi.El(); mid.style.flexGrow = 1; mid.style.flexShrink = 1; mid.style.minWidth = S_CELL * 3 + 24;
+            var head = Row(); head.style.marginBottom = 6; head.style.justifyContent = Justify.SpaceBetween;
+            head.Add(Lbl(TABS[tab], 15, Theme.Cur.Ac, true));
+            head.Add(Lbl($"{Fmt.Num(c.Bag.Count)}/{Fmt.Num(Chars.BAG_MAX)} ô", 13, c.Bag.Count >= Chars.BAG_MAX ? Theme.NG : Theme.TX3, true));
+            mid.Add(head);
+            var gsc = Scroll(); gsc.verticalScroller.style.width = 8;
+            var grid = Row(true); grid.style.alignItems = Align.FlexStart;
+            string slot = tab == 0 ? null : Items.SLOTS[tab - 1]; int shown = 0;
+            foreach (var it in c.Bag)
+            {
+                if (slot != null && it.Slot != slot) continue;
+                var x = it; shown++;
+                grid.Add(GearUi.Cell(g, it, it == sel, IsBetter(c, it), () => { sel = sel == x ? null : x; Msg = null; Note = null; Host.Refresh(); }, S_CELL));
+            }
+            int free = Chars.BAG_MAX - c.Bag.Count;
+            for (int i = 0; i < free; i++) grid.Add(GearUi.EmptyCell(S_CELL));
+            if (shown == 0 && slot != null) { var l = Lbl("Không có món nào thuộc loại này.", 13, Theme.TX3); l.style.marginBottom = 6; gsc.Add(l); }
+            gsc.Add(grid);
+            mid.Add(gsc);
+            root.Add(mid);
+
+            /* ---- Cột thẻ đồ ---- */
+            var right = GearUi.El(); right.style.width = S_CARD; right.style.flexShrink = 0; right.style.marginLeft = 8;
+            var rsc = Scroll(); rsc.verticalScroller.style.width = 6;
+            right.Add(rsc);
+            float cw = S_CARD - 14;
+            if (sel != null) SheetDetail(g, right, rsc, sel, cw);
+            else
+            {
+                rsc.Add(GearUi.Wallet(g));
+                var pots = GearUi.PotStrip(g, 34); pots.style.marginTop = 4; pots.style.marginBottom = 8; rsc.Add(pots);
+                Hint(rsc, c.Bag.Count == 0 ? "Túi trống. Đánh quái để nhặt đồ." : "Chạm một món trong túi để xem thẻ đồ và so với món cùng ô đang mặc.");
+                rsc.Add(Lbl("▲ mạnh hơn đồ đang mặc", 12, Theme.OK));
+                rsc.Add(Lbl("⚠ chưa có hiệu lực", 12, Theme.BON));
+                rsc.Add(Lbl("+n cường hóa", 12, Theme.TX2));
+                if (!g.Near("merchant")) rsc.Add(Lbl("Bán đồ: đứng gần Thương nhân.", 12, Theme.TX4));
+            }
+            root.Add(right);
+            Body.Add(root);
+            AddMsg();
+        }
+
+        /// <summary>Nút tab lọc dọc: cao 44, chữ to, tab đang chọn nền và vạch trái màu nhấn</summary>
+        static Button SheetTab(string text, bool on, System.Action fn)
+        {
+            var b = GearUi.Tab(text, on, fn);
+            b.style.height = 44; b.style.fontSize = 15; b.style.marginRight = 0; b.style.marginBottom = 3;
+            b.style.unityTextAlign = UnityEngine.TextAnchor.MiddleLeft; b.style.paddingLeft = 10;
+            b.style.borderBottomWidth = 0; b.style.borderLeftWidth = 3; b.style.borderLeftColor = on ? Theme.Col(Theme.Cur.Ac) : UnityEngine.Color.clear;
+            b.style.backgroundColor = on ? Theme.Col(Theme.Cur.Ac, 0.12f) : Theme.Col(Theme.BG2, 0.6f);
+            Radius(b, 3);
+            return b;
+        }
+
+        /// <summary>Thẻ "Đồ mới" (chênh lệch so với đồ đang mặc) rồi thẻ "Đang mặc" thu gọn, cuộn chung; nút to ghim ở đáy cột</summary>
+        void SheetDetail(Game g, VisualElement col, ScrollView sc, Item it, float cw)
+        {
+            var c = g.C; var cur = c.Equip[it.Slot];
+            double power = Chars.PowerWith(c, it) - powerNow;
+            GearUi.ArtScale = 0.5f;
+            try
+            {
+                sc.Add(GearUi.Card(g, it, cur != null ? "Đồ mới" : "Ô đang trống", false, true, cur, power, cw));
+                if (cur != null) { var gap = GearUi.El(); gap.style.height = 8; sc.Add(gap); sc.Add(GearUi.Card(g, cur, "Đang mặc", true, false, null, null, cw)); }
+            }
+            finally { GearUi.ArtScale = 1; }
+            var info = Lbl($"Phân giải được {Fmt.Num(Items.IronYield(it))} tinh thiết." + (g.Near("merchant") ? "" : " Muốn bán thì đứng gần Thương nhân."), 12, Theme.TX4);
+            info.style.marginTop = 6; sc.Add(info);
+
+            var acts = Row(); acts.style.flexShrink = 0; acts.style.marginTop = 6;
+            void Add(Button b) { b.style.height = S_ACT; b.style.flexGrow = 1; b.style.flexBasis = 0; b.style.fontSize = 15; acts.Add(b); }
+            Add(GearUi.BtnMain(cur != null ? "Mặc thay" : "Mặc", Act(() =>
+            {
+                g.Equip(it);
+                if (c.Bag.Contains(it)) Fail("Không mặc được món này."); else { sel = null; Note = "Đã mặc " + Items.ItemName(it) + "."; }
+            })));
+            if (g.Near("merchant"))
+                Add(GearUi.BtnSub("Bán", Act(() =>
+                {
+                    double p = Items.SellPrice(it);
+                    if (g.Sell(it)) { sel = null; Note = $"Đã bán, được {Fmt.Money(p)}."; } else Fail("Không bán được. Phải đứng gần Thương nhân.");
+                })));
+            Add(GearUi.BtnDanger("Phân giải", Act(() =>
+            {
+                double n = Items.IronYield(it);
+                if (g.Dismantle(it)) { sel = null; Note = $"Phân giải xong, được {Fmt.Num(n)} tinh thiết."; } else Fail("Không phân giải được món này.");
+            })));
+            col.Add(acts);
         }
 
         static void Hint(VisualElement col, string t)

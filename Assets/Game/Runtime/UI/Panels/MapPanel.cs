@@ -24,6 +24,11 @@ namespace LacKiem.Runtime.UI
         // Dấu hiệu để biết khi nào dựng lại: map, cấp, đang thần hành, đủ tiền phí, chết
         string mapId; double lvl; bool chan, rich, dead;
         readonly List<(VisualElement e, double x, double y)> marks = new List<(VisualElement, double, double)>();
+        // Nhãn minimap theo thứ tự ưu tiên khi xếp (boss, NPC, bãi quái): tên đầy đủ, tên ngắn, vị trí, màu; ô chữ đã đặt để tránh đè
+        readonly List<(string full, string shrt, double x, double y, string col)> tags = new List<(string, string, double, double, string)>();
+        readonly List<Rect> placed = new List<Rect>();
+        // Tên đầy đủ khi rê, chạm vào chấm; tự ẩn sau tipUntil (giây, đồng hồ thật)
+        Label tip; float tipUntil; int tipSize = 13;
 
         /// <summary>Màu nền theo kiểu map, cùng bảng với WorldView (THEMES của ground.ts): thấp, cao, đường, nước, sương</summary>
         static readonly Dictionary<string, string[]> THEMES = new Dictionary<string, string[]>
@@ -68,27 +73,33 @@ namespace LacKiem.Runtime.UI
             left.Add(map);
             wrap.Add(left);
 
-            foreach (var cp in m.Camps)
-            {
-                var md = World.MOBS[cp.Mob]; if (md == null) continue;
-                Tag(map, $"{md.Name} {Fmt.Num(cp.Lvl)}", cp.X, cp.Y, n, cp.Lvl > g.C.Lvl + 3 ? UiB.Bad : "#f6ecd6");
-            }
+            tags.Clear();
             if (m.Boss != null && m.Def.Boss != null)
             {
                 var bd = World.MOBS[m.Def.Boss.Mob]; double wait = g.BossReadyIn(m.Def.Boss.Mob);
-                Tag(map, $"{bd?.Name ?? "Boss"} {Fmt.Num(m.Def.Boss.Lvl)}" + (wait > 0 ? $", hồi sau {Fmt.Dur(wait)}" : ""), m.Boss.X, m.Boss.Y, n, UiB.Gold);
+                string bn = $"{bd?.Name ?? "Boss"} {Fmt.Num(m.Def.Boss.Lvl)}";
+                tags.Add((bn + (wait > 0 ? $", hồi sau {Fmt.Dur(wait)}" : ""), bn, m.Boss.X, m.Boss.Y, UiB.Gold));
             }
-            if (g.Town) foreach (var q in World.NPCS) Tag(map, q.Name, q.X, q.Y, n, "#ffe3a1", 11);
+            if (g.Town) foreach (var q in World.NPCS) tags.Add((q.Name, Short(q.Name), q.X, q.Y, "#ffe3a1"));
+            foreach (var cp in m.Camps)
+            {
+                var md = World.MOBS[cp.Mob]; if (md == null) continue;
+                string t = $"{md.Name} {Fmt.Num(cp.Lvl)}";
+                tags.Add((t, t, cp.X, cp.Y, cp.Lvl > g.C.Lvl + 3 ? UiB.Bad : "#f6ecd6"));
+            }
+            Tags(map, n);
             foreach (var o in g.Qobjs) Dot(map, o.X, o.Y, n, "#ffcf3d", 8);
             dot = Dot(map, g.Player.X, g.Player.Y, n, "#7ff0c8", 12);
             Border(dot, "#120807", 1, 2);
 
             var legend = Row(true); legend.style.marginTop = 4;
-            legend.Add(UiB.Note("Chấm xanh: thiếu hiệp. Chấm vàng: vật nhiệm vụ. Chữ đỏ: bãi quá cấp. Chữ vàng: boss.", 12));
+            legend.Add(UiB.Note("Chấm xanh: thiếu hiệp. Chấm vàng: vật nhiệm vụ. Chữ đỏ: bãi quá cấp. Chữ vàng: boss. Chạm hoặc rê vào chấm để xem tên đầy đủ.", 12));
             left.Add(legend);
 
             // Cột phải: Thần hành
             var right = new VisualElement { pickingMode = PickingMode.Ignore }; right.style.flexGrow = 1; right.style.flexShrink = 1; right.style.maxHeight = H + 90;
+            // Tờ (điện thoại): minimap đã chiếm gần hết bề ngang, danh sách Thần hành xuống dưới, cao vừa một màn tờ
+            if (Sheet) { wrap.style.flexWrap = Wrap.Wrap; right.style.width = Length.Percent(100); right.style.minWidth = 300; right.style.marginTop = 10; right.style.maxHeight = 300; }
             right.Add(Lbl("Thần hành", 16, "#e8c46a", true));
             right.Add(UiB.Note(g.Town ? "Đi từ trấn không mất phí." : $"Về trấn miễn phí; sang bãi khác mất {Fmt.Money(Economy.TRAVEL_FEE)}."));
             list = Scroll(); right.Add(list);
@@ -141,19 +152,88 @@ namespace LacKiem.Runtime.UI
         public override void Frame(Game g)
         {
             if (Sig(g)) { Host.Refresh(); return; }
+            if (tip != null && tipUntil > 0 && Time.unscaledTime > tipUntil) HideTip();
             if (dot == null) return; var p = P(g.Player.X, g.Player.Y, g.Map.N);
             dot.style.left = p.x; dot.style.top = p.y;
         }
 
-        static void Tag(VisualElement map, string t, double x, double y, int n, string col, int size = 12)
+        /// <summary>Tên ngắn cho nhãn: tên bốn chữ trở lên (chức danh và tên riêng) chỉ giữ hai chữ đầu, như "Thợ rèn"</summary>
+        static string Short(string name)
         {
-            var l = Lbl(t, size, col, true); var p = P(x, y, n);
-            l.style.position = Position.Absolute; l.style.left = p.x; l.style.top = p.y;
-            l.style.translate = new Translate(Length.Percent(-50), Length.Percent(-50));
-            l.style.backgroundColor = C("#120807", 0.62f); Radius(l, 3);
-            l.style.paddingLeft = l.style.paddingRight = 3; l.style.whiteSpace = WhiteSpace.NoWrap;
-            map.Add(l);
+            if (string.IsNullOrEmpty(name)) return "";
+            var w = name.Split(' ');
+            return w.Length >= 4 ? w[0] + " " + w[1] : name;
         }
+
+        /// <summary>
+        /// Chấm cho mọi nhãn, rồi xếp chữ ngắn theo thứ tự ưu tiên: thử trên, dưới, phải, trái chấm; chỗ nào đè nhãn đã đặt hay ra ngoài
+        /// khung thì thử chỗ khác, hết chỗ thì bỏ chữ (rê, chạm vào chấm để xem tên đầy đủ).
+        /// </summary>
+        void Tags(VisualElement map, int n)
+        {
+            placed.Clear();
+            int size = Sheet ? 14 : 13; tipSize = size;
+            foreach (var t in tags) Pin(map, t.full, t.x, t.y, n, t.col);
+            foreach (var t in tags)
+            {
+                var p = P(t.x, t.y, n);
+                float w = t.shrt.Length * size * 0.6f + 8, h = size + 6;
+                for (int c = 0; c < 4; c++)
+                {
+                    var r = c == 0 ? new Rect(p.x - w / 2, p.y - h - 4, w, h) : c == 1 ? new Rect(p.x - w / 2, p.y + 4, w, h)
+                        : c == 2 ? new Rect(p.x + 6, p.y - h / 2, w, h) : new Rect(p.x - 6 - w, p.y - h / 2, w, h);
+                    if (r.xMin < 0 || r.yMin < 0 || r.xMax > W || r.yMax > H || Hits(r)) continue;
+                    placed.Add(r);
+                    var l = Lbl(t.shrt, size, t.col, true);
+                    l.style.position = Position.Absolute; l.style.left = r.x; l.style.top = r.y; l.style.width = w; l.style.height = h;
+                    l.style.unityTextAlign = TextAnchor.MiddleCenter; l.style.whiteSpace = WhiteSpace.NoWrap;
+                    l.style.backgroundColor = C("#120807", 0.7f); Radius(l, 3);
+                    map.Add(l);
+                    break;
+                }
+            }
+            tip = Lbl("", size, "#fff2cc", true); tip.style.position = Position.Absolute; tip.style.whiteSpace = WhiteSpace.NoWrap;
+            tip.style.backgroundColor = C("#120807", 0.9f); Radius(tip, 4); Border(tip, "#c9a24a", 0.7f);
+            tip.style.paddingLeft = tip.style.paddingRight = 5; tip.style.paddingTop = tip.style.paddingBottom = 2;
+            tip.style.display = DisplayStyle.None; tipUntil = 0;
+            map.Add(tip);
+        }
+
+        bool Hits(Rect r)
+        {
+            foreach (var q in placed) if (q.Overlaps(r)) return true;
+            return false;
+        }
+
+        /// <summary>Chấm của một nhãn, vùng chạm 24 điểm ảnh; rê chuột hiện tên đầy đủ tới khi rời, chạm thì hiện 3 giây (cú chạm vẫn chạy tới đó)</summary>
+        void Pin(VisualElement map, string full, double x, double y, int n, string col)
+        {
+            const float HIT = 24; var p = P(x, y, n);
+            var e = new VisualElement { pickingMode = PickingMode.Position };
+            e.style.position = Position.Absolute; e.style.left = p.x - HIT / 2; e.style.top = p.y - HIT / 2; e.style.width = HIT; e.style.height = HIT;
+            e.style.alignItems = Align.Center; e.style.justifyContent = Justify.Center;
+            var d = new VisualElement { pickingMode = PickingMode.Ignore }; d.style.width = 8; d.style.height = 8;
+            d.style.backgroundColor = C(col); Radius(d, 4); Border(d, "#120807", 0.9f);
+            e.Add(d);
+            e.RegisterCallback<PointerEnterEvent>(ev => Tip(full, p, ev.pointerType == UnityEngine.UIElements.PointerType.mouse ? 0 : 3));
+            e.RegisterCallback<PointerDownEvent>(ev => { if (ev.pointerType != UnityEngine.UIElements.PointerType.mouse) Tip(full, p, 3); });
+            e.RegisterCallback<PointerLeaveEvent>(ev => { if (ev.pointerType == UnityEngine.UIElements.PointerType.mouse) HideTip(); });
+            map.Add(e);
+        }
+
+        /// <summary>Hiện tên đầy đủ trên chấm (dưới chấm khi sát mép trên), kẹp trong khung; sec = 0 là không tự ẩn</summary>
+        void Tip(string t, Vector2 p, float sec)
+        {
+            if (tip == null) return;
+            tip.text = t; tip.style.display = DisplayStyle.Flex;
+            float w = t.Length * tipSize * 0.6f + 12;
+            tip.style.left = Mathf.Clamp(p.x - w / 2, 0, Mathf.Max(0, W - w));
+            tip.style.top = p.y < tipSize + 24 ? p.y + 10 : p.y - tipSize - 18;
+            tip.BringToFront();
+            tipUntil = sec > 0 ? Time.unscaledTime + sec : 0;
+        }
+
+        void HideTip() { if (tip != null) tip.style.display = DisplayStyle.None; tipUntil = 0; }
 
         static VisualElement Dot(VisualElement map, double x, double y, int n, string col, float r)
         {
@@ -163,8 +243,8 @@ namespace LacKiem.Runtime.UI
             map.Add(e); return e;
         }
 
-        /// <summary>Ảnh nền minimap dựng từ ô chặn, nước, đường của map; lưu theo id map</summary>
-        static Texture2D Tex(MapRt m)
+        /// <summary>Ảnh nền minimap dựng từ ô chặn, nước, đường của map; lưu theo id map (HUD dùng chung)</summary>
+        internal static Texture2D Tex(MapRt m)
         {
             var id = m.Def.Id;
             if (cache.TryGetValue(id, out var t) && t != null) return t;

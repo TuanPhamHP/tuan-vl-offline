@@ -124,6 +124,17 @@ namespace LacKiem.Runtime
 
         /// <summary>Núi làm phông ở hai mép xa của map ngoài (ngoài vùng sim, không chặn đường); khoảng cách giữa hai núi theo ô</summary>
         public static float BACKDROP_STEP = 9;
+
+        /// <summary>Vật trên dải nền ngoài mép map (NatureView.Skirt): kind cây ở hai mép xa, kind thấp ở hai mép gần, mật độ sát mép</summary>
+        public sealed class SkirtDef { public string Tall, Low; public float Density = 0.2f; }
+        public static readonly Dictionary<string, SkirtDef> SKIRT = new Dictionary<string, SkirtDef>
+        {
+            ["bamboo"] = new SkirtDef { Tall = "bamboo", Low = "bush" },
+            ["ridge"] = new SkirtDef { Tall = "pine", Low = "bush" },
+            ["grave"] = new SkirtDef { Tall = "deadtree", Low = "rock", Density = 0.16f },
+            ["snow"] = new SkirtDef { Tall = "snowpine", Low = "icerock" },
+            ["blood"] = new SkirtDef { Tall = "maple", Low = "rock" },
+        };
         public static readonly Dictionary<string, Pick[]> BACKDROP = new Dictionary<string, Pick[]>
         {
             ["bamboo"] = R("Terrain/Mountain_", 1, 4, 10f, 1, 0, "#a8c090"),

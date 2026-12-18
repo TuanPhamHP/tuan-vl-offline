@@ -15,17 +15,63 @@
       div.nap { position: fixed; left: 0; right: 0; bottom: 14%; text-align: center; color: #efe6d4; font: 15px system-ui, sans-serif; }
       div.thanh { width: 60%; max-width: 420px; height: 6px; margin: 10px auto 0; background: rgba(255,255,255,.12); border-radius: 3px; overflow: hidden; }
       div.thanh i { display: block; height: 100%; width: 0; background: #c9a24a; }
+      /* Hộp lỗi thay hộp alert "Script error." của Unity: nội dung lỗi thật, tệp, dòng, vài dòng console gần nhất */
+      div.loi { position: fixed; left: 12px; right: 12px; top: 12px; max-height: calc(100% - 24px); overflow: auto; z-index: 10;
+        box-sizing: border-box; padding: 14px 16px; background: rgba(20,15,12,.96); color: #efe6d4; border: 1px solid #c9a24a;
+        border-radius: 8px; font: 14px/1.45 system-ui, sans-serif; -webkit-user-select: text; user-select: text; touch-action: auto; }
+      div.loi b { display: block; color: #e8c46a; font-size: 16px; margin-bottom: 6px; }
+      div.loi pre { white-space: pre-wrap; word-break: break-word; font: 12px/1.4 ui-monospace, Menlo, monospace; margin: 8px 0;
+        max-height: 40vh; overflow: auto; background: rgba(255,255,255,.06); padding: 8px; border-radius: 4px; }
+      div.loi button { font: 15px system-ui, sans-serif; padding: 9px 18px; margin: 6px 8px 0 0; border-radius: 6px; border: 0;
+        background: #c9a24a; color: #140f0c; }
+      div.loi button.phu { background: rgba(255,255,255,.14); color: #efe6d4; }
     </style>
   </head>
   <body>
     <canvas id="unity-canvas" class="game" tabindex="-1"></canvas>
     <div class="nap" id="nap"><div id="nap-chu">Đang tải Lạc Hà Kiếm Ký…</div><div class="thanh"><i id="nap-i"></i></div></div>
     <script>
-      // Điện thoại: hạ devicePixelRatio (độ phân giải vẽ) cho GPU đỡ tải; Quality.cs đọc lại qua LkDpr để tính cỡ nút chạm
+      // Độ phân giải vẽ: tối đa devicePixelRatio 2 (iPhone màn 3x vẽ ở 2x, đủ nét mà GPU đỡ tải 44%); điện thoại tự hạ về 1,5
+      // nếu 5 giây đầu sau khi vào game dưới 40 khung/giây. ?dpr=1.5 trên địa chỉ để ép. Quality.cs đọc lại qua LkDpr (cỡ nút chạm).
       var mobile = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
       var dpr = window.devicePixelRatio || 1;
-      window.lkDpr = mobile ? Math.min(dpr, 1.5) : Math.min(dpr, 2);
-      if (/[?&]cao(&|=|$)/.test(location.search)) window.lkDpr = Math.min(dpr, 2);
+      window.lkDpr = Math.min(dpr, 2);
+      var ep = /[?&]dpr=([0-9.]+)/.exec(location.search);
+      if (ep && +ep[1] > 0) window.lkDpr = Math.min(dpr, +ep[1]);
+
+      // Hộp lỗi tiếng Việt. Safari ẩn chi tiết lỗi của script nạp từ blob: (loader giải nén framework.js) thành "Script error.",
+      // nên giữ thêm 12 dòng console.error gần nhất (lỗi C#, lỗi WebGL của Unity in ra đó) để hiện kèm.
+      var lkLog = [];
+      (function () {
+        var ce = console.error.bind(console), cw = console.warn.bind(console);
+        function keep(kind, a) {
+          try { lkLog.push(kind + Array.prototype.map.call(a, function (x) { return x && x.stack ? x.stack : String(x); }).join(' ').slice(0, 600)); } catch (e) {}
+          if (lkLog.length > 12) lkLog.shift();
+        }
+        console.error = function () { keep('[lỗi] ', arguments); ce.apply(null, arguments); };
+        console.warn = function () { keep('[cảnh báo] ', arguments); cw.apply(null, arguments); };
+      })();
+      function lkLoi(msg, file, line) {
+        msg = String(msg || '').trim() || 'Lỗi không rõ.';
+        var an = /^Script error\.?$/i.test(msg.split('\n')[0]) && !file;
+        var box = document.getElementById('loi');
+        if (!box) {
+          box = document.createElement('div'); box.id = 'loi'; box.className = 'loi';
+          box.innerHTML = '<b></b><div id="loi-y"></div><pre id="loi-c"></pre><div id="loi-n"></div>'
+            + '<button id="loi-r">Tải lại</button><button id="loi-d" class="phu">Đóng, chơi tiếp</button>';
+          document.body.appendChild(box);
+          document.getElementById('loi-r').onclick = function () { location.reload(); };
+          document.getElementById('loi-d').onclick = function () { box.style.display = 'none'; };
+        }
+        box.style.display = '';
+        box.querySelector('b').textContent = an ? 'Trình duyệt báo lỗi nhưng ẩn chi tiết' : 'Game gặp lỗi';
+        document.getElementById('loi-y').textContent = an
+          ? 'Safari chỉ báo "Script error." (lỗi trong mã game nạp từ blob:). Nếu game vẫn chạy thì bấm Đóng; nếu đứng hình thì Tải lại. Các dòng dưới là console gần nhất.'
+          : 'Nội dung lỗi:';
+        document.getElementById('loi-c').textContent = msg + (file ? '\nTệp: ' + file + (line ? ', dòng ' + line : '') : '')
+          + (lkLog.length ? '\n\nConsole gần nhất:\n' + lkLog.join('\n') : '');
+        document.getElementById('loi-n').textContent = navigator.userAgent + ' · ' + innerWidth + '×' + innerHeight + ' · dpr ' + window.lkDpr;
+      }
     </script>
     <script src="Build/{{{ LOADER_FILENAME }}}"></script>
     <script>
@@ -50,12 +96,30 @@
         productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
         productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
         devicePixelRatio: window.lkDpr,
+        // Thay hộp alert mặc định của Unity; trả true để loader không alert nữa
+        errorHandler: function (msg, file, line) { lkLoi(msg, file, line); return true; },
         // Tên tệp là mã băm (BuildWeb bật Name Files As Hashes): tệp đã lưu đệm dùng thẳng, không hỏi lại máy chủ
         cacheControl: function (url) { return /\/Build\//.test(url) ? "immutable" : "no-store"; },
-      }, function (p) { bar.style.width = Math.round(100 * p) + '%'; }).then(function () {
+      }, function (p) { bar.style.width = Math.round(100 * p) + '%'; }).then(function (inst) {
+        window.lkInst = inst;
         var n = document.getElementById('nap'); if (n) n.remove();
+        // Điện thoại: đo 5 giây (sau 3 giây cho game ổn định); dưới 40 khung/giây thì hạ độ phân giải vẽ về 1,5.
+        // Unity đọc Module.devicePixelRatio mỗi lần tính cỡ canvas nên đổi lúc chạy có hiệu lực ngay.
+        if (mobile && !ep && window.lkDpr > 1.5) setTimeout(function () {
+          var f = 0, t0 = performance.now();
+          (function dem(t) {
+            f++;
+            if (t - t0 < 5000) return requestAnimationFrame(dem);
+            var fps = f * 1000 / (t - t0);
+            if (fps < 40 && !document.hidden) {
+              window.lkDpr = 1.5; inst.Module.devicePixelRatio = 1.5;
+              console.log('[LacKiem] ' + fps.toFixed(1) + ' khung/giây, hạ độ phân giải vẽ về dpr 1.5');
+            } else console.log('[LacKiem] ' + fps.toFixed(1) + ' khung/giây, giữ dpr ' + window.lkDpr);
+          })(t0);
+        }, 3000);
       }).catch(function (m) {
-        chu.textContent = 'Không mở được game: ' + m;
+        chu.textContent = 'Không mở được game.';
+        lkLoi(m && m.stack ? m.stack : m, '', 0);
       });
       // Chỉ đăng ký service worker khi mở qua http(s); file:// không chạy được bản WebGL
       if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js');

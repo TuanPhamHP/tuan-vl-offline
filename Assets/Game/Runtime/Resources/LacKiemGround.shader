@@ -1,7 +1,8 @@
 // Shader nền map (WorldView.BuildGroundTex): texture chất liệu thật lấy mẫu theo tọa độ sim (UV0 = x, y của ô), lặp mỗi _Size ô.
-// Bốn lớp: 0 nền theo kiểu map, 1 đường, 2 đá/sỏi, 3 phụ (tuyết, rêu, lá...). Trọng số lớp 1..3 ở màu đỉnh r, g, b (tính ở đỉnh
-// từ các ô quanh góc nên mép mềm), màu đỉnh a là độ tối về màu sương (ô bị chặn, tường). UV1.x là tỉ lệ nước.
-// Chồng lớp theo thứ tự nền, phụ, đá, đường; mép trộn theo độ cao giả (độ sáng texture) cộng nhiễu để không thẳng băng.
+// Bốn lớp: 0 nền theo kiểu map, 1 đường, 2 đá/sỏi, 3 phụ (tuyết, rêu, lá...). Trọng số lớp 1..3 và nước ở _Splat (mỗi texel một ô,
+// lọc song tuyến), tra ở tọa độ uốn theo nhiễu hai tầng rồi cắt mềm ở 0,5, nên mép cong tự nhiên, không bậc thang theo ô.
+// Màu đỉnh a là độ tối về màu sương (ô bị chặn, tường). Ngoài map (dải WorldView.SKIRT) ngả dần về _Haze, màu nền máy quay.
+// Chồng lớp theo thứ tự nền, phụ, đá, đường; mép trộn theo độ cao giả (độ sáng texture) để không thẳng băng.
 // Chống lộ lặp: uốn UV theo nhiễu, lớp nền lấy mẫu hai lần (lần hai xoay, đổi cỡ) trộn theo nhiễu, nhân độ sáng theo nhiễu thưa.
 // Ánh sáng hướng cố định như LacKiemNature (_LightDir trong không gian thế giới, quy về khung mặt đất của Iso.Tilt) đọc normal map.
 // Không có LightMode nên Renderer 2D vẽ trong lượt SRPDefaultUnlit như LacKiemUnlit; vẽ đục, không ghi độ sâu.
@@ -31,6 +32,10 @@ Shader "LacKiem/Ground"
         _ShadeColor ("Màu chỗ khuất", Color) = (0.8, 0.82, 0.92, 1)
         _HBlend ("Trộn theo độ cao", Range(0, 0.6)) = 0.45
         _Macro ("Loang sáng tối", Range(0, 0.5)) = 0.16
+        _Splat ("Trọng số theo ô: đường, đá, phụ, nước", 2D) = "black" {}
+        _Map ("Cạnh map, dải ngoài (ô), 1 / cạnh lưới", Vector) = (64, 18, 0.01, 0)
+        _Edge ("Mép: uốn thô, uốn mịn (ô), độ mềm", Vector) = (0.9, 0.3, 0.2, 0)
+        _Haze ("Sương ngoài map", Color) = (0.12, 0.2, 0.15, 1)
     }
     SubShader
     {
@@ -47,13 +52,15 @@ Shader "LacKiem/Ground"
             #pragma target 3.0
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
-            struct Attributes { float4 pos : POSITION; half4 col : COLOR; float2 uv : TEXCOORD0; float2 uv1 : TEXCOORD1; };
-            struct Varyings { float4 pos : SV_POSITION; half4 col : COLOR; float2 sim : TEXCOORD0; float2 wat : TEXCOORD1; };
+            struct Attributes { float4 pos : POSITION; half4 col : COLOR; float2 uv : TEXCOORD0; };
+            struct Varyings { float4 pos : SV_POSITION; half4 col : COLOR; float2 sim : TEXCOORD0; };
 
             TEXTURE2D(_Tex0); TEXTURE2D(_Tex1); TEXTURE2D(_Tex2); TEXTURE2D(_Tex3);
             TEXTURE2D(_Nrm0); TEXTURE2D(_Nrm1); TEXTURE2D(_Nrm2); TEXTURE2D(_Nrm3);
             // một sampler cho mọi texture (cùng thiết lập lặp, lọc), đỡ trần sampler trên WebGL
             SAMPLER(sampler_Tex0);
+            // trọng số theo ô: kẹp mép, lọc song tuyến theo thiết lập của chính texture
+            TEXTURE2D(_Splat); SAMPLER(sampler_Splat);
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _Tex0_ST, _Tex1_ST, _Tex2_ST, _Tex3_ST;
@@ -62,6 +69,8 @@ Shader "LacKiem/Ground"
                 half4 _Fog, _WaterA, _WaterB, _ShadeColor;
                 float4 _LightDir;
                 half _HBlend, _Macro;
+                float4 _Splat_ST, _Map, _Edge;
+                half4 _Haze;
             CBUFFER_END
 
             // Khung mặt đất trong không gian thế giới (Iso.Tilt): T theo sim +x, B theo sim +y, N vuông góc mặt đất
@@ -102,7 +111,6 @@ Shader "LacKiem/Ground"
                 o.pos = TransformObjectToHClip(i.pos.xyz);
                 o.col = i.col;
                 o.sim = i.uv;
-                o.wat = i.uv1;
                 return o;
             }
 
@@ -137,10 +145,14 @@ Shader "LacKiem/Ground"
                 half3 n3 = UnpackNormalScale(SAMPLE_TEXTURE2D(_Nrm3, sampler_Tex0, uv3), _NrmK.w);
                 half h3 = Lum(c3); c3 *= _Tint3.rgb;
 
-                // Trọng số từ đỉnh, rung mép bằng nhiễu (chỉ ở vùng chuyển tiếp)
-                half3 w = i.col.rgb;
-                half3 e = half3(VNoise(sim * 1.1), VNoise(sim * 1.1 + 7.7), VNoise(sim * 0.9 + 13.1)) - 0.5;
-                w = saturate(w + e * 0.9 * saturate(w * (1 - w) * 4));
+                // Trọng số: tra _Splat ở tọa độ uốn theo nhiễu thô (khoảng 2 ô) cộng nhiễu mịn (vài lần mỗi ô), cắt mềm quanh 0,5
+                float2 q1 = float2(VNoise(sim * 0.55 + 3.7), VNoise(sim * 0.55 + 11.3)) - 0.5;
+                float2 q2 = float2(VNoise(sim * 2.3 + 5.1), VNoise(sim * 2.3 + 19.7)) - 0.5;
+                float2 st = (sim + _Map.y) * _Map.z;
+                half4 sp = SAMPLE_TEXTURE2D(_Splat, sampler_Splat, st + (q1 * _Edge.x + q2 * _Edge.y) * _Map.z);
+                half3 w = smoothstep(0.5 - _Edge.z, 0.5 + _Edge.z, sp.rgb);
+                // nước theo ô chặn của sim: chỉ uốn mịn để bờ không lệch xa ô nước
+                half wv = SAMPLE_TEXTURE2D(_Splat, sampler_Splat, st + q2 * (_Edge.y * _Map.z)).a;
 
                 // Chồng lớp: nền, phụ (3), đá (2), đường (1)
                 half3 c = c0; half3 n = n0; half h = h0; half f;
@@ -159,7 +171,6 @@ Shader "LacKiem/Ground"
                 c *= k * lerp(_ShadeColor.rgb, half3(1, 1, 1), smoothstep(0.6, 1.0, k));
 
                 // Nước: bờ mềm theo nhiễu, đất sẫm ướt gần bờ, gợn sóng chạy theo thời gian, bọt ở mép
-                half wv = i.wat.x;
                 if (wv > 0.001)
                 {
                     c *= lerp(1, 0.7, smoothstep(0.12, 0.45, wv));
@@ -178,6 +189,10 @@ Shader "LacKiem/Ground"
 
                 // Ô bị chặn, tường: ngả về màu sương
                 c = lerp(c, _Fog.rgb, i.col.a);
+
+                // Ngoài map: ngả dần về màu sương (cũng là màu nền máy quay) qua dải ngoài, mép sương uốn theo nhiễu thưa
+                float o = max(max(-sim.x, -sim.y), max(sim.x, sim.y) - _Map.x) + (wp.x + wp.y) * 2.0;
+                c = lerp(c, _Haze.rgb, smoothstep(1.5, _Map.y - 2.5, o));
                 return half4(c, 1);
             }
             ENDHLSL

@@ -116,6 +116,15 @@ namespace LacKiem.EditorTools
             Schedule();
         }
 
+        /// <summary>Cho BuildWeb: nhập, dựng kit đồng bộ (không qua delayCall); trả số thú trong kit, 0 khi không có kit</summary>
+        internal static int BuildNow()
+        {
+            Ensure();
+            BuildKit(false);
+            var kit = AssetDatabase.LoadAssetAtPath<BeastKit>(KIT);
+            return kit != null && kit.Animals != null ? kit.Animals.Count(a => a != null && a.Model != null) : 0;
+        }
+
         [MenuItem("LacKiem/Nhân vật 3D/Nhập lại thú và dựng BeastKit")]
         static void Menu()
         {

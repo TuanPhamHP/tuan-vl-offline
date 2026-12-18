@@ -17,6 +17,9 @@ namespace LacKiem.Runtime.UI
     {
         public const string RED = "#ff8a76", DIM = "#bfb4a0", TX = "#f6ead0", GOLD = "#e8c46a", UP = "#8fe07a", WARN = "#ffb04a";
 
+        /// <summary>Hệ số chiều cao tranh lớn trong thẻ đồ; bảng dạng tờ (điện thoại) hạ xuống để chỉ số lên màn đầu, dựng xong đặt lại 1</summary>
+        public static float ArtScale = 1;
+
         /// <summary>Phần trăm kiểu Việt: 12,5%</summary>
         public static string Pct(double v) => Js.Fixed(v * 100, 1).Replace('.', ',') + "%";
 
@@ -206,7 +209,7 @@ namespace LacKiem.Runtime.UI
 
             // 1. Tranh lớn
             var tex = ItemArt.Of(it, false);
-            var art = El(); art.style.height = tex != null ? (compact ? width * 0.62f : width * 0.72f) : 54; art.style.marginLeft = art.style.marginRight = -4;
+            var art = El(); art.style.height = tex != null ? (compact ? width * 0.62f : width * 0.72f) * ArtScale : 54; art.style.marginLeft = art.style.marginRight = -4;
             Bg(art, Theme.BG1); art.style.overflow = Overflow.Hidden; Radius(art, 2);
             if (tex != null) { art.Add(Glow(Theme.QCol(it.Q, 0.30f + tone.Aura * 0.25f), 0.9f)); art.Add(Art(tex, 6)); }
             else { var n = Lbl(TypeName(it), 13, Theme.TX4); n.style.unityTextAlign = TextAnchor.MiddleCenter; n.style.flexGrow = 1; art.style.justifyContent = Justify.Center; art.Add(n); }

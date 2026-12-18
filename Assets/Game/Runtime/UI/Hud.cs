@@ -15,7 +15,7 @@ namespace LacKiem.Runtime
     /// HUD tạm cho demo bằng UI Toolkit: một UIDocument, PanelSettings tạo lúc chạy. Lớp phủ chữ trên thế giới (tên, thanh máu,
     /// chữ nổi) nằm dưới HUD trong cùng cây. Chỉ đọc state và nghe sự kiện; nút bấm gọi lệnh của Game qua App.
     /// </summary>
-    public sealed class Hud : MonoBehaviour
+    public sealed partial class Hud : MonoBehaviour
     {
         App app;
         /// <summary>Thanh menu và các bảng (túi đồ, nhân vật…); đăng ký bảng ở PanelRegistry.</summary>
@@ -116,7 +116,18 @@ namespace LacKiem.Runtime
             return b;
         }
 
-        sealed class Bar { public VisualElement El, Fill; public Label Txt; string last; public void Set(double v, double m) { float k = m > 0 ? Mathf.Clamp01((float)(v / m)) : 0; Fill.style.width = Length.Percent(k * 100); var s = $"{Fmt.Num(Math.Max(0, v))} / {Fmt.Num(m)}"; if (s != last) { Txt.text = s; last = s; } } }
+        /// <summary>Thanh có số; Pct thì hiện phần trăm (khung mục tiêu). Chỉ gán lại khi giá trị đổi.</summary>
+        sealed class Bar
+        {
+            public VisualElement El, Fill; public Label Txt; public bool Pct; string last; double lv = double.NaN, lm;
+            public void Set(double v, double m)
+            {
+                if (v == lv && m == lm) return; lv = v; lm = m;
+                float k = m > 0 ? Mathf.Clamp01((float)(v / m)) : 0; Fill.style.width = Length.Percent(k * 100);
+                var s = Pct ? Fmt.Num(Math.Ceiling(k * 100)) + "%" : $"{Fmt.Num(Math.Max(0, v))} / {Fmt.Num(m)}";
+                if (s != last) { Txt.text = s; last = s; }
+            }
+        }
 
         Bar MkBar(string col, float w = 260, float h = 16)
         {
@@ -130,49 +141,18 @@ namespace LacKiem.Runtime
         }
 
         // Các phần của HUD
-        Label meName, buffs, mapName, coin, botTxt, banner, bannerSub, toast, tgtName;
+        // (các phần còn lại của bố cục mới ở HudLayout.cs)
+        Label meName, buffs, coin, botTxt, banner, bannerSub, toast, tgtName;
         Bar hp, mp, xp, tgtBar;
-        VisualElement track, logBox, skillBar, tgtBox, deathBox, npcBox, bannerBox, branchBox;
-        Button autoBtn;
-        readonly List<(Button b, Label cd, string id)> slots = new List<(Button, Label, string)>();
-        Label potHp, potMp;
+        VisualElement track, logBox, tgtBox, deathBox, npcBox, bannerBox, branchBox;
+        /// <summary>Ô chuột vừa nạp chiêu bằng phím tắt: viền sáng trong chốc lát (HudLayout.UpdateCorners)</summary>
+        readonly Dictionary<string, float> flashT = new Dictionary<string, float> { ["L"] = 0, ["R"] = 0 };
         float bannerT, toastT;
 
         void BuildHud()
         {
-            // Góc trên trái: tên, cấp, máu, nội lực, kinh nghiệm
-            var me = Box(); Abs(me, 12, 12); me.style.width = 290;
-            meName = Lbl("", 17, "#ffe6a8", true); me.Add(meName);
-            hp = MkBar("#c8443a"); mp = MkBar("#3a74c8"); xp = MkBar("#c9a24a", 260, 10);
-            me.Add(hp.El); me.Add(mp.El); me.Add(xp.El);
-            buffs = Lbl("", 12, "#d8cfbe"); buffs.style.marginTop = 4; me.Add(buffs);
-            hud.Add(me);
-
-            // Mục tiêu đang đánh
-            tgtBox = Box(8); Abs(tgtBox, null, 12); tgtBox.style.left = Length.Percent(50); tgtBox.style.translate = new Translate(Length.Percent(-50), 0); tgtBox.style.alignItems = Align.Center;
-            tgtName = Lbl("", 14, "#ffcfb8", true); tgtBar = MkBar("#c8443a", 240, 12); tgtBox.Add(tgtName); tgtBox.Add(tgtBar.El); tgtBox.style.display = DisplayStyle.None;
-            hud.Add(tgtBox);
-
-            // Góc trên phải: tên map, tiền, bảng theo dõi nhiệm vụ
-            var tr = Box(); Abs(tr, null, 12, 12); tr.style.width = 320;
-            mapName = Lbl("", 17, "#ffe6a8", true); coin = Lbl("", 13, "#ffd75a");
-            tr.Add(mapName); tr.Add(coin);
-            track = new VisualElement { pickingMode = PickingMode.Ignore }; track.style.marginTop = 6; tr.Add(track);
-            hud.Add(tr);
-
-            // Nhật ký: 6 dòng cuối
-            logBox = Box(8, "#0c0908", 0.6f); Abs(logBox, 12, null, null, 150); logBox.style.width = 460;
-            hud.Add(logBox);
-
-            // Dưới giữa: auto và thanh kỹ năng
-            var dock = new VisualElement { pickingMode = PickingMode.Ignore }; Abs(dock, 0, null, 0, 12); dock.style.alignItems = Align.Center;
-            var autoRow = Box(6); autoRow.style.flexDirection = FlexDirection.Row; autoRow.style.alignItems = Align.Center; autoRow.style.marginBottom = 6;
-            autoBtn = Btn("Auto [Space]", () => app.ToggleBot(), "#2a3a2a", 15); autoBtn.style.width = 140;
-            botTxt = Lbl("", 13, "#cfe8c8"); botTxt.style.width = 360; botTxt.style.marginLeft = 8;
-            autoRow.Add(autoBtn); autoRow.Add(botTxt); dock.Add(autoRow);
-            skillBar = new VisualElement { pickingMode = PickingMode.Ignore }; skillBar.style.flexDirection = FlexDirection.Row;
-            dock.Add(skillBar);
-            hud.Add(dock);
+            // Bốn góc, nhật ký, cụm chiêu (HudLayout.cs)
+            BuildCorners();
 
             // Băng chữ giữa màn hình (vào map, lên cấp) và lời nhắc
             bannerBox = new VisualElement { pickingMode = PickingMode.Ignore }; Abs(bannerBox, 0, 130, 0); bannerBox.style.alignItems = Align.Center;
@@ -209,8 +189,10 @@ namespace LacKiem.Runtime
         string sect, branch;
         public void Bind(App a)
         {
-            app = a; sect = null; branch = null; branchKey = null; logBox.Clear(); lastTrack = null;
+            app = a; sect = null; branch = null; branchKey = null; LogReset(); lastTrack = null;
             Panels = new PanelHost(a, hud); PanelRegistry.Register(Panels);
+            // Thanh menu chữ của PanelHost nhường chỗ cho hàng icon tròn ở góc trên phải (phím tắt giữ nguyên)
+            Panels.ShowMenu(false); BuildMenu();
         }
 
         Vector2 rootSize;
@@ -265,19 +247,8 @@ namespace LacKiem.Runtime
             stickBase.style.width = d; stickBase.style.height = d; Round(stickBase, d * 0.5f);
             stickKnob.style.width = k; stickKnob.style.height = k; Round(stickKnob, k * 0.5f);
             StickKnob(Stick);
-            // Nhật ký nhích lên trên joystick; thanh chiêu dồn sang phải để chừa góc trái cho ngón cái
-            logBox.style.bottom = on ? 24 + d + 12 : 150; logBox.style.width = on ? 380 : 460;
-            var dock = skillBar.parent;
-            if (dock != null) { dock.style.alignItems = on ? Align.FlexEnd : Align.Center; dock.style.paddingRight = on ? 16 : 0; }
-            foreach (var c in skillBar.Children()) SizeSlot(c);
-        }
-
-        /// <summary>Ô chiêu, thuốc: 104 × 58 khi dùng chuột, vuông tối thiểu touchSize khi cảm ứng</summary>
-        void SizeSlot(VisualElement b)
-        {
-            bool on = Quality.Touch;
-            b.style.width = on ? Mathf.Max(104, touchSize) : 104;
-            b.style.height = on ? Mathf.Max(58, touchSize) : 58;
+            // Cỡ, chỗ các phần HUD theo cỡ nút chạm (HudLayout.cs)
+            Layout();
         }
 
         static void Round(VisualElement e, float r) => e.style.borderTopLeftRadius = e.style.borderTopRightRadius = e.style.borderBottomLeftRadius = e.style.borderBottomRightRadius = r;
@@ -325,62 +296,63 @@ namespace LacKiem.Runtime
             if (bannerT > 0 && (bannerT -= dt) <= 0) bannerBox.style.display = DisplayStyle.None;
             if (toastT > 0 && (toastT -= dt) <= 0) toast.style.display = DisplayStyle.None;
             Overlay(g, dt, al);
+            FrameFast(g, dt);
             hudT += dt; if (hudT < 0.1f) return; hudT = 0;
             UpdateHud(g);
         }
 
         void UpdateHud(Game g)
         {
-            var c = g.C; var p = g.Player; var bot = app.B;
+            var c = g.C;
             if (sect != c.Sect || branch != c.Branch) BuildSkills(g);
-            meName.text = $"{c.Name}  ·  Cấp {Fmt.Num(c.Lvl)}  ·  {Skills.SECTS[c.Sect]?.Name}";
-            hp.Set(p.Hp, p.St.HpMax); mp.Set(p.Mp, p.St.MpMax);
-            if (c.Lvl >= World.LEVEL_MAX) xp.Set(1, 1); else xp.Set(c.Xp, World.XpNeed(c.Lvl, c.Rebirth));
-            var sb = new StringBuilder();
-            foreach (var b in p.Buffs) sb.Append(b.Name).Append(' ').Append(Math.Ceiling(b.T ?? 0)).Append("s   ");
-            buffs.text = sb.ToString();
-            mapName.text = g.Map.Def.Name; coin.text = Fmt.Money(c.Money);
-            autoBtn.text = bot.On ? "Auto: bật" : "Auto [Space]";
-            autoBtn.style.backgroundColor = C(bot.On ? "#3d7a3a" : "#2a3a2a", 0.95f);
-            botTxt.text = bot.On ? bot.Status : "Auto đang tắt. Bấm Space để nhân vật tự đánh.";
-            // Thanh kỹ năng: hồi chiêu dạng số
-            foreach (var s in slots)
-            {
-                if (s.id == "hp" || s.id == "mp") continue;
-                var d = Skills.SKILL[s.id]; double left = g.Cds[s.id]; var st = g.CanCast(s.id);
-                s.cd.text = st == "lock" ? $"cấp {d.Unlock}" : left > 0 ? Math.Ceiling(left).ToString() : "";
-                s.b.style.opacity = st == "lock" ? 0.45f : st == "mp" ? 0.65f : 1;
-            }
-            potHp.text = $"Q  Sinh lực {Fmt.Num(Chars.PotTotal(c, "hp"))}";
-            potMp.text = $"E  Nội lực {Fmt.Num(Chars.PotTotal(c, "mp"))}";
-            // Mục tiêu
-            Actor t = null;
-            if (g.Order != null) foreach (var m in g.Mobs) if (m.Id == g.Order.Target) { t = m; break; }
-            tgtBox.style.display = t != null ? DisplayStyle.Flex : DisplayStyle.None;
-            if (t != null) { tgtName.text = $"{t.Name}, cấp {Fmt.Num(t.Lvl)}"; tgtBar.Set(t.Hp, t.St.HpMax); }
+            UpdateCorners(g);
             Tracker(g);
             Death(g);
             BranchPrompt(g);
             if (npcId != null && npcRev != g.Rev) RenderNpc();
         }
 
-        void BuildSkills(Game g)
+        /* ---------- Bảng chọn chiêu cho ô chuột ---------- */
+        VisualElement picker;
+        /// <summary>Ô chuột đang mở bảng chọn ('L' | 'R'); null khi đóng</summary>
+        public string PickSlot { get; private set; }
+        /// <summary>Chiêu đang trỏ trong bảng chọn (để gán phím); null khi không trỏ chiêu nào</summary>
+        public string PickHover { get; private set; }
+        public bool PickerOpen => PickSlot != null;
+
+        public void SlotFlash(string m) { flashT[m] = 0.4f; }
+
+        void TogglePicker(string m) { if (PickSlot == m) ClosePicker(); else { PickSlot = m; RefreshPicker(); } }
+        public void ClosePicker() { PickSlot = null; PickHover = null; if (picker != null) picker.style.display = DisplayStyle.None; }
+
+        /// <summary>Dựng lại bảng chọn: chiêu chủ động đã học của bộ chiêu đang dùng, kèm phím đã gán</summary>
+        public void RefreshPicker()
         {
-            sect = g.C.Sect; branch = g.C.Branch; slots.Clear(); skillBar.Clear();
-            var list = Skills.Bar(sect, branch);
-            for (int i = 0; i < list.Count && i < 6; i++)
+            if (PickSlot == null) return; var g = app.G;
+            if (picker == null)
             {
-                int k = i; var s = list[i];
-                var b = Btn("", () => app.UseSkill(k), "#2a2030", 13); SizeSlot(b); b.text = "";
-                b.style.flexDirection = FlexDirection.Column; b.style.justifyContent = Justify.Center;
-                var key = Lbl($"{k + 1}", 11, "#c9a24a", true); var nm = Lbl(s.Name, 12, "#f6ead0"); nm.style.unityTextAlign = TextAnchor.MiddleCenter;
-                var cd = Lbl("", 13, "#ff9a7a", true); cd.style.unityTextAlign = TextAnchor.MiddleCenter;
-                b.Add(key); b.Add(nm); b.Add(cd); skillBar.Add(b); slots.Add((b, cd, s.Id));
+                picker = Box(10, "#0c1418", 0.95f); Abs(picker, null, null, null, 150); picker.style.left = Length.Percent(50); picker.style.translate = new Translate(Length.Percent(-50), 0);
+                picker.style.width = 380; picker.style.maxHeight = Length.Percent(60); picker.pickingMode = PickingMode.Position;
+                picker.RegisterCallback<PointerLeaveEvent>(_ => PickHover = null); hud.Add(picker);
             }
-            var ph = Btn("", () => app.Pot("hp"), "#3a1a1a", 13); potHp = Lbl("", 12, "#ffd0c8"); ph.Add(potHp); SizeSlot(ph); ph.style.marginLeft = 14;
-            var pm = Btn("", () => app.Pot("mp"), "#1a243a", 13); potMp = Lbl("", 12, "#c8dcff"); pm.Add(potMp); SizeSlot(pm);
-            potHp.style.unityTextAlign = potMp.style.unityTextAlign = TextAnchor.MiddleCenter;
-            skillBar.Add(ph); skillBar.Add(pm);
+            picker.Clear(); picker.style.display = DisplayStyle.Flex;
+            picker.Add(Lbl($"Chiêu cho {(PickSlot == "L" ? "chuột trái" : "chuột phải")}", 15, "#bfe8ff", true));
+            picker.Add(Lbl(Quality.Touch ? "Chạm một chiêu để đặt vào ô." : "Bấm một chiêu để đặt vào ô. Di chuột lên một chiêu rồi bấm Q, W, E, R, A, S, D, F, Z, X, C để gán phím: phím đó nạp chiêu vào ô này (chiêu quanh thân thì dùng luôn). Delete để xóa phím.", 12, "#bfb4a0"));
+            var list = new ScrollView(); list.style.marginTop = 6; picker.Add(list);
+            string cur = g.SlotSkill(PickSlot); int n = 0;
+            foreach (var s in g.MySkills)
+            {
+                if (!g.Slottable(s.Id)) continue; var id = s.Id; n++;
+                var k = g.KeyFor(id); var hk = k != null ? g.HotKeyOf(k) : null;
+                var row = Btn("", () => { g.SetSlot(PickSlot, id); SlotFlash(PickSlot); ClosePicker(); }, id == cur ? "#24425a" : "#16202a", 13); row.text = "";
+                row.style.flexDirection = FlexDirection.Row; row.style.justifyContent = Justify.SpaceBetween; row.style.marginBottom = 2;
+                row.Add(Lbl(s.Name + (Skills.SelfCast(s) ? "  ·  dùng ngay" : ""), 13, "#f6ead0"));
+                row.Add(Lbl(k == null ? "" : $"{k}{(hk != null && !Skills.SelfCast(s) ? (hk.M == "L" ? " → trái" : " → phải") : "")}", 12, "#ffd75a", true));
+                row.RegisterCallback<PointerEnterEvent>(_ => PickHover = id);
+                row.RegisterCallback<PointerLeaveEvent>(_ => { if (PickHover == id) PickHover = null; });
+                list.Add(row);
+            }
+            if (n == 0) picker.Add(Lbl("Chưa học chiêu chủ động nào. Mở bảng Võ công (K) để học.", 13, "#ff9a7a"));
         }
 
         /* ---------- Bảng theo dõi nhiệm vụ (port tracker của hud.ts) ---------- */
@@ -550,12 +522,6 @@ namespace LacKiem.Runtime
 
         static readonly Dictionary<string, string> TONE = new Dictionary<string, string>
         { ["good"] = "#8fe89a", ["bad"] = "#ff8a7a", ["info"] = "#e8dcc8", ["bot"] = "#9fd0ff", ["quest"] = "#ffd977" };
-
-        public void Line(string t, string tone, Color? col = null)
-        {
-            var l = Lbl(t, 13); l.style.color = col ?? C(TONE.TryGetValue(tone, out var h) ? h : "#e8dcc8");
-            logBox.Add(l); while (logBox.childCount > 6) logBox.RemoveAt(0);
-        }
 
         /* ---------- Lớp phủ chữ trên thế giới ---------- */
         sealed class Tag { public VisualElement El; public Label Name; public VisualElement Bar, Fill; public string LastName; }

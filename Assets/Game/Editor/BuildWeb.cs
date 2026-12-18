@@ -48,6 +48,7 @@ namespace LacKiem.EditorTools
 
             Configure();
             WebTextures.ApplyAll();
+            if (!Kits()) return false;
 
             // Xóa bản cũ: tên tệp là mã băm, không xóa thì tệp cũ bị đẩy lên cùng
             if (Directory.Exists(OUT)) Directory.Delete(OUT, true);
@@ -60,6 +61,33 @@ namespace LacKiem.EditorTools
 
             WriteHeaders();
             return Report(sum);
+        }
+
+        /// <summary>
+        /// Dựng các kit trong Resources (cây cỏ, thú, nhân vật, NPC) đồng bộ trước khi build. Các importer tự dựng kit qua
+        /// EditorApplication.delayCall; Unity chạy nền với -quit chạy -executeMethod trước khi delayCall kịp chạy, nên bản build
+        /// có thể thiếu kit hoặc mang kit cũ. In số mục trong mỗi kit; thiếu NatureKit hay HeroKit thì dừng build.
+        /// </summary>
+        public static bool Kits()
+        {
+            int nature = NatureImport.BuildNow();
+            int beasts = AnimalImport.BuildNow();
+            int hero = CharacterImport.BuildNow();
+            var actors = ActorKitImport.BuildNow();
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            // Kiểm qua đúng đường Resources mà runtime nạp
+            var nk = Resources.Load<LacKiem.Runtime.NatureKit>(LacKiem.Runtime.NatureKit.PATH);
+            var bk = Resources.Load<LacKiem.Runtime.BeastKit>(LacKiem.Runtime.BeastKit.PATH);
+            var hk = Resources.Load<LacKiem.Runtime.HeroKit>(LacKiem.Runtime.HeroKit.PATH);
+            Debug.Log($"[LacKiem] Kit trong Resources: NatureKit {nature} model (Resources.Load {(nk != null ? nk.Models.Length + " model" : "THIẾU")}), "
+                + $"BeastKit {beasts} thú (Resources.Load {(bk != null ? bk.Animals.Length + " thú" : "THIẾU")}), "
+                + $"HeroKit {(hero < 0 ? "THIẾU thân" : hero + " clip")} (Resources.Load {(hk != null && hk.Body != null ? "có" : "THIẾU")}), "
+                + string.Join(", ", actors.Select(a => $"{a.Name} {(a.Clips < 0 ? "THIẾU thân" : a.Clips + " clip")}")));
+            bool ok = nature > 0 && nk != null && nk.Models.Length > 0 && hero >= 0 && hk != null && hk.Body != null;
+            if (!ok) Debug.LogError("[LacKiem] Thiếu NatureKit hoặc HeroKit trong Resources, dừng build (cây cỏ, nhân vật sẽ không có trong bản web).");
+            if (beasts == 0) Debug.LogWarning("[LacKiem] BeastKit trống, quái thú sẽ là chấm tròn.");
+            return ok;
         }
 
         /// <summary>Cài đặt Player cho WebGL</summary>
@@ -90,6 +118,28 @@ namespace LacKiem.EditorTools
             // Texture mặc định cho WebGL: ASTC (điện thoại); máy tính không có ASTC thì trình duyệt giải nén lúc nạp
             EditorUserBuildSettings.webGLBuildSubtarget = WebGLTextureSubtarget.ASTC;
             SetCodeOptimization("DiskSizeLTO", "DiskSize");
+            // Bộ nhớ WebAssembly cho Safari iOS: bắt đầu đủ cho game (đo trên Chrome khoảng 200 MB sau khi vào map) để ít lần nới,
+            // mỗi lần nới trên iPhone phải chép cả vùng nhớ và dễ hết RAM; trần 1 GB (2 GB mặc định quá tay với tab Safari).
+            PlayerSettings.WebGL.initialMemorySize = 256;
+            PlayerSettings.WebGL.maximumMemorySize = 1024;
+            PlayerSettings.WebGL.memoryGrowthMode = WebGLMemoryGrowthMode.Geometric;
+            PlayerSettings.WebGL.geometricMemoryGrowthStep = 0.2f;
+            PlayerSettings.WebGL.memoryGeometricGrowthCap = 96;
+            KeepInstancing();
+        }
+
+        /// <summary>Giữ mọi biến thể instancing của shader (Graphics Settings → Instancing Variants = Keep All). Mặc định Strip Unused
+        /// bỏ biến thể INSTANCING_ON của shader không có vật liệu nào trong build bật instancing; NatureView tạo vật liệu
+        /// LacKiemNature lúc chạy rồi vẽ Graphics.RenderMeshInstanced, nên bản build mất cây cỏ dù Editor vẫn thấy.</summary>
+        static void KeepInstancing()
+        {
+            var gs = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset").FirstOrDefault();
+            if (gs == null) { Debug.LogWarning("[LacKiem] Không mở được GraphicsSettings để giữ biến thể instancing."); return; }
+            var so = new SerializedObject(gs);
+            var p = so.FindProperty("m_InstancingStripping");
+            if (p == null) { Debug.LogWarning("[LacKiem] GraphicsSettings không có m_InstancingStripping."); return; }
+            if (p.intValue != 2) { p.intValue = 2; so.ApplyModifiedPropertiesWithoutUndo(); AssetDatabase.SaveAssets(); }
+            Debug.Log("[LacKiem] Instancing Variants: Keep All");
         }
 
         /// <summary>Code Optimization của WebGL (UnityEditor.WebGL.UserBuildSettings nằm trong module WebGL, gọi qua reflection để

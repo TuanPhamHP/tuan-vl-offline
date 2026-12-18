@@ -37,6 +37,8 @@ namespace LacKiem.Runtime
             public string WaterA, WaterB;
             /// <summary>Độ trộn theo vân (0 là mép trơn), loang sáng tối</summary>
             public float HBlend = 0.45f, Macro = 0.16f;
+            /// <summary>Màu sương ngoài mép map (dải WorldView.SKIRT ngả dần về màu này, cũng là màu nền máy quay); null thì tự pha từ THEMES của WorldView</summary>
+            public string Haze;
 
             public Layer this[int i] => i == 0 ? Base : i == 1 ? Road : i == 2 ? Stone : Extra;
         }

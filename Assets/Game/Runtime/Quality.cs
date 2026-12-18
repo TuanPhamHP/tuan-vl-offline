@@ -14,8 +14,9 @@ namespace LacKiem.Runtime
     /// ?thap hoặc ?cao trên địa chỉ trang (bản web), -lkThap hoặc -lkCao trên dòng lệnh.
     /// Thấp: cỏ hoa rắc thêm còn 35%, núi phông thưa hơn, trần instance cây cỏ mỗi khung 12.000, tắt viền nhân vật
     /// (lượt Outline của LacKiemToon), tối đa MAX_CROWD_LOW NPC, quái 3D cùng lúc (con khác vẽ chấm tròn).
-    /// Độ phân giải: bản WebGL hạ devicePixelRatio trong template (Assets/WebGLTemplates/LacKiem), an toàn hơn
-    /// Screen.SetResolution trên trình duyệt; bản cài điện thoại thì Screen.SetResolution 75%.
+    /// Độ phân giải: bản WebGL đặt devicePixelRatio trong template (Assets/WebGLTemplates/LacKiem: tối đa 2, điện thoại tự hạ
+    /// về 1,5 khi 5 giây đầu dưới 40 khung/giây), an toàn hơn Screen.SetResolution trên trình duyệt; bản cài điện thoại thì
+    /// Screen.SetResolution 75%.
     /// Lấp lánh của boss, tinh anh giữ nguyên: chỉ một nhánh trong shader, không thêm lượt vẽ.
     /// </summary>
     public static class Quality
@@ -34,8 +35,13 @@ namespace LacKiem.Runtime
         public static int MaxCrowd3D { get; private set; } = int.MaxValue;
         /// <summary>Application.targetFrameRate: bản WebGL để -1 (trình duyệt tự nhịp theo requestAnimationFrame)</summary>
         public static int FrameRate { get; private set; } = 120;
-        /// <summary>Số điểm ảnh màn hình cho một điểm ảnh CSS (bản web) hoặc một dp (bản cài); dùng cho cỡ nút chạm</summary>
+        /// <summary>Số điểm ảnh màn hình cho một điểm ảnh CSS (bản web) hoặc một dp (bản cài); dùng cho cỡ nút chạm.
+        /// Bản WebGL đọc lại mỗi lần, vì template có thể hạ độ phân giải vẽ sau khi game đã chạy.</summary>
+#if UNITY_WEBGL && !UNITY_EDITOR
+        public static float Dpr => ReadDpr();
+#else
         public static float Dpr { get; private set; } = 1;
+#endif
 
         static bool done;
         static Dictionary<NatureTable.Decor, float> decor0;
@@ -58,7 +64,9 @@ namespace LacKiem.Runtime
             if (Has(url, "thap") || Array.IndexOf(args, "-lkThap") >= 0) Low = true;
             if (Has(url, "cao") || Array.IndexOf(args, "-lkCao") >= 0) Low = false;
             Touch = mobile;
+#if !(UNITY_WEBGL && !UNITY_EDITOR)
             Dpr = ReadDpr();
+#endif
 
             float k = Low ? DECOR_LOW : 1;
             foreach (var kv in decor0) kv.Key.Density = kv.Value * k;

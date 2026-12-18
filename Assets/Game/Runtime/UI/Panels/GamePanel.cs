@@ -30,11 +30,16 @@ namespace LacKiem.Runtime.UI
         public virtual bool CompanionFirst => false;
         /// <summary>Khung theo token mới (nền tối, viền và tiêu đề màu nhấn của phái); bảng chưa chuyển giữ khung nâu cũ.</summary>
         public virtual bool Themed => false;
+        /// <summary>Trong tờ (điện thoại): thân là khối lấp đầy chiều cao tờ, bảng tự chia cột cuộn riêng; false thì thân là vùng cuộn chung.</summary>
+        public virtual bool SheetFill => false;
 
         protected App App;
         protected PanelHost Host;
         /// <summary>Thân bảng, nằm dưới thanh tiêu đề.</summary>
         protected VisualElement Body;
+
+        /// <summary>Đang mở dạng tờ (điện thoại, màn hẹp): bảng chọn bố cục cho màn chạm</summary>
+        protected bool Sheet => Host != null && Host.Sheet;
 
         internal void Attach(App app, PanelHost host, VisualElement body) { App = app; Host = host; Body = body; }
 

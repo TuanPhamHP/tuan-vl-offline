@@ -110,6 +110,15 @@ namespace LacKiem.EditorTools
             Schedule();
         }
 
+        /// <summary>Cho BuildWeb: dựng kit đồng bộ (không qua delayCall, vì Unity chạy nền với -quit thoát trước khi delayCall chạy);
+        /// trả số model trong kit, 0 khi không có kit</summary>
+        internal static int BuildNow()
+        {
+            Build(false);
+            var kit = AssetDatabase.LoadAssetAtPath<NatureKit>(KIT);
+            return kit != null && kit.Models != null ? kit.Models.Count(m => m != null && m.Parts.Length > 0) : 0;
+        }
+
         [MenuItem("LacKiem/Cây cỏ 3D/Dựng lại NatureKit")]
         static void MenuBuild() => Build(true);
 

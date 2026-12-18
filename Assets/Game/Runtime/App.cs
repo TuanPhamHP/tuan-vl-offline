@@ -34,7 +34,8 @@ namespace LacKiem.Runtime
         double acc;
         float saveT;
         Vector2? hold; float holdT;
-        Keyboard keysOf; UnityEngine.InputSystem.Controls.KeyControl[] keys;
+        /// <summary>Phím tắt chiêu, cùng thứ tự với Game.HOTKEYS</summary>
+        static readonly Key[] HOTKEYS = { Key.Q, Key.W, Key.E, Key.R, Key.A, Key.S, Key.D, Key.F, Key.Z, Key.X, Key.C };
 
         public static double NowMs() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
@@ -150,14 +151,11 @@ namespace LacKiem.Runtime
                 Hud.Toast($"Hết thuốc {(k == "hp" ? "sinh lực" : "nội lực")}. Mua ở chỗ Dược sư trong trấn.");
         }
 
-        public void UseSkill(int i)
-        {
-            var g = G; var list = Skills.Bar(g.C.Sect, g.C.Branch); if (i < 0 || i >= list.Count || g.Dead) return;
-            UseSkillId(list[i].Id);
-        }
-
-        /// <summary>Tung một chiêu theo id: chiêu quanh thân thì dùng ngay, chiêu cần mục tiêu thì đánh con quái đang trỏ hoặc gần nhất</summary>
-        public void UseSkillId(string id)
+        /// <summary>
+        /// Tung một chiêu theo id: chiêu quanh thân thì dùng ngay; chiêu cần mục tiêu thì đánh t, không có thì con quái đang trỏ,
+        /// đang đánh hoặc gần nhất. Đánh xong thì đánh tiếp bằng chiêu ở ô chuột trái.
+        /// </summary>
+        public void UseSkillId(string id, Actor t = null)
         {
             var g = G; var s = Skills.SKILL[id]; if (s == null || g.Dead) return;
             if (s.Kind == "passive") { Hud.Toast($"{s.Name} là tâm pháp, học rồi thì tự có tác dụng."); return; }
@@ -166,13 +164,33 @@ namespace LacKiem.Runtime
             if (st == "mp") { Hud.Toast("Không đủ nội lực."); return; }
             if (st == "cd") return;
             B.Yield();
-            if (s.Kind == "buff" || s.Kind == "heal" || s.Kind == "summon" || s.Kind == "nova") { g.Use(s.Id); return; }
-            double cur = g.Order != null ? g.Order.Target : View.Hover;
-            Actor t = null;
-            foreach (var m in g.Mobs) if (m.Id == cur && m.Hp > 0) { t = m; break; }
+            if (Skills.SelfCast(s)) { g.Use(s.Id); return; }
+            double cur = View.Hover != 0 ? View.Hover : g.Order != null ? g.Order.Target : 0;
+            if (t == null) foreach (var m in g.Mobs) if (m.Id == cur && m.Hp > 0) { t = m; break; }
             if (t == null) t = g.NearestMob();
             if (t == null) { Hud.Toast("Không có mục tiêu ở gần."); return; }
-            g.Attack(t.Id, s.Id);
+            g.Attack(t.Id, s.Id, true, MainSkill());
+        }
+
+        /// <summary>Chiêu đánh lặp khi bấm quái: chiêu ở ô chuột trái, trừ chiêu quanh thân (khi đó đánh đòn thường)</summary>
+        string MainSkill() { var id = G.SlotSkill("L"); var s = id == null ? null : Skills.SKILL[id]; return s == null || Skills.SelfCast(s) ? null : id; }
+
+        /// <summary>Tung chiêu ở ô chuột ('L' | 'R') lên t (null là con quái đang trỏ, đang đánh hoặc gần nhất)</summary>
+        public void CastSlot(string m, Actor t = null)
+        {
+            var id = G.SlotSkill(m);
+            if (id == null) { Hud.Toast("Ô chuột phải đang trống. Bấm vào ô để chọn chiêu."); return; }
+            UseSkillId(id, t);
+        }
+
+        /// <summary>Phím tắt: chiêu quanh thân dùng ngay; chiêu khác nạp vào ô chuột đã gán (vo-cong.md mục 7)</summary>
+        void PressHotkey(string key)
+        {
+            var g = G; var h = g.HotKeyOf(key);
+            if (h == null) { Hud.Toast($"Phím {key} chưa gán chiêu. Bấm vào ô chuột, di chuột lên một chiêu rồi bấm {key}."); return; }
+            var s = Skills.SKILL[h.S];
+            if (Skills.SelfCast(s)) { UseSkillId(s.Id); return; }
+            if (g.SlotSkill(h.M) != s.Id) { g.SetSlot(h.M, s.Id); Hud.SlotFlash(h.M); }
         }
 
         /// <summary>Mở bảng NPC (bản demo: một bảng chung cho mọi vai)</summary>
@@ -199,15 +217,21 @@ namespace LacKiem.Runtime
             var g = G; var kb = Keyboard.current; var mouse = Mouse.current;
             if (kb != null && !Hud.Typing)
             {
-                int sx = (kb.dKey.isPressed || kb.rightArrowKey.isPressed ? 1 : 0) - (kb.aKey.isPressed || kb.leftArrowKey.isPressed ? 1 : 0);
-                int sy = (kb.sKey.isPressed || kb.downArrowKey.isPressed ? 1 : 0) - (kb.wKey.isPressed || kb.upArrowKey.isPressed ? 1 : 0);
+                // Đi bằng phím mũi tên (WASD là phím tắt chiêu theo VL2)
+                int sx = (kb.rightArrowKey.isPressed ? 1 : 0) - (kb.leftArrowKey.isPressed ? 1 : 0);
+                int sy = (kb.downArrowKey.isPressed ? 1 : 0) - (kb.upArrowKey.isPressed ? 1 : 0);
                 if (sx != 0 || sy != 0) { B.Yield(); g.Nudge(sx + sy, sy - sx); }
-                if (kb != keysOf) { keysOf = kb; keys = new[] { kb.digit1Key, kb.digit2Key, kb.digit3Key, kb.digit4Key, kb.digit5Key, kb.digit6Key }; }
-                for (int i = 0; i < keys.Length; i++) if (keys[i].wasPressedThisFrame) UseSkill(i);
-                if (kb.qKey.wasPressedThisFrame) Pot("hp");
-                if (kb.eKey.wasPressedThisFrame) Pot("mp");
-                if (kb.spaceKey.wasPressedThisFrame || kb.zKey.wasPressedThisFrame) ToggleBot();
-                if (kb.escapeKey.wasPressedThisFrame) { if (Hud.Panels != null && Hud.Panels.IsOpen) Hud.Panels.Close(); else Hud.CloseNpc(); }
+                // Phím tắt chiêu: đang mở bảng chọn chiêu và trỏ vào một chiêu thì gán phím, không thì nạp hoặc dùng chiêu
+                for (int i = 0; i < HOTKEYS.Length; i++)
+                {
+                    if (!kb[HOTKEYS[i]].wasPressedThisFrame) continue; var k = Game.HOTKEYS[i];
+                    if (Hud.PickHover != null) { g.BindKey(k, Hud.PickHover, Hud.PickSlot); Hud.RefreshPicker(); } else PressHotkey(k);
+                }
+                if ((kb.deleteKey.wasPressedThisFrame || kb.backspaceKey.wasPressedThisFrame) && Hud.PickHover != null) { var k = g.KeyFor(Hud.PickHover); if (k != null) g.UnbindKey(k); Hud.RefreshPicker(); }
+                if (kb.digit1Key.wasPressedThisFrame) Pot("hp");
+                if (kb.digit2Key.wasPressedThisFrame) Pot("mp");
+                if (kb.spaceKey.wasPressedThisFrame) ToggleBot();
+                if (kb.escapeKey.wasPressedThisFrame) { if (Hud.PickerOpen) Hud.ClosePicker(); else if (Hud.Panels != null && Hud.Panels.IsOpen) Hud.Panels.Close(); else Hud.CloseNpc(); }
                 if (kb.tabKey.wasPressedThisFrame) Cycle();
             }
             // Joystick ảo (màn cảm ứng) đi như WASD: sx sang phải, sy xuống dưới màn hình
@@ -221,7 +245,9 @@ namespace LacKiem.Runtime
             float wheel = mouse.scroll.ReadValue().y;
             if (!overUi && Mathf.Abs(wheel) > 0.01f) View.ZoomStep(wheel > 0 ? -1 : 1);
             View.Hover = overUi ? 0 : View.PickMob(g, mp)?.Id ?? 0;
-            if (mouse.leftButton.wasPressedThisFrame && !overUi) Click(mp);
+            if (mouse.leftButton.wasPressedThisFrame && !overUi) { Hud.ClosePicker(); Click(mp); }
+            // Chuột phải: tung chiêu ở ô chuột phải lên con quái dưới con trỏ (không có thì con đang đánh hoặc gần nhất)
+            if (mouse.rightButton.wasPressedThisFrame && !overUi) { Hud.ClosePicker(); B.Yield(); CastSlot("R", View.PickMob(g, mp)); }
             if (!mouse.leftButton.isPressed) hold = null;
             else if (hold != null && (holdT += dt) > 0.22f)
             {
@@ -290,7 +316,7 @@ namespace LacKiem.Runtime
         {
             var g = G;
             var m = View.PickMob(g, mp);
-            if (m != null) { B.Yield(); g.Attack(m.Id); return; }
+            if (m != null) { B.Yield(); var main = MainSkill(); g.Attack(m.Id, main, true, main); return; }
             var n = View.PickNpc(g, mp);
             if (n != null)
             {
@@ -303,8 +329,8 @@ namespace LacKiem.Runtime
             hold = mp; holdT = 0;
         }
 
-        /// <summary>Tab: chuyển mục tiêu sang con quái kế tiếp gần nhất</summary>
-        void Cycle()
+        /// <summary>Tab hoặc nút Khóa trên HUD: chuyển mục tiêu sang con quái kế tiếp gần nhất</summary>
+        public void Cycle()
         {
             var g = G; var p = g.Player; var l = new List<Actor>();
             foreach (var m in g.Mobs) if (m.Hp > 0 && Dist(m, p) < 9) l.Add(m);

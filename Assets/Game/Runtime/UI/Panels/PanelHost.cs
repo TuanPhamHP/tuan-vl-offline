@@ -9,14 +9,26 @@ using static LacKiem.Runtime.UI.Ui;
 namespace LacKiem.Runtime.UI
 {
     /// <summary>
-    /// Thanh menu dưới phải và khung bảng giữa màn hình. Mỗi lúc một bảng chính; bảng nào khai Companion thì khi màn hình rộng
-    /// từ WIDE đơn vị panel, bảng kèm hiện cạnh bên trong khung thứ hai (Túi đồ cạnh Nhân vật, giao-dien/trang-bi.md mục 2).
-    /// Bảng không khai Companion chạy như cũ: một khung, đóng bằng Esc hoặc nút Đóng.
+    /// Thanh menu dưới phải và khung bảng. Hai kiểu:
+    /// - Máy tính (chuột, màn đủ rộng): khung giữa màn hình như cũ. Mỗi lúc một bảng chính; bảng nào khai Companion thì khi
+    ///   màn hình rộng từ WIDE đơn vị panel, bảng kèm hiện cạnh bên trong khung thứ hai (Túi đồ cạnh Nhân vật, giao-dien/trang-bi.md mục 2).
+    /// - Tờ (cảm ứng, hoặc màn hẹp, thấp dưới NARROW_W × NARROW_H điểm ảnh CSS): một tờ phủ gần kín lớp HUD (lớp HUD đã chừa
+    ///   safeArea), thanh trên có tiêu đề hoặc tab và nút đóng tròn to. Mỗi lúc một bảng; bảng chính và bảng kèm gộp thành tab
+    ///   (Nhân vật | Túi đồ). Tờ dựng theo đơn vị tờ rồi phóng bằng style.scale, 1 đơn vị tờ = SHEET_PX điểm ảnh CSS, nên các bảng
+    ///   cũ giữ nguyên số đo mà chữ, nút vẫn đủ to trên điện thoại; sau mỗi lần dựng nâng cỡ chữ tối thiểu và chiều cao nút (Touchify).
     /// </summary>
     public sealed class PanelHost
     {
         /// <summary>Bề rộng màn hình (đơn vị panel) từ đó mở hai bảng cạnh nhau</summary>
         public const float WIDE = 1100;
+        /// <summary>1 đơn vị tờ bằng bao nhiêu điểm ảnh CSS (bản web) hoặc dp (bản cài): chữ 12 thành khoảng 13 px</summary>
+        public const float SHEET_PX = 1.1f;
+        /// <summary>Màn (điểm ảnh CSS) hẹp hoặc thấp hơn mức này thì mở dạng tờ cả khi dùng chuột</summary>
+        const float NARROW_W = 960, NARROW_H = 560;
+        /// <summary>Tờ không lớn quá mức này (đơn vị tờ); máy tính bảng thì căn giữa</summary>
+        const float SHEET_MAX_W = 1180, SHEET_MAX_H = 820;
+        /// <summary>Trong tờ: nút cao tối thiểu (đơn vị tờ, khoảng 44 px CSS), cỡ chữ tối thiểu, cỡ nút đóng</summary>
+        public const float TOUCH_BTN = 40; const int MIN_FONT = 12; const float CLOSE = 46;
 
         sealed class Slot
         {
@@ -31,8 +43,17 @@ namespace LacKiem.Runtime.UI
 
         readonly App app;
         readonly VisualElement layer, menu, deck;
-        readonly Slot main, side;
+        readonly Slot main, side, sheet;
         readonly Slot[] slots;
+        /// <summary>Tờ: lớp phóng (style.scale), hàng tab, hai kiểu thân (cuộn chung, hoặc bảng tự chia cột cuộn riêng)</summary>
+        readonly VisualElement sheetRoot, sheetTabs, sheetFill;
+        readonly ScrollView sheetScroll;
+        /// <summary>Hai bảng trong tờ gộp tab (bảng chính và bảng kèm theo thứ tự hiện); null là tờ một bảng</summary>
+        GamePanel tabA, tabB;
+        float zoom = -1, fitW, fitH;
+
+        /// <summary>Đang mở bảng dạng tờ (điện thoại, màn hẹp); bảng đọc để chọn bố cục</summary>
+        public bool Sheet { get; private set; }
         readonly List<GamePanel> panels = new List<GamePanel>();
         readonly Dictionary<string, Button> menuBtn = new Dictionary<string, Button>();
         /// <summary>Người chơi đã đóng bảng kèm: không tự mở lại tới lần mở bảng chính sau</summary>
@@ -52,8 +73,55 @@ namespace LacKiem.Runtime.UI
             deck.style.paddingTop = 110; deck.style.paddingBottom = 150;
             layer.Add(deck);
 
-            main = MakeSlot(Close, "Đóng [Esc]"); side = MakeSlot(CloseSide, "Đóng"); slots = new[] { main, side };
+            main = MakeSlot(Close, "Đóng [Esc]"); side = MakeSlot(CloseSide, "Đóng");
             deck.Add(main.Frame);
+
+            // Tờ phủ lớp HUD: nền tối mờ phía sau, khung căn giữa (chỉ chạm tới trần SHEET_MAX trên máy tính bảng)
+            sheetRoot = new VisualElement { pickingMode = PickingMode.Position }; Abs(sheetRoot, 0, 0);
+            sheetRoot.style.transformOrigin = new TransformOrigin(0, 0, 0);
+            sheetRoot.style.backgroundColor = C("#000000", 0.55f);
+            sheetRoot.style.alignItems = Align.Center; sheetRoot.style.justifyContent = Justify.Center;
+            sheetRoot.style.display = DisplayStyle.None;
+            layer.Add(sheetRoot);
+            sheet = MakeSheet(out sheetTabs, out sheetScroll, out sheetFill);
+            sheetRoot.Add(sheet.Frame);
+            slots = new[] { main, side, sheet };
+            Sheet = Quality.Touch;
+        }
+
+        /// <summary>Khung tờ: thanh trên (tiêu đề hoặc tab, nút đóng tròn), thân cuộn chung hoặc thân lấp đầy</summary>
+        Slot MakeSheet(out VisualElement tabs, out ScrollView scroll, out VisualElement fill)
+        {
+            var s = new Slot();
+            var f = Box(10, "#120d0a", 0.97f); f.pickingMode = PickingMode.Position;
+            f.style.width = Length.Percent(100); f.style.height = Length.Percent(100);
+            f.style.maxWidth = SHEET_MAX_W; f.style.maxHeight = SHEET_MAX_H;
+            f.style.paddingTop = 6; f.style.paddingBottom = 8;
+            s.Corners = new VisualElement { pickingMode = PickingMode.Ignore }; Abs(s.Corners, 0, 0, 0, 0);
+            f.Add(s.Corners);
+            var bar = Row(); bar.style.height = CLOSE + 4; bar.style.flexShrink = 0; bar.style.marginBottom = 6;
+            bar.style.borderBottomWidth = 1; bar.style.borderBottomColor = C("#ffffff", 0.08f);
+            s.Title = Lbl("", 20, "#ffe6a8", true); s.Title.style.marginRight = 14; s.Title.style.flexShrink = 0; bar.Add(s.Title);
+            tabs = Row(); tabs.style.flexGrow = 1; tabs.style.flexShrink = 1; tabs.style.alignSelf = Align.Stretch; tabs.style.alignItems = Align.FlexEnd;
+            bar.Add(tabs);
+            s.Close = Btn("×", Close, "#2a1a14", 28);
+            s.Close.style.width = s.Close.style.height = CLOSE; s.Close.style.flexShrink = 0;
+            s.Close.style.paddingLeft = s.Close.style.paddingRight = s.Close.style.paddingTop = s.Close.style.paddingBottom = 0;
+            s.Close.style.marginLeft = 8; s.Close.style.marginRight = 0;
+            bar.Add(s.Close);
+            f.Add(bar);
+            scroll = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
+            scroll.style.flexGrow = 1; scroll.style.flexShrink = 1; FixScroll(scroll);
+            scroll.verticalScroller.style.width = 8;
+            f.Add(scroll);
+            // Thân lấp đầy: bảng tự chia cột, mỗi cột cuộn riêng (Túi đồ, Nhân vật); minHeight 0 để co theo tờ
+            fill = new VisualElement { pickingMode = PickingMode.Ignore };
+            fill.style.flexGrow = 1; fill.style.flexShrink = 1; fill.style.minHeight = 0; fill.style.overflow = Overflow.Hidden;
+            fill.style.display = DisplayStyle.None;
+            f.Add(fill);
+            s.Body = scroll;
+            s.Frame = f;
+            return s;
         }
 
         Slot MakeSlot(Action close, string closeText)
@@ -77,8 +145,15 @@ namespace LacKiem.Runtime.UI
             return s;
         }
 
-        public bool IsOpen => main.P != null;
-        public string OpenId => main.P?.Id;
+        public bool IsOpen => main.P != null || sheet.P != null;
+
+        /// <summary>Ẩn, hiện thanh menu chữ (HUD mới dùng hàng icon tròn ở góc trên phải; phím tắt vẫn chạy)</summary>
+        public void ShowMenu(bool on) => menu.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
+        /// <summary>Bảng id đang hiện (chính, kèm hoặc trong tờ), để HUD sáng icon tương ứng</summary>
+        public bool Shown(string id) => main.P?.Id == id || side.P?.Id == id || sheet.P?.Id == id;
+        /// <summary>Tên phím tắt của bảng; null nếu không có</summary>
+        public string KeyOf(string id) { var p = panels.Find(x => x.Id == id); return p?.Hotkey != null ? KeyName(p.Hotkey.Value) : null; }
+        public string OpenId => (sheet.P ?? main.P)?.Id;
 
         public void Add(GamePanel p)
         {
@@ -89,28 +164,127 @@ namespace LacKiem.Runtime.UI
             menuBtn[p.Id] = b; menu.Add(b);
         }
 
-        /// <summary>Bấm nút hoặc phím của bảng đang hiện (chính hay kèm) thì đóng cả hai</summary>
-        public void Toggle(string id) { if (main.P?.Id == id || side.P?.Id == id) Close(); else Open(id); }
+        /// <summary>Bấm nút hoặc phím của bảng đang hiện (chính hay kèm) thì đóng cả hai; trong tờ, bảng ở tab khác thì chuyển tab</summary>
+        public void Toggle(string id)
+        {
+            if (Sheet ? sheet.P?.Id == id : main.P?.Id == id || side.P?.Id == id) Close(); else Open(id);
+        }
 
         public void Open(string id)
         {
             var p = panels.Find(x => x.Id == id);
             if (p == null || app.G == null) return;
+            Fit();
+            if (Sheet) { OpenSheet(p); return; }
+            Hide(sheet);
             Hide(side);
             if (main.P != null && main.P != p) Hide(main);
             sideOff = false;
             bool again = main.P == p;
             Show(main, p);
-            if (again) { p.OnOpen(app.G); main.Body.Clear(); p.Render(app.G); }
+            if (again) { p.OnOpen(app.G); Draw(main, app.G); }
             SyncSide();
             Highlight();
         }
 
         public void Close()
         {
-            if (main.P == null) return;
-            Hide(side); Hide(main);
+            if (!IsOpen) return;
+            Hide(side); Hide(main); Hide(sheet);
             Highlight();
+        }
+
+        /* ---------- Tờ ---------- */
+
+        /// <summary>Mở bảng trong tờ. Bảng đang thuộc nhóm tab thì chỉ chuyển tab; bảng có Companion thì gộp hai bảng thành tab.</summary>
+        void OpenSheet(GamePanel p)
+        {
+            Hide(side); Hide(main);
+            if (p != tabA && p != tabB)
+            {
+                var cp = p.Companion != null ? panels.Find(x => x.Id == p.Companion) : null;
+                if (cp == p) cp = null;
+                if (cp == null) { tabA = p; tabB = null; }
+                else if (p.CompanionFirst) { tabA = cp; tabB = p; }
+                else { tabA = p; tabB = cp; }
+            }
+            bool again = sheet.P == p;
+            sheetRoot.style.display = DisplayStyle.Flex;
+            Show(sheet, p);
+            if (again) { p.OnOpen(app.G); Draw(sheet, app.G); }
+            SheetTabs();
+            Highlight();
+        }
+
+        /// <summary>Hàng tab trên thanh tờ (chỉ khi gộp hai bảng); tab đang mở màu nhấn, gạch dưới</summary>
+        void SheetTabs()
+        {
+            sheetTabs.Clear();
+            bool two = tabB != null;
+            sheet.Title.style.display = two ? DisplayStyle.None : DisplayStyle.Flex;
+            if (!two) return;
+            var g = app.G; var ac = Theme.Of(g?.C.Sect).Ac;
+            foreach (var t in new[] { tabA, tabB })
+            {
+                var tp = t; bool on = sheet.P == t;
+                var b = new Button(() => { if (sheet.P != tp) { Show(sheet, tp); SheetTabs(); Highlight(); } }) { text = t.Title };
+                b.style.fontSize = 18; b.style.color = on ? Theme.Col(ac) : C("#a89c88");
+                if (on && Bold != null) b.style.unityFontDefinition = UnityEngine.UIElements.FontDefinition.FromSDFFont(Bold);
+                b.style.backgroundColor = on ? Theme.Col(ac, 0.10f) : Color.clear;
+                b.style.height = CLOSE; b.style.minWidth = 120; b.style.paddingLeft = b.style.paddingRight = 18;
+                b.style.marginLeft = 0; b.style.marginRight = 4; b.style.marginTop = b.style.marginBottom = 0;
+                b.style.borderLeftWidth = b.style.borderRightWidth = b.style.borderTopWidth = 0;
+                b.style.borderBottomWidth = 3; b.style.borderBottomColor = on ? Theme.Col(ac) : Color.clear;
+                Radius(b, 0); b.style.borderTopLeftRadius = b.style.borderTopRightRadius = 4;
+                sheetTabs.Add(b);
+            }
+        }
+
+        /// <summary>
+        /// Chọn kiểu khung theo màn và đặt cỡ lớp tờ: đơn vị panel cho 1 px CSS = Dpr × (đơn vị panel / điểm ảnh màn hình),
+        /// như cỡ nút chạm của Hud. Gọi lúc mở bảng và mỗi khung khi đang mở; chỉ ghi style khi đổi, không cấp phát.
+        /// </summary>
+        void Fit()
+        {
+            var pnl = layer.panel; if (pnl == null) return;
+            float lw = layer.resolvedStyle.width, lh = layer.resolvedStyle.height;
+            if (float.IsNaN(lw) || float.IsNaN(lh) || lw <= 0 || lh <= 0) return;
+            var a = RuntimePanelUtils.ScreenToPanel(pnl, Vector2.zero);
+            var b = RuntimePanelUtils.ScreenToPanel(pnl, new Vector2(Screen.width, Screen.height));
+            float ky = Mathf.Abs(b.y - a.y) / Mathf.Max(1, Screen.height);
+            float css = Mathf.Max(0.05f, Quality.Dpr * ky);
+            bool want = Quality.Touch || lw / css < NARROW_W || lh / css < NARROW_H;
+            float z = css * SHEET_PX;
+            if (Mathf.Abs(z - zoom) > 1e-4f || Mathf.Abs(lw - fitW) > 0.5f || Mathf.Abs(lh - fitH) > 0.5f)
+            {
+                zoom = z; fitW = lw; fitH = lh;
+                sheetRoot.style.width = lw / z; sheetRoot.style.height = lh / z;
+                sheetRoot.style.scale = new Scale(new Vector3(z, z, 1));
+            }
+            if (want == Sheet) return;
+            // Đổi kiểu khung khi đang mở (xoay máy, bật cảm ứng): đóng rồi mở lại đúng bảng đó theo kiểu mới
+            var cur = sheet.P ?? main.P;
+            Sheet = want;
+            if (cur == null) return;
+            Hide(side); Hide(main); Hide(sheet);
+            Open(cur.Id);
+        }
+
+        /// <summary>
+        /// Sau mỗi lần dựng bảng trong tờ: chữ nhỏ hơn MIN_FONT nâng lên MIN_FONT, nút không đặt cỡ cố định thì cao tối thiểu TOUCH_BTN.
+        /// Duyệt cây bằng chỉ số, không cấp phát.
+        /// </summary>
+        static void Touchify(VisualElement e)
+        {
+            if (e is TextElement t)
+            {
+                var fs = t.style.fontSize;
+                if (fs.keyword == StyleKeyword.Undefined && fs.value.unit == LengthUnit.Pixel && fs.value.value < MIN_FONT) t.style.fontSize = MIN_FONT;
+            }
+            if (e is Button bt && bt.style.height.keyword == StyleKeyword.Null && bt.style.minHeight.keyword == StyleKeyword.Null)
+                bt.style.minHeight = TOUCH_BTN;
+            var h = e.hierarchy;
+            for (int i = 0; i < h.childCount; i++) Touchify(h[i]);
         }
 
         void CloseSide() { Hide(side); sideOff = true; Highlight(); }
@@ -118,19 +292,43 @@ namespace LacKiem.Runtime.UI
         void Show(Slot s, GamePanel p)
         {
             var g = app.G;
-            if (s.P != p) { s.P?.OnClose(); s.P = p; s.Body.Clear(); p.Attach(app, this, s.Body); p.OnOpen(g); }
-            s.Title.text = p.Title; s.Frame.style.width = p.Width;
-            s.Frame.style.flexShrink = p.MinWidth > 0 ? 1 : 0;
-            if (p.MinWidth > 0) s.Frame.style.minWidth = p.MinWidth; else s.Frame.style.minWidth = StyleKeyword.Auto;
+            if (s.P != p)
+            {
+                s.P?.OnClose(); s.Body.Clear(); s.P = p;
+                if (s == sheet)
+                {
+                    // Bảng tự chia cột cuộn riêng thì dùng thân lấp đầy, còn lại thân cuộn chung
+                    s.Body = p.SheetFill ? sheetFill : (VisualElement)sheetScroll;
+                    sheetFill.style.display = p.SheetFill ? DisplayStyle.Flex : DisplayStyle.None;
+                    sheetScroll.style.display = p.SheetFill ? DisplayStyle.None : DisplayStyle.Flex;
+                    sheetScroll.scrollOffset = Vector2.zero;
+                }
+                s.Body.Clear(); p.Attach(app, this, s.Body); p.OnOpen(g);
+            }
+            s.Title.text = p.Title;
+            if (s != sheet)
+            {
+                s.Frame.style.width = p.Width;
+                s.Frame.style.flexShrink = p.MinWidth > 0 ? 1 : 0;
+                if (p.MinWidth > 0) s.Frame.style.minWidth = p.MinWidth; else s.Frame.style.minWidth = StyleKeyword.Auto;
+            }
             s.Frame.style.display = DisplayStyle.Flex;
-            Paint(s, p, g);
-            s.Body.Clear(); p.Render(g); s.Rev = g.Rev;
+            Draw(s, g);
+        }
+
+        /// <summary>Tô khung, dựng lại thân bảng; trong tờ thì nâng cỡ chữ, nút cho màn chạm</summary>
+        void Draw(Slot s, Game g)
+        {
+            Paint(s, s.P, g);
+            s.Body.Clear(); s.P.Render(g); s.Rev = g.Rev;
+            if (s == sheet) Touchify(s.Body);
         }
 
         void Hide(Slot s)
         {
             if (s.P == null) return;
             s.P.OnClose(); s.P = null; s.Painted = null; s.Body.Clear(); s.Frame.style.display = DisplayStyle.None;
+            if (s == sheet) { sheetRoot.style.display = DisplayStyle.None; tabA = tabB = null; sheetTabs.Clear(); }
         }
 
         /// <summary>Khung theo token (nền --bg0, viền và tiêu đề --ac của phái, bốn góc) hoặc khung nâu cũ</summary>
@@ -161,6 +359,7 @@ namespace LacKiem.Runtime.UI
                 s.Close.style.backgroundColor = C("#2a1a14", 0.92f); s.Close.style.color = C("#f6ead0");
                 Border(s.Close, "#c9a24a", 0.7f); Radius(s.Close, 5);
             }
+            if (s == sheet) { Radius(s.Close, CLOSE / 2); s.Title.style.fontSize = 22; }
         }
 
         /// <summary>Mở hay ẩn bảng kèm theo bề rộng màn hình</summary>
@@ -184,7 +383,7 @@ namespace LacKiem.Runtime.UI
         void Highlight()
         {
             foreach (var kv in menuBtn)
-                kv.Value.style.backgroundColor = C(kv.Key == main.P?.Id || kv.Key == side.P?.Id ? "#5a4020" : "#24201a", 0.92f);
+                kv.Value.style.backgroundColor = C(kv.Key == main.P?.Id || kv.Key == side.P?.Id || kv.Key == sheet.P?.Id ? "#5a4020" : "#24201a", 0.92f);
         }
 
         /// <summary>Vẽ lại các bảng đang hiện ngay (sau một lệnh không đổi g.Rev, hoặc lệnh đổi đồ giữa túi và người).</summary>
@@ -192,7 +391,7 @@ namespace LacKiem.Runtime.UI
         {
             var g = app.G; if (g == null) return;
             foreach (var s in slots)
-                if (s.P != null) { Paint(s, s.P, g); s.Body.Clear(); s.P.Render(g); s.Rev = g.Rev; }
+                if (s.P != null) Draw(s, g);
         }
 
         /// <summary>Gọi mỗi khung: phím tắt, bảng kèm theo bề rộng màn hình, vẽ lại khi g.Rev đổi.</summary>
@@ -202,12 +401,13 @@ namespace LacKiem.Runtime.UI
             if (kb != null && !typing)
                 foreach (var p in panels)
                     if (p.Hotkey != null && kb[p.Hotkey.Value].wasPressedThisFrame) { Toggle(p.Id); break; }
-            if (main.P == null || g == null) return;
-            SyncSide();
+            if (!IsOpen || g == null) return;
+            Fit();
+            if (!Sheet) SyncSide();
             foreach (var s in slots)
             {
                 if (s.P == null) continue;
-                if (s.P.RenderOnRev && g.Rev != s.Rev) { Paint(s, s.P, g); s.Body.Clear(); s.P.Render(g); s.Rev = g.Rev; }
+                if (s.P.RenderOnRev && g.Rev != s.Rev) Draw(s, g);
                 s.P.Frame(g);
             }
         }

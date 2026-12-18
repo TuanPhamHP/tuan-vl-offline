@@ -172,6 +172,15 @@ namespace LacKiem.EditorTools
             Schedule();
         }
 
+        /// <summary>Cho BuildWeb: nhập, dựng kit đồng bộ (không qua delayCall); trả số clip, -1 khi kit không có thân</summary>
+        internal static int BuildNow()
+        {
+            Ensure();
+            BuildKit(false);
+            var kit = AssetDatabase.LoadAssetAtPath<HeroKit>(KIT);
+            return kit != null && kit.Body != null ? kit.Clips.Length : -1;
+        }
+
         [MenuItem("LacKiem/Nhân vật 3D/Nhập lại và dựng HeroKit")]
         static void Menu()
         {

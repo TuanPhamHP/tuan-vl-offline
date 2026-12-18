@@ -79,6 +79,17 @@ namespace LacKiem.EditorTools
             Schedule();
         }
 
+        /// <summary>Cho BuildWeb: dựng các bộ đồng bộ (không qua delayCall); trả tên bộ và số clip (-1 khi bộ không có thân)</summary>
+        internal static (string Name, int Clips)[] BuildNow()
+        {
+            BuildAll(false);
+            return KITS.Select(k =>
+            {
+                var kit = AssetDatabase.LoadAssetAtPath<HeroKit>(k.Kit);
+                return (Path.GetFileNameWithoutExtension(k.Kit), kit != null && kit.Body != null ? kit.Clips.Length : -1);
+            }).ToArray();
+        }
+
         [MenuItem("LacKiem/Nhân vật 3D/Dựng lại bộ NPC, quái (ActorKit)")]
         static void Menu() => BuildAll(true);
 
