@@ -36,7 +36,13 @@ namespace LacKiem.Runtime
             try
             {
                 File.WriteAllText(tmp, SaveFile.Serialize(c));
-                if (File.Exists(p)) File.Replace(tmp, p, null); else File.Move(tmp, p);
+                if (!File.Exists(p)) File.Move(tmp, p);
+                else
+                {
+                    // File.Replace không có trên mọi nền (hệ file Emscripten của bản WebGL); hỏng thì chép đè rồi xóa file tạm
+                    try { File.Replace(tmp, p, null); }
+                    catch (Exception) { File.Copy(tmp, p, true); File.Delete(tmp); }
+                }
                 return true;
             }
             catch (Exception e) { Debug.LogWarning($"[LacKiem] Không ghi được save {p}: {e.Message}"); return false; }

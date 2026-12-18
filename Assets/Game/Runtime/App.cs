@@ -55,13 +55,22 @@ namespace LacKiem.Runtime
 
         void Start() => Begin();
 
-        /// <summary>Nạp save ô 0; không có thì tạo Tân Thủ mới</summary>
+        /// <summary>Nạp save ô 0; không có thì mở màn tạo nhân vật (soi tự động bằng DevShot thì tạo ngay Tân Thủ mặc định)</summary>
         void Begin()
         {
+            var c = SaveStore.Load(Slot, NowMs());
+            if (c != null) { Enter(c, false); return; }
+            if (GetComponent<DevShot>() != null) { Create("Thiếu hiệp", "nam"); return; }
+            NewCharScreen.Show(transform, Create);
+        }
+
+        void Create(string name, string gender) =>
+            Enter(Chars.NewChar(name, new NewLook { Species = "cao", Gender = gender }, BotConfig.DefaultBot(), NowMs()), true);
+
+        /// <summary>Dựng Game, auto, thế giới, HUD cho nhân vật c rồi chạy</summary>
+        void Enter(CharT c, bool fresh)
+        {
             var now = NowMs();
-            var c = SaveStore.Load(Slot, now);
-            bool fresh = c == null;
-            if (fresh) c = Chars.NewChar("Thiếu hiệp", new NewLook { Species = "cao" }, BotConfig.DefaultBot(), now);
             int seed = (int)(DateTime.UtcNow.Ticks % 1000000000L);
             G = new Game(c, seed);
             B = new BotT(G);

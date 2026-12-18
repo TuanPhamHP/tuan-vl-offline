@@ -64,14 +64,25 @@ namespace LacKiem.Runtime
         /// <summary>Xương bàn tay phải (binh khí bay bám theo); null khi model chưa Humanoid</summary>
         public Transform RightHand => body.RightHand;
 
-        /// <summary>Dựng nhân vật từ HeroKit trong Resources; không có bộ tài nguyên hay shader thì trả null</summary>
-        public static Hero3D Create(Transform parent)
+        /// <summary>Bộ tài nguyên và kiểu tóc theo Char.Gender: nữ dùng ActorKit_Nu tóc dài, thiếu bộ nữ thì về HeroKit; nam dùng HeroKit, tóc của bộ</summary>
+        public static (HeroKit Kit, string Hair) KitFor(string gender)
         {
-            var kit = Resources.Load<HeroKit>(HeroKit.PATH);
+            if (gender == "nu")
+            {
+                var f = Resources.Load<HeroKit>(Crowd3D.KIT_NU);
+                if (f != null && f.Body != null) return (f, "Hair_Long");
+            }
+            return (Resources.Load<HeroKit>(HeroKit.PATH), null);
+        }
+
+        /// <summary>Dựng nhân vật theo giới tính (KitFor); không có bộ tài nguyên hay shader thì trả null</summary>
+        public static Hero3D Create(Transform parent, string gender = null)
+        {
+            var (kit, hair) = KitFor(gender);
             if (kit == null || kit.Body == null) return null;
             var go = new GameObject("Hero3D");
             go.transform.SetParent(parent, false);
-            var b = Humanoid3D.Build(go, kit, null, HEIGHT_UP, "nhân vật chính");
+            var b = Humanoid3D.Build(go, kit, hair, HEIGHT_UP, "nhân vật chính");
             if (b == null) { Destroy(go); return null; }
             var h = go.AddComponent<Hero3D>();
             h.body = b;

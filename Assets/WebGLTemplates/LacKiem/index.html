@@ -96,6 +96,9 @@
         productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
         productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
         devicePixelRatio: window.lkDpr,
+        // Ghi file trong Application.persistentDataPath (save) xuống IndexedDB ngay khi ghi; Unity 6 mặc định không tự ghi,
+        // thiếu dòng này thì tải lại trang là mất save
+        autoSyncPersistentDataPath: true,
         // Thay hộp alert mặc định của Unity; trả true để loader không alert nữa
         errorHandler: function (msg, file, line) { lkLoi(msg, file, line); return true; },
         // Tên tệp là mã băm (BuildWeb bật Name Files As Hashes): tệp đã lưu đệm dùng thẳng, không hỏi lại máy chủ

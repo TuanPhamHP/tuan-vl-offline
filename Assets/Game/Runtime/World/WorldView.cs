@@ -98,7 +98,7 @@ namespace LacKiem.Runtime
         {
             get
             {
-                if (!portraitTried) { portraitTried = true; portrait = Portrait3D.Create(transform); }
+                if (!portraitTried) { portraitTried = true; portrait = Portrait3D.Create(transform, app.G.C.Gender); }
                 return portrait;
             }
         }
@@ -116,7 +116,7 @@ namespace LacKiem.Runtime
             SetupCamera();
             dyn = new GameObject("Dyn").transform; dyn.SetParent(transform, false);
             dots = new Pool(dyn, Shapes.Dot); rings = new Pool(dyn, Shapes.Ring);
-            hero = Hero3D.Create(transform);
+            hero = Hero3D.Create(transform, a.G.C.Gender);
             weapon = hero != null ? FlyingWeapon.Create(transform, hero) : null;
             crowd = Crowd3D.Create(transform);
             nature = NatureView.Create();

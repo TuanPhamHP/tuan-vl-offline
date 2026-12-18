@@ -47,15 +47,15 @@ namespace LacKiem.Runtime
         float now;
 
         /// <summary>Dựng chân dung; thiếu HeroKit hay shader thì trả null (bảng giữ bóng người vẽ tay)</summary>
-        public static Portrait3D Create(Transform parent)
+        public static Portrait3D Create(Transform parent, string gender = null)
         {
-            var kit = Resources.Load<HeroKit>(HeroKit.PATH);
+            var (kit, hair) = Hero3D.KitFor(gender);
             if (kit == null || kit.Body == null) return null;
             var go = new GameObject("Portrait3D");
             go.transform.SetParent(parent, false);
             go.transform.SetPositionAndRotation(ORIGIN, Quaternion.identity);
             var bgo = new GameObject("than"); bgo.transform.SetParent(go.transform, false);
-            var b = Humanoid3D.Build(bgo, kit, null, Hero3D.HEIGHT_UP, "chân dung");
+            var b = Humanoid3D.Build(bgo, kit, hair, Hero3D.HEIGHT_UP, "chân dung");
             if (b == null) { Destroy(go); return null; }
             var p = go.AddComponent<Portrait3D>();
             p.body = b;
