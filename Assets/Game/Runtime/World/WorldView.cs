@@ -76,6 +76,16 @@ namespace LacKiem.Runtime
         public static bool Npc3D = true, Mob3D = true;
         /// <summary>NPC, quái hình người 3D; null khi không có bộ tài nguyên</summary>
         Crowd3D crowd;
+        Portrait3D portrait; bool portraitTried;
+        /// <summary>Chân dung 3D cho bảng Nhân vật, dựng lần đầu khi cần; null khi không có HeroKit</summary>
+        public Portrait3D Portrait
+        {
+            get
+            {
+                if (!portraitTried) { portraitTried = true; portrait = Portrait3D.Create(transform); }
+                return portrait;
+            }
+        }
 
         /// <summary>Độ cao đặt nhãn tên, thanh máu của quái (đơn vị Unity trên mặt đất): theo model 3D nếu đang hiện, không thì theo chấm tròn</summary>
         public float MobHeadZ(Actor m) => crowd != null && crowd.MobHead(m.Id, out var z) ? z : 0.9f * SizeOf(m) + 0.08f;
@@ -105,6 +115,8 @@ namespace LacKiem.Runtime
             Cam.transform.rotation = Quaternion.identity;
             // Vật 3D nằm ở z dương tới Iso.DEPTH0 (xem Iso.Depth), sprite và mesh phẳng ở z = 0
             Cam.nearClipPlane = 0.1f; Cam.farClipPlane = Iso.DEPTH0 + 60;
+            // Chân dung 3D có máy quay riêng
+            Cam.cullingMask &= ~(1 << Portrait3D.LAYER);
         }
 
         public void ZoomStep(int d) => zoomI = Mathf.Clamp(zoomI + d, 0, ZOOMS.Length - 1);

@@ -28,6 +28,12 @@ namespace LacKiem.Runtime.UI
         static readonly string[] LEFT = { "weapon", "helm", "armor" }, RIGHT = { "boots", "pendant", "ring" };
 
         string sel;
+        /// <summary>Chân dung 3D (WorldView dựng một lần); null khi không có HeroKit thì vẽ bóng người</summary>
+        Portrait3D Pv => App != null && App.View != null ? App.View.Portrait : null;
+
+        public override void OnOpen(Game g) { base.OnOpen(g); Pv?.Show(true); }
+        public override void OnClose() => Pv?.Show(false);
+        public override void Frame(Game g) => Pv?.Draw(g, Time.unscaledDeltaTime);
 
         public override void Render(Game g)
         {
@@ -136,10 +142,11 @@ namespace LacKiem.Runtime.UI
         }
 
         /// <summary>
-        /// Khung chân dung: chưa có model 3D để chụp chân dung, nên vẽ bóng dáng người đơn giản bằng Painter2D màu nền vùng của phái,
-        /// quầng màu nhấn theo --aura, tên và phái, ghi chú chờ chân dung thật.
+        /// Khung chân dung: chính nhân vật 3D (Portrait3D vẽ vào RenderTexture) trên quầng màu nhấn theo --aura, vòng sáng dưới chân,
+        /// tên và phái ở trên. Kéo ngang trong khung để xoay; thả ra giữ nguyên góc, mở lại bảng thì về góc 3/4.
+        /// Không có HeroKit thì vẽ bóng dáng người bằng Painter2D như cũ.
         /// </summary>
-        static VisualElement Portrait(LacKiem.Sim.Char c, SectDef sd, Theme.Tone tone)
+        VisualElement Portrait(LacKiem.Sim.Char c, SectDef sd, Theme.Tone tone)
         {
             var f = GearUi.El(); f.style.flexGrow = 1; f.style.flexShrink = 1; f.style.marginLeft = f.style.marginRight = 10;
             f.style.height = 3 * (SLOT + 24) - 8; GearUi.Bg(f, Theme.BG1, 0.9f); GearUi.Bd(f, Theme.Col(Theme.LINE)); Radius(f, 3);
@@ -149,16 +156,33 @@ namespace LacKiem.Runtime.UI
             Abs(glow); glow.style.left = glow.style.right = Length.Percent(8); glow.style.top = Length.Percent(12); glow.style.bottom = Length.Percent(6);
             f.Add(glow);
 
-            var fig = GearUi.El(); Abs(fig, 0, 0, 0, 0);
+            var pv = Pv;
+            var fig = GearUi.El(); Abs(fig, 0, 0, 0, 0); fig.pickingMode = PickingMode.Ignore;
             Color body = Theme.Col(tone.Acd, 0.95f), line = Theme.Col(tone.Ac, 0.4f), ground = Theme.Col(tone.Ac, 0.3f);
-            fig.generateVisualContent += ctx => DrawFigure(ctx.painter2D, fig.contentRect, body, line, ground);
+            if (pv != null) fig.generateVisualContent += ctx => DrawGround(ctx.painter2D, fig.contentRect, ground);
+            else fig.generateVisualContent += ctx => DrawFigure(ctx.painter2D, fig.contentRect, body, line, ground);
             fig.RegisterCallback<GeometryChangedEvent>(_ => fig.MarkDirtyRepaint());
             f.Add(fig);
+            if (pv != null)
+            {
+                // Ảnh từ máy quay chân dung, giữ tỉ lệ; bấm xuống thì Portrait3D tự theo con trỏ tới khi thả
+                var img = new Image { image = pv.Rt, scaleMode = ScaleMode.ScaleToFit };
+                Abs(img, 0, 0, 0, 0);
+                img.RegisterCallback<PointerDownEvent>(e => { if (e.button == 0) { pv.Grab(); e.StopPropagation(); } });
+                f.Add(img);
+            }
 
             var nm = Lbl(c.Name, 15, Theme.TX1, true); nm.style.unityTextAlign = TextAnchor.MiddleCenter; Abs(nm, 4, 8, 4, null); f.Add(nm);
             var sn = Lbl(sd?.Name ?? c.Sect, 11, tone.Ac); sn.style.unityTextAlign = TextAnchor.MiddleCenter; Abs(sn, 4, 28, 4, null); f.Add(sn);
-            var note = Lbl("Chân dung chờ model 3D", 10, Theme.TX4); note.style.unityTextAlign = TextAnchor.MiddleCenter; Abs(note, 4, null, 4, 6); f.Add(note);
             return f;
+        }
+
+        /// <summary>Vòng sáng dưới chân nhân vật 3D (chân ở khoảng 94% chiều cao khung của Portrait3D)</summary>
+        static void DrawGround(Painter2D p, Rect r, Color ground)
+        {
+            float w = r.width, h = r.height; if (w < 10 || h < 10) return;
+            p.strokeColor = ground; p.lineWidth = 1.5f;
+            Poly(p, Ellipse(w / 2, 0.935f * h, Mathf.Min(w * 0.36f, 0.3f * h), 0.05f * h, 40)); p.Stroke();
         }
 
         /// <summary>Bóng dáng người đứng: đầu tròn, vai, tay, hai chân; vòng sáng dưới chân</summary>
