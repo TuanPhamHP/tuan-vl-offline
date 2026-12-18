@@ -63,7 +63,14 @@ unity build . --target StandaloneWindows64     # build (target cuối cùng chư
 
 Chạy test và build bằng CLI khi Editor đang mở cùng project có thể đụng khóa project; đóng Editor (`unity close .`) hoặc dùng `unity recompile` khi chỉ cần biết code có biên dịch không. Xem đủ tham số bằng `unity <lệnh> --help`.
 
-**Sim headless (đề xuất, chưa dựng):** lớp lõi không tham chiếu UnityEngine (quy tắc 1) nên biên dịch được bằng `dotnet`. Dựng `Tools/Sim/Sim.csproj` (ngoài `Assets/`) gộp các file `.cs` của lõi bằng `<Compile Include=…>`, rồi chạy:
+**Lõi ngoài Unity** (dựng 18/12/2026): lớp lõi không tham chiếu UnityEngine (quy tắc 1) nên biên dịch được bằng `dotnet`. `Tools/Core/Core.csproj` gộp `Assets/Game/Core/**/*.cs` với đúng giới hạn của Unity (netstandard2.1, C# 9); `Tools/Tests` chạy cùng tệp test EditMode bằng NUnit; `Tools/Sim` là sim. Quy ước port lõi ở `docs/port/quy-uoc-port.md`.
+
+```bash
+dotnet build Tools/Core                                      # lõi biên dịch được ở đây thì Unity biên dịch được
+dotnet test Tools/Tests                                      # test EditMode, không cần mở Editor
+```
+
+Sim:
 
 ```bash
 dotnet run -c Release --project Tools/Sim -- 64              # 5 phái song song, 64 giờ game: đo cả chương 1
@@ -177,9 +184,9 @@ Phép chiếu, lớp vẽ, quy cách tranh theo `docs/thiet-ke/do-hoa-2-5d.md` v
 
 ### Mới ở Unity
 
-- **Tất định khi port từ JavaScript.** Sim phải cho cùng kết quả từng byte với cùng hạt giống, và nên khớp bản web để so mốc. Số trong JS là `double`: lõi dùng `double`, không dùng `float` hay `Mathf`. `Rng` là mulberry32 trên số nguyên 32 bit không dấu: port bằng `uint` trong khối `unchecked`, `Math.imul` thành nhân `uint` rồi ép kiểu, `>>>` thành dịch phải trên `uint`. `Array.prototype.sort` của JS là sắp xếp ổn định, còn `List<T>.Sort` và `Array.Sort` của C# thì không: dùng `OrderBy` (ổn định) hoặc thêm khóa phụ. Thứ tự duyệt `Dictionary` không được đảm bảo sau khi xóa phần tử; chỗ nào bản web duyệt object hay `Map` theo thứ tự chèn thì dùng `List` hoặc cấu trúc có thứ tự. So chuỗi bằng `string.CompareOrdinal`, không theo locale. `Math.round` của JS làm tròn nửa lên, `Math.Round` của C# mặc định làm tròn về số chẵn: dùng `Math.Floor(x + 0.5)`.
+- **Tất định khi port từ JavaScript.** Sim C# phải tất định (cùng hạt giống, cùng kết quả từng byte giữa các lần chạy và giữa các máy); không cần khớp bản web. Số trong JS là `double`: lõi dùng `double`, không dùng `float` hay `Mathf`. `Rng` là mulberry32 trên số nguyên 32 bit không dấu: port bằng `uint` trong khối `unchecked`, `Math.imul` thành nhân `uint` rồi ép kiểu, `>>>` thành dịch phải trên `uint`. `Array.prototype.sort` của JS là sắp xếp ổn định, còn `List<T>.Sort` và `Array.Sort` của C# thì không: dùng `OrderBy` (ổn định) hoặc thêm khóa phụ. Thứ tự duyệt `Dictionary` không được đảm bảo sau khi xóa phần tử; chỗ nào bản web duyệt object hay `Map` theo thứ tự chèn thì dùng `List` hoặc cấu trúc có thứ tự. So chuỗi bằng `string.CompareOrdinal`, không theo locale. `Math.round` của JS làm tròn nửa lên, `Math.Round` của C# mặc định làm tròn về số chẵn: dùng `Math.Floor(x + 0.5)`.
 - **Không dùng `UnityEngine.Random`, `Time` hay `DateTime.Now` trong lõi.** Đồng hồ giờ thật `c.epoch` do `App` đặt từ ngoài, sim dùng `SIM_EPOCH`.
-- **Schema dữ liệu bằng C#** (chốt 18/12/2026, `trang-bi.md` 11.28): tên thành viên C# viết PascalCase, còn tên trường trong JSON save giữ camelCase như bản web (gắn tên JSON bằng thuộc tính của Newtonsoft, ví dụ `[JsonProperty("weaponType")]`), để save hai bản đọc lẫn nhau được. Id (loại vũ khí, phái, chiêu, khóa chỉ số, khóa tranh) luôn là chuỗi `snake_case` như bản web, kể cả trong lõi; không đổi thành `enum` C#, vì save và dữ liệu catalog lưu chuỗi. Bảng dữ liệu là danh sách có thứ tự cố định (`List`, mảng, hoặc `Dictionary` chỉ để tra cứu và không bao giờ duyệt); chỗ nào bản web duyệt `Record` thì duyệt theo thứ tự khai báo. Trường tùy chọn dùng kiểu nullable (`int?`, chuỗi `null`), không dùng giá trị lạ như -1 hay chuỗi rỗng để báo thiếu.
+- **Schema dữ liệu bằng C#** (chốt 18/12/2026, `trang-bi.md` 11.28): tên thành viên C# viết PascalCase, còn tên trường trong JSON save giữ camelCase như bản web (bộ đọc ghi dùng `CamelCaseNamingStrategy` với `ProcessDictionaryKeys = false`, trường nào tên tự sinh khác bản web thì gắn `[JsonProperty("tên")]`), để save hai bản đọc lẫn nhau được. Id (loại vũ khí, phái, chiêu, khóa chỉ số, khóa tranh) luôn là chuỗi `snake_case` như bản web, kể cả trong lõi; không đổi thành `enum` C#, vì save và dữ liệu catalog lưu chuỗi. Bảng dữ liệu là danh sách có thứ tự cố định (`List`, mảng, hoặc `Dictionary` chỉ để tra cứu và không bao giờ duyệt); chỗ nào bản web duyệt `Record` thì duyệt theo thứ tự khai báo. Trường tùy chọn dùng kiểu nullable (`int?`, chuỗi `null`), không dùng giá trị lạ như -1 hay chuỗi rỗng để báo thiếu.
 - **JSON save.** `JsonUtility` không đọc được `Dictionary`, kiểu đa hình hay trường null, mà save có `quests` dạng từ điển và dữ liệu cũ dị dạng cần migrate. Đề xuất package `com.unity.nuget.newtonsoft-json` (chính thức, cài một lần rồi offline) cho lõi, đọc thành cây `JObject` trước để migrate rồi mới đổi sang kiểu. File lưu ở `Application.persistentDataPath`, ghi vào file tạm rồi đổi tên để tắt máy giữa chừng không hỏng save. Không dùng `PlayerPrefs` cho save.
 - **Domain Reload.** Nếu bật Enter Play Mode Options không reload domain thì biến `static` giữ giá trị giữa các lần Play; bảng dữ liệu `static readonly` thì không sao, nhưng state có thể đổi (bộ đếm, cache) phải reset trong `[RuntimeInitializeOnLoadMethod]` hoặc không để `static`.
 - **`calcStats` bị gọi rất nhiều** khi auto so đồ. Trong C# còn thêm áp lực GC: đừng cấp phát (`new`, LINQ, closure, `foreach` trên interface, nối chuỗi) trong vòng lặp nóng của sim và trong `Update`. Auto chỉ so đồ khi `g.rev` đổi. Bản web từng chậm gấp 3 vì lỗi này.
@@ -212,7 +219,7 @@ Phép chiếu, lớp vẽ, quy cách tranh theo `docs/thiet-ke/do-hoa-2-5d.md` v
 3. Nếu đụng combat, quái, đồ, map, nhiệm vụ hoặc bot: chạy sim 64 giờ và so với mốc dưới.
 4. Nếu đụng renderer, UI: vào Play Mode ở scene chính, Console không có lỗi hay cảnh báo mới; chụp màn hình ở cỡ máy tính 1920 × 1080 và điện thoại ngang 844 × 390 (Game view hoặc Device Simulator).
 
-Mốc của bản web (`npm run sim -- 64`, 5 phái song song, cả 5 phái bái sư ở cấp 10 sau 1,12 giờ). Bản Unity port xong lõi thì phải ra đúng các số này; lệch là có chỗ port sai (xem bẫy tất định), không phải để chỉnh cân bằng.
+Mốc của bản web (`npm run sim -- 64`, 5 phái song song, cả 5 phái bái sư ở cấp 10 sau 1,12 giờ). Bản Unity **không cần khớp từng bit** với bản web (chủ dự án chốt 18/12/2026); bảng này là mốc nhịp độ tham khảo. Sim C# lệch nhiều (một phái chậm hơn vài giờ ở cùng mốc, chết gấp đôi) thì nghi port sai trước khi nghĩ tới chỉnh cân bằng.
 
 | Phái      | Cấp 20 | Cấp 30 | Cấp 40 | Cấp 50 | Cấp 60 | Xong hồi cuối q12 | Chết | Boss hạ được |
 | --------- | ------ | ------ | ------ | ------ | ------ | ----------------- | ---- | ------------ |
@@ -222,7 +229,7 @@ Mốc của bản web (`npm run sim -- 64`, 5 phái song song, cả 5 phái bái
 | Đường Môn | 4,90   | 11,54  | 20,24  | 30,92  | 45,04  | 45,13             | 1    | 146          |
 | Ngũ Độc   | 5,87   | 14,01  | 24,37  | 36,62  | 52,83  | 53,26             | 0    | 64           |
 
-(Số là giờ auto.) Mục tiêu cho phái ở giữa: cấp 20 lúc 6 giờ, 30 lúc 14, 40 lúc 25, 50 lúc 39, 60 lúc 56. Kẹt 0 lần ở cả 5 phái, nghỉ lâu nhất dưới 115 giây, hỏng đồ 0 lần. Sau 64 giờ mỗi phái có khoảng 2,7 đến 5,1 triệu đồng, 1.400 đến 2.300 linh thạch khóa, 50 đến 90 nghìn tinh thiết. Dấu hiệu hỏng: `kẹt` lớn hơn 1, nghỉ trên khoảng 160 giây, có đồ `hỏng`, một phái chết trên khoảng 25 lần, một hồi chính tuyến dừng lâu ở cùng một bước, chạy qua lại giữa trấn và bãi, hoặc một chiêu có số lần tung bất thường. Cách so nhanh nhất khi port: chạy hai bản cùng hạt giống, in log từng nhịp của vài giờ đầu và tìm dòng đầu tiên khác nhau.
+(Số là giờ auto.) Mục tiêu cho phái ở giữa: cấp 20 lúc 6 giờ, 30 lúc 14, 40 lúc 25, 50 lúc 39, 60 lúc 56. Kẹt 0 lần ở cả 5 phái, nghỉ lâu nhất dưới 115 giây, hỏng đồ 0 lần. Sau 64 giờ mỗi phái có khoảng 2,7 đến 5,1 triệu đồng, 1.400 đến 2.300 linh thạch khóa, 50 đến 90 nghìn tinh thiết. Dấu hiệu hỏng: `kẹt` lớn hơn 1, nghỉ trên khoảng 160 giây, có đồ `hỏng`, một phái chết trên khoảng 25 lần, một hồi chính tuyến dừng lâu ở cùng một bước, chạy qua lại giữa trấn và bãi, hoặc một chiêu có số lần tung bất thường. 
 
 ## Chưa chốt
 

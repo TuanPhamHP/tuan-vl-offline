@@ -1,0 +1,131 @@
+// Port của src/data/world.ts. Bảng MOBS, MAPS, NPCS sinh từ literal của bản web (giữ nguyên số, thứ tự khóa và comment).
+using System;
+using System.Collections.Generic;
+using LacKiem.Core;
+
+namespace LacKiem.Data
+{
+    public sealed class MobHardDef { public double Hp, Atk, Loot, Boss, From, Full; }
+
+    public class NpcDef
+    {
+        public string Id;
+        public string Name;
+        /// <summary>'quest' | 'smith' | 'doctor' | 'merchant' | 'bounty' | 'rebirth' | 'sect'</summary>
+        public string Role;
+        public double X, Y;
+        public Look Look;
+        public string Hint;
+    }
+
+    public static class World
+    {
+        static MobDef M(MobDef m) => m;
+
+        public static readonly JsMap<MobDef> MOBS = FromEntries(new List<MobDef>
+        {
+            // Thanh Trúc Lâm
+            // Hình nhân gỗ cho chế độ thử võ công: đứng yên, không đánh, không cho kinh nghiệm (Game.callDummies)
+            M(new MobDef { Id = "honhan", Elem = "vo", Name = "Hình nhân gỗ", Look = new Look { Body = "human", C1 = "#8a6a44", C2 = "#5a4028", C3 = "#c9a24a", Hat = "band", Rig = "honhan" }, Hp = 40, Atk = 0, Spd = 0, Range = 1, AtkCd = 99, Xp = 0, Aggro = 0 }),
+            M(new MobDef { Id = "heo", Elem = "tho", Name = "Heo rừng", Look = new Look { Body = "beast", C1 = "#6b4a34", C2 = "#3e2a1f", C3 = "#e8dcc0", Scale = 0.85, Tusk = true }, Hp = 1, Atk = 0.9, Spd = 2.5, Range = 1.2, AtkCd = 1.5, Xp = 1, Aggro = 0 }),
+            M(new MobDef { Id = "ran", Elem = "moc", Name = "Thanh xà", Look = new Look { Body = "snake", C1 = "#4f9a4a", C2 = "#2c5a34", C3 = "#e6d04e" }, Hp = 0.8, Atk = 1, Spd = 2.8, Range = 1.2, AtkCd = 1.3, Xp = 0.95, Aggro = 3 }),
+            M(new MobDef { Id = "sontac", Elem = "kim", Name = "Sơn tặc", Look = new Look { Body = "human", Species = "chuot", C1 = "#7c5a3a", C2 = "#40291d", C3 = "#a8322a", Hat = "band", Weapon = "blade", Rig = "sontac" }, Hp = 1.05, Atk = 1.05, Spd = 2.7, Range = 1.3, AtkCd = 1.5, Xp = 1.1, Aggro = 4 }),
+            M(new MobDef { Id = "trai", Elem = "kim", Name = "Độc Nhãn Trại Chủ", Look = new Look { Body = "human", Species = "chuot", C1 = "#8a2b22", C2 = "#2c1915", C3 = "#d9a441", Hat = "band", Weapon = "axe", Scale = 1.45, Beard = true, Rig = "trai" }, Hp = 13, Atk = 1.55, Spd = 2.8, Range = 1.9, AtkCd = 1.6, Xp = 16, Boss = true, Aggro = 5, Special = "slam" }),
+            // Hắc Phong Lĩnh
+            M(new MobDef { Id = "soi", Elem = "moc", Name = "Sói xám", Look = new Look { Body = "beast", C1 = "#7f8488", C2 = "#4b5157", C3 = "#e2e0d8", Scale = 0.85 }, Hp = 0.9, Atk = 1.05, Spd = 3.6, Range = 1.2, AtkCd = 1.2, Xp = 1, Aggro = 5 }),
+            M(new MobDef { Id = "thophi", Elem = "kim", Name = "Thổ phỉ", Look = new Look { Body = "human", Species = "chon", C1 = "#5d5140", C2 = "#2d2620", C3 = "#c07a2c", Hat = "straw", Weapon = "blade", Rig = "thophi" }, Hp = 1.15, Atk = 1.1, Spd = 2.8, Range = 1.3, AtkCd = 1.5, Xp = 1.15, Aggro = 4.5 }),
+            M(new MobDef { Id = "cungthu", Elem = "kim", Name = "Phỉ cung thủ", Look = new Look { Body = "human", Species = "chon", C1 = "#6a6a3c", C2 = "#33331f", C3 = "#c9a24a", Hat = "hood", Weapon = "bow", Rig = "cungthu" }, Hp = 0.8, Atk = 0.95, Spd = 2.6, Range = 5.5, AtkCd = 1.9, Xp = 1.1, Aggro = 6, Proj = "arrow" }),
+            M(new MobDef { Id = "langvuong", Elem = "moc", Name = "Huyết Nha Lang Vương", Look = new Look { Body = "beast", C1 = "#8c2f2a", C2 = "#3d1714", C3 = "#f0e2c6", Scale = 1.7 }, Hp = 15, Atk = 1.55, Spd = 3.6, Range = 1.9, AtkCd = 1.4, Xp = 18, Boss = true, Aggro = 6, Special = "summon" }),
+            // Cổ Mộ Hoang
+            M(new MobDef { Id = "cuongthi", Elem = "thuy", PdefK = 1.3, MdefK = 0.8, Name = "Cương thi", Look = new Look { Body = "human", Species = "khi", C1 = "#3b5a52", C2 = "#1f2f33", C3 = "#b59a4a", Hat = "official", Weapon = "claw", Skin = "#a9b79a" }, Hp = 1.3, Atk = 1.05, Spd = 2.2, Range = 1.3, AtkCd = 1.6, Xp = 1.15, Aggro = 4 }),
+            M(new MobDef { Id = "uhon", Elem = "thuy", Dmg = "noi", PdefK = 1.4, MdefK = 0.7, Name = "U hồn", Look = new Look { Body = "ghost", C1 = "#a8c9c4", C2 = "#4b6f78", C3 = "#e8f4ef" }, Hp = 0.8, Atk = 1.05, Spd = 2.9, Range = 4.5, AtkCd = 1.9, Xp = 1.1, Aggro = 5.5, Proj = "ghostfire" }),
+            M(new MobDef { Id = "nhen", Elem = "moc", Name = "Nhện mộ", Look = new Look { Body = "spider", C1 = "#4a3350", C2 = "#22172a", C3 = "#d0563f" }, Hp = 0.95, Atk = 1.05, Spd = 3.2, Range = 1.3, AtkCd = 1.2, Xp = 1.05, Aggro = 4.5 }),
+            M(new MobDef { Id = "thivuong", Elem = "thuy", PdefK = 1.2, MdefK = 0.9, Name = "Thiên Niên Thi Vương", Look = new Look { Body = "human", Species = "khi", C1 = "#5b2b4a", C2 = "#22131f", C3 = "#d9a441", Hat = "official", Weapon = "claw", Skin = "#9fb08d", Scale = 1.6 }, Hp = 17, Atk = 1.6, Spd = 2.6, Range = 2, AtkCd = 1.6, Xp = 20, Boss = true, Aggro = 6, Special = "poison" }),
+            // Hàn Băng Cốc
+            M(new MobDef { Id = "gau", Elem = "tho", PdefK = 1.2, Name = "Gấu tuyết", Look = new Look { Body = "beast", C1 = "#dfe6ea", C2 = "#9fb2bd", C3 = "#f7f7f2", Scale = 1.2, Bear = true }, Hp = 1.4, Atk = 1.1, Spd = 2.5, Range = 1.5, AtkCd = 1.7, Xp = 1.2, Aggro = 4 }),
+            M(new MobDef { Id = "ho", Elem = "kim", Name = "Bạch hổ", Look = new Look { Body = "beast", C1 = "#ecebe4", C2 = "#37393f", C3 = "#fbfaf4", Scale = 1.05, Stripes = true }, Hp = 1.05, Atk = 1.15, Spd = 3.6, Range = 1.4, AtkCd = 1.2, Xp = 1.15, Aggro = 5.5 }),
+            M(new MobDef { Id = "bangkiem", Elem = "thuy", Dmg = "noi", Name = "Băng Cung kiếm khách", Look = new Look { Body = "human", Species = "cao", Fur = "#e9eef2", C1 = "#b9d4e2", C2 = "#3c5f7a", C3 = "#f1f6f7", Hat = "topknot", Weapon = "sword" }, Hp = 1, Atk = 1.1, Spd = 2.9, Range = 4.5, AtkCd = 1.8, Xp = 1.2, Aggro = 5.5, Proj = "ice" }),
+            M(new MobDef { Id = "cungchu", Elem = "thuy", Dmg = "noi", Name = "Băng Cung Cung Chủ", Look = new Look { Body = "human", Species = "cao", Fur = "#f4f7fa", C1 = "#e6f1f5", C2 = "#4a7fa3", C3 = "#c8ecff", Hat = "long", Weapon = "sword", Hair = "#cfdfe8", Scale = 1.45 }, Hp = 18, Atk = 1.6, Spd = 3, Range = 4.8, AtkCd = 1.6, Xp = 22, Boss = true, Aggro = 6.5, Proj = "ice", Special = "frost" }),
+            // Huyết Liên Đàn
+            M(new MobDef { Id = "giaodo", Elem = "hoa", Name = "Huyết Liên giáo đồ", Look = new Look { Body = "human", Species = "doi", C1 = "#8f1f24", C2 = "#2a0f12", C3 = "#e0b04a", Hat = "hood", Weapon = "blade" }, Hp = 1.1, Atk = 1.1, Spd = 3, Range = 1.4, AtkCd = 1.4, Xp = 1.15, Aggro = 5 }),
+            M(new MobDef { Id = "bocap", Elem = "hoa", PdefK = 1.2, Name = "Xích hạt", Look = new Look { Body = "scorpion", C1 = "#b8431f", C2 = "#4a1a12", C3 = "#f2a33a" }, Hp = 1.15, Atk = 1.1, Spd = 3.1, Range = 1.5, AtkCd = 1.4, Xp = 1.15, Aggro = 4.5 }),
+            M(new MobDef { Id = "hophap", Elem = "hoa", Dmg = "noi", MdefK = 1.3, Name = "Huyết Liên hộ pháp", Look = new Look { Body = "human", Species = "soi", Fur = "#3a3238", C1 = "#2b2226", C2 = "#7a1a1f", C3 = "#d9a441", Hat = "mask", Weapon = "staff", Scale = 1.1 }, Hp = 1.3, Atk = 1.15, Spd = 2.8, Range = 4.8, AtkCd = 1.8, Xp = 1.3, Aggro = 5.5, Proj = "fire" }),
+            M(new MobDef { Id = "giaochu", Elem = "hoa", Dmg = "noi", Name = "Huyết Liên Giáo Chủ", Look = new Look { Body = "human", Species = "cao", Fur = "#8f1f24", C1 = "#b3202a", C2 = "#1c0c0f", C3 = "#ffcf5c", Hat = "crown", Weapon = "sword", Hair = "#e9e2da", Scale = 1.6 }, Hp = 24, Atk = 1.75, Spd = 3.1, Range = 4.5, AtkCd = 1.5, Xp = 28, Boss = true, Aggro = 7, Proj = "fire", Special = "blood" }),
+        });
+
+        // Object.fromEntries(list.map(m => [m.id, m])): khóa trùng thì phần tử sau thắng
+        static JsMap<MobDef> FromEntries(List<MobDef> l)
+        {
+            var r = new JsMap<MobDef>();
+            foreach (var m in l) r[m.Id] = m;
+            return r;
+        }
+
+        public static readonly List<MapDef> MAPS = new List<MapDef>
+        {
+            new MapDef { Id = "lacha", Name = "Lạc Hà Trấn", Desc = "Thị trấn bên sông, nơi nghỉ chân của khách giang hồ.", Min = 1, Max = 60, Size = 72, Seed = 11, Theme = "town", Town = true, Camps = new List<CampDef> {  } },
+            new MapDef { Id = "truclam", Name = "Thanh Trúc Lâm", Desc = "Rừng trúc phía nam trấn, sơn tặc lập trại ở sâu bên trong.", Min = 1, Max = 10, Size = 56, Seed = 23, Theme = "bamboo", Camps = new List<CampDef> { new CampDef { Mob = "heo", Lvl = 1 }, new CampDef { Mob = "heo", Lvl = 2 }, new CampDef { Mob = "ran", Lvl = 3 }, new CampDef { Mob = "ran", Lvl = 4 }, new CampDef { Mob = "heo", Lvl = 5 }, new CampDef { Mob = "sontac", Lvl = 6 }, new CampDef { Mob = "ran", Lvl = 7 }, new CampDef { Mob = "sontac", Lvl = 8 }, new CampDef { Mob = "sontac", Lvl = 9 } }, Boss = new MapBoss { Mob = "trai", Lvl = 11, Respawn = 150 } },
+            new MapDef { Id = "hacphong", Name = "Hắc Phong Lĩnh", Desc = "Đèo gió đen, sói và thổ phỉ chia nhau từng con dốc.", Min = 10, Max = 21, Size = 60, Seed = 37, Theme = "ridge", Camps = new List<CampDef> { new CampDef { Mob = "soi", Lvl = 10 }, new CampDef { Mob = "soi", Lvl = 11 }, new CampDef { Mob = "thophi", Lvl = 12 }, new CampDef { Mob = "soi", Lvl = 13 }, new CampDef { Mob = "cungthu", Lvl = 14 }, new CampDef { Mob = "thophi", Lvl = 15 }, new CampDef { Mob = "soi", Lvl = 16 }, new CampDef { Mob = "cungthu", Lvl = 17 }, new CampDef { Mob = "thophi", Lvl = 18 }, new CampDef { Mob = "thophi", Lvl = 19 } }, Boss = new MapBoss { Mob = "langvuong", Lvl = 22, Respawn = 180 } },
+            new MapDef { Id = "como", Name = "Cổ Mộ Hoang", Desc = "Nghĩa địa bỏ hoang, đêm nào cũng nghe tiếng đất động.", Min = 20, Max = 32, Size = 60, Seed = 58, Theme = "grave", Camps = new List<CampDef> { new CampDef { Mob = "nhen", Lvl = 20 }, new CampDef { Mob = "cuongthi", Lvl = 21 }, new CampDef { Mob = "nhen", Lvl = 23 }, new CampDef { Mob = "uhon", Lvl = 24 }, new CampDef { Mob = "cuongthi", Lvl = 25 }, new CampDef { Mob = "nhen", Lvl = 26 }, new CampDef { Mob = "uhon", Lvl = 27 }, new CampDef { Mob = "cuongthi", Lvl = 28 }, new CampDef { Mob = "uhon", Lvl = 29 }, new CampDef { Mob = "cuongthi", Lvl = 30 } }, Boss = new MapBoss { Mob = "thivuong", Lvl = 33, Respawn = 210 } },
+            new MapDef { Id = "hanbang", Name = "Hàn Băng Cốc", Desc = "Thung lũng tuyết không tan, lãnh địa của Băng Cung.", Min = 31, Max = 44, Size = 62, Seed = 71, Theme = "snow", Camps = new List<CampDef> { new CampDef { Mob = "gau", Lvl = 31 }, new CampDef { Mob = "ho", Lvl = 32 }, new CampDef { Mob = "gau", Lvl = 34 }, new CampDef { Mob = "ho", Lvl = 35 }, new CampDef { Mob = "bangkiem", Lvl = 36 }, new CampDef { Mob = "gau", Lvl = 37 }, new CampDef { Mob = "bangkiem", Lvl = 39 }, new CampDef { Mob = "ho", Lvl = 40 }, new CampDef { Mob = "bangkiem", Lvl = 41 }, new CampDef { Mob = "bangkiem", Lvl = 42 } }, Boss = new MapBoss { Mob = "cungchu", Lvl = 45, Respawn = 240 } },
+            new MapDef { Id = "huyetlien", Name = "Huyết Liên Đàn", Desc = "Tổng đàn ma giáo giữa rừng lá đỏ. Đã vào thì khó ra.", Min = 43, Max = 60, Size = 64, Seed = 97, Theme = "blood", Camps = new List<CampDef> { new CampDef { Mob = "bocap", Lvl = 43 }, new CampDef { Mob = "giaodo", Lvl = 44 }, new CampDef { Mob = "bocap", Lvl = 46 }, new CampDef { Mob = "giaodo", Lvl = 48 }, new CampDef { Mob = "hophap", Lvl = 49 }, new CampDef { Mob = "bocap", Lvl = 51 }, new CampDef { Mob = "giaodo", Lvl = 53 }, new CampDef { Mob = "hophap", Lvl = 55 }, new CampDef { Mob = "giaodo", Lvl = 57 }, new CampDef { Mob = "hophap", Lvl = 58 } }, Boss = new MapBoss { Mob = "giaochu", Lvl = 61, Respawn = 300 } },
+        };
+        public static readonly JsMap<MapDef> MAP = MapIndex();
+        static JsMap<MapDef> MapIndex()
+        {
+            var r = new JsMap<MapDef>();
+            foreach (var m in MAPS) r[m.Id] = m;
+            return r;
+        }
+
+        public const double LEVEL_MAX = 125;
+        static double XpBase(double l) => Js.Round(45 + 34 * l + 7 * JsMath.Pow(l, 2.45));
+        /// <summary>
+        /// Nhịp lên cấp (docs/thiet-ke/nhip-do.md, chốt 15/12/2026 với 8 giờ auto mỗi ngày): cấp 60 khoảng 56 giờ, cấp 100 khoảng
+        /// 170 giờ (hết nhiệm vụ), cấp 125 lần đầu khoảng 480 giờ. Tới cấp 60 nhân đường cong gốc theo XP_MUL (nội suy theo cấp, đo bằng sim);
+        /// sau 60 mỗi cấp tốn thêm XP_SLOPE[0] tới cấp XP_KNEE rồi XP_SLOPE[1], và tăng theo kinh nghiệm quái cùng cấp.
+        /// Phần sau cấp 60 là ước tính, chỉnh khi có map chương 2. Sau trùng sinh nhân REBIRTH_XP.
+        /// </summary>
+        public static readonly double[][] XP_MUL = { new double[] { 1, 9 }, new double[] { 5, 10.5 }, new double[] { 15, 24.5 }, new double[] { 25, 19 }, new double[] { 35, 19 }, new double[] { 45, 13.5 }, new double[] { 55, 9.5 }, new double[] { 60, 8.4 } };
+        public static readonly double[] XP_SLOPE = { 0.024, 0.072 };
+        public const double XP_KNEE = 100, REBIRTH_XP = 0.6;
+        static double XpMul(double l)
+        {
+            for (int i = 1; i < XP_MUL.Length; i++)
+            {
+                double a = XP_MUL[i - 1][0], ma = XP_MUL[i - 1][1], b = XP_MUL[i][0], mb = XP_MUL[i][1];
+                if (l <= b) return ma + ((mb - ma) * (l - a)) / (b - a);
+            }
+            return XP_MUL[XP_MUL.Length - 1][1];
+        }
+        static double XpLow(double l) => XpBase(l) * XpMul(l);
+        public static double XpNeed(double l, double rebirth = 0) =>
+            Js.Round((l <= 60 ? XpLow(l) : XpLow(60) * (MobXp(l) / MobXp(60)) * JsMath.Exp(XP_SLOPE[0] * (Math.Min(l, XP_KNEE) - 60) + XP_SLOPE[1] * Math.Max(0, l - XP_KNEE))) * (rebirth > 0 ? REBIRTH_XP : 1));
+        /// <summary>
+        /// Độ cứng của quái (tăng 15/12/2026 vì quái cũ chết sau 2 giây, người chơi gần như không phải uống thuốc).
+        /// Máu và công nhân thêm, giữ như cũ tới cấp `from`, tăng dần tới đủ ở cấp `full`, để Tân Thủ không bị đuối.
+        /// Boss chỉ nhận phần `boss` của mức tăng. Thời gian hạ một con dài ra khoảng 1,7 đến 2,2 lần tùy phái, nên kinh nghiệm,
+        /// tiền và tỉ lệ rơi mỗi con nhân `loot` (killMob) để thu mỗi giờ gần như cũ; độ mòn mỗi đòn chia theo (REPAIR trong economy.ts).
+        /// </summary>
+        public static readonly MobHardDef MOB_HARD = new MobHardDef { Hp = 3.2, Atk = 1.6, Loot = 1.65, Boss = 0.5, From = 8, Full = 25 };
+        static double HardRamp(double l) => Math.Max(0, Math.Min(1, (l - MOB_HARD.From) / (MOB_HARD.Full - MOB_HARD.From)));
+        static double HardK(double top, double l, bool boss = false) => 1 + (top - 1) * HardRamp(l) * (boss ? MOB_HARD.Boss : 1);
+        public static double MobLootK(double l) => HardK(MOB_HARD.Loot, l);
+        public static double MobXp(double l) => (7 + 3.2 * l + 0.05 * l * l) * MobLootK(l);
+        public static double MobHp(double l, bool boss = false) => (34 + 17 * l + 1.15 * l * l) * HardK(MOB_HARD.Hp, l, boss);
+        public static double MobAtk(double l, bool boss = false) => (7 + 3.3 * l + 0.045 * l * l) * HardK(MOB_HARD.Atk, l, boss);
+        /// <summary>mobDef của bản web (phòng thủ quái theo cấp); trùng tên với kiểu MobDef nhưng C# phân biệt theo ngữ cảnh</summary>
+        public static double MobDef(double l) => 3 + 4 * l;
+
+        public static readonly List<NpcDef> NPCS = new List<NpcDef>
+        {
+            new NpcDef { Id = "truongtran", Name = "Trưởng trấn Lâm Bá", Role = "quest", X = 36, Y = 26, Look = new Look { Body = "human", Species = "gau", C1 = "#4b6a72", C2 = "#27343a", C3 = "#d9a441", Hat = "official", Hair = "#d8d2c6", Beard = true, Rig = "truongtran" }, Hint = "Nhiệm vụ chính" },
+            new NpcDef { Id = "thoren", Name = "Thợ rèn Thiết Ngưu", Role = "smith", X = 24, Y = 30, Look = new Look { Body = "human", Species = "trau", C1 = "#8a5430", C2 = "#33201a", C3 = "#b9b2a4", Hat = "band", Weapon = "hammer", Scale = 1.1, Rig = "thoren" }, Hint = "Cường hóa, phân giải" },
+            new NpcDef { Id = "duocsu", Name = "Dược sư Tố Vân", Role = "doctor", X = 29, Y = 30, Look = new Look { Body = "human", Species = "tho", C1 = "#9fc2a0", C2 = "#3f6a55", C3 = "#f0ead8", Hat = "long", Rig = "duocsu" }, Hint = "Mua thuốc" },
+            new NpcDef { Id = "thuongnhan", Name = "Thương nhân Chu Phúc", Role = "merchant", X = 28, Y = 32.5, Look = new Look { Body = "human", Species = "meo", Fur = "#e0a060", C1 = "#a8452f", C2 = "#4b1f1a", C3 = "#e8c46a", Hat = "straw", Beard = true, Scale = 1.05, Rig = "thuongnhan" }, Hint = "Bán đồ" },
+            new NpcDef { Id = "sugia", Name = "Sứ giả Tịch Phong", Role = "sect", X = 42, Y = 29.5, Look = new Look { Body = "human", Species = "soi", C1 = "#3a3f4a", C2 = "#a8323a", C3 = "#e8c46a", Hat = "official", Hair = "#2a2420", Rig = "sugia" }, Hint = "Bái sư nhập môn" },
+            new NpcDef { Id = "huyenco", Name = "Đạo nhân Huyền Cơ", Role = "rebirth", X = 20, Y = 19.5, Look = new Look { Body = "human", Species = "de", C1 = "#2b3142", C2 = "#5a4fcf", C3 = "#9ff0ff", Hat = "topknot", Hair = "#e8e8f0", Beard = true, Rig = "huyenco" }, Hint = "Trùng sinh" },
+            new NpcDef { Id = "bangtruyna", Name = "Bổ đầu Hàn Thiết", Role = "bounty", X = 43, Y = 24.5, Look = new Look { Body = "human", Species = "cho", C1 = "#2e3640", C2 = "#7c2a22", C3 = "#c9a24a", Hat = "official", Weapon = "blade", Rig = "bangtruyna" }, Hint = "Nhiệm vụ truy nã, lặp lại" },
+        };
+    }
+}

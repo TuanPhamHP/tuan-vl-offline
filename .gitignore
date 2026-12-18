@@ -12,10 +12,10 @@
 # File dự án IDE do Unity sinh
 .vs/
 .idea/
-*.csproj
+/*.csproj
 *.unityproj
-*.sln
-*.slnx
+/*.sln
+/*.slnx
 *.suo
 *.user
 *.userprefs
@@ -40,11 +40,15 @@ crashlytics-buildid.txt
 
 # Kết quả test, sim
 test-results.xml
-/Tools/Sim/bin/
-/Tools/Sim/obj/
+
+
 
 # Bí mật và trạng thái cục bộ của Claude Code
 .env
 .claude/
 
 .DS_Store
+
+# Đầu ra build của công cụ dotnet
+/Tools/*/bin/
+/Tools/*/obj/

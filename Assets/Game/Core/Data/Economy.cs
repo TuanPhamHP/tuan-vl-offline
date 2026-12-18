@@ -1,0 +1,168 @@
+// Port của src/data/economy.ts.
+using System;
+using System.Collections.Generic;
+using LacKiem.Core;
+
+namespace LacKiem.Data
+{
+    /// <summary>Kết quả splitMoney</summary>
+    public sealed class MoneySplit { public double Vang, Bac, Dong; }
+
+    public sealed class RepairDef
+    {
+        public double Base, PerLvl;
+        public double[] QMul;
+        public double Plus, WeaponWear, ArmorWear;
+    }
+
+    /// <summary>Kết quả rebirthCost</summary>
+    public sealed class RebirthCostDef { public double Money, LsT, Core; }
+
+    public sealed class StoneDropDef { public double Mob, Elite, BossMin, BossMax; }
+
+    public sealed class CoreDropDef { public double MinBossLvl, Rate; }
+
+    public sealed class MatDef { public string Name, Desc; }
+
+    // PotKind: 'hp' | 'mp'
+    public class PotDef
+    {
+        /// <summary>Tên hài hước và lời dẫn theo docs/thiet-ke/giao-dien/duoc-pham-cua-hang.md mục 4</summary>
+        public string Name, Desc;
+        /// <summary>Id tranh trong assets/items (bản 512 px cho thẻ, `_s` 128 px cho ô)</summary>
+        public string Art;
+        /// <summary>lượng hồi ngay và lượng hồi dần trong POT_HOT giây: số cố định, hoặc phần của lượng tối đa khi `pct`</summary>
+        public double Now, Hot;
+        public bool? Pct;
+        /// <summary>giây chờ trước khi uống tiếp thuốc cùng loại</summary>
+        public double Cd, Price;
+        /// <summary>giải mọi trạng thái xấu</summary>
+        public bool? Cleanse;
+        /// <summary>tác dụng thêm trong POT_HOT giây: giảm sát thương nhận, tăng tốc đánh</summary>
+        public double? Dr, Haste;
+    }
+
+    /// <summary>Kết quả potAmount</summary>
+    public sealed class PotHeal { public double Now, Hot; }
+
+    /// <summary>
+    /// Tiền tệ, giá dịch vụ, tỉ lệ rơi tiền và linh thạch. Xem docs/thiet-ke/kinh-te.md.
+    /// Mọi con số kinh tế nằm ở đây để đổi một chỗ.
+    /// </summary>
+    public static class Economy
+    {
+        /* ---------- Tiền thường: lưu bằng Đồng ---------- */
+        public const double DONG_PER_BAC = 1024, BAC_PER_VANG = 1024, DONG_PER_VANG = DONG_PER_BAC * BAC_PER_VANG;
+        public static double Bac(double n) => n * DONG_PER_BAC;
+        public static double Vang(double n) => n * DONG_PER_VANG;
+        public static MoneySplit SplitMoney(double d)
+        {
+            d = Math.Max(0, Math.Floor(d));
+            return new MoneySplit { Vang = Math.Floor(d / DONG_PER_VANG), Bac = Math.Floor(d / DONG_PER_BAC) % BAC_PER_VANG, Dong = d % DONG_PER_BAC };
+        }
+
+        /* ---------- Ngày theo giờ thật GMT+7 ---------- */
+        public const double TZ_OFFSET_H = 7;
+        public static double DayOf(double epochMs) => Math.Floor((epochMs + TZ_OFFSET_H * 3600e3) / 86400e3);
+        /// <summary>Mốc giờ cố định cho sim, để kết quả tất định. Date.UTC(2026, 0, 1, 1, 0, 0)</summary>
+        public const double SIM_EPOCH = 1767229200000;
+
+        /* ---------- Đổi tiền ---------- */
+        /// <summary>Giá một viên linh thạch khóa khi đổi bằng tiền thường</summary>
+        public static readonly double LSK_PRICE = Vang(2);
+
+        /* ---------- Nhóm A: giá cố định ---------- */
+        /// <summary>Thần hành tới map không phải trấn</summary>
+        public const double TRAVEL_FEE = 500;
+        /// <summary>Hồi sinh tại chỗ: lần đầu trong ngày, mỗi lần chết sau trong cùng ngày gấp đôi</summary>
+        public static readonly double REVIVE_BASE = Bac(2);
+        public static double ReviveCost(double deathsToday) => REVIVE_BASE * JsMath.Pow(2, Math.Max(0, deathsToday - 1));
+
+        /* ---------- Nhóm B: sửa đồ ---------- */
+        /// <summary>
+        /// Giá sửa đầy một món hỏng hoàn toàn: (base + cấp × perLvl) × hệ số phẩm chất × (1 + cấp cường hóa × plus).
+        /// Sửa khi mới hỏng một phần thì rẻ hơn nhiều vì giá tăng theo bình phương phần đã hỏng.
+        /// Mòn: mỗi đòn đánh trúng, vũ khí có weaponWear cơ hội mất 1 độ bền; mỗi đòn bị trúng, một món giáp hoặc trang sức có armorWear cơ hội.
+        /// Độ mòn mỗi đòn chia 2,5 từ khi quái cứng gấp 2,5 (MOB_HARD trong world.ts): trận dài hơn, số đòn nhiều hơn, mòn mỗi giờ giữ như cũ
+        /// </summary>
+        public static readonly RepairDef REPAIR = new RepairDef { Base = 800, PerLvl = 240, QMul = new double[] { 1, 1.5, 2.5, 4, 6 }, Plus = 0.1, WeaponWear = 0.006, ArmorWear = 0.012 };
+
+        /* ---------- Nhóm C: trùng sinh ---------- */
+        public const double REBIRTH_LEVEL = 125, REBIRTH_START = 10;
+        /// <summary>`n` là số lần đã trùng sinh</summary>
+        public static RebirthCostDef RebirthCost(double n) => new RebirthCostDef { Money = Vang(2 * JsMath.Pow(n + 1, 2)), LsT = n >= 1 ? 10 * n : 0, Core = n + 1 };
+
+        /* ---------- Rơi linh thạch và Lõi ---------- */
+        public static readonly StoneDropDef STONE_DROP = new StoneDropDef { Mob = 0.003, Elite = 0.03, BossMin = 1, BossMax = 3 };
+        /// <summary>Linh thạch khóa thưởng khi trả truy nã, trả nhiệm vụ chính</summary>
+        public const double STONE_BOUNTY = 1;
+        public static double StoneQuest(double questIdx) => 2 + Math.Floor(questIdx / 3);
+        /// <summary>Lõi Luân Hồi chỉ rơi từ boss từ cấp này trở lên</summary>
+        public static readonly CoreDropDef CORE_DROP = new CoreDropDef { MinBossLvl = 100, Rate = 0.03 };
+
+        /* ---------- Vật phẩm xếp chồng ---------- */
+        public static readonly JsMap<MatDef> MATS = new JsMap<MatDef>
+        {
+            ["loiLuanHoi"] = new MatDef { Name = "Lõi Luân Hồi", Desc = "Cần để trùng sinh. Rơi ngẫu nhiên từ boss cấp 100 trở lên." },
+            ["loiTaiThiet"] = new MatDef { Name = "Lõi Tái Thiết", Desc = "Tẩy toàn bộ điểm tiềm năng khi chưa trùng sinh." },
+        };
+
+        /* ---------- Dược phẩm ---------- */
+        /// <summary>Sáu phẩm cấp, gọi tên và tô màu như phẩm chất đồ; phẩm cấp nào cũng mua được ngay từ đầu, khác nhau ở tác dụng và giá</summary>
+        public static readonly string[] POT_GRADE = { "Thường", "Tốt", "Hiếm", "Cực phẩm", "Thần phẩm", "Tiên phẩm" };
+        public static readonly int POT_TIERS = POT_GRADE.Length;
+        /// <summary>Thời gian hồi dần, giây</summary>
+        public const double POT_HOT = 5;
+
+        /// <summary>
+        /// Thường và Tốt hồi lượng cố định, rẻ, cho đầu game. Từ Hiếm trở lên hồi theo phần trăm lượng tối đa,
+        /// để phái máu dày hay máu mỏng, nội lực nhiều hay ít đều thấy cùng tác dụng; giá cố định, cấp thấp thấy đắt, cấp cao thấy rẻ.
+        /// Record&lt;PotKind, PotDef[]&gt;: đọc theo khóa động POTS[k].
+        /// </summary>
+        public static readonly JsMap<PotDef[]> POTS = new JsMap<PotDef[]>
+        {
+            ["hp"] = new[]
+            {
+                new PotDef { Name = "Bột Rắc Bừa", Desc = "Rắc lên vết thương thì cầm máu, rắc nhầm vào bát cháo thì cầm luôn cả bữa sáng.", Art = "hp1", Now = 200, Hot = 0, Cd = 6, Price = 15 },
+                new PotDef { Name = "Lọ Bổ Máu Say Xỉn", Desc = "Uống vào mặt đỏ như say rượu. Có người uống ba lọ rồi hát cả đêm, chẳng ai dám bảo là tác dụng phụ.", Art = "hp2", Now = 600, Hot = 0, Cd = 6, Price = 45 },
+                new PotDef { Name = "Đan Trẻ Lại Hơi Hơi", Desc = "Tên nghe như thuốc trẻ lại, thật ra chỉ vết thương được trẻ lại. Ông cụ đầu làng uống cả hũ vẫn bảy mươi tuổi.", Art = "hp3", Now = 0.25, Hot = 0.1, Pct = true, Cd = 5, Price = 160 },
+                new PotDef { Name = "Đan Nghẹn Cổ", Desc = "Viên to bằng quả táo tàu. Nuốt trôi thì khỏe, nuốt không trôi thì khỏe theo kiểu khác.", Art = "hp4", Now = 0.35, Hot = 0.15, Pct = true, Cd = 5, Price = 600, Cleanse = true },
+                new PotDef { Name = "Đan Chín Lần Suýt Nổ", Desc = "Luyện chín lần chín ngày. Lần thứ mười lò nổ, nên mới chỉ có chín chuyển.", Art = "hp5", Now = 0.45, Hot = 0.2, Pct = true, Cd = 4, Price = 2000, Cleanse = true },
+                new PotDef { Name = "Sương Đào Chính Hãng", Desc = "Sương đọng trên đào tiên, ba trăm năm mới hứng được một giọt. Hàng ở Dược sư thì đừng hỏi hứng ở đâu.", Art = "hp6", Now = 0.6, Hot = 0.25, Pct = true, Cd = 4, Price = 6000, Cleanse = true, Dr = 0.2 },
+            },
+            ["mp"] = new[]
+            {
+                new PotDef { Name = "Bột Ngủ Gật", Desc = "Pha nước ấm, uống chậm, nhắm mắt đếm tới mười. Đếm tới ba đã ngủ là thuốc tốt.", Art = "mp1", Now = 60, Hot = 0, Cd = 6, Price = 12 },
+                new PotDef { Name = "Lọ Hít Hắt Xì", Desc = "Hít một hơi thì tĩnh tâm, hít hai hơi thì hắt xì. Đừng mở nắp lúc đang đánh boss.", Art = "mp2", Now = 150, Hot = 0, Cd = 6, Price = 36 },
+                new PotDef { Name = "Đan Hút Hồn Mèo", Desc = "Gom linh khí trong vòng mười bước. Con mèo nhà bên lần nào cũng uể oải khi chủ uống thuốc.", Art = "mp3", Now = 0.3, Hot = 0.1, Pct = true, Cd = 5, Price = 130 },
+                new PotDef { Name = "Đan Bổ Tăng Cân", Desc = "Bồi bổ nguyên khí, bồi luôn cả cân nặng. Đệ tử Nga Mi chỉ dám uống nửa viên.", Art = "mp4", Now = 0.4, Hot = 0.15, Pct = true, Cd = 5, Price = 480, Cleanse = true },
+                new PotDef { Name = "Đan Dựng Tóc Gáy", Desc = "Đan khí bốc thẳng lên đỉnh đầu. Uống xong tóc dựng như vừa bị sét đánh nhẹ.", Art = "mp5", Now = 0.5, Hot = 0.2, Pct = true, Cd = 4, Price = 1600, Cleanse = true },
+                new PotDef { Name = "Nước Hồ Lạnh Run", Desc = "Nước hồ trên đỉnh núi tuyết, lạnh tới mức uống xong phải ra đòn nhanh hơn cho ấm người.", Art = "mp6", Now = 0.65, Hot = 0.25, Pct = true, Cd = 4, Price = 4800, Cleanse = true, Haste = 0.15 },
+            },
+        };
+
+        /// <summary>Lượng hồi thật của một bình với lượng tối đa `max`</summary>
+        public static PotHeal PotAmount(PotDef d, double max) => d.Pct == true ? new PotHeal { Now = d.Now * max, Hot = d.Hot * max } : new PotHeal { Now = d.Now, Hot = d.Hot };
+        /// <summary>Bình còn đáng dùng: bình phần trăm luôn đáng; bình cố định khi hồi ngay được từ 15% lượng tối đa</summary>
+        public static bool PotUseful(string k, int t, double max) => POTS[k][t].Pct == true || POTS[k][t].Now >= max * 0.15;
+        /// <summary>Phẩm cấp thuốc rơi từ quái theo cấp quái; boss rơi cao hơn một bậc</summary>
+        public static int PotDropTier(double lvl, bool boss) => Math.Min(POT_TIERS - 1, (lvl < 15 ? 0 : lvl < 30 ? 1 : lvl < 45 ? 2 : lvl < 70 ? 3 : lvl < 100 ? 4 : 5) + (boss ? 1 : 0));
+        /// <summary>
+        /// Phẩm cấp auto nên mua. Bình cố định lớn nhất mà hồi ngay không quá 45% lượng tối đa; khi bình cố định chỉ còn hồi dưới 20%
+        /// thì chuyển sang Hiếm, rồi lên bậc phần trăm cao hơn khi giá mỗi bình không quá `budget`.
+        /// </summary>
+        public static int PotTierFor(string k, double max, double budget = 0)
+        {
+            var P = POTS[k]; int t = 0; for (int i = 1; i < POT_TIERS; i++) if (P[i].Pct != true && P[i].Now <= max * 0.45) t = i;
+            if (P[t].Now < max * 0.2) { t = 2; for (int i = 3; i < POT_TIERS; i++) if (P[i].Price <= budget) t = i; }
+            return t;
+        }
+        /// <summary>Phẩm cấp lúc uống: bình nhỏ nhất đang có mà hồi ngay đủ 80% lượng đã mất; không có thì bình lớn nhất đang có</summary>
+        public static int PotPick(IReadOnlyList<double> have, double missing, string k, double max)
+        {
+            // have[i] ngoài mảng là undefined ở JS: undefined > 0 là false
+            int top = -1; for (int i = 0; i < POT_TIERS; i++) if (i < have.Count && have[i] > 0) { if (PotAmount(POTS[k][i], max).Now >= missing * 0.8) return i; top = i; }
+            return top;
+        }
+    }
+}

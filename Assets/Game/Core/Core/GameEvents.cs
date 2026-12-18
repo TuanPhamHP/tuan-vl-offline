@@ -1,0 +1,147 @@
+// Port union GameEvent của src/core/types.ts (quy ước mục 4): lớp cơ sở có T là chuỗi như bản web,
+// mỗi loại một lớp con sealed. Nơi nhận dùng switch (e) { case KillEvent k: … } hoặc so e.T.
+namespace LacKiem.Core
+{
+    /// <summary>Sự kiện sim bắn ra; renderer, audio, UI và bot cùng đọc, sim không biết ai đang nghe.</summary>
+    public abstract class GameEvent
+    {
+        public readonly string T;
+        protected GameEvent(string t) { T = t; }
+    }
+
+    /// <summary>{ t: 'dmg' }</summary>
+    public sealed class DmgEvent : GameEvent
+    {
+        public double X, Y, V;
+        public bool Crit, ToPlayer;
+        public bool? Dot;
+        public double Id;
+        public DmgEvent() : base("dmg") { }
+    }
+
+    /// <summary>{ t: 'heal' }</summary>
+    public sealed class HealEvent : GameEvent
+    {
+        public double X, Y, V;
+        public HealEvent() : base("heal") { }
+    }
+
+    /// <summary>{ t: 'miss' }</summary>
+    public sealed class MissEvent : GameEvent
+    {
+        public double X, Y;
+        public MissEvent() : base("miss") { }
+    }
+
+    /// <summary>{ t: 'fx' }</summary>
+    public sealed class FxEvent : GameEvent
+    {
+        public string Fx;
+        public double X, Y, Dir, R;
+        public string Color;
+        /// <summary>Id chiêu, chỉ là dữ liệu kèm theo</summary>
+        public string Skill;
+        public FxEvent() : base("fx") { }
+    }
+
+    /// <summary>{ t: 'cast' }</summary>
+    public sealed class CastEvent : GameEvent
+    {
+        public string Skill;
+        public double X, Y;
+        public CastEvent() : base("cast") { }
+    }
+
+    /// <summary>{ t: 'kill' }</summary>
+    public sealed class KillEvent : GameEvent
+    {
+        public string Mob, Name;
+        public bool Boss;
+        public double X, Y, Xp, Lvl;
+        public KillEvent() : base("kill") { }
+    }
+
+    /// <summary>{ t: 'level' }</summary>
+    public sealed class LevelEvent : GameEvent
+    {
+        public double Lvl;
+        public LevelEvent() : base("level") { }
+    }
+
+    /// <summary>{ t: 'loot' }</summary>
+    public sealed class LootEvent : GameEvent
+    {
+        public string Text;
+        public double Q;
+        /// <summary>'item' | 'money' | 'stone' | 'iron' | 'pot' | 'mat'</summary>
+        public string Kind;
+        public double? N;
+        public LootEvent() : base("loot") { }
+    }
+
+    /// <summary>{ t: 'log' }</summary>
+    public sealed class LogEvent : GameEvent
+    {
+        public string Text;
+        /// <summary>'good' | 'bad' | 'info' | 'bot' | 'quest', hoặc null</summary>
+        public string Tone;
+        public LogEvent() : base("log") { }
+    }
+
+    /// <summary>{ t: 'death' }</summary>
+    public sealed class DeathEvent : GameEvent
+    {
+        public string By;
+        public DeathEvent() : base("death") { }
+    }
+
+    /// <summary>{ t: 'map' }</summary>
+    public sealed class MapEvent : GameEvent
+    {
+        public string Id;
+        public MapEvent() : base("map") { }
+    }
+
+    /// <summary>{ t: 'quest' }</summary>
+    public sealed class QuestEvent : GameEvent
+    {
+        public QuestEvent() : base("quest") { }
+    }
+
+    /// <summary>{ t: 'enhance' }</summary>
+    public sealed class EnhanceEvent : GameEvent
+    {
+        public bool Ok;
+        public double Plus;
+        public EnhanceEvent() : base("enhance") { }
+    }
+
+    /// <summary>{ t: 'boss' }</summary>
+    public sealed class BossEvent : GameEvent
+    {
+        public string Name;
+        public BossEvent() : base("boss") { }
+    }
+
+    /// <summary>{ t: 'npc' }</summary>
+    public sealed class NpcEvent : GameEvent
+    {
+        public string Id;
+        public NpcEvent() : base("npc") { }
+    }
+
+    /// <summary>{ t: 'rebirth' }</summary>
+    public sealed class RebirthEvent : GameEvent
+    {
+        public double N;
+        public RebirthEvent() : base("rebirth") { }
+    }
+
+    /// <summary>{ t: 'sect' }</summary>
+    public sealed class SectEvent : GameEvent
+    {
+        /// <summary>SectId</summary>
+        public string Id;
+        public SectEvent() : base("sect") { }
+    }
+}

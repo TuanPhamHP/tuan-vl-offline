@@ -1,0 +1,316 @@
+// Port của src/core/types.ts (trừ union GameEvent, ở GameEvents.cs).
+// Union chuỗi của TS (SectId, Slot, Elem…) là string; hằng tiện dùng ở các lớp tĩnh cuối tệp.
+// Tên trường PascalCase; bộ ghi JSON dùng CamelCaseNamingStrategy nên tên trong JSON trùng tên của bản web.
+using System.Collections.Generic;
+
+namespace LacKiem.Core
+{
+    // 'tanthu': chưa nhập môn, từ cấp 1 tới khi bái sư ở cấp 10
+    // SectId: 'tanthu' | 'thieulam' | 'vodang' | 'ngami' | 'duongmon' | 'ngudoc'
+    // Gender: 'nam' | 'nu'
+    // AttrId: 'coluc' | 'noinang' | 'thechat' | 'khihai' | 'phanxa' | 'cambien' | 'ychi' | 'mayman'
+    // Elem (ngũ hành, cộng Vô hệ cho đòn không mang hệ): 'kim' | 'moc' | 'thuy' | 'hoa' | 'tho' | 'vo'
+    // DmgType (loại đòn: ngoại công hay nội công): 'ngoai' | 'noi'
+    // Slot: 'weapon' | 'helm' | 'armor' | 'boots' | 'pendant' | 'ring'
+    // AffixId: 'atkP' | 'hpP' | 'defP' | 'crit' | 'critD' | 'haste' | 'leech' | 'mpRegen' | 'speed' | 'xpP' | 'goldP' | AttrId
+    // WeaponTypeId (loại vũ khí, id ổn định, docs/thiet-ke/trang-bi.md mục 3.4; tên hiển thị ở WEAPON_TYPES trong Data/Equipment.cs):
+    //   'short_staff' | 'staff' | 'sword' | 'whisk' | 'crossbow' | 'gu_blade' | 'claw' | 'gu_nest' | 'magnetic_needles' | 'bow' | 'saber'
+
+    public class Affix
+    {
+        /// <summary>AffixId</summary>
+        public string K;
+        public double V;
+    }
+
+    public class Item
+    {
+        public double Id;
+        /// <summary>Slot</summary>
+        public string Slot;
+        public double Lvl;
+        public double Q;
+        public string Name;
+        public double Atk;
+        public double Def;
+        public double Hp;
+        public List<Affix> Affix;
+        public double Plus;
+        /// <summary>Độ bền hiện tại và tối đa; về 0 thì món đồ mất tác dụng tới khi sửa</summary>
+        public double Dur;
+        public double DurMax;
+        /// <summary>Chỉ vũ khí: loại vũ khí (WeaponTypeId), cố định từ lúc sinh ra (save bản 8)</summary>
+        public string WeaponType;
+    }
+
+    public class Stats
+    {
+        /// <summary>Ngoại công, nội công, ngoại phòng, nội phòng</summary>
+        public double Patk, Matk, Pdef, Mdef, HpMax, MpMax;
+        /// <summary>Điểm né, điểm chính xác: dùng trong công thức đối kháng</summary>
+        public double DodgeR, AccR;
+        public double Crit, CritD, Haste, Speed, Cdr, ResGain;
+        public double CcRes, DotRed, HealIn;
+        /// <summary>Record&lt;Elem, number&gt;: game.ts đọc theo khóa động (st.res[e])</summary>
+        public JsMap<double> Res;
+        /// <summary>May Mắn: lên tầng chiêu, rơi đồ, rơi tiền, rơi linh thạch, phẩm chất đồ rơi</summary>
+        public double Tier2, Tier3, Drop, LuckGold, Stone, Qual;
+        public double Leech, HpRegen, MpRegen, Dr, DotP, XpP, GoldP;
+    }
+
+    /// <summary>Hiệu ứng có thời hạn trên một actor. SkillDef.Buff, Debuff dùng cùng lớp (Omit&lt;Buff, 't' | 'id' | 'name'&gt;: ba trường đó để null).</summary>
+    public class Buff
+    {
+        public string Id;
+        public string Name;
+        public double? T;
+        public double Dur;
+        public bool Good;
+        public double? AtkP, DefP, Dr, Haste, Crit, Dodge, Speed;
+        public double? HpRegenP, MpRegenP, Shield;
+        public bool? Stun, Root;
+        public double? Slow;
+        public double? Dps, Src, Tick;
+        public string Color;
+
+        /// <summary>Bản sao nông, thay cho spread { ...b }</summary>
+        public Buff Clone() => (Buff)MemberwiseClone();
+    }
+
+    // SkillKind: 'strike' | 'nova' | 'bolt' | 'blast' | 'dash' | 'buff' | 'heal' | 'summon' | 'passive'
+    public class SkillDef
+    {
+        public string Id;
+        /// <summary>SectId</summary>
+        public string Sect;
+        public string Name;
+        public string Desc;
+        /// <summary>SkillKind</summary>
+        public string Kind;
+        public double Unlock;
+        public double Range, Radius, Cd, Mp, Cast, Coef;
+        public double? Count, Spread;
+        public bool? Pierce;
+        public double? Ticks, Every;
+        public bool? Follow;
+        public double? Heal;
+        public Buff Buff;
+        public Buff Debuff;
+        /// <summary>Loại đòn (DmgType); mặc định theo phái</summary>
+        public string Dmg;
+        public string Elem;
+        /// <summary>Partial&lt;Record&lt;'atkP' | 'hpP' | 'defP' | 'crit' | 'critD' | 'haste' | 'leech' | 'mpRegen' | 'hpRegenP' | 'dotP', number&gt;&gt;; char.ts duyệt bằng Object.entries</summary>
+        public JsMap<double> Passive;
+        public string Fx;
+        public string Color;
+        public string Icon;
+    }
+
+    /// <summary>Trang bị đang mặc, rút gọn cho việc vẽ: [bậc theo cấp đồ 1 đến 5, phẩm chất 0 đến 4]; mảng hai phần tử</summary>
+    public class Gear
+    {
+        public double[] Weapon;
+        public double[] Armor;
+        public double[] Helm;
+        public double[] Boots;
+        public double? Pendant;
+        public double? Ring;
+    }
+
+    public class Look
+    {
+        /// <summary>'human' | 'beast' | 'spider' | 'snake' | 'ghost' | 'scorpion' | 'worm'</summary>
+        public string Body;
+        public string C1, C2, C3;
+        public double? Scale;
+        public string Hat;
+        /// <summary>Nhân vật nữ; kiểu tóc 0 đến 2, chỉ có tác dụng khi mũ không che tóc</summary>
+        public bool? Female;
+        public double? HairStyle;
+        public string Weapon, Hair, Skin;
+        public bool? Tusk, Stripes, Bear, Beard;
+        /// <summary>Chỉ người chơi có: ngoại hình đổi theo trang bị; không có món vũ khí thì tay không</summary>
+        public Gear Gear;
+        /// <summary>Khoá model 3D; người chơi là ao&lt;bậc áo&gt; (ao0 khi chưa mặc áo). Có file assets/models tương ứng thì renderer 3D dùng model</summary>
+        public string Model;
+        /// <summary>Màu linh mạch (người chơi đã bái sư)</summary>
+        public string Aura;
+        /// <summary>Loài muông thú chibi (renderer 3D); không có thì dựng người. fur: màu lông riêng, thay màu mặc định của loài</summary>
+        public string Species, Fur;
+        /// <summary>Bộ tranh nhân vật 2,5D riêng (id NPC, quái trong src/char25/data.ts); không có thì dùng bộ C0 theo giới tính</summary>
+        public string Rig;
+    }
+
+    public class MobDef
+    {
+        public string Id;
+        public string Name;
+        public Look Look;
+        public double Hp, Atk, Spd, Range, AtkCd;
+        public double Xp;
+        public bool? Boss;
+        public string Proj;
+        public double Aggro;
+        /// <summary>'slam' | 'summon' | 'poison' | 'frost' | 'blood'</summary>
+        public string Special;
+        public string Elem;
+        public string Dmg;
+        public double? PdefK, MdefK;
+    }
+
+    public class CampDef
+    {
+        public string Mob;
+        public double Lvl;
+    }
+
+    public class MapBoss
+    {
+        public string Mob;
+        public double Lvl;
+        public double Respawn;
+    }
+
+    public class MapDef
+    {
+        public string Id, Name, Desc;
+        public double Min, Max, Size, Seed;
+        public string Theme;
+        public List<CampDef> Camps;
+        public MapBoss Boss;
+        public bool? Town;
+    }
+
+    // QuestLine (dòng nhiệm vụ, nhiem-vu.md mục 3; truy nã giữ cấu trúc riêng trong Char.bounty): 'main' | 'sect' | 'side' | 'daily'
+    // StepKind (kiểu bước, nhiem-vu.md mục 4): 'kill' | 'collect' | 'talk' | 'reach' | 'interact' | 'defend' | 'elite' | 'sect'
+    public class QuestStep
+    {
+        /// <summary>StepKind</summary>
+        public string Kind;
+        /// <summary>số con cần hạ, số vật cần thu hoặc điều tra, số đợt cần canh</summary>
+        public double Need;
+        /// <summary>map làm bước này; quái cần hạ, rơi vật phẩm hoặc kéo tới khi canh; NPC cần gặp</summary>
+        public string Map, Mob, Npc;
+        /// <summary>thu vật phẩm: tên vật và tỉ lệ rơi mỗi con</summary>
+        public string Item;
+        public double? Rate;
+        /// <summary>tới nơi, điều tra, canh giữ, thủ lĩnh: tên vật (hoặc tên thủ lĩnh) trên map và chỗ đặt: quanh bãi quái `near`, 'boss' là quanh hang boss, bỏ trống là quanh cổng vào</summary>
+        public string Obj, Near;
+        /// <summary>bước gặp người: lời NPC; các bước khác: lời kể khi xong bước</summary>
+        public string Say;
+    }
+
+    public class QuestDef
+    {
+        public string Id;
+        /// <summary>QuestLine</summary>
+        public string Line;
+        public string Name;
+        /// <summary>NPC giao và nhận trả</summary>
+        public string Giver;
+        public double Lvl;
+        /// <summary>lời giao, lời khi trả</summary>
+        public string Text, Done;
+        public List<QuestStep> Steps;
+        public double Xp, Gold;
+        public double? ItemQ;
+        /// <summary>tinh thiết, số bình thuốc sinh lực (phẩm cấp hợp cấp hồi) khi trả</summary>
+        public double? Iron, Pots;
+    }
+
+    /// <summary>Điểm { x, y } (đường đi, chỗ sinh, điểm tới trấn)</summary>
+    public class Pt
+    {
+        public double X, Y;
+        public Pt() { }
+        public Pt(double x, double y) { X = x; Y = y; }
+    }
+
+    public class Actor
+    {
+        public double Id;
+        /// <summary>'player' | 'mob' | 'pet'</summary>
+        public string Kind;
+        public string Name;
+        public double Lvl;
+        public double X, Y, Px, Py, Dir, R;
+        public double Hp, Mp;
+        public Stats St;
+        public List<Buff> Buffs;
+        /// <summary>'idle' | 'move' | 'cast' | 'dead'</summary>
+        public string State;
+        public double StateT, CastDur;
+        public List<Pt> Path;
+        public double Target;
+        public Look Look;
+        public double AtkCd, Moved;
+        public MobDef Def;
+        public Pt Home;
+        public double? Camp;
+        public bool? Elite, Returning;
+        public double? Life, SpecialCd, Repath, Tele, Flash;
+    }
+
+    /// <summary>Vật nhiệm vụ trên map: chỗ cần tới, vật cần điều tra, chỗ cần canh. Chỉ có khi người chơi đang làm bước cần nó</summary>
+    public class QObj
+    {
+        public double Id;
+        public string Quest;
+        public double Step;
+        /// <summary>'reach' | 'interact' | 'defend' | 'elite'</summary>
+        public string Kind;
+        public string Name;
+        public double X, Y, T;
+        /// <summary>thủ lĩnh: id con quái đã gọi ra</summary>
+        public double? Mob;
+    }
+
+    public class Drop
+    {
+        public double Id;
+        public double X, Y;
+        public Item Item;
+        public double? Money, LsK, Iron, HpPot, MpPot, PotT;
+        public string Mat;
+        public double T;
+    }
+
+    public class Projectile
+    {
+        public double Id;
+        public double X, Y, Vx, Vy, Left;
+        public double Owner;
+        public SkillDef Skill;
+        public double Coef;
+        public bool Pierce;
+        public List<double> Hit;
+        public string Fx, Color;
+        public bool Friendly;
+        public double R;
+        public double? Wall;
+    }
+
+    public class Zone
+    {
+        public double Id;
+        public double X, Y, R, T, Dur, Every, Next;
+        public double Owner;
+        public SkillDef Skill;
+        public double Coef;
+        public string Fx, Color;
+        public bool Friendly;
+        public double? Follow;
+    }
+
+    /// <summary>Id phái (SectId)</summary>
+    public static class SectIds
+    {
+        public const string Tanthu = "tanthu", Thieulam = "thieulam", Vodang = "vodang", Ngami = "ngami", Duongmon = "duongmon", Ngudoc = "ngudoc";
+    }
+
+    /// <summary>Ô trang bị (Slot)</summary>
+    public static class Slots
+    {
+        public const string Weapon = "weapon", Helm = "helm", Armor = "armor", Boots = "boots", Pendant = "pendant", Ring = "ring";
+    }
+}

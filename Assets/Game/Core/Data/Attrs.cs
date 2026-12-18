@@ -1,0 +1,87 @@
+// Port của src/data/attrs.ts.
+using System;
+using System.Collections.Generic;
+using LacKiem.Core;
+
+namespace LacKiem.Data
+{
+    // LinKey: 'patk' | 'matk' | 'hp' | 'pdef' | 'mdef' | 'mp' | 'mpRegen' | 'dodgeR' | 'accR'
+    // CurveKey: 'cdr' | 'resGain' | 'haste' | 'speed' | 'crit' | 'ccRes' | 'dotRed' | 'eleRes' | 'healIn' | 'tier2' | 'tier3' | 'drop' | 'luckGold' | 'stone' | 'qual'
+    public class AttrDef
+    {
+        public string Name;
+        public string Old;
+        public string Desc;
+        /// <summary>Partial&lt;Record&lt;LinKey, number&gt;&gt;, char.ts duyệt bằng Object.entries</summary>
+        public JsMap<double> Linear;
+        /// <summary>Partial&lt;Record&lt;CurveKey, number&gt;&gt;, char.ts duyệt bằng Object.entries</summary>
+        public JsMap<double> Curve;
+    }
+
+    /// <summary>Trần tổng (CAPS); bản web là object `as const`, chỉ đọc theo tên trường</summary>
+    public sealed class CapsDef
+    {
+        public double Dodge, Crit, Haste, Speed, Cdr, ResGain, CcRes, DotRed, EleRes, HealIn, Tier2, Tier3;
+    }
+
+    /// <summary>
+    /// Tám loại tiềm năng và cách quy ra chỉ số. Xem docs/thiet-ke/vo-cong.md mục 4.
+    /// Phần tuyến tính cộng thẳng theo điểm, không trần. Phần tiệm cận đổi điểm ra phần trăm
+    /// bằng trần × điểm / (điểm + K), chỉ tiến sát trần chứ không chạm.
+    /// </summary>
+    public static class Attrs
+    {
+        public static readonly string[] ATTR_IDS = { "coluc", "noinang", "thechat", "khihai", "phanxa", "cambien", "ychi", "mayman" };
+
+        /// <summary>Hằng số K chung của mọi đường tiệm cận: chưa trùng sinh đạt khoảng 7% trần, 50 lần trùng sinh khoảng 34%</summary>
+        public const double ATTR_K = 2600;
+
+        public static readonly JsMap<AttrDef> ATTRS = new JsMap<AttrDef>
+        {
+            ["coluc"] = new AttrDef { Name = "Cơ Lực", Old = "Sức mạnh", Desc = "Ngoại công, sinh lực, ngoại phòng", Linear = new JsMap<double> { ["patk"] = 2, ["hp"] = 4, ["pdef"] = 0.5 } },
+            ["noinang"] = new AttrDef { Name = "Nội Năng", Old = "Nội công", Desc = "Nội công, nội phòng", Linear = new JsMap<double> { ["matk"] = 2, ["mdef"] = 0.5 } },
+            ["thechat"] = new AttrDef { Name = "Thể Chất", Old = "Gân cốt", Desc = "Sinh lực, ngoại phòng, nội phòng", Linear = new JsMap<double> { ["hp"] = 15, ["pdef"] = 1, ["mdef"] = 1 } },
+            ["khihai"] = new AttrDef { Name = "Khí Hải", Desc = "Nội lực, hồi nội lực, giảm hồi chiêu", Linear = new JsMap<double> { ["mp"] = 6, ["mpRegen"] = 0.05 }, Curve = new JsMap<double> { ["cdr"] = 0.3, ["resGain"] = 1 } },
+            ["phanxa"] = new AttrDef { Name = "Phản Xạ", Old = "Thân pháp", Desc = "Né tránh, tốc đánh, tốc chạy", Linear = new JsMap<double> { ["dodgeR"] = 1 }, Curve = new JsMap<double> { ["haste"] = 1, ["speed"] = 0.6 } },
+            ["cambien"] = new AttrDef { Name = "Cảm Biến", Old = "Động sát", Desc = "Chính xác, chí mạng", Linear = new JsMap<double> { ["accR"] = 1 }, Curve = new JsMap<double> { ["crit"] = 0.75 } },
+            ["ychi"] = new AttrDef { Name = "Ý Chí", Desc = "Kháng khống chế, kháng ngũ hành, giảm độc, tăng hồi phục nhận được", Curve = new JsMap<double> { ["ccRes"] = 0.7, ["dotRed"] = 0.5, ["eleRes"] = 0.3, ["healIn"] = 0.8 } },
+            ["mayman"] = new AttrDef { Name = "May Mắn", Desc = "Lên tầng chiêu, rơi đồ, rơi tiền, rơi linh thạch", Curve = new JsMap<double> { ["tier2"] = 0.35, ["tier3"] = 0.15, ["drop"] = 2, ["luckGold"] = 2, ["stone"] = 1, ["qual"] = 2 } },
+        };
+
+        /// <summary>Trần tổng cho mọi nguồn: tiềm năng, trang bị, bị động, bùa tạm thời</summary>
+        public static readonly CapsDef CAPS = new CapsDef
+        {
+            Dodge = 0.75, Crit = 0.8, Haste = 1, Speed = 0.6, Cdr = 0.4, ResGain = 1, CcRes = 0.7, DotRed = 0.5, EleRes = 0.75, HealIn = 0.8, Tier2 = 0.35, Tier3 = 0.15,
+        };
+
+        /// <summary>Phần trăm theo đường tiệm cận</summary>
+        public static double Curve(double pts, double cap) => pts <= 0 ? 0 : cap * pts / (pts + ATTR_K);
+        /// <summary>Điểm chỉ số tương đương một phần trăm nhỏ, để đồ cũ cộng phần trăm thẳng chuyển sang cộng điểm vào cùng đường cong</summary>
+        public static double RatingOf(double pct, double cap) => pct * ATTR_K / cap;
+
+        /// <summary>Né tránh đối kháng: điểm né của người bị đánh đối với điểm chính xác của người đánh</summary>
+        public const double DODGE_K = 2600;
+        public static double DodgeChance(double dodgeR, double accR) => CAPS.Dodge * Math.Max(0, dodgeR) / (Math.Max(0, dodgeR) + Math.Max(0, accR) + DODGE_K);
+        public static double MobAcc(double lvl, bool boss) => (boss ? 6 : 2) * lvl;
+        public static double MobDodge(double lvl, bool boss) => (boss ? 2 : 1) * lvl;
+
+        /// <summary>Chí mạng gốc, cộng phần tiệm cận của Cảm Biến thành trần 80%</summary>
+        public const double CRIT_BASE = 0.05;
+        public const double CRIT_DMG_BASE = 1.6;
+
+        /// <summary>Điểm tiềm năng mỗi cấp theo số lần trùng sinh</summary>
+        public static double PotPerLevel(double rebirth) => Math.Floor(5 + 0.5 * rebirth);
+
+        /* ---------- Ngũ hành ---------- */
+        public static readonly string[] ELEMS = { "kim", "moc", "thuy", "hoa", "tho" };
+        public static readonly JsMap<string> ELEM_NAME = new JsMap<string> { ["kim"] = "Kim", ["moc"] = "Mộc", ["thuy"] = "Thủy", ["hoa"] = "Hỏa", ["tho"] = "Thổ", ["vo"] = "Vô" };
+        /// <summary>Hệ bên trái khắc hệ bên phải</summary>
+        public static readonly JsMap<string> ELEM_BEATS = new JsMap<string> { ["kim"] = "moc", ["moc"] = "tho", ["tho"] = "thuy", ["thuy"] = "hoa", ["hoa"] = "kim", ["vo"] = null };
+        public const double ELEM_WIN = 1.25, ELEM_LOSE = 0.8;
+        /// <summary>Hệ số sát thương khi hệ `a` đánh vào hệ `b`</summary>
+        public static double ElemMul(string a, string b) => ELEM_BEATS[a] == b ? ELEM_WIN : ELEM_BEATS[b] == a ? ELEM_LOSE : 1;
+        /// <summary>Kháng gốc mỗi hệ theo cấp, quái có thêm kháng hệ của chính mình</summary>
+        public static double BaseRes(double lvl) => Math.Min(0.3, lvl * 0.0012);
+        public const double OWN_ELEM_RES = 0.15;
+    }
+}
