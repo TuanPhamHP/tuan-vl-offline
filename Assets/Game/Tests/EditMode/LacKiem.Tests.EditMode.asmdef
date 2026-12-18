@@ -3,6 +3,7 @@
     "rootNamespace": "LacKiem.Tests",
     "references": [
         "LacKiem.Core",
+        "LacKiem.Present",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

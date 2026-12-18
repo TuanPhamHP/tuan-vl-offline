@@ -70,6 +70,8 @@ namespace LacKiem.Runtime
         Hero3D hero;
         /// <summary>Binh khí bay của nhân vật chính 3D; null khi không có Hero3D</summary>
         FlyingWeapon weapon;
+        /// <summary>Hiệu ứng chiêu theo cue của Director (World/Fx): vòng bùa, kiếm khí, vệt trúng, vùng chiêu</summary>
+        SkillFx fx;
         /// <summary>Người chơi đang hiện bằng model 3D (để đặt nhãn tên, thanh máu cao hơn đầu)</summary>
         public bool HeroIs3D => hero != null;
         /// <summary>Cờ tắt nhanh: false thì NPC trong trấn (Npc3D), quái hình người (Mob3D) về chấm tròn; đổi lúc chạy cũng được</summary>
@@ -118,6 +120,7 @@ namespace LacKiem.Runtime
             dots = new Pool(dyn, Shapes.Dot); rings = new Pool(dyn, Shapes.Ring);
             hero = Hero3D.Create(transform, a.G.C.Gender);
             weapon = hero != null ? FlyingWeapon.Create(transform, hero) : null;
+            fx = new SkillFx(transform);
             crowd = Crowd3D.Create(transform);
             nature = NatureView.Create();
             Build(a.G);
@@ -146,6 +149,7 @@ namespace LacKiem.Runtime
             if (e is MapEvent) Build(app.G);
             if (hero != null) hero.OnEvent(e);
             if (weapon != null) weapon.OnEvent(e);
+            fx?.OnEvent(e, app.G, false);
         }
 
         /* ---------- Dựng map ---------- */
@@ -635,15 +639,9 @@ namespace LacKiem.Runtime
             }
             crowd?.End();
 
+            // Hiệu ứng chiêu, kiếm khí, vùng chiêu (World/Fx/SkillFx.cs)
+            if (fx != null) { long tf = Perf.Now(); fx.Draw(g, dt, al); Perf.Check("SkillFx.Draw", tf); }
             dots.Begin(); rings.Begin();
-            // Vùng chiêu: vòng tròn trên đất
-            foreach (var z in g.Zones)
-            {
-                var col = Iso.Hex(z.Color ?? (z.Friendly ? "#9fe0ff" : "#ff6040"));
-                float rx = 1.414f * (float)z.R, ry = 0.707f * (float)z.R;
-                var f = dots.Get(); f.transform.position = Iso.W(z.X, z.Y); f.transform.localScale = new Vector3(rx, ry, 1); col.a = 0.16f; f.color = col; f.sortingOrder = -20000;
-                var r = rings.Get(); r.transform.position = Iso.W(z.X, z.Y); r.transform.localScale = new Vector3(rx, ry, 1); col.a = 0.7f; r.color = col; r.sortingOrder = -19999;
-            }
             // Vòng dưới mục tiêu đang đánh và con dưới con trỏ
             Ring(g, g.Order != null ? g.Order.Target : 0, al, new Color(1, 0.35f, 0.24f, 0.95f));
             if (Hover != 0 && (g.Order == null || g.Order.Target != Hover)) Ring(g, Hover, al, new Color(1, 0.9f, 0.66f, 0.8f));
@@ -658,12 +656,6 @@ namespace LacKiem.Runtime
                 var col = d.Item != null ? Fmt.QColor(d.Item.Q) : d.Money != null ? Iso.Hex("#ffd75a") : d.LsK != null ? Iso.Hex("#9ff0ff") : d.Iron != null ? Iso.Hex("#a0a0a8")
                     : d.HpPot != null ? Iso.Hex("#ff6a5a") : d.MpPot != null ? Iso.Hex("#6aa8ff") : Iso.Hex("#e0c090");
                 var s = dots.Get(); s.transform.position = Iso.W(d.X, d.Y, 0.08f + 0.03f * Mathf.Sin(now * 4 + (float)d.Id)); s.transform.localScale = new Vector3(0.2f, 0.2f, 1); s.color = col; s.sortingOrder = Iso.Order(d.X, d.Y, -1);
-            }
-            // Đạn
-            foreach (var pr in g.Projs)
-            {
-                double x = pr.X + pr.Vx * App.DT * al, y = pr.Y + pr.Vy * App.DT * al;
-                var s = dots.Get(); s.transform.position = Iso.W(x, y, 0.38f); s.transform.localScale = new Vector3(0.24f, 0.24f, 1); s.color = Iso.Hex(pr.Color ?? "#ffe08a"); s.sortingOrder = Iso.Order(x, y, 6);
             }
             // Vật nhiệm vụ
             foreach (var o in g.Qobjs)

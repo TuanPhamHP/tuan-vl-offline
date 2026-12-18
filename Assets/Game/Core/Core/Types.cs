@@ -113,6 +113,11 @@ namespace LacKiem.Core
         public string Kind;
         public double Unlock;
         public double Range, Radius, Cd, Mp, Cast, Coef;
+        /// <summary>
+        /// Phần thời gian thi triển tới mốc phát chiêu; null là 0,45 như mọi đòn của người chơi. Chiêu vận công dài (niệm ấn khoảng
+        /// 2 giây rồi phát, chủ dự án chốt 18/12/2026) đặt mốc muộn hơn. Director, binh khí bay, động tác đọc cùng giá trị này.
+        /// </summary>
+        public double? Impact;
         public double? Count, Spread;
         public bool? Pierce;
         public double? Ticks, Every;

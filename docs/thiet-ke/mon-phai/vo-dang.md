@@ -54,14 +54,14 @@ Kiếm, nội công, đánh xa. 20 chiêu: 15 chủ động, 5 bị động (l�
 | 10 | Võ Đang Kiếm Pháp | Vô | bolt | single | Đòn thường. Kiếm khí cơ bản bay thẳng vào mục tiêu |
 | 10 | Tích Dương Kiếm Khí | Hỏa | bolt | aoe | Kiếm khí bắn thẳng, trúng cả hàng |
 | 12 | Võ Đang Kiếm Kinh | | bị động | buff | Tâm pháp nhập môn: tăng nội lực tối đa, hồi nội lực |
-| 15 | Triền Mộng Kiếm Ý | Mộc | blast | control | Trói chân mục tiêu và quái quanh nó, tốc chạy giảm mạnh; thi triển tức thì, không bị ngắt |
+| 15 | Triền Mộng Kiếm Ý | Mộc | blast | control | Trói chân mục tiêu và quái quanh nó, tốc chạy giảm mạnh; niệm ấn 2 giây như mọi chiêu (chủ dự án đổi 18/12/2026) |
 | 20 | Vô Ngã Tâm Pháp | | buff | defense | Dồn nội khí thành tấm chắn: sát thương nhận vào trừ vào nội lực trước |
 | 25 | Thái Thanh Kiếm Khí | Kim | strike | aoe, control | Một luồng kiếm khí quét hình quạt, làm chậm |
 | 25 | Thái Hư Chân Khí | | bị động | buff, defense | Nội lực tối đa tăng mạnh, Khí Hải cho nhiều nội lực hơn, khiên Vô Ngã chặn nhiều hơn |
 | 30 | Lạc Sương Kiếm Ý | Thủy | blast | control | Khóa tay quái trong vùng: ra đòn chậm hẳn |
 | 35 | Chính Lưỡng Nghi Kiếm Pháp | | bị động | buff | Tăng nội công và tốc độ thi triển |
 | 40 | Huyền Vũ Kiếm Trận | Thổ | trap | control, defense | Dựng tường khí chặn đường; quái chạm tường bị đẩy lùi và nhận sát thương |
-| 45 | Ngự Kiếm Quyết | | dash | mobility | Dịch chuyển tức thì tới điểm chọn, đi xuyên Huyền Vũ Kiếm Trận |
+| 45 | Ngự Kiếm Quyết | | dash | mobility | Niệm ấn 2 giây rồi ngự kiếm lướt tới điểm chọn, đi xuyên Huyền Vũ Kiếm Trận |
 | 50 | Ngũ Hành Kiếm Ý | | bị động | buff | Đánh liên tiếp bằng nhiều hệ khác nhau thì sát thương tăng dần |
 | 55 | Bát Quái Kiếm Khí | Thổ | blast | aoe, control | Bát quái trận khóa quái, gây sát thương cả một vùng rộng |
 | 60 | Vô Thượng Thái Cực Kiếm | khắc mục tiêu | blast | aoe, control | Trấn phái. Thái cực âm dương: nhịp đầu hút quái về tâm, nhịp sau nổ |
@@ -77,14 +77,14 @@ Kiếm, nội công, đánh xa. 20 chiêu: 15 chủ động, 5 bị động (l�
 | Võ Đang Kiếm Pháp | 0 | 0 | theo tốc đánh | tầm 6 | 90% → 165% | Nội công cơ bản +8% |
 | Tích Dương Kiếm Khí | 18 → 45 | 4 → 3 | 0,8 | tầm 7, xuyên cả hàng | 150% → 300% | Thi triển nhanh hơn 25% |
 | Võ Đang Kiếm Kinh | | | | | Nội lực tối đa +3% → +15%; hồi nội lực +0,3 → +1,5 mỗi giây | Nội lực dưới 30% thì hồi nội lực gấp đôi |
-| Triền Mộng Kiếm Ý | 20 → 50 | 15 → 12 | tức thì, không bị ngắt | tầm 7; bán kính 2 | 80% → 160%; tốc chạy giảm 50% → 70% trong 8 giây | Thời gian +60%, nội lực −40% |
+| Triền Mộng Kiếm Ý | 20 → 50 | 15 → 12 | 2,4 giây (trước là tức thì) | tầm 7; bán kính 2 | 80% → 160%; tốc chạy giảm 50% → 70% trong 8 giây | Thời gian +60%, nội lực −40% |
 | Vô Ngã Tâm Pháp | 30 → 60 | 30 → 20 | 1,0 | | 60 → 180 giây: sát thương nhận vào trừ vào nội lực trước, 1 nội lực chặn 3 → 5 sát thương; nội lực dưới 10% thì khiên tắt | Khi khiên bật: mỗi nội lực chặn thêm 1 sát thương, thời gian hiệu ứng xấu trên mình giảm 30%; thi triển nhanh hơn 60% |
 | Thái Thanh Kiếm Khí | 25 → 60 | 15 → 10 | 0,6 | quạt 90°, tầm 5 | 180% → 360%; chậm 30% trong 3 giây | Hồi chiêu −5 giây |
 | Thái Hư Chân Khí | | | | | Nội lực tối đa +10% → +50%; mỗi điểm Khí Hải cho thêm 1 → 3 nội lực; khiên Vô Ngã mỗi nội lực chặn thêm 0,2 → 1 sát thương | Khi khiên Vô Ngã chặn đòn, 10% sát thương chặn được hoàn lại thành nội lực |
 | Lạc Sương Kiếm Ý | 20 → 50 | 15 → 12 | 0,4 | tầm 7; bán kính 2,5 | 100% → 200%; tốc ra đòn của quái giảm 30% → 50% trong 8 giây | Thời gian +60%, nội lực −40% |
 | Chính Lưỡng Nghi Kiếm Pháp | | | | | Nội công +3% → +15%; +20 → +200 điểm tốc độ xuất chiêu | Nội công thêm 5% |
 | Huyền Vũ Kiếm Trận | 40 → 90 | 60 → 40 | 0,8 | tầm 8; tường dài 5 ô | Tường đứng 6 → 10 giây, quái không đi qua; quái chạm tường bị đẩy lùi 1 ô và nhận 80% → 160% (mỗi quái tối đa một lần mỗi giây) | Nội lực −40%, hồi chiêu −15 giây |
-| Ngự Kiếm Quyết | 20 → 40 | 30 → 20 | tức thì | tầm 6 → 9 | Dịch chuyển tới điểm chọn, xuyên tường Huyền Vũ | Hồi chiêu −12 giây |
+| Ngự Kiếm Quyết | 20 → 40 | 30 → 20 | 2,4 giây (trước là tức thì) | tầm 6 → 9 | Dịch chuyển tới điểm chọn, xuyên tường Huyền Vũ | Hồi chiêu −12 giây |
 | Ngũ Hành Kiếm Ý | | | | | Mỗi hệ khác nhau đã trúng mục tiêu trong 8 giây gần nhất cho thêm 2% → 5% sát thương, tối đa 5 hệ | Đủ 5 hệ thì chiêu kế tiếp không tốn nội lực |
 | Bát Quái Kiếm Khí | 50 → 110 | 12 → 9 | 1,2 | tầm 8; bán kính 3,5 → 4,5 | Trói 1 giây lúc trận mở; 4 nhịp trong 2 giây, mỗi nhịp 90% → 180% | +10% tỉ lệ lên tầng 2 |
 | Vô Thượng Thái Cực Kiếm | 100 → 180 (cấp 30: 210) | 30 → 20 (cấp 30: 18) | 1,0 | tầm 8; bán kính 4 → 5,5 (cấp 30: 6) | Nhịp âm hút quái về tâm 2 ô; nhịp dương nổ; mỗi nhịp 300% → 550% (cấp 30: 700%); mang hệ khắc mục tiêu chính | Nhịp dương làm choáng 1,5 giây |

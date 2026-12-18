@@ -153,6 +153,10 @@ namespace LacKiem.Runtime.UI
                 return $"nấc {i + 1}/{n}" + (i == 0 ? ", gần nhất" : i == n - 1 ? ", xa nhất" : "");
             }, d => v.ZoomIndex += d));
 
+            s.Add(Head("Hiệu ứng chiêu"));
+            s.Add(UiB.Choice("Mức hiệu ứng", "Thấp ít lớp, ít hạt; Trung bình bớt hạt và chi tiết phụ; Cao đủ. Tự động: điện thoại Trung bình, máy tính Cao",
+                new (double, string)[] { (-1, "Tự động"), (0, "Thấp"), (1, "Trung bình"), (2, "Cao") }, () => FxLevel.Pref, v => FxLevel.Pref = (int)v));
+
             s.Add(Head("Phím tắt"));
             foreach (var (k, t) in KEYS) s.Add(KV(k, t));
         }

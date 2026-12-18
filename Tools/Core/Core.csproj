@@ -11,6 +11,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Assets/Game/Core/**/*.cs" />
+    <!-- LacKiem.Present (Director, đồng hồ trình diễn) cũng không tham chiếu UnityEngine, biên dịch chung để test chạy được -->
+    <Compile Include="../../Assets/Game/Present/**/*.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />

@@ -37,6 +37,7 @@ namespace LacKiem.Runtime
             ("dam_1", new[] { "Punch_Jab" }),
             ("dam_2", new[] { "Punch_Cross" }),
             ("tu_khi", new[] { "Spell_Simple_Enter" }),
+            ("niem", new[] { "Spell_Simple_Idle_Loop" }),
             ("phong", new[] { "Spell_Simple_Shoot" }),
             ("thu_chieu", new[] { "Spell_Simple_Exit" }),
             ("trung_1", new[] { "Hit_Chest" }),
@@ -55,7 +56,7 @@ namespace LacKiem.Runtime
         float yaw, spd;
         bool snap = true;
         int castSerial, hitSerial, lootSerial;
-        bool castAttack;
+        bool castAttack; double castFrac = StrikeTiming.IMPACT_AT;
         double lastFlash;
         string sect;
 
@@ -100,7 +101,7 @@ namespace LacKiem.Runtime
                 case CastEvent c:
                     castSerial++;
                     var sd = c.Skill != null ? Skills.SKILL[c.Skill] : null;
-                    castAttack = sd == null || sd.Cd <= 0;
+                    castAttack = sd == null || sd.Cd <= 0; castFrac = LacKiem.Present.Timing.ImpactFrac(c.Skill);
                     break;
                 case LootEvent _: lootSerial++; break;
                 case MapEvent _: snap = true; break;
@@ -139,6 +140,7 @@ namespace LacKiem.Runtime
                 Attack = castAttack, Armed = weapon != null && (weapon.WeaponType == null || MELEE.Contains(weapon.WeaponType)),
                 Talking = talking, Combat = g.CombatT < 4,
                 CastSerial = castSerial, HitSerial = hitSerial, LootSerial = lootSerial, CastDur = a.CastDur, Speed = spd,
+                ImpactAt = StrikeTiming.ImpactAt(a.CastDur, castFrac),
             };
             motion.Step(s, dt);
             body.Animate(dt, motion.Clip, motion.Rate, motion.Restart);
@@ -179,8 +181,8 @@ namespace LacKiem.Runtime
         readonly Func<string, float> len;
         bool first = true, dead, shotCast, tail;
         int castSeen, hitSeen, lootSeen, punch, hitAlt;
-        string shot, next;
-        float shotLeft, nextDur, shotRate = 1;
+        string shot, next, then;
+        float shotLeft, nextDur, shotRate = 1, thenDur, thenImpact = -1;
 
         /// <param name="len">Độ dài clip của vai (giây), 0 là không có clip</param>
         public HeroMotion(Func<string, float> len) { this.len = len; }
@@ -213,7 +215,7 @@ namespace LacKiem.Runtime
                 shotRate = Clamp(h * l / impact, 0.3f, 4f);
                 rateAfter = Clamp((1 - h) * l / Math.Max(0.05f, dur - impact), 0.3f, 4f);
             }
-            else shotRate = Clamp(l / dur, 0.5f, 3f);
+            else shotRate = role == "niem" ? 1 : Clamp(l / dur, 0.5f, 3f); // clip lặp giữ tốc độ thật, tự lặp hết thời gian
             Play(role, shotRate, true);
             return true;
         }
@@ -231,10 +233,17 @@ namespace LacKiem.Runtime
 
             if (s.CastSerial != castSeen)
             {
-                castSeen = s.CastSerial; next = null; tail = false;
+                castSeen = s.CastSerial; next = then = null; tail = false;
                 float dur = (float)Math.Max(0.15, s.CastDur), ti = (float)(s.ImpactAt > 0 ? s.ImpactAt : StrikeTiming.ImpactAt(s.CastDur));
                 nextImpact = -1;
                 if (s.Attack) Shot(s.Armed && Has("chem") ? "chem" : punch++ % 2 == 0 ? "dam_1" : "dam_2", dur, true, ti);
+                else if (ti >= 1.2f && Has("tu_khi") && Has("niem") && Has("phong"))
+                {
+                    // Vận công dài (niệm ấn khoảng 2 giây): vào thế, giữ thế niệm ấn (clip lặp) tới gần mốc phát, phóng đúng mốc, rồi thu
+                    float enter = Math.Min(0.45f, ti * 0.25f), lead = Math.Min(0.35f, ti * 0.2f);
+                    Shot("tu_khi", enter, true); next = "niem"; nextDur = ti - enter - lead; nextImpact = -1;
+                    then = "phong"; thenDur = dur - ti + lead; thenImpact = lead; tail = true;
+                }
                 else if (dur >= 0.7f && Has("tu_khi") && Has("phong")) { Shot("tu_khi", dur * 0.3f, true); next = "phong"; nextDur = dur * 0.7f; nextImpact = ti - dur * 0.3f; tail = true; }
                 else tail = Shot("phong", dur, true, ti);
             }
@@ -259,12 +268,16 @@ namespace LacKiem.Runtime
                 else if (!shotCast && s.Moving) end = true;      // trúng đòn, nhặt đồ mà bước đi thì bỏ
                 else if (shotLeft <= 0)
                 {
-                    if (next != null) { var n = next; next = null; if (!Shot(n, nextDur, true, nextImpact)) end = true; }
+                    if (next != null)
+                    {
+                        var n = next; next = then; then = null; float nd = nextDur, ni = nextImpact; nextDur = thenDur; nextImpact = thenImpact;
+                        if (!Shot(n, nd, true, ni)) end = true;
+                    }
                     else if (!shotCast) end = true;              // đòn chưa xong thì giữ khung cuối tới khi sim báo xong
                 }
                 if (end)
                 {
-                    bool wasCast = shotCast; shot = next = null;
+                    bool wasCast = shotCast; shot = next = then = null;
                     if (wasCast && tail && !s.Moving && !s.Casting) Shot("thu_chieu", len("thu_chieu"), false);
                     tail = false;
                 }

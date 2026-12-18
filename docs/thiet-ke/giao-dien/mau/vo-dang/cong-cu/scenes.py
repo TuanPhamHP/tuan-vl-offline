@@ -2,7 +2,7 @@ import math, random, sys
 # Chạy từ gốc repo: python3 docs/thiet-ke/giao-dien/mau/vo-dang/cong-cu/scenes.py
 import os
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, *['..']*6))
-sys.argv = [sys.argv[0], os.path.join(ROOT, 'Assets/Game/Art/Fx/VoDang'), os.path.join(HERE, '..', 'storyboard')]
+sys.argv = [sys.argv[0], os.path.join(ROOT, 'Assets/Game/Art/Fx/Resources/Fx/VoDang'), os.path.join(HERE, '..', 'storyboard')]
 exec(open(os.path.join(HERE, 'sb.py')).read())
 
 def rune(fr, el, n=4, op=1.0, f=0.5, z=1.0, size=0.8):

@@ -269,7 +269,7 @@ namespace LacKiem.Sim
             if (HasStun(p)) return;
             if (p.State == "cast")
             {
-                if (pend != null && !pend.Fired && p.StateT >= p.CastDur * 0.45) { pend.Fired = true; Resolve(pend); }
+                if (pend != null && !pend.Fired && p.StateT >= p.CastDur * (pend.Sd.Impact ?? 0.45)) { pend.Fired = true; Resolve(pend); }
                 if (p.StateT < p.CastDur) return;
                 p.State = "idle"; p.StateT = 0; pend = null;
             }

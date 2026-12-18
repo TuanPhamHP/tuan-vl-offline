@@ -8,7 +8,7 @@
 
 - 20 chiêu Đạo Gia (`dg_*` trong `Assets/Game/Core/Data/Skills.cs`): 15 chủ động có đủ bốn pha, 5 bị động chỉ có hình nhỏ lúc kích hoạt.
 - Storyboard ba khung cho 12 chiêu: `mau/vo-dang/storyboard/<id>.png`. Vẽ bằng code trên lưới isometric 2:1 đúng tỉ lệ (người cao 1,7 ô, bán kính và tầm lấy từ sim), thước "1 ô" ở góc mỗi khung; đo thẳng trên ảnh được. Khung nền cỏ ban ngày để soi độ đọc. Quái vẽ màu nâu đỏ chỉ để phân biệt.
-- Texture: 12 tệp PNG ở `Assets/Game/Art/Fx/VoDang/` (mục 2.6), bản xem nhanh `mau/vo-dang/texture-xem.png`.
+- Texture: 12 tệp PNG ở `Assets/Game/Art/Fx/Resources/Fx/VoDang/` (mục 2.6; agent code chuyển vào Resources ngày 18/12/2026 để nạp lúc chạy, thông số nhập ở `Assets/Game/Editor/FxImport.cs`), bản xem nhanh `mau/vo-dang/texture-xem.png`.
 - Script dựng: `mau/vo-dang/cong-cu/` (`tex.py` texture, `sb.py` + `scenes.py` storyboard, `hud-mockup.py` mockup ô chuột). Chạy bằng Python 3 có Pillow, numpy.
 - Mockup ô chuột, bảng chọn nhanh, cảm ứng: `mau/vo-dang/hud-o-chuot.png`.
 
@@ -73,7 +73,7 @@ Chiêu không có tên lên tầng riêng dùng mặc định theo kiểu chiêu
 
 ### 2.6. Bộ texture Võ Đang
 
-PNG có alpha, trắng xám để game tô theo màu hệ, đặt ở Assets/Game/Art/Fx/VoDang/. Dựng bằng code (vẽ hình học, làm mềm, nhiễu) bằng `mau/vo-dang/cong-cu/tex.py`, không dùng ảnh AI và không lấy tài nguyên ngoài, nên không cần ghi công. Sửa hình thì sửa script rồi chạy lại, đừng vẽ tay đè lên.
+PNG có alpha, trắng xám để game tô theo màu hệ, đặt ở Assets/Game/Art/Fx/Resources/Fx/VoDang/. Dựng bằng code (vẽ hình học, làm mềm, nhiễu) bằng `mau/vo-dang/cong-cu/tex.py`, không dùng ảnh AI và không lấy tài nguyên ngoài, nên không cần ghi công. Sửa hình thì sửa script rồi chạy lại, đừng vẽ tay đè lên.
 
 | Tệp | Cỡ | Dùng cho |
 |---|---|---|
@@ -456,7 +456,19 @@ Hiện một lần lúc dính, cỡ 0,9 lần số thường. Trói, choáng cò
 - **Thái Cực mang hệ khắc mục tiêu** chưa có trong code; trước khi có thì dùng màu Vô.
 - **Chữ "Khắc"** sau số sát thương chỉ làm khi sự kiện sát thương mang thông tin khắc hệ; chưa thấy trường này, cần kiểm.
 - Mọi số giây trong file này tính từ lúc bắt đầu thi triển; mốc trúng bằng 0,45 × thời gian thi triển như sim. Đổi mốc trong sim thì hình tự theo, đừng cứng hóa số giây trong prefab mà đọc từ cue.
-- Mức đồ họa Thấp: chỉ giữ Phát chiêu và Trúng bản rút gọn (dòng "Mức Thấp" từng chiêu).
+- Mức đồ họa Thấp: chỉ giữ Phát chiêu và Trúng bản rút gọn (dòng "Mức Thấp" từng chiêu). Chủ dự án đổi ngày 18/12/2026, xem mục 6.1.
+
+### 6.1. Thay đổi theo yêu cầu chủ dự án (18/12/2026, sau khi thử bản web trên điện thoại)
+
+Agent code đã làm theo yêu cầu trực tiếp của chủ dự án; agent thiết kế xem lại khi vẽ tiếp, chỗ nào muốn khác thì đề xuất lại.
+
+- **Niệm ấn khoảng 2 giây cho mọi chiêu có hồi chiêu**, gồm cả Triền Mộng và Ngự Kiếm (trước là tức thì): sim thi triển 2,4 giây, phát ở 83% (`SkillDef.Impact`). Đòn thường vẫn theo tốc đánh. Số giây "thi triển, trúng" ở mục 3 là số cũ.
+- **Tụ khí kiểu VL2**: hai vành lửa lưỡi liềm cộng sáng ôm quanh người thay vòng bùa 1,2 ô ở ngực; thêm vệt múa kiếm (cung sáng quét quanh người, nằm ngang hoặc đứng) và binh khí bay múa vòng quanh người (`FlyingWeapon.Dance`) suốt lúc niệm, rồi mới vọt lên phóng. Vòng bùa phu_van vẫn có, nằm dưới chân.
+- **Kiếm trong luồng đạn phải đọc rõ hình**: thanh kiếm bản to, thân đặc màu thép pha màu hệ có viền tối, đè lên luồng lửa cộng sáng; đạn to thêm 40%.
+- **Nổ, trúng có dư âm khoảng 1 giây**: đĩa tàn trên đất mờ dần, vòng dội thứ hai, khói sáng và đốm tàn bốc lên; vệt chém để lại vệt tàn.
+- **Vô Ngã theo video VL2 chủ dự án gửi**: phát chiêu có cột sáng trắng vàng trùm người; suốt lúc bùa còn có khiên bầu dục vảy lục giác (viền sáng hơn mức 15% ở mục 3.4 để thấy rõ), vòng nội lực rộng 2,2 ô trên đất, đĩa vàng dưới chân, ba phù văn xoay ngang ngực. Hết bùa thì vỡ (chưa có luật vỡ khi nội lực dưới 10% vì sim chưa có khiên nội lực).
+- **Thất Tiệt theo video VL2 chủ dự án gửi**: mỗi nhịp là một thanh kiếm pha lê lớn (dài 2,4 ô, sao cuối gấp rưỡi) giáng từ cao 4 ô xuống một dấu sao, có cột sáng mảnh, chạm đất thì nổ tóe và sao bốn cánh, kiếm cắm lại rồi mờ; thay cho "sao giáng" ở mục 3.15. Bảy dấu sao Bắc Đẩu nối bằng dải sương ngọc như VL2. Lúc tụ khí bảy chấm sao hiện lần lượt trên đầu như mục 3.15.
+- **Mức Thấp có đủ bốn pha** nhưng ít lớp, ít hạt; điện thoại mặc định mức Trung bình.
 
 ## 7. Chưa chốt
 

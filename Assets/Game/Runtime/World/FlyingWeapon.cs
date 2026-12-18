@@ -8,16 +8,16 @@ using UnityEngine.Rendering;
 namespace LacKiem.Runtime
 {
     /// <summary>
-    /// Mốc trúng đòn của người chơi, chép từ sim (Game.TickPlayer gọi Resolve ở nhịp đầu tiên stateT ≥ 0,45 × castDur).
-    /// Chưa có LacKiem.Present nên tính ở đây; khi port Director thì chuyển sang Timing của Present.
+    /// Mốc trúng đòn của người chơi, chép từ sim (Game.TickPlayer gọi Resolve ở nhịp đầu tiên stateT ≥ phần mốc × castDur; phần mốc
+    /// là SkillDef.Impact của chiêu, mặc định 0,45, xem Timing.ImpactFrac của LacKiem.Present).
     /// </summary>
     public static class StrikeTiming
     {
         public const double IMPACT_AT = 0.45;
         /// <summary>Giây từ lúc ra đòn tới nhịp trúng: cộng dồn DT y như sim cộng stateT, nên khớp đúng nhịp</summary>
-        public static double ImpactAt(double castDur)
+        public static double ImpactAt(double castDur, double frac = IMPACT_AT)
         {
-            double t = 0, goal = castDur * IMPACT_AT; int n = 0;
+            double t = 0, goal = castDur * frac; int n = 0;
             while (t < goal && n < 400) { t += App.DT; n++; }
             return n * App.DT;
         }
@@ -64,6 +64,8 @@ namespace LacKiem.Runtime
         Vector3 p0; Quaternion q0; Vector3 tgtT; bool hitDone;
         // Bay về sau đòn
         float backT = -1, backDur; Vector3 backFrom; Quaternion backFromQ;
+        // Múa kiếm lúc niệm ấn dài: hết múa thì chụp tư thế làm điểm xuất phát của đoạn phóng
+        bool danceDone; float danceSpin;
 
         struct Sample { public Vector3 A, B; public float T; }
         readonly List<Sample> samples = new List<Sample>();
@@ -184,7 +186,7 @@ namespace LacKiem.Runtime
             if (casting && (!acting || a.StateT < lastStateT - 1e-6))
             {
                 // Đòn mới: chụp tư thế đang có làm điểm xuất phát
-                acting = true; hitDone = false; p0 = pos; q0 = rot; backT = -1;
+                acting = true; hitDone = false; p0 = pos; q0 = rot; backT = -1; danceDone = false; danceSpin = Random.value < 0.5f ? -1 : 1;
                 var sd = castSkill != null ? Skills.SKILL[castSkill] : null;
                 attack = sd == null || sd.Cd <= 0; kind = sd?.Kind ?? "strike";
                 tgtT = TargetOf(g, a, foot, fwd);
@@ -196,13 +198,22 @@ namespace LacKiem.Runtime
             Vector3 P; Quaternion Q; bool emit = false;
             if (acting && casting)
             {
-                float ti = (float)StrikeTiming.ImpactAt(a.CastDur), dur = (float)a.CastDur;
+                float ti = (float)StrikeTiming.ImpactAt(a.CastDur, LacKiem.Present.Timing.ImpactFrac(castSkill)), dur = (float)a.CastDur;
                 if (tAct < 0) tAct = 0;
-                if (bow && attack) Bow(tAct, ti, foot, fwd, right, up, out P, out Q);
-                else if (attack) Chop(tAct, ti, foot, fwd, right, up, out P, out Q);
-                else if (kind == "buff" || kind == "heal" || kind == "summon" || kind == "nova") Self(tAct, ti, dur, foot, fwd, right, up, out P, out Q);
-                else Fly(tAct, ti, dur, foot, fwd, right, up, out P, out Q);
-                emit = tAct > ti - LEAD - 0.04f && tAct < ti + FOLLOW;
+                bool selfK = kind == "buff" || kind == "heal" || kind == "summon" || kind == "nova";
+                // Niệm ấn dài (chiêu 2,4 giây): múa kiếm quanh người tới trước mốc phát DANCE_END giây, rồi mới vọt lên phóng (hoặc lên đỉnh đầu)
+                float dEnd = ti - DANCE_END; bool dance = !attack && ti >= 1.2f;
+                if (dance && tAct < dEnd) { Dance(tAct, dEnd, foot, fwd, right, up, out P, out Q); emit = tAct > 0.2f; }
+                else
+                {
+                    float sh = 0;
+                    if (dance) { if (!danceDone) { danceDone = true; p0 = pos; q0 = rot; } sh = dEnd; }
+                    if (bow && attack) Bow(tAct, ti, foot, fwd, right, up, out P, out Q);
+                    else if (attack) Chop(tAct, ti, foot, fwd, right, up, out P, out Q);
+                    else if (selfK) Self(tAct - sh, ti - sh, dur - sh, foot, fwd, right, up, out P, out Q);
+                    else Fly(tAct - sh, ti - sh, dur - sh, foot, fwd, right, up, out P, out Q);
+                    emit = tAct > ti - LEAD - 0.04f && tAct < ti + FOLLOW;
+                }
                 if (!hitDone && tAct >= ti)
                 {
                     hitDone = true; flash = 0.15f;
@@ -317,6 +328,26 @@ namespace LacKiem.Runtime
             else { P = pTgt + dir * 0.05f * H * EaseOut((t - ti) / FOLLOW); Q = aimQ; }
         }
 
+        /// <summary>Phần cuối của niệm ấn dành cho đoạn vọt lên, nhắm, phóng (giây trước mốc phát)</summary>
+        const float DANCE_END = 0.42f;
+
+        /// <summary>
+        /// Múa kiếm lúc niệm ấn (như kiếm vũ của Võ Đang trong VL2): kiếm bay vòng quanh người khoảng hai vòng rưỡi, quỹ đạo lượn lên
+        /// xuống hình số 8 quanh ngực, mũi kiếm đi trước theo hướng bay nên vệt sáng vẽ thành các cung quanh người; nhanh dần về cuối
+        /// </summary>
+        void Dance(float t, float T, Vector3 foot, Vector3 fwd, Vector3 right, Vector3 up, out Vector3 P, out Quaternion Q)
+        {
+            float u = Mathf.Clamp01(t / Mathf.Max(0.3f, T));
+            float th = danceSpin * (Mathf.PI * 2 * 2.5f * (0.55f * u + 0.45f * u * u) - 0.6f);
+            Vector3 At(float a) => foot + up * (0.78f * H + 0.3f * H * Mathf.Sin(2 * a + 0.8f)) + (Mathf.Cos(a) * right + Mathf.Sin(a) * fwd) * (0.6f + 0.08f * Mathf.Sin(3 * a)) * H;
+            var tgt = At(th);
+            var tan = (At(th + danceSpin * 0.06f) - tgt).normalized;
+            var outN = tgt - foot; outN.y = 0; outN = outN.sqrMagnitude > 1e-6f ? outN.normalized : fwd;
+            var tq = Quaternion.LookRotation(outN, tan);
+            float k = EaseOut(t / 0.3f);
+            P = Vector3.Lerp(p0, tgt, k); Q = Quaternion.Slerp(q0, tq, k);
+        }
+
         /// <summary>Chiêu tự thân (bùa, hồi máu, triệu hồi, đánh lan): vọt lên trên đầu, mũi chúc xuống, xoay một vòng quanh người</summary>
         void Self(float t, float ti, float dur, Vector3 foot, Vector3 fwd, Vector3 right, Vector3 up, out Vector3 P, out Quaternion Q)
         {
@@ -345,7 +376,7 @@ namespace LacKiem.Runtime
 
         /* ---------- Vệt sáng ---------- */
 
-        const float TRAIL_LIFE = 0.2f; const int TRAIL_MAX = 40;
+        const float TRAIL_LIFE = 0.32f; const int TRAIL_MAX = 64;
 
         /// <summary>Dải quét giữa mũi và chuôi; khi lưỡi trùng hướng bay (phóng thẳng) thì nới thành dải rộng tối thiểu vuông góc hướng bay trên màn hình</summary>
         void Trail(bool emit)

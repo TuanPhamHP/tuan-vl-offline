@@ -3,6 +3,7 @@
     "rootNamespace": "LacKiem.Runtime",
     "references": [
         "LacKiem.Core",
+        "LacKiem.Present",
         "Unity.InputSystem"
     ],
     "includePlatforms": [],
