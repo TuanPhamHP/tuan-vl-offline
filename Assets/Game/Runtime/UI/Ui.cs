@@ -75,6 +75,33 @@ namespace LacKiem.Runtime.UI
         {
             var s = new ScrollView(ScrollViewMode.Vertical);
             s.style.flexGrow = 1; s.style.flexShrink = 1;
+            return FixScroll(s);
+        }
+
+        /// <summary>
+        /// PanelSettings dùng theme rỗng, nên ScrollView thiếu style nền của Unity: phần chứa nội dung bị ép bằng khung nhìn
+        /// và mọi khối con co lại đè lên nhau. Đặt lại các style đó bằng tay, kèm thanh cuộn mảnh màu vàng.
+        /// </summary>
+        public static ScrollView FixScroll(ScrollView s)
+        {
+            s.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            s.style.overflow = Overflow.Hidden;
+            var vp = s.contentViewport;
+            vp.style.flexGrow = 1; vp.style.flexShrink = 1; vp.style.overflow = Overflow.Hidden;
+            var row = vp.parent; // vùng nội dung cộng thanh cuộn dọc
+            if (row != null) { row.style.flexDirection = FlexDirection.Row; row.style.flexGrow = 1; row.style.flexShrink = 1; }
+            var cc = s.contentContainer;
+            cc.style.flexShrink = 0; cc.style.flexGrow = 0;
+            // Thanh cuộn dọc: bỏ hai nút mũi tên, rãnh tối, con trượt vàng
+            var sc = s.verticalScroller;
+            sc.style.width = 6; sc.style.marginLeft = 4; sc.style.flexShrink = 0;
+            sc.lowButton.style.display = DisplayStyle.None; sc.highButton.style.display = DisplayStyle.None;
+            var sl = sc.slider; sl.style.flexGrow = 1; sl.style.marginLeft = sl.style.marginRight = sl.style.marginTop = sl.style.marginBottom = 0;
+            var drag = sl.Q("unity-drag-container"); if (drag != null) drag.style.flexGrow = 1;
+            var track = sl.Q("unity-tracker");
+            if (track != null) { Abs(track, 0, 0, 0, 0); track.style.backgroundColor = C("#000000", 0.35f); Radius(track, 3); }
+            var dr = sl.Q("unity-dragger");
+            if (dr != null) { dr.style.position = Position.Absolute; dr.style.left = 0; dr.style.right = 0; dr.style.width = Length.Percent(100); dr.style.backgroundColor = C("#c9a24a", 0.7f); Radius(dr, 3); }
             return s;
         }
 

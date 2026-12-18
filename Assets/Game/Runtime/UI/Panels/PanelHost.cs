@@ -49,7 +49,7 @@ namespace LacKiem.Runtime.UI
             Abs(deck, 0, 0, 0, 0);
             deck.style.flexDirection = FlexDirection.Row; deck.style.justifyContent = Justify.Center; deck.style.alignItems = Align.Center;
             deck.style.paddingLeft = deck.style.paddingRight = 16; // Chừa khung máu, bảng nhiệm vụ ở trên và thanh chiêu, menu ở dưới
-            deck.style.paddingTop = 96; deck.style.paddingBottom = 150;
+            deck.style.paddingTop = 110; deck.style.paddingBottom = 150;
             layer.Add(deck);
 
             main = MakeSlot(Close, "Đóng [Esc]"); side = MakeSlot(CloseSide, "Đóng"); slots = new[] { main, side };
@@ -70,7 +70,7 @@ namespace LacKiem.Runtime.UI
             f.Add(bar);
             // Thân bảng là vùng cuộn: nội dung dài cuộn được thay vì bị ép co và đè lên nhau (phần tử con của UI Toolkit mặc định được co)
             var sv = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
-            sv.style.flexGrow = 1; sv.style.flexShrink = 1;
+            sv.style.flexGrow = 1; sv.style.flexShrink = 1; FixScroll(sv);
             s.Body = sv;
             f.Add(s.Body);
             s.Frame = f;
