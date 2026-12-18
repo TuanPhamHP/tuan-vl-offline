@@ -48,7 +48,8 @@ namespace LacKiem.Runtime.UI
             deck = new VisualElement { pickingMode = PickingMode.Ignore };
             Abs(deck, 0, 0, 0, 0);
             deck.style.flexDirection = FlexDirection.Row; deck.style.justifyContent = Justify.Center; deck.style.alignItems = Align.Center;
-            deck.style.paddingLeft = deck.style.paddingRight = 16; deck.style.paddingTop = Length.Percent(2); deck.style.paddingBottom = Length.Percent(6);
+            deck.style.paddingLeft = deck.style.paddingRight = 16; // Chừa khung máu, bảng nhiệm vụ ở trên và thanh chiêu, menu ở dưới
+            deck.style.paddingTop = 96; deck.style.paddingBottom = 150;
             layer.Add(deck);
 
             main = MakeSlot(Close, "Đóng [Esc]"); side = MakeSlot(CloseSide, "Đóng"); slots = new[] { main, side };
@@ -67,7 +68,10 @@ namespace LacKiem.Runtime.UI
             s.Title = Lbl("", 20, "#ffe6a8", true); bar.Add(s.Title);
             s.Close = Btn(closeText, close, "#2a1a14", 13); bar.Add(s.Close);
             f.Add(bar);
-            s.Body = new VisualElement(); s.Body.style.flexGrow = 1; s.Body.style.flexShrink = 1; s.Body.style.overflow = Overflow.Hidden;
+            // Thân bảng là vùng cuộn: nội dung dài cuộn được thay vì bị ép co và đè lên nhau (phần tử con của UI Toolkit mặc định được co)
+            var sv = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
+            sv.style.flexGrow = 1; sv.style.flexShrink = 1;
+            s.Body = sv;
             f.Add(s.Body);
             s.Frame = f;
             return s;

@@ -152,6 +152,35 @@ namespace LacKiem.Sim
             c.Money -= n * d.Price; c.Pots[k][t] += n; Rev++; return n;
         }
 
+        /* ---------------- Lấy đồ để thử giao diện (nút "Lấy đồ" ở Túi đồ) ---------------- */
+        /// <summary>
+        /// Cho vào túi mỗi món lớp nền đã có tranh một chiếc (phẩm chất xoay vòng để thấy đủ màu) và 5 bình mỗi loại thuốc có tranh.
+        /// Chỉ để thử giao diện, bot và sim không gọi. RNG riêng theo c.NextId để không lệch chuỗi ngẫu nhiên của chiến đấu.
+        /// Trả số món đã cho.
+        /// </summary>
+        public int TestKit()
+        {
+            var c = C; var rng = new Rng((int)(c.NextId * 7919 + 17)); int n = 0, q = 0;
+            foreach (var kv in ItemLooks.BASE_LOOKS)
+            {
+                if (string.IsNullOrEmpty(kv.Value?.Art)) continue;
+                if (c.Bag.Count >= Chars.BAG_MAX) { Log("Túi đầy, không nhận thêm được đồ thử.", "bad"); break; }
+                // Khóa dạng t<bậc>_<loại vũ khí hoặc ô>; bậc n ứng với cấp (n − 1) × 10, thấp nhất cấp 1
+                var key = kv.Key; int us = key.IndexOf('_');
+                double tier = double.Parse(key.Substring(1, us - 1), System.Globalization.CultureInfo.InvariantCulture);
+                string rest = key.Substring(us + 1);
+                bool weapon = Equipment.WEAPON_TYPES.Has(rest);
+                var it = Items.MakeItem(rng, c.NextId++, c.Sect, Math.Max(1, (tier - 1) * 10), q % 5, weapon ? "weapon" : rest, null);
+                if (weapon) { it.WeaponType = rest; it.Name = Items.ItemLook(it)?.Name ?? it.Name; }
+                c.Bag.Add(it); n++; q++;
+            }
+            foreach (var kv in Economy.POTS)
+                for (int t = 0; t < kv.Value.Length; t++)
+                    if (!string.IsNullOrEmpty(kv.Value[t].Art)) c.Pots[kv.Key][t] += 5;
+            Log("Nhận đồ thử: " + Js.Num(n) + " món đã có tranh, mỗi loại thuốc có tranh 5 bình.", "good");
+            Rev++; return n;
+        }
+
         /* ---------------- Thử võ công (mở từ Cài đặt, không lưu) ---------------- */
         /** Bản chụp nhân vật lúc bắt đầu thử; null khi không thử. App không ghi save khi đang thử */
         // Bản web giữ chuỗi JSON.stringify(c); ở đây giữ bản sao sâu (Json.DeepClone), cùng ý nghĩa

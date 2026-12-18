@@ -77,6 +77,11 @@ namespace LacKiem.Runtime.UI
             var pots = GearUi.PotStrip(g, 30); pots.style.justifyContent = Justify.FlexEnd; top.Add(pots);
             Body.Add(top);
 
+            // Nút thử giao diện: lấy mọi món đã có tranh (lệnh Game.TestKit)
+            var test = Row(); test.style.justifyContent = Justify.FlexEnd;
+            test.Add(Btn("Lấy đồ (thử)", () => g.TestKit(), "#2a3a2a", 13));
+            Body.Add(test);
+
             /* ---- Tab lọc và sức chứa ---- */
             var tabs = Row(); tabs.style.marginTop = 6; tabs.style.marginBottom = 8; tabs.style.borderBottomWidth = 1; tabs.style.borderBottomColor = Theme.Col(Theme.LINE);
             for (int i = 0; i < TABS.Length; i++) { int k = i; tabs.Add(GearUi.Tab(TABS[i], tab == i, () => { tab = k; Host.Refresh(); })); }

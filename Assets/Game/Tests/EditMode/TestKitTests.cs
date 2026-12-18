@@ -1,0 +1,32 @@
+// Lệnh Game.TestKit (nút "Lấy đồ" ở Túi đồ): mỗi món lớp nền có tranh một chiếc, thuốc có tranh thêm 5 bình.
+using System.Linq;
+using LacKiem.Bot;
+using LacKiem.Data;
+using LacKiem.Sim;
+using NUnit.Framework;
+
+namespace LacKiem.Tests
+{
+    public class TestKitTests
+    {
+        [Test]
+        public void LayDuMonCoTranh()
+        {
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot());
+            var g = new Game(c, 5);
+            int hp0 = (int)c.Pots["hp"][0];
+            int n = g.TestKit();
+            int art = ItemLooks.BASE_LOOKS.Values().Count(l => !string.IsNullOrEmpty(l?.Art));
+            Assert.AreEqual(art, n, "số món nhận được");
+            Assert.AreEqual(art, c.Bag.Count, "số món trong túi");
+            foreach (var it in c.Bag)
+            {
+                var look = Items.ItemLook(it);
+                Assert.IsNotNull(look, "món " + it.Name + " phải có dòng BASE_LOOKS");
+                Assert.IsFalse(string.IsNullOrEmpty(look.Art), "món " + it.Name + " phải có tranh");
+                Assert.AreEqual(look.Name, Items.ItemName(it));
+            }
+            Assert.AreEqual(hp0 + 5, (int)c.Pots["hp"][0], "thuốc sinh lực phẩm 1 thêm 5 bình");
+        }
+    }
+}
