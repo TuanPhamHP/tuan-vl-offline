@@ -232,7 +232,7 @@ Các điểm dưới đây ảnh hưởng tới cách làm; hỏi chủ dự án
 2. **Nhập save từ bản web.** Save cũ nằm trong `localStorage` của trình duyệt, Unity không đọc được. Có cần nút nhập chuỗi save (dán hoặc chọn file xuất từ bản web) không? Quy tắc 5 giữ hình dạng JSON để việc này làm được.
 3. **UI Toolkit hay uGUI.** File này đề xuất UI Toolkit vì USS gần với CSS và token của bản web. Nếu chủ dự án muốn uGUI thì viết lại mục Giao diện.
 4. **Có port bản 3D muông thú không.** File này coi là không.
-5. ~~**Git.**~~ Đã chốt 18/12/2026: repo mới `TuanPhamHP/tuan-vl-offline` (remote `origin` dùng SSH, nhánh `main`), `.gitignore` chuẩn Unity ở gốc. Git LFS chưa cài trên máy (`git lfs` không có); cài và thêm `.gitattributes` cho `.psb`, `.psd`, `.png` **trước** khi commit tranh đầu tiên, vì chuyển tranh đã commit sang LFS phải viết lại lịch sử. Deploy theo nền tảng đích (điểm 1).
+5. ~~**Git.**~~ Đã chốt 18/12/2026: repo mới `TuanPhamHP/tuan-vl-offline` (remote `origin` dùng SSH, nhánh `main`), `.gitignore` chuẩn Unity ở gốc. Git LFS đã bật (`.gitattributes`: tranh `.psb`, `.psd`, `.png`, `.webp`, font, âm thanh); loại tệp nhị phân mới thì thêm vào `.gitattributes` trước khi commit tệp đầu tiên. Deploy theo nền tảng đích (điểm 1).
 6. **Kiểm tra offline của bản build.** Chưa xác nhận bản build Unity không gửi gì ra mạng (analytics của engine, báo lỗi). Cần tắt trong Project Settings → Services và đo bằng công cụ theo dõi mạng khi chạy bản build.
 
 ## Việc tiếp theo
