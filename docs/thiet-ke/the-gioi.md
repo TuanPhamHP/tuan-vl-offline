@@ -167,14 +167,14 @@ Làm lại ngày 18/12/2026 theo mô tả của chủ dự án; chi tiết nhán
 - **Quá khứ:** dịch Lục Ôn hai mươi năm trước bắt đầu từ một ổ cổ bị trộm khỏi Vạn Độc Cốc. Ngũ Độc bị cả giang hồ nghi, đến nay vẫn chưa ai tìm ra kẻ trộm.
 - **Sứ giả nói:** "Người ta sợ Ngũ Độc, nhưng chưa từng thấy Ngũ Độc thất hứa. Vào đó rồi thì đừng sợ côn trùng."
 
-### Cái Bang (đợt 3)
+### Cái Bang (đợt 1c)
 
 - **Sơn môn:** không có núi. Tổng đà nằm dưới gầm cầu lớn nhất Đông Đô.
-- **Tôn chỉ:** "Thiên hạ ăn mày là một nhà."
+- **Tôn chỉ:** "Thiên hạ ăn mày là một nhà." Có cơm cùng ăn, tuyệt đối không giấu riêng; nghĩa khí đặt lên hàng đầu. Được gọi là thiên hạ đệ nhất bang; hai tuyệt kỹ trấn bang là Giáng Long Thập Bát Chưởng và Đả Cẩu Bổng Pháp.
 - **Đứng đầu:** Bang chủ Thạch Lão Cửu.
-- **Chất cyber:** sống nhờ ánh sáng của người giàu. Đệ tử câu trộm linh mạch từ đèn phố Đông Đô, cuốn dây linh thạch quanh gậy thành Điện Bổng. Tai mắt khắp mọi con phố.
-- **Nhánh:** Bạo Chưởng (áp sát, chưởng nổ), Điện Bổng (khống chế diện rộng).
-- **Nhận:** mọi loài.
+- **Chất cyber:** sống nhờ ánh sáng của người giàu. Đệ tử câu trộm linh mạch từ đèn phố Đông Đô, cuốn dây linh thạch quanh côn đánh xẹt tia lửa. Tai mắt khắp mọi con phố.
+- **Nhánh** (làm lại 18/12/2026, chi tiết ở [mon-phai/cai-bang.md](mon-phai/cai-bang.md)): Tịnh Y (hộ uyển; vai Sĩ; quyền chưởng, choáng, khóa, say), Ô Y (côn; vai Hiệp; phá giáp, cướp chiêu, cướp đồ). Sư phụ nhánh là Mã Tịnh Sinh, Hộ Côn trưởng lão (Tịnh Y) và Tống Nguyên An, Trì Bát trưởng lão (Ô Y). Đệ tử ngủ được ở bất cứ đâu.
+- **Nhận:** nam và nữ.
 - **Sứ giả nói:** "Muốn biết chuyện gì xảy ra ở Đông Đô hôm qua, hỏi Cái Bang. Muốn biết chuyện ngày mai, cũng hỏi Cái Bang."
 
 ### Côn Lôn (đợt 3)
@@ -328,7 +328,7 @@ Ba quy tắc chung:
 |---|---|---|---|
 | Đao, côn | Tục Gia | dựng dọc cạnh vai | quét ngang hoặc bổ xuống theo cú vồ |
 | Thiền trượng | Thiền Tông | dựng dọc cạnh vai, vòng đồng trên đầu trượng khẽ rung | cắm xuống đất trước mặt, sóng Phật quang tỏa ra từ chỗ cắm |
-| Bao tay, găng | Võ Tông, Bạo Chưởng | không bay: bọc hai bàn chân trước như bao móng sắt | thú tự vồ, cào liên hoàn bằng hai chân trước |
+| Bao tay, hộ uyển | Võ Tông, Tịnh Y (Cái Bang) | không bay: bọc hai bàn chân trước như bao móng sắt | thú tự vồ, cào liên hoàn bằng hai chân trước |
 | Trảo | Quá Tải | không bay: móng linh quang mọc dài ở hai chân trước | như găng, nhưng móng sáng dần khi máu càng ít |
 | Kiếm | Đạo Gia, Phật Gia (Nga Mi), Côn Lôn | chếch sau vai, mũi lên | chém tới; kiếm khí phóng ra từ mũi; hộ thân thì kiếm xoay vòng quanh người |
 | Bút | Tục Gia (Võ Đang) | cạnh vai, ngòi bút sáng | bay ra trước mặt vẽ nét bùa linh quang trong không trung, rồi bùa bay tới mục tiêu |
@@ -338,7 +338,7 @@ Ba quy tắc chung:
 | Song chủy | Hư Ảnh | một cặp bay hai bên sườn | cùng lao tới cắt chéo; ẩn thân thì mờ đi cùng nhân vật |
 | Song đao | Huyết Mạch | một cặp bay hai bên sườn, lưỡi đỏ | xoay cắt quanh mục tiêu, vệt máu sáng theo lưỡi |
 | Ổ Cổ | Nano Cổ | pháp cụ chứa cổ trùng, không cầm như binh khí: ổ cổ phát sáng hoặc một bầy đốm xanh lục bay quanh như đom đóm | bầy tách ra lao vào mục tiêu; bậc cổ cao thì bầy đông và sáng hơn |
-| Bổng điện | Điện Bổng | như côn, quấn dây linh thạch | đập xuống, chớp điện vàng lan ra |
+| Côn quấn linh thạch | Ô Y (Cái Bang) | như côn, quấn dây linh thạch | đập xuống, chớp điện vàng lan ra |
 | Đao và bùa | Phong Tỏa | đao cạnh vai, vài lá bùa giấy bay vòng quanh | bùa dán lên mục tiêu, đao chém theo |
 | Trường đao | Viêm Nhận | nằm ngang dọc thân, lưỡi bốc lửa | lao tới trước nhân vật khi càn lướt |
 | Pháp khí | Ma Trận | quả cầu đồng xoay trên đầu | rơi xuống đất mở trận pháp linh quang |
@@ -361,7 +361,7 @@ Phái của người chơi chỉ thể hiện qua binh khí bay và màu linh qu
 | Nga Mi | áo nhiều lớp mỏng, khăn voan phủ sau đầu | #d9a7b8, #8e3f5c | trắng hồng | trâm ngọc | đàn, kiếm |
 | Đường Môn | áo bó, áo choàng ngắn, mặt nạ che nửa mõm, đai nhiều túi | #2f4a44, #171f22 | vàng hổ phách | mặt nạ | nỏ, song chủy |
 | Ngũ Độc | áo chàm, vòng bạc ở cổ chân | #54347a, #25163a | xanh lục | mũ sừng bạc | bầy cổ trùng, song đao |
-| Cái Bang | áo vá nhiều mảnh, túi vải đeo sườn | nâu vá, gợi ý #7a6a4a, #3a3226 | vàng điện | khăn quấn đầu | găng, bổng điện |
+| Cái Bang | áo vá nhiều mảnh, túi vải đeo sườn | nâu vá, gợi ý #7a6a4a, #3a3226 | vàng điện | khăn quấn đầu | hộ uyển, côn |
 | Côn Lôn | áo lông trắng bạc, choàng xanh đá | gợi ý #dfe3ea, #3a4a6a | xanh điện | mũ lông | kiếm, đao và bùa |
 | Minh Giáo | áo đỏ cam, vòng đồng ở cổ chân | gợi ý #b33a1f, #2a1410 | cam lửa | khăn trùm đầu | trường đao, pháp khí, trảo |
 | Thiết Vệ Quân | giáp vảy sắt phủ lưng, choàng đỏ sẫm | gợi ý #5a5f66, #2a2e33 | đỏ tín hiệu | mũ trụ có chóp | trường thương, cung |

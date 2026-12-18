@@ -1,6 +1,6 @@
 # Thiết kế môn phái, võ công, cấp độ và ngũ hành
 
-**Làm lại từng phái (chủ dự án chốt 18/12/2026).** Môn phái, nhánh và chiêu làm lại lần lượt từng phái theo mô tả của chủ dự án (dựa trên VL2), mỗi phái một file trong [mon-phai/](mon-phai/). Cùng ngày chốt các luật chung thay luật cũ: bái sư ở cấp 10 là vào thẳng một nhánh, không còn chiêu nhập môn chung (mục 1, 7); số liệu chiêu theo cấp chiêu 1 → 20, lên cấp chiêu tốn kinh nghiệm và tiền, bỏ điểm võ công (mục 3, 6); giữ cơ chế lên tầng khi tung chiêu theo May Mắn, thêm Yếu Quyết cho từng chiêu (mục 6); ngũ hành gắn theo phái (mục 5); mỗi nhánh 14 chiêu, trấn phái là chiêu chủ động, ra chiêu qua hai ô chuột và phím tắt (mục 7). Đã làm lại: Thiếu Lâm ([mon-phai/thieu-lam.md](mon-phai/thieu-lam.md), đã chốt), Võ Đang ([mon-phai/vo-dang.md](mon-phai/vo-dang.md), đã chốt); Mật Tịch ([mat-tich.md](mat-tich.md), đã chốt); Nga Mi ([mon-phai/nga-mi.md](mon-phai/nga-mi.md), đã chốt). Thứ tự tiếp theo chủ dự án chốt: Cái Bang, Đường Môn, Ngũ Độc. Bảng nhánh và chiêu của các phái khác ở mục 1, 4, 8 là bản cũ, làm lại khi tới lượt phái đó.
+**Làm lại từng phái (chủ dự án chốt 18/12/2026).** Môn phái, nhánh và chiêu làm lại lần lượt từng phái theo mô tả của chủ dự án (dựa trên VL2), mỗi phái một file trong [mon-phai/](mon-phai/). Cùng ngày chốt các luật chung thay luật cũ: bái sư ở cấp 10 là vào thẳng một nhánh, không còn chiêu nhập môn chung (mục 1, 7); số liệu chiêu theo cấp chiêu 1 → 20, lên cấp chiêu tốn kinh nghiệm và tiền, bỏ điểm võ công (mục 3, 6); giữ cơ chế lên tầng khi tung chiêu theo May Mắn, thêm Yếu Quyết cho từng chiêu (mục 6); ngũ hành gắn theo phái (mục 5); mỗi nhánh 14 chiêu, trấn phái là chiêu chủ động, ra chiêu qua hai ô chuột và phím tắt (mục 7). Đã làm lại: Thiếu Lâm ([mon-phai/thieu-lam.md](mon-phai/thieu-lam.md), đã chốt), Võ Đang ([mon-phai/vo-dang.md](mon-phai/vo-dang.md), đã chốt); Mật Tịch ([mat-tich.md](mat-tich.md), đã chốt); Nga Mi ([mon-phai/nga-mi.md](mon-phai/nga-mi.md), đã chốt); Cái Bang ([mon-phai/cai-bang.md](mon-phai/cai-bang.md), đã chốt; vào đợt 1c, bái sư được ngay). Thứ tự tiếp theo chủ dự án chốt: Cái Bang, Đường Môn, Ngũ Độc. Bảng nhánh và chiêu của các phái khác ở mục 1, 4, 8 là bản cũ, làm lại khi tới lượt phái đó.
 
 Mục 1 đến mục 6 đã chốt với chủ dự án; mục 7 và mục 8 duyệt lại khi bắt đầu đợt 1c. Đã code xong đợt 1a (tiềm năng, ngũ hành, cấp 125, trùng sinh, tiền tệ, độ bền đồ, migrate save) và luồng Tân Thủ bái sư ở cấp 10. Chưa code từ đợt 1b trở đi: kiến trúc chiêu ba lớp, tầng chiêu, nhánh, bộ chiêu mới. Trạng thái từng đợt ở mục 2, chi tiết ở mục 11. Phần kỹ thuật cập nhật sang Unity ngày 18/12/2026: đường dẫn code theo `claude.unity.md`; chỗ nào ghi "đã làm", "đã có trong code" là nói bản web cũ (`~/personal/volam`), bản Unity chưa port.
 
@@ -15,7 +15,7 @@ Nguyên tắc chung: cơ chế, tên nhánh và tên chiêu lấy theo VL2 và d
 | Thiếu Lâm | **Tục Gia** (đao, côn): ngoại công, đỡ đòn, gom quái, phản đòn. **Thiền Tông** (thiền trượng): nội công tầm xa, khống chế diện rộng. **Võ Tông** (bao tay): nội công cận chiến, tích Tụ Khí rồi xả. Chi tiết ở [mon-phai/thieu-lam.md](mon-phai/thieu-lam.md) |
 | Võ Đang | **Đạo Gia** (kiếm): nội công đánh xa, kiếm khí đủ năm hệ cộng Vô hệ, khống chế, khiên nội lực, dịch chuyển. **Tục Gia** (bút): ngoại công cận chiến, ẩn thân, ra sau lưng, liên kích. Chi tiết ở [mon-phai/vo-dang.md](mon-phai/vo-dang.md) |
 | Nga Mi | **Phật Gia** (kiếm): hồi máu, hào quang và tăng sức cho cả đội, hồi sinh; gần như không có sát thương. **Tục Gia** (đàn): tấu khúc 360° làm suy yếu diện rộng (ngủ, hỗn loạn, giảm phòng, Câm lặng). Chi tiết ở [mon-phai/nga-mi.md](mon-phai/nga-mi.md) |
-| Cái Bang | **Bạo Chưởng** (găng): áp sát, chưởng nổ bộc phát. **Điện Bổng** (bổng điện): khống chế diện rộng, làm yếu đối thủ |
+| Cái Bang | **Tịnh Y** (hộ uyển): ngoại công cận chiến, quyền chưởng rải choáng, khóa, càng mất máu càng mạnh (Say), trấn phái Giáng Long Thập Bát Chưởng. **Ô Y** (côn): ngoại công cận chiến, phá giáp, cướp chiêu, cướp đồ, đánh lan. Chi tiết ở [mon-phai/cai-bang.md](mon-phai/cai-bang.md) |
 | Đường Môn | **Từ Châm** (Châm Từ Trường, bẫy; chốt 16/12/2026, [trang-bi.md](trang-bi.md) mục 3.4): bắn xa xuyên giáp, đặt bẫy, dựng tháp cơ quan. **Hư Ảnh** (song chủy): ẩn thân bằng ảo ảnh, áp sát kiểu sát thủ |
 | Ngũ Độc | **Nano Cổ** (Ổ Cổ, pháp cụ chứa cổ trùng; chốt 16/12/2026, [trang-bi.md](trang-bi.md) mục 3.4): nuôi cổ trùng nano nhiều bậc. **Huyết Mạch** (song đao): nguyền rủa, chảy máu, hút máu |
 | Côn Lôn | **Lôi Điện** (kiếm): gọi sét đánh lan, làm choáng. **Phong Tỏa** (đao và bùa): phong ấn quái, sát thương tầm trung |
@@ -41,9 +41,9 @@ Không có trang bị riêng cho một môn phái: đồ đặc thù luôn gắn
 |---|---|---|
 | 1a | Nền chỉ số: 8 loại tiềm năng và chỉ số chiến đấu mới (mục 4), cấp tối đa 125, trùng sinh, ngũ hành, tiền tệ mới (xem [kinh-te.md](kinh-te.md)), migrate save. Lập mốc sim mới | Đã làm, cộng thêm luồng Tân Thủ bái sư ở cấp 10 |
 | 1b | Kiến trúc chiêu thức mới: cấp chiêu, lên tầng, Yếu Quyết khảm vào mật tịch (mục 6, [mat-tich.md](mat-tich.md)). Chuyển 30 chiêu hiện có sang kiến trúc này, giữ cảm giác chơi gần như cũ, để kiểm chứng kiến trúc trước khi thêm chiêu. Linh mạch trên nhân vật sáng thêm theo tầng chiêu và trùng sinh (the-gioi.md mục 9) | Chưa làm, là đợt tiếp theo |
-| 1c | Khung nhánh, 5 phái hiện có làm lại từng phái thành 12 nhánh (Thiếu Lâm 3, bốn phái kia mỗi phái 2; mỗi nhánh khoảng 14 chiêu theo mục 7, file từng phái ở [mon-phai/](mon-phai/)), mật tịch bậc Môn Phái cho mọi nhánh, bái sư chọn nhánh, bảng Võ công có cây nhánh, hai ô chiêu chuột trái, chuột phải cùng phím tắt nạp chiêu, auto đọc nhãn vai trò, hiệu ứng riêng từng chiêu (bản Unity là hiệu ứng 2,5D theo cue của Director), icon riêng từng chiêu là tranh raster PNG 128 × 128 px (giao-dien/chieu-thuc.md mục 2) | Đang làm tài liệu: Thiếu Lâm, Võ Đang, Nga Mi, Mật Tịch đã chốt |
+| 1c | Khung nhánh, 5 phái hiện có cộng Cái Bang (chủ dự án đưa vào 18/12/2026) làm lại từng phái thành 13 nhánh (Thiếu Lâm 3, năm phái kia mỗi phái 2; mỗi nhánh khoảng 14 chiêu theo mục 7, file từng phái ở [mon-phai/](mon-phai/)), mật tịch bậc Môn Phái cho mọi nhánh, bái sư chọn nhánh, bảng Võ công có cây nhánh, hai ô chiêu chuột trái, chuột phải cùng phím tắt nạp chiêu, auto đọc nhãn vai trò, hiệu ứng riêng từng chiêu (bản Unity là hiệu ứng 2,5D theo cue của Director), icon riêng từng chiêu là tranh raster PNG 128 × 128 px (giao-dien/chieu-thuc.md mục 2) | Tài liệu: Thiếu Lâm, Võ Đang, Nga Mi, Cái Bang, Mật Tịch đã chốt; Đường Môn, Ngũ Độc tạm dừng. Code: làm Võ Đang trước |
 | 2 | Thế giới cấp 60 đến 125: 5 hoặc 6 map mới (rộng gấp đôi), quái, boss rơi Lõi Luân Hồi, chương 2 cốt truyện (hướng A cộng B, mục 8 của the-gioi.md) | Chưa làm |
-| 3 | Cái Bang, Côn Lôn, Minh Giáo (7 nhánh) | Chưa làm |
+| 3 | Côn Lôn, Minh Giáo (5 nhánh); Cái Bang đã chuyển lên đợt 1c | Chưa làm |
 | 4 | Thiết Vệ Quân, Lưu Quang Các (4 nhánh) | Chưa làm |
 | Sau | Vật phẩm và ba cửa hàng (kháng ngũ hành trên đồ, mật tịch bậc Cao Cấp trở lên và Chân Võ, Linh Phường, Thiên Khố); tháp vô tận và boss tăng sức theo số lần trùng sinh; tổ đội AI; thú cưỡi | Chưa làm |
 
@@ -210,6 +210,8 @@ Mỗi nhánh có tỉ lệ cộng gợi ý, auto dùng tỉ lệ này.
 | Tục Gia (Võ Đang) | ngoại | Cảm Biến 3, Phản Xạ 1, Cơ Lực 1 |
 | Phật Gia (Nga Mi) | nội | Nội Năng 2, Phản Xạ 2, Thể Chất 1 |
 | Tục Gia (Nga Mi) | nội | Phản Xạ 3, Nội Năng 2 |
+| Tịnh Y (Cái Bang) | ngoại | Cơ Lực 3, Thể Chất 2 |
+| Ô Y (Cái Bang) | ngoại | Phản Xạ 3, Cảm Biến 1, Thể Chất 1 |
 | Từ Châm | ngoại | Cảm Biến 3, Cơ Lực 1, Thể Chất 1 |
 | Hư Ảnh | ngoại | Cơ Lực 2, Phản Xạ 2, Cảm Biến 1 |
 | Nano Cổ | nội | Nội Năng 3, Khí Hải 1, Thể Chất 1 |
@@ -315,7 +317,7 @@ Mỗi lần tung một chiêu chủ động, sim gieo một lần xác suất xe
 
 - Cấp 1 đến 9: Tân Thủ, hai chiêu tân thủ, đánh Vô hệ.
 - Cấp 10: nhiệm vụ "Chọn đường", gặp Sứ giả Tịch Phong bái sư, chọn phái và nhánh cùng lúc. Không còn chiêu nhập môn chung của phái, không còn bước chọn nhánh ở cấp 20.
-- Mỗi nhánh mặc định 14 chiêu: 10 chủ động và 4 bị động. **Trấn phái bắt buộc là chiêu chủ động**, mở ở cấp 60, cấp tối đa 30. Nhánh có cơ chế riêng có thể lệch: Võ Tông 11 chủ động và 2 bị động vì chuỗi liên chiêu; Võ Đang Đạo Gia 15 chủ động và 4 bị động vì mỗi hệ hai chiêu; Võ Đang Tục Gia 11 chủ động và 2 bị động như VL2 (chủ dự án duyệt); Nga Mi Phật Gia 13 chủ động và 2 bị động, Tục Gia 8 chủ động và 5 bị động, như VL2.
+- Mỗi nhánh mặc định 14 chiêu: 10 chủ động và 4 bị động. **Trấn phái bắt buộc là chiêu chủ động**, mở ở cấp 60, cấp tối đa 30. Nhánh có cơ chế riêng có thể lệch: Võ Tông 11 chủ động và 2 bị động vì chuỗi liên chiêu; Võ Đang Đạo Gia 15 chủ động và 4 bị động vì mỗi hệ hai chiêu; Võ Đang Tục Gia 11 chủ động và 2 bị động như VL2 (chủ dự án duyệt); Nga Mi Phật Gia 13 chủ động và 2 bị động, Tục Gia 8 chủ động và 5 bị động; Cái Bang Tịnh Y 7 chủ động và 6 bị động (VL2 cộng 2 chiêu chương 2), Ô Y 8 chủ động và 3 bị động; còn lại đều như VL2.
 
 | Cấp mở (mặc định) | Chiêu |
 |---|---|
@@ -332,7 +334,7 @@ Mỗi lần tung một chiêu chủ động, sim gieo một lần xác suất xe
 - **Điều kiện cấp nhân vật:** muốn lên cấp chiêu k thì cấp nhân vật phải đạt `cấp mở + bước × (k − 1)`, với `bước = min(3, (125 − cấp mở) / (cấp tối đa của chiêu − 1))`. Luật cũ dùng bước cố định 3 nên chiêu mở ở cấp 90 chỉ lên được cấp 12 và chiêu mở ở cấp 110 chỉ lên được cấp 6.
 - **Đổi nhánh** trong cùng phái: gặp sứ giả của phái, tốn bạc. Cấp chiêu của nhánh cũ giữ nguyên, quay lại thì dùng tiếp; mật tịch của nhánh cũ và Yếu Quyết đã khảm trong đó vẫn nằm trong túi. Đổi phái theo mục 1.1.
 - Mỗi chiêu mang nhãn vai trò: `aoe` (diện rộng), `single` (một mục tiêu), `control` (khống chế), `buff`, `heal`, `cleanse` (giải trạng thái xấu), `summon`, `mobility` (lướt, áp sát), `defense`, `dot` (sát thương theo thời gian), `trap`, `stealth`, `taunt` (khiêu khích), `execute` (kết liễu), `party` (tác dụng lên cả đội). Auto của người chơi và AI đồng đội cùng đọc nhãn này. Chiêu mang `taunt` hay `party` phải có tác dụng cả khi chơi một mình.
-- Các kiểu chiêu sim cần thêm: khiêu khích (mục tiêu không điều khiển được, không dùng chiêu, đan dược), ngắt chiêu, ẩn thân, bẫy, vùng tăng sức cho cả đội, vùng đi theo người, giải trạng thái xấu, đóng băng, hút máu theo thời gian, cổ trùng nhiều bậc, tháp cơ quan, đẩy lùi, hút quái về, kéo một mục tiêu về, phản đòn, khiên hấp thụ, sét nhảy nhiều mục tiêu, kết liễu theo máu đã mất, đánh sau lưng (hướng quay mặt của quái), khiên trừ vào nội lực, tường chặn tạm thời mà A\* của quái phải tính, chiêu vận công tích tài nguyên (Thất Bảo Thần Chiếu), chuỗi liên chiêu (điều kiện "vừa phát động chiêu X trong 3 giây"), buff dài hạn không bị giải, khúc đàn (vận công kéo dài, khoảng nghỉ chung giữa các khúc, tấu lại khúc bị ngắt), hào quang cho cả đội, hồi sinh, gạt đòn (hủy chiêu tán lực), ngủ, hỗn loạn, chiêu làm mất độ bền vũ khí của chính mình, nhãn hệ Âm cho quái.
+- Các kiểu chiêu sim cần thêm: khiêu khích (mục tiêu không điều khiển được, không dùng chiêu, đan dược), ngắt chiêu, ẩn thân, bẫy, vùng tăng sức cho cả đội, vùng đi theo người, giải trạng thái xấu, đóng băng, hút máu theo thời gian, cổ trùng nhiều bậc, tháp cơ quan, đẩy lùi, hút quái về, kéo một mục tiêu về, phản đòn, khiên hấp thụ, sét nhảy nhiều mục tiêu, kết liễu theo máu đã mất, đánh sau lưng (hướng quay mặt của quái), khiên trừ vào nội lực, tường chặn tạm thời mà A\* của quái phải tính, chiêu vận công tích tài nguyên (Thất Bảo Thần Chiếu), chuỗi liên chiêu (điều kiện "vừa phát động chiêu X trong 3 giây"), buff dài hạn không bị giải, khúc đàn (vận công kéo dài, khoảng nghỉ chung giữa các khúc, tấu lại khúc bị ngắt), hào quang cho cả đội, hồi sinh, gạt đòn (hủy chiêu tán lực), ngủ, hỗn loạn, chiêu làm mất độ bền vũ khí của chính mình, nhãn hệ Âm cho quái, thế phản đòn đúng lúc địch ra đòn (hủy đòn của địch), sát thương tăng theo máu đã mất, cướp hiệu ứng có lợi và cướp chiêu của địch để dùng một lần, trộm đồ của quái, chia sát thương nhận vào cho đồng đội hoặc kẻ địch trong trận, ngồi ăn xin làm quái thôi đánh.
 
 ## 8. Chiêu thức đợt 1c
 
@@ -437,7 +439,7 @@ Trường `branch` và phần xóa võ công cũ, chọn nhánh miễn phí làm
 
 ## 11. Trạng thái
 
-Mục 1 đến mục 6 đã chốt; ngày 18/12/2026 chốt lại các luật chung (bái sư vào thẳng nhánh, cấp chiêu tốn kinh nghiệm và tiền, lên tầng theo May Mắn, Yếu Quyết, ngũ hành theo phái) và khung nhánh ở mục 7. Bộ chiêu làm lại từng phái: Thiếu Lâm, Võ Đang, Nga Mi đã chốt, Đường Môn và Ngũ Độc chưa làm (Cái Bang làm trước hai phái này).
+Mục 1 đến mục 6 đã chốt; ngày 18/12/2026 chốt lại các luật chung (bái sư vào thẳng nhánh, cấp chiêu tốn kinh nghiệm và tiền, lên tầng theo May Mắn, Yếu Quyết, ngũ hành theo phái) và khung nhánh ở mục 7. Bộ chiêu làm lại từng phái: Thiếu Lâm, Võ Đang, Nga Mi đã chốt, Cái Bang đã chốt, Đường Môn và Ngũ Độc chưa làm (tạm dừng để code Võ Đang, Cái Bang, Nga Mi trước).
 
 Đã có trong code bản web, chờ port sang Unity:
 

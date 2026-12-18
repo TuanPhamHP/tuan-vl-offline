@@ -149,7 +149,7 @@ Vũ khí nhập môn là một trường của phái trong `SECTS`, không phả
 | Id | Tên | Ai dùng |
 |---|---|---|
 | `short_staff` | Đoản Côn | Tân Thủ (nhập môn) |
-| `staff` | Côn | Thiếu Lâm (nhập môn, bản cũ), Tục Gia |
+| `staff` | Côn | Thiếu Lâm (nhập môn, bản cũ), Tục Gia, Ô Y (Cái Bang) |
 | `sword` | Kiếm | Võ Đang (nhập môn, bản cũ), Đạo Gia, Phật Gia (Nga Mi) |
 | `whisk` | Phất Trần | Nga Mi (nhập môn, bản cũ); không còn nhánh nào dùng |
 | `crossbow` | Nỏ | Đường Môn (nhập môn) |
@@ -160,7 +160,7 @@ Vũ khí nhập môn là một trường của phái trong `SECTS`, không phả
 | `bow` | Cung | Tân Thủ (nhập môn, thêm 16/12/2026) |
 | `saber` | Đao | Tân Thủ (nhập môn, thêm 16/12/2026), Tục Gia |
 | `zen_staff` | Thiền Trượng | Thiền Tông (thêm 18/12/2026) |
-| `gauntlet` | Bao Tay | Võ Tông (thêm 18/12/2026) |
+| `gauntlet` | Bao Tay | Võ Tông (thêm 18/12/2026), Tịnh Y của Cái Bang (hộ uyển) |
 | `brush` | Bút | Tục Gia của Võ Đang (thêm 18/12/2026) |
 | `qin` | Đàn | Tục Gia của Nga Mi (thêm 18/12/2026) |
 
@@ -186,6 +186,8 @@ Khóa hình là khóa của renderer cho binh khí bay, không phải id loại 
 | Tục Gia (Thiếu Lâm) | `saber`, `staff` (Đao là loại sinh ra trước) |
 | Thiền Tông (Thiếu Lâm) | `zen_staff` |
 | Võ Tông (Thiếu Lâm) | `gauntlet` |
+| Tịnh Y (Cái Bang) | `gauntlet` |
+| Ô Y (Cái Bang) | `staff` |
 | Đạo Gia (Võ Đang) | `sword` |
 | Tục Gia (Võ Đang) | `brush` |
 | Phật Gia (Nga Mi) | `sword` |
