@@ -70,6 +70,7 @@ namespace LacKiem.Runtime
         readonly List<Material> mats = new List<Material>();
         readonly List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
         HeroMotion motion;
+        Hanfu hanfu;
 
         /// <summary>Chiều cao 3D của người sau khi phóng (đơn vị Unity)</summary>
         float height3;
@@ -139,6 +140,9 @@ namespace LacKiem.Runtime
             // Cỡ: chân chạm gốc, cao HEIGHT_UP đơn vị đứng trên màn hình
             if (!Measure(out float h, out float foot)) { Debug.LogWarning("[LacKiem] Model nhân vật chính không có lưới."); return false; }
             if (!string.IsNullOrEmpty(kit.Bun) && animator != null && animator.isHuman) AddBun(kit.Bun, h / 1.8f);
+            // Áo hanfu dựng bằng code (Hanfu.cs), dựng lúc còn tư thế gốc; tắt bằng Hanfu.Enabled = false
+            hanfu = Hanfu.Create(model, animator, shader, kit.Paint);
+            if (hanfu != null) mats.Add(hanfu.Mat);
             model.localPosition = new Vector3(0, -foot, 0);
             height3 = HEIGHT_UP * Iso.UP / Iso.UPRIGHT;
             transform.localScale = Vector3.one * (height3 / h);
@@ -439,6 +443,7 @@ namespace LacKiem.Runtime
             };
             motion.Step(s, dt);
             Animate(dt, motion.Clip, motion.Rate, motion.Restart);
+            hanfu?.Sync(a.Look, sect);
             snap = false;
         }
 

@@ -2,6 +2,9 @@
 // Không đọc đèn nào (kể cả Light 2D): ánh sáng hướng cố định trong không gian thế giới, chia hai dải sáng tối có mép mềm,
 // viền sáng (rim) màu linh quang của phái, đường viền mảnh bằng vỏ lật mặt. Giữ texture màu của model.
 // Áo tạm bậc 0: màu đỉnh (COLOR) do Hero3D tô theo xương, a = 1 là vùng áo; _Outfit = 0 thì bỏ qua màu đỉnh.
+// Áo hanfu (Hanfu.cs): vật liệu hai mặt (_Cull = 0), mặt trong tối hơn; linh mạch là dải UV1 (xy trong dải, z cường độ),
+// vẽ đường mạch gấp góc vuông bằng hàm, sáng nhịp theo hơi thở (_Breath giây), màu _GlowColor theo phái.
+// Thân dưới áo thu vào trong theo pháp tuyến _Shrink (đơn vị thế giới) nhân UV1.w để da không xuyên áo.
 // Chạy được trên cả Renderer 2D (lượt Universal2D cộng SRPDefaultUnlit) lẫn Universal Renderer (UniversalForward cộng SRPDefaultUnlit).
 // ZWrite On để model tự che đúng; Queue Transparent để Renderer 2D xếp theo sortingOrder như sprite.
 Shader "LacKiem/Toon"
@@ -21,6 +24,11 @@ Shader "LacKiem/Toon"
         _Flash ("Hit Flash", Range(0, 1)) = 0
         _OutlineColor ("Outline Color", Color) = (0.09, 0.07, 0.07, 1)
         _OutlineWidth ("Outline Width (world)", Float) = 0.007
+        [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
+        _GlowColor ("Spirit Vein Color", Color) = (0.4, 0.9, 1, 1)
+        _Glow ("Spirit Vein Strength", Float) = 0
+        _Breath ("Breath Period (s)", Float) = 3.6
+        _Shrink ("Shrink Under Cloth (world)", Float) = 0
     }
     SubShader
     {
@@ -45,6 +53,10 @@ Shader "LacKiem/Toon"
             half _Flash;
             half4 _OutlineColor;
             float _OutlineWidth;
+            half4 _GlowColor;
+            half _Glow;
+            float _Breath;
+            float _Shrink;
         CBUFFER_END
 
         struct Attributes
@@ -52,6 +64,7 @@ Shader "LacKiem/Toon"
             float4 positionOS : POSITION;
             float3 normalOS : NORMAL;
             float2 uv : TEXCOORD0;
+            float4 uv1 : TEXCOORD1;
             half4 color : COLOR;
         };
 
@@ -61,21 +74,35 @@ Shader "LacKiem/Toon"
             float2 uv : TEXCOORD0;
             float3 normalWS : TEXCOORD1;
             float3 positionWS : TEXCOORD2;
+            float4 vein : TEXCOORD3;
             half4 color : COLOR;
         };
+
+        // Đường mạch in trong dải: một vết gấp góc vuông (sóng vuông) và một vết thẳng sát mép
+        half Circuit(float2 uv)
+        {
+            float p = frac(uv.x);
+            float lv = p < 0.5 ? 0.36 : 0.62;
+            half hz = saturate(1.0 - abs(uv.y - lv) / 0.09);
+            float dp = min(min(p, abs(p - 0.5)), 1.0 - p);
+            half vt = saturate(1.0 - dp / 0.03) * step(0.36, uv.y) * step(uv.y, 0.62);
+            half edge = saturate(1.0 - abs(uv.y - 0.86) / 0.08);
+            return max(max(hz, vt), edge);
+        }
 
         Varyings ToonVert(Attributes i)
         {
             Varyings o;
-            o.positionWS = TransformObjectToWorld(i.positionOS.xyz);
-            o.positionCS = TransformWorldToHClip(o.positionWS);
             o.normalWS = TransformObjectToWorldNormal(i.normalOS);
+            o.positionWS = TransformObjectToWorld(i.positionOS.xyz) - o.normalWS * (_Shrink * i.uv1.w);
+            o.positionCS = TransformWorldToHClip(o.positionWS);
             o.uv = TRANSFORM_TEX(i.uv, _BaseMap);
+            o.vein = i.uv1;
             o.color = i.color;
             return o;
         }
 
-        half4 ToonFrag(Varyings i) : SV_Target
+        half4 ToonFrag(Varyings i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : SV_Target
         {
             half3 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * _BaseColor.rgb;
             // Mép vùng áo sắc lại: màu đỉnh nội suy qua tam giác ở ranh giới, cắt ở giữa
@@ -83,6 +110,9 @@ Shader "LacKiem/Toon"
             half3 albedo = lerp(tex, i.color.rgb, paint);
 
             float3 n = normalize(i.normalWS);
+            // mặt trong của vải: lật pháp tuyến, tối hơn như lớp lót
+            n = IS_FRONT_VFACE(face, n, -n);
+            albedo *= IS_FRONT_VFACE(face, 1.0h, 0.62h);
             half ndl = dot(n, normalize(_LightDir.xyz)) * 0.5h + 0.5h;
             half lit = smoothstep(_Band - _Soft, _Band + _Soft, ndl);
             half3 col = albedo * lerp(_ShadeColor.rgb, half3(1, 1, 1), lit);
@@ -93,6 +123,11 @@ Shader "LacKiem/Toon"
             rim = smoothstep(0.3h, 0.7h, rim) * _RimStrength * (1.0h - 0.5h * lit);
             col += _RimColor.rgb * rim;
 
+            // Linh mạch: sáng nhịp chậm theo hơi thở
+            half breath = 0.72h + 0.28h * sin(_Time.y * 6.2831853 / max(0.5, _Breath));
+            half vein = Circuit(i.vein.xy) * saturate(i.vein.z) * _Glow * breath;
+            col += _GlowColor.rgb * vein;
+
             col = lerp(col, half3(1, 1, 1), _Flash);
             return half4(col, 1);
         }
@@ -101,10 +136,11 @@ Shader "LacKiem/Toon"
         {
             Varyings o;
             float3 n = TransformObjectToWorldNormal(i.normalOS);
-            o.positionWS = TransformObjectToWorld(i.positionOS.xyz) + n * _OutlineWidth;
+            o.positionWS = TransformObjectToWorld(i.positionOS.xyz) + n * (_OutlineWidth - _Shrink * i.uv1.w);
             o.positionCS = TransformWorldToHClip(o.positionWS);
             o.normalWS = n;
             o.uv = i.uv;
+            o.vein = i.uv1;
             o.color = i.color;
             return o;
         }
@@ -122,7 +158,7 @@ Shader "LacKiem/Toon"
             Tags { "LightMode" = "Universal2D" }
             ZWrite On
             ZTest LEqual
-            Cull Back
+            Cull [_Cull]
             Blend Off
             HLSLPROGRAM
             #pragma vertex ToonVert
@@ -137,7 +173,7 @@ Shader "LacKiem/Toon"
             Tags { "LightMode" = "UniversalForward" }
             ZWrite On
             ZTest LEqual
-            Cull Back
+            Cull [_Cull]
             Blend Off
             HLSLPROGRAM
             #pragma vertex ToonVert
