@@ -5,8 +5,9 @@ namespace LacKiem.Runtime
 {
     /// <summary>
     /// Bảng chất liệu nền theo kiểu map (WorldView.BuildGroundTex và shader LacKiemGround đọc). Chỉ là dữ liệu hình, sửa thoải mái;
-    /// sim không đổi. Texture CC0 ở Assets/Game/Art/Ground/Resources/Ground (nguồn trong Art/Ground/NGUON.txt), tên không kèm đuôi;
-    /// normal map cùng tên thêm "_n", thiếu thì mặt phẳng.
+    /// sim không đổi. Tranh nền 2D vẽ tay "ve_<tên>" ở Assets/Game/Art/Ground/Resources/Ground, sinh từ SVG lặp liền mép bằng
+    /// scripts/nen-svg.py (nguồn SVG ở Art/Ground/Svg~); L() tự thêm tiền tố "ve_". Tranh vẽ không có normal map ("_n"), nên mặt phẳng.
+    /// Ảnh chụp CC0 cũ cất ở Art/Ground/Photo (ngoài Resources, không vào build).
     /// Bốn lớp: nền, đường (theo khoảng cách tới đường của MapGen), đá/sỏi (dưới đá, bia, mảng theo nhiễu, dải quanh nhà trong trấn),
     /// phụ (mảng theo nhiễu, dưới gốc cây). Chồng theo thứ tự nền, phụ, đá, đường.
     /// </summary>
@@ -44,7 +45,7 @@ namespace LacKiem.Runtime
         }
 
         static Layer L(string tex, float size, string tint = null, float normal = 1, float warp = 0.5f) =>
-            new Layer { Tex = tex, Size = size, Tint = tint != null ? Iso.Hex(tint) : Color.white, Normal = normal, Warp = warp };
+            new Layer { Tex = "ve_" + tex, Size = size, Tint = tint != null ? Iso.Hex(tint) : Color.white, Normal = normal, Warp = warp };
 
         /// <summary>Kind của prop tính là đá (lớp đá dưới chân); kind khác (cây, bụi) tính là gốc cây (lớp phụ)</summary>
         public static readonly HashSet<string> STONY = new HashSet<string> { "rock", "icerock", "grave" };
@@ -55,40 +56,40 @@ namespace LacKiem.Runtime
             // Lạc Hà Trấn: sân đất nện, đường lát đá tấm, dải đá cuội quanh nhà, mảng rêu
             ["town"] = new Theme
             {
-                Base = L("duong", 4.5f, "#c9c0b0", 0.8f), Road = L("dalat", 3f, "#d8d4cc", 1.2f, 0.08f),
-                Stone = L("dacuoi", 2.2f, "#d0ccc4", 1f, 0.1f), Extra = L("reu", 4f, "#b0b8a0"),
+                Base = L("duong", 4.5f, "#e8e0d4", 0.8f), Road = L("dalat", 3f, null, 1.2f, 0.08f),
+                Stone = L("dacuoi", 3f, null, 1f, 0.1f), Extra = L("reu", 4f, "#c8d0b8"),
                 RoadIn = 0.3f, RoadOut = 0.7f, Apron = 1.5f, StoneAt = 0.8f, ExtraAt = 0.66f, Patch = 6,
             },
             // Thanh Trúc Lâm: cỏ xanh, đường đất, sỏi, mảng đất rêu lá rụng
             ["bamboo"] = new Theme
             {
-                Base = L("co_a", 3.5f, "#e8f0d8"), Road = L("duong", 4f, "#c8a880"), Stone = L("soi", 2.5f), Extra = L("reu", 4f),
+                Base = L("co_a", 3.5f), Road = L("duong", 4f), Stone = L("soi", 2.5f), Extra = L("reu", 4f),
                 ExtraAt = 0.56f, StoneAt = 0.72f,
             },
             // Hắc Phong Lĩnh: cỏ sẫm úa vàng, đường đất khô, sỏi, mảng đất trống
             ["ridge"] = new Theme
             {
-                Base = L("co_b", 3.5f, "#d8c890"), Road = L("datkho", 4f, "#d0b890"), Stone = L("soi", 2.5f, "#d8d0c0"), Extra = L("dat", 4f, "#c8b090"),
+                Base = L("co_b", 3.5f), Road = L("datkho", 4f), Stone = L("soi", 2.5f, "#e8e0d0"), Extra = L("dat", 4f, "#e0d0b8"),
                 ExtraAt = 0.55f, StoneAt = 0.64f,
             },
             // Cổ Mộ Hoang: nền rêu đất xám, đường đất sẫm, đá cuội cũ quanh bia, mảng đất
             ["grave"] = new Theme
             {
-                Base = L("reu", 4f, "#a8b0a0"), Road = L("duong", 4f, "#9a9488"), Stone = L("dacuoi", 2.4f, "#a8aca8", 1, 0.3f), Extra = L("dat", 4f, "#a09890"),
+                Base = L("reu", 4f, "#b8c0b0"), Road = L("duong", 4f, "#b0aaa0"), Stone = L("dacuoi", 3f, "#c0c0bc", 1, 0.3f), Extra = L("dat", 4f, "#b8b0a8"),
                 ExtraAt = 0.54f, StoneAt = 0.66f,
                 WaterA = "#2d444c", WaterB = "#14232a",
             },
             // Hàn Băng Cốc: tuyết, lối đi đất lẫn tuyết, sỏi lạnh, cỏ lộ qua tuyết
             ["snow"] = new Theme
             {
-                Base = L("tuyet", 5f, "#f4f8ff", 1.2f), Road = L("duong", 4f, "#b8b8c0"), Stone = L("soi", 2.5f, "#c8d0d8"), Extra = L("co_b", 3.5f, "#9aa8a0"),
+                Base = L("tuyet", 5f, null, 1.2f), Road = L("duong", 4f, "#d0d0d8"), Stone = L("soi", 2.5f, "#d8e0e8"), Extra = L("co_b", 3.5f, "#a8b8b0"),
                 ExtraAt = 0.66f, StoneAt = 0.7f, HBlend = 0.3f,
                 WaterA = "#6aa8c4", WaterB = "#2e5f7a",
             },
             // Huyết Liên Đàn: đất sẫm đỏ, đường đất khô ngả đỏ, sỏi, cỏ úa đỏ
             ["blood"] = new Theme
             {
-                Base = L("dat", 4f, "#e0a090"), Road = L("datkho", 4f, "#c89078"), Stone = L("soi", 2.5f, "#c8a8a0"), Extra = L("co_b", 3.5f, "#c87850"),
+                Base = L("dat", 4f, "#f0b0a0"), Road = L("datkho", 4f, "#e0a890"), Stone = L("soi", 2.5f, "#d8b8b0"), Extra = L("co_b", 3.5f, "#d89060"),
                 ExtraAt = 0.56f, StoneAt = 0.68f,
                 WaterA = "#6b1a20", WaterB = "#300a10",
             },

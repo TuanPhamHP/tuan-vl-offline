@@ -1,0 +1,361 @@
+# Sinh tranh nền 2D kiểu vẽ tay dạng SVG lặp liền mép, rồi rasterize ra PNG cho Unity.
+#
+#   python3 -I scripts/nen-svg.py            # sinh SVG và PNG (cần /usr/bin/google-chrome)
+#   python3 -I scripts/nen-svg.py --svg      # chỉ sinh SVG
+#
+# SVG: Assets/Game/Art/Ground/Svg~/<tên>.svg (thư mục có dấu ~ nên Unity bỏ qua, không vào build).
+# PNG: Assets/Game/Art/Ground/Resources/Ground/ve_<tên>.png, cạnh SIZE px; GroundTable tra theo tên "ve_<tên>".
+# Liền mép: nhiễu feTurbulence có stitchTiles, nét vẽ (cỏ, sỏi, đá) vẽ một lần trong <defs> rồi đặt 9 bản lệch ±SIZE.
+# Tất định: mỗi tranh một hạt giống theo tên, sửa bảng màu hay mật độ rồi chạy lại là ra cùng kết quả.
+# Rasterize bằng Chrome headless qua DevTools (ống nối --remote-debugging-pipe), không cần thư viện ngoài.
+import base64, json, math, os, random, subprocess, sys, tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SVG_DIR = os.path.join(ROOT, 'Assets/Game/Art/Ground/Svg~')
+PNG_DIR = os.path.join(ROOT, 'Assets/Game/Art/Ground/Resources/Ground')
+CHROME = '/usr/bin/google-chrome'
+S = 1024
+
+
+def f(v):
+    return ('%.2f' % v).rstrip('0').rstrip('.')
+
+
+def rgb(h):
+    h = h.lstrip('#')
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def shade(h, k):
+    """Sáng lên (k > 0) hoặc tối đi (k < 0) theo tỉ lệ"""
+    r, g, b = rgb(h)
+    if k >= 0:
+        r, g, b = (c + (255 - c) * k for c in (r, g, b))
+    else:
+        r, g, b = (c * (1 + k) for c in (r, g, b))
+    return '#%02x%02x%02x' % tuple(int(max(0, min(255, round(c)))) for c in (r, g, b))
+
+
+class Tile:
+    """Một ô tranh: nền màu, các lớp nhiễu loang, các nét vẽ lặp liền mép"""
+
+    def __init__(self, name, base):
+        self.name, self.base = name, base
+        self.rng = random.Random('lackiem-nen-' + name)
+        self.defs, self.layers, self.els = [], [], []
+        self.grads = {}
+
+    def rnd(self, a, b):
+        return self.rng.uniform(a, b)
+
+    def pick(self, items):
+        """items: [(giá trị, trọng số)]"""
+        t = self.rng.uniform(0, sum(w for _, w in items))
+        for v, w in items:
+            t -= w
+            if t <= 0:
+                return v
+        return items[-1][0]
+
+    def xy(self):
+        return self.rnd(0, S), self.rnd(0, S)
+
+    def blotch(self, col, freq, octaves=3, k=2.6, off=-1.1, opacity=1.0):
+        """Mảng loang màu col theo nhiễu khâu mép: alpha = k × nhiễu + off (kẹp 0..1)"""
+        i = len(self.defs)
+        r, g, b = (c / 255 for c in rgb(col))
+        self.defs.append(
+            f'<filter id="n{i}" x="0" y="0" width="{S}" height="{S}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">'
+            f'<feTurbulence type="fractalNoise" baseFrequency="{freq}" numOctaves="{octaves}" seed="{self.rng.randint(1, 9999)}" stitchTiles="stitch"/>'
+            f'<feColorMatrix type="matrix" values="0 0 0 0 {f(r)} 0 0 0 0 {f(g)} 0 0 0 0 {f(b)} {k} 0 0 0 {off}"/></filter>')
+        self.layers.append(f'<rect width="{S}" height="{S}" filter="url(#n{i})" opacity="{f(opacity)}"/>')
+
+    def grain(self, opacity=0.07):
+        """Hạt mịn sáng tối để mặt tranh không phẳng lì"""
+        self.blotch('#000000', 0.55, 1, 1.6, -0.75, opacity)
+        self.blotch('#ffffff', 0.6, 1, 1.6, -0.8, opacity * 0.8)
+
+    def grad(self, col):
+        """Gradient chéo sáng trên trái, tối dưới phải cho đá, sỏi"""
+        if col not in self.grads:
+            gid = 'g%d' % len(self.grads)
+            self.grads[col] = gid
+            self.defs.append(f'<linearGradient id="{gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{shade(col, 0.16)}"/>'
+                             f'<stop offset="0.55" stop-color="{col}"/><stop offset="1" stop-color="{shade(col, -0.2)}"/></linearGradient>')
+        return self.grads[col]
+
+    def add(self, s):
+        self.els.append(s)
+
+    def svg(self):
+        uses = ''.join(f'<use href="#e" x="{dx}" y="{dy}"/>' for dx in (-S, 0, S) for dy in (-S, 0, S))
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{S}" height="{S}" viewBox="0 0 {S} {S}">'
+                f'<defs>{"".join(self.defs)}<g id="e">{"".join(self.els)}</g></defs>'
+                f'<rect width="{S}" height="{S}" fill="{self.base}"/>{"".join(self.layers)}{uses}</svg>')
+
+
+''' ---------- Nét vẽ ---------- '''
+
+
+def blades(t, n, cols, lmin, lmax, wmin, wmax, op=0.92):
+    """Lá cỏ rời: nét cong ngắn, hướng ngẫu nhiên (nhìn từ trên xuống nên không có chiều lên)"""
+    for _ in range(n):
+        x, y = t.xy(); a = t.rnd(0, math.tau); L = t.rnd(lmin, lmax); bend = t.rnd(-0.35, 0.35) * L
+        ex, ey = x + math.cos(a) * L, y + math.sin(a) * L
+        cx, cy = (x + ex) / 2 - math.sin(a) * bend, (y + ey) / 2 + math.cos(a) * bend
+        t.add(f'<path d="M{f(x)} {f(y)}Q{f(cx)} {f(cy)} {f(ex)} {f(ey)}" stroke="{t.pick(cols)}" stroke-width="{f(t.rnd(wmin, wmax))}" '
+              f'stroke-linecap="round" fill="none" opacity="{f(op)}"/>')
+
+
+def tufts(t, n, cols, lmin, lmax, w):
+    """Khóm cỏ: 4 đến 7 lá tỏa từ một gốc, gốc tối hơn"""
+    for _ in range(n):
+        x, y = t.xy(); a0 = t.rnd(0, math.tau); k = t.rng.randint(4, 7)
+        t.add(f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(lmin * 0.45)}" fill="{shade(cols[0][0], -0.25)}" opacity="0.45"/>')
+        for i in range(k):
+            a = a0 + (i - k / 2) * t.rnd(0.35, 0.6); L = t.rnd(lmin, lmax); bend = t.rnd(-0.3, 0.3) * L
+            ex, ey = x + math.cos(a) * L, y + math.sin(a) * L
+            cx, cy = (x + ex) / 2 - math.sin(a) * bend, (y + ey) / 2 + math.cos(a) * bend
+            t.add(f'<path d="M{f(x)} {f(y)}Q{f(cx)} {f(cy)} {f(ex)} {f(ey)}" stroke="{t.pick(cols)}" stroke-width="{f(w)}" stroke-linecap="round" fill="none"/>')
+
+
+def flowers(t, n, petal, center, r):
+    for _ in range(n):
+        x, y = t.xy(); a0 = t.rnd(0, math.tau)
+        for i in range(5):
+            a = a0 + i * math.tau / 5
+            t.add(f'<circle cx="{f(x + math.cos(a) * r)}" cy="{f(y + math.sin(a) * r)}" r="{f(r * 0.75)}" fill="{petal}"/>')
+        t.add(f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(r * 0.6)}" fill="{center}"/>')
+
+
+def pebbles(t, n, cols, rmin, rmax, hl=0.32, sh=0.38):
+    """Sỏi, viên đất: bóng lệch dưới phải, thân gradient, đốm sáng trên trái"""
+    for _ in range(n):
+        x, y = t.xy(); rx = t.rnd(rmin, rmax); ry = rx * t.rnd(0.55, 0.9); a = t.rnd(0, 180); c = t.pick(cols)
+        tr = f'transform="translate({f(x)} {f(y)}) rotate({f(a)})"'
+        t.add(f'<g {tr}><ellipse cx="{f(rx * 0.12)}" cy="{f(ry * 0.28)}" rx="{f(rx)}" ry="{f(ry)}" fill="#000" opacity="{f(sh)}"/>'
+              f'<ellipse rx="{f(rx)}" ry="{f(ry)}" fill="url(#{t.grad(c)})"/>'
+              f'<ellipse cx="{f(-rx * 0.28)}" cy="{f(-ry * 0.3)}" rx="{f(rx * 0.42)}" ry="{f(ry * 0.32)}" fill="#fff" opacity="{f(hl)}"/></g>')
+
+
+def speckles(t, n, cols, rmin, rmax, op=0.5):
+    for _ in range(n):
+        x, y = t.xy()
+        t.add(f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(t.rnd(rmin, rmax))}" fill="{t.pick(cols)}" opacity="{f(op)}"/>')
+
+
+def cracks(t, n, col, wmin, wmax, segs, seg_len, edge=None):
+    """Vết nứt: đường gấp khúc đi ngẫu nhiên, có khi rẽ nhánh; edge là viền sáng lệch một chút"""
+    for _ in range(n):
+        x, y = t.xy(); a = t.rnd(0, math.tau); pts = [(x, y)]
+        for _ in range(t.rng.randint(*segs)):
+            a += t.rnd(-0.7, 0.7); L = t.rnd(*seg_len); x += math.cos(a) * L; y += math.sin(a) * L; pts.append((x, y))
+        d = 'M' + 'L'.join(f'{f(px)} {f(py)}' for px, py in pts); w = t.rnd(wmin, wmax)
+        if edge:
+            t.add(f'<path d="{d}" transform="translate(1.2 1.6)" stroke="{edge}" stroke-width="{f(w)}" fill="none" stroke-linejoin="round" stroke-linecap="round" opacity="0.5"/>')
+        t.add(f'<path d="{d}" stroke="{col}" stroke-width="{f(w)}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>')
+
+
+def leaves(t, n, cols, lmin, lmax):
+    """Lá rụng: hình hạt thóc có gân giữa"""
+    for _ in range(n):
+        x, y = t.xy(); L = t.rnd(lmin, lmax); W = L * t.rnd(0.35, 0.5); a = t.rnd(0, 360); c = t.pick(cols)
+        t.add(f'<g transform="translate({f(x)} {f(y)}) rotate({f(a)})"><path d="M{f(-L)} 0Q0 {f(-W * 1.6)} {f(L)} 0Q0 {f(W * 1.6)} {f(-L)} 0Z" '
+              f'fill="{c}" stroke="{shade(c, -0.3)}" stroke-width="1"/><path d="M{f(-L * 0.8)} 0L{f(L * 0.8)} 0" stroke="{shade(c, -0.35)}" stroke-width="1"/></g>')
+
+
+def cobbles(t, cell, cols):
+    """Đá cuội lát: lưới lệch ngẫu nhiên, mỗi viên một khối bo tròn; cell chia hết S nên lặp liền mép"""
+    for gy in range(S // cell):
+        for gx in range(S // cell):
+            x = (gx + 0.5) * cell + t.rnd(-0.12, 0.12) * cell; y = (gy + 0.5) * cell + t.rnd(-0.12, 0.12) * cell
+            w = cell * t.rnd(0.74, 0.9); h = cell * t.rnd(0.7, 0.88); a = t.rnd(-12, 12); c = t.pick(cols); r = min(w, h) * 0.38
+            t.add(f'<g transform="translate({f(x)} {f(y)}) rotate({f(a)})"><rect x="{f(-w / 2 + 2)}" y="{f(-h / 2 + 3.5)}" width="{f(w)}" height="{f(h)}" rx="{f(r)}" fill="#000" opacity="0.4"/>'
+                  f'<rect x="{f(-w / 2)}" y="{f(-h / 2)}" width="{f(w)}" height="{f(h)}" rx="{f(r)}" fill="url(#{t.grad(c)})"/>'
+                  f'<rect x="{f(-w / 2 + 3)}" y="{f(-h / 2 + 2)}" width="{f(w * 0.55)}" height="{f(h * 0.3)}" rx="{f(r * 0.6)}" fill="#fff" opacity="0.13"/></g>')
+
+
+def slabs(t, rowh, wmin, wmax, gap, cols, crack_col):
+    """Đá tấm lát kiểu xây gạch: mỗi hàng chia đủ S, lệch đầu hàng ngẫu nhiên"""
+    for row in range(S // rowh):
+        y = row * rowh; ws = []
+        while S - sum(ws) > wmax:
+            ws.append(t.rnd(wmin, wmax))
+        rest = S - sum(ws)
+        if rest < wmin:
+            ws[-1] += rest
+        else:
+            ws.append(rest)
+        x = t.rnd(0, S)
+        for w in ws:
+            c = t.pick(cols)
+            t.add(f'<rect x="{f(x + gap / 2 + 1.5)}" y="{f(y + gap / 2 + 2.5)}" width="{f(w - gap)}" height="{f(rowh - gap)}" rx="7" fill="#000" opacity="0.35"/>'
+                  f'<rect x="{f(x + gap / 2)}" y="{f(y + gap / 2)}" width="{f(w - gap)}" height="{f(rowh - gap)}" rx="7" fill="url(#{t.grad(c)})"/>'
+                  f'<path d="M{f(x + gap / 2 + 6)} {f(y + gap / 2 + 2)}H{f(x + w - gap / 2 - 6)}" stroke="#fff" stroke-width="2" opacity="0.18"/>')
+            if t.rng.random() < 0.28:
+                cx, cy = x + t.rnd(0.2, 0.8) * w, y + t.rnd(0.25, 0.75) * rowh; a = t.rnd(0, math.tau); pts = [(cx, cy)]
+                for _ in range(t.rng.randint(2, 4)):
+                    a += t.rnd(-0.6, 0.6); cx += math.cos(a) * t.rnd(10, 24); cy += math.sin(a) * t.rnd(6, 14); pts.append((cx, cy))
+                t.add(f'<path d="M{"L".join(f"{f(px)} {f(py)}" for px, py in pts)}" stroke="{crack_col}" stroke-width="1.6" fill="none" opacity="0.7"/>')
+            x += w
+
+
+''' ---------- Bảng tranh ---------- '''
+
+
+def co_a():
+    t = Tile('co_a', '#5d8a2c')
+    t.blotch('#86b142', 0.0035, 3, 2.4, -1.0, 0.55); t.blotch('#3e661f', 0.005, 3, 2.6, -1.1, 0.5); t.blotch('#a8b84a', 0.008, 2, 3.0, -1.6, 0.35)
+    g = [('#3b631d', 3), ('#5f8f2b', 4), ('#86b445', 3), ('#a9cc60', 1)]
+    blades(t, 2600, g, 9, 20, 2.2, 3.2); tufts(t, 240, g, 12, 22, 2.6); flowers(t, 22, '#f4f1e4', '#f1c84a', 2.6); flowers(t, 10, '#f3d65a', '#e8a03a', 2.4)
+    t.grain(); return t
+
+
+def co_b():
+    t = Tile('co_b', '#8b8a3c')
+    t.blotch('#b3a85a', 0.0035, 3, 2.4, -1.0, 0.55); t.blotch('#5f6427', 0.005, 3, 2.6, -1.1, 0.5); t.blotch('#a07a4a', 0.009, 2, 3.0, -1.7, 0.3)
+    g = [('#5d6226', 3), ('#8d8a3e', 4), ('#b6ab5c', 3), ('#cfc178', 1)]
+    blades(t, 2400, g, 9, 20, 2.2, 3.2); tufts(t, 200, g, 12, 22, 2.6); speckles(t, 300, [('#6a5a3a', 1)], 1, 2, 0.4)
+    t.grain(); return t
+
+
+def duong():
+    t = Tile('duong', '#a7865c')
+    t.blotch('#c4a67a', 0.004, 3, 2.4, -1.0, 0.6); t.blotch('#7f6244', 0.006, 3, 2.6, -1.2, 0.5)
+    speckles(t, 900, [('#6a523c', 1), ('#c9b08c', 1)], 0.8, 1.8, 0.5)
+    pebbles(t, 160, [('#8f7558', 3), ('#b39a7c', 2), ('#6f5a44', 1)], 3, 8)
+    blades(t, 90, [('#5f8f2b', 1), ('#86b445', 1)], 6, 12, 1.8, 2.4, 0.8)
+    t.grain(); return t
+
+
+def datkho():
+    t = Tile('datkho', '#c2a271')
+    t.blotch('#d8bd8c', 0.004, 3, 2.4, -1.0, 0.6); t.blotch('#9a7b52', 0.006, 3, 2.6, -1.2, 0.45)
+    cracks(t, 70, '#7d5f3e', 1.6, 2.8, (5, 10), (14, 30), '#e2caa0')
+    speckles(t, 600, [('#8a6c48', 1), ('#e0c89c', 1)], 0.8, 1.6, 0.5); pebbles(t, 50, [('#a88a62', 2), ('#8a6e4c', 1)], 3, 6)
+    t.grain(); return t
+
+
+def dat():
+    t = Tile('dat', '#6c4f35')
+    t.blotch('#8a6a48', 0.004, 3, 2.4, -1.0, 0.6); t.blotch('#4c3624', 0.006, 3, 2.6, -1.1, 0.55)
+    pebbles(t, 220, [('#5a412b', 2), ('#7d5e40', 2), ('#93745a', 1)], 4, 10, 0.22, 0.45)
+    speckles(t, 800, [('#3e2c1c', 1), ('#9a7a58', 1)], 0.8, 1.8, 0.5)
+    t.grain(); return t
+
+
+def soi():
+    t = Tile('soi', '#7d766a')
+    t.blotch('#5d574e', 0.006, 3, 2.6, -1.1, 0.5)
+    pebbles(t, 1500, [('#9a9384', 3), ('#b5ad9c', 2), ('#857d70', 2), ('#a08a72', 1), ('#6f6a62', 1)], 4, 10)
+    speckles(t, 500, [('#4f4a42', 1)], 0.8, 1.6, 0.5)
+    t.grain(); return t
+
+
+def reu():
+    t = Tile('reu', '#4f5b2b')
+    t.blotch('#718236', 0.004, 3, 2.4, -1.0, 0.6); t.blotch('#36401d', 0.006, 3, 2.6, -1.1, 0.5)
+    blades(t, 1200, [('#3f4a20', 2), ('#6b7b34', 2), ('#8a9a44', 1)], 6, 12, 1.6, 2.4)
+    leaves(t, 420, [('#9a7a34', 3), ('#b8863a', 2), ('#7a5a2a', 2), ('#b0603a', 1), ('#c9a050', 1)], 7, 13)
+    t.grain(); return t
+
+
+def dacuoi():
+    t = Tile('dacuoi', '#4f4b44')
+    t.blotch('#3c3934', 0.01, 2, 2.6, -1.1, 0.5)
+    cobbles(t, 128, [('#8d887d', 3), ('#a39d8f', 3), ('#7c776e', 2), ('#b1a998', 1), ('#968c7c', 2)])
+    t.blotch('#2e2b26', 0.005, 3, 2.2, -1.2, 0.25)
+    t.grain(); return t
+
+
+def dalat():
+    t = Tile('dalat', '#5a554d')
+    slabs(t, 128, 150, 260, 7, [('#b0a998', 3), ('#a39c8b', 3), ('#bdb5a2', 2), ('#998f7e', 2)], '#6e675b')
+    t.blotch('#5a5040', 0.004, 3, 2.2, -1.2, 0.25)
+    t.grain(); return t
+
+
+def tuyet():
+    t = Tile('tuyet', '#e9eff7')
+    t.blotch('#c3d2e6', 0.004, 3, 2.4, -1.0, 0.7); t.blotch('#ffffff', 0.006, 3, 2.4, -1.0, 0.6)
+    pebbles(t, 80, [('#c8d6e8', 1)], 6, 16, 0.5, 0.12)
+    speckles(t, 500, [('#ffffff', 2), ('#d8f0ff', 1)], 0.8, 1.8, 0.9)
+    t.grain(0.04); return t
+
+
+TILES = [co_a, co_b, duong, datkho, dat, soi, reu, dacuoi, dalat, tuyet]
+
+
+''' ---------- Rasterize bằng Chrome ---------- '''
+
+
+def raster(svgs):
+    """svgs: {tên: chuỗi SVG} → {tên: bytes PNG} cạnh S, qua Chrome headless (ống nối DevTools)"""
+    prof = tempfile.mkdtemp(prefix='nen-svg-')
+    cr, cw = os.pipe(); rr, rw = os.pipe()
+
+    def pre():
+        os.dup2(cr, 3); os.dup2(rw, 4)
+
+    p = subprocess.Popen([CHROME, '--headless=new', '--disable-gpu', '--no-first-run', '--remote-debugging-pipe', '--user-data-dir=' + prof, 'about:blank'],
+                         pass_fds=(3, 4), preexec_fn=pre, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    os.close(cr); os.close(rw)
+    wf, rf = os.fdopen(cw, 'wb', buffering=0), os.fdopen(rr, 'rb', buffering=0)
+    st = {'buf': b'', 'id': 0}
+
+    def call(method, params=None, sid=None):
+        st['id'] += 1; i = st['id']
+        m = {'id': i, 'method': method, 'params': params or {}}
+        if sid:
+            m['sessionId'] = sid
+        wf.write(json.dumps(m).encode() + b'\0')
+        while True:
+            while b'\0' not in st['buf']:
+                ch = rf.read(1 << 20)
+                if not ch:
+                    raise SystemExit('Chrome đóng ống DevTools')
+                st['buf'] += ch
+            msg, st['buf'] = st['buf'].split(b'\0', 1); r = json.loads(msg)
+            if r.get('id') == i:
+                if 'error' in r:
+                    raise SystemExit(str(r['error']))
+                return r['result']
+
+    out = {}
+    try:
+        tid = call('Target.createTarget', {'url': 'about:blank'})['targetId']
+        sid = call('Target.attachToTarget', {'targetId': tid, 'flatten': True})['sessionId']
+        for name, svg in svgs.items():
+            url = 'data:image/svg+xml;base64,' + base64.b64encode(svg.encode()).decode()
+            js = ('(async () => { const im = new Image(); im.src = %s; await im.decode(); const c = document.createElement("canvas"); '
+                  'c.width = c.height = %d; c.getContext("2d").drawImage(im, 0, 0, %d, %d); return c.toDataURL("image/png"); })()') % (json.dumps(url), S, S, S)
+            r = call('Runtime.evaluate', {'expression': js, 'awaitPromise': True, 'returnByValue': True}, sid)
+            out[name] = base64.b64decode(r['result']['value'].split(',', 1)[1])
+        call('Browser.close')
+    finally:
+        try:
+            p.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            p.terminate()
+    return out
+
+
+def main():
+    os.makedirs(SVG_DIR, exist_ok=True)
+    svgs = {}
+    for fn in TILES:
+        t = fn(); svgs[t.name] = t.svg()
+        with open(os.path.join(SVG_DIR, t.name + '.svg'), 'w', encoding='utf-8') as fo:
+            fo.write(svgs[t.name])
+        print(f'{t.name}.svg  {len(svgs[t.name]) // 1024} KB')
+    if '--svg' in sys.argv:
+        return
+    for name, png in raster(svgs).items():
+        path = os.path.join(PNG_DIR, 've_' + name + '.png')
+        with open(path, 'wb') as fo:
+            fo.write(png)
+        print(f've_{name}.png  {len(png) // 1024} KB')
+
+
+if __name__ == '__main__':
+    main()

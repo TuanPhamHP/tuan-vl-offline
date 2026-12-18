@@ -1,5 +1,10 @@
-Texture nền (Assets/Game/Art/Ground/Resources/Ground), tải 18/12/2026 từ ambientCG, giấy phép CC0 1.0 (public domain):
-https://docs.ambientcg.com/license/
+Tranh nền đang dùng (Assets/Game/Art/Ground/Resources/Ground/ve_*.png): tranh 2D kiểu vẽ tay, tự sinh ngày 18/12/2026
+bằng scripts/nen-svg.py từ SVG lặp liền mép (nguồn SVG ở Art/Ground/Svg~, thư mục có dấu ~ nên Unity bỏ qua).
+Sửa màu, mật độ nét trong script rồi chạy:  python3 -I scripts/nen-svg.py   (cần /usr/bin/google-chrome để rasterize)
+Không có normal map; GroundTable.L() tự thêm tiền tố "ve_" vào tên.
+
+Ảnh chụp cũ (Assets/Game/Art/Ground/Photo, ngoài Resources nên không vào build), tải 18/12/2026 từ ambientCG,
+giấy phép CC0 1.0 (public domain): https://docs.ambientcg.com/license/
 
 Lấy bản 1K-JPG, chỉ dùng ảnh Color (giữ 1024, nén lại JPG chất lượng 84) và NormalGL (thu về 512, JPG 90).
 Tên tệp ở đây  <-  bộ ambientCG  (trang)
@@ -15,4 +20,4 @@ datkho, datkho_n  <-  Ground080        https://ambientcg.com/view?id=Ground080
 reu, reu_n        <-  Ground037        https://ambientcg.com/view?id=Ground037
 
 Tải lại: https://ambientcg.com/get?file=<Bộ>_1K-JPG.zip
-Thiết lập nhập (lặp, mipmap, normal map cho *_n) do Assets/Game/Editor/GroundImport.cs đặt.
+Thiết lập nhập (lặp, mipmap, lọc dị hướng, normal map cho *_n) do Assets/Game/Editor/GroundImport.cs đặt.
