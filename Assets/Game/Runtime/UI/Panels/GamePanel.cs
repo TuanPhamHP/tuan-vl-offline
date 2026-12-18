@@ -22,6 +22,14 @@ namespace LacKiem.Runtime.UI
         public virtual float Width => 640;
         /// <summary>Bảng cài đặt, cấu hình auto: dựng lại theo g.Rev sẽ giật thanh kéo, nên tắt.</summary>
         public virtual bool RenderOnRev => true;
+        /// <summary>Bề rộng nhỏ nhất khi phải co lại để vừa bảng cạnh bên; 0 là không co.</summary>
+        public virtual float MinWidth => 0;
+        /// <summary>Bảng mở kèm cạnh bên khi màn hình rộng từ PanelHost.WIDE đơn vị panel (Túi đồ đi với Nhân vật); null là không có.</summary>
+        public virtual string Companion => null;
+        /// <summary>Bảng kèm đặt bên trái bảng này.</summary>
+        public virtual bool CompanionFirst => false;
+        /// <summary>Khung theo token mới (nền tối, viền và tiêu đề màu nhấn của phái); bảng chưa chuyển giữ khung nâu cũ.</summary>
+        public virtual bool Themed => false;
 
         protected App App;
         protected PanelHost Host;

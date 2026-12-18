@@ -9,7 +9,10 @@ using static LacKiem.Runtime.UI.Ui;
 
 namespace LacKiem.Runtime.UI
 {
-    /// <summary>Phần dựng dùng chung của các bảng đồ và cửa hàng: ô đồ, thẻ đồ, túi tiền, dòng báo lỗi (port gọn từ gear.ts, pots.ts).</summary>
+    /// <summary>
+    /// Phần dựng dùng chung của các bảng đồ và cửa hàng (port từ gear.ts, pots.ts). Thẻ đồ, ô đồ, nút, tab theo token
+    /// (Theme, docs/thiet-ke/giao-dien/README.md mục 3, 4); Thương nhân, Thợ rèn, Dược sư vẫn dùng các hàm chữ cũ (Purse, PotLines, Say…).
+    /// </summary>
     static class GearUi
     {
         public const string RED = "#ff8a76", DIM = "#bfb4a0", TX = "#f6ead0", GOLD = "#e8c46a", UP = "#8fe07a", WARN = "#ffb04a";
@@ -39,90 +42,348 @@ namespace LacKiem.Runtime.UI
 
         public static string NameOf(Item it) => Items.ItemName(it) + (it.Plus > 0 ? " +" + Fmt.Num(it.Plus) : "");
 
-        /// <summary>Dòng ba cột: nhãn, giá trị, chênh lệch</summary>
-        public static VisualElement KV3(string k, string v, double? d = null, string vcol = TX)
+        /* =================== Khối theo token =================== */
+
+        public static void Bg(VisualElement e, string hex, float a = 1) => e.style.backgroundColor = Theme.Col(hex, a);
+        public static void Bd(VisualElement e, Color col, float w = 1)
         {
-            var r = Row(); r.style.justifyContent = Justify.SpaceBetween; r.style.marginBottom = 2;
-            r.Add(Lbl(k, 13, DIM));
-            var right = Row(); right.Add(Lbl(v, 13, vcol));
-            if (d != null && d.Value != 0)
-            {
-                var e = Lbl(d.Value > 0 ? $"  ▲ +{Fmt.Num(d.Value)}" : $"  ▼ {Fmt.Num(d.Value)}", 13, d.Value > 0 ? UP : RED, true);
-                right.Add(e);
-            }
-            r.Add(right); return r;
+            e.style.borderLeftWidth = e.style.borderRightWidth = e.style.borderTopWidth = e.style.borderBottomWidth = w;
+            e.style.borderLeftColor = e.style.borderRightColor = e.style.borderTopColor = e.style.borderBottomColor = col;
+        }
+        static void Pad(VisualElement e, float h, float v) { e.style.paddingLeft = e.style.paddingRight = h; e.style.paddingTop = e.style.paddingBottom = v; }
+        static void NoMargin(VisualElement e) => e.style.marginLeft = e.style.marginRight = e.style.marginTop = e.style.marginBottom = 0;
+
+        /// <summary>Phần tử trống không bắt chuột</summary>
+        public static VisualElement El() => new VisualElement { pickingMode = PickingMode.Ignore };
+
+        /// <summary>Chữ nhỏ viết hoa giãn chữ (tên phẩm chất, "ĐỒ MỚI", "LỰC CHIẾN")</summary>
+        public static Label Cap(string t, string col, int size = 11, float spacing = 2.5f)
+        {
+            var l = Lbl(t.ToUpperInvariant(), size, col, true); l.style.letterSpacing = spacing; l.style.unityTextAlign = TextAnchor.MiddleCenter; return l;
         }
 
-        /// <summary>
-        /// Thẻ đồ theo thứ tự mục 2 của giao-dien/trang-bi.md: tên, phẩm chất, loại, chỉ số gốc, điều kiện, dòng thuộc tính, lời dẫn, độ bền và giá, nút.
-        /// cmp: món cùng ô đang mặc để tính chênh lệch (hasCmp = false thì không so). power: chênh lệch lực chiến nếu mặc.
-        /// </summary>
-        public static VisualElement Card(Game g, Item it, string head = null, bool compact = false, bool hasCmp = false, Item cmp = null, double? power = null, params VisualElement[] acts)
+        /// <summary>Bốn góc khung kiểu ngoặc vuông (thay góc vát, góc mây cuộn khi chưa có tranh khung 9-slice)</summary>
+        public static void Corners(VisualElement host, Color col, float size = 12, float w = 2, float inset = 3)
         {
-            var c = g.C; string why = Chars.InactiveWhy(c, it); var look = Items.ItemLook(it);
-            var box = Box(10, "#1b1410", 0.96f); box.style.marginBottom = 6;
-            box.style.borderLeftColor = box.style.borderRightColor = box.style.borderTopColor = box.style.borderBottomColor = Fmt.QColor(it.Q);
-            if (head != null) { var h = Lbl(head, 12, GOLD, true); h.style.marginBottom = 3; box.Add(h); }
-            box.Add(Lq(NameOf(it), it.Q, compact ? 15 : 17, true));
-            var ql = Lq(Items.Q_NAME[(int)it.Q], it.Q, 12); ql.style.marginBottom = 5; box.Add(ql);
-            box.Add(KV3("Loại", $"{TypeName(it)}, cấp {Fmt.Num(it.Lvl)}"));
-            foreach (var (k, n) in BASE)
+            for (int i = 0; i < 4; i++)
             {
-                double v = BaseOf(it, k); if (v == 0) continue;
-                box.Add(KV3(n, Fmt.Num(v), hasCmp ? v - BaseOf(cmp, k) : (double?)null));
+                var e = El(); e.style.position = Position.Absolute; e.style.width = size; e.style.height = size;
+                bool top = i < 2, left = i % 2 == 0;
+                if (top) e.style.top = inset; else e.style.bottom = inset;
+                if (left) e.style.left = inset; else e.style.right = inset;
+                if (top) { e.style.borderTopWidth = w; e.style.borderTopColor = col; } else { e.style.borderBottomWidth = w; e.style.borderBottomColor = col; }
+                if (left) { e.style.borderLeftWidth = w; e.style.borderLeftColor = col; } else { e.style.borderRightWidth = w; e.style.borderRightColor = col; }
+                host.Add(e);
             }
-            if (power != null && !compact)
-                box.Add(KV3("Lực chiến", power.Value > 0 ? "mạnh hơn" : power.Value < 0 ? "yếu hơn" : "như cũ", power.Value, power.Value > 0 ? UP : power.Value < 0 ? RED : TX));
-            if (!compact)
-            {
-                if (it.Slot == "weapon" && !string.IsNullOrEmpty(it.WeaponType))
-                    box.Add(Lbl((why == Chars.WHY_WEAPON ? "✕" : "✓") + " Loại vũ khí: " + TypeName(it).ToLowerInvariant(), 13, why == Chars.WHY_WEAPON ? RED : UP));
-                if (why == Chars.WHY_BROKEN) box.Add(Lbl("✕ Đã hỏng, không có tác dụng. Về thợ rèn sửa.", 13, RED));
-            }
-            if (it.Affix != null && it.Affix.Count > 0)
-            {
-                var sep = new VisualElement(); sep.style.height = 1; sep.style.marginTop = sep.style.marginBottom = 4; sep.style.backgroundColor = C(GOLD, 0.3f); box.Add(sep);
-                foreach (var a in it.Affix) box.Add(Lbl(Items.FmtAffix(a), 13, "#9fd0ff"));
-            }
-            if (!compact && look != null && !string.IsNullOrEmpty(look.Desc))
-            {
-                var lore = Lbl(look.Desc, 12, "#cbbd9c"); lore.style.unityFontStyleAndWeight = FontStyle.Italic; lore.style.marginTop = 6; box.Add(lore);
-            }
-            var foot = Row(); foot.style.marginTop = 6; foot.style.justifyContent = Justify.SpaceBetween;
-            var dl = Lbl($"Độ bền {Fmt.Num(it.Dur)}/{Fmt.Num(it.DurMax)}", 12, it.Dur <= 0 ? RED : it.Dur < it.DurMax * 0.2 ? WARN : DIM);
-            foot.Add(dl);
-            if (!compact) foot.Add(Lbl("Bán " + Fmt.Money(Items.SellPrice(it)), 12, DIM));
-            box.Add(foot);
-            var bar = Meter((float)(it.DurMax > 0 ? it.Dur / it.DurMax : 0), it.Dur <= 0 ? RED : "#c9a24a", 220, 5); bar.style.marginTop = 2; box.Add(bar);
-            if (acts != null && acts.Length > 0)
-            {
-                var r = Row(true); r.style.marginTop = 6;
-                foreach (var a in acts) if (a != null) r.Add(a);
-                box.Add(r);
-            }
-            return box;
         }
+
+        static Button BaseBtn(string text, Action fn, int size)
+        {
+            var b = new Button(fn) { text = text };
+            b.style.fontSize = size; if (Bold != null) b.style.unityFontDefinition = FontDefinition.FromSDFFont(Bold);
+            Pad(b, 10, 6); b.style.marginLeft = b.style.marginRight = 3; b.style.marginTop = b.style.marginBottom = 2;
+            Radius(b, 2); b.style.unityTextAlign = TextAnchor.MiddleCenter; b.style.whiteSpace = WhiteSpace.Normal; b.style.letterSpacing = 0.6f;
+            return b;
+        }
+
+        /// <summary>Nút chính: nền màu nhấn của phái</summary>
+        public static Button BtnMain(string text, Action fn, int size = 13)
+        {
+            var b = BaseBtn(text, fn, size); var t = Theme.Cur;
+            b.style.backgroundColor = Theme.Col(t.Ac); b.style.color = Theme.Col(Theme.BG0); Bd(b, Theme.Col(t.Ac2, 0.8f));
+            return b;
+        }
+
+        /// <summary>Nút phụ: nền tối, viền đường kẻ</summary>
+        public static Button BtnSub(string text, Action fn, int size = 13)
+        {
+            var b = BaseBtn(text, fn, size);
+            b.style.backgroundColor = Theme.Col(Theme.BG2); b.style.color = Theme.Col(Theme.TX1); Bd(b, Theme.Col(Theme.TX4, 0.8f));
+            return b;
+        }
+
+        /// <summary>Nút nguy hiểm (bán, phân giải, tháo): chữ đỏ</summary>
+        public static Button BtnDanger(string text, Action fn, int size = 13)
+        {
+            var b = BaseBtn(text, fn, size);
+            b.style.backgroundColor = Theme.Col(Theme.BG2); b.style.color = Theme.Col(Theme.NG); Bd(b, Theme.Col(Theme.NG, 0.45f));
+            return b;
+        }
+
+        /// <summary>Nút nhỏ (+1, +5, Hết)</summary>
+        public static Button BtnMini(string text, Action fn, bool on)
+        {
+            var b = BaseBtn(text, fn, 11); Pad(b, 5, 2); b.style.marginLeft = b.style.marginRight = 1; b.style.minWidth = 26;
+            b.style.backgroundColor = Theme.Col(Theme.BG3); b.style.color = Theme.Col(on ? Theme.Cur.Ac : Theme.TX4); Bd(b, Theme.Col(on ? Theme.Cur.Ac : Theme.LINE, on ? 0.5f : 1));
+            b.SetEnabled(on);
+            return b;
+        }
+
+        /// <summary>Tab lọc: chữ mờ, tab đang chọn màu nhấn có gạch dưới</summary>
+        public static Button Tab(string text, bool on, Action fn)
+        {
+            var b = new Button(fn) { text = text };
+            b.style.fontSize = 13; b.style.color = Theme.Col(on ? Theme.Cur.Ac : Theme.TX3);
+            if (on && Bold != null) b.style.unityFontDefinition = FontDefinition.FromSDFFont(Bold);
+            b.style.backgroundColor = Color.clear; Pad(b, 8, 4); NoMargin(b); b.style.marginRight = 2;
+            b.style.borderLeftWidth = b.style.borderRightWidth = b.style.borderTopWidth = 0;
+            b.style.borderBottomWidth = 2; b.style.borderBottomColor = on ? Theme.Col(Theme.Cur.Ac) : Color.clear;
+            return b;
+        }
+
+        /// <summary>Tiêu đề nhóm theo token</summary>
+        public static VisualElement SecHead(string t, string right = null, string rightCol = Theme.TX3)
+        {
+            var r = Row(); r.style.marginTop = 10; r.style.marginBottom = 5; r.style.paddingBottom = 3;
+            r.style.borderBottomWidth = 1; r.style.borderBottomColor = Theme.Col(Theme.LINE);
+            r.Add(Lbl(t, 14, Theme.Cur.Ac, true));
+            if (right != null) { var l = Lbl("   " + right, 12, rightCol); r.Add(l); }
+            return r;
+        }
+
+        /// <summary>Thanh mảnh: nền đường kẻ, phần đầy màu col</summary>
+        public static VisualElement Bar(float k, Color col, float h = 4)
+        {
+            var e = El(); e.style.height = h; e.style.flexGrow = 1; e.style.backgroundColor = Theme.Col(Theme.LINE); Radius(e, 2);
+            var f = El(); f.style.height = Length.Percent(100); f.style.width = Length.Percent(Mathf.Clamp01(k) * 100); f.style.backgroundColor = col; Radius(f, 2);
+            e.Add(f); return e;
+        }
+
+        /// <summary>Tranh vừa khung, giữ tỉ lệ</summary>
+        static Image Art(Texture2D tex, float inset)
+        {
+            var im = new Image { image = tex, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            im.style.position = Position.Absolute; im.style.left = im.style.top = im.style.right = im.style.bottom = inset;
+            return im;
+        }
+
+        /// <summary>Quầng tròn màu col sau tranh, chiếm k phần khung</summary>
+        static Image Glow(Color col, float k)
+        {
+            var im = new Image { image = ItemArt.Glow, scaleMode = ScaleMode.StretchToFill, tintColor = col, pickingMode = PickingMode.Ignore };
+            im.style.position = Position.Absolute;
+            im.style.left = im.style.right = Length.Percent((1 - k) * 50); im.style.top = im.style.bottom = Length.Percent((1 - k) * 50);
+            return im;
+        }
+
+        /* =================== Thẻ đồ =================== */
 
         static readonly (string, string)[] BASE = { ("atk", "Công lực"), ("def", "Phòng thủ"), ("hp", "Sinh lực") };
 
-        /// <summary>Ô đồ trong lưới túi: tên màu phẩm chất, cấp, +cường hóa, ▲ mạnh hơn, ⚠ chưa có hiệu lực</summary>
-        public static Button Cell(Game g, Item it, bool sel, bool better, Action click)
+        /// <summary>Dòng "nhãn: giá trị" của thẻ, chênh lệch ▲ xanh ▼ đỏ ở bên phải</summary>
+        static VisualElement Line(string k, string v, double? d = null, string vcol = Theme.TX1)
         {
-            string why = Chars.InactiveWhy(g.C, it);
-            var b = Btn("", click, sel ? "#4a3418" : "#1d1612", 12);
-            b.style.width = 112; b.style.height = 64; b.style.flexDirection = FlexDirection.Column;
-            b.style.alignItems = Align.FlexStart; b.style.justifyContent = Justify.SpaceBetween; b.style.overflow = Overflow.Hidden;
-            b.style.paddingLeft = b.style.paddingRight = 6; b.style.paddingTop = b.style.paddingBottom = 4;
-            var qc = Fmt.QColor(it.Q); qc.a = sel ? 1 : 0.75f;
-            b.style.borderLeftColor = b.style.borderRightColor = b.style.borderTopColor = b.style.borderBottomColor = qc;
-            if (sel) b.style.borderLeftWidth = b.style.borderRightWidth = b.style.borderTopWidth = b.style.borderBottomWidth = 2;
-            var nm = Lq(Items.ItemName(it), it.Q, 12, true); nm.style.unityTextAlign = TextAnchor.UpperLeft; b.Add(nm);
-            var r = Row(); r.style.width = Length.Percent(100); r.style.justifyContent = Justify.SpaceBetween;
-            r.Add(Lbl($"cấp {Fmt.Num(it.Lvl)}" + (it.Plus > 0 ? $"  +{Fmt.Num(it.Plus)}" : ""), 11, DIM));
-            if (better) r.Add(Lbl("▲", 13, UP, true)); else if (why != null) r.Add(Lbl("⚠", 13, WARN, true));
-            b.Add(r);
+            var r = Row(); r.style.marginBottom = 2;
+            var kl = Lbl(k, 13, Theme.TX3); kl.style.width = 84; kl.style.flexShrink = 0; r.Add(kl);
+            var vl = Lbl(v, 13, vcol, true); vl.style.flexGrow = 1; vl.style.flexShrink = 1; r.Add(vl);
+            if (d != null && d.Value != 0)
+                r.Add(Lbl(d.Value > 0 ? $"▲ +{Fmt.Num(d.Value)}" : $"▼ {Fmt.Num(d.Value)}", 12, d.Value > 0 ? Theme.OK : Theme.NG, true));
+            return r;
+        }
+
+        static VisualElement Sep(float my = 5)
+        {
+            var e = El(); e.style.height = 1; e.style.marginTop = e.style.marginBottom = my; e.style.backgroundColor = Theme.Col(Theme.LINE); return e;
+        }
+
+        /// <summary>
+        /// Thẻ đồ theo mục 2 của giao-dien/trang-bi.md: tranh lớn có quầng màu phẩm chất và +n ở góc, bảng tên màu phẩm chất kèm tên phẩm chất,
+        /// loại và cấp, chỉ số gốc "nhãn: giá trị" (chênh lệch so với cmp khi hasCmp), điều kiện ✓ ✕, dòng thuộc tính, lời dẫn in nghiêng,
+        /// độ bền và giá bán, rồi các nút. compact: thẻ "Đang mặc" thu gọn bên trái khi so sánh. power: chênh lệch lực chiến nếu mặc.
+        /// </summary>
+        public static VisualElement Card(Game g, Item it, string head, bool compact, bool hasCmp, Item cmp, double? power, float width, params VisualElement[] acts)
+        {
+            var c = g.C; var tone = Theme.Cur; string why = Chars.InactiveWhy(c, it); var look = Items.ItemLook(it);
+            string qh = Theme.QHex(it.Q);
+
+            // Lớp quầng ngoài màu phẩm chất (USS không có box-shadow), trong là khung tối
+            var outer = El(); outer.style.width = width; outer.style.flexShrink = 0; Bd(outer, Theme.QCol(it.Q, 0.14f), 3); Radius(outer, 5);
+            var box = El(); Bg(box, Theme.BG0, 0.97f); Bd(box, Theme.QCol(it.Q, 0.6f)); Radius(box, 3); Pad(box, 11, 9);
+            outer.Add(box);
+            Corners(box, Theme.Col(tone.Ac, 0.85f));
+
+            if (head != null) { var h = Cap(head, Theme.TX3, 10); h.style.marginBottom = 5; box.Add(h); }
+
+            // 1. Tranh lớn
+            var tex = ItemArt.Of(it, false);
+            var art = El(); art.style.height = tex != null ? (compact ? width * 0.62f : width * 0.72f) : 54; art.style.marginLeft = art.style.marginRight = -4;
+            Bg(art, Theme.BG1); art.style.overflow = Overflow.Hidden; Radius(art, 2);
+            if (tex != null) { art.Add(Glow(Theme.QCol(it.Q, 0.30f + tone.Aura * 0.25f), 0.9f)); art.Add(Art(tex, 6)); }
+            else { var n = Lbl(TypeName(it), 13, Theme.TX4); n.style.unityTextAlign = TextAnchor.MiddleCenter; n.style.flexGrow = 1; art.style.justifyContent = Justify.Center; art.Add(n); }
+            if (it.Plus > 0) { var pl = Lbl("+" + Fmt.Num(it.Plus), compact ? 14 : 18, Theme.TX2, true); Abs(pl, null, 4, 8); art.Add(pl); }
+            box.Add(art);
+
+            // 2. Bảng tên
+            var plate = El(); plate.style.marginLeft = plate.style.marginRight = -4; Pad(plate, 6, compact ? 5 : 7);
+            plate.style.borderTopWidth = plate.style.borderBottomWidth = 1; plate.style.borderTopColor = plate.style.borderBottomColor = Theme.QCol(it.Q, 0.55f);
+            plate.style.backgroundColor = Theme.QCol(it.Q, 0.07f); plate.style.marginBottom = 7;
+            var nm = Lbl(Items.ItemName(it).ToUpperInvariant() + (it.Plus > 0 ? " +" + Fmt.Num(it.Plus) : ""), compact ? 14 : 17, qh, true);
+            nm.style.unityTextAlign = TextAnchor.MiddleCenter; nm.style.letterSpacing = 0.5f; plate.Add(nm);
+            var qn = Cap(Items.Q_NAME[Mathf.Clamp((int)it.Q, 0, Items.Q_NAME.Length - 1)], qh, 10, 3); qn.style.marginTop = 2; plate.Add(qn);
+            box.Add(plate);
+
+            // 3, 4. Loại, chỉ số gốc
+            box.Add(Line("Loại", $"{TypeName(it)} · cấp {Fmt.Num(it.Lvl)}"));
+            foreach (var (k, n) in BASE)
+            {
+                double v = BaseOf(it, k); if (v == 0 && !(hasCmp && BaseOf(cmp, k) != 0)) continue;
+                box.Add(Line(n, Fmt.Num(v), hasCmp ? v - BaseOf(cmp, k) : (double?)null));
+            }
+            if (power != null && !compact)
+                box.Add(Line("Lực chiến", power.Value > 0 ? "mạnh hơn" : power.Value < 0 ? "yếu hơn" : "như cũ", power.Value, power.Value > 0 ? Theme.OK : power.Value < 0 ? Theme.NG : Theme.TX1));
+
+            // 5. Điều kiện
+            if (!compact)
+            {
+                if (it.Slot == "weapon" && !string.IsNullOrEmpty(it.WeaponType))
+                {
+                    bool bad = why == Chars.WHY_WEAPON;
+                    var l = Lbl((bad ? "✕ " : "✓ ") + "Loại vũ khí: " + TypeName(it).ToLowerInvariant(), 13, bad ? Theme.NG : Theme.TX3); l.style.marginTop = 2; box.Add(l);
+                }
+                if (why == Chars.WHY_BROKEN) box.Add(Lbl("✕ Đã hỏng, không có tác dụng. Về thợ rèn sửa.", 13, Theme.NG));
+            }
+            else if (why != null) box.Add(Lbl(why == Chars.WHY_BROKEN ? "✕ Đã hỏng" : "✕ Sai loại vũ khí", 12, Theme.NG));
+
+            // 6. Dòng thuộc tính
+            if (it.Affix != null && it.Affix.Count > 0)
+            {
+                box.Add(Sep());
+                foreach (var a in it.Affix) box.Add(Lbl(Items.FmtAffix(a), 13, Theme.AFF));
+            }
+
+            // 9. Lời dẫn
+            if (!compact && look != null && !string.IsNullOrEmpty(look.Desc))
+            {
+                var lore = Lbl(look.Desc, 12, Theme.LORE); lore.style.unityFontStyleAndWeight = FontStyle.Italic; lore.style.marginTop = 7; box.Add(lore);
+            }
+
+            // 10. Độ bền, giá bán
+            var foot = Row(); foot.style.marginTop = 8;
+            string dcol = it.Dur <= 0 ? Theme.NG : it.Dur < it.DurMax * 0.2 ? Theme.BON : Theme.TX3;
+            var dl = Lbl($"Độ bền {Fmt.Num(it.Dur)}/{Fmt.Num(it.DurMax)}", 11, dcol); dl.style.flexShrink = 0; dl.style.marginRight = 6; foot.Add(dl);
+            foot.Add(Bar((float)(it.DurMax > 0 ? it.Dur / it.DurMax : 0), it.Dur <= 0 ? Theme.Col(Theme.NG) : Theme.Col(tone.Ac, 0.75f), 3));
+            if (!compact) { var sl = Lbl("Bán " + Fmt.Money(Items.SellPrice(it)), 11, Theme.BON); sl.style.flexShrink = 0; sl.style.marginLeft = 6; foot.Add(sl); }
+            box.Add(foot);
+
+            if (acts != null && acts.Length > 0)
+            {
+                var r = Row(); r.style.marginTop = 9; r.style.marginLeft = r.style.marginRight = -3;
+                foreach (var a in acts) if (a != null) { a.style.flexGrow = 1; a.style.flexBasis = 0; r.Add(a); }
+                box.Add(r);
+            }
+            return outer;
+        }
+
+        /* =================== Ô đồ =================== */
+
+        /// <summary>Ô đồ trong lưới: tranh 128 trong viền màu phẩm chất, ▲ mạnh hơn, ⚠ chưa có hiệu lực, +n cường hóa ở góc</summary>
+        public static Button Cell(Game g, Item it, bool sel, bool better, Action click, float size = 64)
+        {
+            string why = Chars.InactiveWhy(g.C, it); string qh = Theme.QHex(it.Q);
+            var b = new Button(click) { text = "" };
+            b.style.width = size; b.style.height = size; NoMargin(b); b.style.marginRight = b.style.marginBottom = 4; Pad(b, 0, 0);
+            b.style.backgroundColor = Theme.Mix(sel ? Theme.BG3 : Theme.BG2, qh, sel ? 0.2f : 0.11f);
+            Bd(b, sel ? Theme.Col(Theme.Cur.Ac) : Theme.QCol(it.Q, 0.75f), sel ? 2 : 1); Radius(b, 3);
+            FillCell(b, it, size);
+            if (better) Mark(b, "▲", Theme.OK, 12, true);
+            else if (why != null) Mark(b, "⚠", Theme.BON, 12, true);
             return b;
         }
+
+        /// <summary>Nội dung ô: tranh 128 hoặc tên chữ khi chưa có tranh, +n ở góc dưới phải</summary>
+        static void FillCell(VisualElement b, Item it, float size)
+        {
+            var tex = ItemArt.Of(it, true);
+            if (tex != null) b.Add(Art(tex, 3));
+            else
+            {
+                var n = Lbl(Items.ItemName(it), size >= 64 ? 10 : 9, Theme.QHex(it.Q), true); n.style.unityTextAlign = TextAnchor.MiddleCenter;
+                Abs(n, 3, 3, 3, 3); n.style.overflow = Overflow.Hidden; b.Add(n);
+            }
+            if (it.Plus > 0)
+            {
+                var p = Lbl("+" + Fmt.Num(it.Plus), 11, Theme.TX1, true); Abs(p, null, null, 3, 1); b.Add(p);
+            }
+        }
+
+        static void Mark(VisualElement b, string t, string col, int size, bool left)
+        {
+            var m = Lbl(t, size, col, true); m.style.position = Position.Absolute; m.style.top = 1;
+            if (left) m.style.left = 3; else m.style.right = 3;
+            b.Add(m);
+        }
+
+        /// <summary>Ô trống trong lưới túi (mờ)</summary>
+        public static VisualElement EmptyCell(float size = 64)
+        {
+            var e = El(); e.style.width = size; e.style.height = size; e.style.marginRight = e.style.marginBottom = 4;
+            Bg(e, Theme.BG1, 0.7f); Bd(e, Theme.Col(Theme.LINE, 0.8f)); Radius(e, 3);
+            return e;
+        }
+
+        /// <summary>Ô trang bị trên bảng Nhân vật: ô trống hiện tên ô mờ; ⚠ khi món mất hiệu lực</summary>
+        public static Button SlotCell(Game g, string slot, Item it, bool sel, Action click, float size = 68)
+        {
+            var b = new Button(click) { text = "" };
+            b.style.width = size; b.style.height = size; NoMargin(b); Pad(b, 0, 0); Radius(b, 3);
+            if (it == null)
+            {
+                Bg(b, Theme.BG1, 0.85f); Bd(b, Theme.Col(Theme.LINE));
+                var n = Lbl(Items.SLOT_NAME[slot], 11, Theme.TX4); n.style.unityTextAlign = TextAnchor.MiddleCenter; Abs(n, 0, 0, 0, 0); b.Add(n);
+                return b;
+            }
+            string qh = Theme.QHex(it.Q);
+            b.style.backgroundColor = Theme.Mix(sel ? Theme.BG3 : Theme.BG2, qh, sel ? 0.22f : 0.13f);
+            Bd(b, sel ? Theme.Col(Theme.Cur.Ac) : Theme.QCol(it.Q, 0.8f), sel ? 2 : 1);
+            FillCell(b, it, size);
+            string why = Chars.InactiveWhy(g.C, it);
+            if (why != null) Mark(b, "⚠", Theme.NG, 12, true);
+            else if (it.Dur < it.DurMax * 0.2) Mark(b, "⚠", Theme.BON, 12, true);
+            return b;
+        }
+
+        /* =================== Tiền, dược phẩm =================== */
+
+        /// <summary>Hàng tiền tệ theo token: tiền, tinh thiết, linh thạch, linh thạch khóa</summary>
+        public static VisualElement Wallet(Game g)
+        {
+            var c = g.C; var r = Row(true);
+            void Chip(string k, string v, string col)
+            {
+                var e = Row(); Bg(e, Theme.BG2); Bd(e, Theme.Col(Theme.LINE)); Radius(e, 2); Pad(e, 8, 3); e.style.marginRight = 6; e.style.marginBottom = 3;
+                e.Add(Lbl(k + "  ", 11, Theme.TX3)); e.Add(Lbl(v, 13, col, true)); r.Add(e);
+            }
+            Chip("Tiền", Fmt.Money(c.Money), Theme.BON);
+            Chip("Tinh thiết", Fmt.Num(c.Iron), Theme.TX2);
+            Chip("Linh thạch", Fmt.Num(c.LsT), "#9ff0ff");
+            Chip("Linh thạch khóa", Fmt.Num(c.LsK), "#7fc8d8");
+            return r;
+        }
+
+        /// <summary>Dược phẩm mang theo: ô tranh bình nhỏ viền màu phẩm cấp (--q0..q5), số bình ở góc</summary>
+        public static VisualElement PotStrip(Game g, float size = 34)
+        {
+            var c = g.C; var r = Row(true); bool any = false;
+            foreach (var k in new[] { "hp", "mp" })
+            {
+                var row = c.Pots[k];
+                for (int t = 0; t < Economy.POT_TIERS; t++)
+                {
+                    double n = row != null && t < row.Count ? row[t] : 0; if (n <= 0) continue; any = true;
+                    var e = El(); e.style.width = size; e.style.height = size; e.style.marginRight = 4; e.style.marginBottom = 3; Radius(e, 3);
+                    e.style.backgroundColor = Theme.Mix(Theme.BG2, Theme.Q[t], 0.12f); Bd(e, Theme.Col(Theme.Q[t], 0.7f));
+                    var tex = ItemArt.Pot(k, t, true);
+                    if (tex != null) e.Add(Art(tex, 2));
+                    else { var l = Lbl(k == "hp" ? "Máu" : "Nội", 9, Theme.Q[t], true); l.style.unityTextAlign = TextAnchor.MiddleCenter; Abs(l, 0, 0, 0, 0); e.Add(l); }
+                    var cnt = Lbl(Fmt.Num(n), 10, Theme.TX1, true); Abs(cnt, null, null, 2, 0); e.Add(cnt);
+                    r.Add(e);
+                }
+            }
+            if (!any) r.Add(Lbl("Hết dược phẩm", 12, Theme.NG));
+            return r;
+        }
+
+        /* =================== Hàm chữ cũ (Thương nhân, Thợ rèn, Dược sư) =================== */
 
         /// <summary>Túi tiền: tiền, linh thạch, tinh thiết</summary>
         public static VisualElement Purse(Game g, bool stones = true, bool iron = true)
@@ -138,7 +399,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Số bình thuốc theo phẩm cấp, một dòng cho sinh lực, một dòng cho nội lực</summary>
         public static VisualElement PotLines(Game g)
         {
-            var c = g.C; var col = new VisualElement { pickingMode = PickingMode.Ignore };
+            var c = g.C; var col = El();
             foreach (var k in new[] { "hp", "mp" })
             {
                 var r = Row(true); r.Add(Lbl(k == "hp" ? "Thuốc sinh lực: " : "Thuốc nội lực: ", 13, DIM));
@@ -167,7 +428,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Hàng đặt con sát đầu (không căn giữa theo chiều dọc), cho bố cục hai cột</summary>
         public static VisualElement Cols()
         {
-            var r = new VisualElement { pickingMode = PickingMode.Ignore };
+            var r = El();
             r.style.flexDirection = FlexDirection.Row; r.style.alignItems = Align.FlexStart; r.style.flexShrink = 1;
             return r;
         }
@@ -196,14 +457,15 @@ namespace LacKiem.Runtime.UI
 
         public override void OnOpen(Game g) { Msg = null; Note = null; }
 
-        /// <summary>Chạy một lệnh của Game rồi vẽ lại bảng ngay</summary>
+        /// <summary>Chạy một lệnh của Game rồi vẽ lại bảng ngay (cả bảng cạnh bên, vì đồ đổi chỗ giữa túi và người)</summary>
         protected Action Act(Action fn) => () => { Msg = null; Note = null; fn(); Host.Refresh(); };
         protected void Fail(string why) { Msg = why; }
 
         protected void AddMsg()
         {
-            if (!string.IsNullOrEmpty(Msg)) { var l = Lbl(Msg, 14, GearUi.RED, true); l.style.marginTop = 4; Body.Add(l); }
-            if (!string.IsNullOrEmpty(Note)) { var l = Lbl(Note, 14, GearUi.UP); l.style.marginTop = 4; Body.Add(l); }
+            bool tok = Themed;
+            if (!string.IsNullOrEmpty(Msg)) { var l = Lbl(Msg, 14, tok ? Theme.NG : GearUi.RED, true); l.style.marginTop = 4; Body.Add(l); }
+            if (!string.IsNullOrEmpty(Note)) { var l = Lbl(Note, 14, tok ? Theme.OK : GearUi.UP); l.style.marginTop = 4; Body.Add(l); }
         }
 
         /// <summary>Cửa hàng: đứng xa NPC thì nhắc và cho nút đi tới</summary>

@@ -1,0 +1,325 @@
+<title>Concept Thiếu Hiệp Lạc Hà</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Phudu:wght@500;700&family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Bố cục: một cột đọc, tranh concept lớn có ghim chú thích, rồi các khối thông số. Token lấy từ docs/thiet-ke/giao-dien/README.md (tối, nhấn theo phái). */
+:root {
+  --bg0: #05090b; --bg1: #071014; --bg2: #0b1519; --bg3: #111e23; --line: #1d2a30;
+  --tx1: #f2f6f7; --tx2: #c3ced3; --tx3: #93a3ab; --tx4: #5f6d73;
+  --ac: #dfe7ef; --ac2: #7fe3d6; --gold: #d9b45a; --lore: #c7b98f;
+  --f-disp: "Phudu", "Be Vietnam Pro", system-ui, sans-serif;
+  --f-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg0); color: var(--tx2); font: 15px/1.65 var(--f-body); }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 40px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 56px; }
+h1, h2, h3 { font-family: var(--f-disp); color: var(--tx1); text-wrap: balance; margin: 0; letter-spacing: .01em; }
+h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.05; }
+h2 { font-size: 26px; line-height: 1.2; }
+h3 { font-size: 18px; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: var(--ac2); }
+section { display: grid; gap: 20px; }
+.lead { font-size: 17px; color: var(--tx2); }
+.muted { color: var(--tx3); }
+
+/* Mở đầu */
+header { display: grid; gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 32px; }
+.status { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-size: 13px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--tx2); background: var(--bg2); }
+.chip b { color: var(--tx1); font-weight: 600; }
+
+/* Ba yếu tố cyber */
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.trait { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 8px; align-content: start; }
+.trait svg { width: 44px; height: 44px; }
+.trait p { font-size: 14px; }
+
+/* Hai hướng */
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.dir { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.dir .tag { display: inline-flex; align-items: center; gap: 8px; font-family: var(--f-disp); font-size: 15px; color: var(--tx1); }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
+.fig { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #1e2326; max-width: 100%; }
+.fig img { display: block; width: 100%; height: auto; }
+.pin { position: absolute; transform: translate(-50%, -50%); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 var(--f-body); color: var(--bg0); background: var(--c); box-shadow: 0 0 0 3px rgba(5,9,11,.55), 0 0 14px var(--c); cursor: default; }
+.legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: n; }
+.legend li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; font-size: 14px; align-items: start; }
+.legend li::before { counter-increment: n; content: counter(n); width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 11px/1 var(--f-body); color: var(--bg0); background: var(--c); margin-top: 1px; }
+.legend b { color: var(--tx1); font-weight: 600; }
+.keep { font-size: 13px; color: var(--tx3); border-top: 1px dashed var(--line); padding-top: 10px; }
+
+/* Bản 2 */
+.v2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 20px; align-items: start; }
+.v2-side { display: grid; gap: 20px; }
+figure { margin: 0; display: grid; gap: 10px; min-width: 0; }
+figcaption { font-size: 14px; color: var(--tx3); max-width: 68ch; }
+figcaption b { color: var(--tx1); font-weight: 600; }
+@media (max-width: 820px) { .v2 { grid-template-columns: minmax(0, 1fr); } }
+
+/* Đề xuất */
+.pick { background: linear-gradient(180deg, var(--bg3), var(--bg2)); border: 1px solid #2a4440; border-radius: 12px; padding: 24px; display: grid; gap: 14px; }
+.pick h2 { color: var(--ac2); }
+.mix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.mix div { background: var(--bg1); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font-size: 14px; }
+.mix span { display: block; font: 600 12px/1.4 var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--tx3); margin-bottom: 4px; }
+
+/* Năm bậc */
+.tiers { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.tier { background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 14px 12px; display: grid; gap: 8px; align-content: start; position: relative; overflow: hidden; }
+.tier .lv { font: 600 12px/1 var(--f-body); color: var(--tx3); font-variant-numeric: tabular-nums; }
+.tier h3 { font-size: 16px; }
+.tier p { font-size: 13px; color: var(--tx2); }
+.glow { height: 4px; border-radius: 2px; background: var(--ac2); opacity: var(--o); box-shadow: 0 0 calc(var(--o) * 16px) var(--ac2); }
+
+/* Màu linh quang theo phái */
+.sects { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.sect { appearance: none; border: 1px solid var(--line); background: var(--bg2); color: var(--tx2); border-radius: 8px; padding: 14px 10px; display: grid; gap: 10px; justify-items: center; font: 500 14px/1.2 var(--f-body); cursor: pointer; }
+.sect[aria-pressed="true"] { border-color: var(--c); background: var(--bg3); color: var(--tx1); }
+.sect:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+.gem { width: 30px; height: 30px; transform: rotate(45deg); border-radius: 4px; background: radial-gradient(circle at 35% 35%, #fff 0 8%, var(--c) 40%, color-mix(in srgb, var(--c) 40%, #000) 100%); box-shadow: 0 0 calc(var(--o, .6) * 22px) var(--c); }
+.preview { display: grid; grid-template-columns: 160px 1fr; gap: 20px; align-items: center; background: var(--bg1); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+.robe { width: 160px; height: 200px; max-width: 100%; }
+#sect-note { font-size: 14px; }
+
+/* Động tác */
+.moves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; }
+.moves div { display: grid; grid-template-columns: 110px 1fr; gap: 12px; font-size: 14px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.moves dt, .moves span { font: 600 13px/1.5 var(--f-body); color: var(--gold); }
+.rules { display: grid; gap: 6px; margin: 0; padding-left: 18px; font-size: 14px; }
+
+/* Cần quyết */
+.ask { display: grid; gap: 14px; }
+.q { background: var(--bg2); border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 8px; padding: 16px 18px; display: grid; gap: 8px; }
+.opts { display: grid; gap: 6px; font-size: 14px; }
+.opts b { color: var(--tx1); }
+.rec { color: var(--ac2); font-weight: 600; }
+
+@media (max-width: 820px) {
+  .pair, .trio, .mix, .moves { grid-template-columns: minmax(0, 1fr); }
+  .tiers, .sects { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .preview { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+}
+@media (max-width: 420px) { .tiers, .sects { grid-template-columns: repeat(2, minmax(0, 1fr)); } .moves div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+@media (prefers-reduced-motion: no-preference) { .gem, .robe .vein { transition: box-shadow .3s, stroke .3s, filter .3s; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Lạc Hà Kiếm Ký · nhân vật chính · mốc M0</span>
+    <h1>Thiếu hiệp Lạc Hà: tiên hiệp mang linh quang</h1>
+    <p class="lead">Gốc là kiếm tiên cổ trang: áo giao lĩnh nhiều lớp, tay áo rộng, tóc dài búi cao. Chất cyber không đến từ máy móc mà từ <b>linh thạch</b>, thứ năng lượng của thế giới Lạc Hà: đường sáng chạy trong áo, viên tinh thể ở ngực, binh khí trong suốt tự bay. Nhân vật dựng 3D thật, tỉ lệ 6–7 đầu, động tác mượt trong cảnh isometric.</p>
+    <div class="status">
+      <span class="chip"><b>Đã chốt:</b> 3D thật trong Unity</span>
+      <span class="chip"><b>Đã chốt:</b> tỉ lệ thật 6–7 đầu</span>
+      <span class="chip"><b>Chờ duyệt:</b> concept bản 2 (mốc M0), nguồn model</span>
+    </div>
+  </header>
+
+  <section aria-labelledby="h-v2">
+    <span class="eyebrow">Concept bản 2 · 18/12 · theo hướng A, đã sửa theo góp ý</span>
+    <h2 id="h-v2">Kiếm tiên áo trắng ngọc, linh mạch như mạch in</h2>
+    <p class="muted">Bốn ảnh do agent thiết kế tạo bằng Figma AI theo prompt ở docs/thiet-ke/giao-dien/concept-nhan-vat-3d.md. Mặt giữa các ảnh gần giống nhau nhờ mô tả, chưa trùng khít, vì công cụ không nhận ảnh dẫn.</p>
+    <div class="v2">
+      <figure class="v2-main">
+        <div class="fig"><img src="concept-v2/1-chu-dao.png" alt="Kiếm tiên trẻ áo lụa trắng phối xanh ngọc bay giữa không trung, tay bắt kiếm quyết, kiếm pha lê trong suốt bay bên cạnh để lại vệt sáng xanh, linh hạch phát sáng ở đai lưng, núi và lầu các trong mây phía sau" width="1024" height="1536"></div>
+        <figcaption><b>Ảnh chủ đạo.</b> Dáng bay, lụa nhiều lớp có độ trong và nếp gấp, linh mạch thêu theo viền áo, linh hạch ở đai, trâm pha lê, kiếm pha lê. Đây là ảnh gốc cho mặt và tóc.</figcaption>
+      </figure>
+      <div class="v2-side">
+        <figure><div class="fig"><img src="concept-v2/2-quay-goc.png" alt="Bảng quay bốn góc trước, ba phần tư, nghiêng, sau của cùng nhân vật, dáng chữ A, nền xám sáng" width="1536" height="1024"></div>
+          <figcaption><b>Bảng quay góc.</b> Bốn góc khớp nhau, dáng chữ A; dùng làm tham chiếu dựng model.</figcaption></figure>
+        <figure><div class="fig"><img src="concept-v2/3-chat-lieu.png" alt="Bảng chi tiết chất liệu: linh hạch ở khóa đai, mép tay áo có linh mạch, hộ uyển bạc, trâm pha lê, lưỡi kiếm khắc phù văn, khuôn mặt ba phần tư" width="1536" height="1024"></div>
+          <figcaption><b>Chất liệu.</b> Linh hạch đai, mép tay áo có linh mạch, hộ uyển bạc, trâm, kiếm, mặt 3/4.</figcaption></figure>
+      </div>
+    </div>
+    <figure>
+      <div class="fig"><img src="concept-v2/4-sau-bac-ao.png" alt="Sáu phiên bản cùng một nhân vật xếp hàng từ áo vải làng tới tiên y lụa trắng xanh ngọc, linh mạch sáng tăng dần từ trái sang phải" width="1536" height="1024"></div>
+      <figcaption><b>Sáu bậc áo, bậc 0 tới 5.</b> Đã sửa ba điểm: bậc 0 lành lặn, bậc 4 kín ngực với giáp linh văn, linh mạch gấp góc vuông thay cho tia sét. Còn hai chỗ nhỏ: linh mạch bậc 1 sáng hơi mạnh so với "mờ", và mặt bậc 5 hơi khác các bậc còn lại.</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="h-trio">
+    <span class="eyebrow">Ba thứ mang chất cyber</span>
+    <h2 id="h-trio">Mọi ánh sáng đều có nguồn là linh thạch</h2>
+    <div class="trio">
+      <div class="trait">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M6 38 C14 30 12 20 22 18 S32 8 38 6" fill="none" stroke="var(--ac2)" stroke-width="2.5" stroke-linecap="round"/><path d="M6 38 C14 30 12 20 22 18 S32 8 38 6" fill="none" stroke="var(--ac2)" stroke-width="7" stroke-linecap="round" opacity=".18"/><circle cx="22" cy="18" r="3" fill="var(--tx1)"/></svg>
+        <h3>Linh mạch</h3>
+        <p>Đường sáng mảnh chạy theo đường may áo, mép tay áo, viền giáp như mạch dẫn. Sáng nhịp chậm theo hơi thở khi đứng yên, rực lên khi vận công và tung chiêu.</p>
+      </div>
+      <div class="trait">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4 L34 22 L22 40 L10 22 Z" fill="var(--ac2)" opacity=".25"/><path d="M22 4 L34 22 L22 40 L10 22 Z M22 4 L22 40 M10 22 L34 22" fill="none" stroke="var(--ac2)" stroke-width="2"/><circle cx="22" cy="22" r="4" fill="var(--tx1)"/></svg>
+        <h3>Linh hạch</h3>
+        <p>Viên linh thạch cắt khối đặt ở ngực hay đai lưng, là nguồn của linh mạch. Bậc trang bị càng cao, viên càng to và sáng; Tân Thủ chỉ có một viên nhỏ treo cổ.</p>
+      </div>
+      <div class="trait">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M30 6 L36 8 L14 36 L10 34 Z" fill="var(--ac2)" opacity=".3" stroke="var(--ac2)" stroke-width="1.6"/><path d="M8 32 L16 38 M10 30 L6 40" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round"/><path d="M33 12 L17 32" stroke="var(--tx1)" stroke-width="1" opacity=".7"/></svg>
+        <h3>Binh khí linh quang</h3>
+        <p>Binh khí trong suốt hoặc lưỡi khắc mạch sáng, bay lơ lửng cạnh tay phải khi nghỉ (ngự binh khí), phóng ra trước khi ra đòn. Không che mặt.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-pair">
+    <span class="eyebrow">Bản 1 · hai hướng concept ban đầu · FLUX schnell</span>
+    <h2 id="h-pair">Thoát tục hay lãng khách</h2>
+    <div class="pair">
+      <article class="dir" style="--c: #7fe3d6">
+        <span class="tag"><i class="dot"></i>Hướng A · Tiên y linh tinh</span>
+        <div class="fig">
+          <img src="huong-a.png" alt="Nam tu tiên áo giao lĩnh trắng ngà phối xanh ngọc, tay áo rộng, viên linh thạch phát sáng ở ngực và đai lưng, cầm kiếm trong suốt phát sáng màu xanh ngọc" width="1024" height="1024">
+          <span class="pin" style="left:50%;top:5%">1</span>
+          <span class="pin" style="left:48%;top:31%">2</span>
+          <span class="pin" style="left:48%;top:43%">3</span>
+          <span class="pin" style="left:32%;top:56%">4</span>
+          <span class="pin" style="left:70%;top:66%">5</span>
+          <span class="pin" style="left:38%;top:86%">6</span>
+        </div>
+        <ol class="legend">
+          <li><span><b>Trâm linh thạch</b> giữ búi tóc cao, hai đầu tinh thể xanh ngọc.</span></li>
+          <li><span><b>Linh hạch nhỏ</b> ở cổ áo, nối linh mạch xuống thân.</span></li>
+          <li><span><b>Linh hạch chính</b> giữa đai lưng, sáng nhất người.</span></li>
+          <li><span><b>Tay áo rộng</b> nhiều lớp, sẽ bay theo động tác bằng xương lò xo.</span></li>
+          <li><span><b>Kiếm linh quang</b> trong suốt, lưỡi khắc mạch, ở bản game sẽ bay cạnh tay chứ không cầm.</span></li>
+          <li><span><b>Tà áo xẻ</b> lót xanh ngọc; quần bó và giày cổ cao bọc kim loại mảnh.</span></li>
+        </ol>
+        <p class="keep">Mạnh ở bóng dáng tiên y và cách đặt linh hạch. Yếu ở chỗ linh mạch theo đường may chưa rõ, mặt hơi cứng, chân đi dép hở ngón không hợp nhân vật chính.</p>
+      </article>
+
+      <article class="dir" style="--c: #ffb13d">
+        <span class="tag"><i class="dot"></i>Hướng B · Huyết kim lãng khách</span>
+        <div class="fig">
+          <img src="huong-b.png" alt="Nam kiếm khách áo đỏ thẫm và đen viền vàng, giáp vai vàng khắc phù văn phát sáng màu hổ phách, găng hở ngón gắn linh thạch, đao lửa bay cạnh tay phải" width="1024" height="1024">
+          <span class="pin" style="left:39%;top:29%">1</span>
+          <span class="pin" style="left:49%;top:28%">2</span>
+          <span class="pin" style="left:35%;top:52%">3</span>
+          <span class="pin" style="left:56%;top:51%">4</span>
+          <span class="pin" style="left:78%;top:40%">5</span>
+          <span class="pin" style="left:73%;top:60%">6</span>
+        </div>
+        <ol class="legend">
+          <li><span><b>Giáp vai</b> vàng khắc phù văn, lõi hổ phách sáng ở tâm.</span></li>
+          <li><span><b>Ấn ngực</b> kim loại hình hoa văn, giữ vạt áo giao lĩnh.</span></li>
+          <li><span><b>Găng hở ngón</b> có ổ linh thạch ở mu bàn tay.</span></li>
+          <li><span><b>Đoản đao phụ</b> đeo bên hông, chuôi gắn linh thạch.</span></li>
+          <li><span><b>Phù chú bay</b> xoáy quanh tay khi vận công.</span></li>
+          <li><span><b>Đao lửa</b> bay cạnh tay phải, lưỡi đỏ rực.</span></li>
+        </ol>
+        <p class="keep">Mạnh ở chất võ hiệp, giáp vai và găng có linh thạch. Yếu ở chỗ hơi nặng màu, nhiều vàng, gần với phản diện; phù chú bay hợp làm hiệu ứng chiêu hơn là trang phục.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="pick" aria-labelledby="h-pick">
+    <span class="eyebrow">Đề xuất</span>
+    <h2 id="h-pick">Lấy A làm dáng chung, mượn chi tiết của B cho bậc giữa</h2>
+    <p>Nhân vật chính đi một đường từ thiếu niên áo vải tới kiếm tiên. Bóng dáng tiên y của A là điểm đến ở bậc cao nhất; phần giáp vai và găng có linh thạch của B là chặng giữa, khi nhân vật đã thành võ giả. Màu áo trung tính (trắng ngà, xám tro, chàm) để màu linh quang của phái nổi lên.</p>
+    <div class="mix">
+      <div><span>Giữ từ A</span>Bóng dáng tiên y, tay áo rộng, linh hạch ở đai và cổ áo, trâm linh thạch, binh khí trong suốt.</div>
+      <div><span>Mượn từ B</span>Giáp vai khắc phù văn và găng có ổ linh thạch cho bậc 3–4, đổi vàng sang bạc ám cho bớt nặng.</div>
+      <div><span>Bỏ</span>Dép hở ngón, nền đỏ vàng, phù chú bay làm trang phục (chuyển thành hiệu ứng chiêu).</div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-tiers">
+    <span class="eyebrow">Năm bậc ngoại trang · theo cấp món áo</span>
+    <h2 id="h-tiers">Từ áo vải tới tiên y</h2>
+    <p class="muted">Áo đi theo đồ đang mặc, giống nhau ở mọi phái; mỗi bậc giữ các lớp của bậc trước rồi thêm lớp mới. Vạch sáng dưới mỗi bậc là độ mạnh của linh quang.</p>
+    <div class="tiers">
+      <div class="tier"><span class="lv">Bậc 0 · chưa mặc</span><h3>Vải mộc</h3><p>Áo ngắn tay, quần túm, băng cổ tay, một viên linh thạch nhỏ treo cổ.</p><i class="glow" style="--o:.08"></i></div>
+      <div class="tier"><span class="lv">Bậc 1 · cấp 1–15</span><h3>Giao lĩnh thô</h3><p>Áo dài tới gối, đai vải, linh mạch mờ ở viền tay áo.</p><i class="glow" style="--o:.25"></i></div>
+      <div class="tier"><span class="lv">Bậc 2 · cấp 16–30</span><h3>Lãng khách</h3><p>Áo hai lớp, khăn quàng dài, giáp tay da khắc mạch, linh hạch nhỏ ở đai.</p><i class="glow" style="--o:.42"></i></div>
+      <div class="tier"><span class="lv">Bậc 3 · cấp 31–45</span><h3>Võ giả</h3><p>Giáp vai phù văn, áo ngoài tay rộng, linh mạch dọc đường may.</p><i class="glow" style="--o:.6"></i></div>
+      <div class="tier"><span class="lv">Bậc 4 · cấp 46–60</span><h3>Linh văn</h3><p>Giáp linh văn nửa thân, áo choàng một vai, linh hạch ở ngực.</p><i class="glow" style="--o:.8"></i></div>
+      <div class="tier"><span class="lv">Bậc 5 · từ cấp 61</span><h3>Tiên y</h3><p>Áo nhiều lớp như hướng A, dải lụa sau lưng bay, tà áo sáng viền.</p><i class="glow" style="--o:1"></i></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-sects">
+    <span class="eyebrow">Màu linh quang theo phái · bấm để xem</span>
+    <h2 id="h-sects">Một bộ áo, sáu màu linh quang</h2>
+    <p class="muted">Linh mạch, linh hạch và binh khí lấy màu của phái; shader đọc màu này nên đổi phái không phải vẽ lại áo.</p>
+    <div class="sects" role="group" aria-label="Chọn phái">
+      <button class="sect" id="s-tanthu" style="--c:#a8865a;--o:.25" data-n="Tân Thủ chưa có linh mạch: chỉ viên linh thạch treo cổ sáng mờ màu đồng cũ.">
+        <i class="gem"></i>Tân Thủ</button>
+      <button class="sect" id="s-thieulam" style="--c:#ff9b3a" data-n="Thiếu Lâm: linh quang cam ấm như lửa đèn chùa, mạch sáng dày, chạy dọc vai và cánh tay.">
+        <i class="gem"></i>Thiếu Lâm</button>
+      <button class="sect" id="s-vodang" style="--c:#7fb4e6" aria-pressed="true" data-n="Võ Đang: lam nhạt như sương núi, mạch sáng mảnh và đều, hợp với áo trắng ngà của hướng A.">
+        <i class="gem"></i>Võ Đang</button>
+      <button class="sect" id="s-ngami" style="--c:#ff8fb8" data-n="Nga Mi: hồng phấn, mạch sáng uốn theo hoa văn hoa sen ở tà áo và tay áo.">
+        <i class="gem"></i>Nga Mi</button>
+      <button class="sect" id="s-duongmon" style="--c:#ffb13d" data-n="Đường Môn: vàng hổ phách như hướng B, sáng tập trung ở găng, ổ ám khí và bao tay.">
+        <i class="gem"></i>Đường Môn</button>
+      <button class="sect" id="s-ngudoc" style="--c:#b07bff" data-n="Ngũ Độc: tím độc, mạch sáng chạy ngoằn ngoèo như rễ cây, nhịp sáng chậm và sâu.">
+        <i class="gem"></i>Ngũ Độc</button>
+    </div>
+    <div class="preview" id="preview" style="--c:#7fb4e6">
+      <svg class="robe" viewBox="0 0 160 200" role="img" aria-label="Phác họa áo giao lĩnh với linh mạch và linh hạch theo màu phái đang chọn">
+        <path d="M58 30 Q80 22 102 30 L128 60 Q150 110 140 150 L118 146 L112 190 L48 190 L42 146 L20 150 Q10 110 32 60 Z" fill="#cfd6d6" stroke="#5f6d73" stroke-width="1.5"/>
+        <path d="M66 30 L80 78 L94 30" fill="none" stroke="#5f6d73" stroke-width="1.5"/>
+        <rect x="46" y="86" width="68" height="14" rx="3" fill="#2a3a3c"/>
+        <path class="vein" d="M80 78 L80 86 M80 100 L80 188 M32 62 Q22 110 26 146 M128 62 Q138 110 134 146 M48 188 L56 120 M112 188 L104 120" fill="none" stroke="var(--c)" stroke-width="2" stroke-linecap="round" style="filter: drop-shadow(0 0 4px var(--c))"/>
+        <path d="M80 84 L88 93 L80 102 L72 93 Z" fill="var(--c)" style="filter: drop-shadow(0 0 8px var(--c))"/>
+        <path d="M142 20 L148 22 L132 74 L128 72 Z" fill="var(--c)" opacity=".55" style="filter: drop-shadow(0 0 6px var(--c))"/>
+      </svg>
+      <p id="sect-note">Võ Đang: lam nhạt như sương núi, mạch sáng mảnh và đều, hợp với áo trắng ngà của hướng A.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-moves">
+    <span class="eyebrow">Động tác</span>
+    <h2 id="h-moves">Mượt, có trọng lượng, có chuyển động phụ</h2>
+    <ul class="rules">
+      <li>Mọi chuyển trạng thái hòa trộn 0,1–0,2 giây; quay hướng liên tục, không nhảy 8 hướng.</li>
+      <li>Chân bám đất bằng IK, không trượt khi dừng hay đổi hướng.</li>
+      <li>Tóc, tay áo, tà áo, dải lụa, khăn quàng lay theo quán tính, nên động tác trông chi tiết mà không phải làm tay từng khung.</li>
+      <li>Phần trên và phần dưới thân tách lớp: vừa chạy vừa bắt ấn hay uống thuốc.</li>
+      <li>Mốc trúng đòn khớp mốc ra đòn của game; khi trúng mạnh, tư thế khựng lại một nhịp.</li>
+    </ul>
+    <dl class="moves">
+      <div><dt>Di chuyển</dt><dd>Đứng thở (thỉnh thoảng chỉnh tay áo, ngắm binh khí), đi, chạy, dừng gấp, quay tại chỗ.</dd></div>
+      <div><dt>Đánh thường</dt><dd>Theo loại vũ khí: kiếm, đao, côn, cung, nỏ, tay không; mỗi loại 2–3 đòn nối tiếp.</dd></div>
+      <div><dt>Tung chiêu</dt><dd>Bắt ấn tụ khí, phóng binh khí bay, xoay người đánh lan, giậm đất, vận công trên đầu.</dd></div>
+      <div><dt>Phản ứng</dt><dd>Trúng đòn trước và sau, choáng, ngã rồi bật dậy, chết, hồi sinh.</dd></div>
+      <div><dt>Khác</dt><dd>Ngự binh khí lúc nghỉ, nhặt đồ, uống thuốc, chào NPC, Thần hành tan vào luồng sáng.</dd></div>
+      <div><dt>Thứ tự làm</dt><dd>Nam trước; nữ dùng cùng khung xương sau khi nam được duyệt.</dd></div>
+    </dl>
+  </section>
+
+  <section class="ask" aria-labelledby="h-ask">
+    <span class="eyebrow">Cần anh/chị quyết</span>
+    <h2 id="h-ask">Hai điểm để bắt đầu dựng model</h2>
+    <div class="q">
+      <h3>1. Duyệt concept bản 2 (mốc M0)</h3>
+      <div class="opts">
+        <span><b>Duyệt bản 2 làm tham chiếu dựng model</b>, sửa hai chỗ nhỏ (linh mạch bậc 1 mờ hơn, khóa mặt bậc 5) khi có công cụ nhận ảnh dẫn. <span class="rec">Đề xuất</span></span>
+        <span>Hoặc nêu chỗ cần sửa thêm trước khi dựng.</span>
+      </div>
+    </div>
+    <div class="q">
+      <h3>2. Nguồn model 3D và động tác</h3>
+      <div class="opts">
+        <span><b>Mua</b> bộ nhân vật cổ trang có xương chuẩn và gói động tác võ thuật trên Unity Asset Store, rồi thêm lớp linh quang bằng shader, linh hạch, binh khí. Nhanh và chắc chất lượng; vài chục tới vài trăm USD. <span class="rec">Đề xuất</span></span>
+        <span><b>AI 3D</b> dựng từ ảnh concept: miễn phí, nhưng mặt, tóc, áo nhiều lớp ra kém, áo dính liền thân nên tay áo không bay được.</span>
+        <span><b>Thuê họa sĩ 3D</b> theo concept đã duyệt: đẹp và riêng nhất, chậm và đắt nhất.</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  var btns = document.querySelectorAll('.sect');
+  var preview = document.getElementById('preview');
+  var note = document.getElementById('sect-note');
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      btns.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      preview.style.setProperty('--c', getComputedStyle(b).getPropertyValue('--c'));
+      note.textContent = b.dataset.n;
+    });
+  });
+})();
+</script>
