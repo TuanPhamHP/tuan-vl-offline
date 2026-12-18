@@ -6,7 +6,8 @@ Chốt với chủ dự án ngày 16/12/2026. Thư mục này là nguồn chuẩ
 |---|---|---|
 | [README.md](README.md) | Phần chung: phong cách, hệ thống bốn tầng, token, component, lộ trình | Chốt 16/12 |
 | [trang-bi.md](trang-bi.md) | Thẻ đồ, so sánh, bảng Nhân vật, Túi đồ, tranh đồ, tên và lời dẫn của đồ, data hóa, bộ Tân Thủ | Chốt 16/12 |
-| [chieu-thuc.md](chieu-thuc.md) | Icon võ công, thanh kỹ năng, bảng Võ công | Ghi hiện trạng, chưa thiết kế |
+| [chieu-thuc.md](chieu-thuc.md) | Icon võ công, hai ô chuột, bảng chọn nhanh, cảm ứng, bảng Võ công | Ô chuột chốt 18/12, bảng Võ công chưa thiết kế |
+| [hieu-ung-vo-dang.md](hieu-ung-vo-dang.md) | Hiệu ứng 20 chiêu Võ Đang Đạo Gia, texture, chữ trên đầu | Chốt 18/12, Tục Gia làm sau |
 | [duoc-pham-cua-hang.md](duoc-pham-cua-hang.md) | Dược phẩm, vật phẩm tiêu hao, cách bày bán ở cửa hàng | Dược phẩm chốt và đã code 16/12 (hình, tên, 12 tranh); cửa hàng chưa thiết kế |
 | [nhan-vat.md](nhan-vat.md) | Nhân vật chibi người nam, nữ: thân, mặt, tóc, áo theo bậc, binh khí sát tay, NPC, quái hình người, màn tạo nhân vật | Chốt hệ thống và C0 16/12, chưa code |
 | [npc.md](npc.md) | Ngoại hình NPC, bảng NPC, hội thoại | Ghi hiện trạng, chưa thiết kế |
@@ -24,6 +25,7 @@ Chốt với chủ dự án ngày 16/12/2026. Thư mục này là nguồn chuẩ
 | 16/12 | Hình trong giao diện là **tranh 2D vẽ chi tiết** (raster), không vẽ bằng SVG hay khối hình bằng code. |
 | 18/12 | Khung 9-slice cho USS: mỗi kiểu khung vẽ **một bản gốc trung tính (thang xám)**, tô màu theo phái bằng `-unity-background-image-tint-color` trong USS, không vẽ riêng từng phái. |
 | 18/12 | Icon chiêu thức là **tranh raster PNG 128 × 128 px**, không dựng bằng SVG hay code ([chieu-thuc.md](chieu-thuc.md)). |
+| 18/12 | Hiệu ứng chiêu: thân trộn thường màu hệ (= `Color` trong Skills.cs) + viền tối, chỉ quầng và tia lửa cộng sáng; dấu riêng Đạo Gia là vòng bùa linh quang lúc tụ khí; texture trắng xám dựng bằng code ([hieu-ung-vo-dang.md](hieu-ung-vo-dang.md)). Trên cảm ứng: 1 ô to + 6 ô cung, giữ 0,4 s để đổi chiêu, bỏ chip "Đổi". |
 | 16/12 | Chia thiết kế theo mảng (trang bị, chiêu thức, dược phẩm và cửa hàng, nhân vật, NPC), mỗi mảng một file trong thư mục này. |
 
 Giọng chữ trong giao diện theo mục 1 của the-gioi.md: kiếm hiệp là gốc, cyber chỉ đến từ linh thạch và linh quang, không chữ tiếng Anh trong game.
