@@ -95,8 +95,8 @@ Ngày 15/12/2026 chủ dự án yêu cầu chuỗi khó hơn, rồi chốt nhị
 
 | Cấp | Nhiệm vụ | Thưởng |
 |---|---|---|
-| 10 | Nhập môn (đã có, chuyển thành nhiệm vụ phái đầu tiên) | vũ khí nhập môn của phái (đã có); theo [trang-bi.md](trang-bi.md) mục 3.4 đây là vũ khí phổ thông đúng loại nhập môn, không phải đồ riêng phái |
-| 20 | **Thử thách nhánh:** 3 bước do sứ giả của phái giao, mỗi phái một chuyện | mở chọn nhánh (đợt 1c); trước đợt 1c thì thưởng điểm võ công và một món đồ phẩm Hiếm |
+| 10 | Nhập môn (đã có, chuyển thành nhiệm vụ phái đầu tiên); từ 18/12/2026 bái sư chọn luôn nhánh ([vo-cong.md](vo-cong.md) mục 7) | vũ khí phổ thông đúng loại của nhánh, không phải đồ riêng phái ([trang-bi.md](trang-bi.md) mục 3.4) |
+| 20 | **Thử thách nhánh:** 3 bước do sứ giả của phái giao, mỗi phái một chuyện. Nhánh đã chọn lúc bái sư nên nhiệm vụ này không còn mở chọn nhánh | kinh nghiệm, tiền và một món đồ phẩm Hiếm, thêm một Yếu Quyết của nhánh (chủ dự án duyệt 18/12/2026; bỏ điểm võ công) (nguồn Yếu Quyết chưa chốt, vo-cong.md mục 6) |
 | 40 | **Chuyện của phái**, nối móc trong the-gioi.md | đồ phẩm Cực phẩm, linh thạch khóa |
 | 60 | **Việc lớn của phái**, mở đường sang chương 2 | đồ phẩm Cực phẩm, danh hiệu |
 

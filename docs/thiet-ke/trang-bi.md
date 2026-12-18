@@ -140,6 +140,8 @@ Mỗi món vũ khí, ngẫu nhiên hay catalog, mang đúng một `weaponType`, 
 - **Đã có nhánh:** `BRANCHES[c.branch].weaponTypes`.
 - **Chưa có nhánh** (Tân Thủ, và đệ tử cấp 10 đến 19): `SECTS[c.sect].entryWeaponTypes`, gọi là vũ khí nhập môn của phái.
 
+**Cập nhật 18/12/2026:** bái sư ở cấp 10 là chọn luôn nhánh ([vo-cong.md](vo-cong.md) mục 7), nên sau bái sư không còn giai đoạn "đệ tử chưa có nhánh". Vũ khí nhập môn của phái chỉ còn dùng cho phái chưa làm lại và cho save cũ chờ chọn nhánh; phái đã làm lại (Thiếu Lâm) đi thẳng theo `weaponTypes` của nhánh, quà bái sư là vũ khí phổ thông đúng loại của nhánh. Các điều kiện ở mục 1 về "nhân vật đã bái sư nhưng chưa chọn nhánh" chỉ còn áp cho save cũ.
+
 Vũ khí nhập môn là một trường của phái trong `SECTS`, không phải một nhánh, nên không cần tạo nhánh giả. Món vũ khí vẫn là `universal`: phái chỉ quyết định loại nào nhân vật dùng được trước khi chọn nhánh, còn chính món vũ khí ai có loại hợp lệ cũng dùng được. Ví dụ một thanh kiếm dùng được cho đệ tử Võ Đang chưa chọn nhánh, cho nhánh Quang Kiếm và cho nhánh Hàn Quang.
 
 **Registry loại vũ khí** (chốt 16/12/2026; code: `WEAPON_TYPES` trong lớp static `Equipment` ở `Assets/Game/Core/Data/`, kiểu `WeaponTypeId` trong phần kiểu chung của `Core`; id lưu dạng chuỗi trong save). Id ổn định dạng `snake_case`, không đổi khi đổi tên hiển thị:
@@ -147,7 +149,7 @@ Vũ khí nhập môn là một trường của phái trong `SECTS`, không phả
 | Id | Tên | Ai dùng |
 |---|---|---|
 | `short_staff` | Đoản Côn | Tân Thủ (nhập môn) |
-| `staff` | Côn | Thiếu Lâm (nhập môn), Kim Cang Giáp |
+| `staff` | Côn | Thiếu Lâm (nhập môn, bản cũ), Tục Gia |
 | `sword` | Kiếm | Võ Đang (nhập môn), Quang Kiếm, Hàn Quang |
 | `whisk` | Phất Trần | Nga Mi (nhập môn) |
 | `crossbow` | Nỏ | Đường Môn (nhập môn) |
@@ -156,7 +158,9 @@ Vũ khí nhập môn là một trường của phái trong `SECTS`, không phả
 | `gu_nest` | Ổ Cổ | Nano Cổ |
 | `magnetic_needles` | Châm Từ Trường | Từ Châm |
 | `bow` | Cung | Tân Thủ (nhập môn, thêm 16/12/2026) |
-| `saber` | Đao | Tân Thủ (nhập môn, thêm 16/12/2026) |
+| `saber` | Đao | Tân Thủ (nhập môn, thêm 16/12/2026), Tục Gia |
+| `zen_staff` | Thiền Trượng | Thiền Tông (thêm 18/12/2026) |
+| `gauntlet` | Bao Tay | Võ Tông (thêm 18/12/2026) |
 
 Ổ Cổ là pháp cụ chứa và điều phối cổ trùng, hiện thành bầy cổ trùng hoặc ổ cổ phát sáng quanh nhân vật. Châm Từ Trường là các kim châm điều khiển bằng từ trường, lơ lửng quanh nhân vật. Cả hai vẫn chiếm ô vũ khí như mọi loại khác.
 
@@ -177,9 +181,9 @@ Khóa hình là khóa của renderer cho binh khí bay, không phải id loại 
 
 | Nhánh | Loại vũ khí |
 |---|---|
-| Kim Cang Giáp | `staff`; giới đao chờ thiết kế |
-| Bát Nhã Xung | tích trượng, chờ thiết kế |
-| Thiết Quyền | găng thép, chờ thiết kế |
+| Tục Gia (Thiếu Lâm) | `saber`, `staff` (Đao là loại sinh ra trước) |
+| Thiền Tông (Thiếu Lâm) | `zen_staff` |
+| Võ Tông (Thiếu Lâm) | `gauntlet` |
 | Quang Kiếm | `sword` |
 | Phù Mã | bút, chờ thiết kế |
 | Âm Tần | đàn, chờ thiết kế |
@@ -246,7 +250,7 @@ Loại vũ khí gán cho biến thể theo quy tắc sinh món ở mục 3.4 (ch
 | Đặc trưng nhánh | 11 | Mỗi nhánh của 5 phái hiện có một món mang bản sắc riêng |
 | Chuyên sâu | 7 | Món nâng cao cho một số hướng build |
 
-Mười một nhánh của 5 phái hiện có đã có tên trong vo-cong.md mục 1 (Kim Cang Giáp, Bát Nhã Xung, Thiết Quyền, Quang Kiếm, Phù Mã, Âm Tần, Hàn Quang, Từ Châm, Hư Ảnh, Nano Cổ, Huyết Mạch) nhưng chưa có id. Tài liệu này không đặt id cho nhánh hay chiêu. Bảy món chuyên sâu chỉ được gán cho nhánh cụ thể khi bộ 103 chiêu của đợt 1c đã chốt, để không có món đồ nào thiếu lối chơi tương ứng.
+Các nhánh của 5 phái hiện có đã có tên trong vo-cong.md mục 1 (Tục Gia, Thiền Tông, Võ Tông, Quang Kiếm, Phù Mã, Âm Tần, Hàn Quang, Từ Châm, Hư Ảnh, Nano Cổ, Huyết Mạch) nhưng chưa có id. Tài liệu này không đặt id cho nhánh hay chiêu. Bảy món chuyên sâu chỉ được gán cho nhánh cụ thể khi bộ 103 chiêu của đợt 1c đã chốt, để không có món đồ nào thiếu lối chơi tương ứng.
 
 Mỗi món đồ nhánh có hai lớp hiệu ứng:
 
@@ -694,7 +698,7 @@ Giữ nguyên số thứ tự của bản trước để dễ tham chiếu; đi�
 21. **Nghĩa của `rebirthTier`.** Là điều kiện cứng (phải trùng sinh đủ n lần mới mặc), hay chỉ là nhóm định nghĩa đi kèm ngưỡng tiềm năng như ví dụ ở vo-cong.md mục 4. Liên quan 11.11 nhưng là quyết định riêng. Giai đoạn B không thêm trường này (D10).
 22. **Đồ ngẫu nhiên có cấp yêu cầu không.** Đã chốt: không. `requiredLevel` chỉ có ở đồ catalog, và `Item.lvl` không thay cho cấp yêu cầu.
 23. **Vũ khí nhập môn sau khi chọn nhánh.** Đã chốt (mục 3.4): còn hiệu lực nếu nhánh nhận loại đó, không thì cấp vũ khí nhập môn đúng loại của nhánh và giữ món cũ trong túi.
-24. **Loại vũ khí của món rơi ra.** Đã chốt quy tắc sinh món (mục 3.4): theo nhánh, chưa có nhánh thì theo `entryWeaponTypes`, không xác định thì dùng loại dự phòng có test; không đổi loại của món đã có. Còn để giai đoạn C: nhánh có nhiều loại hợp lệ (Kim Cang Giáp dùng côn và giới đao) thì chọn loại nào, và có cho đổi loại của món đã có ở thợ rèn không.
+24. **Loại vũ khí của món rơi ra.** Đã chốt quy tắc sinh món (mục 3.4): theo nhánh, chưa có nhánh thì theo `entryWeaponTypes`, không xác định thì dùng loại dự phòng có test; không đổi loại của món đã có. Còn để giai đoạn C: nhánh có nhiều loại hợp lệ (Tục Gia dùng đao và côn) thì chọn loại nào, và có cho đổi loại của món đã có ở thợ rèn không.
 25. **Id loại vũ khí.** Đã chốt: registry 9 loại ở mục 3.4; Từ Châm dùng `magnetic_needles`. Các loại còn lại của 11 nhánh chờ thiết kế.
 26. **Tên bậc 4 ngoài trang bị.** Đã chốt: `POT_GRADE` độc lập với `Q_NAME`, giữ Thần phẩm và Tiên phẩm cho dược phẩm; `Q_NAME` chỉ dùng cho trang bị; không dùng nhãn Thần binh cho vật phẩm không phải trang bị. Nhãn của từng loại vật phẩm khác ở Thiên Khố (mật tịch, ngũ hành thạch, mảnh Lõi, ngoại hình) đặt khi thiết kế Thiên Khố.
 27. **Khi nào bật luật loại vũ khí.** Đã chốt: bật ở giai đoạn C cùng chọn nhánh, không bật ở giai đoạn B, với bốn điều kiện ở mục 1 (Branch Registry hoàn chỉnh, quy tắc chuyển tiếp cho nhân vật đã bái sư chưa chọn nhánh, cơ chế thay vũ khí nhập môn không tương thích, quy tắc riêng cho Thử võ công). Bật xong phải lập lại mốc sim 64 giờ.

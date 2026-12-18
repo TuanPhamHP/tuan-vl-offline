@@ -115,12 +115,15 @@ Mỗi phái gồm: sơn môn, tôn chỉ, người đứng đầu, chất cyber 
 
 ### Thiếu Lâm
 
-- **Sơn môn:** Thiếu Lâm Tự trên Tung Sơn, phía bắc.
-- **Tôn chỉ:** "Tâm tĩnh thì quyền vững."
+Làm lại ngày 18/12/2026 theo mô tả của chủ dự án; chi tiết nhánh và chiêu ở [mon-phai/thieu-lam.md](mon-phai/thieu-lam.md).
+
+- **Sơn môn:** Thiếu Lâm Tự trên Tung Sơn, phía bắc. Đạt Ma Sư Tổ khai sáng.
+- **Tôn chỉ:** "Dùng võ cảm hóa, từ bi phổ độ." Lấy thủ làm công, khống chế đối phương thay vì tận diệt.
 - **Đứng đầu:** Phương trượng Huệ Quang.
+- **Danh tiếng:** được xưng là thiên hạ đệ nhất môn phái, trụ cột của chính phái.
 - **Chất cyber:** tràng hạt linh thạch tụ Phật quang. Trong chùa có Đồng Nhân Trận, những pho tượng đồng chạy bằng linh thạch để luyện đệ tử.
-- **Nhánh:** Kim Cang Giáp (chân khí hóa giáp vàng, đứng tuyến đầu), Bát Nhã Xung (sóng Phật quang diện rộng), Thiết Quyền (găng thép, đánh liên hoàn).
-- **Nhận:** mọi loài.
+- **Nhánh:** Tục Gia (đao, côn; đỡ đòn, gom quái), Thiền Tông (thiền trượng; Phật quang tầm xa, khống chế), Võ Tông (bao tay; quyền nhanh tích Tụ Khí rồi xả).
+- **Nhận:** nam và nữ. Đệ tử chia hai dòng: xuất gia tu trong chùa, tục gia hành tẩu giang hồ.
 - **Sứ giả nói:** "Thiếu Lâm dạy người ta đứng vững trước. Ai muốn che cho người khác thì lên Tung Sơn."
 
 ### Võ Đang
@@ -323,9 +326,9 @@ Ba quy tắc chung:
 
 | Vũ khí | Nhánh | Lúc nghỉ | Lúc ra đòn |
 |---|---|---|---|
-| Côn, giới đao | Kim Cang Giáp | dựng dọc cạnh vai | quét ngang hoặc bổ xuống theo cú vồ |
-| Tích trượng | Bát Nhã Xung | dựng dọc cạnh vai, vòng đồng trên đầu trượng khẽ rung | cắm xuống đất trước mặt, sóng Phật quang tỏa ra từ chỗ cắm |
-| Găng thép, găng | Thiết Quyền, Bạo Chưởng | không bay: bọc hai bàn chân trước như bao móng sắt | thú tự vồ, cào liên hoàn bằng hai chân trước |
+| Đao, côn | Tục Gia | dựng dọc cạnh vai | quét ngang hoặc bổ xuống theo cú vồ |
+| Thiền trượng | Thiền Tông | dựng dọc cạnh vai, vòng đồng trên đầu trượng khẽ rung | cắm xuống đất trước mặt, sóng Phật quang tỏa ra từ chỗ cắm |
+| Bao tay, găng | Võ Tông, Bạo Chưởng | không bay: bọc hai bàn chân trước như bao móng sắt | thú tự vồ, cào liên hoàn bằng hai chân trước |
 | Trảo | Quá Tải | không bay: móng linh quang mọc dài ở hai chân trước | như găng, nhưng móng sáng dần khi máu càng ít |
 | Kiếm | Quang Kiếm, Hàn Quang, Côn Lôn | chếch sau vai, mũi lên | chém tới; kiếm khí phóng ra từ mũi; hộ thân thì kiếm xoay vòng quanh người |
 | Bút phù | Phù Mã | cạnh vai, ngòi bút sáng | bay ra trước mặt vẽ nét bùa linh quang trong không trung, rồi bùa bay tới mục tiêu |
@@ -353,7 +356,7 @@ Phái của người chơi chỉ thể hiện qua binh khí bay và màu linh qu
 | Phái | Khối hình nhận diện trên người chibi | Màu vải (đang dùng trong game) | Linh quang | Đầu | Binh khí bay |
 |---|---|---|---|---|---|
 | Tân Thủ | áo vải thô ngắn, túi đeo chéo, xà cạp | #8a7a62, #4a3e30 | không có | không mũ | đoản côn gỗ |
-| Thiếu Lâm | cà sa vắt qua lưng, tràng hạt to quanh cổ | #c8782a, #7d2a1c | vàng kim | đầu cạo, có giới ba | côn, tích trượng, găng thép |
+| Thiếu Lâm | cà sa vắt qua lưng, tràng hạt to quanh cổ | #c8782a, #7d2a1c | vàng kim | đầu cạo, có giới ba | đao, côn, thiền trượng, bao tay |
 | Võ Đang | đạo bào xẻ tà, dải lụa bay sau | #e9e4d4, #27405c | lam nhạt | búi tóc cài trâm | kiếm, bút phù |
 | Nga Mi | áo nhiều lớp mỏng, khăn voan phủ sau đầu | #d9a7b8, #8e3f5c | trắng hồng | trâm ngọc | đàn, kiếm, phất trần |
 | Đường Môn | áo bó, áo choàng ngắn, mặt nạ che nửa mõm, đai nhiều túi | #2f4a44, #171f22 | vàng hổ phách | mặt nạ | nỏ, song chủy |
