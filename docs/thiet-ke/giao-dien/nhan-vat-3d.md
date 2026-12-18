@@ -87,4 +87,4 @@ Mốc trúng đòn của mỗi động tác phải khớp mốc ra đòn của s
    - **(a) Mua** bộ nhân vật cổ trang có xương Humanoid và gói động tác võ thuật trên Unity Asset Store, rồi tự thêm lớp cyber (shader linh mạch, linh hạch, binh khí). Nhanh nhất, chất lượng chắc nhất, tốn vài chục tới vài trăm USD. Đề xuất đường này cho M1, M2.
    - **(b) AI 3D:** dùng TRELLIS hay Hunyuan3D dựng từ ảnh concept, tự gắn xương. Miễn phí, nhưng mặt, tóc, áo nhiều lớp ra kém, áo dính liền thân nên khó làm tay áo bay; hạn mức GPU miễn phí của Hugging Face rất thấp (hôm nay đã hết sau 2 ảnh).
    - **(c) Thuê họa sĩ 3D** theo concept đã duyệt. Đẹp và riêng nhất, nhưng chậm và đắt nhất.
-3. Ảnh concept hiện tạo bằng FLUX.1-schnell, chất lượng đủ để định hướng. Muốn bảng quay góc và bảng 5 bậc đẹp, nhất quán thì cần công cụ tạo ảnh tốt hơn, hoặc để agent thiết kế vẽ.
+3. Bộ concept bản 2 (Figma AI, 18/12) ở [concept-nhan-vat-3d.md](concept-nhan-vat-3d.md): ảnh chủ đạo, bảng quay góc, chi tiết chất liệu, sáu bậc áo. Ảnh concept trước đó tạo bằng FLUX.1-schnell, chất lượng đủ để định hướng. Muốn bảng quay góc và bảng 5 bậc đẹp, nhất quán thì cần công cụ tạo ảnh tốt hơn, hoặc để agent thiết kế vẽ.
