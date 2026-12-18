@@ -100,15 +100,17 @@ namespace LacKiem.Runtime.UI
         VisualElement MapRow(Game g, LacKiem.Core.MapDef d)
         {
             bool here = d.Id == g.Map.Def.Id, ok = g.CanTravel(d.Id); double fee = g.TravelFee(d.Id);
-            string why = here ? "Đang ở đây" : !ok ? $"Mở từ cấp {Fmt.Num(d.Min - 2)}" : g.Dead ? "Đang trọng thương"
+            string why = here ? "Đang ở đây" : !ok ? "Không đi được" : g.Dead ? "Đang trọng thương"
                 : g.Channel != null ? "Đang thần hành" : g.C.Money < fee ? $"Thiếu tiền, cần {Fmt.Money(fee)}" : null;
             var card = UiB.Card(); card.style.flexDirection = FlexDirection.Row; card.style.alignItems = Align.Center;
             if (here) Border(card, "#7ff0c8", 0.5f);
             var mid = new VisualElement { pickingMode = PickingMode.Ignore }; mid.style.flexGrow = 1; mid.style.flexShrink = 1;
             var top = Row(); top.Add(Lbl(d.Name, 15, here ? "#7ff0c8" : "#f6ead0", true));
-            top.Add(Lbl(d.Town == true ? "  trấn, an toàn" : $"  cấp {Fmt.Num(d.Min)} đến {Fmt.Num(d.Max)}", 13, d.Town != true && g.C.Lvl < d.Min ? UiB.Bad : UiB.Dim));
+            // Chỉ là cấp quái để tham khảo: map nào cũng đi được (bỏ giới hạn cấp 18/12/2026)
+            top.Add(Lbl(d.Town == true ? "  trấn, an toàn" : $"  quái cấp {Fmt.Num(d.Min)} đến {Fmt.Num(d.Max)}", 13, UiB.Dim));
             mid.Add(top);
             mid.Add(UiB.Note(d.Desc, 12));
+            if (d.Town != true && g.C.Lvl < d.Min) mid.Add(UiB.Note("Quái mạnh hơn bạn, cẩn thận.", 11, "#ffb070"));
             if (fee > 0 && !here) mid.Add(UiB.Note($"Phí {Fmt.Money(fee)}", 12, "#ffe6a8"));
             card.Add(mid);
             var right = new VisualElement { pickingMode = PickingMode.Ignore }; right.style.alignItems = Align.Center; right.style.minWidth = 96;
@@ -120,8 +122,9 @@ namespace LacKiem.Runtime.UI
 
         void Go(Game g, string id)
         {
-            App.B.Yield(8);
-            if (g.Travel(id)) Host.Close();
+            // Tự chọn map thì tắt auto, nếu không auto sẽ tự đưa nhân vật về bãi hợp cấp
+            bool wasAuto = App.B.On; if (wasAuto) App.B.Stop();
+            if (g.Travel(id)) { Host.Close(); if (wasAuto) App.Hud.Toast("Đã tắt auto để ở lại map đã chọn. Bấm Space để bật lại."); }
             else App.Hud.Toast("Không thần hành được lúc này.");
         }
 
