@@ -100,12 +100,15 @@ namespace LacKiem.Runtime
         /* ---------- Vòng lặp ---------- */
         void Step()
         {
-            var g = G; g.Tick(DT); B.Tick(DT);
+            var g = G; long t = Perf.Now(); g.Tick(DT); Perf.Check("Game.Tick", t);
+            t = Perf.Now(); B.Tick(DT); Perf.Check("Bot.Tick", t);
             var ev = g.Events;
             for (int i = 0; i < ev.Count; i++)
             {
                 var e = ev[i];
-                B.OnEvent(e); View.OnEvent(e); Hud.OnEvent(e);
+                B.OnEvent(e);
+                t = Perf.Now(); View.OnEvent(e); Perf.Check("WorldView.OnEvent", e.T, t);
+                Hud.OnEvent(e);
                 if (e is NpcEvent n && !B.On) Talk(n.Id);
             }
             ev.Clear();
@@ -127,8 +130,8 @@ namespace LacKiem.Runtime
         {
             if (!Running) return;
             float al = (float)Math.Min(1, acc / DT), dt = Time.unscaledDeltaTime;
-            View.Draw(G, dt, al);
-            Hud.Frame(G, dt, al);
+            long t = Perf.Now(); View.Draw(G, dt, al); Perf.Check("WorldView.Draw", t);
+            t = Perf.Now(); Hud.Frame(G, dt, al); Perf.Check("Hud.Frame", t);
         }
 
         /* ---------- Điều khiển ---------- */

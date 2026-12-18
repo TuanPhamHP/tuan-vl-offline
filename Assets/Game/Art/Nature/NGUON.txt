@@ -1,0 +1,4 @@
+Tải 18/12/2026, đều CC0 1.0 (public domain):
+- MegaKit/: Stylized Nature MegaKit [Standard] của Quaternius (https://quaternius.com/packs/stylizednaturemegakit.html), bản miễn phí 68/116 model, FBX cho Unity và texture.
+- Ultimate/: 150+ LowPoly Nature Models (Ultimate Nature Pack) của Quaternius (https://quaternius.itch.io/150-lowpoly-nature-models), FBX.
+- Terrain/: Modular Terrain Pack của Keith at Fertile Soil Productions (https://fertile-soil-productions.itch.io/modular-terrain-pack), OBJ và MTL; tác giả xác nhận CC0 trong phần bình luận của trang tải.

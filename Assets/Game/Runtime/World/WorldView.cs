@@ -74,6 +74,13 @@ namespace LacKiem.Runtime
         public bool HeroIs3D => hero != null;
         /// <summary>Cờ tắt nhanh: false thì NPC trong trấn (Npc3D), quái hình người (Mob3D) về chấm tròn; đổi lúc chạy cũng được</summary>
         public static bool Npc3D = true, Mob3D = true;
+        /// <summary>Cờ tắt nhanh: false thì cây, đá, bụi về chấm tròn như cũ, không có cỏ hoa, núi phông; đổi lúc chạy thì dựng lại map</summary>
+        public static bool Nature3D = true;
+        /// <summary>Cây cỏ 3D instanced (NatureView); null khi thiếu shader</summary>
+        NatureView nature;
+        bool natureOn;
+        /// <summary>Cây cỏ 3D của map hiện tại (để soi số vật, số lệnh vẽ); null khi tắt</summary>
+        public NatureView Nature => natureOn ? nature : null;
         /// <summary>NPC, quái hình người 3D; null khi không có bộ tài nguyên</summary>
         Crowd3D crowd;
         Portrait3D portrait; bool portraitTried;
@@ -103,6 +110,7 @@ namespace LacKiem.Runtime
             hero = Hero3D.Create(transform);
             weapon = hero != null ? FlyingWeapon.Create(transform, hero) : null;
             crowd = Crowd3D.Create(transform);
+            nature = NatureView.Create();
             Build(a.G);
         }
 
@@ -134,6 +142,8 @@ namespace LacKiem.Runtime
         /* ---------- Dựng map ---------- */
         void Build(Game g)
         {
+            // đặt cờ trước tiên: Build có ném lỗi giữa chừng thì Draw cũng không dựng lại mỗi khung
+            natureOn = Nature3D && nature != null;
             if (mapRoot) Destroy(mapRoot.gameObject);
             mapRoot = new GameObject("Map").transform; mapRoot.SetParent(transform, false);
             foreach (var kv in actors) Destroy(kv.Value.T.gameObject);
@@ -144,7 +154,13 @@ namespace LacKiem.Runtime
             Cam.backgroundColor = th.Fog;
             bool town = m.Def.Town == true;
             var covered = new HashSet<int>();
+            if (natureOn) nature.Begin(m.Def.Theme, town);
             if (town) BuildTown(n, covered); else BuildProps(m, n, covered);
+            if (natureOn)
+            {
+                if (!town) { nature.Decor(m); nature.Backdrop(n); }
+                nature.End();
+            }
             BuildGround(m, n, th, town, covered);
             if (town) foreach (var q in World.NPCS) npcs.Add(NewAV(mapRoot, "npc " + q.Id, q.X, q.Y, Body(q.Look, "#d8b878"), Iso.Hex(q.Look?.C3 ?? "#f0d8b0"), 1.05f * (float)(q.Look?.Scale ?? 1)));
             camSnap = true;
@@ -241,6 +257,7 @@ namespace LacKiem.Runtime
             }
             foreach (var p in Town.TPROPS)
             {
+                if (natureOn && nature.Add(p.Kind, p.X, p.Y, p.V, 1)) continue;
                 var (col, size, up) = TownProp(p.Kind);
                 Static(p.X, p.Y, Iso.Hex(col), size, up);
             }
@@ -279,10 +296,12 @@ namespace LacKiem.Runtime
         {
             foreach (var p in m.Props)
             {
+                int i = (int)p.X, j = (int)p.Y; if (i >= 0 && j >= 0 && i < n && j < n) covered.Add(j * n + i);
+                // cây, đá, bụi 3D instanced; kind không có model thì vẽ chấm tròn như cũ
+                if (natureOn && nature.Add(p.Kind, p.X, p.Y, p.V, p.S)) continue;
                 var (col, size, up) = WildProp(p.Kind);
                 float s = (float)p.S, v = 0.9f + 0.08f * ((int)p.V & 3);
                 Static(p.X, p.Y, Color.Lerp(Color.black, Iso.Hex(col), v), size * s, up * s);
-                int i = (int)p.X, j = (int)p.Y; if (i >= 0 && j >= 0 && i < n && j < n) covered.Add(j * n + i);
             }
         }
 
@@ -354,6 +373,9 @@ namespace LacKiem.Runtime
             float k = camSnap ? 1 : 1 - Mathf.Pow(0.0008f, dt); camSnap = false;
             Cam.transform.position = Vector3.Lerp(Cam.transform.position, target, k);
             Cam.orthographicSize = Mathf.Lerp(Cam.orthographicSize, ZOOMS[zoomI], 1 - Mathf.Pow(0.001f, dt));
+            // Cây cỏ 3D: đổi cờ lúc chạy thì dựng lại map; vẽ instanced sau khi đặt máy quay
+            if (nature != null && Nature3D != natureOn) Build(g);
+            if (natureOn) { long tn = Perf.Now(); nature.Draw(Cam); Perf.Check("NatureView.Draw", tn); }
 
             foreach (var kv in actors) kv.Value.Seen = false;
             crowd?.Begin(Cam, Time.unscaledDeltaTime);
@@ -446,7 +468,7 @@ namespace LacKiem.Runtime
             {
                 // Người chơi là model 3D: giữ bóng tròn dưới chân, ẩn thân và đầu chấm tròn
                 av.Body.enabled = false; av.Head.enabled = false;
-                hero.Draw(app.G, a, pos, Time.unscaledDeltaTime, app.Hud != null && app.Hud.NpcOpen);
+                long th = Perf.Now(); hero.Draw(app.G, a, pos, Time.unscaledDeltaTime, app.Hud != null && app.Hud.NpcOpen); Perf.Check("Hero3D.Draw", th);
                 if (weapon != null) weapon.Draw(app.G, a, pos, al, Time.unscaledDeltaTime);
                 return;
             }
