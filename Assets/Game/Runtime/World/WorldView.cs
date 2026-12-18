@@ -76,6 +76,15 @@ namespace LacKiem.Runtime
         public static bool Npc3D = true, Mob3D = true;
         /// <summary>Cờ tắt nhanh: false thì cây, đá, bụi về chấm tròn như cũ, không có cỏ hoa, núi phông; đổi lúc chạy thì dựng lại map</summary>
         public static bool Nature3D = true;
+        /// <summary>Cờ tắt nhanh: false thì nền về hình thoi tô màu phẳng như cũ; đổi lúc chạy thì chỉ dựng lại nền</summary>
+        public static bool GroundTex = true;
+        bool groundTexOn;
+        MeshRenderer ground;
+        /// <summary>Ô bị nhà, cây, đá che (không tô tối) của map hiện tại, giữ để dựng lại nền</summary>
+        HashSet<int> covered = new HashSet<int>();
+        Shader groundShader; bool groundShaderTried;
+        readonly Dictionary<string, Material> groundMats = new Dictionary<string, Material>();
+        readonly Dictionary<string, Texture2D> groundTexs = new Dictionary<string, Texture2D>();
         /// <summary>Cây cỏ 3D instanced (NatureView); null khi thiếu shader</summary>
         NatureView nature;
         bool natureOn;
@@ -153,7 +162,7 @@ namespace LacKiem.Runtime
             THEMES.TryGetValue(m.Def.Theme ?? "", out var th); th ??= THEMES["bamboo"];
             Cam.backgroundColor = th.Fog;
             bool town = m.Def.Town == true;
-            var covered = new HashSet<int>();
+            covered = new HashSet<int>();
             if (natureOn) nature.Begin(m.Def.Theme, town);
             if (town) BuildTown(n, covered); else BuildProps(m, n, covered);
             if (natureOn)
@@ -168,7 +177,170 @@ namespace LacKiem.Runtime
 
         static float Smooth(float a, float b, float v) { float t = Mathf.Clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); }
 
+        /// <summary>Nền: texture chất liệu (GroundTex, LacKiemGround) hoặc hình thoi tô màu phẳng khi tắt cờ, thiếu shader hay texture</summary>
         void BuildGround(MapRt m, int n, Theme th, bool town, HashSet<int> covered)
+        {
+            groundTexOn = GroundTex;
+            if (ground)
+            {
+                // lưới nền tạo bằng code, không tự giải phóng theo GameObject
+                var mf = ground.GetComponent<MeshFilter>(); if (mf && mf.sharedMesh) Destroy(mf.sharedMesh);
+                Destroy(ground.gameObject);
+            }
+            var mat = GroundTex ? GroundMat(m.Def.Theme, th) : null;
+            ground = mat != null ? BuildGroundTex(m, n, th, town, covered, mat) : BuildGroundFlat(m, n, th, town, covered);
+            ground.sortingOrder = -32000;
+        }
+
+        /// <summary>Dựng lại riêng nền khi đổi cờ GroundTex lúc chạy</summary>
+        void RebuildGround(Game g)
+        {
+            var m = g.Map;
+            THEMES.TryGetValue(m.Def.Theme ?? "", out var th); th ??= THEMES["bamboo"];
+            BuildGround(m, (int)m.N, th, m.Def.Town == true, covered);
+        }
+
+        static readonly string[] G_TEX = { "_Tex0", "_Tex1", "_Tex2", "_Tex3" }, G_NRM = { "_Nrm0", "_Nrm1", "_Nrm2", "_Nrm3" }, G_TINT = { "_Tint0", "_Tint1", "_Tint2", "_Tint3" };
+
+        Texture2D GroundTexture(string name)
+        {
+            if (groundTexs.TryGetValue(name, out var t) && t) return t;
+            t = Resources.Load<Texture2D>(GroundTable.DIR + name);
+            groundTexs[name] = t;
+            return t;
+        }
+
+        /// <summary>Vật liệu nền theo kiểu map, tạo một lần; null khi thiếu shader hoặc texture màu của một lớp</summary>
+        Material GroundMat(string theme, Theme th)
+        {
+            if (!groundShaderTried)
+            {
+                groundShaderTried = true;
+                groundShader = Resources.Load<Shader>("LacKiemGround") ?? Shader.Find("LacKiem/Ground");
+                if (groundShader == null) Debug.LogWarning("[LacKiem] Thiếu shader LacKiemGround, nền tô màu phẳng.");
+            }
+            if (groundShader == null) return null;
+            string key = theme ?? "";
+            if (groundMats.TryGetValue(key, out var mat)) return mat;
+            var gt = GroundTable.Of(theme);
+            mat = new Material(groundShader) { name = "lk-ground " + key };
+            Vector4 size = default, nk = default, warp = default;
+            for (int i = 0; i < 4; i++)
+            {
+                var l = gt[i];
+                var tex = l != null ? GroundTexture(l.Tex) : null;
+                if (tex == null)
+                {
+                    Debug.LogWarning("[LacKiem] Thiếu texture nền " + GroundTable.DIR + (l?.Tex ?? "?") + " (kiểu map " + key + "), nền tô màu phẳng.");
+                    Destroy(mat); groundMats[key] = null; return null;
+                }
+                mat.SetTexture(G_TEX[i], tex);
+                var nrm = GroundTexture(l.Tex + "_n");
+                if (nrm != null) mat.SetTexture(G_NRM[i], nrm);
+                mat.SetColor(G_TINT[i], l.Tint);
+                size[i] = Mathf.Max(0.1f, l.Size); nk[i] = nrm != null ? l.Normal : 0; warp[i] = l.Warp;
+            }
+            mat.SetVector("_Size", size); mat.SetVector("_NrmK", nk); mat.SetVector("_Warp", warp);
+            mat.SetColor("_Fog", th.Fog);
+            var wa = gt.WaterA != null ? Iso.Hex(gt.WaterA) : th.Water;
+            var wb = gt.WaterB != null ? Iso.Hex(gt.WaterB) : Color.Lerp(th.Water, Color.black, 0.45f);
+            wa.a = wb.a = 1;
+            mat.SetColor("_WaterA", wa); mat.SetColor("_WaterB", wb);
+            mat.SetFloat("_HBlend", gt.HBlend); mat.SetFloat("_Macro", gt.Macro);
+            groundMats[key] = mat;
+            return mat;
+        }
+
+        /// <summary>
+        /// Lưới nền một đỉnh mỗi góc ô (n + 1)². Giá trị tính theo ô (đường, đá, phụ, độ tối, nước) rồi lấy trung bình bốn ô quanh góc,
+        /// nên mép giữa hai loại ô chuyển mềm qua một ô; shader rung mép thêm theo vân texture và nhiễu.
+        /// Đỉnh: UV0 = tọa độ sim, màu = (đường, đá, phụ, độ tối), UV1.x = nước.
+        /// </summary>
+        MeshRenderer BuildGroundTex(MapRt m, int n, Theme th, bool town, HashSet<int> covered, Material mat)
+        {
+            var gt = GroundTable.Of(m.Def.Theme);
+            int nn = n * n;
+            float[] road = new float[nn], stone = new float[nn], extra = new float[nn], dark = new float[nn], water = new float[nn];
+            var noise = Rng.MakeNoise(m.Def.Seed + 131);
+            float pk = 1 / Mathf.Max(1, gt.Patch);
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    int k = y * n + x;
+                    road[k] = 1 - Smooth(gt.RoadIn, gt.RoadOut, m.Road[k]);
+                    stone[k] = Smooth(gt.StoneAt, gt.StoneAt + 0.1f, (float)noise(x * pk + 40.5, y * pk + 7.25));
+                    extra[k] = Smooth(gt.ExtraAt, gt.ExtraAt + 0.12f, (float)noise(x * pk * 0.8 + 3.5, y * pk * 0.8 + 61.75));
+                    if (m.Water[k] == 1) water[k] = 1;
+                    else if (m.Block[k] == 1 && !covered.Contains(k))
+                    {
+                        // trấn: chỉ tường thành tối; ô chặn khác (NPC, cột, vật) giữ nguyên nền
+                        if (!town) dark[k] = 0.35f;
+                        else if (Town.IsWall(x, y, n)) dark[k] = 0.55f;
+                    }
+                }
+            // dưới đá, bia: lớp đá; dưới cây, bụi: lớp phụ (lá rụng, rêu)
+            if (m.Props != null)
+                foreach (var p in m.Props)
+                {
+                    int i = (int)p.X, j = (int)p.Y; if (i < 0 || j < 0 || i >= n || j >= n) continue;
+                    int k = j * n + i;
+                    if (GroundTable.STONY.Contains(p.Kind)) stone[k] = Mathf.Max(stone[k], gt.StoneProp);
+                    else extra[k] = Mathf.Max(extra[k], gt.ExtraProp);
+                }
+            // trấn: dải đá quanh nhà (ô bị nhà che)
+            if (town && gt.Apron > 0)
+            {
+                int r = Mathf.CeilToInt(gt.Apron);
+                foreach (int k in covered)
+                {
+                    int cx = k % n, cy = k / n;
+                    for (int dy = -r; dy <= r; dy++)
+                        for (int dx = -r; dx <= r; dx++)
+                        {
+                            int x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= n || y >= n) continue;
+                            float d = Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy));
+                            float v = Mathf.Clamp01(gt.Apron + 0.5f - d);
+                            int q = y * n + x; if (v > stone[q]) stone[q] = v;
+                        }
+                }
+            }
+
+            int n1 = n + 1, nv = n1 * n1;
+            var vs = new Vector3[nv]; var uv = new Vector2[nv]; var uw = new Vector2[nv]; var cs = new Color32[nv];
+            for (int j = 0; j <= n; j++)
+                for (int i = 0; i <= n; i++)
+                {
+                    float sr = 0, ss = 0, se = 0, sd = 0, sw = 0; int c = 0;
+                    for (int y = j - 1; y <= j; y++)
+                        for (int x = i - 1; x <= i; x++)
+                        {
+                            if (x < 0 || y < 0 || x >= n || y >= n) continue;
+                            int k = y * n + x; sr += road[k]; ss += stone[k]; se += extra[k]; sd += dark[k]; sw += water[k]; c++;
+                        }
+                    float ic = 1f / Mathf.Max(1, c);
+                    int v = j * n1 + i;
+                    vs[v] = Iso.W(i, j); uv[v] = new Vector2(i, j); uw[v] = new Vector2(sw * ic, 0);
+                    cs[v] = new Color(sr * ic, ss * ic, se * ic, sd * ic);
+                }
+            var ts = new int[nn * 6];
+            for (int j = 0, t = 0; j < n; j++)
+                for (int i = 0; i < n; i++)
+                {
+                    int a = j * n1 + i, b = a + 1, c = a + n1 + 1, d = a + n1;
+                    ts[t++] = a; ts[t++] = b; ts[t++] = c; ts[t++] = a; ts[t++] = c; ts[t++] = d;
+                }
+            var go = new GameObject("Ground"); go.transform.SetParent(mapRoot, false);
+            var mesh = new Mesh { name = "Ground", indexFormat = nv > 65535 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+            mesh.SetVertices(vs); mesh.SetUVs(0, uv); mesh.SetUVs(1, uw); mesh.SetColors(cs); mesh.SetTriangles(ts, 0); mesh.RecalculateBounds();
+            mesh.UploadMeshData(true);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = false;
+            return mr;
+        }
+
+        /// <summary>Nền cũ: mỗi ô một hình thoi tô màu phẳng theo loại ô</summary>
+        MeshRenderer BuildGroundFlat(MapRt m, int n, Theme th, bool town, HashSet<int> covered)
         {
             var vs = new List<Vector3>(n * n * 4); var cs = new List<Color32>(n * n * 4); var ts = new List<int>(n * n * 6);
             float seed = (float)(m.Def.Seed % 97);
@@ -186,7 +358,7 @@ namespace LacKiem.Runtime
                     c.a = 1;
                     Quad(vs, cs, ts, Iso.W(x, y), Iso.W(x + 1, y), Iso.W(x + 1, y + 1), Iso.W(x, y + 1), c);
                 }
-            var r = NewMesh(mapRoot, "Ground", vs, cs, ts); r.sortingOrder = -32000;
+            return NewMesh(mapRoot, "Ground", vs, cs, ts);
         }
 
         static void Quad(List<Vector3> vs, List<Color32> cs, List<int> ts, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color col)
@@ -375,6 +547,7 @@ namespace LacKiem.Runtime
             Cam.orthographicSize = Mathf.Lerp(Cam.orthographicSize, ZOOMS[zoomI], 1 - Mathf.Pow(0.001f, dt));
             // Cây cỏ 3D: đổi cờ lúc chạy thì dựng lại map; vẽ instanced sau khi đặt máy quay
             if (nature != null && Nature3D != natureOn) Build(g);
+            else if (GroundTex != groundTexOn) RebuildGround(g);
             if (natureOn) { long tn = Perf.Now(); nature.Draw(Cam); Perf.Check("NatureView.Draw", tn); }
 
             foreach (var kv in actors) kv.Value.Seen = false;

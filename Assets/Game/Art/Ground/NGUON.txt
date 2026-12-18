@@ -1,0 +1,18 @@
+Texture nền (Assets/Game/Art/Ground/Resources/Ground), tải 18/12/2026 từ ambientCG, giấy phép CC0 1.0 (public domain):
+https://docs.ambientcg.com/license/
+
+Lấy bản 1K-JPG, chỉ dùng ảnh Color (giữ 1024, nén lại JPG chất lượng 84) và NormalGL (thu về 512, JPG 90).
+Tên tệp ở đây  <-  bộ ambientCG  (trang)
+co_a, co_a_n      <-  Grass004         https://ambientcg.com/view?id=Grass004
+co_b, co_b_n      <-  Grass001         https://ambientcg.com/view?id=Grass001
+dat, dat_n        <-  Ground048        https://ambientcg.com/view?id=Ground048
+duong, duong_n    <-  Ground054        https://ambientcg.com/view?id=Ground054
+dalat, dalat_n    <-  PavingStones128  https://ambientcg.com/view?id=PavingStones128
+dacuoi, dacuoi_n  <-  PavingStones070  https://ambientcg.com/view?id=PavingStones070
+soi, soi_n        <-  Gravel022        https://ambientcg.com/view?id=Gravel022
+tuyet, tuyet_n    <-  Snow006          https://ambientcg.com/view?id=Snow006
+datkho, datkho_n  <-  Ground080        https://ambientcg.com/view?id=Ground080
+reu, reu_n        <-  Ground037        https://ambientcg.com/view?id=Ground037
+
+Tải lại: https://ambientcg.com/get?file=<Bộ>_1K-JPG.zip
+Thiết lập nhập (lặp, mipmap, normal map cho *_n) do Assets/Game/Editor/GroundImport.cs đặt.
