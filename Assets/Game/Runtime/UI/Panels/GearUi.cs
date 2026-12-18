@@ -363,8 +363,8 @@ namespace LacKiem.Runtime.UI
             return r;
         }
 
-        /// <summary>Dược phẩm mang theo: ô tranh bình nhỏ viền màu phẩm cấp (--q0..q5), số bình ở góc</summary>
-        public static VisualElement PotStrip(Game g, float size = 34)
+        /// <summary>Dược phẩm mang theo: ô dược phẩm (PotCell) cho mỗi phẩm cấp đang có; click(k, t) khi chạm một ô, sel là ô đang chọn ("hp3")</summary>
+        public static VisualElement PotStrip(Game g, float size = 34, string sel = null, Action<string, int> click = null)
         {
             var c = g.C; var r = Row(true); bool any = false;
             foreach (var k in new[] { "hp", "mp" })
@@ -373,17 +373,95 @@ namespace LacKiem.Runtime.UI
                 for (int t = 0; t < Economy.POT_TIERS; t++)
                 {
                     double n = row != null && t < row.Count ? row[t] : 0; if (n <= 0) continue; any = true;
-                    var e = El(); e.style.width = size; e.style.height = size; e.style.marginRight = 4; e.style.marginBottom = 3; Radius(e, 3);
-                    e.style.backgroundColor = Theme.Mix(Theme.BG2, Theme.Q[t], 0.12f); Bd(e, Theme.Col(Theme.Q[t], 0.7f));
-                    var tex = ItemArt.Pot(k, t, true);
-                    if (tex != null) e.Add(Art(tex, 2));
-                    else { var l = Lbl(k == "hp" ? "Máu" : "Nội", 9, Theme.Q[t], true); l.style.unityTextAlign = TextAnchor.MiddleCenter; Abs(l, 0, 0, 0, 0); e.Add(l); }
-                    var cnt = Lbl(Fmt.Num(n), 10, Theme.TX1, true); Abs(cnt, null, null, 2, 0); e.Add(cnt);
+                    string kk = k; int tt = t;
+                    var e = PotCell(g, k, t, sel == k + t, click != null ? () => click(kk, tt) : (Action)null, size);
+                    e.style.marginBottom = 3;
+                    if (click == null) e.pickingMode = PickingMode.Ignore;
                     r.Add(e);
                 }
             }
             if (!any) r.Add(Lbl("Hết dược phẩm", 12, Theme.NG));
             return r;
+        }
+
+        static string Pc(double v) => Fmt.Num(v * 100) + "%";
+
+        /// <summary>Ô dược phẩm (duoc-pham-cua-hang.md mục 3): tranh 128 trong viền màu phẩm cấp (--q0..q5), số bình đang có ở góc dưới phải</summary>
+        public static Button PotCell(Game g, string k, int t, bool sel, Action click, float size = 64)
+        {
+            var row = g.C.Pots[k]; double n = row != null && t < row.Count ? row[t] : 0; string qh = Theme.QHex(t);
+            var b = new Button(click) { text = "" };
+            b.style.width = size; b.style.height = size; NoMargin(b); b.style.marginRight = 4; b.style.marginBottom = 4; Pad(b, 0, 0);
+            b.style.backgroundColor = Theme.Mix(sel ? Theme.BG3 : Theme.BG2, qh, sel ? 0.22f : 0.12f);
+            Bd(b, sel ? Theme.Col(Theme.Cur.Ac) : Theme.QCol(t, 0.75f), sel ? 2 : 1); Radius(b, 3);
+            var tex = ItemArt.Pot(k, t, true);
+            if (tex != null) b.Add(Art(tex, 3));
+            else { var l = Lbl(k == "hp" ? "Máu" : "Nội", 10, qh, true); l.style.unityTextAlign = TextAnchor.MiddleCenter; Abs(l, 0, 0, 0, 0); b.Add(l); }
+            if (n > 0) { var cnt = Lbl(Fmt.Num(n), size >= 56 ? 12 : 10, Theme.TX1, true); Abs(cnt, null, null, 3, 1); b.Add(cnt); }
+            return b;
+        }
+
+        /// <summary>
+        /// Thẻ dược phẩm (duoc-pham-cua-hang.md mục 3, cùng khung với thẻ đồ): tranh lớn có quầng màu phẩm cấp, bảng tên kèm phẩm cấp,
+        /// loại, hồi ngay, hồi dần, uống lại, tác dụng thêm, lời dẫn in nghiêng, số bình đang có và giá, rồi các nút.
+        /// </summary>
+        public static VisualElement PotCard(Game g, string k, int t, float width, params VisualElement[] acts)
+        {
+            var d = Economy.POTS[k][t]; var tone = Theme.Cur; string qh = Theme.QHex(t);
+            var have = g.C.Pots[k]; double n = have != null && t < have.Count ? have[t] : 0;
+            string unit = k == "hp" ? "sinh lực" : "nội lực";
+            string Amt(double v) => d.Pct == true ? $"{Pc(v)} {unit} tối đa" : $"{Fmt.Num(v)} {unit}";
+
+            var outer = El(); outer.style.width = width; outer.style.flexShrink = 0; Bd(outer, Theme.QCol(t, 0.14f), 3); Radius(outer, 5);
+            var box = El(); Bg(box, Theme.BG0, 0.97f); Bd(box, Theme.QCol(t, 0.6f)); Radius(box, 3); Pad(box, 11, 9);
+            outer.Add(box);
+            Corners(box, Theme.Col(tone.Ac, 0.85f));
+
+            // Tranh lớn
+            var tex = ItemArt.Pot(k, t, false);
+            var art = El(); art.style.height = tex != null ? width * 0.62f : 54; art.style.marginLeft = art.style.marginRight = -4;
+            Bg(art, Theme.BG1); art.style.overflow = Overflow.Hidden; Radius(art, 2);
+            if (tex != null) { art.Add(Glow(Theme.QCol(t, 0.32f + tone.Aura * 0.2f), 0.9f)); art.Add(Art(tex, 6)); }
+            box.Add(art);
+
+            // Bảng tên
+            var plate = El(); plate.style.marginLeft = plate.style.marginRight = -4; Pad(plate, 6, 7);
+            plate.style.borderTopWidth = plate.style.borderBottomWidth = 1; plate.style.borderTopColor = plate.style.borderBottomColor = Theme.QCol(t, 0.55f);
+            plate.style.backgroundColor = Theme.QCol(t, 0.07f); plate.style.marginBottom = 7;
+            var nm = Lbl(d.Name.ToUpperInvariant(), 16, qh, true); nm.style.unityTextAlign = TextAnchor.MiddleCenter; nm.style.letterSpacing = 0.5f; plate.Add(nm);
+            var qn = Cap(Economy.POT_GRADE[t], qh, 10, 3); qn.style.marginTop = 2; plate.Add(qn);
+            box.Add(plate);
+
+            // Tác dụng
+            box.Add(Line("Loại", k == "hp" ? "Thuốc sinh lực" : "Thuốc nội lực"));
+            box.Add(Line("Hồi ngay", Amt(d.Now)));
+            if (d.Hot > 0) box.Add(Line("Hồi dần", $"{Amt(d.Hot)} trong {Fmt.Num(Economy.POT_HOT)} giây"));
+            box.Add(Line("Uống lại", $"sau {Fmt.Num(d.Cd)} giây"));
+            bool sep = false;
+            void Extra(string s) { if (!sep) { box.Add(Sep()); sep = true; } box.Add(Lbl(s, 13, Theme.AFF)); }
+            if (d.Cleanse == true) Extra("Giải mọi trạng thái xấu");
+            if (d.Dr != null && d.Dr > 0) Extra($"Giảm {Pc(d.Dr.Value)} sát thương nhận trong {Fmt.Num(Economy.POT_HOT)} giây");
+            if (d.Haste != null && d.Haste > 0) Extra($"Tăng {Pc(d.Haste.Value)} tốc đánh trong {Fmt.Num(Economy.POT_HOT)} giây");
+
+            // Lời dẫn
+            if (!string.IsNullOrEmpty(d.Desc))
+            {
+                var lore = Lbl(d.Desc, 12, Theme.LORE); lore.style.unityFontStyleAndWeight = FontStyle.Italic; lore.style.marginTop = 7; box.Add(lore);
+            }
+
+            // Đang có, giá
+            var foot = Row(); foot.style.marginTop = 8; foot.style.justifyContent = Justify.SpaceBetween;
+            foot.Add(Lbl($"Đang có {Fmt.Num(n)}", 12, n > 0 ? Theme.TX2 : Theme.TX4));
+            foot.Add(Lbl("Giá " + Fmt.Money(d.Price), 12, Theme.BON, true));
+            box.Add(foot);
+
+            if (acts != null && acts.Length > 0)
+            {
+                var r = Row(); r.style.marginTop = 9; r.style.marginLeft = r.style.marginRight = -3;
+                foreach (var a in acts) if (a != null) { a.style.flexGrow = 1; a.style.flexBasis = 0; r.Add(a); }
+                box.Add(r);
+            }
+            return outer;
         }
 
         /* =================== Hàm chữ cũ (Thương nhân, Thợ rèn, Dược sư) =================== */

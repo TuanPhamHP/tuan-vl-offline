@@ -310,6 +310,27 @@ namespace LacKiem.Runtime
             Death(g);
             BranchPrompt(g);
             if (npcId != null && npcRev != g.Rev) RenderNpc();
+            PotArt(c, "hp", qHp, ref potHpT); PotArt(c, "mp", qMp, ref potMpT);
+        }
+
+        /* ---------- Tranh dược phẩm trên nút thuốc nhanh ---------- */
+        int potHpT = -1, potMpT = -1;
+
+        /// <summary>
+        /// Nút thuốc nhanh hiện tranh của phẩm cấp cao nhất đang có, viền màu phẩm cấp (duoc-pham-cua-hang.md mục 3).
+        /// Hết thuốc thì giữ tranh bậc 1 (nút đã mờ đi). Chỉ đổi khi phẩm cấp đổi.
+        /// </summary>
+        static void PotArt(Sim.Char c, string k, VisualElement slot, ref int last)
+        {
+            if (slot == null) return;
+            var row = c.Pots[k]; int t = 0;
+            if (row != null) for (int i = 0; i < row.Count; i++) if (row[i] > 0) t = i;
+            if (t == last) return;
+            last = t;
+            var tex = ItemArt.Pot(k, t, true); var icon = slot.Q<HudIcon>();
+            if (icon != null && tex != null) icon.Picture = tex;
+            slot.style.borderLeftWidth = slot.style.borderRightWidth = slot.style.borderTopWidth = slot.style.borderBottomWidth = 1.5f;
+            slot.style.borderLeftColor = slot.style.borderRightColor = slot.style.borderTopColor = slot.style.borderBottomColor = Theme.QCol(t, 0.85f);
         }
 
         /* ---------- Bảng chọn chiêu cho ô chuột ---------- */

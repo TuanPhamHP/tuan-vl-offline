@@ -30,6 +30,17 @@ namespace LacKiem.Runtime.UI
             style.unityBackgroundScaleMode = ScaleMode.ScaleToFit;
         }
 
+        /// <summary>Tranh đặt từ ngoài thay icon (nút thuốc nhanh: tranh dược phẩm theo phẩm cấp); null là quay về icon theo kiểu</summary>
+        public Texture2D Picture
+        {
+            set
+            {
+                if (value == null) UseArt();
+                else { art = value; style.backgroundImage = new StyleBackground(value); style.unityBackgroundScaleMode = ScaleMode.ScaleToFit; }
+                MarkDirtyRepaint();
+            }
+        }
+
         /// <summary>Kiểu hình: bag, char, skills, quests, map, settings, lock, hp, mp, auto, person, mob, up, down, left, right, cd</summary>
         public string Kind { get => kind; set { if (kind == value) return; kind = value; UseArt(); MarkDirtyRepaint(); } }
 

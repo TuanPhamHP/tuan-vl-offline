@@ -32,6 +32,8 @@ namespace LacKiem.Runtime.UI
         const float S_CELL = 60, S_TABS = 88, S_CARD = 276, S_ACT = 48;
 
         Item sel;
+        /// <summary>Dược phẩm đang xem thẻ ("hp3"); chọn món đồ thì bỏ chọn dược phẩm và ngược lại</summary>
+        string potSel;
         int tab;
         static readonly string[] TABS = { "Tất cả", "Vũ khí", "Nón", "Áo", "Giày", "Ngọc bội", "Nhẫn" };
 
@@ -69,6 +71,20 @@ namespace LacKiem.Runtime.UI
             if (s != betterSig || better.Count > c.Bag.Count + 16) { better.Clear(); betterSig = s; powerNow = Chars.CharPower(c); }
         }
 
+        void PickPot(string k, int t)
+        {
+            string id = k + t; potSel = potSel == id ? null : id; sel = null; Msg = null; Note = null; Host.Refresh();
+        }
+
+        /// <summary>Thẻ của dược phẩm đang chọn, nút Uống dùng đúng phẩm cấp đó (Game.UsePot)</summary>
+        VisualElement PotCard(Game g, float w)
+        {
+            string k = potSel.Substring(0, 2); int t = potSel[2] - '0';
+            var have = g.C.Pots[k]; bool any = have != null && t < have.Count && have[t] > 0;
+            var drink = any ? Btn("Uống", Act(() => { if (!g.UsePot(k, t)) Fail("Chưa uống được lúc này: đang chờ uống lại hoặc đã đầy."); }), "#2d3a22", 14) : null;
+            return GearUi.PotCard(g, k, t, w, drink);
+        }
+
         public override void Render(Game g)
         {
             var c = g.C; Theme.Use(c.Sect); var tone = Theme.Cur;
@@ -79,7 +95,7 @@ namespace LacKiem.Runtime.UI
             /* ---- Tiền tệ, dược phẩm ---- */
             var top = Row(true); top.style.justifyContent = Justify.SpaceBetween; top.style.alignItems = Align.FlexStart;
             top.Add(GearUi.Wallet(g));
-            var pots = GearUi.PotStrip(g, 30); pots.style.justifyContent = Justify.FlexEnd; top.Add(pots);
+            var pots = GearUi.PotStrip(g, 30, potSel, PickPot); pots.style.justifyContent = Justify.FlexEnd; top.Add(pots);
             Body.Add(top);
 
             // Nút thử giao diện: lấy mọi món đã có tranh (lệnh Game.TestKit)
@@ -103,7 +119,7 @@ namespace LacKiem.Runtime.UI
             {
                 if (slot != null && it.Slot != slot) continue;
                 var x = it; shown++;
-                grid.Add(GearUi.Cell(g, it, it == sel, IsBetter(c, it), () => { sel = sel == x ? null : x; Msg = null; Note = null; Host.Refresh(); }, CELL));
+                grid.Add(GearUi.Cell(g, it, it == sel, IsBetter(c, it), () => { sel = sel == x ? null : x; potSel = null; Msg = null; Note = null; Host.Refresh(); }, CELL));
             }
             // Ô trống: số chỗ còn lại trong túi
             int free = Chars.BAG_MAX - c.Bag.Count;
@@ -114,6 +130,7 @@ namespace LacKiem.Runtime.UI
 
             var right = GearUi.ScrollMax(540); right.style.width = CMP_W; right.style.flexShrink = 0;
             if (sel != null) Detail(g, right, sel);
+            else if (potSel != null) right.Add(PotCard(g, 300));
             else Hint(right, c.Bag.Count == 0 ? "Túi trống. Đánh quái để nhặt đồ." : "Chọn một món trong túi để xem thẻ đồ và so với món cùng ô đang mặc.");
             cols.Add(right);
             Body.Add(cols);
@@ -159,7 +176,7 @@ namespace LacKiem.Runtime.UI
             {
                 if (slot != null && it.Slot != slot) continue;
                 var x = it; shown++;
-                grid.Add(GearUi.Cell(g, it, it == sel, IsBetter(c, it), () => { sel = sel == x ? null : x; Msg = null; Note = null; Host.Refresh(); }, S_CELL));
+                grid.Add(GearUi.Cell(g, it, it == sel, IsBetter(c, it), () => { sel = sel == x ? null : x; potSel = null; Msg = null; Note = null; Host.Refresh(); }, S_CELL));
             }
             int free = Chars.BAG_MAX - c.Bag.Count;
             for (int i = 0; i < free; i++) grid.Add(GearUi.EmptyCell(S_CELL));
@@ -174,10 +191,15 @@ namespace LacKiem.Runtime.UI
             right.Add(rsc);
             float cw = S_CARD - 14;
             if (sel != null) SheetDetail(g, right, rsc, sel, cw);
+            else if (potSel != null)
+            {
+                var strip = GearUi.PotStrip(g, 34, potSel, PickPot); strip.style.marginBottom = 8; rsc.Add(strip);
+                rsc.Add(PotCard(g, cw));
+            }
             else
             {
                 rsc.Add(GearUi.Wallet(g));
-                var pots = GearUi.PotStrip(g, 34); pots.style.marginTop = 4; pots.style.marginBottom = 8; rsc.Add(pots);
+                var pots = GearUi.PotStrip(g, 34, potSel, PickPot); pots.style.marginTop = 4; pots.style.marginBottom = 8; rsc.Add(pots);
                 Hint(rsc, c.Bag.Count == 0 ? "Túi trống. Đánh quái để nhặt đồ." : "Chạm một món trong túi để xem thẻ đồ và so với món cùng ô đang mặc.");
                 rsc.Add(Lbl("▲ mạnh hơn đồ đang mặc", 12, Theme.OK));
                 rsc.Add(Lbl("⚠ chưa có hiệu lực", 12, Theme.BON));
