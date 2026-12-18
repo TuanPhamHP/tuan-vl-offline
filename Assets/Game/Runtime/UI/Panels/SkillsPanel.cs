@@ -77,6 +77,7 @@ namespace LacKiem.Runtime.UI
             name.Add(tier); mid.Add(name);
             mid.Add(Lbl(s.Desc, 13, "#e6dccb"));
             mid.Add(UiB.Note(Meta(s, lv)));
+            var hk = lv > 0 ? g.KeyFor(s.Id) : null; if (hk != null) mid.Add(UiB.Note($"Phím tắt {hk}", 12, "#ffd75a"));
             if (nw && !string.IsNullOrEmpty(s.Yq)) mid.Add(UiB.Note($"Yếu Quyết: {s.Yq}. Có tác dụng khi có Mật Tịch.", 12, UiB.Dim));
             card.Add(mid);
 
@@ -96,7 +97,7 @@ namespace LacKiem.Runtime.UI
                 right.Add(b);
                 if (!ok) right.Add(UiB.Note(c.Lvl < need ? $"Cần cấp {Fmt.Num(need)}" : "Hết điểm võ công", 12, UiB.Bad));
             }
-            // Thử chiêu: chiêu chủ động đã học tung được từ đây (thanh 6 ô chỉ chứa 6 chiêu đầu, tới khi có hai ô chuột)
+            // Thử chiêu: chiêu chủ động đã học tung được ngay từ đây
             if (nw && lv > 0 && s.Kind != "passive") { var id = s.Id; var u = Btn("Dùng", () => App.UseSkillId(id), "#1f3a4a", 13); u.style.marginTop = 4; right.Add(u); }
             card.Add(right);
             return card;

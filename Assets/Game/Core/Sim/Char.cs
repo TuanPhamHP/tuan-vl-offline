@@ -13,6 +13,22 @@ namespace LacKiem.Sim
         public double N;
     }
 
+    /// <summary>
+    /// Hai ô chiêu chuột và phím tắt (vo-cong.md mục 7, save bản 10). Lưu theo nhân vật; auto không dùng, vẫn gọi lệnh như người chơi.
+    /// </summary>
+    public class Hotbar
+    {
+        /// <summary>Chiêu ở ô chuột trái, chuột phải; rỗng là trống (ô trái trống thì đánh bằng đòn thường)</summary>
+        public string L, R;
+        /// <summary>Phím tắt (Q, W, E…) → chiêu và ô chuột nó nạp vào</summary>
+        public JsMap<HotKey> Keys;
+    }
+    public class HotKey
+    {
+        /// <summary>Id chiêu; ô chuột: 'L' | 'R'</summary>
+        public string S, M;
+    }
+
     /// <summary>Truy nã: { on, map, mob, need, n, done }</summary>
     public class Bounty
     {
@@ -73,6 +89,8 @@ namespace LacKiem.Sim
         public JsMap<double> Skills;
         /// <summary>Điểm võ công của bộ chiêu kiểu cũ; nhánh kiểu mới lên cấp chiêu bằng kinh nghiệm và tiền</summary>
         public double SkillPts;
+        /// <summary>Hai ô chuột và phím tắt (save bản 10)</summary>
+        public Hotbar Hotbar;
         /// <summary>Số lần đã trùng sinh</summary>
         public double Rebirth;
         /// <summary>Partial&lt;Record&lt;Slot, Item&gt;&gt;</summary>

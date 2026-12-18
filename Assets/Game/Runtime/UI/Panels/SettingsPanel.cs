@@ -47,7 +47,7 @@ namespace LacKiem.Runtime.UI
             botState = Lbl("", 14, "#f6ead0"); botState.style.flexShrink = 1; head.Add(botState);
             botBtn = Btn("", () => { App.ToggleBot(); PaintBot(); }, "#5a3a18", 14); head.Add(botBtn);
             s.Add(head); PaintBot();
-            s.Add(UiB.Note("Bật auto là tự làm mọi nhiệm vụ: nhận, làm từng bước, trả. Hết việc làm được thì nhận truy nã, rồi luyện công. Phím Space hoặc Z để bật, tắt."));
+            s.Add(UiB.Note("Bật auto là tự làm mọi nhiệm vụ: nhận, làm từng bước, trả. Hết việc làm được thì nhận truy nã, rồi luyện công. Phím Space để bật, tắt."));
 
             s.Add(Head("Đánh"));
             var maps = new List<(string, string)> { ("", "Tự chọn theo cấp") };
@@ -159,9 +159,11 @@ namespace LacKiem.Runtime.UI
 
         static readonly (string, string)[] KEYS =
         {
-            ("W A S D, phím mũi tên", "di chuyển"), ("Chuột trái", "đi, đánh, nói chuyện; giữ để đi theo con trỏ"),
-            ("1 đến 6", "tung chiêu"), ("Q, E", "uống thuốc sinh lực, nội lực"), ("Tab", "đổi mục tiêu"),
-            ("Space, Z", "bật, tắt auto"), ("Lăn chuột", "phóng to, thu nhỏ"), ("K", "võ công"), ("M", "bản đồ, thần hành"),
+            ("Phím mũi tên", "di chuyển"), ("Chuột trái", "đi, nói chuyện; bấm quái là đánh bằng chiêu ở ô chuột trái; giữ để đi theo con trỏ"),
+            ("Chuột phải", "tung chiêu ở ô chuột phải lên quái dưới con trỏ"),
+            ("Q W E R A S D F Z X C", "phím tắt chiêu: nạp chiêu vào ô chuột đã gán, chiêu quanh thân thì dùng luôn. Gán phím: bấm vào ô chuột, di chuột lên một chiêu rồi bấm phím"),
+            ("1, 2", "uống thuốc sinh lực, nội lực"), ("Tab", "đổi mục tiêu"),
+            ("Space", "bật, tắt auto"), ("Lăn chuột", "phóng to, thu nhỏ"), ("F3", "nhân vật"), ("B", "túi đồ"), ("K", "võ công"), ("M", "bản đồ, thần hành"),
             ("J", "nhiệm vụ"), ("O", "cài đặt"), ("Esc", "đóng bảng"),
         };
 

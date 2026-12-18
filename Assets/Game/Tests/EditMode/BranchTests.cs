@@ -140,6 +140,56 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void HaiOChuotVaPhimTat()
+        {
+            var c = Chars.SimChar("Phím", BotConfig.DefaultBot()); var g = new Game(c, 2);
+            g.StartTest("vodang");
+            // Ô trái trống là đòn thường, ô phải trống là trống; tâm pháp và chiêu chưa học không đặt được
+            Assert.AreEqual("dg_kiemphap", g.SlotSkill("L")); Assert.IsNull(g.SlotSkill("R"));
+            g.SetSlot("R", "dg_kiemkinh"); Assert.IsNull(g.SlotSkill("R"), "đặt được tâm pháp vào ô chuột");
+            g.SetSlot("R", "dg_tichduong"); Assert.AreEqual("dg_tichduong", g.SlotSkill("R"));
+            // Mỗi chiêu một phím, mỗi phím một chiêu
+            g.BindKey("Q", "dg_trienmong", "R"); g.BindKey("W", "dg_trienmong", "L");
+            Assert.IsNull(g.HotKeyOf("Q"), "một chiêu giữ hai phím");
+            Assert.AreEqual("W", g.KeyFor("dg_trienmong")); Assert.AreEqual("L", g.HotKeyOf("W").M);
+            g.BindKey("W", "dg_lacsuong", "R"); Assert.IsNull(g.KeyFor("dg_trienmong"), "phím giữ hai chiêu");
+            g.BindKey("P", "dg_lacsuong", "R"); Assert.IsNull(g.HotKeyOf("P"), "gán được phím ngoài danh sách");
+            g.UnbindKey("W"); Assert.IsNull(g.HotKeyOf("W"));
+            // Thoát thử thì về bản chụp: hai ô và phím của nhân vật như cũ
+            g.EndTest(); Assert.AreEqual("", c.Hotbar.R); Assert.AreEqual(0, c.Hotbar.Keys.Keys().Count);
+        }
+
+        [Test]
+        public void DanhLapBangChieuOTrai()
+        {
+            // Ô trái là chiêu có hồi chiêu: tung chiêu đó, lúc chờ hồi chiêu thì đánh đòn thường, hồi xong lại tung
+            var c = Chars.SimChar("Lặp", BotConfig.DefaultBot()); var g = new Game(c, 4);
+            g.StartTest("vodang"); g.Testing = null; // giữ hình nhân nhưng có hồi chiêu như thường
+            var dummy = g.Mobs.Find(m => m.Def?.Id == "honhan");
+            Assert.IsNotNull(dummy, "không có hình nhân");
+            g.Attack(dummy.Id, "dg_tichduong", true, "dg_tichduong");
+            int td = 0, kp = 0;
+            for (int i = 0; i < 400; i++)
+            {
+                g.Tick(0.05);
+                foreach (var e in g.Events) if (e is CastEvent ce) { if (ce.Skill == "dg_tichduong") td++; else if (ce.Skill == "dg_kiemphap") kp++; }
+                g.Events.Clear();
+            }
+            Assert.IsTrue(td >= 2 && kp >= 1, $"Tích Dương {td} lần, đòn thường {kp} lần");
+            Assert.IsNotNull(g.Order, "dừng đánh sau một chiêu");
+        }
+
+        [Test]
+        public void MigrateBan9()
+        {
+            var c0 = Chars.SimChar("Chín", BotConfig.DefaultBot());
+            var o = JObject.Parse(SaveFile.Serialize(c0)); o["v"] = 9.0; o.Remove("hotbar");
+            var c = SaveFile.Parse(o.ToString(), 0);
+            Assert.IsNotNull(c?.Hotbar, "thiếu hai ô chuột");
+            Assert.IsTrue(c.Hotbar.L == "" && c.Hotbar.R == "" && c.Hotbar.Keys.Keys().Count == 0);
+        }
+
+        [Test]
         public void ThuVoCongTheoNhanh()
         {
             var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g = new Game(c, 2);

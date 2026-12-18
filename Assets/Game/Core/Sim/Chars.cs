@@ -25,7 +25,7 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Phiên bản cấu trúc save. Đổi cấu trúc Char thì tăng SAVE_V và thêm bước migrate trong SaveFile.cs.</summary>
-        public const double SAVE_V = 9;
+        public const double SAVE_V = 10;
         public const int BAG_MAX = 48;
         public static JsMap<double> EmptyAttr()
         {
@@ -47,7 +47,7 @@ namespace LacKiem.Sim
             return new Char
             {
                 V = SAVE_V, Name = name, Sect = "tanthu", Branch = "", HairStyle = 0, HairColor = HAIR_COLORS[0], Species = look.Species, Gender = look.Gender ?? "nam", Lvl = 1, Xp = 0, Money = 60, LsK = 0, LsT = 0, Iron = 0,
-                Attr = EmptyAttr(), AttrPts = 0, Skills = new JsMap<double> { [Skills.SectSkills("tanthu")[0].Id] = 1 }, SkillPts = 0, Rebirth = 0,
+                Attr = EmptyAttr(), AttrPts = 0, Skills = new JsMap<double> { [Skills.SectSkills("tanthu")[0].Id] = 1 }, SkillPts = 0, Hotbar = NewHotbar(), Rebirth = 0,
                 Equip = new JsMap<Item>(), Bag = new List<Item>(), Pots = new JsMap<List<double>> { ["hp"] = PotRow(0, 10), ["mp"] = PotRow(0, 6) }, Mats = new JsMap<double>(),
                 Map = "lacha", X = Town.TOWN_ENTRY.X, Y = Town.TOWN_ENTRY.Y, NextId = 1,
                 Quests = new JsMap<QState>(), Qdone = new List<string>(), Bounty = new Bounty { On = false, Map = "", Mob = "", Need = 0, N = 0, Done = 0 }, BossAt = new JsMap<double>(),
@@ -55,6 +55,8 @@ namespace LacKiem.Sim
                 Epoch = epoch, Daily = new Daily { Day = 0, Deaths = 0 },
             };
         }
+        /// <summary>Hai ô chuột trống (ô trái đánh bằng đòn thường), chưa gán phím</summary>
+        public static Hotbar NewHotbar() => new Hotbar { L = "", R = "", Keys = new JsMap<HotKey>() };
         /// <summary>Nhân vật dùng trong sim: đồng hồ bắt đầu từ mốc cố định để kết quả tất định</summary>
         public static Char SimChar(string name, BotCfg bot, string species = "cao") => NewChar(name, new NewLook { Species = species }, bot, Economy.SIM_EPOCH);
         public static double GearTier(double lvl) => Items.GearTier(lvl);

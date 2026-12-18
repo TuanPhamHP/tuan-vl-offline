@@ -160,14 +160,15 @@ namespace LacKiem.Data
             return SKILLS.FindAll(k => k.Sect == sect && k.Branch == branch && !string.IsNullOrEmpty(branch));
         }
         /// <summary>
-        /// Chiêu trên thanh 6 ô (tạm, tới khi có hai ô chuột và phím tắt): bộ chiêu cũ giữ nguyên thứ tự 6 chiêu;
-        /// nhánh kiểu mới lấy 6 chiêu chủ động đầu (chiêu khác tung từ bảng Võ công)
+        /// Thanh 6 ô cũ: chỉ còn để Hud.cs, App.cs bản đã commit biên dịch được; HUD mới dùng hai ô chuột. Bỏ khi HUD mới được commit.
         /// </summary>
         public static List<SkillDef> Bar(string sect, string branch)
         {
             var l = Of(sect, branch); if (BranchesOf(sect).Count == 0) return l;
             var r = l.FindAll(s => s.Kind != "passive"); return r.Count > 6 ? r.GetRange(0, 6) : r;
         }
+        /// <summary>Chiêu tung quanh thân, không cần mục tiêu (tăng sức, hồi máu, triệu hồi, đánh quanh thân): bấm phím tắt là dùng luôn</summary>
+        public static bool SelfCast(SkillDef s) => s.Kind == "buff" || s.Kind == "heal" || s.Kind == "summon" || s.Kind == "nova";
         /// <summary>Đòn thường của bộ chiêu đang dùng; null khi chưa có chiêu (chưa chọn nhánh)</summary>
         public static SkillDef Basic(string sect, string branch) { var l = Of(sect, branch); return l.Count > 0 ? l[0] : null; }
         /// <summary>Chiêu này thuộc bộ chiêu đang dùng (chiêu của nhánh khác giữ cấp nhưng không có tác dụng)</summary>

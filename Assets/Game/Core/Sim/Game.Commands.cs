@@ -28,7 +28,8 @@ namespace LacKiem.Sim
         /** Tung chiêu quanh thân (nova, buff, hồi máu, triệu hồi). Đang dở đòn thì xếp hàng. */
         public void Use(string id) { if (Dead || CanCast(id) != "ok") return; Channel = null; if (Player.State == "cast") Queued = id; else Cast(id); }
         public void Stop() { Player.Path = new List<Pt>(); Order = null; Queued = null; NpcGoal = null; }
-        public void Attack(double target, string skill = null, bool repeat = true) { if (Dead) return; skill = skill ?? BasicId; if (skill == null) return; Channel = null; NpcGoal = null; Order = new Order { Target = target, Skill = skill, Repeat = repeat }; }
+        /// <summary>Đánh một mục tiêu bằng chiêu skill (mặc định đòn thường); lặp lại thì sau đó đánh bằng main (mặc định đòn thường)</summary>
+        public void Attack(double target, string skill = null, bool repeat = true, string main = null) { if (Dead) return; skill = skill ?? main ?? BasicId; if (skill == null) return; Channel = null; NpcGoal = null; Order = new Order { Target = target, Skill = skill, Repeat = repeat, Main = main }; }
         /// <summary>Đòn thường của bộ chiêu đang dùng; null khi phái có nhánh mà chưa chọn nhánh</summary>
         public string BasicId => Skills.Basic(C.Sect, C.Branch)?.Id;
         /// <summary>Bộ chiêu đang dùng (theo nhánh, hoặc bộ cũ của phái chưa làm lại); phần tử đầu là đòn thường</summary>
@@ -108,7 +109,7 @@ namespace LacKiem.Sim
             var c = C; if (Dead || !Near("sect") || !CanJoin(id)) return false;
             var bs = Skills.BranchesOf(id); if (bs.Count > 0) { branch = branch ?? bs[0].Id; if (Skills.Branch(id, branch) == null) return false; } else branch = "";
             double spent = 0; foreach (var kv in c.Skills) spent += Skills.SKILL[kv.Key]?.Sect == "tanthu" ? kv.Value : 0;
-            c.Sect = id; c.Branch = branch; c.Skills = new JsMap<double> { [Skills.Basic(id, branch).Id] = 1 }; c.SkillPts += Math.Max(0, spent - 1);
+            c.Sect = id; c.Branch = branch; c.Skills = new JsMap<double> { [Skills.Basic(id, branch).Id] = 1 }; c.SkillPts += Math.Max(0, spent - 1); c.Hotbar = Chars.NewHotbar();
             c.Attr = Chars.EmptyAttr(); c.AttrPts = Chars.TotalPotential(c.Lvl, c.Rebirth);
             if (c.Bag.Count < Chars.BAG_MAX) { var it = Items.MakeItem(Rng, c.NextId++, id, c.Lvl, 1, "weapon", wpnRng); c.Bag.Add(it); Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q }); }
             foreach (var qid in c.Quests.Keys()) if (Qstep(qid)?.Kind == "sect") Advance(qid);
@@ -124,11 +125,33 @@ namespace LacKiem.Sim
         public bool ChooseBranch(string branch)
         {
             var c = C; if (Dead || !Skills.NeedBranch(c.Sect, c.Branch) || Skills.Branch(c.Sect, branch) == null) return false;
-            c.Branch = branch; var b = Skills.Basic(c.Sect, branch); if (!Tr(c.Skills[b.Id])) c.Skills[b.Id] = 1;
+            c.Branch = branch; var b = Skills.Basic(c.Sect, branch); if (!Tr(c.Skills[b.Id])) c.Skills[b.Id] = 1; c.Hotbar = Chars.NewHotbar();
             Player.Look = Chars.LookOf(c); Order = null; Queued = null; Cds = new JsMap<double>(); Refresh();
             Emit(new SectEvent { Id = c.Sect }); Log("Theo nhánh " + Skills.Branch(c.Sect, branch).Name + " của " + Skills.SECTS[c.Sect].Name + ".", "good");
             return true;
         }
+        /* ---------- Hai ô chuột và phím tắt (vo-cong.md mục 7) ---------- */
+        /// <summary>Phím gán được cho chiêu, theo VL2; tránh các phím mở bảng (F3, K, M, B, J, O)</summary>
+        public static readonly string[] HOTKEYS = { "Q", "W", "E", "R", "A", "S", "D", "F", "Z", "X", "C" };
+        Hotbar Hb => C.Hotbar ?? (C.Hotbar = Chars.NewHotbar());
+        /// <summary>Chiêu đặt được vào ô chuột, gán được phím: chiêu chủ động đã học của bộ chiêu đang dùng</summary>
+        public bool Slottable(string id) { var s = id == null ? null : Skills.SKILL[id]; return s != null && s.Kind != "passive" && Tr(SkillLv(id)) && Skills.InUse(s, C.Sect, C.Branch); }
+        /// <summary>Chiêu đang ở ô chuột ('L' | 'R'); ô trái trống thì là đòn thường, ô phải trống là null</summary>
+        public string SlotSkill(string m) { var id = m == "L" ? Hb.L : Hb.R; return Slottable(id) ? id : m == "L" ? BasicId : null; }
+        public void SetSlot(string m, string id) { if (id != null && !Slottable(id)) return; if (m == "L") Hb.L = id ?? ""; else Hb.R = id ?? ""; Rev++; }
+        /// <summary>Gán phím cho chiêu, nạp vào ô m khi bấm. Mỗi chiêu một phím, mỗi phím một chiêu</summary>
+        public void BindKey(string key, string id, string m)
+        {
+            if (Array.IndexOf(HOTKEYS, key) < 0 || !Slottable(id) || (m != "L" && m != "R")) return;
+            foreach (var k in Hb.Keys.Keys()) if (Hb.Keys[k]?.S == id) Hb.Keys.Delete(k);
+            Hb.Keys[key] = new HotKey { S = id, M = m }; Rev++;
+        }
+        public void UnbindKey(string key) { if (Hb.Keys.Has(key)) { Hb.Keys.Delete(key); Rev++; } }
+        /// <summary>Phím đang gán cho chiêu (null nếu chưa gán)</summary>
+        public string KeyFor(string id) { foreach (var kv in Hb.Keys) if (kv.Value?.S == id) return kv.Key; return null; }
+        /// <summary>Chiêu và ô của một phím tắt; null nếu phím trống hoặc chiêu không còn dùng được</summary>
+        public HotKey HotKeyOf(string key) { var h = Hb.Keys.TryGet(key, out var v) ? v : null; return h != null && Slottable(h.S) ? h : null; }
+
         /// <summary>k: AttrId</summary>
         public void AddAttr(string k, double n = 1) { var c = C; n = Math.Min(n, c.AttrPts); if (n <= 0) return; c.Attr[k] += n; c.AttrPts -= n; Refresh(); }
         public bool Learn(string id)
@@ -241,7 +264,7 @@ namespace LacKiem.Sim
             var bs = Skills.BranchesOf(sect); branch = bs.Count == 0 ? "" : Skills.Branch(sect, branch) != null ? branch : bs[0].Id;
             if (Testing == null) Testing = global::LacKiem.Save.Json.DeepClone(c);
             c.Sect = sect; c.Branch = branch; c.Lvl = Math.Max(Testing.Lvl, 60);
-            var sk = new JsMap<double>(); foreach (var s in Skills.Of(sect, branch)) sk[s.Id] = Skills.MaxLv(s); c.Skills = sk;
+            var sk = new JsMap<double>(); foreach (var s in Skills.Of(sect, branch)) sk[s.Id] = Skills.MaxLv(s); c.Skills = sk; c.Hotbar = Chars.NewHotbar();
             Cds = new JsMap<double>(); Order = null; Queued = null; Player.Look = Chars.LookOf(c); Refresh(); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax;
             if (!Mobs.Exists(m => m.Def?.Id == "honhan" && m.Hp > 0)) CallDummies();
             var bn = Skills.Branch(sect, branch)?.Name;

@@ -194,6 +194,13 @@ namespace LacKiem.Save
             c["v"] = 8.0;
         }
 
+        /// <summary>Bản 10: hai ô chuột và phím tắt (vo-cong.md mục 7); save cũ bắt đầu trống, ô trái đánh bằng đòn thường</summary>
+        static void V9to10(JObject c)
+        {
+            if (!(c["hotbar"] is JObject)) c["hotbar"] = new JObject { ["l"] = "", ["r"] = "", ["keys"] = new JObject() };
+            c["v"] = 10.0;
+        }
+
         /// <summary>
         /// Bản 9: nhánh (vo-cong.md mục 10). Mọi nhân vật thêm `branch` rỗng. Phái đã làm lại theo nhánh (Võ Đang) bỏ bộ chiêu cũ
         /// (chiêu của phái mà không còn trong bảng chiêu); nhánh rỗng nghĩa là lần vào game kế tiếp được chọn nhánh miễn phí.
@@ -289,6 +296,7 @@ namespace LacKiem.Save
                 if (Num(c["v"]) < 7) V6to7(c);
                 if (Num(c["v"]) < 8) V7to8(c);
                 if (Num(c["v"]) < 9) V8to9(c);
+                if (Num(c["v"]) < 10) V9to10(c);
                 // Bù trường thiếu cho save đang ở bản mới nhất nhưng thiếu dữ liệu
                 var bot = (JObject)Json.ParseTree(Json.Stringify(BotConfig.DefaultBot()));
                 if (c["bot"] is JObject ob) foreach (var p in ob.Properties()) bot[p.Name] = p.Value.DeepClone();

@@ -18,6 +18,8 @@ namespace LacKiem.Sim
         public double Target;
         public string Skill;
         public bool Repeat;
+        /// <summary>Chiêu đánh lặp (ô chuột trái của người chơi): hồi chiêu xong thì dùng lại, lúc chờ thì đánh đòn thường; null là đòn thường</summary>
+        public string Main;
     }
 
     /// <summary>Đang vận thần hành: map đích, giây còn lại</summary>
@@ -280,7 +282,7 @@ namespace LacKiem.Sim
                 {
                     var o = Order;
                     var r = Cast(o.Skill, t);
-                    if (r == "ok") { if (o.Repeat && BasicId != null) o.Skill = BasicId; else Order = null; return; }
+                    if (r == "ok") { var nx = o.Main ?? BasicId; if (o.Repeat && nx != null) o.Skill = nx; else Order = null; return; }
                     if ((r == "cd" || r == "mp") && BasicId != null) o.Skill = BasicId;
                     if (r == "far")
                     {

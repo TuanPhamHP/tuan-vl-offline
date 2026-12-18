@@ -46,7 +46,7 @@ namespace LacKiem.Runtime.UI
                 var lore = Lbl(d.Desc ?? "", 12, "#cbbd9c"); lore.style.unityFontStyleAndWeight = UnityEngine.FontStyle.Italic; lore.style.marginTop = 4; box.Add(lore);
                 scroll.Add(box);
             }
-            scroll.Add(GearUi.Dim("Phím Q, E tự chọn bình nhỏ nhất đủ bù lượng đã mất. Auto mua phẩm cấp hợp với lượng sinh lực, nội lực hiện tại."));
+            scroll.Add(GearUi.Dim("Phím 1, 2 tự chọn bình nhỏ nhất đủ bù lượng đã mất. Auto mua phẩm cấp hợp với lượng sinh lực, nội lực hiện tại."));
             Body.Add(scroll);
             AddMsg();
         }
