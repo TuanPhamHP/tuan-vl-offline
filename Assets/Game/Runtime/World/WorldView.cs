@@ -68,6 +68,8 @@ namespace LacKiem.Runtime
 
         /// <summary>Nhân vật chính 3D (Hero3D); null khi chưa có HeroKit thì người chơi vẫn là chấm tròn</summary>
         Hero3D hero;
+        /// <summary>Người chơi đang hiện bằng model 3D (để đặt nhãn tên, thanh máu cao hơn đầu)</summary>
+        public bool HeroIs3D => hero != null;
 
         public void Bind(App a)
         {

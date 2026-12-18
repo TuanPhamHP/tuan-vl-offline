@@ -492,7 +492,9 @@ namespace LacKiem.Runtime
             if (root.panel == null || app.View.Cam == null) return;
             tagN = 0;
             var p = g.Player; var pp = WorldView.PosOf(p, al);
-            PutTag(Iso.W(pp.x, pp.y, 0.9f * WorldView.SizeOf(p) + 0.08f), p.Name, "#9ff0d0", p.Hp, p.St.HpMax, false);
+            // Model 3D cao Hero3D.HEIGHT_UP đơn vị đứng; chấm tròn cũ thấp hơn nhiều
+            float headZ = app.View != null && app.View.HeroIs3D ? Hero3D.HEIGHT_UP + 0.12f : 0.9f * WorldView.SizeOf(p) + 0.08f;
+            PutTag(Iso.W(pp.x, pp.y, headZ), p.Name, "#9ff0d0", p.Hp, p.St.HpMax, false);
             var cam = app.View.Cam; float half = cam.orthographicSize * cam.aspect + 1, halfH = cam.orthographicSize + 1; var cp = cam.transform.position;
             foreach (var m in g.Mobs)
             {
