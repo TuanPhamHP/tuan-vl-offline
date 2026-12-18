@@ -139,11 +139,11 @@ Làm lại ngày 18/12/2026 theo mô tả của chủ dự án; chi tiết nhán
 ### Nga Mi
 
 - **Sơn môn:** Nga Mi Sơn, tây nam, quanh năm mây phủ.
-- **Tôn chỉ:** "Cứu một người là cứu một đời."
-- **Đứng đầu:** Tĩnh Nguyệt sư thái.
-- **Chất cyber:** đàn có dây bằng linh thạch kéo sợi, tiếng đàn mang chân khí đi chữa thương. Kiếm Hàn Quang tụ hàn khí thành băng.
-- **Nhánh:** Âm Tần (đàn, hồi máu, giải trạng thái xấu), Hàn Quang (kiếm băng tầm xa).
-- **Nhận:** mọi loài.
+- **Tôn chỉ:** "Cứu một người là cứu một đời." Võ công mềm bên ngoài, cứng bên trong; trong phái nhiều người giỏi y thuật và cầm luật.
+- **Đứng đầu:** Tĩnh Nguyệt sư thái. Phái do một nữ nhân sáng lập, về sau tổ sư quy y cửa Phật; chưởng môn thường là ni cô.
+- **Chất cyber:** đàn có dây bằng linh thạch kéo sợi, tiếng đàn mang chân khí đi chữa thương hoặc làm loạn tâm trí. Kiếm Phật Gia có linh mạch hồng.
+- **Nhánh** (làm lại 18/12/2026, chi tiết ở [mon-phai/nga-mi.md](mon-phai/nga-mi.md)): Phật Gia (kiếm; vai Ẩn; hồi máu, tăng sức, hồi sinh), Tục Gia (đàn; vai Hiệp; tấu khúc làm suy yếu diện rộng). Sư phụ nhánh là Tuệ Tâm sư thái (Phật Gia) và Huệ Âm sư thái (Tục Gia).
+- **Nhận:** nam và nữ, tục gia và xuất gia.
 - **Sứ giả nói:** "Hai mươi năm trước Nam Cương có dịch, người xuống núi đầu tiên là Nga Mi. Họ cứu người trước, hỏi chuyện sau."
 
 ### Đường Môn
@@ -330,10 +330,10 @@ Ba quy tắc chung:
 | Thiền trượng | Thiền Tông | dựng dọc cạnh vai, vòng đồng trên đầu trượng khẽ rung | cắm xuống đất trước mặt, sóng Phật quang tỏa ra từ chỗ cắm |
 | Bao tay, găng | Võ Tông, Bạo Chưởng | không bay: bọc hai bàn chân trước như bao móng sắt | thú tự vồ, cào liên hoàn bằng hai chân trước |
 | Trảo | Quá Tải | không bay: móng linh quang mọc dài ở hai chân trước | như găng, nhưng móng sáng dần khi máu càng ít |
-| Kiếm | Đạo Gia, Hàn Quang, Côn Lôn | chếch sau vai, mũi lên | chém tới; kiếm khí phóng ra từ mũi; hộ thân thì kiếm xoay vòng quanh người |
+| Kiếm | Đạo Gia, Phật Gia (Nga Mi), Côn Lôn | chếch sau vai, mũi lên | chém tới; kiếm khí phóng ra từ mũi; hộ thân thì kiếm xoay vòng quanh người |
 | Bút | Tục Gia (Võ Đang) | cạnh vai, ngòi bút sáng | bay ra trước mặt vẽ nét bùa linh quang trong không trung, rồi bùa bay tới mục tiêu |
-| Đàn | Âm Tần | nằm ngang trên lưng như một tấm yên | dây tự rung, sóng âm tỏa thành vòng; hồi máu thì đàn bay lên trên đầu |
-| Phất trần | Nga Mi hiện tại | cạnh vai | quất tới, sợi phất trần tỏa sáng |
+| Đàn | Tục Gia (Nga Mi) | nằm ngang trên lưng như một tấm yên | dây tự rung, sóng âm tỏa thành vòng; hồi máu thì đàn bay lên trên đầu |
+| Phất trần | Nga Mi bản cũ (không còn nhánh nào dùng) | cạnh vai | quất tới, sợi phất trần tỏa sáng |
 | Châm Từ Trường | Từ Châm | các kim châm lơ lửng thành vòng quanh thân, giữ bằng từ trường | kim châm phóng tới mục tiêu và để lại vệt điện từ; cách dựng tháp cơ quan làm ở đợt 1c |
 | Song chủy | Hư Ảnh | một cặp bay hai bên sườn | cùng lao tới cắt chéo; ẩn thân thì mờ đi cùng nhân vật |
 | Song đao | Huyết Mạch | một cặp bay hai bên sườn, lưỡi đỏ | xoay cắt quanh mục tiêu, vệt máu sáng theo lưỡi |
@@ -358,7 +358,7 @@ Phái của người chơi chỉ thể hiện qua binh khí bay và màu linh qu
 | Tân Thủ | áo vải thô ngắn, túi đeo chéo, xà cạp | #8a7a62, #4a3e30 | không có | không mũ | đoản côn gỗ |
 | Thiếu Lâm | cà sa vắt qua lưng, tràng hạt to quanh cổ | #c8782a, #7d2a1c | vàng kim | đầu cạo, có giới ba | đao, côn, thiền trượng, bao tay |
 | Võ Đang | đạo bào xẻ tà, dải lụa bay sau | #e9e4d4, #27405c | lam nhạt | búi tóc cài trâm | kiếm, bút |
-| Nga Mi | áo nhiều lớp mỏng, khăn voan phủ sau đầu | #d9a7b8, #8e3f5c | trắng hồng | trâm ngọc | đàn, kiếm, phất trần |
+| Nga Mi | áo nhiều lớp mỏng, khăn voan phủ sau đầu | #d9a7b8, #8e3f5c | trắng hồng | trâm ngọc | đàn, kiếm |
 | Đường Môn | áo bó, áo choàng ngắn, mặt nạ che nửa mõm, đai nhiều túi | #2f4a44, #171f22 | vàng hổ phách | mặt nạ | nỏ, song chủy |
 | Ngũ Độc | áo chàm, vòng bạc ở cổ chân | #54347a, #25163a | xanh lục | mũ sừng bạc | bầy cổ trùng, song đao |
 | Cái Bang | áo vá nhiều mảnh, túi vải đeo sườn | nâu vá, gợi ý #7a6a4a, #3a3226 | vàng điện | khăn quấn đầu | găng, bổng điện |

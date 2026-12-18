@@ -82,7 +82,7 @@ Kiếm, nội công, đánh xa. 20 chiêu: 15 chủ động, 5 bị động (l�
 | Thái Thanh Kiếm Khí | 25 → 60 | 15 → 10 | 0,6 | quạt 90°, tầm 5 | 180% → 360%; chậm 30% trong 3 giây | Hồi chiêu −5 giây |
 | Thái Hư Chân Khí | | | | | Nội lực tối đa +10% → +50%; mỗi điểm Khí Hải cho thêm 1 → 3 nội lực; khiên Vô Ngã mỗi nội lực chặn thêm 0,2 → 1 sát thương | Khi khiên Vô Ngã chặn đòn, 10% sát thương chặn được hoàn lại thành nội lực |
 | Lạc Sương Kiếm Ý | 20 → 50 | 15 → 12 | 0,4 | tầm 7; bán kính 2,5 | 100% → 200%; tốc ra đòn của quái giảm 30% → 50% trong 8 giây | Thời gian +60%, nội lực −40% |
-| Chính Lưỡng Nghi Kiếm Pháp | | | | | Nội công +3% → +15%; +20 → +200 điểm tốc đánh | Nội công thêm 5% |
+| Chính Lưỡng Nghi Kiếm Pháp | | | | | Nội công +3% → +15%; +20 → +200 điểm tốc độ xuất chiêu | Nội công thêm 5% |
 | Huyền Vũ Kiếm Trận | 40 → 90 | 60 → 40 | 0,8 | tầm 8; tường dài 5 ô | Tường đứng 6 → 10 giây, quái không đi qua; quái chạm tường bị đẩy lùi 1 ô và nhận 80% → 160% (mỗi quái tối đa một lần mỗi giây) | Nội lực −40%, hồi chiêu −15 giây |
 | Ngự Kiếm Quyết | 20 → 40 | 30 → 20 | tức thì | tầm 6 → 9 | Dịch chuyển tới điểm chọn, xuyên tường Huyền Vũ | Hồi chiêu −12 giây |
 | Ngũ Hành Kiếm Ý | | | | | Mỗi hệ khác nhau đã trúng mục tiêu trong 8 giây gần nhất cho thêm 2% → 5% sát thương, tối đa 5 hệ | Đủ 5 hệ thì chiêu kế tiếp không tốn nội lực |

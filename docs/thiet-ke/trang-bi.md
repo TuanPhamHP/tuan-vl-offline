@@ -150,8 +150,8 @@ Vũ khí nhập môn là một trường của phái trong `SECTS`, không phả
 |---|---|---|
 | `short_staff` | Đoản Côn | Tân Thủ (nhập môn) |
 | `staff` | Côn | Thiếu Lâm (nhập môn, bản cũ), Tục Gia |
-| `sword` | Kiếm | Võ Đang (nhập môn, bản cũ), Đạo Gia, Hàn Quang |
-| `whisk` | Phất Trần | Nga Mi (nhập môn) |
+| `sword` | Kiếm | Võ Đang (nhập môn, bản cũ), Đạo Gia, Phật Gia (Nga Mi) |
+| `whisk` | Phất Trần | Nga Mi (nhập môn, bản cũ); không còn nhánh nào dùng |
 | `crossbow` | Nỏ | Đường Môn (nhập môn) |
 | `gu_blade` | Cổ Đao | Ngũ Độc (nhập môn) |
 | `claw` | Trảo | Quá Tải (Minh Giáo, đợt 3) |
@@ -162,6 +162,7 @@ Vũ khí nhập môn là một trường của phái trong `SECTS`, không phả
 | `zen_staff` | Thiền Trượng | Thiền Tông (thêm 18/12/2026) |
 | `gauntlet` | Bao Tay | Võ Tông (thêm 18/12/2026) |
 | `brush` | Bút | Tục Gia của Võ Đang (thêm 18/12/2026) |
+| `qin` | Đàn | Tục Gia của Nga Mi (thêm 18/12/2026) |
 
 Ổ Cổ là pháp cụ chứa và điều phối cổ trùng, hiện thành bầy cổ trùng hoặc ổ cổ phát sáng quanh nhân vật. Châm Từ Trường là các kim châm điều khiển bằng từ trường, lơ lửng quanh nhân vật. Cả hai vẫn chiếm ô vũ khí như mọi loại khác.
 
@@ -187,8 +188,8 @@ Khóa hình là khóa của renderer cho binh khí bay, không phải id loại 
 | Võ Tông (Thiếu Lâm) | `gauntlet` |
 | Đạo Gia (Võ Đang) | `sword` |
 | Tục Gia (Võ Đang) | `brush` |
-| Âm Tần | đàn, chờ thiết kế |
-| Hàn Quang | `sword` |
+| Phật Gia (Nga Mi) | `sword` |
+| Tục Gia (Nga Mi) | `qin` |
 | Từ Châm | `magnetic_needles` |
 | Hư Ảnh | song chủy, chờ thiết kế |
 | Nano Cổ | `gu_nest` |
@@ -251,7 +252,7 @@ Loại vũ khí gán cho biến thể theo quy tắc sinh món ở mục 3.4 (ch
 | Đặc trưng nhánh | 11 | Mỗi nhánh của 5 phái hiện có một món mang bản sắc riêng |
 | Chuyên sâu | 7 | Món nâng cao cho một số hướng build |
 
-Các nhánh của 5 phái hiện có đã có tên trong vo-cong.md mục 1 (Tục Gia, Thiền Tông, Võ Tông của Thiếu Lâm; Đạo Gia, Tục Gia của Võ Đang; Âm Tần, Hàn Quang, Từ Châm, Hư Ảnh, Nano Cổ, Huyết Mạch) nhưng chưa có id. Tài liệu này không đặt id cho nhánh hay chiêu. Bảy món chuyên sâu chỉ được gán cho nhánh cụ thể khi bộ 103 chiêu của đợt 1c đã chốt, để không có món đồ nào thiếu lối chơi tương ứng.
+Các nhánh của 5 phái hiện có đã có tên trong vo-cong.md mục 1 (Tục Gia, Thiền Tông, Võ Tông của Thiếu Lâm; Đạo Gia, Tục Gia của Võ Đang; Phật Gia, Tục Gia của Nga Mi; Từ Châm, Hư Ảnh, Nano Cổ, Huyết Mạch) nhưng chưa có id. Tài liệu này không đặt id cho nhánh hay chiêu. Bảy món chuyên sâu chỉ được gán cho nhánh cụ thể khi bộ 103 chiêu của đợt 1c đã chốt, để không có món đồ nào thiếu lối chơi tương ứng.
 
 Mỗi món đồ nhánh có hai lớp hiệu ứng:
 
