@@ -144,7 +144,7 @@ namespace LacKiem.Runtime
             bodySmr.sharedMesh = bodyMesh;
             bodyMats = bodySmr.sharedMaterials;
 
-            Mat = new Material(shader) { name = "toon hanfu" };
+            Mat = new Material(shader) { name = "toon hanfu" }; Quality.Toon(Mat);
             Mat.SetFloat("_Outfit", 1); Mat.SetFloat("_Cull", 0); Mat.SetFloat("_Glow", 0);
             owned.Add(Mat);
 

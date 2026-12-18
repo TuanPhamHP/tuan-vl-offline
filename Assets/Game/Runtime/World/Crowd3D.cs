@@ -156,6 +156,9 @@ namespace LacKiem.Runtime
         /// <summary>Cỡ model 3D: boss tối đa 1,6 lần người chơi như thiết kế (chấm tròn cũ nhân thêm nên boss tới 2,3 lần)</summary>
         public const float SIZE_MAX = 1.6f;
 
+        /// <summary>Đủ số model 3D cùng lúc theo Quality.MaxCrowd3D (mức Thấp): con mới vẽ chấm tròn tới khi có chỗ</summary>
+        bool Full => npcs.Count + mobs.Count >= Quality.MaxCrowd3D;
+
         bool InView(Vector3 foot, float size, bool have)
         {
             float m = have ? MARGIN_OUT : MARGIN_IN, h = Hero3D.HEIGHT_UP * Iso.UP * size;
@@ -171,6 +174,7 @@ namespace LacKiem.Runtime
             if (!InView(Iso.W(q.X, q.Y), size, s != null)) return false;
             if (s == null)
             {
+                if (Full) return false;
                 bool fem; string hair;
                 if (NPC_LOOK.TryGetValue(q.Id, out var nl)) { fem = nl.Female; hair = nl.Hair; } else { fem = false; hair = HAIRS[0]; }
                 if (l?.Female != null) fem = l.Female == true;
@@ -205,6 +209,7 @@ namespace LacKiem.Runtime
             if (!InView(Iso.W(pos.x, pos.y), size, s != null)) return false;
             if (s == null)
             {
+                if (Full) return false;
                 var l = a.Look; bool boss = a.Def?.Boss == true, elite = a.Elite == true;
                 bool fem = l.Female == true;
                 string hair = l.HairStyle != null ? HAIRS[Mathf.Clamp((int)l.HairStyle.Value, 0, HAIRS.Length - 1)]
@@ -274,6 +279,7 @@ namespace LacKiem.Runtime
             bool boss = a.Def?.Boss == true, elite = a.Elite == true;
             if (s == null)
             {
+                if (Full) return false;
                 Beast3D b = null;
                 if (beastPool.TryGetValue(id, out var st) && st.Count > 0) { b = st.Pop(); b.gameObject.SetActive(true); b.ResetMotion(); }
                 else

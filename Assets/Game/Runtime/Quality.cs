@@ -1,0 +1,100 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+#if UNITY_WEBGL && !UNITY_EDITOR
+using System.Runtime.InteropServices;
+#endif
+
+namespace LacKiem.Runtime
+{
+    /// <summary>
+    /// Mức đồ họa và chế độ cảm ứng, đọc một lần lúc khởi động (App.Awake gọi Init, trước khi dựng WorldView, Hud).
+    /// Mức Thấp tự bật trên điện thoại (Application.isMobilePlatform, ở bản WebGL là trình duyệt điện thoại); ép bằng
+    /// ?thap hoặc ?cao trên địa chỉ trang (bản web), -lkThap hoặc -lkCao trên dòng lệnh.
+    /// Thấp: cỏ hoa rắc thêm còn 35%, núi phông thưa hơn, trần instance cây cỏ mỗi khung 12.000, tắt viền nhân vật
+    /// (lượt Outline của LacKiemToon), tối đa MAX_CROWD_LOW NPC, quái 3D cùng lúc (con khác vẽ chấm tròn).
+    /// Độ phân giải: bản WebGL hạ devicePixelRatio trong template (Assets/WebGLTemplates/LacKiem), an toàn hơn
+    /// Screen.SetResolution trên trình duyệt; bản cài điện thoại thì Screen.SetResolution 75%.
+    /// Lấp lánh của boss, tinh anh giữ nguyên: chỉ một nhánh trong shader, không thêm lượt vẽ.
+    /// </summary>
+    public static class Quality
+    {
+        /// <summary>Số NPC, quái dựng model 3D cùng lúc ở mức Thấp</summary>
+        public const int MAX_CROWD_LOW = 12;
+        const float DECOR_LOW = 0.35f, BACKDROP_STEP_LOW = 14, NATIVE_SCALE_LOW = 0.75f;
+        const int MAX_DRAW_LOW = 12000;
+
+        public static bool Low { get; private set; }
+        /// <summary>Đang ở chế độ cảm ứng (lớp .touch của HUD); App bật thêm khi thấy lần chạm đầu tiên</summary>
+        public static bool Touch { get; set; }
+        /// <summary>false thì vật liệu LacKiemToon tắt lượt viền (Toon gọi lúc tạo vật liệu)</summary>
+        public static bool Outline { get; private set; } = true;
+        /// <summary>Trần số model NPC, quái 3D cùng lúc (Crowd3D)</summary>
+        public static int MaxCrowd3D { get; private set; } = int.MaxValue;
+        /// <summary>Application.targetFrameRate: bản WebGL để -1 (trình duyệt tự nhịp theo requestAnimationFrame)</summary>
+        public static int FrameRate { get; private set; } = 120;
+        /// <summary>Số điểm ảnh màn hình cho một điểm ảnh CSS (bản web) hoặc một dp (bản cài); dùng cho cỡ nút chạm</summary>
+        public static float Dpr { get; private set; } = 1;
+
+        static bool done;
+        static Dictionary<NatureTable.Decor, float> decor0;
+        static float backdrop0; static int maxDraw0;
+
+        /// <summary>Chạy lại được (domain reload tắt): luôn đặt từ giá trị gốc, không nhân dồn</summary>
+        public static void Init()
+        {
+            if (!done)
+            {
+                done = true;
+                decor0 = new Dictionary<NatureTable.Decor, float>();
+                foreach (var d in NatureTable.DECOR.Values) decor0[d] = d.Density;
+                backdrop0 = NatureTable.BACKDROP_STEP; maxDraw0 = NatureView.MAX_DRAW;
+            }
+            bool mobile = Application.isMobilePlatform;
+            string url = Application.absoluteURL ?? "";
+            var args = Environment.GetCommandLineArgs();
+            Low = mobile;
+            if (Has(url, "thap") || Array.IndexOf(args, "-lkThap") >= 0) Low = true;
+            if (Has(url, "cao") || Array.IndexOf(args, "-lkCao") >= 0) Low = false;
+            Touch = mobile;
+            Dpr = ReadDpr();
+
+            float k = Low ? DECOR_LOW : 1;
+            foreach (var kv in decor0) kv.Key.Density = kv.Value * k;
+            NatureTable.BACKDROP_STEP = Low ? Math.Max(backdrop0, BACKDROP_STEP_LOW) : backdrop0;
+            NatureView.MAX_DRAW = Low ? Math.Min(maxDraw0, MAX_DRAW_LOW) : maxDraw0;
+            Outline = !Low;
+            MaxCrowd3D = Low ? MAX_CROWD_LOW : int.MaxValue;
+
+            if (Application.platform == RuntimePlatform.WebGLPlayer) FrameRate = -1;
+            else FrameRate = Low && mobile ? 30 : 120;
+            // Bản cài điện thoại: hạ độ phân giải vẽ; bản WebGL đã hạ trong template
+            if (Low && mobile && Application.platform != RuntimePlatform.WebGLPlayer && !Application.isEditor)
+                Screen.SetResolution(Mathf.RoundToInt(Screen.width * NATIVE_SCALE_LOW), Mathf.RoundToInt(Screen.height * NATIVE_SCALE_LOW), true);
+            Debug.Log($"[LacKiem] Đồ họa {(Low ? "Thấp" : "thường")}, cảm ứng {(Touch ? "bật" : "tắt")}, dpr {Dpr:0.##}");
+        }
+
+        /// <summary>Tham số ?ten hoặc &amp;ten trên địa chỉ trang</summary>
+        static bool Has(string url, string key)
+        {
+            int q = url.IndexOf('?'); if (q < 0) return false;
+            foreach (var p in url.Substring(q + 1).Split('&', '#'))
+                if (string.Equals(p.Split('=')[0], key, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [DllImport("__Internal")] static extern float LkDpr();
+        static float ReadDpr() { try { return Mathf.Max(0.5f, LkDpr()); } catch (Exception) { return 1; } }
+#else
+        static float ReadDpr() => Screen.dpi > 0 && Application.isMobilePlatform ? Screen.dpi / 160f : 1;
+#endif
+
+        /// <summary>Gọi lúc tạo vật liệu LacKiemToon: mức Thấp tắt lượt viền (không có LightMode nên là SRPDefaultUnlit)</summary>
+        public static void Toon(Material m)
+        {
+            if (m != null && !Outline) m.SetShaderPassEnabled("SRPDefaultUnlit", false);
+        }
+    }
+}

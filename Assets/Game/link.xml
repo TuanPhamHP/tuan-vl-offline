@@ -1,0 +1,6 @@
+<!-- Giữ kiểu khi managed stripping (bản WebGL, mức Medium): save đọc ghi bằng Newtonsoft.Json qua reflection trên kiểu của lõi -->
+<linker>
+  <assembly fullname="LacKiem.Core" preserve="all" />
+  <assembly fullname="LacKiem.Runtime" preserve="all" />
+  <assembly fullname="Newtonsoft.Json" preserve="all" />
+</linker>

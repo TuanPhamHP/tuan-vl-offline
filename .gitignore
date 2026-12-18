@@ -52,3 +52,6 @@ test-results.xml
 # Đầu ra build của công cụ dotnet
 /Tools/*/bin/
 /Tools/*/obj/
+
+# Bộ đệm của wrangler khi deploy
+.wrangler/

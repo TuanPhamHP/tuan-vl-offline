@@ -155,7 +155,7 @@ namespace LacKiem.Runtime
 
         Material MakeMat(Shader shader, Material src, HeroKit.Skin skin, string owner)
         {
-            var m = new Material(shader) { name = "toon " + (src != null ? src.name : owner) };
+            var m = new Material(shader) { name = "toon " + (src != null ? src.name : owner) }; Quality.Toon(m);
             Texture tex = skin?.Tex; Color tint = skin != null ? skin.Tint : Color.white;
             if (tex == null && src != null)
             {

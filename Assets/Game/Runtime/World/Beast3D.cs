@@ -210,7 +210,7 @@ namespace LacKiem.Runtime
                     int role = spec.Paint.TryGetValue(n, out var pr) ? pr : n == big ? 1 : 0;
                     Color col = role switch { 1 => c1, 2 => c2, 3 => c3, 4 => Color.Lerp(c1, c3, 0.45f), _ => orig };
                     col.a = 1;
-                    var m = new Material(shader) { name = "toon " + n };
+                    var m = new Material(shader) { name = "toon " + n }; Quality.Toon(m);
                     if (tex != null && role == 0) m.SetTexture("_BaseMap", tex);
                     m.SetColor("_BaseColor", col);
                     mats.Add(m); owned.Add(m);
@@ -311,7 +311,7 @@ namespace LacKiem.Runtime
                 }
             }
             if (!any) return;
-            var mat = new Material(shader) { name = "toon nanh" };
+            var mat = new Material(shader) { name = "toon nanh" }; Quality.Toon(mat);
             mat.SetColor("_BaseColor", ivory); mats.Add(mat); owned.Add(mat);
             float hh = hb.size.y, sz = Mathf.Max(hb.size.x, hb.size.y);
             for (int s = -1; s <= 1; s += 2)

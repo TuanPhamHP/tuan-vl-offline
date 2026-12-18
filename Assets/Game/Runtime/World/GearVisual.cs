@@ -195,7 +195,7 @@ namespace LacKiem.Runtime
                 f.LegR = LegRadius(f, H(f.Ankle) + 0.02f * H0, 0.045f * H0);
             }
 
-            Mat = new Material(shader) { name = "toon trang bi" };
+            Mat = new Material(shader) { name = "toon trang bi" }; Quality.Toon(Mat);
             Mat.SetFloat("_Outfit", 1); Mat.SetFloat("_Cull", 0);
             Mat.SetColor("_GlowColor", Color.white); Mat.SetFloat("_Glow", 1);
             Mat.SetFloat("_OutlineWidth", 0.0035f);
