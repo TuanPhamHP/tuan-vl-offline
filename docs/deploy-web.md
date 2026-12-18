@@ -38,21 +38,26 @@ Safari báo lỗi của mã game (framework.js nạp từ `blob:` khi giải né
 
 ## 3. Deploy
 
-Cần chủ dự án đăng nhập Cloudflare (`npx wrangler login`) trước. Đề xuất **Cloudflare Pages** vì đây là trang tĩnh thuần, không cần code chạy phía máy chủ:
+Game chạy ở Workers static assets, tên Worker `lackiem`, địa chỉ https://lackiem.phamanhtuan290896.workers.dev (wrangler 4.176 đã chuyển `pages project create` sang Workers nên không dùng Pages). Máy đã đăng nhập bằng `npx wrangler login`. Workers đọc `Build/web/_headers` như Pages.
+
+Đừng đẩy thẳng bằng `wrangler deploy`: ngày 18/12/2026 tệp `.data.unityweb` của một bản vừa tải lên trả 404 rồi 500 sau khoảng 47 giây, đẩy lại hay nén lại thành tên mới cũng không hết, trong khi wasm và framework vẫn chạy, nên chủ dự án không mở được game. Tải lên thành phiên bản chưa nhận lượt truy cập, thử qua link xem trước, rồi mới chuyển:
 
 ```bash
-npx wrangler pages deploy Build/web --project-name lackiem
+npx wrangler versions upload --assets Build/web --name lackiem --compatibility-date 2026-12-18
+# in ra Version Preview URL dạng https://<8 ký tự đầu>-lackiem.phamanhtuan290896.workers.dev
+for f in $(ls Build/web/Build/); do curl -s -o /dev/null -m 60 -w "$f %{http_code} %{size_download}\n" -H 'Accept-Encoding: br' "<Preview URL>/Build/$f"; done
+npx wrangler versions deploy <Version ID>@100% --name lackiem --message "<mô tả>" -y
 ```
 
-Pages đọc `Build/web/_headers`. Sau lần deploy đầu, kiểm header thật:
+Mọi tệp phải trả 200 với cỡ gần bằng tệp trên đĩa (Cloudflare nén lại nên lệch vài phần trăm). Khoảng 30 giây đầu sau `versions deploy`, trang chính có thể trả 404 vì chưa lan hết; thử lại tới khi cả ba tệp `.unityweb` trả 200 rồi mới báo xong. Hỏng thì quay về bản trước bằng `npx wrangler rollback <Version ID cũ> --name lackiem -m "<lý do>" -y`.
+
+Kiểm header thật:
 
 ```bash
-curl -sI -H 'Accept-Encoding: br' https://lackiem.pages.dev/Build/<tên>.wasm.unityweb | grep -i 'content-'
+curl -sI -H 'Accept-Encoding: br' https://lackiem.phamanhtuan290896.workers.dev/Build/<tên>.wasm.unityweb | grep -i 'content-'
 ```
 
 Phải thấy `content-encoding: br` và `content-type: application/wasm`. Không thấy thì game vẫn chạy nhờ fallback, chỉ chậm lúc mở.
-
-Workers static assets (`wrangler deploy` với `assets.directory = "Build/web"`) cũng đọc `_headers` và có cùng giới hạn 25 MiB mỗi tệp. Chỉ chuyển sang đó khi cần code phía máy chủ (hiện game offline hoàn toàn nên không cần).
 
 ## 4. Tệp quá 25 MiB
 
