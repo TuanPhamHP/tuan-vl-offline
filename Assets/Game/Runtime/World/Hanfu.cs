@@ -86,16 +86,25 @@ namespace LacKiem.Runtime
         float hMin, dh; int NH;
         float[,] rad;               // bán kính thân theo độ cao và góc quanh trục sống lưng (không gồm tay, đầu)
         readonly float[] armR = new float[24], legR = new float[24];
+        /// <summary>
+        /// Lát cắt chân thật theo từng bên (0 trái, 1 phải) và từng ô dọc chân: legC là độ lệch của trọng tâm lát cắt so với trục xương
+        /// (không gian model), legRc là khoảng xa nhất từ trọng tâm đó. Chân không nằm giữa trục xương (bắp chân phình ra sau, đùi lệch
+        /// ra ngoài), nên ống quần dựng quanh trục xương với bán kính legR to gần gấp đôi chân; ống quần dùng hai bảng này
+        /// </summary>
+        readonly Vector3[,] legC = new Vector3[2, 24]; readonly float[,] legRc = new float[2, 24];
         byte[] bodyRole;            // vai trò xương trội của từng đỉnh thân
+        /// <summary>Hệ số độ rộng thừa của quần theo kit (HeroKit.ClothEase): 1 là số trong bảng TIERS</summary>
+        float fit = 1;
 
         /// <summary>Tạo áo cho thân Quaternius; gọi lúc model còn ở tư thế gốc (trước khi Hero3D dựng PlayableGraph)</summary>
-        public static Hanfu Create(Transform model, Animator an, Shader shader, string bodyName)
+        public static Hanfu Create(Transform model, Animator an, Shader shader, string bodyName, float fit = 1)
         {
             if (!Enabled || an == null || !an.isHuman || shader == null || string.IsNullOrEmpty(bodyName)) return null;
             SkinnedMeshRenderer body = null;
             foreach (var s in model.GetComponentsInChildren<SkinnedMeshRenderer>(false)) if (s.gameObject.name == bodyName) { body = s; break; }
             if (body == null || body.sharedMesh == null || !body.sharedMesh.isReadable) return null;
             var h = model.gameObject.AddComponent<Hanfu>();
+            h.fit = fit;
             if (h.Init(model, an, body, shader)) return h;
             Destroy(h);
             return null;
@@ -266,6 +275,70 @@ namespace LacKiem.Runtime
                 for (int a = 0; a < NA; a++) rad[j, a] = tmp[a];
             }
             Fill(armR, 0.04f * H0); Fill(legR, 0.06f * H0);
+            LegFit(v, lt, lk, lf, rt, rk, rf);
+        }
+
+        /// <summary>Đo lát cắt chân thật vào legC, legRc: lượt một lấy trọng tâm từng ô, lượt hai lấy khoảng xa nhất từ trọng tâm</summary>
+        void LegFit(Vector3[] v, Vector3 lt, Vector3 lk, Vector3 lf, Vector3 rt, Vector3 rk, Vector3 rf)
+        {
+            int n = legC.GetLength(1); var cnt = new int[2, n];
+            int At(Vector3 p, int s, out Vector3 off)
+            {
+                Vector3 a = s == 0 ? lt : rt, b = s == 0 ? lk : rk, c = s == 0 ? lf : rf;
+                float t1 = Seg(p, a, b, out float d1), t2 = Seg(p, b, c, out float d2); bool up = d1 <= d2;
+                var q = up ? a + (b - a) * t1 : b + (c - b) * t2; off = p - q;
+                return Mathf.Clamp(Mathf.RoundToInt((up ? t1 : 1 + t2) / 2 * (n - 1)), 0, n - 1);
+            }
+            for (int i = 0; i < v.Length; i++)
+            {
+                byte r = bodyRole[i]; if (r != R_LEG_U && r != R_LEG_L) continue;
+                int s = Vector3.Dot(v[i] - pHips, right) < 0 ? 0 : 1; int k = At(v[i], s, out var off);
+                legC[s, k] += off; cnt[s, k]++;
+            }
+            for (int s = 0; s < 2; s++)
+            {
+                for (int k = 0; k < n; k++) if (cnt[s, k] > 0) legC[s, k] /= cnt[s, k];
+                // Ô không có đỉnh lấy theo ô gần nhất có đỉnh
+                for (int k = 0; k < n; k++)
+                {
+                    if (cnt[s, k] > 0) continue;
+                    for (int d = 1; d < n; d++)
+                    {
+                        int lo = k - d, hi = k + d;
+                        if (lo >= 0 && cnt[s, lo] > 0) { legC[s, k] = legC[s, lo]; break; }
+                        if (hi < n && cnt[s, hi] > 0) { legC[s, k] = legC[s, hi]; break; }
+                    }
+                }
+                // Làm mượt tâm dọc chân để ống quần không gãy khúc giữa hai ô
+                var sm = new Vector3[n];
+                for (int k = 0; k < n; k++) sm[k] = (legC[s, Mathf.Max(0, k - 1)] + legC[s, k] * 2 + legC[s, Mathf.Min(n - 1, k + 1)]) * 0.25f;
+                for (int k = 0; k < n; k++) legC[s, k] = sm[k];
+            }
+            for (int i = 0; i < v.Length; i++)
+            {
+                byte r = bodyRole[i]; if (r != R_LEG_U && r != R_LEG_L) continue;
+                int s = Vector3.Dot(v[i] - pHips, right) < 0 ? 0 : 1; int k = At(v[i], s, out var off);
+                float d = (off - legC[s, k]).magnitude; if (d > legRc[s, k]) legRc[s, k] = d;
+            }
+            for (int s = 0; s < 2; s++)
+            {
+                // Ô trống lấy theo ô bên cạnh, rồi mỗi ô lấy lớn nhất của nó và hai ô kề để ô thưa đỉnh không thắt ống quần
+                var row = new float[n]; for (int k = 0; k < n; k++) row[k] = legRc[s, k];
+                Fill(row, 0.04f * H0);
+                for (int k = 0; k < n; k++) legRc[s, k] = Mathf.Max(row[k], Mathf.Max(row[Mathf.Max(0, k - 1)], row[Mathf.Min(n - 1, k + 1)]));
+            }
+        }
+
+        /// <summary>Nội suy một bảng theo tham số chân 0..2 cho một bên</summary>
+        static float LegAt(float[,] r, int side, float t)
+        {
+            int n = r.GetLength(1); float f = Mathf.Clamp(t, 0, 2) / 2 * (n - 1); int i = (int)f, k = Mathf.Min(i + 1, n - 1);
+            return Mathf.Lerp(r[side, i], r[side, k], f - i);
+        }
+        static Vector3 LegAt(Vector3[,] r, int side, float t)
+        {
+            int n = r.GetLength(1); float f = Mathf.Clamp(t, 0, 2) / 2 * (n - 1); int i = (int)f, k = Mathf.Min(i + 1, n - 1);
+            return Vector3.Lerp(r[side, i], r[side, k], f - i);
         }
 
         static int Bin(float ang) { int a = Mathf.RoundToInt((ang / (2 * Mathf.PI) + 1) * NA) % NA; return a < 0 ? a + NA : a; }
@@ -450,7 +523,7 @@ namespace LacKiem.Runtime
             float margin = 0.012f * H0;
             float hWaist = Mathf.Lerp(hHips, hSpine, 0.6f);
             float hem = LegH(tp.Hem), hSlit = LegH(tp.Slit);
-            float legMargin = tp.PantsEase * H0 + 0.022f * H0;
+            float legMargin = tp.PantsEase * fit * H0 + 0.022f * H0;
             // Áo ngoài: tay áo, cửa tay theo màu áo ngoài; viền áo trong sáng nhẹ hơn; lò xo vạt theo lớp dài nhất
             bool coat = tp.Coat != null;
             Color32 coatC = coat ? Col(tp.Coat) : robe, coatT = coat ? Col(tp.CoatTrim) : trim;
@@ -825,8 +898,13 @@ namespace LacKiem.Runtime
                 {
                     float t = Mathf.Lerp(tS, tE, i / (float)nl); var d = Dir(t);
                     var refv = fwd - d * Vector3.Dot(fwd, d); refv.Normalize(); var sv = Vector3.Cross(refv, d);
-                    float ease = tp.PantsEase * H0 * Mathf.Lerp(0.5f, 1, Smooth(0, 1.1f, t)) * (1 - Smooth(1.55f, 1.9f, t)) + 0.006f * H0;
-                    float R = LimbR(legR, Mathf.Max(0, t)) + ease + (t < 0 ? 0.01f * H0 : 0);
+                    float ease = tp.PantsEase * fit * H0 * Mathf.Lerp(0.5f, 1, Smooth(0, 1.1f, t)) * (1 - Smooth(1.55f, 1.9f, t)) + 0.006f * H0;
+                    // Ống quần bao lát cắt chân thật: tâm ở trọng tâm lát cắt, bán kính là khoảng xa nhất từ tâm đó (LegFit). Sát háng
+                    // thì giữ ống quanh trục xương như cũ (đỉnh quần phải nằm gọn dưới áo và đai), chuyển dần sang ống ôm chân trong
+                    // khoảng 0 tới 0,4 của đùi, là đoạn vạt áo che
+                    float tt = Mathf.Max(0, t), wf = Smooth(0, 0.4f, t);
+                    float R = Mathf.Lerp(LimbR(legR, tt), LegAt(legRc, side, tt), wf) + ease + (t < 0 ? 0.01f * H0 : 0);
+                    var mid = At(t) + LegAt(legC, side, tt) * wf;
                     bool wrap = t > 1.4f;
                     // bậc 0: băng ống chân sọc; bậc khác: ống quần tối dần xuống cổ chân
                     var col = wrap ? (tier == 0 && i % 2 == 1 ? Col(tp.Pants) : low) : pants;
@@ -836,12 +914,12 @@ namespace LacKiem.Runtime
                         WClear();
                         float wP = 1 - Smooth(-0.2f, 0.18f, t), wC = Smooth(0.85f, 1.15f, t);
                         WAdd(HumanBodyBones.Hips, wP); WAdd(bT, (1 - wP) * (1 - wC)); WAdd(bC, (1 - wP) * wC);
-                        Vert(At(t) + (refv * Mathf.Cos(ph) + sv * Mathf.Sin(ph)) * R, col, Vector4.zero);
+                        Vert(mid + (refv * Mathf.Cos(ph) + sv * Mathf.Sin(ph)) * R, col, Vector4.zero);
                     }
                 }
                 Grid(st, nl + 1, NP, true);
-                caps.Add((bT, bC, LimbR(legR, 0.5f) + tp.PantsEase * H0));
-                caps.Add((bC, bF, LimbR(legR, 1.4f) + tp.PantsEase * H0));
+                caps.Add((bT, bC, LimbR(legR, 0.5f) + tp.PantsEase * fit * H0));
+                caps.Add((bC, bF, LimbR(legR, 1.4f) + tp.PantsEase * fit * H0));
             }
 
             Commit();

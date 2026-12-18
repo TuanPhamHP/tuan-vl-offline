@@ -1,0 +1,144 @@
+using LacKiem.Core;
+using LacKiem.Data;
+using LacKiem.Runtime.UI;
+using LacKiem.Sim;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace LacKiem.Runtime
+{
+    /// <summary>Điểm nhắm chiêu đang kéo (HUD đặt, SkillFx vẽ trên đất): tầm chiêu quanh người, đường nhắm, vòng ở điểm tung</summary>
+    public struct AimView { public bool On, Cancel; public Vector2 At; public float Range, Radius; }
+
+    /// <summary>
+    /// Thanh vận chiêu và nhắm chiêu (chủ dự án chốt 18/12/2026 theo clip mẫu game kiếm hiệp trên điện thoại).
+    /// - Thanh vận chiêu: nằm ngay trên nhật ký, hiện tên chiêu và phần trăm từ lúc bắt đầu niệm tới mốc phát (SkillDef.Impact).
+    /// - Nhắm chiêu: chạm nhanh nút chiêu thì tung vào mục tiêu như cũ; giữ nút quá AIM_HOLD giây hoặc kéo ngón quá AIM_DRAG thì hiện
+    ///   vòng tầm chiêu quanh người, đường nhắm và vòng ở điểm tung; kéo để đổi hướng và khoảng cách (kéo hết cỡ là hết tầm), thả để
+    ///   tung vào điểm đó (Game.CastAt), thả trên nút ✕ thì hủy. Chiêu quanh thân không nhắm.
+    /// </summary>
+    public sealed partial class Hud
+    {
+        const float AIM_HOLD = 0.45f, AIM_DRAG = 14;
+
+        VisualElement castBox, castFill, aimX; Label castTxt;
+        string castKey; int castPct = -1;
+
+        SkillBtn aimBtn; string aimId; int aimPtr = -1; Vector2 aimStart, aimDrag; float aimHold; bool aimOn;
+        /// <summary>Điểm nhắm hiện tại, WorldView đưa cho SkillFx vẽ</summary>
+        public AimView Aim;
+
+        void BuildCast()
+        {
+            // Thanh vận chiêu: phần tử đầu của khối nhật ký nên luôn nằm ngay trên hàng tab, rộng bằng nhật ký
+            castBox = El(); castBox.style.height = 30; castBox.style.marginBottom = 6; castBox.style.backgroundColor = T(Theme.BG0, 0.8f);
+            Round(castBox, 15); Ring(castBox, T("#000000", 0.9f), 2); castBox.style.overflow = Overflow.Hidden;
+            castFill = El(); castFill.style.position = Position.Absolute; castFill.style.left = 0; castFill.style.top = 0; castFill.style.bottom = 0;
+            castFill.style.backgroundColor = T("#35c94a"); castBox.Add(castFill);
+            castTxt = Lbl("", 13, "#ffffff", true); Fill(castTxt); castTxt.style.unityTextAlign = TextAnchor.MiddleCenter; castTxt.style.whiteSpace = WhiteSpace.NoWrap;
+            castBox.Add(castTxt);
+            castBox.style.display = DisplayStyle.None; logWrap.Insert(0, castBox);
+
+            // Nút hủy nhắm: chỉ hiện lúc đang nhắm, thả ngón trên nút là không tung chiêu
+            aimX = El(); Abs(aimX, null, M + 6); aimX.style.right = Length.Percent(30); aimX.style.alignItems = Align.Center; aimX.style.justifyContent = Justify.Center;
+            aimX.style.backgroundColor = T(Theme.BG0, 0.75f);
+            var x = Lbl("✕", 22, "#ffffff", true); aimX.Add(x);
+            aimX.style.display = DisplayStyle.None; hud.Add(aimX);
+        }
+
+        /// <summary>Mỗi khung: thanh vận chiêu theo tiến độ niệm, và điểm nhắm theo ngón đang giữ</summary>
+        void CastFrame(Game g, float dt, float al)
+        {
+            if (castBox == null) return;
+            var id = g.Chanting; var s = id != null ? Skills.SKILL[id] : null; var p = g.Player;
+            if (s == null || !s.Impact.HasValue || p.CastDur <= 0)
+            {
+                if (castKey != null) { castKey = null; castPct = -1; castBox.style.display = DisplayStyle.None; }
+            }
+            else
+            {
+                if (castKey != id) { castKey = id; castPct = -1; castBox.style.display = DisplayStyle.Flex; }
+                float k = Mathf.Clamp01((float)((p.StateT + al * App.DT) / (p.CastDur * s.Impact.Value)));
+                castFill.style.width = Length.Percent(k * 100);
+                int pct = Mathf.RoundToInt(k * 100);
+                if (pct != castPct) { castPct = pct; castTxt.text = $"{s.Name} ({pct}%)"; }
+            }
+
+            if (aimBtn == null) return;
+            if (g.Dead) { AimEnd(); return; }
+            if (!aimOn && (aimHold += dt) >= AIM_HOLD) AimBegin(g);
+            if (aimOn) AimUpdate(g);
+        }
+
+        /// <summary>Ngón vừa chạm một nút chiêu nhắm được: chờ xem là chạm nhanh, giữ hay kéo</summary>
+        void AimDown(PointerDownEvent e, SkillBtn b, string id)
+        {
+            aimBtn = b; aimId = id; aimPtr = e.pointerId; aimStart = e.position; aimDrag = Vector2.zero; aimHold = 0; aimOn = false;
+            b.El.CapturePointer(e.pointerId);
+        }
+
+        void AimMove(PointerMoveEvent e, SkillBtn b)
+        {
+            if (aimBtn != b || e.pointerId != aimPtr) return;
+            aimDrag = (Vector2)e.position - aimStart;
+            var g = app?.G; if (g == null) return;
+            if (!aimOn && aimDrag.magnitude > AIM_DRAG) AimBegin(g);
+            if (aimOn) { Aim.Cancel = aimX.worldBound.Contains(e.position); AimPaint(); }
+        }
+
+        void AimUp(PointerUpEvent e, SkillBtn b)
+        {
+            if (aimBtn != b || e.pointerId != aimPtr) return;
+            bool on = aimOn, cancel = aimOn && aimX.worldBound.Contains(e.position); var id = aimId; var at = Aim.At;
+            AimEnd();
+            if (!on) QuickCast(b);
+            else if (!cancel) app?.CastAtPoint(id, at);
+        }
+
+        /// <summary>Chạm nhanh: tung như trước (ô chuột thì chiêu trong ô, chiêu trên cung thì chính nó), tự chọn mục tiêu</summary>
+        void QuickCast(SkillBtn b) { if (b.Slot != null) app?.CastSlot(b.Slot); else app?.UseSkillId(b.Id); }
+
+        void AimBegin(Game g)
+        {
+            var s0 = aimId != null ? Skills.SKILL[aimId] : null; if (s0 == null) { AimEnd(); return; }
+            var sd = Skills.At(s0, g.SkillLv(aimId)); var p = g.Player;
+            aimOn = true; Aim.On = true; Aim.Cancel = false; Aim.Range = (float)sd.Range; Aim.Radius = (float)sd.Radius;
+            // Điểm đầu: mục tiêu đang đánh hoặc con gần nhất trong tầm, không có thì trước mặt 60% tầm
+            Actor t = null; double cur = g.Order != null ? g.Order.Target : 0;
+            foreach (var m in g.Mobs) if (m.Id == cur && m.Hp > 0) { t = m; break; }
+            t = t ?? g.NearestMob(sd.Range);
+            aimBase = t != null ? new Vector2((float)(t.X - p.X), (float)(t.Y - p.Y)) : new Vector2((float)System.Math.Cos(p.Dir), (float)System.Math.Sin(p.Dir)) * Aim.Range * 0.6f;
+            if (aimBase.magnitude > Aim.Range) aimBase = aimBase.normalized * Aim.Range;
+            float d = touchSize; Size(aimX, d, d); Round(aimX, d / 2); aimX.style.display = DisplayStyle.Flex;
+            AimUpdate(g); AimPaint();
+        }
+        Vector2 aimBase;
+
+        /// <summary>Điểm nhắm theo ngón: chưa kéo thì giữ điểm đầu; kéo thì hướng theo hướng kéo trên màn hình, kéo 1,6 cỡ nút là hết tầm</summary>
+        void AimUpdate(Game g)
+        {
+            var p = g.Player; var off = aimBase;
+            if (aimDrag.magnitude > AIM_DRAG)
+            {
+                float full = 1.6f * touchSize, k = Mathf.Clamp01(aimDrag.magnitude / full);
+                // Hướng màn hình (x phải, y xuống) ra hướng sim, đúng phép chiếu 2:1 để đường nhắm song song với hướng kéo
+                float sx = aimDrag.x, sy = aimDrag.y; var dir = new Vector2(sx + 2 * sy, 2 * sy - sx).normalized;
+                off = dir * (k * Aim.Range);
+            }
+            Aim.At = new Vector2((float)p.X, (float)p.Y) + off;
+        }
+
+        void AimPaint()
+        {
+            aimX.style.backgroundColor = Aim.Cancel ? T("#c8332a", 0.9f) : T(Theme.BG0, 0.75f);
+            Ring(aimX, Aim.Cancel ? T("#ffb0a0") : T("#ffffff", 0.7f), 2);
+        }
+
+        void AimEnd()
+        {
+            if (aimBtn != null && aimPtr >= 0 && aimBtn.El.HasPointerCapture(aimPtr)) aimBtn.El.ReleasePointer(aimPtr);
+            aimBtn = null; aimId = null; aimPtr = -1; aimOn = false; Aim = default;
+            if (aimX != null) aimX.style.display = DisplayStyle.None;
+        }
+    }
+}

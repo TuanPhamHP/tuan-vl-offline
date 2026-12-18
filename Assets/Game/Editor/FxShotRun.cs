@@ -12,6 +12,8 @@ namespace LacKiem.EditorTools
     {
         public static void Run()
         {
+            // Bộ model thử nghiệm dựng trước khi vào play mode (lúc đang chơi thì các script nhập hoãn lại)
+            TrialKitImport.BuildNow();
             EditorSceneManager.OpenScene("Assets/Scenes/SampleScene.unity");
             EditorApplication.EnterPlaymode();
         }

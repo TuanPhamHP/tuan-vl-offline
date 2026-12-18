@@ -85,6 +85,7 @@ namespace LacKiem.Runtime
         {
             int w = 128, h = 128;
             if (name == "_comet" || name == "_flame" || name == "_sword") { w = 256; h = 64; } else if (name == "_spike") { w = 64; h = 256; } else if (name == "_arc" || name == "_ring" || name == "_disc" || name == "_shell") { w = h = 256; }
+            else if (name == "_bolt") { w = 64; h = 256; }
             else if (name == "_pillar") { w = 64; h = 128; } else if (name == "_hex") { w = h = 32; } else if (name == "_thin") { w = h = 512; }
             var px = new Color32[w * h];
             for (int j = 0; j < h; j++)
@@ -94,6 +95,14 @@ namespace LacKiem.Runtime
                     switch (name)
                     {
                         case "_soft": a = Mathf.Exp(-d * d * 5) * (1 - Smooth(0.85f, 1, d)); break;
+                        case "_bolt":
+                            {
+                                // Tia sét dựng đứng, gốc ở đáy: đường gấp khúc 9 đốt lệch ngẫu nhiên (tất định), lõi sáng, quầng mảnh, thon về ngọn
+                                float v = (y + 1) / 2, seg = v * 9; int k0 = Mathf.FloorToInt(seg); float f0 = seg - k0;
+                                float P(int k) => k <= 0 ? 0 : (Noise(k * 3.17f + 0.5f, 7.3f) - 0.5f) * 1.1f;
+                                float xc = Mathf.Lerp(P(k0), P(k0 + 1), f0), dx = (x - xc) / (0.07f + 0.05f * (1 - v));
+                                a = (Mathf.Exp(-dx * dx) + 0.35f * Mathf.Exp(-dx * dx * 0.12f)) * Smooth(0, 0.04f, v) * Smooth(1, 0.85f, v); lum = 1; break;
+                            }
                         case "_shadow": { a = (1 - Smooth(0.35f, 1, d)) * (0.75f + 0.25f * (1 - Smooth(0, 0.6f, d))); lum = 0; break; }
                         case "_thin": { float r = (d - 0.95f) / 0.012f; a = Mathf.Exp(-r * r) * (1 - Smooth(0.985f, 1, d)); break; }
                         case "_ring": { float r = (d - 0.84f) / 0.07f; a = Mathf.Exp(-r * r) + 0.25f * Mathf.Exp(-(d - 0.8f) * (d - 0.8f) / 0.02f); a = Mathf.Min(1, a) * (1 - Smooth(0.97f, 1, d)); break; }

@@ -25,7 +25,7 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Phiên bản cấu trúc save. Đổi cấu trúc Char thì tăng SAVE_V và thêm bước migrate trong SaveFile.cs.</summary>
-        public const double SAVE_V = 10;
+        public const double SAVE_V = 11;
         public const int BAG_MAX = 48;
         public static JsMap<double> EmptyAttr()
         {
@@ -56,7 +56,15 @@ namespace LacKiem.Sim
             };
         }
         /// <summary>Hai ô chuột trống (ô trái đánh bằng đòn thường), chưa gán phím</summary>
-        public static Hotbar NewHotbar() => new Hotbar { L = "", R = "", Keys = new JsMap<HotKey>() };
+        /// <summary>Số bộ chiêu và số ô mỗi bộ của cụm chiêu trên màn hình</summary>
+        public const int BAR_SETS = 4, BAR_SLOTS = 8;
+        public static Hotbar NewHotbar() => new Hotbar { L = "", R = "", Keys = new JsMap<HotKey>(), Sets = NewSets(), Set = 0 };
+        public static List<List<string>> NewSets()
+        {
+            var r = new List<List<string>>();
+            for (int i = 0; i < BAR_SETS; i++) { var l = new List<string>(); for (int j = 0; j < BAR_SLOTS; j++) l.Add(""); r.Add(l); }
+            return r;
+        }
         /// <summary>Nhân vật dùng trong sim: đồng hồ bắt đầu từ mốc cố định để kết quả tất định</summary>
         public static Char SimChar(string name, BotCfg bot, string species = "cao") => NewChar(name, new NewLook { Species = species }, bot, Economy.SIM_EPOCH);
         public static double GearTier(double lvl) => Items.GearTier(lvl);

@@ -178,8 +178,22 @@ namespace LacKiem.Runtime
             if (t == null) foreach (var m in g.Mobs) if (m.Id == cur && m.Hp > 0) { t = m; break; }
             if (t == null) t = g.NearestMob();
             if (t == null) { Hud.Toast("Không có mục tiêu ở gần."); return; }
-            g.Attack(t.Id, s.Id, true, MainSkill());
+            // Chiêu có hồi chiêu chỉ tung một lần rồi đứng yên, không tự đánh thường tiếp (chủ dự án 18/12/2026); đòn thường thì đánh lặp
+            if (s.Cd > 0) g.Attack(t.Id, s.Id, false);
+            else g.Attack(t.Id, s.Id, true, MainSkill());
         }
+
+        /// <summary>Tung chiêu vào điểm đã nhắm trên đất (giữ nút chiêu rồi kéo, HudCast.cs)</summary>
+        public void CastAtPoint(string id, Vector2 sim)
+        {
+            var g = G; if (id == null || g.Dead) return;
+            B.Yield();
+            var r = g.CastAt(id, sim.x, sim.y);
+            if (r == "mp") Hud.Toast("Không đủ nội lực.");
+        }
+
+        /// <summary>Người chơi tự di chuyển lúc đang niệm ấn thì ngắt niệm (vẫn mất nội lực và tính hồi chiêu); đòn thường không ngắt</summary>
+        void Interrupt() { if (G.CancelCast()) Hud.Toast("Đã ngắt vận chiêu."); }
 
         /// <summary>Chiêu đánh lặp khi bấm quái: chiêu ở ô chuột trái, trừ chiêu quanh thân (khi đó đánh đòn thường)</summary>
         string MainSkill() { var id = G.SlotSkill("L"); var s = id == null ? null : Skills.SKILL[id]; return s == null || Skills.SelfCast(s) ? null : id; }
@@ -229,7 +243,7 @@ namespace LacKiem.Runtime
                 // Đi bằng phím mũi tên (WASD là phím tắt chiêu theo VL2)
                 int sx = (kb.rightArrowKey.isPressed ? 1 : 0) - (kb.leftArrowKey.isPressed ? 1 : 0);
                 int sy = (kb.downArrowKey.isPressed ? 1 : 0) - (kb.upArrowKey.isPressed ? 1 : 0);
-                if (sx != 0 || sy != 0) { B.Yield(); g.Nudge(sx + sy, sy - sx); }
+                if (sx != 0 || sy != 0) { B.Yield(); Interrupt(); g.Nudge(sx + sy, sy - sx); }
                 // Phím tắt chiêu: đang mở bảng chọn chiêu và trỏ vào một chiêu thì gán phím, không thì nạp hoặc dùng chiêu
                 for (int i = 0; i < HOTKEYS.Length; i++)
                 {
@@ -237,6 +251,9 @@ namespace LacKiem.Runtime
                     if (Hud.PickHover != null) { g.BindKey(k, Hud.PickHover, Hud.PickSlot); Hud.RefreshPicker(); } else PressHotkey(k);
                 }
                 if ((kb.deleteKey.wasPressedThisFrame || kb.backspaceKey.wasPressedThisFrame) && Hud.PickHover != null) { var k = g.KeyFor(Hud.PickHover); if (k != null) g.UnbindKey(k); Hud.RefreshPicker(); }
+                // F1 tới F4: đổi bộ chiêu của cụm chiêu
+                if (kb.f1Key.wasPressedThisFrame) g.SetBar(0); if (kb.f2Key.wasPressedThisFrame) g.SetBar(1);
+                if (kb.f3Key.wasPressedThisFrame) g.SetBar(2); if (kb.f4Key.wasPressedThisFrame) g.SetBar(3);
                 if (kb.digit1Key.wasPressedThisFrame) Pot("hp");
                 if (kb.digit2Key.wasPressedThisFrame) Pot("mp");
                 if (kb.spaceKey.wasPressedThisFrame) ToggleBot();
@@ -245,7 +262,7 @@ namespace LacKiem.Runtime
             }
             // Joystick ảo (màn cảm ứng) đi như WASD: sx sang phải, sy xuống dưới màn hình
             var st = Hud.Stick;
-            if (st.sqrMagnitude > 0.04f) { float sx = st.x, sy = -st.y; B.Yield(); g.Nudge(sx + sy, sy - sx); }
+            if (st.sqrMagnitude > 0.04f) { float sx = st.x, sy = -st.y; B.Yield(); Interrupt(); g.Nudge(sx + sy, sy - sx); }
             // Vừa có chạm thì bỏ chuột: trình duyệt điện thoại giả lập sự kiện chuột sau mỗi lần chạm
             if (Touches(g, dt)) { View.Hover = 0; return; }
             if (mouse == null) return;
@@ -333,7 +350,7 @@ namespace LacKiem.Runtime
                 if (g.NearNpc(n.Id)) Talk(n.Id); else g.GoNpc(n.Id);
                 return;
             }
-            var w = View.ScreenToSim(mp); B.Yield();
+            var w = View.ScreenToSim(mp); B.Yield(); Interrupt();
             if (g.MoveTo(w.x, w.y)) View.Mark(w);
             hold = mp; holdT = 0;
         }

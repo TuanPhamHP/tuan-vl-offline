@@ -14,7 +14,8 @@ namespace LacKiem.Sim
     }
 
     /// <summary>
-    /// Hai ô chiêu chuột và phím tắt (vo-cong.md mục 7, save bản 10). Lưu theo nhân vật; auto không dùng, vẫn gọi lệnh như người chơi.
+    /// Hai ô chiêu chuột và phím tắt (vo-cong.md mục 7, save bản 10), cộng các bộ chiêu của cụm chiêu trên màn hình (save bản 11).
+    /// Lưu theo nhân vật; auto không dùng, vẫn gọi lệnh như người chơi.
     /// </summary>
     public class Hotbar
     {
@@ -22,6 +23,13 @@ namespace LacKiem.Sim
         public string L, R;
         /// <summary>Phím tắt (Q, W, E…) → chiêu và ô chuột nó nạp vào</summary>
         public JsMap<HotKey> Keys;
+        /// <summary>
+        /// Các bộ chiêu (Game.BAR_SETS bộ, mỗi bộ Game.BAR_SLOTS ô, rỗng là ô trống): người chơi xếp chiêu vào ô rồi đổi qua lại giữa
+        /// các bộ ngay trên màn hình (chủ dự án chốt 18/12/2026, phái có hàng chục chiêu thì một bộ không đủ)
+        /// </summary>
+        public List<List<string>> Sets;
+        /// <summary>Bộ đang dùng (0 là bộ đầu)</summary>
+        public double Set;
     }
     public class HotKey
     {

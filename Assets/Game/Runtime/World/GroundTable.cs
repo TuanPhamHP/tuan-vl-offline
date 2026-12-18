@@ -63,8 +63,10 @@ namespace LacKiem.Runtime
             // Thanh Trúc Lâm: cỏ xanh, đường đất, sỏi, mảng đất rêu lá rụng
             ["bamboo"] = new Theme
             {
-                Base = L("co_a", 3.5f), Road = L("duong", 4f), Stone = L("soi", 2.5f), Extra = L("reu", 4f),
-                ExtraAt = 0.56f, StoneAt = 0.72f,
+                // Cỏ: thảm lá vẽ theo hướng nhìn nên không uốn UV (warp 0), lặp mỗi 4 ô
+                Base = L("co_a", 4f, null, 1f, 0f), Road = L("duong", 4f), Stone = L("soi", 2.5f), Extra = L("reu", 4f),
+                // Mảng đất rêu lá rụng chỉ còn lác đác (ngưỡng cao) và dưới gốc cây, để cỏ là nền chính
+                ExtraAt = 0.7f, StoneAt = 0.72f, ExtraProp = 0.45f,
             },
             // Hắc Phong Lĩnh: cỏ sẫm úa vàng, đường đất khô, sỏi, mảng đất trống
             ["ridge"] = new Theme

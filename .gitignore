@@ -55,3 +55,7 @@ test-results.xml
 
 # Bộ đệm của wrangler khi deploy
 .wrangler/
+
+# Model thử nghiệm theo giấy phép Quaternius QAL (không được phát tán lại tệp gốc), xem NGUON.txt trong thư mục đó
+/Assets/Game/Art/Characters/Quaternius/Races/
+/Assets/Game/Art/Characters/Quaternius/Races.meta

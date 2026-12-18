@@ -39,7 +39,7 @@ Mô tả không có số liệu từng cấp có nguồn tin cậy, nên mọi s
 
 ## 3. Quy ước riêng
 
-- **Hệ của Đạo Gia:** mỗi chiêu ghi hệ ở bảng. Vô Thượng Thái Cực Kiếm (trấn phái) mang hệ khắc hệ của mục tiêu chính.
+- **Hệ của Đạo Gia:** mỗi chiêu ghi hệ ở bảng. Vạn Kiếm Quy Tông (trấn phái, trước 19/12/2026 tên là Vô Thượng Thái Cực Kiếm) gây sát thương hệ Vô, mười thanh kiếm mang năm màu ngũ hành chỉ là hình.
 - **Lên tầng theo "Chiêu 1", "Chiêu 2" của VL2:** chiêu nào có tên chiêu thức đặc biệt thì hiệu ứng lên tầng 2, tầng 3 mang tên đó; Yếu Quyết "+10% Chiêu 1" là +10% tỉ lệ lên tầng 2 của riêng chiêu đó (vẫn trong trần chung 35%). Chiêu không ghi thì dùng mặc định theo kiểu.
 - **Không xét sau lưng** (chủ dự án chốt): Thiếu Âm Quyết chỉ cần áp sát mục tiêu; Thê Vân Tung vẫn nhảy ra sau lưng cho đẹp nhưng sim không xét hướng quay mặt.
 - **Ẩn thân** (Tàn Ảnh Quyết, chốt): quái mất dấu và đứng tại chỗ, không về chỗ sinh (tránh bẫy "canh giữ và quái mất dấu" ở CLAUDE.md); boss mất dấu tối đa 2 giây.
@@ -54,21 +54,21 @@ Kiếm, nội công, đánh xa. 20 chiêu: 15 chủ động, 5 bị động (l�
 | 10 | Võ Đang Kiếm Pháp | Vô | bolt | single | Đòn thường. Kiếm khí cơ bản bay thẳng vào mục tiêu |
 | 10 | Tích Dương Kiếm Khí | Hỏa | bolt | aoe | Kiếm khí bắn thẳng, trúng cả hàng |
 | 12 | Võ Đang Kiếm Kinh | | bị động | buff | Tâm pháp nhập môn: tăng nội lực tối đa, hồi nội lực |
-| 15 | Triền Mộng Kiếm Ý | Mộc | blast | control | Trói chân mục tiêu và quái quanh nó, tốc chạy giảm mạnh; niệm ấn 2 giây như mọi chiêu (chủ dự án đổi 18/12/2026) |
+| 15 | Triền Mộng Kiếm Ý | Mộc | blast | control | Vòng trói từ trên trời giáng xuống quấn chân mục tiêu và quái quanh nó, tốc chạy giảm mạnh; chiêu xuất nhanh, niệm 0,8 giây (chủ dự án đổi 19/12/2026) |
 | 20 | Vô Ngã Tâm Pháp | | buff | defense | Dồn nội khí thành tấm chắn: sát thương nhận vào trừ vào nội lực trước |
 | 25 | Thái Thanh Kiếm Khí | Kim | strike | aoe, control | Một luồng kiếm khí quét hình quạt, làm chậm |
 | 25 | Thái Hư Chân Khí | | bị động | buff, defense | Nội lực tối đa tăng mạnh, Khí Hải cho nhiều nội lực hơn, khiên Vô Ngã chặn nhiều hơn |
-| 30 | Lạc Sương Kiếm Ý | Thủy | blast | control | Khóa tay quái trong vùng: ra đòn chậm hẳn |
+| 30 | Lạc Sương Kiếm Ý | Thủy | blast | control | Vòng trói từ trên trời giáng xuống khóa tay quái trong vùng: ra đòn thưa hẳn; chiêu xuất nhanh, niệm 0,8 giây (chủ dự án đổi 19/12/2026) |
 | 35 | Chính Lưỡng Nghi Kiếm Pháp | | bị động | buff | Tăng nội công và tốc độ thi triển |
 | 40 | Huyền Vũ Kiếm Trận | Thổ | trap | control, defense | Dựng tường khí chặn đường; quái chạm tường bị đẩy lùi và nhận sát thương |
-| 45 | Ngự Kiếm Quyết | | dash | mobility | Niệm ấn 2 giây rồi ngự kiếm lướt tới điểm chọn, đi xuyên Huyền Vũ Kiếm Trận |
+| 45 | Ngự Kiếm Quyết | | dash | mobility | Dịch chuyển tức thì tới điểm chọn, không niệm (chủ dự án sửa lại 18/12/2026) |
 | 50 | Ngũ Hành Kiếm Ý | | bị động | buff | Đánh liên tiếp bằng nhiều hệ khác nhau thì sát thương tăng dần |
-| 55 | Bát Quái Kiếm Khí | Thổ | blast | aoe, control | Bát quái trận khóa quái, gây sát thương cả một vùng rộng |
-| 60 | Vô Thượng Thái Cực Kiếm | khắc mục tiêu | blast | aoe, control | Trấn phái. Thái cực âm dương: nhịp đầu hút quái về tâm, nhịp sau nổ |
+| 55 | Bát Quái Kiếm Khí | Thổ | blast | burst, control | Kiếm khí đánh vào một điểm rồi nổ 8 lần liên tiếp, khóa chân; dồn sát thương nhanh vào một chỗ (chủ dự án sửa 18/12/2026, trước là vùng rộng) |
+| 60 | Vạn Kiếm Quy Tông | Vô | blast | aoe, control | Trấn phái (chủ dự án đổi 19/12/2026, id vẫn là `dg_thaicuc`). Triệu hồi 10 thanh kiếm năm màu ngũ hành lao tới kẻ địch quanh điểm nhắm; mỗi thanh chém qua lại 3 lượt rồi tan, mỗi lượt gây sát thương trong 2 ô và làm chậm |
 | 70 | Thái Ất Tam Thanh Kiếm | Kim | bolt | aoe | Ba luồng kiếm khí xuyên thấu |
 | 80 | Thần Môn Thập Tam Kiếm | Mộc | strike | single, control | Chớp mắt chém 13 kiếm vào huyệt Thần Môn, mục tiêu tạm mất sức đánh |
-| 90 | Địa Ninh Huyền Âm Kiếm | Thủy | blast | aoe | Kiếm khí dẫn theo địa khí, mục tiêu không né được |
-| 95 | Thiên Thanh Thuần Dương Kiếm | Hỏa | bolt | aoe | Nhiều luồng kiếm khí bắn thẳng hình quạt, đứng sát cũng trúng |
+| 90 | Địa Ninh Huyền Âm Kiếm | Thủy | blast | aoe | Nổ ở điểm nhắm rồi tỏa 6 luồng kiếm thủy chia đều 360 độ, mỗi luồng bay 7 ô tính từ tâm nổ, xuyên thấu, gây sát thương và làm chậm (chủ dự án đổi 19/12/2026) |
+| 95 | Thiên Thanh Thuần Dương Kiếm | Hỏa | bolt | aoe | Năm ngọn lửa kiếm nối nhau lao theo một đường thẳng, xuyên thấu, rồi một dải lửa rộng quét dọc đường đó (chủ dự án đổi 19/12/2026 theo video mẫu) |
 | 100 | Huyền Thiên Hộ Thể | | bị động | defense | Tăng phòng thủ; khi khiên Vô Ngã đang bật thì chịu đòn tốt hơn |
 | 110 | Chân Vũ Thất Tiệt Kiếm | Vô | blast | aoe | AoE rất rộng theo hình Thất Tinh, bảy sao lần lượt giáng xuống |
 
@@ -77,29 +77,29 @@ Kiếm, nội công, đánh xa. 20 chiêu: 15 chủ động, 5 bị động (l�
 | Võ Đang Kiếm Pháp | 0 | 0 | theo tốc đánh | tầm 6 | 90% → 165% | Nội công cơ bản +8% |
 | Tích Dương Kiếm Khí | 18 → 45 | 4 → 3 | 0,8 | tầm 7, xuyên cả hàng | 150% → 300% | Thi triển nhanh hơn 25% |
 | Võ Đang Kiếm Kinh | | | | | Nội lực tối đa +3% → +15%; hồi nội lực +0,3 → +1,5 mỗi giây | Nội lực dưới 30% thì hồi nội lực gấp đôi |
-| Triền Mộng Kiếm Ý | 20 → 50 | 15 → 12 | 2,4 giây (trước là tức thì) | tầm 7; bán kính 2 | 80% → 160%; tốc chạy giảm 50% → 70% trong 8 giây | Thời gian +60%, nội lực −40% |
+| Triền Mộng Kiếm Ý | 20 → 50 | 15 → 12 | 1 giây, phát ở 0,8 giây | tầm 7; bán kính 2 | 80% → 160%; tốc chạy giảm 50% → 70% trong 8 giây | Thời gian +60%, nội lực −40% |
 | Vô Ngã Tâm Pháp | 30 → 60 | 30 → 20 | 1,0 | | 60 → 180 giây: sát thương nhận vào trừ vào nội lực trước, 1 nội lực chặn 3 → 5 sát thương; nội lực dưới 10% thì khiên tắt | Khi khiên bật: mỗi nội lực chặn thêm 1 sát thương, thời gian hiệu ứng xấu trên mình giảm 30%; thi triển nhanh hơn 60% |
 | Thái Thanh Kiếm Khí | 25 → 60 | 15 → 10 | 0,6 | quạt 90°, tầm 5 | 180% → 360%; chậm 30% trong 3 giây | Hồi chiêu −5 giây |
 | Thái Hư Chân Khí | | | | | Nội lực tối đa +10% → +50%; mỗi điểm Khí Hải cho thêm 1 → 3 nội lực; khiên Vô Ngã mỗi nội lực chặn thêm 0,2 → 1 sát thương | Khi khiên Vô Ngã chặn đòn, 10% sát thương chặn được hoàn lại thành nội lực |
-| Lạc Sương Kiếm Ý | 20 → 50 | 15 → 12 | 0,4 | tầm 7; bán kính 2,5 | 100% → 200%; tốc ra đòn của quái giảm 30% → 50% trong 8 giây | Thời gian +60%, nội lực −40% |
+| Lạc Sương Kiếm Ý | 20 → 50 | 15 → 12 | 1 giây, phát ở 0,8 giây | tầm 7; bán kính 2,5 | 100% → 200%; tốc ra đòn của quái giảm 30% → 50% trong 8 giây | Thời gian +60%, nội lực −40% |
 | Chính Lưỡng Nghi Kiếm Pháp | | | | | Nội công +3% → +15%; +20 → +200 điểm tốc độ xuất chiêu | Nội công thêm 5% |
 | Huyền Vũ Kiếm Trận | 40 → 90 | 60 → 40 | 0,8 | tầm 8; tường dài 5 ô | Tường đứng 6 → 10 giây, quái không đi qua; quái chạm tường bị đẩy lùi 1 ô và nhận 80% → 160% (mỗi quái tối đa một lần mỗi giây) | Nội lực −40%, hồi chiêu −15 giây |
-| Ngự Kiếm Quyết | 20 → 40 | 30 → 20 | 2,4 giây (trước là tức thì) | tầm 6 → 9 | Dịch chuyển tới điểm chọn, xuyên tường Huyền Vũ | Hồi chiêu −12 giây |
+| Ngự Kiếm Quyết | 20 → 40 | 30 → 20 | tức thì (0,15) | tầm 6 → 9 | Dịch chuyển tới điểm chọn, xuyên tường Huyền Vũ | Hồi chiêu −12 giây |
 | Ngũ Hành Kiếm Ý | | | | | Mỗi hệ khác nhau đã trúng mục tiêu trong 8 giây gần nhất cho thêm 2% → 5% sát thương, tối đa 5 hệ | Đủ 5 hệ thì chiêu kế tiếp không tốn nội lực |
-| Bát Quái Kiếm Khí | 50 → 110 | 12 → 9 | 1,2 | tầm 8; bán kính 3,5 → 4,5 | Trói 1 giây lúc trận mở; 4 nhịp trong 2 giây, mỗi nhịp 90% → 180% | +10% tỉ lệ lên tầng 2 |
-| Vô Thượng Thái Cực Kiếm | 100 → 180 (cấp 30: 210) | 30 → 20 (cấp 30: 18) | 1,0 | tầm 8; bán kính 4 → 5,5 (cấp 30: 6) | Nhịp âm hút quái về tâm 2 ô; nhịp dương nổ; mỗi nhịp 300% → 550% (cấp 30: 700%); mang hệ khắc mục tiêu chính | Nhịp dương làm choáng 1,5 giây |
+| Bát Quái Kiếm Khí | 50 → 110 | 12 → 9 | 2,4 (niệm) | tầm 8; bán kính 1,2 | Trói 1 giây; nổ 8 lần mỗi 0,1 giây, mỗi lần 50% → 100% (nhân thêm `CHANT_DMG`) | +10% tỉ lệ lên tầng 2 |
+| Vạn Kiếm Quy Tông | 100 → 180 (cấp 30: 210) | 30 → 20 (cấp 30: 18) | 2,4 giây, phát ở 2 giây | tầm 8; tìm địch trong 6 ô quanh điểm nhắm; mỗi lần đâm trúng trong 2 ô | 10 thanh kiếm × 3 lượt chém cách nhau 0,2 giây, mỗi lượt 30% → 55% (cấp 30: 70%); làm chậm bước chạy 10% → 62% (cấp 30: 90%) trong 3 giây | Chưa chốt lại sau khi đổi chiêu |
 | Thái Ất Tam Thanh Kiếm | 40 → 90 | 6 → 4 | 0,8 | tầm 7; quạt hẹp, xuyên | 3 luồng, mỗi luồng 120% → 230% | +10% tỉ lệ lên tầng 2 |
 | Thần Môn Thập Tam Kiếm | 45 → 95 | 10 → 7 | 0,5 | tầm 6 | 13 kiếm, mỗi kiếm 25% → 45%; mục tiêu giảm 20% → 30% công trong 4 giây | +10% tỉ lệ lên tầng 2 |
-| Địa Ninh Huyền Âm Kiếm | 45 → 100 | 8 → 6 | 0,8 | tầm 8; nổ bán kính 2,5 | 220% → 420%; không bị né | +10% tỉ lệ lên tầng 2 |
-| Thiên Thanh Thuần Dương Kiếm | 50 → 110 | 8 → 6 | 1,0 | tầm 7; quạt 5 luồng | 5 luồng, mỗi luồng 90% → 170%; mỗi quái trúng tối đa 2 luồng | +10% tỉ lệ lên tầng 2 |
+| Địa Ninh Huyền Âm Kiếm | 45 → 100 | 8 → 6 | 2,4 giây, phát ở 2 giây | tầm 8; nổ bán kính 2,5; 6 luồng kiếm bay 7 ô | 220% → 420%, mỗi quái nhận tối đa một đòn (vụ nổ hoặc một luồng kiếm); làm chậm bước chạy 30% → 50% trong 3 giây | +10% tỉ lệ lên tầng 2 |
+| Thiên Thanh Thuần Dương Kiếm | 50 → 110 | 8 → 6 | 2,4 giây, phát ở 2 giây | tầm 8; đường thẳng dài 9,2 ô | 5 ngọn lửa, mỗi ngọn 30% → 55%, cách nhau 0,08 giây; dải lửa cuối gấp 2,5 lần một ngọn, rộng gấp đôi; tất cả xuyên thấu | +10% tỉ lệ lên tầng 2 |
 | Huyền Thiên Hộ Thể | | | | | Ngoại phòng, nội phòng +5% → +20%; khi Vô Ngã Tâm Pháp đang bật, sát thương nhận vào giảm thêm 3% → 12% | Sinh lực dưới 30% thì tự dùng Ngự Kiếm Quyết ra xa 5 ô, mỗi 60 giây một lần |
-| Chân Vũ Thất Tiệt Kiếm | 120 → 200 | 30 → 22 | 1,5 | tầm 8; bán kính 6 | 7 sao, mỗi sao 300% → 500% | Khi bảy sao xuất hiện, kẻ địch trong vùng giảm 50% tốc chạy |
+| Chân Vũ Thất Tiệt Kiếm | 120 → 200 | 30 → 22 | 2,4 giây, phát ở 2 giây | tầm 8; bán kính 6 | 7 sao, mỗi sao 300% → 500%, hai sao cách nhau 0,15 giây (chủ dự án đổi 19/12/2026, trước là 0,3) | Khi bảy sao xuất hiện, kẻ địch trong vùng giảm 50% tốc chạy |
 
 **Lên tầng ghi đè** (tên lấy từ chiêu thức đặc biệt của VL2):
 
 - Thái Ất Tam Thanh Kiếm: tầng 2 **Đẩu Chuyển Tinh Hà**, ba luồng quay ngược lại trúng thêm một lần; tầng 3 **Nhất Kiếm Hóa Tam Thanh**, đánh ngã 1 giây.
 - Thần Môn Thập Tam Kiếm: tầng 2 giảm thêm 20% ngoại công mục tiêu trong 5 giây; tầng 3 giảm 40% ngoại công và lan sang quái trong 2 ô.
-- Địa Ninh Huyền Âm Kiếm: tầng 3 làm chậm 50% trong 3 giây.
+- Địa Ninh Huyền Âm Kiếm: làm chậm đã là tác dụng thường của chiêu từ 19/12/2026 (30% → 50% trong 3 giây); tác dụng riêng của tầng 3 chờ chốt lại. Phần "không bị né" của bản thiết kế cũ chưa làm.
 - Chân Vũ Thất Tiệt Kiếm: tầng 2 choáng 1 giây, tầng 3 choáng 2 giây.
 - Vô Ngã Tâm Pháp: tầng 2 mỗi nội lực chặn thêm 0,5 sát thương, tầng 3 thêm 1 (theo bản CN 2021).
 
@@ -109,7 +109,7 @@ Kiếm, nội công, đánh xa. 20 chiêu: 15 chủ động, 5 bị động (l�
 - Chọn chiêu khắc hệ quái (Kim đánh Mộc, Mộc đánh Thổ, Thủy đánh Hỏa, Hỏa đánh Kim, Thổ đánh Thủy), tránh hệ bị khắc; không có hệ khắc thì dùng Vô hệ và chiêu mạnh nhất đang sẵn.
 - Quái cận chiến lao tới: Triền Mộng Kiếm Ý, rồi Huyền Vũ Kiếm Trận chắn giữa mình và nhóm quái; quái đang đánh mình: Lạc Sương Kiếm Ý.
 - Bị vây và sinh lực dưới 50%: Ngự Kiếm Quyết ra xa.
-- Từ 3 quái tụ một chỗ: Bát Quái Kiếm Khí, Thiên Thanh Thuần Dương Kiếm, Chân Vũ Thất Tiệt Kiếm, Vô Thượng Thái Cực Kiếm. Boss: Lạc Sương Kiếm Ý, Thần Môn Thập Tam Kiếm, rồi chiêu khắc hệ.
+- Từ 3 quái tụ một chỗ: Bát Quái Kiếm Khí, Thiên Thanh Thuần Dương Kiếm, Chân Vũ Thất Tiệt Kiếm, Vạn Kiếm Quy Tông. Boss: Lạc Sương Kiếm Ý, Thần Môn Thập Tam Kiếm, rồi chiêu khắc hệ.
 
 **Hình ảnh:** kiếm có linh mạch lam; kiếm khí đổi màu theo hệ (Kim trắng bạc, Mộc lục, Thủy lam, Hỏa đỏ cam, Thổ vàng đất, Vô lam nhạt). Huyền Vũ Kiếm Trận là bức tường kiếm khí có hình rùa rắn mờ. Bát Quái Kiếm Khí và Vô Thượng Thái Cực Kiếm in hình bát quái, thái cực xoay trên đất. Chân Vũ Thất Tiệt Kiếm là bảy ngôi sao theo hình Bắc Đẩu giáng xuống.
 
@@ -170,6 +170,7 @@ Bút, ngoại công, hệ Thổ, cận chiến. 13 chiêu: 11 chủ động, 2 b
 
 - Mốc nhịp lên cấp (chủ dự án chốt): chậm như Thiếu Lâm, mỗi nhánh tới cấp 60 trong khoảng 70 đến 80 giờ sim. Bản cũ Võ Đang chết 17 lần trong 64 giờ, nhiều nhất năm phái; sim soi số lần chết.
 - Đạo Gia cần sim đếm số lần dùng chiêu theo hệ để kiểm auto có chọn đúng hệ khắc.
+- Huyền Vũ Kiếm Trận đã là tường thật trong sim (18/12/2026): đoạn thẳng dài 5 ô vuông góc hướng ra chiêu (`SkillDef.Wall`, `Zone.Wall`); quái vào dải tường (`WALL_HALF`) bị đẩy ra về phía nó đang đứng nên không đi xuyên qua được, mỗi quái nhận sát thương tối đa một lần mỗi giây. A\* của quái chưa biết tường: quái cứ lao vào rồi bị đẩy lại, không đi vòng.
 - Niệm ấn (chủ dự án chốt 18/12/2026): mọi chiêu có hồi chiêu thi triển 2,4 giây, phát ở 83%; để bù, hệ số sát thương các chiêu này nhân `CHANT_DMG` = 1,1 lúc nạp bảng (`Skills.CHANT_DMG` trong `Assets/Game/Core/Data/Skills.cs`), nên số trong bảng mục 4 là số trước khi nhân. Auto vẫn phải niệm, không có luật bỏ niệm khi bị áp sát; về sau Yếu Quyết tăng tốc xuất chiêu. Sim 7 giờ: trước khi niệm cấp 18, chết 9 lần, xong q4b ở 4,68 giờ; sau khi niệm và nhân 1,1 cấp 16, chết 10 lần, q4b (Thổ phỉ tinh anh) chưa xong ở 7 giờ.
 - Huyền Vũ Kiếm Trận chặn đường thật (chủ dự án chốt): A\* của quái phải tính tường, và quái kẹt sau tường không được làm auto chờ mãi (xem bẫy "quái gần nhưng phải đi vòng xa" ở CLAUDE.md).
 

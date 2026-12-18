@@ -122,9 +122,11 @@ Shader "LacKiem/Ground"
 
                 // Lớp 0: hai lần lấy mẫu, lần hai xoay khoảng 34 độ, cỡ lớn hơn, trộn theo nhiễu
                 float2 uvA = (sim + wp * _Warp.x) / _Size.x;
-                float2 sr = float2(0.829 * sim.x - 0.559 * sim.y, 0.559 * sim.x + 0.829 * sim.y);
+                // Bản lấy mẫu thứ hai chỉ lệch chỗ và khác cỡ, không xoay: tranh cỏ vẽ lá chĩa theo hướng nhìn, xoay là lá nằm nghiêng
+                float2 sr = sim;
                 float2 uvB = sr / (_Size.x * 1.37) + float2(0.37, 0.71);
-                half mAB = smoothstep(0.3, 0.7, VNoise(sim * 0.07 + 3.1));
+                // Mép giữa hai bản lấy mẫu hẹp lại: vùng chuyển rộng là hai tranh chồng mờ lên nhau, nhìn nhòe
+                half mAB = smoothstep(0.46, 0.54, VNoise(sim * 0.07 + 3.1));
                 half3 c0 = lerp(SAMPLE_TEXTURE2D(_Tex0, sampler_Tex0, uvA).rgb, SAMPLE_TEXTURE2D(_Tex0, sampler_Tex0, uvB).rgb, mAB);
                 half3 n0 = UnpackNormalScale(SAMPLE_TEXTURE2D(_Nrm0, sampler_Tex0, uvA), _NrmK.x);
                 half h0 = Lum(c0);

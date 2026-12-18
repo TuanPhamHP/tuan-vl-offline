@@ -11,6 +11,7 @@ namespace LacKiem.Runtime.UI
         static partial void RegisterB(PanelHost h)
         {
             h.Add(new SkillsPanel());
+            h.Add(new BarPanel());
             h.Add(new MapPanel());
             h.Add(new QuestsPanel());
             h.Add(new SettingsPanel());

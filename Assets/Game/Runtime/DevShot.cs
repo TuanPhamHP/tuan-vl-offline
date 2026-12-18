@@ -19,7 +19,7 @@ namespace LacKiem.Runtime
     public sealed class DevShot : MonoBehaviour
     {
         string path, map, fxDir, fxSect = "vodang", fxOnly, fxMap = "truclam", hudOut; bool auto; float secs = 25; int fxLv = FxLevel.CAO;
-        int hudW = 2682, hudH = 1320; float hudDpr = 3; string hudPanel;
+        int hudW = 2682, hudH = 1320; float hudDpr = 3; string hudPanel; bool hudAim;
 
         /// <summary>Đọc tham số dòng lệnh; trả về ô lưu muốn dùng (mặc định giữ nguyên)</summary>
         public static int Setup(App app, int slot)
@@ -37,7 +37,7 @@ namespace LacKiem.Runtime
             string fx = Arg(a, "-lk-fx"), hudShot = Arg(a, "-lk-hud");
             if (shot != null || fx != null || hudShot != null)
             {
-                var d = app.gameObject.AddComponent<DevShot>(); d.path = shot; d.auto = auto; d.map = map; d.secs = secs; d.hudOut = hudShot; d.hudPanel = Arg(a, "-lk-panel");
+                var d = app.gameObject.AddComponent<DevShot>(); d.path = shot; d.auto = auto; d.map = map; d.secs = secs; d.hudOut = hudShot; d.hudPanel = Arg(a, "-lk-panel"); d.hudAim = Array.IndexOf(a, "-lk-aim") >= 0;
                 var res = Arg(a, "-lk-res")?.Split('x');
                 if (res != null && res.Length == 2 && int.TryParse(res[0], out var rw) && int.TryParse(res[1], out var rh)) { d.hudW = rw; d.hudH = rh; }
                 if (float.TryParse(Arg(a, "-lk-dpr"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var dpr)) d.hudDpr = dpr;
@@ -93,6 +93,14 @@ namespace LacKiem.Runtime
             var rw = new RenderTexture(hudW, hudH, 24); var ru = new RenderTexture(hudW, hudH, 24); // cần stencil: khung có overflow hidden (minimap, nhiệm vụ) cắt bằng stencil
             cam.targetTexture = rw; app.Hud.RenderTo(ru);
             yield return new WaitForSecondsRealtime(4);
+            if (hudAim)
+            {
+                // Soi thanh vận chiêu và hình nhắm chiêu: niệm Tích Dương vào một điểm, đặt sẵn điểm nhắm rồi chụp giữa lúc niệm
+                var pl = g.Player; var at = new Vector2((float)pl.X + 3.5f, (float)pl.Y + 1.5f);
+                g.CastAt("dg_tichduong", at.x, at.y);
+                app.Hud.Aim = new AimView { On = true, At = at, Range = 7, Radius = 2 };
+                yield return new WaitForSecondsRealtime(1.1f);
+            }
             var w = Read(rw); var u = Read(ru);
             // HUD vẽ lên nền trong suốt nên màu đã nhân alpha: ghép = HUD + thế giới × (1 − alpha HUD)
             var pw = w.GetPixels32(); var pu = u.GetPixels32();

@@ -117,12 +117,18 @@ namespace LacKiem.Runtime
             if (!Measure(out float h, out float foot)) { Debug.LogWarning($"[LacKiem] Model của {who} không có lưới."); return false; }
             if (!string.IsNullOrEmpty(kit.Bun) && animator != null && animator.isHuman) AddBun(kit.Bun, h / 1.8f);
             // Áo hanfu dựng bằng code (Hanfu.cs), dựng lúc còn tư thế gốc; tắt bằng Hanfu.Enabled = false
-            Hanfu = Hanfu.Create(model, animator, shader, bodyName);
+            Hanfu = Hanfu.Create(model, animator, shader, bodyName, kit.ClothEase);
             if (Hanfu != null) mats.Add(Hanfu.Mat);
             // Nón, giày, ngọc bội, nhẫn (GearVisual.cs), đo lúc còn tư thế gốc; ẩn tới khi Look có món
             Gear = GearVisual.Create(model, animator, shader, bodyName);
             if (Gear != null) mats.Add(Gear.Mat);
             model.localPosition = new Vector3(0, -foot, 0);
+            // Thân hình thon lại (chủ dự án 18/12/2026: model gốc là dáng "siêu anh hùng", to ngang và cơ bắp quá so với nhân vật kiếm hiệp):
+            // thu bề ngang và bề dày của cả model, giữ chiều cao; đầu phóng lại để không thành đầu nhỏ. Áo, nón, giày dựng dưới model
+            // nên thu theo. Hoạt cảnh Humanoid không ghi tỉ lệ xương nên đặt một lần ở đây là đủ.
+            model.localScale = new Vector3(kit.SlimX, 1, kit.SlimZ);
+            var headBone = animator != null && animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.Head) : null;
+            if (headBone != null) headBone.localScale = Vector3.one * kit.HeadK;
             Height3 = heightUp * Iso.UP / Iso.UPRIGHT;
             baseScale = Height3 / h;
             transform.localScale = Vector3.one * baseScale;

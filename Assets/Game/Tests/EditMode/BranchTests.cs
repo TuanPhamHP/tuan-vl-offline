@@ -32,7 +32,9 @@ namespace LacKiem.Tests
             var tc = S("dg_thaicuc");
             Assert.AreEqual(30, Skills.MaxLv(tc));
             Assert.AreEqual(180, Skills.At(tc, 20).Mp); Assert.AreEqual(210, Skills.At(tc, 30).Mp); Assert.AreEqual(195, Skills.At(tc, 25).Mp);
-            Assert.AreEqual(7 * Skills.CHANT_DMG, Skills.At(tc, 30).Coef, 1e-9); Assert.AreEqual(6, Skills.At(tc, 30).Radius, 1e-9);
+            Assert.AreEqual(0.7 * Skills.CHANT_DMG, Skills.At(tc, 30).Coef, 1e-9); Assert.AreEqual(2, Skills.At(tc, 30).Radius, 1e-9);
+            Assert.AreEqual("Vạn Kiếm Quy Tông", tc.Name);
+            Assert.AreEqual(0.1, Skills.At(tc, 1).Debuff.Slow.Value, 1e-9); Assert.AreEqual(0.62, Skills.At(tc, 20).Debuff.Slow.Value, 1e-9); Assert.AreEqual(0.9, Skills.At(tc, 30).Debuff.Slow.Value, 1e-9);
             // Hiệu ứng xấu và tâm pháp cũng nội suy
             Assert.AreEqual(0.7, Skills.At(S("dg_trienmong"), 20).Debuff.Slow.Value, 1e-9, "làm chậm cấp 20");
             Assert.AreEqual(8, Skills.At(S("dg_trienmong"), 20).Debuff.Dur, 1e-9, "thời gian làm chậm giữ nguyên");
@@ -79,6 +81,176 @@ namespace LacKiem.Tests
             // Phái chưa làm lại vẫn bái sư không cần nhánh
             var g2 = AtEnvoy(out var c2); c2.Lvl = Skills.SECT_JOIN_LVL;
             Assert.IsTrue(g2.JoinSect("thieulam") && c2.Branch == "" && g2.BasicId == "tl1", "Thiếu Lâm cũ hỏng");
+        }
+
+        [Test]
+        public void NguKiemBatQuaiTuongKiem()
+        {
+            var g = AtEnvoy(out var c); g.StartTest("vodang", "daogia"); var p = g.Player;
+            var d0 = g.Mobs.Find(m => m.Def?.Id == "honhan"); Assert.IsNotNull(d0, "thiếu hình nhân");
+            // Ngự Kiếm Quyết: tức thì, tới đúng điểm nhắm
+            double tx = (p.X + d0.X) / 2, ty = (p.Y + d0.Y) / 2;
+            Assert.AreEqual("ok", g.CastAt("dg_ngukiem", tx, ty)); Assert.IsNull(g.Chanting == null ? null : Skills.SKILL[g.Chanting].Impact, "Ngự Kiếm không niệm");
+            for (int i = 0; i < 4; i++) g.Tick(0.05);
+            Assert.Less(JsMath.Hypot(p.X - tx, p.Y - ty), 0.05, "phải tới đúng điểm nhắm sau 0,2 giây");
+            // Bát Quái: nổ 8 lần vào một điểm trong chưa tới 1 giây sau khi phát
+            g.Events.Clear(); double mx = d0.X, my = d0.Y;
+            Assert.AreEqual("ok", g.CastAt("dg_batquai", mx, my));
+            for (int i = 0; i < 62; i++) g.Tick(0.05);
+            int hits = 0; foreach (var e in g.Events) if (e is DmgEvent de && de.Id == d0.Id) hits++;
+            Assert.AreEqual(8, hits, "Bát Quái phải trúng mục tiêu đúng 8 lần");
+            Assert.IsFalse(g.Zones.Exists(z => z.Skill?.Id == "dg_batquai"), "vùng nổ phải hết sau chưa tới 1 giây");
+            // Huyền Vũ: tường đứng nhiều giây, hình nhân nằm trong tường bị đẩy ra khỏi dải tường
+            Assert.AreEqual("ok", g.CastAt("dg_huyenvu", d0.X, d0.Y));
+            for (int i = 0; i < 45; i++) g.Tick(0.05);
+            var w = g.Zones.Find(z => z.Wall); Assert.IsNotNull(w, "phải có tường");
+            double across = (d0.X - w.X) * w.Nx + (d0.Y - w.Y) * w.Ny;
+            Assert.GreaterOrEqual(System.Math.Abs(across), Skills.WALL_HALF + d0.R - 1e-6, "hình nhân phải bị đẩy ra ngoài dải tường");
+            for (int i = 0; i < 20 * 11; i++) g.Tick(0.05);
+            Assert.IsFalse(g.Zones.Exists(z => z.Wall), "tường phải tan sau thời gian đứng");
+        }
+
+        [Test]
+        public void VongTroiVaKiemThuy()
+        {
+            var g = AtEnvoy(out var c); g.StartTest("vodang", "daogia"); var p = g.Player;
+            var d0 = g.Mobs.Find(m => m.Def?.Id == "honhan"); Assert.IsNotNull(d0, "thiếu hình nhân");
+            // Lạc Sương, Triền Mộng: xuất nhanh, niệm 0,8 giây của 1 giây thi triển
+            foreach (var id in new[] { "dg_lacsuong", "dg_trienmong" })
+            {
+                Assert.AreEqual(1, Skills.At(Skills.SKILL[id], 20).Cast, 1e-9); Assert.AreEqual(0.8, Skills.SKILL[id].Impact.Value, 1e-9);
+                Assert.AreEqual("ok", g.CastAt(id, d0.X, d0.Y));
+                for (int i = 0; i < 14; i++) g.Tick(0.05);
+                Assert.AreEqual(id, g.Chanting, "0,7 giây chưa tới mốc phát"); Assert.IsFalse(d0.Buffs.Exists(b => b.Id == id));
+                for (int i = 0; i < 4; i++) g.Tick(0.05);
+                Assert.IsNull(g.Chanting, "0,9 giây đã phát"); Assert.IsTrue(d0.Buffs.Exists(b => b.Id == id), "hình nhân phải dính trói");
+                for (int i = 0; i < 6; i++) g.Tick(0.05);
+            }
+            // Lạc Sương giảm tốc ra đòn, không giảm tốc chạy; Triền Mộng ngược lại
+            var ls = d0.Buffs.Find(b => b.Id == "dg_lacsuong"); var tm = d0.Buffs.Find(b => b.Id == "dg_trienmong");
+            Assert.AreEqual(0.5, ls.AtkSlow.Value, 1e-9); Assert.IsNull(ls.Slow);
+            Assert.AreEqual(0.7, tm.Slow.Value, 1e-9); Assert.IsNull(tm.AtkSlow);
+            // Huyền Âm: nổ ở điểm nhắm rồi tỏa 6 luồng kiếm xuyên thấu chia đều 360 độ, bay 7 ô. Nhắm cách hình nhân 4 ô trên đường
+            // thẳng từ người chơi tới nó: hình nhân nằm ngoài vụ nổ nhưng nằm trên một luồng kiếm
+            double ux = d0.X - p.X, uy = d0.Y - p.Y, ul = JsMath.Hypot(ux, uy); ux /= ul; uy /= ul;
+            double ax = d0.X - ux * 4, ay = d0.Y - uy * 4;
+            g.Events.Clear(); Assert.AreEqual("ok", g.CastAt("dg_dianinh", ax, ay));
+            int rays = 0; for (int i = 0; i < 44 && rays == 0; i++) { g.Tick(0.05); rays = g.Projs.Count; }
+            Assert.AreEqual(6, rays, "phải tỏa đúng 6 luồng kiếm");
+            for (int k = 0; k < 6; k++)
+            {
+                var q = g.Projs[k]; Assert.IsTrue(q.Pierce, "kiếm thủy xuyên thấu");
+                double da = JsMath.Atan2(q.Vy, q.Vx) - JsMath.Atan2(g.Projs[0].Vy, g.Projs[0].Vx) - k * System.Math.PI / 3;
+                Assert.AreEqual(0, JsMath.Sin(da), 1e-9, "các luồng cách nhau 60 độ"); Assert.AreEqual(1, JsMath.Cos(da), 1e-9);
+            }
+            for (int i = 0; i < 16; i++) g.Tick(0.05);
+            Assert.AreEqual(0, g.Projs.Count, "kiếm bay hết 7 ô thì tan");
+            int hits = 0; foreach (var e in g.Events) if (e is DmgEvent de && de.Id == d0.Id) hits++;
+            Assert.AreEqual(1, hits, "luồng kiếm đi qua hình nhân phải trúng đúng một lần");
+            var sl = d0.Buffs.Find(b => b.Id == "dg_dianinh"); Assert.IsNotNull(sl, "kiếm thủy phải làm chậm"); Assert.AreEqual(0.5, sl.Slow.Value, 1e-9);
+            // Nổ ngay tại hình nhân: nó ăn vụ nổ, sáu luồng kiếm xuất phát từ chỗ nó không đánh lại
+            for (int i = 0; i < 20; i++) g.Tick(0.05);
+            g.Events.Clear(); Assert.AreEqual("ok", g.CastAt("dg_dianinh", d0.X, d0.Y));
+            for (int i = 0; i < 60; i++) g.Tick(0.05);
+            hits = 0; foreach (var e in g.Events) if (e is DmgEvent de && de.Id == d0.Id) hits++;
+            Assert.AreEqual(1, hits, "quái trong vụ nổ chỉ nhận một đòn");
+        }
+
+        [Test]
+        public void VanKiemVaThuanDuong()
+        {
+            var g = AtEnvoy(out var c); g.StartTest("vodang", "daogia"); var p = g.Player;
+            var d0 = g.Mobs.Find(m => m.Def?.Id == "honhan"); Assert.IsNotNull(d0, "thiếu hình nhân");
+            // Tới cách hình nhân dưới 5 ô để đường lửa chắc chắn tới nơi
+            for (int k = 0; k < 6 && JsMath.Hypot(p.X - d0.X, p.Y - d0.Y) > 5; k++)
+            {
+                Assert.AreEqual("ok", g.CastAt("dg_ngukiem", (p.X + d0.X) / 2, (p.Y + d0.Y) / 2));
+                for (int i = 0; i < 6; i++) g.Tick(0.05);
+            }
+            // Thiên Thanh: năm ngọn lửa nối nhau cùng một đường thẳng rồi một dải lửa quét, tất cả xuyên thấu
+            g.Events.Clear(); Assert.AreEqual("ok", g.CastAt("dg_thienthanh", d0.X, d0.Y));
+            int shots = 0; for (int i = 0; i < 44 && shots == 0; i++) { g.Tick(0.05); shots = g.Projs.Count; }
+            Assert.AreEqual(6, shots, "5 ngọn lửa và 1 dải lửa cuối");
+            double dir0 = JsMath.Atan2(g.Projs[0].Vy, g.Projs[0].Vx); int waves = 0;
+            foreach (var q in g.Projs)
+            {
+                Assert.IsTrue(q.Pierce, "lửa xuyên thấu"); Assert.AreEqual(dir0, JsMath.Atan2(q.Vy, q.Vx), 1e-9, "cùng một đường thẳng");
+                if (q.Wave) { waves++; Assert.AreEqual(q.Skill.Radius * 2, q.R, 1e-9); }
+            }
+            Assert.AreEqual(1, waves);
+            for (int i = 0; i < 40; i++) g.Tick(0.05);
+            Assert.AreEqual(0, g.Projs.Count);
+            // Đòn bị né phát MissEvent ở chỗ hình nhân (nó có thể nhích đi một chút sau đó), cũng là một lần lửa đi qua
+            int Tries() { int n = 0; foreach (var e in g.Events) if ((e is DmgEvent de && de.Id == d0.Id) || (e is MissEvent me && JsMath.Hypot(me.X - d0.X, me.Y - d0.Y) < 0.5)) n++; return n; }
+            int hits = Tries();
+            Assert.AreEqual(6, hits, "hình nhân trên đường lửa trúng 5 ngọn và dải cuối");
+            var tw = c.Equip["weapon"]; Assert.IsNotNull(tw, "thử võ công phải có vũ khí"); Assert.AreEqual("sword", tw.WeaponType, "Võ Đang Đạo Gia cầm kiếm");
+
+            // Vạn Kiếm Quy Tông: 10 thanh kiếm, mỗi thanh đâm 3 lần trong 2 ô quanh con quái của nó rồi tan
+            var sd = Skills.At(Skills.SKILL["dg_thaicuc"], 30);
+            for (int i = 0; i < 20; i++) g.Tick(0.05);
+            var near = g.Mobs.FindAll(m => m.Hp > 0 && JsMath.Hypot(m.X - d0.X, m.Y - d0.Y) < sd.Seek.Value + m.R);
+            near.Sort((m1, m2) => { double d1 = JsMath.Hypot(m1.X - d0.X, m1.Y - d0.Y), d2 = JsMath.Hypot(m2.X - d0.X, m2.Y - d0.Y); return d1 != d2 ? d1.CompareTo(d2) : m1.Id.CompareTo(m2.Id); });
+            int want = 0;
+            for (int i = 0; i < 10; i++) { var t = near[i % near.Count]; if (JsMath.Hypot(t.X - d0.X, t.Y - d0.Y) < sd.Radius + d0.R) want += 3; }
+            g.Events.Clear(); Assert.AreEqual("ok", g.CastAt("dg_thaicuc", d0.X, d0.Y));
+            int swords = 0; for (int i = 0; i < 44 && swords == 0; i++) { g.Tick(0.05); swords = g.Zones.FindAll(z => z.Skill?.Id == "dg_thaicuc").Count; }
+            Assert.AreEqual(10, swords, "phải triệu hồi đúng 10 thanh kiếm");
+            for (int i = 0; i < 44; i++) g.Tick(0.05);
+            Assert.IsFalse(g.Zones.Exists(z => z.Skill?.Id == "dg_thaicuc"), "kiếm đâm xong thì tan");
+            hits = Tries();
+            Assert.GreaterOrEqual(want, 3); Assert.AreEqual(want, hits, "mỗi thanh kiếm đâm đúng 3 lần");
+            var sl = d0.Buffs.Find(b => b.Id == "dg_thaicuc"); Assert.IsNotNull(sl, "phải làm chậm"); Assert.AreEqual(0.9, sl.Slow.Value, 1e-9);
+            // Thất Tiệt: bảy kiếm giáng cách nhau 0,15 giây, thời gian niệm giữ 2,4 giây
+            Assert.AreEqual(0.15, Skills.SKILL["dg_chanvu"].Every.Value, 1e-9); Assert.AreEqual(2.4, Skills.SKILL["dg_chanvu"].Cast, 1e-9);
+        }
+
+        [Test]
+        public void BoChieu()
+        {
+            var g = AtEnvoy(out var c); c.Lvl = 30; g.JoinSect("vodang", "daogia");
+            // Học chiêu mới thì tự vào ô trống đầu tiên của bộ đầu; đòn thường không vào bộ chiêu
+            g.Learn("dg_kiemphap"); g.Learn("dg_tichduong"); g.Learn("dg_trienmong");
+            Assert.AreEqual("dg_tichduong", g.BarSkill(0)); Assert.AreEqual("dg_trienmong", g.BarSkill(1)); Assert.IsNull(g.BarSkill(2));
+            Assert.AreEqual(Chars.BAR_SETS, c.Hotbar.Sets.Count); Assert.AreEqual(Chars.BAR_SLOTS, c.Hotbar.Sets[0].Count);
+            // Xếp tay: trong một bộ mỗi chiêu một ô; bộ khác xếp riêng
+            g.SetBarSlot(0, 5, "dg_tichduong"); Assert.IsNull(g.BarSkill(0)); Assert.AreEqual("dg_tichduong", g.BarSkill(5));
+            g.SetBarSlot(2, 0, "dg_tichduong"); Assert.AreEqual("dg_tichduong", g.BarSkill(0, 2)); Assert.AreEqual("dg_tichduong", g.BarSkill(5, 0));
+            g.SetBarSlot(0, 1, null); Assert.IsNull(g.BarSkill(1));
+            g.SetBarSlot(0, 2, "dg_kiemphap"); Assert.IsNull(g.BarSkill(2), "đòn thường không đặt vào bộ chiêu");
+            g.SetBarSlot(0, 2, "dg_lacsuong"); Assert.IsNull(g.BarSkill(2), "chiêu chưa học không đặt được");
+            // Đổi bộ
+            Assert.AreEqual(0, g.BarSet); g.SetBar(2); Assert.AreEqual(2, g.BarSet); Assert.AreEqual("dg_tichduong", g.BarSkill(0));
+            g.SetBar(9); Assert.AreEqual(2, g.BarSet, "bộ ngoài phạm vi thì bỏ qua");
+            // Lưu rồi nạp lại giữ nguyên bộ chiêu
+            var back = SaveFile.Parse(SaveFile.Serialize(c), 0);
+            Assert.AreEqual("dg_tichduong", back.Hotbar.Sets[2][0]); Assert.AreEqual(2, back.Hotbar.Set);
+        }
+
+        [Test]
+        public void NhamDiemVaNgatNiem()
+        {
+            var g = AtEnvoy(out var c); c.Lvl = Skills.SECT_JOIN_LVL; g.JoinSect("vodang", "daogia"); g.Learn("dg_tichduong");
+            var p = g.Player; p.Mp = p.St.MpMax; double mp0 = p.Mp, x0 = p.X, y0 = p.Y;
+            // Nhắm một điểm xa hơn tầm: vẫn tung, nhân vật quay mặt về điểm đó, vào trạng thái niệm
+            Assert.AreEqual("ok", g.CastAt("dg_tichduong", x0 + 50, y0));
+            Assert.AreEqual("dg_tichduong", g.Chanting); Assert.AreEqual(0, p.Dir, 1e-9); Assert.Less(p.Mp, mp0);
+            Assert.AreEqual("cd", g.CanCast("dg_tichduong"));
+            // Ngắt lúc chưa phát: về đứng yên, không ra đòn, nhưng vẫn tính như đã tung (mất nội lực, có hồi chiêu)
+            for (int i = 0; i < 10; i++) g.Tick(0.05);
+            Assert.AreEqual("dg_tichduong", g.Chanting, "0,5 giây chưa tới mốc phát");
+            Assert.IsTrue(g.CancelCast()); Assert.IsNull(g.Chanting); Assert.AreEqual("idle", p.State);
+            Assert.AreEqual("cd", g.CanCast("dg_tichduong"), "ngắt vẫn có hồi chiêu"); Assert.Less(p.Mp, mp0, "ngắt vẫn mất nội lực");
+            Assert.AreEqual(0, g.Projs.Count, "ngắt thì không ra đòn");
+            Assert.IsFalse(g.CancelCast(), "không còn gì để ngắt");
+            // Niệm đủ thì phát (đạn bay ra), sau mốc phát không ngắt được nữa
+            g.Cds = new JsMap<double>(); p.Mp = p.St.MpMax;
+            Assert.AreEqual("ok", g.CastAt("dg_tichduong", x0, y0 + 3));
+            for (int i = 0; i < 41; i++) g.Tick(0.05);
+            Assert.IsNull(g.Chanting, "2,05 giây đã qua mốc phát 83% của 2,4 giây"); Assert.IsFalse(g.CancelCast());
+            // Đòn thường không ngắt được
+            for (int i = 0; i < 20; i++) g.Tick(0.05);
+            Assert.AreEqual("ok", g.CastAt(g.BasicId, x0 + 1, y0)); Assert.IsFalse(g.CancelCast());
         }
 
         [Test]

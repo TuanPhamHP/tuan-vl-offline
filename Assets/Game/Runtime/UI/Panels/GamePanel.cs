@@ -1,4 +1,5 @@
 using LacKiem.Sim;
+using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
@@ -32,6 +33,10 @@ namespace LacKiem.Runtime.UI
         public virtual bool Themed => false;
         /// <summary>Trong tờ (điện thoại): thân là khối lấp đầy chiều cao tờ, bảng tự chia cột cuộn riêng; false thì thân là vùng cuộn chung.</summary>
         public virtual bool SheetFill => false;
+        /// <summary>Trong tờ: cỡ lớn nhất của khung (đơn vị tờ); 0 là lấp đầy màn. Bảng kiểu cửa sổ gọn (Nhân vật) đặt cỡ ở đây.</summary>
+        public virtual Vector2 SheetBox => Vector2.zero;
+        /// <summary>Trong tờ: bảng tự đặt cỡ chữ và cỡ nút dày đặc; PanelHost không nâng chữ nhỏ, không ép nút cao, và hạ thấp thanh trên.</summary>
+        public virtual bool Dense => false;
 
         protected App App;
         protected PanelHost Host;

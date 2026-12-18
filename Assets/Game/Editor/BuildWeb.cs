@@ -74,6 +74,8 @@ namespace LacKiem.EditorTools
             int beasts = AnimalImport.BuildNow();
             int hero = CharacterImport.BuildNow();
             var actors = ActorKitImport.BuildNow();
+            int trial = TrialKitImport.BuildNow();
+            Debug.Log($"[LacKiem] Bộ model thử nghiệm: {trial} bộ có thân" + (trial == 0 ? " (máy này không có thư mục Quaternius/Races, nhân vật dùng model cũ)." : "."));
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             // Kiểm qua đúng đường Resources mà runtime nạp

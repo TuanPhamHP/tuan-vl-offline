@@ -194,6 +194,31 @@ namespace LacKiem.Save
             c["v"] = 8.0;
         }
 
+        /// <summary>
+        /// Bản 11: các bộ chiêu của cụm chiêu trên màn hình (Hotbar.Sets, Set). Save cũ: các chiêu chủ động đã học (trừ đòn thường, là
+        /// chiêu đầu của bộ chiêu đang dùng) xếp lần lượt vào bộ đầu rồi các bộ sau; dữ liệu dị dạng thì để trống, không ném lỗi.
+        /// </summary>
+        static void V10to11(JObject c)
+        {
+            if (!(c["hotbar"] is JObject hb)) { hb = new JObject { ["l"] = "", ["r"] = "", ["keys"] = new JObject() }; c["hotbar"] = hb; }
+            var ids = new List<string>();
+            try
+            {
+                var sect = KeyOf(c["sect"]); var branch = c["branch"] is JValue bv && bv.Type == JTokenType.String ? (string)bv : "";
+                if (sect != null && Skills.SECTS.Has(sect) && c["skills"] is JObject sk)
+                {
+                    var list = Skills.Of(sect, branch);
+                    for (int i = 1; i < list.Count; i++)
+                        if (list[i].Kind != "passive" && Num(sk[list[i].Id]) > 0) ids.Add(list[i].Id);
+                }
+            }
+            catch (Exception) { ids.Clear(); }
+            var sets = new JArray(); int n = 0;
+            for (int i = 0; i < Chars.BAR_SETS; i++) { var l = new JArray(); for (int j = 0; j < Chars.BAR_SLOTS; j++) l.Add(n < ids.Count ? ids[n++] : ""); sets.Add(l); }
+            hb["sets"] = sets; hb["set"] = 0.0;
+            c["v"] = 11.0;
+        }
+
         /// <summary>Bản 10: hai ô chuột và phím tắt (vo-cong.md mục 7); save cũ bắt đầu trống, ô trái đánh bằng đòn thường</summary>
         static void V9to10(JObject c)
         {
@@ -297,6 +322,7 @@ namespace LacKiem.Save
                 if (Num(c["v"]) < 8) V7to8(c);
                 if (Num(c["v"]) < 9) V8to9(c);
                 if (Num(c["v"]) < 10) V9to10(c);
+                if (Num(c["v"]) < 11) V10to11(c);
                 // Bù trường thiếu cho save đang ở bản mới nhất nhưng thiếu dữ liệu
                 var bot = (JObject)Json.ParseTree(Json.Stringify(BotConfig.DefaultBot()));
                 if (c["bot"] is JObject ob) foreach (var p in ob.Properties()) bot[p.Name] = p.Value.DeepClone();

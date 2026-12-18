@@ -29,6 +29,9 @@ namespace LacKiem.Runtime.UI
         const float SHEET_MAX_W = 1180, SHEET_MAX_H = 820;
         /// <summary>Trong tờ: nút cao tối thiểu (đơn vị tờ, khoảng 44 px CSS), cỡ chữ tối thiểu, cỡ nút đóng</summary>
         public const float TOUCH_BTN = 40; const int MIN_FONT = 12; const float CLOSE = 46;
+        /// <summary>Cỡ nút đóng và chiều cao tab của bảng dày đặc (GamePanel.Dense)</summary>
+        const float CLOSE_DENSE = 32;
+        VisualElement sheetBar;
 
         sealed class Slot
         {
@@ -100,7 +103,7 @@ namespace LacKiem.Runtime.UI
             s.Corners = new VisualElement { pickingMode = PickingMode.Ignore }; Abs(s.Corners, 0, 0, 0, 0);
             f.Add(s.Corners);
             var bar = Row(); bar.style.height = CLOSE + 4; bar.style.flexShrink = 0; bar.style.marginBottom = 6;
-            bar.style.borderBottomWidth = 1; bar.style.borderBottomColor = C("#ffffff", 0.08f);
+            bar.style.borderBottomWidth = 1; bar.style.borderBottomColor = C("#ffffff", 0.08f); sheetBar = bar;
             s.Title = Lbl("", 20, "#ffe6a8", true); s.Title.style.marginRight = 14; s.Title.style.flexShrink = 0; bar.Add(s.Title);
             tabs = Row(); tabs.style.flexGrow = 1; tabs.style.flexShrink = 1; tabs.style.alignSelf = Align.Stretch; tabs.style.alignItems = Align.FlexEnd;
             bar.Add(tabs);
@@ -223,18 +226,18 @@ namespace LacKiem.Runtime.UI
             bool two = tabB != null;
             sheet.Title.style.display = two ? DisplayStyle.None : DisplayStyle.Flex;
             if (!two) return;
-            var g = app.G; var ac = Theme.Of(g?.C.Sect).Ac;
+            var g = app.G; var ac = Theme.Of(g?.C.Sect).Ac; bool dense = sheet.P != null && sheet.P.Dense;
             foreach (var t in new[] { tabA, tabB })
             {
                 var tp = t; bool on = sheet.P == t;
                 var b = new Button(() => { if (sheet.P != tp) { Show(sheet, tp); SheetTabs(); Highlight(); } }) { text = t.Title };
-                b.style.fontSize = 18; b.style.color = on ? Theme.Col(ac) : C("#a89c88");
+                b.style.fontSize = dense ? 14 : 18; b.style.color = on ? Theme.Col(ac) : C("#a89c88");
                 if (on && Bold != null) b.style.unityFontDefinition = UnityEngine.UIElements.FontDefinition.FromSDFFont(Bold);
                 b.style.backgroundColor = on ? Theme.Col(ac, 0.10f) : Color.clear;
-                b.style.height = CLOSE; b.style.minWidth = 120; b.style.paddingLeft = b.style.paddingRight = 18;
+                b.style.height = dense ? CLOSE_DENSE : CLOSE; b.style.minWidth = dense ? 84 : 120; b.style.paddingLeft = b.style.paddingRight = dense ? 12 : 18;
                 b.style.marginLeft = 0; b.style.marginRight = 4; b.style.marginTop = b.style.marginBottom = 0;
                 b.style.borderLeftWidth = b.style.borderRightWidth = b.style.borderTopWidth = 0;
-                b.style.borderBottomWidth = 3; b.style.borderBottomColor = on ? Theme.Col(ac) : Color.clear;
+                b.style.borderBottomWidth = dense ? 2 : 3; b.style.borderBottomColor = on ? Theme.Col(ac) : Color.clear;
                 Radius(b, 0); b.style.borderTopLeftRadius = b.style.borderTopRightRadius = 4;
                 sheetTabs.Add(b);
             }
@@ -306,6 +309,14 @@ namespace LacKiem.Runtime.UI
                 s.Body.Clear(); p.Attach(app, this, s.Body); p.OnOpen(g);
             }
             s.Title.text = p.Title;
+            if (s == sheet)
+            {
+                // Bảng gọn: khung nhỏ căn giữa màn, thanh trên và nút đóng thấp lại; bảng thường lấp đầy như cũ
+                var box = p.SheetBox; float bh = p.Dense ? CLOSE_DENSE : CLOSE;
+                s.Frame.style.maxWidth = box.x > 0 ? box.x : SHEET_MAX_W; s.Frame.style.maxHeight = box.y > 0 ? box.y : SHEET_MAX_H;
+                sheetBar.style.height = bh + 4; sheetBar.style.marginBottom = p.Dense ? 4 : 6;
+                s.Close.style.width = s.Close.style.height = bh; s.Close.style.fontSize = p.Dense ? 20 : 28;
+            }
             if (s != sheet)
             {
                 s.Frame.style.width = p.Width;
@@ -321,7 +332,7 @@ namespace LacKiem.Runtime.UI
         {
             Paint(s, s.P, g);
             s.Body.Clear(); s.P.Render(g); s.Rev = g.Rev;
-            if (s == sheet) Touchify(s.Body);
+            if (s == sheet && !s.P.Dense) Touchify(s.Body);
         }
 
         void Hide(Slot s)

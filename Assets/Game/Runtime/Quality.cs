@@ -43,7 +43,7 @@ namespace LacKiem.Runtime
         public static float Dpr { get; internal set; } = 1;
 #endif
 
-        static bool done;
+        static bool done; static int msaa0 = -1;
         static Dictionary<NatureTable.Decor, float> decor0;
         static float backdrop0; static int maxDraw0;
 
@@ -72,8 +72,16 @@ namespace LacKiem.Runtime
             foreach (var kv in decor0) kv.Key.Density = kv.Value * k;
             NatureTable.BACKDROP_STEP = Low ? Math.Max(backdrop0, BACKDROP_STEP_LOW) : backdrop0;
             NatureView.MAX_DRAW = Low ? Math.Min(maxDraw0, MAX_DRAW_LOW) : maxDraw0;
-            // Không vẽ viền đen quanh model (chủ dự án 18/12/2026: viền mảnh đứt quãng khi máy quay lùi xa, game kiếm hiệp mẫu không có viền)
-            Outline = false;
+            // Viền tối quanh model cho nhân vật nét trên nền (chủ dự án 18/12/2026: nhân vật không sắc nét). Viền từng mảnh dưới một điểm
+            // ảnh nên đứt quãng; giờ shader giữ ít nhất 1,2 điểm ảnh và máy quay có MSAA. Mức Thấp cũng bật (tối đa 12 model).
+            Outline = true;
+            // Mức Thấp (điện thoại): MSAA 2x thay 4x cho nhẹ, để bản web giữ được độ phân giải vẽ dpr 2
+            // Không làm trong Editor: gán lên asset lúc Play là ghi đè luôn UniversalRP.asset trên đĩa
+            if (!Application.isEditor && UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset rp)
+            {
+                if (msaa0 < 0) msaa0 = rp.msaaSampleCount;
+                rp.msaaSampleCount = Low ? Mathf.Min(2, msaa0) : msaa0;
+            }
             MaxCrowd3D = Low ? MAX_CROWD_LOW : int.MaxValue;
 
             if (Application.platform == RuntimePlatform.WebGLPlayer) FrameRate = -1;

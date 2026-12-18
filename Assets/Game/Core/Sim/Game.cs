@@ -43,6 +43,7 @@ namespace LacKiem.Sim
         static readonly Dictionary<string, MapRt> mapCache = new Dictionary<string, MapRt>();
         public static MapRt GetMap(string id) { if (!mapCache.TryGetValue(id, out var m)) { m = MapGen.GenMap(World.MAP[id]); mapCache[id] = m; } return m; }
 
+        /// <summary>Đòn đang ra: chiêu, mục tiêu hoặc điểm nhắm</summary>
         class Pending { public SkillDef Sd; public double Target; public double X, Y; public bool Fired; }
         class RespawnAt { public double Camp; public double At; }
 
@@ -250,6 +251,11 @@ namespace LacKiem.Sim
         bool HasStun(Actor a) { foreach (var b in a.Buffs) if (b.Stun == true) return true; return false; }
         bool HasRoot(Actor a) { foreach (var b in a.Buffs) if (b.Root == true) return true; return false; }
         double SpeedOf(Actor a) { double slow = 0; foreach (var b in a.Buffs) slow = Math.Max(slow, b.Slow ?? 0); return a.St.Speed * (1 + Mod(a, ModK.Speed)) * (1 - slow); }
+        /// <summary>
+        /// Nhịp trôi hồi đòn của quái: 1 trừ mức giảm tốc ra đòn lớn nhất đang dính (Buff.AtkSlow). Chỉ kéo dài quãng nghỉ giữa hai
+        /// đòn, không kéo dài cú vung 0,55 giây: Director phân biệt đặc chiêu boss bằng độ dài cú vung (BOSS_CAST)
+        /// </summary>
+        double AtkRate(Actor a) { double slow = 0; foreach (var b in a.Buffs) slow = Math.Max(slow, b.AtkSlow ?? 0); return 1 - Math.Min(0.9, slow); }
 
         Actor MobAlive(double id) { foreach (var m in Mobs) if (m.Id == id && m.Hp > 0) return m; return null; }
         static NpcDef NpcById(string id) { foreach (var n in World.NPCS) if (n.Id == id) return n; return null; }

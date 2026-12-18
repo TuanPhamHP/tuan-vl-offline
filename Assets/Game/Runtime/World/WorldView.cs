@@ -25,6 +25,7 @@ namespace LacKiem.Runtime
         App app;
         public Camera Cam { get; private set; }
         Transform mapRoot, dyn;
+        readonly Flora2D flora = new Flora2D();
         /// <summary>Id con quái dưới con trỏ chuột (0 là không có)</summary>
         public double Hover;
         bool camSnap;
@@ -108,6 +109,17 @@ namespace LacKiem.Runtime
                 if (!portraitTried) { portraitTried = true; portrait = Portrait3D.Create(transform, app.G.C.Gender); }
                 return portrait;
             }
+        }
+
+        /// <summary>Dựng lại nhân vật chính, binh khí bay và chân dung theo bộ model đang chọn (công tắc model thử nghiệm trong Cài đặt)</summary>
+        public void RebuildHero()
+        {
+            if (weapon != null) Destroy(weapon.gameObject);
+            if (hero != null) Destroy(hero.gameObject);
+            if (portrait != null) Destroy(portrait.gameObject);
+            portrait = null; portraitTried = false;
+            hero = Hero3D.Create(transform, app.G.C.Gender);
+            weapon = hero != null ? FlyingWeapon.Create(transform, hero) : null;
         }
 
         /// <summary>Độ cao đặt nhãn tên, thanh máu của quái (đơn vị Unity trên mặt đất): theo model 3D nếu đang hiện, không thì theo chấm tròn</summary>
@@ -203,10 +215,15 @@ namespace LacKiem.Runtime
             bool town = m.Def.Town == true;
             covered = new HashSet<int>();
             if (natureOn) nature.Begin(m.Def.Theme, town);
+            // Tranh cây cỏ 2D (Flora2D) thay model 3D ở kiểu map đã có tranh; cây ngoài mép map (Skirt) cũng đi qua đó
+            bool flat = !town && Flora2D.Handles(m.Def.Theme);
+            flora.Begin(mapRoot, flat ? m.Def.Theme : null);
+            if (nature != null) nature.Divert = flat ? flora.Add : (System.Func<string, double, double, double, double, bool>)null;
             if (town) BuildTown(n, covered); else BuildProps(m, n, covered);
+            if (flat) flora.Decor(m);
             if (natureOn)
             {
-                if (!town) { nature.Decor(m); nature.Skirt(n, SKIRT); nature.Backdrop(n); }
+                if (!town) { if (!flat) nature.Decor(m); nature.Skirt(n, SKIRT); nature.Backdrop(n); }
                 nature.End();
             }
             BuildGround(m, n, th, town, covered);
@@ -567,6 +584,7 @@ namespace LacKiem.Runtime
             {
                 int i = (int)p.X, j = (int)p.Y; if (i >= 0 && j >= 0 && i < n && j < n) covered.Add(j * n + i);
                 // cây, đá, bụi 3D instanced; kind không có model thì vẽ chấm tròn như cũ
+                if (flora.Add(p.Kind, p.X, p.Y, p.V, p.S)) continue;
                 if (natureOn && nature.Add(p.Kind, p.X, p.Y, p.V, p.S)) continue;
                 var (col, size, up) = WildProp(p.Kind);
                 float s = (float)p.S, v = 0.9f + 0.08f * ((int)p.V & 3);
@@ -636,6 +654,8 @@ namespace LacKiem.Runtime
 
         static readonly Color PLAYER = Iso.Hex("#7ff0c8"), PET = Iso.Hex("#8fd0ff"), FOE = Iso.Hex("#d9584a"), BOSS = Iso.Hex("#ffcf3d"), ELITE = Iso.Hex("#ff9a3d");
 
+        static readonly int LK_PX = Shader.PropertyToID("_LkPx");
+
         /* ---------- Vẽ mỗi khung ---------- */
         public void Draw(Game g, float dt, float al)
         {
@@ -646,6 +666,7 @@ namespace LacKiem.Runtime
             float k = camSnap ? 1 : 1 - Mathf.Pow(0.0008f, dt); camSnap = false;
             Cam.transform.position = Vector3.Lerp(Cam.transform.position, target, k);
             Cam.orthographicSize = Mathf.Lerp(Cam.orthographicSize, ZOOMS[zoomI], 1 - Mathf.Pow(0.001f, dt));
+            Shader.SetGlobalFloat(LK_PX, 2 * Cam.orthographicSize / Mathf.Max(1, Cam.pixelHeight));
             // Cây cỏ 3D: đổi cờ lúc chạy thì dựng lại map; vẽ instanced sau khi đặt máy quay
             if (nature != null && Nature3D != natureOn) Build(g);
             else if (GroundTex != groundTexOn) RebuildGround(g);
@@ -678,7 +699,7 @@ namespace LacKiem.Runtime
             crowd?.End();
 
             // Hiệu ứng chiêu, kiếm khí, vùng chiêu (World/Fx/SkillFx.cs)
-            if (fx != null) { long tf = Perf.Now(); fx.Draw(g, dt, al); Perf.Check("SkillFx.Draw", tf); }
+            if (fx != null) { long tf = Perf.Now(); fx.Aim = app.Hud != null ? app.Hud.Aim : default; fx.Draw(g, dt, al); Perf.Check("SkillFx.Draw", tf); }
             dots.Begin(); rings.Begin();
             // Vòng dưới mục tiêu đang đánh và con dưới con trỏ
             Ring(g, g.Order != null ? g.Order.Target : 0, al, new Color(1, 0.35f, 0.24f, 0.95f));
@@ -708,8 +729,9 @@ namespace LacKiem.Runtime
                 }
             dots.End(); rings.End();
 
-            // Nhà che người chơi thì mờ đi
+            // Nhà, cây che người chơi thì mờ đi
             var foot = Iso.W(pp.x, pp.y, 0.4f); double ps = pp.x + pp.y;
+            flora.Fade(foot, ps);
             foreach (var b in blds)
             {
                 bool fade = ps < b.Front - 0.5 && foot.x > b.Box.min.x && foot.x < b.Box.max.x && foot.y > b.Box.min.y && foot.y < b.Box.max.y;

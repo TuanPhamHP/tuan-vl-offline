@@ -203,14 +203,40 @@ def slabs(t, rowh, wmin, wmax, gap, cols, crack_col):
 ''' ---------- Bảng tranh ---------- '''
 
 
+def leaves_up(t, n, tones, lmin, lmax, wmin, wmax, spread=0.3):
+    """
+    Thảm lá cỏ nhìn nghiêng kiểu tranh isometric: mỗi lá là một hình đặc nhọn đầu, có viền tối mảnh nên nét căng khi thu nhỏ.
+    Tranh dán lên mặt đất theo tọa độ sim (u = x, v = y), nên hướng "lên trên màn hình" là hướng (−1, +1) của SVG; lá chĩa quanh
+    hướng đó, và vẽ dài, mảnh vì phép chiếu 2:1 nén chiều đứng còn một nửa (góc xòe trên màn hình cũng rộng gấp đôi góc vẽ). Vẽ theo thứ tự từ xa tới gần (x − y tăng dần) để lá
+    gần đè lên gốc lá xa.
+    """
+    up = math.atan2(1, -1)
+    items = []
+    for _ in range(n):
+        x, y = t.xy(); a = up + t.rnd(-spread, spread); L = t.rnd(lmin, lmax); w = t.rnd(wmin, wmax); bend = t.rnd(-0.28, 0.28) * L
+        items.append((x - y, x, y, a, L, w, bend, t.pick(tones)))
+    items.sort(key=lambda it: it[0])
+    for _, x, y, a, L, w, bend, c in items:
+        ca, sa = math.cos(a), math.sin(a)
+        ex, ey = x + ca * L, y + sa * L
+        mx, my = x + ca * L * 0.5 - sa * bend, y + sa * L * 0.5 + ca * bend
+        px, py = -sa * w / 2, ca * w / 2
+        t.add(f'<path d="M{f(x - px)} {f(y - py)}Q{f(mx - px * 0.8)} {f(my - py * 0.8)} {f(ex)} {f(ey)}Q{f(mx + px * 0.8)} {f(my + py * 0.8)} {f(x + px)} {f(y + py)}Z" '
+              f'fill="{c}" stroke="{shade(c, -0.24)}" stroke-width="0.9" stroke-linejoin="round"/>')
+
+
 def co_a():
-    # Cỏ xanh ô liu ngả vàng, lấy mẫu từ ảnh game kiếm hiệp chủ dự án chấm 10 điểm (18/12/2026): cỏ #7a692b đến #908931,
-    # bản cũ xanh lá tươi #63902f lệch sắc khoảng 35 độ
-    t = Tile('co_a', '#7a7530')
-    t.blotch('#9c963f', 0.0035, 3, 2.4, -1.0, 0.55); t.blotch('#55501f', 0.005, 3, 2.6, -1.1, 0.5); t.blotch('#b0a24e', 0.008, 2, 3.0, -1.6, 0.35)
-    g = [('#4c4a1d', 3), ('#76762b', 4), ('#99963d', 3), ('#bab05f', 1)]
-    blades(t, 2600, g, 9, 20, 2.2, 3.2); tufts(t, 240, g, 12, 22, 2.6); flowers(t, 22, '#f4f1e4', '#f1c84a', 2.6); flowers(t, 10, '#f3d65a', '#e8a03a', 2.4)
-    t.grain(); return t
+    # Thảm cỏ lá dày, xanh sẫm ngả ô liu, lấy màu từ mẫu cỏ chủ dự án gửi 18/12/2026 (#4b602a tới #667a42). Bản trước là nét cỏ
+    # mảnh rải thưa trên nền loang: thu nhỏ trên điện thoại thành một mảng nhòe. Bản này lá to, đặc, có viền, phủ kín nền; lặp mỗi
+    # 4 ô (GroundTable) nên một ô sim khoảng 256 điểm ảnh tranh.
+    t = Tile('co_a', '#465c28')
+    t.blotch('#33461c', 0.012, 2, 2.6, -1.3, 0.5); t.blotch('#6a8440', 0.009, 2, 2.4, -1.2, 0.45)
+    tones = [('#3b4f22', 2), ('#4b602a', 4), ('#536e2e', 5), ('#5f7b36', 5), ('#6d8a42', 3.5), ('#80994f', 2), ('#98ad66', 0.8)]
+    leaves_up(t, 9000, tones, 46, 80, 5, 8)
+    # vài mảng đất nhỏ và hoa dại lấm tấm cho đỡ đều
+    speckles(t, 160, [('#6b6238', 2), ('#7a6a3c', 1)], 2.5, 5, 0.55)
+    flowers(t, 16, '#e9e6d2', '#d8b24a', 3.2)
+    return t
 
 
 def co_b():

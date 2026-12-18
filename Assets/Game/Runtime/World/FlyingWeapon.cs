@@ -59,6 +59,17 @@ namespace LacKiem.Runtime
         Vector3 pos, vel; Quaternion rot = Quaternion.identity;
         bool snap = true;
         float now, hold, flash;
+        /// <summary>Độ sáng theo hệ lúc tụ chiêu (0 tới 1) và màu hệ của chiêu đang niệm</summary>
+        float charge; Color chargeCol = Color.white;
+        /// <summary>
+        /// Màu ngũ hành cho binh khí lúc tụ chiêu (chủ dự án 19/12/2026: kiếm phải sáng lên màu ứng với hệ của chiêu): Kim trắng bạc,
+        /// Mộc lục, Thủy lam, Hỏa đỏ, Thổ vàng đất, Vô lam nhạt
+        /// </summary>
+        static readonly Dictionary<string, Color> ELEM_GLOW = new Dictionary<string, Color>
+        {
+            ["kim"] = Iso.Hex("#f4f8ff"), ["moc"] = Iso.Hex("#3fe06a"), ["thuy"] = Iso.Hex("#2f9bff"), ["hoa"] = Iso.Hex("#ff3b1f"),
+            ["tho"] = Iso.Hex("#f0b232"), ["vo"] = Iso.Hex("#8fe8ff"),
+        };
         // Đòn đang diễn
         bool acting, attack; string kind; double lastStateT = -1;
         Vector3 p0; Quaternion q0; Vector3 tgtT; bool hitDone;
@@ -157,6 +168,13 @@ namespace LacKiem.Runtime
             flash = Mathf.Max(0, flash - dt);
             float gk = glowK * (1 + 2.2f * flash / 0.15f);
             var gc = Iso.Hex(tone.Ac2);
+            // Tụ chiêu (chiêu có hồi chiêu): kiếm sáng dần lên màu hệ của chiêu trong 0,3 giây, giữ suốt lúc ra chiêu, xong thì nhạt về
+            // màu linh quang của phái trong 0,45 giây
+            var csd = castSkill != null ? Skills.SKILL[castSkill] : null;
+            bool charging = a.State == "cast" && csd != null && csd.Cd > 0;
+            if (charging) chargeCol = csd.Elem != null && ELEM_GLOW.TryGetValue(csd.Elem, out var ec) ? ec : Iso.Hex(csd.Color ?? "#ffffff");
+            charge = Mathf.MoveTowards(charge, charging ? 1 : 0, dt / (charging ? 0.3f : 0.45f));
+            if (charge > 0) { gc = Color.Lerp(gc, chargeCol, charge); gk = Mathf.Lerp(gk, Mathf.Max(gk, 1.6f) * 1.9f, charge); }
             solid.SetColor("_Glow", gc); solid.SetFloat("_GlowK", gk * 0.9f);
             add.SetColor("_Glow", gc); add.SetFloat("_GlowK", 1.1f + gk);
             haloMat.SetColor("_Glow", gc); haloMat.SetFloat("_GlowK", 0.35f + 0.6f * gk);

@@ -62,6 +62,7 @@ Shader "LacKiem/Toon"
             float _Shrink;
             half _Shimmer;
         CBUFFER_END
+            float _LkPx;
 
         struct Attributes
         {
@@ -185,7 +186,9 @@ Shader "LacKiem/Toon"
         {
             Varyings o;
             float3 n = TransformObjectToWorldNormal(i.normalOS);
-            o.positionWS = TransformObjectToWorld(i.positionOS.xyz) + n * (_OutlineWidth - _Shrink * i.uv1.w);
+            // Viền dày ít nhất 1,2 điểm ảnh màn hình (_LkPx: đơn vị thế giới mỗi điểm ảnh, WorldView đặt mỗi khung), để máy quay lùi xa
+            // viền không mảnh dưới một điểm ảnh rồi đứt quãng
+            o.positionWS = TransformObjectToWorld(i.positionOS.xyz) + n * (max(_OutlineWidth, 1.2 * _LkPx) - _Shrink * i.uv1.w);
             o.positionCS = TransformWorldToHClip(o.positionWS);
             o.normalWS = n;
             o.uv = i.uv;

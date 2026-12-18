@@ -134,6 +134,57 @@ namespace LacKiem.Sim
         /// <summary>Phím gán được cho chiêu, theo VL2; tránh các phím mở bảng (F3, K, M, B, J, O)</summary>
         public static readonly string[] HOTKEYS = { "Q", "W", "E", "R", "A", "S", "D", "F", "Z", "X", "C" };
         Hotbar Hb => C.Hotbar ?? (C.Hotbar = Chars.NewHotbar());
+
+        /* ---------- Bộ chiêu (cụm chiêu trên màn hình): BAR_SETS bộ, mỗi bộ BAR_SLOTS ô ---------- */
+        /// <summary>Các bộ chiêu, sửa cho đủ hình dạng (save cũ, dữ liệu thiếu)</summary>
+        List<List<string>> Bar
+        {
+            get
+            {
+                var h = Hb; if (h.Sets == null) h.Sets = Chars.NewSets();
+                while (h.Sets.Count < Chars.BAR_SETS) h.Sets.Add(new List<string>());
+                foreach (var l in h.Sets) { if (l == null) continue; while (l.Count < Chars.BAR_SLOTS) l.Add(""); }
+                for (int i = 0; i < h.Sets.Count; i++) if (h.Sets[i] == null) { var l = new List<string>(); for (int j = 0; j < Chars.BAR_SLOTS; j++) l.Add(""); h.Sets[i] = l; }
+                return h.Sets;
+            }
+        }
+        /// <summary>Bộ chiêu đang dùng (0 là bộ đầu)</summary>
+        public int BarSet { get { double v = Hb.Set; return Tr(v) && v >= 0 && v < Chars.BAR_SETS ? (int)v : 0; } }
+        /// <summary>Đổi bộ chiêu đang dùng</summary>
+        public void SetBar(int set) { if (set < 0 || set >= Chars.BAR_SETS || set == BarSet) return; Hb.Set = set; Rev++; }
+        /// <summary>Chiêu ở một ô của bộ (mặc định bộ đang dùng); null là ô trống hoặc chiêu không còn dùng được</summary>
+        public string BarSkill(int slot, int set = -1)
+        {
+            if (set < 0) set = BarSet; if (set >= Chars.BAR_SETS || slot < 0 || slot >= Chars.BAR_SLOTS) return null;
+            var id = Bar[set][slot]; return !string.IsNullOrEmpty(id) && Slottable(id) && id != BasicId ? id : null;
+        }
+        /// <summary>Đặt chiêu vào một ô (id null là bỏ trống). Trong một bộ mỗi chiêu chỉ ở một ô: ô cũ của chiêu đó thành trống</summary>
+        public void SetBarSlot(int set, int slot, string id)
+        {
+            if (set < 0 || set >= Chars.BAR_SETS || slot < 0 || slot >= Chars.BAR_SLOTS) return;
+            if (id != null && (!Slottable(id) || id == BasicId)) return;
+            var l = Bar[set];
+            if (id != null) for (int i = 0; i < l.Count; i++) if (l[i] == id) l[i] = "";
+            l[slot] = id ?? ""; Rev++;
+        }
+        /// <summary>
+        /// Xếp các chiêu chủ động đã học mà chưa nằm ở ô nào vào ô trống đầu tiên, từ bộ đầu (vừa học chiêu mới, vào Thử võ công, đổi
+        /// nhánh). Đòn thường không xếp: nó ở nút đánh chính.
+        /// </summary>
+        public void BarFill()
+        {
+            var bar = Bar; var basic = BasicId; bool any = false;
+            foreach (var s in MySkills)
+            {
+                if (s.Kind == "passive" || s.Id == basic || !Slottable(s.Id)) continue;
+                bool has = false; foreach (var l in bar) if (l.Contains(s.Id)) { has = true; break; }
+                if (has) continue;
+                for (int i = 0; i < Chars.BAR_SETS && !has; i++)
+                    for (int j = 0; j < Chars.BAR_SLOTS; j++)
+                        if (BarSkill(j, i) == null) { bar[i][j] = s.Id; has = true; any = true; break; }
+            }
+            if (any) Rev++;
+        }
         /// <summary>Chiêu đặt được vào ô chuột, gán được phím: chiêu chủ động đã học của bộ chiêu đang dùng</summary>
         public bool Slottable(string id) { var s = id == null ? null : Skills.SKILL[id]; return s != null && s.Kind != "passive" && Tr(SkillLv(id)) && Skills.InUse(s, C.Sect, C.Branch); }
         /// <summary>Chiêu đang ở ô chuột ('L' | 'R'); ô trái trống thì là đòn thường, ô phải trống là null</summary>
@@ -160,10 +211,10 @@ namespace LacKiem.Sim
             if (Skills.IsNew(sd))
             {
                 if (LearnWhy(id) != null) return false; var k = LearnCost(id);
-                c.Xp -= k.Xp; c.Money -= k.Money; c.Skills[id] = lv + 1; Refresh(); return true;
+                c.Xp -= k.Xp; c.Money -= k.Money; c.Skills[id] = lv + 1; Refresh(); if (!Tr(lv)) BarFill(); return true;
             }
             if (!Tr(c.SkillPts) || lv >= Skills.SKILL_MAX || c.Lvl < sd.Unlock + lv * 2 - (Tr(lv) ? 1 : 0)) return false;
-            c.Skills[id] = lv + 1; c.SkillPts--; Refresh(); return true;
+            c.Skills[id] = lv + 1; c.SkillPts--; Refresh(); if (!Tr(lv)) BarFill(); return true;
         }
         public bool CanLearn(string id)
         {
@@ -265,8 +316,14 @@ namespace LacKiem.Sim
             if (Testing == null) Testing = global::LacKiem.Save.Json.DeepClone(c);
             c.Sect = sect; c.Branch = branch; c.Lvl = Math.Max(Testing.Lvl, 60);
             var sk = new JsMap<double>(); foreach (var s in Skills.Of(sect, branch)) sk[s.Id] = Skills.MaxLv(s); c.Skills = sk; c.Hotbar = Chars.NewHotbar();
+            // Vũ khí đúng loại của nhánh đang thử (chủ dự án 19/12/2026): đang cầm sai loại hoặc tay không thì cầm tạm một món phẩm Tốt
+            // cùng cấp; món cũ nằm trong bản chụp, thoát thử là trả lại. RNG riêng để không làm lệch chuỗi ngẫu nhiên của chiến đấu
+            var wts = Chars.WeaponTypesOf(c); var cur = c.Equip["weapon"]; bool fit = false;
+            if (cur != null) for (int i = 0; i < wts.Count; i++) if (wts[i] == cur.WeaponType) { fit = true; break; }
+            if (wts.Count > 0 && !fit) c.Equip["weapon"] = Items.MakeItem(new Rng(0x7e57), c.NextId++, sect, c.Lvl, 2, "weapon", null, wts[0]);
             Cds = new JsMap<double>(); Order = null; Queued = null; Player.Look = Chars.LookOf(c); Refresh(); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax;
             if (!Mobs.Exists(m => m.Def?.Id == "honhan" && m.Hp > 0)) CallDummies();
+            BarFill();
             var bn = Skills.Branch(sect, branch)?.Name;
             Log("Thử võ công " + Skills.SECTS[sect].Name + (bn != null ? " " + bn : "") + ": mọi chiêu ở cấp tối đa, không tốn nội lực, không hồi chiêu. Không lưu gì.", "good");
             Emit(new SectEvent { Id = sect }); Rev++;

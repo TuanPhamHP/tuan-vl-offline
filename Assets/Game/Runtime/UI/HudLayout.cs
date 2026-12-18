@@ -40,13 +40,15 @@ namespace LacKiem.Runtime
         sealed class SkillBtn
         {
             public string Id, Elem, Slot, LastKey; public VisualElement El; public HudIcon Cd; public Label Glyph, Tier, Secs, Key;
+            /// <summary>Ô của bộ chiêu (0 tới BAR_SLOTS − 1); −1 là ô chuột</summary>
+            public int Bar = -1;
             public double Max, LastLeft = -1, LastTier = -1; public int LastSec = -1; public string LastState;
         }
         readonly List<SkillBtn> sk = new List<SkillBtn>();
-        /// <summary>Chiêu trên cung: chiêu chủ động của bộ chiêu đang dùng trừ đòn thường, đã học trước, tối đa 5</summary>
-        readonly List<string> arcPick = new List<string>();
         readonly List<Label> touchChips = new List<Label>();
-        double arcRev = -1;
+        /// <summary>Nút đổi bộ chiêu (1 tới BAR_SETS) dưới cụm chiêu</summary>
+        readonly List<VisualElement> setPills = new List<VisualElement>();
+        VisualElement pillBar; int lastSet = -1;
 
         /* ---------- Trạng thái hiển thị (chỉ cập nhật khi đổi) ---------- */
         string toneSect, meKey, meSectK, meBranchK, tgtKey, mmMap, botStatus;
@@ -233,9 +235,10 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>
-        /// Cụm chiêu: ô chuột trái là nút to ở góc (mặc định đòn thường), ô chuột phải nút nhỏ phía trong, chiêu chủ động khác xếp
-        /// vòng cung. Chuột: bấm ô chuột mở bảng chọn chiêu (như hai ô chuột cũ), bấm chiêu trên cung là tung luôn. Cảm ứng: chạm
-        /// ô chuột là tung chiêu trong ô, chip "Đổi" mở bảng chọn.
+        /// Cụm chiêu (chủ dự án chốt 18/12/2026 theo video game kiếm hiệp trên điện thoại): nút đánh chính to ở góc (ô chuột trái, mặc
+        /// định đòn thường); quanh nó là 8 ô của bộ chiêu đang dùng, 3 ô vòng trong và 5 ô vòng ngoài; dưới cụm là hàng nút 1 tới 4 để
+        /// đổi bộ. Chạm ô có chiêu là tung (giữ hoặc kéo để nhắm), chạm ô trống hoặc chạm lại nút bộ đang dùng thì mở bảng Bộ chiêu để
+        /// xếp. Ô chuột phải chỉ hiện khi dùng chuột. Chuột: bấm ô chuột mở bảng chọn chiêu; cảm ứng: chip "Đổi" mở bảng chọn.
         /// </summary>
         void BuildSkills(Game g)
         {
@@ -243,10 +246,24 @@ namespace LacKiem.Runtime
             foreach (var s in sk) { s.El.RemoveFromHierarchy(); keyLabels.Remove(s.Key); }
             foreach (var c in touchChips) c.RemoveFromHierarchy();
             sk.Clear(); touchChips.Clear();
-            PickArc(g); arcRev = g.Rev;
             sk.Add(MakeSkill(null, "L", 0)); sk.Add(MakeSkill(null, "R", 1));
-            for (int i = 0; i < arcPick.Count; i++) sk.Add(MakeSkill(arcPick[i], null, i + 2));
-            toneSect = null; Layout();
+            for (int i = 0; i < Chars.BAR_SLOTS; i++) { var b = MakeSkill(g.BarSkill(i), null, i + 2); b.Bar = i; if (b.Id == null) b.Glyph.text = (i + 1).ToString(); sk.Add(b); }
+            if (pillBar == null)
+            {
+                pillBar = El(); pillBar.style.backgroundColor = T(Theme.BG0, 0.55f); cluster.Add(pillBar);
+                for (int i = 0; i < Chars.BAR_SETS; i++)
+                {
+                    int k = i; var p = El(true); p.style.alignItems = Align.Center; p.style.justifyContent = Justify.Center;
+                    var n = Lbl((i + 1).ToString(), 13, Theme.TX1, true); p.Add(n);
+                    p.RegisterCallback<PointerDownEvent>(e =>
+                    {
+                        e.StopPropagation(); var gg = app?.G; if (gg == null) return;
+                        if (gg.BarSet == k) Panels?.Toggle("bar"); else gg.SetBar(k);
+                    });
+                    cluster.Add(p); setPills.Add(p);
+                }
+            }
+            lastSet = -1; toneSect = null; Layout();
         }
 
         SkillBtn MakeSkill(string id, string slot, int i)
@@ -271,8 +288,8 @@ namespace LacKiem.Runtime
                 b.El.RegisterCallback<PointerDownEvent>(e =>
                 {
                     e.StopPropagation();
-                    // Chuột: mở bảng chọn chiêu cho ô; cảm ứng: tung chiêu trong ô (ô phải trống thì mở bảng chọn)
-                    if (!Quality.Touch || (m == "R" && app?.G?.SlotSkill("R") == null)) TogglePicker(m); else app?.CastSlot(m);
+                    // Chuột: mở bảng chọn chiêu cho ô; cảm ứng: tung chiêu trong ô (ô phải trống thì mở bảng chọn), giữ hoặc kéo để nhắm
+                    if (!Quality.Touch || (m == "R" && app?.G?.SlotSkill("R") == null)) TogglePicker(m); else SkillDown(e, b);
                 });
                 // Chip "Đổi" (chỉ cảm ứng): mở bảng chọn chiêu cho ô này
                 var sw = Lbl("Đổi", 11, Theme.TX1, true); sw.pickingMode = PickingMode.Position;
@@ -284,31 +301,26 @@ namespace LacKiem.Runtime
             else
             {
                 var sid = id;
-                b.El.RegisterCallback<PointerDownEvent>(e => { e.StopPropagation(); app?.UseSkillId(sid); });
+                b.El.RegisterCallback<PointerDownEvent>(e => { e.StopPropagation(); SkillDown(e, b); });
             }
+            b.El.RegisterCallback<PointerMoveEvent>(e => AimMove(e, b));
+            b.El.RegisterCallback<PointerUpEvent>(e => AimUp(e, b));
+            b.El.RegisterCallback<PointerCancelEvent>(e => { if (aimBtn == b) AimEnd(); });
             cluster.Add(b.El);
             return b;
         }
 
-        /// <summary>Chọn chiêu cho cung: chiêu chủ động trừ đòn thường, đã học trước rồi tới chưa học (hiện mờ), tối đa 5</summary>
-        void PickArc(Game g)
+        /// <summary>
+        /// Chạm một nút chiêu: chiêu quanh thân, chiêu chưa dùng được (chưa học, đang hồi, thiếu nội lực) thì xử lý ngay như cũ; chiêu
+        /// nhắm được thì chờ thả (chạm nhanh là tung vào mục tiêu, giữ hoặc kéo là nhắm điểm, xem HudCast.cs)
+        /// </summary>
+        void SkillDown(PointerDownEvent e, SkillBtn b)
         {
-            arcPick.Clear(); var all = g.MySkills; var basic = g.BasicId;
-            for (int pass = 0; pass < 2; pass++)
-                foreach (var s in all)
-                {
-                    if (arcPick.Count >= 5) return;
-                    if (s.Kind == "passive" || s.Id == basic || g.Slottable(s.Id) != (pass == 0)) continue;
-                    arcPick.Add(s.Id);
-                }
-        }
-
-        /// <summary>Bộ chiêu trên cung còn đúng không (sau khi học chiêu, g.Rev đổi)</summary>
-        bool ArcSame()
-        {
-            int n = 0;
-            foreach (var s in sk) { if (s.Slot != null) continue; if (n >= arcPick.Count || arcPick[n] != s.Id) return false; n++; }
-            return n == arcPick.Count;
+            var g = app?.G; if (g == null) return;
+            string id = b.Slot != null ? g.SlotSkill(b.Slot) : b.Id; var s = id != null ? Skills.SKILL[id] : null;
+            if (b.Bar >= 0 && s == null) { Panels?.Open("bar"); return; }
+            if (s == null || Skills.SelfCast(s) || g.CanCast(id) != "ok" || aimBtn != null) { QuickCast(b); return; }
+            AimDown(e, b, id);
         }
 
         /// <summary>Tô nút chiêu theo hệ: nền nhuốm màu hệ, viền màu hệ (ô chuột trái viền màu nhấn của phái)</summary>
@@ -346,31 +358,44 @@ namespace LacKiem.Runtime
             float W = rootSize.x > 1 ? rootSize.x - hud.style.left.value.value - hud.style.right.value.value : 1600;
             float H = rootSize.y > 1 ? rootSize.y - hud.style.top.value.value - hud.style.bottom.value.value : 900;
 
-            // Cụm chiêu: tâm ô chuột trái (nút to) cách góc cr; chiêu trên cung 185° tới 85° bán kính R;
-            // ô chuột phải và nút Khóa nhỏ hơn, nằm giữa nút to và cung (158°, 112°)
-            float ub = 1.2f * u, R = 2.35f * u, cr = M + 0.7f * u, span = cr + R + 0.5f * u + 4, ri = 1.3f * u, us = 0.75f * u;
-            Size(cluster, span, span);
-            int arc = 0;
+            // Cụm chiêu: tâm nút đánh chính cách mép phải cr, cách đáy cb (chừa hàng nút đổi bộ ở đáy); 3 ô vòng trong bán kính ri
+            // (178°, 133°, 88°), 5 ô vòng ngoài bán kính R (183° tới 83°, cách 25°); nút Khóa nhỏ ở trên cùng bên phải;
+            // ô chuột phải (chỉ khi dùng chuột) ở ngoài cùng bên trái
+            float ub = 1.25f * u, R = 2.5f * u, cr = M + 0.72f * u, cb = cr + 0.62f * u, ri = 1.42f * u, us = 0.75f * u;
+            float span = cr + R + 0.5f * u + (t ? 4 : 1.2f * u);
+            Size(cluster, span, cb + R + 1.6f * u);
             foreach (var b in sk)
             {
                 float d, r, deg;
                 if (b.Slot == "L") { d = ub; r = 0; deg = 0; }
-                else if (b.Slot == "R") { d = us; r = ri; deg = 158; }
-                else { d = u; r = R; deg = 185 - 25 * arc++; }
+                else if (b.Slot == "R") { d = us; r = R + 1.0f * u; deg = 180; b.El.style.display = t ? DisplayStyle.None : DisplayStyle.Flex; }
+                else if (b.Bar < 3) { d = u; r = ri; deg = 178 - 45 * b.Bar; }
+                else { d = u; r = R; deg = 183 - 25 * (b.Bar - 3); }
                 float a = deg * Mathf.Deg2Rad, cx = r * Mathf.Cos(a), cy = r * Mathf.Sin(a);
-                Abs(b.El, null, null, cr - cx - d / 2, cr + cy - d / 2); Size(b.El, d, d); Round(b.El, d / 2);
+                Abs(b.El, null, null, cr - cx - d / 2, cb + cy - d / 2); Size(b.El, d, d); Round(b.El, d / 2);
                 b.Glyph.style.fontSize = Mathf.Round(d * (b.Slot == "L" ? 0.3f : 0.32f));
                 b.Secs.style.fontSize = Mathf.Round(d * 0.34f);
                 b.Tier.style.fontSize = Mathf.Round(d * 0.26f);
             }
             {
-                float a = 112 * Mathf.Deg2Rad;
-                Abs(lockBtn, null, null, cr - ri * Mathf.Cos(a) - us / 2, cr + ri * Mathf.Sin(a) - us / 2); Size(lockBtn, us, us); Round(lockBtn, us / 2);
+                float a = 86 * Mathf.Deg2Rad, rl = R + 0.95f * u;
+                Abs(lockBtn, null, null, cr - rl * Mathf.Cos(a) - us / 2, cb + rl * Mathf.Sin(a) - us / 2); Size(lockBtn, us, us); Round(lockBtn, us / 2);
+            }
+            // Hàng nút đổi bộ ở đáy, dưới cụm chiêu: dải nền tối và các nút tròn 1 tới BAR_SETS
+            if (pillBar != null)
+            {
+                float pld = 0.5f * u, step = 0.82f * u, x0 = 0.55f * u, pb = Mathf.Max(3, M * 0.4f);
+                Abs(pillBar, null, null, x0 - pld * 0.3f, pb + pld * 0.25f); Size(pillBar, step * (setPills.Count - 1) + pld * 0.6f, pld * 0.5f); Round(pillBar, pld * 0.25f);
+                for (int i = 0; i < setPills.Count; i++)
+                {
+                    var p = setPills[i];
+                    Abs(p, null, null, x0 + (setPills.Count - 1 - i) * step - pld / 2, pb); Size(p, pld, pld); Round(p, pld / 2);
+                }
             }
             foreach (var c in touchChips) c.style.display = t ? DisplayStyle.Flex : DisplayStyle.None;
 
             // Hàng ô nhanh bên trái cụm chiêu, sát đáy
-            float q = t ? u : 56, qRight = cr + R + 0.5f * u + 0.2f * u, qW = 3 * (q + 8);
+            float q = t ? u : 56, qRight = span + 0.15f * u, qW = 3 * (q + 8);
             quick.style.right = qRight; quick.style.bottom = M;
             foreach (var c in quick.Children()) Size(c, q, q);
             botTxt.style.right = qRight; botTxt.style.bottom = M + q + 6; botTxt.style.maxWidth = Mathf.Max(qW, 260);
@@ -491,27 +516,37 @@ namespace LacKiem.Runtime
             if (Panels != null) foreach (var it in menuItems) MenuMark(it, Panels.Shown(it.Id), tone);
 
             // Cụm chiêu: bộ chiêu trên cung (đổi khi học chiêu), chiêu trong hai ô chuột, trạng thái học, nội lực, tầng chiêu, phím
-            if (g.Rev != arcRev) { arcRev = g.Rev; PickArc(g); if (!ArcSame()) BuildSkills(g); }
+            int set = g.BarSet;
+            if (set != lastSet)
+            {
+                lastSet = set;
+                for (int i = 0; i < setPills.Count; i++)
+                {
+                    bool on = i == set;
+                    setPills[i].style.backgroundColor = on ? Theme.Mix(Theme.BG1, tone.Ac, 0.55f) : T(Theme.BG1, 0.92f);
+                    Ring(setPills[i], on ? T(tone.Ac) : T(tone.Ac, 0.4f), on ? 2.5f : 1.5f);
+                }
+            }
             foreach (var s in sk)
             {
-                if (s.Slot != null)
+                if (s.Slot != null || s.Bar >= 0)
                 {
-                    var id = g.SlotSkill(s.Slot);
-                    if (id != s.Id)
+                    var id = s.Slot != null ? g.SlotSkill(s.Slot) : g.BarSkill(s.Bar);
+                    if (id != s.Id || s.LastState == null && id == null)
                     {
                         var d = id == null ? null : Skills.SKILL[id];
-                        s.Id = id; s.Elem = d?.Elem; s.Max = 0; s.LastState = null; s.LastTier = -1;
-                        s.Glyph.text = d != null ? Initials(d.Name) : "+"; PaintSkill(s, tone);
+                        s.Id = id; s.Elem = d?.Elem; s.Max = 0; s.LastState = null; s.LastTier = -1; s.LastLeft = -1; s.LastSec = -1;
+                        s.Glyph.text = d != null ? Initials(d.Name) : s.Bar >= 0 ? (s.Bar + 1).ToString() : "+"; PaintSkill(s, tone);
                     }
-                    float fl = flashT.TryGetValue(s.Slot, out var f0) ? f0 : 0;
+                    float fl = s.Slot != null && flashT.TryGetValue(s.Slot, out var f0) ? f0 : 0;
                     if (fl > 0) { flashT[s.Slot] = fl - 0.1f; Ring(s.El, T("#ffffff", 0.95f), 3); if (fl - 0.1f <= 0) PaintSkill(s, tone); }
                 }
-                else if (!Quality.Touch)
+                if (s.Slot == null && !Quality.Touch && s.Id != null)
                 {
                     var k = g.KeyFor(s.Id);
                     if (k != s.LastKey) { s.LastKey = k; s.Key.text = k ?? ""; s.Key.style.display = k != null ? DisplayStyle.Flex : DisplayStyle.None; }
                 }
-                if (s.Id == null) { if (s.LastState != "none") { s.LastState = "none"; s.El.style.opacity = 0.75f; s.Tier.style.display = DisplayStyle.None; } continue; }
+                if (s.Id == null) { if (s.LastState != "none") { s.LastState = "none"; s.El.style.opacity = s.Bar >= 0 ? 0.6f : 0.75f; s.Tier.style.display = DisplayStyle.None; s.Secs.text = ""; s.Cd.Frac = 0; if (s.Key != null) s.Key.style.display = DisplayStyle.None; } continue; }
                 string st = g.CanCast(s.Id); double lv = g.SkillLv(s.Id);
                 if (st != s.LastState) { s.LastState = st; s.El.style.opacity = st == "lock" ? 0.38f : st == "mp" ? 0.62f : 1; }
                 if (lv != s.LastTier) { s.LastTier = lv; s.Tier.text = lv > 0 ? Fmt.Num(lv) : ""; s.Tier.style.display = lv > 0 ? DisplayStyle.Flex : DisplayStyle.None; }

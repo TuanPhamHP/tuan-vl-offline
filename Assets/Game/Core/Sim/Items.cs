@@ -92,7 +92,8 @@ namespace LacKiem.Sim
         /// Sinh một món đồ lớp nền. Vũ khí mang một loại nhập môn của phái: phái có nhiều loại (Tân Thủ) thì gieo bằng `wrng`,
         /// một RNG riêng để không làm lệch chuỗi ngẫu nhiên của chiến đấu; không truyền `wrng` thì lấy loại đầu.
         /// </summary>
-        public static Item MakeItem(Rng rng, double id, string sect, double lvl, double q, string slot = null, Rng wrng = null)
+        /// <summary>weaponType: ép loại vũ khí (vũ khí của chế độ Thử võ công theo nhánh); null thì lấy loại nhập môn của phái như cũ</summary>
+        public static Item MakeItem(Rng rng, double id, string sect, double lvl, double q, string slot = null, Rng wrng = null, string weaponType = null)
         {
             string s = slot ?? rng.Pick(SLOTS);
             double l = Math.Max(1, Js.Round(lvl));
@@ -100,7 +101,7 @@ namespace LacKiem.Sim
             var sd = Skills.SECTS[sect];
             double dm = DUR_MAX(q);
             var it = new Item { Id = id, Slot = s, Lvl = l, Q = q, Name = "", Atk = 0, Def = 0, Hp = 0, Affix = new List<Affix>(), Plus = 0, Dur = dm, DurMax = dm };
-            if (s == "weapon") { var ts = sd.EntryWeaponTypes; it.Atk = Js.Round((7 + 2.7 * l) * m); it.WeaponType = wrng != null && ts.Count > 1 ? wrng.Pick(ts) : ts[0]; }
+            if (s == "weapon") { var ts = sd.EntryWeaponTypes; it.Atk = Js.Round((7 + 2.7 * l) * m); it.WeaponType = weaponType ?? (wrng != null && ts.Count > 1 ? wrng.Pick(ts) : ts[0]); }
             if (s == "ring") it.Atk = Js.Round((2 + 0.8 * l) * m);
             if (s == "armor") { it.Def = Js.Round((5 + 2.3 * l) * m); it.Hp = Js.Round((10 + 4 * l) * m); }
             if (s == "helm") { it.Def = Js.Round((3 + 1.3 * l) * m); it.Hp = Js.Round((6 + 2.5 * l) * m); }

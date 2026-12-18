@@ -11,7 +11,7 @@ using static LacKiem.Runtime.UI.Ui;
 namespace LacKiem.Runtime.UI
 {
     /// <summary>
-    /// Võ công: chiêu của phái (hoặc của nhánh đang theo), cấp hiện tại, số liệu, học và lên cấp (p_skills của bản web).
+    /// Võ công: lưới hình chiêu của phái (hoặc của nhánh đang theo) và khung chi tiết chiêu đang chọn; học và lên cấp (p_skills của bản web).
     /// Bộ chiêu cũ lên tầng bằng điểm võ công; nhánh kiểu mới lên cấp chiêu bằng kinh nghiệm và tiền, chiêu chủ động có nút Dùng để thử.
     /// </summary>
     public sealed class SkillsPanel : GamePanel
@@ -19,7 +19,7 @@ namespace LacKiem.Runtime.UI
         public override string Id => "skills";
         public override string Title => "Võ công";
         public override Key? Hotkey => Key.K;
-        public override float Width => 680;
+        public override float Width => 900;
         // Tự dựng lại khi điểm, cấp hoặc tầng chiêu đổi (xem Frame), không theo mọi lần g.Rev đổi để không mất chỗ cuộn
         public override bool RenderOnRev => false;
 
@@ -47,6 +47,25 @@ namespace LacKiem.Runtime.UI
             double s = Sig(g); if (s != sig) { sig = s; Host.Refresh(); }
         }
 
+        /// <summary>Chiêu đang xem chi tiết (giữ qua các lần dựng lại)</summary>
+        static string sel;
+        /// <summary>Cỡ ô chiêu và khe giữa hai ô: trong tờ (điện thoại) ô nhỏ lại để cả bốn hàng chiêu nằm gọn trong một màn</summary>
+        float CELL => Sheet ? 50 : 78;
+        float GAP => Sheet ? 6 : 8;
+
+        static readonly Dictionary<string, string> KIND = new Dictionary<string, string>
+        {
+            ["strike"] = "Cận chiến", ["bolt"] = "Kiếm khí bay", ["blast"] = "Đánh vào vùng chọn", ["nova"] = "Đánh quanh thân", ["buff"] = "Tăng sức",
+            ["heal"] = "Hồi phục", ["summon"] = "Triệu hồi", ["dash"] = "Thân pháp", ["passive"] = "Tâm pháp",
+        };
+        static readonly Dictionary<string, string> ELEM = new Dictionary<string, string>
+        { ["kim"] = "hệ Kim", ["moc"] = "hệ Mộc", ["thuy"] = "hệ Thủy", ["hoa"] = "hệ Hỏa", ["tho"] = "hệ Thổ", ["vo"] = "hệ Vô" };
+
+        /// <summary>
+        /// Bố cục như bảng võ công của game kiếm hiệp trên điện thoại (chủ dự án gửi video 18/12/2026): bên trái lưới ô hình chiêu theo
+        /// thứ tự cấp mở, số cấp chiêu ở góc ô, chiêu chưa học thì mờ; chạm một ô thì bên phải hiện chi tiết: tên, loại, "Luyện đến",
+        /// lời tả, số liệu cấp hiện tại và cấp kế tiếp, nút học, lên cấp, dùng thử, đặt vào ô chuột.
+        /// </summary>
         public override void Render(Game g)
         {
             var c = g.C; var keep = scroll?.scrollOffset ?? Vector2.zero;
@@ -56,55 +75,153 @@ namespace LacKiem.Runtime.UI
             if (br == null) head.Add(Lbl($"{Fmt.Num(c.SkillPts)} điểm võ công", 16, c.SkillPts > 0 ? UiB.Good : "#f6ead0", true));
             else head.Add(Lbl($"Kinh nghiệm đang tích {Fmt.Num(c.Xp)}, tiền {Fmt.Money(c.Money)}", 14, "#f6ead0"));
             Body.Add(head);
-            scroll = Scroll(); Body.Add(scroll);
-            if (Skills.NeedBranch(c.Sect, c.Branch)) scroll.Add(UiB.Note("Chưa chọn nhánh. Chọn nhánh ở bảng giữa màn hình để học võ công."));
-            foreach (var s in g.MySkills) scroll.Add(Card(g, s));
-            scroll.Add(UiB.Note(br != null
-                ? "Học chiêu miễn phí khi đủ cấp mở. Mỗi cấp chiêu sau tốn kinh nghiệm đang tích (không làm tụt cấp) và tiền, cần thêm cấp nhân vật. Bật auto với tùy chọn \"Tự học võ công\" thì tự học và lên cấp."
-                : "Mỗi tầng cần thêm 2 cấp nhân vật. Bật auto với tùy chọn \"Tự học võ công\" thì điểm được cộng tự động."));
+            var all = g.MySkills;
+            if (Skills.NeedBranch(c.Sect, c.Branch) || all.Count == 0) { Body.Add(UiB.Note("Chưa chọn nhánh. Chọn nhánh ở bảng giữa màn hình để học võ công.")); scroll = null; return; }
+            if (sel == null || !all.Exists(x => x.Id == sel)) sel = all[0].Id;
+
+            var wrap = Row(); wrap.style.alignItems = Align.FlexStart; wrap.style.flexShrink = 1; wrap.style.minHeight = 0; Body.Add(wrap);
+            // Lưới ô chiêu
+            var grid = new VisualElement { pickingMode = PickingMode.Ignore };
+            grid.style.flexDirection = FlexDirection.Row; grid.style.flexWrap = Wrap.Wrap; grid.style.width = 5 * (CELL + GAP) + 18 + GAP; grid.style.flexShrink = 0;
+            grid.style.backgroundColor = C("#0e0a08", 0.75f); Radius(grid, 6); Border(grid, "#c9a24a", 0.45f);
+            grid.style.paddingLeft = grid.style.paddingTop = 8; grid.style.paddingRight = grid.style.paddingBottom = 8; grid.style.marginRight = 12;
+            if (c.Sect == "vodang") ElemGrid(g, grid, all); else foreach (var s in all) grid.Add(Cell(g, s));
+            wrap.Add(grid);
+            // Chi tiết chiêu đang chọn
+            scroll = Scroll(); scroll.style.flexGrow = 1; scroll.style.flexShrink = 1; scroll.style.maxHeight = Sheet ? 420 : 470; wrap.Add(scroll);
+            Detail(g, Skills.SKILL[sel]);
             UiB.Restore(scroll, keep);
         }
 
-        VisualElement Card(Game g, SkillDef s)
+        /// <summary>Năm hành theo thứ tự cột của lưới chiêu Võ Đang: id hệ, tên, màu (cùng màu binh khí sáng lúc tụ chiêu)</summary>
+        static readonly (string id, string name, string color)[] HANH =
+        {
+            ("kim", "Kim", "#f4f8ff"), ("moc", "Mộc", "#3fe06a"), ("thuy", "Thủy", "#2f9bff"), ("hoa", "Hỏa", "#ff3b1f"), ("tho", "Thổ", "#f0b232"),
+        };
+
+        /// <summary>
+        /// Lưới chiêu Võ Đang xếp theo ngũ hành (chủ dự án chốt 19/12/2026): năm cột Kim, Mộc, Thủy, Hỏa, Thổ, mỗi cột là các chiêu
+        /// của hành đó theo cấp mở. Chiêu hệ Vô nằm bên dưới: một hàng chiêu chủ động, một hàng tâm pháp.
+        /// </summary>
+        void ElemGrid(Game g, VisualElement grid, List<SkillDef> all)
+        {
+            VisualElement Line() { var r = Row(); r.style.width = Length.Percent(100); return r; }
+            var cols = new List<SkillDef>[HANH.Length]; int rows = 0; var head = Line();
+            for (int i = 0; i < HANH.Length; i++)
+            {
+                var (id, name, color) = HANH[i]; cols[i] = all.FindAll(s => s.Elem == id); rows = Math.Max(rows, cols[i].Count);
+                var h = Lbl(name, 12, color, true); h.style.width = CELL; h.style.marginRight = GAP; h.style.marginBottom = 5; h.style.unityTextAlign = TextAnchor.MiddleCenter;
+                h.style.backgroundColor = C(color, 0.16f); h.style.borderBottomWidth = 2; h.style.borderBottomColor = C(color, 0.9f); Radius(h, 4);
+                head.Add(h);
+            }
+            grid.Add(head);
+            for (int r = 0; r < rows; r++)
+            {
+                var row = Line();
+                for (int i = 0; i < HANH.Length; i++)
+                {
+                    if (r < cols[i].Count) { row.Add(Cell(g, cols[i][r])); continue; }
+                    var gap = new VisualElement { pickingMode = PickingMode.Ignore }; gap.style.width = CELL; gap.style.height = CELL; gap.style.marginRight = GAP; gap.style.marginBottom = GAP; row.Add(gap);
+                }
+                grid.Add(row);
+            }
+            var rest = all.FindAll(s => Array.FindIndex(HANH, x => x.id == s.Elem) < 0); if (rest.Count == 0) return;
+            var lb = Lbl("Vô hệ và tâm pháp", 12, "#8fe8ff", true); lb.style.width = Length.Percent(100); lb.style.marginBottom = 5;
+            lb.style.borderBottomWidth = 1; lb.style.borderBottomColor = C("#8fe8ff", 0.5f); grid.Add(lb);
+            foreach (var part in new[] { rest.FindAll(s => s.Kind != "passive"), rest.FindAll(s => s.Kind == "passive") })
+            {
+                if (part.Count == 0) continue;
+                var row = Row(true); row.style.width = Length.Percent(100); foreach (var s in part) row.Add(Cell(g, s)); grid.Add(row);
+            }
+        }
+
+        /// <summary>Một ô trong lưới: hình chiêu (thiếu tranh thì ô màu có hai chữ đầu), số cấp vàng ở góc, viền vàng khi đang chọn</summary>
+        VisualElement Cell(Game g, SkillDef s)
+        {
+            double lv = g.C.Skills[s.Id]; bool on = s.Id == sel, can = Skills.IsNew(s) ? g.LearnWhy(s.Id) == null : g.CanLearn(s.Id);
+            var e = new VisualElement { pickingMode = PickingMode.Position };
+            e.style.width = CELL; e.style.height = CELL; e.style.marginRight = GAP; e.style.marginBottom = GAP; Radius(e, Sheet ? 6 : 8);
+            var tex = IconArt.Skill(s.Id);
+            if (tex != null) { e.style.backgroundImage = new StyleBackground(tex); e.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop; }
+            else
+            {
+                e.style.backgroundColor = C(s.Color ?? "#3a2a1a", 0.45f); e.style.alignItems = Align.Center; e.style.justifyContent = Justify.Center;
+                var w = s.Name.Split(' '); e.Add(Lbl(w.Length > 1 ? $"{w[0][0]}{w[1][0]}" : s.Name.Substring(0, 1), 20, "#f6ead0", true));
+            }
+            Border(e, on ? "#ffe27a" : lv > 0 ? (s.Color ?? "#c9a24a") : "#6a5a48", on ? 1f : 0.8f, on ? 3 : 1.5f);
+            if (lv <= 0) e.style.unityBackgroundImageTintColor = new Color(0.45f, 0.45f, 0.45f, 1);
+            var n = Lbl(lv > 0 ? Fmt.Num(lv) : Fmt.Num(s.Unlock), lv > 0 ? (Sheet ? 14 : 18) : (Sheet ? 12 : 13), lv > 0 ? "#ffe15a" : can ? "#9fe89a" : "#bfb4a0", true);
+            n.style.position = Position.Absolute; n.style.right = Sheet ? 3 : 4; n.style.bottom = Sheet ? 0 : 1;
+            n.style.unityTextOutlineWidth = 0.3f; n.style.unityTextOutlineColor = Color.black;
+            e.Add(n);
+            if (lv <= 0)
+            {
+                var lk = Lbl(can ? (Sheet ? "Học" : "Học được") : (Sheet ? "Mở" : "Cấp mở"), 10, can ? "#9fe89a" : "#bfb4a0", true); lk.style.position = Position.Absolute; lk.style.left = 4; lk.style.top = 2;
+                lk.style.unityTextOutlineWidth = 0.3f; lk.style.unityTextOutlineColor = Color.black; e.Add(lk);
+            }
+            var id = s.Id; e.RegisterCallback<PointerUpEvent>(ev => { if (sel != id) { sel = id; scroll = null; Host.Refresh(); } });
+            return e;
+        }
+
+        void Detail(Game g, SkillDef s)
         {
             var c = g.C; double lv = c.Skills[s.Id], need = Skills.NeedLvl(s, lv + 1), max = Skills.MaxLv(s); bool nw = Skills.IsNew(s);
-            var card = UiB.Card(); card.style.flexDirection = FlexDirection.Row; card.style.alignItems = Align.Center;
-            if (lv <= 0) card.style.opacity = 0.8f;
+            var top = Row(); top.style.alignItems = Align.Center; top.style.marginBottom = 6;
+            var icon = new VisualElement { pickingMode = PickingMode.Ignore }; icon.style.width = 72; icon.style.height = 72; icon.style.flexShrink = 0; icon.style.marginRight = 10; Radius(icon, 8);
+            var tex = IconArt.Skill(s.Id);
+            if (tex != null) { icon.style.backgroundImage = new StyleBackground(tex); icon.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop; } else icon.style.backgroundColor = C(s.Color ?? "#3a2a1a", 0.45f);
+            Border(icon, s.Color ?? "#c9a24a", 0.9f, 2); top.Add(icon);
+            var tcol = new VisualElement { pickingMode = PickingMode.Ignore }; tcol.style.flexShrink = 1;
+            tcol.Add(Lbl(s.Name, 19, s.Color ?? "#f6ead0", true));
+            string kind = KIND.TryGetValue(s.Kind ?? "", out var kn) ? kn : s.Kind; string el = s.Elem != null && ELEM.TryGetValue(s.Elem, out var en) ? en : null;
+            tcol.Add(Lbl(el != null ? $"{kind}, {el}" : kind, 13, "#9fd0ff"));
+            tcol.Add(lv > 0 ? Lbl($"Luyện đến: {(nw ? "cấp" : "tầng")} {Fmt.Num(lv)}{(lv >= max ? " (cao nhất)" : $" / {Fmt.Num(max)}")}", 14, "#ffe6a8", true)
+                : Lbl($"Chưa học, mở ở cấp {Fmt.Num(s.Unlock)}", 14, UiB.Dim, true));
+            top.Add(tcol); scroll.Add(top);
 
-            var mid = new VisualElement { pickingMode = PickingMode.Ignore }; mid.style.flexGrow = 1; mid.style.flexShrink = 1; mid.style.marginRight = 8;
-            var name = Row(); name.Add(Lbl(s.Name, 16, s.Color ?? "#f6ead0", true));
-            var tier = Lbl(lv > 0 ? $"  {(nw ? "cấp" : "tầng")} {Fmt.Num(lv)}/{Fmt.Num(max)}" : $"  chưa học, mở ở cấp {Fmt.Num(s.Unlock)}", 13, lv > 0 ? "#ffe6a8" : UiB.Dim);
-            name.Add(tier); mid.Add(name);
-            mid.Add(Lbl(s.Desc, 13, "#e6dccb"));
-            mid.Add(UiB.Note(Meta(s, lv)));
-            var hk = lv > 0 ? g.KeyFor(s.Id) : null; if (hk != null) mid.Add(UiB.Note($"Phím tắt {hk}", 12, "#ffd75a"));
-            if (nw && !string.IsNullOrEmpty(s.Yq)) mid.Add(UiB.Note($"Yếu Quyết: {s.Yq}. Có tác dụng khi có Mật Tịch.", 12, UiB.Dim));
-            card.Add(mid);
+            scroll.Add(Lbl(s.Desc, 14, "#e6dccb"));
+            foreach (var line in MetaParts(s, lv)) scroll.Add(Lbl("· " + Cap(line), 13, "#f6ead0"));
+            if (lv > 0 && lv < max)
+            {
+                var h = Lbl("Cấp kế tiếp", 14, "#e8c46a", true); h.style.marginTop = 8; scroll.Add(h);
+                foreach (var line in MetaParts(s, lv + 1)) scroll.Add(Lbl("· " + Cap(line), 13, "#cfe8c8"));
+            }
+            var hk = lv > 0 ? g.KeyFor(s.Id) : null; if (hk != null) scroll.Add(UiB.Note($"Phím tắt {hk}", 12, "#ffd75a"));
+            if (nw && !string.IsNullOrEmpty(s.Yq)) scroll.Add(UiB.Note($"Yếu Quyết: {s.Yq}. Có tác dụng khi có Mật Tịch.", 12, UiB.Dim));
 
-            var right = new VisualElement { pickingMode = PickingMode.Ignore }; right.style.alignItems = Align.Center; right.style.minWidth = 110;
-            if (lv >= max) right.Add(Lbl("Tối đa", 14, UiB.Gold, true));
+            var acts = Row(true); acts.style.marginTop = 10; acts.style.alignItems = Align.Center;
+            if (lv >= max) acts.Add(Lbl("Đã luyện tới cấp cao nhất  ", 14, UiB.Gold, true));
             else if (nw)
             {
                 var why = g.LearnWhy(s.Id); var k = g.LearnCost(s.Id); bool ok = why == null;
-                right.Add(UiB.On(Btn(lv > 0 ? "Lên cấp" : "Học", () => { if (g.Learn(s.Id)) { sig = -1; Host.Refresh(); } }, ok ? "#5a3a18" : "#3a2a1a"), ok));
-                if (why == "lvl") right.Add(UiB.Note($"Cần cấp {Fmt.Num(need)}", 12, UiB.Bad));
-                else if (lv > 0) right.Add(UiB.Note($"{Fmt.Num(k.Xp)} kinh nghiệm, {Fmt.Money(k.Money)}", 12, ok ? "#d8cfbe" : UiB.Bad));
+                acts.Add(UiB.On(Btn(lv > 0 ? "Lên cấp" : "Học", () => { if (g.Learn(s.Id)) { sig = -1; Host.Refresh(); } }, ok ? "#5a3a18" : "#3a2a1a"), ok));
+                if (why == "lvl") acts.Add(UiB.Note($"  Cần cấp {Fmt.Num(need)}  ", 12, UiB.Bad));
+                else if (lv > 0) acts.Add(UiB.Note($"  {Fmt.Num(k.Xp)} kinh nghiệm, {Fmt.Money(k.Money)}  ", 12, ok ? "#d8cfbe" : UiB.Bad));
             }
             else
             {
                 bool ok = g.CanLearn(s.Id);
-                var b = UiB.On(Btn(lv > 0 ? "Lên tầng" : "Học", () => { if (g.Learn(s.Id)) { sig = -1; Host.Refresh(); } }, ok ? "#5a3a18" : "#3a2a1a"), ok);
-                right.Add(b);
-                if (!ok) right.Add(UiB.Note(c.Lvl < need ? $"Cần cấp {Fmt.Num(need)}" : "Hết điểm võ công", 12, UiB.Bad));
+                acts.Add(UiB.On(Btn(lv > 0 ? "Lên tầng" : "Học", () => { if (g.Learn(s.Id)) { sig = -1; Host.Refresh(); } }, ok ? "#5a3a18" : "#3a2a1a"), ok));
+                if (!ok) acts.Add(UiB.Note(c.Lvl < need ? $"  Cần cấp {Fmt.Num(need)}  " : "  Hết điểm võ công  ", 12, UiB.Bad));
             }
-            // Thử chiêu: chiêu chủ động đã học tung được ngay từ đây
-            if (nw && lv > 0 && s.Kind != "passive") { var id = s.Id; var u = Btn("Dùng", () => App.UseSkillId(id), "#1f3a4a", 13); u.style.marginTop = 4; right.Add(u); }
-            card.Add(right);
-            return card;
+            // Chiêu chủ động đã học: dùng thử ngay, hoặc đặt vào ô chuột trái, phải của cụm chiêu
+            if (lv > 0 && s.Kind != "passive")
+            {
+                var id = s.Id; void Gap(VisualElement b) { b.style.marginLeft = 6; }
+                var u = Btn("Dùng", () => App.UseSkillId(id), "#1f3a4a", 13); Gap(u); acts.Add(u);
+                if (g.Slottable(id))
+                {
+                    var l = Btn(g.SlotSkill("L") == id ? "Đang ở ô chính" : "Đặt ô chính", () => { g.SetSlot("L", id); Host.Refresh(); }, "#2a3a1f", 13); Gap(l); acts.Add(l);
+                    var r = Btn("Xếp bộ chiêu", () => Host.Open("bar"), "#2a3a1f", 13); Gap(r); acts.Add(r);
+                }
+            }
+            scroll.Add(acts);
         }
 
+        static string Cap(string t) => string.IsNullOrEmpty(t) ? t : char.ToUpper(t[0]) + t.Substring(1);
+
         /// <summary>Số liệu ngắn ở cấp hiện tại (chưa học thì cấp 1): hệ số công lực, hồi chiêu, nội lực; tâm pháp thì các dòng tăng</summary>
-        static string Meta(SkillDef s0, double lv)
+        static List<string> MetaParts(SkillDef s0, double lv)
         {
             double l = Math.Max(1, lv); bool nw = Skills.IsNew(s0); var s = Skills.At(s0, l); double pl = nw ? 1 : l;
             var parts = new List<string>();
@@ -115,20 +232,28 @@ namespace LacKiem.Runtime.UI
                     string n = PASSIVE.TryGetValue(kv.Key, out var t) ? t : kv.Key;
                     parts.Add(kv.Key == "mpRegen" ? $"{n} +{(kv.Value * pl).ToString("0.0").Replace('.', ',')}" : $"{n} +{UiB.Pct(kv.Value * pl)}");
                 }
-                return parts.Count > 0 ? string.Join(", ", parts) : "Chưa có tác dụng trong bản này.";
+                if (parts.Count == 0) parts.Add("Chưa có tác dụng trong bản này.");
+                return parts;
             }
             if (s.Coef > 0)
             {
                 double k = (nw ? s.Coef : Skills.SkillCoef(s, l)) * (s.Ticks ?? 1) * (s.Count.HasValue && s.Kind == "bolt" && s.Pierce != true ? s.Count.Value : 1);
-                parts.Add($"{UiB.Pct(k)} công lực{(s.Kind == "summon" ? " mỗi cú cắn" : "")}");
+                if (s.Swords.HasValue) parts.Add($"{Fmt.Num(s.Swords.Value)} thanh kiếm, mỗi thanh chém {Fmt.Num(s.Ticks ?? 3)} lượt, mỗi lượt {UiB.Pct(s.Coef)} công lực");
+                else if (s.Gap.HasValue) parts.Add($"{Fmt.Num(s.Count ?? 1)} ngọn lửa nối nhau, mỗi ngọn {UiB.Pct(s.Coef)} công lực{(s.Finish.HasValue ? $"; dải lửa cuối {UiB.Pct(s.Coef * s.Finish.Value)}" : "")}");
+                else parts.Add($"{UiB.Pct(k)} công lực{(s.Kind == "summon" ? " mỗi cú cắn" : "")}");
             }
             if (s.Heal.HasValue && s.Heal.Value > 0) parts.Add(s.Kind == "bolt" ? $"hút {UiB.Pct(s.Heal.Value)} sát thương thành máu" : $"hồi máu {UiB.Pct(s.Heal.Value * (nw ? 1 : 1 + 0.08 * (l - 1)))} công lực");
             if (nw && s.Buff != null) parts.Add($"kéo dài {s.Buff.Dur.ToString("0.#").Replace('.', ',')} giây");
-            if (nw && s.Debuff?.Slow != null) parts.Add($"làm chậm {UiB.Pct(s.Debuff.Slow.Value)}");
+            string dur = s.Debuff != null ? $" trong {s.Debuff.Dur.ToString("0.#").Replace('.', ',')} giây" : "";
+            if (nw && s.Debuff?.Slow != null) parts.Add($"làm chậm bước chạy {UiB.Pct(s.Debuff.Slow.Value)}{dur}");
+            if (nw && s.Debuff?.AtkSlow != null) parts.Add($"giảm tốc ra đòn {UiB.Pct(s.Debuff.AtkSlow.Value)}{dur}");
+            if (s.Rays.HasValue) parts.Add($"{Fmt.Num(s.Rays.Value)} luồng kiếm xuyên thấu, mỗi luồng bay {(s.RayLen ?? 7).ToString("0.#").Replace('.', ',')} ô từ tâm nổ");
             if (s.Cd > 0) parts.Add($"hồi chiêu {s.Cd.ToString("0.#").Replace('.', ',')} giây");
             if (s.Mp > 0) parts.Add($"{Fmt.Num(s.Mp)} nội lực");
-            if (s.Range > 0) parts.Add($"tầm {s.Range.ToString("0.#").Replace('.', ',')}");
-            return string.Join(", ", parts);
+            if (s.Range > 0) parts.Add($"tầm {s.Range.ToString("0.#").Replace('.', ',')} ô");
+            if (s.Radius > 0 && s.Kind != "bolt" && s.Kind != "dash") parts.Add($"bán kính {s.Radius.ToString("0.#").Replace('.', ',')} ô");
+            if (s.Impact.HasValue) parts.Add($"niệm ấn {(s.Cast * s.Impact.Value).ToString("0.#").Replace('.', ',')} giây");
+            return parts;
         }
     }
 }

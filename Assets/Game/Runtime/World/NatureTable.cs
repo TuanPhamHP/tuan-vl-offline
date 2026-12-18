@@ -22,6 +22,15 @@ namespace LacKiem.Runtime
 
         const float TREE = 0.05f, BAMBOO = 0.07f, BUSH = 0.02f, GRASS = 0.025f;
 
+        /// <summary>
+        /// Cây cao che gần hết map (chủ dự án 18/12/2026), nên chỉ giữ TALL_KEEP phần vật cao của map (chọn tất định theo vị trí), phần
+        /// còn lại vẽ thành vật thấp của kiểu map (LOW: bụi, đá). Chỉ là hình: ô vẫn bị chặn như mapgen, sim không đổi.
+        /// </summary>
+        public const float TALL_KEEP = 0.38f;
+        public static readonly HashSet<string> TALL = new HashSet<string> { "bamboo", "pine", "deadtree", "snowpine", "maple" };
+        public static readonly Dictionary<string, string> LOW = new Dictionary<string, string>
+        { ["bamboo"] = "low", ["ridge"] = "bush", ["grave"] = "rock", ["snow"] = "icerock", ["blood"] = "rock" };
+
         static Pick P(string model, float h, float w = 1, float wind = 0, string tint = null) =>
             new Pick { Model = model, H = h, W = w, Wind = wind, Tint = tint != null ? Iso.Hex(tint) : Color.white };
 
@@ -50,6 +59,8 @@ namespace LacKiem.Runtime
                     R("MegaKit/CommonTree_", 1, 5, 4.2f, 1f, TREE)),
                 ["rock"] = R("MegaKit/Rock_Medium_", 1, 3, 0.75f),
                 ["bush"] = L(P("MegaKit/Bush_Common", 1.0f, 1, BUSH), P("MegaKit/Bush_Common_Flowers", 1.0f, 0.6f, BUSH), P("MegaKit/Fern_1", 0.8f, 0.6f, BUSH)),
+                // Vật thấp thay cho bụi trúc bị thưa (LOW): bụi xanh, dương xỉ, đá; không dùng bụi hoa đỏ kẻo cả map lốm đốm đỏ
+                ["low"] = L(P("MegaKit/Bush_Common", 0.9f, 1.2f, BUSH), P("MegaKit/Fern_1", 0.8f, 0.9f, BUSH), R("MegaKit/Rock_Medium_", 1, 3, 0.6f, 0.6f)),
             },
             // Hắc Phong Lĩnh: thông, cây chết, đá
             ["ridge"] = new Dictionary<string, Pick[]>

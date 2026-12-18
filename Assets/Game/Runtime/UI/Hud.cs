@@ -159,7 +159,7 @@ namespace LacKiem.Runtime
         void BuildHud()
         {
             // Bốn góc, nhật ký, cụm chiêu (HudLayout.cs)
-            BuildCorners();
+            BuildCorners(); BuildCast();
 
             // Băng chữ giữa màn hình (vào map, lên cấp) và lời nhắc
             bannerBox = new VisualElement { pickingMode = PickingMode.Ignore }; Abs(bannerBox, 0, 130, 0); bannerBox.style.alignItems = Align.Center;
@@ -315,6 +315,7 @@ namespace LacKiem.Runtime
             if (bannerT > 0 && (bannerT -= dt) <= 0) bannerBox.style.display = DisplayStyle.None;
             if (toastT > 0 && (toastT -= dt) <= 0) toast.style.display = DisplayStyle.None;
             Overlay(g, dt, al);
+            CastFrame(g, dt, al);
             FrameFast(g, dt);
             hudT += dt; if (hudT < 0.1f) return; hudT = 0;
             UpdateHud(g);

@@ -34,6 +34,16 @@ namespace LacKiem.Runtime
         /// <summary>Tên renderer tóc mà búi tóc tạm (khối cầu trên đỉnh đầu) mượn vật liệu; rỗng thì không thêm búi</summary>
         public string Bun = "";
         public Skin[] Skins = new Skin[0];
+        /// <summary>
+        /// Hệ số bề ngang, bề dày của thân so với model gốc và hệ số phóng đầu bù lại. Mặc định là số của thân Superhero (chủ dự án
+        /// 18/12/2026: to ngang, cơ bắp quá nên bóp lại); thân đã thon sẵn thì kit đặt 1
+        /// </summary>
+        public float SlimX = 0.78f, SlimZ = 0.82f, HeadK = 1.17f;
+        /// <summary>
+        /// Độ rộng thừa của quần dựng bằng code (Hanfu) so với số trong bảng bậc áo. Số trong bảng chỉnh cho thân Superhero, vốn bị bóp
+        /// ngang còn 78% nên quần rộng nhìn vừa; thân không bóp (SlimX = 1) mà giữ 1 thì quần phồng to, kit đó đặt số nhỏ hơn
+        /// </summary>
+        public float ClothEase = 1f;
         /// <summary>Mọi clip Humanoid, tra theo tên trong bảng CLIPS của Hero3D</summary>
         public AnimationClip[] Clips = new AnimationClip[0];
     }

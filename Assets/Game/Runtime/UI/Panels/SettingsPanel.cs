@@ -210,6 +210,17 @@ namespace LacKiem.Runtime.UI
                 s.Add(tr);
             }
 
+            if (Hero3D.TrialHas)
+            {
+                s.Add(Head("Model nhân vật (thử nghiệm)"));
+                s.Add(UiB.Note("Đổi thân nhân vật chính giữa model mới đang thử và model cũ. Chỉ đổi hình trên máy này, không đổi gì trong nhân vật."));
+                bool on = Hero3D.TrialOn; var mr = Row();
+                void Pick(bool v) { if (Hero3D.TrialOn == v) return; Hero3D.TrialOn = v; if (App.View != null) App.View.RebuildHero(); Host.Refresh(); }
+                mr.Add(Btn(on ? "Model mới (đang dùng)" : "Model mới", () => Pick(true), on ? "#5a3a18" : "#24201a", 13));
+                mr.Add(Btn(on ? "Model cũ" : "Model cũ (đang dùng)", () => Pick(false), on ? "#24201a" : "#5a3a18", 13));
+                s.Add(mr);
+            }
+
             s.Add(Head("Lưu"));
             s.Add(UiB.Note("Game tự lưu mỗi 30 giây và khi thoát. Đang thử võ công thì không lưu."));
             var r = Row(); r.Add(UiB.On(Btn("Lưu ngay", () => { App.Save(); App.Hud.Toast("Đã lưu."); }, "#5a3a18"), g.Testing == null)); s.Add(r);

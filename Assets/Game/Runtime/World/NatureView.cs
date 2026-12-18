@@ -77,10 +77,17 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>Thêm vật theo Prop.Kind; false khi kiểu map không có model cho kind này (bên gọi vẽ kiểu cũ)</summary>
+        /// <summary>Bên ngoài nhận vẽ vật này thay cho model 3D (Flora2D: tranh cây cỏ 2D); trả true là đã nhận</summary>
+        public System.Func<string, double, double, double, double, bool> Divert;
+
         public bool Add(string kind, double x, double y, double v, double s)
         {
+            if (Divert != null && Divert(kind, x, y, v, s)) return true;
             if (kinds == null || kind == null || !kinds.TryGetValue(kind, out var picks)) return false;
             uint h = Hash(x, y);
+            // Thưa cây cao: phần lớn vật cao vẽ thành bụi, đá thấp để không che map (NatureTable.TALL_KEEP)
+            if (NatureTable.TALL.Contains(kind) && Unit(Mix(h ^ 0x51ed270bu)) >= NatureTable.TALL_KEEP
+                && NatureTable.LOW.TryGetValue(theme, out var low) && kinds.TryGetValue(low, out var lp)) picks = lp;
             float u = Frac(Unit(h) + (float)v * 0.381966f);
             var pk = Choose(picks, u, out var shape);
             if (pk == null) return false;

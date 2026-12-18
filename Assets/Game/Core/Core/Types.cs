@@ -70,6 +70,8 @@ namespace LacKiem.Core
         public double? HpRegenP, MpRegenP, Shield;
         public bool? Stun, Root;
         public double? Slow;
+        /// <summary>Giảm tốc ra đòn (0 tới 1): hồi đòn của quái trôi chậm đi theo tỉ lệ này, nên quái đánh thưa hơn (Lạc Sương Kiếm Ý)</summary>
+        public double? AtkSlow;
         public double? Dps, Src, Tick;
         public string Color;
 
@@ -118,6 +120,23 @@ namespace LacKiem.Core
         /// 2 giây rồi phát, chủ dự án chốt 18/12/2026) đặt mốc muộn hơn. Director, binh khí bay, động tác đọc cùng giá trị này.
         /// </summary>
         public double? Impact;
+        /// <summary>Chiêu dựng tường (Huyền Vũ Kiếm Trận): chiều dài tường (ô). Tường đặt ở điểm nhắm, vuông góc hướng ra chiêu</summary>
+        public double? Wall;
+        /// <summary>
+        /// Chiêu nổ rồi tỏa kiếm (Địa Ninh Huyền Âm Kiếm): số luồng kiếm chia đều 360 độ quanh tâm nổ và quãng bay của mỗi luồng (ô, tính
+        /// từ tâm nổ). Luồng kiếm xuyên thấu, mang sát thương và hiệu ứng xấu của chiêu
+        /// </summary>
+        public double? Rays, RayLen;
+        /// <summary>
+        /// Chiêu bắn nối nhau trên một đường thẳng (Thiên Thanh Thuần Dương Kiếm): Gap là số giây giữa hai luồng liên tiếp của cùng một
+        /// đòn; Finish là hệ số nhân sát thương của dải lửa quét cuối (bán kính gấp đôi, xuyên thấu), null là không có dải cuối
+        /// </summary>
+        public double? Gap, Finish;
+        /// <summary>
+        /// Chiêu triệu hồi kiếm (Vạn Kiếm Quy Tông): số thanh kiếm và bán kính tìm địch quanh điểm nhắm (ô). Mỗi thanh lao tới một kẻ
+        /// địch, đâm Ticks lần cách nhau Every giây, mỗi lần gây sát thương trong bán kính Radius quanh kẻ địch đó
+        /// </summary>
+        public double? Swords, Seek;
         public double? Count, Spread;
         public bool? Pierce;
         public double? Ticks, Every;
@@ -319,6 +338,10 @@ namespace LacKiem.Core
         public string Fx, Color;
         public bool Friendly;
         public double R;
+        /// <summary>Số giây còn phải chờ trước khi đạn rời chỗ bắn (đạn bắn nối nhau, SkillDef.Gap); đang chờ thì chưa bay, chưa xét trúng</summary>
+        public double Delay;
+        /// <summary>Dải lửa quét cuối của chiêu bắn nối nhau (SkillDef.Finish), để phần hình vẽ khác luồng thường</summary>
+        public bool Wave;
         public double? Wall;
     }
 
@@ -332,6 +355,15 @@ namespace LacKiem.Core
         public string Fx, Color;
         public bool Friendly;
         public double? Follow;
+        /// <summary>Vùng bám theo một con quái (kiếm của Vạn Kiếm Quy Tông): id con quái; nó chết thì vùng đứng lại ở chỗ cuối</summary>
+        public double? Chase;
+        /// <summary>
+        /// Vùng dạng tường (SkillDef.Wall): đoạn thẳng tâm (X, Y), nửa dài R, chạy theo (Wx, Wy); (Nx, Ny) là pháp tuyến (hướng ra chiêu).
+        /// HitAt: lần cuối mỗi quái bị tường đánh (theo T của vùng)
+        /// </summary>
+        public bool Wall;
+        public double Wx, Wy, Nx, Ny;
+        public Dictionary<double, double> HitAt;
     }
 
     /// <summary>Id phái (SectId)</summary>

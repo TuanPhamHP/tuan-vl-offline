@@ -42,7 +42,7 @@ namespace LacKiem.Runtime
         string lastSkill; double lastSkillT = -1e9;
 
         /// <summary>Độ dài luồng khí (ô) theo chiêu; không ghi là 2. Tích Dương dài khoảng 1,5 lần chiều cao người như luồng lửa VL2</summary>
-        static readonly Dictionary<string, float> FLAME = new Dictionary<string, float> { ["dg_kiemphap"] = 1.7f, ["dg_tichduong"] = 2.6f, ["dg_tamthanh"] = 2.1f, ["dg_thienthanh"] = 2.1f };
+        static readonly Dictionary<string, float> FLAME = new Dictionary<string, float> { ["dg_kiemphap"] = 1.7f, ["dg_tichduong"] = 2.6f, ["dg_tamthanh"] = 2.1f, ["dg_thienthanh"] = 2.1f, ["dg_dianinh"] = 2.4f };
         /// <summary>Hệ số cỡ đạn của người chơi (chủ dự án yêu cầu to thêm 40%, 18/12/2026)</summary>
         const float PROJ_K = 1.4f;
         /// <summary>Chiêu khiên nội lực</summary>
@@ -75,7 +75,7 @@ namespace LacKiem.Runtime
             if (starNext.Count > 0) { gone.Clear(); foreach (var id in starNext.Keys) if (!g.Zones.Exists(z => z.Id == id)) gone.Add(id); foreach (var id in gone) starNext.Remove(id); }
             Charge(dt);
             pool.Update(dt);
-            pool.FrameBegin(); Projectiles(g, al); Zones(g, al); Shield(g, al, dt); pool.FrameEnd();
+            pool.FrameBegin(); AimDraw(g, al); Projectiles(g, al); Zones(g, al); Binds(g, al); Shield(g, al, dt); pool.FrameEnd();
         }
 
         /* ---------- Tiện ích ---------- */
@@ -131,6 +131,8 @@ namespace LacKiem.Runtime
             var st = FxStyle.Of(sd); float dur = (float)(c.Dur ?? 0.3);
             Cancel(c.Actor, false);
             var chest = Iso.W(c.X, c.Y, 0.85f * U); int order = Iso.Order(c.X, c.Y, 24);
+            // Dịch chuyển tức thì: chỉ nhớ chỗ xuất phát, hình vẽ ở lúc tới nơi (Blink)
+            if (sd.Kind == "dash") { blinkFrom[c.Actor] = new Vector2((float)c.X, (float)c.Y); return; }
             if (sd.Cd == 0 || dur < 0.2f)
             {
                 // Nhát đánh thường: lõi sáng tụ ở tay rồi vệt cung sáng quét ngang trước người đúng lúc ra đòn
@@ -250,6 +252,10 @@ namespace LacKiem.Runtime
                     }
                 case "blast":
                 case "nova":
+                    if (sd.Id == BATQUAI) { BatQuai(c, st); break; }
+                    if (sd.Id == VANKIEM) { VanKiemCall(c, g, sd); break; }
+                    if (sd.Id == LACSUONG || sd.Id == TRIENMONG) { Bind(c, st, (float)r); break; }
+                    if (sd.Wall.HasValue) { for (int i = 0; i < N(14); i++) parts.Emit("_soft", 1, 0, true, -0.2f, ground + new Vector3(Rs(1.2f), Rs(0.5f), 0), new Vector3(Rs(0.3f), 1.2f + R01(), 0), 0.08f, A(st.Glow, 1), 0.7f); break; }
                     if (sd.Id == CHANVU)
                     {
                         // Ấn bảy dấu sao xuống vùng: lóe một vòng lớn; dấu sao, kiếm giáng vẽ theo vùng ở ChanVu
@@ -260,7 +266,7 @@ namespace LacKiem.Runtime
                         var ring = Spawn("_ring", FxKit.Glow, ground, 0.6f, 2 * (float)r * FxKit.G * 0.4f, 2 * (float)r * FxKit.G * 1.1f, A(st.Body, 0.9f), GROUND + 6, 0.4f); ring.Ground = true;
                         var fill = Spawn("_disc", FxKit.Glow, ground, 0.8f, 2 * (float)r * FxKit.G * 0.5f, 2 * (float)r * FxKit.G, A(st.Body, 0.5f), GROUND + 5, 0.6f); fill.Ground = true;
                     }
-                    else Blast(ground, c.X, c.Y, (float)r, st, 1.4f);
+                    else { Blast(ground, c.X, c.Y, (float)r, st, 1.4f); if (sd.Rays.HasValue) Rays(c, sd, st); }
                     break;
                 case "buff":
                 case "heal":
@@ -273,8 +279,12 @@ namespace LacKiem.Runtime
                         break;
                     }
                 case "dash":
-                    Blast(ground, c.X, c.Y, 0.8f, st, 1f);
-                    break;
+                    {
+                        var p = g.Player; var to = new Vector2((float)p.X, (float)p.Y);
+                        Blink(blinkFrom.TryGetValue(c.Actor, out var from) ? from : to, to, st);
+                        blinkFrom.Remove(c.Actor);
+                        break;
+                    }
             }
         }
 
@@ -349,9 +359,10 @@ namespace LacKiem.Runtime
                 return;
             }
             var hs = HitSkill(c, g); var st = FxStyle.Of(hs); float k = c.Crit ? 1.35f : 1f;
-            if (hs?.Id == CHANVU)
+            if (hs?.Id == CHANVU || hs?.Id == BATQUAI || hs?.Wall != null || hs?.Id == LACSUONG || hs?.Id == TRIENMONG || hs?.Id == VANKIEM || hs?.Id == THIENTHANH)
             {
-                // Trong vùng Thất Tiệt mọi con trúng cùng nhịp: chỉ chớp nhỏ và vài tia, để kiếm giáng là hình chính
+                // Trong vùng Thất Tiệt mọi con trúng cùng nhịp: chỉ chớp nhỏ và vài tia, để kiếm giáng là hình chính; vòng trói, kiếm
+                // triệu hồi (30 lần đâm) và lửa nối nhau (6 lần trúng mỗi con) cũng vậy
                 Spawn("_soft", FxKit.Hot, at, 0.18f, 0.25f * U * k, 0.6f * U * k, Hot(st.Glow, 0.4f, 0.8f), Iso.Order(c.X, c.Y, 40), 0.12f);
                 for (int i = 0; i < N(4); i++) parts.Emit(1, true, 0, at, new Vector3(Rs(1.4f), Rs(0.8f) + 0.6f, 0), 0.09f, st.Glow, 0.3f, 0, true);
                 return;
@@ -393,6 +404,7 @@ namespace LacKiem.Runtime
         {
             foreach (var pr in g.Projs)
             {
+                if (pr.Delay > 0) continue; // đạn bắn nối nhau còn chờ lượt
                 double x = pr.X + pr.Vx * App.DT * al, y = pr.Y + pr.Vy * App.DT * al;
                 float ang = FxKit.ScreenAngle(pr.Vx, pr.Vy), per = FxKit.ScreenLen(pr.Vx, pr.Vy); int order = Iso.Order(x, y, 6);
                 // Bay dọc màn hình thì hình chiếu chỉ dài nửa bay ngang; như sprite 8 hướng của VL2, chỉ giữ một phần độ co để kiếm không thành que ngắn
@@ -406,6 +418,7 @@ namespace LacKiem.Runtime
                     continue;
                 }
                 var sd = pr.Skill; var st = FxStyle.Of(sd);
+                if (sd?.Id == THIENTHANH) { Fin(pr, x, y, dir, ang, perL, st, order); continue; }
                 float F = (sd != null && FLAME.TryGetValue(sd.Id, out var fl) ? fl : 2f) * PROJ_K * perL;
                 // Mũi luồng ở ngay trước điểm đạn, thân luồng kéo về sau
                 var center = pos - dir * (F * 0.32f);
@@ -446,6 +459,9 @@ namespace LacKiem.Runtime
             {
                 double x = z.X, y = z.Y;
                 if (z.Friendly && z.Skill?.Id == CHANVU) { ChanVu(z, al); continue; }
+                if (z.Friendly && z.Skill?.Id == VANKIEM) { VanKiem(z, g, al); continue; }
+                if (z.Friendly && z.Skill?.Id == BATQUAI) continue; // hình nổ 8 lần dựng một lần ở BatQuai
+                if (z.Wall) { WallDraw(z, al); continue; }
                 if (z.Follow.HasValue) { var pp = WorldView.PosOf(g.Player, al); x = pp.x; y = pp.y; }
                 var ground = Iso.W(x, y); float d = 2 * (float)z.R * FxKit.G;
                 if (z.Friendly)
@@ -467,12 +483,34 @@ namespace LacKiem.Runtime
             }
         }
 
+        /* ---------- Nhắm chiêu ---------- */
+        /// <summary>Điểm nhắm chiêu HUD đang giữ (WorldView gán mỗi khung)</summary>
+        public AimView Aim;
+        static readonly Color AIM_OK = Iso.Hex("#4dff5c"), AIM_NO = Iso.Hex("#ff5a48");
+
+        /// <summary>
+        /// Lúc giữ nút chiêu để nhắm: vòng mảnh tầm chiêu quanh người, đường thẳng từ người tới điểm nhắm, vòng bán kính chiêu ở điểm
+        /// nhắm; xanh lá, chuyển đỏ khi ngón đang ở nút hủy
+        /// </summary>
+        void AimDraw(Game g, float al)
+        {
+            if (!Aim.On) return;
+            var pp = WorldView.PosOf(g.Player, al); var from = Iso.W(pp.x, pp.y); var to = Iso.W(Aim.At.x, Aim.At.y);
+            var c = Aim.Cancel ? AIM_NO : AIM_OK;
+            Frame(S("_thin"), FxKit.Glow, from, 2 * Aim.Range * FxKit.G / 0.95f, A(c, 0.9f), GROUND + 11, true);
+            var d = to - from; float gx = d.x, gy = d.y * 2, len = Mathf.Sqrt(gx * gx + gy * gy);
+            if (len > 0.05f) Frame(S("_soft"), FxKit.Hot, (from + to) * 0.5f, 1, A(c, 0.9f), GROUND + 12, true, Mathf.Atan2(gy, gx) * Mathf.Rad2Deg, len * 1.25f, 0.32f * FxKit.G);
+            float r = Mathf.Max(0.5f, Aim.Radius);
+            Frame(S("_disc"), FxKit.Glow, to, 2 * r * FxKit.G, A(c, 0.35f), GROUND + 12, true);
+            Frame(S("_ring"), FxKit.Glow, to, 2 * r * FxKit.G * 1.15f, A(c, 1), GROUND + 13, true);
+        }
+
         /* ---------- Chân Vũ Thất Tiệt Kiếm ---------- */
         const string CHANVU = "dg_chanvu";
         /// <summary>Bảy sao Bắc Đẩu (Thiên Xu, Thiên Toàn, Thiên Cơ, Thiên Quyền, Ngọc Hành, Khai Dương, Dao Quang), tâm ở gốc, rộng khoảng ±0,6</summary>
         static readonly Vector2[] DIPPER = { new Vector2(-0.58f, 0.15f), new Vector2(-0.53f, -0.2f), new Vector2(-0.15f, -0.27f), new Vector2(-0.08f, 0.03f), new Vector2(0.19f, 0.1f), new Vector2(0.42f, 0.15f), new Vector2(0.69f, 0.03f) };
         static readonly (int a, int b)[] DIPPER_LINKS = { (0, 1), (1, 2), (2, 3), (3, 0), (3, 4), (4, 5), (5, 6) };
-        /// <summary>Kiếm giáng tiếp theo của mỗi vùng Thất Tiệt</summary>
+        /// <summary>Tiến độ theo vùng: kiếm giáng tiếp theo của vùng Thất Tiệt, hoặc số thanh đã chạm đất của tường Huyền Vũ</summary>
         readonly Dictionary<double, int> starNext = new Dictionary<double, int>();
         readonly List<double> gone = new List<double>();
         readonly Vector3[] starP = new Vector3[7]; readonly double[] starX = new double[7], starY = new double[7];
@@ -502,12 +540,13 @@ namespace LacKiem.Runtime
                 Frame(S("_ring"), FxKit.Glow, starP[i], 0.9f * FxKit.G * sk * appear, A(st.Body, 0.85f * pulse), GROUND + 4, true);
                 Frame(S("_soft"), FxKit.Hot, starP[i] + new Vector3(0, 0.05f * U, 0), 0.45f * U * sk * appear, Hot(st.Glow, 0.3f, i >= next ? 0.8f : 0.35f), GROUND + 5);
                 // Kiếm đang rơi: nhanh dần, cột sáng mảnh dọc đường rơi
-                float tk = 0.1f + ev * i, fall = 0.3f, u = (tz - (tk - fall)) / fall;
+                // Kiếm rơi trong 0,2 giây (chủ dự án 19/12/2026: nhanh hơn 50% so với 0,3 giây cũ)
+                float tk = 0.1f + ev * i, fall = 0.2f, u = (tz - (tk - fall)) / fall;
                 if (i >= next && u >= 0 && u < 1)
                 {
                     float e = u * u, L = SWORD_L * sk; int o = Iso.Order(starX[i], starY[i], 30);
                     var mid = starP[i] + new Vector3(0, (1 - e) * 4f * U + L * 0.5f, 0);
-                    Frame(FxKit.SprBase("_pillar"), FxKit.Glow, starP[i], 1, A(st.Glow, 0.6f * u), o, false, 0, 0.45f * U * sk, 2.6f * U);
+                    Frame(FxKit.SprBase("_pillar"), FxKit.Glow, starP[i], 1, A(st.Glow, 0.45f * u), o, false, 0, 0.3f * U * sk, 3.2f * U);
                     Sword(mid, L, SWORD_T * sk, st, o + 1, 1);
                 }
             }
@@ -517,9 +556,11 @@ namespace LacKiem.Runtime
                 int i = next++; bool big = i == 6; float sk = big ? 1.5f : 1, L = SWORD_L * sk; int o = Iso.Order(starX[i], starY[i], 30);
                 Blast(starP[i], starX[i], starY[i], 0.75f * sk, st, 1.2f * sk);
                 Ray(starP[i] + new Vector3(0, 0.3f * U, 0), 1.3f * U * sk, st, o + 5);
+                Lightning(starP[i], 3.1f * U * sk, st, o + 6, 7);
+                // Kiếm cắm lại trong giây lát rồi mờ: vẫn là kiếm sáng trong (cộng sáng), không phải khối đặc
                 var at = starP[i] + new Vector3(0, L * 0.5f - 0.45f * U * sk, 0);
-                var body = pool.Spawn(S("_sword"), FxKit.Body, at, 0.65f); body.Ang = -90; body.Ax = L; body.Ay = SWORD_T * sk * 4; body.C = A(CRYSTAL(st), 0.9f); body.Out = 0.45f; body.Order = o + 1;
-                var shine = pool.Spawn(S("_sword"), FxKit.Glow, at, 0.55f); shine.Ang = -90; shine.Ax = L; shine.Ay = SWORD_T * sk * 4; shine.C = A(st.Glow, 0.7f); shine.Out = 0.45f; shine.Order = o + 2;
+                var body = pool.Spawn(S("_sword"), FxKit.Glow, at, 0.6f); body.Ang = -90; body.Ax = L; body.Ay = SWORD_T * sk * 4; body.C = A(CRYSTAL(st), 0.9f); body.Out = 0.42f; body.Order = o + 1;
+                var shine = pool.Spawn(S("_sword"), FxKit.Hot, at, 0.5f); shine.Ang = -90; shine.Ax = L; shine.Ay = SWORD_T * sk * 4 * 0.35f; shine.C = A(Color.white, 0.75f); shine.Out = 0.4f; shine.Order = o + 2;
                 if (big)
                 {
                     // Dư âm: dấu sao và dải nối mờ trong khoảng 0,8 giây sau khi vùng tắt
@@ -535,15 +576,331 @@ namespace LacKiem.Runtime
             }
         }
 
-        /// <summary>Kiếm giáng của Thất Tiệt: dài 3,4 ô, bản dày, như kiếm pha lê khổng lồ của VL2</summary>
-        const float SWORD_L = 3.4f * U, SWORD_T = 0.95f * U;
-        static Color CRYSTAL(FxStyle st) => Color.Lerp(STEEL, st.Body, 0.5f);
-        /// <summary>Thanh kiếm pha lê mũi chúc xuống: quầng rộng, thân hơi trong có viền tối, ánh cộng sáng</summary>
+        /// <summary>
+        /// Kiếm giáng của Thất Tiệt (chủ dự án 18/12/2026 theo video mẫu): dài 4,6 ô và mảnh, sáng nhưng trong (toàn lớp cộng sáng, nhìn
+        /// xuyên thấy cảnh phía sau), lõi trắng sắc ở sống kiếm; chạm đất thì sét nổ tung
+        /// </summary>
+        const float SWORD_L = 4.6f * U, SWORD_T = 0.56f * U;
+        static Color CRYSTAL(FxStyle st) => Color.Lerp(Iso.Hex("#7fe6ff"), st.Body, 0.35f);
+        /// <summary>Thanh kiếm sáng trong mũi chúc xuống: quầng mảnh, thân cộng sáng màu ngọc, lõi trắng ở sống kiếm</summary>
         void Sword(Vector3 mid, float L, float T, FxStyle st, int order, float alpha)
         {
-            Frame(S("_soft"), FxKit.Glow, mid, 1, A(st.Body, 0.75f * alpha), order - 1, false, -90, L * 1.35f, T * 2.2f);
-            Frame(S("_sword"), FxKit.Body, mid, 1, A(CRYSTAL(st), 0.9f * alpha), order, false, -90, L, T * 4);
-            Frame(S("_sword"), FxKit.Glow, mid, 1, A(st.Glow, 0.6f * alpha), order + 1, false, -90, L, T * 4);
+            Frame(S("_soft"), FxKit.Glow, mid, 1, A(CRYSTAL(st), 0.55f * alpha), order - 1, false, -90, L * 1.2f, T * 1.8f);
+            Frame(S("_sword"), FxKit.Glow, mid, 1, A(CRYSTAL(st), 0.95f * alpha), order, false, -90, L, T * 4);
+            Frame(S("_sword"), FxKit.Hot, mid, 1, A(Color.white, 0.8f * alpha), order + 1, false, -90, L, T * 4 * 0.35f);
+        }
+        /// <summary>Sét nổ tung từ một điểm trên đất: n tia gấp khúc tỏa lên hai bên, chớp hai nhịp, kèm chớp sáng ở gốc</summary>
+        void Lightning(Vector3 at, float len, FxStyle st, int order, int n)
+        {
+            if (Lv == FxLevel.THAP) n = Mathf.Max(2, n / 2);
+            for (int i = 0; i < n; i++)
+            {
+                float l = len * (0.55f + 0.5f * R01());
+                var b = pool.Spawn(FxKit.SprBase("_bolt"), FxKit.Hot, at, 0.26f + R01() * 0.12f); b.Delay = i % 2 == 0 ? 0 : 0.07f;
+                b.Ang = Rs(72); b.S0 = b.S1 = l / 4; b.Ax = (R01() < 0.5f ? -1 : 1) * 2.0f; b.C = Hot(CRYSTAL(st), 0.7f, 1); b.In = 0.01f; b.Out = 0.12f; b.Order = order + i;
+                // Quầng sáng dọc theo tia cho tia dày và chói hơn (chủ dự án 19/12/2026: sét sáng hơn, tia to hơn)
+                if (Lv != FxLevel.THAP) { var g2 = pool.Spawn(FxKit.SprBase("_bolt"), FxKit.Glow, at, 0.3f); g2.Delay = b.Delay; g2.Ang = b.Ang; g2.S0 = g2.S1 = l / 4; g2.Ax = b.Ax * 1.8f; g2.C = A(CRYSTAL(st), 0.4f); g2.In = 0.01f; g2.Out = 0.16f; g2.Order = order - 1; }
+            }
+            Spawn("_soft", FxKit.Hot, at + new Vector3(0, 0.25f * U, 0), 0.24f, len * 0.4f, len * 0.85f, Hot(CRYSTAL(st), 0.6f, 0.9f), order, 0.16f);
+            Spawn("_soft", FxKit.Hot, at + new Vector3(0, 0.15f * U, 0), 0.1f, len * 0.2f, len * 0.4f, A(Color.white, 0.9f), order + n + 1, 0.07f);
+        }
+
+        /* ---------- Bát Quái Kiếm Khí ---------- */
+        const string BATQUAI = "dg_batquai";
+        /// <summary>
+        /// Bát Quái (theo video mẫu): kiếm khí dồn vào một điểm rồi nổ 8 lần liên tiếp, mỗi 0,1 giây một lần (đúng nhịp sát thương của
+        /// sim); mỗi lần là chớp sáng ở mục tiêu, vòng dội trên đất và tia sét nhỏ; lần cuối nổ to. Hình bát quái hiện trên đất ngay từ
+        /// đầu, xoay, rồi mờ dần khoảng một giây sau khi nổ xong.
+        /// </summary>
+        void BatQuai(CombatCue c, FxStyle st)
+        {
+            var ground = Iso.W(c.X, c.Y); var chest = Iso.W(c.X, c.Y, 0.7f * U); int o = Iso.Order(c.X, c.Y, 30); float d = 2 * 1.9f * FxKit.G;
+            var bq = Spawn("bat_quai", FxKit.Glow, ground, 2.1f, d * 0.6f, d, A(st.Body, 1), GROUND + 9, 1.1f); bq.Ground = true; bq.Spin = 50; bq.In = 0.1f;
+            var glow = Spawn("_disc", FxKit.Glow, ground, 2.0f, d * 0.5f, d * 0.9f, A(st.Body, 0.4f), GROUND + 8, 1.1f); glow.Ground = true;
+            var cyan = Iso.Hex("#8fe8ff");
+            for (int i = 0; i < 8; i++)
+            {
+                float t = 0.1f + 0.1f * i; bool last = i == 7; float k = last ? 1.7f : 1;
+                var fl = Spawn("_soft", FxKit.Hot, chest + new Vector3(Rs(0.12f), Rs(0.12f), 0), t + 0.16f * k, 0.5f * U * k, 1.5f * U * k, Hot(cyan, 0.4f, 1), o + i, 0.1f * k); fl.Delay = t; fl.In = 0.02f;
+                var rg = Spawn("_ring", FxKit.Glow, ground, t + 0.3f, d * 0.25f, d * (last ? 1.5f : 0.95f), A(i % 2 == 0 ? cyan : st.Body, 0.95f), GROUND + 10, 0.2f); rg.Ground = true; rg.Delay = t; rg.In = 0.02f;
+                var bolt = pool.Spawn(FxKit.SprBase("_bolt"), FxKit.Hot, ground, t + 0.16f); bolt.Delay = t; bolt.Ang = Rs(60); bolt.S0 = bolt.S1 = (last ? 2.6f : 1.6f) * U / 4; bolt.Ax = 1.3f; bolt.C = Hot(cyan, 0.5f, 1); bolt.In = 0.01f; bolt.Out = 0.08f; bolt.Order = o + 10 + i;
+            }
+            Embers(ground, d * 0.4f, st, 1.2f);
+        }
+
+        /* ---------- Vòng trói: Lạc Sương Kiếm Ý, Triền Mộng Kiếm Ý ---------- */
+        const string LACSUONG = "dg_lacsuong", TRIENMONG = "dg_trienmong";
+        /// <summary>Vòng trói rơi BIND_FALL giây từ độ cao BIND_DROP xuống chỗ trói</summary>
+        const float BIND_FALL = 0.24f, BIND_DROP = 4.4f * U;
+        /// <summary>
+        /// Vòng trói giáng xuống vùng (chủ dự án 19/12/2026, theo video mẫu): ba vòng sáng nối nhau rơi từ trên trời, vừa rơi vừa siết
+        /// lại, kèm một vệt sáng mờ dọc đường rơi; chạm đất thì vòng siết vào tâm, một vòng dội ra, lớp tô và vòng bùa mờ dần. Vòng ôm
+        /// từng con quái vẽ theo trạng thái ở Binds.
+        /// </summary>
+        void Bind(CombatCue c, FxStyle st, float r)
+        {
+            var ground = Iso.W(c.X, c.Y); float d = 2 * r * FxKit.G; int o = Iso.Order(c.X, c.Y, 30);
+            var top = ground + new Vector3(0, BIND_DROP, 0); var vel = new Vector3(0, -BIND_DROP / BIND_FALL, 0);
+            int n = Lv == FxLevel.THAP ? 2 : 3;
+            for (int i = 0; i < n; i++)
+            {
+                float dl = i * 0.06f;
+                var rg = Spawn("_ring", FxKit.Glow, top, dl + BIND_FALL, d * 1.5f, d * (1 - 0.1f * i), A(i == 1 ? st.Glow : st.Body, 0.95f), o + i, 0.04f);
+                rg.Ground = true; rg.Vel = vel; rg.Delay = dl; rg.In = 0.05f;
+            }
+            var beam = Spawn("_soft", FxKit.Glow, ground + new Vector3(0, BIND_DROP * 0.5f, 0), BIND_FALL + 0.25f, 1, 1, A(st.Body, 0.3f), o - 1, 0.2f); beam.Ax = d * 0.55f; beam.Ay = BIND_DROP * 1.1f;
+            float land = BIND_FALL;
+            var grip = Spawn("_ring", FxKit.Glow, ground, land + 0.7f, d * 1.05f, d * 0.5f, A(st.Body, 1), GROUND + 9, 0.4f); grip.Ground = true; grip.Delay = land; grip.In = 0.03f;
+            var wave = Spawn("_ring", FxKit.Glow, ground, land + 0.5f, d * 0.9f, d * 1.35f, A(st.Glow, 0.7f), GROUND + 8, 0.35f); wave.Ground = true; wave.Delay = land; wave.In = 0.03f;
+            var fill = Spawn("_disc", FxKit.Glow, ground, land + 0.9f, d * 0.9f, d, A(st.Body, 0.4f), GROUND + 6, 0.7f); fill.Ground = true; fill.Delay = land; fill.In = 0.05f;
+            var flash = Spawn("_disc", FxKit.Hot, ground, land + 0.22f, d * 0.4f, d * 0.8f, Hot(st.Glow, 0.3f, 0.7f), GROUND + 7, 0.16f); flash.Ground = true; flash.Delay = land; flash.In = 0.02f;
+            if (Lv != FxLevel.THAP) { var bua = Spawn("phu_van", FxKit.Glow, ground, land + 1.3f, d * 0.95f, d * 0.8f, A(st.Body, 0.75f), GROUND + 7, 0.9f); bua.Ground = true; bua.Delay = land; bua.Spin = -90; }
+        }
+        /// <summary>
+        /// Quái đang dính trói (vẽ theo trạng thái, nên tab hiện lại hay vào giữa chừng vẫn đúng): vòng sáng rơi từ trên trời xuống ôm
+        /// lấy quái rồi giữ tới hết thời gian, nửa giây cuối mờ dần. Lạc Sương khóa tay: hai vòng lam ngang ngực. Triền Mộng quấn chân:
+        /// một vòng lục nằm trên đất dưới chân. Nhìn chỗ vòng là biết quái bị chậm đòn hay chậm chân.
+        /// </summary>
+        void Binds(Game g, float al)
+        {
+            foreach (var m in g.Mobs)
+            {
+                if (m.Hp <= 0 || m.Buffs.Count == 0) continue;
+                foreach (var b in m.Buffs)
+                {
+                    bool frost = b.Id == LACSUONG; if (!frost && b.Id != TRIENMONG) continue;
+                    var st = FxStyle.Of(Skills.SKILL[b.Id]); var pp = WorldView.PosOf(m, al);
+                    float left = (float)(b.T ?? 0), e = (float)b.Dur - left + al * (float)App.DT, u = Mathf.Clamp01(e / BIND_FALL), fade = Mathf.Clamp01(left / 0.5f);
+                    float drop = (1 - u * u) * BIND_DROP, d = (2 * (float)m.R + 0.6f) * FxKit.G * (1.6f - 0.6f * u), pulse = 0.8f + 0.2f * Mathf.Sin(now * 6 + (float)m.Id);
+                    var foot = Iso.W(pp.x, pp.y);
+                    if (frost)
+                    {
+                        int o = Iso.Order(pp.x, pp.y, 8);
+                        for (int i = 0; i < 2; i++)
+                        {
+                            var at = foot + new Vector3(0, (0.42f + 0.26f * i) * U + drop * (1 + 0.15f * i), 0);
+                            Frame(S("_ring"), FxKit.Glow, at, d * (1 - 0.12f * i), A(st.Body, (0.9f - 0.2f * i) * pulse * fade), o + i, true);
+                        }
+                        if (Lv != FxLevel.THAP) Frame(S("phu_van"), FxKit.Glow, foot + new Vector3(0, 0.55f * U + drop, 0), d * 0.8f, A(st.Body, 0.55f * fade), o + 2, true, -now * 80);
+                        if (Lv == FxLevel.CAO && u >= 1 && R01() < 0.1f) parts.Emit("_soft", 1, 0, true, 0.3f, foot + new Vector3(Rs(d * 0.4f), 0.7f * U, 0), new Vector3(0, -0.3f, 0), 0.06f, A(st.Glow, 1), 0.6f);
+                    }
+                    else
+                    {
+                        var at = foot + new Vector3(0, 0.06f * U + drop, 0);
+                        if (u >= 1) Frame(S("_soft"), FxKit.Soft, foot, d * 1.1f, A(st.Body, 0.22f * fade), GROUND + 3, true);
+                        Frame(S("_ring"), FxKit.Glow, at, d, A(st.Body, 0.95f * pulse * fade), GROUND + 5, true);
+                        if (Lv != FxLevel.THAP) Frame(S("phu_van"), FxKit.Glow, at, d * 0.82f, A(st.Glow, 0.55f * fade), GROUND + 4, true, now * 60);
+                        if (Lv == FxLevel.CAO && u >= 1 && R01() < 0.1f) parts.Emit("_soft", 1, 0, true, -0.15f, foot + new Vector3(Rs(d * 0.4f), Rs(d * 0.15f), 0), new Vector3(0, 0.5f, 0), 0.06f, A(st.Glow, 1), 0.6f);
+                    }
+                }
+            }
+        }
+
+        /* ---------- Địa Ninh Huyền Âm Kiếm ---------- */
+        /// <summary>
+        /// Vệt nước trên đất tỏa từ tâm nổ theo đúng các hướng kiếm thủy của sim (luồng đầu theo hướng mặt người chơi, chia đều 360 độ),
+        /// dài bằng quãng bay của kiếm, mờ dần; thanh kiếm thủy bay dọc mỗi vệt vẽ ở Projectiles
+        /// </summary>
+        void Rays(CombatCue c, SkillDef sd, FxStyle st)
+        {
+            int n = (int)sd.Rays.Value; float len = (float)(sd.RayLen ?? 7); var a0 = Iso.W(c.X, c.Y);
+            for (int i = 0; i < n; i++)
+            {
+                double a = c.Dir + i * 2 * Math.PI / n;
+                LinkFade(a0, Iso.W(c.X + Math.Cos(a) * len, c.Y + Math.Sin(a) * len), A(st.Body, 0.45f), GROUND + 5);
+            }
+            var ring = Spawn("_ring", FxKit.Glow, a0, 0.7f, 1.2f * FxKit.G, 2 * len * FxKit.G * 0.6f, A(st.Glow, 0.6f), GROUND + 8, 0.5f); ring.Ground = true;
+        }
+
+        /* ---------- Thiên Thanh Thuần Dương Kiếm ---------- */
+        const string THIENTHANH = "dg_thienthanh";
+        /// <summary>Một ngọn lửa dựng đứng từ đất: gai lửa hình vây, gốc ở foot, cao h, rộng h × wide, nghiêng lean độ</summary>
+        void Flame(Vector3 foot, float h, float wide, float lean, Material m, Color c, int order)
+            => Frame(FxKit.SprBase("_spike"), m, foot, h / 4, c, order, false, lean, 4 * wide, 1);
+        /// <summary>
+        /// Thiên Thanh (theo video mẫu chủ dự án gửi 19/12/2026): mỗi viên đạn là một ngọn lửa kiếm hình vây cá dựng từ đất, ngả về
+        /// hướng lao, ba lớp đỏ cam, cam vàng, lõi vàng chói; năm ngọn nối đuôi nhau thành một hàng chạy dọc đường thẳng, dưới chân có
+        /// vệt lửa trên đất. Viên cuối (Wave) là dải lửa rộng quét theo, có ba ngọn lớn đi hàng ngang.
+        /// </summary>
+        void Fin(Projectile pr, double x, double y, Vector3 dir, float ang, float perL, FxStyle st, int order)
+        {
+            var foot = Iso.W(x, y); float fl = 1 + 0.1f * Mathf.Sin(now * 31 + (float)pr.Id * 1.7f), lean = -26 * dir.x;
+            var amber = Iso.Hex("#ffb43c");
+            if (!pr.Wave)
+            {
+                float h = 2.5f * U * fl;
+                float tr = 2.0f * perL;
+                Frame(S("_flame"), FxKit.Glow, foot + new Vector3(0, 0.12f * U, 0) - dir * (tr * 0.35f), tr, A(st.Body, 1), GROUND + 12, false, ang, 1, 0.7f * U / (0.25f * tr));
+                Frame(S("_soft"), FxKit.Glow, foot, 1.8f * FxKit.G, A(st.Body, 0.7f), GROUND + 11, true);
+                Flame(foot, h, 1.5f, lean, FxKit.Glow, A(Iso.Hex("#ff5a1c"), 1), order);
+                Flame(foot, h * 0.85f, 1.15f, lean, FxKit.Glow, A(amber, 1), order + 1);
+                Flame(foot, h * 0.62f, 0.7f, lean, FxKit.Hot, A(GOLD, 0.95f), order + 2);
+            }
+            else
+            {
+                double v = Math.Sqrt(pr.Vx * pr.Vx + pr.Vy * pr.Vy); var side = v > 1e-9 ? Iso.W(-pr.Vy / v, pr.Vx / v) - Iso.W(0, 0) : Vector3.right;
+                float F = 4.2f * perL, th = 2.6f * U / (0.25f * F);
+                var mid = foot + new Vector3(0, 0.3f * U, 0) - dir * (F * 0.3f);
+                Frame(S("_flame"), FxKit.Glow, mid, F, A(st.Body, 1), GROUND + 12, false, ang, 1, th);
+                Frame(S("_flame"), FxKit.Hot, mid + dir * (F * 0.08f), F * 0.8f, A(amber, 0.8f), GROUND + 13, false, ang, 1, th * 0.5f);
+                for (int j = -1; j <= 1; j++)
+                {
+                    float k = j == 0 ? 1.25f : 0.95f, h = 2.7f * U * k * fl; var at = foot + side * (j * 0.75f) - dir * (Mathf.Abs(j) * 0.35f);
+                    Flame(at, h, 1.6f, lean, FxKit.Glow, A(Iso.Hex("#ff5a1c"), 1), order + j * 3);
+                    Flame(at, h * 0.85f, 1.2f, lean, FxKit.Glow, A(amber, 1), order + j * 3 + 1);
+                    Flame(at, h * 0.6f, 0.75f, lean, FxKit.Hot, A(GOLD, 0.95f), order + j * 3 + 2);
+                }
+            }
+            // Tàn lửa bốc lên sau ngọn lửa
+            if (R01() < (pr.Wave ? 1f : 0.6f) * FxLevel.Parts)
+                parts.Emit("_soft", 1, 0, true, -0.3f, foot + new Vector3(Rs(0.25f), 0.3f * U + R01() * 0.8f * U, 0) - dir * (R01() * 0.5f), new Vector3(Rs(0.4f), 0.9f + R01(), 0), 0.07f, A(GOLD, 1), 0.45f);
+        }
+
+        /* ---------- Vạn Kiếm Quy Tông ---------- */
+        /// <summary>Id giữ của chiêu trấn phái cũ (Vô Thượng Thái Cực Kiếm) để save và bộ chiêu không đổi</summary>
+        const string VANKIEM = "dg_thaicuc";
+        /// <summary>Năm màu kiếm theo ngũ hành: Kim, Mộc, Thủy, Hỏa, Thổ (cùng màu binh khí sáng lúc tụ chiêu)</summary>
+        static readonly Color[] NGU_HANH = { Iso.Hex("#f4f8ff"), Iso.Hex("#3fe06a"), Iso.Hex("#2f9bff"), Iso.Hex("#ff3b1f"), Iso.Hex("#f0b232") };
+        /// <summary>
+        /// Kiếm nhỏ cỡ binh khí bay quanh người: thời gian lao từ quỹ đạo quanh người chơi tới kẻ địch, dài và dày của thanh kiếm, bán
+        /// kính đường chém quanh kẻ địch (ô), góc giữa hai lượt chém liền nhau (độ), khoảng cách thời gian giữa hai điểm lấy mẫu vệt sáng
+        /// </summary>
+        const float VK_FLY = 0.2f, VK_L = 1.15f * U, VK_T = 0.2f * U, VK_R = 1.7f, VK_TURN = 210, VK_STEP = 0.018f;
+        /// <summary>Một đoạn vệt sáng nối hai điểm trên màn hình (không nằm trên đất)</summary>
+        void Streak(Vector3 a, Vector3 b, Color c, int order, float thick)
+        {
+            var d = b - a; float len = d.magnitude; if (len < 1e-4f) return;
+            Frame(S("_soft"), FxKit.Glow, (a + b) * 0.5f, 1, c, order, false, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, len * 2.4f, thick); // dài hơn đoạn nối để các đoạn chồng lên nhau thành vệt liền
+        }
+        /// <summary>Phát chiêu: vòng sáng dội ra dưới chân người chơi, đốm năm màu tóe quanh người, vòng mảnh quanh điểm nhắm chỉ tầm tìm địch</summary>
+        void VanKiemCall(CombatCue c, Game g, SkillDef sd)
+        {
+            var p = g.Player; var foot = Iso.W(p.X, p.Y); var chest = foot + new Vector3(0, 1.3f * U, 0);
+            var ring = Spawn("_ring", FxKit.Glow, foot, 0.6f, 1.2f * FxKit.G, 3.6f * FxKit.G, A(Color.white, 0.8f), GROUND + 9, 0.45f); ring.Ground = true;
+            for (int i = 0; i < 10; i++)
+            {
+                var col = NGU_HANH[i % 5]; float a = i * Mathf.PI * 0.2f;
+                for (int k = 0; k < N(2); k++) parts.Emit(1, true, 0, chest, new Vector3(Mathf.Cos(a) * 2.2f + Rs(0.4f), Mathf.Sin(a) * 1.1f + Rs(0.4f), 0), 0.08f, col, 0.35f, 0, true);
+            }
+            float d = 2 * (float)(sd.Seek ?? 6) * FxKit.G;
+            var seek = Spawn("_thin", FxKit.Glow, Iso.W(c.X, c.Y), 1.0f, d * 0.3f, d, A(Color.white, 0.5f), GROUND + 4, 0.8f); seek.Ground = true;
+        }
+        /// <summary>
+        /// Một thanh kiếm triệu hồi, vẽ theo vùng của sim (chủ dự án chỉnh 19/12/2026: kiếm nhỏ, trong, bay nhanh, hình chính là vệt
+        /// sáng theo đường bay, như binh khí bay quanh người). Đường bay là hàm của thời gian vùng nên vệt sáng lấy mẫu lùi về trước
+        /// là ra, không phải giữ trạng thái: lúc chờ thì lượn vòng quanh người chơi; VK_FLY giây cuối lao sang kẻ địch; tới nơi thì chém
+        /// qua lại, mỗi lượt đi từ một điểm trên vòng tròn bán kính VK_R quanh kẻ địch sang điểm lệch VK_TURN độ, lướt sát kẻ địch
+        /// đúng nhịp sát thương (0,1 giây rồi mỗi Every giây); lượt cuối bay ra thì mờ dần. Mỗi nhịp sát thương có một vòng sáng mảnh
+        /// màu hệ nở đúng bán kính sát thương. Màu và góc xuất phát lấy theo id vùng: mười vùng liền id, mỗi hệ hai thanh.
+        /// </summary>
+        void VanKiem(Zone z, Game g, float al)
+        {
+            int slot = (int)(z.Id % 10); var col = NGU_HANH[slot % 5]; float t = (float)(z.T + al * App.DT), ev = (float)z.Every;
+            int hits = Mathf.Max(1, Mathf.RoundToInt((float)(z.Dur / z.Every)));
+            var pp = WorldView.PosOf(g.Player, al); var me = Iso.W(pp.x, pp.y); var foe = Iso.W(z.X, z.Y) + new Vector3(0, 0.7f * U, 0);
+            float t0 = 0.1f - ev * 0.5f, tf = Mathf.Min(-VK_FLY, t0 - VK_FLY);
+            // Mỗi thanh sinh trễ hơn thanh trước SWORD_GAP giây nên thời gian vùng lệch nhau; bù vào góc để mười thanh rải đều quanh người
+            Vector3 Orbit(float tt) { float a = slot * (0.6283f + 7 * (float)Skills.SWORD_GAP) + tt * 7; return me + new Vector3(Mathf.Cos(a) * 1.25f * U, (1.5f + Mathf.Sin(a) * 0.45f) * U, 0); }
+            Vector3 Rim(int k) { float a = (slot * 36 + k * VK_TURN) * Mathf.Deg2Rad; return foe + new Vector3(Mathf.Cos(a) * VK_R * FxKit.G, Mathf.Sin(a) * VK_R * FxKit.G * 0.5f, 0); }
+            Vector3 P(float tt)
+            {
+                if (tt <= tf) return Orbit(tt);
+                if (tt < t0) { float u = (tt - tf) / (t0 - tf); return Vector3.Lerp(Orbit(tf), Rim(0), u * u); }
+                int k = Mathf.Min(hits - 1, (int)((tt - t0) / ev)); float v = Mathf.Clamp01((tt - t0 - k * ev) / ev);
+                return Vector3.Lerp(Rim(k), Rim(k + 1), v * v * (3 - 2 * v));
+            }
+            // Lượt chém cuối: nửa sau mờ dần
+            float end = t0 + hits * ev, alpha = Mathf.Clamp01((end - t) / (ev * 0.5f));
+            int order = t <= tf ? Iso.Order(pp.x, pp.y, 30) : Iso.Order(z.X, z.Y, 30);
+            var pos = P(t); var vel = pos - P(t - VK_STEP);
+            // Vệt sáng: các đoạn nối những điểm lấy mẫu lùi dần, càng xa càng mờ và mảnh; ba đoạn đầu có lõi trắng
+            int n = Lv == FxLevel.THAP ? 6 : 12; var a0 = pos;
+            for (int i = 1; i <= n; i++)
+            {
+                var b = P(t - i * VK_STEP); float f = 1 - (i - 1f) / n;
+                Streak(a0, b, A(col, 0.95f * f * f * alpha), order - 2, VK_T * (1.0f + 1.6f * f));
+                if (i <= 4) Streak(a0, b, A(Color.white, 0.55f * f * alpha), order - 1, VK_T * 0.7f);
+                a0 = b;
+            }
+            // Thanh kiếm nhỏ, trong: chỉ lớp cộng sáng, mũi theo hướng bay
+            float ang = vel.sqrMagnitude > 1e-8f ? Mathf.Atan2(vel.y, vel.x) * Mathf.Rad2Deg : -90;
+            Frame(S("_soft"), FxKit.Glow, pos, 1, A(col, 0.35f * alpha), order, false, ang, VK_L * 1.3f, VK_T * 2.2f);
+            Frame(S("_sword"), FxKit.Glow, pos, 1, A(Color.Lerp(col, Color.white, 0.35f), 0.55f * alpha), order + 1, false, ang, VK_L, VK_T * 4);
+            if (t < 0) return;
+            if (!starNext.TryGetValue(z.Id, out int next)) next = 0;
+            while (next < hits && t >= 0.1f + ev * next)
+            {
+                next++;
+                var foot = Iso.W(z.X, z.Y); float d = 2 * (float)z.R * FxKit.G;
+                var ring = Spawn("_thin", FxKit.Glow, foot, 0.35f, d * 0.35f, d, A(col, 0.7f), GROUND + 9, 0.25f); ring.Ground = true;
+                Spawn("_soft", FxKit.Hot, foe, 0.14f, 0.2f * U, 0.7f * U, Hot(col, 0.4f, 0.9f), order + 3, 0.1f);
+                for (int k = 0; k < N(3); k++) parts.Emit(1, true, 0, foe, vel.normalized * (2 + R01() * 2) + new Vector3(Rs(0.8f), Rs(0.8f), 0), 0.08f, col, 0.3f, 0, true);
+            }
+            starNext[z.Id] = next;
+        }
+
+        /* ---------- Ngự Kiếm Quyết ---------- */
+        /// <summary>Chỗ xuất phát (sim) của cú dịch chuyển đang ra</summary>
+        readonly Dictionary<double, Vector2> blinkFrom = new Dictionary<double, Vector2>();
+        /// <summary>
+        /// Dịch chuyển tức thì (theo video mẫu): ở chỗ đi và chỗ tới đều có ba vòng sáng xếp chồng từ chân lên đầu và một cột sáng mảnh;
+        /// giữa hai chỗ là vệt sáng mờ trên đất; chỗ đi vòng thu lại, chỗ tới vòng nở ra
+        /// </summary>
+        void Blink(Vector2 from, Vector2 to, FxStyle st)
+        {
+            var cyan = Iso.Hex("#8fe8ff");
+            for (int e = 0; e < 2; e++)
+            {
+                var sim = e == 0 ? from : to; var foot = Iso.W(sim.x, sim.y); int o = Iso.Order(sim.x, sim.y, 26);
+                for (int i = 0; i < 3; i++)
+                {
+                    float s0 = 1.3f * FxKit.G, s1 = 0.5f * FxKit.G;
+                    var r = Spawn("_ring", FxKit.Glow, foot + new Vector3(0, i * 0.55f * U, 0), 0.4f + i * 0.06f, e == 0 ? s0 : s1, e == 0 ? s1 : s0, A(cyan, 0.95f), o + i, 0.25f); r.Ground = true; r.Delay = i * 0.05f;
+                }
+                var pl = pool.Spawn(FxKit.SprBase("_pillar"), FxKit.Hot, foot, 0.35f); pl.S0 = 0.3f; pl.S1 = 0.12f; pl.Ay = 2.2f; pl.C = A(cyan, 0.8f); pl.Out = 0.25f; pl.Order = o;
+                for (int i = 0; i < N(8); i++) parts.Emit("_soft", 1, 0, true, -0.2f, foot + new Vector3(Rs(0.25f), R01() * 1.2f * U, 0), new Vector3(Rs(0.3f), 0.6f + R01(), 0), 0.07f, A(st.Glow, 1), 0.5f);
+            }
+            var a = Iso.W(from.x, from.y); var b = Iso.W(to.x, to.y); var dd = b - a; float gx = dd.x, gy = dd.y * 2, len = Mathf.Sqrt(gx * gx + gy * gy);
+            if (len > 0.2f) { var f = Spawn("_soft", FxKit.Glow, (a + b) * 0.5f, 0.3f, 1, 1, A(cyan, 0.7f), GROUND + 9, 0.22f); f.Ground = true; f.Ang = Mathf.Atan2(gy, gx) * Mathf.Rad2Deg; f.Ax = len * 1.2f; f.Ay = 0.3f * FxKit.G; }
+        }
+
+        /* ---------- Huyền Vũ Kiếm Trận ---------- */
+        /// <summary>
+        /// Tường kiếm (theo video mẫu): một hàng kiếm sáng trong, cao gấp đôi người, cắm sát nhau dọc đoạn tường của sim; lúc mới dựng
+        /// từng thanh rơi lần lượt từ trên trời xuống (chủ dự án 19/12/2026, không mọc từ đất lên), chạm đất thì tóe sáng; lung linh lúc
+        /// đứng, mờ dần 0,4 giây cuối. Mỗi thanh xếp độ sâu theo chỗ nó đứng nên người, quái đi trước hay sau tường đều đúng.
+        /// </summary>
+        void WallDraw(Zone z, float al)
+        {
+            var st = FxStyle.Of(z.Skill); float t = (float)(z.T + al * App.DT), fade = Mathf.Clamp01((float)(z.Dur - z.T) / 0.4f);
+            int n = Mathf.Max(3, Mathf.RoundToInt((float)(2 * z.R) / 0.36f)); float H = 2.9f * U, T = 0.95f * U;
+            var a = Iso.W(z.X - z.Wx * z.R, z.Y - z.Wy * z.R); var b = Iso.W(z.X + z.Wx * z.R, z.Y + z.Wy * z.R);
+            Link(a, b, A(st.Body, 0.6f * fade), GROUND + 3);
+            var tint = Color.Lerp(st.Body, Color.white, 0.35f);
+            // Mỗi thanh rơi WALL_FALL giây từ cao WALL_DROP, thanh sau trễ hơn thanh trước WALL_GAP giây; landed: số thanh đã chạm đất
+            // Chủ dự án 19/12/2026: rơi liên tục nhanh hơn nữa (trước là 0,16 và 0,035 giây), thanh kiếm dày bề ngang hơn và trong hơn 20%
+            const float WALL_FALL = 0.1f, WALL_GAP = 0.016f, WALL_DROP = 4.4f * U, WALL_A = 0.8f;
+            if (!starNext.TryGetValue(z.Id, out int landed)) landed = 0;
+            for (int i = 0; i <= n; i++)
+            {
+                double s = -z.R + 2 * z.R * i / n, x = z.X + z.Wx * s, y = z.Y + z.Wy * s;
+                float tt = t - i * WALL_GAP; if (tt <= 0) continue;
+                float u = Mathf.Clamp01(tt / WALL_FALL), drop = (1 - u * u) * WALL_DROP, vis = Mathf.Clamp01(tt / 0.04f);
+                float h = H * (0.92f + 0.08f * Mathf.Sin(i * 1.7f)), sh = 0.8f + 0.2f * Mathf.Sin(now * 5 + i * 0.9f);
+                var foot = Iso.W(x, y); var mid = foot + new Vector3(0, h * 0.5f - 0.06f * U + drop, 0); int o = Iso.Order(x, y, 2);
+                Frame(S("_soft"), FxKit.Glow, mid, 1, A(st.Body, 0.4f * WALL_A * fade * sh * vis), o, false, -90, h * 1.1f, T * 2.2f);
+                Frame(S("_sword"), FxKit.Glow, mid, 1, A(tint, 0.95f * WALL_A * fade * sh * vis), o + 1, false, -90, h, T * 4);
+                Frame(S("_sword"), FxKit.Hot, mid, 1, A(Color.white, 0.6f * WALL_A * fade * vis), o + 2, false, -90, h, T * 4 * 0.3f);
+                if (u >= 1 && i >= landed)
+                {
+                    // Vừa chạm đất: chớp sáng ở chân, vòng nhỏ dội ra, vài đốm tóe
+                    landed = i + 1;
+                    Spawn("_soft", FxKit.Hot, foot + new Vector3(0, 0.12f * U, 0), 0.16f, 0.3f * U, 0.9f * U, Hot(st.Glow, 0.4f, 1), o + 3, 0.1f);
+                    var rg = Spawn("_ring", FxKit.Glow, foot, 0.3f, 0.3f * FxKit.G, 1.1f * FxKit.G, A(st.Body, 0.9f), GROUND + 9, 0.2f); rg.Ground = true;
+                    for (int k = 0; k < N(3); k++) parts.Emit(1, true, 0, foot + new Vector3(0, 0.1f * U, 0), new Vector3(Rs(1.6f), 0.8f + R01() * 1.2f, 0), 0.1f, st.Glow, 0.3f, 0, true);
+                }
+            }
+            starNext[z.Id] = landed;
         }
         /// <summary>Sao bốn cánh chớp lúc kiếm chạm đất</summary>
         void Ray(Vector3 at, float size, FxStyle st, int order)

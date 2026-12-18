@@ -32,6 +32,12 @@ namespace LacKiem.Sim
             ["blood"] = new[] { ("maple", 6.0), ("rock", 1.6), ("banner", 0.7) },
         };
 
+        /// <summary>
+        /// Mật độ vật chặn đường của map ngoài: tỉ lệ ô có cây, đá ở vùng rậm và vùng thưa (theo nhiễu), và ngưỡng nhiễu thành ô nước.
+        /// Chủ dự án 18/12/2026: cây và suối nhiều quá, chạy cứ bị mắc; hạ từ 0,42 / 0,1 / 0,67 xuống còn khoảng một phần ba.
+        /// </summary>
+        const double DENSE = 0.15, SPARSE = 0.035, WATER_AT = 0.76;
+
         public static MapRt GenMap(MapDef def) => def.Town == true ? GenTown(def) : GenWild(def);
 
         static MapRt GenWild(MapDef def)
@@ -110,9 +116,9 @@ namespace LacKiem.Sim
                     continue;
                 }
                 double cd = campD(x + 0.5, y + 0.5), rd = road[k], f = noise(x * 0.13, y * 0.13), wv = noise(x * 0.1 + 90, y * 0.1 + 40);
-                if (wv > 0.67 && cd > 4.6 && rd > 1.9 && edge > 3) { water[k] = 1; block[k] = 1; continue; }
+                if (wv > WATER_AT && cd > 4.6 && rd > 1.9 && edge > 3) { water[k] = 1; block[k] = 1; continue; }
                 if (cd < 4 || rd < 1.5) continue;
-                double dens = f > 0.5 ? 0.42 : 0.1;
+                double dens = f > 0.5 ? DENSE : SPARSE;
                 if (rng.Chance(dens))
                 {
                     block[k] = 1;

@@ -65,9 +65,28 @@ namespace LacKiem.Runtime
         /// <summary>Xương bàn tay phải (binh khí bay bám theo); null khi model chưa Humanoid</summary>
         public Transform RightHand => body.RightHand;
 
+        /// <summary>Bộ model nhân vật chính thử nghiệm (TrialKitImport), đường dẫn trong Resources; khóa PlayerPrefs của công tắc</summary>
+        public const string KIT_THU_NAM = "Characters/HeroKit_Thu_Nam", KIT_THU_NU = "Characters/HeroKit_Thu_Nu", PREF_THU = "lk-model-thu";
+        /// <summary>Bản build có bộ model thử nghiệm không (máy build không có thư mục Races thì không)</summary>
+        public static bool TrialHas { get { var t = Resources.Load<HeroKit>(KIT_THU_NAM); return t != null && t.Body != null; } }
+        /// <summary>
+        /// Đang dùng model thử nghiệm cho nhân vật chính (mặc định bật, chủ dự án 19/12/2026 muốn thử model mới, model cũ vẫn giữ).
+        /// Lưu ở PlayerPrefs của máy, không vào save của nhân vật. Đổi xong gọi WorldView.RebuildHero
+        /// </summary>
+        public static bool TrialOn
+        {
+            get => PlayerPrefs.GetInt(PREF_THU, 1) != 0;
+            set { PlayerPrefs.SetInt(PREF_THU, value ? 1 : 0); PlayerPrefs.Save(); }
+        }
+
         /// <summary>Bộ tài nguyên và kiểu tóc theo Char.Gender: nữ dùng ActorKit_Nu tóc dài, thiếu bộ nữ thì về HeroKit; nam dùng HeroKit, tóc của bộ</summary>
         public static (HeroKit Kit, string Hair) KitFor(string gender)
         {
+            if (TrialOn)
+            {
+                var t = Resources.Load<HeroKit>(gender == "nu" ? KIT_THU_NU : KIT_THU_NAM);
+                if (t != null && t.Body != null) return (t, null);
+            }
             if (gender == "nu")
             {
                 var f = Resources.Load<HeroKit>(Crowd3D.KIT_NU);
