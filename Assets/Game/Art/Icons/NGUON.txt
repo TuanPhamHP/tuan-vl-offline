@@ -1,0 +1,25 @@
+Nguồn tranh icon (Lạc Hà Kiếm Ký)
+==================================
+
+Công cụ: Figma AI (generate_image), model gpt-image-2.5-flare. File Figma 2sLOAUqBUuIYhFM4c7MgR2.
+Ngày tạo: 18/12/2026. Người duyệt phong cách: chủ dự án (3 mẫu tt1, dg_kiemphap, tui_do).
+Quy cách: docs/thiet-ke/giao-dien/prompt-icon.md. PNG 128x128 RGBA.
+
+Skills/ (22 tệp): tt1, tt2 và 20 chiêu dg_* lấy theo Assets/Game/Core/Data/Skills.cs ngày 18/12/2026.
+  - tt1: ảnh riêng (Art/_Example/icon/goc/tt1.png).
+  - luoi1..luoi5: ảnh lưới 2x2, cắt bằng cong-cu/cat-luoi.py:
+      luoi1: tt2, dg_kiemphap, dg_tichduong, dg_kiemkinh
+      luoi2: dg_trienmong, dg_vonga, dg_thaithanh, dg_thaihu
+      luoi3: dg_lacsuong, dg_luongnghi, dg_huyenvu, dg_ngukiem
+      luoi4: dg_nguhanh, dg_batquai, dg_thaicuc, dg_tamthanh
+      luoi5: dg_thanmon, dg_dianinh, dg_thienthanh, dg_huyenthien
+  - luoi6: dg_chanvu (ảnh riêng, cong-cu/xuly.py skill).
+  - Bản mẫu dg_kiemphap đầu tiên bị bỏ vì kiếm quá mảnh ở 56 px (goc/dg_kiemphap-mau-bo.png).
+
+Hud/ (10 tệp, nền trong suốt):
+  - tui_do: ảnh riêng trên nền xanh, tách bằng cong-cu/xuly.py hud.
+  - luoi7: lưới 3x3 trên nền tối, tách bằng cong-cu/hud-toi.py (lan vùng nền từ mép ô, bước 3):
+      nhan_vat, vo_cong, nhiem_vu / ban_do, cai_dat, auto / khoa, danh_thuong, nhat
+
+Ảnh gốc độ phân giải đủ và công cụ cắt: Art/_Example/icon/ (không nhúng vào game).
+Soi ở cỡ nút: python3 -I Art/_Example/icon/cong-cu/soi.py ra.png <các icon>.
