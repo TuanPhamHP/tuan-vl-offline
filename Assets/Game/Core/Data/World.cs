@@ -70,12 +70,26 @@ namespace LacKiem.Data
             new MapDef { Id = "hanbang", Name = "Hàn Băng Cốc", Desc = "Thung lũng tuyết không tan, lãnh địa của Băng Cung.", Min = 31, Max = 44, Size = 62, Seed = 71, Theme = "snow", Camps = new List<CampDef> { new CampDef { Mob = "gau", Lvl = 31 }, new CampDef { Mob = "ho", Lvl = 32 }, new CampDef { Mob = "gau", Lvl = 34 }, new CampDef { Mob = "ho", Lvl = 35 }, new CampDef { Mob = "bangkiem", Lvl = 36 }, new CampDef { Mob = "gau", Lvl = 37 }, new CampDef { Mob = "bangkiem", Lvl = 39 }, new CampDef { Mob = "ho", Lvl = 40 }, new CampDef { Mob = "bangkiem", Lvl = 41 }, new CampDef { Mob = "bangkiem", Lvl = 42 } }, Boss = new MapBoss { Mob = "cungchu", Lvl = 45, Respawn = 240 } },
             new MapDef { Id = "huyetlien", Name = "Huyết Liên Đàn", Desc = "Tổng đàn ma giáo giữa rừng lá đỏ. Đã vào thì khó ra.", Min = 43, Max = 60, Size = 64, Seed = 97, Theme = "blood", Camps = new List<CampDef> { new CampDef { Mob = "bocap", Lvl = 43 }, new CampDef { Mob = "giaodo", Lvl = 44 }, new CampDef { Mob = "bocap", Lvl = 46 }, new CampDef { Mob = "giaodo", Lvl = 48 }, new CampDef { Mob = "hophap", Lvl = 49 }, new CampDef { Mob = "bocap", Lvl = 51 }, new CampDef { Mob = "giaodo", Lvl = 53 }, new CampDef { Mob = "hophap", Lvl = 55 }, new CampDef { Mob = "giaodo", Lvl = 57 }, new CampDef { Mob = "hophap", Lvl = 58 } }, Boss = new MapBoss { Mob = "giaochu", Lvl = 61, Respawn = 300 } },
         };
+        /// <summary>Cạnh map ngoài nhân hệ số này: diện tích gấp 6 (chủ dự án yêu cầu 18/12/2026). Trấn giữ nguyên vì bố cục vẽ tay theo ô.</summary>
+        public static readonly double MAP_SIDE_K = Math.Sqrt(6);
+        /// <summary>Số bãi quái mỗi map ngoài nhân hệ số này (mỗi bãi vẫn 5 con): lượng quái gấp 3 (18/12/2026).</summary>
+        public const int CAMP_MULT = 3;
+
         public static readonly JsMap<MapDef> MAP = MapIndex();
         static JsMap<MapDef> MapIndex()
         {
             var r = new JsMap<MapDef>();
-            foreach (var m in MAPS) r[m.Id] = m;
+            foreach (var m in MAPS) { if (m.Town != true) Enlarge(m); r[m.Id] = m; }
             return r;
+        }
+
+        /// <summary>Phóng map ngoài: cạnh × MAP_SIDE_K; mỗi bãi lặp CAMP_MULT lần liền nhau để cấp quái vẫn tăng dần từ cửa vào.</summary>
+        static void Enlarge(MapDef m)
+        {
+            m.Size = Math.Round(m.Size * MAP_SIDE_K);
+            var camps = new List<CampDef>(m.Camps.Count * CAMP_MULT);
+            foreach (var c in m.Camps) for (int k = 0; k < CAMP_MULT; k++) camps.Add(new CampDef { Mob = c.Mob, Lvl = c.Lvl });
+            m.Camps = camps;
         }
 
         public const double LEVEL_MAX = 125;
