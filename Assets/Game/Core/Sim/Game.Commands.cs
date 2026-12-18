@@ -62,7 +62,8 @@ namespace LacKiem.Sim
                 AddBuff(p, new Buff { Id = "thuoc-" + k, Name = d.Name, T = Economy.POT_HOT, Dur = Economy.POT_HOT, Good = true, HpRegenP = hp ? a.Hot / Economy.POT_HOT / max : (double?)null, MpRegenP = hp ? (double?)null : a.Hot / Economy.POT_HOT / max, Dr = d.Dr, Haste = d.Haste, Color = hp ? "#ff7a6a" : "#7ab8ff" });
             Rev++; return true;
         }
-        public bool CanTravel(string id) => World.MAP[id].Town == true || C.Lvl >= World.MAP[id].Min - 2;
+        /** Thần hành tới mọi map, không giới hạn cấp (chủ dự án bỏ ngày 18/12/2026; bản web chỉ cho tới map có Min − 2 ≤ cấp). Bot vẫn tự chọn bãi theo cấp quái. */
+        public bool CanTravel(string id) => World.MAP.Has(id);
         /** Phí thần hành: chỉ tính khi nhảy thẳng từ bãi này sang bãi khác */
         public double TravelFee(string id) => Town || World.MAP[id].Town == true ? 0 : Economy.TRAVEL_FEE;
         public bool Travel(string id)
