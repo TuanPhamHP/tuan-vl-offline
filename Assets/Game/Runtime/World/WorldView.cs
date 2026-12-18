@@ -68,6 +68,8 @@ namespace LacKiem.Runtime
 
         /// <summary>Nhân vật chính 3D (Hero3D); null khi chưa có HeroKit thì người chơi vẫn là chấm tròn</summary>
         Hero3D hero;
+        /// <summary>Binh khí bay của nhân vật chính 3D; null khi không có Hero3D</summary>
+        FlyingWeapon weapon;
         /// <summary>Người chơi đang hiện bằng model 3D (để đặt nhãn tên, thanh máu cao hơn đầu)</summary>
         public bool HeroIs3D => hero != null;
 
@@ -80,6 +82,7 @@ namespace LacKiem.Runtime
             dyn = new GameObject("Dyn").transform; dyn.SetParent(transform, false);
             dots = new Pool(dyn, Shapes.Dot); rings = new Pool(dyn, Shapes.Ring);
             hero = Hero3D.Create(transform);
+            weapon = hero != null ? FlyingWeapon.Create(transform, hero) : null;
             Build(a.G);
         }
 
@@ -103,6 +106,7 @@ namespace LacKiem.Runtime
         {
             if (e is MapEvent) Build(app.G);
             if (hero != null) hero.OnEvent(e);
+            if (weapon != null) weapon.OnEvent(e);
         }
 
         /* ---------- Dựng map ---------- */
@@ -407,6 +411,7 @@ namespace LacKiem.Runtime
                 // Người chơi là model 3D: giữ bóng tròn dưới chân, ẩn thân và đầu chấm tròn
                 av.Body.enabled = false; av.Head.enabled = false;
                 hero.Draw(app.G, a, pos, Time.unscaledDeltaTime, app.Hud != null && app.Hud.NpcOpen);
+                if (weapon != null) weapon.Draw(app.G, a, pos, al, Time.unscaledDeltaTime);
                 return;
             }
             bool flash = (a.Flash ?? 0) > 0;

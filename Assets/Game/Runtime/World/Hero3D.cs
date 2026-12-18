@@ -79,6 +79,13 @@ namespace LacKiem.Runtime
         bool castAttack;
         double lastFlash;
         string sect;
+        /// <summary>Hit-stop: còn giữ tư thế bao lâu (giây thật) và phần thời gian clip nợ lại để bù khi hết giữ</summary>
+        float hold, owed;
+
+        /// <summary>Giữ yên tư thế s giây (hit-stop, FlyingWeapon gọi ở nhịp trúng); đồng hồ sim vẫn chạy, hết giữ thì clip bù phần đã nợ</summary>
+        public void Hold(float s) => hold = Mathf.Max(hold, s);
+        /// <summary>Xương bàn tay phải (binh khí bay bám theo); null khi model chưa Humanoid</summary>
+        public Transform RightHand => animator != null && animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.RightHand) : null;
 
         /// <summary>Dựng nhân vật từ HeroKit trong Resources; không có bộ tài nguyên hay shader thì trả null</summary>
         public static Hero3D Create(Transform parent)
@@ -373,7 +380,8 @@ namespace LacKiem.Runtime
             for (int i = 0; i < weights.Length; i++) { weights[i] = Mathf.MoveTowards(weights[i], i == k ? 1 : 0, step); sum += weights[i]; }
             if (sum < 1e-4f) { weights[k] = 1; sum = 1; }
             for (int i = 0; i < weights.Length; i++) mixer.SetInputWeight(i, weights[i] / sum);
-            graph.Evaluate(dt);
+            if (hold > 0) { hold -= dt; owed += dt; graph.Evaluate(0); }
+            else { graph.Evaluate(dt + owed); owed = 0; }
         }
 
         /* ---------- Mỗi khung ---------- */
@@ -444,7 +452,7 @@ namespace LacKiem.Runtime
     /// <summary>
     /// Chọn động tác của nhân vật chính từ trạng thái actor (đứng, đi, chạy, đánh, tung chiêu, trúng đòn, chết, nhặt đồ, nói chuyện).
     /// C# thuần, không MonoBehaviour, để test được; khi có LacKiem.Present (máy trạng thái động tác của Director) thì chuyển sang đó.
-    /// Mốc trúng đòn chưa khớp mốc ra đòn của sim: clip đòn chỉ được co giãn cho vừa thời gian ra đòn (việc của M2).
+    /// Clip đòn có khung trúng trong HIT_AT thì phát hai tốc độ để khung trúng rơi vào nhịp trúng của sim (StrikeTiming, 45%).
     /// </summary>
     public sealed class HeroMotion
     {
@@ -481,11 +489,30 @@ namespace LacKiem.Runtime
 
         void Play(string role, float rate, bool restart = false) { Clip = role; Rate = rate; Restart |= restart; }
 
-        bool Shot(string role, float dur, bool cast)
+        /// <summary>
+        /// Khung trúng của clip đòn, tính theo phần độ dài clip (ước bằng mắt, chỉnh khi soi trong Editor). Clip có mốc ở đây thì
+        /// phát hai tốc độ: trước mốc co giãn cho khung trúng rơi đúng nhịp trúng của sim (45% thời gian ra đòn), sau mốc co giãn phần còn lại.
+        /// </summary>
+        public static readonly Dictionary<string, float> HIT_AT = new Dictionary<string, float>
+        {
+            ["chem"] = 0.42f, ["dam_1"] = 0.36f, ["dam_2"] = 0.4f, ["phong"] = 0.3f,
+        };
+        float shotT, shotImpact = -1, rateAfter = 1, nextImpact = -1;
+
+        /// <param name="impact">Giây từ đầu clip tới nhịp trúng của sim; âm là không khớp mốc (co giãn đều)</param>
+        bool Shot(string role, float dur, bool cast, float impact = -1)
         {
             if (!Has(role)) return false;
             dur = Math.Max(0.1f, dur);
-            shot = role; shotCast = cast; shotLeft = dur; shotRate = Clamp(len(role) / dur, 0.5f, 3f);
+            shot = role; shotCast = cast; shotLeft = dur; shotT = 0; shotImpact = -1;
+            float l = len(role);
+            if (impact > 0.02f && impact < dur && HIT_AT.TryGetValue(role, out var h))
+            {
+                shotImpact = impact;
+                shotRate = Clamp(h * l / impact, 0.3f, 4f);
+                rateAfter = Clamp((1 - h) * l / Math.Max(0.05f, dur - impact), 0.3f, 4f);
+            }
+            else shotRate = Clamp(l / dur, 0.5f, 3f);
             Play(role, shotRate, true);
             return true;
         }
@@ -504,10 +531,11 @@ namespace LacKiem.Runtime
             if (s.CastSerial != castSeen)
             {
                 castSeen = s.CastSerial; next = null; tail = false;
-                float dur = (float)Math.Max(0.15, s.CastDur);
-                if (s.Attack) Shot(s.Armed && Has("chem") ? "chem" : punch++ % 2 == 0 ? "dam_1" : "dam_2", dur, true);
-                else if (dur >= 0.7f && Has("tu_khi") && Has("phong")) { Shot("tu_khi", dur * 0.4f, true); next = "phong"; nextDur = dur * 0.6f; tail = true; }
-                else tail = Shot("phong", dur, true);
+                float dur = (float)Math.Max(0.15, s.CastDur), ti = (float)StrikeTiming.ImpactAt(s.CastDur);
+                nextImpact = -1;
+                if (s.Attack) Shot(s.Armed && Has("chem") ? "chem" : punch++ % 2 == 0 ? "dam_1" : "dam_2", dur, true, ti);
+                else if (dur >= 0.7f && Has("tu_khi") && Has("phong")) { Shot("tu_khi", dur * 0.3f, true); next = "phong"; nextDur = dur * 0.7f; nextImpact = ti - dur * 0.3f; tail = true; }
+                else tail = Shot("phong", dur, true, ti);
             }
             if (s.HitSerial != hitSeen)
             {
@@ -522,13 +550,15 @@ namespace LacKiem.Runtime
 
             if (shot != null)
             {
-                shotLeft -= dt;
+                shotLeft -= dt; shotT += dt;
+                // Qua khung trúng thì đổi sang tốc độ của phần sau mốc
+                if (shotImpact > 0 && shotT >= shotImpact) { shotImpact = -1; shotRate = rateAfter; }
                 bool end = false;
                 if (shotCast && !s.Casting) end = true;          // đòn xong hoặc bị cắt
                 else if (!shotCast && s.Moving) end = true;      // trúng đòn, nhặt đồ mà bước đi thì bỏ
                 else if (shotLeft <= 0)
                 {
-                    if (next != null) { var n = next; next = null; if (!Shot(n, nextDur, true)) end = true; }
+                    if (next != null) { var n = next; next = null; if (!Shot(n, nextDur, true, nextImpact)) end = true; }
                     else if (!shotCast) end = true;              // đòn chưa xong thì giữ khung cuối tới khi sim báo xong
                 }
                 if (end)
