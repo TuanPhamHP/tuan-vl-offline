@@ -1,0 +1,155 @@
+# Thiết kế kinh tế: tiền tệ, nguồn thu, tiêu dùng, cửa hàng
+
+Bản thảo chờ chủ dự án duyệt. Phần kỹ thuật cập nhật sang Unity ngày 18/12/2026: đường dẫn code theo `claude.unity.md`; chỗ nào ghi "đã làm", "đã có trong code" là nói bản web cũ (`~/personal/volam`), bản Unity chưa port. Liên quan: [vo-cong.md](vo-cong.md) (trùng sinh, tiềm năng, May Mắn). Phần vật phẩm (giám định, chế tác, dòng ngẫu nhiên, mật tịch) sẽ có tài liệu riêng; ở đây chỉ nói chúng tốn gì. Trang bị (phạm vi sử dụng, catalog, bộ đồ, modifier kỹ năng) ở [trang-bi.md](trang-bi.md).
+
+Game chơi một mình, không giao dịch giữa người chơi. Vì vậy "khóa" ở đây chỉ có một nghĩa: vật phẩm khóa không đổi ngược ra tiền được, để không có vòng lặp mua rẻ bán đắt.
+
+## 1. Tiền tệ
+
+| Loại | Đơn vị | Ghi chú |
+|---|---|---|
+| Tiền thường | Đồng, Bạc, Vàng | 1 Bạc = 1024 Đồng, 1 Vàng = 1024 Bạc. Lưu bên trong là số Đồng nguyên, hiển thị dạng "3 vàng 512 bạc 20 đồng" |
+| Linh thạch khóa | viên | Hiếm. Không đổi ngược ra tiền thường hay linh thạch thường. Mua ở Linh Phường, đồ mua ra bị khóa |
+| Linh thạch thường | viên | Rất hiếm. Dùng ở mọi cửa hàng linh thạch; ở Linh Phường được tính như linh thạch khóa |
+
+Đổi tiền: tiền thường đổi được lấy linh thạch khóa với giá 2 vàng một viên, làm nơi tiêu vàng thừa ở cuối game (đã chốt). Mọi tỉ giá, giá dịch vụ, tỉ lệ rơi nằm chung một file dữ liệu `Assets/Game/Core/Data/Economy.cs` để đổi nhanh. Không có cách nào đổi ra linh thạch thường.
+
+## 2. Nguồn thu
+
+| Nguồn | Tiền thường | Linh thạch khóa | Linh thạch thường |
+|---|---|---|---|
+| Quái thường | Đồng, tăng theo cấp quái | Tỉ lệ rất thấp, khoảng 0,3% mỗi con | Không |
+| Quái tinh anh | Gấp 4 quái thường | Khoảng 3% | Không |
+| Boss map | Bạc | 1 đến 3 viên | Không |
+| Boss Hoàng Kim (bản hiếm của boss, xuất hiện ngẫu nhiên, mạnh gấp nhiều lần) | Vàng lẻ | 5 đến 10 viên | 1 đến 3 viên |
+| Boss thế giới (xuất hiện theo giờ trong game ở một map cố định, rất mạnh) | Vàng | 10 đến 20 viên | 3 đến 8 viên, kèm cơ hội rơi đồ Thiên |
+| Nhiệm vụ chính | Bạc | Có, theo chương | Không |
+| Truy nã | Bạc | 1 viên mỗi lần trả | Không |
+| Bán đồ cho thương nhân | Đồng, bạc theo phẩm chất | Không | Đồ phẩm chất cao nhất bán ra được ít linh thạch thường |
+| Tháp vô tận (sau này) | Bạc | Có | Có, theo tầng |
+
+May Mắn tăng lượng tiền rơi và tỉ lệ rơi linh thạch từ quái.
+
+Tiền thu được tăng theo cấp quái, còn phần lớn khoản tiêu thì không (mục 3). Nhờ vậy lên cấp là thấy mình giàu lên thật.
+
+## 3. Tiêu dùng: định giá theo bản chất dịch vụ
+
+Không đánh đồng mọi khoản theo cấp nhân vật. Chia làm 3 nhóm.
+
+### Nhóm A: giá cố định
+
+Giá giữ nguyên suốt game. Cấp thấp thấy đắt, phải dè sẻn; cấp cao kiếm nhiều thì thấy rẻ. Đó chính là cảm giác thăng tiến.
+
+| Khoản | Giá |
+|---|---|
+| Thần hành tới map xa (về trấn miễn phí) | 500 đồng mỗi lần |
+| Hồi sinh tại chỗ | 2 bạc lần đầu; tăng gấp đôi theo số lần chết liên tiếp trong cùng ngày game, để không thể lấy mạng đổi máu boss |
+| Mở rộng túi, rương | Tăng theo số ô đã mở: ô thứ 10 rẻ hơn ô thứ 50; không phụ thuộc cấp |
+| Ngoại hình (trang phục, hiệu ứng vũ khí, sau này có thú cưỡi) | Niêm yết theo độ hiếm của món |
+
+### Nhóm B: giá theo bậc vật phẩm hoặc kỹ năng
+
+Giá ăn theo sức mạnh của thứ đang được tác động, không theo cấp nhân vật.
+
+| Khoản | Tính theo |
+|---|---|
+| Thuốc sinh lực, nội lực | Giá cố định theo phẩm cấp bình (sáu phẩm cấp, bảng ở mục 3.1). Lên cấp máu nhiều thì tự phải mua bình lớn hơn, không cần đẩy giá bình cũ lên |
+| Giám định, cường hóa, bùa bảo hộ cường hóa, tẩy luyện dòng | Cấp của trang bị và cấp cường hóa hiện tại (+1 đến +15). Đồ cấp 40 cường hóa rẻ hơn đồ cấp 90 |
+| Sửa đồ | Cấp và phẩm chất của trang bị nhân với độ hư hỏng. Hỏng càng nặng thì mỗi điểm độ bền càng đắt (tăng theo bình phương), nên sửa thường xuyên rẻ hơn để đồ hỏng nát |
+| Chế tác | Phẩm chất công thức |
+| Luyện mật tịch | Tầng mật tịch đang luyện |
+
+### 3.1 Dược phẩm sáu phẩm cấp (đã làm, 15/12/2026)
+
+Phẩm cấp tô màu như phẩm chất đồ và gọi tên gần như thang `Q_NAME`, khác ở hai chỗ: bậc 4 gọi là Thần phẩm thay cho Thần binh, và thêm bậc 5 Tiên phẩm màu đỏ cam (`POT_GRADE` trong `Assets/Game/Core/Data/Economy.cs`). Ngày 16/12/2026 chủ dự án chốt giữ `POT_GRADE` độc lập với `Q_NAME`, vốn là thang phẩm chất của trang bị ([trang-bi.md](trang-bi.md) 11.26). Phẩm cấp nào cũng mua được ngay từ đầu ở Dược sư, không khóa cấp. Thường và Tốt hồi lượng cố định, rẻ, cho đầu game. Từ Hiếm trở lên hồi theo phần trăm lượng tối đa, vì phái máu dày và phái máu mỏng, phái nhiều nội lực và phái ít nội lực chênh nhau gấp đôi; giá vẫn cố định nên cấp thấp thấy đắt, cấp cao thấy rẻ. Từ Hiếm có thêm phần hồi dần trong 5 giây, từ Cực phẩm giải mọi trạng thái xấu, bình càng cao uống lại càng nhanh. Số liệu ở `POTS` trong `Assets/Game/Core/Data/Economy.cs`. Tên hài hước, lời dẫn và tranh theo [giao-dien/duoc-pham-cua-hang.md](giao-dien/duoc-pham-cua-hang.md) mục 4 (đổi tên ngày 16/12/2026, số liệu giữ nguyên).
+
+| Phẩm cấp | Thuốc sinh lực | Hồi ngay, hồi dần | Thuốc nội lực | Hồi ngay, hồi dần | Uống lại | Tác dụng thêm | Giá sinh lực, nội lực |
+|---|---|---|---|---|---|---|---|
+| Thường | Bột Rắc Bừa | 200 | Bột Ngủ Gật | 60 | 6 giây | | 15, 12 đồng |
+| Tốt | Lọ Bổ Máu Say Xỉn | 600 | Lọ Hít Hắt Xì | 150 | 6 giây | | 45, 36 đồng |
+| Hiếm | Đan Trẻ Lại Hơi Hơi | 25%, 10% | Đan Hút Hồn Mèo | 30%, 10% | 5 giây | | 160, 130 đồng |
+| Cực phẩm | Đan Nghẹn Cổ | 35%, 15% | Đan Bổ Tăng Cân | 40%, 15% | 5 giây | giải trạng thái xấu | 600, 480 đồng |
+| Thần phẩm | Đan Chín Lần Suýt Nổ | 45%, 20% | Đan Dựng Tóc Gáy | 50%, 20% | 4 giây | giải trạng thái xấu | 2.000, 1.600 đồng |
+| Tiên phẩm | Sương Đào Chính Hãng | 60%, 25% | Nước Hồ Lạnh Run | 65%, 25% | 4 giây | giải trạng thái xấu; sinh lực giảm 20% sát thương nhận, nội lực tăng 15% tốc đánh trong 5 giây | 6.000, 4.800 đồng |
+
+- Phím Q, E tự chọn bình nhỏ nhất đang có mà hồi ngay đủ 80% lượng đã mất; không có thì dùng bình lớn nhất đang có.
+- Auto mua bình cố định lớn nhất mà hồi ngay không quá 45% lượng tối đa. Khi bình cố định chỉ còn hồi dưới 20% thì chuyển sang Hiếm, rồi lên bậc phần trăm cao hơn khi một lần mua đủ số bình tốn không quá 10% tiền đang có. Bình cố định hồi dưới 15% không được tính là còn thuốc. Sim 7 giờ: auto dùng Bột Rắc Bừa (Thường) tới khoảng cấp 11 đến 18, rồi Lọ Bổ Máu Say Xỉn (Tốt); Thiếu Lâm máu dày chuyển sang Đan Trẻ Lại Hơi Hơi (Hiếm) từ cấp 26.
+- Thuốc quái rơi theo cấp quái: dưới 15 là Thường, dưới 30 Tốt, dưới 45 Hiếm, dưới 70 Cực phẩm, dưới 100 Thần phẩm, còn lại Tiên phẩm; boss rơi cao hơn một bậc.
+- Save bản 5 đổi số bình cũ sang phẩm cấp hợp với cấp nhân vật: dưới 15 là Thường, dưới 30 Tốt, dưới 50 Hiếm, còn lại Cực phẩm.
+
+### Nhóm C: giá lũy tiến theo số lần dùng
+
+Dành cho các thao tác thay đổi cấu trúc nhân vật, để người chơi cân nhắc trước khi bấm, và để rút tiền ở cuối game.
+
+| Khoản | Giá |
+|---|---|
+| Tẩy điểm tiềm năng khi chưa trùng sinh | Lần đầu tiên trong đời nhân vật miễn phí. Sau đó cần Lõi Tái Thiết: 1, 2, 4, 8 viên theo số lần tẩy trong 30 ngày game gần nhất |
+| Tẩy điểm võ công | Như trên, trả bằng tiền thường: lần đầu miễn phí, sau đó 10 bạc nhân đôi mỗi lần trong 30 ngày game |
+| Đổi nhánh võ công | Lần đầu miễn phí, sau đó 1 vàng nhân đôi mỗi lần trong 30 ngày game |
+| Trùng sinh | `2 × (n + 1)²` vàng, `10 × n` linh thạch thường (từ lần thứ 2), `n + 1` Lõi Luân Hồi; `n` là số lần đã trùng sinh |
+| Làm mới Thiên Khố | Lũy tiến trong ngày, xem mục 4 |
+
+"Ngày" tính theo giờ thật GMT+7: qua ngày lúc 0 giờ giờ Việt Nam (đã chốt). Game giữ một đồng hồ riêng tính theo giờ thật: lúc mở game lấy giờ máy, sau đó tự chạy theo nhịp sim, kể cả khi auto chạy bù. Sim dùng một mốc giờ cố định để kết quả vẫn tất định.
+
+## 4. Cửa hàng
+
+Ba cửa hàng mới trong Lạc Hà Trấn, bên cạnh Dược sư, Thợ rèn, Thương nhân hiện có (tên đã chốt).
+
+### Tạp Hóa Lạc Hà (hạ), tiền thường
+
+- Thuốc theo từng loại bình (nhóm B), kể cả thuốc hồi theo thời gian.
+- Vé thần hành, đá cường hóa bậc thấp, nguyên liệu chế tác cơ bản.
+- Trang bị phẩm chất Thường theo từng bậc tiến trình (`equipmentTier`, [trang-bi.md](trang-bi.md) mục 3.3), chưa giám định.
+- Hàng luôn có đủ.
+
+### Linh Phường (đặc biệt), linh thạch khóa
+
+Mọi món mua ra đều bị khóa: không bán lấy tiền, chỉ phân giải ra nguyên liệu.
+
+- Thuốc cao cấp, bùa nhân đôi kinh nghiệm 1 giờ, bùa May Mắn tạm thời.
+- Đá cường hóa bậc cao, bùa bảo hộ cường hóa, giấy giám định cao cấp.
+- Lõi Tái Thiết, mảnh mật tịch.
+- Mở rộng túi và rương.
+
+### Thiên Khố (siêu cấp), chỉ nhận linh thạch thường
+
+- Danh mục gồm vài chục tới vài trăm món, chia theo 5 bậc hiếm, đánh số từ bậc 0 tới bậc 4. Danh mục gồm đồ Thiên (dòng thuộc tính được chọn), mật tịch hoàn chỉnh, ngũ hành thạch bậc cao, mảnh Lõi Luân Hồi (10 mảnh ghép một lõi), ngoại hình.
+- Nhãn của bậc hiện theo loại vật phẩm (chốt 16/12/2026, [trang-bi.md](trang-bi.md) mục 1). Trang bị dùng thang `Q_NAME`: Thường, Tốt, Hiếm, Cực phẩm, Thần binh. Dược phẩm dùng thang `POT_GRADE` của mình (mục 3.1). Mật tịch, ngũ hành thạch, mảnh Lõi, ngoại hình có nhãn hợp với loại của chúng, đặt khi thiết kế Thiên Khố; không món nào trong số này mang nhãn Thần binh. Trước ngày 16/12/2026 Thiên Khố dùng một thang riêng (Thường, Hiếm, Quý, Sử Thi, Truyền Thuyết); thang đó đã bỏ.
+- Mỗi lượt chỉ bày 40 món, gieo ngẫu nhiên theo tỉ lệ bậc hiếm (đề xuất: bậc 0 45%, bậc 1 30%, bậc 2 15%, bậc 3 8%, bậc 4 2%). Mảnh Lõi Luân Hồi nằm ở bậc 3.
+- Làm mới là gieo lại toàn bộ 40 món.
+- Mỗi ngày được làm mới `10 + n` lần, `n` là số lần trùng sinh.
+- Giá mỗi lần làm mới tăng theo cấp số nhân trong ngày: lần 1 giá 1 bạc, mỗi lần sau gấp đôi (lần 10 là 512 bạc, lần 15 là 16 vàng). Đầu ngày mới giá về lại 1 bạc.
+- Mỗi ngày được cộng thêm một lượt làm mới miễn phí; lượt chưa dùng cộng dồn, tối đa 7 lượt.
+
+## 5. Độ bền trang bị
+
+- Vũ khí mất độ bền khi đánh trúng, giáp và trang sức mất độ bền khi bị đánh trúng.
+- Độ bền về 0 thì món đồ mất toàn bộ tác dụng cho tới khi sửa.
+- Sửa ở Thợ rèn, giá theo nhóm B. Auto tự về trấn sửa khi một món dưới 20% độ bền, giống cách tự về mua thuốc hiện nay.
+
+## 6. Vòng lặp chính
+
+1. Đánh quái lên cấp, thu tiền thường, nguyên liệu, đồ chưa giám định, thỉnh thoảng có linh thạch khóa.
+2. Tiêu tiền thường vào thuốc, sửa đồ, giám định, cường hóa để đánh được bãi khó hơn.
+3. Đủ mạnh thì săn Boss Hoàng Kim và boss thế giới, thu linh thạch thường và Lõi Luân Hồi.
+4. Dùng linh thạch ở Linh Phường và Thiên Khố cho bùa kinh nghiệm, đồ Thiên, mảnh Lõi.
+5. Đủ cấp 125, đủ tiền, đủ Lõi thì trùng sinh, nhận nhiều điểm tiềm năng hơn cho vòng sau.
+6. Đồ bậc cao cần ngưỡng tiềm năng, nên mỗi vòng có mục tiêu: cộng lại đủ điểm để mặc lại đồ cũ, rồi vượt qua.
+7. Tháp vô tận khó dần không có trần, để chỉ số tăng mãi vẫn có chỗ dùng.
+
+## 7. Mục tiêu cân bằng (đo bằng sim)
+
+Sim in thêm thu và chi theo từng loại tiền mỗi giờ, theo từng khoảng cấp.
+
+- Tiền thường: đủ mua thuốc, sửa đồ và cường hóa đều đặn, nhưng không đủ cường hóa mọi món lên cao cùng lúc.
+- Linh thạch khóa: khoảng 3 đến 4 giờ auto mua được một bùa nhân đôi kinh nghiệm.
+- Linh thạch thường: một món đồ Thiên tốn khoảng 30 đến 50 giờ săn Boss Hoàng Kim và boss thế giới.
+- Auto tự mua thuốc, sửa đồ, cường hóa như hiện tại. Mua ở Linh Phường và Thiên Khố có ô tùy chọn riêng, mặc định tắt.
+
+## 8. Migrate save cũ
+
+Tiền "bạc" hiện có đổi 1:1 thành Đồng. Nhân vật cấp 60 hiện có khoảng 130.000 đến 400.000, tức khoảng 130 đến 390 Bạc theo hệ mới. Đồ đang có nhận độ bền đầy.
+
+## 9. Đã chốt
+
+Chi phí trùng sinh, ngày theo GMT+7, tỉ giá đổi linh thạch khóa (để trong dữ liệu, đổi dễ), tỉ lệ 5 bậc hiếm và lượt làm mới miễn phí mỗi ngày của Thiên Khố, số liệu nhóm A, B, C ở mức tạm thời.
