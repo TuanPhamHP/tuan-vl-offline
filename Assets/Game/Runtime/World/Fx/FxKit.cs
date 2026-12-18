@@ -94,6 +94,7 @@ namespace LacKiem.Runtime
                     switch (name)
                     {
                         case "_soft": a = Mathf.Exp(-d * d * 5) * (1 - Smooth(0.85f, 1, d)); break;
+                        case "_shadow": { a = (1 - Smooth(0.35f, 1, d)) * (0.75f + 0.25f * (1 - Smooth(0, 0.6f, d))); lum = 0; break; }
                         case "_thin": { float r = (d - 0.95f) / 0.012f; a = Mathf.Exp(-r * r) * (1 - Smooth(0.985f, 1, d)); break; }
                         case "_ring": { float r = (d - 0.84f) / 0.07f; a = Mathf.Exp(-r * r) + 0.25f * Mathf.Exp(-(d - 0.8f) * (d - 0.8f) / 0.02f); a = Mathf.Min(1, a) * (1 - Smooth(0.97f, 1, d)); break; }
                         case "_comet":

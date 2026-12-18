@@ -14,8 +14,13 @@ namespace LacKiem.Runtime
     public sealed class WorldView : MonoBehaviour
     {
         /// <summary>Nấc zoom cố định (orthographicSize, nửa chiều cao khung theo đơn vị Unity)</summary>
-        static readonly float[] ZOOMS = { 2.6f, 3.4f, 4.4f, 5.6f, 7.2f };
+        static readonly float[] ZOOMS = { 2.6f, 3.4f, 4.4f, 5.4f, 6.3f, 7.4f };
+        /// <summary>
+        /// Nấc mặc định: máy tính 4,4 (người cao khoảng 13% chiều cao khung); màn cảm ứng 6,3 để người còn khoảng 9 đến 10% như game
+        /// kiếm hiệp trên điện thoại (chủ dự án so với VL2 ngày 18/12/2026), thấy được nhiều cảnh hơn quanh mình
+        /// </summary>
         int zoomI = 2;
+        const int ZOOM_PC = 2, ZOOM_TOUCH = 4;
 
         App app;
         public Camera Cam { get; private set; }
@@ -130,13 +135,42 @@ namespace LacKiem.Runtime
         {
             Cam = Camera.main;
             if (Cam == null) { var go = new GameObject("Main Camera") { tag = "MainCamera" }; Cam = go.AddComponent<Camera>(); }
+            zoomI = Quality.Touch ? ZOOM_TOUCH : ZOOM_PC;
             Cam.orthographic = true; Cam.orthographicSize = ZOOMS[zoomI];
+            // Khử răng cưa mép người, quái, cây (chủ dự án 18/12/2026: mép bị vỡ). Máy quay trong scene tắt Allow MSAA; URP chỉ dùng MSAA
+            // (4x theo UniversalRP.asset, trên texture trung gian vì máy quay HDR) khi máy quay cho phép. Lá cắt alpha thì MSAA không làm mịn.
+            Cam.allowMSAA = true;
             Cam.clearFlags = CameraClearFlags.SolidColor;
             Cam.transform.rotation = Quaternion.identity;
             // Vật 3D nằm ở z dương tới Iso.DEPTH0 (xem Iso.Depth), sprite và mesh phẳng ở z = 0
             Cam.nearClipPlane = 0.1f; Cam.farClipPlane = Iso.DEPTH0 + 60;
             // Chân dung 3D có máy quay riêng
             Cam.cullingMask &= ~(1 << Portrait3D.LAYER);
+        }
+
+        /* ---------- Tranh toàn map (bảng bản đồ, minimap) ---------- */
+        RenderTexture overview; string overviewMap;
+
+        /// <summary>
+        /// Tranh toàn map chụp bằng máy quay thật (nền vẽ tay, cây cỏ, nhà), cho bảng bản đồ và minimap như bản đồ khu vực của game kiếm
+        /// hiệp isometric (chủ dự án 18/12/2026). Hình thoi của map vừa khít ảnh 2:1, đỉnh trên là ô (0, 0): cùng phép quy đổi với
+        /// MapPanel.P và Hud.MmP. Chụp một lần khi cần lần đầu sau khi vào map; null khi chưa có máy quay hay map.
+        /// </summary>
+        public Texture Overview()
+        {
+            var g = app?.G; if (g == null || Cam == null) return null;
+            var id = g.Map.Def.Id; int n = g.Map.N; if (n <= 0) return null;
+            if (overview != null && overviewMap == id) return overview;
+            int w = Quality.Low ? 1536 : 2048, h = w / 2;
+            if (overview == null || overview.width != w) { if (overview != null) overview.Release(); overview = new RenderTexture(w, h, 24) { name = "lk-overview" }; }
+            var go = new GameObject("lk-overview-cam"); var c = go.AddComponent<Camera>();
+            c.CopyFrom(Cam); c.enabled = false; c.targetTexture = overview;
+            c.orthographic = true; c.orthographicSize = n / 4f; c.aspect = 2;
+            c.transform.position = new Vector3(0, -n / 4f, Cam.transform.position.z);
+            if (natureOn) nature.Draw(c);
+            c.Render();
+            c.targetTexture = null; Destroy(go);
+            overviewMap = id; return overview;
         }
 
         public void ZoomStep(int d) => zoomI = Mathf.Clamp(zoomI + d, 0, ZOOMS.Length - 1);
@@ -156,7 +190,7 @@ namespace LacKiem.Runtime
         void Build(Game g)
         {
             // đặt cờ trước tiên: Build có ném lỗi giữa chừng thì Draw cũng không dựng lại mỗi khung
-            natureOn = Nature3D && nature != null;
+            natureOn = Nature3D && nature != null; overviewMap = null;
             if (mapRoot) Destroy(mapRoot.gameObject);
             mapRoot = new GameObject("Map").transform; mapRoot.SetParent(transform, false);
             foreach (var kv in actors) Destroy(kv.Value.T.gameObject);
@@ -558,7 +592,8 @@ namespace LacKiem.Runtime
         {
             var t = new GameObject(name).transform; t.SetParent(parent, false); t.position = Iso.W(x, y);
             var av = new AV { T = t };
-            av.Sh = Shapes.NewSprite(t, "sh", Shapes.Dot, new Color(0, 0, 0, 0.35f));
+            // Bóng mềm dưới chân, lệch về dưới phải theo nắng tây bắc như game kiếm hiệp isometric (chủ dự án so với VL2 18/12/2026)
+            av.Sh = Shapes.NewSprite(t, "sh", FxKit.Spr("_shadow"), new Color(0, 0, 0, SHADOW_A));
             av.Body = Shapes.NewSprite(t, "body", Shapes.Dot, body);
             av.Head = Shapes.NewSprite(t, "head", Shapes.Dot, head);
             Pose(av, x, y, s, 0, false, 0);
@@ -567,13 +602,16 @@ namespace LacKiem.Runtime
 
         static Color Body(Look l, string fallback) => Iso.Hex(l?.C1 ?? fallback);
 
+        /// <summary>Bóng dưới chân: rộng (đơn vị thế giới, nhân cỡ actor) và độ đậm</summary>
+        const float SHADOW_W = 0.95f, SHADOW_A = 0.45f;
+
         /// <summary>Đặt hình nhân vật: bóng, thân, đầu; nằm xuống khi chết</summary>
         static void Pose(AV av, double x, double y, float s, float bob, bool dead, float pulse)
         {
             av.T.position = Iso.W(x, y);
             int o = Iso.Order(x, y);
             av.Sh.sortingOrder = o; av.Body.sortingOrder = o + 1; av.Head.sortingOrder = o + 2;
-            av.Sh.transform.localScale = new Vector3(0.5f * s, 0.22f * s, 1);
+            av.Sh.transform.localScale = new Vector3(SHADOW_W * s, SHADOW_W * 0.42f * s, 1); av.Sh.transform.localPosition = new Vector3(0.12f * s, -0.03f * s, 0);
             if (dead)
             {
                 av.Body.transform.localPosition = new Vector3(0, 0.06f, 0); av.Body.transform.localScale = new Vector3(0.6f * s, 0.2f * s, 1);

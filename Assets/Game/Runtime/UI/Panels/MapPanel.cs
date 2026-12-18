@@ -9,7 +9,10 @@ using static LacKiem.Runtime.UI.Ui;
 
 namespace LacKiem.Runtime.UI
 {
-    /// <summary>Bản đồ: minimap isometric của map hiện tại (bấm để chạy tới) và danh sách Thần hành (p_map của bản web)</summary>
+    /// <summary>
+    /// Bản đồ khu vực: tranh toàn map chụp từ cảnh thật (bấm để chạy tới), tên NPC, bãi quái, boss chữ có viền như bản đồ khu vực của
+    /// game kiếm hiệp isometric (chủ dự án 18/12/2026); bên phải hai tab Tìm map (Thần hành) và Tìm NPC (chạm để đi tới).
+    /// </summary>
     public sealed class MapPanel : GamePanel
     {
         public override string Id => "map";
@@ -18,7 +21,10 @@ namespace LacKiem.Runtime.UI
         public override float Width => 940;
         public override bool RenderOnRev => false;
 
-        const float W = 560, H = 280;
+        /// <summary>Cỡ tranh bản đồ (đơn vị panel): máy tính 600 × 300; tờ điện thoại (bảng phóng to) nhỏ hơn để danh sách nằm cạnh</summary>
+        static float W = 600, H = 300;
+        /// <summary>Tab bên phải: 0 Tìm map, 1 Tìm NPC</summary>
+        static int side;
 
         VisualElement dot; ScrollView list;
         // Dấu hiệu để biết khi nào dựng lại: map, cấp, đang thần hành, đủ tiền phí, chết
@@ -58,6 +64,7 @@ namespace LacKiem.Runtime.UI
         public override void Render(Game g)
         {
             var m = g.Map; int n = m.N; marks.Clear();
+            W = Sheet ? 470 : 600; H = W / 2;
             var keep = list?.scrollOffset ?? Vector2.zero;
             var wrap = Row(); wrap.style.alignItems = Align.FlexStart; wrap.style.flexShrink = 1; wrap.style.minHeight = 0;
             Body.Add(wrap);
@@ -68,7 +75,9 @@ namespace LacKiem.Runtime.UI
             left.Add(UiB.Note(g.Town ? "Trấn, an toàn. Bấm lên bản đồ để chạy tới." : $"Cấp {Fmt.Num(m.Def.Min)} đến {Fmt.Num(m.Def.Max)}. Bấm lên bản đồ để chạy tới."));
             var map = new VisualElement { pickingMode = PickingMode.Position };
             map.style.width = W; map.style.height = H; map.style.marginTop = 6; map.style.overflow = Overflow.Hidden;
-            map.style.backgroundImage = new StyleBackground(Tex(m));
+            var ov = App.View?.Overview() as RenderTexture;
+            map.style.backgroundImage = ov != null ? new StyleBackground(Background.FromRenderTexture(ov)) : new StyleBackground(Tex(m));
+            Border(map, "#c9a24a", 0.6f); Radius(map, 4);
             map.RegisterCallback<PointerDownEvent>(e => Click(e.localPosition));
             left.Add(map);
             wrap.Add(left);
@@ -97,13 +106,27 @@ namespace LacKiem.Runtime.UI
             left.Add(legend);
 
             // Cột phải: Thần hành
-            var right = new VisualElement { pickingMode = PickingMode.Ignore }; right.style.flexGrow = 1; right.style.flexShrink = 1; right.style.maxHeight = H + 90;
+            var right = new VisualElement { pickingMode = PickingMode.Ignore }; right.style.flexGrow = 1; right.style.flexShrink = 1;
             // Tờ (điện thoại): minimap đã chiếm gần hết bề ngang, danh sách Thần hành xuống dưới, cao vừa một màn tờ
-            if (Sheet) { wrap.style.flexWrap = Wrap.Wrap; right.style.width = Length.Percent(100); right.style.minWidth = 300; right.style.marginTop = 10; right.style.maxHeight = 300; }
-            right.Add(Lbl("Thần hành", 16, "#e8c46a", true));
-            right.Add(UiB.Note(g.Town ? "Đi từ trấn không mất phí." : $"Về trấn miễn phí; sang bãi khác mất {Fmt.Money(Economy.TRAVEL_FEE)}."));
-            list = Scroll(); right.Add(list);
-            foreach (var d in World.MAPS) list.Add(MapRow(g, d));
+            // Tờ (điện thoại): tranh và danh sách nằm cạnh nhau như bản đồ khu vực của game kiếm hiệp trên điện thoại
+            if (Sheet) right.style.minWidth = 250;
+            var tabs = Row(); tabs.style.marginBottom = 6;
+            tabs.Add(GearUi.Tab("Tìm map", side == 0, () => { side = 0; Host.Refresh(); }));
+            tabs.Add(GearUi.Tab("Tìm NPC", side == 1, () => { side = 1; Host.Refresh(); }));
+            right.Add(tabs);
+            if (side == 0)
+            {
+                right.Add(UiB.Note(g.Town ? "Đi từ trấn không mất phí." : $"Về trấn miễn phí; sang bãi khác mất {Fmt.Money(Economy.TRAVEL_FEE)}."));
+                list = Scroll(); list.style.maxHeight = H; right.Add(list);
+                foreach (var d in World.MAPS) list.Add(MapRow(g, d));
+            }
+            else
+            {
+                right.Add(UiB.Note(g.Town ? "Chạm một người để chạy tới gặp." : "Chạm một điểm để chạy tới."));
+                list = Scroll(); list.style.maxHeight = H; right.Add(list);
+                foreach (var t in tags) list.Add(PlaceRow(g, t.full, t.x, t.y, t.col));
+                if (tags.Count == 0) list.Add(UiB.Note("Map này không có người hay điểm nào để tìm."));
+            }
             wrap.Add(right);
             UiB.Restore(list, keep);
         }
@@ -129,6 +152,25 @@ namespace LacKiem.Runtime.UI
             if (why != null) right.Add(UiB.Note(why, 11, here ? "#7ff0c8" : UiB.Bad));
             card.Add(right);
             return card;
+        }
+
+        /// <summary>Một dòng của tab Tìm NPC: tên (màu như trên bản đồ), tọa độ ô; chạm để chạy tới</summary>
+        VisualElement PlaceRow(Game g, string name, double x, double y, string col)
+        {
+            var card = UiB.Card(); card.style.flexDirection = FlexDirection.Row; card.style.alignItems = Align.Center;
+            card.pickingMode = PickingMode.Position;
+            var l = Lbl(name, 15, col, true); l.style.flexGrow = 1; l.style.flexShrink = 1; card.Add(l);
+            card.Add(Lbl($"{(int)x}, {(int)y}", 13, UiB.Dim));
+            card.RegisterCallback<PointerUpEvent>(e => Walk(x, y));
+            return card;
+        }
+
+        void Walk(double x, double y)
+        {
+            var g = App.G; if (g == null) return;
+            App.B.Yield(8);
+            if (g.MoveTo(x, y)) { App.View.Mark(new Vector2((float)x, (float)y)); Host.Close(); }
+            else App.Hud.Toast("Không tới được chỗ đó.");
         }
 
         void Go(Game g, string id)
@@ -187,7 +229,7 @@ namespace LacKiem.Runtime.UI
                     var l = Lbl(t.shrt, size, t.col, true);
                     l.style.position = Position.Absolute; l.style.left = r.x; l.style.top = r.y; l.style.width = w; l.style.height = h;
                     l.style.unityTextAlign = TextAnchor.MiddleCenter; l.style.whiteSpace = WhiteSpace.NoWrap;
-                    l.style.backgroundColor = C("#120807", 0.7f); Radius(l, 3);
+                    l.style.unityTextOutlineWidth = 0.25f; l.style.unityTextOutlineColor = C("#120807", 0.95f);
                     map.Add(l);
                     break;
                 }

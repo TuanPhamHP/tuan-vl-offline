@@ -204,9 +204,11 @@ def slabs(t, rowh, wmin, wmax, gap, cols, crack_col):
 
 
 def co_a():
-    t = Tile('co_a', '#5d8a2c')
-    t.blotch('#86b142', 0.0035, 3, 2.4, -1.0, 0.55); t.blotch('#3e661f', 0.005, 3, 2.6, -1.1, 0.5); t.blotch('#a8b84a', 0.008, 2, 3.0, -1.6, 0.35)
-    g = [('#3b631d', 3), ('#5f8f2b', 4), ('#86b445', 3), ('#a9cc60', 1)]
+    # Cỏ xanh ô liu ngả vàng, lấy mẫu từ ảnh game kiếm hiệp chủ dự án chấm 10 điểm (18/12/2026): cỏ #7a692b đến #908931,
+    # bản cũ xanh lá tươi #63902f lệch sắc khoảng 35 độ
+    t = Tile('co_a', '#7a7530')
+    t.blotch('#9c963f', 0.0035, 3, 2.4, -1.0, 0.55); t.blotch('#55501f', 0.005, 3, 2.6, -1.1, 0.5); t.blotch('#b0a24e', 0.008, 2, 3.0, -1.6, 0.35)
+    g = [('#4c4a1d', 3), ('#76762b', 4), ('#99963d', 3), ('#bab05f', 1)]
     blades(t, 2600, g, 9, 20, 2.2, 3.2); tufts(t, 240, g, 12, 22, 2.6); flowers(t, 22, '#f4f1e4', '#f1c84a', 2.6); flowers(t, 10, '#f3d65a', '#e8a03a', 2.4)
     t.grain(); return t
 

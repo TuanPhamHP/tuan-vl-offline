@@ -40,7 +40,7 @@ namespace LacKiem.Runtime
 #if UNITY_WEBGL && !UNITY_EDITOR
         public static float Dpr => ReadDpr();
 #else
-        public static float Dpr { get; private set; } = 1;
+        public static float Dpr { get; internal set; } = 1;
 #endif
 
         static bool done;
@@ -72,7 +72,8 @@ namespace LacKiem.Runtime
             foreach (var kv in decor0) kv.Key.Density = kv.Value * k;
             NatureTable.BACKDROP_STEP = Low ? Math.Max(backdrop0, BACKDROP_STEP_LOW) : backdrop0;
             NatureView.MAX_DRAW = Low ? Math.Min(maxDraw0, MAX_DRAW_LOW) : maxDraw0;
-            Outline = !Low;
+            // Không vẽ viền đen quanh model (chủ dự án 18/12/2026: viền mảnh đứt quãng khi máy quay lùi xa, game kiếm hiệp mẫu không có viền)
+            Outline = false;
             MaxCrowd3D = Low ? MAX_CROWD_LOW : int.MaxValue;
 
             if (Application.platform == RuntimePlatform.WebGLPlayer) FrameRate = -1;

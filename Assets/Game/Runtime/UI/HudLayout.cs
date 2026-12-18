@@ -100,8 +100,8 @@ namespace LacKiem.Runtime
             var col = El(); col.style.marginLeft = 12;
             meName = Lbl("", 17, Theme.TX1, true); meName.style.whiteSpace = WhiteSpace.NoWrap;
             meSect = Lbl("", 12, Theme.TX3);
-            hp = MkBar("#c8443a", 250, 16); mp = MkBar("#3a74c8", 250, 14); xp = MkBar("#c9a24a", 250, 11); xp.Txt.style.fontSize = 10;
-            buffs = Lbl("", 12, Theme.TX2); buffs.style.marginTop = 3; buffs.style.maxWidth = 260;
+            hp = MkBar("#c8443a", 320, 24); mp = MkBar("#3a74c8", 320, 21); xp = MkBar("#c9a24a", 320, 15); xp.Txt.style.fontSize = 14;
+            buffs = Lbl("", 12, Theme.TX2); buffs.style.marginTop = 3; buffs.style.maxWidth = 330;
             col.Add(meName); col.Add(meSect); col.Add(hp.El); col.Add(mp.El); col.Add(xp.El); col.Add(buffs);
             meBox.Add(col); hud.Add(meBox);
 
@@ -142,11 +142,11 @@ namespace LacKiem.Runtime
             questTabs.Add(TabBtn(strip, "quests", () => { questTab = 0; questOpen = true; QuestShow(); }, out _));
             questTabs.Add(TabBtn(strip, "lock", () => { questTab = 1; questOpen = true; QuestShow(); }, out _));
             questBox.Add(strip);
-            questBody = El(); questBody.style.width = 290; questBody.style.overflow = Overflow.Hidden;
+            questBody = El(); questBody.style.width = 380; questBody.style.overflow = Overflow.Hidden;
             questBody.style.backgroundColor = T(Theme.BG0, 0.6f); Round(questBody, 4); questBody.style.paddingLeft = questBody.style.paddingRight = 6; questBody.style.paddingTop = questBody.style.paddingBottom = 4;
-            questTitle = Lbl("", 13, Theme.TX2, true); questTitle.style.marginBottom = 2; questBody.Add(questTitle);
+            questTitle = Lbl("", 13, Theme.TX1, true); questTitle.style.marginBottom = 2; questBody.Add(questTitle);
             track = El(); questBody.Add(track);
-            bountyTxt = Lbl("", 13, Theme.TX1); questBody.Add(bountyTxt);
+            bountyTxt = Lbl("", 14, Theme.TX1, true); questBody.Add(bountyTxt);
             questBox.Add(questBody); hud.Add(questBox);
             QuestShow();
 
@@ -157,7 +157,7 @@ namespace LacKiem.Runtime
             for (int i = 0; i < tabs.Length; i++)
             {
                 int k = i; var b = El(true); b.style.paddingLeft = b.style.paddingRight = 10; b.style.paddingTop = b.style.paddingBottom = 4; b.style.marginRight = 3;
-                Round(b, 3); b.Add(Lbl(tabs[i], 12, Theme.TX2, true));
+                Round(b, 3); b.Add(Lbl(tabs[i], 13, Theme.TX1, true));
                 b.AddManipulator(new Clickable(() => { logTab = k; logOpen = true; LogShow(); }));
                 head.Add(b); logTabs.Add(b);
             }
@@ -168,7 +168,7 @@ namespace LacKiem.Runtime
             head.Add(logFold); logWrap.Add(head);
             logBox = El(); logBox.style.backgroundColor = T(Theme.BG0, 0.55f); Round(logBox, 4); logBox.style.marginTop = 2;
             logBox.style.paddingLeft = logBox.style.paddingRight = 8; logBox.style.paddingTop = logBox.style.paddingBottom = 4;
-            for (int i = 0; i < logLbl.Length; i++) { logLbl[i] = Lbl("", 13); logLbl[i].style.display = DisplayStyle.None; logBox.Add(logLbl[i]); }
+            for (int i = 0; i < logLbl.Length; i++) { logLbl[i] = Lbl("", 14, null, true); logLbl[i].style.display = DisplayStyle.None; logBox.Add(logLbl[i]); }
             logWrap.Add(logBox); hud.Add(logWrap);
             LogShow();
 
@@ -191,7 +191,7 @@ namespace LacKiem.Runtime
             hud.Add(botTxt);
 
             // Dưới trái: dòng khung/giây và giờ (dưới joystick khi cảm ứng)
-            infoTxt = Lbl("", 11, Theme.TX3); Abs(infoTxt, 6, null, null, 2); infoTxt.style.whiteSpace = WhiteSpace.NoWrap; hud.Add(infoTxt);
+            infoTxt = Lbl("", 11, Theme.TX2); Abs(infoTxt, 6, null, null, 2); infoTxt.style.whiteSpace = WhiteSpace.NoWrap; hud.Add(infoTxt);
         }
 
         VisualElement TabBtn(VisualElement strip, string kind, Action fn, out HudIcon art)
@@ -222,8 +222,8 @@ namespace LacKiem.Runtime
                 it.Ring = El(); it.Ring.style.backgroundColor = T(Theme.BG1, 0.85f);
                 it.Art = new HudIcon(kind); Fill(it.Art, 20); it.Ring.Add(it.Art);
                 it.Btn.Add(it.Ring);
-                it.Name = Lbl(name, 12, Theme.TX2, true); it.Name.style.marginTop = 2; it.Name.style.whiteSpace = WhiteSpace.NoWrap;
-                it.Name.style.unityTextOutlineColor = Color.black; it.Name.style.unityTextOutlineWidth = 0.1f;
+                it.Name = Lbl(name, 13, Theme.TX1, true); it.Name.style.marginTop = 2; it.Name.style.whiteSpace = WhiteSpace.NoWrap;
+                it.Name.style.unityTextOutlineWidth = 0.22f;
                 it.Btn.Add(it.Name);
                 var k = Panels?.KeyOf(id); if (k != null) it.Key = KeyChip(k, it.Btn, null, -2, 0);
                 var pid = id; it.Btn.AddManipulator(new Clickable(() => Panels?.Toggle(pid)));
@@ -260,8 +260,9 @@ namespace LacKiem.Runtime
             b.Cd = new HudIcon("cd"); Fill(b.Cd); b.Cd.Paint(new Color(0, 0, 0, 0.62f), Color.black); b.El.Add(b.Cd);
             b.Secs = Lbl("", 18, "#ffffff", true); Fill(b.Secs); b.Secs.style.unityTextAlign = TextAnchor.MiddleCenter;
             b.Secs.style.unityTextOutlineColor = Color.black; b.Secs.style.unityTextOutlineWidth = 0.15f; b.El.Add(b.Secs);
-            b.Tier = Lbl("", 11, Theme.TX1, true); Abs(b.Tier, null, null, -2, -2); b.Tier.style.backgroundColor = T(Theme.BG0, 0.92f);
-            Round(b.Tier, 8); b.Tier.style.paddingLeft = b.Tier.style.paddingRight = 4; b.Tier.style.display = DisplayStyle.None; b.El.Add(b.Tier);
+            // Cấp chiêu: số vàng có viền tối ở giữa đáy nút (cỡ chữ đặt theo cỡ nút ở Layout)
+            b.Tier = Lbl("", 15, "#ffe15a", true); Abs(b.Tier, 0, null, 0, 0); b.Tier.style.unityTextAlign = TextAnchor.LowerCenter;
+            b.Tier.style.unityTextOutlineWidth = 0.25f; b.Tier.style.display = DisplayStyle.None; b.El.Add(b.Tier);
             b.Key = KeyChip(slot == "L" ? "Trái" : slot == "R" ? "Phải" : "", b.El, -2, -2);
             if (slot == null) b.Key.style.display = DisplayStyle.None;
             if (slot != null)
@@ -347,7 +348,7 @@ namespace LacKiem.Runtime
 
             // Cụm chiêu: tâm ô chuột trái (nút to) cách góc cr; chiêu trên cung 185° tới 85° bán kính R;
             // ô chuột phải và nút Khóa nhỏ hơn, nằm giữa nút to và cung (158°, 112°)
-            float ub = 1.45f * u, R = 2.45f * u, cr = M + 0.8f * u, span = cr + R + 0.5f * u + 4, ri = 1.38f * u, us = 0.8f * u;
+            float ub = 1.2f * u, R = 2.35f * u, cr = M + 0.7f * u, span = cr + R + 0.5f * u + 4, ri = 1.3f * u, us = 0.75f * u;
             Size(cluster, span, span);
             int arc = 0;
             foreach (var b in sk)
@@ -360,6 +361,7 @@ namespace LacKiem.Runtime
                 Abs(b.El, null, null, cr - cx - d / 2, cr + cy - d / 2); Size(b.El, d, d); Round(b.El, d / 2);
                 b.Glyph.style.fontSize = Mathf.Round(d * (b.Slot == "L" ? 0.3f : 0.32f));
                 b.Secs.style.fontSize = Mathf.Round(d * 0.34f);
+                b.Tier.style.fontSize = Mathf.Round(d * 0.26f);
             }
             {
                 float a = 112 * Mathf.Deg2Rad;
@@ -389,14 +391,14 @@ namespace LacKiem.Runtime
             Size(lvlBadge, bd, bd); Round(lvlBadge, bd / 2); lvlTxt.style.fontSize = Mathf.Round(bd * 0.46f);
 
             // Trên phải: icon tính năng (một hàng khi dùng chuột, hai hàng ba icon khi cảm ứng), minimap vuông
-            float ib = t ? u : 60, ic = t ? 0.6f * u : 42; int cols = t ? 3 : 6;
+            float ib = t ? 1.1f * u : 64, ic = t ? 0.78f * u : 46; int cols = t ? 3 : 6;
             iconGrid.style.width = cols * (ib + 4);
             foreach (var it in menuItems)
             {
                 Size(it.Btn, ib, t ? ib : ib + 4); it.Btn.style.marginLeft = 4; it.Btn.style.marginBottom = t ? 2 : 0;
                 Size(it.Ring, ic, ic); Round(it.Ring, ic / 2);
             }
-            float s = t ? Mathf.Max(150, 1.35f * u) : 150;
+            float s = t ? Mathf.Max(175, 1.9f * u) : 170;
             if (Mathf.Abs(s - mmS) > 0.5f) { mmS = s; mmMap = null; }
             Size(mmBox, mmS, mmS);
 
@@ -437,7 +439,7 @@ namespace LacKiem.Runtime
             if (it.On == on) return; it.On = on;
             Ring(it.Ring, on ? T(t.Ac) : T(t.Ac, 0.55f), on ? 2.5f : 1.5f);
             it.Ring.style.backgroundColor = on ? Theme.Mix(Theme.BG1, t.Acd, 0.8f) : T(Theme.BG1, 0.85f);
-            it.Name.style.color = on ? T(t.Ac) : T(Theme.TX2);
+            it.Name.style.color = on ? T(t.Ac) : T(Theme.TX1);
         }
 
         void QuestShow()
@@ -582,7 +584,9 @@ namespace LacKiem.Runtime
                 mmMap = m.Def.Id; mmObjs = -1;
                 mmW = Mathf.Max(mmS, n * mmS / 18f); mmH = mmW / 2;
                 Size(mmInner, mmW, mmH);
-                mmInner.style.backgroundImage = new StyleBackground(MapPanel.Tex(m));
+                // Tranh toàn map chụp từ cảnh thật; chưa chụp được thì dùng ảnh tô màu theo ô
+                var ov = app?.View?.Overview() as RenderTexture;
+                mmInner.style.backgroundImage = ov != null ? new StyleBackground(Background.FromRenderTexture(ov)) : new StyleBackground(MapPanel.Tex(m));
                 mmName.text = m.Def.Name;
                 mmLast = new Vector2(-1e6f, 0);
             }

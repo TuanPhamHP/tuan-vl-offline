@@ -69,10 +69,17 @@ namespace LacKiem.Runtime
 
         static Color C(string h, float a = 1) => Iso.Hex(h, a);
 
+        /// <summary>
+        /// Chữ HUD to hơn và có viền tối như HUD kiếm hiệp trên điện thoại (chủ dự án so với VL2 ngày 18/12/2026: chữ cũ nhỏ, mảnh,
+        /// khó đọc trên nền cỏ). Số cỡ chữ ở chỗ gọi Lbl là cỡ cũ, nhân FONT_K ở đây.
+        /// </summary>
+        const float FONT_K = 1.4f, OUTLINE = 0.18f;
+
         Label Lbl(string t = "", int size = 15, string col = null, bool bold = false)
         {
             var l = new Label(t) { pickingMode = PickingMode.Ignore };
-            l.style.fontSize = size; if (col != null) l.style.color = C(col);
+            l.style.fontSize = Mathf.Round(size * FONT_K); if (col != null) l.style.color = C(col);
+            l.style.unityTextOutlineWidth = OUTLINE; l.style.unityTextOutlineColor = new Color(0, 0, 0, 0.9f);
             l.style.marginLeft = l.style.marginRight = l.style.marginTop = l.style.marginBottom = 0;
             l.style.paddingLeft = l.style.paddingRight = l.style.paddingTop = l.style.paddingBottom = 0;
             if (bold && fontBold != null) l.style.unityFontDefinition = FontDefinition.FromSDFFont(fontBold);
@@ -136,7 +143,7 @@ namespace LacKiem.Runtime
             b.El.style.borderTopLeftRadius = b.El.style.borderTopRightRadius = b.El.style.borderBottomLeftRadius = b.El.style.borderBottomRightRadius = 3;
             b.Fill.style.height = Length.Percent(100); b.Fill.style.backgroundColor = C(col); b.Fill.style.width = 0;
             b.Fill.style.borderTopLeftRadius = b.Fill.style.borderBottomLeftRadius = 3;
-            b.Txt = Lbl("", 11, "#ffffff"); Abs(b.Txt, 0, 0, 0, 0); b.Txt.style.unityTextAlign = TextAnchor.MiddleCenter;
+            b.Txt = Lbl("", 12, "#ffffff", true); Abs(b.Txt, 0, 0, 0, 0); b.Txt.style.unityTextAlign = TextAnchor.MiddleCenter;
             b.El.Add(b.Fill); b.El.Add(b.Txt); return b;
         }
 
@@ -197,30 +204,42 @@ namespace LacKiem.Runtime
 
         Vector2 rootSize;
 
+        /// <summary>Cỡ "màn hình" giả khi HUD vẽ vào texture (DevShot -lk-hud chụp ở cỡ điện thoại trong Editor nền); 0 là màn hình thật</summary>
+        public static Vector2Int FakeScreen;
+        /// <summary>Vẽ HUD vào texture rt (nền trong suốt) thay vì màn hình; null là trả về màn hình</summary>
+        public void RenderTo(RenderTexture rt)
+        {
+            var ps = doc.panelSettings; ps.targetTexture = rt; ps.clearColor = rt != null; ps.colorClearValue = new Color(0, 0, 0, 0);
+            FakeScreen = rt != null ? new Vector2Int(rt.width, rt.height) : default; rootSize = Vector2.zero; FitRoot();
+        }
+
         /// <summary>Đặt lớp gốc bằng đúng màn hình quy ra đơn vị panel. Để tự co giãn thì lớp gốc cao 0,
         /// mọi thứ neo cạnh dưới bị đẩy lên trên mép màn hình và bảng giữa màn hình bị cắt nửa trên.</summary>
         void FitRoot()
         {
             if (root?.panel == null) return;
+            bool fake = FakeScreen.x > 0; int sw = fake ? FakeScreen.x : Screen.width, sh = fake ? FakeScreen.y : Screen.height;
+            var sa = fake ? new Rect(0, 0, sw, sh) : Screen.safeArea;
             var a = RuntimePanelUtils.ScreenToPanel(root.panel, Vector2.zero);
-            var b = RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(Screen.width, Screen.height));
+            var b = RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(sw, sh));
             var size = new Vector2(Mathf.Abs(b.x - a.x), Mathf.Abs(b.y - a.y));
-            if ((size - rootSize).sqrMagnitude < 0.25f && Screen.safeArea == safe) return;
+            if ((size - rootSize).sqrMagnitude < 0.25f && sa == safe) return;
             rootSize = size;
             root.style.right = StyleKeyword.Auto; root.style.bottom = StyleKeyword.Auto;
             root.style.width = size.x; root.style.height = size.y;
             // Lề an toàn (tai thỏ, thanh điều hướng) cho lớp HUD; lớp chữ trên thế giới vẫn phủ cả màn
-            safe = Screen.safeArea;
-            float kx = size.x / Mathf.Max(1, Screen.width), ky = size.y / Mathf.Max(1, Screen.height);
-            hud.style.left = safe.xMin * kx; hud.style.right = (Screen.width - safe.xMax) * kx;
-            hud.style.top = (Screen.height - safe.yMax) * ky; hud.style.bottom = safe.yMin * ky;
+            safe = sa;
+            float kx = size.x / Mathf.Max(1, sw), ky = size.y / Mathf.Max(1, sh);
+            hud.style.left = safe.xMin * kx; hud.style.right = (sw - safe.xMax) * kx;
+            hud.style.top = (sh - safe.yMax) * ky; hud.style.bottom = safe.yMin * ky;
             // Nút chạm tối thiểu 56 điểm ảnh CSS (bản web) hoặc 56 dp (bản cài), quy ra đơn vị panel
             touchSize = Mathf.Max(58, TOUCH_MIN * Quality.Dpr * ky);
             TouchLayout();
         }
 
         /* ---------- Màn cảm ứng ---------- */
-        const float TOUCH_MIN = 56;
+        /// <summary>Cỡ nút chiêu khi chạm (điểm CSS hoặc dp): 48 như cụm chiêu của game kiếm hiệp trên điện thoại, nút đánh thường to hơn</summary>
+        const float TOUCH_MIN = 48;
         Rect safe;
         /// <summary>Hướng joystick ảo, mỗi trục từ −1 tới 1 (x sang phải, y lên trên); (0, 0) khi không chạm</summary>
         public Vector2 Stick { get; private set; }
@@ -404,7 +423,7 @@ namespace LacKiem.Runtime
                 var fn = r.fn;
                 var b = Btn("", () => fn?.Invoke(), r.ok ? "#2d3a22" : "#241a14", 13);
                 b.style.flexDirection = FlexDirection.Column; b.style.alignItems = Align.FlexStart; b.style.marginLeft = b.style.marginRight = 0;
-                var a = Lbl(r.a, 14, r.ok ? "#c8f0a8" : "#ffe6a8", true); var t = Lbl(r.t, 12, "#e8dcc8");
+                var a = Lbl(r.a, 16, r.ok ? "#c8f0a8" : "#ffe27a", true); var t = Lbl(r.t, 14, "#f2ead8", true);
                 b.Add(a); b.Add(t); track.Add(b);
             }
         }
@@ -545,6 +564,9 @@ namespace LacKiem.Runtime
         { ["good"] = "#8fe89a", ["bad"] = "#ff8a7a", ["info"] = "#e8dcc8", ["bot"] = "#9fd0ff", ["quest"] = "#ffd977" };
 
         /* ---------- Lớp phủ chữ trên thế giới ---------- */
+        // Tên trên đầu kiểu game kiếm hiệp trên điện thoại (chủ dự án so với VL2 ngày 18/12/2026): chữ đậm viền tối, người chơi xanh lá,
+        // thanh máu xanh ngay dưới tên luôn hiện với người chơi và quái, máu dưới 30% thì vàng cam
+        const string NAME_ME = "#86ff5c", BAR_OK = "#3fd23a", BAR_LOW = "#f0a020";
         sealed class Tag { public VisualElement El; public Label Name; public VisualElement Bar, Fill; public string LastName; }
         readonly List<Tag> tags = new List<Tag>(); int tagN;
 
@@ -573,10 +595,12 @@ namespace LacKiem.Runtime
             {
                 var t = new Tag { El = new VisualElement { pickingMode = PickingMode.Ignore } };
                 Abs(t.El, 0, 0); t.El.style.width = 160; t.El.style.alignItems = Align.Center;
-                t.Name = Lbl("", 12, "#f0e6d0"); t.Name.style.unityTextAlign = TextAnchor.MiddleCenter; t.Name.style.whiteSpace = WhiteSpace.NoWrap;
-                t.Name.style.unityTextOutlineColor = Color.black; t.Name.style.unityTextOutlineWidth = 0.12f;
-                t.Bar = new VisualElement { pickingMode = PickingMode.Ignore }; t.Bar.style.width = 54; t.Bar.style.height = 5; t.Bar.style.backgroundColor = C("#000000", 0.6f); t.Bar.style.marginTop = 1;
-                t.Fill = new VisualElement { pickingMode = PickingMode.Ignore }; t.Fill.style.height = Length.Percent(100); t.Fill.style.backgroundColor = C("#d8443a");
+                t.Name = Lbl("", 13, "#f0e6d0", true); t.Name.style.unityTextAlign = TextAnchor.MiddleCenter; t.Name.style.whiteSpace = WhiteSpace.NoWrap;
+                t.Name.style.unityTextOutlineWidth = 0.22f;
+                t.Bar = new VisualElement { pickingMode = PickingMode.Ignore }; t.Bar.style.width = 66; t.Bar.style.height = 6; t.Bar.style.backgroundColor = C("#000000", 0.7f); t.Bar.style.marginTop = 2;
+                t.Bar.style.borderLeftWidth = t.Bar.style.borderRightWidth = t.Bar.style.borderTopWidth = t.Bar.style.borderBottomWidth = 1;
+                t.Bar.style.borderLeftColor = t.Bar.style.borderRightColor = t.Bar.style.borderTopColor = t.Bar.style.borderBottomColor = C("#000000", 0.85f);
+                t.Fill = new VisualElement { pickingMode = PickingMode.Ignore }; t.Fill.style.height = Length.Percent(100); t.Fill.style.backgroundColor = C(BAR_OK);
                 t.Bar.Add(t.Fill); t.El.Add(t.Name); t.El.Add(t.Bar); overlay.Add(t.El); tags.Add(t);
             }
             var r = tags[tagN++]; r.El.style.display = DisplayStyle.Flex; return r;
@@ -594,7 +618,11 @@ namespace LacKiem.Runtime
             if (t.LastName != name) { t.Name.text = name; t.LastName = name; }
             t.Name.style.color = C(col);
             t.Bar.style.display = bar ? DisplayStyle.Flex : DisplayStyle.None;
-            if (bar) t.Fill.style.width = Length.Percent(Mathf.Clamp01((float)(hp / Math.Max(1, max))) * 100);
+            if (bar)
+            {
+                float k = Mathf.Clamp01((float)(hp / Math.Max(1, max)));
+                t.Fill.style.width = Length.Percent(k * 100); t.Fill.style.backgroundColor = C(k < 0.3f ? BAR_LOW : BAR_OK);
+            }
             Place(t.El, world, 80);
             t.El.style.translate = new Translate(0, Length.Percent(-100));
         }
@@ -606,7 +634,7 @@ namespace LacKiem.Runtime
             var p = g.Player; var pp = WorldView.PosOf(p, al);
             // Model 3D cao Hero3D.HEIGHT_UP đơn vị đứng; chấm tròn cũ thấp hơn nhiều
             float headZ = app.View != null && app.View.HeroIs3D ? Crowd3D.Head(1f) : 0.9f * WorldView.SizeOf(p) + 0.08f;
-            PutTag(Iso.W(pp.x, pp.y, headZ), p.Name, "#9ff0d0", p.Hp, p.St.HpMax, false);
+            PutTag(Iso.W(pp.x, pp.y, headZ), p.Name, NAME_ME, p.Hp, p.St.HpMax, true);
             var cam = app.View.Cam; float half = cam.orthographicSize * cam.aspect + 1, halfH = cam.orthographicSize + 1; var cp = cam.transform.position;
             foreach (var m in g.Mobs)
             {
@@ -614,7 +642,7 @@ namespace LacKiem.Runtime
                 var mp = WorldView.PosOf(m, al); var w = Iso.W(mp.x, mp.y, app.View.MobHeadZ(m));
                 if (Mathf.Abs(w.x - cp.x) > half || Mathf.Abs(w.y - cp.y) > halfH) continue;
                 bool boss = m.Def?.Boss == true, focus = g.Order != null && g.Order.Target == m.Id || app.View.Hover == m.Id;
-                PutTag(w, $"{m.Name} {Fmt.Num(m.Lvl)}", boss ? "#ffcf3d" : m.Elite == true ? "#ffb070" : focus ? "#ffe6a8" : "#e8c8b8", m.Hp, m.St.HpMax, focus || boss || m.Hp < m.St.HpMax);
+                PutTag(w, $"{m.Name} {Fmt.Num(m.Lvl)}", boss ? "#ffcf3d" : m.Elite == true ? "#ffb070" : focus ? "#fff2c0" : "#f4efe2", m.Hp, m.St.HpMax, true);
             }
             if (g.Town)
                 foreach (var q in World.NPCS)

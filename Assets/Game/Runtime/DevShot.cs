@@ -12,10 +12,14 @@ namespace LacKiem.Runtime
     /// Chụp hiệu ứng chiêu: `-lk-fx &lt;thư mục&gt; [-lk-fxsect vodang] [-lk-fxonly id,id] [-lk-fxlv 0..2]` thì vào Thử võ công, tung lần lượt
     /// từng chiêu chủ động lên hình nhân, mỗi chiêu chụp 4 khung (giữa tụ khí, lúc phát, ngay sau, dư âm) bằng máy quay vào texture
     /// (không có HUD), ghép thành &lt;id chiêu&gt;.png rồi thoát. Chạy được trong Editor nền (LacKiem.EditorTools.FxShotRun), không cần build.
+    /// Chụp HUD cỡ điện thoại: `-lk-hud &lt;tệp.png&gt; [-lk-res 2682x1320] [-lk-dpr 3]` thì vào Thử võ công ở map -lk-fxmap, bật chế độ
+    /// cảm ứng, vẽ thế giới và HUD vào hai texture cỡ đó, ghép lại rồi thoát (cũng chạy được bằng FxShotRun). `-lk-panel map` mở thêm một
+    /// bảng trước khi chụp.
     /// </summary>
     public sealed class DevShot : MonoBehaviour
     {
-        string path, map, fxDir, fxSect = "vodang", fxOnly, fxMap = "truclam"; bool auto; float secs = 25; int fxLv = FxLevel.CAO;
+        string path, map, fxDir, fxSect = "vodang", fxOnly, fxMap = "truclam", hudOut; bool auto; float secs = 25; int fxLv = FxLevel.CAO;
+        int hudW = 2682, hudH = 1320; float hudDpr = 3; string hudPanel;
 
         /// <summary>Đọc tham số dòng lệnh; trả về ô lưu muốn dùng (mặc định giữ nguyên)</summary>
         public static int Setup(App app, int slot)
@@ -30,10 +34,13 @@ namespace LacKiem.Runtime
                 if (a[i] == "-lk-secs" && i + 1 < a.Length && float.TryParse(a[i + 1], out var n)) secs = n;
                 if (a[i] == "-lk-auto") auto = true;
             }
-            string fx = Arg(a, "-lk-fx");
-            if (shot != null || fx != null)
+            string fx = Arg(a, "-lk-fx"), hudShot = Arg(a, "-lk-hud");
+            if (shot != null || fx != null || hudShot != null)
             {
-                var d = app.gameObject.AddComponent<DevShot>(); d.path = shot; d.auto = auto; d.map = map; d.secs = secs;
+                var d = app.gameObject.AddComponent<DevShot>(); d.path = shot; d.auto = auto; d.map = map; d.secs = secs; d.hudOut = hudShot; d.hudPanel = Arg(a, "-lk-panel");
+                var res = Arg(a, "-lk-res")?.Split('x');
+                if (res != null && res.Length == 2 && int.TryParse(res[0], out var rw) && int.TryParse(res[1], out var rh)) { d.hudW = rw; d.hudH = rh; }
+                if (float.TryParse(Arg(a, "-lk-dpr"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var dpr)) d.hudDpr = dpr;
                 d.fxDir = fx; d.fxSect = Arg(a, "-lk-fxsect") ?? "vodang"; d.fxOnly = Arg(a, "-lk-fxonly"); d.fxMap = Arg(a, "-lk-fxmap") ?? "truclam";
                 if (int.TryParse(Arg(a, "-lk-fxlv"), out var lv)) d.fxLv = lv;
             }
@@ -56,6 +63,7 @@ namespace LacKiem.Runtime
         IEnumerator Start()
         {
             if (fxDir != null) { yield return FxRun(); yield break; }
+            if (hudOut != null) { yield return HudRun(); yield break; }
             var app = GetComponent<App>();
             yield return new WaitForSecondsRealtime(4);
             ScreenCapture.CaptureScreenshot(path.Replace(".png", "-1.png"));
@@ -65,6 +73,51 @@ namespace LacKiem.Runtime
             ScreenCapture.CaptureScreenshot(path.Replace(".png", "-2.png"));
             yield return new WaitForSecondsRealtime(1);
             Application.Quit();
+        }
+
+        /* ---------- Chụp HUD cỡ điện thoại ---------- */
+        IEnumerator HudRun()
+        {
+            var app = GetComponent<App>();
+            yield return new WaitForSecondsRealtime(3);
+            while (app.G == null || app.Hud == null) yield return null;
+            var g = app.G;
+            if (!string.IsNullOrEmpty(fxMap) && g.Map.Def.Id != fxMap && g.Travel(fxMap)) { while (g.Channel != null || g.Map.Def.Id != fxMap) yield return null; yield return new WaitForSecondsRealtime(1); }
+            g.StartTest(fxSect);
+#if !(UNITY_WEBGL && !UNITY_EDITOR)
+            Quality.Dpr = hudDpr;
+#endif
+            app.Hud.SetTouch(true); app.View.ZoomIndex = 4;
+            if (hudPanel != null) { yield return new WaitForSecondsRealtime(1); app.Hud.Panels?.Toggle(hudPanel); }
+            var cam = app.View.Cam;
+            var rw = new RenderTexture(hudW, hudH, 24); var ru = new RenderTexture(hudW, hudH, 24); // cần stencil: khung có overflow hidden (minimap, nhiệm vụ) cắt bằng stencil
+            cam.targetTexture = rw; app.Hud.RenderTo(ru);
+            yield return new WaitForSecondsRealtime(4);
+            var w = Read(rw); var u = Read(ru);
+            // HUD vẽ lên nền trong suốt nên màu đã nhân alpha: ghép = HUD + thế giới × (1 − alpha HUD)
+            var pw = w.GetPixels32(); var pu = u.GetPixels32();
+            for (int i = 0; i < pw.Length; i++)
+            {
+                float k = 1 - pu[i].a / 255f;
+                pw[i] = new Color32((byte)Mathf.Min(255, pu[i].r + pw[i].r * k), (byte)Mathf.Min(255, pu[i].g + pw[i].g * k), (byte)Mathf.Min(255, pu[i].b + pw[i].b * k), 255);
+            }
+            w.SetPixels32(pw); w.Apply();
+            System.IO.File.WriteAllBytes(hudOut, w.EncodeToPNG());
+            Debug.Log("[LK hud] đã chụp " + hudOut + " " + hudW + "x" + hudH);
+            cam.targetTexture = null; app.Hud.RenderTo(null);
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.Exit(0);
+#else
+            Application.Quit();
+#endif
+        }
+
+        static Texture2D Read(RenderTexture rt)
+        {
+            var prev = RenderTexture.active; RenderTexture.active = rt;
+            var t = new Texture2D(rt.width, rt.height, TextureFormat.RGBA32, false);
+            t.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); t.Apply();
+            RenderTexture.active = prev; return t;
         }
 
         /* ---------- Chụp hiệu ứng chiêu ---------- */
