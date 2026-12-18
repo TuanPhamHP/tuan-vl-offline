@@ -344,6 +344,8 @@ namespace LacKiem.Runtime
 
         /// <summary>Bảng NPC đang mở (nhân vật chính 3D chuyển sang động tác nói chuyện)</summary>
         public bool NpcOpen => npcId != null;
+        /// <summary>Id NPC đang mở bảng (null là không có), để NPC 3D đổi sang động tác nói chuyện</summary>
+        public string NpcId => npcId;
         public void OpenNpc(string id) { npcId = id; npcSay = null; npcRev = -1; npcBox.style.display = DisplayStyle.Flex; RenderNpc(); }
         public void CloseNpc() { npcId = null; npcBox.style.display = DisplayStyle.None; }
 
@@ -493,13 +495,13 @@ namespace LacKiem.Runtime
             tagN = 0;
             var p = g.Player; var pp = WorldView.PosOf(p, al);
             // Model 3D cao Hero3D.HEIGHT_UP đơn vị đứng; chấm tròn cũ thấp hơn nhiều
-            float headZ = app.View != null && app.View.HeroIs3D ? Hero3D.HEIGHT_UP + 0.12f : 0.9f * WorldView.SizeOf(p) + 0.08f;
+            float headZ = app.View != null && app.View.HeroIs3D ? Crowd3D.Head(1f) : 0.9f * WorldView.SizeOf(p) + 0.08f;
             PutTag(Iso.W(pp.x, pp.y, headZ), p.Name, "#9ff0d0", p.Hp, p.St.HpMax, false);
             var cam = app.View.Cam; float half = cam.orthographicSize * cam.aspect + 1, halfH = cam.orthographicSize + 1; var cp = cam.transform.position;
             foreach (var m in g.Mobs)
             {
                 if (m.Hp <= 0) continue;
-                var mp = WorldView.PosOf(m, al); var w = Iso.W(mp.x, mp.y, 0.9f * WorldView.SizeOf(m) + 0.08f);
+                var mp = WorldView.PosOf(m, al); var w = Iso.W(mp.x, mp.y, app.View.MobHeadZ(m));
                 if (Mathf.Abs(w.x - cp.x) > half || Mathf.Abs(w.y - cp.y) > halfH) continue;
                 bool boss = m.Def?.Boss == true, focus = g.Order != null && g.Order.Target == m.Id || app.View.Hover == m.Id;
                 PutTag(w, $"{m.Name} {Fmt.Num(m.Lvl)}", boss ? "#ffcf3d" : m.Elite == true ? "#ffb070" : focus ? "#ffe6a8" : "#e8c8b8", m.Hp, m.St.HpMax, focus || boss || m.Hp < m.St.HpMax);
@@ -508,7 +510,7 @@ namespace LacKiem.Runtime
                 foreach (var q in World.NPCS)
                 {
                     var mark = g.NpcMark(q.Id);
-                    PutTag(Iso.W(q.X, q.Y, 0.95f * (float)(q.Look?.Scale ?? 1) + 0.08f), string.IsNullOrEmpty(mark) ? q.Name : $"{mark}  {q.Name}", string.IsNullOrEmpty(mark) ? "#ffd977" : "#fff27a", 0, 1, false);
+                    PutTag(Iso.W(q.X, q.Y, app.View.NpcHeadZ(q)), string.IsNullOrEmpty(mark) ? q.Name : $"{mark}  {q.Name}", string.IsNullOrEmpty(mark) ? "#ffd977" : "#fff27a", 0, 1, false);
                 }
             foreach (var o in g.Qobjs) PutTag(Iso.W(o.X, o.Y, 0.75f), o.Name, "#ffe49a", 0, 1, false);
             for (int i = tagN; i < tags.Count; i++) if (tags[i].El.style.display != DisplayStyle.None) tags[i].El.style.display = DisplayStyle.None;

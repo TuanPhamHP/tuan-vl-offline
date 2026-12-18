@@ -12,7 +12,8 @@ namespace LacKiem.Runtime
     /// Màu áo là màu đỉnh (_Outfit = 1), linh mạch là dải UV1 (x, y: tọa độ trong dải; z: cường độ; w: cờ thu thân).
     /// Xương lò xo (SpringChain) cho bốn vạt áo dưới đai và đoạn loe của tay áo, chạy ở LateUpdate sau khi Hero3D phát động tác.
     /// Dựng theo tư thế gốc chụp lúc tạo (Create), nên đổi bậc áo giữa trận vẫn dựng đúng. Chỉ đọc Look của người chơi (quy tắc 3).
-    /// Làm kỹ bậc 0, 1; bậc 2–5 mới đổi độ dài, màu (chưa có khăn, giáp, dải lụa, linh hạch).
+    /// Bậc 0, 1: một lớp áo. Bậc 2, 3: thêm áo ngoài mở vạt, giáp tay da, linh hạch ở đai; bậc 2 có khăn quàng, bậc 3 có giáp vai
+    /// và mạch dọc đường may. Bậc 4, 5 mới đổi độ dài, màu (chưa có giáp ngực, áo choàng, dải lụa).
     /// </summary>
     [DefaultExecutionOrder(1000)]
     public sealed class Hanfu : MonoBehaviour
@@ -20,11 +21,20 @@ namespace LacKiem.Runtime
         /// <summary>Tắt thì Hero3D giữ áo tô màu cũ (đồ bó)</summary>
         public static bool Enabled = true;
 
+        /// <summary>Soi trong Editor (Play mode, chọn model nhân vật): -1 theo áo đang mặc, 0–5 ép bậc áo</summary>
+        [Range(-1, 5)] public int ForceTier = -1;
+
         /// <summary>Tham số hình một bậc áo; độ dài theo chân: 0 = khớp háng, 1 = gối, 2 = cổ chân; tay: 0 = vai, 1 = khuỷu, 2 = cổ tay</summary>
         sealed class Tier
         {
             public float Hem, Slit, Flare, Sleeve, Cuff, Glow, PantsEase;
             public string Robe, Trim, Belt, Pants, Low, Inner;
+            // Áo ngoài (null: không có), khi đó Robe là áo trong; CoatHem đo theo chân như Hem
+            public string Coat, CoatTrim; public float CoatHem;
+            // Khăn quàng, giáp tay da, giáp vai (null: không có); Core: nửa chiều cao linh hạch ở đai, theo H0 (0: không có)
+            public string Scarf, Bracer, Pauldron; public float Core;
+            /// <summary>Linh mạch dọc đường may áo ngoài (sườn, sống lưng, mép xẻ tà)</summary>
+            public bool Seams;
         }
 
         static readonly Tier[] TIERS =
@@ -35,11 +45,15 @@ namespace LacKiem.Runtime
             // 1: giao lĩnh vải thô dài quá gối, tay áo rộng loe, linh mạch mờ ở cổ, gấu, cửa tay
             new Tier { Hem = 1.2f, Slit = 0.15f, Flare = 0.2f, Sleeve = 2.02f, Cuff = 0.072f, Glow = 0.55f, PantsEase = 0.02f,
                 Robe = "#c6c7cb", Trim = "#76808e", Belt = "#3f434b", Pants = "#565b66", Low = "#4a4e57", Inner = "#e6e4de" },
-            // 2–5: giữ chỗ, mới đổi độ dài và màu
-            new Tier { Hem = 1.45f, Slit = 0.15f, Flare = 0.24f, Sleeve = 2.02f, Cuff = 0.075f, Glow = 0.7f, PantsEase = 0.016f,
-                Robe = "#3e4658", Trim = "#c9ccd2", Belt = "#3a3027", Pants = "#23252b", Low = "#2b2622", Inner = "#d9dade" },
-            new Tier { Hem = 1.6f, Slit = 0.15f, Flare = 0.26f, Sleeve = 2.05f, Cuff = 0.085f, Glow = 0.85f, PantsEase = 0.016f,
-                Robe = "#cfd2d8", Trim = "#4b5568", Belt = "#2f323a", Pants = "#2a2d35", Low = "#2a2d35", Inner = "#e6e4de" },
+            // 2: lãng khách: áo trong xám nhạt, áo ngoài chàm sẫm tay loe tới giữa cẳng tay, khăn quàng, giáp tay da, linh hạch nhỏ
+            new Tier { Hem = 1.3f, Slit = 0.15f, Flare = 0.22f, Sleeve = 1.62f, Cuff = 0.094f, Glow = 0.75f, PantsEase = 0.016f,
+                Robe = "#c3c6cc", Trim = "#8e96a3", Belt = "#4a3a2c", Pants = "#23252b", Low = "#2b2622", Inner = "#d9dade",
+                Coat = "#353d52", CoatTrim = "#66718c", CoatHem = 1.55f, Scarf = "#4f6079", Bracer = "#3a2e26", Core = 0.024f },
+            // 3: võ giả: áo trong chàm, áo ngoài xám bạc tay rộng loe tới cổ tay, giáp vai bạc ám, mạch dọc đường may
+            new Tier { Hem = 1.45f, Slit = 0.15f, Flare = 0.26f, Sleeve = 2.0f, Cuff = 0.118f, Glow = 0.9f, PantsEase = 0.016f,
+                Robe = "#2f3a52", Trim = "#8090ab", Belt = "#2c2f37", Pants = "#262932", Low = "#22252c", Inner = "#e6e4de",
+                Coat = "#c8ccd3", CoatTrim = "#3c4760", CoatHem = 1.72f, Bracer = "#2e2f36", Pauldron = "#8d939c", Core = 0.03f, Seams = true },
+            // 4, 5: giữ chỗ, mới đổi độ dài và màu
             new Tier { Hem = 1.7f, Slit = 0.15f, Flare = 0.26f, Sleeve = 2.02f, Cuff = 0.07f, Glow = 1f, PantsEase = 0.016f,
                 Robe = "#2e3a55", Trim = "#9aa6bd", Belt = "#262a33", Pants = "#1f232c", Low = "#1f232c", Inner = "#cfd6e2" },
             new Tier { Hem = 1.9f, Slit = 0.15f, Flare = 0.32f, Sleeve = 2.1f, Cuff = 0.1f, Glow = 1.2f, PantsEase = 0.016f,
@@ -358,6 +372,67 @@ namespace LacKiem.Runtime
                 }
         }
 
+        /// <summary>Cột của mảnh vải: E 0 chia đều giữa hai mép, 1 lệch V radian từ mép A, 2 từ mép B; Kind 0 vải, 1 viền, 2 đường mạch</summary>
+        struct PCol { public float V; public byte E, Kind; public float GlowY; }
+        readonly List<PCol> pcols = new List<PCol>();
+
+        /// <summary>
+        /// Mảnh vải theo các hàng rows (độ cao) và góc từ thA(h) tới thB(h) (tăng dần). Mép eA, eB: 0 không, 1 dải viền màu trim
+        /// có linh mạch gEdge, 2 đường mạch màu vải sáng gSeam (hẹp hơn). Hàng viền (Kind 1) sáng gRow. Mạch dọc lấy x theo độ cao.
+        /// </summary>
+        void Panel(Func<float, float> thA, Func<float, float> thB, byte eA, byte eB, float bA, Func<float, float, Vector3> pos,
+            Action<float, float> weight, Color32 body, Color32 trim, float gRow, float gEdge, float gSeam, float hRef, float xs)
+        {
+            const float e = 0.004f;
+            float wA = eA == 2 ? bA * 0.5f : bA, wB = eB == 2 ? bA * 0.5f : bA;
+            float hm = rows[rows.Count / 2].H;
+            int nMid = Mathf.Max(2, Mathf.CeilToInt((thB(hm) - thA(hm)) / (2 * Mathf.PI / NT)));
+            pcols.Clear();
+            if (eA > 0) { pcols.Add(new PCol { V = 0, E = 1, Kind = eA, GlowY = 1 }); pcols.Add(new PCol { V = wA, E = 1, Kind = eA, GlowY = 0 }); }
+            for (int i = 0; i <= nMid; i++) pcols.Add(new PCol { V = i / (float)nMid });
+            if (eB > 0) { pcols.Add(new PCol { V = wB, E = 2, Kind = eB, GlowY = 0 }); pcols.Add(new PCol { V = 0, E = 2, Kind = eB, GlowY = 1 }); }
+            int st = V.Count;
+            foreach (var row in rows)
+            {
+                float a = thA(row.H), b = thB(row.H);
+                float a1 = a + (eA > 0 ? wA + e : 0), b1 = Mathf.Max(a1, b - (eB > 0 ? wB + e : 0));
+                foreach (var c in pcols)
+                {
+                    float th = c.E == 1 ? a + c.V : c.E == 2 ? b - c.V : Mathf.Lerp(a1, b1, c.V);
+                    weight(row.H, th);
+                    var g = Vector4.zero;
+                    if (row.Kind == 1) g = new Vector4(th * 2.3f, row.GlowV, gRow, 0);
+                    else if (c.Kind > 0) g = new Vector4((hRef - row.H) * xs, c.GlowY, c.Kind == 1 ? gEdge : gSeam, 0);
+                    Vert(pos(row.H, th), row.Kind == 1 || c.Kind == 1 ? trim : body, g);
+                }
+            }
+            Grid(st, rows.Count, pcols.Count, false);
+        }
+
+        /// <summary>Bát diện mặt phẳng (mỗi mặt ba đỉnh riêng nên pháp tuyến phẳng), dùng trọng số đang đặt</summary>
+        void Octa(Vector3 c, Vector3 ay, Vector3 ax, Vector3 az, Color32 col, Vector4 g)
+        {
+            for (int f = 0; f < 8; f++)
+            {
+                var py = c + ((f & 4) == 0 ? ay : -ay); var px = c + ((f & 1) == 0 ? ax : -ax); var pz = c + ((f & 2) == 0 ? az : -az);
+                // mặt trước là mặt có Cross(p1 - p0, p2 - p0) hướng ra ngoài
+                bool flip = Vector3.Dot(Vector3.Cross(px - py, pz - py), (py + px + pz) / 3 - c) < 0;
+                int i0 = Vert(py, col, g), i1 = Vert(flip ? pz : px, col, g), i2 = Vert(flip ? px : pz, col, g);
+                T.Add(i0); T.Add(i1); T.Add(i2);
+            }
+        }
+
+        /// <summary>Các hàng của vòm giáp vai: k phần góc phủ, kind 0 kim loại, 1 viền mép, 2 rãnh linh mạch; gv tọa độ ngang dải; rs bán kính</summary>
+        static readonly (float k, byte kind, float gv, float rs)[] PAULDRON =
+        {
+            (0, 0, 0, 1), (0.14f, 0, 0, 1), (0.28f, 0, 0, 1), (0.42f, 0, 0, 1), (0.55f, 0, 0, 1),
+            (0.56f, 2, 0, 0.975f), (0.64f, 2, 1, 0.975f),
+            (0.645f, 0, 0, 1.05f), (0.76f, 0, 0, 1.05f), (0.88f, 0, 0, 1.05f), (0.925f, 0, 0, 1.05f),
+            (0.93f, 1, 0, 1.05f), (1, 1, 1, 1.03f),
+        };
+
+        static Color32 Dark(Color32 c, float k) => new Color32((byte)(c.r * k), (byte)(c.g * k), (byte)(c.b * k), 255);
+
         static Color32 Col(string hex) { var c = Iso.Hex(hex).linear; return new Color32((byte)(c.r * 255 + 0.5f), (byte)(c.g * 255 + 0.5f), (byte)(c.b * 255 + 0.5f), 255); }
         static float Smooth(float a, float b, float x) { float t = Mathf.Clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); }
 
@@ -376,6 +451,11 @@ namespace LacKiem.Runtime
             float hWaist = Mathf.Lerp(hHips, hSpine, 0.6f);
             float hem = LegH(tp.Hem), hSlit = LegH(tp.Slit);
             float legMargin = tp.PantsEase * H0 + 0.022f * H0;
+            // Áo ngoài: tay áo, cửa tay theo màu áo ngoài; viền áo trong sáng nhẹ hơn; lò xo vạt theo lớp dài nhất
+            bool coat = tp.Coat != null;
+            Color32 coatC = coat ? Col(tp.Coat) : robe, coatT = coat ? Col(tp.CoatTrim) : trim;
+            float coatOff = coat ? 0.009f * H0 : 0, gIn = coat ? glow * 0.5f : glow;
+            float hemC = coat ? LegH(tp.CoatHem) : hem, hemS = Mathf.Min(hem, hemC);
 
             // ---- Thân trên: ống kín, cổ chữ V lệch phải (vạt trái đè vạt phải) ----
             float hTop = hNeck - 0.012f * H0, hV = hNeck - 0.34f * (hNeck - hSpine) - (tier == 0 ? 0 : 0.02f * H0);
@@ -399,8 +479,8 @@ namespace LacKiem.Runtime
                     float th = -Mathf.PI + 2 * Mathf.PI * c / NT, top = TopH(th);
                     float h; Color32 col = robe; Vector4 g = new Vector4(0, 0, 0, 0);
                     float arc = th * 0.2f * H0 / (4 * band);
-                    if (ri == 0) { h = top; col = trim; g = new Vector4(arc, 1, glow, 0); }
-                    else if (ri == 1) { h = top - band; col = trim; g = new Vector4(arc, 0, glow, 0); }
+                    if (ri == 0) { h = top; col = trim; g = new Vector4(arc, 1, gIn, 0); }
+                    else if (ri == 1) { h = top - band; col = trim; g = new Vector4(arc, 0, gIn, 0); }
                     else { float k = (ri - 2) / (float)nu; h = Mathf.Lerp(top - band - eps, hWaist - 0.01f * H0, k); }
                     TorsoW(h, th);
                     Vert(TorsoP(h, th, 0), col, g);
@@ -425,12 +505,12 @@ namespace LacKiem.Runtime
                 return Mathf.Max(cone, meas);
             }
             Vector3 SkirtP(float h, float th, float extra) => Axis(h) + (right * Mathf.Sin(th) + fwd * Mathf.Cos(th)) * (SkirtR(h, th) + extra);
-            bool chains = hem < hSlit - 0.05f * H0;
+            bool chains = hemS < hSlit - 0.05f * H0;
             if (chains)
                 for (int k = 0; k < 4; k++)
                 {
                     float th = chainTh[k];
-                    var j0 = SkirtP(hSlit, th, 0); var j1 = SkirtP(Mathf.Lerp(hSlit, hem, 0.5f), th, 0); var tail = SkirtP(hem, th, 0);
+                    var j0 = SkirtP(hSlit, th, 0); var j1 = SkirtP(Mathf.Lerp(hSlit, hemS, 0.5f), th, 0); var tail = SkirtP(hemS, th, 0);
                     var s0b = AddSpring(HumanBodyBones.Hips, -1, j0, j1, 0.16f, 0.22f, 0.25f, 50, 0.012f * H0, false);
                     var s1b = AddSpring(HumanBodyBones.LastBone, s0b, j1, tail, 0.12f, 0.2f, 0.3f, 60, 0.014f * H0, false);
                     springIx[k, 0] = springs[s0b].BoneIndex; springIx[k, 1] = springs[s1b].BoneIndex;
@@ -438,7 +518,7 @@ namespace LacKiem.Runtime
             void SkirtW(float h, float th, bool front)
             {
                 WClear();
-                float s = (hSlit - h) / Mathf.Max(1e-4f, hSlit - hem);
+                float s = (hSlit - h) / Mathf.Max(1e-4f, hSlit - hemS);
                 float b = chains ? Smooth(0, 0.3f, s) : 0;
                 // trên chỗ xẻ: theo hông, ít theo đùi
                 float side = Mathf.Sin(th);
@@ -452,7 +532,8 @@ namespace LacKiem.Runtime
                 WAdd(springIx[cl, 0], b * (1 - lr) * (1 - j1)); WAdd(springIx[cl, 1], b * (1 - lr) * j1);
                 WAdd(springIx[cr, 0], b * lr * (1 - j1)); WAdd(springIx[cr, 1], b * lr * j1);
             }
-            for (int panel = 0; panel < 2; panel++)
+            // có áo ngoài thì vạt sau áo trong bị che hết, bỏ
+            for (int panel = 0; panel < (coat ? 1 : 2); panel++)
             {
                 bool front = panel == 0; int cols = NT / 2 + 1; rows.Clear();
                 int nl = Mathf.Max(4, Mathf.CeilToInt((hWaist - hem) / (0.035f * H0)));
@@ -469,7 +550,7 @@ namespace LacKiem.Runtime
                         float th = front ? Mathf.Lerp(-Mathf.PI / 2 + gap, Mathf.PI / 2 - gap, f) : Mathf.Lerp(Mathf.PI / 2 + gap, 3 * Mathf.PI / 2 - gap, f);
                         if (th > Mathf.PI) th -= 2 * Mathf.PI;
                         SkirtW(row.H, th, front);
-                        var g = row.Kind == 1 ? new Vector4(f * (cols - 1) * 0.5f, row.GlowV, glow, 0) : Vector4.zero;
+                        var g = row.Kind == 1 ? new Vector4(f * (cols - 1) * 0.5f, row.GlowV, gIn, 0) : Vector4.zero;
                         Vert(SkirtP(row.H, th, 0), row.Kind == 1 ? trim : robe, g);
                     }
                 }
@@ -484,7 +565,7 @@ namespace LacKiem.Runtime
                     {
                         float th = -Mathf.PI + 2 * Mathf.PI * c / NT;
                         float h = hWaist + bw * (1 - ri);
-                        float r = Mathf.Max(BodyR(hWaist + bw, th) + margin, SkirtR(hWaist - bw, th)) + 0.008f * H0 + (ri == 1 ? 0.004f * H0 : 0);
+                        float r = Mathf.Max(BodyR(hWaist + bw, th) + margin, SkirtR(hWaist - bw, th)) + 0.008f * H0 + coatOff + (ri == 1 ? 0.004f * H0 : 0);
                         TorsoW(h, th);
                         Vert(Axis(h) + (right * Mathf.Sin(th) + fwd * Mathf.Cos(th)) * r, belt, Vector4.zero);
                     }
@@ -501,11 +582,111 @@ namespace LacKiem.Runtime
                         {
                             float th = th0 + (c == 0 ? -0.06f : 0.06f);
                             SkirtW(h, th, true);
-                            Vert(SkirtP(Mathf.Max(h, hem), th, 0.01f * H0) + up * (h < hem ? h - hem : 0), belt, Vector4.zero);
+                            Vert(SkirtP(Mathf.Max(h, hem), th, 0.01f * H0 + coatOff) + up * (h < hem ? h - hem : 0), belt, Vector4.zero);
                         }
                     }
                     Grid(st2, n2 + 1, 2, false);
                 }
+            }
+
+            // ---- Áo ngoài (bậc 2, 3): mở vạt chữ V tới đai, dài hơn áo trong, mép vạt có linh mạch; Seams thêm mạch dọc đường may ----
+            if (coat)
+            {
+                float hTopC = hTop + 0.004f * H0, gW = 0.3f, gTop = 0.95f, q = Mathf.PI / 2, xs = 1 / (4 * band);
+                float bA = Mathf.Min(0.25f, 0.8f * band / Mathf.Max(1e-4f, BodyR(hWaist, q) + margin));
+                float gS = tp.Seams ? glow : 0; byte seam = (byte)(tp.Seams ? 2 : 0);
+                float Lapel(float h) => gW + (gTop - gW) * Mathf.Pow(Mathf.Clamp01((h - hWaist) / Mathf.Max(1e-4f, hTopC - hWaist)), 1.6f);
+                Func<float, float, Vector3> tpos = (h, th) => TorsoP(h, th, coatOff);
+                Action<float, float> tw = TorsoW;
+                rows.Clear();
+                rows.Add(new Row { H = hTopC, Kind = 1, GlowV = 1 });
+                rows.Add(new Row { H = hTopC - band, Kind = 1, GlowV = 0 });
+                for (int i = 0; i <= 9; i++) rows.Add(new Row { H = Mathf.Lerp(hTopC - band - eps, hWaist - 0.01f * H0, i / 9f) });
+                if (!tp.Seams) Panel(h => Lapel(h), h => 4 * q - Lapel(h), 1, 1, bA, tpos, tw, coatC, coatT, glow, glow, gS, hTopC, xs);
+                else
+                {
+                    Panel(h => Lapel(h), h => q, 1, 2, bA, tpos, tw, coatC, coatT, glow, glow, gS, hTopC, xs);
+                    Panel(h => q, h => 2 * q, 2, 2, bA, tpos, tw, coatC, coatT, glow, glow, gS, hTopC, xs);
+                    Panel(h => 2 * q, h => 3 * q, 2, 2, bA, tpos, tw, coatC, coatT, glow, glow, gS, hTopC, xs);
+                    Panel(h => 3 * q, h => 4 * q - Lapel(h), 2, 1, bA, tpos, tw, coatC, coatT, glow, glow, gS, hTopC, xs);
+                }
+                // vạt dưới: hai vạt trước (mép trước có viền), vạt sau; xẻ tà hai bên như áo trong
+                rows.Clear();
+                int nl = Mathf.Max(5, Mathf.CeilToInt((hWaist - hemC) / (0.035f * H0)));
+                for (int i = 0; i <= nl; i++) rows.Add(new Row { H = Mathf.Lerp(hWaist + 0.02f * H0, hemC + band + eps, i / (float)nl) });
+                rows.Add(new Row { H = hemC + band, Kind = 1, GlowV = 0 });
+                rows.Add(new Row { H = hemC, Kind = 1, GlowV = 1 });
+                float Gap(float h) => 0.13f * Smooth(hSlit, hSlit - 0.08f * H0, h);
+                float Front(float h) => gW + 0.12f * Mathf.Clamp01((hWaist - h) / Mathf.Max(1e-4f, hWaist - hemC));
+                Func<float, float, Vector3> spos = (h, th) => SkirtP(h, th, coatOff);
+                Action<float, float> fw = (h, th) => SkirtW(h, th, true), kw = (h, th) => SkirtW(h, th, false);
+                Panel(h => -q + Gap(h), h => -Front(h), seam, 1, bA, spos, fw, coatC, coatT, glow, glow, gS, hTopC, xs);
+                Panel(h => Front(h), h => q - Gap(h), 1, seam, bA, spos, fw, coatC, coatT, glow, glow, gS, hTopC, xs);
+                if (!tp.Seams) Panel(h => q + Gap(h), h => 3 * q - Gap(h), 0, 0, bA, spos, kw, coatC, coatT, glow, glow, gS, hTopC, xs);
+                else
+                {
+                    Panel(h => q + Gap(h), h => 2 * q, seam, 2, bA, spos, kw, coatC, coatT, glow, glow, gS, hTopC, xs);
+                    Panel(h => 2 * q, h => 3 * q - Gap(h), 2, seam, bA, spos, kw, coatC, coatT, glow, glow, gS, hTopC, xs);
+                }
+            }
+
+            // ---- Linh hạch: bát diện trước đai, sáng màu phái (UV1 y = 0,86 là vệt sáng đặc của Circuit) ----
+            if (tp.Core > 0)
+            {
+                float bwl = 0.035f * H0, sy = tp.Core * H0, sx = sy * 0.58f, sz = sy * 0.42f;
+                float rB = Mathf.Max(BodyR(hWaist + bwl, 0) + margin, SkirtR(hWaist - bwl, 0)) + 0.012f * H0 + coatOff;
+                TorsoW(hWaist, 0);
+                Octa(Axis(hWaist) + fwd * (rB + sz * 0.9f), up * sy, right * sx, fwd * sz, Col("#d6e4ee"), new Vector4(0, 0.86f, 1, 0));
+            }
+
+            // ---- Khăn quàng: vòng quấn cổ và một đầu buông sau lưng bên trái, ba xương lò xo ----
+            if (tp.Scarf != null)
+            {
+                Color32 sc = Col(tp.Scarf), scD = Dark(sc, 0.75f);
+                float hS0 = hNeck + 0.012f * H0, hS1 = hNeck - 0.075f * H0;
+                int st = V.Count, nr = 7;
+                for (int ri = 0; ri < nr; ri++)
+                {
+                    float k = ri / (float)(nr - 1), h = Mathf.Lerp(hS0, hS1, k);
+                    for (int c = 0; c < NT; c++)
+                    {
+                        float th = -Mathf.PI + 2 * Mathf.PI * c / NT;
+                        // ôm cổ ở mép trên, phồng giữa, gợn nếp quấn theo góc
+                        float r = BodyR(Mathf.Min(h, hTop), th) * Mathf.Lerp(0.8f, 1, Smooth(0, 0.35f, k)) + margin + coatOff
+                            + 0.006f * H0 + 0.022f * H0 * Mathf.Sin(Mathf.PI * k) + 0.004f * H0 * Mathf.Sin(th * 3 + k * 4);
+                        TorsoW(h, th);
+                        Vert(Axis(h) + (right * Mathf.Sin(th) + fwd * Mathf.Cos(th)) * r, sc, Vector4.zero);
+                    }
+                }
+                Grid(st, nr, NT, true);
+                float th0 = Mathf.PI + 0.35f, L = 0.42f * H0, hT0 = hNeck - 0.03f * H0;
+                float wA = 0.038f * H0 / Mathf.Max(1e-4f, BodyR(hT0 - L * 0.5f, th0) + margin);
+                Vector3 TailP(float u, float dth, float bulge)
+                {
+                    float h = hT0 - L * u, th = th0 + dth;
+                    float r = Mathf.Max(BodyR(h, th) + margin, h < hWaist + 0.05f * H0 ? SkirtR(h, th) : 0) + coatOff + 0.02f * H0 + bulge;
+                    return Axis(h) + (right * Mathf.Sin(th) + fwd * Mathf.Cos(th)) * r;
+                }
+                var pc = rest.ContainsKey(HumanBodyBones.UpperChest) ? HumanBodyBones.UpperChest : rest.ContainsKey(HumanBodyBones.Chest) ? HumanBodyBones.Chest : HumanBodyBones.Spine;
+                int k0 = AddSpring(pc, -1, TailP(0.12f, 0, 0), TailP(0.45f, 0, 0), 0.1f, 0.2f, 0.35f, 40, 0.012f * H0, false);
+                int k1 = AddSpring(HumanBodyBones.LastBone, k0, TailP(0.45f, 0, 0), TailP(0.75f, 0, 0), 0.09f, 0.2f, 0.4f, 45, 0.012f * H0, false);
+                int k2 = AddSpring(HumanBodyBones.LastBone, k1, TailP(0.75f, 0, 0), TailP(1, 0, 0), 0.08f, 0.2f, 0.45f, 50, 0.012f * H0, false);
+                int b0 = springs[k0].BoneIndex, b1 = springs[k1].BoneIndex, b2 = springs[k2].BoneIndex;
+                st = V.Count; int n = 14;
+                for (int ri = 0; ri <= n; ri++)
+                {
+                    float u = ri / (float)n, w = wA * Mathf.Lerp(1, 0.8f, u);
+                    for (int c = 0; c < 3; c++)
+                    {
+                        float dth = (c - 1) * w;
+                        TorsoW(hT0 - L * u, th0 + dth);
+                        float b = Smooth(0.04f, 0.16f, u), s1 = Smooth(0.38f, 0.52f, u), s2 = Smooth(0.68f, 0.82f, u);
+                        for (int j = 0; j < wn; j++) ww[j] *= 1 - b;
+                        WAdd(b0, b * (1 - s1)); WAdd(b1, b * s1 * (1 - s2)); WAdd(b2, b * s2);
+                        Vert(TailP(u, dth, c == 1 ? 0.005f * H0 : 0), u > 0.93f ? scD : sc, Vector4.zero);
+                    }
+                }
+                Grid(st, n + 1, 3, false);
             }
 
             // ---- Tay áo ----
@@ -554,10 +735,79 @@ namespace LacKiem.Runtime
                         WAdd(bL, (1 - wS) * wLow * (1 - wSp));
                         if (sp >= 0) WAdd(springs[sp].BoneIndex, (1 - wS) * wLow * wSp);
                         var g = row.Kind == 1 ? new Vector4(c * 0.5f, row.GlowV, glow, 0) : Vector4.zero;
-                        Vert(ctr + (refv * Mathf.Cos(ph) + sv * Mathf.Sin(ph)) * R, row.Kind == 1 ? trim : robe, g);
+                        Vert(ctr + (refv * Mathf.Cos(ph) + sv * Mathf.Sin(ph)) * R, row.Kind == 1 ? coatT : coatC, g);
                     }
                 }
                 Grid(st, rows.Count, NP, true);
+            }
+
+            // ---- Giáp tay da: ống ôm cẳng tay, loe nhẹ ở đầu khuỷu, một vòng linh mạch giữa ----
+            if (tp.Bracer != null)
+            {
+                Color32 lc = Col(tp.Bracer), lt = Dark(lc, 0.7f);
+                for (int side = 0; side < 2; side++)
+                {
+                    bool left = side == 0;
+                    var bL = left ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm;
+                    Vector3 a1 = P(bL), a2 = P(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+                    var d = (a2 - a1).normalized; float len = (a2 - a1).magnitude;
+                    var refv = fwd - d * Vector3.Dot(fwd, d); refv.Normalize(); var sv = Vector3.Cross(refv, d);
+                    float t0 = 0.28f, t1 = 0.94f, tm = 0.62f, e = 0.01f, bt = Mathf.Min(0.12f, 0.7f * band / Mathf.Max(1e-4f, len));
+                    rows.Clear();
+                    rows.Add(new Row { H = t0, Kind = 1 }); rows.Add(new Row { H = t0 + bt, Kind = 1 }); rows.Add(new Row { H = t0 + bt + e });
+                    rows.Add(new Row { H = tm - bt * 0.5f - e }); rows.Add(new Row { H = tm - bt * 0.5f, Kind = 2, GlowV = 0 });
+                    rows.Add(new Row { H = tm + bt * 0.5f, Kind = 2, GlowV = 1 }); rows.Add(new Row { H = tm + bt * 0.5f + e });
+                    rows.Add(new Row { H = t1 - bt - e }); rows.Add(new Row { H = t1 - bt, Kind = 1 }); rows.Add(new Row { H = t1, Kind = 1 });
+                    int st = V.Count;
+                    WClear(); WAdd(bL, 1);
+                    foreach (var row in rows)
+                    {
+                        float t = row.H, R = LimbR(armR, 1 + t) + 0.011f * H0 + 0.006f * H0 * Smooth(t0 + 0.15f, t0, t);
+                        for (int c = 0; c < NP; c++)
+                        {
+                            float ph = 2 * Mathf.PI * c / NP;
+                            var g = row.Kind == 2 ? new Vector4(c * 0.5f, row.GlowV, glow, 0) : Vector4.zero;
+                            Vert(a1 + d * (len * t) + (refv * Mathf.Cos(ph) + sv * Mathf.Sin(ph)) * R, row.Kind == 1 ? lt : lc, g);
+                        }
+                    }
+                    Grid(st, rows.Count, NP, true);
+                }
+            }
+
+            // ---- Giáp vai: vòm kim loại ôm vai, hai lớp chồng nhau, rãnh linh mạch giữa hai lớp và viền mép sáng ----
+            if (tp.Pauldron != null)
+            {
+                Color32 mc = Col(tp.Pauldron), mt = Dark(mc, 0.55f);
+                const int NS = 24;
+                for (int side = 0; side < 2; side++)
+                {
+                    bool left = side == 0;
+                    var bU = left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm;
+                    var bS = left ? HumanBodyBones.LeftShoulder : HumanBodyBones.RightShoulder;
+                    if (!rest.ContainsKey(bS)) bS = HumanBodyBones.UpperChest;
+                    var sideV = left ? -right : right;
+                    var c0 = P(bU) + up * (0.004f * H0);
+                    float R = LimbR(armR, 0.08f) + margin + 0.034f * H0;
+                    var ax = (up * 0.78f + sideV * 0.62f).normalized;
+                    var e1 = (sideV - ax * Vector3.Dot(sideV, ax)).normalized; // ra ngoài, xuống cánh tay
+                    var e2 = Vector3.Cross(ax, e1);                             // để mặt ngoài là mặt trước
+                    int st = V.Count;
+                    foreach (var pr in PAULDRON)
+                        for (int c = 0; c < NS; c++)
+                        {
+                            float ps = 2 * Mathf.PI * c / NS, cp = Mathf.Cos(ps);
+                            // phía ngoài vai phủ sâu xuống cánh tay, phía cổ ngắn
+                            float tmax = Mathf.Lerp(40, 92, 0.5f + 0.5f * cp) * Mathf.Deg2Rad, tt = tmax * pr.k;
+                            var dir = ax * Mathf.Cos(tt) + (e1 * cp + e2 * Mathf.Sin(ps)) * Mathf.Sin(tt);
+                            float o = Vector3.Dot(dir, e1);
+                            var p = c0 + (dir + e1 * (0.18f * Mathf.Max(0, o))) * (R * pr.rs);
+                            float wArm = 0.3f + 0.45f * Smooth(-0.2f, 0.9f, o);
+                            WClear(); WAdd(bU, wArm); WAdd(bS, 1 - wArm);
+                            var g = pr.kind > 0 ? new Vector4(c * 0.5f, pr.gv, pr.kind == 2 ? glow : glow * 0.6f, 0) : Vector4.zero;
+                            Vert(p, pr.kind > 0 ? mt : mc, g);
+                        }
+                    Grid(st, PAULDRON.Length, NS, true);
+                }
             }
 
             // ---- Quần túm ống ----
@@ -712,12 +962,13 @@ namespace LacKiem.Runtime
             if (!ReferenceEquals(l, look))
             {
                 look = l;
-                int tier = (int)(l?.Gear?.Armor != null && l.Gear.Armor.Length > 0 ? l.Gear.Armor[0] : 0);
-                if (tier != TierNow) Build(tier);
+                lookTier = Mathf.Clamp((int)(l?.Gear?.Armor != null && l.Gear.Armor.Length > 0 ? l.Gear.Armor[0] : 0), 0, TIERS.Length - 1);
             }
+            int want = ForceTier >= 0 ? Mathf.Min(ForceTier, TIERS.Length - 1) : lookTier;
+            if (want != TierNow) Build(want);
             if (sect != this.sect) { this.sect = sect; ApplyGlow(); }
         }
-        float shrinkScale = -1;
+        float shrinkScale = -1; int lookTier;
 
         /* ---------- Xương lò xo ---------- */
 
@@ -779,5 +1030,39 @@ namespace LacKiem.Runtime
             foreach (var t in extra) if (t != null) Destroy(t.gameObject);
             foreach (var o in owned) if (o != null) Destroy(o);
         }
+
+        /* ---------- NPC, quái hình người (Crowd3D): bậc cố định, màu riêng ---------- */
+
+        int tintTier = -1; Color tintRobe, tintTrim; Color32[] tintBuf;
+
+        /// <summary>
+        /// Thay Sync cho NPC, quái: dựng bậc tier (chỉ khi đổi), nhuộm màu thân áo thành robe, viền thành trim (thay đúng màu Robe, Trim
+        /// của bậc trên lưới áo, giữ đai, quần), linh mạch màu glow nhân glowK. Gọi mỗi khung được (rẻ khi không đổi gì).
+        /// </summary>
+        public void SyncTint(int tier, Color robe, Color trim, Color glow, float glowK)
+        {
+            float s = model.lossyScale.x;
+            if (Mathf.Abs(s - shrinkScale) > 1e-5f)
+            {
+                shrinkScale = s;
+                foreach (var m in bodyMats) if (m != null && m.HasProperty("_Shrink")) m.SetFloat("_Shrink", 0.014f * H0 * s);
+            }
+            tier = Mathf.Clamp(tier, 0, TIERS.Length - 1);
+            bool rebuilt = false;
+            if (tier != TierNow) { Build(tier); rebuilt = true; look = null; }
+            if (rebuilt || tier != tintTier || robe != tintRobe || trim != tintTrim)
+            {
+                tintTier = tier; tintRobe = robe; tintTrim = trim;
+                var tp = TIERS[tier];
+                Color32 r0 = Col(tp.Robe), t0 = Col(tp.Trim), r1 = Lin(robe), t1 = Lin(trim);
+                if (tintBuf == null || tintBuf.Length != C.Count) tintBuf = new Color32[C.Count];
+                for (int i = 0; i < C.Count; i++) { var c = C[i]; tintBuf[i] = Same(c, r0) ? r1 : Same(c, t0) ? t1 : c; }
+                if (mesh != null && mesh.vertexCount == tintBuf.Length) mesh.colors32 = tintBuf;
+                Mat.SetColor("_GlowColor", glow); Mat.SetFloat("_Glow", tp.Glow * glowK * 2.2f);
+            }
+        }
+
+        static bool Same(Color32 a, Color32 b) => a.r == b.r && a.g == b.g && a.b == b.b;
+        static Color32 Lin(Color c) { var l = c.linear; return new Color32((byte)(l.r * 255 + 0.5f), (byte)(l.g * 255 + 0.5f), (byte)(l.b * 255 + 0.5f), 255); }
     }
 }

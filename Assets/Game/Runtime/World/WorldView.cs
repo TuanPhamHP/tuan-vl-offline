@@ -72,6 +72,15 @@ namespace LacKiem.Runtime
         FlyingWeapon weapon;
         /// <summary>Người chơi đang hiện bằng model 3D (để đặt nhãn tên, thanh máu cao hơn đầu)</summary>
         public bool HeroIs3D => hero != null;
+        /// <summary>Cờ tắt nhanh: false thì NPC trong trấn (Npc3D), quái hình người (Mob3D) về chấm tròn; đổi lúc chạy cũng được</summary>
+        public static bool Npc3D = true, Mob3D = true;
+        /// <summary>NPC, quái hình người 3D; null khi không có bộ tài nguyên</summary>
+        Crowd3D crowd;
+
+        /// <summary>Độ cao đặt nhãn tên, thanh máu của quái (đơn vị Unity trên mặt đất): theo model 3D nếu đang hiện, không thì theo chấm tròn</summary>
+        public float MobHeadZ(Actor m) => crowd != null && crowd.MobHead(m.Id, out var z) ? z : 0.9f * SizeOf(m) + 0.08f;
+        /// <summary>Độ cao đặt nhãn tên NPC, như MobHeadZ</summary>
+        public float NpcHeadZ(NpcDef q) => crowd != null && crowd.NpcHead(q.Id, out var z) ? z : 0.95f * (float)(q.Look?.Scale ?? 1) + 0.08f;
 
         public void Bind(App a)
         {
@@ -83,6 +92,7 @@ namespace LacKiem.Runtime
             dots = new Pool(dyn, Shapes.Dot); rings = new Pool(dyn, Shapes.Ring);
             hero = Hero3D.Create(transform);
             weapon = hero != null ? FlyingWeapon.Create(transform, hero) : null;
+            crowd = Crowd3D.Create(transform);
             Build(a.G);
         }
 
@@ -116,6 +126,7 @@ namespace LacKiem.Runtime
             mapRoot = new GameObject("Map").transform; mapRoot.SetParent(transform, false);
             foreach (var kv in actors) Destroy(kv.Value.T.gameObject);
             actors.Clear(); npcs.Clear(); blds.Clear();
+            crowd?.ReleaseAll();
             var m = g.Map; int n = (int)m.N;
             THEMES.TryGetValue(m.Def.Theme ?? "", out var th); th ??= THEMES["bamboo"];
             Cam.backgroundColor = th.Fog;
@@ -333,6 +344,7 @@ namespace LacKiem.Runtime
             Cam.orthographicSize = Mathf.Lerp(Cam.orthographicSize, ZOOMS[zoomI], 1 - Mathf.Pow(0.001f, dt));
 
             foreach (var kv in actors) kv.Value.Seen = false;
+            crowd?.Begin(Cam, Time.unscaledDeltaTime);
             Actor(p, al, PLAYER, Iso.Hex(p.Look?.Aura ?? "#ffe6c8"));
             foreach (var m in g.Mobs)
             {
@@ -344,6 +356,18 @@ namespace LacKiem.Runtime
             gone.Clear();
             foreach (var kv in actors) if (!kv.Value.Seen) gone.Add(kv.Key);
             foreach (var id in gone) { Destroy(actors[id].T.gameObject); actors.Remove(id); }
+            // NPC trong trấn: model 3D thì ẩn thân, đầu chấm tròn, giữ bóng
+            if (g.Town)
+            {
+                string talk = app.Hud != null ? app.Hud.NpcId : null;
+                for (int i = 0; i < npcs.Count && i < World.NPCS.Count; i++)
+                {
+                    var q = World.NPCS[i]; var av = npcs[i];
+                    bool m3 = crowd != null && Npc3D && crowd.Npc(q, pp, talk == q.Id);
+                    if (av.Body.enabled == m3) { av.Body.enabled = !m3; av.Head.enabled = !m3; }
+                }
+            }
+            crowd?.End();
 
             dots.Begin(); rings.Begin();
             // Vùng chiêu: vòng tròn trên đất
@@ -414,6 +438,9 @@ namespace LacKiem.Runtime
                 if (weapon != null) weapon.Draw(app.G, a, pos, al, Time.unscaledDeltaTime);
                 return;
             }
+            // Quái hình người là model 3D: giữ bóng tròn, ẩn thân và đầu chấm tròn
+            if (crowd != null && Mob3D && a.Kind == "mob" && crowd.Mob(a, pos)) { av.Body.enabled = false; av.Head.enabled = false; return; }
+            if (!av.Body.enabled) av.Body.enabled = true;
             bool flash = (a.Flash ?? 0) > 0;
             var bc = flash ? Color.Lerp(body, Color.white, 0.7f) : body; if (dead) bc.a = 0.45f;
             av.Body.color = bc; av.Head.color = head;

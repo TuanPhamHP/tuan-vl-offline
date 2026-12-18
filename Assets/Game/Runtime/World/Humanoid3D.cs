@@ -1,0 +1,439 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
+using UnityEngine.Rendering;
+
+namespace LacKiem.Runtime
+{
+    /// <summary>
+    /// Một người 3D dựng từ bộ tài nguyên <see cref="HeroKit"/> (thân Quaternius, tóc, lông mày, áo hanfu), dùng chung cho người chơi
+    /// (<see cref="Hero3D"/>), NPC và quái hình người (<see cref="Crowd3D"/>). Giữ một thân, vật liệu toon riêng (texture dùng chung),
+    /// PlayableGraph phát clip theo vai trong <see cref="Hero3D.CLIPS"/>, áo <see cref="Runtime.Hanfu"/>. Không đọc state của Game:
+    /// bên gọi chọn động tác, hướng, màu. Gốc xoay <see cref="Iso.Tilt"/>, z theo <see cref="Iso.Depth"/>, xếp bằng SortingGroup.
+    /// </summary>
+    public sealed class Humanoid3D : MonoBehaviour
+    {
+        /// <summary>Thời gian hòa trộn khi đổi động tác (giây)</summary>
+        const float FADE = 0.15f;
+
+        Transform model;
+        Animator animator;
+        SortingGroup sorting;
+        PlayableGraph graph;
+        AnimationMixerPlayable mixer;
+        readonly List<AnimationClipPlayable> inputs = new List<AnimationClipPlayable>();
+        readonly Dictionary<string, int> roleIndex = new Dictionary<string, int>();
+        readonly Dictionary<string, float> roleLen = new Dictionary<string, float>();
+        float[] weights = new float[0];
+        int cur = -1;
+        readonly List<Material> mats = new List<Material>();
+        readonly List<Material> hairMats = new List<Material>();
+        readonly List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
+        float flashShown = -1, baseScale = 1, sizeNow = -1;
+        /// <summary>Hit-stop: còn giữ tư thế bao lâu (giây thật) và phần thời gian clip nợ lại để bù khi hết giữ</summary>
+        float hold, owed;
+
+        /// <summary>Áo hanfu; null khi tắt Hanfu.Enabled hoặc thân không đo được</summary>
+        public Hanfu Hanfu { get; private set; }
+        /// <summary>Chiều cao 3D của người ở cỡ 1 (đơn vị Unity, trước khi nghiêng)</summary>
+        public float Height3 { get; private set; }
+        /// <summary>Khóa biến thể (kit, tóc) để Crowd3D gom pool</summary>
+        public string Key { get; set; }
+
+        /// <summary>Giữ yên tư thế s giây (hit-stop); đồng hồ sim vẫn chạy, hết giữ thì clip bù phần đã nợ</summary>
+        public void Hold(float s) => hold = Mathf.Max(hold, s);
+        /// <summary>Xương bàn tay phải (binh khí bay bám theo); null khi model chưa Humanoid</summary>
+        public Transform RightHand => animator != null && animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.RightHand) : null;
+        /// <summary>Độ dài clip của vai (giây), 0 là không có clip</summary>
+        public float RoleLen(string r) => roleLen.TryGetValue(r, out var l) ? l : 0;
+
+        /// <summary>
+        /// Dựng người lên GameObject go (thêm component Humanoid3D). hair: tên mảnh tóc giữ lại (Hair_Long, Hair_Buns, Hair_SimpleParted);
+        /// null hoặc kit không có mảnh đó thì giữ mọi mảnh tóc của kit. heightUp: chiều cao trên màn hình ở cỡ 1 (đơn vị đứng).
+        /// who: tên dùng trong cảnh báo. Lỗi thì trả null (bên gọi hủy go).
+        /// </summary>
+        public static Humanoid3D Build(GameObject go, HeroKit kit, string hair, float heightUp, string who)
+        {
+            if (kit == null || kit.Body == null) return null;
+            var h = go.AddComponent<Humanoid3D>();
+            if (h.Init(kit, hair, heightUp, who)) return h;
+            Destroy(h);
+            return null;
+        }
+
+        bool Init(HeroKit kit, string hair, float heightUp, string who)
+        {
+            var shader = Resources.Load<Shader>("LacKiemToon") ?? Shader.Find("LacKiem/Toon");
+            if (shader == null) { Debug.LogWarning($"[LacKiem] Thiếu shader LacKiemToon, {who} giữ chấm tròn."); return false; }
+
+            model = Instantiate(kit.Body, transform, false).transform;
+            model.name = "body";
+            model.localPosition = Vector3.zero; model.localRotation = Quaternion.identity; model.localScale = Vector3.one;
+
+            foreach (var r in model.GetComponentsInChildren<Renderer>(true))
+                if (Array.IndexOf(kit.Hide, r.gameObject.name) >= 0) r.gameObject.SetActive(false);
+
+            var bones = new Dictionary<string, Transform>();
+            foreach (var t in model.GetComponentsInChildren<Transform>(true)) if (!bones.ContainsKey(t.name)) bones[t.name] = t;
+            bool pick = false;
+            if (hair != null) foreach (var part in kit.Parts) if (part != null && part.name == hair) { pick = true; break; }
+            foreach (var part in kit.Parts)
+            {
+                if (part == null) continue;
+                if (pick && part.name.StartsWith("Hair_", StringComparison.Ordinal) && part.name != hair) continue;
+                Attach(part, bones);
+            }
+
+            animator = model.GetComponentInChildren<Animator>();
+
+            // Vật liệu: một bản toon cho mỗi vật liệu gốc, giữ texture màu (hoặc texture thay trong kit)
+            foreach (var r in model.GetComponentsInChildren<Renderer>(false))
+            {
+                HeroKit.Skin skin = null;
+                foreach (var s in kit.Skins) if (s != null && s.Renderer == r.gameObject.name) { skin = s; break; }
+                var src = r.sharedMaterials; var dst = new Material[src.Length];
+                bool isHair = r.gameObject.name.StartsWith("Hair_", StringComparison.Ordinal) || r.gameObject.name.StartsWith("Eyebrows_", StringComparison.Ordinal);
+                for (int k = 0; k < src.Length; k++) { dst[k] = MakeMat(shader, src[k], skin, r.gameObject.name); if (isHair) hairMats.Add(dst[k]); }
+                r.sharedMaterials = dst;
+                r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+                r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            }
+
+            // Tên lưới thân để tô áo, dựng hanfu: theo kit; kit ghi sai tên thì lấy lưới skin nhiều đỉnh nhất (không phải tóc)
+            string bodyName = kit.Paint;
+            if (!string.IsNullOrEmpty(bodyName) && !HasSmr(bodyName)) bodyName = Biggest();
+
+            // Áo tạm bậc 0: tô màu đỉnh theo xương lúc dựng tư thế gốc
+            if (!string.IsNullOrEmpty(bodyName) && animator != null && animator.isHuman)
+                foreach (var smr in model.GetComponentsInChildren<SkinnedMeshRenderer>(false))
+                    if (smr.gameObject.name == bodyName && Paint(smr, animator))
+                        foreach (var m in smr.sharedMaterials) m.SetFloat("_Outfit", 1);
+
+            // Cỡ: chân chạm gốc, cao heightUp đơn vị đứng trên màn hình
+            if (!Measure(out float h, out float foot)) { Debug.LogWarning($"[LacKiem] Model của {who} không có lưới."); return false; }
+            if (!string.IsNullOrEmpty(kit.Bun) && animator != null && animator.isHuman) AddBun(kit.Bun, h / 1.8f);
+            // Áo hanfu dựng bằng code (Hanfu.cs), dựng lúc còn tư thế gốc; tắt bằng Hanfu.Enabled = false
+            Hanfu = Hanfu.Create(model, animator, shader, bodyName);
+            if (Hanfu != null) mats.Add(Hanfu.Mat);
+            model.localPosition = new Vector3(0, -foot, 0);
+            Height3 = heightUp * Iso.UP / Iso.UPRIGHT;
+            baseScale = Height3 / h;
+            transform.localScale = Vector3.one * baseScale;
+            sizeNow = 1;
+
+            sorting = gameObject.AddComponent<SortingGroup>();
+            if (animator == null) Debug.LogWarning($"[LacKiem] Model của {who} không có Animator, chỉ đứng yên.");
+            else if (!animator.isHuman) Debug.LogWarning($"[LacKiem] Model của {who} chưa nhập dạng Humanoid (Rig → Humanoid), chỉ đứng yên.");
+            else BuildGraph(kit.Clips);
+            return true;
+        }
+
+        bool HasSmr(string name)
+        {
+            foreach (var s in model.GetComponentsInChildren<SkinnedMeshRenderer>(false)) if (s.gameObject.name == name) return true;
+            return false;
+        }
+
+        string Biggest()
+        {
+            SkinnedMeshRenderer best = null; int n = 0;
+            foreach (var s in model.GetComponentsInChildren<SkinnedMeshRenderer>(false))
+            {
+                var nm = s.gameObject.name;
+                if (s.sharedMesh == null || nm.StartsWith("Hair_", StringComparison.Ordinal) || nm.StartsWith("Eye", StringComparison.Ordinal)) continue;
+                if (s.sharedMesh.vertexCount > n) { n = s.sharedMesh.vertexCount; best = s; }
+            }
+            return best != null ? best.gameObject.name : null;
+        }
+
+        Material MakeMat(Shader shader, Material src, HeroKit.Skin skin, string owner)
+        {
+            var m = new Material(shader) { name = "toon " + (src != null ? src.name : owner) };
+            Texture tex = skin?.Tex; Color tint = skin != null ? skin.Tint : Color.white;
+            if (tex == null && src != null)
+            {
+                foreach (var p in new[] { "_BaseMap", "_MainTex", "_BaseColorMap" })
+                    if (src.HasProperty(p) && src.GetTexture(p) != null) { tex = src.GetTexture(p); break; }
+                if (tex == null)
+                    foreach (var p in new[] { "_BaseColor", "_Color" })
+                        if (src.HasProperty(p)) { tint = src.GetColor(p); break; }
+            }
+            if (tex != null) m.SetTexture("_BaseMap", tex);
+            m.SetColor("_BaseColor", tint);
+            mats.Add(m); owned.Add(m);
+            return m;
+        }
+
+        /// <summary>
+        /// Ghép mảnh (tóc, lông mày) vào bộ xương của thân: mảnh skin cùng bộ xương Quaternius nên gán lại xương theo tên là khớp
+        /// tư thế gốc; mảnh gắn cứng vào một xương (MeshRenderer) thì chuyển sang xương cùng tên của thân, giữ vị trí tương đối.
+        /// </summary>
+        void Attach(GameObject part, Dictionary<string, Transform> bones)
+        {
+            var inst = Instantiate(part);
+            foreach (var smr in inst.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var bs = smr.bones; var nb = new Transform[bs.Length]; string miss = null;
+                for (int i = 0; i < bs.Length; i++)
+                {
+                    if (bs[i] == null) continue;
+                    if (!bones.TryGetValue(bs[i].name, out nb[i])) { miss = bs[i].name; break; }
+                }
+                if (miss != null) { Debug.LogWarning($"[LacKiem] Mảnh {part.name}: thân không có xương {miss}, bỏ qua."); continue; }
+                smr.bones = nb;
+                if (smr.rootBone != null && bones.TryGetValue(smr.rootBone.name, out var rb)) smr.rootBone = rb;
+                smr.transform.SetParent(model, false);
+            }
+            foreach (var mr in inst.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var p = mr.transform.parent;
+                while (p != null && !bones.ContainsKey(p.name)) p = p.parent;
+                if (p == null) continue;
+                var rel = p.worldToLocalMatrix * mr.transform.localToWorldMatrix;
+                mr.transform.SetParent(bones[p.name], false);
+                mr.transform.localPosition = rel.GetColumn(3); mr.transform.localRotation = rel.rotation; mr.transform.localScale = rel.lossyScale;
+            }
+            Destroy(inst);
+        }
+
+        /// <summary>Chiều cao và đáy của model ở tư thế gốc, theo hộp bao của lưới (đơn vị của model)</summary>
+        bool Measure(out float h, out float foot)
+        {
+            bool any = false; var b = new Bounds();
+            foreach (var r in model.GetComponentsInChildren<Renderer>(false))
+            {
+                Mesh m = r is SkinnedMeshRenderer s ? s.sharedMesh : r.TryGetComponent<MeshFilter>(out var mf) ? mf.sharedMesh : null;
+                if (m == null) continue;
+                var mb = m.bounds; var toModel = model.worldToLocalMatrix * r.transform.localToWorldMatrix;
+                for (int i = 0; i < 8; i++)
+                {
+                    var c = mb.center + Vector3.Scale(mb.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                    var p = toModel.MultiplyPoint3x4(c);
+                    if (!any) { b = new Bounds(p, Vector3.zero); any = true; } else b.Encapsulate(p);
+                }
+            }
+            h = any ? Mathf.Max(0.01f, b.size.y) : 1; foot = any ? b.min.y : 0;
+            return any;
+        }
+
+        /// <summary>
+        /// Búi tóc tạm: khối cầu dẹt trên đỉnh, hơi lùi sau, gắn vào xương đầu, mượn vật liệu của tóc (bộ tóc Quaternius không có búi cao
+        /// kiểu tiên hiệp). k là tỉ lệ cỡ người so với 1,8 đơn vị. Model riêng có tóc thật thì kit để trống Bun.
+        /// </summary>
+        void AddBun(string hairName, float k)
+        {
+            Renderer hairR = null;
+            foreach (var r in model.GetComponentsInChildren<Renderer>(false)) if (r.gameObject.name == hairName) { hairR = r; break; }
+            var head = animator.GetBoneTransform(HumanBodyBones.Head); var hips = animator.GetBoneTransform(HumanBodyBones.Hips);
+            var la = animator.GetBoneTransform(HumanBodyBones.LeftUpperArm); var ra = animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
+            if (hairR == null || head == null || hips == null || la == null || ra == null) return;
+            var up = (head.position - hips.position).normalized;
+            var right = ra.position - la.position; right = (right - up * Vector3.Dot(right, up)).normalized;
+            var fwd = Vector3.Cross(right, up);
+            var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            go.name = "bui-toc";
+            Destroy(go.GetComponent<Collider>());
+            var top = head.position + up * (Vector3.Dot(hairR.bounds.max - head.position, up) - 0.012f * k);
+            go.transform.SetPositionAndRotation(top - fwd * 0.035f * k, Quaternion.LookRotation(fwd, up));
+            go.transform.localScale = new Vector3(0.085f, 0.07f, 0.085f) * k;
+            go.transform.SetParent(head, true);
+            var mr = go.GetComponent<MeshRenderer>();
+            mr.sharedMaterial = hairR.sharedMaterials[0];
+            mr.shadowCastingMode = ShadowCastingMode.Off; mr.receiveShadows = false;
+        }
+
+        /* ---------- Áo tạm bậc 0 ---------- */
+
+        /// <summary>Màu áo vải mộc bậc 0 (concept 4-sau-bac-ao.png, người đầu tiên bên trái), sRGB</summary>
+        static readonly Color SHIRT = Iso.Hex("#bbb0a6"), PANTS = Iso.Hex("#a09489"), BELT = Iso.Hex("#5a524e"),
+            WRAP_ARM = Iso.Hex("#8e8681"), WRAP_LEG = Iso.Hex("#c4baae"), SHOE = Iso.Hex("#4a3f39");
+
+        /// <summary>
+        /// Tô áo vải mộc bậc 0 lên thân (đang chỉ mặc đồ lót) bằng màu đỉnh, chọn vùng theo xương có trọng số lớn nhất và vị trí đỉnh ở
+        /// tư thế gốc: áo ngắn tay tới giữa đùi, cổ chữ V, đai lưng, quần túm, băng cổ tay, băng ống chân, giày. Không đổi hình khối;
+        /// áo giao lĩnh thật (tay áo rộng, tà áo) làm ở Hanfu. Lưới thân phải bật Read/Write (CharacterImport đã bật).
+        /// </summary>
+        bool Paint(SkinnedMeshRenderer smr, Animator an)
+        {
+            var src = smr.sharedMesh;
+            if (src == null || !src.isReadable) { Debug.LogWarning("[LacKiem] Lưới thân chưa bật Read/Write, không tô áo được."); return false; }
+            var bones = smr.bones; var bp = src.bindposes; var bw = src.boneWeights; var v = src.vertices;
+            if (bw.Length != v.Length || bp.Length != bones.Length) return false;
+
+            var human = new Dictionary<Transform, HumanBodyBones>();
+            for (int h = 0; h < (int)HumanBodyBones.LastBone; h++)
+            {
+                var t = an.GetBoneTransform((HumanBodyBones)h);
+                if (t != null && !human.ContainsKey(t)) human[t] = (HumanBodyBones)h;
+            }
+            // Vai của từng xương: xương không thuộc Humanoid (đầu ngón, xương phụ) lấy vai của xương cha gần nhất
+            var role = new HumanBodyBones[bones.Length];
+            for (int i = 0; i < bones.Length; i++)
+            {
+                role[i] = HumanBodyBones.LastBone;
+                for (var t = bones[i]; t != null; t = t.parent) if (human.TryGetValue(t, out var hb)) { role[i] = hb; break; }
+            }
+            Vector3 P(HumanBodyBones hb)
+            {
+                var t = an.GetBoneTransform(hb); if (t == null) return Vector3.zero;
+                int i = Array.IndexOf(bones, t);
+                return i >= 0 ? bp[i].inverse.MultiplyPoint3x4(Vector3.zero) : smr.transform.InverseTransformPoint(t.position);
+            }
+            Vector3 hips = P(HumanBodyBones.Hips), spine = P(HumanBodyBones.Spine), neck = P(HumanBodyBones.Neck), head = P(HumanBodyBones.Head);
+            Vector3 la = P(HumanBodyBones.LeftUpperArm), ra = P(HumanBodyBones.RightUpperArm);
+            Vector3 le = P(HumanBodyBones.LeftLowerArm), re = P(HumanBodyBones.RightLowerArm), lh = P(HumanBodyBones.LeftHand), rh = P(HumanBodyBones.RightHand);
+            Vector3 lk = P(HumanBodyBones.LeftLowerLeg), rk = P(HumanBodyBones.RightLowerLeg), lf = P(HumanBodyBones.LeftFoot), rf = P(HumanBodyBones.RightFoot);
+
+            var up = (head - hips).normalized;
+            var right = ra - la; right = (right - up * Vector3.Dot(right, up)).normalized;
+            var fwd = Vector3.Cross(right, up);
+            float H(Vector3 p) => Vector3.Dot(p, up);
+            float hHips = H(hips), hSpine = H(spine), hNeck = H(neck), hKnee = (H(lk) + H(rk)) * 0.5f, hAnkle = (H(lf) + H(rf)) * 0.5f;
+            float beltC = Mathf.Lerp(hHips, hSpine, 0.6f), beltHalf = Mathf.Max(0.012f * (hNeck - hAnkle), 0.3f * (hSpine - hHips));
+            float hem = Mathf.Lerp(hKnee, hHips, 0.55f), vBottom = hNeck - 0.3f * (hNeck - hSpine);
+            static float Along(Vector3 p, Vector3 a, Vector3 b) { var d = b - a; return Vector3.Dot(p - a, d) / Mathf.Max(1e-6f, d.sqrMagnitude); }
+
+            Color32 none = new Color32(0, 0, 0, 0);
+            Color32 C(Color c) { var l = c.linear; return new Color32((byte)(l.r * 255 + 0.5f), (byte)(l.g * 255 + 0.5f), (byte)(l.b * 255 + 0.5f), 255); }
+            Color32 shirt = C(SHIRT), pants = C(PANTS), belt = C(BELT), wrapA = C(WRAP_ARM), wrapL = C(WRAP_LEG), shoe = C(SHOE);
+
+            var col = new Color32[v.Length];
+            for (int i = 0; i < v.Length; i++)
+            {
+                var w = bw[i]; int bi = w.boneIndex0; float wm = w.weight0;
+                if (w.weight1 > wm) { bi = w.boneIndex1; wm = w.weight1; }
+                if (w.weight2 > wm) { bi = w.boneIndex2; wm = w.weight2; }
+                if (w.weight3 > wm) { bi = w.boneIndex3; }
+                var p = v[i]; float hv = H(p); bool inBelt = Mathf.Abs(hv - beltC) < beltHalf;
+                Color32 c = none;
+                switch (bi >= 0 && bi < role.Length ? role[bi] : HumanBodyBones.LastBone)
+                {
+                    case HumanBodyBones.Hips: case HumanBodyBones.Spine: case HumanBodyBones.Chest: case HumanBodyBones.UpperChest:
+                    case HumanBodyBones.LeftShoulder: case HumanBodyBones.RightShoulder:
+                        c = inBelt ? belt : hv < hem ? pants : shirt;
+                        // cổ áo chữ V ở mặt trước
+                        if (!inBelt && hv > vBottom && Vector3.Dot(p - neck, fwd) > 0 && Mathf.Abs(Vector3.Dot(p - neck, right)) < (hv - vBottom) * 0.6f) c = none;
+                        break;
+                    case HumanBodyBones.LeftUpperLeg: case HumanBodyBones.RightUpperLeg:
+                        c = inBelt ? belt : hv > hem ? shirt : pants; break;
+                    case HumanBodyBones.LeftLowerLeg: case HumanBodyBones.RightLowerLeg:
+                        c = (hKnee - hv) / Mathf.Max(1e-4f, hKnee - hAnkle) < 0.38f ? pants : wrapL; break;
+                    case HumanBodyBones.LeftFoot: case HumanBodyBones.RightFoot: case HumanBodyBones.LeftToes: case HumanBodyBones.RightToes:
+                        c = shoe; break;
+                    case HumanBodyBones.LeftUpperArm: c = Along(p, la, le) < 0.55f ? shirt : none; break;
+                    case HumanBodyBones.RightUpperArm: c = Along(p, ra, re) < 0.55f ? shirt : none; break;
+                    case HumanBodyBones.LeftLowerArm: c = Along(p, le, lh) > 0.3f ? wrapA : none; break;
+                    case HumanBodyBones.RightLowerArm: c = Along(p, re, rh) > 0.3f ? wrapA : none; break;
+                }
+                col[i] = c;
+            }
+            var mesh = Instantiate(src); mesh.name = src.name + " ao0"; mesh.colors32 = col;
+            smr.sharedMesh = mesh; owned.Add(mesh);
+            return true;
+        }
+
+        /* ---------- Động tác ---------- */
+
+        static string Short(string n) { int k = n.LastIndexOf('|'); return k >= 0 ? n.Substring(k + 1) : n; }
+
+        void BuildGraph(AnimationClip[] clips)
+        {
+            var byName = new Dictionary<string, AnimationClip>();
+            foreach (var c in clips) if (c != null && !byName.ContainsKey(Short(c.name))) byName[Short(c.name)] = c;
+            var list = new List<(string, AnimationClip)>();
+            foreach (var (role, names) in Hero3D.CLIPS)
+                foreach (var n in names) if (byName.TryGetValue(n, out var c)) { list.Add((role, c)); break; }
+            if (list.Count == 0) { Debug.LogWarning("[LacKiem] HeroKit không có clip nào trong bảng CLIPS, nhân vật đứng yên."); return; }
+
+            animator.runtimeAnimatorController = null;
+            animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            graph = PlayableGraph.Create(name);
+            graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
+            var output = AnimationPlayableOutput.Create(graph, name, animator);
+            mixer = AnimationMixerPlayable.Create(graph, list.Count);
+            for (int i = 0; i < list.Count; i++)
+            {
+                var (role, clip) = list[i];
+                var p = AnimationClipPlayable.Create(graph, clip);
+                p.SetApplyFootIK(true);
+                graph.Connect(p, 0, mixer, i);
+                mixer.SetInputWeight(i, 0);
+                inputs.Add(p); roleIndex[role] = i; roleLen[role] = clip.length;
+            }
+            weights = new float[list.Count];
+            output.SetSourcePlayable(mixer);
+            graph.Play();
+            if (!roleIndex.ContainsKey("dung")) Debug.LogWarning("[LacKiem] Thiếu clip đứng (Idle_Loop).");
+        }
+
+        /// <summary>Đưa clip của vai lên, hòa trộn FADE giây; restart thì phát lại từ đầu</summary>
+        public void Animate(float dt, string role, float rate, bool restart)
+        {
+            if (!graph.IsValid() || inputs.Count == 0) return;
+            if (role == null || !roleIndex.TryGetValue(role, out int k)) k = roleIndex.TryGetValue("dung", out int d) ? d : 0;
+            if (restart || (k != cur && weights[k] < 0.01f)) { inputs[k].SetTime(0); inputs[k].SetDone(false); }
+            cur = k;
+            inputs[k].SetSpeed(rate);
+            float step = dt / FADE, sum = 0;
+            for (int i = 0; i < weights.Length; i++) { weights[i] = Mathf.MoveTowards(weights[i], i == k ? 1 : 0, step); sum += weights[i]; }
+            if (sum < 1e-4f) { weights[k] = 1; sum = 1; }
+            for (int i = 0; i < weights.Length; i++) mixer.SetInputWeight(i, weights[i] / sum);
+            if (hold > 0) { hold -= dt; owed += dt; graph.Evaluate(0); }
+            else { graph.Evaluate(dt + owed); owed = 0; }
+        }
+
+        /// <summary>Lấy lại từ pool: bỏ hòa trộn cũ (khung sau vào thẳng động tác mới), bỏ hit-stop</summary>
+        public void ResetMotion()
+        {
+            hold = owed = 0;
+            if (!graph.IsValid()) return;
+            for (int i = 0; i < weights.Length; i++) { weights[i] = 0; mixer.SetInputWeight(i, 0); }
+            cur = -1; hold = owed = 0;
+        }
+
+        /* ---------- Đặt, màu ---------- */
+
+        /// <summary>Đặt gốc ở điểm sim pos, quay yaw độ quanh trục đứng, xếp với sprite theo x + y</summary>
+        public void Place(Vector2 pos, float yaw)
+        {
+            var w = Iso.W(pos.x, pos.y); w.z = Iso.Depth(pos.x, pos.y);
+            transform.position = w;
+            transform.rotation = Iso.Tilt * Quaternion.AngleAxis(yaw, Vector3.up);
+            sorting.sortingOrder = Iso.Order(pos.x, pos.y, 1);
+        }
+
+        /// <summary>Phóng người theo cỡ k (1 là cao như lúc dựng)</summary>
+        public void SetSize(float k)
+        {
+            if (Mathf.Abs(k - sizeNow) < 1e-4f) return;
+            sizeNow = k; transform.localScale = Vector3.one * (baseScale * k);
+        }
+
+        public void SetRim(Color c, float k)
+        {
+            foreach (var m in mats) { m.SetColor("_RimColor", c); m.SetFloat("_RimStrength", k); }
+        }
+
+        /// <summary>Lóe trắng khi trúng đòn (0 đến 1); chỉ ghi vật liệu khi giá trị đổi</summary>
+        public void SetFlash(float v)
+        {
+            if (v == flashShown) return;
+            flashShown = v; foreach (var m in mats) m.SetFloat("_Flash", v);
+        }
+
+        /// <summary>Màu tóc, lông mày (nhân với texture xám của tóc Quaternius)</summary>
+        public void SetHair(Color c)
+        {
+            foreach (var m in hairMats) m.SetColor("_BaseColor", c);
+        }
+
+        void OnDestroy()
+        {
+            if (graph.IsValid()) graph.Destroy();
+            foreach (var o in owned) if (o != null) Destroy(o);
+        }
+    }
+}
