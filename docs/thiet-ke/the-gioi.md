@@ -129,11 +129,11 @@ Làm lại ngày 18/12/2026 theo mô tả của chủ dự án; chi tiết nhán
 ### Võ Đang
 
 - **Sơn môn:** Võ Đang Sơn ở thượng nguồn Lạc Hà, gần trấn nhất.
-- **Tôn chỉ:** "Nhu thắng cương, tĩnh chế động."
-- **Đứng đầu:** Chưởng môn Thanh Hư chân nhân.
+- **Tôn chỉ:** "Nhu thắng cương, tĩnh chế động." Đệ tử sống thanh đạm, hành hiệp trượng nghĩa; nhập môn không bắt buộc xuất gia.
+- **Đứng đầu:** Chưởng môn Thanh Hư chân nhân. Tổ sư Trương Tam Phong; phái thờ Huyền Thiên Thượng Đế. Giang hồ nói "Bắc tôn Thiếu Lâm, Nam sùng Võ Đang".
 - **Chất cyber:** Võ Đang coi phù chú là một thứ ngôn ngữ. Đạo sĩ viết bùa bằng linh quang lên không trung, từng nét là một lệnh cho chân khí, gọi là Phù Mã. Kiếm khí đổi hệ ngũ hành theo bùa đã viết.
-- **Nhánh:** Quang Kiếm (kiếm khí đổi hệ, hộ thân), Phù Mã (viết bùa điểm huyệt, khống chế).
-- **Nhận:** mọi loài.
+- **Nhánh** (làm lại 18/12/2026, chi tiết ở [mon-phai/vo-dang.md](mon-phai/vo-dang.md)): Đạo Gia (kiếm; vai Ẩn; kiếm khí đủ năm hệ, khống chế, khiên nội lực), Tục Gia (bút; vai Hiệp; ẩn thân, ra sau lưng, liên kích). Sư phụ nhánh là đạo trưởng Du Chấn Sinh (Đạo Gia) và đạo trưởng Đại Kiếm Châu (Tục Gia).
+- **Nhận:** nam và nữ.
 - **Sứ giả nói:** "Võ Đang không vội. Ai chịu ngồi yên học một nét bùa mười ngày thì sau này một nét đánh bằng mười người."
 
 ### Nga Mi
@@ -330,8 +330,8 @@ Ba quy tắc chung:
 | Thiền trượng | Thiền Tông | dựng dọc cạnh vai, vòng đồng trên đầu trượng khẽ rung | cắm xuống đất trước mặt, sóng Phật quang tỏa ra từ chỗ cắm |
 | Bao tay, găng | Võ Tông, Bạo Chưởng | không bay: bọc hai bàn chân trước như bao móng sắt | thú tự vồ, cào liên hoàn bằng hai chân trước |
 | Trảo | Quá Tải | không bay: móng linh quang mọc dài ở hai chân trước | như găng, nhưng móng sáng dần khi máu càng ít |
-| Kiếm | Quang Kiếm, Hàn Quang, Côn Lôn | chếch sau vai, mũi lên | chém tới; kiếm khí phóng ra từ mũi; hộ thân thì kiếm xoay vòng quanh người |
-| Bút phù | Phù Mã | cạnh vai, ngòi bút sáng | bay ra trước mặt vẽ nét bùa linh quang trong không trung, rồi bùa bay tới mục tiêu |
+| Kiếm | Đạo Gia, Hàn Quang, Côn Lôn | chếch sau vai, mũi lên | chém tới; kiếm khí phóng ra từ mũi; hộ thân thì kiếm xoay vòng quanh người |
+| Bút | Tục Gia (Võ Đang) | cạnh vai, ngòi bút sáng | bay ra trước mặt vẽ nét bùa linh quang trong không trung, rồi bùa bay tới mục tiêu |
 | Đàn | Âm Tần | nằm ngang trên lưng như một tấm yên | dây tự rung, sóng âm tỏa thành vòng; hồi máu thì đàn bay lên trên đầu |
 | Phất trần | Nga Mi hiện tại | cạnh vai | quất tới, sợi phất trần tỏa sáng |
 | Châm Từ Trường | Từ Châm | các kim châm lơ lửng thành vòng quanh thân, giữ bằng từ trường | kim châm phóng tới mục tiêu và để lại vệt điện từ; cách dựng tháp cơ quan làm ở đợt 1c |
@@ -357,7 +357,7 @@ Phái của người chơi chỉ thể hiện qua binh khí bay và màu linh qu
 |---|---|---|---|---|---|
 | Tân Thủ | áo vải thô ngắn, túi đeo chéo, xà cạp | #8a7a62, #4a3e30 | không có | không mũ | đoản côn gỗ |
 | Thiếu Lâm | cà sa vắt qua lưng, tràng hạt to quanh cổ | #c8782a, #7d2a1c | vàng kim | đầu cạo, có giới ba | đao, côn, thiền trượng, bao tay |
-| Võ Đang | đạo bào xẻ tà, dải lụa bay sau | #e9e4d4, #27405c | lam nhạt | búi tóc cài trâm | kiếm, bút phù |
+| Võ Đang | đạo bào xẻ tà, dải lụa bay sau | #e9e4d4, #27405c | lam nhạt | búi tóc cài trâm | kiếm, bút |
 | Nga Mi | áo nhiều lớp mỏng, khăn voan phủ sau đầu | #d9a7b8, #8e3f5c | trắng hồng | trâm ngọc | đàn, kiếm, phất trần |
 | Đường Môn | áo bó, áo choàng ngắn, mặt nạ che nửa mõm, đai nhiều túi | #2f4a44, #171f22 | vàng hổ phách | mặt nạ | nỏ, song chủy |
 | Ngũ Độc | áo chàm, vòng bạc ở cổ chân | #54347a, #25163a | xanh lục | mũ sừng bạc | bầy cổ trùng, song đao |

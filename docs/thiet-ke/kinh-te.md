@@ -109,12 +109,14 @@ Mọi món mua ra đều bị khóa: không bán lấy tiền, chỉ phân giả
 - Thuốc cao cấp, bùa nhân đôi kinh nghiệm 1 giờ, bùa May Mắn tạm thời.
 - Đá cường hóa bậc cao, bùa bảo hộ cường hóa, giấy giám định cao cấp.
 - Lõi Tái Thiết, mảnh mật tịch.
+- Vật phẩm mật tịch (chủ dự án đặt giá 18/12/2026, [mat-tich.md](mat-tich.md) mục 3, 5), luôn có hàng: Tu Chân Yếu Quyết 100, Tiểu Nhân Sâm 150, Đại Nhân Sâm 500, Vô Ngấn Thủy 10.000 linh thạch khóa.
 - Mở rộng túi và rương.
 
 ### Thiên Khố (siêu cấp), chỉ nhận linh thạch thường
 
+- Quầy cố định ngoài 40 món bày theo lượt (đề xuất 18/12/2026), luôn có hàng: Tu Chân Yếu Quyết 10, Tiểu Nhân Sâm 15, Đại Nhân Sâm 50, Vô Ngấn Thủy 400, Nữ Oa Tinh Thạch 1.000 linh thạch (giá do chủ dự án đặt; Nữ Oa Tinh Thạch chỉ bán bằng linh thạch thường).
 - Danh mục gồm vài chục tới vài trăm món, chia theo 5 bậc hiếm, đánh số từ bậc 0 tới bậc 4. Danh mục gồm đồ Thiên (dòng thuộc tính được chọn), mật tịch hoàn chỉnh, ngũ hành thạch bậc cao, mảnh Lõi Luân Hồi (10 mảnh ghép một lõi), ngoại hình.
-- Nhãn của bậc hiện theo loại vật phẩm (chốt 16/12/2026, [trang-bi.md](trang-bi.md) mục 1). Trang bị dùng thang `Q_NAME`: Thường, Tốt, Hiếm, Cực phẩm, Thần binh. Dược phẩm dùng thang `POT_GRADE` của mình (mục 3.1). Mật tịch, ngũ hành thạch, mảnh Lõi, ngoại hình có nhãn hợp với loại của chúng, đặt khi thiết kế Thiên Khố; không món nào trong số này mang nhãn Thần binh. Trước ngày 16/12/2026 Thiên Khố dùng một thang riêng (Thường, Hiếm, Quý, Sử Thi, Truyền Thuyết); thang đó đã bỏ.
+- Nhãn của bậc hiện theo loại vật phẩm (chốt 16/12/2026, [trang-bi.md](trang-bi.md) mục 1). Trang bị dùng thang `Q_NAME`: Thường, Tốt, Hiếm, Cực phẩm, Thần binh. Dược phẩm dùng thang `POT_GRADE` của mình (mục 3.1). Ngũ hành thạch, mảnh Lõi, ngoại hình có nhãn hợp với loại của chúng, đặt khi thiết kế Thiên Khố; không món nào trong số này mang nhãn Thần binh. Riêng mật tịch dùng thang `Q_NAME`, kể cả Thần binh cho bậc Mật Tịch 99 (chủ dự án chốt 18/12/2026, [mat-tich.md](mat-tich.md) mục 2). Trước ngày 16/12/2026 Thiên Khố dùng một thang riêng (Thường, Hiếm, Quý, Sử Thi, Truyền Thuyết); thang đó đã bỏ.
 - Mỗi lượt chỉ bày 40 món, gieo ngẫu nhiên theo tỉ lệ bậc hiếm (đề xuất: bậc 0 45%, bậc 1 30%, bậc 2 15%, bậc 3 8%, bậc 4 2%). Mảnh Lõi Luân Hồi nằm ở bậc 3.
 - Làm mới là gieo lại toàn bộ 40 món.
 - Mỗi ngày được làm mới `10 + n` lần, `n` là số lần trùng sinh.

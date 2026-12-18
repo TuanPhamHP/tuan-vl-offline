@@ -16,9 +16,9 @@
 
 **Vai trò:** đỡ đòn, mở giao tranh, khống chế diện rộng và dồn sát thương liên hoàn tùy nhánh. Tục Gia ngoại công, Thiền Tông và Võ Tông nội công. Tục Gia và Võ Tông cận chiến, Thiền Tông tầm trung đến tầm xa.
 
-**Điểm mạnh:** sinh lực và phòng thủ cao nhất game; nhiều khống chế cứng (choáng, đẩy lùi, Định Thân, làm chậm, ngắt chiêu) và phản đòn; đứng giữa bầy quái rất vững.
+**Điểm mạnh:** sinh lực và phòng thủ cao nhất game; nhiều khống chế cứng (choáng, đẩy lùi, Định Thân, làm chậm, ngắt chiêu) và phản đòn; đứng giữa bầy quái rất vững, và cực kỳ vững trong quần chiến khi giao tranh nhiều người.
 
-**Điểm yếu:** cơ động trung bình; quái tầm xa và quái chạy vòng làm hai nhánh cận chiến mất thời gian đuổi; hệ Kim bị Hỏa khắc nên Huyết Liên Đàn là map khó nhất; sát thương phụ thuộc nhiều vào Yếu Quyết.
+**Điểm yếu:** cơ động trung bình; quái tầm xa và quái chạy vòng làm hai nhánh cận chiến mất thời gian đuổi, khi giao tranh thì dễ bị các phái tầm xa thả diều nếu hụt chiêu áp sát; hệ Kim bị Hỏa khắc nên Huyết Liên Đàn là map khó nhất; sát thương phụ thuộc nhiều vào Yếu Quyết.
 
 **Nhịp lên cấp (chủ dự án chốt 18/12/2026):** Thiếu Lâm lên cấp chậm hơn các phái khác, đổi lấy độ lì: tới cấp 60 trong khoảng 70 đến 80 giờ sim.
 
@@ -39,7 +39,7 @@
 - Khung chung ở vo-cong.md mục 7. Tục Gia và Thiền Tông 14 chiêu: 10 chủ động (trong đó trấn phái ở cấp 60), 4 bị động (cấp 12, 35, 50, 100). Võ Tông 13 chiêu: 11 chủ động, 2 bị động (chủ dự án duyệt lệch khung vì chuỗi liên chiêu).
 - Trấn phái luôn là chiêu chủ động, cấp tối đa 30; các chiêu khác cấp tối đa 20.
 - Số viết dạng "cấp 1 → cấp 20" (trấn phái "cấp 1 → cấp 30"); cấp ở giữa nội suy tuyến tính. Lên cấp chiêu tốn kinh nghiệm và tiền.
-- Cột **Yếu Quyết** là hiệu ứng thêm khi đã học Yếu Quyết của chiêu, luôn có tác dụng. Bậc 1 làm ngay; hiệu ứng ghi "bậc 2 (Chân)" là của bậc cao hơn, làm sau.
+- Cột **Yếu Quyết** là hiệu ứng của Yếu Quyết chiêu đó ở mức 100% hỗ trợ. Từ 18/12/2026 Yếu Quyết khảm vào phụ lục mật tịch (2 đến 4 ô) và có tác dụng theo dòng hỗ trợ của cuốn ([../mat-tich.md](../mat-tich.md) mục 5). Bậc 1 làm ngay; hiệu ứng ghi "bậc 2 (Chân)" là của bậc cao hơn, làm sau.
 - **Lên tầng:** mỗi lần tung chiêu chủ động có thể lên tầng 2 hoặc tầng 3 theo May Mắn (vo-cong.md mục 6). Chiêu không ghi gì thì dùng hiệu ứng mặc định theo kiểu chiêu; chiêu có dòng "Lên tầng" thì ghi đè.
 - Tầm, bán kính tính bằng ô của sim; thời gian bằng giây; sát thương là phần trăm ngoại công hoặc nội công theo nhánh. Mọi đòn mang hệ Kim.
 - **Định Thân** là nhãn `Trói`: không đi được, vẫn đánh được. **Ngắt chiêu** hủy chiêu mục tiêu đang vận công. Boss mang nhãn `Miễn choáng`: choáng, Định Thân, đánh ngã lên boss thành làm chậm; riêng khiêu khích của Hàng Ma Trận có tác dụng cả với boss (chủ dự án chốt).
