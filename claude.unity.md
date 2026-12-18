@@ -13,7 +13,7 @@ Yêu cầu gốc của chủ dự án, không được phá:
 
 **Trạng thái (17/12/2026):** chủ dự án chuyển từ web sang Unity. Project ở thư mục này mới là template 2D URP trống (`Assets/Scenes/SampleScene.unity`, `Assets/Settings/*`), chưa có code game. Mọi tính năng nằm ở bản web cũ, **nguồn port** là `~/personal/volam` (repo GitHub `TuanPhamHP/volam`): code ở `src/`, test ở `test/`, tranh ở `assets/` (`town25`, `nhanvat`, `items`, `example`). Bản web chơi được từ cấp 1 đến 60, chương 1 có 26 hồi chính tuyến, 5 phái cộng Tân Thủ, 8 tiềm năng, ngũ hành, tiền Đồng/Bạc/Vàng, linh thạch, trùng sinh, độ bền đồ, trang bị giai đoạn A và checkpoint B1 (catalog: `EQUIP_TIERS`, `STAT_KEYS`, `CATALOG` đang trống, `checkCatalog` và test catalog; xem `CLAUDE.md` mục Dự án).
 
-Hướng đồ họa của bản Unity là **2,5D tranh vẽ** (chủ dự án chốt 16/12/2026): nhân vật là tranh tách lớp uốn theo xương 2D, đặt trong cảnh isometric 2:1. Renderer 3D muông thú (`?3d`) và renderer 2D khối ghép (`?2d`) của bản web **không port**; chúng vẫn ở repo web cũ.
+Hướng đồ họa của bản Unity: cảnh isometric 2:1 vẽ tay (chốt 16/12/2026); **nhân vật là model 3D thật, tỉ lệ 6–7 đầu, tiên hiệp cộng cyber** (chốt 18/12/2026, thiết kế ở `docs/thiet-ke/giao-dien/nhan-vat-3d.md`), thay hướng nhân vật tranh tách lớp 2D và chibi. Các đoạn dưới nói về nhân vật tranh tách lớp (2D Animation, PSD Importer, Sprite Library) chỉ còn để tra cứu. Renderer 3D muông thú (`?3d`) và renderer 2D khối ghép (`?2d`) của bản web **không port**; chúng vẫn ở repo web cũ.
 
 ### Môi trường Unity
 

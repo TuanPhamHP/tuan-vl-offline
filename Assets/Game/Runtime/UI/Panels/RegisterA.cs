@@ -1,0 +1,15 @@
+namespace LacKiem.Runtime.UI
+{
+    public static partial class PanelRegistry
+    {
+        /// <summary>Nhóm A: Túi đồ, Nhân vật (trên thanh menu); Dược sư, Thương nhân, Thợ rèn (mở từ bảng NPC).</summary>
+        static partial void RegisterA(PanelHost h)
+        {
+            h.Add(new BagPanel());
+            h.Add(new CharPanel());
+            h.Add(new DoctorPanel());
+            h.Add(new MerchantPanel());
+            h.Add(new SmithPanel());
+        }
+    }
+}

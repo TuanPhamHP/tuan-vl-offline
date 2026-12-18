@@ -76,6 +76,23 @@ namespace LacKiem.Runtime
             SaveStore.Save(Slot, G.C);
         }
 
+        /// <summary>
+        /// Bỏ nhân vật hiện tại và tạo Tân Thủ mới như khi không có save. File save cũ không xóa hẳn mà đổi tên thành
+        /// save{n}.json.cu (ghi đè bản .cu trước đó), rồi dựng lại App từ đầu (WorldView, Hud là con của App nên đi theo).
+        /// </summary>
+        public void NewCharacter()
+        {
+            if (G != null && G.Testing != null) { Hud.Toast("Đang thử võ công. Thoát thử rồi mới tạo nhân vật mới."); return; }
+            var p = SaveStore.PathOf(Slot);
+            try { if (System.IO.File.Exists(p)) { System.IO.File.Copy(p, p + ".cu", true); System.IO.File.Delete(p); } }
+            catch (Exception e) { Debug.LogWarning($"[LacKiem] Không xóa được save {p}: {e.Message}"); Hud.Toast("Không xóa được file lưu cũ."); return; }
+            Running = false;
+            int slot = Slot;
+            var go = new GameObject("LacKiem"); DontDestroyOnLoad(go);
+            Destroy(gameObject);
+            go.AddComponent<App>().Slot = slot;
+        }
+
         void OnApplicationQuit() => Save();
         void OnApplicationPause(bool paused) { if (paused) Save(); }
         void OnApplicationFocus(bool focus) { if (!focus) Save(); }
@@ -173,7 +190,7 @@ namespace LacKiem.Runtime
                 if (kb.qKey.wasPressedThisFrame) Pot("hp");
                 if (kb.eKey.wasPressedThisFrame) Pot("mp");
                 if (kb.spaceKey.wasPressedThisFrame || kb.zKey.wasPressedThisFrame) ToggleBot();
-                if (kb.escapeKey.wasPressedThisFrame) Hud.CloseNpc();
+                if (kb.escapeKey.wasPressedThisFrame) { if (Hud.Panels != null && Hud.Panels.IsOpen) Hud.Panels.Close(); else Hud.CloseNpc(); }
                 if (kb.tabKey.wasPressedThisFrame) Cycle();
             }
             if (mouse == null) return;

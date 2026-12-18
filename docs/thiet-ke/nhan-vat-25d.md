@@ -1,5 +1,7 @@
 # Nhân vật 2,5D (tranh tách lớp, uốn theo xương 2D)
 
+> **Đã thay ngày 18/12/2026:** nhân vật dựng 3D thật, tỉ lệ 6–7 đầu (`giao-dien/nhan-vat-3d.md`). Tài liệu này chỉ còn để tra cứu.
+
 Phần kỹ thuật cập nhật sang Unity ngày 18/12/2026: chỗ trong code theo mục Đồ họa 2,5D của `claude.unity.md` (PSD Importer, 2D Animation với Sprite Skin, Sprite Library và `SpriteResolver`, mã ở `Runtime/Char25`); tư thế, quy cách tranh, lộ trình và phân công giữ nguyên. Chỗ nào ghi "đã làm", "đã nối", "đã đo" là nói bản web cũ (`~/personal/volam`), bản Unity chưa port. Những phần của rig tự viết mà chưa rõ 2D Animation làm được thế nào nằm ở mục 9, phần Chưa chốt.
 
 **Trạng thái:** chủ dự án chốt chuyển nhân vật sang 2,5D và duyệt tài liệu này ngày 16/12/2026, cùng các đề xuất ở mục 9. Ở bản web N1, N2 xong; N4 đã nối tranh 7 NPC đợt C3 và 5 quái đầu đợt C4 (16/12/2026, chờ duyệt). Bản chibi người 3D (phần 1 đến 3 của mục 9 trong [giao-dien/nhan-vat.md](giao-dien/nhan-vat.md)) cất ở nhánh cục bộ `du-phong/chibi-nguoi-3d` để quay lại sau khi xong 2,5D.

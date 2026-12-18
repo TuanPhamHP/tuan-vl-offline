@@ -1,0 +1,193 @@
+using System;
+using System.Collections.Generic;
+using LacKiem.Bot;
+using LacKiem.Data;
+using LacKiem.Sim;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
+using static LacKiem.Runtime.UI.Ui;
+
+namespace LacKiem.Runtime.UI
+{
+    /// <summary>
+    /// Cài đặt: Auto (các trường của BotCfg, p_auto của bản web), Hiển thị (nấc zoom, phím tắt), Dữ liệu (lưu, tạo nhân vật mới).
+    /// Cấu hình auto ghi thẳng vào g.C.Bot: đó là dữ liệu của chính bot (ngoại lệ ở quy tắc 2 của claude.unity.md); bot đọc lại mỗi nhịp.
+    /// </summary>
+    public sealed class SettingsPanel : GamePanel
+    {
+        public override string Id => "settings";
+        public override string Title => "Cài đặt";
+        public override Key? Hotkey => Key.O;
+        public override float Width => 640;
+        public override bool RenderOnRev => false;
+
+        static readonly string[] TABS = { "Auto", "Hiển thị", "Dữ liệu" };
+        int tab; bool armNew;
+        Button botBtn; Label botState; bool botOn;
+        readonly List<(Label l, Func<string> f)> stats = new List<(Label, Func<string>)>();
+        float statT;
+
+        public override void OnOpen(Game g) { armNew = false; }
+        public override void OnClose() { armNew = false; }
+
+        public override void Render(Game g)
+        {
+            botBtn = null; botState = null; stats.Clear();
+            Body.Add(UiB.Tabs(TABS, tab, i => { tab = i; armNew = false; Host.Refresh(); }));
+            var s = Scroll(); Body.Add(s);
+            if (tab == 0) AutoTab(g, s); else if (tab == 1) ViewTab(s); else DataTab(g, s);
+        }
+
+        /* ---------- Auto ---------- */
+        void AutoTab(Game g, ScrollView s)
+        {
+            var f = g.C.Bot; var bot = App.B;
+            var head = Row(); head.style.justifyContent = Justify.SpaceBetween; head.style.marginBottom = 4;
+            botState = Lbl("", 14, "#f6ead0"); botState.style.flexShrink = 1; head.Add(botState);
+            botBtn = Btn("", () => { App.ToggleBot(); PaintBot(); }, "#5a3a18", 14); head.Add(botBtn);
+            s.Add(head); PaintBot();
+            s.Add(UiB.Note("Bật auto là tự làm mọi nhiệm vụ: nhận, làm từng bước, trả. Hết việc làm được thì nhận truy nã, rồi luyện công. Phím Space hoặc Z để bật, tắt."));
+
+            s.Add(Head("Đánh"));
+            var maps = new List<(string, string)> { ("", "Tự chọn theo cấp") };
+            foreach (var m in World.MAPS) if (m.Town != true) maps.Add((m.Id, $"{m.Name}, {Fmt.Num(m.Min)} đến {Fmt.Num(m.Max)}"));
+            s.Add(UiB.Choice("Bản đồ luyện công", "Dùng khi không còn việc nhiệm vụ làm được", maps.ToArray(), () => f.Map ?? "", v => f.Map = v));
+            s.Add(UiB.Range("Đánh quái cao hơn tối đa", null, () => f.LvlOver, v => f.LvlOver = v, -3, 5, 1,
+                v => v > 0 ? $"{Fmt.Num(v)} cấp" : v == 0 ? "bằng cấp" : $"thấp hơn {Fmt.Num(-v)}"));
+            s.Add(UiB.Range("Gom quái trước khi đánh", null, () => f.Pull, v => f.Pull = v, 1, 6, 1, v => v == 1 ? "từng con" : $"{Fmt.Num(v)} con"));
+            s.Add(UiB.Switch("Săn boss", "Chỉ khi đủ cấp. Thua thì đợi mạnh hơn mới thử lại", () => f.Boss, v => f.Boss = v));
+            s.Add(UiB.Switch("Đánh tinh anh", null, () => f.Elite, v => f.Elite = v));
+            s.Add(UiB.Switch("Né vùng đỏ của boss", null, () => f.Dodge, v => f.Dodge = v));
+            s.Add(UiB.Switch("Lùi lại khi bị áp sát", "Chỉ có tác dụng với phái tầm xa, lúc máu dưới 60%", () => f.Kite, v => f.Kite = v));
+
+            s.Add(Head("Chiêu được dùng"));
+            var list = Skills.SectSkills(g.C.Sect); int shown = 0;
+            for (int i = 1; i < list.Count && i < 5; i++)
+            {
+                var sd = list[i]; if (sd.Kind == "passive") continue; var id = sd.Id; shown++;
+                if (f.Skills == null) f.Skills = new LacKiem.Core.JsMap<bool>();
+                s.Add(UiB.Switch(sd.Name, g.C.Skills[id] > 0 ? null : "Chưa học", () => !f.Skills.Has(id) || f.Skills[id], v => f.Skills[id] = v));
+            }
+            if (shown == 0) s.Add(UiB.Note("Phái này chưa có chiêu để chọn."));
+
+            s.Add(Head("Hồi phục"));
+            s.Add(UiB.Range("Uống thuốc sinh lực khi sinh lực dưới", null, () => f.HpAt, v => f.HpAt = v, 0, 0.9, 0.05, v => v > 0 ? UiB.Pct(v) : "không uống"));
+            s.Add(UiB.Range("Uống thuốc nội lực khi nội lực dưới", null, () => f.MpAt, v => f.MpAt = v, 0, 0.9, 0.05, v => v > 0 ? UiB.Pct(v) : "không uống"));
+            s.Add(UiB.Range("Về trấn khi thuốc sinh lực còn", null, () => f.PotMin, v => f.PotMin = v, 0, 20, 1, v => $"{Fmt.Num(v)} bình"));
+            s.Add(UiB.Range("Mỗi lần mua đủ", null, () => f.PotBuy, v => f.PotBuy = v, 10, 200, 10, v => $"{Fmt.Num(v)} bình"));
+            s.Add(UiB.Switch("Hồi sinh tại chỗ", "Tốn tiền, không đủ thì về trấn", () => f.ReviveHere, v => f.ReviveHere = v));
+            s.Add(UiB.Note("Chết hai lần trong 7 phút thì auto tự hạ xuống bãi dễ hơn."));
+
+            s.Add(Head("Đồ đạc"));
+            var q = new (double, string)[Items.Q_NAME.Length];
+            for (int i = 0; i < q.Length; i++) q[i] = (i, Items.Q_NAME[i]);
+            var sell = new List<(double, string)> { (-1, "Không bán") };
+            var brk = new List<(double, string)> { (-1, "Không phân giải") };
+            for (int i = 0; i < 4; i++) { sell.Add((i, Items.Q_NAME[i] + (i > 0 ? " trở xuống" : ""))); brk.Add((i, Items.Q_NAME[i] + " trở xuống")); }
+            s.Add(UiB.Choice("Nhặt đồ từ phẩm", null, q, () => f.PickQ, v => f.PickQ = v));
+            s.Add(UiB.Switch("Nhặt tiền, linh thạch, thuốc, tinh thiết", null, () => f.PickGold, v => f.PickGold = v));
+            s.Add(UiB.Switch("Tự mặc đồ mạnh hơn", null, () => f.AutoEquip, v => f.AutoEquip = v));
+            s.Add(UiB.Choice("Bán cho thương nhân", null, sell.ToArray(), () => f.SellQ, v => f.SellQ = v));
+            s.Add(UiB.Choice("Phân giải lấy tinh thiết", "Đồ để bán không bị phân giải; không bao giờ đụng tới thần binh", brk.ToArray(), () => f.BreakQ, v => f.BreakQ = v));
+            s.Add(UiB.Range("Tự cường hóa tới", null, () => f.EnhanceTo, v => f.EnhanceTo = v, 0, Items.PLUS_MAX, 1, v => v > 0 ? $"+{Fmt.Num(v)}" : "không"));
+            s.Add(UiB.Range("Về sửa đồ khi độ bền dưới", null, () => f.RepairAt, v => f.RepairAt = v, 0, 0.5, 0.05, v => v > 0 ? UiB.Pct(v) : "không sửa"));
+
+            s.Add(Head("Phát triển"));
+            s.Add(UiB.Switch("Tự cộng tiềm năng", $"Theo tỉ lệ gợi ý của {Skills.SECTS[g.C.Sect].Name}", () => f.Attr, v => f.Attr = v));
+            s.Add(UiB.Switch("Tự học võ công", "Chiêu mới trước, rồi tâm pháp", () => f.SkillUp, v => f.SkillUp = v));
+            var sects = new List<(string, string)> { ("", "Không tự chọn") };
+            foreach (var id in Skills.JOINABLE) { var sd = Skills.SECTS[id]; if (string.IsNullOrEmpty(sd.Gender) || sd.Gender == g.C.Gender) sects.Add((id, sd.Name)); }
+            s.Add(UiB.Choice($"Phái tự nhập khi đủ cấp {Fmt.Num(Skills.SECT_JOIN_LVL)}", null, sects.ToArray(), () => f.AutoSect ?? "", v => f.AutoSect = v));
+
+            s.Add(Head("Thống kê từ lần bật auto"));
+            s.Add(UiB.Note("Tính theo giờ trong game.", 12));
+            Stat(s, "Thời gian", () => Fmt.Dur(bot.Sess.T));
+            Stat(s, "Quái đã hạ", () => Fmt.Num(bot.Sess.Kills));
+            Stat(s, "Kinh nghiệm", () => $"{Fmt.Short(bot.Sess.Xp)}, mỗi giờ {Fmt.Short(bot.PerHour().Xp)}");
+            Stat(s, "Tiền kiếm được", () => $"{Fmt.Money(bot.Sess.Money)}, mỗi giờ {Fmt.Money(bot.PerHour().Money)}");
+            Stat(s, "Trọng thương", () => Fmt.Num(bot.Sess.Deaths));
+            Stat(s, "Đồ nhặt được", () => Fmt.Num(bot.Sess.Items));
+            var r = Row(); r.Add(Btn("Đếm lại từ đầu", () => { bot.ResetSession(); UpdateStats(); }, "#24201a", 13)); s.Add(r);
+        }
+
+        void Stat(VisualElement s, string k, Func<string> f)
+        {
+            var r = Row(); r.style.justifyContent = Justify.SpaceBetween; r.style.marginBottom = 2;
+            r.Add(Lbl(k, 14, "#bfb4a0")); var v = Lbl(f(), 14, "#f6ead0"); r.Add(v);
+            stats.Add((v, f)); s.Add(r);
+        }
+
+        void UpdateStats() { foreach (var (l, f) in stats) { var t = f(); if (l.text != t) l.text = t; } }
+
+        void PaintBot()
+        {
+            if (botBtn == null) return; var b = App.B; botOn = b.On;
+            botBtn.text = b.On ? "Tắt auto" : "Bật auto";
+            botBtn.style.backgroundColor = C(b.On ? "#2f6a3a" : "#5a3a18", 0.95f);
+            botState.text = b.On ? $"Auto đang bật: {b.Status}" : "Auto đang tắt.";
+        }
+
+        public override void Frame(Game g)
+        {
+            if (botBtn != null && App.B.On != botOn) PaintBot();
+            if (stats.Count == 0) return;
+            statT += Time.unscaledDeltaTime; if (statT < 0.5f) return; statT = 0;
+            UpdateStats(); if (botBtn != null && App.B.On) botState.text = $"Auto đang bật: {App.B.Status}";
+        }
+
+        /* ---------- Hiển thị ---------- */
+        void ViewTab(ScrollView s)
+        {
+            var v = App.View;
+            s.Add(Head("Khung cảnh"));
+            s.Add(UiB.Stepper("Tỉ lệ khung cảnh", "Lăn chuột trên bản đồ cũng đổi nấc", () =>
+            {
+                int i = v.ZoomIndex, n = v.ZoomLevels;
+                return $"nấc {i + 1}/{n}" + (i == 0 ? ", gần nhất" : i == n - 1 ? ", xa nhất" : "");
+            }, d => v.ZoomIndex += d));
+
+            s.Add(Head("Phím tắt"));
+            foreach (var (k, t) in KEYS) s.Add(KV(k, t));
+        }
+
+        static readonly (string, string)[] KEYS =
+        {
+            ("W A S D, phím mũi tên", "di chuyển"), ("Chuột trái", "đi, đánh, nói chuyện; giữ để đi theo con trỏ"),
+            ("1 đến 6", "tung chiêu"), ("Q, E", "uống thuốc sinh lực, nội lực"), ("Tab", "đổi mục tiêu"),
+            ("Space, Z", "bật, tắt auto"), ("Lăn chuột", "phóng to, thu nhỏ"), ("K", "võ công"), ("M", "bản đồ, thần hành"),
+            ("J", "nhiệm vụ"), ("O", "cài đặt"), ("Esc", "đóng bảng"),
+        };
+
+        /* ---------- Dữ liệu ---------- */
+        void DataTab(Game g, ScrollView s)
+        {
+            var c = g.C;
+            s.Add(Head("Nhân vật"));
+            s.Add(KV("Tên", c.Name));
+            s.Add(KV("Phái", Skills.SECTS[c.Sect].Name));
+            s.Add(KV("Cấp", Fmt.Num(c.Lvl) + (c.Rebirth > 0 ? $", trùng sinh {Fmt.Num(c.Rebirth)} lần" : "")));
+
+            s.Add(Head("Lưu"));
+            s.Add(UiB.Note("Game tự lưu mỗi 30 giây và khi thoát. Đang thử võ công thì không lưu."));
+            var r = Row(); r.Add(UiB.On(Btn("Lưu ngay", () => { App.Save(); App.Hud.Toast("Đã lưu."); }, "#5a3a18"), g.Testing == null)); s.Add(r);
+
+            s.Add(Head("Tạo nhân vật mới"));
+            if (!armNew)
+            {
+                s.Add(UiB.Note("Bỏ nhân vật hiện tại và bắt đầu lại từ Tân Thủ cấp 1."));
+                var r2 = Row(); r2.Add(Btn("Tạo nhân vật mới", () => { armNew = true; Host.Refresh(); }, "#4a2a1a")); s.Add(r2);
+            }
+            else
+            {
+                var warn = UiB.Card(); Border(warn, UiB.Bad, 0.7f);
+                warn.Add(Lbl($"Xóa {c.Name} (cấp {Fmt.Num(c.Lvl)}, {Skills.SECTS[c.Sect].Name}) và tạo nhân vật mới?", 15, UiB.Bad, true));
+                warn.Add(UiB.Note("File lưu cũ được giữ lại một bản dự phòng (đuôi .cu, ghi đè bản dự phòng trước đó), nhưng trong game không có nút khôi phục."));
+                var r3 = Row();
+                r3.Add(Btn("Xóa và tạo mới", () => { armNew = false; Host.Close(); App.NewCharacter(); }, "#7a2418"));
+                r3.Add(Btn("Thôi", () => { armNew = false; Host.Refresh(); }, "#24201a"));
+                warn.Add(r3); s.Add(warn);
+            }
+        }
+    }
+}

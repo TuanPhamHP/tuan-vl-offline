@@ -88,6 +88,9 @@ namespace LacKiem.Runtime
         }
 
         public void ZoomStep(int d) => zoomI = Mathf.Clamp(zoomI + d, 0, ZOOMS.Length - 1);
+        /// <summary>Nấc zoom hiện tại (0 là gần nhất), cho bảng Cài đặt</summary>
+        public int ZoomIndex { get => zoomI; set => zoomI = Mathf.Clamp(value, 0, ZOOMS.Length - 1); }
+        public int ZoomLevels => ZOOMS.Length;
 
         public void OnEvent(GameEvent e)
         {

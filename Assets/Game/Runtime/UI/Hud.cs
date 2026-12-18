@@ -1,3 +1,4 @@
+using LacKiem.Runtime.UI;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -17,6 +18,8 @@ namespace LacKiem.Runtime
     public sealed class Hud : MonoBehaviour
     {
         App app;
+        /// <summary>Thanh menu và các bảng (túi đồ, nhân vật…); đăng ký bảng ở PanelRegistry.</summary>
+        public PanelHost Panels { get; private set; }
         UIDocument doc;
         VisualElement root, overlay, hud;
         FontAsset font, fontBold;
@@ -53,6 +56,7 @@ namespace LacKiem.Runtime
             if (reg != null) { font = FontAsset.CreateFontAsset(reg); root.style.unityFontDefinition = FontDefinition.FromSDFFont(font); }
             else Debug.LogWarning("[LacKiem] Không thấy font NotoSans-Regular trong Resources.");
             fontBold = bold != null ? FontAsset.CreateFontAsset(bold) : font;
+            Ui.Bold = fontBold;
             root.style.color = C("#efe6d4"); root.style.fontSize = 15;
         }
 
@@ -186,6 +190,7 @@ namespace LacKiem.Runtime
         {
             Abs(e, null, null); e.style.left = Length.Percent(50); e.style.top = Length.Percent(42);
             e.style.width = w; e.style.translate = new Translate(Length.Percent(-50), Length.Percent(-50));
+            e.style.maxHeight = Length.Percent(80); e.style.overflow = Overflow.Hidden;
         }
 
         /// <summary>Con trỏ đang nằm trên phần giao diện bấm được (để không coi là lệnh đi, đánh)</summary>
@@ -198,10 +203,32 @@ namespace LacKiem.Runtime
 
         /* ---------- Gắn với App ---------- */
         string sect;
-        public void Bind(App a) { app = a; sect = null; logBox.Clear(); lastTrack = null; }
+        public void Bind(App a)
+        {
+            app = a; sect = null; logBox.Clear(); lastTrack = null;
+            Panels = new PanelHost(a, hud); PanelRegistry.Register(Panels);
+        }
+
+        Vector2 rootSize;
+
+        /// <summary>Đặt lớp gốc bằng đúng màn hình quy ra đơn vị panel. Để tự co giãn thì lớp gốc cao 0,
+        /// mọi thứ neo cạnh dưới bị đẩy lên trên mép màn hình và bảng giữa màn hình bị cắt nửa trên.</summary>
+        void FitRoot()
+        {
+            if (root?.panel == null) return;
+            var a = RuntimePanelUtils.ScreenToPanel(root.panel, Vector2.zero);
+            var b = RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(Screen.width, Screen.height));
+            var size = new Vector2(Mathf.Abs(b.x - a.x), Mathf.Abs(b.y - a.y));
+            if ((size - rootSize).sqrMagnitude < 0.25f) return;
+            rootSize = size;
+            root.style.right = StyleKeyword.Auto; root.style.bottom = StyleKeyword.Auto;
+            root.style.width = size.x; root.style.height = size.y;
+        }
 
         public void Frame(Game g, float dt, float al)
         {
+            FitRoot();
+            Panels?.Frame(g, Typing);
             if (bannerT > 0 && (bannerT -= dt) <= 0) bannerBox.style.display = DisplayStyle.None;
             if (toastT > 0 && (toastT -= dt) <= 0) toast.style.display = DisplayStyle.None;
             Overlay(g, dt, al);
@@ -353,9 +380,14 @@ namespace LacKiem.Runtime
                         foreach (var s in Skills.JOINABLE) { var sid = s; if (g.CanJoin(sid)) body.Add(Btn($"Bái sư {Skills.SECTS[sid].Name}", () => g.JoinSect(sid), "#3a2a3a")); }
                         break;
                     case "doctor":
-                        Say($"Đang có {Fmt.Num(Chars.PotTotal(c, "hp"))} bình sinh lực, {Fmt.Num(Chars.PotTotal(c, "mp"))} bình nội lực. Mua ở bảng Dược sư (chưa làm ở bản demo).");
+                        Say($"Đang có {Fmt.Num(Chars.PotTotal(c, "hp"))} bình sinh lực, {Fmt.Num(Chars.PotTotal(c, "mp"))} bình nội lực.");
+                        body.Add(Btn("Mua thuốc", () => { CloseNpc(); Panels?.Open("shop-doctor"); }, "#2d3a22"));
+                        break;
+                    case "merchant":
+                        body.Add(Btn("Bán đồ", () => { CloseNpc(); Panels?.Open("shop-merchant"); }, "#3a2a1a"));
                         break;
                     case "smith":
+                        body.Add(Btn("Sửa, cường hóa, phân giải", () => { CloseNpc(); Panels?.Open("shop-smith"); }, "#3a2a3a"));
                         body.Add(Btn("Sửa hết đồ đang mặc", () => g.RepairAll(), "#3a2a1a"));
                         break;
                     case "bounty":

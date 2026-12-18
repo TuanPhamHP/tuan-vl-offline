@@ -1,5 +1,7 @@
 # Thiết kế giao diện: nhân vật
 
+> **Đã thay ngày 18/12/2026:** nhân vật dựng 3D thật, tỉ lệ 6–7 đầu, bỏ chibi (`nhan-vat-3d.md`). Tài liệu này chỉ còn để tra cứu.
+
 Đọc [README.md](README.md) trước. Lore và định hướng chung ở [../the-gioi.md](../the-gioi.md) mục 9 (áo theo trang bị, linh quang, binh khí bay, phái nhìn qua NPC). File này là hình dáng nhân vật, màn tạo nhân vật, chân dung. Các mục 1 đến 6 viết khi nhân vật còn dựng 3D bằng code; quyết định hình dáng vẫn giữ, nhưng bản Unity vẽ nhân vật bằng tranh tách lớp 2,5D theo mục 7 và [../nhan-vat-25d.md](../nhan-vat-25d.md) (cập nhật 18/12/2026). Bảng Nhân vật đã thiết kế trong [trang-bi.md](trang-bi.md) mục 2.
 
 **Trạng thái:** chủ dự án chốt hệ thống và bảng mẫu C0 ngày 16/12/2026. Chưa code. Các đợt C1–C4 vẽ tiếp (mục 8).
