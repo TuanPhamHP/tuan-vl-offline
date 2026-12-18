@@ -48,6 +48,9 @@ namespace LacKiem.Runtime
         SortingGroup sorting;
         Transform body, halo;
         MeshFilter bodyMf;
+        /// <summary>Thân, vệt sáng, quầng; tắt hết khi tay không</summary>
+        Renderer bodyR, ribbonR, haloR;
+        bool shown = true;
         Material solid, add, haloMat;
         Mesh ribbon; Transform ribbonT;
         string shapeKey;
@@ -87,15 +90,15 @@ namespace LacKiem.Runtime
 
             body = new GameObject("than").transform; body.SetParent(transform, false);
             bodyMf = body.gameObject.AddComponent<MeshFilter>();
-            var mr = body.gameObject.AddComponent<MeshRenderer>(); mr.sharedMaterial = solid; Plain(mr); mr.sortingOrder = 0;
+            var mr = body.gameObject.AddComponent<MeshRenderer>(); mr.sharedMaterial = solid; Plain(mr); mr.sortingOrder = 0; bodyR = mr;
 
             var rg = new GameObject("vet").AddComponent<MeshFilter>(); rg.transform.SetParent(transform, false);
             ribbon = new Mesh { name = "vet-sang" }; ribbon.MarkDynamic(); rg.sharedMesh = ribbon; ribbonT = rg.transform;
-            var rr = rg.gameObject.AddComponent<MeshRenderer>(); rr.sharedMaterial = add; Plain(rr); rr.sortingOrder = 2;
+            var rr = rg.gameObject.AddComponent<MeshRenderer>(); rr.sharedMaterial = add; Plain(rr); rr.sortingOrder = 2; ribbonR = rr;
 
             halo = new GameObject("quang").transform; halo.SetParent(transform, false);
             halo.gameObject.AddComponent<MeshFilter>().sharedMesh = Quad();
-            var hr = halo.gameObject.AddComponent<MeshRenderer>(); hr.sharedMaterial = haloMat; Plain(hr); hr.sortingOrder = 1;
+            var hr = halo.gameObject.AddComponent<MeshRenderer>(); hr.sharedMaterial = haloMat; Plain(hr); hr.sortingOrder = 1; haloR = hr;
         }
 
         static void Plain(Renderer r)
@@ -131,10 +134,19 @@ namespace LacKiem.Runtime
         {
             now += dt;
             var weapon = g.C.Equip?["weapon"];
-            string wt = weapon?.WeaponType;
+            // Tay không thì không có binh khí bay (Hero3D đánh quyền); cầm vào thì hiện ngay ở chỗ nghỉ
+            bool show = weapon != null;
+            if (show != shown)
+            {
+                shown = show; bodyR.enabled = ribbonR.enabled = haloR.enabled = show;
+                snap = true; acting = false; backT = -1; hold = 0; samples.Clear(); ribbon.Clear();
+            }
+            if (!show) return;
+            string wt = weapon.WeaponType;
+            // Món cũ không đọc được loại (save bản 8 để trống) thì vẽ theo loại nhập môn của phái
             if (string.IsNullOrEmpty(wt)) { var es = Skills.SECTS[g.C.Sect]?.EntryWeaponTypes; wt = es != null && es.Count > 0 ? es[0] : "sword"; }
             string shape = wt == "saber" || wt == "short_staff" || wt == "bow" ? wt : "sword";
-            int tier = weapon != null ? (int)Items.GearTier(weapon.Lvl) : 1; int q = weapon != null ? (int)weapon.Q : 0;
+            int tier = (int)Items.GearTier(weapon.Lvl); int q = (int)weapon.Q;
             var tone = UI.Theme.Of(g.C.Sect);
             string key = shape + tier;
             if (key != shapeKey) { shapeKey = key; bodyMf.sharedMesh = Shapes3.Weapon(shape, H * (1 + 0.06f * (tier - 1))); }

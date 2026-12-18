@@ -173,6 +173,7 @@ namespace LacKiem.Runtime
             s.M.Step(new HeroMotion.In { Talking = talking }, dt);
             s.H.Animate(dt, s.M.Clip, s.M.Rate, s.M.Restart);
             s.H.Hanfu?.SyncTint(s.Tier, s.Robe, s.Trim, s.Glow, s.GlowK);
+            s.H.Gear?.Sync(l); // NPC chưa có Look.Gear thì ẩn; model lấy lại từ pool cũng tự xóa món cũ
             s.Snap = false;
             return true;
         }
@@ -228,6 +229,7 @@ namespace LacKiem.Runtime
             }, dt);
             s.H.Animate(dt, s.M.Clip, s.M.Rate, s.M.Restart);
             s.H.Hanfu?.SyncTint(s.Tier, s.Robe, s.Trim, s.Glow, s.GlowK);
+            s.H.Gear?.Sync(a.Look);
             s.Snap = false;
             return true;
         }

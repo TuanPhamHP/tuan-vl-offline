@@ -37,6 +37,8 @@ namespace LacKiem.Runtime
 
         /// <summary>Áo hanfu; null khi tắt Hanfu.Enabled hoặc thân không đo được</summary>
         public Hanfu Hanfu { get; private set; }
+        /// <summary>Hình nón, giày, ngọc bội, nhẫn theo Look.Gear; null khi thân không đo được</summary>
+        public GearVisual Gear { get; private set; }
         /// <summary>Chiều cao 3D của người ở cỡ 1 (đơn vị Unity, trước khi nghiêng)</summary>
         public float Height3 { get; private set; }
         /// <summary>Khóa biến thể (kit, tóc) để Crowd3D gom pool</summary>
@@ -117,6 +119,9 @@ namespace LacKiem.Runtime
             // Áo hanfu dựng bằng code (Hanfu.cs), dựng lúc còn tư thế gốc; tắt bằng Hanfu.Enabled = false
             Hanfu = Hanfu.Create(model, animator, shader, bodyName);
             if (Hanfu != null) mats.Add(Hanfu.Mat);
+            // Nón, giày, ngọc bội, nhẫn (GearVisual.cs), đo lúc còn tư thế gốc; ẩn tới khi Look có món
+            Gear = GearVisual.Create(model, animator, shader, bodyName);
+            if (Gear != null) mats.Add(Gear.Mat);
             model.localPosition = new Vector3(0, -foot, 0);
             Height3 = heightUp * Iso.UP / Iso.UPRIGHT;
             baseScale = Height3 / h;

@@ -132,6 +132,7 @@ namespace LacKiem.Runtime
             motion.Step(s, dt);
             body.Animate(dt, motion.Clip, motion.Rate, motion.Restart);
             body.Hanfu?.Sync(a.Look, sect);
+            body.Gear?.Sync(a.Look);
             snap = false;
         }
     }
