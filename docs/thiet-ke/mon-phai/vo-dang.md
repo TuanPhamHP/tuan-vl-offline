@@ -170,6 +170,7 @@ Bút, ngoại công, hệ Thổ, cận chiến. 13 chiêu: 11 chủ động, 2 b
 
 - Mốc nhịp lên cấp (chủ dự án chốt): chậm như Thiếu Lâm, mỗi nhánh tới cấp 60 trong khoảng 70 đến 80 giờ sim. Bản cũ Võ Đang chết 17 lần trong 64 giờ, nhiều nhất năm phái; sim soi số lần chết.
 - Đạo Gia cần sim đếm số lần dùng chiêu theo hệ để kiểm auto có chọn đúng hệ khắc.
+- Niệm ấn (chủ dự án chốt 18/12/2026): mọi chiêu có hồi chiêu thi triển 2,4 giây, phát ở 83%; để bù, hệ số sát thương các chiêu này nhân `CHANT_DMG` = 1,1 lúc nạp bảng (`Skills.CHANT_DMG` trong `Assets/Game/Core/Data/Skills.cs`), nên số trong bảng mục 4 là số trước khi nhân. Auto vẫn phải niệm, không có luật bỏ niệm khi bị áp sát; về sau Yếu Quyết tăng tốc xuất chiêu. Sim 7 giờ: trước khi niệm cấp 18, chết 9 lần, xong q4b ở 4,68 giờ; sau khi niệm và nhân 1,1 cấp 16, chết 10 lần, q4b (Thổ phỉ tinh anh) chưa xong ở 7 giờ.
 - Huyền Vũ Kiếm Trận chặn đường thật (chủ dự án chốt): A\* của quái phải tính tường, và quái kẹt sau tường không được làm auto chờ mãi (xem bẫy "quái gần nhưng phải đi vòng xa" ở CLAUDE.md).
 
 ## 7. Chưa chốt

@@ -113,6 +113,13 @@ namespace LacKiem.Data
         /// </summary>
         public const double ATK_SPEED = 0.4;
 
+        /// <summary>
+        /// Chiêu niệm ấn (có SkillDef.Impact, thi triển 2,4 giây) mạnh thêm 10% để bù thời gian niệm; vẫn phải niệm, không cho auto bỏ
+        /// niệm (chủ dự án chốt 18/12/2026; về sau Yếu Quyết tăng tốc xuất chiêu). Nhân vào hệ số lúc nạp bảng như ATK_SPEED, nên số
+        /// trong bảng SKILLS là số trước khi nhân.
+        /// </summary>
+        public const double CHANT_DMG = 1.1;
+
         public static readonly JsMap<SkillDef> SKILL;
 
         static Skills()
@@ -130,6 +137,12 @@ namespace LacKiem.Data
                         if (h.Cast.HasValue) h.Cast = Js.ParseFloat(Js.Fixed(h.Cast.Value / ATK_SPEED, 3));
                         if (h.Coef.HasValue) h.Coef = Js.ParseFloat(Js.Fixed(h.Coef.Value / ATK_SPEED, 3));
                     }
+                }
+            foreach (var s in SKILLS)
+                if (s.Impact.HasValue && s.Coef > 0)
+                {
+                    s.Coef = Js.ParseFloat(Js.Fixed(s.Coef * CHANT_DMG, 3));
+                    foreach (var h in new[] { s.Hi, s.Top }) if (h?.Coef != null) h.Coef = Js.ParseFloat(Js.Fixed(h.Coef.Value * CHANT_DMG, 3));
                 }
             SKILL = new JsMap<SkillDef>();
             foreach (var s in SKILLS) SKILL[s.Id] = s;

@@ -25,13 +25,14 @@ namespace LacKiem.Tests
             // Chiêu thường: nội lực, hồi chiêu, hệ số nội suy tuyến tính
             var td = S("dg_tichduong");
             Assert.AreEqual(18, Skills.At(td, 1).Mp); Assert.AreEqual(45, Skills.At(td, 20).Mp);
-            Assert.AreEqual(1.5 + 1.5 * 9 / 19, Skills.At(td, 10).Coef, 1e-9, "hệ số cấp 10");
+            // Chiêu niệm ấn nhân CHANT_DMG lúc nạp bảng (bảng ghi 1,5 → 3,0)
+            Assert.AreEqual((1.5 + 1.5 * 9 / 19) * Skills.CHANT_DMG, Skills.At(td, 10).Coef, 1e-9, "hệ số cấp 10");
             Assert.AreEqual(3.5, Skills.At(td, 10).Cd, 0.03, "hồi chiêu cấp 10");
             // Trấn phái: cấp 20 là Hi, cấp 30 là Top
             var tc = S("dg_thaicuc");
             Assert.AreEqual(30, Skills.MaxLv(tc));
             Assert.AreEqual(180, Skills.At(tc, 20).Mp); Assert.AreEqual(210, Skills.At(tc, 30).Mp); Assert.AreEqual(195, Skills.At(tc, 25).Mp);
-            Assert.AreEqual(7, Skills.At(tc, 30).Coef, 1e-9); Assert.AreEqual(6, Skills.At(tc, 30).Radius, 1e-9);
+            Assert.AreEqual(7 * Skills.CHANT_DMG, Skills.At(tc, 30).Coef, 1e-9); Assert.AreEqual(6, Skills.At(tc, 30).Radius, 1e-9);
             // Hiệu ứng xấu và tâm pháp cũng nội suy
             Assert.AreEqual(0.7, Skills.At(S("dg_trienmong"), 20).Debuff.Slow.Value, 1e-9, "làm chậm cấp 20");
             Assert.AreEqual(8, Skills.At(S("dg_trienmong"), 20).Debuff.Dur, 1e-9, "thời gian làm chậm giữ nguyên");
