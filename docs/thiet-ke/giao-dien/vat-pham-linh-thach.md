@@ -6,13 +6,13 @@
 
 ## 1. Phạm vi
 
-Chỉ vẽ món đã có trong thiết kế kinh tế và mật tịch. 28 tranh:
+Chỉ vẽ món đã có trong thiết kế kinh tế và mật tịch. 30 tranh:
 
-- **Linh Phường** (linh thạch khóa): bùa nhân đôi kinh nghiệm, bùa May Mắn, đá cường hóa bậc cao, bùa bảo hộ cường hóa, giấy giám định cao cấp, Lõi Tái Thiết, mảnh mật tịch, mở rộng túi, mở rộng rương, Tu Chân Yếu Quyết, Tiểu Nhân Sâm, Đại Nhân Sâm, Vô Ngấn Thủy.
+- **Linh Phường** (linh thạch khóa): bùa nhân đôi kinh nghiệm, bùa May Mắn, đá cường hóa bậc cao, bùa bảo hộ cường hóa, giấy giám định cao cấp, Lõi Tái Thiết, mảnh mật tịch, mở rộng túi, mở rộng rương, Bạch Câu Hoàn, Đại Bạch Câu Hoàn (thêm 19/12/2026), Tu Chân Yếu Quyết, Tiểu Nhân Sâm, Đại Nhân Sâm, Vô Ngấn Thủy.
 - **Thiên Khố** (linh thạch thường) thêm: Nữ Oa Tinh Thạch, mảnh Lõi Luân Hồi, Lõi Luân Hồi, 5 ngũ hành thạch, 5 bìa mật tịch theo bậc.
 - **Hai icon tiền:** linh thạch và linh thạch khóa, dùng cho dòng giá trong cửa hàng và số dư trong túi.
 - **Không vẽ lại:** thuốc cao cấp (dùng tranh dược phẩm bậc 4 đến 6) và đồ Thiên (dùng tranh trang bị). Ngoại hình làm sau.
-- **Không vẽ** món trong ảnh nguồn chưa có hệ thống: ngựa (thú cưỡi làm sau), hạt giống Bát Nhã, đan ủy thác Bạch Câu, Tam Thanh, Lục Thần (game đã có chạy bù khi vắng mặt), Tẩy Tủy đơn (trùng công dụng với Lõi Tái Thiết), Thế Thân phù, Cơ quan nhân. Muốn thêm thì chốt công dụng ở kinh-te.md trước.
+- **Không vẽ** món trong ảnh nguồn chưa có hệ thống: ngựa (thú cưỡi làm sau), hạt giống Bát Nhã, đan ủy thác Tam Thanh, Lục Thần (điểm sư môn, danh vọng chưa có), Tẩy Tủy đơn (trùng công dụng với Lõi Tái Thiết), Thế Thân phù, Cơ quan nhân. Muốn thêm thì chốt công dụng ở kinh-te.md trước.
 
 ## 2. Ngôn ngữ hình
 
@@ -24,7 +24,7 @@ Chỉ vẽ món đã có trong thiết kế kinh tế và mật tịch. 28 tranh
 
 ## 3. Tranh
 
-Tranh ở `Art/_Example/vat-pham-linh-thach/tranh/` (56 tệp), bảng soi `bang-soi.png`, ảnh lưới gốc ở `goc/`, công cụ ở `cong-cu/` (`cat-luoi.py` cắt lưới 2×2 thành hai cỡ, `bang-soi.py` dựng bảng soi). Vẽ bằng Figma AI (GPT Flare), 7 ảnh lưới 2×2, khoảng 63 credit; Flare trả nền trong suốt sẵn nên không cần xóa nền.
+Tranh ở `Art/_Example/vat-pham-linh-thach/tranh/` (60 tệp), bảng soi `bang-soi.png`, ảnh lưới gốc ở `goc/`, công cụ ở `cong-cu/` (`cat-luoi.py` cắt lưới 2×2 thành hai cỡ, `bang-soi.py` dựng bảng soi). Vẽ bằng Figma AI (GPT Flare), 7 ảnh lưới 2×2 và 1 ảnh hai món (`goc/luoi-8.png`, cắt theo hai nửa trái phải), khoảng 72 credit; Flare trả nền trong suốt sẵn nên không cần xóa nền.
 
 ## 4. Id, tên và lời dẫn (đề xuất, chờ duyệt)
 
@@ -46,6 +46,8 @@ Món là tên hệ thống đã dùng trong tài liệu kinh tế, mật tịch 
 | `giay_giam_dinh` | Giấy giám định cao cấp | Kính Lúp Thầy Bói | Hiếm | Soi một lượt là biết đồ thật hay đồ chợ. Thầy bói đầu trấn mượn mãi không trả. |
 | `mo_rong_tui` | Mở rộng túi | Túi Không Đáy Lắm | Tốt | Khâu thêm một ngăn bên hông. Nhét được nhiều hơn, còn tìm đồ thì lâu hơn hẳn. |
 | `mo_rong_ruong` | Mở rộng rương | Rương Đẻ Ngăn | Tốt | Mở nắp ra thì thấy thêm một ngăn kéo. Chẳng ai biết nó mọc ra từ lúc nào. |
+| `bach_cau_hoan` | Bạch Câu Hoàn | Bạch Câu Hoàn | Hiếm | Uống xong ngủ một giấc, tỉnh dậy thì ngựa trắng đã chạy qua khe cửa tám lần. Người ngủ, kiếm vẫn tự luyện. |
+| `dai_bach_cau_hoan` | Đại Bạch Câu Hoàn | Đại Bạch Câu Hoàn | Cực phẩm | Ngựa trắng phi nước đại, tám giờ ngủ học bằng mười hai giờ thức. Tỉnh dậy chỉ thấy mình giỏi hơn mà không nhớ vì sao. |
 | `ngu_hanh_kim` | Ngũ hành thạch hệ Kim | Kim Thạch Chói Mắt | Cực phẩm | Đặt dưới nắng trưa là cả trấn phải nheo mắt. Người bán đeo khăn bịt mắt từ sáng. |
 | `ngu_hanh_moc` | Ngũ hành thạch hệ Mộc | Mộc Thạch Nảy Mầm | Cực phẩm | Để quên trong túi ba ngày là mọc rễ ra ngoài. Tưới thêm thì thành chậu cảnh. |
 | `ngu_hanh_thuy` | Ngũ hành thạch hệ Thủy | Thủy Thạch Ướt Túi | Cực phẩm | Lúc nào cũng rịn nước, nên cất riêng xa giấy bùa. Mùa hè thì đem ra chườm trán. |
@@ -76,7 +78,7 @@ Món là tên hệ thống đã dùng trong tài liệu kinh tế, mật tịch 
 
 ## 6. Việc cho agent code
 
-1. Chép 56 tệp trong `Art/_Example/vat-pham-linh-thach/tranh/` vào `Assets/Game/Art/Items/Resources/Items/` (cùng chỗ tranh dược phẩm), để `ItemArt.Get(id, small)` nạp được, import như tranh đồ hiện có.
+1. Chép 60 tệp trong `Art/_Example/vat-pham-linh-thach/tranh/` vào `Assets/Game/Art/Items/Resources/Items/` (cùng chỗ tranh dược phẩm), để `ItemArt.Get(id, small)` nạp được, import như tranh đồ hiện có.
 2. Thêm bảng dữ liệu hiển thị ở lớp Data (ví dụ `ItemLooks.cs` hay một bảng `GOODS_LOOKS` cạnh đó), khóa là id tranh ở mục 4, mỗi dòng `{ name, kind, desc, art, quality }`. Chỉ là dữ liệu hiển thị: không thêm vật phẩm vào gameplay, cửa hàng, loot hay save.
 3. Test EditMode như test dược phẩm: tên 2 đến 4 chữ, lời dẫn 1 đến 2 câu tối đa 120 ký tự, không trùng tên, đủ hai cỡ tranh.
 
