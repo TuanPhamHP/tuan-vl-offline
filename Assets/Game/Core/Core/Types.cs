@@ -133,6 +133,16 @@ namespace LacKiem.Core
         /// </summary>
         public double? Gap, Finish;
         /// <summary>
+        /// Quãng bay của đạn tính theo số lần tầm tung chiêu (Tích Dương Kiếm Khí: 2, kiếm bay xa gấp đôi tầm tung, kể cả ra ngoài màn
+        /// hình); null thì đạn bay Range + 1,2 ô như cũ
+        /// </summary>
+        public double? Fly;
+        /// <summary>
+        /// Đẩy lùi (Thái Thanh Kiếm Khí): viên đạn cuối của loạt đẩy kẻ địch nó trúng lùi theo hướng bay tối đa chừng này ô, dừng
+        /// trước ô chặn; boss không bị đẩy
+        /// </summary>
+        public double? Push;
+        /// <summary>
         /// Chiêu triệu hồi kiếm (Vạn Kiếm Quy Tông): số thanh kiếm và bán kính tìm địch quanh điểm nhắm (ô). Mỗi thanh lao tới một kẻ
         /// địch, đâm Ticks lần cách nhau Every giây, mỗi lần gây sát thương trong bán kính Radius quanh kẻ địch đó
         /// </summary>
@@ -230,9 +240,16 @@ namespace LacKiem.Core
         public List<CampDef> Camps;
         public MapBoss Boss;
         public bool? Town;
+        /// <summary>Thành thị gần nhất: về thành, hồi sinh, trả việc (the-gioi-v2.md); bỏ trống là "lacha"</summary>
+        public string Hub;
+        /// <summary>'thanh' (thành thị) | 'ngoai' (ngoại thành, dã ngoại) | 'dong' (hang động) | 'phai' (đất môn phái)</summary>
+        public string Kind;
+        /// <summary>Bộ hình riêng của map (nền, cây cỏ) khi khác Theme; Theme vẫn quyết định cách sinh vật cản</summary>
+        public string Skin;
     }
 
     // QuestLine (dòng nhiệm vụ, nhiem-vu.md mục 3; truy nã giữ cấu trúc riêng trong Char.bounty): 'main' | 'sect' | 'side' | 'daily'
+    // và của thế giới mở rộng (nhiem-vu-v2.md): 'arc' (chuỗi cốt truyện) | 'world' (nhiệm vụ thế giới)
     // StepKind (kiểu bước, nhiem-vu.md mục 4): 'kill' | 'collect' | 'talk' | 'reach' | 'interact' | 'defend' | 'elite' | 'sect'
     public class QuestStep
     {
@@ -267,6 +284,10 @@ namespace LacKiem.Core
         public double? ItemQ;
         /// <summary>tinh thiết, số bình thuốc sinh lực (phẩm cấp hợp cấp hồi) khi trả</summary>
         public double? Iron, Pots;
+        /// <summary>Nhiệm vụ phải trả xong trước mới nhận được (chuỗi cốt truyện, nhiem-vu-v2.md); bỏ trống là không cần</summary>
+        public string After;
+        /// <summary>Tên chuỗi để gom trong sổ nhiệm vụ (ví dụ "Ba phong thư"); bỏ trống là không thuộc chuỗi</summary>
+        public string Arc;
     }
 
     /// <summary>Điểm { x, y } (đường đi, chỗ sinh, điểm tới trấn)</summary>
@@ -342,6 +363,8 @@ namespace LacKiem.Core
         public double Delay;
         /// <summary>Dải lửa quét cuối của chiêu bắn nối nhau (SkillDef.Finish), để phần hình vẽ khác luồng thường</summary>
         public bool Wave;
+        /// <summary>Số ô đẩy lùi kẻ địch bị viên đạn này trúng (SkillDef.Push); 0 là không đẩy</summary>
+        public double Push;
         public double? Wall;
     }
 

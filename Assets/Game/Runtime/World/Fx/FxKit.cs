@@ -84,7 +84,7 @@ namespace LacKiem.Runtime
         static Texture2D Gen(string name)
         {
             int w = 128, h = 128;
-            if (name == "_comet" || name == "_flame" || name == "_sword") { w = 256; h = 64; } else if (name == "_spike") { w = 64; h = 256; } else if (name == "_arc" || name == "_ring" || name == "_disc" || name == "_shell") { w = h = 256; }
+            if (name == "_comet" || name == "_flame" || name == "_sword" || name == "_blade") { w = 256; h = 64; } else if (name == "_spike") { w = 64; h = 256; } else if (name == "_arc" || name == "_ring" || name == "_disc" || name == "_shell") { w = h = 256; }
             else if (name == "_bolt") { w = 64; h = 256; }
             else if (name == "_pillar") { w = 64; h = 128; } else if (name == "_hex") { w = h = 32; } else if (name == "_thin") { w = h = 512; }
             var px = new Color32[w * h];
@@ -138,6 +138,16 @@ namespace LacKiem.Runtime
                                 if (u < 0.005f || u > 0.995f) d2 = 1;
                                 a = 1 - Smooth(-0.04f, 0.04f, d2);
                                 lum = u > 0.27f ? 0.62f + 0.38f * Mathf.Exp(-y * y / 0.012f) : u > 0.21f ? 0.85f : 0.55f; break;
+                            }
+                        case "_blade":
+                            {
+                                // Lưỡi kiếm trần mũi sang phải (vệt kiếm lửa Tích Dương): không núm, không chuôi, không đốc ngang; lưỡi
+                                // nở dần từ đuôi, thon nhọn ở 22% cuối như _sword
+                                float u = (x + 1) / 2, ay = Mathf.Abs(y);
+                                float hw = 0.42f * (u < 0.76f ? Smooth(0, 0.3f, u) * (1 - 0.15f * Mathf.Clamp01((u - 0.27f) / 0.49f)) : Mathf.Max(0, (0.99f - u) / 0.23f) * 0.85f);
+                                float d2 = u < 0.005f || u > 0.995f ? 1 : ay - hw;
+                                a = (1 - Smooth(-0.04f, 0.04f, d2)) * Smooth(0, 0.12f, u);
+                                lum = 0.62f + 0.38f * Mathf.Exp(-y * y / 0.012f); break;
                             }
                         case "_shell":
                             {

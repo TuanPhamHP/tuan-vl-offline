@@ -34,12 +34,12 @@ namespace LacKiem.Sim
         public string BasicId => Skills.Basic(C.Sect, C.Branch)?.Id;
         /// <summary>Bộ chiêu đang dùng (theo nhánh, hoặc bộ cũ của phái chưa làm lại); phần tử đầu là đòn thường</summary>
         public List<SkillDef> MySkills => Skills.Of(C.Sect, C.Branch);
-        public void GoNpc(string id) { var n = NpcById(id); if (!Town || Dead) return; MoveTo(n.X, n.Y); NpcGoal = id; }
+        /// <summary>Chạy tới một NPC của thành đang đứng; NPC ở thành khác thì không làm gì (phải Thần hành tới thành đó trước)</summary>
+        public void GoNpc(string id) { var n = NpcHere(id); if (n == null || Dead) return; MoveTo(n.X, n.Y); NpcGoal = id; }
         /// <summary>role: NpcDef.Role</summary>
         public bool Near(string role)
         {
-            if (!Town) return false;
-            foreach (var n in World.NPCS) if (n.Role == role && Dist(n.X, n.Y, Player.X, Player.Y) < 2.6) return true;
+            foreach (var n in World.NpcsOf(Map.Def.Id)) if (n.Role == role && Dist(n.X, n.Y, Player.X, Player.Y) < 2.6) return true;
             return false;
         }
         public Actor NearestMob(double max = 9)
@@ -68,9 +68,9 @@ namespace LacKiem.Sim
             Rev++; return true;
         }
         /** Thần hành tới mọi map, không giới hạn cấp (chủ dự án bỏ ngày 18/12/2026; bản web chỉ cho tới map có Min − 2 ≤ cấp). Bot vẫn tự chọn bãi theo cấp quái. */
-        public bool CanTravel(string id) => World.MAP.Has(id);
+        public bool CanTravel(string id) => id != null && World.MAP.Has(id);
         /** Phí thần hành: chỉ tính khi nhảy thẳng từ bãi này sang bãi khác */
-        public double TravelFee(string id) => Town || World.MAP[id].Town == true ? 0 : Economy.TRAVEL_FEE;
+        public double TravelFee(string id) => Town || World.IsTown(id) ? 0 : Economy.TRAVEL_FEE;
         public bool Travel(string id)
         {
             if (Dead || id == Map.Def.Id || !CanTravel(id)) return false;
@@ -81,7 +81,8 @@ namespace LacKiem.Sim
         {
             if (!Dead) return; var c = C; double cost = ReviveCost();
             if (here && c.Money >= cost) { c.Money -= cost; var p = Player; p.State = "idle"; p.Hp = p.St.HpMax * 0.6; p.Mp = p.St.MpMax * 0.6; Rev++; return; }
-            Player.Hp = 0; Enter("lacha"); Player.Hp = Player.St.HpMax;
+            // Về thành gần nhất của map đang đứng (MapDef.Hub); đang ở thành thì hồi sinh ngay tại thành đó
+            Player.Hp = 0; Enter(World.HubOf(Map.Def.Id)); Player.Hp = Player.St.HpMax;
         }
         /** Giá cố định, gấp đôi theo số lần chết trong ngày (GMT+7) */
         public double ReviveCost() => Economy.ReviveCost(C.Daily.Deaths);

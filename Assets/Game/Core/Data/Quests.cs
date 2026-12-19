@@ -200,9 +200,12 @@ namespace LacKiem.Data
         {
             // Cấp phần thưởng (nhip-do.md): hồi có boss hoặc bái sư 90% kinh nghiệm một cấp, hồi khác 70%; tiền, tinh thiết và 10 bình
             // thuốc sinh lực hợp cấp tăng theo cấp hồi; linh thạch khóa tăng theo thứ tự hồi (stoneQuest); đồ thưởng theo `itemQ`.
+            QUESTS.AddRange(QuestsV2.QUESTS);
             foreach (var q in QUESTS)
             {
-                bool big = q.Steps.Exists(s => s.Kind == "sect" || (s.Kind == "kill" && !string.IsNullOrEmpty(s.Mob) && World.MOBS[s.Mob].Boss == true));
+                // Nhiệm vụ của thế giới mở rộng tự đặt thưởng (Xp > 0) thì giữ nguyên
+                if (q.Xp > 0) continue;
+                bool big = q.Steps.Exists(s => s.Kind == "sect" || (s.Kind == "kill" && !string.IsNullOrEmpty(s.Mob) && World.MOBS[s.Mob]?.Boss == true));
                 q.Xp = Js.Round(World.XpNeed(q.Lvl) * (big ? 0.9 : 0.7));
                 q.Gold = Js.Round(80 + q.Lvl * 60);
                 q.Iron = Js.Round(4 + q.Lvl * 0.6); q.Pots = 10;
@@ -210,9 +213,49 @@ namespace LacKiem.Data
             QUEST = new JsMap<QuestDef>();
             foreach (var q in QUESTS) QUEST[q.Id] = q;
             MAIN = QUESTS.FindAll(q => q.Line == "main");
+            BY_GIVER = new Dictionary<string, List<QuestDef>>(); ARCS = new List<string>();
+            foreach (var q in QUESTS)
+            {
+                if (q.Giver != null) { if (!BY_GIVER.TryGetValue(q.Giver, out var l)) BY_GIVER[q.Giver] = l = new List<QuestDef>(); l.Add(q); }
+                if (q.Line == "arc" && !ARCS.Contains(ArcOf(q))) ARCS.Add(ArcOf(q));
+            }
         }
 
-        public static string NpcName(string id) => World.NPCS.Find(n => n.Id == id)?.Name ?? id;
+        /// <summary>Thêm một nhiệm vụ ngoài chính tuyến lúc chạy (test, công cụ soi); game không gọi. Trùng id thì không thêm.</summary>
+        public static bool Register(QuestDef q)
+        {
+            if (q?.Id == null || q.Line == "main" || QUEST[q.Id] != null) return false;
+            QUESTS.Add(q); QUEST[q.Id] = q;
+            if (q.Giver != null) { if (!BY_GIVER.TryGetValue(q.Giver, out var l)) BY_GIVER[q.Giver] = l = new List<QuestDef>(); l.Add(q); }
+            if (q.Line == "arc" && !ARCS.Contains(ArcOf(q))) ARCS.Add(ArcOf(q));
+            return true;
+        }
+        /// <summary>Gỡ nhiệm vụ đã thêm bằng Register</summary>
+        public static void Unregister(string id)
+        {
+            var q = id != null ? QUEST[id] : null; if (q == null || q.Line == "main") return;
+            QUESTS.Remove(q); QUEST.Delete(id); if (q.Giver != null && BY_GIVER.TryGetValue(q.Giver, out var l)) l.Remove(q);
+            if (q.Line == "arc" && !QUESTS.Exists(x => x.Line == "arc" && ArcOf(x) == ArcOf(q))) ARCS.Remove(ArcOf(q));
+        }
+
+        static readonly List<QuestDef> NO_QUEST = new List<QuestDef>();
+        static readonly Dictionary<string, List<QuestDef>> BY_GIVER;
+        /// <summary>Tên các chuỗi cốt truyện (QuestDef.Arc) theo thứ tự xuất hiện trong dữ liệu</summary>
+        public static readonly List<string> ARCS;
+        /// <summary>Nhiệm vụ do một NPC giao, mọi dòng, theo thứ tự khai. Danh sách dùng chung: chỉ đọc.</summary>
+        public static List<QuestDef> ByGiver(string npc) => npc != null && BY_GIVER.TryGetValue(npc, out var l) ? l : NO_QUEST;
+        /// <summary>Dòng của thế giới mở rộng (cốt truyện, thế giới): không thuộc thứ tự chính tuyến</summary>
+        public static bool IsSide(QuestDef q) => q != null && (q.Line == "arc" || q.Line == "world");
+        /// <summary>Thứ tự hiển thị và ưu tiên của dòng: chính tuyến, cốt truyện, thế giới, rồi các dòng khác</summary>
+        public static int LineRank(string line) => line == "main" ? 0 : line == "arc" ? 1 : line == "world" ? 2 : 3;
+        public static string LineName(string line) =>
+            line == "main" ? "Chính tuyến" : line == "arc" ? "Cốt truyện" : line == "world" ? "Thế giới" : line == "sect" ? "Môn phái" : line == "side" ? "Phụ tuyến" : line == "daily" ? "Hằng ngày" : "Nhiệm vụ";
+        /// <summary>Tên chuỗi của một nhiệm vụ cốt truyện; chưa đặt thì gom vào "Chuyện giang hồ"</summary>
+        public static string ArcOf(QuestDef q) => string.IsNullOrEmpty(q?.Arc) ? "Chuyện giang hồ" : q.Arc;
+
+        public static string NpcName(string id) => World.Npc(id)?.Name ?? id;
+        /// <summary>Tên thành NPC đứng, để chỉ đường ("ở Biện Kinh"); NPC của Lạc Hà Trấn hoặc không rõ thì rỗng</summary>
+        static string NpcWhere(string id) { var n = World.Npc(id); return n == null || n.Map == World.HOME ? "" : " ở " + (World.MAP[n.Map]?.Name ?? n.Map); }
 
         // `${x}` với chuỗi undefined in ra "undefined"
         static string Str(string s) => s ?? "undefined";
@@ -220,12 +263,12 @@ namespace LacKiem.Data
         /// <summary>Mô tả ngắn của một bước cho sổ nhiệm vụ và bảng theo dõi</summary>
         public static string StepLabel(QuestStep s)
         {
-            string mob = !string.IsNullOrEmpty(s.Mob) ? World.MOBS[s.Mob].Name : "", where = !string.IsNullOrEmpty(s.Map) ? " ở " + World.MAP[s.Map].Name : "";
+            string mob = !string.IsNullOrEmpty(s.Mob) ? World.MOBS[s.Mob]?.Name ?? s.Mob : "", where = !string.IsNullOrEmpty(s.Map) ? " ở " + (World.MAP[s.Map]?.Name ?? s.Map) : "";
             switch (s.Kind)
             {
                 case "kill": return s.Need == 1 ? "Hạ " + mob + where : "Hạ " + Js.Num(s.Need) + " " + mob + where;
                 case "collect": return "Thu " + Js.Num(s.Need) + " " + Str(s.Item) + " từ " + mob + where;
-                case "talk": return "Gặp " + Str(NpcName(s.Npc));
+                case "talk": return "Gặp " + Str(NpcName(s.Npc)) + NpcWhere(s.Npc);
                 case "reach": return "Tới " + Str(s.Obj) + where;
                 case "interact": return s.Need == 1 ? "Điều tra " + Str(s.Obj) + where : "Điều tra " + Js.Num(s.Need) + " " + Str(s.Obj) + where;
                 case "defend": return "Canh " + Str(s.Obj) + " qua " + Js.Num(s.Need) + " đợt " + mob;

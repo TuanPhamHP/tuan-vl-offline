@@ -71,15 +71,18 @@ namespace LacKiem.Runtime
 
         /// <summary>
         /// Chữ HUD to hơn và có viền tối như HUD kiếm hiệp trên điện thoại (chủ dự án so với VL2 ngày 18/12/2026: chữ cũ nhỏ, mảnh,
-        /// khó đọc trên nền cỏ). Số cỡ chữ ở chỗ gọi Lbl là cỡ cũ, nhân FONT_K ở đây.
+        /// khó đọc trên nền cỏ). Số cỡ chữ ở chỗ gọi Lbl là cỡ cũ, nhân FONT_K ở đây. Từ 19/12/2026 mọi chữ HUD có thêm bóng chữ nhẹ,
+        /// mảnh lệch xuống phải như HUD VL2, nên viền mỏng lại.
         /// </summary>
-        const float FONT_K = 1.4f, OUTLINE = 0.18f;
+        const float FONT_K = 1.4f, OUTLINE = 0.1f;
+        static readonly TextShadow SHADOW = new TextShadow { offset = new Vector2(1, 1.2f), blurRadius = 1.5f, color = new Color(0, 0, 0, 0.8f) };
 
         Label Lbl(string t = "", int size = 15, string col = null, bool bold = false)
         {
             var l = new Label(t) { pickingMode = PickingMode.Ignore };
             l.style.fontSize = Mathf.Round(size * FONT_K); if (col != null) l.style.color = C(col);
             l.style.unityTextOutlineWidth = OUTLINE; l.style.unityTextOutlineColor = new Color(0, 0, 0, 0.9f);
+            l.style.textShadow = SHADOW;
             l.style.marginLeft = l.style.marginRight = l.style.marginTop = l.style.marginBottom = 0;
             l.style.paddingLeft = l.style.paddingRight = l.style.paddingTop = l.style.paddingBottom = 0;
             if (bold && fontBold != null) l.style.unityFontDefinition = FontDefinition.FromSDFFont(fontBold);
@@ -149,8 +152,8 @@ namespace LacKiem.Runtime
 
         // Các phần của HUD
         // (các phần còn lại của bố cục mới ở HudLayout.cs)
-        Label meName, buffs, coin, botTxt, banner, bannerSub, toast, tgtName;
-        Bar hp, mp, xp, tgtBar;
+        Label meName, coin, botTxt, banner, bannerSub, toast, tgtName;
+        Bar tgtBar;
         VisualElement track, logBox, tgtBox, deathBox, npcBox, bannerBox, branchBox;
         /// <summary>Ô chuột vừa nạp chiêu bằng phím tắt: viền sáng trong chốc lát (HudLayout.UpdateCorners)</summary>
         readonly Dictionary<string, float> flashT = new Dictionary<string, float> { ["L"] = 0, ["R"] = 0 };
@@ -397,6 +400,11 @@ namespace LacKiem.Runtime
         }
 
         /* ---------- Bảng theo dõi nhiệm vụ (port tracker của hud.ts) ---------- */
+        /// <summary>Số việc tối đa trên bảng theo dõi (không tính dòng chính tuyến chưa nhận); nhiều hơn thì gom vào một dòng mở sổ nhiệm vụ</summary>
+        const int TRACK_MAX = 5;
+        /// <summary>" ở Biện Kinh" khi NPC đứng ở thành khác thành đang đứng; cùng thành thì rỗng</summary>
+        static string TownOf(Game g, string npc) { var n = World.Npc(npc); return n == null || n.Map == g.Map.Def.Id ? "" : " ở " + (World.MAP[n.Map]?.Name ?? n.Map); }
+        readonly Dictionary<string, string> npcMarks = new Dictionary<string, string>(); double npcMarkRev = -1; string npcMarkMap;
         string lastTrack;
         readonly List<(string a, string t, bool ok, Action fn)> rows = new List<(string, string, bool, Action)>();
 
@@ -405,16 +413,25 @@ namespace LacKiem.Runtime
             var c = g.C; rows.Clear();
             var nx = g.NextMain();
             if (nx == null) rows.Add(("Sen tàn", "Đã xong cốt truyện chính", true, null));
-            else if (!c.Quests.Has(nx.Id)) { var id = nx.Id; rows.Add((nx.Name, c.Lvl >= nx.Lvl ? $"Gặp {Quests.NpcName(nx.Giver)} để nhận" : $"Cần cấp {Fmt.Num(nx.Lvl)}", false, () => app.GoQuest(id))); }
-            var ids = c.Quests.Keys();
-            for (int pass = 0; pass < 2; pass++)
-                foreach (var id in ids)
-                {
-                    var q = Quests.QUEST[id]; if (q == null || (q.Line == "main") != (pass == 0)) continue;
-                    var s = g.Qstep(id); double n = c.Quests[id].N; bool ok = g.QuestReady(id);
-                    var txt = ok || s == null ? $"Về gặp {Quests.NpcName(q.Giver)}" : s.Need > 1 ? $"{Quests.StepLabel(s)}: {Fmt.Num(n)}/{Fmt.Num(s.Need)}" : Quests.StepLabel(s);
-                    rows.Add((q.Name, txt, ok, () => app.GoQuest(id)));
-                }
+            else if (!c.Quests.Has(nx.Id)) { var id = nx.Id; rows.Add((nx.Name, c.Lvl >= nx.Lvl ? $"Gặp {Quests.NpcName(nx.Giver)}{TownOf(g, nx.Giver)} để nhận" : $"Cần cấp {Fmt.Num(nx.Lvl)}", false, () => app.GoQuest(id))); }
+            // Đang làm: chính tuyến trước, rồi cốt truyện, thế giới (Game.ActiveQuests). Bảng theo dõi chỉ hiện TRACK_MAX việc đầu.
+            var ids = g.ActiveQuests(); int more = 0;
+            foreach (var id in ids)
+            {
+                if (rows.Count >= TRACK_MAX) { more++; continue; }
+                var q = Quests.QUEST[id]; var s = g.Qstep(id); double n = c.Quests[id].N; bool ok = g.QuestReady(id);
+                var txt = ok || s == null ? $"Về gặp {Quests.NpcName(q.Giver)}{TownOf(g, q.Giver)}" : s.Need > 1 ? $"{Quests.StepLabel(s)}: {Fmt.Num(n)}/{Fmt.Num(s.Need)}" : Quests.StepLabel(s);
+                string tag = q.Line == "arc" ? "Cốt truyện · " : q.Line == "world" ? "Thế giới · " : "";
+                rows.Add((tag + q.Name, txt, ok, () => app.GoQuest(id)));
+            }
+            if (more > 0) rows.Add(($"Còn {more} việc khác", "Mở sổ nhiệm vụ để xem", false, () => Panels?.Open("quests")));
+            // Việc sư môn đang làm (nhiem-vu-v2.md mục 6): một dòng riêng dưới các nhiệm vụ, bấm là tới nơi
+            var smt = g.SectTaskNow;
+            if (smt != null)
+            {
+                bool ok = g.SectTaskReady; var w = g.SectTaskWhere();
+                rows.Add(("Sư môn · " + g.SectTaskLabel(), ok ? $"Về gặp {Quests.NpcName(w?.Npc)}{TownOf(g, w?.Npc)} để trả" : smt.Need > 1 ? $"Tiến độ: {Fmt.Num(smt.N)}/{Fmt.Num(smt.Need)}" : "Đưa tận tay rồi về báo sứ giả", ok, () => app.GoSectTask()));
+            }
             var key = new StringBuilder();
             foreach (var r in rows) key.Append(r.a).Append('|').Append(r.t).Append('|').Append(r.ok).Append(';');
             var k = key.ToString(); if (k == lastTrack) return; lastTrack = k;
@@ -440,7 +457,7 @@ namespace LacKiem.Runtime
             deathBox.Add(Lbl("Trọng thương", 24, "#ff9a7a", true));
             deathBox.Add(Lbl($"Bại dưới tay {g.DeadBy}. Mất 3% kinh nghiệm đang có.", 14));
             var row = new VisualElement(); row.style.flexDirection = FlexDirection.Row; row.style.marginTop = 10; row.style.flexWrap = Wrap.Wrap;
-            row.Add(Btn("Về Lạc Hà Trấn", () => g.Revive(false), "#3a2a1a"));
+            row.Add(Btn($"Về {World.MAP[World.HubOf(g.Map.Def.Id)]?.Name ?? "thành"}", () => g.Revive(false), "#3a2a1a"));
             var here = Btn($"Hồi sinh tại chỗ, {Fmt.Money(cost)}", () => g.Revive(true), "#3a1a1a"); here.SetEnabled(g.C.Money >= cost); row.Add(here);
             deathBox.Add(row);
             if (app.B.On) deathBox.Add(Lbl("Auto sẽ tự hồi sinh sau giây lát.", 13, "#bfb4a0"));
@@ -471,18 +488,25 @@ namespace LacKiem.Runtime
         }
 
         /* ---------- Bảng NPC tối giản ---------- */
+        static string LineTag(QuestDef q) => q.Line == "arc" ? "[Cốt truyện] " : q.Line == "world" ? "[Thế giới] " : "";
         string npcId, npcSay; double npcRev = -1;
 
         /// <summary>Bảng NPC đang mở (nhân vật chính 3D chuyển sang động tác nói chuyện)</summary>
         public bool NpcOpen => npcId != null;
         /// <summary>Id NPC đang mở bảng (null là không có), để NPC 3D đổi sang động tác nói chuyện</summary>
         public string NpcId => npcId;
-        public void OpenNpc(string id) { npcId = id; npcSay = null; npcRev = -1; npcBox.style.display = DisplayStyle.Flex; RenderNpc(); }
+        public void OpenNpc(string id)
+        {
+            // Xa phu không có việc nhiệm vụ gì thì mở thẳng bảng Thần hành (bản đồ)
+            var g = app.G; var n = World.Npc(id);
+            if (n != null && n.Role == "xaphu" && g.NearNpc(id) && !g.TalkWaiting(id) && g.Offers(id).Count == 0 && g.Given(id).Count == 0) { CloseNpc(); Panels?.Open("map"); return; }
+            npcId = id; npcSay = null; npcRev = -1; sectDrop = false; npcBox.style.display = DisplayStyle.Flex; RenderNpc();
+        }
         public void CloseNpc() { npcId = null; npcBox.style.display = DisplayStyle.None; }
 
         void RenderNpc()
         {
-            var g = app.G; var c = g.C; var n = World.NPCS.Find(q => q.Id == npcId); if (n == null) { CloseNpc(); return; }
+            var g = app.G; var c = g.C; var n = World.Npc(npcId); if (n == null || n.Map != g.Map.Def.Id) { CloseNpc(); return; }
             npcRev = g.Rev; npcBox.Clear();
             npcBox.Add(Lbl(n.Name, 20, "#ffe6a8", true));
             npcBox.Add(Lbl(n.Hint ?? "", 13, "#bfb4a0"));
@@ -497,16 +521,21 @@ namespace LacKiem.Runtime
             {
                 Say(npcSay);
                 // Bước "gặp người" đang chờ NPC này
-                bool talk = false;
-                foreach (var qid in c.Quests.Keys()) { var s = g.Qstep(qid); if (s != null && s.Kind == "talk" && s.Npc == npcId) talk = true; }
-                if (talk) body.Add(Btn("Kể lại sự việc", () => { npcSay = g.Talk(npcId); npcRev = -1; }, "#3a3014"));
-                foreach (var q in Quests.QUESTS)
+                if (g.TalkWaiting(npcId)) body.Add(Btn("Kể lại sự việc", () => { npcSay = g.Talk(npcId); npcRev = -1; }, "#3a3014"));
+                // Việc của mọi dòng (chính tuyến, cốt truyện, thế giới) mà NPC này giao: trả trước, rồi việc đang dở, rồi việc mới
+                var given = g.Given(npcId);
+                foreach (var q in given) { var qid = q.Id; if (g.QuestReady(qid)) { Say(q.Done); body.Add(Btn($"Trả việc: {LineTag(q)}{q.Name}", () => g.TurnIn(qid), "#2d3a22")); } }
+                foreach (var q in given) if (!g.QuestReady(q.Id)) Say($"Đang làm: {q.Name}.");
+                var offers = g.Offers(npcId);
+                for (int i = 0; i < offers.Count; i++)
                 {
-                    if (q.Giver != npcId) continue; var qid = q.Id;
-                    if (g.CanAccept(qid)) { Say(q.Text); body.Add(Btn($"Nhận việc: {q.Name}", () => g.AcceptQuest(qid), "#2d3a22")); }
-                    else if (c.Quests.Has(qid) && g.QuestReady(qid)) { Say(q.Done); body.Add(Btn($"Trả việc: {q.Name}", () => g.TurnIn(qid), "#2d3a22")); }
-                    else if (c.Quests.Has(qid)) Say($"Đang làm: {q.Name}.");
+                    var q = offers[i]; var qid = q.Id;
+                    // Lời giao chỉ đọc cho ba việc đầu, để bảng không dài quá màn hình điện thoại
+                    if (i < 3) Say(q.Text);
+                    body.Add(Btn($"Nhận việc: {LineTag(q)}{q.Name} (cấp {Fmt.Num(q.Lvl)})", () => g.AcceptQuest(qid), "#2d3a22"));
                 }
+                // Nhiệm vụ sư môn: sứ giả môn phái ở mỗi thành, và Sứ giả Tịch Phong sau khi đã nhập môn
+                if (SectTasks.IsEnvoy(n) && (n.Role == SectTasks.ROLE || g.SectTaskOpen)) SectTaskBox(g, body, Say);
                 switch (n.Role)
                 {
                     case "sect":
@@ -530,6 +559,10 @@ namespace LacKiem.Runtime
                         body.Add(Btn("Sửa, cường hóa, phân giải", () => { CloseNpc(); Panels?.Open("shop-smith"); }, "#3a2a3a"));
                         body.Add(Btn("Sửa hết đồ đang mặc", () => g.RepairAll(), "#3a2a1a"));
                         break;
+                    case "xaphu":
+                        Say("Muốn đi đâu, cứ nói với lão một tiếng.");
+                        body.Add(Btn("Thần hành, xem bản đồ", () => { CloseNpc(); Panels?.Open("map"); }, "#3a2a1a"));
+                        break;
                     case "bounty":
                         if (!c.Bounty.On) body.Add(Btn("Nhận truy nã", () => g.AcceptBounty(), "#3a2a1a"));
                         else if (c.Bounty.N >= c.Bounty.Need) body.Add(Btn("Trả truy nã", () => g.TurnInBounty(), "#2d3a22"));
@@ -539,6 +572,33 @@ namespace LacKiem.Runtime
             }
             var close = Btn("Đóng [Esc]", CloseNpc, "#241a14"); close.style.marginTop = 10; close.style.alignSelf = Align.FlexEnd; npcBox.Add(close);
         }
+
+        /// <summary>
+        /// Phần việc sư môn trong bảng sứ giả: lời giao theo phái, nhận, tiến độ, trả, bỏ việc (bấm hai lần mới bỏ), kèm chuỗi của vòng,
+        /// số việc còn lại hôm nay và điểm sư môn
+        /// </summary>
+        void SectTaskBox(Game g, VisualElement body, Action<string> say)
+        {
+            if (!g.SectTaskOpen) { say("Việc sư môn chỉ giao cho đệ tử đã nhập môn. Thiếu hiệp bái sư ở Sứ giả Tịch Phong tại Lạc Hà Trấn trước đã."); return; }
+            var s = g.Sumon; var t = g.SectTaskNow; double left = g.SectTaskLeft;
+            if (t == null)
+            {
+                sectDrop = false;
+                if (left > 0) { say("Sư môn đang cần người. Nhận việc thì làm cho trọn, bỏ dở là chuỗi công của vòng tính lại từ đầu."); body.Add(Btn("Nhận việc sư môn", () => g.AcceptSectTask(), "#2d3a22")); }
+                else say("Hôm nay ngươi đã làm đủ việc cho sư môn. Nghỉ đi, mai quay lại.");
+            }
+            else
+            {
+                say(g.SectTaskSay());
+                var r = g.SectTaskReward(); string rw = $"{Fmt.Num(r.Xp)} kinh nghiệm, {Fmt.Money(r.Money)}, {Fmt.Num(r.Pts)} điểm sư môn" + (r.Round ? " (đã gồm thưởng khép vòng)" : "");
+                if (g.SectTaskReady) body.Add(Btn("Trả việc sư môn", () => g.TurnInSectTask(), "#2d3a22"));
+                else say($"Đang làm: {g.SectTaskLabel()}" + (t.Need > 1 ? $", {Fmt.Num(t.N)}/{Fmt.Num(t.Need)}." : "."));
+                say("Thưởng: " + rw + ".");
+                body.Add(Btn(sectDrop ? "Bấm lần nữa để bỏ việc (chuỗi về 0)" : "Bỏ việc đang làm", () => { if (sectDrop) { sectDrop = false; g.AbandonSectTask(); } else { sectDrop = true; npcRev = -1; } }, "#3a1f1a"));
+            }
+            say($"Vòng này: {Fmt.Num(s.Streak)}/{Fmt.Num(Economy.SUMON_ROUND)} việc liên tiếp. Hôm nay còn {Fmt.Num(left)}/{Fmt.Num(Economy.SUMON_DAILY)} việc. Điểm sư môn: {Fmt.Num(s.Pts)}.");
+        }
+        bool sectDrop;
 
         /* ---------- Sự kiện ---------- */
         public void OnEvent(GameEvent e)
@@ -645,12 +705,19 @@ namespace LacKiem.Runtime
                 bool boss = m.Def?.Boss == true, focus = g.Order != null && g.Order.Target == m.Id || app.View.Hover == m.Id;
                 PutTag(w, $"{m.Name} {Fmt.Num(m.Lvl)}", boss ? "#ffcf3d" : m.Elite == true ? "#ffb070" : focus ? "#fff2c0" : "#f4efe2", m.Hp, m.St.HpMax, true);
             }
-            if (g.Town)
-                foreach (var q in World.NPCS)
+            // NPC của map đang đứng; dấu ?, ! chỉ tính lại khi state đổi (g.Rev) hoặc sang map khác
+            var here = World.NpcsOf(g.Map.Def.Id);
+            if (here.Count > 0)
+            {
+                if (npcMarkRev != g.Rev || npcMarkMap != g.Map.Def.Id) { npcMarkRev = g.Rev; npcMarkMap = g.Map.Def.Id; npcMarks.Clear(); foreach (var q in here) npcMarks[q.Id] = g.NpcMark(q.Id); }
+                foreach (var q in here)
                 {
-                    var mark = g.NpcMark(q.Id);
-                    PutTag(Iso.W(q.X, q.Y, app.View.NpcHeadZ(q)), string.IsNullOrEmpty(mark) ? q.Name : $"{mark}  {q.Name}", string.IsNullOrEmpty(mark) ? "#ffd977" : "#fff27a", 0, 1, false);
+                    // Thành có vài chục NPC: người ngoài khung máy quay thì không dựng thẻ tên
+                    var nw = Iso.W(q.X, q.Y, app.View.NpcHeadZ(q)); if (Mathf.Abs(nw.x - cp.x) > half || Mathf.Abs(nw.y - cp.y) > halfH) continue;
+                    var mark = npcMarks.TryGetValue(q.Id, out var mk) ? mk : "";
+                    PutTag(nw, string.IsNullOrEmpty(mark) ? q.Name : $"{mark}  {q.Name}", string.IsNullOrEmpty(mark) ? "#ffd977" : "#fff27a", 0, 1, false);
                 }
+            }
             foreach (var o in g.Qobjs) PutTag(Iso.W(o.X, o.Y, 0.75f), o.Name, "#ffe49a", 0, 1, false);
             for (int i = tagN; i < tags.Count; i++) if (tags[i].El.style.display != DisplayStyle.None) tags[i].El.style.display = DisplayStyle.None;
 

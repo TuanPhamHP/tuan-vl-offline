@@ -184,7 +184,7 @@ namespace LacKiem.Tests
             Assert.IsNull(SaveFile.Parse("null", NOW));
             Assert.IsNull(SaveFile.Parse("[1,2]", NOW));
             Assert.IsNull(SaveFile.Parse("{\"lvl\":\"5\",\"sect\":\"vodang\",\"v\":8}", NOW), "lvl không phải số");
-            Assert.IsNull(SaveFile.Parse("{\"lvl\":5,\"sect\":\"vodang\",\"v\":12}", NOW), "bản mới hơn SAVE_V");
+            Assert.IsNull(SaveFile.Parse("{\"lvl\":5,\"sect\":\"vodang\",\"v\":13}", NOW), "bản mới hơn SAVE_V");
         }
 
         [Test]
@@ -192,7 +192,7 @@ namespace LacKiem.Tests
         {
             var c = Chars.SimChar("Thử", BotConfig.DefaultBot());
             var js = SaveFile.Serialize(c);
-            StringAssert.StartsWith("{\"v\":11,\"name\":\"Thử\",\"sect\":\"tanthu\",\"branch\":\"\",\"hairStyle\":0,", js);
+            StringAssert.StartsWith("{\"v\":12,\"name\":\"Thử\",\"sect\":\"tanthu\",\"branch\":\"\",\"hairStyle\":0,", js);
             StringAssert.Contains("\"pots\":{\"hp\":[10,0,0,0,0,0],\"mp\":[6,0,0,0,0,0]}", js);
             StringAssert.Contains("\"epoch\":1767229200000", js);
             StringAssert.Contains("\"bot\":{\"map\":\"\",\"boss\":true,", js);

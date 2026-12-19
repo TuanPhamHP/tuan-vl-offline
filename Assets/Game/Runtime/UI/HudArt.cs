@@ -41,7 +41,7 @@ namespace LacKiem.Runtime.UI
             }
         }
 
-        /// <summary>Kiểu hình: bag, char, skills, quests, map, settings, lock, hp, mp, auto, person, mob, up, down, left, right, cd</summary>
+        /// <summary>Kiểu hình: bag, char, skills, quests, map, settings, lock, talk, hp, mp, auto, person, mob, up, down, left, right, cd</summary>
         public string Kind { get => kind; set { if (kind == value) return; kind = value; UseArt(); MarkDirtyRepaint(); } }
 
         /// <summary>Màu chính và màu nhấn; chỉ vẽ lại khi đổi</summary>
@@ -147,6 +147,13 @@ namespace LacKiem.Runtime.UI
                     p.Stroke();
                     Disc(p, P(.5f, .5f), s * .26f);
                     p.fillColor = ink2; Disc(p, P(.5f, .5f), s * .1f);
+                    return;
+                case "talk":
+                    // Bong bóng lời thoại có đuôi, ba chấm
+                    p.BeginPath(); p.MoveTo(P(.2f, .22f)); p.LineTo(P(.8f, .22f)); p.BezierCurveTo(P(.92f, .22f), P(.92f, .64f), P(.8f, .64f));
+                    p.LineTo(P(.46f, .64f)); p.LineTo(P(.28f, .84f)); p.LineTo(P(.32f, .64f)); p.LineTo(P(.2f, .64f)); p.BezierCurveTo(P(.08f, .64f), P(.08f, .22f), P(.2f, .22f));
+                    p.ClosePath(); p.Fill();
+                    p.fillColor = ink2; Disc(p, P(.34f, .43f), s * .05f); Disc(p, P(.5f, .43f), s * .05f); Disc(p, P(.66f, .43f), s * .05f);
                     return;
                 case "lock":
                     p.lineWidth = s * .07f; Ring(p, P(.5f, .5f), s * .27f);

@@ -219,6 +219,36 @@ namespace LacKiem.Save
             c["v"] = 11.0;
         }
 
+        /// <summary>
+        /// Bản 12: nhiệm vụ sư môn (nhiem-vu-v2.md mục 6). Save cũ bắt đầu trống: không điểm, không việc đang làm, bộ đếm ngày và chuỗi bằng 0.
+        /// </summary>
+        static void V11to12(JObject c) { c["sumon"] = Json.ParseTree(Json.Stringify(Chars.NewSumon())); c["v"] = 12.0; }
+        /// <summary>
+        /// Sửa `sumon` cho đúng hình dạng trước khi đổi sang kiểu: thiếu hoặc sai kiểu ở đâu thì chỗ đó về giá trị trống, số âm hay NaN về 0.
+        /// Việc đang làm mà thiếu loại, thiếu đích hoặc số cần không dương thì coi như chưa nhận, để save dị dạng không làm kẹt việc sư môn.
+        /// </summary>
+        static void FixSumon(JObject c)
+        {
+            var d = (JObject)Json.ParseTree(Json.Stringify(Chars.NewSumon())); var o = c["sumon"] as JObject;
+            double num(JToken t) { if (t == null || (t.Type != JTokenType.Integer && t.Type != JTokenType.Float)) return 0; double v = t.Value<double>(); return double.IsNaN(v) || double.IsInfinity(v) || v < 0 ? 0 : v; }
+            string str(JToken t) => t != null && t.Type == JTokenType.String ? t.Value<string>() : "";
+            if (o != null)
+            {
+                foreach (var k in new[] { "pts", "day", "today", "streak", "rounds", "done" }) d[k] = num(o[k]);
+                if (o["task"] is JObject t)
+                {
+                    var dt = (JObject)d["task"];
+                    foreach (var k in new[] { "kind", "map", "mob", "npc", "item", "hub" }) dt[k] = str(t[k]);
+                    dt["need"] = num(t["need"]); dt["n"] = num(t["n"]);
+                    string kind = str(t["kind"]); bool fight = kind == "kill" || kind == "collect";
+                    bool ok = t["on"] != null && t["on"].Type == JTokenType.Boolean && t["on"].Value<bool>() && num(t["need"]) > 0
+                        && (fight ? World.MOBS[str(t["mob"])] != null && World.MAP.Has(str(t["map"])) : kind == "talk" && World.Npc(str(t["npc"])) != null);
+                    dt["on"] = ok;
+                }
+            }
+            c["sumon"] = d;
+        }
+
         /// <summary>Bản 10: hai ô chuột và phím tắt (vo-cong.md mục 7); save cũ bắt đầu trống, ô trái đánh bằng đòn thường</summary>
         static void V9to10(JObject c)
         {
@@ -323,6 +353,7 @@ namespace LacKiem.Save
                 if (Num(c["v"]) < 9) V8to9(c);
                 if (Num(c["v"]) < 10) V9to10(c);
                 if (Num(c["v"]) < 11) V10to11(c);
+                if (Num(c["v"]) < 12) V11to12(c);
                 // Bù trường thiếu cho save đang ở bản mới nhất nhưng thiếu dữ liệu
                 var bot = (JObject)Json.ParseTree(Json.Stringify(BotConfig.DefaultBot()));
                 if (c["bot"] is JObject ob) foreach (var p in ob.Properties()) bot[p.Name] = p.Value.DeepClone();
@@ -330,6 +361,7 @@ namespace LacKiem.Save
                 if (Nullish(c["mats"])) c["mats"] = new JObject();
                 if (Nullish(c["daily"])) c["daily"] = new JObject { ["day"] = 0.0, ["deaths"] = 0.0 };
                 if (Nullish(c["epoch"])) c["epoch"] = nowMs;
+                FixSumon(c);
                 // Riêng bản C#: Char có kiểu, nên equip không phải object, bag không phải mảng (bản web giữ nguyên dữ liệu dị dạng) thành rỗng
                 if (!(c["equip"] is JObject)) c["equip"] = new JObject();
                 if (!(c["bag"] is JArray)) c["bag"] = new JArray();

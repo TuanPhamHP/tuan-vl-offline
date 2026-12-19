@@ -16,13 +16,17 @@ namespace LacKiem.Data
         public double X, Y;
         public Look Look;
         public string Hint;
+        /// <summary>Thành thị NPC đứng (id map); mặc định Lạc Hà Trấn</summary>
+        public string Map = "lacha";
+        /// <summary>Chỗ đứng có tên trong thành (Towns.SPOT_KEYS); có thì X, Y lấy từ TownDef.Spots lúc nạp</summary>
+        public string Spot;
     }
 
     public static class World
     {
         static MobDef M(MobDef m) => m;
 
-        public static readonly JsMap<MobDef> MOBS = FromEntries(new List<MobDef>
+        public static readonly JsMap<MobDef> MOBS = FromEntries(Join(new List<MobDef>
         {
             // Thanh Trúc Lâm
             // Hình nhân gỗ cho chế độ thử võ công: đứng yên, không đánh, không cho kinh nghiệm (Game.callDummies)
@@ -51,7 +55,10 @@ namespace LacKiem.Data
             M(new MobDef { Id = "bocap", Elem = "hoa", PdefK = 1.2, Name = "Xích hạt", Look = new Look { Body = "scorpion", C1 = "#b8431f", C2 = "#4a1a12", C3 = "#f2a33a" }, Hp = 1.15, Atk = 1.1, Spd = 3.1, Range = 1.5, AtkCd = 1.4, Xp = 1.15, Aggro = 4.5 }),
             M(new MobDef { Id = "hophap", Elem = "hoa", Dmg = "noi", MdefK = 1.3, Name = "Huyết Liên hộ pháp", Look = new Look { Body = "human", Species = "soi", Fur = "#3a3238", C1 = "#2b2226", C2 = "#7a1a1f", C3 = "#d9a441", Hat = "mask", Weapon = "staff", Scale = 1.1 }, Hp = 1.3, Atk = 1.15, Spd = 2.8, Range = 4.8, AtkCd = 1.8, Xp = 1.3, Aggro = 5.5, Proj = "fire" }),
             M(new MobDef { Id = "giaochu", Elem = "hoa", Dmg = "noi", Name = "Huyết Liên Giáo Chủ", Look = new Look { Body = "human", Species = "cao", Fur = "#8f1f24", C1 = "#b3202a", C2 = "#1c0c0f", C3 = "#ffcf5c", Hat = "crown", Weapon = "sword", Hair = "#e9e2da", Scale = 1.6 }, Hp = 24, Atk = 1.75, Spd = 3.1, Range = 4.5, AtkCd = 1.5, Xp = 28, Boss = true, Aggro = 7, Proj = "fire", Special = "blood" }),
-        });
+        }, WorldV2.MOBS));
+
+        /// <summary>Nối bảng gốc với bảng của thế giới mở rộng (WorldV2.cs)</summary>
+        static List<T> Join<T>(List<T> a, List<T> b) { a.AddRange(b); return a; }
 
         // Object.fromEntries(list.map(m => [m.id, m])): khóa trùng thì phần tử sau thắng
         static JsMap<MobDef> FromEntries(List<MobDef> l)
@@ -61,7 +68,7 @@ namespace LacKiem.Data
             return r;
         }
 
-        public static readonly List<MapDef> MAPS = new List<MapDef>
+        public static readonly List<MapDef> MAPS = Join(new List<MapDef>
         {
             new MapDef { Id = "lacha", Name = "Lạc Hà Trấn", Desc = "Thị trấn bên sông, nơi nghỉ chân của khách giang hồ.", Min = 1, Max = 60, Size = 72, Seed = 11, Theme = "town", Town = true, Camps = new List<CampDef> {  } },
             new MapDef { Id = "truclam", Name = "Thanh Trúc Lâm", Desc = "Rừng trúc phía nam trấn, sơn tặc lập trại ở sâu bên trong.", Min = 1, Max = 10, Size = 56, Seed = 23, Theme = "bamboo", Camps = new List<CampDef> { new CampDef { Mob = "heo", Lvl = 1 }, new CampDef { Mob = "heo", Lvl = 2 }, new CampDef { Mob = "ran", Lvl = 3 }, new CampDef { Mob = "ran", Lvl = 4 }, new CampDef { Mob = "heo", Lvl = 5 }, new CampDef { Mob = "sontac", Lvl = 6 }, new CampDef { Mob = "ran", Lvl = 7 }, new CampDef { Mob = "sontac", Lvl = 8 }, new CampDef { Mob = "sontac", Lvl = 9 } }, Boss = new MapBoss { Mob = "trai", Lvl = 11, Respawn = 150 } },
@@ -69,11 +76,20 @@ namespace LacKiem.Data
             new MapDef { Id = "como", Name = "Cổ Mộ Hoang", Desc = "Nghĩa địa bỏ hoang, đêm nào cũng nghe tiếng đất động.", Min = 20, Max = 32, Size = 60, Seed = 58, Theme = "grave", Camps = new List<CampDef> { new CampDef { Mob = "nhen", Lvl = 20 }, new CampDef { Mob = "cuongthi", Lvl = 21 }, new CampDef { Mob = "nhen", Lvl = 23 }, new CampDef { Mob = "uhon", Lvl = 24 }, new CampDef { Mob = "cuongthi", Lvl = 25 }, new CampDef { Mob = "nhen", Lvl = 26 }, new CampDef { Mob = "uhon", Lvl = 27 }, new CampDef { Mob = "cuongthi", Lvl = 28 }, new CampDef { Mob = "uhon", Lvl = 29 }, new CampDef { Mob = "cuongthi", Lvl = 30 } }, Boss = new MapBoss { Mob = "thivuong", Lvl = 33, Respawn = 210 } },
             new MapDef { Id = "hanbang", Name = "Hàn Băng Cốc", Desc = "Thung lũng tuyết không tan, lãnh địa của Băng Cung.", Min = 31, Max = 44, Size = 62, Seed = 71, Theme = "snow", Camps = new List<CampDef> { new CampDef { Mob = "gau", Lvl = 31 }, new CampDef { Mob = "ho", Lvl = 32 }, new CampDef { Mob = "gau", Lvl = 34 }, new CampDef { Mob = "ho", Lvl = 35 }, new CampDef { Mob = "bangkiem", Lvl = 36 }, new CampDef { Mob = "gau", Lvl = 37 }, new CampDef { Mob = "bangkiem", Lvl = 39 }, new CampDef { Mob = "ho", Lvl = 40 }, new CampDef { Mob = "bangkiem", Lvl = 41 }, new CampDef { Mob = "bangkiem", Lvl = 42 } }, Boss = new MapBoss { Mob = "cungchu", Lvl = 45, Respawn = 240 } },
             new MapDef { Id = "huyetlien", Name = "Huyết Liên Đàn", Desc = "Tổng đàn ma giáo giữa rừng lá đỏ. Đã vào thì khó ra.", Min = 43, Max = 60, Size = 64, Seed = 97, Theme = "blood", Camps = new List<CampDef> { new CampDef { Mob = "bocap", Lvl = 43 }, new CampDef { Mob = "giaodo", Lvl = 44 }, new CampDef { Mob = "bocap", Lvl = 46 }, new CampDef { Mob = "giaodo", Lvl = 48 }, new CampDef { Mob = "hophap", Lvl = 49 }, new CampDef { Mob = "bocap", Lvl = 51 }, new CampDef { Mob = "giaodo", Lvl = 53 }, new CampDef { Mob = "hophap", Lvl = 55 }, new CampDef { Mob = "giaodo", Lvl = 57 }, new CampDef { Mob = "hophap", Lvl = 58 } }, Boss = new MapBoss { Mob = "giaochu", Lvl = 61, Respawn = 300 } },
-        };
-        /// <summary>Cạnh map ngoài nhân hệ số này: diện tích gấp 6 (chủ dự án yêu cầu 18/12/2026). Trấn giữ nguyên vì bố cục vẽ tay theo ô.</summary>
-        public static readonly double MAP_SIDE_K = Math.Sqrt(6);
-        /// <summary>Số bãi quái mỗi map ngoài nhân hệ số này (mỗi bãi vẫn 5 con): lượng quái gấp 3 (18/12/2026).</summary>
+        }, WorldV2.MAPS);
+        /// <summary>
+        /// Cạnh map ngoài nhân hệ số này: diện tích gấp 6 (chủ dự án yêu cầu 18/12/2026), rồi cạnh gấp đôi nữa (19/12/2026), tức cạnh
+        /// gấp khoảng 4,9 lần bản gốc. Trấn giữ nguyên vì bố cục vẽ tay theo ô.
+        /// </summary>
+        public static readonly double MAP_SIDE_K = Math.Sqrt(6) * 2;
+        /// <summary>Số bãi quái mỗi map ngoài nhân hệ số này: lượng quái gấp 3 (18/12/2026).</summary>
         public const int CAMP_MULT = 3;
+        /// <summary>Số quái mỗi bãi (chủ dự án 19/12/2026: thêm 1 con, trước là 5)</summary>
+        public const int CAMP_SIZE = 6;
+        /// <summary>Bán kính một bãi quái, ô (19/12/2026: quái đứng tản ra, bãi rộng gấp đôi, trước là 3,4)</summary>
+        public const double CAMP_R = 6.8;
+        /// <summary>Quái đuổi xa chỗ sinh tới chừng này ô thì bỏ về (19/12/2026: gấp đôi, trước là 12 và 15 cho boss)</summary>
+        public const double LEASH = 24, LEASH_BOSS = 30;
 
         public static readonly JsMap<MapDef> MAP = MapIndex();
         static JsMap<MapDef> MapIndex()
@@ -131,7 +147,7 @@ namespace LacKiem.Data
         /// <summary>mobDef của bản web (phòng thủ quái theo cấp); trùng tên với kiểu MobDef nhưng C# phân biệt theo ngữ cảnh</summary>
         public static double MobDef(double l) => 3 + 4 * l;
 
-        public static readonly List<NpcDef> NPCS = new List<NpcDef>
+        public static readonly List<NpcDef> NPCS = Place(Join(new List<NpcDef>
         {
             new NpcDef { Id = "truongtran", Name = "Trưởng trấn Lâm Bá", Role = "quest", X = 36, Y = 26, Look = new Look { Body = "human", Species = "gau", C1 = "#4b6a72", C2 = "#27343a", C3 = "#d9a441", Hat = "official", Hair = "#d8d2c6", Beard = true, Rig = "truongtran" }, Hint = "Nhiệm vụ chính" },
             new NpcDef { Id = "thoren", Name = "Thợ rèn Thiết Ngưu", Role = "smith", X = 24, Y = 30, Look = new Look { Body = "human", Species = "trau", C1 = "#8a5430", C2 = "#33201a", C3 = "#b9b2a4", Hat = "band", Weapon = "hammer", Scale = 1.1, Rig = "thoren" }, Hint = "Cường hóa, phân giải" },
@@ -140,6 +156,71 @@ namespace LacKiem.Data
             new NpcDef { Id = "sugia", Name = "Sứ giả Tịch Phong", Role = "sect", X = 42, Y = 29.5, Look = new Look { Body = "human", Species = "soi", C1 = "#3a3f4a", C2 = "#a8323a", C3 = "#e8c46a", Hat = "official", Hair = "#2a2420", Rig = "sugia" }, Hint = "Bái sư nhập môn" },
             new NpcDef { Id = "huyenco", Name = "Đạo nhân Huyền Cơ", Role = "rebirth", X = 20, Y = 19.5, Look = new Look { Body = "human", Species = "de", C1 = "#2b3142", C2 = "#5a4fcf", C3 = "#9ff0ff", Hat = "topknot", Hair = "#e8e8f0", Beard = true, Rig = "huyenco" }, Hint = "Trùng sinh" },
             new NpcDef { Id = "bangtruyna", Name = "Bổ đầu Hàn Thiết", Role = "bounty", X = 43, Y = 24.5, Look = new Look { Body = "human", Species = "cho", C1 = "#2e3640", C2 = "#7c2a22", C3 = "#c9a24a", Hat = "official", Weapon = "blade", Rig = "bangtruyna" }, Hint = "Nhiệm vụ truy nã, lặp lại" },
-        };
+        }, WorldV2.NPCS));
+
+        /// <summary>NPC có Spot thì đứng ở chỗ có tên của thành (TownDef.Spots); thiếu chỗ thì đứng cạnh điểm tới</summary>
+        static List<NpcDef> Place(List<NpcDef> l)
+        {
+            int miss = 0; var lost = new Dictionary<string, int>();
+            foreach (var n in l)
+            {
+                if (n.Spot == null) continue;
+                var t = Towns.Of(n.Map); var p = t?.Spot(n.Spot);
+                if (p == null && t?.Entry != null) { p = new Pt(t.Entry.X + 2 + miss % 5 * 2, t.Entry.Y - 3 - miss / 5 * 2); miss++; }
+                // Thành chưa có TownDef (dữ liệu thành nạp sau): xếp tạm thành lưới quanh giữa map, để vẫn gặp được
+                if (p == null && t == null && n.Map != null)
+                {
+                    lost.TryGetValue(n.Map, out int k); lost[n.Map] = k + 1; double h = Math.Floor((MAP[n.Map]?.Size ?? 72) / 2);
+                    p = new Pt(h - 9 + k % 7 * 3 + 0.5, h - 8 + k / 7 * 3 + 0.5);
+                }
+                if (p != null) { n.X = p.X; n.Y = p.Y; }
+            }
+            return l;
+        }
+
+        static readonly List<NpcDef> NO_NPC = new List<NpcDef>();
+        static readonly Dictionary<string, NpcDef> NPC_BY_ID = NpcIndex();
+        static readonly Dictionary<string, List<NpcDef>> NPC_BY_MAP = NpcMapIndex();
+        static Dictionary<string, NpcDef> NpcIndex()
+        {
+            // Trùng id thì NPC khai trước thắng (NPC của Lạc Hà Trấn giữ nguyên)
+            var r = new Dictionary<string, NpcDef>();
+            foreach (var n in NPCS) if (n?.Id != null && !r.ContainsKey(n.Id)) r[n.Id] = n;
+            return r;
+        }
+        static Dictionary<string, List<NpcDef>> NpcMapIndex()
+        {
+            var r = new Dictionary<string, List<NpcDef>>();
+            foreach (var n in NPCS) { if (n?.Map == null) continue; if (!r.TryGetValue(n.Map, out var l)) r[n.Map] = l = new List<NpcDef>(); l.Add(n); }
+            return r;
+        }
+
+        /// <summary>NPC của một thành thị. Danh sách lập sẵn lúc nạp, dùng chung: chỉ đọc, không sửa.</summary>
+        public static List<NpcDef> NpcsOf(string mapId) => mapId != null && NPC_BY_MAP.TryGetValue(mapId, out var l) ? l : NO_NPC;
+        /// <summary>NPC theo id; không có thì trả null</summary>
+        public static NpcDef Npc(string id) => id != null && NPC_BY_ID.TryGetValue(id, out var n) ? n : null;
+        /// <summary>NPC đầu tiên giữ vai `role` (NpcDef.Role) trong một thành; không có thì trả null</summary>
+        public static NpcDef NpcOfRole(string mapId, string role) { foreach (var n in NpcsOf(mapId)) if (n.Role == role) return n; return null; }
+        /// <summary>Map là thành thị</summary>
+        public static bool IsTown(string mapId) => mapId != null && MAP[mapId]?.Town == true;
+        /// <summary>Thành thị trung tâm mặc định: nơi nhân vật mới bắt đầu, nơi về khi dữ liệu thiếu Hub</summary>
+        public const string HOME = "lacha";
+        /// <summary>Thành gần nhất của một map (về thành, hồi sinh): thành thì là chính nó; map ngoài theo MapDef.Hub, bỏ trống hoặc sai thì Lạc Hà Trấn</summary>
+        public static string HubOf(string mapId)
+        {
+            var m = mapId != null ? MAP[mapId] : null; if (m == null) return HOME; if (m.Town == true) return m.Id;
+            return IsTown(m.Hub) ? m.Hub : HOME;
+        }
+        /// <summary>Thành có NPC giữ vai `role` gần map này nhất: thành của map, không có thì Lạc Hà Trấn, không nữa thì thành đầu tiên có vai đó; null khi không thành nào có</summary>
+        public static string TownWith(string mapId, string role)
+        {
+            string hub = HubOf(mapId); if (NpcOfRole(hub, role) != null) return hub; if (NpcOfRole(HOME, role) != null) return HOME;
+            foreach (var m in MAPS) if (m.Town == true && NpcOfRole(m.Id, role) != null) return m.Id;
+            return null;
+        }
+        /// <summary>Map ngoài nhận một thành làm Hub, theo thứ tự khai trong MAPS</summary>
+        public static List<MapDef> WildOf(string hub) { var r = new List<MapDef>(); foreach (var m in MAPS) if (m.Town != true && HubOf(m.Id) == hub) r.Add(m); return r; }
+        /// <summary>Cấp bãi thấp nhất của map ngoài; map không có bãi thì trả vô cực</summary>
+        public static double CampMin(MapDef m) { double r = double.PositiveInfinity; if (m?.Camps != null) foreach (var c in m.Camps) if (c.Lvl < r) r = c.Lvl; return r; }
     }
 }

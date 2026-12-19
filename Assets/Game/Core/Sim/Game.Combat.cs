@@ -113,14 +113,16 @@ namespace LacKiem.Sim
                 case "bolt":
                     {
                         double n = sd.Count ?? 1, b = JsMath.Atan2(ty - p.Y, tx - p.X);
+                        // Quãng bay: Range + 1,2 ô; chiêu có Fly thì bay Fly lần tầm tung (Tích Dương bay gấp đôi tầm)
+                        double fly = sd.Fly.HasValue ? sd.Range * sd.Fly.Value : sd.Range + 1.2;
                         for (int i = 0; i < n; i++)
                         {
                             double a = b + (n > 1 ? (i / (n - 1) - 0.5) * (sd.Spread ?? 0) : 0), v = 13;
-                            Projs.Add(new Projectile { Id = nid++, X = p.X, Y = p.Y, Vx = JsMath.Cos(a) * v, Vy = JsMath.Sin(a) * v, Left = sd.Range + 1.2, Owner = p.Id, Skill = sd, Coef = co, Pierce = sd.Pierce == true, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = sd.Radius, Delay = (sd.Gap ?? 0) * i });
+                            Projs.Add(new Projectile { Id = nid++, X = p.X, Y = p.Y, Vx = JsMath.Cos(a) * v, Vy = JsMath.Sin(a) * v, Left = fly, Owner = p.Id, Skill = sd, Coef = co, Pierce = sd.Pierce == true, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = sd.Radius, Delay = (sd.Gap ?? 0) * i, Push = sd.Push.HasValue && i == (int)n - 1 ? sd.Push.Value : 0 });
                         }
                         // Dải lửa quét cuối: rộng gấp đôi, xuyên thấu, đi sau luồng cuối cùng
                         if (sd.Finish.HasValue)
-                            Projs.Add(new Projectile { Id = nid++, X = p.X, Y = p.Y, Vx = JsMath.Cos(b) * 13, Vy = JsMath.Sin(b) * 13, Left = sd.Range + 1.2, Owner = p.Id, Skill = sd, Coef = co * sd.Finish.Value, Pierce = true, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = sd.Radius * 2, Delay = (sd.Gap ?? 0) * n + Skills.WAVE_WAIT, Wave = true });
+                            Projs.Add(new Projectile { Id = nid++, X = p.X, Y = p.Y, Vx = JsMath.Cos(b) * 13, Vy = JsMath.Sin(b) * 13, Left = fly, Owner = p.Id, Skill = sd, Coef = co * sd.Finish.Value, Pierce = true, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = sd.Radius * 2, Delay = (sd.Gap ?? 0) * n + Skills.WAVE_WAIT, Wave = true });
                         break;
                     }
                 case "blast":
@@ -326,6 +328,7 @@ namespace LacKiem.Sim
                 else if (s.Kind == "collect" && qrng.Chance(s.Rate ?? 1)) { Log("Nhặt được " + s.Item + " (" + Js.Num(c.Quests[id].N + 1) + "/" + Js.Num(s.Need) + ").", "quest"); Progress(id); }
             }
             if (c.Bounty.On && c.Bounty.Mob == d.Id && c.Bounty.N < c.Bounty.Need) { c.Bounty.N++; Emit(new QuestEvent()); if (c.Bounty.N >= c.Bounty.Need) Log("Đủ số truy nã, về gặp Bổ đầu nhận thưởng.", "quest"); }
+            SectKill(d);
         }
         public void GainXp(double v)
         {
@@ -408,7 +411,7 @@ namespace LacKiem.Sim
                     return;
                 }
             }
-            if (Dist(m.X, m.Y, home.X, home.Y) > (d.Boss == true ? 15 : 12)) { m.Returning = true; m.Target = 0; m.Path = new List<Pt>(); m.StateT = 0; return; }
+            if (Dist(m.X, m.Y, home.X, home.Y) > (d.Boss == true ? World.LEASH_BOSS : World.LEASH)) { m.Returning = true; m.Target = 0; m.Path = new List<Pt>(); m.StateT = 0; return; }
             // Giãn bầy
             foreach (var o in Mobs)
                 if (o != m && o.Hp > 0 && Tr(o.Target))
@@ -452,12 +455,14 @@ namespace LacKiem.Sim
             if (k == "slam") Z(m, m.X + JsMath.Cos(m.Dir) * 1.2, m.Y + JsMath.Sin(m.Dir) * 1.2, 2.8, 1.1, 2.3, "quake", "#ff8a4a");
             if (k == "summon")
             {
-                var c = Map.Def.Camps.Find(q => q.Mob == "soi");
-                if (Mobs.FindAll(o => o.Def.Id == "soi" && !o.Camp.HasValue && o.Hp > 0).Count < 3)
+                // Gọi đàn em: sói ở Hắc Phong Lĩnh; boss của map khác (không có bãi sói) gọi quái của bãi đầu tiên trên map mình
+                var c = Map.Def.Camps.Find(q => q.Mob == "soi") ?? Map.Def.Camps.Find(q => World.MOBS[q.Mob] != null);
+                string sm = c?.Mob;
+                if (sm != null && Mobs.FindAll(o => o.Def.Id == sm && !o.Camp.HasValue && o.Hp > 0).Count < 3)
                     for (int i = 0; i < 2; i++)
                     {
                         var s = PathFind.NearestFree(Map, new Pt(m.X + Rng.Range(-1.5, 1.5), m.Y + Rng.Range(-1.5, 1.5)));
-                        var w = MkMob(World.MOBS["soi"], c.Lvl + 5, s?.X ?? m.X, s?.Y ?? m.Y, false); w.Target = t.Id;
+                        var w = MkMob(World.MOBS[sm], c.Lvl + 5, s?.X ?? m.X, s?.Y ?? m.Y, false); w.Target = t.Id;
                     }
                 Z(m, t.X, t.Y, 2, 1, 1.9, "quake", "#d94a3a");
             }
@@ -499,9 +504,25 @@ namespace LacKiem.Sim
         {
             if (m.Hp <= 0 || q.Hit.Contains(m.Id) || JsMath.Hypot(m.X - q.X, m.Y - q.Y) > q.R + m.R) return false;
             q.Hit.Add(m.Id); var o = Actor(q.Owner);
-            if (o != null) { Hit(o, m, q.Coef, q.Skill); Emit(new FxEvent { Fx = "spark", X = m.X, Y = m.Y, Dir = JsMath.Atan2(q.Vy, q.Vx), R = 0.5, Color = q.Color }); }
+            if (o != null)
+            {
+                Hit(o, m, q.Coef, q.Skill); Emit(new FxEvent { Fx = "spark", X = m.X, Y = m.Y, Dir = JsMath.Atan2(q.Vy, q.Vx), R = 0.5, Color = q.Color });
+                if (q.Push > 0 && m.Hp > 0 && m.Def?.Boss != true) Knock(m, q.Vx, q.Vy, q.Push);
+            }
             if (!q.Pierce) { q.Left = 0; return true; }
             return false;
+        }
+        /// <summary>Đẩy lùi: lùi theo hướng (dx, dy) tối đa dist ô, từng bước 0,25 ô, dừng trước ô chặn; bỏ đường đang đi</summary>
+        void Knock(Actor m, double dx, double dy, double dist)
+        {
+            double l = JsMath.Hypot(dx, dy); if (!(l > 1e-9)) return; dx /= l; dy /= l;
+            int steps = (int)Math.Round(dist / 0.25);
+            for (int i = 0; i < steps; i++)
+            {
+                double nx = m.X + dx * 0.25, ny = m.Y + dy * 0.25; if (Blocked(nx, ny)) break;
+                m.X = nx; m.Y = ny;
+            }
+            m.Path = new List<Pt>();
         }
         void TickProj(double dt)
         {

@@ -65,6 +65,41 @@ namespace LacKiem.Sim
         public double Deaths;
     }
 
+    /// <summary>
+    /// Việc sư môn đang làm (save bản 12): loại việc, đích, số cần và số đã đạt, thành đã nhận. On tắt thì các trường khác không có nghĩa.
+    /// </summary>
+    public class SectTask
+    {
+        public bool On;
+        /// <summary>'kill' (hạ quái) | 'collect' (thu vật phẩm quái rơi) | 'talk' (đưa thư cho một người ở thành khác)</summary>
+        public string Kind;
+        /// <summary>Map của bãi quái (hạ quái, thu vật phẩm) hoặc thành của người nhận thư</summary>
+        public string Map;
+        public string Mob;
+        public string Npc;
+        /// <summary>Tên vật phẩm phải thu, chụp lúc nhận việc</summary>
+        public string Item;
+        /// <summary>Thành đã nhận việc</summary>
+        public string Hub;
+        public double Need;
+        public double N;
+    }
+
+    /// <summary>
+    /// Nhiệm vụ sư môn (save bản 12): điểm sư môn, việc đang làm, số việc đã trả trong ngày `Day` (ngày GMT+7, Economy.DayOf),
+    /// chuỗi việc liên tiếp của vòng đang làm, số vòng và tổng số việc đã xong.
+    /// </summary>
+    public class SectWork
+    {
+        public double Pts;
+        public SectTask Task;
+        public double Day;
+        public double Today;
+        public double Streak;
+        public double Rounds;
+        public double Done;
+    }
+
     /// <summary>Toàn bộ dữ liệu được lưu của một nhân vật. Đổi cấu trúc thì tăng SAVE_V và thêm bước migrate trong SaveFile.cs.</summary>
     public class Char
     {
@@ -126,6 +161,8 @@ namespace LacKiem.Sim
         public double Epoch;
         /// <summary>Bộ đếm trong ngày, về 0 khi qua ngày</summary>
         public Daily Daily;
+        /// <summary>Nhiệm vụ sư môn: điểm, việc đang làm, bộ đếm ngày và chuỗi (save bản 12)</summary>
+        public SectWork Sumon;
     }
 
     /// <summary>Ngoại hình chọn ở màn tạo nhân vật: loài (bản 3D), giới tính (bản 2,5D)</summary>

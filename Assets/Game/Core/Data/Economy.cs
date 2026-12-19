@@ -67,6 +67,23 @@ namespace LacKiem.Data
         /// <summary>Mốc giờ cố định cho sim, để kết quả tất định. Date.UTC(2026, 0, 1, 1, 0, 0)</summary>
         public const double SIM_EPOCH = 1767229200000;
 
+        /* ---------- Nhiệm vụ sư môn (docs/thiet-ke/nhiem-vu-v2.md mục 6) ---------- */
+        /// <summary>Số việc sư môn trả được mỗi ngày (ngày theo GMT+7, DayOf), và số việc liên tiếp làm thành một vòng</summary>
+        public const double SUMON_DAILY = 20, SUMON_ROUND = 10;
+        /// <summary>Thưởng mỗi việc: phần kinh nghiệm của một cấp (World.XpNeed), tiền gốc cộng tiền theo cấp, điểm sư môn</summary>
+        public const double SUMON_XP = 0.04, SUMON_MONEY = 30, SUMON_MONEY_LVL = 20, SUMON_PTS = 10;
+        /// <summary>Việc khép vòng (việc thứ SUMON_ROUND liên tiếp): kinh nghiệm nhân lên và điểm sư môn cộng thêm</summary>
+        public const double SUMON_ROUND_XP = 3, SUMON_ROUND_PTS = 50;
+        /// <summary>Tỉ lệ gieo loại việc: đưa thư, thu vật phẩm; phần còn lại là hạ quái</summary>
+        public const double SUMON_TALK_P = 0.2, SUMON_COLLECT_P = 0.35;
+        /// <summary>Số quái phải hạ, số vật phải thu và tỉ lệ rơi vật mỗi con</summary>
+        public const double SUMON_KILL_MIN = 12, SUMON_KILL_MAX = 18, SUMON_COLLECT_MIN = 5, SUMON_COLLECT_MAX = 8, SUMON_DROP = 0.5;
+        /// <summary>Bãi hợp cấp: không cao hơn nhân vật quá SUMON_OVER cấp, không thấp hơn quá SUMON_BELOW cấp</summary>
+        public const double SUMON_OVER = 1, SUMON_BELOW = 8;
+        public static double SumonXp(double lvl, double rebirth, bool round) => Js.Round(World.XpNeed(lvl, rebirth) * SUMON_XP * (round ? SUMON_ROUND_XP : 1));
+        public static double SumonMoney(double lvl) => SUMON_MONEY + SUMON_MONEY_LVL * lvl;
+        public static double SumonPts(bool round) => SUMON_PTS + (round ? SUMON_ROUND_PTS : 0);
+
         /* ---------- Đổi tiền ---------- */
         /// <summary>Giá một viên linh thạch khóa khi đổi bằng tiền thường</summary>
         public static readonly double LSK_PRICE = Vang(2);
@@ -74,6 +91,11 @@ namespace LacKiem.Data
         /* ---------- Nhóm A: giá cố định ---------- */
         /// <summary>Thần hành tới map không phải trấn</summary>
         public const double TRAVEL_FEE = 500;
+        /// <summary>
+        /// Ủy thác rời mạng: rời game lúc auto đang bật thì khi quay lại game mô phỏng thật khoảng thời gian vắng mặt (không cộng thưởng
+        /// ước lượng). Vắng dưới OFFLINE_MIN giây thì bỏ qua; tối đa OFFLINE_MAX giây mỗi lần.
+        /// </summary>
+        public const double OFFLINE_MIN = 60, OFFLINE_MAX = 8 * 3600;
         /// <summary>Hồi sinh tại chỗ: lần đầu trong ngày, mỗi lần chết sau trong cùng ngày gấp đôi</summary>
         public static readonly double REVIVE_BASE = Bac(2);
         public static double ReviveCost(double deathsToday) => REVIVE_BASE * JsMath.Pow(2, Math.Max(0, deathsToday - 1));

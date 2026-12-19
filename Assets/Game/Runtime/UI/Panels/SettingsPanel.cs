@@ -47,14 +47,9 @@ namespace LacKiem.Runtime.UI
             botState = Lbl("", 14, "#f6ead0"); botState.style.flexShrink = 1; head.Add(botState);
             botBtn = Btn("", () => { App.ToggleBot(); PaintBot(); }, "#5a3a18", 14); head.Add(botBtn);
             s.Add(head); PaintBot();
-            s.Add(UiB.Note("Bật auto là tự làm mọi nhiệm vụ: nhận, làm từng bước, trả. Hết việc làm được thì nhận truy nã, rồi luyện công. Phím Space để bật, tắt."));
+            s.Add(UiB.Note("Auto chỉ tự đánh quái quanh chỗ bật và nhặt đồ. Nhiệm vụ, mua thuốc, bán đồ, sửa đồ làm bằng tay. Ra bãi quái rồi bật auto; rời game lúc auto đang bật thì khi quay lại game chạy bù thời gian vắng mặt. Phím Space để bật, tắt."));
 
             s.Add(Head("Đánh"));
-            var maps = new List<(string, string)> { ("", "Tự chọn theo cấp") };
-            foreach (var m in World.MAPS) if (m.Town != true) maps.Add((m.Id, $"{m.Name}, {Fmt.Num(m.Min)} đến {Fmt.Num(m.Max)}"));
-            s.Add(UiB.Choice("Bản đồ luyện công", "Dùng khi không còn việc nhiệm vụ làm được", maps.ToArray(), () => f.Map ?? "", v => f.Map = v));
-            s.Add(UiB.Range("Đánh quái cao hơn tối đa", null, () => f.LvlOver, v => f.LvlOver = v, -3, 5, 1,
-                v => v > 0 ? $"{Fmt.Num(v)} cấp" : v == 0 ? "bằng cấp" : $"thấp hơn {Fmt.Num(-v)}"));
             s.Add(UiB.Range("Gom quái trước khi đánh", null, () => f.Pull, v => f.Pull = v, 1, 6, 1, v => v == 1 ? "từng con" : $"{Fmt.Num(v)} con"));
             s.Add(UiB.Switch("Săn boss", "Chỉ khi đủ cấp. Thua thì đợi mạnh hơn mới thử lại", () => f.Boss, v => f.Boss = v));
             s.Add(UiB.Switch("Đánh tinh anh", null, () => f.Elite, v => f.Elite = v));
@@ -74,10 +69,8 @@ namespace LacKiem.Runtime.UI
             s.Add(Head("Hồi phục"));
             s.Add(UiB.Range("Uống thuốc sinh lực khi sinh lực dưới", null, () => f.HpAt, v => f.HpAt = v, 0, 0.9, 0.05, v => v > 0 ? UiB.Pct(v) : "không uống"));
             s.Add(UiB.Range("Uống thuốc nội lực khi nội lực dưới", null, () => f.MpAt, v => f.MpAt = v, 0, 0.9, 0.05, v => v > 0 ? UiB.Pct(v) : "không uống"));
-            s.Add(UiB.Range("Về trấn khi thuốc sinh lực còn", null, () => f.PotMin, v => f.PotMin = v, 0, 20, 1, v => $"{Fmt.Num(v)} bình"));
-            s.Add(UiB.Range("Mỗi lần mua đủ", null, () => f.PotBuy, v => f.PotBuy = v, 10, 200, 10, v => $"{Fmt.Num(v)} bình"));
-            s.Add(UiB.Switch("Hồi sinh tại chỗ", "Tốn tiền, không đủ thì về trấn", () => f.ReviveHere, v => f.ReviveHere = v));
-            s.Add(UiB.Note("Chết hai lần trong 7 phút thì auto tự hạ xuống bãi dễ hơn."));
+            s.Add(UiB.Switch("Hồi sinh tại chỗ", "Tốn tiền; không đủ thì về thành rồi quay lại bãi", () => f.ReviveHere, v => f.ReviveHere = v));
+            s.Add(UiB.Note("Chết " + Fmt.Num(LacKiem.Bot.BotConfig.ANCHOR_DEATHS) + " lần trong 7 phút thì auto tự tắt: bãi đó đang quá sức."));
 
             s.Add(Head("Đồ đạc"));
             var q = new (double, string)[Items.Q_NAME.Length];
@@ -88,23 +81,12 @@ namespace LacKiem.Runtime.UI
             s.Add(UiB.Choice("Nhặt đồ từ phẩm", null, q, () => f.PickQ, v => f.PickQ = v));
             s.Add(UiB.Switch("Nhặt tiền, linh thạch, thuốc, tinh thiết", null, () => f.PickGold, v => f.PickGold = v));
             s.Add(UiB.Switch("Tự mặc đồ mạnh hơn", null, () => f.AutoEquip, v => f.AutoEquip = v));
-            s.Add(UiB.Choice("Bán cho thương nhân", null, sell.ToArray(), () => f.SellQ, v => f.SellQ = v));
             s.Add(UiB.Choice("Phân giải lấy tinh thiết", "Đồ để bán không bị phân giải; không bao giờ đụng tới thần binh", brk.ToArray(), () => f.BreakQ, v => f.BreakQ = v));
             s.Add(UiB.Range("Tự cường hóa tới", null, () => f.EnhanceTo, v => f.EnhanceTo = v, 0, Items.PLUS_MAX, 1, v => v > 0 ? $"+{Fmt.Num(v)}" : "không"));
-            s.Add(UiB.Range("Về sửa đồ khi độ bền dưới", null, () => f.RepairAt, v => f.RepairAt = v, 0, 0.5, 0.05, v => v > 0 ? UiB.Pct(v) : "không sửa"));
 
             s.Add(Head("Phát triển"));
             s.Add(UiB.Switch("Tự cộng tiềm năng", $"Theo tỉ lệ gợi ý của {Skills.SECTS[g.C.Sect].Name}", () => f.Attr, v => f.Attr = v));
             s.Add(UiB.Switch("Tự học võ công", "Chiêu mới trước, rồi tâm pháp", () => f.SkillUp, v => f.SkillUp = v));
-            var sects = new List<(string, string)> { ("", "Không tự chọn") };
-            foreach (var id in Skills.JOINABLE) { var sd = Skills.SECTS[id]; if (string.IsNullOrEmpty(sd.Gender) || sd.Gender == g.C.Gender) sects.Add((id, sd.Name)); }
-            s.Add(UiB.Choice($"Phái tự nhập khi đủ cấp {Fmt.Num(Skills.SECT_JOIN_LVL)}", null, sects.ToArray(), () => f.AutoSect ?? "", v => { f.AutoSect = v; Host.Refresh(); }));
-            var abs = string.IsNullOrEmpty(f.AutoSect) ? null : Skills.BranchesOf(f.AutoSect);
-            if (abs != null && abs.Count > 0)
-            {
-                var opts = new List<(string, string)>(); foreach (var b in abs) opts.Add((b.Id, $"{b.Name}, {b.Weapon}"));
-                s.Add(UiB.Choice("Nhánh tự chọn", "Phái này chia nhánh; bái sư là vào luôn nhánh", opts.ToArray(), () => Skills.Branch(f.AutoSect, f.AutoBranch) != null ? f.AutoBranch : abs[0].Id, v => f.AutoBranch = v));
-            }
 
             s.Add(Head("Thống kê từ lần bật auto"));
             s.Add(UiB.Note("Tính theo giờ trong game.", 12));

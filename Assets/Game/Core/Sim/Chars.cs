@@ -25,7 +25,7 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Phiên bản cấu trúc save. Đổi cấu trúc Char thì tăng SAVE_V và thêm bước migrate trong SaveFile.cs.</summary>
-        public const double SAVE_V = 11;
+        public const double SAVE_V = 12;
         public const int BAG_MAX = 48;
         public static JsMap<double> EmptyAttr()
         {
@@ -52,9 +52,12 @@ namespace LacKiem.Sim
                 Map = "lacha", X = Town.TOWN_ENTRY.X, Y = Town.TOWN_ENTRY.Y, NextId = 1,
                 Quests = new JsMap<QState>(), Qdone = new List<string>(), Bounty = new Bounty { On = false, Map = "", Mob = "", Need = 0, N = 0, Done = 0 }, BossAt = new JsMap<double>(),
                 Stat = new CharStat { Kills = 0, Deaths = 0, Time = 0, Bosses = 0, BotTime = 0 }, Bot = bot, BotOn = false, Seen = seen ?? epoch, Clock = 0,
-                Epoch = epoch, Daily = new Daily { Day = 0, Deaths = 0 },
+                Epoch = epoch, Daily = new Daily { Day = 0, Deaths = 0 }, Sumon = NewSumon(),
             };
         }
+        /// <summary>Nhiệm vụ sư môn lúc chưa làm gì: không điểm, không việc, bộ đếm ngày và chuỗi bằng 0</summary>
+        public static SectWork NewSumon() => new SectWork { Pts = 0, Task = NewSectTask(), Day = 0, Today = 0, Streak = 0, Rounds = 0, Done = 0 };
+        public static SectTask NewSectTask() => new SectTask { On = false, Kind = "", Map = "", Mob = "", Npc = "", Item = "", Hub = "", Need = 0, N = 0 };
         /// <summary>Hai ô chuột trống (ô trái đánh bằng đòn thường), chưa gán phím</summary>
         /// <summary>Số bộ chiêu và số ô mỗi bộ của cụm chiêu trên màn hình</summary>
         public const int BAR_SETS = 4, BAR_SLOTS = 8;
@@ -66,7 +69,8 @@ namespace LacKiem.Sim
             return r;
         }
         /// <summary>Nhân vật dùng trong sim: đồng hồ bắt đầu từ mốc cố định để kết quả tất định</summary>
-        public static Char SimChar(string name, BotCfg bot, string species = "cao") => NewChar(name, new NewLook { Species = species }, bot, Economy.SIM_EPOCH);
+        /// <summary>Nhân vật của sim và test: auto làm mọi việc (BotCfg.AutoQuest bật) để đo nhịp độ cả chương</summary>
+        public static Char SimChar(string name, BotCfg bot, string species = "cao") { bot.AutoQuest = true; return NewChar(name, new NewLook { Species = species }, bot, Economy.SIM_EPOCH); }
         public static double GearTier(double lvl) => Items.GearTier(lvl);
 
         static readonly string[] LOOK_SLOTS = { "weapon", "armor", "helm", "boots" };

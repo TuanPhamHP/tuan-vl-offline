@@ -29,6 +29,12 @@ namespace LacKiem.Sim
         public double T;
     }
 
+    /// <summary>Nơi cần tới của một nhiệm vụ (Game.QuestWhere): map, và NPC cần gặp nếu có</summary>
+    public class QuestSpot
+    {
+        public string Map, Npc;
+    }
+
     /// <summary>Thưởng truy nã (kiểu trả về của bountyReward)</summary>
     public class BountyReward
     {
@@ -88,8 +94,10 @@ namespace LacKiem.Sim
         {
             C = c;
             int s = Js.ToInt32(seed);
-            Rng = new Rng(seed); wearRng = new Rng(s ^ 0x5bd1e995); wpnRng = new Rng(s ^ 0x6a09e667); qrng = new Rng(s ^ 0x2f6b1c3d);
+            Rng = new Rng(seed); wearRng = new Rng(s ^ 0x5bd1e995); wpnRng = new Rng(s ^ 0x6a09e667); qrng = new Rng(s ^ 0x2f6b1c3d); smRng = new Rng(s ^ 0x3c6ef372); smDropRng = new Rng(s ^ 0x1f83d9ab);
             // Nạp save đang ở trấn thì luôn về điểm tới: save cũ lưu tọa độ của trấn 36 × 36 (thanh-tri.md mục 6), mà SAVE_V không đổi
+            // Save nhắc tới map không còn trong dữ liệu thì về Lạc Hà Trấn thay vì ném lỗi
+            if (c.Map == null || !World.MAP.Has(c.Map)) c.Map = World.HOME;
             Enter(c.Map, World.MAP[c.Map]?.Town == true ? null : new Pt(c.X, c.Y));
         }
 
@@ -118,7 +126,7 @@ namespace LacKiem.Sim
                 State = "idle", StateT = 0, CastDur = 0, Path = new List<Pt>(), Target = 0, Look = look, AtkCd = 0, Moved = 0,
             };
             Mobs = new List<Actor>(); Pets = new List<Actor>(); Drops = new List<Drop>(); Projs = new List<Projectile>(); Zones = new List<Zone>(); respawn = new List<RespawnAt>(); Order = null; Queued = null; pend = null; Channel = null; NpcGoal = null; bossId = 0;
-            for (int i = 0; i < Map.Camps.Count; i++) for (int k = 0; k < 5; k++) Spawn(i);
+            for (int i = 0; i < Map.Camps.Count; i++) for (int k = 0; k < World.CAMP_SIZE; k++) Spawn(i);
             Qobjs = new List<QObj>(); wave = new List<double>(); SyncQuest();
             Rev++; Emit(new MapEvent { Id = id });
         }
@@ -179,7 +187,7 @@ namespace LacKiem.Sim
         public void Tick(double dt)
         {
             var c = C; var p = Player; c.Clock += dt; c.Stat.Time += dt; CombatT += dt;
-            c.Epoch += dt * 1000; double day = Economy.DayOf(c.Epoch); if (day != c.Daily.Day) { c.Daily.Day = day; c.Daily.Deaths = 0; }
+            c.Epoch += dt * 1000; double day = Economy.DayOf(c.Epoch); if (day != c.Daily.Day) { c.Daily.Day = day; c.Daily.Deaths = 0; } if (day != Sumon.Day) SumonDay();
             if (Cds.Count > 0) foreach (var k in Cds.Keys()) { Cds[k] -= dt; if (Cds[k] <= 0) Cds.Delete(k); }
             HpCd = Math.Max(0, HpCd - dt); MpCd = Math.Max(0, MpCd - dt);
             // Thử võ công: đầy nội lực, không hồi chiêu, hình nhân tụt dưới 40% máu thì hồi đầy
@@ -258,7 +266,9 @@ namespace LacKiem.Sim
         double AtkRate(Actor a) { double slow = 0; foreach (var b in a.Buffs) slow = Math.Max(slow, b.AtkSlow ?? 0); return 1 - Math.Min(0.9, slow); }
 
         Actor MobAlive(double id) { foreach (var m in Mobs) if (m.Id == id && m.Hp > 0) return m; return null; }
-        static NpcDef NpcById(string id) { foreach (var n in World.NPCS) if (n.Id == id) return n; return null; }
+        static NpcDef NpcById(string id) => World.Npc(id);
+        /// <summary>NPC đang đứng trên map hiện tại (chỉ gặp được NPC của thành mình đang ở); không thì null</summary>
+        NpcDef NpcHere(string id) { var n = World.Npc(id); return n != null && n.Map == Map.Def.Id ? n : null; }
 
         void TickPlayer(double dt)
         {
@@ -303,8 +313,9 @@ namespace LacKiem.Sim
             else if (p.State == "move") { p.State = "idle"; p.StateT = 0; }
             if (NpcGoal != null)
             {
-                var n = NpcById(NpcGoal);
-                if (Dist(p.X, p.Y, n.X, n.Y) < 1.9) { p.Path = new List<Pt>(); p.Dir = JsMath.Atan2(n.Y - p.Y, n.X - p.X); NpcGoal = null; Emit(new NpcEvent { Id = n.Id }); }
+                var n = NpcHere(NpcGoal);
+                if (n == null) NpcGoal = null;
+                else if (Dist(p.X, p.Y, n.X, n.Y) < 1.9) { p.Path = new List<Pt>(); p.Dir = JsMath.Atan2(n.Y - p.Y, n.X - p.X); NpcGoal = null; Emit(new NpcEvent { Id = n.Id }); }
                 else if (p.Path.Count == 0) NpcGoal = null;
             }
         }

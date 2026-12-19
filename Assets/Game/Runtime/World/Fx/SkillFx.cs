@@ -359,7 +359,7 @@ namespace LacKiem.Runtime
                 return;
             }
             var hs = HitSkill(c, g); var st = FxStyle.Of(hs); float k = c.Crit ? 1.35f : 1f;
-            if (hs?.Id == CHANVU || hs?.Id == BATQUAI || hs?.Wall != null || hs?.Id == LACSUONG || hs?.Id == TRIENMONG || hs?.Id == VANKIEM || hs?.Id == THIENTHANH)
+            if (hs?.Id == CHANVU || hs?.Id == BATQUAI || hs?.Wall != null || hs?.Id == LACSUONG || hs?.Id == TRIENMONG || hs?.Id == VANKIEM || hs?.Id == THIENTHANH || hs?.Id == THAITHANH)
             {
                 // Trong vùng Thất Tiệt mọi con trúng cùng nhịp: chỉ chớp nhỏ và vài tia, để kiếm giáng là hình chính; vòng trói, kiếm
                 // triệu hồi (30 lần đâm) và lửa nối nhau (6 lần trúng mỗi con) cũng vậy
@@ -419,6 +419,8 @@ namespace LacKiem.Runtime
                 }
                 var sd = pr.Skill; var st = FxStyle.Of(sd);
                 if (sd?.Id == THIENTHANH) { Fin(pr, x, y, dir, ang, perL, st, order); continue; }
+                if (sd?.Id == TICHDUONG) { FireSword(pr, x, y, pos, dir, ang, perL, order); continue; }
+                if (sd?.Id == THAITHANH) { Crescent(pr, x, y, st, order); continue; }
                 float F = (sd != null && FLAME.TryGetValue(sd.Id, out var fl) ? fl : 2f) * PROJ_K * perL;
                 // Mũi luồng ở ngay trước điểm đạn, thân luồng kéo về sau
                 var center = pos - dir * (F * 0.32f);
@@ -710,6 +712,81 @@ namespace LacKiem.Runtime
                 LinkFade(a0, Iso.W(c.X + Math.Cos(a) * len, c.Y + Math.Sin(a) * len), A(st.Body, 0.45f), GROUND + 5);
             }
             var ring = Spawn("_ring", FxKit.Glow, a0, 0.7f, 1.2f * FxKit.G, 2 * len * FxKit.G * 0.6f, A(st.Glow, 0.6f), GROUND + 8, 0.5f); ring.Ground = true;
+        }
+
+        /* ---------- Thái Thanh Kiếm Khí ---------- */
+        const string THAITHANH = "dg_thaithanh";
+        /// <summary>Bán kính (ô) của cung kiếm khí Thái Thanh: cung mở ±75 độ nên nửa dây cung gần bằng bán kính này</summary>
+        const float ARC_R = 1.9f;
+        /// <summary>
+        /// Thái Thanh (chủ dự án 19/12/2026): mỗi viên đạn là một đường kiếm khí vòng cung nằm ngang ngang ngực, lưng cung hướng về
+        /// phía bay; hai dư ảnh mờ dần phía sau, lõi trắng mảnh, quầng sáng in trên đất, đốm sáng tóe ở hai đầu cung. Texture _arc vẽ
+        /// cung ở 78% bán kính nên tâm sprite lùi lại chừng đó để chính cung nằm đúng chỗ viên đạn.
+        /// </summary>
+        void Crescent(Projectile pr, double x, double y, FxStyle st, int order)
+        {
+            double v = Math.Sqrt(pr.Vx * pr.Vx + pr.Vy * pr.Vy); if (!(v > 1e-9)) return;
+            double ux = pr.Vx / v, uy = pr.Vy / v, back = 0.78 * ARC_R;
+            float ga = FxKit.GroundAngle(Math.Atan2(pr.Vy, pr.Vx)), d = 2 * ARC_R * FxKit.G, hgt = 0.6f * U;
+            float fl = 0.9f + 0.1f * Mathf.Sin(now * 40 + (float)pr.Id);
+            Frame(S("_soft"), FxKit.Glow, Iso.W(x, y), d * 0.8f, A(st.Body, 0.22f), GROUND + 11, true);
+            for (int i = 3; i >= 1; i--)
+                Frame(S("_arc"), FxKit.Glow, Iso.W(x - ux * (back + 0.45 * i), y - uy * (back + 0.45 * i), hgt), d * (1 - 0.05f * i), A(st.Body, 0.6f / (i + 0.3f)), order - 2 - i, true, ga);
+            var at = Iso.W(x - ux * back, y - uy * back, hgt);
+            // Lưỡi cung: thân đặc màu thép có viền tối (cộng sáng trắng trên cỏ sáng thì chìm), dày lên bằng ba cung lệch cỡ, rồi
+            // quầng và lõi trắng cộng sáng
+            var steel = Color.Lerp(STEEL, st.Body, 0.3f);
+            Frame(S("_arc"), FxKit.Glow, at, d * 1.1f, A(st.Glow, 0.8f * fl), order - 2, true, ga);
+            Frame(S("_arc"), FxKit.Body, at, d * 1.05f, A(steel, 1), order - 1, true, ga);
+            Frame(S("_arc"), FxKit.Body, at, d, A(steel, 1), order, true, ga);
+            Frame(S("_arc"), FxKit.Body, at, d * 0.95f, A(steel, 1), order, true, ga);
+            Frame(S("_arc"), FxKit.Hot, at, d * 1.0f, A(Color.white, 0.85f * fl), order + 1, true, ga);
+            Frame(S("_arc"), FxKit.Hot, at, d * 0.97f, A(Color.white, 0.6f * fl), order + 1, true, ga);
+            if (R01() < 0.7f * FxLevel.Parts)
+            {
+                // Đốm sáng rơi lại ở một trong hai đầu cung
+                double side = R01() < 0.5f ? 1 : -1, ex = x - uy * side * ARC_R * 0.9 - ux * 0.3, ey = y + ux * side * ARC_R * 0.9 - uy * 0.3;
+                parts.Emit(1, true, 0, Iso.W(ex, ey, hgt), new Vector3(Rs(0.6f), 0.4f + R01() * 0.6f, 0), 0.08f, st.Glow, 0.3f, 0, true);
+            }
+        }
+
+        /* ---------- Tích Dương Kiếm Khí ---------- */
+        const string TICHDUONG = "dg_tichduong";
+        /// <summary>
+        /// Tích Dương (chủ dự án 19/12/2026: bản có thanh kiếm thép viền cam quá xấu, kiếm bay ra phải là vệt kiếm đỏ rực như lửa).
+        /// Cả viên đạn là một vệt lửa hình lưỡi kiếm, không còn thanh kiếm thép: thân lửa đỏ đặc (trộn thường, cộng sáng trên nền cỏ
+        /// thì đỏ ngả vàng), lớp cam và lõi vàng trắng cộng sáng bên trong, đầu vệt là bóng lưỡi kiếm nung trắng; quầng đỏ in trên đất
+        /// dưới đường bay; tàn lửa và khói đỏ rơi lại phía sau.
+        /// </summary>
+        void FireSword(Projectile pr, double x, double y, Vector3 pos, Vector3 dir, float ang, float perL, int order)
+        {
+            float fl = 1 + 0.07f * Mathf.Sin(now * 37 + (float)pr.Id * 2.1f), F = 4.4f * PROJ_K * perL * fl;
+            Color red = Iso.Hex("#e81a0a"), ember = Iso.Hex("#ff4a12"), orange = Iso.Hex("#ff8a1c");
+            float Th(float w) => w * U / (0.25f * F);
+            var mid = pos - dir * (F * 0.34f);
+            // Quầng đỏ trên đất theo hướng bay
+            double v = Math.Sqrt(pr.Vx * pr.Vx + pr.Vy * pr.Vy);
+            if (v > 1e-9) Frame(S("_soft"), FxKit.Glow, Iso.W(x - pr.Vx / v * 1.4, y - pr.Vy / v * 1.4), 1, A(ember, 0.5f), GROUND + 11, true, FxKit.GroundAngle(Math.Atan2(pr.Vy, pr.Vx)), 3.6f, 1.0f);
+            // Thân lửa đỏ đặc, rồi cam, rồi lõi vàng trắng
+            Frame(S("_flame"), FxKit.Body, mid, F, A(red, 0.96f), order - 3, false, ang, 1, Th(1.4f));
+            Frame(S("_flame"), FxKit.Glow, mid + dir * (F * 0.03f), F * 0.92f, A(ember, 1), order - 2, false, ang, 1, Th(0.98f));
+            Frame(S("_flame"), FxKit.Glow, mid + dir * (F * 0.07f), F * 0.8f, A(orange, 1), order - 1, false, ang, 1, Th(0.58f));
+            if (Lv != FxLevel.THAP) Frame(S("_flame"), FxKit.Hot, mid + dir * (F * 0.12f), F * 0.62f, A(GOLD, 0.9f), order, false, ang, 1, Th(0.27f));
+            // Bóng lưỡi kiếm nung trắng ở đầu vệt: quầng đỏ hình kiếm, lưỡi vàng trắng
+            float sw = 2.0f * PROJ_K * perL, swT = 0.5f * U * PROJ_K;
+            var swc = pos - dir * (sw * 0.34f);
+            // Lưỡi trần (_blade): chủ dự án bảo bỏ thanh ngang ở tay cầm
+            Frame(S("_blade"), FxKit.Glow, swc, 1, A(ember, 1), order + 1, false, ang, sw * 1.1f, swT * 4 * 1.5f);
+            Frame(S("_blade"), FxKit.Hot, swc, 1, A(Color.Lerp(GOLD, Color.white, 0.45f), 1), order + 2, false, ang, sw, swT * 4 * 0.75f);
+            // Tàn lửa và khói đỏ rơi lại
+            var perp = new Vector3(-dir.y, dir.x, 0);
+            for (int i = 0; i < N(3f); i++)
+            {
+                var at = pos - dir * (R01() * F * 0.85f) + perp * Rs(0.22f * U * PROJ_K);
+                parts.Emit("_soft", 1, 0, true, -0.25f, at, -dir * (0.5f + R01()) + perp * Rs(0.5f) + new Vector3(0, 0.5f + R01() * 0.6f, 0), 0.06f + R01() * 0.04f, A(i % 2 == 0 ? GOLD : ember, 1), 0.35f + R01() * 0.25f);
+            }
+            if (Lv != FxLevel.THAP && R01() < 0.5f)
+                parts.Emit("_puff", 1, 0, true, -0.1f, pos - dir * (F * (0.5f + R01() * 0.4f)), -dir * 0.3f + new Vector3(0, 0.35f, 0), 0.4f * U, A(red, 0.45f), 0.5f, R01() * 360);
         }
 
         /* ---------- Thiên Thanh Thuần Dương Kiếm ---------- */

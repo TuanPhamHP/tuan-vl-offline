@@ -291,7 +291,8 @@ namespace LacKiem.Present
             {
                 ids.Add(pr.Id); if (projSeen.Contains(pr.Id)) continue; projSeen.Add(pr.Id);
                 double extra = pr.Friendly ? PROJ_EXTRA_PLAYER : PROJ_EXTRA_MOB;
-                double L0 = (pr.Skill != null ? pr.Skill.Range : g.Mobs.Find(m => m.Id == pr.Owner)?.Def?.Range ?? 0) + extra;
+                // Quãng bay ban đầu như sim đặt lúc sinh đạn: Range + extra, chiêu có Fly thì Range × Fly
+                double L0 = pr.Skill?.Fly != null ? pr.Skill.Range * pr.Skill.Fly.Value : (pr.Skill != null ? pr.Skill.Range : g.Mobs.Find(m => m.Id == pr.Owner)?.Def?.Range ?? 0) + extra;
                 double step = JsMath.Hypot(pr.Vx, pr.Vy) * DT, born = now - Math.Max(0, Js.Round((L0 - pr.Left) / step) - 1);
                 Tracks.TryGetValue(pr.Owner, out var tr);
                 if (tr != null && !tr.ImpactSeen && (tr.Arch == "bolt" || tr.Arch == "mobShot")) { tr.ImpactSeen = true; tr.Impact = born; if (tr.Who == "player" && (!q || born == now)) Recover(tr, g.Player, born); }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using LacKiem.Core;
 using UnityEngine;
 
 namespace LacKiem.Runtime
@@ -8,6 +9,7 @@ namespace LacKiem.Runtime
     /// sim không đổi. Tranh nền 2D vẽ tay "ve_<tên>" ở Assets/Game/Art/Ground/Resources/Ground, sinh từ SVG lặp liền mép bằng
     /// scripts/nen-svg.py (nguồn SVG ở Art/Ground/Svg~); L() tự thêm tiền tố "ve_". Tranh vẽ không có normal map ("_n"), nên mặt phẳng.
     /// Ảnh chụp CC0 cũ cất ở Art/Ground/Photo (ngoài Resources, không vào build).
+    /// Map có bộ hình riêng (MapDef.Skin: thôn, đầm lầy, quan ải...) tra theo Key(def): Skin trước, không có thì Theme.
     /// Bốn lớp: nền, đường (theo khoảng cách tới đường của MapGen), đá/sỏi (dưới đá, bia, mảng theo nhiễu, dải quanh nhà trong trấn),
     /// phụ (mảng theo nhiễu, dưới gốc cây). Chồng theo thứ tự nền, phụ, đá, đường.
     /// </summary>
@@ -95,8 +97,74 @@ namespace LacKiem.Runtime
                 ExtraAt = 0.56f, StoneAt = 0.68f,
                 WaterA = "#6b1a20", WaterB = "#300a10",
             },
+
+            /* ---------- Bộ hình của map ngoài đợt thế giới mở rộng (MapDef.Skin, the-gioi-v2.md mục 2) ---------- */
+            // Thôn (Hạnh Hoa Thôn, Long Tuyền Thôn): cỏ xuân sáng, đường đất, sỏi, mảng ruộng mới cày có mạ non
+            ["thon"] = new Theme
+            {
+                Base = L("co_thao", 4f, null, 1f, 0f), Road = L("duong", 4f, "#f4ead8"), Stone = L("soi", 2.5f, "#eee0c8"), Extra = L("luong", 4f, null, 1f, 0.12f),
+                // Ruộng là mảng lớn theo nhiễu, không phủ dưới gốc cây; sỏi chỉ còn dưới chân đá
+                ExtraAt = 0.62f, StoneAt = 0.78f, ExtraProp = 0.1f, Patch = 9,
+                WaterA = "#58b4bc", WaterB = "#2a7890", Haze = "#3f6a34",
+            },
+            // Thôn hoang (Giang Tân Thôn): đất nứt xám nhạt, cỏ úa bạc màu từng mảng, đường đất xám, đá cuội cũ quanh bia
+            ["thon_hoang"] = new Theme
+            {
+                Base = L("datkho", 4f, "#d4dcdc"), Road = L("duong", 4f, "#b8b4b0"), Stone = L("dacuoi", 3f, "#c8c8c4", 1, 0.3f), Extra = L("co_b", 3.5f, "#d0dcd8"),
+                ExtraAt = 0.6f, StoneAt = 0.76f,
+                WaterA = "#5c8088", WaterB = "#2c4a56", Haze = "#6a7470",
+            },
+            // Đầm lầy (Vân Mộng Trạch, Lương Sơn Bạc): bùn rêu ẩm có vũng nước, lối đi đất, sỏi rêu, mảng cỏ dày; nước xanh ngọc sẫm
+            ["dam_lay"] = new Theme
+            {
+                Base = L("bun", 4f, null, 1f, 0.2f), Road = L("duong", 4f, "#d0c4a0"), Stone = L("soi", 2.5f, "#c8d8c0"), Extra = L("co_a", 4f, null, 1f, 0f),
+                ExtraAt = 0.6f, StoneAt = 0.74f,
+                WaterA = "#4fa090", WaterB = "#236260", Haze = "#2f4c3a",
+            },
+            // Núi đá (Kiếm Các, Nhị Long Sơn, Vũ Di Sơn): đất đá vàng son, mảng sỏi son, đường đất, mảng cỏ úa
+            ["nui_da"] = new Theme
+            {
+                Base = L("datkho", 4f, "#f6e2c0"), Road = L("duong", 4f, "#f0dcc0"), Stone = L("soi", 2.5f, "#f0d4a8"), Extra = L("co_b", 3.5f, "#f0e8c0"),
+                ExtraAt = 0.62f, StoneAt = 0.7f, StoneProp = 0.9f,
+                WaterA = "#5a94a0", WaterB = "#2c5c70", Haze = "#7a6444",
+            },
+            // Quan ải (Nhạn Môn Quan, Kiếm Môn Quan): hoàng thổ nứt nẻ, đường đất nện, sỏi vàng, mảng cỏ khô
+            ["bien_ai"] = new Theme
+            {
+                Base = L("hoangtho", 4f), Road = L("datkho", 4f, "#e8d0a8"), Stone = L("soi", 2.5f, "#ecdcb4"), Extra = L("co_b", 3.5f, "#f4e8a8"),
+                ExtraAt = 0.64f, StoneAt = 0.8f,
+                WaterA = "#6aa0a0", WaterB = "#356a70", Haze = "#8c7444",
+            },
+            // Thảo nguyên (Đại Thảo Nguyên): cỏ dài rạp theo gió ngả vàng, mảng cỏ vàng hơn (cùng tranh, màu nhân khác, cỡ lặp khác), rất ít sỏi
+            ["thao_nguyen"] = new Theme
+            {
+                Base = L("co_thao", 4.5f, "#fbf0b8", 1f, 0f), Road = L("duong", 4f, "#f0e0c0"), Stone = L("soi", 2.5f, "#e8e0c8"), Extra = L("co_thao", 5.5f, "#f6d890", 1f, 0f),
+                ExtraAt = 0.6f, StoneAt = 0.76f, ExtraProp = 0.2f, Patch = 10, Macro = 0.22f,
+                WaterA = "#58a8c0", WaterB = "#2a6c90", Haze = "#5c8038",
+            },
+            // Bờ biển (Đông Hải Hải Tân): cát gợn sóng có vỏ sò, lối đi cát nện, sỏi trắng, mảng cỏ ven biển; nước xanh ngọc, ngoài map là biển
+            ["bo_bien"] = new Theme
+            {
+                Base = L("cat", 4f, null, 1f, 0.15f), Road = L("datkho", 4f, "#f0e0c0"), Stone = L("soi", 2.5f, "#f4ecdc"), Extra = L("co_b", 3.5f, "#e0f0b0"),
+                // Sỏi xám sẫm trên cát nhạt trông bẩn, nên gần như không có mảng sỏi theo nhiễu và dưới chân đá chỉ phủ nhẹ
+                ExtraAt = 0.68f, StoneAt = 0.82f, StoneProp = 0.5f,
+                WaterA = "#58d0c8", WaterB = "#1f94b0", Haze = "#4f9aa4",
+            },
+            // Quỷ thành (Phong Đô): nền đá xám xanh nứt vỡ, đường đá tấm sẫm, đá cuội lạnh, mảng rêu; nước tối, sương xanh đêm
+            ["quy_thanh"] = new Theme
+            {
+                Base = L("daxam", 4f, null, 1f, 0.06f), Road = L("dalat", 3f, "#aab4c8", 1.2f, 0.08f), Stone = L("dacuoi", 3f, "#b4bccc", 1, 0.2f), Extra = L("reu", 4f, "#a8c0c0"),
+                ExtraAt = 0.66f, StoneAt = 0.7f,
+                WaterA = "#3f6c7a", WaterB = "#162c3c", Haze = "#232c3a",
+            },
         };
 
         public static Theme Of(string theme) => theme != null && THEMES.TryGetValue(theme, out var t) ? t : THEMES["bamboo"];
+
+        /// <summary>
+        /// Khóa tra bảng hình của một map: bộ hình riêng (MapDef.Skin) khi bảng này có, không thì kiểu sinh map (MapDef.Theme). Mọi bảng
+        /// hình theo kiểu map (nền ở đây, màu ở WorldView.THEMES, cây cỏ ở Flora2D) tra bằng khóa kiểu này; Skin lạ tự rơi về Theme.
+        /// </summary>
+        public static string Key(MapDef d) => d == null ? null : d.Skin != null && THEMES.ContainsKey(d.Skin) ? d.Skin : d.Theme;
     }
 }

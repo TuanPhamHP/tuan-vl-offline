@@ -201,6 +201,30 @@ namespace LacKiem.Tests
             hits = Tries();
             Assert.GreaterOrEqual(want, 3); Assert.AreEqual(want, hits, "mỗi thanh kiếm đâm đúng 3 lần");
             var sl = d0.Buffs.Find(b => b.Id == "dg_thaicuc"); Assert.IsNotNull(sl, "phải làm chậm"); Assert.AreEqual(0.9, sl.Slow.Value, 1e-9);
+            // Tích Dương: kiếm bay xa gấp đôi tầm tung chiêu (lúc thấy đạn nó đã bay một nhịp 0,65 ô)
+            var td = Skills.At(Skills.SKILL["dg_tichduong"], 20);
+            for (int i = 0; i < 20; i++) g.Tick(0.05);
+            Assert.AreEqual("ok", g.CastAt("dg_tichduong", d0.X, d0.Y));
+            int fire = 0; for (int i = 0; i < 44 && fire == 0; i++) { g.Tick(0.05); fire = g.Projs.Count; }
+            Assert.AreEqual(1, fire); Assert.IsTrue(g.Projs[0].Pierce);
+            Assert.Greater(g.Projs[0].Left, 2 * td.Range - 0.7); Assert.LessOrEqual(g.Projs[0].Left, 2 * td.Range);
+            // Thái Thanh: tụ chiêu 0,4 giây, hai đường kiếm khí cùng một đường thẳng, bay 7 ô; trúng thì choáng 2 giây, đường
+            // sau đẩy lùi tối đa 5 ô theo hướng bay
+            var tt = Skills.At(Skills.SKILL["dg_thaithanh"], 20);
+            Assert.AreEqual(0.4, tt.Cast * tt.Impact.Value, 1e-9, "tụ chiêu 0,4 giây");
+            for (int i = 0; i < 30; i++) g.Tick(0.05);
+            double bx = d0.X, by = d0.Y, kx = d0.X - p.X, ky = d0.Y - p.Y, kl = JsMath.Hypot(kx, ky); kx /= kl; ky /= kl;
+            g.Events.Clear(); Assert.AreEqual("ok", g.CastAt("dg_thaithanh", d0.X, d0.Y));
+            int arcs = 0; for (int i = 0; i < 12 && arcs == 0; i++) { g.Tick(0.05); arcs = g.Projs.Count; }
+            Assert.AreEqual(2, arcs, "hai đường kiếm khí");
+            Assert.AreEqual(0, g.Projs[0].Push, 1e-9); Assert.AreEqual(5, g.Projs[1].Push, 1e-9, "đường sau mới đẩy lùi");
+            Assert.LessOrEqual(g.Projs[1].Left, 7 + 1e-9, "bay 7 ô");
+            for (int i = 0; i < 20; i++) g.Tick(0.05);
+            Assert.AreEqual(0, g.Projs.Count);
+            double moved = (d0.X - bx) * kx + (d0.Y - by) * ky;
+            Assert.Greater(moved, 0.2, "hình nhân phải bị đẩy lùi theo hướng bay"); Assert.LessOrEqual(moved, 5 + 1e-6);
+            var stun = d0.Buffs.Find(b => b.Id == "dg_thaithanh");
+            if (stun != null) { Assert.IsTrue(stun.Stun == true); Assert.AreEqual(2, stun.Dur, 1e-9); }
             // Thất Tiệt: bảy kiếm giáng cách nhau 0,15 giây, thời gian niệm giữ 2,4 giây
             Assert.AreEqual(0.15, Skills.SKILL["dg_chanvu"].Every.Value, 1e-9); Assert.AreEqual(2.4, Skills.SKILL["dg_chanvu"].Cast, 1e-9);
         }

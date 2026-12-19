@@ -14,12 +14,13 @@ namespace LacKiem.Runtime
     /// (không có HUD), ghép thành &lt;id chiêu&gt;.png rồi thoát. Chạy được trong Editor nền (LacKiem.EditorTools.FxShotRun), không cần build.
     /// Chụp HUD cỡ điện thoại: `-lk-hud &lt;tệp.png&gt; [-lk-res 2682x1320] [-lk-dpr 3]` thì vào Thử võ công ở map -lk-fxmap, bật chế độ
     /// cảm ứng, vẽ thế giới và HUD vào hai texture cỡ đó, ghép lại rồi thoát (cũng chạy được bằng FxShotRun). `-lk-panel map` mở thêm một
-    /// bảng trước khi chụp.
+    /// bảng trước khi chụp, `-lk-buffs` bật vài trạng thái để soi hàng icon trạng thái. `-lk-tour id,id@x:y,...` đi một vòng các map và
+    /// chụp mỗi map một ảnh (không vào Thử võ công); `-lk-zoom n` đặt nấc zoom.
     /// </summary>
     public sealed class DevShot : MonoBehaviour
     {
         string path, map, fxDir, fxSect = "vodang", fxOnly, fxMap = "truclam", hudOut; bool auto; float secs = 25; int fxLv = FxLevel.CAO;
-        int hudW = 2682, hudH = 1320; float hudDpr = 3; string hudPanel; bool hudAim;
+        int hudW = 2682, hudH = 1320; float hudDpr = 3; string hudPanel, hudTour, hudGoto; bool hudAim, hudBuffs; int hudZoom = 4;
 
         /// <summary>Đọc tham số dòng lệnh; trả về ô lưu muốn dùng (mặc định giữ nguyên)</summary>
         public static int Setup(App app, int slot)
@@ -37,7 +38,7 @@ namespace LacKiem.Runtime
             string fx = Arg(a, "-lk-fx"), hudShot = Arg(a, "-lk-hud");
             if (shot != null || fx != null || hudShot != null)
             {
-                var d = app.gameObject.AddComponent<DevShot>(); d.path = shot; d.auto = auto; d.map = map; d.secs = secs; d.hudOut = hudShot; d.hudPanel = Arg(a, "-lk-panel"); d.hudAim = Array.IndexOf(a, "-lk-aim") >= 0;
+                var d = app.gameObject.AddComponent<DevShot>(); d.path = shot; d.auto = auto; d.map = map; d.secs = secs; d.hudOut = hudShot; d.hudPanel = Arg(a, "-lk-panel"); d.hudAim = Array.IndexOf(a, "-lk-aim") >= 0; d.hudBuffs = Array.IndexOf(a, "-lk-buffs") >= 0; d.hudTour = Arg(a, "-lk-tour"); d.hudGoto = Arg(a, "-lk-goto"); if (int.TryParse(Arg(a, "-lk-zoom"), out var zi)) d.hudZoom = zi;
                 var res = Arg(a, "-lk-res")?.Split('x');
                 if (res != null && res.Length == 2 && int.TryParse(res[0], out var rw) && int.TryParse(res[1], out var rh)) { d.hudW = rw; d.hudH = rh; }
                 if (float.TryParse(Arg(a, "-lk-dpr"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var dpr)) d.hudDpr = dpr;
@@ -82,12 +83,42 @@ namespace LacKiem.Runtime
             yield return new WaitForSecondsRealtime(3);
             while (app.G == null || app.Hud == null) yield return null;
             var g = app.G;
+            if (hudTour != null) { yield return Tour(app); yield break; }
             if (!string.IsNullOrEmpty(fxMap) && g.Map.Def.Id != fxMap && g.Travel(fxMap)) { while (g.Channel != null || g.Map.Def.Id != fxMap) yield return null; yield return new WaitForSecondsRealtime(1); }
             g.StartTest(fxSect);
 #if !(UNITY_WEBGL && !UNITY_EDITOR)
             Quality.Dpr = hudDpr;
 #endif
-            app.Hud.SetTouch(true); app.View.ZoomIndex = 4;
+            app.Hud.SetTouch(true); app.View.ZoomIndex = hudZoom;
+            // Soi hàng icon trạng thái (-lk-buffs): bật Vô Ngã Tâm Pháp, uống một bình sinh lực và một bình nội lực
+            if (hudBuffs) { g.Use("dg_vonga"); app.Pot("hp"); app.Pot("mp"); }
+            // Nhiều bảng (-lk-panel a,b,c): chụp mỗi bảng một ảnh <tệp>_<bảng>.png rồi thoát
+            if (hudPanel != null && hudPanel.Contains(","))
+            {
+                var cm = app.View.Cam; var r1 = new RenderTexture(hudW, hudH, 24); var r2 = new RenderTexture(hudW, hudH, 24);
+                cm.targetTexture = r1; app.Hud.RenderTo(r2);
+                string stem = hudOut.EndsWith(".png") ? hudOut.Substring(0, hudOut.Length - 4) : hudOut;
+                yield return new WaitForSecondsRealtime(3);
+                foreach (var pid0 in hudPanel.Split(','))
+                {
+                    // "bag+" là Túi đồ có sẵn đồ thử và đang chọn món đầu (soi cột thẻ đồ)
+                    string pid = pid0.TrimEnd('+'); bool pick = pid0.EndsWith("+");
+                    if (pick) { g.TestKit(); LacKiem.Runtime.UI.BagPanel.DevPickFirst = true; }
+                    app.Hud.Panels?.Open(pid); yield return new WaitForSecondsRealtime(1.5f);
+                    var w1 = Read(r1); var u1 = Read(r2); var a1 = w1.GetPixels32(); var b1 = u1.GetPixels32();
+                    for (int i = 0; i < a1.Length; i++) { float k = 1 - b1[i].a / 255f; a1[i] = new Color32((byte)Mathf.Min(255, b1[i].r + a1[i].r * k), (byte)Mathf.Min(255, b1[i].g + a1[i].g * k), (byte)Mathf.Min(255, b1[i].b + a1[i].b * k), 255); }
+                    w1.SetPixels32(a1); w1.Apply(); System.IO.File.WriteAllBytes(stem + "_" + pid + (pick ? "2" : "") + ".png", w1.EncodeToPNG());
+                    Debug.Log("[LK hud] đã chụp bảng " + pid0); Destroy(w1); Destroy(u1);
+                    app.Hud.Panels?.Close(); LacKiem.Runtime.UI.BagPanel.DevPickFirst = false; yield return new WaitForSecondsRealtime(0.4f);
+                }
+                cm.targetTexture = null; app.Hud.RenderTo(null);
+#if UNITY_EDITOR
+                UnityEditor.EditorApplication.Exit(0);
+#else
+                Application.Quit();
+#endif
+                yield break;
+            }
             if (hudPanel != null) { yield return new WaitForSecondsRealtime(1); app.Hud.Panels?.Toggle(hudPanel); }
             var cam = app.View.Cam;
             var rw = new RenderTexture(hudW, hudH, 24); var ru = new RenderTexture(hudW, hudH, 24); // cần stencil: khung có overflow hidden (minimap, nhiệm vụ) cắt bằng stencil
@@ -113,6 +144,65 @@ namespace LacKiem.Runtime
             System.IO.File.WriteAllBytes(hudOut, w.EncodeToPNG());
             Debug.Log("[LK hud] đã chụp " + hudOut + " " + hudW + "x" + hudH);
             cam.targetTexture = null; app.Hud.RenderTo(null);
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.Exit(0);
+#else
+            Application.Quit();
+#endif
+        }
+
+        /// <summary>
+        /// Đi một vòng các map (-lk-tour id,id,...; mỗi mục có thể kèm điểm tới "id@x:y") và chụp mỗi map một ảnh cả thế giới lẫn HUD:
+        /// &lt;tệp -lk-hud bỏ đuôi&gt;_&lt;id&gt;.png. Không vào Thử võ công, nên thấy đúng NPC, quái, nhiệm vụ của map. Giữa hai map ghé
+        /// qua Lạc Hà Trấn để khỏi tốn phí thần hành. -lk-zoom đặt nấc zoom.
+        /// </summary>
+        IEnumerator Tour(App app)
+        {
+            var g = app.G;
+#if !(UNITY_WEBGL && !UNITY_EDITOR)
+            Quality.Dpr = hudDpr;
+#endif
+            app.Hud.SetTouch(true); app.View.ZoomIndex = hudZoom;
+            var cam = app.View.Cam;
+            var rw = new RenderTexture(hudW, hudH, 24); var ru = new RenderTexture(hudW, hudH, 24);
+            cam.targetTexture = rw; app.Hud.RenderTo(ru);
+            string stem = hudOut.EndsWith(".png") ? hudOut.Substring(0, hudOut.Length - 4) : hudOut;
+            foreach (var item in hudTour.Split(','))
+            {
+                var parts = item.Split('@'); string id = parts[0];
+                float t0 = Time.realtimeSinceStartup;
+                if (g.Map.Def.Id != id)
+                {
+                    if (!g.Town && g.Map.Def.Id != "lacha" && g.Travel("lacha")) { while ((g.Channel != null || g.Map.Def.Id != "lacha") && Time.realtimeSinceStartup - t0 < 20) yield return null; }
+                    if (!g.Travel(id)) { Debug.Log("[LK tour] không tới được " + id); continue; }
+                    while ((g.Channel != null || g.Map.Def.Id != id) && Time.realtimeSinceStartup - t0 < 40) yield return null;
+                }
+                yield return new WaitForSecondsRealtime(2.5f);
+                if (parts.Length > 1)
+                {
+                    var xy = parts[1].Split(':');
+                    if (xy.Length == 2 && double.TryParse(xy[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var gx) && double.TryParse(xy[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var gy) && g.MoveTo(gx, gy))
+                    {
+                        float m0 = Time.realtimeSinceStartup; yield return null;
+                        while (g.Player.State == "move" && Time.realtimeSinceStartup - m0 < 25) yield return null;
+                        yield return new WaitForSecondsRealtime(1f);
+                    }
+                }
+                var w = Read(rw); var u = Read(ru);
+                var pw = w.GetPixels32(); var pu = u.GetPixels32();
+                for (int i = 0; i < pw.Length; i++)
+                {
+                    float k = 1 - pu[i].a / 255f;
+                    pw[i] = new Color32((byte)Mathf.Min(255, pu[i].r + pw[i].r * k), (byte)Mathf.Min(255, pu[i].g + pw[i].g * k), (byte)Mathf.Min(255, pu[i].b + pw[i].b * k), 255);
+                }
+                w.SetPixels32(pw); w.Apply();
+                string file = stem + "_" + id + (parts.Length > 1 ? "_" + parts[1].Replace(':', '-') : "") + ".png";
+                System.IO.File.WriteAllBytes(file, w.EncodeToPNG());
+                Debug.Log("[LK tour] đã chụp " + file + ", map " + g.Map.Def.Id + ", quái " + g.Mobs.Count);
+                Destroy(w); Destroy(u);
+            }
+            cam.targetTexture = null; app.Hud.RenderTo(null);
+            Debug.Log("[LK tour] xong");
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.Exit(0);
 #else

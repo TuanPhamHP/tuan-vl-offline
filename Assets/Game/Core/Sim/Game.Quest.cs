@@ -19,13 +19,74 @@ namespace LacKiem.Sim
         /** Đã xong mọi bước, chờ về trả */
         public bool QuestReady(string id) { var s = C.Quests[id]; return s != null && s.Step >= Quests.QUEST[id].Steps.Count; }
         /** Hồi chính tuyến đầu tiên chưa trả (đang làm hoặc chưa nhận); undefined khi đã xong chương */
-        public QuestDef NextMain() { foreach (var q in Quests.MAIN) if (!C.Qdone.Contains(q.Id)) return q; return null; }
+        public QuestDef NextMain() { foreach (var q in Quests.MAIN) if (!IsDone(q.Id)) return q; return null; }
+        // Tập nhiệm vụ đã trả, dựng lại khi C.Qdone đổi (Qdone là danh sách trong save; tra tuần tự thì chậm khi có cả trăm nhiệm vụ)
+        HashSet<string> doneSet = new HashSet<string>(); List<string> doneOf; int doneN = -1;
+        /// <summary>Nhiệm vụ đã trả xong</summary>
+        public bool IsDone(string id)
+        {
+            var l = C.Qdone; if (l != doneOf || l.Count != doneN) { doneSet = new HashSet<string>(l); doneOf = l; doneN = l.Count; }
+            return id != null && doneSet.Contains(id);
+        }
+        /// <summary>
+        /// Nhận được lúc này: chưa nhận, chưa trả, đủ cấp, nhiệm vụ đứng trước (QuestDef.After) đã trả. Chính tuyến còn phải đúng thứ tự hồi;
+        /// dòng cốt truyện và thế giới (the-gioi-v2.md mục 4) không dính tới thứ tự chính tuyến.
+        /// </summary>
         public bool CanAccept(string id)
         {
-            var q = Quests.QUEST[id]; var c = C; if (q == null || c.Quests[id] != null || c.Qdone.Contains(id) || c.Lvl < q.Lvl) return false;
+            var q = id != null ? Quests.QUEST[id] : null; var c = C; if (q == null || c.Quests[id] != null || IsDone(id) || c.Lvl < q.Lvl) return false;
+            if (!string.IsNullOrEmpty(q.After) && !IsDone(q.After)) return false;
             return q.Line != "main" || NextMain() == q;
         }
-        public bool NearNpc(string id) { var n = NpcById(id); return Town && n != null && Dist(n.X, n.Y, Player.X, Player.Y) < 2.6; }
+        /// <summary>Nhiệm vụ nhận được lúc này theo thứ tự khai; line là dòng (QuestLine), null là mọi dòng</summary>
+        public List<QuestDef> Available(string line = null)
+        {
+            var r = new List<QuestDef>();
+            foreach (var q in Quests.QUESTS) if ((line == null || q.Line == line) && CanAccept(q.Id)) r.Add(q);
+            return r;
+        }
+        /// <summary>Nhiệm vụ một NPC đang có để giao (nhận được lúc này), mọi dòng: chính tuyến, cốt truyện, thế giới</summary>
+        public List<QuestDef> Offers(string npc)
+        {
+            var r = new List<QuestDef>();
+            foreach (var q in Quests.ByGiver(npc)) if (CanAccept(q.Id)) r.Add(q);
+            Js.Sort(r, (a, b) => Quests.LineRank(a.Line) - Quests.LineRank(b.Line));
+            return r;
+        }
+        /// <summary>Nhiệm vụ đang làm mà một NPC là người giao (đã xong chờ trả hoặc còn dở), theo thứ tự nhận</summary>
+        public List<QuestDef> Given(string npc)
+        {
+            var r = new List<QuestDef>();
+            foreach (var id in C.Quests.Keys()) { var q = Quests.QUEST[id]; if (q != null && q.Giver == npc) r.Add(q); }
+            return r;
+        }
+        /// <summary>Có bước "gặp người" đang chờ NPC này</summary>
+        public bool TalkWaiting(string npc)
+        {
+            foreach (var id in C.Quests.Keys()) { var s = Qstep(id); if (s?.Kind == "talk" && s.Npc == npc) return true; }
+            return SectTalkWaiting(npc);
+        }
+        /// <summary>Nhiệm vụ đang làm theo thứ tự hiển thị: chính tuyến, cốt truyện, thế giới, rồi dòng khác; cùng dòng thì theo thứ tự nhận</summary>
+        public List<string> ActiveQuests()
+        {
+            var ks = C.Quests.Keys(); ks.RemoveAll(id => Quests.QUEST[id] == null);
+            Js.Sort(ks, (a, b) => Quests.LineRank(Quests.QUEST[a].Line) - Quests.LineRank(Quests.QUEST[b].Line));
+            return ks;
+        }
+        /// <summary>
+        /// Nơi cần tới lúc này của một nhiệm vụ: chưa nhận hoặc đã xong thì là người giao; bước gặp người là NPC đó; bước bái sư là
+        /// sứ giả môn phái gần nhất; bước khác là map của bước. Map là thành của NPC (khi có NPC) hoặc map của bước.
+        /// </summary>
+        public QuestSpot QuestWhere(string id)
+        {
+            var q = id != null ? Quests.QUEST[id] : null; if (q == null) return null; var s = Qstep(id);
+            bool back = !C.Quests.Has(id) || QuestReady(id);
+            string npc = back ? q.Giver : s?.Kind == "talk" ? s.Npc : s?.Kind == "sect" ? World.NpcOfRole(World.TownWith(Map.Def.Id, "sect"), "sect")?.Id : null;
+            string map = npc != null ? World.Npc(npc)?.Map : s?.Map;
+            return new QuestSpot { Map = map != null && World.MAP.Has(map) ? map : World.HOME, Npc = npc };
+        }
+        /// <summary>Đang đứng sát một NPC của thành hiện tại (NPC ở thành khác thì luôn là không)</summary>
+        public bool NearNpc(string id) { var n = NpcHere(id); return n != null && Dist(n.X, n.Y, Player.X, Player.Y) < 2.6; }
         public bool AcceptQuest(string id)
         {
             var q = Quests.QUEST[id]; if (!CanAccept(id) || !NearNpc(q.Giver)) return false;
@@ -41,21 +102,26 @@ namespace LacKiem.Sim
             if (q.ItemQ.HasValue && c.Bag.Count < Chars.BAG_MAX) { var it = Items.MakeItem(Rng, c.NextId++, c.Sect, c.Lvl, q.ItemQ.Value, (mi + 1) % 2 != 0 ? "weapon" : "armor", wpnRng); c.Bag.Add(it); Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q }); }
             GainXp(q.Xp); Emit(new QuestEvent()); Rev++; return true;
         }
-        /** Gặp NPC cho các bước "gặp người" đang chờ NPC đó; trả về lời NPC nói, rỗng khi không có bước nào */
+        /** Gặp NPC cho các bước "gặp người" đang chờ NPC đó (và thư của việc sư môn); trả về lời NPC nói, rỗng khi không có gì */
         public string Talk(string npc)
         {
             if (!NearNpc(npc)) return ""; string say = "";
             foreach (var id in C.Quests.Keys()) { var s = Qstep(id); if (s?.Kind != "talk" || s.Npc != npc) continue; say = s.Say ?? ""; if (say != "") Log(Quests.NpcName(npc) + ": \"" + say + "\"", "quest"); Advance(id); }
+            // Thư của việc sư môn gửi người này
+            var letter = SectTalk(npc); if (say == "") say = letter;
             return say;
         }
         /** Dấu trên đầu NPC: '?' có việc để trả hoặc đang cần gặp, '!' có việc mới */
         /// <summary>'?' | '!' | ''</summary>
         public string NpcMark(string npc)
         {
-            var c = C;
-            foreach (var id in c.Quests.Keys()) { var s = Qstep(id); if ((Quests.QUEST[id].Giver == npc && QuestReady(id)) || (s?.Kind == "talk" && s.Npc == npc) || (s?.Kind == "sect" && npc == "sugia")) return "?"; }
-            foreach (var q in Quests.QUESTS) if (q.Giver == npc && CanAccept(q.Id)) return "!";
-            if (NpcById(npc)?.Role == "bounty") return c.Bounty.On ? (c.Bounty.N >= c.Bounty.Need ? "?" : "") : c.Lvl >= 5 ? "!" : "";
+            var c = C; string role = NpcById(npc)?.Role;
+            foreach (var id in c.Quests.Keys()) { var s = Qstep(id); if ((Quests.QUEST[id]?.Giver == npc && QuestReady(id)) || (s?.Kind == "talk" && s.Npc == npc) || (s?.Kind == "sect" && role == "sect")) return "?"; }
+            // Việc sư môn: người nhận thư và sứ giả chờ trả việc hiện '?', sứ giả còn việc để giao hiện '!'
+            string sm = SectMark(NpcById(npc)); if (sm == "?") return sm;
+            foreach (var q in Quests.ByGiver(npc)) if (CanAccept(q.Id)) return "!";
+            if (sm != "") return sm;
+            if (role == "bounty") return c.Bounty.On ? (c.Bounty.N >= c.Bounty.Need ? "?" : "") : c.Lvl >= 5 ? "!" : "";
             return "";
         }
         void Progress(string id)
@@ -95,7 +161,10 @@ namespace LacKiem.Sim
         QObj PlaceObj(string id, double step, QuestStep s, double i)
         {
             var m = Map; Pt bse = m.Entry; double r = 4;
-            if (s.Near == "boss" && m.Boss != null) { bse = m.Boss; r = s.Kind == "reach" ? 6 : 2.5; }
+            // Trong thành: `near` là khóa chỗ đứng của thành (Towns.SPOT_KEYS), vật đặt sát chỗ đó
+            var spot = m.Def.Town == true && !string.IsNullOrEmpty(s.Near) ? Towns.Of(m.Def.Id)?.Spot(s.Near) : null;
+            if (spot != null) { bse = spot; r = 2; }
+            else if (s.Near == "boss" && m.Boss != null) { bse = m.Boss; r = s.Kind == "reach" ? 6 : 2.5; }
             else if (!string.IsNullOrEmpty(s.Near)) { var cp = m.Camps.Find(x => x.Mob == s.Near); if (cp != null) { bse = new Pt(cp.X, cp.Y); r = cp.R + 2; } }
             double n = s.Kind == "interact" ? s.Need : 1, a = (i / n) * Math.PI * 2 + step * 1.3 + 0.7;
             var p = PathFind.NearestFree(m, new Pt(bse.X + JsMath.Cos(a) * r, bse.Y + JsMath.Sin(a) * r)) ?? bse;
@@ -123,7 +192,7 @@ namespace LacKiem.Sim
         /** Thủ lĩnh: tinh anh của bãi `near`, cao hơn bãi 2 cấp, mang tên riêng, lao vào người chơi ngay */
         void CallElite(QObj o)
         {
-            var s = Qstep(o.Quest); if (string.IsNullOrEmpty(s?.Mob)) return;
+            var s = Qstep(o.Quest); if (string.IsNullOrEmpty(s?.Mob) || World.MOBS[s.Mob] == null) return;
             var camp = Map.Def.Camps.Find(x => x.Mob == s.Mob);
             double lvl = (camp != null ? camp.Lvl : C.Lvl) + 2; var m = MkMob(World.MOBS[s.Mob], lvl, o.X, o.Y, true);
             m.Name = o.Name; m.Look = ScaledLook(m.Look, (m.Look.Scale ?? 1) * 1.15); o.Mob = m.Id; Aggro(m, Player);
@@ -145,7 +214,7 @@ namespace LacKiem.Sim
                 }
                 wave = new List<double>(); waveIdle = 0; Log("Đẩy lui đợt " + Js.Num(st.N + 1) + "/" + Js.Num(s.Need) + ".", "quest"); Progress(o.Quest); return;
             }
-            if (d > 4) return;
+            if (d > 4 || World.MOBS[s.Mob] == null) return;
             var def = World.MOBS[s.Mob]; var camp = Map.Def.Camps.Find(x => x.Mob == s.Mob); double lvl = camp != null ? camp.Lvl : C.Lvl, k = 3 + st.N;
             for (int i = 0; i < k; i++)
             {
@@ -158,8 +227,13 @@ namespace LacKiem.Sim
         public bool AcceptBounty()
         {
             var c = C; if (c.Bounty.On || !Near("bounty")) return false;
-            MapDef m = null; for (int i = World.MAPS.Count - 1; i >= 0; i--) { var x = World.MAPS[i]; if (x.Town != true && c.Lvl >= x.Min) { m = x; break; } }
-            m ??= World.MAPS[1];
+            // Truy nã lấy bãi quanh thành đang nhận (map có Hub là thành này): map cuối cùng trong danh sách mà cấp đã đủ Min;
+            // chưa đủ cấp map nào thì map đầu của thành. Thành không có map ngoài nào thì lấy map của Lạc Hà Trấn.
+            var around = World.WildOf(Map.Def.Id).FindAll(x => x.Camps != null && x.Camps.Count > 0);
+            if (around.Count == 0) around = World.WildOf(World.HOME).FindAll(x => x.Camps != null && x.Camps.Count > 0);
+            if (around.Count == 0) return false;
+            MapDef m = null; for (int i = around.Count - 1; i >= 0; i--) { var x = around[i]; if (c.Lvl >= x.Min) { m = x; break; } }
+            m ??= around[0];
             var cs = m.Camps.FindAll(x => x.Lvl <= c.Lvl + 1 && x.Lvl >= c.Lvl - 6);
             var cp = Rng.Pick(cs.Count > 0 ? cs : new List<CampDef> { m.Camps[c.Lvl < m.Camps[0].Lvl ? 0 : m.Camps.Count - 1] });
             // c.bounty = { ...c.bounty, on: true, map, mob, need, n: 0 }: sửa tại chỗ, cùng giá trị

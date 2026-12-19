@@ -50,7 +50,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Chiêu đang xem chi tiết (giữ qua các lần dựng lại)</summary>
         static string sel;
         /// <summary>Cỡ ô chiêu và khe giữa hai ô: trong tờ (điện thoại) ô nhỏ lại để cả bốn hàng chiêu nằm gọn trong một màn</summary>
-        float CELL => Sheet ? 50 : 78;
+        float CELL => Sheet ? (Tall ? 60 : 50) : 78;
         float GAP => Sheet ? 6 : 8;
 
         static readonly Dictionary<string, string> KIND = new Dictionary<string, string>
@@ -69,7 +69,7 @@ namespace LacKiem.Runtime.UI
         public override void Render(Game g)
         {
             var c = g.C; var keep = scroll?.scrollOffset ?? Vector2.zero;
-            var head = Row(); head.style.justifyContent = Justify.SpaceBetween; head.style.marginBottom = 6;
+            var head = Row(true); head.style.justifyContent = Justify.SpaceBetween; head.style.marginBottom = 6;
             var br = Skills.Branch(c.Sect, c.Branch);
             head.Add(Lbl(Skills.SECTS[c.Sect].Name + (br != null ? $", {br.Name}" : ""), 16, "#e8c46a", true));
             if (br == null) head.Add(Lbl($"{Fmt.Num(c.SkillPts)} điểm võ công", 16, c.SkillPts > 0 ? UiB.Good : "#f6ead0", true));
@@ -79,7 +79,9 @@ namespace LacKiem.Runtime.UI
             if (Skills.NeedBranch(c.Sect, c.Branch) || all.Count == 0) { Body.Add(UiB.Note("Chưa chọn nhánh. Chọn nhánh ở bảng giữa màn hình để học võ công.")); scroll = null; return; }
             if (sel == null || !all.Exists(x => x.Id == sel)) sel = all[0].Id;
 
+            // Màn dọc: lưới chiêu ở trên, chi tiết chiêu đang chọn ở dưới
             var wrap = Row(); wrap.style.alignItems = Align.FlexStart; wrap.style.flexShrink = 1; wrap.style.minHeight = 0; Body.Add(wrap);
+            if (Tall) { wrap.style.flexDirection = FlexDirection.Column; wrap.style.alignItems = Align.Stretch; }
             // Lưới ô chiêu
             var grid = new VisualElement { pickingMode = PickingMode.Ignore };
             grid.style.flexDirection = FlexDirection.Row; grid.style.flexWrap = Wrap.Wrap; grid.style.width = 5 * (CELL + GAP) + 18 + GAP; grid.style.flexShrink = 0;
@@ -88,7 +90,8 @@ namespace LacKiem.Runtime.UI
             if (c.Sect == "vodang") ElemGrid(g, grid, all); else foreach (var s in all) grid.Add(Cell(g, s));
             wrap.Add(grid);
             // Chi tiết chiêu đang chọn
-            scroll = Scroll(); scroll.style.flexGrow = 1; scroll.style.flexShrink = 1; scroll.style.maxHeight = Sheet ? 420 : 470; wrap.Add(scroll);
+            if (Tall) { grid.style.marginRight = 0; grid.style.marginBottom = 8; grid.style.alignSelf = Align.Center; }
+            scroll = Scroll(); scroll.style.flexGrow = 1; scroll.style.flexShrink = 1; scroll.style.maxHeight = Tall ? 330 : Sheet ? 420 : 470; wrap.Add(scroll);
             Detail(g, Skills.SKILL[sel]);
             UiB.Restore(scroll, keep);
         }
@@ -187,7 +190,7 @@ namespace LacKiem.Runtime.UI
                 foreach (var line in MetaParts(s, lv + 1)) scroll.Add(Lbl("· " + Cap(line), 13, "#cfe8c8"));
             }
             var hk = lv > 0 ? g.KeyFor(s.Id) : null; if (hk != null) scroll.Add(UiB.Note($"Phím tắt {hk}", 12, "#ffd75a"));
-            if (nw && !string.IsNullOrEmpty(s.Yq)) scroll.Add(UiB.Note($"Yếu Quyết: {s.Yq}. Có tác dụng khi có Mật Tịch.", 12, UiB.Dim));
+            if (nw && !string.IsNullOrEmpty(s.Yq)) scroll.Add(UiB.Note($"Yếu Quyết: {s.Yq.Replace('\u2212', '-')}. Có tác dụng khi có Mật Tịch.", 12, UiB.Dim));
 
             var acts = Row(true); acts.style.marginTop = 10; acts.style.alignItems = Align.Center;
             if (lv >= max) acts.Add(Lbl("Đã luyện tới cấp cao nhất  ", 14, UiB.Gold, true));
@@ -239,6 +242,7 @@ namespace LacKiem.Runtime.UI
             {
                 double k = (nw ? s.Coef : Skills.SkillCoef(s, l)) * (s.Ticks ?? 1) * (s.Count.HasValue && s.Kind == "bolt" && s.Pierce != true ? s.Count.Value : 1);
                 if (s.Swords.HasValue) parts.Add($"{Fmt.Num(s.Swords.Value)} thanh kiếm, mỗi thanh chém {Fmt.Num(s.Ticks ?? 3)} lượt, mỗi lượt {UiB.Pct(s.Coef)} công lực");
+                else if (s.Gap.HasValue && !s.Finish.HasValue && s.Count.HasValue) parts.Add($"{Fmt.Num(s.Count.Value)} đường kiếm khí, mỗi đường {UiB.Pct(s.Coef)} công lực");
                 else if (s.Gap.HasValue) parts.Add($"{Fmt.Num(s.Count ?? 1)} ngọn lửa nối nhau, mỗi ngọn {UiB.Pct(s.Coef)} công lực{(s.Finish.HasValue ? $"; dải lửa cuối {UiB.Pct(s.Coef * s.Finish.Value)}" : "")}");
                 else parts.Add($"{UiB.Pct(k)} công lực{(s.Kind == "summon" ? " mỗi cú cắn" : "")}");
             }
@@ -246,11 +250,13 @@ namespace LacKiem.Runtime.UI
             if (nw && s.Buff != null) parts.Add($"kéo dài {s.Buff.Dur.ToString("0.#").Replace('.', ',')} giây");
             string dur = s.Debuff != null ? $" trong {s.Debuff.Dur.ToString("0.#").Replace('.', ',')} giây" : "";
             if (nw && s.Debuff?.Slow != null) parts.Add($"làm chậm bước chạy {UiB.Pct(s.Debuff.Slow.Value)}{dur}");
+            if (nw && s.Debuff?.Stun == true) parts.Add($"choáng{dur}");
+            if (s.Push.HasValue) parts.Add($"đẩy lùi {s.Push.Value.ToString("0.#").Replace('.', ',')} ô");
             if (nw && s.Debuff?.AtkSlow != null) parts.Add($"giảm tốc ra đòn {UiB.Pct(s.Debuff.AtkSlow.Value)}{dur}");
             if (s.Rays.HasValue) parts.Add($"{Fmt.Num(s.Rays.Value)} luồng kiếm xuyên thấu, mỗi luồng bay {(s.RayLen ?? 7).ToString("0.#").Replace('.', ',')} ô từ tâm nổ");
             if (s.Cd > 0) parts.Add($"hồi chiêu {s.Cd.ToString("0.#").Replace('.', ',')} giây");
             if (s.Mp > 0) parts.Add($"{Fmt.Num(s.Mp)} nội lực");
-            if (s.Range > 0) parts.Add($"tầm {s.Range.ToString("0.#").Replace('.', ',')} ô");
+            if (s.Range > 0) parts.Add($"tầm {s.Range.ToString("0.#").Replace('.', ',')} ô" + (s.Fly.HasValue ? $", kiếm bay xa {(s.Range * s.Fly.Value).ToString("0.#").Replace('.', ',')} ô" : ""));
             if (s.Radius > 0 && s.Kind != "bolt" && s.Kind != "dash") parts.Add($"bán kính {s.Radius.ToString("0.#").Replace('.', ',')} ô");
             if (s.Impact.HasValue) parts.Add($"niệm ấn {(s.Cast * s.Impact.Value).ToString("0.#").Replace('.', ',')} giây");
             return parts;

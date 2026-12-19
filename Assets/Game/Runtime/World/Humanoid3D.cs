@@ -30,6 +30,9 @@ namespace LacKiem.Runtime
         int cur = -1;
         readonly List<Material> mats = new List<Material>();
         readonly List<Material> hairMats = new List<Material>();
+        /// <summary>Vật liệu của lưới thân (da lộ ở mặt, cổ, tay) và màu gốc của chúng, để nhuộm da (SetSkin)</summary>
+        readonly List<Material> skinMats = new List<Material>();
+        readonly List<Color> skinBase = new List<Color>();
         readonly List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
         float flashShown = -1, baseScale = 1, sizeNow = -1;
         /// <summary>Hit-stop: còn giữ tư thế bao lâu (giây thật) và phần thời gian clip nợ lại để bù khi hết giữ</summary>
@@ -43,6 +46,11 @@ namespace LacKiem.Runtime
         public float Height3 { get; private set; }
         /// <summary>Khóa biến thể (kit, tóc) để Crowd3D gom pool</summary>
         public string Key { get; set; }
+        /// <summary>Tên tóc đặc biệt: không gắn mảnh tóc nào (đầu trọc của nhà sư, đầu dưới mũ trùm)</summary>
+        public const string NO_HAIR = "";
+        /// <summary>Gốc model và Animator, để CrowdProps đo đầu, bàn tay rồi gắn mũ, râu, binh khí</summary>
+        public Transform Model => model;
+        public Animator Anim => animator;
 
         /// <summary>Giữ yên tư thế s giây (hit-stop); đồng hồ sim vẫn chạy, hết giữ thì clip bù phần đã nợ</summary>
         public void Hold(float s) => hold = Mathf.Max(hold, s);
@@ -79,12 +87,12 @@ namespace LacKiem.Runtime
 
             var bones = new Dictionary<string, Transform>();
             foreach (var t in model.GetComponentsInChildren<Transform>(true)) if (!bones.ContainsKey(t.name)) bones[t.name] = t;
-            bool pick = false;
+            bool pick = false, bald = hair == NO_HAIR;
             if (hair != null) foreach (var part in kit.Parts) if (part != null && part.name == hair) { pick = true; break; }
             foreach (var part in kit.Parts)
             {
                 if (part == null) continue;
-                if (pick && part.name.StartsWith("Hair_", StringComparison.Ordinal) && part.name != hair) continue;
+                if ((pick || bald) && part.name.StartsWith("Hair_", StringComparison.Ordinal) && (bald || part.name != hair)) continue;
                 Attach(part, bones);
             }
 
@@ -106,6 +114,11 @@ namespace LacKiem.Runtime
             // Tên lưới thân để tô áo, dựng hanfu: theo kit; kit ghi sai tên thì lấy lưới skin nhiều đỉnh nhất (không phải tóc)
             string bodyName = kit.Paint;
             if (!string.IsNullOrEmpty(bodyName) && !HasSmr(bodyName)) bodyName = Biggest();
+
+            if (!string.IsNullOrEmpty(bodyName))
+                foreach (var smr in model.GetComponentsInChildren<SkinnedMeshRenderer>(false))
+                    if (smr.gameObject.name == bodyName)
+                        foreach (var m in smr.sharedMaterials) if (m != null) { skinMats.Add(m); skinBase.Add(m.GetColor("_BaseColor")); }
 
             // Áo tạm bậc 0: tô màu đỉnh theo xương lúc dựng tư thế gốc
             if (!string.IsNullOrEmpty(bodyName) && animator != null && animator.isHuman)
@@ -442,6 +455,30 @@ namespace LacKiem.Runtime
         {
             if (v == shimmerShown) return;
             shimmerShown = v; foreach (var m in mats) m.SetFloat("_Shimmer", v);
+        }
+
+        /// <summary>Thêm vật liệu toon của đồ gắn ngoài (CrowdProps) để lóe trắng, viền sáng, lấp lánh chạy cùng thân; model hủy thì hủy theo</summary>
+        public void AddMat(Material m)
+        {
+            if (m == null) return;
+            mats.Add(m); owned.Add(m);
+        }
+
+        /// <summary>Nhuộm da: nhân màu gốc của vật liệu thân với tint (trắng là da thường). Vùng áo tô màu đỉnh không đổi</summary>
+        public void SetSkin(Color tint)
+        {
+            tint.a = 1;
+            for (int i = 0; i < skinMats.Count; i++) skinMats[i].SetColor("_BaseColor", skinBase[i] * tint);
+        }
+
+        /// <summary>Màu dải tối của mọi vật liệu (LacKiemToon _ShadeColor); hồn ma dùng màu lạnh, người thường dùng SHADE</summary>
+        public static readonly Color SHADE = new Color(0.64f, 0.6f, 0.72f, 1);
+        Color shadeShown = SHADE;
+
+        public void SetShade(Color c)
+        {
+            if (c == shadeShown) return;
+            shadeShown = c; foreach (var m in mats) m.SetColor("_ShadeColor", c);
         }
 
         /// <summary>Màu tóc, lông mày (nhân với texture xám của tóc Quaternius)</summary>

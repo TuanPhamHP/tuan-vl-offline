@@ -60,6 +60,8 @@ namespace LacKiem.Tools.SimRun
         {
             // Bắt đầu là Tân Thủ, auto tự bái sư phái s khi đủ cấp
             var cfg = BotConfig.DefaultBot(); cfg.AutoSect = s;
+            // LK_SUMON=0: tắt việc sư môn của auto, để so mốc trước và sau khi có nhiệm vụ sư môn
+            if (Environment.GetEnvironmentVariable("LK_SUMON") == "0") cfg.SectJobs = false;
             var sw = Stopwatch.StartNew();
             var g = new Game(Chars.SimChar("Test", cfg), 42); var b = new LacKiem.Bot.Bot(g); b.Start();
             string joined = ""; int qn = 0; var qt = new List<string>();
@@ -93,12 +95,18 @@ namespace LacKiem.Tools.SimRun
             if (logN > 0) foreach (var l in logs.Skip(Math.Max(0, logs.Count - logN))) sb.AppendLine(l);
             var c = g.C; int mainDone = c.Qdone.Count(id => Quests.QUEST[id].Line == "main");
             var lv = string.Join(" ", new[] { 10, 20, 30, 40, 50, 60 }.Select(l => "c" + l + "=" + (marks.TryGetValue(l, out var h) ? h : "-")));
-            sb.AppendLine(s.PadRight(9) + " nhập phái " + (joined == "" ? "CHƯA" : joined) + " | lv" + Js.Num(c.Lvl) + " q" + mainDone + " | " + lv);
+            // Nhiệm vụ cốt truyện, thế giới đã trả (the-gioi-v2.md) ghi sau số hồi chính tuyến khi có
+            int arcDone = c.Qdone.Count(id => Quests.QUEST[id].Line == "arc"), worldDone = c.Qdone.Count(id => Quests.QUEST[id].Line == "world");
+            string side = arcDone + worldDone > 0 ? " cốt truyện " + arcDone + " thế giới " + worldDone : "";
+            // Nhiệm vụ sư môn (nhiem-vu-v2.md mục 6): số việc đã trả, số vòng đã khép, điểm sư môn, số việc auto đã bỏ
+            var sm = g.Sumon; string sumon = " | sư môn " + Js.Num(sm.Done) + " việc, " + Js.Num(sm.Rounds) + " vòng, " + Js.Num(sm.Pts) + " điểm" + (b.SectDropped > 0 ? ", bỏ " + b.SectDropped : "");
+            sb.AppendLine(s.PadRight(9) + " nhập phái " + (joined == "" ? "CHƯA" : joined) + " | lv" + Js.Num(c.Lvl) + " q" + mainDone + side + sumon + " | " + lv);
             sb.AppendLine("   chết " + Js.Num(c.Stat.Deaths) + " boss " + Js.Num(c.Stat.Bosses) + " kills " + Js.Num(c.Stat.Kills)
                 + " | kẹt " + stuck + ", hỏng " + broke + ", nghỉ lâu nhất " + Js.Fixed(maxIdle / 20.0, 0) + "s"
                 + " | tiền " + Js.Num(c.Money) + " linh thạch " + Js.Num(c.LsK) + " sắt " + Js.Num(c.Iron)
                 + " | " + sw.ElapsedMilliseconds + "ms | " + b.Status);
-            sb.AppendLine("   chính tuyến " + string.Join(", ", qt));
+            sb.AppendLine("   " + (side == "" ? "chính tuyến " : "đã trả ") + string.Join(", ", qt));
+            if (b.Skipped.Any()) sb.AppendLine("   auto bỏ qua " + string.Join(", ", b.Skipped));
             if (deathBy.Count > 0) sb.AppendLine("   chết bởi " + string.Join(", ", deathBy.Select(kv => kv.Key + "×" + kv.Value)));
             Console.Write(sb.ToString());
         }

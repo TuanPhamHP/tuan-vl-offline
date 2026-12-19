@@ -45,6 +45,8 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>Đang mở dạng tờ (điện thoại, màn hẹp): bảng chọn bố cục cho màn chạm</summary>
         protected bool Sheet => Host != null && Host.Sheet;
+        /// <summary>Tờ đang ở màn dọc: bảng xếp các khối theo chiều đứng</summary>
+        protected bool Tall => Host != null && Host.Tall;
 
         internal void Attach(App app, PanelHost host, VisualElement body) { App = app; Host = host; Body = body; }
 

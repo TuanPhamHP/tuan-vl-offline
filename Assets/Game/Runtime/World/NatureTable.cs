@@ -154,5 +154,19 @@ namespace LacKiem.Runtime
             ["snow"] = R("Terrain/Mountain_", 1, 4, 12f, 1, 0, "#e8f0ff"),
             ["blood"] = R("Terrain/Mountain_", 1, 4, 11f, 1, 0, "#b08078"),
         };
+
+        /// <summary>
+        /// Tên mọi model mà các bảng trên dùng tới. NatureImport chỉ đưa các model này vào NatureKit, để gói web không mang theo
+        /// hơn trăm model không ai vẽ (tệp data sát trần 25 MiB của Cloudflare). Thêm model vào bảng thì kit tự có ở lần dựng sau.
+        /// </summary>
+        public static HashSet<string> UsedModels()
+        {
+            var r = new HashSet<string>();
+            void add(Pick[] ps) { if (ps != null) foreach (var p in ps) if (p?.Model != null && !p.Model.StartsWith("@")) r.Add(p.Model); }
+            foreach (var k in KINDS.Values) foreach (var ps in k.Values) add(ps);
+            foreach (var d in DECOR.Values) add(d.Picks);
+            foreach (var ps in BACKDROP.Values) add(ps);
+            return r;
+        }
     }
 }

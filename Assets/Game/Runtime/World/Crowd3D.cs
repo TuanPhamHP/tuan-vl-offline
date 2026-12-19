@@ -10,8 +10,12 @@ namespace LacKiem.Runtime
     /// NPC trong trấn và quái hình người dựng 3D bằng <see cref="Humanoid3D"/> (thân Quaternius, tóc, áo hanfu màu theo Look).
     /// Chỉ dựng cho actor trong vùng máy quay cộng lề; ra khỏi vùng, actor biến mất hay đổi map thì trả model về pool theo biến thể
     /// (giới tính, tóc) để dùng lại; mỗi khung dựng mới tối đa BUILD_PER_FRAME model, còn lại tạm là chấm tròn.
-    /// Quái hình người: Look.Body == "human" (gồm cả Hình nhân gỗ). Quái thú có model trong <see cref="BEAST_MODEL"/> (heo, sói, Lang Vương,
-    /// rắn, nhện) dựng bằng <see cref="Beast3D"/> từ BeastKit, pool theo id quái; gấu, hổ, hồn ma, bọ cạp và thú cưng giữ chấm tròn.
+    /// Quái hình người: Look.Body == "human" (gồm cả Hình nhân gỗ). Hồn ma (Body "ghost") cũng dựng hình người: áo dài bậc 5 màu nhạt,
+    /// da tái, dải tối và viền sáng màu lạnh, lơ lửng trên mặt đất (shader không trộn alpha nên không làm trong suốt).
+    /// Mũ, râu, binh khí cầm tay theo Look.Hat, Beard, Weapon do <see cref="CrowdProps"/> dựng; da theo Look.Skin (xác sống xám lục).
+    /// Quái thú dựng bằng <see cref="Beast3D"/> từ BeastKit, pool theo id quái: id có trong <see cref="BEAST_MODEL"/> thì theo bảng, còn lại
+    /// chọn model theo Look (<see cref="BeastModel"/>), nên không loài nào rơi về chấm tròn trừ khi BeastKit thiếu model.
+    /// Kiểu dáng của mỗi loại quái, mỗi NPC tính một lần rồi giữ trong <see cref="Style"/> (không cấp phát mỗi khung).
     /// Boss lấp lánh (LacKiemToon _Shimmer = 1), tinh anh lấp lánh nhẹ (ELITE_SHIMMER).
     /// Chỉ đọc state của Game (quy tắc 3); WorldView gọi Begin, Npc/Mob cho từng actor, End mỗi khung.
     /// </summary>
@@ -23,6 +27,8 @@ namespace LacKiem.Runtime
         const int BUILD_PER_FRAME = 2;
         /// <summary>Số model rảnh giữ lại cho mỗi biến thể</summary>
         const int POOL_MAX = 10;
+        /// <summary>Tổng số model rảnh giữ lại qua các lần đổi map (Trim)</summary>
+        const int POOL_TOTAL = 40, BEAST_POOL_TOTAL = 30;
         /// <summary>Lề quanh khung máy quay (đơn vị Unity): vào trong lề nhỏ thì dựng, ra ngoài lề lớn thì trả pool</summary>
         const float MARGIN_IN = 1.2f, MARGIN_OUT = 3f;
         /// <summary>NPC quay mặt về người chơi khi người chơi trong bán kính này (ô sim)</summary>
@@ -42,7 +48,7 @@ namespace LacKiem.Runtime
             ["duocsu"] = (true, "Hair_Buns"),
             ["thuongnhan"] = (false, "Hair_SimpleParted"),
             ["sugia"] = (false, "Hair_Long"),
-            ["huyenco"] = (false, "Hair_Buns"),
+            ["huyenco"] = (false, "Hair_SimpleParted"),
             ["bangtruyna"] = (false, "Hair_Long"),
         };
         /// <summary>Kiểu tóc theo Look.HairStyle (0 đến 2)</summary>
@@ -50,16 +56,132 @@ namespace LacKiem.Runtime
         /// <summary>Quái mặc áo ngắn bậc 0 (sơn tặc, thổ phỉ); quái hình người khác mặc giao lĩnh bậc 1</summary>
         static readonly HashSet<string> MOB_TIER0 = new HashSet<string> { "honhan", "sontac", "thophi", "cungthu" };
         /// <summary>Look.Weapon đánh bằng đòn chém (Sword_Attack); loại khác (vuốt, tay không) đánh quyền; quái có đạn (Proj) tung chiêu</summary>
-        static readonly HashSet<string> SWING = new HashSet<string> { "blade", "sword", "axe", "staff", "hammer", "spear", "saber" };
+        static readonly HashSet<string> SWING = new HashSet<string> { "blade", "sword", "axe", "staff", "hammer", "spear", "saber", "pole", "club", "dagger" };
+        /// <summary>Binh khí chiến trận: người đội mũ quan mà cầm một trong các món này thì dựng thành lính (MakeStyle)</summary>
+        static readonly HashSet<string> SOLDIER_WEAPON = new HashSet<string> { "blade", "saber", "sword", "axe", "staff", "spear", "bow", "hammer" };
         static readonly Color BOSS = Iso.Hex("#ffcf3d"), ELITE = Iso.Hex("#ff9a3d");
         /// <summary>Cường độ lấp lánh của tinh anh (boss là 1)</summary>
         const float ELITE_SHIMMER = 0.35f;
 
-        /// <summary>Id quái → model trong BeastKit (tên tệp FBX ở Quaternius/Animals); quái không có ở đây giữ chấm tròn</summary>
+        /// <summary>Id quái → model trong BeastKit (tên tệp FBX ở Quaternius/Animals); quái không có ở đây chọn theo Look (BeastModel)</summary>
         static readonly Dictionary<string, string> BEAST_MODEL = new Dictionary<string, string>
         {
             ["heo"] = "Pig", ["soi"] = "Wolf", ["langvuong"] = "Wolf", ["ran"] = "Snake", ["nhen"] = "Spider",
         };
+
+        /// <summary>
+        /// Model thú cho quái không có trong BEAST_MODEL: rắn và trùng (thú cưng) dùng Snake, nhện và bọ cạp dùng Spider (bọ cạp thêm đuôi,
+        /// càng ở Beast3D), thú bốn chân có nanh (Look.Tusk) dùng Pig, mọi thú khác dùng Wolf (gấu, hổ đổi dáng theo Look.Bear, Stripes).
+        /// </summary>
+        public static string BeastModel(string id, Look l)
+        {
+            if (id != null && BEAST_MODEL.TryGetValue(id, out var m)) return m;
+            switch (l?.Body)
+            {
+                case "snake": case "worm": return "Snake";
+                case "spider": case "scorpion": return "Spider";
+                default: return l?.Tusk == true ? "Pig" : "Wolf";
+            }
+        }
+
+        /// <summary>Thân dựng hình người: người và hồn ma</summary>
+        public static bool HumanBody(Look l) => l != null && (l.Body == "human" || l.Body == "ghost" || l.Body == null);
+
+        /// <summary>Tông da trung bình của texture thân Quaternius (sRGB), để đổi Look.Skin thành màu nhân</summary>
+        static readonly Color SKIN_BASE = Iso.Hex("#a07050");
+        /// <summary>Dải tối màu lạnh của hồn ma</summary>
+        static readonly Color GHOST_SHADE = new Color(0.42f, 0.62f, 0.74f, 1);
+        /// <summary>Hồn ma lơ lửng: độ cao trung bình và biên độ dập dềnh (phần chiều cao người), tần số (rad mỗi giây)</summary>
+        const float HOVER = 0.11f, HOVER_AMP = 0.04f, HOVER_W = 2.1f;
+
+        /// <summary>Kiểu dáng của một loại quái hay một NPC, suy từ Look một lần</summary>
+        public sealed class Style
+        {
+            /// <summary>Dựng hình người (Humanoid3D); false là thú (Beast3D)</summary>
+            public bool Human, Ghost, Fem, Beard;
+            /// <summary>Tóc (Humanoid3D.NO_HAIR là không tóc), khóa pool, mũ, binh khí, khóa lưới mũ cộng râu, khóa lưới binh khí (null: không có)</summary>
+            public string Hair, PoolKey, Hat, Weapon, HeadKey, WpnKey;
+            /// <summary>Bậc áo Hanfu: 0 áo ngắn, 1 giao lĩnh, 4 áo dài quan, 5 trường bào</summary>
+            public int Tier;
+            public Color Robe, Trim, C3, HairCol, Skin = Color.white, Shade = Humanoid3D.SHADE;
+            /// <summary>Thú: model trong BeastKit, khóa pool, hệ số cỡ thêm (trùng nhỏ)</summary>
+            public string Model, BeastKey;
+            public float SizeK = 1;
+        }
+
+        static readonly Dictionary<string, Style> mobStyles = new Dictionary<string, Style>(), npcStyles = new Dictionary<string, Style>(),
+            bodyStyles = new Dictionary<string, Style>();
+
+        /// <summary>Kiểu dáng của quái theo id (Look của tinh anh chỉ khác Scale nên dùng chung); actor không có Def thì theo Look.Body</summary>
+        public static Style StyleOf(Actor a)
+        {
+            string id = a.Def?.Id;
+            if (id != null)
+            {
+                if (!mobStyles.TryGetValue(id, out var st)) mobStyles[id] = st = MakeStyle(a.Def.Look ?? a.Look, id, true);
+                return st;
+            }
+            string body = a.Look?.Body ?? "human";
+            if (!bodyStyles.TryGetValue(body, out var sb)) bodyStyles[body] = sb = MakeStyle(a.Look, "than-" + body, true);
+            return sb;
+        }
+
+        public static Style StyleOf(NpcDef q)
+        {
+            if (!npcStyles.TryGetValue(q.Id, out var st)) npcStyles[q.Id] = st = MakeStyle(q.Look, q.Id, false);
+            return st;
+        }
+
+        /// <summary>Suy kiểu dáng từ Look. mob: quái (false là NPC trong thành). Hàm thuần, không đụng tài nguyên, nên soi được ngoài game</summary>
+        public static Style MakeStyle(Look l, string id, bool mob)
+        {
+            var st = new Style();
+            if (mob && !HumanBody(l) && l != null)
+            {
+                st.Model = BeastModel(id, l); st.BeastKey = id;
+                if (l.Body == "worm") st.SizeK = 0.6f;
+                return st;
+            }
+            st.Human = true; st.Ghost = l?.Body == "ghost";
+            string hat = st.Ghost ? null : l?.Hat, w = st.Ghost ? null : l?.Weapon;
+            // Mũ quan đi với binh khí chiến trận là lính, vệ binh, võ quan: đội mũ trụ, mặc áo ngắn thay cho mũ cánh chuồn và áo dài
+            if (hat == "official" && w != null && SOLDIER_WEAPON.Contains(w)) hat = "helmet";
+            // Look.Weapon "staff" là binh khí cán dài nói chung: lính, thợ săn (mũ trụ, mũ trùm) cầm thương; kẻ đội khăn, nón lá cầm gậy trơn;
+            // còn lại (đạo sĩ, pháp sư, người già) cầm trượng có ngọc
+            if (w == "staff") w = hat == "helmet" || hat == "hood" ? "spear" : hat == "band" || hat == "straw" ? "pole" : "staff";
+            // Hồn ma mặc định thân nữ (tóc xõa, trường bào), trừ khi Look ghi rõ Female = false
+            bool fem = st.Ghost ? l.Female != false : l?.Female == true; string hair = null;
+            if (!mob && NPC_LOOK.TryGetValue(id, out var nl)) { fem = l?.Female != null ? l.Female == true : nl.Female; hair = nl.Hair; }
+            // Tóc: Look.HairStyle ghi rõ thì theo; mũ che kín đầu thì không gắn tóc (khỏi đâm xuyên mũ); rồi tới bảng NPC, rồi theo mũ
+            if (l?.HairStyle != null) hair = HAIRS[Mathf.Clamp((int)l.HairStyle.Value, 0, HAIRS.Length - 1)];
+            else if (CrowdProps.HidesHair(hat)) hair = Humanoid3D.NO_HAIR;
+            else if (hair == null)
+                hair = st.Ghost || hat == "long" || hat == "crown" ? "Hair_Long" : fem ? (hat == null ? "Hair_Buns" : "Hair_Long") : "Hair_SimpleParted";
+            st.Fem = fem; st.Hair = hair; st.Hat = hat; st.Beard = l?.Beard == true && !fem && !st.Ghost;
+            st.Weapon = w != null && CrowdProps.WEAPONS.Contains(w) ? w : null;
+            // Bậc áo theo vai: hồn ma và vua chúa trường bào, quan lại và nhà sư áo dài, kẻ đội khăn, nón lá, mũ trụ đi đánh nhau áo ngắn
+            st.Tier = st.Ghost ? 5 : mob && MOB_TIER0.Contains(id) ? 0 : hat == "official" || hat == "monk" ? 4 : hat == "crown" ? 5
+                : hat == "band" || hat == "helmet" || (mob && hat == "straw") ? 0 : 1;
+            string c1 = l?.C1 ?? (mob ? "#7c5a3a" : "#8a7a62"), c2 = l?.C2 ?? (mob ? "#40291d" : "#4a3e30"), c3 = l?.C3 ?? (mob ? "#c9a24a" : "#e8c46a");
+            string hc = l?.Hair ?? (st.Ghost ? "#e6eeee" : HAIR_DEFAULT);
+            st.Robe = Iso.Hex(c1); st.Trim = Iso.Hex(c2); st.C3 = Iso.Hex(c3); st.HairCol = Iso.Hex(hc);
+            if (st.Ghost) { st.Skin = SkinTint(Color.Lerp(st.Robe, Color.white, 0.55f)); st.Shade = GHOST_SHADE; }
+            else if (l?.Skin != null) st.Skin = SkinTint(Iso.Hex(l.Skin));
+            st.PoolKey = (fem ? "nu/" : "nam/") + (hair.Length == 0 ? "troc" : hair) + "/" + st.Tier;
+            bool hasHat = hat != null && hat != "monk" && CrowdProps.HATS.Contains(hat);
+            if (hasHat || st.Beard) st.HeadKey = (hasHat ? hat : "-") + (st.Beard ? "|rau|" : "|") + c1 + c2 + c3 + hc;
+            if (!hasHat) st.Hat = null;
+            if (st.Weapon != null) st.WpnKey = st.Weapon + "|" + c2 + c3;
+            return st;
+        }
+
+        /// <summary>Màu nhân để da (texture tông SKIN_BASE) ra gần màu target: chia trong không gian tuyến tính, pha 85%, chặn 0,3 đến 10 (texture da gần như không có xanh lam)</summary>
+        static Color SkinTint(Color target)
+        {
+            Color t = target.linear, b = SKIN_BASE.linear;
+            float K(float x, float y) => Mathf.Clamp(Mathf.Lerp(1, x / Mathf.Max(0.02f, y), 0.85f), 0.3f, 10f);
+            return new Color(K(t.r, b.r), K(t.g, b.g), K(t.b, b.b), 1).gamma;
+        }
 
         sealed class Slot
         {
@@ -71,6 +193,7 @@ namespace LacKiem.Runtime
             public int CastSerial, HitSerial;
             public string LastState; public double LastStateT, LastFlash;
             public int Tier; public Color Robe, Trim, Glow; public float GlowK;
+            public Style St;
         }
 
         readonly Transform root;
@@ -83,6 +206,9 @@ namespace LacKiem.Runtime
         readonly Dictionary<string, Stack<Beast3D>> beastPool = new Dictionary<string, Stack<Beast3D>>();
         /// <summary>Loài có model lỗi khi dựng: không thử lại mỗi khung</summary>
         readonly HashSet<string> beastBroken = new HashSet<string>();
+        /// <summary>Mũ, râu, binh khí của từng model người (null: model không gắn được); shader toon cho đồ gắn ngoài</summary>
+        readonly Dictionary<Humanoid3D, CrowdProps> propsOf = new Dictionary<Humanoid3D, CrowdProps>();
+        readonly Shader toon;
         readonly List<string> goneN = new List<string>();
         readonly List<double> goneM = new List<double>();
         Vector3 camPos; float halfW, halfH, dt;
@@ -92,6 +218,7 @@ namespace LacKiem.Runtime
         Crowd3D(Transform parent, HeroKit m, HeroKit f, BeastKit b)
         {
             male = m; female = f; beasts = b;
+            toon = Resources.Load<Shader>("LacKiemToon") ?? Shader.Find("LacKiem/Toon");
             root = new GameObject("Crowd3D").transform; root.SetParent(parent, false);
         }
 
@@ -135,6 +262,25 @@ namespace LacKiem.Runtime
             foreach (var s in npcs.Values) Release(s);
             foreach (var s in mobs.Values) Release(s);
             npcs.Clear(); mobs.Clear();
+            Trim();
+        }
+
+        /// <summary>
+        /// Đổi map: pool giờ chia theo nhiều biến thể hơn (giới tính, tóc, bậc áo; thú theo id quái), nên đi qua nhiều map thì model rảnh
+        /// dồn lại. Giữ tổng số model rảnh dưới POOL_TOTAL (người) và BEAST_POOL_TOTAL (thú), hủy bớt ở các ngăn đông nhất trước.
+        /// </summary>
+        void Trim()
+        {
+            int total = 0;
+            foreach (var st in pool.Values) total += st.Count;
+            for (int keep = POOL_MAX - 1; total > POOL_TOTAL && keep >= 0; keep--)
+                foreach (var st in pool.Values)
+                    while (st.Count > keep && total > POOL_TOTAL) { var h = st.Pop(); propsOf.Remove(h); UnityEngine.Object.Destroy(h.gameObject); total--; }
+            total = 0;
+            foreach (var st in beastPool.Values) total += st.Count;
+            for (int keep = POOL_MAX - 1; total > BEAST_POOL_TOTAL && keep >= 0; keep--)
+                foreach (var st in beastPool.Values)
+                    while (st.Count > keep && total > BEAST_POOL_TOTAL) { UnityEngine.Object.Destroy(st.Pop().gameObject); total--; }
         }
 
         /// <summary>Độ cao đỉnh đầu (đơn vị Unity trên mặt đất) của NPC đang hiện 3D, cộng khe cho nhãn</summary>
@@ -146,7 +292,11 @@ namespace LacKiem.Runtime
 
         public bool MobHead(double id, out float z)
         {
-            if (mobs.TryGetValue(id, out var s)) { z = s.B != null ? s.B.HeadZ(s.Size) : Head(s.Size); return true; }
+            if (mobs.TryGetValue(id, out var s))
+            {
+                z = s.B != null ? s.B.HeadZ(s.Size) : Head(s.Size) + (s.St != null && s.St.Ghost ? HOVER * Hero3D.HEIGHT_UP * Iso.UP * s.Size : 0);
+                return true;
+            }
             z = 0; return false;
         }
 
@@ -175,11 +325,8 @@ namespace LacKiem.Runtime
             if (s == null)
             {
                 if (Full) return false;
-                bool fem; string hair;
-                if (NPC_LOOK.TryGetValue(q.Id, out var nl)) { fem = nl.Female; hair = nl.Hair; } else { fem = false; hair = HAIRS[0]; }
-                if (l?.Female != null) fem = l.Female == true;
-                var c3 = Iso.Hex(l?.C3 ?? "#e8c46a");
-                s = Take(fem, hair, size, Iso.Hex(l?.Hair ?? HAIR_DEFAULT), 1, Iso.Hex(l?.C1 ?? "#8a7a62"), Iso.Hex(l?.C2 ?? "#4a3e30"), c3, 0.35f, c3, 0.2f);
+                var st = StyleOf(q);
+                s = Take(st, size, st.C3, 0.35f, st.C3, 0.2f);
                 if (s == null) return false;
                 npcs[q.Id] = s;
             }
@@ -202,23 +349,20 @@ namespace LacKiem.Runtime
         /// <summary>Vẽ quái hình người bằng model 3D (pos: vị trí sim đã nội suy); false thì WorldView vẽ chấm tròn</summary>
         public bool Mob(Actor a, Vector2 pos)
         {
-            if (broken) return false;
-            if (!IsHuman(a)) return Beast(a, pos);
-            float size = Mathf.Min(WorldView.SizeOf(a), SIZE_MAX);
+            if (broken || a.Look == null) return false;
             mobs.TryGetValue(a.Id, out var s);
+            var st = s?.St ?? StyleOf(a);
+            if (!st.Human) return Beast(a, pos, s, st);
+            float size = Mathf.Min(WorldView.SizeOf(a), SIZE_MAX);
             if (!InView(Iso.W(pos.x, pos.y), size, s != null)) return false;
             if (s == null)
             {
                 if (Full) return false;
-                var l = a.Look; bool boss = a.Def?.Boss == true, elite = a.Elite == true;
-                bool fem = l.Female == true;
-                string hair = l.HairStyle != null ? HAIRS[Mathf.Clamp((int)l.HairStyle.Value, 0, HAIRS.Length - 1)]
-                    : l.Hat == "topknot" ? "Hair_Buns" : l.Hat == "long" || l.Hat == "crown" ? "Hair_Long" : "Hair_SimpleParted";
-                var c3 = Iso.Hex(l.C3 ?? "#c9a24a");
-                Color rim = boss ? BOSS : elite ? ELITE : c3; float rimK = boss ? 0.75f : elite ? 0.55f : 0.2f;
-                int tier = MOB_TIER0.Contains(a.Def?.Id ?? "") ? 0 : 1;
-                s = Take(fem, hair, size, Iso.Hex(l.Hair ?? HAIR_DEFAULT), tier, Iso.Hex(l.C1 ?? "#7c5a3a"), Iso.Hex(l.C2 ?? "#40291d"),
-                    boss ? BOSS : c3, boss ? 1f : elite ? 0.7f : 0.3f, rim, rimK);
+                bool boss = a.Def?.Boss == true, elite = a.Elite == true;
+                var c3 = st.C3;
+                // Hồn ma: viền sáng lạnh mạnh và linh mạch sáng rõ thay cho độ trong suốt
+                Color rim = boss ? BOSS : elite ? ELITE : c3; float rimK = boss ? 0.75f : elite ? 0.55f : st.Ghost ? 0.85f : 0.2f;
+                s = Take(st, size, boss ? BOSS : c3, boss || st.Ghost ? 1f : elite ? 0.7f : 0.3f, rim, rimK);
                 if (s == null) return false;
                 s.H.SetShimmer(boss ? 1 : elite ? ELITE_SHIMMER : 0);
                 mobs[a.Id] = s;
@@ -229,6 +373,14 @@ namespace LacKiem.Runtime
             float target = Iso.Yaw(a.Dir);
             s.Yaw = s.Snap ? target : Mathf.LerpAngle(s.Yaw, target, 1 - Mathf.Exp(-dt * 12));
             s.H.Place(pos, s.Yaw);
+            if (st.Ghost)
+            {
+                // Lơ lửng: nâng model theo trục đứng của chính nó (đã nghiêng theo Iso.Tilt), dập dềnh chậm; chết thì hạ xuống đất
+                bool down = a.State == "dead" || a.Hp <= 0;
+                s.Phase += dt; s.DeadT = Mathf.MoveTowards(s.DeadT, down ? 1 : 0, dt * 3);
+                var tr = s.H.transform;
+                tr.position += tr.up * ((HOVER + HOVER_AMP * Mathf.Sin(s.Phase * HOVER_W + (float)a.Id)) * (1 - s.DeadT) * s.H.Height3 * s.Size);
+            }
 
             // Tốc độ của nhịp sim vừa qua, đổi ra chiều cao người mỗi giây (như Hero3D)
             double vx = (a.X - a.Px) / App.DT, vy = (a.Y - a.Py) / App.DT;
@@ -244,7 +396,7 @@ namespace LacKiem.Runtime
             s.LastFlash = fl;
             s.H.SetFlash(fl > 0 ? 0.55f * Mathf.Clamp01((float)(fl / 0.12)) : 0);
 
-            var w = a.Look.Weapon;
+            var w = st.Weapon;
             s.M.Step(new HeroMotion.In
             {
                 Dead = a.State == "dead" || a.Hp <= 0, Casting = cast, Moving = a.State == "move",
@@ -268,35 +420,39 @@ namespace LacKiem.Runtime
 
         /* ---------- Quái thú ---------- */
 
-        /// <summary>Vẽ quái thú bằng model 3D (BEAST_MODEL); false thì WorldView vẽ chấm tròn</summary>
-        bool Beast(Actor a, Vector2 pos)
+        /// <summary>Vẽ quái thú bằng model 3D (model theo Style); false thì WorldView vẽ chấm tròn</summary>
+        bool Beast(Actor a, Vector2 pos, Slot s, Style st)
         {
-            string id = a.Def?.Id;
-            if (beasts == null || id == null || a.Look == null || !BEAST_MODEL.TryGetValue(id, out var modelName) || beastBroken.Contains(id)) return false;
-            float size = Mathf.Min(WorldView.SizeOf(a), SIZE_MAX);
-            mobs.TryGetValue(a.Id, out var s);
+            string id = st.BeastKey, modelName = st.Model;
+            if (beasts == null || id == null || modelName == null || beastBroken.Contains(id)) return false;
+            float size = Mathf.Min(WorldView.SizeOf(a) * st.SizeK, SIZE_MAX);
             if (!InView(Iso.W(pos.x, pos.y), size, s != null)) return false;
             bool boss = a.Def?.Boss == true, elite = a.Elite == true;
             if (s == null)
             {
                 if (Full) return false;
                 Beast3D b = null;
-                if (beastPool.TryGetValue(id, out var st) && st.Count > 0) { b = st.Pop(); b.gameObject.SetActive(true); b.ResetMotion(); }
+                if (beastPool.TryGetValue(id, out var bst) && bst.Count > 0) { b = bst.Pop(); b.gameObject.SetActive(true); b.ResetMotion(); }
                 else
                 {
                     if (budget <= 0) return false;
                     budget--;
                     var go = new GameObject("thu " + id);
                     go.transform.SetParent(root, false);
-                    b = Beast3D.Build(go, beasts.Find(modelName), a.Look, "quái " + id);
-                    if (b == null) { UnityEngine.Object.Destroy(go); beastBroken.Add(id); return false; }
+                    b = Beast3D.Build(go, beasts.Find(modelName), a.Def?.Look ?? a.Look, "quái " + id);
+                    if (b == null)
+                    {
+                        UnityEngine.Object.Destroy(go); beastBroken.Add(id);
+                        Debug.LogWarning($"[LacKiem] BeastKit thiếu model {modelName} hoặc model lỗi: quái {id} giữ chấm tròn.");
+                        return false;
+                    }
                     b.Key = id;
                 }
                 var l = a.Look;
                 b.SetSize(size); b.SetFlash(0);
                 b.SetRim(boss ? BOSS : elite ? ELITE : Iso.Hex(l.C3 ?? "#e8dcc0"), boss ? 0.75f : elite ? 0.55f : 0.2f);
                 b.SetShimmer(boss ? 1 : elite ? ELITE_SHIMMER : 0);
-                s = new Slot { B = b, M = new HeroMotion(b.RoleLen), Snap = true, Size = size };
+                s = new Slot { B = b, M = new HeroMotion(b.RoleLen), Snap = true, Size = size, St = st };
                 mobs[a.Id] = s;
                 s.LastState = a.State; s.LastStateT = a.StateT; s.LastFlash = a.Flash ?? 0;
             }
@@ -352,26 +508,31 @@ namespace LacKiem.Runtime
 
         /* ---------- Pool ---------- */
 
-        Slot Take(bool fem, string hair, float size, Color hairCol, int tier, Color robe, Color trim, Color glow, float glowK, Color rim, float rimK)
+        Slot Take(Style st, float size, Color glow, float glowK, Color rim, float rimK)
         {
-            string key = (fem ? "nu/" : "nam/") + hair;
+            string key = st.PoolKey;
             Humanoid3D h = null;
-            if (pool.TryGetValue(key, out var st) && st.Count > 0) { h = st.Pop(); h.gameObject.SetActive(true); h.ResetMotion(); }
+            if (pool.TryGetValue(key, out var stack) && stack.Count > 0) { h = stack.Pop(); h.gameObject.SetActive(true); h.ResetMotion(); }
             else
             {
                 if (budget <= 0) return null;
                 budget--;
                 var go = new GameObject("nguoi " + key);
                 go.transform.SetParent(root, false);
-                h = Humanoid3D.Build(go, fem ? female : male, hair, Hero3D.HEIGHT_UP, "NPC, quái");
+                h = Humanoid3D.Build(go, st.Fem ? female : male, st.Hair, Hero3D.HEIGHT_UP, "NPC, quái");
                 if (h == null) { UnityEngine.Object.Destroy(go); broken = true; return null; }
                 h.Key = key;
+                // Mũ, râu, binh khí: đo đầu và bàn tay lúc model còn ở tư thế gốc (chưa Animate lần nào)
+                propsOf[h] = CrowdProps.Create(h, toon, st.Fem ? "nu" : "nam");
             }
-            h.SetSize(size); h.SetHair(hairCol); h.SetRim(rim, rimK); h.SetFlash(0); h.SetShimmer(0);
+            h.SetSize(size); h.SetHair(st.HairCol); h.SetRim(rim, rimK); h.SetFlash(0); h.SetShimmer(0);
+            h.SetSkin(st.Skin); h.SetShade(st.Shade);
+            if (propsOf.TryGetValue(h, out var props) && props != null)
+                props.Apply(st.HeadKey, st.Hat, st.Beard, st.WpnKey, st.Weapon, st.Robe, st.Trim, st.C3, st.HairCol);
             var s = new Slot
             {
-                H = h, M = new HeroMotion(h.RoleLen), Snap = true, Size = size,
-                Tier = tier, Robe = robe, Trim = trim, Glow = glow, GlowK = glowK,
+                H = h, M = new HeroMotion(h.RoleLen), Snap = true, Size = size, St = st,
+                Tier = st.Tier, Robe = st.Robe, Trim = st.Trim, Glow = glow, GlowK = glowK,
             };
             return s;
         }
@@ -388,7 +549,7 @@ namespace LacKiem.Runtime
             }
             if (s.H == null) return;
             if (!pool.TryGetValue(s.H.Key, out var st)) pool[s.H.Key] = st = new Stack<Humanoid3D>();
-            if (st.Count >= POOL_MAX) { UnityEngine.Object.Destroy(s.H.gameObject); s.H = null; return; }
+            if (st.Count >= POOL_MAX) { propsOf.Remove(s.H); UnityEngine.Object.Destroy(s.H.gameObject); s.H = null; return; }
             s.H.gameObject.SetActive(false);
             st.Push(s.H); s.H = null;
         }

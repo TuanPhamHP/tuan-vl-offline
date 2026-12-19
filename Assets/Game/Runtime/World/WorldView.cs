@@ -26,6 +26,10 @@ namespace LacKiem.Runtime
         public Camera Cam { get; private set; }
         Transform mapRoot, dyn;
         readonly Flora2D flora = new Flora2D();
+        /// <summary>Thành thị vẽ bằng bộ tranh 2D kiểu Bắc Tống (TownView, scripts/thanh-2d.py)</summary>
+        readonly TownView townView = new TownView();
+        /// <summary>Cờ tắt nhanh: false thì thành thị về nhà hộp tô màu như cũ; đổi lúc chạy thì dựng lại map</summary>
+        public static bool Town2D = true;
         /// <summary>Id con quái dưới con trỏ chuột (0 là không có)</summary>
         public double Hover;
         bool camSnap;
@@ -43,13 +47,27 @@ namespace LacKiem.Runtime
             ["grave"] = T("#2f3c3a", "#59674f", "#6f685a", "#2d444c", "#0b1214"),
             ["snow"] = T("#9fb9c8", "#f0f4f2", "#c3c6bf", "#5d9ab8", "#50707f"),
             ["blood"] = T("#4e241d", "#9c4d2b", "#8d6c4b", "#6b1a20", "#170809"),
+            // Bộ hình của map ngoài đợt thế giới mở rộng (MapDef.Skin): cùng khóa với GroundTable.THEMES
+            ["thon"] = T("#5f8a2c", "#a8c85a", "#b89a68", "#3f9aa8", "#1c3016"),
+            ["thon_hoang"] = T("#6a6a52", "#a8a47c", "#8a8274", "#4a6c74", "#1a1c18"),
+            ["dam_lay"] = T("#3d5628", "#7fa046", "#9a8a62", "#3f8a80", "#12241a"),
+            ["nui_da"] = T("#9a7b52", "#d8bd8c", "#c4a67a", "#4a7c88", "#2a2014"),
+            ["bien_ai"] = T("#bd9648", "#edd08a", "#c8a870", "#5a8a90", "#30240f"),
+            ["thao_nguyen"] = T("#6f9a34", "#c8d070", "#b8a070", "#4a94a8", "#22301a"),
+            ["bo_bien"] = T("#d3ba84", "#f6e9c2", "#c8b088", "#3fb8b8", "#3a3424"),
+            ["quy_thanh"] = T("#5a6674", "#a4b0be", "#7e8a98", "#2f5262", "#0c1018"),
         };
+        /// <summary>Màu của một map: theo bộ hình riêng (MapDef.Skin) khi có trong bảng, không thì theo Theme, cuối cùng là rừng trúc</summary>
+        static Theme ThemeOf(MapDef d) =>
+            d.Skin != null && THEMES.TryGetValue(d.Skin, out var a) ? a : THEMES.TryGetValue(d.Theme ?? "", out var b) ? b : THEMES["bamboo"];
 
         /* ---------- Hình động: nhân vật, đồ rơi, đạn, vùng ---------- */
         sealed class AV { public Transform T; public SpriteRenderer Sh, Body, Head; public bool Seen; }
         readonly Dictionary<double, AV> actors = new Dictionary<double, AV>();
         readonly List<double> gone = new List<double>();
         readonly List<AV> npcs = new List<AV>();
+        /// <summary>NPC của map đang dựng (World.NpcsOf, danh sách dùng chung chỉ đọc); npcs[i] là hình của npcHere[i]</summary>
+        List<NpcDef> npcHere = World.NpcsOf(null);
 
         sealed class Pool
         {
@@ -209,17 +227,19 @@ namespace LacKiem.Runtime
             actors.Clear(); npcs.Clear(); blds.Clear();
             crowd?.ReleaseAll();
             var m = g.Map; int n = (int)m.N;
-            THEMES.TryGetValue(m.Def.Theme ?? "", out var th); th ??= THEMES["bamboo"];
+            var th = ThemeOf(m.Def);
             // nền ngoài map ngả dần về màu sương này (LacKiemGround), nên chỗ máy quay thấy quá dải nền vẫn liền màu
-            Cam.backgroundColor = HazeOf(m.Def.Theme, th);
+            Cam.backgroundColor = HazeOf(GroundTable.Key(m.Def), th);
             bool town = m.Def.Town == true;
             covered = new HashSet<int>();
             if (natureOn) nature.Begin(m.Def.Theme, town);
             // Tranh cây cỏ 2D (Flora2D) thay model 3D ở kiểu map đã có tranh; cây ngoài mép map (Skirt) cũng đi qua đó
-            bool flat = !town && Flora2D.Handles(m.Def.Theme);
-            flora.Begin(mapRoot, flat ? m.Def.Theme : null);
+            string floraKey = Flora2D.Key(m.Def); bool flat = !town && Flora2D.Handles(floraKey);
+            flora.Begin(mapRoot, flat ? floraKey : null);
             if (nature != null) nature.Divert = flat ? flora.Add : (System.Func<string, double, double, double, double, bool>)null;
-            if (town) BuildTown(n, covered); else BuildProps(m, n, covered);
+            // Thành thị: bộ tranh 2D cho mọi thành (Lạc Hà Trấn cũng vậy); thiếu tranh hoặc tắt cờ thì Lạc Hà Trấn về nhà hộp cũ
+            if (town) { var td = Towns.Of(m.Def.Id); if (!(Town2D && townView.Build(mapRoot, td, n, covered)) && td != null && td.Style == "linhthach") BuildTown(n, covered); }
+            else BuildProps(m, n, covered);
             if (flat) flora.Decor(m);
             if (natureOn)
             {
@@ -227,7 +247,8 @@ namespace LacKiem.Runtime
                 nature.End();
             }
             BuildGround(m, n, th, town, covered);
-            if (town) foreach (var q in World.NPCS) npcs.Add(NewAV(mapRoot, "npc " + q.Id, q.X, q.Y, Body(q.Look, "#d8b878"), Iso.Hex(q.Look?.C3 ?? "#f0d8b0"), 1.05f * (float)(q.Look?.Scale ?? 1)));
+            npcHere = World.NpcsOf(m.Def.Id);
+            foreach (var q in npcHere) npcs.Add(NewAV(mapRoot, "npc " + q.Id, q.X, q.Y, Body(q.Look, "#d8b878"), Iso.Hex(q.Look?.C3 ?? "#f0d8b0"), 1.05f * (float)(q.Look?.Scale ?? 1)));
             camSnap = true;
         }
 
@@ -243,7 +264,7 @@ namespace LacKiem.Runtime
                 var mf = ground.GetComponent<MeshFilter>(); if (mf && mf.sharedMesh) Destroy(mf.sharedMesh);
                 Destroy(ground.gameObject);
             }
-            var mat = GroundTex ? GroundMat(m.Def.Theme, th) : null;
+            var mat = GroundTex ? GroundMat(GroundTable.Key(m.Def), th) : null;
             ground = mat != null ? BuildGroundTex(m, n, th, town, covered, mat) : BuildGroundFlat(m, n, th, town, covered);
             ground.sortingOrder = -32000;
         }
@@ -252,7 +273,7 @@ namespace LacKiem.Runtime
         void RebuildGround(Game g)
         {
             var m = g.Map;
-            THEMES.TryGetValue(m.Def.Theme ?? "", out var th); th ??= THEMES["bamboo"];
+            var th = ThemeOf(m.Def);
             BuildGround(m, (int)m.N, th, m.Def.Town == true, covered);
         }
 
@@ -345,7 +366,7 @@ namespace LacKiem.Runtime
         /// </summary>
         MeshRenderer BuildGroundTex(MapRt m, int n, Theme th, bool town, HashSet<int> covered, Material mat)
         {
-            var gt = GroundTable.Of(m.Def.Theme);
+            var gt = GroundTable.Of(GroundTable.Key(m.Def));
             int S = SKIRT, w = n + 2 * S, ww = w * w;
             // lưới mở rộng: ô (x, y) của map ở chỉ số (y + S) * w + x + S
             float[] road = new float[ww], stone = new float[ww], extra = new float[ww], water = new float[ww], dark = new float[ww], tmp = new float[ww];
@@ -420,7 +441,7 @@ namespace LacKiem.Runtime
             // vật liệu dùng chung theo kiểu map; mỗi lúc chỉ một map nên đặt thẳng vào vật liệu
             mat.SetTexture("_Splat", splat);
             mat.SetVector("_Map", new Vector4(n, S, 1f / w, 0));
-            mat.SetColor("_Haze", HazeOf(m.Def.Theme, th));
+            mat.SetColor("_Haze", HazeOf(GroundTable.Key(m.Def), th));
 
             int n1 = w + 1, nv = n1 * n1;
             var vs = new Vector3[nv]; var uv = new Vector2[nv]; var cs = new Color32[nv];
@@ -686,12 +707,12 @@ namespace LacKiem.Runtime
             foreach (var kv in actors) if (!kv.Value.Seen) gone.Add(kv.Key);
             foreach (var id in gone) { Destroy(actors[id].T.gameObject); actors.Remove(id); }
             // NPC trong trấn: model 3D thì ẩn thân, đầu chấm tròn, giữ bóng
-            if (g.Town)
+            if (npcs.Count > 0)
             {
                 string talk = app.Hud != null ? app.Hud.NpcId : null;
-                for (int i = 0; i < npcs.Count && i < World.NPCS.Count; i++)
+                for (int i = 0; i < npcs.Count && i < npcHere.Count; i++)
                 {
-                    var q = World.NPCS[i]; var av = npcs[i];
+                    var q = npcHere[i]; var av = npcs[i];
                     bool m3 = crowd != null && Npc3D && crowd.Npc(q, pp, talk == q.Id);
                     if (av.Body.enabled == m3) { av.Body.enabled = !m3; av.Head.enabled = !m3; }
                 }
@@ -723,7 +744,7 @@ namespace LacKiem.Runtime
                 var s = dots.Get(); s.transform.position = Iso.W(o.X, o.Y, 0.45f); s.transform.localScale = new Vector3(0.3f * pu, 0.3f * pu, 1); s.color = Iso.Hex("#ffe49a"); s.sortingOrder = Iso.Order(o.X, o.Y, 3);
                 var r = rings.Get(); r.transform.position = Iso.W(o.X, o.Y); r.transform.localScale = new Vector3(0.9f, 0.45f, 1); r.color = new Color(1, 0.9f, 0.6f, 0.8f); r.sortingOrder = -19980;
             }
-            if (g.Town) foreach (var q in World.NPCS)
+            foreach (var q in npcHere)
                 {
                     var r = rings.Get(); r.transform.position = Iso.W(q.X, q.Y); r.transform.localScale = new Vector3(0.7f, 0.35f, 1); r.color = new Color(1, 0.85f, 0.45f, 0.75f); r.sortingOrder = -19985;
                 }
@@ -732,6 +753,7 @@ namespace LacKiem.Runtime
             // Nhà, cây che người chơi thì mờ đi
             var foot = Iso.W(pp.x, pp.y, 0.4f); double ps = pp.x + pp.y;
             flora.Fade(foot, ps);
+            townView.Fade(foot, Iso.W(pp.x, pp.y, 0.8f), pp.x, pp.y);
             foreach (var b in blds)
             {
                 bool fade = ps < b.Front - 0.5 && foot.x > b.Box.min.x && foot.x < b.Box.max.x && foot.y > b.Box.min.y && foot.y < b.Box.max.y;
@@ -756,8 +778,8 @@ namespace LacKiem.Runtime
                 if (weapon != null) weapon.Draw(app.G, a, pos, al, Time.unscaledDeltaTime);
                 return;
             }
-            // Quái hình người là model 3D: giữ bóng tròn, ẩn thân và đầu chấm tròn
-            if (crowd != null && Mob3D && a.Kind == "mob" && crowd.Mob(a, pos)) { av.Body.enabled = false; av.Head.enabled = false; return; }
+            // Quái và thú cưng (cổ trùng) có model 3D: giữ bóng tròn, ẩn thân và đầu chấm tròn
+            if (crowd != null && Mob3D && (a.Kind == "mob" || a.Kind == "pet") && crowd.Mob(a, pos)) { av.Body.enabled = false; av.Head.enabled = false; return; }
             if (!av.Body.enabled) av.Body.enabled = true;
             bool flash = (a.Flash ?? 0) > 0;
             var bc = flash ? Color.Lerp(body, Color.white, 0.7f) : body; if (dead) bc.a = 0.45f;
@@ -798,8 +820,8 @@ namespace LacKiem.Runtime
 
         public NpcDef PickNpc(Game g, Vector2 screen)
         {
-            if (!g.Town) return null; var w = ScreenToWorld(screen);
-            foreach (var q in World.NPCS) if (Hit(w, q.X, q.Y, 1.05f * (float)(q.Look?.Scale ?? 1), out _)) return q;
+            var w = ScreenToWorld(screen);
+            foreach (var q in npcHere) if (Hit(w, q.X, q.Y, 1.05f * (float)(q.Look?.Scale ?? 1), out _)) return q;
             return null;
         }
     }

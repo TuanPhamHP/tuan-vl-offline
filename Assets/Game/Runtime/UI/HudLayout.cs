@@ -22,7 +22,10 @@ namespace LacKiem.Runtime
 
         /* ---------- Phần tử ---------- */
         VisualElement meBox, portraitRing, lvlBadge, trBox, iconGrid, mmBox, mmInner, mmDot, mmMarks;
-        VisualElement questBox, questBody, questFold, logWrap, logFold, cluster, lockBtn, quick, qHp, qMp, qAuto;
+        VisualElement questBox, questBody, questFold, logWrap, logFold, cluster, lockBtn, talkBtn, quick, qHp, qMp, qAuto;
+        Label talkName; string talkId;
+        /// <summary>NPC đứng trong tầm này (ô) thì hiện nút nói chuyện nhanh cạnh cụm chiêu, khỏi phải chạm vào NPC (chủ dự án 19/12/2026)</summary>
+        const double TALK_R = 3.5;
         HudIcon portraitArt, tgtArt, questFoldArt, logFoldArt, autoArt;
         Label lvlTxt, meSect, mmName, mmXY, questTitle, bountyTxt, infoTxt, qHpN, qMpN, qAutoN;
         readonly List<Label> keyLabels = new List<Label>();
@@ -52,7 +55,7 @@ namespace LacKiem.Runtime
 
         /* ---------- Trạng thái hiển thị (chỉ cập nhật khi đổi) ---------- */
         string toneSect, meKey, meSectK, meBranchK, tgtKey, mmMap, botStatus;
-        double lastLvl = -1, lastMoney = -1, lastHpN = -1, lastMpN = -1, lastTgt = -1, buffSig = -1;
+        double lastLvl = -1, lastMoney = -1, lastHpN = -1, lastMpN = -1, lastTgt = -1;
         int mmObjs = -1, mmX = int.MinValue, mmY = int.MinValue, questTab, logTab;
         bool questOpen = true, logOpen = true, lastBot, lastBotSet;
         float mmW, mmH, mmS = 150;
@@ -99,13 +102,8 @@ namespace LacKiem.Runtime
             lvlBadge.style.alignItems = Align.Center; lvlBadge.style.justifyContent = Justify.Center;
             lvlTxt = Lbl("", 13, Theme.TX1, true); lvlBadge.Add(lvlTxt); portraitRing.Add(lvlBadge);
             meBox.Add(portraitRing);
-            var col = El(); col.style.marginLeft = 12;
-            meName = Lbl("", 17, Theme.TX1, true); meName.style.whiteSpace = WhiteSpace.NoWrap;
-            meSect = Lbl("", 12, Theme.TX3);
-            hp = MkBar("#c8443a", 320, 24); mp = MkBar("#3a74c8", 320, 21); xp = MkBar("#c9a24a", 320, 15); xp.Txt.style.fontSize = 14;
-            buffs = Lbl("", 12, Theme.TX2); buffs.style.marginTop = 3; buffs.style.maxWidth = 330;
-            col.Add(meName); col.Add(meSect); col.Add(hp.El); col.Add(mp.El); col.Add(xp.El); col.Add(buffs);
-            meBox.Add(col); hud.Add(meBox);
+            // Hàng thanh máu, nội lực, kinh nghiệm, tên, icon trạng thái (HudTop.cs)
+            meBox.Add(BuildTopCol()); hud.Add(meBox);
 
             // Giữa trên: mục tiêu (chân dung nhỏ, tên, cấp, phần trăm máu)
             tgtBox = El(); Abs(tgtBox, null, M); tgtBox.style.left = Length.Percent(50); tgtBox.style.translate = new Translate(Length.Percent(-50), 0);
@@ -182,6 +180,13 @@ namespace LacKiem.Runtime
             KeyChip("Tab", lockBtn, null, -6, -10);
             lockBtn.RegisterCallback<PointerDownEvent>(e => { app?.Cycle(); e.StopPropagation(); });
             cluster.Add(lockBtn);
+            // Nút nói chuyện nhanh: chỉ hiện khi có NPC đứng gần, chạm là mở bảng của NPC đó
+            talkBtn = El(true); talkBtn.style.backgroundColor = T(Theme.BG1, 0.88f); talkBtn.style.display = DisplayStyle.None;
+            var ta = new HudIcon("talk"); Fill(ta, 18); talkBtn.Add(ta);
+            talkName = Lbl("", 11, "#86ff5c", true); Abs(talkName, null, null, null, null); talkName.style.top = Length.Percent(100); talkName.style.left = Length.Percent(50);
+            talkName.style.translate = new Translate(Length.Percent(-50), 0); talkName.style.whiteSpace = WhiteSpace.NoWrap; talkName.style.marginTop = 1; talkBtn.Add(talkName);
+            talkBtn.RegisterCallback<PointerDownEvent>(e => { e.StopPropagation(); if (talkId != null) app?.Talk(talkId); });
+            cluster.Add(talkBtn);
 
             quick = El(); Abs(quick, null, null, 300, M); quick.style.flexDirection = FlexDirection.Row; hud.Add(quick);
             qHp = QuickSlot("hp", "1", () => app?.Pot("hp"), out qHpN, out _);
@@ -357,6 +362,9 @@ namespace LacKiem.Runtime
             float u = t ? Mathf.Max(64, touchSize) : 62;
             float W = rootSize.x > 1 ? rootSize.x - hud.style.left.value.value - hud.style.right.value.value : 1600;
             float H = rootSize.y > 1 ? rootSize.y - hud.style.top.value.value - hud.style.bottom.value.value : 900;
+            // Màn dọc (điện thoại cầm đứng, chủ dự án 19/12/2026): bề ngang chỉ đủ một cột mỗi bên, nên menu thành một cột dưới
+            // minimap, khung mục tiêu xuống dưới khung người chơi, ô nhanh và nhật ký lên trên joystick, bên trái cụm chiêu
+            bool tall = t && H > W * 1.15f;
 
             // Cụm chiêu: tâm nút đánh chính cách mép phải cr, cách đáy cb (chừa hàng nút đổi bộ ở đáy); 3 ô vòng trong bán kính ri
             // (178°, 133°, 88°), 5 ô vòng ngoài bán kính R (183° tới 83°, cách 25°); nút Khóa nhỏ ở trên cùng bên phải;
@@ -380,6 +388,9 @@ namespace LacKiem.Runtime
             {
                 float a = 86 * Mathf.Deg2Rad, rl = R + 0.95f * u;
                 Abs(lockBtn, null, null, cr - rl * Mathf.Cos(a) - us / 2, cb + rl * Mathf.Sin(a) - us / 2); Size(lockBtn, us, us); Round(lockBtn, us / 2);
+                // Nút nói chuyện nhanh: cùng vòng với nút Khóa, lùi sang trái
+                float at = 112 * Mathf.Deg2Rad;
+                Abs(talkBtn, null, null, cr - rl * Mathf.Cos(at) - us / 2, cb + rl * Mathf.Sin(at) - us / 2); Size(talkBtn, us, us); Round(talkBtn, us / 2);
             }
             // Hàng nút đổi bộ ở đáy, dưới cụm chiêu: dải nền tối và các nút tròn 1 tới BAR_SETS
             if (pillBar != null)
@@ -394,18 +405,33 @@ namespace LacKiem.Runtime
             }
             foreach (var c in touchChips) c.style.display = t ? DisplayStyle.Flex : DisplayStyle.None;
 
-            // Hàng ô nhanh bên trái cụm chiêu, sát đáy
+            // Hàng ô nhanh bên trái cụm chiêu, sát đáy; màn dọc thì nằm ngay trên joystick
             float q = t ? u : 56, qRight = span + 0.15f * u, qW = 3 * (q + 8);
-            quick.style.right = qRight; quick.style.bottom = M;
+            float stickD = 2.2f * touchSize, qBot = tall ? 24 + stickD + 14 : M, logBot = M;
             foreach (var c in quick.Children()) Size(c, q, q);
-            botTxt.style.right = qRight; botTxt.style.bottom = M + q + 6; botTxt.style.maxWidth = Mathf.Max(qW, 260);
-
-            // Nhật ký: giữa đáy, chừa joystick bên trái và hàng ô nhanh bên phải
-            float stickD = 2.2f * touchSize;
-            float lo = t ? 24 + stickD + 16 : M, hi = W - qRight - qW - 16;
-            float lw = Mathf.Clamp(hi - lo, 240, 480);
-            float lx = Mathf.Clamp((W - lw) / 2, lo, Mathf.Max(lo, hi - lw));
-            logWrap.style.left = lx; logWrap.style.width = lw;
+            quick.style.bottom = qBot; botTxt.style.bottom = qBot + q + 6;
+            if (tall)
+            {
+                // Ô đầu có lề trái 8 nên lùi hàng 8 cho thẳng mép với joystick
+                quick.style.right = StyleKeyword.Auto; quick.style.left = M - 8;
+                botTxt.style.right = StyleKeyword.Auto; botTxt.style.left = M; botTxt.style.unityTextAlign = TextAnchor.LowerLeft;
+                botTxt.style.maxWidth = Mathf.Max(200, W - span - 2 * M);
+                // Nhật ký: trên dòng trạng thái auto, rộng tới sát cụm chiêu
+                logBot = qBot + q + 6 + 24;
+                logWrap.style.left = M; logWrap.style.width = Mathf.Clamp(W - span - M - 8, 220, 480);
+            }
+            else
+            {
+                quick.style.left = StyleKeyword.Auto; quick.style.right = qRight;
+                botTxt.style.left = StyleKeyword.Auto; botTxt.style.right = qRight; botTxt.style.unityTextAlign = TextAnchor.LowerRight;
+                botTxt.style.maxWidth = Mathf.Max(qW, 260);
+                // Nhật ký: giữa đáy, chừa joystick bên trái và hàng ô nhanh bên phải
+                float lo = t ? 24 + stickD + 16 : M, hi = W - qRight - qW - 16;
+                float lw = Mathf.Clamp(hi - lo, 240, 480);
+                float lx = Mathf.Clamp((W - lw) / 2, lo, Mathf.Max(lo, hi - lw));
+                logWrap.style.left = lx; logWrap.style.width = lw;
+            }
+            logWrap.style.bottom = logBot;
             float tabH = t ? Mathf.Max(30, 0.42f * u) : 26;
             foreach (var b in logTabs) b.style.height = tabH;
             Size(logFold, tabH * 1.3f, tabH);
@@ -415,24 +441,35 @@ namespace LacKiem.Runtime
             Size(portraitRing, pd, pd); Round(portraitRing, pd / 2);
             Size(lvlBadge, bd, bd); Round(lvlBadge, bd / 2); lvlTxt.style.fontSize = Mathf.Round(bd * 0.46f);
 
-            // Trên phải: icon tính năng (một hàng khi dùng chuột, hai hàng ba icon khi cảm ứng), minimap vuông
-            float ib = t ? 1.1f * u : 64, ic = t ? 0.78f * u : 46; int cols = t ? 3 : 6;
+            // Trên phải: icon tính năng (một hàng khi dùng chuột, hai hàng ba icon khi cảm ứng, một cột dưới minimap khi màn dọc),
+            // minimap vuông
+            float ib = tall ? 0.95f * u : t ? 1.1f * u : 64, ic = tall ? 0.68f * u : t ? 0.78f * u : 46; int cols = tall ? 1 : t ? 3 : 6;
             iconGrid.style.width = cols * (ib + 4);
+            trBox.style.flexDirection = tall ? FlexDirection.ColumnReverse : FlexDirection.Row;
+            trBox.style.alignItems = tall ? Align.FlexEnd : Align.FlexStart;
+            // Màn dọc: tên icon rộng hơn icon nên tràn hai bên, lùi cột vào 12 để chữ không bị cắt ở mép phải
+            iconGrid.style.marginRight = tall ? 12 : 8; iconGrid.style.marginTop = tall ? 6 : 0;
             foreach (var it in menuItems)
             {
                 Size(it.Btn, ib, t ? ib : ib + 4); it.Btn.style.marginLeft = 4; it.Btn.style.marginBottom = t ? 2 : 0;
                 Size(it.Ring, ic, ic); Round(it.Ring, ic / 2);
             }
-            float s = t ? Mathf.Max(175, 1.9f * u) : 170;
+            float s = tall ? Mathf.Max(140, 1.5f * u) : t ? Mathf.Max(175, 1.9f * u) : 170;
             if (Mathf.Abs(s - mmS) > 0.5f) { mmS = s; mmMap = null; }
             Size(mmBox, mmS, mmS);
+            // Hàng thanh máu, nội lực, kinh nghiệm và icon trạng thái: co theo khoảng trống cạnh chân dung (HudTop.cs)
+            float under = TopLayout(W, t, tall, pd, s);
 
-            // Bên trái: bảng nhiệm vụ dưới khung người chơi, không đè joystick
-            float qTop = M + Mathf.Max(pd, 104) + 28;
-            questBox.style.top = qTop;
-            float qBottom = t ? H - 24 - stickD - 12 : H - M - 20;
-            questBox.style.maxHeight = Mathf.Max(120, qBottom - qTop); questBody.style.maxHeight = Mathf.Max(120, qBottom - qTop);
+            // Khung mục tiêu: giữa trên; màn dọc thì xuống dưới khung người chơi để không đè lên nó
+            tgtBox.style.top = tall ? under : M;
+
+            // Bên trái: bảng nhiệm vụ dưới khung người chơi (màn dọc: dưới khung mục tiêu), không đè joystick, nhật ký
             float tb = t ? Mathf.Max(44, 0.5f * u) : 40;
+            float qTop = under + (tall ? 58 : 0);
+            questBox.style.top = qTop;
+            questBody.style.width = tall ? Mathf.Clamp(W - 2 * M - tb - 4 - (ib + 12), 220, 380) : 380;
+            float qBottom = tall ? H - logBot - 170 : t ? H - 24 - stickD - 12 : H - M - 20;
+            questBox.style.maxHeight = Mathf.Max(120, qBottom - qTop); questBody.style.maxHeight = Mathf.Max(120, qBottom - qTop);
             Size(questFold, tb, tb); foreach (var b in questTabs) Size(b, tb, tb);
 
             foreach (var k in keyLabels) if (k != null) k.style.display = t ? DisplayStyle.None : DisplayStyle.Flex;
@@ -450,6 +487,7 @@ namespace LacKiem.Runtime
             Ring(mmBox, T(t.Ac, 0.55f), 1.5f);
             foreach (var it in menuItems) { it.On = !it.On; MenuMark(it, !it.On, t); it.Art.Paint(tx, ac); }
             Ring(lockBtn, T(t.Ac, 0.7f), 1.5f); lockBtn.Q<HudIcon>()?.Paint(tx, ac2);
+            Ring(talkBtn, T("#86ff5c", 0.8f), 1.5f); talkBtn.Q<HudIcon>()?.Paint(T("#d8ffd0"), T(Theme.BG0));
             foreach (var c in quick.Children()) Ring(c, T(t.Ac, 0.45f), 1.5f);
             foreach (var b in sk) PaintSkill(b, t);
             foreach (var b in questTabs) b.Q<HudIcon>()?.Paint(tx, ac);
@@ -500,16 +538,7 @@ namespace LacKiem.Runtime
                 SetText(meSect, bn != null ? $"{Skills.SECTS[c.Sect]?.Name}, nhánh {bn}" : Skills.SECTS[c.Sect]?.Name ?? "");
             }
             if (c.Lvl != lastLvl) { lastLvl = c.Lvl; lvlTxt.text = Fmt.Num(c.Lvl); }
-            hp.Set(p.Hp, p.St.HpMax); mp.Set(p.Mp, p.St.MpMax);
-            if (c.Lvl >= World.LEVEL_MAX) xp.Set(1, 1); else xp.Set(c.Xp, World.XpNeed(c.Lvl, c.Rebirth));
-            double sig = p.Buffs.Count * 1e6;
-            foreach (var b in p.Buffs) sig += Math.Ceiling(b.T ?? 0);
-            if (sig != buffSig)
-            {
-                buffSig = sig; var sb = new StringBuilder();
-                foreach (var b in p.Buffs) sb.Append(b.Name).Append(' ').Append(Math.Ceiling(b.T ?? 0)).Append("s   ");
-                buffs.text = sb.ToString();
-            }
+            UpdateTop(g);
             if (c.Money != lastMoney) { lastMoney = c.Money; coin.text = Fmt.Money(c.Money); }
 
             // Hàng icon: sáng icon của bảng đang mở
@@ -551,6 +580,16 @@ namespace LacKiem.Runtime
                 if (st != s.LastState) { s.LastState = st; s.El.style.opacity = st == "lock" ? 0.38f : st == "mp" ? 0.62f : 1; }
                 if (lv != s.LastTier) { s.LastTier = lv; s.Tier.text = lv > 0 ? Fmt.Num(lv) : ""; s.Tier.style.display = lv > 0 ? DisplayStyle.Flex : DisplayStyle.None; }
             }
+
+            // Nút nói chuyện nhanh: NPC gần nhất của map đang đứng trong tầm TALK_R (bảng NPC đang mở thì ẩn)
+            NpcDef near = null;
+            if (g.Town && !g.Dead && !NpcOpen)
+            {
+                double best = TALK_R * TALK_R; var ns = World.NpcsOf(g.Map.Def.Id);
+                for (int i = 0; i < ns.Count; i++) { var q = ns[i]; double dx = q.X - p.X, dy = q.Y - p.Y, d2 = dx * dx + dy * dy; if (d2 < best) { best = d2; near = q; } }
+            }
+            string nid = near?.Id;
+            if (nid != talkId) { talkId = nid; talkBtn.style.display = near != null ? DisplayStyle.Flex : DisplayStyle.None; if (near != null) SetText(talkName, near.Name); }
 
             // Ô nhanh
             double nh = Chars.PotTotal(c, "hp"), nm = Chars.PotTotal(c, "mp");
@@ -628,7 +667,7 @@ namespace LacKiem.Runtime
             if (g.Qobjs.Count != mmObjs)
             {
                 mmObjs = g.Qobjs.Count; mmMarks.Clear();
-                if (g.Town) foreach (var q in World.NPCS) MmDot(q.X, q.Y, n, "#ffe3a1", 6);
+                foreach (var q in World.NpcsOf(m.Def.Id)) MmDot(q.X, q.Y, n, "#ffe3a1", 6);
                 if (m.Boss != null) MmDot(m.Boss.X, m.Boss.Y, n, "#ff5a5a", 8);
                 foreach (var o in g.Qobjs) MmDot(o.X, o.Y, n, "#ffcf3d", 7);
             }

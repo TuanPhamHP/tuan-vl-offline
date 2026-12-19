@@ -19,6 +19,16 @@ namespace LacKiem.Bot
         public string AutoSect;
         /// <summary>Nhánh tự chọn khi phái có nhánh (BranchDef.Id); rỗng là nhánh đầu của phái</summary>
         public string AutoBranch;
+        /// <summary>Tự nhận và làm nhiệm vụ cốt truyện, thế giới (the-gioi-v2.md mục 4); tắt thì auto chỉ làm chính tuyến, truy nã, luyện công</summary>
+        public bool SideQuests;
+        /// <summary>Tự nhận và làm nhiệm vụ sư môn ở sứ giả môn phái (nhiem-vu-v2.md mục 6) khi đã nhập môn; tắt thì auto không đụng tới việc sư môn</summary>
+        public bool SectJobs;
+        /// <summary>
+        /// Auto tự làm việc ngoài đánh quái: nhiệm vụ mọi dòng, truy nã, bái sư, về thành mua thuốc, bán đồ, sửa đồ, đổi bãi theo cấp.
+        /// Chủ dự án chốt 19/12/2026: trong game auto CHỈ tự đánh quái quanh chỗ bật và nhặt đồ, nhiệm vụ làm bằng tay, nên mặc định tắt
+        /// và không có công tắc trong Cài đặt. Sim bật lên (Chars.SimChar) để đo nhịp độ cả chương như trước.
+        /// </summary>
+        public bool AutoQuest;
 
         /// <summary>Bản sao nông, thay cho spread { ...cfg } (Skills dùng chung tham chiếu như JS)</summary>
         public BotCfg Clone() => (BotCfg)MemberwiseClone();
@@ -31,7 +41,12 @@ namespace LacKiem.Bot
             Map = "", Boss = true, Elite = true, Dodge = true, Kite = true, LvlOver = 1, Pull = 2, Skills = new JsMap<bool>(),
             HpAt = 0.6, MpAt = 0.25, PotMin = 2, PotBuy = 30, ReviveHere = false,
             PickQ = 0, PickGold = true, SellQ = 0, BreakQ = 2, AutoEquip = true, EnhanceTo = 7, RepairAt = 0.2,
-            Attr = true, SkillUp = true, AutoSect = "", AutoBranch = "",
+            Attr = true, SkillUp = true, AutoSect = "", AutoBranch = "", SideQuests = true, SectJobs = true, AutoQuest = false,
         };
+
+        /// <summary>Bán kính (ô) quanh chỗ bật auto mà auto tìm quái khi chỉ đánh và nhặt (AutoQuest tắt)</summary>
+        public const double ANCHOR_R = 16;
+        /// <summary>Chết chừng này lần trong 7 phút ở chế độ chỉ đánh và nhặt thì auto tự tắt (bãi quá sức)</summary>
+        public const int ANCHOR_DEATHS = 3;
     }
 }

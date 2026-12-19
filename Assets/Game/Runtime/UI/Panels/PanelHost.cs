@@ -21,14 +21,20 @@ namespace LacKiem.Runtime.UI
     {
         /// <summary>Bề rộng màn hình (đơn vị panel) từ đó mở hai bảng cạnh nhau</summary>
         public const float WIDE = 1100;
-        /// <summary>1 đơn vị tờ bằng bao nhiêu điểm ảnh CSS (bản web) hoặc dp (bản cài): chữ 12 thành khoảng 13 px</summary>
-        public const float SHEET_PX = 1.1f;
+        /// <summary>
+        /// 1 đơn vị tờ bằng bao nhiêu điểm ảnh CSS (bản web) hoặc dp (bản cài). Chủ dự án 19/12/2026: bảng trên điện thoại to quá cỡ so
+        /// với game kiếm hiệp cùng cỡ màn (chữ thân bảng ở đó khoảng 11 px, ô đồ khoảng 36 px), nên hạ từ 1,1 xuống 0,8: chữ 14 thành
+        /// khoảng 11 px, nút cao TOUCH_BTN thành khoảng 32 px.
+        /// </summary>
+        public const float SHEET_PX = 0.8f;
+        /// <summary>Lề cộng vào bề rộng bảng (GamePanel.Width) khi bảng mở dạng tờ: tờ là cửa sổ gọn giữa màn, không phủ kín màn hình</summary>
+        const float SHEET_PAD = 28;
         /// <summary>Màn (điểm ảnh CSS) hẹp hoặc thấp hơn mức này thì mở dạng tờ cả khi dùng chuột</summary>
         const float NARROW_W = 960, NARROW_H = 560;
         /// <summary>Tờ không lớn quá mức này (đơn vị tờ); máy tính bảng thì căn giữa</summary>
         const float SHEET_MAX_W = 1180, SHEET_MAX_H = 820;
         /// <summary>Trong tờ: nút cao tối thiểu (đơn vị tờ, khoảng 44 px CSS), cỡ chữ tối thiểu, cỡ nút đóng</summary>
-        public const float TOUCH_BTN = 40; const int MIN_FONT = 12; const float CLOSE = 46;
+        public const float TOUCH_BTN = 40; const int MIN_FONT = 13; const float CLOSE = 40;
         /// <summary>Cỡ nút đóng và chiều cao tab của bảng dày đặc (GamePanel.Dense)</summary>
         const float CLOSE_DENSE = 32;
         VisualElement sheetBar;
@@ -57,6 +63,8 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>Đang mở bảng dạng tờ (điện thoại, màn hẹp); bảng đọc để chọn bố cục</summary>
         public bool Sheet { get; private set; }
+        /// <summary>Màn đang dọc (cao hơn rộng rõ rệt): bảng dạng tờ xếp các khối theo chiều đứng. Đổi hướng lúc đang mở thì dựng lại bảng</summary>
+        public bool Tall { get; private set; }
         readonly List<GamePanel> panels = new List<GamePanel>();
         readonly Dictionary<string, Button> menuBtn = new Dictionary<string, Button>();
         /// <summary>Người chơi đã đóng bảng kèm: không tự mở lại tới lần mở bảng chính sau</summary>
@@ -264,6 +272,12 @@ namespace LacKiem.Runtime.UI
                 sheetRoot.style.width = lw / z; sheetRoot.style.height = lh / z;
                 sheetRoot.style.scale = new Scale(new Vector3(z, z, 1));
             }
+            bool tall = lh > lw * 1.15f;
+            if (tall != Tall)
+            {
+                Tall = tall;
+                if (want == Sheet && sheet.P != null) { Show(sheet, sheet.P); Draw(sheet, app.G); SheetTabs(); }
+            }
             if (want == Sheet) return;
             // Đổi kiểu khung khi đang mở (xoay máy, bật cảm ứng): đóng rồi mở lại đúng bảng đó theo kiểu mới
             var cur = sheet.P ?? main.P;
@@ -309,14 +323,7 @@ namespace LacKiem.Runtime.UI
                 s.Body.Clear(); p.Attach(app, this, s.Body); p.OnOpen(g);
             }
             s.Title.text = p.Title;
-            if (s == sheet)
-            {
-                // Bảng gọn: khung nhỏ căn giữa màn, thanh trên và nút đóng thấp lại; bảng thường lấp đầy như cũ
-                var box = p.SheetBox; float bh = p.Dense ? CLOSE_DENSE : CLOSE;
-                s.Frame.style.maxWidth = box.x > 0 ? box.x : SHEET_MAX_W; s.Frame.style.maxHeight = box.y > 0 ? box.y : SHEET_MAX_H;
-                sheetBar.style.height = bh + 4; sheetBar.style.marginBottom = p.Dense ? 4 : 6;
-                s.Close.style.width = s.Close.style.height = bh; s.Close.style.fontSize = p.Dense ? 20 : 28;
-            }
+            if (s == sheet) SheetSize(s);
             if (s != sheet)
             {
                 s.Frame.style.width = p.Width;
@@ -327,12 +334,32 @@ namespace LacKiem.Runtime.UI
             Draw(s, g);
         }
 
+        /// <summary>
+        /// Cỡ khung tờ theo bảng đang mở. Gọi lúc mở và sau mỗi lần dựng lại, vì bảng có thể đổi SheetBox theo trạng thái
+        /// (Túi đồ rộng ra khi đang xem thẻ một món).
+        /// </summary>
+        void SheetSize(Slot s)
+        {
+            var p = s.P; if (p == null) return;
+                // Bảng gọn: khung nhỏ căn giữa màn, thanh trên và nút đóng thấp lại; bảng thường lấp đầy như cũ
+            var box = p.SheetBox; float bh = p.Dense ? CLOSE_DENSE : CLOSE;
+            // Bề rộng theo bảng (cửa sổ gọn giữa màn như game kiếm hiệp trên điện thoại); màn hẹp hơn thì co theo màn
+            s.Frame.style.maxWidth = box.x > 0 ? box.x : Mathf.Min(SHEET_MAX_W, p.Width + SHEET_PAD);
+            // Chừa mép trên dưới: bảng dài không dán sát mép màn hình
+            if (box.y > 0) s.Frame.style.maxHeight = box.y; else s.Frame.style.maxHeight = Length.Percent(95);
+            // Bảng cuộn chung cao theo nội dung (tới trần thì cuộn); bảng tự chia cột cần chiều cao xác định nên lấp đầy
+            s.Frame.style.height = p.SheetFill || box.y > 0 ? Length.Percent(100) : new StyleLength(StyleKeyword.Auto);
+            sheetScroll.style.flexGrow = p.SheetFill ? 1 : 0;
+            sheetBar.style.height = bh + 4; sheetBar.style.marginBottom = p.Dense ? 4 : 6;
+            s.Close.style.width = s.Close.style.height = bh; s.Close.style.fontSize = p.Dense ? 20 : 28;
+        }
+
         /// <summary>Tô khung, dựng lại thân bảng; trong tờ thì nâng cỡ chữ, nút cho màn chạm</summary>
         void Draw(Slot s, Game g)
         {
             Paint(s, s.P, g);
             s.Body.Clear(); s.P.Render(g); s.Rev = g.Rev;
-            if (s == sheet && !s.P.Dense) Touchify(s.Body);
+            if (s == sheet) { SheetSize(s); if (!s.P.Dense) Touchify(s.Body); }
         }
 
         void Hide(Slot s)
@@ -370,7 +397,7 @@ namespace LacKiem.Runtime.UI
                 s.Close.style.backgroundColor = C("#2a1a14", 0.92f); s.Close.style.color = C("#f6ead0");
                 Border(s.Close, "#c9a24a", 0.7f); Radius(s.Close, 5);
             }
-            if (s == sheet) { Radius(s.Close, CLOSE / 2); s.Title.style.fontSize = 22; }
+            if (s == sheet) { Radius(s.Close, CLOSE / 2); s.Title.style.fontSize = 20; }
         }
 
         /// <summary>Mở hay ẩn bảng kèm theo bề rộng màn hình</summary>

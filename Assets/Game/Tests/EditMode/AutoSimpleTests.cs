@@ -1,0 +1,72 @@
+// Auto chỉ đánh và nhặt (BotCfg.AutoQuest tắt, mặc định trong game; chủ dự án chốt 19/12/2026): không làm nhiệm vụ, không về thành,
+// không đổi map, giữ quanh chỗ bật auto.
+using System;
+using LacKiem.Bot;
+using LacKiem.Core;
+using LacKiem.Data;
+using LacKiem.Sim;
+using NUnit.Framework;
+
+namespace LacKiem.Tests
+{
+    public class AutoSimpleTests
+    {
+        static LacKiem.Sim.Char Player()
+        {
+            var c = Chars.NewChar("Thiếu hiệp", new NewLook { Species = "cao" }, BotConfig.DefaultBot(), Economy.SIM_EPOCH);
+            Assert.IsFalse(c.Bot.AutoQuest, "nhân vật mới trong game phải để auto chỉ đánh và nhặt");
+            return c;
+        }
+
+        static void Run(Game g, LacKiem.Bot.Bot b, int ticks)
+        {
+            for (int i = 0; i < ticks; i++) { g.Tick(0.05); b.Tick(0.05); foreach (var e in g.Events) b.OnEvent(e); g.Events.Clear(); }
+        }
+
+        [Test]
+        public void TrongThanhAutoDungYen()
+        {
+            var c = Player(); var g = new Game(c, 7); var b = new LacKiem.Bot.Bot(g); b.Start();
+            Run(g, b, 20 * 60 * 5);
+            Assert.AreEqual("lacha", g.Map.Def.Id, "auto tự rời thành");
+            Assert.AreEqual(0, c.Quests.Keys().Count, "auto tự nhận nhiệm vụ");
+            Assert.IsFalse(c.Bounty.On, "auto tự nhận truy nã");
+            Assert.IsTrue(b.On, "auto tự tắt khi đứng trong thành");
+        }
+
+        [Test]
+        public void NgoaiBaiAutoChiDanhQuanhChoBat()
+        {
+            var c = Player(); var g = new Game(c, 7);
+            Assert.IsTrue(g.Travel("truclam")); for (int i = 0; i < 200 && g.Map.Def.Id != "truclam"; i++) { g.Tick(0.05); g.Events.Clear(); }
+            Assert.AreEqual("truclam", g.Map.Def.Id);
+            // Người chơi tự chạy tới bãi đầu rồi mới bật auto
+            var cp = g.Map.Camps[0]; g.MoveTo(cp.X, cp.Y);
+            for (int i = 0; i < 20 * 120 && Math.Sqrt((g.Player.X - cp.X) * (g.Player.X - cp.X) + (g.Player.Y - cp.Y) * (g.Player.Y - cp.Y)) > 3; i++) { g.Player.Hp = g.Player.St.HpMax; g.Tick(0.05); g.Events.Clear(); }
+            double ax = g.Player.X, ay = g.Player.Y, xp0 = c.Xp, lvl0 = c.Lvl, far = 0;
+            var b = new LacKiem.Bot.Bot(g); b.Start();
+            for (int i = 0; i < 20 * 60 * 30; i++)
+            {
+                g.Tick(0.05); b.Tick(0.05); foreach (var e in g.Events) b.OnEvent(e); g.Events.Clear();
+                if (g.Map.Def.Id == "truclam" && !g.Dead) far = Math.Max(far, Math.Sqrt((g.Player.X - ax) * (g.Player.X - ax) + (g.Player.Y - ay) * (g.Player.Y - ay)));
+            }
+            Assert.Greater(b.Sess.Kills, 20, "nửa giờ auto ở bãi mà hạ quá ít quái (đang: " + b.Status + ")");
+            Assert.IsTrue(c.Lvl > lvl0 || c.Xp > xp0, "auto không kiếm được kinh nghiệm");
+            Assert.AreEqual(0, c.Quests.Keys().Count, "auto tự nhận nhiệm vụ");
+            Assert.IsFalse(c.Bounty.On, "auto tự nhận truy nã");
+            Assert.AreEqual("truclam", g.Map.Def.Id, "auto tự đổi map");
+            // Quái đuổi và auto đuổi quái có thể kéo ra ngoài vòng một đoạn (tầm đuổi của quái là LEASH), nhưng không đi lang thang cả map
+            Assert.Less(far, BotConfig.ANCHOR_R + World.LEASH + 6, "auto đi quá xa chỗ bật");
+        }
+
+        [Test]
+        public void SaveCuNhanAutoChiDanh()
+        {
+            // Save ghi trước khi có công tắc: nạp lên thì auto không làm nhiệm vụ
+            var c = Player(); var raw = LacKiem.Save.SaveFile.Serialize(c).Replace("\"autoQuest\":false,", "").Replace(",\"autoQuest\":false", "");
+            StringAssert.DoesNotContain("autoQuest", raw, "chưa gỡ được trường khỏi save thử");
+            var c2 = LacKiem.Save.SaveFile.Parse(raw, Economy.SIM_EPOCH);
+            Assert.IsNotNull(c2); Assert.IsFalse(c2.Bot.AutoQuest);
+        }
+    }
+}

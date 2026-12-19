@@ -71,6 +71,8 @@ namespace LacKiem.Runtime
         void Enter(CharT c, bool fresh)
         {
             var now = NowMs();
+            // Rời game lúc auto đang bật: chạy bù thời gian vắng mặt (c.Seen là lúc ghi save gần nhất)
+            double away = !fresh && c.BotOn && c.Seen > 0 ? (now - c.Seen) / 1000 : 0;
             int seed = (int)(DateTime.UtcNow.Ticks % 1000000000L);
             G = new Game(c, seed);
             B = new BotT(G);
@@ -78,15 +80,16 @@ namespace LacKiem.Runtime
             c.Epoch = Math.Max(c.Epoch, now);
             View.Bind(this);
             Hud.Bind(this);
-            acc = 0; Running = true;
+            acc = 0; Running = true; lastFrameMs = now;
             if (c.BotOn) B.Start();
-            if (fresh) { Save(); Hud.Line("Chào mừng tới Lạc Hà Trấn. Bấm Trưởng trấn Lâm Bá để nhận việc, hoặc bấm Space cho auto lo.", "quest"); }
+            if (away > Economy.OFFLINE_MIN) StartCoroutine(CatchUp(Math.Min(away, Economy.OFFLINE_MAX)));
+            if (fresh) { Save(); Hud.Line("Chào mừng tới Lạc Hà Trấn. Bấm Trưởng trấn Lâm Bá để nhận việc. Ra bãi quái thì bấm Space cho auto tự đánh và nhặt đồ.", "quest"); }
         }
 
         public void Save()
         {
             // Đang thử võ công thì không ghi: save giữ nguyên bản trước khi thử
-            if (!Running || G == null || G.Testing != null) return;
+            if (!Running || G == null || G.Testing != null || catching) return;
             // Đồng hồ giờ thật chỉ tiến
             var now = NowMs(); G.C.Epoch = Math.Max(G.C.Epoch, now); G.C.Seen = now;
             SaveStore.Save(Slot, G.C);
@@ -125,14 +128,65 @@ namespace LacKiem.Runtime
                 B.OnEvent(e);
                 t = Perf.Now(); View.OnEvent(e); Perf.Check("WorldView.OnEvent", e.T, t);
                 Hud.OnEvent(e);
-                if (e is NpcEvent n && !B.On) Talk(n.Id);
+                // Auto chỉ đánh và nhặt thì tới chỗ NPC vẫn mở bảng nói chuyện (nhiệm vụ làm bằng tay)
+                if (e is NpcEvent n && (!B.On || !G.C.Bot.AutoQuest)) Talk(n.Id);
             }
             ev.Clear();
         }
 
+        /* ---------- Chạy bù thời gian vắng mặt (ủy thác rời mạng) ---------- */
+        bool catching, catchStop; double lastFrameMs;
+
+        /// <summary>
+        /// Mô phỏng thật `sec` giây game với auto, không vẽ: mỗi khung chạy nhịp trong khoảng 40 ms rồi nhường cho trình duyệt, có bảng
+        /// tiến độ và nút dừng. Đồng hồ giờ thật lùi về lúc rời đi để ngày theo GMT+7 qua đúng lúc. Auto tự tắt giữa chừng (chết liên
+        /// tiếp) thì dừng ở đó. Xong thì dựng lại cảnh theo map đang đứng và hiện bảng tổng kết.
+        /// </summary>
+        System.Collections.IEnumerator CatchUp(double sec)
+        {
+            // Đang đứng trong thành thì auto chỉ chờ (không làm nhiệm vụ), chạy bù vô ích
+            if (catching || G == null || (G.Town && !G.C.Bot.AutoQuest)) yield break;
+            catching = true; catchStop = false;
+            var g = G; var b = B; double l0 = g.C.Lvl, money0 = g.C.Money; long total = (long)(sec / DT), i = 0; int rare = 0;
+            b.ResetSession();
+            g.C.Epoch = NowMs() - sec * 1000;
+            Hud.CatchShow(() => catchStop = true);
+            var sw = new System.Diagnostics.Stopwatch();
+            while (i < total && !catchStop && Running && b.On)
+            {
+                sw.Restart();
+                while (i < total && sw.ElapsedMilliseconds < 40 && b.On)
+                {
+                    g.Tick(DT); b.Tick(DT);
+                    var ev = g.Events;
+                    for (int k = 0; k < ev.Count; k++) { var e = ev[k]; b.OnEvent(e); if (e is LootEvent le && le.Kind == "item" && le.Q >= 2) rare++; }
+                    ev.Clear(); i++;
+                }
+                Hud.CatchProgress((float)i / Math.Max(1, total), $"{Fmt.Dur(i * DT)} trên {Fmt.Dur(sec)}. Cấp {Fmt.Num(g.C.Lvl)}, hạ {Fmt.Num(b.Sess.Kills)} quái.");
+                yield return null;
+            }
+            var s = b.Sess;
+            g.C.Epoch = Math.Max(g.C.Epoch, NowMs());
+            View.OnEvent(new MapEvent { Id = g.Map.Def.Id });
+            acc = 0; lastFrameMs = NowMs(); catching = false;
+            Save();
+            Hud.CatchDone($"Auto đã chạy {Fmt.Dur(i * DT)}" + (b.On ? "" : ", rồi tự tắt"), new[]
+            {
+                ("Cấp", l0 == g.C.Lvl ? Fmt.Num(l0) : $"{Fmt.Num(l0)} lên {Fmt.Num(g.C.Lvl)}"),
+                ("Kinh nghiệm", Fmt.Short(s.Xp)),
+                ("Tiền", Fmt.Money(Math.Max(0, g.C.Money - money0))),
+                ("Quái đã hạ", Fmt.Num(s.Kills)),
+                ("Trọng thương", Fmt.Num(s.Deaths)),
+                ("Đồ hiếm trở lên", Fmt.Num(rare)),
+            });
+        }
+
         void Update()
         {
-            if (!Running) return;
+            if (!Running || catching) return;
+            // Trình duyệt ngừng vẽ khi ẩn tab hay khóa máy: khung kế tiếp cách khung trước quá lâu thì chạy bù khoảng đó
+            double nowMs = NowMs(), gap = (nowMs - lastFrameMs) / 1000; lastFrameMs = nowMs;
+            if (gap > Economy.OFFLINE_MIN && B.On && G.Testing == null) { StartCoroutine(CatchUp(Math.Min(gap, Economy.OFFLINE_MAX))); return; }
             float real = Time.unscaledDeltaTime;
             Manual(real);
             acc += Math.Min(real, 0.25);
@@ -144,7 +198,7 @@ namespace LacKiem.Runtime
 
         void LateUpdate()
         {
-            if (!Running) return;
+            if (!Running || catching) return;
             float al = (float)Math.Min(1, acc / DT), dt = Time.unscaledDeltaTime;
             long t = Perf.Now(); View.Draw(G, dt, al); Perf.Check("WorldView.Draw", t);
             t = Perf.Now(); Hud.Frame(G, dt, al); Perf.Check("Hud.Frame", t);
@@ -223,15 +277,28 @@ namespace LacKiem.Runtime
         public void GoQuest(string id)
         {
             var g = G; var q = Quests.QUEST[id]; if (q == null || g.Dead) return; B.Yield(6);
-            var s = g.Qstep(id); bool back = !g.C.Quests.Has(id) || g.QuestReady(id);
-            string npc = back ? q.Giver : s?.Kind == "talk" ? s.Npc : s?.Kind == "sect" ? "sugia" : "";
-            string map = !string.IsNullOrEmpty(npc) ? "lacha" : s?.Map ?? "lacha";
+            // Nơi cần tới do lõi tính (Game.QuestWhere): NPC đứng ở thành nào thì Thần hành tới thành đó
+            var s = g.Qstep(id); var w = g.QuestWhere(id); if (w == null) return;
+            string npc = w.Npc ?? "", map = w.Map;
             if (g.Map.Def.Id != map) { g.Travel(map); return; }
             if (!string.IsNullOrEmpty(npc)) { if (g.NearNpc(npc)) Talk(npc); else g.GoNpc(npc); return; }
             foreach (var o in g.Qobjs) if (o.Quest == id) { g.MoveTo(o.X, o.Y); return; }
             if (s?.Mob == null) return;
             if (World.MOBS[s.Mob]?.Boss == true) { if (g.Map.Boss != null) g.MoveTo(g.Map.Boss.X, g.Map.Boss.Y); return; }
             foreach (var cp in g.Map.Camps) if (cp.Mob == s.Mob) { g.MoveTo(cp.X, cp.Y); return; }
+        }
+
+        /// <summary>
+        /// "Tới nơi" của việc sư môn (Game.SectTaskWhere): chưa nhận hoặc đã đủ số thì tới sứ giả môn phái gần nhất, đưa thư thì tới người
+        /// nhận ở thành của họ, hạ quái và thu vật phẩm thì tới bãi quái. Khác map thì Thần hành trước, bấm lần nữa để đi tiếp.
+        /// </summary>
+        public void GoSectTask()
+        {
+            var g = G; if (g.Dead) return; var w = g.SectTaskWhere(); if (w == null) return; B.Yield(6);
+            if (g.Map.Def.Id != w.Map) { g.Travel(w.Map); return; }
+            if (!string.IsNullOrEmpty(w.Npc)) { if (g.NearNpc(w.Npc)) Talk(w.Npc); else g.GoNpc(w.Npc); return; }
+            var t = g.SectTaskNow; if (t == null) return;
+            foreach (var cp in g.Map.Camps) if (cp.Mob == t.Mob) { g.MoveTo(cp.X, cp.Y); return; }
         }
 
         /// <summary>Bàn phím, chuột (chỉ Input System)</summary>

@@ -11,7 +11,9 @@ namespace LacKiem.Runtime
     /// <summary>
     /// Một quái thú 3D dựng từ <see cref="BeastKit"/> (Quaternius Pig, Wolf, Snake, Spider; rig Generic), dùng cho <see cref="Crowd3D"/>.
     /// Vật liệu LacKiemToon: màu gốc của từng vật liệu FBX thay bằng màu Look theo bảng <see cref="MODELS"/>; model một vật liệu thì tô
-    /// màu đỉnh loang (lưng sẫm C2, giữa C1, bụng nhạt C3). Clip chọn theo từ khóa trong tên (idle, walk, run, attack, death, hit, jump),
+    /// màu đỉnh loang (lưng sẫm C2, giữa C1, bụng nhạt C3). Một model làm nhiều loài nhờ Look (<see cref="ShapeOf"/>): Look.Bear thân to
+    /// ngang, cao, đuôi cụt; Look.Stripes thân dài, vằn C2 tô bằng màu đỉnh; Body "scorpion" thêm đuôi cong có ngòi và hai càng dựng bằng
+    /// code lên model nhện. Clip chọn theo từ khóa trong tên (idle, walk, run, attack, death, hit, jump),
     /// thiếu clip thì bên gọi bù bằng <see cref="Pose"/> (nhún khi đi, lao tới khi đánh, ngã nghiêng khi chết).
     /// Không đọc state của Game: bên gọi chọn động tác, hướng, màu. Gốc xoay <see cref="Iso.Tilt"/>, z theo <see cref="Iso.Depth"/>.
     /// </summary>
@@ -63,6 +65,13 @@ namespace LacKiem.Runtime
         /// <summary>Kích thước ở tư thế gốc trong không gian pivot (đơn vị model)</summary>
         float h, len, halfW;
 
+        /// <summary>Dáng loài suy từ Look: 0 thường, 1 gấu (Look.Bear), 2 hổ, báo (Look.Stripes), 3 bọ cạp (Body "scorpion")</summary>
+        public static int ShapeOf(Look l) => l == null ? 0 : l.Body == "scorpion" ? 3 : l.Bear == true ? 1 : l.Stripes == true ? 2 : 0;
+        const int SHAPE_BEAR = 1, SHAPE_TIGER = 2, SHAPE_SCORPION = 3;
+        /// <summary>Tỉ lệ thân (ngang, cao, dài) và hệ số chiều dài theo dáng loài</summary>
+        static readonly Vector3[] BULK = { Vector3.one, new Vector3(1.38f, 1.24f, 1f), new Vector3(1.14f, 1.02f, 1f), new Vector3(1f, 0.85f, 1f) };
+        static readonly float[] LENGTH_K = { 1f, 0.95f, 1.12f, 1f };
+
         /// <summary>Khóa pool (id quái)</summary>
         public string Key { get; set; }
         /// <summary>Chiều dài thân 3D ở cỡ 1 (đơn vị Unity, trước khi nghiêng)</summary>
@@ -106,12 +115,17 @@ namespace LacKiem.Runtime
             model.localPosition = new Vector3(-b.center.x, -b.min.y, -b.center.z);
             h = Mathf.Max(0.01f, b.size.y); len = Mathf.Max(0.01f, b.size.z); halfW = b.size.x * 0.5f;
 
+            int shape = ShapeOf(look);
             var c1 = Iso.Hex(look?.C1 ?? "#7a6a5a"); var c2 = Iso.Hex(look?.C2 ?? "#3a3028"); var c3 = Iso.Hex(look?.C3 ?? "#e8dcc0");
-            Paint(shader, spec, c1, c2, c3);
+            Paint(shader, spec, c1, c2, c3, shape);
             if (look?.Tusk == true) Tusks(shader, c3);
+            if (shape == SHAPE_SCORPION) Scorpion(shader, c1, c2, c3);
 
-            Len3 = spec.Length * Iso.GROUND;
+            // Dáng loài: phóng thân theo bề ngang, bề cao (pivot), chiều dài giữ theo bảng nên gấu ra dáng lùn to, hổ dài thân
+            var bulk = BULK[shape];
+            Len3 = spec.Length * LENGTH_K[shape] * Iso.GROUND;
             baseScale = Len3 / Mathf.Max(len, b.size.x * 0.8f);
+            pivot.localScale = bulk; h *= bulk.y; halfW *= bulk.x;
             Height3 = h * baseScale;
             transform.localScale = Vector3.one * baseScale; sizeNow = 1;
 
@@ -181,7 +195,7 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>Vật liệu toon cho mọi renderer, màu theo bảng tô của model</summary>
-        void Paint(Shader shader, Spec spec, Color c1, Color c2, Color c3)
+        void Paint(Shader shader, Spec spec, Color c1, Color c2, Color c3, int shape)
         {
             // Vật liệu lớn nhất (nhiều chỉ số tam giác nhất) để tô C1 khi tên vật liệu không có trong bảng
             var area = new Dictionary<string, int>(); int distinct = 0;
@@ -221,7 +235,7 @@ namespace LacKiem.Runtime
                 r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off;
                 // Model một vật liệu tô C1: loang màu đỉnh lưng sẫm, bụng nhạt cho đỡ phẳng
                 if (distinct == 1 && r is SkinnedMeshRenderer smr && src.Length == 1 && (spec.Paint.TryGetValue(Clean(src[0]?.name), out var r1) ? r1 : 1) == 1
-                    && Gradient(smr, c1, c2, c3))
+                    && Gradient(smr, c1, c2, c3, shape))
                     dst[0].SetFloat("_Outfit", 1);
             }
         }
@@ -229,32 +243,101 @@ namespace LacKiem.Runtime
         /// <summary>Lưới đã tô màu đỉnh, dùng chung giữa các con cùng lưới, cùng màu</summary>
         static readonly Dictionary<(Mesh, string), Mesh> painted = new Dictionary<(Mesh, string), Mesh>();
 
-        bool Gradient(SkinnedMeshRenderer smr, Color c1, Color c2, Color c3)
+        /// <summary>
+        /// Tô màu đỉnh loang theo độ cao. Dáng hổ (shape 2): thêm vằn C2 chạy ngang thân ở nửa trên, không tô sẫm lưng. Dáng gấu (shape 1):
+        /// ép phần lưới nằm sau bàn chân sau (đuôi sói) lại thành đuôi cụt. Lưới kết quả dùng chung theo (lưới gốc, màu, dáng).
+        /// </summary>
+        bool Gradient(SkinnedMeshRenderer smr, Color c1, Color c2, Color c3, int shape)
         {
             var src = smr.sharedMesh;
             if (src == null || !src.isReadable) return false;
-            var key = (src, ColorUtility.ToHtmlStringRGB(c1) + ColorUtility.ToHtmlStringRGB(c2) + ColorUtility.ToHtmlStringRGB(c3));
+            var key = (src, ColorUtility.ToHtmlStringRGB(c1) + ColorUtility.ToHtmlStringRGB(c2) + ColorUtility.ToHtmlStringRGB(c3) + shape);
             if (!painted.TryGetValue(key, out var mesh))
             {
                 var v = src.vertices; var to = pivot.worldToLocalMatrix * smr.transform.localToWorldMatrix;
-                float lo = float.MaxValue, hi = float.MinValue;
-                var ys = new float[v.Length];
-                for (int i = 0; i < v.Length; i++) { ys[i] = to.MultiplyPoint3x4(v[i]).y; lo = Mathf.Min(lo, ys[i]); hi = Mathf.Max(hi, ys[i]); }
-                float span = Mathf.Max(1e-4f, hi - lo);
+                float lo = float.MaxValue, hi = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
+                var ps = new Vector3[v.Length];
+                for (int i = 0; i < v.Length; i++)
+                {
+                    ps[i] = to.MultiplyPoint3x4(v[i]);
+                    lo = Mathf.Min(lo, ps[i].y); hi = Mathf.Max(hi, ps[i].y); z0 = Mathf.Min(z0, ps[i].z); z1 = Mathf.Max(z1, ps[i].z);
+                }
+                float span = Mathf.Max(1e-4f, hi - lo), zl = Mathf.Max(1e-4f, z1 - z0);
                 Color32 C(Color c) { var l = c.linear; return new Color32((byte)(l.r * 255 + 0.5f), (byte)(l.g * 255 + 0.5f), (byte)(l.b * 255 + 0.5f), 255); }
                 var col = new Color32[v.Length];
                 for (int i = 0; i < v.Length; i++)
                 {
-                    float t = (ys[i] - lo) / span;
-                    var c = Color.Lerp(c1, c2, 0.65f * Mathf.SmoothStep(0, 1, (t - 0.55f) / 0.4f));
+                    float t = (ps[i].y - lo) / span; Color c;
+                    if (shape == SHAPE_TIGER)
+                    {
+                        // Vằn: dải sẫm cách đều dọc thân, lệch pha theo bề ngang cho đỡ thẳng hàng, mờ dần xuống bụng và chân
+                        float s = Mathf.Sin((ps[i].z - z0) / zl * Mathf.PI * 2 * 6.5f + Mathf.Abs(ps[i].x) / zl * 9f);
+                        float band = Mathf.SmoothStep(0, 1, (s - 0.25f) / 0.35f) * Mathf.SmoothStep(0, 1, (t - 0.3f) / 0.2f);
+                        c = Color.Lerp(c1, c2, 0.92f * band);
+                    }
+                    else c = Color.Lerp(c1, c2, 0.65f * Mathf.SmoothStep(0, 1, (t - 0.55f) / 0.4f));
                     c = Color.Lerp(c, c3, 0.4f * (1 - Mathf.SmoothStep(0, 1, (t - 0.12f) / 0.3f)));
                     col[i] = C(c);
                 }
                 mesh = Instantiate(src); mesh.name = src.name + " loang"; mesh.colors32 = col;
+                if (shape == SHAPE_BEAR)
+                {
+                    // Đuôi: mọi đỉnh nằm sau điểm lùi nhất của bàn chân sau (đỉnh thấp sát đất); kéo về sát mông còn một mẩu
+                    float feet = float.MaxValue;
+                    for (int i = 0; i < v.Length; i++) if (ps[i].y < lo + 0.12f * span) feet = Mathf.Min(feet, ps[i].z);
+                    float cut = feet - 0.05f * zl;
+                    if (feet < float.MaxValue && cut - z0 > 0.04f * zl)
+                    {
+                        var back = to.inverse;
+                        for (int i = 0; i < v.Length; i++)
+                            if (ps[i].z < cut) { var q = ps[i]; q.z = cut + (q.z - cut) * 0.18f; v[i] = back.MultiplyPoint3x4(q); }
+                        mesh.vertices = v; mesh.RecalculateBounds();
+                    }
+                }
                 painted[key] = mesh;
             }
             smr.sharedMesh = mesh;
             return true;
+        }
+
+        /* ---------- Đuôi và càng bọ cạp ---------- */
+
+        /// <summary>
+        /// Bọ cạp dựng trên model nhện: đuôi năm đốt cong vòng lên lưng, ngòi nhọn màu C3 chĩa ra trước, hai càng to trước đầu.
+        /// Một lưới cứng tô màu đỉnh trong không gian pivot (đo theo chiều dài thân), gắn vào xương bụng (không có thì gắn vào model).
+        /// </summary>
+        void Scorpion(Shader shader, Color c1, Color c2, Color c3)
+        {
+            var k = new MeshKit(); k.Frame(Vector3.zero, len, len, len);
+            var dark = Color.Lerp(c1, c2, 0.45f);
+            Vector3[] tail = { new Vector3(0, 0.2f, -0.3f), new Vector3(0, 0.36f, -0.47f), new Vector3(0, 0.58f, -0.52f), new Vector3(0, 0.8f, -0.44f), new Vector3(0, 0.92f, -0.27f) };
+            for (int i = 0; i + 1 < tail.Length; i++) k.Rod(tail[i], tail[i + 1], 0.075f - 0.008f * i, 6, i % 2 == 0 ? c1 : dark);
+            k.Cone(tail[tail.Length - 1], new Vector3(0, 0.74f, -0.04f), 0.06f, 6, c3);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                var a = new Vector3(s * 0.13f, 0.14f, 0.3f); var e = new Vector3(s * 0.3f, 0.16f, 0.52f); var tip = new Vector3(s * 0.2f, 0.15f, 0.82f);
+                k.Rod(a, e, 0.04f, 5, dark);
+                k.Cone(e, tip, 0.085f, 6, c1);
+                k.Cone(e + new Vector3(-s * 0.05f, 0, 0.04f), tip + new Vector3(-s * 0.1f, 0, -0.04f), 0.045f, 5, c3);
+            }
+            var mesh = k.Build("bo-cap"); if (mesh == null) return;
+            owned.Add(mesh);
+            var mat = new Material(shader) { name = "toon bo-cap" }; Quality.Toon(mat);
+            mat.SetFloat("_Outfit", 1); mat.SetFloat("_Cull", 0); mat.SetColor("_BaseColor", Color.white);
+            mats.Add(mat); owned.Add(mat);
+            Transform bone = null;
+            foreach (var t in model.GetComponentsInChildren<Transform>(true))
+            {
+                var n = t.name.ToLowerInvariant();
+                if (n == "abdomen" || n == "body" || n == "thorax") { bone = t; if (n == "abdomen") break; }
+            }
+            var go = new GameObject("bo-cap");
+            go.transform.SetParent(pivot, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat;
+            mr.shadowCastingMode = ShadowCastingMode.Off; mr.receiveShadows = false;
+            mr.lightProbeUsage = LightProbeUsage.Off; mr.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            go.transform.SetParent(bone != null ? bone : model, true);
         }
 
         /* ---------- Nanh heo rừng ---------- */

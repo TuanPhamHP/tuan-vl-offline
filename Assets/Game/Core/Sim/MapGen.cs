@@ -38,6 +38,23 @@ namespace LacKiem.Sim
         /// </summary>
         const double DENSE = 0.15, SPARSE = 0.035, WATER_AT = 0.76;
 
+        /// <summary>
+        /// Bộ hình (MapDef.Skin) chỉnh ba số trên cho hợp cảnh: (vùng rậm, vùng thưa, ngưỡng nước). Đầm lầy và bờ biển nhiều nước hơn,
+        /// thảo nguyên gần như không có vật chặn, quan ải và núi đá ít nước. Map không có Skin, hoặc Skin không có trong bảng, dùng đúng ba
+        /// hằng số gốc, nên năm map chương 1 sinh ra y như cũ từng byte (số lần gọi RNG không đổi theo bảng này).
+        /// </summary>
+        static readonly Dictionary<string, (double dense, double sparse, double water)> SKIN_GEN = new Dictionary<string, (double, double, double)>
+        {
+            ["thon"] = (0.11, 0.028, 0.75),
+            ["thon_hoang"] = (0.13, 0.035, 0.76),
+            ["dam_lay"] = (0.12, 0.035, 0.66),
+            ["nui_da"] = (0.15, 0.04, 0.82),
+            ["bien_ai"] = (0.09, 0.025, 0.84),
+            ["thao_nguyen"] = (0.03, 0.008, 0.8),
+            ["bo_bien"] = (0.08, 0.02, 0.67),
+            ["quy_thanh"] = (0.14, 0.035, 0.8),
+        };
+
         public static MapRt GenMap(MapDef def) => def.Town == true ? GenTown(def) : GenWild(def);
 
         static MapRt GenWild(MapDef def)
@@ -48,13 +65,14 @@ namespace LacKiem.Sim
             // Bãi quái: rải cách nhau, xếp theo khoảng cách từ cửa vào để cấp tăng dần
             int total = def.Camps.Count + 1;
             var pts = new List<Pt>();
-            for (double minD = 13; pts.Count < total && minD > 5; minD -= 0.5)
+            // Khoảng cách tối thiểu giữa hai bãi bắt đầu gần bằng hai đường kính bãi, hạ dần tới khi đặt đủ
+            for (double minD = World.CAMP_R * 3.8; pts.Count < total && minD > World.CAMP_R * 1.5; minD -= 0.5)
             {
                 pts = new List<Pt>();
                 for (int i = 0; i < 1500 && pts.Count < total; i++)
                 {
                     double px = rng.Range(8, n - 7), py = rng.Range(7, n - 7); var p = new Pt(px, py);
-                    if (JsMath.Hypot(p.X - entry.X, p.Y - entry.Y) < 8) continue;
+                    if (JsMath.Hypot(p.X - entry.X, p.Y - entry.Y) < World.CAMP_R + 4.6) continue;
                     if (pts.TrueForAll(q => JsMath.Hypot(p.X - q.X, p.Y - q.Y) > minD)) pts.Add(p);
                 }
             }
@@ -64,7 +82,7 @@ namespace LacKiem.Sim
             for (int i = 0; i < def.Camps.Count; i++)
             {
                 var c = def.Camps[i]; var p = i < pts.Count ? pts[i] : null;
-                camps.Add(new Camp { X = p?.X ?? double.NaN, Y = p?.Y ?? double.NaN, Mob = c.Mob, Lvl = c.Lvl, R = 3.4 });
+                camps.Add(new Camp { X = p?.X ?? double.NaN, Y = p?.Y ?? double.NaN, Mob = c.Mob, Lvl = c.Lvl, R = World.CAMP_R });
             }
 
             // Đường mòn: nối mỗi điểm với điểm gần nhất đã nối
@@ -100,6 +118,8 @@ namespace LacKiem.Sim
             }
 
             var props = new List<Prop>();
+            double dense = DENSE, sparse = SPARSE, waterAt = WATER_AT;
+            if (def.Skin != null && SKIN_GEN.TryGetValue(def.Skin, out var sg)) { dense = sg.dense; sparse = sg.sparse; waterAt = sg.water; }
             var list = THEME_PROPS[def.Theme]; double sum = 0; foreach (var it in list) sum += it.Item2;
             string pickProp() { double r = rng.Next() * sum; foreach (var (k, w) in list) { r -= w; if (r <= 0) return k; } return list[0].Item1; }
             for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
@@ -116,9 +136,10 @@ namespace LacKiem.Sim
                     continue;
                 }
                 double cd = campD(x + 0.5, y + 0.5), rd = road[k], f = noise(x * 0.13, y * 0.13), wv = noise(x * 0.1 + 90, y * 0.1 + 40);
-                if (wv > WATER_AT && cd > 4.6 && rd > 1.9 && edge > 3) { water[k] = 1; block[k] = 1; continue; }
-                if (cd < 4 || rd < 1.5) continue;
-                double dens = f > 0.5 ? DENSE : SPARSE;
+                // Trong bãi quái (và quanh cửa vào) không có nước, không có cây: bãi rộng CAMP_R
+                if (wv > waterAt && cd > World.CAMP_R + 1.2 && rd > 1.9 && edge > 3) { water[k] = 1; block[k] = 1; continue; }
+                if (cd < World.CAMP_R + 0.6 || rd < 1.5) continue;
+                double dens = f > 0.5 ? dense : sparse;
                 if (rng.Chance(dens))
                 {
                     block[k] = 1;
@@ -133,25 +154,41 @@ namespace LacKiem.Sim
         }
 
         /// <summary>
-        /// Lạc Hà Trấn đọc từ dữ liệu ở `src/data/town.ts` (thanh-tri.md mục 6): tường vành đai, vùng chiếm của công trình
-        /// (trừ lối đi xuyên), vật trang trí có ô chặn, trụ cầu cạn, ô của NPC. Không có nước, không có cây ngẫu nhiên.
+        /// Thành thị đọc từ TownDef của map (Towns.Of; Lạc Hà Trấn là dữ liệu ở Town.cs, thanh-tri.md mục 6): tường vành đai, vùng chiếm
+        /// của công trình (trừ lối đi xuyên), vật trang trí có ô chặn, trụ cầu cạn, ô của NPC đứng trong thành đó. Không có nước,
+        /// không có cây ngẫu nhiên. Map thành chưa có TownDef thì chỉ có tường vành đai, điểm tới ở giữa.
         /// </summary>
         static MapRt GenTown(MapDef def)
         {
             int n = (int)def.Size; var block = new byte[n * n]; var water = new byte[n * n]; var road = new float[n * n]; for (int q = 0; q < road.Length; q++) road[q] = 99;
+            var t = Towns.Of(def.Id); double wall = t?.Wall ?? 2;
             void fill(double[] r, byte v)
             {
                 double x0 = r[0], y0 = r[1], x1 = r[2], y1 = r[3];
                 for (double y = Math.Max(0, y0); y < Math.Min(n, y1); y++) for (double x = Math.Max(0, x0); x < Math.Min(n, x1); x++) block[(int)(y * n + x)] = v;
             }
-            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) if (Town.IsWall(x, y, n)) block[y * n + x] = 1;
-            foreach (var b in Town.BLDS) { fill(b.R, 1); if (b.Open != null) foreach (var o in b.Open) fill(o, 0); }
-            foreach (var p in Town.TPROPS) if (p.B > 0) fill(new[] { Math.Floor(p.X - p.B + 0.01), Math.Floor(p.Y - p.B + 0.01), Math.Ceiling(p.X + p.B - 0.01), Math.Ceiling(p.Y + p.B - 0.01) }, 1);
-            foreach (var x in Town.RAIL.Pillars) block[(int)(Math.Floor(Town.RAIL.Y) * n + x)] = 1;
-            foreach (var c in World.NPCS) block[(int)(Math.Floor(c.Y) * n + Math.Floor(c.X))] = 1;
-            // Khoảng cách tới mặt đường nhựa, để tô nền như đường mòn ở map ngoài
-            foreach (var r in Town.ROADS) for (double y = r[1]; y < r[3]; y++) for (double x = r[0]; x < r[2]; x++) road[(int)(y * n + x)] = 0;
-            var entry = new Pt(Town.TOWN_ENTRY.X, Town.TOWN_ENTRY.Y); var seen = Flood(block, n, (int)Math.Floor(entry.X), (int)Math.Floor(entry.Y));
+            void cell(double x, double y) { double cx = Math.Floor(x), cy = Math.Floor(y); if (cx >= 0 && cy >= 0 && cx < n && cy < n) block[(int)(cy * n + cx)] = 1; }
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) if (Math.Min(Math.Min(x, y), Math.Min(n - 1 - x, n - 1 - y)) < wall) block[y * n + x] = 1;
+            if (t != null)
+            {
+                foreach (var b in t.Blds) { fill(b.R, 1); if (b.Open != null) foreach (var o in b.Open) fill(o, 0); }
+                foreach (var p in t.Props) if (p.B > 0) fill(new[] { Math.Floor(p.X - p.B + 0.01), Math.Floor(p.Y - p.B + 0.01), Math.Ceiling(p.X + p.B - 0.01), Math.Ceiling(p.Y + p.B - 0.01) }, 1);
+                if (t.Rail != null) foreach (var x in t.Rail.Pillars) cell(x, t.Rail.Y);
+                // Khoảng cách tới mặt đường lát, để tô nền như đường mòn ở map ngoài
+                foreach (var r in t.Roads) for (double y = Math.Max(0, r[1]); y < Math.Min(n, r[3]); y++) for (double x = Math.Max(0, r[0]); x < Math.Min(n, r[2]); x++) road[(int)(y * n + x)] = 0;
+            }
+            foreach (var c in World.NpcsOf(def.Id)) cell(c.X, c.Y);
+            var entry = t?.Entry != null ? new Pt(t.Entry.X, t.Entry.Y) : new Pt(n / 2 + 0.5, n / 2 + 0.5);
+            // Điểm tới rơi vào ô chặn (dữ liệu sai) thì dời sang ô trống gần nhất, không thì cả thành thành ô chặn
+            int ex = (int)Math.Floor(entry.X), ey = (int)Math.Floor(entry.Y);
+            if (ex < 0 || ey < 0 || ex >= n || ey >= n || block[ey * n + ex] == 1)
+            {
+                int bx = -1, by = -1; double bd = 1e18;
+                for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) if (block[y * n + x] == 0) { double d = (x - ex) * (double)(x - ex) + (y - ey) * (double)(y - ey); if (d < bd) { bd = d; bx = x; by = y; } }
+                if (bx >= 0) { ex = bx; ey = by; entry = new Pt(bx + 0.5, by + 0.5); }
+            }
+            ex = Math.Max(0, Math.Min(n - 1, ex)); ey = Math.Max(0, Math.Min(n - 1, ey));
+            var seen = Flood(block, n, ex, ey);
             for (int i = 0; i < n * n; i++) if (seen[i] == 0) block[i] = 1;
             return new MapRt { Def = def, N = n, Block = block, Props = new List<Prop>(), Camps = new List<Camp>(), Water = water, Entry = entry, Road = road };
         }

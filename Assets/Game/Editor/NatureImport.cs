@@ -144,6 +144,8 @@ namespace LacKiem.EditorTools
         /// <summary>Đường dẫn model; all = mọi model dưới ROOT (để nhập lại), không thì chỉ model đưa vào kit</summary>
         static IEnumerable<string> ModelPaths(bool all)
         {
+            // Kit chỉ mang model mà NatureTable dùng tới (gói web sát trần 25 MiB); nhập lại thì vẫn lấy mọi tệp
+            var used = all ? null : NatureTable.UsedModels();
             foreach (var (dir, ext, keep) in SOURCES)
             {
                 string d = ROOT + dir;
@@ -151,7 +153,7 @@ namespace LacKiem.EditorTools
                 foreach (var f in Directory.GetFiles(d, "*" + ext).OrderBy(x => x, StringComparer.Ordinal))
                 {
                     var stem = Path.GetFileNameWithoutExtension(f);
-                    if (all || keep(stem)) yield return f.Replace('\\', '/');
+                    if (all || (keep(stem) && used.Contains(dir + "/" + stem))) yield return f.Replace('\\', '/');
                 }
             }
         }

@@ -45,6 +45,15 @@ namespace LacKiem.Runtime.UI
             ["grave"] = new[] { "#2f3c3a", "#59674f", "#6f685a", "#2d444c", "#0b1214" },
             ["snow"] = new[] { "#9fb9c8", "#f0f4f2", "#c3c6bf", "#5d9ab8", "#50707f" },
             ["blood"] = new[] { "#4e241d", "#9c4d2b", "#8d6c4b", "#6b1a20", "#170809" },
+            // Bộ hình của map ngoài đợt thế giới mở rộng (MapDef.Skin), cùng số với WorldView.THEMES
+            ["thon"] = new[] { "#5f8a2c", "#a8c85a", "#b89a68", "#3f9aa8", "#1c3016" },
+            ["thon_hoang"] = new[] { "#6a6a52", "#a8a47c", "#8a8274", "#4a6c74", "#1a1c18" },
+            ["dam_lay"] = new[] { "#3d5628", "#7fa046", "#9a8a62", "#3f8a80", "#12241a" },
+            ["nui_da"] = new[] { "#9a7b52", "#d8bd8c", "#c4a67a", "#4a7c88", "#2a2014" },
+            ["bien_ai"] = new[] { "#bd9648", "#edd08a", "#c8a870", "#5a8a90", "#30240f" },
+            ["thao_nguyen"] = new[] { "#6f9a34", "#c8d070", "#b8a070", "#4a94a8", "#22301a" },
+            ["bo_bien"] = new[] { "#d3ba84", "#f6e9c2", "#c8b088", "#3fb8b8", "#3a3424" },
+            ["quy_thanh"] = new[] { "#5a6674", "#a4b0be", "#7e8a98", "#2f5262", "#0c1018" },
         };
         static readonly Dictionary<string, Texture2D> cache = new Dictionary<string, Texture2D>();
 
@@ -89,7 +98,7 @@ namespace LacKiem.Runtime.UI
                 string bn = $"{bd?.Name ?? "Boss"} {Fmt.Num(m.Def.Boss.Lvl)}";
                 tags.Add((bn + (wait > 0 ? $", hồi sau {Fmt.Dur(wait)}" : ""), bn, m.Boss.X, m.Boss.Y, UiB.Gold));
             }
-            if (g.Town) foreach (var q in World.NPCS) tags.Add((q.Name, Short(q.Name), q.X, q.Y, "#ffe3a1"));
+            foreach (var q in World.NpcsOf(m.Def.Id)) tags.Add((q.Name, Short(q.Name), q.X, q.Y, "#ffe3a1"));
             foreach (var cp in m.Camps)
             {
                 var md = World.MOBS[cp.Mob]; if (md == null) continue;
@@ -118,7 +127,14 @@ namespace LacKiem.Runtime.UI
             {
                 right.Add(UiB.Note(g.Town ? "Đi từ trấn không mất phí." : $"Về trấn miễn phí; sang bãi khác mất {Fmt.Money(Economy.TRAVEL_FEE)}."));
                 list = Scroll(); list.style.maxHeight = H; right.Add(list);
-                foreach (var d in World.MAPS) list.Add(MapRow(g, d));
+                // Gom theo thành: mỗi thành một dòng, bên dưới là các map ngoài nhận thành đó làm thành gần nhất, cấp thấp trước
+                foreach (var t in World.MAPS)
+                {
+                    if (t.Town != true) continue;
+                    list.Add(MapRow(g, t, false));
+                    var wild = World.WildOf(t.Id); wild.Sort((a, b) => a.Min != b.Min ? a.Min.CompareTo(b.Min) : a.Max.CompareTo(b.Max));
+                    foreach (var d in wild) list.Add(MapRow(g, d, true));
+                }
             }
             else
             {
@@ -131,19 +147,23 @@ namespace LacKiem.Runtime.UI
             UiB.Restore(list, keep);
         }
 
-        VisualElement MapRow(Game g, LacKiem.Core.MapDef d)
+        /// <summary>Một dòng Thần hành; sub là map ngoài nằm dưới thành của nó (thụt vào, gọn hơn)</summary>
+        VisualElement MapRow(Game g, LacKiem.Core.MapDef d, bool sub)
         {
             bool here = d.Id == g.Map.Def.Id, ok = g.CanTravel(d.Id); double fee = g.TravelFee(d.Id);
             string why = here ? "Đang ở đây" : !ok ? "Không đi được" : g.Dead ? "Đang trọng thương"
                 : g.Channel != null ? "Đang thần hành" : g.C.Money < fee ? $"Thiếu tiền, cần {Fmt.Money(fee)}" : null;
             var card = UiB.Card(); card.style.flexDirection = FlexDirection.Row; card.style.alignItems = Align.Center;
+            if (sub) card.style.marginLeft = 14;
             if (here) Border(card, "#7ff0c8", 0.5f);
+            bool fit = d.Town != true && g.C.Lvl >= d.Min && g.C.Lvl <= d.Max;
             var mid = new VisualElement { pickingMode = PickingMode.Ignore }; mid.style.flexGrow = 1; mid.style.flexShrink = 1;
-            var top = Row(); top.Add(Lbl(d.Name, 15, here ? "#7ff0c8" : "#f6ead0", true));
+            var top = Row(true); top.Add(Lbl(d.Name, sub ? 14 : 15, here ? "#7ff0c8" : fit ? "#ffe27a" : "#f6ead0", true));
             // Chỉ là cấp quái để tham khảo: map nào cũng đi được (bỏ giới hạn cấp 18/12/2026)
-            top.Add(Lbl(d.Town == true ? "  trấn, an toàn" : $"  quái cấp {Fmt.Num(d.Min)} đến {Fmt.Num(d.Max)}", 13, UiB.Dim));
+            top.Add(Lbl(d.Town == true ? "  thành thị, an toàn" : $"  cấp {Fmt.Num(d.Min)} đến {Fmt.Num(d.Max)}" + (fit ? ", hợp cấp" : ""), 13, fit ? "#ffe27a" : UiB.Dim));
             mid.Add(top);
-            mid.Add(UiB.Note(d.Desc, 12));
+            // Danh sách dài (hơn hai chục map): lời tả chỉ hiện cho thành và map đang đứng, map ngoài khác chỉ còn tên và dải cấp
+            if (!sub || here) mid.Add(UiB.Note(d.Desc, 12));
             if (d.Town != true && g.C.Lvl < d.Min) mid.Add(UiB.Note("Quái mạnh hơn bạn, cẩn thận.", 11, "#ffb070"));
             if (fee > 0 && !here) mid.Add(UiB.Note($"Phí {Fmt.Money(fee)}", 12, "#ffe6a8"));
             card.Add(mid);
@@ -291,7 +311,7 @@ namespace LacKiem.Runtime.UI
             var id = m.Def.Id;
             if (cache.TryGetValue(id, out var t) && t != null) return t;
             int n = m.N, tw = n * 4, th = n * 2;
-            var col = THEMES.TryGetValue(m.Def.Theme ?? "", out var c5) ? c5 : THEMES["town"];
+            var col = m.Def.Skin != null && THEMES.TryGetValue(m.Def.Skin, out var c6) ? c6 : THEMES.TryGetValue(m.Def.Theme ?? "", out var c5) ? c5 : THEMES["town"];
             Color lo = Iso.Hex(col[0]), hi = Iso.Hex(col[1]), road = Iso.Hex(col[2]), water = Iso.Hex(col[3]), fog = Iso.Hex(col[4]);
             bool town = m.Def.Town == true;
             var px = new Color32[tw * th];
