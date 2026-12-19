@@ -111,6 +111,7 @@ Mọi món mua ra đều bị khóa: không bán lấy tiền, chỉ phân giả
 - Lõi Tái Thiết, mảnh mật tịch.
 - Vật phẩm mật tịch (chủ dự án đặt giá 18/12/2026, [mat-tich.md](mat-tich.md) mục 3, 5), luôn có hàng: Tu Chân Yếu Quyết 100, Tiểu Nhân Sâm 150, Đại Nhân Sâm 500, Vô Ngấn Thủy 10.000 linh thạch khóa.
 - Mở rộng túi và rương.
+- Đan ủy thác (chủ dự án chốt 19/12/2026), luôn có hàng, bán ở cả Linh Phường và quầy cố định Thiên Khố: Bạch Câu Hoàn 500 linh thạch khóa hoặc 10 linh thạch, thêm 8 giờ treo máy lúc rời game; Đại Bạch Câu Hoàn 1.250 linh thạch khóa hoặc 25 linh thạch, thêm 8 giờ treo máy và kinh nghiệm trong 8 giờ đó nhân 1,5. Cách cộng vào giới hạn chạy bù (`OFFLINE_MAX`) chờ chốt.
 
 ### Thiên Khố (siêu cấp), chỉ nhận linh thạch thường
 
