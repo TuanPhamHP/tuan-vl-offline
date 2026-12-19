@@ -41,7 +41,7 @@ namespace LacKiem.Runtime.UI
             }
         }
 
-        /// <summary>Kiểu hình: bag, char, skills, quests, map, settings, lock, talk, hp, mp, auto, person, mob, up, down, left, right, cd</summary>
+        /// <summary>Kiểu hình: bag, char, skills, quests, map, settings, shop, lock, padlock, talk, hp, mp, auto, person, mob, up, down, left, right, cd</summary>
         public string Kind { get => kind; set { if (kind == value) return; kind = value; UseArt(); MarkDirtyRepaint(); } }
 
         /// <summary>Màu chính và màu nhấn; chỉ vẽ lại khi đổi</summary>
@@ -162,6 +162,24 @@ namespace LacKiem.Runtime.UI
                     p.MoveTo(P(.1f, .5f)); p.LineTo(P(.3f, .5f)); p.MoveTo(P(.7f, .5f)); p.LineTo(P(.9f, .5f));
                     p.Stroke();
                     p.fillColor = ink2; Disc(p, P(.5f, .5f), s * .07f);
+                    return;
+                case "shop":
+                    // Linh Phường: đồng tiền tròn lỗ vuông dưới một mái nhỏ
+                    p.lineWidth = s * .07f;
+                    p.BeginPath(); p.MoveTo(P(.14f, .34f)); p.LineTo(P(.5f, .13f)); p.LineTo(P(.86f, .34f)); p.Stroke();
+                    p.strokeColor = ink2; p.lineWidth = s * .05f;
+                    p.BeginPath(); p.MoveTo(P(.26f, .4f)); p.LineTo(P(.74f, .4f)); p.Stroke();
+                    p.strokeColor = ink; p.lineWidth = s * .07f; Ring(p, P(.5f, .64f), s * .21f);
+                    p.fillColor = ink2;
+                    p.BeginPath(); p.MoveTo(P(.43f, .57f)); p.LineTo(P(.57f, .57f)); p.LineTo(P(.57f, .71f)); p.LineTo(P(.43f, .71f)); p.ClosePath(); p.Fill();
+                    return;
+                case "padlock":
+                    // Ổ khóa nhỏ: dấu món bị khóa (mua bằng linh thạch khóa), vẽ ở góc ô hàng
+                    p.lineWidth = s * .11f;
+                    p.BeginPath(); p.MoveTo(P(.33f, .48f)); p.LineTo(P(.33f, .36f)); p.BezierCurveTo(P(.33f, .1f), P(.67f, .1f), P(.67f, .36f)); p.LineTo(P(.67f, .48f)); p.Stroke();
+                    p.BeginPath(); p.MoveTo(P(.2f, .46f)); p.LineTo(P(.8f, .46f)); p.LineTo(P(.8f, .88f)); p.LineTo(P(.2f, .88f)); p.ClosePath(); p.Fill();
+                    p.fillColor = ink2; Disc(p, P(.5f, .63f), s * .075f);
+                    p.BeginPath(); p.MoveTo(P(.46f, .64f)); p.LineTo(P(.54f, .64f)); p.LineTo(P(.54f, .78f)); p.LineTo(P(.46f, .78f)); p.ClosePath(); p.Fill();
                     return;
                 case "hp":
                 case "mp":

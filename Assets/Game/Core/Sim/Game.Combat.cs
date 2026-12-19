@@ -333,6 +333,8 @@ namespace LacKiem.Sim
         public void GainXp(double v)
         {
             var c = C; if (c.Lvl >= World.LEVEL_MAX) { c.Xp = 0; return; }
+            // Hệ số tạm thời (Đại Bạch Câu Hoàn lúc chạy bù, Game.Shop.cs); bằng 1 thì không đụng tới số, sim giữ nguyên từng byte
+            if (XpMul != 1) v = Js.Round(v * XpMul);
             c.Xp += v;
             while (c.Lvl < World.LEVEL_MAX && c.Xp >= World.XpNeed(c.Lvl, c.Rebirth))
             {

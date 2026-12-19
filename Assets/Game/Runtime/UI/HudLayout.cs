@@ -36,7 +36,7 @@ namespace LacKiem.Runtime
         static readonly (string id, string name, string kind)[] MENU =
         {
             ("bag", "Túi đồ", "bag"), ("char", "Nhân vật", "char"), ("skills", "Võ công", "skills"),
-            ("quests", "Nhiệm vụ", "quests"), ("map", "Bản đồ", "map"), ("settings", "Cài đặt", "settings"),
+            ("quests", "Nhiệm vụ", "quests"), ("map", "Bản đồ", "map"), ("shop-linh", "Linh Phường", "shop"), ("settings", "Cài đặt", "settings"),
         };
 
         /// <summary>Nút chiêu: ô chuột trái (nút to ở góc), ô chuột phải (nút nhỏ phía trong), hoặc chiêu trên cung (Slot null)</summary>
@@ -441,9 +441,10 @@ namespace LacKiem.Runtime
             Size(portraitRing, pd, pd); Round(portraitRing, pd / 2);
             Size(lvlBadge, bd, bd); Round(lvlBadge, bd / 2); lvlTxt.style.fontSize = Mathf.Round(bd * 0.46f);
 
-            // Trên phải: icon tính năng (một hàng khi dùng chuột, hai hàng ba icon khi cảm ứng, một cột dưới minimap khi màn dọc),
-            // minimap vuông
-            float ib = tall ? 0.95f * u : t ? 1.1f * u : 64, ic = tall ? 0.68f * u : t ? 0.78f * u : 46; int cols = tall ? 1 : t ? 3 : 6;
+            // Trên phải: icon tính năng (một hàng khi dùng chuột, hai hàng bốn và ba icon khi cảm ứng, một cột dưới minimap khi màn
+            // dọc), minimap vuông. Dùng chuột thì bảy icon nằm một hàng, nên ô hẹp lại (58) và tên hạ cỡ chữ, để hàng icon không lấn
+            // sang khung mục tiêu ở giữa.
+            float ib = tall ? 0.95f * u : t ? 1.1f * u : 58, ic = tall ? 0.68f * u : t ? 0.78f * u : 46; int cols = tall ? 1 : t ? (MENU.Length + 1) / 2 : MENU.Length;
             iconGrid.style.width = cols * (ib + 4);
             trBox.style.flexDirection = tall ? FlexDirection.ColumnReverse : FlexDirection.Row;
             trBox.style.alignItems = tall ? Align.FlexEnd : Align.FlexStart;
@@ -453,6 +454,7 @@ namespace LacKiem.Runtime
             {
                 Size(it.Btn, ib, t ? ib : ib + 4); it.Btn.style.marginLeft = 4; it.Btn.style.marginBottom = t ? 2 : 0;
                 Size(it.Ring, ic, ic); Round(it.Ring, ic / 2);
+                it.Name.style.fontSize = Mathf.Round((t ? 13 : 11) * FONT_K);
             }
             float s = tall ? Mathf.Max(140, 1.5f * u) : t ? Mathf.Max(175, 1.9f * u) : 170;
             if (Mathf.Abs(s - mmS) > 0.5f) { mmS = s; mmMap = null; }

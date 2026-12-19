@@ -225,7 +225,27 @@ namespace LacKiem.EditorTools
         const string GROUND = "Assets/Game/Art/Ground/";
         const int GROUND_MAX = 512;
 
-        static int MaxFor(TextureImporter ti) => ti.assetPath.StartsWith(GROUND, StringComparison.Ordinal) ? GROUND_MAX : MAX;
+        /// <summary>
+        /// Tranh hàng cửa hàng linh thạch (docs/thiet-ke/giao-dien/vat-pham-linh-thach.md): gói web chỉ còn khoảng 1,4 MiB dưới trần 25 MiB,
+        /// nên bản 512 px của món đang bán hạ xuống 256 (thẻ hiện khoảng 120 tới 200 px trên điện thoại), tranh chưa hiện cỡ lớn ở đâu
+        /// (icon tiền, bìa mật tịch) xuống 128; bản _s vốn 128. Chỉ áp cho id có trong bảng hàng (ItemArt.GoodsWebMax), tranh đồ và
+        /// dược phẩm cùng thư mục giữ nguyên.
+        /// </summary>
+        const string ITEMS = "Assets/Game/Art/Items/Resources/Items/";
+
+        static int MaxFor(TextureImporter ti)
+        {
+            string path = ti.assetPath;
+            if (path.StartsWith(GROUND, StringComparison.Ordinal)) return GROUND_MAX;
+            if (path.StartsWith(ITEMS, StringComparison.Ordinal))
+            {
+                string id = Path.GetFileNameWithoutExtension(path);
+                if (id.EndsWith("_s", StringComparison.Ordinal)) id = id.Substring(0, id.Length - 2);
+                int goods = LacKiem.Runtime.UI.ItemArt.GoodsWebMax(id);
+                if (goods > 0) return goods;
+            }
+            return MAX;
+        }
 
         /// <summary>Đặt ghi đè WebGL nếu chưa có (hoặc đang lớn hơn trần của thư mục); trả true khi đã đổi</summary>
         public static bool Apply(TextureImporter ti)

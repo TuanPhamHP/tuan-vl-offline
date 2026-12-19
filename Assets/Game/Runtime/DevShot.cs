@@ -101,15 +101,24 @@ namespace LacKiem.Runtime
                 yield return new WaitForSecondsRealtime(3);
                 foreach (var pid0 in hudPanel.Split(','))
                 {
-                    // "bag+" là Túi đồ có sẵn đồ thử và đang chọn món đầu (soi cột thẻ đồ)
-                    string pid = pid0.TrimEnd('+'); bool pick = pid0.EndsWith("+");
-                    if (pick) { g.TestKit(); LacKiem.Runtime.UI.BagPanel.DevPickFirst = true; }
+                    // "bag+" là Túi đồ có sẵn đồ thử và đang chọn món đầu (soi cột thẻ đồ); "bag#" là Túi đồ có đan ủy thác và đang xem
+                    // thẻ Bạch Câu Hoàn (soi nút Dùng); "shop-linh+" là tab Thiên Khố có sẵn số lượng trong giỏ. Chỉ để chụp, không lưu.
+                    string pid = pid0.TrimEnd('+', '#'); bool pick = pid0.EndsWith("+"), goods = pid0.EndsWith("#");
+                    if (pid == "bag" && pick) { g.TestKit(); LacKiem.Runtime.UI.BagPanel.DevPickFirst = true; }
+                    if (pid == "bag" && goods)
+                    {
+                        g.C.LsK = 99999; g.C.LsT = 9999;
+                        g.BuyGoods("linh_phuong", "bach_cau_hoan", 2); g.BuyGoods("thien_kho", "dai_bach_cau_hoan", 1); g.BuyGoods("thien_kho", "tieu_nhan_sam", 3);
+                        LacKiem.Runtime.UI.BagPanel.DevGoods = "bach_cau_hoan";
+                    }
+                    if (pid == "shop-linh") { g.C.LsK = 99999; g.C.LsT = 9999; LacKiem.Runtime.UI.ShopPanel.DevTab = pick ? 1 : 0; LacKiem.Runtime.UI.ShopPanel.DevCart = pick; }
                     app.Hud.Panels?.Open(pid); yield return new WaitForSecondsRealtime(1.5f);
                     var w1 = Read(r1); var u1 = Read(r2); var a1 = w1.GetPixels32(); var b1 = u1.GetPixels32();
                     for (int i = 0; i < a1.Length; i++) { float k = 1 - b1[i].a / 255f; a1[i] = new Color32((byte)Mathf.Min(255, b1[i].r + a1[i].r * k), (byte)Mathf.Min(255, b1[i].g + a1[i].g * k), (byte)Mathf.Min(255, b1[i].b + a1[i].b * k), 255); }
-                    w1.SetPixels32(a1); w1.Apply(); System.IO.File.WriteAllBytes(stem + "_" + pid + (pick ? "2" : "") + ".png", w1.EncodeToPNG());
+                    w1.SetPixels32(a1); w1.Apply(); System.IO.File.WriteAllBytes(stem + "_" + pid + (pick ? "2" : goods ? "3" : "") + ".png", w1.EncodeToPNG());
                     Debug.Log("[LK hud] đã chụp bảng " + pid0); Destroy(w1); Destroy(u1);
-                    app.Hud.Panels?.Close(); LacKiem.Runtime.UI.BagPanel.DevPickFirst = false; yield return new WaitForSecondsRealtime(0.4f);
+                    app.Hud.Panels?.Close(); LacKiem.Runtime.UI.BagPanel.DevPickFirst = false; LacKiem.Runtime.UI.BagPanel.DevGoods = null;
+                    LacKiem.Runtime.UI.ShopPanel.DevTab = -1; LacKiem.Runtime.UI.ShopPanel.DevCart = false; yield return new WaitForSecondsRealtime(0.4f);
                 }
                 cm.targetTexture = null; app.Hud.RenderTo(null);
 #if UNITY_EDITOR

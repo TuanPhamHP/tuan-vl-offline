@@ -14,6 +14,7 @@ namespace LacKiem.Runtime.UI
     /// (ô trống mờ), bấm ô thì cột phải hiện hai thẻ cạnh nhau (đang mặc | đồ mới) kèm nút Mặc, Bán, Phân giải.
     /// Màn hình rộng thì bảng Nhân vật mở kèm bên trái (PanelHost). Dạng tờ (điện thoại) là tab cạnh Nhân vật: cửa sổ gọn chỉ có
     /// lưới ô, chạm một món thì rộng thêm cột thẻ đồ với nút Mặc, Bán, Phân giải ghim ở đáy (RenderSheet).
+    /// Món hàng cửa hàng linh thạch đang có (c.Mats) hiện thành một dải ô cạnh dải dược phẩm; chạm thì xem thẻ, món dùng được có nút "Dùng".
     /// </summary>
     public sealed class BagPanel : GearPanelBase
     {
@@ -31,7 +32,9 @@ namespace LacKiem.Runtime.UI
         /// Dạng tờ là cửa sổ gọn giữa màn như túi đồ của game kiếm hiệp trên điện thoại (chủ dự án 19/12/2026): chỉ lưới ô khi chưa chọn
         /// món nào, chọn một món thì rộng thêm cột thẻ đồ. Màn dọc thì rộng theo màn, thẻ đồ nằm dưới lưới.
         /// </summary>
-        public override UnityEngine.Vector2 SheetBox => Tall ? new UnityEngine.Vector2(0, sel != null || potSel != null ? S_TH : S_H) : new UnityEngine.Vector2(sel != null || potSel != null ? S_W + 8 + S_CARD : S_W, S_H);
+        public override UnityEngine.Vector2 SheetBox => Tall ? new UnityEngine.Vector2(0, Viewing ? S_TH : S_H) : new UnityEngine.Vector2(Viewing ? S_W + 8 + S_CARD : S_W, S_H);
+        /// <summary>Đang xem thẻ của một món đồ, một bình thuốc hoặc một món hàng: cửa sổ tờ rộng thêm cột thẻ</summary>
+        bool Viewing => sel != null || potSel != null || goodsSel != null;
 
         const float CELL = 64, CMP_W = 476, CUR_W = 196, NEW_W = 250;
         /// <summary>
@@ -44,9 +47,13 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>Chỉ cho công cụ chụp (DevShot): tự chọn món đầu túi để soi cột thẻ đồ</summary>
         public static bool DevPickFirst;
+        /// <summary>Chỉ cho công cụ chụp: tự chọn món hàng này trong dải món hàng để soi thẻ và nút Dùng</summary>
+        public static string DevGoods;
         Item sel;
         /// <summary>Dược phẩm đang xem thẻ ("hp3"); chọn món đồ thì bỏ chọn dược phẩm và ngược lại</summary>
         string potSel;
+        /// <summary>Món hàng cửa hàng linh thạch đang xem thẻ (id trong Shops.GOODS); mỗi lúc chỉ xem một trong ba loại</summary>
+        string goodsSel;
         int tab;
         static readonly string[] TABS = { "Tất cả", "Vũ khí", "Nón", "Áo", "Giày", "Ngọc bội", "Nhẫn" };
 
@@ -86,7 +93,30 @@ namespace LacKiem.Runtime.UI
 
         void PickPot(string k, int t)
         {
-            string id = k + t; potSel = potSel == id ? null : id; sel = null; Msg = null; Note = null; Host.Refresh();
+            string id = k + t; potSel = potSel == id ? null : id; sel = null; goodsSel = null; Msg = null; Note = null; Host.Refresh();
+        }
+
+        void PickGoods(string id)
+        {
+            goodsSel = goodsSel == id ? null : id; sel = null; potSel = null; Msg = null; Note = null; Host.Refresh();
+        }
+
+        /// <summary>
+        /// Thẻ của món hàng đang chọn. Món dùng được (hai món đan ủy thác) có nút "Dùng" gọi Game.UseGoods: mỗi viên cộng 8 giờ vào
+        /// quỹ thời gian ủy thác. Món khác chỉ có dòng công dụng trên thẻ.
+        /// </summary>
+        VisualElement GoodsCard(Game g, float w)
+        {
+            string id = goodsSel; Button use = null;
+            if (Shops.Usable(id))
+                use = Btn("Dùng", Act(() =>
+                {
+                    string why = g.UseGoodsWhy(id);
+                    if (why != null || !g.UseGoods(id)) { Fail(why ?? "Chưa dùng được lúc này."); return; }
+                    double left = g.OfflineLeft(out double dai);
+                    Note = $"Đã dùng {ItemLooks.Goods(id).Name}. Thời gian ủy thác còn {Fmt.Dur(left)}" + (dai >= 1 ? $", trong đó Đại Bạch Câu Hoàn {Fmt.Dur(dai)}." : ".");
+                }), "#2d3a22", 14);
+            return GearUi.GoodsCard(g, id, w, use);
         }
 
         /// <summary>Thẻ của dược phẩm đang chọn, nút Uống dùng đúng phẩm cấp đó (Game.UsePot)</summary>
@@ -102,7 +132,10 @@ namespace LacKiem.Runtime.UI
         {
             var c = g.C; Theme.Use(c.Sect); var tone = Theme.Cur;
             if (sel != null && !c.Bag.Contains(sel)) sel = null;
+            // Dùng hết viên cuối thì bỏ chọn món hàng đó
+            if (goodsSel != null && g.GoodsHave(goodsSel, false) < 1 && g.GoodsHave(goodsSel, true) < 1) goodsSel = null;
             if (DevPickFirst && sel == null && c.Bag.Count > 0) sel = c.Bag[0];
+            if (DevGoods != null && sel == null && potSel == null) goodsSel = DevGoods;
             SyncBetter(c);
             if (Sheet) { RenderSheet(g); return; }
 
@@ -111,6 +144,9 @@ namespace LacKiem.Runtime.UI
             top.Add(GearUi.Wallet(g));
             var pots = GearUi.PotStrip(g, 30, potSel, PickPot); pots.style.justifyContent = Justify.FlexEnd; top.Add(pots);
             Body.Add(top);
+            // Món hàng cửa hàng linh thạch đang có (đan ủy thác, vật phẩm mật tịch…): một dải ô như dải dược phẩm
+            var goods = GearUi.GoodsStrip(g, 34, goodsSel, PickGoods);
+            if (goods != null) { goods.style.marginTop = 4; Body.Add(goods); }
 
             // Nút thử giao diện: lấy mọi món đã có tranh (lệnh Game.TestKit)
             var test = Row(); test.style.justifyContent = Justify.FlexEnd;
@@ -133,7 +169,7 @@ namespace LacKiem.Runtime.UI
             {
                 if (slot != null && it.Slot != slot) continue;
                 var x = it; shown++;
-                grid.Add(GearUi.Cell(g, it, it == sel, IsBetter(c, it), () => { sel = sel == x ? null : x; potSel = null; Msg = null; Note = null; Host.Refresh(); }, CELL));
+                grid.Add(GearUi.Cell(g, it, it == sel, IsBetter(c, it), () => { sel = sel == x ? null : x; potSel = null; goodsSel = null; Msg = null; Note = null; Host.Refresh(); }, CELL));
             }
             // Ô trống: số chỗ còn lại trong túi
             int free = Chars.BAG_MAX - c.Bag.Count;
@@ -145,6 +181,7 @@ namespace LacKiem.Runtime.UI
             var right = GearUi.ScrollMax(540); right.style.width = CMP_W; right.style.flexShrink = 0;
             if (sel != null) Detail(g, right, sel);
             else if (potSel != null) right.Add(PotCard(g, 300));
+            else if (goodsSel != null) right.Add(GoodsCard(g, 300));
             else Hint(right, c.Bag.Count == 0 ? "Túi trống. Đánh quái để nhặt đồ." : "Chọn một món trong túi để xem thẻ đồ và so với món cùng ô đang mặc.");
             cols.Add(right);
             Body.Add(cols);
@@ -167,7 +204,7 @@ namespace LacKiem.Runtime.UI
         /// </summary>
         void RenderSheet(Game g)
         {
-            var c = g.C; bool tall = Tall, detail = sel != null || potSel != null;
+            var c = g.C; bool tall = Tall, detail = Viewing;
             var root = GearUi.El(); root.style.flexDirection = tall ? FlexDirection.Column : FlexDirection.Row;
             root.style.flexGrow = 1; root.style.flexShrink = 1; root.style.minHeight = 0; root.style.alignItems = Align.Stretch;
 
@@ -184,7 +221,7 @@ namespace LacKiem.Runtime.UI
             {
                 if (slot != null && it.Slot != slot) continue;
                 var x = it; shown++;
-                grid.Add(GearUi.Cell(g, it, it == sel, IsBetter(c, it), () => { sel = sel == x ? null : x; potSel = null; Msg = null; Note = null; Host.Refresh(); }, S_CELL));
+                grid.Add(GearUi.Cell(g, it, it == sel, IsBetter(c, it), () => { sel = sel == x ? null : x; potSel = null; goodsSel = null; Msg = null; Note = null; Host.Refresh(); }, S_CELL));
             }
             int free = Chars.BAG_MAX - c.Bag.Count;
             for (int i = 0; i < free; i++) grid.Add(GearUi.EmptyCell(S_CELL));
@@ -204,6 +241,8 @@ namespace LacKiem.Runtime.UI
             var rest = Lbl($"Tinh thiết {Fmt.Num(c.Iron)}  ·  Linh thạch {Fmt.Num(c.LsT)}  ·  Khóa {Fmt.Num(c.LsK)}", 12, Theme.TX3); rest.style.marginLeft = 10; wal.Add(rest);
             mid.Add(wal);
             var pots = GearUi.PotStrip(g, 28, potSel, PickPot); pots.style.flexShrink = 0; pots.style.marginTop = 3; mid.Add(pots);
+            var goods = GearUi.GoodsStrip(g, 28, goodsSel, PickGoods);
+            if (goods != null) { goods.style.flexShrink = 0; goods.style.marginTop = 1; mid.Add(goods); }
             root.Add(mid);
 
             /* ---- Cột thẻ đồ (chỉ khi đang xem một món hoặc một bình thuốc) ---- */
@@ -214,7 +253,14 @@ namespace LacKiem.Runtime.UI
                 var rsc = Scroll(); rsc.verticalScroller.style.width = 6; rsc.style.flexGrow = 1; rsc.style.flexShrink = 1; rsc.style.minHeight = 0;
                 right.Add(rsc);
                 float cw = S_CARD - 12;
-                if (sel != null) SheetDetail(g, right, rsc, sel, cw); else rsc.Add(PotCard(g, cw));
+                if (sel != null) SheetDetail(g, right, rsc, sel, cw);
+                else if (potSel != null) rsc.Add(PotCard(g, cw));
+                else
+                {
+                    // Thẻ món hàng: hạ tranh như thẻ đồ của tờ để dòng công dụng và nút Dùng lên màn đầu
+                    GearUi.ArtScale = 0.6f;
+                    try { rsc.Add(GoodsCard(g, cw)); } finally { GearUi.ArtScale = 1; }
+                }
                 root.Add(right);
             }
             Body.Add(root);

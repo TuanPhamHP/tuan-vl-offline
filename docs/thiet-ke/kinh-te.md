@@ -109,13 +109,14 @@ Mọi món mua ra đều bị khóa: không bán lấy tiền, chỉ phân giả
 - Thuốc cao cấp, bùa nhân đôi kinh nghiệm 1 giờ, bùa May Mắn tạm thời.
 - Đá cường hóa bậc cao, bùa bảo hộ cường hóa, giấy giám định cao cấp.
 - Lõi Tái Thiết, mảnh mật tịch.
-- Vật phẩm mật tịch (chủ dự án đặt giá 18/12/2026, [mat-tich.md](mat-tich.md) mục 3, 5), luôn có hàng: Tu Chân Yếu Quyết 100, Tiểu Nhân Sâm 150, Đại Nhân Sâm 500, Vô Ngấn Thủy 10.000 linh thạch khóa.
+- Vật phẩm mật tịch ([mat-tich.md](mat-tich.md) mục 3, 5), luôn có hàng: Tu Chân Yếu Quyết, Tiểu Nhân Sâm, Đại Nhân Sâm, Vô Ngấn Thủy. Giá ở bảng "Bảng giá" bên dưới (bảng giá 19/12/2026 thay các con số chủ dự án đặt ngày 18/12/2026 là 100, 150, 500, 10.000).
 - Mở rộng túi và rương.
-- Đan ủy thác (chủ dự án chốt 19/12/2026), luôn có hàng, bán ở cả Linh Phường và quầy cố định Thiên Khố: Bạch Câu Hoàn 500 linh thạch khóa hoặc 10 linh thạch, thêm 8 giờ treo máy lúc rời game; Đại Bạch Câu Hoàn 1.250 linh thạch khóa hoặc 25 linh thạch, thêm 8 giờ treo máy và kinh nghiệm trong 8 giờ đó nhân 1,5. Cách cộng vào giới hạn chạy bù (`OFFLINE_MAX`) chờ chốt.
+- Đan ủy thác (chủ dự án chốt 19/12/2026), luôn có hàng, bán ở cả Linh Phường và quầy cố định Thiên Khố: Bạch Câu Hoàn 500 linh thạch khóa hoặc 10 linh thạch, Đại Bạch Câu Hoàn 1.250 linh thạch khóa hoặc 25 linh thạch. Luật dùng ở mục "Đan ủy thác" bên dưới.
 
 ### Thiên Khố (siêu cấp), chỉ nhận linh thạch thường
 
-- Quầy cố định ngoài 40 món bày theo lượt (đề xuất 18/12/2026), luôn có hàng: Tu Chân Yếu Quyết 10, Tiểu Nhân Sâm 15, Đại Nhân Sâm 50, Vô Ngấn Thủy 400, Nữ Oa Tinh Thạch 1.000 linh thạch (giá do chủ dự án đặt; Nữ Oa Tinh Thạch chỉ bán bằng linh thạch thường).
+- Quầy cố định ngoài 40 món bày theo lượt (đề xuất 18/12/2026), luôn có hàng: Tu Chân Yếu Quyết, Tiểu Nhân Sâm, Đại Nhân Sâm, Vô Ngấn Thủy, Nữ Oa Tinh Thạch (chỉ bán bằng linh thạch thường), cộng hai món đan ủy thác. Giá ở bảng "Bảng giá" bên dưới (thay các con số 10, 15, 50, 400, 1.000 của ngày 18/12/2026).
+- Bản đầu ở Unity (19/12/2026) chưa có cơ chế bày theo lượt: Thiên Khố bán thẳng mảnh Lõi Luân Hồi, Lõi Luân Hồi và năm ngũ hành thạch cùng quầy cố định.
 - Danh mục gồm vài chục tới vài trăm món, chia theo 5 bậc hiếm, đánh số từ bậc 0 tới bậc 4. Danh mục gồm đồ Thiên (dòng thuộc tính được chọn), mật tịch hoàn chỉnh, ngũ hành thạch bậc cao, mảnh Lõi Luân Hồi (10 mảnh ghép một lõi), ngoại hình.
 - Nhãn của bậc hiện theo loại vật phẩm (chốt 16/12/2026, [trang-bi.md](trang-bi.md) mục 1). Trang bị dùng thang `Q_NAME`: Thường, Tốt, Hiếm, Cực phẩm, Thần binh. Dược phẩm dùng thang `POT_GRADE` của mình (mục 3.1). Ngũ hành thạch, mảnh Lõi, ngoại hình có nhãn hợp với loại của chúng, đặt khi thiết kế Thiên Khố; không món nào trong số này mang nhãn Thần binh. Riêng mật tịch dùng thang `Q_NAME`, kể cả Thần binh cho bậc Mật Tịch 99 (chủ dự án chốt 18/12/2026, [mat-tich.md](mat-tich.md) mục 2). Trước ngày 16/12/2026 Thiên Khố dùng một thang riêng (Thường, Hiếm, Quý, Sử Thi, Truyền Thuyết); thang đó đã bỏ.
 - Mỗi lượt chỉ bày 40 món, gieo ngẫu nhiên theo tỉ lệ bậc hiếm (đề xuất: bậc 0 45%, bậc 1 30%, bậc 2 15%, bậc 3 8%, bậc 4 2%). Mảnh Lõi Luân Hồi nằm ở bậc 3.
@@ -123,6 +124,44 @@ Mọi món mua ra đều bị khóa: không bán lấy tiền, chỉ phân giả
 - Mỗi ngày được làm mới `10 + n` lần, `n` là số lần trùng sinh.
 - Giá mỗi lần làm mới tăng theo cấp số nhân trong ngày: lần 1 giá 1 bạc, mỗi lần sau gấp đôi (lần 10 là 512 bạc, lần 15 là 16 vàng). Đầu ngày mới giá về lại 1 bạc.
 - Mỗi ngày được cộng thêm một lượt làm mới miễn phí; lượt chưa dùng cộng dồn, tối đa 7 lượt.
+
+### Bảng giá Linh Phường, Thiên Khố (chủ dự án chốt 19/12/2026)
+
+Giá ở ảnh mẫu chủ dự án gửi tính bằng "xu"; quy đổi **1 xu = 2 linh thạch**. Giá linh thạch khóa ở Linh Phường **bằng 10 lần** giá linh thạch của cùng món (tỉ lệ 100/10 chủ dự án đặt ngày 18/12/2026). Dữ liệu ở `Assets/Game/Core/Data/Shops.cs` (bảng `PRICE`, hằng `LSK_RATE`); test `ShopTests` kiểm đúng từng số.
+
+| Món | Linh thạch (Thiên Khố) | Linh thạch khóa (Linh Phường) | Nguồn giá |
+|---|---|---|---|
+| Tu Chân Yếu Quyết | 12 | 120 | ảnh mẫu |
+| Tiểu Nhân Sâm | 40 | 400 | ảnh mẫu |
+| Đại Nhân Sâm | 120 | 1.200 | ảnh mẫu |
+| Vô Ngấn Thủy | 400 | 4.000 | ảnh mẫu |
+| Nữ Oa Tinh Thạch | 1.600 | không bán | ảnh mẫu |
+| Lõi Tái Thiết | không bán | 8.000 | ảnh mẫu (đan tẩy điểm 400 xu) |
+| Đá cường hóa bậc cao | không bán | 600 | ảnh mẫu (đá tinh luyện 30 xu) |
+| Bùa nhân đôi kinh nghiệm 1 giờ | không bán | 240 | **đề xuất, chờ duyệt** (24 linh thạch) |
+| Bùa May Mắn tạm thời | không bán | 360 | **đề xuất, chờ duyệt** (36 linh thạch) |
+| Bùa bảo hộ cường hóa | không bán | 1.000 | **đề xuất, chờ duyệt** (100 linh thạch) |
+| Giấy giám định cao cấp | không bán | 200 | **đề xuất, chờ duyệt** (20 linh thạch) |
+| Mảnh mật tịch | không bán | 500 | **đề xuất, chờ duyệt** (50 linh thạch) |
+| Mở rộng túi | không bán | 2.000 | **đề xuất, chờ duyệt** (200 linh thạch) |
+| Mở rộng rương | không bán | 2.000 | **đề xuất, chờ duyệt** (200 linh thạch) |
+| Ngũ hành thạch (mỗi hệ) | 140 | không bán | **đề xuất, chờ duyệt** |
+| Mảnh Lõi Luân Hồi | 200 | không bán | **đề xuất, chờ duyệt** |
+| Lõi Luân Hồi | 2.000 | không bán | **đề xuất, chờ duyệt** |
+| Bạch Câu Hoàn | 10 | 500 | chủ dự án đặt riêng, không theo luật nhân 10 |
+| Đại Bạch Câu Hoàn | 25 | 1.250 | chủ dự án đặt riêng, không theo luật nhân 10 |
+
+Món có giá đề xuất không có trong ảnh mẫu, giá đặt theo món cùng tầm; trong dữ liệu mang cờ `Proposed`. Năm bìa mật tịch chỉ là tranh theo bậc, không phải món hàng, không bày trong cửa hàng. Lõi Luân Hồi mua ở Thiên Khố cộng thẳng vào nguyên liệu trùng sinh (`c.Mats["loiLuanHoi"]`), dùng được ngay. Các món còn lại mua về mới chỉ cất trong hành trang, công dụng mở cùng hệ thống của chúng.
+
+### Đan ủy thác: treo máy lúc rời game tiêu giờ (chủ dự án chốt 19/12/2026)
+
+- Rời game lúc auto đang bật ngoài bãi thì khi quay lại game chạy bù thời gian vắng mặt như trước, nhưng **không còn miễn phí**: mỗi giây chạy bù tiêu một giây của quỹ thời gian ủy thác. Quỹ bằng 0 thì auto không đánh thay, game chỉ báo một dòng. Auto chạy lúc game đang mở vẫn miễn phí.
+- **Phải bấm "Dùng".** Mua xong viên đan chỉ nằm trong hành trang; hệ thống không tự mở viên. Người chơi mở Túi đồ, chạm viên đan, bấm "Dùng" thì quỹ mới tăng. Dùng nhiều viên thì quỹ cộng dồn; trong mỗi loại, viên bị khóa (mua ở Linh Phường) dùng trước viên thường.
+- **Bạch Câu Hoàn** (10 linh thạch hoặc 500 linh thạch khóa): mỗi viên cộng 8 giờ vào quỹ thường.
+- **Đại Bạch Câu Hoàn** (25 linh thạch hoặc 1.250 linh thạch khóa): mỗi viên cộng 8 giờ vào quỹ riêng, kinh nghiệm nhận trong thời gian của quỹ đó nhân 1,5.
+- Khi chạy bù, hệ thống trừ quỹ của Đại Bạch Câu Hoàn trước, hết mới tới quỹ thường. Hai quỹ giữ số giây còn lại qua các lần vào game.
+- Trần mỗi lần chạy bù nâng từ 8 giờ lên 24 giờ.
+- Số liệu là hằng trong `Economy.cs` (`OFFLINE_PILL_SECONDS`, `OFFLINE_DAI_XP`, `OFFLINE_MAX`), giá ở `Shops.cs`; lệnh `Game.UseGoods`, `Game.SpendOffline`, `Game.OfflineLeft`, hệ số `Game.XpMul`.
 
 ## 5. Độ bền trang bị
 

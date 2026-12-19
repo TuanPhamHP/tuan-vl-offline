@@ -2,7 +2,7 @@
 
 Đọc [README.md](README.md) và [duoc-pham-cua-hang.md](duoc-pham-cua-hang.md) trước. Hàng của từng cửa hàng và giá ở [../kinh-te.md](../kinh-te.md) mục 4, vật phẩm mật tịch ở [../mat-tich.md](../mat-tich.md) mục 3 và 5, lore cửa hàng ở [../the-gioi.md](../the-gioi.md) mục 5.4. File này chỉ nói phần hiển thị: tranh, tên, lời dẫn.
 
-**Trạng thái:** chủ dự án duyệt hệ thống và phong cách ngày 19/12/2026 (ảnh nguồn: tám ảnh chụp cửa hàng "Ngự các" của VL2 mobile). Tranh đã vẽ đủ. Tên và lời dẫn ở mục 4 là đề xuất, duyệt cùng PR. Chưa code: cửa hàng Linh Phường, Thiên Khố và các vật phẩm này chưa có trong game ([../vo-cong.md](../vo-cong.md) mục 2, hàng "Sau").
+**Trạng thái:** chủ dự án duyệt hệ thống và phong cách ngày 19/12/2026 (ảnh nguồn: tám ảnh chụp cửa hàng "Ngự các" của VL2 mobile). Tranh đã vẽ đủ. Tên và lời dẫn ở mục 4 là đề xuất, duyệt cùng PR. Đã code ở bản Unity ngày 19/12/2026 (mục 6): tranh, bảng dữ liệu hiển thị, cửa hàng Linh Phường và Thiên Khố mở từ icon trên HUD, mua bằng linh thạch khóa hoặc linh thạch. Món mua về nằm trong hành trang và hiện ở Túi đồ; chỉ Lõi Luân Hồi (trùng sinh) và hai món đan ủy thác (bấm "Dùng" ở Túi đồ) có công dụng ngay, các hệ thống dùng những món còn lại (Mật Tịch, bùa, đá cường hóa bậc cao, mở rộng túi) chưa làm.
 
 ## 1. Phạm vi
 
@@ -82,9 +82,23 @@ Món là tên hệ thống đã dùng trong tài liệu kinh tế, mật tịch 
 2. Thêm bảng dữ liệu hiển thị ở lớp Data (ví dụ `ItemLooks.cs` hay một bảng `GOODS_LOOKS` cạnh đó), khóa là id tranh ở mục 4, mỗi dòng `{ name, kind, desc, art, quality }`. Chỉ là dữ liệu hiển thị: không thêm vật phẩm vào gameplay, cửa hàng, loot hay save.
 3. Test EditMode như test dược phẩm: tên 2 đến 4 chữ, lời dẫn 1 đến 2 câu tối đa 120 ký tự, không trùng tên, đủ hai cỡ tranh.
 
+**Đã làm ở bản Unity (19/12/2026).**
+
+- Tranh nằm ở `Assets/Game/Art/Items/Resources/Items/` (kể cả bốn tệp của hai món đan ủy thác), nhập như tranh dược phẩm. Trên bản web, bản 512 px của món đang bán hạ xuống 256, tranh chưa hiện cỡ lớn ở đâu (hai icon tiền, năm bìa mật tịch) xuống 128, vì gói web chỉ còn khoảng 1,4 MiB dưới trần 25 MiB (`WebTextures` trong `Editor/BuildWeb.cs`, `ItemArt.GoodsWebMax`).
+- Bảng `GOODS_LOOKS` trong `Core/Data/ItemLooks.cs`: các dòng của mục 4 cộng hai món đan ủy thác (25 dòng), mỗi dòng `Name`, `Kind`, `Desc`, `Art`, `Quality`, cờ `NoGrade` cho món "Thần binh màu". Năm bìa mật tịch ở `MAT_TICH_LOOKS` (bậc sang id tranh, nhãn hệ thống ghép từ tên bậc, không có lời dẫn). Tra bằng `ItemLooks.Goods(id)`, tranh bằng `ItemArt.Goods(id, small)`, icon tiền bằng `ItemArt.LinhThach`, `ItemArt.LinhThachKhoa`.
+- Cửa hàng: bảng hàng và giá ở `Core/Data/Shops.cs` (giá ở [../kinh-te.md](../kinh-te.md) mục 4), lệnh `Game.BuyGoods`, bảng `shop-linh` (`Runtime/UI/Panels/ShopPanel.cs`) mở từ icon "Linh Phường" ở hàng icon góc trên phải của HUD, phím L. Bố cục theo ảnh mẫu chủ dự án gửi: cột tab hai quầy, cột chi tiết của món đang chọn, lưới 2 × 2 ô hàng có nút giảm tăng số lượng, cột lật trang, đáy là số dư, tổng tiền và nút "Giao dịch" mua cả giỏ một lượt. Màn dọc xếp đứng.
+- Dấu khóa do giao diện vẽ (`HudIcon` kiểu `padlock`), màu `--q0`, ở góc dưới trái ô tranh của mọi món ở quầy Linh Phường. Món mua ở Linh Phường cất riêng (khóa `k_` cộng id trong `c.Mats`), cột chi tiết ghi "Đang có" và "Khóa".
+- Dòng công dụng trên thẻ lấy từ dữ liệu cửa hàng (`Shops.UseLine`), không nằm trong lời dẫn: Bạch Câu Hoàn ghi "Dùng: cộng 8 giờ treo máy lúc rời game.", Đại Bạch Câu Hoàn ghi thêm "kinh nghiệm trong thời gian đó nhân 1,5", Lõi Luân Hồi ghi "Dùng khi trùng sinh.". Món khác chưa có câu công dụng riêng nên dùng câu chung: món của hệ thống Mật Tịch ghi "Dùng trong hệ thống Mật Tịch, sẽ mở ở bản sau", món còn lại ghi "Công dụng sẽ mở ở bản sau"; thẻ ở cửa hàng nối thêm "mua trước thì cất trong hành trang".
+- Hai món đan ủy thác chủ dự án thêm ngày 19/12/2026 (Bạch Câu Hoàn phẩm Hiếm, Đại Bạch Câu Hoàn phẩm Cực phẩm, luật ở [../kinh-te.md](../kinh-te.md) mục 4) nằm trong `GOODS_LOOKS` với tranh và lời dẫn của agent thiết kế (`bach_cau_hoan`, `dai_bach_cau_hoan`).
+- Túi đồ hiện các món hàng đang có thành một dải ô cạnh dải dược phẩm (`GearUi.GoodsStrip`, gộp số thường và số khóa, ô có dấu ổ khóa khi có viên bị khóa). Chạm một ô thì cột thẻ hiện thẻ món (`GearUi.GoodsCard`: tranh, tên màu phẩm chất, Loại, công dụng, lời dẫn in nghiêng, "Đang có n, khóa m"); món dùng được có nút "Dùng" (`Game.UseGoods`), hiện là hai món đan ủy thác.
+- Test EditMode `ShopTests` kiểm tên, lời dẫn, đủ hai cỡ tranh, bảng giá và lệnh mua; `OfflineTests` kiểm đan ủy thác.
+
 ## 7. Chưa chốt
 
 1. Tên và lời dẫn mục 4 (chờ duyệt cùng PR). Có giữ tên hệ thống cho Lõi Tái Thiết, Lõi Luân Hồi, mảnh Lõi hay đổi sang tên hài.
 2. Nhãn bậc của ngũ hành thạch, mảnh Lõi ở Thiên Khố.
 3. Icon Yếu Quyết khảm phụ lục, icon ngoại hình.
-4. Bố cục bày bán Linh Phường, Thiên Khố (duoc-pham-cua-hang.md mục 8.2).
+4. Bố cục bày bán Linh Phường, Thiên Khố (duoc-pham-cua-hang.md mục 8.2). Bản đầu đã làm theo ảnh mẫu của chủ dự án (mục 6); cách bày 40 món theo lượt và nút làm mới của Thiên Khố chưa làm, Thiên Khố đang bán thẳng.
+5. Giá đề xuất chờ chủ dự án duyệt (19/12/2026, tính bằng linh thạch; giá linh thạch khóa ở Linh Phường gấp 10 lần). Các món này không có trong ảnh mẫu nên giá đặt theo món cùng tầm: Bùa Học Vẹt 24, Bùa Mèo Vẫy 36, Bùa Khỏi Khóc 100, Kính Lúp Thầy Bói 20, Bí Kíp Gói Xôi 50, Túi Không Đáy Lắm 200, Rương Đẻ Ngăn 200, năm ngũ hành thạch mỗi món 140, Mảnh Lõi Luân Hồi 200, Lõi Luân Hồi 2.000. Trong dữ liệu các món này mang cờ `Proposed` (`Shops.cs`). Giá đã chốt theo ảnh mẫu ở [../kinh-te.md](../kinh-te.md) mục 4.
+6. Câu công dụng hiển thị cho từng món chưa có hệ thống (bùa, đá cường hóa bậc cao, vật phẩm mật tịch, ngũ hành thạch, mở rộng túi và rương) chưa có; đang dùng câu chung ở mục 6.
+7. Icon "Linh Phường" trên HUD đang là hình vẽ tạm bằng code (đồng tiền lỗ vuông dưới mái), trong khi sáu icon kia đã có tranh. Cần agent thiết kế vẽ icon cùng bộ (`Icons/Hud/`, thêm khóa `shop` vào `IconArt.HUD`).

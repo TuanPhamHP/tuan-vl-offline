@@ -13,6 +13,18 @@ namespace LacKiem.Data
     }
 
     /// <summary>
+    /// Dữ liệu hiển thị của một món hàng cửa hàng linh thạch (docs/thiet-ke/giao-dien/vat-pham-linh-thach.md mục 4): tên hiển thị,
+    /// tên món trong hệ thống (cột "Món", hiện ở dòng "Loại" khi tên hiển thị là tên hài), lời dẫn, id tranh, phẩm chất 0..4.
+    /// NoGrade: món "Thần binh màu", dùng màu --q4 nhưng không hiện nhãn "Thần binh" (quy tắc 11.26 của trang-bi.md).
+    /// </summary>
+    public class GoodsLook
+    {
+        public string Name, Kind, Desc, Art;
+        public int Quality;
+        public bool NoGrade;
+    }
+
+    /// <summary>
     /// Tên riêng, lời dẫn và tranh của đồ lớp nền (đồ sinh ngẫu nhiên), theo khóa `t&lt;bậc tranh&gt;_&lt;loại vũ khí hoặc ô&gt;`
     /// (docs/thiet-ke/giao-dien/trang-bi.md mục 5 và 6). Bậc tranh là lookTier trong sim/items.ts: 7 bậc theo tên bậc, mỗi bậc
     /// 10 cấp (t1 cấp 1 đến 9, t7 từ cấp 60). Tên và lời dẫn không đổi theo phẩm chất; phẩm chất chỉ đổi màu.
@@ -133,5 +145,64 @@ namespace LacKiem.Data
             ["t7_pendant"] = new ItemLook { Name = "Ngọc Thật Đấy", Desc = "Lần này là linh thạch thật, linh quang không lẫn đi đâu được. Người bán vẫn là người bán cũ, lần này khỏi cần thề." },
             ["t7_ring"] = new ItemLook { Name = "Nhẫn Thất Linh", Desc = "Sợi linh mạch nhỏ như sợi tóc quấn bảy vòng quanh nhẫn. Đeo vào thấy ngón tay hơi ấm, còn túi tiền thì lạnh hẳn." },
         };
+
+        /// <summary>
+        /// Hàng của Linh Phường, Thiên Khố và hai icon tiền, khóa là id tranh (vat-pham-linh-thach.md mục 4). Tên và lời dẫn chép nguyên
+        /// từ tài liệu thiết kế, đừng sửa ở đây. Chỉ là dữ liệu hiển thị; món nào bán ở đâu, giá bao nhiêu thì ở Data/Shops.cs.
+        /// </summary>
+        public static readonly JsMap<GoodsLook> GOODS_LOOKS = new JsMap<GoodsLook>
+        {
+            ["tu_chan_yeu_quyet"] = new GoodsLook { Name = "Tu Chân Yếu Quyết", Kind = "Tu Chân Yếu Quyết", Desc = "Tâm đắc của tiền bối chép tay. Chữ xấu tới mức đọc hết một cuốn đã là một lần tu luyện.", Art = "tu_chan_yeu_quyet", Quality = 1 },
+            ["tieu_nhan_sam"] = new GoodsLook { Name = "Tiểu Nhân Sâm", Kind = "Tiểu Nhân Sâm", Desc = "Sâm non còn ngái ngủ. Ăn vào luyện công nhanh gấp đôi, nó thì ngủ tiếp trong bụng bạn.", Art = "tieu_nhan_sam", Quality = 1 },
+            ["dai_nhan_sam"] = new GoodsLook { Name = "Đại Nhân Sâm", Kind = "Đại Nhân Sâm", Desc = "Sâm già ngồi thiền trăm năm, tự thấy mình đắc đạo. Ăn vào luyện nhanh gấp bốn, kèm cảm giác bị phán xét.", Art = "dai_nhan_sam", Quality = 2 },
+            ["vo_ngan_thuy"] = new GoodsLook { Name = "Vô Ngấn Thủy", Kind = "Vô Ngấn Thủy", Desc = "Nước suối nửa đen như mực, nửa đỏ như máu. Rửa Yếu Quyết sạch tới mức nó quên luôn mình từng tồn tại.", Art = "vo_ngan_thuy", Quality = 3 },
+            ["nu_oa_tinh_thach"] = new GoodsLook { Name = "Nữ Oa Tinh Thạch", Kind = "Nữ Oa Tinh Thạch", Desc = "Tương truyền là đá vá trời còn sót lại. Tháo Yếu Quyết thì êm, còn vá trời thì chưa ai dám thử.", Art = "nu_oa_tinh_thach", Quality = 4, NoGrade = true },
+            ["manh_mat_tich"] = new GoodsLook { Name = "Bí Kíp Gói Xôi", Kind = "Mảnh mật tịch", Desc = "Một trang bí kíp bị xé ra gói xôi. Vết mỡ che mất đúng chiêu cuối.", Art = "manh_mat_tich", Quality = 1 },
+            ["loi_tai_thiet"] = new GoodsLook { Name = "Lõi Tái Thiết", Kind = "Lõi Tái Thiết", Desc = "Tám múi ngọc tự rời ra rồi ghép lại. Dùng để tẩy tiềm năng, xong lại tự hỏi sao lúc đầu cộng như thế.", Art = "loi_tai_thiet", Quality = 2 },
+            ["bua_x2_kn"] = new GoodsLook { Name = "Bùa Học Vẹt", Kind = "Bùa nhân đôi kinh nghiệm 1 giờ", Desc = "Dán lên trán thì đánh một con nhớ bằng hai. Hết một canh giờ là quên sạch, kể cả tên mình.", Art = "bua_x2_kn", Quality = 1 },
+            ["bua_may_man"] = new GoodsLook { Name = "Bùa Mèo Vẫy", Kind = "Bùa May Mắn tạm thời", Desc = "Túi bùa có móng mèo vàng vẫy vẫy. Đeo vào thì đồ rơi nhiều hơn, mèo nhà bên thì xui hơn.", Art = "bua_may_man", Quality = 1 },
+            ["da_cuong_hoa_cao"] = new GoodsLook { Name = "Đá Mẻ Búa", Kind = "Đá cường hóa bậc cao", Desc = "Linh thạch nung chảy rồi đông lại trong khuôn sắt. Thợ rèn gõ ba ngày không mẻ, đầu búa thì mẻ.", Art = "da_cuong_hoa_cao", Quality = 2 },
+            ["bua_bao_ho"] = new GoodsLook { Name = "Bùa Khỏi Khóc", Kind = "Bùa bảo hộ cường hóa", Desc = "Dán lên đồ trước khi cường hóa: thất bại thì đồ không vỡ, chỉ thợ rèn vỡ mộng.", Art = "bua_bao_ho", Quality = 2 },
+            ["giay_giam_dinh"] = new GoodsLook { Name = "Kính Lúp Thầy Bói", Kind = "Giấy giám định cao cấp", Desc = "Soi một lượt là biết đồ thật hay đồ chợ. Thầy bói đầu trấn mượn mãi không trả.", Art = "giay_giam_dinh", Quality = 2 },
+            ["mo_rong_tui"] = new GoodsLook { Name = "Túi Không Đáy Lắm", Kind = "Mở rộng túi", Desc = "Khâu thêm một ngăn bên hông. Nhét được nhiều hơn, còn tìm đồ thì lâu hơn hẳn.", Art = "mo_rong_tui", Quality = 1 },
+            ["mo_rong_ruong"] = new GoodsLook { Name = "Rương Đẻ Ngăn", Kind = "Mở rộng rương", Desc = "Mở nắp ra thì thấy thêm một ngăn kéo. Chẳng ai biết nó mọc ra từ lúc nào.", Art = "mo_rong_ruong", Quality = 1 },
+            ["ngu_hanh_kim"] = new GoodsLook { Name = "Kim Thạch Chói Mắt", Kind = "Ngũ hành thạch hệ Kim", Desc = "Đặt dưới nắng trưa là cả trấn phải nheo mắt. Người bán đeo khăn bịt mắt từ sáng.", Art = "ngu_hanh_kim", Quality = 3 },
+            ["ngu_hanh_moc"] = new GoodsLook { Name = "Mộc Thạch Nảy Mầm", Kind = "Ngũ hành thạch hệ Mộc", Desc = "Để quên trong túi ba ngày là mọc rễ ra ngoài. Tưới thêm thì thành chậu cảnh.", Art = "ngu_hanh_moc", Quality = 3 },
+            ["ngu_hanh_thuy"] = new GoodsLook { Name = "Thủy Thạch Ướt Túi", Kind = "Ngũ hành thạch hệ Thủy", Desc = "Lúc nào cũng rịn nước, nên cất riêng xa giấy bùa. Mùa hè thì đem ra chườm trán.", Art = "ngu_hanh_thuy", Quality = 3 },
+            ["ngu_hanh_hoa"] = new GoodsLook { Name = "Hỏa Thạch Bỏng Tay", Kind = "Ngũ hành thạch hệ Hỏa", Desc = "Cầm một lúc thì ấm tay, cầm lâu nữa thì phải gọi đại phu.", Art = "ngu_hanh_hoa", Quality = 3 },
+            ["ngu_hanh_tho"] = new GoodsLook { Name = "Thổ Thạch Nặng Nề", Kind = "Ngũ hành thạch hệ Thổ", Desc = "Nhỏ bằng nắm tay mà nặng như bao gạo. Ai cầm lên cũng tưởng mình vừa yếu đi.", Art = "ngu_hanh_tho", Quality = 3 },
+            ["manh_loi_luan_hoi"] = new GoodsLook { Name = "Mảnh Lõi Luân Hồi", Kind = "Mảnh Lõi Luân Hồi", Desc = "Một mảnh vỡ chứa cả dải sao thu nhỏ. Gom đủ mười mảnh mới ghép thành lõi, gom chín thì ngồi khóc.", Art = "manh_loi_luan_hoi", Quality = 3 },
+            ["loi_luan_hoi"] = new GoodsLook { Name = "Lõi Luân Hồi", Kind = "Lõi Luân Hồi", Desc = "Trong lõi là một vòng sinh tử xoay mãi. Người dùng để trùng sinh, người không dùng thì ngắm cả đêm.", Art = "loi_luan_hoi", Quality = 4, NoGrade = true },
+            ["linh_thach"] = new GoodsLook { Name = "Linh thạch", Kind = "Linh thạch (tiền)", Desc = "Linh thạch nguyên khối, sáng tới mức cất trong túi thì túi cũng phát sáng.", Art = "linh_thach", Quality = 2 },
+            ["linh_thach_khoa"] = new GoodsLook { Name = "Linh thạch khóa", Kind = "Linh thạch khóa (tiền)", Desc = "Linh thạch đã bị Linh Phường đóng đai. Vẫn quý, chỉ là không chịu theo ai khác.", Art = "linh_thach_khoa", Quality = 1 },
+            // Đan ủy thác (chủ dự án thêm 19/12/2026): tên, lời dẫn, tranh của agent thiết kế. Dòng công dụng nằm ở Shops.UseLine
+            ["bach_cau_hoan"] = new GoodsLook { Name = "Bạch Câu Hoàn", Kind = "Bạch Câu Hoàn", Desc = "Uống xong ngủ một giấc, tỉnh dậy thì ngựa trắng đã chạy qua khe cửa tám lần. Người ngủ, kiếm vẫn tự luyện.", Art = "bach_cau_hoan", Quality = 2 },
+            ["dai_bach_cau_hoan"] = new GoodsLook { Name = "Đại Bạch Câu Hoàn", Kind = "Đại Bạch Câu Hoàn", Desc = "Ngựa trắng phi nước đại, tám giờ ngủ học bằng mười hai giờ thức. Tỉnh dậy chỉ thấy mình giỏi hơn mà không nhớ vì sao.", Art = "dai_bach_cau_hoan", Quality = 3 },
+        };
+
+        /// <summary>
+        /// Bìa mật tịch theo bậc (mục 4 của vat-pham-linh-thach.md, bậc ở mục 2 của mat-tich.md): chỉ số là bậc 0..4, tranh mat_tich_&lt;bậc&gt;.
+        /// Tên và lời dẫn của từng cuốn thuộc dữ liệu mật tịch của nhánh; Name ở đây chỉ là nhãn hệ thống ghép từ tên bậc, không có lời dẫn.
+        /// </summary>
+        public static readonly GoodsLook[] MAT_TICH_LOOKS =
+        {
+            new GoodsLook { Name = "Mật tịch Môn Phái", Kind = "Mật tịch", Art = "mat_tich_0", Quality = 0 },
+            new GoodsLook { Name = "Mật tịch Trung Cấp", Kind = "Mật tịch", Art = "mat_tich_1", Quality = 1 },
+            new GoodsLook { Name = "Mật tịch Cao Cấp", Kind = "Mật tịch", Art = "mat_tich_2", Quality = 2 },
+            new GoodsLook { Name = "Mật tịch Siêu Cấp", Kind = "Mật tịch", Art = "mat_tich_3", Quality = 3 },
+            new GoodsLook { Name = "Mật Tịch 99", Kind = "Mật tịch", Art = "mat_tich_4", Quality = 4 },
+        };
+
+        /// <summary>Id tranh bìa mật tịch theo bậc 0..4; bậc lạ trả null</summary>
+        public static string MatTichArt(int tier) => tier >= 0 && tier < MAT_TICH_LOOKS.Length ? MAT_TICH_LOOKS[tier].Art : null;
+
+        /// <summary>Dữ liệu hiển thị của một món hàng theo id tranh: tra GOODS_LOOKS rồi tới bìa mật tịch; không có thì null</summary>
+        public static GoodsLook Goods(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            var g = GOODS_LOOKS[id]; if (g != null) return g;
+            foreach (var m in MAT_TICH_LOOKS) if (m.Art == id) return m;
+            return null;
+        }
     }
 }

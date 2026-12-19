@@ -47,7 +47,11 @@ namespace LacKiem.Runtime.UI
             botState = Lbl("", 14, "#f6ead0"); botState.style.flexShrink = 1; head.Add(botState);
             botBtn = Btn("", () => { App.ToggleBot(); PaintBot(); }, "#5a3a18", 14); head.Add(botBtn);
             s.Add(head); PaintBot();
-            s.Add(UiB.Note("Auto chỉ tự đánh quái quanh chỗ bật và nhặt đồ. Nhiệm vụ, mua thuốc, bán đồ, sửa đồ làm bằng tay. Ra bãi quái rồi bật auto; rời game lúc auto đang bật thì khi quay lại game chạy bù thời gian vắng mặt. Phím Space để bật, tắt."));
+            s.Add(UiB.Note("Auto chỉ tự đánh quái quanh chỗ bật và nhặt đồ. Nhiệm vụ, mua thuốc, bán đồ, sửa đồ làm bằng tay. Ra bãi quái rồi bật auto. Rời game lúc auto đang bật thì khi quay lại game chạy bù thời gian vắng mặt và tiêu thời gian ủy thác; hết thời gian ủy thác thì auto không đánh thay. Mua Bạch Câu Hoàn ở Linh Phường rồi mở Túi đồ bấm Dùng để cộng thời gian. Phím Space để bật, tắt."));
+            // Quỹ thời gian ủy thác còn lại (nạp bằng nút Dùng viên Bạch Câu Hoàn trong Túi đồ; Game.OfflineLeft)
+            double offLeft = g.OfflineLeft(out double offDai);
+            var off = UiB.Note($"Thời gian ủy thác còn: {(offLeft >= 1 ? Fmt.Dur(offLeft) : "hết")} (trong đó Đại Bạch Câu Hoàn: {(offDai >= 1 ? Fmt.Dur(offDai) : "không có")}).", 13, offLeft >= 1 ? UiB.Good : UiB.Bad);
+            off.style.marginTop = 4; s.Add(off);
 
             s.Add(Head("Đánh"));
             s.Add(UiB.Range("Gom quái trước khi đánh", null, () => f.Pull, v => f.Pull = v, 1, 6, 1, v => v == 1 ? "từng con" : $"{Fmt.Num(v)} con"));

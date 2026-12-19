@@ -72,7 +72,7 @@ Chủ dự án chốt đổi cả tên dược phẩm sang kiểu hài hước n
 ## 6. Cửa hàng: hiện trạng trong code
 
 - Dược phẩm có sáu phẩm cấp theo `POT_GRADE` trong `Assets/Game/Core/Data/Economy.cs`. Bản web tô màu theo `POT_COLOR` trong `src/sim/items.ts`; bản Unity không port bảng màu này vào lõi mà lấy từ token `--q0..--q4` cộng `--q5` (#ff7a45) cho Tiên phẩm.
-- Bảng có ở bản web: Dược sư (`p_doctor`), Thợ rèn (`p_smith`), Thương nhân (`p_merchant`) trong `src/ui/panels.ts`; sang Unity mỗi bảng là một UXML trong `Assets/UI/Panels/` cùng controller C#. Ba cửa hàng mới (Tạp Hóa Lạc Hà, Linh Phường, Thiên Khố) đã có thiết kế kinh tế, chưa có giao diện.
+- Bảng có ở bản web: Dược sư (`p_doctor`), Thợ rèn (`p_smith`), Thương nhân (`p_merchant`) trong `src/ui/panels.ts`; sang Unity mỗi bảng là một UXML trong `Assets/UI/Panels/` cùng controller C#. Ba cửa hàng mới (Tạp Hóa Lạc Hà, Linh Phường, Thiên Khố) đã có thiết kế kinh tế. Linh Phường và Thiên Khố đã có bảng ở bản Unity từ 19/12/2026 ([vat-pham-linh-thach.md](vat-pham-linh-thach.md) mục 6); Tạp Hóa Lạc Hà chưa có giao diện.
 
 ## 7. Hướng đi đã biết
 

@@ -93,9 +93,21 @@ namespace LacKiem.Data
         public const double TRAVEL_FEE = 500;
         /// <summary>
         /// Ủy thác rời mạng: rời game lúc auto đang bật thì khi quay lại game mô phỏng thật khoảng thời gian vắng mặt (không cộng thưởng
-        /// ước lượng). Vắng dưới OFFLINE_MIN giây thì bỏ qua; tối đa OFFLINE_MAX giây mỗi lần.
+        /// ước lượng). Vắng dưới OFFLINE_MIN giây thì bỏ qua; tối đa OFFLINE_MAX giây mỗi lần (24 giờ: có nhiều viên đan thì vắng một
+        /// ngày vẫn chạy đủ). Từ 19/12/2026 thời gian chạy bù không còn miễn phí mà tiêu quỹ thời gian ủy thác (Game.SpendOffline).
         /// </summary>
-        public const double OFFLINE_MIN = 60, OFFLINE_MAX = 8 * 3600;
+        public const double OFFLINE_MIN = 60, OFFLINE_MAX = 24 * 3600;
+        /// <summary>
+        /// Đan ủy thác (chủ dự án đặt 19/12/2026): mua xong viên đan nằm trong hành trang; người chơi mở Túi đồ bấm "Dùng" thì mỗi viên
+        /// Bạch Câu Hoàn hay Đại Bạch Câu Hoàn mới cộng OFFLINE_PILL_SECONDS giây vào quỹ thời gian ủy thác (Game.UseGoods), dùng nhiều
+        /// viên thì cộng dồn. Đại Bạch Câu Hoàn cộng vào quỹ riêng, kinh nghiệm nhận trong thời gian của quỹ đó nhân OFFLINE_DAI_XP.
+        /// Giá ở Data/Shops.cs.
+        /// </summary>
+        public const double OFFLINE_PILL_SECONDS = 8 * 3600, OFFLINE_DAI_XP = 1.5;
+        /// <summary>Id món (cũng là khóa c.Mats của viên chưa dùng; viên mua ở Linh Phường thêm tiền tố Shops.LOCK)</summary>
+        public const string PILL = "bach_cau_hoan", PILL_DAI = "dai_bach_cau_hoan";
+        /// <summary>Khóa c.Mats của hai quỹ thời gian ủy thác, tính bằng giây (quỹ thường và quỹ của Đại Bạch Câu Hoàn), để không đổi hình dạng save</summary>
+        public const string OFFLINE_S = "uy_thac_s", OFFLINE_DAI_S = "uy_thac_dai_s";
         /// <summary>Hồi sinh tại chỗ: lần đầu trong ngày, mỗi lần chết sau trong cùng ngày gấp đôi</summary>
         public static readonly double REVIVE_BASE = Bac(2);
         public static double ReviveCost(double deathsToday) => REVIVE_BASE * JsMath.Pow(2, Math.Max(0, deathsToday - 1));

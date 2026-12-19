@@ -7,7 +7,7 @@ using UnityEngine;
 namespace LacKiem.Runtime.UI
 {
     /// <summary>
-    /// Bảng tra tranh đồ và dược phẩm theo id tranh (thay artUrl của src/ui/art.ts). Tranh là PNG trong
+    /// Bảng tra tranh đồ, dược phẩm và hàng cửa hàng linh thạch theo id tranh (thay artUrl của src/ui/art.ts). Tranh là PNG trong
     /// Assets/Game/Art/Items/Resources/Items/, cắt bằng scripts/item-art.py: &lt;id&gt; 512 px cho thẻ, &lt;id&gt;_s 128 px cho ô.
     /// Nạp lần đầu khi cần rồi giữ trong cache (cả kết quả thiếu); thiếu tranh thì trả null, giao diện vẽ ô thường.
     /// </summary>
@@ -36,6 +36,31 @@ namespace LacKiem.Runtime.UI
             var row = Economy.POTS[k];
             return row != null && t >= 0 && t < row.Length ? Get(row[t].Art, small) : null;
         }
+
+        /// <summary>Tranh món hàng cửa hàng linh thạch theo id tranh (ItemLooks.GOODS_LOOKS, bìa mật tịch); id lạ trả null</summary>
+        public static Texture2D Goods(string id, bool small)
+        {
+            var d = ItemLooks.Goods(id);
+            return d != null ? Get(d.Art, small) : null;
+        }
+
+        /// <summary>
+        /// Trần cỡ texture trên bản web của tranh món hàng (Editor/BuildWeb.WebTextures đọc): món đang bày ở cửa hàng 256, tranh chưa
+        /// hiện cỡ lớn ở đâu (icon tiền, bìa mật tịch) 128; 0 là id này không phải tranh món hàng. Sau này bảng Mật Tịch hiện bìa cỡ lớn
+        /// thì nâng trần của bìa ở đây.
+        /// </summary>
+        public static int GoodsWebMax(string id)
+        {
+            if (ItemLooks.Goods(id) == null) return 0;
+            foreach (var s in Shops.ALL) if (Shops.Good(s, id) != null) return 256;
+            return 128;
+        }
+
+        /// <summary>Icon tiền cỡ 128 px cho dòng giá và số dư: linh thạch thường (linh_thach_s) và linh thạch khóa (linh_thach_khoa_s)</summary>
+        public static Texture2D LinhThach => Get("linh_thach", true);
+        public static Texture2D LinhThachKhoa => Get("linh_thach_khoa", true);
+        /// <summary>Icon tiền theo mã tiền của cửa hàng (ShopDef.Cur): "lsK" là linh thạch khóa, còn lại là linh thạch thường</summary>
+        public static Texture2D Coin(string cur) => cur == "lsK" ? LinhThachKhoa : LinhThach;
 
         static Texture2D glow;
 

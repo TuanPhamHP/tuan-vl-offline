@@ -464,6 +464,104 @@ namespace LacKiem.Runtime.UI
             return outer;
         }
 
+        /* =================== Món hàng cửa hàng linh thạch (Túi đồ, cửa hàng) =================== */
+
+        /// <summary>Dấu khóa do giao diện vẽ (vat-pham-linh-thach.md mục 2.4): ổ khóa nhỏ màu --q0 ở góc dưới trái ô, không nằm trong tranh</summary>
+        public static VisualElement Padlock(float size)
+        {
+            var bg = El(); Abs(bg, 2, null, null, 2); bg.style.width = bg.style.height = size;
+            bg.style.backgroundColor = Theme.Col(Theme.BG0, 0.8f); Radius(bg, 2);
+            var ic = new HudIcon("padlock"); Abs(ic, 0, 0, 0, 0); ic.Paint(Theme.QCol(0), Theme.Col(Theme.BG0));
+            bg.Add(ic);
+            return bg;
+        }
+
+        /// <summary>Ô món hàng trong Túi đồ: tranh 128 trong viền màu phẩm chất, tổng số đang có ở góc dưới phải, ổ khóa ở góc dưới trái khi có viên bị khóa</summary>
+        public static Button GoodsCell(Game g, string id, bool sel, Action click, float size = 64)
+        {
+            var look = ItemLooks.Goods(id); int q = look.Quality; string qh = Theme.QHex(q);
+            double free = g.GoodsHave(id, false), locked = g.GoodsHave(id, true);
+            var b = new Button(click) { text = "" };
+            b.style.width = size; b.style.height = size; NoMargin(b); b.style.marginRight = 4; b.style.marginBottom = 4; Pad(b, 0, 0);
+            b.style.backgroundColor = Theme.Mix(sel ? Theme.BG3 : Theme.BG2, qh, sel ? 0.22f : 0.12f);
+            Bd(b, sel ? Theme.Col(Theme.Cur.Ac) : Theme.QCol(q, 0.75f), sel ? 2 : 1); Radius(b, 3);
+            var tex = ItemArt.Goods(id, true);
+            if (tex != null) b.Add(Art(tex, 3));
+            else { var l = Lbl(look.Name, 9, qh); l.style.unityTextAlign = TextAnchor.MiddleCenter; Abs(l, 0, 0, 0, 0); b.Add(l); }
+            if (locked >= 1) b.Add(Padlock(Mathf.Max(11, size * 0.3f)));
+            var cnt = Lbl(Fmt.Num(free + locked), size >= 56 ? 12 : 10, Theme.TX1, true); Abs(cnt, null, null, 3, 1); b.Add(cnt);
+            return b;
+        }
+
+        /// <summary>
+        /// Món hàng đang có trong hành trang (đọc c.Mats theo Shops.GOODS, gộp số thường và số khóa), một dải ô như dải dược phẩm;
+        /// click(id) khi chạm một ô, sel là id đang chọn. Không có món nào thì trả null.
+        /// </summary>
+        public static VisualElement GoodsStrip(Game g, float size, string sel, Action<string> click)
+        {
+            VisualElement r = null;
+            foreach (var id in Shops.GOODS)
+            {
+                if (g.GoodsHave(id, false) < 1 && g.GoodsHave(id, true) < 1) continue;
+                if (r == null) r = Row(true);
+                string k = id;
+                r.Add(GoodsCell(g, id, sel == id, () => click?.Invoke(k), size));
+            }
+            return r;
+        }
+
+        /// <summary>
+        /// Thẻ món hàng (vat-pham-linh-thach.md mục 5, cùng khung với thẻ đồ và thẻ dược phẩm): tranh lớn có quầng màu phẩm chất, bảng
+        /// tên kèm nhãn phẩm chất (món "Thần binh màu" không hiện nhãn), dòng Loại khi tên hiển thị là tên hài, dòng công dụng lấy từ
+        /// dữ liệu cửa hàng, lời dẫn in nghiêng, "Đang có n, khóa m", rồi các nút.
+        /// </summary>
+        public static VisualElement GoodsCard(Game g, string id, float width, params VisualElement[] acts)
+        {
+            var d = ItemLooks.Goods(id); var tone = Theme.Cur; int q = d.Quality; string qh = Theme.QHex(q);
+            double free = g.GoodsHave(id, false), locked = g.GoodsHave(id, true);
+
+            var outer = El(); outer.style.width = width; outer.style.flexShrink = 0; Bd(outer, Theme.QCol(q, 0.14f), 3); Radius(outer, 5);
+            var box = El(); Bg(box, Theme.BG0, 0.97f); Bd(box, Theme.QCol(q, 0.6f)); Radius(box, 3); Pad(box, 11, 9);
+            outer.Add(box);
+            Corners(box, Theme.Col(tone.Ac, 0.85f));
+
+            // Tranh lớn
+            var tex = ItemArt.Goods(id, false) ?? ItemArt.Goods(id, true);
+            var art = El(); art.style.height = tex != null ? width * 0.62f * ArtScale : 54; art.style.marginLeft = art.style.marginRight = -4;
+            Bg(art, Theme.BG1); art.style.overflow = Overflow.Hidden; Radius(art, 2);
+            if (tex != null) { art.Add(Glow(Theme.QCol(q, 0.32f + tone.Aura * 0.2f), 0.9f)); art.Add(Art(tex, 6)); }
+            if (locked >= 1) art.Add(Padlock(16));
+            box.Add(art);
+
+            // Bảng tên
+            var plate = El(); plate.style.marginLeft = plate.style.marginRight = -4; Pad(plate, 6, 7);
+            plate.style.borderTopWidth = plate.style.borderBottomWidth = 1; plate.style.borderTopColor = plate.style.borderBottomColor = Theme.QCol(q, 0.55f);
+            plate.style.backgroundColor = Theme.QCol(q, 0.07f); plate.style.marginBottom = 7;
+            var nm = Lbl(d.Name.ToUpperInvariant(), 16, qh, true); nm.style.unityTextAlign = TextAnchor.MiddleCenter; nm.style.letterSpacing = 0.5f; plate.Add(nm);
+            if (!d.NoGrade) { var qn = Cap(Items.Q_NAME[Mathf.Clamp(q, 0, Items.Q_NAME.Length - 1)], qh, 10, 3); qn.style.marginTop = 2; plate.Add(qn); }
+            box.Add(plate);
+
+            if (d.Kind != d.Name) box.Add(Line("Loại", d.Kind));
+            // Công dụng: món dùng được màu xanh, món chờ hệ thống màu nhạt
+            var use = Lbl(Shops.UseLine(id, false), 13, Shops.Usable(id) || id == "loi_luan_hoi" ? Theme.AFF : Theme.TX3); use.style.marginTop = 2; box.Add(use);
+
+            if (!string.IsNullOrEmpty(d.Desc))
+            {
+                var lore = Lbl(d.Desc, 12, Theme.LORE); lore.style.unityFontStyleAndWeight = FontStyle.Italic; lore.style.marginTop = 7; box.Add(lore);
+            }
+
+            var foot = Lbl($"Đang có {Fmt.Num(free + locked)}, khóa {Fmt.Num(locked)}", 12, free + locked > 0 ? Theme.TX2 : Theme.TX4); foot.style.marginTop = 8;
+            box.Add(foot);
+
+            if (acts != null && acts.Length > 0)
+            {
+                VisualElement r = null;
+                foreach (var a in acts) if (a != null) { if (r == null) { r = Row(); r.style.marginTop = 9; r.style.marginLeft = r.style.marginRight = -3; } a.style.flexGrow = 1; a.style.flexBasis = 0; r.Add(a); }
+                if (r != null) box.Add(r);
+            }
+            return outer;
+        }
+
         /* =================== Hàm chữ cũ (Thương nhân, Thợ rèn, Dược sư) =================== */
 
         /// <summary>Túi tiền: tiền, linh thạch, tinh thiết</summary>

@@ -141,36 +141,57 @@ namespace LacKiem.Runtime
         /// Mô phỏng thật `sec` giây game với auto, không vẽ: mỗi khung chạy nhịp trong khoảng 40 ms rồi nhường cho trình duyệt, có bảng
         /// tiến độ và nút dừng. Đồng hồ giờ thật lùi về lúc rời đi để ngày theo GMT+7 qua đúng lúc. Auto tự tắt giữa chừng (chết liên
         /// tiếp) thì dừng ở đó. Xong thì dựng lại cảnh theo map đang đứng và hiện bảng tổng kết.
+        /// Từ 19/12/2026 chạy bù tiêu quỹ thời gian ủy thác (người chơi bấm "Dùng" viên Bạch Câu Hoàn trong Túi đồ để nạp quỹ): mỗi
+        /// nhịp gọi Game.SpendOffline, trả 0 (hết quỹ) thì dừng ở đó; khác 0 thì đó là hệ số kinh nghiệm của nhịp (1,5 trong quỹ của
+        /// Đại Bạch Câu Hoàn), đặt vào Game.XpMul rồi mới chạy nhịp. Quỹ bằng 0 thì không chạy bù, chỉ báo một dòng. Kết thúc kiểu nào cũng trả XpMul về 1. Auto chạy lúc game đang mở
+        /// thì vẫn miễn phí.
         /// </summary>
         System.Collections.IEnumerator CatchUp(double sec)
         {
             // Đang đứng trong thành thì auto chỉ chờ (không làm nhiệm vụ), chạy bù vô ích
             if (catching || G == null || (G.Town && !G.C.Bot.AutoQuest)) yield break;
+            double left = G.OfflineLeft();
+            if (left < 1)
+            {
+                const string none = "Chưa dùng Bạch Câu Hoàn nên auto không đánh thay lúc rời game. Mua ở Linh Phường rồi mở Túi đồ bấm Dùng.";
+                Hud.Line(none, "bad"); Hud.Toast(none);
+                yield break;
+            }
+            sec = Math.Min(sec, left);
             catching = true; catchStop = false;
-            var g = G; var b = B; double l0 = g.C.Lvl, money0 = g.C.Money; long total = (long)(sec / DT), i = 0; int rare = 0;
+            var g = G; var b = B; double l0 = g.C.Lvl, money0 = g.C.Money, usedDai = 0, usedPill = 0; long total = (long)(sec / DT), i = 0; int rare = 0; bool spent = false;
             b.ResetSession();
             g.C.Epoch = NowMs() - sec * 1000;
             Hud.CatchShow(() => catchStop = true);
             var sw = new System.Diagnostics.Stopwatch();
-            while (i < total && !catchStop && Running && b.On)
+            try
             {
-                sw.Restart();
-                while (i < total && sw.ElapsedMilliseconds < 40 && b.On)
+                while (i < total && !catchStop && Running && b.On && !spent)
                 {
-                    g.Tick(DT); b.Tick(DT);
-                    var ev = g.Events;
-                    for (int k = 0; k < ev.Count; k++) { var e = ev[k]; b.OnEvent(e); if (e is LootEvent le && le.Kind == "item" && le.Q >= 2) rare++; }
-                    ev.Clear(); i++;
+                    sw.Restart();
+                    while (i < total && sw.ElapsedMilliseconds < 40 && b.On)
+                    {
+                        double mul = g.SpendOffline(DT);
+                        if (mul == 0) { spent = true; break; }
+                        if (mul != g.XpMul) g.SetXpMul(mul);
+                        if (mul == Economy.OFFLINE_DAI_XP) usedDai += DT; else usedPill += DT;
+                        g.Tick(DT); b.Tick(DT);
+                        var ev = g.Events;
+                        for (int k = 0; k < ev.Count; k++) { var e = ev[k]; b.OnEvent(e); if (e is LootEvent le && le.Kind == "item" && le.Q >= 2) rare++; }
+                        ev.Clear(); i++;
+                    }
+                    Hud.CatchProgress((float)i / Math.Max(1, total), $"{Fmt.Dur(i * DT)} trên {Fmt.Dur(sec)}. Cấp {Fmt.Num(g.C.Lvl)}, hạ {Fmt.Num(b.Sess.Kills)} quái.");
+                    yield return null;
                 }
-                Hud.CatchProgress((float)i / Math.Max(1, total), $"{Fmt.Dur(i * DT)} trên {Fmt.Dur(sec)}. Cấp {Fmt.Num(g.C.Lvl)}, hạ {Fmt.Num(b.Sess.Kills)} quái.");
-                yield return null;
             }
+            finally { g.SetXpMul(1); }
             var s = b.Sess;
             g.C.Epoch = Math.Max(g.C.Epoch, NowMs());
             View.OnEvent(new MapEvent { Id = g.Map.Def.Id });
             acc = 0; lastFrameMs = NowMs(); catching = false;
             Save();
-            Hud.CatchDone($"Auto đã chạy {Fmt.Dur(i * DT)}" + (b.On ? "" : ", rồi tự tắt"), new[]
+            double leftNow = g.OfflineLeft(out double leftDai);
+            Hud.CatchDone($"Auto đã chạy {Fmt.Dur(i * DT)}" + (!b.On ? ", rồi tự tắt" : leftNow < 1 ? ", rồi hết thời gian ủy thác" : ""), new[]
             {
                 ("Cấp", l0 == g.C.Lvl ? Fmt.Num(l0) : $"{Fmt.Num(l0)} lên {Fmt.Num(g.C.Lvl)}"),
                 ("Kinh nghiệm", Fmt.Short(s.Xp)),
@@ -178,6 +199,8 @@ namespace LacKiem.Runtime
                 ("Quái đã hạ", Fmt.Num(s.Kills)),
                 ("Trọng thương", Fmt.Num(s.Deaths)),
                 ("Đồ hiếm trở lên", Fmt.Num(rare)),
+                ("Đã dùng", usedDai > 0 && usedPill > 0 ? $"Đại {Fmt.Dur(usedDai)}, thường {Fmt.Dur(usedPill)}" : usedDai > 0 ? $"Đại Bạch Câu Hoàn {Fmt.Dur(usedDai)}" : $"Bạch Câu Hoàn {Fmt.Dur(usedPill)}"),
+                ("Thời gian ủy thác còn", leftNow < 1 ? "hết" : leftDai >= 1 ? $"{Fmt.Dur(leftNow)} (Đại {Fmt.Dur(leftDai)})" : Fmt.Dur(leftNow)),
             });
         }
 

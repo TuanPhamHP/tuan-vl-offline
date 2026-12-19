@@ -1,0 +1,138 @@
+// Mua hàng ở cửa hàng linh thạch (Linh Phường, Thiên Khố; dữ liệu ở Data/Shops.cs), dùng món trong hành trang, và quỹ thời gian ủy thác.
+// Món mua về nằm trong c.Mats; hiện chỉ hai món đan ủy thác dùng được (UseGoods) và Lõi Luân Hồi (trùng sinh). Không rơi từ quái,
+// auto không dùng. Không đổi cấu trúc Char: c.Mats vốn là bảng khóa tự do.
+using System;
+using System.Collections.Generic;
+using LacKiem.Core;
+using LacKiem.Data;
+
+namespace LacKiem.Sim
+{
+    public partial class Game
+    {
+        /// <summary>Số dư tiền của cửa hàng (linh thạch khóa hoặc linh thạch thường); cửa hàng lạ trả 0</summary>
+        public double ShopBalance(string shop)
+        {
+            var s = Shops.Of(shop); return s == null ? 0 : s.Cur == "lsK" ? C.LsK : C.LsT;
+        }
+
+        /// <summary>Số món đang có trong hành trang: locked là phần bị khóa (mua ở Linh Phường), không thì phần tự do</summary>
+        public double GoodsHave(string id, bool locked) => id == null || C.Mats == null ? 0 : C.Mats[Shops.MatKey(id, locked)];
+
+        /// <summary>
+        /// Vì sao chưa mua được giỏ hàng này; null là mua được. Mỗi dòng là id món và số lượng (số nguyên từ 1 tới Shops.BUY_MAX).
+        /// Món chưa định giá, món không bày ở cửa hàng, số lượng sai hay thiếu tiền đều chặn cả giỏ.
+        /// </summary>
+        public string BuyGoodsWhy(string shop, IList<KeyValuePair<string, double>> lines) => CartCost(shop, lines, out _);
+
+        string CartCost(string shop, IList<KeyValuePair<string, double>> lines, out double cost)
+        {
+            cost = 0;
+            var s = Shops.Of(shop); if (s == null) return "Không có cửa hàng này.";
+            if (lines == null || lines.Count == 0) return "Chưa chọn món nào.";
+            foreach (var ln in lines)
+            {
+                var d = Shops.Good(s, ln.Key); var look = ItemLooks.Goods(ln.Key); double n = ln.Value;
+                if (d == null || look == null) return "Cửa hàng không bày món này.";
+                if (d.Price == null) return look.Name + " chưa bán.";
+                if (double.IsNaN(n) || n < 1 || n > Shops.BUY_MAX || n != Math.Floor(n)) return "Số lượng không hợp lệ.";
+                cost += n * d.Price.Value;
+            }
+            double have = s.Cur == "lsK" ? C.LsK : C.LsT;
+            return cost > have ? "Không đủ " + s.CurName + ": cần " + Js.Num(cost) + ", đang có " + Js.Num(have) + "." : null;
+        }
+
+        /// <summary>Mua n món id ở cửa hàng shop; true là đã trừ tiền và cất vào c.Mats (món của Linh Phường cất ở khóa có tiền tố k_)</summary>
+        public bool BuyGoods(string shop, string id, double n) => BuyGoods(shop, new[] { new KeyValuePair<string, double>(id, n) });
+
+        /// <summary>Mua cả giỏ một lượt: kiểm mọi dòng và tổng tiền trước, không đủ điều kiện thì không mua dòng nào</summary>
+        public bool BuyGoods(string shop, IList<KeyValuePair<string, double>> lines)
+        {
+            if (CartCost(shop, lines, out double cost) != null) return false;
+            var c = C; var s = Shops.Of(shop);
+            if (c.Mats == null) c.Mats = new JsMap<double>();
+            if (s.Cur == "lsK") c.LsK -= cost; else c.LsT -= cost;
+            string what = "";
+            foreach (var ln in lines)
+            {
+                string key = Shops.MatKey(ln.Key, s.Locks); c.Mats[key] = c.Mats[key] + ln.Value;
+                what += (what.Length > 0 ? ", " : "") + Js.Num(ln.Value) + " " + ItemLooks.Goods(ln.Key).Name;
+            }
+            Log("Mua ở " + s.Name + ": " + what + ", hết " + Js.Num(cost) + " " + s.CurName + (s.Locks ? " (món mua ra bị khóa)." : "."), "good");
+            Rev++; return true;
+        }
+
+        /* ---------------- Dùng món trong hành trang ---------------- */
+
+        /// <summary>Vì sao chưa dùng được món này; null là dùng được. Hiện chỉ hai món đan ủy thác dùng được bằng tay</summary>
+        public string UseGoodsWhy(string id)
+        {
+            var look = id == null ? null : ItemLooks.GOODS_LOOKS[id];
+            if (look == null) return "Không có món này.";
+            if (GoodsHave(id, true) < 1 && GoodsHave(id, false) < 1) return "Không có " + look.Name + " trong hành trang.";
+            if (!Shops.Usable(id)) return id == "loi_luan_hoi" ? look.Name + " tự dùng khi trùng sinh." : look.Name + " chưa có công dụng, sẽ mở ở bản sau.";
+            return null;
+        }
+
+        /// <summary>
+        /// Dùng một món trong hành trang (nút "Dùng" ở Túi đồ): trừ một viên, viên bị khóa (k_) trước viên thường. Bạch Câu Hoàn cộng
+        /// OFFLINE_PILL_SECONDS giây vào quỹ thời gian ủy thác, Đại Bạch Câu Hoàn cộng vào quỹ riêng có hệ số kinh nghiệm. Món chưa có
+        /// công dụng hoặc không có trong hành trang thì trả false (lý do ở UseGoodsWhy).
+        /// </summary>
+        public bool UseGoods(string id)
+        {
+            if (UseGoodsWhy(id) != null) return false;
+            var m = C.Mats; string lk = Shops.MatKey(id, true), fk = Shops.MatKey(id, false);
+            if (m[lk] >= 1) m[lk] = m[lk] - 1; else m[fk] = m[fk] - 1;
+            string pool = id == Economy.PILL_DAI ? Economy.OFFLINE_DAI_S : Economy.OFFLINE_S;
+            m[pool] = Math.Max(0, m[pool]) + Economy.OFFLINE_PILL_SECONDS;
+            Log("Đã dùng " + ItemLooks.GOODS_LOOKS[id].Name + ": cộng " + Js.Num(Economy.OFFLINE_PILL_SECONDS / 3600) + " giờ ủy thác"
+                + (id == Economy.PILL_DAI ? ", kinh nghiệm nhân " + Js.Num(Economy.OFFLINE_DAI_XP).Replace('.', ',') + "." : "."), "good");
+            Rev++; return true;
+        }
+
+        /* ---------------- Quỹ thời gian ủy thác: giờ treo máy lúc rời game ---------------- */
+        // Hai quỹ giây nằm ở c.Mats (Economy.OFFLINE_S, OFFLINE_DAI_S), nên không đổi hình dạng save. Viên đan chưa dùng không tính vào
+        // quỹ: người chơi phải bấm "Dùng" (UseGoods) thì quỹ mới tăng.
+
+        /// <summary>
+        /// Hệ số kinh nghiệm tạm thời, nhân vào mọi kinh nghiệm nhận trong GainXp. Mặc định 1; Runtime đặt theo SpendOffline trong lúc
+        /// chạy bù rồi trả về 1. Không ghi vào save; sim và auto không đụng tới.
+        /// </summary>
+        public double XpMul { get; private set; } = 1;
+        public void SetXpMul(double k) { XpMul = k > 0 && !double.IsNaN(k) && !double.IsInfinity(k) ? k : 1; }
+
+        /// <summary>Tổng số giây treo máy còn lại trong hai quỹ (viên đan chưa dùng không tính)</summary>
+        public double OfflineLeft() => OfflineLeft(out _);
+
+        /// <summary>Như OfflineLeft(), kèm dai là phần quỹ của Đại Bạch Câu Hoàn (kinh nghiệm nhân OFFLINE_DAI_XP) trong tổng đó</summary>
+        public double OfflineLeft(out double dai)
+        {
+            var m = C.Mats; dai = 0; if (m == null) return 0;
+            dai = Math.Max(0, m[Economy.OFFLINE_DAI_S]);
+            return dai + Math.Max(0, m[Economy.OFFLINE_S]);
+        }
+
+        /// <summary>
+        /// Tiêu dt giây treo máy và trả hệ số kinh nghiệm của khoảng đó: OFFLINE_DAI_XP khi lấy từ quỹ của Đại Bạch Câu Hoàn, 1 khi lấy
+        /// từ quỹ thường, 0 khi cả hai quỹ đã hết (không trừ gì, kể cả khi còn viên đan chưa dùng). Trừ quỹ của Đại trước.
+        /// Runtime gọi mỗi nhịp khi chạy bù, nên không cấp phát.
+        /// </summary>
+        public double SpendOffline(double dt)
+        {
+            var m = C.Mats; if (m == null || !(dt > 0)) return 0;
+            if (TakeOffline(m, Economy.OFFLINE_DAI_S, dt)) return Economy.OFFLINE_DAI_XP;
+            if (TakeOffline(m, Economy.OFFLINE_S, dt)) return 1;
+            return 0;
+        }
+
+        /// <summary>Trừ dt giây ở quỹ `pool`; false là quỹ này đã hết</summary>
+        static bool TakeOffline(JsMap<double> m, string pool, double dt)
+        {
+            double s = m[pool]; if (!(s > 0)) return false;
+            // Phần dư dưới một phần triệu giây là sai số cộng dồn của số thực, coi như hết
+            double r = s - dt; m[pool] = r > 1e-6 ? r : 0;
+            return true;
+        }
+    }
+}
