@@ -56,7 +56,7 @@ Kiếm, nội công, đánh xa. 20 chiêu: 15 chủ động, 5 bị động (l�
 | 12 | Võ Đang Kiếm Kinh | | bị động | buff | Tâm pháp nhập môn: tăng nội lực tối đa, hồi nội lực |
 | 15 | Triền Mộng Kiếm Ý | Mộc | blast | control | Vòng trói từ trên trời giáng xuống quấn chân mục tiêu và quái quanh nó, tốc chạy giảm mạnh; chiêu xuất nhanh, niệm 0,8 giây (chủ dự án đổi 19/12/2026) |
 | 20 | Vô Ngã Tâm Pháp | | buff | defense | Dồn nội khí thành tấm chắn: sát thương nhận vào trừ vào nội lực trước |
-| 25 | Thái Thanh Kiếm Khí | Kim | strike | aoe, control | Một luồng kiếm khí quét hình quạt, làm chậm |
+| 25 | Thái Thanh Kiếm Khí | Kim | bolt | aoe, control | Ném hai đường kiếm khí vòng cung nằm ngang, chém xuyên mọi kẻ địch trên đường bay 7 ô; choáng 2 giây, đẩy lùi 5 ô (chủ dự án đổi 19/12/2026) |
 | 25 | Thái Hư Chân Khí | | bị động | buff, defense | Nội lực tối đa tăng mạnh, Khí Hải cho nhiều nội lực hơn, khiên Vô Ngã chặn nhiều hơn |
 | 30 | Lạc Sương Kiếm Ý | Thủy | blast | control | Vòng trói từ trên trời giáng xuống khóa tay quái trong vùng: ra đòn thưa hẳn; chiêu xuất nhanh, niệm 0,8 giây (chủ dự án đổi 19/12/2026) |
 | 35 | Chính Lưỡng Nghi Kiếm Pháp | | bị động | buff | Tăng nội công và tốc độ thi triển |
@@ -75,11 +75,11 @@ Kiếm, nội công, đánh xa. 20 chiêu: 15 chủ động, 5 bị động (l�
 | Chiêu | Nội lực | Hồi chiêu | Thi triển | Tầm, bán kính | Sát thương, hiệu ứng | Yếu Quyết |
 |---|---|---|---|---|---|---|
 | Võ Đang Kiếm Pháp | 0 | 0 | theo tốc đánh | tầm 6 | 90% → 165% | Nội công cơ bản +8% |
-| Tích Dương Kiếm Khí | 18 → 45 | 4 → 3 | 0,8 | tầm 7, xuyên cả hàng | 150% → 300% | Thi triển nhanh hơn 25% |
+| Tích Dương Kiếm Khí | 18 → 45 | 4 → 3 | 2,4 giây, phát ở 2 giây | tầm tung 7, kiếm bay 14 ô (gấp đôi tầm tung, chủ dự án đổi 19/12/2026), xuyên cả hàng | 150% → 300% | Thi triển nhanh hơn 25% |
 | Võ Đang Kiếm Kinh | | | | | Nội lực tối đa +3% → +15%; hồi nội lực +0,3 → +1,5 mỗi giây | Nội lực dưới 30% thì hồi nội lực gấp đôi |
 | Triền Mộng Kiếm Ý | 20 → 50 | 15 → 12 | 1 giây, phát ở 0,8 giây | tầm 7; bán kính 2 | 80% → 160%; tốc chạy giảm 50% → 70% trong 8 giây | Thời gian +60%, nội lực −40% |
 | Vô Ngã Tâm Pháp | 30 → 60 | 30 → 20 | 1,0 | | 60 → 180 giây: sát thương nhận vào trừ vào nội lực trước, 1 nội lực chặn 3 → 5 sát thương; nội lực dưới 10% thì khiên tắt | Khi khiên bật: mỗi nội lực chặn thêm 1 sát thương, thời gian hiệu ứng xấu trên mình giảm 30%; thi triển nhanh hơn 60% |
-| Thái Thanh Kiếm Khí | 25 → 60 | 15 → 10 | 0,6 | quạt 90°, tầm 5 | 180% → 360%; chậm 30% trong 3 giây | Hồi chiêu −5 giây |
+| Thái Thanh Kiếm Khí | 25 → 60 | 15 → 10 | 0,5 giây, phát ở 0,4 giây | tầm 7, bay 7 ô, rộng 1,5 ô mỗi bên | 2 đường, mỗi đường 90% → 180%; choáng 2 giây; đường sau đẩy lùi 5 ô (boss không choáng, không bị đẩy) | Hồi chiêu −5 giây |
 | Thái Hư Chân Khí | | | | | Nội lực tối đa +10% → +50%; mỗi điểm Khí Hải cho thêm 1 → 3 nội lực; khiên Vô Ngã mỗi nội lực chặn thêm 0,2 → 1 sát thương | Khi khiên Vô Ngã chặn đòn, 10% sát thương chặn được hoàn lại thành nội lực |
 | Lạc Sương Kiếm Ý | 20 → 50 | 15 → 12 | 1 giây, phát ở 0,8 giây | tầm 7; bán kính 2,5 | 100% → 200%; tốc ra đòn của quái giảm 30% → 50% trong 8 giây | Thời gian +60%, nội lực −40% |
 | Chính Lưỡng Nghi Kiếm Pháp | | | | | Nội công +3% → +15%; +20 → +200 điểm tốc độ xuất chiêu | Nội công thêm 5% |
