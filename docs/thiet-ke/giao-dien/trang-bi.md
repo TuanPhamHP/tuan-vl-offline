@@ -20,6 +20,7 @@ Mockup (HTML của bản web, chỉ để tham khảo hình; sang Unity chép v�
 | 18/12 | Tranh đồ vẫn cắt bằng `scripts/item-art.py`, đổi đầu ra thành PNG trong `Assets/Game/Art/Items/` (mục 4). |
 | 16/12 | Quy tắc tên mới: **không quá 4 chữ**, vui, có nghĩa, không tục, không đặt kiểu mô tả (mục 5.1). Ba tên 5 chữ đã duyệt trước đó giữ nguyên. |
 | 16/12 | Bảng hỏi vòng 2: duyệt cả 57 dòng còn lại. Đồ lớp nền đã có tên riêng và lời dẫn ở đủ 7 bậc cho 8 loại vũ khí đang rơi và 5 ô. |
+| 19/12 | **Áo và quần tách hai ô** (thêm ô `pants`); bao tay là vũ khí Trảo (`claw`). Đủ tranh lớp nền bậc 1–7 (92 tranh mới), phong cách 3 dải, họa tiết thú theo bậc, sáng cường hóa theo mốc, hình trên nhân vật, đồ rơi: xem [tranh-trang-bi.md](tranh-trang-bi.md). |
 
 ## 2. Màn trang bị
 
@@ -128,7 +129,7 @@ Tranh gốc (WebP 1024 px, nền trong suốt) trong `assets/example/items/` c�
 
 Không còn điểm chờ chốt về tên đồ lớp nền. Bảng hỏi hai vòng ngày 16/12/2026 (https://claude.ai/artifact/2bJ6HuRDsyR34UuQCXZxMr, chỉ chủ dự án mở được; kho `looks`, `general` là vòng 1, `looks2`, `general2` là vòng 2) đã chốt 7 bậc tranh và tên, giọng, quy tắc tên 4 chữ, và duyệt đủ tên cho 87 khóa. Các dòng vòng 1 được dời sang 7 bậc theo map: vũ khí phái đầu tiên ở bậc 2 (dùng chung cho bậc 1 vì đồ phái dưới cấp 10 hiếm gặp), các món nói về Hắc Phong Lĩnh ở bậc 2, Cổ Mộ Hoang ở bậc 3, Hàn Băng Cốc ở bậc 4, đồ linh quang ở bậc 7. "Ngọc REAL" chủ dự án đặt ở vòng 1 được đổi thành "Ngọc Thật Đấy" vì quy tắc không chữ tiếng Anh.
 
-Việc còn lại là vẽ 78 tranh cho bậc 2 đến 7 kèm hình trên nhân vật của từng món (mục 4), và đặt tên cho Trảo, Ổ Cổ, Châm Từ Trường khi giai đoạn C có phái rơi ra.
+Đã vẽ đủ tranh bậc 1 đến 7 ngày 19/12/2026, gồm cả ô quần mới và Trảo; mô tả hình trên nhân vật ở [tranh-trang-bi.md](tranh-trang-bi.md). Tên quần và Trảo đang chờ duyệt (mục 9 của file đó). Ổ Cổ, Châm Từ Trường đặt tên và vẽ khi giai đoạn C có phái rơi ra.
 
 Chưa chốt khi sang Unity (18/12/2026):
 
