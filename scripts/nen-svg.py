@@ -2,6 +2,7 @@
 #
 #   python3 -I scripts/nen-svg.py            # sinh SVG và PNG (cần /usr/bin/google-chrome)
 #   python3 -I scripts/nen-svg.py --svg      # chỉ sinh SVG
+#   python3 -I scripts/nen-svg.py cat bun    # chỉ sinh các tranh nêu tên (thêm --svg được)
 #
 # SVG: Assets/Game/Art/Ground/Svg~/<tên>.svg (thư mục có dấu ~ nên Unity bỏ qua, không vào build).
 # PNG: Assets/Game/Art/Ground/Resources/Ground/ve_<tên>.png, cạnh SIZE px; GroundTable tra theo tên "ve_<tên>".
@@ -203,17 +204,17 @@ def slabs(t, rowh, wmin, wmax, gap, cols, crack_col):
 ''' ---------- Bảng tranh ---------- '''
 
 
-def leaves_up(t, n, tones, lmin, lmax, wmin, wmax, spread=0.3):
+def leaves_up(t, n, tones, lmin, lmax, wmin, wmax, spread=0.3, lean=0.0):
     """
     Thảm lá cỏ nhìn nghiêng kiểu tranh isometric: mỗi lá là một hình đặc nhọn đầu, có viền tối mảnh nên nét căng khi thu nhỏ.
     Tranh dán lên mặt đất theo tọa độ sim (u = x, v = y), nên hướng "lên trên màn hình" là hướng (−1, +1) của SVG; lá chĩa quanh
     hướng đó, và vẽ dài, mảnh vì phép chiếu 2:1 nén chiều đứng còn một nửa (góc xòe trên màn hình cũng rộng gấp đôi góc vẽ). Vẽ theo thứ tự từ xa tới gần (x − y tăng dần) để lá
-    gần đè lên gốc lá xa.
+    gần đè lên gốc lá xa. lean khác 0 thì mọi lá cùng uốn về một phía (cỏ rạp theo gió).
     """
     up = math.atan2(1, -1)
     items = []
     for _ in range(n):
-        x, y = t.xy(); a = up + t.rnd(-spread, spread); L = t.rnd(lmin, lmax); w = t.rnd(wmin, wmax); bend = t.rnd(-0.28, 0.28) * L
+        x, y = t.xy(); a = up + t.rnd(-spread, spread); L = t.rnd(lmin, lmax); w = t.rnd(wmin, wmax); bend = (t.rnd(-0.28, 0.28) + lean) * L
         items.append((x - y, x, y, a, L, w, bend, t.pick(tones)))
     items.sort(key=lambda it: it[0])
     for _, x, y, a, L, w, bend, c in items:
@@ -311,7 +312,144 @@ def tuyet():
     t.grain(0.04); return t
 
 
-TILES = [co_a, co_b, duong, datkho, dat, soi, reu, dacuoi, dalat, tuyet]
+''' ---------- Tranh của các bộ hình map ngoài đợt thế giới mở rộng (MapDef.Skin, 19/12/2026) ---------- '''
+
+
+def ripples(t, n, col, hi, lmin, lmax, amp, w, ang=0.0, op=0.55):
+    # Gợn cát, vệt gió: nét lượn sóng ngắn cùng chạy theo một hướng (ang, radian), nét tối kèm nét sáng lệch một chút
+    for _ in range(n):
+        x, y = t.xy(); L = t.rnd(lmin, lmax); a = ang + t.rnd(-0.12, 0.12); k = t.rng.randint(2, 4); ph = t.rnd(0, math.tau); A = amp * t.rnd(0.6, 1.2)
+        ca, sa = math.cos(a), math.sin(a); pts = []
+        for i in range(k * 6 + 1):
+            u = i / (k * 6); d = (u - 0.5) * L; o = math.sin(u * k * math.pi + ph) * A * math.sin(u * math.pi)
+            pts.append((x + ca * d - sa * o, y + sa * d + ca * o))
+        d = 'M' + 'L'.join(f'{f(px)} {f(py)}' for px, py in pts); ww = w * t.rnd(0.7, 1.3)
+        if hi:
+            t.add(f'<path d="{d}" transform="translate({f(-sa * ww * 1.1)} {f(ca * ww * 1.1)})" stroke="{hi}" stroke-width="{f(ww)}" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="{f(op)}"/>')
+        t.add(f'<path d="{d}" stroke="{col}" stroke-width="{f(ww)}" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="{f(op)}"/>')
+
+
+def shells(t, n, cols, r):
+    # Vỏ sò hình quạt: năm múi xòe từ một gốc, viền sẫm mảnh, bóng lệch dưới phải
+    for _ in range(n):
+        x, y = t.xy(); a0 = t.rnd(0, 360); c = t.pick(cols); R = r * t.rnd(0.75, 1.3); pts = []
+        for i in range(7):
+            a = math.radians(-60 + i * 20); rr = R * (1.0 if i % 2 == 0 else 0.9)
+            pts.append((math.sin(a) * rr, -math.cos(a) * rr))
+        d = 'M0 ' + f(R * 0.25) + 'L' + 'L'.join(f'{f(px)} {f(py)}' for px, py in pts) + 'Z'
+        ribs = ''.join(f'<path d="M0 {f(R * 0.2)}L{f(px * 0.92)} {f(py * 0.92)}" stroke="{shade(c, -0.28)}" stroke-width="0.9"/>' for px, py in pts[1:-1])
+        t.add(f'<g transform="translate({f(x)} {f(y)}) rotate({f(a0)})"><path d="{d}" transform="translate(1.5 2.2)" fill="#000" opacity="0.28"/>'
+              f'<path d="{d}" fill="{c}" stroke="{shade(c, -0.35)}" stroke-width="1.1" stroke-linejoin="round"/>{ribs}</g>')
+
+
+def cat():
+    # Bãi cát Đông Hải: cát vàng nhạt, gợn sóng cát chạy cùng hướng, vỏ sò, sỏi trắng lác đác
+    t = Tile('cat', '#e9d6a4')
+    t.blotch('#f6e9c2', 0.004, 3, 2.4, -1.0, 0.65); t.blotch('#d3ba84', 0.006, 3, 2.6, -1.2, 0.45)
+    ripples(t, 230, '#c7ab74', '#fbf1d2', 90, 240, 7, 3.2, 0.5)
+    speckles(t, 1100, [('#b89c68', 2), ('#fff8e0', 2), ('#a88a5c', 1)], 0.8, 1.7, 0.55)
+    pebbles(t, 46, [('#f0ece0', 2), ('#cfc4ae', 2), ('#b6a58c', 1)], 3, 7, 0.4, 0.25)
+    shells(t, 30, [('#fff4e4', 3), ('#f6cdb8', 2), ('#e8b8a8', 1), ('#f4e0a8', 1)], 8)
+    t.grain(0.05); return t
+
+
+def hoangtho():
+    # Đất hoàng thổ biên ải: vàng đất tươi, nứt chân chim, cỏ khô lác đác, sỏi
+    t = Tile('hoangtho', '#dcb665')
+    t.blotch('#edd08a', 0.004, 3, 2.4, -1.0, 0.6); t.blotch('#bd9648', 0.006, 3, 2.6, -1.2, 0.45)
+    cracks(t, 60, '#9a7434', 1.5, 2.6, (3, 6), (12, 26), '#f6e2a6')
+    speckles(t, 700, [('#a07c38', 1), ('#f4dc9c', 1)], 0.8, 1.7, 0.5)
+    pebbles(t, 60, [('#c9a45c', 2), ('#a98646', 1), ('#e2c888', 1)], 3, 7, 0.3, 0.3)
+    tufts(t, 46, [('#a8913c', 2), ('#cdb85a', 2), ('#e0cf7c', 1)], 12, 24, 2.4)
+    t.grain(0.06); return t
+
+
+def co_thao():
+    # Cỏ non dài rạp theo gió (thảo nguyên; cũng là cỏ xuân ở thôn): cùng cách vẽ co_a nhưng lá dài, sáng, mọi lá uốn về một phía
+    t = Tile('co_thao', '#7ea83c')
+    t.blotch('#5f8a2c', 0.012, 2, 2.6, -1.3, 0.45); t.blotch('#b4d060', 0.009, 2, 2.4, -1.2, 0.45)
+    # vệt gió: nhiễu kéo dài theo một chiều
+    t.blotch('#d6e07a', '0.002 0.012', 2, 2.8, -1.45, 0.4)
+    tones = [('#5c8a2c', 2), ('#6f9c34', 4), ('#82ae3e', 5), ('#96be4a', 5), ('#aacb58', 3.5), ('#c0d66a', 2), ('#d8dc80', 1)]
+    leaves_up(t, 8200, tones, 52, 92, 5, 8, 0.16, 0.2)
+    flowers(t, 12, '#fff6d8', '#f0c040', 3.2); flowers(t, 8, '#f4d0e8', '#e8a030', 3)
+    return t
+
+
+def bun():
+    # Bùn rêu đầm lầy: thảm rêu xanh ẩm, mảng bùn nâu, vũng nước nhỏ loang loáng, cỏ lác
+    t = Tile('bun', '#557238')
+    t.blotch('#7fa046', 0.005, 3, 2.4, -1.0, 0.6); t.blotch('#3d5628', 0.007, 3, 2.6, -1.15, 0.5); t.blotch('#6a5636', 0.006, 2, 3.0, -1.6, 0.55)
+    # đám rêu: cụm chấm tròn sáng dần
+    for _ in range(230):
+        x, y = t.xy(); c = t.pick([('#6f9440', 3), ('#86a84c', 3), ('#9cba5a', 2), ('#4c6c30', 2)]); R = t.rnd(9, 22)
+        for _ in range(t.rng.randint(5, 9)):
+            a = t.rnd(0, math.tau); d = t.rnd(0, R); r = t.rnd(3.5, 7.5)
+            t.add(f'<circle cx="{f(x + math.cos(a) * d)}" cy="{f(y + math.sin(a) * d)}" r="{f(r)}" fill="{c}" stroke="{shade(c, -0.25)}" stroke-width="0.8"/>')
+            t.add(f'<circle cx="{f(x + math.cos(a) * d - r * 0.3)}" cy="{f(y + math.sin(a) * d - r * 0.3)}" r="{f(r * 0.4)}" fill="{shade(c, 0.3)}" opacity="0.7"/>')
+    # vũng nước nhỏ: viền bùn sẫm, mặt nước xanh ngọc, vệt sáng
+    for _ in range(14):
+        x, y = t.xy(); a = t.rnd(0, 180); n = 9; rr = t.rnd(22, 44); pts = []
+        for i in range(n):
+            an = i * math.tau / n; k = t.rnd(0.7, 1.15)
+            pts.append((math.cos(an) * rr * k, math.sin(an) * rr * 0.62 * k))
+        # đường cong khép kín qua trung điểm các cạnh (mép vũng tròn mềm, không đều)
+        mid = [((pts[i][0] + pts[(i + 1) % n][0]) / 2, (pts[i][1] + pts[(i + 1) % n][1]) / 2) for i in range(n)]
+        d = f'M{f(mid[-1][0])} {f(mid[-1][1])}' + ''.join(f'Q{f(pts[i][0])} {f(pts[i][1])} {f(mid[i][0])} {f(mid[i][1])}' for i in range(n)) + 'Z'
+        t.add(f'<g transform="translate({f(x)} {f(y)}) rotate({f(a)})"><path d="{d}" fill="#4a4026" opacity="0.55" transform="scale(1.12)"/>'
+              f'<path d="{d}" fill="#5c9e8c"/><path d="{d}" fill="#4a8a80" transform="translate(2 2.5) scale(0.78)"/>'
+              f'<ellipse cx="{f(-rr * 0.3)}" cy="{f(-rr * 0.2)}" rx="{f(rr * 0.26)}" ry="{f(rr * 0.07)}" fill="#e0f6ea" opacity="0.6"/></g>')
+    tufts(t, 150, [('#3f5e26', 2), ('#6a8e38', 3), ('#8eb04a', 2), ('#b0c860', 1)], 12, 26, 2.6)
+    speckles(t, 400, [('#3a2e1c', 1), ('#a8c060', 1)], 0.8, 1.8, 0.5)
+    t.grain(0.05); return t
+
+
+def daxam():
+    # Nền đá xám xanh của quỷ thành: đá tấm cũ lát lệch, nứt vỡ, mạch đá mọc rêu, vụn đá
+    t = Tile('daxam', '#4a5460')
+    slabs(t, 128, 120, 250, 8, [('#93a0b0', 3), ('#a4b0be', 3), ('#8492a2', 2), ('#b2bcc8', 1.5), ('#7a8898', 1.5)], '#48525e')
+    cracks(t, 46, '#3e4854', 1.6, 3.0, (5, 10), (18, 36), '#c6d0da')
+    pebbles(t, 110, [('#8a96a6', 2), ('#a8b4c0', 2), ('#6c7888', 1)], 3, 8, 0.3, 0.4)
+    t.blotch('#5c7a5a', 0.008, 2, 3.0, -1.7, 0.4); t.blotch('#2e3844', 0.005, 3, 2.2, -1.2, 0.22)
+    t.grain(0.06); return t
+
+
+def luong():
+    # Luống đất mới cày ở ruộng ven thôn: các luống chạy song song (chu kỳ chia hết S nên liền mép), sườn sáng sườn tối, mạ non mọc theo hàng
+    t = Tile('luong', '#8f6b42')
+    t.blotch('#a8845a', 0.005, 3, 2.4, -1.0, 0.5); t.blotch('#6c4e30', 0.007, 3, 2.6, -1.2, 0.4)
+    P = 64
+    for i in range(S // P):
+        y0 = i * P; k1, k2 = t.rng.randint(2, 4), t.rng.randint(5, 8); p1, p2 = t.rnd(0, math.tau), t.rnd(0, math.tau)
+
+        def wave(off, amp=1.0):
+            return [(x, y0 + off + amp * (math.sin(x / S * math.tau * k1 + p1) * 3.2 + math.sin(x / S * math.tau * k2 + p2) * 1.6)) for x in range(-S, 2 * S + 1, 32)]
+
+        def band(o0, o1, col, op):
+            a, b = wave(o0), wave(o1)
+            d = 'M' + 'L'.join(f'{f(px)} {f(py)}' for px, py in a) + 'L' + 'L'.join(f'{f(px)} {f(py)}' for px, py in reversed(b)) + 'Z'
+            t.layers.append(f'<path d="{d}" fill="{col}" opacity="{f(op)}"/>')
+
+        band(4, 18, '#5a3f26', 0.75)     # rãnh tối
+        band(18, 30, '#735434', 0.6)     # sườn khuất nắng
+        band(34, 54, '#b08c5e', 0.6)     # lưng luống đón nắng
+        band(40, 47, '#c8a674', 0.6)
+    # rãnh ở mép trên và dưới ô tranh cũng liền vì luống lặp theo chu kỳ P; mạ non theo hàng trên lưng luống
+    for i in range(S // P):
+        x = t.rnd(0, 40)
+        while x < S:
+            y = i * P + 44 + t.rnd(-3, 3); c = t.pick([('#6fa83a', 3), ('#8cc04a', 3), ('#a8d060', 1)]); L = t.rnd(9, 15)
+            for a in (-0.9, -0.25, 0.4, 1.0):
+                aa = math.atan2(1, -1) + a + t.rnd(-0.15, 0.15)
+                t.add(f'<path d="M{f(x)} {f(y)}L{f(x + math.cos(aa) * L)} {f(y + math.sin(aa) * L)}" stroke="{c}" stroke-width="3" stroke-linecap="round"/>')
+            t.add(f'<circle cx="{f(x)}" cy="{f(y)}" r="2.6" fill="{shade(c, -0.35)}"/>')
+            x += t.rnd(34, 52)
+    pebbles(t, 110, [('#7a5a3a', 2), ('#a07c54', 2), ('#5e452c', 1)], 3, 7, 0.22, 0.4)
+    speckles(t, 700, [('#4e3822', 1), ('#b8966a', 1)], 0.8, 1.8, 0.5)
+    t.grain(0.06); return t
+
+
+TILES = [co_a, co_b, duong, datkho, dat, soi, reu, dacuoi, dalat, tuyet, cat, hoangtho, co_thao, bun, daxam, luong]
 
 
 ''' ---------- Rasterize bằng Chrome ---------- '''
@@ -371,7 +509,14 @@ def raster(svgs):
 def main():
     os.makedirs(SVG_DIR, exist_ok=True)
     svgs = {}
+    # tham số không có dấu -- là tên tranh cần sinh (bỏ trống là sinh hết); rasterize bằng Chrome khá nặng nên chỉ chạy tranh vừa sửa
+    only = [a for a in sys.argv[1:] if not a.startswith('--')]
+    la = [a for a in only if a not in [fn.__name__ for fn in TILES]]
+    if la:
+        raise SystemExit('Không có tranh: ' + ', '.join(la))
     for fn in TILES:
+        if only and fn.__name__ not in only:
+            continue
         t = fn(); svgs[t.name] = t.svg()
         with open(os.path.join(SVG_DIR, t.name + '.svg'), 'w', encoding='utf-8') as fo:
             fo.write(svgs[t.name])
