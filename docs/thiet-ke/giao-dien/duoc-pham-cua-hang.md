@@ -81,5 +81,5 @@ Chủ dự án chốt đổi cả tên dược phẩm sang kiểu hài hước n
 
 ## 8. Chưa chốt
 
-1. Vật phẩm tiêu hao khác (vé thần hành, bùa kinh nghiệm, đá cường hóa): đề xuất theo cùng hệ thống, mỗi loại một họ vật chứa, phẩm cấp lên thì chất liệu sang dần, tên hài hước kèm lời dẫn.
+1. Vật phẩm tiêu hao khác. Hàng của Linh Phường, Thiên Khố (bùa kinh nghiệm, đá cường hóa, vật phẩm mật tịch, ngũ hành thạch, Lõi Luân Hồi, icon linh thạch) đã vẽ ở [vat-pham-linh-thach.md](vat-pham-linh-thach.md) (19/12/2026). Còn vé thần hành và hàng Tạp Hóa Lạc Hà: đề xuất theo cùng hệ thống, mỗi loại một họ vật chứa, phẩm cấp lên thì chất liệu sang dần, tên hài hước kèm lời dẫn.
 2. Bố cục bày bán: lưới ô như túi đồ hay danh sách có giá; cách hiện 40 món và nút làm mới của Thiên Khố.
