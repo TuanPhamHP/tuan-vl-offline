@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mockup: Lôi đài tỉ thí</title>
+<style>
+@font-face{font-family:Oswald;font-weight:600;src:url({{font:oswald-vietnamese-600-normal.woff2}}) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:Oswald;font-weight:600;src:url({{font:oswald-latin-600-normal.woff2}}) format('woff2')}
+@font-face{font-family:Oswald;font-weight:700;src:url({{font:oswald-vietnamese-700-normal.woff2}}) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:Oswald;font-weight:700;src:url({{font:oswald-latin-700-normal.woff2}}) format('woff2')}
+:root{
+  --bg1:#071014;--bg2:#0b1519;--line:#1d2a30;
+  --tx1:#f2f6f7;--tx2:#c3ced3;--tx3:#93a3ab;--tx4:#5f6d73;
+  --ok:#6fe0a0;--ng:#ff5a5a;--gold:#ffd35a;--gold2:#c9953a;--ac2:#7fb4e6;
+  --tong:#d8432f;--lieu:#3d6fd1;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#141c1f radial-gradient(circle at 30% 10%,#25343a,#0a1114 70%);color:var(--tx2);font-family:Oswald,sans-serif;font-weight:600;padding:28px 16px 60px;display:flex;flex-direction:column;align-items:center;gap:30px}
+h1{font-weight:700;color:#f6e7bf;letter-spacing:.08em;margin:0;font-size:28px}
+h2{font-weight:700;color:#f6e7bf;letter-spacing:.06em;margin:10px 0 -14px;font-size:22px;text-shadow:0 0 10px rgba(255,211,90,.35)}
+.note{max-width:1180px;font-size:14px;line-height:1.5;color:#cfd8d2}
+.note b{color:var(--gold)}
+b,.num{font-weight:700;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+figure{margin:0;text-align:center;font-size:13px;color:var(--tx3)}
+figure img{display:block;margin:0 auto 6px;border:1px solid #23343b}
+code{color:#9fd0c0;font-size:12px}
+
+/* Khung chung */
+.panel{position:relative;background:linear-gradient(180deg,rgba(11,21,25,.97),rgba(5,9,11,.97));border:1px solid #2b4048;
+  clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px);box-shadow:0 20px 60px #000a}
+.head{height:34px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #22343b;background:linear-gradient(180deg,#0f1d22,#0a1418);font-weight:700;font-size:17px;letter-spacing:.14em;color:#f6e7bf;position:relative}
+.head .x{position:absolute;right:8px;top:5px;width:24px;height:24px;border:1px solid #3a525b;display:grid;place-items:center;font-size:12px;color:var(--tx2)}
+.btn{height:30px;padding:0 16px;display:grid;place-items:center;font-weight:700;font-size:13.5px;letter-spacing:.04em;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,7px 100%,0 50%);white-space:nowrap}
+.btn.go{color:#3a2306;background:linear-gradient(180deg,#ffe9a6,#e0ac3f)}
+.btn.sec{color:var(--tx1);background:linear-gradient(180deg,#2a4250,#16252d);outline:1px solid #3d5966}
+.btn.off{color:#7d878b;background:#1a2428;outline:1px solid #2a3a40}
+.btn.tong{color:#fff;background:linear-gradient(180deg,#f0634c,#a92a1c)}
+.btn.lieu{color:#fff;background:linear-gradient(180deg,#5e8ff0,#2a4fa6)}
+
+/* Điện thoại */
+.phone{width:fit-content;border:9px solid #000;border-radius:30px;background:#000;box-shadow:0 0 0 2px #333,0 20px 40px #000}
+.scr{border-radius:22px;overflow:hidden;position:relative;background:#222 center/cover no-repeat}
+.L{width:780px;height:390px}.P{width:390px;height:780px}
+.dim::after{content:"";position:absolute;inset:0;background:rgba(3,8,10,.55);z-index:1}
+.ov{position:absolute;z-index:2}
+.cap{font-size:13px;color:var(--tx3);text-align:center;margin-top:8px;max-width:780px}
+
+/* HUD giả */
+.me{position:absolute;left:10px;top:8px;display:flex;gap:6px;align-items:center;z-index:1}
+.me .av{width:44px;height:44px;border-radius:50%;border:2px solid var(--ac2);background:radial-gradient(#3a5468,#0b1519)}
+.bar{height:7px;background:#0a1114;border:1px solid #2a3a40;width:120px;position:relative;margin:2px 0}
+.bar i{position:absolute;inset:0;right:auto}
+.hp i{background:linear-gradient(90deg,#d23c3c,#ff6b5a)}.mp i{background:linear-gradient(90deg,#2d6fd6,#5fb0ff)}
+.mini{position:absolute;right:10px;top:8px;width:74px;height:74px;border-radius:50%;border:2px solid #4b6872;background:radial-gradient(#2b3f3a,#0b1519);z-index:1}
+.joy{position:absolute;left:28px;bottom:22px;width:96px;height:96px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);z-index:1}
+.joy::after{content:"";position:absolute;left:30px;top:30px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.35)}
+.sks{position:absolute;right:14px;bottom:14px;width:170px;height:150px;z-index:1}
+.sks img{position:absolute;border-radius:50%;border:1px solid #3d5966;box-shadow:0 2px 6px #000}
+.sks .atk{right:0;bottom:0;width:64px;height:64px}
+.zone{position:absolute;border:1px dashed rgba(255,211,90,.55);z-index:3;font-size:10px;color:#ffd35a;padding:1px 3px;pointer-events:none}
+
+/* Đối thủ trong trận */
+.foe{position:absolute;left:50%;transform:translateX(-50%);top:6px;width:300px;z-index:2;text-align:center;padding:4px 10px 4px;background:linear-gradient(180deg,rgba(5,10,12,.78),rgba(5,10,12,.35));clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 100%,0 100%)}
+.foe .nm{display:flex;gap:6px;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff;text-shadow:0 1px 2px #000}
+.foe .pf{font-size:10.5px;padding:0 6px;line-height:16px;background:#5b3a8c;color:#fff;font-weight:700}
+.foe .bar{width:100%;height:11px;margin:3px 0}
+.foe .hp i{background:linear-gradient(90deg,#b3202b,#ff5a4a)}
+.foe .pct{position:absolute;right:4px;top:-2px;font-size:10px;color:#fff}
+.time{display:inline-block;margin-top:2px;padding:1px 14px;font-weight:700;font-size:22px;letter-spacing:.06em;color:#fff6d8;background:linear-gradient(180deg,rgba(10,18,22,.85),rgba(10,18,22,.6));border:1px solid #c9953a;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,8px 100%,0 50%)}
+.time.red{color:#ff6b5a;border-color:#ff5a5a;text-shadow:0 0 8px #ff3b2f}
+.quit{position:absolute;left:10px;top:62px;z-index:2;font-size:11.5px;height:24px;padding:0 12px}
+
+/* Chọn phe */
+.phe{display:flex;flex-direction:column;align-items:center;padding:10px 12px;border:1px solid;position:relative;text-align:center}
+.phe.tong{border-color:#8f2c20;background:linear-gradient(180deg,rgba(216,67,47,.28),rgba(20,8,6,.6))}
+.phe.lieu{border-color:#2c4f96;background:linear-gradient(180deg,rgba(61,111,209,.28),rgba(5,10,24,.6))}
+.phe .flag{height:104px;width:auto}
+.phe .t{font-weight:700;font-size:20px;letter-spacing:.1em;color:#fff}
+.phe .qh{width:26px;height:26px;vertical-align:-6px;margin-right:4px}
+.phe .d{font-size:12px;color:var(--tx2);line-height:1.4;margin:4px 0}
+.phe .w{font-size:11.5px;color:#ffb3a6}
+.phe.sel{outline:2px solid var(--gold);box-shadow:0 0 18px rgba(255,211,90,.35)}
+.dlg{width:330px;padding:0 0 12px;text-align:center}
+.dlg .b{padding:14px 16px 6px;font-size:14px;color:var(--tx1)}
+.dlg .b small{display:block;color:#ffb3a6;font-size:12.5px;margin-top:6px}
+.dlg .bb{display:flex;gap:10px;justify-content:center;margin-top:8px}
+
+/* Bảng Lôi đài */
+.npc{display:flex;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid #1d2a30;background:linear-gradient(90deg,rgba(255,211,90,.06),transparent)}
+.npc img{width:40px;height:40px;border-radius:50%;border:1px solid var(--gold2);object-fit:cover;object-position:50% 15%;background:#2a2420}
+.npc .s{font-size:12px;color:var(--tx2);line-height:1.35}
+.npc .s b{color:#f6e7bf}
+.rank{padding:8px 10px;background:#0a1418;border:1px solid #1d2a30;border-left:3px solid var(--tong)}
+.rank.lieu{border-left-color:var(--lieu)}
+.rank .top{display:flex;gap:8px;align-items:center}
+.rank .top img{width:46px;height:46px;filter:drop-shadow(0 2px 3px #000)}
+.rank .q{font-weight:700;font-size:18px;color:#f6e7bf;line-height:1.1}
+.tag{display:inline-block;font-size:10.5px;padding:0 6px;line-height:16px;color:#fff;font-weight:700}
+.tag.tong{background:var(--tong)}.tag.lieu{background:var(--lieu)}
+.ln{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px dotted #1a272c}
+.ln span:last-child{color:var(--tx1);font-weight:700}
+.ln img{width:14px;height:14px;vertical-align:-2px;margin-right:3px}
+.prog{height:8px;background:#071014;border:1px solid #2a3a40;margin:6px 0 2px;position:relative}
+.prog i{position:absolute;inset:0;right:auto;background:linear-gradient(90deg,#c9953a,#ffd35a)}
+.small{font-size:11px;color:var(--tx3)}
+.luot{margin-top:6px;padding:5px 8px;font-size:12px;background:rgba(111,224,160,.08);border:1px solid #24493a;color:var(--tx2)}
+.luot b{color:var(--ok)}
+.tier{display:flex;flex-direction:column;padding:8px;border:1px solid #23343b;background:linear-gradient(180deg,#0e1a1f,#081115);position:relative}
+.tier .n{font-weight:700;font-size:15px;color:#f6e7bf;line-height:1.15}
+.tier .k{font-size:10.5px;color:var(--tx4);letter-spacing:.08em}
+.tier .d{font-size:11.5px;color:var(--tx3);line-height:1.35;margin:4px 0 6px;flex:1}
+.tier .rw{font-size:12px;color:var(--tx1)}
+.tier .rw img{width:16px;height:16px;vertical-align:-3px}
+.tier .rw2{font-size:10.5px;color:var(--tx3);margin-bottom:6px}
+.tier .btn{height:28px}
+.tier.t1{border-top:2px solid #6fbf7a}.tier.t2{border-top:2px solid #e0ac3f}.tier.t3{border-top:2px solid #ff5a4a}
+.tier .sk{position:absolute;right:6px;top:6px;display:flex;gap:2px}
+.tier .sk i{width:6px;height:6px;transform:rotate(45deg);background:#5f6d73}
+.tier.t1 .sk i:nth-child(1),.tier.t2 .sk i:nth-child(-n+2),.tier.t3 .sk i{background:currentColor}
+.tier.t1{color:#6fbf7a}.tier.t2{color:#e0ac3f}.tier.t3{color:#ff5a4a}
+.tier.lock{filter:saturate(.25)}
+.tier .need{font-size:11.5px;color:#ff9a8a;margin-bottom:6px}
+
+/* Kết quả */
+.res{width:380px;text-align:center;padding-bottom:12px}
+.res .big{font-weight:700;font-size:46px;letter-spacing:.2em;line-height:1;margin-top:10px}
+.res .win{color:#ffe08a;text-shadow:0 0 18px rgba(255,200,80,.6),0 2px 0 #7a4a10}
+.res .lose{color:#c9b5b0;text-shadow:0 0 14px rgba(255,90,90,.35),0 2px 0 #3a1010}
+.res .line{font-size:12.5px;color:var(--tx2);margin:6px 18px}
+.res .foe2{font-size:12px;color:var(--tx3)}
+.res .rw{display:flex;justify-content:center;gap:16px;margin:10px 0 6px;font-size:16px;font-weight:700}
+.res .rw img{width:22px;height:22px;vertical-align:-5px;margin-right:4px}
+.res .plus{color:var(--ok)}.res .minus{color:var(--ng)}
+.ribbon{margin:6px 14px;padding:6px 10px;display:flex;gap:10px;align-items:center;justify-content:center;background:linear-gradient(90deg,transparent,rgba(216,67,47,.55),transparent);border-top:1px solid rgba(255,211,90,.5);border-bottom:1px solid rgba(255,211,90,.5)}
+.ribbon img{width:48px;height:48px;filter:drop-shadow(0 0 8px rgba(255,211,90,.7))}
+.ribbon div{font-size:13px;color:#fff;text-align:left}
+.ribbon b{display:block;font-size:19px;color:#ffe08a}
+.res .bb{display:flex;gap:12px;justify-content:center;margin-top:10px}
+.sheet{display:grid;grid-template-columns:repeat(6,auto);gap:16px;align-items:end;background:#0b1519;padding:16px;border:1px solid #1d2a30}
+</style>
+</head>
+<body>
+<h1>LÔI ĐÀI TỈ THÍ</h1>
+<div class="note">Mockup cho tài liệu <b>docs/thiet-ke/giao-dien/loi-dai.md</b>. Số trong mockup là số giữ chỗ: luật và con số do chủ dự án và agent code quyết. Khung bảng, nút, màu theo README.md giao diện; phe Tống <b style="color:#ff7b66">#d8432f</b>, Liêu <b style="color:#7fa2ff">#3d6fd1</b>. Màn điện thoại ngang 780 × 390 và dọc 390 × 780 điểm CSS. Khung vàng nét đứt là vùng không được che (joystick, cụm chiêu).</div>
+
+<h2>1. Lôi đài trên ba khung cảnh</h2>
+<div class="note">Sàn đài 16 × 16 ô dựng bằng code từ vật liệu phẳng (<code>cong-cu/dung-dai.py</code>), cờ bốn góc, trống trận, khán đài ảnh ảo ở cạnh tây bắc và đông bắc (một tranh, lật gương). Phông là lớp nền đứng yên sau đài. Bóng đổ của đài do code chiếu, tranh không vẽ.</div>
+<div class="row">
+  <figure><img src="{{img:mockup/canh-san_thuong.png|760}}" width="380">Sân thượng cao ốc (<code>phong_san_thuong</code>)</figure>
+  <figure><img src="{{img:mockup/canh-san_da.png|760}}" width="380">Sân đá ban ngày (<code>phong_san_da</code>)</figure>
+  <figure><img src="{{img:mockup/canh-bien_may.png|760}}" width="380">Biển mây tiên cảnh (<code>phong_bien_may</code>)</figure>
+</div>
+<div class="row">
+  <figure><img src="{{img:tranh/npc_trinh_bat_thien_concept.png|900}}" width="540">Lôi Đài Chủ Trình Bất Thiên: tờ xoay cho model 3D</figure>
+  <figure><img src="{{img:tranh/npc_trinh_bat_thien_chan_dung_s.png|256}}" width="200" style="background:#2a2420;border-radius:50%">Chân dung bảng thoại</figure>
+</div>
+<div class="sheet">
+  <figure><img src="{{img:tranh/cot_co_tong.png|200}}" height="140" style="border:0">cot_co_tong</figure>
+  <figure><img src="{{img:tranh/cot_co_lieu.png|200}}" height="140" style="border:0">cot_co_lieu</figure>
+  <figure><img src="{{img:tranh/trong_tran.png|200}}" height="110" style="border:0">trong_tran</figure>
+  <figure><img src="{{img:tranh/khan_dai.png|400}}" width="220" style="border:0">khan_dai</figure>
+  <figure><img src="{{img:ui/loi_dai.png|200}}" width="96" style="border:0"><img src="{{img:ui/loi_dai_s.png}}" width="32" style="border:0">loi_dai (HUD, bản đồ)</figure>
+  <figure><img src="{{img:tranh/tam_tham.png|400}}" width="220" style="border:0">tam_tham, o_van_go</figure>
+</div>
+
+<h2>2. Chọn phe (lần đầu mở bảng)</h2>
+<div class="row">
+<div>
+<div class="phone"><div class="scr L dim" style="background-image:url({{img:mockup/canh-san_da.png|780}})">
+  <div class="ov panel" style="left:110px;top:24px;width:560px">
+    <div class="head">ĐẦU QUÂN<span class="x">✕</span></div>
+    <div style="font-size:12px;color:var(--tx3);text-align:center;margin:7px 20px">Hòa ước cấm đánh nhau ngoài chiến trường, chứ không cấm tranh công trên đài. Chọn phe để bắt đầu tích công trạng.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 14px">
+      <div class="phe tong sel"><img class="flag" src="{{img:tranh/cot_co_tong.png|240}}"><div class="t"><img class="qh" src="{{img:../diem-va-tui/tranh/quan_hieu_tong_1_s.png}}">ĐẠI TỐNG</div><div class="d">Giữ biên ải cho triều đình. Lập công thì được khắc tên lên hổ phù.</div><div class="w">Chọn rồi không đổi được.</div><div class="btn tong" style="margin-top:8px">Chọn Đại Tống</div></div>
+      <div class="phe lieu"><img class="flag" src="{{img:tranh/cot_co_lieu.png|240}}"><div class="t"><img class="qh" src="{{img:../diem-va-tui/tranh/quan_hieu_lieu_1_s.png}}">ĐẠI LIÊU</div><div class="d">Dũng sĩ thảo nguyên, gió bắc làm chứng. Lập công thì được khắc tên lên lang phù.</div><div class="w">Chọn rồi không đổi được.</div><div class="btn lieu" style="margin-top:8px">Chọn Đại Liêu</div></div>
+    </div>
+  </div>
+</div></div>
+<div class="cap">Ngang: hai thẻ cạnh nhau, mỗi thẻ có cờ lớn, quân hiệu bậc 1, giới thiệu, dòng cảnh báo.</div>
+</div>
+<div>
+<div class="phone"><div class="scr L dim" style="background-image:url({{img:mockup/canh-san_da.png|780}})">
+  <div class="ov panel dlg" style="left:225px;top:110px">
+    <div class="head">XÁC NHẬN</div>
+    <div class="b">Đầu quân cho <b style="color:#ff7b66">Đại Tống</b>?<small>Đã chọn thì không đổi được về sau.</small></div>
+    <div class="bb"><div class="btn tong">Đầu quân</div><div class="btn sec">Nghĩ lại</div></div>
+  </div>
+</div></div>
+<div class="cap">Bước hỏi lại: một hộp xác nhận, không thêm ô tích.</div>
+</div>
+<div>
+<div class="phone"><div class="scr P dim" style="background-image:url({{img:mockup/canh-san_da.png|780}});background-position:40% 50%">
+  <div class="ov panel" style="left:12px;top:70px;width:366px">
+    <div class="head">ĐẦU QUÂN<span class="x">✕</span></div>
+    <div style="font-size:12px;color:var(--tx3);text-align:center;margin:8px 16px">Hòa ước cấm đánh nhau ngoài chiến trường, chứ không cấm tranh công trên đài.</div>
+    <div style="display:flex;flex-direction:column;gap:10px;padding:0 12px">
+      <div class="phe tong"><img class="flag" src="{{img:tranh/cot_co_tong.png|240}}" style="height:88px"><div class="t"><img class="qh" src="{{img:../diem-va-tui/tranh/quan_hieu_tong_1_s.png}}">ĐẠI TỐNG</div><div class="d">Giữ biên ải cho triều đình. Lập công thì được khắc tên lên hổ phù.</div><div class="w">Chọn rồi không đổi được.</div><div class="btn tong" style="margin-top:6px">Chọn Đại Tống</div></div>
+      <div class="phe lieu"><img class="flag" src="{{img:tranh/cot_co_lieu.png|240}}" style="height:88px"><div class="t"><img class="qh" src="{{img:../diem-va-tui/tranh/quan_hieu_lieu_1_s.png}}">ĐẠI LIÊU</div><div class="d">Dũng sĩ thảo nguyên, gió bắc làm chứng. Lập công thì được khắc tên lên lang phù.</div><div class="w">Chọn rồi không đổi được.</div><div class="btn lieu" style="margin-top:6px">Chọn Đại Liêu</div></div>
+    </div>
+  </div>
+</div></div>
+<div class="cap">Dọc: hai thẻ xếp chồng.</div>
+</div>
+</div>
+
+<h2>3. Bảng Lôi đài</h2>
+<div class="row">
+<div>
+<div class="phone"><div class="scr L dim" style="background-image:url({{img:mockup/canh-san_da.png|780}})">
+  <div class="ov panel" style="left:20px;top:12px;width:740px">
+    <div class="head">LÔI ĐÀI TỈ THÍ<span class="x">✕</span></div>
+    <div class="npc"><img src="{{img:tranh/npc_trinh_bat_thien_chan_dung_s.png}}"><div class="s"><b>Trình Bất Thiên</b> · Lôi Đài Chủ<br>Người của Đại Tống tới rồi. Đài sạch, thảm mới, đối thủ đang khởi động.</div></div>
+    <div style="display:grid;grid-template-columns:230px 1fr;gap:10px;padding:8px 10px">
+      <div>
+        <div class="rank"><div class="top"><img src="{{img:../diem-va-tui/tranh/quan_hieu_tong_2_s.png}}"><div><div class="q">Hiệu Úy</div><span class="tag tong">ĐẠI TỐNG</span></div></div>
+          <div class="ln" style="margin-top:6px"><span><img src="{{img:../diem-va-tui/tranh/cong_trang_s.png}}">Công trạng tích lũy</span><span>1.240</span></div>
+          <div class="ln"><span>Công trạng tiêu được</span><span>860</span></div>
+          <div class="prog"><i style="width:62%"></i></div><div class="small">Tới Thống Lĩnh: 1.240/2.000</div>
+        </div>
+        <div class="luot">Trận có thưởng hôm nay: còn <b>7/10</b></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+        <div class="tier t1"><div class="sk"><i></i><i></i><i></i></div><div class="k">DỄ</div><div class="n">Luyện Tay Chân</div><div class="d">Đối thủ yếu hơn ngươi một chút. Đánh cho nóng người.</div><div class="rw"><img src="{{img:../diem-va-tui/tranh/cong_trang_s.png}}"> Thắng +10 công trạng</div><div class="rw2">Thua +3 công trạng, −2 danh vọng</div><div class="btn go">Thách đấu</div></div>
+        <div class="tier t2"><div class="sk"><i></i><i></i><i></i></div><div class="k">NGANG SỨC</div><div class="n">Kỳ Phùng Địch Thủ</div><div class="d">Ngang tài ngang sức. Thắng hay thua là do chiêu thức.</div><div class="rw"><img src="{{img:../diem-va-tui/tranh/cong_trang_s.png}}"> Thắng +20 công trạng</div><div class="rw2">Thua +3 công trạng, −2 danh vọng</div><div class="btn go">Thách đấu</div></div>
+        <div class="tier t3"><div class="sk"><i></i><i></i><i></i></div><div class="k">CAO THỦ</div><div class="n">Liều Mạng Một Phen</div><div class="d">Đối thủ mạnh hơn hẳn. Thắng được thì kể cả năm.</div><div class="rw"><img src="{{img:../diem-va-tui/tranh/cong_trang_s.png}}"> Thắng +35 công trạng</div><div class="rw2">Thua +3 công trạng, −2 danh vọng</div><div class="btn go">Thách đấu</div></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<div class="cap">Ngang: khối quân hàm bên trái, ba thẻ mức bên phải. Mức khó đánh dấu bằng màu viền trên và một đến ba hình thoi.</div>
+</div>
+<div>
+<div class="phone"><div class="scr L dim" style="background-image:url({{img:mockup/canh-san_da.png|780}})">
+  <div class="ov panel" style="left:20px;top:12px;width:740px">
+    <div class="head">LÔI ĐÀI TỈ THÍ<span class="x">✕</span></div>
+    <div class="npc"><img src="{{img:tranh/npc_trinh_bat_thien_chan_dung_s.png}}"><div class="s"><b>Trình Bất Thiên</b> · Lôi Đài Chủ<br>Cấp 17 mà đòi lên đài? Luyện tới cấp 20 rồi hẵng tới, lão không muốn khiêng người xuống.</div></div>
+    <div style="display:grid;grid-template-columns:230px 1fr;gap:10px;padding:8px 10px">
+      <div>
+        <div class="rank" style="border-left-color:#3a4a50"><div class="top"><img src="{{img:ui/loi_dai_s.png}}" style="filter:grayscale(1) brightness(.7)"><div><div class="q" style="color:var(--tx3)">Chưa đầu quân</div><span class="small">Đủ điều kiện thì chọn phe</span></div></div></div>
+        <div class="luot" style="background:rgba(255,90,90,.06);border-color:#4a2a2a">Cần cấp <b style="color:var(--ng)">20</b> (hiện 17)<br>Cần <b style="color:var(--ok)">200</b> danh vọng (đã đủ)</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+        <div class="tier t1 lock"><div class="k">DỄ</div><div class="n">Luyện Tay Chân</div><div class="d">Đối thủ yếu hơn ngươi một chút. Đánh cho nóng người.</div><div class="need">🔒 Cần cấp 20</div><div class="btn off">Chưa đủ điều kiện</div></div>
+        <div class="tier t2 lock"><div class="k">NGANG SỨC</div><div class="n">Kỳ Phùng Địch Thủ</div><div class="d">Ngang tài ngang sức. Thắng hay thua là do chiêu thức.</div><div class="need">🔒 Cần cấp 20</div><div class="btn off">Chưa đủ điều kiện</div></div>
+        <div class="tier t3 lock"><div class="k">CAO THỦ</div><div class="n">Liều Mạng Một Phen</div><div class="d">Đối thủ mạnh hơn hẳn. Thắng được thì kể cả năm.</div><div class="need">🔒 Cần cấp 20</div><div class="btn off">Chưa đủ điều kiện</div></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<div class="cap">Chưa đủ điều kiện: bảng vẫn mở, NPC nói thoại nhắc, thẻ mức xám và ghi yêu cầu còn thiếu. Hết lượt có thưởng: thẻ vẫn bấm được, dòng thưởng đổi thành "Hết lượt có thưởng, đánh tiếp không được công trạng".</div>
+</div>
+<div>
+<div class="phone"><div class="scr P dim" style="background-image:url({{img:mockup/canh-san_da.png|780}});background-position:40% 50%">
+  <div class="ov panel" style="left:10px;top:40px;width:370px">
+    <div class="head">LÔI ĐÀI TỈ THÍ<span class="x">✕</span></div>
+    <div class="npc"><img src="{{img:tranh/npc_trinh_bat_thien_chan_dung_s.png}}"><div class="s"><b>Trình Bất Thiên</b> · Lôi Đài Chủ<br>Người của Đại Tống tới rồi. Đài sạch, thảm mới, đối thủ đang khởi động.</div></div>
+    <div style="padding:8px 10px;display:flex;flex-direction:column;gap:8px">
+      <div class="rank"><div class="top"><img src="{{img:../diem-va-tui/tranh/quan_hieu_tong_2_s.png}}"><div style="flex:1"><div class="q">Hiệu Úy <span class="tag tong">ĐẠI TỐNG</span></div><div class="small">Tích lũy <b style="color:var(--tx1)">1.240</b> · Tiêu được <b style="color:var(--tx1)">860</b></div></div></div>
+        <div class="prog"><i style="width:62%"></i></div><div class="small">Tới Thống Lĩnh: 1.240/2.000</div></div>
+      <div class="luot" style="margin:0">Trận có thưởng hôm nay: còn <b>7/10</b></div>
+      <div class="tier t1" style="flex-direction:row;gap:10px;align-items:center"><div style="flex:1"><div class="k">DỄ</div><div class="n">Luyện Tay Chân</div><div class="d" style="margin:2px 0">Đối thủ yếu hơn ngươi một chút. Đánh cho nóng người.</div><div class="rw">Thắng +10 · <span class="rw2">Thua +3, −2 danh vọng</span></div></div><div class="btn go">Thách đấu</div></div>
+      <div class="tier t2" style="flex-direction:row;gap:10px;align-items:center"><div style="flex:1"><div class="k">NGANG SỨC</div><div class="n">Kỳ Phùng Địch Thủ</div><div class="d" style="margin:2px 0">Ngang tài ngang sức. Thắng hay thua là do chiêu thức.</div><div class="rw">Thắng +20 · <span class="rw2">Thua +3, −2 danh vọng</span></div></div><div class="btn go">Thách đấu</div></div>
+      <div class="tier t3" style="flex-direction:row;gap:10px;align-items:center"><div style="flex:1"><div class="k">CAO THỦ</div><div class="n">Liều Mạng Một Phen</div><div class="d" style="margin:2px 0">Đối thủ mạnh hơn hẳn. Thắng được thì kể cả năm.</div><div class="rw">Thắng +35 · <span class="rw2">Thua +3, −2 danh vọng</span></div></div><div class="btn go">Thách đấu</div></div>
+    </div>
+  </div>
+</div></div>
+<div class="cap">Dọc: thẻ mức thành hàng ngang, nút bên phải.</div>
+</div>
+</div>
+
+<h2>4. Trong trận</h2>
+<div class="row">
+<div>
+<div class="phone"><div class="scr L" style="background-image:url({{img:mockup/canh-san_thuong.png|780}})">
+  <div class="me"><div class="av"></div><div><div style="font-size:11px;color:#fff">Cấp 32</div><div class="bar hp"><i style="width:74%"></i></div><div class="bar mp"><i style="width:55%"></i></div></div></div>
+  <div class="btn sec quit">Bỏ cuộc</div>
+  <div class="foe"><div class="nm"><span class="pf">ĐƯỜNG MÔN</span>Đường Bát Phát <span style="font-size:11px;color:var(--tx3)">Cấp 32</span></div><div class="bar hp"><i style="width:62%"></i><span class="pct">62%</span></div><div class="time">0:47</div></div>
+  <div class="mini"></div>
+  <div class="joy"></div><div class="zone" style="left:14px;bottom:10px;width:124px;height:124px">joystick</div>
+  <div class="sks"><img class="atk" src="{{img:/Assets/Game/Art/Icons/Resources/Icons/Hud/danh_thuong.png}}"><img src="{{img:/Assets/Game/Art/Icons/Resources/Icons/Skills/dg_thaicuc.png}}" style="right:76px;bottom:0;width:46px"><img src="{{img:/Assets/Game/Art/Icons/Resources/Icons/Skills/dg_batquai.png}}" style="right:70px;bottom:54px;width:46px"><img src="{{img:/Assets/Game/Art/Icons/Resources/Icons/Skills/dg_kiemkinh.png}}" style="right:28px;bottom:86px;width:46px"><img src="{{img:/Assets/Game/Art/Icons/Resources/Icons/Skills/dg_nguhanh.png}}" style="right:-4px;bottom:100px;width:40px"></div>
+  <div class="zone" style="right:8px;bottom:8px;width:182px;height:158px">cụm chiêu</div>
+</div></div>
+<div class="cap">Ngang: khối đối thủ giữa cạnh trên (tên, phái, cấp, máu, đồng hồ). Bỏ cuộc dưới khung mình, bấm thì hỏi lại "Bỏ cuộc tính là thua. Xuống đài?". Ẩn bảng nhiệm vụ, nhật ký và hàng icon menu trong trận.</div>
+</div>
+<div>
+<div class="phone"><div class="scr L" style="background-image:url({{img:mockup/canh-bien_may.png|780}})">
+  <div class="me"><div class="av"></div><div><div style="font-size:11px;color:#fff">Cấp 32</div><div class="bar hp"><i style="width:21%"></i></div><div class="bar mp"><i style="width:30%"></i></div></div></div>
+  <div class="btn sec quit">Bỏ cuộc</div>
+  <div class="foe"><div class="nm"><span class="pf" style="background:#3c7a4a">NGŨ ĐỘC</span>Lam Tiểu Độc <span style="font-size:11px;color:var(--tx3)">Cấp 32</span></div><div class="bar hp"><i style="width:9%"></i><span class="pct">9%</span></div><div class="time red">0:08</div></div>
+  <div class="mini"></div><div class="joy"></div>
+  <div class="sks"><img class="atk" src="{{img:/Assets/Game/Art/Icons/Resources/Icons/Hud/danh_thuong.png}}"><img src="{{img:/Assets/Game/Art/Icons/Resources/Icons/Skills/dg_thaicuc.png}}" style="right:76px;bottom:0;width:46px"><img src="{{img:/Assets/Game/Art/Icons/Resources/Icons/Skills/dg_batquai.png}}" style="right:70px;bottom:54px;width:46px"><img src="{{img:/Assets/Game/Art/Icons/Resources/Icons/Skills/dg_kiemkinh.png}}" style="right:28px;bottom:86px;width:46px"></div>
+  <div class="ov panel dlg" style="left:225px;top:120px;width:330px"><div class="head">BỎ CUỘC</div><div class="b">Bỏ cuộc tính là thua. Xuống đài?</div><div class="bb"><div class="btn sec">Xuống đài</div><div class="btn go">Đánh tiếp</div></div></div>
+</div></div>
+<div class="cap">Mười giây cuối đồng hồ đổi đỏ. Hộp bỏ cuộc: nút "Đánh tiếp" là nút chính. Trận vẫn chạy khi hộp mở (chưa chốt, xem tài liệu).</div>
+</div>
+<div>
+<div class="phone"><div class="scr P" style="background-image:url({{img:mockup/canh-san_thuong.png|780}});background-position:50% 50%">
+  <div class="me" style="top:10px"><div class="av"></div><div><div style="font-size:11px;color:#fff">Cấp 32</div><div class="bar hp" style="width:100px"><i style="width:74%"></i></div><div class="bar mp" style="width:100px"><i style="width:55%"></i></div></div></div>
+  <div class="mini" style="width:64px;height:64px"></div>
+  <div class="foe" style="top:92px;width:330px"><div class="nm"><span class="pf">ĐƯỜNG MÔN</span>Đường Bát Phát <span style="font-size:11px;color:var(--tx3)">Cấp 32</span></div><div class="bar hp"><i style="width:62%"></i><span class="pct">62%</span></div><div class="time">0:47</div></div>
+  <div class="btn sec quit" style="top:62px">Bỏ cuộc</div>
+  <div class="joy" style="bottom:40px"></div><div class="zone" style="left:14px;bottom:28px;width:124px;height:124px">joystick</div>
+  <div class="sks" style="bottom:30px"><img class="atk" src="{{img:/Assets/Game/Art/Icons/Resources/Icons/Hud/danh_thuong.png}}"><img src="{{img:/Assets/Game/Art/Icons/Resources/Icons/Skills/dg_thaicuc.png}}" style="right:76px;bottom:0;width:46px"><img src="{{img:/Assets/Game/Art/Icons/Resources/Icons/Skills/dg_batquai.png}}" style="right:70px;bottom:54px;width:46px"><img src="{{img:/Assets/Game/Art/Icons/Resources/Icons/Skills/dg_kiemkinh.png}}" style="right:28px;bottom:86px;width:46px"></div>
+  <div class="zone" style="right:8px;bottom:24px;width:182px;height:158px">cụm chiêu</div>
+</div></div>
+<div class="cap">Dọc: khối đối thủ xuống dưới hàng khung mình và minimap (giống nhánh <code>tall</code> của HudLayout).</div>
+</div>
+</div>
+
+<h2>5. Kết quả</h2>
+<div class="row">
+<div>
+<div class="phone"><div class="scr L dim" style="background-image:url({{img:mockup/canh-san_thuong.png|780}})">
+  <div class="ov panel res" style="left:200px;top:14px">
+    <div class="big win">THẮNG</div>
+    <div class="line">Đối thủ nằm im, trọng tài giơ cờ về phía ngươi.</div>
+    <div class="foe2">Đường Bát Phát "Ném Trượt" · Kỳ Phùng Địch Thủ</div>
+    <div class="rw"><span class="plus"><img src="{{img:../diem-va-tui/tranh/cong_trang_s.png}}">+20 công trạng</span></div>
+    <div class="ribbon"><img src="{{img:../diem-va-tui/tranh/quan_hieu_tong_3_s.png}}"><div>Thăng chức<b>Thống Lĩnh</b></div></div>
+    <div class="small">Trận có thưởng hôm nay: còn 6/10</div>
+    <div class="bb"><div class="btn go">Đấu tiếp</div><div class="btn sec">Rời đài</div></div>
+  </div>
+</div></div>
+<div class="cap">Thắng, lên quân hàm: dải màu phe có quân hiệu mới ngay trong bảng.</div>
+</div>
+<div>
+<div class="phone"><div class="scr L dim" style="background-image:url({{img:mockup/canh-bien_may.png|780}})">
+  <div class="ov panel res" style="left:200px;top:30px">
+    <div class="big lose">THUA</div>
+    <div class="line">Ngươi nằm trên thảm ngắm cờ bay. Đứng dậy còn kịp ăn trưa.</div>
+    <div class="foe2">Lam Tiểu Độc "Quên Thuốc Giải" · Liều Mạng Một Phen</div>
+    <div class="rw"><span class="plus"><img src="{{img:../diem-va-tui/tranh/cong_trang_s.png}}">+3 công trạng</span><span class="minus"><img src="{{img:../diem-va-tui/tranh/danh_vong_s.png}}">−2 danh vọng</span></div>
+    <div class="small">Không mất kinh nghiệm, không mòn đồ. Trận có thưởng hôm nay: còn 5/10</div>
+    <div class="bb"><div class="btn go">Đấu tiếp</div><div class="btn sec">Rời đài</div></div>
+  </div>
+</div></div>
+<div class="cap">Thua và hết giờ cùng bố cục, chỉ đổi tiêu đề (THUA, HẾT GIỜ, BỎ CUỘC) và lời.</div>
+</div>
+<div>
+<div class="phone"><div class="scr P dim" style="background-image:url({{img:mockup/canh-san_da.png|780}});background-position:40% 50%">
+  <div class="ov panel res" style="left:15px;top:170px;width:360px">
+    <div class="big win">THẮNG</div>
+    <div class="line">Khán đài ảnh ảo vỗ tay rào rào, tuy không ai là người thật.</div>
+    <div class="foe2">Tuệ Cứng "Thiết Đầu" · Luyện Tay Chân</div>
+    <div class="rw"><span class="plus"><img src="{{img:../diem-va-tui/tranh/cong_trang_s.png}}">+10 công trạng</span></div>
+    <div class="ribbon" style="background:linear-gradient(90deg,transparent,rgba(111,224,160,.3),transparent)"><img src="{{img:../diem-va-tui/tranh/danh_vong_s.png}}"><div>Đủ 10 trận hôm nay, giang hồ bắt đầu bàn tán.<b>+5 danh vọng</b></div></div>
+    <div class="bb"><div class="btn go">Đấu tiếp</div><div class="btn sec">Rời đài</div></div>
+  </div>
+</div></div>
+<div class="cap">Dọc. Trận có thưởng cuối cùng trong ngày: dải xanh báo thưởng danh vọng.</div>
+</div>
+</div>
+</body>
+</html>

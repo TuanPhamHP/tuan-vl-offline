@@ -1,6 +1,8 @@
 # Lôi đài tỉ thí
 
-**Trạng thái:** chủ dự án duyệt hệ thống, chữ và các câu hỏi ngày 20/12/2026, qua trao đổi trong thread thiết kế. Chưa vẽ tranh, chưa có mockup. Chưa code.
+**Trạng thái:** chủ dự án duyệt hệ thống, chữ và các câu hỏi ngày 20/12/2026, qua trao đổi trong thread thiết kế. Tranh đã vẽ (9 ảnh Flare), có mockup. Chưa code.
+
+Tranh, mockup, ảnh gốc, công cụ: `Art/_Example/loi-dai/` (PNG qua Git LFS). Mockup: `mockup/loi-dai.html` (mở bằng trình duyệt), ảnh chụp `mockup/loi-dai.png`; đài ghép trên ba khung cảnh: `mockup/canh-*.png`.
 
 Luật và con số (điều kiện vào, ba mức, công trạng, danh vọng, 90 giây, 10 trận có thưởng mỗi ngày, mốc quân hàm) do chủ dự án chốt, agent code làm phần luật. Tài liệu này chỉ lo chữ hiển thị, tranh và bố cục. Chữ có `{…}` là chỗ code điền số hay tên lấy từ dữ liệu; đừng viết số vào chữ.
 
@@ -94,21 +96,62 @@ Dòng thưởng: "+{n} công trạng", "−{n} danh vọng" (chỉ khi thua). Đ
 
 Nút: "Đấu tiếp" (mở lại bảng Lôi đài ngay trên đài, chọn mức) và "Rời đài".
 
-## 7. Tranh (chờ vẽ)
+## 7. Bố cục bốn màn
 
-| Tranh | Nội dung |
-|---|---|
-| `npc_trinh_bat_thien_concept` | Concept xoay trước, nghiêng, sau cho model 3D, tỉ lệ 6–7 đầu như nhan-vat-3d.md; áo nửa đỏ son nửa lam sẫm, cầm cờ lệnh hai màu |
-| `npc_trinh_bat_thien_chan_dung` | Chân dung bán thân cho bảng thoại |
-| Sàn đài | Ô ván gỗ 128 × 64 (vài biến thể), tấm thảm giữa đài, mép đài mặt nam và mặt đông, bậc lên đài |
-| Khán đài | Bậc khán đài cạnh bắc và tây, khán giả ảnh ảo; kèm lớp `-sang` |
-| Cờ | Cột cờ góc đài Tống và Liêu; cờ lớn Tống, Liêu cho thẻ chọn phe |
-| Ba khung cảnh | Sân thượng cao ốc và phông thành phố neon; sân đá ban ngày; biển mây tiên cảnh |
-| Icon | `loi_dai` cho HUD và bản đồ |
+Xem `mockup/loi-dai.html`. Màn điện thoại ngang 780 × 390 và dọc 390 × 780 điểm CSS. Khung bảng, nút, nhãn theo README.md mục 4; màu phe `--tong` `#d8432f`, `--lieu` `#3d6fd1`.
 
-Quy cách và cỡ dung lượng cho bản web ghi sau khi vẽ.
+| Màn | Ngang | Dọc |
+|---|---|---|
+| Chọn phe | Bảng giữa màn, hai thẻ cạnh nhau: cột cờ phe (`cot_co_tong`, `cot_co_lieu`), quân hiệu bậc 1 cạnh tên phe, giới thiệu, dòng cảnh báo, nút màu phe. Bấm nút thì hiện hộp xác nhận | Hai thẻ xếp chồng |
+| Bảng Lôi đài | Đầu bảng: chân dung NPC tròn và câu thoại theo trạng thái. Trái (230 px): khối quân hàm (quân hiệu, tên, nhãn phe, tích lũy, tiêu được, thanh tiến độ tới bậc sau), dưới là ô lượt có thưởng. Phải: ba thẻ mức, viền trên và một đến ba hình thoi theo độ khó (lục `#6fbf7a`, vàng `#e0ac3f`, đỏ `#ff5a4a`), tên, lời, dòng thưởng thắng, dòng nhỏ thua, nút Thách đấu | Khối quân hàm gọn một hàng, thẻ mức thành hàng ngang, nút bên phải |
+| Bảng, chưa đủ điều kiện | Khối quân hàm thành "Chưa đầu quân", ô lượt thành danh sách điều kiện (thiếu đỏ, đủ xanh), thẻ mức xám, dòng khóa, nút xám | như trên |
+| Trong trận | Khối đối thủ giữa cạnh trên trên nền tối mờ: nhãn phái, tên, cấp, thanh máu có phần trăm, đồng hồ dưới thanh máu (mười giây cuối đỏ). Bỏ cuộc là nút nhỏ dưới khung người chơi. Ẩn bảng nhiệm vụ, nhật ký, hàng icon menu. Không che joystick và cụm chiêu | Khối đối thủ xuống dưới hàng khung mình và minimap (theo nhánh `tall` của `HudLayout`) |
+| Kết quả | Bảng giữa màn rộng 380: tiêu đề lớn (THẮNG vàng, THUA, HẾT GIỜ, BỎ CUỘC xám đỏ), lời, tên đối thủ kèm biệt hiệu và mức, dòng thưởng, dải thăng chức hoặc dải đủ 10 trận nếu có, lượt còn lại, nút Đấu tiếp (chính) và Rời đài | Như ngang, rộng 360 |
 
-## 8. Chưa chốt
+Nhãn phái của đối thủ dùng màu nhấn của phái đó (token theo phái trong README.md); mockup tô tạm.
+
+## 8. Tranh
+
+| Tranh (`tranh/`, `ui/`) | Nội dung | Cỡ gốc |
+|---|---|---|
+| `npc_trinh_bat_thien_concept` | Tờ xoay trước, nghiêng, sau cho bên dựng model 3D | 1536 × 1024 |
+| `npc_trinh_bat_thien_chan_dung`, `_s` | Chân dung bán thân, nền trong suốt | 1024, 256 |
+| `o_van_go` | Ô ván gỗ lặp, hình thoi 128 × 64 | 128 × 64 |
+| `tam_tham` | Tấm thảm 10 × 10 ô đặt giữa đài, nửa đỏ son nửa lam sẫm, huy hiệu hổ và sói | 1280 × 640 |
+| `mat_dai_16` | Cả mặt đài 16 × 16 ô (ván cộng thảm) gộp sẵn, nếu không muốn ghép ô | 2048 × 1024 |
+| `mep_tay_nam`, `mep_dong_nam` | Mép đài mặt tây nam (sáng) và đông nam (tối hơn), cao 70 px (khoảng 0,8 đơn vị đứng), đã nghiêng dốc 2:1 | 1024 × 582 |
+| `khan_dai`, `khan_dai_lat` | Khán đài khán giả ảnh ảo: `khan_dai` cho cạnh đông bắc, `khan_dai_lat` (lật gương) cho cạnh tây bắc | 1493 × 953 |
+| `cot_co_tong`, `cot_co_lieu` | Cột cờ góc đài; cũng dùng cho thẻ chọn phe | ~370 × 500 |
+| `trong_tran` | Trống trận, trang trí góc đông | 417 × 452 |
+| `phong_san_thuong`, `phong_san_da`, `phong_bien_may` | Phông ba khung cảnh, lớp nền đứng yên sau đài | 1536 × 864 |
+| `ui/loi_dai`, `_s` | Icon Lôi đài cho HUD và bản đồ | 512, 128 |
+| `ui/co_tong_the`, `ui/co_lieu_the` | Cột cờ đặt giữa khung vuông, nếu thẻ chọn phe cần ô vuông | 512 |
+| `vl_*` | Vật liệu phẳng gốc (ván, thảm, mép, bậc) để chạy lại `cong-cu/dung-dai.py` | |
+
+Cách ghép (`cong-cu/dung-dai.py`, ảnh `mockup/dai-ghep.png`): mặt đài là hình thoi 16 × 16 ô, mép tây nam và đông nam ở dưới, khán đài sau lưng hai cạnh khuất (tây bắc, đông bắc), cột cờ Tống ở góc tây và nam, Liêu ở góc bắc và đông (cờ cao khoảng 320 px ở 2 lần zoom 1), trống trận cạnh góc đông. Bóng đổ của đài, cờ, khán đài do code chiếu theo do-hoa-2-5d.md mục 4. Lớp phát sáng `-sang` của khán đài chưa tách: code tách theo cách ở thanh-tri.md mục 8 bước 3 (giữ điểm lam, tím bão hòa và sáng) nếu muốn khán giả nhấp nháy.
+
+Phông: không có ô đất riêng. Sân thượng và sân đá đã có mặt sàn vẽ trong phông; biển mây không có đất, đài nổi trên mây. Nếu bên code muốn map lớn hơn màn hình, ô nền dùng lại `nen/da-granite-*` (sân thượng) và `nen/san-da-*` (sân đá) của Lạc Hà Trấn.
+
+**Cỡ cho bản web** (gói chính còn khoảng 4 MB). Đo bằng WebP chất lượng 85:
+
+| Nhóm | Cỡ đặt vào game | Dung lượng |
+|---|---|---|
+| Mặt đài ghép ô: `o_van_go` + `tam_tham` | 128 × 64 và 1280 × 640 | ~150 KB |
+| (thay cho trên) `mat_dai_16` gộp sẵn | 2048 × 1024 | ~330 KB |
+| Hai mép đài | 1024 × 582 mỗi tấm | ~47 KB |
+| Khán đài (một tranh, lật bằng code) | rộng 1084 | ~185 KB |
+| Hai cột cờ, trống trận | cao 320, 163 | ~55 KB |
+| Ba phông | 1536 × 864 | ~715 KB (thu về 1280 × 720 còn khoảng 500 KB) |
+| Chân dung 256, icon 128, hai cờ thẻ 256 | | ~52 KB |
+| **Tổng (ghép ô)** | | **khoảng 1,2 MB** |
+
+Bản Unity nhập PNG gốc, Unity tự nén theo nền tảng (PPU 128, pivot giữa đáy cho cột cờ, trống, khán đài; phông là sprite nền theo máy quay).
+
+## 9. Chưa chốt
 
 1. Ba khung cảnh đổi theo cách nào (ngẫu nhiên mỗi trận, theo mức, hay người chơi chọn): bên code đề xuất cho chủ dự án.
 2. Đấu thủ AI có thoại trước trận không. Thiết kế hiện chưa có.
+3. Trận có dừng khi hộp Bỏ cuộc đang mở không. Đề xuất: không dừng (đối thủ vẫn đánh), để bỏ cuộc không thành cách câu giờ.
+4. Có đếm ngược 3, 2, 1 trước khi bắt đầu không. Thiết kế chưa có; nếu có thì dùng chữ lớn giữa màn kiểu tiêu đề kết quả.
+5. Nhãn phái của đối thủ: mockup tô màu tạm; dùng token màu theo phái khi có đủ năm phái.
+6. Thẻ NPC trong bảng thoại chung (npc.md mục 3 câu 2): đợt này có chân dung cho Lôi Đài Chủ; các NPC khác chưa.
