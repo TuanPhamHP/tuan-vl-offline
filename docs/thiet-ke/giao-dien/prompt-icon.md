@@ -51,6 +51,8 @@ Quy tắc hình, để chiêu cũ và chiêu mới cùng một kiểu:
 
 ## 3. Icon tính năng trên HUD
 
+> **Đã thay (20/12/2026):** quy cách icon HUD mới (vẽ màu đầy đủ theo kiểu icon Phúc Lợi, đặt trên đế tròn chung) ở [hud.md](hud.md). Phần dưới chỉ còn để tra cứu bộ cũ.
+
 **Đường dẫn:** `Assets/Game/Art/Icons/Resources/Icons/Hud/<tên>.png`.
 
 Quy cách:

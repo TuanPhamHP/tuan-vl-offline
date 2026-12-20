@@ -1,0 +1,146 @@
+# Thiết kế giao diện: HUD trong thành và icon HUD
+
+Chủ dự án giao ngày 20/12/2026 và duyệt hệ thống cùng ngày. Hai việc:
+
+1. Bộ icon HUD cũ (kim loại tối, viền lam, `prompt-icon.md` mục 3) không đồng bộ với icon Phúc Lợi, Lôi Đài và bị chê xấu. Icon Phúc Lợi (rương sơn mài đỏ vàng) là chuẩn mới; mọi icon HUD vẽ lại theo nó.
+2. HUD khi đứng trong thành bị chê xấu. Chủ dự án tự vẽ mẫu mới (`Art/_Example/hud/mockup/mau-chu-du-an.png`); bố cục dưới đây bám mẫu đó, chỉnh cho khớp các tính năng game đang có.
+
+File này thay mục 3 của `prompt-icon.md` (quy cách icon HUD). Đọc cùng [README.md](README.md) (token màu) và [phuc-loi.md](phuc-loi.md), [loi-dai.md](loi-dai.md) (hai icon mẫu).
+
+**Phạm vi:** chỉ hình và cách bày. Không đổi luật, số liệu, phím tắt hay hành vi của nút. Số trong mockup (máu, tiền, tọa độ, nhiệm vụ) là số giữ chỗ.
+
+Mockup: `Art/_Example/hud/mockup/hud-thanh.html` (mở bằng trình duyệt, tranh nhúng sẵn), ảnh chụp `mockup/hud-thanh.png` (1920 × 886, chụp ở tỉ lệ 2). Nền cảnh là ảnh chụp bản đang chạy, chỉ để soi HUD. So icon cũ và mới: `Art/_Example/hud/so-sanh-icon.png`.
+
+## 1. Icon HUD
+
+### Quy cách hình
+
+- Mỗi icon là **một vật thể vẽ màu đầy đủ**: sơn mài đỏ, vàng kim đánh bóng, điểm linh thạch xanh ngọc, viền sáng ấm, nhìn 3/4 hơi từ trên xuống. Nền trong suốt. Không tự vẽ đĩa, khung hay chữ trong tranh.
+- Game vẽ **một đế tròn chung** (`ui/de_icon.png`: đĩa kính khói tối, viền vàng mảnh) dưới mọi icon, nên cả hàng đều nhau. Icon đặt đè lên đế, to hơn đế một chút (vật thể được phép tràn viền đế khoảng 5%), như mẫu của chủ dự án.
+- Tên dưới icon: chữ trắng ngà `#fff3d6` đậm, viền tối dày (`#2a1608`), cỡ 18 tới 20 đơn vị ở màn ngang.
+- **Chấm đỏ** ở góc trên phải icon khi có việc chờ (quà nhận được, đồ mới): tròn 18 đơn vị, đỏ `#e0201a` có điểm sáng, viền trắng ngà 2. Game vẽ, không nằm trong tranh. Nút nào có chấm là việc của agent code (ví dụ Phúc Lợi khi có mốc chờ nhận, Lôi Đài khi còn lượt có thưởng trong ngày); không có điều kiện rõ thì không vẽ chấm.
+- Không đổi màu theo phái. Màu nhấn phái chỉ dùng ở chỗ khác (thanh, khung bảng).
+
+### Danh sách
+
+Tranh ở `Art/_Example/hud/icon/`: `<tên>.png` 512 px và `<tên>_s.png` 128 px (vật thể nằm gọn, lề khoảng 4%). Mười icon trùng tên với bộ cũ đã được thay sẵn ở `Assets/Game/Art/Icons/Resources/Icons/Hud/<tên>.png` (bản 128 px), nên `IconArt.Hud` dùng được ngay.
+
+| Tên tệp | Nút | Hình | Trạng thái |
+| --- | --- | --- | --- |
+| `tui_do` | Túi Đồ | túi gấm đỏ buộc dây vàng, linh thạch xanh ở miệng túi | thay sẵn trong Assets |
+| `nhan_vat` | Nhân Vật | hiệp khách áo lam viền vàng cầm kiếm | thay sẵn |
+| `vo_cong` | Võ Công | bí kíp mở trang vàng, kiếm đặt ngang | thay sẵn |
+| `nhiem_vu` | Nhiệm Vụ | cuộn giấy đầu vàng, dải lụa và dấu niêm đỏ | thay sẵn |
+| `ban_do` | Bản Đồ | cuộn bản đồ mở nửa, núi sông và đường chấm đỏ | thay sẵn |
+| `cai_dat` | Cài Đặt | pháp luân đồng vàng tám nan, ngọc xanh ở trục | thay sẵn |
+| `auto` | Auto | hai kiếm chuôi vàng bắt chéo trên xoáy linh quang | thay sẵn |
+| `khoa` | Khóa mục tiêu | vòng ngắm vàng bốn mũi, ngọc đỏ giữa | thay sẵn |
+| `nhat` | Nhặt đồ | bàn tay tay áo đỏ đỡ linh thạch và hai đồng tiền | thay sẵn |
+| `danh_thuong` | Nút đánh thường (nền chung khi phái chưa có icon riêng) | nắm tay găng vàng, vệt chém vàng | thay sẵn |
+| `linh_phuong` | Linh Phường | quầy hàng mái ngói đỏ, linh thạch và đồng tiền lỗ vuông | mới, cần nhập vào Assets |
+| `loi_dai` | Lôi Đài | lôi đài vuông thảm đỏ, kiếm giáo bắt chéo, cờ Tống Liêu | mới, thay icon đĩa vàng ở `Art/_Example/loi-dai/ui/loi_dai.png` |
+| `phuc_loi` | Phúc Lợi | giữ nguyên `Art/_Example/phuc-loi/tranh/phuc_loi.png` | đã có |
+
+Icon `loi_dai` cũ có đĩa vàng riêng, đặt lên đế chung sẽ thành hai lớp đĩa, nên vẽ lại bản không đĩa. Bản cũ vẫn dùng được ở chỗ khác (thẻ trong bảng Lôi Đài).
+
+## 2. Mảnh trang trí vàng
+
+Tranh ở `Art/_Example/hud/ui/`, giữ nguyên tỉ lệ, nền trong suốt. Dùng như ảnh thường (không 9-slice), co theo cỡ ghi dưới.
+
+| Tên tệp | Cỡ gốc | Dùng ở | Ghi chú |
+| --- | --- | --- | --- |
+| `khung_chan_dung.png` | 473 × 437 | khung chân dung | vòng vàng có mây cuộn trái dưới, phải trên; lòng trong suốt. Chân dung tròn nằm dưới khung, đường kính khoảng 65% bề ngang khung, tâm ở khoảng (51%, 50%) |
+| `huy_hieu_cap.png` | 357 × 359 | huy hiệu cấp | đĩa vàng lòng men đỏ; số cấp chữ trắng ngà đậm, viền tối, đặt giữa |
+| `goc_may.png` | 438 × 441 | bốn góc minimap | góc chữ L, mây cuộn ở góc dưới trái; ba góc còn lại xoay 90°, 180°, 270° |
+| `vong_nut_danh.png` | 459 × 461 | viền nút đánh thường | vòng vàng dày chạm mây; lòng trong suốt, icon tròn đường kính khoảng 68% bề ngang vòng |
+| `de_icon.png` | 354 × 353 | đế chung của mọi icon HUD, ô bình máu | |
+| `vien_chieu.png` | 360 × 360 | viền nút chiêu | vòng vàng mảnh; icon chiêu tròn đường kính khoảng 88% bề ngang vòng, nằm dưới viền |
+| `the_phai.png` | 545 × 190 | thẻ môn phái dưới thanh máu | đầu trái là ô tròn đặt ấn phái, thân nâu sẫm ghi tên phái, đuôi nhọn |
+| `may_goc.png` | 455 × 387 | mây trang trí góc dưới phải (sau cụm chiêu), lật gương cho góc dưới trái | độ mờ 60 tới 95%, không nhận chạm |
+
+Thanh máu, nội lực, kinh nghiệm, cột menu, ô nhật ký và nút bộ chiêu vẽ bằng code (màu ở mục 3), không cần tranh.
+
+## 3. Bố cục màn ngang
+
+Kích thước tính trên tờ 1920 × 886 của mockup; game co theo tỉ lệ màn như HUD hiện tại.
+
+```
+┌──────────────────────────────────────────────────────────────────────────┐
+│(◯)Thiếu hiệp                       [PL•][LĐ•][LP][TĐ•][BĐ]  ┌ Lạc Hà Trấn ┐│
+│ 30 ▰▰▰▰HP▰▰▰▰▶                                               │  minimap    ││
+│    ▰▰▰MP▰▰▰▶                                                 └─────────────┘│
+│    (ấn) Võ Đang ▶                                             4 bạc 79 đồng │
+│┌──┐ [Chính tuyến] ...                                              (Khóa)   │
+││NV│ Hạ ...: 4/10                                                   (Auto)   │
+││NVật                                                          (c)           │
+││VC│                                                       (c)    (c)       │
+││CĐ│                                                    (c)   (c)  ( ĐÁNH )  │
+│└˅─┘           [nhật ký một dòng ............ ˄]   (bình 84)      ① ② ③ ④  │
+└──────────────────────────────────────────────────────────────────────────┘
+```
+
+**Góc trên trái: thông tin nhân vật**
+- Chân dung tròn trong `khung_chan_dung` (khung rộng 168). Bấm mở Nhân Vật như hiện nay.
+- Huy hiệu cấp (`huy_hieu_cap`, 50) đè góc dưới trái khung chân dung, số cấp cỡ 20.
+- Tên nhân vật bên phải khung, cỡ 26, chữ trắng ngà viền tối.
+- Thanh HP (rộng 290, cao 30) và MP (rộng 270): đầu trái thẳng có vạch vàng `#e3b65a` dày 3, đầu phải nhọn (mũi 16). HP chuyển `#ff8b6e` → `#d8342a` → `#8e1412` từ trên xuống; MP `#8ee8ff` → `#2a9ed8` → `#145a8e`. Nền phần trống `#2a1a12`. Chữ "HP"/"MP" bên trái, số "hiện tại / tối đa" giữa thanh, cỡ 17.
+- Vạch kinh nghiệm mảnh (cao 5) dưới MP, vàng `#c88a2a` → `#ffe08a`. Mẫu của chủ dự án không có, giữ lại vì game đang hiện kinh nghiệm.
+- `the_phai` (rộng 250) dưới các thanh: ấn phái trong ô tròn đầu trái, tên phái chữ `#ffe9b8` cỡ 22. Tân Thủ ghi "Tân Thủ". Ấn phái tạm dùng icon chiêu nội công đặc trưng của phái (mockup dùng `dg_thaicuc`); khi có huy hiệu phái riêng thì thay.
+- Icon trạng thái (buff, debuff) giữ hàng nhỏ dưới thẻ phái như hiện nay.
+
+**Góc trên phải: hàng icon và minimap**
+- Hàng 5 icon, từ trái sang: **Phúc Lợi, Lôi Đài, Linh Phường, Túi Đồ, Bản Đồ**. Mỗi nút rộng 104: đế 80, icon 76, tên dưới.
+- Minimap vuông 216 × 190, viền vàng `#c99a3e` dày 2, bốn góc `goc_may` (70). Tên map ở đầu khung trên dải tối mờ hai đầu, tọa độ dưới tên. Chấm người chơi giữ như hiện nay. Bấm mở Bản Đồ.
+- Tiền ngay dưới minimap, chữ vàng `#ffd75a` cỡ 18, hiển thị qua hàm tiền chung (không tự ghép chữ).
+
+**Cột menu dọc bên trái**
+- Khung dọc rộng 104, nền tối `rgba(28,18,12,.86)`, viền vàng `#c99a3e` dày 2, bo 14.
+- Từ trên xuống: **Nhiệm Vụ, Nhân Vật, Võ Công, Cài Đặt**, mỗi nút cao 108 (đế 64, icon 68, tên cỡ 18). Đáy cột là mũi tên vàng gập cột lại (thu còn mũi tên).
+- Bảng theo dõi nhiệm vụ đứng ngay bên phải cột (cách 12), nền tối mờ dần sang phải, vạch vàng bên trái; tiêu đề vàng `#ffd75a` cỡ 17, dòng bước cỡ 15, số tiến độ xanh ngọc `#7ff0c8`. Các tab Nhiệm vụ, Truy nã hiện có giữ ở đầu bảng này.
+
+**Dưới phải: cụm chiêu**
+- Nút đánh thường: `vong_nut_danh` 186 ở góc, icon tròn trong lòng (icon của chiêu đánh thường theo phái, thiếu thì `danh_thuong`).
+- Chiêu: vòng tròn icon 84 dưới `vien_chieu` 96, xếp trên hai cung quanh nút đánh (cung trong bán kính 170, cung ngoài 290 tính từ tâm nút đánh). Tầng chiêu ở góc dưới phải chữ `#ffe9b8` cỡ 16. Đang hồi chiêu: phủ quạt tối 62% quay theo thời gian, số giây giữa nút cỡ 24.
+- Auto: nút icon trên cung, phía trên phải cụm; đang bật thì đế sáng viền vàng. Khóa mục tiêu: nút nhỏ hơn (đế 64) ngay trên Auto.
+- Ô bình máu: đế chung 84 với tranh bình đang chọn, số lượng góc dưới phải, đặt bên trái cung ngoài.
+- Bốn nút bộ chiêu 1 đến 4: tròn 28 dưới cụm, đang chọn thì viền `#ffd75a`, nền `#5a3a12`.
+- `may_goc` sau cụm chiêu ở góc dưới phải, không nhận chạm.
+
+**Giữa dưới: nhật ký một dòng**
+- Thanh cao 58, rộng khoảng 1/3 màn, nền `rgba(18,11,7,.8)`, viền `#b8893a` dày 2, bo 12. Đầu trái là ô tròn icon nhỏ (`nhiem_vu_s`), giữa là dòng nhật ký mới nhất cỡ 19: nhãn kênh màu lam `#7fd8ff` ("[Hệ thống]", "[Chiến đấu]"), tên vật phẩm, số màu vàng `#ffd75a`. Đầu phải là nút mũi tên mở rộng.
+- Mở rộng thì thành bảng nhật ký như hiện nay với các tab Tổng hợp, Chiến đấu, Hệ thống.
+- Đây là nhật ký chơi đơn, không phải ô chat. Không có kênh "Thế Giới" như mẫu.
+
+**Không đổi:** joystick dưới trái, mục tiêu giữa trên, nút nói chuyện nhanh với NPC cạnh cụm chiêu, tên trên đầu nhân vật.
+
+## 4. Màn dọc và máy tính
+
+- Máy tính (chuột, bàn phím): cùng bố cục; nhãn phím tắt nhỏ ở góc nút như hiện nay.
+- Màn dọc: hàng 5 icon xuống dưới minimap thành lưới 3 + 2; cột trái giữ nguyên, gập mặc định; cụm chiêu thu nhỏ 85%.
+
+## 5. Nguồn tranh
+
+Vẽ bằng Figma AI (GPT Flare) ngày 20/12/2026, 5 ảnh lưới 2 × 2 ở `Art/_Example/hud/goc/` (khoảng 45 credit):
+
+| Ảnh | Nội dung |
+| --- | --- |
+| `luoi-1.png` | tui_do, nhan_vat, vo_cong, nhiem_vu |
+| `luoi-2.png` | ban_do, linh_phuong, cai_dat, loi_dai |
+| `luoi-3.png` | auto, khoa, nhat, danh_thuong |
+| `luoi-4.png` | khung_chan_dung, huy_hieu_cap, goc_may, vong_nut_danh |
+| `luoi-5.png` | de_icon, vien_chieu, the_phai, may_goc |
+
+Cắt: icon bằng `Art/_Example/vat-pham-linh-thach/cong-cu/cat-luoi.py`; mảnh giao diện bằng `cong-cu/cat-vung.py` (theo vùng liền, vì `the_phai` tràn qua ô lưới). Mockup ghép bằng `cong-cu/build.py` từ `cong-cu/mockup.tpl.html`.
+
+Câu lệnh mẫu để vẽ thêm icon cùng kiểu (tiếng Anh, lưới 2 × 2):
+
+```
+Four separate mobile game HUD menu icons arranged in a 2x2 grid, each object centered in its own quadrant with generous empty space around it, transparent background. Consistent style for all four: richly hand-painted xianxia wuxia mobile game icon art, like a premium red lacquer and gold treasure chest icon: vivid saturated colors, deep red lacquer, polished gold trim and filigree, small glowing teal-cyan spirit crystals as accents, warm golden rim light, soft painterly shading, thick bold readable silhouette, slight 3/4 top-down view, same scale and line weight. Top-left: {…}. Top-right: {…}. Bottom-left: {…}. Bottom-right: {…}. No text, no letters, no frame, no circle or disc background.
+```
+
+## 6. Chưa chốt
+
+- Mẫu của chủ dự án có **Hoạt Động, Shop, Quà, Bạn Bè**. Game chưa có hệ thống tương ứng (Bạn Bè cũng không hợp bản chơi đơn), nên chưa vẽ. Khi có tính năng thì vẽ thêm theo câu lệnh mẫu ở mục 5.
+- Cảnh trấn trong mẫu (hoa đào, đèn lồng ấm, màu nắng chiều) là việc tranh map, không thuộc đợt này.
+- Huy hiệu riêng cho từng phái (thay icon chiêu trên thẻ phái): chưa vẽ.
+- Điều kiện hiện chấm đỏ của từng nút: agent code đề xuất, chủ dự án duyệt.
