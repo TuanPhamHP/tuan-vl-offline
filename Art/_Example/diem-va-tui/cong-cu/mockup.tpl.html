@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mockup: Danh vọng, Sư môn, Công trạng, túi Yếu Quyết, Mật Tịch, cây trồng</title>
+<style>
+@font-face{font-family:Oswald;font-weight:600;src:url({{font:oswald-vietnamese-600-normal.woff2}}) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:Oswald;font-weight:600;src:url({{font:oswald-latin-600-normal.woff2}}) format('woff2')}
+@font-face{font-family:Oswald;font-weight:700;src:url({{font:oswald-vietnamese-700-normal.woff2}}) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:Oswald;font-weight:700;src:url({{font:oswald-latin-700-normal.woff2}}) format('woff2')}
+:root{
+  --bg0:#05090b;--bg1:#071014;--bg2:#0b1519;--bg3:#111e23;--line:#1d2a30;
+  --tx1:#f2f6f7;--tx2:#c3ced3;--tx3:#93a3ab;--tx4:#5f6d73;
+  --q0:#b9b5cf;--q1:#53e08c;--q2:#4fb2ff;--q3:#bc72ff;--q4:#ffc94d;
+  --ok:#6fe0a0;--ng:#ff5a5a;--bon:#ffd35a;--lore:#c7b98f;
+  --ac:#dfe7ef;--ac2:#7fb4e6;--acd:#3a5470;--gold:#ffd35a;--gold2:#c9953a;
+  --tong:#d8432f;--lieu:#3d6fd1;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#141c1f radial-gradient(circle at 30% 10%,#25343a,#0a1114 70%);color:var(--tx2);font-family:Oswald,sans-serif;font-weight:600;padding:28px 16px 60px;display:flex;flex-direction:column;align-items:center;gap:34px}
+h2{font-weight:700;color:#f6e7bf;letter-spacing:.06em;margin:0 0 -18px;font-size:22px;text-shadow:0 0 10px rgba(255,211,90,.35)}
+.note{max-width:1180px;font-size:14px;line-height:1.5;color:#cfd8d2}
+.note b{color:var(--gold)}
+b,.num{font-weight:700;font-variant-numeric:tabular-nums}
+.panel{position:relative;background:linear-gradient(180deg,rgba(11,21,25,.97),rgba(5,9,11,.97));border:1px solid #2b4048;
+  clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 14px),0 14px);
+  box-shadow:0 20px 60px #000a;overflow:hidden}
+.panel::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(127,180,230,.025) 0 1px,transparent 1px 4px)}
+.head{height:48px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #22343b;background:linear-gradient(180deg,#0f1d22,#0a1418);font-weight:700;font-size:22px;letter-spacing:.12em;color:#f6e7bf;position:relative}
+.head .x{position:absolute;right:14px;top:8px;width:30px;height:30px;border:1px solid #3a525b;display:grid;place-items:center;font-size:15px;color:var(--tx2)}
+.blk{background:#0a1418;border:1px solid #1d2a30;padding:10px;position:relative}
+.blk h4{margin:0 0 8px;font-weight:700;font-size:14px;letter-spacing:.08em;color:var(--ac2)}
+.slot{width:54px;height:54px;background:radial-gradient(circle at 50% 40%,#1a2a30,#081013);border:1px solid #2e434a;position:relative}
+.slot img{position:absolute;inset:3px;width:46px;height:46px;object-fit:contain}
+.ln{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;border-bottom:1px dotted #1a272c}
+.ln span:last-child{color:var(--tx1);font-weight:700}
+
+/* ===== Ba hàng điểm (component g-diem) ===== */
+.diem{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:2px 8px;padding:7px 8px;background:linear-gradient(90deg,rgba(127,180,230,.08),transparent 70%);border-left:2px solid var(--ac2);position:relative}
+.diem+.diem{margin-top:6px}
+.diem img{grid-row:1/3;width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 1px 2px #000)}
+.diem .k{font-size:12px;color:var(--tx3);letter-spacing:.04em}
+.diem .bac{font-weight:700;font-size:15px;color:#f6e7bf;grid-column:2;}
+.diem .v{grid-row:1/3;grid-column:3;text-align:right;line-height:1.15}
+.diem .v .big{font-weight:700;font-size:18px;color:var(--tx1)}
+.diem .v .sub{font-size:11.5px;color:var(--tx3)}
+.diem .v .sub b{color:var(--ok)}
+.diem .phe{display:inline-block;margin-left:6px;padding:0 6px;font-size:11px;line-height:17px;color:#fff;vertical-align:2px}
+.phe.tong{background:var(--tong)}.phe.lieu{background:var(--lieu)}
+.diem .qh{width:22px;height:22px;vertical-align:-5px;margin-left:4px}
+.diem .tip{position:absolute;right:6px;top:4px;font-size:11px;color:var(--tx4)}
+
+/* Bảng bậc danh vọng (chạm hàng Danh vọng) */
+.ladder{display:flex;flex-direction:column;gap:3px;font-size:13px}
+.ladder div{display:flex;justify-content:space-between;padding:4px 8px;background:#0b161a;border:1px solid #17242a;color:var(--tx3)}
+.ladder div.done{color:var(--tx2)}
+.ladder div.on{border-color:var(--gold2);background:linear-gradient(90deg,rgba(255,211,90,.18),rgba(255,211,90,.03));color:#fff6d8}
+.ladder div span:last-child{font-variant-numeric:tabular-nums}
+
+/* ===== Võ công ===== */
+.sk{width:64px;height:64px;position:relative;border:1px solid #2e434a;border-radius:50%;overflow:hidden}
+.sk img{width:100%;height:100%}
+.sk.off img{filter:grayscale(.85) brightness(.5)}
+.sk .lv{position:absolute;right:6px;bottom:2px;font-weight:700;font-size:15px;color:#ffe15a;text-shadow:0 1px 0 #000,0 0 4px #000}
+.sk .need{position:absolute;inset:auto 0 6px 0;text-align:center;font-size:11px;color:#bfb4a0;text-shadow:0 1px 0 #000}
+.req{display:inline-flex;gap:0;font-size:14px;border:1px solid #2a3c43;background:#0b1519}
+.req span{padding:3px 10px}
+.req span+span{border-left:1px solid #2a3c43}
+.req .ok{color:var(--ok)}.req .ng{color:var(--ng)}
+
+/* ===== Thẻ túi ===== */
+.card{width:300px;padding:14px;background:linear-gradient(180deg,#0d181c,#0b1418 60%,color-mix(in srgb,var(--qc) 18%,#0b1418));border:1px solid color-mix(in srgb,var(--qc) 50%,#1d2a30);
+  clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.card .top{display:flex;gap:12px}
+.card .pic{width:96px;height:96px;flex:none;background:radial-gradient(circle,color-mix(in srgb,var(--qc) 28%,#0b1519),#071014 70%);border:1px solid color-mix(in srgb,var(--qc) 55%,#1d2a30);position:relative}
+.card .pic img{position:absolute;inset:4px;width:86px;height:86px;object-fit:contain}
+.card .nm{font-weight:700;font-size:19px;color:var(--qc);line-height:1.15}
+.card .qn{font-size:12px;color:var(--qc);opacity:.85}
+.card .kd{font-size:12.5px;color:var(--tx3);margin-top:4px}
+.card .use{font-size:13.5px;color:var(--tx2);margin:10px 0 6px}
+.card .lore{font-size:13px;color:var(--lore);font-style:italic;line-height:1.4}
+.card .cnt{font-size:12.5px;color:var(--tx3);margin-top:8px}
+.btns{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;height:38px;display:grid;place-items:center;font-weight:700;font-size:15px;letter-spacing:.04em;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,7px 100%,0 50%)}
+.btn.go{color:#3a2306;background:linear-gradient(180deg,#ffe9a6,#e0ac3f)}
+.btn.sec{color:var(--tx1);background:linear-gradient(180deg,#2a4250,#16252d);outline:1px solid #3d5966}
+.q0{--qc:var(--q0)}.q1{--qc:var(--q1)}.q2{--qc:var(--q2)}.q3{--qc:var(--q3)}.q4{--qc:var(--q4)}
+
+/* ===== Màn mở túi ===== */
+.open{position:relative;width:560px;height:430px;background:radial-gradient(circle at 50% 44%,color-mix(in srgb,var(--qc) 30%,#081014) 0,#05090b 62%);overflow:hidden;display:flex;flex-direction:column;align-items:center}
+.open .rays{position:absolute;left:50%;top:44%;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(color-mix(in srgb,var(--qc) 35%,transparent) 0 6deg,transparent 6deg 18deg);border-radius:50%;
+  -webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%);animation:spin 18s linear infinite;opacity:.8}
+@keyframes spin{to{transform:rotate(360deg)}}
+.open .ring{position:absolute;left:50%;top:44%;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;box-shadow:0 0 50px 12px color-mix(in srgb,var(--qc) 60%,transparent),inset 0 0 30px color-mix(in srgb,var(--qc) 50%,transparent);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06);opacity:.6}}
+.open .item{position:absolute;left:50%;top:44%;width:210px;height:210px;margin:-105px 0 0 -105px;object-fit:contain;filter:drop-shadow(0 6px 12px #000)}
+.open .ttl{position:absolute;top:16px;font-size:14px;color:var(--tx3);letter-spacing:.1em}
+.open .got{position:absolute;bottom:64px;text-align:center}
+.open .got .nm{font-weight:700;font-size:24px;color:var(--qc);text-shadow:0 0 12px color-mix(in srgb,var(--qc) 60%,transparent)}
+.open .got .qn{font-size:13px;color:var(--tx3)}
+.open .btns{position:absolute;bottom:14px;width:320px}
+.spark{position:absolute;width:6px;height:6px;background:#fff;border-radius:50%;box-shadow:0 0 8px 3px var(--qc)}
+.grid5{display:grid;grid-template-columns:repeat(5,92px);gap:10px;padding:56px 20px 0}
+.res{height:118px;background:#0b1519;border:1px solid color-mix(in srgb,var(--qc) 55%,#1d2a30);display:flex;flex-direction:column;align-items:center;padding:6px;position:relative}
+.res img{width:70px;height:70px;object-fit:contain}
+.res span{font-size:11.5px;color:var(--qc);text-align:center;line-height:1.15;margin-top:2px}
+.res.hot{box-shadow:0 0 16px color-mix(in srgb,var(--qc) 70%,transparent)}
+
+/* ===== Cây trên map ===== */
+.map{position:relative;width:900px;height:400px;background:linear-gradient(180deg,#8aa86a,#6d8a52);overflow:hidden}
+.map::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(26.565deg,rgba(0,0,0,.05) 0 1px,transparent 1px 64px),repeating-linear-gradient(-26.565deg,rgba(0,0,0,.05) 0 1px,transparent 1px 64px)}
+.tree{position:absolute;transform:translateX(-50%);text-align:center}
+.tree img{display:block}
+.plate{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center;font-size:13px;line-height:1.2;text-shadow:0 1px 2px #000,0 0 3px #000}
+.plate .n{color:#fff;font-weight:700}
+.plate .o{color:#cfe3ff}
+.plate .t{color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
+.plate .t.ripe{color:var(--ok)}
+.fruit{position:absolute;width:40px;height:40px}
+.stages{display:flex;gap:16px;align-items:flex-end}
+.stages figure{margin:0;text-align:center;font-size:12px;color:var(--tx3)}
+.stages img{display:block;width:150px;height:150px}
+.row{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap;justify-content:center}
+.lbl{max-width:780px;margin-left:auto;margin-right:auto;font-size:12px;color:var(--tx4);text-align:center;margin-top:6px}
+
+/* ===== Điện thoại ===== */
+.phone{width:fit-content;margin:0 auto;border:10px solid #000;border-radius:34px;background:#000;box-shadow:0 0 0 2px #333,0 20px 40px #000}
+.phone .scr{border-radius:24px;overflow:hidden;background:#24312a}
+</style>
+</head>
+<body>
+
+<div class="note"><b>Mockup ba loại điểm, túi Yếu Quyết, túi Mật Tịch, cây trồng</b> (20/12/2026, tài liệu <code>docs/thiet-ke/giao-dien/diem-va-tui.md</code>). Hình tham khảo cho agent code. Khung vát, mạch kẻ dựng bằng CSS ở đây; trong Unity là khung 9-slice và tint USS theo README giao diện. Mọi số trong ảnh (điểm, mốc quân hàm, đồng hồ) là <b>số giữ chỗ</b>, không phải đề xuất. Font Oswald: SemiBold cho nội dung, Bold cho tiêu đề, tên, nút, số. Phái minh họa: Võ Đang (màu nhấn <code>--ac2</code> #7fb4e6).</div>
+
+<!-- ===================== 1. Bảng Nhân vật ===================== -->
+<h2>1. Bảng Nhân vật: thêm ba hàng điểm</h2>
+<div class="note">Ba hàng nằm ở khối trái, ngay dưới phái, cấp, kinh nghiệm; không thêm tab. Chạm một hàng thì khối giữa đổi sang bảng bậc của loại điểm đó (danh vọng: 7 bậc; sư môn: 7 danh hiệu của phái; công trạng: 6 quân hàm kèm quân hiệu của phe), chạm lần nữa hoặc chạm chỗ khác thì về thuộc tính. Chưa nhập môn thì hàng Sư môn mờ, ghi "Chưa nhập môn". Chưa chọn phe thì hàng Công trạng ghi "Chưa chọn phe".</div>
+<div class="panel" style="width:1100px">
+  <div class="head">Nhân vật<div class="x">✕</div></div>
+  <div style="display:grid;grid-template-columns:350px 1fr 300px;gap:10px;padding:10px">
+    <div class="blk">
+      <div style="display:flex;gap:10px">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div class="slot"><img src="{{img:trangbi/t3_helm_s.png}}"></div><div class="slot"><img src="{{img:trangbi/t3_armor_s.png}}"></div><div class="slot"><img src="{{img:trangbi/t3_pants_s.png}}"></div><div class="slot"><img src="{{img:trangbi/t3_boots_s.png}}"></div>
+        </div>
+        <div style="flex:1;background:radial-gradient(circle at 50% 40%,#1b2c33,#081013);border:1px solid #1d2a30;display:grid;place-items:center;color:var(--tx4);font-size:12px">chân dung 3D</div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:6px;align-items:center"><div class="slot"><img src="{{img:trangbi/t3_sword_s.png}}"></div><div class="slot"><img src="{{img:trangbi/t3_ring_s.png}}"></div><div class="slot"><img src="{{img:trangbi/t3_pendant_s.png}}"></div><div style="margin-left:auto;text-align:right"><div style="font-size:11px;color:var(--tx3)">Lực chiến</div><b style="font-size:22px;color:var(--gold)">18.420</b></div></div>
+      <div style="margin:8px 0 10px;font-size:14px;color:var(--tx1)"><b>Võ Đang</b> · Tục Gia · <b>Cấp 34</b><div style="height:5px;background:#081013;border:1px solid #22343b;margin-top:4px"><div style="width:62%;height:100%;background:linear-gradient(90deg,#3a7bd5,#7fb4e6)"></div></div></div>
+
+      <div class="diem" style="border-left-color:var(--gold2)"><img src="{{img:tranh/danh_vong_s.png}}"><span class="k">Danh vọng</span><span class="bac">Danh Động Nhất Phương</span><div class="v"><div class="big">1.240</div><div class="sub">bậc sau: 2.000</div></div></div>
+      <div class="diem"><img src="{{img:tranh/su_mon_s.png}}"><span class="k">Sư môn</span><span class="bac">Đạo Sĩ</span><div class="v"><div class="big">2.860</div><div class="sub">tiêu được <b>740</b></div></div></div>
+      <div class="diem" style="border-left-color:var(--tong)"><img src="{{img:tranh/cong_trang_s.png}}"><span class="k">Công trạng</span><span class="bac">Hiệu Úy <img class="qh" src="{{img:tranh/quan_hieu_tong_2_s.png}}"><span class="phe tong">Tống</span></span><div class="v"><div class="big">5.300</div><div class="sub">tiêu được <b>1.150</b></div></div></div>
+    </div>
+    <div class="blk"><h4>Danh vọng · các bậc</h4>
+      <div class="ladder">
+        <div class="done"><span>Vô Danh Tiểu Tốt</span><span>0</span></div>
+        <div class="done"><span>Sơ Nhập Giang Hồ</span><span>200</span></div>
+        <div class="done"><span>Tiểu Hữu Danh</span><span>600</span></div>
+        <div class="on"><span>Danh Động Nhất Phương</span><span>1.200</span></div>
+        <div><span>Uy Chấn Võ Lâm</span><span>2.000</span></div>
+        <div><span>Danh Chấn Thiên Hạ</span><span>3.000</span></div>
+        <div><span>Lưu Danh Thiên Cổ</span><span>10.000</span></div>
+      </div>
+      <div style="font-size:12px;color:var(--tx4);margin-top:10px">Khối giữa đổi sang bảng này khi chạm hàng Danh vọng. Bậc đang có viền vàng; bậc đã qua chữ sáng, bậc chưa tới chữ mờ.</div>
+    </div>
+    <div class="blk"><h4>Công trạng · quân hàm (phe Tống)</h4>
+      <div class="ladder">
+        <div class="done"><span><img src="{{img:tranh/quan_hieu_tong_1_s.png}}" style="width:22px;vertical-align:-6px"> Binh Sĩ</span><span>…</span></div>
+        <div class="on"><span><img src="{{img:tranh/quan_hieu_tong_2_s.png}}" style="width:22px;vertical-align:-6px"> Hiệu Úy</span><span>…</span></div>
+        <div><span><img src="{{img:tranh/quan_hieu_tong_3_s.png}}" style="width:22px;vertical-align:-6px"> Thống Lĩnh</span><span>…</span></div>
+        <div><span><img src="{{img:tranh/quan_hieu_tong_4_s.png}}" style="width:22px;vertical-align:-6px"> Phó Tướng</span><span>…</span></div>
+        <div><span><img src="{{img:tranh/quan_hieu_tong_5_s.png}}" style="width:22px;vertical-align:-6px"> Đại Tướng</span><span>…</span></div>
+        <div><span><img src="{{img:tranh/quan_hieu_tong_6_s.png}}" style="width:22px;vertical-align:-6px"> Nguyên Soái</span><span>…</span></div>
+      </div>
+      <div style="font-size:12px;color:var(--tx4);margin-top:10px">Ví dụ bảng khi chạm hàng Công trạng. Mốc do bên code đặt (ghi "…" ở đây).</div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div>
+    <div class="phone"><div class="scr" style="width:390px;height:780px;padding:8px">
+      <div class="panel" style="height:100%">
+        <div class="head" style="height:40px;font-size:18px">Nhân vật<div class="x" style="width:26px;height:26px;top:6px">✕</div></div>
+        <div style="padding:8px;display:flex;flex-direction:column;gap:8px">
+          <div class="blk" style="display:flex;gap:8px;padding:8px">
+            <div style="display:grid;grid-template-columns:repeat(2,46px);gap:5px">
+              <div class="slot" style="width:46px;height:46px"><img src="{{img:trangbi/t3_helm_s.png}}" style="width:38px;height:38px"></div><div class="slot" style="width:46px;height:46px"><img src="{{img:trangbi/t3_sword_s.png}}" style="width:38px;height:38px"></div>
+              <div class="slot" style="width:46px;height:46px"><img src="{{img:trangbi/t3_armor_s.png}}" style="width:38px;height:38px"></div><div class="slot" style="width:46px;height:46px"><img src="{{img:trangbi/t3_ring_s.png}}" style="width:38px;height:38px"></div>
+              <div class="slot" style="width:46px;height:46px"><img src="{{img:trangbi/t3_pants_s.png}}" style="width:38px;height:38px"></div><div class="slot" style="width:46px;height:46px"><img src="{{img:trangbi/t3_pendant_s.png}}" style="width:38px;height:38px"></div>
+            </div>
+            <div style="flex:1;background:radial-gradient(circle at 50% 40%,#1b2c33,#081013);border:1px solid #1d2a30;display:grid;place-items:center;color:var(--tx4);font-size:12px">chân dung</div>
+          </div>
+          <div style="font-size:13px;color:var(--tx1)"><b>Võ Đang</b> · Tục Gia · <b>Cấp 34</b> · Lực chiến <b style="color:var(--gold)">18.420</b></div>
+          <div class="blk" style="padding:6px">
+            <div class="diem" style="border-left-color:var(--gold2)"><img src="{{img:tranh/danh_vong_s.png}}"><span class="k">Danh vọng</span><span class="bac">Danh Động Nhất Phương</span><div class="v"><div class="big">1.240</div><div class="sub">bậc sau: 2.000</div></div></div>
+            <div class="diem"><img src="{{img:tranh/su_mon_s.png}}"><span class="k">Sư môn</span><span class="bac">Đạo Sĩ</span><div class="v"><div class="big">2.860</div><div class="sub">tiêu được <b>740</b></div></div></div>
+            <div class="diem" style="border-left-color:var(--lieu)"><img src="{{img:tranh/cong_trang_s.png}}"><span class="k">Công trạng</span><span class="bac">Thống Lĩnh <img class="qh" src="{{img:tranh/quan_hieu_lieu_3_s.png}}"><span class="phe lieu">Liêu</span></span><div class="v"><div class="big">9.800</div><div class="sub">tiêu được <b>2.400</b></div></div></div>
+          </div>
+          <div class="blk" style="padding:8px;flex:1"><h4>Thuộc tính</h4>
+            <div class="ln"><span>Sinh lực</span><span>4.820</span></div><div class="ln"><span>Nội lực</span><span>2.110</span></div><div class="ln"><span>Ngoại công</span><span>612</span></div><div class="ln"><span>Nội công</span><span>380</span></div><div class="ln"><span>Ngoại phòng</span><span>455</span></div><div class="ln"><span>…</span><span></span></div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+    <div class="lbl">Điện thoại dọc: ba hàng điểm thành một khối riêng giữa khối trang bị và thuộc tính (ví dụ phe Liêu).</div>
+  </div>
+  <div>
+    <div class="phone"><div class="scr" style="width:780px;height:390px;padding:8px">
+      <div class="panel" style="height:100%">
+        <div class="head" style="height:36px;font-size:17px">Nhân vật<div class="x" style="width:24px;height:24px;top:5px">✕</div></div>
+        <div style="display:grid;grid-template-columns:270px 1fr 200px;gap:6px;padding:6px;height:calc(100% - 36px)">
+          <div class="blk" style="padding:6px">
+            <div style="display:flex;gap:5px;margin-bottom:6px"><div class="slot" style="width:40px;height:40px"><img src="{{img:trangbi/t3_helm_s.png}}" style="width:32px;height:32px"></div><div class="slot" style="width:40px;height:40px"><img src="{{img:trangbi/t3_armor_s.png}}" style="width:32px;height:32px"></div><div class="slot" style="width:40px;height:40px"><img src="{{img:trangbi/t3_sword_s.png}}" style="width:32px;height:32px"></div><div class="slot" style="width:40px;height:40px"><img src="{{img:trangbi/t3_ring_s.png}}" style="width:32px;height:32px"></div><div class="slot" style="width:40px;height:40px"><img src="{{img:trangbi/t3_pendant_s.png}}" style="width:32px;height:32px"></div></div>
+            <div style="font-size:12px;color:var(--tx1);margin-bottom:5px"><b>Võ Đang</b> · Tục Gia · <b>Cấp 34</b></div>
+            <div class="diem" style="padding:4px 6px;border-left-color:var(--gold2)"><img src="{{img:tranh/danh_vong_s.png}}" style="width:28px;height:28px"><span class="k">Danh vọng</span><span class="bac" style="font-size:13px">Danh Động Nhất Phương</span><div class="v"><div class="big" style="font-size:15px">1.240</div></div></div>
+            <div class="diem" style="padding:4px 6px"><img src="{{img:tranh/su_mon_s.png}}" style="width:28px;height:28px"><span class="k">Sư môn</span><span class="bac" style="font-size:13px">Đạo Sĩ</span><div class="v"><div class="big" style="font-size:15px">2.860</div><div class="sub">tiêu <b>740</b></div></div></div>
+            <div class="diem" style="padding:4px 6px;border-left-color:var(--tong)"><img src="{{img:tranh/cong_trang_s.png}}" style="width:28px;height:28px"><span class="k">Công trạng</span><span class="bac" style="font-size:13px">Hiệu Úy <span class="phe tong">Tống</span></span><div class="v"><div class="big" style="font-size:15px">5.300</div><div class="sub">tiêu <b>1.150</b></div></div></div>
+          </div>
+          <div class="blk" style="padding:6px"><h4>Thuộc tính</h4><div class="ln"><span>Sinh lực</span><span>4.820</span></div><div class="ln"><span>Nội lực</span><span>2.110</span></div><div class="ln"><span>Ngoại công</span><span>612</span></div><div class="ln"><span>Nội công</span><span>380</span></div><div class="ln"><span>…</span><span></span></div></div>
+          <div class="blk" style="padding:6px"><h4>Tiềm năng</h4><div class="ln"><span>Sức mạnh</span><span>120</span></div><div class="ln"><span>Thân pháp</span><span>86</span></div><div class="ln"><span>…</span><span></span></div></div>
+        </div>
+      </div>
+    </div></div>
+    <div class="lbl">Điện thoại ngang (tờ gọn ba khối): ba hàng ở khối trái, cỡ chữ nhỏ một bậc, hàng Danh vọng bỏ dòng "bậc sau".</div>
+  </div>
+</div>
+
+<!-- ===================== 2. Võ công ===================== -->
+<h2>2. Bảng Võ công: điều kiện mở chiêu</h2>
+<div class="note">Chỉ ghi điều kiện, không ghi số còn thiếu. Ô chiêu chưa học ghi cấp mở như hiện nay; khung chi tiết thêm dòng yêu cầu dạng <b>Cấp 30 | D.Vọng 1.200</b>. Vế nào đạt thì xanh <code>--ok</code>, chưa đạt thì đỏ <code>--ng</code>. Chiêu không đòi danh vọng (dưới cấp 10) thì bỏ vế D.Vọng.</div>
+<div class="panel" style="width:900px;padding:14px">
+  <div style="display:flex;gap:18px">
+    <div style="display:grid;grid-template-columns:repeat(4,64px);gap:12px">
+      <div class="sk"><img src="{{img:icon/tg_tieudao.png}}"><span class="lv">12</span></div>
+      <div class="sk"><img src="{{img:icon/tg_thevan.png}}"><span class="lv">10</span></div>
+      <div class="sk"><img src="{{img:icon/tg_kykinh.png}}"><span class="lv">8</span></div>
+      <div class="sk"><img src="{{img:icon/tg_butphap.png}}"><span class="lv">6</span></div>
+      <div class="sk"><img src="{{img:icon/tg_thieuduong.png}}"><span class="lv">9</span></div>
+      <div class="sk"><img src="{{img:icon/tg_thattinh.png}}"><span class="lv">5</span></div>
+      <div class="sk"><img src="{{img:icon/tg_luckhi.png}}"><span class="lv">3</span></div>
+      <div class="sk off" style="box-shadow:0 0 0 2px var(--gold)"><img src="{{img:icon/tg_thieuam.png}}"><span class="need">Cấp 30</span></div>
+    </div>
+    <div class="blk" style="flex:1">
+      <div style="display:flex;gap:12px;align-items:center"><div class="sk off" style="width:56px;height:56px"><img src="{{img:icon/tg_thieuam.png}}"></div>
+        <div><div style="font-weight:700;font-size:20px;color:var(--tx1)">Thiếu Âm Quyết</div><div style="font-size:12.5px;color:var(--tx3)">Chủ động · Đơn mục tiêu · Hành Thổ</div></div></div>
+      <div style="margin:12px 0 8px;font-size:13px;color:var(--tx3)">Yêu cầu</div>
+      <div class="req"><span class="ok">Cấp 30</span><span class="ng">D.Vọng 1.200</span></div>
+      <div style="font-size:12px;color:var(--tx4);margin-top:6px">Ví dụ nhân vật cấp 34, danh vọng 980: cấp đạt (xanh), danh vọng chưa đạt (đỏ). Nút Học mờ.</div>
+      <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">
+        <div class="req"><span class="ok">Cấp 10</span><span class="ok">D.Vọng 200</span></div>
+        <div class="req"><span class="ng">Cấp 50</span><span class="ng">D.Vọng 3.000</span></div>
+        <div class="req"><span class="ng">Cấp 80</span><span class="ng">D.Vọng 10.000</span></div>
+      </div>
+      <div class="btns" style="width:220px"><div class="btn sec" style="opacity:.45">Học</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 3. Thẻ túi ===================== -->
+<h2>3. Thẻ túi trong hành trang</h2>
+<div class="note">Dùng chung thẻ vật phẩm (<code>GearUi.GoodsCard</code>): tranh, tên màu phẩm chất, Loại, công dụng, lời dẫn in nghiêng, số đang có. Túi không có bản khóa. Nút <b>Dùng</b> mở một túi, <b>Mở hết</b> (khi có từ 2 túi cùng loại) mở tất cả và hiện lưới kết quả.</div>
+<div class="row">
+  <div class="card q4"><div class="top"><div class="pic"><img src="{{img:tranh/tui_yeu_quyet_4_s.png}}"></div><div><div class="nm">Cẩm Nang Trời Rơi</div><div class="qn">Thần binh</div><div class="kd">Loại: Túi Yếu Quyết</div></div></div>
+    <div class="use">Mở ra một Yếu Quyết ngẫu nhiên của Võ Đang.</div><div class="lore">Rơi trúng đầu đúng lúc đang khấn xin bí kíp. Lần sau nhớ khấn nhỏ thôi.</div><div class="cnt">Đang có 3</div>
+    <div class="btns"><div class="btn go">Dùng</div><div class="btn sec">Mở hết</div></div></div>
+  <div class="card q2"><div class="top"><div class="pic"><img src="{{img:tranh/tui_mat_tich_2_s.png}}"></div><div><div class="nm">Bọc Sách Quên Trả</div><div class="qn">Hiếm</div><div class="kd">Loại: Túi Mật Tịch</div></div></div>
+    <div class="use">Mở ra một cuốn mật tịch ngẫu nhiên của Võ Đang.</div><div class="lore">Mượn từ tàng thư các ba mươi năm trước. Giờ đem trả thì ngại quá.</div><div class="cnt">Đang có 1</div>
+    <div class="btns"><div class="btn go">Dùng</div></div></div>
+  <div class="card q1"><div class="top"><div class="pic"><img src="{{img:tranh/hat_ho_lo_s.png}}"></div><div><div class="nm">Hồ Lô Hên Xui</div><div class="qn">Tốt</div><div class="kd">Loại: Hạt giống</div></div></div>
+    <div class="use">Trồng trong thành. Chín thì hái quả, màu quả là phẩm chất phần thưởng.</div><div class="lore">Mỗi quả một màu, mỗi màu một số phận. Mở trúng quả rỗng thì vẫn còn cái gáo múc nước.</div><div class="cnt">Đang có 6</div>
+    <div class="btns"><div class="btn go">Trồng</div></div></div>
+</div>
+<div class="row" style="gap:10px">
+  {{tuirow}}
+</div>
+<div class="lbl">Ô túi đồ 56 px, viền theo phẩm chất. Hàng trên: túi Yếu Quyết; hàng dưới: túi Mật Tịch.</div>
+
+<!-- ===================== 4. Màn mở túi ===================== -->
+<h2>4. Màn mở túi</h2>
+<div class="note">Ba nhịp: (1) túi giữa màn rung 0,4 giây, quầng sáng màu phẩm chất của <b>túi</b>; (2) túi bung, chớp sáng; (3) món nhận được bay ra giữa, quầng đổi theo phẩm chất của <b>món</b>, tên món hiện dưới. Hiệu ứng tăng theo bậc: Thường và Tốt chỉ quầng; Hiếm thêm vòng tia xoay chậm; Cực phẩm thêm hạt sáng; Thần binh thêm tia xoay nhanh, hạt vàng rơi và rung nhẹ. Chạm bất kỳ đâu để bỏ qua hoạt cảnh. Yếu Quyết hiện bằng cuộn giấy theo phẩm chất có icon chiêu ghép ở đĩa giữa.</div>
+<div class="row">
+  <div><div class="open panel q4"><div class="rays"></div><div class="ring"></div><div class="ttl">MỞ CẨM NANG TRỜI RƠI</div>
+    <img class="item" src="{{img:vd/vd_yq_4.png}}">
+    <i class="spark" style="left:150px;top:90px"></i><i class="spark" style="left:410px;top:120px"></i><i class="spark" style="left:380px;top:250px"></i><i class="spark" style="left:170px;top:260px"></i>
+    <div class="got"><div class="nm">Thượng Thanh Vô Cực Công · Yếu Quyết</div><div class="qn">Thần binh · khảm vào phụ lục mật tịch Tục Gia</div></div>
+    <div class="btns"><div class="btn go">Nhận</div><div class="btn sec">Mở tiếp (2)</div></div></div>
+    <div class="lbl">Mở một túi, nhận Yếu Quyết Thần binh.</div></div>
+  <div><div class="open panel q2" style="--qc:var(--q2)"><div class="ttl">MỞ HẾT · 5 TÚI</div>
+    <div class="grid5">
+      <div class="res q0"><img src="{{img:vd/vd_yq_0.png}}"><span>Thất Tinh Quyết</span></div>
+      <div class="res q1"><img src="{{img:vd/vd_yq_1.png}}"><span>Thiếu Dương Quyết</span></div>
+      <div class="res q2"><img src="{{img:vd/vd_yq_2.png}}"><span>Tàn Ảnh Quyết</span></div>
+      <div class="res q0"><img src="{{img:vd/vd_yq_0.png}}"><span>Thất Tinh Quyết</span></div>
+      <div class="res q3 hot"><img src="{{img:vd/vd_yq_3.png}}"><span>Thái Cực Thần Công</span></div>
+    </div>
+    <div style="position:absolute;bottom:70px;font-size:13px;color:var(--tx3)">Món Cực phẩm trở lên có quầng sáng, xếp ô theo thứ tự mở.</div>
+    <div class="btns"><div class="btn go">Nhận hết</div></div></div>
+    <div class="lbl">Mở hết: lưới kết quả, từng ô lật lần lượt 0,15 giây.</div></div>
+  <div><div class="open panel q0" style="--qc:var(--q0);width:300px"><div class="ttl">MỞ TAY NẢI THƯ SINH</div><div class="ring" style="width:200px;height:200px;margin:-100px 0 0 -100px"></div>
+    <img class="item" src="{{img:tranh/mt_phan_quan_but_pho.png}}" style="width:180px;height:180px;margin:-90px 0 0 -90px">
+    <div class="got"><div class="nm" style="font-size:20px">Phán Quan Bút Phổ</div><div class="qn">Môn Phái · Thường</div></div>
+    <div class="btns" style="width:200px"><div class="btn go">Nhận</div></div></div>
+    <div class="lbl">Mở túi Mật Tịch, nhận cuốn Môn Phái.</div></div>
+</div>
+
+<!-- ===================== 5. Cây trồng ===================== -->
+<h2>5. Cây trồng trên map</h2>
+<div class="note">Bảng tên trên ngọn cây: tên cây (trắng), tên chủ (xanh nhạt), đồng hồ đếm ngược (vàng); chín thì đồng hồ đổi thành "Đã chín" màu xanh và cây ở giai đoạn có trái. Bồ Đề Rụng Vàng chín thì trái rơi ra đất quanh gốc (tranh <code>trai_bo_de_vang</code>), dùng khung đồ rơi chung. Cây đại thụ cao khoảng 2,5 lần nhân vật; mầm, cây non theo tỉ lệ trong khung 512 (neo giữa đáy).</div>
+<div class="map panel">
+  <div class="tree" style="left:180px;top:120px"><div class="plate" style="top:-44px"><div class="n">Bồ Đề Bình Dân</div><div class="o">Tiểu Phong</div><div class="t">12:34</div></div><img src="{{img:tranh/cay_bo_de_binh_dan_2_s.png}}" style="width:256px;height:256px"></div>
+  <div class="tree" style="left:440px;top:20px"><div class="plate" style="top:6px"><div class="n">Hồ Lô Hên Xui</div><div class="o">Tiểu Phong</div><div class="t ripe">Đã chín</div></div><img src="{{img:tranh/cay_ho_lo_3.png}}" style="width:330px;height:330px"></div>
+  <div class="tree" style="left:730px;top:20px"><div class="plate" style="top:6px"><div class="n">Bồ Đề Rụng Vàng</div><div class="o">Mộ Dung Bạch</div><div class="t ripe">Đã chín</div></div><img src="{{img:tranh/cay_bo_de_vang_3.png}}" style="width:330px;height:330px"></div>
+  <img class="fruit" src="{{img:tranh/trai_bo_de_vang_s.png}}" style="left:640px;top:330px"><img class="fruit" src="{{img:tranh/trai_bo_de_vang_s.png}}" style="left:800px;top:340px">
+</div>
+<div class="note">Bốn giai đoạn của từng cây (mới gieo, cây non, có trái, đã thu). Bồ Đề Bình Dân và Hồ Lô Hên Xui dùng chung tranh mới gieo <code>cay_mam_1</code>; Bồ Đề Rụng Vàng có mầm riêng ánh vàng.</div>
+<div class="row" style="flex-direction:column;align-items:center">
+  {{stages}}
+</div>
+
+<!-- ===================== 6. Icon ===================== -->
+<h2>6. Icon ba loại điểm ở các cỡ</h2>
+<div class="row" style="align-items:flex-end">{{iconsizes}}</div>
+
+</body>
+</html>
