@@ -13,6 +13,7 @@ Chốt với chủ dự án ngày 16/12/2026. Thư mục này là nguồn chuẩ
 | [npc.md](npc.md) | Ngoại hình NPC, bảng NPC, hội thoại | Ghi hiện trạng, chưa thiết kế |
 | [thanh-tri.md](thanh-tri.md) | Lạc Hà Trấn mới kiểu đô thị cao tầng Việt (không nước, gần như không cây): bố cục 72 × 72, vị trí NPC, công trình, tranh concept | Chốt 16/12, chưa code |
 | [phuc-loi.md](phuc-loi.md) | Bảng Phúc Lợi (Quà Online): tab, dải mốc, thẻ theo cấp, trạng thái nhận, icon linh thạch khóa xanh trắng và thường đỏ, icon HUD | Chốt hình 19/12, chưa code |
+| [diem-va-tui.md](diem-va-tui.md) | Danh vọng, điểm sư môn, công trạng (tên bậc, icon, quân hiệu Tống và Liêu), 10 túi Yếu Quyết và Mật Tịch, cuộn Yếu Quyết ghép icon, icon Tục Gia, ba loại hạt giống và cây 4 giai đoạn, màn mở túi | Chốt hình 20/12, chưa code |
 
 Đọc cùng: [../trang-bi.md](../trang-bi.md) (hệ thống trang bị), [../the-gioi.md](../the-gioi.md) (lore, giọng điệu ở mục 1, hình ảnh ở mục 9), [../kinh-te.md](../kinh-te.md) (cửa hàng, dược phẩm), [../vo-cong.md](../vo-cong.md) (chiêu, ngũ hành).
 
