@@ -355,16 +355,18 @@ Khóa `t<bậc>_gauntlet`. Bậc 1 dùng chung bậc 2 (như Trảo, vì Võ Tô
 
 ### 6.3 Hình tranh (512 và `_s` 128)
 
-**Đã vẽ (21/12/2026):** `Art/_Example/vo-tong/tranh/t2..t7_gauntlet.png` (512) và `_s.png` (128, khoảng 28 KB), lưới gốc `goc/bao-tay-1.png` (bậc 2 tới 5), `bao-tay-2.png` (bậc 6, 7 và bàn tay vàng); cắt bằng `cong-cu/cat-trong.py` (cần scipy). Theo phong cách ba dải ở tranh-trang-bi.md mục 3. Vẽ **một đôi** (hai chiếc chồng chéo) để khác Trảo một chiếc; nắm đấm chúc xuống. Linh mạch trong tranh màu lam trắng trung tính như mọi tranh đồ (Bao Tay dùng chung Võ Tông và Tịnh Y); màu cam chỉ ở hình 3D.
+**Vẽ lại (21/12/2026, theo mẫu chủ dự án gửi):** `Art/_Example/vo-tong/tranh/t2..t7_gauntlet.png` (512) và `_s.png` (128, khoảng 20 tới 28 KB). Lưới gốc `goc/bao-tay-3.png` (bậc 2 tới 5) và `goc/bao-tay-4.png` (bậc 6 ô trên trái, bậc 7 ô dưới trái; hai ô bên phải là phương án phụ, không dùng); cắt bằng `cong-cu/cat-trong.py` (cần scipy). Bản đầu (`goc/bao-tay-1.png`, `bao-tay-2.png`: một đôi găng phồng chồng chéo) bị chê xấu, bỏ.
+
+Quy tắc hình theo mẫu hộ uyển chủ dự án gửi: **một chiếc** hộ uyển bọc cẳng tay và mu bàn tay, nắm đấm, đặt chéo (cổ tay trên phải, nắm đấm dưới trái, giống chiều vũ khí ở tranh-trang-bi.md); bóng đen rõ, giáp nhiều lớp góc cạnh, màu đậm, có huy hiệu ở mu tay. Theo ba dải ở tranh-trang-bi.md mục 3. Bậc 4, 5, 7 có móng ngắn trên đốt ngón theo thú của bậc, nhưng ngón vẫn nắm (khác Trảo: Trảo xòe móng dài). Linh mạch trong tranh lam trắng trung tính, gấp góc vuông (Bao Tay dùng chung Võ Tông và Tịnh Y); màu cam chỉ ở hình 3D.
 
 | Bậc | Hình |
 |---|---|
-| 2 (sói) | vải bố quấn tay, mu tay da thuộc đóng đinh đồng, viền lông sói xám ở cổ tay; một vết bột trắng ở đốt ngón (chi tiết hài) |
-| 3 | đồng xanh gõ thành phiến ở đốt ngón, dây da buộc chéo cổ tay, tràng hạt gỗ quấn cổ tay |
-| 4 (gấu tuyết) | thép trắng bạc, lót lông trắng dày ở cổ tay, huy hiệu đầu gấu ở mu |
-| 5 (hổ) | giáp đồng sẫm có vằn hổ cam đen, đầu hổ nổi ở đốt ngón, tua đỏ |
-| 6 (kỳ lân) | giáp sơn mài đỏ đen viền vàng, vảy kỳ lân ở mu, linh mạch lam mờ gấp góc vuông dọc từng ngón |
-| 7 (rồng) | vàng kim chạm vảy rồng, đầu rồng ngậm linh hạch lam trắng ở mu tay, linh mạch lam trắng rõ chạy dọc ngón tới đầu ngón |
+| 2 (sói) | da thuộc nâu quấn dây gai, vài đinh sắt, vệt bột trắng trên mu (chi tiết hài) |
+| 3 | phiến gỗ sơn đỏ nâu như mõ chùa, viền đồng, huy hiệu mõ tròn ở mu, tràng hạt và tua đỏ ở cổ tay |
+| 4 (gấu tuyết) | thép men lam băng, viền lông gấu trắng ở cổ tay và đốt ngón, móng gấu bạc, tinh thể băng |
+| 5 (hổ) | vằn cam đen sơn mài, đầu hổ vàng gầm ở mu tay, ba móng cong ngắn trên đốt ngón |
+| 6 (kỳ lân) | vảy ngọc lục viền vàng, sừng kỳ lân trên cổ tay, pháp luân gắn ngọc sáng ở mu, linh mạch mờ |
+| 7 (rồng) | vảy đỏ thẫm và vàng, đầu rồng trên mu, vây rồng tua lửa ở cổ tay, linh hạch lam trắng ở cổ tay và mu, linh mạch rõ |
 
 ### 6.4 Hình 3D trên nhân vật
 
@@ -400,7 +402,7 @@ Tranh Bao Tay 512 chỉ dùng ở thẻ đồ; nếu gói vượt trần thì ch
 
 ## 9. Vẽ AI
 
-Chủ dự án duyệt khoảng 63 credit ngày 21/12/2026. Đã vẽ 6 ảnh GPT Flare (Figma file `2sLOAUqBUuIYhFM4c7MgR2`), khoảng **54 credit**: 4 lưới icon (gồm ấn phái và 2 bản vẽ lại), 2 lưới Bao Tay. Bàn tay vàng vẽ chung lưới Bao Tay thứ hai thay vì một ảnh riêng. Túi Yếu Quyết riêng không vẽ (dùng túi chung).
+Chủ dự án duyệt khoảng 63 credit ngày 21/12/2026. Đã vẽ 6 ảnh GPT Flare (Figma file `2sLOAUqBUuIYhFM4c7MgR2`), khoảng **54 credit**: 4 lưới icon (gồm ấn phái và 2 bản vẽ lại), 2 lưới Bao Tay. Cùng ngày vẽ lại Bao Tay theo mẫu chủ dự án: thêm 2 ảnh, khoảng **18 credit** (tổng khoảng 72). Bàn tay vàng vẽ chung lưới Bao Tay thứ hai thay vì một ảnh riêng. Túi Yếu Quyết riêng không vẽ (dùng túi chung).
 
 ## 10. Cho agent code
 
