@@ -4,7 +4,7 @@ Agent thiết kế viết ngày 20/12/2026 theo prompt của chủ dự án. Lu�
 
 Đọc cùng: [README.md](README.md) (token Thiếu Lâm `--ac #f2c46a`, `--ac2 #ff9b3a`, `--acd #6a3e14`), [hud.md](hud.md) (HUD mới, mảnh vàng), [chieu-thuc.md](chieu-thuc.md) mục 4 (cụm chiêu cảm ứng), [hieu-ung-vo-dang.md](hieu-ung-vo-dang.md) (cách tả bốn pha), [prompt-icon.md](prompt-icon.md) (quy cách icon chiêu), [trang-bi.md](trang-bi.md), [tranh-trang-bi.md](tranh-trang-bi.md) (tranh đồ, tên, lời dẫn).
 
-**Trạng thái:** vòng 1 (hệ thống, lời tả, chữ, tên đồ, mockup, 8 texture) chủ dự án duyệt ngày 21/12/2026 theo các phương án đề xuất, túi Yếu Quyết dùng túi chung. Cùng ngày đã vẽ icon 13 chiêu, ấn phái, Bao Tay 6 bậc, bàn tay vàng Như Lai (mục 9). **Còn chờ:** nguồn động tác (mục 1.2) và các điểm ở mục 11.
+**Trạng thái:** vòng 1 (hệ thống, lời tả, chữ, tên đồ, mockup, 8 texture) chủ dự án duyệt ngày 21/12/2026 theo các phương án đề xuất, túi Yếu Quyết dùng túi chung. Cùng ngày đã vẽ icon 13 chiêu, ấn phái, Bao Tay 6 bậc, bàn tay vàng Như Lai (mục 9). Đã có 5 clip Mixamo (mục 1.3a). **Còn chờ:** 6 clip còn thiếu ở mục 1.3a và các điểm ở mục 11.
 
 Tài nguyên: `Art/_Example/vo-tong/` gồm `icon/` (icon chiêu, ấn phái), `tranh/` (Bao Tay, bàn tay vàng), `fx/` (texture), `mockup/` (ảnh), `goc/` (ảnh lưới AI gốc), `cong-cu/` (script dựng, cắt). Bảng soi: `icon-soi.png` (icon ở 64 và 56 px), `tranh-soi.png`, `fx-xem.png`. Thư mục này ngoài `Assets/`, Unity không nhập; agent code chép theo mục 10.
 
@@ -61,6 +61,23 @@ Mốc trúng tính bằng phần trăm clip sau khi cắt. Sim giữ mốc của
 Bị động (La Hán Công, Long Hổ Thần Công) không có động tác.
 
 **Còn thiếu sau khi có Mixamo:** Vô Ảnh Cước 9 cú là chuỗi dài; Mixamo có thể chỉ có một hai vòng quét, khi đó ghép lặp vòng quét 3 lần rồi nối cú kết. Ghi ở mục 11.
+
+### 1.3a Clip Mixamo đã có (21/12/2026)
+
+Chủ dự án tải 5 clip, để ở `Art/_Example/vo-tong/anims/` (nguồn ghi ở `NGUON.txt`). Không kèm lưới (Without Skin), 30 fps, xương Mixamo; nhân vật UAL nhập dạng Humanoid nên retarget được. Số khung và mốc dưới đây đo bằng cách dựng xương bằng three.js rồi tìm lúc tay hoặc chân duỗi xa hông nhất. Ảnh soi khung: `anims/soi-khung.jpg`, mỗi ô cách nhau 3 khung.
+
+| Tệp | Dài | Dùng cho | Đoạn cắt (khung 30 fps) | Mốc trúng trong đoạn |
+|---|---|---|---|---|
+| `mx_combo_punch.fbx` | 2,97 s, 8 cú đấm | La Hán Quyền A (đấm tay phải) | f22–f34 | f28, khoảng 50% |
+| | | La Hán Quyền B (đấm tay trái) | f44–f56 | f50, khoảng 50% |
+| `mx_mma_kick.fbx` | 1,67 s | Ca Diệp Thoái | f4–f40 | một cú đá cao chân phải; đỉnh f21. Ba nhịp tạm đặt f18, f21, f25 (39, 47, 58%) |
+| `mx_hurricane_kick.fbx` | 1,83 s, xoay trên không 4 vòng | Văn Thù Xuất Vân Thoái, 4 cú nhẹ | f2–f56 | f10, f24, f38, f52 |
+| `mx_flying_bicycle_kick.fbx` | 0,67 s | Văn Thù, cú mạnh nối sau | f4–f12 | đạp chân phải f9 |
+| `mx_reaction.fbx` | 1,83 s | trúng đòn chung của nhân vật (ngoài bảng chiêu) | trọn | |
+
+Văn Thù ghép xong dài 62 khung: 4 cú nhẹ ở 13, 35, 58, 81%, cú mạnh 95%. Mốc ở bảng 1.3 (30, 40, 50, 60, 75%) đổi theo số này; agent code co giãn để cú mạnh rơi đúng mốc trúng của sim. Hurricane và Bicycle không tick In Place nên hông trôi tới (3 m và 0,45 m): trong Unity tắt Apply Root Motion hoặc bake vị trí XZ vào tư thế, nhân vật đứng tại chỗ, sim tự nhích ô.
+
+**Còn thiếu:** Thất Bảo (vận công), Vi Đà (vung ngang), Đại Tu Di (đẩy chưởng), Vô Ảnh (quét thấp), Như Lai (giáng chưởng), Long Trảo (chộp giật), và đoạn cất cánh, đáp của Văn Thù. Tạm dùng dự phòng UAL ở bảng 1.3. Ca Diệp mới có một cú đá, ba nhịp chỉ là chớp trúng trên cùng một cú; muốn đúng ba cú riêng thì cần clip đá xoay.
 
 ### 1.4 Giấy phép
 
@@ -432,7 +449,7 @@ Mockup lấy tranh nền, mảnh vàng và icon HUD từ `Art/_Example/hud/mocku
 
 ## 11. Chưa chốt
 
-1. **Nguồn động tác:** Mixamo (đề xuất), mua UAL Pro, hay tự dựng (mục 1.2). Ai tải Mixamo.
+1. **Nguồn động tác:** chốt Mixamo, chủ dự án tải (21/12). Còn thiếu 6 chiêu và đoạn cất cánh, đáp của Văn Thù (mục 1.3a).
 2. Mục 6.5 của thieu-lam.md chưa lên `main`; năm chỗ lệch ở đầu file cần chủ dự án xác nhận theo bản nào.
 3. Vô Ảnh Cước 9 cú: nếu Mixamo không có chuỗi đủ dài thì ghép lặp vòng quét (mục 1.3).
 4. Nhãn "Khởi, Nối, Xả, Kết" thay số tầng trên nút (mục 3.4).

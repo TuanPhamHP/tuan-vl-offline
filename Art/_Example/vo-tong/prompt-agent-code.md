@@ -1,6 +1,6 @@
 # Prompt cho agent code: Võ Tông (Thiếu Lâm), phần hình và chữ
 
-> Theo PR tuan-vl-offline#12. Icon, ấn phái, Bao Tay, bàn tay vàng đã có tệp. Riêng clip động tác (mục E) chờ chủ dự án chọn nguồn; các mục A tới D làm được ngay.
+> Theo PR tuan-vl-offline#12. Icon, ấn phái, Bao Tay, bàn tay vàng đã có tệp. Clip động tác (mục E) mới có 5 clip Mixamo, 6 chiêu còn dùng dự phòng UAL; các mục A tới E làm được ngay.
 
 Repo `tuan-vl-offline`, nhánh `main` (sau khi PR #12 merge). Chạy `git lfs pull --include "Art/_Example/vo-tong/**"` (đừng kéo LFS cả repo).
 
@@ -15,7 +15,7 @@ A. **HUD tụ khí và chuỗi liên chiêu** (vo-tong.md mục 3): thanh tràng
 B. **Hiệu ứng** (mục 4): chép `Art/_Example/vo-tong/fx/*.png` vào `Assets/Game/Art/Fx/Resources/Fx/VoTong/`, thông số nhập như VoDang trong `Assets/Game/Editor/FxImport.cs`; dùng lại `sao.png`, `vong.png`, `hat.png` của VoDang. Dựng hiệu ứng 13 chiêu theo bảng bốn pha, cả bán kính 2 và 8 ô của Văn Thù, Vô Ảnh. Bàn tay vàng Như Lai: `Art/_Example/vo-tong/tranh/ban_tay_vang.png` chép vào cùng thư mục VoTong.
 C. **Chữ** (mục 5): ba dòng báo (chỉ khi người chơi bấm, auto không hiện), 13 mô tả trong bảng Võ công, chữ "Kháng" nếu sim có (hoặc thêm được) sự kiện miễn khống chế; nếu phải thêm sự kiện vào sim thì báo lại trước.
 D. **Icon, ấn phái, Bao Tay** (mục 2, 6, 7.2, bảng chép tệp mục 10.1): 13 icon `Art/_Example/vo-tong/icon/vt_*.png` (bỏ hai tệp `*_cu`) vào `Icons/Skills/`; `an_thieulam.png` vào `Icons/Hud/` và dùng làm ấn trên thẻ phái khi phái là Thiếu Lâm; Bao Tay `tranh/t2..t7_gauntlet.png` + `_s.png` vào `Items/Resources/Items/`, thêm 7 khóa `t1..t7_gauntlet` vào `ItemLooks` với tên và lời dẫn ở mục 6.2 (bậc 1 trỏ tranh và tên bậc 2). Hình 3D Bao Tay đeo hai tay theo mục 6.4 (chưa chốt việc không bay: hỏi chủ dự án nếu đụng hệ binh khí bay).
-E. (Chờ tệp) clip động tác theo bảng mục 1.3.
+E. **Động tác** (mục 1.3, 1.3a): chép `Art/_Example/vo-tong/anims/mx_*.fbx` vào `Assets/Game/Art/Characters/hero/Anims/` (cách nạp clip thêm theo `m1-mixamo.md`, `Hero3D.cs`). Nhập Rig = Humanoid, Avatar tạo từ chính tệp, tắt Apply Root Motion (Hurricane, Bicycle có hông trôi tới). Cắt clip theo đoạn khung ở bảng 1.3a, co giãn tốc độ để mốc trúng của clip rơi đúng mốc trúng sim. Văn Thù ghép Hurricane f2–f56 với Bicycle f4–f12. `mx_reaction` làm động tác trúng đòn của nhân vật chính nếu chưa có. Sáu chiêu còn thiếu (Thất Bảo, Vi Đà, Đại Tu Di, Vô Ảnh, Như Lai, Long Trảo) tạm dùng clip dự phòng UAL ở cột Dự phòng bảng 1.3; khi có tệp mới thì thay.
 
 ## Ràng buộc
 - Không đổi luật, số liệu, tên chiêu. Lệch giữa thieu-lam.md và tài liệu hình (đầu vo-tong.md) thì hỏi chủ dự án.
