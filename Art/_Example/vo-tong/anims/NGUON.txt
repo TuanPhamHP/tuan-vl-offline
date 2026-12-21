@@ -1,0 +1,12 @@
+Nguồn động tác Võ Tông
+
+mx_*.fbx: Adobe Mixamo (mixamo.com), chủ dự án tải ngày 21/12/2026 bằng tài khoản Adobe của mình.
+Thiết lập: FBX nhị phân, Without Skin, 30 fps, Keyframe Reduction none, nhân vật CH31_NONPBR (chỉ để lấy xương, không có lưới).
+Điều khoản: Mixamo cho dùng miễn phí trong dự án thương mại; chỉ dùng bên trong game, không phát hành lại tệp động tác riêng lẻ.
+
+Tên gốc trên Mixamo:
+- mx_combo_punch.fbx         Combo Punch
+- mx_mma_kick.fbx            Mma Kick
+- mx_hurricane_kick.fbx      Hurricane Kick       (không tick In Place: hông trôi tới 3 m)
+- mx_flying_bicycle_kick.fbx Flying Bicycle Kick  (không tick In Place: hông trôi tới 0,45 m)
+- mx_reaction.fbx            Reaction (trúng đòn)

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Võ Tông: màn dọc (mockup)</title>
+<style>
+@font-face{font-family:N;src:url({{NotoSans-Regular.ttf}});font-weight:400}
+@font-face{font-family:N;src:url({{NotoSans-Bold.ttf}});font-weight:700}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#111;font-family:N,sans-serif}
+#man{position:relative;width:900px;height:1950px;overflow:hidden;background:url({{nen.jpg}}) 62% 40%/cover}
+#cum{position:absolute;right:0;bottom:0;width:900px;height:886px;transform:scale(.85);transform-origin:100% 100%}
+.a{position:absolute}
+img{display:block}
+/* chữ trên nền cảnh: trắng ngà, viền tối dày */
+.nhan{color:#fff3d6;font-weight:700;text-shadow:0 0 3px #000,0 0 3px #000,1px 1px 0 #2a1608,-1px -1px 0 #2a1608,1px -1px 0 #2a1608,-1px 1px 0 #2a1608;white-space:nowrap}
+/* ---- góc trên trái ---- */
+#cd{left:22px;top:14px;width:168px;height:155px}
+#cd .anh{left:30px;top:22px;width:110px;height:110px;border-radius:50%;overflow:hidden;background:#1b1410}
+#cd .anh img{width:100%;height:100%}
+#cd .khung{left:0;top:0;width:168px}
+#cap{left:6px;top:100px;width:50px;height:50px}
+#cap img{width:50px}
+#cap b{position:absolute;left:0;right:0;top:12px;text-align:center;font-size:20px}
+#ten{left:196px;top:22px;font-size:26px}
+.thanh{position:absolute;height:30px;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%);background:#2a1a12;border-left:3px solid #e3b65a}
+.thanh i{position:absolute;left:0;top:0;bottom:0;clip-path:inherit}
+.thanh .ch{position:absolute;left:12px;top:3px;font-size:17px}
+.thanh .so{position:absolute;left:84px;right:30px;top:3px;font-size:17px;text-align:center}
+#hp{left:192px;top:62px;width:290px}
+#hp i{width:100%;background:linear-gradient(#ff8b6e,#d8342a 45%,#8e1412)}
+#mp{left:192px;top:96px;width:270px}
+#mp i{width:100%;background:linear-gradient(#8ee8ff,#2a9ed8 45%,#145a8e)}
+#kn{left:196px;top:130px;width:250px;height:5px;background:#2a1a12;border-radius:3px;overflow:hidden}
+#kn i{display:block;height:100%;width:42%;background:linear-gradient(90deg,#c88a2a,#ffe08a)}
+#phai{left:180px;top:142px;width:250px}
+#phai .tam{width:250px}
+#phai .an{left:10px;top:9px;width:68px;height:68px;border-radius:50%;overflow:hidden}
+#phai .an img{width:100%}
+#phai b{position:absolute;left:96px;top:30px;font-size:22px;color:#ffe9b8}
+/* ---- góc trên phải ---- */
+#hang{right:8px;top:250px;display:grid;grid-template-columns:repeat(3,104px);gap:2px 0}
+.nut{position:relative;width:104px;height:122px}
+.nut .de{position:absolute;left:12px;top:0;width:80px}
+.nut .ic{position:absolute;left:14px;top:2px;width:76px}
+.nut .ten{position:absolute;left:-10px;right:-10px;top:80px;text-align:center;font-size:20px}
+.cham{position:absolute;right:12px;top:2px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a7a,#e0201a 60%,#8a0c08);border:2px solid #fff0d0}
+#mm{right:20px;top:14px;width:236px;height:210px}
+#mm .ban{left:10px;top:10px;width:216px;height:190px;overflow:hidden;border:2px solid #c99a3e;background:#1b1410}
+#mm .ban img{width:100%;height:100%;object-fit:cover}
+#mm .ten{left:10px;right:10px;top:12px;text-align:center;font-size:20px;background:linear-gradient(90deg,transparent,rgba(20,10,4,.75) 20%,rgba(20,10,4,.75) 80%,transparent);padding:2px 0}
+#mm .xy{left:10px;right:10px;top:42px;text-align:center;font-size:15px;color:#fff3d6}
+#mm .goc{width:70px}
+#mm .dot{left:118px;top:112px;width:12px;height:12px;border-radius:50%;background:#7ff0c8;border:2px solid #120807}
+#tien{right:26px;top:226px;font-size:18px;color:#ffd75a}
+/* ---- cột trái ---- */
+#cot{left:16px;top:226px;display:none;width:104px;padding:10px 0 4px;background:linear-gradient(180deg,rgba(28,18,12,.86),rgba(20,12,8,.78));border:2px solid #c99a3e;border-radius:14px;box-shadow:0 0 0 1px #3a220e,0 4px 14px rgba(0,0,0,.5)}
+#cot .nut{width:100px;height:108px;margin:0 auto}
+#cot .nut .de{left:18px;width:64px}
+#cot .nut .ic{left:16px;top:-2px;width:68px}
+#cot .nut .ten{top:66px;font-size:18px}
+#cot .gap{display:block;margin:0 auto 2px;width:34px;height:20px}
+/* ---- theo dõi nhiệm vụ ---- */
+#nv{left:16px;top:250px;width:300px;padding:10px 14px 12px;background:linear-gradient(90deg,rgba(20,12,8,.82),rgba(20,12,8,.5) 80%,transparent);border-left:3px solid #e3b65a}
+#nv h3{font-size:17px;color:#ffd75a;font-weight:700}
+#nv p{font-size:15px;color:#fff3d6;margin-top:4px}
+#nv p em{font-style:normal;color:#7ff0c8}
+/* ---- nhật ký ---- */
+#nk{left:20px;bottom:820px;width:560px;height:58px;display:flex;align-items:center;gap:12px;padding:0 10px 0 8px;background:rgba(18,11,7,.8);border:2px solid #b8893a;border-radius:12px}
+#nk .icn{width:40px;height:40px;border-radius:50%;background:#2a1a12;border:2px solid #c99a3e;display:flex;align-items:center;justify-content:center}
+#nk .icn img{width:32px}
+#nk .dong{flex:1;font-size:19px;color:#fff3d6;white-space:nowrap;overflow:hidden}
+#nk .k1{color:#7fd8ff}
+#nk .k2{color:#ffd75a}
+#nk .mo{width:44px;height:44px;border-radius:8px;background:#2a1a12;border:2px solid #c99a3e;color:#ffe9b8;font-size:24px;text-align:center;line-height:38px;font-weight:700}
+/* ---- cụm chiêu ---- */
+#may{right:-20px;bottom:-30px;width:520px;opacity:.95}
+#may2{left:-40px;bottom:-40px;width:300px;opacity:.6;transform:scaleX(-1)}
+.chieu{position:absolute;width:96px;height:96px}
+.chieu .ic{position:absolute;left:6px;top:6px;width:84px;height:84px;border-radius:50%;overflow:hidden}
+.chieu .ic img{width:100%;height:100%}
+.chieu .vien{position:absolute;left:0;top:0;width:96px}
+.chieu .t{position:absolute;right:4px;bottom:2px;font-size:16px;color:#ffe9b8}
+.chieu.hoi .ic::after{content:"";position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,0) 0 120deg,rgba(0,0,0,.62) 120deg)}
+.chieu .s{position:absolute;left:0;right:0;top:30px;text-align:center;font-size:24px;color:#fff}
+#danh{right:40px;bottom:30px;width:186px;height:186px}
+#danh .ic{position:absolute;left:30px;top:30px;width:126px;height:126px;border-radius:50%;background:radial-gradient(circle,#4a2a12,#1a0e06)}
+#danh .ic img{width:100%}
+#danh .vien{position:absolute;left:0;top:0;width:186px}
+#auto{position:absolute;right:40px;top:398px}
+#auto .ten{top:74px}
+#khoa{position:absolute;right:50px;top:286px;width:84px;height:100px}
+#khoa .de{left:10px;width:64px}#khoa .ic{left:12px;width:60px}#khoa .ten{top:62px;font-size:16px}
+#binh{right:560px;bottom:20px;width:84px;height:84px}
+#binh .de{width:84px}
+#binh .ic{position:absolute;left:8px;top:6px;width:68px}
+#binh b{position:absolute;right:6px;bottom:2px;font-size:18px}
+#bo{right:250px;bottom:8px;display:flex;gap:8px}
+#bo span{width:28px;height:28px;border-radius:50%;background:rgba(20,12,8,.85);border:2px solid #9a7434;color:#ffe9b8;font-size:14px;font-weight:700;text-align:center;line-height:24px}
+#bo span.on{border-color:#ffd75a;background:#5a3a12}
+#nhat{left:20px;bottom:8px;font-size:13px;color:rgba(255,243,214,.7)}
+
+/* ---- Võ Tông: tụ khí ---- */
+.tk{position:absolute;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 10px;background:linear-gradient(90deg,rgba(20,12,8,0),rgba(20,12,8,.78) 14%,rgba(20,12,8,.78) 86%,rgba(20,12,8,0));}
+.tk .nh{font-size:18px;color:#ffe9b8}
+.tk .so{font-size:20px;color:#ffd75a;min-width:56px}
+.chuoi{position:relative;display:flex;gap:5px;padding:0 4px}
+.chuoi::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:linear-gradient(90deg,#7a5420,#e3b65a,#7a5420)}
+.hat{position:relative;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#2a1a12,#120a06);border:2px solid #8a6428;box-shadow:inset 0 1px 2px rgba(255,220,160,.25)}
+.hat.on{background:radial-gradient(circle at 36% 32%,#fffbe8 0 12%,#ffd27a 22%,#ff9b3a 58%,#b8560e);border-color:#ffe3a0;box-shadow:0 0 8px 2px rgba(255,155,58,.75)}
+.hat.moi{animation:none;box-shadow:0 0 14px 5px rgba(255,214,120,.95)}
+.tk.nho .hat{width:17px;height:17px}
+/* hạt quanh người */
+.hq{position:absolute;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 36% 32%,#fffbe8 0 14%,#ffd27a 26%,#ff9b3a 62%,#b8560e);box-shadow:0 0 7px 2px rgba(255,155,58,.8)}
+.hq.sau{opacity:.55;filter:saturate(.8)}
+/* ---- nút chiêu Võ Tông ---- */
+.chieu .pip{position:absolute;left:2px;top:-2px;display:flex;gap:2px;padding:2px 4px;border-radius:9px;background:rgba(20,12,8,.88);border:1px solid #9a7434}
+.chieu .pip i{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 36% 32%,#fff2c0,#ff9b3a 60%,#a8500c)}
+.chieu .pip i.thieu{background:none;border:1.5px solid #ff5a4a;width:9px;height:9px;box-sizing:border-box}
+.chieu .tg{position:absolute;left:-4px;bottom:-4px;font-size:14px;padding:0 6px;border-radius:8px;background:#5a3a12;border:1px solid #e3b65a;color:#ffe9b8;font-weight:700}
+.chieu.khoa .ic{filter:grayscale(.85) brightness(.45)}
+.chieu.khoa .vien{filter:grayscale(1) brightness(.6)}
+.chieu.khoa .tg{background:#2a1a12;border-color:#6a5a44;color:#a89880}
+.chieu.thieu .ic{filter:grayscale(.6) sepia(.3) brightness(.7)}
+.chieu.noi .ic{box-shadow:0 0 0 3px #ff9b3a,0 0 26px 10px rgba(255,155,58,.9)}
+.chieu.noi .vien{filter:sepia(1) saturate(3) hue-rotate(-12deg) brightness(1.15)}
+.chieu .dem{position:absolute;left:-7px;top:-7px;width:110px;height:110px;border-radius:50%;background:conic-gradient(#ffc75a 0 var(--p),rgba(60,30,10,.6) var(--p));-webkit-mask:radial-gradient(circle,transparent 49px,#000 50px,#000 56px,transparent 57px);mask:radial-gradient(circle,transparent 49px,#000 50px,#000 56px,transparent 57px);filter:drop-shadow(0 0 4px #ff9b3a)}
+.chieu .giay{position:absolute;right:-10px;top:-14px;font-size:16px;color:#ffd75a}
+.chieu.bat .ic{box-shadow:0 0 0 3px #ffd27a,0 0 16px 4px rgba(255,200,90,.7)}
+.chieu .vt{position:absolute;left:-14px;top:-14px;width:124px;opacity:.9}
+.chieu .bt{position:absolute;right:-6px;top:-6px;font-size:13px;padding:0 5px;border-radius:7px;background:#1f5a2a;border:1px solid #7ff0c8;color:#d8ffe8;font-weight:700}
+#danh .pip{position:absolute;left:26px;top:14px;display:flex;gap:3px;padding:3px 6px;border-radius:10px;background:rgba(20,12,8,.88);border:1px solid #9a7434}
+#danh .pip i{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 36% 32%,#fff2c0,#ff9b3a 60%,#a8500c)}
+#danh .tg{position:absolute;left:14px;bottom:18px;font-size:15px;padding:0 7px;border-radius:8px;background:#5a3a12;border:1px solid #e3b65a;color:#ffe9b8;font-weight:700}
+/* chữ báo nổi giữa màn */
+.bao{position:absolute;font-size:22px;color:#ffe9b8;padding:6px 18px;background:linear-gradient(90deg,transparent,rgba(30,14,6,.85) 18%,rgba(30,14,6,.85) 82%,transparent)}
+.bao b{color:#ffb13d}
+.cs{position:absolute;font-size:13px;color:#fff3d6;background:rgba(10,6,4,.7);padding:2px 6px;border-radius:4px}
+</style></head><body>
+<div id="man">
+  <img id="may2" class="a" src="{{may_goc.png}}">
+  <img id="may" class="a" src="{{may_goc.png}}">
+
+  <!-- Góc trên trái -->
+  <div id="cd" class="a">
+    <div class="anh a"><img src="{{chan_dung.png}}"></div>
+    <img class="khung a" src="{{khung_chan_dung.png}}">
+    <div id="cap" class="a"><img src="{{huy_hieu_cap.png}}"><b class="nhan">30</b></div>
+  </div>
+  <div id="ten" class="a nhan">Thiếu hiệp</div>
+  <div id="hp" class="thanh"><i></i><span class="ch nhan">HP</span><span class="so nhan">3.756 / 3.756</span></div>
+  <div id="mp" class="thanh"><i></i><span class="ch nhan">MP</span><span class="so nhan">1.250 / 1.250</span></div>
+  <div id="kn" class="a"><i></i></div>
+  <div id="phai" class="a"><img class="tam" src="{{the_phai.png}}"><div class="an a"><img src="{{an_thieulam.png}}"></div><b class="nhan">Thiếu Lâm</b></div>
+
+  <!-- Hàng icon trên phải -->
+  <div id="hang" class="a">
+    <div class="nut"><img class="de" src="{{de_icon.png}}"><img class="ic" src="{{phuc_loi.png}}"><span class="cham"></span><div class="ten nhan">Phúc Lợi</div></div>
+    <div class="nut"><img class="de" src="{{de_icon.png}}"><img class="ic" src="{{loi_dai.png}}"><span class="cham"></span><div class="ten nhan">Lôi Đài</div></div>
+    <div class="nut"><img class="de" src="{{de_icon.png}}"><img class="ic" src="{{linh_phuong.png}}"><div class="ten nhan">Linh Phường</div></div>
+    <div class="nut"><img class="de" src="{{de_icon.png}}"><img class="ic" src="{{tui_do.png}}"><span class="cham"></span><div class="ten nhan">Túi Đồ</div></div>
+    <div class="nut"><img class="de" src="{{de_icon.png}}"><img class="ic" src="{{ban_do.png}}"><div class="ten nhan">Bản Đồ</div></div>
+  </div>
+  <div id="mm" class="a">
+    <div class="ban a"><img src="{{minimap.png}}"></div>
+    <div class="dot a"></div>
+    <div class="ten a nhan">Lạc Hà Trấn</div>
+    <div class="xy a nhan">(45, 44)</div>
+    <img class="goc a" style="left:-4px;top:-4px;transform:rotate(90deg)" src="{{goc_may.png}}">
+    <img class="goc a" style="right:-4px;top:-4px;transform:rotate(180deg)" src="{{goc_may.png}}">
+    <img class="goc a" style="left:-4px;bottom:-4px" src="{{goc_may.png}}">
+    <img class="goc a" style="right:-4px;bottom:-4px;transform:rotate(-90deg)" src="{{goc_may.png}}">
+  </div>
+  <div id="tien" class="a nhan">4 bạc 79 đồng</div>
+
+  <!-- Cột trái -->
+  <div id="cot" class="a">
+    <div class="nut"><img class="de" src="{{de_icon.png}}"><img class="ic" src="{{nhiem_vu.png}}"><div class="ten nhan">Nhiệm Vụ</div></div>
+    <div class="nut"><img class="de" src="{{de_icon.png}}"><img class="ic" src="{{nhan_vat.png}}"><div class="ten nhan">Nhân Vật</div></div>
+    <div class="nut"><img class="de" src="{{de_icon.png}}"><img class="ic" src="{{vo_cong.png}}"><div class="ten nhan">Võ Công</div></div>
+    <div class="nut"><img class="de" src="{{de_icon.png}}"><img class="ic" src="{{cai_dat.png}}"><div class="ten nhan">Cài Đặt</div></div>
+    <svg class="gap" viewBox="0 0 34 20"><path d="M3 4 L17 16 L31 4" fill="none" stroke="#ffd75a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div id="nv" class="a">
+    <h3>[Chính tuyến] Sơn tặc quấy trấn</h3>
+    <p>Hạ Sơn tặc ở Tây Sơn: <em>4/10</em></p>
+  </div>
+
+  <!-- Nhật ký -->
+  <div id="nk" class="a">
+    <div class="icn"><img src="{{nhiem_vu_s.png}}"></div>
+    <div class="dong"><span class="k1">[Hệ thống]</span> Nhận được <span class="k2">3 Linh thạch khóa</span>.</div>
+    <div class="mo"><svg viewBox="0 0 24 24" width="24" height="24" style="margin-top:8px"><path d="M4 16 L12 8 L20 16" fill="none" stroke="#ffd75a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+
+  <div id="cum">
+  <!-- Cụm chiêu Võ Tông: vừa ra La Hán Quyền (Khởi), cửa sổ nối Vi Đà còn 2,1 giây; tụ khí 6/10 -->
+  <div id="auto" class="a nut"><img class="de" src="{{de_icon.png}}"><img class="ic" src="{{auto.png}}"><div class="ten nhan">Auto</div></div>
+  <div id="khoa" class="a nut"><img class="de" src="{{de_icon.png}}"><img class="ic" src="{{khoa.png}}"><div class="ten nhan">Khóa</div></div>
+  <!-- cung trong -->
+  <div class="chieu noi" style="right:255px;bottom:75px;--p:70%"><div class="dem"></div><div class="ic"><img src="{{vt_vida.png}}"></div><img class="vien" src="{{vien_chieu.png}}"><span class="pip"><i></i><i></i></span><b class="tg">Nối</b><b class="giay nhan">2,1</b><b class="t nhan">20</b></div>
+  <div class="chieu khoa" style="right:205px;bottom:195px"><div class="ic"><img src="{{vt_voanh.png}}"></div><img class="vien" src="{{vien_chieu.png}}"><span class="pip"><i></i><i></i><i></i></span><b class="tg">Xả</b><b class="t nhan">20</b></div>
+  <div class="chieu khoa" style="right:85px;bottom:245px"><div class="ic"><img src="{{vt_nhulai.png}}"></div><img class="vien" src="{{vien_chieu.png}}"><span class="pip"><i></i><i></i><i></i><i></i></span><b class="tg">Kết</b><b class="t nhan">10</b></div>
+  <!-- cung ngoài -->
+  <div class="chieu" style="right:365px;bottom:150px"><div class="ic"><img src="{{vt_thatbao.png}}"></div><img class="vien" src="{{vien_chieu.png}}"><b class="t nhan">20</b></div>
+  <div class="chieu bat" style="right:330px;bottom:300px"><img class="vt" src="{{vong_tran_cam.png}}"><div class="ic"><img src="{{vt_lahantran.png}}"></div><img class="vien" src="{{vien_chieu.png}}"><b class="bt">Bật</b><b class="t nhan">5</b></div>
+  <div class="chieu hoi" style="right:470px;bottom:56px"><div class="ic"><img src="{{vt_longtrao.png}}"></div><img class="vien" src="{{vien_chieu.png}}"><span class="pip"><i></i><i></i></span><b class="s nhan">38</b><b class="t nhan">5</b></div>
+  <div id="danh" class="a"><div class="ic"><img src="{{vt_lahanquyen.png}}"></div><img class="vien" src="{{vong_nut_danh.png}}"><span class="pip"><i></i></span><b class="tg">Khởi</b></div>
+  <div id="binh" class="a" style="right:600px"><img class="de" src="{{de_icon.png}}"><img class="ic" src="{{binh.png}}"><b class="nhan">84</b></div>
+  <div id="bo" class="a"><span class="on">1</span><span>2</span><span>3</span><span>4</span></div>
+  <!-- thanh tụ khí trên cụm chiêu -->
+  <div class="tk" style="right:120px;bottom:440px"><span class="nh nhan">Tụ khí</span><span class="chuoi"><i class="hat on"></i><i class="hat on"></i><i class="hat on"></i><i class="hat on"></i><i class="hat on"></i><i class="hat on"></i><i class="hat"></i><i class="hat"></i><i class="hat"></i><i class="hat"></i></span><span class="so nhan">6/10</span></div>
+  </div>
+  <!-- hạt tràng hạt quanh người (6 hạt, vòng ngang hông) -->
+  
+  
+<i class="hq sau" style="left:356px;top:800px;width:18px;height:18px"></i><i class="hq sau" style="left:436px;top:790px;width:18px;height:18px"></i><i class="hq sau" style="left:516px;top:800px;width:18px;height:18px"></i><i class="hq" style="left:330px;top:846px;width:18px;height:18px"></i><i class="hq" style="left:436px;top:866px;width:18px;height:18px"></i><i class="hq" style="left:542px;top:846px;width:18px;height:18px"></i>
+  <!-- nút gập cột menu -->
+  <div class="a" style="left:16px;top:1000px;width:60px;height:60px;border-radius:12px;background:rgba(28,18,12,.86);border:2px solid #c99a3e"><svg viewBox="0 0 34 20" style="width:34px;margin:20px 11px"><path d="M3 4 L17 16 L31 4" fill="none" stroke="#ffd75a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  
+</div>
+</body></html>
