@@ -4,9 +4,9 @@ Agent thiết kế viết ngày 20/12/2026 theo prompt của chủ dự án. Lu�
 
 Đọc cùng: [README.md](README.md) (token Thiếu Lâm `--ac #f2c46a`, `--ac2 #ff9b3a`, `--acd #6a3e14`), [hud.md](hud.md) (HUD mới, mảnh vàng), [chieu-thuc.md](chieu-thuc.md) mục 4 (cụm chiêu cảm ứng), [hieu-ung-vo-dang.md](hieu-ung-vo-dang.md) (cách tả bốn pha), [prompt-icon.md](prompt-icon.md) (quy cách icon chiêu), [trang-bi.md](trang-bi.md), [tranh-trang-bi.md](tranh-trang-bi.md) (tranh đồ, tên, lời dẫn).
 
-**Trạng thái (20/12/2026, vòng 1):** hệ thống, lời tả, chữ, tên đồ, mockup HUD và 8 texture hiệu ứng dựng bằng code đã xong, **chờ chủ dự án duyệt**. Icon 13 chiêu, tranh Bao Tay, ấn phái, bàn tay vàng Như Lai cần vẽ bằng Figma AI; hạn mức credit trong ngày 20/12 đã dùng hết, nên vẽ sau khi duyệt (mục 9). Động tác chờ chủ dự án chọn nguồn (mục 1.2).
+**Trạng thái:** vòng 1 (hệ thống, lời tả, chữ, tên đồ, mockup, 8 texture) chủ dự án duyệt ngày 21/12/2026 theo các phương án đề xuất, túi Yếu Quyết dùng túi chung. Cùng ngày đã vẽ icon 13 chiêu, ấn phái, Bao Tay 6 bậc, bàn tay vàng Như Lai (mục 9). **Còn chờ:** nguồn động tác (mục 1.2) và các điểm ở mục 11.
 
-Tài nguyên: `Art/_Example/vo-tong/` gồm `fx/` (texture), `mockup/` (ảnh và HTML), `cong-cu/` (script dựng). Thư mục này ngoài `Assets/`, Unity không nhập; agent code chép theo mục 10.
+Tài nguyên: `Art/_Example/vo-tong/` gồm `icon/` (icon chiêu, ấn phái), `tranh/` (Bao Tay, bàn tay vàng), `fx/` (texture), `mockup/` (ảnh), `goc/` (ảnh lưới AI gốc), `cong-cu/` (script dựng, cắt). Bảng soi: `icon-soi.png` (icon ở 64 và 56 px), `tranh-soi.png`, `fx-xem.png`. Thư mục này ngoài `Assets/`, Unity không nhập; agent code chép theo mục 10.
 
 **Lệch giữa prompt và `thieu-lam.md` trên `main`.** Prompt nhắc mục 6.5 (ghi chú sau khi xem chín clip VL2) nhưng bản `thieu-lam.md` trên `main` (commit `a53ef1b`) chưa có mục này, và vài số khác prompt. File này theo prompt (bản mới hơn của chủ dự án); khi mục 6.5 lên `main` thì soát lại:
 
@@ -91,7 +91,7 @@ Quy cách theo [prompt-icon.md](prompt-icon.md) mục 1, 2 và cùng kiểu icon
 | `vt_longtrao` | Thiếu Lâm Long Trảo Thủ | bolt | móng rồng vàng chộp tới, ba vệt móng, vòng xích khóa nhỏ |
 | `vt_lahantran` | La Hán Trận | buff | vòng trận mười tám dấu sen nhìn chếch từ trên, bóng La Hán ngồi quanh vành |
 
-Bốn ảnh lưới 2 × 2 (Flare, khoảng 36 credit): ba ảnh cho 12 icon, ảnh thứ tư gồm `vt_lahantran`, ấn phái (mục 7.2) và hai bản vẽ lại cho icon khó đọc nhất ở 56 px sau ba ảnh đầu. Câu lệnh mẫu:
+**Đã vẽ (21/12/2026):** `Art/_Example/vo-tong/icon/<id>.png`, 128 px, khoảng 44 KB mỗi tệp. Bốn ảnh lưới 2 × 2 GPT Flare ở `goc/luoi-1..4.png`: lưới 1 Thất Bảo, La Hán Quyền, Ca Diệp (bản cũ), La Hán Công; lưới 2 Vi Đà, Văn Thù, Huệ Nhãn, Đại Tu Di; lưới 3 Long Hổ, Vô Ảnh, Như Lai (bản cũ), Long Trảo; lưới 4 La Hán Trận, ấn phái, vẽ lại Như Lai (bàn tay bản cũ dựng đứng, khó nhận) và Ca Diệp (bản cũ chân giống tay). Hai bản cũ giữ ở `icon/vt_cadiep_cu.png`, `vt_nhulai_cu.png`, không dùng. Câu lệnh mẫu:
 
 ```
 Four separate game skill icons in a 2x2 grid, each a full square tile filling its quadrant. Consistent style: xianxia fantasy with subtle cyber spirit-circuit glow, painterly hand-painted 2D game art, dark night-sky nebula background in gold and silver-white (metal element), thin glowing orange Buddhist-light circuit lines (#ff9b3a), one bold readable subject centered inside a circle, thick shapes, high contrast, readable at 56 px. Top-left: {…}. Top-right: {…}. Bottom-left: {…}. Bottom-right: {…}. No text, no letters, no frame, no border.
@@ -101,7 +101,7 @@ Cắt lưới bằng `Art/_Example/icon/cong-cu/cat-luoi.py`, soi cỡ nhỏ b�
 
 ## 3. Tụ khí và chuỗi liên chiêu trên màn hình
 
-Mockup: `Art/_Example/vo-tong/mockup/vo-tong-ngang.png` (màn ngang 1920 × 886), `vo-tong-doc.png` (màn dọc 900 × 1950), `trang-thai-nut.png` (bảng trạng thái nút và thanh). Bản xem nhanh texture: `fx-xem.png`. Nguồn HTML: `cong-cu/mockup-ngang.tpl.html`, `mockup-doc.tpl.html`, `trang-thai.tpl.html`, ghép bằng `cong-cu/build.py` (cách lấy tranh nền ở mục 10.3). Icon chiêu trong mockup là icon tạm có chữ, thay khi vẽ xong.
+Mockup: `Art/_Example/vo-tong/mockup/vo-tong-ngang.png` (màn ngang 1920 × 886), `vo-tong-doc.png` (màn dọc 900 × 1950), `trang-thai-nut.png` (bảng trạng thái nút và thanh). Bản xem nhanh texture: `fx-xem.png`. Nguồn HTML: `cong-cu/mockup-ngang.tpl.html`, `mockup-doc.tpl.html`, `trang-thai.tpl.html`, ghép bằng `cong-cu/build.py` (cách lấy tranh nền ở mục 10.3). Mockup dùng icon thật (vẽ 21/12/2026).
 
 ### 3.1 Đề xuất: dùng cả hai, vai trò khác nhau
 
@@ -191,7 +191,7 @@ PNG trắng xám trên alpha, tô bằng tint, ở `Art/_Example/vo-tong/fx/`, d
 | `xich_khoa.png` | 256 | 20 KB | vòng xích khóa trên mục tiêu bị Trói (Long Trảo) |
 | `vong_tran.png` | 512 | 63 KB | vòng La Hán Trận, 18 dấu sen, lòng gần trong suốt |
 
-Một tranh raster vẽ AI: **`ban_tay_vang.png`** (bàn tay Như Lai khổng lồ úp xuống, 512, nền trong suốt, khoảng 9 credit). Code không vẽ đẹp được bàn tay.
+Một tranh raster vẽ AI: **`tranh/ban_tay_vang.png`** (bàn tay Như Lai khổng lồ úp xuống, nhìn chếch từ trên, 512, nền trong suốt, 341 KB; vẽ chung lưới `goc/bao-tay-2.png`). Bản `ban_tay_vang_truoc.png` (lòng bàn tay nhìn thẳng) để dự phòng, không nhúng. Gói web chật thì thu còn 384.
 
 ### 4.3 Từng chiêu
 
@@ -355,7 +355,7 @@ Khóa `t<bậc>_gauntlet`. Bậc 1 dùng chung bậc 2 (như Trảo, vì Võ Tô
 
 ### 6.3 Hình tranh (512 và `_s` 128)
 
-Theo phong cách ba dải ở tranh-trang-bi.md mục 3. Vẽ **một đôi** (hai chiếc chồng chéo) để khác Trảo một chiếc; nắm đấm hướng xuống trái như quy ước vũ khí.
+**Đã vẽ (21/12/2026):** `Art/_Example/vo-tong/tranh/t2..t7_gauntlet.png` (512) và `_s.png` (128, khoảng 28 KB), lưới gốc `goc/bao-tay-1.png` (bậc 2 tới 5), `bao-tay-2.png` (bậc 6, 7 và bàn tay vàng); cắt bằng `cong-cu/cat-trong.py` (cần scipy). Theo phong cách ba dải ở tranh-trang-bi.md mục 3. Vẽ **một đôi** (hai chiếc chồng chéo) để khác Trảo một chiếc; nắm đấm chúc xuống. Linh mạch trong tranh màu lam trắng trung tính như mọi tranh đồ (Bao Tay dùng chung Võ Tông và Tịnh Y); màu cam chỉ ở hình 3D.
 
 | Bậc | Hình |
 |---|---|
@@ -363,8 +363,8 @@ Theo phong cách ba dải ở tranh-trang-bi.md mục 3. Vẽ **một đôi** (h
 | 3 | đồng xanh gõ thành phiến ở đốt ngón, dây da buộc chéo cổ tay, tràng hạt gỗ quấn cổ tay |
 | 4 (gấu tuyết) | thép trắng bạc, lót lông trắng dày ở cổ tay, huy hiệu đầu gấu ở mu |
 | 5 (hổ) | giáp đồng sẫm có vằn hổ cam đen, đầu hổ nổi ở đốt ngón, tua đỏ |
-| 6 (kỳ lân) | giáp sơn mài đỏ đen viền vàng, vảy kỳ lân ở mu, linh mạch cam mờ gấp góc vuông dọc từng ngón |
-| 7 (rồng) | vàng kim chạm vảy rồng, đầu rồng ngậm linh hạch cam rực ở mu tay, linh mạch cam rõ chạy dọc ngón tới đầu ngón |
+| 6 (kỳ lân) | giáp sơn mài đỏ đen viền vàng, vảy kỳ lân ở mu, linh mạch lam mờ gấp góc vuông dọc từng ngón |
+| 7 (rồng) | vàng kim chạm vảy rồng, đầu rồng ngậm linh hạch lam trắng ở mu tay, linh mạch lam trắng rõ chạy dọc ngón tới đầu ngón |
 
 ### 6.4 Hình 3D trên nhân vật
 
@@ -379,36 +379,28 @@ Theo phong cách ba dải ở tranh-trang-bi.md mục 3. Vẽ **một đôi** (h
 
 Bộ túi Yếu Quyết hiện có ([diem-va-tui.md](diem-va-tui.md) mục 5: `tui_yeu_quyet_0..4`, "Mở ra một Yếu Quyết ngẫu nhiên của <phái>") là **túi chung mọi phái**, không có bản riêng Đạo Gia; cuộn Yếu Quyết mở ra thì ghép icon chiêu lên cuộn theo phẩm. Nên Yếu Quyết Võ Tông dùng được ngay khi có icon `vt_*`.
 
-**Đề xuất: không vẽ túi riêng**, dùng túi chung. Nếu chủ dự án muốn túi riêng theo nhánh (ví dụ ấn Thiếu Lâm trên nút thắt, gấm cam), cần vẽ 5 túi (2 ảnh lưới, khoảng 18 credit) và đổi dòng công dụng thành "… của Võ Tông". Chờ chốt ở mục 11.
+**Đã chốt (21/12/2026): không vẽ túi riêng**, dùng túi chung.
 
 ### 7.2 Ấn phái Thiếu Lâm
 
-Đặt trong ô tròn đầu `the_phai` (hud.md mục 2). Hình: **pháp luân tám nan vàng kim lồng trong vòng tràng hạt mười tám hạt, giữa là hạt linh thạch cam**, nền đĩa tối trong suốt quanh. Không dùng chữ Vạn. Vẽ chung ảnh lưới thứ tư của icon (mục 2). Tệp `Assets/Game/Art/Icons/Resources/Icons/Hud/an_thieulam.png` 128 px.
+Đặt trong ô tròn đầu `the_phai` (hud.md mục 2). Hình: **pháp luân tám nan vàng kim lồng trong vòng tràng hạt, giữa là hạt linh thạch cam**, trên nền tinh vân tối như icon chiêu (ô tròn của thẻ phái cắt tròn). Không dùng chữ Vạn. Đã vẽ: `Art/_Example/vo-tong/icon/an_thieulam.png` 128 px (lưới 4). Đích: `Assets/Game/Art/Icons/Resources/Icons/Hud/an_thieulam.png`.
 
 ## 8. Dung lượng
 
 | Nhóm | Số tệp | Ước tính sau nén |
 |---|---|---|
-| Icon chiêu 128 | 13 | khoảng 45 KB mỗi tệp, 0,6 MB |
-| Ấn phái 128 | 1 | 45 KB |
-| Texture hiệu ứng (đã có) | 8 | 237 KB |
-| Bàn tay vàng 512 | 1 | khoảng 250 KB (giữ 512; nếu vượt thì 384) |
-| Bao Tay `_s` 128 trong game | 6 | khoảng 30 KB mỗi tệp, 0,18 MB |
-| **Tổng vào gói web** | | **khoảng 1,3 MB**, dưới mức 1,5 MB của prompt |
+| Icon chiêu 128 | 13 | 572 KB |
+| Ấn phái 128 | 1 | 44 KB |
+| Texture hiệu ứng | 8 | 237 KB |
+| Bàn tay vàng 512 | 1 | 341 KB (thu 384 nếu gói chật) |
+| Bao Tay `_s` 128 | 6 | 168 KB |
+| **Tổng vào gói web** | | **khoảng 1,36 MB** (đo bằng PNG chưa nén lại), dưới mức 1,5 MB của prompt |
 
 Tranh Bao Tay 512 chỉ dùng ở thẻ đồ; nếu gói vượt trần thì chỉ nhúng bản `_s`. Clip động tác FBX không tính ở đây (Mixamo không skin, 30 fps: khoảng 0,3 tới 1 MB mỗi clip; 12 clip có thể tới 6 tới 10 MB). **Đây là phần dễ vượt trần nhất:** đề xuất agent code đặt nén keyframe Optimal, bỏ track vị trí trừ hông, và chỉ giữ clip đã dùng.
 
-## 9. Vẽ AI (chờ duyệt)
+## 9. Vẽ AI
 
-Figma file `2sLOAUqBUuIYhFM4c7MgR2`, model GPT Flare khoảng 9 credit mỗi ảnh. Hạn mức ngày 20/12 đã dùng khoảng 144/150, đặt lại 07:00 sáng giờ Việt Nam.
-
-| Đợt | Ảnh | Credit |
-|---|---|---|
-| Icon 13 chiêu + ấn phái + 2 bản vẽ lại | 4 lưới | khoảng 36 |
-| Bao Tay bậc 2 tới 7 | 2 lưới (6 món + 2 dự phòng) | khoảng 18 |
-| Bàn tay vàng Như Lai | 1 | khoảng 9 |
-| (Tùy chọn) túi Yếu Quyết Võ Tông | 2 lưới | khoảng 18 |
-| **Tổng** | 7 (9 nếu có túi) | **khoảng 63 (81)** |
+Chủ dự án duyệt khoảng 63 credit ngày 21/12/2026. Đã vẽ 6 ảnh GPT Flare (Figma file `2sLOAUqBUuIYhFM4c7MgR2`), khoảng **54 credit**: 4 lưới icon (gồm ấn phái và 2 bản vẽ lại), 2 lưới Bao Tay. Bàn tay vàng vẽ chung lưới Bao Tay thứ hai thay vì một ảnh riêng. Túi Yếu Quyết riêng không vẽ (dùng túi chung).
 
 ## 10. Cho agent code
 
@@ -417,9 +409,10 @@ Figma file `2sLOAUqBUuIYhFM4c7MgR2`, model GPT Flare khoảng 9 credit mỗi ả
 | Từ | Tới |
 |---|---|
 | `Art/_Example/vo-tong/fx/*.png` | `Assets/Game/Art/Fx/Resources/Fx/VoTong/` (thông số nhập như VoDang trong `Assets/Game/Editor/FxImport.cs`) |
-| icon `vt_*.png` (khi vẽ xong) | `Assets/Game/Art/Icons/Resources/Icons/Skills/` |
-| `an_thieulam.png` | `Assets/Game/Art/Icons/Resources/Icons/Hud/` |
-| tranh Bao Tay `t*_gauntlet*.png` | `Assets/Game/Art/Items/Resources/Items/` |
+| `icon/vt_*.png` (13 tệp, trừ `*_cu`) | `Assets/Game/Art/Icons/Resources/Icons/Skills/` |
+| `icon/an_thieulam.png` | `Assets/Game/Art/Icons/Resources/Icons/Hud/` |
+| `tranh/t2..t7_gauntlet.png`, `_s.png` | `Assets/Game/Art/Items/Resources/Items/` |
+| `tranh/ban_tay_vang.png` | `Assets/Game/Art/Fx/Resources/Fx/VoTong/` |
 | clip động tác | `Assets/Game/Art/Characters/hero/Anims/` |
 
 Sau khi chép: `chmod -R u+w` thư mục đích (tệp chỉ đọc làm Unity treo).
@@ -433,7 +426,7 @@ Sau khi chép: `chmod -R u+w` thư mục đích (tệp chỉ đọc làm Unity t
 
 ### 10.3 Dựng lại mockup
 
-Mockup lấy tranh nền, mảnh vàng và icon HUD từ `Art/_Example/hud/mockup/hud-thanh.html`: chạy `python3 -I cong-cu/tach.py ../hud/cong-cu/mockup.tpl.html ../hud/mockup/hud-thanh.html` (ra thư mục `src/`), rồi `python3 -I cong-cu/tam.py` (icon tạm), rồi `python3 -I cong-cu/build.py cong-cu/mockup-ngang.tpl.html mockup/vo-tong-ngang.html src`. Có icon thật thì bỏ bước icon tạm.
+Mockup lấy tranh nền, mảnh vàng và icon HUD từ `Art/_Example/hud/mockup/hud-thanh.html`: chạy `python3 -I cong-cu/tach.py ../hud/cong-cu/mockup.tpl.html ../hud/mockup/hud-thanh.html` (ra thư mục `src/`), rồi `python3 -I cong-cu/tam.py` (icon tạm), rồi `python3 -I cong-cu/build.py cong-cu/mockup-ngang.tpl.html mockup/vo-tong-ngang.html src`. Icon thật đã có: chép `icon/*.png` vào `src/` thay bước icon tạm (mockup hiện tại dựng bằng icon thật).
 
 ## 11. Chưa chốt
 
@@ -444,5 +437,4 @@ Mockup lấy tranh nền, mảnh vàng và icon HUD từ `Art/_Example/hud/mocku
 5. Bộ chiêu mặc định trên cảm ứng: bộ 1 đường quyền, bộ 2 đường cước (mục 3.5).
 6. Chữ "Kháng": cần sim báo sự kiện miễn khống chế (mục 5.3).
 7. Bao Tay không bay như binh khí khác mà đeo trên hai tay (mục 6.4). Sửa câu "bao tay là Trảo" ở tranh-trang-bi.md (mục 6.1).
-8. Túi Yếu Quyết Võ Tông: dùng túi chung (đề xuất) hay vẽ túi riêng (mục 7.1).
-9. Clip động tác có thể làm gói web vượt trần (mục 8).
+8. Clip động tác có thể làm gói web vượt trần (mục 8).
