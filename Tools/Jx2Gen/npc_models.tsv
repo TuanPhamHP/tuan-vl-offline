@@ -1,7 +1,11 @@
 # khóa	lưới	ani	mtl	texture	map đầu	loại	kiểu hiển thị
 enemy_004_004_004a	\image\enemy\004\004.mesh	\image\enemy\004\004a.Ani	\image\enemy\004\004a.Mtl	\image\enemy\004\Texture\mon_tex004a.tga	100	mob	饿狼,看门狗50
 enemy_017_017_017e	\image\enemy\017\017.mesh	\image\enemy\017\017e.Ani	\image\enemy\017\017e.Mtl	\image\enemy\017\Texture\mon_tex017e.tga	100	mob	宋河,山贼,拦路贼,西夏将领2,护院家丁50
+enemy_042_042_042c	\image\enemy\042\042.mesh	\image\enemy\042\042c.Ani	\image\enemy\042\042c.Mtl	\image\enemy\042\Texture\mon_tex042c.tga	100	pet	山庄教头50
 enemy_066_066_066b	\image\enemy\066\066.mesh	\image\enemy\066\066a.Ani	\image\enemy\066\066b.Mtl	\image\enemy\066\Texture\mon_tex066b.tga	100	pet	藏剑山庄外院总管50
+enemy_076_076_076e	\image\enemy\076\076.mesh	\image\enemy\076\076c.Ani	\image\enemy\076\076e.Mtl	\image\enemy\076\Texture\mon_tex076e.tga	100	pet	大小姐50
+enemy_091_091_091a	\image\enemy\091\091.mesh	\image\enemy\091\091a.Ani	\image\enemy\091\091a.Mtl	\image\enemy\091\Texture\mon_tex091.tga	100	pet	老女仆50
+enemy_141_141_141a	\image\enemy\141\141.mesh	\image\enemy\141\141a.Ani	\image\enemy\141\141a.Mtl	\image\enemy\141\Texture\mon_tex141a.Tga	100	pet	山庄内院总管50
 passby_001_001_001a	\image\passby\001\001.mesh	\image\passby\001\001a.Ani	\image\passby\001\001a.Mtl	\image\passby\001\Texture\npc_tex001c.tga	100	npc	中原药店掌柜
 passby_003_003_003a	\image\passby\003\003.mesh	\image\passby\003\003a.Ani	\image\passby\003\003a.Mtl	\image\passby\003\Texture\npc_tex003b.tga	100	npc	中原武器店老板
 passby_004_004_004a	\image\passby\004\004.mesh	\image\passby\004\004a.Ani	\image\passby\004\004a.Mtl	\image\passby\004\Texture\npc_tex004a.tga	100	npc	中原玉器老板

@@ -136,7 +136,7 @@ namespace LacKiem.Save
                 }
                 if (it is JObject io) { double dm = Items.DUR_MAX(Num(io["q"])); io["durMax"] = dm; io["dur"] = dm; }
             }
-            c["epoch"] = nowMs; c["daily"] = new JObject { ["day"] = 0.0, ["deaths"] = 0.0 };
+            c["epoch"] = nowMs; c["daily"] = new JObject { ["day"] = 0.0, ["deaths"] = 0.0, ["tk"] = 0.0 };
             c["v"] = 2.0;
         }
 
@@ -272,6 +272,8 @@ namespace LacKiem.Save
         /// Tử Tiêu Kiếm Phổ cũ trong Mats đổi sang đồ JX2 lúc dựng Game (Game.ToJx2Books), vì cần bảng JX2 và RNG của mật tịch
         /// </summary>
         static void V19to20(JObject c) { AddBooks(c); c["v"] = 20.0; }
+        /// <summary>Bản 21 (Tàng Kiếm Sơn Trang ải 2, 3): đếm lượt vào Tàng Kiếm trong ngày, bắt đầu từ 0</summary>
+        static void V20to21(JObject c) { if (c["daily"] is JObject d) d["tk"] = 0.0; c["v"] = 21.0; }
         static void AddBooks(JObject c)
         {
             // Sách dị dạng thì bỏ (thiếu mã, cấp; bốn dòng hỏng), để parse không ném lỗi mà coi cả save là trống
@@ -528,13 +530,14 @@ namespace LacKiem.Save
                 if (Num(c["v"]) < 18) V17to18(c);
                 if (Num(c["v"]) < 19) V18to19(c);
                 if (Num(c["v"]) < 20) V19to20(c);
+                if (Num(c["v"]) < 21) V20to21(c);
                 // Bù trường thiếu cho save đang ở bản mới nhất nhưng thiếu dữ liệu
                 var bot = (JObject)Json.ParseTree(Json.Stringify(BotConfig.DefaultBot()));
                 if (c["bot"] is JObject ob) foreach (var p in ob.Properties()) bot[p.Name] = p.Value.DeepClone();
                 c["bot"] = bot;
                 if (Nullish(c["mats"])) c["mats"] = new JObject();
                 AddBooks(c);
-                if (Nullish(c["daily"])) c["daily"] = new JObject { ["day"] = 0.0, ["deaths"] = 0.0 };
+                if (Nullish(c["daily"])) c["daily"] = new JObject { ["day"] = 0.0, ["deaths"] = 0.0, ["tk"] = 0.0 };
                 if (Nullish(c["epoch"])) c["epoch"] = nowMs;
                 FixSumon(c);
                 FixMounts(c);

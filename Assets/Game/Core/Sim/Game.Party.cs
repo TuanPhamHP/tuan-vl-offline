@@ -94,6 +94,8 @@ namespace LacKiem.Sim
                 case "hold": PartyMode = "hold"; if (Allies.Count > 0) Say(AllyDef(Allies[0]), Bots.SAY["hold"]); Rev++; break;
                 case "go": GoDest(it.Dest); break;
                 case "leave": if (Dungeon != null) LeaveDungeon("Cả đội rời phó bản."); else Log("Đang không ở trong phó bản.", "info"); break;
+                case "next": if (!NextStage()) Log(Dungeon == null ? "Đang không ở trong phó bản." : Dungeon.Done ? "Các ải sau chưa mở." : "Phải qua ải này đã.", "info"); break;
+                case "fight": case "search": if (!DungeonChoose(it.Kind)) Log("Chưa có ai hỏi gì cả.", "info"); break;
                 default:
                     if (Allies.Count > 0) Say(AllyDef(Allies[(int)Math.Floor(PartyRng.Next() * Allies.Count)]), Bots.SAY["huh"]);
                     else Log("Gõ \"giup\" để xem lệnh tổ đội (ví dụ: pt đi tàng kiếm).", "info");

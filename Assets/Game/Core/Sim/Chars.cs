@@ -25,7 +25,7 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Phiên bản cấu trúc save. Đổi cấu trúc Char thì tăng SAVE_V và thêm bước migrate trong SaveFile.cs.</summary>
-        public const double SAVE_V = 20;
+        public const double SAVE_V = 21;
         public const int BAG_MAX = 48;
         public static JsMap<double> EmptyAttr()
         {
@@ -52,7 +52,7 @@ namespace LacKiem.Sim
                 Map = World.HOME, X = StartAt().X, Y = StartAt().Y, NextId = 1,
                 Quests = new JsMap<QState>(), Qdone = new List<string>(), Bounty = new Bounty { On = false, Map = "", Mob = "", Need = 0, N = 0, Done = 0 }, BossAt = new JsMap<double>(),
                 Stat = new CharStat { Kills = 0, Deaths = 0, Time = 0, Bosses = 0, BotTime = 0 }, Bot = bot, BotOn = false, Seen = seen ?? epoch, Clock = 0,
-                Epoch = epoch, Daily = new Daily { Day = 0, Deaths = 0 }, Sumon = NewSumon(), Fame = 0, Merit = 0, MeritSpend = 0, Side = "", Plants = new List<PlantT>(),
+                Epoch = epoch, Daily = new Daily { Day = 0, Deaths = 0, Tk = 0 }, Sumon = NewSumon(), Fame = 0, Merit = 0, MeritSpend = 0, Side = "", Plants = new List<PlantT>(),
                 Mounts = new List<string>(), Mount = "", Riding = false,
                 Books = new List<Book>(), BookOn = 0, TuVi = 0, TuViT = 0, SamTieu = 0, SamDai = 0, LuyenKy = false,
             };

@@ -42,7 +42,7 @@ namespace LacKiem.Tests
                 Assert.IsTrue(d.Quality >= 0 && d.Quality <= 4, $"{d.Name}: phẩm chất {d.Quality}");
                 Assert.IsTrue(names.Add(d.Name), $"{d.Name}: trùng tên món hàng khác");
             }
-            Assert.AreEqual(28, ItemLooks.GOODS_LOOKS.Count, "23 dòng của bảng mục 4, hai món đan ủy thác và ba loại hạt giống");
+            Assert.AreEqual(29, ItemLooks.GOODS_LOOKS.Count, "23 dòng của bảng mục 4, hai món đan ủy thác, ba loại hạt giống và Anh Hùng Thiếp");
             // Hai món đan ủy thác: tên, lời dẫn, tranh của agent thiết kế; tên món trùng tên hiển thị nên thẻ không có dòng "Loại"
             var bc = ItemLooks.GOODS_LOOKS[Economy.PILL]; var dbc = ItemLooks.GOODS_LOOKS[Economy.PILL_DAI];
             Assert.IsTrue(bc.Name == "Bạch Câu Hoàn" && bc.Kind == bc.Name && bc.Quality == 2 && !bc.NoGrade, "Bạch Câu Hoàn");
@@ -81,7 +81,7 @@ namespace LacKiem.Tests
             var ids = new List<string>();
             foreach (var kv in ItemLooks.GOODS_LOOKS) ids.Add(kv.Value.Art);
             foreach (var m in ItemLooks.MAT_TICH_LOOKS) ids.Add(m.Art);
-            Assert.AreEqual(33, ids.Count, "28 tranh của đợt đầu, hai món đan ủy thác và ba loại hạt giống");
+            Assert.AreEqual(34, ids.Count, "28 tranh của đợt đầu, hai món đan ủy thác, ba loại hạt giống và Anh Hùng Thiếp");
             foreach (var id in ids)
             {
                 Assert.IsTrue(File.Exists(Path.Combine(dir, id + ".png")), $"thiếu {id}.png");
@@ -124,6 +124,8 @@ namespace LacKiem.Tests
                 // Mật Tịch JX2 (đợt MT1): giá xu ở Ngự Các JX2 × 2
                 ("tu_chan_yeu_quyet", 30), ("tieu_nhan_sam", 60), ("dai_nhan_sam", 180), ("nu_oa_tinh_thach", 2000), ("vo_ngan_thuy", 800),
                 ("ma15", 400), ("ma49", 400), ("ma50", 400), ("ma34", 400), ("ma16", 300), ("ma19", 300), ("ma20", 300),
+                // Tàng Kiếm Anh Hùng Thiếp: 20 xu ở Sứ giả Tàng Kiếm × 2
+                (TangKiem.TICKET, 40),
             };
             foreach (var (id, price) in lsT)
             {
@@ -254,7 +256,7 @@ namespace LacKiem.Tests
             Assert.AreEqual("Công dụng sẽ mở ở bản sau.", Shops.UseLine("bua_x2_kn", false));
             Assert.IsTrue(Shops.Usable(Economy.PILL) && Shops.Usable(Economy.PILL_DAI) && !Shops.Usable("loi_luan_hoi") && Shops.Usable("tu_chan_yeu_quyet") && Shops.Usable("dai_nhan_sam") && !Shops.Usable("nu_oa_tinh_thach"));
             // Danh sách món cho Túi đồ: món đang bán trừ ngựa, rồi món của hai quầy cũ (người đã mua vẫn thấy); không lặp, đan ủy thác đứng đầu
-            Assert.AreEqual(26, Shops.HELD.Length, "21 món của tài liệu thiết kế, hai món đan và ba loại hạt giống");
+            Assert.AreEqual(27, Shops.HELD.Length, "21 món của tài liệu thiết kế, hai món đan, ba loại hạt giống và Anh Hùng Thiếp");
             Assert.AreEqual(Economy.PILL, Shops.HELD[0]);
             Assert.AreEqual(Shops.HELD.Length, new HashSet<string>(Shops.HELD).Count);
             foreach (var id in Shops.HELD) { Assert.IsNotNull(ItemLooks.GOODS_LOOKS[id]); Assert.AreEqual("k_" + Shops.MatKey(id, false), Shops.MatKey(id, true)); }

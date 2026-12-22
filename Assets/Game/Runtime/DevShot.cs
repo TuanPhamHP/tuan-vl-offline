@@ -30,6 +30,8 @@ namespace LacKiem.Runtime
         bool hudParty;
         /// <summary>-lk-tangkiem: lập đội bot rồi vào Tàng Kiếm ải 1 trước khi chụp HUD</summary>
         bool hudTk;
+        /// <summary>-lk-tkstage 2|3: cùng -lk-tangkiem, qua nhanh các ải trước để chụp ải đó (ải 2 dừng ở hộp thoại Tổng quản nội viện)</summary>
+        int hudTkStage = 1;
         /// <summary>-lk-walk: chụp HUD một ảnh lúc nhân vật đang chạy (soi động tác đi, phi ngựa của thú cưỡi)</summary>
         bool hudWalk;
 
@@ -66,7 +68,7 @@ namespace LacKiem.Runtime
             string fx = Arg(a, "-lk-fx"), hudShot = Arg(a, "-lk-hud");
             if (shot != null || fx != null || hudShot != null)
             {
-                var d = app.gameObject.AddComponent<DevShot>(); d.path = shot; d.auto = auto; d.map = map; d.secs = secs; d.hudOut = hudShot; d.hudPanel = Arg(a, "-lk-panel"); d.hudAim = Array.IndexOf(a, "-lk-aim") >= 0; d.hudBuffs = Array.IndexOf(a, "-lk-buffs") >= 0; d.hudTour = Arg(a, "-lk-tour"); d.hudGoto = Arg(a, "-lk-goto"); d.hudParty = Array.IndexOf(a, "-lk-party") >= 0; d.hudTk = Array.IndexOf(a, "-lk-tangkiem") >= 0; if (int.TryParse(Arg(a, "-lk-zoom"), out var zi)) d.hudZoom = zi;
+                var d = app.gameObject.AddComponent<DevShot>(); d.path = shot; d.auto = auto; d.map = map; d.secs = secs; d.hudOut = hudShot; d.hudPanel = Arg(a, "-lk-panel"); d.hudAim = Array.IndexOf(a, "-lk-aim") >= 0; d.hudBuffs = Array.IndexOf(a, "-lk-buffs") >= 0; d.hudTour = Arg(a, "-lk-tour"); d.hudGoto = Arg(a, "-lk-goto"); d.hudParty = Array.IndexOf(a, "-lk-party") >= 0; d.hudTk = Array.IndexOf(a, "-lk-tangkiem") >= 0; if (int.TryParse(Arg(a, "-lk-tkstage"), out var tks)) d.hudTkStage = tks; if (int.TryParse(Arg(a, "-lk-zoom"), out var zi)) d.hudZoom = zi;
                 var res = Arg(a, "-lk-res")?.Split('x');
                 if (res != null && res.Length == 2 && int.TryParse(res[0], out var rw) && int.TryParse(res[1], out var rh)) { d.hudW = rw; d.hudH = rh; }
                 if (float.TryParse(Arg(a, "-lk-dpr"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var dpr)) d.hudDpr = dpr;
@@ -212,6 +214,15 @@ namespace LacKiem.Runtime
                 if (g.C.Sect == "tanthu") g.TestBoost("vodang"); else g.TestBoost(g.C.Sect, string.IsNullOrEmpty(g.C.Branch) ? null : g.C.Branch);
                 g.Chat("pt đi tàng kiếm");
                 if (g.Dungeon == null) Debug.Log("[LK] Không vào được Tàng Kiếm: " + g.TangKiemWhy());
+                // Qua nhanh các ải trước: đủ số quái gọi trùm, hạ trùm, sang ải kế
+                for (var dg = g.Dungeon; dg != null && dg.Stage < hudTkStage;)
+                {
+                    if (dg.Stage == 1) { dg.GiaDinh = LacKiem.Data.TangKiem.ST1_KILLS - 1; var gd = g.Mobs.Find(m => m.Hp > 0 && m.Def.Id == "tk_giadinh"); if (gd != null) gd.Hp = 0; }
+                    else if (dg.Stage == 2) g.DungeonChoose("fight");
+                    g.Tick(0.05); var bm = g.Mobs.Find(m => m.Id == dg.BossId); if (bm != null) bm.Hp = 0; g.Tick(0.05);
+                    if (!g.NextStage()) break;
+                    for (int i = 0; i < 30; i++) yield return null;
+                }
                 for (int i = 0; i < 90; i++) { g.Player.Hp = g.Player.St.HpMax; yield return null; }
             }
             // Võ Tông: 6 ô tụ khí, vừa ra tầng 1 (vành đếm ngược trên hai chiêu Nối), -lk-buffs thì bật thêm La Hán Trận

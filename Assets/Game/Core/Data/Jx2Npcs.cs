@@ -34,6 +34,18 @@ namespace LacKiem.Data
         /// <summary>Look.Model của TK_TONGQUAN (藏剑山庄外院总管50): thú nuôi, NPC, quái riêng của phó bản</summary>
         public const string TK_TONGQUAN = "jx2:enemy_066_066_066b:75";
 
+        /// <summary>Look.Model của TK_GIAODAU (山庄教头50): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string TK_GIAODAU = "jx2:enemy_042_042_042c:60";
+
+        /// <summary>Look.Model của TK_NOIQUAN (山庄内院总管50): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string TK_NOIQUAN = "jx2:enemy_141_141_141a:70";
+
+        /// <summary>Look.Model của TK_LAOBOC (老女仆50): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string TK_LAOBOC = "jx2:enemy_091_091_091a:60";
+
+        /// <summary>Look.Model của TK_TIEUTHU (大小姐50): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string TK_TIEUTHU = "jx2:enemy_076_076_076e:70";
+
         /// <summary>MobDef của mọi quái có trong NpcSort của các map gốc (World.MOBS nối thêm). Id "jxm_&lt;dòng mẫu server&gt;"</summary>
         public static readonly List<MobDef> MOBS = new List<MobDef>
         {

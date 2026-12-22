@@ -354,7 +354,9 @@ def look_cs(l, fem=None):
 # ---------- thú nuôi, phó bản ----------
 # Model không có trong NpcSort hay bảng tìm đường: Linh Điêu của Thúy Yên Linh Nữ là chồn bảy màu 七彩貂 (chủ dự án chọn 22/12/2026);
 # Sứ giả Tàng Kiếm (mẫu Vương An Thạch) và quái, boss của Tàng Kiếm Sơn Trang (bản cấp 50). Đưa vào gói của map đầu (Tuyền Châu, 100)
-PETS = {'PET_LINHDIEU': '七彩貂', 'TK_SUGIA': '王安石', 'TK_CHO': '看门狗50', 'TK_GIADINH': '护院家丁50', 'TK_TONGQUAN': '藏剑山庄外院总管50'}
+PETS = {'PET_LINHDIEU': '七彩貂', 'TK_SUGIA': '王安石', 'TK_CHO': '看门狗50', 'TK_GIADINH': '护院家丁50', 'TK_TONGQUAN': '藏剑山庄外院总管50',
+        # Tàng Kiếm ải 2 (Giáo đầu, Tổng quản nội viện) và ải 3 (Lão bộc là 老女仆, Đại tiểu thư)
+        'TK_GIAODAU': '山庄教头50', 'TK_NOIQUAN': '山庄内院总管50', 'TK_LAOBOC': '老女仆50', 'TK_TIEUTHU': '大小姐50'}
 PET_LOOK = {}
 for const, dn in PETS.items():
     m, _ = look_model(dn)

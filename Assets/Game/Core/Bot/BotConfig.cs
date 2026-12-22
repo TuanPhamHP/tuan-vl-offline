@@ -46,6 +46,8 @@ namespace LacKiem.Bot
 
         /// <summary>Bán kính (ô) quanh chỗ bật auto mà auto tìm quái khi chỉ đánh và nhặt (AutoQuest tắt)</summary>
         public const double ANCHOR_R = 16;
+        /// <summary>Trong phó bản, auto chờ chừng này giây cho người chơi tự chọn (lời đáp, sang ải kế) rồi mới chọn thay</summary>
+        public const double DUNGEON_WAIT = 3;
         /// <summary>Chết chừng này lần trong 7 phút ở chế độ chỉ đánh và nhặt thì auto tự tắt (bãi quá sức)</summary>
         public const int ANCHOR_DEATHS = 3;
     }

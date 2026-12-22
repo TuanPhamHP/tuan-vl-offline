@@ -76,6 +76,10 @@ namespace LacKiem.Data
             r.N = n; r.Dest = DestOf(t);
             if (t == "giup" || t == "help" || t == "lenh" || Starts(t, "giup", "huong dan")) r.Kind = "help";
             else if (t == "ra" || Starts(t, "roi pb", "roi pho ban", "thoat pb", "thoat pho ban", "ra khoi", "roi khoi")) r.Kind = "leave";
+            // Trong phó bản: sang ải kế; ải 2 chọn lời đáp Tổng quản nội viện (đánh ngay hoặc đi tìm kiếm)
+            else if (t == "tiep" || Starts(t, "sang ai", "ai tiep", "qua ai", "vao ai tiep")) r.Kind = "next";
+            else if (t == "danh" || Starts(t, "danh ngay", "danh luon")) r.Kind = "fight";
+            else if (t == "tim" || Starts(t, "tim kiem", "nghe loi")) r.Kind = "search";
             else if (Starts(t, "giai tan", "huy doi", "giaitan")) r.Kind = "disband";
             else if (Starts(t, "kick", "duoi", "cut", "loai")) { r.Kind = "kick"; r.Name = t.Substring(t.IndexOf(' ') + 1 > 0 ? t.IndexOf(' ') + 1 : t.Length); r.Sect = SectOf(t, sects); }
             else if (t == "doi" || Starts(t, "xem doi", "ds doi", "thanh vien", "dsd")) r.Kind = "list";
@@ -99,6 +103,7 @@ namespace LacKiem.Data
             "kick <tên>, giải tán: cho một người rời đội, hoặc giải tán cả đội",
             "theo tôi, đứng yên: bot đi theo hoặc đứng canh tại chỗ",
             "đội: xem thành viên; đi tàng kiếm: vào phó bản Tàng Kiếm (5 người, 5 hệ phái, cấp 50); ra: rời phó bản",
+            "trong Tàng Kiếm: tiếp (sang ải kế), đánh hoặc tìm (đáp Tổng quản nội viện ở ải 2)",
         };
     }
 }

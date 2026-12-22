@@ -50,6 +50,8 @@ namespace LacKiem.Bot
         /* Chỉ đánh và nhặt (Cfg.AutoQuest tắt, mặc định trong game): auto giữ quanh chỗ bật (anchor), không làm nhiệm vụ, không về thành,
            không đổi map. Chết thì hồi sinh rồi quay lại chỗ cũ (backTo); người chơi tự điều khiển thì lấy chỗ mới làm mốc (reanchor). */
         Pt anchor; string anchorMap, backTo; bool reanchor, idleSaid; Goal stay;
+        /// <summary>Giây đã chờ trong phó bản trước khi auto tự chọn (lời đáp ải 2, sang ải kế)</summary>
+        double dunWait;
         /// <summary>Auto chỉ đánh, nhặt quanh chỗ bật; trong phó bản (Tàng Kiếm) cũng vậy, không bỏ ải đi làm nhiệm vụ</summary>
         bool Simple => !Cfg.AutoQuest || G.Dungeon != null;
         double stuckT = 0; Pt lastPos = new Pt(0, 0); Dictionary<double, double> visited = new Dictionary<double, double>(); double kiteT = 0; bool resting = false;
@@ -137,8 +139,18 @@ namespace LacKiem.Bot
             // Vừa quay lại bãi sau khi chết thì giữ mốc cũ; còn lại (mới bật, người chơi vừa tự đi, sang map khác) lấy chỗ đang đứng
             if (anchor == null || anchorMap != here || (reanchor && backTo != here)) { anchor = new Pt(p.X, p.Y); anchorMap = here; }
             reanchor = false; backTo = null; idleSaid = false;
-            // Phó bản: mốc đi theo đích của ải (Gia đinh gần nhất, trùm khi đã ra) thay vì đứng ở chỗ bật
-            if (g.Dungeon != null) { var dg = g.DungeonGoal(); if (dg != null) anchor = dg; }
+            // Phó bản: ải 2 nghe lời Tổng quản đi tìm kiếm, qua ải thì sang ải kế (chờ vài giây cho người chơi kịp chọn tay); mốc đi theo
+            // đích của ải (quái gần nhất, trùm khi đã ra) thay vì đứng ở chỗ bật
+            if (g.Dungeon != null)
+            {
+                if (g.Dungeon.Ask != null || g.CanNextStage)
+                {
+                    if ((dunWait += dt) >= BotConfig.DUNGEON_WAIT) { dunWait = 0; if (g.Dungeon.Ask != null) g.DungeonChoose("search"); else g.NextStage(); }
+                    return;
+                }
+                dunWait = 0;
+                var dg = g.DungeonGoal(); if (dg != null) anchor = dg;
+            }
             DoField(dt);
         }
 

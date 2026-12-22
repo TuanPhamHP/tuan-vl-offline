@@ -95,6 +95,8 @@ namespace LacKiem.Data
             // Mật Tịch JX2 (đợt MT1): đồ tu luyện, tháo yếu quyết
             "tu_chan_yeu_quyet", "tieu_nhan_sam", "dai_nhan_sam", "nu_oa_tinh_thach", "vo_ngan_thuy",
             "ma15", "ma49", "ma50", "ma16", "ma19", "ma20", "ma34",
+            // Tàng Kiếm Sơn Trang: lượt thứ hai trở đi trong ngày nộp một thiếp (Data/TangKiem.cs)
+            TangKiem.TICKET,
         };
         /// <summary>Giá xu ở Ngự Các JX2 của các món có trong bảng ib.txt (Đại Bạch Câu hoàn 2/1/1007, Lệnh bài mở rộng rương 2/1/50257, ngựa Bách Thú)</summary>
         static readonly JsMap<double> NGU_CAC_XU = new JsMap<double>
@@ -102,6 +104,8 @@ namespace LacKiem.Data
             [Economy.PILL_DAI] = 16, ["mo_rong_ruong"] = 1000,
             ["tu_chan_yeu_quyet"] = 15, ["tieu_nhan_sam"] = 30, ["dai_nhan_sam"] = 90, ["nu_oa_tinh_thach"] = 1000, ["vo_ngan_thuy"] = 400,
             ["ma15"] = 200, ["ma49"] = 200, ["ma50"] = 200, ["ma34"] = 200, ["ma16"] = 150, ["ma19"] = 150, ["ma20"] = 150,
+            // Sứ giả Tàng Kiếm bán 1 Anh Hùng Thiếp lấy 20 Vật phẩm Xu (TKH:3539-3547)
+            [TangKiem.TICKET] = 20,
         };
         /// <summary>Mục của Ngự Các JX2 mà món nằm trong (hiện trên thẻ món)</summary>
         public static string NguCacTab(string id) => id.StartsWith("hat_") ? "Lạc Viên" : id == Economy.PILL || id == Economy.PILL_DAI ? "Bảo Đường"
@@ -196,6 +200,7 @@ namespace LacKiem.Data
             if (id == Economy.PILL_DAI) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game, kinh nghiệm trong thời gian đó nhân " + Js.Num(Economy.OFFLINE_DAI_XP).Replace('.', ',') + ".";
             if (id == "loi_luan_hoi") return "Dùng khi trùng sinh.";
             if (id == "mo_rong_ruong") return "Mở thêm trang rương ở Thủ khố.";
+            if (id == TangKiem.TICKET) return "Vào Tàng Kiếm Sơn Trang từ lượt thứ hai trong ngày: mỗi lượt nộp một thiếp.";
             if (id == Jx2Books.K_TU_CHAN) return "Dùng: tu vi +" + Js.Num(Jx2Books.TU_CHAN) + " để tọa thiền luyện mật tịch.";
             if (id == Jx2Books.K_SAM_TIEU) return "Dùng: " + Js.Num(Jx2Books.SAM_SEC / 3600) + " giờ tọa thiền luyện mật tịch nhanh gấp 2.";
             if (id == Jx2Books.K_SAM_DAI) return "Dùng: " + Js.Num(Jx2Books.SAM_SEC / 3600) + " giờ tọa thiền luyện mật tịch nhanh gấp 4.";

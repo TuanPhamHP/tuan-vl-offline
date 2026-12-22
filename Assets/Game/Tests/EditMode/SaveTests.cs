@@ -167,7 +167,7 @@ namespace LacKiem.Tests
         [Test]
         public void OQuanKhongDoiBanLuu()
         {
-            Assert.AreEqual(20, Chars.SAVE_V, "bản 13 là khung điểm, bản 14 là cây trồng, bản 15 là Thiếu Lâm chia nhánh, bản 16 là thú cưỡi, bản 17 là chiêu JX2 thay chiêu làm tay, bản 18 là rương Thủ khố, bản 19 xóa đồ cũ khi đổi sang dòng thuộc tính JX2, bản 20 là Mật Tịch JX2; ô quần không tăng SAVE_V");
+            Assert.AreEqual(21, Chars.SAVE_V, "bản 13 là khung điểm, bản 14 là cây trồng, bản 15 là Thiếu Lâm chia nhánh, bản 16 là thú cưỡi, bản 17 là chiêu JX2 thay chiêu làm tay, bản 18 là rương Thủ khố, bản 19 xóa đồ cũ khi đổi sang dòng thuộc tính JX2, bản 20 là Mật Tịch JX2, bản 21 đếm lượt Tàng Kiếm trong ngày; ô quần không tăng SAVE_V");
             foreach (var f in new[] { "s2.json", "s3.json" })
             {
                 StringAssert.DoesNotContain("\"pants\"", TestUtil.Fixture(f), $"{f}: bản lưu chuẩn phải là bản chưa có ô quần");
@@ -197,6 +197,19 @@ namespace LacKiem.Tests
             Assert.IsNull(SaveFile.Parse("[1,2]", NOW));
             Assert.IsNull(SaveFile.Parse("{\"lvl\":\"5\",\"sect\":\"vodang\",\"v\":8}", NOW), "lvl không phải số");
             Assert.IsNull(SaveFile.Parse("{\"lvl\":5,\"sect\":\"vodang\",\"v\":" + Js.Num(Chars.SAVE_V + 1) + "}", NOW), "bản mới hơn SAVE_V");
+        }
+
+        /// <summary>Bản 21: save bản 20 chưa có daily.tk thì nạp lên với số lượt Tàng Kiếm hôm nay bằng 0; ghi ra có trường tk</summary>
+        [Test]
+        public void Ban21DemLuotTangKiem()
+        {
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Daily.Tk = 4;
+            var js = SaveFile.Serialize(c); StringAssert.Contains("\"tk\":4", js);
+            var old = js.Replace("\"v\":" + Js.Num(Chars.SAVE_V) + ",", "\"v\":20,").Replace(",\"tk\":4", "");
+            StringAssert.DoesNotContain("\"tk\"", old);
+            var r = SaveFile.Parse(old, NOW);
+            Assert.IsNotNull(r, "nạp bản 20"); Assert.AreEqual(Chars.SAVE_V, r.V); Assert.AreEqual(0, r.Daily.Tk, "bản 20 lên 21: chưa vào lượt nào");
+            Assert.AreEqual(4, SaveFile.Parse(js, NOW).Daily.Tk, "bản 21 giữ số lượt");
         }
 
         [Test]

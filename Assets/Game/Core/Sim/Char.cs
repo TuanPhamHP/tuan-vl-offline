@@ -63,6 +63,8 @@ namespace LacKiem.Sim
     {
         public double Day;
         public double Deaths;
+        /// <summary>Số lượt vào Tàng Kiếm Sơn Trang trong ngày (save bản 21; TangKiem.DAILY_MAX lượt, từ lượt 2 tốn Anh Hùng Thiếp)</summary>
+        public double Tk;
     }
 
     /// <summary>

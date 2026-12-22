@@ -633,8 +633,11 @@ TK_SERVER = '/home/tuanpham/personal/jx2offline_tuan/extract/server/settings'
 TK_SUGIA = [(300, 1776, 3703), (200, 1229, 2762), (100, 1510, 3106), (350, 1395, 2851), (150, 1745, 3119)]
 TK_STAGE_MAP = {1: 901, 2: 902, 3: 903, 4: 904, 5: 905, 8: 908, 9: 909}
 # Tên quái trong bảng sinh (mã TCVN3 của client VNG) → id loại quái của game (Core/Data/TangKiem.cs)
-TK_KIND = {'Chã canh': 'tk_cho', 'Gia \xaeinh': 'tk_giadinh'}
-TK_BOSS = {1: (1587, 3238)}
+TK_KIND = {'Chã canh': 'tk_cho', 'Gia \xaeinh': 'tk_giadinh', 'Gi\xb8o \xaeÇu': 'tk_giaodau'}
+# Chỗ boss mỗi ải (TKH, TKS); ải 2 Tổng quản nội viện đứng sẵn ở đó để nói chuyện trước khi đánh
+TK_BOSS = {1: (1587, 3238), 2: (1657, 3133), 3: (1629, 3147)}
+# Ải 3: 8 chỗ Lão bộc xuất hiện (ACT3_ODDER_POS của TKS); điểm sinh Lão bộc trong bảng sinh không dùng (script tự gọi theo số Gia đinh)
+TK_POS = {3: [(1587, 3134), (1609, 3111), (1631, 3088), (1660, 3092), (1684, 3113), (1681, 3132), (1664, 3153), (1644, 3174)]}
 
 
 def tangkiem(maps, npcs):
@@ -667,7 +670,7 @@ def tangkiem(maps, npcs):
          '        /// <summary>Số ải → map JX2 của ải</summary>',
          '        public static readonly System.Collections.Generic.Dictionary<int, string> MAP = new System.Collections.Generic.Dictionary<int, string> { %s };' % ', '.join('[%d] = "jx%d"' % (s, mid) for s, mid in TK_STAGE_MAP.items()),
          '        /// <summary>Số ải → điểm vào (ô sim; chỗ Sứ giả đứng đầu ải) và chỗ boss xuất hiện</summary>']
-    entry, boss, spawns = {}, {}, {}
+    entry, boss, spawns, pos, traps = {}, {}, {}, {}, {}
     for st, mid in TK_STAGE_MAP.items():
         m = maps.get(mid)
         if m is None: continue
@@ -687,8 +690,18 @@ def tangkiem(maps, npcs):
             out.append('new TkSpawn { Kind = "%s", X = %.1f, Y = %.1f, Placed = %s, Period = %s, Max = %s }' % (
                 kind, p[0], p[1], 'true' if placed else 'false', r[8] or '0', r[11] or '0'))
         spawns[st] = out
+        if st in TK_POS:
+            pos[st] = [p for p in (free_spot(m, W.cell_sim(geo, m.d['rect'], X, Y), set()) for X, Y in TK_POS[st]) if p]
+        # Luống hoa ải 3: cụm trap của map ải gọi script Sứ giả Tàng Kiếm (ACT3_Trap: giẫm lên là đếm), ô sim và bán kính; trap ải 1
+        # (ACT1_Trap, mai phục ở cổng) đã bị tắt trong script gốc nên không lấy
+        tr = [t for t in m.d['traps'] if '藏剑使者' in (t.get('script') or '')]
+        if tr and st == 3: traps[st] = [(t['x'], t['y'], t['ext']) for t in tr]
     L.append('        public static readonly System.Collections.Generic.Dictionary<int, double[]> ENTRY = new System.Collections.Generic.Dictionary<int, double[]> { %s };' % ', '.join('[%d] = new[] { %.1f, %.1f }' % (s, e[0], e[1]) for s, e in entry.items()))
     L.append('        public static readonly System.Collections.Generic.Dictionary<int, double[]> BOSS = new System.Collections.Generic.Dictionary<int, double[]> { %s };' % ', '.join('[%d] = new[] { %.1f, %.1f }' % (s, e[0], e[1]) for s, e in boss.items()))
+    L.append('        /// <summary>Số ải → các chỗ quái do luật ải gọi ra (ải 3: 8 chỗ Lão bộc), mỗi chỗ hai số x, y</summary>')
+    L.append('        public static readonly System.Collections.Generic.Dictionary<int, double[]> POS = new System.Collections.Generic.Dictionary<int, double[]> { %s };' % ', '.join('[%d] = new[] { %s }' % (s, ', '.join('%.1f, %.1f' % p for p in ps)) for s, ps in pos.items()))
+    L.append('        /// <summary>Số ải → luống hoa (giẫm lên là đếm), mỗi luống ba số x, y, bán kính</summary>')
+    L.append('        public static readonly System.Collections.Generic.Dictionary<int, double[]> TRAP = new System.Collections.Generic.Dictionary<int, double[]> { %s };' % ', '.join('[%d] = new[] { %s }' % (s, ', '.join('%.2f, %.2f, %.2f' % t for t in ts)) for s, ts in traps.items()))
     L.append('        public static readonly System.Collections.Generic.Dictionary<int, TkSpawn[]> SPAWN = new System.Collections.Generic.Dictionary<int, TkSpawn[]>')
     L.append('        {')
     for st, out in spawns.items():

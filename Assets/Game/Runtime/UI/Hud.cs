@@ -332,7 +332,7 @@ namespace LacKiem.Runtime
             if (bannerT > 0 && (bannerT -= dt) <= 0) bannerBox.style.display = DisplayStyle.None;
             if (toastT > 0 && (toastT -= dt) <= 0) toast.style.display = DisplayStyle.None;
             Overlay(g, dt, al);
-            ChatFrame(g);
+            ChatFrame(g); DungeonFrame(g);
             CastFrame(g, dt, al);
             FrameFast(g, dt);
             hudT += dt; if (hudT < 0.1f) return; hudT = 0;
@@ -446,8 +446,10 @@ namespace LacKiem.Runtime
             if (dun != null)
             {
                 var left = $"{(int)dun.Left / 60}:{(int)dun.Left % 60:00}"; string dt;
-                if (dun.Done) dt = $"Đã qua ải, về thành sau {Fmt.Num(Math.Ceiling(dun.Left))} giây";
+                if (dun.Done) dt = g.CanNextStage ? $"Đã qua ải: sang ải {dun.Stage + 1} hoặc về thành ({Fmt.Num(Math.Ceiling(dun.Left))} giây)" : $"Đã qua ải, về thành sau {Fmt.Num(Math.Ceiling(dun.Left))} giây";
                 else if (dun.BossUp) { var bm = g.Mobs.Find(m => m.Id == dun.BossId); dt = bm == null ? "Hạ trùm của ải" : $"Hạ {bm.Def.Name}: còn {Fmt.Num(Math.Ceiling(bm.Hp / bm.St.HpMax * 100))}% máu · {left}"; }
+                else if (dun.Stage == 2) dt = dun.Ask != null ? "Trả lời Tổng quản nội viện" : $"Hạ Giáo đầu tìm Du Long kiếm: đã hạ {Fmt.Num(dun.GiaoDau)} · còn {left}";
+                else if (dun.Stage == 3) dt = $"Hạ Lão bộc: {Fmt.Num(dun.LaoBoc)}/{Fmt.Num(TangKiem.LAOBOC_N)} (cứ {TangKiem.LAOBOC_PER} Gia đinh gọi một)" + (dun.Flower > 0 ? $" · giẫm hoa {Fmt.Num(dun.Flower)}/{TangKiem.FLOWER_RAGE}" : "") + $" · còn {left}";
                 else dt = $"Hạ Gia đinh: {Fmt.Num(Math.Min(dun.GiaDinh, TangKiem.ST1_KILLS))}/{Fmt.Num(TangKiem.ST1_KILLS)} · còn {left}";
                 rows.Add(($"{TangKiem.NAME} · {TangKiem.STAGE_NAME[dun.Stage]}", dt, dun.Done, null));
             }
@@ -601,6 +603,7 @@ namespace LacKiem.Runtime
                         break;
                     case TangKiem.ROLE:
                         Say(TangKiem.NPC_SAY);
+                        Say($"Hôm nay đã vượt ải {Fmt.Num(g.TangKiemToday)}/{TangKiem.DAILY_MAX} lượt. Lượt đầu miễn phí, từ lượt thứ hai mỗi lượt nộp một Anh Hùng Thiếp (đang có {Fmt.Num(g.TicketCount())}, bán ở Ngự Các).");
                         if (g.Allies.Count == 0) Say("Đi một mình thì không qua nổi cổng sơn trang đâu. Gõ \"pt\" ở ô chat, hoặc bấm nút dưới để gọi đồng đạo.");
                         body.Add(UiArt.Gold(g.Allies.Count == 0 ? "Gọi đội đủ hệ phái" : "Đổi đội đủ hệ phái", () => g.Chat("pt"), 30, 13));
                         body.Add(UiArt.Gold($"Vượt ải {TangKiem.NAME}", () =>
