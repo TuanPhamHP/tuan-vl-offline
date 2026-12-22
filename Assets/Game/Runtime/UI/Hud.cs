@@ -451,7 +451,7 @@ namespace LacKiem.Runtime
                 else if (dun.Stage == 2) dt = dun.Ask != null ? "Trả lời Tổng quản nội viện" : $"Hạ Giáo đầu tìm Du Long kiếm: đã hạ {Fmt.Num(dun.GiaoDau)} · còn {left}";
                 else if (dun.Stage == 3) dt = $"Hạ Lão bộc: {Fmt.Num(dun.LaoBoc)}/{Fmt.Num(TangKiem.LAOBOC_N)} (cứ {TangKiem.LAOBOC_PER} Gia đinh gọi một)" + (dun.Flower > 0 ? $" · giẫm hoa {Fmt.Num(dun.Flower)}/{TangKiem.FLOWER_RAGE}" : "") + $" · còn {left}";
                 else dt = $"Hạ Gia đinh: {Fmt.Num(Math.Min(dun.GiaDinh, TangKiem.ST1_KILLS))}/{Fmt.Num(TangKiem.ST1_KILLS)} · còn {left}";
-                rows.Add(($"{TangKiem.NAME} · {TangKiem.STAGE_NAME[dun.Stage]}", dt, dun.Done, null));
+                rows.Add(($"{TangKiem.TierName(dun.Lvl)} · {TangKiem.STAGE_NAME[dun.Stage]}", dt, dun.Done, null));
             }
             var nx = g.NextMain();
             if (nx == null && World.QuestsOff) rows.Add(("Giang hồ", "Truy nã nhận ở Bộ đầu, việc sư môn ở Sứ giả môn phái", true, null));
@@ -606,12 +606,20 @@ namespace LacKiem.Runtime
                         Say($"Hôm nay đã vượt ải {Fmt.Num(g.TangKiemToday)}/{TangKiem.DAILY_MAX} lượt. Lượt đầu miễn phí, từ lượt thứ hai mỗi lượt nộp một Anh Hùng Thiếp (đang có {Fmt.Num(g.TicketCount())}, bán ở Ngự Các).");
                         if (g.Allies.Count == 0) Say("Đi một mình thì không qua nổi cổng sơn trang đâu. Gõ \"pt\" ở ô chat, hoặc bấm nút dưới để gọi đồng đạo.");
                         body.Add(UiArt.Gold(g.Allies.Count == 0 ? "Gọi đội đủ hệ phái" : "Đổi đội đủ hệ phái", () => g.Chat("pt"), 30, 13));
-                        body.Add(UiArt.Gold($"Vượt ải {TangKiem.NAME}", () =>
+                        // Bốn mức: mức cao hơn cấp người chơi thì mờ; bấm mức chưa đủ điều kiện thì báo lý do
+                        var tiers = new VisualElement(); tiers.style.flexDirection = FlexDirection.Row; tiers.style.flexWrap = Wrap.Wrap; tiers.style.marginTop = 4;
+                        foreach (var tv in TangKiem.TIERS)
                         {
-                            var why = g.TangKiemWhy();
-                            if (why != null) { Toast(why); return; }
-                            CloseNpc(); g.EnterTangKiem();
-                        }, 32, 14));
+                            double t = tv;
+                            var tb = UiArt.Gold(TangKiem.TierName(t), () =>
+                            {
+                                var why = g.TangKiemWhy(t);
+                                if (why != null) { Toast(why); return; }
+                                CloseNpc(); g.EnterTangKiem(t);
+                            }, 32, 14);
+                            tb.SetEnabled(c.Lvl >= t); tiers.Add(tb);
+                        }
+                        body.Add(tiers);
                         break;
                     case Arena.ROLE:
                         Say(ArenaText.NPC_LORE);

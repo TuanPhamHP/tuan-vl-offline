@@ -25,8 +25,33 @@ namespace LacKiem.Tests
             var g = Hero();
             Assert.IsNotNull(g.TangKiemWhy(), "chưa có đội");
             g.Chat("pt 2"); Assert.IsNotNull(g.TangKiemWhy(), "đội 3 người chưa đủ");
-            g.Chat("giải tán"); g.C.Lvl = 40; g.Refresh();
-            g.Chat("pt"); Assert.IsNotNull(g.TangKiemWhy(), "người chơi dưới cấp 50");
+            g.Chat("giải tán"); g.C.Lvl = 45; g.Refresh();
+            g.Chat("pt");
+            StringAssert.Contains("cần cấp 50", g.TangKiemWhy(50), "cấp 45 chưa vào được Tàng Kiếm 50");
+            Assert.IsNotNull(g.TangKiemWhy(35), "chỉ có bốn mức");
+            Assert.AreEqual(40, TangKiem.DefaultTier(45)); Assert.AreEqual(30, TangKiem.DefaultTier(12)); Assert.AreEqual(60, TangKiem.DefaultTier(95));
+        }
+
+        /// <summary>Chọn mức: quái đúng cấp mức; người cấp 60 vào mức 30 được, thưởng qua ải theo cấp mức nên ít hơn mức 60</summary>
+        [Test]
+        public void MucTangKiem()
+        {
+            var g = Hero(); g.C.Lvl = 45; g.Refresh();
+            g.Chat("pt đi tàng kiếm 40");
+            var d = g.Dungeon; Assert.IsNotNull(d, "cấp 45 vào Tàng Kiếm 40"); Assert.AreEqual(40, d.Lvl);
+            foreach (var a in g.Allies) Assert.GreaterOrEqual(a.Lvl, 40, "đồng đội đủ cấp của mức");
+            foreach (var m in g.Mobs) Assert.AreEqual(40, m.Lvl, "quái đúng cấp mức");
+            g.Chat("ra");
+            double Clear(Game gg, int tier)
+            {
+                gg.Chat("giải tán"); gg.Chat($"pt đi tàng kiếm {tier}"); var dd = gg.Dungeon; Assert.IsNotNull(dd, $"vào Tàng Kiếm {tier}"); Assert.AreEqual(tier, dd.Lvl);
+                dd.GiaDinh = TangKiem.ST1_KILLS - 1; gg.Mobs.Find(m => m.Hp > 0 && m.Def.Id == "tk_giadinh").Hp = 0; gg.Tick(DT); gg.Events.Clear();
+                double xp0 = gg.C.Xp; gg.Mobs.Find(m => m.Id == dd.BossId).Hp = 0; gg.Tick(DT); gg.Events.Clear();
+                double got = gg.C.Xp - xp0; gg.Chat("ra"); return got;
+            }
+            var h = Hero(); h.C.LsT = 1000; h.BuyGoods(Shops.NGU_CAC, TangKiem.TICKET, 2);
+            double x30 = Clear(h, 30), x60 = Clear(h, 60);
+            Assert.Greater(x30, 0); Assert.Greater(x60, x30 * 2, "thưởng theo cấp mức: mức 60 nhiều hơn hẳn mức 30");
         }
 
         [Test]
@@ -37,7 +62,7 @@ namespace LacKiem.Tests
             Assert.IsNotNull(g.Dungeon, "phải vào được phó bản"); Assert.AreEqual(TangKiemGen.MAP[1], g.Map.Def.Id);
             Assert.GreaterOrEqual(g.Allies.Count, 4); Assert.GreaterOrEqual(g.SectCount(), 5);
             var d = g.Dungeon; Assert.Greater(g.Mobs.Count, 15, "ải có quái đặt sẵn và điểm sinh");
-            foreach (var m in g.Mobs) Assert.GreaterOrEqual(m.Lvl, TangKiem.MIN_LVL);
+            foreach (var m in g.Mobs) Assert.AreEqual(60, m.Lvl, "cấp 60 chat không nói mức thì vào Tàng Kiếm 60");
             // Hạ Gia đinh cho tới khi đủ 25 (điểm sinh lại mỗi 2 chu kỳ)
             for (int k = 0; k < 40 && !d.BossUp; k++)
             {

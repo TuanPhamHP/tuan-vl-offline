@@ -13,6 +13,7 @@ namespace LacKiem.Sim
     /// <summary>Trạng thái một lượt phó bản đang chạy</summary>
     public sealed class DungeonState
     {
+        /// <summary>Lvl là mức Tàng Kiếm (30, 40, 50, 60): cấp của mọi quái, boss trong ải và mốc tính thưởng</summary>
         public string Id; public int Stage; public double Lvl;
         /// <summary>Giây còn lại của ải; qua ải rồi thì là giây chờ chọn sang ải kế (hết thì về thành)</summary>
         public double Left;
@@ -47,9 +48,11 @@ namespace LacKiem.Sim
         /// <summary>Số lượt Tàng Kiếm đã vào hôm nay</summary>
         public double TangKiemToday => C.Daily.Tk;
 
-        /// <summary>Lý do không vào được Tàng Kiếm (null là vào được)</summary>
-        public string TangKiemWhy()
+        /// <summary>Lý do không vào được Tàng Kiếm mức tier (TangKiem.TIERS; 0 là mức mặc định theo cấp người chơi); null là vào được</summary>
+        public string TangKiemWhy(double tier = 0)
         {
+            if (tier <= 0) tier = TangKiem.DefaultTier(C.Lvl);
+            if (!TangKiem.IsTier(tier)) return "Chỉ có Tàng Kiếm 30, 40, 50 và 60.";
             if (Dungeon != null) return "Đang ở trong phó bản.";
             if (Dead) return "Đang trọng thương.";
             if (Testing != null) return "Đang thử võ công, kết thúc thử rồi hãy vào.";
@@ -58,17 +61,18 @@ namespace LacKiem.Sim
             var sects = new HashSet<string>(); if (C.Sect != "tanthu") sects.Add(C.Sect);
             foreach (var a in Allies) sects.Add(AllyDef(a).Sect);
             if (sects.Count < TangKiem.MIN_SECTS) return $"Đội cần đủ {TangKiem.MIN_SECTS} hệ phái khác nhau (đang có {sects.Count}).";
-            if (C.Lvl < TangKiem.MIN_LVL) return $"Cần cấp {Js.Num(TangKiem.MIN_LVL)} trở lên.";
-            foreach (var a in Allies) if (a.Lvl < TangKiem.MIN_LVL) return $"{a.Name} chưa tới cấp {Js.Num(TangKiem.MIN_LVL)}.";
+            if (C.Lvl < tier) return $"{TangKiem.TierName(tier)} cần cấp {Js.Num(tier)} trở lên.";
+            foreach (var a in Allies) if (a.Lvl < tier) return $"{a.Name} chưa tới cấp {Js.Num(tier)} để vào {TangKiem.TierName(tier)}.";
             if (C.Daily.Tk >= TangKiem.DAILY_MAX) return $"Hôm nay đã vượt ải {TangKiem.DAILY_MAX} lượt, mai hãy quay lại.";
             if (C.Daily.Tk >= 1 && TicketCount() < 1) return "Lượt thứ hai trở đi trong ngày cần một Tàng Kiếm Anh Hùng Thiếp (bán ở Ngự Các).";
             return null;
         }
 
-        /// <summary>Vào ải 1 Tàng Kiếm Sơn Trang cùng cả đội</summary>
-        public bool EnterTangKiem()
+        /// <summary>Vào ải 1 Tàng Kiếm Sơn Trang mức tier (0 là mức mặc định) cùng cả đội</summary>
+        public bool EnterTangKiem(double tier = 0)
         {
-            var why = TangKiemWhy(); if (why != null) { Log(why, "bad"); return false; }
+            if (tier <= 0) tier = TangKiem.DefaultTier(C.Lvl);
+            var why = TangKiemWhy(tier); if (why != null) { Log(why, "bad"); return false; }
             // Lượt thứ hai trở đi trong ngày: nộp một thiếp, thiếp khóa trước
             if (C.Daily.Tk >= 1)
             {
@@ -77,8 +81,7 @@ namespace LacKiem.Sim
                 Log("Đã nộp một Tàng Kiếm Anh Hùng Thiếp.", "info");
             }
             C.Daily.Tk++;
-            double top = C.Lvl; foreach (var a in Allies) top = Math.Max(top, a.Lvl);
-            var d = new DungeonState { Id = "tangkiem", Stage = 1, Lvl = Math.Max(TangKiem.MIN_LVL, Math.Floor(top / 10) * 10), Back = Map.Def.Id, BackAt = new Pt(Player.X, Player.Y) };
+            var d = new DungeonState { Id = "tangkiem", Stage = 1, Lvl = tier, Back = Map.Def.Id, BackAt = new Pt(Player.X, Player.Y) };
             Stop(); Channel = null;
             EnterStage(d, 1);
             Log($"Lượt thứ {Js.Num(C.Daily.Tk)}/{TangKiem.DAILY_MAX} hôm nay. Giới hạn 30 phút mỗi ải.", "info");
@@ -94,7 +97,7 @@ namespace LacKiem.Sim
             // Sang ải mới: đồng đội đứng dậy đủ máu
             foreach (var a in Allies) { a.Hp = a.St.HpMax; a.Mp = a.St.MpMax; if (a.State == "dead") { a.State = "idle"; a.StateT = 0; } }
             StartStage(d);
-            Log($"Vào {TangKiem.NAME}, ải {st} {TangKiem.STAGE_NAME[st]}: {StageGoal(st)}", "quest");
+            Log($"Vào {TangKiem.TierName(d.Lvl)}, ải {st} {TangKiem.STAGE_NAME[st]}: {StageGoal(st)}", "quest");
             Emit(new QuestEvent()); Rev++;
         }
 

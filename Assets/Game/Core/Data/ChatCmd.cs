@@ -10,7 +10,8 @@ namespace LacKiem.Data
     /// Ý định của một câu chat. Kind: party (lập đội, N bot, có thể kèm Dest), invite (mời theo phái Sect hoặc tên Name), kick, disband,
     /// list, follow, hold, go (đi tới Dest), help, none (không hiểu)
     /// </summary>
-    public sealed class ChatIntent { public string Kind, Sect, Name, Dest; public int N; }
+    /// <summary>Ý của câu chat; N là số người khi lập đội, Tier là mức Tàng Kiếm nhắc trong câu (30, 40, 50, 60; 0 là không nói)</summary>
+    public sealed class ChatIntent { public string Kind, Sect, Name, Dest; public int N, Tier; }
 
     public static class ChatCmd
     {
@@ -72,8 +73,10 @@ namespace LacKiem.Data
         {
             var t = Fold(text); var r = new ChatIntent { Kind = "none" };
             if (t.Length == 0) return r;
-            int n = 0; foreach (var w in t.Split(' ')) if (int.TryParse(w, out var v) && v > 0 && v < 20) { n = v; break; }
-            r.N = n; r.Dest = DestOf(t);
+            int n = 0, tier = 0;
+            foreach (var w in t.Split(' '))
+                if (int.TryParse(w, out var v)) { if (v > 0 && v < 20 && n == 0) n = v; else if (TangKiem.IsTier(v) && tier == 0) tier = v; }
+            r.N = n; r.Tier = tier; r.Dest = DestOf(t);
             if (t == "giup" || t == "help" || t == "lenh" || Starts(t, "giup", "huong dan")) r.Kind = "help";
             else if (t == "ra" || Starts(t, "roi pb", "roi pho ban", "thoat pb", "thoat pho ban", "ra khoi", "roi khoi")) r.Kind = "leave";
             // Trong phó bản: sang ải kế; ải 2 chọn lời đáp Tổng quản nội viện (đánh ngay hoặc đi tìm kiếm)
@@ -102,7 +105,7 @@ namespace LacKiem.Data
             "mời <phái hoặc tên>: mời thêm một người (ví dụ: mời nga mi)",
             "kick <tên>, giải tán: cho một người rời đội, hoặc giải tán cả đội",
             "theo tôi, đứng yên: bot đi theo hoặc đứng canh tại chỗ",
-            "đội: xem thành viên; đi tàng kiếm: vào phó bản Tàng Kiếm (5 người, 5 hệ phái, cấp 50); ra: rời phó bản",
+            "đội: xem thành viên; đi tàng kiếm [30|40|50|60]: vào phó bản Tàng Kiếm mức đó (5 người, 5 hệ phái, ai cũng đủ cấp của mức); ra: rời phó bản",
             "trong Tàng Kiếm: tiếp (sang ải kế), đánh hoặc tìm (đáp Tổng quản nội viện ở ải 2)",
         };
     }

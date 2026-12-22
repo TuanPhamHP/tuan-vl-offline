@@ -10,10 +10,20 @@ namespace LacKiem.Data
     {
         /// <summary>Vai NPC Sứ giả Tàng Kiếm (5 thành, Tools/Jx2Gen/jx2link.py) và lời giới thiệu</summary>
         public const string ROLE = "tangkiem", NAME = "Tàng Kiếm Sơn Trang";
-        public const string NPC_SAY = "Tàng Kiếm Sơn Trang bảy ải, ải nào cũng có cao thủ canh giữ. Đội từ năm người, đủ năm hệ phái, ai cũng từ cấp 50 thì ta đưa vào.";
-        /// <summary>Điều kiện vào (TKH GS_EnterCheck): tối thiểu số người, số hệ phái khác nhau (không tính Tân Thủ), cấp mỗi người</summary>
+        public const string NPC_SAY = "Tàng Kiếm Sơn Trang bảy ải, ải nào cũng có cao thủ canh giữ. Đội từ năm người, đủ năm hệ phái thì chọn mức: Tàng Kiếm 30, 40, 50 hay 60, ai trong đội cũng phải đủ cấp của mức.";
+        /// <summary>Điều kiện vào (TKH GS_EnterCheck): tối thiểu số người, số hệ phái khác nhau (không tính Tân Thủ)</summary>
         public const int MIN_PARTY = 5, MIN_SECTS = 5;
-        public const double MIN_LVL = 50;
+        /// <summary>
+        /// Các mức (chủ dự án chốt 22/12/2026): đội chọn ở Sứ giả, ai cũng phải đủ cấp của mức; quái, boss đúng cấp mức (mẫu "Gia đinh30",
+        /// "Gia đinh40"… của JX2), thưởng tính theo cấp mức. Người cấp cao vào mức thấp được. 7 lượt mỗi ngày dùng chung cho mọi mức
+        /// </summary>
+        public static readonly double[] TIERS = { 30, 40, 50, 60 };
+        public const double MIN_LVL = 30;
+        /// <summary>Mức mặc định khi chat không nói mức: cấp người chơi làm tròn xuống chục, kẹp trong các mức</summary>
+        public static double DefaultTier(double lvl) => System.Math.Max(TIERS[0], System.Math.Min(TIERS[TIERS.Length - 1], System.Math.Floor(lvl / 10) * 10));
+        public static bool IsTier(double t) => System.Array.IndexOf(TIERS, t) >= 0;
+        /// <summary>Tên mức hiển thị</summary>
+        public static string TierName(double t) => "Tàng Kiếm " + (int)t;
         /// <summary>Một chu kỳ timer 14 giây; mỗi ải 128 chu kỳ (khoảng 30 phút), hết giờ là cả đội về thành</summary>
         public const double CYCLE = 14, STAGE_CYCLES = 128;
         /// <summary>Qua ải xong: chờ chừng này giây để chọn sang ải kế hay về thành, hết giờ thì về thành; ải cuối đang mở chỉ chờ DONE_WAIT</summary>

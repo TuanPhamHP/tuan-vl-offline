@@ -85,14 +85,14 @@ namespace LacKiem.Sim
             switch (it.Kind)
             {
                 case "help": foreach (var l in ChatCmd.HELP) Log(l, "info"); break;
-                case "party": FormParty(it.N > 0 ? Math.Min(it.N, Bots.PARTY_MAX - 1) : Bots.PARTY_DEFAULT, it.Dest); if (it.Dest != null) GoDest(it.Dest); break;
+                case "party": FormParty(it.N > 0 ? Math.Min(it.N, Bots.PARTY_MAX - 1) : Bots.PARTY_DEFAULT, it.Dest, it.Tier); if (it.Dest != null) GoDest(it.Dest, it.Tier); break;
                 case "invite": Invite(it.Sect, it.Name); break;
                 case "kick": Kick(it.Name); break;
                 case "disband": Disband(); break;
                 case "list": ListParty(); break;
                 case "follow": PartyMode = "follow"; if (Allies.Count > 0) Say(AllyDef(Allies[0]), Bots.SAY["follow"]); Rev++; break;
                 case "hold": PartyMode = "hold"; if (Allies.Count > 0) Say(AllyDef(Allies[0]), Bots.SAY["hold"]); Rev++; break;
-                case "go": GoDest(it.Dest); break;
+                case "go": GoDest(it.Dest, it.Tier); break;
                 case "leave": if (Dungeon != null) LeaveDungeon("Cả đội rời phó bản."); else Log("Đang không ở trong phó bản.", "info"); break;
                 case "next": if (!NextStage()) Log(Dungeon == null ? "Đang không ở trong phó bản." : Dungeon.Done ? "Các ải sau chưa mở." : "Phải qua ải này đã.", "info"); break;
                 case "fight": case "search": if (!DungeonChoose(it.Kind)) Log("Chưa có ai hỏi gì cả.", "info"); break;
@@ -104,23 +104,23 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Đi tới nơi gọi bằng chat: phó bản thì vào ngay nếu đủ điều kiện, không thì đồng đội nói lý do</summary>
-        void GoDest(string dest)
+        void GoDest(string dest, int tier = 0)
         {
             if (dest == "tangkiem")
             {
-                var why = TangKiemWhy();
-                if (why == null) { if (Allies.Count > 0) Say(AllyDef(Allies[0]), "Lên đường! Tàng Kiếm Sơn Trang thẳng tiến."); EnterTangKiem(); return; }
+                var why = TangKiemWhy(tier);
+                if (why == null) { if (Allies.Count > 0) Say(AllyDef(Allies[0]), "Lên đường! Tàng Kiếm Sơn Trang thẳng tiến."); EnterTangKiem(tier); return; }
                 if (Allies.Count > 0) Say(AllyDef(Allies[0]), why); else Log(why, "bad");
             }
         }
 
         /// <summary>
         /// Lập đội n bot: ưu tiên phái chưa có trong đội (tính cả phái người chơi), cấp gần người chơi nhất; đi phó bản thì chỉ lấy bot đủ
-        /// cấp vào. Đội đang có thì bổ sung cho tới n bot
+        /// cấp vào (Tàng Kiếm: cấp của mức tier, 0 là mức mặc định theo cấp người chơi). Đội đang có thì bổ sung cho tới n bot
         /// </summary>
-        public int FormParty(int n, string dest = null)
+        public int FormParty(int n, string dest = null, int tier = 0)
         {
-            double need = dest == "tangkiem" ? 50 : 1; int added = 0;
+            double need = dest == "tangkiem" ? (tier > 0 ? tier : TangKiem.DefaultTier(C.Lvl)) : 1; int added = 0;
             var have = new HashSet<string> { C.Sect };
             foreach (var a in Allies) have.Add(AllyDef(a).Sect);
             while (Allies.Count < n && Allies.Count < Bots.PARTY_MAX - 1)
