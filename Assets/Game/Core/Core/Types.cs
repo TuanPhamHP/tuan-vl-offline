@@ -135,6 +135,8 @@ namespace LacKiem.Core
         public double? Chance;
         /// <summary>Tăng sức bật tắt (La Hán Trận): trừ chừng này nội lực mỗi giây, hết nội lực thì tự tắt</summary>
         public double? Drain;
+        /// <summary>Khiên chặn đòn bay (Kỳ Môn Thuẫn): đạn của địch chạm người đang mang thì tan, không gây sát thương</summary>
+        public bool? Block;
         /// <summary>
         /// Cộng vào Stats cùng tên khi đang mang (phần): phản đòn, bỏ qua phòng ngự, xác suất giảm nửa sát thương nhận, giảm tiêu hao nội lực.
         /// Nhận sát thương nhiều hơn thì dùng Dr âm (Dr −1 là gấp đôi)
@@ -217,6 +219,8 @@ namespace LacKiem.Core
         /// hình); null thì đạn bay Range + 1,2 ô như cũ
         /// </summary>
         public double? Fly;
+        /// <summary>Chiêu bắn kèm thế đứng (Kỳ Môn Thuẫn): còn thế đứng thì cứ chừng này giây lại bắn thêm một loạt như lúc bấm</summary>
+        public double? Volley;
         /// <summary>
         /// Đẩy lùi (Thái Thanh Kiếm Khí): viên đạn cuối của loạt đẩy kẻ địch nó trúng lùi theo hướng bay tối đa chừng này ô, dừng
         /// trước ô chặn; boss không bị đẩy

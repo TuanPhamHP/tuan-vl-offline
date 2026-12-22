@@ -47,6 +47,8 @@ namespace LacKiem.Runtime
         const float PROJ_K = 1.4f;
         /// <summary>Chiêu khiên nội lực</summary>
         const string VONGA = "dg_vonga";
+        /// <summary>Chiêu của khiên đang vẽ (Vô Ngã hoặc Kỳ Môn Thuẫn), lấy màu theo chiêu đó</summary>
+        string shieldSkill = VONGA;
         static readonly Color GOLD = Iso.Hex("#ffe27a"), STEEL = new Color(0.93f, 0.97f, 1f);
 
         const int GROUND = -19980;
@@ -62,6 +64,8 @@ namespace LacKiem.Runtime
         public void OnEvent(GameEvent e, Game g, bool hidden)
         {
             Director.OnEvent(e, g, hidden);
+            // Khiên chặn đòn bay (Kỳ Môn Thuẫn): khiên chớp sáng như lúc Vô Ngã đỡ đòn
+            if (e is ResistEvent rs && rs.Block && shieldOn) shieldHit = 0.18f;
             if (e is MapEvent) { vtTran = false; vtTranT = 10; pool.Clear(); parts.Clear(); runes.Clear(); lastRune.Clear(); sparks.Clear(); starNext.Clear(); shieldOn = false; }
         }
 
@@ -369,7 +373,7 @@ namespace LacKiem.Runtime
                 if (shieldOn)
                 {
                     shieldHit = 0.18f;
-                    var st0 = FxStyle.Of(Skills.SKILL[VONGA]); var chest = shieldFoot + new Vector3(0, 0.9f * U, 0);
+                    var st0 = FxStyle.Of(Skills.SKILL[shieldSkill]); var chest = shieldFoot + new Vector3(0, 0.9f * U, 0);
                     for (int i = 0; i < Math.Max(2, N(6)); i++)
                     {
                         float a = R01() * Mathf.PI * 2; var from = chest + new Vector3(Mathf.Cos(a) * 0.5f * U, Mathf.Sin(a) * 0.65f * U, 0);
@@ -1040,14 +1044,15 @@ namespace LacKiem.Runtime
         /// </summary>
         void Shield(Game g, float al, float dt)
         {
+            // Khiên Vô Ngã, hoặc khiên chặn đòn bay của thế đứng Kỳ Môn Thuẫn (Buff.Block): cùng hình, màu theo chiêu
             var p = g.Player; bool on = false;
-            foreach (var b in p.Buffs) if (b.Id == VONGA) { on = true; break; }
+            foreach (var b in p.Buffs) if (b.Id == VONGA || b.Block == true) { on = true; shieldSkill = Skills.SKILL[b.Id] != null ? b.Id : VONGA; break; }
             if (!on || p.Hp <= 0) { if (shieldOn) Shatter(); shieldOn = false; return; }
             var pp = WorldView.PosOf(p, al); var foot = Iso.W(pp.x, pp.y);
             if (!shieldOn) { shieldOn = true; shieldT = 0; }
             shieldT += dt; shieldHit = Mathf.Max(0, shieldHit - dt);
             shieldFoot = foot; shieldOrder = Iso.Order(pp.x, pp.y, 0);
-            var st = FxStyle.Of(Skills.SKILL[VONGA]);
+            var st = FxStyle.Of(Skills.SKILL[shieldSkill]);
             float grow = Mathf.Clamp01(shieldT / 0.25f); grow = grow * grow * (3 - 2 * grow);
             float hit = shieldHit / 0.18f, pulse = 0.85f + 0.15f * Mathf.Sin(now * 3.2f);
             // Vòng nội lực trên đất và đĩa vàng dưới chân
@@ -1082,7 +1087,7 @@ namespace LacKiem.Runtime
         /// <summary>Hết bùa: khiên vỡ thành mảnh lục giác văng ra rồi rơi trong khoảng 0,5 giây, vòng đất lóe rồi tắt</summary>
         void Shatter()
         {
-            var st = FxStyle.Of(Skills.SKILL[VONGA]); var chest = shieldFoot + new Vector3(0, 0.9f * U, 0);
+            var st = FxStyle.Of(Skills.SKILL[shieldSkill]); var chest = shieldFoot + new Vector3(0, 0.9f * U, 0);
             int n = Lv == FxLevel.THAP ? 6 : 14;
             for (int i = 0; i < n; i++)
             {

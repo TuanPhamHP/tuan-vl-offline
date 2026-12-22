@@ -50,6 +50,8 @@ namespace LacKiem.Core
     {
         public double X, Y, Id;
         public string Skill;
+        /// <summary>Đòn bay bị khiên chặn (Kỳ Môn Thuẫn), không phải kháng hiệu ứng</summary>
+        public bool Block;
         public ResistEvent() : base("resist") { }
     }
 

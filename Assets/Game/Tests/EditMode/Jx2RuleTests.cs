@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 // Luật chiêu JX2 chủ dự án chỉnh ngày 22/12/2026: bẫy Đường Môn đặt quanh người (SkillDef.Trap), xung kích Dương Gia thương lao
 // tới rồi ra đòn theo sau (SkillDef.Rush, Shot: đầu sói của Bôn Lang Thương), tên Dương Gia Cung không tự xuyên và bay xa gấp đôi.
 using System;
@@ -219,7 +220,29 @@ namespace LacKiem.Tests
             Assert.AreEqual(150, da * 180 / Math.PI, 0.5);
             // Đứng sát dính cả 10 mũi; bấm chiêu không chọn mục tiêu thì tự quay về kẻ địch gần nhất
             g = Test("duonggia", "jx18"); var t = Lone(g, 0.8); g.Player.Dir += Math.PI;
-            g.Use("jx739"); Assert.AreEqual(10, Hits(g, t));
+            g.Use("jx739"); int h1 = 0;
+            for (int i = 0; i < 0.9 / DT; i++) { g.Tick(DT); foreach (var e in g.Events) if (e is DmgEvent d && d.Id == t.Id && d.Dot != true || e is MissEvent) h1++; g.Events.Clear(); }
+            Assert.AreEqual(10, h1, "loạt đầu: đứng sát dính cả 10 mũi");
+            // Suốt thế đứng 10 giây: mỗi giây thêm một loạt 10 mũi như lúc bấm (chủ dự án 22/12/2026), tổng 10 loạt
+            for (int i = 0; i < 11 / DT; i++) { g.Tick(DT); foreach (var e in g.Events) if (e is DmgEvent d && d.Id == t.Id && d.Dot != true || e is MissEvent) h1++; g.Events.Clear(); }
+            Assert.AreEqual(100, h1, "10 loạt, mỗi loạt 10 mũi, đứng sát dính hết");
+            Assert.IsNull(g.Player.Buffs.Find(b => b.Id == "jx739"), "hết thế đứng sau 10 giây");
+        }
+
+        [Test]
+        public void KyMonKhienChanDonBay()
+        {
+            var g = Test("duonggia", "jx18"); var p = g.Player; var m = Lone(g, 4);
+            Projectile Shot() => new Projectile { Id = 990000 + g.Projs.Count, X = p.X + 3, Y = p.Y, Vx = -7.5, Vy = 0, Left = 6, Owner = m.Id, Coef = 1, Hit = new List<double>(), Friendly = false, R = 0.4 };
+            g.Use("jx739"); g.Tick(DT); g.Events.Clear();
+            double hp = p.Hp; g.Projs.Add(Shot()); bool blocked = false, hurt = false;
+            for (int i = 0; i < 0.8 / DT; i++) { g.Tick(DT); foreach (var e in g.Events) { blocked |= e is ResistEvent r && r.Block; hurt |= e is DmgEvent d && d.Id == p.Id; } g.Events.Clear(); }
+            Assert.IsTrue(blocked, "khiên chặn đòn bay"); Assert.IsFalse(hurt, "đòn bay bị chặn không gây sát thương");
+            // Hết thế đứng thì đòn bay lại trúng
+            for (int i = 0; i < 10 / DT; i++) { g.Tick(DT); g.Events.Clear(); }
+            Assert.IsNull(p.Buffs.Find(b => b.Id == "jx739")); var shot = Shot(); g.Projs.Add(shot); blocked = false;
+            for (int i = 0; i < 0.8 / DT; i++) { g.Tick(DT); foreach (var e in g.Events) blocked |= e is ResistEvent r && r.Block; g.Events.Clear(); }
+            Assert.IsFalse(blocked, "hết thế đứng thì không còn khiên"); Assert.Contains(p.Id, shot.Hit, "hết khiên thì đòn bay trúng người");
         }
 
         /* ---------- Thúy Yên rà soát 22/12/2026: vũ đạo Vũ Tiên, đòn Linh Điêu của Linh Nữ ---------- */

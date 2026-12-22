@@ -97,6 +97,29 @@ def free_spot(m, at, used):
     return best
 
 
+def center_spot(m, used, others, gap=1.6):
+    """Ô giữa thành: gần trọng tâm vùng đi tới được từ chỗ vào thành nhất, đi tới được, chưa ai đứng, cách NPC khác ít nhất gap ô
+    (Trò chơi dân gian đứng giữa thành, chủ dự án 22/12/2026)"""
+    dist = bfs_dist(m, m.entry[0], m.entry[1])
+    n = m.n
+    cells = [k for k in range(n * n) if dist[k] >= 0]
+    if not cells:
+        return None
+    cx = sum(k % n + .5 for k in cells) / len(cells)
+    cy = sum(k // n + .5 for k in cells) / len(cells)
+    best, bd = None, None
+    for k in cells:
+        i, j = k % n, k // n
+        if (i, j) in used or any((i + .5 - ox) ** 2 + (j + .5 - oy) ** 2 < gap * gap for ox, oy in others):
+            continue
+        d = (i + .5 - cx) ** 2 + (j + .5 - cy) ** 2
+        if bd is None or d < bd:
+            bd, best = d, (i + .5, j + .5)
+    if best is not None:
+        used.add((int(best[0]), int(best[1])))
+    return best
+
+
 def norm_name(s):
     t = s
     for a, b in zip('123456789', '一二三四五六七八九'):
@@ -504,7 +527,10 @@ def cmd_link(a):
         if m.id not in W.CITIES:
             miss = [(r, nm) for r, nm in miss if r == 'xaphu']
         for i, (r, nm) in enumerate(miss):
-            p = free_spot(m, (m.entry[0] + 3 + 2.5 * (i % 3), m.entry[1] - 3 - 2.5 * (i // 3)), used)
+            if r == 'dangian':
+                p = center_spot(m, used, [(q['x'], q['y']) for q in npcs if q['map'] == m.id])
+            else:
+                p = free_spot(m, (m.entry[0] + 3 + 2.5 * (i % 3), m.entry[1] - 3 - 2.5 * (i // 3)), used)
             if p is None:
                 continue
             md, sc = ROLE_MODEL.get(r, (None, 1.0))

@@ -239,10 +239,12 @@ OVR = {
     # Toái Kim Tiễn: đẩy lùi 2,5 ô (thêm 1,5 ô so với dữ liệu JX2) và choáng ngắn làm khựng, ngắt chiêu đang ra
     741: {'push': 2.5, 'debuff': {'Stun': True}, 'debuff_dur': 0.5, 'why': 'đẩy lùi 2,5 ô, choáng 0,5 giây làm khựng và ngắt chiêu đang ra'},
     # Kỳ Môn Thuẫn: không niệm, bấm là phát; 10 mũi tên tỏa vòng cung 150 độ (đứng sát dính cả 10), kèm thế đứng 10 giây vẫn đi được
-    # với tốc chạy 20% và tăng phòng thủ cho bản thân
+    # với tốc chạy 20% và tăng phòng thủ cho bản thân. Suốt thế đứng: khiên chặn mọi đòn bay của địch (mô tả JX2 "bức tường chắn"), mỗi
+    # giây bắn thêm một loạt 10 mũi như lúc bấm, hệ số giữ nguyên (chủ dự án chốt 22/12/2026, chiều)
     739: {'kind': 'bolt', 'range': 7, 'radius': 0.5, 'count': 10, 'spread': 2.618, 'cast': 0.3, 'impact': None, 'ticks': None, 'every': None,
-          'coef': 1.0, 'stance': {'Slow': 0.8, 'DefP': 0.5}, 'stance_dur': 10, 'lo': {'coef': 0.6, 'stance': {'Slow': 0.8, 'DefP': 0.3}},
-          'why': 'không niệm; 10 mũi tên tỏa 150 độ, thế đứng 10 giây đi được với tốc 20%, tăng phòng thủ (chủ dự án 22/12/2026)'},
+          'coef': 1.0, 'stance': {'Slow': 0.8, 'DefP': 0.5, 'Block': True}, 'stance_dur': 10,
+          'lo': {'coef': 0.6, 'stance': {'Slow': 0.8, 'DefP': 0.3, 'Block': True}}, 'cs': {'Volley': 1},
+          'why': 'không niệm; thế đứng 10 giây đi được với tốc 20%, tăng phòng thủ, khiên chặn đòn bay, mỗi giây một loạt 10 mũi tỏa 150 độ (chủ dự án 22/12/2026)'},
 }
 
 # Bảng chỉnh tay theo nhóm phái (rà soát 22/12/2026): mỗi tệp Tools/Jx2Gen/ovr_<nhóm>.py khai báo dict OVR cùng định dạng, nạp đè lên

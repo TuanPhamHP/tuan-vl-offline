@@ -247,7 +247,7 @@ namespace LacKiem.Sim
             if (Meditating) TickMeditate(dt);
             // Duyệt theo chỉ số trên mảng chụp lúc bắt đầu: quái gọi thêm trong vòng (boss gọi sói) vẫn được duyệt như for…of của JS
             { var mobs = Mobs; for (int i = 0; i < mobs.Count; i++) TickMob(mobs[i], dt); }
-            TickLinhDieu(dt);
+            TickLinhDieu(dt); TickVolley(dt);
             TickAllies(dt);
             TickDungeon(dt);
             { var pets = Pets; for (int i = 0; i < pets.Count; i++) TickPet(pets[i], dt); }

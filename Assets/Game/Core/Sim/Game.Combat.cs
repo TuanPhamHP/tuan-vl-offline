@@ -190,6 +190,22 @@ namespace LacKiem.Sim
             t = Skills.DmgOf(C.Sect, C.Branch); e = "moc";
         }
 
+        /// <summary>Một loạt đạn của chiêu bolt từ người chơi về phía (tx, ty): Count mũi tỏa Spread, cách nhau Gap giây, dải quét cuối Finish</summary>
+        void FireBolts(Actor p, SkillDef sd, double co, double tx, double ty)
+        {
+            double n = sd.Count ?? 1, b = JsMath.Atan2(ty - p.Y, tx - p.X);
+            // Quãng bay: Range + 1,2 ô; chiêu có Fly thì bay Fly lần tầm tung (Tích Dương bay gấp đôi tầm)
+            double fly = sd.Fly.HasValue ? sd.Range * sd.Fly.Value : sd.Range + 1.2;
+            for (int i = 0; i < n; i++)
+            {
+                double a = b + (n > 1 ? (i / (n - 1) - 0.5) * (sd.Spread ?? 0) : 0), v = 13;
+                Projs.Add(new Projectile { Id = nid++, X = p.X, Y = p.Y, Vx = JsMath.Cos(a) * v, Vy = JsMath.Sin(a) * v, Left = fly, Owner = p.Id, Skill = sd, Coef = co, Pierce = sd.Pierce == true, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = sd.Radius * Skills.PROJ_HIT_K, Delay = (sd.Gap ?? 0) * i, Push = sd.Push.HasValue && i == (int)n - 1 ? sd.Push.Value : 0 });
+            }
+            // Dải lửa quét cuối: rộng gấp đôi, xuyên thấu, đi sau luồng cuối cùng
+            if (sd.Finish.HasValue)
+                Projs.Add(new Projectile { Id = nid++, X = p.X, Y = p.Y, Vx = JsMath.Cos(b) * 13, Vy = JsMath.Sin(b) * 13, Left = fly, Owner = p.Id, Skill = sd, Coef = co * sd.Finish.Value, Pierce = true, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = sd.Radius * 2 * Skills.PROJ_HIT_K, Delay = (sd.Gap ?? 0) * n + Skills.WAVE_WAIT, Wave = true });
+        }
+
         void Resolve(Pending q)
         {
             // Chiêu kiểu mới: số liệu đúng cấp lấy sẵn từ Skills.At, nên các hệ số "theo tầng" của chiêu cũ (lk) bằng 1
@@ -260,20 +276,10 @@ namespace LacKiem.Sim
                     if (Tr(sd.Heal)) HealPlayer(Atk(p, DmgOf(sd)) * sd.Heal.Value * lk(0.08));
                     break;
                 case "bolt":
-                    {
-                        double n = sd.Count ?? 1, b = JsMath.Atan2(ty - p.Y, tx - p.X);
-                        // Quãng bay: Range + 1,2 ô; chiêu có Fly thì bay Fly lần tầm tung (Tích Dương bay gấp đôi tầm)
-                        double fly = sd.Fly.HasValue ? sd.Range * sd.Fly.Value : sd.Range + 1.2;
-                        for (int i = 0; i < n; i++)
-                        {
-                            double a = b + (n > 1 ? (i / (n - 1) - 0.5) * (sd.Spread ?? 0) : 0), v = 13;
-                            Projs.Add(new Projectile { Id = nid++, X = p.X, Y = p.Y, Vx = JsMath.Cos(a) * v, Vy = JsMath.Sin(a) * v, Left = fly, Owner = p.Id, Skill = sd, Coef = co, Pierce = sd.Pierce == true, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = sd.Radius * Skills.PROJ_HIT_K, Delay = (sd.Gap ?? 0) * i, Push = sd.Push.HasValue && i == (int)n - 1 ? sd.Push.Value : 0 });
-                        }
-                        // Dải lửa quét cuối: rộng gấp đôi, xuyên thấu, đi sau luồng cuối cùng
-                        if (sd.Finish.HasValue)
-                            Projs.Add(new Projectile { Id = nid++, X = p.X, Y = p.Y, Vx = JsMath.Cos(b) * 13, Vy = JsMath.Sin(b) * 13, Left = fly, Owner = p.Id, Skill = sd, Coef = co * sd.Finish.Value, Pierce = true, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = sd.Radius * 2 * Skills.PROJ_HIT_K, Delay = (sd.Gap ?? 0) * n + Skills.WAVE_WAIT, Wave = true });
-                        break;
-                    }
+                    FireBolts(p, sd, co, tx, ty);
+                    // Kỳ Môn Thuẫn: còn thế đứng thì mỗi Volley giây bắn thêm một loạt (Game.Stance.cs)
+                    if (Tr(sd.Volley) && q.Beat <= 1) StartVolley(sd, co);
+                    break;
                 case "blast" when sd.Trap:
                     PlaceTrap(p, sd, co, q.Aim, tx, ty);
                     break;
@@ -889,6 +895,7 @@ namespace LacKiem.Sim
                 {
                     // const list = q.friendly ? this.mobs : [p, ...this.pets]: chụp mảng trước khi đánh
                     if (q.Friendly) { var list = Mobs; for (int i = 0; i < list.Count; i++) if (ProjTry(q, list[i])) break; }
+                    else if (Blocks(q, p)) { q.Left = 0; break; }
                     else { var pets = Pets; if (!ProjTry(q, p)) for (int i = 0; i < pets.Count; i++) if (ProjTry(q, pets[i])) break; }
                     // Xét trúng trước rồi mới bay tiếp, để quái đứng sát vách vẫn ăn đòn
                     q.X += q.Vx * dt / sub; q.Y += q.Vy * dt / sub; q.Left -= JsMath.Hypot(q.Vx, q.Vy) * dt / sub;
