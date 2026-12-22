@@ -195,7 +195,7 @@ namespace LacKiem.Sim
         /// <summary>Phần trăm từ đồ và tâm pháp: { atkP, hpP, defP, crit, critD, haste, leech, mpRegen, speed, xpP, goldP }</summary>
         sealed class Pct
         {
-            public double AtkP, HpP, DefP, Crit, CritD, Haste, Leech, MpRegen, Speed, XpP, GoldP, MpP, MatkP, AccP, DodgeP;
+            public double AtkP, HpP, DefP, Crit, CritD, Haste, Leech, MpRegen, Speed, XpP, GoldP, MpP, MatkP, AccP, DodgeP, NpcP;
             // Dòng thuộc tính JX2 (Data/Jx2Attrs, đợt 7a): điểm sinh lực, nội lực, sát thương, phòng thủ; phần trăm tách ngoại, nội;
             // chính xác, né tránh theo điểm; kháng theo hệ; hồi theo % mỗi 10 giây; kháng khống chế, giảm độc, thương dược (phần)
             public double Hp, Mp, Dmg, Pdef, Mdef, PatkP, PdefP, MdefP, AccR, DodgeR, Res, HpRegP, MpRegP, CcRes, DotRed, HealIn;
@@ -252,6 +252,7 @@ namespace LacKiem.Sim
                     // Chính xác, né tránh theo phần trăm (tâm pháp JX2: "Chính xác tăng 5%")
                     case "accP": AccP += v; break;
                     case "dodgeP": DodgeP += v; break;
+                    case "npcP": NpcP += v; break;
                     // Khóa lạ: bản web cộng vào p[k] = NaN rồi không ai đọc; bỏ qua
                 }
             }
@@ -295,6 +296,8 @@ namespace LacKiem.Sim
             {
                 // Chiêu kiểu cũ nhân số liệu với tầng; chiêu kiểu mới lấy số đúng cấp (Skills.At). Chiêu của nhánh khác không có tác dụng
                 var sk = Skills.SKILL[kv.Key]; if (sk?.Passive == null || !Skills.InUse(sk, c.Sect, c.Branch)) continue;
+                // Bị động theo loại vũ khí (đao pháp, côn pháp): chỉ có tác dụng khi đang cầm đúng loại
+                if (!string.IsNullOrEmpty(sk.Weapon) && equip["weapon"]?.WeaponType != sk.Weapon) continue;
                 bool nw = Skills.IsNew(sk); double lv = nw ? 1 : kv.Value; var ps = nw ? Skills.At(sk, kv.Value).Passive : sk.Passive;
                 foreach (var e in ps)
                 {
@@ -340,7 +343,7 @@ namespace LacKiem.Sim
                 Dr = 0, DotP = dotP, XpP = p.XpP, GoldP = p.GoldP,
                 // Trần riêng của từng dòng (Attrs.CAPS chưa có các chỉ số này)
                 Thorns = Math.Min(0.5, p.Thorns), Pen = Math.Min(0.6, p.Pen), HalfDmg = Math.Min(0.5, p.HalfDmg), ManaCost = Math.Min(0.5, p.ManaCost),
-                ManaLeech = Math.Min(0.2, p.ManaLeech), KillHp = p.KillHp, KillMp = p.KillMp,
+                ManaLeech = Math.Min(0.2, p.ManaLeech), KillHp = p.KillHp, KillMp = p.KillMp, NpcP = p.NpcP, Pts = Array.ConvertAll(a, x => double.IsNaN(x) ? 0 : x),
             };
         }
 

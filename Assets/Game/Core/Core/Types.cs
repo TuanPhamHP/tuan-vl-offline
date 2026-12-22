@@ -70,6 +70,28 @@ namespace LacKiem.Core
         /// Bốn chỉ số đầu còn cộng được từ Buff cùng tên (Game.Mod)
         /// </summary>
         public double Thorns, Pen, HalfDmg, ManaCost, ManaLeech, KillHp, KillMp;
+        /// <summary>Sát thương cộng thêm lên quái (NPC), không áp lên đấu thủ lôi đài (Minh Giáo Thích Cốt Ấn)</summary>
+        public double NpcP;
+        /// <summary>Điểm tiềm năng thật theo thứ tự Attrs.ATTR_IDS (đã cộng tiềm năng trên đồ): chiêu theo tiềm năng (SkillDef.AttrK) đọc</summary>
+        public double[] Pts;
+    }
+
+    /// <summary>
+    /// Một hiệu ứng kích hoạt theo xác suất trong trận (Game.BuildProcs dựng lại khi đổi đồ, học chiêu): từ dòng đồ JX2 kích hoạt khi
+    /// đánh trúng (Data/Jx2Attrs.AddProcs) hoặc chiêu khai báo ở SkillDef.Procs. Kind là kiểu dựng sẵn (poison, slow, atkslow, stun, root,
+    /// defdown, atkdown); có Buff mẫu thì dùng Buff đó thay cho Kind. Cùng Id thì không cộng dồn (Buff mới thay Buff cũ)
+    /// </summary>
+    public sealed class ProcLine
+    {
+        public string Kind, Id;
+        /// <summary>Trị số của Kind (phần, hoặc số giây với choáng, định thân), xác suất mỗi lần (0..1), thời gian hiệu quả (giây)</summary>
+        public double V, Chance, Dur;
+        /// <summary>Khi nào kích: "hit" đánh trúng (mặc định khi null), "hurt" bị đánh trúng</summary>
+        public string On;
+        /// <summary>Lên bản thân (true) hay lên đối phương (false)</summary>
+        public bool Self;
+        /// <summary>Buff mẫu do chiêu khai báo (bản sao gắn lên đối tượng, T = Dur); null thì dựng theo Kind</summary>
+        public Buff Buff;
     }
 
     /// <summary>Hiệu ứng có thời hạn trên một actor. SkillDef.Buff, Debuff dùng cùng lớp (Omit&lt;Buff, 't' | 'id' | 'name'&gt;: ba trường đó để null).</summary>
@@ -116,6 +138,7 @@ namespace LacKiem.Core
         public double? Count, Spread, Ticks, Every, Heal, Push;
         public Buff Buff, Debuff;
         public JsMap<double> Passive;
+        public JsMap<double> AttrK, DpsK;
     }
 
     /// <summary>Một nhịp của đòn nhiều nhịp (SkillDef.Beats)</summary>
@@ -233,6 +256,18 @@ namespace LacKiem.Core
         /// đang múa rồi mới tăng sức
         /// </summary>
         public bool Dance;
+        /// <summary>Bị động chỉ có tác dụng khi đang cầm loại vũ khí này (WEAPON_TYPES; Thiếu Lâm đao pháp, côn pháp); null là mọi vũ khí</summary>
+        public string Weapon;
+        /// <summary>
+        /// Hệ số theo tiềm năng (JX2 damage_factor_a..e, "hiệu quả liên quan …"): khóa tiềm năng (Attrs.ATTR_IDS) → hệ số đòn cộng thêm
+        /// cho mỗi điểm tiềm năng của người ra đòn, mỗi nhát. DpsK cùng cách cho độc mỗi giây (Debuff.Dps). Null là không theo tiềm năng
+        /// </summary>
+        public JsMap<double> AttrK, DpsK;
+        /// <summary>
+        /// Đòn có các nhịp do Linh Điêu đánh (Thúy Yên Linh Nữ): các nhịp sau nhịp thứ PetFrom chỉ đánh khi Linh Điêu còn sống, và Linh Điêu
+        /// lao tới cạnh mục tiêu; Điêu chết thì chỉ còn đòn tiếng tiêu
+        /// </summary>
+        public double? PetFrom;
         /// <summary>Hồi theo phần trăm sinh lực tối đa (Hoàn Thần Thuật: 20%); có thì chiêu heal hồi đúng chừng này thay cho công thức theo công</summary>
         public double? HealP;
         public double? Drain;
@@ -251,6 +286,8 @@ namespace LacKiem.Core
         public string Fx;
         public string Color;
         public string Icon;
+        /// <summary>Hiệu ứng kích hoạt theo xác suất khi chiêu đang học và dùng được (bị động, tâm pháp): Game.BuildProcs gom cùng dòng đồ</summary>
+        public ProcLine[] Procs;
 
         /// <summary>Bản sao nông (Skills.At dựng số liệu theo cấp chiêu từ đây)</summary>
         public SkillDef CloneDef() => (SkillDef)MemberwiseClone();

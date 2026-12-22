@@ -63,7 +63,8 @@ namespace LacKiem.Tests
                     {
                         seen.Add(a.K);
                         Assert.IsTrue(a.V != 0 && a.L >= 1 && a.L <= Jx2Attrs.CapLevel(t.Lvl), a.K + " cấp " + a.L);
-                        Assert.LessOrEqual(System.Math.Abs(a.V), Jx2Attrs.CURVE[a.K].Max(t.Lvl) * 1.0001, a.K + " vượt trần của game");
+                        // Choáng, định thân, làm chậm lấy số từ bảng gốc (giây, phần), không theo đường cong
+                        if (!a.K.StartsWith("proc_")) Assert.LessOrEqual(System.Math.Abs(a.V), Jx2Attrs.CURVE[a.K].Max(t.Lvl) * 1.0001, a.K + " vượt trần của game");
                         Assert.AreNotEqual("goldP", a.K, "Tiền rơi đã bỏ");
                         if (a.K == "allPot8") Assert.GreaterOrEqual(q, 3, "(Cao) Tất cả thuộc tính chỉ từ Cực phẩm");
                     }
@@ -119,6 +120,57 @@ namespace LacKiem.Tests
             // Dòng JX2 tương ứng có tác dụng (không còn hiện mờ); giết địch hồi là dòng phát sinh khi hạ địch
             Assert.AreEqual("thorns", Jx2Attrs.KeyOf(Jx2Attrs.Get("2")));
             Assert.AreEqual("killHp", Jx2Attrs.KeyOf(Jx2Attrs.Get("21")));
+        }
+
+        [Test]
+        public void DongKichHoatKhiDanhTrung()
+        {
+            // Bảng gốc: Gây choáng (72) xác suất 2%, cấp 5 là 27 khung = 1,5 giây; Độc sát (69) luôn kích
+            var stun = Jx2Attrs.Line(Jx2Attrs.Get("72"), 5, 0.5, 60);
+            Assert.AreEqual("proc_stun", stun[0].K); Assert.AreEqual(1.5, stun[0].V, 1e-9);
+            var l = new List<ProcLine>(); Jx2Attrs.AddProcs(stun, l);
+            Assert.AreEqual(0.02, l[0].Chance, 1e-9); Assert.AreEqual("stun", l[0].Kind);
+            StringAssert.Contains("1,5 giây", Jx2Attrs.Lines(stun)[0]); StringAssert.Contains("xác suất 2%", Jx2Attrs.Lines(stun)[0]);
+            // Đồ có dòng độc sát: đánh trúng hình nhân thì hình nhân dính độc của dòng đồ
+            var g = Thu(); var p = g.Player;
+            g.C.Equip["ring"] = new Item { Id = 9, Slot = "ring", Lvl = 60, Q = 1, Dur = 100, DurMax = 100, Affix = Jx2Attrs.Line(Jx2Attrs.Get("69"), 3, 0.5, 60) };
+            g.Refresh();
+            var hit = DanhHinhNhan(g);
+            Assert.IsNotNull(hit, "không trúng hình nhân nào");
+            var poison = hit.Buffs.Find(b => b.Id == "gear:69:0");
+            Assert.IsNotNull(poison, "dòng độc sát chưa kích"); Assert.Greater(poison.Dps ?? 0, 0);
+        }
+
+        [Test]
+        public void ChieuKhaiBaoKichHoat()
+        {
+            // Chiêu đang học có Procs: đánh trúng thì gắn Buff mẫu lên bản thân (bên kỹ năng chỉ khai báo dữ liệu)
+            var sk = Skills.SKILL["jx126"]; var keep = sk.Procs;
+            try
+            {
+                sk.Procs = new[] { new ProcLine { Id = "thu", Chance = 1, Dur = 3, Self = true, Buff = new Buff { Name = "Thử", Good = true, Haste = 0.1 } } };
+                var g = Thu(); g.Refresh();
+                Assert.IsNotNull(DanhHinhNhan(g), "không trúng hình nhân nào");
+                var b = g.Player.Buffs.Find(x => x.Id == "proc:thu");
+                Assert.IsNotNull(b, "chiêu khai báo Procs chưa kích"); Assert.AreEqual(0.1, b.Haste ?? 0, 1e-9);
+            }
+            finally { sk.Procs = keep; }
+        }
+
+        /// <summary>Võ Đang Đạo Gia ở chế độ thử võ công (7 hình nhân quanh người)</summary>
+        static Game Thu()
+        {
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g = new Game(c, 5);
+            g.StartTest("vodang", "daogia"); g.Events.Clear(); return g;
+        }
+        /// <summary>Bắn Võ Đang Kiếm Pháp vào hình nhân gần nhất, chờ trúng; trả hình nhân đã trúng (null là không trúng)</summary>
+        static Actor DanhHinhNhan(Game g)
+        {
+            var p = g.Player; var m = g.Mobs.OrderBy(x => (x.X - p.X) * (x.X - p.X) + (x.Y - p.Y) * (x.Y - p.Y)).First();
+            double hp0 = m.Hp;
+            Assert.AreEqual("ok", g.CastAt("jx126", m.X, m.Y));
+            for (int i = 0; i < 200; i++) { g.Tick(0.05); g.Events.Clear(); var hit = g.Mobs.Find(x => x.Hp < x.St.HpMax || x.Buffs.Count > 0); if (hit != null) return hit; }
+            return null;
         }
 
         [Test]

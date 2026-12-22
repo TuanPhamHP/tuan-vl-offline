@@ -26,6 +26,7 @@ passby_080_080_080a	\image\passby\080\080.mesh	\image\passby\080\080a.Ani	\image
 passby_152_152_152b	\image\passby\152\152.mesh	\image\passby\152\152b.Ani	\image\passby\152\152b.Mtl	\image\passby\152\Texture\npc_tex152b.tga	100	npc	杨宗保
 passby_153_153_153b	\image\passby\153\153.mesh	\image\passby\153\153b.Ani	\image\passby\153\153b.Mtl	\image\passby\153\Texture\npc_tex153b.tga	100	npc	穆桂英
 passby_171_171_171a	\image\passby\171\171.mesh	\image\passby\171\171a.Ani	\image\passby\171\171a.Mtl	\image\passby\171\Texture\npc_tex171a.tga	100	npc	商人
+passby_235_mon_mod220_220f_235	\image\passby\235\mon_mod220.Mesh	\image\passby\235\235.Ani	\image\passby\235\220f.Mtl	\image\passby\235\Texture\mon_tex220f.tga	100	pet	七彩貂
 passby_588_588_588_588	\image\passby\588\588.mesh	\image\passby\588\588.Ani	\image\passby\588\588.Mtl	\image\passby\588\Texture\f1_fa_001a.tga;\image\passby\588\Texture\f1_hd_075a.tga;\image\passby\588\Texture\f1_bd_075a.tga;\image\passby\588\Texture\f1_le_075a.tga	100	npc	苏羽馨
 enemy_013_013_013b	\image\enemy\013\013.mesh	\image\enemy\013\013a.Ani	\image\enemy\013\013b.Mtl	\image\enemy\013\Texture\mon_tex013b.tga	101	mob	食人鳄2
 enemy_060_060_060a	\image\enemy\060\060.mesh	\image\enemy\060\060a.Ani	\image\enemy\060\060a.Mtl	\image\enemy\060\Texture\mon_tex060a.tga	101	mob	天兵1

@@ -6,7 +6,7 @@ OVR = {
     # ---------------- Route 2: Thiếu Lâm Tục Gia (đao, côn) ----------------
     21: {'passive': ({'hpRegenP': 0.001, 'dodgeP': 0.08, 'defP': 0.016}, {'hpRegenP': 0.006, 'dodgeP': 0.08, 'defP': 0.016}),
          'why': 'tâm pháp nhập môn chỉ hồi sinh lực khi ngồi thiền, hộ giáp và "tốc độ hồi phục ngoại thương" (physicalwound), không tăng lực đánh: bỏ atkP'},
-    23: {'passive': ({'atkP': 0.07}, {'atkP': 0.2}),
+    23: {'passive': ({'atkP': 0.07}, {'atkP': 0.2}), 'cs': {'Weapon': 'staff'},
          'why': 'côn pháp "nâng lực côn 7% → 20%" (weapondam_percent_add2) như đao pháp, bộ sinh không đọc biến thể _add2 nên để trống'},
     25: {'debuff': {'Root': True, 'Chance': 0.2},
          'why': 'mô tả "xác suất 20% định thân 1 giây" (dữ liệu 10% → 30%; Chance của lõi không nội suy theo cấp nên lấy 20%)'},
@@ -75,4 +75,6 @@ OVR = {
           'why': 'giảm 6% → 26% hiệu quả phòng ngự một kẻ địch; giảm lực đánh trong dữ liệu bằng 0 nên bỏ AtkP −15% gán mặc định'},
     124: {'stance': {'Dr': 0.5}, 'stance_dur': 10, 'lo': {'stance': {'Dr': 0.01}},
           'why': 'trong 10 giây múa côn bản thân giảm thọ thương tới 50% (chiêu con 529, từ cấp 11): thế đứng tự thân'},
+    # Thiếu Lâm đao pháp: chỉ có tác dụng khi cầm đao (chủ dự án 22/12/2026: bị động theo vũ khí đang cầm)
+    22: {'cs': {'Weapon': 'saber'}, 'why': 'chỉ có tác dụng khi cầm đao'},
 }

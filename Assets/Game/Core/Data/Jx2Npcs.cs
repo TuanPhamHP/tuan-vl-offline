@@ -19,6 +19,9 @@ namespace LacKiem.Data
         /// <summary>Tiền tố Look.Model của model JX2: "jx2:&lt;khóa model&gt;:&lt;tỉ lệ %&gt;" (tỉ lệ của nhân vật chính là 60)</summary>
         public const string MODEL = "jx2:";
 
+        /// <summary>Look.Model của thú nuôi PET_LINHDIEU (七彩貂)</summary>
+        public const string PET_LINHDIEU = "jx2:passby_235_mon_mod220_220f_235:80";
+
         /// <summary>MobDef của mọi quái có trong NpcSort của các map gốc (World.MOBS nối thêm). Id "jxm_&lt;dòng mẫu server&gt;"</summary>
         public static readonly List<MobDef> MOBS = new List<MobDef>
         {

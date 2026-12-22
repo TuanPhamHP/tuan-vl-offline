@@ -31,7 +31,11 @@ namespace LacKiem.Data
         /// <summary>Nguồn: 1 chỉ từ kỹ năng sống (không rơi từ quái), 2 quái rơi, 0 không ghi</summary>
         public int Src;
         public double RateSum { get { double s = 0; foreach (var r in Rate) s += r; return s; } }
+        /// <summary>Dòng kích hoạt khi đánh trúng (đợt 7c): xác suất mỗi lần trúng (0..1) và thời gian hiệu quả theo cấp 1..7 (giây; 0 là bảng gốc bỏ trống)</summary>
+        public double Prob;
+        public double[] Dur = new double[7];
     }
+
 
     /// <summary>Một dòng cố định của mẫu: dòng gốc, cấp, và các hiệu ứng có tác dụng đã quy đổi (rỗng là dòng chưa có tác dụng)</summary>
     public sealed class FixedLine { public AttrRow Row; public int Lv; public Affix[] Live; }
@@ -59,6 +63,7 @@ namespace LacKiem.Data
                 r.Only = Ints(f[14]); r.Not = Ints(f[15]);
                 r.Magics[0] = r.Magic; r.As[0] = r.A; r.Bs[0] = r.B;
                 for (int i = 1; i < 3; i++) if (f.Length > 15 + 3 * i + 2 && f[15 + 3 * i].Length > 0) { r.Magics[i] = f[15 + 3 * i]; r.As[i] = N(16 + 3 * i); r.Bs[i] = N(17 + 3 * i); }
+                if (f.Length > 31) { r.Prob = N(24) / 1000; for (int i = 0; i < 7; i++) r.Dur[i] = N(25 + i) / 18; }
                 BY_ID[r.Id] = r;
             }
         }
@@ -119,12 +124,38 @@ namespace LacKiem.Data
             ["state_mana_cost_reduce"] = ("manaCost", 1), ["state_damage_to_mana"] = ("manaLeech", 1),
             ["state_add_life_immd"] = ("killHp", 1), ["state_add_neili_immd"] = ("killMp", 1),
         };
+        /// <summary>
+        /// Dòng kích hoạt khi đánh trúng, tác dụng lên địch (điều kiện 5, đợt 7c) sang kiểu hiệu ứng (Game.GearProcs): độc sát theo phần công
+        /// mỗi giây, làm chậm chạy, làm chậm đòn, choáng (gây mê, gây ngủ, loạn trí cũng tính là choáng), định thân, giảm phòng thủ, giảm công.
+        /// Giảm thuộc tính, hút nội lực, hủy sinh lực của địch chưa làm (quái không có các chỉ số đó)
+        /// </summary>
+        static readonly Dictionary<string, string> PROC = new Dictionary<string, string>
+        {
+            ["state_poison_damage"] = "poison", ["state_gu_poison_damage"] = "poison",
+            ["state_slow"] = "slow", ["state_attack_speed_dec"] = "atkslow",
+            ["state_vertigo"] = "stun", ["state_paralysis"] = "stun", ["state_sleep"] = "stun", ["state_confusion"] = "stun",
+            ["state_fetter"] = "root",
+            ["state_physical_parmor_poi_dec"] = "defdown", ["state_physical_parmor_per_dec"] = "defdown", ["state_magic_parmor_poi_dec"] = "defdown",
+            ["state_magic_parmor_per_dec"] = "defdown", ["state_physical_def_point_dec"] = "defdown", ["state_neili_defence_point_dec"] = "defdown",
+            ["state_p_attack_percent_dec"] = "atkdown",
+        };
         /// <summary>Hiệu ứng phát sinh khi hạ địch (điều kiện 2) mà lõi đã tính: giết địch hồi sinh lực, nội lực</summary>
         static readonly HashSet<string> ON_KILL = new HashSet<string> { "state_add_life_immd", "state_add_neili_immd" };
 
         /// <summary>Khóa chỉ số game của hiệu ứng i của dòng (chỉ dòng phát sinh khi mặc); null là hiệu ứng chưa có tác dụng</summary>
-        public static string KeyAt(AttrRow r, int i) => r != null && r.Magics[i] != null && (r.Trig == 0 || (r.Trig == 2 && ON_KILL.Contains(r.Magics[i])))
-            && MAGIC.TryGetValue(r.Magics[i], out var m) ? m.K : null;
+        public static string KeyAt(AttrRow r, int i)
+        {
+            if (r == null || r.Magics[i] == null) return null;
+            if (r.Trig == 5) return PROC.TryGetValue(r.Magics[i], out var kind) ? "proc_" + kind : null;
+            return (r.Trig == 0 || (r.Trig == 2 && ON_KILL.Contains(r.Magics[i]))) && MAGIC.TryGetValue(r.Magics[i], out var m) ? m.K : null;
+        }
+        /// <summary>Thời gian hiệu quả (giây) của dòng r ở cấp n; bảng gốc bỏ trống cấp đó thì lấy cấp gần nhất có số, không có số nào thì 2 giây</summary>
+        public static double DurAt(AttrRow r, int n)
+        {
+            int k = Math.Max(1, Math.Min(7, n)) - 1;
+            for (int d = 0; d < 7; d++) { if (k + d < 7 && r.Dur[k + d] > 0) return r.Dur[k + d]; if (k - d >= 0 && r.Dur[k - d] > 0) return r.Dur[k - d]; }
+            return 2;
+        }
         /// <summary>Khóa của hiệu ứng chính (hiệu ứng 1): dòng ngẫu nhiên chỉ rút dòng có hiệu ứng chính có tác dụng</summary>
         public static string KeyOf(AttrRow r) => KeyAt(r, 0);
 
@@ -163,6 +194,11 @@ namespace LacKiem.Data
             ["halfDmg"] = D("Xác suất giảm nửa thọ thương", true, l => 0.03 + l * 0.0008), ["manaCost"] = D("Giảm tiêu hao nội lực", true, l => 0.03 + l * 0.001),
             ["manaLeech"] = D("Chuyển hóa sát thương thành nội lực", true, l => 0.01 + l * 0.0003),
             ["killHp"] = D("Giết chết kẻ địch, hồi sinh lực", false, l => 5 + l * 1.5), ["killMp"] = D("Giết chết kẻ địch, hồi nội lực", false, l => 2 + l * 0.6),
+            // Đợt 7c, dòng kích hoạt khi đánh trúng: độc sát là phần công mỗi giây; làm chậm là phần (theo bảng gốc, trần 60%); choáng, định thân là
+            // số giây (theo bảng gốc); giảm phòng thủ, giảm công là phần
+            ["proc_poison"] = D("Kèm theo độc sát", true, l => 0.04 + l * 0.001), ["proc_slow"] = D("Làm chậm", true, l => 0.5),
+            ["proc_atkslow"] = D("Làm chậm đòn", true, l => 0.5), ["proc_stun"] = D("Gây choáng", false, l => 2), ["proc_root"] = D("Định thân", false, l => 2),
+            ["proc_defdown"] = D("Giảm phòng thủ đối phương", true, l => 0.03 + l * 0.001), ["proc_atkdown"] = D("Giảm sức chiến đấu đối phương", true, l => 0.03 + l * 0.001),
             // Dòng riêng của game giữ lại (chủ dự án: bỏ Tiền rơi, giữ Hút máu, Tốc chạy)
             ["leech"] = D("Hút máu", true, l => 0.01 + l * 0.0003), ["speed"] = D("Tốc độ chạy", true, l => 0.04 + l * 0.0008),
         };
@@ -198,8 +234,11 @@ namespace LacKiem.Data
                 var key = KeyAt(r, i); if (key == null || !CURVE.TryGetValue(key, out var d)) continue;
                 double top = RawMax(r, CapLevel(lvl), i); if (!(top > 0)) continue;
                 double raw = RawMin(r, n, i) + (RawMax(r, n, i) - RawMin(r, n, i)) * Math.Max(0, Math.Min(1, roll));
-                double v = d.Max(lvl) * MAGIC[r.Magics[i]].M * raw / top * k;
-                v = d.Pct ? Math.Round(v, 4) : Math.Sign(v) * Math.Max(1, Js.Round(Math.Abs(v)));
+                double v = d.Max(lvl) * (MAGIC.TryGetValue(r.Magics[i], out var mm) ? mm.M : 1) * raw / top * k;
+                // Kích hoạt khi trúng: làm chậm lấy phần từ bảng gốc (500 là 50%), choáng, định thân lấy số giây của cấp
+                if (key == "proc_slow" || key == "proc_atkslow") v = Math.Max(0.1, Math.Min(0.6, RawMax(r, n, i) / 1000));
+                else if (key == "proc_stun" || key == "proc_root") v = DurAt(r, n);
+                v = d.Pct ? Math.Round(v, 4) : key.StartsWith("proc_", StringComparison.Ordinal) ? Math.Round(v, 2) : Math.Sign(v) * Math.Max(1, Js.Round(Math.Abs(v)));
                 res.Add(new Affix { K = key, V = v, J = r.Id, L = n, I = i > 0 ? i : (double?)null });
             }
             return res;
@@ -331,7 +370,7 @@ namespace LacKiem.Data
             var a0 = At(0);
             if (a0 != null && Array.IndexOf(Attrs.ATTR_IDS, a0.K) >= 0) return OwnText(a0);
             string s = (r.Desc ?? r.Magic).Replace("<enter>", " ");
-            if (s.IndexOf("/1", StringComparison.Ordinal) < 0 && a0 != null) return OwnText(a0);
+            if (s.IndexOf("/1", StringComparison.Ordinal) < 0 && s.IndexOf("/t", StringComparison.Ordinal) < 0 && a0 != null) return OwnText(a0);
             for (int i = 0; i < 3; i++)
             {
                 string ph = "/" + (i + 1); int at = s.IndexOf(ph, StringComparison.Ordinal); if (at < 0) continue;
@@ -347,7 +386,23 @@ namespace LacKiem.Data
                 if (at > 0 && char.IsLetter(s[at - 1])) v = " " + v;
                 s = s.Substring(0, at) + v + s.Substring(at + ph.Length);
             }
-            return s.Replace("/t", "").Trim();
+            // /t là số giây hiệu quả; dòng kích hoạt khi đánh trúng ghi thêm xác suất
+            s = s.Replace("/t", Js.Fixed(DurAt(r, n), 1).Replace('.', ',').Replace(",0", "") + " ").Replace("  ", " ").Trim();
+            if (r.Trig == 5 && r.Prob > 0 && r.Prob < 1) s += " (xác suất " + Js.Fixed(r.Prob * 100, 1).Replace('.', ',').Replace(",0", "") + "%)";
+            return s;
+        }
+
+        /// <summary>Dòng kích hoạt khi đánh trúng trong danh sách dòng (it.Affix hoặc dòng cố định của mẫu), thêm vào list</summary>
+        public static void AddProcs(IList<Affix> affs, List<ProcLine> list)
+        {
+            if (affs == null) return;
+            foreach (var a in affs)
+            {
+                if (a.K == null || !a.K.StartsWith("proc_", StringComparison.Ordinal)) continue;
+                var r = Get(a.J); if (r == null) continue;
+                int n = (int)(a.L ?? 1);
+                list.Add(new ProcLine { Kind = a.K.Substring(5), Id = a.J + ":" + (a.I ?? 0), V = a.V, Chance = r.Prob > 0 ? Math.Min(1, r.Prob) : 1, Dur = DurAt(r, n) });
+            }
         }
         /// <summary>Chữ theo tên của game: tiềm năng, Tất cả thuộc tính, dòng riêng</summary>
         static string OwnText(Affix a)

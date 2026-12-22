@@ -68,11 +68,14 @@ OVR = {
     1137: {'radius': 0.5, 'debuff': {'Stun': True},
            'why': 'tê liệt 3 giây luôn dính (50% chỉ là khóa võ công cấp 1); một mục tiêu'},
     # Thích Cốt ấn: "Tăng tất cả võ công trên lực công của NPC đối địch 40%" → 100%; giảm công kẻ địch 3% → 15% mỗi đòn chưa có
-    1138: {'passive': ({'atkP': 0.4}, {'atkP': 1.0}),
-           'why': 'sát thương lên NPC +40% → +100% quy về công (lõi chưa tách NPC với đấu thủ); giảm công kẻ địch theo đòn chưa làm'},
+    1138: {'passive': ({'npcP': 0.4}, {'npcP': 1.0}), 'procs': [{'Kind': 'atkdown', 'Id': 'jx1138', 'V': 0.15, 'Chance': 1, 'Dur': 3}],
+           'why': 'sát thương lên NPC +40% → +100%, không áp lên đấu thủ lôi đài (chủ dự án 22/12/2026); mỗi đòn giảm công kẻ địch 15% trong 3 giây (mức cấp cao nhất, thời gian ước lượng)'},
     # Truy Hồn ấn: ấn lên một mục tiêu; xác suất dính 50% ở cấp 1 lên 100% ở cấp 7, lõi không tăng được xác suất theo cấp nên bỏ
     1139: {'radius': 0.5, 'debuff': {'Dps': 0.3}, 'lo': {'debuff': {'Dps': 0.12}},
            'why': 'ấn ký một mục tiêu; xác suất 50% → 100%: Hi không mang Chance nên cấp cao nhất vẫn 50%, bỏ xác suất'},
     # Vẫn Thương ấn: ấn ký lên một mục tiêu
     1143: {'radius': 0.5, 'why': 'ấn ký lên một mục tiêu, không phải vùng'},
+    # Thí Cảnh Trảo: "có tỉ lệ nhất định khiến kẻ thù chịu sát thương gấp đôi" 1 giây; chủ dự án chốt 30% (22/12/2026). Lõi chỉ có một
+    # xác suất cho cả hiệu ứng xấu nên phần mất máu cũng theo 30%
+    1140: {'debuff': {'Dps': 0.1, 'Dr': -1, 'Chance': 0.3}, 'debuff_dur': 1, 'why': '30% chịu sát thương gấp đôi trong 1 giây'},
 }

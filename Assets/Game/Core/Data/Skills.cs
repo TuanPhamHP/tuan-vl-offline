@@ -93,6 +93,15 @@ namespace LacKiem.Data
         /// một ô), nằm chờ TRAP_LIFE giây (đạn bẫy JX2 sống 3240 khung), TRAP_ARM giây sau khi đặt mới kích được, xét chạm mỗi TRAP_STEP giây
         /// </summary>
         public const double TRAP_NEAR = 1, TRAP_LIFE = 180, TRAP_ARM = 0.4, TRAP_STEP = 0.1;
+        /// <summary>
+        /// Linh Điêu của Thúy Yên Linh Nữ (thú nuôi thật, chủ dự án 22/12/2026): xuất hiện khi đã học PET_SKILL, đi theo người, tự đánh
+        /// quái; công theo phần công của chủ, máu theo phần máu của chủ, chết thì PET_RESPAWN giây sau quay lại. Số liệu ước lượng (JX2
+        /// tính chỉ số Linh Điêu theo cấp chiêu Nuôi Tiểu Điêu và thức ăn, lõi chưa có hệ thống cho ăn)
+        /// </summary>
+        public const string PET_SKILL = "jx1218", PET_NAME = "Linh Điêu";
+        public const double PET_ATK = 0.35, PET_HP = 0.4, PET_SPEED = 1.3, PET_RESPAWN = 15;
+        /// <summary>Hình Linh Điêu: chồn bảy màu 七彩貂 (Jx2Npcs.PET_LINHDIEU, chủ dự án chọn 22/12/2026); tỉ lệ theo chiều cao JX2 60 như quái sinh ra</summary>
+        public const double PET_SCALE = 0.5;
         /// <summary>Xung kích (SkillDef.Rush): dừng sớm khi tới cách kẻ địch RUSH_HIT ô (cộng bán kính nó); đạn theo sau (SkillDef.Shot) bay SHOT_V ô mỗi giây</summary>
         public const double RUSH_HIT = 0.8, SHOT_V = 8;
         /// <summary>
@@ -236,6 +245,7 @@ namespace LacKiem.Data
             r.Push = N(s.Push, h.Push, top.Push); r.Count = N(s.Count, h.Count, top.Count); r.Spread = N(s.Spread, h.Spread, top.Spread); r.Heal = N(s.Heal, h.Heal, top.Heal);
             r.Ticks = s.Ticks.HasValue ? Math.Round(V(s.Ticks.Value, h.Ticks, top.Ticks)) : (double?)null; r.Every = N(s.Every, h.Every, top.Every);
             r.Buff = LerpBuff(s.Buff, h.Buff, top.Buff, V); r.Debuff = LerpBuff(s.Debuff, h.Debuff, top.Debuff, V);
+            r.AttrK = LerpMap(s.AttrK, h.AttrK, top.AttrK, V); r.DpsK = LerpMap(s.DpsK, h.DpsK, top.DpsK, V);
             if (s.Passive != null)
             {
                 r.Passive = new JsMap<double>();
@@ -246,6 +256,13 @@ namespace LacKiem.Data
                     r.Passive[kv.Key] = V(kv.Value, b, c);
                 }
             }
+            return r;
+        }
+        static JsMap<double> LerpMap(JsMap<double> a, JsMap<double> b, JsMap<double> c, Func<double, double?, double?, double> v)
+        {
+            if (a == null) return null;
+            var r = new JsMap<double>();
+            foreach (var kv in a) r[kv.Key] = v(kv.Value, b != null && b.TryGet(kv.Key, out var x) ? x : (double?)null, c != null && c.TryGet(kv.Key, out var y) ? y : (double?)null);
             return r;
         }
         static Buff LerpBuff(Buff a, Buff b, Buff c, Func<double, double?, double?, double> v)

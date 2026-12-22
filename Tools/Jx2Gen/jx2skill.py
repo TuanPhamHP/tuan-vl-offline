@@ -148,6 +148,22 @@ def dmg_coef(s, lv):
     return c
 
 
+# Hệ số theo tiềm năng của JX2 (damage_factor_a..e; mô tả client "Hiệu quả liên quan …"): a Sức mạnh, b Gân cốt, c Thân pháp,
+# d Nội công, e Linh hoạt, sang tiềm năng của game theo cùng bảng Jx2Attrs.POT5 của phần đồ. [Đ] mỗi điểm tiềm năng cộng hệ số/100 điểm
+# sát thương, quy ra hệ số đòn như phần Z (KZ); lõi tính lúc chạy theo tiềm năng thật (SkillDef.AttrK, DpsK; chủ dự án 22/12/2026)
+ATTR_OF = {'a': 'coluc', 'b': 'thechat', 'c': 'phanxa', 'd': 'noinang', 'e': 'cambien'}
+
+
+def attr_k(s, lv, groups, names):
+    """Hệ số theo tiềm năng (khóa tiềm năng của game → hệ số mỗi điểm) của magic đầu tiên trong names có ghi a..e"""
+    for g in groups:
+        for e in magics(s, g):
+            if e.get('magic') not in names: continue
+            r = {ATTR_OF[k]: round(mv(e, 'damage_factor_' + k, lv) / 100 * KZ, 6) for k in 'abcde' if mv(e, 'damage_factor_' + k, lv)}
+            if r: return r
+    return None
+
+
 def persist(s, lv):
     return attr(s, 'base', 'skill_effect_persist_time', lv)
 
@@ -423,6 +439,8 @@ def model(db, s, lv):
         for j in range(per): hits.append((t + mi['wait'] + j * step, c))
     hits.sort()
     M['hits_raw'] = hits; M['base_c'] = base_c; M['zone'] = zone
+    M['attr_k'] = next((k for k in (attr_k(x, lv, ('damage',), ('damage_life',)) for x, _ in dmg_nodes) if k), None)
+    M['dps_k'] = next((k for k in (attr_k(x, lv, ('state',), DOT) for x in [s] + [y for y, _ in dmg_nodes]) if k), None)
     # ----- Trạng thái -----
     bad = {}; good = {}; chance = None; dur = None; rb = []; rg = []
     src = [s] + [x for x, _ in dmg_nodes] + [x for x, _, _ in nodes]

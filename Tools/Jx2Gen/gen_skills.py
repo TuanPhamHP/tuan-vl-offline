@@ -189,6 +189,18 @@ def buff_cs(d, dur, good):
     return 'new Buff { ' + ', '.join(parts) + ' }'
 
 
+def procs_cs(sid):
+    """SkillDef.Procs từ khóa 'procs' của bảng chỉnh tay: danh sách dict trường ProcLine (Kind, Id, V, Chance, Dur, On, Self, Buff)"""
+    out = []
+    for p in OVR.get(sid, {}).get('procs') or []:
+        parts = []
+        for k, v in p.items():
+            if k == 'Buff': parts.append('Buff = ' + buff_cs(v, None, True))
+            else: parts.append('%s = %s' % (k, 'true' if v is True else 'false' if v is False else cs(v) if isinstance(v, str) else num(v)))
+        out.append('new ProcLine { ' + ', '.join(parts) + ' }')
+    return ('Procs = new[] { ' + ', '.join(out) + ' }') if out else None
+
+
 # Tên hiệu ứng dựng bằng code (SkillFx, chỉ dùng khi chiêu chưa có hiệu ứng gốc JX2) và icon dự phòng theo loại chiêu
 FX = {'strike': 'slash', 'nova': 'whirl', 'buff': 'guard', 'heal': 'light', 'passive': '', 'dash': 'blink', 'summon': 'light'}
 ICON = {'strike': 'quyen', 'nova': 'taodia', 'bolt': 'thaicuc', 'blast': 'trienmong', 'buff': 'vonga', 'heal': 'phatquang', 'passive': 'kiemkinh',
@@ -196,6 +208,7 @@ ICON = {'strike': 'quyen', 'nova': 'taodia', 'bolt': 'thaicuc', 'blast': 'trienm
 ATTACK = ('strike', 'nova', 'bolt', 'blast', 'dash')
 COEF_LO, COEF_HI_MAX, COEF_LO_MAX = 1.2, 30, 24    # sàn hệ số cả lần tung; trần hệ số mỗi nhát ở cấp 1, cấp cao nhất
 TICK_LO = 0.3                                      # sàn hệ số mỗi nhịp vùng
+DPS_ATTR_MAX = 1.5                                 # [quy đổi] trần phần độc cộng theo tiềm năng ở 300 điểm (lần công mỗi giây)
 ULT_CD = 60.0                                      # [quy đổi] hồi chiêu của chiêu sát khí (lõi chưa có thanh sát khí)
 
 # Chỉnh tay sau khi rà (catalog/rules/ra-soat-chieu.md): chiêu có cơ chế JX2 mà mô hình chung không đọc ra. Khóa là id chiêu JX2,
@@ -225,11 +238,11 @@ OVR = {
           'why': '12 hàng tiễn, mỗi hàng 5 mũi tỏa hẹp: trúng 3 tới 5 nhịp mỗi hàng'},
     # Toái Kim Tiễn: đẩy lùi 2,5 ô (thêm 1,5 ô so với dữ liệu JX2) và choáng ngắn làm khựng, ngắt chiêu đang ra
     741: {'push': 2.5, 'debuff': {'Stun': True}, 'debuff_dur': 0.5, 'why': 'đẩy lùi 2,5 ô, choáng 0,5 giây làm khựng và ngắt chiêu đang ra'},
-    # Kỳ Môn Thuẫn: không niệm, bấm là phát; 10 mũi tên tỏa vòng cung 150 độ (đứng sát dính cả 10), kèm thế đứng 4 giây giảm 90% tốc
-    # chạy và tăng phòng thủ cho bản thân
+    # Kỳ Môn Thuẫn: không niệm, bấm là phát; 10 mũi tên tỏa vòng cung 150 độ (đứng sát dính cả 10), kèm thế đứng 10 giây vẫn đi được
+    # với tốc chạy 20% và tăng phòng thủ cho bản thân
     739: {'kind': 'bolt', 'range': 7, 'radius': 0.5, 'count': 10, 'spread': 2.618, 'cast': 0.3, 'impact': None, 'ticks': None, 'every': None,
-          'coef': 1.0, 'stance': {'Slow': 0.9, 'DefP': 0.5}, 'stance_dur': 4, 'lo': {'coef': 0.6, 'stance': {'Slow': 0.9, 'DefP': 0.3}},
-          'why': 'không niệm; 10 mũi tên tỏa 150 độ, thế đứng 4 giây chậm 90%, tăng phòng thủ'},
+          'coef': 1.0, 'stance': {'Slow': 0.8, 'DefP': 0.5}, 'stance_dur': 10, 'lo': {'coef': 0.6, 'stance': {'Slow': 0.8, 'DefP': 0.3}},
+          'why': 'không niệm; 10 mũi tên tỏa 150 độ, thế đứng 10 giây đi được với tốc 20%, tăng phòng thủ (chủ dự án 22/12/2026)'},
 }
 
 # Bảng chỉnh tay theo nhóm phái (rà soát 22/12/2026): mỗi tệp Tools/Jx2Gen/ovr_<nhóm>.py khai báo dict OVR cùng định dạng, nạp đè lên
@@ -327,6 +340,9 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
             if 'passive' in OVR.get(s['id'], {}): plo, phi = OVR[s['id']]['passive']; why.append(OVR[s['id']].get('why', 'bị động chỉnh tay') + ' [chỉnh tay]')
             f += ['Tags = new[] { "buff" }'] + learn_cs(s, maxlv) + ['Passive = ' + jsmap(plo), 'Hi = new SkillLv { Passive = %s }' % jsmap(phi)]
         desc = clean((s.get('client') or {}).get('Desc'))
+        for k, v in (OVR.get(s['id'], {}).get('cs') or {}).items():
+            f.append('%s = %s' % (k, 'true' if v is True else 'false' if v is False else cs(v) if isinstance(v, str) else num(v)))
+        if procs_cs(s['id']): f.append(procs_cs(s['id']))
         f += ['Fx = ""', 'Color = "%s"' % color, 'Icon = "kiemkinh"', 'Desc = %s' % cs(desc)]
         if s['id'] in YQ: f.insert(len(f) - 1, 'Yq = %s' % cs(YQ[s['id']]))
         NOTES[sid] = why
@@ -425,6 +441,18 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
         f.append('Debuff = ' + buff_cs(d1, dur1, False))
         delta = {k: v for k, v in d2.items() if v is not True and (k not in d1 or num(v) != num(d1[k]))}
         if delta or num(dur2) != num(dur1): H.append('Debuff = ' + buff_cs(delta, dur2 if num(dur2) != num(dur1) else None, None))
+    # Hệ số theo tiềm năng (SkillDef.AttrK cho mỗi nhát, DpsK cho độc mỗi giây): lõi cộng theo tiềm năng thật của người ra đòn
+    for key, fld in (('attr_k', 'AttrK'), ('dps_k', 'DpsK')):
+        if kind not in ATTACK or not hi.get(key) or (fld == 'DpsK' and not (G.get('debuff') or {}).get('Dps')): continue
+        k2 = hi[key]; k1 = lo.get(key) or {}
+        if fld == 'DpsK':
+            # độc cộng theo tiềm năng: 300 điểm cộng tối đa DPS_ATTR_MAX lần công mỗi giây (Nhậm Hiệp ghi a = 500, thang khác hẳn chiêu khác)
+            sc = min(1.0, DPS_ATTR_MAX / 300 / max(1e-9, sum(k2.values())))
+            k2 = {k: v * sc for k, v in k2.items()}; k1 = {k: v * sc for k, v in k1.items()}
+        # hệ số mỗi điểm tiềm năng rất nhỏ (khoảng 0,001): ghi 6 chữ số thập phân, num() chỉ giữ 3
+        j6 = lambda d: 'new JsMap<double> { ' + ', '.join('["%s"] = %s' % (k, repr(round(v, 6))) for k, v in d.items()) + ' }'
+        f.append('%s = %s' % (fld, j6({k: k1.get(k, 0) for k in k2})))
+        H.append('%s = %s' % (fld, j6(k2)))
     if G.get('stance') and kind in ATTACK:
         # Thế đứng của chiêu tấn công (chỉnh tay, Kỳ Môn Thuẫn): tăng sức cho bản thân lúc phát chiêu, ghi vào Buff
         b2 = dict(G['stance']); b1 = dict(g1.get('stance') or b2)
@@ -453,6 +481,7 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
     desc = clean((s.get('client') or {}).get('Desc'))
     for k, v in (G.get('cs') or {}).items():
         f.append('%s = %s' % (k, 'true' if v is True else 'false' if v is False else cs(v) if isinstance(v, str) else num(v)))
+    if procs_cs(s['id']): f.append(procs_cs(s['id']))
     f += ['Fx = "%s"' % fx, 'Color = "%s"' % color, 'Icon = "%s"' % ICON[kind], 'Desc = %s' % cs(desc)]
     if s['id'] in YQ: f.insert(len(f) - 1, 'Yq = %s' % cs(YQ[s['id']]))
     NOTES[sid] = why

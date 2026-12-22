@@ -200,7 +200,10 @@ def model_of(dn):
     if not any(texs):
         # mtl thiếu hoặc không trỏ được: thử tên texture quen thuộc theo chữ cái biến thể
         lt = (os.path.splitext(e['mtl'])[0][-1:] or 'a').lower()
-        for c in ('mon_tex%s%s.tga' % (dnum, lt), 'npc_tex%s%s.tga' % (dnum, lt), 'mon_tex%sa.tga' % dnum, 'npc_tex%sa.tga' % dnum):
+        # số theo tên lưới (七彩貂: thư mục 235, lưới mon_mod220, texture mon_tex220f; mtl chỉ ghi *MAP_OPACITY)
+        mnum = ''.join(ch for ch in mb if ch.isdigit()) or dnum
+        for c in ('mon_tex%s%s.tga' % (dnum, lt), 'npc_tex%s%s.tga' % (dnum, lt), 'mon_tex%s%s.tga' % (mnum, lt), 'npc_tex%s%s.tga' % (mnum, lt),
+                  'mon_tex%sa.tga' % dnum, 'npc_tex%sa.tga' % dnum):
             if P.find(d + '\\Texture\\' + c): texs = [d + '\\Texture\\' + c]; break
     if not ani: return None
     tb = os.path.splitext(mtl or e['mtl'] or 'x')[0].lower(); ab = os.path.splitext(ani)[0].lower()
@@ -348,6 +351,17 @@ def look_cs(l, fem=None):
     parts.append('Scale = %s' % num(l['Scale']))
     return 'new Look { ' + ', '.join(parts) + ' }'
 
+# ---------- thú nuôi ----------
+# Model thú nuôi của người chơi (không có trong NpcSort hay bảng tìm đường): Linh Điêu của Thúy Yên Linh Nữ là chồn bảy màu 七彩貂
+# (chủ dự án chọn 22/12/2026). Đưa vào gói của map đầu (Tuyền Châu, 100) để luôn có sẵn
+PETS = {'PET_LINHDIEU': '七彩貂'}
+PET_LOOK = {}
+for const, dn in PETS.items():
+    m, _ = look_model(dn)
+    if not m: raise SystemExit('thiếu model thú nuôi ' + dn)
+    k = m.split(':')[1]; MODELS[k]['first'] = min(MODELS[k]['first'], 100); MODELS[k]['kind'] = MODELS[k]['kind'] or 'pet'
+    PET_LOOK[const] = (m, dn)
+
 L = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/gen_npcs.py (nguồn và quy ước ghi ở đầu script đó).',
      '// Quái và NPC gốc của client JX2 offline; số liệu chiến đấu là hệ số nhân đường cong quái sẵn có của game (World.MobHp, MobAtk, MobXp).',
      'using System.Collections.Generic;', 'using LacKiem.Core;', '', 'namespace LacKiem.Data', '{',
@@ -359,7 +373,10 @@ L = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/gen
      '    public sealed class Jx2Sort { public string Mob; public int Lo, Hi, Number; }', '',
      '    public static class Jx2Npcs', '    {',
      '        /// <summary>Tiền tố Look.Model của model JX2: "jx2:&lt;khóa model&gt;:&lt;tỉ lệ %&gt;" (tỉ lệ của nhân vật chính là 60)</summary>',
-     '        public const string MODEL = "jx2:";', '',
+     '        public const string MODEL = "jx2:";', '']
+for const, (m, dn) in PET_LOOK.items():
+    L += ['        /// <summary>Look.Model của thú nuôi %s (%s)</summary>' % (const, dn), '        public const string %s = %s;' % (const, cs(m)), '']
+L += [
      '        /// <summary>MobDef của mọi quái có trong NpcSort của các map gốc (World.MOBS nối thêm). Id "jxm_&lt;dòng mẫu server&gt;"</summary>',
      '        public static readonly List<MobDef> MOBS = new List<MobDef>', '        {']
 for st in MOBS:

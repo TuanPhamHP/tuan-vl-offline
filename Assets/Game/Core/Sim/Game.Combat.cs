@@ -117,6 +117,17 @@ namespace LacKiem.Sim
             p.State = "idle"; p.StateT = 0; pend = null; Order = null; Queued = null; Gathering = false; Rev++;
             return true;
         }
+        /// <summary>
+        /// Hệ số cộng thêm theo điểm tiềm năng thật của người ra đòn (SkillDef.AttrK mỗi nhát, DpsK độc mỗi giây; JX2 damage_factor_a..e,
+        /// chủ dự án 22/12/2026): tổng hệ số mỗi điểm × điểm tiềm năng (Stats.Pts, đã cộng tiềm năng trên đồ)
+        /// </summary>
+        static double AttrBonus(Actor a, JsMap<double> k)
+        {
+            if (k == null || a?.St?.Pts == null) return 0;
+            double s = 0;
+            foreach (var kv in k) { int i = Array.IndexOf(Attrs.ATTR_IDS, kv.Key); if (i >= 0 && i < a.St.Pts.Length) s += kv.Value * a.St.Pts[i]; }
+            return s;
+        }
         /** Loại đòn của chiêu: chiêu không ghi thì theo phái */
         string DmgOf(SkillDef sd) => sd?.Dmg ?? Skills.DmgOf(C.Sect, C.Branch);
         /** Công lực theo loại đòn, có tính bùa tăng công */
@@ -133,9 +144,11 @@ namespace LacKiem.Sim
         {
             // Chiêu kiểu mới: số liệu đúng cấp lấy sẵn từ Skills.At, nên các hệ số "theo tầng" của chiêu cũ (lk) bằng 1
             var p = Player; double lv = SkillLv(q.Sd.Id); bool nw = Skills.IsNew(q.Sd); var sd = Skills.At(q.Sd, lv);
-            double co = (nw ? sd.Coef : Skills.SkillCoef(sd, lv)) * q.K * (1 + ChainDmg(sd)); var t = MobAlive(q.Target);
+            double co = (nw ? sd.Coef + AttrBonus(p, sd.AttrK) : Skills.SkillCoef(sd, lv)) * q.K * (1 + ChainDmg(sd)); var t = MobAlive(q.Target);
             double lk(double k) => nw ? 1 : 1 + k * (lv - 1);
             double tx = t?.X ?? q.X, ty = t?.Y ?? q.Y;
+            // Nhịp do Linh Điêu đánh: Điêu lao tới mục tiêu; Điêu chết thì nhịp này bỏ (chỉ còn đòn tiếng tiêu)
+            if (sd.PetFrom.HasValue && q.Beat > sd.PetFrom.Value && !PetStrike(tx, ty, t)) return;
             // Đòn nhiều nhịp chỉ đẩy lùi, kéo về ở nhịp cuối, để kẻ địch không văng khỏi tầm từ nhịp đầu rồi hụt các nhịp sau
             pushNow = sd.Beats == null || q.Beat >= sd.Beats.Length;
             void fx(double x, double y, double r) => Emit(new FxEvent { Fx = sd.Fx, X = x, Y = y, Dir = p.Dir, R = r, Color = sd.Color, Skill = sd.Id });
@@ -388,6 +401,8 @@ namespace LacKiem.Sim
             // Lôi đài: đòn giữa người chơi và đấu thủ giảm theo Arena.PVP_DMG, áp như nhau cho cả hai chiều
             bool pvp = Duel != null && ((src == Player && dst.Id == Duel.MobId) || (dst == Player && src.Id == Duel.MobId));
             if (pvp) d *= Arena.PVP_DMG;
+            // Tăng sát thương lên quái (Thích Cốt Ấn của Minh Giáo, Stats.NpcP), không áp lên đấu thủ lôi đài
+            else if (src == Player && dst.Kind == "mob") d *= 1 + src.St.NpcP;
             // Xác suất giảm nửa sát thương nhận (dòng đồ JX2, Buff HalfDmg); chỉ gieo attrRng khi có xác suất
             double half = dst.St.HalfDmg + Mod(dst, ModK.HalfDmg);
             if (half > 0 && attrRng.Chance(Math.Min(0.75, half))) d *= 0.5;
@@ -415,8 +430,14 @@ namespace LacKiem.Sim
                 var nb = db.Clone();
                 nb.Id = sd.Id; nb.Name = sd.Name; nb.T = db.Dur; nb.Src = src.Id; nb.Color = sd.Color; nb.Chance = null;
                 nb.Stun = bossy ? false : db.Stun; nb.Root = bossy ? false : db.Root; nb.Slow = bossy ? (db.Slow ?? 0) * 0.4 : db.Slow; nb.AtkSlow = bossy && Tr(db.AtkSlow) ? db.AtkSlow.Value * 0.4 : db.AtkSlow;
-                nb.Dps = Tr(db.Dps) ? db.Dps.Value * Atk(src, DmgOf(sd)) * (Skills.IsNew(sd) ? 1 : 1 + 0.1 * (lv - 1)) * (1 + src.St.DotP) * (pvp ? Arena.PVP_DMG : 1) : (double?)null; nb.Tick = 0.5;
+                nb.Dps = Tr(db.Dps) ? (db.Dps.Value + AttrBonus(src, sd.DpsK)) * Atk(src, DmgOf(sd)) * (Skills.IsNew(sd) ? 1 : 1 + 0.1 * (lv - 1)) * (1 + src.St.DotP) * (pvp ? Arena.PVP_DMG : 1) : (double?)null; nb.Tick = 0.5;
                 AddBuff(dst, nb);
+            }
+            // Hiệu ứng kích hoạt (dòng đồ, chiêu khai báo Procs): người chơi đánh trúng quái, hoặc quái đánh trúng người chơi; không trong trận lôi đài
+            if (procs.Count > 0 && !pvp)
+            {
+                if (src == Player && dst.Kind == "mob") GearProcs(dst, t, "hit");
+                else if (dst == Player && src.Kind == "mob") GearProcs(src, t, "hurt");
             }
         }
         /** Mòn đồ: mất 1 độ bền với xác suất p; về 0 thì món đồ mất tác dụng */
@@ -541,6 +562,64 @@ namespace LacKiem.Sim
         {
             var p = Player; double k = p.Hp / p.St.HpMax; var st = Chars.CalcStats(C); bool up = st.HpMax > p.St.HpMax; p.St = st; p.Lvl = C.Lvl;
             p.Hp = p.State == "dead" ? 0 : Math.Min(st.HpMax, up ? Math.Max(p.Hp, st.HpMax * k) : p.Hp); p.Mp = Math.Min(p.Mp, st.MpMax); Rev++;
+            BuildProcs();
+        }
+
+        /* ---------------- Dòng đồ kích hoạt khi đánh trúng (đợt 7c) ---------------- */
+        /// <summary>
+        /// Hiệu ứng kích hoạt theo xác suất đang có: dòng đồ đang mặc (dòng ngẫu nhiên và dòng cố định của mẫu) và chiêu đang học có
+        /// SkillDef.Procs; dựng lại khi đổi đồ, học chiêu (Refresh), vào map
+        /// </summary>
+        readonly List<ProcLine> procs = new List<ProcLine>();
+        void BuildProcs()
+        {
+            procs.Clear(); var c = C;
+            foreach (var kv in c.Equip)
+            {
+                var it = kv.Value; if (!Chars.IsActive(c, it)) continue;
+                Jx2Attrs.AddProcs(it.Affix, procs);
+                if (it.T != null) Jx2Attrs.AddProcs(Jx2Attrs.FixedLive(Jx2Items.Get(it.T)), procs);
+            }
+            foreach (var kv in c.Skills)
+            {
+                var sk = Skills.SKILL[kv.Key]; if (sk?.Procs == null || !Skills.InUse(sk, c.Sect, c.Branch)) continue;
+                procs.AddRange(sk.Procs);
+            }
+        }
+        /// <summary>
+        /// Gieo từng hiệu ứng kích hoạt của người chơi lúc on ("hit" khi người chơi đánh trúng quái foe, "hurt" khi quái foe đánh trúng người
+        /// chơi), bằng attrRng riêng, chỉ gieo khi có hiệu ứng. Hiệu ứng lên đối phương hoặc lên bản thân (Self). Buff mẫu của chiêu thì
+        /// gắn bản sao; không thì dựng theo kiểu: độc sát, làm chậm, choáng, định thân, giảm phòng thủ, giảm công. Cùng Id không cộng dồn
+        /// (AddBuff thay Buff cũ). Boss miễn choáng, định thân, làm chậm còn 40% như hiệu ứng của chiêu
+        /// </summary>
+        void GearProcs(Actor foe, string t, string on)
+        {
+            for (int i = 0; i < procs.Count; i++)
+            {
+                var pr = procs[i]; if (foe.Hp <= 0 || Player.Hp <= 0) return;
+                if ((pr.On ?? "hit") != on || !attrRng.Chance(pr.Chance)) continue;
+                var dst = pr.Self ? Player : foe; bool bossy = dst.Def?.Boss == true;
+                if (pr.Buff != null)
+                {
+                    var nb = pr.Buff.Clone(); nb.Id = "proc:" + pr.Id; nb.T = pr.Dur; nb.Dur = pr.Dur; nb.Src = Player.Id;
+                    if (bossy) { nb.Stun = false; nb.Root = false; if (Tr(nb.Slow)) nb.Slow *= 0.4; }
+                    AddBuff(dst, nb); continue;
+                }
+                if (bossy && (pr.Kind == "stun" || pr.Kind == "root")) continue;
+                var b = new Buff { Id = "gear:" + pr.Id, T = pr.Dur, Dur = pr.Dur, Src = Player.Id, Good = false };
+                switch (pr.Kind)
+                {
+                    case "poison": b.Name = "Độc sát"; b.Dps = Atk(Player, t) * pr.V; b.Tick = 0.5; b.Color = "#7ad35a"; break;
+                    case "slow": b.Name = "Chậm"; b.Slow = bossy ? pr.V * 0.4 : pr.V; break;
+                    case "atkslow": b.Name = "Chậm đòn"; b.AtkSlow = bossy ? pr.V * 0.4 : pr.V; break;
+                    case "stun": b.Name = "Choáng"; b.Stun = true; b.T = b.Dur = pr.V; break;
+                    case "root": b.Name = "Định thân"; b.Root = true; b.T = b.Dur = pr.V; break;
+                    case "defdown": b.Name = "Giảm phòng thủ"; b.DefP = -pr.V; break;
+                    case "atkdown": b.Name = "Giảm sức chiến đấu"; b.AtkP = -pr.V; break;
+                    default: continue;
+                }
+                AddBuff(dst, b);
+            }
         }
 
         void TickDrops(double dt)

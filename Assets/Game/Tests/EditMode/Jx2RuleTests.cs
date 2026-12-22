@@ -166,7 +166,7 @@ namespace LacKiem.Tests
             var buff = p.Buffs.Find(b => b.Id == "jx739");
             for (int i = 0; i < 10 && buff == null; i++) { g.Tick(DT); g.Events.Clear(); buff = p.Buffs.Find(b => b.Id == "jx739"); }
             Assert.IsNotNull(buff, "thế đứng phải có ngay khi phát chiêu");
-            Assert.AreEqual(0.9, buff.Slow); Assert.Greater(buff.DefP ?? 0, 0); Assert.AreEqual(4, buff.Dur);
+            Assert.AreEqual(0.8, buff.Slow, 1e-9, "vẫn đi được với tốc 20%"); Assert.Greater(buff.DefP ?? 0, 0); Assert.AreEqual(10, buff.Dur);
             // Không có ai: 10 mũi tỏa vòng cung 150 độ quanh hướng đang quay mặt
             var arrows = g.Projs.FindAll(q => q.Skill?.Id == "jx739");
             Assert.AreEqual(10, arrows.Count);
@@ -225,6 +225,60 @@ namespace LacKiem.Tests
             var lh = Skills.SKILL["jx40"];
             Assert.AreEqual(0.05, Skills.At(lh, 1).Buff.Thorns ?? 0, 1e-9); Assert.AreEqual(0.1, Skills.At(lh, Skills.MaxLv(lh)).Buff.Thorns ?? 0, 1e-9, "La Hán Trận phản đòn 5% → 10% theo cấp");
             Assert.Greater(Skills.SKILL["jx154"].Buff.Pen ?? 0, 0.5, "Thiếu Âm Quyết bỏ qua phòng ngự");
+        }
+
+        [Test]
+        public void BiDongDaoPhapConPhapTheoVuKhiDangCam()
+        {
+            // Thiếu Lâm Tục Gia: côn pháp chỉ có tác dụng khi cầm côn (chủ dự án 22/12/2026)
+            var g = Test("thieulam", "jx2"); var c = g.C;
+            Assert.AreEqual("staff", Skills.SKILL["jx23"].Weapon); Assert.AreEqual("saber", Skills.SKILL["jx22"].Weapon);
+            var w = c.Equip["weapon"]; Assert.IsNotNull(w);
+            c.Skills = new JsMap<double>(); w.WeaponType = "saber";
+            double bare = Chars.CalcStats(c).Patk;
+            c.Skills["jx23"] = 10; Assert.AreEqual(bare, Chars.CalcStats(c).Patk, 1e-6, "cầm đao thì côn pháp không có tác dụng");
+            w.WeaponType = "staff";
+            Assert.Greater(Chars.CalcStats(c).Patk, bare, "cầm côn thì côn pháp có tác dụng");
+        }
+
+        [Test]
+        public void SatThuongVaDocTangTheoTiemNang()
+        {
+            // Tỏa Tâm Quyết (Linh Nữ): độc kẹp 1,5 lần công mỗi giây nhưng cộng thêm theo Thể Chất (JX2 "liên quan gân cốt", chủ dự án 22/12/2026)
+            var sd = Skills.SKILL["jx1222"];
+            Assert.IsTrue(sd.DpsK != null && sd.DpsK.TryGet("thechat", out var k1) && k1 > 0, "độc theo Thể Chất");
+            double Dot(double thechat)
+            {
+                var g = Test("thuyyen", "jx30"); var t = Lone(g, 3);
+                g.C.Attr["thechat"] = thechat; g.Refresh();
+                Assert.AreEqual("ok", g.Cast("jx1222", t));
+                for (int i = 0; i < 60; i++) { g.Tick(DT); g.Events.Clear(); var b = t.Buffs.Find(x => x.Id == "jx1222"); if (b != null) return (b.Dps ?? 0) / g.Player.St.Patk; }
+                Assert.Fail("không trúng độc"); return 0;
+            }
+            double lo = Dot(0), hi = Dot(300);
+            Assert.AreEqual(Skills.At(sd, Skills.MaxLv(sd)).Debuff.Dps ?? 0, lo, 0.01, "không có Thể Chất thì đúng mức kẹp");
+            Assert.Greater(hi, lo + 1, "300 điểm Thể Chất phải cộng thêm rõ rệt vào độc");
+        }
+
+        [Test]
+        public void LinhDieuLaThuNuoiThat()
+        {
+            // Linh Nữ đã học Nuôi Tiểu Điêu: Linh Điêu xuất hiện, đi theo, tự đánh quái; chết thì PET_RESPAWN giây sau quay lại
+            var g = Test("thuyyen", "jx30"); var t = Lone(g, 3);
+            Run(g, 0.1); var d = g.LinhDieu; Assert.IsNotNull(d, "phải có Linh Điêu");
+            // Quái đang nhắm người chơi thì Điêu tự vào đánh (như cổ trùng: hộ chủ, không tự gây sự)
+            t.Target = g.Player.Id; double hp0 = t.Hp; Run(g, 4); Assert.Less(t.Hp, hp0, "Linh Điêu tự đánh quái đang nhắm chủ");
+            // Lạc Hoa Quyết: tiếng tiêu rồi Điêu lao tới đánh
+            g = Test("thuyyen", "jx30"); t = Lone(g, 5); Run(g, 0.1); d = g.LinhDieu; d.X = g.Player.X; d.Y = g.Player.Y;
+            Assert.AreEqual("ok", g.Cast("jx1219", t)); Run(g, 1.2);
+            Assert.Less(Dist(d.X, d.Y, t.X, t.Y), 1.5, "Điêu lao tới mục tiêu");
+            // Điêu chết: chỉ còn nhát tiếng tiêu, rồi PET_RESPAWN giây sau Điêu quay lại
+            g = Test("thuyyen", "jx30"); t = Lone(g, 3); Run(g, 0.1); g.LinhDieu.Hp = 0; Run(g, 0.1);
+            Assert.IsNull(g.LinhDieu);
+            Assert.AreEqual("ok", g.Cast("jx1219", t)); Assert.AreEqual(1, Hits(g, t), "Điêu chết thì chỉ còn đòn tiếng tiêu");
+            Run(g, Skills.PET_RESPAWN); Assert.IsNotNull(g.LinhDieu, "Điêu quay lại sau thời gian chờ");
+            // Không phải Linh Nữ thì không có Điêu
+            g = Test("thuyyen", "jx29"); Run(g, 0.5); Assert.IsNull(g.LinhDieu);
         }
     }
 }

@@ -156,13 +156,16 @@ at = json.load(open(os.path.join(IT, 'item_attribute.json'), encoding='utf-8'))
 acol = lambda sub: next(c for c in at['columns'] if sub in c)
 A_MAGIC, A_VAL, A_DESC, A_TRIG, A_FLAG = acol('Loại hình thuộc tính 1'), acol('Trị số thuộc tính 1'), acol('Miêu tả'), acol('phát sinh khi'), acol('Thiết lập ngẫu nhiên')
 A_MORE = [(acol('Loại hình thuộc tính %d' % i), acol('Trị số thuộc tính %d' % i)) for i in (2, 3)]
+# Dòng kích hoạt khi đánh trúng (đợt 7c): xác suất (phần nghìn) và thời gian hiệu quả theo cấp 1..7 (khung, 18 khung một giây)
+A_PROB = acol('Xác xuất thuộc tính 1'); A_DUR = [acol('Thời gian hiệu quả cấp %d' % i) for i in range(1, 8)]
 A_RATE = [acol('Tỷ lệ %d' % i) for i in range(1, 8)]
 lim = json.load(open(os.path.join(IT, 'attr_appear_limit.json'), encoding='utf-8'))
 L_ID, L_ONLY, L_ONLYP, L_NOT, L_NOTP, L_SRC, L_GRP = lim['columns']
 limits = {str(r.get(L_ID)): r for r in lim['rows']}
 used = set(i for x in rows for i, _ in x['fixed'])
 # Một dòng có tới 3 hiệu ứng (magic): hiệu ứng 1 ở cột magic, a, b; hiệu ứng 2, 3 ở cuối (miêu tả ghi /1, /2, /3 cho từng hiệu ứng)
-ATTR_COLS = ['id', 'magic', 'a', 'b', 'flag', 'trig', 'desc', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'only', 'not', 'src', 'group', 'magic2', 'a2', 'b2', 'magic3', 'a3', 'b3']
+ATTR_COLS = ['id', 'magic', 'a', 'b', 'flag', 'trig', 'desc', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'only', 'not', 'src', 'group', 'magic2', 'a2', 'b2', 'magic3', 'a3', 'b3',
+             'prob', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7']
 n_attr = 0
 with open(os.path.join(OUT, 'attrs.tsv'), 'w', encoding='utf-8') as fh:
     fh.write('# Sinh bởi Tools/Jx2Gen/gen_items.py, đừng sửa tay. Cột: ' + ' '.join(ATTR_COLS) + '\n')
@@ -175,7 +178,8 @@ with open(os.path.join(OUT, 'attrs.tsv'), 'w', encoding='utf-8') as fh:
         for mc, vc in A_MORE: more += [r.get(mc) or ''] + list(ab(r.get(vc))) if r.get(mc) else ['', '0', '0']
         lm = limits.get(aid, {})
         fh.write('\t'.join(str(c) for c in [aid, r[A_MAGIC], a, b, r.get(A_FLAG) or 0, r.get(A_TRIG) or 0, clean(str(r.get(A_DESC) or '')).replace('<enter>', ' ')]
-                            + rates + [lm.get(L_ONLY, ''), lm.get(L_NOT, ''), lm.get(L_SRC, ''), lm.get(L_GRP, '')] + more) + '\n')
+                            + rates + [lm.get(L_ONLY, ''), lm.get(L_NOT, ''), lm.get(L_SRC, ''), lm.get(L_GRP, '')] + more
+                            + [r.get(A_PROB) or 0] + [r.get(c) or 0 for c in A_DUR]) + '\n')
         n_attr += 1
 
 COLS = ['id', 'slot', 'wtype', 'name', 'lvl', 'sex', 'body', 'branch', 'tier', 'dur', 'price', 'k', 'icon', 'show', 'set', 'drop', 'desc',

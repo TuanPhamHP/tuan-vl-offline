@@ -152,7 +152,7 @@ namespace LacKiem.Sim
             Map = GetMap(id); var c = C; c.Map = id;
             Robbers.Clear();
             var p = PathFind.NearestFree(Map, at ?? Map.Entry) ?? Map.Entry;
-            Actor old = Player; var st = Chars.CalcStats(c); Look look = Chars.LookOf(c);
+            Actor old = Player; var st = Chars.CalcStats(c); Look look = Chars.LookOf(c); BuildProcs();
             Player = new Actor
             {
                 Id = nid++, Kind = "player", Name = c.Name, Lvl = c.Lvl, X = p.X, Y = p.Y, Px = p.X, Py = p.Y, Dir = 0.6, R = 0.3,
@@ -171,7 +171,7 @@ namespace LacKiem.Sim
             Crit = s.Crit, CritD = s.CritD, Haste = s.Haste, Speed = s.Speed, Cdr = s.Cdr, ResGain = s.ResGain, CcRes = s.CcRes, DotRed = s.DotRed, HealIn = s.HealIn,
             Res = s.Res, Tier2 = s.Tier2, Tier3 = s.Tier3, Drop = s.Drop, LuckGold = s.LuckGold, Stone = s.Stone, Qual = s.Qual,
             Leech = s.Leech, HpRegen = s.HpRegen, MpRegen = s.MpRegen, Dr = s.Dr, DotP = s.DotP, XpP = s.XpP, GoldP = s.GoldP,
-            Thorns = s.Thorns, Pen = s.Pen, HalfDmg = s.HalfDmg, ManaCost = s.ManaCost, ManaLeech = s.ManaLeech, KillHp = s.KillHp, KillMp = s.KillMp,
+            Thorns = s.Thorns, Pen = s.Pen, HalfDmg = s.HalfDmg, ManaCost = s.ManaCost, ManaLeech = s.ManaLeech, KillHp = s.KillHp, KillMp = s.KillMp, NpcP = s.NpcP,
         };
         static Look CloneLook(Look l) => new Look
         {
@@ -234,10 +234,11 @@ namespace LacKiem.Sim
             if (p.State != "dead") TickPlayer(dt);
             // Duyệt theo chỉ số trên mảng chụp lúc bắt đầu: quái gọi thêm trong vòng (boss gọi sói) vẫn được duyệt như for…of của JS
             { var mobs = Mobs; for (int i = 0; i < mobs.Count; i++) TickMob(mobs[i], dt); }
+            TickLinhDieu(dt);
             { var pets = Pets; for (int i = 0; i < pets.Count; i++) TickPet(pets[i], dt); }
             TickProj(dt); TickZones(dt); TickDrops(dt); TickQuest(dt);
             if (Mobs.Exists(m => m.State == "dead" && m.StateT > 1.1)) Mobs = Mobs.FindAll(m => !(m.State == "dead" && m.StateT > 1.1));
-            if (Pets.Count > 0) Pets = Pets.FindAll(m => m.Hp > 0 && (m.Life ?? 0) > 0);
+            if (Pets.Count > 0) { foreach (var m in Pets) if (m.Hp <= 0) PetDied(m); Pets = Pets.FindAll(m => m.Hp > 0 && (m.Life ?? 0) > 0); }
             if (respawn.Count > 0)
             {
                 var keep = new List<RespawnAt>();
