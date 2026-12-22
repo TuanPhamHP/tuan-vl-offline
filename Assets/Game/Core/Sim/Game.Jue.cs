@@ -1,0 +1,284 @@
+// Hiệu ứng yếu quyết áp vào chiêu (đợt MT2, Data/Jx2Books.cs; trang duyệt "Duyệt Mật Tịch JX2", mục yq-hieu-luc, yq-hieu-ung).
+// Hiệu lực = trunc(số gốc × (dòng hỗ trợ của cuốn đang mang + Stats.BookAdd) / 100) theo cờ của từng số (hàm 8682da của server).
+// Mỗi hiệu ứng thuộc một trong bốn nhóm: sửa số liệu chiêu (hồi chiêu, tốc ra đòn, phạm vi, tầm, thời gian, nội lực, hệ số, xác suất
+// hiệu ứng phụ), hiệu ứng lên mục tiêu khi chiêu đánh trúng (kích theo xác suất như dòng đồ 7c), hiệu ứng lên bản thân khi ra chiêu
+// hoặc khi bị đánh, và chỉ số thường trực khi mang sách. Loại chưa có cơ chế trong lõi thì JueLive trả false, giao diện hiện mờ.
+using System;
+using System.Collections.Generic;
+using LacKiem.Core;
+using LacKiem.Data;
+
+namespace LacKiem.Sim
+{
+    public partial class Game
+    {
+        /// <summary>Số liệu chiêu đã chỉnh theo yếu quyết đang khảm (dựng lại trong Refresh)</summary>
+        sealed class JueMod
+        {
+            public double CdSub, CastK = 1, RadiusAdd, RangeK = 1, DurK = 1, MpK = 1, ChanceAdd, CoefK = 1, CoefAdd;
+        }
+        /// <summary>Một hiệu ứng kích theo xác suất của yếu quyết: chiêu nào (null là mọi đòn), lúc nào ("hit" đánh trúng, "cast" ra chiêu, "hurt" bị đánh)</summary>
+        sealed class JueProc { public string Skill, On; public ProcLine P; public double Qi; }
+
+        readonly Dictionary<string, JueMod> jueMods = new Dictionary<string, JueMod>();
+        readonly List<JueProc> jueProcs = new List<JueProc>();
+        /// <summary>Xác suất tên xuyên thấu của mọi đòn bắn (Cung Pháp quyết của Dương Gia Cung Kỵ, state_pierce_attack)</summary>
+        double juePierce;
+
+        /// <summary>
+        /// Quy đổi điểm sát thương JX2 sang phần công lực của game (ước lượng: nhân vật JX2 cấp 60 đánh khoảng 3.000–6.000 mỗi đòn): "Hỗ trợ
+        /// công kích 500" thành +500 / DMG_REF hệ số. Độc sát điểm mỗi giây chia DOT_REF thành phần công mỗi giây. Điểm phòng thủ chia DEF_REF
+        /// thành phần phòng thủ. Đẩy lùi theo đơn vị DamageRange (16 điểm bản đồ) như bộ sinh chiêu (Tools/Jx2Gen/jx2skill.py)
+        /// </summary>
+        public const double DMG_REF = 4000, DOT_REF = 1000, DEF_REF = 1000, CELL_JX = 16.0 / 60;
+
+        /// <summary>Dòng hỗ trợ của cuốn đang mang cho Type 1..4, đã cộng Stats.BookAdd (dòng đồ "Hỗ trợ mật tịch"); không mang sách thì −1</summary>
+        public double JueS(int type)
+        {
+            var b = BookWorn; if (b == null || type < 1 || type > 4) return -1;
+            return b.S[type - 1] + (Player?.St?.BookAdd ?? 0);
+        }
+
+        static long Sc(long v, double s) => (long)Math.Truncate(v * s / 100);
+        /// <summary>Trị số đã nhân: cờ 0 nhân, 1 cố định, 2 phần 16 bit thấp nhân (16 bit cao là tham số giữ nguyên)</summary>
+        static long JueV(JueFx e, double s) => e.VFix == 1 ? e.Value : e.VFix == 2 ? (e.Value & ~0xFFFFL) | Sc(e.Value & 0xFFFF, s) : Sc(e.Value, s);
+        /// <summary>Phần 16 bit thấp của trị số đã nhân (số gói)</summary>
+        static long JueLow(JueFx e, double s) => e.VFix == 2 ? Sc(e.Value & 0xFFFF, s) : JueV(e, s);
+        /// <summary>Tỉ lệ kích (0..1): trống coi là 100; nhân khi cờ 0 và khác −1</summary>
+        static double JueRate(JueFx e, double s) { long r = e.Rate ?? 100; if (e.RFix == 0 && r != -1) r = Sc(r, s); return Math.Max(0, Math.Min(100, r)) / 100.0; }
+        /// <summary>Thời gian (giây): khung chia 18, chỉ nhân khi cờ 0 và dương; −1 (theo chiêu) và số âm khác trả def</summary>
+        static double JueSec(JueFx e, double s, double def) { long t = e.TFix == 0 && e.Time > 0 ? Sc(e.Time, s) : e.Time; return t > 0 ? t / 18.0 : def; }
+
+        /// <summary>Chiêu game nhận hiệu ứng: chiêu cùng id, không có thì chiêu gốc (chiêu cha mà game gộp chiêu con vào); null khi game không có</summary>
+        static string JueSkill(JueFx e)
+        {
+            string a = "jx" + e.Skill; if (Skills.SKILL[a] != null) return a;
+            string b = e.Src > 0 ? "jx" + e.Src : null; return b != null && Skills.SKILL[b] != null ? b : null;
+        }
+
+        static readonly HashSet<string> MODS = new HashSet<string>
+        {
+            "state_cast_interval_reduce", "state_burst_enhance_rate", "state_burst_enhance_rate2", "state_burst_enhance_rate_spec_1",
+            "state_missle_damage_range_add", "state_skill_use_range_add", "state_skill_persist_time_add", "state_skill_persist_time_dec",
+            "state_mana_cost_reduce", "state_sub1_rate_add", "state_sub2_rate_add", "imme_damage_life", "state_attack_npc_add_spec",
+            "state_deep_sleep", "state_ignore_dodge",
+        };
+        /// <summary>Hiệu ứng lên mục tiêu khi đánh trúng: loại thuộc tính → kiểu hiệu ứng của GearProcs</summary>
+        static readonly Dictionary<string, string> HITS = new Dictionary<string, string>
+        {
+            ["state_physical_parmor_per_dec"] = "defdown", ["state_magic_parmor_per_dec"] = "mdefdown", ["state_physical_def_point_dec"] = "defdown",
+            ["state_neili_defence_point_dec"] = "mdefdown", ["state_fetter"] = "root", ["state_slow"] = "slow", ["state_vertigo"] = "stun",
+            ["state_confusion"] = "stun", ["state_sleep"] = "stun", ["state_lock"] = "stun", ["state_burst_dec_rate"] = "atkslow",
+            ["state_attack_speed_dec"] = "atkslow", ["state_skill_cast_interval_add"] = "atkslow", ["state_poison_damage"] = "poison",
+            ["state_gu_poison_damage"] = "poison", ["state_p_attack_percent_dec"] = "atkdown", ["state_m_attack_percent_dec"] = "atkdown",
+            ["imme_knockback"] = "push", ["state_vertigo_attack"] = "stun",
+            // Giảm thuộc tính của địch (quái không có tiềm năng): sức mạnh, nội công thành giảm công; gân cốt, thân pháp thành giảm phòng
+            ["state_strength_dec"] = "atkdown", ["state_energy_dec"] = "atkdown", ["state_vitality_dec"] = "defdown", ["state_dexterity_dec"] = "defdown",
+            ["state_dec_allability"] = "atkdown",
+        };
+        /// <summary>Hiệu ứng lên bản thân (ra chiêu, bị đánh): loại thuộc tính → trường của Buff</summary>
+        static readonly HashSet<string> SELF = new HashSet<string>
+        {
+            "state_p_attack_percent_add", "state_m_attack_percent_add", "state_physical_parmor_poi_add", "state_magic_parmor_poi_add",
+            "state_move_speed_percent_add", "state_receive_half_damage", "state_ignore_defence", "state_attack_speed_add", "imme_agggas_point",
+        };
+        /// <summary>Chỉ số thường trực khi mang sách (lúc kích 8, bản thân)</summary>
+        static readonly HashSet<string> PASSIVE = new HashSet<string>
+        {
+            "state_accuracy_percent_adjust", "state_life_max_percent_add", "state_receive_half_damage", "state_pierce_attack",
+            "state_fetter_immune", "state_vertigo_immune", "state_confusion_immune", "state_sleep_immune", "state_knockdown_immune",
+            "state_knockback_immune", "state_immune", "state_p_attack_percent_add", "state_m_attack_percent_add",
+        };
+
+        /// <summary>Hiệu ứng này có cơ chế trong lõi không (giao diện hiện mờ hiệu ứng chưa có tác dụng)</summary>
+        public static bool JueLive(JueFx e)
+        {
+            if (JueSkill(e) == null && e.Magic != "state_pierce_attack") return false;
+            // "Tỷ lệ xuất chiêu": chiêu có hiệu ứng phụ theo xác suất thì cộng vào xác suất đó, chiêu đánh khác thì tăng hệ số (ước lượng)
+            if (e.Magic == "state_sub1_rate_add" || e.Magic == "state_sub2_rate_add") { var sk = Skills.SKILL[JueSkill(e)]; return sk?.Debuff?.Chance != null || sk?.Coef > 0; }
+            if (MODS.Contains(e.Magic)) return true;
+            bool self = e.Target == "bản thân";
+            if (!self && HITS.ContainsKey(e.Magic)) return true;
+            if (e.Magic == "state_p_attack_percent_add" || e.Magic == "state_m_attack_percent_add") return e.Target != "vật triệu hồi";
+            if (self && e.When == 8) return PASSIVE.Contains(e.Magic);
+            return self && SELF.Contains(e.Magic);
+        }
+        /// <summary>Số hiệu ứng có tác dụng trên tổng số hiệu ứng của một yếu quyết</summary>
+        public static (int live, int all) JueCover(JueDef j)
+        {
+            int n = 0; if (j == null) return (0, 0);
+            foreach (var e in j.Fx) if (JueLive(e)) n++;
+            return (n, j.Fx.Count);
+        }
+
+        /// <summary>
+        /// Dựng lại chỉnh số liệu chiêu, hiệu ứng kích theo xác suất và chỉ số thường trực từ các yếu quyết đang khảm trên cuốn đang mang
+        /// (gọi trong Refresh, sau khi tính Stats). Bỏ hiệu ứng của chiêu chưa học
+        /// </summary>
+        void BuildJue()
+        {
+            jueMods.Clear(); jueProcs.Clear(); juePierce = 0;
+            var b = BookWorn; if (b == null || !Jx2Books.Loaded || b.Jue == null) return;
+            var st = Player.St; var c = C; double atkP = 0;
+            // Yếu quyết gắn cùng hiệu ứng vào chiêu cha và chiêu con (đạn) mà game gộp làm một chiêu: chỉ tính một lần
+            var seen = new HashSet<string>();
+            foreach (var jid in b.Jue)
+            {
+                var j = Jx2Books.Jue(jid); if (j == null || (j.Branch != null && j.Branch != c.Branch)) continue;
+                double s = JueS(j.Type); if (s < 0) continue;
+                foreach (var e in j.Fx)
+                {
+                    if (!JueLive(e)) continue;
+                    string id = JueSkill(e);
+                    if (id != null && !(c.Skills[id] > 0)) continue;
+                    if (!seen.Add(j.Id + "|" + id + "|" + e.Magic + "|" + e.When)) continue;
+                    double v = JueV(e, s), rate = JueRate(e, s); bool self = e.Target == "bản thân";
+                    JueMod M() { if (!jueMods.TryGetValue(id, out var m)) jueMods[id] = m = new JueMod(); return m; }
+                    switch (e.Magic)
+                    {
+                        case "state_cast_interval_reduce": M().CdSub += v / 18; continue;
+                        case "state_burst_enhance_rate": case "state_burst_enhance_rate2": case "state_burst_enhance_rate_spec_1":
+                            M().CastK /= 1 + Math.Max(0, JueLow(e, s)) / 100.0; continue;
+                        case "state_missle_damage_range_add": M().RadiusAdd += v * CELL_JX / 2; continue;
+                        case "state_skill_use_range_add": M().RangeK *= 1 + v / 100.0; continue;
+                        case "state_skill_persist_time_add": M().DurK *= 1 + v / 100.0; continue;
+                        case "state_skill_persist_time_dec": M().DurK *= Math.Max(0.2, 1 - v / 100.0); continue;
+                        case "state_mana_cost_reduce": M().MpK *= Math.Max(0, 1 - v / 100.0); continue;
+                        case "state_sub1_rate_add": case "state_sub2_rate_add":
+                            if (Skills.SKILL[id]?.Debuff?.Chance != null) M().ChanceAdd += v / 100.0; else M().CoefK *= 1 + v / 200.0;
+                            continue;
+                        // Kéo dài gây mê, gây ngủ của chiêu: kéo dài thời gian hiệu ứng của chiêu
+                        case "state_deep_sleep": M().DurK *= 1 + v / 100.0; continue;
+                        // Bỏ qua né tránh theo tỉ lệ: tăng chính xác của chiêu khi ra đòn (buff ngắn)
+                        case "state_ignore_dodge":
+                            jueProcs.Add(new JueProc { Skill = id, On = "cast", P = new ProcLine { Id = "jue" + j.Id + ":acc", Chance = 1, Dur = 1.5, Self = true, Buff = new Buff { Good = true, Name = j.Name, AccP = v / 100.0 } } });
+                            continue;
+                        case "imme_damage_life": M().CoefAdd += v / DMG_REF; continue;
+                        case "state_attack_npc_add_spec": M().CoefK *= 1 + v / 100.0; continue;
+                        case "state_pierce_attack": juePierce = Math.Min(1, juePierce + v / 100.0); continue;
+                    }
+                    // Tăng công gắn vào chiêu: chiêu đánh thì nhân hệ số của chiêu (sát thương cơ bản), chiêu tăng sức thì thành buff khi ra chiêu
+                    if ((e.Magic == "state_p_attack_percent_add" || e.Magic == "state_m_attack_percent_add") && (!self || e.When == 8))
+                    {
+                        var sk = Skills.SKILL[id];
+                        if (sk != null && sk.Coef > 0) { M().CoefK *= 1 + v / 100.0; continue; }
+                        if (e.When == 8) { atkP += v / 100.0; continue; }
+                    }
+                    if (self && e.When == 8)
+                    {
+                        switch (e.Magic)
+                        {
+                            case "state_accuracy_percent_adjust": st.AccR *= 1 + v / 100.0; break;
+                            case "state_life_max_percent_add": st.HpMax *= 1 + v / 100.0; break;
+                            case "state_receive_half_damage": st.HalfDmg = Math.Min(0.5, st.HalfDmg + v / 100.0); break;
+                            default: if (e.Magic.EndsWith("_immune")) st.CcRes = Math.Min(Attrs.CAPS.CcRes, st.CcRes + v / 100.0); break;
+                        }
+                        continue;
+                    }
+                    if (!self && HITS.TryGetValue(e.Magic, out var kind))
+                    {
+                        double dur = JueSec(e, s, 2), val = kind switch
+                        {
+                            "defdown" => e.Magic.Contains("point") || e.Magic.EndsWith("ity_dec") ? Math.Min(0.5, v / DEF_REF) : v / 100.0,
+                            "mdefdown" => e.Magic.Contains("point") ? Math.Min(0.5, v / DEF_REF) : v / 100.0,
+                            "slow" => Math.Min(0.85, v / 100.0), "atkslow" => Math.Min(0.6, v / 100.0),
+                            "atkdown" => e.Magic.EndsWith("_dec") && !e.Magic.Contains("percent") ? Math.Min(0.5, v / DEF_REF) : v / 100.0,
+                            "poison" => v / DOT_REF, "push" => v * CELL_JX, "stun" or "root" => dur, _ => 0,
+                        };
+                        if (kind == "stun" && e.Magic == "state_vertigo_attack") { val = 1; rate = Math.Min(1, v / 100.0); id = null; }
+                        jueProcs.Add(new JueProc { Skill = id, On = "hit", P = new ProcLine { Kind = kind, Id = "jue" + j.Id + ":" + e.Magic, V = val, Chance = rate, Dur = dur } });
+                        continue;
+                    }
+                    if (self && SELF.Contains(e.Magic))
+                    {
+                        string on = e.When == 7 || e.When == 6 ? "hurt" : "cast";
+                        if (e.Magic == "imme_agggas_point") { jueProcs.Add(new JueProc { Skill = id, On = "cast", Qi = Math.Max(1, JueLow(e, s)), P = new ProcLine { Chance = rate } }); continue; }
+                        var bf = new Buff { Good = true, Name = j.Name };
+                        switch (e.Magic)
+                        {
+                            case "state_p_attack_percent_add": case "state_m_attack_percent_add": bf.AtkP = v / 100.0; break;
+                            case "state_physical_parmor_poi_add": bf.DefP = v / 100.0; break;
+                            case "state_magic_parmor_poi_add": bf.MdefP = v / 100.0; break;
+                            case "state_move_speed_percent_add": bf.Speed = v / 100.0; break;
+                            case "state_receive_half_damage": bf.HalfDmg = v / 100.0; break;
+                            case "state_ignore_defence": bf.Pen = v / 100.0; break;
+                            case "state_attack_speed_add": bf.Haste = v / 100.0; break;
+                        }
+                        double dur = JueSec(e, s, 5);
+                        jueProcs.Add(new JueProc { Skill = id, On = on, P = new ProcLine { Id = "jue" + j.Id + ":" + e.Magic, Chance = rate, Dur = dur, Self = true, Buff = bf } });
+                    }
+                }
+            }
+            if (atkP > 0) { st.Patk *= 1 + atkP; st.Matk *= 1 + atkP; }
+        }
+
+        /// <summary>Số liệu chiêu của người chơi ở cấp đang học, đã chỉnh theo yếu quyết (bản sao; không có yếu quyết thì như Skills.At)</summary>
+        public SkillDef SkillAt(string id)
+        {
+            var sd = Skills.At(Skills.SKILL[id], SkillLv(id));
+            return jueMods.TryGetValue(id, out var m) ? JueApply(sd, m) : sd;
+        }
+
+        static SkillDef JueApply(SkillDef s0, JueMod m)
+        {
+            var s = s0.CloneDef();
+            if (m.CdSub > 0 && s.Cd > 0) s.Cd = Math.Max(Math.Min(s.Cd, 0.5), s.Cd - m.CdSub);
+            s.Cast *= m.CastK; s.Radius += m.RadiusAdd; s.Range *= m.RangeK; s.Mp *= m.MpK;
+            s.Coef = s.Coef * m.CoefK + (s.Coef > 0 ? m.CoefAdd : 0);
+            if (m.DurK != 1)
+            {
+                if (s.Buff != null) { s.Buff = s.Buff.Clone(); s.Buff.Dur *= m.DurK; }
+                if (s.Debuff != null) { s.Debuff = s.Debuff.Clone(); s.Debuff.Dur *= m.DurK; }
+                if (s.Ticks.HasValue) s.Ticks = Math.Max(1, Math.Round(s.Ticks.Value * m.DurK));
+            }
+            if (m.ChanceAdd > 0 && s.Debuff?.Chance != null) { s.Debuff = s.Debuff.Clone(); s.Debuff.Chance = Math.Min(1, s.Debuff.Chance.Value + m.ChanceAdd); }
+            return s;
+        }
+
+        /// <summary>
+        /// Tóm tắt các chỉnh số liệu của yếu quyết đang khảm lên chiêu id (bảng Võ công): hồi chiêu, tốc độ thi triển, phạm vi, tầm,
+        /// thời gian, nội lực, hệ số; null khi chiêu không có chỉnh nào
+        /// </summary>
+        public string JueNote(string id)
+        {
+            if (!jueMods.TryGetValue(id, out var m)) return null;
+            var parts = new List<string>();
+            string N(double x) => x.ToString("0.#").Replace('.', ',');
+            if (m.CdSub > 0) parts.Add("hồi chiêu −" + N(m.CdSub) + " giây");
+            if (m.CastK < 1) parts.Add("thi triển nhanh hơn " + N((1 / m.CastK - 1) * 100) + "%");
+            if (m.RadiusAdd > 0) parts.Add("phạm vi +" + N(m.RadiusAdd) + " ô");
+            if (m.RangeK > 1) parts.Add("tầm +" + N((m.RangeK - 1) * 100) + "%");
+            if (m.DurK != 1) parts.Add("thời gian " + (m.DurK > 1 ? "+" : "−") + N(Math.Abs(m.DurK - 1) * 100) + "%");
+            if (m.MpK < 1) parts.Add("nội lực −" + N((1 - m.MpK) * 100) + "%");
+            if (m.CoefK != 1 || m.CoefAdd > 0) parts.Add("sát thương +" + N(((m.CoefK - 1) + m.CoefAdd) * 100) + "%");
+            if (m.ChanceAdd > 0) parts.Add("xác suất hiệu ứng phụ +" + N(m.ChanceAdd * 100) + "%");
+            foreach (var jp in jueProcs) if (jp.Skill == id && jp.On == "hit") { parts.Add("đánh trúng kèm hiệu ứng"); break; }
+            return parts.Count == 0 ? null : string.Join(", ", parts);
+        }
+
+        /// <summary>Ra chiêu id: hiệu ứng "cast" của yếu quyết (buff bản thân, hồi ô tụ khí) gieo theo xác suất bằng attrRng</summary>
+        void JueCast(string id)
+        {
+            for (int i = 0; i < jueProcs.Count; i++)
+            {
+                var jp = jueProcs[i]; if (jp.On != "cast" || (jp.Skill != null && jp.Skill != id) || !attrRng.Chance(jp.P.Chance)) continue;
+                if (jp.Qi > 0) { AddQi(jp.Qi); continue; }
+                ApplyProc(jp.P, Player, null);
+            }
+        }
+
+        /// <summary>Chiêu sd của người chơi đánh trúng quái foe (on "hit"), hoặc quái foe đánh trúng người chơi (on "hurt")</summary>
+        void JueHit(Actor foe, string t, string on, string skill)
+        {
+            for (int i = 0; i < jueProcs.Count; i++)
+            {
+                var jp = jueProcs[i]; if (foe.Hp <= 0 || Player.Hp <= 0) return;
+                if (jp.On != on || (on == "hit" && jp.Skill != null && jp.Skill != skill) || jp.Qi > 0 || !attrRng.Chance(jp.P.Chance)) continue;
+                ApplyProc(jp.P, foe, t);
+            }
+        }
+
+        /// <summary>Đòn bắn có xuyên thấu nhờ yếu quyết không (gieo attrRng chỉ khi có xác suất)</summary>
+        bool JuePierce() => juePierce > 0 && attrRng.Chance(juePierce);
+    }
+}

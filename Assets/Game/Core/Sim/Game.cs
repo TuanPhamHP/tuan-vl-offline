@@ -405,7 +405,7 @@ namespace LacKiem.Sim
                     }
                     else if (r == "far")
                     {
-                        double x0 = p.X, y0 = p.Y; Chase(p, t.X, t.Y, CastRange(Skills.At(Skills.SKILL[o.Skill], SkillLv(o.Skill))) * 0.85, dt);
+                        double x0 = p.X, y0 = p.Y; Chase(p, t.X, t.Y, CastRange(SkillAt(o.Skill)) * 0.85, dt);
                         // cast đòi tầm nhìn chặt hơn chase: mục tiêu đứng sát mép ô chặn thì chase coi là đã thấy mà cast thì không, hai bên
                         // đứng yên mãi (Đường Môn từng đứng 7 phút ở Huyết Liên Đàn; Nga Mi kẹt ở Cô đảo, Thánh Chiến kẹt khi bước về giữa ô rồi
                         // chase lại kéo ra chỗ cũ). Không nhúc nhích thì bước tới tâm ô của mình hoặc ô trống kề bên: ưu tiên chỗ nhìn thẳng

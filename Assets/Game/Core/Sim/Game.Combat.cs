@@ -35,7 +35,7 @@ namespace LacKiem.Sim
         public string Cast(string id, Actor t = null)
         {
             var p = Player; if (p.State == "cast" || p.State == "dead" || Channel != null) return "busy";
-            var r = CanCast(id); if (r != "ok") return r; var sd = Skills.At(Skills.SKILL[id], SkillLv(id));
+            var r = CanCast(id); if (r != "ok") return r; var sd = SkillAt(id);
             bool needT = !Skills.SelfCast(sd);
             if (needT && t == null) return "far";
             if (t == null && sd.Kind == "bolt")
@@ -82,6 +82,7 @@ namespace LacKiem.Sim
             if (Tr(sd.Chain)) ChainStart(sd.Chain.Value, p.CastDur);
             pend = new Pending { Sd = Skills.SKILL[id], Target = target, X = x, Y = y, Fired = false };
             if (Tr(sd.Debuff?.Chance)) pend.Proc = procRng.Chance(sd.Debuff.Chance.Value);
+            if (jueProcs.Count > 0) JueCast(id);
             if (sd.Rush)
             {
                 // Xung kích: lao ngay từ đầu đòn, tới mốc Impact thì hết quãng. Có mục tiêu thì dừng cách nó 1 ô; nhắm hướng (CastAt)
@@ -102,7 +103,7 @@ namespace LacKiem.Sim
         public string CastAt(string id, double x, double y)
         {
             var p = Player; if (p.State == "cast" || p.State == "dead" || Channel != null) return "busy";
-            var r = CanCast(id); if (r != "ok") return r; var sd = Skills.At(Skills.SKILL[id], SkillLv(id));
+            var r = CanCast(id); if (r != "ok") return r; var sd = SkillAt(id);
             if (sd.Trap) return TrapAt(id, sd, x, y);
             if (Skills.SelfCast(sd)) return Cast(id);
             double dx = x - p.X, dy = y - p.Y, d = JsMath.Hypot(dx, dy);
@@ -131,7 +132,7 @@ namespace LacKiem.Sim
         string TrapNow(string id, double x, double y)
         {
             var p = Player; if (p.State == "cast" || p.State == "dead" || Channel != null) return "busy";
-            var r = CanCast(id); if (r != "ok") return r; var sd = Skills.At(Skills.SKILL[id], SkillLv(id));
+            var r = CanCast(id); if (r != "ok") return r; var sd = SkillAt(id);
             if (Dist(p.X, p.Y, x, y) > 1e-6) p.Dir = JsMath.Atan2(y - p.Y, x - p.X);
             HorseFor(sd);
             Begin(id, sd, 0, x, y); pend.Aim = true; return "ok";
@@ -143,7 +144,7 @@ namespace LacKiem.Sim
         bool TrapStep(Actor p)
         {
             var q = trapGo; var s0 = Skills.SKILL[q.Id]; if (s0 == null) { trapGo = null; return false; }
-            var sd = Skills.At(s0, SkillLv(q.Id));
+            var sd = SkillAt(q.Id);
             if (Dist(p.X, p.Y, q.X, q.Y) <= Skills.TrapReach(sd))
             {
                 trapGo = null; p.Path = new List<Pt>();
@@ -199,7 +200,7 @@ namespace LacKiem.Sim
             for (int i = 0; i < n; i++)
             {
                 double a = b + (n > 1 ? (i / (n - 1) - 0.5) * (sd.Spread ?? 0) : 0), v = 13;
-                Projs.Add(new Projectile { Id = nid++, X = p.X, Y = p.Y, Vx = JsMath.Cos(a) * v, Vy = JsMath.Sin(a) * v, Left = fly, Owner = p.Id, Skill = sd, Coef = co, Pierce = sd.Pierce == true, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = sd.Radius * Skills.PROJ_HIT_K, Delay = (sd.Gap ?? 0) * i, Push = sd.Push.HasValue && i == (int)n - 1 ? sd.Push.Value : 0 });
+                Projs.Add(new Projectile { Id = nid++, X = p.X, Y = p.Y, Vx = JsMath.Cos(a) * v, Vy = JsMath.Sin(a) * v, Left = fly, Owner = p.Id, Skill = sd, Coef = co, Pierce = sd.Pierce == true || JuePierce(), Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = sd.Radius * Skills.PROJ_HIT_K, Delay = (sd.Gap ?? 0) * i, Push = sd.Push.HasValue && i == (int)n - 1 ? sd.Push.Value : 0 });
             }
             // Dải lửa quét cuối: rộng gấp đôi, xuyên thấu, đi sau luồng cuối cùng
             if (sd.Finish.HasValue)
@@ -209,7 +210,7 @@ namespace LacKiem.Sim
         void Resolve(Pending q)
         {
             // Chiêu kiểu mới: số liệu đúng cấp lấy sẵn từ Skills.At, nên các hệ số "theo tầng" của chiêu cũ (lk) bằng 1
-            var p = Player; double lv = SkillLv(q.Sd.Id); bool nw = Skills.IsNew(q.Sd); var sd = Skills.At(q.Sd, lv);
+            var p = Player; double lv = SkillLv(q.Sd.Id); bool nw = Skills.IsNew(q.Sd); var sd = SkillAt(q.Sd.Id);
             double co = (nw ? sd.Coef + AttrBonus(p, sd.AttrK) : Skills.SkillCoef(sd, lv)) * q.K * (1 + ChainDmg(sd)); var t = MobAlive(q.Target);
             double lk(double k) => nw ? 1 : 1 + k * (lv - 1);
             double tx = t?.X ?? q.X, ty = t?.Y ?? q.Y;
@@ -503,6 +504,12 @@ namespace LacKiem.Sim
                 if (src == Player && dst.Kind == "mob") GearProcs(dst, t, "hit");
                 else if (dst == Player && src.Kind == "mob") GearProcs(src, t, "hurt");
             }
+            // Hiệu ứng của yếu quyết đang khảm: chiêu đó đánh trúng quái, hoặc bị quái đánh trúng
+            if (jueProcs.Count > 0 && !pvp)
+            {
+                if (src == Player && dst.Kind == "mob") JueHit(dst, t, "hit", sd?.Id);
+                else if (dst == Player && src.Kind == "mob") JueHit(src, t, "hurt", null);
+            }
         }
         /** Mòn đồ: mất 1 độ bền với xác suất p; về 0 thì món đồ mất tác dụng */
         void Wear(string slot, double p)
@@ -629,6 +636,8 @@ namespace LacKiem.Sim
             var p = Player; double k = p.Hp / p.St.HpMax; var st = Chars.CalcStats(C); bool up = st.HpMax > p.St.HpMax; p.St = st; p.Lvl = C.Lvl;
             p.Hp = p.State == "dead" ? 0 : Math.Min(st.HpMax, up ? Math.Max(p.Hp, st.HpMax * k) : p.Hp); p.Mp = Math.Min(p.Mp, st.MpMax); Rev++;
             BuildProcs();
+            // Yếu quyết đang khảm (đợt MT2): chỉnh số liệu chiêu, hiệu ứng kích, chỉ số thường trực
+            BuildJue();
         }
 
         /* ---------------- Dòng đồ kích hoạt khi đánh trúng (đợt 7c) ---------------- */
@@ -664,28 +673,39 @@ namespace LacKiem.Sim
             {
                 var pr = procs[i]; if (foe.Hp <= 0 || Player.Hp <= 0) return;
                 if ((pr.On ?? "hit") != on || !attrRng.Chance(pr.Chance)) continue;
-                var dst = pr.Self ? Player : foe; bool bossy = dst.Def?.Boss == true;
-                if (pr.Buff != null)
-                {
-                    var nb = pr.Buff.Clone(); nb.Id = "proc:" + pr.Id; nb.T = pr.Dur; nb.Dur = pr.Dur; nb.Src = Player.Id;
-                    if (bossy) { nb.Stun = false; nb.Root = false; if (Tr(nb.Slow)) nb.Slow *= 0.4; }
-                    AddBuff(dst, nb); continue;
-                }
-                if (bossy && (pr.Kind == "stun" || pr.Kind == "root")) continue;
-                var b = new Buff { Id = "gear:" + pr.Id, T = pr.Dur, Dur = pr.Dur, Src = Player.Id, Good = false };
-                switch (pr.Kind)
-                {
-                    case "poison": b.Name = "Độc sát"; b.Dps = Atk(Player, t) * pr.V; b.Tick = 0.5; b.Color = "#7ad35a"; break;
-                    case "slow": b.Name = "Chậm"; b.Slow = bossy ? pr.V * 0.4 : pr.V; break;
-                    case "atkslow": b.Name = "Chậm đòn"; b.AtkSlow = bossy ? pr.V * 0.4 : pr.V; break;
-                    case "stun": b.Name = "Choáng"; b.Stun = true; b.T = b.Dur = pr.V; break;
-                    case "root": b.Name = "Định thân"; b.Root = true; b.T = b.Dur = pr.V; break;
-                    case "defdown": b.Name = "Giảm phòng thủ"; b.DefP = -pr.V; break;
-                    case "atkdown": b.Name = "Giảm sức chiến đấu"; b.AtkP = -pr.V; break;
-                    default: continue;
-                }
-                AddBuff(dst, b);
+                ApplyProc(pr, foe, t);
             }
+        }
+        /// <summary>
+        /// Gắn một hiệu ứng kích hoạt (dòng đồ, chiêu khai báo Procs, yếu quyết) lên đối phương foe hoặc lên bản thân (Self). Buff mẫu thì
+        /// gắn bản sao; không thì dựng theo kiểu: độc sát, làm chậm, chậm đòn, choáng, định thân, giảm phòng thủ (giảm nội phòng), giảm công,
+        /// đẩy lùi. Boss miễn choáng, định thân, đẩy lùi; làm chậm còn 40%
+        /// </summary>
+        void ApplyProc(ProcLine pr, Actor foe, string t)
+        {
+            var dst = pr.Self ? Player : foe; bool bossy = dst.Def?.Boss == true;
+            if (pr.Buff != null)
+            {
+                var nb = pr.Buff.Clone(); nb.Id = "proc:" + pr.Id; nb.T = pr.Dur; nb.Dur = pr.Dur; nb.Src = Player.Id;
+                if (bossy) { nb.Stun = false; nb.Root = false; if (Tr(nb.Slow)) nb.Slow *= 0.4; }
+                AddBuff(dst, nb); return;
+            }
+            if (bossy && (pr.Kind == "stun" || pr.Kind == "root" || pr.Kind == "push")) return;
+            if (pr.Kind == "push") { Knock(dst, dst.X - Player.X, dst.Y - Player.Y, pr.V); return; }
+            var b = new Buff { Id = "gear:" + pr.Id, T = pr.Dur, Dur = pr.Dur, Src = Player.Id, Good = false };
+            switch (pr.Kind)
+            {
+                case "poison": b.Name = "Độc sát"; b.Dps = Atk(Player, t ?? "ngoai") * pr.V; b.Tick = 0.5; b.Color = "#7ad35a"; break;
+                case "slow": b.Name = "Chậm"; b.Slow = bossy ? pr.V * 0.4 : pr.V; break;
+                case "atkslow": b.Name = "Chậm đòn"; b.AtkSlow = bossy ? pr.V * 0.4 : pr.V; break;
+                case "stun": b.Name = "Choáng"; b.Stun = true; b.T = b.Dur = pr.V; break;
+                case "root": b.Name = "Định thân"; b.Root = true; b.T = b.Dur = pr.V; break;
+                case "defdown": b.Name = "Giảm phòng thủ"; b.DefP = -pr.V; break;
+                case "mdefdown": b.Name = "Giảm nội phòng"; b.MdefP = -pr.V; break;
+                case "atkdown": b.Name = "Giảm sức chiến đấu"; b.AtkP = -pr.V; break;
+                default: return;
+            }
+            AddBuff(dst, b);
         }
 
         void TickDrops(double dt)

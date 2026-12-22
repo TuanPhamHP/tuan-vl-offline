@@ -112,7 +112,9 @@ namespace LacKiem.Runtime.UI
                     {
                         double s = b.S[Math.Max(0, Math.Min(3, j.Type - 1))];
                         col.Add(Lbl(Jx2Books.JueText(j, s), 12, "#d8cfbe"));
-                        col.Add(UiB.Note($"Theo dòng {Jx2Books.LINE[Math.Max(0, Math.Min(3, j.Type - 1))]} {F(s)}%. Tác dụng áp vào chiêu ở bản sau.", 11));
+                        var (live, all) = Game.JueCover(j);
+                        string cov = live == all ? "Đang có tác dụng." : live == 0 ? "Chưa có tác dụng trong bản này." : $"Có tác dụng {live}/{all} hiệu ứng, phần còn lại chưa có trong bản này.";
+                        col.Add(UiB.Note($"Theo dòng {Jx2Books.LINE[Math.Max(0, Math.Min(3, j.Type - 1))]} {F(s)}%. {cov}", 11, live == all ? UiB.Good : UiB.Dim));
                     }
                     var btns = Row(true); btns.style.marginTop = 2; col.Add(btns);
                     int page = i;

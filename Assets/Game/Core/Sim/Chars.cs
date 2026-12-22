@@ -203,6 +203,8 @@ namespace LacKiem.Sim
             public double ResKim, ResMoc, ResThuy, ResHoa, ResTho;
             // Đợt 7b: phản đòn, bỏ qua phòng ngự, giảm nửa sát thương, giảm tiêu hao nội lực, chuyển sát thương thành nội lực (phần); giết địch hồi (điểm)
             public double Thorns, Pen, HalfDmg, ManaCost, ManaLeech, KillHp, KillMp;
+            // Hỗ trợ mật tịch (điểm cộng vào dòng hỗ trợ, đợt MT2)
+            public double BookAdd;
             public double ResOf(string e) => Res + (e == "kim" ? ResKim : e == "moc" ? ResMoc : e == "thuy" ? ResThuy : e == "hoa" ? ResHoa : e == "tho" ? ResTho : 0);
             public void Add(string k, double v)
             {
@@ -254,6 +256,7 @@ namespace LacKiem.Sim
                     case "accP": AccP += v; break;
                     case "dodgeP": DodgeP += v; break;
                     case "npcP": NpcP += v; break;
+                    case "bookAdd": BookAdd += v; break;
                     // Khóa lạ: bản web cộng vào p[k] = NaN rồi không ai đọc; bỏ qua
                 }
             }
@@ -361,7 +364,7 @@ namespace LacKiem.Sim
                 Dr = 0, DotP = dotP, XpP = p.XpP, GoldP = p.GoldP,
                 // Trần riêng của từng dòng (Attrs.CAPS chưa có các chỉ số này)
                 Thorns = Math.Min(0.5, p.Thorns), Pen = Math.Min(0.6, p.Pen), HalfDmg = Math.Min(0.5, p.HalfDmg), ManaCost = Math.Min(0.5, p.ManaCost),
-                ManaLeech = Math.Min(0.2, p.ManaLeech), KillHp = p.KillHp, KillMp = p.KillMp, NpcP = p.NpcP, Pts = Array.ConvertAll(a, x => double.IsNaN(x) ? 0 : x),
+                ManaLeech = Math.Min(0.2, p.ManaLeech), KillHp = p.KillHp, KillMp = p.KillMp, NpcP = p.NpcP, BookAdd = p.BookAdd, Pts = Array.ConvertAll(a, x => double.IsNaN(x) ? 0 : x),
             };
         }
 

@@ -189,6 +189,8 @@ namespace LacKiem.Data
             ["state_physic_damage_rebound"] = ("thorns", 1), ["state_ignore_defence"] = ("pen", 1), ["state_receive_half_damage"] = ("halfDmg", 1),
             ["state_mana_cost_reduce"] = ("manaCost", 1), ["state_damage_to_mana"] = ("manaLeech", 1),
             ["state_add_life_immd"] = ("killHp", 1), ["state_add_neili_immd"] = ("killMp", 1),
+            // Mật Tịch (đợt MT2): cộng điểm vào dòng hỗ trợ của cuốn đang mang
+            ["state_add_book_attribute_value"] = ("bookAdd", 1),
         };
         /// <summary>
         /// Dòng kích hoạt khi đánh trúng, tác dụng lên địch (điều kiện 5, đợt 7c) sang kiểu hiệu ứng (Game.GearProcs): độc sát theo phần công
@@ -260,6 +262,8 @@ namespace LacKiem.Data
             ["halfDmg"] = D("Xác suất giảm nửa thọ thương", true, l => 0.03 + l * 0.0008), ["manaCost"] = D("Giảm tiêu hao nội lực", true, l => 0.03 + l * 0.001),
             ["manaLeech"] = D("Chuyển hóa sát thương thành nội lực", true, l => 0.01 + l * 0.0003),
             ["killHp"] = D("Giết chết kẻ địch, hồi sinh lực", false, l => 5 + l * 1.5), ["killMp"] = D("Giết chết kẻ địch, hồi nội lực", false, l => 2 + l * 0.6),
+            // Hỗ trợ mật tịch: điểm phần trăm cộng thẳng vào dòng hỗ trợ (JX2 10 tới 80), trần theo cấp dòng
+            ["bookAdd"] = D("Hỗ trợ mật tịch", false, l => 10 + l * 10),
             // Đợt 7c, dòng kích hoạt khi đánh trúng: độc sát là phần công mỗi giây; làm chậm là phần (theo bảng gốc, trần 60%); choáng, định thân là
             // số giây (theo bảng gốc); giảm phòng thủ, giảm công là phần
             ["proc_poison"] = D("Kèm theo độc sát", true, l => 0.04 + l * 0.001), ["proc_slow"] = D("Làm chậm", true, l => 0.5),

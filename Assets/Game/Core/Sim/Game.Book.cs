@@ -37,11 +37,11 @@ namespace LacKiem.Sim
         public bool BookEquip(double uid)
         {
             var b = BookById(uid); if (BookWhy(b) != null) return false;
-            StopMeditate(null); C.BookOn = b.Id;
+            StopMeditate(null); C.BookOn = b.Id; Refresh();
             Log("Đã mang " + Jx2Books.Book(b.N).Name + " vào ô Mật tịch.", "good"); Rev++; return true;
         }
         /// <summary>Cất cuốn đang mang về hành trang</summary>
-        public void BookOff() { if (!(C.BookOn > 0)) return; StopMeditate(null); C.BookOn = 0; Rev++; }
+        public void BookOff() { if (!(C.BookOn > 0)) return; StopMeditate(null); C.BookOn = 0; Refresh(); Rev++; }
 
         /* ---------------- Tu vi ---------------- */
 
@@ -113,7 +113,7 @@ namespace LacKiem.Sim
                 c.TuVi -= 1; b.Pts += 1;
                 if (b.Pts >= need)
                 {
-                    b.Pts = 0; var (page, thanh) = Jx2Books.LevelUp(b, bookRng, c.LuyenKy);
+                    b.Pts = 0; var (page, thanh) = Jx2Books.LevelUp(b, bookRng, c.LuyenKy); Refresh();
                     Log(d.Name + " lên cấp " + Js.Num(b.Lvl) + (page ? ", thêm một trang phụ lục" : "") + (thanh ? ", lĩnh hội lên " + Js.Num(b.Thanh) + " thành" : "") + ".", page || thanh ? "good" : "info");
                     if (b.Lvl >= Jx2Books.MAX_LV) StopMeditate(d.Name + " đã luyện tới cấp tối đa.");
                 }
@@ -155,7 +155,7 @@ namespace LacKiem.Sim
             if (JueWhy(id) != null) return false;
             var m = C.Mats; string k = Jx2Books.JueKey(id), lk = Shops.LOCK + k;
             if (m[lk] >= 1) m[lk] = m[lk] - 1; else m[k] = m[k] - 1;
-            var b = BookWorn; b.Jue.Add(id);
+            var b = BookWorn; b.Jue.Add(id); Refresh();
             Log("Đã ép " + Jx2Books.Jue(id).Name + " vào phụ lục của " + Jx2Books.Book(b.N).Name + ".", "good"); Rev++; return true;
         }
 
@@ -177,7 +177,7 @@ namespace LacKiem.Sim
             if (JueRemoveWhy(page, keep) != null) return false;
             var m = C.Mats; string tool = keep ? Jx2Books.K_NU_OA : Jx2Books.K_VO_NGAN, lk = Shops.MatKey(tool, true), fk = Shops.MatKey(tool, false);
             if (m[lk] >= 1) m[lk] = m[lk] - 1; else m[fk] = m[fk] - 1;
-            var b = BookWorn; double id = b.Jue[page]; b.Jue.RemoveAt(page);
+            var b = BookWorn; double id = b.Jue[page]; b.Jue.RemoveAt(page); Refresh();
             var j = Jx2Books.Jue(id); string name = j?.Name ?? "yếu quyết";
             if (keep) { string k = Jx2Books.JueKey(id); m[k] = m[k] + 1; Log("Đã tháo " + name + " về hành trang.", "good"); }
             else Log("Đã xóa " + name + " khỏi phụ lục.", "info");
@@ -221,7 +221,7 @@ namespace LacKiem.Sim
             int n = 0; foreach (var j in Jx2Books.JUES) if (j.Branch == C.Branch && j.Cls == "pho" && n < 3) { GainJue(j.Id, 1, false); n++; }
             foreach (var j in Jx2Books.JUES) if (j.Branch == C.Branch && j.Cls == "pho") { JueInsert(j.Id); break; }
             C.TuVi = 12000; C.Mats[Jx2Books.K_TU_CHAN] = 3; C.Mats[Jx2Books.K_SAM_DAI] = 1; C.Mats[Jx2Books.K_NU_OA] = 1; C.SamTieu = 5400;
-            Rev++;
+            Refresh(); Rev++;
         }
 
         /* ---------------- Đại sự kiện sư môn: nguồn sách sư môn sơ cấp ---------------- */

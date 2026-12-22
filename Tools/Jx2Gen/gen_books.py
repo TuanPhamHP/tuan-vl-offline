@@ -68,11 +68,39 @@ for r in tsv(os.path.join(CAT, 'rules/mat_tich.tsv')):
                   r['ngoai_cong_cot9'], r['noi_cong_cot11'], r['ho_tro_cong_cot13'], r['ho_tro_phong_cot15'],
                   r['phu_luc_cot16'], r['phu_luc_cot17'], r['pham_chat_cot25'], skills or '-', ic, bg, ','.join(str(x) for x in pts), skname])
 
+# Chiêu game sinh từ JX2 (Core/Data/SkillsJx2.cs, id "jx<số>") và tên chiêu JX2 theo hệ phái (catalog/rules/skills/<route>.json):
+# hiệu ứng yếu quyết gắn vào chiêu con (đạn, nhịp phụ như "Vô Ngã Tâm Pháp (chiêu)", "Truy Tâm Tiễn (Tử)") mà game gộp vào chiêu cha
+# thì ghi id chiêu cha vào cột chiêu gốc, để lõi áp hiệu ứng lên đúng chiêu của game
+GAME = set(re.findall(r'new SkillDef \{ Id = "jx(\d+)"', open(os.path.join(HERE, '..', '..', 'Assets/Game/Core/Data/SkillsJx2.cs'), encoding='utf-8').read()))
+SKNAME, ROUTE_SK = {}, {}
+for f in os.listdir(os.path.join(CAT, 'rules/skills')):
+    if not re.match(r'^\d+\.json$', f): continue
+    import json
+    d = json.load(open(os.path.join(CAT, 'rules/skills', f), encoding='utf-8'))
+    ss = d['skills']; ss = ss.values() if isinstance(ss, dict) else ss
+    for x in ss:
+        SKNAME[str(x['id'])] = x.get('name') or ''
+        ROUTE_SK.setdefault(int(d['route']), []).append(str(x['id']))
+def stem(n):
+    return re.sub(r'\s*\((chiêu|chiêu thức|bị động|tử|nhị tử|nhỏ)[^)]*\)\s*$', '', n or '', flags=re.I).strip().lower()
+def parent(route, sid):
+    """Id chiêu cha có trong game của chiêu con sid (cùng tên gốc, cùng hệ phái); '' khi không tìm được"""
+    n = stem(SKNAME.get(sid))
+    if not n: return ''
+    for i in ROUTE_SK.get(route, []):
+        if i in GAME and stem(SKNAME.get(i)) == n and i != sid: return i
+    return ''
+fx_n = fx_ok = 0
+
 CLS = {'Cổ điển phổ thông': 'pho', 'Cổ điển hiếm': 'hiem', 'Hệ phái mới': 'moi', 'Âm Thế cấp thấp': 'at1', 'Âm Thế cấp trung': 'at2',
        'Âm Thế cấp cao': 'at3'}
 fx = {}
 for e in tsv(os.path.join(CAT, 'rules/yeu_quyet_hieu_ung.tsv')):
-    fx.setdefault(e['id'], []).append('|'.join(clean(x) for x in [e['chieu_id'], e['chieu_goc_id'], e['magic'], e['doi_tuong'], e['tri_so'],
+    src = e['chieu_goc_id']; fx_n += 1
+    if e['chieu_id'] not in GAME and src not in GAME:
+        src = parent(int(e['route'] or 0), e['chieu_id']) or src
+    if e['chieu_id'] in GAME or src in GAME: fx_ok += 1
+    fx.setdefault(e['id'], []).append('|'.join(clean(x) for x in [e['chieu_id'], src, e['magic'], e['doi_tuong'], e['tri_so'],
         e['tri_so_fixup'], e['ti_le'], e['ti_le_fixup'], e['thoi_gian_khung'], e['thoi_gian_fixup'], e['luc_kich_hoat'], e['dieu_kien']]))
 jues = []
 for r in tsv(os.path.join(CAT, 'rules/yeu_quyet.tsv')):
@@ -98,6 +126,7 @@ with open(os.path.join(OUT, 'jue.tsv'), 'w', encoding='utf-8') as fh:
              ' (fx: chiêu|chiêu gốc|thuộc tính|đối tượng|trị số|cờ|tỉ lệ|cờ|khung|cờ|lúc kích|điều kiện; cách nhau bằng ;)\n')
     for j in jues: fh.write('\t'.join(str(x) for x in j) + '\n')
 sa = atlas(small, ICON, COLS, 'mt-icons.png'); ba = atlas(big, BIG, BIG_COLS, 'mt-big.png')
+print('hiệu ứng gắn được vào chiêu game: %d / %d' % (fx_ok, fx_n))
 print('sách %d (thiếu bảng điểm: %s), yếu quyết %d, icon nhỏ %d (%dx%d, %.0f KB), bìa lớn %d (%dx%d, %.0f KB)' % (
     len(books), ','.join(miss_pts) or 'không', len(jues), len(small), sa[0], sa[1], os.path.getsize(os.path.join(OUT, 'mt-icons.png')) / 1e3,
     len(big), ba[0], ba[1], os.path.getsize(os.path.join(OUT, 'mt-big.png')) / 1e3))

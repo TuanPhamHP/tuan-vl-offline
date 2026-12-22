@@ -164,6 +164,39 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void HieuUngYeuQuyetApVaoChieu()
+        {
+            // Độ phủ: số hiệu ứng có cơ chế trong lõi trên tổng số
+            int live = 0, all = 0, full = 0;
+            foreach (var j in Jx2Books.JUES) { var (l, n) = Game.JueCover(j); live += l; all += n; if (l == n && n > 0) full++; }
+            TestContext.WriteLine($"Hiệu ứng có tác dụng: {live}/{all}; yếu quyết đủ tác dụng: {full}/{Jx2Books.JUES.Count}");
+            Assert.Greater(live, all * 0.6);
+
+            var g = Test("vodang", "daogia"); var c = g.C;
+            var b = g.GainBook(17); g.BookEquip(b.Id); b.Pg = 4; for (int i = 0; i < 4; i++) b.S[i] = 50;
+            var cd0 = Skills.At(Skills.SKILL["jx133"], g.SkillLv("jx133")).Cd; var cast0 = Skills.At(Skills.SKILL["jx127"], g.SkillLv("jx127")).Cast;
+            var co0 = Skills.At(Skills.SKILL["jx139"], g.SkillLv("jx139")).Coef;
+            foreach (var id in new double[] { 96, 90, 91, 102 }) { g.GainJue(id); Assert.IsTrue(g.JueInsert(id), g.JueWhy(id)); }
+            // Thái Thanh Kiếm quyết: rút ngắn giãn cách 90 khung × 50% = 45 khung = 2,5 giây
+            Assert.AreEqual(Math.Max(Math.Min(cd0, 0.5), cd0 - 2.5), g.SkillAt("jx133").Cd, 1e-9);
+            // Lưu Quang Kiếm quyết: tốc độ thi triển +25% × 50% = 12%
+            Assert.AreEqual(cast0 / 1.12, g.SkillAt("jx127").Cast, 1e-9);
+            // Chính Lưỡng kiếm quyết: hỗ trợ công kích 500 × 50% = 250 điểm, quy ra 250 / DMG_REF hệ số
+            Assert.AreEqual(co0 + 250 / Game.DMG_REF, g.SkillAt("jx139").Coef, 1e-9);
+            Assert.AreEqual(Skills.At(Skills.SKILL["jx126"], g.SkillLv("jx126")).Cd, g.SkillAt("jx126").Cd, "chiêu không có yếu quyết giữ nguyên");
+            // Vị Ương Kiếm quyết: đánh trúng thì địch chậm 40% × 50% = 20% trong 2 giây
+            var m = g.Mobs.Find(x => x.Def.Id == "honhan"); g.Player.X = m.X - 1; g.Player.Y = m.Y; m.Buffs.Clear();
+            g.Attack(m.Id, "jx128", false);
+            for (int i = 0; i < 80 && !m.Buffs.Exists(x => x.Id.Contains("jue91")); i++) { g.Tick(DT); g.Events.Clear(); }
+            var sl = m.Buffs.Find(x => x.Id.Contains("jue91")); Assert.IsNotNull(sl, "Vị Ương Kiếm Pháp trúng phải làm chậm");
+            Assert.AreEqual(0.2, sl.Slow.Value, 1e-9); Assert.AreEqual(2, sl.Dur, 1e-9);
+            // Dòng đồ Hỗ trợ mật tịch cộng vào dòng hỗ trợ
+            Assert.AreEqual(50 + g.Player.St.BookAdd, g.JueS(2), 1e-9);
+            // Cất sách thì mất hết tác dụng
+            g.BookOff(); Assert.AreEqual(cd0, g.SkillAt("jx133").Cd, 1e-9);
+        }
+
+        [Test]
         public void SaveBan20VaDoiDoCu()
         {
             var g = Test("vodang", "daogia"); g.EndTest();
