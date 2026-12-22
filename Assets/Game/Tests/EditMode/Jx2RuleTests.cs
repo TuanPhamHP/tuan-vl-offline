@@ -216,5 +216,15 @@ namespace LacKiem.Tests
             g = Test("thuyyen", "jx30"); var p = g.Player; p.Hp = p.St.HpMax * 0.5;
             g.Use("jx1223"); Idle(g); Assert.GreaterOrEqual(p.Hp, p.St.HpMax * 0.69); Assert.Less(p.Hp, p.St.HpMax * 0.8);
         }
+
+        [Test]
+        public void PhanDonVaBoQuaPhongNguTuDuLieuJx2()
+        {
+            // Dòng phản đòn của JX2 thành Buff.Thorns (trước xấp xỉ bằng giảm 10% sát thương); Thiếu Âm Quyết bỏ qua phòng ngự lúc ra đòn
+            Assert.AreEqual(0.1, Skills.SKILL["jx26"].Buff.Thorns ?? 0, 1e-9, "Kim Chung Tráo phản đòn 10%");
+            var lh = Skills.SKILL["jx40"];
+            Assert.AreEqual(0.05, Skills.At(lh, 1).Buff.Thorns ?? 0, 1e-9); Assert.AreEqual(0.1, Skills.At(lh, Skills.MaxLv(lh)).Buff.Thorns ?? 0, 1e-9, "La Hán Trận phản đòn 5% → 10% theo cấp");
+            Assert.Greater(Skills.SKILL["jx154"].Buff.Pen ?? 0, 0.5, "Thiếu Âm Quyết bỏ qua phòng ngự");
+        }
     }
 }

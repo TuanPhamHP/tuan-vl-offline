@@ -64,6 +64,12 @@ namespace LacKiem.Core
         /// <summary>May Mắn: lên tầng chiêu, rơi đồ, rơi tiền, rơi linh thạch, phẩm chất đồ rơi</summary>
         public double Tier2, Tier3, Drop, LuckGold, Stone, Qual;
         public double Leech, HpRegen, MpRegen, Dr, DotP, XpP, GoldP;
+        /// <summary>
+        /// Dòng thuộc tính JX2 đợt 7b (phần, 0,1 là 10%): phản đòn (trả lại phần sát thương nhận), bỏ qua phòng ngự của đối phương, xác suất
+        /// giảm nửa sát thương nhận, giảm tiêu hao nội lực, chuyển sát thương gây ra thành nội lực; giết địch hồi sinh lực, nội lực (điểm).
+        /// Bốn chỉ số đầu còn cộng được từ Buff cùng tên (Game.Mod)
+        /// </summary>
+        public double Thorns, Pen, HalfDmg, ManaCost, ManaLeech, KillHp, KillMp;
     }
 
     /// <summary>Hiệu ứng có thời hạn trên một actor. SkillDef.Buff, Debuff dùng cùng lớp (Omit&lt;Buff, 't' | 'id' | 'name'&gt;: ba trường đó để null).</summary>
@@ -90,6 +96,11 @@ namespace LacKiem.Core
         public double? Chance;
         /// <summary>Tăng sức bật tắt (La Hán Trận): trừ chừng này nội lực mỗi giây, hết nội lực thì tự tắt</summary>
         public double? Drain;
+        /// <summary>
+        /// Cộng vào Stats cùng tên khi đang mang (phần): phản đòn, bỏ qua phòng ngự, xác suất giảm nửa sát thương nhận, giảm tiêu hao nội lực.
+        /// Nhận sát thương nhiều hơn thì dùng Dr âm (Dr −1 là gấp đôi)
+        /// </summary>
+        public double? Thorns, Pen, HalfDmg, ManaCost;
 
         /// <summary>Bản sao nông, thay cho spread { ...b }</summary>
         public Buff Clone() => (Buff)MemberwiseClone();

@@ -68,7 +68,7 @@ OVR = {
           'why': 'khinh công nhảy tới sau lưng kẻ địch (tầm 320 → 512, kẹp 7 ô), không gây sát thương: thành lướt tới mục tiêu; "2–3 giây sau tự quay về chỗ cũ" lõi chưa có'},
     152: {'coef': 1.44, 'lo': {'coef': 0.58},
           'why': 'cấp 1 thức 1 chỉ 2 nhát (cấp 7: 5 nhát), tổng cấp 1 JX2 khoảng 4,5: hệ số mỗi nhịp cấp 1 0,58'},
-    154: {'single': True, 'radius': 0.5, 'debuff_dur': 3, 'cast': 3.4, 'impact': 0.115, 'lo': {'debuff_dur': 3},
+    154: {'single': True, 'radius': 0.5, 'debuff_dur': 3, 'cast': 3.4, 'impact': 0.115, 'stance': {'Pen': 0.8}, 'stance_dur': 3.4, 'lo': {'debuff_dur': 3},
           'why': 'toàn lực đánh một đối phương, định thân 3 giây ở mọi cấp, "sau khi sử dụng có 3 giây để thu chiêu": đòn một mục tiêu, ra đòn 0,39 giây rồi thu chiêu 3 giây'},
     155: {'buff': {'AtkP': 0.1, 'Haste': 0.15}, 'lo': {'buff': {'AtkP': 0.04, 'Haste': 0.1}},
           'why': 'trận pháp tăng tấn công 4% → 10% và tốc độ xuất chiêu 10% → 15%; trước đó cấp 1 mang +10% công của cấp 7'},

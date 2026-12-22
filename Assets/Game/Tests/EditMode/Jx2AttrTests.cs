@@ -100,5 +100,42 @@ namespace LacKiem.Tests
             var r = SaveFile.Parse(SaveFile.Serialize(c), 1765900000000);
             Assert.AreEqual(string.Join(",", a.Select(x => x.J + ":" + x.L + ":" + x.V)), string.Join(",", r.Equip["ring"].Affix.Select(x => x.J + ":" + x.L + ":" + x.V)));
         }
+
+        [Test]
+        public void ChiSoDot7b()
+        {
+            // Bảy dòng mới vào Stats, có trần
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Lvl = 50;
+            c.Equip["ring"] = new Item
+            {
+                Id = 3, Slot = "ring", Lvl = 50, Q = 4, Dur = 100, DurMax = 100, Affix = new List<Affix> {
+                    new Affix { K = "thorns", V = 0.1 }, new Affix { K = "pen", V = 0.9 }, new Affix { K = "halfDmg", V = 0.2 }, new Affix { K = "manaCost", V = 0.15 },
+                    new Affix { K = "manaLeech", V = 0.02 }, new Affix { K = "killHp", V = 40 }, new Affix { K = "killMp", V = 12 } },
+            };
+            var st = Chars.CalcStats(c);
+            Assert.AreEqual(0.1, st.Thorns, 1e-9); Assert.AreEqual(0.6, st.Pen, 1e-9, "bỏ qua phòng ngự có trần 60%");
+            Assert.AreEqual(0.2, st.HalfDmg, 1e-9); Assert.AreEqual(0.15, st.ManaCost, 1e-9); Assert.AreEqual(0.02, st.ManaLeech, 1e-9);
+            Assert.AreEqual(40, st.KillHp); Assert.AreEqual(12, st.KillMp);
+            // Dòng JX2 tương ứng có tác dụng (không còn hiện mờ); giết địch hồi là dòng phát sinh khi hạ địch
+            Assert.AreEqual("thorns", Jx2Attrs.KeyOf(Jx2Attrs.Get("2")));
+            Assert.AreEqual("killHp", Jx2Attrs.KeyOf(Jx2Attrs.Get("21")));
+        }
+
+        [Test]
+        public void GiamTieuHaoNoiLuc()
+        {
+            // Cùng một chiêu, nhân vật giảm tiêu hao 50% chỉ tốn nửa nội lực
+            double spent(double k)
+            {
+                var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g = new Game(c, 5);
+                g.StartTest("vodang", "daogia"); g.Events.Clear();
+                var p = g.Player; p.St.ManaCost = k; p.Mp = p.St.MpMax;
+                double mp0 = p.Mp;
+                Assert.AreEqual("ok", g.CastAt("jx126", p.X + 2, p.Y));
+                return mp0 - p.Mp;
+            }
+            double full = spent(0), half = spent(0.5);
+            Assert.Greater(full, 0); Assert.AreEqual(full / 2, half, 1e-6);
+        }
     }
 }

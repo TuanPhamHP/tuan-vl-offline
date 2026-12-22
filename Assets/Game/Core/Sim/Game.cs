@@ -92,6 +92,8 @@ namespace LacKiem.Sim
         double bossId = 0;
         /** RNG riêng cho mòn đồ, để thêm độ bền không làm lệch chuỗi ngẫu nhiên của các đòn đánh */
         readonly Rng wearRng;
+        /// <summary>RNG riêng của dòng thuộc tính có xác suất (giảm nửa sát thương nhận), chỉ gieo khi có xác suất, không lệch chuỗi chiến đấu</summary>
+        readonly Rng attrRng;
         /** Gieo loại vũ khí cho phái có nhiều loại nhập môn (Tân Thủ), tách khỏi RNG chiến đấu */
         readonly Rng wpnRng;
         /// <summary>RNG riêng của việc mở túi (Game.Pouch.cs)</summary>
@@ -117,7 +119,7 @@ namespace LacKiem.Sim
         {
             C = c;
             int s = Js.ToInt32(seed);
-            Rng = new Rng(seed); wearRng = new Rng(s ^ 0x5bd1e995); wpnRng = new Rng(s ^ 0x6a09e667); procRng = new Rng(s ^ 0x1f83d9ab); qiRng = new Rng(s ^ 0x5be0cd19); qrng = new Rng(s ^ 0x2f6b1c3d); smRng = new Rng(s ^ 0x3c6ef372); smDropRng = new Rng(s ^ 0x1f83d9ab); pouchRng = new Rng(s ^ 0x510e527f); duelRng = new Rng(s ^ 0x1b873593); plantRng = new Rng(s ^ 0x4cf5ad43);
+            Rng = new Rng(seed); wearRng = new Rng(s ^ 0x5bd1e995); attrRng = new Rng(s ^ 0x2545f491); wpnRng = new Rng(s ^ 0x6a09e667); procRng = new Rng(s ^ 0x1f83d9ab); qiRng = new Rng(s ^ 0x5be0cd19); qrng = new Rng(s ^ 0x2f6b1c3d); smRng = new Rng(s ^ 0x3c6ef372); smDropRng = new Rng(s ^ 0x1f83d9ab); pouchRng = new Rng(s ^ 0x510e527f); duelRng = new Rng(s ^ 0x1b873593); plantRng = new Rng(s ^ 0x4cf5ad43);
             // Nạp save đang ở trấn thì luôn về điểm tới: save cũ lưu tọa độ của trấn 36 × 36 (thanh-tri.md mục 6), mà SAVE_V không đổi
             // Save nhắc tới map không còn trong dữ liệu thì về Lạc Hà Trấn thay vì ném lỗi
             if (c.Map == null || !World.MAP.Has(c.Map)) c.Map = World.HOME;
@@ -169,6 +171,7 @@ namespace LacKiem.Sim
             Crit = s.Crit, CritD = s.CritD, Haste = s.Haste, Speed = s.Speed, Cdr = s.Cdr, ResGain = s.ResGain, CcRes = s.CcRes, DotRed = s.DotRed, HealIn = s.HealIn,
             Res = s.Res, Tier2 = s.Tier2, Tier3 = s.Tier3, Drop = s.Drop, LuckGold = s.LuckGold, Stone = s.Stone, Qual = s.Qual,
             Leech = s.Leech, HpRegen = s.HpRegen, MpRegen = s.MpRegen, Dr = s.Dr, DotP = s.DotP, XpP = s.XpP, GoldP = s.GoldP,
+            Thorns = s.Thorns, Pen = s.Pen, HalfDmg = s.HalfDmg, ManaCost = s.ManaCost, ManaLeech = s.ManaLeech, KillHp = s.KillHp, KillMp = s.KillMp,
         };
         static Look CloneLook(Look l) => new Look
         {
@@ -278,7 +281,7 @@ namespace LacKiem.Sim
             }
             if (ended) a.Buffs = a.Buffs.FindAll(x => x.T > 0);
         }
-        enum ModK { AtkP, DefP, Haste, Crit, Dodge, Speed, Dr, HpRegenP, MpRegenP, Acc, MdefP, AccP }
+        enum ModK { AtkP, DefP, Haste, Crit, Dodge, Speed, Dr, HpRegenP, MpRegenP, Acc, MdefP, AccP, Thorns, Pen, HalfDmg, ManaCost }
         double Mod(Actor a, ModK k)
         {
             double s = 0; var bs = a.Buffs;
@@ -299,6 +302,10 @@ namespace LacKiem.Sim
                     case ModK.Acc: v = b.Acc; break;
                     case ModK.MdefP: v = b.MdefP; break;
                     case ModK.AccP: v = b.AccP; break;
+                    case ModK.Thorns: v = b.Thorns; break;
+                    case ModK.Pen: v = b.Pen; break;
+                    case ModK.HalfDmg: v = b.HalfDmg; break;
+                    case ModK.ManaCost: v = b.ManaCost; break;
                     default: v = b.MpRegenP; break;
                 }
                 s += v ?? 0;

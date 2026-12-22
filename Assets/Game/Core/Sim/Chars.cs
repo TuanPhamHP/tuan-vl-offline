@@ -200,6 +200,8 @@ namespace LacKiem.Sim
             // chính xác, né tránh theo điểm; kháng theo hệ; hồi theo % mỗi 10 giây; kháng khống chế, giảm độc, thương dược (phần)
             public double Hp, Mp, Dmg, Pdef, Mdef, PatkP, PdefP, MdefP, AccR, DodgeR, Res, HpRegP, MpRegP, CcRes, DotRed, HealIn;
             public double ResKim, ResMoc, ResThuy, ResHoa, ResTho;
+            // Đợt 7b: phản đòn, bỏ qua phòng ngự, giảm nửa sát thương, giảm tiêu hao nội lực, chuyển sát thương thành nội lực (phần); giết địch hồi (điểm)
+            public double Thorns, Pen, HalfDmg, ManaCost, ManaLeech, KillHp, KillMp;
             public double ResOf(string e) => Res + (e == "kim" ? ResKim : e == "moc" ? ResMoc : e == "thuy" ? ResThuy : e == "hoa" ? ResHoa : e == "tho" ? ResTho : 0);
             public void Add(string k, double v)
             {
@@ -226,6 +228,13 @@ namespace LacKiem.Sim
                     case "ccRes": CcRes += v; break;
                     case "dotRed": DotRed += v; break;
                     case "healIn": HealIn += v; break;
+                    case "thorns": Thorns += v; break;
+                    case "pen": Pen += v; break;
+                    case "halfDmg": HalfDmg += v; break;
+                    case "manaCost": ManaCost += v; break;
+                    case "manaLeech": ManaLeech += v; break;
+                    case "killHp": KillHp += v; break;
+                    case "killMp": KillMp += v; break;
                     case "atkP": AtkP += v; break;
                     case "hpP": HpP += v; break;
                     case "defP": DefP += v; break;
@@ -329,6 +338,9 @@ namespace LacKiem.Sim
                 // Hồi theo % mỗi 10 giây của đồ JX2: một phần mười mỗi giây
                 Leech = p.Leech, HpRegen = 1 + c.Lvl * 0.25 + hpMax * (hpReg + p.HpRegP / 10), MpRegen = 2.2 + c.Lvl * 0.09 + lin[L_MPREGEN] + p.MpRegen + mpMax * p.MpRegP / 10,
                 Dr = 0, DotP = dotP, XpP = p.XpP, GoldP = p.GoldP,
+                // Trần riêng của từng dòng (Attrs.CAPS chưa có các chỉ số này)
+                Thorns = Math.Min(0.5, p.Thorns), Pen = Math.Min(0.6, p.Pen), HalfDmg = Math.Min(0.5, p.HalfDmg), ManaCost = Math.Min(0.5, p.ManaCost),
+                ManaLeech = Math.Min(0.2, p.ManaLeech), KillHp = p.KillHp, KillMp = p.KillMp,
             };
         }
 
@@ -336,9 +348,9 @@ namespace LacKiem.Sim
         public static double Power(Stats s, double lvl, string dmg)
         {
             double atk = dmg == "noi" ? s.Matk : s.Patk, def = (s.Pdef + s.Mdef) / 2;
-            double dps = atk * (1 + s.Crit * (s.CritD - 1)) * (1 + s.Haste * 0.85) * (1 + s.DotP * 0.35);
+            double dps = atk * (1 + s.Crit * (s.CritD - 1)) * (1 + s.Haste * 0.85) * (1 + s.DotP * 0.35) * (1 + s.Pen * 0.5);
             double dodge = Attrs.DodgeChance(s.DodgeR, Attrs.MobAcc(lvl, false));
-            double ehp = s.HpMax * (1 + def / (50 + 10 * lvl)) / (1 - dodge) * (1 + s.Leech * 5);
+            double ehp = s.HpMax * (1 + def / (50 + 10 * lvl)) / (1 - dodge) * (1 + s.Leech * 5) / (1 - s.HalfDmg * 0.5) * (1 + s.Thorns * 0.5);
             return Js.Round(dps * 5 + ehp * 0.55 + s.MpRegen * 4 + (s.Speed - 4.3) * 25 + s.XpP * 200 + s.GoldP * 60);
         }
         public static double CharPower(Char c) => Power(CalcStats(c), c.Lvl, Skills.DmgOf(c.Sect, c.Branch));

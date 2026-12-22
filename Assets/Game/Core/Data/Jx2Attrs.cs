@@ -114,10 +114,17 @@ namespace LacKiem.Data
             ["state_medicine_time_increase"] = ("healIn", 1), ["state_inc_exp_gain"] = ("xpP", 1),
             ["state_add_strength"] = ("coluc", 1), ["state_add_energy"] = ("noinang", 1), ["state_add_vitality"] = ("thechat", 1),
             ["state_add_dexterity"] = ("phanxa", 1), ["state_add_observe"] = ("cambien", 1), ["state_add_allability"] = ("allPot5", 1),
+            // Đợt 7b: chỉ số mới ở lõi (Stats.Thorns, Pen, HalfDmg, ManaCost, ManaLeech, KillHp, KillMp)
+            ["state_physic_damage_rebound"] = ("thorns", 1), ["state_ignore_defence"] = ("pen", 1), ["state_receive_half_damage"] = ("halfDmg", 1),
+            ["state_mana_cost_reduce"] = ("manaCost", 1), ["state_damage_to_mana"] = ("manaLeech", 1),
+            ["state_add_life_immd"] = ("killHp", 1), ["state_add_neili_immd"] = ("killMp", 1),
         };
+        /// <summary>Hiệu ứng phát sinh khi hạ địch (điều kiện 2) mà lõi đã tính: giết địch hồi sinh lực, nội lực</summary>
+        static readonly HashSet<string> ON_KILL = new HashSet<string> { "state_add_life_immd", "state_add_neili_immd" };
 
         /// <summary>Khóa chỉ số game của hiệu ứng i của dòng (chỉ dòng phát sinh khi mặc); null là hiệu ứng chưa có tác dụng</summary>
-        public static string KeyAt(AttrRow r, int i) => r != null && r.Trig == 0 && r.Magics[i] != null && MAGIC.TryGetValue(r.Magics[i], out var m) ? m.K : null;
+        public static string KeyAt(AttrRow r, int i) => r != null && r.Magics[i] != null && (r.Trig == 0 || (r.Trig == 2 && ON_KILL.Contains(r.Magics[i])))
+            && MAGIC.TryGetValue(r.Magics[i], out var m) ? m.K : null;
         /// <summary>Khóa của hiệu ứng chính (hiệu ứng 1): dòng ngẫu nhiên chỉ rút dòng có hiệu ứng chính có tác dụng</summary>
         public static string KeyOf(AttrRow r) => KeyAt(r, 0);
 
@@ -151,6 +158,11 @@ namespace LacKiem.Data
             ["phanxa"] = D("Phản Xạ", false, l => 2 + l * 0.5), ["cambien"] = D("Cảm Biến", false, l => 2 + l * 0.5),
             ["ychi"] = D("Ý Chí", false, l => 2 + l * 0.5), ["mayman"] = D("May Mắn", false, l => 2 + l * 0.5),
             ["allPot5"] = D("Tất cả thuộc tính", false, l => 1 + l * 0.25), ["allPot8"] = D("(Cao) Tất cả thuộc tính", false, l => 1 + l * 0.25),
+            // Đợt 7b
+            ["thorns"] = D("Phản đòn sát thương", true, l => 0.03 + l * 0.001), ["pen"] = D("Bỏ qua phòng ngự đối phương", true, l => 0.03 + l * 0.0008),
+            ["halfDmg"] = D("Xác suất giảm nửa thọ thương", true, l => 0.03 + l * 0.0008), ["manaCost"] = D("Giảm tiêu hao nội lực", true, l => 0.03 + l * 0.001),
+            ["manaLeech"] = D("Chuyển hóa sát thương thành nội lực", true, l => 0.01 + l * 0.0003),
+            ["killHp"] = D("Giết chết kẻ địch, hồi sinh lực", false, l => 5 + l * 1.5), ["killMp"] = D("Giết chết kẻ địch, hồi nội lực", false, l => 2 + l * 0.6),
             // Dòng riêng của game giữ lại (chủ dự án: bỏ Tiền rơi, giữ Hút máu, Tốc chạy)
             ["leech"] = D("Hút máu", true, l => 0.01 + l * 0.0003), ["speed"] = D("Tốc độ chạy", true, l => 0.04 + l * 0.0008),
         };

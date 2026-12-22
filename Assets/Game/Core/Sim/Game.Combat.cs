@@ -21,8 +21,10 @@ namespace LacKiem.Sim
             if (sd.Horse == 2 && !Riding && !CanRide) return "horse";
             if (Tr(Cds[id])) return "cd";
             if (!ChainOpen(sd)) return "chain"; if (Tr(sd.Qi) && Qi < sd.Qi) return "qi";
-            if (Player.Mp < sd.Mp) return "mp"; return "ok";
+            if (Player.Mp < MpCost(sd)) return "mp"; return "ok";
         }
+        /// <summary>Nội lực một lần tung chiêu: giảm theo dòng Giảm tiêu hao nội lực của đồ và Buff cùng tên, tối đa giảm 60%</summary>
+        double MpCost(SkillDef sd) => sd.Mp * (1 - Math.Max(0, Math.Min(0.6, Player.St.ManaCost + Mod(Player, ModK.ManaCost))));
         /// <summary>
         /// Tầm tung khi có mục tiêu: chiêu quanh thân (nova) chỉ trúng trong bán kính của nó, nên lệnh đánh phải đi vào trong bán kính đó
         /// (trước dùng tầm 7 ô, tung từ xa rồi đánh vào khoảng không)
@@ -63,7 +65,7 @@ namespace LacKiem.Sim
         void Begin(string id, SkillDef sd, double target, double x, double y)
         {
             var p = Player;
-            p.Mp -= sd.Mp; if (Tr(sd.Cd)) Cds[id] = sd.Cd * (1 - p.St.Cdr);
+            p.Mp -= MpCost(sd); if (Tr(sd.Cd)) Cds[id] = sd.Cd * (1 - p.St.Cdr);
             // Vận tụ khí theo nhịp của cấp chiêu, không theo tốc đánh
             p.State = "cast"; p.StateT = 0; p.CastDur = sd.Gather ? sd.Cast : sd.Cast / (1 + Math.Min(Attrs.CAPS.Haste, p.St.Haste + Mod(p, ModK.Haste))); p.Path = new List<Pt>();
             if (!sd.Gather) Gathering = false;
@@ -374,6 +376,8 @@ namespace LacKiem.Sim
             if (Rng.Chance(dodge)) { Emit(new MissEvent { X = dst.X, Y = dst.Y }); if (dst.Kind == "mob") Aggro(dst, src); return; }
             SrcInfo(src, sd, out var t, out var e); bool crit = Rng.Chance(Math.Min(Attrs.CAPS.Crit, src.St.Crit + Mod(src, ModK.Crit)));
             double def = (t == "noi" ? dst.St.Mdef * (1 + Mod(dst, ModK.MdefP)) : dst.St.Pdef) * (1 + Mod(dst, ModK.DefP));
+            // Bỏ qua phòng ngự đối phương (dòng đồ JX2, Buff Pen của chiêu), tối đa 80%
+            double pen = src.St.Pen + Mod(src, ModK.Pen); if (pen > 0) def *= 1 - Math.Min(0.8, pen);
             double d = Atk(src, t) * coef * Rng.Range(0.9, 1.1) * (crit ? src.St.CritD : 1) * (1 - def / (def + 50 + 10 * src.Lvl));
             // Ngũ hành: tương khắc theo hệ của quái, rồi trừ kháng hệ của người bị đánh
             d *= Attrs.ElemMul(e, dst.Def?.Elem ?? "vo") * (1 - Math.Min(Attrs.CAPS.EleRes, dst.St.Res[e]));
@@ -384,7 +388,13 @@ namespace LacKiem.Sim
             // Lôi đài: đòn giữa người chơi và đấu thủ giảm theo Arena.PVP_DMG, áp như nhau cho cả hai chiều
             bool pvp = Duel != null && ((src == Player && dst.Id == Duel.MobId) || (dst == Player && src.Id == Duel.MobId));
             if (pvp) d *= Arena.PVP_DMG;
+            // Xác suất giảm nửa sát thương nhận (dòng đồ JX2, Buff HalfDmg); chỉ gieo attrRng khi có xác suất
+            double half = dst.St.HalfDmg + Mod(dst, ModK.HalfDmg);
+            if (half > 0 && attrRng.Chance(Math.Min(0.75, half))) d *= 0.5;
             ApplyDamage(dst, d, crit, src.Id, false);
+            // Phản đòn: trả lại phần sát thương vừa nhận cho người đánh (không phản lại phản đòn: ApplyDamage không gọi Hit)
+            double thorns = dst.St.Thorns + Mod(dst, ModK.Thorns);
+            if (thorns > 0 && d > 0 && src != dst && src.Hp > 0) ApplyDamage(src, d * Math.Min(0.8, thorns), false, dst.Id, false);
             // Trong trận lôi đài đồ không mòn (và không gọi wearRng, để chuỗi mòn đồ ngoài trận không đổi)
             if (Duel != null) { }
             else if (src == Player) Wear("weapon", Economy.REPAIR.WeaponWear);
@@ -392,6 +402,7 @@ namespace LacKiem.Sim
             if (src == Player)
             {
                 if (Tr(src.St.Leech)) src.Hp = Math.Min(src.St.HpMax, src.Hp + d * src.St.Leech);
+                if (src.St.ManaLeech > 0) src.Mp = Math.Min(src.St.MpMax, src.Mp + d * src.St.ManaLeech);
                 if (Tr(sd?.Heal) && sd.Kind == "bolt") HealPlayer(d * sd.Heal.Value);
             }
             // Hiệu ứng xấu có xác suất: đòn đang ra gieo một lần mỗi lần tung (pend.Proc); đạn, vùng còn lại sau khi đòn đã dứt (hoặc khi
@@ -461,6 +472,10 @@ namespace LacKiem.Sim
             double over = c.Lvl - m.Lvl, f = over > 5 ? Math.Max(0.08, 1 - (over - 5) * 0.11) : 1;
             bool elite = m.Elite == true;
             double xp = Js.Round(World.MobXp(m.Lvl) * d.Xp * (elite ? 4 : 1) * f * (1 + Player.St.XpP)); GainXp(xp);
+            // Giết địch hồi sinh lực, nội lực (dòng đồ JX2)
+            var pl = Player;
+            if (pl.Hp > 0 && pl.St.KillHp > 0) HealPlayer(pl.St.KillHp);
+            if (pl.Hp > 0 && pl.St.KillMp > 0) pl.Mp = Math.Min(pl.St.MpMax, pl.Mp + pl.St.KillMp);
             Emit(new KillEvent { Mob = d.Id, Name = m.Name, Boss = boss, X = m.X, Y = m.Y, Xp = xp, Lvl = m.Lvl });
             if (m.Camp.HasValue) respawn.Add(new RespawnAt { Camp = m.Camp.Value, At = c.Clock + Rng.Range(11, 18) });
             if (boss) { bossId = 0; c.BossAt[d.Id] = c.Clock + (Map.Def.Boss?.Respawn ?? 200); Log("Đã hạ " + m.Name + ".", "good"); }

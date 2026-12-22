@@ -236,7 +236,8 @@ def states(s, lv, as_bad=False):
         elif m in ('state_physical_damage_absorb', 'state_magic_damage_absorb', 'state_shelter_new'): put('Shield', 1.5, 3)
         elif m in ('state_accuracy_point_increase', 'state_attack_rate_point_add'): put('AccP', z / 500 if z else 0.2, 0.6)
         elif m == 'state_accuracy_percent_adjust' and z > 0: put('AccP', z / 100, 0.6)
-        elif m in ('state_immune', 'state_life_max_percent_add', 'state_physic_damage_rebound', 'state_magic_damage_rebound'): put('Dr', 0.1, 0.5)
+        elif m in ('state_physic_damage_rebound', 'state_magic_damage_rebound'): put('Thorns', z / 100 if z > 0 else 0.1, 0.8)   # phản đòn (Buff.Thorns, lõi có từ đợt 7b đồ)
+        elif m in ('state_immune', 'state_life_max_percent_add'): put('Dr', 0.1, 0.5)
         elif m == 'state_mana_replace_per_damage' and z > 0: put('Dr', z / 200, 0.35)     # nội lực triệt tiêu một phần sát thương (Vô Ngã Tâm Pháp)
         else: known = False
         if known: raw_good.append(m)
