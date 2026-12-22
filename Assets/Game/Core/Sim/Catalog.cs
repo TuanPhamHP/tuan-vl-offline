@@ -80,8 +80,18 @@ namespace LacKiem.Sim
         static int CodePoints(string s) { int n = 0; for (int i = 0; i < s.Length; i++) { n++; if (char.IsHighSurrogate(s[i]) && i + 1 < s.Length && char.IsLowSurrogate(s[i + 1])) i++; } return n; }
         static bool Includes(IEnumerable<string> a, JToken x) { if (x == null || x.Type != JTokenType.String) return false; var s = S(x); foreach (var v in a) if (v == s) return true; return false; }
 
-        /// <summary>Số món của một bộ suy ra từ 6 ô trang bị, mỗi ô một vị trí</summary>
-        static readonly int SET_PIECES = Items.SLOTS.Length;
+        /// <summary>
+        /// Sáu vị trí của một bộ đồ: vũ khí, nón, áo, giày, ngọc bội, nhẫn (mục 4.3 của docs/thiet-ke/trang-bi.md, chủ dự án chốt 5 bộ × 6 vị trí).
+        /// Ô quần (thêm ngày 19/12/2026) chưa thuộc bộ nào: món quần trong catalog chỉ là món lẻ, tới khi chủ dự án chốt lại số vị trí của bộ.
+        /// </summary>
+        static readonly string[] SET_SLOTS = { "weapon", "helm", "armor", "boots", "pendant", "ring" };
+        /// <summary>
+        /// Bảy ô của thiết kế catalog này (trước khi chuyển sang đồ JX2 ngày 22/12/2026, game còn ô giày, ngọc bội riêng). Catalog vẫn
+        /// trống và chờ thiết kế lại theo ô JX2, nên bộ kiểm giữ danh sách ô của thiết kế cũ thay vì Items.SLOTS
+        /// </summary>
+        static readonly string[] CAT_SLOTS = { "weapon", "helm", "armor", "pants", "boots", "pendant", "ring" };
+        /// <summary>Số món của một bộ suy ra từ sáu vị trí SET_SLOTS, mỗi ô một vị trí</summary>
+        static readonly int SET_PIECES = SET_SLOTS.Length;
         static readonly string[] ITEM_KEYS = { "id", "name", "slot", "equipmentTier", "requiredLevel", "equipmentScope", "branch", "set", "weaponType", "baseStats", "affixPool", "effects", "desc", "art", "isActive" };
         /// <summary>Lời dẫn tối đa 120 ký tự để vừa thẻ trên điện thoại (docs/thiet-ke/giao-dien/trang-bi.md mục 5)</summary>
         const int DESC_MAX = 120;
@@ -188,7 +198,7 @@ namespace LacKiem.Sim
                 string key = p.Name, at = "items." + key; var x = p.Value; if (!shape(at, x, ITEM_KEYS, new[] { "requiredAttr" })) continue; idOk(at, x, key);
                 if (!IsStr(x["name"])) e(at + ": name phải là chuỗi khác rỗng");
                 var slotT = x["slot"]; string slot = slotT != null && slotT.Type == JTokenType.String ? S(slotT) : null;
-                if (!Includes(Items.SLOTS, slotT)) e(at + ": ô " + Str(slotT) + " không hợp lệ");
+                if (!Includes(CAT_SLOTS, slotT)) e(at + ": ô " + Str(slotT) + " không hợp lệ");
                 var tierT = x["equipmentTier"]; var lvT = x["requiredLevel"];
                 if (!IsInt(tierT) || D(tierT) < 1 || D(tierT) > Equipment.EQUIP_TIERS.Length) e(at + ": equipmentTier " + Str(tierT) + " phải là số nguyên 1 đến " + Equipment.EQUIP_TIERS.Length);
                 else if (!IsInt(lvT)) e(at + ": requiredLevel " + Str(lvT) + " phải là số nguyên");
@@ -253,7 +263,8 @@ namespace LacKiem.Sim
                 foreach (var q in items.Properties()) if (q.Value is JObject it && IsStr(it["set"]) && S(it["set"]) == key) pieces.Add(it);
                 var slots = pieces.ConvertAll(pp => pp["slot"]);
                 if (pieces.Count != SET_PIECES) e(at + ": có " + pieces.Count + " món, cần đúng " + SET_PIECES);
-                foreach (var s in Items.SLOTS) { int cnt = slots.FindAll(v => v != null && v.Type == JTokenType.String && S(v) == s).Count; if (cnt != 1) e(at + ": ô " + s + " có " + cnt + " món, cần đúng 1"); }
+                foreach (var v in slots) if (v != null && v.Type == JTokenType.String && Array.IndexOf(CAT_SLOTS, S(v)) >= 0 && Array.IndexOf(SET_SLOTS, S(v)) < 0) e(at + ": ô " + S(v) + " chưa thuộc bộ đồ, bộ chỉ có sáu vị trí");
+                foreach (var s in SET_SLOTS) { int cnt = slots.FindAll(v => v != null && v.Type == JTokenType.String && S(v) == s).Count; if (cnt != 1) e(at + ": ô " + s + " có " + cnt + " món, cần đúng 1"); }
                 foreach (var pp in pieces)
                 {
                     if (!Eq(pp["equipmentScope"], x["equipmentScope"]) || !Eq(pp["branch"], x["branch"])) e(at + ": món " + Txt(pp["id"]) + " khác phạm vi hoặc nhánh với bộ");

@@ -6,7 +6,7 @@ using static LacKiem.Runtime.UI.Ui;
 
 namespace LacKiem.Runtime.UI
 {
-    /// <summary>Thương nhân (p_merchant của panels.ts): bán từng món, bán hết đồ phẩm chất ≤ X không mạnh hơn đồ đang mặc, đổi linh thạch khóa.</summary>
+    /// <summary>Thương nhân (p_merchant của panels.ts): bán từng món, bán hết đồ phẩm chất ≤ X không mạnh hơn đồ đang mặc, đổi linh thạch khóa. Ngựa thường bán ở Ngự Các.</summary>
     public sealed class MerchantPanel : GearPanelBase
     {
         public override string Id => "shop-merchant";

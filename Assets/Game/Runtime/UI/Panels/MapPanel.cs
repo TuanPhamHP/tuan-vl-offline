@@ -130,9 +130,12 @@ namespace LacKiem.Runtime.UI
                 // Gom theo thành: mỗi thành một dòng, bên dưới là các map ngoài nhận thành đó làm thành gần nhất, cấp thấp trước
                 foreach (var t in World.MAPS)
                 {
-                    if (t.Town != true) continue;
+                    // Chỉ map đang mở (World.Open: thế giới JX2); map của thế giới cũ còn trong dữ liệu nhưng không vào được
+                    if (t.Town != true || !World.Open(t.Id)) continue;
                     list.Add(MapRow(g, t, false));
-                    var wild = World.WildOf(t.Id); wild.Sort((a, b) => a.Min != b.Min ? a.Min.CompareTo(b.Min) : a.Max.CompareTo(b.Max));
+                    var wild = World.WildOf(t.Id); wild.RemoveAll(x => !World.Open(x.Id));
+                    // bí cảnh, chiến trường JX2 (Kind "phu") xếp sau các bãi luyện công
+                    wild.Sort((a, b) => (a.Kind == "phu") != (b.Kind == "phu") ? (a.Kind == "phu" ? 1 : -1) : a.Min != b.Min ? a.Min.CompareTo(b.Min) : a.Max.CompareTo(b.Max));
                     foreach (var d in wild) list.Add(MapRow(g, d, true));
                 }
             }

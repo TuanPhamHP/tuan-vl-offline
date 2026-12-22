@@ -19,7 +19,7 @@ namespace LacKiem.Runtime.UI
         public override void Render(Game g)
         {
             var c = g.C;
-            Body.Add(GearUi.Say("Từ +5 trở đi có thể hỏng. Từ +7 trở đi hỏng là tụt một bậc, đừng trách búa của ta."));
+            Body.Add(GearUi.Say("Từ +2 trở đi có thể hỏng, hỏng thì chỉ mất tiền và tinh thiết. Từ +12 trở đi hỏng là tụt một bậc, đừng trách búa của ta."));
             NearOr(g, "smith", "thoren", "Thợ rèn");
             Body.Add(GearUi.Purse(g, false, true));
             var scroll = GearUi.ScrollMax(540);
@@ -55,7 +55,7 @@ namespace LacKiem.Runtime.UI
                 var it = c.Equip[k]; if (it == null) continue; any = true;
                 bool max = it.Plus >= Items.PLUS_MAX; var e = Items.EnhanceCost(it);
                 bool money = c.Money >= e.Money, iron = c.Iron >= e.Iron;
-                var r = Line(it, max ? "Đã đạt mức tối đa" : $"Lên +{Fmt.Num(it.Plus + 1)}: tỉ lệ {GearUi.Pct(e.Rate)}" + (it.Plus >= 6 ? ", hỏng thì tụt một bậc" : ""), max ? GearUi.GOLD : e.Rate < 1 ? GearUi.WARN : GearUi.DIM);
+                var r = Line(it, max ? "Đã đạt mức tối đa" : $"Lên +{Fmt.Num(it.Plus + 1)}: tỉ lệ {GearUi.Pct(e.Rate)}" + (it.Plus + 1 >= Items.PLUS_DROP ? ", hỏng thì tụt một bậc" : ""), max ? GearUi.GOLD : e.Rate < 1 ? GearUi.WARN : GearUi.DIM);
                 if (!max)
                 {
                     var cost = Row(); cost.Add(Lbl(Fmt.Money(e.Money), 13, money ? "#ffe6a8" : GearUi.RED)); cost.Add(Lbl($", {Fmt.Num(e.Iron)} tinh thiết  ", 13, iron ? "#d8d2c6" : GearUi.RED));

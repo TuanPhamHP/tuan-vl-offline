@@ -12,7 +12,7 @@ namespace LacKiem.Sim
         /* ================= Lệnh: người chơi và bot dùng chung ================= */
         public bool MoveTo(double x, double y)
         {
-            if (Dead) return false; Order = null; Channel = null; NpcGoal = null;
+            if (Dead) return false; Order = null; Channel = null; NpcGoal = null; Gathering = false;
             var path = PathFind.FindPath(Map, new Pt(Player.X, Player.Y), new Pt(x, y)); Player.Path = path; return path.Count > 0;
         }
         static readonly double[] NUDGE_K = { 0.9, 0.5 };
@@ -20,18 +20,50 @@ namespace LacKiem.Sim
         /** Đi thẳng theo hướng (WASD) */
         public void Nudge(double dx, double dy)
         {
-            var p = Player; if (Dead) return; Order = null; Channel = null; NpcGoal = null; double l = JsMath.Hypot(dx, dy); if (!Tr(l)) return;
+            var p = Player; if (Dead) return; Order = null; Channel = null; NpcGoal = null; Gathering = false; double l = JsMath.Hypot(dx, dy); if (!Tr(l)) return;
             foreach (var k in NUDGE_K) { var t = new Pt(p.X + dx / l * k, p.Y + dy / l * k); if (!Blocked(t.X, t.Y)) { p.Path = new List<Pt> { t }; return; } }
             var tx = new Pt(p.X + JsSign(dx) * 0.4, p.Y); var ty = new Pt(p.X, p.Y + JsSign(dy) * 0.4);
             if (Tr(dx) && !Blocked(tx.X, tx.Y)) p.Path = new List<Pt> { tx }; else if (Tr(dy) && !Blocked(ty.X, ty.Y)) p.Path = new List<Pt> { ty };
         }
         /** Tung chiêu quanh thân (nova, buff, hồi máu, triệu hồi). Đang dở đòn thì xếp hàng. */
-        public void Use(string id) { if (Dead || CanCast(id) != "ok") return; Channel = null; if (Player.State == "cast") Queued = id; else Cast(id); }
-        public void Stop() { Player.Path = new List<Pt>(); Order = null; Queued = null; NpcGoal = null; }
+        public void Use(string id)
+        {
+            if (Dead || CanCast(id) != "ok") return;
+            // Chiêu vận tụ khí đi qua Gather (đứng yên vận tới đầy)
+            if (Skills.SKILL[id]?.Gather == true) { Gather(); return; }
+            Channel = null; Gathering = false; if (Player.State == "cast") Queued = id; else Cast(id);
+        }
+        public void Stop() { Player.Path = new List<Pt>(); Order = null; Queued = null; NpcGoal = null; Gathering = false; }
         /// <summary>Đánh một mục tiêu bằng chiêu skill (mặc định đòn thường); lặp lại thì sau đó đánh bằng main (mặc định đòn thường)</summary>
-        public void Attack(double target, string skill = null, bool repeat = true, string main = null) { if (Dead) return; skill = skill ?? main ?? BasicId; if (skill == null) return; Channel = null; NpcGoal = null; Order = new Order { Target = target, Skill = skill, Repeat = repeat, Main = main }; }
+        public void Attack(double target, string skill = null, bool repeat = true, string main = null) { if (Dead) return; skill = skill ?? main ?? BasicId; if (skill == null) return; Channel = null; NpcGoal = null; Gathering = false; Order = new Order { Target = target, Skill = skill, Repeat = repeat, Main = main }; }
         /// <summary>Đòn thường của bộ chiêu đang dùng; null khi phái có nhánh mà chưa chọn nhánh</summary>
         public string BasicId => Skills.Basic(C.Sect, C.Branch)?.Id;
+        /// <summary>
+        /// Sinh một món (rơi, thưởng, quà bái sư, đồ thử): chỉ số theo đường cong của game (Items.MakeItem), rồi gắn mẫu JX2 hợp giới
+        /// tính và hệ phái của nhân vật nếu đã nạp bảng mẫu (Items.ApplyJx2). Chọn mẫu theo id món nên không tốn thêm RNG chiến đấu
+        /// </summary>
+        Item NewItem(Rng rng, double id, string sect, double lvl, double q, string slot = null, Rng wrng = null, string weaponType = null)
+        {
+            var it = Items.MakeItem(rng, id, sect, lvl, q, slot, wrng, weaponType);
+            Items.ApplyJx2(it, C.Gender, C.Branch, true);
+            return it;
+        }
+        /// <summary>
+        /// Đồ cũ trong save chưa có mẫu JX2 (save trước đợt đồ JX2): thu mua hết, kể cả món đang mặc, trả tiền theo giá thương nhân
+        /// (Items.SellPrice) vào hành trang (chủ dự án chọn ở trang "Duyệt đồ JX2" 22/12/2026). Trả số món đã thu
+        /// </summary>
+        int ToJx2Items()
+        {
+            if (!Jx2Items.Loaded) return 0; var c = C; int n = 0; double money = 0;
+            for (int i = c.Bag.Count - 1; i >= 0; i--) if (c.Bag[i].T == null) { money += Items.SellPrice(c.Bag[i]); c.Bag.RemoveAt(i); n++; }
+            foreach (var k in c.Equip.Keys()) { var it = c.Equip[k]; if (it != null && it.T == null) { money += Items.SellPrice(it); c.Equip.Delete(k); n++; } }
+            if (n > 0) { c.Money += money; Log("Đồ cũ đã đổi sang hệ đồ JX2: thu mua " + Js.Num(n) + " món đồ cũ, được " + Js.Num(money) + " đồng.", "good"); }
+            return n;
+        }
+        /// <summary>Loại vũ khí của nhánh đang theo, cho đồ sinh ra (rơi, thưởng, tặng lúc bái sư); null là theo vũ khí nhập môn của phái</summary>
+        string BranchWeapon { get { var b = Skills.Branch(C.Sect, C.Branch); return b?.WeaponTypes != null && b.WeaponTypes.Count > 0 ? b.WeaponTypes[0] : null; } }
+        /// <summary>Học luôn chiêu vận tụ khí của nhánh (Võ Tông không có nó thì không ra được chiêu nào)</summary>
+        void LearnGather() { var gs = GatherSkill; if (gs != null && !Tr(C.Skills[gs.Id])) C.Skills[gs.Id] = 1; }
         /// <summary>Bộ chiêu đang dùng (theo nhánh, hoặc bộ cũ của phái chưa làm lại); phần tử đầu là đòn thường</summary>
         public List<SkillDef> MySkills => Skills.Of(C.Sect, C.Branch);
         /// <summary>Chạy tới một NPC của thành đang đứng; NPC ở thành khác thì không làm gì (phải Thần hành tới thành đó trước)</summary>
@@ -57,18 +89,21 @@ namespace LacKiem.Sim
         public bool UsePot(string k, int? tier = null)
         {
             var c = C; var p = Player; bool hp = k == "hp"; if (Dead || (hp ? HpCd : MpCd) > 0) return false;
+            // Lôi đài: mỗi bên uống tối đa Arena.POTS bình sinh lực mỗi trận (đấu thủ uống như vậy ở FoeTick); thuốc nội lực không giới hạn
+            if (hp && Duel != null && Duel.Pots >= Arena.POTS) return false;
             double max = hp ? p.St.HpMax : p.St.MpMax, cur = hp ? p.Hp : p.Mp; if (cur >= max) return false;
             var row = c.Pots[k]; IReadOnlyList<double> ro = row;
             int t = tier.HasValue ? (tier.Value >= 0 && tier.Value < ro.Count && row[tier.Value] > 0 ? tier.Value : -1) : Economy.PotPick(ro, max - cur, k, max); if (t < 0) return false;
             var d = Economy.POTS[k][t]; var a = Economy.PotAmount(d, max); row[t]--;
+            if (hp && Duel != null) Duel.Pots++;
             if (hp) { HpCd = HpCdMax = d.Cd; HealPlayer(a.Now); } else { MpCd = MpCdMax = d.Cd; p.Mp = Math.Min(max, p.Mp + a.Now); }
             if (d.Cleanse == true && p.Buffs.Exists(b => !b.Good)) p.Buffs = p.Buffs.FindAll(b => b.Good);
             if (Tr(a.Hot) || Tr(d.Dr) || Tr(d.Haste))
                 AddBuff(p, new Buff { Id = "thuoc-" + k, Name = d.Name, T = Economy.POT_HOT, Dur = Economy.POT_HOT, Good = true, HpRegenP = hp ? a.Hot / Economy.POT_HOT / max : (double?)null, MpRegenP = hp ? (double?)null : a.Hot / Economy.POT_HOT / max, Dr = d.Dr, Haste = d.Haste, Color = hp ? "#ff7a6a" : "#7ab8ff" });
             Rev++; return true;
         }
-        /** Thần hành tới mọi map, không giới hạn cấp (chủ dự án bỏ ngày 18/12/2026; bản web chỉ cho tới map có Min − 2 ≤ cấp). Bot vẫn tự chọn bãi theo cấp quái. */
-        public bool CanTravel(string id) => id != null && World.MAP.Has(id);
+        /** Thần hành tới mọi map đang mở (World.Open: chỉ map JX2), không giới hạn cấp (chủ dự án bỏ ngày 18/12/2026; bản web chỉ cho tới map có Min − 2 ≤ cấp). Bot vẫn tự chọn bãi theo cấp quái. */
+        public bool CanTravel(string id) => id != null && World.MAP.Has(id) && World.Open(id);
         /** Phí thần hành: chỉ tính khi nhảy thẳng từ bãi này sang bãi khác */
         public double TravelFee(string id) => Town || World.IsTown(id) ? 0 : Economy.TRAVEL_FEE;
         public bool Travel(string id)
@@ -95,7 +130,7 @@ namespace LacKiem.Sim
             var c = C; if (Dead || !Near("rebirth") || !CanRebirth()) return false;
             var k = Economy.RebirthCost(c.Rebirth); c.Money -= k.Money; c.LsT -= k.LsT; c.Mats["loiLuanHoi"] = c.Mats["loiLuanHoi"] - k.Core;
             c.Rebirth++; c.Lvl = Economy.REBIRTH_START; c.Xp = 0; c.Attr = Chars.EmptyAttr(); c.AttrPts = Chars.TotalPotential(Economy.REBIRTH_START, c.Rebirth);
-            Refresh(); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax;
+            GrantMounts(false); Refresh(); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax;
             Emit(new RebirthEvent { N = c.Rebirth }); Log("Trùng sinh lần " + Js.Num(c.Rebirth) + ". Về cấp " + Js.Num(Economy.REBIRTH_START) + ", mỗi cấp nhận " + Js.Num(Attrs.PotPerLevel(c.Rebirth)) + " điểm tiềm năng.", "good");
             Rev++; return true;
         }
@@ -105,15 +140,20 @@ namespace LacKiem.Sim
          * Bái sư nhập môn ở Sứ giả các phái: đổi phái (và chọn nhánh nếu phái có nhánh), bỏ chiêu Tân Thủ và hoàn điểm võ công,
          * học đòn thường, tẩy tiềm năng miễn phí một lần, nhận một vũ khí của phái. Phái có nhánh mà không nêu nhánh thì vào nhánh đầu.
          */
-        public bool JoinSect(string id, string branch = null)
+        public bool JoinSect(string id, string branch = null) => JoinSect(id, branch, false);
+        /// <summary>test: lối tắt của nút thử (TestBoost), bỏ qua điều kiện đứng cạnh Sứ giả, đang là Tân Thủ, đủ cấp, giới tính</summary>
+        bool JoinSect(string id, string branch, bool test)
         {
-            var c = C; if (Dead || !Near("sect") || !CanJoin(id)) return false;
+            var c = C; if (Dead || (!test && (!Near("sect") || !CanJoin(id)))) return false;
+            if (test && (id == "tanthu" || Skills.SECTS[id] == null)) return false;
             var bs = Skills.BranchesOf(id); if (bs.Count > 0) { branch = branch ?? bs[0].Id; if (Skills.Branch(id, branch) == null) return false; } else branch = "";
             double spent = 0; foreach (var kv in c.Skills) spent += Skills.SKILL[kv.Key]?.Sect == "tanthu" ? kv.Value : 0;
-            c.Sect = id; c.Branch = branch; c.Skills = new JsMap<double> { [Skills.Basic(id, branch).Id] = 1 }; c.SkillPts += Math.Max(0, spent - 1); c.Hotbar = Chars.NewHotbar();
+            c.Sect = id; c.Branch = branch; c.Skills = new JsMap<double> { [Skills.Basic(id, branch).Id] = 1 }; c.SkillPts += Math.Max(0, spent - 1); c.Hotbar = Chars.NewHotbar(); LearnGather(); ResetQi();
             c.Attr = Chars.EmptyAttr(); c.AttrPts = Chars.TotalPotential(c.Lvl, c.Rebirth);
-            if (c.Bag.Count < Chars.BAG_MAX) { var it = Items.MakeItem(Rng, c.NextId++, id, c.Lvl, 1, "weapon", wpnRng); c.Bag.Add(it); Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q }); }
+            if (c.Bag.Count < Chars.BAG_MAX) { var it = NewItem(Rng, c.NextId++, id, c.Lvl, 1, "weapon", wpnRng, BranchWeapon); c.Bag.Add(it); Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q }); }
             foreach (var qid in c.Quests.Keys()) if (Qstep(qid)?.Kind == "sect") Advance(qid);
+            // Phái có ngựa thưởng (Dương Gia): nhận ngựa và lên ngựa luôn, vì chiêu của phái chỉ đánh được khi cưỡi
+            GrantMounts(true); if (Mounts.LadderOf(id) != null) MountUp();
             Player.Look = Chars.LookOf(c); Order = null; Queued = null; Refresh();
             var bn = Skills.Branch(id, branch)?.Name;
             Emit(new SectEvent { Id = id }); Log("Bái sư nhập môn " + Skills.SECTS[id].Name + (bn != null ? ", theo nhánh " + bn : "") + ". Tiềm năng được trả lại để cộng theo đường của phái.", "good");
@@ -126,7 +166,7 @@ namespace LacKiem.Sim
         public bool ChooseBranch(string branch)
         {
             var c = C; if (Dead || !Skills.NeedBranch(c.Sect, c.Branch) || Skills.Branch(c.Sect, branch) == null) return false;
-            c.Branch = branch; var b = Skills.Basic(c.Sect, branch); if (!Tr(c.Skills[b.Id])) c.Skills[b.Id] = 1; c.Hotbar = Chars.NewHotbar();
+            c.Branch = branch; var b = Skills.Basic(c.Sect, branch); if (!Tr(c.Skills[b.Id])) c.Skills[b.Id] = 1; c.Hotbar = Chars.NewHotbar(); LearnGather(); ResetQi();
             Player.Look = Chars.LookOf(c); Order = null; Queued = null; Cds = new JsMap<double>(); Refresh();
             Emit(new SectEvent { Id = c.Sect }); Log("Theo nhánh " + Skills.Branch(c.Sect, branch).Name + " của " + Skills.SECTS[c.Sect].Name + ".", "good");
             return true;
@@ -206,6 +246,26 @@ namespace LacKiem.Sim
 
         /// <summary>k: AttrId</summary>
         public void AddAttr(string k, double n = 1) { var c = C; n = Math.Min(n, c.AttrPts); if (n <= 0) return; c.Attr[k] += n; c.AttrPts -= n; Refresh(); }
+        /// <summary>Tổng điểm tiềm năng đã cộng vào tám tiềm năng</summary>
+        public double AttrSpent() { double n = 0; var c = C; foreach (var k in Attrs.ATTR_IDS) n += c.Attr[k]; return n; }
+        /// <summary>Lý do chưa tẩy điểm tiềm năng miễn phí được; null là tẩy được. Chỉ Tân Thủ (chưa vào phái) được tẩy, không tính lúc Thử võ công</summary>
+        public string ResetAttrsWhy()
+        {
+            if (Testing != null) return "Đang thử võ công, không tẩy điểm được.";
+            if (C.Sect != "tanthu") return "Đã vào phái thì không còn tẩy điểm miễn phí.";
+            return AttrSpent() > 0 ? null : "Chưa cộng điểm tiềm năng nào.";
+        }
+        /// <summary>
+        /// Tẩy điểm tiềm năng miễn phí, không giới hạn số lần, khi chưa vào phái (chủ dự án chốt 19/12/2026): mọi điểm đã cộng trở về
+        /// số điểm chưa cộng, chỉ số tính lại. Không dùng RNG, không đổi cấu trúc save; auto không gọi lệnh này.
+        /// </summary>
+        public bool ResetAttrs()
+        {
+            if (ResetAttrsWhy() != null) return false;
+            var c = C; double n = AttrSpent(); c.Attr = Chars.EmptyAttr(); c.AttrPts += n; Refresh();
+            Log("Đã tẩy điểm tiềm năng, trả lại " + Js.Num(n) + " điểm để cộng lại.", "good");
+            return true;
+        }
         public bool Learn(string id)
         {
             var c = C; var sd = Skills.SKILL[id]; if (sd == null) return false; double lv = c.Skills[id];
@@ -214,13 +274,31 @@ namespace LacKiem.Sim
                 if (LearnWhy(id) != null) return false; var k = LearnCost(id);
                 c.Xp -= k.Xp; c.Money -= k.Money; c.Skills[id] = lv + 1; Refresh(); if (!Tr(lv)) BarFill(); return true;
             }
-            if (!Tr(c.SkillPts) || lv >= Skills.SKILL_MAX || c.Lvl < sd.Unlock + lv * 2 - (Tr(lv) ? 1 : 0)) return false;
+            if (!Tr(c.SkillPts) || lv >= Skills.SKILL_MAX || c.Lvl < sd.Unlock + lv * 2 - (Tr(lv) ? 1 : 0) || !FameOk(sd)) return false;
             c.Skills[id] = lv + 1; c.SkillPts--; Refresh(); if (!Tr(lv)) BarFill(); return true;
         }
+        /// <summary>Đủ danh vọng để học và lên cấp chiêu này chưa (Points.FameNeed); đang Thử võ công thì luôn đủ</summary>
+        public bool FameOk(SkillDef sd) => Testing != null || C.Fame >= Points.FameNeed(sd);
+        /// <summary>Cộng danh vọng (chỉ tăng); qua bậc mới thì báo nhật ký</summary>
+        void GainFame(double n)
+        {
+            if (!(n > 0)) return; var c = C; int t0 = Points.FameTier(c.Fame); c.Fame += n; int t1 = Points.FameTier(c.Fame);
+            if (t1 > t0) Log("Danh vọng đạt bậc " + Points.FAME_TIERS[t1].Name + ".", "good");
+            Rev++;
+        }
+        /// <summary>Cộng điểm sư môn: điểm tích lũy và điểm tiêu được cùng tăng; qua danh hiệu mới thì báo nhật ký</summary>
+        void GainSumon(double n)
+        {
+            if (!(n > 0)) return; var c = C; var s = Sumon; string a = Points.SumonTitle(c.Sect, s.Pts); s.Pts += n; s.Spend += n; string b = Points.SumonTitle(c.Sect, s.Pts);
+            if (b != null && b != a) Log("Sư môn phong danh hiệu " + b + ".", "good");
+            Rev++;
+        }
+        /// <summary>Cộng công trạng: tích lũy và tiêu được cùng tăng (nguồn đầu tiên là lôi đài, chưa nối)</summary>
+        void GainMerit(double n) { if (!(n > 0)) return; C.Merit += n; C.MeritSpend += n; Rev++; }
         public bool CanLearn(string id)
         {
             var sd = Skills.SKILL[id]; if (sd == null) return false; if (Skills.IsNew(sd)) return LearnWhy(id) == null;
-            var c = C; double lv = c.Skills[id]; return c.SkillPts > 0 && lv < Skills.SKILL_MAX && c.Lvl >= sd.Unlock + lv * 2 - (Tr(lv) ? 1 : 0);
+            var c = C; double lv = c.Skills[id]; return c.SkillPts > 0 && lv < Skills.SKILL_MAX && c.Lvl >= sd.Unlock + lv * 2 - (Tr(lv) ? 1 : 0) && FameOk(sd);
         }
         /// <summary>Kinh nghiệm và tiền để học hoặc lên cấp kế tiếp của chiêu kiểu mới (học là miễn phí)</summary>
         public (double Xp, double Money) LearnCost(string id)
@@ -229,18 +307,34 @@ namespace LacKiem.Sim
             double xpNeed = c.Lvl >= World.LEVEL_MAX ? 0 : World.XpNeed(c.Lvl, c.Rebirth);
             return Economy.SkillUpCost(k, Skills.NeedLvl(sd, k), xpNeed);
         }
-        /// <summary>Vì sao chưa học hoặc lên cấp được chiêu kiểu mới: null là được; 'max' | 'branch' | 'lvl' | 'xp' | 'money'</summary>
+        /// <summary>Đã có các chiêu phải học trước (SkillDef.Req, theo script sư phụ JX2): đủ mọi chiêu, hoặc một trong số đó khi ReqAny</summary>
+        public bool ReqOk(SkillDef sd)
+        {
+            if (sd.Req == null || sd.Req.Count == 0) return true;
+            bool any = false, all = true;
+            foreach (var kv in sd.Req) { bool ok = C.Skills[kv.Key] >= kv.Value; any |= ok; all &= ok; }
+            return sd.ReqAny ? any : all;
+        }
+        /// <summary>Vì sao chưa học hoặc lên cấp được chiêu kiểu mới: null là được; 'max' | 'branch' | 'lvl' | 'req' | 'fame' | 'xp' | 'money'</summary>
         public string LearnWhy(string id)
         {
             var c = C; var sd = Skills.SKILL[id]; double lv = c.Skills[id];
             if (lv >= Skills.MaxLv(sd)) return "max";
             if (sd.Sect != c.Sect || sd.Branch != c.Branch) return "branch";
             if (c.Lvl < Skills.NeedLvl(sd, lv + 1)) return "lvl";
+            if (lv == 0 && Testing == null && !ReqOk(sd)) return "req";
+            if (!FameOk(sd)) return "fame";
             var k = LearnCost(id); if (c.Xp < k.Xp) return "xp"; if (c.Money < k.Money) return "money";
             return null;
         }
 
-        public void Equip(Item it) { var c = C; int i = c.Bag.IndexOf(it); if (i < 0 || !Chars.CanEquip(c, it)) return; c.Bag.RemoveAt(i); var old = c.Equip[it.Slot]; if (old != null) c.Bag.Add(old); c.Equip[it.Slot] = it; Refresh(); Player.Look = Chars.LookOf(c); }
+        public void Equip(Item it)
+        {
+            var c = C; int i = c.Bag.IndexOf(it); if (i < 0 || !Chars.CanEquip(c, it)) return;
+            // Trang sức vào một trong hai ô trang sức (Items.EquipSlot)
+            string s = Items.EquipSlot(c.Equip, it);
+            c.Bag.RemoveAt(i); var old = c.Equip[s]; if (old != null) c.Bag.Add(old); c.Equip[s] = it; Refresh(); Player.Look = Chars.LookOf(c);
+        }
         /// <summary>s: Slot</summary>
         public void Unequip(string s) { var c = C; var it = c.Equip[s]; if (it == null || c.Bag.Count >= Chars.BAG_MAX) return; c.Equip.Delete(s); c.Bag.Add(it); Refresh(); Player.Look = Chars.LookOf(c); }
         /** Sửa đầy độ bền ở thợ rèn */
@@ -257,7 +351,7 @@ namespace LacKiem.Sim
         public string Enhance(Item it)
         {
             var c = C; if (!Near("smith") || it.Plus >= Items.PLUS_MAX) return "no"; var e = Items.EnhanceCost(it); if (c.Money < e.Money || c.Iron < e.Iron) return "no";
-            c.Money -= e.Money; c.Iron -= e.Iron; bool ok = Rng.Chance(e.Rate); if (ok) it.Plus++; else if (it.Plus >= 6) it.Plus--;
+            c.Money -= e.Money; c.Iron -= e.Iron; bool ok = Rng.Chance(e.Rate); if (ok) it.Plus++; else if (it.Plus + 1 >= Items.PLUS_DROP) it.Plus--;
             Emit(new EnhanceEvent { Ok = ok, Plus = it.Plus }); Log(ok ? Items.ItemName(it) + " lên +" + Js.Num(it.Plus) + "." : "Cường hóa " + Items.ItemName(it) + " thất bại, còn +" + Js.Num(it.Plus) + ".", ok ? "good" : "bad"); Refresh(); return ok ? "ok" : "fail";
         }
         /** Đổi tiền thường lấy linh thạch khóa ở chỗ thương nhân, giá rất cao */
@@ -277,29 +371,138 @@ namespace LacKiem.Sim
         /// <summary>
         /// Cho vào túi mỗi món lớp nền đã có tranh một chiếc (phẩm chất xoay vòng để thấy đủ màu) và 5 bình mỗi loại thuốc có tranh.
         /// Chỉ để thử giao diện, bot và sim không gọi. RNG riêng theo c.NextId để không lệch chuỗi ngẫu nhiên của chiến đấu.
-        /// Trả số món đã cho.
+        /// Chỉ lấy khóa mặc được (loại vũ khí hoặc ô có trong Items.SLOTS, kể cả quần) và mỗi dòng dùng chung
+        /// một lần. Từ khi đủ tranh 7 bậc thì số món nhiều hơn sức chứa của túi, nên lệnh dừng khi túi đầy; muốn soi bậc cao thì
+        /// dùng TestKitTiers. Trả số món đã cho.
         /// </summary>
         public int TestKit()
         {
-            var c = C; var rng = new Rng((int)(c.NextId * 7919 + 17)); int n = 0, q = 0;
+            var c = C; var rng = new Rng((int)(c.NextId * 7919 + 17)); int n = 0, q = 0; var seen = new HashSet<ItemLook>();
             foreach (var kv in ItemLooks.BASE_LOOKS)
             {
                 if (string.IsNullOrEmpty(kv.Value?.Art)) continue;
-                if (c.Bag.Count >= Chars.BAG_MAX) { Log("Túi đầy, không nhận thêm được đồ thử.", "bad"); break; }
                 // Khóa dạng t<bậc>_<loại vũ khí hoặc ô>; bậc n ứng với cấp (n − 1) × 10, thấp nhất cấp 1
                 var key = kv.Key; int us = key.IndexOf('_');
                 double tier = double.Parse(key.Substring(1, us - 1), System.Globalization.CultureInfo.InvariantCulture);
                 string rest = key.Substring(us + 1);
                 bool weapon = Equipment.WEAPON_TYPES.Has(rest);
-                var it = Items.MakeItem(rng, c.NextId++, c.Sect, Math.Max(1, (tier - 1) * 10), q % 5, weapon ? "weapon" : rest, null);
-                if (weapon) { it.WeaponType = rest; it.Name = Items.ItemLook(it)?.Name ?? it.Name; }
-                c.Bag.Add(it); n++; q++;
+                if (!weapon && Array.IndexOf(Items.SLOTS, rest) < 0) continue;
+                if (!seen.Add(kv.Value)) continue;
+                if (c.Bag.Count >= Chars.BAG_MAX) { Log("Túi đầy, không nhận thêm được đồ thử.", "bad"); break; }
+                c.Bag.Add(TestItem(rng, tier, rest, q % 5)); n++; q++;
             }
             foreach (var kv in Economy.POTS)
                 for (int t = 0; t < kv.Value.Length; t++)
                     if (!string.IsNullOrEmpty(kv.Value[t].Art)) c.Pots[kv.Key][t] += 5;
             Log("Nhận đồ thử: " + Js.Num(n) + " món đã có tranh, mỗi loại thuốc có tranh 5 bình.", "good");
             Rev++; return n;
+        }
+
+        /// <summary>Một món thử của bậc tranh `tier` (1 đến 7): `kind` là loại vũ khí hoặc ô. Chỉ các lệnh thử gọi, với RNG riêng của chúng.</summary>
+        Item TestItem(Rng rng, double tier, string kind, double q)
+        {
+            var c = C; bool weapon = Equipment.WEAPON_TYPES.Has(kind);
+            return NewItem(rng, c.NextId++, c.Sect, Math.Max(1, (tier - 1) * 10), q, weapon ? "weapon" : kind, null, weapon ? kind : null);
+        }
+
+        /// <summary>Loại vũ khí lấy làm mẫu cho từng bậc tranh trong các lệnh thử, để mỗi bậc thấy một loại khác nhau</summary>
+        static readonly string[] TEST_WEAPON = { "short_staff", "saber", "sword", "bow", "staff", "crossbow", "claw" };
+        static readonly string[] TEST_SLOTS = { "helm", "armor", "pants", "boots", "pendant", "ring" };
+
+        /// <summary>
+        /// Lệnh thử, chỉ để chụp ảnh soi tranh (DevShot `-lk-kit 3,7`): cho vào túi một vũ khí, nón, áo, quần, giày, ngọc bội, nhẫn của
+        /// từng bậc tranh trong `tiers` (1 đến 7), phẩm chất xoay vòng. Bot, sim và giao diện phát hành không gọi; RNG riêng như TestKit.
+        /// Trả số món đã cho.
+        /// </summary>
+        public int TestKitTiers(params int[] tiers)
+        {
+            var c = C; var rng = new Rng((int)(c.NextId * 7919 + 29)); int n = 0, q = 0;
+            foreach (int t in tiers)
+            {
+                if (t < 1 || t > 7) continue;
+                for (int i = 0; i <= TEST_SLOTS.Length; i++)
+                {
+                    if (c.Bag.Count >= Chars.BAG_MAX) { Log("Túi đầy, không nhận thêm được đồ thử.", "bad"); Rev++; return n; }
+                    c.Bag.Add(TestItem(rng, t, i == 0 ? (t >= 2 ? BranchWeapon : null) ?? TEST_WEAPON[t - 1] : TEST_SLOTS[i - 1], q % 5)); n++; q++;
+                }
+            }
+            Log("Nhận đồ thử: " + Js.Num(n) + " món.", "good");
+            Rev++; return n;
+        }
+
+        /// <summary>
+        /// Lệnh thử, chỉ để chụp ảnh soi hình đồ rơi (DevShot `-lk-drops`): rải quanh người chơi một loạt đồ rơi đủ năm phẩm chất,
+        /// có vũ khí và áo của bậc tranh 3 và 7, tiền, linh thạch khóa, linh thạch, thuốc, tinh thiết, Lõi Luân Hồi. Đồ nằm ngoài tầm
+        /// tự nhặt (0,75 ô) và tồn tại 10 phút. Bot, sim và giao diện phát hành không gọi; RNG riêng, không đụng RNG của chiến đấu.
+        /// Trả số món đã rải.
+        /// </summary>
+        public int TestDrops()
+        {
+            var c = C; var p = Player; var rng = new Rng((int)(c.NextId * 7919 + 43)); var list = new List<Drop>();
+            void item(double tier, string kind, double q) => list.Add(new Drop { Item = TestItem(rng, tier, kind, q) });
+            item(3, "sword", 0); item(3, "armor", 1); item(7, "saber", 2); item(7, "armor", 3); item(7, "helm", 4);
+            item(3, "boots", 3); item(3, "pendant", 2); item(7, "ring", 4); item(5, "claw", 1); item(1, "short_staff", 0); item(3, "pants", 1); item(7, "pants", 3);
+            list.Add(new Drop { Money = 1234 }); list.Add(new Drop { LsK = 3 }); list.Add(new Drop { LsT = 2 });
+            list.Add(new Drop { HpPot = 1, PotT = 0 }); list.Add(new Drop { MpPot = 1, PotT = 3 }); list.Add(new Drop { Iron = 5 }); list.Add(new Drop { Mat = "loiLuanHoi" });
+            // Xếp hai hàng ngang trên màn hình, một hàng phía sau và một hàng phía trước người chơi (màn hình: ngang theo x − y, dọc theo x + y)
+            int per = (list.Count + 1) / 2;
+            for (int i = 0; i < list.Count; i++)
+            {
+                int row = i / per, col = i % per, cnt = row == 0 ? per : list.Count - per;
+                double h = (col - (cnt - 1) / 2.0) * 0.8, v = row == 0 ? -1.5 : 1.5;
+                var at = PathFind.NearestFree(Map, new Pt(p.X + v + h, p.Y + v - h));
+                var d = list[i]; d.Id = nid++; d.X = at?.X ?? p.X + v + h; d.Y = at?.Y ?? p.Y + v - h; d.T = 600; Drops.Add(d);
+            }
+            Rev++; return list.Count;
+        }
+
+        /// <summary>
+        /// Chỉ để thử (nút ở Cài đặt, chủ dự án yêu cầu 20/12/2026): đưa nhân vật lên ít nhất cấp TEST_LVL qua đường lên cấp thường
+        /// (đủ điểm tiềm năng, điểm võ công của từng cấp), cho đủ danh vọng học mọi chiêu kể cả chiêu cuối, và đưa mọi chiêu của phái,
+        /// nhánh hiện tại lên cấp cao nhất. Khác Thử võ công ở chỗ
+        /// thay đổi này là thật và được lưu. Auto, sim không gọi. Đang thử võ công, đang trong trận lôi đài hoặc trọng thương thì không làm.
+        /// </summary>
+        public const double TEST_LVL = 60;
+        /// <summary>Phẩm chất của bộ đồ nút thử mặc cho nhân vật (3 là Cực phẩm)</summary>
+        public const double TEST_GEAR_Q = 3;
+        /// <summary>
+        /// Như TestBoost nhưng vào thẳng một phái và nhánh trước (không cần gặp Sứ giả, không cần làm nhiệm vụ; đang ở phái khác thì đổi
+        /// sang phái này), rồi cộng hết tiềm năng vào tiềm năng chính của phái và mặc một bộ đồ cùng cấp phẩm TEST_GEAR_Q (vũ khí đúng loại của phái), để vào
+        /// lôi đài thử ngay.
+        /// </summary>
+        public bool TestBoost(string sect, string branch = null)
+        {
+            var c = C; if (Testing != null || Duel != null || Dead || sect == null || sect == "tanthu" || Skills.SECTS[sect] == null) return false;
+            var bs = Skills.BranchesOf(sect); if (bs.Count > 0 && branch != null && Skills.Branch(sect, branch) == null) return false;
+            if (!TestBoost()) return false;
+            if (c.Sect != sect || (bs.Count > 0 && c.Branch != (branch ?? bs[0].Id))) { if (!JoinSect(sect, branch, true)) return false; }
+            TestBoost();
+            // Tiềm năng: tẩy rồi dồn hết vào tiềm năng chính của phái
+            c.Attr = Chars.EmptyAttr(); c.AttrPts = Chars.TotalPotential(c.Lvl, c.Rebirth); AddAttr(Skills.MainOf(c.Sect, c.Branch), c.AttrPts);
+            // Đồ: mỗi ô một món cùng cấp, phẩm TEST_GEAR_Q; vũ khí đúng loại của phái, nhánh (kiếm cho Võ Đang Đạo Gia…). RNG riêng để
+            // không lệch chuỗi ngẫu nhiên chiến đấu. Món đang mặc về túi nếu còn chỗ, không thì bị thay
+            var grng = new Rng(0x7e57 + c.NextId); var wts = Chars.WeaponTypesOf(c);
+            foreach (var sl in Items.SLOTS)
+            {
+                var it = NewItem(grng, c.NextId++, c.Sect, c.Lvl, TEST_GEAR_Q, sl, null, sl == "weapon" && wts.Count > 0 ? wts[0] : null);
+                var old = c.Equip[sl]; if (old != null && c.Bag.Count < Chars.BAG_MAX) c.Bag.Add(old);
+                c.Equip[sl] = it;
+            }
+            Player.Look = Chars.LookOf(c);
+            Refresh(); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax; Rev++; return true;
+        }
+        public bool TestBoost()
+        {
+            var c = C; if (Testing != null || Duel != null || Dead) return false;
+            double mul = XpMul; SetXpMul(1);
+            for (int i = 0; i < 200 && c.Lvl < TEST_LVL; i++) GainXp(World.XpNeed(c.Lvl, c.Rebirth) - c.Xp);
+            SetXpMul(mul);
+            if (c.Fame < Points.FAME_ULT) GainFame(Points.FAME_ULT - c.Fame);
+            // Mọi chiêu của phái và nhánh hiện tại lên cấp cao nhất, xếp vào bộ chiêu
+            foreach (var s in MySkills) c.Skills[s.Id] = Skills.MaxLv(s);
+            BarFill();
+            Refresh(); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax;
+            Log("Thử: nhân vật ở cấp " + Js.Num(c.Lvl) + ", danh vọng " + Js.Num(c.Fame) + ", mọi chiêu ở cấp cao nhất.", "good"); Rev++; return true;
         }
 
         /* ---------------- Thử võ công (mở từ Cài đặt, không lưu) ---------------- */
@@ -321,7 +524,9 @@ namespace LacKiem.Sim
             // cùng cấp; món cũ nằm trong bản chụp, thoát thử là trả lại. RNG riêng để không làm lệch chuỗi ngẫu nhiên của chiến đấu
             var wts = Chars.WeaponTypesOf(c); var cur = c.Equip["weapon"]; bool fit = false;
             if (cur != null) for (int i = 0; i < wts.Count; i++) if (wts[i] == cur.WeaponType) { fit = true; break; }
-            if (wts.Count > 0 && !fit) c.Equip["weapon"] = Items.MakeItem(new Rng(0x7e57), c.NextId++, sect, c.Lvl, 2, "weapon", null, wts[0]);
+            if (wts.Count > 0 && !fit) c.Equip["weapon"] = NewItem(new Rng(0x7e57), c.NextId++, sect, c.Lvl, 2, "weapon", null, wts[0]);
+            // Thử nhánh có chiêu chỉ đánh khi cưỡi (Dương Gia): nhận tạm ngựa thưởng của phái và lên ngựa; thoát thử là trả lại như cũ
+            GrantMounts(false); if (HorseSkills) MountUp(); else Dismount();
             Cds = new JsMap<double>(); Order = null; Queued = null; Player.Look = Chars.LookOf(c); Refresh(); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax;
             if (!Mobs.Exists(m => m.Def?.Id == "honhan" && m.Hp > 0)) CallDummies();
             BarFill();

@@ -1,3 +1,4 @@
+using LacKiem.Core;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -77,6 +78,7 @@ namespace LacKiem.Runtime
         {
             var shader = Resources.Load<Shader>("LacKiemToon") ?? Shader.Find("LacKiem/Toon");
             if (shader == null) { Debug.LogWarning($"[LacKiem] Thiếu shader LacKiemToon, {who} giữ chấm tròn."); return false; }
+            toon = shader;
 
             model = Instantiate(kit.Body, transform, false).transform;
             model.name = "body";
@@ -133,7 +135,8 @@ namespace LacKiem.Runtime
             Hanfu = Hanfu.Create(model, animator, shader, bodyName, kit.ClothEase);
             if (Hanfu != null) mats.Add(Hanfu.Mat);
             // Nón, giày, ngọc bội, nhẫn (GearVisual.cs), đo lúc còn tư thế gốc; ẩn tới khi Look có món
-            Gear = GearVisual.Create(model, animator, shader, bodyName);
+            // Thân JX2 đổi đồ bằng mảnh lưới của tủ đồ, không đội thêm nón, giày, bao tay dựng bằng code
+            if (kit.Wardrobe == null && string.IsNullOrEmpty(kit.Jx2Body)) Gear = GearVisual.Create(model, animator, shader, bodyName);
             if (Gear != null) mats.Add(Gear.Mat);
             model.localPosition = new Vector3(0, -foot, 0);
             // Thân hình thon lại (chủ dự án 18/12/2026: model gốc là dáng "siêu anh hùng", to ngang và cơ bắp quá so với nhân vật kiếm hiệp):
@@ -150,7 +153,8 @@ namespace LacKiem.Runtime
             sorting = gameObject.AddComponent<SortingGroup>();
             if (animator == null) Debug.LogWarning($"[LacKiem] Model của {who} không có Animator, chỉ đứng yên.");
             else if (!animator.isHuman) Debug.LogWarning($"[LacKiem] Model của {who} chưa nhập dạng Humanoid (Rig → Humanoid), chỉ đứng yên.");
-            else BuildGraph(kit.Clips);
+            else { footIk = kit.FootIK; var ex = Jx2Anims.Get(kit.Jx2Body); extraNames = ex?.Names; extraClips = ex?.Clips; BuildGraph(kit.Clips); }
+            wardrobe = Jx2Closet.Get(kit.Jx2Body) ?? kit.Wardrobe;
             return true;
         }
 
@@ -362,6 +366,83 @@ namespace LacKiem.Runtime
 
         static string Short(string n) { int k = n.LastIndexOf('|'); return k >= 0 ? n.Substring(k + 1) : n; }
 
+        Jx2Wardrobe wardrobe;
+        Look outfitLook; string outfitKey;
+        Shader toon;
+        /// <summary>Vũ khí cầm tay JX2 ở hai khe S_HL, S_HR (dựng lần đầu cần tới)</summary>
+        MeshFilter armL, armR;
+
+        /// <summary>Đang cầm vũ khí JX2 thật trên tay (FlyingWeapon thì ẩn binh khí bay dựng bằng code)</summary>
+        public bool HoldsWeapon { get; private set; }
+
+        /// <summary>
+        /// Thân JX2: đổi mảnh đầu, thân, chân theo mão, áo, hạ y đang mặc và gắn vũ khí cầm tay, theo tên mảnh hình của mẫu món
+        /// (Look.Gear.HelmLook..., ItemTpl.Look). Ô trống hoặc mảnh không có trong tủ đồ thì mặc mảnh gốc; tay không thì không cầm gì.
+        /// Kit khác không có tủ đồ thì bỏ qua.
+        /// </summary>
+        public void SyncOutfit(Look l)
+        {
+            if (wardrobe == null || model == null || ReferenceEquals(l, outfitLook)) return;
+            outfitLook = l;
+            var g = l?.Gear;
+            string key = g == null ? "" : g.HelmLook + "|" + g.ArmorLook + "|" + g.PantsLook + "|" + g.WeaponLook + "|" + g.Hand;
+            if (key == outfitKey) return;
+            outfitKey = key;
+            Wear(Jx2Wardrobe.HEAD, wardrobe.Find(wardrobe.Head, g?.HelmLook)); Wear(Jx2Wardrobe.BODY, wardrobe.Find(wardrobe.Body, g?.ArmorLook));
+            Wear(Jx2Wardrobe.LEG, wardrobe.Find(wardrobe.Leg, g?.PantsLook));
+            var arm = wardrobe.Weapon(g?.WeaponLook); double hand = g?.Hand ?? 0;
+            // Tay cầm theo cột "Cầm trên tay" của bảng vũ khí JX2: 0 tay phải, 1 tay trái (cung, đàn), 2 hai tay (song đao, trảo)
+            bool l1 = HoldArm(ref armL, Jx2Wardrobe.SOCKET_L, arm != null && hand >= 1 ? arm.L : null, arm?.LTex);
+            bool r1 = HoldArm(ref armR, Jx2Wardrobe.SOCKET_R, arm != null && hand != 1 ? arm.R : null, arm?.RTex);
+            HoldsWeapon = l1 || r1;
+        }
+
+        static readonly Color STEEL = new Color(0.72f, 0.74f, 0.78f);
+
+        /// <summary>Đặt lưới m (texture t) vào khe socket; m null thì ẩn. Trả true khi khe đang hiện vũ khí</summary>
+        bool HoldArm(ref MeshFilter mf, string socket, Mesh m, Texture2D t)
+        {
+            if (mf == null)
+            {
+                if (m == null) return false;
+                Transform s = null;
+                foreach (var tr in model.GetComponentsInChildren<Transform>(true)) if (tr.name == socket) { s = tr; break; }
+                if (s == null) return false;
+                var go = new GameObject("jx_arm_" + socket) { layer = model.gameObject.layer };
+                go.transform.SetParent(s, false);
+                mf = go.AddComponent<MeshFilter>();
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = MakeMat(toon, null, null, go.name);
+                mr.shadowCastingMode = ShadowCastingMode.Off; mr.receiveShadows = false;
+                mr.lightProbeUsage = LightProbeUsage.Off; mr.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            }
+            mf.gameObject.SetActive(m != null);
+            if (m == null) return false;
+            mf.sharedMesh = m;
+            var mat = mf.GetComponent<MeshRenderer>().sharedMaterial;
+            // Vài vũ khí bậc cao thiếu texture trong dữ liệu đã bung: tô màu thép thay cho màu trắng
+            mat.SetTexture("_BaseMap", t); mat.SetColor("_BaseColor", t != null ? Color.white : STEEL);
+            return true;
+        }
+
+        void Wear(string renderer, Jx2Wardrobe.Piece pc)
+        {
+            if (pc == null || pc.Mesh == null) return;
+            foreach (var smr in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (smr.gameObject.name != renderer) continue;
+                smr.sharedMesh = pc.Mesh;
+                if (pc.Tex != null) foreach (var m in smr.sharedMaterials) if (m != null) m.SetTexture("_BaseMap", pc.Tex);
+            }
+        }
+
+        /// <summary>Kéo bàn chân về đích IK ghi trong clip; clip nướng từ JX2 không có đường cong đích nên phải tắt (bật thì chân co hết về gốc)</summary>
+        bool footIk = true;
+
+        /// <summary>Tiền tố vai của động tác gốc JX2 (Jx2Anims.Get)</summary>
+        public const string JX = "jx:";
+        string[] extraNames; AnimationClip[] extraClips;
+
         void BuildGraph(AnimationClip[] clips)
         {
             var byName = new Dictionary<string, AnimationClip>();
@@ -369,6 +450,9 @@ namespace LacKiem.Runtime
             var list = new List<(string, AnimationClip)>();
             foreach (var (role, names) in Hero3D.CLIPS)
                 foreach (var n in names) if (byName.TryGetValue(n, out var c)) { list.Add((role, c)); break; }
+            if (extraNames != null && extraClips != null)
+                for (int i = 0; i < extraNames.Length && i < extraClips.Length; i++)
+                    if (extraClips[i] != null) list.Add((JX + extraNames[i], extraClips[i]));
             if (list.Count == 0) { Debug.LogWarning("[LacKiem] HeroKit không có clip nào trong bảng CLIPS, nhân vật đứng yên."); return; }
 
             animator.runtimeAnimatorController = null;
@@ -382,7 +466,7 @@ namespace LacKiem.Runtime
             {
                 var (role, clip) = list[i];
                 var p = AnimationClipPlayable.Create(graph, clip);
-                p.SetApplyFootIK(true);
+                p.SetApplyFootIK(footIk);
                 graph.Connect(p, 0, mixer, i);
                 mixer.SetInputWeight(i, 0);
                 inputs.Add(p); roleIndex[role] = i; roleLen[role] = clip.length;

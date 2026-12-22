@@ -240,7 +240,7 @@ namespace LacKiem.Runtime.UI
                 var tp = t; bool on = sheet.P == t;
                 var b = new Button(() => { if (sheet.P != tp) { Show(sheet, tp); SheetTabs(); Highlight(); } }) { text = t.Title };
                 b.style.fontSize = dense ? 14 : 18; b.style.color = on ? Theme.Col(ac) : C("#a89c88");
-                if (on && Bold != null) b.style.unityFontDefinition = UnityEngine.UIElements.FontDefinition.FromSDFFont(Bold);
+                UseDisp(b);
                 b.style.backgroundColor = on ? Theme.Col(ac, 0.10f) : Color.clear;
                 b.style.height = dense ? CLOSE_DENSE : CLOSE; b.style.minWidth = dense ? 84 : 120; b.style.paddingLeft = b.style.paddingRight = dense ? 12 : 18;
                 b.style.marginLeft = 0; b.style.marginRight = 4; b.style.marginTop = b.style.marginBottom = 0;

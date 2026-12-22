@@ -241,9 +241,9 @@ namespace LacKiem.Tests
         public void SaveDiVeVaMigrate()
         {
             // Đi về: việc đang làm, điểm, chuỗi, bộ đếm ngày giữ nguyên; tên trường camelCase như phần còn lại của save
-            var g = Joined(21, "thieulam", 16); var t = Want(g, "kill"); t.N = 3; var s = g.Sumon; s.Pts = 120; s.Streak = 4; s.Today = 7; s.Rounds = 2; s.Done = 24; s.Day = Economy.DayOf(g.C.Epoch);
+            var g = Joined(21, "thieulam", 16); var t = Want(g, "kill"); t.N = 3; var s = g.Sumon; s.Pts = 120; s.Spend = 90; s.Streak = 4; s.Today = 7; s.Rounds = 2; s.Done = 24; s.Day = Economy.DayOf(g.C.Epoch);
             var js = SaveFile.Serialize(g.C);
-            StringAssert.Contains("\"sumon\":{\"pts\":120,\"task\":{\"on\":true,\"kind\":\"kill\",\"map\":\"" + t.Map + "\",\"mob\":\"" + t.Mob + "\",\"npc\":\"\",\"item\":\"\",\"hub\":\"lacha\",\"need\":" + Js.Num(t.Need) + ",\"n\":3}", js);
+            StringAssert.Contains("\"sumon\":{\"pts\":120,\"spend\":90,\"task\":{\"on\":true,\"kind\":\"kill\",\"map\":\"" + t.Map + "\",\"mob\":\"" + t.Mob + "\",\"npc\":\"\",\"item\":\"\",\"hub\":\"lacha\",\"need\":" + Js.Num(t.Need) + ",\"n\":3}", js);
             StringAssert.Contains("\"sectJobs\":true", js);
             var c2 = SaveFile.Parse(js, NOW); Assert.IsNotNull(c2, "save bản 12 không nạp được");
             Assert.AreEqual(js, SaveFile.Serialize(c2), "đi về làm đổi dữ liệu");
@@ -252,7 +252,7 @@ namespace LacKiem.Tests
             // Bản 11 (chưa có sumon) lên bản 12: trạng thái trống, auto mặc định bật việc sư môn
             var old = JObject.Parse(js); old.Remove("sumon"); old["v"] = 11; ((JObject)old["bot"]).Remove("sectJobs");
             var c3 = SaveFile.Parse(old.ToString(Newtonsoft.Json.Formatting.None), NOW); Assert.IsNotNull(c3, "save bản 11 không nạp được");
-            Assert.AreEqual(Chars.SAVE_V, c3.V); Assert.AreEqual(12, Chars.SAVE_V);
+            Assert.AreEqual(Chars.SAVE_V, c3.V);
             Assert.IsTrue(c3.Sumon != null && c3.Sumon.Task != null && !c3.Sumon.Task.On && c3.Sumon.Pts == 0 && c3.Sumon.Today == 0 && c3.Sumon.Streak == 0 && c3.Sumon.Done == 0, "save cũ phải bắt đầu với việc sư môn trống");
             Assert.IsTrue(c3.Bot.SectJobs, "save cũ chưa có công tắc thì mặc định bật");
             Assert.IsTrue(new Game(c3, 3).CanAcceptSectTask(), "save cũ đã nhập môn mà không nhận được việc");

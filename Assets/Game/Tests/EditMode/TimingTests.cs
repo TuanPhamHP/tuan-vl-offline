@@ -97,7 +97,7 @@ namespace LacKiem.Tests
             // Một khung giật chứa nhiều nhịp: cue sinh với P nội suy theo vị trí nhịp trong khung, không bỏ cue nào khi tab hiện
             var c = Chars.SimChar("Khung", BotConfig.DefaultBot()); var g = new Game(c, 3); g.StartTest("vodang");
             var d = new Director(); var drops = new List<DropReason>(); d.OnDrop = (_, why) => drops.Add(why);
-            var t = g.Mobs.Find(m => m.Hp > 0); g.Attack(t.Id, "dg_tichduong");
+            var t = g.Mobs.Find(m => m.Hp > 0); g.Attack(t.Id, "jx126");
             int born = 0;
             for (int f = 0; f < 60; f++)
             {
@@ -107,7 +107,7 @@ namespace LacKiem.Tests
             Assert.IsTrue(born > 10, $"chỉ sinh {born} cue");
             Assert.IsFalse(drops.Contains(DropReason.Hidden) || drops.Contains(DropReason.Cut), "bỏ cue khi không ẩn, không gián đoạn");
             // Tab ẩn: không tạo cue
-            int made = d.Stats.Made; g.Attack(t.Id, "dg_tichduong");
+            int made = d.Stats.Made; g.Attack(t.Id, "jx126");
             for (int s = 0; s < 40; s++) { g.Tick(Timing.DT); foreach (var e in g.Events) d.OnEvent(e, g, true); g.Events.Clear(); }
             Assert.IsTrue(d.Stats.Drop[(int)DropReason.Hidden] > 0, "tab ẩn mà không bỏ cue nào");
         }

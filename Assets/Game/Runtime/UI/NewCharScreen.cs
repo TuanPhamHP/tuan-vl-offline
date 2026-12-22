@@ -21,7 +21,7 @@ namespace LacKiem.Runtime
         static readonly string[] TEN_NU = { "Nguyệt", "Tuyết", "Thanh Y", "Linh", "Yên", "Lan", "Vân Thường", "Uyển", "Băng", "Tố Tâm" };
 
         Action<string, string> done;
-        UIDocument doc; PanelSettings ps; FontAsset font;
+        UIDocument doc; PanelSettings ps;
         TextField nameF; Label err; Button nam, nu;
         string gender = "nam";
 
@@ -53,13 +53,11 @@ namespace LacKiem.Runtime
         void OnDestroy()
         {
             if (ps != null) Destroy(ps);
-            if (font != null) Destroy(font);
         }
 
         void Build(VisualElement root)
         {
-            var reg = Resources.Load<Font>("NotoSans-Regular");
-            if (reg != null) { font = FontAsset.CreateFontAsset(reg); root.style.unityFontDefinition = FontDefinition.FromSDFFont(font); }
+            Ui.UseBody(root);
             root.style.color = C(Theme.TX1); root.style.fontSize = 18;
             root.style.position = Position.Absolute; root.style.left = 0; root.style.top = 0; root.style.right = 0; root.style.bottom = 0;
             root.style.backgroundColor = C(Theme.BG0, 0.97f);

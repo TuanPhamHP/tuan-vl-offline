@@ -185,7 +185,7 @@ namespace LacKiem.Runtime
 
         sealed class Slot
         {
-            public Humanoid3D H; public Beast3D B; public HeroMotion M;
+            public Humanoid3D H; public Beast3D B; public Jx2Actor J; public HeroMotion M;
             /// <summary>Thú: giây từ lúc chết (ngã nghiêng khi thiếu clip chết), pha nhún khi thiếu clip đi</summary>
             public float DeadT, Phase;
             public bool Seen, Snap;
@@ -204,6 +204,9 @@ namespace LacKiem.Runtime
         /// <summary>Bộ thú (null thì quái thú giữ chấm tròn) và pool thú theo id quái</summary>
         readonly BeastKit beasts;
         readonly Dictionary<string, Stack<Beast3D>> beastPool = new Dictionary<string, Stack<Beast3D>>();
+        /// <summary>Model gốc JX2 (Look.Model "jx2:…", Jx2Actor): pool theo khóa model, khóa dựng lỗi thì không thử lại</summary>
+        readonly Dictionary<string, Stack<Jx2Actor>> jxPool = new Dictionary<string, Stack<Jx2Actor>>();
+        readonly HashSet<string> jxBroken = new HashSet<string>();
         /// <summary>Loài có model lỗi khi dựng: không thử lại mỗi khung</summary>
         readonly HashSet<string> beastBroken = new HashSet<string>();
         /// <summary>Mũ, râu, binh khí của từng model người (null: model không gắn được); shader toon cho đồ gắn ngoài</summary>
@@ -281,12 +284,17 @@ namespace LacKiem.Runtime
             for (int keep = POOL_MAX - 1; total > BEAST_POOL_TOTAL && keep >= 0; keep--)
                 foreach (var st in beastPool.Values)
                     while (st.Count > keep && total > BEAST_POOL_TOTAL) { UnityEngine.Object.Destroy(st.Pop().gameObject); total--; }
+            total = 0;
+            foreach (var st in jxPool.Values) total += st.Count;
+            for (int keep = POOL_MAX - 1; total > BEAST_POOL_TOTAL && keep >= 0; keep--)
+                foreach (var st in jxPool.Values)
+                    while (st.Count > keep && total > BEAST_POOL_TOTAL) { UnityEngine.Object.Destroy(st.Pop().gameObject); total--; }
         }
 
         /// <summary>Độ cao đỉnh đầu (đơn vị Unity trên mặt đất) của NPC đang hiện 3D, cộng khe cho nhãn</summary>
         public bool NpcHead(string id, out float z)
         {
-            if (npcs.TryGetValue(id, out var s)) { z = Head(s.Size); return true; }
+            if (npcs.TryGetValue(id, out var s)) { z = s.J != null ? s.J.HeadZ(s.Size) : Head(s.Size); return true; }
             z = 0; return false;
         }
 
@@ -294,7 +302,7 @@ namespace LacKiem.Runtime
         {
             if (mobs.TryGetValue(id, out var s))
             {
-                z = s.B != null ? s.B.HeadZ(s.Size) : Head(s.Size) + (s.St != null && s.St.Ghost ? HOVER * Hero3D.HEIGHT_UP * Iso.UP * s.Size : 0);
+                z = s.J != null ? s.J.HeadZ(s.Size) : s.B != null ? s.B.HeadZ(s.Size) : Head(s.Size) + (s.St != null && s.St.Ghost ? HOVER * Hero3D.HEIGHT_UP * Iso.UP * s.Size : 0);
                 return true;
             }
             z = 0; return false;
@@ -321,6 +329,12 @@ namespace LacKiem.Runtime
             if (broken) return false;
             var l = q.Look; float size = (float)(l?.Scale ?? 1);
             npcs.TryGetValue(q.Id, out var s);
+            // Model gốc JX2: có thì vẽ bằng nó, đang tải gói thì chấm tròn, máy chưa nhập thì về thân NPC chung bên dưới
+            if ((s == null || s.J != null) && Jx2Actor.Parse(l?.Model, out var jk, out var jp))
+            {
+                int r = JxNpc(q, jk, jp, s, player, talking);
+                if (r != 0) return r > 0;
+            }
             if (!InView(Iso.W(q.X, q.Y), size, s != null)) return false;
             if (s == null)
             {
@@ -346,11 +360,48 @@ namespace LacKiem.Runtime
             return true;
         }
 
+        /// <summary>
+        /// Vẽ một người chạy trên map không phải NPC đứng yên hay quái (kẻ hôi trái của Game.Plant): thân NPC chung theo Look, đặt ở
+        /// vị trí đã nội suy, quay theo hướng chạy, đứng yên thì cúi như đang nói chuyện. Dùng chung bảng npcs nên End() tự thu hồi.
+        /// </summary>
+        public bool Runner(string id, Look look, Vector2 pos, double dir, bool moving, float tilesPerSec)
+        {
+            if (broken) return false;
+            float size = (float)(look?.Scale ?? 1);
+            npcs.TryGetValue(id, out var s);
+            if (!InView(Iso.W(pos.x, pos.y), size, s != null)) return false;
+            if (s == null)
+            {
+                if (Full) return false;
+                if (!npcStyles.TryGetValue(id, out var st)) npcStyles[id] = st = MakeStyle(look, id, false);
+                s = Take(st, size, st.C3, 0.35f, st.C3, 0.2f);
+                if (s == null) return false;
+                npcs[id] = s;
+            }
+            s.Seen = true;
+            float target = Iso.Yaw(dir);
+            s.Yaw = s.Snap ? target : Mathf.LerpAngle(s.Yaw, target, 1 - Mathf.Exp(-dt * 12));
+            s.H.Place(pos, s.Yaw);
+            float v = moving ? tilesPerSec * Iso.GROUND / (s.H.Height3 * s.Size) : 0;
+            s.Spd = s.Snap ? v : Mathf.Lerp(s.Spd, v, 1 - Mathf.Exp(-dt * 10));
+            s.M.Step(new HeroMotion.In { Moving = moving, Talking = !moving, Speed = s.Spd }, dt);
+            s.H.Animate(dt, s.M.Clip, s.M.Rate, s.M.Restart);
+            s.H.Hanfu?.SyncTint(s.Tier, s.Robe, s.Trim, s.Glow, s.GlowK);
+            s.H.Gear?.Sync(look);
+            s.Snap = false;
+            return true;
+        }
+
         /// <summary>Vẽ quái hình người bằng model 3D (pos: vị trí sim đã nội suy); false thì WorldView vẽ chấm tròn</summary>
         public bool Mob(Actor a, Vector2 pos)
         {
             if (broken || a.Look == null) return false;
             mobs.TryGetValue(a.Id, out var s);
+            if ((s == null || s.J != null) && Jx2Actor.Parse(a.Def?.Look?.Model ?? a.Look.Model, out var jk, out var jp))
+            {
+                int r = JxMob(a, pos, jk, jp, s);
+                if (r != 0) return r > 0;
+            }
             var st = s?.St ?? StyleOf(a);
             if (!st.Human) return Beast(a, pos, s, st);
             float size = Mathf.Min(WorldView.SizeOf(a), SIZE_MAX);
@@ -506,6 +557,106 @@ namespace LacKiem.Runtime
             return 1 - Mathf.SmoothStep(0, 1, Mathf.Clamp01((u - 0.5f) / 0.5f));
         }
 
+        /* ---------- Model gốc JX2 ---------- */
+
+        /// <summary>Lấy model JX2 từ pool hoặc dựng mới (tính vào BUILD_PER_FRAME); null khi hết lượt dựng, đang tải gói, khóa lỗi.
+        /// missing: máy không có model này (chưa nhập, gói thiếu), bên gọi về hình cũ</summary>
+        Jx2Actor TakeJx(string key, float pct, string who, out bool missing)
+        {
+            missing = false;
+            if (jxBroken.Contains(key)) { missing = true; return null; }
+            Jx2Actor j = null;
+            if (jxPool.TryGetValue(key, out var st) && st.Count > 0) { j = st.Pop(); j.gameObject.SetActive(true); j.ResetMotion(); }
+            else
+            {
+                var data = Jx2NpcKit.Get(key, out var state);
+                if (state == Jx2NpcKit.State.Missing) { missing = true; return null; }
+                if (state == Jx2NpcKit.State.Loading || budget <= 0) return null;
+                budget--;
+                var go = new GameObject("jx2 " + key);
+                go.transform.SetParent(root, false);
+                j = Jx2Actor.Build(go, data, pct, who);
+                if (j == null)
+                {
+                    UnityEngine.Object.Destroy(go); jxBroken.Add(key); missing = true;
+                    Debug.LogWarning($"[LacKiem] Model JX2 {key} dựng lỗi: {who} dùng hình cũ.");
+                    return null;
+                }
+                j.Key = key;
+            }
+            j.SetPct(pct); j.SetFlash(0); j.SetShimmer(0);
+            return j;
+        }
+
+        /// <summary>NPC bằng model JX2: 1 đã vẽ, -1 chưa vẽ được (ngoài vùng, đang tải, hết lượt dựng), 0 không có model (về hình cũ)</summary>
+        int JxNpc(NpcDef q, string key, float pct, Slot s, Vector2 player, bool talking)
+        {
+            if (!InView(Iso.W(q.X, q.Y), 1, s != null)) return -1;
+            if (s == null)
+            {
+                if (Full) return -1;
+                var j = TakeJx(key, pct, "NPC " + q.Id, out bool missing);
+                if (j == null) return missing ? 0 : -1;
+                j.SetRim(Iso.Hex(q.Look?.C3 ?? "#e8c46a"), 0.15f);
+                npcs[q.Id] = s = new Slot { J = j, M = new HeroMotion(j.RoleLen), Snap = true, Size = 1 };
+            }
+            s.Seen = true;
+            double dx = player.x - q.X, dy = player.y - q.Y;
+            double dir = dx * dx + dy * dy < NEAR * NEAR && dx * dx + dy * dy > 1e-4 ? Math.Atan2(dy, dx) : REST_DIR;
+            float target = Iso.Yaw(dir);
+            s.Yaw = s.Snap ? target : Mathf.LerpAngle(s.Yaw, target, 1 - Mathf.Exp(-dt * 5));
+            s.J.Place(new Vector2((float)q.X, (float)q.Y), s.Yaw);
+            s.M.Step(new HeroMotion.In { Talking = talking }, dt);
+            s.J.Animate(dt, s.M.Clip, s.M.Rate, s.M.Restart);
+            s.Snap = false;
+            return 1;
+        }
+
+        /// <summary>Quái bằng model JX2 (đánh, trúng đòn, chết theo state sim như quái thú); mã trả như JxNpc</summary>
+        int JxMob(Actor a, Vector2 pos, string key, float pct, Slot s)
+        {
+            bool boss = a.Def?.Boss == true, elite = a.Elite == true;
+            // Tinh anh, thủ lĩnh nhiệm vụ: Game phóng Look.Scale so với mẫu; boss to thêm một chút cho dễ nhận
+            double defScale = a.Def?.Look?.Scale ?? 1, cur = a.Look?.Scale ?? defScale;
+            float size = (float)(defScale > 0 ? cur / defScale : 1) * (boss ? 1.2f : 1f);
+            if (!InView(Iso.W(pos.x, pos.y), size, s != null)) return -1;
+            if (s == null)
+            {
+                if (Full) return -1;
+                var j = TakeJx(key, pct, "quái " + (a.Def?.Id ?? a.Name), out bool missing);
+                if (j == null) return missing ? 0 : -1;
+                j.SetSize(size);
+                j.SetRim(boss ? BOSS : elite ? ELITE : Iso.Hex(a.Look.C3 ?? "#e8dcc0"), boss ? 0.75f : elite ? 0.55f : 0.15f);
+                j.SetShimmer(boss ? 1 : elite ? ELITE_SHIMMER : 0);
+                mobs[a.Id] = s = new Slot { J = j, M = new HeroMotion(j.RoleLen), Snap = true, Size = size };
+                s.LastState = a.State; s.LastStateT = a.StateT; s.LastFlash = a.Flash ?? 0;
+            }
+            s.Seen = true;
+            var J = s.J;
+            float target = Iso.Yaw(a.Dir);
+            s.Yaw = s.Snap ? target : Mathf.LerpAngle(s.Yaw, target, 1 - Mathf.Exp(-dt * 12));
+            J.Place(pos, s.Yaw);
+            double vx = (a.X - a.Px) / App.DT, vy = (a.Y - a.Py) / App.DT;
+            float v = (float)Math.Sqrt(vx * vx + vy * vy) * Iso.GROUND / (Mathf.Max(J.Height3, 0.3f * Hero3D.HEIGHT_UP) * s.Size);
+            s.Spd = s.Snap ? v : Mathf.Lerp(s.Spd, v, 1 - Mathf.Exp(-dt * 10));
+            bool cast = a.State == "cast", dead = a.State == "dead" || a.Hp <= 0;
+            if (cast && (s.LastState != "cast" || a.StateT < s.LastStateT - 1e-9)) s.CastSerial++;
+            s.LastState = a.State; s.LastStateT = a.StateT;
+            double fl = a.Flash ?? 0;
+            if (fl > s.LastFlash + 1e-6) s.HitSerial++;
+            s.LastFlash = fl;
+            J.SetFlash(fl > 0 ? 0.55f * Mathf.Clamp01((float)(fl / 0.12)) : 0);
+            s.M.Step(new HeroMotion.In
+            {
+                Dead = dead, Casting = cast, Moving = a.State == "move", Attack = a.Def?.Proj == null, Armed = true,
+                CastSerial = s.CastSerial, HitSerial = s.HitSerial, CastDur = a.CastDur, ImpactAt = MobImpact(a.CastDur), Speed = s.Spd,
+            }, dt);
+            J.Animate(dt, s.M.Clip, dead && !J.HasDeath ? 0 : s.M.Rate, s.M.Restart);
+            if (dead) { s.DeadT += dt; if (!J.HasDeath) J.Fall(Mathf.SmoothStep(0, 1, s.DeadT / 0.45f)); } else if (s.DeadT > 0) { s.DeadT = 0; J.Fall(0); }
+            s.Snap = false;
+            return 1;
+        }
+
         /* ---------- Pool ---------- */
 
         Slot Take(Style st, float size, Color glow, float glowK, Color rim, float rimK)
@@ -539,6 +690,14 @@ namespace LacKiem.Runtime
 
         void Release(Slot s)
         {
+            if (s.J != null)
+            {
+                if (!jxPool.TryGetValue(s.J.Key, out var js)) jxPool[s.J.Key] = js = new Stack<Jx2Actor>();
+                if (js.Count >= POOL_MAX) UnityEngine.Object.Destroy(s.J.gameObject);
+                else { s.J.gameObject.SetActive(false); js.Push(s.J); }
+                s.J = null;
+                return;
+            }
             if (s.B != null)
             {
                 if (!beastPool.TryGetValue(s.B.Key, out var bs)) beastPool[s.B.Key] = bs = new Stack<Beast3D>();

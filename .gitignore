@@ -59,3 +59,31 @@ test-results.xml
 # Model thử nghiệm theo giấy phép Quaternius QAL (không được phát tán lại tệp gốc), xem NGUON.txt trong thư mục đó
 /Assets/Game/Art/Characters/Quaternius/Races/
 /Assets/Game/Art/Characters/Quaternius/Races.meta
+
+# Gói tranh vật phẩm của bản web, sinh lại mỗi lần build (Editor/BuildWeb.PackItems)
+/Assets/StreamingAssets/
+/Assets/StreamingAssets.meta
+
+# Tài nguyên lấy từ client JX2 offline (Kingsoft/VNG), sinh bằng menu LacKiem/JX2; không đưa lên git
+/Assets/Game/Art/Jx2/
+/Assets/Game/Art/Jx2.meta
+/Assets/Game/Art/Characters/Resources/Characters/HeroKit_Jx2_Nam.asset
+/Assets/Game/Art/Characters/Resources/Characters/HeroKit_Jx2_Nam.asset.meta
+/Assets/Game/Art/Characters/Resources/Characters/Jx2Wardrobe_Nam.asset
+/Assets/Game/Art/Characters/Resources/Characters/Jx2Wardrobe_Nam.asset.meta
+/Assets/Game/Art/Characters/Resources/Characters/HeroKit_Jx2_Nu.asset
+/Assets/Game/Art/Characters/Resources/Characters/HeroKit_Jx2_Nu.asset.meta
+/Assets/Game/Art/Characters/Resources/Characters/Jx2Wardrobe_Nu.asset
+/Assets/Game/Art/Characters/Resources/Characters/Jx2Wardrobe_Nu.asset.meta
+
+# Icon chiêu gốc JX2 (xuất từ client bằng tools/map/spr.py)
+/Assets/Game/Art/Icons/Resources/Icons/Skills/jx*.png
+/Assets/Game/Art/Icons/Resources/Icons/Skills/jx*.png.meta
+/Assets/Game/Art/Characters/Resources/Characters/Jx2FxTable.asset
+/Assets/Game/Art/Characters/Resources/Characters/Jx2FxTable.asset.meta
+
+# Dữ liệu map JX2 sinh từ client gốc (Tools/Jx2Gen/jx2world.py): gói nền, sprite, tệp trung gian
+/Jx2Data/
+
+# Bộ đệm của Python (Tools/Jx2Gen, scripts)
+__pycache__/

@@ -1,26 +1,58 @@
+using System.Collections;
 using System.Collections.Generic;
 using LacKiem.Core;
 using LacKiem.Data;
 using LacKiem.Sim;
 using UnityEngine;
+using UnityEngine.Networking;
 
 namespace LacKiem.Runtime.UI
 {
     /// <summary>
     /// Bảng tra tranh đồ, dược phẩm và hàng cửa hàng linh thạch theo id tranh (thay artUrl của src/ui/art.ts). Tranh là PNG trong
-    /// Assets/Game/Art/Items/Resources/Items/, cắt bằng scripts/item-art.py: &lt;id&gt; 512 px cho thẻ, &lt;id&gt;_s 128 px cho ô.
+    /// Assets/Game/Art/Items/Pack/, cắt bằng scripts/item-art.py: &lt;id&gt; 512 px cho thẻ, &lt;id&gt;_s 128 px cho ô.
+    /// Thư mục này không nằm trong Resources: bản web gói nó thành AssetBundle riêng (Editor/BuildWeb.PackItems ghi vào
+    /// StreamingAssets/&lt;PACK&gt;), vì tệp data chính đã sát trần 25 MiB của Cloudflare. App gọi Load() một lần lúc khởi động rồi mới
+    /// dựng game; trong Editor tranh đọc thẳng từ AssetDatabase nên không cần gói.
     /// Nạp lần đầu khi cần rồi giữ trong cache (cả kết quả thiếu); thiếu tranh thì trả null, giao diện vẽ ô thường.
+    /// Đây là cửa duy nhất nạp tranh đồ: bảng, HUD và hình đồ rơi (World/DropView) đều gọi qua lớp này.
     /// </summary>
     public static class ItemArt
     {
+        /// <summary>Thư mục tranh trong dự án và tên tệp gói trong StreamingAssets (Editor/BuildWeb dùng chung)</summary>
+        public const string DIR = "Assets/Game/Art/Items/Pack/", PACK = "tranh-do";
+
         static readonly Dictionary<string, Texture2D> cache = new Dictionary<string, Texture2D>();
+        static AssetBundle pack;
+
+        /// <summary>
+        /// Tải gói tranh của bản build (một lần, lúc khởi động). Địa chỉ kèm buildGUID để mỗi bản build lấy đúng gói của nó, không
+        /// dính bản trình duyệt đã lưu. Tải lỗi thì game vẫn chạy, ô đồ vẽ hình thường. Trong Editor không làm gì.
+        /// </summary>
+        public static IEnumerator Load()
+        {
+            if (Application.isEditor || pack != null) yield break;
+            string url = Application.streamingAssetsPath + "/" + PACK + "?v=" + Application.buildGUID;
+            using (var req = UnityWebRequestAssetBundle.GetAssetBundle(url))
+            {
+                yield return req.SendWebRequest();
+                if (req.result != UnityWebRequest.Result.Success) { Debug.LogWarning("[LacKiem] Không tải được gói tranh đồ: " + req.error); yield break; }
+                pack = DownloadHandlerAssetBundle.GetContent(req);
+            }
+            // Kết quả thiếu đã lưu trước khi có gói (nếu có) không còn đúng
+            cache.Clear();
+        }
 
         public static Texture2D Get(string artId, bool small)
         {
             if (string.IsNullOrEmpty(artId)) return null;
             string key = small ? artId + "_s" : artId;
             if (cache.TryGetValue(key, out var t)) return t;
-            t = Resources.Load<Texture2D>("Items/" + key);
+#if UNITY_EDITOR
+            t = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>(DIR + key + ".png");
+#else
+            t = pack != null ? pack.LoadAsset<Texture2D>(key) : null;
+#endif
             cache[key] = t;
             return t;
         }
@@ -28,7 +60,69 @@ namespace LacKiem.Runtime.UI
         /// <summary>Id tranh của món đồ: lớp nền tra theo LookKey (ô, loại vũ khí, bậc tranh)</summary>
         public static string IdOf(Item it) => it == null ? null : Items.ItemLook(it)?.Art;
 
-        public static Texture2D Of(Item it, bool small) => Get(IdOf(it), small);
+        /// <summary>Tranh món: món JX2 lấy icon của mẫu trong atlas (cùng một icon 36 px cho ô và thẻ); đồ lớp nền theo IdOf</summary>
+        public static Texture2D Of(Item it, bool small)
+        {
+            var t = it != null ? Jx2Items.Get(it.T) : null;
+            if (t != null && atlas != null) return Jx2Icon(t.Icon);
+            return Get(IdOf(it), small);
+        }
+
+        /* ---------- Đồ JX2: bảng mẫu và atlas icon (Tools/Jx2Gen/gen_items.py) ---------- */
+        static Texture2D atlas;
+        static readonly Dictionary<int, Texture2D> jxIcons = new Dictionary<int, Texture2D>();
+
+        /// <summary>
+        /// Nạp bảng mẫu đồ JX2 và atlas icon trước khi dựng game. Bản web tải từ StreamingAssets (Editor/BuildWeb.CopyJx2Items chép
+        /// sang, địa chỉ kèm buildGUID); Editor đọc thẳng Jx2Data của dự án. Thiếu bảng thì game chạy với đồ lớp nền cũ
+        /// </summary>
+        public static IEnumerator LoadJx2()
+        {
+            if (Jx2Items.Loaded && atlas != null) yield break;
+            if (Application.platform != RuntimePlatform.WebGLPlayer) { LoadJx2Local(); yield break; }
+            string bas = Application.streamingAssetsPath + "/", v = "?v=" + Application.buildGUID;
+            using (var req = UnityWebRequest.Get(bas + Jx2Items.TSV + v))
+            {
+                yield return req.SendWebRequest();
+                if (req.result != UnityWebRequest.Result.Success) { Debug.LogWarning("[LacKiem] Không tải được bảng đồ JX2: " + req.error); yield break; }
+                Jx2Items.Load(req.downloadHandler.text);
+            }
+            using (var req = UnityWebRequest.Get(bas + Jx2Items.ATLAS + v))
+            {
+                yield return req.SendWebRequest();
+                if (req.result == UnityWebRequest.Result.Success) SetAtlas(req.downloadHandler.data);
+                else Debug.LogWarning("[LacKiem] Không tải được icon đồ JX2: " + req.error);
+            }
+        }
+
+        /// <summary>Editor, bản máy tính: đọc bảng mẫu và atlas trong &lt;dự án&gt;/Jx2Data ngay (không chờ)</summary>
+        public static void LoadJx2Local()
+        {
+            string dir = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Jx2Data"));
+            if (!Jx2Items.Loaded) Jx2Items.LoadFile(System.IO.Path.Combine(dir, Jx2Items.SRC_TSV));
+            string ico = System.IO.Path.Combine(dir, Jx2Items.SRC_ATLAS);
+            if (atlas == null && System.IO.File.Exists(ico)) SetAtlas(System.IO.File.ReadAllBytes(ico));
+            Debug.Log($"[LacKiem] Đồ JX2: {Jx2Items.ALL.Count} mẫu, atlas icon {(atlas != null ? atlas.width + "x" + atlas.height : "thiếu")}");
+        }
+
+        static void SetAtlas(byte[] png)
+        {
+            var t = new Texture2D(2, 2, TextureFormat.RGBA32, false) { name = "jx2-item-icons" };
+            if (!t.LoadImage(png)) { Object.Destroy(t); return; }
+            atlas = t; jxIcons.Clear();
+        }
+
+        /// <summary>Icon ô số i của atlas (ICON_COLS ô mỗi hàng, hàng 0 ở trên cùng ảnh), cắt một lần rồi giữ</summary>
+        static Texture2D Jx2Icon(int i)
+        {
+            if (i < 0 || atlas == null) return null;
+            if (jxIcons.TryGetValue(i, out var t)) return t;
+            int n = Jx2Items.ICON, x = i % Jx2Items.ICON_COLS * n, y = atlas.height - (i / Jx2Items.ICON_COLS + 1) * n;
+            if (y < 0) { jxIcons[i] = null; return null; }
+            t = new Texture2D(n, n, TextureFormat.RGBA32, false) { name = "jx2-icon-" + i, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            t.SetPixels(atlas.GetPixels(x, y, n, n)); t.Apply(false, true);
+            jxIcons[i] = t; return t;
+        }
 
         /// <summary>Tranh dược phẩm: k là "hp" hoặc "mp", t là phẩm cấp 0..5</summary>
         public static Texture2D Pot(string k, int t, bool small)
@@ -41,6 +135,7 @@ namespace LacKiem.Runtime.UI
         public static Texture2D Goods(string id, bool small)
         {
             var d = ItemLooks.Goods(id);
+            if (d != null && d.Art != null && d.Art.StartsWith("ngua:")) return MountUi.Icon(Mounts.Get(d.Art.Substring(5)));
             return d != null ? Get(d.Art, small) : null;
         }
 
@@ -56,11 +151,28 @@ namespace LacKiem.Runtime.UI
             return 128;
         }
 
+        /// <summary>
+        /// Trần cỡ texture trên bản web của tranh trang bị lớp nền (Editor/BuildWeb.WebTextures đọc): id dạng t&lt;bậc 1..7&gt;_&lt;món&gt; có
+        /// dòng trong BASE_LOOKS thì 256 cho bản thẻ (bản _s do bên gọi đặt 128); 0 là id này không phải tranh trang bị lớp nền.
+        /// </summary>
+        public static int GearWebMax(string id) => id != null && id.Length > 3 && id[0] == 't' && id[1] >= '1' && id[1] <= '7' && id[2] == '_' && ItemLooks.BASE_LOOKS.Has(id) ? 256 : 0;
+
         /// <summary>Icon tiền cỡ 128 px cho dòng giá và số dư: linh thạch thường (linh_thach_s) và linh thạch khóa (linh_thach_khoa_s)</summary>
         public static Texture2D LinhThach => Get("linh_thach", true);
         public static Texture2D LinhThachKhoa => Get("linh_thach_khoa", true);
         /// <summary>Icon tiền theo mã tiền của cửa hàng (ShopDef.Cur): "lsK" là linh thạch khóa, còn lại là linh thạch thường</summary>
         public static Texture2D Coin(string cur) => cur == "lsK" ? LinhThachKhoa : LinhThach;
+
+        /// <summary>Icon kinh nghiệm (bình ngọc lục có khói linh khí) cho ô thưởng: bản 512 px hoặc bản 128 px</summary>
+        public static Texture2D KinhNghiem(bool small) => Get("kinh_nghiem", small);
+
+        static readonly Dictionary<string, Texture2D> uiCache = new Dictionary<string, Texture2D>();
+        /// <summary>Mảnh giao diện tranh raster trong Resources/Ui/&lt;đường dẫn&gt; (Ui/PhucLoi/dai_lua…); thiếu thì null, bảng tự vẽ hình thay</summary>
+        public static Texture2D UiPiece(string path)
+        {
+            if (!uiCache.TryGetValue(path, out var t)) { t = Resources.Load<Texture2D>("Ui/" + path); uiCache[path] = t; }
+            return t;
+        }
 
         static Texture2D glow;
 

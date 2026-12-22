@@ -1,0 +1,174 @@
+# Sinh bảng trang bị JX2 cho game (đợt 1 của phần đồ, docs/thiet-ke/jx2-cua-hang-thu-kho.md, trang duyệt "Duyệt đồ JX2"):
+#   Jx2Data/items.tsv        mỗi dòng một mẫu món (vũ khí, mão, áo, hạ y, trang sức) mặc được bằng hai dáng người game đã dựng
+#   Jx2Data/item-icons.png   atlas icon nhỏ 36×36 (a1.spr), ICON_COLS ô mỗi hàng, cột "icon" của bảng là số ô
+#   Jx2Data/wardrobe.tsv     mảnh hình mà Editor/Jx2/Jx2HeroImport nhập vào tủ đồ (đợt 6): mão, áo, hạ y theo dáng, vũ khí cầm tay
+# Cột "look" là mảnh hình món hiện trên người: tên mảnh của chính món nếu client có đủ lưới và texture, thiếu thì mượn mảnh của món
+# cùng ô, cùng dáng (vũ khí: cùng loại) có cấp gần nhất. Cột "hand" của vũ khí: 0 tay phải, 1 tay trái (cung, đàn), 2 hai tay.
+# Dữ liệu nằm ngoài tệp data chính của bản web (sát trần 26,2 MB): bản web nạp từ StreamingAssets (BuildWeb chép sang), Editor,
+# sim, test đọc thẳng Jx2Data. Nguồn: catalog/rules/items/<bảng>.json (tools/rules/items.py), icon bung từ pak bằng tools/map.
+# Chạy: python3 -I Tools/Jx2Gen/gen_items.py [thư mục jx2-assets]
+import sys, os, json, math, statistics
+ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/personal/jx2-assets')
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OUT = os.path.join(REPO, 'Jx2Data')
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'map'))
+from jxpak import Packs  # noqa: E402
+from spr import Spr  # noqa: E402
+from PIL import Image  # noqa: E402
+
+# detail vũ khí JX2 → loại vũ khí của game (Equipment.WEAPON_TYPES)
+WTYPE = {0: 'gauntlet', 1: 'hidden_weapon', 2: 'sword', 3: 'saber', 4: 'bow', 5: 'staff', 6: 'spear', 7: 'twin_blades', 8: 'zen_staff',
+         9: 'brush', 10: 'zither', 11: 'claw', 12: 'flute', 13: 'lingzhi', 14: 'dagger'}
+# detail → ô của game: mão, áo, hạ y giữ khóa ô cũ (helm, armor, pants); trang sức (102: hương nang, ngọc bội, hộ phù, nhẫn) vào ô ring
+SLOT = {103: 'helm', 100: 'armor', 101: 'pants', 102: 'ring'}
+TABLES = ['weapon', 'cap', 'cloth', 'shoe', 'ring']
+# Dáng người game đã dựng: 1 nam tiêu chuẩn (nam_std), 3 nữ gợi cảm (nu_sex); đồ dáng 2, 4 chưa mặc được
+BODIES = (None, 0, 1, 3)
+# route JX2 → id nhánh của game (gen_skills.py BID)
+BID = {4: 'votong', 14: 'daogia'}
+ICON = 36
+ICON_COLS = 56
+K_MIN, K_MAX = 0.7, 1.6
+
+
+def clean(s):
+    return (s or '').replace('\t', ' ').replace('\n', ' ').replace('\r', ' ').strip()
+
+
+# Dáng người → thư mục động tác trong catalog/player_parts.tsv; ô của game → ô bộ phận
+BODY_DIR = {1: 'MA_STD', 3: 'FM_SEX'}
+PART_SLOT = {'helm': 'head', 'armor': 'body', 'pants': 'leg'}
+# Bảng lưới vũ khí cầm tay của client (Weapon, lưới và mtl tay trái, tay phải), tên tệp là mã băm đường dẫn settings
+WEAPON_TABLE = '7595bfee'
+
+
+def power(r, slot):
+    """Sức mạnh gốc của món để so với món cùng ô, cùng cấp: sát thương trung bình (vũ khí), tổng phòng thủ (giáp)"""
+    if slot == 'weapon':
+        p = r.get('phys_damage') or [0, 0]; m = r.get('magic_damage') or [0, 0]
+        return max(sum(p) / 2, sum(m) / 2)
+    d = r.get('defence_phys_magic')
+    return sum(d) if d else 0
+
+
+rows = []
+for t in TABLES:
+    d = json.load(open(os.path.join(ROOT, 'catalog/rules/items', t + '.json'), encoding='utf-8'))
+    for r in d['items']:
+        det = r['detail']
+        slot = 'weapon' if det in WTYPE else SLOT.get(det)
+        if not slot or not r.get('icon_small') or not r.get('req_level') or not r.get('name'): continue
+        if r.get('req_body') not in BODIES: continue
+        if slot == 'weapon' and not r.get('phys_damage'): continue
+        if slot in ('helm', 'armor', 'pants') and not r.get('defence_phys_magic'): continue
+        rt = r.get('req_route')
+        rows.append({'r': r, 'slot': slot, 'id': '%d_%d' % (det, r['particular']), 'branch': BID.get(rt, 'jx%d' % rt) if rt else '',
+                     'pw': power(r, slot)})
+
+# Hệ số mạnh yếu: sức mạnh gốc chia trung vị của các món cùng ô (vũ khí: mọi loại) có cấp yêu cầu trong khoảng ±5
+by_slot = {}
+for x in rows: by_slot.setdefault(x['slot'], []).append(x)
+for slot, xs in by_slot.items():
+    for x in xs:
+        if x['pw'] <= 0: x['k'] = 1.0; continue
+        lv = x['r']['req_level']
+        near = [y['pw'] for y in xs if y['pw'] > 0 and abs(y['r']['req_level'] - lv) <= 5]
+        med = statistics.median(near) if near else x['pw']
+        x['k'] = round(max(K_MIN, min(K_MAX, x['pw'] / med)), 3)
+
+# Atlas icon
+packs = Packs()
+icons = {}; tiles = []; miss = 0
+for x in rows:
+    p = x['r']['icon_small']
+    if p in icons: x['icon'] = icons[p]; continue
+    data = packs.read(p)
+    im = None
+    if data:
+        try: im = Spr(data).image(0, full=True).convert('RGBA')
+        except Exception: im = None
+    if im is None: miss += 1; x['icon'] = -1; icons[p] = -1; continue
+    if im.size != (ICON, ICON): im = im.resize((ICON, ICON), Image.LANCZOS)
+    icons[p] = len(tiles); x['icon'] = len(tiles); tiles.append(im)
+rows = [x for x in rows if x['icon'] >= 0]
+n_rows = math.ceil(len(tiles) / ICON_COLS)
+atlas = Image.new('RGBA', (ICON_COLS * ICON, n_rows * ICON))
+for i, im in enumerate(tiles): atlas.paste(im, ((i % ICON_COLS) * ICON, (i // ICON_COLS) * ICON))
+os.makedirs(OUT, exist_ok=True)
+atlas.save(os.path.join(OUT, 'item-icons.png'), optimize=True)
+
+# Mảnh hình: bộ phận người chơi có đủ tệp (tools/catalog.py) và lưới vũ khí có trong gói
+parts = {}
+for ln in open(os.path.join(ROOT, 'catalog/player_parts.tsv'), encoding='utf-8'):
+    c = ln.rstrip('\n').split('\t')
+    if len(c) >= 6: parts.setdefault(c[3], c)
+raw = os.path.join(ROOT, 'raw'); wfile = None
+for pk in ('shiina', 'update', 'update_c', 'settings_c', 'settings'):
+    f = os.path.join(raw, pk, WEAPON_TABLE + '.txt')
+    if os.path.exists(f): wfile = f; break
+weapons = {}
+for ln in open(wfile, 'rb').read().decode('gb18030', 'ignore').split('\r\n')[1:]:
+    c = ln.split('\t')
+    if len(c) < 6 or not c[0] or c[0] in weapons: continue
+    l = c[1] if c[1] and packs.find(c[1]) is not None else ''; rr = c[4] if c[4] and packs.find(c[4]) is not None else ''
+    if l or rr: weapons[c[0]] = (l, c[2] if l else '', rr, c[5] if rr else '')
+
+
+def body_of(x):
+    """Dáng của món: req_body, món dùng chung (0) thì suy từ tiền tố tên mảnh hình"""
+    b = x['r'].get('req_body')
+    if b: return b
+    show = clean(x['r'].get('show_type'))
+    return 1 if show.startswith('标准男') else 3 if show.startswith('性感女') else 0
+
+
+def own_look(x):
+    r = x['r']; show = clean(r.get('show_type'))
+    if x['slot'] == 'weapon': return show if show in weapons else ''
+    if x['slot'] not in PART_SLOT: return ''
+    p = parts.get(show)
+    return show if p and p[0] == BODY_DIR.get(body_of(x)) and p[1] == PART_SLOT[x['slot']] else ''
+
+
+for x in rows: x['own'] = own_look(x)
+for x in rows:
+    x['look'] = x['own']
+    if x['look'] or x['slot'] not in ('weapon', 'helm', 'armor', 'pants') or not clean(x['r'].get('show_type')): continue
+    r = x['r']
+    if x['slot'] == 'weapon': same = [y for y in rows if y['own'] and y['slot'] == 'weapon' and y['r']['detail'] == r['detail']]
+    else: same = [y for y in rows if y['own'] and y['slot'] == x['slot'] and body_of(y) == body_of(x)]
+    if same:
+        best = min(same, key=lambda y: (abs(y['r']['req_level'] - r['req_level']), y['branch'] != x['branch'], y['id']))
+        x['look'] = best['own']
+
+COLS = ['id', 'slot', 'wtype', 'name', 'lvl', 'sex', 'body', 'branch', 'tier', 'dur', 'price', 'k', 'icon', 'show', 'set', 'drop', 'desc',
+        'look', 'hand']
+rows.sort(key=lambda x: (x['slot'], x['r']['req_level'], x['id']))
+with open(os.path.join(OUT, 'items.tsv'), 'w', encoding='utf-8') as fh:
+    fh.write('# Sinh bởi Tools/Jx2Gen/gen_items.py, đừng sửa tay. Cột: ' + ' '.join(COLS) + '\n')
+    for x in rows:
+        r = x['r']
+        v = [x['id'], x['slot'], WTYPE.get(r['detail'], '') if x['slot'] == 'weapon' else '', clean(r['name']), r['req_level'], r.get('req_sex') or 0,
+             r.get('req_body') or 0, x['branch'], r.get('tier') or 1, r.get('durability') or 0, r.get('price') or 0, x['k'], x['icon'],
+             clean(r.get('show_type')), r.get('set_id') or 0, clean(r.get('drop_name')), clean(r.get('desc')), x['look'],
+             r.get('hand') or 0 if x['slot'] == 'weapon' else 0]
+        fh.write('\t'.join(str(a) for a in v) + '\n')
+# Tủ đồ: mảnh mặc định (bộ phận số 0 của mỗi dáng, mỗi ô: khi ô trống) rồi mọi mảnh mà cột look dùng
+with open(os.path.join(OUT, 'wardrobe.tsv'), 'w', encoding='utf-8') as fh:
+    fh.write('# Sinh bởi Tools/Jx2Gen/gen_items.py. part: dáng ô tên lưới texture (dòng đầu mỗi dáng, ô là mảnh mặc định);'
+             ' weapon: tên lưới-trái mtl-trái lưới-phải mtl-phải\n')
+    done = set()
+    for c in sorted(parts.values(), key=lambda c: (c[0], c[1], int(c[2]))):
+        if c[0] in BODY_DIR.values() and c[2] == '0' and c[3] not in done: done.add(c[3]); fh.write('\t'.join(['part'] + c[:2] + c[3:6]) + '\n')
+    for x in rows:
+        lk = x['look']
+        if not lk or lk in done: continue
+        done.add(lk)
+        if x['slot'] == 'weapon': fh.write('\t'.join(['weapon', lk] + list(weapons[lk])) + '\n')
+        else: c = parts[lk]; fh.write('\t'.join(['part'] + c[:2] + c[3:6]) + '\n')
+cnt = {}
+for x in rows: cnt[x['slot']] = cnt.get(x['slot'], 0) + 1
+own = sum(1 for x in rows if x['own']); borrow = sum(1 for x in rows if x['look'] and not x['own'])
+print('mảnh hình: %d món có mảnh riêng, %d món mượn mảnh gần cấp, tủ đồ %d mảnh' % (own, borrow, len(done)))
+print('mẫu món: %d %s; icon: %d (thiếu %d); atlas %dx%d, %.1f MB' % (len(rows), cnt, len(tiles), miss, atlas.width, atlas.height,
+      os.path.getsize(os.path.join(OUT, 'item-icons.png')) / 1e6))

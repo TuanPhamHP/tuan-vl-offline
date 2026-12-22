@@ -67,6 +67,9 @@ namespace LacKiem.Data
         };
         public static SectLines LinesOf(string sect) => (sect != null ? LINES[sect] : null) ?? COMMON;
 
+        // Phái sinh từ JX2 (SkillsJx2.SECTS) chưa có lời riêng: dùng lời chung
+        static SectTasks() { foreach (var sd in SkillsJx2.SECTS) if (LINES[sd.Id] == null) LINES[sd.Id] = COMMON; }
+
         /// <summary>Lời người nhận thư đáp lại</summary>
         public const string TALK_REPLY = "Thư của quý phái, ta nhận rồi. Về thưa lại rằng mọi việc vẫn như đã hẹn.";
 

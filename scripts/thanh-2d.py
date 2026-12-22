@@ -8,6 +8,7 @@
 #   python3 -I scripts/thanh-2d.py --preview <thư mục>   # thêm ảnh soi toàn thành và cận cảnh
 # Tất định theo hạt giống. Vẽ gấp SS lần rồi thu nhỏ. File này là nguồn duy nhất của: tranh (Art/Town2D), bảng cắt
 # (Runtime/World/TownAtlas.cs) và bố cục ba thành (Core/Data/Towns2.cs); sửa ở đây rồi chạy lại, đừng sửa tay hai file kia.
+import json
 import math
 import os
 import random
@@ -1356,23 +1357,59 @@ PROPS = {
     'den': (p_den, ()), 'co_do': (p_co, ((196, 44, 38),)), 'co_xanh': (p_co, ((44, 84, 156),)), 'bang': (p_bang, ()), 'gia': (p_gia, ()),
     'tu': (p_tu, ()), 'chau_a': (p_chau, (0,)), 'chau_b': (p_chau, (1,)), 'lu': (p_lu, ()), 'thung': (p_thung, ()), 'hac': (p_hac, ()),
     'ghe': (p_ghe, ()), 'truc': (p_truc, ()), 'thuyen': (p_thuyen, ()),
+    # Vật mới của bộ tranh vẽ tay: chỉ có tranh, không có hình vẽ bằng code
+    'hoa_dao': (None, ()), 'den_da': (None, ()), 'bon_hoa': (None, ()), 'cay_tron': (None, ()), 'bui': (None, ()), 'bon_go': (None, ()),
 }
 
 
+# Tranh vẽ tay của agent thiết kế (docs/thiet-ke/giao-dien/thanh-ve-tay.md, chủ dự án duyệt 20/12/2026): mỗi mảnh một PNG cùng tên,
+# số đo ở khop.json (Ax, Ay: công trình là góc bắc vùng chiếm, vật nhỏ là giữa chân). Có tranh thì nạp tranh thay cho hình vẽ bằng
+# code; thiếu tranh thì vẫn vẽ bằng code như cũ. Mảnh trong CODE_ONLY luôn vẽ bằng code. Bands trong khop.json không dùng: dải đứng
+# được đo lại từ alpha ở Piece, đúng cách TownView cắt (đáy dải là điểm đục thấp nhất, không phải mép vùng chiếm).
+ART_DIR = os.path.join(ROOT, 'Art', '_Example', 'thanh-ve-tay', 'tranh')
+CODE_ONLY = {'nuoc'}
+_art_meta = None
+
+
+def art_of(name):
+    """(ảnh, Ax, Ay) của mảnh trong bộ tranh vẽ tay; không có thì None"""
+    global _art_meta
+    if _art_meta is None:
+        path = os.path.join(ART_DIR, 'khop.json')
+        _art_meta = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
+    m = _art_meta.get(name)
+    path = os.path.join(ART_DIR, name + '.png')
+    if name in CODE_ONLY or m is None or not os.path.exists(path):
+        return None
+    img = Image.open(path).convert('RGBA')
+    if img.size != (m['W'], m['H']):
+        raise SystemExit('%s: tranh %dx%d khác khop.json %dx%d' % (name, img.width, img.height, m['W'], m['H']))
+    if name in FOOT and (m['Fw'], m['Fh']) != FOOT[name]:
+        raise SystemExit('%s: vùng chiếm trong khop.json %s khác FOOT %s' % (name, (m['Fw'], m['Fh']), FOOT[name]))
+    return img, m['Ax'], m['Ay']
+
+
 class Piece:
-    def __init__(self, name, cv):
+    def __init__(self, name, cv=None, art=None):
         self.name = name
-        img = cv.done()
-        bb = img.getbbox()
-        ax, ay = cv.ox + (cv.anchor[0] - cv.anchor[1]) * TW // 2, cv.oy + (cv.anchor[0] + cv.anchor[1]) * TW // 4
+        if art is not None:
+            img, ax, ay = art
+            # bỏ điểm gần trong suốt ở rìa để khung cắt và dải đứng không ôm quầng mờ
+            bb = img.split()[3].point(lambda v: 255 if v > 8 else 0).getbbox()
+            fw, fh = FOOT.get(name, (0, 0))
+        else:
+            img = cv.done()
+            bb = img.getbbox()
+            ax, ay = cv.ox + (cv.anchor[0] - cv.anchor[1]) * TW // 2, cv.oy + (cv.anchor[0] + cv.anchor[1]) * TW // 4
+            fw, fh = cv.fw, cv.fh
         self.img = img.crop(bb)
         self.ax, self.ay = ax - bb[0], ay - bb[1]
-        self.fw, self.fh = (cv.fw, cv.fh) if name in BUILD else (0, 0)
+        self.fw, self.fh = (fw, fh) if name in BUILD else (0, 0)
         self.flat = name in FLAT
         self.tex = self.x = self.y = 0
         self.strips = []
         if self.fw and not self.flat:
-            al = self.img.split()[3]
+            al = self.img.split()[3].point(lambda v: 255 if v > 8 else 0)
             for i in range(self.fw + self.fh):
                 a, b = self.strip_x(i)
                 sb = al.crop((a, 0, b, self.img.height)).getbbox()
@@ -1396,10 +1433,14 @@ def make_kit(names=None):
     kit = {}
     for name, (fn, args, _) in BUILD.items():
         if names is None or name in names:
-            kit[name] = Piece(name, fn(*args))
+            art = art_of(name)
+            kit[name] = Piece(name, art=art) if art else Piece(name, fn(*args))
     for name, (fn, args) in PROPS.items():
         if names is None or name in names:
-            kit[name] = Piece(name, fn(*args))
+            art = art_of(name)
+            if art is None and fn is None:
+                raise SystemExit('Thiếu tranh của vật mới: ' + name)
+            kit[name] = Piece(name, art=art) if art else Piece(name, fn(*args))
     return kit
 
 
@@ -1552,10 +1593,13 @@ class Town:
                     elif run < 3:
                         for i in range(run):
                             for j in range(3):
-                                self.prop(self.trees[0] if j == 1 else self.trees[1], x + i + 0.5, y + j + 0.5)
+                                # ô giữa của khe: một phần ba là hoa đào, một phần ba là cây tán tròn, còn lại giữ cây riêng của thành
+                                mid = (self.trees[0], 'hoa_dao', 'cay_tron')[(x + i + y) % 3]
+                                self.prop(mid if j == 1 else self.trees[1], x + i + 0.5, y + j + 0.5)
                         x += run
                     else:
                         x += run
+        self.deco()
 
     def common(self):
         """Vật chung: đèn dọc trục chính, bốn chỗ ở cổng, xa phu, sáu chỗ ở quảng trường, bốn chỗ trong hẻm"""
@@ -1583,7 +1627,51 @@ class Town:
         self.spot(key, x + w // 2, y + FOOT[kind][1])
         if extra:
             self.prop(extra, x + w // 2 + 2.5, y + FOOT[kind][1] + 0.5)
+        # bồn hoa bên trái cửa, bồn gỗ bên phải khi chưa có vật nhận diện; không chặn ô
+        self.prop('bon_hoa', x + w // 2 - 1.0, y + FOOT[kind][1] + 0.3, 0)
+        if not extra:
+            self.prop('bon_go', x + w // 2 + 2.0, y + FOOT[kind][1] + 0.3, 0)
         return b
+
+    def clear(self, x, y, gap=1.3, spot=2.0):
+        """Chỗ (x, y) có trống để đặt thêm vật trang trí không: ngoài mọi tòa, không sát vật khác, không sát chỗ đứng của NPC"""
+        if any(b['r'][0] - 0.2 <= x <= b['r'][2] + 0.2 and b['r'][1] - 0.2 <= y <= b['r'][3] + 0.2 for b in self.blds):
+            return False
+        if any(abs(p['x'] - x) < gap and abs(p['y'] - y) < gap for p in self.props):
+            return False
+        return not any(abs(sx - x) < spot and abs(sy - y) < spot for sx, sy in self.spots.values())
+
+    def deco(self):
+        """Vật mới của bộ tranh vẽ tay (chủ dự án duyệt 20/12/2026): hoa đào bốn góc quảng trường (chặn ô như cây), đèn đá quanh
+        quảng trường và xen giữa các cột đèn dọc hai trục chính, bụi cây dọc chân tường thành phía trong (đèn đá, bụi không chặn ô)"""
+        x0, y0, x1, y1 = PLAZA
+        for sx, sy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+            cx, cy = (x0 if sx > 0 else x1), (y0 if sy > 0 else y1)
+            # thử vài chỗ quanh góc, lấy chỗ đầu tiên không vướng vật, chỗ đứng của NPC
+            for dx, dy in ((1.5, 1.5), (0.5, 0.5), (2.5, 0.5), (0.5, 2.5), (3.5, 0.5), (0.5, 3.5)):
+                x, y = cx + sx * dx, cy + sy * dy
+                if self.clear(x, y, 1.4, 1.7):
+                    # cây chặn ô: không nhận chỗ làm sinh ô cụt hay cắt đường tới chỗ khác
+                    before = dead_ends(self)
+                    self.prop('hoa_dao', x, y)
+                    if dead_ends(self) == before:
+                        break
+                    self.props.pop()
+        for x, y in ((x0 + 4.5, y0 + 0.5), (x1 - 4.5, y0 + 0.5), (x0 + 4.5, y1 - 0.5), (x1 - 4.5, y1 - 0.5),
+                     (x0 + 0.5, y0 + 4.5), (x0 + 0.5, y1 - 4.5), (x1 - 0.5, y0 + 4.5), (x1 - 0.5, y1 - 4.5)):
+            if self.clear(x, y, 1.1, 1.6):
+                self.prop('den_da', x, y, 0)
+        for k in range(9, 66, 6):
+            if not (27 <= k < 45):
+                for x, y in ((33.5, k + 0.5), (38.5, k + 0.5), (k + 0.5, 33.5), (k + 0.5, 38.5)):
+                    if self.clear(x, y, 1.1, 1.6):
+                        self.prop('den_da', x, y, 0)
+        for k in range(7, 66, 4):
+            if 31 <= k <= 40:
+                continue
+            for x, y in ((k + 0.5, 2.6), (k + 0.5, 69.4), (2.6, k + 0.5), (69.4, k + 0.5)):
+                if self.clear(x, y, 0.9, 1.4):
+                    self.prop('bui', x, y, 0)
 
 
 def bienkinh():
@@ -1766,6 +1854,25 @@ def blocked(t):
                 for x in range(int(math.floor(p['x'] - p['b'] + 0.01)), int(math.ceil(p['x'] + p['b'] - 0.01))):
                     blk[y][x] = 1
     return blk
+
+
+def dead_ends(t):
+    """(số ô cụt, số ô trống không tới được từ điểm tới) của bố cục hiện tại"""
+    blk = blocked(t)
+    dead = sum(1 for y in range(1, N - 1) for x in range(1, N - 1)
+               if not blk[y][x] and sum(1 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if not blk[y + dy][x + dx]) <= 1)
+    ex, ey = int(t.entry[0]), int(t.entry[1])
+    seen = {(ex, ey)}
+    st = [(ex, ey)]
+    while st:
+        x, y = st.pop()
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            a, b = x + dx, y + dy
+            if 0 <= a < N and 0 <= b < N and not blk[b][a] and (a, b) not in seen:
+                seen.add((a, b))
+                st.append((a, b))
+    free = sum(1 for y in range(N) for x in range(N) if not blk[y][x])
+    return dead, free - len(seen)
 
 
 def check(t):

@@ -201,6 +201,7 @@ namespace LacKiem.Data
             // Cấp phần thưởng (nhip-do.md): hồi có boss hoặc bái sư 90% kinh nghiệm một cấp, hồi khác 70%; tiền, tinh thiết và 10 bình
             // thuốc sinh lực hợp cấp tăng theo cấp hồi; linh thạch khóa tăng theo thứ tự hồi (stoneQuest); đồ thưởng theo `itemQ`.
             QUESTS.AddRange(QuestsV2.QUESTS);
+            Points.SplitQuestFame(QUESTS);
             foreach (var q in QUESTS)
             {
                 // Nhiệm vụ của thế giới mở rộng tự đặt thưởng (Xp > 0) thì giữ nguyên

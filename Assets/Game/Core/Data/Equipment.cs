@@ -128,6 +128,8 @@ namespace LacKiem.Data
             ["crossbow"] = new WeaponTypeDef { Name = "Nỏ", Look = "xbow" },
             ["gu_blade"] = new WeaponTypeDef { Name = "Cổ Đao", Look = "sickle" },
             ["claw"] = new WeaponTypeDef { Name = "Trảo", Look = "claw" },
+            // Bao Tay của Võ Tông (Thiếu Lâm): bọc kín ngón để đấm, khác Trảo có móng dài; đeo hai tay, không bay (vo-tong.md mục 6)
+            ["gauntlet"] = new WeaponTypeDef { Name = "Bao Tay", Look = "gauntlet" },
             // Pháp cụ chứa và điều phối cổ trùng của Nano Cổ; vẫn chiếm ô vũ khí
             ["gu_nest"] = new WeaponTypeDef { Name = "Ổ Cổ" },
             // Kim châm điều khiển bằng từ trường của Từ Châm
@@ -135,6 +137,16 @@ namespace LacKiem.Data
             // Cung và đao của bộ Tân Thủ (docs/thiet-ke/giao-dien/trang-bi.md mục 6)
             ["bow"] = new WeaponTypeDef { Name = "Cung", Look = "bow" },
             ["saber"] = new WeaponTypeDef { Name = "Đao", Look = "blade" },
+            // Loại vũ khí của các hệ phái JX2 (SkillsJx2.cs); hình binh khí tạm mượn hình gần nhất của renderer, chưa có thì để trống
+            ["zen_staff"] = new WeaponTypeDef { Name = "Thiền Trượng", Look = "staff" },
+            ["hidden_weapon"] = new WeaponTypeDef { Name = "Ám Khí" },
+            ["dagger"] = new WeaponTypeDef { Name = "Chủy Thủ", Look = "sickle" },
+            ["zither"] = new WeaponTypeDef { Name = "Cầm" },
+            ["brush"] = new WeaponTypeDef { Name = "Bút" },
+            ["spear"] = new WeaponTypeDef { Name = "Thương", Look = "staff" },
+            ["twin_blades"] = new WeaponTypeDef { Name = "Song Đao", Look = "blade" },
+            ["lingzhi"] = new WeaponTypeDef { Name = "Linh Chi" },
+            ["flute"] = new WeaponTypeDef { Name = "Địch" },
         };
 
         /// <summary>

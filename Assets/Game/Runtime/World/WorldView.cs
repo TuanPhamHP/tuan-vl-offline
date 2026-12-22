@@ -26,8 +26,12 @@ namespace LacKiem.Runtime
         public Camera Cam { get; private set; }
         Transform mapRoot, dyn;
         readonly Flora2D flora = new Flora2D();
+        readonly ArenaView arena = new ArenaView();
+        readonly PlantView plants = new PlantView();
         /// <summary>Thành thị vẽ bằng bộ tranh 2D kiểu Bắc Tống (TownView, scripts/thanh-2d.py)</summary>
         readonly TownView townView = new TownView();
+        /// <summary>Map tĩnh lấy từ JX2: nền và vật thể gốc (Jx2MapView)</summary>
+        readonly Jx2MapView jxView = new Jx2MapView();
         /// <summary>Cờ tắt nhanh: false thì thành thị về nhà hộp tô màu như cũ; đổi lúc chạy thì dựng lại map</summary>
         public static bool Town2D = true;
         /// <summary>Id con quái dưới con trỏ chuột (0 là không có)</summary>
@@ -82,6 +86,8 @@ namespace LacKiem.Runtime
             public void End() { for (int i = used; i < items.Count; i++) if (items[i].enabled) items[i].enabled = false; }
         }
         Pool dots, rings;
+        /// <summary>Hình đồ rơi trên đất (World/DropView.cs): tranh của chính món đó, quầng màu phẩm chất, cột sáng, tên khi rê chuột hoặc chạm</summary>
+        public DropView Drops { get; private set; }
 
         /* ---------- Nhà trong trấn ---------- */
         sealed class BldView { public List<MeshRenderer> Rs = new List<MeshRenderer>(); public Bounds Box; public double Front; public bool Faded; }
@@ -153,6 +159,7 @@ namespace LacKiem.Runtime
             SetupCamera();
             dyn = new GameObject("Dyn").transform; dyn.SetParent(transform, false);
             dots = new Pool(dyn, Shapes.Dot); rings = new Pool(dyn, Shapes.Ring);
+            Drops = new DropView(dyn);
             hero = Hero3D.Create(transform, a.G.C.Gender);
             weapon = hero != null ? FlyingWeapon.Create(transform, hero) : null;
             fx = new SkillFx(transform);
@@ -193,6 +200,9 @@ namespace LacKiem.Runtime
             if (overview != null && overviewMap == id) return overview;
             int w = Quality.Low ? 1536 : 2048, h = w / 2;
             if (overview == null || overview.width != w) { if (overview != null) overview.Release(); overview = new RenderTexture(w, h, 24) { name = "lk-overview" }; }
+            // Map JX2: nền chỉ nạp quanh máy quay, nên chụp tranh toàn map đã thu nhỏ lúc sinh dữ liệu, đặt tạm đè lên cảnh; chưa tải xong thì lần sau
+            GameObject stand = null;
+            if (Jx2MapView.Handles(id)) { stand = jxView.OverviewStandIn(); if (stand == null) return null; }
             var go = new GameObject("lk-overview-cam"); var c = go.AddComponent<Camera>();
             c.CopyFrom(Cam); c.enabled = false; c.targetTexture = overview;
             c.orthographic = true; c.orthographicSize = n / 4f; c.aspect = 2;
@@ -200,6 +210,7 @@ namespace LacKiem.Runtime
             if (natureOn) nature.Draw(c);
             c.Render();
             c.targetTexture = null; Destroy(go);
+            if (stand != null) { var sr = stand.GetComponent<SpriteRenderer>(); if (sr && sr.sprite) Destroy(sr.sprite); Destroy(stand); }
             overviewMap = id; return overview;
         }
 
@@ -221,6 +232,7 @@ namespace LacKiem.Runtime
         {
             // đặt cờ trước tiên: Build có ném lỗi giữa chừng thì Draw cũng không dựng lại mỗi khung
             natureOn = Nature3D && nature != null; overviewMap = null;
+            jxView.Clear();
             if (mapRoot) Destroy(mapRoot.gameObject);
             mapRoot = new GameObject("Map").transform; mapRoot.SetParent(transform, false);
             foreach (var kv in actors) Destroy(kv.Value.T.gameObject);
@@ -231,22 +243,29 @@ namespace LacKiem.Runtime
             // nền ngoài map ngả dần về màu sương này (LacKiemGround), nên chỗ máy quay thấy quá dải nền vẫn liền màu
             Cam.backgroundColor = HazeOf(GroundTable.Key(m.Def), th);
             bool town = m.Def.Town == true;
+            // Map JX2 có sẵn nền và vật thể gốc: không sinh cây, nhà, đồ trang trí của game (bare), nền thường nằm dưới làm lót
+            bool jx = Jx2MapView.Handles(m.Def.Id), bare = town || jx;
+            if (jx) Cam.backgroundColor = Color.black;
             covered = new HashSet<int>();
-            if (natureOn) nature.Begin(m.Def.Theme, town);
+            if (natureOn) nature.Begin(m.Def.Theme, bare);
             // Tranh cây cỏ 2D (Flora2D) thay model 3D ở kiểu map đã có tranh; cây ngoài mép map (Skirt) cũng đi qua đó
-            string floraKey = Flora2D.Key(m.Def); bool flat = !town && Flora2D.Handles(floraKey);
+            string floraKey = Flora2D.Key(m.Def); bool flat = !bare && Flora2D.Handles(floraKey);
             flora.Begin(mapRoot, flat ? floraKey : null);
             if (nature != null) nature.Divert = flat ? flora.Add : (System.Func<string, double, double, double, double, bool>)null;
             // Thành thị: bộ tranh 2D cho mọi thành (Lạc Hà Trấn cũng vậy); thiếu tranh hoặc tắt cờ thì Lạc Hà Trấn về nhà hộp cũ
-            if (town) { var td = Towns.Of(m.Def.Id); if (!(Town2D && townView.Build(mapRoot, td, n, covered)) && td != null && td.Style == "linhthach") BuildTown(n, covered); }
+            if (jx) jxView.Build(this, mapRoot, m.Def.Id);
+            else if (town) { var td = Towns.Of(m.Def.Id); if (!(Town2D && townView.Build(mapRoot, td, n, covered)) && td != null && td.Style == "linhthach") BuildTown(n, covered); }
             else BuildProps(m, n, covered);
             if (flat) flora.Decor(m);
             if (natureOn)
             {
-                if (!town) { if (!flat) nature.Decor(m); nature.Skirt(n, SKIRT); nature.Backdrop(n); }
+                if (!bare) { if (!flat) nature.Decor(m); nature.Skirt(n, SKIRT); nature.Backdrop(n); }
                 nature.End();
             }
-            BuildGround(m, n, th, town, covered);
+            BuildGround(m, n, th, bare, covered);
+            // Map lôi đài: mặt đài, khán đài, cờ và phông nền (ArenaView) phủ lên nền thường
+            if (m.Def.Id == Arena.MAP) arena.Build(mapRoot); else arena.Clear();
+            plants.Clear();
             npcHere = World.NpcsOf(m.Def.Id);
             foreach (var q in npcHere) npcs.Add(NewAV(mapRoot, "npc " + q.Id, q.X, q.Y, Body(q.Look, "#d8b878"), Iso.Hex(q.Look?.C3 ?? "#f0d8b0"), 1.05f * (float)(q.Look?.Scale ?? 1)));
             camSnap = true;
@@ -264,6 +283,9 @@ namespace LacKiem.Runtime
                 var mf = ground.GetComponent<MeshFilter>(); if (mf && mf.sharedMesh) Destroy(mf.sharedMesh);
                 Destroy(ground.gameObject);
             }
+            ground = null;
+            // Map JX2 có nền gốc (Jx2MapView) phủ kín: không dựng lưới nền N × N bên dưới (map lớn tới 600 × 600 ô)
+            if (Jx2MapView.Handles(m.Def.Id)) return;
             var mat = GroundTex ? GroundMat(GroundTable.Key(m.Def), th) : null;
             ground = mat != null ? BuildGroundTex(m, n, th, town, covered, mat) : BuildGroundFlat(m, n, th, town, covered);
             ground.sortingOrder = -32000;
@@ -687,6 +709,10 @@ namespace LacKiem.Runtime
             float k = camSnap ? 1 : 1 - Mathf.Pow(0.0008f, dt); camSnap = false;
             Cam.transform.position = Vector3.Lerp(Cam.transform.position, target, k);
             Cam.orthographicSize = Mathf.Lerp(Cam.orthographicSize, ZOOMS[zoomI], 1 - Mathf.Pow(0.001f, dt));
+            arena.Draw(g, Cam);
+            // Map JX2: nạp, giải mã, nhả nền và vật thể theo khung nhìn
+            jxView.Tick(Cam);
+            plants.Draw(g, mapRoot);
             Shader.SetGlobalFloat(LK_PX, 2 * Cam.orthographicSize / Mathf.Max(1, Cam.pixelHeight));
             // Cây cỏ 3D: đổi cờ lúc chạy thì dựng lại map; vẽ instanced sau khi đặt máy quay
             if (nature != null && Nature3D != natureOn) Build(g);
@@ -717,6 +743,10 @@ namespace LacKiem.Runtime
                     if (av.Body.enabled == m3) { av.Body.enabled = !m3; av.Head.enabled = !m3; }
                 }
             }
+            // Kẻ hôi trái (Game.Plant): thân NPC chung nhuộm màu, vị trí nội suy giữa hai nhịp sim
+            if (crowd != null && g.Robbers.Count > 0)
+                foreach (var r in g.Robbers)
+                    crowd.Runner("#hoi-trai-" + r.Id, Plants.ROB_LOOK, new Vector2((float)(r.Px + (r.X - r.Px) * al), (float)(r.Py + (r.Y - r.Py) * al)), r.Dir, r.Moving, (float)Plants.ROB_SPEED);
             crowd?.End();
 
             // Hiệu ứng chiêu, kiếm khí, vùng chiêu (World/Fx/SkillFx.cs)
@@ -730,13 +760,8 @@ namespace LacKiem.Runtime
                 markT -= dt; float u = markT / 0.5f;
                 var r = rings.Get(); r.transform.position = Iso.W(markAt.x, markAt.y); r.transform.localScale = new Vector3(0.55f * (1.4f - u), 0.28f * (1.4f - u), 1); r.color = new Color(1, 0.87f, 0.55f, u); r.sortingOrder = -19990;
             }
-            // Đồ rơi
-            foreach (var d in g.Drops)
-            {
-                var col = d.Item != null ? Fmt.QColor(d.Item.Q) : d.Money != null ? Iso.Hex("#ffd75a") : d.LsK != null ? Iso.Hex("#9ff0ff") : d.Iron != null ? Iso.Hex("#a0a0a8")
-                    : d.HpPot != null ? Iso.Hex("#ff6a5a") : d.MpPot != null ? Iso.Hex("#6aa8ff") : Iso.Hex("#e0c090");
-                var s = dots.Get(); s.transform.position = Iso.W(d.X, d.Y, 0.08f + 0.03f * Mathf.Sin(now * 4 + (float)d.Id)); s.transform.localScale = new Vector3(0.2f, 0.2f, 1); s.color = col; s.sortingOrder = Iso.Order(d.X, d.Y, -1);
-            }
+            // Đồ rơi (DropView): chỉ đọc g.Drops
+            { long td = Perf.Now(); Drops.Draw(g, dt, Cam); Perf.Check("DropView.Draw", td); }
             // Vật nhiệm vụ
             foreach (var o in g.Qobjs)
             {

@@ -43,7 +43,7 @@ namespace LacKiem.Runtime.UI
         /// </summary>
         const float S_CELL = 46, S_CARD = 250, S_ACT = 36, S_GRID = S_COLS * (S_CELL + 4) + 18, S_W = S_GRID + 24, S_H = 420, S_TH = 660;
         const int S_COLS = 6;
-        static readonly string[] S_TABS = { "Tất cả", "Vũ khí", "Nón", "Áo", "Giày", "Ngọc", "Nhẫn" };
+        static readonly string[] S_TABS = { "Tất cả", "Vũ khí", "Mão", "Áo", "Hạ y", "Trang sức" };
 
         /// <summary>Chỉ cho công cụ chụp (DevShot): tự chọn món đầu túi để soi cột thẻ đồ</summary>
         public static bool DevPickFirst;
@@ -52,10 +52,12 @@ namespace LacKiem.Runtime.UI
         Item sel;
         /// <summary>Dược phẩm đang xem thẻ ("hp3"); chọn món đồ thì bỏ chọn dược phẩm và ngược lại</summary>
         string potSel;
-        /// <summary>Món hàng cửa hàng linh thạch đang xem thẻ (id trong Shops.GOODS); mỗi lúc chỉ xem một trong ba loại</summary>
+        /// <summary>Món hàng cửa hàng linh thạch đang xem thẻ (id trong Shops.HELD); mỗi lúc chỉ xem một trong ba loại</summary>
         string goodsSel;
         int tab;
-        static readonly string[] TABS = { "Tất cả", "Vũ khí", "Nón", "Áo", "Giày", "Ngọc bội", "Nhẫn" };
+        static readonly string[] TABS = { "Tất cả", "Vũ khí", "Mão", "Áo", "Hạ y", "Trang sức" };
+        /// <summary>Loại món của từng tab (đồ JX2, 22/12/2026): hai ô trang sức nhận cùng loại món Slot "ring"</summary>
+        static readonly string[] TAB_SLOT = { null, "weapon", "helm", "armor", "pants", "ring" };
 
         /* Dấu ▲ (mạnh hơn đồ đang mặc) cần PowerWith, mỗi lần một lượt CalcStats. g.Rev đổi rất thường khi auto chạy,
            nên giữ kết quả theo từng món và chỉ tính lại khi thứ ảnh hưởng tới lực chiến đổi (cấp, phái, tiềm năng, võ công, đồ đang mặc). */
@@ -108,6 +110,29 @@ namespace LacKiem.Runtime.UI
         VisualElement GoodsCard(Game g, float w)
         {
             string id = goodsSel; Button use = null;
+            // Túi: "Dùng" mở một túi, "Mở hết" khi có từ hai túi cùng loại; kết quả hiện ở màn mở túi (PouchOpen)
+            if (Pouches.IsPouch(id))
+            {
+                void Open(bool all)
+                {
+                    string why = g.OpenPouchWhy(id); if (why != null) { Fail(why); Host.Refresh(); return; }
+                    PouchOpen.Show(Body, g, id, all);
+                }
+                var one = Btn("Dùng", () => Open(false), "#2d3a22", 14);
+                return g.C.Mats[id] >= 2 ? GearUi.GoodsCard(g, id, w, one, Btn("Mở hết", () => Open(true), "#3a3222", 14)) : GearUi.GoodsCard(g, id, w, one);
+            }
+            // Hạt giống: "Trồng" ở chỗ đang đứng (Game.Plant); kèm số cây còn trồng được hôm nay
+            if (Plants.IsSeed(id))
+            {
+                var pd = Plants.OfSeed(id);
+                var plant = Btn($"Trồng (còn {Fmt.Num(g.PlantLeft(pd.Id))}/{Fmt.Num(pd.DayCap)} hôm nay)", Act(() =>
+                {
+                    string why = g.PlantWhy(pd.Id);
+                    if (why != null || !g.Plant(pd.Id)) { Fail(why ?? "Chưa trồng được lúc này."); return; }
+                    Note = $"Đã gieo {ItemLooks.Goods(id).Name}. Đóng bảng để xem cây; chín thì lại gần và bấm Thu hoạch.";
+                }), "#2d3a22", 14);
+                return GearUi.GoodsCard(g, id, w, plant);
+            }
             if (Shops.Usable(id))
                 use = Btn("Dùng", Act(() =>
                 {
@@ -133,7 +158,7 @@ namespace LacKiem.Runtime.UI
             var c = g.C; Theme.Use(c.Sect); var tone = Theme.Cur;
             if (sel != null && !c.Bag.Contains(sel)) sel = null;
             // Dùng hết viên cuối thì bỏ chọn món hàng đó
-            if (goodsSel != null && g.GoodsHave(goodsSel, false) < 1 && g.GoodsHave(goodsSel, true) < 1) goodsSel = null;
+            if (goodsSel != null && g.GoodsHave(goodsSel, false) < 1 && g.GoodsHave(goodsSel, true) < 1 && !(g.C.Mats[goodsSel] >= 1)) goodsSel = null;
             if (DevPickFirst && sel == null && c.Bag.Count > 0) sel = c.Bag[0];
             if (DevGoods != null && sel == null && potSel == null) goodsSel = DevGoods;
             SyncBetter(c);
@@ -150,7 +175,7 @@ namespace LacKiem.Runtime.UI
 
             // Nút thử giao diện: lấy mọi món đã có tranh (lệnh Game.TestKit)
             var test = Row(); test.style.justifyContent = Justify.FlexEnd;
-            test.Add(Btn("Lấy đồ (thử)", () => g.TestKit(), "#2a3a2a", 13));
+            test.Add(Btn("Lấy đồ (thử)", () => { g.TestKit(); g.TestPouches(); }, "#2a3a2a", 13));
             Body.Add(test);
 
             /* ---- Tab lọc và sức chứa ---- */
@@ -164,7 +189,7 @@ namespace LacKiem.Runtime.UI
             var cols = GearUi.Cols(); cols.style.flexGrow = 1;
             var left = GearUi.ScrollMax(500); left.style.flexGrow = 1; left.style.flexShrink = 1; left.style.minWidth = CELL * 4 + 20; left.style.marginRight = 10;
             var grid = Row(true); grid.style.alignItems = Align.FlexStart;
-            string slot = tab == 0 ? null : Items.SLOTS[tab - 1]; int shown = 0;
+            string slot = TAB_SLOT[System.Math.Min(tab, TAB_SLOT.Length - 1)]; int shown = 0;
             foreach (var it in c.Bag)
             {
                 if (slot != null && it.Slot != slot) continue;
@@ -216,7 +241,7 @@ namespace LacKiem.Runtime.UI
             mid.Add(tabs);
             var gsc = Scroll(); gsc.verticalScroller.style.width = 6; gsc.style.flexGrow = 1; gsc.style.flexShrink = 1; gsc.style.minHeight = 0;
             var grid = Row(true); grid.style.alignItems = Align.FlexStart;
-            string slot = tab == 0 ? null : Items.SLOTS[tab - 1]; int shown = 0;
+            string slot = TAB_SLOT[System.Math.Min(tab, TAB_SLOT.Length - 1)]; int shown = 0;
             foreach (var it in c.Bag)
             {
                 if (slot != null && it.Slot != slot) continue;
@@ -231,7 +256,7 @@ namespace LacKiem.Runtime.UI
             // Đáy: sức chứa và nút thử, tiền tệ, dược phẩm
             var foot = Row(); foot.style.flexShrink = 0; foot.style.marginTop = 4; foot.style.justifyContent = Justify.SpaceBetween; foot.style.alignItems = Align.Center;
             foot.Add(Lbl($"{Fmt.Num(c.Bag.Count)}/{Fmt.Num(Chars.BAG_MAX)} ô", 12, c.Bag.Count >= Chars.BAG_MAX ? Theme.NG : Theme.TX3, true));
-            var test = Btn("Lấy đồ (thử)", () => g.TestKit(), "#2a3a2a", 11);
+            var test = Btn("Lấy đồ (thử)", () => { g.TestKit(); g.TestPouches(); }, "#2a3a2a", 11);
             test.style.height = 24; test.style.marginLeft = test.style.marginRight = 0; test.style.marginTop = test.style.marginBottom = 0; test.style.paddingLeft = test.style.paddingRight = 6; test.style.paddingTop = test.style.paddingBottom = 0; test.style.opacity = 0.8f;
             foot.Add(test);
             mid.Add(foot);
@@ -271,8 +296,9 @@ namespace LacKiem.Runtime.UI
         static Button SheetTab(string text, bool on, System.Action fn)
         {
             var b = GearUi.Tab(text, on, fn);
-            b.style.height = 26; b.style.fontSize = 11; b.style.marginRight = 3; b.style.marginBottom = 3;
-            b.style.paddingLeft = b.style.paddingRight = 6; b.style.paddingTop = b.style.paddingBottom = 0;
+            // Tám nút trên một hàng rộng S_GRID (318): chữ khoảng 200 cộng 8 × (lề trong 8 + lề phải 2) = 280, nên lề trong 4, lề phải 2
+            b.style.height = 26; b.style.fontSize = 11; b.style.marginRight = 2; b.style.marginBottom = 3;
+            b.style.paddingLeft = b.style.paddingRight = 4; b.style.paddingTop = b.style.paddingBottom = 0;
             b.style.borderBottomWidth = 2; b.style.borderBottomColor = on ? Theme.Col(Theme.Cur.Ac) : UnityEngine.Color.clear;
             b.style.backgroundColor = on ? Theme.Col(Theme.Cur.Ac, 0.12f) : Theme.Col(Theme.BG2, 0.6f);
             Radius(b, 3);
@@ -282,7 +308,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Thẻ "Đồ mới" (chênh lệch so với đồ đang mặc) rồi thẻ "Đang mặc" thu gọn, cuộn chung; nút to ghim ở đáy cột</summary>
         void SheetDetail(Game g, VisualElement col, ScrollView sc, Item it, float cw)
         {
-            var c = g.C; var cur = c.Equip[it.Slot];
+            var c = g.C; var cur = c.Equip[Items.EquipSlot(c.Equip, it)];
             double power = Chars.PowerWith(c, it) - powerNow;
             GearUi.ArtScale = 0.5f;
             try
@@ -299,7 +325,7 @@ namespace LacKiem.Runtime.UI
             Add(GearUi.BtnMain(cur != null ? "Mặc thay" : "Mặc", Act(() =>
             {
                 g.Equip(it);
-                if (c.Bag.Contains(it)) Fail("Không mặc được món này."); else { sel = null; Note = "Đã mặc " + Items.ItemName(it) + "."; }
+                if (c.Bag.Contains(it)) Fail("Không mặc được món này. " + (Chars.EquipWhy(c, it) ?? "")); else { sel = null; Note = "Đã mặc " + Items.ItemName(it) + "."; }
             })));
             if (g.Near("merchant"))
                 Add(GearUi.BtnSub("Bán", Act(() =>
@@ -326,7 +352,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Hai thẻ cạnh nhau: trái "Đang mặc" thu gọn, mũi tên, phải "Đồ mới" đầy đủ kèm nút</summary>
         void Detail(Game g, VisualElement col, Item it)
         {
-            var c = g.C; var cur = c.Equip[it.Slot];
+            var c = g.C; var cur = c.Equip[Items.EquipSlot(c.Equip, it)];
             var row = GearUi.Cols(); row.style.justifyContent = Justify.Center;
 
             if (cur != null) row.Add(GearUi.Card(g, cur, "Đang mặc", true, false, null, null, CUR_W));
@@ -347,7 +373,7 @@ namespace LacKiem.Runtime.UI
             acts.Add(GearUi.BtnMain(cur != null ? "Mặc thay" : "Mặc", Act(() =>
             {
                 g.Equip(it);
-                if (c.Bag.Contains(it)) Fail("Không mặc được món này."); else { sel = null; Note = "Đã mặc " + Items.ItemName(it) + "."; }
+                if (c.Bag.Contains(it)) Fail("Không mặc được món này. " + (Chars.EquipWhy(c, it) ?? "")); else { sel = null; Note = "Đã mặc " + Items.ItemName(it) + "."; }
             })));
             if (g.Near("merchant"))
                 acts.Add(GearUi.BtnSub("Bán", Act(() =>

@@ -1,0 +1,59 @@
+// Phúc Lợi (docs/thiet-ke/phuc-loi.md): quà tặng người chơi không qua chiến đấu. Hiện có một mục là Quà Online: ở trong game đủ số
+// phút trong ngày thì bấm nhận quà của mốc đó. Chỉ là dữ liệu: mốc, tên bậc, phần thưởng. Lệnh và trạng thái ở Sim/Game.Welfare.cs.
+// Kinh nghiệm (hệ số nhân với cấp) chủ dự án chốt 19/12/2026; linh thạch khóa và linh thạch là số đề xuất 19/12/2026, chờ chủ dự án duyệt.
+// Đổi số thì sửa ở đây và ở phuc-loi.md, WelfareTests kiểm đúng từng số.
+
+namespace LacKiem.Data
+{
+    /// <summary>Một mốc của Quà Online</summary>
+    public sealed class OnlineGift
+    {
+        /// <summary>Số phút online trong ngày để mở mốc</summary>
+        public double Minutes;
+        /// <summary>Tên bậc ghi trên dải ở góc thẻ</summary>
+        public string Tier;
+        /// <summary>Kinh nghiệm bằng hệ số này nhân với cấp nhân vật lúc nhận</summary>
+        public double XpPerLvl;
+        /// <summary>Linh thạch khóa và linh thạch thường</summary>
+        public double LsK, LsT;
+    }
+
+    public static class Welfare
+    {
+        /// <summary>Khóa trong c.Mats (bảng khóa tự do, không đổi hình dạng save): ngày GMT+7 của bộ đếm, số giây online trong ngày, các mốc đã nhận dạng bit</summary>
+        public const string K_DAY = "pl_ngay", K_ONLINE = "pl_online_s", K_CLAIMED = "pl_nhan";
+        /// <summary>
+        /// Khóa c.Mats ghi giờ đã nhận từng mốc trong ngày (bảng hiện "Đã nhận lúc hh:mm"): mỗi mốc AT_BITS bit, giá trị là số phút
+        /// trong ngày theo GMT+7 cộng 1 (0 là chưa có). Bốn mốc dùng 44 bit, nằm gọn trong phần nguyên chính xác của số thực.
+        /// </summary>
+        public const string K_AT = "pl_luc";
+        public const int AT_BITS = 11;
+        /// <summary>Trạng thái một mốc: chưa đủ giờ, đủ giờ chờ nhận, đã nhận</summary>
+        public const int LOCKED = 0, READY = 1, CLAIMED = 2;
+        /// <summary>Trần số giây online đếm trong một ngày (một ngày có 86.400 giây)</summary>
+        public const double ONLINE_MAX = 86400;
+
+        public const double M1 = 10, M2 = 30, M3 = 45, M4 = 60;
+        /// <summary>Kinh nghiệm mỗi mốc bằng hệ số nhân với cấp lúc nhận, cả ngày 3.000 × cấp (chủ dự án chốt 19/12/2026)</summary>
+        public const double XP1 = 300, XP2 = 600, XP3 = 900, XP4 = 1200;
+        // Linh thạch khóa và linh thạch: đề xuất 19/12/2026, chờ chủ dự án duyệt
+        public const double LSK1 = 10, LSK2 = 20, LSK3 = 30, LSK4 = 50;
+        public const double LST1 = 0, LST2 = 1, LST3 = 1, LST4 = 3;
+
+        /// <summary>Các mốc Quà Online theo thứ tự tăng dần; chỉ số trong mảng là bit trong K_CLAIMED</summary>
+        public static readonly OnlineGift[] ONLINE =
+        {
+            new OnlineGift { Minutes = M1, Tier = "Sơ Cấp", XpPerLvl = XP1, LsK = LSK1, LsT = LST1 },
+            new OnlineGift { Minutes = M2, Tier = "Trung Cấp", XpPerLvl = XP2, LsK = LSK2, LsT = LST2 },
+            new OnlineGift { Minutes = M3, Tier = "Cao Cấp", XpPerLvl = XP3, LsK = LSK3, LsT = LST3 },
+            new OnlineGift { Minutes = M4, Tier = "Siêu Cấp", XpPerLvl = XP4, LsK = LSK4, LsT = LST4 },
+        };
+
+        /// <summary>Kinh nghiệm của mốc i cho nhân vật cấp lvl: hệ số của mốc nhân với cấp; cấp tối đa thì không có</summary>
+        public static double OnlineXp(int i, double lvl)
+        {
+            if (i < 0 || i >= ONLINE.Length || lvl >= World.LEVEL_MAX || !(lvl > 0)) return 0;
+            return ONLINE[i].XpPerLvl * lvl;
+        }
+    }
+}

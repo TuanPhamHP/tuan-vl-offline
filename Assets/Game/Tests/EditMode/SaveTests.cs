@@ -175,6 +175,33 @@ namespace LacKiem.Tests
             }
         }
 
+        /// <summary>
+        /// Ô quần (19/12/2026) không đổi cấu trúc Char: `equip` là bảng theo tên ô, bản lưu cũ không có khóa `pants` vẫn nạp được với ô
+        /// quần trống và SAVE_V giữ 12; nhân vật mặc quần ghi ra rồi nạp lại còn nguyên món đó.
+        /// </summary>
+        [Test]
+        public void OQuanKhongDoiBanLuu()
+        {
+            Assert.AreEqual(18, Chars.SAVE_V, "bản 13 là khung điểm, bản 14 là cây trồng, bản 15 là Thiếu Lâm chia nhánh, bản 16 là thú cưỡi, bản 17 là chiêu JX2 thay chiêu làm tay, bản 18 là rương Thủ khố; ô quần không tăng SAVE_V");
+            foreach (var f in new[] { "s2.json", "s3.json" })
+            {
+                StringAssert.DoesNotContain("\"pants\"", TestUtil.Fixture(f), $"{f}: bản lưu chuẩn phải là bản chưa có ô quần");
+                var c = SaveFile.Parse(TestUtil.Fixture(f), NOW);
+                Assert.IsNotNull(c, $"{f}: nạp lỗi"); Assert.IsNull(c.Equip["pants"], $"{f}: ô quần phải trống"); Assert.IsFalse(c.Equip.Has("pants"));
+                var g = new Game(c, 5); double hp0 = g.Player.St.HpMax; Assert.IsTrue(hp0 > 0);
+                var it = Items.MakeItem(new Rng(6), c.NextId++, c.Sect, c.Lvl, 4, "pants"); it.Plus = 3; it.Dur = it.DurMax - 5;
+                if (c.Bag.Count >= Chars.BAG_MAX) c.Bag.RemoveAt(c.Bag.Count - 1);
+                c.Bag.Add(it); g.Equip(it);
+                Assert.AreSame(it, c.Equip["pants"]); Assert.IsTrue(g.Player.St.HpMax > hp0, $"{f}: mặc quần không tăng sinh lực");
+                var js = SaveFile.Serialize(c); StringAssert.Contains("\"pants\":{", js);
+                var d = SaveFile.Parse(js, NOW); var p = d?.Equip["pants"];
+                Assert.IsNotNull(p, $"{f}: nạp lại mất quần");
+                Assert.IsTrue(p.Slot == "pants" && p.Name == it.Name && p.Def == it.Def && p.Hp == it.Hp && p.Q == 4 && p.Plus == 3 && p.Dur == it.Dur && p.Affix.Count == it.Affix.Count && p.WeaponType == null, $"{f}: quần nạp lại khác món đã ghi");
+                Assert.AreEqual(js, SaveFile.Serialize(d), $"{f}: ghi lại lần hai khác lần đầu");
+                Assert.AreEqual(Chars.CalcStats(c).HpMax, Chars.CalcStats(d).HpMax, 1e-9, $"{f}: chỉ số sau khi nạp lại");
+            }
+        }
+
         [Test]
         public void DuLieuHongTraNull()
         {
@@ -184,7 +211,7 @@ namespace LacKiem.Tests
             Assert.IsNull(SaveFile.Parse("null", NOW));
             Assert.IsNull(SaveFile.Parse("[1,2]", NOW));
             Assert.IsNull(SaveFile.Parse("{\"lvl\":\"5\",\"sect\":\"vodang\",\"v\":8}", NOW), "lvl không phải số");
-            Assert.IsNull(SaveFile.Parse("{\"lvl\":5,\"sect\":\"vodang\",\"v\":13}", NOW), "bản mới hơn SAVE_V");
+            Assert.IsNull(SaveFile.Parse("{\"lvl\":5,\"sect\":\"vodang\",\"v\":" + Js.Num(Chars.SAVE_V + 1) + "}", NOW), "bản mới hơn SAVE_V");
         }
 
         [Test]
@@ -192,7 +219,7 @@ namespace LacKiem.Tests
         {
             var c = Chars.SimChar("Thử", BotConfig.DefaultBot());
             var js = SaveFile.Serialize(c);
-            StringAssert.StartsWith("{\"v\":12,\"name\":\"Thử\",\"sect\":\"tanthu\",\"branch\":\"\",\"hairStyle\":0,", js);
+            StringAssert.StartsWith("{\"v\":" + Js.Num(Chars.SAVE_V) + ",\"name\":\"Thử\",\"sect\":\"tanthu\",\"branch\":\"\",\"hairStyle\":0,", js);
             StringAssert.Contains("\"pots\":{\"hp\":[10,0,0,0,0,0],\"mp\":[6,0,0,0,0,0]}", js);
             StringAssert.Contains("\"epoch\":1767229200000", js);
             StringAssert.Contains("\"bot\":{\"map\":\"\",\"boss\":true,", js);

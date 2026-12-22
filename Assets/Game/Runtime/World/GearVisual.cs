@@ -27,6 +27,11 @@ namespace LacKiem.Runtime
         static readonly string[] SOLE = { "#b59a72", "#b59a72", "#2b2622", "#1c1d22", "#1f232c", "#9aa6bd" };
         static readonly string[] STRAP = { "#e8e2d6", "#e8e2d6", "#8a7356", "#8d939c", "#c9a85a", "#5f9c86" };
         // Ngọc bội đá cuội (t1_pendant), nhẫn đồng (t1_ring)
+        // Bao Tay (vo-tong.md mục 6.3, 6.4): thân, viền, giáp mu tay theo gearTier 1 tới 5 (tranh t2, t3, t4, t6, t7); linh mạch cam từ bậc 4
+        static readonly string[] GA_BODY = { "#6b4a2e", "#6b4a2e", "#7a2e22", "#4d7fa8", "#2f8a6a", "#8c1f1c" };
+        static readonly string[] GA_TRIM = { "#b9a27a", "#b9a27a", "#b0803c", "#eef2f5", "#d9b04a", "#e0b23e" };
+        static readonly string[] GA_PLATE = { "#5c6068", "#5c6068", "#b0803c", "#c9d2da", "#d9b04a", "#e0b23e" };
+        const string VEIN = "#ff9b3a";
         const string CORD = "#6b4a2e", BEAD = "#8a5a35", JADE = "#7d8f78", TASSEL = "#9a3a2e", BRONZE = "#8a6a3e";
 
         public Material Mat { get; private set; }
@@ -51,6 +56,17 @@ namespace LacKiem.Runtime
         Vector3 hangP, hangOut;
         // Nhẫn: tâm, trục ngón, bán kính ngón, hướng mu bàn tay
         Vector3 ringP, ringAx, ringTop; float ringR;
+
+        // Tay [0 trái, 1 phải] cho Bao Tay: null khi thân thiếu xương cẳng tay hoặc bàn tay
+        readonly Arm[] arms = new Arm[2];
+        sealed class Arm
+        {
+            public Vector3 Elbow, Wrist, Ax, Top, Side, PalmC; public float Len, RMid, RWrist, PalmL, PalmW, PalmT;
+            public int BLower, BHand;
+            public readonly List<Seg> Segs = new List<Seg>();
+            public readonly List<Vector3> Knuckles = new List<Vector3>();
+        }
+        struct Seg { public Vector3 A, B; public float R; public int Bone; }
 
         sealed class Foot
         {
@@ -195,6 +211,8 @@ namespace LacKiem.Runtime
                 f.LegR = LegRadius(f, H(f.Ankle) + 0.02f * H0, 0.045f * H0);
             }
 
+            for (int s = 0; s < 2; s++) arms[s] = MeasureArm(s == 0, Pts);
+
             Mat = new Material(shader) { name = "toon trang bi" }; Quality.Toon(Mat);
             Mat.SetFloat("_Outfit", 1); Mat.SetFloat("_Cull", 0);
             Mat.SetColor("_GlowColor", Color.white); Mat.SetFloat("_Glow", 1);
@@ -307,6 +325,73 @@ namespace LacKiem.Runtime
             return t.sqrMagnitude > 1e-6f ? t.normalized : fwd;
         }
 
+        /// <summary>
+        /// Cẳng tay và bàn tay cho Bao Tay: trục khuỷu → cổ tay, mu bàn tay hướng lên (tư thế T), bán kính cẳng tay, khung lòng bàn tay,
+        /// các đốt ngón (mỗi đốt một ống theo xương của nó). Thân không có xương ngón thì Segs trống, Bao Tay dựng một nắm bọc liền.
+        /// </summary>
+        Arm MeasureArm(bool L, Func<HumanBodyBones, List<Vector3>> pts)
+        {
+            var bl = L ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm; var bh = L ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand;
+            if (!rest.ContainsKey(bl) || !rest.ContainsKey(bh)) return null;
+            var a = new Arm { Elbow = P(bl), Wrist = P(bh) };
+            var d = a.Wrist - a.Elbow; a.Len = d.magnitude; if (a.Len < 1e-4f) return null;
+            a.Ax = d / a.Len;
+            var t = up - a.Ax * Vector3.Dot(up, a.Ax); a.Top = t.sqrMagnitude > 1e-6f ? t.normalized : fwd;
+            a.Side = Vector3.Cross(a.Ax, a.Top).normalized;
+            a.BLower = AddBone(bl); a.BHand = AddBone(bh);
+
+            a.RMid = 0.03f * H0; a.RWrist = 0.022f * H0;
+            var fl = pts(bl);
+            if (fl != null)
+            {
+                float m0 = 0, m1 = 0; int n0 = 0, n1 = 0;
+                foreach (var p in fl)
+                {
+                    var q = p - a.Elbow; float al = Vector3.Dot(q, a.Ax), k = al / a.Len, r = (q - a.Ax * al).magnitude;
+                    if (k > 0.4f && k < 0.65f) { m0 = Mathf.Max(m0, r); n0++; }
+                    else if (k > 0.8f && k < 1) { m1 = Mathf.Max(m1, r); n1++; }
+                }
+                if (n0 > 4) a.RMid = Mathf.Clamp(m0, 0.018f * H0, 0.045f * H0);
+                if (n1 > 4) a.RWrist = Mathf.Clamp(m1, 0.014f * H0, 0.036f * H0);
+            }
+
+            // Lòng bàn tay: đỉnh theo xương bàn tay (đỉnh ngón đã về xương ngón)
+            float a0 = 0, a1 = 0.05f * H0, s0 = -0.022f * H0, s1 = 0.022f * H0, t0 = -0.01f * H0, t1 = 0.01f * H0;
+            var hl = pts(bh);
+            if (hl != null && hl.Count > 10)
+            {
+                a0 = s0 = t0 = float.MaxValue; a1 = s1 = t1 = float.MinValue;
+                foreach (var p in hl)
+                {
+                    var q = p - a.Wrist; float x = Vector3.Dot(q, a.Ax), y = Vector3.Dot(q, a.Side), z = Vector3.Dot(q, a.Top);
+                    a0 = Mathf.Min(a0, x); a1 = Mathf.Max(a1, x); s0 = Mathf.Min(s0, y); s1 = Mathf.Max(s1, y); t0 = Mathf.Min(t0, z); t1 = Mathf.Max(t1, z);
+                }
+                a0 = Mathf.Max(a0, 0);
+            }
+            a.PalmL = Mathf.Clamp(a1 - a0, 0.03f * H0, 0.09f * H0); a.PalmW = Mathf.Clamp(s1 - s0, 0.03f * H0, 0.08f * H0); a.PalmT = Mathf.Clamp(t1 - t0, 0.014f * H0, 0.04f * H0);
+            a.PalmC = a.Wrist + a.Ax * (a0 + a.PalmL * 0.5f) + a.Side * (s0 + s1) * 0.5f + a.Top * (t0 + t1) * 0.5f;
+
+            int o = L ? 0 : (int)HumanBodyBones.RightThumbProximal - (int)HumanBodyBones.LeftThumbProximal;
+            for (int f = 0; f < 5; f++)
+            {
+                var b0 = (HumanBodyBones)((int)HumanBodyBones.LeftThumbProximal + f * 3 + o);
+                float fr = (ringR > 0 ? ringR : 0.008f * H0) * (f == 0 ? 1.35f : 1.2f) + 0.0015f * H0;
+                Vector3 prev = default; bool has = false;
+                for (int j = 0; j < 3; j++)
+                {
+                    var b = b0 + j; if (!rest.ContainsKey(b)) break;
+                    var pa = P(b); Vector3 pb;
+                    if (j < 2 && rest.ContainsKey(b + 1)) pb = P(b + 1);
+                    else if (has) pb = pa + (pa - prev) * 0.8f;
+                    else pb = pa + a.Ax * 0.02f * H0;
+                    if (j == 0 && f > 0) a.Knuckles.Add(pa);
+                    a.Segs.Add(new Seg { A = pa, B = pb, R = fr * (1 - 0.06f * j), Bone = AddBone(b) });
+                    prev = pa; has = true;
+                }
+            }
+            return a;
+        }
+
         void MeasureFoot(Foot f, Vector3 ankle, Vector3 toe, List<Vector3> pts)
         {
             f.Ankle = ankle;
@@ -357,16 +442,17 @@ namespace LacKiem.Runtime
             var g = l?.Gear;
             int ht = Tier(g?.Helm), hq = Q(g?.Helm), bt = Tier(g?.Boots), bq = Q(g?.Boots);
             int pq = g?.Pendant != null ? Mathf.Clamp((int)g.Pendant.Value, 0, 4) : -1, rq = g?.Ring != null ? Mathf.Clamp((int)g.Ring.Value, 0, 4) : -1;
-            int key = ((((ht * 8 + hq) * 8 + bt) * 8 + bq) * 8 + pq + 1) * 8 + rq + 1;
+            int gt = Tier(g?.Hands), gq = Q(g?.Hands);
+            int key = ((((((ht * 8 + hq) * 8 + bt) * 8 + bq) * 8 + pq + 1) * 8 + rq + 1) * 8 + gt) * 8 + gq;
             if (key == built) return;
             built = key;
-            Build(ht, hq, bt, bq, pq, rq);
+            Build(ht, hq, bt, bq, pq, rq, gt, gq);
         }
 
         static int Tier(double[] v) => v != null && v.Length > 0 ? Mathf.Clamp((int)v[0], 1, 5) : 0;
         static int Q(double[] v) => v != null && v.Length > 1 ? Mathf.Clamp((int)v[1], 0, 4) : 0;
 
-        void Build(int ht, int hq, int bt, int bq, int pq, int rq)
+        void Build(int ht, int hq, int bt, int bq, int pq, int rq, int gt, int gq)
         {
             V.Clear(); C.Clear(); U.Clear(); U0.Clear(); W.Clear(); T.Clear();
             springs[0].On = springs[1].On = springs[2].On = false;
@@ -374,6 +460,7 @@ namespace LacKiem.Runtime
             if (bt > 0) for (int s = 0; s < 2; s++) Boot(feet[s], bt, bq);
             if (pq >= 0) Pendant(pq);
             if (rq >= 0) Ring(rq);
+            if (gt > 0) for (int s = 0; s < 2; s++) if (arms[s] != null) Gauntlet(arms[s], gt, gq);
             smr.enabled = V.Count > 0;
             if (V.Count == 0) return;
             if (mesh == null) { mesh = new Mesh { name = "trang-bi" }; owned.Add(mesh); }
@@ -635,6 +722,79 @@ namespace LacKiem.Runtime
             int tg = T.Count;
             Blob(gem, b, a, ringAx, new Vector3(0.0062f, 0.0048f, 0.0062f) * H0, Col(Theme(q)), w, 0.45f + 0.1f * q, 8);
             Orient(tg, gem);
+        }
+
+        /// <summary>
+        /// Bao Tay trên một tay: hộ uyển bọc nửa cẳng tay (viền loe ở đầu khuỷu), vỏ lòng bàn tay, giáp mu tay có huy hiệu màu phẩm chất,
+        /// đinh trên bốn đốt ngón, ống bọc từng đốt ngón theo xương ngón. Từ bậc 4 có linh mạch cam dọc mu tay tách ra từng ngón,
+        /// bậc 5 thêm linh hạch sáng ở mu tay.
+        /// </summary>
+        void Gauntlet(Arm a, int tier, int q)
+        {
+            var body = Col(GA_BODY[tier]); var trim = Mix(GA_TRIM[tier], q); var plate = Col(GA_PLATE[tier]);
+            float e = 0.004f * H0;
+            // Hộ uyển: 6 hàng (viền loe, viền, thân, thân, viền, viền), đoạn cuối pha trọng số sang bàn tay
+            float[] ks = { 0.45f, 0.5f, 0.5f, 0.93f, 0.93f, 1.04f }, ex = { 0.007f, 0.005f, 0, 0, 0.003f, 0.003f };
+            const int N = 12; int st = V.Count, t0 = T.Count;
+            for (int row = 0; row < ks.Length; row++)
+            {
+                float k = ks[row], r = Mathf.Lerp(a.RMid, a.RWrist, (k - 0.45f) / 0.55f) * 1.15f + e + ex[row] * H0;
+                var col = row < 2 || row > 3 ? trim : body;
+                var w = B2(a.BLower, a.BHand, Mathf.Clamp01((k - 0.9f) / 0.14f) * 0.6f);
+                for (int j = 0; j < N; j++)
+                {
+                    float th = j * Mathf.PI * 2 / N;
+                    Vx(a.Elbow + a.Ax * a.Len * k + (a.Top * Mathf.Cos(th) + a.Side * Mathf.Sin(th)) * r, col, w, 0);
+                }
+            }
+            Grid(st, ks.Length, N, true);
+            OrientSeg(t0, a.Elbow + a.Ax * a.Len * 0.4f, a.Wrist + a.Ax * a.Len * 0.05f);
+
+            var wH = B1(a.BHand);
+            float hl = a.PalmL * 0.5f + e, ht = a.PalmT * 0.6f + e, hw = a.PalmW * 0.5f + e;
+            int tp = T.Count;
+            Blob(a.PalmC, a.Ax, a.Top, a.Side, new Vector3(hl, ht, hw), body, wH, 0, 10); Orient(tp, a.PalmC);
+            // Thân không có xương ngón: nắm bọc liền phía trước lòng bàn tay
+            if (a.Segs.Count == 0)
+            {
+                var fc = a.PalmC + a.Ax * (hl + 0.012f * H0);
+                int tf = T.Count; Blob(fc, a.Ax, a.Top, a.Side, new Vector3(0.03f * H0, ht * 1.15f, hw), body, wH, 0, 10); Orient(tf, fc);
+            }
+
+            // Giáp mu tay và huy hiệu
+            var back = a.PalmC + a.Top * ht;
+            int tb = T.Count;
+            Blob(back, a.Ax, a.Top, a.Side, new Vector3(a.PalmL * 0.38f, 0.006f * H0, a.PalmW * 0.38f), plate, wH, 0, 8); Orient(tb, back - a.Top * 0.004f * H0);
+            var gem = back + a.Top * 0.005f * H0; float gs = tier >= 5 ? 0.014f : 0.0105f;
+            int tg = T.Count;
+            Blob(gem, a.Ax, a.Top, a.Side, new Vector3(gs, 0.005f, gs) * H0, tier >= 5 ? Col(VEIN) : Col(Theme(q)), wH, tier >= 5 ? 0.9f : 0.3f + 0.08f * q, 8); Orient(tg, gem - a.Top * 0.003f * H0);
+
+            // Đinh đốt ngón
+            foreach (var kn in a.Knuckles)
+            {
+                var c = kn + a.Top * 0.007f * H0;
+                int tk = T.Count; Blob(c, a.Ax, a.Top, a.Side, new Vector3(0.011f, 0.008f, 0.0095f) * H0, trim, wH, 0, 6); Orient(tk, kn);
+            }
+            // Ngón: mỗi đốt một ống theo xương của nó, khớp bọc cầu để gập ngón không hở
+            foreach (var sg in a.Segs)
+            {
+                var w = B1(sg.Bone);
+                Tube(sg.A, sg.B, sg.R, sg.R * 0.92f, body, w, 6);
+                int tj = T.Count; Blob(sg.A, a.Ax, a.Top, a.Side, Vector3.one * sg.R * 1.06f, body, w, 0, 6); Orient(tj, sg.A);
+            }
+
+            if (tier < 4) return;
+            // Linh mạch: một nét dọc mu tay từ cổ tay tới giáp, rồi tách ra từng đốt ngón
+            float glow = tier >= 5 ? 0.8f : 0.35f; var vein = Col(VEIN);
+            void Line(Vector3 p0, Vector3 p1)
+            {
+                var d = p1 - p0; float len = d.magnitude; if (len < 1e-5f) return; d /= len;
+                var sd = Vector3.Cross(d, a.Top).normalized; var c = (p0 + p1) * 0.5f;
+                int tl = T.Count; Blob(c, d, a.Top, sd, new Vector3(len * 0.5f, 0.0028f * H0, 0.0034f * H0), vein, wH, glow, 6); Orient(tl, c - a.Top * 0.002f * H0);
+            }
+            float lift = 0.0065f * H0;
+            Line(a.Wrist + a.Top * (a.RWrist * 1.15f + e + lift * 0.5f) + a.Ax * 0.01f * H0, back + a.Top * lift - a.Ax * gs * H0);
+            foreach (var kn in a.Knuckles) Line(back + a.Top * lift + a.Ax * gs * H0 * 0.6f, kn + a.Top * 0.014f * H0);
         }
 
         /* ---------- Lưới ---------- */

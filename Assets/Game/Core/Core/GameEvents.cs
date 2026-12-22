@@ -45,6 +45,21 @@ namespace LacKiem.Core
     }
 
     /// <summary>{ t: 'cast' }</summary>
+    /// <summary>Mục tiêu miễn khống chế (boss miễn choáng, trói, kéo): chỉ để hiện chữ "Kháng", không đổi kết quả chiến đấu</summary>
+    public sealed class ResistEvent : GameEvent
+    {
+        public double X, Y, Id;
+        public string Skill;
+        public ResistEvent() : base("resist") { }
+    }
+
+    /// <summary>Tụ khí vừa đầy (Võ Tông): giao diện báo một dòng khi người chơi tự vận</summary>
+    public sealed class QiEvent : GameEvent
+    {
+        public bool Full;
+        public QiEvent() : base("qi") { }
+    }
+
     public sealed class CastEvent : GameEvent
     {
         public string Skill;

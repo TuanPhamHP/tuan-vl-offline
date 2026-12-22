@@ -42,7 +42,7 @@ namespace LacKiem.Sim
             string hub = World.HubOf(map ?? Map.Def.Id);
             foreach (var n in World.NpcsOf(hub)) if (SectTasks.IsEnvoy(n)) return n;
             foreach (var n in World.NpcsOf(World.HOME)) if (SectTasks.IsEnvoy(n)) return n;
-            foreach (var m in World.MAPS) if (m.Town == true) foreach (var n in World.NpcsOf(m.Id)) if (SectTasks.IsEnvoy(n)) return n;
+            foreach (var m in World.MAPS) if (m.Town == true && World.Open(m.Id)) foreach (var n in World.NpcsOf(m.Id)) if (SectTasks.IsEnvoy(n)) return n;
             return null;
         }
         /// <summary>Đang đứng sát một sứ giả môn phái của thành hiện tại</summary>
@@ -60,7 +60,7 @@ namespace LacKiem.Sim
             var r = new List<(MapDef, CampDef)>(); var seen = new HashSet<string>();
             foreach (var m in maps)
             {
-                if (m.Town == true || m.Camps == null) continue;
+                if (m.Town == true || m.Camps == null || !World.Open(m.Id)) continue;
                 foreach (var cp in m.Camps)
                 {
                     if (cp.Lvl > hi || cp.Lvl < lo) continue; var d = World.MOBS[cp.Mob]; if (d == null || d.Boss == true) continue;
@@ -85,7 +85,7 @@ namespace LacKiem.Sim
                 cands = cands.FindAll(x => x.cp.Lvl >= top - Economy.SUMON_BELOW);
             }
             var towns = new List<MapDef>();
-            foreach (var m in World.MAPS) if (m.Town == true && m.Id != hub && World.NpcsOf(m.Id).Count > 0) towns.Add(m);
+            foreach (var m in World.MAPS) if (m.Town == true && m.Id != hub && World.Open(m.Id) && World.NpcsOf(m.Id).Count > 0) towns.Add(m);
             double roll = rng.Next();
             if (towns.Count > 0 && (cands.Count == 0 || roll < Economy.SUMON_TALK_P))
             {
@@ -121,9 +121,9 @@ namespace LacKiem.Sim
             var c = C; var s = Sumon; var t = s.Task; if (Dead || !SectTaskReady || !NearEnvoy()) return false;
             SumonDay(); var r = SectTaskReward();
             t.On = false; s.Today++; s.Done++; s.Streak = r.Round ? 0 : s.Streak + 1; if (r.Round) s.Rounds++;
-            c.Money += r.Money; s.Pts += r.Pts;
+            c.Money += r.Money; GainSumon(r.Pts); if (r.Round) GainFame(Economy.SUMON_ROUND_FAME);
             Log("Trả việc sư môn: " + Js.Num(r.Xp) + " kinh nghiệm, " + Js.Num(r.Money) + " đồng, " + Js.Num(r.Pts) + " điểm sư môn."
-                + (r.Round ? " Khép một vòng " + Js.Num(Economy.SUMON_ROUND) + " việc, sư môn thưởng thêm." : ""), "quest");
+                + (r.Round ? " Khép một vòng " + Js.Num(Economy.SUMON_ROUND) + " việc, sư môn thưởng thêm, được " + Js.Num(Economy.SUMON_ROUND_FAME) + " danh vọng." : ""), "quest");
             GainXp(r.Xp); Emit(new QuestEvent()); Rev++; return true;
         }
         /// <summary>Bỏ việc sư môn đang làm (ở đâu cũng bỏ được): chuỗi việc của vòng về 0, lượt trong ngày không mất</summary>

@@ -1,4 +1,4 @@
-// Lệnh Game.TestKit (nút "Lấy đồ" ở Túi đồ): mỗi món lớp nền có tranh một chiếc, thuốc có tranh thêm 5 bình.
+// Lệnh Game.TestKit (nút "Lấy đồ" ở Túi đồ): mỗi món lớp nền có tranh một chiếc cho tới khi túi đầy, thuốc có tranh thêm 5 bình.
 using System.Linq;
 using LacKiem.Bot;
 using LacKiem.Data;
@@ -16,7 +16,10 @@ namespace LacKiem.Tests
             var g = new Game(c, 5);
             int hp0 = (int)c.Pots["hp"][0];
             int n = g.TestKit();
-            int art = ItemLooks.BASE_LOOKS.Values().Count(l => !string.IsNullOrEmpty(l?.Art));
+            // Mỗi dòng mặc được (loại vũ khí hoặc ô có trong Items.SLOTS, dòng dùng chung tính một lần) một chiếc, tối đa bằng sức chứa của túi
+            int rows = ItemLooks.BASE_LOOKS.Where(kv => !string.IsNullOrEmpty(kv.Value?.Art)).Select(kv => kv.Value).Distinct().Count();
+            Assert.AreEqual(7 * 16 - 6, rows, "số dòng mặc được có tranh");
+            int art = System.Math.Min(rows, Chars.BAG_MAX);
             Assert.AreEqual(art, n, "số món nhận được");
             Assert.AreEqual(art, c.Bag.Count, "số món trong túi");
             foreach (var it in c.Bag)

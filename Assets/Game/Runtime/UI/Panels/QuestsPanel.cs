@@ -49,7 +49,8 @@ namespace LacKiem.Runtime.UI
             var nx = g.NextMain();
             scroll.Add(Head("Chính tuyến"));
             foreach (var id in ids) if (Quests.QUEST[id].Line == "main") scroll.Add(QCard(g, id));
-            if (nx == null) scroll.Add(UiB.Note("Cốt truyện chương 1 đã khép lại. Truy nã và boss vẫn lặp lại không giới hạn."));
+            if (nx == null && World.QuestsOff) scroll.Add(UiB.Note("Nhiệm vụ chính tuyến đang được viết lại theo thế giới mới. Truy nã, việc sư môn và boss vẫn nhận ở các thành."));
+            else if (nx == null) scroll.Add(UiB.Note("Cốt truyện chương 1 đã khép lại. Truy nã và boss vẫn lặp lại không giới hạn."));
             else if (c.Quests[nx.Id] == null) scroll.Add(QCard(g, nx.Id));
 
             // Cốt truyện: mỗi chuỗi một nhóm, kèm số hồi đã xong; việc nhận được tiếp theo của chuỗi hiện dạng dòng gọn

@@ -128,7 +128,8 @@ namespace LacKiem.Tests
                 if (grp.Count() > 1) errs.Add("NPC đứng chung ô " + grp.Key + ": " + string.Join(", ", grp.Select(n => n.Id)));
             foreach (var d in World.MAPS)
             {
-                if (d.Town != true) continue; string w = "thành " + d.Id + ": ";
+                // Thành lấy từ map tĩnh JX2 (Jx2Maps) không có TownDef: ô chặn và điểm vào đọc từ dữ liệu gốc, kiểm riêng ở Jx2MapTests
+                if (d.Town != true || Jx2Maps.Has(d.Id)) continue; string w = "thành " + d.Id + ": ";
                 var t = Towns.Of(d.Id);
                 if (t == null) { errs.Add(w + "không có TownDef (Towns.Of trả null)"); continue; }
                 if (t.Size != d.Size) errs.Add(w + "TownDef.Size " + t.Size + " khác MapDef.Size " + d.Size);
@@ -175,6 +176,8 @@ namespace LacKiem.Tests
                 if (!World.IsTown(World.HubOf(d.Id))) errs.Add(w + "không có thành gần nhất");
                 if (!THEMES.Contains(d.Theme)) errs.Add(w + "Theme '" + d.Theme + "' không thuộc năm kiểu MapGen biết");
                 if (!(d.Min >= 1 && d.Max >= d.Min)) errs.Add(w + "Min, Max sai");
+                // Bí cảnh, chiến trường của thế giới JX2 (Kind "phu", đợt 3): quái do sự kiện gọi ra, map không có bãi thường
+                if ((d.Camps == null || d.Camps.Count == 0) && d.Kind == "phu") continue;
                 if (d.Camps == null || d.Camps.Count == 0) { errs.Add(w + "không có bãi quái"); continue; }
                 foreach (var c in d.Camps) { var md = World.MOBS[c.Mob ?? ""]; if (md == null) errs.Add(w + "bãi dùng quái '" + c.Mob + "' không có"); else if (md.Boss == true) errs.Add(w + "bãi dùng boss '" + c.Mob + "'"); if (!(c.Lvl >= 1)) errs.Add(w + "bãi '" + c.Mob + "' thiếu Lvl"); }
                 if (d.Boss != null) { var bd = World.MOBS[d.Boss.Mob ?? ""]; if (bd == null) errs.Add(w + "boss '" + d.Boss.Mob + "' không có"); else if (bd.Boss != true) errs.Add(w + "boss '" + d.Boss.Mob + "' chưa đặt Boss = true"); if (!(d.Boss.Respawn > 0)) errs.Add(w + "boss thiếu Respawn"); }
@@ -201,6 +204,8 @@ namespace LacKiem.Tests
             var errs = new List<string>(); var g = NewGame();
             foreach (var d in World.MAPS)
             {
+                // Map của thế giới kia (JX2 khi test chạy thế giới cũ) không vào được; NPC thành JX2 kiểm ở Jx2MapTests
+                if (!World.Open(d.Id)) { Assert.IsFalse(g.CanTravel(d.Id), "Thần hành tới map đang đóng " + d.Id); continue; }
                 if (!g.CanTravel(d.Id)) { errs.Add("map " + d.Id + ": CanTravel trả false"); continue; }
                 if (d.Town != true) { Assert.AreEqual(g.Town || World.IsTown(d.Id) ? 0 : Economy.TRAVEL_FEE, g.TravelFee(d.Id)); continue; }
                 Assert.AreEqual(0, g.TravelFee(d.Id), "tới thành phải miễn phí");
@@ -226,7 +231,7 @@ namespace LacKiem.Tests
             Assert.AreEqual("lacha", World.HubOf("truclam")); Assert.AreEqual("lacha", World.HubOf("lacha")); Assert.AreEqual("lacha", World.HubOf("khongco"));
             foreach (var d in World.MAPS)
             {
-                if (d.Town == true || d.Camps.Count == 0 || d.Camps.Any(c => World.MOBS[c.Mob ?? ""] == null)) continue;
+                if (d.Town == true || d.Camps.Count == 0 || d.Camps.Any(c => World.MOBS[c.Mob ?? ""] == null) || !World.Open(d.Id)) continue;
                 var c = Chars.SimChar("Lữ khách", BotConfig.DefaultBot(), "tho"); c.Map = d.Id; var g = new Game(c, 3);
                 Assert.AreEqual(d.Id, g.Map.Def.Id);
                 g.Player.Hp = 0; g.Player.State = "dead"; g.Revive(false);

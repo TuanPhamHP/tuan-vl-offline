@@ -1,0 +1,112 @@
+// Mẫu trang bị JX2 (đợt 1 của phần đồ, trang duyệt "Duyệt đồ JX2" 22/12/2026): vũ khí, mão, áo, hạ y, trang sức mặc được bằng hai dáng
+// người game đã dựng. Bảng sinh bởi Tools/Jx2Gen/gen_items.py ra Jx2Data/items.tsv (không lên git). Không nằm trong mã vì tệp data chính
+// của bản web sát trần: bản web tải bảng từ StreamingAssets rồi gọi Load trước khi dựng game; Editor, sim, test đọc tệp bằng LoadFile.
+// Chưa nạp thì Loaded = false và mọi chỗ dùng đồ đi theo đồ lớp nền cũ.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using LacKiem.Core;
+
+namespace LacKiem.Data
+{
+    /// <summary>Một mẫu món JX2: mã detail_particular, ô của game, loại vũ khí, yêu cầu và hệ số mạnh yếu so với món cùng ô, cùng cấp</summary>
+    public sealed class ItemTpl
+    {
+        public string Id, Slot, WType, Name, Branch, Show, Drop, Desc;
+        /// <summary>Cấp yêu cầu, giới tính (0 không yêu cầu, 1 nam, 2 nữ), dáng người (0, 1 nam tiêu chuẩn, 3 nữ gợi cảm), bậc 1..14</summary>
+        public double Lvl, Sex, Body, Tier, Dur, Price;
+        /// <summary>Sát thương (vũ khí) hoặc phòng thủ (giáp) gốc chia trung vị món cùng ô có cấp yêu cầu trong ±5, kẹp 0,7..1,6</summary>
+        public double K;
+        /// <summary>Số ô icon trong atlas Jx2Data/item-icons.png (ICON_COLS ô mỗi hàng, mỗi ô ICON điểm ảnh)</summary>
+        public int Icon;
+        public double Set;
+        /// <summary>
+        /// Mảnh hình hiện trên người khi mặc (tên bộ phận JX2 như "标准男躯干001", hay tên lưới vũ khí như "长剑7b"): mảnh của chính món,
+        /// client thiếu tệp thì mảnh của món cùng ô, cùng dáng có cấp gần nhất (Tools/Jx2Gen/gen_items.py); rỗng là không có hình
+        /// (Bao Tay, ám khí). Hand: vũ khí cầm tay phải 0, tay trái 1 (cung, đàn), hai tay 2.
+        /// </summary>
+        public string Look;
+        public double Hand;
+    }
+
+    public static class Jx2Items
+    {
+        public const int ICON = 36, ICON_COLS = 56;
+        /// <summary>Tên tệp bảng và atlas trong Jx2Data (Editor, sim, test) và trong StreamingAssets (bản web, Editor/BuildWeb chép sang)</summary>
+        public const string TSV = "jx2-items.tsv", ATLAS = "jx2-item-icons.png", SRC_TSV = "items.tsv", SRC_ATLAS = "item-icons.png";
+
+        public static readonly List<ItemTpl> ALL = new List<ItemTpl>();
+        public static readonly Dictionary<string, ItemTpl> BY_ID = new Dictionary<string, ItemTpl>();
+        static readonly Dictionary<string, List<ItemTpl>> bySlot = new Dictionary<string, List<ItemTpl>>();
+        public static bool Loaded => ALL.Count > 0;
+
+        public static ItemTpl Get(string id) => id != null && BY_ID.TryGetValue(id, out var t) ? t : null;
+
+        /// <summary>Nạp bảng từ nội dung tệp items.tsv; nạp lại thì thay bảng cũ</summary>
+        public static void Load(string tsv)
+        {
+            Unload();
+            if (string.IsNullOrEmpty(tsv)) return;
+            var ci = CultureInfo.InvariantCulture;
+            foreach (var raw in tsv.Split('\n'))
+            {
+                var line = raw.TrimEnd('\r');
+                if (line.Length == 0 || line[0] == '#') continue;
+                var f = line.Split('\t'); if (f.Length < 17) continue;
+                double N(int i) => double.TryParse(f[i], NumberStyles.Float, ci, out var v) ? v : 0;
+                var t = new ItemTpl
+                {
+                    Id = f[0], Slot = f[1], WType = f[2].Length > 0 ? f[2] : null, Name = f[3], Lvl = N(4), Sex = N(5), Body = N(6),
+                    Branch = f[7].Length > 0 ? f[7] : null, Tier = N(8), Dur = N(9), Price = N(10), K = N(11), Icon = (int)N(12),
+                    Show = f[13], Set = N(14), Drop = f[15], Desc = f[16],
+                    Look = f.Length > 17 && f[17].Length > 0 ? f[17] : null, Hand = f.Length > 18 ? N(18) : 0,
+                };
+                ALL.Add(t); BY_ID[t.Id] = t;
+                if (!bySlot.TryGetValue(t.Slot, out var l)) bySlot[t.Slot] = l = new List<ItemTpl>();
+                l.Add(t);
+            }
+        }
+        public static void Unload() { ALL.Clear(); BY_ID.Clear(); bySlot.Clear(); }
+
+        /// <summary>Đọc bảng từ tệp (Editor, sim, test); không có tệp thì trả false, bảng giữ nguyên</summary>
+        public static bool LoadFile(string path)
+        {
+            if (string.IsNullOrEmpty(path) || !File.Exists(path)) return false;
+            Load(File.ReadAllText(path)); return Loaded;
+        }
+
+        /// <summary>Tìm Jx2Data/items.tsv từ thư mục đang chạy đi ngược lên (sim, test chạy trong Tools/…)</summary>
+        public static bool LoadDefault()
+        {
+            var d = new DirectoryInfo(Directory.GetCurrentDirectory());
+            for (int i = 0; i < 8 && d != null; i++, d = d.Parent)
+            {
+                var p = Path.Combine(d.FullName, "Jx2Data", SRC_TSV);
+                if (File.Exists(p)) return LoadFile(p);
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Mẫu hợp nhất cho một món: cùng ô (và cùng loại vũ khí), cấp yêu cầu không quá lvl, ưu tiên mẫu cấp cao nhất trong vòng
+        /// WINDOW cấp; giới tính và nhánh: mẫu không yêu cầu hoặc khớp. Trong nhóm hợp lệ chọn theo seed (id món) nên không tốn RNG
+        /// chiến đấu, cùng món luôn ra cùng mẫu. Không có mẫu thì null
+        /// </summary>
+        public static ItemTpl Pick(string slot, double lvl, string wtype, string sex, string branch, double seed)
+        {
+            if (slot == null || !bySlot.TryGetValue(slot, out var l)) return null;
+            int s = sex == "nu" ? 2 : 1;
+            double top = -1;
+            foreach (var t in l) if (Fits(t, lvl, wtype, s, branch) && t.Lvl > top) top = t.Lvl;
+            if (top < 0) return null;
+            var c = new List<ItemTpl>();
+            foreach (var t in l) if (Fits(t, lvl, wtype, s, branch) && t.Lvl >= top - WINDOW) c.Add(t);
+            return c[(int)(Math.Abs(seed) % c.Count)];
+        }
+        /// <summary>Độ rộng nhóm cấp khi chọn mẫu: món ra là mẫu có cấp yêu cầu trong khoảng [cao nhất − WINDOW, cao nhất]</summary>
+        public const double WINDOW = 5;
+        static bool Fits(ItemTpl t, double lvl, string wtype, int sex, string branch) =>
+            t.Lvl <= Math.Max(1, lvl) && (wtype == null || t.WType == wtype) && (t.Sex == 0 || t.Sex == sex) && (t.Branch == null || t.Branch == branch);
+    }
+}

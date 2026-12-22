@@ -94,12 +94,72 @@ namespace LacKiem.EditorTools
             return ch;
         }
 
+        /// <summary>
+        /// Tệp Mixamo cắt thành nhiều clip (vo-tong.md mục 1.3a): tên tệp → (tên clip, khung đầu, khung cuối ở 30 fps). Clip cắt
+        /// không bake dịch chuyển ngang vào tư thế: Hurricane, Bicycle tải về không tick In Place nên hông trôi tới, nhân vật phải đứng
+        /// tại chỗ (sim tự nhích ô); xoay người và bật nhảy thì vẫn giữ trong tư thế.
+        /// </summary>
+        static readonly Dictionary<string, (string Name, int First, int Last)[]> CUTS = new Dictionary<string, (string, int, int)[]>
+        {
+            ["mx_combo_punch"] = new[] { ("VT_Quyen_A", 22, 34), ("VT_Quyen_B", 44, 56) },
+            ["mx_mma_kick"] = new[] { ("VT_Da_Cao", 4, 40) },
+            ["mx_hurricane_kick"] = new[] { ("VT_Da_Xoay", 2, 56) },
+            // Cả vòng đạp luân phiên hai chân trên không (f0 trùng f20, lặp khít) cho Vô Ảnh Cước; đoạn f4–f12 là cú đạp kết của Văn Thù
+            ["mx_flying_bicycle_kick"] = new[] { ("VT_Da_Dap", 4, 12), ("VT_Vo_Anh", 0, 20) },
+        };
+
+        /// <summary>
+        /// Tệp Mixamo (mx_*): ghi tư thế chữ T thật vào humanDescription.skeleton (bảng MixamoTPose). Chạy sau lần nhập đầu, khi
+        /// Unity đã tự sinh bảng ánh xạ xương; trả true nếu có xương nào đổi (gọi SaveAndReimport để dựng lại avatar).
+        /// </summary>
+        static bool ApplyTPose(ModelImporter mi, string path)
+        {
+            if (!Path.GetFileName(path).StartsWith("mx_", StringComparison.Ordinal)) return false;
+            var hd = mi.humanDescription; var sk = hd.skeleton;
+            if (sk == null || sk.Length == 0 || hd.human == null || hd.human.Length == 0) return false;
+            bool ch = false;
+            for (int i = 0; i < sk.Length; i++)
+            {
+                string n = sk[i].name; int c = n.LastIndexOf(':'); if (c < 0) continue;
+                if (!MixamoTPose.ROT.TryGetValue(n.Substring(c + 1), out var q)) continue;
+                if (Quaternion.Angle(sk[i].rotation, q) < 0.05f) continue;
+                sk[i].rotation = q; ch = true;
+            }
+            if (!ch) return false;
+            hd.skeleton = sk; mi.humanDescription = hd;
+            return true;
+        }
+
         /// <summary>Đặt tên, Loop Time và bake gốc cho mọi clip của tệp động tác; trả true nếu có gì đổi</summary>
         static bool ApplyClips(ModelImporter mi, string path)
         {
             var def = mi.defaultClipAnimations;
             if (def == null || def.Length == 0) return false;
             string file = Path.GetFileNameWithoutExtension(path);
+            if (CUTS.TryGetValue(file, out var cuts))
+            {
+                var cw = new ModelImporterClipAnimation[cuts.Length];
+                for (int i = 0; i < cuts.Length; i++)
+                {
+                    var c = new ModelImporterClipAnimation
+                    {
+                        name = cuts[i].Name, takeName = def[0].takeName, firstFrame = cuts[i].First, lastFrame = cuts[i].Last, loopTime = false,
+                        lockRootRotation = true, keepOriginalOrientation = true, lockRootHeightY = true, keepOriginalPositionY = true,
+                        lockRootPositionXZ = false, keepOriginalPositionXZ = false,
+                        // Tệp Mixamo Without Skin không có nút gốc, Unity đặt phép quay 180° đổi hệ trục lên chính xương hông, nên
+                        // "hướng gốc" của clip quay lưng về phía trước (La Hán Quyền từng đấm ra sau lưng): quay bù 180°
+                        rotationOffset = 180,
+                    };
+                    cw[i] = c;
+                }
+                // Nén keyframe để clip Mixamo (30 fps, không giảm khóa) không làm gói web phình
+                bool comp = mi.animationCompression != ModelImporterAnimationCompression.Optimal;
+                if (comp) mi.animationCompression = ModelImporterAnimationCompression.Optimal;
+                var cc = mi.clipAnimations;
+                if (!comp && cc != null && cc.Length == cw.Length && cc.Zip(cw, SameClip).All(x => x)) return false;
+                mi.clipAnimations = cw;
+                return true;
+            }
             var want = new ModelImporterClipAnimation[def.Length];
             for (int i = 0; i < def.Length; i++)
             {
@@ -122,7 +182,7 @@ namespace LacKiem.EditorTools
 
         static bool SameClip(ModelImporterClipAnimation a, ModelImporterClipAnimation b) =>
             a.name == b.name && a.takeName == b.takeName && a.loopTime == b.loopTime && a.firstFrame == b.firstFrame && a.lastFrame == b.lastFrame
-            && a.lockRootRotation == b.lockRootRotation && a.keepOriginalOrientation == b.keepOriginalOrientation
+            && a.lockRootRotation == b.lockRootRotation && a.keepOriginalOrientation == b.keepOriginalOrientation && Mathf.Approximately(a.rotationOffset, b.rotationOffset)
             && a.lockRootHeightY == b.lockRootHeightY && a.keepOriginalPositionY == b.keepOriginalPositionY
             && a.lockRootPositionXZ == b.lockRootPositionXZ && a.keepOriginalPositionXZ == b.keepOriginalPositionXZ;
 
@@ -196,7 +256,7 @@ namespace LacKiem.EditorTools
                 var path = AssetDatabase.GUIDToAssetPath(guid); var k = KindOf(path);
                 if (k == Kind.None || !(AssetImporter.GetAtPath(path) is ModelImporter mi)) continue;
                 bool ch = Apply(mi, k);
-                if (k == Kind.Anim) ch |= ApplyClips(mi, path);
+                if (k == Kind.Anim) ch |= ApplyClips(mi, path) | ApplyTPose(mi, path);
                 if (ch) mi.SaveAndReimport();
             }
         }

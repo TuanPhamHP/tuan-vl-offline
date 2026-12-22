@@ -20,6 +20,8 @@ namespace LacKiem.Data
     public class GoodsLook
     {
         public string Name, Kind, Desc, Art;
+        /// <summary>Id chiêu có icon ghép vào tâm tranh (Yếu Quyết: cuộn giấy theo phẩm chất cộng icon chiêu); thường để trống</summary>
+        public string Icon;
         public int Quality;
         public bool NoGrade;
     }
@@ -29,16 +31,22 @@ namespace LacKiem.Data
     /// (docs/thiet-ke/giao-dien/trang-bi.md mục 5 và 6). Bậc tranh là lookTier trong sim/items.ts: 7 bậc theo tên bậc, mỗi bậc
     /// 10 cấp (t1 cấp 1 đến 9, t7 từ cấp 60). Tên và lời dẫn không đổi theo phẩm chất; phẩm chất chỉ đổi màu.
     /// Chỉ có các dòng chủ dự án đã duyệt. Khóa chưa có dòng thì món giữ tên ghép cũ; dòng chưa có `art` thì hiện icon ô cũ.
+    /// Từ 19/12/2026 đủ tranh 7 bậc × 15 món (docs/thiet-ke/giao-dien/tranh-trang-bi.md). Ô quần (`pants`) có trong Items.SLOTS từ
+    /// 19/12/2026 nên quần rơi như mọi ô khác; Trảo (`claw`) mới là dữ liệu hiển thị, chưa phái nào rơi.
     /// </summary>
     public static class ItemLooks
     {
-        /// <summary>Vũ khí phái đầu tiên, nhận lúc bái sư (cấp 10); đồ phái cấp dưới 10 hiếm gặp nên dùng chung dòng này. Các khóa của BASE_LOOKS trỏ chung object như bản web.</summary>
+        /// <summary>Vũ khí phái đầu tiên, nhận lúc bái sư (cấp 10); đồ phái cấp dưới 10 hiếm gặp nên dùng chung dòng này. Các khóa của BASE_LOOKS trỏ chung object như bản web. Tranh là tranh bậc 2 (bậc 1 của bốn vũ khí phái và Trảo dùng chung tranh bậc 2).</summary>
         static readonly JsMap<ItemLook> FIRST = new JsMap<ItemLook>
         {
-            ["staff"] = new ItemLook { Name = "Cán Chổi Quét Chùa", Desc = "Tiểu sa di quét sân ba năm mới được tháo chổi ra làm côn. Lá trong sân chùa thì vẫn rụng đều." },
-            ["whisk"] = new ItemLook { Name = "Phất Trần Đuổi Muỗi", Desc = "Lông đuôi ngựa buộc vào cán tre, vốn để phẩy bụi bàn thờ. Muỗi Nga Mi Sơn thì không sợ nó lắm." },
-            ["crossbow"] = new ItemLook { Name = "Nỏ Bắn Chim Sẻ", Desc = "Trẻ con Thục Trung đứa nào cũng có một cái. Bắn chim sẻ thì trượt, bắn mông bạn cùng xóm thì rất trúng." },
-            ["gu_blade"] = new ItemLook { Name = "Liềm Cắt Cỏ Độc", Desc = "Ở Vạn Độc Cốc, cắt cỏ cũng phải cẩn thận vì cỏ có thể cắn lại. Liềm này đã bị cắn ba lần." },
+            ["staff"] = new ItemLook { Name = "Cán Chổi Quét Chùa", Desc = "Tiểu sa di quét sân ba năm mới được tháo chổi ra làm côn. Lá trong sân chùa thì vẫn rụng đều.", Art = "t2_staff" },
+            ["whisk"] = new ItemLook { Name = "Phất Trần Đuổi Muỗi", Desc = "Lông đuôi ngựa buộc vào cán tre, vốn để phẩy bụi bàn thờ. Muỗi Nga Mi Sơn thì không sợ nó lắm.", Art = "t2_whisk" },
+            ["crossbow"] = new ItemLook { Name = "Nỏ Bắn Chim Sẻ", Desc = "Trẻ con Thục Trung đứa nào cũng có một cái. Bắn chim sẻ thì trượt, bắn mông bạn cùng xóm thì rất trúng.", Art = "t2_crossbow" },
+            ["gu_blade"] = new ItemLook { Name = "Liềm Cắt Cỏ Độc", Desc = "Ở Vạn Độc Cốc, cắt cỏ cũng phải cẩn thận vì cỏ có thể cắn lại. Liềm này đã bị cắn ba lần.", Art = "t2_gu_blade" },
+            // Trảo bậc 2; bậc 1 dùng chung dòng này (tranh-trang-bi.md mục 9)
+            ["claw"] = new ItemLook { Name = "Trảo Gãi Lưng", Desc = "Thợ rèn đầu trấn làm để gãi lưng cho lão chủ quán. Chủ quán khen êm, phỉ Hắc Phong Lĩnh thì chê đau.", Art = "t2_claw" },
+            // Bao Tay bậc 2 của Võ Tông; bậc 1 dùng chung dòng này (vo-tong.md mục 6.2)
+            ["gauntlet"] = new ItemLook { Name = "Bao Tay Nhào Bột", Desc = "Bà bán bánh bao đầu trấn khâu cho chồng nhào bột. Chồng lên chùa đi tu, mang theo đôi này đấm cọc gỗ thay bột.", Art = "t2_gauntlet" },
         };
 
         public static readonly JsMap<ItemLook> BASE_LOOKS = new JsMap<ItemLook>
@@ -50,100 +58,119 @@ namespace LacKiem.Data
             ["t1_saber"] = new ItemLook { Name = "Đao Thái Hành", Desc = "Mượn tạm trong bếp quán trọ đầu làng. Chủ quán vẫn đang đi tìm.", Art = "t1_saber" },
             ["t1_helm"] = new ItemLook { Name = "Khăn Lau Mồ Hôi", Desc = "Buộc lên trán cho ra dáng cao thủ. Thật ra để mồ hôi khỏi chảy vào mắt lúc bị heo rừng đuổi.", Art = "t1_helm" },
             ["t1_armor"] = new ItemLook { Name = "Áo Vá Chín Chỗ", Desc = "Mỗi miếng vá là một lần ngã. Chủ cũ chưa kịp vá chỗ thứ mười đã bỏ nghề về quê cấy lúa.", Art = "t1_armor" },
+            ["t1_pants"] = new ItemLook { Name = "Quần Lội Ruộng", Desc = "Xắn sẵn tới gối vì chủ cũ vừa cấy xong là đi đánh nhau. Bùn ở gấu quần đã khô thành giáp.", Art = "t1_pants" },
             ["t1_boots"] = new ItemLook { Name = "Hài Chạy Làng", Desc = "Đế khâu mười lớp, chuyên dùng khi đánh không lại. Chạy nhanh hơn đi bộ, chậm hơn ngựa.", Art = "t1_boots" },
             ["t1_pendant"] = new ItemLook { Name = "Đá Cuội Tự Xưng Ngọc", Desc = "Nhặt dưới suối, người bán thề là ngọc bội gia truyền. Linh khí bên trong: không có. Lòng tin: đầy ắp.", Art = "t1_pendant" },
             ["t1_ring"] = new ItemLook { Name = "Nhẫn Đồng Hàng Chợ", Desc = "Mua một tặng một ở chợ phiên. Đeo lâu ngón tay xanh lè, coi như có chút ngũ hành Mộc.", Art = "t1_ring" },
-            ["t1_staff"] = FIRST["staff"], ["t1_whisk"] = FIRST["whisk"], ["t1_crossbow"] = FIRST["crossbow"], ["t1_gu_blade"] = FIRST["gu_blade"],
+            ["t1_staff"] = FIRST["staff"], ["t1_whisk"] = FIRST["whisk"], ["t1_crossbow"] = FIRST["crossbow"], ["t1_gu_blade"] = FIRST["gu_blade"], ["t1_claw"] = FIRST["claw"], ["t1_gauntlet"] = FIRST["gauntlet"],
 
             // Bậc 2, cấp 10 đến 19: Hắc Phong Lĩnh, vừa bái sư (bảng hỏi vòng 1 và 2, 16/12/2026)
             ["t2_staff"] = FIRST["staff"],
             ["t2_whisk"] = FIRST["whisk"],
             ["t2_crossbow"] = FIRST["crossbow"],
             ["t2_gu_blade"] = FIRST["gu_blade"],
-            ["t2_sword"] = new ItemLook { Name = "Kiếm Mượn Chưa Trả", Desc = "Mượn của sư huynh ba ngày, nay đã ba tháng. Gặp lần nào sư huynh cũng hỏi thăm thanh kiếm trước, hỏi thăm người sau." },
-            ["t2_short_staff"] = new ItemLook { Name = "Gậy Chăn Vịt", Desc = "Thằng bé chăn vịt đầu làng đổi lấy hai cái bánh bao. Vịt thì vẫn nghe tiếng nó hơn nghe tiếng gậy." },
-            ["t2_bow"] = new ItemLook { Name = "Cung Phỉ Bỏ Lại", Desc = "Lột từ tay phỉ cung thủ Hắc Phong Lĩnh. Hắn bảo bắn trượt là tại cung, giờ tới lượt bạn thử xem." },
-            ["t2_saber"] = new ItemLook { Name = "Đao Mổ Heo", Desc = "Lão đồ tể trong trấn dùng suốt mùa heo rừng tràn về. Rửa ba nước rồi vẫn còn thơm mùi lòng nướng." },
-            ["t2_helm"] = new ItemLook { Name = "Nón Buộc Ba Quai", Desc = "Gió Hắc Phong Lĩnh mạnh tới mức phải buộc ba lớp quai. Đội vào khỏi lo bay nón, chỉ lo hơi khó thở." },
-            ["t2_armor"] = new ItemLook { Name = "Áo Sói Gặm Dở", Desc = "Sói Hắc Phong Lĩnh gặm dở một vạt rồi bỏ đi. Chắc nó chê vải nhuộm chàm, hoặc chê người mặc." },
-            ["t2_boots"] = new ItemLook { Name = "Giày Đinh Leo Đèo", Desc = "Đế đóng đinh sắt để bám dốc đèo. Lên dốc thì vững, xuống dốc thì lốp cốp như ngựa thồ." },
-            ["t2_pendant"] = new ItemLook { Name = "Bùa Bình Thường", Desc = "Thầy đồ say rượu định viết chữ Bình An, lỡ tay viết thành Bình Thường. Đeo vào thì đúng là chẳng có gì lạ." },
-            ["t2_ring"] = new ItemLook { Name = "Nhẫn Mếu", Desc = "Thổ phỉ đeo cho ra vẻ hung dữ, đầu lâu đúc bằng thiếc. Trời mưa thì đầu lâu nhỏ nước như đang khóc." },
+            ["t2_sword"] = new ItemLook { Name = "Kiếm Mượn Chưa Trả", Desc = "Mượn của sư huynh ba ngày, nay đã ba tháng. Gặp lần nào sư huynh cũng hỏi thăm thanh kiếm trước, hỏi thăm người sau.", Art = "t2_sword" },
+            ["t2_short_staff"] = new ItemLook { Name = "Gậy Chăn Vịt", Desc = "Thằng bé chăn vịt đầu làng đổi lấy hai cái bánh bao. Vịt thì vẫn nghe tiếng nó hơn nghe tiếng gậy.", Art = "t2_short_staff" },
+            ["t2_bow"] = new ItemLook { Name = "Cung Phỉ Bỏ Lại", Desc = "Lột từ tay phỉ cung thủ Hắc Phong Lĩnh. Hắn bảo bắn trượt là tại cung, giờ tới lượt bạn thử xem.", Art = "t2_bow" },
+            ["t2_saber"] = new ItemLook { Name = "Đao Mổ Heo", Desc = "Lão đồ tể trong trấn dùng suốt mùa heo rừng tràn về. Rửa ba nước rồi vẫn còn thơm mùi lòng nướng.", Art = "t2_saber" },
+            ["t2_claw"] = FIRST["claw"],
+            ["t2_gauntlet"] = FIRST["gauntlet"],
+            ["t2_helm"] = new ItemLook { Name = "Nón Buộc Ba Quai", Desc = "Gió Hắc Phong Lĩnh mạnh tới mức phải buộc ba lớp quai. Đội vào khỏi lo bay nón, chỉ lo hơi khó thở.", Art = "t2_helm" },
+            ["t2_armor"] = new ItemLook { Name = "Áo Sói Gặm Dở", Desc = "Sói Hắc Phong Lĩnh gặm dở một vạt rồi bỏ đi. Chắc nó chê vải nhuộm chàm, hoặc chê người mặc.", Art = "t2_armor" },
+            ["t2_pants"] = new ItemLook { Name = "Quần Căng Buồm", Desc = "Gió Hắc Phong Lĩnh lùa vào ống quần phồng như hai cánh buồm. Đi ngược gió thì đứng yên tại chỗ.", Art = "t2_pants" },
+            ["t2_boots"] = new ItemLook { Name = "Giày Đinh Leo Đèo", Desc = "Đế đóng đinh sắt để bám dốc đèo. Lên dốc thì vững, xuống dốc thì lốp cốp như ngựa thồ.", Art = "t2_boots" },
+            ["t2_pendant"] = new ItemLook { Name = "Bùa Bình Thường", Desc = "Thầy đồ say rượu định viết chữ Bình An, lỡ tay viết thành Bình Thường. Đeo vào thì đúng là chẳng có gì lạ.", Art = "t2_pendant" },
+            ["t2_ring"] = new ItemLook { Name = "Nhẫn Mếu", Desc = "Thổ phỉ đeo cho ra vẻ hung dữ, đầu lâu đúc bằng thiếc. Trời mưa thì đầu lâu nhỏ nước như đang khóc.", Art = "t2_ring" },
 
             // Bậc 3, cấp 20 đến 29: Cổ Mộ Hoang (bảng hỏi vòng 1 và 2, 16/12/2026)
-            ["t3_staff"] = new ItemLook { Name = "Đòn Gánh Nước Chùa", Desc = "Chú tiểu gánh nước lên núi mỗi sáng bằng cây đòn này. Đánh thổ phỉ cũng đau, chỉ thấy thiêu thiếu hai cái thùng." },
-            ["t3_whisk"] = new ItemLook { Name = "Phất Trần Lông Gà", Desc = "Hết lông đuôi ngựa, sư tỷ nhổ tạm lông gà nhét vào. Phẩy một cái sạch bụi, phẩy hai cái bay luôn mấy sợi lông." },
-            ["t3_crossbow"] = new ItemLook { Name = "Nỏ Thổ Phỉ Sửa Lại", Desc = "Nhặt từ tay thổ phỉ Hắc Phong Lĩnh, thợ rèn Thiết Ngưu sửa lại. Ông bảo bắn được, chứ không bảo bắn trúng." },
-            ["t3_gu_blade"] = new ItemLook { Name = "Đao Mổ Cóc", Desc = "Đao nhỏ dùng mổ cóc lấy nhựa độc. Cóc thì không vui, chủ đao cũng không vui lắm vì ngứa tay ba ngày." },
-            ["t3_sword"] = new ItemLook { Name = "Kiếm Gỗ Đào Trừ Tà", Desc = "Thầy pháp dưới trấn bán kèm lá bùa, thề cương thi thấy là chạy. Cương thi Cổ Mộ Hoang chưa nghe lời thề ấy." },
-            ["t3_short_staff"] = new ItemLook { Name = "Gậy Dọa Ma", Desc = "Ông canh mộ gõ gậy suốt đêm để dọa ma. Ma chưa thấy sợ, ông thì đã xin nghỉ việc từ hôm qua." },
-            ["t3_bow"] = new ItemLook { Name = "Cung Bắn Đại", Desc = "Cổ Mộ tối om, thấy gì động là bắn. Trúng ma thì ít, trúng bia mộ thì nhiều, nên phải thắp nhang xin lỗi." },
-            ["t3_saber"] = new ItemLook { Name = "Đao Chém Gió", Desc = "Chủ cũ kể đao này từng chém bay đầu Thi Vương. Thi Vương vẫn còn nguyên đầu, câu chuyện thì mỗi ngày một dài." },
-            ["t3_helm"] = new ItemLook { Name = "Nón Bù Nhìn", Desc = "Lấy từ con bù nhìn ở ruộng cạnh nghĩa địa. Quạ thì hết sợ, cương thi thì tưởng là đồng bọn." },
-            ["t3_armor"] = new ItemLook { Name = "Áo Chẽn Da Hơi Chật", Desc = "May cho người gầy hơn, mặc vào phải hóp bụng suốt trận. Được cái đứng yên thì trông rất oai." },
-            ["t3_boots"] = new ItemLook { Name = "Hài Nhón Gót", Desc = "Qua nghĩa địa phải nhón gót cho người dưới mộ khỏi thức. Họ vẫn thức, nhưng ít ra cũng không trách." },
-            ["t3_pendant"] = new ItemLook { Name = "Tỏi Hộ Mệnh", Desc = "Một tép tỏi xâu dây đỏ, nghe đồn trừ tà. Cương thi chưa thấy chạy, chỉ thấy bằng hữu đứng xa ba bước." },
-            ["t3_ring"] = new ItemLook { Name = "Nhẫn Ma Đòi", Desc = "Nhặt trong mộ hoang, đeo vào đêm nào cũng mơ có người đòi lại. Sáng ra nhẫn vẫn còn, chỉ có giấc ngủ là mất." },
+            ["t3_staff"] = new ItemLook { Name = "Đòn Gánh Nước Chùa", Desc = "Chú tiểu gánh nước lên núi mỗi sáng bằng cây đòn này. Đánh thổ phỉ cũng đau, chỉ thấy thiêu thiếu hai cái thùng.", Art = "t3_staff" },
+            ["t3_whisk"] = new ItemLook { Name = "Phất Trần Lông Gà", Desc = "Hết lông đuôi ngựa, sư tỷ nhổ tạm lông gà nhét vào. Phẩy một cái sạch bụi, phẩy hai cái bay luôn mấy sợi lông.", Art = "t3_whisk" },
+            ["t3_crossbow"] = new ItemLook { Name = "Nỏ Thổ Phỉ Sửa Lại", Desc = "Nhặt từ tay thổ phỉ Hắc Phong Lĩnh, thợ rèn Thiết Ngưu sửa lại. Ông bảo bắn được, chứ không bảo bắn trúng.", Art = "t3_crossbow" },
+            ["t3_gu_blade"] = new ItemLook { Name = "Đao Mổ Cóc", Desc = "Đao nhỏ dùng mổ cóc lấy nhựa độc. Cóc thì không vui, chủ đao cũng không vui lắm vì ngứa tay ba ngày.", Art = "t3_gu_blade" },
+            ["t3_sword"] = new ItemLook { Name = "Kiếm Gỗ Đào Trừ Tà", Desc = "Thầy pháp dưới trấn bán kèm lá bùa, thề cương thi thấy là chạy. Cương thi Cổ Mộ Hoang chưa nghe lời thề ấy.", Art = "t3_sword" },
+            ["t3_short_staff"] = new ItemLook { Name = "Gậy Dọa Ma", Desc = "Ông canh mộ gõ gậy suốt đêm để dọa ma. Ma chưa thấy sợ, ông thì đã xin nghỉ việc từ hôm qua.", Art = "t3_short_staff" },
+            ["t3_bow"] = new ItemLook { Name = "Cung Bắn Đại", Desc = "Cổ Mộ tối om, thấy gì động là bắn. Trúng ma thì ít, trúng bia mộ thì nhiều, nên phải thắp nhang xin lỗi.", Art = "t3_bow" },
+            ["t3_saber"] = new ItemLook { Name = "Đao Chém Gió", Desc = "Chủ cũ kể đao này từng chém bay đầu Thi Vương. Thi Vương vẫn còn nguyên đầu, câu chuyện thì mỗi ngày một dài.", Art = "t3_saber" },
+            ["t3_claw"] = new ItemLook { Name = "Trảo Moi Gạch", Desc = "Đạo tặc Cổ Mộ dùng để moi gạch tìm vàng. Vàng chưa thấy, chỉ moi ra toàn hàng xóm đang ngủ.", Art = "t3_claw" },
+            ["t3_gauntlet"] = new ItemLook { Name = "Bao Tay Gõ Mõ", Desc = "Tiểu sa di đeo vào cho khỏi đau tay lúc gõ mõ. Gõ hăng quá, mõ vỡ trước khi tụng hết một quyển kinh.", Art = "t3_gauntlet" },
+            ["t3_helm"] = new ItemLook { Name = "Nón Bù Nhìn", Desc = "Lấy từ con bù nhìn ở ruộng cạnh nghĩa địa. Quạ thì hết sợ, cương thi thì tưởng là đồng bọn.", Art = "t3_helm" },
+            ["t3_armor"] = new ItemLook { Name = "Áo Chẽn Da Hơi Chật", Desc = "May cho người gầy hơn, mặc vào phải hóp bụng suốt trận. Được cái đứng yên thì trông rất oai.", Art = "t3_armor" },
+            ["t3_pants"] = new ItemLook { Name = "Quần Rón Rén", Desc = "Vải mềm, gối độn bông, bước qua nghĩa địa không một tiếng sột soạt. Chỉ tiếng tim đập là không che được.", Art = "t3_pants" },
+            ["t3_boots"] = new ItemLook { Name = "Hài Nhón Gót", Desc = "Qua nghĩa địa phải nhón gót cho người dưới mộ khỏi thức. Họ vẫn thức, nhưng ít ra cũng không trách.", Art = "t3_boots" },
+            ["t3_pendant"] = new ItemLook { Name = "Tỏi Hộ Mệnh", Desc = "Một tép tỏi xâu dây đỏ, nghe đồn trừ tà. Cương thi chưa thấy chạy, chỉ thấy bằng hữu đứng xa ba bước.", Art = "t3_pendant" },
+            ["t3_ring"] = new ItemLook { Name = "Nhẫn Ma Đòi", Desc = "Nhặt trong mộ hoang, đeo vào đêm nào cũng mơ có người đòi lại. Sáng ra nhẫn vẫn còn, chỉ có giấc ngủ là mất.", Art = "t3_ring" },
 
             // Bậc 4, cấp 30 đến 39: Hàn Băng Cốc (bảng hỏi vòng 1 và 2, 16/12/2026)
-            ["t4_staff"] = new ItemLook { Name = "Côn Tay Đồng Nhân", Desc = "Gãy ra từ tay một pho tượng Đồng Nhân Trận. Tượng vẫn đứng luyện tiếp, chỉ là hơi thiếu tay." },
-            ["t4_whisk"] = new ItemLook { Name = "Phất Trần Mây Phủ", Desc = "Treo trên đỉnh Nga Mi mười năm, sợi nào cũng ướt mây. Phẩy nhẹ thì mát, phẩy mạnh thì người đối diện hắt hơi." },
-            ["t4_crossbow"] = new ItemLook { Name = "Nỏ Đường Gia F1", Desc = "Hàng thử của Đường Gia Bảo, bị loại vì lên dây kêu to quá. Kẻ địch nghe từ xa, nhưng nghe thấy chưa chắc đã tránh kịp." },
-            ["t4_gu_blade"] = new ItemLook { Name = "Đao Hết Rượu", Desc = "Ngâm trong vò rượu rắn ba năm cho có khí thế. Rượu thì sư huynh lỡ uống mất, may mà đao vẫn còn." },
-            ["t4_sword"] = new ItemLook { Name = "Kiếm Xách Ấm", Desc = "Rơi ở Hàn Băng Cốc một đêm, sáng ra phải đun nước sôi mới rút khỏi vỏ. Từ đó chủ cũ đi đâu cũng xách ấm." },
-            ["t4_short_staff"] = new ItemLook { Name = "Gậy Bỏ Cuộc", Desc = "Khách leo Hàn Băng Cốc bỏ lại sau lần trượt chân thứ tám. Gậy không gãy, chỉ có lòng người là gãy." },
-            ["t4_bow"] = new ItemLook { Name = "Cung Cho Có", Desc = "Băng Cung toàn dùng kiếm, cây cung này chỉ treo ở cổng cho đúng tên. Treo hai mươi năm chưa ai lên dây." },
-            ["t4_saber"] = new ItemLook { Name = "Đao Nấu Cơm", Desc = "Dân Hàn Băng Cốc dùng để chẻ băng lấy nước nấu cơm. Chẻ băng quen tay rồi, chẻ kẻ cướp cũng không khác mấy." },
-            ["t4_helm"] = new ItemLook { Name = "Mũ Chặt Chém", Desc = "Mua ở cửa Hàn Băng Cốc với giá gấp ba ngoài trấn. Người bán bảo rét thì phải chịu, hoặc là chịu giá." },
-            ["t4_armor"] = new ItemLook { Name = "Lụa Bố Đời", Desc = "Thương nhân Chu Phúc thề là lụa Đông Đô. Giặt một lần mới biết là vải bố, được cái mặc vẫn ấm." },
-            ["t4_boots"] = new ItemLook { Name = "Hài Ngã Đẹp", Desc = "Đế quấn dây gai cho khỏi trượt trên băng. Ngã thì vẫn ngã, nhưng ngã có tư thế hơn." },
-            ["t4_pendant"] = new ItemLook { Name = "Ngọc Lạnh Lùng", Desc = "Cục băng Hàn Băng Cốc bọc bạc, ba mùa hè chưa tan. Người ta đồn là ngọc, nó cũng chẳng buồn cãi." },
-            ["t4_ring"] = new ItemLook { Name = "Nhẫn Tình Tan", Desc = "Hà hơi vào là đóng một lớp sương. Đệ tử Băng Cung dùng để viết thư tình, viết xong thì chữ tan." },
+            ["t4_staff"] = new ItemLook { Name = "Côn Tay Đồng Nhân", Desc = "Gãy ra từ tay một pho tượng Đồng Nhân Trận. Tượng vẫn đứng luyện tiếp, chỉ là hơi thiếu tay.", Art = "t4_staff" },
+            ["t4_whisk"] = new ItemLook { Name = "Phất Trần Mây Phủ", Desc = "Treo trên đỉnh Nga Mi mười năm, sợi nào cũng ướt mây. Phẩy nhẹ thì mát, phẩy mạnh thì người đối diện hắt hơi.", Art = "t4_whisk" },
+            ["t4_crossbow"] = new ItemLook { Name = "Nỏ Đường Gia F1", Desc = "Hàng thử của Đường Gia Bảo, bị loại vì lên dây kêu to quá. Kẻ địch nghe từ xa, nhưng nghe thấy chưa chắc đã tránh kịp.", Art = "t4_crossbow" },
+            ["t4_gu_blade"] = new ItemLook { Name = "Đao Hết Rượu", Desc = "Ngâm trong vò rượu rắn ba năm cho có khí thế. Rượu thì sư huynh lỡ uống mất, may mà đao vẫn còn.", Art = "t4_gu_blade" },
+            ["t4_sword"] = new ItemLook { Name = "Kiếm Xách Ấm", Desc = "Rơi ở Hàn Băng Cốc một đêm, sáng ra phải đun nước sôi mới rút khỏi vỏ. Từ đó chủ cũ đi đâu cũng xách ấm.", Art = "t4_sword" },
+            ["t4_short_staff"] = new ItemLook { Name = "Gậy Bỏ Cuộc", Desc = "Khách leo Hàn Băng Cốc bỏ lại sau lần trượt chân thứ tám. Gậy không gãy, chỉ có lòng người là gãy.", Art = "t4_short_staff" },
+            ["t4_bow"] = new ItemLook { Name = "Cung Cho Có", Desc = "Băng Cung toàn dùng kiếm, cây cung này chỉ treo ở cổng cho đúng tên. Treo hai mươi năm chưa ai lên dây.", Art = "t4_bow" },
+            ["t4_saber"] = new ItemLook { Name = "Đao Nấu Cơm", Desc = "Dân Hàn Băng Cốc dùng để chẻ băng lấy nước nấu cơm. Chẻ băng quen tay rồi, chẻ kẻ cướp cũng không khác mấy.", Art = "t4_saber" },
+            ["t4_claw"] = new ItemLook { Name = "Trảo Gấu Câu Cá", Desc = "Rèn theo móng gấu tuyết Hàn Băng Cốc, chuyên vớt cá dưới lớp băng. Gấu thật thì vẫn câu giỏi hơn.", Art = "t4_claw" },
+            ["t4_gauntlet"] = new ItemLook { Name = "Bao Tay Ôm Băng", Desc = "Lót lông gấu tuyết Hàn Băng Cốc, đấm vào băng không buốt tay. Đấm vào gấu thì gấu buốt.", Art = "t4_gauntlet" },
+            ["t4_helm"] = new ItemLook { Name = "Mũ Chặt Chém", Desc = "Mua ở cửa Hàn Băng Cốc với giá gấp ba ngoài trấn. Người bán bảo rét thì phải chịu, hoặc là chịu giá.", Art = "t4_helm" },
+            ["t4_armor"] = new ItemLook { Name = "Lụa Bố Đời", Desc = "Thương nhân Chu Phúc thề là lụa Đông Đô. Giặt một lần mới biết là vải bố, được cái mặc vẫn ấm.", Art = "t4_armor" },
+            ["t4_pants"] = new ItemLook { Name = "Quần Ngồi Băng", Desc = "Lót lông gấu ở mông, ngồi thiền trên băng cả ngày không lạnh. Đứng dậy thì băng dính theo một mảng.", Art = "t4_pants" },
+            ["t4_boots"] = new ItemLook { Name = "Hài Ngã Đẹp", Desc = "Đế quấn dây gai cho khỏi trượt trên băng. Ngã thì vẫn ngã, nhưng ngã có tư thế hơn.", Art = "t4_boots" },
+            ["t4_pendant"] = new ItemLook { Name = "Ngọc Lạnh Lùng", Desc = "Cục băng Hàn Băng Cốc bọc bạc, ba mùa hè chưa tan. Người ta đồn là ngọc, nó cũng chẳng buồn cãi.", Art = "t4_pendant" },
+            ["t4_ring"] = new ItemLook { Name = "Nhẫn Tình Tan", Desc = "Hà hơi vào là đóng một lớp sương. Đệ tử Băng Cung dùng để viết thư tình, viết xong thì chữ tan.", Art = "t4_ring" },
 
             // Bậc 5, cấp 40 đến 49: cuối Hàn Băng Cốc, đầu Huyết Liên Đàn; chưa có linh mạch (bảng hỏi vòng 1 và 2, 16/12/2026)
-            ["t5_staff"] = new ItemLook { Name = "Côn Gõ Mõ", Desc = "Một đầu gõ mõ tụng kinh, một đầu gõ kẻ xấu. Sư phụ chỉ dặn một câu: đừng cầm nhầm đầu." },
-            ["t5_whisk"] = new ItemLook { Name = "Phất Trần Tiễn Khách", Desc = "Sư thái phẩy một cái là khách lạ tự xuống núi. Ba mươi năm chưa ai hiểu vì sao, chỉ biết là rất hiệu quả." },
-            ["t5_crossbow"] = new ItemLook { Name = "Nỏ Bảo Hành", Desc = "Đường Gia Bảo bảo hành ba năm, hỏng một ly đổi cả cây. Chưa ai đổi được, vì đường lên Đường Gia Bảo dài hơn ba năm." },
-            ["t5_gu_blade"] = new ItemLook { Name = "Đao Ngủ Đông", Desc = "Cổ trùng trong rãnh đao ngủ đông từ lúc lên Hàn Băng Cốc. Chủ đao gọi mãi không dậy, đành tự chém lấy." },
-            ["t5_sword"] = new ItemLook { Name = "Kiếm Thong Thả", Desc = "Múa chậm như Thái Cực, đánh cũng chậm như Thái Cực. Kẻ địch đứng xem hết bài mới nhớ ra là đang đánh nhau." },
-            ["t5_short_staff"] = new ItemLook { Name = "Gậy Lão Tân Thủ", Desc = "Bốn mươi cấp vẫn chưa chịu bái sư. Sứ giả Tịch Phong lần nào gặp cũng thở dài, rồi kiên nhẫn giới thiệu lại từ đầu." },
-            ["t5_bow"] = new ItemLook { Name = "Cung Tự Học", Desc = "Không thầy dạy nên học bắn bằng cách nhìn người khác bắn trượt. Ba năm sau trượt cũng rất có phong cách." },
-            ["t5_saber"] = new ItemLook { Name = "Đao Trả Góp", Desc = "Mua của Chu Phúc, trả góp ba mươi kỳ. Mới trả được hai kỳ đao đã mẻ, còn nợ thì vẫn sắc như mới." },
-            ["t5_helm"] = new ItemLook { Name = "Mũ Giả Điếc", Desc = "Che kín hai tai cho khỏi rét, khỏi nghe luôn tiếng sư phụ gọi. Đội vào là được yên thân cả buổi chiều." },
-            ["t5_armor"] = new ItemLook { Name = "Áo Mẹ Dặn", Desc = "Mẹ khâu thêm lớp bông bên trong, dặn đi đâu cũng phải mặc. Giang hồ cười chê, nhưng mẹ thì không bao giờ sai." },
-            ["t5_boots"] = new ItemLook { Name = "Hài Hữu Ngân", Desc = "Sách võ dạy đạp tuyết vô ngân, đi không để dấu. Đôi này để dấu sâu ba tấc, ai đuổi theo cũng rất tiện." },
-            ["t5_pendant"] = new ItemLook { Name = "Ngọc Cầm Đồ", Desc = "Ba đời cầm đồ rồi chuộc lại, lần nào tiệm cũng định giá thấp hơn lần trước. Chủ nhân đành giữ luôn cho đỡ buồn." },
-            ["t5_ring"] = new ItemLook { Name = "Nhẫn Cưới Hụt", Desc = "Định cầu hôn bằng chiếc nhẫn này, nhưng người ta đã bái sư Nga Mi. Giờ đeo để nhớ, và để đấm cho đau." },
+            ["t5_staff"] = new ItemLook { Name = "Côn Gõ Mõ", Desc = "Một đầu gõ mõ tụng kinh, một đầu gõ kẻ xấu. Sư phụ chỉ dặn một câu: đừng cầm nhầm đầu.", Art = "t5_staff" },
+            ["t5_whisk"] = new ItemLook { Name = "Phất Trần Tiễn Khách", Desc = "Sư thái phẩy một cái là khách lạ tự xuống núi. Ba mươi năm chưa ai hiểu vì sao, chỉ biết là rất hiệu quả.", Art = "t5_whisk" },
+            ["t5_crossbow"] = new ItemLook { Name = "Nỏ Bảo Hành", Desc = "Đường Gia Bảo bảo hành ba năm, hỏng một ly đổi cả cây. Chưa ai đổi được, vì đường lên Đường Gia Bảo dài hơn ba năm.", Art = "t5_crossbow" },
+            ["t5_gu_blade"] = new ItemLook { Name = "Đao Ngủ Đông", Desc = "Cổ trùng trong rãnh đao ngủ đông từ lúc lên Hàn Băng Cốc. Chủ đao gọi mãi không dậy, đành tự chém lấy.", Art = "t5_gu_blade" },
+            ["t5_sword"] = new ItemLook { Name = "Kiếm Thong Thả", Desc = "Múa chậm như Thái Cực, đánh cũng chậm như Thái Cực. Kẻ địch đứng xem hết bài mới nhớ ra là đang đánh nhau.", Art = "t5_sword" },
+            ["t5_short_staff"] = new ItemLook { Name = "Gậy Lão Tân Thủ", Desc = "Bốn mươi cấp vẫn chưa chịu bái sư. Sứ giả Tịch Phong lần nào gặp cũng thở dài, rồi kiên nhẫn giới thiệu lại từ đầu.", Art = "t5_short_staff" },
+            ["t5_bow"] = new ItemLook { Name = "Cung Tự Học", Desc = "Không thầy dạy nên học bắn bằng cách nhìn người khác bắn trượt. Ba năm sau trượt cũng rất có phong cách.", Art = "t5_bow" },
+            ["t5_saber"] = new ItemLook { Name = "Đao Trả Góp", Desc = "Mua của Chu Phúc, trả góp ba mươi kỳ. Mới trả được hai kỳ đao đã mẻ, còn nợ thì vẫn sắc như mới.", Art = "t5_saber" },
+            ["t5_claw"] = new ItemLook { Name = "Trảo Hổ Hóa Mèo", Desc = "Đúc theo móng hổ nhưng thợ rèn lỡ tay làm nhỏ. Giơ lên dọa người, người ta tưởng mèo cào.", Art = "t5_claw" },
+            ["t5_gauntlet"] = new ItemLook { Name = "Quyền Hổ Vồ Hụt", Desc = "Đúc đầu hổ trên đốt ngón. Hổ thật thấy là bỏ chạy, tưởng họ hàng bị nhốt trong nắm đấm.", Art = "t5_gauntlet" },
+            ["t5_helm"] = new ItemLook { Name = "Mũ Giả Điếc", Desc = "Che kín hai tai cho khỏi rét, khỏi nghe luôn tiếng sư phụ gọi. Đội vào là được yên thân cả buổi chiều.", Art = "t5_helm" },
+            ["t5_armor"] = new ItemLook { Name = "Áo Mẹ Dặn", Desc = "Mẹ khâu thêm lớp bông bên trong, dặn đi đâu cũng phải mặc. Giang hồ cười chê, nhưng mẹ thì không bao giờ sai.", Art = "t5_armor" },
+            ["t5_pants"] = new ItemLook { Name = "Quần Mẹ May Rộng", Desc = "Mẹ may rộng hai tấc để năm sau còn mặc vừa. Năm sau vẫn rộng, vì luyện công gầy đi.", Art = "t5_pants" },
+            ["t5_boots"] = new ItemLook { Name = "Hài Hữu Ngân", Desc = "Sách võ dạy đạp tuyết vô ngân, đi không để dấu. Đôi này để dấu sâu ba tấc, ai đuổi theo cũng rất tiện.", Art = "t5_boots" },
+            ["t5_pendant"] = new ItemLook { Name = "Ngọc Cầm Đồ", Desc = "Ba đời cầm đồ rồi chuộc lại, lần nào tiệm cũng định giá thấp hơn lần trước. Chủ nhân đành giữ luôn cho đỡ buồn.", Art = "t5_pendant" },
+            ["t5_ring"] = new ItemLook { Name = "Nhẫn Cưới Hụt", Desc = "Định cầu hôn bằng chiếc nhẫn này, nhưng người ta đã bái sư Nga Mi. Giờ đeo để nhớ, và để đấm cho đau.", Art = "t5_ring" },
 
             // Bậc 6, cấp 50 đến 59: Huyết Liên Đàn; linh mạch bắt đầu có trên đồ (bảng hỏi vòng 1 và 2, 16/12/2026)
-            ["t6_staff"] = new ItemLook { Name = "Côn Hỏi Thăm", Desc = "Gõ đầu hộ pháp Huyết Liên nhiều tới mức mẻ cả đầu côn. Đầu hộ pháp thì khỏi phải kể." },
-            ["t6_whisk"] = new ItemLook { Name = "Phất Trần Mách Lẻo", Desc = "Bện từ dây đàn linh thạch cũ của Nga Mi, phẩy lên còn ngân khe khẽ. Sư thái nghe là biết ai lấy trộm đàn." },
-            ["t6_crossbow"] = new ItemLook { Name = "Nỏ Đòi Khen", Desc = "Báng khắc linh mạch, lên dây xong tự kêu tách một tiếng như đòi khen. Đường Môn gọi đó là tiện lợi." },
-            ["t6_gu_blade"] = new ItemLook { Name = "Đao Đừng Hỏi", Desc = "Sống đao có rãnh nhỏ cho cổ trùng làm tổ, đêm nào cũng sáng xanh lấm tấm. Đừng hỏi chúng ăn gì." },
-            ["t6_sword"] = new ItemLook { Name = "Kiếm Chữ Nhất", Desc = "Mũi kiếm khắc linh mạch, vạch lên không trung được một nét sáng. Đệ tử mới vẽ được chữ Nhất, còn bị chê nét run." },
-            ["t6_short_staff"] = new ItemLook { Name = "Gậy Chìa Khóa", Desc = "Giáo đồ Huyết Liên dùng để chèn cửa đá cho khỏi sập. Từ ngày mất gậy, cả đàn ra vào phải gõ cửa." },
-            ["t6_bow"] = new ItemLook { Name = "Cung Màu Gỗ", Desc = "Gỗ cây phong trong rừng lá đỏ, vân đỏ như sen máu. Người bán thề đó là màu gỗ, không phải màu gì khác." },
-            ["t6_saber"] = new ItemLook { Name = "Đao Sạch Sẽ", Desc = "Thu từ giáo đồ Huyết Liên, đã rửa bảy lần nước sông Lạc Hà. Sông vốn quen đỏ rồi, chẳng ai để ý." },
-            ["t6_helm"] = new ItemLook { Name = "Mũ Coong", Desc = "Dày hai đốt ngón tay, bị gõ trúng chỉ nghe coong một tiếng. Tiếng ấy vang trong đầu tới tận tối." },
-            ["t6_armor"] = new ItemLook { Name = "Giáp Báo Động", Desc = "Từng vảy sắt khâu bằng tay, đi một bước kêu lẻng xẻng một tiếng. Muốn đánh lén thì xin cởi ra trước." },
-            ["t6_boots"] = new ItemLook { Name = "Ủng Mặc Kệ", Desc = "Lá rụng trong rừng ngập tới đầu gối, không có ủng thì chẳng biết dưới chân là gì. Có ủng rồi cũng chẳng muốn biết." },
-            ["t6_pendant"] = new ItemLook { Name = "Bùa Về Nhà", Desc = "Dân Lạc Hà khắc sen trắng tặng người đi phá Huyết Liên Đàn. Sen trắng hay sen đỏ, miễn người đeo về được." },
-            ["t6_ring"] = new ItemLook { Name = "Nhẫn Kiểm Định", Desc = "Lột từ ngón tay hộ pháp Huyết Liên. Thợ rèn Thiết Ngưu gõ thử ba lần, bảo là ngọc đỏ thường, không phải thứ kia." },
+            ["t6_staff"] = new ItemLook { Name = "Côn Hỏi Thăm", Desc = "Gõ đầu hộ pháp Huyết Liên nhiều tới mức mẻ cả đầu côn. Đầu hộ pháp thì khỏi phải kể.", Art = "t6_staff" },
+            ["t6_whisk"] = new ItemLook { Name = "Phất Trần Mách Lẻo", Desc = "Bện từ dây đàn linh thạch cũ của Nga Mi, phẩy lên còn ngân khe khẽ. Sư thái nghe là biết ai lấy trộm đàn.", Art = "t6_whisk" },
+            ["t6_crossbow"] = new ItemLook { Name = "Nỏ Đòi Khen", Desc = "Báng khắc linh mạch, lên dây xong tự kêu tách một tiếng như đòi khen. Đường Môn gọi đó là tiện lợi.", Art = "t6_crossbow" },
+            ["t6_gu_blade"] = new ItemLook { Name = "Đao Đừng Hỏi", Desc = "Sống đao có rãnh nhỏ cho cổ trùng làm tổ, đêm nào cũng sáng xanh lấm tấm. Đừng hỏi chúng ăn gì.", Art = "t6_gu_blade" },
+            ["t6_sword"] = new ItemLook { Name = "Kiếm Chữ Nhất", Desc = "Mũi kiếm khắc linh mạch, vạch lên không trung được một nét sáng. Đệ tử mới vẽ được chữ Nhất, còn bị chê nét run.", Art = "t6_sword" },
+            ["t6_short_staff"] = new ItemLook { Name = "Gậy Chìa Khóa", Desc = "Giáo đồ Huyết Liên dùng để chèn cửa đá cho khỏi sập. Từ ngày mất gậy, cả đàn ra vào phải gõ cửa.", Art = "t6_short_staff" },
+            ["t6_bow"] = new ItemLook { Name = "Cung Màu Gỗ", Desc = "Gỗ cây phong trong rừng lá đỏ, vân đỏ như sen máu. Người bán thề đó là màu gỗ, không phải màu gì khác.", Art = "t6_bow" },
+            ["t6_saber"] = new ItemLook { Name = "Đao Sạch Sẽ", Desc = "Thu từ giáo đồ Huyết Liên, đã rửa bảy lần nước sông Lạc Hà. Sông vốn quen đỏ rồi, chẳng ai để ý.", Art = "t6_saber" },
+            ["t6_claw"] = new ItemLook { Name = "Trảo Gõ Cửa Đá", Desc = "Hộ pháp Huyết Liên gõ cửa đá bằng móng sắt này. Gõ ba tiếng là cửa mở, gõ bốn tiếng là cửa vỡ.", Art = "t6_claw" },
+            ["t6_gauntlet"] = new ItemLook { Name = "Bao Tay Niệm Phật", Desc = "Linh mạch kỳ lân chạy dọc ngón, đấm xong tự niệm một câu A Di Đà Phật. Quái nghe được câu đó thì đã muộn.", Art = "t6_gauntlet" },
+            ["t6_helm"] = new ItemLook { Name = "Mũ Coong", Desc = "Dày hai đốt ngón tay, bị gõ trúng chỉ nghe coong một tiếng. Tiếng ấy vang trong đầu tới tận tối.", Art = "t6_helm" },
+            ["t6_armor"] = new ItemLook { Name = "Giáp Báo Động", Desc = "Từng vảy sắt khâu bằng tay, đi một bước kêu lẻng xẻng một tiếng. Muốn đánh lén thì xin cởi ra trước.", Art = "t6_armor" },
+            ["t6_pants"] = new ItemLook { Name = "Quần Lẻng Xẻng", Desc = "Vảy sắt khâu kín hai ống, đi đâu cũng lẻng xẻng như gánh hàng rong. Mặc chung với Giáp Báo Động thì cả xóm biết.", Art = "t6_pants" },
+            ["t6_boots"] = new ItemLook { Name = "Ủng Mặc Kệ", Desc = "Lá rụng trong rừng ngập tới đầu gối, không có ủng thì chẳng biết dưới chân là gì. Có ủng rồi cũng chẳng muốn biết.", Art = "t6_boots" },
+            ["t6_pendant"] = new ItemLook { Name = "Bùa Về Nhà", Desc = "Dân Lạc Hà khắc sen trắng tặng người đi phá Huyết Liên Đàn. Sen trắng hay sen đỏ, miễn người đeo về được.", Art = "t6_pendant" },
+            ["t6_ring"] = new ItemLook { Name = "Nhẫn Kiểm Định", Desc = "Lột từ ngón tay hộ pháp Huyết Liên. Thợ rèn Thiết Ngưu gõ thử ba lần, bảo là ngọc đỏ thường, không phải thứ kia.", Art = "t6_ring" },
 
             // Bậc 7, từ cấp 60: chương 2, linh quang (bảng hỏi vòng 1 và 2, 16/12/2026)
-            ["t7_staff"] = new ItemLook { Name = "Côn Soi Ếch", Desc = "Thân côn quấn tràng hạt linh thạch, vung lên là Phật quang sáng rực. Phương trượng dặn đừng mang đi soi ếch." },
-            ["t7_whisk"] = new ItemLook { Name = "Phất Trần Đèn Hội", Desc = "Nghìn sợi linh thạch kéo mảnh như tơ, phẩy một cái thành dải sáng. Sư thái nhắc đây là phất trần, không phải đèn hội." },
-            ["t7_crossbow"] = new ItemLook { Name = "Nỏ Họ Đường", Desc = "Hàng thật Đường Gia Bảo, linh quang chạy dọc dây như nước. Hàng giả ngoài chợ Đông Đô thì khắc chữ Đướng." },
-            ["t7_gu_blade"] = new ItemLook { Name = "Đao Cho Thuê", Desc = "Nghìn con cổ trùng ở trong lưỡi đao, vung lên là cả đàn sáng xanh. Tiền nhà trả bằng linh thạch vụn, chưa trễ ngày nào." },
-            ["t7_sword"] = new ItemLook { Name = "Kiếm Đỡ Tốn Dầu", Desc = "Linh mạch nghìn nét chạy dọc lưỡi, rút ra là sáng cả con hẻm. Từ ngày có kiếm, chủ nhân chưa mua dầu đèn lần nào." },
-            ["t7_short_staff"] = new ItemLook { Name = "Gậy Chưa Có Phép", Desc = "Đầu gậy khắc một vòng linh mạch, đi phố đêm Đông Đô khỏi cần đèn. Lính tuần thì hay hỏi giấy phép." },
-            ["t7_bow"] = new ItemLook { Name = "Cung Mất Mặt", Desc = "Dây cung kéo từ sợi linh thạch, bắn đêm để lại một vệt sáng dài. Bắn trượt thì cả phố cùng thấy." },
-            ["t7_saber"] = new ItemLook { Name = "Đao Gọi Món", Desc = "Thợ Đông Đô khắc linh mạch dọc sống đao, sáng như biển hiệu tửu lâu. Đã có người đứng trước đao để gọi món." },
-            ["t7_helm"] = new ItemLook { Name = "Mũ Sáng Dạ", Desc = "Vành mũ khắc linh mạch Thiên Cơ, đội vào ai cũng thấy đầu óc sáng ra. Theo nghĩa đen, đi đêm nhìn rõ từ đầu phố." },
-            ["t7_armor"] = new ItemLook { Name = "Giáp Bị Trả Giá", Desc = "Từng vảy khắc linh mạch, chân khí chạy qua là ánh vàng từ cổ tới chóp đuôi. Đứng giữa chợ đêm bị hỏi giá mấy lần." },
-            ["t7_boots"] = new ItemLook { Name = "Hài Dẫn Đường", Desc = "Đế khắc linh mạch, mỗi bước để lại một dấu chân sáng mờ. Tiện cho bằng hữu đi theo, càng tiện cho kẻ thù." },
-            ["t7_pendant"] = new ItemLook { Name = "Ngọc Thật Đấy", Desc = "Lần này là linh thạch thật, linh quang không lẫn đi đâu được. Người bán vẫn là người bán cũ, lần này khỏi cần thề." },
-            ["t7_ring"] = new ItemLook { Name = "Nhẫn Thất Linh", Desc = "Sợi linh mạch nhỏ như sợi tóc quấn bảy vòng quanh nhẫn. Đeo vào thấy ngón tay hơi ấm, còn túi tiền thì lạnh hẳn." },
+            ["t7_staff"] = new ItemLook { Name = "Côn Soi Ếch", Desc = "Thân côn quấn tràng hạt linh thạch, vung lên là Phật quang sáng rực. Phương trượng dặn đừng mang đi soi ếch.", Art = "t7_staff" },
+            ["t7_whisk"] = new ItemLook { Name = "Phất Trần Đèn Hội", Desc = "Nghìn sợi linh thạch kéo mảnh như tơ, phẩy một cái thành dải sáng. Sư thái nhắc đây là phất trần, không phải đèn hội.", Art = "t7_whisk" },
+            ["t7_crossbow"] = new ItemLook { Name = "Nỏ Họ Đường", Desc = "Hàng thật Đường Gia Bảo, linh quang chạy dọc dây như nước. Hàng giả ngoài chợ Đông Đô thì khắc chữ Đướng.", Art = "t7_crossbow" },
+            ["t7_gu_blade"] = new ItemLook { Name = "Đao Cho Thuê", Desc = "Nghìn con cổ trùng ở trong lưỡi đao, vung lên là cả đàn sáng xanh. Tiền nhà trả bằng linh thạch vụn, chưa trễ ngày nào.", Art = "t7_gu_blade" },
+            ["t7_sword"] = new ItemLook { Name = "Kiếm Đỡ Tốn Dầu", Desc = "Linh mạch nghìn nét chạy dọc lưỡi, rút ra là sáng cả con hẻm. Từ ngày có kiếm, chủ nhân chưa mua dầu đèn lần nào.", Art = "t7_sword" },
+            ["t7_short_staff"] = new ItemLook { Name = "Gậy Chưa Có Phép", Desc = "Đầu gậy khắc một vòng linh mạch, đi phố đêm Đông Đô khỏi cần đèn. Lính tuần thì hay hỏi giấy phép.", Art = "t7_short_staff" },
+            ["t7_bow"] = new ItemLook { Name = "Cung Mất Mặt", Desc = "Dây cung kéo từ sợi linh thạch, bắn đêm để lại một vệt sáng dài. Bắn trượt thì cả phố cùng thấy.", Art = "t7_bow" },
+            ["t7_saber"] = new ItemLook { Name = "Đao Gọi Món", Desc = "Thợ Đông Đô khắc linh mạch dọc sống đao, sáng như biển hiệu tửu lâu. Đã có người đứng trước đao để gọi món.", Art = "t7_saber" },
+            ["t7_claw"] = new ItemLook { Name = "Trảo Rồng Gãi Ngứa", Desc = "Đúc theo móng rồng, linh quang chạy tới tận đầu móng. Rồng thật mà thấy chắc cũng xin mượn gãi lưng.", Art = "t7_claw" },
+            ["t7_gauntlet"] = new ItemLook { Name = "Long Quyền Bóp Trán", Desc = "Đúc theo vuốt rồng mà gập lại thành nắm đấm, linh hạch rực trên mu tay. Rồng nhìn thấy chỉ biết bóp trán: móng để vuốt, ai lại đem đi đấm.", Art = "t7_gauntlet" },
+            ["t7_helm"] = new ItemLook { Name = "Mũ Sáng Dạ", Desc = "Vành mũ khắc linh mạch Thiên Cơ, đội vào ai cũng thấy đầu óc sáng ra. Theo nghĩa đen, đi đêm nhìn rõ từ đầu phố.", Art = "t7_helm" },
+            ["t7_armor"] = new ItemLook { Name = "Giáp Bị Trả Giá", Desc = "Từng vảy khắc linh mạch, chân khí chạy qua là ánh vàng từ cổ tới chóp đuôi. Đứng giữa chợ đêm bị hỏi giá mấy lần.", Art = "t7_armor" },
+            ["t7_pants"] = new ItemLook { Name = "Quần Khỏi Thắp Đèn", Desc = "Linh mạch chạy dọc hai ống như rồng uốn khúc. Đi đêm Đông Đô khỏi cần đèn, chỉ cần đừng ngồi xổm.", Art = "t7_pants" },
+            ["t7_boots"] = new ItemLook { Name = "Hài Dẫn Đường", Desc = "Đế khắc linh mạch, mỗi bước để lại một dấu chân sáng mờ. Tiện cho bằng hữu đi theo, càng tiện cho kẻ thù.", Art = "t7_boots" },
+            ["t7_pendant"] = new ItemLook { Name = "Ngọc Thật Đấy", Desc = "Lần này là linh thạch thật, linh quang không lẫn đi đâu được. Người bán vẫn là người bán cũ, lần này khỏi cần thề.", Art = "t7_pendant" },
+            ["t7_ring"] = new ItemLook { Name = "Nhẫn Thất Linh", Desc = "Sợi linh mạch nhỏ như sợi tóc quấn bảy vòng quanh nhẫn. Đeo vào thấy ngón tay hơi ấm, còn túi tiền thì lạnh hẳn.", Art = "t7_ring" },
         };
 
         /// <summary>
@@ -175,6 +202,10 @@ namespace LacKiem.Data
             ["loi_luan_hoi"] = new GoodsLook { Name = "Lõi Luân Hồi", Kind = "Lõi Luân Hồi", Desc = "Trong lõi là một vòng sinh tử xoay mãi. Người dùng để trùng sinh, người không dùng thì ngắm cả đêm.", Art = "loi_luan_hoi", Quality = 4, NoGrade = true },
             ["linh_thach"] = new GoodsLook { Name = "Linh thạch", Kind = "Linh thạch (tiền)", Desc = "Linh thạch nguyên khối, sáng tới mức cất trong túi thì túi cũng phát sáng.", Art = "linh_thach", Quality = 2 },
             ["linh_thach_khoa"] = new GoodsLook { Name = "Linh thạch khóa", Kind = "Linh thạch khóa (tiền)", Desc = "Linh thạch đã bị Linh Phường đóng đai. Vẫn quý, chỉ là không chịu theo ai khác.", Art = "linh_thach_khoa", Quality = 1 },
+            // Hạt giống của ba loại cây (docs/thiet-ke/giao-dien/diem-va-tui.md mục 6; phẩm chất chủ dự án chốt 20/12/2026). Luật ở Data/Plants.cs
+            ["hat_bo_de_binh_dan"] = new GoodsLook { Name = "Bồ Đề Bình Dân", Kind = "Hạt giống", Desc = "Cây thì to mà trái bé tí, được cái giá rẻ. Ngồi dưới gốc ngộ đạo thì chỉ ngộ ra là đau lưng.", Art = "hat_bo_de_binh_dan", Quality = 0 },
+            ["hat_ho_lo"] = new GoodsLook { Name = "Hồ Lô Hên Xui", Kind = "Hạt giống", Desc = "Mỗi quả một màu, mỗi màu một số phận. Mở trúng quả rỗng thì vẫn còn cái gáo múc nước.", Art = "hat_ho_lo", Quality = 1 },
+            ["hat_bo_de_vang"] = new GoodsLook { Name = "Bồ Đề Rụng Vàng", Kind = "Hạt giống", Desc = "Trái chín rụng lộp độp như mưa vàng. Hàng xóm nghe tiếng là xách rổ chạy tới trước cả chủ.", Art = "hat_bo_de_vang", Quality = 2 },
             // Đan ủy thác (chủ dự án thêm 19/12/2026): tên, lời dẫn, tranh của agent thiết kế. Dòng công dụng nằm ở Shops.UseLine
             ["bach_cau_hoan"] = new GoodsLook { Name = "Bạch Câu Hoàn", Kind = "Bạch Câu Hoàn", Desc = "Uống xong ngủ một giấc, tỉnh dậy thì ngựa trắng đã chạy qua khe cửa tám lần. Người ngủ, kiếm vẫn tự luyện.", Art = "bach_cau_hoan", Quality = 2 },
             ["dai_bach_cau_hoan"] = new GoodsLook { Name = "Đại Bạch Câu Hoàn", Kind = "Đại Bạch Câu Hoàn", Desc = "Ngựa trắng phi nước đại, tám giờ ngủ học bằng mười hai giờ thức. Tỉnh dậy chỉ thấy mình giỏi hơn mà không nhớ vì sao.", Art = "dai_bach_cau_hoan", Quality = 3 },
@@ -197,12 +228,20 @@ namespace LacKiem.Data
         public static string MatTichArt(int tier) => tier >= 0 && tier < MAT_TICH_LOOKS.Length ? MAT_TICH_LOOKS[tier].Art : null;
 
         /// <summary>Dữ liệu hiển thị của một món hàng theo id tranh: tra GOODS_LOOKS rồi tới bìa mật tịch; không có thì null</summary>
+        static readonly System.Collections.Generic.Dictionary<string, GoodsLook> horseLooks = new System.Collections.Generic.Dictionary<string, GoodsLook>();
         public static GoodsLook Goods(string id)
         {
             if (string.IsNullOrEmpty(id)) return null;
             var g = GOODS_LOOKS[id]; if (g != null) return g;
+            // Ngựa bán ở Ngự Các (Data/Mounts): thẻ dựng từ bảng ngựa; Art "ngua:<id>" để ItemArt lấy icon ở Resources/Icons/Mounts
+            var md = Mounts.Get(id);
+            if (md != null)
+            {
+                if (!horseLooks.TryGetValue(id, out g)) horseLooks[id] = g = new GoodsLook { Name = md.Name, Kind = "Ngựa", Desc = md.Desc, Art = "ngua:" + id, Quality = (int)System.Math.Min(4, System.Math.Max(1, md.Tier)) };
+                return g;
+            }
             foreach (var m in MAT_TICH_LOOKS) if (m.Art == id) return m;
-            return null;
+            return Pouches.Look(id);
         }
     }
 }

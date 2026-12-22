@@ -20,9 +20,19 @@ namespace LacKiem.Runtime
         App app;
         /// <summary>Thanh menu và các bảng (túi đồ, nhân vật…); đăng ký bảng ở PanelRegistry.</summary>
         public PanelHost Panels { get; private set; }
+        /// <summary>Gốc cây giao diện của HUD (màn phủ kín như màn mở túi gắn vào đây)</summary>
+        public VisualElement Root => root;
+        /// <summary>Trong trận lôi đài: ẩn bảng nhiệm vụ, nhật ký và hàng icon menu (loi-dai.md mục 7); hết trận hiện lại</summary>
+        public void DuelMode(bool on)
+        {
+            var v = on ? Visibility.Hidden : Visibility.Visible;
+            // minimap cũng ẩn: map lôi đài chưa có hình thu nhỏ riêng
+            foreach (var e in new[] { questBox, logWrap, iconGrid, mmFrame, colBox }) if (e != null) e.style.visibility = v;
+        }
+        /// <summary>Mép dưới của khung người chơi (đơn vị gốc HUD), để đặt nút nhỏ ngay bên dưới</summary>
+        public Rect MeRect => meBox != null ? meBox.worldBound : default;
         UIDocument doc;
         VisualElement root, overlay, hud;
-        FontAsset font, fontBold;
         float hudT;
 
         /// <summary>Đang gõ chữ trong ô nhập (chưa có ô nào ở bản demo)</summary>
@@ -51,12 +61,8 @@ namespace LacKiem.Runtime
 
         void LoadFonts()
         {
-            // Font có đủ dấu tiếng Việt, Font Asset chế độ Dynamic
-            var reg = Resources.Load<Font>("NotoSans-Regular"); var bold = Resources.Load<Font>("NotoSans-Bold");
-            if (reg != null) { font = FontAsset.CreateFontAsset(reg); root.style.unityFontDefinition = FontDefinition.FromSDFFont(font); }
-            else Debug.LogWarning("[LacKiem] Không thấy font NotoSans-Regular trong Resources.");
-            fontBold = bold != null ? FontAsset.CreateFontAsset(bold) : font;
-            Ui.Bold = fontBold;
+            // Bộ font chung của cả game ở Ui (Oswald SemiBold cho nội dung, Oswald Bold cho tiêu đề, tên, nút, số), Font Asset chế độ Dynamic
+            Ui.UseBody(root);
             root.style.color = C("#efe6d4"); root.style.fontSize = 15;
         }
 
@@ -85,7 +91,7 @@ namespace LacKiem.Runtime
             l.style.textShadow = SHADOW;
             l.style.marginLeft = l.style.marginRight = l.style.marginTop = l.style.marginBottom = 0;
             l.style.paddingLeft = l.style.paddingRight = l.style.paddingTop = l.style.paddingBottom = 0;
-            if (bold && fontBold != null) l.style.unityFontDefinition = FontDefinition.FromSDFFont(fontBold);
+            if (bold) Ui.UseDisp(l);
             l.style.whiteSpace = WhiteSpace.Normal;
             return l;
         }
@@ -115,7 +121,7 @@ namespace LacKiem.Runtime
 
         Button Btn(string text, Action fn, string bg = "#3a2a1a", int size = 14)
         {
-            var b = new Button(fn) { text = text };
+            var b = Ui.UseDisp(new Button(fn) { text = text });
             b.style.fontSize = size; b.style.color = C("#f6ead0");
             b.style.backgroundColor = C(bg, 0.92f);
             b.style.paddingLeft = b.style.paddingRight = 10; b.style.paddingTop = b.style.paddingBottom = 5;
@@ -381,21 +387,36 @@ namespace LacKiem.Runtime
             }
             picker.Clear(); picker.style.display = DisplayStyle.Flex;
             picker.Add(Lbl($"Chiêu cho {(PickSlot == "L" ? "chuột trái" : "chuột phải")}", 15, "#bfe8ff", true));
-            picker.Add(Lbl(Quality.Touch ? "Chạm một chiêu để đặt vào ô." : "Bấm một chiêu để đặt vào ô. Di chuột lên một chiêu rồi bấm Q, W, E, R, A, S, D, F, Z, X, C để gán phím: phím đó nạp chiêu vào ô này (chiêu quanh thân thì dùng luôn). Delete để xóa phím.", 12, "#bfb4a0"));
-            var list = new ScrollView(); list.style.marginTop = 6; picker.Add(list);
+            picker.Add(Lbl(Quality.Touch ? "Chạm một chiêu để đặt vào ô." : "Bấm một chiêu để đặt vào ô. Di chuột lên một chiêu rồi bấm Q, W, E, R, A, S, D, F, Z, X, C để gán phím: phím đó nạp chiêu vào ô này (chiêu quanh thân thì vào ô chuột phải), bấm chuột mới phát động. Delete để xóa phím.", 12, "#bfb4a0"));
+            // Lưới icon chiêu (như bảng chiêu VLTK2): ô đang đặt viền vàng, phím đã gán ở góc, tên chiêu hiện ở dòng dưới khi di chuột
+            var list = El(); list.style.marginTop = 8; list.style.flexDirection = FlexDirection.Row; list.style.flexWrap = Wrap.Wrap; picker.Add(list);
             string cur = g.SlotSkill(PickSlot); int n = 0;
+            SkillDef curDef = cur != null ? Skills.SKILL[cur] : null;
+            var nameLbl = Lbl(curDef?.Name ?? "", 14, "#f6ead0", true); nameLbl.style.marginTop = 4; nameLbl.style.minHeight = 20;
+            string Title(SkillDef d) => d == null ? "" : d.Name + (Skills.SelfCast(d) ? "  ·  dùng ngay" : "");
+            nameLbl.text = Title(curDef);
+            float cell = Quality.Touch ? 76 : 64;
             foreach (var s in g.MySkills)
             {
-                if (!g.Slottable(s.Id)) continue; var id = s.Id; n++;
+                if (!g.Slottable(s.Id)) continue; var id = s.Id; var def = s; n++;
                 var k = g.KeyFor(id); var hk = k != null ? g.HotKeyOf(k) : null;
-                var row = Btn("", () => { g.SetSlot(PickSlot, id); SlotFlash(PickSlot); ClosePicker(); }, id == cur ? "#24425a" : "#16202a", 13); row.text = "";
-                row.style.flexDirection = FlexDirection.Row; row.style.justifyContent = Justify.SpaceBetween; row.style.marginBottom = 2;
-                row.Add(Lbl(s.Name + (Skills.SelfCast(s) ? "  ·  dùng ngay" : ""), 13, "#f6ead0"));
-                row.Add(Lbl(k == null ? "" : $"{k}{(hk != null && !Skills.SelfCast(s) ? (hk.M == "L" ? " → trái" : " → phải") : "")}", 12, "#ffd75a", true));
-                row.RegisterCallback<PointerEnterEvent>(_ => PickHover = id);
-                row.RegisterCallback<PointerLeaveEvent>(_ => { if (PickHover == id) PickHover = null; });
-                list.Add(row);
+                var c = El(); c.pickingMode = PickingMode.Position; Size(c, cell, cell); Round(c, 10); c.style.marginRight = 8; c.style.marginBottom = 8;
+                c.style.backgroundColor = C("#1a0e06"); Border(c, id == cur ? "#ffd75a" : "#6a5a3a", id == cur ? 1 : 0.8f);
+                c.style.borderTopWidth = c.style.borderBottomWidth = c.style.borderLeftWidth = c.style.borderRightWidth = id == cur ? 3 : 1;
+                var tex = IconArt.Skill(id);
+                if (tex != null) { var im = El(); Abs(im, 2, 2, 2, 2); Round(im, 8); im.style.backgroundImage = new StyleBackground(tex); im.style.unityBackgroundScaleMode = ScaleMode.ScaleToFit; c.Add(im); }
+                else { var gl = Lbl(Initials(s.Name), Mathf.RoundToInt(cell * 0.32f), "#f6ead0", true); Abs(gl, 0, 0, 0, 0); gl.style.unityTextAlign = TextAnchor.MiddleCenter; c.Add(gl); }
+                if (k != null)
+                {
+                    var kl = Lbl($"{k}{(hk != null && !Skills.SelfCast(s) ? (hk.M == "L" ? "←" : "→") : "")}", 12, "#ffd75a", true); Abs(kl, 2, 2);
+                    kl.style.backgroundColor = C("#0c1418", 0.9f); kl.style.paddingLeft = kl.style.paddingRight = 4; Round(kl, 4); c.Add(kl);
+                }
+                c.RegisterCallback<PointerEnterEvent>(_ => { PickHover = id; nameLbl.text = Title(def); });
+                c.RegisterCallback<PointerLeaveEvent>(_ => { if (PickHover == id) { PickHover = null; nameLbl.text = Title(curDef); } });
+                c.RegisterCallback<PointerDownEvent>(e => { e.StopPropagation(); g.SetSlot(PickSlot, id); SlotFlash(PickSlot); ClosePicker(); });
+                list.Add(c);
             }
+            if (n > 0) picker.Add(nameLbl);
             if (n == 0) picker.Add(Lbl("Chưa học chiêu chủ động nào. Mở bảng Võ công (K) để học.", 13, "#ff9a7a"));
         }
 
@@ -412,7 +433,8 @@ namespace LacKiem.Runtime
         {
             var c = g.C; rows.Clear();
             var nx = g.NextMain();
-            if (nx == null) rows.Add(("Sen tàn", "Đã xong cốt truyện chính", true, null));
+            if (nx == null && World.QuestsOff) rows.Add(("Giang hồ", "Truy nã nhận ở Bộ đầu, việc sư môn ở Sứ giả môn phái", true, null));
+            else if (nx == null) rows.Add(("Sen tàn", "Đã xong cốt truyện chính", true, null));
             else if (!c.Quests.Has(nx.Id)) { var id = nx.Id; rows.Add((nx.Name, c.Lvl >= nx.Lvl ? $"Gặp {Quests.NpcName(nx.Giver)}{TownOf(g, nx.Giver)} để nhận" : $"Cần cấp {Fmt.Num(nx.Lvl)}", false, () => app.GoQuest(id))); }
             // Đang làm: chính tuyến trước, rồi cốt truyện, thế giới (Game.ActiveQuests). Bảng theo dõi chỉ hiện TRACK_MAX việc đầu.
             var ids = g.ActiveQuests(); int more = 0;
@@ -439,9 +461,12 @@ namespace LacKiem.Runtime
             foreach (var r in rows)
             {
                 var fn = r.fn;
-                var b = Btn("", () => fn?.Invoke(), r.ok ? "#2d3a22" : "#241a14", 13);
+                var b = Btn("", () => fn?.Invoke(), "#000000", 13);
+                // Hàng theo dõi của HUD mới (hud.md mục 3): không nền, không viền; tiêu đề vàng, dòng bước trắng ngà
+                b.style.backgroundColor = Color.clear; Border(b, "#000000", 0); b.style.paddingLeft = 0; b.style.marginTop = 1; b.style.marginBottom = 2;
                 b.style.flexDirection = FlexDirection.Column; b.style.alignItems = Align.FlexStart; b.style.marginLeft = b.style.marginRight = 0;
-                var a = Lbl(r.a, 16, r.ok ? "#c8f0a8" : "#ffe27a", true); var t = Lbl(r.t, 14, "#f2ead8", true);
+                var a = Lbl(r.a, 15, r.ok ? "#9ff0a8" : "#ffd75a", true); var t = Ui.UseBold(Lbl(r.t, 13, r.ok ? "#7ff0c8" : "#fff3d6"));
+                a.style.whiteSpace = t.style.whiteSpace = WhiteSpace.Normal;
                 b.Add(a); b.Add(t); track.Add(b);
             }
         }
@@ -536,6 +561,9 @@ namespace LacKiem.Runtime
                 }
                 // Nhiệm vụ sư môn: sứ giả môn phái ở mỗi thành, và Sứ giả Tịch Phong sau khi đã nhập môn
                 if (SectTasks.IsEnvoy(n) && (n.Role == SectTasks.ROLE || g.SectTaskOpen)) SectTaskBox(g, body, Say);
+                // Cửa hàng trang bị JX2 của NPC (Data/Jx2Shops): vũ khí, y phục, trang sức
+                var shop = Jx2Shops.Of(npcId);
+                if (shop != null && Jx2Items.Loaded) { var sid = npcId; body.Add(Btn("Mua hàng", () => { CloseNpc(); NpcShopPanel.NpcId = sid; Panels?.Open("shop-npc"); }, "#2d3a22")); }
                 switch (n.Role)
                 {
                     case "sect":
@@ -548,12 +576,20 @@ namespace LacKiem.Runtime
                             foreach (var b in bs) { var bid = b.Id; body.Add(Btn($"Bái sư {Skills.SECTS[sid].Name}, nhánh {b.Name} ({b.Weapon}, {b.Role.ToLowerInvariant()})", () => g.JoinSect(sid, bid), "#3a2a3a")); }
                         }
                         break;
+                    case Arena.ROLE:
+                        Say(ArenaText.NPC_LORE);
+                        body.Add(Btn(ArenaText.MENU, () => { CloseNpc(); Panels?.Open("arena"); }, "#3a2a1a"));
+                        break;
                     case "doctor":
                         Say($"Đang có {Fmt.Num(Chars.PotTotal(c, "hp"))} bình sinh lực, {Fmt.Num(Chars.PotTotal(c, "mp"))} bình nội lực.");
                         body.Add(Btn("Mua thuốc", () => { CloseNpc(); Panels?.Open("shop-doctor"); }, "#2d3a22"));
                         break;
                     case "merchant":
                         body.Add(Btn("Bán đồ", () => { CloseNpc(); Panels?.Open("shop-merchant"); }, "#3a2a1a"));
+                        break;
+                    case "box":
+                        Say(c.Lvl < BoxRules.LVL ? $"Tới cấp {Fmt.Num(BoxRules.LVL)} mới thuê được rương." : $"Rương đang chứa {Fmt.Num(c.Box.Count)}/{Fmt.Num(g.BoxCap)} món, tiền gửi {Fmt.Money(c.BoxMoney)}.");
+                        body.Add(Btn("Mở rương", () => { CloseNpc(); Panels?.Open("box"); }, "#3a2a1a"));
                         break;
                     case "smith":
                         body.Add(Btn("Sửa, cường hóa, phân giải", () => { CloseNpc(); Panels?.Open("shop-smith"); }, "#3a2a3a"));
@@ -611,6 +647,9 @@ namespace LacKiem.Runtime
                 case LevelEvent l: Show($"Cấp {Fmt.Num(l.Lvl)}", "Thăng cấp"); break;
                 case RebirthEvent r: Show($"Trùng sinh lần {Fmt.Num(r.N)}", "Đi lại con đường cũ bằng đôi chân mới"); break;
                 case BossEvent b: Line($"{b.Name} đã xuất hiện.", "bad"); break;
+                // Tụ khí đầy: chỉ báo khi người chơi tự vận, auto không hiện chữ
+                case QiEvent q when q.Full && app != null && !app.B.On: Toast("Tràng hạt đã sáng đủ, ra quyền thôi."); break;
+                case ResistEvent r: Float(r.X, r.Y, "Kháng", "#c9d1d9", 15); break;
                 case DmgEvent d: Float(d.X, d.Y, Fmt.Dmg(d.V), d.ToPlayer ? "#ff7a66" : d.Dot == true ? "#b9e86e" : d.Crit ? "#ffd24a" : "#fff6e2", d.Dot == true ? 13 : d.Crit ? 24 : 17); break;
                 case HealEvent h: Float(h.X, h.Y, "+" + Fmt.Dmg(h.V), "#8fe89a", 17); break;
                 case MissEvent m: Float(m.X, m.Y, "Né", "#c9d6dc", 15); break;
@@ -686,6 +725,15 @@ namespace LacKiem.Runtime
             }
             Place(t.El, world, 80);
             t.El.style.translate = new Translate(0, Length.Percent(-100));
+            // Nhãn rơi vào sau cột menu hay bảng theo dõi nhiệm vụ thì ẩn: hai khối đó nền trong mờ, chữ phía sau hiện xuyên qua
+            float px = t.El.style.left.value.value + 80, py = t.El.style.top.value.value;
+            if (Behind(colBox, px, py) || Behind(questBox, px, py)) t.El.style.display = DisplayStyle.None;
+        }
+
+        static bool Behind(VisualElement box, float x, float y)
+        {
+            if (box == null || box.resolvedStyle.display == DisplayStyle.None || box.resolvedStyle.visibility == Visibility.Hidden) return false;
+            var r = box.worldBound; return x > r.xMin - 60 && x < r.xMax + 60 && y > r.yMin && y < r.yMax + 34;
         }
 
         void Overlay(Game g, float dt, float al)
@@ -694,7 +742,7 @@ namespace LacKiem.Runtime
             tagN = 0;
             var p = g.Player; var pp = WorldView.PosOf(p, al);
             // Model 3D cao Hero3D.HEIGHT_UP đơn vị đứng; chấm tròn cũ thấp hơn nhiều
-            float headZ = app.View != null && app.View.HeroIs3D ? Crowd3D.Head(1f) : 0.9f * WorldView.SizeOf(p) + 0.08f;
+            float headZ = app.View != null && app.View.HeroIs3D ? Crowd3D.Head(1f) + (g.Riding ? Hero3D.RIDE_HEAD * Hero3D.HEIGHT_UP * Iso.UP : 0) : 0.9f * WorldView.SizeOf(p) + 0.08f;
             PutTag(Iso.W(pp.x, pp.y, headZ), p.Name, NAME_ME, p.Hp, p.St.HpMax, true);
             var cam = app.View.Cam; float half = cam.orthographicSize * cam.aspect + 1, halfH = cam.orthographicSize + 1; var cp = cam.transform.position;
             foreach (var m in g.Mobs)
@@ -719,6 +767,21 @@ namespace LacKiem.Runtime
                 }
             }
             foreach (var o in g.Qobjs) PutTag(Iso.W(o.X, o.Y, 0.75f), o.Name, "#ffe49a", 0, 1, false);
+            // Cây trồng: tên cây trắng, tên chủ xanh nhạt, đồng hồ vàng (chín thì "Đã chín" màu xanh), xếp ba dòng trên ngọn
+            var pl = g.C.Plants;
+            if (pl != null)
+                foreach (var tr in pl)
+                {
+                    if (tr.Map != g.Map.Def.Id) continue; int st = g.PlantStage(tr); if (st == 4) continue;
+                    var top = Iso.W(tr.X, tr.Y, PlantView.TopOf(st)); if (Mathf.Abs(top.x - cp.x) > half || Mathf.Abs(top.y - cp.y) > halfH + 3) continue;
+                    var pd = Plants.Of(tr.Kind); double left = g.PlantLeftSec(tr); int sec = Mathf.CeilToInt((float)left);
+                    PutTag(top + new Vector3(0, 0.86f, 0), ItemLooks.GOODS_LOOKS[pd.Seed].Name, "#ffffff", 0, 1, false);
+                    PutTag(top + new Vector3(0, 0.58f, 0), g.C.Name, "#cfe3ff", 0, 1, false);
+                    PutTag(top + new Vector3(0, 0.30f, 0), st == 3 ? "Đã chín" : $"{sec / 60}:{sec % 60:00}", st == 3 ? Theme.OK : Theme.BON, 0, 1, false);
+                }
+            // Tên món rơi dưới con trỏ hoặc vừa chạm, màu phẩm chất (DropView gom lúc vẽ)
+            var dv = app.View.Drops;
+            if (dv != null) for (int i = 0; i < dv.TagCount; i++) PutTag(dv.TagPos(i), dv.TagName(i), dv.TagHex(i), 0, 1, false);
             for (int i = tagN; i < tags.Count; i++) if (tags[i].El.style.display != DisplayStyle.None) tags[i].El.style.display = DisplayStyle.None;
 
             // Chữ nổi: bay lên, mờ dần

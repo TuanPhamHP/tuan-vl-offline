@@ -1,0 +1,565 @@
+# Sinh Assets/Game/Core/Data/SkillsJx2.cs: phái, nhánh (hệ phái) và chiêu chính của mọi hệ phái JX2.
+# Nguồn: /home/tuanpham/personal/jx2-assets/catalog/rules/skills/<route>.json (trích từ skills.txt phía server, script Lua tính
+# chỉ số theo cấp, và bảng chiêu phía client). Chạy lại: python3 -I Tools/Jx2Gen/gen_skills.py [thư mục skills] [tệp ra]
+import json, os, re, sys, unicodedata
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import jx2skill as J  # noqa: E402
+import jx2learn as JL  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SRC = sys.argv[1] if len(sys.argv) > 1 else '/home/tuanpham/personal/jx2-assets/catalog/rules/skills'
+OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, '../../Assets/Game/Core/Data/SkillsJx2.cs')
+
+# ---- Quy đổi (ghi lại ở đầu tệp sinh) ----
+FPS = 18.0          # khung mỗi giây của JX2: hồi chiêu, thời gian ra đòn tính bằng khung
+UNIT = 60.0         # đơn vị tầm của JX2 cho một ô của game (96 là tầm tay không, ra 1,6 ô)
+RANGE_MIN, RANGE_MAX = 1.6, 7.0
+MELEE = 160         # UseRange từ mức này trở xuống là đòn cận chiến
+KX, KZ = J.KX, J.KZ   # hệ số sát thương: Coef = X% × KX + Z × KZ (jx2skill.py)
+CAST_MIN, CAST_MAX = 0.5, 1.8
+CD_MIN = 1.0        # chiêu tấn công không ghi hồi chiêu: 1 giây (hồi chiêu 0 trong lõi nghĩa là đòn thường, bị chia tốc đánh)
+BASIC_CAST, BASIC_COEF = 0.6, 0.95   # đòn thường: như đòn thường của các phái trong lõi
+
+# route -> (phái, tên nhánh, loại vũ khí của lõi, id đòn thường JX2 theo vũ khí)
+ROUTES = {
+    2: ('thieulam', 'Tục Gia', ['saber', 'staff'], 3),
+    3: ('thieulam', 'Thiền Tăng', ['zen_staff'], 6),
+    4: ('thieulam', 'Võ Tông', ['gauntlet'], 2),
+    14: ('vodang', 'Đạo Gia', ['sword'], 4),
+    6: ('duongmon', 'Ám Khí', ['hidden_weapon'], 7),
+    31: ('duongmon', 'Nhậm Hiệp', ['dagger'], 17),
+    8: ('ngami', 'Phật Gia', ['sword'], 4),
+    9: ('ngami', 'Tục Gia', ['zither'], 9),
+    11: ('caibang', 'Tĩnh Y', ['gauntlet'], 2),
+    12: ('caibang', 'Ô Y', ['staff'], 5),
+    15: ('vodang', 'Tục Gia', ['brush'], 8),
+    17: ('duonggia', 'Thương Kỵ', ['spear'], 11),
+    18: ('duonggia', 'Cung Kỵ', ['bow'], 12),
+    20: ('ngudoc', 'Tà Hiệp', ['twin_blades'], 13),
+    21: ('ngudoc', 'Cổ Sư', ['claw'], 14),
+    23: ('conlon', 'Thiên Sư', ['sword'], 4),
+    32: ('conlon', 'Kiếm Tôn', ['sword'], 4),
+    25: ('minhgiao', 'Thánh Chiến', ['saber'], 3),
+    26: ('minhgiao', 'Trận Binh', ['brush'], 8),
+    27: ('minhgiao', 'Huyết Nhân', ['claw'], 14),
+    29: ('thuyyen', 'Vũ Tiên', ['lingzhi'], 15),
+    30: ('thuyyen', 'Linh Nữ', ['flute'], 16),
+}
+# Thứ tự hiện trên bảng bái sư; Võ Tông, Đạo Gia đứng đầu phái như khi còn làm tay
+ORDER = [4, 2, 3, 14, 15, 8, 9, 6, 31, 20, 21, 11, 12, 17, 18, 23, 32, 25, 26, 27, 29, 30]
+# Id nhánh: jx<route>, trừ hai hệ trước làm tay (Võ Tông, Đạo Gia) giữ id cũ để save, túi Yếu Quyết, Mật Tịch không đổi.
+# Chiêu làm tay vt_*, dg_* đã thay bằng chiêu sinh (save bản 17 đổi id, Tools/Jx2Gen/gen_skills.py LEGACY ghi bảng đổi)
+BID = {4: 'votong', 14: 'daogia'}
+WEAPON_NAME = {'saber': 'Đao', 'staff': 'Côn', 'zen_staff': 'Thiền Trượng', 'hidden_weapon': 'Ám Khí', 'dagger': 'Chủy Thủ', 'sword': 'Kiếm',
+               'zither': 'Cầm', 'gauntlet': 'Bao Tay', 'brush': 'Bút', 'spear': 'Thương', 'bow': 'Cung', 'twin_blades': 'Song Đao', 'claw': 'Trảo',
+               'lingzhi': 'Linh Chi', 'flute': 'Địch'}
+# Phái mới (chưa có trong Skills.SECTS): tên, hệ mặc định, màu linh mạch, hình binh khí tạm của renderer, màu áo 2D
+NEW_SECTS = {
+    'caibang': ('Cái Bang', 'tho', '#d8a15a', 'staff', ('#8a6a3c', '#3e2c1a', '#d9b36a')),
+    'duonggia': ('Dương Gia', 'kim', '#ffd27a', 'bow', ('#a8322a', '#3a1c18', '#e8c46a')),
+    'conlon': ('Côn Lôn', 'thuy', '#9fd8ff', 'sword', ('#dfe8f2', '#2a4a6a', '#9fc4e0')),
+    'minhgiao': ('Minh Giáo', 'hoa', '#ff9a5c', 'blade', ('#b8402a', '#2a1a1a', '#f0b060')),
+    'thuyyen': ('Thúy Yên', 'moc', '#b6f0a0', 'whisk', ('#bfe6c8', '#3a6a52', '#f2d0e0')),
+}
+# Vũ khí nhập môn của phái mới (rơi khi chưa chọn hệ): lấy loại đã có tên riêng ở cả 7 bậc trong bảng đồ lớp nền (ItemLooks),
+# vì chưa có tên riêng cho thương, bút, linh chi…; vũ khí đúng loại của hệ phái thì tặng lúc bái sư (BranchDef.WeaponTypes)
+ENTRY = {'caibang': 'staff', 'duonggia': 'bow', 'conlon': 'sword', 'minhgiao': 'saber', 'thuyyen': 'whisk'}
+ENTRY_NAME = {'staff': 'Côn', 'bow': 'Cung', 'sword': 'Kiếm', 'saber': 'Đao', 'whisk': 'Phất Trần'}
+SECT_ELEM = {'thieulam': 'kim', 'vodang': 'vo', 'ngami': 'thuy', 'duongmon': 'kim', 'ngudoc': 'moc'}
+SECT_COLOR = {'thieulam': '#ffcf5c', 'vodang': '#8fe3ff', 'ngami': '#ffd6e4', 'duongmon': '#e0b85a', 'ngudoc': '#9be35f'}
+SECT_NAME = {'thieulam': 'Thiếu Lâm', 'vodang': 'Võ Đang', 'ngami': 'Nga Mi', 'duongmon': 'Đường Môn', 'ngudoc': 'Ngũ Độc'}
+
+
+def norm(s):
+    s = unicodedata.normalize('NFD', s.lower())
+    s = ''.join(c for c in s if unicodedata.category(c) != 'Mn').replace('đ', 'd')
+    return re.sub(r'[^a-z0-9]', '', s)
+
+
+def cs(s):
+    return '"' + s.replace('\\', '\\\\').replace('"', '\\"').replace('\r', ' ').replace('\n', ' ') + '"'
+
+
+def num(v):
+    v = round(float(v), 3)
+    return str(int(v)) if v == int(v) else repr(v)
+
+
+def clean(t):
+    t = re.sub(r'<enter>', ' ', t or '')
+    t = re.sub(r'<[^>]*>', '', t)
+    return re.sub(r'\s+', ' ', t).strip()
+
+
+def ends(points):
+    """(giá trị cấp 1, giá trị cấp cao nhất) của một dãy [[cấp, giá trị]…]."""
+    if not points: return None
+    return float(points[0][1]), float(points[-1][1])
+
+
+def attr(s, group, name):
+    for x in (s.get('level_data') or {}).get(group, []):
+        if x.get('attr') == name: return ends(x.get('points'))
+    return None
+
+
+def magic(s, group, name, keys=('damage_factor_z', 'damage_factor_x', 'damage_factor_b', 'damage_factor_c', 'damage_factor_m')):
+    for x in (s.get('level_data') or {}).get(group, []):
+        if x.get('magic') == name:
+            for k in keys:
+                if x.get(k): return ends(x[k])
+    return None
+
+
+# Chiêu làm tay cũ của Võ Tông, Đạo Gia sang id chiêu JX2 (SaveFile.V16to17 dùng cùng bảng; chiêu không có trong JX2 thì bỏ)
+LEGACY = {'vt_lahancong': 33, 'vt_thatbao': 34, 'vt_lahanquyen': 35, 'vt_cadiep': 36, 'vt_huenhan': 37, 'vt_vida': 38, 'vt_vanthu': 39,
+          'vt_lahantran': 40, 'vt_daitudi': 41, 'vt_voanh': 42, 'vt_longtrao': 43, 'vt_nhulai': 44,
+          'dg_kiemkinh': 125, 'dg_kiemphap': 126, 'dg_vonga': 132, 'dg_thaithanh': 133, 'dg_trienmong': 134, 'dg_lacsuong': 135,
+          'dg_tichduong': 136, 'dg_huyenvu': 137, 'dg_ngukiem': 138, 'dg_luongnghi': 139, 'dg_tamthanh': 140, 'dg_thanmon': 141,
+          'dg_dianinh': 142, 'dg_thienthanh': 143, 'dg_batquai': 144, 'dg_chanvu': 145, 'dg_thaicuc': 146}
+
+
+# Yếu Quyết (chữ, chủ dự án duyệt 20/12/2026) của chiêu Đạo Gia làm tay cũ, chuyển sang chiêu JX2 tương ứng để túi Yếu Quyết Đạo Gia
+# vẫn ra món (Pouches.YqPool đọc SkillDef.Yq); ba chiêu làm tay không có trong JX2 (Thái Hư, Ngũ Hành, Huyền Thiên) bỏ cùng Yếu Quyết
+YQ = {126: 'Nội công cơ bản +8%', 136: 'Thi triển nhanh hơn 25%', 125: 'Nội lực dưới 30% thì hồi nội lực gấp đôi', 134: 'Thời gian +60%, nội lực −40%',
+      132: 'Khi khiên bật: mỗi nội lực chặn thêm 1 sát thương, thời gian hiệu ứng xấu giảm 30%; thi triển nhanh hơn 60%', 133: 'Hồi chiêu −5 giây',
+      135: 'Thời gian +60%, nội lực −40%', 139: 'Nội công thêm 5%', 137: 'Nội lực −40%, hồi chiêu −15 giây', 138: 'Hồi chiêu −12 giây',
+      144: '+10% tỉ lệ lên tầng 2', 140: '+10% tỉ lệ lên tầng 2', 141: '+10% tỉ lệ lên tầng 2', 142: '+10% tỉ lệ lên tầng 2',
+      143: '+10% tỉ lệ lên tầng 2', 145: 'Khi bảy sao xuất hiện, kẻ địch trong vùng giảm 50% tốc chạy'}
+
+ALL = {}   # id chiêu JX2 → bản ghi (main() nạp)
+LEARN = {}  # id chiêu JX2 → cấp học theo script sư phụ (jx2learn.py, main() nạp)
+DB = None  # jx2skill.Db, main() nạp
+NOTES = {}  # id chiêu game → ghi chú quy đổi (ra_soat.py đọc lại qua gen_skills.notes())
+
+
+def anis(s, col='AniBurstSkillNotOnHorse'):
+    return J.ani_names(s, col)
+
+
+def default_interval(s):
+    for i in ('1', '2', '3'):
+        if s.get('DefaultAttrib' + i) == 'skill_cast_interval': return float(s.get('DefaultValue' + i) or 0)
+    return 0.0
+
+
+def passive_of(s):
+    lo, hi = {}, {}
+    def put(k, v, scale=0.01, cap=0.5):
+        if v is None or k in lo: return
+        b = min(cap, abs(v[1]) * scale)
+        if b <= 0: return
+        a = min(cap, abs(v[0]) * scale)
+        lo[k], hi[k] = (a if a > 0 else round(b / 10, 4)), b
+    g = lambda n: magic(s, 'state', n)
+    put('atkP', g('state_physicalwound_per_add') or g('state_magicwound_per_add') or g('state_p_attack_percent_add') or g('state_m_attack_percent_add'), 0.01, 0.3)
+    put('hpP', g('state_life_max_percent_add'), 0.01, 0.4)
+    put('mpP', g('state_neili_max_percent_add'), 0.01, 0.4)
+    put('haste', g('state_attack_speed_add'), 0.01, 0.3)
+    put('crit', g('state_burst_enhance_rate'), 0.01, 0.2)
+    if g('state_life_restore_per10s'): lo['hpRegenP'], hi['hpRegenP'] = 0.001, 0.006
+    if g('state_neili_restore_per10s'): lo['mpRegen'], hi['mpRegen'] = 0.3, 1.5
+    if not lo: lo['defP'], hi['defP'] = 0.02, 0.1   # tâm pháp chưa quy đổi được: tạm cộng phòng thủ
+    return lo, hi
+
+
+def jsmap(d):
+    return 'new JsMap<double> { ' + ', '.join('["%s"] = %s' % (k, num(v)) for k, v in d.items()) + ' }'
+
+
+def buff_cs(d, dur, good):
+    parts = []
+    if dur is not None: parts.append('Dur = %s' % num(dur))
+    if good is not None: parts.append('Good = %s' % ('true' if good else 'false'))
+    for k, v in d.items(): parts.append('%s = %s' % (k, 'true' if v is True else num(v)))
+    return 'new Buff { ' + ', '.join(parts) + ' }'
+
+
+# Tên hiệu ứng dựng bằng code (SkillFx, chỉ dùng khi chiêu chưa có hiệu ứng gốc JX2) và icon dự phòng theo loại chiêu
+FX = {'strike': 'slash', 'nova': 'whirl', 'buff': 'guard', 'heal': 'light', 'passive': '', 'dash': 'blink', 'summon': 'light'}
+ICON = {'strike': 'quyen', 'nova': 'taodia', 'bolt': 'thaicuc', 'blast': 'trienmong', 'buff': 'vonga', 'heal': 'phatquang', 'passive': 'kiemkinh',
+        'dash': 'ngukiem', 'summon': 'phatquang'}
+ATTACK = ('strike', 'nova', 'bolt', 'blast', 'dash')
+COEF_LO, COEF_HI_MAX, COEF_LO_MAX = 1.2, 30, 24    # sàn hệ số cả lần tung; trần hệ số mỗi nhát ở cấp 1, cấp cao nhất
+TICK_LO = 0.3                                      # sàn hệ số mỗi nhịp vùng
+ULT_CD = 60.0                                      # [quy đổi] hồi chiêu của chiêu sát khí (lõi chưa có thanh sát khí)
+
+# Chỉnh tay sau khi rà (catalog/rules/ra-soat-chieu.md): chiêu có cơ chế JX2 mà mô hình chung không đọc ra. Khóa là id chiêu JX2,
+# giá trị ghi đè trường của to_game ở cấp cao nhất (và cấp 1 nếu có cùng khóa); 'why' là lý do hiện trong bảng rà soát.
+OVR = {
+    # Hấp Tinh Trận (Đường Môn, sát khí): cơ quan bay 12 giây, mỗi 2 giây bắn 5 Hấp tinh châm (chiêu 521) [C mô tả]
+    74: {'kind': 'blast', 'range': 7, 'radius': 3, 'ticks': 6, 'every': 2, 'coef': 3.6, 'cast': 1.0, 'impact': 0.6, 'why': 'cơ quan Hấp Tinh bay 12 giây, mỗi 2 giây bắn châm (chiêu 521): vùng 6 nhịp'},
+    # Thiên La Địa Võng (bẫy lưới): chạm bẫy thì lưới chụp xuống giữ 12 giây (Vô Song: 8 giây) [C mô tả]
+    404: {'debuff': {'Root': True}, 'debuff_dur': 12, 'why': 'lưới chụp giữ chân 12 giây'},
+    984: {'debuff': {'Root': True}, 'debuff_dur': 12, 'why': 'lưới chụp giữ chân 12 giây'},
+    1432: {'debuff': {'Root': True}, 'debuff_dur': 8, 'why': 'lưới chụp giữ chân 8 giây'},
+    # Vạn Tướng Thần Công (Nga My Phật gia, sát khí): đồng đội vô địch, tự thân hấp thụ sát thương; sát thương lan tỏa mỗi 3 giây chưa có
+    89: {'kind': 'buff', 'buff': {'Shield': 3, 'Dr': 0.3, 'Speed': 0.3}, 'buff_dur': 30, 'why': 'vô địch, hấp thụ sát thương: quy về khiên và giảm sát thương; sát thương lan tỏa mỗi 3 giây chưa làm'},
+    # Liên Hoàn Toàn Long Thương, Vô Cực Phong Lôi Quyết (sát khí): múa thương / phong lôi quanh thân, mỗi nửa giây gây sát thương [C mô tả]
+    732: {'kind': 'nova', 'radius': 3, 'ticks': 20, 'every': 0.5, 'coef': 1.8, 'cast': 1.0, 'impact': 0.5, 'why': 'múa thương 10 giây, mỗi nửa giây sát thương quanh thân'},
+    # Bôn Lang Thương: lao tới rồi gầm ra đầu sói (chiêu con 748, đạn 401), "Tấn công cùng lúc 2 mục tiêu" [C mô tả]
+    724: {'count': 2, 'why': 'đầu sói trúng cùng lúc tối đa 2 mục tiêu'},
+    1032: {'kind': 'nova', 'radius': 3, 'ticks': 12, 'every': 0.5, 'coef': 2.4, 'cast': 1.0, 'impact': 0.5, 'why': 'phong lôi 6 giây quanh thân, mỗi nửa giây sát thương'},
+    # Bá Vương Tường Phụng Tiễn (sát khí): phượng hoàng lửa bay tới, mỗi giây phóng 16 mao tiễn (chiêu 556) [C mô tả]
+    745: {'kind': 'blast', 'radius': 3, 'ticks': 10, 'every': 1, 'coef': 3.0, 'cast': 3.5, 'impact': 0.86, 'push': 2, 'why': 'phượng hoàng bay tới rồi mỗi giây phóng mao tiễn (chiêu 556): vùng 10 nhịp'},
+    # Vô Ảnh Ma Cổ (sát khí): Ma Cổ bay chậm 15 giây, mỗi giây biến hóa đánh một kẻ địch ngẫu nhiên [C mô tả]
+    774: {'kind': 'blast', 'radius': 3, 'ticks': 15, 'every': 1, 'coef': 2.4, 'cast': 3.5, 'impact': 0.86, 'why': 'Ma Cổ bay chậm 15 giây, mỗi giây đánh một kẻ địch quanh nó: vùng 15 nhịp'},
+    # Dương Gia Cung Kỵ (chủ dự án 22/12/2026). Lưu Quang Tuyệt Ảnh Tiễn: 12 hàng tiễn, mỗi hàng 5 mũi tỏa hẹp 0,5 rad, nên kẻ địch
+    # cách dưới khoảng 5,6 ô dính đủ 5 mũi, xa hơn dính 3. Trúng đủ một chiêu lấy khoảng 35–40% máu một bản sao Dương Gia Cung Kỵ
+    # trên lôi đài (cấp 55 chiêu cấp 1, cấp 73 chiêu cấp 7)
+    744: {'beats': [(round(0.2 + i * 0.06, 2), 1) for i in range(12)], 'impact': 0.2, 'count': 5, 'spread': 0.5, 'coef': 0.85, 'lo': {'coef': 0.75},
+          'why': '12 hàng tiễn, mỗi hàng 5 mũi tỏa hẹp: trúng 3 tới 5 nhịp mỗi hàng'},
+    # Toái Kim Tiễn: đẩy lùi 2,5 ô (thêm 1,5 ô so với dữ liệu JX2) và choáng ngắn làm khựng, ngắt chiêu đang ra
+    741: {'push': 2.5, 'debuff': {'Stun': True}, 'debuff_dur': 0.5, 'why': 'đẩy lùi 2,5 ô, choáng 0,5 giây làm khựng và ngắt chiêu đang ra'},
+    # Kỳ Môn Thuẫn: không niệm, bấm là phát; 10 mũi tên tỏa vòng cung 150 độ (đứng sát dính cả 10), kèm thế đứng 4 giây giảm 90% tốc
+    # chạy và tăng phòng thủ cho bản thân
+    739: {'kind': 'bolt', 'range': 7, 'radius': 0.5, 'count': 10, 'spread': 2.618, 'cast': 0.3, 'impact': None, 'ticks': None, 'every': None,
+          'coef': 1.0, 'stance': {'Slow': 0.9, 'DefP': 0.5}, 'stance_dur': 4, 'lo': {'coef': 0.6, 'stance': {'Slow': 0.9, 'DefP': 0.3}},
+          'why': 'không niệm; 10 mũi tên tỏa 150 độ, thế đứng 4 giây chậm 90%, tăng phòng thủ'},
+}
+
+
+# Dương Gia Cung Kỵ (chủ dự án 22/12/2026): tên không tự xuyên mục tiêu, chỉ xuyên nhờ yếu quyết Cung Pháp quyết khảm trong Mật Tịch
+# (Skills.PIERCE_YQ); tên bay xa gấp BOW_FLY lần quãng cũ, tầm tung giữ nguyên, để đánh kiểu vừa chạy vừa bắn
+BOW_ROUTE, BOW_FLY = 18, 2.0
+
+
+def bow(G):
+    G = dict(G); G.pop('pierce', None)
+    rng = G.get('range') or RANGE_MAX
+    G['fly'] = round(BOW_FLY * (G.get('fly') or (rng + 1.2) / rng), 2)
+    return G
+
+
+def ovr(sid, G, why, lo=False):
+    """Ghi đè theo OVR; lo=True là số liệu cấp 1 (thêm các khóa trong 'lo'). Giá trị None là bỏ trường đó"""
+    o = OVR.get(sid)
+    if not o: return G
+    G = dict(G)
+    for k, v in list(o.items()) + (list(o.get('lo', {}).items()) if lo else []):
+        if k == 'why': why.append(v + ' [chỉnh tay]')
+        elif k == 'lo': continue
+        elif v is None: G.pop(k, None)
+        else: G[k] = v
+    if o.get('kind') in ('nova', 'blast', 'buff') and 'beats' in G and 'ticks' in o: G.pop('beats', None)
+    if o.get('kind') == 'buff':
+        for k in ('beats', 'ticks', 'every', 'impact', 'debuff'): G.pop(k, None)
+        G['coef'] = 0
+    return G
+
+
+def tags_of(G):
+    k = G['kind']; d = G.get('debuff') or {}
+    t = []
+    if k == 'strike': t.append('single' if G.get('radius', 1) <= 0.5 else 'aoe')
+    elif k == 'bolt': t.append('aoe' if G.get('count') or G.get('pierce') else 'single')
+    elif k in ('nova', 'blast'): t.append('aoe' if G.get('coef', 0) > 0 else 'control')
+    elif k == 'dash': t.append('mobility')
+    if G.get('trap'): t.append('trap')
+    elif k in ('buff', 'heal'): t.append('buff')
+    elif k == 'summon': t.append('summon')
+    if (d.get('Stun') or d.get('Root')) and 'control' not in t: t.append('control')
+    return t or ['buff']
+
+
+def learn_cs(s, maxlv):
+    """Unlock, Lv (cấp nhân vật cho từng cấp chiêu), Req (chiêu cần trước) theo script sư phụ JX2"""
+    rec = LEARN[s['id']]
+    lv = JL.levels(rec, maxlv)
+    f = ['Unlock = %d' % lv[0], 'Lv = new double[] { %s }' % ', '.join(str(x) for x in lv)]
+    req = [(a, b) for a, b in rec['req'] if a in LEARN]
+    if req:
+        f.append('Req = new JsMap<double> { %s }' % ', '.join('["jx%d"] = %d' % (a, b) for a, b in req))
+        if rec.get('any'): f.append('ReqAny = true')
+    return f
+
+
+def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
+    f = ['Id = "%s"' % sid, 'Sect = "%s"' % sect, 'Branch = "%s"' % branch]
+    if basic:
+        # Đòn thường của hệ: theo đòn thường của các phái trong lõi (tầm theo UseRange của đòn thường JX2 theo vũ khí)
+        kind = 'bolt' if (s.get('UseRange') or 0) > MELEE else 'strike'
+        rng = max(RANGE_MIN, min(RANGE_MAX, (s.get('UseRange') or 96) / UNIT))
+        f += ['Max = 20', 'Elem = "%s"' % elem, 'Name = "Đánh thường"', 'Kind = "%s"' % kind, 'Tags = new[] { "single" }', 'Unlock = %d' % unlock,
+              'Range = %s' % num(rng), 'Radius = %s' % num(round(max(1.0, rng - 0.4), 2) if kind == 'strike' else 0.5), 'Cd = 0', 'Mp = 0',
+              'Cast = %s' % num(BASIC_CAST), 'Coef = %s' % num(BASIC_COEF), 'Hi = new SkillLv { Coef = 1.6 }']
+        if sid == 'jxb%d' % BOW_ROUTE: f.append('Fly = %s' % num(bow({'kind': 'bolt', 'range': rng})['fly']))
+        f += [
+              'Fx = "%s"' % (FX['strike'] if kind == 'strike' else ('petal' if dmg == 'noi' else 'arrow')), 'Color = "%s"' % color, 'Icon = "%s"' % ICON[kind], 'Desc = "Đòn thường."']
+        return '            new SkillDef { ' + ', '.join(f) + ' },', kind
+    jmax = int(s.get('MaxLevel') or 10)
+    maxlv = max(2, min(20, jmax))
+    lo = J.model(DB, s, 1); hi = J.model(DB, s, maxlv)
+    why = []
+    if hi['kind'] == 'passive' or hi['kind'] == 'utility':
+        f += ['Max = %d' % maxlv, 'Elem = "%s"' % elem, 'Name = %s' % cs(s['name']), 'Kind = "passive"']
+        if hi['kind'] == 'utility':
+            # Chiêu tiện ích JX2 chưa có cơ chế trong game (chế tạo, gu nuôi, thú nuôi, đổi cách dùng, ngắt cầm khúc...): giữ trong bảng,
+            # không tung được, không có tác dụng
+            f += ['Tags = new[] { "utility" }'] + learn_cs(s, maxlv) + ['Passive = new JsMap<double>()']
+            why.append('tiện ích JX2 chưa có cơ chế trong game: giữ làm bị động không tác dụng')
+        else:
+            plo, phi = passive_of(s)
+            f += ['Tags = new[] { "buff" }'] + learn_cs(s, maxlv) + ['Passive = ' + jsmap(plo), 'Hi = new SkillLv { Passive = %s }' % jsmap(phi)]
+        desc = clean((s.get('client') or {}).get('Desc'))
+        f += ['Fx = ""', 'Color = "%s"' % color, 'Icon = "kiemkinh"', 'Desc = %s' % cs(desc)]
+        if s['id'] in YQ: f.insert(len(f) - 1, 'Yq = %s' % cs(YQ[s['id']]))
+        NOTES[sid] = why
+        return '            new SkillDef { ' + ', '.join(f) + ' },', hi['kind']
+    G, w2 = J.to_game(hi); why += w2
+    G = ovr(s['id'], G, why)
+    g1, _ = J.to_game(lo)
+    same = g1['kind'] == G['kind'] and bool(g1.get('beats')) == bool(G.get('beats')) and bool(g1.get('ticks')) == bool(G.get('ticks'))
+    if not same: g1 = dict(G)
+    g1 = ovr(s['id'], g1, [], True) if s['id'] in OVR else g1
+    if s.get('Route') == BOW_ROUTE and G['kind'] == 'bolt':
+        G, g1 = bow(G), bow(g1); why.append('tên không tự xuyên (chỉ xuyên nhờ yếu quyết Cung Pháp quyết), bay xa gấp %g lần [chủ dự án]' % BOW_FLY)
+    kind = G['kind']
+    f.append('Max = %d' % maxlv)
+    if kind in ATTACK and (hi.get('sk') or jmax >= 20): f.append('Ult = true')
+    f += ['Elem = "%s"' % elem, 'Name = %s' % cs(s['name']), 'Kind = "%s"' % kind]
+    f += ['Tags = new[] { %s }' % ', '.join('"%s"' % t for t in tags_of(G))] + learn_cs(s, maxlv)
+    hl = int(s.get('HorseLimit') or 0)
+    if hl in (1, 2): f.append('Horse = %d' % hl)
+    H = []
+    def both(name, a, b, fmt=num):
+        f.append('%s = %s' % (name, fmt(a)))
+        if b is not None and fmt(b) != fmt(a): H.append('%s = %s' % (name, fmt(b)))
+    # Hồi chiêu, nội lực đọc thẳng (khung / 18); chiêu tấn công không ghi hồi chiêu: 1 giây (hồi chiêu 0 trong lõi là đòn thường)
+    cd1, cd2 = lo['cd'], hi['cd']
+    if cd1 <= 0 and cd2 <= 0: cd1 = cd2 = default_interval(s) / FPS
+    if cd1 <= 0: cd1 = cd2 if cd2 > 0 else (CD_MIN if kind in ATTACK else 8)
+    if cd2 <= 0: cd2 = cd1
+    if kind in ATTACK: cd1, cd2 = max(CD_MIN, cd1), max(CD_MIN, cd2)
+    if G.get('trap'): cd1, cd2 = max(J.TRAP_CD, cd1), max(J.TRAP_CD, cd2)
+    if G.get('follow') and G.get('ticks'):
+        # Vùng quanh thân từ cầm khúc, vũ đạo, chiêu kéo dài: JX2 chỉ giữ một khúc, một điệu mỗi lúc; hồi chiêu ít nhất bằng thời gian vùng
+        dur = G['ticks'] * G['every']; cd1, cd2 = max(dur, cd1), max(dur, cd2)
+    if hi.get('sk'):
+        # Chiêu sát khí: JX2 tiêu 10 ô sát khí (tích dần khi giao chiến), không hồi chiêu; lõi chưa có sát khí nên đặt hồi chiêu ULT_CD [quy đổi]
+        cd1, cd2 = max(ULT_CD, cd1), max(ULT_CD, cd2); why.append('chiêu sát khí (tốn %g ô sát khí): hồi chiêu %g giây thay cho sát khí [quy đổi]' % (hi['sk'], ULT_CD))
+    mpc = lambda v: round(min(v, 20 + v * 0.25))
+    mp1, mp2 = mpc(lo['mp'] or 0), mpc(hi['mp'] or 0)
+    beats = G.get('beats'); ticks = G.get('ticks')
+    if kind in ATTACK:
+        if ticks:
+            c1, c2 = g1.get('coef', 0), G.get('coef', 0)
+            if c2 > 0: c1 = max(TICK_LO, min(c1 or c2 * 0.4, c2)); c2 = max(c1, c2)
+        else:
+            # Hệ số mỗi nhát (nhịp đầu; nhịp sau nhân K theo tỉ lệ sát thương JX2 của nhát đó): tổng một lần tung là tổng các nhát như JX2
+            p1 = g1.get('coef') if g1.get('coef') is not None else (lo['base_c'] or 0)
+            p2 = G.get('coef') if G.get('coef') is not None else (hi['base_c'] or 0)
+            if p2 <= 0 and p1 <= 0 and not G.get('debuff'): p1, p2 = 1.0, 1.6; why.append('chiêu tấn công không đọc được hệ số: tạm 1,0 → 1,6')
+            sk = sum(k for _, k in beats) if beats else 1
+            # hệ số chỉnh tay (OVR) giữ nguyên, không kẹp sàn, trần
+            if (p2 > 0 or p1 > 0) and 'coef' not in OVR.get(s['id'], {}):
+                # sàn: cả lần tung ít nhất COEF_LO; trần mỗi nhát COEF_LO_MAX ở cấp 1, COEF_HI_MAX ở cấp cao nhất
+                p1 = max(COEF_LO / sk, min(COEF_LO_MAX, p1)); p2 = max(p1, min(COEF_HI_MAX, p2))
+            c1, c2 = round(p1, 3), round(p2, 3)
+    else:
+        c1 = c2 = 0
+    if kind == 'summon': c1, c2 = 0.6, 0.9
+    both('Range', round(g1.get('range', 0), 3), round(G.get('range', 0), 3))
+    both('Radius', round(g1.get('radius', 0), 2), round(G.get('radius', 0), 2))
+    both('Cd', round(cd1, 3), round(cd2, 3))
+    both('Mp', mp1, mp2)
+    if beats or ticks: f.append('Cast = %s' % num(G['cast']))
+    else: both('Cast', g1.get('cast', G.get('cast', 1)), G.get('cast'))
+    both('Coef', c1, c2)
+    if G.get('impact') is not None and kind in ATTACK: f.append('Impact = %s' % num(G['impact']))
+    if beats: f.append('Beats = new[] { %s }' % ', '.join(('new Beat(%s)' % num(a)) if k == 1 else ('new Beat(%s, %s)' % (num(a), num(k))) for a, k in beats))
+    if ticks:
+        t1 = g1.get('ticks') or ticks
+        both('Ticks', t1, ticks); both('Every', g1.get('every') or G['every'], G['every'])
+    if kind == 'bolt':
+        if G.get('count'): f += ['Count = %s' % num(G['count']), 'Spread = %s' % num(round(G['spread'], 3))]
+        if G.get('pierce'): f.append('Pierce = true')
+        if G.get('fly'): f.append('Fly = %s' % num(G['fly']))
+    if kind == 'summon': f.append('Count = 1')
+    if G.get('trap'):
+        f.append('Trap = true'); both('Count', g1.get('count') or G['count'], G['count'])
+    if G.get('rush') and kind == 'dash':
+        f.append('Rush = true')
+        if G.get('shot'): f.append('Shot = %s' % num(G['shot']))
+        if G.get('count'): f.append('Count = %s' % num(G['count']))
+    if G.get('single') and kind == 'strike': f.append('Single = true')
+    if G.get('push'): both('Push', g1.get('push') or G['push'], G['push'])
+    if G.get('pull'): f.append('Pull = true')
+    if kind == 'heal':
+        f.append('Heal = 1.2'); H.append('Heal = 2.2')
+    if G.get('debuff') and kind in ATTACK:
+        d2 = dict(G['debuff']); d1 = dict(g1.get('debuff') or d2)
+        dur1, dur2 = g1.get('debuff_dur') or G['debuff_dur'], G['debuff_dur']
+        f.append('Debuff = ' + buff_cs(d1, dur1, False))
+        delta = {k: v for k, v in d2.items() if v is not True and k != 'Chance' and (k not in d1 or num(v) != num(d1[k]))}
+        if delta or num(dur2) != num(dur1): H.append('Debuff = ' + buff_cs(delta, dur2 if num(dur2) != num(dur1) else None, None))
+    if G.get('stance') and kind in ATTACK:
+        # Thế đứng của chiêu tấn công (chỉnh tay, Kỳ Môn Thuẫn): tăng sức cho bản thân lúc phát chiêu, ghi vào Buff
+        b2 = dict(G['stance']); b1 = dict(g1.get('stance') or b2)
+        dur1, dur2 = g1.get('stance_dur') or G['stance_dur'], G['stance_dur']
+        f.append('Buff = ' + buff_cs(b1, dur1, True))
+        delta = {k: v for k, v in b2.items() if num(v) != num(b1.get(k, 0))}
+        if delta or num(dur2) != num(dur1): H.append('Buff = ' + buff_cs(delta, dur2 if num(dur2) != num(dur1) else None, None))
+    if kind in ('buff', 'heal') and G.get('buff'):
+        b2 = dict(G['buff']); b1 = dict(g1.get('buff') or b2)
+        for k in list(b2):
+            if k not in b1: b1[k] = b2[k]
+        # cấp 1 tối thiểu 30% cấp cao nhất (dữ liệu JX2 nhiều trạng thái chỉ ghi một mốc)
+        for k, v in b2.items():
+            if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 and (b1.get(k) or 0) < v * 0.3: b1[k] = round(v * 0.3, 3)
+        dur1, dur2 = g1.get('buff_dur') or G.get('buff_dur') or 30, G.get('buff_dur') or 30
+        f.append('Buff = ' + buff_cs(b1, dur1, True))
+        delta = {k: v for k, v in b2.items() if num(v) != num(b1.get(k, 0))}
+        if delta or num(dur2) != num(dur1): H.append('Buff = ' + buff_cs(delta, dur2 if num(dur2) != num(dur1) else None, None))
+        if G.get('toggle'): f += ['Toggle = true', 'Drain = %s' % num(max(1, mpc(hi['mp'] or 1)))]
+    if dmg and kind in ATTACK:
+        dt = s.get('DamageType')
+        if dt in (0, 1): f.append('Dmg = "%s"' % ('ngoai' if dt == 0 else 'noi'))
+    if H: f.append('Hi = new SkillLv { ' + ', '.join(H) + ' }')
+    fx = FX.get(kind)
+    if fx is None: fx = ('petal' if dmg == 'noi' else 'arrow') if kind == 'bolt' else ('frost' if dmg == 'noi' else 'quake')
+    desc = clean((s.get('client') or {}).get('Desc'))
+    f += ['Fx = "%s"' % fx, 'Color = "%s"' % color, 'Icon = "%s"' % ICON[kind], 'Desc = %s' % cs(desc)]
+    if s['id'] in YQ: f.insert(len(f) - 1, 'Yq = %s' % cs(YQ[s['id']]))
+    NOTES[sid] = why
+    return '            new SkillDef { ' + ', '.join(f) + ' },', kind
+
+
+def main(write=True):
+    data = {}
+    for fn in os.listdir(SRC):
+        m = re.match(r'(\d+)\.json$', fn)
+        if m: data[int(m.group(1))] = json.load(open(os.path.join(SRC, fn), encoding='utf-8'))
+    basics = {s['id']: s for s in data[0]['skills']}
+    for d0 in data.values():
+        for s0 in d0['skills']: ALL[s0['id']] = s0
+    global DB
+    DB = J.Db(SRC)
+    LEARN.update(JL.load())
+    sects, branches, skills, ani, icon, stat = [], [], [], {}, {}, []
+    aniH, aniF = {}, {}
+    seen_sect = set()
+    for r in ORDER:
+        sect, bname, wts, basic_id = ROUTES[r]
+        # Bộ chiêu chính: đúng các chiêu sư phụ dạy (có trong bảng cấp học); biến thể Mật Tịch (bản Mật Tịch, Vô Song) và chiêu con
+        # lọt vào danh sách chính (Bá Vương Tường Phụng Tiễn Vũ Mao 556) ẩn tới khi có hệ thống Mật Tịch
+        d = data[r]; main_sk = [s for s in d['skills'] if s['id'] in LEARN and '(bỏ)' not in s['name']]
+        dts = [s.get('DamageType') for s in main_sk if s.get('DamageType') in (0, 1)]
+        dmg = 'noi' if dts.count(1) > dts.count(0) else 'ngoai'
+        ranged = sum(1 for s in main_sk if s.get('Type') == 1 and MELEE < (s.get('UseRange') or 0) < 9000) > sum(1 for s in main_sk if s.get('Type') == 1 and (s.get('UseRange') or 0) <= MELEE)
+        brange = max(RANGE_MIN, min(RANGE_MAX, (basics[basic_id].get('UseRange') or 96) / UNIT))
+        if ranged and brange < 5: brange = 5
+        mainattr = 'noinang' if dmg == 'noi' else 'coluc'
+        ratio = {'noinang': 3, 'thechat': 1, 'khihai': 1} if dmg == 'noi' else ({'coluc': 3, 'cambien': 1, 'thechat': 1} if ranged else {'coluc': 3, 'thechat': 2})
+        if sect in NEW_SECTS and sect not in seen_sect:
+            nm, el, col, wpn, (c1, c2, c3) = NEW_SECTS[sect]
+            role = ('Nội công' if dmg == 'noi' else 'Ngoại công') + (', tầm xa' if ranged else ', cận chiến')
+            routes_of = [ROUTES[x][1] for x in ORDER if ROUTES[x][0] == sect]
+            sects.append('            new SectDef { Id = "%s", Name = %s, Role = %s, Weapon = %s, EntryWeaponTypes = new List<string> { %s }, Diff = "Vừa", Desc = %s, Dmg = "%s", Main = "%s", Ratio = %s, Range = %s, HpK = 1, AtkK = 1, DefK = 1, C1 = "%s", C2 = "%s", C3 = "%s", Wpn = "%s", Hair = "#1a1412", Aura = "%s", Pitch = %s },' % (
+                sect, cs(nm), cs(role), cs(ENTRY_NAME[ENTRY[sect]]), '"%s"' % ENTRY[sect], cs('Hệ phái: ' + ', '.join(routes_of) + '.'), dmg, mainattr, jsmap(ratio), num(brange), c1, c2, c3, wpn, col, cs(nm + ' nhận đệ tử theo hệ phái: ' + ', '.join(routes_of) + '.')))
+        seen_sect.add(sect)
+        elem = NEW_SECTS[sect][1] if sect in NEW_SECTS else SECT_ELEM[sect]
+        color = NEW_SECTS[sect][2] if sect in NEW_SECTS else SECT_COLOR[sect]
+        bid = BID.get(r, 'jx%d' % r)
+        branches.append('            new BranchDef { Id = "%s", Sect = "%s", Name = %s, Weapon = %s, Role = %s, Dmg = "%s", Main = "%s", Ratio = %s, Range = %s, WeaponTypes = new List<string> { %s }, Desc = %s },' % (
+            bid, sect, cs(bname), cs(' hoặc '.join(WEAPON_NAME[w] for w in wts)), cs(('Nội công' if dmg == 'noi' else 'Ngoại công') + (', đánh xa' if ranged else ', cận chiến')), dmg, mainattr, jsmap(ratio), num(brange),
+            ', '.join('"%s"' % w for w in wts), cs(d['route_name'] + ': %d chiêu của JX2.' % len(main_sk))))
+        skills.append('            // ---- Route %d: %s (%d chiêu chính + đòn thường) ----' % (r, d['route_name'], len(main_sk)))
+        b = basics[basic_id]
+        line, _ = skill_cs(b, 'jxb%d' % r, sect, bid, elem, color, dmg, 10, basic=True)
+        skills.append(line); ani['jxb%d' % r] = anis(b)
+        # Icon đòn thường theo vũ khí (普通攻击_弓.spr...)
+        ic = (b.get('client') or {}).get('Icon')
+        if ic: icon['jxb%d' % r] = ic
+        kinds = {}
+        n = len(main_sk)
+        for i, s in enumerate(main_sk):
+            unlock = None   # cấp học lấy từ LEARN trong skill_cs
+            sid = 'jx%d' % s['id']
+            line, kind = skill_cs(s, sid, sect, bid, elem, color, dmg, unlock)
+            skills.append(line); kinds[kind] = kinds.get(kind, 0) + 1
+            a = anis(s)
+            if a: ani[sid] = a
+            a = anis(s, 'AniBurstSkillOnHorse')
+            if a: aniH[sid] = a
+            # Xung kích: động tác đòn theo sau khi tới nơi (chiêu FollowingSkillID, Bôn Lang Thương 杨家奔狼枪)
+            fs = ALL.get(s.get('FollowingSkillID')) if s.get('Type') == 20 else None
+            a = anis(fs, 'AniBurstSkillOnHorse') if fs else None
+            if a: aniF[sid] = a
+            ic = (s.get('client') or {}).get('Icon')
+            if ic: icon[sid] = ic
+        stat.append((r, d['route_name'], sect, bid, n, kinds))
+    o = []
+    o.append('// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/gen_skills.py')
+    o.append('// Nguồn: catalog/rules/skills/<route>.json trích từ client và server JX2 offline (skills.txt, script Lua theo cấp, bảng chiêu client).')
+    o.append('// Lấy nguyên từ JX2: tên chiêu, mô tả (bỏ thẻ màu), danh sách chiêu chính của từng hệ phái, cấp chiêu tối đa (kẹp 2..20),')
+    o.append('//   loại vũ khí của hệ, tên động tác và icon gốc (JX2_ANI, JX2_ICON). Mô hình chiêu ở Tools/Jx2Gen/jx2skill.py, bảng rà soát ở')
+    o.append('//   jx2-assets/catalog/rules/ra-soat-chieu.md (Tools/Jx2Gen/ra_soat.py).')
+    o.append('// Đọc thẳng: hồi chiêu = skill_cast_interval / 18; thời gian ra đòn = skill_burst_time (BurstTime) / 18 kẹp %g..%g giây; nhịp gây' % (J.CAST_MIN, J.CAST_MAX))
+    o.append('//   sát thương theo chiêu con NextSkillID (độ trễ tính từ lúc tung), skill_missle_num, MissleWaitTime, MissleGenerateData; vùng theo')
+    o.append('//   nhịp khi đạn đứng yên sống nhiều lần missle_damage_interval; trạng thái từ level_data.state (thời gian skill_effect_persist_time')
+    o.append('//   tính bằng giây, xác suất probability_factor_x); đẩy lùi, kéo về; HorseLimit; chiêu sát khí (cost_momentum) là chiêu cuối.')
+    o.append('// Cấp học: bảng SKILLS trong script sư phụ phía server (catalog/rules/skill-learn.json, Tools/Jx2Gen/jx2learn.py): Unlock là cấp')
+    o.append('//   nhân vật cho cấp chiêu 1, Lv là cấp nhân vật cho từng cấp chiêu (quá mốc cuối sư phụ dạy thì mỗi cấp chiêu thêm tối đa 3 cấp),')
+    o.append('//   Req là chiêu phải học trước (ReqAny: một trong số đó). Bộ chiêu chính là đúng các chiêu sư phụ dạy: biến thể Mật Tịch ẩn.')
+    o.append('// Quy đổi: tầm = UseRange / %g ô kẹp %g..%g; hệ số mỗi nhát = X%% × %g + Z / %g; cộng đủ từng nhát như JX2 (mỗi nhịp mang hệ số' % (UNIT, RANGE_MIN, RANGE_MAX, KX, 1 / KZ))
+    o.append('//   nhát đó, trần mỗi nhát 24, cấp cao nhất 30, sàn cả lần tung 1,2; KX: đòn thường JX2 bằng đòn thường của lõi); vùng theo nhịp: mỗi nhịp một hệ số đủ (kẹp %g), cả vùng cộng' % J.TICK_MAX)
+    o.append('//   đủ mọi nhịp; dòng nhịp dài hơn khoảng 4 giây (cầm khúc, vũ đạo, chiêu sát khí kéo dài) thành vùng theo')
+    o.append('//   nhịp; xung kích thành lướt tức thì; nội lực = min(gốc, 20 + gốc × 0,25); cấp 1 và cấp cao nhất nội suy thẳng.')
+    o.append('// Đoán hoặc tạm: bán kính theo DamageRange × 16 / 60 / 2 ô; hình thế sinh đạn; trạng thái JX2 chỉ quy đổi phần lõi có (công,')
+    o.append('//   thủ, tốc, chí mạng, né, hồi phục, khiên, choáng, trói, chậm, giảm tốc ra đòn, độc); hệ ngũ hành,')
+    o.append('//   màu theo phái; chiêu tiện ích JX2 chưa có cơ chế (chế tạo, gu nuôi, thú nuôi, đổi cách dùng) giữ làm bị động không tác dụng.')
+    o.append('using System.Collections.Generic;')
+    o.append('using LacKiem.Core;')
+    o.append('')
+    o.append('namespace LacKiem.Data')
+    o.append('{')
+    o.append('    /// <summary>Phái, hệ phái và chiêu sinh từ dữ liệu JX2 (Tools/Jx2Gen/gen_skills.py); Skills nạp thêm vào SECTS, BRANCHES, SKILLS</summary>')
+    o.append('    public static class SkillsJx2')
+    o.append('    {')
+    o.append('        /// <summary>Nhánh sinh từ JX2 (mọi nhánh trong BRANCHES: jx&lt;route&gt;, cùng Võ Tông votong và Đạo Gia daogia)</summary>')
+    o.append('        public static bool IsJx(string branch) => branch != null && GEN.Contains(branch);')
+    o.append('        static readonly HashSet<string> GEN = new HashSet<string> { %s };' % ', '.join('"%s"' % BID.get(r, 'jx%d' % r) for r in ORDER))
+    o.append('')
+    o.append('        /// <summary>Phái mới so với Skills.SECTS, theo thứ tự hiện trên bảng bái sư</summary>')
+    o.append('        public static readonly List<SectDef> SECTS = new List<SectDef>')
+    o.append('        {'); o += sects; o.append('        };'); o.append('')
+    o.append('        /// <summary>Mỗi hệ phái (route) của JX2 là một nhánh; Id nhánh là jx&lt;route&gt;</summary>')
+    o.append('        public static readonly List<BranchDef> BRANCHES = new List<BranchDef>')
+    o.append('        {'); o += branches; o.append('        };'); o.append('')
+    o.append('        /// <summary>Id chiêu là jx&lt;id chiêu JX2&gt;; đòn thường của hệ là jxb&lt;route&gt; và đứng đầu bộ chiêu</summary>')
+    o.append('        public static readonly List<SkillDef> SKILLS = new List<SkillDef>')
+    o.append('        {'); o += skills; o.append('        };'); o.append('')
+    o.append('        /// <summary>Id chiêu sang tên động tác gốc (tệp ani của client JX2), theo thứ tự ghi trong bảng chiêu client</summary>')
+    o.append('        public static readonly Dictionary<string, string[]> JX2_ANI = new Dictionary<string, string[]>')
+    o.append('        {')
+    for k, v in ani.items(): o.append('            ["%s"] = new[] { %s },' % (k, ', '.join(cs(x) for x in v)))
+    o.append('        };'); o.append('')
+    o.append('        /// <summary>Như JX2_ANI nhưng là động tác khi đang cưỡi ngựa (cột AniBurstSkillOnHorse)</summary>')
+    o.append('        public static readonly Dictionary<string, string[]> JX2_ANI_HORSE = new Dictionary<string, string[]>')
+    o.append('        {')
+    for k, v in aniH.items(): o.append('            ["%s"] = new[] { %s },' % (k, ', '.join(cs(x) for x in v)))
+    o.append('        };'); o.append('')
+    o.append('        /// <summary>Xung kích (SkillDef.Rush): động tác đòn theo sau khi tới nơi, lúc đang cưỡi (AniBurstSkillOnHorse của chiêu FollowingSkillID)</summary>')
+    o.append('        public static readonly Dictionary<string, string[]> JX2_ANI_FOLLOW = new Dictionary<string, string[]>')
+    o.append('        {')
+    for k, v in aniF.items(): o.append('            ["%s"] = new[] { %s },' % (k, ', '.join(cs(x) for x in v)))
+    o.append('        };'); o.append('')
+    o.append('        /// <summary>Id chiêu sang tên tệp icon .spr gốc</summary>')
+    o.append('        public static readonly Dictionary<string, string> JX2_ICON = new Dictionary<string, string>')
+    o.append('        {')
+    for k, v in icon.items(): o.append('            ["%s"] = %s,' % (k, cs(v)))
+    o.append('        };')
+    o.append('    }')
+    o.append('}')
+    if not write: return NOTES
+    open(OUT, 'w', encoding='utf-8').write('\n'.join(o) + '\n')
+    tot = 0
+    for r, nm, sect, bid, n, kinds in stat:
+        tot += n; print('route %2d %-34s %-9s %-5s %2d chiêu  %s' % (r, nm, sect, bid, n, ' '.join('%s=%d' % kv for kv in sorted(kinds.items()))))
+    print('tổng: %d phái mới, %d nhánh, %d chiêu chính + %d đòn thường; JX2_ANI %d, JX2_ICON %d' % (len(sects), len(branches), tot, len(branches), len(ani), len(icon)))
+
+
+if __name__ == '__main__':
+    main()

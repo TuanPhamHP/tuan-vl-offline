@@ -148,7 +148,8 @@ namespace LacKiem.Runtime
             now += dt;
             var weapon = g.C.Equip?["weapon"];
             // Tay không thì không có binh khí bay (Hero3D đánh quyền); cầm vào thì hiện ngay ở chỗ nghỉ
-            bool show = weapon != null;
+            // Bao Tay đeo hai tay, không bay (vo-tong.md mục 6.4); thân JX2 cầm vũ khí thật trên tay thì cũng không bay
+            bool show = weapon != null && weapon.WeaponType != "gauntlet" && !hero.HoldsWeapon;
             if (show != shown)
             {
                 shown = show; bodyR.enabled = ribbonR.enabled = haloR.enabled = show;

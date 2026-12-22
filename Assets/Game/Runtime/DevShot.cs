@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using LacKiem.Data;
 
 namespace LacKiem.Runtime
 {
@@ -16,15 +17,38 @@ namespace LacKiem.Runtime
     /// cảm ứng, vẽ thế giới và HUD vào hai texture cỡ đó, ghép lại rồi thoát (cũng chạy được bằng FxShotRun). `-lk-panel map` mở thêm một
     /// bảng trước khi chụp, `-lk-buffs` bật vài trạng thái để soi hàng icon trạng thái. `-lk-tour id,id@x:y,...` đi một vòng các map và
     /// chụp mỗi map một ảnh (không vào Thử võ công); `-lk-zoom n` đặt nấc zoom.
+    /// Soi tranh trang bị: `-lk-drops` rải một loạt đồ rơi quanh người chơi (Game.TestDrops) và hiện tên mọi món trước khi chụp HUD;
+    /// `-lk-walk` chụp lúc nhân vật đang chạy (soi phi ngựa); `-lk-kit 3,7` đổi đồ thử của bảng "bag+" thành một bộ bảy món cho từng bậc tranh nêu ra (Game.TestKitTiers);
+    /// tới bảng "char" đứng sau "bag+" thì mặc luôn mỗi ô một món của bậc nêu sau cùng (đủ bảy ô, có quần) để soi bảng Nhân vật.
     /// </summary>
     public sealed class DevShot : MonoBehaviour
     {
         string path, map, fxDir, fxSect = "vodang", fxOnly, fxMap = "truclam", hudOut; bool auto; float secs = 25; int fxLv = FxLevel.CAO;
         int hudW = 2682, hudH = 1320; float hudDpr = 3; string hudPanel, hudTour, hudGoto; bool hudAim, hudBuffs; int hudZoom = 4;
+        bool hudDrops; string hudKit;
+        /// <summary>-lk-walk: chụp HUD một ảnh lúc nhân vật đang chạy (soi động tác đi, phi ngựa của thú cưỡi)</summary>
+        bool hudWalk;
 
         /// <summary>Đọc tham số dòng lệnh; trả về ô lưu muốn dùng (mặc định giữ nguyên)</summary>
         public static int Setup(App app, int slot)
         {
+            // Bản web: ?lkthu=<phái>[:<nhánh>]&lkmap=<map>&lkauto=1 tự vào Thử võ công ở map đó và bật auto, để soi bản web bằng
+            // trình duyệt không màn hình giống cách chủ dự án thử (không ghi save: thử võ công không ghi, nhân vật dựng ở ô 9)
+            string url = Application.absoluteURL ?? "";
+            string thu = Query(url, "lkthu");
+            // Cùng kịch bản chạy trong Editor nền: -lk-thu phái[:nhánh] -lk-thumap map[@x:y] (bật auto, ghi log rồi thoát)
+            var args0 = Environment.GetCommandLineArgs();
+            if (string.IsNullOrEmpty(thu) && Arg(args0, "-lk-thu") != null)
+            {
+                url = "?lkthu=" + Arg(args0, "-lk-thu") + "&lkmap=" + (Arg(args0, "-lk-thumap") ?? "") + "&lkauto=1"; thu = Query(url, "lkthu");
+            }
+            if (!string.IsNullOrEmpty(thu))
+            {
+                var d = app.gameObject.AddComponent<DevShot>();
+                var kv = thu.Split(':'); d.webSect = kv[0]; d.webBranch = kv.Length > 1 ? kv[1] : null;
+                d.webMap = Query(url, "lkmap"); d.webAuto = Query(url, "lkauto") == "1";
+                return 9;
+            }
             var a = Environment.GetCommandLineArgs();
             string shot = null, map = null; bool auto = false; float secs = 25;
             for (int i = 0; i < a.Length; i++)
@@ -42,10 +66,19 @@ namespace LacKiem.Runtime
                 var res = Arg(a, "-lk-res")?.Split('x');
                 if (res != null && res.Length == 2 && int.TryParse(res[0], out var rw) && int.TryParse(res[1], out var rh)) { d.hudW = rw; d.hudH = rh; }
                 if (float.TryParse(Arg(a, "-lk-dpr"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var dpr)) d.hudDpr = dpr;
+                d.hudDrops = Array.IndexOf(a, "-lk-drops") >= 0; d.hudKit = Arg(a, "-lk-kit"); d.hudWalk = Array.IndexOf(a, "-lk-walk") >= 0;
                 d.fxDir = fx; d.fxSect = Arg(a, "-lk-fxsect") ?? "vodang"; d.fxOnly = Arg(a, "-lk-fxonly"); d.fxMap = Arg(a, "-lk-fxmap") ?? "truclam";
                 if (int.TryParse(Arg(a, "-lk-fxlv"), out var lv)) d.fxLv = lv;
             }
             return slot;
+        }
+
+        /// <summary>Đọc "3,7" của -lk-kit thành các bậc tranh</summary>
+        static int[] KitTiers(string s)
+        {
+            var l = new System.Collections.Generic.List<int>();
+            foreach (var x in s.Split(',')) if (int.TryParse(x, out var t)) l.Add(t);
+            return l.ToArray();
         }
 
         static string Arg(string[] a, string k) { for (int i = 0; i + 1 < a.Length; i++) if (a[i] == k) return a[i + 1]; return null; }
@@ -61,8 +94,80 @@ namespace LacKiem.Runtime
             tick = 0; worst = 0; frames = 0;
         }
 
+        string webSect, webBranch, webMap; bool webAuto;
+
+        static string Query(string url, string key)
+        {
+            int q = url.IndexOf('?'); if (q < 0) return null;
+            foreach (var part in url.Substring(q + 1).Split('&', '#'))
+            {
+                int e = part.IndexOf('=');
+                if (e > 0 && part.Substring(0, e) == key) return Uri.UnescapeDataString(part.Substring(e + 1));
+            }
+            return null;
+        }
+
+        IEnumerator WebThu()
+        {
+            var app = GetComponent<App>();
+            while (app.G == null) yield return null;
+            var g = app.G;
+            yield return new WaitForSecondsRealtime(2);
+            // lkmap=<map>@x:y đặt thẳng người chơi vào tọa độ đó của map JX2
+            var mp = (webMap ?? "").Split('@');
+            if (mp.Length > 1 && Jx2Maps.Has(mp[0]) && TryXY(mp[1], out var wx, out var wy))
+            {
+                g.Enter(mp[0], new LacKiem.Core.Pt(wx, wy)); yield return null;
+                float w0 = Time.realtimeSinceStartup; yield return new WaitForSecondsRealtime(0.5f);
+                while (Jx2MapView.Busy && Time.realtimeSinceStartup - w0 < 20) yield return null;
+                yield return new WaitForSecondsRealtime(2);
+            }
+            else if (!string.IsNullOrEmpty(webMap) && g.Map.Def.Id != webMap && g.Travel(webMap)) { while (g.Channel != null || g.Map.Def.Id != webMap) yield return null; yield return new WaitForSecondsRealtime(2); }
+            g.StartTest(webSect, webBranch);
+            Debug.Log($"[LK web] thử {webSect}:{webBranch} ở {g.Map.Def.Id}, hình nhân {g.Mobs.FindAll(m => m.Def?.Id == "honhan").Count}");
+            yield return new WaitForSecondsRealtime(2);
+            if (webAuto && app.B != null && !app.B.On) app.ToggleBot();
+            var hero = FindFirstObjectByType<Hero3D>();
+            for (int i = 0; i < 60 && hero != null; i++) { yield return new WaitForSecondsRealtime(0.5f); Debug.Log("[LK web] " + hero.DebugState); }
+            // Editor: chụp ba ảnh (bình thường, ẩn nhân vật chính, ẩn hiệu ứng JX2) để biết vật thể lạ thuộc phần nào
+            string shotDir = Arg(Environment.GetCommandLineArgs(), "-lk-thushot");
+            if (shotDir != null && hero != null)
+            {
+                System.IO.Directory.CreateDirectory(shotDir);
+                var fxv = FindFirstObjectByType<Jx2FxView>();
+                for (int k = 0; k < 3; k++)
+                {
+                    hero.gameObject.SetActive(k != 1); if (fxv != null) fxv.gameObject.SetActive(k != 2);
+                    yield return null;
+                    var tx = Grab(app, g, null);
+                    System.IO.File.WriteAllBytes(System.IO.Path.Combine(shotDir, "k" + k + ".png"), tx.EncodeToPNG());
+                }
+                hero.gameObject.SetActive(true); if (fxv != null) fxv.gameObject.SetActive(true);
+            }
+            // Liệt kê model có lưới skin đang hiện quanh người chơi (soi vật thể lạ)
+            var hp = hero != null ? hero.transform.position : Vector3.zero;
+            var seenRoot = new System.Collections.Generic.HashSet<Transform>();
+            foreach (var smr in FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None))
+            {
+                if (!smr.gameObject.activeInHierarchy || !smr.enabled) continue;
+                var root = smr.transform; while (root.parent != null && root.parent.GetComponent<WorldView>() == null && root.parent.parent != null) root = root.parent;
+                if (!seenRoot.Add(root)) continue;
+                float d = Vector3.Distance(root.position, hp);
+                if (d < 15) Debug.Log($"[LK web] model {root.name} / {smr.name} ở {root.position} cách {d:0.0}, layer {smr.gameObject.layer}");
+            }
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.Exit(0);
+#endif
+            while (true)
+            {
+                yield return new WaitForSecondsRealtime(10);
+                Debug.Log($"[LK web] {g.Map.Def.Id} trạng thái {g.Player.State}, hình nhân {g.Mobs.FindAll(m => m.Def?.Id == "honhan" && m.Hp > 0).Count}, quái {g.Mobs.Count}");
+            }
+        }
+
         IEnumerator Start()
         {
+            if (webSect != null) { yield return WebThu(); yield break; }
             if (fxDir != null) { yield return FxRun(); yield break; }
             if (hudOut != null) { yield return HudRun(); yield break; }
             var app = GetComponent<App>();
@@ -90,8 +195,12 @@ namespace LacKiem.Runtime
             Quality.Dpr = hudDpr;
 #endif
             app.Hud.SetTouch(true); app.View.ZoomIndex = hudZoom;
+            // Soi hình đồ rơi (-lk-drops): rải đồ thử quanh người chơi, hiện tên mọi món
+            if (hudDrops) { g.TestDrops(); DropView.DevNames = true; }
             // Soi hàng icon trạng thái (-lk-buffs): bật Vô Ngã Tâm Pháp, uống một bình sinh lực và một bình nội lực
-            if (hudBuffs) { g.Use("dg_vonga"); app.Pot("hp"); app.Pot("mp"); }
+            if (hudBuffs) { g.Use("jx132"); app.Pot("hp"); app.Pot("mp"); }
+            // Võ Tông: 6 ô tụ khí, vừa ra tầng 1 (vành đếm ngược trên hai chiêu Nối), -lk-buffs thì bật thêm La Hán Trận
+            if (g.UsesQi) { g.TestQi(2); g.Qi = 6; if (hudBuffs) g.Use("vt_lahantran"); }
             // Nhiều bảng (-lk-panel a,b,c): chụp mỗi bảng một ảnh <tệp>_<bảng>.png rồi thoát
             if (hudPanel != null && hudPanel.Contains(","))
             {
@@ -102,23 +211,87 @@ namespace LacKiem.Runtime
                 foreach (var pid0 in hudPanel.Split(','))
                 {
                     // "bag+" là Túi đồ có sẵn đồ thử và đang chọn món đầu (soi cột thẻ đồ); "bag#" là Túi đồ có đan ủy thác và đang xem
-                    // thẻ Bạch Câu Hoàn (soi nút Dùng); "shop-linh+" là tab Thiên Khố có sẵn số lượng trong giỏ. Chỉ để chụp, không lưu.
-                    string pid = pid0.TrimEnd('+', '#'); bool pick = pid0.EndsWith("+"), goods = pid0.EndsWith("#");
-                    if (pid == "bag" && pick) { g.TestKit(); LacKiem.Runtime.UI.BagPanel.DevPickFirst = true; }
+                    // thẻ Bạch Câu Hoàn (soi nút Dùng); "shop-linh+" là tab Ngự Các khóa có sẵn số lượng trong giỏ, "shop-linh!" là trang ngựa cuối của Ngự Các. Chỉ để chụp, không lưu.
+                    // "bag!" là Túi đồ có túi Yếu Quyết, túi Mật Tịch, đang xem thẻ một túi; "pouch1" và "pouchall" mở Túi đồ rồi chồng màn mở
+                    // túi lên (một túi Thần binh, hoặc Mở hết túi Cực phẩm)
+                    string pid = pid0.TrimEnd('+', '#', '!'); bool pick = pid0.EndsWith("+"), goods = pid0.EndsWith("#"), bags = pid0.EndsWith("!");
+                    string pouchShot = pid == "pouch1" || pid == "pouchall" ? pid : null; if (pouchShot != null) pid = "bag";
+                    // "arena" là bảng Lôi đài lúc chưa chọn phe, "arena+" là đã vào phe Tống có công trạng; "duel" thoát thử võ công, vào một
+                    // trận mức Ngang sức và chụp dải trạng thái trong trận (không mở bảng nào)
+                    bool duelShot = pid == "duel" || pid == "duel0" || pid == "duel2"; int duelTier = pid == "duel0" ? 0 : pid == "duel2" ? 2 : 1;
+                    // "arena" chưa đủ điều kiện (danh vọng 0), "arena#" màn Đầu quân, "arena+" bảng chính phe Tống, "arena!" kết quả thắng có thăng chức
+                    // "cay": thoát thử võ công, trồng ba loại cây quanh chỗ đứng ở ba giai đoạn (đã chín, cây non, mới gieo), không mở bảng;
+                    // "cay+" thì cả ba đã chín (Hồ Lô quả tím)
+                    bool plantShot = pid == "cay";
+                    if (plantShot)
+                    {
+                        g.EndTest(); g.C.Lvl = 40; if (g.C.Sect == "tanthu") { g.C.Sect = "vodang"; g.C.Branch = "daogia"; }
+                        g.C.Plants.Clear(); var pp0 = g.Player; double bx = pp0.X, by = pp0.Y; int pi = 0;
+                        foreach (var pdv in LacKiem.Data.Plants.ALL)
+                        {
+                            g.C.Mats[pdv.Seed] = 5; g.C.Mats[LacKiem.Data.Plants.KPlanted(pdv.Id)] = 0;
+                            var at = LacKiem.Sim.PathFind.NearestFree(g.Map, new LacKiem.Core.Pt(bx - 4 + pi * 4, by - 3 + pi)); pp0.X = at.X; pp0.Y = at.Y;
+                            if (g.Plant(pdv.Id)) { var tr = g.C.Plants[g.C.Plants.Count - 1]; double age = pick ? 1.2 : pi == 0 ? 1.2 : pi == 1 ? 0.6 : 0.1; tr.At = g.C.Epoch - pdv.Grow * 1000 * age; if (pdv.Id == "ho_lo") tr.Roll = 3; }
+                            else Debug.Log("[LK hud] không trồng được " + pdv.Id + ": " + g.PlantWhy(pdv.Id));
+                            pi++;
+                        }
+                        pp0.X = bx; pp0.Y = by + 2;
+                    }
+                    if (pid == "arena")
+                    {
+                        g.LastDuel = null; LacKiem.Runtime.UI.ArenaPanel.DevSide = goods;
+                        if (goods) { g.C.Side = ""; g.C.Fame = 300; }
+                        if (pick || bags) { g.C.Side = "tong"; g.C.Merit = 620; g.C.MeritSpend = 400; g.C.Fame = 300; }
+                        if (bags) g.LastDuel = new LacKiem.Sim.DuelResult { Win = true, Why = "win", Name = "Đường Bát Phát", Nick = "Ném Trượt", Sect = "duongmon", Tier = 1, Counted = true, Merit = 20, Rank = "Hiệu Úy", Line = 2 };
+                    }
+                    if (duelShot) { g.EndTest(); g.C.Lvl = 30; g.C.Fame = 300; if (g.C.Side == "") g.C.Side = "tong"; if (g.StartDuel(duelTier)) LacKiem.Runtime.UI.DuelHud.Show(app, g); else Debug.Log("[LK hud] không vào được trận: " + g.DuelWhy()); }
+                    if ((bags && pid == "bag") || pouchShot != null) { g.TestPouches(6); LacKiem.Runtime.UI.BagPanel.DevGoods = "tui_yq_daogia_3"; }
+                    if (pid == "bag" && pick) { if (hudKit != null) g.TestKitTiers(KitTiers(hudKit)); else g.TestKit(); LacKiem.Runtime.UI.BagPanel.DevPickFirst = true; }
+                    // Có -lk-kit: trước khi chụp bảng Nhân vật, mặc mỗi ô món cuối cùng của ô đó trong túi (bậc nêu sau cùng)
+                    if (pid == "char" && hudKit != null)
+                        foreach (var sl in LacKiem.Sim.Items.SLOTS) { var kitIt = g.C.Bag.FindLast(x => x.Slot == sl); if (kitIt != null) g.Equip(kitIt); }
+                    // "char+": bảng Nhân vật đang mở thẻ ngựa của ô thú cưỡi
+                    if (pid == "char" && pick) LacKiem.Runtime.UI.CharPanel.DevMount = true;
                     if (pid == "bag" && goods)
                     {
                         g.C.LsK = 99999; g.C.LsT = 9999;
-                        g.BuyGoods("linh_phuong", "bach_cau_hoan", 2); g.BuyGoods("thien_kho", "dai_bach_cau_hoan", 1); g.BuyGoods("thien_kho", "tieu_nhan_sam", 3);
+                        g.BuyGoods(LacKiem.Data.Shops.NGU_CAC_KHOA, "bach_cau_hoan", 2); g.BuyGoods(LacKiem.Data.Shops.NGU_CAC, "dai_bach_cau_hoan", 1); g.BuyGoods(LacKiem.Data.Shops.NGU_CAC, "hat_ho_lo", 3);
                         LacKiem.Runtime.UI.BagPanel.DevGoods = "bach_cau_hoan";
                     }
-                    if (pid == "shop-linh") { g.C.LsK = 99999; g.C.LsT = 9999; LacKiem.Runtime.UI.ShopPanel.DevTab = pick ? 1 : 0; LacKiem.Runtime.UI.ShopPanel.DevCart = pick; }
-                    app.Hud.Panels?.Open(pid); yield return new WaitForSecondsRealtime(1.5f);
+                    // "welfare" là Phúc Lợi lúc đã online 33 phút, mốc 10 phút đã nhận
+                    if (pid == "welfare") { g.AddOnline(33 * 60); g.ClaimOnline(0); }
+                    // "shop-npc:<id NPC>": tới đứng cạnh NPC đó (vào map của NPC), mở cửa hàng trang bị JX2; "+" thì chọn sẵn món đầu cho thấy thẻ đồ
+                    // "box:<id NPC>": tới cạnh Thủ khố đó, gửi sẵn vài món và ít tiền, mở bảng Rương
+                    bool boxShot = pid.StartsWith("box:", StringComparison.Ordinal);
+                    if (pid.StartsWith("shop-npc:", StringComparison.Ordinal) || boxShot)
+                    {
+                        var nid = pid.Substring(pid.IndexOf(':') + 1); var nn = LacKiem.Data.World.Npc(nid);
+                        if (nn != null && g.Map.Def.Id != nn.Map)
+                        {
+                            g.Enter(nn.Map, new LacKiem.Core.Pt(nn.X, nn.Y + 1)); float w0 = Time.realtimeSinceStartup; yield return new WaitForSecondsRealtime(0.5f);
+                            while (Jx2MapView.Busy && Time.realtimeSinceStartup - w0 < 20) yield return null;
+                            yield return new WaitForSecondsRealtime(1.5f);
+                        }
+                        if (nn != null) { g.Player.X = nn.X; g.Player.Y = nn.Y + 1; }
+                        if (boxShot)
+                        {
+                            if (g.C.Bag.Count < 8) g.TestKit();
+                            for (int bi = 0; bi < 6 && g.C.Bag.Count > 0; bi++) g.BoxPut(g.C.Bag[0]);
+                            g.C.Money += 50000; g.BoxPutMoney(30000); pid = "box";
+                        }
+                        else { LacKiem.Runtime.UI.NpcShopPanel.NpcId = nid; LacKiem.Runtime.UI.NpcShopPanel.DevPickFirst = pick; pid = "shop-npc"; }
+                    }
+                    if (pid == "shop-linh") { g.C.LsK = 99999; g.C.LsT = 9999; LacKiem.Runtime.UI.ShopPanel.DevTab = pick ? 1 : 0; LacKiem.Runtime.UI.ShopPanel.DevCart = pick; LacKiem.Runtime.UI.ShopPanel.DevLast = bags; }
+                    if (!duelShot && !plantShot) app.Hud.Panels?.Open(pid);
+                    if (pouchShot != null) { yield return new WaitForSecondsRealtime(0.5f); LacKiem.Runtime.UI.PouchOpen.Show(app.Hud.Root, g, pouchShot == "pouch1" ? "tui_yq_daogia_4" : "tui_yq_daogia_3", pouchShot == "pouchall"); }
+                    yield return new WaitForSecondsRealtime(pouchShot == "pouchall" ? 2.5f : 1.5f);
                     var w1 = Read(r1); var u1 = Read(r2); var a1 = w1.GetPixels32(); var b1 = u1.GetPixels32();
                     for (int i = 0; i < a1.Length; i++) { float k = 1 - b1[i].a / 255f; a1[i] = new Color32((byte)Mathf.Min(255, b1[i].r + a1[i].r * k), (byte)Mathf.Min(255, b1[i].g + a1[i].g * k), (byte)Mathf.Min(255, b1[i].b + a1[i].b * k), 255); }
-                    w1.SetPixels32(a1); w1.Apply(); System.IO.File.WriteAllBytes(stem + "_" + pid + (pick ? "2" : goods ? "3" : "") + ".png", w1.EncodeToPNG());
+                    w1.SetPixels32(a1); w1.Apply(); System.IO.File.WriteAllBytes(stem + "_" + (pouchShot ?? pid) + (pick ? "2" : goods ? "3" : bags ? "4" : "") + ".png", w1.EncodeToPNG());
+                    LacKiem.Runtime.UI.PouchOpen.CloseCurrent(); if (duelShot) { g.ForfeitDuel(); LacKiem.Runtime.UI.DuelHud.Close(); g.Tick(0.05); g.Events.Clear(); g.LastDuel = null; }
                     Debug.Log("[LK hud] đã chụp bảng " + pid0); Destroy(w1); Destroy(u1);
-                    app.Hud.Panels?.Close(); LacKiem.Runtime.UI.BagPanel.DevPickFirst = false; LacKiem.Runtime.UI.BagPanel.DevGoods = null;
-                    LacKiem.Runtime.UI.ShopPanel.DevTab = -1; LacKiem.Runtime.UI.ShopPanel.DevCart = false; yield return new WaitForSecondsRealtime(0.4f);
+                    app.Hud.Panels?.Close(); LacKiem.Runtime.UI.BagPanel.DevPickFirst = false; LacKiem.Runtime.UI.BagPanel.DevGoods = null; LacKiem.Runtime.UI.CharPanel.DevMount = false;
+                    LacKiem.Runtime.UI.ShopPanel.DevTab = -1; LacKiem.Runtime.UI.ShopPanel.DevCart = false; LacKiem.Runtime.UI.ShopPanel.DevLast = false; yield return new WaitForSecondsRealtime(0.4f);
                 }
                 cm.targetTexture = null; app.Hud.RenderTo(null);
 #if UNITY_EDITOR
@@ -137,8 +310,15 @@ namespace LacKiem.Runtime
             {
                 // Soi thanh vận chiêu và hình nhắm chiêu: niệm Tích Dương vào một điểm, đặt sẵn điểm nhắm rồi chụp giữa lúc niệm
                 var pl = g.Player; var at = new Vector2((float)pl.X + 3.5f, (float)pl.Y + 1.5f);
-                g.CastAt("dg_tichduong", at.x, at.y);
+                g.CastAt("jx136", at.x, at.y);
                 app.Hud.Aim = new AimView { On = true, At = at, Range = 7, Radius = 2 };
+                yield return new WaitForSecondsRealtime(1.1f);
+            }
+            if (hudWalk)
+            {
+                // Chạy về một điểm xa rồi chụp giữa đường
+                var pl = g.Player; var to = LacKiem.Sim.PathFind.NearestFree(g.Map, new LacKiem.Core.Pt(pl.X + 12, pl.Y - 12));
+                if (to != null) g.MoveTo(to.X, to.Y);
                 yield return new WaitForSecondsRealtime(1.1f);
             }
             var w = Read(rw); var u = Read(ru);
@@ -165,6 +345,11 @@ namespace LacKiem.Runtime
         /// &lt;tệp -lk-hud bỏ đuôi&gt;_&lt;id&gt;.png. Không vào Thử võ công, nên thấy đúng NPC, quái, nhiệm vụ của map. Giữa hai map ghé
         /// qua Lạc Hà Trấn để khỏi tốn phí thần hành. -lk-zoom đặt nấc zoom.
         /// </summary>
+        static bool TryXY(string s, out double x, out double y)
+        {
+            x = y = 0; var xy = s.Split(':'); var inv = System.Globalization.CultureInfo.InvariantCulture; var st = System.Globalization.NumberStyles.Float;
+            return xy.Length == 2 && double.TryParse(xy[0], st, inv, out x) && double.TryParse(xy[1], st, inv, out y);
+        }
         IEnumerator Tour(App app)
         {
             var g = app.G;
@@ -178,15 +363,26 @@ namespace LacKiem.Runtime
             string stem = hudOut.EndsWith(".png") ? hudOut.Substring(0, hudOut.Length - 4) : hudOut;
             foreach (var item in hudTour.Split(','))
             {
-                var parts = item.Split('@'); string id = parts[0];
+                var parts = item.Split('@'); string id = parts[0], tag = parts.Length > 1 ? "_" + parts[1].Replace(':', '-') : "";
                 float t0 = Time.realtimeSinceStartup;
-                if (g.Map.Def.Id != id)
+                // Map JX2 có tọa độ: đặt thẳng người chơi vào chỗ đó (map lớn, đi bộ quá lâu), rồi chờ nền và vật thể nạp xong
+                if (parts.Length > 1 && Jx2Maps.Has(id) && TryXY(parts[1], out var jx, out var jy))
                 {
-                    if (!g.Town && g.Map.Def.Id != "lacha" && g.Travel("lacha")) { while ((g.Channel != null || g.Map.Def.Id != "lacha") && Time.realtimeSinceStartup - t0 < 20) yield return null; }
+                    g.Enter(id, new LacKiem.Core.Pt(jx, jy)); yield return null;
+                    float w0 = Time.realtimeSinceStartup; yield return new WaitForSecondsRealtime(0.5f);
+                    while (Jx2MapView.Busy && Time.realtimeSinceStartup - w0 < 15) yield return null;
+                    yield return new WaitForSecondsRealtime(1f);
+                    parts = new[] { parts[0] };
+                }
+                else if (g.Map.Def.Id != id)
+                {
+                    string home = World.HOME;
+                    if (!g.Town && g.Map.Def.Id != home && g.Travel(home)) { while ((g.Channel != null || g.Map.Def.Id != home) && Time.realtimeSinceStartup - t0 < 20) yield return null; }
                     if (!g.Travel(id)) { Debug.Log("[LK tour] không tới được " + id); continue; }
                     while ((g.Channel != null || g.Map.Def.Id != id) && Time.realtimeSinceStartup - t0 < 40) yield return null;
                 }
                 yield return new WaitForSecondsRealtime(2.5f);
+                { float w0 = Time.realtimeSinceStartup; while (Jx2MapView.Busy && Time.realtimeSinceStartup - w0 < 15) yield return null; }
                 if (parts.Length > 1)
                 {
                     var xy = parts[1].Split(':');
@@ -197,7 +393,10 @@ namespace LacKiem.Runtime
                         yield return new WaitForSecondsRealtime(1f);
                     }
                 }
+                // -lk-panel cùng -lk-tour: mở bảng trước khi chụp từng map, chụp xong đóng lại
+                if (hudPanel != null) { app.Hud.Panels?.Toggle(hudPanel); yield return new WaitForSecondsRealtime(1.5f); }
                 var w = Read(rw); var u = Read(ru);
+                if (hudPanel != null) app.Hud.Panels?.Toggle(hudPanel);
                 var pw = w.GetPixels32(); var pu = u.GetPixels32();
                 for (int i = 0; i < pw.Length; i++)
                 {
@@ -205,7 +404,7 @@ namespace LacKiem.Runtime
                     pw[i] = new Color32((byte)Mathf.Min(255, pu[i].r + pw[i].r * k), (byte)Mathf.Min(255, pu[i].g + pw[i].g * k), (byte)Mathf.Min(255, pu[i].b + pw[i].b * k), 255);
                 }
                 w.SetPixels32(pw); w.Apply();
-                string file = stem + "_" + id + (parts.Length > 1 ? "_" + parts[1].Replace(':', '-') : "") + ".png";
+                string file = stem + "_" + id + tag + ".png";
                 System.IO.File.WriteAllBytes(file, w.EncodeToPNG());
                 Debug.Log("[LK tour] đã chụp " + file + ", map " + g.Map.Def.Id + ", quái " + g.Mobs.Count);
                 Destroy(w); Destroy(u);
@@ -237,16 +436,25 @@ namespace LacKiem.Runtime
             var g = app.G;
             // Ra bãi cỏ (như máy của chủ dự án) rồi mới thử võ công, để hình nhân đứng trên nền cỏ ban ngày
             if (!string.IsNullOrEmpty(fxMap) && g.Map.Def.Id != fxMap && g.Travel(fxMap)) { while (g.Channel != null || g.Map.Def.Id != fxMap) yield return null; yield return new WaitForSecondsRealtime(1); }
-            g.StartTest(fxSect);
-            yield return new WaitForSecondsRealtime(2);
-            System.IO.Directory.CreateDirectory(fxDir);
+            // -lk-fxsect nhận một phái, hoặc danh sách phái:nhánh cách nhau dấu phẩy (caibang:jx11,caibang:jx12): mỗi nhánh chụp vào thư mục con
+            var plan = new System.Collections.Generic.List<(string sect, string branch, string dir)>();
+            if (fxSect.Contains(":") || fxSect.Contains(","))
+                foreach (var e in fxSect.Split(',')) { var kv = e.Split(':'); plan.Add((kv[0], kv.Length > 1 ? kv[1] : null, System.IO.Path.Combine(fxDir, kv.Length > 1 ? kv[1] : kv[0]))); }
+            else plan.Add((fxSect, null, fxDir));
             var only = fxOnly != null ? new System.Collections.Generic.HashSet<string>(fxOnly.Split(',')) : null;
+            foreach (var (pSect, pBranch, pDir) in plan)
+            {
+            g.StartTest(pSect, pBranch);
+            yield return new WaitForSecondsRealtime(2);
+            System.IO.Directory.CreateDirectory(pDir);
             foreach (var s in g.MySkills)
             {
                 if (s.Kind == "passive" || (only != null && !only.Contains(s.Id))) continue;
                 // Dừng hẳn đòn trước (đánh lặp bằng đòn thường) rồi mới tung; nhắm hình nhân cách khoảng 3/4 tầm chiêu để thấy đạn bay
                 // mà không phải chạy lại gần
                 g.Stop(); while (g.Player.State == "cast") yield return null;
+                // Võ Tông: nạp đầy tụ khí và mở sẵn cửa sổ nối chiêu cho tầng của chiêu sắp chụp (chiêu vận tụ khí thì để 3 ô cho thấy vận tiếp)
+                if (g.UsesQi) { g.TestQi(s.Chain ?? 0); if (s.Gather) g.Qi = 3; }
                 double want = 0.75 * LacKiem.Data.Skills.At(s, g.SkillLv(s.Id)).Range; LacKiem.Core.Actor t = null; double best = 1e9;
                 // Chiêu đánh xa: lùi ra cho hình nhân gần nhất cách khoảng 3/4 tầm chiêu, để đạn bay đủ lâu mà chụp được giữa đường
                 if (!LacKiem.Data.Skills.SelfCast(s) && want > 2)
@@ -280,10 +488,11 @@ namespace LacKiem.Runtime
                     shots.Add(Grab(app, g, t));
                 }
                 var sheet = Sheet(shots);
-                System.IO.File.WriteAllBytes(System.IO.Path.Combine(fxDir, s.Id + ".png"), sheet.EncodeToPNG());
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(pDir, s.Id + ".png"), sheet.EncodeToPNG());
                 foreach (var x in shots) Destroy(x); Destroy(sheet);
                 Debug.Log($"[LK fx] đã chụp {s.Id}");
                 yield return new WaitForSecondsRealtime(1.2f);
+            }
             }
             Debug.Log("[LK fx] xong");
 #if UNITY_EDITOR

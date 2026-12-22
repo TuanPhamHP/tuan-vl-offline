@@ -1,6 +1,6 @@
-// Cửa hàng linh thạch: Linh Phường (linh thạch khóa) và Thiên Khố (linh thạch thường). Hàng theo mục 1 của
-// docs/thiet-ke/giao-dien/vat-pham-linh-thach.md, giá theo mục 4 của docs/thiet-ke/kinh-te.md (chốt 19/12/2026). Chỉ là dữ liệu: món nào
-// bán ở đâu, giá bao nhiêu. Tên, lời dẫn, tranh của món ở ItemLooks.GOODS_LOOKS; lệnh mua ở Sim/Game.Shop.cs.
+// Cửa hàng linh thạch Ngự Các (linh thạch) và Ngự Các khóa (linh thạch khóa) theo Ngự Các của JX2 (22/12/2026, thay Linh Phường và Thiên
+// Khố). Chỉ là dữ liệu: món nào bán ở đâu, giá bao nhiêu. Tên, lời dẫn, tranh của món ở ItemLooks.GOODS_LOOKS (ngựa lấy từ Data/Mounts);
+// lệnh mua ở Sim/Game.Shop.cs.
 using LacKiem.Core;
 
 namespace LacKiem.Data
@@ -31,12 +31,12 @@ namespace LacKiem.Data
 
     public static class Shops
     {
-        public const string LINH_PHUONG = "linh_phuong", THIEN_KHO = "thien_kho";
+        public const string NGU_CAC = "ngu_cac", NGU_CAC_KHOA = "ngu_cac_khoa";
         /// <summary>Tiền tố khóa Mats của món bị khóa (mua bằng linh thạch khóa), để hệ thống giao dịch sau này phân biệt được</summary>
         public const string LOCK = "k_";
         /// <summary>Số món nhiều nhất của một dòng trong một lần mua</summary>
         public const double BUY_MAX = 999;
-        /// <summary>Giá linh thạch khóa ở Linh Phường bằng bấy nhiêu lần giá linh thạch của cùng món (tỉ lệ 100/10 chủ dự án đặt 18/12/2026)</summary>
+        /// <summary>Giá linh thạch khóa ở Ngự Các khóa bằng bấy nhiêu lần giá linh thạch của cùng món (tỉ lệ 100/10 chủ dự án đặt 18/12/2026)</summary>
         public const double LSK_RATE = 10;
 
         /// <summary>LsK: giá linh thạch khóa do chủ dự án đặt riêng, không theo LSK_RATE; null thì theo LSK_RATE</summary>
@@ -62,6 +62,8 @@ namespace LacKiem.Data
             ["manh_loi_luan_hoi"] = P(200, true), ["loi_luan_hoi"] = P(2000, true),
             // Đan ủy thác: chủ dự án đặt giá riêng cho từng quầy (19/12/2026), không theo luật nhân LSK_RATE
             [Economy.PILL] = new Cost { LsT = 10, LsK = 500 }, [Economy.PILL_DAI] = new Cost { LsT = 25, LsK = 1250 },
+            // Hạt giống (chủ dự án chốt 20/12/2026): 3, 4, 8 linh thạch một hạt, Ngự Các khóa theo LSK_RATE
+            ["hat_bo_de_binh_dan"] = P(3), ["hat_ho_lo"] = P(4), ["hat_bo_de_vang"] = P(8),
         };
 
         static ShopGood[] Stock(double rate, params string[] ids)
@@ -76,25 +78,48 @@ namespace LacKiem.Data
         }
 
         /// <summary>
-        /// Linh Phường bán 13 món của mục 1 vat-pham-linh-thach.md, giá linh thạch khóa bằng LSK_RATE lần giá linh thạch. Thiên Khố bán
-        /// quầy cố định cộng mảnh Lõi Luân Hồi, Lõi Luân Hồi và năm ngũ hành thạch (bán thẳng, chưa có cơ chế bày theo lượt).
-        /// Hai món đan ủy thác (Bạch Câu Hoàn, Đại Bạch Câu Hoàn) bán ở cả hai quầy, đứng đầu vì là món dùng được ngay.
-        /// Năm bìa mật tịch mat_tich_0..4 chỉ là tranh theo bậc, không phải món hàng, không bày ở đây.
+        /// Ngự Các theo JX2 (chủ dự án chọn ở trang "Duyệt đồ JX2" 22/12/2026: thay hẳn bằng hàng Ngự Các của JX2, thêm Ngự Các khóa tiêu
+        /// linh thạch khóa). Chỉ bày món game đã có công dụng, xếp theo mục của JX2 (catalog/rules/ngu_cac.tsv): Lạc Viên, Bảo Đường, Cửu
+        /// Huyền, Thông Thiên, Bách Thú. Món có trong Ngự Các JX2 lấy giá xu × 2 linh thạch (NGU_CAC_XU); hạt giống, Bạch Câu Hoàn, Lõi
+        /// Luân Hồi là món riêng của game mà hệ thống trồng cây, treo máy, trùng sinh cần, vẫn bày ở Ngự Các với giá cũ (chủ dự án chốt
+        /// 22/12/2026). Ngự Các khóa
+        /// bán cùng hàng, giá linh thạch khóa gấp LSK_RATE (đan ủy thác giữ giá khóa riêng), món mua ra bị khóa. Ngựa (id ma&lt;particular&gt; của Data/Mounts) mua xong vào
+        /// ô thú cưỡi, không vào c.Mats.
         /// </summary>
+        public static readonly string[] NGU_CAC_GOODS =
+        {
+            Economy.PILL, Economy.PILL_DAI,
+            "hat_bo_de_binh_dan", "hat_ho_lo", "hat_bo_de_vang",
+            "loi_luan_hoi",
+            "mo_rong_ruong",
+            "ma15", "ma49", "ma50", "ma16", "ma19", "ma20", "ma34",
+        };
+        /// <summary>Giá xu ở Ngự Các JX2 của các món có trong bảng ib.txt (Đại Bạch Câu hoàn 2/1/1007, Lệnh bài mở rộng rương 2/1/50257, ngựa Bách Thú)</summary>
+        static readonly JsMap<double> NGU_CAC_XU = new JsMap<double>
+        {
+            [Economy.PILL_DAI] = 16, ["mo_rong_ruong"] = 1000,
+            ["ma15"] = 200, ["ma49"] = 200, ["ma50"] = 200, ["ma34"] = 200, ["ma16"] = 150, ["ma19"] = 150, ["ma20"] = 150,
+        };
+        /// <summary>Mục của Ngự Các JX2 mà món nằm trong (hiện trên thẻ món)</summary>
+        public static string NguCacTab(string id) => id.StartsWith("hat_") ? "Lạc Viên" : id == Economy.PILL || id == Economy.PILL_DAI ? "Bảo Đường"
+            : id.Contains("luan_hoi") ? "Cửu Huyền" : id == "mo_rong_ruong" ? "Thông Thiên" : Mounts.Get(id) != null ? "Bách Thú" : "";
+
+        static ShopGood[] NguCac(bool lsK)
+        {
+            var r = new ShopGood[NGU_CAC_GOODS.Length];
+            for (int i = 0; i < r.Length; i++)
+            {
+                string id = NGU_CAC_GOODS[i]; double lsT = NGU_CAC_XU.TryGet(id, out var xu) ? xu * 2 : PRICE[id]?.LsT ?? 0;
+                // Giá khóa chủ dự án đặt riêng (đan ủy thác) vẫn giữ, món khác gấp LSK_RATE
+                r[i] = new ShopGood { Id = id, Price = lsK ? PRICE[id]?.LsK ?? lsT * LSK_RATE : lsT };
+            }
+            return r;
+        }
+
         public static readonly ShopDef[] ALL =
         {
-            new ShopDef
-            {
-                Id = LINH_PHUONG, Name = "Linh Phường", Cur = "lsK", CurName = "linh thạch khóa", CurArt = "linh_thach_khoa", Locks = true,
-                Goods = Stock(LSK_RATE, Economy.PILL, Economy.PILL_DAI, "tu_chan_yeu_quyet", "tieu_nhan_sam", "dai_nhan_sam", "vo_ngan_thuy",
-                    "bua_x2_kn", "bua_may_man", "da_cuong_hoa_cao", "bua_bao_ho", "giay_giam_dinh", "loi_tai_thiet", "manh_mat_tich", "mo_rong_tui", "mo_rong_ruong"),
-            },
-            new ShopDef
-            {
-                Id = THIEN_KHO, Name = "Thiên Khố", Cur = "lsT", CurName = "linh thạch", CurArt = "linh_thach", Locks = false,
-                Goods = Stock(1, Economy.PILL, Economy.PILL_DAI, "tu_chan_yeu_quyet", "tieu_nhan_sam", "dai_nhan_sam", "vo_ngan_thuy", "nu_oa_tinh_thach",
-                    "manh_loi_luan_hoi", "loi_luan_hoi", "ngu_hanh_kim", "ngu_hanh_moc", "ngu_hanh_thuy", "ngu_hanh_hoa", "ngu_hanh_tho"),
-            },
+            new ShopDef { Id = NGU_CAC, Name = "Ngự Các", Cur = "lsT", CurName = "linh thạch", CurArt = "linh_thach", Locks = false, Goods = NguCac(false) },
+            new ShopDef { Id = NGU_CAC_KHOA, Name = "Ngự Các (khóa)", Cur = "lsK", CurName = "linh thạch khóa", CurArt = "linh_thach_khoa", Locks = true, Goods = NguCac(true) },
         };
 
         public static ShopDef Of(string id)
@@ -114,11 +139,15 @@ namespace LacKiem.Data
         static readonly JsMap<string> MAT_ALIAS = new JsMap<string> { ["loi_luan_hoi"] = "loiLuanHoi", ["loi_tai_thiet"] = "loiTaiThiet" };
 
         /// <summary>
-        /// Mọi món đang bày ở ít nhất một quầy, theo thứ tự bày (Linh Phường rồi tới món chỉ có ở Thiên Khố). Túi đồ duyệt danh sách này
-        /// để hiện món đang có.
+        /// Mọi món đang bày ở ít nhất một quầy, theo thứ tự bày ở Ngự Các.
         /// </summary>
         public static readonly string[] GOODS = AllGoods();
-        /// <summary>Khóa c.Mats dựng sẵn của từng món trong GOODS (phần tự do, phần khóa), để giao diện đọc mỗi khung không cấp phát</summary>
+        /// <summary>
+        /// Món có thể đang nằm trong c.Mats: món đang bán (trừ ngựa, vào ô thú cưỡi) rồi tới món của hai quầy cũ Linh Phường, Thiên Khố
+        /// mà Ngự Các không bày nữa (bùa, món Mật Tịch...), để người đã mua vẫn thấy trong Túi đồ. Túi đồ và đồ rơi duyệt danh sách này.
+        /// </summary>
+        public static readonly string[] HELD = AllHeld();
+        /// <summary>Khóa c.Mats dựng sẵn của từng món trong HELD (phần tự do, phần khóa), để giao diện đọc mỗi khung không cấp phát</summary>
         static readonly JsMap<string> FREE_KEY = Keys(false), LOCK_KEY = Keys(true);
 
         static string[] AllGoods()
@@ -128,10 +157,18 @@ namespace LacKiem.Data
             return r.ToArray();
         }
 
+        static string[] AllHeld()
+        {
+            var r = new System.Collections.Generic.List<string>();
+            foreach (var id in GOODS) if (Mounts.Get(id) == null) r.Add(id);
+            foreach (var kv in ItemLooks.GOODS_LOOKS) if (!kv.Key.StartsWith("linh_thach") && !r.Contains(kv.Key)) r.Add(kv.Key);
+            return r.ToArray();
+        }
+
         static JsMap<string> Keys(bool locked)
         {
             var m = new JsMap<string>();
-            foreach (var id in GOODS) m[id] = (locked ? LOCK : "") + (MAT_ALIAS[id] ?? id);
+            foreach (var id in HELD) m[id] = (locked ? LOCK : "") + (MAT_ALIAS[id] ?? id);
             return m;
         }
 
@@ -150,10 +187,13 @@ namespace LacKiem.Data
         /// </summary>
         public static string UseLine(string id, bool inShop)
         {
+            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id); if (pouch != null) return pouch;
             string hours = Js.Num(Economy.OFFLINE_PILL_SECONDS / 3600);
             if (id == Economy.PILL) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game.";
             if (id == Economy.PILL_DAI) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game, kinh nghiệm trong thời gian đó nhân " + Js.Num(Economy.OFFLINE_DAI_XP).Replace('.', ',') + ".";
             if (id == "loi_luan_hoi") return "Dùng khi trùng sinh.";
+            if (id == "mo_rong_ruong") return "Mở thêm trang rương ở Thủ khố.";
+            if (Mounts.Get(id) != null) return "Mua xong vào ô thú cưỡi, mở bảng Nhân vật để lên ngựa.";
             string tail = inShop ? "; mua trước thì cất trong hành trang." : ".";
             return (IsMatTich(id) ? "Dùng trong hệ thống Mật Tịch, sẽ mở ở bản sau" : "Công dụng sẽ mở ở bản sau") + tail;
         }

@@ -91,13 +91,26 @@ namespace LacKiem.Sim
     /// </summary>
     public class SectWork
     {
+        /// <summary>Điểm sư môn tích lũy: chỉ tăng, xét danh hiệu và điều kiện mặc đồ sư môn</summary>
         public double Pts;
+        /// <summary>Điểm sư môn tiêu được (save bản 13): nhận điểm thì tăng cùng Pts, mua đồ sư môn thì trừ</summary>
+        public double Spend;
         public SectTask Task;
         public double Day;
         public double Today;
         public double Streak;
         public double Rounds;
         public double Done;
+    }
+
+    /// <summary>
+    /// Một cây đang trồng (save bản 14): loại cây (PlantDef.Id), map và ô, lúc trồng theo đồng hồ giờ thật (ms, Char.Epoch) nên tắt game
+    /// cây vẫn lớn; Roll là dòng thưởng đã gieo lúc trồng (Hồ Lô Hên Xui: màu quả), −1 là gieo lúc thu; Done là lúc đã thu (0 là chưa).
+    /// </summary>
+    public class PlantT
+    {
+        public string Kind, Map;
+        public double X, Y, At, Roll, Done;
     }
 
     /// <summary>Toàn bộ dữ liệu được lưu của một nhân vật. Đổi cấu trúc thì tăng SAVE_V và thêm bước migrate trong SaveFile.cs.</summary>
@@ -143,6 +156,10 @@ namespace LacKiem.Sim
         public JsMap<List<double>> Pots;
         /// <summary>Vật phẩm xếp chồng theo id, xem MATS trong Data/Economy.cs</summary>
         public JsMap<double> Mats;
+        /// <summary>Rương ở Thủ khố (save bản 18, Data/Box.cs): đồ gửi, số trang đã mở, tiền gửi (Đồng); Thủ khố ở thành nào cũng mở chung một rương</summary>
+        public List<Item> Box;
+        public double BoxPages;
+        public double BoxMoney;
         public string Map;
         public double X;
         public double Y;
@@ -163,6 +180,20 @@ namespace LacKiem.Sim
         public Daily Daily;
         /// <summary>Nhiệm vụ sư môn: điểm, việc đang làm, bộ đếm ngày và chuỗi (save bản 12)</summary>
         public SectWork Sumon;
+        /// <summary>Danh vọng (save bản 13): một số chung, chỉ tăng; điều kiện học kỹ năng và tham gia hoạt động</summary>
+        public double Fame;
+        /// <summary>Công trạng tích lũy (chỉ tăng, xét quân hàm) và công trạng tiêu được (đổi đồ chiến trường)</summary>
+        public double Merit, MeritSpend;
+        /// <summary>Phe chiến trường: "" chưa chọn, "tong", "lieu" (Points.SIDE_*)</summary>
+        public string Side;
+        /// <summary>Cây đang trồng (save bản 14), mỗi loại nhiều nhất một cây</summary>
+        public List<PlantT> Plants;
+        /// <summary>Thú cưỡi đã có (id trong Data/Mounts.cs, save bản 16), theo thứ tự nhận</summary>
+        public List<string> Mounts;
+        /// <summary>Thú cưỡi ở ô thú cưỡi (id); rỗng là ô trống</summary>
+        public string Mount;
+        /// <summary>Đang cưỡi con ở ô thú cưỡi</summary>
+        public bool Riding;
     }
 
     /// <summary>Ngoại hình chọn ở màn tạo nhân vật: loài (bản 3D), giới tính (bản 2,5D)</summary>

@@ -20,6 +20,8 @@ namespace LacKiem.Runtime
     {
         /// <summary>Chiều cao người trên màn hình, tính bằng đơn vị đứng của sim (1 đơn vị đứng = 0,6875 đơn vị Unity, do-hoa-2-5d.md mục 1)</summary>
         public const float HEIGHT_UP = 1.7f;
+        /// <summary>Đang cưỡi ngựa thì đầu cao thêm chừng này lần chiều cao người (tên, thanh máu trên đầu nâng theo; ước theo ảnh soi)</summary>
+        public const float RIDE_HEAD = 0.3f;
         /// <summary>
         /// Bảng động tác: vai trò → tên clip, thử lần lượt từ trái sang (tên clip không kèm tiền tố "Armature|").
         /// Clip Quaternius Universal Animation Library; thêm clip Mixamo thì ghi tên tệp của nó vào đầu danh sách.
@@ -44,6 +46,22 @@ namespace LacKiem.Runtime
             ("trung_2", new[] { "Hit_Head" }),
             ("chet", new[] { "Death01" }),
             ("nhat", new[] { "PickUp_Table" }),
+            // Võ Tông (vo-tong.md mục 1.3a): clip Mixamo cắt từ mx_*.fbx trong hero/Anims (CharacterImport.CUTS)
+            ("vt_quyen_a", new[] { "VT_Quyen_A" }),
+            ("vt_quyen_b", new[] { "VT_Quyen_B" }),
+            ("vt_da_cao", new[] { "VT_Da_Cao" }),
+            ("vt_da_xoay", new[] { "VT_Da_Xoay" }),
+            ("vt_da_dap", new[] { "VT_Da_Dap" }),
+            ("vt_vo_anh", new[] { "VT_Vo_Anh" }),
+            // Động tác gốc của JX2 (Jx2HeroImport): chỉ kit JX2 có, mỗi chiêu một clip trọn vẹn
+            ("jx_lahan", new[] { "JX_La_Han" }),
+            ("jx_cadiep", new[] { "JX_Ca_Diep" }),
+            ("jx_vanthu", new[] { "JX_Van_Thu" }),
+            ("jx_voanh", new[] { "JX_Vo_Anh" }),
+            ("jx_daitudi", new[] { "JX_Dai_Tu_Di" }),
+            ("jx_nhulai", new[] { "JX_Nhu_Lai" }),
+            ("jx_vida", new[] { "JX_Vi_Da" }),
+            ("jx_longtrao", new[] { "JX_Long_Trao" }),
         };
 
         /// <summary>Loại vũ khí đánh cận chiến bằng đòn chém (Sword_Attack); loại khác và tay không đánh quyền</summary>
@@ -56,14 +74,18 @@ namespace LacKiem.Runtime
         float yaw, spd;
         bool snap = true;
         int castSerial, hitSerial, lootSerial;
-        bool castAttack; double castFrac = StrikeTiming.IMPACT_AT;
+        bool castAttack; double castFrac = StrikeTiming.IMPACT_AT; string castId;
         double lastFlash;
         string sect;
 
         /// <summary>Giữ yên tư thế s giây (hit-stop, FlyingWeapon gọi ở nhịp trúng); đồng hồ sim vẫn chạy, hết giữ thì clip bù phần đã nợ</summary>
-        public void Hold(float s) => body.Hold(s);
+        public void Hold(float s) { body.Hold(s); horse?.Hold(s); }
+        /// <summary>Trạng thái động tác người và ngựa, vị trí gốc thân và ngựa (soi lỗi trên bản web bằng ?lkthu)</summary>
+        public string DebugState => $"người {motion?.Clip} | ngựa {(horse != null && horse.Go != null && horse.Go.activeSelf ? horse.CurName : "-")} | thân {body?.Model?.position} | ngựa ở {(horse?.Go != null ? horse.Go.transform.position.ToString() : "-")}";
         /// <summary>Xương bàn tay phải (binh khí bay bám theo); null khi model chưa Humanoid</summary>
         public Transform RightHand => body.RightHand;
+        /// <summary>Đang cầm vũ khí JX2 thật trên tay (thân JX2 có tủ đồ); FlyingWeapon thì thôi vẽ binh khí bay</summary>
+        public bool HoldsWeapon => body != null && body.HoldsWeapon;
 
         /// <summary>Bộ model nhân vật chính thử nghiệm (TrialKitImport), đường dẫn trong Resources; khóa PlayerPrefs của công tắc</summary>
         public const string KIT_THU_NAM = "Characters/HeroKit_Thu_Nam", KIT_THU_NU = "Characters/HeroKit_Thu_Nu", PREF_THU = "lk-model-thu";
@@ -79,9 +101,29 @@ namespace LacKiem.Runtime
             set { PlayerPrefs.SetInt(PREF_THU, value ? 1 : 0); PlayerPrefs.Save(); }
         }
 
+        /// <summary>Bộ model lấy từ client JX2 (Jx2HeroImport; hiện mới có nam, nữ dùng tạm bộ nam), khóa PlayerPrefs của công tắc</summary>
+        public const string KIT_JX2_NAM = "Characters/HeroKit_Jx2_Nam", KIT_JX2_NU = "Characters/HeroKit_Jx2_Nu", PREF_JX2 = "lk-model-jx2";
+        /// <summary>Dùng model JX2 khi máy có kit đó (mặc định bật, chủ dự án 21/12/2026)</summary>
+        public static bool Jx2On
+        {
+            get => PlayerPrefs.GetInt(PREF_JX2, 1) != 0;
+            set { PlayerPrefs.SetInt(PREF_JX2, value ? 1 : 0); PlayerPrefs.Save(); }
+        }
+
         /// <summary>Bộ tài nguyên và kiểu tóc theo Char.Gender: nữ dùng ActorKit_Nu tóc dài, thiếu bộ nữ thì về HeroKit; nam dùng HeroKit, tóc của bộ</summary>
         public static (HeroKit Kit, string Hair) KitFor(string gender)
         {
+#if UNITY_EDITOR
+            // Soi model nữ khi chụp bằng DevShot: LK_GENDER=nu ép giới tính của nhân vật chính
+            var force = Environment.GetEnvironmentVariable("LK_GENDER");
+            if (!string.IsNullOrEmpty(force)) gender = force;
+#endif
+            if (Jx2On)
+            {
+                var j = gender == "nu" ? Resources.Load<HeroKit>(KIT_JX2_NU) : null;
+                if (j == null || j.Body == null) j = Resources.Load<HeroKit>(KIT_JX2_NAM);
+                if (j != null && j.Body != null) return (j, null);
+            }
             if (TrialOn)
             {
                 var t = Resources.Load<HeroKit>(gender == "nu" ? KIT_THU_NU : KIT_THU_NAM);
@@ -110,6 +152,28 @@ namespace LacKiem.Runtime
             return h;
         }
 
+        /* ---------- Thú cưỡi ---------- */
+
+        /// <summary>Mỗi kiểu ngựa dựng một lần rồi giữ (vật liệu đã nối vào Humanoid3D), đổi ngựa chỉ bật tắt</summary>
+        readonly Dictionary<string, HorseRig> horses = new Dictionary<string, HorseRig>();
+        HorseRig horse;
+
+        /// <summary>Hiện con ngựa kiểu model (null: xuống ngựa). Thiếu bộ ngựa JX2 thì không có hình ngựa</summary>
+        void SyncHorse(string model)
+        {
+            HorseRig want = null;
+            if (model != null && !horses.TryGetValue(model, out want))
+            {
+                var set = Jx2Anims.Horse();
+                want = set != null ? HorseRig.Create(body, set, model) : null;
+                if (set != null) horses[model] = want;
+            }
+            if (want == horse) return;
+            horse?.Show(false); horse = want; horse?.Show(true);
+        }
+
+        void OnDestroy() { foreach (var h in horses.Values) h?.Destroy(); horses.Clear(); }
+
         /* ---------- Mỗi khung ---------- */
 
         /// <summary>Nghe sự kiện sim: ra đòn (đánh thường hay chiêu), nhặt đồ, đổi map</summary>
@@ -120,7 +184,7 @@ namespace LacKiem.Runtime
                 case CastEvent c:
                     castSerial++;
                     var sd = c.Skill != null ? Skills.SKILL[c.Skill] : null;
-                    castAttack = sd == null || sd.Cd <= 0; castFrac = LacKiem.Present.Timing.ImpactFrac(c.Skill);
+                    castAttack = sd == null || sd.Cd <= 0; castFrac = LacKiem.Present.Timing.ImpactFrac(c.Skill); castId = c.Skill;
                     break;
                 case LootEvent _: lootSerial++; break;
                 case MapEvent _: snap = true; break;
@@ -153,18 +217,28 @@ namespace LacKiem.Runtime
             body.SetFlash(flash);
 
             var weapon = g.C.Equip?["weapon"];
+            // Thú cưỡi: đang cưỡi thì dựng (lần đầu) và hiện con ngựa của ô thú cưỡi, xuống ngựa thì ẩn
+            bool ride = g.Riding; SyncHorse(ride ? g.CurMount?.Model : null);
+            motion.HorseHas = ride && horse != null ? horse.Has : null;
             var s = new HeroMotion.In
             {
                 Dead = a.State == "dead" || a.Hp <= 0, Casting = a.State == "cast", Moving = a.State == "move",
                 Attack = castAttack, Armed = weapon != null && (weapon.WeaponType == null || MELEE.Contains(weapon.WeaponType)),
-                Talking = talking, Combat = g.CombatT < 4,
+                Talking = talking, Combat = g.CombatT < 4, Skill = castId, Weapon = weapon?.WeaponType, Ride = ride && horse != null,
                 CastSerial = castSerial, HitSerial = hitSerial, LootSerial = lootSerial, CastDur = a.CastDur, Speed = spd,
                 ImpactAt = StrikeTiming.ImpactAt(a.CastDur, castFrac),
             };
             motion.Step(s, dt);
             body.Animate(dt, motion.Clip, motion.Rate, motion.Restart);
+            // Ngựa phát động tác cùng tên với người cưỡi (bỏ tiền tố "jx:"), cùng tốc độ và cùng lúc phát lại; thiếu thì đứng hoặc chạy
+            if (horse != null && ride)
+            {
+                string hn = motion.Clip != null && motion.Clip.StartsWith(Humanoid3D.JX, StringComparison.Ordinal) ? motion.Clip.Substring(Humanoid3D.JX.Length) : null;
+                horse.Animate(dt, hn, s.Dead ? "骑马死亡" : s.Moving ? "骑马空手奔跑" : "骑马空手站立", motion.Rate, motion.Restart);
+            }
             body.Hanfu?.Sync(a.Look, sect);
             body.Gear?.Sync(a.Look);
+            body.SyncOutfit(a.Look);
             snap = false;
         }
     }
@@ -179,6 +253,12 @@ namespace LacKiem.Runtime
         public struct In
         {
             public bool Dead, Casting, Moving, Attack, Armed, Talking, Combat;
+            /// <summary>Đang cưỡi ngựa: đổi sang bộ động tác 骑马… của JX2, chiêu lấy động tác khi cưỡi (JX2_ANI_HORSE)</summary>
+            public bool Ride;
+            /// <summary>Loại vũ khí đang cầm (WEAPON_TYPES); null là tay không</summary>
+            public string Weapon;
+            /// <summary>Id chiêu đang ra (chiêu có động tác riêng thì theo bảng ở SkillShot); null là đòn không rõ chiêu</summary>
+            public string Skill;
             public int CastSerial, HitSerial, LootSerial;
             public double CastDur;
             /// <summary>Giây từ lúc ra đòn tới nhịp trúng; 0 thì tính theo mốc 45% của người chơi (StrikeTiming)</summary>
@@ -191,6 +271,8 @@ namespace LacKiem.Runtime
         public const float WALK_REF = 0.66f, JOG_REF = 1.66f, SPRINT_REF = 3.0f;
         /// <summary>Ngưỡng đổi đi sang chạy, chạy sang chạy nhanh</summary>
         public const float WALK_MAX = 1.0f, JOG_MAX = 2.4f;
+        /// <summary>Tốc độ tự nhiên của ngựa đi, phi (chiều cao người mỗi giây, ước từ chu kỳ 0,96 và 0,48 giây của clip JX2) và ngưỡng đổi đi sang phi</summary>
+        public const float RIDE_WALK_REF = 1.0f, RIDE_REF = 2.8f, RIDE_WALK_MAX = 1.3f;
 
         public string Clip { get; private set; } = "dung";
         public float Rate { get; private set; } = 1;
@@ -207,9 +289,92 @@ namespace LacKiem.Runtime
         public HeroMotion(Func<string, float> len) { this.len = len; }
 
         bool Has(string r) => len(r) > 0;
+        /// <summary>Chiêu sang vai clip gốc JX2; kit có clip đó thì phát trọn một lần thay cho tổ hợp clip Mixamo</summary>
+        static readonly Dictionary<string, string> JX = new Dictionary<string, string>
+        {
+            { "vt_lahanquyen", "jx_lahan" }, { "vt_cadiep", "jx_cadiep" }, { "vt_vanthu", "jx_vanthu" }, { "vt_voanh", "jx_voanh" },
+            { "vt_daitudi", "jx_daitudi" }, { "vt_nhulai", "jx_nhulai" }, { "vt_vida", "jx_vida" }, { "vt_longtrao", "jx_longtrao" },
+        };
         static float Clamp(float v, float a, float b) => v < a ? a : v > b ? b : v;
 
-        void Play(string role, float rate, bool restart = false) { Clip = role; Rate = rate; Restart |= restart; }
+        void Play(string role, float rate, bool restart = false) { Clip = W(role); Rate = rate; Restart |= restart; }
+
+        /// <summary>Tên động tác gốc JX2 của một chiêu (Id chiêu sang danh sách tên, thử lần lượt); null là chưa nối bảng</summary>
+        public static Func<string, string[]> JxAni = id => SkillsJx2.JX2_ANI.TryGetValue(id, out var n) ? n : null;
+        /// <summary>Như JxAni nhưng là động tác khi đang cưỡi ngựa (cột AniBurstSkillOnHorse của JX2)</summary>
+        public static Func<string, string[]> JxAniHorse = id => SkillsJx2.JX2_ANI_HORSE.TryGetValue(id, out var n) ? n : null;
+        /// <summary>Động tác đòn theo sau của xung kích khi đang cưỡi (cột AniBurstSkillOnHorse của chiêu FollowingSkillID trong JX2)</summary>
+        public static Func<string, string[]> JxAniFollow = id => SkillsJx2.JX2_ANI_FOLLOW.TryGetValue(id, out var n) ? n : null;
+        bool ride;
+        /// <summary>Loại vũ khí sang tiền tố động tác cưỡi ngựa của JX2 (骑马<tiền tố><hành động>); thiếu thì 空手</summary>
+        static readonly Dictionary<string, string> RSET = new Dictionary<string, string>
+        {
+            { "sword", "单手类" }, { "saber", "单手类" }, { "short_staff", "单手类" }, { "brush", "单手类" }, { "dagger", "单手类" },
+            { "staff", "双手类" }, { "zen_staff", "双手类" }, { "whisk", "双手类法师" }, { "bow", "弓" }, { "crossbow", "弓" }, { "spear", "枪" },
+            { "dual_saber", "双刀" }, { "twin_blades", "双刀" }, { "zither", "琴" },
+        };
+        /// <summary>
+        /// Động tác khi cưỡi: 骑马 + tiền tố theo vũ khí + hành động. Chỉ thương và cung có động tác đánh, trúng đòn trên lưng ngựa; vũ khí
+        /// khác mượn động tác của thương. Vai không có động tác cưỡi (nhặt đồ, tụ khí...) thì ngồi yên trên ngựa.
+        /// </summary>
+        /// <summary>Ngựa có clip cùng tên không (Hero3D gán khi đang cưỡi); null là không kiểm</summary>
+        public Func<string, bool> HorseHas;
+        /// <summary>
+        /// Người cưỡi có clip và ngựa cũng có clip cùng tên: động tác cưỡi của JX2 tính sẵn độ cao yên theo dáng ngựa, nên hai bên phải
+        /// phát cùng một động tác; lệch nhau (người phát chiêu, ngựa đứng) thì người lơ lửng trên lưng hoặc ngựa chồm không người
+        /// </summary>
+        bool HR(string n) => Has(P + n) && (HorseHas == null || HorseHas(n));
+        string WR(string role)
+        {
+            if (role == "chet") return HR("骑马死亡") ? P + "骑马死亡" : role;
+            string act = role switch
+            {
+                "dung" or "noi" or "nhat" or "tu_khi" or "niem" or "thu_chieu" => "站立", "thu_the" => "战斗站立", "di" => "行走", "chay" or "chay_nhanh" => "奔跑",
+                "chem" or "dam_1" => "攻击00", "dam_2" => "攻击01", "phong" => "暴击", "trung_1" or "trung_2" => "被击", _ => null,
+            };
+            if (act == null) return role;
+            string st = weapon != null && RSET.TryGetValue(weapon, out var v) ? v : "空手";
+            if (HR("骑马" + st + act)) return P + "骑马" + st + act;
+            if (act == "战斗站立" || act == "站立") return HR("骑马" + st + "站立") ? P + "骑马" + st + "站立" : HR("骑马空手站立") ? P + "骑马空手站立" : role;
+            if (HR("骑马枪" + act)) return P + "骑马枪" + act;
+            return HR("骑马空手" + act) ? P + "骑马空手" + act : HR("骑马空手站立") ? P + "骑马空手站立" : role;
+        }
+        const string P = Humanoid3D.JX;
+        string weapon;
+        /// <summary>Loại vũ khí sang bộ động tác nền của JX2: tiền tố đứng, đi, chạy, trúng đòn và tiền tố đòn đánh thường</summary>
+        static readonly Dictionary<string, (string Stem, string Atk)> WSET = new Dictionary<string, (string, string)>
+        {
+            { "sword", ("单手类", "单手类剑") }, { "saber", ("单手类", "单手类剑") }, { "short_staff", ("单手类", "单手类剑") }, { "brush", ("单手类", "单手类笔") },
+            { "staff", ("双手类", "双手类棍") }, { "whisk", ("双手类法师", "双手类棍") }, { "bow", ("弓", "弓") }, { "crossbow", ("弓", "弓") },
+            { "gu_blade", ("爪", "爪") }, { "claw", ("爪", "爪") }, { "spear", ("枪", "枪") }, { "dual_saber", ("双刀", "双刀") }, { "zither", ("琴", "琴") },
+            // Loại vũ khí theo bảng đồ JX2 (Jx2Items.WType): bộ động tác lấy từ bảng "武器显示类型" của client
+            { "twin_blades", ("双刀", "双刀") }, { "dagger", ("双持匕首", "双持匕首") }, { "zen_staff", ("双手类法师", "双手类棍") },
+            { "flute", ("单手类", "单手类剑") }, { "lingzhi", ("单手类", "单手类剑") },
+        };
+
+        /// <summary>Vai đứng nghỉ của thân JX2 theo loại vũ khí (chân dung dùng, để vũ khí cầm tay nằm đúng tư thế); kit khác trả "dung"</summary>
+        public static string StandRole(string weaponType, Humanoid3D b)
+        {
+            if (b == null || b.RoleLen(P + "空手普通站立") <= 0) return "dung";
+            string stem = weaponType != null && WSET.TryGetValue(weaponType, out var v) ? v.Stem : "空手";
+            return b.RoleLen(P + stem + "普通站立") > 0 ? P + stem + "普通站立" : b.RoleLen(P + stem + "站立") > 0 ? P + stem + "站立" : P + "空手普通站立";
+        }
+
+        /// <summary>Kit JX2: đổi vai chung (đứng, chạy, đánh thường, trúng đòn) sang động tác gốc theo loại vũ khí đang cầm; kit khác giữ nguyên</summary>
+        string W(string role)
+        {
+            if (role == null || !Has(P + "空手普通站立")) return role;
+            if (ride) return WR(role);
+            var (stem, atk) = weapon != null && WSET.TryGetValue(weapon, out var v) ? v : ("空手", "空手");
+            string n = role switch
+            {
+                // Thiền trượng (双手类法师) không có "普通站立", chỉ có "站立"
+                "dung" or "noi" => Has(P + stem + "普通站立") ? stem + "普通站立" : stem + "站立", "thu_the" => stem + "战斗站立", "di" => stem + "行走", "chay" or "chay_nhanh" => stem + "奔跑",
+                "chem" or "dam_1" => atk + "攻击00", "dam_2" => atk + "攻击01", "phong" => atk + "暴击", "trung_1" or "trung_2" => stem + "被击", "chet" => "死亡",
+                _ => null,
+            };
+            return n != null && Has(P + n) ? P + n : role;
+        }
 
         /// <summary>
         /// Khung trúng của clip đòn, tính theo phần độ dài clip (ước bằng mắt, chỉnh khi soi trong Editor). Clip có mốc ở đây thì
@@ -218,16 +383,74 @@ namespace LacKiem.Runtime
         public static readonly Dictionary<string, float> HIT_AT = new Dictionary<string, float>
         {
             ["chem"] = 0.42f, ["dam_1"] = 0.36f, ["dam_2"] = 0.4f, ["phong"] = 0.3f,
+            // Clip Mixamo của Võ Tông, mốc đo ở vo-tong.md mục 1.3a (khung trúng trong đoạn cắt)
+            ["vt_quyen_a"] = 0.5f, ["vt_quyen_b"] = 0.5f, ["vt_da_cao"] = 0.47f, ["vt_da_dap"] = 0.62f,
         };
+
+        /// <summary>
+        /// Động tác riêng theo chiêu (Võ Tông, vo-tong.md mục 1.3): trả false khi chiêu không có trong bảng hoặc thiếu clip, khi đó
+        /// rơi về cách chọn chung. Mốc chia đoạn khớp SkillDef.Beats của sim. Sáu chiêu chưa có clip Mixamo dùng clip dự phòng UAL.
+        /// </summary>
+        bool SkillShot(string id, float dur, float ti)
+        {
+            // Đang cưỡi: chỉ dùng động tác chiêu khi cưỡi; không có thì để cách chọn chung lấy đòn đánh trên lưng ngựa
+            if (ride)
+            {
+                var hn = id != null ? JxAniHorse?.Invoke(id) : null;
+                if (hn != null) foreach (var n in hn) if (HR(n))
+                {
+                    // Xung kích: động tác lao tới cho tới mốc tới nơi, rồi động tác đòn theo sau (Bôn Lang Thương: 冲锋1 rồi 杨家奔狼枪)
+                    var fn = JxAniFollow?.Invoke(id);
+                    if (fn != null && ti > 0.05f && ti < dur - 0.05f) foreach (var f in fn) if (HR(f)) { Shot(P + n, ti, true); next = P + f; nextDur = dur - ti; nextImpact = -1; return true; }
+                    return Shot(P + n, dur, true, ti);
+                }
+                return false;
+            }
+            var jn = id != null ? JxAni?.Invoke(id) : null;
+            if (jn != null) foreach (var n in jn) if (Has(P + n)) return Shot(P + n, dur, true, ti);
+            if (id != null && JX.TryGetValue(id, out var jx) && Has(jx)) return Shot(jx, dur, true, ti);
+            switch (id)
+            {
+                case "vt_thatbao":
+                    // Vận công: giữ thế niệm (clip lặp) suốt các nhịp, không phát lại từ đầu mỗi nhịp; dừng vận thì thu thế
+                    if (!Has("niem")) return false;
+                    if (shot == "niem" && shotCast) { shotLeft = dur; } else Shot("niem", dur, true);
+                    tail = true; return true;
+                case "vt_lahanquyen":
+                    // Hai quyền nối nhau, mỗi quyền nửa thời gian; nhịp trúng ở 30% và 70%
+                    if (!Has("vt_quyen_a") || !Has("vt_quyen_b")) return false;
+                    Shot("vt_quyen_a", dur * 0.5f, true, dur * 0.3f); next = "vt_quyen_b"; nextDur = dur * 0.5f; nextImpact = dur * 0.2f; return true;
+                case "vt_voanh":
+                    // Flying Bicycle Kick trọn vòng (chủ dự án chỉ định 21/12/2026): đạp luân phiên hai chân trên không, phát ba vòng liền cho chín nhịp trúng
+                    if (!Has("vt_vo_anh")) return false;
+                    Shot("vt_vo_anh", dur / 3, true); next = "vt_vo_anh"; nextDur = dur / 3; nextImpact = -1;
+                    then = "vt_vo_anh"; thenDur = dur / 3; thenImpact = -1; return true;
+                case "vt_cadiep":
+                    // Một cú đá cao cho cả chiêu, đỉnh cú đá rơi vào nhịp giữa; ba nhịp trúng là ba lần chớp trên cùng cú đá (vo-tong.md mục 1.3a).
+                    // Phát ba lần liền thì nhân vật xoay người ba vòng (chủ dự án 21/12/2026)
+                    if (!Has("vt_da_cao")) return false;
+                    return Shot("vt_da_cao", dur, true, dur * 0.5f);
+                case "vt_vanthu":
+                    // Đá xoay trên không bốn vòng (54 khung) rồi cú đạp mạnh (8 khung), cú đạp trúng ở 95% chiêu
+                    if (!Has("vt_da_xoay") || !Has("vt_da_dap")) return false;
+                    Shot("vt_da_xoay", dur * 54f / 62f, true); next = "vt_da_dap"; nextDur = dur * 8f / 62f; nextImpact = dur * (0.95f - 54f / 62f); return true;
+                case "vt_vida":
+                    return Shot("dam_2", dur, true, ti);
+                case "vt_huenhan":
+                case "vt_lahantran":
+                    if (!Shot("tu_khi", dur, true)) return false; tail = true; return true;
+            }
+            return false;
+        }
         float shotT, shotImpact = -1, rateAfter = 1, nextImpact = -1;
 
         /// <param name="impact">Giây từ đầu clip tới nhịp trúng của sim; âm là không khớp mốc (co giãn đều)</param>
         bool Shot(string role, float dur, bool cast, float impact = -1)
         {
-            if (!Has(role)) return false;
+            if (!Has(W(role))) return false;
             dur = Math.Max(0.1f, dur);
             shot = role; shotCast = cast; shotLeft = dur; shotT = 0; shotImpact = -1;
-            float l = len(role);
+            float l = len(W(role));
             if (impact > 0.02f && impact < dur && HIT_AT.TryGetValue(role, out var h))
             {
                 shotImpact = impact;
@@ -235,12 +458,18 @@ namespace LacKiem.Runtime
                 rateAfter = Clamp((1 - h) * l / Math.Max(0.05f, dur - impact), 0.3f, 4f);
             }
             else shotRate = role == "niem" ? 1 : Clamp(l / dur, 0.5f, 3f); // clip lặp giữ tốc độ thật, tự lặp hết thời gian
+            // Đang cưỡi, động tác chiêu ngắn hơn thời gian ra đòn: phát một lượt ở tốc độ gốc rồi về ngồi yên trên yên. Nhiều động tác cưỡi
+            // của JX2 cho người nhảy vọt khỏi lưng ngựa; kéo giãn theo thời gian ra đòn dài thì người lơ lửng giữa không trung mấy giây
+            if (ride && shotImpact < 0 && role != null && role.StartsWith(P, StringComparison.Ordinal) && l < dur) { shotRate = 1; shotLeft = l; }
             Play(role, shotRate, true);
             return true;
         }
 
         public void Step(in In s, float dt)
         {
+            weapon = s.Weapon;
+            // Vừa lên hoặc xuống ngựa: bỏ động tác đang dở (đòn đi bộ không phát tiếp trên lưng ngựa)
+            if (s.Ride != ride) { ride = s.Ride; if (!s.Casting) shot = next = then = null; }
             Restart = false;
             if (first) { first = false; castSeen = s.CastSerial; hitSeen = s.HitSerial; lootSeen = s.LootSerial; }
             if (s.Dead)
@@ -255,7 +484,8 @@ namespace LacKiem.Runtime
                 castSeen = s.CastSerial; next = then = null; tail = false;
                 float dur = (float)Math.Max(0.15, s.CastDur), ti = (float)(s.ImpactAt > 0 ? s.ImpactAt : StrikeTiming.ImpactAt(s.CastDur));
                 nextImpact = -1;
-                if (s.Attack) Shot(s.Armed && Has("chem") ? "chem" : punch++ % 2 == 0 ? "dam_1" : "dam_2", dur, true, ti);
+                if (SkillShot(s.Skill, dur, ti)) { }
+                else if (s.Attack) Shot(s.Armed && Has("chem") ? "chem" : punch++ % 2 == 0 ? "dam_1" : "dam_2", dur, true, ti);
                 else if (ti >= 1.2f && Has("tu_khi") && Has("niem") && Has("phong"))
                 {
                     // Vận công dài (niệm ấn khoảng 2 giây): vào thế, giữ thế niệm ấn (clip lặp) tới gần mốc phát, phóng đúng mốc, rồi thu
@@ -300,9 +530,16 @@ namespace LacKiem.Runtime
                     if (wasCast && tail && !s.Moving && !s.Casting) Shot("thu_chieu", len("thu_chieu"), false);
                     tail = false;
                 }
-                if (shot != null) { Clip = shot; Rate = shotRate; return; }
+                if (shot != null) { Clip = W(shot); Rate = shotRate; return; }
             }
 
+            if (s.Moving && ride)
+            {
+                float v = Math.Max(s.Speed, 0.3f);
+                if (v < RIDE_WALK_MAX) Play("di", Clamp(v / RIDE_WALK_REF, 0.6f, 1.6f));
+                else Play("chay", Clamp(v / RIDE_REF, 0.6f, 1.8f));
+                return;
+            }
             if (s.Moving)
             {
                 float v = Math.Max(s.Speed, 0.3f);

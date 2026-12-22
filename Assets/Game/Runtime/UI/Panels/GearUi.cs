@@ -40,7 +40,7 @@ namespace LacKiem.Runtime.UI
         {
             if (it == null) return 0;
             double v = k == "atk" ? it.Atk : k == "def" ? it.Def : it.Hp;
-            return Js.Round(v * Items.PlusMul(it.Plus));
+            return Js.Round(v * Items.PlusMul(it));
         }
 
         public static string NameOf(Item it) => Items.ItemName(it) + (it.Plus > 0 ? " +" + Fmt.Num(it.Plus) : "");
@@ -83,7 +83,7 @@ namespace LacKiem.Runtime.UI
         static Button BaseBtn(string text, Action fn, int size)
         {
             var b = new Button(fn) { text = text };
-            b.style.fontSize = size; if (Bold != null) b.style.unityFontDefinition = FontDefinition.FromSDFFont(Bold);
+            b.style.fontSize = size; UseDisp(b);
             Pad(b, 10, 6); b.style.marginLeft = b.style.marginRight = 3; b.style.marginTop = b.style.marginBottom = 2;
             Radius(b, 2); b.style.unityTextAlign = TextAnchor.MiddleCenter; b.style.whiteSpace = WhiteSpace.Normal; b.style.letterSpacing = 0.6f;
             return b;
@@ -127,7 +127,7 @@ namespace LacKiem.Runtime.UI
         {
             var b = new Button(fn) { text = text };
             b.style.fontSize = 13; b.style.color = Theme.Col(on ? Theme.Cur.Ac : Theme.TX3);
-            if (on && Bold != null) b.style.unityFontDefinition = FontDefinition.FromSDFFont(Bold);
+            UseDisp(b);
             b.style.backgroundColor = Color.clear; Pad(b, 8, 4); NoMargin(b); b.style.marginRight = 2;
             b.style.borderLeftWidth = b.style.borderRightWidth = b.style.borderTopWidth = 0;
             b.style.borderBottomWidth = 2; b.style.borderBottomColor = on ? Theme.Col(Theme.Cur.Ac) : Color.clear;
@@ -158,6 +158,31 @@ namespace LacKiem.Runtime.UI
             var im = new Image { image = tex, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             im.style.position = Position.Absolute; im.style.left = im.style.top = im.style.right = im.style.bottom = inset;
             return im;
+        }
+
+        /// <summary>Tỉ lệ đường kính icon chiêu so với cạnh tranh cuộn Yếu Quyết (docs/thiet-ke/giao-dien/diem-va-tui.md mục 5.1)</summary>
+        public const float YQ_ICON = 0.34f;
+
+        /// <summary>
+        /// Tranh một món hàng phủ kín khung cha (cách mép inset); món có GoodsLook.Icon (Yếu Quyết) thì ghép icon chiêu cắt tròn vào
+        /// đúng tâm tranh, đường kính YQ_ICON cạnh tranh. Không có tranh thì trả null.
+        /// </summary>
+        public static VisualElement GoodsArt(string id, bool small, float inset)
+        {
+            var d = ItemLooks.Goods(id); var tex = ItemArt.Goods(id, small) ?? ItemArt.Goods(id, !small); if (d == null || tex == null) return null;
+            var im = Art(tex, inset); var ic = string.IsNullOrEmpty(d.Icon) ? null : IconArt.Skill(d.Icon);
+            if (ic == null) return im;
+            var box = El(); box.style.position = Position.Absolute; box.style.left = box.style.top = box.style.right = box.style.bottom = 0;
+            box.Add(im);
+            var dot = El(); dot.style.position = Position.Absolute; dot.style.backgroundImage = new StyleBackground(ic); dot.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop;
+            dot.style.overflow = Overflow.Hidden;
+            box.Add(dot);
+            box.RegisterCallback<GeometryChangedEvent>(e =>
+            {
+                float w = e.newRect.width, h = e.newRect.height, side = Mathf.Max(0, Mathf.Min(w, h) - inset * 2), s = side * YQ_ICON;
+                dot.style.width = dot.style.height = s; dot.style.left = (w - s) / 2; dot.style.top = (h - s) / 2; Radius(dot, s / 2);
+            });
+            return box;
         }
 
         /// <summary>Quầng tròn màu col sau tranh, chiếm k phần khung</summary>
@@ -198,6 +223,8 @@ namespace LacKiem.Runtime.UI
         {
             var c = g.C; var tone = Theme.Cur; string why = Chars.InactiveWhy(c, it); var look = Items.ItemLook(it);
             string qh = Theme.QHex(it.Q);
+            // Món JX2: icon gốc 36 px, tên, yêu cầu và thuyết minh theo mẫu (Data/Jx2Items)
+            var jx = Jx2Items.Get(it.T);
 
             // Lớp quầng ngoài màu phẩm chất (USS không có box-shadow), trong là khung tối
             var outer = El(); outer.style.width = width; outer.style.flexShrink = 0; Bd(outer, Theme.QCol(it.Q, 0.14f), 3); Radius(outer, 5);
@@ -209,9 +236,15 @@ namespace LacKiem.Runtime.UI
 
             // 1. Tranh lớn
             var tex = ItemArt.Of(it, false);
-            var art = El(); art.style.height = tex != null ? (compact ? width * 0.62f : width * 0.72f) * ArtScale : 54; art.style.marginLeft = art.style.marginRight = -4;
+            var art = El(); art.style.height = tex != null ? (jx != null ? (compact ? 70 : 92) : (compact ? width * 0.62f : width * 0.72f) * ArtScale) : 54; art.style.marginLeft = art.style.marginRight = -4;
             Bg(art, Theme.BG1); art.style.overflow = Overflow.Hidden; Radius(art, 2);
-            if (tex != null) { art.Add(Glow(Theme.QCol(it.Q, 0.30f + tone.Aura * 0.25f), 0.9f)); art.Add(Art(tex, 6)); }
+            if (tex != null && jx != null)
+            {
+                // Icon JX2 nhỏ: phóng gấp đôi ở giữa khung, không kéo giãn cả thẻ
+                art.Add(Glow(Theme.QCol(it.Q, 0.30f + tone.Aura * 0.25f), 0.9f)); art.style.alignItems = Align.Center; art.style.justifyContent = Justify.Center;
+                var ic = El(); ic.style.width = ic.style.height = compact ? 54 : 72; ic.style.backgroundImage = tex; art.Add(ic);
+            }
+            else if (tex != null) { art.Add(Glow(Theme.QCol(it.Q, 0.30f + tone.Aura * 0.25f), 0.9f)); art.Add(Art(tex, 6)); }
             else { var n = Lbl(TypeName(it), 13, Theme.TX4); n.style.unityTextAlign = TextAnchor.MiddleCenter; n.style.flexGrow = 1; art.style.justifyContent = Justify.Center; art.Add(n); }
             if (it.Plus > 0) { var pl = Lbl("+" + Fmt.Num(it.Plus), compact ? 14 : 18, Theme.TX2, true); Abs(pl, null, 4, 8); art.Add(pl); }
             box.Add(art);
@@ -226,7 +259,7 @@ namespace LacKiem.Runtime.UI
             box.Add(plate);
 
             // 3, 4. Loại, chỉ số gốc
-            box.Add(Line("Loại", $"{TypeName(it)} · cấp {Fmt.Num(it.Lvl)}"));
+            box.Add(Line("Loại", jx != null ? $"{TypeName(it)} · cần cấp {Fmt.Num(jx.Lvl)}" : $"{TypeName(it)} · cấp {Fmt.Num(it.Lvl)}"));
             foreach (var (k, n) in BASE)
             {
                 double v = BaseOf(it, k); if (v == 0 && !(hasCmp && BaseOf(cmp, k) != 0)) continue;
@@ -241,9 +274,19 @@ namespace LacKiem.Runtime.UI
                 if (it.Slot == "weapon" && !string.IsNullOrEmpty(it.WeaponType))
                 {
                     bool bad = why == Chars.WHY_WEAPON;
-                    var l = Lbl((bad ? "✕ " : "✓ ") + "Loại vũ khí: " + TypeName(it).ToLowerInvariant(), 13, bad ? Theme.NG : Theme.TX3); l.style.marginTop = 2; box.Add(l);
+                    // Không dùng ký hiệu ✓ ✕: font Oswald không có, hiện thành ô vuông; màu chữ đã phân biệt hợp hay không hợp
+                    var l = Lbl("Loại vũ khí: " + TypeName(it).ToLowerInvariant() + (bad ? " (không hợp phái)" : ""), 13, bad ? Theme.NG : Theme.TX3); l.style.marginTop = 2; box.Add(l);
                 }
                 if (why == Chars.WHY_BROKEN) box.Add(Lbl("✕ Đã hỏng, không có tác dụng. Về thợ rèn sửa.", 13, Theme.NG));
+                // Yêu cầu của mẫu JX2: chưa đạt thì đỏ; đạt thì ghi giới tính, hệ phái nếu mẫu có yêu cầu
+                string ew = jx != null ? Chars.EquipWhy(c, it) : null;
+                if (ew != null) { var l = Lbl("Chưa mặc được: " + ew, 13, Theme.NG); l.style.marginTop = 2; box.Add(l); }
+                else if (jx != null && (jx.Sex != 0 || jx.Branch != null))
+                {
+                    var b = jx.Branch != null ? Skills.BRANCHES.Find(x => x.Id == jx.Branch) : null;
+                    string req = (jx.Sex == 1 ? "nam" : jx.Sex == 2 ? "nữ" : "") + (b != null ? (jx.Sex != 0 ? ", " : "") + Skills.SECTS[b.Sect].Name + " " + b.Name : "");
+                    var l = Lbl("Dành cho " + req, 13, Theme.TX3); l.style.marginTop = 2; box.Add(l);
+                }
             }
             else if (why != null) box.Add(Lbl(why == Chars.WHY_BROKEN ? "✕ Đã hỏng" : "✕ Sai loại vũ khí", 12, Theme.NG));
 
@@ -255,9 +298,10 @@ namespace LacKiem.Runtime.UI
             }
 
             // 9. Lời dẫn
-            if (!compact && look != null && !string.IsNullOrEmpty(look.Desc))
+            string desc = jx != null ? jx.Desc : look?.Desc;
+            if (!compact && !string.IsNullOrEmpty(desc))
             {
-                var lore = Lbl(look.Desc, 12, Theme.LORE); lore.style.unityFontStyleAndWeight = FontStyle.Italic; lore.style.marginTop = 7; box.Add(lore);
+                var lore = Lbl(desc, 12, Theme.LORE); lore.style.marginTop = 7; box.Add(lore);
             }
 
             // 10. Độ bền, giá bán
@@ -446,7 +490,7 @@ namespace LacKiem.Runtime.UI
             // Lời dẫn
             if (!string.IsNullOrEmpty(d.Desc))
             {
-                var lore = Lbl(d.Desc, 12, Theme.LORE); lore.style.unityFontStyleAndWeight = FontStyle.Italic; lore.style.marginTop = 7; box.Add(lore);
+                var lore = Lbl(d.Desc, 12, Theme.LORE); lore.style.marginTop = 7; box.Add(lore);
             }
 
             // Đang có, giá
@@ -485,8 +529,8 @@ namespace LacKiem.Runtime.UI
             b.style.width = size; b.style.height = size; NoMargin(b); b.style.marginRight = 4; b.style.marginBottom = 4; Pad(b, 0, 0);
             b.style.backgroundColor = Theme.Mix(sel ? Theme.BG3 : Theme.BG2, qh, sel ? 0.22f : 0.12f);
             Bd(b, sel ? Theme.Col(Theme.Cur.Ac) : Theme.QCol(q, 0.75f), sel ? 2 : 1); Radius(b, 3);
-            var tex = ItemArt.Goods(id, true);
-            if (tex != null) b.Add(Art(tex, 3));
+            var tex = GoodsArt(id, true, 3);
+            if (tex != null) b.Add(tex);
             else { var l = Lbl(look.Name, 9, qh); l.style.unityTextAlign = TextAnchor.MiddleCenter; Abs(l, 0, 0, 0, 0); b.Add(l); }
             if (locked >= 1) b.Add(Padlock(Mathf.Max(11, size * 0.3f)));
             var cnt = Lbl(Fmt.Num(free + locked), size >= 56 ? 12 : 10, Theme.TX1, true); Abs(cnt, null, null, 3, 1); b.Add(cnt);
@@ -494,15 +538,22 @@ namespace LacKiem.Runtime.UI
         }
 
         /// <summary>
-        /// Món hàng đang có trong hành trang (đọc c.Mats theo Shops.GOODS, gộp số thường và số khóa), một dải ô như dải dược phẩm;
+        /// Món hàng đang có trong hành trang (đọc c.Mats theo Shops.HELD, gộp số thường và số khóa), một dải ô như dải dược phẩm;
         /// click(id) khi chạm một ô, sel là id đang chọn. Không có món nào thì trả null.
         /// </summary>
         public static VisualElement GoodsStrip(Game g, float size, string sel, Action<string> click)
         {
             VisualElement r = null;
-            foreach (var id in Shops.GOODS)
+            foreach (var id in Shops.HELD)
             {
                 if (g.GoodsHave(id, false) < 1 && g.GoodsHave(id, true) < 1) continue;
+                if (r == null) r = Row(true);
+                string k = id;
+                r.Add(GoodsCell(g, id, sel == id, () => click?.Invoke(k), size));
+            }
+            // Túi Yếu Quyết, túi Mật Tịch và món mở ra từ túi (Core/Data/Pouches.cs)
+            foreach (var id in Pouches.Owned(g.C.Mats))
+            {
                 if (r == null) r = Row(true);
                 string k = id;
                 r.Add(GoodsCell(g, id, sel == id, () => click?.Invoke(k), size));
@@ -529,7 +580,7 @@ namespace LacKiem.Runtime.UI
             var tex = ItemArt.Goods(id, false) ?? ItemArt.Goods(id, true);
             var art = El(); art.style.height = tex != null ? width * 0.62f * ArtScale : 54; art.style.marginLeft = art.style.marginRight = -4;
             Bg(art, Theme.BG1); art.style.overflow = Overflow.Hidden; Radius(art, 2);
-            if (tex != null) { art.Add(Glow(Theme.QCol(q, 0.32f + tone.Aura * 0.2f), 0.9f)); art.Add(Art(tex, 6)); }
+            if (tex != null) { art.Add(Glow(Theme.QCol(q, 0.32f + tone.Aura * 0.2f), 0.9f)); art.Add(GoodsArt(id, false, 6)); }
             if (locked >= 1) art.Add(Padlock(16));
             box.Add(art);
 
@@ -543,14 +594,14 @@ namespace LacKiem.Runtime.UI
 
             if (d.Kind != d.Name) box.Add(Line("Loại", d.Kind));
             // Công dụng: món dùng được màu xanh, món chờ hệ thống màu nhạt
-            var use = Lbl(Shops.UseLine(id, false), 13, Shops.Usable(id) || id == "loi_luan_hoi" ? Theme.AFF : Theme.TX3); use.style.marginTop = 2; box.Add(use);
+            var use = Lbl(Shops.UseLine(id, false), 13, Shops.Usable(id) || id == "loi_luan_hoi" || Pouches.IsPouch(id) || Plants.IsSeed(id) ? Theme.AFF : Theme.TX3); use.style.marginTop = 2; box.Add(use);
 
             if (!string.IsNullOrEmpty(d.Desc))
             {
-                var lore = Lbl(d.Desc, 12, Theme.LORE); lore.style.unityFontStyleAndWeight = FontStyle.Italic; lore.style.marginTop = 7; box.Add(lore);
+                var lore = Lbl(d.Desc, 12, Theme.LORE); lore.style.marginTop = 7; box.Add(lore);
             }
 
-            var foot = Lbl($"Đang có {Fmt.Num(free + locked)}, khóa {Fmt.Num(locked)}", 12, free + locked > 0 ? Theme.TX2 : Theme.TX4); foot.style.marginTop = 8;
+            var foot = Lbl(Pouches.Look(id) == null ? $"Đang có {Fmt.Num(free + locked)}, khóa {Fmt.Num(locked)}" : $"Đang có {Fmt.Num(free)}", 12, free + locked > 0 ? Theme.TX2 : Theme.TX4); foot.style.marginTop = 8;
             box.Add(foot);
 
             if (acts != null && acts.Length > 0)
@@ -595,7 +646,7 @@ namespace LacKiem.Runtime.UI
         }
 
         /// <summary>Lời NPC, chữ nghiêng</summary>
-        public static Label Say(string t) { var l = Lbl(t, 14, "#efe6d4"); l.style.unityFontStyleAndWeight = FontStyle.Italic; l.style.marginBottom = 6; return l; }
+        public static Label Say(string t) { var l = Lbl(t, 14, "#efe6d4"); l.style.marginBottom = 6; return l; }
 
         public static Label Dim(string t, int size = 12) { var l = Lbl(t, size, DIM); l.style.marginTop = 4; return l; }
 
@@ -643,7 +694,7 @@ namespace LacKiem.Runtime.UI
         protected void AddMsg()
         {
             bool tok = Themed;
-            if (!string.IsNullOrEmpty(Msg)) { var l = Lbl(Msg, 14, tok ? Theme.NG : GearUi.RED, true); l.style.marginTop = 4; Body.Add(l); }
+            if (!string.IsNullOrEmpty(Msg)) { var l = LblB(Msg, 14, tok ? Theme.NG : GearUi.RED); l.style.marginTop = 4; Body.Add(l); }
             if (!string.IsNullOrEmpty(Note)) { var l = Lbl(Note, 14, tok ? Theme.OK : GearUi.UP); l.style.marginTop = 4; Body.Add(l); }
         }
 

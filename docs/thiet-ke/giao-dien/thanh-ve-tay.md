@@ -2,7 +2,7 @@
 
 Đọc [README.md](README.md) và [hud.md](hud.md) trước. Đây là phần cảnh của việc "UI thành theo mẫu anh vẽ" (20/12/2026); phần HUD và icon ở `hud.md` (PR #10, đã merge).
 
-**Trạng thái:** tranh đã vẽ đủ và khớp vào khuôn ô của atlas hiện tại; chưa nhúng vào game. Agent code sửa pipeline để nạp tranh này thay cho hình vẽ bằng code trong `scripts/thanh-2d.py`.
+**Trạng thái:** đã nhúng vào game ngày 20/12/2026 (mục 7). `scripts/thanh-2d.py` nạp tranh ở `tranh/` theo `khop.json` thay cho hình vẽ bằng code; mảnh nào thiếu tranh thì vẫn vẽ bằng code.
 
 ## 1. Quyết định
 
@@ -56,3 +56,18 @@ Cùng hệ với `TownAtlas.cs`: PPU 64, ô 64×32.
 - Tường thành AI vẽ đoạn ngắn, mặt phải bị kéo khoảng 2,6 lần; cổng thành có tháp ở đầu phải thay vì giữa. Tạm chấp nhận.
 - Chỗ đặt 6 món mới trong 3 thành: agent code đề xuất (gợi ý: hoa đào, đèn đá dọc trục chính và quảng trường; bồn hoa, bồn gỗ trước cửa hàng; bụi, cây tròn ở góc).
 - `nuoc` chưa vẽ lại. Minimap có thể cần đổi màu cho hợp nền mới.
+
+## 7. Đã nhúng vào game (agent code, 20/12/2026)
+
+- **Atlas:** vẫn ba trang `thanh_0`, `thanh_1` (1024 × 1024) và `thanh_2` (1024 × 256), tổng 2,36 triệu điểm ảnh. `TownAtlas.cs` và `Towns2.cs` sinh lại bằng script, không sửa tay.
+- **`Bands`:** số trong `khop.json` không dùng. Script đo lại từ alpha của tranh, vì `TownView` cần đáy dải là điểm đục thấp nhất chứ không phải mép vùng chiếm.
+- **Nền:** chủ dự án chốt 20/12/2026 bỏ hết đường đất, lát đá cả thành. Lạc Hà Trấn (`tran_lat`), ba thành và nền quanh lôi đài (`town`) dùng một tấm `thanh_dalat` cho mọi lớp; `thanh_duong`, `thanh_dat`, `thanh_co` đã nhập nhưng chưa dùng. Chủ dự án muốn gạch vuông, bộ tranh chưa có: cần bên thiết kế vẽ một tấm gạch vuông liền mép. Bản web hạ còn 512. `ve_*` không đổi.
+- **Lạc Hà Trấn** ghép nhà từ cùng atlas nên cũng đổi sang tranh mới. Sáu món mới ở trấn này đặt trong `Town.Deco()` (`Core/Data/Town.cs`).
+- **Chỗ đặt sáu món mới trong ba thành** (chủ dự án duyệt): hoa đào ở bốn góc quảng trường và một phần ba số khe hẹp giữa các dãy nhà; cây tán tròn ở một phần ba số khe; đèn đá quanh quảng trường và xen giữa các cột đèn dọc hai trục chính; bồn hoa bên trái cửa mỗi tiệm có NPC; bồn gỗ bên phải cửa tiệm chưa có vật nhận diện; bụi dọc chân tường thành phía trong. Hoa đào và cây tán tròn chặn ô như cây cũ, bốn món còn lại không chặn. Script tự bỏ chỗ nào vướng vật khác, sát chỗ đứng của NPC hoặc sinh ô cụt.
+
+**Cần bên thiết kế xem lại:**
+
+- Cây thân mảnh kiểu cũ (`cay_a`, `cay_b` của bộ cây 2D, đứng sau nha môn và ở vài khe) lạc kiểu so với tranh mới.
+- Cổng chào `paifang` nhỏ và hơi xiên so với ngự đạo sáu ô.
+- Tường thành và cổng thành: như mục 6 đã ghi (mặt phải kéo dài, tháp lệch).
+- `nuoc` còn là hình vẽ bằng code. Minimap chưa đổi màu.

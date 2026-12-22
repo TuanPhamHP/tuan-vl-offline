@@ -1,0 +1,135 @@
+using System.Linq;
+using Newtonsoft.Json.Linq;
+using LacKiem.Save;
+using LacKiem.Core;
+using LacKiem.Data;
+using LacKiem.Sim;
+using NUnit.Framework;
+
+namespace LacKiem.Tests
+{
+    /// <summary>
+    /// Thế giới JX2 (Jx2Maps, Tools/Jx2Gen/jx2world.py): lưới đọc được, điểm vào và cổng đi tới được, bãi quái nằm trên chỗ trống,
+    /// nhân vật mới xuất phát ở thành JX2, save đứng ở map cũ về thành JX2, Thần hành chỉ tới map JX2, auto luyện công ở map JX2
+    /// </summary>
+    public class Jx2MapTests
+    {
+        static bool Free(MapRt m, double x, double y) => !PathFind.Blocked(m, x, y);
+        [SetUp] public void Jx2() => World.JX2_ONLY = true;
+        [TearDown] public void Legacy() => World.JX2_ONLY = false;
+
+        [Test]
+        public void LuoiDiemVaoVaCong()
+        {
+            Assert.That(Jx2Maps.ALL.Count, Is.GreaterThan(0));
+            foreach (var d in Jx2Maps.ALL.Values)
+            {
+                Assert.That(World.MAP.Has(d.Id), d.Id + " có trong World.MAP");
+                var m = Game.GetMap(d.Id);
+                Assert.That(m.N, Is.EqualTo(d.N)); Assert.That(m.Block.Length, Is.EqualTo(d.N * d.N));
+                Assert.That(Free(m, m.Entry.X, m.Entry.Y), d.Id + ": điểm vào đi được");
+                int free = m.Block.Count(b => b == 0);
+                Assert.That(free, Is.GreaterThan(500), d.Id + ": đủ chỗ đi");
+                if (m.Boss != null) Assert.That(Free(m, m.Boss.X, m.Boss.Y), d.Id + ": chỗ boss đi được");
+                foreach (var o in d.Portals) Assert.That(JsMath.Hypot(m.Entry.X - o.X, m.Entry.Y - o.Y), Is.GreaterThan(o.R), d.Id + ": điểm vào nằm ngoài vùng cổng");
+                foreach (var c in m.Camps) Assert.That(Free(m, c.X, c.Y), d.Id + ": bãi quái trên ô trống");
+                Assert.That(m.Camps.Count, Is.EqualTo(World.MAP[d.Id].Camps.Count), d.Id + ": đặt đủ bãi quái");
+                foreach (var o in d.Portals)
+                {
+                    Assert.That(Free(m, o.X, o.Y), d.Id + ": cổng trên ô trống");
+                    Assert.That(Jx2Maps.Has(o.To), d.Id + ": cổng dẫn tới map có thật");
+                    var to = Game.GetMap(o.To);
+                    Assert.That(Free(to, o.Tx, o.Ty), d.Id + ": chỗ tới của cổng đi được");
+                    // Chỗ tới không nằm trong vùng cổng quay về, không thì vừa sang đã bị đưa ngược lại
+                    foreach (var back in Jx2Maps.ALL[o.To].Portals) Assert.That(JsMath.Hypot(o.Tx - back.X, o.Ty - back.Y), Is.GreaterThan(back.R + 1), d.Id + ": chỗ tới cách cổng về");
+                    Assert.That(PathFind.FindPath(m, m.Entry, new Pt(o.X, o.Y)), Is.Not.Empty, d.Id + ": có đường từ điểm vào tới cổng");
+                }
+            }
+        }
+
+        [Test]
+        public void BuocQuaCongSangMap()
+        {
+            var g = new Game(Chars.NewChar("Thử", new NewLook { Species = "cao" }, LacKiem.Bot.BotConfig.DefaultBot(), Economy.SIM_EPOCH), 3);
+            var o = Jx2Maps.ALL["jx100"].Portals[0];
+            g.Enter("jx100", new Pt(o.X, o.Y));
+            g.Tick(0.05);
+            Assert.That(g.Map.Def.Id, Is.EqualTo(o.To));
+            Assert.That(JsMath.Hypot(g.Player.X - o.Tx, g.Player.Y - o.Ty), Is.LessThan(2));
+            for (int i = 0; i < 40; i++) g.Tick(0.05);
+            Assert.That(g.Map.Def.Id, Is.EqualTo(o.To), "đứng yên ở chỗ tới thì không bị đưa ngược lại");
+        }
+    
+
+        /// <summary>NPC JX2 chỉ đứng trong thành, mỗi NPC một ô, đi tới được từ điểm vào của thành; thành chính đủ các vai chức năng</summary>
+        [Test]
+        public void NpcThanhJx2()
+        {
+            var seen = new System.Collections.Generic.HashSet<(string, int, int)>();
+            foreach (var n in Jx2Maps.NPCS)
+            {
+                Assert.That(World.IsTown(n.Map), n.Id + ": đứng trong thành");
+                Assert.That(seen.Add((n.Map, (int)n.X, (int)n.Y)), n.Id + ": trùng ô với NPC khác");
+                var m = Game.GetMap(n.Map);
+                Assert.That(Free(m, n.X, n.Y), n.Id + ": đứng trên ô đi được");
+                Assert.That(PathFind.FindPath(m, m.Entry, new Pt(n.X, n.Y)), Is.Not.Empty, n.Id + ": đi tới được từ điểm vào");
+            }
+            foreach (var t in Jx2Maps.TOWNS)
+                foreach (var role in new[] { "doctor", "merchant", "smith", "xaphu", "bounty", "sect" })
+                    Assert.That(World.NpcOfRole(t.Id, role), Is.Not.Null, t.Id + " có NPC " + role);
+        }
+
+        /// <summary>Chết ở map ngoài JX2 thì hồi sinh về thành gần nhất (MapDef.Hub) của map đó</summary>
+        [Test]
+        public void HoiSinhVeThanhJx2()
+        {
+            foreach (var d in World.MAPS)
+            {
+                if (!Jx2Maps.Has(d.Id) || d.Town == true || d.Camps.Count == 0) continue;
+                var c = Chars.SimChar("Thử", LacKiem.Bot.BotConfig.DefaultBot(), "tho"); c.Map = d.Id; var g = new Game(c, 3);
+                Assert.That(g.Map.Def.Id, Is.EqualTo(d.Id));
+                g.Player.Hp = 0; g.Player.State = "dead"; g.Revive(false);
+                Assert.That(g.Map.Def.Id, Is.EqualTo(World.HubOf(d.Id)), "hồi sinh từ " + d.Id);
+                Assert.That(g.Town && Jx2Maps.Has(g.Map.Def.Id), d.Id + ": về thành JX2");
+            }
+        }
+
+        [Test]
+        public void XuatPhatVaSaveCu()
+        {
+            var c = Chars.NewChar("Thử", new NewLook { Species = "cao" }, LacKiem.Bot.BotConfig.DefaultBot(), Economy.SIM_EPOCH);
+            Assert.That(c.Map, Is.EqualTo(Jx2Maps.START), "nhân vật mới ở thành JX2");
+            var g = new Game(c, 3);
+            Assert.That(g.Map.Def.Id, Is.EqualTo(Jx2Maps.START)); Assert.That(g.Town);
+            Assert.That(World.NpcOfRole(Jx2Maps.START, "sect"), Is.Not.Null, "thành xuất phát có sứ giả bái sư");
+            foreach (var role in new[] { "doctor", "merchant", "smith", "xaphu", "bounty" })
+                Assert.That(World.NpcOfRole(Jx2Maps.START, role), Is.Not.Null, "thành xuất phát có NPC " + role);
+            // Thần hành chỉ tới map JX2; nhiệm vụ của thế giới cũ không nhận được
+            Assert.That(g.CanTravel("hacphong"), Is.False); Assert.That(g.CanTravel("lacha"), Is.False);
+            Assert.That(g.CanTravel("jx105"), Is.True);
+            Assert.That(g.Available().Count, Is.EqualTo(0), "không còn nhiệm vụ nào nhận được");
+            // Save cũ đứng ở map thế giới cũ: về thành JX2 hợp cấp, ở điểm vào của thành
+            foreach (var (map, lvl) in new[] { ("hacphong", 15.0), ("lacha", 3.0), ("huyetlien", 55.0), ("bienkinh", 30.0) })
+            {
+                var s = JObject.Parse(SaveFile.Serialize(c)); s["map"] = map; s["lvl"] = lvl; s["x"] = 20.5; s["y"] = 20.5;
+                var c2 = SaveFile.Parse(s.ToString(Newtonsoft.Json.Formatting.None), Economy.SIM_EPOCH);
+                var g2 = new Game(c2, 3);
+                Assert.That(Jx2Maps.Has(g2.Map.Def.Id) && g2.Town, map + ": về thành JX2");
+                Assert.That(g2.Map.Def.Id, Is.EqualTo(World.TownFor(lvl)), map + ": thành hợp cấp");
+                Assert.That(Free(g2.Map, g2.Player.X, g2.Player.Y), map + ": đứng ở ô đi được");
+            }
+        }
+
+        [Test]
+        public void AutoLuyenCongOMapJx2()
+        {
+            var c = Chars.SimChar("Thử", LacKiem.Bot.BotConfig.DefaultBot(), "cao"); var g = new Game(c, 5);
+            var bot = new LacKiem.Bot.Bot(g); bot.Start();
+            var seen = new System.Collections.Generic.HashSet<string>();
+            for (int i = 0; i < 20 * 60 * 20; i++) { g.Tick(0.05); bot.Tick(0.05); g.Events.Clear(); seen.Add(g.Map.Def.Id); }
+            foreach (var id in seen) Assert.That(Jx2Maps.Has(id), "auto chỉ đi map JX2: " + id);
+            Assert.That(c.Lvl, Is.GreaterThan(1), "auto lên cấp ở map JX2");
+            Assert.That(seen.Count, Is.GreaterThan(1), "auto rời thành ra bãi");
+        }
+    }
+}

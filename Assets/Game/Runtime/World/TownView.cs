@@ -147,7 +147,7 @@ namespace LacKiem.Runtime
 
         static readonly Dictionary<string, float> HEIGHT = new Dictionary<string, float>
         {
-            ["tuulau"] = 5.6f, ["nhamon"] = 4.4f, ["mieu"] = 5f, ["thap"] = 7.5f, ["cong_x"] = 5.5f, ["cong_y"] = 5.5f, ["tuong_x"] = 2.6f, ["tuong_y"] = 2.6f,
+            ["tuulau"] = 5.6f, ["nhamon"] = 4.4f, ["mieu"] = 5f, ["thap"] = 8.8f, ["cong_x"] = 5.5f, ["cong_y"] = 5.5f, ["tuong_x"] = 2.6f, ["tuong_y"] = 2.6f,
             ["kho"] = 3.2f, ["dinh"] = 3f,
         };
 
@@ -213,7 +213,9 @@ namespace LacKiem.Runtime
             string kind = q.Kind switch
             {
                 "da" => "hac", "tru" => "lu", "den" => "den", "chau" => v == 0 ? "chau_a" : "chau_b", "sap" => v == 0 ? "sap_a" : "sap_b",
-                "xe" => "xe", "bang" => "bang", "ghe" => "ghe", "sankhau" => "dinh", _ => null,
+                "xe" => "xe", "bang" => "bang", "ghe" => "ghe", "sankhau" => "dinh",
+                // vật trang trí của bộ tranh vẽ tay (Town.Deco)
+                "hoadao" => "hoa_dao", "caytron" => "cay_tron", "denda" => "den_da", "bonhoa" => "bon_hoa", "bongo" => "bon_go", "bui" => "bui", _ => null,
             };
             if (kind != null) Prop(kind, q.X, q.Y);
         }

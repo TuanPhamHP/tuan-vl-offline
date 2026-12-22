@@ -173,6 +173,26 @@ namespace LacKiem.Runtime.UI
             s.Add(KV("Phái", Skills.SECTS[c.Sect].Name));
             s.Add(KV("Cấp", Fmt.Num(c.Lvl) + (c.Rebirth > 0 ? $", trùng sinh {Fmt.Num(c.Rebirth)} lần" : "")));
 
+            // Nút thử: lên cấp 60 và đủ danh vọng, lưu thật vào nhân vật (Game.TestBoost)
+            if (g.Testing == null)
+            {
+                s.Add(Head("Thử nhanh"));
+                s.Add(UiB.Note($"Đưa nhân vật lên cấp {Fmt.Num(Game.TEST_LVL)} , cho đủ {Fmt.Num(Points.FAME_ULT)} danh vọng và đưa mọi chiêu của phái hiện tại lên cấp cao nhất, để thử chiêu và lôi đài. Vào phái mới rồi bấm lại thì chiêu của phái đó cũng lên cao nhất. Thay đổi này được lưu, không hoàn lại."));
+                s.Add(Btn($"Cấp {Fmt.Num(Game.TEST_LVL)}, đủ danh vọng, chiêu tối đa", () => { if (g.TestBoost()) { App.Save(); Host.Refresh(); } }, "#2d3a22", 14));
+            }
+            if (g.Testing == null)
+            {
+                // Vào thẳng một phái để thử (Game.TestBoost(phái, nhánh)): khỏi phải cày tới cấp bái sư
+                s.Add(UiB.Note($"Hoặc vào thẳng một phái: nhân vật thành đệ tử phái đó ở cấp {Fmt.Num(Game.TEST_LVL)}, đủ danh vọng, mọi chiêu tối đa, tiềm năng dồn vào chỉ số chính và mặc sẵn một bộ đồ Cực phẩm cùng cấp, vũ khí đúng loại của phái. Đồ đang mặc được cất vào túi nếu còn chỗ. Thay đổi này được lưu."));
+                var jr = Row(); jr.style.flexWrap = Wrap.Wrap;
+                foreach (var id in Skills.JOINABLE)
+                {
+                    var sid = id; var bs = Skills.BranchesOf(sid);
+                    if (bs.Count == 0) { jr.Add(Btn(Skills.SECTS[sid].Name, () => { if (g.TestBoost(sid)) { App.Save(); Host.Refresh(); } }, "#2d3a22", 13)); continue; }
+                    foreach (var b in bs) { var bid = b.Id; jr.Add(Btn($"{Skills.SECTS[sid].Name} {b.Name}", () => { if (g.TestBoost(sid, bid)) { App.Save(); Host.Refresh(); } }, "#2d3a22", 13)); }
+                }
+                s.Add(jr);
+            }
             s.Add(Head("Thử võ công"));
             if (g.Testing == null)
             {
@@ -220,7 +240,7 @@ namespace LacKiem.Runtime.UI
             else
             {
                 var warn = UiB.Card(); Border(warn, UiB.Bad, 0.7f);
-                warn.Add(Lbl($"Xóa {c.Name} (cấp {Fmt.Num(c.Lvl)}, {Skills.SECTS[c.Sect].Name}) và tạo nhân vật mới?", 15, UiB.Bad, true));
+                warn.Add(Lbl($"Xóa {c.Name} (cấp {Fmt.Num(c.Lvl)}, {Skills.SECTS[c.Sect].Name}) và tạo nhân vật mới?", 15, UiB.Bad, true)); UseBold(warn[warn.childCount - 1]);
                 warn.Add(UiB.Note("File lưu cũ được giữ lại một bản dự phòng (đuôi .cu, ghi đè bản dự phòng trước đó), nhưng trong game không có nút khôi phục."));
                 var r3 = Row();
                 r3.Add(Btn("Xóa và tạo mới", () => { armNew = false; Host.Close(); App.NewCharacter(); }, "#7a2418"));

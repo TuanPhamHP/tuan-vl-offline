@@ -222,6 +222,143 @@ namespace LacKiem.Save
         /// <summary>
         /// Bản 12: nhiệm vụ sư môn (nhiem-vu-v2.md mục 6). Save cũ bắt đầu trống: không điểm, không việc đang làm, bộ đếm ngày và chuỗi bằng 0.
         /// </summary>
+        /// <summary>Bản 13: danh vọng, công trạng, phe; điểm sư môn tách tích lũy (pts) và tiêu được (spend, bằng pts vì trước đó chưa có chỗ tiêu)</summary>
+        static void V12to13(JObject c)
+        {
+            c["fame"] = 0.0; c["merit"] = 0.0; c["meritSpend"] = 0.0; c["side"] = "";
+            if (c["sumon"] is JObject s) { var p = s["pts"]; s["spend"] = p != null && (p.Type == JTokenType.Integer || p.Type == JTokenType.Float) ? p.DeepClone() : 0.0; }
+            c["v"] = 13.0;
+        }
+        /// <summary>Bản 14: danh sách cây đang trồng</summary>
+        static void V13to14(JObject c) { c["plants"] = new JArray(); c["v"] = 14.0; }
+        /// <summary>
+        /// Bản 15: Thiếu Lâm chia nhánh (Võ Tông, thieu-lam.md mục 6). Nhân vật Thiếu Lâm chưa có nhánh bỏ bộ chiêu côn cũ (chiêu không
+        /// còn trong bảng chiêu) và nhận lại số điểm võ công đã cộng vào chúng (trừ tầng 1 của đòn thường vốn miễn phí); nhánh để rỗng,
+        /// lần vào game kế tiếp chọn nhánh miễn phí. Phái khác không đổi.
+        /// </summary>
+        static void V14to15(JObject c)
+        {
+            if (KeyOf(c["sect"]) == "thieulam" && c["skills"] is JObject sk)
+            {
+                double back = 0;
+                foreach (var p in new List<JProperty>(sk.Properties()))
+                {
+                    if (Skills.SKILL.Has(p.Name)) continue;
+                    double lv = p.Value != null && (p.Value.Type == JTokenType.Integer || p.Value.Type == JTokenType.Float) ? Num(p.Value) : 0;
+                    if (lv > 0 && !double.IsNaN(lv) && !double.IsInfinity(lv)) back += lv;
+                    sk.Remove(p.Name);
+                }
+                back = Math.Max(0, back - 1); var sp = c["skillPts"]; double cur = sp != null && (sp.Type == JTokenType.Integer || sp.Type == JTokenType.Float) ? Num(sp) : 0;
+                if (back > 0) c["skillPts"] = (double.IsNaN(cur) ? 0 : cur) + back;
+                if (!(c["branch"] is JValue b) || b.Type != JTokenType.String || Skills.Branch("thieulam", (string)b) == null) c["branch"] = "";
+            }
+            c["v"] = 15.0;
+        }
+        /// <summary>
+        /// Bản 16: thú cưỡi (ô thú cưỡi, đang cưỡi hay không). Chỉ thêm trường trống; ngựa thưởng của Dương Gia do Game tự cấp lúc nạp
+        /// (Game.GrantMounts), nên bước này không phụ thuộc phái và ghép được với bước migrate khác cùng bản.
+        /// </summary>
+        static void V15to16(JObject c) { AddMounts(c); c["v"] = 16.0; }
+        /// <summary>Bản 18: rương ở Thủ khố (Data/BoxRules) rỗng, mở sẵn số trang mặc định, chưa gửi tiền</summary>
+        static void V17to18(JObject c) { c["box"] = new JArray(); c["boxPages"] = (double)BoxRules.PAGES0; c["boxMoney"] = 0.0; c["v"] = 18.0; }
+        static void AddMounts(JObject c) { c["mounts"] = new JArray(); c["mount"] = ""; c["riding"] = false; }
+        /// <summary>
+        /// Chiêu làm tay cũ của Võ Tông (vt_*), Đạo Gia (dg_*) sang chiêu sinh từ JX2 cùng tên (bảng LEGACY trong Tools/Jx2Gen/gen_skills.py).
+        /// Long Hổ Thần Công, Thái Hư Chân Khí, Ngũ Hành Kiếm Ý, Huyền Thiên Hộ Thể không có trong JX2 nên bỏ.
+        /// </summary>
+        public static readonly JsMap<string> V17_IDS = new JsMap<string>
+        {
+            ["vt_lahancong"] = "jx33", ["vt_thatbao"] = "jx34", ["vt_lahanquyen"] = "jx35", ["vt_cadiep"] = "jx36", ["vt_huenhan"] = "jx37", ["vt_vida"] = "jx38",
+            ["vt_vanthu"] = "jx39", ["vt_lahantran"] = "jx40", ["vt_daitudi"] = "jx41", ["vt_voanh"] = "jx42", ["vt_longtrao"] = "jx43", ["vt_nhulai"] = "jx44",
+            ["dg_kiemkinh"] = "jx125", ["dg_kiemphap"] = "jx126", ["dg_vonga"] = "jx132", ["dg_thaithanh"] = "jx133", ["dg_trienmong"] = "jx134",
+            ["dg_lacsuong"] = "jx135", ["dg_tichduong"] = "jx136", ["dg_huyenvu"] = "jx137", ["dg_ngukiem"] = "jx138", ["dg_luongnghi"] = "jx139",
+            ["dg_tamthanh"] = "jx140", ["dg_thanmon"] = "jx141", ["dg_dianinh"] = "jx142", ["dg_thienthanh"] = "jx143", ["dg_batquai"] = "jx144",
+            ["dg_chanvu"] = "jx145", ["dg_thaicuc"] = "jx146",
+        };
+        /// <summary>Chiêu kiểu cũ (Nga Mi nm1–6, Đường Môn dm1–6, Ngũ Độc nd1–6): học bằng điểm võ công</summary>
+        static bool OldStyle(string id) => id.Length == 3 && (id.StartsWith("nm") || id.StartsWith("dm") || id.StartsWith("nd")) && id[2] >= '1' && id[2] <= '9';
+        /// <summary>
+        /// Bản 17 (chủ dự án chốt 21/12/2026): mọi nhánh dùng chiêu sinh từ JX2. Chiêu vt_*, dg_* đổi sang id jx tương ứng, giữ cấp đã
+        /// học (kẹp ở cấp tối đa của chiêu JX2); chiêu không còn trong bảng chiêu (bộ kiểu cũ nm, dm, nd, biến thể Mật Tịch đã ẩn, chiêu làm
+        /// tay không có trong JX2) bỏ đi, riêng chiêu kiểu cũ trả lại điểm võ công đã cộng (trừ tầng 1 đòn thường vốn miễn phí). Nhánh
+        /// Võ Tông, Đạo Gia giữ id nên đòn thường của nhánh được thêm cấp 1; nhân vật Nga Mi, Đường Môn, Ngũ Độc chưa có nhánh chọn nhánh
+        /// miễn phí ở lần vào game sau như cũ. Phím tắt, bộ chiêu, bật tắt chiêu của auto và Yếu Quyết trong túi đổi id cùng.
+        /// </summary>
+        static void V16to17(JObject c)
+        {
+            string Map(string id) => id == null ? null : V17_IDS.TryGet(id, out var n) ? n : id;
+            bool Known(string id) => !string.IsNullOrEmpty(id) && Skills.SKILL.Has(id);
+            if (c["skills"] is JObject sk)
+            {
+                double back = 0; var outSk = new JObject();
+                foreach (var p in sk.Properties())
+                {
+                    double lv = p.Value != null && (p.Value.Type == JTokenType.Integer || p.Value.Type == JTokenType.Float) ? Num(p.Value) : 0;
+                    if (double.IsNaN(lv) || double.IsInfinity(lv) || lv < 0) lv = 0;
+                    string id = Map(p.Name);
+                    if (!Known(id)) { if (OldStyle(p.Name)) back += lv; continue; }
+                    var sd = Skills.SKILL[id]; if (sd.Max.HasValue) lv = Math.Min(lv, sd.Max.Value);
+                    double cur = outSk[id] != null ? Num(outSk[id]) : 0; outSk[id] = Math.Max(cur, lv);
+                }
+                back = Math.Max(0, back - 1);
+                if (back > 0) { var sp = c["skillPts"]; double cur = sp != null && (sp.Type == JTokenType.Integer || sp.Type == JTokenType.Float) ? Num(sp) : 0; c["skillPts"] = (double.IsNaN(cur) ? 0 : cur) + back; }
+                string sect = KeyOf(c["sect"]), br = c["branch"] is JValue bv && bv.Type == JTokenType.String ? (string)bv : "";
+                if (!string.IsNullOrEmpty(br) && Skills.SECTS[sect] != null && Skills.Branch(sect, br) != null)
+                {
+                    var basic = Skills.Basic(sect, br); if (basic != null && !(outSk[basic.Id] != null && Num(outSk[basic.Id]) > 0)) outSk[basic.Id] = 1.0;
+                }
+                c["skills"] = outSk;
+            }
+            // Ô chuột, phím tắt, bộ chiêu trên màn hình: đổi id, chiêu đã bỏ thành ô trống
+            string Slot(JToken t) { string id = t != null && t.Type == JTokenType.String ? Map((string)t) : ""; return Known(id) ? id : ""; }
+            if (c["hotbar"] is JObject hb)
+            {
+                if (hb["l"] != null) hb["l"] = Slot(hb["l"]);
+                if (hb["r"] != null) hb["r"] = Slot(hb["r"]);
+                if (hb["keys"] is JObject keys)
+                    foreach (var p in new List<JProperty>(keys.Properties()))
+                    {
+                        if (!(p.Value is JObject k)) continue; string id = Slot(k["s"]);
+                        if (id == "") keys.Remove(p.Name); else k["s"] = id;
+                    }
+                if (hb["sets"] is JArray sets)
+                    foreach (var set in sets) if (set is JArray row) for (int i = 0; i < row.Count; i++) row[i] = Slot(row[i]);
+            }
+            // Bật tắt chiêu của auto
+            if (c["bot"] is JObject bot && bot["skills"] is JObject bs)
+            {
+                var ns = new JObject(); foreach (var p in bs.Properties()) { string id = Map(p.Name); if (Known(id)) ns[id] = p.Value.DeepClone(); }
+                bot["skills"] = ns;
+            }
+            // Yếu Quyết trong túi (c.Mats, id yq_<chiêu>_<phẩm>): đổi id chiêu, cộng dồn nếu trùng
+            if (c["mats"] is JObject mats)
+                foreach (var p in new List<JProperty>(mats.Properties()))
+                {
+                    string k = p.Name; if (!k.StartsWith("yq_", StringComparison.Ordinal) || k.Length < 6 || k[k.Length - 2] != '_') continue;
+                    string old = k.Substring(3, k.Length - 5);
+                    if (!V17_IDS.TryGet(old, out var nid)) { if (old.StartsWith("dg_", StringComparison.Ordinal) || old.StartsWith("vt_", StringComparison.Ordinal)) mats.Remove(k); continue; }
+                    string nk = "yq_" + nid + k.Substring(k.Length - 2);
+                    double n = p.Value != null && (p.Value.Type == JTokenType.Integer || p.Value.Type == JTokenType.Float) ? Num(p.Value) : 0;
+                    mats.Remove(k); if (n > 0) mats[nk] = (mats[nk] != null ? Num(mats[nk]) : 0) + n;
+                }
+            c["v"] = 17.0;
+        }
+        /// <summary>
+        /// Sửa trường thú cưỡi dị dạng mỗi lần nạp: thiếu thì thêm trống; danh sách không phải mảng thì rỗng, bỏ phần tử không phải chuỗi,
+        /// id lạ và id trùng; ngựa ở ô không có trong danh sách thì ô trống; đang cưỡi mà ô trống hoặc không phải bool thì thôi cưỡi.
+        /// </summary>
+        static void FixMounts(JObject c)
+        {
+            var keep = new JArray(); var seen = new HashSet<string>();
+            if (c["mounts"] is JArray a)
+                foreach (var t in a)
+                    if (t != null && t.Type == JTokenType.String && Mounts.Get(t.Value<string>()) != null && seen.Add(t.Value<string>())) keep.Add(t.Value<string>());
+            c["mounts"] = keep;
+            var m = c["mount"]; string id = m != null && m.Type == JTokenType.String ? m.Value<string>() : "";
+            if (!seen.Contains(id)) id = "";
+            c["mount"] = id;
+            var r = c["riding"]; c["riding"] = id != "" && r != null && r.Type == JTokenType.Boolean && r.Value<bool>();
+        }
         static void V11to12(JObject c) { c["sumon"] = Json.ParseTree(Json.Stringify(Chars.NewSumon())); c["v"] = 12.0; }
         /// <summary>
         /// Sửa `sumon` cho đúng hình dạng trước khi đổi sang kiểu: thiếu hoặc sai kiểu ở đâu thì chỗ đó về giá trị trống, số âm hay NaN về 0.
@@ -234,7 +371,7 @@ namespace LacKiem.Save
             string str(JToken t) => t != null && t.Type == JTokenType.String ? t.Value<string>() : "";
             if (o != null)
             {
-                foreach (var k in new[] { "pts", "day", "today", "streak", "rounds", "done" }) d[k] = num(o[k]);
+                foreach (var k in new[] { "pts", "spend", "day", "today", "streak", "rounds", "done" }) d[k] = num(o[k]);
                 if (o["task"] is JObject t)
                 {
                     var dt = (JObject)d["task"];
@@ -354,6 +491,12 @@ namespace LacKiem.Save
                 if (Num(c["v"]) < 10) V9to10(c);
                 if (Num(c["v"]) < 11) V10to11(c);
                 if (Num(c["v"]) < 12) V11to12(c);
+                if (Num(c["v"]) < 13) V12to13(c);
+                if (Num(c["v"]) < 14) V13to14(c);
+                if (Num(c["v"]) < 15) V14to15(c);
+                if (Num(c["v"]) < 16) V15to16(c);
+                if (Num(c["v"]) < 17) V16to17(c);
+                if (Num(c["v"]) < 18) V17to18(c);
                 // Bù trường thiếu cho save đang ở bản mới nhất nhưng thiếu dữ liệu
                 var bot = (JObject)Json.ParseTree(Json.Stringify(BotConfig.DefaultBot()));
                 if (c["bot"] is JObject ob) foreach (var p in ob.Properties()) bot[p.Name] = p.Value.DeepClone();
@@ -362,9 +505,30 @@ namespace LacKiem.Save
                 if (Nullish(c["daily"])) c["daily"] = new JObject { ["day"] = 0.0, ["deaths"] = 0.0 };
                 if (Nullish(c["epoch"])) c["epoch"] = nowMs;
                 FixSumon(c);
+                FixMounts(c);
+                // Cây: không phải mảng thì rỗng; bỏ phần tử dị dạng (thiếu loại cây, loại lạ, số không hợp lệ)
+                {
+                    var keep = new JArray();
+                    if (c["plants"] is JArray pa)
+                        foreach (var t in pa)
+                        {
+                            if (!(t is JObject o) || o["kind"] == null || o["kind"].Type != JTokenType.String || Plants.Of(o["kind"].Value<string>()) == null || o["map"] == null || o["map"].Type != JTokenType.String) continue;
+                            bool ok = true; foreach (var k in new[] { "x", "y", "at", "roll", "done" }) { var v = o[k]; if (v == null || (v.Type != JTokenType.Integer && v.Type != JTokenType.Float) || double.IsNaN(v.Value<double>()) || double.IsInfinity(v.Value<double>())) ok = false; }
+                            if (ok) keep.Add(o);
+                        }
+                    c["plants"] = keep;
+                }
+                // Điểm: số dị dạng hoặc âm về 0, điểm tiêu được không vượt điểm tích lũy, phe lạ về chưa chọn
+                foreach (var k in new[] { "fame", "merit", "meritSpend" }) { var t = c[k]; double v = t != null && (t.Type == JTokenType.Integer || t.Type == JTokenType.Float) ? t.Value<double>() : 0; c[k] = double.IsNaN(v) || double.IsInfinity(v) || v < 0 ? 0 : v; }
+                if (c["meritSpend"].Value<double>() > c["merit"].Value<double>()) c["meritSpend"] = c["merit"].Value<double>();
+                if (c["sumon"] is JObject sm && sm["spend"].Value<double>() > sm["pts"].Value<double>()) sm["spend"] = sm["pts"].Value<double>();
+                { var t = c["side"]; string sd = t != null && t.Type == JTokenType.String ? t.Value<string>() : ""; c["side"] = sd == Points.SIDE_TONG || sd == Points.SIDE_LIEU ? sd : ""; }
                 // Riêng bản C#: Char có kiểu, nên equip không phải object, bag không phải mảng (bản web giữ nguyên dữ liệu dị dạng) thành rỗng
                 if (!(c["equip"] is JObject)) c["equip"] = new JObject();
                 if (!(c["bag"] is JArray)) c["bag"] = new JArray();
+                if (!(c["box"] is JArray)) c["box"] = new JArray();
+                { var t = c["boxPages"]; double v = t != null && (t.Type == JTokenType.Integer || t.Type == JTokenType.Float) ? t.Value<double>() : BoxRules.PAGES0; c["boxPages"] = double.IsNaN(v) ? BoxRules.PAGES0 : Math.Max(BoxRules.PAGES0, Math.Min(BoxRules.PAGES_MAX, Math.Floor(v))); }
+                { var t = c["boxMoney"]; double v = t != null && (t.Type == JTokenType.Integer || t.Type == JTokenType.Float) ? t.Value<double>() : 0; c["boxMoney"] = double.IsNaN(v) || double.IsInfinity(v) || v < 0 ? 0 : v; }
                 return Json.FromTree<Char>(c);
             }
             catch { return null; }

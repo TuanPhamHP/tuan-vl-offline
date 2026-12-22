@@ -192,6 +192,24 @@ namespace LacKiem.Runtime.UI
             var hk = lv > 0 ? g.KeyFor(s.Id) : null; if (hk != null) scroll.Add(UiB.Note($"Phím tắt {hk}", 12, "#ffd75a"));
             if (nw && !string.IsNullOrEmpty(s.Yq)) scroll.Add(UiB.Note($"Yếu Quyết: {s.Yq.Replace('\u2212', '-')}. Có tác dụng khi có Mật Tịch.", 12, UiB.Dim));
 
+            // Dòng "Yêu cầu" (docs/thiet-ke/giao-dien/diem-va-tui.md mục 7.2): hai ô ghép Cấp | D.Vọng, vế đạt màu xanh, chưa đạt màu đỏ,
+            // không ghi số còn thiếu; chiêu không đòi danh vọng chỉ hiện vế Cấp
+            if (lv < max)
+            {
+                double fame = Points.FameNeed(s);
+                var rq = Row(); rq.style.marginTop = 8; rq.style.alignItems = Align.Center;
+                var rl = Lbl("Yêu cầu", 12, UiB.Dim); rl.style.marginRight = 8; rq.Add(rl);
+                VisualElement Cell(string t, bool ok, bool first)
+                {
+                    var l = Lbl(t, 13, ok ? Theme.OK : Theme.NG, true); l.style.paddingLeft = l.style.paddingRight = 8; l.style.paddingTop = l.style.paddingBottom = 2;
+                    l.style.backgroundColor = C("#0b1519", 0.9f); Border(l, "#3a4a52", 0.9f, 1); if (!first) l.style.borderLeftWidth = 0;
+                    return l;
+                }
+                rq.Add(Cell($"Cấp {Fmt.Num(need)}", c.Lvl >= need, true));
+                if (fame > 0) rq.Add(Cell($"D.Vọng {Fmt.Num(fame)}", g.FameOk(s), false));
+                scroll.Add(rq);
+            }
+
             var acts = Row(true); acts.style.marginTop = 10; acts.style.alignItems = Align.Center;
             if (lv >= max) acts.Add(Lbl("Đã luyện tới cấp cao nhất  ", 14, UiB.Gold, true));
             else if (nw)
@@ -199,13 +217,19 @@ namespace LacKiem.Runtime.UI
                 var why = g.LearnWhy(s.Id); var k = g.LearnCost(s.Id); bool ok = why == null;
                 acts.Add(UiB.On(Btn(lv > 0 ? "Lên cấp" : "Học", () => { if (g.Learn(s.Id)) { sig = -1; Host.Refresh(); } }, ok ? "#5a3a18" : "#3a2a1a"), ok));
                 if (why == "lvl") acts.Add(UiB.Note($"  Cần cấp {Fmt.Num(need)}  ", 12, UiB.Bad));
+                else if (why == "req" && s.Req != null)
+                {
+                    // Chiêu phải học trước theo sư phụ JX2: "Cần Thất Bảo Chiếu Pháp cấp 2" (nhiều chiêu thì nối bằng "và" hoặc "hoặc")
+                    var parts = new List<string>(); foreach (var kv in s.Req) { var r = Skills.SKILL[kv.Key]; if (r != null) parts.Add($"{r.Name} cấp {Fmt.Num(kv.Value)}"); }
+                    acts.Add(UiB.Note($"  Cần {string.Join(s.ReqAny ? " hoặc " : " và ", parts)}  ", 12, UiB.Bad));
+                }
                 else if (lv > 0) acts.Add(UiB.Note($"  {Fmt.Num(k.Xp)} kinh nghiệm, {Fmt.Money(k.Money)}  ", 12, ok ? "#d8cfbe" : UiB.Bad));
             }
             else
             {
                 bool ok = g.CanLearn(s.Id);
                 acts.Add(UiB.On(Btn(lv > 0 ? "Lên tầng" : "Học", () => { if (g.Learn(s.Id)) { sig = -1; Host.Refresh(); } }, ok ? "#5a3a18" : "#3a2a1a"), ok));
-                if (!ok) acts.Add(UiB.Note(c.Lvl < need ? $"  Cần cấp {Fmt.Num(need)}  " : "  Hết điểm võ công  ", 12, UiB.Bad));
+                if (!ok && (c.Lvl < need || g.FameOk(s))) acts.Add(UiB.Note(c.Lvl < need ? $"  Cần cấp {Fmt.Num(need)}  " : "  Hết điểm võ công  ", 12, UiB.Bad));
             }
             // Chiêu chủ động đã học: dùng thử ngay, hoặc đặt vào ô chuột trái, phải của cụm chiêu
             if (lv > 0 && s.Kind != "passive")

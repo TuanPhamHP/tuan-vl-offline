@@ -49,17 +49,28 @@ namespace LacKiem.Runtime
         static Layer L(string tex, float size, string tint = null, float normal = 1, float warp = 0.5f) =>
             new Layer { Tex = "ve_" + tex, Size = size, Tint = tint != null ? Iso.Hex(tint) : Color.white, Normal = normal, Warp = warp };
 
+        /// <summary>Lớp nền của thành vẽ tay: tranh "thanh_<tên>" (docs/thiet-ke/giao-dien/thanh-ve-tay.md), không uốn UV để mạch đá lát thẳng</summary>
+        static Layer LT(string tex, float size, string tint = null) =>
+            new Layer { Tex = "thanh_" + tex, Size = size, Tint = tint != null ? Iso.Hex(tint) : Color.white, Normal = 1, Warp = 0 };
+
         /// <summary>Kind của prop tính là đá (lớp đá dưới chân); kind khác (cây, bụi) tính là gốc cây (lớp phụ)</summary>
         public static readonly HashSet<string> STONY = new HashSet<string> { "rock", "icerock", "grave" };
 
         /// <summary>Kiểu map → chất liệu. Kiểu không có trong bảng dùng "bamboo".</summary>
         public static readonly Dictionary<string, Theme> THEMES = new Dictionary<string, Theme>
         {
-            // Lạc Hà Trấn: sân đất nện, đường lát đá tấm, dải đá cuội quanh nhà, mảng rêu
+            // Ba thành và nền quanh lôi đài (chủ dự án 20/12/2026: bỏ hết đường đất, lát đá cả thành như Lạc Hà Trấn): mọi lớp cùng
+            // một tấm đá lát thanh_dalat của bộ nền vẽ tay. Bộ ve_* của map ngoài không đổi.
             ["town"] = new Theme
             {
-                Base = L("duong", 4.5f, "#e8e0d4", 0.8f), Road = L("dalat", 3f, null, 1.2f, 0.08f),
-                Stone = L("dacuoi", 3f, null, 1f, 0.1f), Extra = L("reu", 4f, "#c8d0b8"),
+                Base = LT("dalat", 6f), Road = LT("dalat", 6f), Stone = LT("dalat", 6f), Extra = LT("dalat", 6f),
+                RoadIn = 0.3f, RoadOut = 0.7f, Apron = 1.5f, StoneAt = 0.8f, ExtraAt = 0.66f, Patch = 6,
+            },
+            // Lạc Hà Trấn (MapDef.Skin = "tran_lat", chủ dự án 20/12/2026: bỏ hết đường đất, lát đá cả trấn): mọi lớp cùng một tấm đá
+            // lát, nên không còn dải đất quanh nhà hay mảng cỏ. Bộ tranh chưa có tấm gạch vuông, tạm dùng đá lát chữ nhật thanh_dalat.
+            ["tran_lat"] = new Theme
+            {
+                Base = LT("dalat", 6f), Road = LT("dalat", 6f), Stone = LT("dalat", 6f), Extra = LT("dalat", 6f),
                 RoadIn = 0.3f, RoadOut = 0.7f, Apron = 1.5f, StoneAt = 0.8f, ExtraAt = 0.66f, Patch = 6,
             },
             // Thanh Trúc Lâm: cỏ xanh, đường đất, sỏi, mảng đất rêu lá rụng

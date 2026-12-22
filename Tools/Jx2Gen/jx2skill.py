@@ -1,0 +1,622 @@
+# Đọc chiêu JX2 (jx2-assets/catalog/rules/skills/<route>.json) thành mô hình gọn: loại chiêu, nhịp gây sát thương, vùng theo nhịp,
+# trạng thái kèm theo, tầm, bán kính, thời gian ra đòn. gen_skills.py dùng mô hình này để sinh SkillsJx2.cs, ra_soat.py dùng để lập
+# bảng rà soát. Chỉ đọc JSON như dữ liệu.
+#
+# Đọc thẳng từ dữ liệu ([C], chieu.md, luat.md): 18 khung mỗi giây; NextSkillID và độ trễ skill_nextskill_wait_time (hoặc cột
+# NextSkillWaitTime); FollowingSkillID (đòn khi xung kích tới nơi); MissleWaitTime; skill_missle_num; LifeTime, Speed, CollidRange,
+# DamageRange của đạn; missle_damage_interval; chiêu con khi đạn tan, va chạm (missle_vanish_skill_id, missle_collide_skill_id); chiêu
+# con của thú nuôi (imme_ask_pet_to_use_skill) và của trạng thái lan tỏa (state_diffuse_skill_effect, giá trị = id << 16 | cấp);
+# skill_effect_persist_time (giây: mô tả client "choáng [=skill_effect_persist_time] giây" khớp số); xác suất probability_factor_x.
+# Suy đoán ([Đ], kiểm bằng mô tả client và độ dài động tác):
+#  - độ trễ của chiêu con tính từ lúc chiêu cha bắt đầu (Giáng Long: 17 chưởng ở khung 3..67, rồng ở khung 72, BurstTime 90;
+#    Khu Xà cấp 7: nhát 2, 6, rồi thức 2 ở khung 15, BurstTime 21, động tác 1,2 giây);
+#  - MissleGenerateData là số khung giữa hai viên khi sinh lần lượt (Đả Cẩu Bổng Pháp: 4 nhát ở khung 4, 9, 14, 19, thức 2 ở 26
+#    trong động tác 33 khung);
+#  - đơn vị CollidRange/DamageRange là 16 điểm bản đồ (7 ≈ một đòn cận chiến 96 điểm), một ô của game là 60 điểm bản đồ;
+#  - đạn đứng yên sống lâu hơn hai lần missle_damage_interval là vùng gây sát thương theo nhịp;
+#  - hình thế sinh đạn MisslesForm: 1 thẳng hàng (mọi viên trúng mục tiêu), 2 quạt (sinh lần lượt cách nhau từ 2 khung thì như bắn
+#    liên tiếp, sinh cùng lúc thì mỗi mục tiêu ăn một viên), 3 vòng tròn (mỗi mục tiêu một viên), 0 tường và 4 ngẫu nhiên (sinh
+#    lần lượt thì mỗi viên một nhịp, sinh cùng lúc thì một phần ba số viên trúng một mục tiêu).
+import json, os, re, math
+
+FPS = 18.0
+UNIT = 60.0          # điểm bản đồ JX2 cho một ô của game (96 là tầm tay không, ra 1,6 ô)
+CELL = 16.0          # [Đ] điểm bản đồ cho một đơn vị CollidRange/DamageRange
+MAX_BEATS = 12       # số nhịp tối đa của một lần ra đòn (nhiều hơn thì gộp nhịp kề nhau, giữ tổng hệ số)
+CHANNEL = 70         # [quy đổi] dòng nhịp dài hơn chừng này khung (khoảng 4 giây) thì thành vùng theo nhịp, không khóa người chơi cả đoạn
+ZONE_MIN_LIFE = 2    # đạn đứng yên sống ít nhất chừng này lần missle_damage_interval thì là vùng
+# Hệ số sát thương: X% × KX + Z × KZ. KX = 1,5 (21/12/2026, cùng lúc cộng đủ từng nhát): đòn thường JX2 (100% mỗi 17 khung) quy ra
+# đúng sát thương mỗi giây của đòn thường trong lõi (0,95 ÷ ATK_SPEED mỗi 1,5 giây), nên chiêu X% mạnh bằng X% đòn thường như JX2;
+# quy đổi cũ 0,5 làm hầu hết chiêu yếu hơn đòn thường. Z (sát thương cố định) nhân cùng tỉ lệ
+KX, KZ = 1.5, 3 / 800.0
+
+CC_STUN = ('state_vertigo', 'state_sleep', 'state_confusion', 'state_paralysis', 'state_delude', 'state_lock')
+DOT = ('state_poison_damage', 'state_lost_life_per18', 'state_lost_life_per18_monster', 'state_bleeding', 'state_gu_poison_damage',
+       'state_blood_extract', 'state_damage_life_when_doskill', 'state_lost_p_life_per18', 'state_move_damage_life_per18')
+BAD = CC_STUN + DOT + ('state_fetter', 'state_slow', 'state_slow_attack', 'state_attack_speed_dec', 'state_burst_dec_rate',
+                       'state_p_attack_percent_dec', 'state_m_attack_percent_dec', 'state_physical_parmor_per_dec',
+                       'state_magic_parmor_per_dec', 'state_physical_parmor_per_dec_no_ignore', 'state_magic_parmor_per_dec_no_ignore',
+                       'state_physical_parmor_poi_dec', 'state_magic_parmor_poi_dec', 'state_dodge_percent_adjust',
+                       'state_change_defend_series', 'state_block_qinggong', 'state_block_type',
+                       'state_damage_mana_max', 'state_armor_dec', 'state_physical_def_point_dec', 'state_neili_defence_point_dec',
+                       'state_block_left_skill', 'state_random_curse', 'state_attack_rate_point_reduce', 'state_attack_rate_percent_reduce',
+                       'state_damage_life_max', 'state_observe_dec')
+# Loại chiêu JX2 không có cơ chế tương ứng trong game (chế tạo, cầm khúc tắt, dịch chuyển, gu nuôi, thú nuôi, đổi cách dùng...)
+UTIL_TYPES = (9, 11, 12, 13, 14, 18, 19, 24, 25, 26, 31)
+
+
+def link(x, pts):
+    """Link() của skillfunctions.lua (đường thẳng giữa hai mốc, ngoại suy ở hai đầu); pts: [[cấp, giá trị], …]"""
+    n = len(pts)
+    if n == 0: return None
+    if n == 1: return pts[0][1]
+    def f(a, b):
+        x1, y1, x2, y2 = a[0], a[1], b[0], b[1]
+        return y2 if y1 == y2 else (y2 - y1) * (x - x1) / (x2 - x1) + y1
+    if x < pts[0][0]: return f(pts[0], pts[1])
+    if x > pts[-1][0]: return f(pts[-2], pts[-1])
+    for i in range(1, n):
+        if pts[i - 1][0] <= x <= pts[i][0]: return f(pts[i - 1], pts[i])
+    return pts[-1][1]
+
+
+class Db:
+    def __init__(self, src):
+        self.all = {}; self.route = {}
+        for fn in os.listdir(src):
+            m = re.match(r'(\d+)\.json$', fn)
+            if not m: continue
+            d = json.load(open(os.path.join(src, fn), encoding='utf-8'))
+            self.route[int(m.group(1))] = d
+            for s in d['skills']: self.all[s['id']] = s
+
+    def get(self, i):
+        try: return self.all.get(int(i))
+        except (TypeError, ValueError): return None
+
+
+def attr(s, g, a, lv):
+    for e in (s.get('level_data') or {}).get(g, []) or []:
+        if e.get('attr') == a and e.get('points'): return link(lv, e['points'])
+    return None
+
+
+def default(s, a):
+    for i in range(1, 5):
+        if s.get('DefaultAttrib%d' % i) == a: return s.get('DefaultValue%d' % i)
+    return None
+
+
+def magics(s, g):
+    return (s.get('level_data') or {}).get(g, []) or []
+
+
+def mv(e, k, lv):
+    p = e.get(k)
+    return link(lv, p) if p else None
+
+
+def has_magic(s, names, groups=('damage', 'state', 'imme')):
+    return any(e.get('magic') in names for g in groups for e in magics(s, g))
+
+
+def missile(s, lv):
+    """Thuộc tính đạn của một chiêu ở cấp lv (bảng missles.txt cộng ghi đè theo cấp trong script)"""
+    m = s.get('missle') or {}
+    if not m and not s.get('MissleID'): return None
+    g = lambda a: attr(s, 'missle', a, lv)
+    return {
+        'id': m.get('ID'), 'name': m.get('Name'),
+        'n': int(g('skill_missle_num') or s.get('MissleNum') or 1),
+        'form': s.get('MisslesForm'), 'order': s.get('MissleGenerateOrder'), 'gd': s.get('MissleGenerateData') or 0,
+        'wait': s.get('MissleWaitTime') or 0,
+        'life': g('missle_life_time') or m.get('LifeTime') or 2, 'speed': g('missle_speed') or m.get('Speed') or 0,
+        'mk': m.get('MoveKind'), 'type': m.get('Type'),
+        'coll': g('missle_collide_range_w') or m.get('CollidRangeW') or 0,
+        'dmgw': g('missle_damage_range_w') or g('missle_dammge_range_w') or m.get('DamageRangeW') or m.get('CollidRangeW') or 0,
+        'int': g('missle_damage_interval'), 'vanish': g('missle_vanish_after_collide'), 'dn': g('missle_damage_num'),
+        'vanish_skill': g('missle_vanish_skill_id'), 'collide_skill': g('missle_collide_skill_id'),
+        'p1': m.get('Param1'), 'param2': g('missle_param2'),
+    }
+
+
+def dmg_coef(s, lv):
+    """Hệ số sát thương thô của một nhát ở cấp lv; None nếu chiêu không gây sát thương. damage_life_monster (sát thương cộng thêm lên
+    NPC của chiêu sát khí) góp phần Z khi damage_life không có Z, như quy đổi cũ"""
+    x = z = f = st = None; hit = False
+    for e in magics(s, 'damage'):
+        m = e.get('magic')
+        ss = sum(mv(e, 'damage_factor_' + k, lv) or 0 for k in 'abcde')
+        # damage_reserved là sát thương khi chiêu tấn công ghi hệ số theo chỉ số (Huyền Võ Kiếm Trận: "mỗi kiếm khí gây sát thương
+        # [=damage_0]"); chỉ có Z thì là tham số khác (tốc xung kích Dương Gia, độ bền lưới, cơ quan)
+        if m not in ('damage_life', 'damage_life_monster') and not (m == 'damage_reserved' and ss and s.get('Type') == 1): continue
+        xx = mv(e, 'damage_factor_x', lv); zz = mv(e, 'damage_factor_z', lv); ff = mv(e, 'damage_factor_f', lv)
+        if not (xx or zz or ff or ss): continue
+        hit = True
+        x = x if x is not None else xx
+        z = z if z else zz
+        f = f if f is not None else ff
+        st = st if st else (ss or None)
+    pct = None
+    for e in magics(s, 'imme'):
+        if e.get('magic') == 'imme_life_percent_damage': pct = mv(e, 'damage_factor_z', lv); hit = True
+    if not hit: return None
+    c = (x or 0) / 100 * KX + (z or 0) * KZ
+    if c <= 0 and f: c = f / 100 * KX       # chỉ có hệ số theo sát thương vũ khí (F): coi như phần trăm đòn thường
+    if c <= 0 and st: c = st / 100 * KX     # chỉ có hệ số theo chỉ số (A..E): coi như phần trăm đòn thường
+    if c <= 0 and pct: c = 1.0              # chỉ có % sinh lực tối đa (đánh người chơi): tạm 1
+    return c
+
+
+def persist(s, lv):
+    return attr(s, 'base', 'skill_effect_persist_time', lv)
+
+
+def code_skill(v):
+    """Giá trị trạng thái mã hóa id chiêu ở 16 bit cao (id << 16 | cấp)"""
+    try: v = int(v)
+    except (TypeError, ValueError): return None
+    return v >> 16 if v > 65535 else None
+
+
+def states(s, lv, as_bad=False):
+    """Trạng thái xấu (lên kẻ địch) và tốt (lên mình) của một chiêu, đã quy đổi sang trường của Buff ở lõi; trả kèm xác suất dính
+    (probability_factor_x hoặc common_probability) và tên magic gốc"""
+    bad, good, raw_bad, raw_good = {}, {}, [], []
+    common = None
+    for e in magics(s, 'state'):
+        if e.get('magic') == 'common_probability': common = mv(e, 'probability_factor_x', lv)
+    cc_ch = None; other_ch = None
+    def chance(e):
+        px = mv(e, 'probability_factor_x', lv)
+        if px is None and common is not None: px = common
+        return None if px is None else max(0.0, min(1.0, px / 100.0))
+    for e in magics(s, 'state'):
+        m = e.get('magic'); z = mv(e, 'damage_factor_z', lv) or 0; x = mv(e, 'damage_factor_x', lv) or 0
+        c = mv(e, 'damage_factor_c', lv) or 0; ee = mv(e, 'damage_factor_e', lv) or 0
+        if m in BAD and not (m == 'state_dodge_percent_adjust' and z >= 0 and not as_bad):
+            raw_bad.append(m); ch = chance(e)
+            if m in CC_STUN or m == 'state_fetter' or m == 'state_random_curse':
+                if ch is not None and ch < 1: cc_ch = max(cc_ch or 0, ch)
+            elif ch is not None and ch < 1: other_ch = max(other_ch or 0, ch)
+            if m in CC_STUN: bad['Stun'] = True
+            elif m == 'state_fetter': bad['Root'] = True
+            elif m == 'state_random_curse': bad['Stun'] = True; cc_ch = max(cc_ch or 0, 0.3)
+            elif m == 'state_slow': bad['Slow'] = max(bad.get('Slow', 0), min(0.85, abs(z or c * 5) / 100))
+            elif m in ('state_slow_attack', 'state_attack_speed_dec', 'state_burst_dec_rate'):
+                v = abs(z) / 100 if 0 < abs(z) < 1000 else 0.3
+                bad['AtkSlow'] = max(bad.get('AtkSlow', 0), min(0.6, v))
+            elif m in ('state_p_attack_percent_dec', 'state_m_attack_percent_dec', 'state_attack_rate_point_reduce', 'state_attack_rate_percent_reduce', 'state_observe_dec'):
+                v = abs(z) / 100 if 0 < abs(z) <= 100 else 0.15
+                bad['AtkP'] = -min(0.6, max(-bad.get('AtkP', 0), v))
+            elif m in ('state_physical_parmor_per_dec', 'state_magic_parmor_per_dec', 'state_physical_parmor_per_dec_no_ignore',
+                       'state_magic_parmor_per_dec_no_ignore'):
+                v = abs(z) / 100 if 0 < abs(z) <= 100 else 0.15
+                bad['DefP'] = -min(0.6, max(-bad.get('DefP', 0), v))
+            elif m in ('state_physical_parmor_poi_dec', 'state_magic_parmor_poi_dec', 'state_armor_dec', 'state_physical_def_point_dec', 'state_neili_defence_point_dec'):
+                bad['DefP'] = -min(0.6, max(-bad.get('DefP', 0), 0.15))     # giảm phòng thủ dạng điểm: quy về 15%
+            elif m in DOT:
+                v = (x / 100 * KX if x else 0) + z * KZ
+                if m == 'state_gu_poison_damage': v /= 3          # mỗi 3 giây một lần
+                if m == 'state_move_damage_life_per18': v = z * 0.03   # % sinh lực tối đa mỗi giây khi di chuyển (Truy Hồn ấn): quy về 0,03 công mỗi %
+                if v <= 0: v = 0.1
+                bad['Dps'] = round(max(bad.get('Dps', 0), min(0.6, v)), 3)
+            elif m == 'state_dodge_percent_adjust': bad['Dodge'] = -min(0.4, abs(z) / 100)
+            continue
+        if as_bad: continue
+        put = lambda k, v, cap: good.__setitem__(k, round(max(good.get(k, 0), min(cap, v)), 3))
+        known = True
+        if m in ('state_p_attack_percent_add', 'state_m_attack_percent_add', 'state_weapondam_percent_add', 'state_add_damage_percent', 'state_charge_attack_add') and z > 0: put('AtkP', z / 100, 0.6)
+        elif m in ('state_strength_add_percent', 'state_energy_add_percent', 'state_dexterity_add_percent', 'state_observe_add_percent') and z > 0: put('AtkP', z / 100, 0.3)
+        elif m in ('state_damage_point', 'state_attack_add_spec', 'state_max_damage', 'state_maximumattack'): put('AtkP', 0.1, 0.6)
+        elif m in ('state_convert_common_attack',): put('AtkP', 0.1, 0.6)
+        elif m == 'state_attack_speed_add' and z > 0: put('Haste', z / 100, 0.5)
+        elif m == 'state_burst_enhance_rate': put('Haste', max(z, c * 5) / 100 if (z or c) else 0.1, 0.5)
+        elif m == 'state_move_speed_percent_add' and (z > 0 or c > 0): put('Speed', max(z, c * 5) / 100, 0.6)
+        elif m == 'state_critical_hit_rate' and z > 0: put('Crit', z / 100, 0.4)
+        elif m == 'state_dodge_percent_adjust': put('Dodge', max(z, c) / 100 if (z or c) else 0.05, 0.4)
+        elif m in ('state_dodge_point_increase', 'state_perfect_dodge_rate'): put('Dodge', 0.1 if z < 500 else 0.2, 0.4)
+        elif m in ('state_physical_parmor_per_add', 'state_magic_parmor_per_add') and z > 0: put('DefP', min(z, 100) / 100 * 0.6, 0.6)
+        elif m == 'state_energy_i_defend_per_add' and z > 0: put('DefP', 0.3, 0.6)      # nội công góp vào phòng thủ: quy về 30%
+        elif m in ('state_o_defence_point_add', 'state_i_defence_point_add', 'state_physical_parmor_poi_add', 'state_magic_parmor_poi_add', 'state_armor_add', 'state_vitality_add_percent'): put('DefP', 0.15, 0.6)
+        elif m in ('state_life_per_per8f', 'state_life_restore_per8f', 'state_life_restore_per10s', 'state_fast_recovery', 'state_life_per10s_anytime', 'state_life_percent_per10s_anytime'): put('HpRegenP', 0.02, 0.05)
+        elif m in ('state_neili_per_per8f', 'state_neili_restore_per10s', 'state_neili_per10s_anytime'): put('MpRegenP', 0.02, 0.05)
+        elif m == 'state_reduce_damage_percent' and z > 0: put('Dr', z / 100, 0.5)
+        elif m == 'state_receive_half_damage' and z > 0: put('Dr', z / 200, 0.5)
+        elif m in ('state_physical_damage_absorb', 'state_magic_damage_absorb', 'state_shelter_new'): put('Shield', 1.5, 3)
+        elif m in ('state_accuracy_point_increase',): put('Acc', max(z, 100), 1000)
+        elif m in ('state_attack_rate_point_add',): put('Acc', max(z, 100), 1000)
+        elif m in ('state_immune', 'state_life_max_percent_add', 'state_physic_damage_rebound', 'state_magic_damage_rebound'): put('Dr', 0.1, 0.5)
+        elif m in ('state_no_affect_per_move_speed', 'state_no_affect_per_att_speed'): put('Speed', 0.1, 0.6)
+        elif m == 'state_mana_replace_per_damage' and z > 0: put('Dr', z / 200, 0.35)     # nội lực triệt tiêu một phần sát thương (Vô Ngã Tâm Pháp)
+        else: known = False
+        if known: raw_good.append(m)
+    # trạng thái ghi dạng _dec trên chính mình (Vô Trần Thần Công: lực đánh giảm khi bật)
+    if good and (s.get('UseRange') or 9999) >= 9000:
+        for e in magics(s, 'state'):
+            if e.get('magic') in ('state_p_attack_percent_dec', 'state_m_attack_percent_dec'):
+                z = mv(e, 'damage_factor_z', lv) or 0
+                if z: good['AtkP'] = -min(0.8, abs(z) / 100)
+        bad = {}; raw_bad = []
+    # Một Buff của lõi chỉ có một xác suất: khống chế hiếm (dưới 20%) đi kèm hiệu ứng luôn dính thì bỏ khống chế, giữ hiệu ứng chính
+    note = None
+    ch = None
+    if bad:
+        cc = {k for k in ('Stun', 'Root') if k in bad}
+        others = {k for k in bad if k not in ('Stun', 'Root')}
+        if cc and others and cc_ch is not None and cc_ch < 0.2 and other_ch is None:
+            for k in cc: bad.pop(k)
+            note = 'bỏ khống chế %s (xác suất %d%%) vì lõi chỉ có một xác suất cho cả hiệu ứng xấu' % ('/'.join(sorted(cc)), round(cc_ch * 100))
+            ch = None
+        else:
+            ch = cc_ch if cc else other_ch
+            if cc and others and other_ch is None: ch = cc_ch
+    return bad, good, ch, raw_bad, raw_good, note
+
+
+def knock(s, lv):
+    for e in magics(s, 'damage') + magics(s, 'imme'):
+        if e.get('magic') in ('damage_knockback', 'imme_knockback', 'imme_must_knockback'):
+            z = mv(e, 'damage_factor_z', lv) or 3
+            return max(0.5, min(3.0, round(z / 9.0, 2)))
+    return None
+
+
+def node_chain(db, s, lv, burst):
+    """Các chiêu tự phát theo sau (NextSkillID), kèm khung bắt đầu tính từ lúc tung chiêu chính. Vòng lặp (cầm khúc, vũ đạo tự gọi
+    lại chính nó) thì lặp tới hết BurstTime của chiêu chính."""
+    out = [(s, 0.0)]; x = s; t = 0.0; steps = 0; cap = burst if burst and burst > 0 else 120
+    while x.get('NextSkillID') and steps < 60:
+        w = attr(x, 'base', 'skill_nextskill_wait_time', lv)
+        if w is None: w = x.get('NextSkillWaitTime') or 0
+        nx = db.get(x['NextSkillID'])
+        if nx is None or w >= 9000: break
+        loop = any(nx is y for y, _ in out)
+        t += w; steps += 1
+        if loop and (t > cap or w <= 0): break
+        # chuỗi không vòng: dừng sau BurstTime cộng 1 giây (Đả Cẩu Côn Trận: "múa côn kéo dài 10 giây", BurstTime 181 khung)
+        if not loop and t > max(cap + 18, 60): break
+        out.append((nx, t)); x = nx
+    return out
+
+
+def extra_nodes(db, x, t, lv):
+    """Chiêu con phát kèm một nút: của thú nuôi (Thúy Yên Linh Nữ chỉ huy Linh Điêu), của trạng thái lan tỏa, của đạn khi tan, va chạm"""
+    out = []
+    for e in magics(x, 'imme'):
+        if e.get('magic') == 'imme_ask_pet_to_use_skill':
+            k = db.get(mv(e, 'damage_factor_z', lv))
+            if k: out.append((k, t + 4, 'thú nuôi'))
+    for e in magics(x, 'state'):
+        if e.get('magic') == 'state_diffuse_skill_effect':
+            k = db.get(code_skill(mv(e, 'damage_factor_z', lv)))
+            if k: out.append((k, t + 18, 'lan tỏa'))
+        if e.get('magic') == 'state_receive_damage_when_get_wound':
+            # ấn ký Minh Giáo Huyết Nhân: kẻ địch mang ấn bị chảy máu thì phát chiêu con (id << 16 | cấp); lõi chưa có điều kiện chảy
+            # máu nên coi như phát luôn [quy đổi]
+            k = db.get(code_skill(mv(e, 'damage_factor_z', lv)))
+            if k: out.append((k, t + 18, 'ấn ký'))
+    mi = missile(x, lv)
+    if mi:
+        for k in ('vanish_skill', 'collide_skill'):
+            if mi.get(k) and db.get(mi[k]):
+                dt = mi['wait'] + (mi['life'] if k == 'vanish_skill' and mi['speed'] else 0)
+                out.append((db.get(mi[k]), t + min(dt, 36), 'đạn tan' if k == 'vanish_skill' else 'đạn chạm'))
+    return out
+
+
+def ani_names(s, col):
+    a = (s.get('client') or {}).get(col) or ''
+    out = []
+    for p in re.split(r'[,，|]', a):
+        p = p.strip().lstrip(':*').strip()
+        if p and p not in out: out.append(p)
+    return out
+
+
+def per_target(mi):
+    """Số viên của một lượt sinh đạn trúng một mục tiêu và khoảng khung giữa hai viên"""
+    n, f, gd = mi['n'], mi['form'], mi['gd']
+    if mi.get('order') == 6 and n > 1:
+        return max(1, int(math.ceil(n / 6.0))), 0, False      # [Đ] rải ngẫu nhiên khắp vùng (mưa tên, mưa kiếm): một phần sáu số viên trúng một mục tiêu
+    seq = gd and gd >= 2 and n > 1
+    if n <= 1: return 1, 0, False
+    if f == 1: return n, (gd if gd else 0), False
+    if f == 2: return (n, gd, False) if seq else (1, 0, True)
+    if f == 3: return 1, 0, True
+    if f in (0, 4, 5): return (n, gd, False) if seq else (max(1, int(math.ceil(n / 3.0))), 0, False)
+    return (n, gd, False) if seq else (1, 0, True)
+
+
+def model(db, s, lv):
+    """Mô hình một chiêu chính ở cấp lv. Trả dict; 'notes' ghi cách suy ra những chỗ không đọc thẳng"""
+    M = {'id': s['id'], 'name': s['name'], 'type': s.get('Type'), 'tt': s.get('TargetType'), 'notes': []}
+    note = M['notes'].append
+    use = attr(s, 'base', 'skill_use_range', lv) or s.get('UseRange')
+    B = attr(s, 'base', 'skill_burst_time', lv) or s.get('BurstTime') or 0
+    M['burst'] = B; M['use'] = use
+    cd = attr(s, 'base', 'skill_cast_interval', lv)
+    if cd is None: cd = default(s, 'skill_cast_interval')
+    M['cd'] = (cd or 0) / FPS
+    M['mp'] = attr(s, 'cost', 'cost_mana_point', lv) or 0
+    M['mp_ps'] = attr(s, 'cost', 'cost_mana_per_second', lv)
+    M['sk'] = attr(s, 'cost', 'cost_momentum', lv)
+    M['horse'] = int(s.get('HorseLimit') or 0)
+    ty = s.get('Type')
+    if ty == 3:
+        M['kind'] = 'passive'; return M
+    # ----- Các nút: chiêu chính, chiêu tự phát theo sau, chiêu đi kèm khi xung kích tới nơi, chiêu con của thú nuôi, lan tỏa, đạn -----
+    nodes = [(x, t, 'chuỗi' if i else 'chính') for i, (x, t) in enumerate(node_chain(db, s, lv, B))]
+    if s.get('FollowingSkillID') and db.get(s['FollowingSkillID']):
+        f = db.get(s['FollowingSkillID'])
+        # xung kích JX2 kéo dài theo quãng đường (BurstTime là trần); lõi lướt tức thì, nên đòn khi tới nơi tính từ khung 8 [quy đổi]
+        off = 8.0 if ty == 20 else max(1.0, B - 2)
+        nodes += [(x, off + t, 'xung kích') for x, t in node_chain(db, f, lv, f.get('BurstTime') or 18)]
+    i = 0
+    while i < len(nodes) and len(nodes) < 80:
+        x, t, why = nodes[i]
+        for k, tk, w in extra_nodes(db, x, t, lv):
+            if not any(k is y and abs(tt - tk) < 1 for y, tt, _ in nodes): nodes.append((k, tk, w))
+        i += 1
+    trap = ty == 8
+    # Bẫy: số bẫy tối đa cùng lúc là số đạn của chiêu (skill_missle_num, "Số bẫy tối đa")
+    M['trap_n'] = (missile(s, lv) or {}).get('n', 1) if trap else None
+    # Xung kích (Type 20): đòn theo sau (FollowingSkillID) bắn đạn bay nhanh (đầu sói của Bôn Lang Thương) thì lõi phóng đạn thẳng
+    # phía trước sau khi tới nơi; đạn chậm hoặc đứng yên (Đảo Hải Thương) thì đánh quanh chỗ tới
+    fm = missile(db.get(s['FollowingSkillID']), lv) if ty == 20 and db.get(s.get('FollowingSkillID')) else None
+    M['shot'] = bool(fm and (fm['speed'] or 0) >= 100)
+    # ----- Nhịp gây sát thương lên một mục tiêu -----
+    hits = []; zone = None; geo = None; base_c = None; dmg_nodes = []; vol = None
+    for x, t, why in list(nodes):
+        mi = missile(x, lv)
+        if mi and mi['type'] == 4 and mi.get('p1') and code_skill(mi.get('param2')) and db.get(code_skill(mi['param2'])):
+            # Trận kỳ (Minh Giáo Trận Binh): cờ đứng LifeTime khung, mỗi Param1 khung phát chiêu con ghi ở missle_param2
+            ch = db.get(code_skill(mi['param2']))
+            zone = zone or {'ticks': max(1, int(mi['life'] // mi['p1'])), 'every': mi['p1'] / FPS, 'from': ch['id'], 'r': missile(ch, lv) and missile(ch, lv)['dmgw'] or 13}
+            cc = dmg_coef(ch, lv)
+            if cc is not None: hits.append((t + mi['wait'], cc)); base_c = base_c if base_c is not None else cc
+            dmg_nodes.append((ch, t)); geo = geo or missile(ch, lv) or mi
+            note('trận kỳ đứng %.0f giây, mỗi %.1f giây phát chiêu %s [C]' % (mi['life'] / FPS, mi['p1'] / FPS, ch['id']))
+    for x, t, why in nodes:
+        c = dmg_coef(x, lv); mi = missile(x, lv)
+        if mi and mi['type'] == 4 and mi.get('p1') and code_skill(mi.get('param2')): continue
+        bad_here = has_magic(x, BAD, ('state',))
+        if mi and mi['int'] and 0 < mi['int'] < 900 and not mi['speed'] and mi['life'] >= ZONE_MIN_LIFE * mi['int'] and (c is not None or bad_here):
+            k = max(1, int(mi['life'] // mi['int']))
+            if zone is None: zone = {'ticks': k, 'every': mi['int'] / FPS, 'from': x['id'], 'r': mi['dmgw'] or mi['coll']}
+            if c is not None:
+                dmg_nodes.append((x, t)); base_c = base_c if base_c is not None else c
+                hits.append((t + mi['wait'], c))
+            elif bad_here: dmg_nodes.append((x, t))
+            geo = geo or mi
+            continue
+        if c is None:
+            if bad_here and (mi or why != 'chính'): dmg_nodes.append((x, t))
+            if mi and why == 'chính': geo = geo or mi
+            continue
+        dmg_nodes.append((x, t))
+        if base_c is None: base_c = c
+        if not mi:
+            w = x.get('MissleWaitTime') or ((6 if ty == 20 else B * 0.55) if why == 'chính' else 1)
+            if why == 'thú nuôi' and B: t = min(t, max(1.0, B * 0.5))
+            hits.append((t + w, c)); continue
+        geo = geo or mi
+        if why == 'thú nuôi' and B: t = min(t, max(1.0, B * 0.5))      # [quy đổi] thú nuôi ra đòn trong lúc người còn thổi tiêu, không kéo dài đòn của người
+        per, step, volley = per_target(mi)
+        if volley and mi['n'] > 1: vol = vol or {'count': mi['n'], 'form': mi['form']}
+        if per > 1 and mi['form'] in (0, 4, 5) and not step: note('%s viên hình thế %s sinh cùng lúc: tính %s viên trúng một mục tiêu [Đ]' % (mi['n'], mi['form'], per))
+        if per > 1 and not step:
+            # viên sinh cùng lúc rải khắp vùng: trải các nhát trong thời gian ra đòn của chính nút đó (chiêu con không ghi BurstTime: 2 khung)
+            bn = (attr(x, 'base', 'skill_burst_time', lv) or x.get('BurstTime') or 0) if why == 'chính' else (x.get('BurstTime') or 0)
+            step = max(1.0, min(18.0, (bn - mi['wait']) / per)) if bn > mi['wait'] else 2
+        for j in range(per): hits.append((t + mi['wait'] + j * step, c))
+    hits.sort()
+    M['hits_raw'] = hits; M['base_c'] = base_c; M['zone'] = zone
+    # ----- Trạng thái -----
+    bad = {}; good = {}; chance = None; dur = None; rb = []; rg = []
+    src = [s] + [x for x, _ in dmg_nodes] + [x for x, _, _ in nodes]
+    for x in src:
+        b, g, ch, rb1, rg1, nt = states(x, lv, as_bad=trap and x is not s)
+        if b and not bad:
+            bad = b; chance = ch; dur = persist(x, lv); rb = rb1
+            if nt: note(nt)
+        if g and not good:
+            good = g; rg = rg1; M['good_dur'] = persist(x, lv)
+    if trap and not bad:
+        b, g, ch, rb1, rg1, nt = states(s, lv, as_bad=True)
+        if b: bad, chance, dur, rb = b, ch, persist(s, lv), rb1; good = {}
+    M['bad'] = bad; M['chance'] = chance; M['bad_dur'] = dur; M['raw_bad'] = rb; M['good'] = good; M['raw_good'] = rg
+    if M.get('good_dur') is None: M['good_dur'] = persist(s, lv)
+    M['push'] = next((knock(x, lv) for x, _, _ in nodes if knock(x, lv)), None)
+    M['pull'] = any(has_magic(x, ('damage_draw_near',), ('damage',)) for x, _, _ in nodes)
+    M['go_near'] = has_magic(s, ('damage_go_near',), ('damage',))
+    heal = any(has_magic(x, ('imme_life_point_add', 'imme_life_percent_add', 'imme_revival'), ('imme',)) for x, _, _ in nodes[:3])
+    summon = any(has_magic(x, ('imme_summon_npc', 'imme_npc_corpse_revival'), ('imme',)) for x, _, _ in nodes[:3])
+    dispel = has_magic(s, ('damage_dispell_type', 'imme_poison_state_dispel', 'imme_poison_damage_per_dec'), ('damage', 'imme')) and not hits
+    M['heal'] = heal; M['summon'] = summon
+    # ----- Hình học -----
+    g = geo
+    M['static'] = bool(g and not g['speed'])
+    M['rad'] = max(0.5, min(4.5, (g['dmgw'] or g['coll'] or 7) * CELL / UNIT / 2)) if g else None
+    if zone and zone.get('r'): M['zrad'] = max(0.6, min(4.5, zone['r'] * CELL / UNIT / 2))
+    M['vol'] = vol
+    M['fly'] = (g['speed'] * g['life'] / UNIT) if g and g['speed'] else None
+    M['pierce'] = bool(g and g['speed'] and not g['vanish'])
+    M['ring'] = bool(g and g['form'] == 3 and g['n'] > 2)
+    # ----- Loại -----
+    charge = ty == 20 or s.get('MoveType') == 30 and ty != 10 or M['go_near']
+    jump = ty == 21
+    self_area = use is None or use >= 9000
+    if ty in UTIL_TYPES and not hits: kind = 'utility'
+    elif trap: kind = 'trap'
+    elif hits or (zone and (bad or ty == 28)):
+        if charge: kind = 'dash'
+        elif (use or 0) <= 160 and not self_area: kind = 'strike'
+        elif g and g['speed']:
+            kind = ('nova' if self_area else 'blast') if M['ring'] else 'bolt'
+        elif self_area: kind = 'nova'
+        else: kind = 'blast'
+    elif dispel: kind = 'utility'
+    elif charge or jump: kind = 'dash'
+    elif heal: kind = 'heal'
+    elif summon: kind = 'summon'
+    elif bad and not good and s.get('TargetType') in (0, None) and self_area and not g:
+        kind = 'buff'; M['good'] = {'AtkP': 0.1}; M['bad'] = {}
+        note('chiêu tự thân, trạng thái xấu là hiệu ứng kèm đòn đánh của mình: quy về +10%% công [quy đổi]')
+    elif bad and not good: kind = 'debuff_nova' if self_area and not (g and not g['speed'] and s.get('TargetType') != 1) else 'debuff'
+    elif good: kind = 'buff'
+    else: kind = 'utility'
+    if ty == 15 and kind == 'buff': M['toggle'] = True
+    M['kind'] = kind
+    M['single'] = kind == 'strike' and (g is None or (g['dmgw'] or g['coll'] or 0) <= 9) and s.get('TargetType') == 2
+    return M
+
+
+# ---------------------------------------------------------------- Quy đổi sang trường SkillDef của lõi ----------------------------
+CAST_MIN, CAST_MAX = 0.5, 5.0
+RANGE_MIN, RANGE_MAX = 1.6, 7.0
+TICK_MAX = 6.0                          # [quy đổi] trần hệ số mỗi nhịp vùng (cả vùng cộng đủ mọi nhịp như JX2)
+TRAP_CD = 6.0                           # [quy đổi] bẫy JX2 không có hồi chiêu mà giới hạn số bẫy và tốn Cơ quan: lõi đặt hồi chiêu tối thiểu
+TRAP_NEAR = 1.0                         # bẫy đặt quanh người một ô (UseRange 32 của JX2; chủ dự án 22/12/2026)
+RUSH_AT = 0.4                           # [quy đổi] xung kích: lao từ đầu đòn, tới nơi ở 40% thời gian ra đòn (JX2 lao theo tốc xung kích tới khi chạm địch)
+SHOT_LEN = 3.0                          # [quy đổi] quãng bay (ô) của đạn đòn theo sau xung kích (đạn JX2 sống 2 đến 3 khung, vùng trúng dài)
+
+
+def beats_of(hits, cast_frames):
+    """Gộp các nhịp (khung, hệ số) thành tối đa MAX_BEATS nhịp; trả [(phần thời gian ra đòn, K)] và tổng K"""
+    if not hits: return [], 0
+    k0 = hits[0][1] or 1
+    pts = [(t, c / k0) for t, c in hits]
+    while len(pts) > MAX_BEATS:
+        # gộp cặp kề nhau gần nhất
+        j = min(range(len(pts) - 1), key=lambda i: pts[i + 1][0] - pts[i][0])
+        a, b = pts[j], pts[j + 1]
+        pts[j:j + 2] = [((a[0] + b[0]) / 2, a[1] + b[1])]
+    out = []; prev = 0.0
+    for t, k in pts:
+        a = max(prev + 0.02, min(0.97, max(0.05, t / cast_frames)))
+        out.append((round(min(0.98, a), 3), round(k, 2))); prev = a
+    return out, sum(k for _, k in out)
+
+
+def to_game(M):
+    """Trường SkillDef (dict tên trường → giá trị số/chuỗi) từ một mô hình ở một cấp; kèm 'why' (các ghi chú quy đổi)"""
+    k = M['kind']; why = list(dict.fromkeys(M['notes'])); G = {'kind': k}
+    use = M['use']; B = M['burst'] or 18
+    self_area = use is None or use >= 9000
+    rng = RANGE_MAX if self_area else max(RANGE_MIN, min(RANGE_MAX, (use or 96) / UNIT))
+    hits = M.get('hits_raw') or []
+    if k == 'dash' and M['type'] == 20 and hits and hits[-1][0] < 60:
+        # Xung kích của JX2 kéo dài theo quãng đường (BurstTime là thời gian tối đa); lõi lướt tức thì ở nhịp đầu rồi ra đòn
+        B = max(hits[-1][0] + 4, 12)
+        why.append('xung kích JX2 dài tới %.1f giây thành lao tới trong %d%% đầu đòn rồi ra đòn [quy đổi]' % ((M['burst'] or 0) / FPS, RUSH_AT * 100))
+    elif k == 'dash' and M['type'] == 20 and not hits:
+        B = min(B, 18)
+    span = (hits[-1][0] - hits[0][0]) if len(hits) > 1 else 0
+    zone = M.get('zone')
+    channel = len(hits) >= 4 and (span > CHANNEL or B > 120)
+    if k in ('strike', 'nova', 'bolt', 'blast', 'dash', 'trap'):
+        c0 = M['base_c'] or 0
+        G['range'] = rng
+        if k == 'strike':
+            G['radius'] = 0.5 if M['single'] else round(max(1.0, min(rng, (M['rad'] or 1) + 0.4) - 0.4), 2)
+            if M['single']: G['single'] = True   # đòn một mục tiêu: lõi đánh thẳng mục tiêu trong tầm (SkillDef.Single), không quét cung
+        elif k == 'bolt': G['radius'] = round(max(0.4, min(1.5, M['rad'] or 0.5)), 2)
+        elif k == 'nova':
+            r = M['rad'] or 2
+            if M.get('ring') and M.get('fly'): r = max(r, min(4.5, M['fly'])); why.append('vòng đạn tỏa quanh thân: bán kính theo quãng bay [Đ]')
+            G['radius'] = round(max(1.5, min(4.5, r)), 2)
+        else:
+            r = M.get('zrad') or M['rad'] or 1.2
+            if M.get('ring') and M.get('fly'): r = max(r, min(3.5, M['fly'])); why.append('vòng đạn tỏa ra từ điểm nổ: bán kính theo quãng bay [Đ]')
+            G['radius'] = round(max(0.8, min(4.5, r)), 2)
+        if k == 'dash': G['radius'] = round(max(1.0, min(3.0, M['rad'] or 1.2)), 2)
+        if k == 'trap':
+            G['kind'] = k = 'blast'; G['trap'] = True; G['range'] = min(rng, 5) if rng > 1.6 else 5
+            why.append('bẫy JX2 (đặt dưới chân, chạm thì kích, tối đa vài cái, tốn Cơ quan): thành vùng đặt dưới chân mục tiêu, hồi chiêu ít nhất %g giây [quy đổi]' % TRAP_CD)
+            if not zone: zone = {'ticks': 8, 'every': 1.0}
+        # Vùng theo nhịp: đạn đứng yên sống nhiều nhịp, hoặc dòng nhịp dài (cầm khúc, vũ đạo, chiêu sát khí kéo dài)
+        if channel and not (zone and len(hits) <= 3):
+            waves = sorted(set(round(t) for t, _ in hits))
+            ticks = max(2, min(30, len(waves)))
+            every = max(0.25, span / FPS / max(1, ticks - 1)) if span else 1.0
+            per = sum(c for _, c in hits) / ticks
+            zone = {'ticks': ticks, 'every': round(every, 2), 'per': per}
+            why.append('dòng %d nhịp kéo dài %.1f giây: thành vùng %d nhịp, mỗi %.2f giây [quy đổi]' % (len(hits), span / FPS, ticks, zone['every']))
+            # đạn bay ra từ người, đòn cận chiến, xung kích kéo dài: vùng quanh thân đi theo người; đạn đứng yên đặt ở mục tiêu: vùng tại chỗ
+            if k in ('bolt', 'strike', 'dash') or (k == 'blast' and (M['type'] in (10, 20) or (M.get('sk') and M['tt'] == 1))):
+                G['kind'] = k = 'nova'; G['radius'] = round(max(G['radius'], 3.0), 2)
+            if k == 'nova': G['follow'] = True
+        if zone:
+            per = zone.get('per') or max([c for _, c in hits] or [c0])
+            ticks = zone['ticks']
+            if per <= 0: per = 0
+            tick = min(TICK_MAX, per) if per > 0 else 0
+            G['ticks'] = ticks; G['every'] = round(zone['every'], 2); G['coef'] = round(tick, 3)
+            if k == 'nova' and not G.get('follow') and zone.get('from') is None: G['follow'] = True
+            first = hits[0][0] if hits else (B * 0.5)
+            cf = max(first + 4, min(B, first + 12)) if B else first + 8
+            G['cast'] = round(max(CAST_MIN, min(1.5, cf / FPS)), 3); G['impact'] = round(max(0.05, min(0.95, first / (G['cast'] * FPS))), 3)
+            if per > TICK_MAX: why.append('hệ số mỗi nhịp vùng kẹp ở %.2f (trần %.1f mỗi nhịp) [quy đổi]' % (tick, TICK_MAX))
+        else:
+            cf = max(B, (hits[-1][0] + 3) if hits else B)
+            cast = max(CAST_MIN, min(CAST_MAX, cf / FPS))
+            G['cast'] = round(cast, 3)
+            bs, sk = beats_of(hits, cast * FPS)
+            # Cộng đủ từng nhát như JX2 (chủ dự án chốt 21/12/2026): mỗi nhịp mang đúng hệ số nhát đó của JX2, tổng một lần tung là
+            # tổng các nhát (bỏ nguyên tắc cũ "tổng một lần tung = thức 1" và phép nhân giữ sát thương mỗi giây theo thời gian ra đòn)
+            k0 = (hits[0][1] or 1.0) if hits else c0
+            G['coef_total'] = k0 * sk if bs else c0
+            if len(bs) > 1:
+                G['beats'] = bs; G['impact'] = bs[0][0]; G['coef'] = k0
+            elif bs:
+                G['impact'] = bs[0][0]; G['coef'] = hits[0][1] or c0
+            else: G['coef'] = c0
+            if cf / FPS > CAST_MAX: why.append('thời gian ra đòn %.1f giây kẹp còn %.1f [quy đổi]' % (cf / FPS, CAST_MAX))
+        if k == 'bolt':
+            v = M.get('vol')
+            # Quạt đạn sinh cùng lúc: mỗi mục tiêu ăn một viên. Đòn nhiều nhịp thì mỗi nhịp một viên (lõi dùng chung Count cho mọi nhịp)
+            if v and not G.get('beats'): G['count'] = v['count']; G['spread'] = 1.2 if v['form'] == 2 else 2 * math.pi * (1 - 1.0 / v['count'])
+            if M['pierce']: G['pierce'] = True
+            if M.get('fly'): G['fly'] = round(max(1.0, min(2.0, M['fly'] / rng)), 2) if rng else None
+        if G.get('trap'):
+            # Bẫy nằm chờ rồi kích một lần (lõi SkillDef.Trap): bỏ vùng theo nhịp, đặt quanh người, số bẫy tối đa theo số đạn
+            G.pop('ticks', None); G.pop('every', None); G['range'] = TRAP_NEAR; G['count'] = M.get('trap_n') or 1
+            why.append('bẫy nằm chờ %g giây quanh người, chạm thì kích một lần rồi tan, tối đa %d bẫy [C]' % (180, G['count']))
+        if k == 'dash' and M['type'] == 20:
+            # Xung kích (lõi SkillDef.Rush): lao ngay từ đầu đòn, không vận chiêu (chủ dự án 22/12/2026); các nhát gộp thành một đòn khi tới nơi
+            G['rush'] = True; G['impact'] = RUSH_AT
+            if G.get('beats'): G['coef'] = G.get('coef_total') or G['coef']; G.pop('beats')
+            if M.get('shot'): G['shot'] = SHOT_LEN
+        if M.get('push'): G['push'] = M['push']
+        if M.get('pull'): G['pull'] = True
+    elif k in ('debuff', 'debuff_nova'):
+        G['kind'] = 'blast' if k == 'debuff' else 'nova'
+        G['range'] = rng if k == 'debuff' else 2
+        G['radius'] = round(max(0.8, min(4.5, M.get('zrad') or M['rad'] or 2.2)), 2) if k == 'debuff' else round(max(2, min(4.5, M['rad'] or 3)), 2)
+        G['coef'] = 0
+        if zone: G['ticks'] = zone['ticks']; G['every'] = round(zone['every'], 2)
+        if channel or (B > 120 and k == 'debuff_nova'):
+            G['ticks'] = max(2, min(30, int(B // 18))); G['every'] = 1.0; G['follow'] = True
+            why.append('cầm khúc/vũ đạo kéo dài %.0f giây: vùng quanh thân mỗi giây [quy đổi]' % (B / FPS))
+        G['cast'] = round(max(CAST_MIN, min(1.5, B / FPS)), 3)
+        if M.get('pull'): G['pull'] = True
+    elif k == 'heal':
+        G['range'] = 0; G['radius'] = 3; G['cast'] = round(max(CAST_MIN, min(1.8, B / FPS)), 3); G['coef'] = 0
+    elif k == 'summon':
+        G['range'] = 0; G['radius'] = 0; G['cast'] = round(max(CAST_MIN, min(1.8, B / FPS)), 3); G['coef'] = 0.6; G['count'] = 1
+    elif k == 'dash':
+        G['range'] = rng; G['radius'] = 0.5; G['cast'] = 0.3; G['coef'] = 0
+    elif k == 'buff':
+        G['range'] = 0; G['radius'] = 0; G['cast'] = round(max(CAST_MIN, min(1.8, B / FPS)), 3); G['coef'] = 0
+    # Hiệu ứng xấu
+    if M['bad'] and G['kind'] in ('strike', 'nova', 'bolt', 'blast', 'dash'):
+        d = M['bad_dur']
+        if d is None or d <= 0: d = 2
+        G['debuff'] = dict(M['bad']); G['debuff_dur'] = max(0.5, min(60, d))
+        if M['chance'] is not None and M['chance'] < 1: G['debuff']['Chance'] = round(M['chance'], 2)
+    if G['kind'] == 'buff' or (M['good'] and G['kind'] == 'heal'):
+        d = M.get('good_dur') or 30
+        G['buff'] = dict(M['good']); G['buff_dur'] = max(2 if G['kind'] == 'heal' else 8, min(300, d))
+        if M.get('toggle'): G['toggle'] = True; G['drain'] = M.get('mp') or 1
+    return G, why

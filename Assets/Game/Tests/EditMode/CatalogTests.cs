@@ -146,6 +146,9 @@ namespace LacKiem.Tests
             Bad("bể dòng không có", c => It(c, "nhan_le")["affixPool"] = "be_khong_co", "bể dòng \"be_khong_co\" không có trong pools");
             Bad("bộ thiếu một vị trí", c => ((JObject)c["items"]).Remove("mau_boots"), "có 5 món, cần đúng 6");
             Bad("bộ hai nhẫn", c => It(c, "mau_boots")["slot"] = "ring", "ô ring có 2 món");
+            // Ô quần (19/12/2026) chưa thuộc bộ: bộ vẫn đúng sáu vị trí, quần chỉ là món lẻ
+            Bad("quần thay giày trong bộ", c => It(c, "mau_boots")["slot"] = "pants", "ô pants chưa thuộc bộ đồ");
+            Bad("bộ bảy món có quần", c => { var p = (JObject)It(c, "mau_boots").DeepClone(); p["id"] = "mau_pants"; p["slot"] = "pants"; p["art"] = "mau_pants"; ((JObject)c["items"])["mau_pants"] = p; }, "có 7 món, cần đúng 6");
             Bad("mốc 7 món", c => R(c, 1)["pieces"] = 7, "pieces 7");
             Bad("mốc 1 món", c => R(c, 0)["pieces"] = 1, "pieces 1");
             Bad("hai thưởng cùng mốc", c => R(c, 1)["pieces"] = 2, "hai thưởng cùng mốc 2 món");

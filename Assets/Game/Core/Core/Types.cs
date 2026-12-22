@@ -41,6 +41,8 @@ namespace LacKiem.Core
         public double DurMax;
         /// <summary>Chỉ vũ khí: loại vũ khí (WeaponTypeId), cố định từ lúc sinh ra (save bản 8)</summary>
         public string WeaponType;
+        /// <summary>Mã mẫu món JX2 (Data/Jx2Items, "detail_particular"): tên, icon, yêu cầu theo mẫu; null là đồ lớp nền cũ</summary>
+        public string T;
     }
 
     public class Stats
@@ -74,6 +76,12 @@ namespace LacKiem.Core
         public double? AtkSlow;
         public double? Dps, Src, Tick;
         public string Color;
+        /// <summary>Cộng điểm chính xác (Huệ Nhãn Chú); tăng nội phòng theo phần trăm (La Hán Trận)</summary>
+        public double? Acc, MdefP;
+        /// <summary>Hiệu ứng xấu chỉ dính với xác suất này (0 tới 1), gieo một lần cho mỗi lần tung chiêu; null là luôn dính</summary>
+        public double? Chance;
+        /// <summary>Tăng sức bật tắt (La Hán Trận): trừ chừng này nội lực mỗi giây, hết nội lực thì tự tắt</summary>
+        public double? Drain;
 
         /// <summary>Bản sao nông, thay cho spread { ...b }</summary>
         public Buff Clone() => (Buff)MemberwiseClone();
@@ -86,10 +94,13 @@ namespace LacKiem.Core
     public class SkillLv
     {
         public double? Range, Radius, Cd, Mp, Cast, Coef;
-        public double? Count, Spread, Ticks, Every, Heal;
+        public double? Count, Spread, Ticks, Every, Heal, Push;
         public Buff Buff, Debuff;
         public JsMap<double> Passive;
     }
+
+    /// <summary>Một nhịp của đòn nhiều nhịp (SkillDef.Beats)</summary>
+    public sealed class Beat { public double At, K; public Beat(double at, double k = 1) { At = at; K = k; } }
 
     // SkillKind: 'strike' | 'nova' | 'bolt' | 'blast' | 'dash' | 'buff' | 'heal' | 'summon' | 'passive'
     public class SkillDef
@@ -99,6 +110,8 @@ namespace LacKiem.Core
         public string Sect;
         /// <summary>Nhánh (BranchDef.Id); null là chiêu kiểu cũ của phái chưa làm lại, dùng chung cả phái</summary>
         public string Branch;
+        /// <summary>Chiêu cuối (trấn phái): đòi danh vọng Points.FAME_ULT</summary>
+        public bool Ult;
         /// <summary>
         /// Cấp chiêu tối đa của chiêu kiểu mới (20, trấn phái 30). Có giá trị thì số liệu ở các trường thường là cấp 1, Hi là cấp 20,
         /// Top là cấp 30, và chiêu đi theo luật mới: học miễn phí, lên cấp tốn kinh nghiệm và tiền. Null là chiêu kiểu cũ (tối đa 10).
@@ -114,6 +127,14 @@ namespace LacKiem.Core
         /// <summary>SkillKind</summary>
         public string Kind;
         public double Unlock;
+        /// <summary>
+        /// Cấp nhân vật cần cho từng cấp chiêu (phần tử k − 1 là cấp chiêu k), lấy từ script sư phụ JX2 (Tools/Jx2Gen/jx2learn.py);
+        /// null thì Skills.NeedLvl tính theo Unlock như cũ
+        /// </summary>
+        public double[] Lv;
+        /// <summary>Chiêu phải học trước: id chiêu → cấp tối thiểu (script sư phụ JX2). ReqAny: chỉ cần một trong số đó, không thì cần đủ</summary>
+        public JsMap<double> Req;
+        public bool ReqAny;
         public double Range, Radius, Cd, Mp, Cast, Coef;
         /// <summary>
         /// Phần thời gian thi triển tới mốc phát chiêu; null là 0,45 như mọi đòn của người chơi. Chiêu vận công dài (niệm ấn khoảng
@@ -147,6 +168,47 @@ namespace LacKiem.Core
         /// địch, đâm Ticks lần cách nhau Every giây, mỗi lần gây sát thương trong bán kính Radius quanh kẻ địch đó
         /// </summary>
         public double? Swords, Seek;
+        /* ---------- Võ Tông (docs/thiet-ke/mon-phai/thieu-lam.md mục 6) ---------- */
+        /// <summary>Số ô tụ khí chiêu tiêu; null là chiêu không dùng tụ khí</summary>
+        public double? Qi;
+        /// <summary>Ràng buộc ngựa của JX2 (HorseLimit): 1 chỉ đánh khi đi bộ, 2 chỉ đánh khi đang cưỡi (Dương Gia); null là sao cũng được</summary>
+        public double? Horse;
+        /// <summary>
+        /// Tầng trong chuỗi liên chiêu (1 tới 4). Chiêu tầng 2 trở lên chỉ tung được khi vừa phát động chiêu tầng ngay dưới và cửa sổ
+        /// nối chiêu (Skills.CHAIN_WIN) còn chạy; null là chiêu ngoài chuỗi
+        /// </summary>
+        public double? Chain;
+        /// <summary>
+        /// Đòn nhiều nhịp: mỗi nhịp phát ở At (phần thời gian thi triển) với hệ số Coef × K. Có Beats thì Impact phải bằng At của nhịp
+        /// đầu (Director lấy mốc trúng từ Impact)
+        /// </summary>
+        public Beat[] Beats;
+        /// <summary>
+        /// Bẫy JX2 (Đường Môn, chủ dự án 22/12/2026): đặt quanh người trong Skills.TRAP_NEAR ô, nằm chờ Skills.TRAP_LIFE giây; kẻ địch
+        /// chạm vào (trong Radius) thì bẫy kích một lần lên mọi kẻ địch trong Radius (Coef, Debuff) rồi tan. Count là số bẫy tối đa
+        /// của chiêu này cùng lúc, đặt thêm thì bẫy cũ nhất mất. Tung quanh thân, không cần mục tiêu
+        /// </summary>
+        public bool Trap;
+        /// <summary>
+        /// Xung kích JX2 (Dương Gia thương): lao tới ngay từ đầu đòn, không vận chiêu, tới mốc Impact thì tới nơi (hoặc dừng sớm khi
+        /// đâm vào kẻ địch, vật cản) rồi ra đòn theo sau. Shot: đòn theo sau là đạn bay thẳng phía trước Shot ô (đầu sói của Bôn Lang
+        /// Thương), trúng tối đa Count kẻ địch (null là mọi kẻ địch trên đường); null thì đánh quanh chỗ tới
+        /// </summary>
+        public bool Rush;
+        public double? Shot;
+        /// <summary>Đòn strike chỉ trúng mục tiêu (La Hán Quyền, Ca Diệp Thoái, Long Trảo Thủ); không thì trúng mọi quái trong cung trước mặt</summary>
+        public bool Single;
+        /// <summary>Đòn strike hình quạt: góc mở (độ) và tầm bằng Radius (Vi Đà Quyền); null là cung mặc định của strike</summary>
+        public double? Arc;
+        /// <summary>Nhích về phía mục tiêu tối đa chừng này ô ở nhịp đầu, dừng cách mục tiêu 1 ô (Ca Diệp Thoái)</summary>
+        public double? Lunge;
+        /// <summary>Kéo mục tiêu về sát người ra đòn (Long Trảo Thủ); boss không bị kéo</summary>
+        public bool Pull;
+        /// <summary>Chiêu vận tụ khí (Thất Bảo Thần Chiếu Tâm Pháp): mỗi lần thi triển xong một nhịp thì +1 ô, tự lặp tới khi đầy hoặc bị ngắt</summary>
+        public bool Gather;
+        /// <summary>Tăng sức bật tắt (La Hán Trận): tung lần nữa lúc đang bật thì tắt; Drain là nội lực trừ mỗi giây khi đang bật</summary>
+        public bool Toggle;
+        public double? Drain;
         public double? Count, Spread;
         public bool? Pierce;
         public double? Ticks, Every;
@@ -171,11 +233,19 @@ namespace LacKiem.Core
     public class Gear
     {
         public double[] Weapon;
+        /// <summary>Bao Tay (vũ khí loại gauntlet) đeo trên hai tay thay cho binh khí bay: cùng [bậc, phẩm chất] với Weapon; null khi cầm loại khác</summary>
+        public double[] Hands;
         public double[] Armor;
+        /// <summary>Quần (ô thêm ngày 19/12/2026); renderer chưa đọc, lưới quần 3D làm ở phần sau</summary>
+        public double[] Pants;
         public double[] Helm;
         public double[] Boots;
         public double? Pendant;
         public double? Ring;
+        /// <summary>Mảnh hình JX2 của món đang mặc ở từng ô (ItemTpl.Look); null là ô trống hoặc món không có hình</summary>
+        public string HelmLook, ArmorLook, PantsLook, WeaponLook;
+        /// <summary>Tay cầm vũ khí (ItemTpl.Hand): 0 tay phải, 1 tay trái, 2 hai tay</summary>
+        public double Hand;
     }
 
     public class Look
@@ -281,6 +351,8 @@ namespace LacKiem.Core
         public string Text, Done;
         public List<QuestStep> Steps;
         public double Xp, Gold;
+        /// <summary>Danh vọng khi trả: Points.SplitQuestFame chia theo cấp nhiệm vụ lúc nạp bảng, không đặt tay</summary>
+        public double Fame;
         public double? ItemQ;
         /// <summary>tinh thiết, số bình thuốc sinh lực (phẩm cấp hợp cấp hồi) khi trả</summary>
         public double? Iron, Pots;
@@ -343,7 +415,11 @@ namespace LacKiem.Core
         public double X, Y;
         public Item Item;
         public double? Money, LsK, Iron, HpPot, MpPot, PotT;
+        /// <summary>Linh thạch (không khóa). Chưa nguồn rơi nào sinh ra; hiện chỉ lệnh thử Game.TestDrops dùng để soi hình đồ rơi</summary>
+        public double? LsT;
         public string Mat;
+        /// <summary>Id tranh riêng của món rơi (trái của Bồ Đề Rụng Vàng); chỉ để vẽ, phần thưởng vẫn theo các trường tiền, linh thạch</summary>
+        public string Art;
         public double T;
     }
 
@@ -366,6 +442,8 @@ namespace LacKiem.Core
         /// <summary>Số ô đẩy lùi kẻ địch bị viên đạn này trúng (SkillDef.Push); 0 là không đẩy</summary>
         public double Push;
         public double? Wall;
+        /// <summary>Đạn xuyên trúng tối đa chừng này kẻ địch, sau đó vẫn bay hết quãng nhưng không đánh nữa (đầu sói của Bôn Lang Thương); 0 là không giới hạn</summary>
+        public int Max;
     }
 
     public class Zone
@@ -387,6 +465,8 @@ namespace LacKiem.Core
         public bool Wall;
         public double Wx, Wy, Nx, Ny;
         public Dictionary<double, double> HitAt;
+        /// <summary>Bẫy đang nằm chờ (SkillDef.Trap): kích một lần khi kẻ địch chạm vào rồi tan; Dur là thời gian nằm chờ</summary>
+        public bool Trap;
     }
 
     /// <summary>Id phái (SectId)</summary>
@@ -398,6 +478,6 @@ namespace LacKiem.Core
     /// <summary>Ô trang bị (Slot)</summary>
     public static class Slots
     {
-        public const string Weapon = "weapon", Helm = "helm", Armor = "armor", Boots = "boots", Pendant = "pendant", Ring = "ring";
+        public const string Weapon = "weapon", Helm = "helm", Armor = "armor", Pants = "pants", Boots = "boots", Pendant = "pendant", Ring = "ring";
     }
 }

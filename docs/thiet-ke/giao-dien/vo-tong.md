@@ -47,7 +47,7 @@ Mốc trúng tính bằng phần trăm clip sau khi cắt. Sim giữ mốc của
 
 | Chiêu | Động tác | Nguồn chính | Dự phòng (đang có) | Thời lượng | Mốc trúng |
 |---|---|---|---|---|---|
-| Thất Bảo Thần Chiếu Tâm Pháp | dang hai tay rất nhanh rồi thu về thế tấn, lặp mỗi nhịp tụ khí | Mixamo "martial arts idle", "horse stance", "power up" (vào, lặp, ra) | `Spell_Simple_Enter` → `Spell_Simple_Idle_Loop` → `Spell_Simple_Exit` | vào 0,25 s; lặp 0,5 s (khớp nhịp 0,5 → 0,3 s, co theo nhịp); ra 0,2 s | mỗi vòng lặp: hạt mới sáng ở 60% |
+| Thất Bảo Thần Chiếu Tâm Pháp | dang hai tay rất nhanh rồi thu về thế tấn, lặp mỗi nhịp tụ khí | Mixamo "martial arts idle", "horse stance", "power up" (vào, lặp, ra) | `Spell_Simple_Enter` → `Spell_Simple_Idle_Loop` → `Spell_Simple_Exit` | vào 0,25 s; lặp 0,5 s (khớp nhịp 0,75 → 0,45 s, co theo nhịp); ra 0,2 s | mỗi vòng lặp: hạt mới sáng ở 60% |
 | La Hán Quyền | A: đấm lao người ở thế tấn thấp; B: đánh từ trên xuống ở thế đứng; nối vòng A-B | Mixamo "punching", "quad punch", "fist fight" | A: `Punch_Cross`; B: `Punch_Jab` (UAL1) | mỗi clip 0,3 s | A 45%, B 45% |
 | Ca Diệp Thoái | đá ngang cao rồi xoay người đá tiếp, đứng tại chỗ (nhích tới 1 ô do sim) | Mixamo "roundhouse kick", "mma kick", "spin kick" | `Kick` (UAL Pro, cần kiểm) | 0,75 s cho 3 nhịp | 25%, 55%, 85% |
 | Vi Đà Quyền | vung tay ngang rộng ở thế tấn thấp, xoay người | UAL2 `Melee_Hook` + `Melee_Hook_Rec` (miễn phí, cần kiểm dáng tấn) | Mixamo "hook punch", "elbow punch" | 0,5 s | 50% |
@@ -457,3 +457,19 @@ Mockup lấy tranh nền, mảnh vàng và icon HUD từ `Art/_Example/hud/mocku
 6. Chữ "Kháng": cần sim báo sự kiện miễn khống chế (mục 5.3).
 7. Bao Tay không bay như binh khí khác mà đeo trên hai tay (mục 6.4). Sửa câu "bao tay là Trảo" ở tranh-trang-bi.md (mục 6.1).
 8. Clip động tác có thể làm gói web vượt trần (mục 8).
+
+## 12. Ghi chú của agent code (21/12/2026)
+
+Chỗ làm lệch tài liệu này, để bên thiết kế soát:
+
+1. **Lời dẫn `t7_gauntlet` dài 138 ký tự**, quá mức 120 của trang-bi.md mục 5. Đang nhập nguyên văn và ghi ngoại lệ trong test; cần bản rút gọn.
+2. **Mô tả La Hán Trận** sửa "tăng công và phòng" thành "tăng tốc chạy và nội phòng" cho đúng luật (chủ dự án đồng ý).
+3. **Tranh Bao Tay** nằm ở `Assets/Game/Art/Items/Pack/` như mọi tranh đồ, không phải `Items/Resources/Items/` (thư mục đó đã bỏ).
+4. **Bộ chiêu mặc định (mục 3.5):** cụm chiêu thật có 1 ô to và 8 ô cung, nên bộ 1 tự xếp đủ cả hai đường của chuỗi cùng Thất Bảo và Huệ Nhãn; Long Trảo Thủ, La Hán Trận rơi sang bộ 2. Không tách đường quyền, đường cước thành hai bộ.
+5. **Cửa sổ nối chiêu** theo thieu-lam.md là 3, 2, 2 giây (cộng tối đa 1 giây của Long Hổ), tính từ lúc dứt động tác; vành đếm ngược đọc số này.
+6. **Nhịp Ca Diệp Thoái** đặt ở 17, 50, 83% để mỗi nhịp là một cú đá cao riêng (phát clip `mx_mma_kick` ba lần), thay cho ba chớp trên cùng một cú.
+7. **Vô Ảnh Cước** tạm dùng ba cú đá cao tới khi có clip quét thấp; Vi Đà dùng `Punch_Cross`, Đại Tu Di và Long Trảo dùng `Spell_Simple_Shoot`, Như Lai dùng `Spell_Simple_Enter` rồi `Shoot`, Thất Bảo dùng `Spell_Simple_Idle_Loop`.
+8. `mx_reaction.fbx` chưa nhập: nhân vật đã có hai clip trúng đòn của UAL.
+9. **Bao Tay 3D:** mới ẩn binh khí bay khi cầm Bao Tay; hình bọc tay và linh mạch cam chưa làm.
+10. Chữ "Kháng" hiện bằng chữ nổi thường màu bạc, chưa có vòng tròn vỡ đôi sau chữ.
+

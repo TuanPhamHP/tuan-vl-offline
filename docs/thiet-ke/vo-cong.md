@@ -81,7 +81,7 @@ Trùng sinh không giới hạn nghĩa là chỉ số tăng mãi. Muốn game kh
 
 Nhịp lên cấp (chủ dự án chốt: khó hơn mức 100 và 60 giờ khoảng 30%): lần đầu từ cấp 1 lên 125 khoảng 130 giờ auto; mỗi lần trùng sinh từ cấp 10 lên 125 khoảng 78 giờ, chưa tính thời gian săn Lõi Luân Hồi. Giữ nhịp cấp 1 đến 60 gần như hiện tại để người mới không nản, độ khó dồn vào đoạn sau cấp 60. Chỉnh bằng sim.
 
-Tẩy điểm tiềm năng: trùng sinh luôn xóa sạch tiềm năng đã cộng. Khi chưa trùng sinh thì phải dùng vật phẩm Lõi Tái Thiết, số lượng cần tăng gấp đôi theo số lần tẩy (xem nhóm C trong [kinh-te.md](kinh-te.md)).
+Tẩy điểm tiềm năng: trùng sinh luôn xóa sạch tiềm năng đã cộng. Khi chưa trùng sinh thì phải dùng vật phẩm Lõi Tái Thiết, số lượng cần tăng gấp đôi theo số lần tẩy (xem nhóm C trong [kinh-te.md](kinh-te.md)). Riêng nhân vật chưa vào phái (Tân Thủ) được tẩy miễn phí, không giới hạn số lần, bằng nút "Tẩy điểm" trên bảng Nhân vật; vào phái rồi thì quay về luật Lõi Tái Thiết (chủ dự án chốt 19/12/2026).
 
 ## 4. Điểm tiềm năng và chỉ số chiến đấu
 

@@ -19,6 +19,8 @@ namespace LacKiem.Sim
         public Pt Boss;
         /// <summary>khoảng cách tới đường mòn, dùng để tô nền (Float32Array của bản web)</summary>
         public float[] Road;
+        /// <summary>Cổng chuyển map (chỉ map tĩnh lấy từ JX2 có); null là không có</summary>
+        public Jx2Portal[] Portals;
     }
 
     public static class MapGen
@@ -55,7 +57,54 @@ namespace LacKiem.Sim
             ["quy_thanh"] = (0.14, 0.035, 0.8),
         };
 
-        public static MapRt GenMap(MapDef def) => def.Town == true ? GenTown(def) : GenWild(def);
+        public static MapRt GenMap(MapDef def) => Jx2Maps.ALL.TryGetValue(def.Id, out var jx) ? GenJx(def, jx) : def.Town == true ? GenTown(def) : GenWild(def);
+
+        /// <summary>
+        /// Map tĩnh lấy từ JX2 (Jx2Maps, Tools/Jx2Gen/jx2world.py): ô chặn đọc từ dữ liệu, không sinh cây, nước, đường mòn. Tâm bãi quái
+        /// và chỗ boss tính sẵn lúc sinh dữ liệu (Jx2Map.CampXY, BossX), theo thứ tự MapDef.Camps. Dữ liệu cũ không có CampXY (hoặc số bãi
+        /// không khớp) thì rải bãi trên chỗ trống rộng, cách nhau, xếp theo khoảng cách từ điểm vào để cấp tăng dần như map sinh ngẫu nhiên.
+        /// </summary>
+        static MapRt GenJx(MapDef def, Jx2Map d)
+        {
+            int n = d.N; var block = d.Block(); var water = new byte[n * n]; var road = new float[n * n]; for (int q = 0; q < road.Length; q++) road[q] = 99;
+            var entry = new Pt(d.EntryX, d.EntryY); var camps = new List<Camp>();
+            Pt boss = def.Boss != null && !double.IsNaN(d.BossX) ? new Pt(d.BossX, d.BossY) : null;
+            if (def.Camps != null && d.CampXY != null && d.CampXY.Length == def.Camps.Count * 2)
+            {
+                for (int i = 0; i < def.Camps.Count; i++) camps.Add(new Camp { X = d.CampXY[2 * i], Y = d.CampXY[2 * i + 1], Mob = def.Camps[i].Mob, Lvl = def.Camps[i].Lvl, R = World.CAMP_R });
+                return new MapRt { Def = def, N = n, Block = block, Props = new List<Prop>(), Camps = camps, Water = water, Entry = entry, Boss = boss, Road = road, Portals = d.Portals };
+            }
+            if (def.Camps != null && def.Camps.Count > 0)
+            {
+                var rng = new Rng(def.Seed * 7919);
+                // Chỗ đặt được bãi: mọi ô trong bán kính 4 quanh tâm đều trống
+                bool open(double x, double y)
+                {
+                    for (int j = -4; j <= 4; j++) for (int i = -4; i <= 4; i++)
+                    {
+                        int a = (int)x + i, b = (int)y + j;
+                        if (a < 0 || b < 0 || a >= n || b >= n || block[b * n + a] == 1) return false;
+                    }
+                    return true;
+                }
+                var pts = new List<Pt>(); int total = def.Camps.Count;
+                for (double minD = World.CAMP_R * 3.2; pts.Count < total && minD > World.CAMP_R * 1.2; minD -= 0.5)
+                {
+                    pts = new List<Pt>();
+                    for (int i = 0; i < 6000 && pts.Count < total; i++)
+                    {
+                        var p = new Pt(rng.Range(6, n - 6), rng.Range(6, n - 6));
+                        if (!open(p.X, p.Y) || JsMath.Hypot(p.X - entry.X, p.Y - entry.Y) < World.CAMP_R + 6) continue;
+                        bool far = true;
+                        if (d.Portals != null) foreach (var o in d.Portals) if (JsMath.Hypot(p.X - o.X, p.Y - o.Y) < World.CAMP_R + 6) far = false;
+                        if (far && pts.TrueForAll(q => JsMath.Hypot(p.X - q.X, p.Y - q.Y) > minD)) pts.Add(p);
+                    }
+                }
+                Js.Sort(pts, (a, b) => JsMath.Hypot(a.X - entry.X, a.Y - entry.Y) - JsMath.Hypot(b.X - entry.X, b.Y - entry.Y));
+                for (int i = 0; i < def.Camps.Count && i < pts.Count; i++) camps.Add(new Camp { X = pts[i].X, Y = pts[i].Y, Mob = def.Camps[i].Mob, Lvl = def.Camps[i].Lvl, R = World.CAMP_R });
+            }
+            return new MapRt { Def = def, N = n, Block = block, Props = new List<Prop>(), Camps = camps, Water = water, Entry = entry, Boss = boss, Road = road, Portals = d.Portals };
+        }
 
         static MapRt GenWild(MapDef def)
         {

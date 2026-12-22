@@ -123,6 +123,11 @@ Quy tắc như mục 5.1 của trang-bi.md. Bậc 1 của Trảo dùng chung dò
 ## 10. Chưa chốt
 
 1. 14 tên và lời dẫn ở mục 9. Chủ dự án merge PR này nghĩa là đã duyệt.
-2. Ô quần: thêm ô vào `Char`, chỉ số gốc của quần, migrate save, chỗ ô quần trên bảng Nhân vật. Đây là việc của chủ dự án và agent code; thiết kế chỉ cần quần có ô riêng cạnh áo trên bảng Nhân vật.
+2. ~~Ô quần: thêm ô vào `Char`, chỉ số gốc của quần, migrate save, chỗ ô quần trên bảng Nhân vật.~~ Đã làm ngày 19/12/2026, trừ lưới quần 3D trên nhân vật (mục 7). Ô `pants` đứng ngay sau áo trong `Items.SLOTS`; chỉ số gốc do chủ dự án duyệt (`Def = round((4 + 1,8 × cấp) × m)`, `Hp = round((8 + 3,2 × cấp) × m)`, nằm giữa nón và áo); save không cần migrate vì `equip` là bảng theo tên ô. Trên bảng Nhân vật, ô quần nằm ngay dưới ô áo ở cả bản máy tính và bản điện thoại; Túi đồ có thêm tab lọc Quần cạnh tab Áo. Chi tiết ở mục 1 và 12 của [../trang-bi.md](../trang-bi.md).
 3. Cường hóa tối đa +12 hay +15 (11.15 của ../trang-bi.md).
 4. Tranh đồ catalog (67 món) và đồ nhánh: vẽ sau, đi tiếp lên trên dải Tầm cao.
+5. Ghi chú của agent code (19/12/2026), sau khi đưa tranh và 14 dòng mục 9 vào `BASE_LOOKS` và làm hình đồ rơi (`Runtime/World/DropView.cs`):
+   - Tiền (Đồng) và tinh thiết chưa có tranh. Hình rơi của hai thứ này đang vẽ tạm bằng code (đồng tiền cổ có lỗ vuông, thỏi thép xám lam). Cần tranh 128 px cho tiền và tinh thiết để thay.
+   - Trang bị chưa có tranh (Ổ Cổ, Châm Từ Trường, đồ catalog sau này) rơi ra thì hiện một chấm tròn màu phẩm chất, vì icon ô của túi đồ là hình véc-tơ của giao diện, không vẽ được trong thế giới. Cần chốt hình thay thế nếu muốn khác.
+   - Cột sáng: trang bị từ Cực phẩm, linh thạch (không khóa) và vật phẩm như Lõi Luân Hồi có cột; linh thạch khóa rơi thường xuyên nên chưa có cột. Chờ chốt.
+   - Hình trên nhân vật 3D của quần (mục 7) và hiệu ứng sáng cường hóa (mục 6) chưa làm trong đợt này. `Look.Gear.Pants` (bậc ngoại trang và phẩm chất của quần đang mặc) đã có sẵn cho phần lưới quần, renderer chưa đọc.

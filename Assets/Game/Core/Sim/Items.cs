@@ -19,8 +19,15 @@ namespace LacKiem.Sim
 
     public static class Items
     {
-        public static readonly string[] SLOTS = { "weapon", "helm", "armor", "boots", "pendant", "ring" };
-        public static readonly JsMap<string> SLOT_NAME = new JsMap<string> { ["weapon"] = "Vũ khí", ["helm"] = "Nón", ["armor"] = "Áo", ["boots"] = "Giày", ["pendant"] = "Ngọc bội", ["ring"] = "Nhẫn" };
+        /// <summary>
+        /// Sáu ô trang bị theo JX2 (trang duyệt "Duyệt đồ JX2" 22/12/2026): vũ khí, mão, áo, hạ y và hai ô trang sức. Khóa ô giữ như cũ:
+        /// ring, pendant là Trang sức 1, 2 và nhận cùng một loại món (Slot "ring": hương nang, ngọc bội, hộ phù, nhẫn). Ô giày bỏ; giày,
+        /// ngọc bội cũ trong save đổi thành trang sức (Items.ToJx2)
+        /// </summary>
+        public static readonly string[] SLOTS = { "weapon", "helm", "armor", "pants", "ring", "pendant" };
+        public static readonly JsMap<string> SLOT_NAME = new JsMap<string> { ["weapon"] = "Vũ khí", ["helm"] = "Mão", ["armor"] = "Áo", ["pants"] = "Hạ y", ["boots"] = "Giày", ["pendant"] = "Trang sức", ["ring"] = "Trang sức" };
+        /// <summary>Ô trang sức thứ hai: món Slot "ring" mặc vào ô ring hoặc ô này (EquipSlot)</summary>
+        public const string RING2 = "pendant";
         public static readonly string[] Q_NAME = { "Thường", "Tốt", "Hiếm", "Cực phẩm", "Thần binh" };
         public static readonly string[] Q_COLOR = { "#cfc3ad", "#7fc06a", "#68a9dd", "#c48be8", "#f2c14e" };
         /// <summary>Màu sáu phẩm cấp dược phẩm: năm màu phẩm chất đồ, thêm đỏ cam cho Tiên phẩm</summary>
@@ -29,7 +36,7 @@ namespace LacKiem.Sim
         static readonly string[] TIER = { "Thô", "Thanh Phong", "Huyền Thiết", "U Minh", "Hàn Tinh", "Xích Viêm", "Thiên Cương" };
         static readonly JsMap<string[]> NOUN = new JsMap<string[]>
         {
-            ["helm"] = new[] { "Khăn", "Mũ", "Quan" }, ["armor"] = new[] { "Trường Bào", "Giáp Y", "Chiến Bào" }, ["boots"] = new[] { "Hài", "Ngoa", "Bộ Vân Hài" },
+            ["helm"] = new[] { "Khăn", "Mũ", "Quan" }, ["armor"] = new[] { "Trường Bào", "Giáp Y", "Chiến Bào" }, ["pants"] = new[] { "Quần", "Khố", "Chiến Quần" }, ["boots"] = new[] { "Hài", "Ngoa", "Bộ Vân Hài" },
             ["pendant"] = new[] { "Ngọc Bội", "Hộ Phù", "Ngọc Hoàn" }, ["ring"] = new[] { "Chỉ Hoàn", "Nhẫn", "Ban Chỉ" },
         };
 
@@ -37,8 +44,8 @@ namespace LacKiem.Sim
         public static readonly JsMap<AffixDef> AFFIX = new JsMap<AffixDef>
         {
             ["atkP"] = new AffixDef { Name = "Công lực", Max = l => 0.04 + l * 0.0014, Pct = true, Slots = new[] { "weapon", "ring", "pendant" } },
-            ["hpP"] = new AffixDef { Name = "Sinh lực", Max = l => 0.04 + l * 0.0015, Pct = true, Slots = new[] { "armor", "helm", "pendant" } },
-            ["defP"] = new AffixDef { Name = "Phòng thủ", Max = l => 0.06 + l * 0.002, Pct = true, Slots = new[] { "armor", "helm", "boots" } },
+            ["hpP"] = new AffixDef { Name = "Sinh lực", Max = l => 0.04 + l * 0.0015, Pct = true, Slots = new[] { "armor", "helm", "pendant", "pants" } },
+            ["defP"] = new AffixDef { Name = "Phòng thủ", Max = l => 0.06 + l * 0.002, Pct = true, Slots = new[] { "armor", "helm", "boots", "pants" } },
             ["crit"] = new AffixDef { Name = "Chí mạng", Max = l => 0.02 + l * 0.0006, Pct = true, Slots = new[] { "weapon", "ring", "helm" } },
             ["critD"] = new AffixDef { Name = "Sát thương chí mạng", Max = l => 0.08 + l * 0.003, Pct = true, Slots = new[] { "weapon", "ring" } },
             ["haste"] = new AffixDef { Name = "Tốc độ ra đòn", Max = l => 0.03 + l * 0.0008, Pct = true, Slots = new[] { "weapon", "ring", "boots" } },
@@ -73,10 +80,73 @@ namespace LacKiem.Sim
         public static string LookKey(Item it) => "t" + Js.Num(LookTier(it.Lvl)) + "_" + (it.Slot == "weapon" ? it.WeaponType ?? "" : it.Slot);
         /// <summary>Tên riêng, lời dẫn và tranh của món; món chưa có dòng trong BASE_LOOKS thì null</summary>
         public static LacKiem.Data.ItemLook ItemLook(Item it) => ItemLooks.BASE_LOOKS[LookKey(it)];
-        /// <summary>Tên hiển thị: tên riêng theo bảng nếu có, không thì tên lưu trên món (đồ cũ giữ tên ghép trong save, chỉ đổi lúc hiển thị)</summary>
-        public static string ItemName(Item it) => ItemLook(it)?.Name ?? it.Name;
+        /// <summary>
+        /// Tên hiển thị: món JX2 lấy tên mẫu; đồ lớp nền lấy tên riêng theo bảng nếu có, không thì tên lưu trên món (đồ cũ giữ tên ghép
+        /// trong save, chỉ đổi lúc hiển thị)
+        /// </summary>
+        public static string ItemName(Item it) => Jx2Items.Get(it.T)?.Name ?? ItemLook(it)?.Name ?? it.Name;
 
-        public static double PlusMul(double p) => 1 + 0.07 * p + (p > 7 ? 0.04 * (p - 7) : 0);
+        /// <summary>Ô mà món sẽ vào khi mặc: trang sức vào ô ring nếu trống, không thì ô trang sức thứ hai nếu trống, đầy cả hai thì thay món yếu hơn</summary>
+        public static string EquipSlot(JsMap<Item> eq, Item it)
+        {
+            if (it.Slot != "ring") return it.Slot;
+            var a = eq["ring"]; var b = eq[RING2];
+            if (a == null || a == it) return "ring";
+            if (b == null || b == it) return RING2;
+            return a.Atk + a.Hp <= b.Atk + b.Hp ? "ring" : RING2;
+        }
+
+        /// <summary>
+        /// Gắn mẫu JX2 cho món: tên, mã mẫu, loại vũ khí theo mẫu. Món mới sinh (fresh) giữ chỉ số theo đường cong của game (MakeItem)
+        /// nhân hệ số mạnh yếu K của mẫu, nên nhịp lên cấp giữ như cũ; đồ cũ trong save đổi sang mẫu cùng ô, cấp gần nhất, giữ nguyên
+        /// chỉ số, phẩm chất, cường hóa (đề xuất "Đồ cũ trong bản lưu"). Giày, ngọc bội (ô đã bỏ) thành trang sức: trang sức có cả công
+        /// lực của nhẫn cũ và nửa sinh lực của ngọc bội cũ. Không có mẫu hợp thì để nguyên món
+        /// </summary>
+        public static void ApplyJx2(Item it, string sex, string branch, bool fresh)
+        {
+            if (!Jx2Items.Loaded) return;
+            if (it.Slot == "boots" || it.Slot == RING2) it.Slot = "ring";
+            var t = Jx2Items.Pick(it.Slot, it.Lvl, it.Slot == "weapon" ? it.WeaponType : null, sex, branch, it.Id);
+            // Vũ khí loại chưa có mẫu JX2 (loại riêng của game cũ như nỏ, phất trần) thì lấy mẫu vũ khí bất kỳ loại cùng cấp
+            if (t == null && it.Slot == "weapon") t = Jx2Items.Pick("weapon", it.Lvl, null, sex, branch, it.Id);
+            if (t == null) return;
+            Fit(it, t, fresh);
+        }
+        /// <summary>Gắn mẫu t cho món: mã, tên, loại vũ khí; fresh thì nhân chỉ số gốc với hệ số K; trang sức có cả công lực và sinh lực</summary>
+        static void Fit(Item it, ItemTpl t, bool fresh)
+        {
+            it.T = t.Id; it.Name = t.Name;
+            double m = 1 + 0.13 * it.Q;
+            if (it.Slot == "weapon") { if (fresh) it.Atk = Js.Round(it.Atk * t.K); if (t.WType != null && Equipment.WEAPON_TYPES[t.WType] != null) it.WeaponType = t.WType; }
+            else if (it.Slot == "ring") { if (!Tr(it.Atk)) it.Atk = Js.Round((2 + 0.8 * it.Lvl) * m); if (!Tr(it.Hp)) it.Hp = Js.Round((9 + 3.75 * it.Lvl) * m); }
+            else if (fresh) it.Def = Js.Round(it.Def * t.K);
+        }
+        /// <summary>
+        /// Món đúng mẫu t (mua ở cửa hàng NPC): đồ trắng phẩm Thường, cấp bằng cấp yêu cầu của mẫu, chỉ số theo đường cong của game nhân
+        /// K. Gieo bằng RNG riêng theo id món nên không đụng chuỗi ngẫu nhiên chiến đấu
+        /// </summary>
+        public static Item FromTpl(ItemTpl t, double id, string sect)
+        {
+            var it = MakeItem(new Rng(id + 7919), id, sect, t.Lvl, 0, t.Slot, null, t.WType ?? (t.Slot == "weapon" ? "sword" : null));
+            Fit(it, t, true);
+            return it;
+        }
+        static bool Tr(double v) => v != 0 && !double.IsNaN(v);
+
+        /// <summary>
+        /// Hệ số chỉ số gốc ở cấp cường hóa p theo bảng JX2 (enhance_weapon, enhance_cloth/cap/shoe của server; trang duyệt "Duyệt đồ
+        /// JX2" 22/12/2026): mỗi cấp cộng thêm phần trăm chỉ số gốc, vũ khí ENH_WEAPON, món khác ENH_ARMOR, cộng dồn qua các cấp
+        /// </summary>
+        public static double PlusMul(double p, bool weapon)
+        {
+            var t = weapon ? ENH_WEAPON : ENH_ARMOR; double s = 0; int n = (int)Math.Min(t.Length, Math.Max(0, p));
+            for (int i = 0; i < n; i++) s += t[i];
+            return 1 + s / 100;
+        }
+        public static double PlusMul(Item it) => PlusMul(it.Plus, it.Slot == "weapon");
+        /// <summary>Phần trăm chỉ số gốc cộng thêm ở từng cấp cường hóa 1..20 (OutEnhance, InterEnhance của JX2): vũ khí và các món khác</summary>
+        static readonly double[] ENH_WEAPON = { 1, 1, 3, 4, 5, 6, 10, 5, 5, 5, 3, 3, 3, 2, 2, 3, 3, 2, 2, 2 };
+        static readonly double[] ENH_ARMOR = { 2, 3, 3, 6, 8, 12, 16, 5, 5, 5, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2 };
 
         public static double RollQuality(Rng rng, double luck)
         {
@@ -105,6 +175,8 @@ namespace LacKiem.Sim
             if (s == "ring") it.Atk = Js.Round((2 + 0.8 * l) * m);
             if (s == "armor") { it.Def = Js.Round((5 + 2.3 * l) * m); it.Hp = Js.Round((10 + 4 * l) * m); }
             if (s == "helm") { it.Def = Js.Round((3 + 1.3 * l) * m); it.Hp = Js.Round((6 + 2.5 * l) * m); }
+            // Quần: nằm giữa nón và áo (chủ dự án duyệt đề xuất 19/12/2026)
+            if (s == "pants") { it.Def = Js.Round((4 + 1.8 * l) * m); it.Hp = Js.Round((8 + 3.2 * l) * m); }
             if (s == "boots") it.Def = Js.Round((3 + 1.3 * l) * m);
             if (s == "pendant") it.Hp = Js.Round((18 + 7.5 * l) * m);
             var pool = AFFIX.Keys().FindAll(k =>
@@ -127,18 +199,22 @@ namespace LacKiem.Sim
 
         static readonly double[] SELL_Q = { 1, 1.8, 3.5, 8, 20 };
         static readonly double[] IRON_Q = { 1, 1.6, 3, 7, 18 };
-        static readonly double[] ENH_RATE = { 1, 1, 1, 1, 0.85, 0.72, 0.6, 0.48, 0.38, 0.3, 0.22, 0.16 };
+        /// <summary>Tỉ lệ thành công khi cường hóa từ +p lên +(p+1) (SucessOdd của JX2, cấp đích 1..20)</summary>
+        static readonly double[] ENH_RATE = { 1, 0.7, 0.6, 0.5, 0.4, 0.3, 0.3, 0.3, 0.7, 0.2, 0.2, 0.2, 0.1, 0.05, 0.01, 0.1, 0.07, 0.05, 0.04, 0.01 };
+        /// <summary>Cấp đích từ mức này trở lên mà thất bại thì rớt một cấp (JX2 có bùa giữ cấp từ cấp đích 12); dưới mức này thất bại chỉ mất tiền, tinh thiết</summary>
+        public const double PLUS_DROP = 12;
 
         public static double SellPrice(Item i) => Js.Round((4 + i.Lvl * 2.2) * SELL_Q[(int)i.Q]);
         public static double IronYield(Item i) => Math.Max(1, Js.Round((1 + i.Lvl / 12) * IRON_Q[(int)i.Q]));
         public static EnhanceCostDef EnhanceCost(Item i) => new EnhanceCostDef
         {
-            Money = Js.Round((30 + i.Lvl * 14) * JsMath.Pow(1.35, i.Plus)),
-            Iron = Js.Round((2 + i.Lvl / 9) * JsMath.Pow(1.28, i.Plus)),
+            // Giá tăng chậm hơn bảng 12 cấp cũ (1,35 và 1,28 mỗi cấp) để +20 vẫn với tới được
+            Money = Js.Round((30 + i.Lvl * 14) * JsMath.Pow(1.25, i.Plus)),
+            Iron = Js.Round((2 + i.Lvl / 9) * JsMath.Pow(1.2, i.Plus)),
             // [..][i.plus] ?? 0: ngoài mảng (hoặc chỉ số lẻ) là undefined
             Rate = i.Plus >= 0 && i.Plus < ENH_RATE.Length && i.Plus == Math.Floor(i.Plus) ? ENH_RATE[(int)i.Plus] : 0,
         };
-        public const double PLUS_MAX = 12;
+        public const double PLUS_MAX = 20;
         /// <summary>Giá sửa đầy độ bền (nhóm B): theo cấp, phẩm chất, cường hóa; tăng theo bình phương phần đã hỏng</summary>
         public static double RepairCost(Item i)
         {

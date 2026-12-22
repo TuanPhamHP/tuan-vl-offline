@@ -10,19 +10,18 @@ namespace LacKiem.Runtime.UI
 {
     /// <summary>
     /// Cửa hàng linh thạch (chủ dự án 19/12/2026, bố cục theo màn cửa hàng của game kiếm hiệp trên điện thoại, hình theo
-    /// docs/thiet-ke/giao-dien/vat-pham-linh-thach.md mục 5): hai quầy Linh Phường (linh thạch khóa, món mua ra bị khóa) và Thiên Khố
-    /// (linh thạch thường). Từ trái sang: cột tab quầy, cột chi tiết của món đang chọn (tranh lớn, bảng tên, các dòng "nhãn: giá trị",
+    /// docs/thiet-ke/giao-dien/vat-pham-linh-thach.md mục 5): hai quầy Ngự Các (linh thạch thường) và Ngự Các khóa (linh thạch khóa,
+    /// món mua ra bị khóa), hàng theo Ngự Các của JX2 (Data/Shops.cs). Từ trái sang: cột tab quầy, cột chi tiết của món đang chọn (tranh lớn, bảng tên, các dòng "nhãn: giá trị",
     /// lời dẫn, dòng ghi chú), lưới 2 × 2 ô hàng (tên, tranh, nút giảm tăng số lượng, đơn giá, thành tiền), cột lật trang; đáy là số
     /// dư, tổng tiền và nút "Giao dịch" mua cả giỏ một lượt. Màn dọc xếp đứng: tab, lưới, chi tiết, đáy.
-    /// Chỉ mua và cất (Game.BuyGoods): món mua về nằm trong c.Mats và hiện ở Túi đồ; chưa có công dụng trừ Lõi Luân Hồi (trùng sinh)
-    /// và hai món đan ủy thác (bấm "Dùng" ở Túi đồ để cộng quỹ thời gian treo máy lúc rời game, Game.UseGoods).
+    /// Chỉ mua và cất (Game.BuyGoods): món mua về nằm trong c.Mats và hiện ở Túi đồ, riêng ngựa vào ô thú cưỡi (mỗi con mua một lần).
     /// Bảng không dựng lại theo g.Rev (auto chạy làm Rev đổi liên tục, cú chạm vào nút số lượng sẽ rơi); Frame tự so số dư và số
     /// món đang có rồi mới dựng lại.
     /// </summary>
     public sealed class ShopPanel : GearPanelBase
     {
         public override string Id => "shop-linh";
-        public override string Title => "Linh Phường";
+        public override string Title => "Ngự Các";
         public override Key? Hotkey => Key.L;
         public override float Width => 960;
         public override bool Themed => true;
@@ -39,9 +38,11 @@ namespace LacKiem.Runtime.UI
         /// <summary>Số ô hàng mỗi trang (lưới 2 × 2)</summary>
         const int PER = 4, COLS = 2;
 
-        /// <summary>Chỉ cho công cụ chụp (DevShot): mở sẵn quầy này (0 Linh Phường, 1 Thiên Khố) và đặt sẵn vài số lượng để soi dòng tổng</summary>
+        /// <summary>Chỉ cho công cụ chụp (DevShot): mở sẵn quầy này (0 Ngự Các, 1 Ngự Các khóa) và đặt sẵn vài số lượng để soi dòng tổng</summary>
         public static int DevTab = -1;
         public static bool DevCart;
+        /// <summary>Chỉ cho DevShot: mở sẵn trang cuối của quầy (soi ô ngựa mục Bách Thú)</summary>
+        public static bool DevLast;
 
         int tab;
         readonly int[] page = new int[Shops.ALL.Length];
@@ -68,6 +69,7 @@ namespace LacKiem.Runtime.UI
             base.OnOpen(g);
             foreach (var q in qty) q.Clear();
             if (DevTab >= 0 && DevTab < Shops.ALL.Length) tab = DevTab;
+            if (DevLast) { page[tab] = (Shops.ALL[tab].Goods.Length - 1) / PER; sel[tab] = Shops.ALL[tab].Goods[page[tab] * PER].Id; }
             if (DevCart) { var s = Shops.ALL[tab]; for (int i = 0; i < s.Goods.Length && i < 2; i++) if (s.Goods[i].Price != null) qty[tab][s.Goods[i].Id] = i + 2; }
         }
 
@@ -115,9 +117,12 @@ namespace LacKiem.Runtime.UI
 
         void Pick(string id) { sel[tab] = id; Msg = null; Note = null; Host.Refresh(); }
 
-        void Bump(ShopGood d, int by)
+        /// <summary>Số lượng tối đa đặt được cho một món: ngựa một con (đã có thì 0), món khác Shops.BUY_MAX</summary>
+        static int MaxOf(Game g, string id) => Mounts.Get(id) == null ? (int)Shops.BUY_MAX : g.HasMount(id) ? 0 : 1;
+
+        void Bump(Game g, ShopGood d, int by)
         {
-            int n = Mathf.Clamp(Qty(d.Id) + by, 0, (int)Shops.BUY_MAX);
+            int n = Mathf.Clamp(Qty(d.Id) + by, 0, MaxOf(g, d.Id));
             if (n > 0) qty[tab][d.Id] = n; else qty[tab].Remove(d.Id);
             sel[tab] = d.Id; Msg = null; Note = null; Host.Refresh();
         }
@@ -172,7 +177,7 @@ namespace LacKiem.Runtime.UI
                 int ti = i; bool on = i == tab;
                 var b = new Button(() => { if (tab == ti) return; tab = ti; Msg = null; Note = null; Host.Refresh(); }) { text = Shops.ALL[i].Name };
                 b.style.fontSize = F(12); b.style.color = Theme.Col(on ? ac : Theme.TX3);
-                if (on && Bold != null) b.style.unityFontDefinition = FontDefinition.FromSDFFont(Bold);
+                UseDisp(b);
                 b.style.backgroundColor = on ? Theme.Col(ac, 0.14f) : Theme.Col(Theme.BG2, 0.7f);
                 b.style.height = U(34); b.style.paddingLeft = b.style.paddingRight = U(4); b.style.paddingTop = b.style.paddingBottom = 0;
                 b.style.marginLeft = b.style.marginTop = 0; b.style.unityTextAlign = TextAnchor.MiddleCenter; b.style.whiteSpace = WhiteSpace.NoWrap;
@@ -233,7 +238,7 @@ namespace LacKiem.Runtime.UI
             // Tên: chạm để xem chi tiết
             var head = new Button(() => Pick(id)) { text = look.Name };
             head.style.fontSize = F(11); head.style.color = Theme.QCol(q, sold ? 1 : 0.6f);
-            if (Bold != null) head.style.unityFontDefinition = FontDefinition.FromSDFFont(Bold);
+            UseDisp(head);
             head.style.height = U(22); head.style.flexShrink = 0; head.style.backgroundColor = Theme.QCol(q, 0.10f);
             head.style.marginLeft = head.style.marginRight = head.style.marginTop = head.style.marginBottom = 0;
             head.style.paddingLeft = head.style.paddingRight = U(4); head.style.paddingTop = head.style.paddingBottom = 0;
@@ -258,10 +263,10 @@ namespace LacKiem.Runtime.UI
             {
                 // [−] n [+]
                 var step = Row(); step.style.justifyContent = Justify.SpaceBetween; step.style.marginBottom = U(4);
-                step.Add(StepBtn(false, n > 0, () => Bump(d, -1)));
+                step.Add(StepBtn(false, n > 0, () => Bump(g, d, -1)));
                 var num = Lbl(Fmt.Num(n), F(13), n > 0 ? Theme.TX1 : Theme.TX4, true); num.style.flexGrow = 1; num.style.unityTextAlign = TextAnchor.MiddleCenter;
                 step.Add(num);
-                step.Add(StepBtn(true, n < Shops.BUY_MAX, () => Bump(d, 1)));
+                step.Add(StepBtn(true, n < MaxOf(g, id), () => Bump(g, d, 1)));
                 right.Add(step);
                 double bal = g.ShopBalance(shop.Id);
                 right.Add(PriceRow("Giá", shop, d.Price.Value, d.Price.Value > bal ? Theme.NG : Theme.BON));
@@ -421,6 +426,7 @@ namespace LacKiem.Runtime.UI
 
             // Các dòng "nhãn: giá trị"
             if (look.Kind != look.Name) sc.Add(Line("Loại", look.Kind));
+            string tabName = Shops.NguCacTab(d.Id); if (tabName != "") sc.Add(Line("Mục", tabName));
             var pr = Row(); pr.style.marginBottom = U(2);
             var pk = Lbl("Giá", F(11), Theme.TX3); pk.style.width = U(54); pk.style.flexShrink = 0; pr.Add(pk);
             if (d.Price != null)
@@ -430,17 +436,27 @@ namespace LacKiem.Runtime.UI
             }
             else pr.Add(Lbl("Chưa bán", F(11), Theme.TX3, true));
             sc.Add(pr);
-            double free = g.GoodsHave(d.Id, false), locked = g.GoodsHave(d.Id, true);
-            sc.Add(Line("Đang có", Fmt.Num(free + locked), free + locked > 0 ? Theme.TX1 : Theme.TX4));
-            sc.Add(Line("Khóa", Fmt.Num(locked), locked > 0 ? Theme.QHex(0) : Theme.TX4));
+            var horse = Mounts.Get(d.Id);
+            if (horse != null)
+            {
+                bool have = g.HasMount(d.Id); sc.Add(Line("Đang có", have ? "Đã có" : "Chưa có", have ? Theme.TX1 : Theme.TX4));
+                sc.Add(Line("Tốc chạy", "+" + GearUi.Pct(Mounts.SpeedOf(horse))));
+                string ride = Mounts.UseWhy(horse, g.C.Sect, g.C.Lvl); if (ride != null) sc.Add(Line("Cưỡi", ride, Theme.NG));
+            }
+            else
+            {
+                double free = g.GoodsHave(d.Id, false), locked = g.GoodsHave(d.Id, true);
+                sc.Add(Line("Đang có", Fmt.Num(free + locked), free + locked > 0 ? Theme.TX1 : Theme.TX4));
+                sc.Add(Line("Khóa", Fmt.Num(locked), locked > 0 ? Theme.QHex(0) : Theme.TX4));
+            }
 
             // Lời dẫn, ghi chú công dụng
             if (!string.IsNullOrEmpty(look.Desc))
             {
-                var lore = Lbl(look.Desc, F(11), Theme.LORE); lore.style.unityFontStyleAndWeight = FontStyle.Italic; lore.style.marginTop = U(4); sc.Add(lore);
+                var lore = Lbl(look.Desc, F(11), Theme.LORE); lore.style.marginTop = U(4); sc.Add(lore);
             }
             var note = Lbl(UseNote(g, d, out string ncol), F(11), ncol); note.style.marginTop = U(5); sc.Add(note);
-            if (shop.Locks) { var lk = Lbl("Mua ở Linh Phường thì món bị khóa.", F(10), Theme.QHex(0)); lk.style.marginTop = U(3); sc.Add(lk); }
+            if (shop.Locks && horse == null) { var lk = Lbl("Mua ở Ngự Các khóa thì món bị khóa.", F(10), Theme.QHex(0)); lk.style.marginTop = U(3); sc.Add(lk); }
             box.Add(sc);
             return box;
         }
@@ -474,7 +490,7 @@ namespace LacKiem.Runtime.UI
 
             var row = Row(); row.style.height = U(34);
             var c1 = Coin(shop, U(18)); c1.style.marginRight = U(4); row.Add(c1);
-            var bl = Lbl("Số dư  ", F(11), Theme.TX3); bl.style.whiteSpace = WhiteSpace.NoWrap; row.Add(bl);
+            var bl = Lbl("Số dư  ", F(11), Theme.TX3); bl.style.whiteSpace = WhiteSpace.NoWrap; bl.style.marginRight = U(5); row.Add(bl);
             var bv = Lbl(Fmt.Num(bal), F(13), shop.Locks ? "#7fc8d8" : "#9ff0ff", true); bv.style.whiteSpace = WhiteSpace.NoWrap; row.Add(bv);
             if (tall) { var fill = GearUi.El(); fill.style.flexGrow = 1; row.Add(fill); }
             else { ml.style.flexGrow = 1; ml.style.flexShrink = 1; ml.style.flexBasis = 0; ml.style.marginLeft = U(12); ml.style.marginRight = U(8); row.Add(ml); }

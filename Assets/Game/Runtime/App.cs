@@ -53,7 +53,22 @@ namespace LacKiem.Runtime
             Hud.transform.SetParent(transform, false);
         }
 
-        void Start() => Begin();
+        /// <summary>Bản build chờ gói tranh đồ tải xong rồi mới dựng game (ItemArt.Load); Editor đọc tranh thẳng từ dự án nên vào ngay</summary>
+        void Start()
+        {
+            // Bảng đồ JX2 phải có trước khi nạp save (Game đổi đồ cũ sang đồ JX2 lúc dựng)
+            if (Application.isEditor) { UI.ItemArt.LoadJx2Local(); Begin(); } else StartCoroutine(BeginWithArt());
+        }
+
+        System.Collections.IEnumerator BeginWithArt()
+        {
+            yield return UI.ItemArt.LoadJx2();
+            yield return UI.ItemArt.Load();
+            yield return Jx2Anims.Load();
+            yield return Jx2Closet.Load();
+            yield return Jx2NpcKit.Load();
+            Begin();
+        }
 
         /// <summary>Nạp save ô 0; không có thì mở màn tạo nhân vật (soi tự động bằng DevShot thì tạo ngay Tân Thủ mặc định)</summary>
         void Begin()
@@ -128,6 +143,7 @@ namespace LacKiem.Runtime
                 B.OnEvent(e);
                 t = Perf.Now(); View.OnEvent(e); Perf.Check("WorldView.OnEvent", e.T, t);
                 Hud.OnEvent(e);
+                Jx2FxView.OnEvent(e, G);
                 // Auto chỉ đánh và nhặt thì tới chỗ NPC vẫn mở bảng nói chuyện (nhiệm vụ làm bằng tay)
                 if (e is NpcEvent n && (!B.On || !G.C.Bot.AutoQuest)) Talk(n.Id);
             }
@@ -153,7 +169,7 @@ namespace LacKiem.Runtime
             double left = G.OfflineLeft();
             if (left < 1)
             {
-                const string none = "Chưa dùng Bạch Câu Hoàn nên auto không đánh thay lúc rời game. Mua ở Linh Phường rồi mở Túi đồ bấm Dùng.";
+                const string none = "Chưa dùng Bạch Câu Hoàn nên auto không đánh thay lúc rời game. Mua ở Ngự Các rồi mở Túi đồ bấm Dùng.";
                 Hud.Line(none, "bad"); Hud.Toast(none);
                 yield break;
             }
@@ -212,6 +228,8 @@ namespace LacKiem.Runtime
             if (gap > Economy.OFFLINE_MIN && B.On && G.Testing == null) { StartCoroutine(CatchUp(Math.Min(gap, Economy.OFFLINE_MAX))); return; }
             float real = Time.unscaledDeltaTime;
             Manual(real);
+            // Quà Online (Phúc Lợi): chỉ đếm giây game đang mở và đang chạy, mỗi khung kẹp như vòng lặp; chạy bù và tab ẩn không tới đây
+            if (G.Testing == null) G.AddOnline(Math.Min(real, 0.25));
             acc += Math.Min(real, 0.25);
             int n = 0;
             while (acc >= DT && n < MAX_STEPS) { Step(); acc -= DT; n++; }
@@ -248,16 +266,50 @@ namespace LacKiem.Runtime
             var st = g.CanCast(s.Id);
             if (st == "lock") { Hud.Toast(g.C.Lvl >= s.Unlock ? $"Chưa học {s.Name}. Mở bảng Võ công để học." : $"{s.Name} học được từ cấp {s.Unlock}."); return; }
             if (st == "mp") { Hud.Toast("Không đủ nội lực."); return; }
+            // Chiêu chỉ đánh khi cưỡi (Dương Gia) mà không có ngựa cưỡi được; có ngựa thì lõi tự lên ngựa khi tung (Game.Mount.cs)
+            if (st == "horse") { Hud.Toast($"{s.Name} phải cưỡi ngựa mới đánh được. Chưa có thú cưỡi dùng được."); return; }
             if (st == "cd") return;
+            // Võ Tông (vo-tong.md mục 5.1): thiếu ô, lỡ nhịp nối chiêu, hoặc chưa ra chiêu tầng dưới
+            if (st == "qi") { Hud.Toast($"Tràng hạt chưa đủ, cần {s.Qi} hạt. Ngồi vận công đi đã."); Hud.QiDeny(s.Id, true); return; }
+            if (st == "chain") { Hud.Toast(g.ChainLapsed(s) ? "Lỡ nhịp rồi, đánh lại từ Khởi chiêu." : $"Phải ra {g.ChainNeed(s)} trước đã."); Hud.QiDeny(s.Id, false); return; }
             B.Yield();
             if (Skills.SelfCast(s)) { g.Use(s.Id); return; }
+            // Dương Gia (chủ dự án 22/12/2026): mọi chiêu cung, thương bắn, lao theo hướng chỉ, không cần chọn đúng mục tiêu
+            if (s.Sect == "duonggia") { CastAtPoint(s.Id, AimPoint(s, t)); return; }
             double cur = View.Hover != 0 ? View.Hover : g.Order != null ? g.Order.Target : 0;
             if (t == null) foreach (var m in g.Mobs) if (m.Id == cur && m.Hp > 0) { t = m; break; }
             if (t == null) t = g.NearestMob();
-            if (t == null) { Hud.Toast("Không có mục tiêu ở gần."); return; }
+            if (t == null)
+            {
+                // Thiếu Lâm đánh quyền cước không cần mục tiêu (chủ dự án 21/12/2026): không có quái gần thì tung về phía con trỏ chuột,
+                // màn cảm ứng thì tung về hướng đang quay mặt
+                if (s.Sect != "thieulam") { Hud.Toast("Không có mục tiêu ở gần."); return; }
+                var ms = UnityEngine.InputSystem.Mouse.current;
+                var at = !Quality.Touch && ms != null ? View.ScreenToSim(ms.position.ReadValue()) : new Vector2((float)g.Player.X, (float)g.Player.Y);
+                CastAtPoint(s.Id, at); return;
+            }
             // Chiêu có hồi chiêu chỉ tung một lần rồi đứng yên, không tự đánh thường tiếp (chủ dự án 18/12/2026); đòn thường thì đánh lặp
-            if (s.Cd > 0) g.Attack(t.Id, s.Id, false);
+            // Chiêu tốn tụ khí cũng vậy: bấm một lần ra một chiêu, không đánh lặp tới cạn ô (chủ dự án 21/12/2026)
+            if (s.Cd > 0 || s.Qi.HasValue) g.Attack(t.Id, s.Id, false);
             else g.Attack(t.Id, s.Id, true, MainSkill());
+        }
+
+        /// <summary>
+        /// Điểm nhắm của chiêu theo hướng (Dương Gia): quái được chỉ định hoặc dưới con trỏ; không có thì con trỏ chuột trên đất (máy
+        /// tính, chuột không nằm trên giao diện); màn cảm ứng hoặc bấm nút chiêu trên HUD thì con đang đánh hoặc gần nhất trong tầm,
+        /// không có thì hướng đang quay mặt
+        /// </summary>
+        Vector2 AimPoint(SkillDef s, Actor t)
+        {
+            var g = G; var p = g.Player;
+            if (t == null && View.Hover != 0) foreach (var m in g.Mobs) if (m.Id == View.Hover && m.Hp > 0) { t = m; break; }
+            if (t != null) return new Vector2((float)t.X, (float)t.Y);
+            var ms = UnityEngine.InputSystem.Mouse.current;
+            if (!Quality.Touch && ms != null) { var mp = ms.position.ReadValue(); if (!Hud.OverUi(mp)) return View.ScreenToSim(mp); }
+            if (g.Order != null) foreach (var m in g.Mobs) if (m.Id == g.Order.Target && m.Hp > 0) { t = m; break; }
+            if (t == null) { t = g.NearestMob(); if (t != null && Dist(t, p) > s.Range + 2) t = null; }
+            if (t != null) return new Vector2((float)t.X, (float)t.Y);
+            return new Vector2((float)(p.X + Math.Cos(p.Dir) * s.Range), (float)(p.Y + Math.Sin(p.Dir) * s.Range));
         }
 
         /// <summary>Tung chiêu vào điểm đã nhắm trên đất (giữ nút chiêu rồi kéo, HudCast.cs)</summary>
@@ -289,8 +341,12 @@ namespace LacKiem.Runtime
             var g = G; var h = g.HotKeyOf(key);
             if (h == null) { Hud.Toast($"Phím {key} chưa gán chiêu. Bấm vào ô chuột, di chuột lên một chiêu rồi bấm {key}."); return; }
             var s = Skills.SKILL[h.S];
-            if (Skills.SelfCast(s)) { UseSkillId(s.Id); return; }
-            if (g.SlotSkill(h.M) != s.Id) { g.SetSlot(h.M, s.Id); Hud.SlotFlash(h.M); }
+            // Màn cảm ứng không có ô chuột phải nên chiêu quanh thân dùng ngay; máy tính thì phím chỉ nạp chiêu vào ô, bấm chuột mới
+            // phát động (chủ dự án 21/12/2026)
+            if (Skills.SelfCast(s) && Quality.Touch) { UseSkillId(s.Id); return; }
+            // Chiêu quanh thân luôn vào ô chuột phải: ô chuột trái là chiêu đánh lặp khi bấm quái, không phát chiêu quanh thân
+            string m = Skills.SelfCast(s) ? "R" : h.M;
+            if (g.SlotSkill(m) != s.Id) { g.SetSlot(m, s.Id); Hud.SlotFlash(m); }
         }
 
         /// <summary>Mở bảng NPC (bản demo: một bảng chung cho mọi vai)</summary>
@@ -354,13 +410,15 @@ namespace LacKiem.Runtime
             var st = Hud.Stick;
             if (st.sqrMagnitude > 0.04f) { float sx = st.x, sy = -st.y; B.Yield(); Interrupt(); g.Nudge(sx + sy, sy - sx); }
             // Vừa có chạm thì bỏ chuột: trình duyệt điện thoại giả lập sự kiện chuột sau mỗi lần chạm
-            if (Touches(g, dt)) { View.Hover = 0; return; }
+            if (Touches(g, dt)) { View.Hover = 0; View.Drops.HoverId = 0; return; }
             if (mouse == null) return;
             Vector2 mp = mouse.position.ReadValue();
             bool overUi = Hud.OverUi(mp);
             float wheel = mouse.scroll.ReadValue().y;
             if (!overUi && Mathf.Abs(wheel) > 0.01f) View.ZoomStep(wheel > 0 ? -1 : 1);
             View.Hover = overUi ? 0 : View.PickMob(g, mp)?.Id ?? 0;
+            // Rê chuột lên đồ rơi thì hiện tên món (quái dưới con trỏ được ưu tiên)
+            View.Drops.HoverId = overUi || View.Hover != 0 ? 0 : View.Drops.Pick(g, View.ScreenToWorld(mp), 0.34f)?.Id ?? 0;
             if (mouse.leftButton.wasPressedThisFrame && !overUi) { Hud.ClosePicker(); Click(mp); }
             // Chuột phải: tung chiêu ở ô chuột phải lên con quái dưới con trỏ (không có thì con đang đánh hoặc gần nhất)
             if (mouse.rightButton.wasPressedThisFrame && !overUi) { Hud.ClosePicker(); B.Yield(); CastSlot("R", View.PickMob(g, mp)); }
@@ -431,8 +489,16 @@ namespace LacKiem.Runtime
         void Click(Vector2 mp)
         {
             var g = G;
+            // Chạm hoặc bấm gần đồ rơi: hiện tên món một lúc; cú chạm vẫn đi, đánh như thường
+            View.Drops.Tap(g, View.ScreenToWorld(mp));
             var m = View.PickMob(g, mp);
-            if (m != null) { B.Yield(); var main = MainSkill(); g.Attack(m.Id, main, true, main); return; }
+            if (m != null)
+            {
+                var main = MainSkill();
+                // Chiêu chính tốn tụ khí (Võ Tông): mỗi lần bấm vào quái ra một chiêu, thiếu ô thì báo như bấm nút chiêu
+                if (main != null && Skills.SKILL[main].Qi.HasValue) { UseSkillId(main, m); return; }
+                B.Yield(); g.Attack(m.Id, main, true, main); return;
+            }
             var n = View.PickNpc(g, mp);
             if (n != null)
             {

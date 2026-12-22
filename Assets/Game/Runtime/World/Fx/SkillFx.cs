@@ -23,7 +23,7 @@ namespace LacKiem.Runtime
     ///   giác trong suốt, vòng nội lực trên đất, đĩa vàng dưới chân, ba phù văn xoay ngang ngực; chặn đòn thì khiên chớp sáng, hạt lam
     ///   bay vào ngực; hết bùa thì khiên vỡ thành mảnh lục giác rơi.
     /// </summary>
-    public sealed class SkillFx
+    public sealed partial class SkillFx
     {
         public readonly Director Director = new Director();
         readonly FxPool pool; readonly FxParticles parts;
@@ -62,7 +62,7 @@ namespace LacKiem.Runtime
         public void OnEvent(GameEvent e, Game g, bool hidden)
         {
             Director.OnEvent(e, g, hidden);
-            if (e is MapEvent) { pool.Clear(); parts.Clear(); runes.Clear(); lastRune.Clear(); sparks.Clear(); starNext.Clear(); shieldOn = false; }
+            if (e is MapEvent) { vtTran = false; vtTranT = 10; pool.Clear(); parts.Clear(); runes.Clear(); lastRune.Clear(); sparks.Clear(); starNext.Clear(); shieldOn = false; }
         }
 
         float now;
@@ -75,7 +75,7 @@ namespace LacKiem.Runtime
             if (starNext.Count > 0) { gone.Clear(); foreach (var id in starNext.Keys) if (!g.Zones.Exists(z => z.Id == id)) gone.Add(id); foreach (var id in gone) starNext.Remove(id); }
             Charge(dt);
             pool.Update(dt);
-            pool.FrameBegin(); AimDraw(g, al); Projectiles(g, al); Zones(g, al); Binds(g, al); Shield(g, al, dt); pool.FrameEnd();
+            pool.FrameBegin(); AimDraw(g, al); Projectiles(g, al); Zones(g, al); Binds(g, al); Shield(g, al, dt); VtFrame(g, al, dt); pool.FrameEnd();
         }
 
         /* ---------- Tiện ích ---------- */
@@ -103,9 +103,21 @@ namespace LacKiem.Runtime
         void Play(CombatCue c, Game g)
         {
             var p = g.Player;
+            // Chiêu đã có hiệu ứng gốc JX2 (Jx2FxView) thì bỏ hình dựng bằng code của đúng pha đó: tụ khí, phát chiêu, và chỗ trúng
+            if (c.Skill != null && c.Actor == p.Id)
+            {
+                if ((c.Kind == "windup" || c.Kind == "release") && Jx2FxView.HasCast(c.Skill)) return;
+                if (c.Kind == "impact" && Jx2FxView.HasCast(c.Skill) && Jx2FxView.HasHit(c.Skill)) return;
+                // Chiêu sinh từ JX2 (nhánh jx…) có bất kỳ hiệu ứng gốc nào (ra chiêu, bám người, đạn bay, trúng, tan): bỏ hẳn hình dựng
+                // bằng code của mọi pha, để không chồng hai lớp hiệu ứng (rà soát chiêu 21/12/2026)
+                if ((c.Kind == "windup" || c.Kind == "release" || c.Kind == "impact" || c.Kind == "recover") && JxOwn(c.Skill)) return;
+            }
             switch (c.Kind)
             {
-                case "windup": if (c.Actor == p.Id) Windup(c); break;
+                case "windup":
+                    if (c.Actor != p.Id) break;
+                    { var ws = c.Skill != null ? Skills.SKILL[c.Skill] : null; if (Vt(ws)) VtWindup(c, ws, g); else Windup(c); }
+                    break;
                 case "release": if (c.Actor == p.Id) Burst(c.Actor, c); break;
                 case "impact":
                     if (c.Actor == p.Id) { Burst(c.Actor, c); Impact(c, g); }
@@ -231,10 +243,18 @@ namespace LacKiem.Runtime
 
         void Remember(SkillDef sd) { if (sd != null) { lastSkill = sd.Id; lastSkillT = Director.Now; } }
 
+        /// <summary>Chiêu sinh từ JX2 (nhánh jx…) đã có hiệu ứng gốc JX2 sẵn sàng (vai bất kỳ): SkillFx không vẽ hình dựng bằng code nữa</summary>
+        static bool JxOwn(string skill)
+        {
+            var sd = skill != null ? Skills.SKILL[skill] : null;
+            return sd != null && SkillsJx2.IsJx(sd.Branch) && Jx2FxView.HasAny(skill);
+        }
+
         /// <summary>Phát chiêu theo kiểu chiêu: chém quạt, nổ vùng, vòng mở vùng, tăng sức, lướt</summary>
         void Impact(CombatCue c, Game g)
         {
             var s0 = c.Skill != null ? Skills.SKILL[c.Skill] : null; if (s0 == null) return; Remember(s0);
+            if (Vt(s0)) { VtImpact(c, g, s0, Skills.At(s0, g.SkillLv(s0.Id))); return; }
             var sd = Skills.At(s0, g.SkillLv(s0.Id)); var st = FxStyle.Of(sd); double r = c.R ?? sd.Radius;
             var ground = Iso.W(c.X, c.Y);
             switch (sd.Kind)
@@ -359,6 +379,13 @@ namespace LacKiem.Runtime
                 return;
             }
             var hs = HitSkill(c, g); var st = FxStyle.Of(hs); float k = c.Crit ? 1.35f : 1f;
+            // Đòn của chiêu JX2 đã có hiệu ứng gốc: chỉ chớp nhỏ ở chỗ trúng, hình chính là hiệu ứng JX2
+            if (hs != null && JxOwn(hs.Id))
+            {
+                Spawn("_soft", FxKit.Hot, at, 0.16f, 0.2f * U * k, 0.5f * U * k, Hot(st.Glow, 0.4f, 0.7f), Iso.Order(c.X, c.Y, 40), 0.1f);
+                return;
+            }
+            if (Vt(hs)) { VtHit(c, hs); return; }
             if (hs?.Id == CHANVU || hs?.Id == BATQUAI || hs?.Wall != null || hs?.Id == LACSUONG || hs?.Id == TRIENMONG || hs?.Id == VANKIEM || hs?.Id == THIENTHANH || hs?.Id == THAITHANH)
             {
                 // Trong vùng Thất Tiệt mọi con trúng cùng nhịp: chỉ chớp nhỏ và vài tia, để kiếm giáng là hình chính; vòng trói, kiếm
@@ -411,13 +438,15 @@ namespace LacKiem.Runtime
                 float perL = Mathf.Lerp(per, FxKit.G, 0.55f);
                 var dir = new Vector3(Mathf.Cos(ang * Mathf.Deg2Rad), Mathf.Sin(ang * Mathf.Deg2Rad), 0);
                 var pos = Iso.W(x, y, 0.75f * U);
-                if (!pr.Friendly)
+                // Đạn của quái thường: một vệt lửa. Đạn của đấu thủ lôi đài mang chiêu (pr.Skill) thì vẽ như đạn cùng chiêu của người chơi
+                if (!pr.Friendly && pr.Skill == null)
                 {
                     var col = Iso.Hex(pr.Color ?? "#ffe08a");
                     Frame(S("_flame"), FxKit.Glow, pos - dir * 0.2f, 0.8f * per, A(col, 0.9f), order, false, ang, 1, 0.7f);
                     continue;
                 }
                 var sd = pr.Skill; var st = FxStyle.Of(sd);
+                if (sd != null && Jx2FxView.Has(sd.Id, "fly")) continue; // đạn đã có hiệu ứng gốc JX2 bám theo
                 if (sd?.Id == THIENTHANH) { Fin(pr, x, y, dir, ang, perL, st, order); continue; }
                 if (sd?.Id == TICHDUONG) { FireSword(pr, x, y, pos, dir, ang, perL, order); continue; }
                 if (sd?.Id == THAITHANH) { Crescent(pr, x, y, st, order); continue; }
@@ -463,10 +492,12 @@ namespace LacKiem.Runtime
                 if (z.Friendly && z.Skill?.Id == CHANVU) { ChanVu(z, al); continue; }
                 if (z.Friendly && z.Skill?.Id == VANKIEM) { VanKiem(z, g, al); continue; }
                 if (z.Friendly && z.Skill?.Id == BATQUAI) continue; // hình nổ 8 lần dựng một lần ở BatQuai
+                if (z.Friendly && z.Skill != null && JxOwn(z.Skill.Id)) continue; // vùng của chiêu JX2: Jx2FxView phát lại hiệu ứng gốc mỗi nhịp
                 if (z.Wall) { WallDraw(z, al); continue; }
                 if (z.Follow.HasValue) { var pp = WorldView.PosOf(g.Player, al); x = pp.x; y = pp.y; }
                 var ground = Iso.W(x, y); float d = 2 * (float)z.R * FxKit.G;
-                if (z.Friendly)
+                // Vùng của đấu thủ lôi đài mang chiêu (z.Skill) và không báo trước thì vẽ như vùng cùng chiêu của người chơi
+                if (z.Friendly || (z.Skill != null && z.T >= 0))
                 {
                     var st = FxStyle.Of(z.Skill); float pulse = 0.8f + 0.2f * Mathf.Sin(now * 8);
                     Frame(S("_soft"), FxKit.Soft, ground, d * 1.1f, A(st.Body, 0.18f), GROUND, true);

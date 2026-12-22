@@ -74,6 +74,8 @@ namespace LacKiem.Data
         public const double SUMON_XP = 0.04, SUMON_MONEY = 30, SUMON_MONEY_LVL = 20, SUMON_PTS = 10;
         /// <summary>Việc khép vòng (việc thứ SUMON_ROUND liên tiếp): kinh nghiệm nhân lên và điểm sư môn cộng thêm</summary>
         public const double SUMON_ROUND_XP = 3, SUMON_ROUND_PTS = 50;
+        /// <summary>Danh vọng khi khép một vòng việc sư môn (ngân sách danh vọng mỗi ngày, diem-va-tui.md mục 2.4)</summary>
+        public const double SUMON_ROUND_FAME = 10;
         /// <summary>Tỉ lệ gieo loại việc: đưa thư, thu vật phẩm; phần còn lại là hạ quái</summary>
         public const double SUMON_TALK_P = 0.2, SUMON_COLLECT_P = 0.35;
         /// <summary>Số quái phải hạ, số vật phải thu và tỉ lệ rơi vật mỗi con</summary>
@@ -104,7 +106,7 @@ namespace LacKiem.Data
         /// Giá ở Data/Shops.cs.
         /// </summary>
         public const double OFFLINE_PILL_SECONDS = 8 * 3600, OFFLINE_DAI_XP = 1.5;
-        /// <summary>Id món (cũng là khóa c.Mats của viên chưa dùng; viên mua ở Linh Phường thêm tiền tố Shops.LOCK)</summary>
+        /// <summary>Id món (cũng là khóa c.Mats của viên chưa dùng; viên mua ở Ngự Các khóa thêm tiền tố Shops.LOCK)</summary>
         public const string PILL = "bach_cau_hoan", PILL_DAI = "dai_bach_cau_hoan";
         /// <summary>Khóa c.Mats của hai quỹ thời gian ủy thác, tính bằng giây (quỹ thường và quỹ của Đại Bạch Câu Hoàn), để không đổi hình dạng save</summary>
         public const string OFFLINE_S = "uy_thac_s", OFFLINE_DAI_S = "uy_thac_dai_s";

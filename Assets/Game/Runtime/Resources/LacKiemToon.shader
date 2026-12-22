@@ -9,6 +9,8 @@
 // ZWrite On để model tự che đúng; Queue Transparent để Renderer 2D xếp theo sortingOrder như sprite.
 // Lấp lánh của boss, tinh anh (_Shimmer > 0; 0 là tắt, không đổi gì): dải sáng kim nhũ pha cầu vồng quét chậm qua thân, ánh ngũ sắc
 // loang theo vị trí, hạt lấp lánh nháy ngẫu nhiên theo lưới 3D quanh gốc model, viền sáng và đường viền đổi màu theo nhịp.
+// Cắt theo alpha (từ khóa _ALPHATEST_ON, ngưỡng _Cutoff): chỉ vật liệu bật từ khóa mới cắt (bờm, đuôi ngựa JX2 vẽ bằng alpha của
+// texture, HorseRig.cs); vật liệu khác giữ biến thể không có clip nên không mất early-z.
 Shader "LacKiem/Toon"
 {
     Properties
@@ -32,6 +34,7 @@ Shader "LacKiem/Toon"
         _Breath ("Breath Period (s)", Float) = 3.6
         _Shrink ("Shrink Under Cloth (world)", Float) = 0
         _Shimmer ("Boss Shimmer", Range(0, 1.5)) = 0
+        _Cutoff ("Alpha Cutoff", Range(0, 1)) = 0.5
     }
     SubShader
     {
@@ -61,6 +64,7 @@ Shader "LacKiem/Toon"
             float _Breath;
             float _Shrink;
             half _Shimmer;
+            half _Cutoff;
         CBUFFER_END
             float _LkPx;
 
@@ -144,7 +148,11 @@ Shader "LacKiem/Toon"
 
         half4 ToonFrag(Varyings i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : SV_Target
         {
-            half3 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * _BaseColor.rgb;
+            half4 tex4 = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
+            #if defined(_ALPHATEST_ON)
+            clip(tex4.a - _Cutoff);
+            #endif
+            half3 tex = tex4.rgb * _BaseColor.rgb;
             // Mép vùng áo sắc lại: màu đỉnh nội suy qua tam giác ở ranh giới, cắt ở giữa
             half paint = smoothstep(0.42h, 0.58h, i.color.a) * _Outfit;
             half3 albedo = lerp(tex, i.color.rgb, paint);
@@ -199,6 +207,9 @@ Shader "LacKiem/Toon"
 
         half4 OutlineFrag(Varyings i) : SV_Target
         {
+            #if defined(_ALPHATEST_ON)
+            clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a - _Cutoff);
+            #endif
             half3 c = _OutlineColor.rgb;
             // Boss: đường viền ánh kim đổi màu theo nhịp
             if (_Shimmer > 0)
@@ -219,6 +230,7 @@ Shader "LacKiem/Toon"
             HLSLPROGRAM
             #pragma vertex ToonVert
             #pragma fragment ToonFrag
+            #pragma multi_compile_local _ _ALPHATEST_ON
             ENDHLSL
         }
 
@@ -234,6 +246,7 @@ Shader "LacKiem/Toon"
             HLSLPROGRAM
             #pragma vertex ToonVert
             #pragma fragment ToonFrag
+            #pragma multi_compile_local _ _ALPHATEST_ON
             ENDHLSL
         }
 
@@ -248,6 +261,7 @@ Shader "LacKiem/Toon"
             HLSLPROGRAM
             #pragma vertex OutlineVert
             #pragma fragment OutlineFrag
+            #pragma multi_compile_local _ _ALPHATEST_ON
             ENDHLSL
         }
     }

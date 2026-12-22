@@ -1,0 +1,152 @@
+// Túi Yếu Quyết, túi Mật Tịch và các món mở ra từ túi (docs/thiet-ke/diem-va-tui.md mục 5; tên, lời dẫn, tranh ở
+// docs/thiet-ke/giao-dien/diem-va-tui.md mục 5). Mọi món nằm trong c.Mats theo id, nên không đổi hình dạng save.
+using System;
+using System.Collections.Generic;
+using LacKiem.Core;
+
+namespace LacKiem.Data
+{
+    /// <summary>Một loại túi: loại (YQ hoặc MT), nhánh ghi trên túi, phẩm chất 0..4</summary>
+    public class PouchDef
+    {
+        public string Id, Kind, Sect, Branch, Label;
+        public int Quality;
+    }
+
+    public static class Pouches
+    {
+        public const string YQ = "yq", MT = "mt";
+        const string P_YQ = "tui_yq_", P_MT = "tui_mt_", P_ITEM = "yq_";
+
+        /// <summary>Nhánh đã có túi: phái, nhánh, tên ghi trên túi. Đợt đầu chỉ Võ Đang Đạo Gia</summary>
+        static readonly string[][] BRANCHES = { new[] { "vodang", "daogia", "Võ Đang Đạo Gia" } };
+
+        /// <summary>Tên, lời dẫn của túi theo loại và phẩm chất (chủ dự án duyệt 19 và 20/12/2026); chép nguyên từ tài liệu thiết kế</summary>
+        static readonly string[][] YQ_TEXT =
+        {
+            new[] { "Cẩm Nang Nhặt Được", "Lượm ở gốc đa đầu làng. Mở ra toàn chữ người khác viết, may ra có dòng đọc được." },
+            new[] { "Cẩm Nang Sư Huynh", "Sư huynh dúi cho trước lúc xuống núi, dặn đừng mở. Đương nhiên là phải mở." },
+            new[] { "Cẩm Nang Ba Nút", "Thắt ba nút cho chắc. Gỡ xong nút thứ ba thì quên mất mình gỡ để làm gì." },
+            new[] { "Cẩm Nang Gia Truyền", "Truyền qua bảy đời, đời nào cũng định mở rồi lại thôi. Đời này hết kiên nhẫn." },
+            new[] { "Cẩm Nang Trời Rơi", "Rơi trúng đầu đúng lúc đang khấn xin bí kíp. Lần sau nhớ khấn nhỏ thôi." },
+        };
+        static readonly string[][] MT_TEXT =
+        {
+            new[] { "Tay Nải Đồng Nát", "Mua cân ở hàng đồng nát. Lẫn giữa đống giấy gói xôi có một cuốn sách hẳn hoi." },
+            new[] { "Tay Nải Thư Sinh", "Thư sinh trượt khoa thi bỏ lại. Sách luyện văn chẳng còn cuốn nào, sách luyện võ thì đủ." },
+            new[] { "Bọc Sách Quên Trả", "Mượn từ tàng thư các ba mươi năm trước. Giờ đem trả thì ngại quá." },
+            new[] { "Tay Nải Niêm Phong", "Dán ba lớp bùa niêm phong. Bùa không giữ được sách, chỉ giữ chân người đứng xem." },
+            new[] { "Tay Nải Tổ Sư", "Tổ sư buộc lại trước khi bế quan, chặt tới mức trăm năm sau mới có người gỡ nổi." },
+        };
+
+        /// <summary>
+        /// Cuốn mật tịch đã có tên theo nhánh (bậc Môn Phái). Túi Mật Tịch mọi bậc tạm thời ra một trong các cuốn này, tới khi có
+        /// tên cuốn bậc cao. Phán Quan Bút Phổ của Tục Gia chờ nhánh Tục Gia.
+        /// </summary>
+        static readonly JsMap<string[]> BOOKS = new JsMap<string[]> { ["daogia"] = new[] { "mt_tu_tieu_kiem_pho" } };
+        static readonly JsMap<GoodsLook> BOOK_LOOKS = new JsMap<GoodsLook>
+        {
+            ["mt_tu_tieu_kiem_pho"] = new GoodsLook { Name = "Tử Tiêu Kiếm Phổ", Kind = "Mật tịch Môn Phái", Art = "mt_tu_tieu_kiem_pho", Quality = 0 },
+            ["mt_phan_quan_but_pho"] = new GoodsLook { Name = "Phán Quan Bút Phổ", Kind = "Mật tịch Môn Phái", Art = "mt_phan_quan_but_pho", Quality = 0 },
+        };
+
+        /// <summary>
+        /// Trọng số Yếu Quyết theo chiêu khi mở túi (chủ dự án duyệt 20/12/2026): chiêu thường YQ_W, chiêu ghi ở đây hiếm hơn.
+        /// Đạo Gia giờ là chiêu sinh từ JX2 (save bản 17): 16 chiêu mang Yếu Quyết chuyển từ bộ làm tay cũ (Tools/Jx2Gen/gen_skills.py YQ);
+        /// Tích Dương Kiếm Khí (jx136), Bát Quái Kiếm Khí (jx144) hiếm như trước, mỗi chiêu hiếm khoảng 1,7%, mỗi chiêu thường khoảng 6,9%.
+        /// </summary>
+        public const double YQ_W = 4;
+        public static readonly JsMap<double> YQ_RARE = new JsMap<double> { ["jx136"] = 1, ["jx144"] = 1, ["jx146"] = 1 };
+
+        public static readonly JsMap<PouchDef> POUCH = new JsMap<PouchDef>();
+        /// <summary>Id mọi túi theo thứ tự hiện: nhánh, loại, phẩm chất tăng dần</summary>
+        public static readonly List<string> IDS = new List<string>();
+        static readonly JsMap<GoodsLook> looks = new JsMap<GoodsLook>();
+
+        static Pouches()
+        {
+            foreach (var b in BRANCHES)
+                foreach (var kind in new[] { YQ, MT })
+                    for (int q = 0; q < 5; q++)
+                    {
+                        var d = new PouchDef { Id = (kind == YQ ? P_YQ : P_MT) + b[1] + "_" + q, Kind = kind, Sect = b[0], Branch = b[1], Label = b[2], Quality = q };
+                        POUCH[d.Id] = d; IDS.Add(d.Id);
+                        var t = (kind == YQ ? YQ_TEXT : MT_TEXT)[q];
+                        looks[d.Id] = new GoodsLook { Name = t[0], Desc = t[1], Kind = (kind == YQ ? "Túi Yếu Quyết (" : "Túi Mật Tịch (") + b[2] + ")", Art = (kind == YQ ? "tui_yeu_quyet_" : "tui_mat_tich_") + q, Quality = q };
+                    }
+        }
+
+        public static string PouchId(string kind, string branch, int q) => (kind == YQ ? P_YQ : P_MT) + branch + "_" + q;
+        public static bool IsPouch(string id) => id != null && POUCH[id] != null;
+
+        /// <summary>Id trong c.Mats của Yếu Quyết một chiêu ở một phẩm chất</summary>
+        public static string YqId(string skill, int q) => P_ITEM + skill + "_" + q;
+
+        /// <summary>Tách id Yếu Quyết thành chiêu và phẩm chất; id không đúng dạng hoặc chiêu lạ trả false</summary>
+        public static bool TryYq(string id, out SkillDef s, out int q)
+        {
+            s = null; q = 0;
+            if (id == null || !id.StartsWith(P_ITEM, StringComparison.Ordinal)) return false;
+            int cut = id.LastIndexOf('_'); if (cut <= P_ITEM.Length || cut != id.Length - 2) return false;
+            char ch = id[id.Length - 1]; if (ch < '0' || ch > '4') return false;
+            s = Skills.SKILL[id.Substring(P_ITEM.Length, cut - P_ITEM.Length)]; q = ch - '0';
+            return s != null && !string.IsNullOrEmpty(s.Yq);
+        }
+
+        /// <summary>Các chiêu có Yếu Quyết của một nhánh kèm trọng số, theo thứ tự bảng chiêu (ổn định cho RNG)</summary>
+        public static List<KeyValuePair<SkillDef, double>> YqPool(string sect, string branch)
+        {
+            var r = new List<KeyValuePair<SkillDef, double>>();
+            foreach (var s in Skills.SectSkills(sect))
+                if (s.Branch == branch && !string.IsNullOrEmpty(s.Yq)) r.Add(new KeyValuePair<SkillDef, double>(s, YQ_RARE.Has(s.Id) ? YQ_RARE[s.Id] : YQ_W));
+            return r;
+        }
+        public static string[] Books(string branch) => BOOKS[branch] ?? new string[0];
+
+        /// <summary>
+        /// Gieo món mở ra từ một túi: Yếu Quyết chọn chiêu theo trọng số, phẩm chất bằng bậc túi; mật tịch chọn đều trong các cuốn của
+        /// nhánh. Trả id món trong c.Mats; nhánh chưa có món nào thì null.
+        /// </summary>
+        public static string Roll(PouchDef d, Rng rng)
+        {
+            if (d.Kind == MT) { var b = Books(d.Branch); return b.Length == 0 ? null : b[(int)Math.Min(b.Length - 1, Math.Floor(rng.Next() * b.Length))]; }
+            var pool = YqPool(d.Sect, d.Branch); if (pool.Count == 0) return null;
+            double sum = 0; foreach (var kv in pool) sum += kv.Value;
+            double x = rng.Next() * sum;
+            foreach (var kv in pool) { x -= kv.Value; if (x < 0) return YqId(kv.Key.Id, d.Quality); }
+            return YqId(pool[pool.Count - 1].Key.Id, d.Quality);
+        }
+
+        /// <summary>Dữ liệu hiển thị của túi, cuốn mật tịch có tên, Yếu Quyết (tên ghép "&lt;Tên chiêu&gt; · Yếu Quyết", cuộn theo phẩm, icon chiêu ghép ở tâm); id khác trả null</summary>
+        public static GoodsLook Look(string id)
+        {
+            if (id == null) return null;
+            var l = looks[id] ?? BOOK_LOOKS[id]; if (l != null) return l;
+            if (!TryYq(id, out var s, out int q)) return null;
+            l = new GoodsLook { Name = s.Name + " · Yếu Quyết", Kind = "Yếu Quyết", Art = "cuon_yeu_quyet_" + q, Quality = q, Icon = s.Id };
+            looks[id] = l; return l;
+        }
+
+        /// <summary>Dòng công dụng trên thẻ; id không thuộc nhóm này trả null</summary>
+        public static string UseLine(string id)
+        {
+            var d = id == null ? null : POUCH[id];
+            if (d != null) return d.Kind == YQ ? "Mở ra một Yếu Quyết ngẫu nhiên của " + d.Label + "." : "Mở ra một cuốn mật tịch ngẫu nhiên của " + d.Label + ".";
+            if (TryYq(id, out var s, out _)) return s.Yq.Replace('−', '-') + ". Khảm vào ô phụ lục của mật tịch, sẽ mở ở bản sau.";
+            if (id != null && BOOK_LOOKS[id] != null) return "Dùng trong hệ thống Mật Tịch, sẽ mở ở bản sau.";
+            return null;
+        }
+
+        /// <summary>Id các món nhóm này đang có trong hành trang, theo thứ tự: túi, mật tịch, Yếu Quyết (xếp theo id)</summary>
+        public static List<string> Owned(JsMap<double> mats)
+        {
+            var r = new List<string>(); if (mats == null) return r;
+            foreach (var id in IDS) if (mats[id] >= 1) r.Add(id);
+            foreach (var id in BOOK_LOOKS.Keys()) if (mats[id] >= 1) r.Add(id);
+            var yq = new List<string>();
+            foreach (var k in mats.Keys()) if (mats[k] >= 1 && TryYq(k, out _, out _)) yq.Add(k);
+            yq.Sort(StringComparer.Ordinal); r.AddRange(yq);
+            return r;
+        }
+    }
+}

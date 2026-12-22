@@ -111,11 +111,12 @@ namespace LacKiem.Bot
             if (p.Mp / p.St.MpMax < f.MpAt) g.UsePot("mp");
             if (g.Channel != null) { Set("Thần hành tới " + World.MAP[g.Channel.Map].Name); return; }
             if (Skills.NeedBranch(c.Sect, c.Branch)) g.ChooseBranch(PickBranch(c.Sect));
-            Grow();
+            Grow(); Ride();
             if (Simple) { ThinkSimple(dt); return; }
             WatchSide(dt); WatchSect(dt);
             if (c.Sect == "tanthu" && c.Lvl >= Skills.SECT_JOIN_LVL && string.IsNullOrEmpty(f.AutoSect) && !sectHint) { sectHint = true; g.Log("Đủ cấp bái sư. Gặp Sứ giả Tịch Phong trong trấn để chọn môn phái, hoặc chọn phái tự nhập trong Chỉnh auto.", "bot"); }
-            if (g.Town) { DoTown(); return; }
+            // Trong trận lôi đài (map lôi đài tính là thành) auto vẫn đánh như ở bãi
+            if (g.Town && g.Duel == null) { DoTown(); return; }
             DoField(dt);
         }
 
@@ -125,7 +126,7 @@ namespace LacKiem.Bot
         void ThinkSimple(double dt)
         {
             var g = G; var p = g.Player; string here = g.Map.Def.Id;
-            if (g.Town)
+            if (g.Town && g.Duel == null)
             {
                 if (backTo != null && g.CanTravel(backTo)) { Set("Quay lại " + World.MAP[backTo].Name); g.Travel(backTo); return; }
                 Set("Auto chỉ đánh quái và nhặt đồ: ra bãi quái rồi bật auto");
@@ -152,6 +153,24 @@ namespace LacKiem.Bot
             }
             if (deathsAt.Count >= 2 && Caution < 6) { Caution += 2; deathsAt = new List<double>(); g.Log("Chết liên tiếp, auto chuyển sang bãi dễ hơn.", "bot"); }
             g.Revive(Cfg.ReviveHere); deadT = 0; resting = false;
+        }
+
+        /// <summary>Quãng đường còn lại (ô) từ đó auto của phái đi bộ khi đánh mới lên ngựa để đi cho nhanh</summary>
+        const double RIDE_PATH = 14;
+        /// <summary>
+        /// Thú cưỡi: phái có chiêu chỉ đánh khi cưỡi (Dương Gia) thì luôn ngồi trên ngựa, luật chiêu lo phần còn lại. Phái khác có ngựa
+        /// (mua ở thương nhân) thì lên ngựa khi đi đường dài mà không đánh, xuống ngựa khi vào trận. Chỉ gọi lệnh công khai của Game.
+        /// </summary>
+        void Ride()
+        {
+            var g = G; if (!g.CanRide) return;
+            if (g.HorseSkills) { if (!g.Riding) g.MountUp(); return; }
+            bool fight = g.Order != null || g.Queued != null || g.Player.State == "cast" || g.CombatT < 3;
+            if (g.Riding) { if (fight) g.Dismount(); return; }
+            if (fight) return;
+            var path = g.Player.Path; double left = 0, x = g.Player.X, y = g.Player.Y;
+            for (int i = 0; i < path.Count && left < RIDE_PATH; i++) { left += Dist(x, y, path[i].X, path[i].Y); x = path[i].X; y = path[i].Y; }
+            if (left >= RIDE_PATH) g.MountUp();
         }
 
         /// <summary>Nhánh auto chọn: nhánh đặt trong cấu hình nếu phái có nhánh đó, không thì nhánh đầu</summary>
@@ -200,7 +219,8 @@ namespace LacKiem.Bot
         }
 
         /* ---------- Chọn mục tiêu dài hạn ---------- */
-        double MaxLvl() => G.C.Lvl + Cfg.LvlOver - Caution;
+        /// <summary>Cấp quái cao nhất auto dám đánh; không dưới 1, không thì chết liên tiếp ở cấp 1 (Caution 6) là đứng yên mãi vì không quái nào vừa sức</summary>
+        double MaxLvl() => Math.Max(1, G.C.Lvl + Cfg.LvlOver - Caution);
         bool BossOk(string mob, double lvl)
         {
             var c = G.C; bossBan.TryGetValue(mob, out var b); if (c.Lvl < lvl - 1 + (c.Lvl < World.LEVEL_MAX ? Math.Min(2, Caution) : 0)) return false;
@@ -220,7 +240,7 @@ namespace LacKiem.Bot
             G.Log("Auto bỏ qua nhiệm vụ \"" + (Quests.QUEST[id]?.Name ?? id) + "\" trong phiên này: " + why + ".", "bot");
         }
         /// <summary>Auto có làm nhiệm vụ này không: dòng cốt truyện, thế giới theo công tắc SideQuests; nhiệm vụ đã bỏ qua thì thôi</summary>
-        bool Wanted(string id) { if (questSkip.Contains(id)) return false; var q = Quests.QUEST[id]; return q != null && (Cfg.SideQuests || !Quests.IsSide(q)); }
+        bool Wanted(string id) { if (World.QuestsOff || questSkip.Contains(id)) return false; var q = Quests.QUEST[id]; return q != null && (Cfg.SideQuests || !Quests.IsSide(q)); }
         /// <summary>Nhiệm vụ đang làm mà auto theo: chính tuyến trước, rồi cốt truyện, thế giới</summary>
         List<string> Active()
         {
@@ -269,15 +289,17 @@ namespace LacKiem.Bot
         }
         /// <summary>
         /// Bãi luyện công hợp cấp: map ngoài có bãi đầu cao nhất mà chưa quá cấp auto dám đánh; bằng nhau thì map khai trước (map chương 1).
-        /// Chưa đủ cấp map nào thì map ngoài đầu tiên. Thành thị nằm đâu trong World.MAPS cũng được.
+        /// Chưa đủ cấp map nào thì map ngoài có bãi đầu thấp nhất (khai trước thắng). Thành thị nằm đâu trong World.MAPS cũng được.
         /// </summary>
         MapDef FarmMap()
         {
             var g = G; MapDef best = null, first = null; double bl = double.NegativeInfinity, mx = MaxLvl();
             foreach (var x in World.MAPS)
             {
-                if (x.Town == true || x.Camps == null || x.Camps.Count == 0 || !g.CanTravel(x.Id)) continue; first ??= x;
+                if (x.Town == true || x.Camps == null || x.Camps.Count == 0 || !g.CanTravel(x.Id)) continue;
                 double l = x.Camps[0].Lvl; if (l <= mx && l > bl) { bl = l; best = x; }
+                // chưa đủ cấp map nào: map có bãi đầu thấp nhất (thế giới cũ là map khai đầu tiên; thế giới JX2 không xếp theo cấp)
+                if (first == null || l < first.Camps[0].Lvl) first = x;
             }
             return best ?? first;
         }
@@ -397,7 +419,7 @@ namespace LacKiem.Bot
         NpcDef Envoy()
         {
             var e = G.SectEnvoy(); if (e != null && !npcBan.Contains(e.Id)) return e;
-            foreach (var m in World.MAPS) if (m.Town == true) foreach (var n in World.NpcsOf(m.Id)) if (SectTasks.IsEnvoy(n) && !npcBan.Contains(n.Id)) return n;
+            foreach (var m in World.MAPS) if (m.Town == true && World.Open(m.Id)) foreach (var n in World.NpcsOf(m.Id)) if (SectTasks.IsEnvoy(n) && !npcBan.Contains(n.Id)) return n;
             return null;
         }
         /// <summary>Đích ngoài bãi của việc sư môn đang làm (hạ quái, thu vật phẩm) khi bãi vừa sức; không thì null</summary>
@@ -545,7 +567,8 @@ namespace LacKiem.Bot
             if (CheckStuck(dt)) return;
             if (f.Dodge && Dodge()) return;
             // Về thành hoặc đổi bãi khi đã rảnh tay (chỉ khi auto được làm việc ngoài đánh quái)
-            if (!Simple && (at.Count == 0 || (Chars.PotTotal(c, "hp") == 0 && p.Hp < p.St.HpMax * 0.35)))
+            // Trong trận lôi đài không về thành, không đổi bãi: rời đài là thua
+            if (!Simple && g.Duel == null && (at.Count == 0 || (Chars.PotTotal(c, "hp") == 0 && p.Hp < p.St.HpMax * 0.35)))
             {
                 var why = WhyTown(out var town); if (why != "") { if (why != townWhy) g.Log("Về trấn: " + why + ".", "bot"); townWhy = why; Set("Về trấn: " + why); g.Travel(town ?? World.HubOf(g.Map.Def.Id)); return; }
                 townWhy = "";
@@ -726,8 +749,44 @@ namespace LacKiem.Bot
         /// Đánh bằng bộ chiêu của nhánh (tạm, thay bằng auto đọc nhãn ở vòng auto của từng nhánh): duyệt chiêu chủ động từ chiêu mở
         /// muộn nhất về sớm nhất, luật theo kiểu chiêu như bộ cũ; lướt không gây sát thương (dịch chuyển) để dành chạy thoát.
         /// </summary>
+        /// <summary>
+        /// Võ Tông (thieu-lam.md mục 6, phần Auto): hết ô thì vận tụ khí tới đầy, bị vây quá 3 quái mà còn ô thì đánh tầng 1 trước;
+        /// một mục tiêu đi đường quyền, nhiều quái đi đường cước, nối lên tầng cao nhất đủ ô rồi vận lại. Huệ Nhãn Chú bật lại khi hết;
+        /// La Hán Trận bật khi nội lực trên 50%, tắt khi dưới 20%; Long Trảo Thủ kéo boss và quái đánh xa trước khi áp sát.
+        /// </summary>
+        static readonly string[] QI_FIST = { "vt_lahanquyen", "vt_vida", "vt_daitudi", "vt_nhulai" }, QI_KICK = { "vt_cadiep", "vt_vanthu", "vt_voanh", "vt_nhulai" };
+        void FightQi(Actor t, List<Actor> at)
+        {
+            var g = G; var p = g.Player; var f = Cfg; double d = Dist(t.X, t.Y, p.X, p.Y);
+            if (g.Queued != null) return;
+            bool crowd = at.Count > 3;
+            // Đang vận: vận tới đầy; bị vây mà đã có ô thì thôi vận, đánh
+            if (g.Gathering && !(crowd && g.Qi >= 1)) return;
+            Func<string, bool> on = id => g.SkillLv(id) > 0 && !(f.Skills.TryGet(id, out var e) && e == false);
+            Func<string, bool> ok = id => on(id) && g.CanCast(id) == "ok";
+            bool tran = p.Buffs.Exists(b => b.Id == "vt_lahantran");
+            if (on("vt_lahantran") && g.CanCast("vt_lahantran") == "ok" && ((!tran && p.Mp > p.St.MpMax * 0.5 && (at.Count > 0 || d < 6)) || (tran && p.Mp < p.St.MpMax * 0.2))) { g.Use("vt_lahantran"); return; }
+            if (ok("vt_huenhan") && !p.Buffs.Exists(b => b.Id == "vt_huenhan") && (at.Count > 0 || d < 6)) { g.Use("vt_huenhan"); return; }
+            if (ok("vt_longtrao") && d > 3 && (t.Def.Boss == true || !string.IsNullOrEmpty(t.Def.Proj))) { g.Attack(t.Id, "vt_longtrao"); return; }
+            int near = g.Mobs.FindAll(m => m.Hp > 0 && m.Returning != true && Dist(m.X, m.Y, p.X, p.Y) < 2.5 + m.R).Count;
+            var plan = near >= 2 ? QI_KICK : QI_FIST; var alt = near >= 2 ? QI_FIST : QI_KICK;
+            // Đang trong cửa sổ nối chiêu: lên tầng kế, ưu tiên đường đang đi, không được thì nối chéo sang đường kia
+            if (g.ChainT > 0 && g.ChainTier >= 1 && g.ChainTier < 4)
+            {
+                int i = (int)g.ChainTier;
+                if (ok(plan[i])) { g.Attack(t.Id, plan[i], true, plan[0]); return; }
+                if (ok(alt[i])) { g.Attack(t.Id, alt[i], true, plan[0]); return; }
+            }
+            // Mở chuỗi bằng tầng 1; đang dở đòn tầng 1 thì để lệnh đánh tự lặp
+            string first = ok(plan[0]) ? plan[0] : ok(alt[0]) ? alt[0] : null;
+            if (first != null) { if (g.Order == null || g.Order.Target != t.Id || g.Order.Skill != first) g.Attack(t.Id, first, true, first); return; }
+            // Hết ô: vận tới đầy
+            if (!g.Gathering && p.State != "cast") g.Gather();
+        }
+
         void FightNew(Actor t, List<Actor> at)
         {
+            if (G.UsesQi) { FightQi(t, at); return; }
             var g = G; var p = g.Player; var f = Cfg; var ss = g.MySkills; double d = Dist(t.X, t.Y, p.X, p.Y);
             Func<double, double, double, int> near = (x, y, r) => g.Mobs.FindAll(m => m.Hp > 0 && m.Returning != true && Dist(m.X, m.Y, x, y) < r + m.R).Count;
             var melee = at.FindAll(m => string.IsNullOrEmpty(m.Def.Proj) && Dist(m.X, m.Y, p.X, p.Y) < 1.7);
@@ -738,15 +797,39 @@ namespace LacKiem.Bot
             }
             if (kiteT > 2.5) return;
             double pa = Skills.DmgOf(g.C.Sect, g.C.Branch) == "noi" ? p.St.Matk : p.St.Patk; bool big = t.Def.Boss == true || t.Elite == true, tough = t.Hp > pa * 2.2;
+            // Lượt 1: tăng sức, gọi thú, hồi máu (chiêu mở muộn trước). Lượt 2: chiêu đánh có sát thương mỗi giây ước tính cao nhất,
+            // tính cả số nhát (Beats), vùng nhiều nhịp (Ticks), số quái trúng, thời gian ra đòn; chỉ chọn khi hơn đòn thường.
+            // Chiêu niệm lâu (trên 3 giây) chỉ dùng khi đông quái hoặc gặp mục tiêu cứng, để không đứng niệm trước một con quái thường.
+            SkillDef best = null; double bestScore = 0;
+            var basic = Skills.At(ss[0], g.SkillLv(ss[0].Id));
+            double basicScore = basic.Coef / Math.Max(0.3, basic.Cast);
             for (int i = ss.Count - 1; i >= 1; i--)
             {
                 var s0 = ss[i]; if (s0.Kind == "passive" || (f.Skills.TryGet(s0.Id, out var on) && on == false) || g.CanCast(s0.Id) != "ok") continue;
                 var s = Skills.At(s0, g.SkillLv(s0.Id));
                 if (s.Kind == "buff") { if ((at.Count > 0 || d < 6) && !p.Buffs.Exists(b => b.Id == s.Id)) { g.Use(s.Id); return; } continue; }
+                if (s.Kind == "summon") { if (g.Pets.Count == 0 && d < 8) { g.Use(s.Id); return; } continue; }
+                if (s.Kind == "heal") { if (p.Hp < p.St.HpMax * 0.72) { g.Use(s.Id); return; } continue; }
+                // Bẫy (Đường Môn): đặt quanh chân khi đang bị đánh hoặc quái đã tới gần, chưa đủ số bẫy tối đa của chiêu
+                if (s.Trap) { if ((at.Count > 0 || d < 3) && g.TrapsOf(s.Id) < Math.Round(s.Count ?? 1)) { g.Use(s.Id); return; } continue; }
                 if (s.Kind == "dash" && s.Coef <= 0) continue;
-                if (s.Kind == "nova") { int n = near(p.X, p.Y, s.Radius); if (n >= 2 || (n >= 1 && (big || tough))) { g.Use(s.Id); return; } continue; }
-                if (s.Kind == "bolt") { if (near(t.X, t.Y, 2) >= 2 || big || tough) { g.Attack(t.Id, s.Id); return; } continue; }
-                if (near(t.X, t.Y, s.Radius) >= 2 || big || tough) { g.Attack(t.Id, s.Id); return; }
+                int n = s.Kind == "nova" ? near(p.X, p.Y, Math.Max(1, s.Radius)) : s.Single ? 1 : Math.Max(1, near(t.X, t.Y, Math.Max(0.6, s.Radius)));
+                if (s.Kind == "nova" && n == 0) continue;
+                double hits = 1;
+                if (s.Beats != null) { hits = 0; foreach (var b in s.Beats) hits += b.K; }
+                if (s.Ticks.HasValue) hits = Math.Max(hits, s.Ticks.Value);
+                if (s.Count.HasValue && s.Kind == "bolt") hits *= Math.Max(1, s.Count.Value);
+                double busy = Math.Max(0.3, s.Cast);
+                if (busy > 3 && n < 3 && !big && !tough) continue;
+                // Hiệu ứng xấu (choáng, trói, làm chậm) có giá với mục tiêu cứng và khi đông quái
+                double ctl = s.Debuff != null && (big || tough || n >= 2) ? 1.3 : 1;
+                double score = s.Coef * hits * Math.Max(1, n) * ctl / busy;
+                if (score > bestScore) { bestScore = score; best = s; }
+            }
+            if (best != null && bestScore > basicScore * 1.05)
+            {
+                if (best.Kind == "nova") g.Use(best.Id); else g.Attack(t.Id, best.Id);
+                return;
             }
             if (g.Order == null || g.Order.Target != t.Id) g.Attack(t.Id, ss[0].Id);
         }

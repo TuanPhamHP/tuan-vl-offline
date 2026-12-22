@@ -27,7 +27,8 @@ Trạng thái code: giai đoạn A (mục 9.1) và B1 (mục 9.3) đã làm ở 
 
 - **Đồ sinh ngẫu nhiên hiện tại giữ làm lớp nền,** phủ cấp 1 đến 125. Đồ ngẫu nhiên không có `def` và luôn là `universal`.
 - **Catalog là lớp riêng bổ sung** cho đồ ngẫu nhiên, không thay thế cách rơi đồ hiện có.
-- **Bộ đồ có đủ 6 vị trí,** gồm cả vũ khí. Vũ khí của bộ có biến thể theo loại vũ khí của nhân vật; mọi biến thể dùng chung một bộ và chung tiến trình thưởng bộ.
+- **Bảy ô trang bị (chủ dự án duyệt đề xuất 19/12/2026):** vũ khí, nón, áo, quần, giày, ngọc bội, nhẫn (`Items.SLOTS`, quần `pants` đứng ngay sau áo). Chỉ số gốc của quần nằm giữa nón và áo: `Def = round((4 + 1,8 × cấp) × m)`, `Hp = round((8 + 3,2 × cấp) × m)`, với `m` là hệ số phẩm chất và độ gieo như các ô khác. Quần nhận các dòng Sinh lực (`hpP`), Phòng thủ (`defP`) và tám dòng tiềm năng. Quần mòn khi bị đánh trúng, sửa, cường hóa, bán, phân giải và được auto tự mặc như mọi ô khác. Tên và tranh lấy từ `t<bậc>_pants` trong `BASE_LOOKS`.
+- **Bộ đồ có đủ 6 vị trí,** gồm cả vũ khí. Ô quần chưa thuộc bộ nào (điểm 11.31). Vũ khí của bộ có biến thể theo loại vũ khí của nhân vật; mọi biến thể dùng chung một bộ và chung tiến trình thưởng bộ.
 - **Ba khái niệm bậc tách riêng:** `equipmentTier` (bậc tiến trình trang bị, 15 bậc), `gearTier` (bậc hình dáng của renderer, đang có), `rebirthTier` (bậc trùng sinh). Chi tiết ở mục 3.3.
 - **Phẩm chất luôn gieo lúc rơi,** kể cả đồ catalog. Thang phẩm chất chuẩn là `Q_NAME` (Thường, Tốt, Hiếm, Cực phẩm, Thần binh); kinh-te.md đã đổi theo.
 - **Loại vũ khí:** mỗi món vũ khí mang một `weaponType`, mỗi nhánh khai báo `weaponTypes`. Bỏ trường `allowedWeaponTypes`.
@@ -232,7 +233,7 @@ Phẩm chất của đồ catalog gieo lúc rơi như đồ lớp nền, theo th
 
 ### 4.3 Bộ đồ và biến thể vũ khí
 
-Mỗi bộ có 6 vị trí, đúng 6 ô: vũ khí, nón, áo, giày, ngọc bội, nhẫn. Vị trí vũ khí có biến thể theo loại vũ khí của nhân vật. Mọi biến thể cùng thuộc một bộ và đếm như nhau khi tính thưởng bộ, miễn là còn hiệu lực.
+Mỗi bộ có 6 vị trí, đúng 6 ô: vũ khí, nón, áo, giày, ngọc bội, nhẫn. Từ 19/12/2026 nhân vật có thêm ô quần, nhưng bộ vẫn giữ sáu vị trí này (`SET_SLOTS` trong `Core/Sim/Catalog.cs`); `CheckCatalog` báo lỗi khi một món quần trỏ tới bộ (điểm 11.31). Vị trí vũ khí có biến thể theo loại vũ khí của nhân vật. Mọi biến thể cùng thuộc một bộ và đếm như nhau khi tính thưởng bộ, miễn là còn hiệu lực.
 
 Nếu 30 món thuộc bộ là 30 vị trí, catalog có 5 bộ, mỗi bộ 6 vị trí. Có hai cách biểu diễn biến thể vũ khí, khác nhau ở số `ItemDef` thật sự phải viết:
 
@@ -713,6 +714,8 @@ Các điểm dưới đây nảy ra khi chuyển phần kỹ thuật sang Unity 
 29. **Hình món đồ trên nhân vật 2,5D.** Đã chốt 18/12/2026: lớp tranh trên nhân vật theo **5 bậc ngoại trang `gearTier`**; 7 bậc `lookTier` chỉ dùng cho tranh túi đồ, thẻ và dữ liệu tên, lời dẫn. Còn mở: khóa Sprite Library (category, label) đặt theo id loại vũ khí hay theo ô, cỡ binh khí bay có theo `gearTier` không, và nhẫn có hiện trên thân không. Phần ghi trước khi chốt: Yêu cầu "món đồ nào cũng có hình trên nhân vật khi trang bị" (giao-dien/trang-bi.md mục 4) giữ nguyên. Bản web làm bằng bản mini 3D: binh khí bay theo khóa hình `WEAPON_TYPES[...].look` và cỡ theo `gearTier`, áo 3D theo 5 bậc `gearTier`; renderer đó không port. Bản Unity hiện thực bằng lớp tranh trên nhân vật 2,5D, đổi bằng Sprite Library và `SpriteResolver` của 2D Animation, cộng binh khí bay bằng tranh đồ (nhan-vat-25d.md, bước N3, áo theo `lookTier`). Cần chốt: lớp tranh trên nhân vật theo `lookTier` (7 bậc), theo `gearTier` (5 bậc) hay theo từng món; `gearTier` còn dùng vào việc gì ở bản Unity (cỡ binh khí bay, hay bỏ khỏi renderer và chỉ giữ trong `Look`); khóa Sprite Library (category, label) đặt theo id loại vũ khí, theo ô hay theo id tranh; nhẫn có hiện trên thân không (giao-dien/trang-bi.md mục 4 mới nêu nón, áo, giày, ngọc bội).
 30. **Tranh đồ trong Unity.** Đã chốt 18/12/2026: giữ `scripts/item-art.py`, đầu ra PNG trong `Assets/Game/Art/Items/` (giữ hai cỡ 512 px và 128 px hậu tố `_s` như script đang làm). Còn mở: gom Sprite Atlas nào, và `ItemDef.art`, khóa `BASE_LOOKS` tra ra sprite bằng cách nào. Phần ghi trước khi chốt: Bản web cắt tranh bằng `scripts/item-art.py` thành WebP hai cỡ (512 px cho thẻ, 128 px cho ô, hậu tố `_s`) rồi nhúng base64 vào file HTML; đó là công cụ của bản web, Unity tự đóng gói tài nguyên nên bỏ bước nhúng. Cần chốt: làm lại công cụ cắt trong `LacKiem.Editor`, hay nhập tranh gốc vào `Assets/Game/Art/Items/` rồi cắt bằng Sprite Editor; có cần hai cỡ hay để Unity tự sinh mipmap; gom vào Sprite Atlas nào (giao diện và nhân vật dùng chung tranh hay tách); và `ItemDef.art`, khóa `BASE_LOOKS` tra ra sprite bằng cách nào (bảng tham chiếu sprite trong Runtime, Sprite Atlas theo tên, hay cách khác), vì lõi chỉ giữ id chuỗi và không được tham chiếu `UnityEngine`.
 
+31. **Ô quần và bộ đồ (thêm 19/12/2026).** Ô quần đã có trong game, nhưng quyết định "5 bộ × 6 vị trí = 30 `ItemDef`" và thưởng bộ ở mốc 2 đến 6 món chốt trước khi có ô này. Agent code giữ bộ ở sáu vị trí cũ và để quần là món lẻ, vì đổi thành bảy vị trí sẽ đổi số `ItemDef` (35) và mốc thưởng. Cần chủ dự án chốt: giữ sáu vị trí, hay thêm quần vào bộ cùng mốc thưởng 7 món.
+
 ## 12. Ảnh hưởng tới save
 
 Giai đoạn A đã nâng `SAVE_V` từ 7 lên 8 ở bản web. Bản Unity giữ nguyên số phiên bản và hình dạng JSON đó, port nguyên chuỗi migrate tới `v7to8` vào `Parse()` của `Core/Save` (quy tắc 5 của `claude.unity.md`).
@@ -720,6 +723,7 @@ Giai đoạn A đã nâng `SAVE_V` từ 7 lên 8 ở bản web. Bản Unity gi�
 | Thay đổi | Ở đâu | Giai đoạn | Migrate save cũ |
 |---|---|---|---|
 | `Item.weaponType` | mọi vũ khí trong `c.equip` và `c.bag` | A, bản 8 (đã làm) | `v7to8`: đọc tên vũ khí cũ ở cuối tên món theo bảng cố định `OLD_WEAPON` trong `Core/Save` (bản web `save.ts`; Đoản Côn, Phất trần, Cổ đao, Kiếm, Côn, Nỏ), so tên dài trước để "Đoản Côn" không bị nhận là "Côn", không phân biệt hoa thường (port sang C# thì dùng `ToLowerInvariant` và so `StringComparison.Ordinal`, không theo locale của máy). Không đọc ra (tên lạ, thiếu tên, tên không phải chuỗi) thì để trống loại, không đoán theo phái (sửa P1-1, 16/12/2026). Món đã có `weaponType` và món không phải vũ khí giữ nguyên. Dữ liệu dị dạng (ô trống, phần tử `null`, thiếu `equip` hay `bag`, phái lạ) không được làm hỏng cả save |
+| Ô `pants` trong `c.equip` | nhân vật | 19/12/2026 (đã làm, bản Unity) | Không cần và không tăng `SAVE_V`: `equip` là bảng theo tên ô, bản lưu cũ không có khóa `pants` nạp lên thành ô quần trống. `SaveTests.OQuanKhongDoiBanLuu` kiểm hai bản lưu chuẩn và việc ghi, nạp lại một chiếc quần đang mặc |
 | `Item.def` | món catalog | B | Không cần: món cũ không có `def` là đồ lớp nền |
 | `SectDef.entryWeaponTypes`, `BRANCHES`, `ItemDef`, `EFFECTS` | dữ liệu tĩnh | A đến C | Không đụng save |
 | `Char.branch` | nhân vật | đợt 1c | `null`; vo-cong.md mục 10 đã có kế hoạch chọn nhánh miễn phí cho nhân vật từ cấp 20 |

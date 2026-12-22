@@ -159,6 +159,29 @@ namespace LacKiem.Data
 
         /// <summary>Vật trang trí; vật chặn ô theo b</summary>
         public static readonly List<TownProp> TPROPS = Props();
+        /// <summary>
+        /// Vật trang trí của bộ tranh thành vẽ tay (docs/thiet-ke/giao-dien/thanh-ve-tay.md, chủ dự án duyệt 20/12/2026). Hoa đào và
+        /// cây tán tròn chặn ô như cây, đặt ở góc và mép Quảng trường Ảnh Ảo, ngoài các lối đi; đèn đá, bồn hoa, bồn gỗ, bụi không chặn ô.
+        /// </summary>
+        static List<TownProp> Deco()
+        {
+            var l = new List<TownProp>();
+            foreach (var p in new[] { (7.5, 42.5), (24.5, 42.5), (7.5, 52.5), (24.5, 52.5) }) l.Add(P("hoadao", p.Item1, p.Item2, 0.5));
+            foreach (var p in new[] { (12.5, 42.5), (19.5, 42.5) }) l.Add(P("caytron", p.Item1, p.Item2, 0.5));
+            // Đèn đá dọc trục bắc nam, xen giữa các cột đèn lồng
+            foreach (double y in new double[] { 10.5, 16.5, 58.5, 62.5 }) { l.Add(P("denda", 34.5, y, 0)); l.Add(P("denda", 38.5, y, 0)); }
+            // Bồn hoa trước đình và quanh chợ, bồn gỗ ở hai góc chợ còn lại
+            foreach (var p in new[] { (34.6, 25.3), (37.4, 25.3), (43.2, 35.3), (52.0, 35.3) }) l.Add(P("bonhoa", p.Item1, p.Item2, 0));
+            foreach (var p in new[] { (43.2, 44.3), (52.0, 44.3) }) l.Add(P("bongo", p.Item1, p.Item2, 0));
+            // Bụi cây dọc chân tường phía trong, chừa ba cổng và trục đường chính
+            for (int k = 6; k < 68; k += 4)
+            {
+                if (k >= 30 && k <= 40) continue;
+                l.Add(P("bui", k + 0.5, 2.6, 0)); l.Add(P("bui", 2.6, k + 0.5, 0)); l.Add(P("bui", 69.4, k + 0.5, 0));
+            }
+            return l;
+        }
+
         static List<TownProp> Props()
         {
             var l = new List<TownProp>
@@ -175,6 +198,7 @@ namespace LacKiem.Data
             l.Add(P("sankhau", 15.5, 48, 2));
             double[][] ghe = { new double[] { 9.5, 44.5 }, new double[] { 21.5, 44.5 }, new double[] { 9.5, 51.5 }, new double[] { 21.5, 51.5 } };
             foreach (var g in ghe) l.Add(P("ghe", g[0], g[1], 0.5));
+            l.AddRange(Deco());
             return l;
         }
 

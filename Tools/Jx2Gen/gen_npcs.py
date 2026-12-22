@@ -1,0 +1,422 @@
+#!/usr/bin/env python3
+# Sinh dữ liệu quái và NPC gốc JX2 cho game, dùng chung cho mọi map JX2.
+# Chạy: python3 -I Tools/Jx2Gen/gen_npcs.py   (từ gốc repo; cần ~/personal/jx2-assets/raw đã bung và catalog/rules/npc/npcs.json)
+# Ra:  Assets/Game/Core/Data/Jx2Npcs.cs     MobDef mọi quái có trong NpcSort của các tệp \maps\<đường dẫn>.ini, bảng tra tên tiếng Trung,
+#                                           NPC đặt sẵn trong thành (bảng tìm đường của client), loại NPC thành (tên Việt, model, vai)
+#      Tools/Jx2Gen/npc_models.tsv          danh sách model cần nhập (Editor/Jx2/Jx2NpcImport.cs đọc), mỗi dòng một model
+#
+# Nguồn (chỉ đọc như dữ liệu):
+#   \maps\<p>.ini [NpcSortN] Name, Level "a,b", Number    quái của map (tên mẫu tiếng Trung)
+#   shiina 346017f3 (name → temp)                         tên mẫu tiếng Trung → kiểu hiển thị (NpcResType)
+#   64d8690e (人物显示类型) và c8f8f9d8 (Npc显示类型)      kiểu hiển thị → thư mục, độ cao tên, tỉ lệ model %, mesh, mtl, ani
+#   e18b7ce5 ([map] Ncn, Npos)                            NPC đặt sẵn từng map theo bảng tìm đường, tọa độ ô 32 mps
+#   catalog/rules/npc/npcs.json                           mẫu NPC phía server (tên Việt, cấp, hạng boss, AI, tốc chạy, ngũ hành)
+# Đặt quái vào bãi và NPC vào thành là việc của Tools/Jx2Gen/jx2world.py link (đọc các bảng ở đây, sinh Jx2Maps.cs).
+#
+# Quy ước Id cố định (agent map tham chiếu): quái "jxm_<số dòng mẫu trong npcs.txt server>" (cột row của npcs.json); tên không nối được
+# sang mẫu server thì "jxm_x<crc32 tên GBK, 8 hex>". Một tên ứng nhiều mẫu thì lấy mẫu chiến đấu (kind 0), hạng hợp với số lượng
+# (bãi đông lấy hạng 0, bãi một hai con lấy hạng cao), rồi cấp gần cấp giữa của các bãi nhất.
+# Look.Model của model JX2: "jx2:<khóa model>:<tỉ lệ %>" (tỉ lệ là cột 缩放比例, nhân vật chính 60). Look.Scale = độ cao tên / 130
+# (độ cao tên của nhân vật chính), kẹp 0,5 đến 1,8: dùng cho bán kính va chạm và hình dự phòng khi máy chưa nhập model.
+import sys, os, json, re, zlib, base64, statistics, struct
+
+JX = os.path.expanduser('~/personal/jx2-assets')
+sys.path.insert(0, os.path.join(JX, 'tools/map'))
+import jxpak  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OUT_CS = os.path.join(ROOT, 'Assets/Game/Core/Data/Jx2Npcs.cs')
+OUT_TSV = os.path.join(ROOT, 'Tools/Jx2Gen/npc_models.tsv')
+P = jxpak.Packs()
+
+def raw_id(fid):
+    f = P.files.get(fid)
+    if not f: raise SystemExit('thiếu tệp ' + fid)
+    return open(f, 'rb').read()
+
+def table(b):
+    return [l.split('\t') for l in b.decode('gb18030', 'replace').replace('\r', '').split('\n') if l]
+
+def ini(b):
+    out, sec = {}, None
+    for ln in b.decode('gbk', 'replace').splitlines():
+        ln = ln.strip()
+        if not ln or ln.startswith(';'): continue
+        if ln.startswith('['): sec = ln.strip('[]').lower(); out[sec] = {}
+        elif '=' in ln and sec is not None:
+            k, v = ln.split('=', 1); out[sec][k.strip().lower()] = v.strip()
+    return out
+
+def cs(s):
+    return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
+
+def num(x):
+    s = ('%.3f' % x).rstrip('0').rstrip('.')
+    return s if s else '0'
+
+# ---------- bảng hiển thị ----------
+kinds = {r[0]: r for r in table(raw_id('64d8690e'))[1:] if r and r[0]}
+reses = {r[0]: r for r in table(raw_id('c8f8f9d8'))[1:] if r and r[0]}
+DISP = {}
+for n, r in kinds.items():
+    if len(r) < 6 or n not in reses: continue
+    m = reses[n]
+    if len(m) < 4 or not m[1] or not r[2]: continue
+    DISP[n] = {'dir': r[2], 'height': r[4], 'scale': r[5], 'mesh': m[1], 'mtl': m[2], 'ani': m[3]}
+TEMP = {r[0]: r[1] for r in table(raw_id('346017f3'))[1:] if len(r) > 1}
+SERVER = json.load(open(os.path.join(JX, 'catalog/rules/npc/npcs.json')))['npcs']
+BY_RES = {}
+for s in SERVER: BY_RES.setdefault(s.get('res_type'), []).append(s)
+
+# ---------- quái của mọi map ----------
+maplist = {}
+for ln in (P.read('\\maps\\map_list.ini') or b'').split(b'\n'):
+    m = re.match(rb'^\s*(\d+)=(.+?)\s*$', ln)
+    if m: maplist[int(m.group(1))] = m.group(2).decode('gbk', 'replace')
+SORTS = {}     # id map JX2 → [(tên, lo, hi, number)]
+OCC = {}       # tên → [(map, lo, hi, number)]
+for mid in sorted(maplist):
+    b = P.read('\\maps\\%s.ini' % maplist[mid])
+    if not b: continue
+    rows = []
+    for k, v in ini(b).items():
+        if not k.startswith('npcsort'): continue
+        n = v.get('name'); lv = v.get('level') or ''
+        if not n or n.lower() == 'null': continue
+        try: lo, hi = [int(x) for x in lv.split(',')[:2]]
+        except ValueError: lo = hi = 1
+        try: cnt = int(v.get('number') or 1)
+        except ValueError: cnt = 1
+        rows.append((n, lo, hi, cnt)); OCC.setdefault(n, []).append((mid, lo, hi, cnt))
+    if rows: SORTS[mid] = rows
+
+# Tên Việt cho các tên không nối được sang mẫu server (dịch tay, đa số ở phụ bản)
+MOB_VI = {
+    '树怪': 'Thụ quái', '石人': 'Thạch nhân', '血蝠': 'Huyết bức', '江湖混混': 'Côn đồ giang hồ', '蜀山巨猿': 'Cự viên Thục Sơn',
+    '天阴教杀手': 'Sát thủ Thiên Âm giáo', '天阴教密探': 'Mật thám Thiên Âm giáo', '江湖混混头目': 'Đầu mục côn đồ giang hồ',
+    '蜀山巨猿头目': 'Đầu mục cự viên Thục Sơn', '天阴教杀手头目': 'Đầu mục sát thủ Thiên Âm', '天阴教密探头目': 'Đầu mục mật thám Thiên Âm',
+    '凝月仙子': 'Ngưng Nguyệt tiên tử', '凝月使': 'Ngưng Nguyệt sứ', '天阴刺客': 'Thích khách Thiên Âm', '石精': 'Thạch tinh', '狐精': 'Hồ tinh',
+    '凝月仙子头目': 'Đầu mục Ngưng Nguyệt tiên tử', '凝月使头目': 'Đầu mục Ngưng Nguyệt sứ', '天阴刺客头目': 'Đầu mục thích khách Thiên Âm',
+    '石精头目': 'Đầu mục thạch tinh', '狐精头目': 'Đầu mục hồ tinh', '千年树人': 'Thiên niên thụ nhân', '空手兵马佣': 'Binh mã dũng tay không',
+    '持剑兵马佣': 'Binh mã dũng cầm kiếm', '辰坛教众': 'Giáo chúng Thần Đàn', '辰坛术士': 'Thuật sĩ Thần Đàn', '白灵寺僧人': 'Tăng nhân Bạch Linh Tự',
+    '皇族叛军': 'Phản quân hoàng tộc', '皇族将领': 'Tướng lĩnh hoàng tộc', '长毛象': 'Trường mao tượng', '魔化辽兵': 'Liêu binh ma hóa',
+    '魔化宋兵': 'Tống binh ma hóa', '月坛教众': 'Giáo chúng Nguyệt Đàn', '月坛术士': 'Thuật sĩ Nguyệt Đàn', '野人': 'Dã nhân', '苍鹰': 'Thương ưng',
+    '高原牦牛': 'Mao ngưu cao nguyên', '叛乱部族': 'Bộ tộc phản loạn', '星坛教众': 'Giáo chúng Tinh Đàn', '星坛术士': 'Thuật sĩ Tinh Đàn',
+    '卫戍叛军': 'Phản quân vệ thú', '卫戍首领': 'Thủ lĩnh vệ thú', '质子叛军': 'Phản quân chất tử', '质子将领': 'Tướng lĩnh chất tử',
+    '日坛护法': 'Hộ pháp Nhật Đàn', '月坛护法': 'Hộ pháp Nguyệt Đàn', '星坛护法': 'Hộ pháp Tinh Đàn', '辰坛护法': 'Hộ pháp Thần Đàn',
+    '流亡恶徒': 'Ác đồ lưu vong', '江湖宵小': 'Tiểu nhân giang hồ', '崖上山贼': 'Sơn tặc trên vách', '花宗门人': 'Môn nhân Hoa Tông',
+    '天阴护莲人': 'Hộ liên nhân Thiên Âm', '铁头机关兽': 'Cơ quan thú đầu sắt', '杜鹃': 'Đỗ quyên', '金身圣徒': 'Thánh đồ kim thân',
+}
+ELEM = {1: 'kim', 2: 'moc', 3: 'thuy', 4: 'hoa', 5: 'tho'}
+
+def gbk_crc(n):
+    return '%08x' % (zlib.crc32(n.encode('gb18030', 'replace')) & 0xffffffff)
+
+def ascii_key(s):
+    s = s.lower()
+    return s if re.fullmatch(r'[a-z0-9_]+', s) else 'u' + gbk_crc(s)
+
+def is_human(dn):
+    """Hình người cho hình dự phòng (máy chưa nhập model JX2): lưới đứng thẳng, cao trên 1 m và cao hơn 1,25 lần bề dài"""
+    if not dn: return False
+    d = P.read(DISP[dn]['dir'].rstrip('\\') + '\\' + DISP[dn]['mesh'])
+    if not d or len(d) < 0x120: return False
+    u = lambda i: struct.unpack_from('<i', d, 0x90 + 4 * i)[0]
+    nv, pos = u(0), u(3)
+    if nv <= 0 or pos + 12 * nv > len(d): return False
+    ps = [struct.unpack_from('<3f', d, pos + 12 * i) for i in range(nv)]
+    h = max(p[1] for p in ps) - min(p[1] for p in ps); z = max(p[2] for p in ps) - min(p[2] for p in ps)
+    return h > 100 and h > 1.25 * z
+
+# Tên không có kiểu hiển thị riêng (quái phụ bản, NPC có tên người): chữ khóa trong tên → kiểu hiển thị gần nghĩa, xét theo thứ tự
+NEAR = [('头目', None), ('杀手', '天阴杀手'), ('刺客', '刺客1'), ('密探', '刺客2'), ('护莲', '天阴杀手'), ('僧', '少林僧人'), ('术士', '外族术士'),
+        ('将领', '西夏将领1'), ('首领', '西夏将领2'), ('叛军', '叛军卫兵'), ('部族', '鹰戈部落武师'), ('兵马佣', '宋刀兵'), ('辽兵', '金刀兵'),
+        ('宋兵', '宋刀兵'), ('护法', '明教护法'), ('教众', '蚩火教徒'), ('门人', '武当门人'), ('恶徒', '山贼'), ('宵小', '暗贼'), ('山贼', '山贼'),
+        ('机关', '机关人1'), ('圣徒', '明教护法'), ('杜鹃', '小鹰'), ('鹰', '大鹰'), ('象', '野毛象'), ('牦牛', '野牦牛'), ('野人', '巨猿'),
+        ('巨猿', '巨猿'), ('树', '树怪1'), ('石', '石人1'), ('狐', '妖狐1'), ('蝠', '吸血蝙蝠'), ('仙子', '仙女1'), ('凝月使', '红袍使者1'),
+        ('药', '中原药店掌柜'), ('船', '中原马车船夫'), ('渔', '渔民'), ('主教', '书生'), ('史官', '书生'), ('书', '书生'), ('童', '童女1'),
+        ('少女', '民家少女'), ('姑娘', '民家少女'), ('女', '民家少女'),
+        ('使者', '中年瘦官吏1'), ('大使', '中年瘦官吏1'), ('特使', '中年瘦官吏1'), ('接引人', '中年瘦官吏1'), ('推广员', '中年瘦官吏1'),
+        ('传送人', '中年瘦官吏1'), ('指挥使', '中年瘦官吏1'), ('侍郞', '中年瘦官吏1'), ('尊者', '中年瘦官吏1'), ('太守', '中年瘦官吏1'), ('官', '中年瘦官吏1'),
+        ('商', '中原当铺老板'), ('老板', '中原当铺老板')]
+# Tên người không có chữ khóa: chữ hay gặp trong tên nữ thì dáng thiếu nữ, còn lại dáng hiệp khách
+FEM_CH = '莎汐宁晴蓉琴巧馨婷娟娜丽芳燕霞瑶琳兰梅雪月娥妹姐嫣玉凤莲'
+
+def disp_of(*names, npc=False):
+    """Kiểu hiển thị có model cho một loạt tên ứng viên; trả (tên hiển thị, có phải đoán gần nghĩa không)"""
+    names = [n for n in names if n]
+    for n in names:
+        if n in DISP: return n, False
+    for n in names:
+        b = re.sub(r'(头目|头领|[0-9]+)$', '', n)
+        for k in sorted(DISP):
+            if k.startswith(b) and re.fullmatch(r'[0-9]+', k[len(b):] or '0'): return k, True
+    best = None
+    for n in names:
+        for k in DISP:
+            if len(k) >= 2 and k in n and (best is None or len(k) > len(best)): best = k
+    if best: return best, True
+    for n in names:
+        hit = sorted((k for k in DISP if len(n) >= 2 and n in k), key=lambda k: (len(k), k))
+        if hit: return hit[0], True
+    for n in names:
+        for kw, d in NEAR:
+            if d and kw in n and d in DISP: return d, True
+    if npc:
+        d = '民家少女' if any(c in FEM_CH for c in names[0]) else '江湖豪杰'
+        if d in DISP: return d, True
+    return None, False
+
+# ---------- model ----------
+MODELS = {}    # khóa → thông tin model
+def tex_from_mtl(d, mtl_bytes):
+    out = []
+    i = 0
+    while True:
+        i = mtl_bytes.find(b'*MAP_DIFFUSE', i)
+        if i < 0: break
+        name = mtl_bytes[i + 20:i + 276].split(b'\0')[0].decode('gb18030', 'ignore').replace('/', '\\').split('\\')[-1]
+        i += 12
+        hit = None
+        for c in (d + '\\Texture\\' + name, d + '\\' + name, d + '\\tex\\' + name):
+            if P.find(c): hit = c; break
+        out.append(hit or '')
+    return out
+
+def model_of(dn):
+    """Khóa model của kiểu hiển thị dn (tạo khi chưa có); None khi thiếu lưới"""
+    e = DISP[dn]; d = e['dir'].rstrip('\\')
+    mesh = d + '\\' + e['mesh']
+    if not P.find(mesh): return None
+    mb = os.path.splitext(e['mesh'])[0]; dnum = d.split('\\')[-1]
+    def first(cands):
+        for c in cands:
+            if c and P.find(d + '\\' + c): return c
+        return None
+    letters = 'abcdefgh'
+    ani = first([e['ani']] + [mb + l + '.ani' for l in letters] + [dnum + l + '.ani' for l in letters])
+    mtl = first([e['mtl']] + [mb + l + '.mtl' for l in letters] + [dnum + l + '.mtl' for l in letters])
+    texs = tex_from_mtl(d, P.read(d + '\\' + mtl)) if mtl else []
+    if not any(texs):
+        # mtl thiếu hoặc không trỏ được: thử tên texture quen thuộc theo chữ cái biến thể
+        lt = (os.path.splitext(e['mtl'])[0][-1:] or 'a').lower()
+        for c in ('mon_tex%s%s.tga' % (dnum, lt), 'npc_tex%s%s.tga' % (dnum, lt), 'mon_tex%sa.tga' % dnum, 'npc_tex%sa.tga' % dnum):
+            if P.find(d + '\\Texture\\' + c): texs = [d + '\\Texture\\' + c]; break
+    if not ani: return None
+    tb = os.path.splitext(mtl or e['mtl'] or 'x')[0].lower(); ab = os.path.splitext(ani)[0].lower()
+    key = ascii_key('_'.join(d.split('\\')[2:]) + '_' + mb + '_' + tb + ('' if ab[:-1] == tb[:-1] and ab[-1:] in 'abcdefgh' else '_' + ab))
+    if key not in MODELS:
+        MODELS[key] = {'key': key, 'mesh': mesh, 'ani': d + '\\' + ani, 'mtl': d + '\\' + mtl if mtl else '', 'tex': texs,
+                       'names': [], 'first': 10 ** 9, 'kind': ''}
+    if dn not in MODELS[key]['names']: MODELS[key]['names'].append(dn)
+    return key
+
+def look_model(dn):
+    k = model_of(dn) if dn else None
+    if not k: return None, 1.0
+    e = DISP[dn]
+    try: sc = int(e['scale'])
+    except ValueError: sc = 60
+    try: h = int(e['height'])
+    except ValueError: h = 130
+    return 'jx2:%s:%d' % (k, sc), max(0.5, min(1.8, h / 130))
+
+# ---------- quái ----------
+def pick_template(cands, target, rare):
+    if not cands: return None
+    fight = [s for s in cands if s.get('kind') == 0 and s.get('level')] or cands
+    def tier(s): return s.get('boss') or 0
+    def score(s):
+        t = tier(s)
+        want = 1 if rare else 0
+        return (0 if (t >= 1) == (want == 1) else 1, abs((s.get('level') or target) - target), s['row'])
+    return min(fight, key=score)
+
+MOBS = []; MOB_BY_NAME = {}; MOB_INFO = {}
+for n in sorted(OCC, key=lambda x: (min(o[0] for o in OCC[x]), x)):
+    occ = OCC[n]
+    mids = [(o[1] + o[2]) / 2 for o in occ]; target = statistics.median(mids)
+    rare = max(o[3] for o in occ) <= 2
+    temp = TEMP.get(n, n)
+    cands = BY_RES.get(temp, []) + ([] if temp == n else BY_RES.get(n, []))
+    s = pick_template(cands, target, rare)
+    mid = 'jxm_%d' % s['row'] if s else 'jxm_x' + gbk_crc(n)
+    MOB_BY_NAME[n] = mid
+    if mid in MOB_INFO: continue
+    dn, guess = disp_of(s.get('res_type') if s else None, temp, n)
+    model, scale = look_model(dn)
+    # Tên mẫu server đôi khi có số thứ tự ở cuối (Thiên Binh1): bỏ số
+    name = re.sub(r'\s*\d+$', '', (s['name'] if s else None) or '') or MOB_VI.get(n) or n
+    tier = (s.get('boss') or 0) if s else (1 if rare else 0)
+    boss = rare and tier >= 1 or (not s and rare)
+    ms = (s.get('move_speed') or 8) if s else 8
+    ai = (s.get('ai_type') or 5) if s else 5
+    ai = ai if isinstance(ai, int) else int(str(ai).split('=')[0] or 5)
+    iv = (s.get('attack_interval') or 27) if s else 27
+    ser = (s.get('def_series') or 0) if s else 0
+    pa = s.get('phys_attack') if s else 0; ma = s.get('magic_attack') if s else 0
+    hi = lambda v: (v[-1] if isinstance(v, list) and v else v) or 0
+    human = is_human(dn)
+    look = {'Body': 'human' if human else 'beast', 'Model': model, 'Scale': round(scale, 2)}
+    if boss: look['Scale'] = round(min(1.8, scale * 1.3), 2)
+    st = dict(Id=mid, Name=name, Look=look,
+              # Chỉ số là hệ số nhân đường cong quái của game ở cấp bãi (World.MobHp, MobAtk, MobXp); boss theo mức boss cũ của game
+              Hp=12 if boss else (1.6 if tier >= 1 else 1), Atk=1.5 if boss else (1.15 if tier >= 1 else 1), Xp=14 if boss else (1.6 if tier >= 1 else 1),
+              # Tốc chạy gốc 5 đến 20 đổi sang ô mỗi giây; khung mỗi đòn (18 khung một giây) đổi sang giây, nén vào dải của game
+              Spd=round(max(2.2, min(3.8, 2.2 + 0.08 * ms)), 2), Range=1.3 if human else 1.2,
+              AtkCd=round(max(1.1, min(1.9, iv / 18 * 0.75)), 2),
+              # AI 2 (phản công bị động), 4 (nhặt đồ bỏ chạy) không chủ động đánh; còn lại chủ động trong tầm
+              Aggro=0 if ai in (2, 4) else (6 if boss else 4.5), Elem=ELEM.get(ser, 'vo'),
+              Dmg='noi' if hi(ma) > hi(pa) else None, Boss=boss)
+    MOB_INFO[mid] = dict(st=st, src=n, temp=temp, disp=dn, guess=guess, row=s['row'] if s else None, lvl=s.get('level') if s else None)
+    MOBS.append(st)
+    if model:
+        k = model.split(':')[1]; MODELS[k]['first'] = min(MODELS[k]['first'], min(o[0] for o in occ)); MODELS[k]['kind'] = 'mob'
+
+# ---------- NPC thành ----------
+TOWN = {}; cur = None
+for ln in raw_id('e18b7ce5').decode('gb18030', 'replace').replace('\r', '').split('\n'):
+    ln = ln.strip()
+    m = re.match(r'^\[(\d+)\]$', ln)
+    if m: cur = int(m.group(1)); TOWN[cur] = {}; continue
+    m = re.match(r'^(\d+)(cn|py|pos)=(.*)$', ln)
+    if m and cur is not None: TOWN[cur].setdefault(int(m.group(1)), {})[m.group(2)] = m.group(3).strip()
+
+# Vai chức năng đoán theo tên (và kiểu hiển thị): thầy thuốc, thợ rèn, thương nhân, xa phu, sứ giả bái sư, bổ đầu
+ROLE_RULES = [('doctor', ['药店', '药师', '大夫', '郎中', '药铺']), ('smith', ['武器店', '铁匠']), ('merchant', ['杂货', '行脚商人', '货郎']),
+              ('xaphu', ['车夫', '船夫', '驿站']), ('sect', ['门派传送人', '门派接引人']), ('bounty', ['捕头', '捕快']),
+              ('box', ['物品保管人'])]
+# Tên Việt: tên nghề chung (mọi thành) và tên riêng ở Tuyền Châu; tên khác chưa dịch (Name null, đừng hiện chữ Hán trong game)
+NPC_VI_BASE = {
+    '武器店老板': 'Chủ tiệm vũ khí', '药店老板': 'Chủ tiệm thuốc', '杂货店老板': 'Chủ tiệm tạp hóa', '男装店老板': 'Chủ tiệm y phục nam',
+    '女装店老板': 'Chủ tiệm y phục nữ', '饰品店老板': 'Chủ tiệm trang sức', '钱庄老板': 'Chủ tiền trang', '物品保管人': 'Thủ khố',
+    '车夫': 'Xa phu', '船夫': 'Thuyền phu', '店铺管理人': 'Quản lý cửa hiệu', '擂台老板': 'Chủ lôi đài', '帮派介绍人': 'Người giới thiệu bang phái',
+    '门派传送人': 'Sứ giả môn phái', '门派接引人': 'Sứ giả môn phái', '捕头': 'Bộ đầu', '城门卫兵': 'Vệ binh cổng thành', '衙役': 'Nha dịch',
+    '镖师': 'Tiêu sư', '武师': 'Võ sư', '酒楼老板': 'Chủ tửu lâu', '礼官': 'Lễ quan', '游戏推广员': 'Người dẫn đường', '行脚商人': 'Thương nhân du phương',
+    '商会老板': 'Chủ thương hội', '百晓生': 'Bách Hiểu Sinh', '藏剑使者': 'Tàng Kiếm sứ giả', '渔父': 'Lão ngư', '幼童': 'Đứa trẻ', '野叟': 'Dã Tẩu',
+    '藏剑剑僮': 'Tàng Kiếm kiếm đồng', '百花使者': 'Bách Hoa sứ giả', '兵马指挥使': 'Binh mã chỉ huy sứ', '秘境接引人': 'Người dẫn đường bí cảnh',
+    '山河幻境接引人': 'Người dẫn đường Sơn Hà Huyễn Cảnh', '麒麟斋比武特使': 'Đặc sứ tỉ võ Kỳ Lân Trai', '疯癫的商人': 'Thương nhân điên',
+}
+NPC_VI_NAME = {
+    '林药师': 'Lâm dược sư', '李丰收': 'Lý Phong Thu', '代志强': 'Đại Chí Cường', '泉州太守': 'Thái thú Tuyền Châu', '罗莎': 'La Sa',
+    '王业伟': 'Vương Nghiệp Vĩ', '威尔逊主教': 'Giáo sĩ Uy Nhĩ Tốn', '夏杰': 'Hạ Kiệt', '钟放': 'Chung Phóng', '周斌举': 'Chu Bân Cử',
+    '杨宗保': 'Dương Tông Bảo', '穆桂英': 'Mộc Quế Anh', '隐居的大宋史官': 'Sử quan Đại Tống ẩn cư', '封印的藏书阁': 'Tàng Thư Các bị phong ấn',
+    '苏羽馨': 'Tô Vũ Hinh',
+}
+DIR_VI = {'北': 'phía bắc', '东': 'phía đông', '西': 'phía tây', '南': 'phía nam'}
+
+def npc_base(n):
+    return n[:-1] if len(n) > 2 and n[-1] in '东西南北甲乙丙丁1234' else n
+
+def npc_vi(n):
+    if n in NPC_VI_NAME: return NPC_VI_NAME[n]
+    if n in NPC_VI_BASE: return NPC_VI_BASE[n]
+    b = npc_base(n)
+    if b in NPC_VI_BASE: return NPC_VI_BASE[b] + (' ' + DIR_VI[n[-1]] if n[-1] in DIR_VI else '')
+    return None
+
+# Tiệm y phục, trang sức có cửa hàng riêng của JX2 (Data/Jx2Shops): không đoán vai thợ rèn dù mượn model của tiệm vũ khí
+SHOP_ONLY = ('装店', '饰品店')
+
+def npc_role(n, temp):
+    for role, keys in ROLE_RULES:
+        if any(k in n for k in keys): return role
+    if any(k in n for k in SHOP_ONLY): return None
+    for role, keys in ROLE_RULES:
+        if role in ('smith',) and temp and any(k in temp for k in keys): return role
+    return None
+
+NPC_BY_NAME = {}
+for mid in sorted(TOWN):
+    for i in sorted(TOWN[mid]):
+        n = TOWN[mid][i].get('cn')
+        if not n or n in NPC_BY_NAME: continue
+        b = npc_base(n); temp = TEMP.get(n) or TEMP.get(b) or n
+        dn, guess = disp_of(temp, n, b, npc=True)
+        model, scale = look_model(dn)
+        if model:
+            k = model.split(':')[1]; MODELS[k]['first'] = min(MODELS[k]['first'], mid); MODELS[k]['kind'] = MODELS[k]['kind'] or 'npc'
+        fem = any(c in (n + (dn or '')) for c in '女娘婆姑妇') or '仙子' in n
+        NPC_BY_NAME[n] = dict(name=npc_vi(n), model=model, scale=round(scale, 2), role=npc_role(n, dn), disp=dn, guess=guess, female=fem)
+
+
+# ---------- ghi ----------
+def look_cs(l, fem=None):
+    parts = ['Body = %s' % cs(l['Body'])]
+    if fem: parts.append('Female = true')
+    if l.get('Model'): parts.append('Model = %s' % cs(l['Model']))
+    parts.append('Scale = %s' % num(l['Scale']))
+    return 'new Look { ' + ', '.join(parts) + ' }'
+
+L = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/gen_npcs.py (nguồn và quy ước ghi ở đầu script đó).',
+     '// Quái và NPC gốc của client JX2 offline; số liệu chiến đấu là hệ số nhân đường cong quái sẵn có của game (World.MobHp, MobAtk, MobXp).',
+     'using System.Collections.Generic;', 'using LacKiem.Core;', '', 'namespace LacKiem.Data', '{',
+     '    /// <summary>Một loại NPC thành của JX2: tên Việt (null là chưa dịch, đừng hiện tên Hán), Look.Model, vai chức năng đoán theo tên (null là đứng cảnh)</summary>',
+     '    public sealed class Jx2NpcKind { public string Name; public string Model; public double Scale; public string Role; public bool Female; }', '',
+     '    /// <summary>Một NPC đặt sẵn trong bảng tìm đường của client: tên tiếng Trung (khóa NPC_BY_NAME), tọa độ ô 32 mps của map gốc</summary>',
+     '    public sealed class Jx2NpcSpot { public string Name; public int X, Y; }', '',
+     '    /// <summary>Một loại quái trong NpcSort của map gốc: Id MobDef, cấp thấp, cấp cao, số lượng tối đa</summary>',
+     '    public sealed class Jx2Sort { public string Mob; public int Lo, Hi, Number; }', '',
+     '    public static class Jx2Npcs', '    {',
+     '        /// <summary>Tiền tố Look.Model của model JX2: "jx2:&lt;khóa model&gt;:&lt;tỉ lệ %&gt;" (tỉ lệ của nhân vật chính là 60)</summary>',
+     '        public const string MODEL = "jx2:";', '',
+     '        /// <summary>MobDef của mọi quái có trong NpcSort của các map gốc (World.MOBS nối thêm). Id "jxm_&lt;dòng mẫu server&gt;"</summary>',
+     '        public static readonly List<MobDef> MOBS = new List<MobDef>', '        {']
+for st in MOBS:
+    inf = MOB_INFO[st['Id']]
+    f = ['Id = %s' % cs(st['Id']), 'Name = %s' % cs(st['Name']), 'Look = ' + look_cs(st['Look']), 'Hp = %s' % num(st['Hp']), 'Atk = %s' % num(st['Atk']),
+         'Spd = %s' % num(st['Spd']), 'Range = %s' % num(st['Range']), 'AtkCd = %s' % num(st['AtkCd']), 'Xp = %s' % num(st['Xp']), 'Aggro = %s' % num(st['Aggro']),
+         'Elem = %s' % cs(st['Elem'])]
+    if st['Dmg']: f.append('Dmg = %s' % cs(st['Dmg']))
+    if st['Boss']: f.append('Boss = true')
+    note = '%s → %s%s' % (inf['src'], inf['disp'] or 'không có model', ' (gần nghĩa)' if inf['guess'] else '')
+    L.append('            new MobDef { %s }, // %s' % (', '.join(f), note))
+L += ['        };', '',
+      '        /// <summary>Tên quái tiếng Trung trong NpcSort của map gốc → Id MobDef</summary>',
+      '        public static readonly Dictionary<string, string> MOB_BY_NAME = new Dictionary<string, string>', '        {']
+for n in sorted(MOB_BY_NAME, key=lambda x: (MOB_BY_NAME[x], x)): L.append('            [%s] = %s,' % (cs(n), cs(MOB_BY_NAME[n])))
+L += ['        };', '',
+      '        /// <summary>Quái của từng map gốc (id map JX2) theo NpcSort, giữ thứ tự trong tệp ini</summary>',
+      '        public static readonly Dictionary<int, Jx2Sort[]> SORTS = new Dictionary<int, Jx2Sort[]>', '        {']
+for mid in sorted(SORTS):
+    L.append('            [%d] = new[] { %s },' % (mid, ', '.join('new Jx2Sort { Mob = %s, Lo = %d, Hi = %d, Number = %d }' % (cs(MOB_BY_NAME[n]), lo, hi, c) for n, lo, hi, c in SORTS[mid])))
+L += ['        };', '',
+      '        /// <summary>NPC thành theo tên tiếng Trung: tên Việt, model, vai đoán theo tên</summary>',
+      '        public static readonly Dictionary<string, Jx2NpcKind> NPC_BY_NAME = new Dictionary<string, Jx2NpcKind>', '        {']
+for n, v in NPC_BY_NAME.items():
+    f = ['Name = %s' % (cs(v['name']) if v['name'] else 'null')]
+    if v['model']: f.append('Model = %s' % cs(v['model']))
+    f.append('Scale = %s' % num(v['scale']))
+    if v['role']: f.append('Role = %s' % cs(v['role']))
+    if v['female']: f.append('Female = true')
+    L.append('            [%s] = new Jx2NpcKind { %s }, // %s%s' % (cs(n), ', '.join(f), v['disp'] or 'không có model', ' (gần nghĩa)' if v['guess'] else ''))
+L += ['        };', '',
+      '        /// <summary>',
+      '        /// NPC đặt sẵn từng map gốc theo bảng tìm đường của client. Đổi ra ô game: x mps = X·32, y mps = Y·32; px = x mps − origin_mps.x,',
+      '        /// py = (y mps − origin_mps.y) / 2 (map.json của jxmap.py export), rồi công thức sim của Tools/Jx2Gen/gen_maps.py.',
+      '        /// </summary>',
+      '        public static readonly Dictionary<int, Jx2NpcSpot[]> TOWN = new Dictionary<int, Jx2NpcSpot[]>', '        {']
+for mid in sorted(TOWN):
+    sp = []
+    for i in sorted(TOWN[mid]):
+        e = TOWN[mid][i]
+        if not e.get('cn') or not e.get('pos'): continue
+        try: x, y = [int(v) for v in e['pos'].split(',')]
+        except ValueError: continue
+        sp.append('new Jx2NpcSpot { Name = %s, X = %d, Y = %d }' % (cs(e['cn']), x, y))
+    if sp: L.append('            [%d] = new[] { %s },' % (mid, ', '.join(sp)))
+L += ['        };', '    }', '}', '']
+open(OUT_CS, 'w', encoding='utf8').write('\n'.join(L))
+
+# Danh sách model: khóa, lưới, ani, mtl, texture (;), map JX2 đầu tiên dùng (để chia gói), loại, tên hiển thị
+with open(OUT_TSV, 'w', encoding='utf8') as fh:
+    fh.write('# khóa\tlưới\tani\tmtl\ttexture\tmap đầu\tloại\tkiểu hiển thị\n')
+    for m in sorted(MODELS.values(), key=lambda m: (m['first'], m['key'])):
+        fh.write('\t'.join([m['key'], m['mesh'], m['ani'], m['mtl'], ';'.join(m['tex']), str(m['first']), m['kind'], ','.join(m['names'])]) + '\n')
+
+nm = sum(1 for s in MOBS if s['Look'].get('Model'))
+print('quái: %d tên, %d MobDef (%d có model, %d boss), %d map có NpcSort' % (len(MOB_BY_NAME), len(MOBS), nm, sum(1 for s in MOBS if s['Boss']), len(SORTS)))
+print('NPC thành: %d tên (%d có model, %d có tên Việt, %d có vai), %d map' % (
+    len(NPC_BY_NAME), sum(1 for v in NPC_BY_NAME.values() if v['model']), sum(1 for v in NPC_BY_NAME.values() if v['name']),
+    sum(1 for v in NPC_BY_NAME.values() if v['role']), len(TOWN)))
+print('model cần nhập: %d (thiếu texture %d)' % (len(MODELS), sum(1 for m in MODELS.values() if not any(m['tex']))))

@@ -1,5 +1,5 @@
-// Cửa hàng linh thạch (Linh Phường, Thiên Khố): dữ liệu hiển thị của món hàng (docs/thiet-ke/giao-dien/vat-pham-linh-thach.md mục 4),
-// bảng giá (docs/thiet-ke/kinh-te.md mục 4, chốt 19/12/2026) và lệnh mua Game.BuyGoods.
+// Cửa hàng linh thạch Ngự Các, Ngự Các khóa (theo Ngự Các JX2, 22/12/2026): dữ liệu hiển thị của món hàng
+// (docs/thiet-ke/giao-dien/vat-pham-linh-thach.md mục 4), bảng hàng và giá, lệnh mua Game.BuyGoods.
 using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
@@ -42,7 +42,7 @@ namespace LacKiem.Tests
                 Assert.IsTrue(d.Quality >= 0 && d.Quality <= 4, $"{d.Name}: phẩm chất {d.Quality}");
                 Assert.IsTrue(names.Add(d.Name), $"{d.Name}: trùng tên món hàng khác");
             }
-            Assert.AreEqual(25, ItemLooks.GOODS_LOOKS.Count, "23 dòng của bảng mục 4 cộng hai món đan ủy thác");
+            Assert.AreEqual(28, ItemLooks.GOODS_LOOKS.Count, "23 dòng của bảng mục 4, hai món đan ủy thác và ba loại hạt giống");
             // Hai món đan ủy thác: tên, lời dẫn, tranh của agent thiết kế; tên món trùng tên hiển thị nên thẻ không có dòng "Loại"
             var bc = ItemLooks.GOODS_LOOKS[Economy.PILL]; var dbc = ItemLooks.GOODS_LOOKS[Economy.PILL_DAI];
             Assert.IsTrue(bc.Name == "Bạch Câu Hoàn" && bc.Kind == bc.Name && bc.Quality == 2 && !bc.NoGrade, "Bạch Câu Hoàn");
@@ -76,12 +76,12 @@ namespace LacKiem.Tests
             // Đủ hai cỡ tranh trên đĩa cho mọi dòng: <id>.png 512 px cho thẻ, <id>_s.png 128 px cho ô
             string root;
             try { root = TestUtil.RepoRoot(); } catch (DirectoryNotFoundException) { Assert.Ignore("không tìm thấy gốc repo"); return; }
-            string dir = Path.Combine(root, "Assets", "Game", "Art", "Items", "Resources", "Items");
+            string dir = Path.Combine(root, "Assets", "Game", "Art", "Items", "Pack");
             if (!Directory.Exists(dir)) { Assert.Ignore("không có thư mục tranh đồ"); return; }
             var ids = new List<string>();
             foreach (var kv in ItemLooks.GOODS_LOOKS) ids.Add(kv.Value.Art);
             foreach (var m in ItemLooks.MAT_TICH_LOOKS) ids.Add(m.Art);
-            Assert.AreEqual(30, ids.Count, "28 tranh của đợt đầu cộng hai món đan ủy thác");
+            Assert.AreEqual(33, ids.Count, "28 tranh của đợt đầu, hai món đan ủy thác và ba loại hạt giống");
             foreach (var id in ids)
             {
                 Assert.IsTrue(File.Exists(Path.Combine(dir, id + ".png")), $"thiếu {id}.png");
@@ -94,11 +94,12 @@ namespace LacKiem.Tests
         [Test]
         public void HangVaGia()
         {
-            var lp = Shops.Of(Shops.LINH_PHUONG); var tk = Shops.Of(Shops.THIEN_KHO);
-            Assert.IsTrue(lp != null && lp.Cur == "lsK" && lp.Locks && lp.Name == "Linh Phường", "Linh Phường nhận linh thạch khóa, hàng bị khóa");
-            Assert.IsTrue(tk != null && tk.Cur == "lsT" && !tk.Locks && tk.Name == "Thiên Khố", "Thiên Khố nhận linh thạch thường");
-            Assert.AreEqual(15, lp.Goods.Length, "Linh Phường bán 13 món của tài liệu thiết kế cộng hai món đan ủy thác");
-            Assert.AreEqual(14, tk.Goods.Length, "Thiên Khố bán 5 món quầy cố định, mảnh Lõi, Lõi, 5 ngũ hành thạch và hai món đan ủy thác");
+            var nc = Shops.Of(Shops.NGU_CAC); var nk = Shops.Of(Shops.NGU_CAC_KHOA);
+            Assert.IsTrue(nc != null && nc.Cur == "lsT" && !nc.Locks && nc.Name == "Ngự Các", "Ngự Các nhận linh thạch thường");
+            Assert.IsTrue(nk != null && nk.Cur == "lsK" && nk.Locks && nk.Name == "Ngự Các (khóa)", "Ngự Các khóa nhận linh thạch khóa, hàng bị khóa");
+            Assert.AreEqual(2, Shops.ALL.Length);
+            CollectionAssert.AreEqual(Shops.NGU_CAC_GOODS, System.Array.ConvertAll(nc.Goods, d => d.Id), "Ngự Các bày đúng thứ tự bảng");
+            CollectionAssert.AreEqual(Shops.NGU_CAC_GOODS, System.Array.ConvertAll(nk.Goods, d => d.Id), "Ngự Các khóa bày cùng hàng");
 
             foreach (var s in Shops.ALL)
             {
@@ -106,55 +107,34 @@ namespace LacKiem.Tests
                 var seen = new HashSet<string>();
                 foreach (var d in s.Goods)
                 {
-                    Assert.IsNotNull(ItemLooks.GOODS_LOOKS[d.Id], $"{s.Name}: món {d.Id} không có trong GOODS_LOOKS");
+                    Assert.IsNotNull(ItemLooks.Goods(d.Id), $"{s.Name}: món {d.Id} không có dữ liệu hiển thị");
                     Assert.IsTrue(seen.Add(d.Id), $"{s.Name}: món {d.Id} bày hai lần");
                     Assert.IsTrue(d.Price != null && d.Price > 0 && d.Price == System.Math.Floor(d.Price.Value), $"{s.Name}: món {d.Id} phải có giá nguyên dương");
                     Assert.IsFalse(d.Id.StartsWith("mat_tich_") || d.Id.StartsWith("linh_thach"), $"{s.Name}: {d.Id} không phải món hàng");
+                    // Chỉ bày món game đã có công dụng
+                    Assert.IsFalse(Shops.UseLine(d.Id, true).Contains("bản sau"), $"{s.Name}: {d.Id} chưa có công dụng mà vẫn bày");
                 }
             }
 
-            // Món có ở cả hai quầy: giá linh thạch khóa bằng 10 lần giá linh thạch, cùng cờ đề xuất
-            Assert.AreEqual(10, Shops.LSK_RATE); int both = 0;
-            foreach (var d in lp.Goods)
+            // Giá linh thạch: món có trong Ngự Các JX2 lấy xu × 2; món riêng của game giữ giá cũ
+            var lsT = new (string id, double price)[]
             {
-                var o = Shops.Good(tk, d.Id); if (o == null) continue; both++;
-                // Đan ủy thác có giá chủ dự án đặt riêng cho từng quầy, không theo luật nhân 10
-                if (d.Id == Economy.PILL || d.Id == Economy.PILL_DAI) continue;
-                Assert.AreEqual(o.Price * 10, d.Price, $"{d.Id}: giá khóa phải bằng 10 lần giá linh thạch");
-                Assert.AreEqual(o.Proposed, d.Proposed, $"{d.Id}: cờ giá đề xuất lệch giữa hai quầy");
-            }
-            Assert.AreEqual(6, both, "bốn món mật tịch và hai món đan ủy thác bán ở cả hai quầy");
-            Assert.IsNull(Shops.Good(lp, "nu_oa_tinh_thach"), "Nữ Oa Tinh Thạch chỉ bán ở Thiên Khố");
-            Assert.IsNull(Shops.Good(lp, "loi_luan_hoi"), "Lõi Luân Hồi chỉ bán ở Thiên Khố");
-
-            // Đúng từng số (kinh-te.md mục 4, 19/12/2026): giá linh thạch; true là giá đề xuất chờ duyệt
-            var lsT = new (string id, double price, bool proposed)[]
-            {
-                ("tu_chan_yeu_quyet", 12, false), ("tieu_nhan_sam", 40, false), ("dai_nhan_sam", 120, false), ("vo_ngan_thuy", 400, false),
-                ("nu_oa_tinh_thach", 1600, false), ("manh_loi_luan_hoi", 200, true), ("loi_luan_hoi", 2000, true),
-                (Economy.PILL, 10, false), (Economy.PILL_DAI, 25, false),
-                ("ngu_hanh_kim", 140, true), ("ngu_hanh_moc", 140, true), ("ngu_hanh_thuy", 140, true), ("ngu_hanh_hoa", 140, true), ("ngu_hanh_tho", 140, true),
+                (Economy.PILL, 10), (Economy.PILL_DAI, 32), ("hat_bo_de_binh_dan", 3), ("hat_ho_lo", 4), ("hat_bo_de_vang", 8),
+                ("loi_luan_hoi", 2000), ("mo_rong_ruong", 2000),
+                ("ma15", 400), ("ma49", 400), ("ma50", 400), ("ma34", 400), ("ma16", 300), ("ma19", 300), ("ma20", 300),
             };
-            foreach (var (id, price, proposed) in lsT)
+            foreach (var (id, price) in lsT)
             {
-                var d = Shops.Good(tk, id); Assert.IsNotNull(d, $"Thiên Khố thiếu {id}");
-                Assert.AreEqual(price, d.Price, $"Thiên Khố: giá {id}"); Assert.AreEqual(proposed, d.Proposed, $"Thiên Khố: cờ đề xuất {id}");
+                Assert.AreEqual(price, Good(Shops.NGU_CAC, id).Price, $"Ngự Các: giá {id}");
+                // Ngự Các khóa gấp LSK_RATE, trừ đan ủy thác giữ giá khóa chủ dự án đặt
+                double k = id == Economy.PILL ? 500 : id == Economy.PILL_DAI ? 1250 : price * Shops.LSK_RATE;
+                Assert.AreEqual(k, Good(Shops.NGU_CAC_KHOA, id).Price, $"Ngự Các khóa: giá {id}");
             }
-            var lsK = new (string id, double price, bool proposed)[]
-            {
-                ("tu_chan_yeu_quyet", 120, false), ("tieu_nhan_sam", 400, false), ("dai_nhan_sam", 1200, false), ("vo_ngan_thuy", 4000, false),
-                ("loi_tai_thiet", 8000, false), ("da_cuong_hoa_cao", 600, false), (Economy.PILL, 500, false), (Economy.PILL_DAI, 1250, false),
-                ("bua_x2_kn", 240, true), ("bua_may_man", 360, true), ("bua_bao_ho", 1000, true), ("giay_giam_dinh", 200, true),
-                ("manh_mat_tich", 500, true), ("mo_rong_tui", 2000, true), ("mo_rong_ruong", 2000, true),
-            };
-            foreach (var (id, price, proposed) in lsK)
-            {
-                var d = Shops.Good(lp, id); Assert.IsNotNull(d, $"Linh Phường thiếu {id}");
-                Assert.AreEqual(price, d.Price, $"Linh Phường: giá {id}"); Assert.AreEqual(proposed, d.Proposed, $"Linh Phường: cờ đề xuất {id}");
-            }
-            // Món của hệ thống Mật Tịch
-            foreach (var id in new[] { "tu_chan_yeu_quyet", "tieu_nhan_sam", "dai_nhan_sam", "vo_ngan_thuy", "manh_mat_tich" }) Assert.IsTrue(Shops.Good(lp, id).MatTich, $"{id}: món Mật Tịch");
-            Assert.IsTrue(Shops.Good(tk, "nu_oa_tinh_thach").MatTich && !Shops.Good(tk, "loi_luan_hoi").MatTich && !Shops.Good(lp, "bua_x2_kn").MatTich);
+            Assert.AreEqual(Shops.NGU_CAC_GOODS.Length, lsT.Length, "bảng giá phải phủ mọi món");
+            // Mục của Ngự Các JX2
+            Assert.AreEqual("Lạc Viên", Shops.NguCacTab("hat_ho_lo")); Assert.AreEqual("Bảo Đường", Shops.NguCacTab(Economy.PILL));
+            Assert.AreEqual("Cửu Huyền", Shops.NguCacTab("loi_luan_hoi")); Assert.AreEqual("Thông Thiên", Shops.NguCacTab("mo_rong_ruong"));
+            Assert.AreEqual("Bách Thú", Shops.NguCacTab("ma15"));
         }
 
         /* ---------------- Lệnh mua ---------------- */
@@ -163,14 +143,14 @@ namespace LacKiem.Tests
         public void MuaMotMon()
         {
             var g = NewGame(lsK: 1000); var c = g.C; double rev = g.Rev;
-            Assert.AreEqual(1000, g.ShopBalance(Shops.LINH_PHUONG)); Assert.AreEqual(0, g.ShopBalance(Shops.THIEN_KHO));
-            Assert.IsTrue(g.BuyGoods(Shops.LINH_PHUONG, "tu_chan_yeu_quyet", 1), "đủ tiền mà không mua được");
-            Assert.AreEqual(880, c.LsK, "trừ sai linh thạch khóa");
-            Assert.AreEqual(1, c.Mats["k_tu_chan_yeu_quyet"], "món của Linh Phường phải cất ở khóa k_");
-            Assert.AreEqual(0, c.Mats["tu_chan_yeu_quyet"], "món khóa không được lẫn vào phần tự do");
+            Assert.AreEqual(1000, g.ShopBalance(Shops.NGU_CAC_KHOA)); Assert.AreEqual(0, g.ShopBalance(Shops.NGU_CAC));
+            Assert.IsTrue(g.BuyGoods(Shops.NGU_CAC_KHOA, "hat_ho_lo", 1), "đủ tiền mà không mua được");
+            Assert.AreEqual(960, c.LsK, "trừ sai linh thạch khóa");
+            Assert.AreEqual(1, c.Mats["k_hat_ho_lo"], "món của Ngự Các khóa phải cất ở khóa k_");
+            Assert.AreEqual(0, c.Mats["hat_ho_lo"], "món khóa không được lẫn vào phần tự do");
             Assert.IsTrue(g.Rev > rev, "mua xong phải tăng Rev để bảng vẽ lại");
-            Assert.IsTrue(g.Events.Exists(e => e is LogEvent l && l.Text.Contains("Tu Chân Yếu Quyết") && l.Text.Contains("Linh Phường")), "thiếu dòng nhật ký");
-            Assert.AreEqual(1, g.GoodsHave("tu_chan_yeu_quyet", true)); Assert.AreEqual(0, g.GoodsHave("tu_chan_yeu_quyet", false));
+            Assert.IsTrue(g.Events.Exists(e => e is LogEvent l && l.Text.Contains(ItemLooks.Goods("hat_ho_lo").Name) && l.Text.Contains("Ngự Các (khóa)")), "thiếu dòng nhật ký");
+            Assert.AreEqual(1, g.GoodsHave("hat_ho_lo", true)); Assert.AreEqual(0, g.GoodsHave("hat_ho_lo", false));
         }
 
         [Test]
@@ -178,25 +158,25 @@ namespace LacKiem.Tests
         {
             // Số lượng lớn hơn 1
             var g = NewGame(lsT: 500); var c = g.C;
-            Assert.IsTrue(g.BuyGoods(Shops.THIEN_KHO, "tieu_nhan_sam", 5));
-            Assert.IsTrue(c.LsT == 300 && c.Mats["tieu_nhan_sam"] == 5 && c.Mats["k_tieu_nhan_sam"] == 0, "mua 5 Tiểu Nhân Sâm ở Thiên Khố: 200 linh thạch, không khóa");
-            Assert.IsTrue(g.BuyGoods(Shops.THIEN_KHO, "tieu_nhan_sam", 2) && c.Mats["tieu_nhan_sam"] == 7 && c.LsT == 220, "mua thêm phải cộng dồn");
+            Assert.IsTrue(g.BuyGoods(Shops.NGU_CAC, "hat_bo_de_vang", 5));
+            Assert.IsTrue(c.LsT == 460 && c.Mats["hat_bo_de_vang"] == 5 && c.Mats["k_hat_bo_de_vang"] == 0, "mua 5 hạt ở Ngự Các: 40 linh thạch, không khóa");
+            Assert.IsTrue(g.BuyGoods(Shops.NGU_CAC, "hat_bo_de_vang", 2) && c.Mats["hat_bo_de_vang"] == 7 && c.LsT == 444, "mua thêm phải cộng dồn");
 
             // Thiếu tiền: không trừ, không cho món, có lý do
             double rev = g.Rev;
-            Assert.IsFalse(g.BuyGoods(Shops.THIEN_KHO, "vo_ngan_thuy", 1), "thiếu linh thạch mà vẫn mua được");
-            Assert.IsTrue(c.LsT == 220 && c.Mats["vo_ngan_thuy"] == 0 && g.Rev == rev, "mua hụt không được đổi state");
-            StringAssert.Contains("Không đủ linh thạch", g.BuyGoodsWhy(Shops.THIEN_KHO, new[] { new KeyValuePair<string, double>("vo_ngan_thuy", 1) }));
+            Assert.IsFalse(g.BuyGoods(Shops.NGU_CAC, "loi_luan_hoi", 1), "thiếu linh thạch mà vẫn mua được");
+            Assert.IsTrue(c.LsT == 444 && c.Mats["loiLuanHoi"] == 0 && g.Rev == rev, "mua hụt không được đổi state");
+            StringAssert.Contains("Không đủ linh thạch", g.BuyGoodsWhy(Shops.NGU_CAC, new[] { new KeyValuePair<string, double>("loi_luan_hoi", 1) }));
             // Linh thạch khóa không trả thay linh thạch thường và ngược lại
-            c.LsK = 99999; Assert.IsFalse(g.BuyGoods(Shops.THIEN_KHO, "vo_ngan_thuy", 1), "Thiên Khố không nhận linh thạch khóa");
-            c.LsK = 0; c.LsT = 99999; Assert.IsFalse(g.BuyGoods(Shops.LINH_PHUONG, "tu_chan_yeu_quyet", 1), "Linh Phường không nhận linh thạch thường");
+            c.LsK = 99999; Assert.IsFalse(g.BuyGoods(Shops.NGU_CAC, "loi_luan_hoi", 1), "Ngự Các không nhận linh thạch khóa");
+            c.LsK = 0; c.LsT = 99999; Assert.IsFalse(g.BuyGoods(Shops.NGU_CAC_KHOA, "hat_ho_lo", 1), "Ngự Các khóa không nhận linh thạch thường");
 
             // Số lượng sai, món lạ, món không bày ở quầy, cửa hàng lạ
-            foreach (var n in new[] { 0, -1, 1.5, double.NaN, Shops.BUY_MAX + 1 }) Assert.IsFalse(g.BuyGoods(Shops.THIEN_KHO, "tieu_nhan_sam", n), $"số lượng {n} phải bị từ chối");
-            Assert.IsFalse(g.BuyGoods(Shops.THIEN_KHO, "khong_co", 1)); Assert.IsFalse(g.BuyGoods(Shops.THIEN_KHO, null, 1));
-            Assert.IsFalse(g.BuyGoods(Shops.THIEN_KHO, "bua_x2_kn", 1), "Thiên Khố không bày bùa");
-            Assert.IsFalse(g.BuyGoods(Shops.THIEN_KHO, "mat_tich_0", 1), "bìa mật tịch không phải món hàng");
-            Assert.IsFalse(g.BuyGoods("cho_troi", "tieu_nhan_sam", 1));
+            foreach (var n in new[] { 0, -1, 1.5, double.NaN, Shops.BUY_MAX + 1 }) Assert.IsFalse(g.BuyGoods(Shops.NGU_CAC, "hat_ho_lo", n), $"số lượng {n} phải bị từ chối");
+            Assert.IsFalse(g.BuyGoods(Shops.NGU_CAC, "khong_co", 1)); Assert.IsFalse(g.BuyGoods(Shops.NGU_CAC, null, 1));
+            Assert.IsFalse(g.BuyGoods(Shops.NGU_CAC, "bua_x2_kn", 1), "bùa chưa có công dụng, Ngự Các không bày");
+            Assert.IsFalse(g.BuyGoods(Shops.NGU_CAC, "mat_tich_0", 1), "bìa mật tịch không phải món hàng");
+            Assert.IsFalse(g.BuyGoods("linh_phuong", "hat_ho_lo", 1), "quầy cũ đã bỏ");
             Assert.AreEqual(99999, c.LsT, "các lần mua hụt không được trừ tiền");
         }
 
@@ -204,13 +184,13 @@ namespace LacKiem.Tests
         public void MonChuaDinhGiaKhongBan()
         {
             // Hiện không món nào thiếu giá; lệnh mua vẫn phải chặn món có Price null (giá bỏ trống khi rút một món khỏi bán)
-            var g = NewGame(lsT: 99999); var d = Good(Shops.THIEN_KHO, "tieu_nhan_sam"); double? keep = d.Price;
+            var g = NewGame(lsT: 99999); var d = Good(Shops.NGU_CAC, "hat_ho_lo"); double? keep = d.Price;
             try
             {
                 d.Price = null;
-                Assert.IsFalse(g.BuyGoods(Shops.THIEN_KHO, "tieu_nhan_sam", 1), "món chưa định giá mà vẫn mua được");
-                StringAssert.Contains("chưa bán", g.BuyGoodsWhy(Shops.THIEN_KHO, new[] { new KeyValuePair<string, double>("tieu_nhan_sam", 1) }));
-                Assert.IsTrue(g.C.LsT == 99999 && g.C.Mats["tieu_nhan_sam"] == 0);
+                Assert.IsFalse(g.BuyGoods(Shops.NGU_CAC, "hat_ho_lo", 1), "món chưa định giá mà vẫn mua được");
+                StringAssert.Contains("chưa bán", g.BuyGoodsWhy(Shops.NGU_CAC, new[] { new KeyValuePair<string, double>("hat_ho_lo", 1) }));
+                Assert.IsTrue(g.C.LsT == 99999 && g.C.Mats["hat_ho_lo"] == 0);
             }
             finally { d.Price = keep; }
         }
@@ -220,28 +200,43 @@ namespace LacKiem.Tests
         {
             // Cả giỏ một lượt: đủ thì mua hết, thiếu thì không mua dòng nào
             var g = NewGame(lsK: 1000); var c = g.C;
-            var cart = new List<KeyValuePair<string, double>> { new KeyValuePair<string, double>("tu_chan_yeu_quyet", 3), new KeyValuePair<string, double>("tieu_nhan_sam", 2) };
-            Assert.IsFalse(g.BuyGoods(Shops.LINH_PHUONG, cart), "giỏ 1.160 linh thạch khóa, chỉ có 1.000");
-            Assert.IsTrue(c.LsK == 1000 && c.Mats["k_tu_chan_yeu_quyet"] == 0 && c.Mats["k_tieu_nhan_sam"] == 0, "giỏ hụt không được mua dở");
-            c.LsK = 1160;
-            Assert.IsNull(g.BuyGoodsWhy(Shops.LINH_PHUONG, cart));
-            Assert.IsTrue(g.BuyGoods(Shops.LINH_PHUONG, cart));
-            Assert.IsTrue(c.LsK == 0 && c.Mats["k_tu_chan_yeu_quyet"] == 3 && c.Mats["k_tieu_nhan_sam"] == 2, "giỏ đủ tiền phải mua hết");
-            Assert.IsFalse(g.BuyGoods(Shops.LINH_PHUONG, new List<KeyValuePair<string, double>>()), "giỏ trống");
+            var cart = new List<KeyValuePair<string, double>> { new KeyValuePair<string, double>("hat_bo_de_vang", 3), new KeyValuePair<string, double>(Economy.PILL, 2) };
+            Assert.IsFalse(g.BuyGoods(Shops.NGU_CAC_KHOA, cart), "giỏ 1.240 linh thạch khóa, chỉ có 1.000");
+            Assert.IsTrue(c.LsK == 1000 && c.Mats["k_hat_bo_de_vang"] == 0 && c.Mats["k_" + Economy.PILL] == 0, "giỏ hụt không được mua dở");
+            c.LsK = 1240;
+            Assert.IsNull(g.BuyGoodsWhy(Shops.NGU_CAC_KHOA, cart));
+            Assert.IsTrue(g.BuyGoods(Shops.NGU_CAC_KHOA, cart));
+            Assert.IsTrue(c.LsK == 0 && c.Mats["k_hat_bo_de_vang"] == 3 && c.Mats["k_" + Economy.PILL] == 2, "giỏ đủ tiền phải mua hết");
+            Assert.IsFalse(g.BuyGoods(Shops.NGU_CAC_KHOA, new List<KeyValuePair<string, double>>()), "giỏ trống");
+        }
+
+        [Test]
+        public void MuaNgua()
+        {
+            // Ngựa Bách Thú: vào ô thú cưỡi, không vào c.Mats; mỗi con mua một lần; ngựa riêng phái chỉ phái đó mua
+            var g = NewGame(lsT: 2000, lsK: 9000); var c = g.C;
+            StringAssert.Contains("một con", g.BuyGoodsWhy(Shops.NGU_CAC, new[] { new KeyValuePair<string, double>("ma15", 2) }));
+            Assert.IsTrue(g.BuyGoods(Shops.NGU_CAC, "ma15", 1));
+            Assert.IsTrue(g.HasMount("ma15") && c.Mats["ma15"] == 0 && c.LsT == 1600, "ngựa phải vào ô thú cưỡi");
+            Assert.AreEqual("ma15", c.Mount, "ô trống thì đặt luôn con vừa mua");
+            Assert.IsFalse(g.BuyGoods(Shops.NGU_CAC, "ma15", 1), "đã có mà vẫn mua được");
+            Assert.IsTrue(g.BuyGoods(Shops.NGU_CAC_KHOA, "ma16", 1) && g.HasMount("ma16") && c.LsK == 6000, "Ngự Các khóa cũng bán ngựa");
+            var bm = Mounts.Get("ma34");
+            if (bm.Sect != null && bm.Sect != c.Sect) StringAssert.Contains("cưỡi được", g.BuyGoodsWhy(Shops.NGU_CAC, new[] { new KeyValuePair<string, double>("ma34", 1) }));
+            Assert.AreEqual(-1, System.Array.IndexOf(Shops.HELD, "ma15"), "ngựa không nằm trong hành trang");
         }
 
         [Test]
         public void LoiLuanHoiDungDuocNgay()
         {
-            // Lõi Luân Hồi mua ở Thiên Khố cộng vào đúng khóa mà trùng sinh đọc; Lõi Tái Thiết ở Linh Phường thì bị khóa
-            var g = NewGame(lsK: 8000, lsT: 4000); var c = g.C;
-            Assert.IsTrue(g.BuyGoods(Shops.THIEN_KHO, "loi_luan_hoi", 2));
+            // Lõi Luân Hồi mua ở Ngự Các cộng vào đúng khóa mà trùng sinh đọc
+            var g = NewGame(lsT: 4000); var c = g.C;
+            Assert.IsTrue(g.BuyGoods(Shops.NGU_CAC, "loi_luan_hoi", 2));
             Assert.IsTrue(c.Mats["loiLuanHoi"] == 2 && c.Mats["loi_luan_hoi"] == 0 && c.LsT == 0, "Lõi Luân Hồi phải vào khóa loiLuanHoi");
             Assert.AreEqual(2, g.GoodsHave("loi_luan_hoi", false));
-            Assert.IsTrue(g.BuyGoods(Shops.LINH_PHUONG, "loi_tai_thiet", 1) && c.Mats["k_loiTaiThiet"] == 1 && c.Mats["loiTaiThiet"] == 0 && c.LsK == 0);
             // Đủ điều kiện còn lại thì trùng sinh thấy lõi vừa mua
             var k = Economy.RebirthCost(c.Rebirth); c.Lvl = Economy.REBIRTH_LEVEL; c.Money = k.Money; c.LsT = k.LsT;
-            Assert.IsTrue(k.Core <= 2 && g.CanRebirth(), "lõi mua ở Thiên Khố phải dùng được cho trùng sinh");
+            Assert.IsTrue(k.Core <= 2 && g.CanRebirth(), "lõi mua ở Ngự Các phải dùng được cho trùng sinh");
         }
 
         [Test]
@@ -252,14 +247,13 @@ namespace LacKiem.Tests
             Assert.AreEqual("Dùng: cộng 8 giờ treo máy lúc rời game, kinh nghiệm trong thời gian đó nhân 1,5.", Shops.UseLine(Economy.PILL_DAI, false));
             Assert.AreEqual("Dùng khi trùng sinh.", Shops.UseLine("loi_luan_hoi", true));
             Assert.AreEqual("Dùng trong hệ thống Mật Tịch, sẽ mở ở bản sau; mua trước thì cất trong hành trang.", Shops.UseLine("tu_chan_yeu_quyet", true));
-            Assert.AreEqual("Công dụng sẽ mở ở bản sau; mua trước thì cất trong hành trang.", Shops.UseLine("bua_x2_kn", true));
             Assert.AreEqual("Công dụng sẽ mở ở bản sau.", Shops.UseLine("bua_x2_kn", false));
             Assert.IsTrue(Shops.Usable(Economy.PILL) && Shops.Usable(Economy.PILL_DAI) && !Shops.Usable("loi_luan_hoi") && !Shops.Usable("tu_chan_yeu_quyet"));
-            // Danh sách món cho Túi đồ: mọi món của hai quầy, không lặp, đan ủy thác đứng đầu; khóa Mats dựng sẵn khớp quy tắc
-            Assert.AreEqual(23, Shops.GOODS.Length, "21 món của tài liệu thiết kế cộng hai món đan");
-            Assert.AreEqual(Economy.PILL, Shops.GOODS[0]);
-            Assert.AreEqual(Shops.GOODS.Length, new HashSet<string>(Shops.GOODS).Count);
-            foreach (var id in Shops.GOODS) { Assert.IsNotNull(ItemLooks.GOODS_LOOKS[id]); Assert.AreEqual("k_" + Shops.MatKey(id, false), Shops.MatKey(id, true)); }
+            // Danh sách món cho Túi đồ: món đang bán trừ ngựa, rồi món của hai quầy cũ (người đã mua vẫn thấy); không lặp, đan ủy thác đứng đầu
+            Assert.AreEqual(26, Shops.HELD.Length, "21 món của tài liệu thiết kế, hai món đan và ba loại hạt giống");
+            Assert.AreEqual(Economy.PILL, Shops.HELD[0]);
+            Assert.AreEqual(Shops.HELD.Length, new HashSet<string>(Shops.HELD).Count);
+            foreach (var id in Shops.HELD) { Assert.IsNotNull(ItemLooks.GOODS_LOOKS[id]); Assert.AreEqual("k_" + Shops.MatKey(id, false), Shops.MatKey(id, true)); }
             Assert.IsTrue(Shops.MatKey("loi_luan_hoi", false) == "loiLuanHoi" && Shops.MatKey("tieu_nhan_sam", true) == "k_tieu_nhan_sam" && Shops.MatKey("mon_la", true) == "k_mon_la");
         }
 
@@ -267,12 +261,12 @@ namespace LacKiem.Tests
         public void LuuVaNapLai()
         {
             // Không đổi cấu trúc Char: món mua nằm trong mats, lưu rồi nạp lại còn nguyên
-            var g = NewGame(lsK: 2000, lsT: 2000); var c = g.C;
-            Assert.IsTrue(g.BuyGoods(Shops.LINH_PHUONG, "tieu_nhan_sam", 3) && g.BuyGoods(Shops.THIEN_KHO, "tieu_nhan_sam", 4) && g.BuyGoods(Shops.THIEN_KHO, "nu_oa_tinh_thach", 1));
+            var g = NewGame(lsK: 2000, lsT: 3000); var c = g.C;
+            Assert.IsTrue(g.BuyGoods(Shops.NGU_CAC_KHOA, "hat_ho_lo", 3) && g.BuyGoods(Shops.NGU_CAC, "hat_ho_lo", 4) && g.BuyGoods(Shops.NGU_CAC, "mo_rong_ruong", 1));
             string raw = SaveFile.Serialize(c); var r = SaveFile.Parse(raw, NOW);
             Assert.IsNotNull(r, "save có món cửa hàng không nạp lại được");
-            Assert.IsTrue(r.Mats["k_tieu_nhan_sam"] == 3 && r.Mats["tieu_nhan_sam"] == 4 && r.Mats["nu_oa_tinh_thach"] == 1, "món đã mua mất sau khi nạp lại");
-            Assert.IsTrue(r.LsK == 2000 - 1200 && r.LsT == 2000 - 160 - 1600, "số dư lệch sau khi nạp lại");
+            Assert.IsTrue(r.Mats["k_hat_ho_lo"] == 3 && r.Mats["hat_ho_lo"] == 4 && r.Mats["mo_rong_ruong"] == 1, "món đã mua mất sau khi nạp lại");
+            Assert.IsTrue(r.LsK == 2000 - 120 && r.LsT == 3000 - 16 - 2000, "số dư lệch sau khi nạp lại");
             Assert.AreEqual(SaveFile.Serialize(r), SaveFile.Serialize(SaveFile.Parse(SaveFile.Serialize(r), NOW)), "nạp lại làm đổi dữ liệu");
         }
     }

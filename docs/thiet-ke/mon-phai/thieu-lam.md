@@ -161,8 +161,10 @@ Tầng ở đây là bậc của chuỗi liên chiêu, khác với lên tầng k
 |---|---|---|---|
 | 1, khởi chiêu | La Hán Quyền hoặc Ca Diệp Thoái | 1 ô | không |
 | 2, nối nhịp | Vi Đà Quyền hoặc Văn Thù Xuất Vân Thoái | 2 ô | vừa phát động một chiêu tầng 1 trong 3 giây |
-| 3, xả sát thương | Đại Tu Di Chưởng hoặc Vô Ảnh Cước | 3 ô | vừa phát động một chiêu tầng 2 trong 3 giây |
-| 4, kết liễu | Như Lai Thần Chưởng (trấn phái) | 4 ô | vừa phát động Đại Tu Di Chưởng hoặc Vô Ảnh Cước trong 3 giây |
+| 3, xả sát thương | Đại Tu Di Chưởng hoặc Vô Ảnh Cước | 3 ô mỗi lần | trong 3 giây sau khi phát động một chiêu tầng 2; tung được nhiều lần liền tới khi hết ô hoặc hết giờ |
+| 4, kết liễu | Như Lai Thần Chưởng (trấn phái) | 4 ô | vừa phát động Đại Tu Di Chưởng hoặc Vô Ảnh Cước trong 2 giây |
+
+Cửa sổ nối chiêu là 3 giây sau tầng 1 và tầng 2, 2 giây sau tầng 3. Riêng tầng 3 là tầng xả (chủ dự án chốt 21/12/2026): trong cửa sổ sau tầng 2, hai chiêu tầng 3 tung lặp được mà không phải đánh lại từ Khởi chiêu, và tung chiêu tầng 3 không nạp lại cửa sổ đó. Số cũ là 2 giây sau tầng 2 (theo ô mô tả chiêu của VL2, mục 6.5). Quá hạn thì chiêu tầng trên không tung được và game báo một dòng. Đường quyền (La Hán, Vi Đà, Đại Tu Di) đánh một mục tiêu hoặc vùng hẹp trước mặt; đường cước (Ca Diệp, Văn Thù, Vô Ảnh) từ tầng 2 trở lên đánh lan quanh thân. Hai đường nối chéo được.
 
 Đủ một chuỗi bốn tầng tốn 1 + 2 + 3 + 4 = 10 ô, đúng bằng số ô gốc tối đa. Ngoài chuỗi có Huệ Nhãn Chú, Thiếu Lâm Long Trảo Thủ, La Hán Trận, mỗi chiêu tốn ô riêng.
 
@@ -172,33 +174,33 @@ Tầng ở đây là bậc của chuỗi liên chiêu, khác với lên tầng k
 |---|---|---|---|---|
 | 10 | Thất Bảo Thần Chiếu Tâm Pháp | vận công | buff | Đứng vận công tích tụ khí, mỗi nhịp +1 ô |
 | 10 | La Hán Quyền | strike | single | Tầng 1. Quyền liên tiếp vào mục tiêu cận chiến, khựng nhẹ |
-| 10 | Ca Diệp Thoái | strike | single | Tầng 1. Đá liên tiếp tầm gần, vừa đá vừa nhích tới |
+| 10 | Ca Diệp Thoái | strike | single, control | Tầng 1. Đá liên tiếp tầm gần, vừa đá vừa nhích tới; có tỉ lệ Định Thân |
 | 12 | Thiếu Lâm La Hán Công | bị động | buff | Tâm pháp nhập môn: hồi sinh lực, nội lực nhanh khi nghỉ; tăng nội công |
 | 15 | Vi Đà Quyền | strike | aoe | Tầng 2. Quyền pháp trung cấp hình quạt tầm gần |
-| 20 | Văn Thù Xuất Vân Thoái | dash | single, mobility | Tầng 2. Lướt tới mục tiêu tầm trung rồi tung cước |
-| 25 | Huệ Nhãn Chú | buff | buff | Tâm pháp độc môn: tăng mạnh chính xác trong thời gian dài |
-| 30 | Đại Tu Di Chưởng | blast | aoe | Tầng 3. Chưởng lực tầm trung đánh lan một vùng, đẩy lùi |
+| 20 | Văn Thù Xuất Vân Thoái | nova | aoe, control | Tầng 2. Bật lên không đá liên hoàn, trúng mọi kẻ địch quanh thân; không lướt |
+| 25 | Huệ Nhãn Chú | buff | buff | Tâm pháp độc môn: tăng mạnh chính xác trong thời gian dài; trong lúc bật, bị đánh có tỉ lệ hồi tụ khí |
+| 30 | Đại Tu Di Chưởng | blast | aoe | Tầng 3. Chưởng lực tầm gần đánh lan một vùng trước mặt, đẩy lùi |
 | 35 | Long Hổ Thần Công | bị động | buff | Cửa sổ nối chiêu dài hơn, chiêu tầng cao mạnh hơn |
-| 45 | Vô Ảnh Cước | strike | single | Tầng 3. Liên hoàn cước nhiều nhịp, khựng mục tiêu, cước cuối mạnh |
+| 45 | Vô Ảnh Cước | nova | aoe | Tầng 3. Liên hoàn cước quét thấp nhiều nhịp quanh thân, khựng kẻ địch trúng đòn, cước cuối mạnh |
 | 60 | Như Lai Thần Chưởng | blast | aoe, execute | Tầng 4, trấn phái, tối đa cấp 30. Bàn tay vàng giáng xuống kết liễu |
 | 75 | Thiếu Lâm Long Trảo Thủ | bolt | single, control | Chộp kéo mục tiêu về và khóa chặt, không di chuyển hay né được |
-| 90 | La Hán Trận | buff | buff, defense, party | Dựng vòng trận tăng công và phòng cho mình và đồng đội trong trận |
+| 90 | La Hán Trận | buff bật tắt | buff, defense, party | Vòng trận đi theo người, bật tới khi tắt: tăng tốc chạy và nội phòng cho mình và đồng đội trong vòng, tốn nội lực mỗi giây |
 
 | Chiêu | Tốn | Hồi chiêu | Tầm, bán kính | Sát thương, hiệu ứng | Yếu Quyết |
 |---|---|---|---|---|---|
-| Thất Bảo Thần Chiếu Tâm Pháp | 6 → 3 nội lực mỗi ô | 0 | | Mỗi nhịp +1 ô; nhịp 0,5 → 0,3 giây; ô tối đa 1 → 10 (đủ 10 ở cấp chiêu 10) | Thất Bảo Chiếu quyết: +1 ô tối đa. Bậc 2 (Chân): mỗi nhịp +2 ô |
+| Thất Bảo Thần Chiếu Tâm Pháp | 6 → 3 nội lực mỗi ô | 0 | | Mỗi nhịp +1 ô; nhịp 0,75 → 0,45 giây (chủ dự án tăng 50% ngày 21/12/2026); ô tối đa 1 → 10 (đủ 10 ở cấp chiêu 10) | Thất Bảo Chiếu quyết: +1 ô tối đa. Bậc 2 (Chân): mỗi nhịp +2 ô |
 | La Hán Quyền | 1 ô | 0 (nhịp theo tốc đánh) | tầm 2,5 → 3 | 2 nhịp, mỗi nhịp 55% → 95%; khựng mục tiêu 0,2 giây | 25% cơ hội không tốn ô; mục tiêu giảm 10% nội phòng trong 3 giây |
-| Ca Diệp Thoái | 1 ô | 0 (nhịp theo tốc đánh) | tầm 2,5; nhích tới 1 ô | 3 nhịp, mỗi nhịp 35% → 65% | 50% cơ hội hồi 1 ô sau khi thi triển. Bậc 2 (Chân): 100% |
+| Ca Diệp Thoái | 1 ô | 0 (nhịp theo tốc đánh) | tầm 2,5; nhích tới 1 ô | 3 nhịp, mỗi nhịp 35% → 65%; 25% cơ hội Định Thân mục tiêu 2 giây | 50% cơ hội hồi 1 ô sau khi thi triển. Bậc 2 (Chân): 100% |
 | Thiếu Lâm La Hán Công | | | | Hồi sinh lực, nội lực khi nghỉ (đứng yên, không trúng đòn 3 giây) +50% → +200%; nội công +2% → +10% | Hồi khi nghỉ có tác dụng cả lúc vận Thất Bảo Thần Chiếu Tâm Pháp |
 | Vi Đà Quyền | 2 ô | 1 | quạt 90°, tầm 2,5 | 180% → 340% | Quạt rộng 150°; sát thương +15% |
-| Văn Thù Xuất Vân Thoái | 2 ô | 1 | lướt 5; tầm cước 2,5 | 160% → 300% | 30% cơ hội hồi 2 ô. Bậc 2 (Chân): tự giảm 5% ngoại phòng, nội phòng nhưng 60% cơ hội hồi 2 ô |
-| Huệ Nhãn Chú | 1 ô, 20 nội lực | 30 | | 120 → 300 giây: +200 → +1.000 điểm chính xác | Trong thời gian bật, chí mạng +5% |
-| Đại Tu Di Chưởng | 3 ô | 3 → 2 | tầm 6; bán kính 2,5 → 3,5 | 260% → 520%; đẩy lùi 1 → 2 ô | Bỏ qua 20% phòng thủ của mục tiêu. Bậc 2 (Chân): 10% cơ hội để chiêu tầng 1 kế tiếp không tốn ô |
-| Long Hổ Thần Công | | | | Cửa sổ nối chiêu 3 → 4 giây; sát thương chiêu tầng 2 +2% → +10%, tầng 3 +3% → +15%, tầng 4 +4% → +20% | Đủ một chuỗi bốn tầng thì hồi 2 ô |
-| Vô Ảnh Cước | 3 ô | 3 → 2 | tầm 2,5 | 5 cước, mỗi cước 55% → 105%; cước thứ sáu 150% → 300%; khựng mục tiêu suốt chuỗi cước | Vô Ảnh quyết: mọi cước trúng thêm kẻ địch trong bán kính 2,5 quanh mục tiêu; cước cuối +30% sát thương. Bậc 2 (Chân): 50% cơ hội hồi 1 ô |
+| Văn Thù Xuất Vân Thoái | 2 ô | 1 | quanh thân, bán kính 2 | 4 nhịp, mỗi nhịp 25% → 47%, rồi một nhịp 60% → 112% (tổng 160% → 300%); 20% cơ hội Định Thân 2 giây | Văn Thù quyết (chủ dự án chốt 20/12/2026, thay Yếu Quyết hồi ô của bản trước): bán kính đánh lan thêm 6 ô ở mức hỗ trợ 100% (từ 2 lên 8 ô), đồng thời tăng sát thương; mức tăng tạm lấy nhịp cuối +30% như Vô Ảnh Cước |
+| Huệ Nhãn Chú | 2 ô | 60 | | 300 giây: +200 → +1.000 điểm chính xác; trong lúc bật và tụ khí khác 0, mỗi lần bị tấn công có 30% cơ hội hồi 1 ô, mỗi lần hồi tốn 30 nội lực | Trong thời gian bật, chí mạng +5% |
+| Đại Tu Di Chưởng | 3 ô | 3 → 2 | tầm 2; bán kính 2,5 → 3,5 | 260% → 520%; đẩy lùi 1 → 2 ô | Bỏ qua 20% phòng thủ của mục tiêu. Bậc 2 (Chân): 10% cơ hội để chiêu tầng 1 kế tiếp không tốn ô |
+| Long Hổ Thần Công | | | | Cửa sổ nối chiêu dài thêm 0 → 1 giây; sát thương chiêu tầng 2 +2% → +10%, tầng 3 +3% → +15%, tầng 4 +4% → +20% | Đủ một chuỗi bốn tầng thì hồi 2 ô |
+| Vô Ảnh Cước | 3 ô | 3 → 2 | quanh thân, bán kính 2 | Ba thức: 6 cước mỗi cước 35% → 68%, 2 cước mỗi cước 60% → 116%, cước cuối 95% → 185% (tổng 425% → 825%); khựng kẻ địch trúng đòn suốt chuỗi cước | Vô Ảnh quyết (chủ dự án chốt 20/12/2026): bán kính đánh lan thêm 6 ô ở mức hỗ trợ 100% (từ 2 lên 8 ô), đồng thời tăng sát thương; mức tăng sát thương tạm giữ cước cuối +30% như bản trước. Bậc 2 (Chân): 50% cơ hội hồi 1 ô |
 | Như Lai Thần Chưởng | 4 ô | 10 → 6 (cấp 30: 5) | tầm 6; bán kính 3 → 4,5 (cấp 30: 5) | 500% → 900% (cấp 30: 1.100%); choáng 1 → 2 giây | Mục tiêu dưới 30% sinh lực nhận gấp đôi sát thương |
 | Thiếu Lâm Long Trảo Thủ | 2 ô, 30 → 60 nội lực | 60 → 40 | tầm 6 | 200% → 400%; kéo mục tiêu về sát mình; khóa (Trói, không né được) 2 → 4 giây | Rút ngắn 15 giây hồi chiêu |
-| La Hán Trận | 2 ô | 45 → 30 | bán kính 4 | Vòng trận đứng yên 10 → 20 giây: mình và đồng đội trong trận công +5% → +20%, phòng +5% → +20%; mỗi đệ tử Thiếu Lâm khác trong trận cộng thêm 5% | Trong trận giảm thêm 10% sát thương nhận vào |
+| La Hán Trận | không tốn ô; 10 nội lực mỗi giây khi đang bật | 1 | bán kính 7 quanh nhân vật | Bật tắt, không giới hạn thời gian: mình và đồng đội trong vòng tốc chạy và nội phòng +5% → +10% theo cấp chiêu (chủ dự án chốt 10% là mức cao nhất; mốc 5% ở cấp chiêu 1 là đề xuất của agent code). Hết nội lực thì tự tắt | Trong trận giảm thêm 10% sát thương nhận vào |
 
 **Lên tầng mặc định của Võ Tông** (ghi đè mặc định theo kiểu, theo ghi chú của chủ dự án): chiêu Võ Tông lên tầng 2 thì hồi 1 ô sau khi thi triển, lên tầng 3 thì hồi 2 ô.
 
@@ -212,12 +214,40 @@ Tầng ở đây là bậc của chuỗi liên chiêu, khác với lên tầng k
 **Auto:**
 
 - Hết ô hoặc không đủ ô cho chiêu kế tiếp, và không bị vây quá 3 quái, thì vận Thất Bảo Thần Chiếu Tâm Pháp tới đầy. Bị vây thì đánh tầng 1 bằng ô còn lại rồi vận.
-- Huệ Nhãn Chú bật lại ngay khi hết; La Hán Trận dựng khi đánh boss hoặc nhóm từ 4 quái.
-- Một mục tiêu: La Hán Quyền → Vi Đà Quyền → Vô Ảnh Cước → Như Lai Thần Chưởng. Nhiều quái: Ca Diệp Thoái → Văn Thù Xuất Vân Thoái → Đại Tu Di Chưởng → Như Lai Thần Chưởng.
+- Huệ Nhãn Chú bật lại ngay khi hết; La Hán Trận bật khi vào bãi và nội lực trên 50%, tắt khi nội lực dưới 20%.
+- Một mục tiêu: La Hán Quyền → Vi Đà Quyền → Đại Tu Di Chưởng → Như Lai Thần Chưởng. Nhiều quái: Ca Diệp Thoái → Văn Thù Xuất Vân Thoái → Vô Ảnh Cước → Như Lai Thần Chưởng (đổi 20/12/2026 vì đường cước giờ đánh lan).
 - Không đủ ô cho cả chuỗi thì đánh tới tầng cao nhất đủ ô, rồi vận tụ khí.
 - Thiếu Lâm Long Trảo Thủ dùng lên quái tầm xa hoặc boss trước khi áp sát.
 
 **Hình ảnh:** bao tay có linh mạch cam chạy dọc ngón, quyền và cước để lại vệt sáng ngắn. Tụ khí là các hạt tràng hạt linh thạch xoay quanh người, tối đa 18 hạt; vận Thất Bảo Thần Chiếu thì từng hạt sáng lên. Như Lai Thần Chưởng là bàn tay vàng khổng lồ úp xuống.
+
+### 6.5 Đối chiếu clip VL2 (20/12/2026)
+
+Chủ dự án gửi chín clip thi triển của bản VL2 offline (nhân vật ThieuLamQuyen cấp 99), agent code tách khung và đọc ô mô tả chiêu. Các điểm dưới đây đã sửa vào mục 6.2 tới 6.4.
+
+**Chủ dự án chốt trực tiếp:**
+
+- Văn Thù Xuất Vân Thoái không lướt, vì nó gây sát thương phạm vi rộng.
+- Đại Tu Di Chưởng tầm 2 ô.
+- Thiếu Lâm Long Trảo Thủ giữ là chộp kéo về và khóa (bản VL2 là chiêu tự cường hóa tốc đánh 15 giây, không theo).
+- Như Lai Thần Chưởng là một đòn (bản VL2 là 30 chưởng liên hoàn rồi đòn kết Vạn Phật Triều Tôn, không theo).
+- La Hán Trận là chiêu bật tắt: vòng bán kính 7 ô quanh nhân vật, tăng tốc chạy và nội phòng (tới 10%, tăng theo cấp chiêu), tốn 10 nội lực mỗi giây tới khi tắt.
+- Văn Thù Xuất Vân Thoái và Vô Ảnh Cước đánh lan bán kính mặc định 2 ô; Yếu Quyết của mỗi chiêu vừa tăng bán kính (thêm 6 ô ở mức hỗ trợ 100%) vừa tăng sát thương (tạm lấy nhịp cuối +30%).
+
+**Theo đề xuất của agent code, chủ dự án không phản đối:**
+
+- Vận tụ khí, số ô tốn theo tầng, tên chiêu "Thoái" giữ như tài liệu.
+- Cửa sổ nối chiêu 3 giây sau tầng 1, 2 giây sau tầng 2 và 3.
+- Đường cước đánh lan quanh thân từ tầng 2, đường quyền đánh một mục tiêu.
+- Văn Thù chia 4 + 1 nhịp, Vô Ảnh Cước chia 6 + 2 + 1 nhịp như VL2, tổng sát thương giữ như bản trước.
+- Ca Diệp Thoái có 25%, Văn Thù có 20% cơ hội Định Thân 2 giây (VL2 ghi "khống chế"; dùng Định Thân thay choáng cho nhẹ).
+- Huệ Nhãn Chú tốn 2 ô, hồi 60 giây, và có 30% cơ hội hồi 1 ô khi bị tấn công. Đây là nguồn hồi tụ khí trong lúc đánh, tỉ lệ chỉnh bằng sim.
+
+**Để lại:**
+
+- Các "chiêu thêm" có tỉ lệ xuất hiện của VL2 (Bát Bộ Cản Thiền, Thiên Sơn Phi…, Nguyệt Ảnh Phi, Phi Ảnh Như Hoa, Kim Long Nhiễu…, Phi Long Đằng…, Hồng Trần Nhất…) chính là cơ chế lên tầng. Làm cùng hệ thống lên tầng chung, không làm ở đợt đầu.
+
+**Hình và chữ thấy trong clip, để bên thiết kế tham khảo** (không chép): thanh "Tụ khí (x/10)" nằm ngay trên thanh chiêu; quầng sáng vàng ở hai tay sau khi vận khí; chớp sao vàng trắng ở chỗ trúng và vòng sáng dưới chân mục tiêu; quầng lửa cam quanh người lúc tung Vi Đà Quyền; cột lửa vàng ôm mục tiêu của Đại Tu Di Chưởng (một số sát thương to, khác mưa số nhỏ của quyền cước); Văn Thù bật lên không, bóng đổ tách khỏi người; Vô Ảnh Cước quét thấp có vòng lửa cam trên đất; vòng lửa vàng dưới chân đi theo người khi bật Huệ Nhãn Chú; tên chiêu thêm hiện chữ xanh trên đầu. Ba dòng báo: thiếu tụ khí, quá hạn nối chiêu, tụ khí đã đầy.
 
 ## 7. Cân bằng và sim
 

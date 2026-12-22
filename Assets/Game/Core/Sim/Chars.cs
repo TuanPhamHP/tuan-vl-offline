@@ -25,7 +25,7 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Phiên bản cấu trúc save. Đổi cấu trúc Char thì tăng SAVE_V và thêm bước migrate trong SaveFile.cs.</summary>
-        public const double SAVE_V = 12;
+        public const double SAVE_V = 18;
         public const int BAG_MAX = 48;
         public static JsMap<double> EmptyAttr()
         {
@@ -48,15 +48,18 @@ namespace LacKiem.Sim
             {
                 V = SAVE_V, Name = name, Sect = "tanthu", Branch = "", HairStyle = 0, HairColor = HAIR_COLORS[0], Species = look.Species, Gender = look.Gender ?? "nam", Lvl = 1, Xp = 0, Money = 60, LsK = 0, LsT = 0, Iron = 0,
                 Attr = EmptyAttr(), AttrPts = 0, Skills = new JsMap<double> { [Skills.SectSkills("tanthu")[0].Id] = 1 }, SkillPts = 0, Hotbar = NewHotbar(), Rebirth = 0,
-                Equip = new JsMap<Item>(), Bag = new List<Item>(), Pots = new JsMap<List<double>> { ["hp"] = PotRow(0, 10), ["mp"] = PotRow(0, 6) }, Mats = new JsMap<double>(),
-                Map = "lacha", X = Town.TOWN_ENTRY.X, Y = Town.TOWN_ENTRY.Y, NextId = 1,
+                Equip = new JsMap<Item>(), Bag = new List<Item>(), Pots = new JsMap<List<double>> { ["hp"] = PotRow(0, 10), ["mp"] = PotRow(0, 6) }, Mats = new JsMap<double>(), Box = new List<Item>(), BoxPages = LacKiem.Data.BoxRules.PAGES0, BoxMoney = 0,
+                Map = World.HOME, X = StartAt().X, Y = StartAt().Y, NextId = 1,
                 Quests = new JsMap<QState>(), Qdone = new List<string>(), Bounty = new Bounty { On = false, Map = "", Mob = "", Need = 0, N = 0, Done = 0 }, BossAt = new JsMap<double>(),
                 Stat = new CharStat { Kills = 0, Deaths = 0, Time = 0, Bosses = 0, BotTime = 0 }, Bot = bot, BotOn = false, Seen = seen ?? epoch, Clock = 0,
-                Epoch = epoch, Daily = new Daily { Day = 0, Deaths = 0 }, Sumon = NewSumon(),
+                Epoch = epoch, Daily = new Daily { Day = 0, Deaths = 0 }, Sumon = NewSumon(), Fame = 0, Merit = 0, MeritSpend = 0, Side = "", Plants = new List<PlantT>(),
+                Mounts = new List<string>(), Mount = "", Riding = false,
             };
         }
+        /// <summary>Chỗ xuất phát của nhân vật mới: điểm vào của thành HOME (map JX2), hoặc điểm tới của Lạc Hà Trấn ở thế giới cũ</summary>
+        static Pt StartAt() => Jx2Maps.ALL.TryGetValue(World.HOME, out var j) ? new Pt(j.EntryX, j.EntryY) : new Pt(Town.TOWN_ENTRY.X, Town.TOWN_ENTRY.Y);
         /// <summary>Nhiệm vụ sư môn lúc chưa làm gì: không điểm, không việc, bộ đếm ngày và chuỗi bằng 0</summary>
-        public static SectWork NewSumon() => new SectWork { Pts = 0, Task = NewSectTask(), Day = 0, Today = 0, Streak = 0, Rounds = 0, Done = 0 };
+        public static SectWork NewSumon() => new SectWork { Pts = 0, Spend = 0, Task = NewSectTask(), Day = 0, Today = 0, Streak = 0, Rounds = 0, Done = 0 };
         public static SectTask NewSectTask() => new SectTask { On = false, Kind = "", Map = "", Mob = "", Npc = "", Item = "", Hub = "", Need = 0, N = 0 };
         /// <summary>Hai ô chuột trống (ô trái đánh bằng đòn thường), chưa gán phím</summary>
         /// <summary>Số bộ chiêu và số ô mỗi bộ của cụm chiêu trên màn hình</summary>
@@ -73,7 +76,7 @@ namespace LacKiem.Sim
         public static Char SimChar(string name, BotCfg bot, string species = "cao") { bot.AutoQuest = true; return NewChar(name, new NewLook { Species = species }, bot, Economy.SIM_EPOCH); }
         public static double GearTier(double lvl) => Items.GearTier(lvl);
 
-        static readonly string[] LOOK_SLOTS = { "weapon", "armor", "helm", "boots" };
+        static readonly string[] LOOK_SLOTS = { "weapon", "armor", "pants", "helm", "boots" };
         /// <summary>
         /// Ngoại hình người chơi. Màu áo, mũ, râu theo phái: renderer 2D vẽ như vậy (chủ dự án thích cách cũ).
         /// Renderer 3D thì áo quần theo đồ đang mặc (model = ao&lt;bậc áo&gt;, mặc cùng đồ thì giống nhau), xem look3d trong gfx/puppet.ts.
@@ -92,13 +95,18 @@ namespace LacKiem.Sim
                 {
                     var it = e[s]; if (it == null) continue;
                     var v = new[] { Items.GearTier(it.Lvl), it.Q };
-                    if (s == "weapon") gear.Weapon = v; else if (s == "armor") gear.Armor = v; else if (s == "helm") gear.Helm = v; else gear.Boots = v;
+                    if (s == "weapon") gear.Weapon = v; else if (s == "armor") gear.Armor = v; else if (s == "pants") gear.Pants = v; else if (s == "helm") gear.Helm = v; else gear.Boots = v;
+                    // Mảnh hình JX2 theo mẫu món (đợt 6 của phần đồ)
+                    var tp = Jx2Items.Get(it.T); if (tp?.Look == null) continue;
+                    if (s == "weapon") { gear.WeaponLook = tp.Look; gear.Hand = tp.Hand; }
+                    else if (s == "armor") gear.ArmorLook = tp.Look; else if (s == "pants") gear.PantsLook = tp.Look; else if (s == "helm") gear.HelmLook = tp.Look;
                 }
                 if (e["pendant"] != null) gear.Pendant = e["pendant"].Q; if (e["ring"] != null) gear.Ring = e["ring"].Q;
             }
             double t = gear?.Armor?[0] ?? 0;
             // Binh khí vẽ theo loại của món đang cầm (the-gioi.md mục 9.4); chưa cầm hoặc loại chưa có hình thì theo phái
             string wt = e?["weapon"]?.WeaponType;
+            if (wt == "gauntlet" && gear != null) gear.Hands = gear.Weapon;
             string lk = !string.IsNullOrEmpty(wt) ? Equipment.WEAPON_TYPES[wt]?.Look : null;
             string weapon = !string.IsNullOrEmpty(lk) ? lk : sd.Wpn;
             return new Look
@@ -148,7 +156,22 @@ namespace LacKiem.Sim
         /// Lệnh equip có nhận món này không. Đồ lớp nền (không có def) mặc được hết; điều kiện của đồ catalog và đồ nhánh
         /// thêm ở giai đoạn B, C. Auto và giao diện hỏi hàm này, không tự xét.
         /// </summary>
-        public static bool CanEquip(Char c, Item it) => true;
+        public static bool CanEquip(Char c, Item it) => EquipWhy(c, it) == null;
+        /// <summary>Vì sao chưa mặc được món (null là mặc được): món JX2 theo yêu cầu của mẫu (cấp, giới tính, hệ phái); đồ lớp nền mặc tự do</summary>
+        public static string EquipWhy(Char c, Item it)
+        {
+            var t = Jx2Items.Get(it?.T); if (t == null) return null;
+            if (c.Lvl < t.Lvl) return "Cần đạt cấp " + Js.Num(t.Lvl) + ".";
+            bool nu = c.Gender == "nu";
+            if (t.Sex == 1 && nu) return "Chỉ nam mặc được.";
+            if (t.Sex == 2 && !nu) return "Chỉ nữ mặc được.";
+            if (t.Branch != null && t.Branch != c.Branch)
+            {
+                var b = Skills.BRANCHES.Find(x => x.Id == t.Branch);
+                return "Chỉ " + (b != null ? Skills.SECTS[b.Sect].Name + " " + b.Name : "hệ phái khác") + " dùng được.";
+            }
+            return null;
+        }
         /// <summary>Lý do món đang mặc không có hiệu lực (InactiveWhy): hỏng (độ bền 0), sai loại vũ khí</summary>
         public const string WHY_BROKEN = "broken", WHY_WEAPON = "weapon";
         /// <summary>
@@ -172,7 +195,7 @@ namespace LacKiem.Sim
         /// <summary>Phần trăm từ đồ và tâm pháp: { atkP, hpP, defP, crit, critD, haste, leech, mpRegen, speed, xpP, goldP }</summary>
         sealed class Pct
         {
-            public double AtkP, HpP, DefP, Crit, CritD, Haste, Leech, MpRegen, Speed, XpP, GoldP, MpP;
+            public double AtkP, HpP, DefP, Crit, CritD, Haste, Leech, MpRegen, Speed, XpP, GoldP, MpP, MatkP;
             public void Add(string k, double v)
             {
                 switch (k)
@@ -189,6 +212,8 @@ namespace LacKiem.Sim
                     case "xpP": XpP += v; break;
                     case "goldP": GoldP += v; break;
                     case "mpP": MpP += v; break;
+                    // Chỉ tăng nội công (Thiếu Lâm La Hán Công)
+                    case "matkP": MatkP += v; break;
                     // Khóa lạ: bản web cộng vào p[k] = NaN rồi không ai đọc; bỏ qua
                 }
             }
@@ -207,7 +232,7 @@ namespace LacKiem.Sim
             {
                 var it = kv.Value;
                 if (!IsActive(c, it)) continue;
-                double m = Items.PlusMul(it.Plus); iAtk += it.Atk * m; iDef += it.Def * m; iHp += it.Hp * m;
+                double m = Items.PlusMul(it); iAtk += it.Atk * m; iDef += it.Def * m; iHp += it.Hp * m;
                 foreach (var f in it.Affix)
                 {
                     // f.k in a: cộng vào tiềm năng (khóa ngoài ATTR_IDS thì không ai đọc); không thì vào phần trăm
@@ -249,7 +274,7 @@ namespace LacKiem.Sim
             double atkBase = 6 + c.Lvl * 2 + iAtk, defBase = 4 + c.Lvl * 1.2 + iDef;
             return new Stats
             {
-                Patk = (atkBase + lin[L_PATK]) * sd.AtkK * (1 + p.AtkP), Matk = (atkBase + lin[L_MATK]) * sd.AtkK * (1 + p.AtkP),
+                Patk = (atkBase + lin[L_PATK]) * sd.AtkK * (1 + p.AtkP), Matk = (atkBase + lin[L_MATK]) * sd.AtkK * (1 + p.AtkP + p.MatkP),
                 Pdef = (defBase + lin[L_PDEF]) * sd.DefK * (1 + p.DefP), Mdef = (defBase + lin[L_MDEF]) * sd.DefK * (1 + p.DefP),
                 HpMax = hpMax, MpMax = Js.Round((70 + c.Lvl * 5 + lin[L_MP]) * (1 + p.MpP)),
                 DodgeR = lin[L_DODGER], AccR = lin[L_ACCR], Crit = crit, CritD = Attrs.CRIT_DMG_BASE + p.CritD, Haste = haste, Speed = 4.3 * (1 + speed),
@@ -276,7 +301,7 @@ namespace LacKiem.Sim
             // { ...c.equip, [it.slot]: it }
             var eq = new JsMap<Item>();
             foreach (var kv in c.Equip) eq[kv.Key] = kv.Value;
-            eq[it.Slot] = it;
+            eq[Items.EquipSlot(c.Equip, it)] = it;
             return Power(CalcStats(c, eq), c.Lvl, Skills.DmgOf(c.Sect, c.Branch));
         }
     }

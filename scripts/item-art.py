@@ -1,5 +1,5 @@
 """
-Cắt tranh đồ gốc (WebP 1024 px) thành tranh dùng trong game: Assets/Game/Art/Items/Resources/Items/<id>.png cỡ 512 px
+Cắt tranh đồ gốc (WebP 1024 px) thành tranh dùng trong game: Assets/Game/Art/Items/Pack/<id>.png cỡ 512 px
 cho thẻ đồ và <id>_s.png cỡ 128 px cho ô (docs/thiet-ke/giao-dien/trang-bi.md mục 4). Giao diện nạp bằng
 Resources.Load<Texture2D>("Items/<id>") qua ItemArt trong Runtime/UI. Tranh có nền tối đặc hoặc nền tối bán trong suốt
 thì tách nền: loang từ mép ảnh qua các điểm tối nối liền nhau, để không khoét vào phần tối của chính món đồ, rồi làm mềm viền.
@@ -19,7 +19,7 @@ import os
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, 'Assets/Game/Art/Items/Resources/Items')
+OUT = os.path.join(ROOT, 'Assets/Game/Art/Items/Pack')
 _EX = [os.path.join(ROOT, 'Art/_Example'), os.path.expanduser('~/personal/volam/assets/example')]
 
 

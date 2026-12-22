@@ -45,7 +45,16 @@ MonoBehaviour:
   SlimZ: 0.82
   HeadK: 1.17
   ClothEase: 1
+  FootIK: 1
+  Jx2Body: 
+  Wardrobe: {fileID: 0}
   Clips:
+  - {fileID: 4061839508520268033, guid: 2bb7ddff67a51e18cbff33fce2e83a2f, type: 3}
+  - {fileID: -203655887218126122, guid: 2bb7ddff67a51e18cbff33fce2e83a2f, type: 3}
+  - {fileID: 4061839508520268033, guid: 32b77b6e96fbe0d6ba1629d394a4ea3d, type: 3}
+  - {fileID: -203655887218126122, guid: 32b77b6e96fbe0d6ba1629d394a4ea3d, type: 3}
+  - {fileID: -203655887218126122, guid: c7d5d9e813e40769daef5483ea708199, type: 3}
+  - {fileID: -203655887218126122, guid: c4fda0dfa170f19e28e3abefc4376c7a, type: 3}
   - {fileID: 8800687838965813479, guid: c820aca3f942a3be485918cf6a7beeab, type: 3}
   - {fileID: 8324860437086164814, guid: c820aca3f942a3be485918cf6a7beeab, type: 3}
   - {fileID: 7994627924475153551, guid: c820aca3f942a3be485918cf6a7beeab, type: 3}

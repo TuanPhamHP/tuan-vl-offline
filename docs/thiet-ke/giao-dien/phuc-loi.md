@@ -93,3 +93,15 @@ Bảng dạng tờ gọn (`GamePanel.Dense`, như bảng Nhân vật): cửa s�
 
 - Tên và lời dẫn cho icon kinh nghiệm, rương Phúc Lợi: đây là icon hệ thống, không phải món đồ, nên không đặt tên hài (giữ "Kinh nghiệm", "Phúc Lợi"). Nếu sau này thành vật phẩm thật thì bổ sung.
 - Các phúc lợi sau (tab "Sắp mở"): chưa thiết kế.
+
+### Bản Unity đã dựng (19/12/2026) còn làm gần đúng những chỗ sau
+
+- Khung bảng, khung thẻ, tab và nút đóng vẫn là viền USS như các bảng khác, vì chưa có tranh khung 9-slice chung. Góc vát, góc ngoặc vàng có chấm sáng, mạch kẻ mờ và hai hạt thoi cạnh tiêu đề chưa có.
+- Chân thẻ chưa ngả màu cấp vì chưa có ảnh dải mờ. Thẻ giữ viền màu cấp, vạch sáng ở mép trên và góc ngoặc ở góc dưới phải.
+- Trạng thái xám của huy hiệu và nút là tô màu nhân (`#5a5a5a`, `#3a3a3a`) nên còn ngả vàng nhẹ, không xám hẳn như bộ lọc trong mockup.
+- Quầng đập của huy hiệu và nút là một ảnh quầng tròn mờ đổi độ mờ và phóng nhẹ, cập nhật 16 lần mỗi giây. Thẻ đã nhận tối đi bằng độ mờ, không giảm bão hòa màu được.
+- Dải lụa tô màu bằng phép nhân màu lên tranh thang xám. Tranh 9-slice cắt bằng code theo cỡ texture đang có.
+- Chưa làm: rung nhẹ thẻ và số "+…" bay lên khi nhận, thẻ nổi khi chạm ô quà, hai hạt thoi ở hai đầu dải mốc.
+- Font không có ký tự "✓" nên dấu tích trong ô "Đã nhận lúc hh:mm" là hình vẽ bằng code. Ổ khóa ở tab "Sắp mở" cũng là hình vẽ bằng code.
+- Số đo trên điện thoại: cửa sổ 800 × 430 đơn vị tờ, tức 640 × 344 px CSS vì một đơn vị tờ nay là 0,8 px. Ô quà 46, huy hiệu 72, nút cao 38, cột tab 108, chữ từ 12 tới 21 đơn vị, tức nhỏ nhất khoảng 9,6 px CSS. Số trong mục 6 cần đọc lại theo tỉ lệ này.
+- Giờ trong "Đã nhận lúc hh:mm" là giờ GMT+7 của đồng hồ nhân vật, không phải múi giờ của máy.

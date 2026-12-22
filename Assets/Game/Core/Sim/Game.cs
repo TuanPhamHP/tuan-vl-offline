@@ -45,12 +45,31 @@ namespace LacKiem.Sim
     {
         static double Dist(double ax, double ay, double bx, double by) => JsMath.Hypot(ax - bx, ay - by);
         /** Các ô đồ mòn khi bị đánh trúng */
-        static readonly string[] WORN = { "helm", "armor", "boots", "pendant", "ring" };
+        static readonly string[] WORN = { "helm", "armor", "pants", "boots", "pendant", "ring" };
         static readonly Dictionary<string, MapRt> mapCache = new Dictionary<string, MapRt>();
-        public static MapRt GetMap(string id) { if (!mapCache.TryGetValue(id, out var m)) { m = MapGen.GenMap(World.MAP[id]); mapCache[id] = m; } return m; }
+        static readonly List<string> mapOrder = new List<string>();
+        /// <summary>Số map giữ trong bộ nhớ đệm: map JX2 tới 600 × 600 ô, mỗi map vài MB, giữ hết thì bản web phình theo số map đã đi qua</summary>
+        const int MAP_CACHE = 12;
+        public static MapRt GetMap(string id)
+        {
+            if (mapCache.TryGetValue(id, out var m)) return m;
+            m = MapGen.GenMap(id == Arena.MAP ? Arena.MAP_DEF : World.MAP[id]); mapCache[id] = m; mapOrder.Add(id);
+            // bỏ map cũ nhất (Game đang giữ map nào thì vẫn dùng được đối tượng đó, lần sau vào lại thì sinh lại, cùng kết quả)
+            if (mapOrder.Count > MAP_CACHE) { mapCache.Remove(mapOrder[0]); mapOrder.RemoveAt(0); }
+            return m;
+        }
 
         /// <summary>Đòn đang ra: chiêu, mục tiêu hoặc điểm nhắm</summary>
-        class Pending { public SkillDef Sd; public double Target; public double X, Y; public bool Fired; }
+        class Pending
+        {
+            public SkillDef Sd; public double Target; public double X, Y; public bool Fired;
+            /// <summary>Đòn nhiều nhịp (SkillDef.Beats): nhịp kế tiếp chưa phát và hệ số nhân của nhịp đang phát</summary>
+            public int Beat; public double K = 1;
+            /// <summary>Hiệu ứng xấu có xác suất (Buff.Chance) có dính ở lần tung này không</summary>
+            public bool Proc = true;
+            /// <summary>Xung kích (SkillDef.Rush): quãng còn phải lao (ô) theo hướng (Rx, Ry) đã chuẩn hóa, tốc độ RushV ô mỗi giây</summary>
+            public double RushLeft, Rx, Ry, RushV;
+        }
         class RespawnAt { public double Camp; public double At; }
 
         public Char C;
@@ -64,6 +83,8 @@ namespace LacKiem.Sim
         public Order Order = null;
         /** chiêu không cần mục tiêu, chờ dứt đòn hiện tại thì tung */
         public string Queued = null; public string NpcGoal = null; public TravelChannel Channel = null;
+        /// <summary>Lệnh đánh đang bước sang tâm ô kề bên để nhìn thấy mục tiêu (chỉ trong phiên, không lưu); hết SideT giây thì thôi</summary>
+        Pt sideTo; double sideT;
         /** tăng mỗi khi dữ liệu hiển thị trên panel đổi */
         public double Rev = 0, PickQ = 0, CombatT = 99; public string DeadBy = "";
         public readonly Rng Rng;
@@ -73,6 +94,8 @@ namespace LacKiem.Sim
         readonly Rng wearRng;
         /** Gieo loại vũ khí cho phái có nhiều loại nhập môn (Tân Thủ), tách khỏi RNG chiến đấu */
         readonly Rng wpnRng;
+        /// <summary>RNG riêng của việc mở túi (Game.Pouch.cs)</summary>
+        readonly Rng pouchRng;
         /** RNG riêng cho vật phẩm nhiệm vụ rơi; id quái của đợt canh giữ đang đánh */
         readonly Rng qrng; List<double> wave = new List<double>();
         /** Canh giữ: giây cả đợt còn lại đều mất dấu người chơi, và nhịp gọi lại */
@@ -94,11 +117,19 @@ namespace LacKiem.Sim
         {
             C = c;
             int s = Js.ToInt32(seed);
-            Rng = new Rng(seed); wearRng = new Rng(s ^ 0x5bd1e995); wpnRng = new Rng(s ^ 0x6a09e667); qrng = new Rng(s ^ 0x2f6b1c3d); smRng = new Rng(s ^ 0x3c6ef372); smDropRng = new Rng(s ^ 0x1f83d9ab);
+            Rng = new Rng(seed); wearRng = new Rng(s ^ 0x5bd1e995); wpnRng = new Rng(s ^ 0x6a09e667); procRng = new Rng(s ^ 0x1f83d9ab); qiRng = new Rng(s ^ 0x5be0cd19); qrng = new Rng(s ^ 0x2f6b1c3d); smRng = new Rng(s ^ 0x3c6ef372); smDropRng = new Rng(s ^ 0x1f83d9ab); pouchRng = new Rng(s ^ 0x510e527f); duelRng = new Rng(s ^ 0x1b873593); plantRng = new Rng(s ^ 0x4cf5ad43);
             // Nạp save đang ở trấn thì luôn về điểm tới: save cũ lưu tọa độ của trấn 36 × 36 (thanh-tri.md mục 6), mà SAVE_V không đổi
             // Save nhắc tới map không còn trong dữ liệu thì về Lạc Hà Trấn thay vì ném lỗi
             if (c.Map == null || !World.MAP.Has(c.Map)) c.Map = World.HOME;
+            // Save ghi lúc đang đứng trên lôi đài: nạp lại thì về thành (map lôi đài chỉ vào qua StartDuel)
+            if (c.Map == Arena.MAP) c.Map = World.HOME;
+            // Save đứng ở map của thế giới cũ (World.JX2_ONLY đóng các map đó): về thành JX2 có bãi hợp cấp, đứng ở điểm vào của thành
+            if (!World.Open(c.Map)) c.Map = World.TownFor(c.Lvl);
+            // Đồ cũ chưa có mẫu JX2 đổi sang đồ JX2 cùng ô, cùng cấp (cần bảng mẫu đã nạp, Data/Jx2Items)
+            ToJx2Items();
             Enter(c.Map, World.MAP[c.Map]?.Town == true ? null : new Pt(c.X, c.Y));
+            // Ngựa thưởng của phái mà save chưa có (save trước bản 16, hoặc vừa lên cấp lúc chạy bù): cấp lặng lẽ, không ghi nhật ký
+            GrantMounts(false);
         }
 
         public void Emit(GameEvent e) { if (Events.Count < 600) Events.Add(e); }
@@ -117,6 +148,7 @@ namespace LacKiem.Sim
         public void Enter(string id, Pt at = null)
         {
             Map = GetMap(id); var c = C; c.Map = id;
+            Robbers.Clear();
             var p = PathFind.NearestFree(Map, at ?? Map.Entry) ?? Map.Entry;
             Actor old = Player; var st = Chars.CalcStats(c); Look look = Chars.LookOf(c);
             Player = new Actor
@@ -125,7 +157,7 @@ namespace LacKiem.Sim
                 Hp = old != null && old.Hp > 0 ? Math.Min(old.Hp, st.HpMax) : st.HpMax, Mp = old != null ? Math.Min(old.Mp, st.MpMax) : st.MpMax, St = st, Buffs = old?.Buffs ?? new List<Buff>(),
                 State = "idle", StateT = 0, CastDur = 0, Path = new List<Pt>(), Target = 0, Look = look, AtkCd = 0, Moved = 0,
             };
-            Mobs = new List<Actor>(); Pets = new List<Actor>(); Drops = new List<Drop>(); Projs = new List<Projectile>(); Zones = new List<Zone>(); respawn = new List<RespawnAt>(); Order = null; Queued = null; pend = null; Channel = null; NpcGoal = null; bossId = 0;
+            Mobs = new List<Actor>(); Pets = new List<Actor>(); Drops = new List<Drop>(); Projs = new List<Projectile>(); Zones = new List<Zone>(); respawn = new List<RespawnAt>(); Order = null; Queued = null; pend = null; Channel = null; NpcGoal = null; bossId = 0; ResetQi();
             for (int i = 0; i < Map.Camps.Count; i++) for (int k = 0; k < World.CAMP_SIZE; k++) Spawn(i);
             Qobjs = new List<QObj>(); wave = new List<double>(); SyncQuest();
             Rev++; Emit(new MapEvent { Id = id });
@@ -189,7 +221,10 @@ namespace LacKiem.Sim
             var c = C; var p = Player; c.Clock += dt; c.Stat.Time += dt; CombatT += dt;
             c.Epoch += dt * 1000; double day = Economy.DayOf(c.Epoch); if (day != c.Daily.Day) { c.Daily.Day = day; c.Daily.Deaths = 0; } if (day != Sumon.Day) SumonDay();
             if (Cds.Count > 0) foreach (var k in Cds.Keys()) { Cds[k] -= dt; if (Cds[k] <= 0) Cds.Delete(k); }
-            HpCd = Math.Max(0, HpCd - dt); MpCd = Math.Max(0, MpCd - dt);
+            HpCd = Math.Max(0, HpCd - dt); MpCd = Math.Max(0, MpCd - dt); TickQi(dt);
+            if (Duel != null) TickDuel(dt);
+            if (c.Plants != null && c.Plants.Count > 0) TickPlants();
+            if (Robbers.Count > 0 || robDue.Count > 0) TickRobbers(dt);
             // Thử võ công: đầy nội lực, không hồi chiêu, hình nhân tụt dưới 40% máu thì hồi đầy
             if (Testing != null) { p.Mp = p.St.MpMax; Cds = new JsMap<double>(); foreach (var m in Mobs) if (m.Def?.Id == "honhan" && m.Hp > 0 && m.Hp < m.St.HpMax * 0.4) m.Hp = m.St.HpMax; }
             PreTick(p, dt); foreach (var a in Mobs) PreTick(a, dt); foreach (var a in Pets) PreTick(a, dt);
@@ -211,6 +246,17 @@ namespace LacKiem.Sim
             {
                 var m = MkMob(World.MOBS[b.Mob], b.Lvl, Map.Boss.X, Map.Boss.Y, false); bossId = m.Id; Emit(new BossEvent { Name = m.Name });
             }
+            // Cổng chuyển map của map JX2: bước vào vùng cổng thì sang map bên kia (không qua vận công thần hành, không mất phí).
+            // Đang đi theo đường tới chỗ khác (điểm cuối ngoài vùng cổng) thì chỉ đi ngang qua, không chuyển map: auto và lệnh chạy tới
+            // quái, NPC không lạc sang map khác; người chơi bấm vào cổng, đi phím hoặc cần điều khiển vào cổng thì vẫn sang
+            if (Map.Portals != null && p.State != "dead" && Testing == null)
+                foreach (var o in Map.Portals)
+                {
+                    if (JsMath.Hypot(p.X - o.X, p.Y - o.Y) >= o.R || !World.MAP.Has(o.To)) continue;
+                    var end = p.Path.Count > 0 ? p.Path[p.Path.Count - 1] : null;
+                    if (end != null && JsMath.Hypot(end.X - o.X, end.Y - o.Y) >= o.R) continue;
+                    Enter(o.To, new Pt(o.Tx, o.Ty)); c = C; p = Player; break;
+                }
             c.X = p.X; c.Y = p.Y;
         }
         static void PreTick(Actor a, double dt) { a.Px = a.X; a.Py = a.Y; a.StateT += dt; if (Tr(a.Flash)) a.Flash = Math.Max(0, a.Flash.Value - dt); }
@@ -232,7 +278,7 @@ namespace LacKiem.Sim
             }
             if (ended) a.Buffs = a.Buffs.FindAll(x => x.T > 0);
         }
-        enum ModK { AtkP, DefP, Haste, Crit, Dodge, Speed, Dr, HpRegenP, MpRegenP }
+        enum ModK { AtkP, DefP, Haste, Crit, Dodge, Speed, Dr, HpRegenP, MpRegenP, Acc, MdefP }
         double Mod(Actor a, ModK k)
         {
             double s = 0; var bs = a.Buffs;
@@ -250,6 +296,8 @@ namespace LacKiem.Sim
                     case ModK.Speed: v = b.Speed; break;
                     case ModK.Dr: v = b.Dr; break;
                     case ModK.HpRegenP: v = b.HpRegenP; break;
+                    case ModK.Acc: v = b.Acc; break;
+                    case ModK.MdefP: v = b.MdefP; break;
                     default: v = b.MpRegenP; break;
                 }
                 s += v ?? 0;
@@ -258,7 +306,14 @@ namespace LacKiem.Sim
         }
         bool HasStun(Actor a) { foreach (var b in a.Buffs) if (b.Stun == true) return true; return false; }
         bool HasRoot(Actor a) { foreach (var b in a.Buffs) if (b.Root == true) return true; return false; }
-        double SpeedOf(Actor a) { double slow = 0; foreach (var b in a.Buffs) slow = Math.Max(slow, b.Slow ?? 0); return a.St.Speed * (1 + Mod(a, ModK.Speed)) * (1 - slow); }
+        double SpeedOf(Actor a)
+        {
+            double slow = 0; foreach (var b in a.Buffs) slow = Math.Max(slow, b.Slow ?? 0);
+            double v = a.St.Speed * (1 + Mod(a, ModK.Speed)) * (1 - slow);
+            // Đang cưỡi: nhân thêm tốc chạy của ngựa (MountRules.SpeedOf); đi bộ thì giữ nguyên từng số
+            if (a == Player && C.Riding) v *= 1 + RideSpeed;
+            return v;
+        }
         /// <summary>
         /// Nhịp trôi hồi đòn của quái: 1 trừ mức giảm tốc ra đòn lớn nhất đang dính (Buff.AtkSlow). Chỉ kéo dài quãng nghỉ giữa hai
         /// đòn, không kéo dài cú vung 0,55 giây: Director phân biệt đặc chiêu boss bằng độ dài cú vung (BOSS_CAST)
@@ -274,7 +329,8 @@ namespace LacKiem.Sim
         {
             var p = Player; var c = C;
             TickBuffs(p, dt); if (Dead) return;
-            double rest = CombatT > 6 ? 0.02 : 0;
+            // Hồi khi nghỉ; Thiếu Lâm La Hán Công nhân thêm (restP)
+            double rest = CombatT > 6 ? 0.02 * (1 + Pas("vt_lahancong", "restP")) : 0;
             p.Hp = Math.Min(p.St.HpMax, p.Hp + (p.St.HpRegen + p.St.HpMax * (Mod(p, ModK.HpRegenP) + rest)) * dt);
             p.Mp = Math.Min(p.St.MpMax, p.Mp + (p.St.MpRegen + p.St.MpMax * (Mod(p, ModK.MpRegenP) + rest)) * dt);
             if (Channel != null)
@@ -282,13 +338,28 @@ namespace LacKiem.Sim
                 if ((Channel.T -= dt) <= 0) { var m = Channel.Map; Enter(m); Log("Đã tới " + World.MAP[m].Name + "."); }
                 return;
             }
-            if (HasStun(p)) return;
+            // Tăng sức bật tắt (La Hán Trận): trừ nội lực mỗi giây, hết thì tự tắt
+            for (int i = 0; i < p.Buffs.Count; i++)
+            {
+                var tb = p.Buffs[i]; if (!Tr(tb.Drain)) continue;
+                p.Mp -= tb.Drain.Value * dt;
+                if (p.Mp <= 0) { p.Mp = 0; string off = tb.Name; p.Buffs = p.Buffs.FindAll(x => x != tb); Log(off + " tắt vì hết nội lực.", "info"); Rev++; break; }
+            }
+            if (HasStun(p)) { Gathering = false; return; }
             if (p.State == "cast")
             {
-                if (pend != null && !pend.Fired && p.StateT >= p.CastDur * (pend.Sd.Impact ?? 0.45)) { pend.Fired = true; Resolve(pend); }
+                if (pend != null && !pend.Fired && pend.RushLeft > 0 && RushStep(p, dt)) { pend.Fired = true; Resolve(pend); }
+                if (pend != null && pend.Sd.Beats != null)
+                {
+                    // Đòn nhiều nhịp: mỗi nhịp phát ở mốc của nó, cùng mục tiêu và điểm nhắm
+                    var bs = pend.Sd.Beats;
+                    while (pend != null && pend.Beat < bs.Length && p.StateT >= p.CastDur * bs[pend.Beat].At) { pend.Fired = true; pend.K = bs[pend.Beat].K; pend.Beat++; Resolve(pend); if (Dead) return; }
+                }
+                else if (pend != null && !pend.Fired && p.StateT >= p.CastDur * (pend.Sd.Impact ?? 0.45)) { pend.Fired = true; Resolve(pend); }
                 if (p.StateT < p.CastDur) return;
                 p.State = "idle"; p.StateT = 0; pend = null;
             }
+            if (Gathering && GatherNext()) return;
             if (Queued != null) { var q = Queued; Queued = null; if (Cast(q) == "ok") return; }
             if (Order != null)
             {
@@ -298,14 +369,33 @@ namespace LacKiem.Sim
                 {
                     var o = Order;
                     var r = Cast(o.Skill, t);
-                    if (r == "ok") { var nx = o.Main ?? BasicId; if (o.Repeat && nx != null) o.Skill = nx; else Order = null; return; }
-                    if ((r == "cd" || r == "mp") && BasicId != null) o.Skill = BasicId;
-                    if (r == "far")
+                    if (r == "ok") { sideTo = null; var nx = o.Main ?? BasicId; if (o.Repeat && nx != null) o.Skill = nx; else Order = null; return; }
+                    if ((r == "cd" || r == "mp" || r == "chain" || r == "horse" || (r == "qi" && o.Skill != BasicId)) && BasicId != null) o.Skill = BasicId;
+                    // Võ Tông hết ô giữa lệnh đánh: tự vận tụ khí tới đầy rồi đánh tiếp (bấm lại mục tiêu là thôi vận, đánh bằng ô đang có)
+                    else if (r == "qi" && !Gathering) { var gs = GatherSkill; if (gs != null && Cast(gs.Id) == "ok") { Gathering = true; return; } }
+                    if (r == "far" && sideTo != null)
+                    {
+                        // Đang bước sang ô kề bên để đổi góc nhìn (xem dưới): đi hết bước đó rồi mới đuổi tiếp
+                        sideT -= dt; if (!Step(p, sideTo.X, sideTo.Y, dt) || Dist(p.X, p.Y, sideTo.X, sideTo.Y) < 0.05 || sideT <= 0) sideTo = null;
+                    }
+                    else if (r == "far")
                     {
                         double x0 = p.X, y0 = p.Y; Chase(p, t.X, t.Y, Skills.At(Skills.SKILL[o.Skill], SkillLv(o.Skill)).Range * 0.85, dt);
                         // cast đòi tầm nhìn chặt hơn chase: mục tiêu đứng sát mép ô chặn thì chase coi là đã thấy mà cast thì không, hai bên
-                        // đứng yên mãi (Đường Môn từng đứng 7 phút ở Huyết Liên Đàn). Không nhúc nhích thì bước về giữa ô trống gần nhất
-                        if (p.X == x0 && p.Y == y0) { var f = PathFind.NearestFree(Map, new Pt(Math.Floor(p.X) + 0.5, Math.Floor(p.Y) + 0.5)); if (f != null && Dist(f.X, f.Y, p.X, p.Y) > 0.05) Step(p, f.X, f.Y, dt); }
+                        // đứng yên mãi (Đường Môn từng đứng 7 phút ở Huyết Liên Đàn; Nga Mi kẹt ở Cô đảo, Thánh Chiến kẹt khi bước về giữa ô rồi
+                        // chase lại kéo ra chỗ cũ). Không nhúc nhích thì bước tới tâm ô của mình hoặc ô trống kề bên: ưu tiên chỗ nhìn thẳng
+                        // được tới mục tiêu, rồi chỗ gần mục tiêu nhất; đi chéo không cắt góc ô chặn. Đi hết bước đó (sideTo) rồi mới đuổi tiếp
+                        if (p.X == x0 && p.Y == y0)
+                        {
+                            double cx = Math.Floor(p.X) + 0.5, cy = Math.Floor(p.Y) + 0.5, bd = 1e9; Pt nb = null;
+                            if (Blocked(cx, cy)) { var f = PathFind.NearestFree(Map, new Pt(cx, cy)); if (f != null) { cx = f.X; cy = f.Y; } }
+                            for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++)
+                            {
+                                double x = cx + i, y = cy + j; if (Blocked(x, y) || (i != 0 && j != 0 && (Blocked(cx + i, cy) || Blocked(cx, cy + j))) || Dist(x, y, p.X, p.Y) < 0.05) continue;
+                                double dd = Dist(x, y, t.X, t.Y) - (ClearLine(x, y, t.X, t.Y, 0.05) ? 100 : 0); if (dd < bd) { bd = dd; nb = new Pt(x, y); }
+                            }
+                            if (nb != null && Step(p, nb.X, nb.Y, dt)) { sideTo = nb; sideT = 0.8; }
+                        }
                     }
                 }
             }

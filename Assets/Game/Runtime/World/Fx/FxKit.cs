@@ -49,7 +49,7 @@ namespace LacKiem.Runtime
         public static Texture2D Tex(string name)
         {
             if (tex.TryGetValue(name, out var t)) return t;
-            t = name.StartsWith("_") ? Gen(name) : Resources.Load<Texture2D>("Fx/VoDang/" + name);
+            t = name.StartsWith("_") ? Gen(name) : Resources.Load<Texture2D>("Fx/VoDang/" + name) ?? Resources.Load<Texture2D>("Fx/VoTong/" + name);
             if (t == null) t = Shapes.Dot.texture;
             return tex[name] = t;
         }

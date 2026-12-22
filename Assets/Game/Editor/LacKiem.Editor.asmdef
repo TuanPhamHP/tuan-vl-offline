@@ -2,7 +2,8 @@
     "name": "LacKiem.Editor",
     "rootNamespace": "LacKiem.EditorTools",
     "references": [
-        "LacKiem.Runtime"
+        "LacKiem.Runtime",
+        "LacKiem.Core"
     ],
     "includePlatforms": [
         "Editor"

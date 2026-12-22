@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -49,6 +50,12 @@ namespace LacKiem.EditorTools
             Configure();
             WebTextures.ApplyAll();
             if (!Kits()) return false;
+            if (!PackItems()) return false;
+            if (!PackJx2()) return false;
+            if (!PackCloset()) return false;
+            if (!PackJx2Fx()) return false;
+            if (!PackJxMaps()) return false;
+            if (!PackJx2Npc()) return false;
 
             // Xóa bản cũ: tên tệp là mã băm, không xóa thì tệp cũ bị đẩy lên cùng
             if (Directory.Exists(OUT)) Directory.Delete(OUT, true);
@@ -59,8 +66,241 @@ namespace LacKiem.EditorTools
             var sum = report.summary;
             if (sum.result != BuildResult.Succeeded) { Debug.LogError($"[LacKiem] Build WebGL thất bại: {sum.result}, {sum.totalErrors} lỗi."); return false; }
 
+            if (!CopyJxMaps()) return false;
+            CopyJx2Items();
             WriteHeaders();
             return Report(sum);
+        }
+
+        /// <summary>
+        /// Gói tranh vật phẩm (ItemArt.DIR) thành một AssetBundle WebGL trong Assets/StreamingAssets, để tranh nằm ngoài tệp data chính
+        /// (tệp đó sát trần 25 MiB). Bản build chép StreamingAssets ra cạnh trang, ItemArt.Load tải lúc khởi động. Nén LZ4 theo khối
+        /// (LZMA phải giải nén cả gói trên luồng chính của trình duyệt). Gói sinh lại mỗi lần build, không commit.
+        /// </summary>
+        static bool PackItems()
+        {
+            string dir = LacKiem.Runtime.UI.ItemArt.DIR.TrimEnd('/'), name = LacKiem.Runtime.UI.ItemArt.PACK;
+            var files = Directory.GetFiles(dir, "*.png").Select(f => f.Replace('\\', '/')).OrderBy(f => f, StringComparer.Ordinal).ToArray();
+            if (files.Length == 0) { Debug.LogError("[LacKiem] Không có tranh nào trong " + dir); return false; }
+            // Tên thư mục phải khác tên gói: Unity đặt gói manifest theo tên thư mục ra
+            const string TMP = "Temp/goi-tranh";
+            if (Directory.Exists(TMP)) Directory.Delete(TMP, true);
+            Directory.CreateDirectory(TMP);
+            var man = BuildPipeline.BuildAssetBundles(TMP, new[] { new AssetBundleBuild { assetBundleName = name, assetNames = files } },
+                BuildAssetBundleOptions.ChunkBasedCompression, BuildTarget.WebGL);
+            string built = Path.Combine(TMP, name);
+            if (man == null || !File.Exists(built)) { Debug.LogError("[LacKiem] Gói tranh vật phẩm thất bại."); return false; }
+            const string SA = "Assets/StreamingAssets";
+            Directory.CreateDirectory(SA);
+            File.Copy(built, Path.Combine(SA, name), true);
+            AssetDatabase.Refresh();
+            long n = new FileInfo(built).Length;
+            Debug.Log($"[LacKiem] Gói tranh vật phẩm: {files.Length} tranh, {n / 1048576.0:0.00} MiB → {SA}/{name}");
+            if (n > LIMIT) { Debug.LogError("[LacKiem] Gói tranh vật phẩm quá 25 MiB."); return false; }
+            return true;
+        }
+
+        /// <summary>
+        /// Gói bộ động tác JX2 (Jx2Anims.ASSET cùng các clip nó trỏ tới) thành AssetBundle riêng trong StreamingAssets, cùng lý do và cùng
+        /// kiểu nén như gói tranh vật phẩm. Máy không có bộ này (chưa chạy LacKiem/JX2/Nhập nhân vật nam) thì bỏ qua, build vẫn chạy.
+        /// </summary>
+        static bool PackCloset()
+        {
+            // Tủ đồ JX2 (Jx2Closet): mão, áo, hạ y của hai dáng và vũ khí cầm tay, gói riêng vì gói động tác đã gần trần 25 MiB
+            string name = LacKiem.Runtime.Jx2Closet.PACK;
+            var assets = LacKiem.Runtime.Jx2Anims.BODIES.Select(LacKiem.Runtime.Jx2Closet.AssetOf).Where(File.Exists).ToArray();
+            const string SA = "Assets/StreamingAssets";
+            if (assets.Length == 0) { Debug.Log("[LacKiem] Không có tủ đồ JX2, bỏ qua gói."); if (File.Exists(Path.Combine(SA, name))) File.Delete(Path.Combine(SA, name)); return true; }
+            const string TMP = "Temp/goi-tu-do";
+            if (Directory.Exists(TMP)) Directory.Delete(TMP, true);
+            Directory.CreateDirectory(TMP);
+            var man = BuildPipeline.BuildAssetBundles(TMP, new[] { new AssetBundleBuild { assetBundleName = name, assetNames = assets } },
+                BuildAssetBundleOptions.ChunkBasedCompression, BuildTarget.WebGL);
+            string built = Path.Combine(TMP, name);
+            if (man == null || !File.Exists(built)) { Debug.LogError("[LacKiem] Gói tủ đồ JX2 thất bại."); return false; }
+            Directory.CreateDirectory(SA);
+            File.Copy(built, Path.Combine(SA, name), true);
+            AssetDatabase.Refresh();
+            long n = new FileInfo(built).Length;
+            Debug.Log($"[LacKiem] Gói tủ đồ JX2: {n / 1048576.0:0.00} MiB → {SA}/{name}");
+            if (n > LIMIT) { Debug.LogError("[LacKiem] Gói tủ đồ JX2 quá 25 MiB."); return false; }
+            return true;
+        }
+
+        static bool PackJx2()
+        {
+            string name = LacKiem.Runtime.Jx2Anims.PACK;
+            // Bộ ngựa của thú cưỡi (Jx2HorseImport) đi chung gói này: model ngựa, texture và clip ngựa
+            var assets = LacKiem.Runtime.Jx2Anims.BODIES.Select(LacKiem.Runtime.Jx2Anims.AssetOf).Append(LacKiem.Runtime.Jx2Anims.HORSE_ASSET).Where(File.Exists).ToArray();
+            const string SA = "Assets/StreamingAssets";
+            if (assets.Length == 0) { Debug.Log("[LacKiem] Không có bộ động tác JX2, bỏ qua gói."); if (File.Exists(Path.Combine(SA, name))) File.Delete(Path.Combine(SA, name)); return true; }
+            const string TMP = "Temp/goi-jx2";
+            if (Directory.Exists(TMP)) Directory.Delete(TMP, true);
+            Directory.CreateDirectory(TMP);
+            var man = BuildPipeline.BuildAssetBundles(TMP, new[] { new AssetBundleBuild { assetBundleName = name, assetNames = assets } },
+                BuildAssetBundleOptions.ChunkBasedCompression, BuildTarget.WebGL);
+            string built = Path.Combine(TMP, name);
+            if (man == null || !File.Exists(built)) { Debug.LogError("[LacKiem] Gói động tác JX2 thất bại."); return false; }
+            Directory.CreateDirectory(SA);
+            File.Copy(built, Path.Combine(SA, name), true);
+            AssetDatabase.Refresh();
+            long n = new FileInfo(built).Length;
+            Debug.Log($"[LacKiem] Gói động tác JX2: {n / 1048576.0:0.00} MiB → {SA}/{name}");
+            if (n > LIMIT) { Debug.LogError("[LacKiem] Gói động tác JX2 quá 25 MiB."); return false; }
+            return true;
+        }
+
+        /// <summary>
+        /// Hình map JX2 (Jx2MapView): gói nhị phân do Tools/Jx2Gen/jx2world.py sinh ở Jx2Data/maps (ngoài Assets, Unity không nhập), chép
+        /// sang Build/web/StreamingAssets/jxm sau khi build, chỉ các map có trong Jx2Maps.ALL. Mỗi tệp phải dưới 25 MiB (gói nền 8 × 8 vùng
+        /// khoảng 2 MB, gói sprite khoảng 2 MB). Trước khi build xóa gói AssetBundle kiểu cũ (jxmap-*) còn sót trong Assets/StreamingAssets.
+        /// </summary>
+        static bool PackJxMaps()
+        {
+            const string SA = "Assets/StreamingAssets";
+            bool any = false;
+            if (Directory.Exists(SA)) foreach (var old in Directory.GetFiles(SA, "jxmap-*")) { File.Delete(old); any = true; }
+            if (any) AssetDatabase.Refresh();
+            if (!Directory.Exists(JX_SRC)) Debug.LogWarning("[LacKiem] Không có " + JX_SRC + ": bản web sẽ thiếu hình map JX2 (chạy Tools/Jx2Gen/jx2world.py art).");
+            return true;
+        }
+
+        const string JX_SRC = "Jx2Data/maps";
+
+        /// <summary>
+        /// Chép bảng mẫu đồ JX2 và atlas icon (Tools/Jx2Gen/gen_items.py ra Jx2Data) vào StreamingAssets của bản build dưới tên
+        /// Jx2Items.TSV, Jx2Items.ATLAS; ItemArt.LoadJx2 tải lúc khởi động. Máy chưa sinh bảng thì bản web dùng đồ lớp nền cũ
+        /// </summary>
+        static void CopyJx2Items()
+        {
+            string src = Path.Combine("Jx2Data", LacKiem.Data.Jx2Items.SRC_TSV), ico = Path.Combine("Jx2Data", LacKiem.Data.Jx2Items.SRC_ATLAS);
+            if (!File.Exists(src) || !File.Exists(ico)) { Debug.LogWarning("[LacKiem] Không có Jx2Data/items.tsv hoặc atlas icon: bản web dùng đồ lớp nền cũ (chạy Tools/Jx2Gen/gen_items.py)."); return; }
+            string dst = Path.Combine(OUT, "StreamingAssets"); Directory.CreateDirectory(dst);
+            File.Copy(src, Path.Combine(dst, LacKiem.Data.Jx2Items.TSV), true);
+            File.Copy(ico, Path.Combine(dst, LacKiem.Data.Jx2Items.ATLAS), true);
+            Debug.Log($"[LacKiem] Đồ JX2: chép bảng mẫu {new FileInfo(src).Length / 1024} KiB và atlas icon {new FileInfo(ico).Length / 1024} KiB.");
+        }
+
+        /// <summary>Chép gói map JX2 vào bản build (gọi sau BuildPlayer); báo số tệp, tổng cỡ, tệp quá 25 MiB thì lỗi</summary>
+        static bool CopyJxMaps()
+        {
+            if (!Directory.Exists(JX_SRC)) return true;
+            string dst = Path.Combine(OUT, "StreamingAssets", LacKiem.Runtime.Jx2MapView.WEB_DIR);
+            Directory.CreateDirectory(dst);
+            var want = new HashSet<string>(LacKiem.Runtime.Jx2MapView.PackStems());
+            int n = 0, miss = 0; long total = 0; bool ok = true;
+            foreach (var f in Directory.GetFiles(JX_SRC, "jxm-*").OrderBy(x => x, StringComparer.Ordinal))
+            {
+                string name = Path.GetFileName(f), stem = name.Split('.')[0]; int cut = stem.IndexOf('-', 4); if (cut > 0) stem = stem.Substring(0, cut);
+                if (!want.Contains(stem)) continue;
+                long len = new FileInfo(f).Length; total += len; n++;
+                if (len > LIMIT) { Debug.LogError("[LacKiem] Gói map " + name + " quá 25 MiB."); ok = false; }
+                File.Copy(f, Path.Combine(dst, name), true);
+            }
+            foreach (var id in want) if (!File.Exists(Path.Combine(JX_SRC, id + ".json"))) miss++;
+            Debug.Log($"[LacKiem] Map JX2: chép {n} tệp, {total / 1048576.0:0.0} MiB vào {dst}; {miss} map thiếu hình.");
+            return ok;
+        }
+
+        /// <summary>
+        /// Gói model NPC, quái gốc JX2 (Jx2NpcImport, Jx2NpcKit.DIR/&lt;khóa&gt;/&lt;khóa&gt;.prefab) thành nhiều AssetBundle nhỏ
+        /// Jx2NpcKit.PACK&lt;n&gt; trong StreamingAssets, kèm chỉ mục Jx2NpcKit.INDEX (khóa → gói) để Jx2NpcKit tải gói khi cần. Model xếp theo
+        /// map gốc đầu tiên dùng nó (cột "map đầu" của Tools/Jx2Gen/npc_models.tsv) nên vào một map thường chỉ tải một hai gói; mỗi gói
+        /// tối đa NPC_PER_PACK model, gói nào quá 25 MiB thì dừng build. Texture dùng chung giữa model của hai gói bị chép vào cả hai.
+        /// Máy chưa nhập thì bỏ qua. Chỉ đóng gói (đo cỡ): -executeMethod LacKiem.EditorTools.BuildWeb.PackJx2NpcOnly
+        /// </summary>
+        public static void PackJx2NpcOnly() { PackJx2Npc(); }
+        /// <summary>Chỉ đóng gói bộ động tác JX2 kèm bộ ngựa (đo cỡ): -executeMethod LacKiem.EditorTools.BuildWeb.PackJx2Only</summary>
+        public static void PackJx2Only() { PackJx2(); }
+        const int NPC_PER_PACK = 24;
+
+        static bool PackJx2Npc()
+        {
+            string pre = LacKiem.Runtime.Jx2NpcKit.PACK, idx = LacKiem.Runtime.Jx2NpcKit.INDEX;
+            const string SA = "Assets/StreamingAssets";
+            if (Directory.Exists(SA)) { foreach (var f in Directory.GetFiles(SA, pre + "*")) File.Delete(f); if (File.Exists(Path.Combine(SA, idx))) File.Delete(Path.Combine(SA, idx)); }
+            string tsv = "Tools/Jx2Gen/npc_models.tsv";
+            if (!Directory.Exists(LacKiem.Runtime.Jx2NpcKit.DIR) || !File.Exists(tsv)) { Debug.Log("[LacKiem] Không có model NPC JX2, bỏ qua gói."); return true; }
+            // Thứ tự trong tsv đã xếp theo map gốc đầu tiên dùng model
+            var keys = new List<string>();
+            foreach (var line in File.ReadAllLines(tsv))
+            {
+                if (line.StartsWith("#", StringComparison.Ordinal)) continue;
+                var c = line.Split('\t');
+                if (c.Length > 0 && File.Exists(LacKiem.Runtime.Jx2NpcKit.PrefabPath(c[0]))) keys.Add(c[0]);
+            }
+            if (keys.Count == 0) return true;
+            var builds = new List<AssetBundleBuild>(); var index = new StringBuilder();
+            for (int k = 0; k * NPC_PER_PACK < keys.Count; k++)
+            {
+                string name = pre + k.ToString("00");
+                var part = keys.Skip(k * NPC_PER_PACK).Take(NPC_PER_PACK).ToList();
+                builds.Add(new AssetBundleBuild
+                {
+                    assetBundleName = name, assetNames = part.Select(LacKiem.Runtime.Jx2NpcKit.PrefabPath).ToArray(), addressableNames = part.ToArray(),
+                });
+                foreach (var key in part) index.Append(key).Append('\t').Append(name).Append('\n');
+            }
+            const string TMP = "Temp/goi-jx2npc";
+            if (Directory.Exists(TMP)) Directory.Delete(TMP, true);
+            Directory.CreateDirectory(TMP);
+            var man = BuildPipeline.BuildAssetBundles(TMP, builds.ToArray(), BuildAssetBundleOptions.ChunkBasedCompression, BuildTarget.WebGL);
+            if (man == null) { Debug.LogError("[LacKiem] Gói model NPC JX2 thất bại."); return false; }
+            Directory.CreateDirectory(SA);
+            long total = 0, max = 0;
+            foreach (var b in builds)
+            {
+                string built = Path.Combine(TMP, b.assetBundleName);
+                if (!File.Exists(built)) { Debug.LogError("[LacKiem] Thiếu gói " + b.assetBundleName); return false; }
+                File.Copy(built, Path.Combine(SA, b.assetBundleName), true);
+                long n = new FileInfo(built).Length; total += n; max = Math.Max(max, n);
+            }
+            File.WriteAllText(Path.Combine(SA, idx), index.ToString());
+            AssetDatabase.Refresh();
+            Debug.Log($"[LacKiem] Gói model NPC JX2: {keys.Count} model, {builds.Count} gói, tổng {total / 1048576.0:0.00} MiB, gói lớn nhất {max / 1048576.0:0.00} MiB");
+            if (max > LIMIT) { Debug.LogError("[LacKiem] Có gói model NPC JX2 quá 25 MiB (giảm NPC_PER_PACK)."); return false; }
+            return true;
+        }
+
+        /// <summary>
+        /// Gói hiệu ứng chiêu gốc JX2 (Jx2FxImport): mỗi thư mục Assets/Game/Art/Jx2/fx/b&lt;n&gt; một AssetBundle jx2-fx-&lt;n&gt; trong
+        /// StreamingAssets, Jx2FxView tải gói nào chiêu cần. Atlas, lưới dùng chung bị chép vào từng gói dùng nó. Máy chưa nhập thì bỏ qua.
+        /// </summary>
+        /// <summary>Chỉ đóng gói hiệu ứng (đo cỡ, không build web): -executeMethod LacKiem.EditorTools.BuildWeb.PackJx2FxOnly</summary>
+        public static void PackJx2FxOnly() { PackJx2Fx(); }
+
+        static bool PackJx2Fx()
+        {
+            string dir = LacKiem.Runtime.Jx2FxView.DIR, pre = LacKiem.Runtime.Jx2FxView.PACK;
+            const string SA = "Assets/StreamingAssets";
+            if (Directory.Exists(SA)) foreach (var f in Directory.GetFiles(SA, pre + "*")) File.Delete(f);
+            if (!Directory.Exists(dir)) { Debug.Log("[LacKiem] Không có hiệu ứng chiêu JX2, bỏ qua gói."); return true; }
+            var builds = new System.Collections.Generic.List<AssetBundleBuild>();
+            foreach (var d in Directory.GetDirectories(dir, "b*"))
+            {
+                string n = Path.GetFileName(d).Substring(1);
+                var files = Directory.GetFiles(d, "*.asset").Select(f => f.Replace('\\', '/')).OrderBy(f => f, StringComparer.Ordinal).ToArray();
+                if (files.Length > 0 && int.TryParse(n, out _)) builds.Add(new AssetBundleBuild { assetBundleName = pre + n, assetNames = files });
+            }
+            if (builds.Count == 0) return true;
+            const string TMP = "Temp/goi-jx2fx";
+            if (Directory.Exists(TMP)) Directory.Delete(TMP, true);
+            Directory.CreateDirectory(TMP);
+            var man = BuildPipeline.BuildAssetBundles(TMP, builds.ToArray(), BuildAssetBundleOptions.ChunkBasedCompression, BuildTarget.WebGL);
+            if (man == null) { Debug.LogError("[LacKiem] Gói hiệu ứng chiêu JX2 thất bại."); return false; }
+            Directory.CreateDirectory(SA);
+            long total = 0, max = 0;
+            foreach (var b in builds)
+            {
+                string built = Path.Combine(TMP, b.assetBundleName);
+                if (!File.Exists(built)) { Debug.LogError("[LacKiem] Thiếu gói " + b.assetBundleName); return false; }
+                File.Copy(built, Path.Combine(SA, b.assetBundleName), true);
+                long n = new FileInfo(built).Length; total += n; max = Math.Max(max, n);
+            }
+            AssetDatabase.Refresh();
+            Debug.Log($"[LacKiem] Gói hiệu ứng chiêu JX2: {builds.Count} gói, tổng {total / 1048576.0:0.00} MiB, gói lớn nhất {max / 1048576.0:0.00} MiB");
+            if (max > LIMIT) { Debug.LogError("[LacKiem] Có gói hiệu ứng chiêu JX2 quá 25 MiB."); return false; }
+            return true;
         }
 
         /// <summary>
@@ -164,6 +404,8 @@ namespace LacKiem.EditorTools
             sb.Append("# Sinh bởi Assets/Game/Editor/BuildWeb.cs, đừng sửa tay\n");
             sb.Append("/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n");
             sb.Append("/Build/*\n  Cache-Control: public, max-age=31536000, immutable\n");
+            // gói map JX2: tên cố định qua các bản build (nội dung chỉ đổi khi sinh lại dữ liệu map), lưu đệm một ngày
+            sb.Append("/StreamingAssets/jxm/*\n  Cache-Control: public, max-age=86400\n");
             var dir = Path.Combine(OUT, "Build");
             if (Directory.Exists(dir))
                 foreach (var f in Directory.GetFiles(dir).OrderBy(x => x, StringComparer.Ordinal))
@@ -231,18 +473,56 @@ namespace LacKiem.EditorTools
         /// (icon tiền, bìa mật tịch) xuống 128; bản _s vốn 128. Chỉ áp cho id có trong bảng hàng (ItemArt.GoodsWebMax), tranh đồ và
         /// dược phẩm cùng thư mục giữ nguyên.
         /// </summary>
-        const string ITEMS = "Assets/Game/Art/Items/Resources/Items/";
+        const string ITEMS = "Assets/Game/Art/Items/Pack/";
+
+        /// <summary>
+        /// Tranh của bảng Phúc Lợi (docs/thiet-ke/giao-dien/phuc-loi.md): bốn mảnh giao diện (huy hiệu mốc, dải lụa, nút vàng, ấn son) hiện
+        /// không quá khoảng 120 px nên trần 256; icon kinh nghiệm 256, bản _s 128; icon HUD rương Phúc Lợi 128.
+        /// </summary>
+        const string PHUC_LOI_UI = "Assets/Game/Art/Ui/Resources/Ui/PhucLoi/", PHUC_LOI_HUD = "Assets/Game/Art/Icons/Resources/Icons/Hud/phuc_loi.png";
+        const int PHUC_LOI_MAX = 256, SMALL_MAX = 128;
 
         static int MaxFor(TextureImporter ti)
         {
             string path = ti.assetPath;
             if (path.StartsWith(GROUND, StringComparison.Ordinal)) return GROUND_MAX;
+            // Normal map của thân và tóc nhân vật: ở góc máy quay isometric nhân vật chỉ cao vài chục tới hơn trăm điểm ảnh, 512 là đủ.
+            // Hạ từ 1024 để gói web còn chỗ cho tranh trang bị bậc 1–7 (19/12/2026)
+            if (path.StartsWith("Assets/Game/Art/Characters/Quaternius/", StringComparison.Ordinal) && path.EndsWith("_Normal.png", StringComparison.Ordinal)) return 512;
+            if (path.StartsWith(PHUC_LOI_UI, StringComparison.Ordinal)) return PHUC_LOI_MAX;
+            // Mảnh vàng của HUD (docs/thiet-ke/giao-dien/hud.md mục 2): khung, viền, đế hiện không quá khoảng 250 px trên điện thoại nên 256;
+            // mây góc và thẻ phái hiện rộng hơn nên 512
+            if (path.StartsWith("Assets/Game/Art/Ui/Resources/Ui/Hud/", StringComparison.Ordinal))
+                return path.EndsWith("may_goc.png", StringComparison.Ordinal) || path.EndsWith("the_phai.png", StringComparison.Ordinal) ? 512 : PHUC_LOI_MAX;
+            if (path == PHUC_LOI_HUD || path == "Assets/Game/Art/Icons/Resources/Icons/Hud/loi_dai.png") return SMALL_MAX;
             if (path.StartsWith(ITEMS, StringComparison.Ordinal))
             {
                 string id = Path.GetFileNameWithoutExtension(path);
-                if (id.EndsWith("_s", StringComparison.Ordinal)) id = id.Substring(0, id.Length - 2);
+                if (id == "kinh_nghiem") return PHUC_LOI_MAX;
+                if (id == "kinh_nghiem_s") return SMALL_MAX;
+                bool small = id.EndsWith("_s", StringComparison.Ordinal);
+                if (small) id = id.Substring(0, id.Length - 2);
+                // Tranh trang bị lớp nền t<bậc>_<món> (92 món × 2 cỡ): bản thẻ 256, bản ô 128, như tranh món hàng, để vừa trần tệp data
+                int gear = LacKiem.Runtime.UI.ItemArt.GearWebMax(id);
+                if (gear > 0) return small ? SMALL_MAX : gear;
                 int goods = LacKiem.Runtime.UI.ItemArt.GoodsWebMax(id);
                 if (goods > 0) return goods;
+                // Tranh đợt điểm và túi (docs/thiet-ke/giao-dien/diem-va-tui.md mục 8): túi, cuộn Yếu Quyết, bìa mật tịch phái hiện khoảng
+                // 200 px ở màn mở túi nên 256; icon ba loại điểm, quân hiệu, hạt giống, trái rơi chỉ hiện tới 96 px nên 128
+                foreach (var pre in new[] { "tui_yeu_quyet_", "tui_mat_tich_", "cuon_yeu_quyet_", "mt_" })
+                    if (id.StartsWith(pre, StringComparison.Ordinal)) return small ? SMALL_MAX : 256;
+                // Lôi đài (docs/thiet-ke/giao-dien/loi-dai.md mục 8): chân dung NPC và cột cờ trên thẻ chọn phe 256
+                // Cây trồng (diem-va-tui.md mục 8): mầm và cây non 256, đại thụ (có trái, đã thu) 512
+                if (id.StartsWith("cay_", StringComparison.Ordinal)) return id.EndsWith("_1", StringComparison.Ordinal) || id.EndsWith("_2", StringComparison.Ordinal) ? 256 : 512;
+                // Sân đấu: mặt đài 2048, mép, khán đài và ba phông 1024, trống 256
+                if (id == "mat_dai_16") return 2048;
+                foreach (var pre in new[] { "mep_", "khan_dai", "phong_" })
+                    if (id.StartsWith(pre, StringComparison.Ordinal)) return 1024;
+                if (id == "trong_tran") return 256;
+                foreach (var pre in new[] { "npc_", "cot_co_" })
+                    if (id.StartsWith(pre, StringComparison.Ordinal)) return 256;
+                foreach (var pre in new[] { "danh_vong", "su_mon", "cong_trang", "quan_hieu_", "hat_", "trai_" })
+                    if (id.StartsWith(pre, StringComparison.Ordinal)) return SMALL_MAX;
             }
             return MAX;
         }

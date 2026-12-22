@@ -1,0 +1,714 @@
+# Bước "link" của jx2world.py: nối cổng giữa các map, chọn điểm vào, cấp và bãi quái, thành gần nhất, NPC thành; sinh C#.
+# Chạy qua: python3 -I Tools/Jx2Gen/jx2world.py link [--batch 1|2|3]
+# Đợt k gồm các nhóm map của đợt 1..k (BATCH trong jx2world.py). Báo cáo cổng chưa nối ở Jx2Data/work/link-report.json.
+import os, re, json, math, random, collections, glob
+
+import jx2world as W
+
+ROOT = W.ROOT
+CORE = os.path.join(ROOT, 'Assets', 'Game', 'Core', 'Data')
+CAMP_R = 6.8                 # World.CAMP_R
+CAMP_SIZE = 6                # World.CAMP_SIZE
+REGION_VI = {'江南区': 'Giang Nam', '中原一区': 'Trung Nguyên', '中原二区': 'Trung Nguyên', '西南区': 'Tây Nam', '西北区': 'Tây Bắc',
+             '北区': 'phương Bắc', '世界地图': 'bí cảnh', '战场': 'chiến trường', '三国势力': 'biên cương'}
+# Thành chính mặc định của từng nhóm khi không đi tới thành nào qua cổng
+GROUP_CITY = {'江南区': 100, '中原一区': 200, '中原二区': 300, '西南区': 400, '西北区': 500, '北区': 200, '世界地图': 100, '战场': 200, '三国势力': 400}
+SECT_MAPS = {'少林', '武当', '峨嵋', '丐帮', '唐门', '五毒教', '天波杨府', '明教', '翠烟', '昆仑'}
+SKIP_SORT = ('箱子', '草药', '宝箱', '矿', '木材', '采集')
+PLACEHOLDER = {(1, 5), (8, 10), (1, 10), (10, 20), (20, 30), (10, 15), (5, 5)}
+# Vùng Tây Bắc: mọi map đều chép cùng một mẫu (15,15), (20,20) dù là vùng cấp cao của game gốc
+PLACEHOLDER_GROUP = {'西北区': {(15, 15), (20, 20)}}
+# Sàn cấp của map không rõ cấp theo vùng (vùng Tây Nam của game gốc gần như toàn số mẫu)
+REGION_FLOOR = {'江南区': 10, '中原一区': 15, '中原二区': 25, '西南区': 35, '西北区': 45, '北区': 50}
+# Quái dự phòng khi chưa có bảng quái JX2 (Jx2Npcs.MOB_BY_NAME): chọn quái sẵn có gần dáng nhất theo chữ trong tên gốc
+FALLBACK = [
+    ('箭', 'khaucung'), ('弩', 'lieucung'), ('弓', 'cungthu'),
+    ('辽', 'lieudao'), ('宋', 'quanbinh'), ('官兵', 'quanbinh'), ('捕快', 'quanbinh'), ('官差', 'quanbinh'), ('恶吏', 'quanbinh'),
+    ('卫', 'quanbinh'), ('兵马', 'quanbinh'), ('叛军', 'quanbinh'), ('西夏', 'dieutham'), ('一品堂', 'mattham'), ('密探', 'mattham'),
+    ('倭', 'langkhach'), ('海盗', 'haikhau'), ('水族', 'cuada'), ('鳄', 'rannuoc'),
+    ('鬼', 'xichquy'), ('魂', 'vonghon'), ('骷髅', 'huthi'), ('尸', 'huthi'), ('药人', 'hanhthi'), ('傀儡', 'hanhthi'),
+    ('蛇', 'ran'), ('蟒', 'ran'), ('蜥', 'ranluc'), ('蜘蛛', 'nhen'), ('蛛', 'nhen'), ('蝎', 'bocap'),
+    ('蜂', 'bogiap'), ('甲虫', 'bogiap'), ('虫', 'trunggiap'), ('蚊', 'trunggiap'), ('蜈蚣', 'trunggiap'), ('蟾', 'trunggiap'),
+    ('狼', 'soi'), ('虎', 'ho'), ('熊', 'gau'), ('猪', 'lonloi'), ('象', 'lonloi'), ('牦牛', 'lonloi'), ('狐', 'caolua'),
+    ('兔', 'heo'), ('猿', 'soi'), ('猴', 'soi'), ('猩', 'gau'), ('雕', 'soi'), ('鹰', 'soi'), ('鸦', 'uhon'), ('蝠', 'uhon'), ('杜鹃', 'uhon'),
+    ('雪怪', 'gau'), ('冰', 'bangkiem'), ('石', 'cuongthi'), ('木人', 'cuongthi'), ('铜人', 'cuongthi'), ('树', 'cuongthi'), ('草', 'cuongthi'),
+    ('麒麟', 'ho'), ('龙', 'ho'), ('机关', 'cuongthi'),
+    ('仙子', 'bangkiem'), ('女', 'bangkiem'), ('妇', 'bangkiem'), ('姬', 'bangkiem'), ('河东狮', 'bangkiem'),
+    ('僧', 'tadao'), ('天阴', 'hophap'), ('蚩火', 'giaodo'), ('教', 'giaodo'), ('坛', 'giaodo'), ('明教', 'giaodo'),
+    ('剑', 'kiemcuong'), ('枪', 'lieuthuong'), ('刀', 'thaokhau'), ('杀手', 'mattham'), ('刺客', 'mattham'),
+    ('流氓', 'luumanh'), ('无赖', 'condo'), ('混混', 'luumanh'), ('小偷', 'tromngoc'), ('飞贼', 'tromngoc'), ('盗', 'trommo'),
+    ('贼', 'thaokhau'), ('寇', 'thaokhau'), ('匪', 'thaokhau'),
+]
+FALLBACK_DEFAULT = 'sontac'
+# Vai NPC theo tên gốc (tiếng Trung): bán thuốc, bán đồ, rèn, xa phu, bái sư và sư môn, truy nã, lôi đài, trùng sinh (tạm: Bách Hiểu Sinh)
+ROLE_KEYS = [(('擂台老板',), 'arena'), (('百晓生',), 'rebirth'), (('药店', '药师', '大夫', '郎中', '药铺'), 'doctor'), (('武器店', '铁匠'), 'smith'),
+             (('杂货', '行脚商人', '货郎'), 'merchant'), (('车夫', '船夫', '驿站'), 'xaphu'), (('门派传送人', '门派接引人'), 'sect'), (('捕头',), 'bounty')]
+HINT = {'doctor': 'Mua thuốc', 'merchant': 'Bán đồ', 'smith': 'Cường hóa, phân giải', 'xaphu': 'Thần hành, bản đồ', 'sect': 'Bái sư, việc sư môn', 'box': 'Rương chứa đồ',
+        'bounty': 'Nhiệm vụ truy nã, lặp lại', 'arena': 'Lôi đài tỉ thí', 'rebirth': 'Trùng sinh'}
+LOOK = {'doctor': ('#9fc2a0', '#3f6a55', '#f0ead8', 'long', None), 'merchant': ('#a8452f', '#4b1f1a', '#e8c46a', 'straw', None),
+        'smith': ('#8a5430', '#33201a', '#b9b2a4', 'band', 'hammer'), 'xaphu': ('#7a6a4a', '#3a3020', '#c9a24a', 'straw', None),
+        'sect': ('#3a3f4a', '#a8323a', '#e8c46a', 'official', None), 'bounty': ('#2e3640', '#7c2a22', '#c9a24a', 'official', 'blade'),
+        'arena': ('#b8362a', '#27407c', '#e8c56a', 'official', None), 'rebirth': ('#2b3142', '#5a4fcf', '#9ff0ff', 'topknot', None),
+        None: ('#6a5a48', '#3a3028', '#c8b090', 'band', None)}
+# Thành không có bảng NPC (Phụng Tường, đất môn phái…): dựng tối thiểu các vai này quanh điểm vào
+MIN_ROLES = [('xaphu', 'Xa phu'), ('doctor', 'Chủ tiệm thuốc'), ('merchant', 'Chủ tiệm tạp hóa'), ('smith', 'Chủ tiệm vũ khí'), ('bounty', 'Bộ đầu'),
+             ('sect', 'Sứ giả môn phái')]
+
+
+ROLE_NAME = {'doctor': 'Chủ tiệm thuốc', 'merchant': 'Chủ tiệm tạp hóa', 'smith': 'Thợ rèn', 'xaphu': 'Xa phu', 'sect': 'Sứ giả môn phái',
+             'bounty': 'Bộ đầu', 'arena': 'Chủ lôi đài', 'rebirth': 'Bách Hiểu Sinh'}
+CITY_ZH = ('泉州', '汴京', '成都', '扬州', '襄阳', '大理', '凤翔')
+
+
+def strip_city(n):
+    n = n.replace('(', '').replace(')', '').replace('（', '').replace('）', '').strip()
+    for c in CITY_ZH:
+        if n.startswith(c) and len(n) > len(c) + 1:
+            n = n[len(c):]
+    return n
+
+
+def role_of(nm):
+    for keys, r in ROLE_KEYS:
+        if any(k in nm for k in keys):
+            return r
+    return None
+
+
+def free_spot(m, at, used):
+    """Ô đi được gần (x, y) nhất mà chưa NPC nào đứng (mỗi NPC một ô, để chạm vào đúng người)"""
+    cx, cy = int(at[0]), int(at[1])
+    best, bd = None, None
+    for r in range(0, 40):
+        if best is not None and (r - 1.5) ** 2 > bd:
+            break
+        for j in range(cy - r, cy + r + 1):
+            for i in (range(cx - r, cx + r + 1) if j in (cy - r, cy + r) else (cx - r, cx + r)):
+                if not m.free(i, j) or (i, j) in used:
+                    continue
+                d = (i + .5 - at[0]) ** 2 + (j + .5 - at[1]) ** 2
+                if bd is None or d < bd:
+                    bd, best = d, (i + .5, j + .5)
+    if best is not None:
+        used.add((int(best[0]), int(best[1])))
+    return best
+
+
+def norm_name(s):
+    t = s
+    for a, b in zip('123456789', '一二三四五六七八九'):
+        t = t.replace(a, b)
+    return t.replace('府', '').replace('层', '')
+
+
+def vi_name(s):
+    s = re.sub(r'\s*[_-]\s*(\d+)$', r' \1', s.strip())
+    return s[:1].upper() + s[1:] if s else s
+
+
+class NpcTables:
+    """Bảng của agent NPC trong Jx2Npcs.cs (đọc như văn bản, không sửa): tên quái gốc -> Id, quái boss, NPC đặt sẵn từng map, loại NPC"""
+
+    def __init__(s):
+        s.mob, s.boss, s.town, s.kind = {}, set(), {}, {}
+        f = os.path.join(CORE, 'Jx2Npcs.cs')
+        if not os.path.exists(f):
+            return
+        src = open(f, encoding='utf8').read()
+        world = open(os.path.join(CORE, 'World.cs'), encoding='utf8').read()
+        if 'Jx2Npcs.MOBS' not in world:
+            return
+        def block(head):
+            i = src.find(head)
+            if i < 0:
+                return ''
+            return src[i:src.index('\n        };', i)]
+        s.mob = dict(re.findall(r'\["([^"]+)"\]\s*=\s*"([^"]+)"', block('MOB_BY_NAME')))
+        for line in block('List<MobDef> MOBS').split('\n'):
+            m = re.search(r'Id = "([^"]+)"', line)
+            if m and 'Boss = true' in line:
+                s.boss.add(m.group(1))
+        for mid, body in re.findall(r'\[(\d+)\] = new\[\] \{(.*?)\},\n', block('Dictionary<int, Jx2NpcSpot[]> TOWN')):
+            s.town[int(mid)] = [(n, int(x), int(y)) for n, x, y in re.findall(r'Name = "([^"]+)", X = (\d+), Y = (\d+)', body)]
+        for n, body in re.findall(r'\["([^"]+)"\] = new Jx2NpcKind \{ (.*?) \}', block('Dictionary<string, Jx2NpcKind> NPC_BY_NAME')):
+            g = lambda k: (re.search(k + r' = "([^"]*)"', body) or [None, None])[1]
+            sc = re.search(r'Scale = ([0-9.]+)', body)
+            s.kind[n] = {'name': g('Name'), 'model': g('Model'), 'role': g('Role'), 'scale': float(sc.group(1)) if sc else 1.0,
+                         'female': 'Female = true' in body}
+
+
+def existing_mobs():
+    ids = set()
+    for fn in ('World.cs', 'WorldV2.cs'):
+        src = open(os.path.join(CORE, fn), encoding='utf8').read()
+        ids |= set(re.findall(r'Id = "([a-z_0-9]+)"', src))
+        ids |= set(re.findall(r'[MX]\("([a-z_0-9]+)",', src))
+    return ids
+
+
+def resolve_mob(name, table, have):
+    if name in table.mob:
+        return table.mob[name]
+    for k, v in FALLBACK:
+        if k in name and v in have:
+            return v
+    return FALLBACK_DEFAULT
+
+
+class Map:
+    def __init__(s, d):
+        s.d = d
+        s.id = d['id']
+        s.n = d['n']
+        s.g = W.unpack_bits(d['bits'], s.n)
+        s.portals = []           # dict(x, y, r, to, tx, ty)
+        s.links = []             # (cụm trap, id đích)
+        s.camps = []
+        s.boss = None
+        s.bosspt = None
+        s.entry = None
+        s.hub = None
+        nomob = not any(x['num'] > 0 and not x['name'].startswith(SKIP_SORT) for x in d['sorts'])
+        # Map không có quái là đất yên (an toàn, có NPC); riêng đợt 3 (chiến trường, phụ bản, bản đồ sự kiện) thì không tính là thành,
+        # để bảng Thần hành không đầy "thành" lạ: chúng nằm dưới thành gần nhất như map ngoài, kiểu 'phu'
+        s.town = s.id in W.CITIES or (nomob and batch_of(d['group']) < 3)
+        last = d['path'].split('\\')[-1]
+        s.short = norm_name(last)
+        s.kind = 'thanh' if s.id in W.CITIES else ('phu' if batch_of(d['group']) == 3 else ('phai' if last in SECT_MAPS else
+                 ('dong' if re.search('洞|层|塔|密室|迷宫|墓|秘', last) else 'ngoai')))
+
+    def free(s, x, y):
+        i, j = int(x), int(y)
+        return 0 <= i < s.n and 0 <= j < s.n and not s.g[j * s.n + i]
+
+
+def bfs_dist(m, sx, sy):
+    n = m.n
+    dist = [-1] * (n * n)
+    k0 = int(sy) * n + int(sx)
+    if m.g[k0]:
+        return dist
+    dist[k0] = 0
+    q = collections.deque([k0])
+    g = m.g
+    while q:
+        k = q.popleft()
+        x = k % n
+        dk = dist[k] + 1
+        for j in ((k + 1) if x + 1 < n else -1, (k - 1) if x > 0 else -1, k + n if k + n < n * n else -1, k - n if k >= n else -1):
+            if j >= 0 and not g[j] and dist[j] < 0:
+                dist[j] = dk
+                q.append(j)
+    return dist
+
+
+def landing(m, cx, cy, r):
+    """Chỗ tới cạnh một cổng: ô trống cách tâm cổng r+2 tới r+6, chỗ thoáng nhất, gần nhất"""
+    best, bs = None, None
+    for j in range(int(cy - r - 7), int(cy + r + 8)):
+        for i in range(int(cx - r - 7), int(cx + r + 8)):
+            if not m.free(i, j):
+                continue
+            d = math.hypot(i + .5 - cx, j + .5 - cy)
+            if d < r + 2 or d > r + 6:
+                continue
+            sc = W.openness(m.g, m.n, i, j, 2) * 10 - d
+            if bs is None or sc > bs:
+                bs, best = sc, (i + .5, j + .5)
+    return best or W.nearest_free(m.g, m.n, cx, cy, r + 1.5)
+
+
+def cmd_link(a):
+    groups = [g for b in range(1, a.batch + 1) for g in W.BATCH[b]]
+    T = W.Tables()
+    maps = {}
+    for f in glob.glob(os.path.join(W.WORK, 'geo', '*.json')):
+        d = W.jload(f)
+        if d['group'] not in groups or d['free'] < 400:
+            continue
+        if not os.path.exists(os.path.join(W.OUT, 'jxm-%d.json' % d['id'])):
+            print('  chưa có hình, bỏ qua:', d['id'], d['name'])
+            continue
+        maps[d['id']] = Map(d)
+    print('%d map trong đợt %d' % (len(maps), a.batch))
+    NT = NpcTables()
+    C = W.Catalog()
+    canon = lambda i: C.canon.get(C.maps.get(i, {}).get('path'), i)
+    by_short = collections.defaultdict(list)
+    for m in maps.values():
+        by_short[m.short].append(m)
+    report = {'unresolved': [], 'outside': [], 'noreverse': [], 'mobs': {}}
+
+    # ----- 1. đích của từng cụm trap -----
+    navs = collections.defaultdict(list)
+    for e in T.nav:
+        if e['type'] == 3 and e['src'] is not None and e['script']:
+            navs[(canon(e['src']), e['script'])].append(canon(e['dst']))
+    for m in maps.values():
+        # gộp các cụm cùng script ở gần nhau
+        cl = []
+        for t in m.d['traps']:
+            for c in cl:
+                if c['script'] == t['script'] and math.hypot(c['x'] - t['x'], c['y'] - t['y']) < 8:
+                    w1, w2 = c['cells'], t['cells']
+                    c['x'] = (c['x'] * w1 + t['x'] * w2) / (w1 + w2); c['y'] = (c['y'] * w1 + t['y'] * w2) / (w1 + w2)
+                    c['ext'] = max(c['ext'], t['ext']) + 1; c['cells'] = w1 + w2
+                    break
+            else:
+                cl.append(dict(t))
+        for t in cl:
+            sc = (t['script'] or '').lower()
+            dst = None
+            for k in (sc, sc.lstrip('\\')):
+                if (m.id, k) in navs:
+                    dst = navs[(m.id, k)][0]
+                    break
+            if dst is None and sc:
+                tok = re.search(r'to([^\\]+?)\.lua$', sc)
+                if tok:
+                    tk = norm_name(tok.group(1))
+                    cand = by_short.get(tk) or [x for x in maps.values() if x.short.startswith(tk) or tk.startswith(x.short)]
+                    if not cand:
+                        cand = [x for x in maps.values() if tk in x.short]
+                    if cand:
+                        cand.sort(key=lambda x: (x.d['group'] != m.d['group'], x.id))
+                        dst = cand[0].id
+            if dst is None:
+                report['unresolved'].append({'map': m.id, 'name': m.d['name'], 'script': t['script']})
+                continue
+            if dst not in maps or dst == m.id:
+                report['outside'].append({'map': m.id, 'name': m.d['name'], 'to': dst, 'script': t['script']})
+                continue
+            m.links.append((t, dst))
+
+    # ----- 2. điểm vào -----
+    for m in maps.values():
+        p = m.d.get('enter')
+        e = W.nearest_free(m.g, m.n, p[0], p[1]) if p else None
+        if e is None:
+            # chỗ thoáng nhất gần tâm khối ô đi được
+            xs = [k % m.n for k in range(m.n * m.n) if not m.g[k]]
+            ys = [k // m.n for k in range(m.n * m.n) if not m.g[k]]
+            e = W.nearest_free(m.g, m.n, sum(xs) / len(xs), sum(ys) / len(ys))
+        m.entry = e
+
+    # ----- 3. cổng: tâm cổng ở ô trống gần cụm trap nhất, chỗ tới cạnh cổng ngược chiều bên kia -----
+    for m in maps.values():
+        m.gates = []                          # (cụm, đích, tâm, bán kính)
+        for t, dst in m.links:
+            at = W.nearest_free(m.g, m.n, t['x'], t['y'])
+            if at is not None:
+                m.gates.append((t, dst, at, min(5.0, max(2.5, t['ext'] * 0.8 + 1))))
+    def clear_of(B, p):
+        return p is not None and all(math.hypot(p[0] - c[0], p[1] - c[1]) > r + 1.5 for _, _, c, r in B.gates)
+    for m in maps.values():
+        for t, dst, at, r in m.gates:
+            B = maps[dst]
+            back = [(u, c, br) for u, d2, c, br in B.gates if d2 == m.id]
+            to = None
+            if back:
+                u, c, br = max(back, key=lambda v: v[0]['cells'])
+                to = landing(B, c[0], c[1], br)
+                if not clear_of(B, to):
+                    to = None
+            else:
+                report['noreverse'].append({'map': m.id, 'to': dst})
+            if to is None:
+                to = B.entry
+                if not clear_of(B, to):
+                    to = next((q for q in (W.nearest_free(B.g, B.n, B.entry[0] + dx, B.entry[1] + dy) for dx, dy in
+                                           ((6, 0), (-6, 0), (0, 6), (0, -6), (9, 9), (-9, -9), (9, -9), (-9, 9))) if clear_of(B, q)), B.entry)
+            m.portals.append({'x': at[0], 'y': at[1], 'r': r, 'to': dst, 'tx': to[0], 'ty': to[1]})
+    # map không có điểm vào trong bảng: lấy chỗ tới của cổng đầu tiên dẫn vào
+    for m in maps.values():
+        if m.d.get('enter'):
+            continue
+        inc = [p for o in maps.values() for p in o.portals if p['to'] == m.id]
+        if inc:
+            m.entry = (inc[0]['tx'], inc[0]['ty'])
+    # Thành: tới bằng Thần hành thì đứng cạnh xa phu (giữa thành), không ở cổng. Điểm vào nào rơi trong vùng cổng (điểm vào của server
+    # thường đặt sát cổng thành) thì dời ra chỗ trống gần nhất ngoài mọi vùng cổng, không thì vừa tới đã bị đưa sang map khác
+    for m in maps.values():
+        if m.id in W.CITIES:
+            xs = [(X, Y) for nm, X, Y in NT.town.get(m.id, []) if '车夫' in nm]
+            if xs:
+                geo = W.Geo(m.d['pw'], m.d['ph'])
+                p = W.cell_sim(geo, m.d['rect'], xs[0][0], xs[0][1])
+                q = W.nearest_free(m.g, m.n, p[0] + 2, p[1] + 2, 1.5)
+                if q:
+                    m.entry = q
+        if not clear_of(m, m.entry):
+            best = None
+            for r in range(1, 30):
+                for dy in range(-r, r + 1):
+                    for dx in (-r, r) if abs(dy) != r else range(-r, r + 1):
+                        q = (int(m.entry[0]) + dx + .5, int(m.entry[1]) + dy + .5)
+                        if m.free(*q) and clear_of(m, q) and W.openness(m.g, m.n, q[0], q[1], 1) >= 7:
+                            best = q; break
+                    if best: break
+                if best: break
+            if best:
+                m.entry = best
+
+    # ----- 4. thành gần nhất theo số lần qua cổng -----
+    adj = collections.defaultdict(set)
+    for m in maps.values():
+        for p in m.portals:
+            adj[m.id].add(p['to']); adj[p['to']].add(m.id)
+    hop = {}
+    for c in W.CITIES:
+        if c not in maps:
+            continue
+        dq = collections.deque([(c, 0)]); seen = {c}
+        while dq:
+            u, h = dq.popleft()
+            if u not in hop or h < hop[u][0] or (h == hop[u][0] and c < hop[u][1]):
+                hop[u] = (h, c)
+            for v in adj[u]:
+                if v not in seen:
+                    seen.add(v); dq.append((v, h + 1))
+    for m in maps.values():
+        if m.town:
+            m.hub = m.id
+        elif m.id in hop:
+            m.hub = hop[m.id][1]
+        else:
+            m.hub = GROUP_CITY.get(m.d['group'], 100) if GROUP_CITY.get(m.d['group'], 100) in maps else min(c for c in W.CITIES if c in maps)
+
+    # ----- 5. cấp quái -----
+    have = existing_mobs()
+    print('bảng của agent NPC: %d tên quái, %d boss, %d map có NPC đặt sẵn, %d loại NPC' % (len(NT.mob), len(NT.boss), len(NT.town), len(NT.kind)))
+    lvl = {}
+    raw = {}
+    for m in maps.values():
+        if m.town:
+            continue
+        ss = [x for x in m.d['sorts'] if x['num'] > 0 and not x['name'].startswith(SKIP_SORT)]
+        raw[m.id] = ss
+        if not ss:
+            continue
+        zl = (m.d.get('zone') or {}).get('lvl') or 0
+        # Cấp trong NpcSort của nhiều map chỉ là số mẫu của trình sửa map ((1,5), (8,10), (1,10), (10,20)…): coi là thiếu cấp
+        placeholder = all((x['lo'], x['hi']) in PLACEHOLDER for x in ss) or \
+            all((x['lo'], x['hi']) in PLACEHOLDER_GROUP.get(m.d['group'], ()) for x in ss)
+        if not placeholder:
+            lvl[m.id] = ('sort', None)
+        elif zl:
+            # khu luyện công của server thường cao hơn cấp quái thật chừng 10 tới 20 (so ở các map có cả hai)
+            lvl[m.id] = ('zone', max(1, zl - 10))
+        elif m.kind == 'phai':
+            lvl[m.id] = ('fix', 15)
+        else:
+            lvl[m.id] = ('need', None)
+    # map không rõ cấp: cấp cao nhất của map ngoài (không tính thành, đất môn phái) nối với nó, hang cộng 4; không thấp hơn sàn của vùng
+    def base_of(mid):
+        k, v = lvl.get(mid, (None, None))
+        if k == 'sort':
+            return min(x['lo'] for x in raw[mid])
+        return v if k in ('zone', 'fix') else None
+    # lan theo lớp: mỗi lớp chỉ đọc cấp của các lớp trước, nên hai hang nối nhau không đẩy cấp nhau lên mãi
+    for _ in range(10):
+        layer = {}
+        for mid, (k, v) in lvl.items():
+            if k != 'need':
+                continue
+            nb = [base_of(o) for o in adj[mid] if o in maps and not maps[o].town and maps[o].kind != 'phai' and base_of(o) is not None]
+            if nb:
+                layer[mid] = max(nb) + (4 if maps[mid].kind == 'dong' else 0)
+        if not layer:
+            break
+        for mid, v in layer.items():
+            lvl[mid] = ('fix', max(v, REGION_FLOOR.get(maps[mid].d['group'], 40)))
+    for mid, (k, v) in list(lvl.items()):
+        if k == 'need':
+            lvl[mid] = ('fix', REGION_FLOOR.get(maps[mid].d['group'], 40) + (4 if maps[mid].kind == 'dong' else 0))
+
+    # ----- 6. bãi quái -----
+    for m in maps.values():
+        if m.town or not raw.get(m.id):
+            continue
+        ss = raw[m.id]
+        k, base = lvl[m.id]
+        # cấp từng loại: theo bảng gốc, hoặc dồn về cấp của khu (base .. base+8) theo thứ tự cấp gốc
+        lo_all = min(x['lo'] for x in ss); hi_all = max(x['hi'] for x in ss)
+        sorts = []
+        for x in ss:
+            if k == 'sort':
+                lo, hi = x['lo'], x['hi']
+            else:
+                f0 = (x['lo'] - lo_all) / max(1, hi_all - lo_all)
+                f1 = (x['hi'] - lo_all) / max(1, hi_all - lo_all)
+                lo, hi = base + round(f0 * 8), base + round(f1 * 8)
+            lo, hi = max(1, min(lo, 125)), max(1, min(max(hi, lo), 125))
+            sorts.append({'name': x['name'], 'lo': lo, 'hi': hi, 'num': x['num'], 'mob': resolve_mob(x['name'], NT, have)})
+            report['mobs'][x['name']] = sorts[-1]['mob']
+        # quái boss (MobDef.Boss của agent NPC) không vào bãi: một con mỗi map, đứng ở chỗ xa điểm vào nhất
+        bosses = [x for x in sorts if x['mob'] in NT.boss]
+        sorts = [x for x in sorts if x['mob'] not in NT.boss]
+        m.boss = (bosses[0]['mob'], bosses[0]['hi']) if bosses else None
+        if not sorts:
+            m.camps = []
+            continue
+        total = max(6, min(36, m.d['free'] // 700))
+        wsum = sum(min(x['num'], 150) for x in sorts)
+        alloc = [max(1, round(total * min(x['num'], 150) / wsum)) for x in sorts]
+        camps = []
+        for x, c in zip(sorts, alloc):
+            for i in range(c):
+                lv = x['lo'] + round((x['hi'] - x['lo']) * (i / max(1, c - 1))) if c > 1 else round((x['lo'] + x['hi']) / 2)
+                camps.append((lv, x['name'], x['mob']))
+        camps.sort(key=lambda t: t[0])
+        spots = camp_spots(m, len(camps) + (1 if m.boss else 0), random.Random(m.id * 7919))
+        # chỗ gần điểm vào (theo đường đi) nhận bãi cấp thấp
+        dist = bfs_dist(m, m.entry[0], m.entry[1])
+        spots.sort(key=lambda p: dist[int(p[1]) * m.n + int(p[0])] if dist[int(p[1]) * m.n + int(p[0])] >= 0 else 10 ** 9)
+        m.bosspt = spots.pop() if m.boss and len(spots) > len(camps) else None
+        if m.bosspt is None:
+            m.boss = None
+        m.camps = [(lv, nm, mob, p[0], p[1]) for (lv, nm, mob), p in zip(camps, spots)]
+
+    # ----- 7. NPC: chỗ đứng theo bảng NPC đặt sẵn của client (Jx2Npcs.TOWN), tên, model, vai theo Jx2Npcs.NPC_BY_NAME -----
+    npcs = []
+    for m in sorted(maps.values(), key=lambda x: x.id):
+        if not m.town:
+            continue                # NPC chỉ đứng trong thành (World.NpcsOf là NPC thành; ngoài bãi đi bằng Thần hành)
+        rect = m.d['rect']
+        geo = W.Geo(m.d['pw'], m.d['ph'])
+        vi_tab = {}
+        for q in m.d['npcs']:
+            vi_tab[strip_city(q['zh'])] = q['vi']
+        used = set()
+        k = 0
+        for nm, X, Y in NT.town.get(m.id, []):
+            kd = NT.kind.get(nm, {})
+            role = role_of(nm) or kd.get('role')
+            name = kd.get('name') or vi_tab.get(strip_city(nm)) or (ROLE_NAME.get(role) if role else None)
+            if not name:
+                continue            # chưa có tên Việt, không vai: không hiện chữ Hán
+            if role and not m.town and role not in ('xaphu',):
+                role = None         # NPC ngoài bãi chỉ đứng cảnh (trừ thuyền phu, xa phu: mở bản đồ)
+            at = W.cell_sim(geo, rect, X, Y)
+            p = free_spot(m, at, used)
+            if p is None:
+                continue
+            npcs.append({'id': 'jx%d_%02d' % (m.id, k), 'name': name, 'zh': nm, 'role': role, 'map': m.id, 'x': p[0], 'y': p[1],
+                         'model': kd.get('model'), 'scale': kd.get('scale', 1.0), 'female': kd.get('female', False)})
+            k += 1
+        if not m.town:
+            continue
+        have_roles = {n['role'] for n in npcs if n['map'] == m.id}
+        miss = [(r, nm) for r, nm in MIN_ROLES if r not in have_roles]
+        if m.id not in W.CITIES:
+            miss = [(r, nm) for r, nm in miss if r == 'xaphu']
+        for i, (r, nm) in enumerate(miss):
+            p = free_spot(m, (m.entry[0] + 3 + 2.5 * (i % 3), m.entry[1] - 3 - 2.5 * (i // 3)), used)
+            if p is None:
+                continue
+            npcs.append({'id': 'jx%d_%02d' % (m.id, k), 'name': nm, 'zh': '', 'role': r, 'map': m.id, 'x': p[0], 'y': p[1],
+                         'model': None, 'scale': 1.0, 'female': False})
+            k += 1
+
+    # ----- 8. cấp mỗi thành (để đưa save cũ về thành hợp cấp) -----
+    town_lvl = {}
+    for c in W.CITIES:
+        if c not in maps:
+            continue
+        ls = sorted(min(x[0] for x in m.camps) for m in maps.values() if not m.town and m.hub == c and m.camps and m.kind != 'phu')
+        town_lvl[c] = ls[len(ls) // 4] if ls else 999
+    write_cs(maps, npcs, town_lvl, a.batch)
+    W.jdump(report, os.path.join(W.WORK, 'link-report.json'))
+    nport = sum(len(m.portals) for m in maps.values())
+    print('cổng đã nối %d; chưa phân giải %d; dẫn ra ngoài đợt %d; không có cổng ngược %d; bãi quái %d; NPC %d' % (
+        nport, len(report['unresolved']), len(report['outside']), len(report['noreverse']), sum(len(m.camps) for m in maps.values()), len(npcs)))
+    for c, l in sorted(town_lvl.items()):
+        print('  thành %d %s: cấp %s' % (c, maps[c].d['name'], l))
+    rows = []
+    for m in sorted(maps.values(), key=lambda x: x.id):
+        lv = '%d-%d' % (min(c[0] for c in m.camps), max(c[0] for c in m.camps)) if m.camps else '-'
+        rows.append('%d\t%s\t%s\thub %d\t%s\t%s\tbãi %d\tcổng %s' % (m.id, vi_name(m.d['name']), m.kind, m.hub, lvl.get(m.id, ('town',))[0], lv, len(m.camps),
+                    ','.join(str(p['to']) for p in m.portals)))
+    with open(os.path.join(W.WORK, 'link-maps.tsv'), 'w', encoding='utf8') as f:
+        f.write('\n'.join(rows) + '\n')
+
+
+def camp_spots(m, want, rnd):
+    """Tâm bãi: ô có vòng bán kính 4 (rồi 3, 2) trống hết, cách nhau, xa điểm vào và cổng; ưu tiên điểm luyện công của game gốc"""
+    n, g = m.n, m.g
+    # bảng tổng tiền tố số ô chặn
+    S = [0] * ((n + 1) * (n + 1))
+    for y in range(n):
+        row = 0
+        for x in range(n):
+            row += g[y * n + x]
+            S[(y + 1) * (n + 1) + x + 1] = S[y * (n + 1) + x + 1] + row
+
+    def box(x, y, r):
+        x0, y0, x1, y1 = x - r, y - r, x + r + 1, y + r + 1
+        if x0 < 0 or y0 < 0 or x1 > n or y1 > n:
+            return 1
+        return S[y1 * (n + 1) + x1] - S[y0 * (n + 1) + x1] - S[y1 * (n + 1) + x0] + S[y0 * (n + 1) + x0]
+    avoid = [(m.entry[0], m.entry[1])] + [(p['x'], p['y']) for p in m.portals]
+    for r in (4, 3, 2):
+        cand = [(x, y) for y in range(n) for x in range(n) if not g[y * n + x] and box(x, y, r) == 0]
+        if len(cand) >= want * 3 or r == 2:
+            break
+    cand = [c for c in cand if all(math.hypot(c[0] + .5 - a[0], c[1] + .5 - a[1]) > CAMP_R + 6 for a in avoid)]
+    zone = [(int(p[0]), int(p[1])) for p in ((m.d.get('zone') or {}).get('pts') or [])]
+    cs = set(cand)
+    pri = []
+    for zx, zy in zone:
+        best = min(((abs(x - zx) + abs(y - zy), (x, y)) for x, y in cand if abs(x - zx) < 8 and abs(y - zy) < 8), default=None)
+        if best:
+            pri.append(best[1])
+    rnd.shuffle(cand)
+    order = pri + [c for c in cand if c not in set(pri)]
+    pts = []
+    minD = CAMP_R * 3.2
+    while minD > CAMP_R * 1.0:
+        pts = []
+        cell = collections.defaultdict(list)
+        cs_ = minD
+        for x, y in order:
+            gx, gy = int(x // cs_), int(y // cs_)
+            ok = True
+            for j in (gy - 1, gy, gy + 1):
+                for i in (gx - 1, gx, gx + 1):
+                    for (px, py) in cell.get((i, j), ()):
+                        if (px - x) ** 2 + (py - y) ** 2 < minD * minD:
+                            ok = False; break
+                    if not ok: break
+                if not ok: break
+            if ok:
+                pts.append((x + .5, y + .5)); cell[(gx, gy)].append((x, y))
+                if len(pts) >= want:
+                    break
+        if len(pts) >= want:
+            break
+        minD -= 1.0
+    return pts
+
+
+def cs_str(s):
+    return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
+
+
+def write_cs(maps, npcs, town_lvl, batch):
+    L = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/jx2world.py link --batch %d (quy đổi tọa độ ở đầu jx2world.py).' % batch,
+         '// Nguồn: map gốc của client JX2 offline (region, bảng tìm đường, bảng NPC, điểm vào, khu luyện công của server).',
+         'using System;', 'using System.Collections.Generic;', 'using LacKiem.Core;', '', 'namespace LacKiem.Data', '{',
+         '    /// <summary>Cổng chuyển map của map JX2: đứng trong bán kính R quanh (X, Y) thì sang map To tại (Tx, Ty)</summary>',
+         '    public sealed class Jx2Portal { public double X, Y, R; public string To; public double Tx, Ty; }', '',
+         '    /// <summary>',
+         '    /// Một map tĩnh lấy từ JX2: lưới ô chặn N×N (Jx2Grids, nén theo đoạn), điểm vào, cổng, tâm bãi quái (CampXY, cùng thứ tự MapDef.Camps)',
+         '    /// và tên gốc của quái từng bãi (CampSrc, để tra lại khi bảng quái JX2 đổi); Ppu và OffY để lớp hình đặt ảnh gốc.',
+         '    /// </summary>',
+         '    public sealed class Jx2Map',
+         '    {',
+         '        public string Id; public int Jx, N; public double Ppu, OffY, EntryX, EntryY; public Jx2Portal[] Portals;',
+         '        public double[] CampXY; public string[] CampSrc;',
+         '        /// <summary>Chỗ đứng của boss map (MapDef.Boss); NaN là map không có boss</summary>',
+         '        public double BossX = double.NaN, BossY = double.NaN;',
+         '        /// <summary>Vùng của game gốc (江南区…) và số đợt dựng</summary>',
+         '        public string Region; public int Batch;',
+         '        /// <summary>Lưới ô chặn: 1 là chặn. Giải từ chuỗi các độ dài đoạn xen kẽ (đoạn chặn trước), mỗi độ dài là số nguyên 7 bit nối tiếp</summary>',
+         '        public byte[] Block()',
+         '        {',
+         '            var b = Convert.FromBase64String(Jx2Grids.Of(Id)); var r = new byte[N * N]; int p = 0, k = 0; byte v = 1;',
+         '            while (p < b.Length)',
+         '            {',
+         '                int run = 0, sh = 0; byte c;',
+         '                do { c = b[p++]; run |= (c & 0x7f) << sh; sh += 7; } while ((c & 0x80) != 0 && p < b.Length);',
+         '                for (int i = 0; i < run && k < r.Length; i++) r[k++] = v;',
+         '                v ^= 1;',
+         '            }',
+         '            while (k < r.Length) r[k++] = 1;',
+         '            return r;',
+         '        }',
+         '    }', '',
+         '    public static class Jx2Maps',
+         '    {',
+         '        /// <summary>Thành xuất phát của nhân vật mới (Tuyền Châu, cạnh hai bãi cấp 1 tới 10 của game gốc)</summary>',
+         '        public const string START = "jx100";',
+         '        public static bool Has(string id) => id != null && ALL.ContainsKey(id);', '',
+         '        /// <summary>Thành chính và cấp bãi thấp quanh thành đó (phần tư dưới của cấp bãi đầu các map nhận thành làm Hub), tăng dần</summary>',
+         '        public static readonly (string Id, double Lvl)[] TOWNS =', '        {']
+    for c, l in sorted(town_lvl.items(), key=lambda t: (t[1], t[0])):
+        L.append('            ("jx%d", %d),' % (c, min(l, 999)))
+    L += ['        };',
+          '        /// <summary>Thành hợp cấp: thành có cấp bãi thấp nhất không quá cấp nhân vật, cao nhất trong số đó; không có thì START</summary>',
+          '        public static string TownFor(double lvl) { string r = START; double best = double.NegativeInfinity; foreach (var t in TOWNS) if (t.Lvl <= lvl && t.Lvl > best) { best = t.Lvl; r = t.Id; } return r; }', '',
+          '        public static readonly Dictionary<string, Jx2Map> ALL = new Dictionary<string, Jx2Map>', '        {']
+    defs = []
+    for m in sorted(maps.values(), key=lambda x: x.id):
+        ps = ', '.join('new Jx2Portal { X = %.1f, Y = %.1f, R = %.1f, To = "jx%d", Tx = %.1f, Ty = %.1f }' % (p['x'], p['y'], p['r'], p['to'], p['tx'], p['ty']) for p in m.portals)
+        xy = ', '.join('%.1f, %.1f' % (c[3], c[4]) for c in m.camps)
+        src = ', '.join(cs_str(c[1]) for c in m.camps)
+        L.append('            ["jx%d"] = new Jx2Map { Id = "jx%d", Jx = %d, N = %d, Ppu = %d, OffY = %r, EntryX = %.1f, EntryY = %.1f, Region = %s, Batch = %d,' % (
+            m.id, m.id, m.id, m.n, W.PPU, m.d['offy'], m.entry[0], m.entry[1], cs_str(m.d['group']), batch_of(m.d['group'])))
+        L.append('                Portals = new Jx2Portal[] { %s },' % ps)
+        bp = (', BossX = %.1f, BossY = %.1f' % m.bosspt) if m.boss and m.bosspt else ''
+        L.append('                CampXY = new double[] { %s }, CampSrc = new string[] { %s }%s },' % (xy, src, bp))
+        reg = REGION_VI.get(m.d['group'], '')
+        name = vi_name(m.d['name'])
+        where = '' if m.d['group'] == '世界地图' else ' vùng %s' % reg
+        if not m.town and not m.camps:
+            desc = '%s%s, không có quái thường.' % ({'dong': 'Hang động', 'phai': 'Đất môn phái', 'phu': 'Bí cảnh', 'ngoai': 'Dã ngoại'}[m.kind], where)
+            camps = 'new List<CampDef>()'
+            lo, hi = 1, 125
+        elif m.town:
+            desc = ('Thành thị vùng %s.' % reg) if m.kind == 'thanh' else ('Đất %s vùng %s, không có quái.' % ('môn phái' if m.kind == 'phai' else 'yên tĩnh', reg))
+            camps = 'new List<CampDef>()'
+            lo, hi = 1, 125
+        else:
+            lo, hi = min(c[0] for c in m.camps), max(c[0] for c in m.camps)
+            kind_vi = {'dong': 'Hang động', 'phai': 'Đất môn phái', 'ngoai': 'Dã ngoại', 'phu': 'Bí cảnh'}[m.kind]
+            desc = '%s%s, quái cấp %d đến %d.' % (kind_vi, where, lo, hi)
+            camps = 'new List<CampDef> { %s }' % ', '.join('new CampDef { Mob = "%s", Lvl = %d }' % (c[2], c[0]) for c in m.camps)
+        theme = 'town' if m.town else ('grave' if m.kind == 'dong' else 'bamboo')
+        boss = (', Boss = new MapBoss { Mob = "%s", Lvl = %d, Respawn = 180 }' % (m.boss[0], max(m.boss[1], hi + 2))) if m.boss and m.bosspt else ''
+        defs.append('            new MapDef { Id = "jx%d", Name = %s, Desc = %s, Min = %d, Max = %d, Size = %d, Seed = %d, Theme = "%s", %sKind = "%s", Hub = "jx%d", Camps = %s%s },' % (
+            m.id, cs_str(name), cs_str(desc), lo, hi, m.n, m.id, theme, 'Town = true, ' if m.town else '', m.kind, m.hub, camps, boss))
+    L += ['        };', '',
+          '        /// <summary>MapDef của các map JX2; World.MAPS nối thêm (không qua World.Enlarge: cỡ do dữ liệu quyết định)</summary>',
+          '        public static readonly List<MapDef> MAPS = new List<MapDef>', '        {'] + defs + ['        };', '']
+    L += ['        static Look Np(string c1, string c2, string c3, string hat, string weapon) => new Look { Body = "human", C1 = c1, C2 = c2, C3 = c3, Hat = hat, Weapon = weapon, Hair = "#2a2420" };', '',
+          '        /// <summary>',
+          '        /// NPC các thành JX2 (bảng NPC của server: tên, chỗ đứng; thành thiếu bảng thì dựng tối thiểu xa phu, thuốc, tạp hóa, rèn, truy nã quanh',
+          '        /// điểm vào). Vai theo tên gốc: bán thuốc, bán đồ, rèn, xa phu, sứ giả môn phái (bái sư và sư môn), bộ đầu (truy nã), chủ lôi đài,',
+          '        /// Bách Hiểu Sinh (trùng sinh, tạm). NPC khác chỉ đứng cho có thành. Hình tạm theo vai, chờ bảng hình NPC JX2.',
+          '        /// </summary>',
+          '        public static readonly List<NpcDef> NPCS = new List<NpcDef>', '        {']
+    for q in npcs:
+        role = 'Arena.ROLE' if q['role'] == 'arena' else (cs_str(q['role']) if q['role'] else 'null')
+        hint = HINT.get(q['role'])
+        if q.get('model'):
+            look = 'new Look { Body = "human"%s, Model = %s, Scale = %s }' % (', Female = true' if q['female'] else '', cs_str(q['model']), ('%.2f' % q['scale']).rstrip('0').rstrip('.'))
+        else:
+            lk = LOOK.get(q['role'], LOOK[None])
+            look = 'Np("%s", "%s", "%s", %s, %s)' % (lk[0], lk[1], lk[2], cs_str(lk[3]) if lk[3] else 'null', cs_str(lk[4]) if lk[4] else 'null')
+        L.append('            new NpcDef { Id = "%s", Name = %s, Role = %s, Map = "jx%d", X = %.1f, Y = %.1f, Look = %s%s }, // %s' % (
+            q['id'], cs_str(q['name']), role, q['map'], q['x'], q['y'], look, (', Hint = %s' % cs_str(hint)) if hint else '', q['zh']))
+    L += ['        };', '    }', '}', '']
+    with open(os.path.join(CORE, 'Jx2Maps.cs'), 'w', encoding='utf8') as f:
+        f.write('\n'.join(L))
+    G = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/jx2world.py link (lưới ô chặn của map JX2, nén theo đoạn, base64).',
+         'using System.Collections.Generic;', '', 'namespace LacKiem.Data', '{', '    public static class Jx2Grids', '    {',
+         '        public static string Of(string id) => G.TryGetValue(id, out var s) ? s : "";',
+         '        static readonly Dictionary<string, string> G = new Dictionary<string, string>', '        {']
+    for m in sorted(maps.values(), key=lambda x: x.id):
+        G.append('            ["jx%d"] = "%s",' % (m.id, W.rle(m.g)))
+    G += ['        };', '    }', '}', '']
+    with open(os.path.join(CORE, 'Jx2Grids.cs'), 'w', encoding='utf8') as f:
+        f.write('\n'.join(G))
+    meta = os.path.join(CORE, 'Jx2Grids.cs.meta')
+    if not os.path.exists(meta):
+        import uuid
+        with open(meta, 'w') as f:
+            f.write('fileFormatVersion: 2\nguid: %s\n' % uuid.uuid4().hex)
+
+
+def batch_of(group):
+    for b, gs in W.BATCH.items():
+        if group in gs:
+            return b
+    return 3

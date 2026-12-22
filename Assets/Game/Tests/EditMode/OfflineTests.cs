@@ -130,11 +130,11 @@ namespace LacKiem.Tests
         [Test]
         public void MuaDanOCuaHang()
         {
-            // Mua ở Linh Phường thì viên bị khóa (k_), ở Thiên Khố thì không; mua xong chưa cộng quỹ, bấm Dùng mới cộng
-            var g = NewGame(); var c = g.C; c.LsK = 1750; c.LsT = 35;
-            Assert.IsTrue(g.BuyGoods(Shops.LINH_PHUONG, Economy.PILL, 1) && g.BuyGoods(Shops.LINH_PHUONG, Economy.PILL_DAI, 1));
-            Assert.IsTrue(g.BuyGoods(Shops.THIEN_KHO, Economy.PILL, 1) && g.BuyGoods(Shops.THIEN_KHO, Economy.PILL_DAI, 1));
-            Assert.IsTrue(c.LsK == 0 && c.LsT == 0, "giá: 500 và 1.250 linh thạch khóa, 10 và 25 linh thạch");
+            // Mua ở Ngự Các khóa thì viên bị khóa (k_), ở Ngự Các thì không; mua xong chưa cộng quỹ, bấm Dùng mới cộng
+            var g = NewGame(); var c = g.C; c.LsK = 1750; c.LsT = 42;
+            Assert.IsTrue(g.BuyGoods(Shops.NGU_CAC_KHOA, Economy.PILL, 1) && g.BuyGoods(Shops.NGU_CAC_KHOA, Economy.PILL_DAI, 1));
+            Assert.IsTrue(g.BuyGoods(Shops.NGU_CAC, Economy.PILL, 1) && g.BuyGoods(Shops.NGU_CAC, Economy.PILL_DAI, 1));
+            Assert.IsTrue(c.LsK == 0 && c.LsT == 0, "giá: 500 và 1.250 linh thạch khóa, 10 và 32 linh thạch (Đại Bạch Câu hoàn 16 xu ở Ngự Các JX2)");
             Assert.IsTrue(c.Mats["k_bach_cau_hoan"] == 1 && c.Mats["bach_cau_hoan"] == 1 && c.Mats["k_dai_bach_cau_hoan"] == 1 && c.Mats["dai_bach_cau_hoan"] == 1);
             Assert.AreEqual(0, g.OfflineLeft(), "mua xong chưa bấm Dùng thì quỹ vẫn bằng 0");
             Assert.IsTrue(g.UseGoods(Economy.PILL) && g.UseGoods(Economy.PILL) && g.UseGoods(Economy.PILL_DAI) && g.UseGoods(Economy.PILL_DAI));

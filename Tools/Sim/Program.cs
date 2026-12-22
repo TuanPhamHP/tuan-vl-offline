@@ -24,6 +24,8 @@ namespace LacKiem.Tools.SimRun
         public static int Main(string[] args)
         {
             Console.OutputEncoding = Encoding.UTF8;
+            // Đồ JX2 (Jx2Data/items.tsv, Tools/Jx2Gen/gen_items.py) như trong game; LK_JX2ITEMS=0 chạy với đồ lớp nền cũ để so mốc
+            if (Environment.GetEnvironmentVariable("LK_JX2ITEMS") != "0") LacKiem.Data.Jx2Items.LoadDefault();
             double hours = args.Length > 0 ? Js.ParseFloat(args[0]) : 2;
             if (double.IsNaN(hours)) hours = 2;
             string only = args.Length > 1 && args[1] != "" && args[1] != "all" ? args[1] : null;
@@ -60,6 +62,8 @@ namespace LacKiem.Tools.SimRun
         {
             // Bắt đầu là Tân Thủ, auto tự bái sư phái s khi đủ cấp
             var cfg = BotConfig.DefaultBot(); cfg.AutoSect = s;
+            // LK_BRANCH=<id nhánh>: chọn nhánh khi bái sư (mặc định nhánh đầu của phái), để chạy thử từng hệ phái
+            cfg.AutoBranch = Environment.GetEnvironmentVariable("LK_BRANCH") ?? "";
             // LK_SUMON=0: tắt việc sư môn của auto, để so mốc trước và sau khi có nhiệm vụ sư môn
             if (Environment.GetEnvironmentVariable("LK_SUMON") == "0") cfg.SectJobs = false;
             var sw = Stopwatch.StartNew();
@@ -67,6 +71,8 @@ namespace LacKiem.Tools.SimRun
             string joined = ""; int qn = 0; var qt = new List<string>();
             var marks = new SortedDictionary<int, string>(); int stuck = 0, broke = 0; long lastKill = 0, maxIdle = 0;
             var logs = new List<string>(); var deathBy = new Dictionary<string, int>();
+            // Số lần tung từng chiêu (theo thứ tự tung lần đầu) và số nhịp đang cưỡi ngựa (thú cưỡi, Game.Mount.cs)
+            var casts = new InsertionMap<string, int>(); long ride = 0;
             long n = (long)(hours * 72000);
             for (long i = 0; i < n; i++)
             {
@@ -79,6 +85,7 @@ namespace LacKiem.Tools.SimRun
                         case LevelEvent le: if (le.Lvl % 10 == 0) marks[(int)le.Lvl] = Js.Fixed(i / 72000.0, 2) + "h"; break;
                         case DeathEvent de: { string k = de.By + "@" + Js.Num(g.C.Lvl); deathBy[k] = (deathBy.TryGetValue(k, out var dn) ? dn : 0) + 1; break; }
                         case KillEvent _: lastKill = i; break;
+                        case CastEvent ce: if (ce.Skill != null) casts[ce.Skill] = (casts.TryGet(ce.Skill, out var cn) ? cn : 0) + 1; break;
                         case SectEvent _: joined = "lv" + Js.Num(g.C.Lvl) + " " + Js.Fixed(i / 72000.0, 2) + "h"; break;
                         case LogEvent lg:
                             if (lg.Text.StartsWith("Bị kẹt", StringComparison.Ordinal)) stuck++;
@@ -88,7 +95,7 @@ namespace LacKiem.Tools.SimRun
                     }
                 }
                 if (g.C.Qdone.Count != qn) { qn = g.C.Qdone.Count; qt.Add(g.C.Qdone[qn - 1] + " " + Js.Fixed(i / 72000.0, 2) + "h"); }
-                g.Events.Clear(); long idle = i - lastKill; if (idle > maxIdle) maxIdle = idle;
+                g.Events.Clear(); long idle = i - lastKill; if (idle > maxIdle) maxIdle = idle; if (g.Riding) ride++;
                 if (logN > 0 && logs.Count > logN * 4) logs.RemoveRange(0, logs.Count - logN);
             }
             var sb = new StringBuilder();
@@ -99,7 +106,7 @@ namespace LacKiem.Tools.SimRun
             int arcDone = c.Qdone.Count(id => Quests.QUEST[id].Line == "arc"), worldDone = c.Qdone.Count(id => Quests.QUEST[id].Line == "world");
             string side = arcDone + worldDone > 0 ? " cốt truyện " + arcDone + " thế giới " + worldDone : "";
             // Nhiệm vụ sư môn (nhiem-vu-v2.md mục 6): số việc đã trả, số vòng đã khép, điểm sư môn, số việc auto đã bỏ
-            var sm = g.Sumon; string sumon = " | sư môn " + Js.Num(sm.Done) + " việc, " + Js.Num(sm.Rounds) + " vòng, " + Js.Num(sm.Pts) + " điểm" + (b.SectDropped > 0 ? ", bỏ " + b.SectDropped : "");
+            var sm = g.Sumon; string sumon = " | sư môn " + Js.Num(sm.Done) + " việc, " + Js.Num(sm.Rounds) + " vòng, " + Js.Num(sm.Pts) + " điểm" + (b.SectDropped > 0 ? ", bỏ " + b.SectDropped : ""); sumon += " | danh vọng " + Js.Num(c.Fame);
             sb.AppendLine(s.PadRight(9) + " nhập phái " + (joined == "" ? "CHƯA" : joined) + " | lv" + Js.Num(c.Lvl) + " q" + mainDone + side + sumon + " | " + lv);
             sb.AppendLine("   chết " + Js.Num(c.Stat.Deaths) + " boss " + Js.Num(c.Stat.Bosses) + " kills " + Js.Num(c.Stat.Kills)
                 + " | kẹt " + stuck + ", hỏng " + broke + ", nghỉ lâu nhất " + Js.Fixed(maxIdle / 20.0, 0) + "s"
@@ -108,6 +115,8 @@ namespace LacKiem.Tools.SimRun
             sb.AppendLine("   " + (side == "" ? "chính tuyến " : "đã trả ") + string.Join(", ", qt));
             if (b.Skipped.Any()) sb.AppendLine("   auto bỏ qua " + string.Join(", ", b.Skipped));
             if (deathBy.Count > 0) sb.AppendLine("   chết bởi " + string.Join(", ", deathBy.Select(kv => kv.Key + "×" + kv.Value)));
+            if (casts.Count > 0) sb.AppendLine("   số lần tung chiêu " + string.Join(", ", casts.Select(kv => kv.Key + "×" + kv.Value)));
+            if (c.Mounts != null && c.Mounts.Count > 0) sb.AppendLine("   thú cưỡi " + string.Join(", ", c.Mounts) + " | đang dùng " + c.Mount + " | cưỡi " + Js.Fixed(ride * 100.0 / Math.Max(1, n), 1) + "% thời gian");
             Console.Write(sb.ToString());
         }
     }

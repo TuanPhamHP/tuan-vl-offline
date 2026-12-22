@@ -41,7 +41,7 @@ namespace LacKiem.Runtime.UI
             }
         }
 
-        /// <summary>Kiểu hình: bag, char, skills, quests, map, settings, shop, lock, padlock, talk, hp, mp, auto, person, mob, up, down, left, right, cd</summary>
+        /// <summary>Kiểu hình: bag, char, skills, quests, map, settings, shop, gift, xp, check, lock, padlock, talk, hp, mp, auto, person, mob, up, down, left, right, cd</summary>
         public string Kind { get => kind; set { if (kind == value) return; kind = value; UseArt(); MarkDirtyRepaint(); } }
 
         /// <summary>Màu chính và màu nhấn; chỉ vẽ lại khi đổi</summary>
@@ -173,6 +173,32 @@ namespace LacKiem.Runtime.UI
                     p.fillColor = ink2;
                     p.BeginPath(); p.MoveTo(P(.43f, .57f)); p.LineTo(P(.57f, .57f)); p.LineTo(P(.57f, .71f)); p.LineTo(P(.43f, .71f)); p.ClosePath(); p.Fill();
                     return;
+                case "gift":
+                    // Phúc Lợi: rương báu nắp vòm, đai dọc và khóa ở giữa
+                    p.BeginPath(); p.MoveTo(P(.16f, .46f)); p.BezierCurveTo(P(.16f, .14f), P(.84f, .14f), P(.84f, .46f)); p.ClosePath(); p.Fill();
+                    p.BeginPath(); p.MoveTo(P(.16f, .53f)); p.LineTo(P(.84f, .53f)); p.LineTo(P(.84f, .84f)); p.LineTo(P(.16f, .84f)); p.ClosePath(); p.Fill();
+                    p.strokeColor = ink2; p.lineWidth = s * .06f;
+                    p.BeginPath(); p.MoveTo(P(.3f, .25f)); p.LineTo(P(.3f, .44f)); p.MoveTo(P(.7f, .25f)); p.LineTo(P(.7f, .44f));
+                    p.MoveTo(P(.3f, .56f)); p.LineTo(P(.3f, .82f)); p.MoveTo(P(.7f, .56f)); p.LineTo(P(.7f, .82f)); p.Stroke();
+                    p.fillColor = ink2;
+                    p.BeginPath(); p.MoveTo(P(.43f, .44f)); p.LineTo(P(.57f, .44f)); p.LineTo(P(.57f, .66f)); p.LineTo(P(.43f, .66f)); p.ClosePath(); p.Fill();
+                    p.fillColor = DARK; Disc(p, P(.5f, .57f), s * .035f);
+                    return;
+                case "xp":
+                    // Kinh nghiệm: cuộn sách mở có hai trục, ngôi sao bốn cánh ở giữa
+                    p.fillColor = new Color(ink.r, ink.g, ink.b, ink.a * .85f);
+                    p.BeginPath(); p.MoveTo(P(.24f, .24f)); p.LineTo(P(.76f, .24f)); p.LineTo(P(.76f, .76f)); p.LineTo(P(.24f, .76f)); p.ClosePath(); p.Fill();
+                    p.strokeColor = ink; p.lineWidth = s * .11f;
+                    p.BeginPath(); p.MoveTo(P(.16f, .22f)); p.LineTo(P(.84f, .22f)); p.MoveTo(P(.16f, .78f)); p.LineTo(P(.84f, .78f)); p.Stroke();
+                    p.fillColor = ink2;
+                    p.BeginPath(); p.MoveTo(P(.5f, .32f)); p.LineTo(P(.55f, .45f)); p.LineTo(P(.68f, .5f)); p.LineTo(P(.55f, .55f));
+                    p.LineTo(P(.5f, .68f)); p.LineTo(P(.45f, .55f)); p.LineTo(P(.32f, .5f)); p.LineTo(P(.45f, .45f)); p.ClosePath(); p.Fill();
+                    return;
+                case "check":
+                    // Dấu tích "đã nhận" (font có thể thiếu ký tự tích)
+                    p.lineWidth = s * .14f;
+                    p.BeginPath(); p.MoveTo(P(.2f, .52f)); p.LineTo(P(.42f, .74f)); p.LineTo(P(.82f, .28f)); p.Stroke();
+                    return;
                 case "padlock":
                     // Ổ khóa nhỏ: dấu món bị khóa (mua bằng linh thạch khóa), vẽ ở góc ô hàng
                     p.lineWidth = s * .11f;
@@ -214,6 +240,58 @@ namespace LacKiem.Runtime.UI
                     p.Stroke();
                     return;
             }
+        }
+    }
+    /// <summary>
+    /// Thanh máu, nội lực của HUD mới (docs/thiet-ke/giao-dien/hud.md mục 3): đầu trái thẳng, đầu phải nhọn, ruột chuyển ba màu từ
+    /// trên xuống. Vẽ bằng lưới có màu theo đỉnh, vì Painter2D không tô dải màu. Chỉ vẽ lại khi phần đầy đổi quá 1/400.
+    /// </summary>
+    public sealed class PointBar : VisualElement
+    {
+        readonly Color32 top, mid, bot, bg;
+        float frac = -1;
+
+        public PointBar(Color top, Color mid, Color bot, Color bg)
+        {
+            this.top = top; this.mid = mid; this.bot = bot; this.bg = bg; pickingMode = PickingMode.Ignore;
+            generateVisualContent += Draw;
+        }
+
+        public float Frac
+        {
+            set { float v = Mathf.Round(Mathf.Clamp01(value) * 400) / 400; if (v == frac) return; frac = v; MarkDirtyRepaint(); }
+        }
+
+        void Draw(MeshGenerationContext m)
+        {
+            var r = contentRect; float W = r.width, H = r.height;
+            if (float.IsNaN(W) || W < 4 || H < 2) return;
+            float tip = Mathf.Min(W * 0.5f, H * 16f / 30f);
+            Shape(m, W, W, H, tip, bg, bg, bg);
+            if (frac > 0) Shape(m, W * frac, W, H, tip, top, mid, bot);
+        }
+
+        /// <summary>Phần của hình thanh nằm bên trái hoành độ fw: hai cột đỉnh, thêm cột thứ ba khi fw lấn vào mũi nhọn</summary>
+        static void Shape(MeshGenerationContext m, float fw, float W, float H, float tip, Color32 a, Color32 b, Color32 c)
+        {
+            bool pt = fw > W - tip; int cols = pt ? 3 : 2;
+            var mesh = m.Allocate(cols * 3, (cols - 1) * 12);
+            for (int i = 0; i < cols; i++)
+            {
+                float x = i == 0 ? 0 : i == 1 ? Mathf.Min(fw, W - tip) : fw;
+                float inset = i == 2 ? (fw - (W - tip)) / tip * H / 2 : 0;
+                float ym = Mathf.Clamp(H * 0.45f, inset, H - inset);
+                mesh.SetNextVertex(new Vertex { position = new Vector3(x, inset, Vertex.nearZ), tint = a });
+                mesh.SetNextVertex(new Vertex { position = new Vector3(x, ym, Vertex.nearZ), tint = b });
+                mesh.SetNextVertex(new Vertex { position = new Vector3(x, H - inset, Vertex.nearZ), tint = c });
+            }
+            for (int i = 0; i < cols - 1; i++)
+                for (int j = 0; j < 2; j++)
+                {
+                    int v0 = i * 3 + j, v1 = v0 + 3, v2 = v1 + 1, v3 = v0 + 1;
+                    mesh.SetNextIndex((ushort)v0); mesh.SetNextIndex((ushort)v1); mesh.SetNextIndex((ushort)v2);
+                    mesh.SetNextIndex((ushort)v0); mesh.SetNextIndex((ushort)v2); mesh.SetNextIndex((ushort)v3);
+                }
         }
     }
 }

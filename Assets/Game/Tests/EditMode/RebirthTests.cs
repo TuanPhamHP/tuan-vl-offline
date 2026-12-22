@@ -12,7 +12,7 @@ namespace LacKiem.Tests
         [Test]
         public void TrungSinh()
         {
-            var c = Chars.SimChar("Luân Hồi", BotConfig.DefaultBot()); c.Sect = "vodang"; c.Branch = "daogia"; c.Skills = new JsMap<double> { ["dg_kiemphap"] = 1 };
+            var c = Chars.SimChar("Luân Hồi", BotConfig.DefaultBot()); c.Sect = "vodang"; c.Branch = "daogia"; c.Skills = new JsMap<double> { ["jxb14"] = 1 };
             var g = new Game(c, 3);
             // Đi tới NPC Trùng Sinh: phải tới được, không bị nhà hay cây chặn
             g.GoNpc("huyenco");
@@ -23,13 +23,13 @@ namespace LacKiem.Tests
             Assert.IsFalse(g.Rebirth(), "cho trùng sinh khi chưa đủ cấp");
 
             // Lần 1: về cấp 10, 10 × 5 + 5 = 55 điểm, trừ đúng chi phí
-            c.Lvl = 125; c.Money = Economy.Vang(3); c.Mats["loiLuanHoi"] = 1; c.Skills["dg_tichduong"] = 4;
+            c.Lvl = 125; c.Money = Economy.Vang(3); c.Mats["loiLuanHoi"] = 1; c.Skills["jx136"] = 4;
             var k0 = Economy.RebirthCost(0);
             Assert.IsTrue(g.Rebirth(), "không trùng sinh được lần 1");
             Assert.IsTrue(c.Rebirth == 1 && c.Lvl == 10 && c.Xp == 0, $"sau lần 1: rebirth {c.Rebirth}, cấp {c.Lvl}");
             Assert.AreEqual(55, c.AttrPts, "điểm sau lần 1");
             Assert.IsTrue(c.Money == Economy.Vang(3) - k0.Money && c.Mats["loiLuanHoi"] == 0, "trừ sai chi phí lần 1");
-            Assert.AreEqual(4, c.Skills["dg_tichduong"], "mất võ công sau trùng sinh");
+            Assert.AreEqual(4, c.Skills["jx136"], "mất võ công sau trùng sinh");
 
             // Lần 2: 10 × 6 + 10 = 70 điểm, cần 8 vàng, 10 linh thạch thường, 2 Lõi
             var k1 = Economy.RebirthCost(1);

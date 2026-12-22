@@ -44,6 +44,12 @@ namespace LacKiem.Runtime
         /// ngang còn 78% nên quần rộng nhìn vừa; thân không bóp (SlimX = 1) mà giữ 1 thì quần phồng to, kit đó đặt số nhỏ hơn
         /// </summary>
         public float ClothEase = 1f;
+        /// <summary>Clip của kit có đường cong đích bàn chân (clip nhập từ FBX có; clip nướng từ JX2 không có, đặt false)</summary>
+        public bool FootIK = true;
+        /// <summary>Dáng người JX2 của kit (khóa trong Jx2Anims.BODIES); rỗng với kit khác</summary>
+        public string Jx2Body = "";
+        /// <summary>Tủ đồ JX2 của thân này (đổi mảnh đầu, thân, chân theo đồ đang mặc); null với kit khác</summary>
+        public Jx2Wardrobe Wardrobe;
         /// <summary>Mọi clip Humanoid, tra theo tên trong bảng CLIPS của Hero3D</summary>
         public AnimationClip[] Clips = new AnimationClip[0];
     }

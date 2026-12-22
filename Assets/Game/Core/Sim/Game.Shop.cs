@@ -1,6 +1,6 @@
-// Mua hàng ở cửa hàng linh thạch (Linh Phường, Thiên Khố; dữ liệu ở Data/Shops.cs), dùng món trong hành trang, và quỹ thời gian ủy thác.
-// Món mua về nằm trong c.Mats; hiện chỉ hai món đan ủy thác dùng được (UseGoods) và Lõi Luân Hồi (trùng sinh). Không rơi từ quái,
-// auto không dùng. Không đổi cấu trúc Char: c.Mats vốn là bảng khóa tự do.
+// Mua hàng ở Ngự Các (linh thạch) và Ngự Các khóa (linh thạch khóa; dữ liệu ở Data/Shops.cs), dùng món trong hành trang, và quỹ thời
+// gian ủy thác. Món mua về nằm trong c.Mats, riêng ngựa vào ô thú cưỡi. Không rơi từ quái, auto không dùng. Không đổi cấu trúc Char:
+// c.Mats vốn là bảng khóa tự do.
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -16,7 +16,7 @@ namespace LacKiem.Sim
             var s = Shops.Of(shop); return s == null ? 0 : s.Cur == "lsK" ? C.LsK : C.LsT;
         }
 
-        /// <summary>Số món đang có trong hành trang: locked là phần bị khóa (mua ở Linh Phường), không thì phần tự do</summary>
+        /// <summary>Số món đang có trong hành trang: locked là phần bị khóa (mua ở Ngự Các khóa), không thì phần tự do</summary>
         public double GoodsHave(string id, bool locked) => id == null || C.Mats == null ? 0 : C.Mats[Shops.MatKey(id, locked)];
 
         /// <summary>
@@ -36,13 +36,21 @@ namespace LacKiem.Sim
                 if (d == null || look == null) return "Cửa hàng không bày món này.";
                 if (d.Price == null) return look.Name + " chưa bán.";
                 if (double.IsNaN(n) || n < 1 || n > Shops.BUY_MAX || n != Math.Floor(n)) return "Số lượng không hợp lệ.";
+                // Ngựa (Ngự Các, mục Bách Thú): mỗi con một lần, vào ô thú cưỡi
+                var md = Mounts.Get(ln.Key);
+                if (md != null)
+                {
+                    if (n != 1) return "Mỗi lần mua một con " + md.Name + ".";
+                    if (HasMount(ln.Key)) return "Đã có " + md.Name + ".";
+                    if (md.Sect != null && md.Sect != C.Sect) return md.Name + " chỉ " + (Skills.SECTS[md.Sect]?.Name ?? md.Sect) + " cưỡi được.";
+                }
                 cost += n * d.Price.Value;
             }
             double have = s.Cur == "lsK" ? C.LsK : C.LsT;
             return cost > have ? "Không đủ " + s.CurName + ": cần " + Js.Num(cost) + ", đang có " + Js.Num(have) + "." : null;
         }
 
-        /// <summary>Mua n món id ở cửa hàng shop; true là đã trừ tiền và cất vào c.Mats (món của Linh Phường cất ở khóa có tiền tố k_)</summary>
+        /// <summary>Mua n món id ở cửa hàng shop; true là đã trừ tiền và cất vào c.Mats (món của Ngự Các khóa cất ở khóa có tiền tố k_, ngựa vào ô thú cưỡi)</summary>
         public bool BuyGoods(string shop, string id, double n) => BuyGoods(shop, new[] { new KeyValuePair<string, double>(id, n) });
 
         /// <summary>Mua cả giỏ một lượt: kiểm mọi dòng và tổng tiền trước, không đủ điều kiện thì không mua dòng nào</summary>
@@ -55,6 +63,7 @@ namespace LacKiem.Sim
             string what = "";
             foreach (var ln in lines)
             {
+                if (Mounts.Get(ln.Key) != null) { GainMount(ln.Key, false); what += (what.Length > 0 ? ", " : "") + "ngựa " + ItemLooks.Goods(ln.Key).Name; continue; }
                 string key = Shops.MatKey(ln.Key, s.Locks); c.Mats[key] = c.Mats[key] + ln.Value;
                 what += (what.Length > 0 ? ", " : "") + Js.Num(ln.Value) + " " + ItemLooks.Goods(ln.Key).Name;
             }
@@ -133,6 +142,29 @@ namespace LacKiem.Sim
             // Phần dư dưới một phần triệu giây là sai số cộng dồn của số thực, coi như hết
             double r = s - dt; m[pool] = r > 1e-6 ? r : 0;
             return true;
+        }
+
+        /* ---------- Cửa hàng trang bị của NPC thành JX2 (Data/Jx2Shops, đợt 2 của phần đồ) ---------- */
+        /// <summary>Vì sao chưa mua được món t ở cửa hàng của NPC npcId; null là mua được</summary>
+        public string BuyWareWhy(string npcId, string t)
+        {
+            var s = Jx2Shops.Of(npcId); if (s == null) return "NPC này không bán trang bị.";
+            var w = Array.Find(s.Wares, x => x.T == t); var tp = Jx2Items.Get(t);
+            if (w == null || tp == null) return "Cửa hàng không bày món này.";
+            if (!NearNpc(npcId)) return "Phải đứng gần " + (World.Npc(npcId)?.Name ?? "chủ tiệm") + ".";
+            if (C.Bag.Count >= Chars.BAG_MAX) return "Túi đồ đã đầy.";
+            if (C.Money < w.Price) return "Không đủ tiền.";
+            return null;
+        }
+        /// <summary>Mua món t (mã mẫu JX2) ở cửa hàng của NPC: trừ tiền, món trắng phẩm Thường vào túi (Items.FromTpl); trả món đã mua hoặc null</summary>
+        public Item BuyWare(string npcId, string t)
+        {
+            if (BuyWareWhy(npcId, t) != null) return null;
+            var c = C; var w = Array.Find(Jx2Shops.Of(npcId).Wares, x => x.T == t);
+            c.Money -= w.Price;
+            var it = Items.FromTpl(Jx2Items.Get(t), c.NextId++, c.Sect); c.Bag.Add(it);
+            Log("Mua " + it.Name + ", " + Js.Num(w.Price) + " đồng.", "good");
+            Rev++; return it;
         }
     }
 }

@@ -143,9 +143,13 @@ namespace LacKiem.Runtime
                 wpnKey = null;
             }
             var a = g.Player;
-            body.Animate(dt, "dung", 1, false);
+            // Thân JX2 đứng theo tư thế của loại vũ khí đang cầm, để vũ khí cầm tay nằm đúng chỗ như ngoài thế giới (đổi vũ khí mới tra lại)
+            string wt = g.C.Equip?["weapon"]?.WeaponType;
+            if (standRole == null || wt != standWt) { standWt = wt; standRole = HeroMotion.StandRole(wt, body); }
+            body.Animate(dt, standRole, 1, false);
             body.Hanfu?.Sync(a.Look, sect);
             body.Gear?.Sync(a.Look);
+            body.SyncOutfit(a.Look);
             if (!ReferenceEquals(a.Look, look)) { look = a.Look; SetLayer(); }
             Weapon(g);
             Frame();
@@ -163,12 +167,15 @@ namespace LacKiem.Runtime
             cam.nearClipPlane = d * 0.3f; cam.farClipPlane = d * 2;
         }
 
+        string standWt, standRole;
+
         /// <summary>Binh khí bay cạnh vai phải như tư thế nghỉ của FlyingWeapon (không đòn, không vệt sáng); tay không thì ẩn</summary>
         void Weapon(Game g)
         {
             if (wpn == null) return;
             var weapon = g.C.Equip?["weapon"];
-            bool show = weapon != null;
+            // Bao Tay đeo trên tay (GearVisual), không bay; thân JX2 cầm vũ khí thật trên tay thì cũng không bay
+            bool show = weapon != null && weapon.WeaponType != "gauntlet" && !body.HoldsWeapon;
             if (wpnR.enabled != show) wpnR.enabled = show;
             if (!show) return;
             float H = body.Height3;

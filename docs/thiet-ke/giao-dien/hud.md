@@ -143,4 +143,17 @@ Four separate mobile game HUD menu icons arranged in a 2x2 grid, each object cen
 - Mẫu của chủ dự án có **Hoạt Động, Shop, Quà, Bạn Bè**. Game chưa có hệ thống tương ứng (Bạn Bè cũng không hợp bản chơi đơn), nên chưa vẽ. Khi có tính năng thì vẽ thêm theo câu lệnh mẫu ở mục 5.
 - Cảnh trấn trong mẫu (hoa đào, đèn lồng ấm, màu nắng chiều) là việc tranh map, không thuộc đợt này.
 - Huy hiệu riêng cho từng phái (thay icon chiêu trên thẻ phái): chưa vẽ.
-- Điều kiện hiện chấm đỏ của từng nút: agent code đề xuất, chủ dự án duyệt.
+- Điều kiện hiện chấm đỏ (agent code đề xuất, chủ dự án duyệt 20/12/2026, đã code): Phúc Lợi khi có mốc chờ nhận; Lôi Đài khi đủ cấp, đủ danh vọng và còn trận có thưởng trong ngày; Túi Đồ khi còn túi Yếu Quyết hoặc Mật Tịch chưa mở; Linh Phường và Bản Đồ không có chấm.
+
+## 7. Chỗ bản code lệch mockup (chủ dự án chấp nhận 20/12/2026)
+
+- Cụm chiêu giữ đủ 8 ô (3 vòng trong, 5 vòng ngoài) và ô chuột phải trên máy tính, nên hai bán kính cung chặt hơn số ở mục 3. Viền vàng của nút chiêu bằng cỡ chạm tối thiểu 48 điểm CSS, to hơn mockup khoảng 14%.
+- Giữ cả ô bình máu và ô bình nội lực, đặt cạnh nhau trên đế chung; viền ngoài đổi màu theo phẩm cấp bình.
+- Chân dung chưa có tranh, trong khung vàng vẫn là hình nhân tạm.
+- Ấn phái lấy icon chiêu trấn phái của nhánh; phái chưa có icon chiêu và Tân Thủ để ô trống.
+- Tab Truy nã là chữ ở đầu bảng theo dõi, cạnh tab Nhiệm vụ.
+- Dòng trạng thái auto nằm ngay trên thanh nhật ký.
+- Khóa đứng trên Auto khi còn chỗ dưới minimap; màn thấp thì đứng cạnh Auto.
+- Chữ có mức sàn 17 đơn vị trên màn cảm ứng, vì cỡ chữ của mockup quy ra điện thoại thật chỉ còn khoảng 7 điểm CSS.
+- Màn cảm ứng ngang: icon trong cột trái tự thu nhỏ khi cột chạm joystick. Khung mục tiêu lệch sang trái, nằm giữa khung người chơi và hàng icon.
+- Bốn nút bộ chiêu to hơn 28 đơn vị trên màn cảm ứng để bấm được.
