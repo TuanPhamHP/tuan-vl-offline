@@ -85,7 +85,9 @@ namespace LacKiem.Runtime.UI
             if (br == null) head.Add(Lbl($"{Fmt.Num(c.SkillPts)} điểm võ công", 16, c.SkillPts > 0 ? UiB.Good : "#f6ead0", true));
             else head.Add(Lbl($"Kinh nghiệm đang tích {Fmt.Num(c.Xp)}, tiền {Fmt.Money(c.Money)}", 14, "#f6ead0"));
             Body.Add(head);
-            var all = g.MySkills;
+            // Bộ chiêu sư phụ dạy, rồi chiêu mật tịch đang có (theo số thành của cuốn đang mang)
+            var all = new List<SkillDef>(g.MySkills);
+            foreach (var bs in Skills.BookOf(c.Sect, c.Branch)) if (c.Skills[bs.Id] > 0) all.Add(bs);
             if (Skills.NeedBranch(c.Sect, c.Branch) || all.Count == 0) { Body.Add(UiB.Note("Chưa chọn nhánh. Chọn nhánh ở bảng giữa màn hình để học võ công.")); scroll = null; return; }
             if (sel == null || !all.Exists(x => x.Id == sel)) sel = all[0].Id;
 
@@ -222,7 +224,13 @@ namespace LacKiem.Runtime.UI
             }
 
             var acts = Row(true); acts.style.marginTop = 10; acts.style.alignItems = Align.Center;
-            if (lv >= max) acts.Add(Lbl("Đã luyện tới cấp cao nhất  ", 14, UiB.Gold, true));
+            // Chiêu mật tịch (đợt MT3): không học ở đây, cấp chiêu theo số thành của cuốn đang mang
+            if (s.Book)
+            {
+                var bk = Game.BookOfSkill(s.Id);
+                acts.Add(UiB.Note($"Chiêu mật tịch{(bk != null ? " của " + bk.Name : "")}: mang cuốn đã lĩnh hội từ 1 thành thì có, cấp chiêu bằng số thành (tối đa {Fmt.Num(max)}).  ", 12, UiB.Dim));
+            }
+            else if (lv >= max) acts.Add(Lbl("Đã luyện tới cấp cao nhất  ", 14, UiB.Gold, true));
             else if (nw)
             {
                 var why = g.LearnWhy(s.Id); var k = g.LearnCost(s.Id); bool ok = why == null;

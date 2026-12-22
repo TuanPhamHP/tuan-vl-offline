@@ -217,8 +217,24 @@ OVR = {
     # Hấp Tinh Trận (Đường Môn, sát khí): cơ quan bay 12 giây, mỗi 2 giây bắn 5 Hấp tinh châm (chiêu 521) [C mô tả]
     74: {'kind': 'blast', 'range': 7, 'radius': 3, 'ticks': 6, 'every': 2, 'coef': 3.6, 'cast': 1.0, 'impact': 0.6, 'why': 'cơ quan Hấp Tinh bay 12 giây, mỗi 2 giây bắn châm (chiêu 521): vùng 6 nhịp'},
     # Thiên La Địa Võng (bẫy lưới): chạm bẫy thì lưới chụp xuống giữ 12 giây (Vô Song: 8 giây) [C mô tả]
-    404: {'debuff': {'Root': True}, 'debuff_dur': 12, 'why': 'lưới chụp giữ chân 12 giây'},
+    # Bẫy mật tịch môn phái là bẫy duy nhất đặt xa được, 5 ô (Skills.TRAP_BOOK; chủ dự án 22/12/2026: bẫy khác chỉ 1 ô quanh người)
+    404: {'debuff': {'Root': True}, 'debuff_dur': 12, 'range': 5, 'why': 'lưới chụp giữ chân 12 giây; bẫy mật tịch đặt xa 5 ô'},
     984: {'debuff': {'Root': True}, 'debuff_dur': 12, 'why': 'lưới chụp giữ chân 12 giây'},
+    # Bốn chiêu mật tịch sơ cấp bộ sinh chưa đọc được cơ chế (chủ dự án duyệt ở trang "Duyệt Mật Tịch JX2" vòng 3, 22/12/2026;
+    # số từ script 秘籍武功/*.lua của server)
+    # Phụ Kỳ Lệnh: cắm cờ 3 phút, sinh lực dưới 5% (cấp 1) tới 25% (cấp 10) thì phòng thủ nội công +35%, ngoại công +35% tới +50%
+    1203: {'kind': 'buff', 'buff': {'LowHp': 0.25, 'LowDefP': 0.5, 'LowMdefP': 0.35}, 'buff_dur': 180,
+           'lo': {'buff': {'LowHp': 0.05, 'LowDefP': 0.35, 'LowMdefP': 0.35}}, 'why': 'cờ 3 phút: máu dưới 5–25% thì phòng thủ +35–50% (script 负旗令(子).lua)'},
+    # Hồi Phong Liệt Diệm: game chưa có nộ khí của Minh Giáo, quy sang tốc ra đòn: 4 + cấp giây, +2% mỗi cấp
+    # Script JX2 của ba chiêu dưới không có giãn cách (tung lại bất cứ lúc nào, chỉ tốn nội lực): hồi chiêu bằng thời gian tăng sức
+    1202: {'kind': 'buff', 'buff': {'Haste': 0.2}, 'buff_dur': 14, 'cd': 14, 'lo': {'buff': {'Haste': 0.02}, 'buff_dur': 5, 'cd': 5},
+           'why': 'nộ khí quy sang tốc ra đòn: tăng sức 4 + cấp giây, tốc ra đòn +2% mỗi cấp (duyệt vòng 3)'},
+    # Túy Mộng Ngâm: vũ đạo 10 giây, kẻ đánh trúng có 10% mỗi cấp bị ngủ 2 giây; hồi 5% sinh lực theo xác suất tới 15% ở cấp 10
+    1194: {'kind': 'buff', 'buff': {'HurtStun': 1.0, 'HurtStunDur': 2, 'HurtHeal': 0.15}, 'buff_dur': 10, 'cd': 10,
+           'lo': {'buff': {'HurtStun': 0.1, 'HurtStunDur': 2, 'HurtHeal': 0.0}}, 'why': 'kẻ đánh trúng bị ngủ 2 giây, 10% mỗi cấp; hồi 5% sinh lực theo xác suất (duyệt vòng 3)'},
+    # Phồn Hoa Mậu: tăng sức 10 giây, kẻ đánh trúng bị chậm 3% và giảm công, phòng 1% mỗi cấp trong 3 giây; xác suất kéo dài thành 15 giây
+    1253: {'kind': 'buff', 'buff': {'HurtSlow': 0.3, 'HurtDown': 0.1, 'HurtDur': 3, 'HurtExtend': 0.15}, 'buff_dur': 10, 'cd': 10,
+           'lo': {'buff': {'HurtSlow': 0.03, 'HurtDown': 0.01, 'HurtDur': 3, 'HurtExtend': 0.0}}, 'why': 'kẻ đánh trúng bị chậm và suy yếu 3 giây; xác suất kéo dài tăng sức thành 15 giây (duyệt vòng 3)'},
     1432: {'debuff': {'Root': True}, 'debuff_dur': 8, 'why': 'lưới chụp giữ chân 8 giây'},
     # Vạn Tướng Thần Công (Nga My Phật gia, sát khí): đồng đội vô địch, tự thân hấp thụ sát thương; sát thương lan tỏa mỗi 3 giây chưa có
     89: {'kind': 'buff', 'buff': {'Shield': 3, 'Dr': 0.3, 'Speed': 0.3}, 'buff_dur': 30, 'why': 'vô địch, hấp thụ sát thương: quy về khiên và giảm sát thương; sát thương lan tỏa mỗi 3 giây chưa làm'},
@@ -300,8 +316,14 @@ def tags_of(G):
     return t or ['buff']
 
 
+# Chiêu mật tịch (đợt MT3, docs/thiet-ke/jx2-yeu-quyet-mat-tich.md mục 6.2): id chiêu → cấp đeo của cuốn dạy nó. Không học ở sư phụ,
+# có khi mang cuốn có từ 1 thành, cấp chiêu bằng số thành (lõi: SkillDef.Book, Game.SyncBookSkills). Đợt này chỉ sách sư môn sơ cấp
+BOOK_SK = {}
+
+
 def learn_cs(s, maxlv):
-    """Unlock, Lv (cấp nhân vật cho từng cấp chiêu), Req (chiêu cần trước) theo script sư phụ JX2"""
+    """Unlock, Lv (cấp nhân vật cho từng cấp chiêu), Req (chiêu cần trước) theo script sư phụ JX2; chiêu mật tịch thì cấp đeo của sách"""
+    if s['id'] in BOOK_SK: return ['Unlock = %d' % BOOK_SK[s['id']], 'Book = true']
     rec = LEARN[s['id']]
     lv = JL.levels(rec, maxlv)
     f = ['Unlock = %d' % lv[0], 'Lv = new double[] { %s }' % ', '.join(str(x) for x in lv)]
@@ -381,6 +403,8 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
     if cd2 <= 0: cd2 = cd1
     if kind in ATTACK: cd1, cd2 = max(CD_MIN, cd1), max(CD_MIN, cd2)
     if G.get('trap'): cd1, cd2 = max(J.TRAP_CD, cd1), max(J.TRAP_CD, cd2)
+    # Hồi chiêu chỉnh tay (OVR 'cd', cấp 1 ở 'lo')
+    if 'cd' in OVR.get(s['id'], {}): cd2 = OVR[s['id']]['cd']; cd1 = (OVR[s['id']].get('lo') or {}).get('cd', cd2)
     if G.get('follow') and G.get('ticks') and not (G.get('cs') or {}).get('Dance'):
         # Vùng quanh thân từ cầm khúc, vũ đạo, chiêu kéo dài: JX2 chỉ giữ một khúc, một điệu mỗi lúc; hồi chiêu ít nhất bằng thời gian vùng
         dur = G['ticks'] * G['every']; cd1, cd2 = max(dur, cd1), max(dur, cd2)
@@ -466,9 +490,10 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
         b2 = dict(G['buff']); b1 = dict(g1.get('buff') or b2)
         for k in list(b2):
             if k not in b1: b1[k] = b2[k]
-        # cấp 1 tối thiểu 30% cấp cao nhất (dữ liệu JX2 nhiều trạng thái chỉ ghi một mốc)
-        for k, v in b2.items():
-            if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 and (b1.get(k) or 0) < v * 0.3: b1[k] = round(v * 0.3, 3)
+        # cấp 1 tối thiểu 30% cấp cao nhất (dữ liệu JX2 nhiều trạng thái chỉ ghi một mốc); chiêu mật tịch có số cấp 1 chỉnh tay thì giữ đúng số đó
+        if s['id'] not in BOOK_SK or 'buff' not in (OVR.get(s['id'], {}).get('lo') or {}):
+            for k, v in b2.items():
+                if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 and (b1.get(k) or 0) < v * 0.3: b1[k] = round(v * 0.3, 3)
         dur1, dur2 = g1.get('buff_dur') or G.get('buff_dur') or 30, G.get('buff_dur') or 30
         f.append('Buff = ' + buff_cs(b1, dur1, True))
         delta = {k: v for k, v in b2.items() if num(v) != num(b1.get(k, 0))}
@@ -501,6 +526,13 @@ def main(write=True):
     global DB
     DB = J.Db(SRC)
     LEARN.update(JL.load())
+    # Chiêu mật tịch của sách sư môn sơ cấp, theo hệ phái (cột 7 của book.txt, catalog/rules/mat_tich.tsv)
+    book_by_route = {}
+    for ln in open(os.path.join(os.path.dirname(SRC), 'mat_tich.tsv'), encoding='utf-8').read().split('\n')[1:]:
+        c = ln.split('\t')
+        if len(c) < 8 or 'Sư môn sơ cấp' not in c[2] or not c[4].strip(): continue
+        for x in re.findall(r'(\d+):', c[6]):
+            if int(x) not in BOOK_SK: BOOK_SK[int(x)] = int(c[7] or 45); book_by_route.setdefault(int(c[4]), []).append(int(x))
     sects, branches, skills, ani, icon, stat = [], [], [], {}, {}, []
     aniH, aniF = {}, {}
     seen_sect = set()
@@ -551,6 +583,19 @@ def main(write=True):
             fs = ALL.get(s.get('FollowingSkillID')) if s.get('Type') == 20 else None
             a = anis(fs, 'AniBurstSkillOnHorse') if fs else None
             if a: aniF[sid] = a
+            ic = (s.get('client') or {}).get('Icon')
+            if ic: icon[sid] = ic
+        # Chiêu mật tịch của hệ phái (sau bộ chiêu chính)
+        for bsid in book_by_route.get(r, []):
+            s = ALL.get(bsid)
+            if s is None: continue
+            sid = 'jx%d' % bsid
+            line, kind = skill_cs(s, sid, sect, bid, elem, color, dmg, None)
+            skills.append(line); kinds['mật tịch'] = kinds.get('mật tịch', 0) + 1
+            a = anis(s)
+            if a: ani[sid] = a
+            a = anis(s, 'AniBurstSkillOnHorse')
+            if a: aniH[sid] = a
             ic = (s.get('client') or {}).get('Icon')
             if ic: icon[sid] = ic
         stat.append((r, d['route_name'], sect, bid, n, kinds))

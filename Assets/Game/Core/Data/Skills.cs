@@ -99,6 +99,8 @@ namespace LacKiem.Data
         /// (Thiên La Địa Võng và các bậc trên), ngoại lệ duy nhất được đặt từ xa; chiêu đó sinh ở đợt chiêu mật tịch thì đặt Range bằng số này
         /// </summary>
         public const double TRAP_AIM = 8, TRAP_BOOK = 5;
+        /// <summary>Buff có hiệu ứng khi bị đánh (Buff.HurtHeal, HurtExtend): phần sinh lực hồi mỗi lần, số giây buff được kéo dài thành (Phồn Hoa Mậu 15 giây)</summary>
+        public const double HURT_HEAL = 0.05, HURT_EXTEND = 15;
         /// <summary>Tầm đặt bẫy quanh người: TRAP_NEAR, trừ chiêu có tầm riêng lớn hơn (bẫy mật tịch, TRAP_BOOK)</summary>
         public static double TrapReach(SkillDef s) => Math.Max(TRAP_NEAR, s.Range);
         /// <summary>
@@ -191,11 +193,14 @@ namespace LacKiem.Data
         /// <summary>Phái có nhánh mà nhân vật chưa chọn: chưa có chiêu nào, phải chọn nhánh (miễn phí) mới đánh được</summary>
         public static bool NeedBranch(string sect, string branch) => string.IsNullOrEmpty(branch) && BranchesOf(sect).Count > 0;
         /// <summary>Bộ chiêu đang dùng: chiêu của nhánh đang theo, hoặc bộ chiêu cũ của phái chưa làm lại. Phần tử đầu là đòn thường.</summary>
+        /// <summary>Bộ chiêu của phái (nhánh) do sư phụ dạy; chiêu mật tịch (SkillDef.Book) không nằm ở đây, xem BookOf</summary>
         public static List<SkillDef> Of(string sect, string branch)
         {
-            if (BranchesOf(sect).Count == 0) return SectSkills(sect);
-            return SKILLS.FindAll(k => k.Sect == sect && k.Branch == branch && !string.IsNullOrEmpty(branch));
+            if (BranchesOf(sect).Count == 0) return SKILLS.FindAll(k => k.Sect == sect && !k.Book);
+            return SKILLS.FindAll(k => k.Sect == sect && k.Branch == branch && !string.IsNullOrEmpty(branch) && !k.Book);
         }
+        /// <summary>Chiêu mật tịch của nhánh (đợt MT3): có khi mang cuốn mật tịch đã lĩnh hội từ 1 thành</summary>
+        public static List<SkillDef> BookOf(string sect, string branch) => SKILLS.FindAll(k => k.Book && k.Sect == sect && k.Branch == branch);
         /// <summary>
         /// Chiêu tung quanh thân, không cần mục tiêu (tăng sức, hồi máu, triệu hồi, đánh quanh thân, đặt bẫy, chiêu bắn kèm thế đứng như
         /// Kỳ Môn Thuẫn): bấm phím tắt là dùng luôn
@@ -284,6 +289,9 @@ namespace LacKiem.Data
             r.HpRegenP = N(a.HpRegenP, b.HpRegenP, c.HpRegenP); r.MpRegenP = N(a.MpRegenP, b.MpRegenP, c.MpRegenP); r.Shield = N(a.Shield, b.Shield, c.Shield);
             r.Acc = N(a.Acc, b.Acc, c.Acc); r.AccP = N(a.AccP, b.AccP, c.AccP); r.Chance = N(a.Chance, b.Chance, c.Chance);
             r.Thorns = N(a.Thorns, b.Thorns, c.Thorns); r.Pen = N(a.Pen, b.Pen, c.Pen); r.HalfDmg = N(a.HalfDmg, b.HalfDmg, c.HalfDmg); r.ManaCost = N(a.ManaCost, b.ManaCost, c.ManaCost); r.MdefP = N(a.MdefP, b.MdefP, c.MdefP); r.Slow = N(a.Slow, b.Slow, c.Slow); r.AtkSlow = N(a.AtkSlow, b.AtkSlow, c.AtkSlow); r.Dps = N(a.Dps, b.Dps, c.Dps);
+            r.LowHp = N(a.LowHp, b.LowHp, c.LowHp); r.LowDefP = N(a.LowDefP, b.LowDefP, c.LowDefP); r.LowMdefP = N(a.LowMdefP, b.LowMdefP, c.LowMdefP);
+            r.HurtStun = N(a.HurtStun, b.HurtStun, c.HurtStun); r.HurtSlow = N(a.HurtSlow, b.HurtSlow, c.HurtSlow); r.HurtDown = N(a.HurtDown, b.HurtDown, c.HurtDown);
+            r.HurtHeal = N(a.HurtHeal, b.HurtHeal, c.HurtHeal); r.HurtExtend = N(a.HurtExtend, b.HurtExtend, c.HurtExtend);
             return r;
         }
     }

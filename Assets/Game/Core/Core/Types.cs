@@ -144,6 +144,16 @@ namespace LacKiem.Core
         /// Nhận sát thương nhiều hơn thì dùng Dr âm (Dr −1 là gấp đôi)
         /// </summary>
         public double? Thorns, Pen, HalfDmg, ManaCost;
+        /// <summary>
+        /// Phòng thủ khi máu thấp (Phụ Kỳ Lệnh, đợt MT3): sinh lực dưới LowHp (phần) thì phòng thủ ngoại công tăng LowDefP, nội công LowMdefP
+        /// </summary>
+        public double? LowHp, LowDefP, LowMdefP;
+        /// <summary>
+        /// Hiệu ứng khi người mang bị quái đánh trúng (Túy Mộng Ngâm, Phồn Hoa Mậu, đợt MT3): kẻ đánh bị ngủ với xác suất HurtStun trong
+        /// HurtStunDur giây; kẻ đánh bị chậm HurtSlow và giảm công, phòng HurtDown trong HurtDur giây; xác suất HurtHeal hồi Skills.HURT_HEAL
+        /// sinh lực; xác suất HurtExtend kéo dài chính buff này thành Skills.HURT_EXTEND giây
+        /// </summary>
+        public double? HurtStun, HurtStunDur, HurtSlow, HurtDown, HurtDur, HurtHeal, HurtExtend;
 
         /// <summary>Bản sao nông, thay cho spread { ...b }</summary>
         public Buff Clone() => (Buff)MemberwiseClone();
@@ -175,6 +185,11 @@ namespace LacKiem.Core
         public string Branch;
         /// <summary>Chiêu cuối (trấn phái): đòi danh vọng Points.FAME_ULT</summary>
         public bool Ult;
+        /// <summary>
+        /// Chiêu mật tịch (đợt MT3): không học ở sư phụ, có khi mang cuốn mật tịch dạy nó và cuốn đã lĩnh hội từ 1 thành; cấp chiêu bằng
+        /// số thành (Game.SyncBookSkills ghi vào Char.Skills), cất sách là mất
+        /// </summary>
+        public bool Book;
         /// <summary>
         /// Cấp chiêu tối đa của chiêu kiểu mới (20, trấn phái 30). Có giá trị thì số liệu ở các trường thường là cấp 1, Hi là cấp 20,
         /// Top là cấp 30, và chiêu đi theo luật mới: học miễn phí, lên cấp tốn kinh nghiệm và tiền. Null là chiêu kiểu cũ (tối đa 10).

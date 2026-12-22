@@ -28,8 +28,10 @@ namespace LacKiem.Tests
             foreach (var s in g.MySkills) Assert.IsTrue(!s.Gather && !s.Qi.HasValue && !s.Chain.HasValue, s.Id);
             // Chiêu làm tay đã bỏ khỏi bảng chiêu, kể cả bộ kiểu cũ của Nga Mi, Đường Môn, Ngũ Độc
             foreach (var id in new[] { "vt_lahanquyen", "vt_thatbao", "dg_tichduong", "dg_thaicuc", "nm1", "dm4", "nd6" }) Assert.IsNull(Skills.SKILL[id], id);
-            // Biến thể Mật Tịch và chiêu con không vào bộ chiêu (Bá Vương Tường Phụng Tiễn Vũ Mao, Tiềm Long Thần Công, Vô Song...)
-            foreach (var id in new[] { "jx556", "jx402", "jx978", "jx1428", "jx426", "jx1884", "jx1898" }) Assert.IsNull(Skills.SKILL[id], id);
+            // Chiêu con và biến thể Mật Tịch bậc trên không vào bảng chiêu (Bá Vương Tường Phụng Tiễn Vũ Mao, Vô Song...); chiêu mật tịch
+            // sơ cấp có trong bảng (đợt MT3) nhưng là chiêu mật tịch, không nằm trong bộ chiêu sư phụ dạy
+            foreach (var id in new[] { "jx556", "jx978", "jx1428" }) Assert.IsNull(Skills.SKILL[id], id);
+            foreach (var id in new[] { "jx402", "jx426", "jx1884", "jx1898" }) { Assert.IsTrue(Skills.SKILL[id].Book, id); Assert.IsFalse(g.MySkills.Exists(x => x.Id == id), id); }
             // Bái sư thật: chỉ học đòn thường, vũ khí tặng là Bao Tay
             var c2 = Chars.SimChar("Mới", BotConfig.DefaultBot()); var g2 = new Game(c2, 3);
             Assert.IsTrue(g2.TestBoost("thieulam", "votong"));
@@ -97,7 +99,7 @@ namespace LacKiem.Tests
             o["hotbar"] = new JObject
             {
                 ["l"] = "vt_lahanquyen", ["r"] = "vt_longho", ["keys"] = new JObject { ["Q"] = new JObject { ["s"] = "vt_vida", ["m"] = "R" }, ["W"] = new JObject { ["s"] = "vt_longho", ["m"] = "L" } },
-                ["sets"] = new JArray { new JArray { "vt_cadiep", "", "vt_longho", "jx401" } }, ["set"] = 0.0,
+                ["sets"] = new JArray { new JArray { "vt_cadiep", "", "vt_longho", "jx1442" } }, ["set"] = 0.0,
             };
             ((JObject)o["bot"])["skills"] = new JObject { ["vt_daitudi"] = false, ["vt_longho"] = true };
             var c = SaveFile.Parse(o.ToString(Newtonsoft.Json.Formatting.None), NOW);

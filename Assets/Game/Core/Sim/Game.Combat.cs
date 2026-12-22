@@ -454,6 +454,8 @@ namespace LacKiem.Sim
             if (Rng.Chance(dodge)) { Emit(new MissEvent { X = dst.X, Y = dst.Y }); if (dst.Kind == "mob") Aggro(dst, src); return; }
             SrcInfo(src, sd, out var t, out var e); bool crit = Rng.Chance(Math.Min(Attrs.CAPS.Crit, src.St.Crit + Mod(src, ModK.Crit)));
             double def = (t == "noi" ? dst.St.Mdef * (1 + Mod(dst, ModK.MdefP)) : dst.St.Pdef) * (1 + Mod(dst, ModK.DefP));
+            // Phòng thủ khi máu thấp (Buff.LowHp, Phụ Kỳ Lệnh)
+            if (dst.Buffs.Count > 0) def *= 1 + LowHpDef(dst, t);
             // Bỏ qua phòng ngự đối phương (dòng đồ JX2, Buff Pen của chiêu), tối đa 80%
             double pen = src.St.Pen + Mod(src, ModK.Pen); if (pen > 0) def *= 1 - Math.Min(0.8, pen);
             double d = Atk(src, t) * coef * Rng.Range(0.9, 1.1) * (crit ? src.St.CritD : 1) * (1 - def / (def + 50 + 10 * src.Lvl));
@@ -504,6 +506,8 @@ namespace LacKiem.Sim
                 if (src == Player && dst.Kind == "mob") GearProcs(dst, t, "hit");
                 else if (dst == Player && src.Kind == "mob") GearProcs(src, t, "hurt");
             }
+            // Buff có hiệu ứng khi bị đánh (Túy Mộng Ngâm, Phồn Hoa Mậu): người chơi bị quái đánh trúng
+            if (dst == Player && src.Kind == "mob" && !pvp && dst.Buffs.Count > 0) BuffHurt(src, t);
             // Hiệu ứng của yếu quyết đang khảm: chiêu đó đánh trúng quái, hoặc bị quái đánh trúng
             if (jueProcs.Count > 0 && !pvp)
             {
@@ -633,6 +637,7 @@ namespace LacKiem.Sim
         }
         public void Refresh()
         {
+            SyncBookSkills();
             var p = Player; double k = p.Hp / p.St.HpMax; var st = Chars.CalcStats(C); bool up = st.HpMax > p.St.HpMax; p.St = st; p.Lvl = C.Lvl;
             p.Hp = p.State == "dead" ? 0 : Math.Min(st.HpMax, up ? Math.Max(p.Hp, st.HpMax * k) : p.Hp); p.Mp = Math.Min(p.Mp, st.MpMax); Rev++;
             BuildProcs();

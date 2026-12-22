@@ -43,6 +43,82 @@ namespace LacKiem.Sim
         /// <summary>Cất cuốn đang mang về hành trang</summary>
         public void BookOff() { if (!(C.BookOn > 0)) return; StopMeditate(null); C.BookOn = 0; Refresh(); Rev++; }
 
+        /* ---------------- Chiêu mật tịch (đợt MT3) ---------------- */
+
+        /// <summary>
+        /// Ghi chiêu mật tịch vào Char.Skills theo cuốn đang mang (gọi đầu Refresh): cuốn đã lĩnh hội từ 1 thành thì các chiêu của cuốn
+        /// (SkillDef.Book, cột 7 của book.txt) có cấp bằng số thành, kẹp ở cấp tối đa của chiêu; chiêu mật tịch không thuộc cuốn đang mang
+        /// thì xóa. Đang Thử võ công thì giữ nguyên (mọi chiêu cấp tối đa để thử)
+        /// </summary>
+        void SyncBookSkills()
+        {
+            var c = C; if (Testing != null || c.Skills == null) return;
+            var b = BookWorn; var d = b == null ? null : Jx2Books.Book(b.N); bool on = d != null && b.Thanh >= 1;
+            List<string> drop = null;
+            foreach (var k in c.Skills.Keys())
+            {
+                var sk = Skills.SKILL[k]; if (sk == null || !sk.Book) continue;
+                bool keep = on && Array.IndexOf(d.Skills, ParseJx(k)) >= 0 && (sk.Branch == null || sk.Branch == c.Branch);
+                if (!keep) (drop ??= new List<string>()).Add(k);
+            }
+            if (drop != null) foreach (var k in drop) c.Skills.Delete(k);
+            if (!on) return;
+            foreach (var n in d.Skills)
+            {
+                var sk = Skills.SKILL["jx" + n]; if (sk == null || !sk.Book || (sk.Branch != null && sk.Branch != c.Branch)) continue;
+                c.Skills[sk.Id] = Math.Min(Skills.MaxLv(sk), b.Thanh);
+            }
+        }
+        static int ParseJx(string id) => id != null && id.StartsWith("jx", StringComparison.Ordinal) && int.TryParse(id.Substring(2), out var n) ? n : -1;
+
+        /// <summary>Cuốn mật tịch dạy chiêu id (theo bảng sách); null khi không phải chiêu mật tịch hoặc chưa nạp bảng</summary>
+        public static BookDef BookOfSkill(string id)
+        {
+            int n = ParseJx(id); if (n < 0) return null;
+            foreach (var d in Jx2Books.BOOKS) if (Array.IndexOf(d.Skills, n) >= 0) return d;
+            return null;
+        }
+
+        /// <summary>Phần phòng thủ cộng thêm khi máu thấp: mỗi buff có LowHp mà sinh lực đang dưới ngưỡng thì cộng LowDefP (ngoại) hoặc LowMdefP (nội)</summary>
+        static double LowHpDef(Actor a, string t)
+        {
+            double k = 0, hp = a.St.HpMax > 0 ? a.Hp / a.St.HpMax : 1;
+            for (int i = 0; i < a.Buffs.Count; i++)
+            {
+                var b = a.Buffs[i]; if (!(b.LowHp > 0) || hp >= b.LowHp.Value) continue;
+                k += (t == "noi" ? b.LowMdefP : b.LowDefP) ?? 0;
+            }
+            return k;
+        }
+
+        /// <summary>
+        /// Người chơi bị quái foe đánh trúng: mỗi buff có hiệu ứng khi bị đánh gieo bằng attrRng (chỉ gieo khi có): kẻ đánh bị ngủ (choáng),
+        /// bị chậm và giảm công, phòng; người chơi hồi sinh lực; buff được kéo dài. Boss miễn ngủ, làm chậm còn 40% như hiệu ứng khác
+        /// </summary>
+        void BuffHurt(Actor foe, string t)
+        {
+            var p = Player; bool bossy = foe.Def?.Boss == true;
+            for (int i = 0; i < p.Buffs.Count; i++)
+            {
+                var b = p.Buffs[i]; if (foe.Hp <= 0 || p.Hp <= 0) return;
+                if (b.HurtStun > 0 && !bossy && attrRng.Chance(Math.Min(1, b.HurtStun.Value)))
+                {
+                    double d = b.HurtStunDur ?? 2;
+                    AddBuff(foe, new Buff { Id = "hurt:" + b.Id + ":ngu", Name = "Ngủ say", T = d, Dur = d, Stun = true, Src = p.Id, Good = false });
+                }
+                if (b.HurtSlow > 0 || b.HurtDown > 0)
+                {
+                    double d = b.HurtDur ?? 3, sl = b.HurtSlow ?? 0, dn = b.HurtDown ?? 0;
+                    AddBuff(foe, new Buff { Id = "hurt:" + b.Id + ":cham", Name = "Chậm, suy yếu", T = d, Dur = d, Slow = bossy ? sl * 0.4 : sl, AtkP = -dn, DefP = -dn, Src = p.Id, Good = false });
+                }
+                if (b.HurtHeal > 0 && attrRng.Chance(b.HurtHeal.Value)) HealPlayer(p.St.HpMax * Skills.HURT_HEAL);
+                if (b.HurtExtend > 0 && b.Dur < Skills.HURT_EXTEND && attrRng.Chance(b.HurtExtend.Value))
+                {
+                    double used = b.Dur - (b.T ?? 0); b.Dur = Skills.HURT_EXTEND; b.T = Math.Max(0, Skills.HURT_EXTEND - used);
+                }
+            }
+        }
+
         /* ---------------- Tu vi ---------------- */
 
         /// <summary>Tu vi tối đa theo cấp nhân vật</summary>

@@ -315,10 +315,12 @@ namespace LacKiem.Sim
             foreach (var kv in sd.Req) { bool ok = C.Skills[kv.Key] >= kv.Value; any |= ok; all &= ok; }
             return sd.ReqAny ? any : all;
         }
-        /// <summary>Vì sao chưa học hoặc lên cấp được chiêu kiểu mới: null là được; 'max' | 'branch' | 'lvl' | 'req' | 'fame' | 'xp' | 'money'</summary>
+        /// <summary>Vì sao chưa học hoặc lên cấp được chiêu kiểu mới: null là được; 'book' | 'max' | 'branch' | 'lvl' | 'req' | 'fame' | 'xp' | 'money'</summary>
         public string LearnWhy(string id)
         {
             var c = C; var sd = Skills.SKILL[id]; double lv = c.Skills[id];
+            // Chiêu mật tịch: có theo số thành của cuốn đang mang, không học ở sư phụ (Game.SyncBookSkills)
+            if (sd.Book) return "book";
             if (lv >= Skills.MaxLv(sd)) return "max";
             if (sd.Sect != c.Sect || sd.Branch != c.Branch) return "branch";
             if (c.Lvl < Skills.NeedLvl(sd, lv + 1)) return "lvl";

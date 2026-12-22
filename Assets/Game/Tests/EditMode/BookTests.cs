@@ -196,6 +196,96 @@ namespace LacKiem.Tests
             g.BookOff(); Assert.AreEqual(cd0, g.SkillAt("jx133").Cd, 1e-9);
         }
 
+        /// <summary>Game ngoài chế độ thử võ công, đã vào nhánh, cấp 60</summary>
+        static Game Real(string sect, string branch)
+        {
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Sect = sect; c.Branch = branch; c.Lvl = 60;
+            var g = new Game(c, 5); g.Events.Clear(); return g;
+        }
+
+        [Test]
+        public void ChieuMatTichTheoThanh()
+        {
+            var vh = Skills.SKILL["jx409"]; Assert.IsNotNull(vh, "Vô Hình Kiếm sinh từ JX2"); Assert.IsTrue(vh.Book); Assert.AreEqual("daogia", vh.Branch);
+            Assert.AreEqual(17, Game.BookOfSkill("jx409").Id);
+            var g = Real("vodang", "daogia"); var c = g.C;
+            Assert.AreEqual("book", g.LearnWhy("jx409"), "chiêu mật tịch không học ở sư phụ");
+            var b = g.GainBook(17); g.BookEquip(b.Id);
+            Assert.AreEqual(0, c.Skills["jx409"], "chưa lĩnh hội thành nào thì chưa có chiêu");
+            b.Thanh = 3; g.Refresh(); Assert.AreEqual(3, c.Skills["jx409"]);
+            b.Thanh = 15; g.Refresh(); Assert.AreEqual(Skills.MaxLv(vh), c.Skills["jx409"], "kẹp ở cấp tối đa của chiêu");
+            g.BookOff(); Assert.AreEqual(0, c.Skills["jx409"], "cất sách là mất chiêu");
+            // Lên cấp lớn mà lĩnh hội thêm thành thì chiêu lên theo
+            g.BookEquip(b.Id); b.Thanh = 0; g.Refresh(); b.Lvl = 9; b.Pts = 0; b.Q = 9; c.TuVi = 5000; c.SamDai = Jx2Books.SAM_SEC;
+            Assert.IsTrue(g.Meditate(true), g.MeditateWhy());
+            for (int i = 0; i < 1001 * 47 / 18.0 / DT && b.Lvl < 10; i++) { g.Tick(DT); g.Events.Clear(); }
+            Assert.AreEqual(10, b.Lvl); Assert.AreEqual(1, b.Thanh, "phẩm chất 9 thì cấp lớn chắc lên thành"); Assert.AreEqual(1, c.Skills["jx409"]);
+        }
+
+        [Test]
+        public void BayMatTichDuongMonDatXa5O()
+        {
+            var tl = Skills.SKILL["jx404"]; Assert.IsTrue(tl.Trap && tl.Book); Assert.AreEqual(Skills.TRAP_BOOK, Skills.TrapReach(tl));
+            var g = Real("duongmon", "jx6"); var c = g.C; var p = g.Player;
+            var b = g.GainBook(7); b.Thanh = 1; g.BookEquip(b.Id); Assert.AreEqual(1, c.Skills["jx404"]);
+            // Điểm trống cách 4 ô: đặt ngay, không chạy
+            double x = 0, y = 0; bool ok = false;
+            for (int k = 0; k < 16 && !ok; k++) { double a = k * Math.PI / 8; x = p.X + Math.Cos(a) * 4; y = p.Y + Math.Sin(a) * 4; ok = !PathFind.Blocked(g.Map, x, y); }
+            Assert.IsTrue(ok);
+            double px = p.X, py = p.Y;
+            Assert.AreEqual("ok", g.CastAt("jx404", x, y)); Assert.IsNull(g.TrapGoing, "trong 5 ô thì không phải chạy");
+            for (int i = 0; i < 60 && g.TrapsOf("jx404") == 0; i++) { g.Tick(DT); g.Events.Clear(); }
+            var z = g.Zones.Find(q => q.Trap && q.Skill.Id == "jx404"); Assert.IsNotNull(z);
+            Assert.Less(Math.Sqrt((z.X - x) * (z.X - x) + (z.Y - y) * (z.Y - y)), 1e-6); Assert.AreEqual(px, p.X, 1e-9); Assert.AreEqual(py, p.Y, 1e-9);
+        }
+
+        /// <summary>Mang cuốn n đủ 10 thành rồi tung chiêu mật tịch id (đứng yên, đủ nội lực)</summary>
+        static Game BookCast(string sect, string branch, double n, string id)
+        {
+            var g = Real(sect, branch); var b = g.GainBook(n); b.Thanh = 10; g.BookEquip(b.Id);
+            Assert.AreEqual(10, g.C.Skills[id], id); g.Player.Mp = g.Player.St.MpMax;
+            Assert.AreEqual("ok", g.Cast(id), id);
+            for (int i = 0; i < 60 && !g.Player.Buffs.Exists(x => x.Id == id); i++) { g.Tick(DT); g.Events.Clear(); }
+            Assert.IsTrue(g.Player.Buffs.Exists(x => x.Id == id), id + " phải gắn tăng sức");
+            return g;
+        }
+        /// <summary>Thử võ công (có hình nhân gỗ), chiêu mật tịch id đặt cấp 10 bằng tay rồi tung</summary>
+        static Game TestCast(string sect, string branch, string id)
+        {
+            var g = Test(sect, branch); g.C.Skills[id] = 10; g.Refresh();
+            Assert.AreEqual("ok", g.Cast(id), id);
+            for (int i = 0; i < 60 && !g.Player.Buffs.Exists(x => x.Id == id); i++) { g.Tick(DT); g.Events.Clear(); }
+            Assert.IsTrue(g.Player.Buffs.Exists(x => x.Id == id), id);
+            return g;
+        }
+        static void MobHits(Game g, Actor m) =>
+            typeof(Game).GetMethod("Hit", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(g, new object[] { m, g.Player, 0.01, null });
+
+        [Test]
+        public void BonChieuMatTichQuyDoiTheoDuyet()
+        {
+            // Hồi Phong Liệt Diệm: tốc ra đòn +20%, 14 giây ở cấp 10
+            var g = BookCast("minhgiao", "jx25", 182, "jx1202"); var bf = g.Player.Buffs.Find(x => x.Id == "jx1202");
+            Assert.AreEqual(0.2, bf.Haste.Value, 1e-9); Assert.AreEqual(14, bf.Dur, 1e-9);
+            // Phụ Kỳ Lệnh: cờ 3 phút, máu dưới 25% thì phòng thủ ngoại +50%, nội +35%
+            g = BookCast("minhgiao", "jx26", 184, "jx1203"); bf = g.Player.Buffs.Find(x => x.Id == "jx1203");
+            Assert.AreEqual(180, bf.Dur, 1e-9); Assert.AreEqual(0.25, bf.LowHp.Value, 1e-9);
+            var low = typeof(Game).GetMethod("LowHpDef", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            var p = g.Player; Assert.AreEqual(0.0, (double)low.Invoke(null, new object[] { p, "ngoai" }), 1e-9, "máu đầy thì chưa tăng");
+            p.Hp = p.St.HpMax * 0.2;
+            Assert.AreEqual(0.5, (double)low.Invoke(null, new object[] { p, "ngoai" }), 1e-9); Assert.AreEqual(0.35, (double)low.Invoke(null, new object[] { p, "noi" }), 1e-9);
+            // Túy Mộng Ngâm: cấp 10 ai đánh trúng cũng ngủ 2 giây (Thử võ công có hình nhân gỗ để đánh thử)
+            g = TestCast("thuyyen", "jx29", "jx1194");
+            var m = g.Mobs.Find(x => x.Hp > 0 && x.Def?.Boss != true); Assert.IsNotNull(m);
+            MobHits(g, m); var ng = m.Buffs.Find(x => x.Id.StartsWith("hurt:jx1194")); Assert.IsNotNull(ng, "kẻ đánh phải ngủ");
+            Assert.IsTrue(ng.Stun == true); Assert.AreEqual(2, ng.Dur, 1e-9);
+            // Phồn Hoa Mậu: kẻ đánh trúng chậm 30%, giảm công, phòng 10% trong 3 giây
+            g = TestCast("thuyyen", "jx30", "jx1253");
+            m = g.Mobs.Find(x => x.Hp > 0 && x.Def?.Boss != true); MobHits(g, m);
+            var ch = m.Buffs.Find(x => x.Id.StartsWith("hurt:jx1253")); Assert.IsNotNull(ch);
+            Assert.AreEqual(0.3, ch.Slow.Value, 1e-9); Assert.AreEqual(-0.1, ch.AtkP.Value, 1e-9); Assert.AreEqual(-0.1, ch.DefP.Value, 1e-9); Assert.AreEqual(3, ch.Dur, 1e-9);
+        }
+
         [Test]
         public void SaveBan20VaDoiDoCu()
         {

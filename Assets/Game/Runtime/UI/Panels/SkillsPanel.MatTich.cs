@@ -71,7 +71,15 @@ namespace LacKiem.Runtime.UI
                     r.Add(Lbl(Jx2Books.LINE[i], 13, "#d8cfbe")); r.Add(Lbl(F(b.S[i]) + "%", 14, b.S[i] >= 60 ? "#ffe15a" : "#f6ead0", true));
                     lines.Add(r);
                 }
-                if (d.SkillName != null) box.Add(UiB.Note("Chiêu mật tịch: " + d.SkillName + ", học theo số thành ở bản sau.", 12));
+                if (d.SkillName != null)
+                {
+                    // Chiêu mật tịch có khi cuốn đã lĩnh hội từ 1 thành, cấp chiêu bằng số thành (đợt MT3); bậc trên sơ cấp chưa sinh chiêu
+                    var sk = d.Skills.Length > 0 ? Skills.SKILL["jx" + d.Skills[0]] : null;
+                    string t = sk == null ? $"Chiêu mật tịch: {d.SkillName}, cuốn bậc này chưa có chiêu trong bản này."
+                        : b.Thanh >= 1 ? $"Chiêu mật tịch: {d.SkillName} cấp {Fmt.Num(Math.Min(Skills.MaxLv(sk), b.Thanh))}, xem ở tab Võ công."
+                        : $"Chiêu mật tịch: {d.SkillName}, có khi lĩnh hội được 1 thành (gieo ở các cấp 10, 20, …).";
+                    box.Add(UiB.Note(t, 12, sk != null && b.Thanh >= 1 ? UiB.Good : UiB.Dim));
+                }
                 var off = Btn("Cất sách", () => { g.BookOff(); Host.Refresh(); }, "#3a2a1a", 13); off.style.marginTop = 8; off.style.alignSelf = Align.FlexStart; box.Add(off);
             }
 
