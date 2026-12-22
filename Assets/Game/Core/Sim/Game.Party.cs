@@ -58,6 +58,8 @@ namespace LacKiem.Sim
         public double BotLvl(BotDef b) => Bots.LvlAt(b, C.Stat.Time);
         /// <summary>BotDef của một đồng đội</summary>
         public BotDef AllyDef(Actor a) => ally.TryGetValue(a.Id, out var s) ? s.Def : null;
+        /// <summary>Giây còn lại tới lúc đồng đội đang gục đứng dậy (khung tổ đội hiện)</summary>
+        public double AllyDownLeft(Actor a) => ally.TryGetValue(a.Id, out var s) && a.Hp <= 0 ? Math.Max(0, s.Down) : 0;
         /// <summary>Nhân vật (phái, giới tính, đồ) của một đồng đội, cho renderer dựng model như người chơi</summary>
         public Char AllyChar(Actor a) => ally.TryGetValue(a.Id, out var s) ? s.C : null;
         /// <summary>Số lần ra đòn và id chiêu vừa ra của đồng đội (renderer so số lần để phát động tác đánh, tung chiêu)</summary>
@@ -248,10 +250,10 @@ namespace LacKiem.Sim
         Actor AllyTarget(Actor a)
         {
             var p = Player; Actor best = null; double bd = double.MaxValue;
-            if (Order != null) { var t = MobAlive(Order.Target); if (t != null && Dist(t.X, t.Y, p.X, p.Y) < Bots.ASSIST_R) return t; }
+            if (Order != null) { var t = MobAlive(Order.Target); if (t != null && !IsProp(t) && Dist(t.X, t.Y, p.X, p.Y) < Bots.ASSIST_R) return t; }
             foreach (var m in Mobs)
             {
-                if (m.Hp <= 0 || m.Returning == true || !Tr(m.Target)) continue;
+                if (m.Hp <= 0 || m.Returning == true || !Tr(m.Target) || IsProp(m)) continue;
                 bool ours = m.Target == p.Id; if (!ours) foreach (var o in Allies) if (o.Id == m.Target) { ours = true; break; }
                 if (!ours) continue;
                 double home = PartyMode == "hold" ? Dist(m.X, m.Y, a.X, a.Y) : Dist(m.X, m.Y, p.X, p.Y); if (home > Bots.ASSIST_R) continue;

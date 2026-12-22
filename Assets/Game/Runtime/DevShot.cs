@@ -217,8 +217,11 @@ namespace LacKiem.Runtime
                 // Qua nhanh các ải trước: đủ số quái gọi trùm, hạ trùm, sang ải kế
                 for (var dg = g.Dungeon; dg != null && dg.Stage < hudTkStage;)
                 {
-                    if (dg.Stage == 1) { dg.GiaDinh = LacKiem.Data.TangKiem.ST1_KILLS - 1; var gd = g.Mobs.Find(m => m.Hp > 0 && m.Def.Id == "tk_giadinh"); if (gd != null) gd.Hp = 0; }
+                    LacKiem.Core.Actor Alive(string id) => g.Mobs.Find(m => m.Hp > 0 && m.Def.Id == id);
+                    if (dg.Stage == 1) { dg.GiaDinh = LacKiem.Data.TangKiem.ST1_KILLS - 1; var gd = Alive("tk_giadinh"); if (gd != null) gd.Hp = 0; }
                     else if (dg.Stage == 2) g.DungeonChoose("fight");
+                    else if (dg.Stage == 3) { dg.GiaDinh = 1; var gd = Alive("tk_giadinh"); if (gd != null) gd.Hp = 0; g.Tick(0.05); dg.LaoBoc = LacKiem.Data.TangKiem.LAOBOC_N - 1; var lb = Alive("tk_laoboc"); if (lb != null) lb.Hp = 0; }
+                    else if (dg.Stage == 4) for (int ci = 0; ci < dg.CenserIds.Length; ci++) if (dg.CenserColor[ci] == 0) { var cm = g.Mobs.Find(m => m.Id == dg.CenserIds[ci]); if (cm != null) cm.Hp = 0; g.Tick(0.05); }
                     g.Tick(0.05); var bm = g.Mobs.Find(m => m.Id == dg.BossId); if (bm != null) bm.Hp = 0; g.Tick(0.05);
                     if (!g.NextStage()) break;
                     for (int i = 0; i < 30; i++) yield return null;

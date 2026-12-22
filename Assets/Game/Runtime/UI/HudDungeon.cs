@@ -1,4 +1,5 @@
 using LacKiem.Data;
+using LacKiem.Core;
 using LacKiem.Sim;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -25,15 +26,36 @@ namespace LacKiem.Runtime
                 dunBox.style.translate = new Translate(Length.Percent(-50), 0); dunBox.style.display = DisplayStyle.None; dunBox.pickingMode = PickingMode.Position;
                 hud.Add(dunBox);
             }
-            var d = g?.Dungeon; string key = null;
+            var d = g?.Dungeon; string key = null; int near = -1; string kind = null;
             if (d != null && d.Ask == "noiquan") key = "ask";
             else if (d != null && d.Done) key = "done" + d.Stage + ":" + (int)d.Left;
+            else if (d != null && d.Stage == 5 && (near = g.TkNear(out kind)) >= 0) key = $"s5:{kind}:{near}:{d.Placed}:{d.Rule}:{d.PullOrder.Count}";
             if (key == dunKey) return; dunKey = key;
             dunBox.style.display = key == null ? DisplayStyle.None : DisplayStyle.Flex;
             if (key == null) return;
             dunBox.Clear();
             var row = new VisualElement(); row.style.flexDirection = FlexDirection.Row; row.style.flexWrap = Wrap.Wrap; row.style.justifyContent = Justify.Center; row.style.marginTop = 8;
-            if (d.Ask == "noiquan")
+            if (kind != null)
+            {
+                // Ải 5: đứng sát kiếm thì rút, sát kiếm đài thì cắm thanh kế tiếp
+                if (kind == "sword")
+                {
+                    int el = d.SwordElem[near]; var who = g.TkPuller(near);
+                    dunBox.Add(Lbl($"{TangKiem.ELEM_NAME[el]} kiếm", 18, "#ffe6a8", true));
+                    var t = Lbl($"Cần {Attrs.ATTRS[TangKiem.PULL_ATTR[el]].Name} {Fmt.Num(TangKiem.PullNeed(d.Lvl))} để rút. " + (who != null ? $"{who.Name} đủ sức rút." : "Không ai trong đội đủ: cưỡng rút thì Bảo vệ ngũ hành nổi giận, máu gấp đôi."), 14, "#efe6d4");
+                    t.style.whiteSpace = WhiteSpace.Normal; t.style.marginTop = 6; dunBox.Add(t);
+                    int i = near; row.Add(UiArt.Gold(who != null ? $"Rút {TangKiem.ELEM_NAME[el]} kiếm" : "Cưỡng rút kiếm", () => g.TkPull(i), 32, 14));
+                }
+                else
+                {
+                    int sw = g.TkNextSword(), j = near;
+                    dunBox.Add(Lbl($"Kiếm đài {TangKiem.ELEM_NAME[j]}", 18, "#ffe6a8", true));
+                    var t = Lbl($"Thanh kế tiếp: {TangKiem.ELEM_NAME[sw]} kiếm (thứ {d.Placed + 1}/5, theo thứ tự đã rút). " + (d.Rule >= 0 ? TangKiem.RULE_WORD[d.Rule] : "Lần cắm đúng đầu tiên sẽ chốt một trong năm quy luật ngũ hành: Tương Thế, Tương Sinh, Tương Tử, Tương Trì, Tương Phá."), 14, "#efe6d4");
+                    t.style.whiteSpace = WhiteSpace.Normal; t.style.marginTop = 6; dunBox.Add(t);
+                    row.Add(UiArt.Gold($"Cắm {TangKiem.ELEM_NAME[sw]} kiếm vào đài", () => g.TkPlace(j), 32, 14));
+                }
+            }
+            else if (d.Ask == "noiquan")
             {
                 dunBox.Add(Lbl("Tổng quản nội viện", 18, "#ffe6a8", true));
                 var say = Lbl(TangKiem.NOIQUAN_SAY, 14, "#efe6d4"); say.style.whiteSpace = WhiteSpace.Normal; say.style.marginTop = 6; dunBox.Add(say);

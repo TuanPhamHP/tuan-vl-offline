@@ -332,7 +332,7 @@ namespace LacKiem.Runtime
             if (bannerT > 0 && (bannerT -= dt) <= 0) bannerBox.style.display = DisplayStyle.None;
             if (toastT > 0 && (toastT -= dt) <= 0) toast.style.display = DisplayStyle.None;
             Overlay(g, dt, al);
-            ChatFrame(g); DungeonFrame(g);
+            ChatFrame(g); DungeonFrame(g); PartyFrame(g);
             CastFrame(g, dt, al);
             FrameFast(g, dt);
             hudT += dt; if (hudT < 0.1f) return; hudT = 0;
@@ -450,6 +450,15 @@ namespace LacKiem.Runtime
                 else if (dun.BossUp) { var bm = g.Mobs.Find(m => m.Id == dun.BossId); dt = bm == null ? "Hạ trùm của ải" : $"Hạ {bm.Def.Name}: còn {Fmt.Num(Math.Ceiling(bm.Hp / bm.St.HpMax * 100))}% máu · {left}"; }
                 else if (dun.Stage == 2) dt = dun.Ask != null ? "Trả lời Tổng quản nội viện" : $"Hạ Giáo đầu tìm Du Long kiếm: đã hạ {Fmt.Num(dun.GiaoDau)} · còn {left}";
                 else if (dun.Stage == 3) dt = $"Hạ Lão bộc: {Fmt.Num(dun.LaoBoc)}/{Fmt.Num(TangKiem.LAOBOC_N)} (cứ {TangKiem.LAOBOC_PER} Gia đinh gọi một)" + (dun.Flower > 0 ? $" · giẫm hoa {Fmt.Num(dun.Flower)}/{TangKiem.FLOWER_RAGE}" : "") + $" · còn {left}";
+                else if (dun.Stage == 4 && dun.ColorT != null)
+                {
+                    var sb4 = new StringBuilder("Phá lư hương:");
+                    for (int ci = 0; ci < 3; ci++) sb4.Append($" {TangKiem.CENSER[ci]} {g.CenserLeft(ci)}/3" + (dun.ColorT[ci] > 0 ? $" ({(int)dun.ColorT[ci]}s)" : "") + (ci < 2 ? " ·" : ""));
+                    dt = sb4 + $" · còn {left}";
+                }
+                else if (dun.Stage == 5 && dun.SwordIds != null)
+                    dt = (dun.PullOrder.Count < 5 && dun.Guards == 0 ? $"Rút kiếm: {dun.PullOrder.Count}/5" : dun.Guards > 0 ? $"Hạ Bảo vệ ngũ hành: còn {dun.Guards}" + (dun.PullOrder.Count < 5 ? $" · đã rút {dun.PullOrder.Count}/5" : "")
+                        : $"Cắm kiếm: {dun.Placed}/5 · thanh kế tiếp {TangKiem.ELEM_NAME[g.TkNextSword() < 0 ? 0 : g.TkNextSword()]} kiếm") + $" · còn {left}";
                 else dt = $"Hạ Gia đinh: {Fmt.Num(Math.Min(dun.GiaDinh, TangKiem.ST1_KILLS))}/{Fmt.Num(TangKiem.ST1_KILLS)} · còn {left}";
                 rows.Add(($"{TangKiem.TierName(dun.Lvl)} · {TangKiem.STAGE_NAME[dun.Stage]}", dt, dun.Done, null));
             }
@@ -616,6 +625,7 @@ namespace LacKiem.Runtime
                                 var why = g.TangKiemWhy(t);
                                 if (why != null) { Toast(why); return; }
                                 CloseNpc(); g.EnterTangKiem(t);
+                        if (g.CanClaimSeven) body.Add(UiArt.Gold("Nhận thưởng vượt ải 7 lượt", () => g.ClaimSeven(), 30, 13));
                             }, 32, 14);
                             tb.SetEnabled(c.Lvl >= t); tiers.Add(tb);
                         }

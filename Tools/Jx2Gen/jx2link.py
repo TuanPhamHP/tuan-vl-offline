@@ -633,11 +633,17 @@ TK_SERVER = '/home/tuanpham/personal/jx2offline_tuan/extract/server/settings'
 TK_SUGIA = [(300, 1776, 3703), (200, 1229, 2762), (100, 1510, 3106), (350, 1395, 2851), (150, 1745, 3119)]
 TK_STAGE_MAP = {1: 901, 2: 902, 3: 903, 4: 904, 5: 905, 8: 908, 9: 909}
 # Tên quái trong bảng sinh (mã TCVN3 của client VNG) → id loại quái của game (Core/Data/TangKiem.cs)
-TK_KIND = {'Chã canh': 'tk_cho', 'Gia \xaeinh': 'tk_giadinh', 'Gi\xb8o \xaeÇu': 'tk_giaodau'}
+TK_KIND = {'Chã canh': 'tk_cho', 'Gia \xaeinh': 'tk_giadinh', 'Gi\xb8o \xaeÇu': 'tk_giaodau', '§Ö tö cao cÊp': 'tk_detu',
+           'R\xad¬ng th\xadêng': 'tk_ruong'}
 # Chỗ boss mỗi ải (TKH, TKS); ải 2 Tổng quản nội viện đứng sẵn ở đó để nói chuyện trước khi đánh
-TK_BOSS = {1: (1587, 3238), 2: (1657, 3133), 3: (1629, 3147)}
+TK_BOSS = {1: (1587, 3238), 2: (1657, 3133), 3: (1629, 3147), 4: (1869, 2895), 5: (1602, 3193)}
 # Ải 3: 8 chỗ Lão bộc xuất hiện (ACT3_ODDER_POS của TKS); điểm sinh Lão bộc trong bảng sinh không dùng (script tự gọi theo số Gia đinh)
-TK_POS = {3: [(1587, 3134), (1609, 3111), (1631, 3088), (1660, 3092), (1684, 3113), (1681, 3132), (1664, 3153), (1644, 3174)]}
+TK_POS = {3: [(1587, 3134), (1609, 3111), (1631, 3088), (1660, 3092), (1684, 3113), (1681, 3132), (1664, 3153), (1644, 3174)],
+          # Ải 4: 9 lư hương trên 9 ô Cửu Cung (ACT4_SWITCH_POS)
+          4: [(1796, 2912), (1810, 2955), (1856, 2977), (1761, 2949), (1770, 2999), (1818, 3009), (1714, 2998), (1741, 3032), (1772, 3064)],
+          # Ải 5: 5 chỗ cắm kiếm lúc đầu (ACT5_SWORD_PICKPOS) rồi 5 kiếm đài theo thứ tự Kim, Mộc, Thủy, Hỏa, Thổ (ACT5_SWORD_DROPPOS)
+          5: [(1710, 3317), (1673, 3343), (1678, 3407), (1718, 3420), (1728, 3363),
+              (1632, 3193), (1610, 3164), (1583, 3170), (1574, 3203), (1600, 3225)]}
 
 
 def tangkiem(maps, npcs):
@@ -647,7 +653,8 @@ def tangkiem(maps, npcs):
     if path is None:
         print('  Tàng Kiếm: không thấy cangjian_spawner.txt, bỏ qua'); return
     rows = [l.split('\t') for l in open(path, 'rb').read().decode('latin-1').splitlines()[1:] if l.strip()]
-    rows = [r for r in rows if len(r) >= 12 and r[2].isdigit()]
+    # Dòng quái đặt sẵn (SortID từ 10000) chỉ có 7 cột, không có chu kỳ sinh, số lần
+    rows = [r for r in rows if len(r) >= 6 and r[2].isdigit()]
     # Sứ giả ở thành: model mẫu Vương An Thạch (Jx2Npcs.TK_SUGIA do gen_npcs.py sinh)
     npc_cs = open(os.path.join(CORE, 'Jx2Npcs.cs'), encoding='utf8').read()
     mm = re.search(r'TK_SUGIA = "([^"]+)"', npc_cs); model = mm.group(1) if mm else None
@@ -688,7 +695,7 @@ def tangkiem(maps, npcs):
             if p is None: continue
             placed = int(r[0]) >= 10000
             out.append('new TkSpawn { Kind = "%s", X = %.1f, Y = %.1f, Placed = %s, Period = %s, Max = %s }' % (
-                kind, p[0], p[1], 'true' if placed else 'false', r[8] or '0', r[11] or '0'))
+                kind, p[0], p[1], 'true' if placed else 'false', (r[8] if len(r) > 8 else '') or '0', (r[11] if len(r) > 11 else '') or '0'))
         spawns[st] = out
         if st in TK_POS:
             pos[st] = [p for p in (free_spot(m, W.cell_sim(geo, m.d['rect'], X, Y), set()) for X, Y in TK_POS[st]) if p]

@@ -46,6 +46,33 @@ namespace LacKiem.Data
         /// <summary>Look.Model của TK_TIEUTHU (大小姐50): thú nuôi, NPC, quái riêng của phó bản</summary>
         public const string TK_TIEUTHU = "jx2:enemy_076_076_076e:70";
 
+        /// <summary>Look.Model của TK_DETU (高级山庄弟子50): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string TK_DETU = "jx2:enemy_039_039_039b:60";
+
+        /// <summary>Look.Model của TK_TRANGCHU (大庄主50): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string TK_TRANGCHU = "jx2:enemy_087_087_087b:70";
+
+        /// <summary>Look.Model của TK_TRUONGLAO (藏剑阁总管50): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string TK_TRUONGLAO = "jx2:enemy_140_140_140b:75";
+
+        /// <summary>Look.Model của TK_KIM (金剑50): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string TK_KIM = "jx2:enemy_040_040_040b:60";
+
+        /// <summary>Look.Model của TK_MOC (木剑50): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string TK_MOC = "jx2:enemy_040_040_040b:60";
+
+        /// <summary>Look.Model của TK_THUY (水剑50): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string TK_THUY = "jx2:enemy_040_040_040b:60";
+
+        /// <summary>Look.Model của TK_HOA (火剑50): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string TK_HOA = "jx2:enemy_040_040_040b:60";
+
+        /// <summary>Look.Model của TK_THO (土剑50): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string TK_THO = "jx2:enemy_040_040_040b:60";
+
+        /// <summary>Look.Model của TK_RUONG (战场宝箱): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string TK_RUONG = "jx2:enemy_113_113_113a:70";
+
         /// <summary>MobDef của mọi quái có trong NpcSort của các map gốc (World.MOBS nối thêm). Id "jxm_&lt;dòng mẫu server&gt;"</summary>
         public static readonly List<MobDef> MOBS = new List<MobDef>
         {

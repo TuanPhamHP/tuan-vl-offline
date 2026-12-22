@@ -356,7 +356,11 @@ def look_cs(l, fem=None):
 # Sứ giả Tàng Kiếm (mẫu Vương An Thạch) và quái, boss của Tàng Kiếm Sơn Trang (bản cấp 50). Đưa vào gói của map đầu (Tuyền Châu, 100)
 PETS = {'PET_LINHDIEU': '七彩貂', 'TK_SUGIA': '王安石', 'TK_CHO': '看门狗50', 'TK_GIADINH': '护院家丁50', 'TK_TONGQUAN': '藏剑山庄外院总管50',
         # Tàng Kiếm ải 2 (Giáo đầu, Tổng quản nội viện) và ải 3 (Lão bộc là 老女仆, Đại tiểu thư)
-        'TK_GIAODAU': '山庄教头50', 'TK_NOIQUAN': '山庄内院总管50', 'TK_LAOBOC': '老女仆50', 'TK_TIEUTHU': '大小姐50'}
+        'TK_GIAODAU': '山庄教头50', 'TK_NOIQUAN': '山庄内院总管50', 'TK_LAOBOC': '老女仆50', 'TK_TIEUTHU': '大小姐50',
+        # Ải 4 (Đệ tử, Đại trang chủ), ải 5 (Trưởng lão Tàng Kiếm Các, kiếm đài, năm Bảo vệ ngũ hành), bảo rương các ải
+        # (剑台 kiếm đài là lưới tĩnh không xương, bộ nhập NPC chưa nhận nên không lấy)
+        'TK_DETU': '高级山庄弟子50', 'TK_TRANGCHU': '大庄主50', 'TK_TRUONGLAO': '藏剑阁总管50',
+        'TK_KIM': '金剑50', 'TK_MOC': '木剑50', 'TK_THUY': '水剑50', 'TK_HOA': '火剑50', 'TK_THO': '土剑50', 'TK_RUONG': '战场宝箱'}
 PET_LOOK = {}
 for const, dn in PETS.items():
     m, _ = look_model(dn)

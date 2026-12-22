@@ -167,7 +167,97 @@ namespace LacKiem.Tests
             Assert.IsTrue(logs.Exists(t => t.Contains("Đại tiểu thư phẫn nộ")), "giẫm hoa 3 lần thì Đại tiểu thư phẫn nộ (máu, công cộng thêm gốc × căn 3)");
             Assert.IsFalse(g.Mobs.Exists(m => m.Hp > 0 && m.Def.Id == "tk_giadinh"), "boss ra thì dọn Gia đinh");
             boss.Hp = 0; g.Tick(DT); g.Events.Clear();
-            Assert.IsTrue(d.Done); Assert.IsFalse(g.CanNextStage, "ải 4 chưa mở");
+            Assert.IsTrue(d.Done); Assert.IsTrue(g.CanNextStage, "còn ải 4");
+        }
+
+        /// <summary>Qua nhanh ải đang đứng (đủ điều kiện gọi trùm, hạ trùm) rồi sang ải kế, tới khi đứng ở ải st</summary>
+        static void ToStage(Game g, DungeonState d, int st)
+        {
+            while (d.Stage < st)
+            {
+                Actor Alive(string id) => g.Mobs.Find(m => m.Hp > 0 && m.Def.Id == id);
+                if (d.Stage == 1) { d.GiaDinh = TangKiem.ST1_KILLS - 1; Alive("tk_giadinh").Hp = 0; }
+                else if (d.Stage == 2) g.DungeonChoose("fight");
+                else if (d.Stage == 3) { d.GiaDinh = 1; Alive("tk_giadinh").Hp = 0; g.Tick(DT); d.LaoBoc = TangKiem.LAOBOC_N - 1; Alive("tk_laoboc").Hp = 0; }
+                else if (d.Stage == 4) for (int i = 0; i < d.CenserIds.Length; i++) if (d.CenserColor[i] == 0) { g.Mobs.Find(m => m.Id == d.CenserIds[i]).Hp = 0; g.Tick(DT); }
+                g.Tick(DT); Assert.IsTrue(d.BossUp, $"ải {d.Stage}: trùm phải ra");
+                g.Mobs.Find(m => m.Id == d.BossId).Hp = 0; g.Tick(DT); g.Events.Clear();
+                Assert.IsTrue(d.Done && g.NextStage(), $"qua ải {d.Stage}");
+            }
+            g.Events.Clear();
+        }
+
+        [Test]
+        public void Ai4LuHuongBaMau()
+        {
+            var g = Hero(); g.Chat("pt đi tàng kiếm"); var d = g.Dungeon; ToStage(g, d, 4);
+            Assert.AreEqual(TangKiemGen.MAP[4], g.Map.Def.Id); Assert.AreEqual(9, d.CenserIds.Length);
+            for (int c = 0; c < 3; c++) Assert.AreEqual(3, g.CenserLeft(c), "mỗi màu ba lư hương");
+            // Phá một cái màu 1: 84 giây không phá nốt thì cả màu hồi sinh
+            int i1 = System.Array.IndexOf(d.CenserColor, 1); g.Mobs.Find(m => m.Id == d.CenserIds[i1]).Hp = 0; g.Tick(DT); g.Events.Clear();
+            Assert.AreEqual(2, g.CenserLeft(1)); Assert.Greater(d.ColorT[1], 80);
+            Run(g, TangKiem.CENSER_LIMIT + 1);
+            Assert.AreEqual(3, g.CenserLeft(1), "quá giờ thì lư hương màu đó hồi sinh"); Assert.IsFalse(d.BossUp);
+            // Phá đủ ba cái màu 2: màu đó hết hẳn, Đại trang chủ ra
+            for (int i = 0; i < 9; i++) if (d.CenserColor[i] == 2) { g.Mobs.Find(m => m.Id == d.CenserIds[i]).Hp = 0; g.Tick(DT); }
+            g.Events.Clear();
+            Assert.IsTrue(d.ColorDone[2]); Assert.IsTrue(d.BossUp); Assert.AreEqual("tk_trangchu", g.Mobs.Find(m => m.Id == d.BossId).Def.Id);
+        }
+
+        [Test]
+        public void Ai5RutCamKiemNguHanh()
+        {
+            var g = Hero(); g.Chat("pt đi tàng kiếm"); var d = g.Dungeon; ToStage(g, d, 5);
+            var p = g.Player; Assert.AreEqual(5, d.SwordIds.Length);
+            CollectionAssert.AreEquivalent(new[] { 0, 1, 2, 3, 4 }, d.SwordElem, "năm thanh kiếm năm hệ");
+            Assert.IsNotNull(g.TkPullWhy(0), "đứng xa thì chưa rút được");
+            // Rút đủ năm thanh, mỗi lần một Bảo vệ ngũ hành và mười Đệ tử
+            for (int i = 0; i < 5; i++)
+            {
+                var s = g.Mobs.Find(m => m.Id == d.SwordIds[i]); p.X = s.X + 1; p.Y = s.Y;
+                Assert.IsTrue(g.IsProp(s), "kiếm là vật, đồng đội không đánh");
+                Assert.IsTrue(g.TkPull(i)); Assert.AreEqual(1, d.Guards);
+                foreach (var m in g.Mobs) if (m.Hp > 0 && m.Def.Id.StartsWith("tk_bv")) m.Hp = 0;
+                g.Tick(DT); g.Events.Clear();
+            }
+            Assert.AreEqual(5, d.PullOrder.Count); Assert.AreEqual(0, d.Guards);
+            Assert.IsTrue(d.AltarIds[0] != 0, "hạ đủ năm hộ vệ thì kiếm đài hiện ra");
+            // Cắm sai: dội lại, đài đó gọi thêm hộ vệ một lần
+            int s0 = g.TkNextSword(), wrong = -1;
+            for (int j = 0; j < 5 && wrong < 0; j++) { bool ok = false; foreach (var r in TangKiem.RULES) ok |= r[s0] == j; if (!ok) wrong = j; }
+            if (wrong >= 0)
+            {
+                var wa = g.Mobs.Find(m => m.Id == d.AltarIds[wrong]); p.X = wa.X + 1; p.Y = wa.Y;
+                Assert.IsFalse(g.TkPlace(wrong)); Assert.AreEqual(1, d.Guards, "cắm sai gọi hộ vệ");
+                foreach (var m in g.Mobs) if (m.Hp > 0 && m.Def.Id.StartsWith("tk_bv")) m.Hp = 0;
+                g.Tick(DT); g.Events.Clear();
+            }
+            // Cắm đúng theo Tương Sinh cả năm thanh: lần đầu chốt quy luật, đủ năm thì Trưởng lão ra
+            for (int k = 0; k < 5; k++)
+            {
+                int sw = g.TkNextSword(), j = TangKiem.RULES[1][sw]; var a = g.Mobs.Find(m => m.Id == d.AltarIds[j]); p.X = a.X + 1; p.Y = a.Y;
+                Assert.IsTrue(g.TkPlace(j), $"cắm {TangKiem.ELEM_NAME[sw]} kiếm vào đài {TangKiem.ELEM_NAME[j]}"); Assert.AreEqual(1, d.Rule);
+            }
+            Assert.IsTrue(d.BossUp); Assert.AreEqual("tk_truonglao", g.Mobs.Find(m => m.Id == d.BossId).Def.Id);
+            g.Mobs.Find(m => m.Id == d.BossId).Hp = 0; g.Tick(DT); g.Events.Clear();
+            Assert.IsTrue(d.Done); Assert.IsFalse(g.CanNextStage, "Tử Trúc Lâm chưa mở");
+        }
+
+        [Test]
+        public void BaoRuongVaThuongBayLuot()
+        {
+            var g = Hero(); g.Chat("pt đi tàng kiếm"); var d = g.Dungeon;
+            Assert.GreaterOrEqual(g.Mobs.FindAll(m => m.Def.Id == "tk_ruong").Count, 10, "ải có bảo rương");
+            var ch = g.Mobs.Find(m => m.Def.Id == "tk_ruong"); ch.Target = g.Player.Id; ch.Hp = 0; bool opened = false;
+            g.Tick(DT); foreach (var e in g.Events) opened |= e is LogEvent le && le.Text.Contains("đập vỡ bảo rương"); g.Events.Clear();
+            Assert.IsTrue(opened, "đập vỡ rương thì ra hiệu ứng");
+            g.Chat("ra");
+            g.C.Daily.Tk = TangKiem.DAILY_MAX; Assert.IsTrue(g.CanClaimSeven);
+            double xp0 = g.C.Xp + g.C.Lvl * 1e9, lsk0 = g.C.LsK, t0 = g.TicketCount();
+            Assert.IsTrue(g.ClaimSeven());
+            Assert.Greater(g.C.Xp + g.C.Lvl * 1e9, xp0); Assert.AreEqual(lsk0 + TangKiem.SEVEN_LSK, g.C.LsK); Assert.AreEqual(t0 + 1, g.TicketCount());
+            Assert.IsFalse(g.CanClaimSeven, "mỗi ngày nhận một lần"); Assert.IsFalse(g.ClaimSeven());
+            Assert.AreEqual(TangKiem.DAILY_MAX, g.TangKiemToday); Assert.IsNotNull(g.TangKiemWhy(), "đã hết lượt trong ngày");
         }
 
         [Test]
@@ -185,16 +275,16 @@ namespace LacKiem.Tests
         }
 
         [Test]
-        public void AutoQuaBaAi()
+        public void AutoQuaNamAi()
         {
             var g = Hero(); var bot = new LacKiem.Bot.Bot(g) { On = true };
             g.Chat("pt đi tàng kiếm"); var d = g.Dungeon; Assert.IsNotNull(d);
-            for (int i = 0; i < 60 * 60 / DT && !(d.Stage == TangKiem.LAST_STAGE && d.Done); i++)
+            for (int i = 0; i < 120 * 60 / DT && !(d.Stage == TangKiem.LAST_STAGE && d.Done); i++)
             {
                 g.Tick(DT); bot.Tick(DT); g.Events.Clear();
                 Assert.IsNotNull(g.Dungeon, $"auto không được rời phó bản giữa chừng (ải {d.Stage})");
             }
-            Assert.IsTrue(d.Stage == TangKiem.LAST_STAGE && d.Done, $"auto cùng đội qua ba ải trong 60 phút (đang ở ải {d.Stage})");
+            Assert.IsTrue(d.Stage == TangKiem.LAST_STAGE && d.Done, $"auto cùng đội qua năm ải trong 120 phút (đang ở ải {d.Stage})");
         }
 
         [Test]

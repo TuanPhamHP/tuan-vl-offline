@@ -149,6 +149,8 @@ namespace LacKiem.Bot
                     return;
                 }
                 dunWait = 0;
+                // Ải 5: đứng sát kiếm thì rút, sát kiếm đài đúng thì cắm
+                if (g.TkAuto()) return;
                 var dg = g.DungeonGoal(); if (dg != null) anchor = dg;
             }
             DoField(dt);
@@ -579,7 +581,7 @@ namespace LacKiem.Bot
         string npcTry; double npcTry0, npcTryLast;
 
         /* ---------- Ngoài bãi ---------- */
-        List<Actor> Attackers() { var g = G; var p = g.Player; return g.Mobs.FindAll(m => m.Hp > 0 && m.Target != 0 && m.Returning != true && Dist(m.X, m.Y, p.X, p.Y) < 10); }
+        List<Actor> Attackers() { var g = G; var p = g.Player; return g.Mobs.FindAll(m => m.Hp > 0 && m.Target != 0 && m.Returning != true && !g.IsProp(m) && Dist(m.X, m.Y, p.X, p.Y) < 10); }
         void DoField(double dt)
         {
             var g = G; var c = g.C; var p = g.Player; var f = Cfg; var go = Simple ? Stay() : GoalOf(); var at = Attackers();
@@ -672,7 +674,7 @@ namespace LacKiem.Bot
         bool Allowed(Actor m, Goal go)
         {
             var f = Cfg;
-            if (m.Returning == true || m.Hp <= 0) return false;
+            if (m.Returning == true || m.Hp <= 0 || G.IsProp(m)) return false;
             if (m.Def.Boss == true) return G.Dungeon != null || (go.Boss && go.Mob == m.Def.Id) || (f.Boss && BossOk(m.Def.Id, m.Lvl));
             if (m.Elite == true && !f.Elite) return false;
             // Chỉ đánh và nhặt: quái nào trong vòng quanh chỗ bật auto cũng đánh, không xét cấp (người chơi tự chọn bãi)
