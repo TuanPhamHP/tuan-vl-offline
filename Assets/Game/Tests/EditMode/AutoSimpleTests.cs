@@ -18,6 +18,14 @@ namespace LacKiem.Tests
             return c;
         }
 
+        /// <summary>Người chơi tự mặc món mạnh hơn trong túi (auto trong game không đụng tới đồ, chủ dự án chốt 22/12/2026)</summary>
+        static void EquipBest(Game g)
+        {
+            var c = g.C; double now = Chars.CharPower(c); Item best = null;
+            foreach (var it in c.Bag) { if (!Chars.CanEquip(c, it)) continue; double w = Chars.PowerWith(c, it); if (w > now) { now = w; best = it; } }
+            if (best != null) g.Equip(best);
+        }
+
         static void Run(Game g, LacKiem.Bot.Bot b, int ticks)
         {
             for (int i = 0; i < ticks; i++) { g.Tick(0.05); b.Tick(0.05); foreach (var e in g.Events) b.OnEvent(e); g.Events.Clear(); }
@@ -48,6 +56,7 @@ namespace LacKiem.Tests
             for (int i = 0; i < 20 * 60 * 30; i++)
             {
                 g.Tick(0.05); b.Tick(0.05); foreach (var e in g.Events) b.OnEvent(e); g.Events.Clear();
+                if (i % (20 * 30) == 0) EquipBest(g);
                 if (g.Map.Def.Id == "truclam" && !g.Dead) far = Math.Max(far, Math.Sqrt((g.Player.X - ax) * (g.Player.X - ax) + (g.Player.Y - ay) * (g.Player.Y - ay)));
             }
             Assert.Greater(b.Sess.Kills, 20, "nửa giờ auto ở bãi mà hạ quá ít quái (đang: " + b.Status + ")");

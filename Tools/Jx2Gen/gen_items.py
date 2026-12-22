@@ -163,6 +163,12 @@ lim = json.load(open(os.path.join(IT, 'attr_appear_limit.json'), encoding='utf-8
 L_ID, L_ONLY, L_ONLYP, L_NOT, L_NOTP, L_SRC, L_GRP = lim['columns']
 limits = {str(r.get(L_ID)): r for r in lim['rows']}
 used = set(i for x in rows for i, _ in x['fixed'])
+# Dòng thưởng của các bộ mà bảng mẫu có món (bảng bộ đồ ở dưới đọc lại các mã này)
+_sets = set(str(x['r'].get('set_id') or 0) for x in rows)
+for _r in json.load(open(os.path.join(IT, 'suit_attribute.json'), encoding='utf-8'))['rows']:
+    if str(_r.get('Số trang bị')) not in _sets: continue
+    for _k, _v in _r.items():
+        if ('Số hiệu' in _k or 'Mã số' in _k) and _v: used.add(str(_v))
 # Một dòng có tới 3 hiệu ứng (magic): hiệu ứng 1 ở cột magic, a, b; hiệu ứng 2, 3 ở cuối (miêu tả ghi /1, /2, /3 cho từng hiệu ứng)
 ATTR_COLS = ['id', 'magic', 'a', 'b', 'flag', 'trig', 'desc', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'only', 'not', 'src', 'group', 'magic2', 'a2', 'b2', 'magic3', 'a3', 'b3',
              'prob', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7']
@@ -194,6 +200,32 @@ with open(os.path.join(OUT, 'items.tsv'), 'w', encoding='utf-8') as fh:
              clean(r.get('show_type')), r.get('set_id') or 0, clean(r.get('drop_name')), clean(r.get('desc')), x['look'],
              r.get('hand') or 0 if x['slot'] == 'weapon' else 0, ','.join('%s:%d' % f for f in x['fixed'])]
         fh.write('\t'.join(str(a) for a in v) + '\n')
+# Bộ đồ (đợt 8, trang duyệt "Duyệt bộ đồ JX2"): số trang bị của mẫu → tên bộ, dòng thưởng (mã:cấp, suit_attribute) và số ô khác nhau
+# mà các mẫu của bộ chiếm (vũ khí, mão, áo, hạ y; trang sức tính tối đa 2 ô). Chỉ bộ có từ 2 ô và có dòng thưởng
+suit = json.load(open(os.path.join(IT, 'suit_attribute.json'), encoding='utf-8'))
+sname = {str(r.get('ID')): clean(r.get('Name')) for r in json.load(open(os.path.join(IT, 'suit_name.json'), encoding='utf-8'))['rows']}
+pieces = {}
+for x in rows:
+    sid = str(x['r'].get('set_id') or 0)
+    if sid == '0': continue
+    pieces.setdefault(sid, {}).setdefault(x['slot'], set()).add(x['id'])
+n_suit = 0
+with open(os.path.join(OUT, 'suits.tsv'), 'w', encoding='utf-8') as fh:
+    fh.write('# Sinh bởi Tools/Jx2Gen/gen_items.py, đừng sửa tay. Cột: set name slots lines (mã:cấp,...)\n')
+    for r in suit['rows']:
+        sid = str(r.get('Số trang bị'))
+        if sid not in pieces: continue
+        sl = pieces[sid]; total = sum(min(2, len(v)) if k == 'ring' else 1 for k, v in sl.items())
+        keys = list(r.keys()); lines = []
+        for i in range(1, 9):
+            ka = next((k for k in keys if ('thuộc tính %d' % i in k or 'số %d thuộc tính' % i in k) and ('Số hiệu' in k or 'Mã số' in k)), None)
+            kl = next((k for k in keys if ('thuộc tính %d' % i in k or '%d thuộc tính' % i in k) and ('Đẳng' in k or 'Đằng' in k)), None)
+            if ka and r.get(ka): lines.append('%s:%d' % (r.get(ka), int(r.get(kl) or 1) if kl else 1))
+        if total < 2 or not lines: continue
+        fh.write('\t'.join([sid, sname.get(sid) or clean(r.get('Tên trang bị')), str(total), ','.join(lines)]) + '\n')
+        n_suit += 1
+print('bộ đồ: %d bộ có từ 2 ô và có dòng thưởng' % n_suit)
+
 # Tủ đồ: mảnh mặc định (bộ phận số 0 của mỗi dáng, mỗi ô: khi ô trống) rồi mọi mảnh mà cột look dùng
 with open(os.path.join(OUT, 'wardrobe.tsv'), 'w', encoding='utf-8') as fh:
     fh.write('# Sinh bởi Tools/Jx2Gen/gen_items.py. part: dáng ô tên lưới texture (dòng đầu mỗi dáng, ô là mảnh mặc định);'

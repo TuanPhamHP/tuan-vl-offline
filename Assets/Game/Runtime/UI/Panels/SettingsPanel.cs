@@ -79,14 +79,10 @@ namespace LacKiem.Runtime.UI
             s.Add(Head("Đồ đạc"));
             var q = new (double, string)[Items.Q_NAME.Length];
             for (int i = 0; i < q.Length; i++) q[i] = (i, Items.Q_NAME[i]);
-            var sell = new List<(double, string)> { (-1, "Không bán") };
-            var brk = new List<(double, string)> { (-1, "Không phân giải") };
-            for (int i = 0; i < 4; i++) { sell.Add((i, Items.Q_NAME[i] + (i > 0 ? " trở xuống" : ""))); brk.Add((i, Items.Q_NAME[i] + " trở xuống")); }
             s.Add(UiB.Choice("Nhặt đồ từ phẩm", null, q, () => f.PickQ, v => f.PickQ = v));
             s.Add(UiB.Switch("Nhặt tiền, linh thạch, thuốc, tinh thiết", null, () => f.PickGold, v => f.PickGold = v));
-            s.Add(UiB.Switch("Tự mặc đồ mạnh hơn", null, () => f.AutoEquip, v => f.AutoEquip = v));
-            s.Add(UiB.Choice("Phân giải lấy tinh thiết", "Đồ để bán không bị phân giải; không bao giờ đụng tới thần binh", brk.ToArray(), () => f.BreakQ, v => f.BreakQ = v));
-            s.Add(UiB.Range("Tự cường hóa tới", null, () => f.EnhanceTo, v => f.EnhanceTo = v, 0, Items.PLUS_MAX, 1, v => v > 0 ? $"+{Fmt.Num(v)}" : "không"));
+            // Auto chỉ nhặt, không mặc, không phân giải, không cường hóa đồ (chủ dự án chốt 22/12/2026)
+            s.Add(UiB.Note("Auto chỉ nhặt đồ; mặc, phân giải, cường hóa đồ làm bằng tay ở Túi đồ và thợ rèn.", 12));
 
             s.Add(Head("Phát triển"));
             s.Add(UiB.Switch("Tự cộng tiềm năng", $"Theo tỉ lệ gợi ý của {Skills.SECTS[g.C.Sect].Name}", () => f.Attr, v => f.Attr = v));

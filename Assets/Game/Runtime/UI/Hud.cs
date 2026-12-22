@@ -35,8 +35,16 @@ namespace LacKiem.Runtime
         VisualElement root, overlay, hud;
         float hudT;
 
-        /// <summary>Đang gõ chữ trong ô nhập (chưa có ô nào ở bản demo)</summary>
-        public bool Typing => false;
+        /// <summary>Đang gõ chữ trong ô nhập (ô tìm của bảng Bản đồ…): phím tắt, phím đi của game tạm tắt</summary>
+        public bool Typing
+        {
+            get
+            {
+                var f = root?.focusController?.focusedElement as VisualElement;
+                while (f != null && !(f is TextField)) f = f.parent;
+                return f != null;
+            }
+        }
 
         /* ---------- Dựng cây giao diện ---------- */
         void Awake()

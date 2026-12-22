@@ -88,6 +88,12 @@ namespace LacKiem.Runtime.UI
                 if (req.result == UnityWebRequest.Result.Success) Jx2Attrs.Load(req.downloadHandler.text);
                 else Debug.LogWarning("[LacKiem] Không tải được bảng dòng thuộc tính JX2: " + req.error);
             }
+            using (var req = UnityWebRequest.Get(bas + Jx2Attrs.SUITS_TSV + v))
+            {
+                yield return req.SendWebRequest();
+                if (req.result == UnityWebRequest.Result.Success) Jx2Attrs.LoadSuits(req.downloadHandler.text);
+                else Debug.LogWarning("[LacKiem] Không tải được bảng bộ đồ JX2: " + req.error);
+            }
             using (var req = UnityWebRequest.Get(bas + Jx2Items.TSV + v))
             {
                 yield return req.SendWebRequest();

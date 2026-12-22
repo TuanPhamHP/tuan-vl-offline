@@ -292,6 +292,23 @@ namespace LacKiem.Sim
                 // Dòng cố định của mẫu JX2 (không lưu trên món, đọc từ mẫu)
                 if (it.T != null) foreach (var f in Jx2Attrs.FixedLive(Jx2Items.Get(it.T))) AddAffix(c, a, p, f);
             }
+            // Thưởng bộ đồ (đợt 8): đếm số ô đang mặc món còn hiệu lực của cùng bộ, bật dòng theo Jx2Attrs.SuitOn
+            if (Jx2Attrs.SUITS.Count > 0)
+            {
+                var sets = new SuitDef[8]; var cnt = new int[8]; int ns = 0;
+                foreach (var kv in equip)
+                {
+                    var it = kv.Value; if (it?.T == null || !IsActive(c, it)) continue;
+                    var d = Jx2Attrs.SuitOf(Jx2Items.Get(it.T)); if (d == null) continue;
+                    int at = Array.IndexOf(sets, d, 0, ns); if (at < 0 && ns < sets.Length) { at = ns++; sets[at] = d; }
+                    if (at >= 0) cnt[at]++;
+                }
+                for (int i = 0; i < ns; i++)
+                {
+                    int on = Jx2Attrs.SuitOn(sets[i], cnt[i]);
+                    for (int k = 0; k < on; k++) foreach (var f in Jx2Attrs.SuitLive(sets[i], k)) AddAffix(c, a, p, f);
+                }
+            }
             foreach (var kv in c.Skills)
             {
                 // Chiêu kiểu cũ nhân số liệu với tầng; chiêu kiểu mới lấy số đúng cấp (Skills.At). Chiêu của nhánh khác không có tác dụng

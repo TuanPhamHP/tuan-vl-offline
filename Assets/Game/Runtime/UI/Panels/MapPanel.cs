@@ -25,6 +25,8 @@ namespace LacKiem.Runtime.UI
         static float W = 600, H = 300;
         /// <summary>Tab bên phải: 0 Tìm map, 1 Tìm NPC</summary>
         static int side;
+        /// <summary>Chữ trong ô tìm của từng tab (giữ khi đóng mở bảng, đổi tab)</summary>
+        static readonly string[] query = { "", "" };
 
         VisualElement dot; ScrollView list;
         // Dấu hiệu để biết khi nào dựng lại: map, cấp, đang thần hành, đủ tiền phí, chết
@@ -123,31 +125,45 @@ namespace LacKiem.Runtime.UI
             tabs.Add(GearUi.Tab("Tìm map", side == 0, () => { side = 0; Host.Refresh(); }));
             tabs.Add(GearUi.Tab("Tìm NPC", side == 1, () => { side = 1; Host.Refresh(); }));
             right.Add(tabs);
+            right.Add(Search.Field(query[side], side == 0 ? "Tìm map: không dấu, viết tắt (btc), cấp (20)…" : "Tìm người, bãi quái: không dấu, viết tắt…",
+                v => { query[side] = v; Fill(App.G); }));
+            right.Add(UiB.Note(side == 1 ? (g.Town ? "Chạm một người để chạy tới gặp." : "Chạm một điểm để chạy tới.")
+                : g.Town ? "Đi từ trấn không mất phí." : $"Về trấn miễn phí; sang bãi khác mất {Fmt.Money(Economy.TRAVEL_FEE)}.", 12));
+            // Danh sách cao bằng cột bản đồ bên trái (tên map, tranh, chú thích)
+            list = Scroll(); list.style.maxHeight = H + 64; right.Add(list);
+            Fill(g);
+            wrap.Add(right);
+            UiB.Restore(list, keep);
+        }
+
+        /// <summary>Dựng lại riêng danh sách theo tab và chữ tìm (gõ tới đâu lọc tới đó, ô tìm giữ nguyên con trỏ)</summary>
+        void Fill(Game g)
+        {
+            if (list == null || g == null) return;
+            list.Clear(); string q = query[side]; int n = 0;
             if (side == 0)
             {
-                right.Add(UiB.Note(g.Town ? "Đi từ trấn không mất phí." : $"Về trấn miễn phí; sang bãi khác mất {Fmt.Money(Economy.TRAVEL_FEE)}."));
-                list = Scroll(); list.style.maxHeight = H; right.Add(list);
-                // Gom theo thành: mỗi thành một dòng, bên dưới là các map ngoài nhận thành đó làm thành gần nhất, cấp thấp trước
+                // Gom theo thành: mỗi thành một dòng, bên dưới là các map ngoài nhận thành đó làm thành gần nhất, cấp thấp trước.
+                // Đang tìm thì giữ dòng thành khi thành khớp hoặc có map ngoài khớp (để biết map thuộc thành nào)
                 foreach (var t in World.MAPS)
                 {
                     // Chỉ map đang mở (World.Open: thế giới JX2); map của thế giới cũ còn trong dữ liệu nhưng không vào được
                     if (t.Town != true || !World.Open(t.Id)) continue;
-                    list.Add(MapRow(g, t, false));
-                    var wild = World.WildOf(t.Id); wild.RemoveAll(x => !World.Open(x.Id));
+                    var wild = World.WildOf(t.Id); wild.RemoveAll(x => !World.Open(x.Id) || !Search.Match(q, x.Name, x.Min, x.Max));
+                    bool town = Search.Match(q, t.Name);
+                    if (!town && wild.Count == 0) continue;
+                    list.Add(MapRow(g, t, false)); if (town) n++;
                     // bí cảnh, chiến trường JX2 (Kind "phu") xếp sau các bãi luyện công
                     wild.Sort((a, b) => (a.Kind == "phu") != (b.Kind == "phu") ? (a.Kind == "phu" ? 1 : -1) : a.Min != b.Min ? a.Min.CompareTo(b.Min) : a.Max.CompareTo(b.Max));
-                    foreach (var d in wild) list.Add(MapRow(g, d, true));
+                    foreach (var d in wild) { list.Add(MapRow(g, d, true)); n++; }
                 }
             }
             else
             {
-                right.Add(UiB.Note(g.Town ? "Chạm một người để chạy tới gặp." : "Chạm một điểm để chạy tới."));
-                list = Scroll(); list.style.maxHeight = H; right.Add(list);
-                foreach (var t in tags) list.Add(PlaceRow(g, t.full, t.x, t.y, t.col));
-                if (tags.Count == 0) list.Add(UiB.Note("Map này không có người hay điểm nào để tìm."));
+                foreach (var t in tags) if (Search.Match(q, t.full)) { list.Add(PlaceRow(g, t.full, t.x, t.y, t.col)); n++; }
+                if (tags.Count == 0) { list.Add(UiB.Note("Map này không có người hay điểm nào để tìm.")); return; }
             }
-            wrap.Add(right);
-            UiB.Restore(list, keep);
+            if (n == 0) list.Add(UiB.Note("Không thấy kết quả nào khớp.", 12));
         }
 
         /// <summary>Một dòng Thần hành; sub là map ngoài nằm dưới thành của nó (thụt vào, gọn hơn)</summary>
@@ -156,24 +172,25 @@ namespace LacKiem.Runtime.UI
             bool here = d.Id == g.Map.Def.Id, ok = g.CanTravel(d.Id); double fee = g.TravelFee(d.Id);
             string why = here ? "Đang ở đây" : !ok ? "Không đi được" : g.Dead ? "Đang trọng thương"
                 : g.Channel != null ? "Đang thần hành" : g.C.Money < fee ? $"Thiếu tiền, cần {Fmt.Money(fee)}" : null;
+            // Dòng gọn (chủ dự án 22/12/2026: danh sách to quá): một hàng tên và dải cấp, phí hay lý do không đi được ghi ngắn cùng hàng,
+            // nút Đi nhỏ; bỏ lời tả map. Tên cam là quái mạnh hơn mình, vàng là hợp cấp, xanh là map đang đứng
             var card = UiB.Card(); card.style.flexDirection = FlexDirection.Row; card.style.alignItems = Align.Center;
-            if (sub) card.style.marginLeft = 14;
+            card.style.paddingTop = card.style.paddingBottom = 2; card.style.paddingLeft = card.style.paddingRight = 6; card.style.marginBottom = 3;
+            if (sub) card.style.marginLeft = 10;
             if (here) Border(card, "#7ff0c8", 0.5f);
-            bool fit = d.Town != true && g.C.Lvl >= d.Min && g.C.Lvl <= d.Max;
-            var mid = new VisualElement { pickingMode = PickingMode.Ignore }; mid.style.flexGrow = 1; mid.style.flexShrink = 1;
-            var top = Row(true); top.Add(Lbl(d.Name, sub ? 14 : 15, here ? "#7ff0c8" : fit ? "#ffe27a" : "#f6ead0", true));
+            bool fit = d.Town != true && g.C.Lvl >= d.Min && g.C.Lvl <= d.Max, hard = d.Town != true && g.C.Lvl < d.Min;
+            var mid = Row(true); mid.style.flexGrow = 1; mid.style.flexShrink = 1; mid.style.alignItems = Align.Center; mid.pickingMode = PickingMode.Ignore;
+            mid.Add(Lbl(d.Name, sub ? 13 : 14, here ? "#7ff0c8" : fit ? "#ffe27a" : hard ? "#ffb070" : "#f6ead0", true));
             // Chỉ là cấp quái để tham khảo: map nào cũng đi được (bỏ giới hạn cấp 18/12/2026)
-            top.Add(Lbl(d.Town == true ? "  thành thị, an toàn" : $"  cấp {Fmt.Num(d.Min)} đến {Fmt.Num(d.Max)}" + (fit ? ", hợp cấp" : ""), 13, fit ? "#ffe27a" : UiB.Dim));
-            mid.Add(top);
-            // Danh sách dài (hơn hai chục map): lời tả chỉ hiện cho thành và map đang đứng, map ngoài khác chỉ còn tên và dải cấp
-            if (!sub || here) mid.Add(UiB.Note(d.Desc, 12));
-            if (d.Town != true && g.C.Lvl < d.Min) mid.Add(UiB.Note("Quái mạnh hơn bạn, cẩn thận.", 11, "#ffb070"));
-            if (fee > 0 && !here) mid.Add(UiB.Note($"Phí {Fmt.Money(fee)}", 12, "#ffe6a8"));
+            string info = d.Town == true ? "thành thị" : $"cấp {Fmt.Num(d.Min)}–{Fmt.Num(d.Max)}";
+            if (fee > 0 && !here) info += $" · phí {Fmt.Money(fee)}";
+            // UI Toolkit bỏ dấu cách đầu nhãn: cách tên bằng lề
+            var il = Lbl(info, 12, fit ? "#ffe27a" : UiB.Dim); il.style.marginLeft = 6; mid.Add(il);
+            if (why != null) { var wl = Lbl(why, 11, here ? "#7ff0c8" : UiB.Bad); wl.style.marginLeft = 6; mid.Add(wl); }
             card.Add(mid);
-            var right = new VisualElement { pickingMode = PickingMode.Ignore }; right.style.alignItems = Align.Center; right.style.minWidth = 96;
-            right.Add(UiB.On(Btn("Đi", () => Go(g, d.Id), "#5a3a18"), why == null));
-            if (why != null) right.Add(UiB.Note(why, 11, here ? "#7ff0c8" : UiB.Bad));
-            card.Add(right);
+            // Nút vàng mây cuộn kiểu kiếm hiệp (chủ dự án 22/12/2026), thấp cho hàng gọn nhưng đủ rộng để chạm trên điện thoại
+            var go = UiB.On(UiArt.Gold("Đi", () => Go(g, d.Id), 24, 12), why == null); go.style.minWidth = 56;
+            card.Add(go);
             return card;
         }
 
@@ -181,8 +198,9 @@ namespace LacKiem.Runtime.UI
         VisualElement PlaceRow(Game g, string name, double x, double y, string col)
         {
             var card = UiB.Card(); card.style.flexDirection = FlexDirection.Row; card.style.alignItems = Align.Center;
+            card.style.paddingTop = card.style.paddingBottom = 4; card.style.paddingLeft = card.style.paddingRight = 6; card.style.marginBottom = 3;
             card.pickingMode = PickingMode.Position;
-            var l = Lbl(name, 15, col, true); l.style.flexGrow = 1; l.style.flexShrink = 1; card.Add(l);
+            var l = Lbl(name, 14, col, true); l.style.flexGrow = 1; l.style.flexShrink = 1; card.Add(l);
             card.Add(Lbl($"{(int)x}, {(int)y}", 13, UiB.Dim));
             card.RegisterCallback<PointerUpEvent>(e => Walk(x, y));
             return card;

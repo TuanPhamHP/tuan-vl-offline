@@ -79,6 +79,7 @@ namespace LacKiem.Data
             if (string.IsNullOrEmpty(path) || !File.Exists(path)) return false;
             // Bảng dòng thuộc tính nằm cạnh bảng mẫu (Jx2Attrs.SRC_TSV)
             Jx2Attrs.LoadFile(Path.Combine(Path.GetDirectoryName(path) ?? "", Jx2Attrs.SRC_TSV));
+            Jx2Attrs.LoadSuitsFile(Path.Combine(Path.GetDirectoryName(path) ?? "", Jx2Attrs.SRC_SUITS));
             Load(File.ReadAllText(path)); return Loaded;
         }
 

@@ -40,6 +40,16 @@ namespace LacKiem.Data
     /// <summary>Một dòng cố định của mẫu: dòng gốc, cấp, và các hiệu ứng có tác dụng đã quy đổi (rỗng là dòng chưa có tác dụng)</summary>
     public sealed class FixedLine { public AttrRow Row; public int Lv; public Affix[] Live; }
 
+    /// <summary>Một bộ đồ JX2 (suit_attribute): tên, số ô khác nhau các mẫu của bộ chiếm, dòng thưởng (mã dòng, cấp), cấp đồ thấp nhất của bộ</summary>
+    public sealed class SuitDef
+    {
+        public string Id, Name;
+        public int Slots;
+        public List<(AttrRow Row, int Lv)> Lines = new List<(AttrRow, int)>();
+        /// <summary>Hiệu ứng có tác dụng của từng dòng thưởng, quy đổi ở cấp đồ thấp nhất của bộ (Jx2Attrs.SuitLive tính lần đầu cần)</summary>
+        internal Affix[][] Live;
+    }
+
     public static class Jx2Attrs
     {
         public const string TSV = "jx2-attrs.tsv", SRC_TSV = "attrs.tsv";
@@ -67,7 +77,7 @@ namespace LacKiem.Data
                 BY_ID[r.Id] = r;
             }
         }
-        public static void Unload() { BY_ID.Clear(); Reset(); }
+        public static void Unload() { BY_ID.Clear(); SUITS.Clear(); Reset(); }
         /// <summary>Bỏ bộ đệm tính từ bảng mẫu (Jx2Items nạp lại hay bỏ bảng thì gọi)</summary>
         public static void Reset() { pools.Clear(); slotMagic = null; }
         static int[] Ints(string s)
@@ -84,6 +94,62 @@ namespace LacKiem.Data
             if (string.IsNullOrEmpty(path) || !File.Exists(path)) return false;
             Load(File.ReadAllText(path)); return Loaded;
         }
+
+        /* ---------- Bộ đồ (đợt 8, trang duyệt "Duyệt bộ đồ JX2" 22/12/2026) ---------- */
+
+        public const string SUITS_TSV = "jx2-suits.tsv", SRC_SUITS = "suits.tsv";
+        public static readonly Dictionary<string, SuitDef> SUITS = new Dictionary<string, SuitDef>();
+        /// <summary>Hệ số chung của dòng thưởng bộ, như dòng cố định (chỉnh theo sim 64 giờ)</summary>
+        public const double SET_K = 0.6;
+
+        /// <summary>Nạp bảng bộ đồ (Jx2Data/suits.tsv: set, tên, số ô, mã:cấp,...); cần nạp bảng dòng thuộc tính trước</summary>
+        public static void LoadSuits(string tsv)
+        {
+            SUITS.Clear();
+            if (string.IsNullOrEmpty(tsv)) return;
+            foreach (var raw in tsv.Split('\n'))
+            {
+                var line = raw.TrimEnd('\r');
+                if (line.Length == 0 || line[0] == '#') continue;
+                var f = line.Split('\t'); if (f.Length < 4) continue;
+                var d = new SuitDef { Id = f[0], Name = f[1], Slots = int.TryParse(f[2], out var n) ? n : 0 };
+                foreach (var pair in f[3].Split(','))
+                {
+                    var kv = pair.Split(':'); var r = Get(kv[0]); if (r == null) continue;
+                    d.Lines.Add((r, kv.Length > 1 && int.TryParse(kv[1], out var lv) ? Math.Max(1, Math.Min(7, lv)) : 1));
+                }
+                if (d.Slots >= 2 && d.Lines.Count > 0) SUITS[d.Id] = d;
+            }
+        }
+        public static bool LoadSuitsFile(string path) { if (string.IsNullOrEmpty(path) || !File.Exists(path)) return false; LoadSuits(File.ReadAllText(path)); return SUITS.Count > 0; }
+
+        /// <summary>Bộ của mẫu t; null là món không thuộc bộ nào có thưởng</summary>
+        public static SuitDef SuitOf(ItemTpl t) => t != null && t.Set != 0 && SUITS.TryGetValue(Js.Num(t.Set), out var d) ? d : null;
+
+        /// <summary>
+        /// Số dòng thưởng đang bật khi mặc n ô của bộ (phương án chủ dự án chọn): từ 2 ô, số dòng × n / số ô của bộ làm tròn xuống;
+        /// đủ bộ thì bật hết
+        /// </summary>
+        public static int SuitOn(SuitDef d, int n) => d == null || n < 2 ? 0 : n >= d.Slots ? d.Lines.Count : Math.Min(d.Lines.Count, d.Lines.Count * n / d.Slots);
+        /// <summary>Số ô cần mặc để bật dòng thưởng thứ k (đếm từ 1)</summary>
+        public static int SuitNeed(SuitDef d, int k) { for (int n = 2; n <= d.Slots; n++) if (SuitOn(d, n) >= k) return n; return d.Slots; }
+
+        /// <summary>Hiệu ứng có tác dụng của dòng thưởng thứ i của bộ (quy đổi ở cấp đồ thấp nhất của bộ, nhân SET_K)</summary>
+        public static Affix[] SuitLive(SuitDef d, int i)
+        {
+            if (d.Live == null)
+            {
+                double lvl = double.MaxValue;
+                foreach (var t in Jx2Items.ALL) if (t.Set != 0 && Js.Num(t.Set) == d.Id && t.Lvl < lvl) lvl = t.Lvl;
+                if (lvl == double.MaxValue) lvl = 1;
+                d.Live = new Affix[d.Lines.Count][];
+                for (int k = 0; k < d.Lines.Count; k++) d.Live[k] = Line(d.Lines[k].Row, d.Lines[k].Lv, 0.5, lvl, SET_K).ToArray();
+            }
+            return d.Live[i];
+        }
+
+        /// <summary>Chữ của dòng thưởng thứ i của bộ</summary>
+        public static string SuitText(SuitDef d, int i) => RowText(d.Lines[i].Row, d.Lines[i].Lv, SuitLive(d, i));
 
         /* ---------- Loại dòng JX2 sang khóa chỉ số game ---------- */
 

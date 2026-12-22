@@ -197,7 +197,9 @@ namespace LacKiem.Bot
                 order = order.FindAll(s => s != null);
                 foreach (var s in order) if (g.CanLearn(s.Id)) { g.Learn(s.Id); break; }
             }
-            if (c.Bag.Count == 0) return;
+            // Auto trong game không đụng tới đồ: không mặc, không phân giải (chủ dự án chốt ở trang "Duyệt bộ đồ JX2" 22/12/2026); chỉ sim
+            // (AutoQuest bật) còn tự thay đồ để đo nhịp lên cấp như người chơi có thay đồ
+            if (c.Bag.Count == 0 || Simple) return;
             // Chỉ so đồ lại khi túi hoặc chỉ số đổi (g.rev tăng), không làm mỗi nhịp
             if (f.AutoEquip && g.Rev != equipRev)
             {

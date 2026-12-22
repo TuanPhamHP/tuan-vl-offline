@@ -303,6 +303,27 @@ namespace LacKiem.Runtime.UI
                 foreach (var line in Jx2Attrs.Lines(it.Affix)) box.Add(Lbl(line, 13, Theme.AFF));
             }
 
+            // 7. Thưởng bộ đồ (đợt 8): tên bộ, số ô đang mặc trên tổng; dòng đang bật sáng, dòng chưa bật mờ kèm số món cần mặc
+            var suit = Jx2Attrs.SuitOf(jx);
+            if (suit != null)
+            {
+                int worn = 0;
+                foreach (var kv in c.Equip)
+                {
+                    var w = kv.Value; if (w?.T == null || !Chars.IsActive(c, w)) continue;
+                    if (Jx2Attrs.SuitOf(Jx2Items.Get(w.T)) == suit) worn++;
+                }
+                int on = Jx2Attrs.SuitOn(suit, worn);
+                box.Add(Sep());
+                box.Add(Lbl($"Bộ {suit.Name} ({Fmt.Num(worn)}/{Fmt.Num(suit.Slots)})", 13, Theme.SETC, true));
+                for (int k = 0; k < suit.Lines.Count; k++)
+                {
+                    bool live = Jx2Attrs.SuitLive(suit, k).Length > 0, lit = k < on && live;
+                    string txt = Jx2Attrs.SuitText(suit, k) + (k >= on ? $" (cần {Fmt.Num(Jx2Attrs.SuitNeed(suit, k + 1))} món)" : "") + (!live ? " (chưa có tác dụng)" : "");
+                    var l = Lbl(txt, lit ? 13 : 12, lit ? Theme.SETC : Theme.TX4); l.style.whiteSpace = WhiteSpace.Normal; box.Add(l);
+                }
+            }
+
             // 9. Lời dẫn
             string desc = jx != null ? jx.Desc : look?.Desc;
             if (!compact && !string.IsNullOrEmpty(desc))

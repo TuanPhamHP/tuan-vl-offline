@@ -174,6 +174,43 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void ThuongBoDo()
+        {
+            // Luật bật dòng theo tỉ lệ (phương án chủ dự án chọn): từ 2 ô, số dòng × số ô đang mặc / số ô của bộ; đủ bộ bật hết
+            var d4 = new SuitDef { Slots = 4 }; for (int i = 0; i < 3; i++) d4.Lines.Add((null, 1));
+            CollectionAssert.AreEqual(new[] { 0, 0, 1, 2, 3 }, Enumerable.Range(0, 5).Select(n => Jx2Attrs.SuitOn(d4, n)).ToArray());
+            var d3 = new SuitDef { Slots = 3 }; for (int i = 0; i < 5; i++) d3.Lines.Add((null, 1));
+            CollectionAssert.AreEqual(new[] { 0, 0, 3, 5 }, Enumerable.Range(0, 4).Select(n => Jx2Attrs.SuitOn(d3, n)).ToArray());
+            var d6 = new SuitDef { Slots = 6 }; for (int i = 0; i < 5; i++) d6.Lines.Add((null, 1));
+            CollectionAssert.AreEqual(new[] { 0, 0, 1, 2, 3, 4, 5 }, Enumerable.Range(0, 7).Select(n => Jx2Attrs.SuitOn(d6, n)).ToArray());
+            Assert.AreEqual(2, Jx2Attrs.SuitNeed(d4, 1)); Assert.AreEqual(4, Jx2Attrs.SuitNeed(d4, 3)); Assert.AreEqual(3, Jx2Attrs.SuitNeed(d3, 5));
+            // Bộ Chấp bát của Cái Bang: 4 ô, 3 dòng (Nội lực tiêu hao giảm, Hiệu quả thương dược, Điểm phòng ngự ngoại công)
+            var cb = Jx2Attrs.SuitOf(Jx2Items.Get("100_1101")); Assert.IsNotNull(cb, "chưa nạp bảng bộ đồ");
+            Assert.AreEqual(4, cb.Slots); Assert.AreEqual(3, cb.Lines.Count);
+            Assert.AreEqual("manaCost", Jx2Attrs.SuitLive(cb, 0)[0].K);
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Lvl = 20;
+            c.Equip["armor"] = Items.FromTpl(Jx2Items.Get("100_1101"), 1, c.Sect);
+            Assert.AreEqual(0, Chars.CalcStats(c).ManaCost, 1e-12, "một món chưa bật dòng bộ");
+            c.Equip["helm"] = Items.FromTpl(Jx2Items.Get("103_1101"), 2, c.Sect);
+            Assert.Greater(Chars.CalcStats(c).ManaCost, 0, "hai món phải bật dòng thưởng đầu");
+            // Món hỏng không tính vào số món của bộ
+            c.Equip["helm"].Dur = 0;
+            Assert.AreEqual(0, Chars.CalcStats(c).ManaCost, 1e-12, "món hỏng vẫn tính vào bộ");
+        }
+
+        [Test]
+        public void AutoTrongGameKhongDungDo()
+        {
+            // Auto trong game (AutoQuest tắt) chỉ đánh và nhặt: túi có món mạnh hơn cũng không tự mặc (sim bật AutoQuest thì vẫn thay đồ)
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Bot.AutoQuest = false; c.Bot.AutoEquip = true; c.Lvl = 20;
+            var g = new Game(c, 7); var it = Items.FromTpl(Jx2Items.Get("100_1101"), 99, c.Sect); it.Def = 9999; c.Bag.Add(it);
+            var bot = new LacKiem.Bot.Bot(g); bot.Start();
+            for (int i = 0; i < 60; i++) { g.Tick(0.05); bot.Tick(0.05); g.Events.Clear(); }
+            Assert.IsNull(c.Equip["armor"], "auto trong game tự mặc đồ");
+            Assert.AreEqual(1, c.Bag.Count, "auto trong game phân giải hay bán đồ");
+        }
+
+        [Test]
         public void GiamTieuHaoNoiLuc()
         {
             // Cùng một chiêu, nhân vật giảm tiêu hao 50% chỉ tốn nửa nội lực

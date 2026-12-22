@@ -82,6 +82,33 @@ namespace LacKiem.Jx2
         public static bool IsMesh(byte[] d) => d.Length > 0x120 && d[0] == 'K' && d[1] == 'S' && d[2] == 'w' && d[0x54] == 'H' && d[0x55] == 'S';
         public static bool IsAni(byte[] d) => d.Length > 58 && d[0] == 'M' && d[1] == 'I' && d[2] == 'N' && d[3] == 'A';
 
+        /// <summary>
+        /// Tệp nén trong client (52 tệp ani NPC, quái, trong đó chồn 七彩貂 của Linh Điêu): u32 2, u32 cỡ gốc, rồi luồng UCL NRV2B như gói
+        /// pak (jx2-assets/tools/pak.c). Tệp không nén thì trả nguyên
+        /// </summary>
+        public static byte[] Unpack(byte[] d)
+        {
+            if (d == null || d.Length < 9 || BitConverter.ToInt32(d, 0) != 2) return d;
+            int dl = BitConverter.ToInt32(d, 4); if (dl <= 0 || dl > 64 << 20) return d;
+            var o = new byte[dl]; int ol = 0, il = 8, sl = d.Length; uint bb = 0, last = 1;
+            int Gb() { bb = (bb & 0x7f) != 0 ? bb * 2 : (uint)(il < sl ? d[il++] : 0) * 2 + 1; return (int)((bb >> 8) & 1); }
+            while (true)
+            {
+                while (Gb() == 1) { if (ol >= dl || il >= sl) return o; o[ol++] = d[il++]; }
+                uint mo = 1;
+                do mo = mo * 2 + (uint)Gb(); while (Gb() == 0);
+                if (mo == 2) mo = last;
+                else { if (il >= sl) return o; mo = (mo - 3) * 256 + d[il++]; if (mo == 0xffffffffu) break; last = ++mo; }
+                uint ml = (uint)Gb(); ml = ml * 2 + (uint)Gb();
+                if (ml == 0) { ml = 1; do ml = ml * 2 + (uint)Gb(); while (Gb() == 0); ml += 2; }
+                if (mo > 0xd00) ml++;
+                if (mo > ol) throw new InvalidDataException("luồng NRV2B hỏng");
+                for (uint i = 0; i <= ml && ol < dl; i++, ol++) o[ol] = o[ol - mo];
+                if (ol >= dl) break;
+            }
+            return o;
+        }
+
         public static KMesh Mesh(byte[] d)
         {
             if (!IsMesh(d)) throw new InvalidDataException("không phải mesh KSword3D");
@@ -131,6 +158,7 @@ namespace LacKiem.Jx2
 
         public static KAni Ani(byte[] d)
         {
+            d = Unpack(d);
             if (!IsAni(d)) throw new InvalidDataException("không phải ani");
             var (name, nb, nf, ms) = AniHead(d);
             var a = new KAni { Name = name, Frames = nf, FrameMs = ms, Bones = new string[nb], World = new Matrix4x4[nb][] };
@@ -164,6 +192,7 @@ namespace LacKiem.Jx2
         // số xương, số khung, ms mỗi khung, tên xương[30 × số xương], ma trận thế giới [xương][khung]. Tệp người chơi thường chỉ một clip.
         public static List<KAni> AniAll(byte[] d)
         {
+            d = Unpack(d);
             if (!IsAni(d)) throw new InvalidDataException("không phải ani");
             int cnt = BitConverter.ToInt32(d, 8), o = 12;
             var r = new List<KAni>();
