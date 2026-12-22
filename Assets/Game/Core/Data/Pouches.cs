@@ -188,6 +188,8 @@ namespace LacKiem.Data
         {
             var r = new List<string>(); if (mats == null) return r;
             foreach (var id in IDS) if (mats[id] >= 1) r.Add(id);
+            // Lệnh bài sư môn (Data/HanhCuoc.cs), cả món khóa
+            foreach (var id in HanhCuoc.CardKeys) if (mats[id] >= 1 || mats[Shops.LOCK + id] >= 1) r.Add(id);
             foreach (var id in BOOK_LOOKS.Keys()) if (mats[id] >= 1) r.Add(id);
             var yq = new List<string>();
             foreach (var k in mats.Keys()) if (mats[k] >= 1 && TryYq(k, out _, out _)) yq.Add(k);

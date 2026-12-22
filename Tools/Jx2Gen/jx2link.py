@@ -41,10 +41,18 @@ FALLBACK = [
 ]
 FALLBACK_DEFAULT = 'sontac'
 # Vai NPC theo tên gốc (tiếng Trung): bán thuốc, bán đồ, rèn, xa phu, bái sư và sư môn, truy nã, lôi đài, trùng sinh (tạm: Bách Hiểu Sinh)
+# Hành Cước Thương Nhân (行脚商人) đổi Lệnh bài sư môn lấy yếu quyết (Mật Tịch đợt MT4, Core/Data/HanhCuoc.cs), không bán đồ
 ROLE_KEYS = [(('擂台老板',), 'arena'), (('百晓生',), 'rebirth'), (('药店', '药师', '大夫', '郎中', '药铺'), 'doctor'), (('武器店', '铁匠'), 'smith'),
-             (('杂货', '行脚商人', '货郎'), 'merchant'), (('车夫', '船夫', '驿站'), 'xaphu'), (('门派传送人', '门派接引人'), 'sect'), (('捕头',), 'bounty')]
+             (('行脚商人',), 'hanhcuoc'), (('杂货', '货郎'), 'merchant'), (('车夫', '船夫', '驿站'), 'xaphu'), (('门派传送人', '门派接引人'), 'sect'), (('捕头',), 'bounty')]
 HINT = {'doctor': 'Mua thuốc', 'merchant': 'Bán đồ', 'smith': 'Cường hóa, phân giải', 'xaphu': 'Thần hành, bản đồ', 'sect': 'Bái sư, việc sư môn', 'box': 'Rương chứa đồ',
-        'bounty': 'Nhiệm vụ truy nã, lặp lại', 'arena': 'Lôi đài tỉ thí', 'rebirth': 'Trùng sinh', 'dangian': 'Trò chơi dân gian có thưởng'}
+        'bounty': 'Nhiệm vụ truy nã, lặp lại', 'arena': 'Lôi đài tỉ thí', 'rebirth': 'Trùng sinh', 'dangian': 'Trò chơi dân gian có thưởng',
+        'hanhcuoc': 'Đổi yếu quyết (từ 18 giờ)', 'yqshop': 'Bán yếu quyết của môn phái'}
+# Tên Việt riêng theo tên gốc, thay tên dịch trong bảng NPC (bản Việt JX2 gọi 行脚商人 là Hành Cước Thương Nhân)
+NAME_FIX = {'行脚商人': 'Hành Cước Thương Nhân'}
+# Chủ quầy yếu quyết của bốn hệ phái mới, buysell 48, 112, 116, 120 (map phái JX2, tên gốc, tên Việt, thành đứng thay): đất Đường Môn (305), Thúy Yên (404) trong game là map
+# có quái, NPC không nạp ở đó, nên chủ quầy đứng ở thành gần đất phái nhất (Thành Đô, Đại Lý); id NPC vẫn theo map phái (HanhCuoc.SHOP)
+YQ_SHOP = [(305, '唐天海', 'Đường Thiên Hải', 300), (509, '梅不容', 'Mai Bất Dung', None), (152, '方七佛', 'Phương Thất Phật', None),
+           (404, '和谐', 'Hà Hài', 400)]
 LOOK = {'doctor': ('#9fc2a0', '#3f6a55', '#f0ead8', 'long', None), 'merchant': ('#a8452f', '#4b1f1a', '#e8c46a', 'straw', None),
         'smith': ('#8a5430', '#33201a', '#b9b2a4', 'band', 'hammer'), 'xaphu': ('#7a6a4a', '#3a3020', '#c9a24a', 'straw', None),
         'sect': ('#3a3f4a', '#a8323a', '#e8c46a', 'official', None), 'bounty': ('#2e3640', '#7c2a22', '#c9a24a', 'official', 'blade'),
@@ -508,7 +516,7 @@ def cmd_link(a):
         for nm, X, Y in NT.town.get(m.id, []):
             kd = NT.kind.get(nm, {})
             role = role_of(nm) or kd.get('role')
-            name = kd.get('name') or vi_tab.get(strip_city(nm)) or (ROLE_NAME.get(role) if role else None)
+            name = NAME_FIX.get(nm) or kd.get('name') or vi_tab.get(strip_city(nm)) or (ROLE_NAME.get(role) if role else None)
             if not name:
                 continue            # chưa có tên Việt, không vai: không hiện chữ Hán
             if role and not m.town and role not in ('xaphu',):
@@ -537,6 +545,25 @@ def cmd_link(a):
             npcs.append({'id': 'jx%d_%02d' % (m.id, k), 'name': nm, 'zh': '', 'role': r, 'map': m.id, 'x': p[0], 'y': p[1],
                          'model': md, 'scale': sc, 'female': False})
             k += 1
+
+    # ----- 7a. Chủ quầy yếu quyết của hệ phái mới: ở đất môn phái (vòng trên chỉ dựng NPC thành) hoặc ở thành đứng thay -----
+    for mid, zh, vi, town in YQ_SHOP:
+        at = town or mid
+        m = maps.get(at)
+        spot = next(((X, Y) for nm, X, Y in NT.town.get(mid, []) if nm == zh), None)
+        if m is None or spot is None:
+            print('  thiếu chủ quầy yếu quyết', mid, zh); continue
+        used = {(int(q['x']), int(q['y'])) for q in npcs if q['map'] == at}
+        if town:
+            p = free_spot(m, (m.entry[0] - 4, m.entry[1] + 4), used)
+        else:
+            geo = W.Geo(m.d['pw'], m.d['ph'])
+            p = free_spot(m, W.cell_sim(geo, m.d['rect'], spot[0], spot[1]), used)
+        if p is None:
+            print('  không có chỗ đứng cho', vi); continue
+        kd = NT.kind.get(zh, {})
+        npcs.append({'id': 'jx%d_yq' % mid, 'name': vi, 'zh': zh, 'role': 'yqshop', 'map': at, 'x': p[0], 'y': p[1],
+                     'model': kd.get('model'), 'scale': kd.get('scale', 1.0), 'female': kd.get('female', False)})
 
     # ----- 7b. Tàng Kiếm Sơn Trang: Sứ giả ở 5 thành, điểm quái các ải (Core/Data/TangKiemGen.cs) -----
     tangkiem(maps, npcs)

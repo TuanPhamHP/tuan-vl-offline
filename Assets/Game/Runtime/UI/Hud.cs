@@ -606,6 +606,16 @@ namespace LacKiem.Runtime
                             foreach (var b in bs) { var bid = b.Id; body.Add(Btn($"Bái sư {Skills.SECTS[sid].Name}, nhánh {b.Name} ({b.Weapon}, {b.Role.ToLowerInvariant()})", () => g.JoinSect(sid, bid), "#3a2a3a")); }
                         }
                         break;
+                    // Mật Tịch đợt MT4: Hành Cước Thương Nhân đổi lệnh bài lấy yếu quyết; chủ quầy yếu quyết của hệ phái mới
+                    case HanhCuoc.ROLE:
+                        Say(g.HourNow >= HanhCuoc.HOUR ? HanhCuocPanel.SAY : HanhCuocPanel.SAY_EARLY);
+                        if (HanhCuoc.MAPS.Contains(g.Map.Def.Id)) body.Add(UiArt.Gold("Đổi bí kiếp", () => { CloseNpc(); Panels?.Open(HanhCuoc.ROLE); }, 32, 14));
+                        else Say("Lão phu chỉ đổi bí kiếp ở Biện Kinh, Tương Dương, Thành Đô.");
+                        break;
+                    case HanhCuoc.SHOP_ROLE:
+                        Say("Yếu quyết của bổn môn, đệ tử cần thì cứ chọn.");
+                        body.Add(UiArt.Gold("Mua yếu quyết", () => { CloseNpc(); Panels?.Open(HanhCuoc.SHOP_ROLE); }, 32, 14));
+                        break;
                     case Folk.ROLE:
                         Say(Folk.NPC_SAY);
                         body.Add(UiArt.Gold("Chơi trò dân gian", () => { CloseNpc(); Panels?.Open(Folk.ROLE); }, 32, 14));
@@ -615,6 +625,7 @@ namespace LacKiem.Runtime
                         Say($"Hôm nay đã vượt ải {Fmt.Num(g.TangKiemToday)}/{TangKiem.DAILY_MAX} lượt. Lượt đầu miễn phí, từ lượt thứ hai mỗi lượt nộp một Anh Hùng Thiếp (đang có {Fmt.Num(g.TicketCount())}, bán ở Ngự Các).");
                         if (g.Allies.Count == 0) Say("Đi một mình thì không qua nổi cổng sơn trang đâu. Gõ \"pt\" ở ô chat, hoặc bấm nút dưới để gọi đồng đạo.");
                         body.Add(UiArt.Gold(g.Allies.Count == 0 ? "Gọi đội đủ hệ phái" : "Đổi đội đủ hệ phái", () => g.Chat("pt"), 30, 13));
+                        if (g.CanClaimSeven) body.Add(UiArt.Gold("Nhận thưởng vượt ải 7 lượt", () => g.ClaimSeven(), 30, 13));
                         // Bốn mức: mức cao hơn cấp người chơi thì mờ; bấm mức chưa đủ điều kiện thì báo lý do
                         var tiers = new VisualElement(); tiers.style.flexDirection = FlexDirection.Row; tiers.style.flexWrap = Wrap.Wrap; tiers.style.marginTop = 4;
                         foreach (var tv in TangKiem.TIERS)
@@ -625,7 +636,6 @@ namespace LacKiem.Runtime
                                 var why = g.TangKiemWhy(t);
                                 if (why != null) { Toast(why); return; }
                                 CloseNpc(); g.EnterTangKiem(t);
-                        if (g.CanClaimSeven) body.Add(UiArt.Gold("Nhận thưởng vượt ải 7 lượt", () => g.ClaimSeven(), 30, 13));
                             }, 32, 14);
                             tb.SetEnabled(c.Lvl >= t); tiers.Add(tb);
                         }

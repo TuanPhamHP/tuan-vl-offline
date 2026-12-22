@@ -291,6 +291,8 @@ namespace LacKiem.Sim
         {
             if (!(n > 0)) return; var c = C; var s = Sumon; string a = Points.SumonTitle(c.Sect, s.Pts); s.Pts += n; s.Spend += n; string b = Points.SumonTitle(c.Sect, s.Pts);
             if (b != null && b != a) Log("Sư môn phong danh hiệu " + b + ".", "good");
+            // Lệnh bài sư môn theo điểm cống hiến (Game.HanhCuoc.cs)
+            SumonCard();
             Rev++;
         }
         /// <summary>Cộng công trạng: tích lũy và tiêu được cùng tăng (nguồn đầu tiên là lôi đài, chưa nối)</summary>

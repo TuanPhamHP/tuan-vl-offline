@@ -286,6 +286,67 @@ namespace LacKiem.Tests
             Assert.AreEqual(0.3, ch.Slow.Value, 1e-9); Assert.AreEqual(-0.1, ch.AtkP.Value, 1e-9); Assert.AreEqual(-0.1, ch.DefP.Value, 1e-9); Assert.AreEqual(3, ch.Dur, 1e-9);
         }
 
+        /// <summary>Đặt đồng hồ game vào giờ h (GMT+7) của ngày hiện tại</summary>
+        static void SetHour(Game g, double h)
+        {
+            double day = Economy.DayOf(g.C.Epoch); g.C.Epoch = day * 86400e3 - Economy.TZ_OFFSET_H * 3600e3 + h * 3600e3;
+            Assert.AreEqual(h, g.HourNow, 1e-6);
+        }
+
+        [Test]
+        public void LenhBaiSuMonTheoDiemCongHien()
+        {
+            var add = typeof(Game).GetMethod("GainSumon", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var g = Real("vodang", "daogia");
+            add.Invoke(g, new object[] { 30.0 }); Assert.AreEqual(0, g.CardHave());
+            add.Invoke(g, new object[] { 95.0 }); Assert.AreEqual(2, g.CardHave(), "125 điểm là 2 tấm, dư 25");
+            add.Invoke(g, new object[] { 25.0 }); Assert.AreEqual(3, g.CardHave());
+            Assert.AreEqual(3, g.C.Mats["lenh_bai_vodang"]); Assert.AreEqual("Võ Đang lệnh bài", ItemLooks.Goods("lenh_bai_vodang").Name);
+            var k = Real("conlon", "jx23"); add.Invoke(k, new object[] { 200.0 }); Assert.AreEqual(0, k.CardHave(), "Côn Lôn không có lệnh bài");
+        }
+
+        [Test]
+        public void HanhCuocThuongNhanDoiYeuQuyet()
+        {
+            var g = Real("vodang", "daogia"); var c = g.C; c.Lvl = 50; c.Money = 1e9;
+            c.Mats["lenh_bai_vodang"] = 60;
+            Assert.IsNotNull(g.HanhCuocWhy(1), "Tuyền Châu không có Hành Cước Thương Nhân buôn bán");
+            g.Enter("jx200"); SetHour(g, 10);
+            StringAssert.Contains("18 giờ", g.HanhCuocWhy(1));
+            SetHour(g, 19); Assert.IsNull(g.HanhCuocWhy(5), g.HanhCuocWhy(5));
+            double m0 = c.Money; var got = g.HanhCuocTrade(5);
+            Assert.AreEqual(5, got.Count); Assert.AreEqual(50, c.Mats["lenh_bai_vodang"]); Assert.AreEqual(m0 - 5 * HanhCuoc.COST, c.Money, 1e-6);
+            foreach (var id in got) Assert.IsTrue(Jx2Books.Jue(id).Cls == "pho" || Jx2Books.Jue(id).Cls == "hiem");
+            Assert.AreEqual(15, g.HanhCuocLeft);
+            // Nộp 5 yếu quyết bất kỳ lấy 1 cuốn Võ Đang Đạo Gia
+            var give = g.HanhCuocPick(); Assert.AreEqual(5, give.Count);
+            int r = g.HanhCuocSwap(14, give); Assert.Greater(r, 0); Assert.AreEqual(14, Jx2Books.Jue(r).Route);
+            Assert.AreEqual(14, g.HanhCuocLeft);
+            // Đủ 20 lần mỗi ngày thì thôi; sang ngày mới đổi lại được
+            g.HanhCuocTrade(10); g.HanhCuocTrade(1); g.HanhCuocTrade(1); g.HanhCuocTrade(1); g.HanhCuocTrade(1);
+            Assert.AreEqual(0, g.HanhCuocLeft); Assert.IsNotNull(g.HanhCuocWhy(1));
+            c.Epoch += 86400e3; Assert.AreEqual(HanhCuoc.DAILY, g.HanhCuocLeft);
+            // Vừa ra cuốn hiếm thì chưa có lại cơ hội hiếm: 2000 lần đổi không ra cuốn hiếm nào
+            c.Mats[HanhCuoc.K_RARE_DAY] = Economy.DayOf(c.Epoch); c.Mats[HanhCuoc.K_RARE_N] = 0;
+            var roll = typeof(Game).GetMethod("HanhCuocRoll", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var com = Jx2Books.JUES.FindAll(x => x.Cls == "pho"); var rare = Jx2Books.JUES.FindAll(x => x.Cls == "hiem");
+            for (int i = 0; i < 2000; i++) Assert.AreEqual("pho", ((JueDef)roll.Invoke(g, new object[] { com, rare, -1, -1 })).Cls);
+        }
+
+        [Test]
+        public void QuayYeuQuyetHePhaiMoi()
+        {
+            var g = Real("minhgiao", "jx25"); var c = g.C; c.Money = 1e9;
+            Assert.AreEqual(36, Game.YqShopWares("jx152_yq").Count, "Phương Thất Phật bán 36 yếu quyết Minh Giáo");
+            Assert.AreEqual(25, Game.YqShopWares("jx509_yq").Count); Assert.AreEqual(22, Game.YqShopWares("jx404_yq").Count); Assert.AreEqual(10, Game.YqShopWares("jx305_yq").Count);
+            Assert.AreEqual("jx152_yq", Game.YqShopIn("jx152"));
+            Assert.AreEqual("jx305_yq", Game.YqShopIn("jx300"), "Đường Thiên Hải đứng ở Thành Đô"); Assert.AreEqual("jx404_yq", Game.YqShopIn("jx400"), "Hà Hài đứng ở Đại Lý");
+            int id = Game.YqShopWares("jx152_yq")[0].Id;
+            Assert.IsNotNull(g.YqBuyWhy(id), "phải đứng ở map phái Minh Giáo");
+            g.Enter("jx152"); Assert.IsNull(g.YqBuyWhy(id));
+            Assert.IsTrue(g.YqBuy(id)); Assert.AreEqual(1, g.JueHave(id)); Assert.AreEqual(1e9 - HanhCuoc.SHOP_PRICE, c.Money, 1e-6);
+        }
+
         [Test]
         public void SaveBan20VaDoiDoCu()
         {

@@ -16,6 +16,8 @@ namespace LacKiem.Runtime.UI
             h.Add(new QuestsPanel());
             h.Add(new SettingsPanel());
             h.Add(new FolkPanel());
+            // Mật Tịch đợt MT4: Hành Cước Thương Nhân, quầy yếu quyết của hệ phái mới
+            h.Add(new HanhCuocPanel()); h.Add(new YqShopPanel());
         }
     }
 
