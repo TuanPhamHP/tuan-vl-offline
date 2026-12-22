@@ -1,0 +1,74 @@
+# Chỉnh tay sau rà soát 22/12/2026: Dương Gia Thương Kỵ (route 17), Dương Gia Cung Kỵ (route 18, trừ 739, 741, 744 đã chỉnh theo chủ
+# dự án trong gen_skills.py), Côn Lôn Thiên Sư (route 23) và Côn Lôn Kiếm Tôn (route 32). gen_skills.py nạp dict OVR dưới đây đè lên bảng
+# OVR chung; khóa là id chiêu JX2, giá trị ghi đè trường của to_game ở cấp cao nhất, 'lo' ghi đè riêng cấp 1, 'why' là lý do dẫn mô tả
+# client JX2 (EffectDesc). Số nào không có trong dữ liệu JX2 thì ghi rõ là ước lượng.
+OVR = {
+    # ---------------- Route 17: Dương Gia Thương Kỵ ----------------
+    # Phá Phong Thương: "liên tục tấn công mục tiêu đơn lẻ", tầm thương 300 (5 ô); bản sinh thành vùng nổ quanh điểm nhắm
+    722: {'kind': 'strike', 'single': True, 'radius': 0.5, 'coef': 1.845, 'lo': {'coef': 0.78},
+          'why': 'mô tả "liên tục tấn công mục tiêu đơn lẻ": đâm thẳng một mục tiêu trong tầm 5 ô, không nổ vùng'},
+    # Xảo Chiến Quyết: "trong 3 giây, lực tấn công tăng 10% → 50%" (skill_effect_persist_time 3); bản sinh để 8 giây.
+    # Lùi người 96 → 288 điểm (1,6 → 4,8 ô) chưa có cơ chế lõi
+    726: {'buff': {'AtkP': 0.5}, 'buff_dur': 3, 'lo': {'buff': {'AtkP': 0.1}},
+          'why': 'tăng công 10% → 50% trong 3 giây như mô tả (không phải 8 giây); né lùi về sau chưa làm'},
+    # Liên Hoàn Toàn Long Thương (sát khí): giảm tốc 0% (cấp 1–10) → 75% (cấp 20) luôn dính, chỉ phong tỏa khinh công mới có xác
+    # suất 30%; bản sinh gắn xác suất 30% vào giảm tốc. Chiêu 555 kèm theo: miễn dịch, tỉ lệ phòng ngự +1% → +15% trong 5 → 10 giây,
+    # tốc chạy còn 80% khi múa thương
+    732: {'debuff': {'Slow': 0.75}, 'debuff_dur': 3, 'stance': {'DefP': 0.15, 'Slow': 0.2}, 'stance_dur': 10,
+          'lo': {'debuff': {'Slow': 0}, 'stance': {'DefP': 0.01, 'Slow': 0.2}, 'stance_dur': 5},
+          'why': 'giảm tốc 75% luôn dính (xác suất 30% là của phong tỏa khinh công); tự thân +15% phòng ngự, chạy còn 80% khi múa thương'},
+
+    # ---------------- Route 18: Dương Gia Cung Kỵ (739, 741, 744 giữ bản chủ dự án) ----------------
+    # Trận Liệu Thuật: "phục hồi sinh lực 5% → 10%" (imme_life_percent_add); bản sinh hồi 1,2 → 2,2 lần công cộng 8% máu.
+    # HealP chưa nội suy theo cấp nên lấy mức cấp cao nhất 10%
+    736: {'cs': {'HealP': 0.1}, 'why': 'hồi 10% sinh lực tối đa như mô tả (cấp 1 của JX2 là 5%, HealP chưa nội suy theo cấp)'},
+    # Liên Xạ Thuật: "liên tiếp bắn 3 → 9 tiễn"; lõi dùng chung 9 nhịp cho mọi cấp nên cấp 1 bắn 9 mũi đủ sức. Hạ hệ số cấp 1 để tổng
+    # bằng 3 mũi × 84% (9 × 0,42 = 3 × 1,26)
+    735: {'coef': 1.77, 'lo': {'coef': 0.42},
+          'why': 'cấp 1 chỉ 3 tiễn: hệ số mỗi nhịp cấp 1 chia đều cho 9 nhịp để tổng bằng 3 mũi'},
+    # Triền Vân Tiễn: sát thương 0 ở cấp 1–4, 120% cấp 5, 180% cấp 8 (damage_factor_x); bản sinh để 2,7 ở mọi cấp
+    738: {'coef': 2.7, 'lo': {'coef': 0},
+          'why': 'cấp 1–4 không gây sát thương (chỉ giảm tốc, giảm né), sát thương tăng dần tới 180% ở cấp 8'},
+    # Chánh Khí Tiễn: bắn một mũi tên (đạn tốc 150) mang độc 10 giây; bản sinh thành vùng nổ tại điểm nhắm. Độc mỗi giây với quái
+    # 88 → 220 điểm (tỉ lệ cấp 1 / cấp 9 = 0,4)
+    740: {'kind': 'bolt', 'radius': 0.5, 'impact': 0.632, 'debuff': {'Dps': 0.6}, 'debuff_dur': 10, 'lo': {'debuff': {'Dps': 0.24}},
+          'why': 'một mũi tên mang độc 10 giây (không phải vùng nổ); độc cấp 1 bằng 0,4 lần cấp 9 như 88 / 220'},
+    # Huyễn Thần Quyết: "Duy trì 10 phút" (skill_effect_persist_time 600); bản sinh kẹp 300 giây. Mỗi cấp một hiệu ứng kèm đòn đánh
+    # (đổi hệ, chuyển nội công, độc, làm chậm) chưa có cơ chế, giữ +10% công làm hiệu ứng thay thế
+    742: {'kind': 'buff', 'buff': {'AtkP': 0.1}, 'buff_dur': 600, 'cast': 1.8, 'why': 'duy trì 10 phút như mô tả; hiệu ứng kèm đòn (độc, làm chậm, đổi hệ) chưa có, giữ +10% công thay thế'},
+
+    # ---------------- Route 23: Côn Lôn Thiên Sư ----------------
+    # Ngự Phong Quyết: tốc chạy +40% → +100% (tối đa 100%), duy trì 5 giây; bản sinh 8 giây, trần 60%
+    1022: {'buff': {'Speed': 1.0}, 'buff_dur': 5, 'lo': {'buff': {'Speed': 0.4}},
+           'why': 'tốc chạy +40% → +100% trong 5 giây như mô tả'},
+    # Cuồng Lôi Phù: "tại phạm vi ngẫu nhiên xuất hiện 9 đạo Lạc Lôi"; bán kính rải lấy theo skill_param1 = skill_param2 = 11
+    # (11 × 16 / 60 / 2 ≈ 1,5 ô, ước lượng), mỗi mục tiêu vẫn ăn 3 đạo
+    1023: {'radius': 1.5, 'why': '9 đạo sét rải ngẫu nhiên trong vùng khoảng 1,5 ô quanh điểm nhắm (ước lượng theo skill_param 11)'},
+    # Dương Sa Quyết: sinh lực +2000 → +12000 điểm; bản sinh kẹp trần cả hai đầu nên cấp 1 bằng cấp 6
+    1025: {'passive': ({'hpP': 0.033}, {'hpP': 0.2}),
+           'why': 'sinh lực +2000 → +12000 điểm: cấp 1 bằng 1/6 cấp 6'},
+    # Canh Phong Quyết: "Quanh thân tạo cuồng phong cuốn bay kẻ địch" (đạn đứng yên sinh tại người, không có MissleReferenceFrame);
+    # bản sinh thành vùng nổ ở điểm nhắm cách 7 ô
+    1026: {'kind': 'nova', 'radius': 2, 'coef': 1.5, 'push': 5, 'lo': {'coef': 1.2, 'push': 4.8},
+           'why': 'cuồng phong quanh thân đẩy lùi kẻ địch, không phải nổ tại điểm nhắm'},
+    # Vô Cực Phong Lôi Quyết (sát khí): giảm chính xác 0% (cấp 1–10) → 30% (cấp 11) → 75% (cấp 20); chiêu 1033 kèm theo: miễn
+    # dịch, tỉ lệ phòng ngự +1% → +15% trong 6 giây, "ngự kiếm phi hành tăng cực đại tốc độ di chuyển" (+50% là ước lượng)
+    1032: {'debuff': {'AccP': -0.75}, 'debuff_dur': 6, 'stance': {'DefP': 0.15, 'Speed': 0.5}, 'stance_dur': 6,
+           'lo': {'debuff': {'AccP': 0}, 'stance': {'DefP': 0.01, 'Speed': 0.5}},
+           'why': 'giảm chính xác tăng dần 0 → 75%; tự thân +15% phòng ngự và tăng tốc chạy khi ngự kiếm (+50% ước lượng)'},
+
+    # ---------------- Route 32: Côn Lôn Kiếm Tôn ----------------
+    # Đoạn Thủy Kiếm Canh: kiếm khí chữ thập, Kiếm Tôn tạo kiếm khí ngang và Linh Kiếm (chiêu 1846) tạo kiếm khí dọc, mỗi đường mỗi
+    # nửa giây một nhát 60% → 300%; bản sinh chỉ tính kiếm khí ngang. Kẻ địch ở tâm chữ thập ăn cả hai nhát
+    1891: {'coef': 9.0, 'lo': {'coef': 1.8},
+           'why': 'kiếm khí ngang của Kiếm Tôn và kiếm khí dọc của Linh Kiếm cùng đánh mỗi nửa giây: mỗi nhịp gồm hai nhát'},
+    # Kiếm Thủ Không Minh: Linh Kiếm canh giữ 15 giây, phe ta trong vùng giảm 10% → 50% sát thương nhận (trần m của
+    # state_reduce_damage_percent), hồi chiêu 60 giây. Lõi chưa có vùng bảo hộ đồng đội nên quy về giảm sát thương cho bản thân;
+    # phần kẻ địch vào vùng giảm 30% công chưa làm
+    1896: {'kind': 'buff', 'range': 0, 'radius': 0, 'cast': 1.0, 'buff': {'Dr': 0.5}, 'buff_dur': 15, 'lo': {'buff': {'Dr': 0.1}},
+           'why': 'Linh Kiếm canh giữ 15 giây: giảm 10% → 50% sát thương nhận; kẻ địch trong vùng giảm công chưa làm'},
+    # Vạn Kiếm Hóa Vũ Trận (sát khí): "mưa kiếm tấn công khu vực mục tiêu" (đạn sinh tại điểm nhắm, tầm 600), duy trì 5 giây;
+    # bản sinh thành vùng quanh thân đi theo người, 28 nhịp trong 7 giây
+    1897: {'kind': 'blast', 'follow': None, 'every': 0.18, 'coef': 6, 'lo': {'every': 0.18, 'coef': 5.009},
+           'why': 'mưa kiếm rơi xuống vùng mục tiêu trong 5 giây, không đi theo người; Linh Kiếm khổng lồ giáng cuối chưa làm'},
+}

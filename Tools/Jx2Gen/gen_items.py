@@ -2,6 +2,8 @@
 #   Jx2Data/items.tsv        mỗi dòng một mẫu món (vũ khí, mão, áo, hạ y, trang sức) mặc được bằng hai dáng người game đã dựng
 #   Jx2Data/item-icons.png   atlas icon nhỏ 36×36 (a1.spr), ICON_COLS ô mỗi hàng, cột "icon" của bảng là số ô
 #   Jx2Data/wardrobe.tsv     mảnh hình mà Editor/Jx2/Jx2HeroImport nhập vào tủ đồ (đợt 6): mão, áo, hạ y theo dáng, vũ khí cầm tay
+#   Jx2Data/attrs.tsv        dòng thuộc tính JX2 (item_attribute) mà bảng mẫu dùng: dòng cố định của mẫu và mọi dòng rơi ngẫu nhiên được
+#                            (đợt 7, trang duyệt "Duyệt thuộc tính đồ JX2"); cột "fixed" của bảng mẫu là các cặp mã dòng:cấp (item_inhesion_attr)
 # Cột "look" là mảnh hình món hiện trên người: tên mảnh của chính món nếu client có đủ lưới và texture, thiếu thì mượn mảnh của món
 # cùng ô, cùng dáng (vũ khí: cùng loại) có cấp gần nhất. Cột "hand" của vũ khí: 0 tay phải, 1 tay trái (cung, đàn), 2 hai tay.
 # Dữ liệu nằm ngoài tệp data chính của bản web (sát trần 26,2 MB): bản web nạp từ StreamingAssets (BuildWeb chép sang), Editor,
@@ -141,8 +143,43 @@ for x in rows:
         best = min(same, key=lambda y: (abs(y['r']['req_level'] - r['req_level']), y['branch'] != x['branch'], y['id']))
         x['look'] = best['own']
 
+# Dòng thuộc tính: cố định theo mẫu (item_inhesion_attr) và bảng định nghĩa (item_attribute, attr_appear_limit)
+IT = os.path.join(ROOT, 'catalog/rules/items')
+inh = json.load(open(os.path.join(IT, 'item_inhesion_attr.json'), encoding='utf-8'))
+fixed = {}
+for r in inh['rows']:
+    k = '%s_%s' % (r.get('Loại phụ'), r.get('Loại hình chi tiết vật phẩm'))
+    fixed[k] = [(str(r.get('Số hiệu thuộc tính %d: ' % i)), int(r.get('Đẳng cấp thuộc tính %d: ' % i) or 1)) for i in (1, 2, 3)
+                if r.get('Số hiệu thuộc tính %d: ' % i)]
+for x in rows: x['fixed'] = fixed.get(x['id'], [])
+at = json.load(open(os.path.join(IT, 'item_attribute.json'), encoding='utf-8'))
+acol = lambda sub: next(c for c in at['columns'] if sub in c)
+A_MAGIC, A_VAL, A_DESC, A_TRIG, A_FLAG = acol('Loại hình thuộc tính 1'), acol('Trị số thuộc tính 1'), acol('Miêu tả'), acol('phát sinh khi'), acol('Thiết lập ngẫu nhiên')
+A_MORE = [(acol('Loại hình thuộc tính %d' % i), acol('Trị số thuộc tính %d' % i)) for i in (2, 3)]
+A_RATE = [acol('Tỷ lệ %d' % i) for i in range(1, 8)]
+lim = json.load(open(os.path.join(IT, 'attr_appear_limit.json'), encoding='utf-8'))
+L_ID, L_ONLY, L_ONLYP, L_NOT, L_NOTP, L_SRC, L_GRP = lim['columns']
+limits = {str(r.get(L_ID)): r for r in lim['rows']}
+used = set(i for x in rows for i, _ in x['fixed'])
+# Một dòng có tới 3 hiệu ứng (magic): hiệu ứng 1 ở cột magic, a, b; hiệu ứng 2, 3 ở cuối (miêu tả ghi /1, /2, /3 cho từng hiệu ứng)
+ATTR_COLS = ['id', 'magic', 'a', 'b', 'flag', 'trig', 'desc', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'only', 'not', 'src', 'group', 'magic2', 'a2', 'b2', 'magic3', 'a3', 'b3']
+n_attr = 0
+with open(os.path.join(OUT, 'attrs.tsv'), 'w', encoding='utf-8') as fh:
+    fh.write('# Sinh bởi Tools/Jx2Gen/gen_items.py, đừng sửa tay. Cột: ' + ' '.join(ATTR_COLS) + '\n')
+    for r in at['rows']:
+        aid = str(r.get('ID')); rates = [int(r.get(c) or 0) for c in A_RATE]
+        if not r.get(A_MAGIC) or (aid not in used and sum(rates) == 0): continue
+        def ab(val):
+            v = str(val or '0').split(';'); return v[0] or '0', v[1] if len(v) > 1 and v[1] else '0'
+        a, b = ab(r.get(A_VAL)); more = []
+        for mc, vc in A_MORE: more += [r.get(mc) or ''] + list(ab(r.get(vc))) if r.get(mc) else ['', '0', '0']
+        lm = limits.get(aid, {})
+        fh.write('\t'.join(str(c) for c in [aid, r[A_MAGIC], a, b, r.get(A_FLAG) or 0, r.get(A_TRIG) or 0, clean(str(r.get(A_DESC) or '')).replace('<enter>', ' ')]
+                            + rates + [lm.get(L_ONLY, ''), lm.get(L_NOT, ''), lm.get(L_SRC, ''), lm.get(L_GRP, '')] + more) + '\n')
+        n_attr += 1
+
 COLS = ['id', 'slot', 'wtype', 'name', 'lvl', 'sex', 'body', 'branch', 'tier', 'dur', 'price', 'k', 'icon', 'show', 'set', 'drop', 'desc',
-        'look', 'hand']
+        'look', 'hand', 'fixed']
 rows.sort(key=lambda x: (x['slot'], x['r']['req_level'], x['id']))
 with open(os.path.join(OUT, 'items.tsv'), 'w', encoding='utf-8') as fh:
     fh.write('# Sinh bởi Tools/Jx2Gen/gen_items.py, đừng sửa tay. Cột: ' + ' '.join(COLS) + '\n')
@@ -151,7 +188,7 @@ with open(os.path.join(OUT, 'items.tsv'), 'w', encoding='utf-8') as fh:
         v = [x['id'], x['slot'], WTYPE.get(r['detail'], '') if x['slot'] == 'weapon' else '', clean(r['name']), r['req_level'], r.get('req_sex') or 0,
              r.get('req_body') or 0, x['branch'], r.get('tier') or 1, r.get('durability') or 0, r.get('price') or 0, x['k'], x['icon'],
              clean(r.get('show_type')), r.get('set_id') or 0, clean(r.get('drop_name')), clean(r.get('desc')), x['look'],
-             r.get('hand') or 0 if x['slot'] == 'weapon' else 0]
+             r.get('hand') or 0 if x['slot'] == 'weapon' else 0, ','.join('%s:%d' % f for f in x['fixed'])]
         fh.write('\t'.join(str(a) for a in v) + '\n')
 # Tủ đồ: mảnh mặc định (bộ phận số 0 của mỗi dáng, mỗi ô: khi ô trống) rồi mọi mảnh mà cột look dùng
 with open(os.path.join(OUT, 'wardrobe.tsv'), 'w', encoding='utf-8') as fh:
@@ -169,6 +206,7 @@ with open(os.path.join(OUT, 'wardrobe.tsv'), 'w', encoding='utf-8') as fh:
 cnt = {}
 for x in rows: cnt[x['slot']] = cnt.get(x['slot'], 0) + 1
 own = sum(1 for x in rows if x['own']); borrow = sum(1 for x in rows if x['look'] and not x['own'])
+print('dòng thuộc tính: %d định nghĩa, %d món có dòng cố định' % (n_attr, sum(1 for x in rows if x['fixed'])))
 print('mảnh hình: %d món có mảnh riêng, %d món mượn mảnh gần cấp, tủ đồ %d mảnh' % (own, borrow, len(done)))
 print('mẫu món: %d %s; icon: %d (thiếu %d); atlas %dx%d, %.1f MB' % (len(rows), cnt, len(tiles), miss, atlas.width, atlas.height,
       os.path.getsize(os.path.join(OUT, 'item-icons.png')) / 1e6))

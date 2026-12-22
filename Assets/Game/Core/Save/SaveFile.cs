@@ -261,6 +261,11 @@ namespace LacKiem.Save
         static void V15to16(JObject c) { AddMounts(c); c["v"] = 16.0; }
         /// <summary>Bản 18: rương ở Thủ khố (Data/BoxRules) rỗng, mở sẵn số trang mặc định, chưa gửi tiền</summary>
         static void V17to18(JObject c) { c["box"] = new JArray(); c["boxPages"] = (double)BoxRules.PAGES0; c["boxMoney"] = 0.0; c["v"] = 18.0; }
+        /// <summary>
+        /// Bản 19 (dòng thuộc tính kiểu JX2, đợt 7a): xóa toàn bộ đồ đang có (đang mặc, túi đồ, rương Thủ khố) theo lựa chọn của chủ dự án ở
+        /// trang "Duyệt thuộc tính đồ JX2" 22/12/2026; tiền, tiền gửi, số trang rương giữ nguyên
+        /// </summary>
+        static void V18to19(JObject c) { c["equip"] = new JObject(); c["bag"] = new JArray(); c["box"] = new JArray(); c["v"] = 19.0; }
         static void AddMounts(JObject c) { c["mounts"] = new JArray(); c["mount"] = ""; c["riding"] = false; }
         /// <summary>
         /// Chiêu làm tay cũ của Võ Tông (vt_*), Đạo Gia (dg_*) sang chiêu sinh từ JX2 cùng tên (bảng LEGACY trong Tools/Jx2Gen/gen_skills.py).
@@ -497,6 +502,7 @@ namespace LacKiem.Save
                 if (Num(c["v"]) < 16) V15to16(c);
                 if (Num(c["v"]) < 17) V16to17(c);
                 if (Num(c["v"]) < 18) V17to18(c);
+                if (Num(c["v"]) < 19) V18to19(c);
                 // Bù trường thiếu cho save đang ở bản mới nhất nhưng thiếu dữ liệu
                 var bot = (JObject)Json.ParseTree(Json.Stringify(BotConfig.DefaultBot()));
                 if (c["bot"] is JObject ob) foreach (var p in ob.Properties()) bot[p.Name] = p.Value.DeepClone();

@@ -23,6 +23,11 @@ namespace LacKiem.Sim
             if (!ChainOpen(sd)) return "chain"; if (Tr(sd.Qi) && Qi < sd.Qi) return "qi";
             if (Player.Mp < sd.Mp) return "mp"; return "ok";
         }
+        /// <summary>
+        /// Tầm tung khi có mục tiêu: chiêu quanh thân (nova) chỉ trúng trong bán kính của nó, nên lệnh đánh phải đi vào trong bán kính đó
+        /// (trước dùng tầm 7 ô, tung từ xa rồi đánh vào khoảng không)
+        /// </summary>
+        static double CastRange(SkillDef sd) => sd.Kind == "nova" ? Math.Min(sd.Range, Math.Max(1, sd.Radius)) : sd.Range;
         /** Thử tung chiêu ngay. 'far' nghĩa là phải lại gần hơn. */
         /// <summary>'ok' | 'cd' | 'mp' | 'lock' | 'far' | 'busy'</summary>
         public string Cast(string id, Actor t = null)
@@ -48,7 +53,7 @@ namespace LacKiem.Sim
             }
             if (t != null && sd.Kind != "buff" && sd.Kind != "heal" && sd.Kind != "summon" && !sd.Trap)
             {
-                double d = Dist(p.X, p.Y, t.X, t.Y) - t.R * 0.6; if (d > sd.Range || !ClearLine(p.X, p.Y, t.X, t.Y, 0.05)) return "far";
+                double d = Dist(p.X, p.Y, t.X, t.Y) - t.R * 0.6; if (d > CastRange(sd) || !ClearLine(p.X, p.Y, t.X, t.Y, 0.05)) return "far";
                 p.Dir = JsMath.Atan2(t.Y - p.Y, t.X - p.X);
             }
             HorseFor(sd);
@@ -129,8 +134,17 @@ namespace LacKiem.Sim
             double co = (nw ? sd.Coef : Skills.SkillCoef(sd, lv)) * q.K * (1 + ChainDmg(sd)); var t = MobAlive(q.Target);
             double lk(double k) => nw ? 1 : 1 + k * (lv - 1);
             double tx = t?.X ?? q.X, ty = t?.Y ?? q.Y;
+            // Đòn nhiều nhịp chỉ đẩy lùi, kéo về ở nhịp cuối, để kẻ địch không văng khỏi tầm từ nhịp đầu rồi hụt các nhịp sau
+            pushNow = sd.Beats == null || q.Beat >= sd.Beats.Length;
             void fx(double x, double y, double r) => Emit(new FxEvent { Fx = sd.Fx, X = x, Y = y, Dir = p.Dir, R = r, Color = sd.Color, Skill = sd.Id });
             List<Actor> around(double x, double y, double r) => Mobs.FindAll(m => m.Hp > 0 && JsMath.Hypot(m.X - x, m.Y - y) < r + m.R);
+            // Thế đứng kèm chiêu tấn công (Kỳ Môn Thuẫn: chậm chạy, tăng phòng thủ; Cửu Vỹ Hoa Tiên Quyết: miễn dịch lúc xuất chiêu),
+            // đặt lên người ra đòn một lần ở nhịp đầu
+            if (sd.Buff != null && sd.Kind != "buff" && sd.Kind != "heal" && q.Beat <= 1)
+            {
+                var sb = sd.Buff.Clone(); sb.Id = sd.Id; sb.Name = sd.Name; sb.T = sd.Buff.Dur; sb.Color = sd.Color;
+                AddBuff(p, sb);
+            }
             switch (sd.Kind)
             {
                 case "strike" when sd.Single:
@@ -175,6 +189,7 @@ namespace LacKiem.Sim
                     }
                 case "nova":
                     fx(p.X, p.Y, sd.Radius);
+                    if (sd.Dance) StopDance();
                     if (Tr(sd.Ticks)) Zones.Add(new Zone { Id = nid++, X = p.X, Y = p.Y, R = sd.Radius, T = 0, Dur = sd.Ticks.Value * sd.Every.Value, Every = sd.Every.Value, Next = 0, Owner = p.Id, Skill = sd, Coef = co, Fx = sd.Fx, Color = sd.Color, Friendly = true, Follow = p.Id });
                     else foreach (var m in around(p.X, p.Y, sd.Radius)) { Hit(p, m, co, sd); PushPull(p, m, sd); }
                     if (Tr(sd.Heal)) HealPlayer(Atk(p, DmgOf(sd)) * sd.Heal.Value * lk(0.08));
@@ -192,12 +207,6 @@ namespace LacKiem.Sim
                         // Dải lửa quét cuối: rộng gấp đôi, xuyên thấu, đi sau luồng cuối cùng
                         if (sd.Finish.HasValue)
                             Projs.Add(new Projectile { Id = nid++, X = p.X, Y = p.Y, Vx = JsMath.Cos(b) * 13, Vy = JsMath.Sin(b) * 13, Left = fly, Owner = p.Id, Skill = sd, Coef = co * sd.Finish.Value, Pierce = true, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = sd.Radius * 2 * Skills.PROJ_HIT_K, Delay = (sd.Gap ?? 0) * n + Skills.WAVE_WAIT, Wave = true });
-                        // Thế đứng kèm chiêu bắn (Kỳ Môn Thuẫn: chậm chạy, tăng phòng thủ cho bản thân), đặt một lần ở nhịp đầu
-                        if (sd.Buff != null && q.Beat <= 1)
-                        {
-                            var nb = sd.Buff.Clone(); nb.Id = sd.Id; nb.Name = sd.Name; nb.T = sd.Buff.Dur; nb.Color = sd.Color;
-                            AddBuff(p, nb);
-                        }
                         break;
                     }
                 case "blast" when sd.Trap:
@@ -277,7 +286,10 @@ namespace LacKiem.Sim
                         if (sd.Gather) { fx(p.X, p.Y, 1); AddQi(1); break; }
                         // Bật tắt: đang bật thì tung lần nữa là tắt
                         if (sd.Toggle && p.Buffs.Exists(x => x.Id == sd.Id)) { p.Buffs = p.Buffs.FindAll(x => x.Id != sd.Id); Rev++; break; }
+                        if (sd.Dance) StopDance();
                         fx(p.X, p.Y, sd.Toggle && sd.Radius > 0 ? sd.Radius : 1); var b = sd.Buff;
+                        // Chiêu chỉ để ngưng điệu (Đoạn Thủy Tâm Pháp ngắt cầm khúc) không có tăng sức kèm theo
+                        if (b == null) break;
                         var nb = b.Clone();
                         nb.Id = sd.Id; nb.Name = sd.Name; nb.T = b.Dur * lk(0.03); nb.Color = sd.Color;
                         // Trên lôi đài khiên nhỏ theo cùng hệ số với sát thương đối kháng (Arena.PVP_DMG)
@@ -288,7 +300,7 @@ namespace LacKiem.Sim
                         break;
                     }
                 case "heal":
-                    fx(p.X, p.Y, sd.Radius); HealPlayer(Atk(p, DmgOf(sd)) * sd.Heal.Value * lk(0.1) + p.St.HpMax * 0.08);
+                    fx(p.X, p.Y, sd.Radius); HealPlayer(Tr(sd.HealP) ? p.St.HpMax * sd.HealP.Value : Atk(p, DmgOf(sd)) * sd.Heal.Value * lk(0.1) + p.St.HpMax * 0.08);
                     // Chiêu hồi máu không có sát thương (Coef 0, các chiêu hồi máu sinh từ JX2) thì không chạm quái, không kéo thù
                     if (co > 0) foreach (var m in around(p.X, p.Y, sd.Radius)) Hit(p, m, co, sd);
                     break;
@@ -334,6 +346,10 @@ namespace LacKiem.Sim
             for (int i = 0; i <= mine.Count - max; i++) Zones.Remove(mine[i]);
             Zones.Add(new Zone { Id = nid++, X = tx, Y = ty, R = sd.Radius, T = 0, Dur = Skills.TRAP_LIFE, Every = Skills.TRAP_STEP, Next = Skills.TRAP_ARM, Owner = p.Id, Skill = sd, Coef = co, Fx = sd.Fx, Color = sd.Color, Friendly = true, Trap = true });
         }
+        /// <summary>Ngưng mọi điệu múa (SkillDef.Dance) của người chơi đang chạy</summary>
+        void StopDance() { if (Zones.RemoveAll(z => z.Friendly && z.Skill != null && z.Skill.Dance) > 0) Rev++; }
+        /// <summary>Điệu múa đang múa (id chiêu), null khi không múa</summary>
+        public string Dancing { get { foreach (var z in Zones) if (z.Friendly && z.Skill != null && z.Skill.Dance) return z.Skill.Id; return null; } }
         /// <summary>Số bẫy của chiêu này đang nằm chờ</summary>
         public int TrapsOf(string id) { int n = 0; foreach (var z in Zones) if (z.Trap && z.Skill.Id == id) n++; return n; }
         /// <summary>Bẫy với kẻ địch: có con chạm vào (trong bán kính bẫy) thì kích lên mọi con trong bán kính rồi tan; true là đã kích</summary>
@@ -354,7 +370,7 @@ namespace LacKiem.Sim
             if (dst.Hp <= 0) return;
             if (dst == Player && Qi > 0) QiBack();
             // Né tránh đối kháng: điểm né của người bị đánh đối với điểm chính xác của người đánh (cộng bùa chính xác), cộng bùa né tạm thời
-            double dodge = Math.Min(Attrs.CAPS.Dodge, Attrs.DodgeChance(dst.St.DodgeR, src.St.AccR + Mod(src, ModK.Acc)) + Mod(dst, ModK.Dodge));
+            double dodge = Math.Min(Attrs.CAPS.Dodge, Attrs.DodgeChance(dst.St.DodgeR, (src.St.AccR + Mod(src, ModK.Acc)) * Math.Max(0, 1 + Mod(src, ModK.AccP))) + Mod(dst, ModK.Dodge));
             if (Rng.Chance(dodge)) { Emit(new MissEvent { X = dst.X, Y = dst.Y }); if (dst.Kind == "mob") Aggro(dst, src); return; }
             SrcInfo(src, sd, out var t, out var e); bool crit = Rng.Chance(Math.Min(Attrs.CAPS.Crit, src.St.Crit + Mod(src, ModK.Crit)));
             double def = (t == "noi" ? dst.St.Mdef * (1 + Mod(dst, ModK.MdefP)) : dst.St.Pdef) * (1 + Mod(dst, ModK.DefP));
@@ -688,10 +704,11 @@ namespace LacKiem.Sim
         /// </summary>
         void PushPull(Actor p, Actor m, SkillDef sd)
         {
-            if (m.Hp <= 0 || m.Def?.Boss == true) return;
+            if (!pushNow || m.Hp <= 0 || m.Def?.Boss == true) return;
             if (Tr(sd.Push)) Knock(m, m.X - p.X, m.Y - p.Y, sd.Push.Value);
             else if (sd.Pull) { double d = Dist(p.X, p.Y, m.X, m.Y); if (d > 1.05) Knock(m, p.X - m.X, p.Y - m.Y, d - 1); }
         }
+        bool pushNow = true;
         /// <summary>Đẩy lùi: lùi theo hướng (dx, dy) tối đa dist ô, từng bước 0,25 ô, dừng trước ô chặn; bỏ đường đang đi</summary>
         void Knock(Actor m, double dx, double dy, double dist)
         {
@@ -742,6 +759,13 @@ namespace LacKiem.Sim
                 if (was < 0 && !z.Friendly) Emit(new FxEvent { Fx = z.Fx, X = z.X, Y = z.Y, Dir = 0, R = z.R, Color = z.Color });
                 z.Next -= dt; if (z.Next > 0) continue; z.Next += z.Every;
                 var o = Actor(z.Owner); if (o == null || (o.Hp <= 0 && !z.Friendly)) { z.T = z.Dur + 1; continue; }
+                // Điệu múa trừ nội lực theo nhịp của nó; không đủ nội lực thì dừng múa
+                if (z.Friendly && z.Skill != null && z.Skill.Dance && Tr(z.Skill.Drain))
+                {
+                    double need = z.Skill.Drain.Value * z.Every;
+                    if (o.Mp < need) { z.T = z.Dur + 1; Log(z.Skill.Name + " dừng vì hết nội lực.", "info"); Rev++; continue; }
+                    o.Mp -= need;
+                }
                 if (z.Trap) { if (TrapTry(z, o)) z.T = z.Dur + 1; }
                 else if (z.Wall) { var list = Mobs; for (int i = 0; i < list.Count; i++) WallTry(z, o, list[i]); }
                 else if (z.Friendly) { var list = Mobs; for (int i = 0; i < list.Count; i++) ZoneTry(z, o, list[i]); }
@@ -759,6 +783,12 @@ namespace LacKiem.Sim
             if (!Blocked(nx, ny)) { m.X = nx; m.Y = ny; }
             if (!z.HitAt.TryGetValue(m.Id, out var at) || z.T - at >= Skills.WALL_HIT) { z.HitAt[m.Id] = z.T; Hit(o, m, z.Coef, z.Skill); }
         }
-        void ZoneTry(Zone z, Actor o, Actor m) { if (m.Hp > 0 && JsMath.Hypot(m.X - z.X, m.Y - z.Y) < z.R + (z.Friendly ? m.R : 0)) Hit(o, m, z.Coef, z.Skill); }
+        void ZoneTry(Zone z, Actor o, Actor m)
+        {
+            if (!(m.Hp > 0 && JsMath.Hypot(m.X - z.X, m.Y - z.Y) < z.R + (z.Friendly ? m.R : 0))) return;
+            Hit(o, m, z.Coef, z.Skill);
+            // Vùng đẩy lùi (vũ đạo Mị Hoa): mỗi nhịp đẩy kẻ địch ra xa tâm vùng; boss không bị đẩy
+            if (z.Friendly && !z.Trap && Tr(z.Skill?.Push) && m.Hp > 0 && m.Def?.Boss != true) Knock(m, m.X - z.X, m.Y - z.Y, z.Skill.Push.Value);
+        }
     }
 }

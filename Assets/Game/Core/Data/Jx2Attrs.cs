@@ -1,0 +1,372 @@
+// Dòng thuộc tính của đồ JX2 (đợt 7a, chủ dự án duyệt ở trang "Duyệt thuộc tính đồ JX2" 22/12/2026). Nguồn: bảng item_attribute của
+// server (Jx2Data/attrs.tsv, Tools/Jx2Gen/gen_items.py sinh), dòng cố định của từng mẫu ở cột "fixed" của bảng mẫu (item_inhesion_attr).
+// JX2 quyết định dòng nào, cấp mấy (1..7), ngẫu nhiên trong khoảng nào; độ lớn theo đường cong của game (CURVE), dòng mạnh nhất có thể ở
+// cấp đồ đó (cấp trần CapLevel) bằng trần của game, nên nhịp lên cấp giữ như đã đo bằng sim. Năm thuộc tính gốc JX2 vào tiềm năng cùng
+// nghĩa; Khí Hải, Ý Chí, May Mắn, Hút máu, Tốc chạy và (Cao) Tất cả thuộc tính là dòng riêng của game. Dòng lõi chưa tính được (theo
+// chiêu, kích hoạt khi đánh trúng, hệ thống chưa có) vẫn hiện trên thẻ đồ nhưng không có tác dụng và không rơi ngẫu nhiên.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using LacKiem.Core;
+
+namespace LacKiem.Data
+{
+    /// <summary>Một dòng của bảng item_attribute: loại (magic), trị số a;b, cách sinh, điều kiện phát sinh, tỉ lệ cấp 1..7, giới hạn xuất hiện</summary>
+    public sealed class AttrRow
+    {
+        public string Id, Magic, Desc, Group;
+        /// <summary>Hiệu ứng 1 (Magic, A, B là bản sao của Magics[0], As[0], Bs[0]); một dòng có tới 3 hiệu ứng, miêu tả ghi /1, /2, /3</summary>
+        public double A, B;
+        public string[] Magics = new string[3];
+        public double[] As = new double[3], Bs = new double[3];
+        /// <summary>0 ngẫu nhiên trong khoảng của cấp, 1 cố định a + (cấp − 1)·b</summary>
+        public int Flag;
+        /// <summary>Điều kiện phát sinh: 0 khi mặc; 1, 2, 3, 5, 6 kích hoạt theo đòn đánh (chưa làm, đợt 7c)</summary>
+        public int Trig;
+        /// <summary>Tỉ lệ xuất hiện của cấp 1..7 (thang 1.000.000); tổng 0 là dòng chỉ có ở dạng cố định</summary>
+        public double[] Rate = new double[7];
+        /// <summary>Loại món (detail của JX2) chỉ được có, không được có dòng này; rỗng là không giới hạn</summary>
+        public int[] Only = new int[0], Not = new int[0];
+        /// <summary>Nguồn: 1 chỉ từ kỹ năng sống (không rơi từ quái), 2 quái rơi, 0 không ghi</summary>
+        public int Src;
+        public double RateSum { get { double s = 0; foreach (var r in Rate) s += r; return s; } }
+    }
+
+    /// <summary>Một dòng cố định của mẫu: dòng gốc, cấp, và các hiệu ứng có tác dụng đã quy đổi (rỗng là dòng chưa có tác dụng)</summary>
+    public sealed class FixedLine { public AttrRow Row; public int Lv; public Affix[] Live; }
+
+    public static class Jx2Attrs
+    {
+        public const string TSV = "jx2-attrs.tsv", SRC_TSV = "attrs.tsv";
+        public static readonly Dictionary<string, AttrRow> BY_ID = new Dictionary<string, AttrRow>();
+        public static bool Loaded => BY_ID.Count > 0;
+
+        /// <summary>Nạp bảng từ nội dung tệp attrs.tsv; nạp lại thì thay bảng cũ (dòng cố định của mẫu tính lại lần sau)</summary>
+        public static void Load(string tsv)
+        {
+            Unload();
+            if (string.IsNullOrEmpty(tsv)) return;
+            var ci = CultureInfo.InvariantCulture;
+            foreach (var raw in tsv.Split('\n'))
+            {
+                var line = raw.TrimEnd('\r');
+                if (line.Length == 0 || line[0] == '#') continue;
+                var f = line.Split('\t'); if (f.Length < 18) continue;
+                double N(int i) => double.TryParse(f[i], NumberStyles.Float, ci, out var v) ? v : 0;
+                var r = new AttrRow { Id = f[0], Magic = f[1], A = N(2), B = N(3), Flag = (int)N(4), Trig = (int)N(5), Desc = f[6], Src = (int)N(16), Group = f[17] };
+                for (int i = 0; i < 7; i++) r.Rate[i] = N(7 + i);
+                r.Only = Ints(f[14]); r.Not = Ints(f[15]);
+                r.Magics[0] = r.Magic; r.As[0] = r.A; r.Bs[0] = r.B;
+                for (int i = 1; i < 3; i++) if (f.Length > 15 + 3 * i + 2 && f[15 + 3 * i].Length > 0) { r.Magics[i] = f[15 + 3 * i]; r.As[i] = N(16 + 3 * i); r.Bs[i] = N(17 + 3 * i); }
+                BY_ID[r.Id] = r;
+            }
+        }
+        public static void Unload() { BY_ID.Clear(); Reset(); }
+        /// <summary>Bỏ bộ đệm tính từ bảng mẫu (Jx2Items nạp lại hay bỏ bảng thì gọi)</summary>
+        public static void Reset() { pools.Clear(); slotMagic = null; }
+        static int[] Ints(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return new int[0];
+            var l = new List<int>(); foreach (var x in s.Split(';')) if (int.TryParse(x, out var v)) l.Add(v);
+            return l.ToArray();
+        }
+        public static AttrRow Get(string id) => id != null && BY_ID.TryGetValue(id, out var r) ? r : null;
+
+        /// <summary>Đọc Jx2Data/attrs.tsv cạnh bảng mẫu (Editor, sim, test); không có tệp thì false</summary>
+        public static bool LoadFile(string path)
+        {
+            if (string.IsNullOrEmpty(path) || !File.Exists(path)) return false;
+            Load(File.ReadAllText(path)); return Loaded;
+        }
+
+        /* ---------- Loại dòng JX2 sang khóa chỉ số game ---------- */
+
+        /// <summary>
+        /// Loại dòng (magic) có tác dụng trong đợt này sang khóa chỉ số của game (Chars.CalcStats) và hệ số nhân thêm (dòng công nhỏ
+        /// nhất, lớn nhất trên vũ khí tính nửa dòng sát thương). Loại không có ở đây là dòng chưa có tác dụng.
+        /// </summary>
+        static readonly Dictionary<string, (string K, double M)> MAGIC = new Dictionary<string, (string, double)>
+        {
+            ["state_life_max_point_add"] = ("hp", 1), ["state_life_max_percent_add"] = ("hpP", 1),
+            ["state_neili_max_point_add"] = ("mp", 1), ["state_neili_max_percent_add"] = ("mpP", 1),
+            ["state_p_attack_percent_add"] = ("patkP", 1), ["state_m_attack_percent_add"] = ("matkP", 1),
+            ["state_damage_point"] = ("dmg", 1),
+            ["state_inc_max_physics_damage"] = ("dmg", 0.5), ["state_inc_min_physics_damage"] = ("dmg", 0.5),
+            ["state_inc_max_neili_damage"] = ("dmg", 0.5), ["state_inc_min_neili_damage"] = ("dmg", 0.5),
+            ["state_o_defence_point_add"] = ("pdef", 1), ["state_i_defence_point_add"] = ("mdef", 1),
+            ["state_physical_parmor_per_add"] = ("pdefP", 1), ["state_magic_parmor_per_add"] = ("mdefP", 1),
+            // "Ngoại phòng −x%" (hiệu ứng 2 của dòng là Ngoại công +%), bản nội công
+            ["state_physical_parmor_poi_dec"] = ("pdefP", -1), ["state_magic_parmor_poi_dec"] = ("mdefP", -1),
+            ["state_burst_enhance_rate"] = ("haste", 1), ["state_attack_speed_add"] = ("haste", 1),
+            ["state_accuracy_point_increase"] = ("accR", 1), ["state_dodge_point_increase"] = ("dodgeR", 1),
+            ["state_max_damage"] = ("crit", 1), ["state_critical_hit_rate"] = ("crit", 1), ["state_critical_point_increase"] = ("critD", 1),
+            ["state_element_metal_defend_point_add"] = ("res_kim", 1), ["state_element_wood_defend_point_add"] = ("res_moc", 1),
+            ["state_element_water_defend_point_add"] = ("res_thuy", 1), ["state_element_fire_defend_point_add"] = ("res_hoa", 1),
+            ["state_element_earth_defend_point_add"] = ("res_tho", 1), ["state_element_all_defend_point_add"] = ("res", 1),
+            ["state_life_percent_per10s_anytime"] = ("hpRegP", 1), ["state_neili_percent_per10s_anytime"] = ("mpRegP", 1),
+            // Kháng choáng và chống từng loại khống chế gộp vào kháng khống chế; "Đồng đội tránh hỗn loạn..." tính cho bản thân (chơi một mình)
+            ["state_interrupt_rate_dec"] = ("ccRes", 1), ["state_diffuse_skill_effect"] = ("ccRes", 1),
+            ["state_slow_immune"] = ("ccRes", 1), ["state_attack_burst_dec_immune"] = ("ccRes", 1), ["state_knockback_immune"] = ("ccRes", 1),
+            ["state_knockdown_immune"] = ("ccRes", 1), ["state_paralysis_immune"] = ("ccRes", 1), ["state_vertigo_immune"] = ("ccRes", 1),
+            ["state_fetter_immune"] = ("ccRes", 1), ["state_confusion_immune"] = ("ccRes", 1), ["state_sleep_immune"] = ("ccRes", 1),
+            ["state_poison_defence"] = ("dotRed", 1), ["state_ignore_poison_damage"] = ("dotRed", 1),
+            ["state_medicine_time_increase"] = ("healIn", 1), ["state_inc_exp_gain"] = ("xpP", 1),
+            ["state_add_strength"] = ("coluc", 1), ["state_add_energy"] = ("noinang", 1), ["state_add_vitality"] = ("thechat", 1),
+            ["state_add_dexterity"] = ("phanxa", 1), ["state_add_observe"] = ("cambien", 1), ["state_add_allability"] = ("allPot5", 1),
+        };
+
+        /// <summary>Khóa chỉ số game của hiệu ứng i của dòng (chỉ dòng phát sinh khi mặc); null là hiệu ứng chưa có tác dụng</summary>
+        public static string KeyAt(AttrRow r, int i) => r != null && r.Trig == 0 && r.Magics[i] != null && MAGIC.TryGetValue(r.Magics[i], out var m) ? m.K : null;
+        /// <summary>Khóa của hiệu ứng chính (hiệu ứng 1): dòng ngẫu nhiên chỉ rút dòng có hiệu ứng chính có tác dụng</summary>
+        public static string KeyOf(AttrRow r) => KeyAt(r, 0);
+
+        /// <summary>Một khóa chỉ số game: tên hiển thị (dòng riêng của game, tiềm năng), có phải phần trăm, trần theo cấp đồ</summary>
+        public sealed class KeyDef { public string Name; public bool Pct; public Func<double, double> Max; }
+        static KeyDef D(string name, bool pct, Func<double, double> max) => new KeyDef { Name = name, Pct = pct, Max = max };
+        /// <summary>
+        /// Trị số lớn nhất của một dòng ở cấp đồ l (dòng cấp trần, lăn tối đa). Khóa đã có trong game giữ đúng trần cũ của Items.AFFIX;
+        /// khóa mới đặt theo cỡ chỉ số gốc của đồ cùng cấp. Phần trăm ghi dạng phần (0,05 là 5%)
+        /// </summary>
+        public static readonly Dictionary<string, KeyDef> CURVE = new Dictionary<string, KeyDef>
+        {
+            ["hp"] = D("Sinh lực", false, l => 6 + 2 * l), ["hpP"] = D("Sinh lực", true, l => 0.04 + l * 0.0015),
+            ["mp"] = D("Nội lực", false, l => 4 + 1.2 * l), ["mpP"] = D("Nội lực", true, l => 0.04 + l * 0.0015),
+            ["patkP"] = D("Ngoại công", true, l => 0.04 + l * 0.0014), ["matkP"] = D("Nội công", true, l => 0.04 + l * 0.0014),
+            ["dmg"] = D("Sát thương", false, l => 2 + 0.6 * l),
+            ["pdef"] = D("Ngoại phòng", false, l => 2 + 0.8 * l), ["mdef"] = D("Nội phòng", false, l => 2 + 0.8 * l),
+            ["pdefP"] = D("Ngoại phòng", true, l => 0.06 + l * 0.002), ["mdefP"] = D("Nội phòng", true, l => 0.06 + l * 0.002),
+            ["haste"] = D("Tốc độ xuất chiêu", true, l => 0.03 + l * 0.0008),
+            ["accR"] = D("Chính xác", false, l => 3 + l), ["dodgeR"] = D("Né tránh", false, l => 3 + l),
+            ["crit"] = D("Chí mạng", true, l => 0.02 + l * 0.0006), ["critD"] = D("Sát thương chí mạng", true, l => 0.08 + l * 0.003),
+            ["res_kim"] = D("Kháng kim", true, l => 0.03 + l * 0.0008), ["res_moc"] = D("Kháng mộc", true, l => 0.03 + l * 0.0008),
+            ["res_thuy"] = D("Kháng thủy", true, l => 0.03 + l * 0.0008), ["res_hoa"] = D("Kháng hỏa", true, l => 0.03 + l * 0.0008),
+            ["res_tho"] = D("Kháng thổ", true, l => 0.03 + l * 0.0008), ["res"] = D("Kháng ngũ hành", true, l => 0.02 + l * 0.0006),
+            ["hpRegP"] = D("Mỗi 10 giây hồi sinh lực", true, l => 0.004 + l * 0.0001), ["mpRegP"] = D("Mỗi 10 giây hồi nội lực", true, l => 0.004 + l * 0.0001),
+            ["ccRes"] = D("Kháng khống chế", true, l => 0.02 + l * 0.0006), ["dotRed"] = D("Giảm độc sát", true, l => 0.03 + l * 0.001),
+            ["healIn"] = D("Hiệu quả thương dược", true, l => 0.03 + l * 0.001), ["xpP"] = D("Kinh nghiệm nhận", true, l => 0.03 + l * 0.0008),
+            // Tiềm năng: trần như dòng tiềm năng cũ; Tất cả thuộc tính cộng mỗi tiềm năng nửa dòng đơn lẻ (5 tiềm năng ghép JX2, bản Cao cả 8)
+            ["coluc"] = D("Cơ Lực", false, l => 2 + l * 0.5), ["noinang"] = D("Nội Năng", false, l => 2 + l * 0.5),
+            ["thechat"] = D("Thể Chất", false, l => 2 + l * 0.5), ["khihai"] = D("Khí Hải", false, l => 2 + l * 0.5),
+            ["phanxa"] = D("Phản Xạ", false, l => 2 + l * 0.5), ["cambien"] = D("Cảm Biến", false, l => 2 + l * 0.5),
+            ["ychi"] = D("Ý Chí", false, l => 2 + l * 0.5), ["mayman"] = D("May Mắn", false, l => 2 + l * 0.5),
+            ["allPot5"] = D("Tất cả thuộc tính", false, l => 1 + l * 0.25), ["allPot8"] = D("(Cao) Tất cả thuộc tính", false, l => 1 + l * 0.25),
+            // Dòng riêng của game giữ lại (chủ dự án: bỏ Tiền rơi, giữ Hút máu, Tốc chạy)
+            ["leech"] = D("Hút máu", true, l => 0.01 + l * 0.0003), ["speed"] = D("Tốc độ chạy", true, l => 0.04 + l * 0.0008),
+        };
+        /// <summary>Năm tiềm năng ghép với thuộc tính gốc JX2 (dòng Tất cả thuộc tính cộng vào đây)</summary>
+        public static readonly string[] POT5 = { "coluc", "noinang", "thechat", "phanxa", "cambien" };
+
+        /// <summary>Dòng riêng của game rơi ngẫu nhiên cùng dòng JX2: khóa và ô được có (null là mọi ô); bản Cao chỉ từ phẩm Cực phẩm</summary>
+        static readonly (string K, string[] Slots, double MinQ)[] OWN =
+        {
+            ("khihai", null, 0), ("ychi", null, 0), ("mayman", null, 0),
+            ("leech", new[] { "weapon", "ring" }, 0), ("speed", new[] { "pants" }, 0), ("allPot8", null, 3),
+        };
+
+        /// <summary>Cấp dòng cao nhất có thể ở cấp đồ lvl (trang duyệt: cấp 1–9 tối đa 2, 10–19 cấp 3, 20–34 cấp 4, 35–49 cấp 5, 50–64 cấp 6, từ 65 cấp 7)</summary>
+        public static int CapLevel(double lvl) => lvl < 10 ? 2 : lvl < 20 ? 3 : lvl < 35 ? 4 : lvl < 50 ? 5 : lvl < 65 ? 6 : 7;
+        /// <summary>Khoảng trị số gốc JX2 của cấp n: cấp 1 từ a/2 tới a, cấp n từ a + (n−2)·b tới a + (n−1)·b; dòng cố định (Flag 1) là a + (n−1)·b</summary>
+        public static double RawMin(AttrRow r, int n, int i = 0) => r.Flag == 1 ? RawMax(r, n, i) : n <= 1 ? r.As[i] / 2 : r.As[i] + (n - 2) * r.Bs[i];
+        public static double RawMax(AttrRow r, int n, int i = 0) => n <= 1 ? r.As[i] : r.As[i] + (n - 1) * r.Bs[i];
+
+        /// <summary>Hệ số chung của dòng cố định so với dòng ngẫu nhiên cùng cấp (chỉnh theo sim 64 giờ nếu đồ quá mạnh)</summary>
+        public const double FIXED_K = 0.6;
+
+        /// <summary>
+        /// Các hiệu ứng có tác dụng của dòng JX2 r cấp n, lăn roll trong [0, 1], trên món cấp lvl: mỗi hiệu ứng một Affix cùng mã dòng J,
+        /// cấp L, số thứ tự I. Hiệu ứng chưa có tác dụng thì bỏ (thẻ đồ vẫn in theo lời gốc)
+        /// </summary>
+        public static List<Affix> Line(AttrRow r, int n, double roll, double lvl, double k = 1)
+        {
+            var res = new List<Affix>();
+            if (r == null) return res;
+            for (int i = 0; i < 3; i++)
+            {
+                var key = KeyAt(r, i); if (key == null || !CURVE.TryGetValue(key, out var d)) continue;
+                double top = RawMax(r, CapLevel(lvl), i); if (!(top > 0)) continue;
+                double raw = RawMin(r, n, i) + (RawMax(r, n, i) - RawMin(r, n, i)) * Math.Max(0, Math.Min(1, roll));
+                double v = d.Max(lvl) * MAGIC[r.Magics[i]].M * raw / top * k;
+                v = d.Pct ? Math.Round(v, 4) : Math.Sign(v) * Math.Max(1, Js.Round(Math.Abs(v)));
+                res.Add(new Affix { K = key, V = v, J = r.Id, L = n, I = i > 0 ? i : (double?)null });
+            }
+            return res;
+        }
+
+        /// <summary>Dòng cố định của mẫu t (cột "fixed"), quy đổi một lần rồi giữ trong mẫu; bảng thuộc tính chưa nạp thì rỗng</summary>
+        public static List<FixedLine> FixedOf(ItemTpl t)
+        {
+            if (t == null || !Loaded) return EMPTY;
+            if (t.FixedLines != null) return t.FixedLines;
+            var l = new List<FixedLine>();
+            if (!string.IsNullOrEmpty(t.Fixed))
+                foreach (var pair in t.Fixed.Split(','))
+                {
+                    var kv = pair.Split(':'); var r = Get(kv[0]); if (r == null) continue;
+                    int n = kv.Length > 1 && int.TryParse(kv[1], out var x) ? Math.Max(1, Math.Min(7, x)) : 1;
+                    l.Add(new FixedLine { Row = r, Lv = n, Live = Line(r, n, 0.5, t.Lvl, FIXED_K).ToArray() });
+                }
+            var live = new List<Affix>(); foreach (var f in l) live.AddRange(f.Live);
+            t.FixedLive = live.ToArray();
+            return t.FixedLines = l;
+        }
+        static readonly List<FixedLine> EMPTY = new List<FixedLine>();
+        static readonly Affix[] NONE = new Affix[0];
+        /// <summary>Phần có tác dụng của dòng cố định (CalcStats đọc mỗi lần, không cấp phát)</summary>
+        public static Affix[] FixedLive(ItemTpl t) { if (t == null || !Loaded) return NONE; if (t.FixedLive == null) FixedOf(t); return t.FixedLive ?? NONE; }
+
+        /* ---------- Dòng ngẫu nhiên ---------- */
+
+        /// <summary>Loại dòng có tác dụng mà JX2 từng gắn cố định trên món của từng ô: dòng ngẫu nhiên của ô chỉ rút trong các loại này</summary>
+        static Dictionary<string, HashSet<string>> slotMagic;
+        static readonly Dictionary<string, List<AttrRow>> pools = new Dictionary<string, List<AttrRow>>();
+
+        static HashSet<string> MagicOfSlot(string slot)
+        {
+            if (slotMagic == null)
+            {
+                slotMagic = new Dictionary<string, HashSet<string>>();
+                foreach (var t in Jx2Items.ALL)
+                {
+                    if (!slotMagic.TryGetValue(t.Slot, out var set)) slotMagic[t.Slot] = set = new HashSet<string>();
+                    foreach (var f in FixedOf(t)) if (f.Live.Length > 0 && KeyOf(f.Row) != null) set.Add(f.Row.Magic);
+                }
+            }
+            return slotMagic.TryGetValue(slot, out var s) ? s : new HashSet<string>();
+        }
+
+        /// <summary>
+        /// Dòng JX2 rơi được trên món ô slot, loại detail: dòng có tỉ lệ, phát sinh khi mặc, có tác dụng, loại có trên ô này, đúng giới hạn
+        /// xuất hiện, không phải dòng chỉ từ kỹ năng sống; mỗi loại lấy một dòng đại diện (tổng tỉ lệ lớn nhất)
+        /// </summary>
+        static List<AttrRow> Pool(string slot, int detail)
+        {
+            string key = slot + "|" + detail;
+            if (pools.TryGetValue(key, out var l)) return l;
+            var allow = MagicOfSlot(slot); var best = new Dictionary<string, AttrRow>();
+            foreach (var r in BY_ID.Values)
+            {
+                if (r.RateSum <= 0 || KeyOf(r) == null || !allow.Contains(r.Magic) || r.Src == 1) continue;
+                if (r.Only.Length > 0 && Array.IndexOf(r.Only, detail) < 0) continue;
+                if (Array.IndexOf(r.Not, detail) >= 0) continue;
+                if (!best.TryGetValue(r.Magic, out var o) || r.RateSum > o.RateSum || (r.RateSum == o.RateSum && string.CompareOrdinal(r.Id, o.Id) < 0)) best[r.Magic] = r;
+            }
+            l = new List<AttrRow>(best.Values);
+            l.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
+            return pools[key] = l;
+        }
+
+        static double Weight(AttrRow r, int cap) { double s = 0; for (int i = 0; i < cap && i < 7; i++) s += r.Rate[i]; return s; }
+        static int PickLevel(AttrRow r, int cap, Rng rng)
+        {
+            double w = Weight(r, cap); if (!(w > 0)) return 1;
+            double x = rng.Next() * w;
+            for (int i = 0; i < cap && i < 7; i++) { x -= r.Rate[i]; if (x < 0) return i + 1; }
+            return cap;
+        }
+
+        /// <summary>
+        /// Gieo dòng ngẫu nhiên cho món mẫu t, cấp lvl, phẩm chất q: q dòng khác loại, khác nhóm đối nghịch, chọn theo tỉ lệ của bảng JX2
+        /// trong các cấp không quá CapLevel(lvl); dòng riêng của game (OWN) mượn tỉ lệ của dòng Sức mạnh cùng ô. rng là RNG riêng của món
+        /// </summary>
+        public static List<Affix> Roll(ItemTpl t, double lvl, double q, Rng rng)
+        {
+            var res = new List<Affix>();
+            if (t == null || !Loaded || q < 1) return res;
+            int detail = int.TryParse(t.Id.Split('_')[0], out var dv) ? dv : -1, cap = CapLevel(lvl);
+            var pool = Pool(t.Slot, detail);
+            AttrRow proto = pool.Find(r => r.Magic == "state_add_strength") ?? (pool.Count > 0 ? pool[0] : null);
+            if (proto == null) return res;
+            // Ứng viên: dòng JX2 và dòng riêng (mượn tỉ lệ, khoảng trị số của dòng mẫu proto)
+            var cand = new List<(AttrRow R, string Own, double W)>();
+            foreach (var r in pool) cand.Add((r, null, Weight(r, cap)));
+            foreach (var (k, slots, minQ) in OWN)
+                if ((slots == null || Array.IndexOf(slots, t.Slot) >= 0) && q >= minQ) cand.Add((proto, k, Weight(proto, cap)));
+            var usedKey = new HashSet<string>(); var usedGroup = new HashSet<string>();
+            for (int i = 0; i < q && cand.Count > 0; i++)
+            {
+                double sum = 0; foreach (var c in cand) sum += c.W;
+                if (!(sum > 0)) break;
+                double x = rng.Next() * sum; int at = cand.Count - 1;
+                for (int j = 0; j < cand.Count; j++) { x -= cand[j].W; if (x < 0) { at = j; break; } }
+                var pick = cand[at];
+                string key = pick.Own ?? KeyOf(pick.R);
+                cand.RemoveAll(c => (c.Own ?? KeyOf(c.R)) == key || (pick.Own == null && c.Own == null && !string.IsNullOrEmpty(pick.R.Group) && c.R.Group == pick.R.Group));
+                if (!usedKey.Add(key)) { i--; continue; }
+                int n = PickLevel(pick.R, cap, rng); double roll = rng.Next();
+                if (pick.Own == null) res.AddRange(Line(pick.R, n, roll, lvl));
+                else
+                {
+                    var d = CURVE[pick.Own]; double top = RawMax(proto, cap);
+                    double raw = RawMin(proto, n) + (RawMax(proto, n) - RawMin(proto, n)) * roll, v = d.Max(lvl) * raw / top;
+                    res.Add(new Affix { K = pick.Own, V = d.Pct ? Math.Round(v, 4) : Math.Max(1, Js.Round(v)), L = n });
+                }
+            }
+            return res;
+        }
+
+        /* ---------- Chữ hiển thị ---------- */
+
+        static string Num(double v, bool pct) => pct ? Js.Fixed(Math.Abs(v) * 100, 1).Replace('.', ',') : Js.Num(Js.Round(Math.Abs(v)));
+
+        /// <summary>
+        /// Chữ của một dòng JX2 cấp n: lời gốc của bảng, /1, /2, /3 thay bằng trị số của từng hiệu ứng (hiệu ứng có tác dụng lấy trị số
+        /// của game trong live, hiệu ứng chưa có tác dụng lấy số gốc JX2). Dòng chỉ một hiệu ứng là tiềm năng thì dùng tên tiềm năng của game
+        /// </summary>
+        public static string RowText(AttrRow r, int n, IList<Affix> live)
+        {
+            Affix At(int i) { if (live != null) foreach (var a in live) if ((int)(a.I ?? 0) == i) return a; return null; }
+            var a0 = At(0);
+            if (a0 != null && Array.IndexOf(Attrs.ATTR_IDS, a0.K) >= 0) return OwnText(a0);
+            string s = (r.Desc ?? r.Magic).Replace("<enter>", " ");
+            if (s.IndexOf("/1", StringComparison.Ordinal) < 0 && a0 != null) return OwnText(a0);
+            for (int i = 0; i < 3; i++)
+            {
+                string ph = "/" + (i + 1); int at = s.IndexOf(ph, StringComparison.Ordinal); if (at < 0) continue;
+                var a = At(i); string v; bool pctAfter = at + ph.Length < s.Length && s[at + ph.Length] == '%';
+                if (a != null)
+                {
+                    CURVE.TryGetValue(a.K, out var d); bool pct = d?.Pct ?? false;
+                    v = Num(a.V, pct) + (pct && !pctAfter ? "%" : "");
+                }
+                // Hiệu ứng chưa có tác dụng: số gốc JX2; dòng phần trăm của bảng gốc tính theo phần nghìn (1 là 0,1%)
+                else v = pctAfter ? Js.Fixed(RawMax(r, n, i) / 10, 1).Replace('.', ',').Replace(",0", "") : Js.Num(RawMax(r, n, i));
+                // Lời gốc hay dính chữ với số ("hồi phục/1%"): chèn dấu cách
+                if (at > 0 && char.IsLetter(s[at - 1])) v = " " + v;
+                s = s.Substring(0, at) + v + s.Substring(at + ph.Length);
+            }
+            return s.Replace("/t", "").Trim();
+        }
+        /// <summary>Chữ theo tên của game: tiềm năng, Tất cả thuộc tính, dòng riêng</summary>
+        static string OwnText(Affix a)
+        {
+            CURVE.TryGetValue(a.K ?? "", out var d); bool pct = d?.Pct ?? false;
+            return (d?.Name ?? a.K) + (a.V < 0 ? " -" : " +") + Num(a.V, pct) + (pct ? "%" : "");
+        }
+
+        /// <summary>Chữ của một Affix lẻ (đồ cũ, dòng riêng của game, hay một hiệu ứng của dòng JX2)</summary>
+        public static string Text(Affix a)
+        {
+            var r = Get(a.J);
+            return r == null ? OwnText(a) : RowText(r, (int)(a.L ?? 1), new[] { a });
+        }
+
+        /// <summary>Chữ của danh sách dòng ngẫu nhiên trên món: các hiệu ứng liền nhau cùng mã dòng, cùng cấp gộp thành một dòng chữ</summary>
+        public static List<string> Lines(IList<Affix> list)
+        {
+            var res = new List<string>(); if (list == null) return res;
+            for (int i = 0; i < list.Count;)
+            {
+                var a = list[i]; var r = Get(a.J);
+                if (r == null) { res.Add(OwnText(a)); i++; continue; }
+                int j = i + 1; while (j < list.Count && list[j].J == a.J && list[j].L == a.L) j++;
+                var g = new List<Affix>(); for (int k = i; k < j; k++) g.Add(list[k]);
+                res.Add(RowText(r, (int)(a.L ?? 1), g)); i = j;
+            }
+            return res;
+        }
+
+        /// <summary>Chữ của dòng cố định: hiệu ứng có tác dụng theo trị số của game, hiệu ứng chưa có tác dụng theo số gốc JX2</summary>
+        public static string FixedText(FixedLine f) => RowText(f.Row, f.Lv, f.Live);
+    }
+}

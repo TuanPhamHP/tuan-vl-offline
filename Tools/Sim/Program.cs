@@ -26,6 +26,8 @@ namespace LacKiem.Tools.SimRun
             Console.OutputEncoding = Encoding.UTF8;
             // Đồ JX2 (Jx2Data/items.tsv, Tools/Jx2Gen/gen_items.py) như trong game; LK_JX2ITEMS=0 chạy với đồ lớp nền cũ để so mốc
             if (Environment.GetEnvironmentVariable("LK_JX2ITEMS") != "0") LacKiem.Data.Jx2Items.LoadDefault();
+            // LK_JX2ATTRS=0: đồ JX2 nhưng dòng thuộc tính theo luật cũ (không dòng cố định, dòng ngẫu nhiên kiểu cũ) để so mốc đợt 7a
+            if (Environment.GetEnvironmentVariable("LK_JX2ATTRS") == "0") LacKiem.Data.Jx2Attrs.Unload();
             double hours = args.Length > 0 ? Js.ParseFloat(args[0]) : 2;
             if (double.IsNaN(hours)) hours = 2;
             string only = args.Length > 1 && args[1] != "" && args[1] != "all" ? args[1] : null;

@@ -178,6 +178,10 @@ namespace LacKiem.EditorTools
             string dst = Path.Combine(OUT, "StreamingAssets"); Directory.CreateDirectory(dst);
             File.Copy(src, Path.Combine(dst, LacKiem.Data.Jx2Items.TSV), true);
             File.Copy(ico, Path.Combine(dst, LacKiem.Data.Jx2Items.ATLAS), true);
+            // Bảng dòng thuộc tính (Data/Jx2Attrs, đợt 7a) đi cùng bảng mẫu
+            string attrs = Path.Combine("Jx2Data", LacKiem.Data.Jx2Attrs.SRC_TSV);
+            if (File.Exists(attrs)) File.Copy(attrs, Path.Combine(dst, LacKiem.Data.Jx2Attrs.TSV), true);
+            else Debug.LogWarning("[LacKiem] Không có Jx2Data/attrs.tsv: đồ JX2 trên bản web không có dòng thuộc tính.");
             Debug.Log($"[LacKiem] Đồ JX2: chép bảng mẫu {new FileInfo(src).Length / 1024} KiB và atlas icon {new FileInfo(ico).Length / 1024} KiB.");
         }
 

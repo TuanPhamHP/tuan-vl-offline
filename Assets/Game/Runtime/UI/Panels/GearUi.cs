@@ -290,11 +290,17 @@ namespace LacKiem.Runtime.UI
             }
             else if (why != null) box.Add(Lbl(why == Chars.WHY_BROKEN ? "✕ Đã hỏng" : "✕ Sai loại vũ khí", 12, Theme.NG));
 
-            // 6. Dòng thuộc tính
-            if (it.Affix != null && it.Affix.Count > 0)
+            // 6. Dòng thuộc tính: dòng cố định của mẫu JX2 (dòng chưa có tác dụng hiện mờ), rồi dòng ngẫu nhiên theo phẩm chất
+            var fixedLines = Jx2Attrs.FixedOf(Jx2Items.Get(it.T));
+            if (fixedLines.Count > 0 || (it.Affix != null && it.Affix.Count > 0))
             {
                 box.Add(Sep());
-                foreach (var a in it.Affix) box.Add(Lbl(Items.FmtAffix(a), 13, Theme.AFF));
+                foreach (var f in fixedLines)
+                {
+                    if (f.Live.Length > 0) box.Add(Lbl(Jx2Attrs.FixedText(f), 13, Theme.AFF));
+                    else { var d = Lbl(Jx2Attrs.FixedText(f) + " (chưa có tác dụng)", 12, Theme.TX4); d.style.whiteSpace = WhiteSpace.Normal; box.Add(d); }
+                }
+                foreach (var line in Jx2Attrs.Lines(it.Affix)) box.Add(Lbl(line, 13, Theme.AFF));
             }
 
             // 9. Lời dẫn

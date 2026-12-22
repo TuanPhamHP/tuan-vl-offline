@@ -21,6 +21,12 @@ namespace LacKiem.Core
         /// <summary>AffixId</summary>
         public string K;
         public double V;
+        /// <summary>Mã dòng JX2 (Data/Jx2Attrs, bảng item_attribute) của dòng ngẫu nhiên kiểu JX2; null là dòng riêng của game hoặc đồ cũ</summary>
+        public string J;
+        /// <summary>Cấp dòng 1..7 (dòng kiểu JX2); null ở đồ cũ</summary>
+        public double? L;
+        /// <summary>Số thứ tự hiệu ứng trong dòng JX2 (dòng có tới 3 hiệu ứng): null là hiệu ứng 1, 1 và 2 là hiệu ứng 2, 3</summary>
+        public double? I;
     }
 
     public class Item
@@ -78,6 +84,8 @@ namespace LacKiem.Core
         public string Color;
         /// <summary>Cộng điểm chính xác (Huệ Nhãn Chú); tăng nội phòng theo phần trăm (La Hán Trận)</summary>
         public double? Acc, MdefP;
+        /// <summary>Chính xác theo phần trăm (âm là giảm: vũ đạo Linh Miêu Vận làm kẻ địch khó đánh trúng); nhân vào điểm chính xác của người mang</summary>
+        public double? AccP;
         /// <summary>Hiệu ứng xấu chỉ dính với xác suất này (0 tới 1), gieo một lần cho mỗi lần tung chiêu; null là luôn dính</summary>
         public double? Chance;
         /// <summary>Tăng sức bật tắt (La Hán Trận): trừ chừng này nội lực mỗi giây, hết nội lực thì tự tắt</summary>
@@ -208,6 +216,14 @@ namespace LacKiem.Core
         public bool Gather;
         /// <summary>Tăng sức bật tắt (La Hán Trận): tung lần nữa lúc đang bật thì tắt; Drain là nội lực trừ mỗi giây khi đang bật</summary>
         public bool Toggle;
+        /// <summary>
+        /// Vũ đạo JX2 (Thúy Yên Vũ Tiên, rà soát 22/12/2026): chiêu nova có vùng theo nhịp là điệu múa bám người, mỗi lúc một điệu (múa điệu
+        /// mới thì điệu cũ dừng), trừ Drain nội lực mỗi giây, hết nội lực thì dừng. Đặt trên chiêu buff (Đoạn Vân Quyết) thì là ngưng mọi điệu
+        /// đang múa rồi mới tăng sức
+        /// </summary>
+        public bool Dance;
+        /// <summary>Hồi theo phần trăm sinh lực tối đa (Hoàn Thần Thuật: 20%); có thì chiêu heal hồi đúng chừng này thay cho công thức theo công</summary>
+        public double? HealP;
         public double? Drain;
         public double? Count, Spread;
         public bool? Pierce;

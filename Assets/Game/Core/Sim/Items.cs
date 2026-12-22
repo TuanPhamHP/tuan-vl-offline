@@ -63,7 +63,7 @@ namespace LacKiem.Sim
             ["ychi"] = new AffixDef { Name = "Ý Chí", Max = l => 2 + l * 0.5, Pct = false },
             ["mayman"] = new AffixDef { Name = "May Mắn", Max = l => 2 + l * 0.5, Pct = false },
         };
-        public static string FmtAffix(Affix a) =>
+        public static string FmtAffix(Affix a) => a.L != null || AFFIX[a.K] == null ? Jx2Attrs.Text(a) :
             AFFIX[a.K].Name + " +" + (AFFIX[a.K].Pct ? Js.Fixed(a.V * 100, 1).Replace('.', ',') + "%" : (a.K == "mpRegen" ? Js.Fixed(a.V, 1).Replace('.', ',') : Js.Num(Js.Round(a.V))));
 
         /// <summary>Độ bền tối đa theo phẩm chất</summary>
@@ -116,6 +116,9 @@ namespace LacKiem.Sim
         static void Fit(Item it, ItemTpl t, bool fresh)
         {
             it.T = t.Id; it.Name = t.Name;
+            // Dòng thuộc tính kiểu JX2 (Data/Jx2Attrs, đợt 7a): thay dòng của đồ lớp nền bằng dòng ngẫu nhiên JX2 theo phẩm chất, gieo bằng
+            // RNG riêng của món nên không lệch chuỗi ngẫu nhiên chiến đấu; dòng cố định của mẫu không lưu trên món
+            if (fresh && Jx2Attrs.Loaded) it.Affix = Jx2Attrs.Roll(t, it.Lvl, it.Q, new Rng(it.Id * 7907 + 101));
             double m = 1 + 0.13 * it.Q;
             if (it.Slot == "weapon") { if (fresh) it.Atk = Js.Round(it.Atk * t.K); if (t.WType != null && Equipment.WEAPON_TYPES[t.WType] != null) it.WeaponType = t.WType; }
             else if (it.Slot == "ring") { if (!Tr(it.Atk)) it.Atk = Js.Round((2 + 0.8 * it.Lvl) * m); if (!Tr(it.Hp)) it.Hp = Js.Round((9 + 3.75 * it.Lvl) * m); }

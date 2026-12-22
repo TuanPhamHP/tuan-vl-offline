@@ -28,6 +28,10 @@ namespace LacKiem.Data
         /// </summary>
         public string Look;
         public double Hand;
+        /// <summary>Dòng thuộc tính cố định của mẫu dạng "mã:cấp,mã:cấp" (item_inhesion_attr); quy đổi ở Jx2Attrs.FixedOf</summary>
+        public string Fixed;
+        /// <summary>Dòng cố định đã quy đổi và phần có tác dụng (Jx2Attrs tính lần đầu cần, giữ lại)</summary>
+        internal List<FixedLine> FixedLines; internal Affix[] FixedLive;
     }
 
     public static class Jx2Items
@@ -60,19 +64,21 @@ namespace LacKiem.Data
                     Id = f[0], Slot = f[1], WType = f[2].Length > 0 ? f[2] : null, Name = f[3], Lvl = N(4), Sex = N(5), Body = N(6),
                     Branch = f[7].Length > 0 ? f[7] : null, Tier = N(8), Dur = N(9), Price = N(10), K = N(11), Icon = (int)N(12),
                     Show = f[13], Set = N(14), Drop = f[15], Desc = f[16],
-                    Look = f.Length > 17 && f[17].Length > 0 ? f[17] : null, Hand = f.Length > 18 ? N(18) : 0,
+                    Look = f.Length > 17 && f[17].Length > 0 ? f[17] : null, Hand = f.Length > 18 ? N(18) : 0, Fixed = f.Length > 19 ? f[19] : null,
                 };
                 ALL.Add(t); BY_ID[t.Id] = t;
                 if (!bySlot.TryGetValue(t.Slot, out var l)) bySlot[t.Slot] = l = new List<ItemTpl>();
                 l.Add(t);
             }
         }
-        public static void Unload() { ALL.Clear(); BY_ID.Clear(); bySlot.Clear(); }
+        public static void Unload() { ALL.Clear(); BY_ID.Clear(); bySlot.Clear(); Jx2Attrs.Reset(); }
 
         /// <summary>Đọc bảng từ tệp (Editor, sim, test); không có tệp thì trả false, bảng giữ nguyên</summary>
         public static bool LoadFile(string path)
         {
             if (string.IsNullOrEmpty(path) || !File.Exists(path)) return false;
+            // Bảng dòng thuộc tính nằm cạnh bảng mẫu (Jx2Attrs.SRC_TSV)
+            Jx2Attrs.LoadFile(Path.Combine(Path.GetDirectoryName(path) ?? "", Jx2Attrs.SRC_TSV));
             Load(File.ReadAllText(path)); return Loaded;
         }
 

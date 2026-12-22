@@ -25,7 +25,7 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Phiên bản cấu trúc save. Đổi cấu trúc Char thì tăng SAVE_V và thêm bước migrate trong SaveFile.cs.</summary>
-        public const double SAVE_V = 18;
+        public const double SAVE_V = 19;
         public const int BAG_MAX = 48;
         public static JsMap<double> EmptyAttr()
         {
@@ -195,11 +195,37 @@ namespace LacKiem.Sim
         /// <summary>Phần trăm từ đồ và tâm pháp: { atkP, hpP, defP, crit, critD, haste, leech, mpRegen, speed, xpP, goldP }</summary>
         sealed class Pct
         {
-            public double AtkP, HpP, DefP, Crit, CritD, Haste, Leech, MpRegen, Speed, XpP, GoldP, MpP, MatkP;
+            public double AtkP, HpP, DefP, Crit, CritD, Haste, Leech, MpRegen, Speed, XpP, GoldP, MpP, MatkP, AccP, DodgeP;
+            // Dòng thuộc tính JX2 (Data/Jx2Attrs, đợt 7a): điểm sinh lực, nội lực, sát thương, phòng thủ; phần trăm tách ngoại, nội;
+            // chính xác, né tránh theo điểm; kháng theo hệ; hồi theo % mỗi 10 giây; kháng khống chế, giảm độc, thương dược (phần)
+            public double Hp, Mp, Dmg, Pdef, Mdef, PatkP, PdefP, MdefP, AccR, DodgeR, Res, HpRegP, MpRegP, CcRes, DotRed, HealIn;
+            public double ResKim, ResMoc, ResThuy, ResHoa, ResTho;
+            public double ResOf(string e) => Res + (e == "kim" ? ResKim : e == "moc" ? ResMoc : e == "thuy" ? ResThuy : e == "hoa" ? ResHoa : e == "tho" ? ResTho : 0);
             public void Add(string k, double v)
             {
                 switch (k)
                 {
+                    case "hp": Hp += v; break;
+                    case "mp": Mp += v; break;
+                    case "dmg": Dmg += v; break;
+                    case "pdef": Pdef += v; break;
+                    case "mdef": Mdef += v; break;
+                    case "patkP": PatkP += v; break;
+                    case "pdefP": PdefP += v; break;
+                    case "mdefP": MdefP += v; break;
+                    case "accR": AccR += v; break;
+                    case "dodgeR": DodgeR += v; break;
+                    case "res": Res += v; break;
+                    case "res_kim": ResKim += v; break;
+                    case "res_moc": ResMoc += v; break;
+                    case "res_thuy": ResThuy += v; break;
+                    case "res_hoa": ResHoa += v; break;
+                    case "res_tho": ResTho += v; break;
+                    case "hpRegP": HpRegP += v; break;
+                    case "mpRegP": MpRegP += v; break;
+                    case "ccRes": CcRes += v; break;
+                    case "dotRed": DotRed += v; break;
+                    case "healIn": HealIn += v; break;
                     case "atkP": AtkP += v; break;
                     case "hpP": HpP += v; break;
                     case "defP": DefP += v; break;
@@ -214,9 +240,28 @@ namespace LacKiem.Sim
                     case "mpP": MpP += v; break;
                     // Chỉ tăng nội công (Thiếu Lâm La Hán Công)
                     case "matkP": MatkP += v; break;
+                    // Chính xác, né tránh theo phần trăm (tâm pháp JX2: "Chính xác tăng 5%")
+                    case "accP": AccP += v; break;
+                    case "dodgeP": DodgeP += v; break;
                     // Khóa lạ: bản web cộng vào p[k] = NaN rồi không ai đọc; bỏ qua
                 }
             }
+        }
+
+        /// <summary>
+        /// Cộng một dòng thuộc tính: khóa tiềm năng vào tiềm năng (khóa ngoài ATTR_IDS thì không ai đọc), Tất cả thuộc tính vào 5 tiềm năng
+        /// ghép JX2 (bản Cao vào cả 8), còn lại vào phần trăm và điểm của Pct
+        /// </summary>
+        static void AddAffix(Char c, double[] a, Pct p, Affix f)
+        {
+            if (f.K == "allPot5" || f.K == "allPot8")
+            {
+                for (int i = 0; i < a.Length; i++)
+                    if (f.K == "allPot8" || Array.IndexOf(Jx2Attrs.POT5, Attrs.ATTR_IDS[i]) >= 0) a[i] = (double.IsNaN(a[i]) ? 0 : a[i]) + f.V;
+                return;
+            }
+            if (c.Attr.Has(f.K)) { int ai = Array.IndexOf(Attrs.ATTR_IDS, f.K); if (ai >= 0) a[ai] += f.V; }
+            else p.Add(f.K, f.V);
         }
 
         public static Stats CalcStats(Char c, JsMap<Item> equip = null)
@@ -233,12 +278,9 @@ namespace LacKiem.Sim
                 var it = kv.Value;
                 if (!IsActive(c, it)) continue;
                 double m = Items.PlusMul(it); iAtk += it.Atk * m; iDef += it.Def * m; iHp += it.Hp * m;
-                foreach (var f in it.Affix)
-                {
-                    // f.k in a: cộng vào tiềm năng (khóa ngoài ATTR_IDS thì không ai đọc); không thì vào phần trăm
-                    if (c.Attr.Has(f.K)) { int ai = Array.IndexOf(Attrs.ATTR_IDS, f.K); if (ai >= 0) a[ai] += f.V; }
-                    else p.Add(f.K, f.V);
-                }
+                foreach (var f in it.Affix) AddAffix(c, a, p, f);
+                // Dòng cố định của mẫu JX2 (không lưu trên món, đọc từ mẫu)
+                if (it.T != null) foreach (var f in Jx2Attrs.FixedLive(Jx2Items.Get(it.T))) AddAffix(c, a, p, f);
             }
             foreach (var kv in c.Skills)
             {
@@ -266,22 +308,26 @@ namespace LacKiem.Sim
             double crit = Math.Min(CAPS.Crit, Attrs.CRIT_BASE + cv(C_CRIT, Attrs.RatingOf(p.Crit, CAP[C_CRIT] ?? 0.75)));
             double haste = Math.Min(CAPS.Haste, cv(C_HASTE, Attrs.RatingOf(p.Haste, CAP[C_HASTE] ?? 1)));
             double speed = Math.Min(CAPS.Speed, cv(C_SPEED, Attrs.RatingOf(p.Speed, CAP[C_SPEED] ?? 0.6)));
-            double hpMax = Js.Round((110 + c.Lvl * 20 + lin[L_HP] + iHp) * sd.HpK * (1 + p.HpP));
-            double er = Math.Min(CAPS.EleRes, Attrs.BaseRes(c.Lvl) + cv(C_ELERES));
+            double hpMax = Js.Round((110 + c.Lvl * 20 + lin[L_HP] + iHp + p.Hp) * sd.HpK * (1 + p.HpP));
+            // Kháng từ đồ đổi thành điểm, đi chung đường cong của Ý Chí để không phá trần
             var res = new JsMap<double>();
-            foreach (var e in Attrs.ELEMS) res[e] = er;
+            foreach (var e in Attrs.ELEMS) res[e] = Math.Min(CAPS.EleRes, Attrs.BaseRes(c.Lvl) + cv(C_ELERES, Attrs.RatingOf(p.ResOf(e), CAP[C_ELERES] ?? 0.3)));
             res["vo"] = 0;
-            double atkBase = 6 + c.Lvl * 2 + iAtk, defBase = 4 + c.Lvl * 1.2 + iDef;
+            double atkBase = 6 + c.Lvl * 2 + iAtk + p.Dmg, defBase = 4 + c.Lvl * 1.2 + iDef;
+            double mpMax = Js.Round((70 + c.Lvl * 5 + lin[L_MP] + p.Mp) * (1 + p.MpP));
             return new Stats
             {
-                Patk = (atkBase + lin[L_PATK]) * sd.AtkK * (1 + p.AtkP), Matk = (atkBase + lin[L_MATK]) * sd.AtkK * (1 + p.AtkP + p.MatkP),
-                Pdef = (defBase + lin[L_PDEF]) * sd.DefK * (1 + p.DefP), Mdef = (defBase + lin[L_MDEF]) * sd.DefK * (1 + p.DefP),
-                HpMax = hpMax, MpMax = Js.Round((70 + c.Lvl * 5 + lin[L_MP]) * (1 + p.MpP)),
-                DodgeR = lin[L_DODGER], AccR = lin[L_ACCR], Crit = crit, CritD = Attrs.CRIT_DMG_BASE + p.CritD, Haste = haste, Speed = 4.3 * (1 + speed),
+                Patk = (atkBase + lin[L_PATK]) * sd.AtkK * (1 + p.AtkP + p.PatkP), Matk = (atkBase + lin[L_MATK]) * sd.AtkK * (1 + p.AtkP + p.MatkP),
+                Pdef = (defBase + lin[L_PDEF] + p.Pdef) * sd.DefK * (1 + p.DefP + p.PdefP), Mdef = (defBase + lin[L_MDEF] + p.Mdef) * sd.DefK * (1 + p.DefP + p.MdefP),
+                HpMax = hpMax, MpMax = mpMax,
+                DodgeR = (lin[L_DODGER] + p.DodgeR) * (1 + p.DodgeP), AccR = (lin[L_ACCR] + p.AccR) * (1 + p.AccP), Crit = crit, CritD = Attrs.CRIT_DMG_BASE + p.CritD, Haste = haste, Speed = 4.3 * (1 + speed),
                 Cdr = Math.Min(CAPS.Cdr, cv(C_CDR)), ResGain = Math.Min(CAPS.ResGain, cv(C_RESGAIN)),
-                CcRes = Math.Min(CAPS.CcRes, cv(C_CCRES)), DotRed = Math.Min(CAPS.DotRed, cv(C_DOTRED)), HealIn = Math.Min(CAPS.HealIn, cv(C_HEALIN)), Res = res,
+                CcRes = Math.Min(CAPS.CcRes, cv(C_CCRES, Attrs.RatingOf(p.CcRes, CAP[C_CCRES] ?? 0.7))),
+                DotRed = Math.Min(CAPS.DotRed, cv(C_DOTRED, Attrs.RatingOf(p.DotRed, CAP[C_DOTRED] ?? 0.5))),
+                HealIn = Math.Min(CAPS.HealIn, cv(C_HEALIN, Attrs.RatingOf(p.HealIn, CAP[C_HEALIN] ?? 0.8))), Res = res,
                 Tier2 = Math.Min(CAPS.Tier2, cv(C_TIER2)), Tier3 = Math.Min(CAPS.Tier3, cv(C_TIER3)), Drop = cv(C_DROP), LuckGold = cv(C_LUCKGOLD), Stone = cv(C_STONE), Qual = cv(C_QUAL),
-                Leech = p.Leech, HpRegen = 1 + c.Lvl * 0.25 + hpMax * hpReg, MpRegen = 2.2 + c.Lvl * 0.09 + lin[L_MPREGEN] + p.MpRegen,
+                // Hồi theo % mỗi 10 giây của đồ JX2: một phần mười mỗi giây
+                Leech = p.Leech, HpRegen = 1 + c.Lvl * 0.25 + hpMax * (hpReg + p.HpRegP / 10), MpRegen = 2.2 + c.Lvl * 0.09 + lin[L_MPREGEN] + p.MpRegen + mpMax * p.MpRegP / 10,
                 Dr = 0, DotP = dotP, XpP = p.XpP, GoldP = p.GoldP,
             };
         }

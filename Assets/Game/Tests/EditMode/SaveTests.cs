@@ -42,10 +42,8 @@ namespace LacKiem.Tests
             Assert.IsFalse(js.Contains("\"gold\""), "còn trường gold");
             Assert.IsTrue(c.Attr.Values().All(v => v == 0), "tiềm năng chưa về 0");
             Assert.AreEqual(Chars.TotalPotential(30, 0), c.AttrPts, "điểm tiềm năng");
-            Assert.AreEqual("coluc", c.Equip["weapon"].Affix[0].K, "dòng thuộc tính, mong coluc");
-            Assert.AreEqual("phanxa", c.Bag[0].Affix[0].K, "dòng thuộc tính túi, mong phanxa");
-            Assert.IsTrue(c.Equip["weapon"].Dur > 0 && c.Equip["weapon"].Dur == c.Equip["weapon"].DurMax, "độ bền chưa đặt");
-            Assert.IsTrue(c.Equip["weapon"].WeaponType == "staff" && c.Bag[0].WeaponType == null, $"bản 1 lên bản 8: loại vũ khí {c.Equip["weapon"].WeaponType}, mong staff; nhẫn không có loại");
+            // Bản 19 xóa toàn bộ đồ cũ (dòng thuộc tính kiểu JX2): các bước đổi đồ ở bản 2 và 8 vẫn chạy qua mà không lỗi
+            Assert.IsTrue(c.Equip.Count == 0 && c.Bag.Count == 0 && c.Box.Count == 0, "bản 19 phải xóa đồ cũ");
             Assert.IsTrue(c.LsK == 0 && c.Rebirth == 0 && c.Mats != null, "thiếu linh thạch, trùng sinh, vật phẩm");
             Assert.IsTrue(c.Bot != null && c.Bot.PickQ == 0 && c.Bot.AutoEquip, "chưa bù cấu hình auto");
             Assert.IsTrue(c.Gender == "nam" && c.HairStyle == 0 && Regex.IsMatch(c.HairColor, "^#[0-9a-f]{6}$"), $"ngoại hình {c.Gender} {c.HairStyle} {c.HairColor}");
@@ -96,24 +94,15 @@ namespace LacKiem.Tests
             });
             var raw7 = SaveFile.Serialize(old7); var m = SaveFile.Parse(raw7, NOW);
             Assert.IsTrue(m != null, "parse bản 7 trả về null");
-            // Tên lạ (món 8) để trống loại, không đoán theo phái
-            var want = new Dictionary<double, string> { [1] = "sword", [2] = "short_staff", [3] = "staff", [4] = "whisk", [5] = "crossbow", [6] = "gu_blade", [7] = "sword", [8] = null, [9] = "claw" };
-            var all = new List<Item> { m.Equip["weapon"] }; all.AddRange(m.Bag);
-            foreach (var it in all) if (it.Slot == "weapon") Assert.AreEqual(want[it.Id], it.WeaponType, $"\"{it.Name}\"");
+            // Bước bản 8 gán loại vũ khí vẫn chạy qua, rồi bản 19 xóa toàn bộ đồ cũ (dòng thuộc tính kiểu JX2)
             Assert.AreEqual(Chars.SAVE_V, m.V, "bản 7 lên, mong bản hiện tại");
-            Assert.IsTrue(m.Equip["ring"].WeaponType == null && m.Bag[8].WeaponType == null && m.Bag[6].WeaponType == null, "nhẫn, nón hoặc vũ khí tên lạ lại có loại vũ khí");
-            Assert.IsTrue(m.Bag.Count == old7.Bag.Count && m.Equip.Count == 2, "migrate làm mất món đồ");
-            // Ngoài loại vũ khí, mọi món giữ nguyên từng trường; lực chiến không đổi
-            var before = Json.Parse<Char>(raw7);
-            string list(Char c) => string.Join(",", new[] { c.Equip["weapon"], c.Equip["ring"] }.Concat(c.Bag).Select(Strip));
-            Assert.AreEqual(list(before), list(m), "migrate đổi chỉ số, phẩm chất hay độ bền của món đồ");
-            Assert.AreEqual(Chars.CharPower(before), Chars.CharPower(m), "lực chiến đổi sau migrate");
+            Assert.IsTrue(m.Equip.Count == 0 && m.Bag.Count == 0, "bản 19 phải xóa đồ cũ");
             // Nạp lại bản 8 không đổi gì
             var again = SaveFile.Parse(SaveFile.Serialize(m), NOW);
             Assert.AreEqual(SaveFile.Serialize(m), SaveFile.Serialize(again), "nạp lại save bản 8 làm đổi dữ liệu");
             // Tên lạ ở Tân Thủ cũng để trống loại
             var tt = SaveFile.Parse(SaveFile.Serialize(V7("tanthu", Wpn(1, "Gậy Lạ"), new List<Item>())), NOW);
-            Assert.IsTrue(tt != null && tt.Equip["weapon"].WeaponType == null, "vũ khí lạ của Tân Thủ phải để trống loại");
+            Assert.IsTrue(tt != null && tt.Equip.Count == 0, "save Tân Thủ có vũ khí lạ vẫn nạp được");
         }
 
         /* ---------- Bản 7 dị dạng: migrate không được làm hỏng cả save ---------- */
@@ -135,12 +124,9 @@ namespace LacKiem.Tests
             if (bag == null) o.Remove("bag"); else o["bag"] = bag;
             var raw = o.ToString(Formatting.None); var r = SaveFile.Parse(raw, NOW);
             Assert.IsTrue(r != null, $"{label}: parse trả null");
-            var before = ListOf(JObject.Parse(raw)).Select(StripTok).ToList();
-            var afterItems = r.Equip.Values().Concat(r.Bag).ToList();
-            var after = afterItems.Select(Strip).ToList();
+            // Dữ liệu dị dạng phải đi qua bước bản 8 mà không lỗi; bản 19 xóa toàn bộ đồ cũ
             Assert.AreEqual(Chars.SAVE_V, r.V, $"{label}: v, mong bản hiện tại");
-            Assert.AreEqual(string.Join("|", before), string.Join("|", after), $"{label}: món đồ bị mất hoặc đổi trường khác ngoài loại vũ khí");
-            foreach (var it in afterItems) if (it != null && want.ContainsKey(it.Id)) Assert.AreEqual(want[it.Id], it.WeaponType, $"{label}: món {it.Id}");
+            Assert.IsTrue(r.Equip.Count == 0 && r.Bag.Count == 0, $"{label}: bản 19 phải xóa đồ cũ");
             Assert.AreEqual(SaveFile.Serialize(r), SaveFile.Serialize(SaveFile.Parse(SaveFile.Serialize(r), NOW)), $"{label}: nạp lại bản 8 làm đổi dữ liệu");
         }
 
@@ -165,12 +151,11 @@ namespace LacKiem.Tests
         [Test]
         public void HaiBanLuuChuan()
         {
-            // Hai bản lưu chuẩn của scripts/bench.mjs vẫn nạp được, mọi vũ khí có loại
+            // Hai bản lưu chuẩn của scripts/bench.mjs vẫn nạp được; đồ cũ bị xóa ở bản 19
             foreach (var f in new[] { "s2.json", "s3.json" })
             {
                 var fx = SaveFile.Parse(TestUtil.Fixture(f), NOW);
-                var ws = fx == null ? new List<Item>() : fx.Equip.Values().Concat(fx.Bag).Where(it => it != null && it.Slot == "weapon").ToList();
-                Assert.IsTrue(fx != null && fx.V == Chars.SAVE_V && ws.Count > 0 && ws.All(it => it.WeaponType == "sword"), $"{f}: nạp lỗi hoặc vũ khí chưa có loại");
+                Assert.IsTrue(fx != null && fx.V == Chars.SAVE_V && fx.Equip.Count == 0 && fx.Bag.Count == 0, $"{f}: nạp lỗi hoặc còn đồ cũ");
                 Assert.IsTrue(fx.Hotbar?.Sets != null && fx.Hotbar.Sets.Count == Chars.BAR_SETS && fx.Hotbar.Sets.All(l => l.Count == Chars.BAR_SLOTS), $"{f}: thiếu bộ chiêu sau migrate bản 11");
             }
         }
@@ -182,7 +167,7 @@ namespace LacKiem.Tests
         [Test]
         public void OQuanKhongDoiBanLuu()
         {
-            Assert.AreEqual(18, Chars.SAVE_V, "bản 13 là khung điểm, bản 14 là cây trồng, bản 15 là Thiếu Lâm chia nhánh, bản 16 là thú cưỡi, bản 17 là chiêu JX2 thay chiêu làm tay, bản 18 là rương Thủ khố; ô quần không tăng SAVE_V");
+            Assert.AreEqual(19, Chars.SAVE_V, "bản 13 là khung điểm, bản 14 là cây trồng, bản 15 là Thiếu Lâm chia nhánh, bản 16 là thú cưỡi, bản 17 là chiêu JX2 thay chiêu làm tay, bản 18 là rương Thủ khố, bản 19 xóa đồ cũ khi đổi sang dòng thuộc tính JX2; ô quần không tăng SAVE_V");
             foreach (var f in new[] { "s2.json", "s3.json" })
             {
                 StringAssert.DoesNotContain("\"pants\"", TestUtil.Fixture(f), $"{f}: bản lưu chuẩn phải là bản chưa có ô quần");

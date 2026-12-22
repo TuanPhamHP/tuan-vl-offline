@@ -176,5 +176,45 @@ namespace LacKiem.Tests
             g = Test("duonggia", "jx18"); var t = Lone(g, 0.8); g.Player.Dir += Math.PI;
             g.Use("jx739"); Assert.AreEqual(10, Hits(g, t));
         }
+
+        /* ---------- Thúy Yên rà soát 22/12/2026: vũ đạo Vũ Tiên, đòn Linh Điêu của Linh Nữ ---------- */
+
+        [Test]
+        public void VuDaoDuyTriMoiLucMotDieuVaDoanVanNgungMua()
+        {
+            var g = Test("thuyyen", "jx29"); var p = g.Player; var t = Lone(g, 1.5);
+            var lm = Skills.SKILL["jx1167"];
+            Assert.IsTrue(lm.Dance); Assert.IsNull(lm.Impact, "vũ đạo không niệm"); Assert.IsTrue(Skills.SelfCast(lm));
+            g.Use("jx1167"); Idle(g);
+            Assert.AreEqual("jx1167", g.Dancing);
+            // Điệu vẫn múa sau 20 giây (Thử võ công không tốn nội lực), hình nhân trúng giảm chính xác
+            Run(g, 20); Assert.AreEqual("jx1167", g.Dancing);
+            Assert.IsTrue(t.Buffs.Exists(b => b.Id == "jx1167" && b.AccP < 0), "phải giảm chính xác, không phải giảm công");
+            // Múa điệu khác thì điệu cũ dừng
+            g.Use("jx1169"); Idle(g); Run(g, 0.2);
+            Assert.AreEqual("jx1169", g.Dancing); Assert.AreEqual(1, g.Zones.FindAll(z => z.Skill != null && z.Skill.Dance).Count);
+            // Đoạn Vân Quyết ngưng múa và tăng tốc chạy
+            g.Use("jx1170"); Idle(g);
+            Assert.IsNull(g.Dancing); Assert.IsTrue(p.Buffs.Exists(b => b.Id == "jx1170" && b.Speed > 0));
+            // Ngoài Thử võ công: hết nội lực thì dừng múa
+            g.EndTest(); g = Test("thuyyen", "jx29"); g.Use("jx1176"); Idle(g); g.Testing = null; g.Player.Mp = 0; g.Player.St.MpRegen = 0;
+            Run(g, 2); Assert.IsNull(g.Dancing, "hết nội lực phải dừng múa");
+        }
+
+        [Test]
+        public void LinhNuTiengTieuRoiLinhDieuDanhNhieuNhat()
+        {
+            var g = Test("thuyyen", "jx30"); var t = Lone(g, 3);
+            Assert.AreEqual("ok", g.Cast("jx1219", t)); Assert.AreEqual(7, Hits(g, t), "Lạc Hoa Quyết: tiếng tiêu và 6 nhát của Linh Điêu");
+            g = Test("thuyyen", "jx30"); t = Lone(g, 3);
+            Assert.AreEqual("ok", g.Cast("jx1227", t)); Assert.AreEqual(6, Hits(g, t), "Bách Điệp Nghênh Hương: tiếng tiêu và 5 lần Linh Điêu");
+            // Đào Hoa Chương: khói độc tại chỗ, kẻ trúng độc nhận thêm sát thương
+            g = Test("thuyyen", "jx30"); t = Lone(g, 3);
+            Assert.AreEqual("ok", g.Cast("jx1220", t)); Run(g, 3);
+            Assert.IsTrue(t.Buffs.Exists(b => b.Id == "jx1220" && b.Dps > 0 && b.Dr < 0), "khói độc: độc và tăng sát thương nhận");
+            // Hoàn Thần Thuật hồi 20% sinh lực tối đa
+            g = Test("thuyyen", "jx30"); var p = g.Player; p.Hp = p.St.HpMax * 0.5;
+            g.Use("jx1223"); Idle(g); Assert.GreaterOrEqual(p.Hp, p.St.HpMax * 0.69); Assert.Less(p.Hp, p.St.HpMax * 0.8);
+        }
     }
 }

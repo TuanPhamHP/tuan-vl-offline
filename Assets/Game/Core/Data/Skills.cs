@@ -257,7 +257,7 @@ namespace LacKiem.Data
             r.AtkP = N(a.AtkP, b.AtkP, c.AtkP); r.DefP = N(a.DefP, b.DefP, c.DefP); r.Dr = N(a.Dr, b.Dr, c.Dr); r.Haste = N(a.Haste, b.Haste, c.Haste);
             r.Crit = N(a.Crit, b.Crit, c.Crit); r.Dodge = N(a.Dodge, b.Dodge, c.Dodge); r.Speed = N(a.Speed, b.Speed, c.Speed);
             r.HpRegenP = N(a.HpRegenP, b.HpRegenP, c.HpRegenP); r.MpRegenP = N(a.MpRegenP, b.MpRegenP, c.MpRegenP); r.Shield = N(a.Shield, b.Shield, c.Shield);
-            r.Acc = N(a.Acc, b.Acc, c.Acc); r.MdefP = N(a.MdefP, b.MdefP, c.MdefP); r.Slow = N(a.Slow, b.Slow, c.Slow); r.AtkSlow = N(a.AtkSlow, b.AtkSlow, c.AtkSlow); r.Dps = N(a.Dps, b.Dps, c.Dps);
+            r.Acc = N(a.Acc, b.Acc, c.Acc); r.AccP = N(a.AccP, b.AccP, c.AccP); r.Chance = N(a.Chance, b.Chance, c.Chance); r.MdefP = N(a.MdefP, b.MdefP, c.MdefP); r.Slow = N(a.Slow, b.Slow, c.Slow); r.AtkSlow = N(a.AtkSlow, b.AtkSlow, c.AtkSlow); r.Dps = N(a.Dps, b.Dps, c.Dps);
             return r;
         }
     }

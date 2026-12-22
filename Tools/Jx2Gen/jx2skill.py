@@ -184,15 +184,25 @@ def states(s, lv, as_bad=False):
             elif m == 'state_random_curse': bad['Stun'] = True; cc_ch = max(cc_ch or 0, 0.3)
             elif m == 'state_slow': bad['Slow'] = max(bad.get('Slow', 0), min(0.85, abs(z or c * 5) / 100))
             elif m in ('state_slow_attack', 'state_attack_speed_dec', 'state_burst_dec_rate'):
+                if not z: continue   # dòng rỗng ở cấp này: không gán mặc định (rà soát 22/12/2026)
                 v = abs(z) / 100 if 0 < abs(z) < 1000 else 0.3
                 bad['AtkSlow'] = max(bad.get('AtkSlow', 0), min(0.6, v))
-            elif m in ('state_p_attack_percent_dec', 'state_m_attack_percent_dec', 'state_attack_rate_point_reduce', 'state_attack_rate_percent_reduce', 'state_observe_dec'):
+            elif m == 'state_attack_rate_point_reduce':
+                # giảm chính xác (Linh Miêu Vận "chính xác kẻ thù giảm 150 điểm"): lõi đo chính xác khác thang JX2, quy 500 điểm = 100%
+                bad['AccP'] = -min(0.6, max(-bad.get('AccP', 0), abs(z) / 500 if z else 0.15))
+            elif m == 'state_attack_rate_percent_reduce':
+                bad['AccP'] = -min(0.6, max(-bad.get('AccP', 0), abs(z) / 100 if 0 < abs(z) <= 100 else 0.15))
+            elif m in ('state_p_attack_percent_dec', 'state_m_attack_percent_dec', 'state_observe_dec'):
+                if not z: continue
                 v = abs(z) / 100 if 0 < abs(z) <= 100 else 0.15
                 bad['AtkP'] = -min(0.6, max(-bad.get('AtkP', 0), v))
             elif m in ('state_physical_parmor_per_dec', 'state_magic_parmor_per_dec', 'state_physical_parmor_per_dec_no_ignore',
                        'state_magic_parmor_per_dec_no_ignore'):
+                if not z: continue
                 v = abs(z) / 100 if 0 < abs(z) <= 100 else 0.15
                 bad['DefP'] = -min(0.6, max(-bad.get('DefP', 0), v))
+            elif m in ('state_physical_parmor_poi_dec', 'state_magic_parmor_poi_dec') and 0 < abs(z) <= 100:
+                bad['DefP'] = -min(0.6, max(-bad.get('DefP', 0), abs(z) / 100))   # JX2 ghi phần trăm (Huyền Thủy Trận 4%…16%)
             elif m in ('state_physical_parmor_poi_dec', 'state_magic_parmor_poi_dec', 'state_armor_dec', 'state_physical_def_point_dec', 'state_neili_defence_point_dec'):
                 bad['DefP'] = -min(0.6, max(-bad.get('DefP', 0), 0.15))     # giảm phòng thủ dạng điểm: quy về 15%
             elif m in DOT:
@@ -200,7 +210,7 @@ def states(s, lv, as_bad=False):
                 if m == 'state_gu_poison_damage': v /= 3          # mỗi 3 giây một lần
                 if m == 'state_move_damage_life_per18': v = z * 0.03   # % sinh lực tối đa mỗi giây khi di chuyển (Truy Hồn ấn): quy về 0,03 công mỗi %
                 if v <= 0: v = 0.1
-                bad['Dps'] = round(max(bad.get('Dps', 0), min(0.6, v)), 3)
+                bad['Dps'] = round(max(bad.get('Dps', 0), min(1.5, v)), 3)   # trần 1,5 (trước 0,6 cắt mất bỏng, độc mạnh)
             elif m == 'state_dodge_percent_adjust': bad['Dodge'] = -min(0.4, abs(z) / 100)
             continue
         if as_bad: continue
@@ -224,10 +234,9 @@ def states(s, lv, as_bad=False):
         elif m == 'state_reduce_damage_percent' and z > 0: put('Dr', z / 100, 0.5)
         elif m == 'state_receive_half_damage' and z > 0: put('Dr', z / 200, 0.5)
         elif m in ('state_physical_damage_absorb', 'state_magic_damage_absorb', 'state_shelter_new'): put('Shield', 1.5, 3)
-        elif m in ('state_accuracy_point_increase',): put('Acc', max(z, 100), 1000)
-        elif m in ('state_attack_rate_point_add',): put('Acc', max(z, 100), 1000)
+        elif m in ('state_accuracy_point_increase', 'state_attack_rate_point_add'): put('AccP', z / 500 if z else 0.2, 0.6)
+        elif m == 'state_accuracy_percent_adjust' and z > 0: put('AccP', z / 100, 0.6)
         elif m in ('state_immune', 'state_life_max_percent_add', 'state_physic_damage_rebound', 'state_magic_damage_rebound'): put('Dr', 0.1, 0.5)
-        elif m in ('state_no_affect_per_move_speed', 'state_no_affect_per_att_speed'): put('Speed', 0.1, 0.6)
         elif m == 'state_mana_replace_per_damage' and z > 0: put('Dr', z / 200, 0.35)     # nội lực triệt tiêu một phần sát thương (Vô Ngã Tâm Pháp)
         else: known = False
         if known: raw_good.append(m)
@@ -257,8 +266,9 @@ def states(s, lv, as_bad=False):
 def knock(s, lv):
     for e in magics(s, 'damage') + magics(s, 'imme'):
         if e.get('magic') in ('damage_knockback', 'imme_knockback', 'imme_must_knockback'):
+            # z là quãng lùi theo đơn vị 16 điểm bản đồ như CollidRange (Toái Kim Tiễn z = 9: chủ dự án đo 2,5 ô, 9 × 16 / 60 = 2,4)
             z = mv(e, 'damage_factor_z', lv) or 3
-            return max(0.5, min(3.0, round(z / 9.0, 2)))
+            return max(0.5, min(5.0, round(z * CELL / UNIT, 2)))
     return None
 
 
@@ -456,7 +466,7 @@ def model(db, s, lv):
             kind = ('nova' if self_area else 'blast') if M['ring'] else 'bolt'
         elif self_area: kind = 'nova'
         else: kind = 'blast'
-    elif dispel: kind = 'utility'
+    elif dispel and not good and not heal: kind = 'utility'   # chiêu có giải trừ kèm tăng sức, hồi máu vẫn là buff, heal
     elif charge or jump: kind = 'dash'
     elif heal: kind = 'heal'
     elif summon: kind = 'summon'

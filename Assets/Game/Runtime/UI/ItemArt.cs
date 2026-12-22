@@ -81,6 +81,13 @@ namespace LacKiem.Runtime.UI
             if (Jx2Items.Loaded && atlas != null) yield break;
             if (Application.platform != RuntimePlatform.WebGLPlayer) { LoadJx2Local(); yield break; }
             string bas = Application.streamingAssetsPath + "/", v = "?v=" + Application.buildGUID;
+            // Bảng dòng thuộc tính trước bảng mẫu (dòng cố định của mẫu quy đổi theo bảng này)
+            using (var req = UnityWebRequest.Get(bas + Jx2Attrs.TSV + v))
+            {
+                yield return req.SendWebRequest();
+                if (req.result == UnityWebRequest.Result.Success) Jx2Attrs.Load(req.downloadHandler.text);
+                else Debug.LogWarning("[LacKiem] Không tải được bảng dòng thuộc tính JX2: " + req.error);
+            }
             using (var req = UnityWebRequest.Get(bas + Jx2Items.TSV + v))
             {
                 yield return req.SendWebRequest();

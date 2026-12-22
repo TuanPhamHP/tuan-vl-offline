@@ -104,7 +104,7 @@ def attr(s, group, name):
     return None
 
 
-def magic(s, group, name, keys=('damage_factor_z', 'damage_factor_x', 'damage_factor_b', 'damage_factor_c', 'damage_factor_m')):
+def magic(s, group, name, keys=('damage_factor_z', 'damage_factor_x', 'damage_factor_b', 'damage_factor_c', 'damage_factor_a', 'damage_factor_e', 'damage_factor_m')):
     for x in (s.get('level_data') or {}).get(group, []):
         if x.get('magic') == name:
             for k in keys:
@@ -148,19 +148,32 @@ def passive_of(s):
     lo, hi = {}, {}
     def put(k, v, scale=0.01, cap=0.5):
         if v is None or k in lo: return
-        b = min(cap, abs(v[1]) * scale)
+        raw_b = abs(v[1]) * scale; b = min(cap, raw_b)
         if b <= 0: return
-        a = min(cap, abs(v[0]) * scale)
+        # kẹp trần ở cấp cao nhất rồi giữ tỉ lệ cho cấp 1 (trước kẹp cả hai đầu nên cấp 1 có thể bằng cấp cao nhất)
+        a = abs(v[0]) * scale * (b / raw_b)
         lo[k], hi[k] = (a if a > 0 else round(b / 10, 4)), b
     g = lambda n: magic(s, 'state', n)
-    put('atkP', g('state_physicalwound_per_add') or g('state_magicwound_per_add') or g('state_p_attack_percent_add') or g('state_m_attack_percent_add'), 0.01, 0.3)
+    # physicalwound/magicwound_per_add là tốc hồi phục ngoại/nội thương, không phải lực đánh (rà soát 22/12/2026)
+    put('atkP', g('state_p_attack_percent_add') or g('state_m_attack_percent_add') or g('state_weapondam_percent_add2'), 0.01, 0.3)
     put('hpP', g('state_life_max_percent_add'), 0.01, 0.4)
     put('mpP', g('state_neili_max_percent_add'), 0.01, 0.4)
     put('haste', g('state_attack_speed_add'), 0.01, 0.3)
-    put('crit', g('state_burst_enhance_rate'), 0.01, 0.2)
+    put('haste', g('state_burst_enhance_rate'), 0.01, 0.3)   # tốc độ thi triển (trước đọc nhầm thành chí mạng)
     if g('state_life_restore_per10s'): lo['hpRegenP'], hi['hpRegenP'] = 0.001, 0.006
     if g('state_neili_restore_per10s'): lo['mpRegen'], hi['mpRegen'] = 0.3, 1.5
-    if not lo: lo['defP'], hi['defP'] = 0.02, 0.1   # tâm pháp chưa quy đổi được: tạm cộng phòng thủ
+    # Rà soát 22/12/2026: đọc thêm chính xác, né tránh, phòng thủ, tốc chạy, chí mạng, lực đánh theo điểm của tâm pháp JX2
+    put('accP', g('state_accuracy_percent_adjust'), 0.01, 0.3)
+    put('accP', g('state_accuracy_point_increase'), 0.002, 0.3)
+    put('dodgeP', g('state_dodge_percent_adjust'), 0.01, 0.3)
+    put('defP', g('state_physical_parmor_per_add') or g('state_magic_parmor_per_add'), 0.006, 0.3)
+    put('defP', g('state_o_defence_point_add') or g('state_physical_armor_add') or g('state_magic_armor_add') or g('state_armor_add') or g('state_i_defence_point_add'), 0.0002, 0.15)
+    put('speed', g('state_move_speed_percent_add'), 0.01, 0.3)
+    put('crit', g('state_critical_hit_rate'), 0.01, 0.2)
+    put('atkP', g('state_weapondam_percent_add'), 0.01, 0.3)
+    put('hpP', g('state_life_max_point_add'), 0.0002, 0.2)
+    put('mpP', g('state_neili_max_point_add'), 0.0002, 0.2)
+    # tâm pháp không có chỉ số nào lõi có (điều kiện vũ khí, miễn khống chế, thú nuôi, cầm khúc...): để trống, không gán tác dụng giả
     return lo, hi
 
 
@@ -219,6 +232,15 @@ OVR = {
           'why': 'không niệm; 10 mũi tên tỏa 150 độ, thế đứng 4 giây chậm 90%, tăng phòng thủ'},
 }
 
+# Bảng chỉnh tay theo nhóm phái (rà soát 22/12/2026): mỗi tệp Tools/Jx2Gen/ovr_<nhóm>.py khai báo dict OVR cùng định dạng, nạp đè lên
+# bảng trên. Khóa thêm: 'cs' là trường C# ghi thẳng (dict tên trường → giá trị số, chuỗi hoặc bool; ví dụ {'Arc': 120}); với chiêu bị động,
+# 'passive': ({khóa: giá trị cấp 1}, {khóa: giá trị cấp cao nhất}) thay cho phần đọc tự động
+import glob as _glob, importlib.util as _iu  # noqa: E402
+for _fn in sorted(_glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ovr_*.py'))):
+    _sp = _iu.spec_from_file_location(os.path.basename(_fn)[:-3], _fn); _m = _iu.module_from_spec(_sp); _sp.loader.exec_module(_m)
+    for _k, _v in _m.OVR.items(): OVR[_k] = dict(OVR.get(_k, {}), **_v)
+
+
 
 # Dương Gia Cung Kỵ (chủ dự án 22/12/2026): tên không tự xuyên mục tiêu, chỉ xuyên nhờ yếu quyết Cung Pháp quyết khảm trong Mật Tịch
 # (Skills.PIERCE_YQ); tên bay xa gấp BOW_FLY lần quãng cũ, tầm tung giữ nguyên, để đánh kiểu vừa chạy vừa bắn
@@ -254,7 +276,7 @@ def tags_of(G):
     t = []
     if k == 'strike': t.append('single' if G.get('radius', 1) <= 0.5 else 'aoe')
     elif k == 'bolt': t.append('aoe' if G.get('count') or G.get('pierce') else 'single')
-    elif k in ('nova', 'blast'): t.append('aoe' if G.get('coef', 0) > 0 else 'control')
+    elif k in ('nova', 'blast'): t.append(('single' if k == 'blast' and G.get('radius', 1) <= 0.5 else 'aoe') if G.get('coef', 0) > 0 else 'control')
     elif k == 'dash': t.append('mobility')
     if G.get('trap'): t.append('trap')
     elif k in ('buff', 'heal'): t.append('buff')
@@ -292,7 +314,8 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
     maxlv = max(2, min(20, jmax))
     lo = J.model(DB, s, 1); hi = J.model(DB, s, maxlv)
     why = []
-    if hi['kind'] == 'passive' or hi['kind'] == 'utility':
+    # chiêu tiện ích mà bảng chỉnh tay cho loại khác (Đoạn Vân Quyết thành tăng sức, Hoàn Thần Thuật thành hồi máu) thì sinh như chiêu chủ động
+    if hi['kind'] == 'passive' or (hi['kind'] == 'utility' and 'kind' not in OVR.get(s['id'], {})):
         f += ['Max = %d' % maxlv, 'Elem = "%s"' % elem, 'Name = %s' % cs(s['name']), 'Kind = "passive"']
         if hi['kind'] == 'utility':
             # Chiêu tiện ích JX2 chưa có cơ chế trong game (chế tạo, gu nuôi, thú nuôi, đổi cách dùng, ngắt cầm khúc...): giữ trong bảng,
@@ -301,6 +324,7 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
             why.append('tiện ích JX2 chưa có cơ chế trong game: giữ làm bị động không tác dụng')
         else:
             plo, phi = passive_of(s)
+            if 'passive' in OVR.get(s['id'], {}): plo, phi = OVR[s['id']]['passive']; why.append(OVR[s['id']].get('why', 'bị động chỉnh tay') + ' [chỉnh tay]')
             f += ['Tags = new[] { "buff" }'] + learn_cs(s, maxlv) + ['Passive = ' + jsmap(plo), 'Hi = new SkillLv { Passive = %s }' % jsmap(phi)]
         desc = clean((s.get('client') or {}).get('Desc'))
         f += ['Fx = ""', 'Color = "%s"' % color, 'Icon = "kiemkinh"', 'Desc = %s' % cs(desc)]
@@ -309,9 +333,15 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
         return '            new SkillDef { ' + ', '.join(f) + ' },', hi['kind']
     G, w2 = J.to_game(hi); why += w2
     G = ovr(s['id'], G, why)
-    g1, _ = J.to_game(lo)
+    g1, _ = J.to_game(lo); g1m = g1
     same = g1['kind'] == G['kind'] and bool(g1.get('beats')) == bool(G.get('beats')) and bool(g1.get('ticks')) == bool(G.get('ticks'))
-    if not same: g1 = dict(G)
+    if not same:
+        # cấp 1 khác cấu trúc cấp cao nhất: chép cấu trúc nhưng giữ hệ số mỗi nhát và hiệu ứng xấu của chính cấp 1
+        g1 = dict(G)
+        if (g1m.get('coef') or 0) > 0 and (G.get('coef') or 0) > 0: g1['coef'] = g1m['coef']
+        if g1m.get('debuff') and G.get('debuff'): g1['debuff'] = g1m['debuff']; g1['debuff_dur'] = g1m.get('debuff_dur') or G.get('debuff_dur')
+    # tổng số nhát của cấp 1 (lõi chỉ có một bộ Beats theo cấp cao nhất: hệ số cấp 1 nhân tỉ lệ số nhát cấp 1 / cấp cao nhất)
+    sk_lo = (sum(k for _, k in g1m['beats']) if g1m.get('beats') else 1) if (g1m.get('coef') or 0) > 0 else None
     g1 = ovr(s['id'], g1, [], True) if s['id'] in OVR else g1
     if s.get('Route') == BOW_ROUTE and G['kind'] == 'bolt':
         G, g1 = bow(G), bow(g1); why.append('tên không tự xuyên (chỉ xuyên nhờ yếu quyết Cung Pháp quyết), bay xa gấp %g lần [chủ dự án]' % BOW_FLY)
@@ -333,7 +363,7 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
     if cd2 <= 0: cd2 = cd1
     if kind in ATTACK: cd1, cd2 = max(CD_MIN, cd1), max(CD_MIN, cd2)
     if G.get('trap'): cd1, cd2 = max(J.TRAP_CD, cd1), max(J.TRAP_CD, cd2)
-    if G.get('follow') and G.get('ticks'):
+    if G.get('follow') and G.get('ticks') and not (G.get('cs') or {}).get('Dance'):
         # Vùng quanh thân từ cầm khúc, vũ đạo, chiêu kéo dài: JX2 chỉ giữ một khúc, một điệu mỗi lúc; hồi chiêu ít nhất bằng thời gian vùng
         dur = G['ticks'] * G['every']; cd1, cd2 = max(dur, cd1), max(dur, cd2)
     if hi.get('sk'):
@@ -350,11 +380,12 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
             # Hệ số mỗi nhát (nhịp đầu; nhịp sau nhân K theo tỉ lệ sát thương JX2 của nhát đó): tổng một lần tung là tổng các nhát như JX2
             p1 = g1.get('coef') if g1.get('coef') is not None else (lo['base_c'] or 0)
             p2 = G.get('coef') if G.get('coef') is not None else (hi['base_c'] or 0)
-            if p2 <= 0 and p1 <= 0 and not G.get('debuff'): p1, p2 = 1.0, 1.6; why.append('chiêu tấn công không đọc được hệ số: tạm 1,0 → 1,6')
+            if p2 <= 0 and p1 <= 0 and not G.get('debuff') and 'coef' not in OVR.get(s['id'], {}): p1, p2 = 1.0, 1.6; why.append('chiêu tấn công không đọc được hệ số: tạm 1,0 → 1,6')
             sk = sum(k for _, k in beats) if beats else 1
             # hệ số chỉnh tay (OVR) giữ nguyên, không kẹp sàn, trần
             if (p2 > 0 or p1 > 0) and 'coef' not in OVR.get(s['id'], {}):
                 # sàn: cả lần tung ít nhất COEF_LO; trần mỗi nhát COEF_LO_MAX ở cấp 1, COEF_HI_MAX ở cấp cao nhất
+                if beats and sk_lo and sk_lo < sk: p1 *= sk_lo / sk
                 p1 = max(COEF_LO / sk, min(COEF_LO_MAX, p1)); p2 = max(p1, min(COEF_HI_MAX, p2))
             c1, c2 = round(p1, 3), round(p2, 3)
     else:
@@ -392,7 +423,7 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
         d2 = dict(G['debuff']); d1 = dict(g1.get('debuff') or d2)
         dur1, dur2 = g1.get('debuff_dur') or G['debuff_dur'], G['debuff_dur']
         f.append('Debuff = ' + buff_cs(d1, dur1, False))
-        delta = {k: v for k, v in d2.items() if v is not True and k != 'Chance' and (k not in d1 or num(v) != num(d1[k]))}
+        delta = {k: v for k, v in d2.items() if v is not True and (k not in d1 or num(v) != num(d1[k]))}
         if delta or num(dur2) != num(dur1): H.append('Debuff = ' + buff_cs(delta, dur2 if num(dur2) != num(dur1) else None, None))
     if G.get('stance') and kind in ATTACK:
         # Thế đứng của chiêu tấn công (chỉnh tay, Kỳ Môn Thuẫn): tăng sức cho bản thân lúc phát chiêu, ghi vào Buff
@@ -420,6 +451,8 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
     fx = FX.get(kind)
     if fx is None: fx = ('petal' if dmg == 'noi' else 'arrow') if kind == 'bolt' else ('frost' if dmg == 'noi' else 'quake')
     desc = clean((s.get('client') or {}).get('Desc'))
+    for k, v in (G.get('cs') or {}).items():
+        f.append('%s = %s' % (k, 'true' if v is True else 'false' if v is False else cs(v) if isinstance(v, str) else num(v)))
     f += ['Fx = "%s"' % fx, 'Color = "%s"' % color, 'Icon = "%s"' % ICON[kind], 'Desc = %s' % cs(desc)]
     if s['id'] in YQ: f.insert(len(f) - 1, 'Yq = %s' % cs(YQ[s['id']]))
     NOTES[sid] = why

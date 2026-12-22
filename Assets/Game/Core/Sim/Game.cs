@@ -278,7 +278,7 @@ namespace LacKiem.Sim
             }
             if (ended) a.Buffs = a.Buffs.FindAll(x => x.T > 0);
         }
-        enum ModK { AtkP, DefP, Haste, Crit, Dodge, Speed, Dr, HpRegenP, MpRegenP, Acc, MdefP }
+        enum ModK { AtkP, DefP, Haste, Crit, Dodge, Speed, Dr, HpRegenP, MpRegenP, Acc, MdefP, AccP }
         double Mod(Actor a, ModK k)
         {
             double s = 0; var bs = a.Buffs;
@@ -298,6 +298,7 @@ namespace LacKiem.Sim
                     case ModK.HpRegenP: v = b.HpRegenP; break;
                     case ModK.Acc: v = b.Acc; break;
                     case ModK.MdefP: v = b.MdefP; break;
+                    case ModK.AccP: v = b.AccP; break;
                     default: v = b.MpRegenP; break;
                 }
                 s += v ?? 0;
@@ -380,7 +381,7 @@ namespace LacKiem.Sim
                     }
                     else if (r == "far")
                     {
-                        double x0 = p.X, y0 = p.Y; Chase(p, t.X, t.Y, Skills.At(Skills.SKILL[o.Skill], SkillLv(o.Skill)).Range * 0.85, dt);
+                        double x0 = p.X, y0 = p.Y; Chase(p, t.X, t.Y, CastRange(Skills.At(Skills.SKILL[o.Skill], SkillLv(o.Skill))) * 0.85, dt);
                         // cast đòi tầm nhìn chặt hơn chase: mục tiêu đứng sát mép ô chặn thì chase coi là đã thấy mà cast thì không, hai bên
                         // đứng yên mãi (Đường Môn từng đứng 7 phút ở Huyết Liên Đàn; Nga Mi kẹt ở Cô đảo, Thánh Chiến kẹt khi bước về giữa ô rồi
                         // chase lại kéo ra chỗ cũ). Không nhúc nhích thì bước tới tâm ô của mình hoặc ô trống kề bên: ưu tiên chỗ nhìn thẳng

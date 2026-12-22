@@ -735,6 +735,7 @@ namespace LacKiem.Bot
             foreach (var i in new[] { 2, 1, 4, 3 }) // hộ thể, rồi các chiêu diện rộng
             {
                 var s = At(ss, i); if (s == null || !ok(s.Id)) continue;
+                if (s.Kind == "buff" && s.Dance) continue; // ngưng múa (Đoạn Vân Quyết): auto không tự dừng điệu đang múa
                 if (s.Kind == "buff") { if ((at.Count > 0 || d < 6) && !p.Buffs.Exists(b => b.Id == s.Id)) { g.Use(s.Id); return; } continue; }
                 if (s.Kind == "summon") { if (g.Pets.Count == 0 && d < 8) { g.Use(s.Id); return; } continue; }
                 if (s.Kind == "heal") { if (p.Hp < p.St.HpMax * 0.72) { g.Use(s.Id); return; } continue; }
@@ -807,6 +808,7 @@ namespace LacKiem.Bot
             {
                 var s0 = ss[i]; if (s0.Kind == "passive" || (f.Skills.TryGet(s0.Id, out var on) && on == false) || g.CanCast(s0.Id) != "ok") continue;
                 var s = Skills.At(s0, g.SkillLv(s0.Id));
+                if (s.Kind == "buff" && s.Dance) continue; // ngưng múa (Đoạn Vân Quyết): auto không tự dừng điệu đang múa
                 if (s.Kind == "buff") { if ((at.Count > 0 || d < 6) && !p.Buffs.Exists(b => b.Id == s.Id)) { g.Use(s.Id); return; } continue; }
                 if (s.Kind == "summon") { if (g.Pets.Count == 0 && d < 8) { g.Use(s.Id); return; } continue; }
                 if (s.Kind == "heal") { if (p.Hp < p.St.HpMax * 0.72) { g.Use(s.Id); return; } continue; }
@@ -815,9 +817,12 @@ namespace LacKiem.Bot
                 if (s.Kind == "dash" && s.Coef <= 0) continue;
                 int n = s.Kind == "nova" ? near(p.X, p.Y, Math.Max(1, s.Radius)) : s.Single ? 1 : Math.Max(1, near(t.X, t.Y, Math.Max(0.6, s.Radius)));
                 if (s.Kind == "nova" && n == 0) continue;
+                // Vũ đạo: đang múa thì chỉ đổi sang điệu mạnh hơn hẳn (sát thương mỗi giây gấp 1,2), không múa lại điệu đang múa
+                if (s.Dance && (s.Every ?? 0) > 0) { var cur = g.Dancing; if (cur == s.Id) continue; if (cur != null) { var cs = Skills.At(Skills.SKILL[cur], g.SkillLv(cur)); if (s.Coef / s.Every.Value <= cs.Coef / Math.Max(0.1, cs.Every ?? 1) * 1.2) continue; } }
                 double hits = 1;
                 if (s.Beats != null) { hits = 0; foreach (var b in s.Beats) hits += b.K; }
-                if (s.Ticks.HasValue) hits = Math.Max(hits, s.Ticks.Value);
+                // Vũ đạo kéo dài tới khi dừng: tính các nhịp trong 5 giây
+                if (s.Ticks.HasValue) hits = Math.Max(hits, s.Dance ? Math.Min(s.Ticks.Value, 5 / Math.Max(0.1, s.Every ?? 1)) : s.Ticks.Value);
                 if (s.Count.HasValue && s.Kind == "bolt") hits *= Math.Max(1, s.Count.Value);
                 double busy = Math.Max(0.3, s.Cast);
                 if (busy > 3 && n < 3 && !big && !tough) continue;
