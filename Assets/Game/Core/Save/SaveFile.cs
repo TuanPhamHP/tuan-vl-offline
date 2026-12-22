@@ -44,6 +44,7 @@ namespace LacKiem.Save
         static JToken Get(JToken o, string k) => o is JObject j ? j[k] : null;
         /// <summary>x == null của JS: undefined hoặc null</summary>
         static bool Nullish(JToken t) => t == null || t.Type == JTokenType.Null || t.Type == JTokenType.Undefined;
+        static bool IsNum(JToken t) => t != null && (t.Type == JTokenType.Integer || t.Type == JTokenType.Float);
         /// <summary>Number(x) của JS cho giá trị JSON; undefined là NaN</summary>
         static double Num(JToken t)
         {
@@ -266,6 +267,29 @@ namespace LacKiem.Save
         /// trang "Duyệt thuộc tính đồ JX2" 22/12/2026; tiền, tiền gửi, số trang rương giữ nguyên
         /// </summary>
         static void V18to19(JObject c) { c["equip"] = new JObject(); c["bag"] = new JArray(); c["box"] = new JArray(); c["v"] = 19.0; }
+        /// <summary>
+        /// Bản 20 (Mật Tịch JX2, trang duyệt "Duyệt Mật Tịch JX2"): thêm sách, ô Mật tịch, tu vi, giờ nhân sâm, luyện kỹ. Yếu quyết và
+        /// Tử Tiêu Kiếm Phổ cũ trong Mats đổi sang đồ JX2 lúc dựng Game (Game.ToJx2Books), vì cần bảng JX2 và RNG của mật tịch
+        /// </summary>
+        static void V19to20(JObject c) { AddBooks(c); c["v"] = 20.0; }
+        static void AddBooks(JObject c)
+        {
+            // Sách dị dạng thì bỏ (thiếu mã, cấp; bốn dòng hỏng), để parse không ném lỗi mà coi cả save là trống
+            var keep = new JArray();
+            if (c["books"] is JArray ba)
+                foreach (var t in ba)
+                {
+                    if (!(t is JObject o) || !IsNum(o["id"]) || !IsNum(o["n"]) || !IsNum(o["lvl"])) continue;
+                    bool four(JToken x) { if (!(x is JArray a) || a.Count != 4) return false; foreach (var v in a) if (!IsNum(v)) return false; return true; }
+                    if (!four(o["s"]) || !four(o["t"])) continue;
+                    foreach (var k in new[] { "pts", "a", "q", "thanh", "pg" }) if (!IsNum(o[k])) o[k] = 0.0;
+                    var jl = new JArray(); if (o["jue"] is JArray ja) foreach (var v in ja) if (IsNum(v)) jl.Add(v);
+                    o["jue"] = jl; keep.Add(o);
+                }
+            c["books"] = keep;
+            foreach (var k in new[] { "bookOn", "tuVi", "tuViT", "samTieu", "samDai" }) if (Nullish(c[k]) || !(c[k].Type == JTokenType.Integer || c[k].Type == JTokenType.Float)) c[k] = 0.0;
+            if (c["luyenKy"]?.Type != JTokenType.Boolean) c["luyenKy"] = false;
+        }
         static void AddMounts(JObject c) { c["mounts"] = new JArray(); c["mount"] = ""; c["riding"] = false; }
         /// <summary>
         /// Chiêu làm tay cũ của Võ Tông (vt_*), Đạo Gia (dg_*) sang chiêu sinh từ JX2 cùng tên (bảng LEGACY trong Tools/Jx2Gen/gen_skills.py).
@@ -503,11 +527,13 @@ namespace LacKiem.Save
                 if (Num(c["v"]) < 17) V16to17(c);
                 if (Num(c["v"]) < 18) V17to18(c);
                 if (Num(c["v"]) < 19) V18to19(c);
+                if (Num(c["v"]) < 20) V19to20(c);
                 // Bù trường thiếu cho save đang ở bản mới nhất nhưng thiếu dữ liệu
                 var bot = (JObject)Json.ParseTree(Json.Stringify(BotConfig.DefaultBot()));
                 if (c["bot"] is JObject ob) foreach (var p in ob.Properties()) bot[p.Name] = p.Value.DeepClone();
                 c["bot"] = bot;
                 if (Nullish(c["mats"])) c["mats"] = new JObject();
+                AddBooks(c);
                 if (Nullish(c["daily"])) c["daily"] = new JObject { ["day"] = 0.0, ["deaths"] = 0.0 };
                 if (Nullish(c["epoch"])) c["epoch"] = nowMs;
                 FixSumon(c);

@@ -106,6 +106,16 @@ namespace LacKiem.Runtime.UI
                 if (req.result == UnityWebRequest.Result.Success) SetAtlas(req.downloadHandler.data);
                 else Debug.LogWarning("[LacKiem] Không tải được icon đồ JX2: " + req.error);
             }
+            // Mật Tịch JX2 (Data/Jx2Books.cs): hai bảng và atlas icon nhỏ; bìa lớn tải lúc mở tab Mật tịch (BookBig)
+            string books = null, jues = null;
+            using (var req = UnityWebRequest.Get(bas + Jx2Books.TSV + v)) { yield return req.SendWebRequest(); if (req.result == UnityWebRequest.Result.Success) books = req.downloadHandler.text; }
+            using (var req = UnityWebRequest.Get(bas + Jx2Books.JUE_TSV + v)) { yield return req.SendWebRequest(); if (req.result == UnityWebRequest.Result.Success) jues = req.downloadHandler.text; }
+            if (books != null && jues != null) Jx2Books.Load(books, jues); else Debug.LogWarning("[LacKiem] Không tải được bảng Mật Tịch JX2.");
+            using (var req = UnityWebRequest.Get(bas + Jx2Books.ICONS + v))
+            {
+                yield return req.SendWebRequest();
+                if (req.result == UnityWebRequest.Result.Success) mtIcons.Set(req.downloadHandler.data);
+            }
         }
 
         /// <summary>Editor, bản máy tính: đọc bảng mẫu và atlas trong &lt;dự án&gt;/Jx2Data ngay (không chờ)</summary>
@@ -115,6 +125,10 @@ namespace LacKiem.Runtime.UI
             if (!Jx2Items.Loaded) Jx2Items.LoadFile(System.IO.Path.Combine(dir, Jx2Items.SRC_TSV));
             string ico = System.IO.Path.Combine(dir, Jx2Items.SRC_ATLAS);
             if (atlas == null && System.IO.File.Exists(ico)) SetAtlas(System.IO.File.ReadAllBytes(ico));
+            if (!Jx2Books.Loaded) Jx2Books.LoadDir(dir);
+            string mi = System.IO.Path.Combine(dir, Jx2Books.SRC_ICONS), mb = System.IO.Path.Combine(dir, Jx2Books.SRC_BIG);
+            if (!mtIcons.Ready && System.IO.File.Exists(mi)) mtIcons.Set(System.IO.File.ReadAllBytes(mi));
+            if (!mtBig.Ready && System.IO.File.Exists(mb)) mtBig.Set(System.IO.File.ReadAllBytes(mb));
             Debug.Log($"[LacKiem] Đồ JX2: {Jx2Items.ALL.Count} mẫu, atlas icon {(atlas != null ? atlas.width + "x" + atlas.height : "thiếu")}");
         }
 
@@ -137,6 +151,58 @@ namespace LacKiem.Runtime.UI
             jxIcons[i] = t; return t;
         }
 
+        /* ---------- Mật Tịch JX2: icon nhỏ (bìa sách, cuộn yếu quyết) và bìa lớn (Tools/Jx2Gen/gen_books.py) ---------- */
+
+        /// <summary>Một atlas ô vuông n×n, cols ô mỗi hàng (hàng 0 ở trên cùng ảnh); cắt từng ô một lần rồi giữ</summary>
+        sealed class Sheet
+        {
+            readonly int n, cols; readonly string name; Texture2D tex; readonly Dictionary<int, Texture2D> cut = new Dictionary<int, Texture2D>();
+            public Sheet(int n, int cols, string name) { this.n = n; this.cols = cols; this.name = name; }
+            public bool Ready => tex != null;
+            public void Set(byte[] png)
+            {
+                var t = new Texture2D(2, 2, TextureFormat.RGBA32, false) { name = name };
+                if (!t.LoadImage(png)) { Object.Destroy(t); return; }
+                tex = t; cut.Clear();
+            }
+            public Texture2D Get(int i)
+            {
+                if (i < 0 || tex == null) return null;
+                if (cut.TryGetValue(i, out var t)) return t;
+                int x = i % cols * n, y = tex.height - (i / cols + 1) * n;
+                if (y < 0) { cut[i] = null; return null; }
+                t = new Texture2D(n, n, TextureFormat.RGBA32, false) { name = name + "-" + i, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+                t.SetPixels(tex.GetPixels(x, y, n, n)); t.Apply(false, true);
+                cut[i] = t; return t;
+            }
+        }
+        static readonly Sheet mtIcons = new Sheet(Jx2Books.ICON, Jx2Books.ICON_COLS, "jx2-mt-icons"), mtBig = new Sheet(Jx2Books.BIG_PX, Jx2Books.BIG_COLS, "jx2-mt-big");
+        static bool bigAsked;
+
+        /// <summary>Icon nhỏ 36×36 của một cuốn mật tịch</summary>
+        public static Texture2D BookIcon(BookDef d) => d == null ? null : mtIcons.Get(d.Icon);
+        /// <summary>Icon nhỏ của một yếu quyết</summary>
+        public static Texture2D JueIcon(JueDef d) => d == null ? null : mtIcons.Get(d.Icon);
+        /// <summary>Bìa lớn 120×120 của cuốn (tab Mật tịch); atlas bìa lớn chưa tải xong thì trả icon nhỏ</summary>
+        public static Texture2D BookBig(BookDef d) => d == null ? null : mtBig.Get(d.Big) ?? mtIcons.Get(d.Icon);
+        public static bool BigReady => mtBig.Ready;
+        /// <summary>
+        /// Bản web tải atlas bìa lớn (khoảng 3 MB) ở lần mở tab Mật tịch đầu tiên chứ không lúc khởi động; tải xong gọi done để vẽ lại
+        /// </summary>
+        public static void WantBig(MonoBehaviour host, System.Action done)
+        {
+            if (mtBig.Ready || bigAsked || host == null || Application.platform != RuntimePlatform.WebGLPlayer) return;
+            bigAsked = true; host.StartCoroutine(LoadBig(done));
+        }
+        static IEnumerator LoadBig(System.Action done)
+        {
+            using (var req = UnityWebRequest.Get(Application.streamingAssetsPath + "/" + Jx2Books.BIG + "?v=" + Application.buildGUID))
+            {
+                yield return req.SendWebRequest();
+                if (req.result == UnityWebRequest.Result.Success) { mtBig.Set(req.downloadHandler.data); done?.Invoke(); }
+            }
+        }
+
         /// <summary>Tranh dược phẩm: k là "hp" hoặc "mp", t là phẩm cấp 0..5</summary>
         public static Texture2D Pot(string k, int t, bool small)
         {
@@ -149,6 +215,9 @@ namespace LacKiem.Runtime.UI
         {
             var d = ItemLooks.Goods(id);
             if (d != null && d.Art != null && d.Art.StartsWith("ngua:")) return MountUi.Icon(Mounts.Get(d.Art.Substring(5)));
+            // Yếu quyết, mật tịch JX2: icon trong atlas Mật Tịch
+            if (d != null && d.Art != null && d.Art.StartsWith("jx2jue:")) return JueIcon(Jx2Books.Jue(int.Parse(d.Art.Substring(7))));
+            if (d != null && d.Art != null && d.Art.StartsWith("jx2book:")) return small ? BookIcon(Jx2Books.Book(int.Parse(d.Art.Substring(8)))) : BookBig(Jx2Books.Book(int.Parse(d.Art.Substring(8))));
             return d != null ? Get(d.Art, small) : null;
         }
 

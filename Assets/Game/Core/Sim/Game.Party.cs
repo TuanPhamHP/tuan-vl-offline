@@ -1,0 +1,416 @@
+// Tổ đội người chơi ảo (chủ dự án 22/12/2026): bot là nhân vật thật của dàn Data/Bots.cs (phái, nhánh, cấp, tiềm năng, đồ, chiêu theo cấp),
+// đi theo người chơi, tự đánh quái đang đánh người trong đội hoặc mục tiêu người chơi chọn, dùng chiêu thật của phái (bộ não theo khuôn
+// đấu thủ lôi đài, Game.Duel.cs, đổi mục tiêu sang quái), uống bình, gục thì REVIVE giây sau đứng dậy. Ra lệnh bằng chat (Data/ChatCmd.cs).
+// Tổ đội không lưu: vào lại game là đội trống. Người chơi không bị chia kinh nghiệm.
+using System;
+using System.Collections.Generic;
+using LacKiem.Bot;
+using LacKiem.Core;
+using LacKiem.Data;
+
+namespace LacKiem.Sim
+{
+    public partial class Game
+    {
+        /// <summary>
+        /// Quái tìm mục tiêu khi đang rảnh: người chơi hoặc đồng đội bot gần nhất trong tầm gây hấn, có đường nhìn. Không có đội thì chỉ xét
+        /// người chơi như cũ (sim không đổi)
+        /// </summary>
+        Actor MobSpot(Actor m, double reach)
+        {
+            var p = Player; Actor best = null; double bd = reach;
+            if (!Dead) { double dp = Dist(m.X, m.Y, p.X, p.Y); if (dp < bd && ClearLine(m.X, m.Y, p.X, p.Y, 0.05)) { best = p; bd = dp; } }
+            foreach (var a in Allies)
+            {
+                if (a.Hp <= 0) continue; double da = Dist(m.X, m.Y, a.X, a.Y);
+                if (da < bd && ClearLine(m.X, m.Y, a.X, a.Y, 0.05)) { best = a; bd = da; }
+            }
+            return best;
+        }
+
+        /// <summary>Quái đang đuổi người chơi mà bị bot đánh thì có lúc quay sang bot, để đội chia đòn như JX2</summary>
+        void AllyTaunt(Actor m, Actor src)
+        {
+            if (src == null || src.Kind != "ally" || m.Returning == true || m.Def?.Boss == true) return;
+            if (m.Target == Player.Id && PartyRng.Chance(Bots.TAUNT_P)) m.Target = src.Id;
+        }
+
+        /// <summary>Đồng đội đang trong đội (Kind "ally")</summary>
+        public List<Actor> Allies = new List<Actor>();
+        /// <summary>"follow": đi theo, đánh quái quanh người chơi; "hold": đứng canh tại chỗ, chỉ đánh quái tới gần</summary>
+        public string PartyMode = "follow";
+
+        sealed class AllyState
+        {
+            public BotDef Def; public Char C; public List<SkillDef> Kit; public JsMap<double> Cds = new JsMap<double>();
+            /// <summary>Số lần ra đòn và chiêu vừa ra: renderer phát động tác theo đó (như CastEvent của người chơi)</summary>
+            public int CastN; public string CastId;
+            public SkillDef Pend; public double PendX, PendY, PendT; public double Think, PotCd, Down, Quiet; public int Slot;
+        }
+        readonly Dictionary<double, AllyState> ally = new Dictionary<double, AllyState>();
+        // RNG riêng của tổ đội (chọn câu nói, lệch đội hình): không đụng chuỗi ngẫu nhiên của chiến đấu khi không có đội
+        Rng partyRng;
+        Rng PartyRng => partyRng ?? (partyRng = new Rng(0x5a17 + nid));
+
+        /// <summary>Bot đang trong đội</summary>
+        public bool InParty(BotDef b) { foreach (var a in Allies) if (ally.TryGetValue(a.Id, out var s) && s.Def == b) return true; return false; }
+        /// <summary>Cấp hiện tại của một bot (theo giờ chơi của người chơi)</summary>
+        public double BotLvl(BotDef b) => Bots.LvlAt(b, C.Stat.Time);
+        /// <summary>BotDef của một đồng đội</summary>
+        public BotDef AllyDef(Actor a) => ally.TryGetValue(a.Id, out var s) ? s.Def : null;
+        /// <summary>Nhân vật (phái, giới tính, đồ) của một đồng đội, cho renderer dựng model như người chơi</summary>
+        public Char AllyChar(Actor a) => ally.TryGetValue(a.Id, out var s) ? s.C : null;
+        /// <summary>Số lần ra đòn và id chiêu vừa ra của đồng đội (renderer so số lần để phát động tác đánh, tung chiêu)</summary>
+        public int AllyCastN(Actor a, out string skill) { if (ally.TryGetValue(a.Id, out var s)) { skill = s.CastId; return s.CastN; } skill = null; return 0; }
+
+        /* ---------------- Chat ---------------- */
+
+        static Dictionary<string, string> sectNames;
+        static Dictionary<string, string> SectNames()
+        {
+            if (sectNames != null) return sectNames;
+            var d = new Dictionary<string, string>(); foreach (var id in Skills.JOINABLE) d[id] = Skills.SECTS[id].Name;
+            return sectNames = d;
+        }
+
+        void Say(BotDef b, string text) => Log(b.Name + ": " + text, "chat");
+        void Say(BotDef b, string[] lines) => Say(b, lines[(int)Math.Floor(PartyRng.Next() * lines.Length)]);
+
+        /// <summary>Người chơi gõ một câu vào ô chat: in ra nhật ký rồi thực thi lệnh cho tổ đội</summary>
+        public void Chat(string text)
+        {
+            text = (text ?? "").Trim(); if (text.Length == 0) return;
+            Log(C.Name + ": " + text, "chat-me");
+            var it = ChatCmd.Parse(text, SectNames());
+            switch (it.Kind)
+            {
+                case "help": foreach (var l in ChatCmd.HELP) Log(l, "info"); break;
+                case "party": FormParty(it.N > 0 ? Math.Min(it.N, Bots.PARTY_MAX - 1) : Bots.PARTY_DEFAULT, it.Dest); if (it.Dest != null) GoDest(it.Dest); break;
+                case "invite": Invite(it.Sect, it.Name); break;
+                case "kick": Kick(it.Name); break;
+                case "disband": Disband(); break;
+                case "list": ListParty(); break;
+                case "follow": PartyMode = "follow"; if (Allies.Count > 0) Say(AllyDef(Allies[0]), Bots.SAY["follow"]); Rev++; break;
+                case "hold": PartyMode = "hold"; if (Allies.Count > 0) Say(AllyDef(Allies[0]), Bots.SAY["hold"]); Rev++; break;
+                case "go": GoDest(it.Dest); break;
+                case "leave": if (Dungeon != null) LeaveDungeon("Cả đội rời phó bản."); else Log("Đang không ở trong phó bản.", "info"); break;
+                default:
+                    if (Allies.Count > 0) Say(AllyDef(Allies[(int)Math.Floor(PartyRng.Next() * Allies.Count)]), Bots.SAY["huh"]);
+                    else Log("Gõ \"giup\" để xem lệnh tổ đội (ví dụ: pt đi tàng kiếm).", "info");
+                    break;
+            }
+        }
+
+        /// <summary>Đi tới nơi gọi bằng chat: phó bản thì vào ngay nếu đủ điều kiện, không thì đồng đội nói lý do</summary>
+        void GoDest(string dest)
+        {
+            if (dest == "tangkiem")
+            {
+                var why = TangKiemWhy();
+                if (why == null) { if (Allies.Count > 0) Say(AllyDef(Allies[0]), "Lên đường! Tàng Kiếm Sơn Trang thẳng tiến."); EnterTangKiem(); return; }
+                if (Allies.Count > 0) Say(AllyDef(Allies[0]), why); else Log(why, "bad");
+            }
+        }
+
+        /// <summary>
+        /// Lập đội n bot: ưu tiên phái chưa có trong đội (tính cả phái người chơi), cấp gần người chơi nhất; đi phó bản thì chỉ lấy bot đủ
+        /// cấp vào. Đội đang có thì bổ sung cho tới n bot
+        /// </summary>
+        public int FormParty(int n, string dest = null)
+        {
+            double need = dest == "tangkiem" ? 50 : 1; int added = 0;
+            var have = new HashSet<string> { C.Sect };
+            foreach (var a in Allies) have.Add(AllyDef(a).Sect);
+            while (Allies.Count < n && Allies.Count < Bots.PARTY_MAX - 1)
+            {
+                BotDef best = null; double bs = double.MaxValue;
+                foreach (var b in Bots.ALL)
+                {
+                    if (InParty(b)) continue; double lv = BotLvl(b); if (lv < need) continue;
+                    double sc = Math.Abs(lv - C.Lvl) + (have.Contains(b.Sect) ? 1000 : 0);
+                    if (sc < bs) { bs = sc; best = b; }
+                }
+                if (best == null) break;
+                AddAlly(best); have.Add(best.Sect); added++;
+            }
+            if (added == 0 && Allies.Count == 0) Log(need > 1 ? $"Không tìm được ai từ cấp {Js.Num(need)} để lập đội." : "Không tìm được ai để lập đội.", "bad");
+            else if (added == 0) Log("Đội đã đủ người.", "info");
+            else Log($"Đội có {Allies.Count + 1} người, {SectCount()} hệ phái.", "good");
+            return added;
+        }
+
+        /// <summary>Số phái khác nhau trong đội (tính cả người chơi)</summary>
+        public int SectCount() { var h = new HashSet<string> { C.Sect }; foreach (var a in Allies) h.Add(AllyDef(a).Sect); return h.Count; }
+
+        void Invite(string sect, string name)
+        {
+            if (Allies.Count >= Bots.PARTY_MAX - 1) { Log("Đội đã đủ 8 người.", "bad"); return; }
+            BotDef best = null; double bs = double.MaxValue; string q = ChatCmd.Fold(name ?? "");
+            foreach (var b in Bots.ALL)
+            {
+                if (InParty(b)) continue;
+                if (sect != null ? b.Sect != sect : q.Length == 0 || !ChatCmd.Fold(b.Name).Contains(q)) continue;
+                double sc = Math.Abs(BotLvl(b) - C.Lvl); if (sc < bs) { bs = sc; best = b; }
+            }
+            if (best == null) { Log(sect != null ? $"Không còn ai phái {Skills.SECTS[sect].Name} rảnh." : $"Không thấy ai tên \"{name}\".", "bad"); return; }
+            AddAlly(best);
+        }
+
+        void Kick(string name)
+        {
+            string q = ChatCmd.Fold(name ?? "");
+            foreach (var a in Allies)
+            {
+                var d = AllyDef(a); if (q.Length == 0 || !ChatCmd.Fold(d.Name).Contains(q)) continue;
+                Say(d, Bots.SAY["leave"]); RemoveAlly(a); return;
+            }
+            Log($"Trong đội không có ai tên \"{name}\".", "bad");
+        }
+
+        /// <summary>Giải tán đội</summary>
+        public void Disband()
+        {
+            if (Allies.Count == 0) { Log("Chưa có đội.", "info"); return; }
+            Say(AllyDef(Allies[0]), Bots.SAY["leave"]);
+            foreach (var a in new List<Actor>(Allies)) RemoveAlly(a);
+            Log("Đã giải tán đội.", "info");
+        }
+
+        void ListParty()
+        {
+            if (Allies.Count == 0) { Log("Chưa có đội. Gõ \"pt\" để lập đội.", "info"); return; }
+            Log($"Đội {Allies.Count + 1} người, {SectCount()} hệ phái ({(PartyMode == "hold" ? "đứng canh" : "đi theo")}):", "info");
+            foreach (var a in Allies)
+            {
+                var d = AllyDef(a); var br = Skills.Branch(d.Sect, d.Branch);
+                Log($"  {d.Name}: {Skills.SECTS[d.Sect].Name} {br?.Name}, cấp {Js.Num(a.Lvl)}, máu {Js.Num(Math.Max(0, a.Hp))}/{Js.Num(a.St.HpMax)}", "info");
+            }
+        }
+
+        /* ---------------- Dựng đồng đội ---------------- */
+
+        void AddAlly(BotDef b)
+        {
+            var p = Player; double lv = BotLvl(b);
+            // Nhân vật thật: phái, nhánh, cấp, dồn tiềm năng vào tiềm năng chính, chiêu cao nhất cấp đó luyện được, đồ cùng cấp phẩm GEAR_Q
+            var c = Chars.NewChar(b.Name, new NewLook { Gender = b.Female ? "nu" : "nam" }, BotConfig.DefaultBot(), C.Epoch);
+            c.Sect = b.Sect; c.Branch = b.Branch; c.Lvl = lv;
+            c.Attr = Chars.EmptyAttr(); c.Attr[Skills.MainOf(b.Sect, b.Branch)] = Chars.TotalPotential(lv, 0);
+            var kit = new List<SkillDef>(); var sk = new JsMap<double>();
+            foreach (var s in Skills.Of(b.Sect, b.Branch))
+            {
+                if (s.Unlock > lv) continue; double sl = FoeSkillLv(s, lv); sk[s.Id] = sl;
+                if (s.Kind == "passive" || s.Kind == "summon" || s.Gather || s.Toggle || s.Trap || s.Wall.HasValue || s.Rush) continue;
+                var sd = Skills.At(s, sl);
+                // Vũ đạo, cầm khúc của bot là vùng có hạn (không trừ nội lực, không dừng điệu của người chơi)
+                if (sd.Dance) { sd = sd.CloneDef(); sd.Dance = false; if (Tr(sd.Ticks)) sd.Ticks = Math.Min(sd.Ticks.Value, 8); }
+                kit.Add(sd);
+            }
+            c.Skills = sk;
+            // Hạt giống cố định theo id bot (string.GetHashCode đổi theo từng lần chạy .NET)
+            int hid = 0; foreach (var ch in b.Id) hid = hid * 31 + ch;
+            var rng = new Rng(0xb07 + lv * 131 + (hid & 0xffff));
+            var wts = Chars.WeaponTypesOf(c);
+            foreach (var sl in Items.SLOTS) c.Equip[sl] = NewItem(rng, c.NextId++, b.Sect, lv, Bots.GEAR_Q, sl, null, sl == "weapon" && wts.Count > 0 ? wts[0] : null);
+            var st = Chars.CalcStats(c);
+            // Hình như người chơi: model JX2 theo giới tính, đồ đang mặc (Chars.LookOf), renderer dùng Hero3D như nhân vật chính
+            var look = Chars.LookOf(c);
+            var at = PathFind.NearestFree(Map, new Pt(p.X + PartyRng.Range(-1.5, 1.5), p.Y + PartyRng.Range(-1.5, 1.5))) ?? new Pt(p.X, p.Y);
+            var a = new Actor
+            {
+                Id = nid++, Kind = "ally", Name = b.Name, Lvl = lv, X = at.X, Y = at.Y, Px = at.X, Py = at.Y, Dir = p.Dir, R = 0.3,
+                Hp = st.HpMax, Mp = st.MpMax, St = st, Buffs = new List<Buff>(), State = "idle", StateT = 0, CastDur = 0, Path = new List<Pt>(), Target = 0, Look = look,
+            };
+            Allies.Add(a); ally[a.Id] = new AllyState { Def = b, C = c, Kit = kit, Slot = Allies.Count - 1 };
+            Say(b, Bots.SAY["join"]); Rev++;
+        }
+
+        void RemoveAlly(Actor a) { Allies.Remove(a); ally.Remove(a.Id); for (int i = 0; i < Allies.Count; i++) ally[Allies[i].Id].Slot = i; Rev++; }
+
+        /// <summary>Vào map mới: đồng đội đi cùng, đứng quanh người chơi, bỏ chiêu đang ra</summary>
+        void PlaceAllies()
+        {
+            var p = Player;
+            foreach (var a in Allies)
+            {
+                var s = ally[a.Id]; double ang = s.Slot * 0.9 + 2.2;
+                var at = PathFind.NearestFree(Map, new Pt(p.X + JsMath.Cos(ang) * 1.6, p.Y + JsMath.Sin(ang) * 1.6)) ?? new Pt(p.X, p.Y);
+                a.X = a.Px = at.X; a.Y = a.Py = at.Y; a.Path = new List<Pt>(); a.Target = 0; s.Pend = null;
+                if (a.Hp > 0) { a.State = "idle"; a.StateT = 0; }
+            }
+        }
+
+        /* ---------------- Bộ não đồng đội ---------------- */
+
+        /// <summary>Quái để đánh: mục tiêu người chơi đang đánh, rồi quái gần nhất đang đánh người trong đội, quanh người chơi</summary>
+        Actor AllyTarget(Actor a)
+        {
+            var p = Player; Actor best = null; double bd = double.MaxValue;
+            if (Order != null) { var t = MobAlive(Order.Target); if (t != null && Dist(t.X, t.Y, p.X, p.Y) < Bots.ASSIST_R) return t; }
+            foreach (var m in Mobs)
+            {
+                if (m.Hp <= 0 || m.Returning == true || !Tr(m.Target)) continue;
+                bool ours = m.Target == p.Id; if (!ours) foreach (var o in Allies) if (o.Id == m.Target) { ours = true; break; }
+                if (!ours) continue;
+                double home = PartyMode == "hold" ? Dist(m.X, m.Y, a.X, a.Y) : Dist(m.X, m.Y, p.X, p.Y); if (home > Bots.ASSIST_R) continue;
+                double d = Dist(m.X, m.Y, a.X, a.Y); if (d < bd) { bd = d; best = m; }
+            }
+            return best;
+        }
+
+        SkillDef AllyPick(Actor a, AllyState s, Actor t, double dist)
+        {
+            SkillDef best = null, basic = null; double bestScore = -1;
+            foreach (var sk in s.Kit)
+            {
+                if (!Tr(sk.Cd)) { if (basic == null) basic = sk; continue; }
+                if (s.Cds[sk.Id] > 0 || a.Mp < sk.Mp) continue;
+                if (sk.Kind == "buff") { if (sk.Buff != null && !a.Buffs.Exists(b => b.Id == sk.Id)) return sk; continue; }
+                if (sk.Kind == "heal") { if (a.Hp < a.St.HpMax * 0.6) return sk; continue; }
+                if (sk.Kind == "dash") continue;
+                if (sk.Kind == "nova" && dist > sk.Radius + 0.5) continue;
+                double score = sk.Cd + (sk.Debuff != null && !t.Buffs.Exists(b => b.Id == sk.Id) ? 40 : 0);
+                if (score > bestScore) { bestScore = score; best = sk; }
+            }
+            return best ?? basic;
+        }
+
+        void TickAllies(double dt)
+        {
+            if (Allies.Count == 0) return;
+            var p = Player;
+            foreach (var a in Allies.ToArray())
+            {
+                var s = ally[a.Id];
+                foreach (var k in s.Cds.Keys()) { s.Cds[k] -= dt; if (s.Cds[k] <= 0) s.Cds.Delete(k); }
+                s.Think -= dt; s.PotCd -= dt; s.Quiet += dt;
+                // Gục: nằm REVIVE giây rồi đứng dậy cạnh người chơi với nửa máu
+                if (a.Hp <= 0)
+                {
+                    if (a.State != "dead") { a.State = "dead"; a.StateT = 0; a.Path = new List<Pt>(); a.Buffs = new List<Buff>(); s.Down = Bots.REVIVE; s.Pend = null; Say(s.Def, Bots.SAY["down"]); }
+                    s.Down -= dt;
+                    if (s.Down <= 0 && p.Hp > 0)
+                    {
+                        var at = PathFind.NearestFree(Map, new Pt(p.X + 1, p.Y + 1)) ?? new Pt(p.X, p.Y);
+                        a.X = a.Px = at.X; a.Y = a.Py = at.Y; a.Hp = a.St.HpMax * 0.5; a.Mp = a.St.MpMax; a.State = "idle"; a.StateT = 0; Say(s.Def, Bots.SAY["up"]);
+                    }
+                    continue;
+                }
+                TickBuffs(a, dt); if (a.Hp <= 0) continue;
+                // Lôi đài là chuyện một chọi một: đồng đội đứng ngoài
+                if (Duel != null) { a.Path = new List<Pt>(); continue; }
+                if (HasStun(a)) { if (a.State == "cast") { a.State = "idle"; s.Pend = null; } continue; }
+                // Hồi phục ngoài trận, uống bình trong trận
+                if (s.Quiet > 5) { a.Hp = Math.Min(a.St.HpMax, a.Hp + a.St.HpMax * Bots.OUT_REGEN * dt); a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpMax * Bots.OUT_REGEN * dt); }
+                else a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpRegen * dt);
+                if (a.Hp < a.St.HpMax * Bots.POT_AT && s.PotCd <= 0)
+                {
+                    double h = Js.Round(a.St.HpMax * Bots.POT_HEAL); a.Hp = Math.Min(a.St.HpMax, a.Hp + h); s.PotCd = Bots.POT_CD;
+                    Emit(new HealEvent { X = a.X, Y = a.Y, V = h });
+                }
+                // Dịch chuyển theo khi bị bỏ quá xa (thần hành, chạy nhanh)
+                if (Dist(a.X, a.Y, p.X, p.Y) > Bots.TELEPORT && PartyMode == "follow")
+                {
+                    var at = PathFind.NearestFree(Map, new Pt(p.X + 1, p.Y - 1)) ?? new Pt(p.X, p.Y);
+                    a.X = a.Px = at.X; a.Y = a.Py = at.Y; a.Path = new List<Pt>(); a.State = "idle"; s.Pend = null; continue;
+                }
+                if (a.State == "cast")
+                {
+                    if (s.Pend != null && a.StateT >= a.CastDur * (s.Pend.Impact ?? 0.45)) { var q = s.Pend; s.Pend = null; AllyResolve(a, q, MobAlive(s.PendT), s.PendX, s.PendY); }
+                    if (a.StateT < a.CastDur) continue; a.State = "idle"; a.StateT = 0; s.Think = Bots.THINK;
+                }
+                var t = AllyTarget(a);
+                if (t == null)
+                {
+                    if (PartyMode == "hold") { if (a.State == "move" && a.Path.Count == 0) a.State = "idle"; else if (a.Path.Count > 0) Follow(a, dt); continue; }
+                    // Đi theo: đứng thành vòng quanh người chơi theo chỗ trong đội
+                    double ang = s.Slot * 0.9 + 2.2, fx = p.X + JsMath.Cos(ang) * Bots.FOLLOW_NEAR, fy = p.Y + JsMath.Sin(ang) * Bots.FOLLOW_NEAR;
+                    if (Dist(a.X, a.Y, p.X, p.Y) > Bots.FOLLOW_FAR || (a.Path.Count > 0 && Dist(a.X, a.Y, fx, fy) > 0.4)) Chase(a, fx, fy, 0.3, dt);
+                    else if (a.State == "move") a.State = "idle";
+                    continue;
+                }
+                s.Quiet = 0;
+                if (s.Think > 0) continue;
+                double dist = Dist(a.X, a.Y, t.X, t.Y);
+                var sk = AllyPick(a, s, t, dist); if (sk == null) continue;
+                bool nova = sk.Kind == "nova"; bool self = Skills.SelfCast(sk) && !nova;
+                double reach = self ? 1e9 : nova ? sk.Radius * 0.8 : sk.Range + t.R * 0.6;
+                if (!self && (dist > reach || !ClearLine(a.X, a.Y, t.X, t.Y, 0.05))) { Chase(a, t.X, t.Y, Math.Max(1, (nova ? sk.Radius * 0.8 : sk.Range) * 0.85), dt); continue; }
+                a.Path = new List<Pt>(); a.Dir = JsMath.Atan2(t.Y - a.Y, t.X - a.X);
+                if (Tr(sk.Cd)) s.Cds[sk.Id] = sk.Cd * (1 - a.St.Cdr);
+                a.Mp = Math.Max(0, a.Mp - sk.Mp);
+                a.State = "cast"; a.StateT = 0; a.CastDur = sk.Cast / (1 + Math.Min(Attrs.CAPS.Haste, a.St.Haste + Mod(a, ModK.Haste)));
+                s.Pend = sk; s.PendT = t.Id; s.PendX = t.X; s.PendY = t.Y; s.CastN++; s.CastId = sk.Id;
+            }
+        }
+
+        /// <summary>
+        /// Phát chiêu của đồng đội: bản đối xứng của FoeResolve, mục tiêu là quái; đạn, vùng mang Friendly = true nên TickProj, TickZones
+        /// tự xét trúng quái. Đòn nhiều nhịp dồn cả chuỗi vào một đòn như đấu thủ lôi đài
+        /// </summary>
+        void AllyResolve(Actor a, SkillDef sd, Actor t, double tx, double ty)
+        {
+            if (t != null) { tx = t.X; ty = t.Y; }
+            double co = sd.Coef + AttrBonus(a, sd.AttrK);
+            if (sd.Beats != null) { double k = 0; foreach (var b in sd.Beats) k += b.K; co *= k; }
+            void fx(double x, double y, double r) => Emit(new FxEvent { Fx = sd.Fx, X = x, Y = y, Dir = a.Dir, R = r, Color = sd.Color, Skill = sd.Id });
+            List<Actor> around(double x, double y, double r) => Mobs.FindAll(m => m.Hp > 0 && JsMath.Hypot(m.X - x, m.Y - y) < r + m.R);
+            Zone zone(double x, double y, double r, double dur, double every) =>
+                new Zone { Id = nid++, X = x, Y = y, R = r, T = 0, Dur = dur, Every = every, Next = 0.1, Owner = a.Id, Skill = sd, Coef = co, Fx = sd.Fx, Color = sd.Color, Friendly = true };
+            if (sd.Buff != null && sd.Kind != "buff" && sd.Kind != "heal") { var sb = sd.Buff.Clone(); sb.Id = sd.Id; sb.Name = sd.Name; sb.T = sd.Buff.Dur; sb.Color = sd.Color; AddBuff(a, sb); }
+            switch (sd.Kind)
+            {
+                case "strike":
+                    fx(a.X, a.Y, sd.Radius + 0.9);
+                    if (sd.Single) { if (t != null && Dist(a.X, a.Y, t.X, t.Y) < sd.Range + t.R + 0.4) Hit(a, t, co, sd); }
+                    else foreach (var m in around(a.X, a.Y, sd.Radius + 0.7))
+                        {
+                            double da = JsMath.Atan2(m.Y - a.Y, m.X - a.X) - a.Dir; da = JsMath.Atan2(JsMath.Sin(da), JsMath.Cos(da));
+                            if (m == t || Math.Abs(da) < 1.15) Hit(a, m, co, sd);
+                        }
+                    break;
+                case "nova":
+                    fx(a.X, a.Y, sd.Radius);
+                    if (Tr(sd.Ticks)) Zones.Add(zone(a.X, a.Y, sd.Radius, sd.Ticks.Value * sd.Every.Value, sd.Every.Value));
+                    else foreach (var m in around(a.X, a.Y, sd.Radius)) Hit(a, m, co, sd);
+                    break;
+                case "bolt":
+                    {
+                        double n = sd.Count ?? 1, b = JsMath.Atan2(ty - a.Y, tx - a.X); a.Dir = b;
+                        double fly = sd.Fly.HasValue ? sd.Range * sd.Fly.Value : sd.Range + 1.2;
+                        for (int i = 0; i < n; i++)
+                        {
+                            double an = b + (n > 1 ? (i / (n - 1) - 0.5) * (sd.Spread ?? 0) : 0);
+                            Projs.Add(new Projectile { Id = nid++, X = a.X, Y = a.Y, Vx = JsMath.Cos(an) * 13, Vy = JsMath.Sin(an) * 13, Left = fly, Owner = a.Id, Skill = sd, Coef = co, Pierce = sd.Pierce == true, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = sd.Radius * Skills.PROJ_HIT_K, Delay = (sd.Gap ?? 0) * i });
+                        }
+                        break;
+                    }
+                case "blast":
+                    fx(tx, ty, sd.Radius);
+                    if (Tr(sd.Ticks)) Zones.Add(zone(tx, ty, sd.Radius, sd.Ticks.Value * sd.Every.Value, sd.Every.Value));
+                    else foreach (var m in around(tx, ty, sd.Radius)) Hit(a, m, co, sd);
+                    break;
+                case "buff":
+                    {
+                        fx(a.X, a.Y, 1); var b = sd.Buff; if (b == null) break; var nb = b.Clone();
+                        nb.Id = sd.Id; nb.Name = sd.Name; nb.T = b.Dur; nb.Color = sd.Color;
+                        nb.Shield = Tr(b.Shield) ? b.Shield.Value * Atk(a, DmgOf(sd)) : (double?)null;
+                        AddBuff(a, nb);
+                        break;
+                    }
+                case "heal":
+                    {
+                        fx(a.X, a.Y, sd.Radius);
+                        // Hồi cho người thấp máu nhất trong đội ở gần (người chơi hoặc đồng đội)
+                        Actor low = a;
+                        foreach (var o in Allies) if (o.Hp > 0 && Dist(o.X, o.Y, a.X, a.Y) < 6 && o.Hp / o.St.HpMax < low.Hp / low.St.HpMax) low = o;
+                        var pl = Player; if (pl.Hp > 0 && Dist(pl.X, pl.Y, a.X, a.Y) < 6 && pl.Hp / pl.St.HpMax < low.Hp / low.St.HpMax) low = pl;
+                        double h = Js.Round(Tr(sd.HealP) ? low.St.HpMax * sd.HealP.Value : Atk(a, DmgOf(sd)) * (sd.Heal ?? 0) + low.St.HpMax * 0.08);
+                        low.Hp = Math.Min(low.St.HpMax, low.Hp + h); Emit(new HealEvent { X = low.X, Y = low.Y, V = h });
+                        break;
+                    }
+            }
+        }
+
+    }
+}

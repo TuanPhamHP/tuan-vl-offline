@@ -15,6 +15,7 @@ namespace LacKiem.Runtime.UI
             h.Add(new MapPanel());
             h.Add(new QuestsPanel());
             h.Add(new SettingsPanel());
+            h.Add(new FolkPanel());
         }
     }
 

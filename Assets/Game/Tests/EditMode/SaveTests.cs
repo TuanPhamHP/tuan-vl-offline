@@ -167,7 +167,7 @@ namespace LacKiem.Tests
         [Test]
         public void OQuanKhongDoiBanLuu()
         {
-            Assert.AreEqual(19, Chars.SAVE_V, "bản 13 là khung điểm, bản 14 là cây trồng, bản 15 là Thiếu Lâm chia nhánh, bản 16 là thú cưỡi, bản 17 là chiêu JX2 thay chiêu làm tay, bản 18 là rương Thủ khố, bản 19 xóa đồ cũ khi đổi sang dòng thuộc tính JX2; ô quần không tăng SAVE_V");
+            Assert.AreEqual(20, Chars.SAVE_V, "bản 13 là khung điểm, bản 14 là cây trồng, bản 15 là Thiếu Lâm chia nhánh, bản 16 là thú cưỡi, bản 17 là chiêu JX2 thay chiêu làm tay, bản 18 là rương Thủ khố, bản 19 xóa đồ cũ khi đổi sang dòng thuộc tính JX2, bản 20 là Mật Tịch JX2; ô quần không tăng SAVE_V");
             foreach (var f in new[] { "s2.json", "s3.json" })
             {
                 StringAssert.DoesNotContain("\"pants\"", TestUtil.Fixture(f), $"{f}: bản lưu chuẩn phải là bản chưa có ô quần");

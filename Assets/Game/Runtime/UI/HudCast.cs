@@ -15,7 +15,8 @@ namespace LacKiem.Runtime
     /// - Thanh vận chiêu: nằm ngay trên nhật ký, hiện tên chiêu và phần trăm từ lúc bắt đầu niệm tới mốc phát (SkillDef.Impact).
     /// - Nhắm chiêu: chạm nhanh nút chiêu thì tung vào mục tiêu như cũ; giữ nút quá AIM_HOLD giây hoặc kéo ngón quá AIM_DRAG thì hiện
     ///   vòng tầm chiêu quanh người, đường nhắm và vòng ở điểm tung; kéo để đổi hướng và khoảng cách (kéo hết cỡ là hết tầm), thả để
-    ///   tung vào điểm đó (Game.CastAt), thả trên nút ✕ thì hủy. Chiêu quanh thân không nhắm.
+    ///   tung vào điểm đó (Game.CastAt), thả trên nút ✕ thì hủy. Chiêu quanh thân không nhắm, trừ bẫy Đường Môn: chọn chỗ trong vòng
+    ///   Skills.TRAP_AIM ô, chỗ xa hơn tầm đặt thì nhân vật chạy tới rồi đặt.
     /// </summary>
     public sealed partial class Hud
     {
@@ -102,11 +103,13 @@ namespace LacKiem.Runtime
         {
             var s0 = aimId != null ? Skills.SKILL[aimId] : null; if (s0 == null) { AimEnd(); return; }
             var sd = Skills.At(s0, g.SkillLv(aimId)); var p = g.Player;
-            aimOn = true; Aim.On = true; Aim.Cancel = false; Aim.Range = (float)sd.Range; Aim.Radius = (float)sd.Radius;
+            // Bẫy chọn chỗ trong vòng TRAP_AIM ô, chỗ xa hơn tầm đặt thì nhân vật chạy tới rồi mới đặt (Game.CastAt)
+            double reach = sd.Trap ? Skills.TRAP_AIM : sd.Range;
+            aimOn = true; Aim.On = true; Aim.Cancel = false; Aim.Range = (float)reach; Aim.Radius = (float)sd.Radius;
             // Điểm đầu: mục tiêu đang đánh hoặc con gần nhất trong tầm, không có thì trước mặt 60% tầm
             Actor t = null; double cur = g.Order != null ? g.Order.Target : 0;
             foreach (var m in g.Mobs) if (m.Id == cur && m.Hp > 0) { t = m; break; }
-            t = t ?? g.NearestMob(sd.Range);
+            t = t ?? g.NearestMob(reach);
             aimBase = t != null ? new Vector2((float)(t.X - p.X), (float)(t.Y - p.Y)) : new Vector2((float)System.Math.Cos(p.Dir), (float)System.Math.Sin(p.Dir)) * Aim.Range * 0.6f;
             if (aimBase.magnitude > Aim.Range) aimBase = aimBase.normalized * Aim.Range;
             float d = touchSize; Size(aimX, d, d); Round(aimX, d / 2); aimX.style.display = DisplayStyle.Flex;

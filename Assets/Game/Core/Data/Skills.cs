@@ -94,6 +94,14 @@ namespace LacKiem.Data
         /// </summary>
         public const double TRAP_NEAR = 1, TRAP_LIFE = 180, TRAP_ARM = 0.4, TRAP_STEP = 0.1;
         /// <summary>
+        /// Đặt bẫy ở một điểm (chủ dự án 22/12/2026): chỉ đặt được trong tầm TrapReach quanh người, nhắm xa hơn thì nhân vật chạy tới
+        /// rồi mới đặt. TRAP_AIM là bán kính chọn điểm khi giữ nút chiêu rồi kéo. TRAP_BOOK là tầm của bẫy từ mật tịch môn phái Đường Môn
+        /// (Thiên La Địa Võng và các bậc trên), ngoại lệ duy nhất được đặt từ xa; chiêu đó sinh ở đợt chiêu mật tịch thì đặt Range bằng số này
+        /// </summary>
+        public const double TRAP_AIM = 8, TRAP_BOOK = 5;
+        /// <summary>Tầm đặt bẫy quanh người: TRAP_NEAR, trừ chiêu có tầm riêng lớn hơn (bẫy mật tịch, TRAP_BOOK)</summary>
+        public static double TrapReach(SkillDef s) => Math.Max(TRAP_NEAR, s.Range);
+        /// <summary>
         /// Linh Điêu của Thúy Yên Linh Nữ (thú nuôi thật, chủ dự án 22/12/2026): xuất hiện khi đã học PET_SKILL, đi theo người, tự đánh
         /// quái; công theo phần công của chủ, máu theo phần máu của chủ, chết thì PET_RESPAWN giây sau quay lại. Số liệu ước lượng (JX2
         /// tính chỉ số Linh Điêu theo cấp chiêu Nuôi Tiểu Điêu và thức ăn, lõi chưa có hệ thống cho ăn)

@@ -19,8 +19,20 @@ namespace LacKiem.Data
         /// <summary>Tiền tố Look.Model của model JX2: "jx2:&lt;khóa model&gt;:&lt;tỉ lệ %&gt;" (tỉ lệ của nhân vật chính là 60)</summary>
         public const string MODEL = "jx2:";
 
-        /// <summary>Look.Model của thú nuôi PET_LINHDIEU (七彩貂)</summary>
+        /// <summary>Look.Model của PET_LINHDIEU (七彩貂): thú nuôi, NPC, quái riêng của phó bản</summary>
         public const string PET_LINHDIEU = "jx2:passby_235_mon_mod220_220f_235:80";
+
+        /// <summary>Look.Model của TK_SUGIA (王安石): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string TK_SUGIA = "jx2:passby_010_010_010f:60";
+
+        /// <summary>Look.Model của TK_CHO (看门狗50): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string TK_CHO = "jx2:enemy_004_004_004a:70";
+
+        /// <summary>Look.Model của TK_GIADINH (护院家丁50): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string TK_GIADINH = "jx2:enemy_017_017_017e:60";
+
+        /// <summary>Look.Model của TK_TONGQUAN (藏剑山庄外院总管50): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string TK_TONGQUAN = "jx2:enemy_066_066_066b:75";
 
         /// <summary>MobDef của mọi quái có trong NpcSort của các map gốc (World.MOBS nối thêm). Id "jxm_&lt;dòng mẫu server&gt;"</summary>
         public static readonly List<MobDef> MOBS = new List<MobDef>

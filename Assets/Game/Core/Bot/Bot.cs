@@ -50,7 +50,8 @@ namespace LacKiem.Bot
         /* Chỉ đánh và nhặt (Cfg.AutoQuest tắt, mặc định trong game): auto giữ quanh chỗ bật (anchor), không làm nhiệm vụ, không về thành,
            không đổi map. Chết thì hồi sinh rồi quay lại chỗ cũ (backTo); người chơi tự điều khiển thì lấy chỗ mới làm mốc (reanchor). */
         Pt anchor; string anchorMap, backTo; bool reanchor, idleSaid; Goal stay;
-        bool Simple => !Cfg.AutoQuest;
+        /// <summary>Auto chỉ đánh, nhặt quanh chỗ bật; trong phó bản (Tàng Kiếm) cũng vậy, không bỏ ải đi làm nhiệm vụ</summary>
+        bool Simple => !Cfg.AutoQuest || G.Dungeon != null;
         double stuckT = 0; Pt lastPos = new Pt(0, 0); Dictionary<double, double> visited = new Dictionary<double, double>(); double kiteT = 0; bool resting = false;
         HashSet<double> skipDrop = new HashSet<double>(); double lootT = 0; double lootId = 0; double xp0 = 0; int roamCamp = -1; Dictionary<string, BanT> bossBan = new Dictionary<string, BanT>(); string townWhy = "";
         bool sectHint = false; double equipRev = -1; InsertionMap<double, double> mobBan = new InsertionMap<double, double>(); double chaseId = 0; double chaseT = 0; double hitHp = 0; double hitT = 0;
@@ -136,6 +137,8 @@ namespace LacKiem.Bot
             // Vừa quay lại bãi sau khi chết thì giữ mốc cũ; còn lại (mới bật, người chơi vừa tự đi, sang map khác) lấy chỗ đang đứng
             if (anchor == null || anchorMap != here || (reanchor && backTo != here)) { anchor = new Pt(p.X, p.Y); anchorMap = here; }
             reanchor = false; backTo = null; idleSaid = false;
+            // Phó bản: mốc đi theo đích của ải (Gia đinh gần nhất, trùm khi đã ra) thay vì đứng ở chỗ bật
+            if (g.Dungeon != null) { var dg = g.DungeonGoal(); if (dg != null) anchor = dg; }
             DoField(dt);
         }
 
@@ -143,6 +146,8 @@ namespace LacKiem.Bot
         {
             var g = G; deadT += dt; Set("Trọng thương, chờ hồi sinh"); if (deadT < 2.5) return;
             deathsAt = deathsAt.FindAll(t => g.C.Clock - t < 420);
+            // Phó bản: hồi sinh tại chỗ miễn phí, về thành là rời ải
+            if (g.Dungeon != null) { g.Revive(true); deadT = 0; resting = false; return; }
             if (Simple)
             {
                 // Bãi quá sức: chết liên tiếp thì về thành và tắt auto, không lao lại chỗ chết mãi
@@ -656,7 +661,7 @@ namespace LacKiem.Bot
         {
             var f = Cfg;
             if (m.Returning == true || m.Hp <= 0) return false;
-            if (m.Def.Boss == true) return (go.Boss && go.Mob == m.Def.Id) || (f.Boss && BossOk(m.Def.Id, m.Lvl));
+            if (m.Def.Boss == true) return G.Dungeon != null || (go.Boss && go.Mob == m.Def.Id) || (f.Boss && BossOk(m.Def.Id, m.Lvl));
             if (m.Elite == true && !f.Elite) return false;
             // Chỉ đánh và nhặt: quái nào trong vòng quanh chỗ bật auto cũng đánh, không xét cấp (người chơi tự chọn bãi)
             if (Simple) return anchor != null && Dist(m.X, m.Y, anchor.X, anchor.Y) <= BotConfig.ANCHOR_R;

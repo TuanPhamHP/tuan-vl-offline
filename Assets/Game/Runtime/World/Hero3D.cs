@@ -181,18 +181,29 @@ namespace LacKiem.Runtime
         {
             switch (e)
             {
-                case CastEvent c:
-                    castSerial++;
-                    var sd = c.Skill != null ? Skills.SKILL[c.Skill] : null;
-                    castAttack = sd == null || sd.Cd <= 0; castFrac = LacKiem.Present.Timing.ImpactFrac(c.Skill); castId = c.Skill;
-                    break;
+                case CastEvent c: Cast(c.Skill); break;
                 case LootEvent _: lootSerial++; break;
                 case MapEvent _: snap = true; break;
             }
         }
 
+        /// <summary>Một lần ra đòn (đánh thường hay chiêu): người chơi từ CastEvent, đồng đội bot từ Game.AllyCastN</summary>
+        public void Cast(string skill)
+        {
+            castSerial++;
+            var sd = skill != null ? Skills.SKILL[skill] : null;
+            castAttack = sd == null || sd.Cd <= 0; castFrac = LacKiem.Present.Timing.ImpactFrac(skill); castId = skill;
+        }
+
         /// <summary>Đặt và cho nhân vật cử động theo actor người chơi; pos là vị trí sim đã nội suy</summary>
-        public void Draw(Game g, Actor a, Vector2 pos, float dt, bool talking)
+        public void Draw(Game g, Actor a, Vector2 pos, float dt, bool talking) =>
+            DrawAs(a, pos, dt, talking, g.C.Sect, g.C.Equip?["weapon"], g.Riding, g.CurMount?.Model, g.CombatT < 4);
+
+        /// <summary>
+        /// Như Draw nhưng phái, vũ khí, ngựa truyền vào: dùng cho cả đồng đội bot (người chơi ảo dùng đúng model người chơi, chủ dự án
+        /// 22/12/2026), không đọc nhân vật chính
+        /// </summary>
+        public void DrawAs(Actor a, Vector2 pos, float dt, bool talking, string sectId, Item weapon, bool ride, string mountModel, bool combat)
         {
             float target = Iso.Yaw(a.Dir);
             yaw = snap ? target : Mathf.LerpAngle(yaw, target, 1 - Mathf.Exp(-dt * 14));
@@ -203,9 +214,9 @@ namespace LacKiem.Runtime
             float v = (float)Math.Sqrt(vx * vx + vy * vy) * Iso.GROUND / body.Height3;
             spd = snap ? v : Mathf.Lerp(spd, v, 1 - Mathf.Exp(-dt * 10));
 
-            if (g.C.Sect != sect)
+            if (sectId != sect)
             {
-                sect = g.C.Sect; var tone = UI.Theme.Of(sect);
+                sect = sectId; var tone = UI.Theme.Of(sect);
                 var rim = Iso.Hex(tone.Ac2); float k = 0.25f + 0.6f * tone.Aura;
                 body.SetRim(rim, k);
             }
@@ -216,15 +227,14 @@ namespace LacKiem.Runtime
             float flash = fl > 0 ? 0.55f * Mathf.Clamp01((float)(fl / 0.12)) : 0;
             body.SetFlash(flash);
 
-            var weapon = g.C.Equip?["weapon"];
             // Thú cưỡi: đang cưỡi thì dựng (lần đầu) và hiện con ngựa của ô thú cưỡi, xuống ngựa thì ẩn
-            bool ride = g.Riding; SyncHorse(ride ? g.CurMount?.Model : null);
+            SyncHorse(ride ? mountModel : null);
             motion.HorseHas = ride && horse != null ? horse.Has : null;
             var s = new HeroMotion.In
             {
                 Dead = a.State == "dead" || a.Hp <= 0, Casting = a.State == "cast", Moving = a.State == "move",
                 Attack = castAttack, Armed = weapon != null && (weapon.WeaponType == null || MELEE.Contains(weapon.WeaponType)),
-                Talking = talking, Combat = g.CombatT < 4, Skill = castId, Weapon = weapon?.WeaponType, Ride = ride && horse != null,
+                Talking = talking, Combat = combat, Skill = castId, Weapon = weapon?.WeaponType, Ride = ride && horse != null,
                 CastSerial = castSerial, HitSerial = hitSerial, LootSerial = lootSerial, CastDur = a.CastDur, Speed = spd,
                 ImpactAt = StrikeTiming.ImpactAt(a.CastDur, castFrac),
             };

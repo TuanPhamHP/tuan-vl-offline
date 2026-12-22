@@ -107,8 +107,9 @@ namespace LacKiem.Data
         /// Gieo món mở ra từ một túi: Yếu Quyết chọn chiêu theo trọng số, phẩm chất bằng bậc túi; mật tịch chọn đều trong các cuốn của
         /// nhánh. Trả id món trong c.Mats; nhánh chưa có món nào thì null.
         /// </summary>
-        public static string Roll(PouchDef d, Rng rng)
+        public static string Roll(PouchDef d, Rng rng, string branch = null, double lvl = 0)
         {
+            if (Jx2Books.Loaded) return RollJx2(d, rng, branch ?? d.Branch, lvl);
             if (d.Kind == MT) { var b = Books(d.Branch); return b.Length == 0 ? null : b[(int)Math.Min(b.Length - 1, Math.Floor(rng.Next() * b.Length))]; }
             var pool = YqPool(d.Sect, d.Branch); if (pool.Count == 0) return null;
             double sum = 0; foreach (var kv in pool) sum += kv.Value;
@@ -117,19 +118,64 @@ namespace LacKiem.Data
             return YqId(pool[pool.Count - 1].Key.Id, d.Quality);
         }
 
+        /// <summary>
+        /// Ruột túi theo đồ JX2 (chủ dự án chọn ở trang "Duyệt Mật Tịch JX2", vòng 1 mục ng-cay): túi giữ làm nguồn phụ, mở ra đồ của
+        /// hệ phái người chơi. Túi Yếu Quyết ra một yếu quyết cổ điển hoặc hệ phái mới của nhánh; yếu quyết hiếm có trọng số 1 + bậc túi
+        /// / 2 so với YQ_W của yếu quyết thường. Túi Mật Tịch bậc 0, 1 ra một cuốn phổ thông đeo được ở cấp nhân vật, từ bậc 2 ra cuốn
+        /// sư môn sơ cấp của nhánh. Trả khóa c.Mats của yếu quyết (jue_&lt;id&gt;) hoặc P_JXBOOK + mã cuốn (Game thêm cuốn vào c.Books)
+        /// </summary>
+        static string RollJx2(PouchDef d, Rng rng, string branch, double lvl)
+        {
+            if (d.Kind == MT)
+            {
+                var pool = new List<BookDef>();
+                foreach (var b in Jx2Books.BOOKS) if (d.Quality >= 2 ? b.Grp == "so" && b.Branch == branch : b.Grp == "pho" && b.Lvl <= Math.Max(1, lvl)) pool.Add(b);
+                if (pool.Count == 0) foreach (var b in Jx2Books.BOOKS) if (b.Grp == "pho") pool.Add(b);
+                return pool.Count == 0 ? null : P_JXBOOK + pool[(int)Math.Min(pool.Count - 1, Math.Floor(rng.Next() * pool.Count))].Id;
+            }
+            var js = new List<JueDef>(); double sum = 0;
+            foreach (var j in Jx2Books.JUES) if (j.Branch == branch && (j.Cls == "pho" || j.Cls == "hiem" || j.Cls == "moi")) { js.Add(j); sum += JueW(j, d.Quality); }
+            if (js.Count == 0) return null;
+            double x = rng.Next() * sum;
+            foreach (var j in js) { x -= JueW(j, d.Quality); if (x < 0) return Jx2Books.JueKey(j.Id); }
+            return Jx2Books.JueKey(js[js.Count - 1].Id);
+        }
+        static double JueW(JueDef j, int q) => j.Cls == "hiem" ? 1 + q / 2.0 : YQ_W;
+
         /// <summary>Dữ liệu hiển thị của túi, cuốn mật tịch có tên, Yếu Quyết (tên ghép "&lt;Tên chiêu&gt; · Yếu Quyết", cuộn theo phẩm, icon chiêu ghép ở tâm); id khác trả null</summary>
         public static GoodsLook Look(string id)
         {
             if (id == null) return null;
             var l = looks[id] ?? BOOK_LOOKS[id]; if (l != null) return l;
+            // Yếu quyết JX2 (jue_<id>) và mật tịch JX2 vừa mở từ túi (jxbook_<mã cuốn>, chỉ để hiện ở màn mở túi; cuốn nằm ở c.Books)
+            int ju = Jx2Books.JueOfKey(id);
+            if (ju > 0)
+            {
+                var j = Jx2Books.Jue(ju); if (j == null) return null;
+                l = new GoodsLook { Name = j.Name, Kind = "Yếu quyết " + Jx2Books.ClsName(j.Cls).ToLower(), Art = "jx2jue:" + ju, Quality = JueQ(j.Cls) };
+                looks[id] = l; return l;
+            }
+            if (id.StartsWith(P_JXBOOK, StringComparison.Ordinal) && int.TryParse(id.Substring(P_JXBOOK.Length), out var bn))
+            {
+                var bd = Jx2Books.Book(bn); if (bd == null) return null;
+                l = new GoodsLook { Name = bd.Name, Kind = "Mật tịch " + Jx2Books.GrpName(bd.Grp).ToLower(), Art = "jx2book:" + bn, Quality = bd.Grp == "pho" ? 1 : 3 };
+                looks[id] = l; return l;
+            }
             if (!TryYq(id, out var s, out int q)) return null;
             l = new GoodsLook { Name = s.Name + " · Yếu Quyết", Kind = "Yếu Quyết", Art = "cuon_yeu_quyet_" + q, Quality = q, Icon = s.Id };
             looks[id] = l; return l;
         }
 
+        /// <summary>Tiền tố id hiện cuốn mật tịch JX2 vừa mở từ túi</summary>
+        public const string P_JXBOOK = "jxbook_";
+        /// <summary>Màu phẩm chất của yếu quyết theo lớp</summary>
+        static int JueQ(string cls) => cls == "hiem" || cls == "at3" ? 4 : cls == "at2" ? 3 : cls == "at1" || cls == "moi" ? 2 : 1;
+
         /// <summary>Dòng công dụng trên thẻ; id không thuộc nhóm này trả null</summary>
         public static string UseLine(string id)
         {
+            int ju = Jx2Books.JueOfKey(id);
+            if (ju > 0) { var j = Jx2Books.Jue(ju); return j == null ? null : Jx2Books.JueText(j, -1) + ". Khảm vào trang phụ lục của mật tịch đang mang, số có dấu * nhân theo dòng hỗ trợ của sách."; }
             var d = id == null ? null : POUCH[id];
             if (d != null) return d.Kind == YQ ? "Mở ra một Yếu Quyết ngẫu nhiên của " + d.Label + "." : "Mở ra một cuốn mật tịch ngẫu nhiên của " + d.Label + ".";
             if (TryYq(id, out var s, out _)) return s.Yq.Replace('−', '-') + ". Khảm vào ô phụ lục của mật tịch, sẽ mở ở bản sau.";
@@ -146,6 +192,15 @@ namespace LacKiem.Data
             var yq = new List<string>();
             foreach (var k in mats.Keys()) if (mats[k] >= 1 && TryYq(k, out _, out _)) yq.Add(k);
             yq.Sort(StringComparer.Ordinal); r.AddRange(yq);
+            // Yếu quyết JX2, cả món khóa (k_jue_…), theo id
+            var ju = new List<int>();
+            foreach (var k in mats.Keys())
+            {
+                if (!(mats[k] >= 1)) continue;
+                int n = Jx2Books.JueOfKey(k.StartsWith(Shops.LOCK, StringComparison.Ordinal) ? k.Substring(Shops.LOCK.Length) : k);
+                if (n > 0 && !ju.Contains(n)) ju.Add(n);
+            }
+            ju.Sort(); foreach (var n in ju) r.Add(Jx2Books.JueKey(n));
             return r;
         }
     }

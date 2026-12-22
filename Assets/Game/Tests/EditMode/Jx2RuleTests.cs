@@ -59,6 +59,51 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void BayDuongMonNhamXaThiChayToiDat()
+        {
+            var g = Test("duongmon", "jx6"); var p = g.Player;
+            var sd = Skills.At(Skills.SKILL["jx61"], g.SkillLv("jx61"));
+            Assert.AreEqual(Skills.TRAP_NEAR, Skills.TrapReach(sd), "bẫy thường chỉ đặt trong 1 ô quanh người");
+            foreach (var id in new[] { "jx61", "jx63", "jx67", "jx69", "jx72" }) Assert.AreEqual(1, Skills.TrapReach(Skills.SKILL[id]), id);
+            Assert.AreEqual(5, Skills.TRAP_BOOK);
+            // Điểm trống cách người 5 ô, có đường đi tới
+            double x = 0, y = 0; bool ok = false;
+            for (int k = 0; k < 16 && !ok; k++)
+            {
+                double a = k * Math.PI / 8; x = p.X + Math.Cos(a) * 5; y = p.Y + Math.Sin(a) * 5;
+                ok = !PathFind.Blocked(g.Map, x, y) && PathFind.FindPath(g.Map, new Pt(p.X, p.Y), new Pt(x, y)).Count > 0;
+            }
+            Assert.IsTrue(ok, "bản đồ thử phải có điểm trống cách 5 ô");
+            Assert.AreEqual("ok", g.CastAt("jx61", x, y));
+            Assert.AreEqual("jx61", g.TrapGoing, "nhắm xa thì chạy tới chứ chưa đặt");
+            Assert.AreEqual(0, g.TrapsOf("jx61"));
+            for (int i = 0; i < 200 && g.TrapsOf("jx61") == 0; i++) { g.Tick(DT); g.Events.Clear(); }
+            var z = g.Zones.Find(q => q.Trap);
+            Assert.IsNotNull(z, "tới nơi phải đặt bẫy");
+            Assert.IsNull(g.TrapGoing);
+            Assert.Less(Dist(z.X, z.Y, x, y), 1e-6, "bẫy nằm đúng điểm đã nhắm");
+            Assert.LessOrEqual(Dist(p.X, p.Y, x, y), Skills.TRAP_NEAR + 0.3, "người đã chạy tới sát chỗ đặt");
+            // Nhắm trong tầm thì đặt ngay, không chạy
+            Idle(g); double px = p.X, py = p.Y, a2 = p.Dir + Math.PI / 2, nx = p.X + Math.Cos(a2) * 0.8, ny = p.Y + Math.Sin(a2) * 0.8;
+            if (!PathFind.Blocked(g.Map, nx, ny))
+            {
+                Assert.AreEqual("ok", g.CastAt("jx63", nx, ny)); Assert.IsNull(g.TrapGoing); Idle(g);
+                Assert.AreEqual(px, p.X, 1e-9); Assert.AreEqual(py, p.Y, 1e-9);
+                var z2 = g.Zones.Find(q => q.Trap && q.Skill.Id == "jx63"); Assert.Less(Dist(z2.X, z2.Y, nx, ny), 1e-6);
+            }
+            // Đang chạy tới chỗ đặt mà dừng lại hay đi chỗ khác thì thôi đặt
+            Idle(g); bool far = false;
+            for (int k = 0; k < 16 && !far; k++)
+            {
+                double a = k * Math.PI / 8; x = p.X + Math.Cos(a) * 4; y = p.Y + Math.Sin(a) * 4;
+                far = !PathFind.Blocked(g.Map, x, y) && PathFind.FindPath(g.Map, new Pt(p.X, p.Y), new Pt(x, y)).Count > 0;
+            }
+            Assert.IsTrue(far);
+            Assert.AreEqual("ok", g.CastAt("jx67", x, y)); Assert.AreEqual("jx67", g.TrapGoing);
+            g.Stop(); Assert.IsNull(g.TrapGoing);
+        }
+
+        [Test]
         public void BonLangThuongLaoToiRoiPhongDauSoi()
         {
             var g = Test("duonggia", "jx17"); var p = g.Player;

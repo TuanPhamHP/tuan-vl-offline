@@ -25,7 +25,7 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Phiên bản cấu trúc save. Đổi cấu trúc Char thì tăng SAVE_V và thêm bước migrate trong SaveFile.cs.</summary>
-        public const double SAVE_V = 19;
+        public const double SAVE_V = 20;
         public const int BAG_MAX = 48;
         public static JsMap<double> EmptyAttr()
         {
@@ -54,6 +54,7 @@ namespace LacKiem.Sim
                 Stat = new CharStat { Kills = 0, Deaths = 0, Time = 0, Bosses = 0, BotTime = 0 }, Bot = bot, BotOn = false, Seen = seen ?? epoch, Clock = 0,
                 Epoch = epoch, Daily = new Daily { Day = 0, Deaths = 0 }, Sumon = NewSumon(), Fame = 0, Merit = 0, MeritSpend = 0, Side = "", Plants = new List<PlantT>(),
                 Mounts = new List<string>(), Mount = "", Riding = false,
+                Books = new List<Book>(), BookOn = 0, TuVi = 0, TuViT = 0, SamTieu = 0, SamDai = 0, LuyenKy = false,
             };
         }
         /// <summary>Chỗ xuất phát của nhân vật mới: điểm vào của thành HOME (map JX2), hoặc điểm tới của Lạc Hà Trấn ở thế giới cũ</summary>

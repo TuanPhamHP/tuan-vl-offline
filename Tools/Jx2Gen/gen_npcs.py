@@ -351,10 +351,10 @@ def look_cs(l, fem=None):
     parts.append('Scale = %s' % num(l['Scale']))
     return 'new Look { ' + ', '.join(parts) + ' }'
 
-# ---------- thú nuôi ----------
-# Model thú nuôi của người chơi (không có trong NpcSort hay bảng tìm đường): Linh Điêu của Thúy Yên Linh Nữ là chồn bảy màu 七彩貂
-# (chủ dự án chọn 22/12/2026). Đưa vào gói của map đầu (Tuyền Châu, 100) để luôn có sẵn
-PETS = {'PET_LINHDIEU': '七彩貂'}
+# ---------- thú nuôi, phó bản ----------
+# Model không có trong NpcSort hay bảng tìm đường: Linh Điêu của Thúy Yên Linh Nữ là chồn bảy màu 七彩貂 (chủ dự án chọn 22/12/2026);
+# Sứ giả Tàng Kiếm (mẫu Vương An Thạch) và quái, boss của Tàng Kiếm Sơn Trang (bản cấp 50). Đưa vào gói của map đầu (Tuyền Châu, 100)
+PETS = {'PET_LINHDIEU': '七彩貂', 'TK_SUGIA': '王安石', 'TK_CHO': '看门狗50', 'TK_GIADINH': '护院家丁50', 'TK_TONGQUAN': '藏剑山庄外院总管50'}
 PET_LOOK = {}
 for const, dn in PETS.items():
     m, _ = look_model(dn)
@@ -375,7 +375,7 @@ L = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/gen
      '        /// <summary>Tiền tố Look.Model của model JX2: "jx2:&lt;khóa model&gt;:&lt;tỉ lệ %&gt;" (tỉ lệ của nhân vật chính là 60)</summary>',
      '        public const string MODEL = "jx2:";', '']
 for const, (m, dn) in PET_LOOK.items():
-    L += ['        /// <summary>Look.Model của thú nuôi %s (%s)</summary>' % (const, dn), '        public const string %s = %s;' % (const, cs(m)), '']
+    L += ['        /// <summary>Look.Model của %s (%s): thú nuôi, NPC, quái riêng của phó bản</summary>' % (const, dn), '        public const string %s = %s;' % (const, cs(m)), '']
 L += [
      '        /// <summary>MobDef của mọi quái có trong NpcSort của các map gốc (World.MOBS nối thêm). Id "jxm_&lt;dòng mẫu server&gt;"</summary>',
      '        public static readonly List<MobDef> MOBS = new List<MobDef>', '        {']

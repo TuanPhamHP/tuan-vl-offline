@@ -76,12 +76,12 @@ namespace LacKiem.Tests
         [Test]
         public void MonChuaCoCongDungKhongDungDuoc()
         {
-            var g = NewGame(); var c = g.C; c.Mats["tieu_nhan_sam"] = 3; c.Mats["loiLuanHoi"] = 1; double rev = g.Rev;
-            Assert.IsFalse(g.UseGoods("tieu_nhan_sam")); StringAssert.Contains("chưa có công dụng", g.UseGoodsWhy("tieu_nhan_sam"));
+            var g = NewGame(); var c = g.C; c.Mats["manh_mat_tich"] = 3; c.Mats["loiLuanHoi"] = 1; double rev = g.Rev;
+            Assert.IsFalse(g.UseGoods("manh_mat_tich")); StringAssert.Contains("chưa có công dụng", g.UseGoodsWhy("manh_mat_tich"));
             Assert.IsFalse(g.UseGoods("loi_luan_hoi")); StringAssert.Contains("trùng sinh", g.UseGoodsWhy("loi_luan_hoi"));
             Assert.IsFalse(g.UseGoods("khong_co")); Assert.IsFalse(g.UseGoods(null)); Assert.IsFalse(g.UseGoods("mat_tich_0"));
             Assert.IsNotNull(g.UseGoodsWhy(null));
-            Assert.IsTrue(c.Mats["tieu_nhan_sam"] == 3 && c.Mats["loiLuanHoi"] == 1 && g.Rev == rev && g.OfflineLeft() == 0, "dùng hụt không được đổi state");
+            Assert.IsTrue(c.Mats["manh_mat_tich"] == 3 && c.Mats["loiLuanHoi"] == 1 && g.Rev == rev && g.OfflineLeft() == 0, "dùng hụt không được đổi state");
         }
 
         [Test]

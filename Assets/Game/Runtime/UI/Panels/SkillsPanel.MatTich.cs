@@ -1,0 +1,203 @@
+using System;
+using System.Collections.Generic;
+using LacKiem.Core;
+using LacKiem.Data;
+using LacKiem.Sim;
+using UnityEngine;
+using UnityEngine.UIElements;
+using static LacKiem.Runtime.UI.Ui;
+
+namespace LacKiem.Runtime.UI
+{
+    /// <summary>
+    /// Tab Mật tịch của bảng Kỹ năng (đợt MT1, Data/Jx2Books.cs, Sim/Game.Book.cs; trang duyệt "Duyệt Mật Tịch JX2"): bìa lớn của cuốn
+    /// đang mang, cấp và điểm luyện, thành, bốn dòng hỗ trợ; tu vi, nút Tọa thiền và Luyện kỹ, Tu Chân Yếu Quyết và Nhân sâm; các trang
+    /// phụ lục với nút Tháo (Nữ Oa Tinh Thạch), Xóa (Vô Ngấn Thủy); yếu quyết trong hành trang với nút Khảm; sách khác với nút Mang.
+    /// Hiệu ứng yếu quyết áp vào chiêu ở đợt MT2, chiêu mật tịch theo thành ở đợt MT3.
+    /// </summary>
+    public sealed partial class SkillsPanel
+    {
+        Label tuViLbl, ptsLbl, medLbl; VisualElement ptsFill; Button medBtn;
+        /// <summary>Nút Tháo, Xóa đang chờ bấm lần hai (hỏi lại một lần): "tháo:0", "xóa:1"…</summary>
+        static string armed; static float armedT;
+
+        static VisualElement Img(Texture2D t, float size)
+        {
+            var e = new VisualElement { pickingMode = PickingMode.Ignore }; e.style.width = size; e.style.height = size; e.style.flexShrink = 0;
+            if (t != null) { e.style.backgroundImage = new StyleBackground(t); e.style.unityBackgroundScaleMode = ScaleMode.ScaleToFit; }
+            else e.style.backgroundColor = C("#2a2018", 0.8f);
+            return e;
+        }
+        static string F(double v) => Fmt.Num(Math.Floor(v));
+        static string Sec(double s) => s.ToString("0.#").Replace('.', ',');
+
+        void RenderBook(Game g, Vector2 keep)
+        {
+            var c = g.C; tuViLbl = ptsLbl = medLbl = null; ptsFill = null; medBtn = null;
+            ItemArt.WantBig(App, () => Host.Refresh());
+            scroll = Scroll(); scroll.style.flexGrow = 1; scroll.style.flexShrink = 1; scroll.style.maxHeight = Tall ? 560 : Sheet ? 470 : 520; Body.Add(scroll);
+            var wrap = Row(); wrap.style.alignItems = Align.FlexStart; scroll.Add(wrap);
+            if (Tall) wrap.style.flexDirection = FlexDirection.Column;
+            var left = new VisualElement { pickingMode = PickingMode.Ignore }; left.style.width = Tall ? Length.Percent(100) : 330; left.style.flexShrink = 0; left.style.marginRight = Tall ? 0 : 12;
+            var right = new VisualElement { pickingMode = PickingMode.Ignore }; right.style.flexGrow = 1; right.style.flexShrink = 1; right.style.minWidth = 0;
+            wrap.Add(left); wrap.Add(right);
+
+            var b = g.BookWorn; var d = b == null ? null : Jx2Books.Book(b.N);
+            /* ----- Cuốn đang mang ----- */
+            var box = UiB.Card(); left.Add(box);
+            if (d == null)
+            {
+                box.Add(Lbl("Ô Mật tịch đang trống", 16, "#e8c46a", true));
+                box.Add(UiB.Note(c.Books != null && c.Books.Count > 0 ? "Chọn một cuốn ở danh sách bên dưới để mang." : "Chưa có mật tịch. Sách sư môn nhận ở đại sự kiện sư môn từ cấp 50."));
+            }
+            else
+            {
+                var top = Row(); top.style.alignItems = Align.Center; box.Add(top);
+                var big = Img(ItemArt.BookBig(d), Sheet ? 84 : 104); big.style.marginRight = 10; top.Add(big);
+                var col = new VisualElement { pickingMode = PickingMode.Ignore }; col.style.flexShrink = 1; top.Add(col);
+                col.Add(Lbl(d.Name, 17, "#ffe6a8", true));
+                col.Add(UiB.Note(Jx2Books.GrpName(d.Grp) + ", cấp đeo " + Fmt.Num(d.Lvl), 12));
+                col.Add(Lbl("Cấp " + Fmt.Num(b.Lvl) + " / " + Jx2Books.MAX_LV, 15, "#f6ead0", true));
+                col.Add(Lbl("Lĩnh hội " + Fmt.Num(b.Thanh) + " / " + Jx2Books.THANH_MAX + " thành", 13, b.Thanh > 0 ? UiB.Good : UiB.Dim));
+                // Thanh điểm luyện của cấp đang luyện
+                var bar = new VisualElement { pickingMode = PickingMode.Ignore }; bar.style.height = 10; bar.style.marginTop = 8; bar.style.backgroundColor = C("#0b0806", 0.9f); Radius(bar, 5); Border(bar, "#c9a24a", 0.5f);
+                ptsFill = new VisualElement { pickingMode = PickingMode.Ignore }; ptsFill.style.height = Length.Percent(100); ptsFill.style.backgroundColor = C("#e0b040", 0.95f); Radius(ptsFill, 5); bar.Add(ptsFill); box.Add(bar);
+                ptsLbl = UiB.Note("", 12); box.Add(ptsLbl);
+                // Bốn dòng hỗ trợ
+                var lines = new VisualElement { pickingMode = PickingMode.Ignore }; lines.style.marginTop = 6; box.Add(lines);
+                for (int i = 0; i < 4; i++)
+                {
+                    var r = Row(); r.style.justifyContent = Justify.SpaceBetween;
+                    r.Add(Lbl(Jx2Books.LINE[i], 13, "#d8cfbe")); r.Add(Lbl(F(b.S[i]) + "%", 14, b.S[i] >= 60 ? "#ffe15a" : "#f6ead0", true));
+                    lines.Add(r);
+                }
+                if (d.SkillName != null) box.Add(UiB.Note("Chiêu mật tịch: " + d.SkillName + ", học theo số thành ở bản sau.", 12));
+                var off = Btn("Cất sách", () => { g.BookOff(); Host.Refresh(); }, "#3a2a1a", 13); off.style.marginTop = 8; off.style.alignSelf = Align.FlexStart; box.Add(off);
+            }
+
+            /* ----- Tu vi, tọa thiền ----- */
+            var tv = UiB.Card(); left.Add(tv);
+            tuViLbl = Lbl("", 14, "#f6ead0", true); tv.Add(tuViLbl);
+            tv.Add(UiB.Note("Đang mở game thì cứ " + Fmt.Num(Jx2Books.TUVI_STEP / 60) + " phút tu vi tự cộng " + Fmt.Num(Jx2Books.TuViStep(c.Lvl)) + ".", 12));
+            var acts = Row(true); acts.style.marginTop = 6; tv.Add(acts);
+            medBtn = Btn(g.Meditating ? "Thôi tọa thiền" : "Tọa thiền", () => { if (g.Meditating) g.Meditate(false); else if (!g.Meditate(true)) App.Hud.Toast(g.MeditateWhy()); Host.Refresh(); },
+                g.Meditating ? "#2f6a3a" : "#5a3a18", 14);
+            acts.Add(medBtn);
+            var ky = Btn("Luyện kỹ: " + (c.LuyenKy ? "Bật" : "Tắt"), () => { g.SetLuyenKy(!c.LuyenKy); Host.Refresh(); }, c.LuyenKy ? "#2f6a3a" : "#3a2a1a", 13); ky.style.marginLeft = 6; acts.Add(ky);
+            tv.Add(UiB.Note("Luyện kỹ: mỗi cấp tốn gấp đôi tu vi, bốn dòng hỗ trợ tăng nhanh hơn, dễ thêm trang phụ lục hơn.", 12));
+            medLbl = UiB.Note("", 12); tv.Add(medLbl);
+            var use = Row(true); use.style.marginTop = 4; tv.Add(use);
+            foreach (var id in new[] { Jx2Books.K_TU_CHAN, Jx2Books.K_SAM_TIEU, Jx2Books.K_SAM_DAI })
+            {
+                double n = g.GoodsHave(id, false) + g.GoodsHave(id, true); if (n < 1) continue;
+                string k = id; var u = Btn($"Dùng {ItemLooks.Goods(id).Name} ({Fmt.Num(n)})", () => { if (!g.UseGoods(k)) App.Hud.Toast(g.UseGoodsWhy(k)); Host.Refresh(); }, "#1f3a4a", 12);
+                u.style.marginRight = 6; u.style.marginTop = 4; use.Add(u);
+            }
+
+            /* ----- Trang phụ lục ----- */
+            var pg = UiB.Card(); right.Add(pg);
+            pg.Add(Lbl(d == null ? "Trang phụ lục" : $"Trang phụ lục ({b.Jue.Count} / {Fmt.Num(b.Pg)})", 15, "#e8c46a", true));
+            if (d == null) pg.Add(UiB.Note("Mang mật tịch rồi mới khảm được yếu quyết.", 12));
+            else
+            {
+                if (b.Pg < 1) pg.Add(UiB.Note("Cuốn này không có trang phụ lục.", 12));
+                for (int i = 0; i < b.Pg; i++)
+                {
+                    var row = Row(); row.style.alignItems = Align.FlexStart; row.style.marginTop = 6; row.style.paddingBottom = 4; row.style.borderBottomWidth = 1; row.style.borderBottomColor = C("#c9a24a", 0.15f);
+                    if (i >= b.Jue.Count) { row.Add(UiB.Note($"Trang {i + 1}: còn trống", 13)); pg.Add(row); continue; }
+                    var j = Jx2Books.Jue(b.Jue[i]); var ic = Img(ItemArt.JueIcon(j), 36); ic.style.marginRight = 8; row.Add(ic);
+                    var col = new VisualElement { pickingMode = PickingMode.Ignore }; col.style.flexShrink = 1; col.style.flexGrow = 1; row.Add(col);
+                    col.Add(Lbl(j?.Name ?? "Yếu quyết lạ", 14, "#ffe6a8", true));
+                    if (j != null)
+                    {
+                        double s = b.S[Math.Max(0, Math.Min(3, j.Type - 1))];
+                        col.Add(Lbl(Jx2Books.JueText(j, s), 12, "#d8cfbe"));
+                        col.Add(UiB.Note($"Theo dòng {Jx2Books.LINE[Math.Max(0, Math.Min(3, j.Type - 1))]} {F(s)}%. Tác dụng áp vào chiêu ở bản sau.", 11));
+                    }
+                    var btns = Row(true); btns.style.marginTop = 2; col.Add(btns);
+                    int page = i;
+                    void Tool(string name, string key, bool keep, string color)
+                    {
+                        if (g.JueRemoveWhy(page, keep) != null) return;
+                        string tag = key + ":" + page; bool arm = armed == tag && Time.unscaledTime - armedT < 4;
+                        var t = Btn(arm ? "Bấm lần nữa để " + name.ToLower() : name, () =>
+                        {
+                            if (armed == tag && Time.unscaledTime - armedT < 4) { armed = null; g.JueRemove(page, keep); }
+                            else { armed = tag; armedT = Time.unscaledTime; }
+                            Host.Refresh();
+                        }, color, 12);
+                        t.style.marginRight = 6; btns.Add(t);
+                    }
+                    Tool("Tháo", "thao", true, "#1f3a4a"); Tool("Xóa", "xoa", false, "#4a1f1f");
+                    if (btns.childCount == 0) btns.Add(UiB.Note("Tháo cần Nữ Oa Tinh Thạch, xóa cần Vô Ngấn Thủy (mua ở Ngự Các).", 11));
+                    pg.Add(row);
+                }
+            }
+
+            /* ----- Yếu quyết trong hành trang ----- */
+            var jl = UiB.Card(); right.Add(jl);
+            jl.Add(Lbl("Yếu quyết trong hành trang", 15, "#e8c46a", true));
+            var have = new List<JueDef>();
+            foreach (var j in Jx2Books.JUES) if (g.JueHave(j.Id) >= 1) have.Add(j);
+            if (have.Count == 0) jl.Add(UiB.Note("Chưa có yếu quyết nào.", 12));
+            foreach (var j in have)
+            {
+                var row = Row(); row.style.alignItems = Align.FlexStart; row.style.marginTop = 6;
+                var ic = Img(ItemArt.JueIcon(j), 36); ic.style.marginRight = 8; row.Add(ic);
+                var col = new VisualElement { pickingMode = PickingMode.Ignore }; col.style.flexShrink = 1; col.style.flexGrow = 1; row.Add(col);
+                col.Add(Lbl($"{j.Name} ×{Fmt.Num(g.JueHave(j.Id))}", 14, "#f6ead0", true));
+                col.Add(UiB.Note(Jx2Books.ClsName(j.Cls) + ", dòng " + Jx2Books.LINE[Math.Max(0, Math.Min(3, j.Type - 1))], 11));
+                col.Add(Lbl(Jx2Books.JueText(j, -1), 12, "#d8cfbe"));
+                string why = g.JueWhy(j.Id); double id = j.Id;
+                var k = UiB.On(Btn("Khảm", () => { if (!g.JueInsert(id)) App.Hud.Toast(g.JueWhy(id)); Host.Refresh(); }, "#5a3a18", 12), why == null);
+                k.style.alignSelf = Align.FlexStart; k.style.marginTop = 2; col.Add(k);
+                if (why != null) col.Add(UiB.Note(why, 11, UiB.Bad));
+                jl.Add(row);
+            }
+
+            /* ----- Sách khác ----- */
+            var bl = UiB.Card(); left.Add(bl);
+            bl.Add(Lbl("Mật tịch trong hành trang", 15, "#e8c46a", true));
+            int other = 0;
+            if (c.Books != null)
+                foreach (var x in c.Books)
+                {
+                    if (x.Id == c.BookOn) continue; var xd = Jx2Books.Book(x.N); if (xd == null) continue; other++;
+                    var row = Row(); row.style.alignItems = Align.Center; row.style.marginTop = 6;
+                    var ic = Img(ItemArt.BookIcon(xd), 36); ic.style.marginRight = 8; row.Add(ic);
+                    var col = new VisualElement { pickingMode = PickingMode.Ignore }; col.style.flexShrink = 1; col.style.flexGrow = 1; row.Add(col);
+                    col.Add(Lbl(xd.Name, 14, "#f6ead0", true));
+                    col.Add(UiB.Note($"Cấp {Fmt.Num(x.Lvl)}, {x.Jue.Count}/{Fmt.Num(x.Pg)} trang, {Fmt.Num(x.Thanh)} thành", 11));
+                    string why = g.BookWhy(x); double uid = x.Id;
+                    var m = UiB.On(Btn("Mang", () => { if (!g.BookEquip(uid)) App.Hud.Toast(g.BookWhy(g.BookById(uid))); Host.Refresh(); }, "#5a3a18", 12), why == null);
+                    row.Add(m);
+                    bl.Add(row);
+                    if (why != null) bl.Add(UiB.Note(why, 11, UiB.Bad));
+                }
+            if (other == 0) bl.Add(UiB.Note("Không có cuốn nào khác.", 12));
+
+            BookFrame(g);
+            UiB.Restore(scroll, keep);
+        }
+
+        /// <summary>Mỗi khung: tu vi, điểm luyện, trạng thái tọa thiền và giờ nhân sâm (không dựng lại cả tab)</summary>
+        void BookFrame(Game g)
+        {
+            var c = g.C;
+            if (tuViLbl != null) tuViLbl.text = $"Tu vi {F(c.TuVi)} / {F(g.TuViMax)}";
+            var b = g.BookWorn; var d = b == null ? null : Jx2Books.Book(b.N);
+            if (d != null && ptsLbl != null)
+            {
+                double need = Jx2Books.Need(d, b.Lvl, c.LuyenKy);
+                ptsLbl.text = need > 0 ? $"Điểm luyện {F(b.Pts)} / {F(need)}" + (Jx2Books.Big(b.Lvl + 1) ? " (cấp lớn, phải đủ tu vi một lần)" : "") : "Đã luyện tới cấp cao nhất.";
+                if (ptsFill != null) ptsFill.style.width = Length.Percent(need > 0 ? (float)Math.Min(100, b.Pts / need * 100) : 100);
+            }
+            if (medLbl != null)
+            {
+                double mul = g.MeditateMul; string sam = c.SamDai > 0 ? $"Đại Nhân sâm còn {Fmt.Dur(c.SamDai)}" + (c.SamTieu > 0 ? $", Tiểu Nhân sâm còn {Fmt.Dur(c.SamTieu)}" : "")
+                    : c.SamTieu > 0 ? $"Tiểu Nhân sâm còn {Fmt.Dur(c.SamTieu)}" : "chưa dùng Nhân sâm";
+                medLbl.text = (g.Meditating ? "Đang tọa thiền" : "Tọa thiền") + $": {Sec(Jx2Books.SecPerPoint(mul))} giây một điểm (×{Fmt.Num(mul)}), {sam}.";
+            }
+        }
+    }
+}

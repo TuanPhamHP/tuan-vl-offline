@@ -1,4 +1,5 @@
 // Túi Yếu Quyết, túi Mật Tịch (docs/thiet-ke/diem-va-tui.md mục 5): dữ liệu túi, mở túi, trọng số Yếu Quyết, RNG riêng.
+// Đây là luật ruột túi kiểu cũ (khi chưa nạp bảng Mật Tịch JX2); ruột theo đồ JX2 kiểm ở BookTests.TuiRaDoJx2TheoNhanh.
 using System.Collections.Generic;
 using System.Linq;
 using LacKiem.Bot;
@@ -11,6 +12,8 @@ namespace LacKiem.Tests
     public class PouchTests
     {
         static Game New(double seed = 9) => new Game(Chars.SimChar("Thử", BotConfig.DefaultBot(), "tho"), seed);
+        // Bảng Mật Tịch JX2 nạp tĩnh (BookTests): bỏ đi để kiểm luật cũ, BookTests tự nạp lại trong SetUp của nó
+        [SetUp] public void BoBangJx2() => Jx2Books.Unload();
 
         [Test]
         public void DuLieuTui()

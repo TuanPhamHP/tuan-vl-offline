@@ -16,6 +16,23 @@ namespace LacKiem.Core
     // WeaponTypeId (loại vũ khí, id ổn định, docs/thiet-ke/trang-bi.md mục 3.4; tên hiển thị ở WEAPON_TYPES trong Data/Equipment.cs):
     //   'short_staff' | 'staff' | 'sword' | 'whisk' | 'crossbow' | 'gu_blade' | 'claw' | 'gu_nest' | 'magnetic_needles' | 'bow' | 'saber'
 
+    /// <summary>
+    /// Một cuốn mật tịch JX2 đang sở hữu (save bản 20, Data/Jx2Books.cs): mã cuốn N (0/107/N), cấp 1–99, điểm luyện đã tích trong cấp
+    /// hiện tại, bốn dòng hỗ trợ S (phần trăm) và bậc tăng trưởng T, bậc phụ lục A, phẩm chất chiêu Q, thành, số trang, các yếu quyết
+    /// đã khảm (id yếu quyết theo thứ tự trang)
+    /// </summary>
+    public class Book
+    {
+        public double Id;
+        public double N;
+        public double Lvl;
+        public double Pts;
+        public List<double> S;
+        public List<double> T;
+        public double A, Q, Thanh, Pg;
+        public List<double> Jue;
+    }
+
     public class Affix
     {
         /// <summary>AffixId</summary>

@@ -407,7 +407,8 @@ namespace LacKiem.Runtime
             var g = app?.G; if (g == null) return;
             string id = b.Slot != null ? g.SlotSkill(b.Slot) : b.Id; var s = id != null ? Skills.SKILL[id] : null;
             if (b.Bar >= 0 && s == null) { Panels?.Open("bar"); return; }
-            if (s == null || Skills.SelfCast(s) || g.CanCast(id) != "ok" || aimBtn != null) { QuickCast(b); return; }
+            // Bẫy tuy đặt quanh người nhưng nhắm được: giữ hoặc kéo để chọn chỗ, nhân vật chạy tới rồi đặt
+            if (s == null || (Skills.SelfCast(s) && !s.Trap) || g.CanCast(id) != "ok" || aimBtn != null) { QuickCast(b); return; }
             AimDown(e, b, id);
         }
 

@@ -14,7 +14,7 @@ namespace LacKiem.Runtime.UI
     /// Võ công: lưới hình chiêu của phái (hoặc của nhánh đang theo) và khung chi tiết chiêu đang chọn; học và lên cấp (p_skills của bản web).
     /// Bộ chiêu cũ lên tầng bằng điểm võ công; nhánh kiểu mới lên cấp chiêu bằng kinh nghiệm và tiền, chiêu chủ động có nút Dùng để thử.
     /// </summary>
-    public sealed class SkillsPanel : GamePanel
+    public sealed partial class SkillsPanel : GamePanel
     {
         public override string Id => "skills";
         public override string Title => "Võ công";
@@ -43,9 +43,16 @@ namespace LacKiem.Runtime.UI
 
         public override void Frame(Game g)
         {
+            if (tab == 1) { BookFrame(g); if (g.Rev == rev) return; rev = g.Rev; Host.Refresh(); return; }
             if (g.Rev == rev) return; rev = g.Rev;
             double s = Sig(g); if (s != sig) { sig = s; Host.Refresh(); }
         }
+
+        /// <summary>Tab đang mở: 0 Võ công, 1 Mật tịch (Mật Tịch JX2 là tab của bảng Kỹ năng như JX2)</summary>
+        static int tab;
+        /// <summary>Công cụ chụp (DevShot "mattich") mở sẵn tab Mật tịch</summary>
+        public static int DevTab { set => tab = value; }
+        static readonly string[] TABS = { "Võ công", "Mật tịch" };
 
         /// <summary>Chiêu đang xem chi tiết (giữ qua các lần dựng lại)</summary>
         static string sel;
@@ -69,6 +76,9 @@ namespace LacKiem.Runtime.UI
         public override void Render(Game g)
         {
             var c = g.C; var keep = scroll?.scrollOffset ?? Vector2.zero;
+            if (Jx2Books.Loaded) Body.Add(UiB.Tabs(TABS, tab, i => { if (tab != i) { tab = i; scroll = null; Host.Refresh(); } }));
+            else tab = 0;
+            if (tab == 1) { RenderBook(g, keep); return; }
             var head = Row(true); head.style.justifyContent = Justify.SpaceBetween; head.style.marginBottom = 6;
             var br = Skills.Branch(c.Sect, c.Branch);
             head.Add(Lbl(Skills.SECTS[c.Sect].Name + (br != null ? $", {br.Name}" : ""), 16, "#e8c46a", true));

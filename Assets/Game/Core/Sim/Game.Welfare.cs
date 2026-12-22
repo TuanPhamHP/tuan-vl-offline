@@ -27,6 +27,8 @@ namespace LacKiem.Sim
         public void AddOnline(double dt)
         {
             if (!(dt > 0) || double.IsInfinity(dt)) return;
+            // Tu vi Mật Tịch cũng chỉ tích khi đang mở game (Game.Book.cs)
+            TuViOnline(dt);
             bool turned = WelfareDay(); var m = C.Mats;
             double a = Math.Max(0, m[Welfare.K_ONLINE]); if (double.IsNaN(a)) a = 0;
             double b = Math.Min(Welfare.ONLINE_MAX, a + dt); m[Welfare.K_ONLINE] = b;

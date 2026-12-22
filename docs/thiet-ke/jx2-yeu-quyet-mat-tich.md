@@ -106,7 +106,7 @@ Số trang không cố định theo cuốn. Ba bảng phẩm chất gợi ra cá
 | 8 | 0 / 80 / 20 / 0 | 30 | 100 |
 | 9 | 0 / 60 / 30 / 10 | 30 | 100 |
 
-Cách đọc hợp lý nhất (suy luận) là: `book_quality` cho số trang phụ lục lúc cuốn sinh ra, `book_addenda_quality` là xác suất mở thêm một trang ở mỗi cấp lớn khi tu luyện, `book_skill_rate` là xác suất chiêu mật tịch lên một "thành" ở mỗi cấp lớn. Mỗi cuốn có đúng 10 cấp lớn (cấp 10, 20, …, 90 và 99, mục 2.5), khớp với thang "lĩnh hội 1–10 thành" của tooltip. Cột 25 của `book.txt` ("Phẩm chất mật tịch kỹ năng") ghi khoảng như `0;60`; có thể phẩm chất lấy ngẫu nhiên trong khoảng rồi chia 10 (suy luận).
+**Đã sai, xem mục 2.10.** Cách đọc cũ (suy luận) là: `book_quality` cho số trang phụ lục lúc cuốn sinh ra, `book_addenda_quality` là xác suất mở thêm một trang ở mỗi cấp lớn khi tu luyện, `book_skill_rate` là xác suất chiêu mật tịch lên một "thành" ở mỗi cấp lớn. Mỗi cuốn có đúng 10 cấp lớn (cấp 10, 20, …, 90 và 99, mục 2.5), khớp với thang "lĩnh hội 1–10 thành" của tooltip. Cột 25 của `book.txt` ("Phẩm chất mật tịch kỹ năng") ghi khoảng như `0;60`; có thể phẩm chất lấy ngẫu nhiên trong khoảng rồi chia 10 (suy luận).
 
 Phần Shiina và VNG đặt thẳng số trang khi phát thưởng: `SetBookInfo(vật phẩm, cấp chiêu, số trang, dòng 1, dòng 2, dòng 3, dòng 4)`. Shiina kẹp số trang trong khoảng `BOOK_PHU_LUC_MIN = 2` đến `BOOK_PHU_LUC_MAX = 4`; quà "mật tịch siêu cấp" của VNG cho 3 trang.
 
@@ -156,7 +156,7 @@ Không phải số nào cũng nhân. Mỗi hiệu ứng có ba cờ `Value*Fixup
 
 Ví dụ Vô Thường Côn quyết có `Value1 = 40` cờ 1 và `Rate1 = 75` cờ trống, nên mô tả in "tỷ lệ [=Rate1]% di chuyển tăng 40%": tỉ lệ kích hoạt nhân theo mật tịch, còn mức tăng 40% cố định. Trong bảng ở mục 5, số có dấu * là số nhân theo mật tịch.
 
-Phần trăm S của cuốn lấy từ đâu thì engine không đọc được (binary server đã nén, không giải bằng `upx -d`). Các bằng chứng hiện có (suy luận):
+**Đã đọc được, xem mục 2.10** (cột 8, 10, 12, 14 là khởi điểm, cột 9, 11, 13, 15 là bậc tăng trưởng, ngược với giả thuyết dưới). Các bằng chứng cũ (suy luận, giữ lại để đối chiếu):
 
 - `book.txt` có bốn cặp cột cho bốn dòng: cột 8/10/12/14 ("Thêm công kích …: nhỏ nhất; lớn nhất") và cột 9/11/13/15 ("Tầng thứ"). Ví dụ Kim Cang Phục Ma kinh là ngoại công 60;120 và 30;50, nội công 10;20 và 0;10, hỗ trợ công 30;60 và 20;30, hỗ trợ phòng 40;80 và 20;40.
 - Quà "mật tịch siêu cấp" của VNG (phát cuốn Chân Quyển 204–223, script `online/viet_event/top_server/head_top.lua` và vài script `vng/`) gọi `SetBookInfo(…, 3, 1, 20, 20, 20)` cho hệ nội công và `(…, 3, 20, 1, 20, 20)` cho hệ ngoại công. Các cuốn Chân Quyển siêu cấp trong `book.txt` ghi đúng 200;200 cho dòng chính và 10;10 cho dòng phụ, tức gấp 10 lần bộ số 20 và 1. Vậy cột 8/10/12/14 nhiều khả năng là tốc độ tăng trưởng nhân 10, còn cột 9/11/13/15 là giá trị khởi điểm (phần trăm lúc cấp 1).
@@ -206,6 +206,19 @@ Một số yếu quyết đổi hẳn chiêu: cặp thuộc tính `state_skill_c
 | Bản trùng | 241–261 | 21 | Bản sao của 382–402 nhưng trống cột 9 (id chiêu loại trừ), không nguồn nào phát; nên bỏ qua |
 
 Yếu quyết hiếm và Âm Thế cấp cao thường là hiệu ứng mạnh: tăng tỉ lệ xuất chiêu, đổi cơ chế chiêu, tăng sát thương theo phần trăm. Yếu quyết phổ thông phần lớn là hỗ trợ nhỏ: thêm một ít sát thương, giảm thời gian giãn cách, giảm phòng ngự mục tiêu vài giây.
+
+### 2.10 Công thức đọc từ binary server (22/12/2026)
+
+Binary `SO2GameSvrD` nén UPX nhưng đã xóa chữ ký "UPX!", nên `upx -d` từ chối; bung từng khối LZMA bằng Python ra ELF còn khung rbp và tên C++ một phần, rồi dịch ngược 23 hàm. Bản dịch ngược, script bung và bảng phân bố cấp 99 của 180 cuốn ở `~/personal/jx2-assets/catalog/rules/mat_tich/` (`asm/`, `unpack_gs.py`, `mat_tich_cap99.py`, `mat_tich_cap99.tsv`). Game dùng các công thức này ở `Assets/Game/Core/Data/Jx2Books.cs`.
+
+- **Sinh cuốn** (hàm 77c9da, cấp 1, thành 0): mỗi ô "a;b" của cột 8 tới 17 cho `floor((a + rand(b − a)) / 10)`, `rand(n)` từ 0 tới n − 1 nên cận trên không bao giờ đạt; ô một số hoặc a > b thì b = a. Cột 8, 10, 12, 14 là S khởi điểm (phần trăm) của bốn dòng, cột 9, 11, 13, 15 là bậc tăng trưởng T (0 tới 9), cột 16 là số trang lúc sinh (kẹp 4), cột 17 là bậc phụ lục A, cột 25 là phẩm chất chiêu Q (ô một số giữ nguyên số đó).
+- **Lên cấp** (hàm 79600c, 98 lần từ cấp 1 lên 99): mỗi dòng cộng d ∈ {0, 1, 2, 3} theo hàng `book_quality[min(9, T + k)]`, S là một byte kẹp 255; xác suất phần nghìn `book_addenda_quality[min(9, A + k)]` thêm một trang khi còn dưới 4 (mọi cấp, không chỉ cấp lớn); cấp chia hết cho 10 hoặc bằng 99 thì xác suất `book_skill_rate[min(9, Q)]` để thành +1, tối đa 10. Mức tăng trung bình mỗi cấp: T0 0,15, T1 0,25, T2 0,45, T3 0,55, T4 0,65, T5 0,75, T6 0,85, T7 1,0, T8 1,2, T9 1,5.
+- **Luyện dư tu vi** (k = 1): lúc vừa đủ một cấp mà phần tu vi đã nhập còn hơn gấp đôi điểm của cấp đó thì cấp đó tốn gấp đôi, mọi bậc +1. Game làm thành nút Luyện kỹ do người chơi bật (trang duyệt "Duyệt Mật Tịch JX2").
+- **Tu vi** (Popur, `player_setting.ini` mục [Popur]): cứ 10 phút cộng `6 + 1 × floor(cấp / 5)` (nhân hệ số script đặt), trần `100 + 5000 × cấp`. Tu Chân Yếu Quyết gọi `ModifyPopur(1000)`, tức cộng tu vi.
+- **Tọa thiền**: mỗi nhịp tu vi −1, điểm của cuốn +1. Nhịp cách nhau `floor(18 × T / m) + 2` khung, m là hệ số nhân sâm (Tiểu ×2, Đại ×4, mỗi quả 4 giờ, chỉ trừ khi đang ngồi); bản offline đặt `TimeUsePerPoint = 0` nên chạy mỗi khung một điểm (18 điểm mỗi giây, nhân sâm vô dụng), code mặc định T = 10. Cấp lớn phải nhập đủ điểm một lần. Game theo mặc định engine (chủ dự án chọn).
+- **Hiệu lực yếu quyết** (hàm 8682da): `S' = S[Type] + B`, B là tổng `state_add_book_attribute_value` (dòng đồ "Hỗ trợ mật tịch +X%", danh hiệu, ngọc), không kẹp; `hiệu lực = trunc(V × S' / 100)`. Cờ trị số: 0 nhân, 1 cố định, 2 16 bit cao cố định 16 bit thấp nhân. Rate nhân khi cờ 0 và Rate ≠ −1, Rate trống coi là 100. Time chỉ nhân khi cờ 0 và Time > 0. Bỏ qua cả yếu quyết khi nhân vật chưa học chiêu nó gắn vào; chỉ áp cho cuốn 0/107 ở ô 11.
+- **Luật khảm** (hàm 796a0e): trùng yếu quyết đã khảm; mật tịch khóa; yếu quyết khóa; trùng cột 9 của `jue.txt` với một trang khác; hệ phái của yếu quyết khác hệ phái nhân vật (suy luận mạnh); hết trang.
+- **Nguồn sách sư môn**: chỉ đại sự kiện sư môn (`task/tasklink/factiontasklink_temp.lua`): từ cấp 50, 3% mỗi việc sư môn nhận đại sự kiện, mỗi tuần một lần, làm 10 việc mà chưa ra thì tuần sau chắc có; xong thì 12,5% ra cuốn Mật tịch hoặc Tâm Pháp của hệ phái (lần thứ 8 trong 56 ngày chắc ra), không ra thì 80% một cuốn phổ thông (Tu La, Ngũ Quỷ, Bổ Kim, Bổ Thạch, Thiên Hà, Tử Hà, Chiêm Y), còn lại Tứ Linh. Hàm phát sách trung cấp có nhưng không chỗ nào gọi. Cây Thái Hư cho Ngũ Hành Mật tịch 5/10.000 mỗi lần thu.
 
 ### 2.9 Chân Võ Mật Tịch
 
@@ -872,6 +885,7 @@ Mỗi bậc mật tịch dạy một chiêu mật tịch riêng (cột 7), bậc
 
 ## 7. Chưa rõ và suy luận
 
+- **Đã giải ở mục 2.10:** công thức dòng hỗ trợ theo cấp, mức trần (S kẹp 255, cộng thêm B từ đồ không kẹp), ý nghĩa ba bảng phẩm chất và cột 16, 17. Các ý dưới đây ghi lại suy luận cũ.
 - **Công thức phần trăm dòng hỗ trợ theo cấp mật tịch** chưa đọc được, vì logic nằm trong binary server đã nén. Việc cột 8/10/12/14 của `book.txt` là tăng trưởng nhân 10 và cột 9/11/13/15 là khởi điểm chỉ dựa trên việc bản Siêu cấp (200;200 và 10;10) khớp với `SetBookInfo(…, 20, 1, 20, 20)` của VNG. Cách gieo số trong khoảng "nhỏ nhất; lớn nhất" lúc cuốn sinh ra cũng là suy luận.
 - **Mức trần của dòng hỗ trợ:** nếu Cung Pháp quyết từng ra 85% và 100% trong game như chủ dự án nhớ, thì dòng hỗ trợ JX2 vượt 100% (khoảng 113% và 133%). Bảng không cho biết trần, và không biết `state_pierce_attack` có kẹp ở 100% hay không.
 - **Cặp cột 16–17 của `book.txt`** ("Số phụ lục mật tịch", "Tầng thứ", ví dụ 20;30 và 10) không khớp với số trang phụ lục (tối đa 4), nên chưa rõ nghĩa.

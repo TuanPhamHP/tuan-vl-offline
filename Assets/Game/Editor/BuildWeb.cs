@@ -186,6 +186,17 @@ namespace LacKiem.EditorTools
             if (File.Exists(suits)) File.Copy(suits, Path.Combine(dst, LacKiem.Data.Jx2Attrs.SUITS_TSV), true);
             else Debug.LogWarning("[LacKiem] Không có Jx2Data/attrs.tsv: đồ JX2 trên bản web không có dòng thuộc tính.");
             Debug.Log($"[LacKiem] Đồ JX2: chép bảng mẫu {new FileInfo(src).Length / 1024} KiB và atlas icon {new FileInfo(ico).Length / 1024} KiB.");
+            // Mật Tịch JX2 (Tools/Jx2Gen/gen_books.py): hai bảng, atlas icon nhỏ, atlas bìa lớn (tải lúc mở tab Mật tịch)
+            var mt = new (string src, string dst)[]
+            {
+                (LacKiem.Data.Jx2Books.SRC_TSV, LacKiem.Data.Jx2Books.TSV), (LacKiem.Data.Jx2Books.SRC_JUE, LacKiem.Data.Jx2Books.JUE_TSV),
+                (LacKiem.Data.Jx2Books.SRC_ICONS, LacKiem.Data.Jx2Books.ICONS), (LacKiem.Data.Jx2Books.SRC_BIG, LacKiem.Data.Jx2Books.BIG),
+            };
+            foreach (var (a, b) in mt)
+            {
+                string f = Path.Combine("Jx2Data", a);
+                if (File.Exists(f)) File.Copy(f, Path.Combine(dst, b), true); else Debug.LogWarning("[LacKiem] Không có Jx2Data/" + a + ": bản web thiếu Mật Tịch JX2 (chạy Tools/Jx2Gen/gen_books.py).");
+            }
         }
 
         /// <summary>Chép gói map JX2 vào bản build (gọi sau BuildPlayer); báo số tệp, tổng cỡ, tệp quá 25 MiB thì lỗi</summary>

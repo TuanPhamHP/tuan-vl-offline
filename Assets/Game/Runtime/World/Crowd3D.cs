@@ -115,10 +115,11 @@ namespace LacKiem.Runtime
         /// <summary>Kiểu dáng của quái theo id (Look của tinh anh chỉ khác Scale nên dùng chung); actor không có Def thì theo Look.Body</summary>
         public static Style StyleOf(Actor a)
         {
-            string id = a.Def?.Id;
+            // Đồng đội bot không có Def: mỗi người một kiểu dáng theo màu phái, khóa theo tên
+            string id = a.Def?.Id ?? (a.Kind == "ally" ? "ally:" + a.Name : null);
             if (id != null)
             {
-                if (!mobStyles.TryGetValue(id, out var st)) mobStyles[id] = st = MakeStyle(a.Def.Look ?? a.Look, id, true);
+                if (!mobStyles.TryGetValue(id, out var st)) mobStyles[id] = st = MakeStyle(a.Def?.Look ?? a.Look, id, true);
                 return st;
             }
             string body = a.Look?.Body ?? "human";

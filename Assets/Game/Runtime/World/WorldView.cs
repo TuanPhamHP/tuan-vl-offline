@@ -98,6 +98,14 @@ namespace LacKiem.Runtime
 
         /// <summary>Nhân vật chính 3D (Hero3D); null khi chưa có HeroKit thì người chơi vẫn là chấm tròn</summary>
         Hero3D hero;
+        /// <summary>Model người chơi của từng đồng đội bot (theo id actor) và số lần ra đòn đã phát động tác</summary>
+        readonly Dictionary<double, Hero3D> allyHero = new Dictionary<double, Hero3D>();
+        readonly Dictionary<double, int> allyCast = new Dictionary<double, int>();
+        Hero3D AllyHero(LacKiem.Core.Actor a, LacKiem.Sim.Char c)
+        {
+            if (allyHero.TryGetValue(a.Id, out var h)) return h;
+            h = Hero3D.Create(transform, c.Gender); allyHero[a.Id] = h; return h;
+        }
         /// <summary>Binh khí bay của nhân vật chính 3D; null khi không có Hero3D</summary>
         FlyingWeapon weapon;
         /// <summary>Hiệu ứng chiêu theo cue của Director (World/Fx): vòng bùa, kiếm khí, vệt trúng, vùng chiêu</summary>
@@ -729,9 +737,17 @@ namespace LacKiem.Runtime
                 Actor(m, al, body, Iso.Hex(m.Look?.C2 ?? "#3a2a20"));
             }
             foreach (var m in g.Pets) Actor(m, al, PET, Color.white);
+            // Đồng đội bot (tổ đội người chơi ảo): hình người theo màu phái, như đấu thủ lôi đài
+            foreach (var m in g.Allies) Actor(m, al, PET, Color.white);
             gone.Clear();
             foreach (var kv in actors) if (!kv.Value.Seen) gone.Add(kv.Key);
             foreach (var id in gone) { Destroy(actors[id].T.gameObject); actors.Remove(id); }
+            // Đồng đội rời đội (hoặc đổi map dựng lại actor): bỏ model người chơi của nó
+            if (allyHero.Count > 0)
+            {
+                gone.Clear(); foreach (var kv in allyHero) if (!actors.ContainsKey(kv.Key)) gone.Add(kv.Key);
+                foreach (var id in gone) { if (allyHero[id] != null) Destroy(allyHero[id].gameObject); allyHero.Remove(id); allyCast.Remove(id); }
+            }
             // NPC trong trấn: model 3D thì ẩn thân, đầu chấm tròn, giữ bóng
             if (npcs.Count > 0)
             {
@@ -802,6 +818,19 @@ namespace LacKiem.Runtime
                 long th = Perf.Now(); hero.Draw(app.G, a, pos, Time.unscaledDeltaTime, app.Hud != null && app.Hud.NpcOpen); Perf.Check("Hero3D.Draw", th);
                 if (weapon != null) weapon.Draw(app.G, a, pos, al, Time.unscaledDeltaTime);
                 return;
+            }
+            // Đồng đội bot (người chơi ảo): dùng đúng model người chơi (Hero3D, model JX2 theo giới tính và đồ đang mặc), chủ dự án 22/12/2026
+            if (a.Kind == "ally" && hero != null)
+            {
+                var ac = app.G.AllyChar(a);
+                if (ac != null && AllyHero(a, ac) is Hero3D h)
+                {
+                    av.Body.enabled = false; av.Head.enabled = false;
+                    int n = app.G.AllyCastN(a, out var sk);
+                    if (!allyCast.TryGetValue(a.Id, out var seen) || seen != n) { allyCast[a.Id] = n; if (seen != 0 || n != 0) h.Cast(sk); }
+                    h.DrawAs(a, pos, Time.unscaledDeltaTime, false, ac.Sect, ac.Equip?["weapon"], false, null, true);
+                    return;
+                }
             }
             // Quái và thú cưng (cổ trùng) có model 3D: giữ bóng tròn, ẩn thân và đầu chấm tròn
             if (crowd != null && Mob3D && (a.Kind == "mob" || a.Kind == "pet") && crowd.Mob(a, pos)) { av.Body.enabled = false; av.Head.enabled = false; return; }

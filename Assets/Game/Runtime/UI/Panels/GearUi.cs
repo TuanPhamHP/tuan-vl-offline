@@ -566,9 +566,9 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>
         /// Món hàng đang có trong hành trang (đọc c.Mats theo Shops.HELD, gộp số thường và số khóa), một dải ô như dải dược phẩm;
-        /// click(id) khi chạm một ô, sel là id đang chọn. Không có món nào thì trả null.
+        /// click(id) khi chạm một ô, sel là id đang chọn; rclick(id) khi bấm chuột phải lên ô yếu quyết (khảm như JX2). Không có món nào thì trả null.
         /// </summary>
-        public static VisualElement GoodsStrip(Game g, float size, string sel, Action<string> click)
+        public static VisualElement GoodsStrip(Game g, float size, string sel, Action<string> click, Action<string> rclick = null)
         {
             VisualElement r = null;
             foreach (var id in Shops.HELD)
@@ -583,7 +583,9 @@ namespace LacKiem.Runtime.UI
             {
                 if (r == null) r = Row(true);
                 string k = id;
-                r.Add(GoodsCell(g, id, sel == id, () => click?.Invoke(k), size));
+                var cell = GoodsCell(g, id, sel == id, () => click?.Invoke(k), size);
+                if (rclick != null && Jx2Books.JueOfKey(id) > 0) cell.RegisterCallback<PointerUpEvent>(ev => { if (ev.button == 1) rclick(k); });
+                r.Add(cell);
             }
             return r;
         }

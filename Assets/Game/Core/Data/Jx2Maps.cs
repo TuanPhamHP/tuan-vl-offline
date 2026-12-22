@@ -1045,6 +1045,7 @@ namespace LacKiem.Data
             new NpcDef { Id = "jx100_51", Name = "Người dẫn đường bí cảnh", Role = null, Map = "jx100", X = 103.5, Y = 239.5, Look = new Look { Body = "human", Model = "jx2:passby_060_060_060a:60", Scale = 1 } }, // 秘境接引人
             new NpcDef { Id = "jx100_52", Name = "Thương nhân điên", Role = null, Map = "jx100", X = 210.5, Y = 114.5, Look = new Look { Body = "human", Model = "jx2:passby_171_171_171a:60", Scale = 1.08 } }, // 疯癫的商人
             new NpcDef { Id = "jx100_53", Name = "Tô Vũ Hinh", Role = null, Map = "jx100", X = 157.5, Y = 261.5, Look = new Look { Body = "human", Model = "jx2:passby_588_588_588_588:60", Scale = 0.85 } }, // 苏羽馨
+            new NpcDef { Id = "jx100_54", Name = "Trò chơi dân gian", Role = "dangian", Map = "jx100", X = 159.5, Y = 116.5, Look = new Look { Body = "human", Model = "jx2:passby_071_071_071a:60", Scale = 1 }, Hint = "Trò chơi dân gian có thưởng" }, // 
             new NpcDef { Id = "jx150_00", Name = "Chủ tiệm vũ khí", Role = "smith", Map = "jx150", X = 118.5, Y = 101.5, Look = new Look { Body = "human", Model = "jx2:passby_003_003_003a:60", Scale = 1 }, Hint = "Cường hóa, phân giải" }, // 武器店老板
             new NpcDef { Id = "jx150_01", Name = "Chủ tiệm thuốc", Role = "doctor", Map = "jx150", X = 109.5, Y = 107.5, Look = new Look { Body = "human", Model = "jx2:passby_001_001_001a:60", Scale = 1 }, Hint = "Mua thuốc" }, // 药店老板
             new NpcDef { Id = "jx150_02", Name = "Chủ tiệm tạp hóa", Role = "merchant", Map = "jx150", X = 91.5, Y = 102.5, Look = new Look { Body = "human", Model = "jx2:passby_001_001_001a:60", Scale = 1 }, Hint = "Bán đồ" }, // 杂货店老板
@@ -1075,6 +1076,7 @@ namespace LacKiem.Data
             new NpcDef { Id = "jx150_27", Name = "Hạ Hầu Liên", Role = null, Map = "jx150", X = 96.5, Y = 135.5, Look = new Look { Body = "human", Female = true, Model = "jx2:passby_019_019_019a:60", Scale = 1 } }, // 夏侯莲
             new NpcDef { Id = "jx150_28", Name = "Lưu Huyền Thanh", Role = null, Map = "jx150", X = 82.5, Y = 143.5, Look = new Look { Body = "human", Model = "jx2:passby_037_037_037a:55", Scale = 1 } }, // 刘玄清
             new NpcDef { Id = "jx150_29", Name = "Sứ giả môn phái", Role = "sect", Map = "jx150", X = 122.5, Y = 84.5, Look = Np("#3a3f4a", "#a8323a", "#e8c46a", "official", null), Hint = "Bái sư, việc sư môn" }, // 
+            new NpcDef { Id = "jx150_30", Name = "Trò chơi dân gian", Role = "dangian", Map = "jx150", X = 125.5, Y = 84.5, Look = new Look { Body = "human", Model = "jx2:passby_071_071_071a:60", Scale = 1 }, Hint = "Trò chơi dân gian có thưởng" }, // 
             new NpcDef { Id = "jx152_00", Name = "Xa phu", Role = "xaphu", Map = "jx152", X = 424.5, Y = 256.5, Look = Np("#7a6a4a", "#3a3020", "#c9a24a", "straw", null), Hint = "Thần hành, bản đồ" }, // 
             new NpcDef { Id = "jx200_00", Name = "Dã Tẩu", Role = null, Map = "jx200", X = 159.5, Y = 292.5, Look = new Look { Body = "human", Model = "jx2:passby_011_011_011a:60", Scale = 0.92 } }, // 野叟
             new NpcDef { Id = "jx200_01", Name = "Chủ tiệm vũ khí", Role = "smith", Map = "jx200", X = 216.5, Y = 212.5, Look = new Look { Body = "human", Model = "jx2:passby_003_003_003a:60", Scale = 1 }, Hint = "Cường hóa, phân giải" }, // 武器店老板
@@ -1133,6 +1135,7 @@ namespace LacKiem.Data
             new NpcDef { Id = "jx200_54", Name = "Mộc Quế Anh", Role = null, Map = "jx200", X = 303.5, Y = 310.5, Look = new Look { Body = "human", Model = "jx2:passby_153_153_153b:60", Scale = 1.08 } }, // 穆桂英
             new NpcDef { Id = "jx200_55", Name = "Tàng Kiếm kiếm đồng", Role = null, Map = "jx200", X = 152.5, Y = 255.5, Look = new Look { Body = "human", Model = "jx2:passby_037_037_037a:55", Scale = 1 } }, // 藏剑剑僮
             new NpcDef { Id = "jx200_56", Name = "Đặc sứ tỉ võ Kỳ Lân Trai", Role = null, Map = "jx200", X = 306.5, Y = 310.5, Look = new Look { Body = "human", Model = "jx2:passby_060_060_060a:60", Scale = 1 } }, // 麒麟斋比武特使
+            new NpcDef { Id = "jx200_57", Name = "Trò chơi dân gian", Role = "dangian", Map = "jx200", X = 313.5, Y = 248.5, Look = new Look { Body = "human", Model = "jx2:passby_071_071_071a:60", Scale = 1 }, Hint = "Trò chơi dân gian có thưởng" }, // 
             new NpcDef { Id = "jx300_00", Name = "Dã Tẩu", Role = null, Map = "jx300", X = 171.5, Y = 287.5, Look = new Look { Body = "human", Model = "jx2:passby_011_011_011a:60", Scale = 0.92 } }, // 野叟
             new NpcDef { Id = "jx300_01", Name = "Chủ tiệm vũ khí", Role = "smith", Map = "jx300", X = 159.5, Y = 231.5, Look = new Look { Body = "human", Model = "jx2:passby_003_003_003a:60", Scale = 1 }, Hint = "Cường hóa, phân giải" }, // 武器店老板
             new NpcDef { Id = "jx300_02", Name = "Chủ tiệm thuốc", Role = "doctor", Map = "jx300", X = 223.5, Y = 269.5, Look = new Look { Body = "human", Model = "jx2:passby_001_001_001a:60", Scale = 1 }, Hint = "Mua thuốc" }, // 药店老板
@@ -1191,6 +1194,7 @@ namespace LacKiem.Data
             new NpcDef { Id = "jx300_55", Name = "Tàng Kiếm kiếm đồng", Role = null, Map = "jx300", X = 270.5, Y = 291.5, Look = new Look { Body = "human", Model = "jx2:passby_037_037_037a:55", Scale = 1 } }, // 藏剑剑僮
             new NpcDef { Id = "jx300_56", Name = "Đặc sứ tỉ võ Kỳ Lân Trai", Role = null, Map = "jx300", X = 162.5, Y = 172.5, Look = new Look { Body = "human", Model = "jx2:passby_060_060_060a:60", Scale = 1 } }, // 麒麟斋比武特使
             new NpcDef { Id = "jx300_57", Name = "Người dẫn đường Sơn Hà Huyễn Cảnh", Role = null, Map = "jx300", X = 289.5, Y = 181.5, Look = new Look { Body = "human", Model = "jx2:passby_060_060_060a:60", Scale = 1 } }, // 山河幻境接引人
+            new NpcDef { Id = "jx300_58", Name = "Trò chơi dân gian", Role = "dangian", Map = "jx300", X = 225.5, Y = 166.5, Look = new Look { Body = "human", Model = "jx2:passby_071_071_071a:60", Scale = 1 }, Hint = "Trò chơi dân gian có thưởng" }, // 
             new NpcDef { Id = "jx350_00", Name = "Chủ tiệm vũ khí", Role = "smith", Map = "jx350", X = 135.5, Y = 166.5, Look = new Look { Body = "human", Model = "jx2:passby_003_003_003a:60", Scale = 1 }, Hint = "Cường hóa, phân giải" }, // 武器店老板
             new NpcDef { Id = "jx350_01", Name = "Chủ tiệm thuốc", Role = "doctor", Map = "jx350", X = 137.5, Y = 189.5, Look = new Look { Body = "human", Model = "jx2:passby_001_001_001a:60", Scale = 1 }, Hint = "Mua thuốc" }, // 药店老板
             new NpcDef { Id = "jx350_02", Name = "Chủ tiệm tạp hóa", Role = "merchant", Map = "jx350", X = 113.5, Y = 168.5, Look = new Look { Body = "human", Model = "jx2:passby_001_001_001a:60", Scale = 1 }, Hint = "Bán đồ" }, // 杂货店老板
@@ -1230,6 +1234,7 @@ namespace LacKiem.Data
             new NpcDef { Id = "jx350_36", Name = "Dương Tông Bảo", Role = null, Map = "jx350", X = 176.5, Y = 126.5, Look = new Look { Body = "human", Model = "jx2:passby_152_152_152b:60", Scale = 1.08 } }, // 杨宗保
             new NpcDef { Id = "jx350_37", Name = "Mộc Quế Anh", Role = null, Map = "jx350", X = 175.5, Y = 126.5, Look = new Look { Body = "human", Model = "jx2:passby_153_153_153b:60", Scale = 1.08 } }, // 穆桂英
             new NpcDef { Id = "jx350_38", Name = "Sứ giả môn phái", Role = "sect", Map = "jx350", X = 150.5, Y = 223.5, Look = Np("#3a3f4a", "#a8323a", "#e8c46a", "official", null), Hint = "Bái sư, việc sư môn" }, // 
+            new NpcDef { Id = "jx350_39", Name = "Trò chơi dân gian", Role = "dangian", Map = "jx350", X = 153.5, Y = 223.5, Look = new Look { Body = "human", Model = "jx2:passby_071_071_071a:60", Scale = 1 }, Hint = "Trò chơi dân gian có thưởng" }, // 
             new NpcDef { Id = "jx400_00", Name = "Chủ tiệm vũ khí", Role = "smith", Map = "jx400", X = 162.5, Y = 112.5, Look = new Look { Body = "human", Model = "jx2:passby_003_003_003a:60", Scale = 1 }, Hint = "Cường hóa, phân giải" }, // 武器店老板
             new NpcDef { Id = "jx400_01", Name = "Chủ tiệm thuốc", Role = "doctor", Map = "jx400", X = 144.5, Y = 127.5, Look = new Look { Body = "human", Model = "jx2:passby_001_001_001a:60", Scale = 1 }, Hint = "Mua thuốc" }, // 药店老板
             new NpcDef { Id = "jx400_02", Name = "Chủ tiệm tạp hóa", Role = "merchant", Map = "jx400", X = 124.5, Y = 114.5, Look = new Look { Body = "human", Model = "jx2:passby_001_001_001a:60", Scale = 1 }, Hint = "Bán đồ" }, // 杂货店老板
@@ -1252,6 +1257,7 @@ namespace LacKiem.Data
             new NpcDef { Id = "jx400_19", Name = "Lưu Điển", Role = null, Map = "jx400", X = 124.5, Y = 158.5, Look = new Look { Body = "human", Model = "jx2:passby_037_037_037a:55", Scale = 1 } }, // 刘典
             new NpcDef { Id = "jx400_20", Name = "Cao Thăng Tuyền", Role = null, Map = "jx400", X = 165.5, Y = 136.5, Look = new Look { Body = "human", Model = "jx2:passby_037_037_037a:55", Scale = 1 } }, // 高升泉
             new NpcDef { Id = "jx400_21", Name = "Bộ đầu", Role = "bounty", Map = "jx400", X = 116.5, Y = 75.5, Look = Np("#2e3640", "#7c2a22", "#c9a24a", "official", "blade"), Hint = "Nhiệm vụ truy nã, lặp lại" }, // 
+            new NpcDef { Id = "jx400_22", Name = "Trò chơi dân gian", Role = "dangian", Map = "jx400", X = 119.5, Y = 75.5, Look = new Look { Body = "human", Model = "jx2:passby_071_071_071a:60", Scale = 1 }, Hint = "Trò chơi dân gian có thưởng" }, // 
             new NpcDef { Id = "jx422_00", Name = "Xa phu", Role = "xaphu", Map = "jx422", X = 128.5, Y = 120.5, Look = Np("#7a6a4a", "#3a3020", "#c9a24a", "straw", null), Hint = "Thần hành, bản đồ" }, // 
             new NpcDef { Id = "jx426_00", Name = "Xa phu", Role = "xaphu", Map = "jx426", X = 160.5, Y = 161.5, Look = new Look { Body = "human", Model = "jx2:passby_006_006_006a:60", Scale = 1 }, Hint = "Thần hành, bản đồ" }, // 车夫
             new NpcDef { Id = "jx426_01", Name = "Chủ tiệm thuốc", Role = "doctor", Map = "jx426", X = 119.5, Y = 158.5, Look = new Look { Body = "human", Model = "jx2:passby_001_001_001a:60", Scale = 1 }, Hint = "Mua thuốc" }, // 少阳派药店老板
@@ -1275,10 +1281,16 @@ namespace LacKiem.Data
             new NpcDef { Id = "jx500_15", Name = "Sứ giả môn phái", Role = "sect", Map = "jx500", X = 198.5, Y = 166.5, Look = new Look { Body = "human", Model = "jx2:passby_060_060_060a:60", Scale = 1 }, Hint = "Bái sư, việc sư môn" }, // 门派传送人
             new NpcDef { Id = "jx500_16", Name = "Bộ đầu", Role = "bounty", Map = "jx500", X = 203.5, Y = 109.5, Look = new Look { Body = "human", Model = "jx2:passby_034_040b_040b:60", Scale = 1 }, Hint = "Nhiệm vụ truy nã, lặp lại" }, // 捕头
             new NpcDef { Id = "jx500_17", Name = "Chủ tiệm tạp hóa", Role = "merchant", Map = "jx500", X = 212.5, Y = 183.5, Look = Np("#a8452f", "#4b1f1a", "#e8c46a", "straw", null), Hint = "Bán đồ" }, // 
+            new NpcDef { Id = "jx500_18", Name = "Trò chơi dân gian", Role = "dangian", Map = "jx500", X = 214.5, Y = 182.5, Look = new Look { Body = "human", Model = "jx2:passby_071_071_071a:60", Scale = 1 }, Hint = "Trò chơi dân gian có thưởng" }, // 
             new NpcDef { Id = "jx509_00", Name = "Xa phu", Role = "xaphu", Map = "jx509", X = 144.5, Y = 234.5, Look = Np("#7a6a4a", "#3a3020", "#c9a24a", "straw", null), Hint = "Thần hành, bản đồ" }, // 
             new NpcDef { Id = "jx6016_00", Name = "Xa phu", Role = "xaphu", Map = "jx6016", X = 97.5, Y = 92.5, Look = Np("#7a6a4a", "#3a3020", "#c9a24a", "straw", null), Hint = "Thần hành, bản đồ" }, // 
             new NpcDef { Id = "jx6019_00", Name = "Xa phu", Role = "xaphu", Map = "jx6019", X = 176.5, Y = 152.5, Look = Np("#7a6a4a", "#3a3020", "#c9a24a", "straw", null), Hint = "Thần hành, bản đồ" }, // 
             new NpcDef { Id = "jx6024_00", Name = "Xa phu", Role = "xaphu", Map = "jx6024", X = 156.5, Y = 149.5, Look = Np("#7a6a4a", "#3a3020", "#c9a24a", "straw", null), Hint = "Thần hành, bản đồ" }, // 
+            new NpcDef { Id = "jx300_tk", Name = "Sứ giả Tàng Kiếm", Role = "tangkiem", Map = "jx300", X = 271.5, Y = 291.5, Look = new Look { Body = "human", Model = "jx2:passby_010_010_010f:60", Scale = 1 } }, // 藏剑使者
+            new NpcDef { Id = "jx200_tk", Name = "Sứ giả Tàng Kiếm", Role = "tangkiem", Map = "jx200", X = 153.5, Y = 256.5, Look = new Look { Body = "human", Model = "jx2:passby_010_010_010f:60", Scale = 1 } }, // 藏剑使者
+            new NpcDef { Id = "jx100_tk", Name = "Sứ giả Tàng Kiếm", Role = "tangkiem", Map = "jx100", X = 236.5, Y = 192.5, Look = new Look { Body = "human", Model = "jx2:passby_010_010_010f:60", Scale = 1 } }, // 藏剑使者
+            new NpcDef { Id = "jx350_tk", Name = "Sứ giả Tàng Kiếm", Role = "tangkiem", Map = "jx350", X = 99.5, Y = 150.5, Look = new Look { Body = "human", Model = "jx2:passby_010_010_010f:60", Scale = 1 } }, // 藏剑使者
+            new NpcDef { Id = "jx150_tk", Name = "Sứ giả Tàng Kiếm", Role = "tangkiem", Map = "jx150", X = 140.5, Y = 91.5, Look = new Look { Body = "human", Model = "jx2:passby_010_010_010f:60", Scale = 1 } }, // 藏剑使者
         };
     }
 }

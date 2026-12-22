@@ -332,6 +332,7 @@ namespace LacKiem.Runtime
             if (bannerT > 0 && (bannerT -= dt) <= 0) bannerBox.style.display = DisplayStyle.None;
             if (toastT > 0 && (toastT -= dt) <= 0) toast.style.display = DisplayStyle.None;
             Overlay(g, dt, al);
+            ChatFrame(g);
             CastFrame(g, dt, al);
             FrameFast(g, dt);
             hudT += dt; if (hudT < 0.1f) return; hudT = 0;
@@ -440,6 +441,16 @@ namespace LacKiem.Runtime
         void Tracker(Game g)
         {
             var c = g.C; rows.Clear();
+            // Phó bản đang vượt (Tàng Kiếm): dòng đầu bảng, đếm Gia đinh, máu boss, giờ còn lại
+            var dun = g.Dungeon;
+            if (dun != null)
+            {
+                var left = $"{(int)dun.Left / 60}:{(int)dun.Left % 60:00}"; string dt;
+                if (dun.Done) dt = $"Đã qua ải, về thành sau {Fmt.Num(Math.Ceiling(dun.Left))} giây";
+                else if (dun.BossUp) { var bm = g.Mobs.Find(m => m.Id == dun.BossId); dt = bm == null ? "Hạ trùm của ải" : $"Hạ {bm.Def.Name}: còn {Fmt.Num(Math.Ceiling(bm.Hp / bm.St.HpMax * 100))}% máu · {left}"; }
+                else dt = $"Hạ Gia đinh: {Fmt.Num(Math.Min(dun.GiaDinh, TangKiem.ST1_KILLS))}/{Fmt.Num(TangKiem.ST1_KILLS)} · còn {left}";
+                rows.Add(($"{TangKiem.NAME} · {TangKiem.STAGE_NAME[dun.Stage]}", dt, dun.Done, null));
+            }
             var nx = g.NextMain();
             if (nx == null && World.QuestsOff) rows.Add(("Giang hồ", "Truy nã nhận ở Bộ đầu, việc sư môn ở Sứ giả môn phái", true, null));
             else if (nx == null) rows.Add(("Sen tàn", "Đã xong cốt truyện chính", true, null));
@@ -488,7 +499,7 @@ namespace LacKiem.Runtime
             if (!g.Dead) return;
             deathBox.Clear(); double cost = g.ReviveCost();
             deathBox.Add(Lbl("Trọng thương", 24, "#ff9a7a", true));
-            deathBox.Add(Lbl($"Bại dưới tay {g.DeadBy}. Mất 3% kinh nghiệm đang có.", 14));
+            deathBox.Add(Lbl(g.Dungeon != null ? $"Bại dưới tay {g.DeadBy}. Trong phó bản không mất kinh nghiệm, hồi sinh tại chỗ miễn phí." : $"Bại dưới tay {g.DeadBy}. Mất 3% kinh nghiệm đang có.", 14));
             var row = new VisualElement(); row.style.flexDirection = FlexDirection.Row; row.style.marginTop = 10; row.style.flexWrap = Wrap.Wrap;
             row.Add(Btn($"Về {World.MAP[World.HubOf(g.Map.Def.Id)]?.Name ?? "thành"}", () => g.Revive(false), "#3a2a1a"));
             var here = Btn($"Hồi sinh tại chỗ, {Fmt.Money(cost)}", () => g.Revive(true), "#3a1a1a"); here.SetEnabled(g.C.Money >= cost); row.Add(here);
@@ -584,6 +595,21 @@ namespace LacKiem.Runtime
                             foreach (var b in bs) { var bid = b.Id; body.Add(Btn($"Bái sư {Skills.SECTS[sid].Name}, nhánh {b.Name} ({b.Weapon}, {b.Role.ToLowerInvariant()})", () => g.JoinSect(sid, bid), "#3a2a3a")); }
                         }
                         break;
+                    case Folk.ROLE:
+                        Say(Folk.NPC_SAY);
+                        body.Add(UiArt.Gold("Chơi trò dân gian", () => { CloseNpc(); Panels?.Open(Folk.ROLE); }, 32, 14));
+                        break;
+                    case TangKiem.ROLE:
+                        Say(TangKiem.NPC_SAY);
+                        if (g.Allies.Count == 0) Say("Đi một mình thì không qua nổi cổng sơn trang đâu. Gõ \"pt\" ở ô chat, hoặc bấm nút dưới để gọi đồng đạo.");
+                        body.Add(UiArt.Gold(g.Allies.Count == 0 ? "Gọi đội đủ hệ phái" : "Đổi đội đủ hệ phái", () => g.Chat("pt"), 30, 13));
+                        body.Add(UiArt.Gold($"Vượt ải {TangKiem.NAME}", () =>
+                        {
+                            var why = g.TangKiemWhy();
+                            if (why != null) { Toast(why); return; }
+                            CloseNpc(); g.EnterTangKiem();
+                        }, 32, 14));
+                        break;
                     case Arena.ROLE:
                         Say(ArenaText.NPC_LORE);
                         body.Add(Btn(ArenaText.MENU, () => { CloseNpc(); Panels?.Open("arena"); }, "#3a2a1a"));
@@ -669,7 +695,7 @@ namespace LacKiem.Runtime
         public void Toast(string t) { toast.text = t; toast.style.display = DisplayStyle.Flex; toastT = 2.2f; }
 
         static readonly Dictionary<string, string> TONE = new Dictionary<string, string>
-        { ["good"] = "#8fe89a", ["bad"] = "#ff8a7a", ["info"] = "#e8dcc8", ["bot"] = "#9fd0ff", ["quest"] = "#ffd977" };
+        { ["good"] = "#8fe89a", ["bad"] = "#ff8a7a", ["info"] = "#e8dcc8", ["bot"] = "#9fd0ff", ["quest"] = "#ffd977", ["chat"] = "#9ff0c4", ["chat-me"] = "#ffffff" };
 
         /* ---------- Lớp phủ chữ trên thế giới ---------- */
         // Tên trên đầu kiểu game kiếm hiệp trên điện thoại (chủ dự án so với VL2 ngày 18/12/2026): chữ đậm viền tối, người chơi xanh lá,
@@ -752,6 +778,11 @@ namespace LacKiem.Runtime
             // Model 3D cao Hero3D.HEIGHT_UP đơn vị đứng; chấm tròn cũ thấp hơn nhiều
             float headZ = app.View != null && app.View.HeroIs3D ? Crowd3D.Head(1f) + (g.Riding ? Hero3D.RIDE_HEAD * Hero3D.HEIGHT_UP * Iso.UP : 0) : 0.9f * WorldView.SizeOf(p) + 0.08f;
             PutTag(Iso.W(pp.x, pp.y, headZ), p.Name, NAME_ME, p.Hp, p.St.HpMax, true);
+            foreach (var a in g.Allies)
+            {
+                var ap = WorldView.PosOf(a, al);
+                PutTag(Iso.W(ap.x, ap.y, app.View.HeroIs3D ? Crowd3D.Head(1f) : app.View.MobHeadZ(a)), a.Hp > 0 ? $"{a.Name} {Fmt.Num(a.Lvl)}" : $"{a.Name} (gục)", "#9ff0c4", Math.Max(0, a.Hp), a.St.HpMax, true);
+            }
             var cam = app.View.Cam; float half = cam.orthographicSize * cam.aspect + 1, halfH = cam.orthographicSize + 1; var cp = cam.transform.position;
             foreach (var m in g.Mobs)
             {

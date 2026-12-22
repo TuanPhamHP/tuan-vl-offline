@@ -69,7 +69,12 @@ namespace LacKiem.Sim
             public bool Proc = true;
             /// <summary>Xung kích (SkillDef.Rush): quãng còn phải lao (ô) theo hướng (Rx, Ry) đã chuẩn hóa, tốc độ RushV ô mỗi giây</summary>
             public double RushLeft, Rx, Ry, RushV;
+            /// <summary>Bẫy nhắm vào điểm (X, Y) hoặc mục tiêu: đặt đúng chỗ đó thay vì cạnh người theo hướng đang quay mặt</summary>
+            public bool Aim;
         }
+        /// <summary>Bẫy chờ đặt ở một điểm xa hơn tầm đặt (CastAt): nhân vật đi theo đường tới khi điểm vào tầm thì đặt</summary>
+        sealed class TrapGo { public string Id; public double X, Y; }
+        TrapGo trapGo;
         class RespawnAt { public double Camp; public double At; }
 
         public Char C;
@@ -98,6 +103,8 @@ namespace LacKiem.Sim
         readonly Rng wpnRng;
         /// <summary>RNG riêng của việc mở túi (Game.Pouch.cs)</summary>
         readonly Rng pouchRng;
+        /// <summary>RNG riêng của mật tịch (sinh cuốn, lên cấp): tách khỏi chiến đấu để không lệch chuỗi ngẫu nhiên và mốc sim</summary>
+        readonly Rng bookRng;
         /** RNG riêng cho vật phẩm nhiệm vụ rơi; id quái của đợt canh giữ đang đánh */
         readonly Rng qrng; List<double> wave = new List<double>();
         /** Canh giữ: giây cả đợt còn lại đều mất dấu người chơi, và nhịp gọi lại */
@@ -119,16 +126,19 @@ namespace LacKiem.Sim
         {
             C = c;
             int s = Js.ToInt32(seed);
-            Rng = new Rng(seed); wearRng = new Rng(s ^ 0x5bd1e995); attrRng = new Rng(s ^ 0x2545f491); wpnRng = new Rng(s ^ 0x6a09e667); procRng = new Rng(s ^ 0x1f83d9ab); qiRng = new Rng(s ^ 0x5be0cd19); qrng = new Rng(s ^ 0x2f6b1c3d); smRng = new Rng(s ^ 0x3c6ef372); smDropRng = new Rng(s ^ 0x1f83d9ab); pouchRng = new Rng(s ^ 0x510e527f); duelRng = new Rng(s ^ 0x1b873593); plantRng = new Rng(s ^ 0x4cf5ad43);
+            Rng = new Rng(seed); wearRng = new Rng(s ^ 0x5bd1e995); attrRng = new Rng(s ^ 0x2545f491); wpnRng = new Rng(s ^ 0x6a09e667); procRng = new Rng(s ^ 0x1f83d9ab); qiRng = new Rng(s ^ 0x5be0cd19); qrng = new Rng(s ^ 0x2f6b1c3d); smRng = new Rng(s ^ 0x3c6ef372); smDropRng = new Rng(s ^ 0x1f83d9ab); pouchRng = new Rng(s ^ 0x510e527f); duelRng = new Rng(s ^ 0x1b873593); plantRng = new Rng(s ^ 0x4cf5ad43); bookRng = new Rng(s ^ 0x7137449a);
             // Nạp save đang ở trấn thì luôn về điểm tới: save cũ lưu tọa độ của trấn 36 × 36 (thanh-tri.md mục 6), mà SAVE_V không đổi
             // Save nhắc tới map không còn trong dữ liệu thì về Lạc Hà Trấn thay vì ném lỗi
             if (c.Map == null || !World.MAP.Has(c.Map)) c.Map = World.HOME;
             // Save ghi lúc đang đứng trên lôi đài: nạp lại thì về thành (map lôi đài chỉ vào qua StartDuel)
             if (c.Map == Arena.MAP) c.Map = World.HOME;
+            // Phó bản không lưu: thoát game giữa ải thì lần sau vào lại ở thành
+            if (TangKiemGen.MAP.ContainsValue(c.Map)) c.Map = World.HOME;
             // Save đứng ở map của thế giới cũ (World.JX2_ONLY đóng các map đó): về thành JX2 có bãi hợp cấp, đứng ở điểm vào của thành
             if (!World.Open(c.Map)) c.Map = World.TownFor(c.Lvl);
             // Đồ cũ chưa có mẫu JX2 đổi sang đồ JX2 cùng ô, cùng cấp (cần bảng mẫu đã nạp, Data/Jx2Items)
             ToJx2Items();
+            ToJx2Books();
             Enter(c.Map, World.MAP[c.Map]?.Town == true ? null : new Pt(c.X, c.Y));
             // Ngựa thưởng của phái mà save chưa có (save trước bản 16, hoặc vừa lên cấp lúc chạy bù): cấp lặng lẽ, không ghi nhật ký
             GrantMounts(false);
@@ -141,6 +151,7 @@ namespace LacKiem.Sim
             if (id == Player.Id) return Player;
             foreach (var m in Mobs) if (m.Id == id) return m;
             foreach (var m in Pets) if (m.Id == id) return m;
+            foreach (var m in Allies) if (m.Id == id) return m;
             return null;
         }
         public bool Dead => Player.State == "dead";
@@ -159,8 +170,9 @@ namespace LacKiem.Sim
                 Hp = old != null && old.Hp > 0 ? Math.Min(old.Hp, st.HpMax) : st.HpMax, Mp = old != null ? Math.Min(old.Mp, st.MpMax) : st.MpMax, St = st, Buffs = old?.Buffs ?? new List<Buff>(),
                 State = "idle", StateT = 0, CastDur = 0, Path = new List<Pt>(), Target = 0, Look = look, AtkCd = 0, Moved = 0,
             };
-            Mobs = new List<Actor>(); Pets = new List<Actor>(); Drops = new List<Drop>(); Projs = new List<Projectile>(); Zones = new List<Zone>(); respawn = new List<RespawnAt>(); Order = null; Queued = null; pend = null; Channel = null; NpcGoal = null; bossId = 0; ResetQi();
+            Mobs = new List<Actor>(); Pets = new List<Actor>(); Drops = new List<Drop>(); Projs = new List<Projectile>(); Zones = new List<Zone>(); respawn = new List<RespawnAt>(); Order = null; Queued = null; pend = null; trapGo = null; Meditating = false; Channel = null; NpcGoal = null; bossId = 0; ResetQi();
             for (int i = 0; i < Map.Camps.Count; i++) for (int k = 0; k < World.CAMP_SIZE; k++) Spawn(i);
+            PlaceAllies();
             Qobjs = new List<QObj>(); wave = new List<double>(); SyncQuest();
             Rev++; Emit(new MapEvent { Id = id });
         }
@@ -230,11 +242,14 @@ namespace LacKiem.Sim
             if (Robbers.Count > 0 || robDue.Count > 0) TickRobbers(dt);
             // Thử võ công: đầy nội lực, không hồi chiêu, hình nhân tụt dưới 40% máu thì hồi đầy
             if (Testing != null) { p.Mp = p.St.MpMax; Cds = new JsMap<double>(); foreach (var m in Mobs) if (m.Def?.Id == "honhan" && m.Hp > 0 && m.Hp < m.St.HpMax * 0.4) m.Hp = m.St.HpMax; }
-            PreTick(p, dt); foreach (var a in Mobs) PreTick(a, dt); foreach (var a in Pets) PreTick(a, dt);
+            PreTick(p, dt); foreach (var a in Mobs) PreTick(a, dt); foreach (var a in Pets) PreTick(a, dt); foreach (var a in Allies) PreTick(a, dt);
             if (p.State != "dead") TickPlayer(dt);
+            if (Meditating) TickMeditate(dt);
             // Duyệt theo chỉ số trên mảng chụp lúc bắt đầu: quái gọi thêm trong vòng (boss gọi sói) vẫn được duyệt như for…of của JS
             { var mobs = Mobs; for (int i = 0; i < mobs.Count; i++) TickMob(mobs[i], dt); }
             TickLinhDieu(dt);
+            TickAllies(dt);
+            TickDungeon(dt);
             { var pets = Pets; for (int i = 0; i < pets.Count; i++) TickPet(pets[i], dt); }
             TickProj(dt); TickZones(dt); TickDrops(dt); TickQuest(dt);
             if (Mobs.Exists(m => m.State == "dead" && m.StateT > 1.1)) Mobs = Mobs.FindAll(m => !(m.State == "dead" && m.StateT > 1.1));
@@ -370,6 +385,7 @@ namespace LacKiem.Sim
             }
             if (Gathering && GatherNext()) return;
             if (Queued != null) { var q = Queued; Queued = null; if (Cast(q) == "ok") return; }
+            if (trapGo != null && TrapStep(p)) return;
             if (Order != null)
             {
                 var t = MobAlive(Order.Target);

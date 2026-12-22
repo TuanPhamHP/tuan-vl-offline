@@ -273,6 +273,9 @@ namespace LacKiem.Runtime
             if (st == "qi") { Hud.Toast($"Tràng hạt chưa đủ, cần {s.Qi} hạt. Ngồi vận công đi đã."); Hud.QiDeny(s.Id, true); return; }
             if (st == "chain") { Hud.Toast(g.ChainLapsed(s) ? "Lỡ nhịp rồi, đánh lại từ Khởi chiêu." : $"Phải ra {g.ChainNeed(s)} trước đã."); Hud.QiDeny(s.Id, false); return; }
             B.Yield();
+            // Bẫy Đường Môn (chủ dự án 22/12/2026): chỉ đặt trong 1 ô quanh người, nên nhắm quái hay điểm xa hơn thì chạy tới đó rồi đặt.
+            // Không có gì để nhắm (chạm nhanh trên màn cảm ứng, bấm nút chiêu trên HUD) thì đặt ngay cạnh người
+            if (s.Trap) { var tp = TrapPoint(t); if (tp.HasValue) CastAtPoint(s.Id, tp.Value); else g.Use(s.Id); return; }
             if (Skills.SelfCast(s)) { g.Use(s.Id); return; }
             // Dương Gia (chủ dự án 22/12/2026): mọi chiêu cung, thương bắn, lao theo hướng chỉ, không cần chọn đúng mục tiêu
             if (s.Sect == "duonggia") { CastAtPoint(s.Id, AimPoint(s, t)); return; }
@@ -310,6 +313,20 @@ namespace LacKiem.Runtime
             if (t == null) { t = g.NearestMob(); if (t != null && Dist(t, p) > s.Range + 2) t = null; }
             if (t != null) return new Vector2((float)t.X, (float)t.Y);
             return new Vector2((float)(p.X + Math.Cos(p.Dir) * s.Range), (float)(p.Y + Math.Sin(p.Dir) * s.Range));
+        }
+
+        /// <summary>
+        /// Chỗ đặt bẫy: quái được chỉ định hoặc dưới con trỏ, không có thì con trỏ chuột trên đất (máy tính, chuột không nằm trên giao
+        /// diện); null là không có gì để nhắm
+        /// </summary>
+        Vector2? TrapPoint(Actor t)
+        {
+            var g = G;
+            if (t == null && View.Hover != 0) foreach (var m in g.Mobs) if (m.Id == View.Hover && m.Hp > 0) { t = m; break; }
+            if (t != null) return new Vector2((float)t.X, (float)t.Y);
+            var ms = UnityEngine.InputSystem.Mouse.current;
+            if (!Quality.Touch && ms != null) { var mp = ms.position.ReadValue(); if (!Hud.OverUi(mp)) return View.ScreenToSim(mp); }
+            return null;
         }
 
         /// <summary>Tung chiêu vào điểm đã nhắm trên đất (giữ nút chiêu rồi kéo, HudCast.cs)</summary>

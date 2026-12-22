@@ -58,8 +58,16 @@ namespace LacKiem.Sim
                 double d = Dist(p.X, p.Y, t.X, t.Y) - t.R * 0.6; if (d > CastRange(sd) || !ClearLine(p.X, p.Y, t.X, t.Y, 0.05)) return "far";
                 p.Dir = JsMath.Atan2(t.Y - p.Y, t.X - p.X);
             }
+            // Bẫy nhắm vào mục tiêu: chỉ đặt khi mục tiêu đã trong tầm đặt quanh người (lệnh đánh tự đuổi tới), bẫy nằm dưới mục tiêu
+            if (t != null && sd.Trap)
+            {
+                if (Dist(p.X, p.Y, t.X, t.Y) - t.R * 0.6 > Skills.TrapReach(sd)) return "far";
+                p.Dir = JsMath.Atan2(t.Y - p.Y, t.X - p.X);
+            }
             HorseFor(sd);
-            Begin(id, sd, t?.Id ?? 0, t?.X ?? p.X, t?.Y ?? p.Y); return "ok";
+            Begin(id, sd, t?.Id ?? 0, t?.X ?? p.X, t?.Y ?? p.Y);
+            if (t != null && sd.Trap) pend.Aim = true;
+            return "ok";
         }
         /// <summary>Bắt đầu ra đòn: trừ nội lực, đặt hồi chiêu, vào trạng thái ra đòn (phần chung của Cast và CastAt)</summary>
         void Begin(string id, SkillDef sd, double target, double x, double y)
@@ -95,15 +103,57 @@ namespace LacKiem.Sim
         {
             var p = Player; if (p.State == "cast" || p.State == "dead" || Channel != null) return "busy";
             var r = CanCast(id); if (r != "ok") return r; var sd = Skills.At(Skills.SKILL[id], SkillLv(id));
+            if (sd.Trap) return TrapAt(id, sd, x, y);
             if (Skills.SelfCast(sd)) return Cast(id);
             double dx = x - p.X, dy = y - p.Y, d = JsMath.Hypot(dx, dy);
             if (!(d > 1e-6)) { dx = JsMath.Cos(p.Dir); dy = JsMath.Sin(p.Dir); d = 1; x = p.X + dx; y = p.Y + dy; }
             if (d > sd.Range) { x = p.X + dx / d * sd.Range; y = p.Y + dy / d * sd.Range; }
             p.Dir = JsMath.Atan2(dy, dx);
-            Order = null; Queued = null; NpcGoal = null;
+            Order = null; Queued = null; NpcGoal = null; trapGo = null;
             HorseFor(sd);
             Begin(id, sd, 0, x, y); return "ok";
         }
+        /// <summary>
+        /// Đặt bẫy ở một điểm (chủ dự án 22/12/2026): bẫy Đường Môn chỉ đặt được trong tầm TrapReach quanh người (1 ô, bẫy mật tịch 5 ô),
+        /// nên điểm xa hơn thì nhân vật chạy tới, điểm vào tầm mới đặt (TrapStep). Điểm trong vật cản thì lấy ô trống gần nhất; không có
+        /// đường tới thì 'far'. Bỏ lệnh đánh đang có
+        /// </summary>
+        string TrapAt(string id, SkillDef sd, double x, double y)
+        {
+            var p = Player; Order = null; Queued = null; NpcGoal = null; Gathering = false; trapGo = null;
+            if (Blocked(x, y)) { var f = PathFind.NearestFree(Map, new Pt(x, y)); if (f == null) return "far"; x = f.X; y = f.Y; }
+            if (Dist(p.X, p.Y, x, y) <= Skills.TrapReach(sd)) return TrapNow(id, x, y);
+            var path = PathFind.FindPath(Map, new Pt(p.X, p.Y), new Pt(x, y)); if (path.Count == 0) return "far";
+            p.Path = path; trapGo = new TrapGo { Id = id, X = x, Y = y };
+            return "ok";
+        }
+        /// <summary>Đặt bẫy ngay vào điểm (x, y) đã trong tầm: quay mặt về điểm đó rồi ra đòn</summary>
+        string TrapNow(string id, double x, double y)
+        {
+            var p = Player; if (p.State == "cast" || p.State == "dead" || Channel != null) return "busy";
+            var r = CanCast(id); if (r != "ok") return r; var sd = Skills.At(Skills.SKILL[id], SkillLv(id));
+            if (Dist(p.X, p.Y, x, y) > 1e-6) p.Dir = JsMath.Atan2(y - p.Y, x - p.X);
+            HorseFor(sd);
+            Begin(id, sd, 0, x, y); pend.Aim = true; return "ok";
+        }
+        /// <summary>
+        /// Mỗi nhịp khi đang chạy tới chỗ đặt bẫy: điểm vào tầm thì dừng và đặt (true là đã ra đòn); hết đường mà chưa tới (bị ngắt
+        /// bởi chiêu khác) thì tìm đường lại, không có đường thì thôi. Chiêu đang hồi hay thiếu nội lực lúc tới nơi thì cũng thôi
+        /// </summary>
+        bool TrapStep(Actor p)
+        {
+            var q = trapGo; var s0 = Skills.SKILL[q.Id]; if (s0 == null) { trapGo = null; return false; }
+            var sd = Skills.At(s0, SkillLv(q.Id));
+            if (Dist(p.X, p.Y, q.X, q.Y) <= Skills.TrapReach(sd))
+            {
+                trapGo = null; p.Path = new List<Pt>();
+                return TrapNow(q.Id, q.X, q.Y) == "ok";
+            }
+            if (p.Path.Count == 0) { p.Path = PathFind.FindPath(Map, new Pt(p.X, p.Y), new Pt(q.X, q.Y)); if (p.Path.Count == 0) trapGo = null; }
+            return false;
+        }
+        /// <summary>Bẫy đang chờ đặt ở xa (đang chạy tới chỗ đặt): id chiêu, null khi không có</summary>
+        public string TrapGoing => trapGo?.Id;
         /// <summary>Chiêu đang niệm của người chơi (chưa phát); null khi không ra đòn hoặc đã phát</summary>
         public string Chanting => Player.State == "cast" && pend != null && !pend.Fired ? pend.Sd.Id : null;
         /// <summary>
@@ -225,7 +275,7 @@ namespace LacKiem.Sim
                         break;
                     }
                 case "blast" when sd.Trap:
-                    PlaceTrap(p, sd, co);
+                    PlaceTrap(p, sd, co, q.Aim, tx, ty);
                     break;
                 case "blast":
                     fx(tx, ty, sd.Radius);
@@ -344,13 +394,21 @@ namespace LacKiem.Sim
             return q.RushLeft <= 1e-6;
         }
         /// <summary>
-        /// Đặt bẫy (SkillDef.Trap) cách người TRAP_NEAR ô: thử phía đang quay mặt trước, rồi lần lượt xoay 60 độ, bỏ chỗ bị chặn hoặc đã
-        /// có bẫy; hết chỗ thì đặt dưới chân. Đủ số bẫy tối đa của chiêu thì bỏ bẫy cũ nhất
+        /// Đặt bẫy (SkillDef.Trap). Nhắm điểm hoặc mục tiêu (aim) thì đặt đúng điểm (ax, ay), kéo về trong tầm TrapReach nếu mục tiêu đã
+        /// chạy ra xa trong lúc ra đòn. Không nhắm, hoặc điểm nhắm bị chặn hay đã có bẫy, thì đặt cách người TRAP_NEAR ô: thử phía đang
+        /// quay mặt trước, rồi lần lượt xoay 60 độ, bỏ chỗ bị chặn hoặc đã có bẫy; hết chỗ thì đặt dưới chân. Đủ số bẫy tối đa của chiêu
+        /// thì bỏ bẫy cũ nhất
         /// </summary>
-        void PlaceTrap(Actor p, SkillDef sd, double co)
+        void PlaceTrap(Actor p, SkillDef sd, double co, bool aim = false, double ax = 0, double ay = 0)
         {
-            double tx = p.X, ty = p.Y;
-            for (int k = 0; k < 6; k++)
+            double tx = p.X, ty = p.Y; bool done = false;
+            if (aim)
+            {
+                double dx = ax - p.X, dy = ay - p.Y, d = JsMath.Hypot(dx, dy), reach = Skills.TrapReach(sd);
+                if (d > reach) { ax = p.X + dx / d * reach; ay = p.Y + dy / d * reach; }
+                if (!Blocked(ax, ay) && !Zones.Exists(z => z.Trap && JsMath.Hypot(z.X - ax, z.Y - ay) < 0.7)) { tx = ax; ty = ay; done = true; }
+            }
+            for (int k = 0; k < 6 && !done; k++)
             {
                 double a = p.Dir + k * Math.PI / 3, cx = p.X + JsMath.Cos(a) * Skills.TRAP_NEAR, cy = p.Y + JsMath.Sin(a) * Skills.TRAP_NEAR;
                 if (Blocked(cx, cy) || Zones.Exists(z => z.Trap && JsMath.Hypot(z.X - cx, z.Y - cy) < 0.7)) continue;
@@ -466,6 +524,7 @@ namespace LacKiem.Sim
             v = Math.Max(v > 0 ? 1 : 0, v); a.Hp -= v; if (!dot) a.Flash = 0.12;
             if (v > 0) Emit(new DmgEvent { X = a.X, Y = a.Y, V = Js.Round(v), Crit = crit, ToPlayer = a.Kind != "mob", Dot = dot, Id = a.Id });
             if (a.Kind == "mob" && !Tr(a.Target)) { var s = Actor(src); if (s != null) Aggro(a, s); }
+            else if (a.Kind == "mob" && Allies.Count > 0) AllyTaunt(a, Actor(src));
             if (a.Hp > 0) return;
             a.Hp = 0;
             // Lôi đài: hết máu là thua hoặc thắng trận, không chết thật; kết toán ở đầu nhịp sau (TickDuel)
@@ -478,9 +537,10 @@ namespace LacKiem.Sim
             if (a == p)
             {
                 p.State = "dead"; p.StateT = 0; p.Path = new List<Pt>(); p.Buffs = new List<Buff>(); Order = null; Queued = null; pend = null; Channel = null; Pets = new List<Actor>(); Gathering = false;
-                C.Stat.Deaths++; C.Daily.Deaths++; double lost = Js.Round(C.Xp * 0.03); C.Xp -= lost;
+                C.Stat.Deaths++; C.Daily.Deaths++; double lost = Dungeon != null ? 0 : Js.Round(C.Xp * 0.03); C.Xp -= lost; // trong phó bản chết không bị phạt (Tàng Kiếm SetDeathPunish(0))
                 DeadBy = Actor(src)?.Name ?? "độc phát"; Emit(new DeathEvent { By = DeadBy }); Log("Bị " + DeadBy + " đánh bại.", "bad"); Rev++;
-                foreach (var m in Mobs) if (Tr(m.Target)) { m.Target = 0; m.Returning = true; }
+                // Quái đang đánh đồng đội bot thì đánh tiếp
+                foreach (var m in Mobs) if (Tr(m.Target) && (Allies.Count == 0 || m.Target == p.Id)) { m.Target = 0; m.Returning = true; }
             }
             else if (a.Kind == "mob") KillMob(a);
         }
@@ -681,7 +741,8 @@ namespace LacKiem.Sim
             if (t == null)
             {
                 double reach = d.Aggro * (p.Lvl - m.Lvl > 8 ? 0.4 : 1) + (m.Elite == true ? 1 : 0);
-                if (!Dead && dp < reach && ClearLine(m.X, m.Y, p.X, p.Y, 0.05)) { Aggro(m, p); t = p; }
+                var spot = Allies.Count > 0 ? MobSpot(m, reach) : !Dead && dp < reach && ClearLine(m.X, m.Y, p.X, p.Y, 0.05) ? p : null;
+                if (spot != null) { Aggro(m, spot); t = spot; }
                 else
                 {
                     if (m.Path.Count > 0) { double sp = m.St.Speed; m.St.Speed = sp * 0.4; Follow(m, dt); m.St.Speed = sp; if (m.Path.Count == 0) { m.State = "idle"; m.StateT = 0; } }

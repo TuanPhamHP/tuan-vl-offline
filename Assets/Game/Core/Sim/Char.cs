@@ -194,6 +194,15 @@ namespace LacKiem.Sim
         public string Mount;
         /// <summary>Đang cưỡi con ở ô thú cưỡi</summary>
         public bool Riding;
+        /// <summary>Mật tịch đang sở hữu (save bản 20) và cuốn đang mang ở ô Mật tịch (Book.Id, 0 là ô trống)</summary>
+        public List<Book> Books;
+        public double BookOn;
+        /// <summary>Tu vi (điểm để luyện mật tịch) và số giây đang mở game đã tích chưa đủ một lần cộng (Jx2Books.TUVI_STEP)</summary>
+        public double TuVi, TuViT;
+        /// <summary>Số giây tọa thiền còn hưởng hệ số của Tiểu Nhân sâm (×2) và Đại Nhân sâm (×4)</summary>
+        public double SamTieu, SamDai;
+        /// <summary>Luyện kỹ: mỗi cấp tốn gấp đôi, mọi bậc +1 (nút trong tab Mật tịch)</summary>
+        public bool LuyenKy;
     }
 
     /// <summary>Ngoại hình chọn ở màn tạo nhân vật: loài (bản 3D), giới tính (bản 2,5D)</summary>

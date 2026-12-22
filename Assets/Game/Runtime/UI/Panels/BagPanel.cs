@@ -98,6 +98,16 @@ namespace LacKiem.Runtime.UI
             string id = k + t; potSel = potSel == id ? null : id; sel = null; goodsSel = null; Msg = null; Note = null; Host.Refresh();
         }
 
+        /// <summary>Chuột phải lên ô yếu quyết: khảm ngay vào cuốn đang mang như JX2 (điện thoại dùng nút Khảm trên thẻ)</summary>
+        void JueRight(Game g, string id)
+        {
+            int j = Jx2Books.JueOfKey(id); if (j <= 0) return;
+            string why = g.JueWhy(j);
+            if (why != null || !g.JueInsert(j)) Fail(why ?? "Chưa khảm được lúc này.");
+            else Note = $"Đã khảm {Jx2Books.Jue(j).Name}. Xem ở tab Mật tịch của bảng Võ công.";
+            Host.Refresh();
+        }
+
         void PickGoods(string id)
         {
             goodsSel = goodsSel == id ? null : id; sel = null; potSel = null; Msg = null; Note = null; Host.Refresh();
@@ -133,11 +143,21 @@ namespace LacKiem.Runtime.UI
                 }), "#2d3a22", 14);
                 return GearUi.GoodsCard(g, id, w, plant);
             }
+            // Yếu quyết JX2: "Khảm" vào trang trống đầu tiên của cuốn đang mang (Game.JueInsert); chuột phải ở tab Mật tịch cũng khảm
+            int jue = Jx2Books.JueOfKey(id);
+            if (jue > 0)
+                return GearUi.GoodsCard(g, id, w, Btn("Khảm", Act(() =>
+                {
+                    string why = g.JueWhy(jue);
+                    if (why != null || !g.JueInsert(jue)) { Fail(why ?? "Chưa khảm được lúc này."); return; }
+                    Note = $"Đã khảm {Jx2Books.Jue(jue).Name}. Xem ở tab Mật tịch của bảng Võ công.";
+                }), "#5a3a18", 14));
             if (Shops.Usable(id))
                 use = Btn("Dùng", Act(() =>
                 {
                     string why = g.UseGoodsWhy(id);
                     if (why != null || !g.UseGoods(id)) { Fail(why ?? "Chưa dùng được lúc này."); return; }
+                    if (Jx2Books.Usable(id)) { Note = id == Jx2Books.K_TU_CHAN ? $"Tu vi {Fmt.Num(g.C.TuVi)} / {Fmt.Num(g.TuViMax)}." : "Tọa thiền ở tab Mật tịch của bảng Võ công để hưởng Nhân sâm."; return; }
                     double left = g.OfflineLeft(out double dai);
                     Note = $"Đã dùng {ItemLooks.Goods(id).Name}. Thời gian ủy thác còn {Fmt.Dur(left)}" + (dai >= 1 ? $", trong đó Đại Bạch Câu Hoàn {Fmt.Dur(dai)}." : ".");
                 }), "#2d3a22", 14);
@@ -170,7 +190,7 @@ namespace LacKiem.Runtime.UI
             var pots = GearUi.PotStrip(g, 30, potSel, PickPot); pots.style.justifyContent = Justify.FlexEnd; top.Add(pots);
             Body.Add(top);
             // Món hàng cửa hàng linh thạch đang có (đan ủy thác, vật phẩm mật tịch…): một dải ô như dải dược phẩm
-            var goods = GearUi.GoodsStrip(g, 34, goodsSel, PickGoods);
+            var goods = GearUi.GoodsStrip(g, 34, goodsSel, PickGoods, id => JueRight(g, id));
             if (goods != null) { goods.style.marginTop = 4; Body.Add(goods); }
 
             // Nút thử giao diện: lấy mọi món đã có tranh (lệnh Game.TestKit)
@@ -266,7 +286,7 @@ namespace LacKiem.Runtime.UI
             var rest = Lbl($"Tinh thiết {Fmt.Num(c.Iron)}  ·  Linh thạch {Fmt.Num(c.LsT)}  ·  Khóa {Fmt.Num(c.LsK)}", 12, Theme.TX3); rest.style.marginLeft = 10; wal.Add(rest);
             mid.Add(wal);
             var pots = GearUi.PotStrip(g, 28, potSel, PickPot); pots.style.flexShrink = 0; pots.style.marginTop = 3; mid.Add(pots);
-            var goods = GearUi.GoodsStrip(g, 28, goodsSel, PickGoods);
+            var goods = GearUi.GoodsStrip(g, 28, goodsSel, PickGoods, id => JueRight(g, id));
             if (goods != null) { goods.style.flexShrink = 0; goods.style.marginTop = 1; mid.Add(goods); }
             root.Add(mid);
 

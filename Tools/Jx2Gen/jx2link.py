@@ -44,7 +44,7 @@ FALLBACK_DEFAULT = 'sontac'
 ROLE_KEYS = [(('擂台老板',), 'arena'), (('百晓生',), 'rebirth'), (('药店', '药师', '大夫', '郎中', '药铺'), 'doctor'), (('武器店', '铁匠'), 'smith'),
              (('杂货', '行脚商人', '货郎'), 'merchant'), (('车夫', '船夫', '驿站'), 'xaphu'), (('门派传送人', '门派接引人'), 'sect'), (('捕头',), 'bounty')]
 HINT = {'doctor': 'Mua thuốc', 'merchant': 'Bán đồ', 'smith': 'Cường hóa, phân giải', 'xaphu': 'Thần hành, bản đồ', 'sect': 'Bái sư, việc sư môn', 'box': 'Rương chứa đồ',
-        'bounty': 'Nhiệm vụ truy nã, lặp lại', 'arena': 'Lôi đài tỉ thí', 'rebirth': 'Trùng sinh'}
+        'bounty': 'Nhiệm vụ truy nã, lặp lại', 'arena': 'Lôi đài tỉ thí', 'rebirth': 'Trùng sinh', 'dangian': 'Trò chơi dân gian có thưởng'}
 LOOK = {'doctor': ('#9fc2a0', '#3f6a55', '#f0ead8', 'long', None), 'merchant': ('#a8452f', '#4b1f1a', '#e8c46a', 'straw', None),
         'smith': ('#8a5430', '#33201a', '#b9b2a4', 'band', 'hammer'), 'xaphu': ('#7a6a4a', '#3a3020', '#c9a24a', 'straw', None),
         'sect': ('#3a3f4a', '#a8323a', '#e8c46a', 'official', None), 'bounty': ('#2e3640', '#7c2a22', '#c9a24a', 'official', 'blade'),
@@ -52,7 +52,10 @@ LOOK = {'doctor': ('#9fc2a0', '#3f6a55', '#f0ead8', 'long', None), 'merchant': (
         None: ('#6a5a48', '#3a3028', '#c8b090', 'band', None)}
 # Thành không có bảng NPC (Phụng Tường, đất môn phái…): dựng tối thiểu các vai này quanh điểm vào
 MIN_ROLES = [('xaphu', 'Xa phu'), ('doctor', 'Chủ tiệm thuốc'), ('merchant', 'Chủ tiệm tạp hóa'), ('smith', 'Chủ tiệm vũ khí'), ('bounty', 'Bộ đầu'),
-             ('sect', 'Sứ giả môn phái')]
+             ('sect', 'Sứ giả môn phái'), ('dangian', 'Trò chơi dân gian')]
+# Vai dựng thêm có model JX2 riêng (khóa Look.Model, tỉ lệ): NPC trò chơi dân gian là ông lão nhà nông 农家老头 (chủ dự án 22/12/2026; model
+# gánh hàng 076 đã là Thương nhân du phương nên không dùng lại)
+ROLE_MODEL = {'dangian': ('jx2:passby_071_071_071a:60', 1.0)}
 
 
 ROLE_NAME = {'doctor': 'Chủ tiệm thuốc', 'merchant': 'Chủ tiệm tạp hóa', 'smith': 'Thợ rèn', 'xaphu': 'Xa phu', 'sect': 'Sứ giả môn phái',
@@ -504,9 +507,13 @@ def cmd_link(a):
             p = free_spot(m, (m.entry[0] + 3 + 2.5 * (i % 3), m.entry[1] - 3 - 2.5 * (i // 3)), used)
             if p is None:
                 continue
+            md, sc = ROLE_MODEL.get(r, (None, 1.0))
             npcs.append({'id': 'jx%d_%02d' % (m.id, k), 'name': nm, 'zh': '', 'role': r, 'map': m.id, 'x': p[0], 'y': p[1],
-                         'model': None, 'scale': 1.0, 'female': False})
+                         'model': md, 'scale': sc, 'female': False})
             k += 1
+
+    # ----- 7b. Tàng Kiếm Sơn Trang: Sứ giả ở 5 thành, điểm quái các ải (Core/Data/TangKiemGen.cs) -----
+    tangkiem(maps, npcs)
 
     # ----- 8. cấp mỗi thành (để đưa save cũ về thành hợp cấp) -----
     town_lvl = {}
@@ -590,6 +597,79 @@ def camp_spots(m, want, rnd):
 
 def cs_str(s):
     return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
+
+
+# Tàng Kiếm Sơn Trang (chủ dự án 22/12/2026; luật ở báo cáo phó bản, script server 藏剑山庄): Sứ giả Tàng Kiếm (mẫu Vương An Thạch)
+# đứng ở 5 thành theo global/autoexec.lua (Addcangjian, ô 32 mps như bảng NPC); điểm quái mỗi ải từ settings/藏剑山庄/spawner/
+# cangjian_spawner.txt (cột MapID là số ải; SortID từ 10000 là quái đặt sẵn khi bắt đầu ải, nhỏ hơn là điểm sinh lại mỗi SpawnPeriod
+# chu kỳ 14 giây, giữ Limit con, tối đa SpawnerCount lần). Ải dùng map mẫu 901..909 (bản sao riêng của game là chính map đó)
+TK_SERVER = '/home/tuanpham/personal/jx2offline_tuan/extract/server/settings'
+TK_SUGIA = [(300, 1776, 3703), (200, 1229, 2762), (100, 1510, 3106), (350, 1395, 2851), (150, 1745, 3119)]
+TK_STAGE_MAP = {1: 901, 2: 902, 3: 903, 4: 904, 5: 905, 8: 908, 9: 909}
+# Tên quái trong bảng sinh (mã TCVN3 của client VNG) → id loại quái của game (Core/Data/TangKiem.cs)
+TK_KIND = {'Chã canh': 'tk_cho', 'Gia \xaeinh': 'tk_giadinh'}
+TK_BOSS = {1: (1587, 3238)}
+
+
+def tangkiem(maps, npcs):
+    path = None
+    for r, ds, fs in os.walk(TK_SERVER):
+        if 'cangjian_spawner.txt' in fs: path = os.path.join(r, 'cangjian_spawner.txt'); break
+    if path is None:
+        print('  Tàng Kiếm: không thấy cangjian_spawner.txt, bỏ qua'); return
+    rows = [l.split('\t') for l in open(path, 'rb').read().decode('latin-1').splitlines()[1:] if l.strip()]
+    rows = [r for r in rows if len(r) >= 12 and r[2].isdigit()]
+    # Sứ giả ở thành: model mẫu Vương An Thạch (Jx2Npcs.TK_SUGIA do gen_npcs.py sinh)
+    npc_cs = open(os.path.join(CORE, 'Jx2Npcs.cs'), encoding='utf8').read()
+    mm = re.search(r'TK_SUGIA = "([^"]+)"', npc_cs); model = mm.group(1) if mm else None
+    for mid, X, Y in TK_SUGIA:
+        m = maps.get(mid)
+        if m is None: continue
+        geo = W.Geo(m.d['pw'], m.d['ph'])
+        used = {(int(q['x']), int(q['y'])) for q in npcs if q['map'] == mid}
+        p = free_spot(m, W.cell_sim(geo, m.d['rect'], X, Y), used)
+        if p is None: continue
+        k = sum(1 for q in npcs if q['map'] == mid)
+        npcs.append({'id': 'jx%d_tk' % mid, 'name': 'Sứ giả Tàng Kiếm', 'zh': '藏剑使者', 'role': 'tangkiem', 'map': mid, 'x': p[0], 'y': p[1],
+                     'model': model, 'scale': 1.0, 'female': False})
+    L = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/jx2world.py link --batch 3 (Tools/Jx2Gen/jx2link.py, hàm tangkiem).',
+         '// Điểm quái các ải Tàng Kiếm Sơn Trang từ settings/藏剑山庄/spawner/cangjian_spawner.txt của server JX2, đổi ra ô sim của map ải.',
+         'namespace LacKiem.Data', '{',
+         '    /// <summary>Một điểm quái của ải: loại (TangKiem.MOBS), ô sim; Placed là quái đặt sẵn, còn lại sinh lại mỗi Period chu kỳ, tối đa Max lần</summary>',
+         '    public sealed class TkSpawn { public string Kind; public double X, Y; public bool Placed; public double Period, Max; }', '',
+         '    public static class TangKiemGen', '    {',
+         '        /// <summary>Số ải → map JX2 của ải</summary>',
+         '        public static readonly System.Collections.Generic.Dictionary<int, string> MAP = new System.Collections.Generic.Dictionary<int, string> { %s };' % ', '.join('[%d] = "jx%d"' % (s, mid) for s, mid in TK_STAGE_MAP.items()),
+         '        /// <summary>Số ải → điểm vào (ô sim; chỗ Sứ giả đứng đầu ải) và chỗ boss xuất hiện</summary>']
+    entry, boss, spawns = {}, {}, {}
+    for st, mid in TK_STAGE_MAP.items():
+        m = maps.get(mid)
+        if m is None: continue
+        geo = W.Geo(m.d['pw'], m.d['ph'])
+        if m.entry: entry[st] = m.entry
+        if st in TK_BOSS:
+            b = free_spot(m, W.cell_sim(geo, m.d['rect'], *TK_BOSS[st]), set())
+            if b: boss[st] = b
+        out = []
+        for r in rows:
+            if int(r[2]) != st: continue
+            kind = TK_KIND.get(r[5].strip())
+            if kind is None: continue
+            p = free_spot(m, W.cell_sim(geo, m.d['rect'], int(r[3]), int(r[4])), set())
+            if p is None: continue
+            placed = int(r[0]) >= 10000
+            out.append('new TkSpawn { Kind = "%s", X = %.1f, Y = %.1f, Placed = %s, Period = %s, Max = %s }' % (
+                kind, p[0], p[1], 'true' if placed else 'false', r[8] or '0', r[11] or '0'))
+        spawns[st] = out
+    L.append('        public static readonly System.Collections.Generic.Dictionary<int, double[]> ENTRY = new System.Collections.Generic.Dictionary<int, double[]> { %s };' % ', '.join('[%d] = new[] { %.1f, %.1f }' % (s, e[0], e[1]) for s, e in entry.items()))
+    L.append('        public static readonly System.Collections.Generic.Dictionary<int, double[]> BOSS = new System.Collections.Generic.Dictionary<int, double[]> { %s };' % ', '.join('[%d] = new[] { %.1f, %.1f }' % (s, e[0], e[1]) for s, e in boss.items()))
+    L.append('        public static readonly System.Collections.Generic.Dictionary<int, TkSpawn[]> SPAWN = new System.Collections.Generic.Dictionary<int, TkSpawn[]>')
+    L.append('        {')
+    for st, out in spawns.items():
+        if out: L.append('            [%d] = new[] { %s },' % (st, ', '.join(out)))
+    L += ['        };', '    }', '}', '']
+    with open(os.path.join(CORE, 'TangKiemGen.cs'), 'w', encoding='utf8') as f: f.write('\n'.join(L))
+    print('  Tàng Kiếm: %d Sứ giả, điểm quái %s' % (len(TK_SUGIA), ', '.join('ải %d: %d' % (s, len(o)) for s, o in spawns.items())))
 
 
 def write_cs(maps, npcs, town_lvl, batch):

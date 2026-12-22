@@ -92,17 +92,20 @@ namespace LacKiem.Data
             "hat_bo_de_binh_dan", "hat_ho_lo", "hat_bo_de_vang",
             "loi_luan_hoi",
             "mo_rong_ruong",
+            // Mật Tịch JX2 (đợt MT1): đồ tu luyện, tháo yếu quyết
+            "tu_chan_yeu_quyet", "tieu_nhan_sam", "dai_nhan_sam", "nu_oa_tinh_thach", "vo_ngan_thuy",
             "ma15", "ma49", "ma50", "ma16", "ma19", "ma20", "ma34",
         };
         /// <summary>Giá xu ở Ngự Các JX2 của các món có trong bảng ib.txt (Đại Bạch Câu hoàn 2/1/1007, Lệnh bài mở rộng rương 2/1/50257, ngựa Bách Thú)</summary>
         static readonly JsMap<double> NGU_CAC_XU = new JsMap<double>
         {
             [Economy.PILL_DAI] = 16, ["mo_rong_ruong"] = 1000,
+            ["tu_chan_yeu_quyet"] = 15, ["tieu_nhan_sam"] = 30, ["dai_nhan_sam"] = 90, ["nu_oa_tinh_thach"] = 1000, ["vo_ngan_thuy"] = 400,
             ["ma15"] = 200, ["ma49"] = 200, ["ma50"] = 200, ["ma34"] = 200, ["ma16"] = 150, ["ma19"] = 150, ["ma20"] = 150,
         };
         /// <summary>Mục của Ngự Các JX2 mà món nằm trong (hiện trên thẻ món)</summary>
         public static string NguCacTab(string id) => id.StartsWith("hat_") ? "Lạc Viên" : id == Economy.PILL || id == Economy.PILL_DAI ? "Bảo Đường"
-            : id.Contains("luan_hoi") ? "Cửu Huyền" : id == "mo_rong_ruong" ? "Thông Thiên" : Mounts.Get(id) != null ? "Bách Thú" : "";
+            : id.Contains("luan_hoi") || IsMatTich(id) ? "Cửu Huyền" : id == "mo_rong_ruong" ? "Thông Thiên" : Mounts.Get(id) != null ? "Bách Thú" : "";
 
         static ShopGood[] NguCac(bool lsK)
         {
@@ -176,7 +179,7 @@ namespace LacKiem.Data
         public static string MatKey(string id, bool locked) => (locked ? LOCK_KEY : FREE_KEY)[id] ?? (locked ? LOCK : "") + (MAT_ALIAS[id] ?? id);
 
         /// <summary>Món dùng được bằng nút "Dùng" trong Túi đồ (Game.UseGoods): hiện chỉ hai món đan ủy thác</summary>
-        public static bool Usable(string id) => id == Economy.PILL || id == Economy.PILL_DAI;
+        public static bool Usable(string id) => id == Economy.PILL || id == Economy.PILL_DAI || Jx2Books.Usable(id);
 
         /// <summary>Món của hệ thống Mật Tịch (theo bảng giá)</summary>
         public static bool IsMatTich(string id) { var c = id == null ? null : PRICE[id]; return c != null && c.MatTich; }
@@ -193,6 +196,11 @@ namespace LacKiem.Data
             if (id == Economy.PILL_DAI) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game, kinh nghiệm trong thời gian đó nhân " + Js.Num(Economy.OFFLINE_DAI_XP).Replace('.', ',') + ".";
             if (id == "loi_luan_hoi") return "Dùng khi trùng sinh.";
             if (id == "mo_rong_ruong") return "Mở thêm trang rương ở Thủ khố.";
+            if (id == Jx2Books.K_TU_CHAN) return "Dùng: tu vi +" + Js.Num(Jx2Books.TU_CHAN) + " để tọa thiền luyện mật tịch.";
+            if (id == Jx2Books.K_SAM_TIEU) return "Dùng: " + Js.Num(Jx2Books.SAM_SEC / 3600) + " giờ tọa thiền luyện mật tịch nhanh gấp 2.";
+            if (id == Jx2Books.K_SAM_DAI) return "Dùng: " + Js.Num(Jx2Books.SAM_SEC / 3600) + " giờ tọa thiền luyện mật tịch nhanh gấp 4.";
+            if (id == Jx2Books.K_NU_OA) return "Tháo một yếu quyết khỏi phụ lục mật tịch, yếu quyết về hành trang.";
+            if (id == Jx2Books.K_VO_NGAN) return "Xóa một yếu quyết khỏi phụ lục mật tịch.";
             if (Mounts.Get(id) != null) return "Mua xong vào ô thú cưỡi, mở bảng Nhân vật để lên ngựa.";
             string tail = inShop ? "; mua trước thì cất trong hành trang." : ".";
             return (IsMatTich(id) ? "Dùng trong hệ thống Mật Tịch, sẽ mở ở bản sau" : "Công dụng sẽ mở ở bản sau") + tail;

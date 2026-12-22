@@ -121,6 +121,8 @@ namespace LacKiem.Tests
             {
                 (Economy.PILL, 10), (Economy.PILL_DAI, 32), ("hat_bo_de_binh_dan", 3), ("hat_ho_lo", 4), ("hat_bo_de_vang", 8),
                 ("loi_luan_hoi", 2000), ("mo_rong_ruong", 2000),
+                // Mật Tịch JX2 (đợt MT1): giá xu ở Ngự Các JX2 × 2
+                ("tu_chan_yeu_quyet", 30), ("tieu_nhan_sam", 60), ("dai_nhan_sam", 180), ("nu_oa_tinh_thach", 2000), ("vo_ngan_thuy", 800),
                 ("ma15", 400), ("ma49", 400), ("ma50", 400), ("ma34", 400), ("ma16", 300), ("ma19", 300), ("ma20", 300),
             };
             foreach (var (id, price) in lsT)
@@ -134,6 +136,7 @@ namespace LacKiem.Tests
             // Mục của Ngự Các JX2
             Assert.AreEqual("Lạc Viên", Shops.NguCacTab("hat_ho_lo")); Assert.AreEqual("Bảo Đường", Shops.NguCacTab(Economy.PILL));
             Assert.AreEqual("Cửu Huyền", Shops.NguCacTab("loi_luan_hoi")); Assert.AreEqual("Thông Thiên", Shops.NguCacTab("mo_rong_ruong"));
+            Assert.AreEqual("Cửu Huyền", Shops.NguCacTab("tu_chan_yeu_quyet")); Assert.AreEqual("Cửu Huyền", Shops.NguCacTab("vo_ngan_thuy"));
             Assert.AreEqual("Bách Thú", Shops.NguCacTab("ma15"));
         }
 
@@ -246,9 +249,10 @@ namespace LacKiem.Tests
             Assert.AreEqual("Dùng: cộng 8 giờ treo máy lúc rời game.", Shops.UseLine(Economy.PILL, true));
             Assert.AreEqual("Dùng: cộng 8 giờ treo máy lúc rời game, kinh nghiệm trong thời gian đó nhân 1,5.", Shops.UseLine(Economy.PILL_DAI, false));
             Assert.AreEqual("Dùng khi trùng sinh.", Shops.UseLine("loi_luan_hoi", true));
-            Assert.AreEqual("Dùng trong hệ thống Mật Tịch, sẽ mở ở bản sau; mua trước thì cất trong hành trang.", Shops.UseLine("tu_chan_yeu_quyet", true));
+            Assert.AreEqual("Dùng trong hệ thống Mật Tịch, sẽ mở ở bản sau; mua trước thì cất trong hành trang.", Shops.UseLine("manh_mat_tich", true));
+            Assert.AreEqual("Dùng: tu vi +1000 để tọa thiền luyện mật tịch.", Shops.UseLine("tu_chan_yeu_quyet", true));
             Assert.AreEqual("Công dụng sẽ mở ở bản sau.", Shops.UseLine("bua_x2_kn", false));
-            Assert.IsTrue(Shops.Usable(Economy.PILL) && Shops.Usable(Economy.PILL_DAI) && !Shops.Usable("loi_luan_hoi") && !Shops.Usable("tu_chan_yeu_quyet"));
+            Assert.IsTrue(Shops.Usable(Economy.PILL) && Shops.Usable(Economy.PILL_DAI) && !Shops.Usable("loi_luan_hoi") && Shops.Usable("tu_chan_yeu_quyet") && Shops.Usable("dai_nhan_sam") && !Shops.Usable("nu_oa_tinh_thach"));
             // Danh sách món cho Túi đồ: món đang bán trừ ngựa, rồi món của hai quầy cũ (người đã mua vẫn thấy); không lặp, đan ủy thác đứng đầu
             Assert.AreEqual(26, Shops.HELD.Length, "21 món của tài liệu thiết kế, hai món đan và ba loại hạt giống");
             Assert.AreEqual(Economy.PILL, Shops.HELD[0]);

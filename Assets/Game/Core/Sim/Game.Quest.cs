@@ -237,6 +237,20 @@ namespace LacKiem.Sim
             if (around.Count == 0) return false;
             MapDef m = null; for (int i = around.Count - 1; i >= 0; i--) { var x = around[i]; if (c.Lvl >= x.Min) { m = x; break; } }
             m ??= around[0];
+            // Map đó không có bãi nào trong khoảng cấp nhân vật − 6 tới + 1 (thế giới JX2 không xếp map theo cấp; quanh Tuyền Châu không có
+            // bãi cấp 24–39, nhân vật cấp 35 từng nhận mãi quái cấp 20–23, lỗi 22/12/2026): lấy map ngoài thành đi tới được, đủ cấp vào, có
+            // bãi cao nhất không quá cấp + 1, ở bất kỳ thành nào
+            double Fit(MapDef x) { double r = -1; foreach (var cp0 in x.Camps) if (cp0.Lvl <= c.Lvl + 1 && cp0.Lvl > r) r = cp0.Lvl; return r; }
+            if (Fit(m) < c.Lvl - 6)
+            {
+                double best = Fit(m);
+                foreach (var kv in World.MAP)
+                {
+                    var x = kv.Value;
+                    if (x.Town == true || x.Camps == null || x.Camps.Count == 0 || c.Lvl < x.Min || !CanTravel(x.Id)) continue;
+                    double f = Fit(x); if (f > best) { best = f; m = x; }
+                }
+            }
             var cs = m.Camps.FindAll(x => x.Lvl <= c.Lvl + 1 && x.Lvl >= c.Lvl - 6);
             var cp = Rng.Pick(cs.Count > 0 ? cs : new List<CampDef> { m.Camps[c.Lvl < m.Camps[0].Lvl ? 0 : m.Camps.Count - 1] });
             // c.bounty = { ...c.bounty, on: true, map, mob, need, n: 0 }: sửa tại chỗ, cùng giá trị

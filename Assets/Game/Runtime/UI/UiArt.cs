@@ -45,6 +45,31 @@ namespace LacKiem.Runtime.UI
             return b;
         }
 
+        /// <summary>Bảng tên trên khung thẻ phái, cao h: chữ nằm trong dải nâu, vòng tròn trái để trống hoặc ghi seal</summary>
+        public static VisualElement Plate(string text, float h = 30, string seal = null, string col = "#f2d58a")
+        {
+            var tex = ItemArt.UiPiece("Hud/the_phai");
+            var box = new VisualElement { pickingMode = PickingMode.Ignore }; box.style.height = h; box.style.flexDirection = FlexDirection.Row; box.style.alignItems = Align.Center;
+            if (tex != null) SliceH(box, tex, TAG_W, TAG_H, TAG_LEFT, TAG_RIGHT, h);
+            var s = Lbl(seal ?? "", Mathf.RoundToInt(h * 0.36f), "#f2d58a", true); s.style.width = h * 0.98f; s.style.unityTextAlign = TextAnchor.MiddleCenter; s.style.flexShrink = 0;
+            box.Add(s);
+            var t = Lbl(text, Mathf.RoundToInt(h * 0.46f), col, true); t.style.flexGrow = 1; t.style.marginLeft = TAG_LEFT / TAG_H * h - h * 0.98f + 4;
+            t.style.marginRight = TAG_RIGHT / TAG_H * h; t.style.unityTextAlign = TextAnchor.MiddleLeft; t.style.whiteSpace = WhiteSpace.NoWrap;
+            box.Add(t);
+            return box;
+        }
+
+        /// <summary>Tranh khung (Ui/&lt;path&gt;) vừa ô size × size, nội dung đặt giữa; thiếu tranh thì ô tròn viền vàng</summary>
+        public static VisualElement Framed(string path, float size)
+        {
+            var e = new VisualElement(); e.style.width = size; e.style.height = size; e.style.flexShrink = 0;
+            e.style.alignItems = Align.Center; e.style.justifyContent = Justify.Center;
+            var tex = ItemArt.UiPiece(path);
+            if (tex != null) { var bg = new Image { image = tex, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore }; Abs(bg, 0, 0, 0, 0); e.Add(bg); }
+            else { Radius(e, size / 2); Border(e, "#c9a24a", 0.8f); }
+            return e;
+        }
+
         /// <summary>
         /// Ô gõ đặt trong khung thẻ phái, cao h: vòng tròn bên trái ghi nhãn (Tìm), dải nâu chứa chữ gõ. Trả khung; ô gõ là f (nền trong
         /// suốt, chữ sáng)

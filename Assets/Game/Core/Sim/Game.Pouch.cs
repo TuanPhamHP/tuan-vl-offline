@@ -22,8 +22,12 @@ namespace LacKiem.Sim
         public string OpenPouch(string id)
         {
             if (OpenPouchWhy(id) != null) return null;
-            var d = Pouches.POUCH[id]; string got = Pouches.Roll(d, pouchRng); if (got == null) return null;
-            var m = C.Mats; m[id] = m[id] - 1; m[got] = m[got] + 1;
+            // Đồ JX2 theo nhánh người chơi (chưa vào nhánh thì theo nhánh ghi trên túi)
+            var d = Pouches.POUCH[id]; string br = string.IsNullOrEmpty(C.Branch) ? null : C.Branch;
+            string got = Pouches.Roll(d, pouchRng, br, C.Lvl); if (got == null) return null;
+            var m = C.Mats; m[id] = m[id] - 1;
+            if (got.StartsWith(Pouches.P_JXBOOK, System.StringComparison.Ordinal)) GainBook(double.Parse(got.Substring(Pouches.P_JXBOOK.Length)), false);
+            else m[got] = m[got] + 1;
             Log("Mở " + Pouches.Look(id).Name + ": được " + Pouches.Look(got).Name + ".", "good");
             Rev++; return got;
         }
