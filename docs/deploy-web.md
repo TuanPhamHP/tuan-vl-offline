@@ -52,6 +52,8 @@ npx wrangler versions upload -c Web/worker/wrangler.jsonc --assets Build/web
 # in ra Version Preview URL dạng https://<8 ký tự đầu>-lackiem.phamanhtuan290896.workers.dev
 for f in $(ls Build/web/Build/); do curl -s -o /dev/null -m 60 -w "$f %{http_code} %{size_download}\n" -H 'Accept-Encoding: br' "<Preview URL>/Build/$f"; done
 npx wrangler versions deploy <Version ID>@100% --name lackiem --message "<mô tả>" -y
+# Version ID phải đủ 36 ký tự (in ở dòng "Worker Version ID" khi upload, hoặc `npx wrangler versions list -c Web/worker/wrangler.jsonc`);
+# 8 ký tự đầu trong Preview URL thì báo "could not be found"
 ```
 
 Mọi tệp phải trả 200 với cỡ gần bằng tệp trên đĩa (Cloudflare nén lại nên lệch vài phần trăm). Khoảng 30 giây đầu sau `versions deploy`, trang chính có thể trả 404 vì chưa lan hết; thử lại tới khi cả ba tệp `.unityweb` trả 200 rồi mới báo xong. Hỏng thì quay về bản trước bằng `npx wrangler rollback <Version ID cũ> --name lackiem -m "<lý do>" -y`.
