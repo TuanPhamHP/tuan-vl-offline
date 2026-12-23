@@ -211,10 +211,13 @@ namespace LacKiem.Data
             ["bach_cau_hoan"] = new GoodsLook { Name = "Bạch Câu Hoàn", Kind = "Bạch Câu Hoàn", Desc = "Uống xong ngủ một giấc, tỉnh dậy thì ngựa trắng đã chạy qua khe cửa tám lần. Người ngủ, kiếm vẫn tự luyện.", Art = "bach_cau_hoan", Quality = 2 },
             ["dai_bach_cau_hoan"] = new GoodsLook { Name = "Đại Bạch Câu Hoàn", Kind = "Đại Bạch Câu Hoàn", Desc = "Ngựa trắng phi nước đại, tám giờ ngủ học bằng mười hai giờ thức. Tỉnh dậy chỉ thấy mình giỏi hơn mà không nhớ vì sao.", Art = "dai_bach_cau_hoan", Quality = 3 },
             // Vật phẩm nhiệm vụ JX2 làm từ kỹ năng sống (game chưa có kỹ năng sống): bán ở Ngự Các khóa giá 1 linh thạch khóa (chủ dự án
-            // 23/12/2026, Shops.NGU_CAC_QUEST). Tên theo JX2; lời dẫn là chữ tạm của agent code, chưa có tranh, chờ agent thiết kế
-            ["banh_ngo"] = new GoodsLook { Name = "Bánh Ngô", Kind = "Vật phẩm nhiệm vụ", Desc = "Bánh ngô nướng than của tửu lâu Tuyền Châu. Đem làm quà thì quan lớn cũng gật gù.", Art = "banh_ngo", Quality = 0 },
-            ["linh_phu_chi"] = new GoodsLook { Name = "Linh Phù Chỉ", Kind = "Vật phẩm nhiệm vụ", Desc = "Giấy vàng để vẽ bùa. Thầy bùa bảo giấy tốt thì bùa linh, giấy dỏm thì ma cười.", Art = "linh_phu_chi", Quality = 0 },
-            ["chu_sa"] = new GoodsLook { Name = "Chu Sa", Kind = "Vật phẩm nhiệm vụ", Desc = "Bột đỏ mài từ đá thần sa, pha mực vẽ bùa. Dính tay thì ba ngày chưa rửa sạch.", Art = "chu_sa", Quality = 0 },
+            // 23/12/2026, Shops.NGU_CAC_QUEST). Tên theo JX2; lời dẫn là chữ tạm của agent code; tranh là icon gốc JX2 (Jx2Goods, ô theo
+            // Tools/Jx2Gen/gen_goods.py) cho tới khi agent thiết kế vẽ tranh riêng
+            ["banh_ngo"] = new GoodsLook { Name = "Bánh Ngô", Kind = "Vật phẩm nhiệm vụ", Desc = "Bánh ngô nướng than của tửu lâu Tuyền Châu. Đem làm quà thì quan lớn cũng gật gù.", Art = "jx2goods:0", Quality = 0 },
+            ["linh_phu_chi"] = new GoodsLook { Name = "Linh Phù Chỉ", Kind = "Vật phẩm nhiệm vụ", Desc = "Giấy vàng để vẽ bùa. Thầy bùa bảo giấy tốt thì bùa linh, giấy dỏm thì ma cười.", Art = "jx2goods:1", Quality = 0 },
+            ["chu_sa"] = new GoodsLook { Name = "Chu Sa", Kind = "Vật phẩm nhiệm vụ", Desc = "Bột đỏ mài từ đá thần sa, pha mực vẽ bùa. Dính tay thì ba ngày chưa rửa sạch.", Art = "jx2goods:2", Quality = 0 },
+            // Thưởng đủ 10 lần đưa thư trong ngày (Data/DuaThu.cs); tên của chủ dự án, lời dẫn tạm, tranh là icon Bảo rương Thần bí của JX2
+            ["ruong_dua_thu"] = new GoodsLook { Name = "Rương Đưa Thư", Kind = "Rương", Desc = "Dã Tẩu gói quà cảm ơn người đưa thư chăm chỉ. Lắc nghe lục cục, chẳng biết bên trong có gì.", Art = "jx2goods:3", Quality = 2 },
         };
 
         /// <summary>

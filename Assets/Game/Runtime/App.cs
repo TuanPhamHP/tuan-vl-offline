@@ -466,6 +466,14 @@ namespace LacKiem.Runtime
             foreach (var cp in g.Map.Camps) if (cp.Mob == s.Mob) { g.MoveTo(cp.X, cp.Y); return; }
         }
 
+        /// <summary>Tới một NPC ở bất kỳ thành nào (người nhận thư hằng ngày): khác map thì Thần hành tới thành đó trước, bấm lần nữa để đi tiếp</summary>
+        public void GoNpcAt(string npc)
+        {
+            var g = G; var n = World.Npc(npc); if (n == null || g.Dead) return; B.Yield(6);
+            if (g.Map.Def.Id != n.Map) { g.Travel(n.Map); return; }
+            if (g.NearNpc(npc)) Talk(npc); else g.GoNpc(npc);
+        }
+
         /// <summary>
         /// "Tới nơi" của việc sư môn (Game.SectTaskWhere): chưa nhận hoặc đã đủ số thì tới sứ giả môn phái gần nhất, đưa thư thì tới người
         /// nhận ở thành của họ, hạ quái và thu vật phẩm thì tới bãi quái. Khác map thì Thần hành trước, bấm lần nữa để đi tiếp.

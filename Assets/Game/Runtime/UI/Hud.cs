@@ -467,6 +467,9 @@ namespace LacKiem.Runtime
                 else dt = $"Hạ Gia đinh: {Fmt.Num(Math.Min(dun.GiaDinh, TangKiem.ST1_KILLS))}/{Fmt.Num(TangKiem.ST1_KILLS)} · còn {left}";
                 rows.Add(($"{TangKiem.TierName(dun.Lvl)} · {TangKiem.STAGE_NAME[dun.Stage]}", dt, dun.Done, null));
             }
+            // Đưa thư hằng ngày: lá thư đang cầm, bấm là tới người nhận
+            var dtTo = g.DuaThuTo();
+            if (dtTo != null) rows.Add(($"Đưa thư · {Fmt.Num(g.DuaThuDone())}/{Fmt.Num(DuaThu.PER_DAY)} hôm nay", $"Gặp {Quests.NpcName(dtTo)}{TownOf(g, dtTo)}", false, () => app.GoNpcAt(dtTo)));
             var nx = g.NextMain(); var ids = g.ActiveQuests();
             if (nx == null && World.QuestsOff)
             {
@@ -598,6 +601,13 @@ namespace LacKiem.Runtime
                 Say(npcSay);
                 // Bước "gặp người" đang chờ NPC này
                 if (g.TalkWaiting(npcId)) body.Add(Btn("Kể lại sự việc", () => { npcSay = g.Talk(npcId); npcRev = -1; }, "#3a3014"));
+                // Đưa thư hằng ngày ở Dã Tẩu (Data/DuaThu.cs)
+                if (DuaThu.IsGiver(npcId) && g.DuaThuOpen())
+                {
+                    var dtWhy = g.DuaThuWhy(npcId); var dtId = npcId;
+                    if (dtWhy == null) body.Add(Btn($"Nhận thư hằng ngày ({Fmt.Num(g.DuaThuDone() + 1)}/{Fmt.Num(DuaThu.PER_DAY)})", () => { g.DuaThuTake(dtId); npcRev = -1; }, "#2d3a22"));
+                    else Say(dtWhy);
+                }
                 // Việc của mọi dòng (chính tuyến, cốt truyện, thế giới) mà NPC này giao: trả trước, rồi việc đang dở, rồi việc mới
                 var given = g.Given(npcId);
                 foreach (var q in given) { var qid = q.Id; if (g.QuestReady(qid)) { Say(q.Done); body.Add(Btn($"Trả việc: {LineTag(q)}{q.Name}", () => g.TurnIn(qid), "#2d3a22")); } }

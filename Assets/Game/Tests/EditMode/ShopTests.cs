@@ -38,12 +38,13 @@ namespace LacKiem.Tests
                 int words = Regex.Split(d.Name.Trim(), @"\s+").Length, len = PotsTests.CodePoints(d.Desc), dots = Regex.Matches(d.Desc, "[.!?]").Count;
                 Assert.IsTrue(words >= 2 && words <= 4, $"{d.Name}: {words} chữ, cần 2 đến 4");
                 Assert.IsTrue(len > 0 && len <= 120 && dots >= 1 && dots <= 2, $"{d.Name}: lời dẫn {len} ký tự, {dots} câu");
-                Assert.AreEqual(kv.Key, d.Art, $"{d.Name}: tranh");
+                // Món chưa có tranh vẽ riêng dùng icon gốc JX2 trong atlas Jx2Goods ("jx2goods:<ô>")
+                Assert.IsTrue(kv.Key == d.Art || Jx2Goods.Cell(d.Art) >= 0, $"{d.Name}: tranh");
                 Assert.IsFalse(string.IsNullOrEmpty(d.Kind), $"{d.Name}: thiếu tên món");
                 Assert.IsTrue(d.Quality >= 0 && d.Quality <= 4, $"{d.Name}: phẩm chất {d.Quality}");
                 Assert.IsTrue(names.Add(d.Name), $"{d.Name}: trùng tên món hàng khác");
             }
-            Assert.AreEqual(32, ItemLooks.GOODS_LOOKS.Count, "23 dòng của bảng mục 4, hai món đan ủy thác, ba loại hạt giống, Anh Hùng Thiếp và ba vật phẩm nhiệm vụ");
+            Assert.AreEqual(33, ItemLooks.GOODS_LOOKS.Count, "23 dòng của bảng mục 4, hai món đan ủy thác, ba loại hạt giống, Anh Hùng Thiếp, ba vật phẩm nhiệm vụ và Rương đưa thư");
             // Hai món đan ủy thác: tên, lời dẫn, tranh của agent thiết kế; tên món trùng tên hiển thị nên thẻ không có dòng "Loại"
             var bc = ItemLooks.GOODS_LOOKS[Economy.PILL]; var dbc = ItemLooks.GOODS_LOOKS[Economy.PILL_DAI];
             Assert.IsTrue(bc.Name == "Bạch Câu Hoàn" && bc.Kind == bc.Name && bc.Quality == 2 && !bc.NoGrade, "Bạch Câu Hoàn");
@@ -82,11 +83,11 @@ namespace LacKiem.Tests
             var ids = new List<string>();
             foreach (var kv in ItemLooks.GOODS_LOOKS) ids.Add(kv.Value.Art);
             foreach (var m in ItemLooks.MAT_TICH_LOOKS) ids.Add(m.Art);
-            Assert.AreEqual(37, ids.Count, "28 tranh của đợt đầu, hai món đan ủy thác, ba loại hạt giống, Anh Hùng Thiếp và ba vật phẩm nhiệm vụ");
+            Assert.AreEqual(38, ids.Count, "28 tranh của đợt đầu, hai món đan ủy thác, ba loại hạt giống, Anh Hùng Thiếp, ba vật phẩm nhiệm vụ và Rương đưa thư");
             foreach (var id in ids)
             {
-                // Vật phẩm nhiệm vụ (Bánh Ngô, Linh Phù Chỉ, Chu Sa) chờ agent thiết kế vẽ tranh (docs/thiet-ke/nhiem-vu-jx2.md mục Chưa chốt)
-                if (System.Array.IndexOf(Shops.NGU_CAC_QUEST, id) >= 0) continue;
+                // Vật phẩm nhiệm vụ (Bánh Ngô, Linh Phù Chỉ, Chu Sa) và Rương Đưa Thư dùng icon gốc JX2 (atlas Jx2Data/goods-icons.png, ngoài git)
+                if (Jx2Goods.Is(id)) continue;
                 Assert.IsTrue(File.Exists(Path.Combine(dir, id + ".png")), $"thiếu {id}.png");
                 Assert.IsTrue(File.Exists(Path.Combine(dir, id + "_s.png")), $"thiếu {id}_s.png");
             }
@@ -261,7 +262,7 @@ namespace LacKiem.Tests
             Assert.AreEqual("Công dụng sẽ mở ở bản sau.", Shops.UseLine("bua_x2_kn", false));
             Assert.IsTrue(Shops.Usable(Economy.PILL) && Shops.Usable(Economy.PILL_DAI) && !Shops.Usable("loi_luan_hoi") && Shops.Usable("tu_chan_yeu_quyet") && Shops.Usable("dai_nhan_sam") && !Shops.Usable("nu_oa_tinh_thach"));
             // Danh sách món cho Túi đồ: món đang bán trừ ngựa, rồi món của hai quầy cũ (người đã mua vẫn thấy); không lặp, đan ủy thác đứng đầu
-            Assert.AreEqual(30, Shops.HELD.Length, "21 món của tài liệu thiết kế, hai món đan, ba loại hạt giống, Anh Hùng Thiếp và ba vật phẩm nhiệm vụ");
+            Assert.AreEqual(31, Shops.HELD.Length, "21 món của tài liệu thiết kế, hai món đan, ba loại hạt giống, Anh Hùng Thiếp, ba vật phẩm nhiệm vụ và Rương đưa thư");
             Assert.AreEqual("Đổi yếu quyết ở Hành Cước Thương Nhân (Biện Kinh, Tương Dương, Thành Đô, từ 18 giờ): 2 tấm và 2 vàng một cuốn.", Shops.UseLine("lenh_bai_vodang", false));
             Assert.AreEqual(Economy.PILL, Shops.HELD[0]);
             Assert.AreEqual(Shops.HELD.Length, new HashSet<string>(Shops.HELD).Count);

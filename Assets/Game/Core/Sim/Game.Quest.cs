@@ -67,6 +67,7 @@ namespace LacKiem.Sim
         public bool TalkWaiting(string npc)
         {
             foreach (var id in C.Quests.Keys()) { var s = Qstep(id); if ((s?.Kind == "talk" || s?.Kind == "give") && s.Npc == npc) return true; }
+            if (DuaThuTo() == npc) return true;
             return SectTalkWaiting(npc);
         }
         /// <summary>Nhiệm vụ đang làm theo thứ tự hiển thị: chính tuyến, cốt truyện, thế giới, rồi dòng khác; cùng dòng thì theo thứ tự nhận</summary>
@@ -122,7 +123,7 @@ namespace LacKiem.Sim
         /** Gặp NPC cho các bước "gặp người" đang chờ NPC đó (và thư của việc sư môn); trả về lời NPC nói, rỗng khi không có gì */
         public string Talk(string npc)
         {
-            if (!NearNpc(npc)) return ""; string say = "";
+            if (!NearNpc(npc)) return ""; string say = DuaThuGive(npc);
             foreach (var id in C.Quests.Keys())
             {
                 var s = Qstep(id); if (s == null || s.Npc != npc) continue;
@@ -148,9 +149,12 @@ namespace LacKiem.Sim
         {
             var c = C; string role = NpcById(npc)?.Role;
             foreach (var id in c.Quests.Keys()) { var s = Qstep(id); if ((Quests.ToOf(Quests.QUEST[id]) == npc && QuestReady(id)) || ((s?.Kind == "talk" || s?.Kind == "give") && s.Npc == npc) || (s?.Kind == "sect" && role == "sect")) return "?"; }
+            // Đưa thư hằng ngày: người nhận thư hiện '?', Dã Tẩu còn thư để nhờ hiện '!'
+            if (DuaThuTo() == npc) return "?";
             // Việc sư môn: người nhận thư và sứ giả chờ trả việc hiện '?', sứ giả còn việc để giao hiện '!'
             string sm = SectMark(NpcById(npc)); if (sm == "?") return sm;
             foreach (var q in Quests.ByGiver(npc)) if (CanAccept(q.Id)) return "!";
+            if (DuaThu.IsGiver(npc) && DuaThuAvail()) return "!";
             if (sm != "") return sm;
             if (role == "bounty") return c.Bounty.On ? (c.Bounty.N >= c.Bounty.Need ? "?" : "") : c.Lvl >= 5 ? "!" : "";
             return "";

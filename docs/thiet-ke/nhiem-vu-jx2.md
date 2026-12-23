@@ -30,7 +30,7 @@ Chủ dự án giao ngày 23/12/2026: người mới vào game không thấy nhi
 | | k8 Cửu Vĩ Ngân Hồ | 28 | Hạ Hầu Cầm | Hạ thủ lĩnh ở Thất Tinh động 1 |
 | | k9 Cửu Đầu Kim Phụng | 30 | Hạ Hầu Cầm | Hạ thủ lĩnh ở Mộ Tuyết sơn trang; thư gửi Thác Bạt Kỳ mở đoạn Kiếm Môn quan (chưa làm) |
 
-Thưởng để Quests tự đặt theo cấp như chính tuyến cũ (kinh nghiệm 70% một cấp, 90% với việc có bái sư; tiền, tinh thiết, 10 bình thuốc). Sim 40 giờ (23/12/2026): Võ Đang và Nga Mi trả hết 23 việc, xong k9 lúc khoảng 24,7 giờ, không kẹt, không chết. Khoảng trống còn lại theo sim: từ k1 (khoảng 3 giờ, cấp 11) tới k2 (khoảng 11,4 giờ, cấp 17) và từ k6 (11,6 giờ) tới k7 (22 giờ, cấp 25) chỉ có truy nã, sư môn, luyện công.
+Thưởng tính theo cấp của việc (chủ dự án chốt 23/12/2026): kinh nghiệm 70% một cấp; việc hạ thủ lĩnh hay bái sư 90%; việc đưa thư không có bước (b1, b2, k3, k4) 25%; tiền gấp 3 công thức chung (3 × (80 + 60 × cấp) đồng); 1 linh thạch khóa, tinh thiết, 10 bình thuốc hợp cấp, danh vọng chia theo cấp; vài việc tặng vũ khí hay áo phẩm Tốt, Hiếm. Hằng số ở `QuestsJx2.LETTER_XP`, `GOLD_K`. Sim 40 giờ (23/12/2026, sau khi chỉnh thưởng): Võ Đang trả hết 23 việc, xong k9 lúc 23,8 giờ, không kẹt, không chết. Khoảng trống còn lại theo sim: từ k1 (khoảng 3 giờ, cấp 11) tới k2 (khoảng 11,4 giờ, cấp 17) và từ k6 (11,6 giờ) tới k7 (22 giờ, cấp 25) chỉ có truy nã, sư môn, luyện công.
 
 ## 2. Cơ chế
 
@@ -40,15 +40,27 @@ Thưởng để Quests tự đặt theo cấp như chính tuyến cũ (kinh nghi
 - **Vật phẩm làm từ kỹ năng sống** (game chưa có kỹ năng sống): bán ở Ngự Các khóa, 1 linh thạch khóa mỗi món, Ngự Các thường không bán (`Shops.NGU_CAC_QUEST`: Bánh Ngô, Linh Phù Chỉ, Chu Sa). Nhiệm vụ mới đòi món kỹ năng sống thì thêm món vào danh sách đó cùng lúc.
 - NPC ngoài thành của JX2 (Diêu Lập Thành, Chương Vĩ Cương, Tiêu Hàn, Cửu Vĩ Ngân Hồ, Cửu Đầu Kim Phụng) chưa có trong dữ liệu map, nên là thủ lĩnh hiện ra ở bãi (bước `elite`, khuôn là quái thường của bãi; quái boss của map không làm khuôn được). NPC thành của JX2 mà dữ liệu chưa có (Xa Thái Quân, Bách Thúy Bình, Tử Hạc Chân Nhân, Công Tôn Thư) thì việc do Khấu Chuẩn, Hạ Hầu Cầm giao thay.
 
-## 3. Chưa chốt
+## 3. Đưa thư hằng ngày
+
+Chủ dự án chốt ngày 23/12/2026. Dữ liệu ở `Core/Data/DuaThu.cs`, luật ở `Sim/Game.DuaThu.cs`.
+
+- Mở khi đã trả tt7 (Đưa thư của chuỗi Tân thủ). Nhận ở Dã Tẩu (Tuyền Châu, Biện Kinh, Thành Đô), nút "Nhận thư hằng ngày" trong bảng nói chuyện; Dã Tẩu có dấu "!" khi còn thư để nhờ.
+- Mỗi lá thư gửi một người ngẫu nhiên trong 29 NPC có tên ở Tuyền Châu, Biện Kinh, Thành Đô, Dương Châu: nửa số lần cùng thành với Dã Tẩu, nửa số lần ở thành khác. Người nhận có dấu "?", bấm "Kể lại sự việc" là xong. Bảng theo dõi có dòng "Đưa thư · n/10", bấm là Thần hành tới thành của người nhận rồi đi tới. Mỗi lần cầm một lá.
+- Nhiệm vụ ngày: tối đa 10 lần mỗi ngày, đặt lại lúc 00:00 giờ Việt Nam (GMT+7, theo đồng hồ giờ thật `c.Epoch`); lá thư đang cầm lúc qua ngày vẫn đưa được và tính vào ngày mới. Mỗi lần: 2% kinh nghiệm một cấp và 3 lần tiền truy nã cùng cấp (3 × (40 + 26 × cấp) đồng, cấp 20 là 1.680 đồng); trên cấp 60: 1% kinh nghiệm một cấp và 1 linh thạch, không có tiền.
+- Lần thứ 10 tặng Rương Đưa Thư (khóa), dùng ở Túi đồ: 40% 10 linh thạch, 25% 1 Bạch Câu Hoàn, 20% 1 hạt Bồ Đề Bình Dân, 14% 10% kinh nghiệm một cấp, 1% 100 linh thạch. Linh thạch là linh thạch thường; Bạch Câu Hoàn, hạt giống ra bản khóa.
+- Tiến độ ở `c.Mats` (`dua_thu_ngay`, `dua_thu_lan`, `dua_thu_toi`), không đổi hình dạng save. Gieo bằng RNG riêng `letterRng`.
+- Auto và sim chưa làm việc này.
+
+## 4. Chưa chốt
 
 - Lời thoại của mọi việc ở mục 1 là chữ agent code viết theo khung JX2, chờ chủ dự án duyệt.
-- Tranh và lời dẫn của Bánh Ngô, Linh Phù Chỉ, Chu Sa: tên theo JX2, lời dẫn là chữ tạm, chưa có tranh (thẻ món hiện không tranh); chờ agent thiết kế. `ShopTests.DuTepTranh` đang bỏ qua ba món này.
+- Tranh của Bánh Ngô, Linh Phù Chỉ, Chu Sa, Rương Đưa Thư (chủ dự án 23/12/2026: bổ sung ngay): icon gốc JX2 80 × 80 (Bánh Ngô `food_001a0`, Linh Phù Chỉ `tool_010a0`, Chu sa `fulife_001a0`, Rương Đưa Thư lấy icon Bảo rương Thần bí `rich_004a0`) trong atlas `Jx2Data/goods-icons.png`, sinh bằng `python3 -I Tools/Jx2Gen/gen_goods.py`; nằm ngoài git như mọi tranh JX2, nên chỗ dựng web phải chạy script này trước khi build. `GoodsLook.Art` là `jx2goods:<ô>`. Lời dẫn của bốn món vẫn là chữ tạm; agent thiết kế vẽ tranh riêng thì thay `Art` bằng id tranh trong `Art/Items/Pack`.
+- Đưa thư hằng ngày trên cấp 60: chủ dự án ghi "1% cấp và 1 Linh Thạch", agent code hiểu là linh thạch thay cho tiền; lời của người nhận thư là chữ tạm.
 - Lệch JX2 ở nhánh 1B: JX2 bắt đưa thư khẩn trong 15 phút tới ba người (Hạ Hầu Cầm, Công Tôn Thư, Gia Cát Kỳ), ở đây chỉ tới Hạ Hầu Cầm, không tính giờ; bước Mịch Tung Kim Giáp dò tọa độ thành thủ lĩnh hiện ở bãi.
 - Lệch JX2: tt1 của JX2 thưởng 10 kinh nghiệm mỗi NPC, đồ cấp 1, 20 bình, 2 Giám Định Phù, ở đây dùng thưởng chung; Dã Tẩu của JX2 có ở cả Biện Kinh, Thành Đô nhưng chuỗi Tân thủ chỉ đặt ở Tuyền Châu; tt7 của JX2 bắt tự làm Bánh Ngô bằng kỹ năng sống; v5 của JX2 phải đưa Chung phu nhân về trong 90 giây.
 - Khoảng trống cấp theo sim ở mục 1; sau k9 (cấp 30) chưa có việc.
 
-## 4. Làm tiếp
+## 5. Làm tiếp
 
 1. Đoạn Kiếm Môn quan của nhánh 1B (Thác Bạt Kỳ, Tống binh, Tây Hạ Thủ Lĩnh, Nhất Phẩm Đường), cấp 30 tới 40.
 2. Nhánh 1A Phạm Trọng Yêm (Thành Đô): cần NPC Phạm Trọng Yêm, chưa có trong dữ liệu thành.

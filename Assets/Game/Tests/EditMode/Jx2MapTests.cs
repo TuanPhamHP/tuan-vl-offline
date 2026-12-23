@@ -182,6 +182,68 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void ThuongNhiemVuJx2()
+        {
+            // Chủ dự án chốt 23/12/2026: thư 25% một cấp, việc hạ thủ lĩnh 90%, việc khác 70%; tiền gấp 3 công thức chung
+            foreach (var q0 in QuestsJx2.QUESTS)
+            {
+                var q = Quests.QUEST[q0.Id]; bool letter = q.Steps.Count == 0 && q.To != null, boss = q.Steps.Exists(s => s.Kind == "elite" || s.Kind == "sect");
+                double k = letter ? 0.25 : boss ? 0.9 : 0.7;
+                Assert.That(q.Xp, Is.EqualTo(Js.Round(World.XpNeed(q.Lvl) * k)), q.Id + ": kinh nghiệm");
+                Assert.That(q.Gold, Is.EqualTo(Js.Round((80 + q.Lvl * 60) * 3)), q.Id + ": tiền");
+            }
+            Assert.That(Quests.QUEST["b1"].Xp, Is.LessThan(Quests.QUEST["v1"].Xp), "thư ít hơn việc thường cùng cấp");
+        }
+
+        [Test]
+        public void DuaThuHangNgay()
+        {
+            var c = Chars.NewChar("Thử", new NewLook { Species = "cao" }, LacKiem.Bot.BotConfig.DefaultBot(), Economy.SIM_EPOCH);
+            var g = new Game(c, 3); c.Lvl = 20; g.Refresh();
+            void At(string npc) { var n = World.Npc(npc); if (g.Map.Def.Id != n.Map) g.Enter(n.Map); g.Player.X = n.X; g.Player.Y = n.Y + 1; }
+            const string da = "jx100_00";
+            At(da);
+            Assert.That(g.DuaThuWhy(da), Does.Contain("Đưa thư"), "chưa xong việc Đưa thư của chuỗi Tân thủ thì chưa nhận");
+            c.Qdone.Add(DuaThu.AFTER);
+            Assert.That(g.DuaThuAvail()); Assert.That(g.DuaThuWhy(da), Is.Null);
+            double money0 = c.Money;
+            for (int i = 1; i <= DuaThu.PER_DAY; i++)
+            {
+                At(da); Assert.That(g.DuaThuTake(da), "lần " + i);
+                var to = g.DuaThuTo(); Assert.That(to, Is.Not.Null); Assert.That(DuaThu.TO, Does.Contain(to));
+                Assert.That(g.DuaThuWhy(da), Does.Contain("Đang cầm thư"), "cầm thư thì chưa nhận tiếp");
+                At(to); Assert.That(g.TalkWaiting(to)); Assert.That(g.NpcMark(to), Is.EqualTo("?"));
+                double xp0 = c.Xp, lv0 = c.Lvl; Assert.That(g.Talk(to), Is.Not.Empty);
+                Assert.That(g.DuaThuTo(), Is.Null); Assert.That(g.DuaThuDone(), Is.EqualTo(i));
+                if (c.Lvl == lv0) Assert.That(c.Xp - xp0, Is.EqualTo(Js.Round(World.XpNeed(lv0) * DuaThu.XP_K)).Within(1), "2% một cấp");
+            }
+            Assert.That(c.Money - money0, Is.GreaterThanOrEqualTo(DuaThu.PER_DAY * Js.Round(DuaThu.Money(20))), "mỗi lần 3 lần tiền truy nã");
+            Assert.That(g.GoodsHave(DuaThu.CHEST, true), Is.EqualTo(1), "lần thứ 10 được Rương đưa thư");
+            At(da); Assert.That(g.DuaThuWhy(da), Does.Contain("đủ"), "mỗi ngày 10 lần");
+            // Nhiệm vụ ngày: đặt lại lúc 00:00 giờ Việt Nam (GMT+7). 23:59:59 vẫn là hôm nay, 00:00:01 là ngày mới
+            double midnight = (Economy.DayOf(c.Epoch) + 1) * 86400e3 - Economy.TZ_OFFSET_H * 3600e3;
+            c.Epoch = midnight - 1000; Assert.That(g.DuaThuDone(), Is.EqualTo(DuaThu.PER_DAY), "23:59:59 vẫn tính hôm nay");
+            c.Epoch = midnight + 1000; Assert.That(g.DuaThuDone(), Is.EqualTo(0), "00:00 đặt lại"); Assert.That(g.DuaThuWhy(da), Is.Null);
+            // Trên cấp 60: 1% một cấp và 1 linh thạch thay tiền
+            c.Lvl = 70; g.Refresh(); Assert.That(g.DuaThuTake(da)); var t2 = g.DuaThuTo(); At(t2);
+            double m1 = c.Money, s1 = c.LsT, x1 = c.Xp; g.Talk(t2);
+            Assert.That(c.Money, Is.EqualTo(m1)); Assert.That(c.LsT, Is.EqualTo(s1 + 1));
+            Assert.That(c.Xp - x1, Is.EqualTo(Js.Round(World.XpNeed(70) * DuaThu.XP_K_HIGH)).Within(1));
+            // Mở rương: đúng năm loại thưởng, tỉ lệ gần bảng đã chốt
+            string ck = Shops.MatKey(DuaThu.CHEST, true); c.Mats[ck] = 2000; int lst10 = 0, lst100 = 0, pill = 0, seed = 0, xp = 0;
+            for (int i = 0; i < 2000; i++)
+            {
+                double s0 = c.LsT, p0 = g.GoodsHave(Economy.PILL, true), d0 = g.GoodsHave("hat_bo_de_binh_dan", true), e0 = c.Xp, l0 = c.Lvl;
+                Assert.That(g.UseGoods(DuaThu.CHEST));
+                if (c.LsT - s0 == 10) lst10++; else if (c.LsT - s0 == 100) lst100++; else if (g.GoodsHave(Economy.PILL, true) > p0) pill++;
+                else if (g.GoodsHave("hat_bo_de_binh_dan", true) > d0) seed++; else if (c.Xp != e0 || c.Lvl != l0) xp++;
+            }
+            Assert.That(lst10 + lst100 + pill + seed + xp, Is.EqualTo(2000));
+            Assert.That(lst10, Is.InRange(700, 900)); Assert.That(pill, Is.InRange(400, 600)); Assert.That(seed, Is.InRange(300, 500));
+            Assert.That(xp, Is.InRange(200, 370)); Assert.That(lst100, Is.InRange(5, 40));
+        }
+
+        [Test]
         public void XuatPhatVaSaveCu()
         {
             var c = Chars.NewChar("Thử", new NewLook { Species = "cao" }, LacKiem.Bot.BotConfig.DefaultBot(), Economy.SIM_EPOCH);

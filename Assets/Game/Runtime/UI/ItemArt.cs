@@ -116,6 +116,11 @@ namespace LacKiem.Runtime.UI
                 yield return req.SendWebRequest();
                 if (req.result == UnityWebRequest.Result.Success) mtIcons.Set(req.downloadHandler.data);
             }
+            using (var req = UnityWebRequest.Get(bas + Jx2Goods.ICONS + v))
+            {
+                yield return req.SendWebRequest();
+                if (req.result == UnityWebRequest.Result.Success) goodsIcons.Set(req.downloadHandler.data);
+            }
         }
 
         /// <summary>Editor, bản máy tính: đọc bảng mẫu và atlas trong &lt;dự án&gt;/Jx2Data ngay (không chờ)</summary>
@@ -129,6 +134,8 @@ namespace LacKiem.Runtime.UI
             string mi = System.IO.Path.Combine(dir, Jx2Books.SRC_ICONS), mb = System.IO.Path.Combine(dir, Jx2Books.SRC_BIG);
             if (!mtIcons.Ready && System.IO.File.Exists(mi)) mtIcons.Set(System.IO.File.ReadAllBytes(mi));
             if (!mtBig.Ready && System.IO.File.Exists(mb)) mtBig.Set(System.IO.File.ReadAllBytes(mb));
+            string gi = System.IO.Path.Combine(dir, Jx2Goods.SRC_ICONS);
+            if (!goodsIcons.Ready && System.IO.File.Exists(gi)) goodsIcons.Set(System.IO.File.ReadAllBytes(gi));
             Debug.Log($"[LacKiem] Đồ JX2: {Jx2Items.ALL.Count} mẫu, atlas icon {(atlas != null ? atlas.width + "x" + atlas.height : "thiếu")}");
         }
 
@@ -177,6 +184,7 @@ namespace LacKiem.Runtime.UI
             }
         }
         static readonly Sheet mtIcons = new Sheet(Jx2Books.ICON, Jx2Books.ICON_COLS, "jx2-mt-icons"), mtBig = new Sheet(Jx2Books.BIG_PX, Jx2Books.BIG_COLS, "jx2-mt-big");
+        static readonly Sheet goodsIcons = new Sheet(Jx2Goods.ICON, Jx2Goods.COLS, "jx2-goods-icons");
         static bool bigAsked;
 
         /// <summary>Icon nhỏ 36×36 của một cuốn mật tịch</summary>
@@ -218,6 +226,8 @@ namespace LacKiem.Runtime.UI
             // Yếu quyết, mật tịch JX2: icon trong atlas Mật Tịch
             if (d != null && d.Art != null && d.Art.StartsWith("jx2jue:")) return JueIcon(Jx2Books.Jue(int.Parse(d.Art.Substring(7))));
             if (d != null && d.Art != null && d.Art.StartsWith("jx2book:")) return small ? BookIcon(Jx2Books.Book(int.Parse(d.Art.Substring(8)))) : BookBig(Jx2Books.Book(int.Parse(d.Art.Substring(8))));
+            // Icon gốc JX2 của món chưa có tranh vẽ riêng (vật phẩm nhiệm vụ, Rương Đưa Thư; Tools/Jx2Gen/gen_goods.py)
+            if (d != null && Jx2Goods.Is(d.Art)) return goodsIcons.Get(Jx2Goods.Cell(d.Art));
             return d != null ? Get(d.Art, small) : null;
         }
 

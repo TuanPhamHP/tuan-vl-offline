@@ -18,6 +18,8 @@ namespace LacKiem.Data
         /// <summary>Việc đầu của chuỗi Tân thủ: nhân vật mới nhận luôn lúc vào game (Game.StartNewbie)</summary>
         public const string FIRST = "tt1";
         public const string ARC = "Tân thủ Tuyền Châu", ARC1 = "Ba bức thư của Triệu Diên Niên";
+        /// <summary>Thưởng (chủ dự án chốt 23/12/2026): việc đưa thư được LETTER_XP kinh nghiệm một cấp, tiền mọi việc gấp GOLD_K công thức chung</summary>
+        public const double LETTER_XP = 0.25, GOLD_K = 3;
         /// <summary>Triệu Diên Niên (Biện Kinh), Vương Nghiệp Vĩ, Hạ Kiệt, Chu Bân Cử, Chung Phóng (Tuyền Châu), Khấu Chuẩn (Biện Kinh)</summary>
         const string TRIEU = "jx200_27", VUONG = "jx100_33", HA_KIET = "jx100_37", CHU_BAN = "jx100_41", CHUNG = "jx100_38", KHAU = "jx200_36";
         /// <summary>Hạ Hầu Cầm ở Dương Châu: người của Trường Ca Môn</summary>

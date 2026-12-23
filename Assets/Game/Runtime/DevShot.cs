@@ -29,6 +29,8 @@ namespace LacKiem.Runtime
         string hudChat;
         /// <summary>-lk-gh8 cùng -lk-tour: dựng sẵn cảnh giang hồ vòng 8 trước khi chụp (Gh8Seed)</summary>
         bool hudGh8;
+        /// <summary>-lk-goods id,id cùng -lk-tour: mỗi món hàng một cái vào túi trước khi chụp</summary>
+        string hudGoods;
         bool hudDrops; string hudKit;
         /// <summary>-lk-party: lập đội bot bằng chat trước khi chụp HUD</summary>
         bool hudParty;
@@ -74,7 +76,7 @@ namespace LacKiem.Runtime
             string fx = Arg(a, "-lk-fx"), hudShot = Arg(a, "-lk-hud");
             if (shot != null || fx != null || hudShot != null)
             {
-                var d = app.gameObject.AddComponent<DevShot>(); d.path = shot; d.auto = auto; d.map = map; d.secs = secs; d.hudOut = hudShot; d.hudPanel = Arg(a, "-lk-panel"); d.hudAim = Array.IndexOf(a, "-lk-aim") >= 0; d.hudBuffs = Array.IndexOf(a, "-lk-buffs") >= 0; d.hudTour = Arg(a, "-lk-tour"); d.hudChat = Arg(a, "-lk-chat"); d.hudGh8 = Array.IndexOf(a, "-lk-gh8") >= 0; d.hudGoto = Arg(a, "-lk-goto"); d.hudParty = Array.IndexOf(a, "-lk-party") >= 0; d.hudTk = Array.IndexOf(a, "-lk-tangkiem") >= 0; if (int.TryParse(Arg(a, "-lk-tkstage"), out var tks)) d.hudTkStage = tks; if (int.TryParse(Arg(a, "-lk-zoom"), out var zi)) d.hudZoom = zi;
+                var d = app.gameObject.AddComponent<DevShot>(); d.path = shot; d.auto = auto; d.map = map; d.secs = secs; d.hudOut = hudShot; d.hudPanel = Arg(a, "-lk-panel"); d.hudAim = Array.IndexOf(a, "-lk-aim") >= 0; d.hudBuffs = Array.IndexOf(a, "-lk-buffs") >= 0; d.hudTour = Arg(a, "-lk-tour"); d.hudChat = Arg(a, "-lk-chat"); d.hudGh8 = Array.IndexOf(a, "-lk-gh8") >= 0; d.hudGoods = Arg(a, "-lk-goods"); d.hudGoto = Arg(a, "-lk-goto"); d.hudParty = Array.IndexOf(a, "-lk-party") >= 0; d.hudTk = Array.IndexOf(a, "-lk-tangkiem") >= 0; if (int.TryParse(Arg(a, "-lk-tkstage"), out var tks)) d.hudTkStage = tks; if (int.TryParse(Arg(a, "-lk-zoom"), out var zi)) d.hudZoom = zi;
                 // -lk-skill <id>: bảng Võ công mở ra chọn sẵn chiêu này (soi chi tiết chiêu, khối tầng)
                 if (Arg(a, "-lk-skill") is string skf) LacKiem.Runtime.UI.SkillsPanel.Focus(skf);
                 var res = Arg(a, "-lk-res")?.Split('x');
@@ -471,6 +473,8 @@ namespace LacKiem.Runtime
                 }
                 // -lk-chat cùng -lk-tour: gõ chat rồi chờ người chơi ảo kịp đáp
                 if (hudChat != null) { g.Chat(hudChat); yield return new WaitForSecondsRealtime(6f); }
+                // -lk-goods a,b cùng -lk-tour: bỏ mỗi món hàng một cái (bản khóa) vào túi để soi tranh trong Túi đồ
+                if (hudGoods != null) foreach (var gid in hudGoods.Split(',')) { var gk = Shops.MatKey(gid, true); g.C.Mats[gk] = g.C.Mats[gk] + 1; }
                 // -lk-gh8 cùng -lk-tour: dựng sẵn cảnh giang hồ vòng 8 (hảo hữu, người gặp gần đây, cây của bot vừa chín cạnh người chơi)
                 if (hudGh8) { Gh8Seed(g); yield return new WaitForSecondsRealtime(1.5f); }
                 // -lk-panel cùng -lk-tour: mở bảng trước khi chụp từng map, chụp xong đóng lại; nhiều bảng (a,b) thì mỗi bảng một ảnh <tệp>_<map>_<bảng>.png

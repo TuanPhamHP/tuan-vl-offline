@@ -209,8 +209,12 @@ namespace LacKiem.Data
                 // Nhiệm vụ của thế giới mở rộng tự đặt thưởng (Xp > 0) thì giữ nguyên
                 if (q.Xp > 0) continue;
                 bool big = q.Steps.Exists(s => s.Kind == "sect" || (s.Kind == "kill" && !string.IsNullOrEmpty(s.Mob) && World.MOBS[s.Mob]?.Boss == true));
-                q.Xp = Js.Round(World.XpNeed(q.Lvl) * (big ? 0.9 : 0.7));
-                q.Gold = Js.Round(80 + q.Lvl * 60);
+                // Nhiệm vụ thế giới JX2 (chủ dự án chốt 23/12/2026): việc đưa thư (không có bước, trả ở người nhận) LETTER_XP một cấp, việc hạ
+                // thủ lĩnh như việc diệt boss, tiền gấp GOLD_K
+                bool jx = QuestsJx2.QUESTS.Contains(q), letter = jx && q.Steps.Count == 0 && !string.IsNullOrEmpty(q.To);
+                if (jx && q.Steps.Exists(s => s.Kind == "elite")) big = true;
+                q.Xp = Js.Round(World.XpNeed(q.Lvl) * (letter ? QuestsJx2.LETTER_XP : big ? 0.9 : 0.7));
+                q.Gold = Js.Round((80 + q.Lvl * 60) * (jx ? QuestsJx2.GOLD_K : 1));
                 q.Iron = Js.Round(4 + q.Lvl * 0.6); q.Pots = 10;
             }
             QUEST = new JsMap<QuestDef>();
