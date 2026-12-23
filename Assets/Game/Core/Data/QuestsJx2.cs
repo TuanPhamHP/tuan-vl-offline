@@ -3,7 +3,9 @@
 // NPC và bãi quái đều có sẵn ở Tuyền Châu (jx100), Tây Tuyền Châu (jx105), Bắc Tuyền Châu (jx108). Việc dẹp quái ở bãi hợp cấp chỉ đường
 // luyện, rồi bước "luyện tới cấp N" như JX2. Tiếp theo là Arc 1 (Ba bức thư của Triệu Diên Niên): Đưa thư cấp 10 mang Bánh Ngô (Ngự Các
 // khóa, 1 linh thạch khóa) tới Biện Kinh, thư cho Vương Nghiệp Vĩ và Khấu Chuẩn, nhánh 1C của Vương Nghiệp Vĩ ở Tuyền Châu (cấp 10–20).
-// JX2 có NPC ngoài thành (Diêu Lập Thành, Chương Vĩ Cương) thì ở đây là thủ lĩnh hiện ra ở bãi; thư cho Phạm Trọng Yêm (Thành Đô) chờ có NPC.
+// Nhánh 1B của Khấu Chuẩn (Biện Kinh → Trường Ca Môn ở Dương Châu, cấp 12–30). JX2 có NPC ngoài thành (Diêu Lập Thành, Chương Vĩ Cương,
+// Tiêu Hàn, Cửu Vĩ Ngân Hồ…) thì ở đây là thủ lĩnh hiện ra ở bãi; NPC thành mà dữ liệu chưa có (Tử Hạc Chân Nhân, Công Tôn Thư) thì Hạ Hầu
+// Cầm giao thay; thư cho Phạm Trọng Yêm (Thành Đô) chờ có NPC.
 using System.Collections.Generic;
 using LacKiem.Core;
 
@@ -18,6 +20,8 @@ namespace LacKiem.Data
         public const string ARC = "Tân thủ Tuyền Châu", ARC1 = "Ba bức thư của Triệu Diên Niên";
         /// <summary>Triệu Diên Niên (Biện Kinh), Vương Nghiệp Vĩ, Hạ Kiệt, Chu Bân Cử, Chung Phóng (Tuyền Châu), Khấu Chuẩn (Biện Kinh)</summary>
         const string TRIEU = "jx200_27", VUONG = "jx100_33", HA_KIET = "jx100_37", CHU_BAN = "jx100_41", CHUNG = "jx100_38", KHAU = "jx200_36";
+        /// <summary>Hạ Hầu Cầm ở Dương Châu: người của Trường Ca Môn</summary>
+        const string HA_HAU = "jx150_22";
 
         static QuestStep Kill(string map, string mob, double need, string say = null) => new QuestStep { Kind = "kill", Map = map, Mob = mob, Need = need, Say = say };
         static QuestStep Talk(string npc, string say) => new QuestStep { Kind = "talk", Npc = npc, Need = 1, Say = say };
@@ -101,7 +105,7 @@ namespace LacKiem.Data
                 "Thư của Triệu đại nhân? Đúng lúc lắm, ta đang rối như tơ vò.", new List<QuestStep>()),
             Thu("b2", "tt7", TRIEU, KHAU, "Thư gửi Khấu Chuẩn", 10,
                 "Khấu Chuẩn đại nhân ở ngay Biện Kinh. Thư này nói về bọn gian tế phương bắc, thiếu hiệp đưa tận tay, đừng để ai thấy.",
-                "Gian tế Liêu cài vào tận kinh thành rồi sao... Thiếu hiệp cứ đi rèn luyện, có việc ta cho người gọi.", new List<QuestStep>()),
+                "Gian tế Liêu cài vào tận kinh thành rồi sao... Ta đang thiếu người tin được, thiếu hiệp giúp ta một tay.", new List<QuestStep>()),
 
             // Nhánh 1C: Vương Nghiệp Vĩ ở Tuyền Châu (vụ trộm ngọc, bắt cóc)
             Thu("v1", "b1", VUONG, null, "Ngọc bị trộm", 10,
@@ -137,6 +141,58 @@ namespace LacKiem.Data
                 "Phu nhân về rồi! Đại ân của thiếu hiệp, Chung gia xin khắc cốt ghi tâm.", new List<QuestStep>
             {
                 Boss("jx105", "jxm_48", "Chương Vĩ Cương", "Chương Vĩ Cương ngã gục. Chung phu nhân được cởi trói, run rẩy theo thiếu hiệp về thành."),
+            }, 2),
+
+            // Nhánh 1B: Khấu Chuẩn ở Biện Kinh (gian tế Liêu, Thiên Âm Giáo) → Trường Ca Môn ở Dương Châu
+            Thu("k1", "b2", KHAU, null, "Bách Thảo Ông mất tích", 12,
+                "Bách Thảo Ông hái thuốc ở Hạnh Hoa thôn đã ba ngày không về, ta e có người Liêu nhúng tay. Thiếu hiệp dọn đường vào rừng, lấy tổ ong vàng làm thuốc dò dấu vết.",
+                "Theo mùi tổ ong thì dấu chân dẫn vào bãi Thiết Giáp. Có kẻ lạ mặt nói giọng phương bắc lảng vảng ở đó.", new List<QuestStep>
+            {
+                Kill("jx202", "jxm_210", 15, "Heo rừng chặn lối mòn đã dẹp xong."),
+                Collect("jx202", "jxm_15", "Tổ ong vàng", 5, 0.4, "Đủ tổ ong, mùi mật dẫn về phía bắc làng."),
+            }),
+            Thu("k2", "k1", KHAU, null, "Người Liêu bí ẩn", 17,
+                "Kẻ lạ mặt tên Tiêu Hàn, người Liêu, giam Bách Thảo Ông ở bãi Thiết Giáp làng Hạnh Hoa. Thiếu hiệp hạ hắn, cứu ông lão về.",
+                "Trong người Tiêu Hàn có mật thư của Thiên Âm Giáo. Bọn Liêu cài người vào tận Trung Nguyên rồi.", new List<QuestStep>
+            {
+                Boss("jx202", "jxm_26", "Tiêu Hàn", "Tiêu Hàn gục xuống. Bách Thảo Ông được cởi trói, trong áo Tiêu Hàn rơi ra một phong mật thư."),
+            }, 1),
+            Thu("k3", "k2", KHAU, TRIEU, "Mật thư Thiên Âm", 17,
+                "Mật thư này phải tới tay Triệu Diên Niên ngay. Thiếu hiệp đi một mình, đừng để ai biết.",
+                "Thiên Âm Giáo muốn khuấy loạn Trung Nguyên. Lão phu phải báo gấp cho người của Trường Ca Môn.", new List<QuestStep>()),
+            Thu("k4", "k3", TRIEU, HA_HAU, "Thư khẩn tới Dương Châu", 17,
+                "Hạ Hầu Cầm ở Dương Châu là người của Trường Ca Môn. Thiếu hiệp mang thư khẩn này tới, sự thái khẩn cấp lắm.",
+                "Triệu đại nhân gửi thư khẩn? Ta biết rồi. Nhưng Trường Ca Môn không giao việc cho người chưa thử qua.", new List<QuestStep>()),
+            Thu("k5", "k4", HA_HAU, null, "Thử thách Trường Ca Môn", 18,
+                "Hồ Ly ở Long Tuyền Thôn hay mê hoặc người qua đường. Thiếu hiệp diệt 20 con, ta sẽ tin thiếu hiệp.",
+                "Gan dạ, ra tay dứt khoát. Từ nay thiếu hiệp là người của Trường Ca Môn, ta giao thư cho các liên lạc khác qua thiếu hiệp.", new List<QuestStep>
+            {
+                Kill("jx106", "jxm_17", 20, "Long Tuyền Thôn yên ắng, không còn tiếng hồ ly kêu đêm."),
+            }, 1),
+            Thu("k6", "k5", HA_HAU, null, "Hổ cốt cho Võ Đang", 21,
+                "Tử Hạc Chân Nhân ở Võ Đang cần hổ cốt luyện thuốc cho đệ tử bị thương vì Thiên Âm Giáo. Hổ ở chân núi Thiếu Lâm nhiều, thiếu hiệp lấy giúp 10 bộ.",
+                "Hổ cốt đã gửi lên Võ Đang. Chân Nhân nhắn lại: Thiên Âm Giáo có người ở Mộ Tuyết sơn trang.", new List<QuestStep>
+            {
+                Collect("jx204", "jxm_28", "Hổ cốt", 10, 0.4, "Đủ 10 bộ hổ cốt."),
+            }),
+            Thu("k7", "k6", HA_HAU, null, "Mộ Tuyết sơn trang", 25,
+                "Mộ Tuyết sơn trang đóng cửa với người lạ, kiếm khách gác cổng mang lệnh bài. Thiếu hiệp đoạt lấy lệnh bài, dọn bọn thương khách canh trong trang.",
+                "Có lệnh bài rồi, đường vào sơn trang đã mở. Gia đinh trong trang khai chủ nhân thường lui tới Thất Tinh động.", new List<QuestStep>
+            {
+                Collect("jx326", "jxm_513", "Lệnh bài Mộ Tuyết", 1, 0.1, "Lấy được lệnh bài của Mộ Tuyết sơn trang."),
+                Kill("jx326", "jxm_514", 15, "Bọn thương khách canh trang đã dọn xong."),
+            }),
+            Thu("k8", "k7", HA_HAU, null, "Cửu Vĩ Ngân Hồ", 28,
+                "Ở Thất Tinh động có ả Cửu Vĩ Ngân Hồ, người của Thiên Âm Giáo, chuyên dụ người vào động. Thiếu hiệp hạ ả, xem ả giấu gì.",
+                "Cửu Vĩ Ngân Hồ chết rồi, nhưng thư của ả gửi cho Cửu Đầu Kim Phụng ở Mộ Tuyết sơn trang.", new List<QuestStep>
+            {
+                Boss("jx324", "jxm_135", "Cửu Vĩ Ngân Hồ", "Cửu Vĩ Ngân Hồ ngã xuống, để lại một phong thư niêm sáp đỏ."),
+            }, 1),
+            Thu("k9", "k8", HA_HAU, null, "Cửu Đầu Kim Phụng", 30,
+                "Cửu Đầu Kim Phụng là kẻ cầm đầu ở Mộ Tuyết sơn trang. Hạ hắn thì mạng lưới của Thiên Âm Giáo ở Giang Nam tan nát.",
+                "Thư trong người Kim Phụng gửi cho Thác Bạt Kỳ ở Kiếm Môn quan, Tây Hạ cũng nhúng tay. Thiếu hiệp nghỉ ngơi, luyện thêm rồi lên đường.", new List<QuestStep>
+            {
+                Boss("jx326", "jxm_514", "Cửu Đầu Kim Phụng", "Cửu Đầu Kim Phụng gục ngã. Trong áo hắn có thư gửi Thác Bạt Kỳ ở Kiếm Môn quan."),
             }, 2),
         };
 

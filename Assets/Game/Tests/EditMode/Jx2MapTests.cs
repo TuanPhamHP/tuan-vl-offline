@@ -171,6 +171,14 @@ namespace LacKiem.Tests
             Assert.That(g.Offers(vuong).Select(q => q.Id).ToArray(), Is.EqualTo(new[] { "v1" }));
             // Nhánh 1C nối liền tới việc cuối, mọi việc làm được ở thế giới JX2
             foreach (var id in new[] { "v1", "v2", "v3", "v4", "v5" }) Assert.That(World.QuestOpen(Quests.QUEST[id]), id);
+            // Nhánh 1B của Khấu Chuẩn: nối liền từ thư b2 tới k9, thư chuyển qua Triệu Diên Niên rồi Hạ Hầu Cầm ở Dương Châu
+            string prev = "b2";
+            foreach (var id in new[] { "k1", "k2", "k3", "k4", "k5", "k6", "k7", "k8", "k9" })
+            {
+                var q = Quests.QUEST[id]; Assert.That(q.After, Is.EqualTo(prev), id); prev = id;
+                Assert.That(World.QuestOpen(q), id); Assert.That(q.Lvl, Is.GreaterThanOrEqualTo(Quests.QUEST[q.After].Lvl), id + ": cấp không lùi");
+            }
+            Assert.That(Quests.ToOf(Quests.QUEST["k4"]), Is.EqualTo("jx150_22"), "thư khẩn tới Hạ Hầu Cầm ở Dương Châu");
         }
 
         [Test]
