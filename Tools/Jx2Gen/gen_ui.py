@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Tranh giao diện JX2 cho Rương chứa đồ, Hành trang và khung chat (chủ dự án 23/12/2026: "Rương đồ và ô đồ làm đúng thiết kế source offline, bao gồm
+Tranh giao diện JX2 cho Rương chứa đồ, Hành trang, khung chat và sạp hàng (chủ dự án 23/12/2026: "Rương đồ và ô đồ làm đúng thiết kế source offline, bao gồm
 hình ảnh cũng như số lượng"). Giải các tệp .spr mà ini giao diện gốc trỏ tới (ui/d869935d rương, update_c/4b7593bb hành trang,
 update_c/0fd2045a mở rộng hành trang) ra PNG trong Assets/Game/Art/Ui/Resources/Ui/Jx2/ (gitignore như mọi tài nguyên JX2), kèm .meta
 sprite một ảnh, không mipmap. Nút có ba khung: <tên>.png thường, <tên>_1.png nhấn, <tên>_2.png rê chuột. Tọa độ đặt tranh lấy từ ini,
@@ -44,6 +44,9 @@ ART = {
     'btn_exbag': (r'\UImage\第三版\t通用\a按钮\b背包图标_a.spr', 'bcbd6d44'),
     'btn_status': (r'\UImage\第三版\t通用\23x26按钮\k槐梧男_a.spr', 'df00aebd'),
     'btn_stall': (r'\UImage\第三版\t通用\23x26按钮\b摆摊图标_a.spr', 'a88f6489'),
+    # Nút chữ của cửa sổ sạp hàng (ui/7bc72b99 người mua, ui/6b461df4 chủ sạp; chủ dự án 23/12/2026): nút 4 chữ 67 × 21, nút 2 chữ 47 × 21
+    'btn_4': (r'\UImage\第三版\t通用\a按钮\4字按钮_a.spr', '4d7a4f42'),
+    'btn_2': (r'\UImage\第三版\t通用\a按钮\2字按钮_a.spr', '6a161379'),
     'btn_item_lock': (r'\UImage\第三版\w物品锁定\装备锁定按钮.spr', '407a9a18'),
     # Khung chat (cửa sổ tin nhắn ui/181bce67, thanh nhập update_c/0c294e41, bảng biểu cảm ui/fb65a16c; chủ dự án 23/12/2026)
     'chat_tab': (r'\UImage\第三版\z主界面\a按钮\p频道分页_a.spr', 'bd14e7de'),

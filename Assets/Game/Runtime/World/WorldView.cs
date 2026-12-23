@@ -875,6 +875,14 @@ namespace LacKiem.Runtime
             return best;
         }
 
+        /// <summary>Bot giang hồ hiện thân dưới con trỏ (chủ sạp: chạm là mở sạp); null nếu không có</summary>
+        public Actor PickPc(Game g, Vector2 screen)
+        {
+            var w = ScreenToWorld(screen); Actor best = null; float bd = 1e9f;
+            foreach (var a in g.Pcs) if (a.Hp > 0 && Hit(w, a.X, a.Y, SizeOf(a), out var d) && d < bd) { bd = d; best = a; }
+            return best;
+        }
+
         public NpcDef PickNpc(Game g, Vector2 screen)
         {
             var w = ScreenToWorld(screen);

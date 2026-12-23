@@ -99,10 +99,14 @@ namespace LacKiem.Sim
         Char PcChar(GhDef d, double lv, List<SkillDef> kit)
         {
             var c = Chars.NewChar(d.Name, new NewLook { Gender = d.Female ? "nu" : "nam" }, BotConfig.DefaultBot(), C.Epoch);
-            c.Sect = d.Sect; c.Branch = d.Branch; c.Lvl = lv;
-            c.Attr = Chars.EmptyAttr(); c.Attr[Skills.MainOf(d.Sect, d.Branch)] = Chars.TotalPotential(lv, 0);
+            // Dưới cấp bái sư thì như người chơi thật: còn là Tân Thủ, đánh bằng chiêu Tân Thủ (chiêu phái JX2 mở từ cấp 10; trước đây bot cấp
+            // thấp không có chiêu nào nên chỉ đứng nhìn, chủ dự án báo 23/12/2026)
+            bool newbie = lv < Skills.SECT_JOIN_LVL;
+            string sect = newbie ? "tanthu" : d.Sect, branch = newbie ? "" : d.Branch;
+            c.Sect = sect; c.Branch = branch; c.Lvl = lv;
+            c.Attr = Chars.EmptyAttr(); c.Attr[Skills.MainOf(sect, branch)] = Chars.TotalPotential(lv, 0);
             var sk = new JsMap<double>();
-            foreach (var s in Skills.Of(d.Sect, d.Branch))
+            foreach (var s in Skills.Of(sect, branch))
             {
                 if (s.Unlock > lv) continue; double sl = FoeSkillLv(s, lv); sk[s.Id] = sl;
                 if (kit == null || s.Kind == "passive" || s.Kind == "summon" || s.Kind == "heal" || s.Gather || s.Toggle || s.Trap || s.Wall.HasValue || s.Rush) continue;
@@ -115,8 +119,8 @@ namespace LacKiem.Sim
             var wts = Chars.WeaponTypesOf(c); string gender = d.Female ? "nu" : "nam";
             foreach (var sl in Items.SLOTS)
             {
-                var it = Items.MakeItem(rng, c.NextId++, d.Sect, lv, GiangHo.PC_GEAR_Q, sl, null, sl == "weapon" && wts.Count > 0 ? wts[0] : null);
-                Items.ApplyJx2(it, gender, d.Branch, true); c.Equip[sl] = it;
+                var it = Items.MakeItem(rng, c.NextId++, sect, lv, GiangHo.PC_GEAR_Q, sl, null, sl == "weapon" && wts.Count > 0 ? wts[0] : null);
+                Items.ApplyJx2(it, gender, branch, true); c.Equip[sl] = it;
             }
             return c;
         }
@@ -171,7 +175,8 @@ namespace LacKiem.Sim
                     {
                         double an = GhNext() * 6.28, r = best.R + 1 + GhNext() * 3;
                         var q = PathFind.NearestFree(Map, new Pt(best.X + JsMath.Cos(an) * r, best.Y + JsMath.Sin(an) * r));
-                        if (q != null && Dist(q.X, q.Y, p.X, p.Y) >= GiangHo.PC_NEAR * 0.6) return q;
+                        // Phải đi tới được người chơi: map JX2 có nhiều khoảng trống nhỏ bị cây, đá bao kín, đặt vào đó là bot kẹt mãi
+                        if (q != null && Dist(q.X, q.Y, p.X, p.Y) >= GiangHo.PC_NEAR * 0.6 && PathFind.FindPath(Map, q, new Pt(p.X, p.Y)).Count > 0) return q;
                     }
                 }
             }
@@ -283,7 +288,7 @@ namespace LacKiem.Sim
                 s.Quiet = 0;
                 if (s.Think > 0) continue;
                 double dist = Dist(a.X, a.Y, t.X, t.Y);
-                var sk = PcPick(a, s, t, dist); if (sk == null) continue;
+                var sk = PcPick(a, s, t, dist); if (sk == null) { a.Target = 0; PcWander(a, s, dt); continue; }
                 bool nova = sk.Kind == "nova"; bool self = Skills.SelfCast(sk) && !nova;
                 double reach = self ? 1e9 : nova ? sk.Radius * 0.8 : sk.Range + t.R * 0.6;
                 if (!self && (dist > reach || !ClearLine(a.X, a.Y, t.X, t.Y, 0.05))) { Chase(a, t.X, t.Y, Math.Max(1, (nova ? sk.Radius * 0.8 : sk.Range) * 0.85), dt); continue; }

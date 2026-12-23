@@ -588,7 +588,8 @@ namespace LacKiem.Runtime.UI
         }
 
         /// <summary>Ô món hàng trong Túi đồ: tranh 128 trong viền màu phẩm chất, tổng số đang có ở góc dưới phải, ổ khóa ở góc dưới trái khi có viên bị khóa</summary>
-        public static Button GoodsCell(Game g, string id, bool sel, Action click, float size = 64)
+        /// <summary>Ô món hàng: tranh, ổ khóa nếu có bản khóa, số đang có ở góc; count khác null thì hiện số đó (số còn bán trên sạp) và bỏ ổ khóa</summary>
+        public static Button GoodsCell(Game g, string id, bool sel, Action click, float size = 64, double? count = null)
         {
             var look = ItemLooks.Goods(id); int q = look.Quality; string qh = Theme.QHex(q);
             double free = g.GoodsHave(id, false), locked = g.GoodsHave(id, true);
@@ -599,8 +600,8 @@ namespace LacKiem.Runtime.UI
             var tex = GoodsArt(id, true, 3);
             if (tex != null) b.Add(tex);
             else { var l = Lbl(look.Name, 9, qh); l.style.unityTextAlign = TextAnchor.MiddleCenter; Abs(l, 0, 0, 0, 0); b.Add(l); }
-            if (locked >= 1) b.Add(Padlock(Mathf.Max(11, size * 0.3f)));
-            var cnt = Lbl(Fmt.Num(free + locked), size >= 56 ? 12 : 10, Theme.TX1, true); Abs(cnt, null, null, 3, 1); b.Add(cnt);
+            if (locked >= 1 && count == null) b.Add(Padlock(Mathf.Max(11, size * 0.3f)));
+            var cnt = Lbl(Fmt.Num(count ?? free + locked), size >= 56 ? 12 : 10, Theme.TX1, true); Abs(cnt, null, null, 3, 1); b.Add(cnt);
             return b;
         }
 

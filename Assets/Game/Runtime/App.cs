@@ -303,6 +303,7 @@ namespace LacKiem.Runtime
             while (acc >= DT && n < MAX_STEPS) { Step(); acc -= DT; n++; }
             if (n >= MAX_STEPS) acc = Math.Min(acc, DT);
             saveT += real; if (saveT > SAVE_EVERY) { saveT = 0; Save(); }
+            if (stallGoal != null) StallGoalTick();
         }
 
         void LateUpdate()
@@ -600,9 +601,32 @@ namespace LacKiem.Runtime
             return Time.unscaledTime - lastTouch < TOUCH_QUIET;
         }
 
+        /// <summary>Sạp đang đi tới sau khi chạm chủ sạp ở xa: tới gần thì mở bảng Sạp hàng (Update), ra lệnh khác thì thôi</summary>
+        string stallGoal;
+
+        /// <summary>Chạm chủ sạp (JX2: bấm vào người bày bán là mở sạp): đứng gần thì mở bảng Sạp hàng, xa thì đi tới rồi mở</summary>
+        void GoStall(string botId)
+        {
+            var g = G; var a = g.StallActor(botId); if (a == null) return;
+            if (B.On) B.Stop();
+            if (Dist(a, g.Player) <= GiangHo.STALL_R) { OpenStall(botId); return; }
+            if (g.MoveTo(a.X, a.Y)) stallGoal = botId;
+        }
+
+        void OpenStall(string botId) { stallGoal = null; LacKiem.Runtime.UI.StallPanel.BotId = botId; Hud.Panels?.Open("stall"); }
+
+        void StallGoalTick()
+        {
+            var g = G; var a = g.StallActor(stallGoal);
+            if (a == null || !g.StallOpen(stallGoal)) { stallGoal = null; return; }
+            if (Dist(a, g.Player) <= GiangHo.STALL_R) { OpenStall(stallGoal); return; }
+            // Dừng lại mà chưa tới (bị chặn, đổi ý) thì thôi
+            if (g.Player.Path.Count == 0 && g.Player.State != "move") stallGoal = null;
+        }
+
         void Click(Vector2 mp)
         {
-            var g = G;
+            var g = G; stallGoal = null;
             // Chạm hoặc bấm gần đồ rơi: hiện tên món một lúc; cú chạm vẫn đi, đánh như thường
             View.Drops.Tap(g, View.ScreenToWorld(mp));
             var m = View.PickMob(g, mp);
@@ -613,6 +637,9 @@ namespace LacKiem.Runtime
                 if (main != null && Skills.SKILL[main].Qi.HasValue) { UseSkillId(main, m); return; }
                 B.Yield(); g.Attack(m.Id, main, true, main); return;
             }
+            // Bot giang hồ đang bày sạp: chạm là tới sạp, đứng gần thì mở bảng Sạp hàng
+            var pc = View.PickPc(g, mp);
+            if (pc != null && g.PcSign(pc) != null) { GoStall(g.PcDef(pc).Id); return; }
             var n = View.PickNpc(g, mp);
             if (n != null)
             {

@@ -54,6 +54,7 @@ Mỗi vòng ra bản chạy được, chủ dự án bấm Play thử rồi góp
 - Bot online có `S.Map` trùng map người chơi thì hiện thân thành nhân vật thật Kind `pc` (`Game.Pcs`), tối đa `GhViewCap` (App đặt: điện thoại 10, máy tính 24); giữ con đang có trước, rồi theo thứ tự dàn. Đồng bộ mỗi lần tầng thế giới cập nhật (5 giây); bot thoát game, đổi việc, cách người chơi quá 40 ô thì biến. Đổi map, vào lôi đài, phó bản, Thử võ công thì bỏ hết.
 - Khi đổi việc, bot có 30% chọn đúng map luyện công người chơi đang đứng (nếu hợp cấp), 45% chọn đúng thành người chơi đang đứng, để người chơi thấy người qua lại.
 - Xuất hiện cách người chơi 12 tới 24 ô (từ ngoài khung nhìn đi vào). Ở map luyện công: mốc là bãi gần người chơi, ưu tiên bãi hợp cấp; bot yếu hơn quái vẫn có lúc vào rồi chết.
+- Bot dưới cấp 10 là Tân Thủ như người chơi, đánh bằng chiêu Tân Thủ (chiêu phái JX2 mở từ cấp 10; trước 23/12/2026 bot cấp thấp không có chiêu nào nên chỉ đứng nhìn). Chỗ xuất hiện quanh bãi phải đi tới được người chơi, để không rơi vào khoảng trống bị cây đá bao kín; không chọn được chiêu thì đi dạo.
 - Nhân vật dựng như đồng đội tổ đội: tiềm năng dồn vào tiềm năng chính, chiêu theo cấp (bỏ bị động, gọi thú, bẫy, tường, lướt, hồi máu), đồ JX2 hợp giới tính và nhánh của bot, chỉ số qua `Chars.CalcStats`. Phát chiêu bằng `AllyResolve` (đạn, vùng mang Friendly nên chỉ trúng quái).
 - Trong thành: 35% ghé một NPC gần người chơi, 25% đi về phía người chơi (khu đông người), còn lại dạo trong 8 ô quanh mốc; đứng nghỉ 6 tới 26 giây (bot máu buôn bán đứng lâu hơn). Ở bãi: đánh con đang đánh mình, con đang đánh dở, rồi con gần mốc chưa ai đánh; bot hiếu chiến, cay cú có lúc nhảy vào quái người chơi đang đánh.
 - Gục: nằm 8 giây rồi về thành (biến khỏi map), có khi lên kênh Thế giới than.
@@ -66,6 +67,7 @@ Mỗi vòng ra bản chạy được, chủ dự án bấm Play thử rồi góp
 - Bot gắn biểu cảm theo ý câu (`GiangHoTalk.EMO`; mã `^^` của JX2 là "Mồ hôi"), bot hài hước gắn nhiều hơn, bot cay cú có lúc gắn hai lần; gắn sau cùng để kiểu gõ không đổi hoa thường của mã.
 - Bong bóng: bot hiện thân nói (Thế giới, Lân cận, Mật) thì hiện bong bóng trên nhãn tên 3,5 giây cộng 0,06 giây mỗi chữ; câu người chơi gõ cũng hiện bong bóng. Bot hiện thân trong 16 ô quanh người chơi tán gẫu Lân cận khoảng 1,5 câu mỗi phút, bot đứng gần có thể đáp.
 - Cãi nhau: câu cà khịa nhắm vào một bot thì bot đó có thể cãi lại, đổi lượt tối đa 5 lượt, càng về sau càng dễ bỏ, lượt cuối là câu bỏ đi (`ARGUE`, `cai`, `cai_end`).
+- Kênh Mật: khung chat có tab Mật (tin nhắn riêng gửi và nhận); chạm dòng tin Mật là gõ sẵn "@tên " vào ô chat để trả lời (chủ dự án 23/12/2026).
 - Người chơi chat: câu không phải lệnh là chat thường (đồng đội không còn nói "không hiểu lệnh" khi giang hồ bật). Bot được nhắc tên thì đáp; không thì đoán ý câu (chào, chửi, cảm ơn, rủ đội, bán, mua, hỏi; `GhIntent`) cho một hai bot hợp tính cách đáp; chuyện phiếm có 25% có người đáp. `@tên nội dung` là nhắn riêng, bot đáp trên kênh Mật (tone `mat`), có lúc lờ đi; bot offline thì báo.
 - Sự kiện của người chơi: chết thì bot đứng gần có lúc cười trên Lân cận; lên cấp mốc 10 từ cấp 20, hạ trùm, cường hóa từ +12 (thành công hay thất bại) thì có thông báo hệ thống, bot chúc hay cà khịa (`GhReact`).
 
@@ -77,14 +79,14 @@ Mỗi vòng ra bản chạy được, chủ dự án bấm Play thử rồi góp
 - Mua, bán phải đứng trong 3 ô quanh sạp; tiền đi qua ví của bot (bot hết tiền thì không thu mua được). Bot cảm ơn trên kênh Lân cận.
 - Mặc cả: chat có "bớt", "giảm giá", "rẻ hơn", "mặc cả" (nhắc tên hay `@tên`) thì bot đang bày sạp có lúc bớt 5 tới 15% trong 10 phút, bot cay cú hay từ chối.
 - Rao bán: bot đang bày sạp rao đúng món trên sạp với đúng giá, kèm tên chợ; đơn thu mua rao đúng món cần mua.
-- Giao diện: đứng gần sạp thì nút nói chuyện nhanh thành "Sạp <tên>"; bảng Giang hồ có lọc "Sạp hàng" với nút Xem sạp (đứng xa thì bảng Sạp hàng có nút Đi tới sạp). Bảng Sạp hàng (`StallPanel`): đồ (chạm tên xem thẻ so với đồ đang mặc, dấu ▲, báo không mặc được), món hàng, đơn thu mua (Bán 1, Bán hết).
+- Giao diện (làm lại theo JX2 ngày 23/12/2026): bảng hiệu trên đầu chủ sạp theo `ui/bf048072` (dải nền gỗ sẫm viền vàng, chữ vàng 255,255,120, nằm trên tên; bong bóng chat của chủ sạp đẩy lên trên bảng hiệu); chạm vào chủ sạp là mở sạp (đứng xa thì đi tới rồi mở); đứng gần sạp thì nút nói chuyện nhanh thành "Sạp <tên>"; bảng Giang hồ có lọc "Sạp hàng" với nút Xem sạp. Bảng Sạp hàng (`StallPanel`) dựng đúng cửa sổ xem sạp `ui/7bc72b99` (232 × 391, nền chung với rương): tên người bán ở tiêu đề, lưới 5 × 7 ô hàng có icon (dấu tam giác xanh là đồ tốt hơn), lời rao dưới lưới, nút Mua, Đóng, Nhắn tin (gõ sẵn "@tên " để mặc cả); cột bên phải hiện thẻ món đang chọn kèm giá, so với đồ đang mặc, và đơn thu mua (Bán 1, Bán hết).
 
 ## 7. Sạp của người chơi, giao dịch (vòng 5)
 
 - Sạp của người chơi (`Game.GiangHo.Trade.cs`): mở ngay chỗ đang đứng trong thành với bảng hiệu tự đặt (bảng hiệu vàng trên đầu), bày tối đa 12 món trong túi, giá gợi ý 90, 100, 130% giá thị trường (`Game.MarketPrice`: giá thương nhân thu mua × 150 × 1,2, Cực phẩm × 1,8, mỗi cấp cường hóa +8%). Đi khỏi chỗ hơn 1,2 ô, rời thành thì sạp tự dọn; món không còn trong túi thì tự bỏ khỏi sạp. Sạp chỉ có trong phiên, không lưu.
 - Bot ghé mua: mỗi 5 giây mỗi món có 1,5% có người mua khi giá bằng giá thị trường, rẻ hơn thì nhanh hơn (tối đa gấp đôi), đắt hơn thì chậm dần, quá 1,5 lần thì không ai mua; người mua là bot đang ở thành này, đủ tiền, chênh cấp món không quá 12. Tiền từ ví bot, không trần mỗi ngày.
 - Bot hỏi mua: sau 7 phút nghỉ, trung bình 4 phút có một bot hợp cấp, đủ tiền nhắn riêng hỏi mua một món trong túi người chơi với 70 tới 100% giá thị trường (bot buôn bán trả cao hơn); lời mời chờ 90 giây. Bảng Giao dịch tự mở khi ngoài trận và không có bảng nào đang mở, kèm thông báo. Đồng ý, Từ chối, hay đòi thêm 10%, 25% (tối đa 2 lần): đòi không quá giá bot trả thì chốt ngay, đòi cao thì bot nhận với xác suất giảm dần (bot cay cú khó hơn), không nhận thì trả giá giữa hai bên, đòi quá 1,4 lần thì bỏ.
-- Giao diện: nút nhanh dưới ô chat "Bày sạp" (bảng `MyStallPanel`, id "mystall") và "Giao dịch" (bảng `TradePanel`, id "trade").
+- Giao diện: nút nhanh dưới ô chat "Bày sạp" và "Giao dịch" (bảng `TradePanel`, id "trade"). Bảng `MyStallPanel` (id "mystall") dựng đúng cửa sổ bày sạp `ui/6b461df4` kèm cửa sổ Hành trang như Thủ khố: chạm món trong hành trang rồi Định giá (90, 100, 130% giá thị trường) là bày, sạp chưa mở thì mở luôn với lời rao đang gõ; chạm món trên sạp rồi Định giá là thu về; nút Bày bán hoặc Thu sạp, Đã bán.
 
 ## 8. PK (vòng 6)
 

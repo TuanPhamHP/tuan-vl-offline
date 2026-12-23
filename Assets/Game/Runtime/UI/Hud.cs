@@ -838,9 +838,38 @@ namespace LacKiem.Runtime
         /* ---------- Bong bóng chat trên đầu (kênh Lân cận, giang hồ 100 bot) ---------- */
         sealed class Bubble { public VisualElement El; public Label L; public string Last; }
         readonly List<Bubble> bubs = new List<Bubble>(); int bubN;
+        readonly List<Bubble> signs = new List<Bubble>(); int signN;
+        /// <summary>Cao của bảng hiệu sạp (điểm ảnh panel): bong bóng chat của chủ sạp đẩy lên chừng này để không đè bảng hiệu</summary>
+        const float SIGN_H = 24;
+
+        /// <summary>
+        /// Bảng hiệu sạp trên đầu chủ sạp theo JX2 (ui/bf048072: dải quảng cáo ghép trái, giữa, phải, chữ vàng 255,255,120 viền đen): dải nền
+        /// gỗ sẫm viền vàng nằm ngay trên nhãn tên. Ba mảnh tranh gốc (\Spr\第三版\b摆摊\) chưa có trong dữ liệu đã giải nên dựng bằng nền, viền
+        /// </summary>
+        void PutSign(Vector3 head, string text)
+        {
+            if (signN == signs.Count)
+            {
+                var b = new Bubble { El = new VisualElement { pickingMode = PickingMode.Ignore } };
+                Abs(b.El, 0, 0); b.El.style.backgroundColor = C("#2a1408", 0.93f);
+                b.El.style.borderLeftWidth = b.El.style.borderRightWidth = b.El.style.borderTopWidth = b.El.style.borderBottomWidth = 1;
+                b.El.style.borderLeftColor = b.El.style.borderRightColor = b.El.style.borderTopColor = b.El.style.borderBottomColor = C("#d8b25a");
+                b.El.style.borderTopLeftRadius = b.El.style.borderTopRightRadius = b.El.style.borderBottomLeftRadius = b.El.style.borderBottomRightRadius = 3;
+                b.El.style.paddingLeft = b.El.style.paddingRight = 8; b.El.style.paddingTop = b.El.style.paddingBottom = 1;
+                b.L = Lbl("", 12, "#ffff78", true); b.L.style.whiteSpace = WhiteSpace.NoWrap; b.L.style.unityTextAlign = TextAnchor.MiddleCenter;
+                b.L.style.unityTextOutlineColor = Color.black; b.L.style.unityTextOutlineWidth = 0.2f;
+                b.El.Add(b.L); overlay.Add(b.El); signs.Add(b);
+            }
+            var r = signs[signN++]; r.El.style.display = DisplayStyle.Flex;
+            if (r.Last != text) { r.Last = text; r.L.text = text; }
+            Place(r.El, head, 0);
+            // Ngay trên nhãn tên (một dòng chữ cộng thanh máu)
+            r.El.style.translate = new Translate(Length.Percent(-50), Length.Percent(-100));
+            r.El.style.top = r.El.style.top.value.value - 22;
+        }
 
         /// <summary>Bong bóng chữ trên nhãn tên ở điểm thế giới head (chữ có biểu cảm JX2 qua Emo.Rich); dùng lại phần tử, không tạo mỗi khung</summary>
-        void PutBubble(Vector3 head, string text)
+        void PutBubble(Vector3 head, string text, float lift = 0)
         {
             if (bubN == bubs.Count)
             {
@@ -856,7 +885,7 @@ namespace LacKiem.Runtime
             Place(r.El, head, 0);
             // Nằm trên nhãn tên (khoảng một dòng chữ cộng thanh máu)
             r.El.style.translate = new Translate(Length.Percent(-50), Length.Percent(-100));
-            r.El.style.top = r.El.style.top.value.value - 26;
+            r.El.style.top = r.El.style.top.value.value - 26 - lift;
         }
 
         void Overlay(Game g, float dt, float al)
@@ -867,9 +896,9 @@ namespace LacKiem.Runtime
             // Model 3D cao Hero3D.HEIGHT_UP đơn vị đứng; chấm tròn cũ thấp hơn nhiều
             float headZ = app.View != null && app.View.HeroIs3D ? Crowd3D.Head(1f) + (g.Riding ? Hero3D.RIDE_HEAD * Hero3D.HEIGHT_UP * Iso.UP : 0) : 0.9f * WorldView.SizeOf(p) + 0.08f;
             PutTag(Iso.W(pp.x, pp.y, headZ), p.Name, g.PkRed ? NAME_RED : NAME_ME, p.Hp, p.St.HpMax, true);
-            bubN = 0;
-            if (g.MyStallOn) PutTag(Iso.W(pp.x, pp.y, headZ) + new Vector3(0, 0.3f, 0), "[Sạp] " + g.MyStallSign, "#ffd36b", 0, 1, false);
-            if (g.MeBubble is string mb) PutBubble(Iso.W(pp.x, pp.y, headZ), mb);
+            bubN = 0; signN = 0;
+            if (g.MyStallOn) PutSign(Iso.W(pp.x, pp.y, headZ), g.MyStallSign);
+            if (g.MeBubble is string mb) PutBubble(Iso.W(pp.x, pp.y, headZ), mb, g.MyStallOn ? SIGN_H : 0);
             foreach (var a in g.Allies)
             {
                 var ap = WorldView.PosOf(a, al);
@@ -884,10 +913,11 @@ namespace LacKiem.Runtime
                 // Bot Đồ sát hay đang đánh người chơi: tên đỏ, luôn có thanh máu
                 bool red = g.PcHostile(a) || g.PcPkMode(a) == "dosat";
                 PutTag(w, a.Hp > 0 ? a.Name : $"{a.Name} (gục)", red ? NAME_RED : NAME_PC, Math.Max(0, a.Hp), a.St.HpMax, g.PcHostile(a) || a.Hp < a.St.HpMax);
-                if (g.PcSign(a) is string sg) PutTag(w + new Vector3(0, 0.3f, 0), "[Sạp] " + sg, "#ffd36b", 0, 1, false);
-                if (g.PcBubble(a) is string b) PutBubble(w, b);
+                var sg = g.PcSign(a); if (sg != null) PutSign(w, sg);
+                if (g.PcBubble(a) is string b) PutBubble(w, b, sg != null ? SIGN_H : 0);
             }
             for (int i = bubN; i < bubs.Count; i++) if (bubs[i].El.style.display != DisplayStyle.None) bubs[i].El.style.display = DisplayStyle.None;
+            for (int i = signN; i < signs.Count; i++) if (signs[i].El.style.display != DisplayStyle.None) signs[i].El.style.display = DisplayStyle.None;
             foreach (var m in g.Mobs)
             {
                 // Bot giang hồ đang giao chiến nằm tạm trong Mobs: nhãn tên đã vẽ ở vòng bot phía trên

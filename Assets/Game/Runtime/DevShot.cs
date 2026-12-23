@@ -481,6 +481,8 @@ namespace LacKiem.Runtime
                 var shots = hudPanel != null ? hudPanel.Split(',') : new string[] { null };
                 foreach (var pn in shots)
                 {
+                    // Bảng sạp của bot: chọn chủ sạp đầu tiên đang hiện thân, đứng sát sạp để mua được
+                    if (pn == "stall") { var sa = g.Pcs.Find(x => g.PcSign(x) != null); if (sa != null) { LacKiem.Runtime.UI.StallPanel.BotId = g.PcDef(sa).Id; g.Player.X = sa.X + 1.2; g.Player.Y = sa.Y; } }
                     if (pn != null) { app.Hud.Panels?.Toggle(pn); yield return new WaitForSecondsRealtime(1.5f); }
                     var w = Read(rw); var u = Read(ru);
                     if (pn != null) app.Hud.Panels?.Toggle(pn);

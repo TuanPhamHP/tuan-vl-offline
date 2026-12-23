@@ -11,7 +11,9 @@ unity -batchmode -quit -projectPath . -buildTarget WebGL \
   -executeMethod LacKiem.EditorTools.BuildWeb.Build -logFile -
 ```
 
-Kết quả nằm ở `Build/web/` (thư mục `Build/` đã có trong `.gitignore`). Script `Assets/Game/Editor/BuildWeb.cs` đặt cài đặt Player cho WebGL, ghi đè texture WebGL (tối đa 1024, ASTC 6×6), build, sinh `Build/web/_headers`, rồi in cỡ từng tệp trong `Build/web/Build/`. Tệp nào quá 25 MiB thì báo lỗi và lệnh dòng lệnh thoát mã 1.
+Kết quả nằm ở `Build/web/` (thư mục `Build/` đã có trong `.gitignore`).
+
+Khi bản chính đang có tệp chưa commit (hay Unity khác đang mở bản chính), dựng ở bản sao `~/personal/LacKiem-b` bằng `bash Tools/WebBuild/unity-bw.sh 4800 -quit -buildTarget WebGL -executeMethod LacKiem.EditorTools.BuildWeb.Build -logFile <log>` (khoảng 6 phút): script chờ mọi Unity khác thoát, rsync `Assets`, `Packages`, `ProjectSettings` sang bản sao (cả tranh JX2 ngoài git), trả mọi tệp đang sửa về HEAD (`KEEP="đường dẫn"` giữ bản đang sửa, `STAGED=1` lấy bản vùng chờ), rồi chạy Unity trong vùng giới hạn RAM. `Jx2Data` và `Art` ở gốc bản sao là liên kết tới bản chính, `Library` riêng; bản sao không phải repo git. Kết quả ở `LacKiem-b/Build/web`, tải lên bằng `--assets /home/tuanpham/personal/LacKiem-b/Build/web`. Soi bản xem trước bằng `node Tools/WebBuild/drive.mjs <url> <thư mục> <cổng> 1600x900` (Chrome headless, điều khiển qua HTTP: `/shot`, `/click`, `/tap` với `TOUCH=1`, `/eval`, `/quit`; xong thì xóa thư mục hồ sơ vì `/tmp` là tmpfs). Script `Assets/Game/Editor/BuildWeb.cs` đặt cài đặt Player cho WebGL, ghi đè texture WebGL (tối đa 1024, ASTC 6×6), build, sinh `Build/web/_headers`, rồi in cỡ từng tệp trong `Build/web/Build/`. Tệp nào quá 25 MiB thì báo lỗi và lệnh dòng lệnh thoát mã 1.
 
 Lần build đầu lâu vì phải nhập lại texture cho WebGL và bật LTO. Các tệp `.meta` của texture sẽ đổi (thêm ghi đè WebGL), đó là thay đổi cần commit.
 

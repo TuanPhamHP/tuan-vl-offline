@@ -187,7 +187,7 @@ namespace LacKiem.Runtime
 
             // Khung chat dựng theo cửa sổ chat JX2 (ui/181bce67, thanh nhập update_c/0c294e41; chủ dự án 23/12/2026: "HUD chat UX quá kém, học
             // layout bên source offline"): máy tính ở dưới trái, cảm ứng ở giữa đáy (chừa joystick). Tin nhắn nền gần trong suốt, chữ viền đen,
-            // dòng mới ở dưới; cuộn bằng con lăn hay ba nút ngọc bên trái (lên, xuống, về cuối); hàng tab nhỏ dưới tin nhắn (Tổng hợp, Thế giới,
+            // dòng mới ở dưới; cuộn bằng con lăn hay ba nút ngọc bên trái (lên, xuống, về cuối); hàng tab nhỏ dưới tin nhắn (Tổng hợp, Thế giới, Mật,
             // Rao bán của giang hồ 100 bot, Chiến đấu, Hệ thống) kèm nút kéo giãn đổi 1, 6, 10 dòng; thanh nhập ở đáy (HudChat)
             logWrap = El(); Abs(logWrap, null, null, null, M); logWrap.style.width = 460;
             logBox = El(true); logBox.style.flexDirection = FlexDirection.Row; logBox.style.alignItems = Align.FlexEnd;
@@ -202,6 +202,9 @@ namespace LacKiem.Runtime
             for (int i = 0; i < logLbl.Length; i++)
             {
                 logLbl[i] = Outline(Ui.UseBold(Lbl("", 14))); logLbl[i].style.whiteSpace = WhiteSpace.Normal; logLbl[i].style.display = DisplayStyle.None; lines.Add(logLbl[i]);
+                // Chạm dòng tin Mật là trả lời người đó (JX2: bấm tên trong kênh mật để gõ lại)
+                int li = i;
+                logLbl[i].RegisterCallback<PointerDownEvent>(e => { if (Reply(logShown[li])) e.StopPropagation(); });
             }
             logBox.Add(lines);
             logWrap.Add(logBox);
@@ -211,10 +214,11 @@ namespace LacKiem.Runtime
             logLine.RegisterCallback<WheelEvent>(e => { if (e.delta.y < 0) { logRows = 6; LogShow(); } e.StopPropagation(); });
             logLineTxt = Outline(Ui.UseBold(Lbl("", 14, "#fff3d6"))); logLineTxt.style.flexGrow = 1; logLineTxt.style.flexShrink = 1; logLineTxt.style.flexBasis = 0;
             logLineTxt.style.whiteSpace = WhiteSpace.NoWrap; logLineTxt.style.overflow = Overflow.Hidden;
+            logLineTxt.RegisterCallback<PointerDownEvent>(e => { if (logN > 0 && Reply(logs[(logAt - 1 + logs.Length) % logs.Length])) e.StopPropagation(); });
             logLine.Add(logLineTxt); logWrap.Add(logLine);
             // Hàng tab (tranh p频道分页_a: thường, đang chọn, rê chuột) và nút kéo giãn
             var head = logHead = El(); head.style.flexDirection = FlexDirection.Row; head.style.alignItems = Align.Center; head.style.flexWrap = Wrap.Wrap; head.style.marginTop = 2;
-            string[] tabs = { "Tổng hợp", "Thế giới", "Rao bán", "Chiến đấu", "Hệ thống" };
+            string[] tabs = { "Tổng hợp", "Thế giới", "Rao bán", "Mật", "Chiến đấu", "Hệ thống" };
             for (int i = 0; i < tabs.Length; i++)
             {
                 int k = i; var b = El(true); b.style.marginRight = 2; b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center;
@@ -915,20 +919,24 @@ namespace LacKiem.Runtime
         struct LogE { public string T, Tone; public Color Col; }
         readonly LogE[] logs = new LogE[160];
         readonly Label[] logLbl = new Label[10];
+        /// <summary>Tin đang hiện ở từng dòng của khung chat (chạm dòng tin Mật để trả lời)</summary>
+        readonly LogE[] logShown = new LogE[10];
         int logN, logAt;
 
         /// <summary>
-        /// Tab Thế giới: kênh Thế giới (tg), lời của tổ đội và người chơi (chat, chat-me), thông báo hệ thống của giang hồ (ht); Rao bán: rb;
-        /// Chiến đấu: thua trận, boss, đồ hỏng, nhặt đồ; Hệ thống: phần còn lại (cả ht)
+        /// Tab Thế giới: kênh Thế giới (tg), Lân cận (ln), lời của tổ đội và người chơi (chat, chat-me), thông báo hệ thống của giang hồ (ht);
+        /// Rao bán: rb; Mật: tin nhắn riêng gửi và nhận (mat; chủ dự án 23/12/2026 cần kênh Mật để xem); Chiến đấu: thua trận, boss, đồ hỏng,
+        /// nhặt đồ; Hệ thống: phần còn lại (cả ht)
         /// </summary>
         static bool Combat(string tone) => tone == "bad" || tone == "loot";
         static bool Talk(string tone) => tone == "tg" || tone == "rb" || tone == "ln" || tone == "mat" || tone == "chat" || tone == "chat-me";
         bool LogPass(string tone) => logTab switch
         {
             0 => true,
-            1 => tone == "tg" || tone == "ln" || tone == "mat" || tone == "chat" || tone == "chat-me" || tone == "ht",
+            1 => tone == "tg" || tone == "ln" || tone == "chat" || tone == "chat-me" || tone == "ht",
             2 => tone == "rb",
-            3 => Combat(tone),
+            3 => tone == "mat",
+            4 => Combat(tone),
             _ => !Combat(tone) && !Talk(tone),
         };
         /// <summary>Nhãn kênh của một dòng trên thanh một dòng</summary>
@@ -956,10 +964,22 @@ namespace LacKiem.Runtime
             // Mã biểu cảm JX2 thành hình (Emo.Rich), tô màu con số trước khi chèn thẻ để không đụng số trong thẻ
             string body = Emo.Rich((e.T ?? "").Replace("<", "‹"), t => NUM.Replace(t, "<color=#ffd75a>$0</color>"));
             SetText(logLineTxt, $"<color=#7fd8ff>[{Chan(e.Tone)}]</color> {body}");
-            logLineTxt.style.color = e.Col;
+            logLineTxt.style.color = e.Col; logLineTxt.pickingMode = e.Tone == "mat" ? PickingMode.Position : PickingMode.Ignore;
         }
 
         void LogReset() { logN = 0; logAt = 0; LogRender(); LogLatest(); }
+
+        /// <summary>
+        /// Chạm một tin Mật: gõ sẵn "@tên " vào ô chat để trả lời. Tin nhận có dạng "Tên: nội dung", tin gửi "Gửi Tên: nội dung"; tin Mật khác
+        /// (hảo hữu lên mạng) không có tên đứng đầu thì bỏ qua. true là đã xử lý
+        /// </summary>
+        bool Reply(LogE e)
+        {
+            if (e.Tone != "mat" || string.IsNullOrEmpty(e.T)) return false;
+            int k = e.T.IndexOf(": "); if (k <= 0) return false;
+            string name = e.T.Substring(0, k); if (name.StartsWith("Gửi ")) name = name.Substring(4);
+            ChatDraft("@" + name + " "); return true;
+        }
 
         void LogShow()
         {
@@ -991,7 +1011,8 @@ namespace LacKiem.Runtime
                 var e = logs[(logAt - 1 - i + logs.Length * 2) % logs.Length];
                 if (!LogPass(e.Tone)) continue;
                 if (skip > 0) { skip--; continue; }
-                var l = logLbl[k--];
+                // Chỉ dòng tin Mật nhận chạm (để trả lời); dòng khác để chạm xuyên xuống bản đồ như cũ
+                logShown[k] = e; var l = logLbl[k--]; l.pickingMode = e.Tone == "mat" ? PickingMode.Position : PickingMode.Ignore;
                 SetText(l, logTab == 0 && Talk(e.Tone) ? $"<color=#7fd8ff>[{Chan(e.Tone)}]</color> {Emo.Rich((e.T ?? "").Replace("<", "‹"))}" : Emo.Rich(e.T));
                 l.style.color = e.Col; l.style.display = DisplayStyle.Flex;
             }
