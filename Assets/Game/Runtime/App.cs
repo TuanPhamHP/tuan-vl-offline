@@ -28,6 +28,8 @@ namespace LacKiem.Runtime
         public BotT B { get; private set; }
         public WorldView View { get; private set; }
         public Hud Hud { get; private set; }
+        /// <summary>Đồng bộ save giữa các máy (Web/worker/README.md); tắt khi soi tự động</summary>
+        public SaveSync Sync { get; private set; }
         public bool Running { get; private set; }
         public int Slot = 0;
 
@@ -47,6 +49,7 @@ namespace LacKiem.Runtime
             Application.targetFrameRate = Quality.FrameRate;
             if (!EnhancedTouchSupport.enabled) EnhancedTouchSupport.Enable();
             Slot = DevShot.Setup(this, Slot);
+            Sync = gameObject.AddComponent<SaveSync>(); Sync.Init(this, GetComponent<DevShot>() == null && !Application.isBatchMode);
             View = new GameObject("WorldView").AddComponent<WorldView>();
             View.transform.SetParent(transform, false);
             Hud = new GameObject("Hud").AddComponent<Hud>();
@@ -70,8 +73,14 @@ namespace LacKiem.Runtime
             Begin();
         }
 
-        /// <summary>Nạp save ô 0; không có thì mở màn tạo nhân vật (soi tự động bằng DevShot thì tạo ngay Tân Thủ mặc định)</summary>
+        /// <summary>Đã đăng nhập đồng bộ thì so với bản trên server trước (có thể kéo về hoặc hỏi giữ bản nào), rồi mới nạp save</summary>
         void Begin()
+        {
+            if (Sync.Active) StartCoroutine(Sync.BeforeLoad(BeginLocal)); else BeginLocal();
+        }
+
+        /// <summary>Nạp save ô 0; không có thì mở màn tạo nhân vật (soi tự động bằng DevShot thì tạo ngay Tân Thủ mặc định)</summary>
+        void BeginLocal()
         {
             var c = SaveStore.Load(Slot, NowMs());
             if (c != null) { Enter(c, false); return; }
@@ -120,6 +129,16 @@ namespace LacKiem.Runtime
             var p = SaveStore.PathOf(Slot);
             try { if (System.IO.File.Exists(p)) { System.IO.File.Copy(p, p + ".cu", true); System.IO.File.Delete(p); } }
             catch (Exception e) { Debug.LogWarning($"[LacKiem] Không xóa được save {p}: {e.Message}"); Hud.Toast("Không xóa được file lưu cũ."); return; }
+            Sync.MarkFresh();
+            Reload();
+        }
+
+        /// <summary>
+        /// Dựng lại App từ đầu (WorldView, Hud là con của App nên đi theo) và nạp lại save của ô đang chơi. Dùng sau khi tạo nhân vật
+        /// mới, và sau khi đồng bộ kéo bản trên server ghi đè file save (không ghi save trong lúc này: Running tắt trước).
+        /// </summary>
+        public void Reload()
+        {
             Running = false;
             int slot = Slot;
             var go = new GameObject("LacKiem"); DontDestroyOnLoad(go);
@@ -127,9 +146,9 @@ namespace LacKiem.Runtime
             go.AddComponent<App>().Slot = slot;
         }
 
-        void OnApplicationQuit() => Save();
-        void OnApplicationPause(bool paused) { if (paused) Save(); }
-        void OnApplicationFocus(bool focus) { if (!focus) Save(); }
+        void OnApplicationQuit() { Save(); Sync?.PushNow(); }
+        void OnApplicationPause(bool paused) { if (paused) { Save(); Sync?.PushNow(); } }
+        void OnApplicationFocus(bool focus) { if (!focus) { Save(); Sync?.PushNow(); } }
 
         /* ---------- Vòng lặp ---------- */
         void Step()

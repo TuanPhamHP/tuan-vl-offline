@@ -40,10 +40,13 @@ Safari báo lỗi của mã game (framework.js nạp từ `blob:` khi giải né
 
 Game chạy ở Workers static assets, tên Worker `lackiem`, địa chỉ https://lackiem.phamanhtuan290896.workers.dev (wrangler 4.176 đã chuyển `pages project create` sang Workers nên không dùng Pages). Máy đã đăng nhập bằng `npx wrangler login`. Workers đọc `Build/web/_headers` như Pages.
 
+Từ 23/12/2026 Worker còn chạy API đồng bộ save `/api/*` với database D1 `lackiem-save` (`Web/worker/README.md`), cấu hình ở `Web/worker/wrangler.jsonc`. **Lệnh upload phải kèm `-c Web/worker/wrangler.jsonc`**: upload chỉ bằng `--assets` như trước sẽ đẩy lên phiên bản không có Worker và mất API (người chơi không đồng bộ được). Bản dựng ở bản sao LacKiem-b thì truyền `--assets <LacKiem-b>/Build/web`, cấu hình vẫn lấy từ tệp đó.
+
 Đừng đẩy thẳng bằng `wrangler deploy`: ngày 18/12/2026 tệp `.data.unityweb` của một bản vừa tải lên trả 404 rồi 500 sau khoảng 47 giây, đẩy lại hay nén lại thành tên mới cũng không hết, trong khi wasm và framework vẫn chạy, nên chủ dự án không mở được game. Tải lên thành phiên bản chưa nhận lượt truy cập, thử qua link xem trước, rồi mới chuyển:
 
 ```bash
-npx wrangler versions upload --assets Build/web --name lackiem --compatibility-date 2026-12-18
+npx wrangler versions upload -c Web/worker/wrangler.jsonc --assets Build/web
+# phải thấy env.DB (lackiem-save) và env.ASSETS trong danh sách binding; <Preview URL>/api/me trả {"error":"chua_dang_nhap"}
 # in ra Version Preview URL dạng https://<8 ký tự đầu>-lackiem.phamanhtuan290896.workers.dev
 for f in $(ls Build/web/Build/); do curl -s -o /dev/null -m 60 -w "$f %{http_code} %{size_download}\n" -H 'Accept-Encoding: br' "<Preview URL>/Build/$f"; done
 npx wrangler versions deploy <Version ID>@100% --name lackiem --message "<mô tả>" -y

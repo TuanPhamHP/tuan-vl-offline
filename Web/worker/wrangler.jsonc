@@ -1,0 +1,22 @@
+// Worker "lackiem": phục vụ bản dựng web (Build/web) và API đồng bộ save /api/* (Web/worker/README.md).
+// Bản dựng ở bản sao LacKiem-b thì truyền --assets <thư mục Build/web> khi upload.
+{
+  "name": "lackiem",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-18",
+  "assets": {
+    "directory": "../../Build/web",
+    "binding": "ASSETS",
+    // Chỉ /api/* chạy Worker; tệp tĩnh (cả _headers của bản dựng Unity) phục vụ thẳng như trước
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "lackiem-save",
+      "database_id": "e0fb3837-5a68-40c2-b1e8-b45d6a668357",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": { "enabled": true }
+}

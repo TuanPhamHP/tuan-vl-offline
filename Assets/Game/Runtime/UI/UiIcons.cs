@@ -31,7 +31,7 @@ namespace LacKiem.Runtime.UI
             ("luyện kỹ", "luyen_ky"), ("tọa thiền", "luyen_ky"), ("xếp", "xep_chieu"), ("gọi", "goi"), ("kể lại", "ke_lai"), ("đếm lại", "dem_lai"),
             ("tất cả", "tat_ca"), ("chọn hết", "chon_het"), ("chọn", "chon"), ("tạo", "tao_moi"), ("xóa", "dong"), ("=nam", "nam"), ("=nữ", "nu"),
             ("ngẫu nhiên", "ngau_nhien"), ("đóng", "dong"), ("thôi", "dong"), ("xác nhận", "xac_nhan"), ("đồng ý", "xac_nhan"),
-            ("bật", "xac_nhan"), ("tắt", "dung_lai"),
+            ("bật", "xac_nhan"), ("tắt", "dung_lai"), ("đồng bộ", "doi"), ("đăng nhập", "vao"), ("đăng xuất", "thoat"),
             ("bản đồ", "than_hanh"), ("cài đặt", "cai_dat"), ("nhân vật", "nhan_vat"), ("nhiệm vụ", "nhiem_vu"), ("túi đồ", "tui"),
             ("võ công", "theo"), ("ngự các", "mua"), ("phúc lợi", "qua"), ("lôi đài", "loi_dai"), ("=auto", "auto"), ("hiển thị", "hien_thi"),
             ("dữ liệu", "luu"), ("mật tịch", "mang"), ("thiếu lâm", "bai_su"), ("võ đang", "bai_su"), ("nga mi", "bai_su"), ("cái bang", "bai_su"),

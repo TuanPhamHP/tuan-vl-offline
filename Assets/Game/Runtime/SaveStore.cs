@@ -29,13 +29,26 @@ namespace LacKiem.Runtime
             catch (Exception e) { Debug.LogWarning($"[LacKiem] Không đọc được save {p}: {e.Message}"); return null; }
         }
 
-        /// <summary>Ghi file tạm rồi đổi tên, để tắt máy giữa chừng không hỏng save</summary>
-        public static bool Save(int slot, CharT c)
+        /// <summary>Chuỗi JSON nguyên vẹn của ô lưu (đồng bộ đẩy lên server đúng chuỗi này); null nếu chưa có hoặc không đọc được</summary>
+        public static string ReadRaw(int slot)
         {
-            var p = PathOf(slot); var tmp = p + ".tmp";
+            var p = PathOf(slot);
+            try { return File.Exists(p) ? File.ReadAllText(p) : null; }
+            catch (Exception e) { Debug.LogWarning($"[LacKiem] Không đọc được save {p}: {e.Message}"); return null; }
+        }
+
+        /// <summary>Ghi chuỗi JSON kéo từ server vào ô lưu (cùng cách ghi an toàn của Save)</summary>
+        public static bool WriteRaw(int slot, string json) => Write(PathOf(slot), json);
+
+        /// <summary>Ghi file tạm rồi đổi tên, để tắt máy giữa chừng không hỏng save</summary>
+        public static bool Save(int slot, CharT c) => Write(PathOf(slot), SaveFile.Serialize(c));
+
+        static bool Write(string p, string json)
+        {
+            var tmp = p + ".tmp";
             try
             {
-                File.WriteAllText(tmp, SaveFile.Serialize(c));
+                File.WriteAllText(tmp, json);
                 if (!File.Exists(p)) File.Move(tmp, p);
                 else
                 {

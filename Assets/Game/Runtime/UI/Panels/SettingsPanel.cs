@@ -11,7 +11,8 @@ using static LacKiem.Runtime.UI.Ui;
 namespace LacKiem.Runtime.UI
 {
     /// <summary>
-    /// Cài đặt: Auto (các trường của BotCfg, p_auto của bản web), Hiển thị (nấc zoom, phím tắt), Dữ liệu (lưu, tạo nhân vật mới).
+    /// Cài đặt: Auto (các trường của BotCfg, p_auto của bản web), Hiển thị (nấc zoom, phím tắt), Dữ liệu (lưu, tạo nhân vật mới),
+    /// Đồng bộ (đăng nhập tài khoản đồng bộ save giữa các máy, App.Sync).
     /// Cấu hình auto ghi thẳng vào g.C.Bot: đó là dữ liệu của chính bot (ngoại lệ ở quy tắc 2 của claude.unity.md); bot đọc lại mỗi nhịp.
     /// </summary>
     public sealed class SettingsPanel : GamePanel
@@ -22,8 +23,10 @@ namespace LacKiem.Runtime.UI
         public override float Width => 640;
         public override bool RenderOnRev => false;
 
-        static readonly string[] TABS = { "Auto", "Hiển thị", "Dữ liệu" };
+        static readonly string[] TABS = { "Auto", "Hiển thị", "Dữ liệu", "Đồng bộ" };
         int tab; bool armNew;
+        /// <summary>Ô đăng nhập của tab Đồng bộ: giữ chữ đã gõ qua các lần dựng lại bảng; mật khẩu xóa sau mỗi lần thử</summary>
+        string syncName = "", syncPw = "", syncDev, syncMsg; bool syncWait;
         Button botBtn; Label botState; bool botOn;
         readonly List<(Label l, Func<string> f)> stats = new List<(Label, Func<string>)>();
         float statT;
@@ -36,7 +39,7 @@ namespace LacKiem.Runtime.UI
             botBtn = null; botState = null; stats.Clear();
             Body.Add(UiB.Tabs(TABS, tab, i => { tab = i; armNew = false; Host.Refresh(); }));
             var s = Scroll(); Body.Add(s);
-            if (tab == 0) AutoTab(g, s); else if (tab == 1) ViewTab(s); else DataTab(g, s);
+            if (tab == 0) AutoTab(g, s); else if (tab == 1) ViewTab(s); else if (tab == 2) DataTab(g, s); else SyncTab(s);
         }
 
         /* ---------- Auto ---------- */
@@ -243,6 +246,52 @@ namespace LacKiem.Runtime.UI
                 r3.Add(Btn("Thôi", () => { armNew = false; Host.Refresh(); }, "#24201a"));
                 warn.Add(r3); s.Add(warn);
             }
+        }
+
+        /* ---------- Đồng bộ ---------- */
+        void SyncTab(ScrollView s)
+        {
+            var sy = App.Sync;
+            s.Add(Head("Đồng bộ save"));
+            s.Add(UiB.Note("Đăng nhập để chơi cùng một nhân vật trên điện thoại và máy tính. Tài khoản do chủ trò chơi cấp, không có đăng ký. Mọi thứ trong nhân vật (đồ, rương, nhiệm vụ, cấu hình auto…) đi theo; cài đặt hiển thị giữ riêng từng máy. Mở game thì tự lấy bản mới hơn trên server, đang chơi thì 2 phút đẩy lên một lần."));
+            if (sy == null || !sy.On) { s.Add(UiB.Note("Đồng bộ tắt trong lần chạy này (soi tự động).", 13, UiB.Bad)); return; }
+            if (!sy.Active)
+            {
+                syncDev ??= sy.Device ?? SaveSync.DefaultDevice;
+                TextField F(string label, string v, Action<string> set, bool pw = false, int max = 32)
+                {
+                    var f = new TextField(label) { value = v, maxLength = max, isPasswordField = pw };
+                    f.style.fontSize = 14; f.style.marginBottom = 6;
+                    f.labelElement.style.minWidth = 140; f.labelElement.style.color = C("#bfb4a0");
+                    // Theme rỗng: ô gõ không có khung, tô như UiArt.Field
+                    var input = f.Q(className: TextField.inputUssClassName);
+                    if (input != null) { input.style.backgroundColor = C(Theme.BG1); input.style.color = C(Theme.TX1); Border(input, "#c9a24a", 0.6f); Radius(input, 5); input.style.minHeight = 30; input.style.paddingLeft = 8; }
+                    f.RegisterValueChangedCallback(e => set(e.newValue));
+                    s.Add(f); return f;
+                }
+                F("Tên tài khoản", syncName, v => syncName = v);
+                F("Mật khẩu", syncPw, v => syncPw = v, true, 128);
+                F("Tên máy này", syncDev, v => syncDev = v);
+                if (!string.IsNullOrEmpty(syncMsg)) s.Add(UiB.Note(syncMsg, 13, UiB.Bad));
+                else if (sy.Status != "Chưa đăng nhập") s.Add(UiB.Note(sy.Status, 13, UiB.Bad));
+                var r = Row();
+                var login = Btn(syncWait ? "Đang đăng nhập…" : "Đăng nhập", () =>
+                {
+                    if (syncWait) return;
+                    if (syncName.Trim().Length < 2 || syncPw.Length == 0) { syncMsg = "Nhập tên tài khoản và mật khẩu."; Host.Refresh(); return; }
+                    syncWait = true; syncMsg = null; Host.Refresh();
+                    sy.StartLogin(syncName.Trim().ToLowerInvariant(), syncPw, syncDev, m => { syncWait = false; syncMsg = m; syncPw = ""; Host.Refresh(); });
+                }, "#2d3a22", 14);
+                UiIcons.Dress(login, "vao"); r.Add(login); s.Add(r);
+                return;
+            }
+            s.Add(KV("Tài khoản", sy.Account));
+            s.Add(KV("Máy này", sy.Device));
+            Stat(s, "Trạng thái", () => sy.Status);
+            var r2 = Row();
+            var now = Btn("Đồng bộ ngay", () => { App.Save(); sy.PushNow(); UpdateStats(); }, "#2d3a22", 14); UiIcons.Dress(now, "doi"); r2.Add(UiB.On(now, App.G?.Testing == null));
+            var outB = Btn("Đăng xuất", () => { sy.Logout(); syncMsg = null; Host.Refresh(); }, "#4a2a1a", 14); UiIcons.Dress(outB, "thoat"); r2.Add(outB);
+            s.Add(r2);
         }
     }
 }
