@@ -16,8 +16,14 @@ namespace LacKiem.Sim
         static readonly Dictionary<string, MobDef> pkDefs = new Dictionary<string, MobDef>();
 
         PkState Pk => C.Pk ??= new PkState { Mode = "luyen", Foes = new List<string>() };
-        /// <summary>Chế độ PK của người chơi: "luyen", "chien", "dosat"</summary>
-        public string PkMode => Pk.Mode ?? "luyen";
+        /// <summary>
+        /// Bảo hộ Tân Thủ (chủ dự án chốt 23/12/2026): người chơi chưa vào phái không bị bot đánh và không PK được; bot còn là Tân Thủ (dưới cấp
+        /// bái sư) cũng không đi PK. Từ khi vào phái thì PK tự do như đã chốt ở vòng 6
+        /// </summary>
+        public bool PkNewbie => C.Sect == "tanthu";
+        static bool BotNewbie(GhLive g) => g.S.Lvl < Skills.SECT_JOIN_LVL;
+        /// <summary>Chế độ PK của người chơi: "luyen", "chien", "dosat"; Tân Thủ luôn là Luyện công</summary>
+        public string PkMode => PkNewbie ? "luyen" : Pk.Mode ?? "luyen";
         /// <summary>Điểm PK (giảm dần theo giờ chơi); từ 1 điểm tên đỏ</summary>
         public double PkPts => Pk.Pts;
         public bool PkRed => Pk.Pts >= 1;
@@ -31,6 +37,7 @@ namespace LacKiem.Sim
         public void SetPkMode(string mode)
         {
             if (mode != "luyen" && mode != "chien" && mode != "dosat" || mode == PkMode) return;
+            if (PkNewbie) { Log("Tân Thủ được bảo hộ: chưa vào phái thì không PK được và cũng không ai đánh được bạn.", "info"); return; }
             Pk.Mode = mode; Rev++;
             Log(mode == "luyen" ? "Chuyển sang Luyện công: không đánh được người." : mode == "chien" ? "Chuyển sang Chiến đấu: đánh được người đang Chiến đấu, Đồ sát, cừu nhân." : "Chuyển sang Đồ sát: đánh được mọi người, giết người vô tội tăng điểm PK.", "info");
         }
@@ -38,14 +45,14 @@ namespace LacKiem.Sim
         /// <summary>Chế độ PK của bot: hiếu chiến từ PK_DOSAT_WAR là Đồ sát, từ PK_CHIEN_WAR là Chiến đấu, còn lại Luyện công</summary>
         public static string BotPkMode(GhDef d) => d.War >= GiangHo.PK_DOSAT_WAR ? "dosat" : d.War >= GiangHo.PK_CHIEN_WAR ? "chien" : "luyen";
         /// <summary>Chế độ PK của một bot hiện thân; null nếu không phải bot giang hồ</summary>
-        public string PcPkMode(Actor a) => pcs.TryGetValue(a.Id, out var s) ? BotPkMode(s.G.Def) : null;
+        public string PcPkMode(Actor a) => pcs.TryGetValue(a.Id, out var s) ? BotNewbie(s.G) ? "luyen" : BotPkMode(s.G.Def) : null;
         /// <summary>Bot hiện thân đang đánh người chơi</summary>
         public bool PcHostile(Actor a) => pcs.TryGetValue(a.Id, out var s) && s.Hostile;
 
         /// <summary>Người chơi được đánh bot này không (theo map, chế độ hai bên, cừu nhân, bot đang đánh mình)</summary>
         public bool PkCanHit(Actor a)
         {
-            if (!PkField || !pcs.TryGetValue(a.Id, out var s) || a.Hp <= 0) return false;
+            if (!PkField || PkNewbie || !pcs.TryGetValue(a.Id, out var s) || a.Hp <= 0 || BotNewbie(s.G)) return false;
             var m = PkMode; if (m == "luyen") return false; if (m == "dosat") return true;
             return BotPkMode(s.G.Def) != "luyen" || s.Hostile || PkFoes.Contains(s.G.Def.Id);
         }
@@ -58,6 +65,8 @@ namespace LacKiem.Sim
         {
             var a = PcOf(id); if (a == null) return "Người này không còn ở đây.";
             if (!PkField) return "Ở đây không được đánh nhau.";
+            if (PkNewbie) return "Tân Thủ được bảo hộ: vào phái rồi mới PK được.";
+            if (pcs.TryGetValue(a.Id, out var ns) && BotNewbie(ns.G)) return a.Name + " còn là Tân Thủ, được bảo hộ.";
             if (!PkCanHit(a)) return PkMode == "luyen" ? "Đang Luyện công, đổi sang Chiến đấu hoặc Đồ sát mới đánh được người." : "Chế độ Chiến đấu chỉ đánh được người đang Chiến đấu, Đồ sát hoặc cừu nhân.";
             pcs[a.Id].Engaged = true; GhMet(pcs[a.Id].G, "đánh nhau"); PkSync(); Attack(a.Id); return null;
         }
@@ -92,7 +101,7 @@ namespace LacKiem.Sim
         /// </summary>
         bool PkWants(Actor a, PcState s)
         {
-            if (!PkField || Dead || Player.Hp <= 0 || Dist(a.X, a.Y, Player.X, Player.Y) > GiangHo.PK_SEEK) return false;
+            if (!PkField || PkNewbie || BotNewbie(s.G) || Dead || Player.Hp <= 0 || Dist(a.X, a.Y, Player.X, Player.Y) > GiangHo.PK_SEEK) return false;
             var d = s.G.Def;
             return BotPkMode(d) == "dosat" || (s.G.S.Fr <= GiangHo.PK_REVENGE_FR && d.War >= GiangHo.PK_CHIEN_WAR * 0.8);
         }

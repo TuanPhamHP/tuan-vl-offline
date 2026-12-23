@@ -38,7 +38,8 @@ namespace LacKiem.Runtime.UI
             Body.Add(mr);
             foreach (var (id, _, desc) in MODES) if (id == g.PkMode) Body.Add(GearUi.Dim(desc, 13));
             Body.Add(Lbl($"Điểm PK: {Fmt.Num(System.Math.Ceiling(g.PkPts))}" + (g.PkRed ? " (tên đỏ)" : ""), 14, g.PkRed ? "#ff7a66" : "#e8dcc8", true));
-            if (!g.PkField) Body.Add(GearUi.Dim("Ở đây không được đánh nhau (thành, map phụ, phó bản, lôi đài).", 13));
+            if (g.PkNewbie) Body.Add(Lbl("Tân Thủ được bảo hộ: chưa vào phái thì không đánh ai và không ai đánh được bạn.", 13, "#9ff0c4", true));
+            else if (!g.PkField) Body.Add(GearUi.Dim("Ở đây không được đánh nhau (thành, map phụ, phó bản, lôi đài).", 13));
 
             Body.Add(Head("Quanh đây"));
             var near = g.PkTargets();

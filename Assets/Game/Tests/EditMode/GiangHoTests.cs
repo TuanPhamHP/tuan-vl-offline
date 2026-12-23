@@ -360,6 +360,12 @@ namespace LacKiem.Tests
             var g = NewGame(AT21); g.C.Lvl = 40; g.Refresh(); g.Enter(FieldFor(40) ?? FieldFor(30)); g.GhViewCap = 30;
             var a = BringBot(g, "dosat", out var bot);
             Assert.IsTrue(g.PkField);
+            // Bảo hộ Tân Thủ: chưa vào phái thì bot không đánh, không đổi được chế độ PK, không đánh được ai
+            Assert.IsTrue(g.PkNewbie);
+            for (int i = 0; i < 20 * 20; i++) { g.Tick(0.05); g.Events.Clear(); g.Player.X = a.X + 1.5; g.Player.Y = a.Y; Assert.IsFalse(g.PcHostile(a), "Tân Thủ không bị bot đánh"); }
+            g.SetPkMode("dosat"); Assert.AreEqual("luyen", g.PkMode, "Tân Thủ không đổi được chế độ PK");
+            StringAssert.Contains("Tân Thủ", g.PkAttack(a.Id));
+            g.C.Sect = "vodang"; g.C.Branch = "daogia"; g.Refresh(); Assert.IsFalse(g.PkNewbie);
             double hp0 = g.Player.Hp; bool hostile = false;
             for (int i = 0; i < 20 * 60 && !g.Dead; i++)
             {
@@ -375,6 +381,17 @@ namespace LacKiem.Tests
             // Người chơi bị bot giết thì bot vào danh sách cừu nhân
             for (int i = 0; i < 20 * 300 && !g.Dead; i++) { g.Tick(0.05); g.Events.Clear(); if (Math.Abs(g.Player.X - a.X) + Math.Abs(g.Player.Y - a.Y) > 6 && a.Hp > 0) { g.Player.X = a.X + 1.5; g.Player.Y = a.Y; } }
             if (g.Dead) Assert.Contains(bot.Def.Id, g.PkFoes, "kẻ giết vào danh sách cừu nhân");
+        }
+
+        [Test]
+        public void BotTanThuKhongPk()
+        {
+            // Bot còn là Tân Thủ (dưới cấp 10) không đi PK, không hiện tên đỏ, người chơi Đồ sát cũng không đánh được
+            var g = NewGame(AT21); g.C.Lvl = 40; g.C.Sect = "vodang"; g.C.Branch = "daogia"; g.Refresh(); g.Enter(FieldFor(40) ?? FieldFor(30)); g.GhViewCap = 30;
+            var a = BringBot(g, "dosat", out var bot); bot.S.Lvl = 5;
+            Assert.AreEqual("luyen", g.PcPkMode(a));
+            for (int i = 0; i < 20 * 20; i++) { g.Tick(0.05); g.Events.Clear(); g.Player.X = a.X + 1.5; g.Player.Y = a.Y; Assert.IsFalse(g.PcHostile(a), "bot Tân Thủ không đánh người"); }
+            g.SetPkMode("dosat"); StringAssert.Contains("Tân Thủ", g.PkAttack(a.Id));
         }
 
         [Test]
