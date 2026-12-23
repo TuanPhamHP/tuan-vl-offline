@@ -21,6 +21,9 @@ namespace LacKiem.Runtime.UI
         public override string Title => "Thế Lực";
         public override float Width => 940;
         public override bool SheetFill => true;
+        /// <summary>Chỉ dựng lại khi dữ liệu Thế Lực đổi (Game.TlRev), không theo mọi lần Rev đổi lúc đánh quái</summary>
+        public override bool RenderOnRev => false;
+        int shownRev = -1;
 
         /// <summary>Thẻ đang xem (dien, dan, detu, kho, the_luc); mở từ NPC chiêu mộ thì vào thẳng thẻ Đệ tử</summary>
         public static string Tab = "dien";
@@ -40,7 +43,7 @@ namespace LacKiem.Runtime.UI
 
         public override void Render(Game g)
         {
-            dayLbl = null; dayBar = null; fireEl = null; smokeEl = null;
+            dayLbl = null; dayBar = null; fireEl = null; smokeEl = null; shownRev = g.TlRev;
             var t = g.TL;
             if (t == null) { Body.Add(GearUi.Say(g.TlWhy())); Body.Add(GearUi.Dim("Đạt cấp 10 sẽ nhận 100 linh thạch Thế Lực, 5 hạt Thanh Linh Thảo, 4 ô Linh Điền và lò đan cấp 1.", 13)); return; }
             var root = new VisualElement(); root.style.flexGrow = 1; root.style.flexDirection = FlexDirection.Column;
@@ -63,6 +66,7 @@ namespace LacKiem.Runtime.UI
 
         public override void Frame(Game g)
         {
+            if (g.TlRev != shownRev) { Host.Refresh(); return; }
             var t = g.TL; if (t == null) return;
             if (dayLbl != null) dayLbl.text = $"Ngày {Fmt.Num(t.Day)}";
             if (dayBar != null) dayBar.style.width = Length.Percent((float)(t.Secs / TL.SECONDS_PER_DAY * 100));
@@ -359,11 +363,19 @@ namespace LacKiem.Runtime.UI
             }
             var job = TL.Job(d.Job);
             string st = d.Hurt > 0 ? $"Bị thương, nghỉ thêm {Fmt.Num(d.Hurt)} ngày" : $"Đang {job.Name.ToLowerInvariant()}";
+            // Trồng trọt: người vào trước chăm ô 1 tới 4, người sau ô 5 tới 8 (chỉ tính người không bị thương)
+            if (d.Job == "trong" && d.Hurt <= 0)
+            {
+                int k = 0; foreach (var x in t.Disciples) { if (x == d) break; if (x.Job == "trong" && x.Hurt <= 0) k++; }
+                int a = k * TL.FARM_PLOTS + 1, b = Math.Min(t.Plots.Count, (k + 1) * TL.FARM_PLOTS);
+                st += a <= b ? $" ô {a} tới {b}" : " (không còn ô để chăm)";
+            }
             if (d.NextJob != null) st += $" · từ ngày sau: {TL.Job(d.NextJob).Name.ToLowerInvariant()}";
             col.Add(Lbl($"Trung thành {Fmt.Num(d.Loyal)}/{Fmt.Num(TL.LOYAL_MAX)}" + (d.Loyal < TL.LOYAL_WARN ? " · sắp bỏ đi!" : "") + $" · {st}", 13, loyalCol));
             var jr = Row(true);
             foreach (var j in TL.JOBS) { var jid = j.Id; bool cur = (d.NextJob ?? d.Job) == jid; var jb = Btn(j.Name, Do(() => g.TlSetJob(d.Id, jid)), cur ? "#2f6b5a" : "#2a221a", 12); jb.tooltip = j.Desc; jr.Add(jb); }
             col.Add(jr);
+            col.Add(GearUi.Dim(TL.Job(d.NextJob ?? d.Job).Desc + ".", 12));
             var gr = Row(true);
             foreach (var r in TL.RECIPES)
             {

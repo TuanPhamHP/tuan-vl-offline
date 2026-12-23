@@ -497,9 +497,17 @@ namespace LacKiem.Runtime
                     // Bảng Thế Lực theo thẻ: "theluc:dan" mở thẻ Luyện Đan
                     // "theluc:dan!" hủy mẻ đang luyện trước để chụp phần chọn đan phương, bậc chủ dược, hỏa hầu; "theluc:dien+" lên cấp 2 (8 ô) trước
                     string pid = pn; if (pn != null && pn.StartsWith("theluc:")) { var tb = pn.Substring(7); if (tb.EndsWith("!")) { tb = tb.TrimEnd('!'); g.TlBrewCancel(); } if (tb.EndsWith("+") && g.TL != null) { tb = tb.TrimEnd('+'); g.TL.Uy += 60; g.TL.Lt += 600; g.TlLevelUp(); } LacKiem.Runtime.UI.TheLucPanel.Tab = tb; pid = "theluc"; }
-                    if (pid != null) { app.Hud.Panels?.Toggle(pid); yield return new WaitForSecondsRealtime(1.5f); }
+                    // "npc:<id>": đứng cạnh NPC đó rồi mở hộp thoại (soát nút của NPC)
+                    string npc = pid != null && pid.StartsWith("npc:") ? pid.Substring(4) : null;
+                    if (npc != null)
+                    {
+                        var nd = LacKiem.Data.World.Npc(npc);
+                        if (nd != null && nd.Map == g.Map.Def.Id) { g.Player.X = nd.X + 1; g.Player.Y = nd.Y; }
+                        app.Hud.OpenNpc(npc); yield return new WaitForSecondsRealtime(1.5f);
+                    }
+                    else if (pid != null) { app.Hud.Panels?.Toggle(pid); yield return new WaitForSecondsRealtime(1.5f); }
                     var w = Read(rw); var u = Read(ru);
-                    if (pid != null) app.Hud.Panels?.Toggle(pid);
+                    if (npc != null) app.Hud.CloseNpc(); else if (pid != null) app.Hud.Panels?.Toggle(pid);
                     var pw = w.GetPixels32(); var pu = u.GetPixels32();
                     for (int i = 0; i < pw.Length; i++)
                     {
@@ -537,6 +545,7 @@ namespace LacKiem.Runtime
             t.Store[TheLuc.HerbKey("thanh_linh_thao", 0)] = 7; t.Store[TheLuc.HerbKey("thanh_linh_thao", 1)] = 3; t.Store[TheLuc.HerbKey("tu_linh_hoa", 0)] = 2;
             t.Store[TheLuc.PillKey("hoi_khi_dan", 1)] = 4; t.Store[TheLuc.PillKey("tu_linh_dan", 2)] = 1;
             g.TlBrewStart("hoi_khi_dan", 0, "van");
+            g.TlTakeOut(TheLuc.PillKey("hoi_khi_dan", 1), 2);
             LacKiem.Runtime.UI.TheLucPanel.Select(t.Plots[0].Id);
         }
 

@@ -17,6 +17,10 @@ namespace LacKiem.Sim
         /// <summary>Thế Lực của nhân vật; null là chưa mở (dưới cấp TheLuc.OPEN_LVL)</summary>
         public TlState TL => C.TheLuc;
 
+        /// <summary>Tăng mỗi khi dữ liệu Thế Lực đổi (ngày mới, lệnh của người chơi): bảng Thế Lực chỉ dựng lại khi số này đổi, không theo Rev</summary>
+        public int TlRev { get; private set; }
+        void TlTouch() { Rev++; TlRev++; }
+
         Rng tlRng; TlState tlRngOf;
         Rng TlR { get { if (tlRng == null || tlRngOf != TL) { tlRng = new Rng(TL.Rng); tlRngOf = TL; } return tlRng; } }
         double TlNext() { var r = TlR.Next(); TL.Rng = TlR.State; return r; }
@@ -42,7 +46,7 @@ namespace LacKiem.Sim
             TlNewCandidates(); t.Refresh = t.Day + CANDIDATE_DAYS;
             TlLog("the_luc", $"Lập Thế Lực: {Js.Num(START_LT)} linh thạch, {START_SEEDS} hạt {Crop(START_SEED).Name}, lò cấp 1.");
             Log($"Đã mở Thế Lực (Linh Điền, Luyện Đan, đệ tử): nhận {Js.Num(START_LT)} linh thạch Thế Lực và {START_SEEDS} hạt {Crop(START_SEED).Name}.", "good");
-            Rev++;
+            TlTouch();
         }
 
         bool tlFixed;
@@ -161,7 +165,7 @@ namespace LacKiem.Sim
             // 6. Ứng viên làm mới; nhật ký giữ LOG_DAYS ngày
             if (t.Day >= t.Refresh) { TlNewCandidates(); t.Refresh = t.Day + CANDIDATE_DAYS; TlLog("detu", "Có ứng viên mới ở chỗ chiêu mộ."); }
             t.Log.RemoveAll(l => l.Day <= t.Day - LOG_DAYS);
-            Rev++;
+            TlTouch();
         }
 
         /// <summary>Đệ tử trồng trọt chăm các ô từ from: chữa sâu, thu khi đạt bậc của lệnh (có cơ hội thêm 1), gieo lại theo lệnh của ô</summary>
@@ -293,7 +297,7 @@ namespace LacKiem.Sim
             var p = TlPlotOf(plot); var c = Crop(crop); if (p == null || c == null) return "Không có ô đất hay loại cây này.";
             if (p.State != "empty") return "Ô đất này đang có cây.";
             if (TL.Store[SeedKey(c.Id)] < 1 && TL.Lt < c.Seed) return $"Hết hạt {c.Name}, mua cần {Js.Num(c.Seed)} linh thạch.";
-            TlSowAt(p, c, true); p.OrderCrop ??= c.Id; Rev++; return null;
+            TlSowAt(p, c, true); p.OrderCrop ??= c.Id; TlTouch(); return null;
         }
 
         /// <summary>Chữa một ô sâu bệnh (miễn phí, một lần bấm)</summary>
@@ -301,7 +305,7 @@ namespace LacKiem.Sim
         {
             var w = TlWhy(); if (w != null) return w;
             var p = TlPlotOf(plot); if (p == null || p.State != "sick") return "Ô này không bị sâu bệnh.";
-            p.State = "grow"; p.Sick = 0; Rev++; return null;
+            p.State = "grow"; p.Sick = 0; TlTouch(); return null;
         }
 
         /// <summary>Thu hoạch một ô chín; force là nhổ bỏ cây chưa chín (không nhận được gì). Trả lý do không làm được, null là đã làm</summary>
@@ -309,9 +313,9 @@ namespace LacKiem.Sim
         {
             var w = TlWhy(); if (w != null) return w;
             var p = TlPlotOf(plot); if (p == null || p.State == "empty") return "Ô này trống.";
-            if (p.State != "ripe") { if (!force) return "Cây chưa chín. Nhổ bỏ thì không nhận được gì."; TlClear(p); Rev++; return null; }
+            if (p.State != "ripe") { if (!force) return "Cây chưa chín. Nhổ bỏ thì không nhận được gì."; TlClear(p); TlTouch(); return null; }
             var c = Crop(p.Crop); int g = GradeOf(p.Age, c.Ripe), n = TlReap(p, 0);
-            TlLog("dien", $"Thu {n} {c.Name} ({GRADES[g].Name})."); Rev++; return null;
+            TlLog("dien", $"Thu {n} {c.Name} ({GRADES[g].Name})."); TlTouch(); return null;
         }
 
         /// <summary>Thu mọi ô chín; trả số ô đã thu</summary>
@@ -328,11 +332,11 @@ namespace LacKiem.Sim
             var w = TlWhy(); if (w != null) return w;
             var p = TlPlotOf(plot); if (p == null) return "Không có ô đất này.";
             if (crop != null && Crop(crop) == null) return "Không có loại cây này.";
-            p.OrderCrop = crop; p.OrderGrade = Math.Max(0, Math.Min(GRADES.Length - 1, grade)); Rev++; return null;
+            p.OrderCrop = crop; p.OrderGrade = Math.Max(0, Math.Min(GRADES.Length - 1, grade)); TlTouch(); return null;
         }
 
         /// <summary>Công tắc cho đệ tử tự mua hạt khi hết</summary>
-        public void TlSetAutoBuy(bool on) { if (TL == null || TL.AutoBuy == on) return; TL.AutoBuy = on; Rev++; }
+        public void TlSetAutoBuy(bool on) { if (TL == null || TL.AutoBuy == on) return; TL.AutoBuy = on; TlTouch(); }
 
         /// <summary>Mua n hạt vào kho</summary>
         public string TlBuySeed(string crop, int n)
@@ -340,7 +344,7 @@ namespace LacKiem.Sim
             var w = TlWhy(); if (w != null) return w;
             var c = Crop(crop); if (c == null || n < 1) return "Không có loại hạt này.";
             if (TL.Lt < c.Seed * n) return $"Cần {Js.Num(c.Seed * n)} linh thạch.";
-            TL.Lt -= c.Seed * n; StoreAdd(SeedKey(c.Id), n); Rev++; return null;
+            TL.Lt -= c.Seed * n; StoreAdd(SeedKey(c.Id), n); TlTouch(); return null;
         }
 
         /* ---------------- Lệnh Luyện Đan ---------------- */
@@ -398,7 +402,7 @@ namespace LacKiem.Sim
             bool ok = TlNext() * 100 < rate;
             double pts = Math.Floor(TlNext() * QUAL_ROLL) + 1 + QUAL_PER_LVL * TL.Craft + f.Pts + GRADES[grade].QualPts;
             TL.Brew = new TlBrew { Recipe = r.Id, Fire = f.Id, Days = r.Days, Ok = ok, Qual = QualOf(pts), Out = r.Out, Grade = grade };
-            TlLog("dan", $"Khai lò {r.Name}, {f.Name}, chủ dược {GRADES[grade].Name}: {r.Days} ngày."); Rev++;
+            TlLog("dan", $"Khai lò {r.Name}, {f.Name}, chủ dược {GRADES[grade].Name}: {r.Days} ngày."); TlTouch();
             return null;
         }
 
@@ -407,7 +411,7 @@ namespace LacKiem.Sim
         {
             var w = TlWhy(); if (w != null) return w;
             if (TL.Brew == null) return "Lò đang trống.";
-            TlLog("dan", $"Hủy mẻ {Recipe(TL.Brew.Recipe).Name}, mất nguyên liệu."); TL.Brew = null; Rev++; return null;
+            TlLog("dan", $"Hủy mẻ {Recipe(TL.Brew.Recipe).Name}, mất nguyên liệu."); TL.Brew = null; TlTouch(); return null;
         }
 
         /// <summary>Mua đan phương</summary>
@@ -417,7 +421,7 @@ namespace LacKiem.Sim
             var r = Recipe(recipe); if (r == null) return "Không có đan phương này.";
             if (TL.Recipes.Contains(r.Id)) return "Đã học đan phương này.";
             if (TL.Lt < r.Buy) return $"Cần {Js.Num(r.Buy)} linh thạch.";
-            TL.Lt -= r.Buy; TL.Recipes.Add(r.Id); TlLog("dan", $"Học đan phương {r.Name}."); Rev++; return null;
+            TL.Lt -= r.Buy; TL.Recipes.Add(r.Id); TlLog("dan", $"Học đan phương {r.Name}."); TlTouch(); return null;
         }
 
         /// <summary>Nâng lò lên cấp kế</summary>
@@ -427,7 +431,7 @@ namespace LacKiem.Sim
             if (TL.Furnace >= FURNACES.Length) return "Lò đã cấp cao nhất.";
             var f = FURNACES[(int)TL.Furnace]; if (f.Locked) return $"Lò cấp {f.Lvl} chưa mở.";
             if (TL.Lt < f.Price) return $"Cần {Js.Num(f.Price)} linh thạch.";
-            TL.Lt -= f.Price; TL.Furnace = f.Lvl; TlLog("dan", $"Nâng lò lên cấp {f.Lvl}."); Rev++; return null;
+            TL.Lt -= f.Price; TL.Furnace = f.Lvl; TlLog("dan", $"Nâng lò lên cấp {f.Lvl}."); TlTouch(); return null;
         }
 
         /// <summary>Giao diện nối tu vi, đột phá (the-luc.md mục 4.5, mục 0): game chưa có cảnh giới nên để trống, đan chưa có công dụng này</summary>
@@ -453,7 +457,7 @@ namespace LacKiem.Sim
             var why = TlLevelUpWhy(); if (why != null) return why;
             var n = LEVELS[(int)TL.Lvl]; TL.Lt -= n.Fee; TL.Lvl = n.Lvl; TlFitPlots();
             TlLog("the_luc", $"Thế Lực lên cấp {n.Lvl}: {n.Plots} ô đất, tối đa {n.Disciples} đệ tử.");
-            Log($"Thế Lực lên cấp {n.Lvl}.", "good"); Rev++; return null;
+            Log($"Thế Lực lên cấp {n.Lvl}.", "good"); TlTouch(); return null;
         }
 
         /// <summary>Chiêu mộ một ứng viên (ở NPC chiêu mộ trong thành): trả phí, +uy vọng, vào làm việc mặc định</summary>
@@ -464,7 +468,7 @@ namespace LacKiem.Sim
             var lv = Level(TL.Lvl); if (TL.Disciples.Count >= lv.Disciples) return $"Thế Lực cấp {lv.Lvl} nhận tối đa {lv.Disciples} đệ tử.";
             double fee = RecruitFee(d.Root, d.Wit, d.Body); if (TL.Lt < fee) return $"Cần {Js.Num(fee)} linh thạch.";
             TL.Lt -= fee; TL.Candidates.Remove(d); TL.Disciples.Add(d); TL.Uy += UY_RECRUIT;
-            TlLog("detu", $"Chiêu mộ {d.Name}, uy vọng +{Js.Num(UY_RECRUIT)}."); Rev++; return null;
+            TlLog("detu", $"Chiêu mộ {d.Name}, uy vọng +{Js.Num(UY_RECRUIT)}."); TlTouch(); return null;
         }
 
         /// <summary>NPC chiêu mộ (TheLuc.RECRUITERS) ở map đang đứng; null nếu map này không có</summary>
@@ -477,7 +481,7 @@ namespace LacKiem.Sim
         {
             var w = TlWhy(); if (w != null) return w;
             var d = TlDisc(id); if (d == null) return "Không có đệ tử này.";
-            TL.Disciples.Remove(d); TlLog("detu", $"Cho {d.Name} rời Thế Lực."); Rev++; return null;
+            TL.Disciples.Remove(d); TlLog("detu", $"Cho {d.Name} rời Thế Lực."); TlTouch(); return null;
         }
 
         /// <summary>Giao việc: có hiệu lực từ ngày sau</summary>
@@ -485,7 +489,7 @@ namespace LacKiem.Sim
         {
             var w = TlWhy(); if (w != null) return w;
             var d = TlDisc(id); if (d == null) return "Không có đệ tử này."; if (Job(job) == null) return "Không có việc này.";
-            d.NextJob = job == d.Job ? null : job; Rev++; return null;
+            d.NextJob = job == d.Job ? null : job; TlTouch(); return null;
         }
 
         /// <summary>Lý do chưa thưởng đan cho đệ tử này được; null là được</summary>
@@ -505,7 +509,7 @@ namespace LacKiem.Sim
             var why = TlGiftWhy(id, key); if (why != null) return why;
             var d = TlDisc(id); var r = Recipe(Split(key).id);
             StoreTake(key, 1); d.Loyal = Math.Min(LOYAL_MAX, d.Loyal + r.Gift); d.GiftDay = TL.Day;
-            TlLog("detu", $"Thưởng {d.Name} một viên {r.Name}, trung thành +{Js.Num(r.Gift)}."); Rev++; return null;
+            TlLog("detu", $"Thưởng {d.Name} một viên {r.Name}, trung thành +{Js.Num(r.Gift)}."); TlTouch(); return null;
         }
 
         /* ---------------- Kho ---------------- */
@@ -516,7 +520,7 @@ namespace LacKiem.Sim
             var w = TlWhy(); if (w != null) return w;
             double price = SellPrice(key); if (price <= 0) return "Món này không bán được.";
             if (!(n >= 1) || TL.Store[key] < n) return "Kho không đủ số lượng.";
-            StoreTake(key, n); TL.Lt += price * n; TlLog("kho", $"Bán {Js.Num(n)} {ItemName(key)}, được {Js.Num(price * n)} linh thạch."); Rev++; return null;
+            StoreTake(key, n); TL.Lt += price * n; TlLog("kho", $"Bán {Js.Num(n)} {ItemName(key)}, được {Js.Num(price * n)} linh thạch."); TlTouch(); return null;
         }
 
         /* ---------------- Đan trong túi nhân vật ---------------- */
@@ -541,7 +545,7 @@ namespace LacKiem.Sim
             var (_, q) = BagSplit(id); var p = Player;
             C.Mats[id] = C.Mats[id] - 1; if (C.Mats[id] <= 0) C.Mats.Delete(id);
             p.Mp = Math.Min(p.St.MpMax, p.Mp + p.St.MpMax * MpRestore(q)); MpCd = MpCdMax = MP_CD;
-            Rev++; return true;
+            TlTouch(); return true;
         }
 
         /// <summary>Hết bình nội lực: dùng viên Hồi Khí Đan phẩm thấp nhất đang có trong túi; không có thì false</summary>
@@ -558,7 +562,7 @@ namespace LacKiem.Sim
             var (rid, q) = Split(key); if (Recipe(rid) == null || q < 0 || Array.IndexOf(BAG_RECIPES, rid) < 0) return "Đan này chưa dùng được trên người, để trong kho.";
             if (!(n >= 1) || TL.Store[key] < n) return "Kho không đủ số lượng.";
             StoreTake(key, n); var id = BagId(rid, q); C.Mats[id] = C.Mats[id] + n;
-            TlLog("kho", $"Lấy {Js.Num(n)} {ItemName(key)} ra túi."); Rev++; return null;
+            TlLog("kho", $"Lấy {Js.Num(n)} {ItemName(key)} ra túi."); TlTouch(); return null;
         }
     }
 }
