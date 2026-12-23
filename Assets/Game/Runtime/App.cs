@@ -400,6 +400,20 @@ namespace LacKiem.Runtime
             if (r == "mp") Hud.Toast("Không đủ nội lực.");
         }
 
+        /// <summary>
+        /// Khinh công (Game.LeapTo, HudLeap.cs) tới điểm sim trên đất; null là nhảy hết tầm về hướng đang quay mặt. Bị khống chế hay vướng
+        /// vật cản thì báo, đang giãn cách thì im
+        /// </summary>
+        public void LeapAt(Vector2? sim)
+        {
+            var g = G; if (g == null || g.Dead) return;
+            B.Yield();
+            var p = g.Player; var at = sim ?? new Vector2((float)p.X, (float)p.Y);
+            var r = g.LeapTo(at.x, at.y);
+            if (r == "lock") Hud.Toast("Đang bị khống chế, không thi triển được khinh công.");
+            else if (r == "far") Hud.Toast("Vướng vật cản, không nhảy được.");
+        }
+
         /// <summary>Người chơi tự di chuyển lúc đang niệm ấn thì ngắt niệm (vẫn mất nội lực và tính hồi chiêu); đòn thường không ngắt</summary>
         void Interrupt() { if (G.CancelCast()) Hud.Toast("Đã ngắt vận chiêu."); }
 
@@ -482,6 +496,13 @@ namespace LacKiem.Runtime
                 if (kb.digit1Key.wasPressedThisFrame) Pot("hp");
                 if (kb.digit2Key.wasPressedThisFrame) Pot("mp");
                 if (kb.spaceKey.wasPressedThisFrame) ToggleBot();
+                // Khinh công: nhảy về phía con trỏ chuột trên đất (xa hơn tầm thì nhảy hết tầm), chuột trên giao diện thì theo hướng quay mặt
+                if (kb.vKey.wasPressedThisFrame)
+                {
+                    var ms = Mouse.current; Vector2? at = null;
+                    if (ms != null) { var mpos = ms.position.ReadValue(); if (!Hud.OverUi(mpos)) at = View.ScreenToSim(mpos); }
+                    LeapAt(at);
+                }
                 if (kb.escapeKey.wasPressedThisFrame) { if (Hud.PickerOpen) Hud.ClosePicker(); else if (Hud.Panels != null && Hud.Panels.IsOpen) Hud.Panels.Close(); else Hud.CloseNpc(); }
                 if (kb.tabKey.wasPressedThisFrame) Cycle();
             }

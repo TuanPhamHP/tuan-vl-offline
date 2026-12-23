@@ -366,6 +366,7 @@ namespace LacKiem.Runtime
                     cluster.Add(p); setPills.Add(p);
                 }
             }
+            BuildLeap();
             lastSet = -1; toneSect = null; Layout();
         }
 
@@ -422,6 +423,7 @@ namespace LacKiem.Runtime
         void SkillDown(PointerDownEvent e, SkillBtn b)
         {
             var g = app?.G; if (g == null) return;
+            if (b == leapBtn) { LeapDown(e, b); return; }
             string id = b.Slot != null ? g.SlotSkill(b.Slot) : b.Id; var s = id != null ? Skills.SKILL[id] : null;
             if (b.Bar >= 0 && s == null) { Panels?.Open("bar"); return; }
             // Bẫy tuy đặt quanh người nhưng nhắm được: giữ hoặc kéo để chọn chỗ, nhân vật chạy tới rồi đặt
@@ -555,6 +557,7 @@ namespace LacKiem.Runtime
                 b.Secs.style.fontSize = Mathf.Round(d * 0.34f);
                 b.Tier.style.fontSize = Mathf.Round(d * 0.24f);
             }
+            LeapRing(rl, cr, cb, d0);
             {
                 void Put(VisualElement e, float rr, float deg, float sz, float up = 0)
                 {
@@ -599,7 +602,7 @@ namespace LacKiem.Runtime
                     Size(b.El, d, d); Round(b.El, d / 2);
                     b.Glyph.style.fontSize = Mathf.Round(d * 0.32f); b.Secs.style.fontSize = Mathf.Round(d * 0.34f); b.Tier.style.fontSize = Mathf.Round(d * 0.24f);
                 }
-                float ax = xr - 18 * k - us;
+                float ax = xr - LeapDesk(xr, d, M, k) - 18 * k - us;
                 Abs(qAuto, null, null, ax, M + nameGap); Size(qAuto, us, us);
                 Abs(lockBtn, null, null, ax - 14 * k - ls, M + nameGap); Size(lockBtn, ls, ls);
                 Abs(talkBtn, null, null, ax - 2 * (14 * k + ls), M + nameGap); Size(talkBtn, ls, ls); Round(talkBtn, ls / 2);
@@ -839,16 +842,8 @@ namespace LacKiem.Runtime
         /// <summary>Mỗi khung: vòng quét hồi chiêu, minimap theo người chơi (rẻ: vài số, translate không dựng lại bố cục)</summary>
         void FrameFast(Game g, float dt)
         {
-            foreach (var s in sk)
-            {
-                if (s.Id == null) continue;
-                double left = g.Cds[s.Id];
-                if (left <= 0) s.Max = 0; else if (left > s.Max || s.LastLeft <= 0) s.Max = left;
-                s.LastLeft = left;
-                s.Cd.Frac = s.Max > 0 ? (float)(left / s.Max) : 0;
-                int sec = left > 0 ? (int)Math.Ceiling(left) : 0;
-                if (sec != s.LastSec) { s.LastSec = sec; s.Secs.text = sec > 0 ? sec.ToString() : ""; }
-            }
+            foreach (var s in sk) if (s.Id != null) CdShow(s, g.Cds[s.Id]);
+            LeapFrame(g);
             QiFrame(g, dt);
             Minimap(g);
             Info(dt);

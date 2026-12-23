@@ -54,6 +54,7 @@ namespace LacKiem.Data
             var r = new List<string>(); if (b == null) return r;
             if (b.Stun == true) r.Add("choáng");
             if (b.Root == true) r.Add("định thân");
+            if (b.NoQg == true) r.Add("phong tỏa khinh công");
             if (T(b.Slow)) r.Add($"làm chậm bước chạy {Pct(b.Slow.Value)}");
             if (T(b.AtkSlow)) r.Add($"giảm tốc ra đòn {Pct(b.AtkSlow.Value)}");
             if (T(b.DefP)) r.Add($"phòng thủ đối phương {Sign(b.DefP.Value)}{Pct(b.DefP.Value)}");
@@ -73,7 +74,8 @@ namespace LacKiem.Data
         public static List<string> UpParts(SkillUp u)
         {
             var parts = new List<string>(); if (u == null) return parts;
-            if (Math.Abs(u.K - 1) > 1e-9) parts.Add($"lực tấn công {(u.K >= 1 ? "tăng" : "giảm")} {Pct(u.K - 1)}");
+            // Hệ số của chính đòn ở tầng này so với đòn gốc; tầng yếu hơn ghi rõ "so với đòn gốc" để khỏi đọc thành giảm công của địch
+            if (Math.Abs(u.K - 1) > 1e-9) parts.Add(u.K >= 1 ? $"lực tấn công tăng {Pct(u.K - 1)}" : $"lực tấn công giảm {Pct(u.K - 1)} so với đòn gốc");
             parts.AddRange(DebuffLines(u.Debuff));
             if (parts.Count == 0) parts.Add("đòn mạnh hơn");
             return parts;

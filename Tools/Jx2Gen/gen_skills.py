@@ -89,9 +89,16 @@ def num(v):
 
 
 def clean(t):
-    t = re.sub(r'<enter>', ' ', t or '')
-    t = re.sub(r'<[^>]*>', '', t)
-    return re.sub(r'\s+', ' ', t).strip()
+    """Lời mô tả chiêu của client JX2: mỗi dòng (<enter>) thành một câu, câu chưa có dấu kết thì thêm dấu chấm, chữ đầu câu viết hoa
+    (bảng Võ công từng ghi "sát thương diện rộng Người thường khó chống đỡ nổi")"""
+    out = []
+    for part in re.split(r'<enter>', t or ''):
+        part = re.sub(r'\s+', ' ', re.sub(r'<[^>]*>', '', part)).strip()
+        if not part: continue
+        part = part[0].upper() + part[1:]
+        if part[-1] not in '.!?:;…': part += '.'
+        out.append(part)
+    return ' '.join(out)
 
 
 def ends(points):

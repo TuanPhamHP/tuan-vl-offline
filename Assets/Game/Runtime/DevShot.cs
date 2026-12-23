@@ -36,6 +36,8 @@ namespace LacKiem.Runtime
         int hudTkStage = 1;
         /// <summary>-lk-walk: chụp HUD một ảnh lúc nhân vật đang chạy (soi động tác đi, phi ngựa của thú cưỡi)</summary>
         bool hudWalk;
+        /// <summary>-lk-leap giây: khinh công hết tầm theo hướng thông thoáng nhất rồi chụp sau chừng ấy giây</summary>
+        float hudLeap;
 
         /// <summary>Đọc tham số dòng lệnh; trả về ô lưu muốn dùng (mặc định giữ nguyên)</summary>
         public static int Setup(App app, int slot)
@@ -77,6 +79,7 @@ namespace LacKiem.Runtime
                 if (res != null && res.Length == 2 && int.TryParse(res[0], out var rw) && int.TryParse(res[1], out var rh)) { d.hudW = rw; d.hudH = rh; }
                 if (float.TryParse(Arg(a, "-lk-dpr"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var dpr)) d.hudDpr = dpr;
                 d.hudDrops = Array.IndexOf(a, "-lk-drops") >= 0; d.hudKit = Arg(a, "-lk-kit"); d.hudWalk = Array.IndexOf(a, "-lk-walk") >= 0;
+                if (float.TryParse(Arg(a, "-lk-leap"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var lf)) d.hudLeap = lf;
                 d.fxDir = fx; d.fxSect = Arg(a, "-lk-fxsect") ?? "vodang"; d.fxOnly = Arg(a, "-lk-fxonly"); d.fxMap = Arg(a, "-lk-fxmap") ?? "truclam";
                 if (int.TryParse(Arg(a, "-lk-fxlv"), out var lv)) d.fxLv = lv;
             }
@@ -362,6 +365,19 @@ namespace LacKiem.Runtime
                 var pl = g.Player; var to = LacKiem.Sim.PathFind.NearestFree(g.Map, new LacKiem.Core.Pt(pl.X + 12, pl.Y - 12));
                 if (to != null) g.MoveTo(to.X, to.Y);
                 yield return new WaitForSecondsRealtime(1.1f);
+            }
+            if (hudLeap > 0)
+            {
+                // Khinh công hết tầm theo hướng thông thoáng nhất, chụp sau hudLeap giây (0,5 là giữa không trung, 1,2 là lúc đáp đất)
+                var pl = g.Player; double best = -1, ba = 0, rg = LacKiem.Data.Skills.QG_RANGE;
+                for (int k = 0; k < 16; k++)
+                {
+                    double a = k * Math.PI / 8, s = 0;
+                    while (s < rg && !LacKiem.Sim.PathFind.Blocked(g.Map, pl.X + Math.Cos(a) * (s + 0.2), pl.Y + Math.Sin(a) * (s + 0.2))) s += 0.2;
+                    if (s > best) { best = s; ba = a; }
+                }
+                Debug.Log("[LK hud] khinh công: " + g.LeapTo(pl.X + Math.Cos(ba) * rg, pl.Y + Math.Sin(ba) * rg));
+                yield return new WaitForSecondsRealtime(hudLeap);
             }
             var w = Read(rw); var u = Read(ru);
             // HUD vẽ lên nền trong suốt nên màu đã nhân alpha: ghép = HUD + thế giới × (1 − alpha HUD)

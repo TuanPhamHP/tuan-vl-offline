@@ -194,7 +194,7 @@ def states(s, lv, as_bad=False):
     common = None
     for e in magics(s, 'state'):
         if e.get('magic') == 'common_probability': common = mv(e, 'probability_factor_x', lv)
-    cc_ch = None; other_ch = None
+    cc_ch = None; other_ch = None; qg_ch = None
     def chance(e):
         px = mv(e, 'probability_factor_x', lv)
         if px is None and common is not None: px = common
@@ -206,10 +206,13 @@ def states(s, lv, as_bad=False):
             raw_bad.append(m); ch = chance(e)
             if m in CC_STUN or m == 'state_fetter' or m == 'state_random_curse':
                 if ch is not None and ch < 1: cc_ch = max(cc_ch or 0, ch)
+            elif m == 'state_block_qinggong':
+                if ch is not None and ch < 1: qg_ch = max(qg_ch or 0, ch)
             elif ch is not None and ch < 1: other_ch = max(other_ch or 0, ch)
             if m in CC_STUN: bad['Stun'] = True
             elif m == 'state_fetter': bad['Root'] = True
             elif m == 'state_random_curse': bad['Stun'] = True; cc_ch = max(cc_ch or 0, 0.3)
+            elif m == 'state_block_qinggong': bad['NoQg'] = True     # phong tỏa khinh công (Game.CanLeap, chủ dự án 23/12/2026)
             elif m == 'state_slow': bad['Slow'] = max(bad.get('Slow', 0), min(0.85, abs(z or c * 5) / 100))
             elif m in ('state_slow_attack', 'state_attack_speed_dec', 'state_burst_dec_rate'):
                 if not z: continue   # dòng rỗng ở cấp này: không gán mặc định (rà soát 22/12/2026)
@@ -279,6 +282,11 @@ def states(s, lv, as_bad=False):
     # Một Buff của lõi chỉ có một xác suất: khống chế hiếm (dưới 20%) đi kèm hiệu ứng luôn dính thì bỏ khống chế, giữ hiệu ứng chính
     note = None
     ch = None
+    # Phong tỏa khinh công có xác suất riêng (Liên Hoàn Toàn Long Thương 5–30%): lõi chỉ có một xác suất cho cả hiệu ứng xấu, nên đi kèm
+    # hiệu ứng khác thì bỏ để không kéo xác suất của chúng xuống, đứng riêng thì mang xác suất của nó
+    if 'NoQg' in bad and qg_ch is not None:
+        if len(bad) > 1: bad.pop('NoQg')
+        else: other_ch = qg_ch
     if bad:
         cc = {k for k in ('Stun', 'Root') if k in bad}
         others = {k for k in bad if k not in ('Stun', 'Root')}

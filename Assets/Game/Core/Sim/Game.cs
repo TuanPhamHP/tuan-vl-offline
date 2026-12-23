@@ -184,6 +184,7 @@ namespace LacKiem.Sim
                 State = "idle", StateT = 0, CastDur = 0, Path = new List<Pt>(), Target = 0, Look = look, AtkCd = 0, Moved = 0,
             };
             Mobs = new List<Actor>(); Pets = new List<Actor>(); Drops = new List<Drop>(); Projs = new List<Projectile>(); Zones = new List<Zone>(); respawn = new List<RespawnAt>(); Order = null; Queued = null; pend = null; tails.Clear(); trapGo = null; Meditating = false; Channel = null; NpcGoal = null; bossId = 0; ResetQi(true);
+            Leap = null; leapQ = null;
             for (int i = 0; i < Map.Camps.Count; i++) for (int k = 0; k < World.CAMP_SIZE; k++) Spawn(i);
             PlaceAllies();
             Qobjs = new List<QObj>(); wave = new List<double>(); SyncQuest();
@@ -391,6 +392,8 @@ namespace LacKiem.Sim
                 p.Mp -= tb.Drain.Value * dt;
                 if (p.Mp <= 0) { p.Mp = 0; string off = tb.Name; p.Buffs = p.Buffs.FindAll(x => x != tb); Log(off + " tắt vì hết nội lực.", "info"); Rev++; break; }
             }
+            // Khinh công đang bay hoặc đáp đất (Game.Leap.cs): không làm gì khác, dính khống chế giữa không trung vẫn bay hết cú nhảy
+            if (Leap != null && LeapStep(p, dt)) return;
             // Cầm khúc ngồi tấu (Game.Song.cs): ngồi xuống rồi tấu từng nhịp, người đứng yên; lệnh khác hay bị khống chế thì dừng khúc
             if (Playing != null && SongTick(p)) return;
             if (HasStun(p)) { Gathering = false; return; }
@@ -411,6 +414,7 @@ namespace LacKiem.Sim
                 p.State = "idle"; p.StateT = 0; pend = null;
             }
             if (Gathering && GatherNext()) return;
+            if (leapQ != null && LeapQueued()) return;
             if (Queued != null) { var q = Queued; Queued = null; if (Cast(q) == "ok") return; }
             if (trapGo != null && TrapStep(p)) return;
             if (Order != null)

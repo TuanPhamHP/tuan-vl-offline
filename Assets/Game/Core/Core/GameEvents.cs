@@ -77,6 +77,13 @@ namespace LacKiem.Core
         public CastEvent() : base("cast") { }
     }
 
+    /// <summary>Người chơi bắt đầu một cú khinh công (Game.LeapTo): từ (X, Y) tới điểm đáp (Tx, Ty)</summary>
+    public sealed class LeapEvent : GameEvent
+    {
+        public double X, Y, Tx, Ty;
+        public LeapEvent() : base("leap") { }
+    }
+
     /// <summary>
     /// Vùng cầm khúc, vũ đạo (SkillDef.Dance) của người chơi tới lượt đánh một kẻ địch trong vùng: chỉ để hình đặt hiệu ứng trúng lên
     /// kẻ đó (vùng theo nhịp không phát FxEvent, để Director không coi mỗi nhịp là một đòn mới). Id là kẻ bị đánh

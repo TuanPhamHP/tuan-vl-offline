@@ -88,6 +88,21 @@ namespace LacKiem.Data
         /// </summary>
         public const double SIT_IN = 0.8;
 
+        /// <summary>
+        /// Khinh công (võ công căn bản JX2, skill 20 "Khinh công", thi triển Thế Vân Tung; chủ dự án 23/12/2026): mọi nhân vật đều có, không
+        /// học, không lên cấp, không tốn nội lực, nhảy tới một điểm trong tầm (Game.LeapTo). Số đo trong GameServer JX2 (phiên source offline,
+        /// 18 khung mỗi giây, 60 điểm bản đồ mỗi ô): đứng yên QG_RISE giây đầu (cất cánh), rồi bay đều QG_SPEED ô mỗi giây (30 điểm mỗi
+        /// khung) tới điểm đáp, dừng xong còn cứng người QG_STIFF giây (QG_STIFF_SHORT khi quãng dưới 2,5 ô, không có pha bay; QG_STIFF_WALL
+        /// khi vướng vật cản dừng giữa đường); động tác hạ cánh bắt đầu QG_SLIDE giây trước khi dừng. Cả cú 12 + d/30 khung (10 ô: 32 khung,
+        /// khoảng 1,78 giây). Tầm QG_RANGE ô (UseRange 600 điểm). Giãn cách QG_CD giây tính từ lúc rảnh tay (skill_cast_interval 9 khung).
+        /// Không theo tốc đánh, làm chậm hay giảm hồi chiêu
+        /// </summary>
+        public const string QG_ID = "khinhcong", QG_NAME = "Khinh công";
+        public const double QG_RANGE = 10, QG_SPEED = 9, QG_CD = 9 / 18.0;
+        public const double QG_RISE = 5 / 18.0, QG_STIFF = 7 / 18.0, QG_STIFF_SHORT = 6 / 18.0, QG_STIFF_WALL = 3 / 18.0, QG_SLIDE = 2 / 18.0;
+        /// <summary>Quãng ngắn hơn chừng này (ô) thì không có pha bay, cứng người QG_STIFF_SHORT (150 điểm)</summary>
+        public const double QG_SHORT = 2.5;
+
         /// <summary>Luồng kiếm tỏa ra sau vụ nổ (SkillDef.Rays): tốc độ bay (ô mỗi giây) và bán kính xét trúng của mỗi luồng</summary>
         public const double RAY_V = 11, RAY_R = 0.5;
 

@@ -54,9 +54,29 @@ Hệ số mỗi nhịp là đúng X% / 100 của JX2 (bỏ quy đổi cũ X% × 
 - Save bản 22: món JX2 chưa có chỉ số riêng thì gieo lúc dựng Game (`Game.ToJx2Base`), cùng RNG theo id món như lúc sinh.
 - Kết quả sim 64 giờ (23/12/2026): chết 0, kẹt 0 ở cả 10 phái, nghỉ lâu nhất dưới 160 giây; cấp 20 lúc 12–23 giờ, cấp 30 lúc 27–58 giờ (trước 12–15 và 26–36 giờ).
 
-## 8. Chưa đo, đang giả định
+## 8. Khinh công
+
+Chủ dự án chốt ngày 23/12/2026: mọi nhân vật có sẵn khinh công (võ công căn bản, skill 20 "Khinh công" của JX2, thi triển Thế Vân Tung), không học, không lên cấp, không tốn nội lực. Khinh công không bị làm chậm hay tăng tốc thi triển: tốc đánh, tốc chạy, làm chậm, giảm tốc ra đòn và giảm hồi chiêu đều không đổi thời gian nhảy hay giãn cách. Nó chỉ bị khóa bởi tê liệt, phong (trói, phong tỏa khinh công như quyền Cái Bang) và khi người dùng không thi triển được chiêu (choáng, ngủ, loạn).
+
+Số đo trong GameServer JX2 (phiên source offline, 23/12/2026; 18 khung mỗi giây, 60 điểm bản đồ mỗi ô):
+
+| Số | Giá trị | Đo trong JX2 |
+|---|---|---|
+| Tầm | 10 ô | UseRange 600 điểm; bấm xa hơn thì nhảy đúng 600 theo hướng bấm, thời gian như nhảy đủ tầm |
+| Cất cánh | đứng yên 5 khung đầu | pha cất cánh 8 khung, nhân vật bắt đầu đi từ khoảng khung 6 |
+| Bay | đều 9 ô mỗi giây | 30 điểm mỗi khung, không tăng tốc hay giảm tốc |
+| Hạ cánh | bắt đầu 2 khung trước khi dừng, sau khi dừng cứng người 7 khung | pha hạ cánh 8 khung, 2 khung đầu còn trượt |
+| Cả cú | 12 + d/30 khung (d tính bằng điểm) | 600 điểm rảnh ở khung 32 (khoảng 1,78 giây), 300 điểm khung 22, 120 điểm khung 15 |
+| Quãng ngắn dưới 2,5 ô | cứng người 6 khung | không có pha bay, cất cánh và hạ cánh mỗi pha 7 khung |
+| Vướng vật cản | dừng ngay mép, hạ cánh còn 3 khung | không bay xuyên mép sân hay vùng chặn |
+| Giãn cách | 9 khung tính từ lúc rảnh tay | lệnh lúc đang bay hay vừa rảnh tay bị bỏ, không xếp hàng |
+
+Bấm một điểm thì nhảy tới đó, bấm ngay chỗ đứng thì nhảy hết tầm về hướng đang quay mặt. Nhảy theo đường thẳng. Trong lúc nhảy không ra chiêu được, chiêu bấm lúc đó chờ đáp đất rồi tung; dính khống chế giữa không trung thì vẫn bay hết cú. Khinh công không ngắt chiêu đang ra, kể cả niệm ấn: bấm lúc đó thì chờ chiêu xong rồi nhảy (đo được lệnh giữ suốt một chiêu dài 109 khung). Đang cưỡi ngựa thì xuống ngựa rồi nhảy (HorseLimit 1 của JX2). Trói, phong tỏa khinh công, choáng, ngủ, loạn chặn khinh công; làm chậm (50% và 90%), giảm tốc ra đòn, tốc đánh và tốc chạy cộng thêm 100% không đổi thời gian hay quãng nhảy. Tê liệt trong JX2 không chặn khinh công (đo với giá trị 100), nhưng chủ dự án dặn tê liệt phải chặn, và lõi đang coi tê liệt là choáng, nên game vẫn chặn. Trạng thái PK của JX2 tốn 5 điểm thể lực mỗi lần; game chưa có thể lực và trạng thái PK nên chưa tính.
+
+## 9. Chưa đo, đang giả định
 
 - Hệ số k = 0,85 theo chênh cấp (mới đo ở mục tiêu cao hơn 64–69 cấp).
 - Công thức phòng phần trăm (mới một bia).
 - Quy đổi thuộc tính ở các route có tâm pháp cộng Thân pháp, Linh hoạt vào công kích.
 - Điểm khởi đầu của các dáng người khác.
+- Khinh công: vật cản mỏng nằm giữa đường chưa thử (sân đo không có).

@@ -106,23 +106,30 @@ namespace LacKiem.Runtime
             bool on = aimOn, cancel = aimOn && aimX.worldBound.Contains(e.position); var id = aimId; var at = Aim.At;
             AimEnd();
             if (!on) QuickCast(b);
-            else if (!cancel) app?.CastAtPoint(id, at);
+            else if (cancel) { }
+            else if (id == Skills.QG_ID) app?.LeapAt(at);
+            else app?.CastAtPoint(id, at);
         }
 
-        /// <summary>Chạm nhanh: tung như trước (ô chuột thì chiêu trong ô, chiêu trên cung thì chính nó), tự chọn mục tiêu</summary>
-        void QuickCast(SkillBtn b) { if (b.Slot != null) app?.CastSlot(b.Slot); else app?.UseSkillId(b.Id); }
+        /// <summary>
+        /// Chạm nhanh: tung như trước (ô chuột thì chiêu trong ô, chiêu trên cung thì chính nó), tự chọn mục tiêu; nút khinh công thì nhảy
+        /// hết tầm về hướng đang quay mặt
+        /// </summary>
+        void QuickCast(SkillBtn b) { if (b == leapBtn) app?.LeapAt(null); else if (b.Slot != null) app?.CastSlot(b.Slot); else app?.UseSkillId(b.Id); }
 
         void AimBegin(Game g)
         {
-            var s0 = aimId != null ? Skills.SKILL[aimId] : null; if (s0 == null) { AimEnd(); return; }
-            var sd = Skills.At(s0, g.SkillLv(aimId)); var p = g.Player;
+            // Khinh công (HudLeap.cs) không phải chiêu trong bảng: tầm QG_RANGE, vòng đáp LEAP_RING
+            bool leap = aimId == Skills.QG_ID;
+            var s0 = aimId != null && !leap ? Skills.SKILL[aimId] : null; if (s0 == null && !leap) { AimEnd(); return; }
+            var sd = leap ? null : Skills.At(s0, g.SkillLv(aimId)); var p = g.Player;
             // Bẫy chọn chỗ trong vòng TRAP_AIM ô, chỗ xa hơn tầm đặt thì nhân vật chạy tới rồi mới đặt (Game.CastAt)
-            double reach = sd.Trap ? Skills.TRAP_AIM : sd.Range;
-            aimOn = true; Aim.On = true; Aim.Cancel = false; Aim.Range = (float)reach; Aim.Radius = (float)sd.Radius;
-            // Điểm đầu: mục tiêu đang đánh hoặc con gần nhất trong tầm, không có thì trước mặt 60% tầm
+            double reach = leap ? Skills.QG_RANGE : sd.Trap ? Skills.TRAP_AIM : sd.Range;
+            aimOn = true; Aim.On = true; Aim.Cancel = false; Aim.Range = (float)reach; Aim.Radius = leap ? LEAP_RING : (float)sd.Radius;
+            // Điểm đầu: mục tiêu đang đánh hoặc con gần nhất trong tầm, không có thì trước mặt 60% tầm; khinh công luôn trước mặt
             Actor t = null; double cur = g.Order != null ? g.Order.Target : 0;
-            foreach (var m in g.Mobs) if (m.Id == cur && m.Hp > 0) { t = m; break; }
-            t = t ?? g.NearestMob(reach);
+            if (!leap) foreach (var m in g.Mobs) if (m.Id == cur && m.Hp > 0) { t = m; break; }
+            if (!leap) t = t ?? g.NearestMob(reach);
             aimBase = t != null ? new Vector2((float)(t.X - p.X), (float)(t.Y - p.Y)) : new Vector2((float)System.Math.Cos(p.Dir), (float)System.Math.Sin(p.Dir)) * Aim.Range * 0.6f;
             if (aimBase.magnitude > Aim.Range) aimBase = aimBase.normalized * Aim.Range;
             float d = touchSize; Size(aimX, d, d); Round(aimX, d / 2); aimX.style.display = DisplayStyle.Flex;

@@ -135,6 +135,8 @@ namespace LacKiem.Core
         public double? AtkP, DefP, Dr, Haste, Crit, Dodge, Speed;
         public double? HpRegenP, MpRegenP, Shield;
         public bool? Stun, Root;
+        /// <summary>Phong tỏa khinh công (state_block_qinggong của JX2, quyền Cái Bang): người mang không thi triển được khinh công</summary>
+        public bool? NoQg;
         public double? Slow;
         /// <summary>Giảm tốc ra đòn (0 tới 1): hồi đòn của quái trôi chậm đi theo tỉ lệ này, nên quái đánh thưa hơn (Lạc Sương Kiếm Ý)</summary>
         public double? AtkSlow;

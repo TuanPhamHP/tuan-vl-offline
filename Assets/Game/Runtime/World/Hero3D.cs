@@ -200,18 +200,35 @@ namespace LacKiem.Runtime
         {
             // Cầm khúc ngồi tấu (Game.Playing) và vũ đạo (Game.Dancing; vùng của cầm khúc cũng mang Dance nên chỉ lấy khi không tấu)
             string song = g.Playing;
-            DrawAs(a, pos, dt, talking, g.C.Sect, g.C.Equip?["weapon"], g.Riding, g.CurMount?.Model, g.CombatT < 4, song, song == null ? g.Dancing : null);
+            int leap = LeapPhase(g, a, pos, out float lk);
+            DrawAs(a, pos, dt, talking, g.C.Sect, g.C.Equip?["weapon"], g.Riding, g.CurMount?.Model, g.CombatT < 4, song, song == null ? g.Dancing : null, leap, lk, g.Leap);
+        }
+
+        /// <summary>Nhấc người lên giữa cú khinh công: phần chiều cao người ở giữa quãng bay (ước lượng, soi hình rồi chỉnh)</summary>
+        const float LEAP_LIFT = 0.45f;
+        /// <summary>
+        /// Pha khinh công (Game.Leap) của người chơi: 0 không nhảy, 1 cất cánh và bay, 2 hạ cánh (từ mốc Land); k là phần quãng đã bay, tính
+        /// theo vị trí đã nội suy nên mượt giữa hai nhịp sim
+        /// </summary>
+        static int LeapPhase(Game g, Actor a, Vector2 pos, out float k)
+        {
+            k = 0; var l = g.Leap; if (l == null || a.State != "leap") return 0;
+            double dx = l.X1 - l.X0, dy = l.Y1 - l.Y0, d2 = dx * dx + dy * dy;
+            k = d2 > 1e-6 ? Mathf.Clamp01((float)(((pos.x - l.X0) * dx + (pos.y - l.Y0) * dy) / d2)) : 1;
+            return l.T >= l.Land - 1e-9 ? 2 : 1;
         }
 
         /// <summary>
         /// Như Draw nhưng phái, vũ khí, ngựa truyền vào: dùng cho cả đồng đội bot (người chơi ảo dùng đúng model người chơi, chủ dự án
-        /// 22/12/2026), không đọc nhân vật chính. playing, dancing: cầm khúc đang tấu, điệu đang múa (HeroMotion.In)
+        /// 22/12/2026), không đọc nhân vật chính. playing, dancing: cầm khúc đang tấu, điệu đang múa (HeroMotion.In); leap, leapK: pha khinh
+        /// công, phần quãng đã bay (LeapPhase) và cú nhảy đang chạy
         /// </summary>
-        public void DrawAs(Actor a, Vector2 pos, float dt, bool talking, string sectId, Item weapon, bool ride, string mountModel, bool combat, string playing = null, string dancing = null)
+        public void DrawAs(Actor a, Vector2 pos, float dt, bool talking, string sectId, Item weapon, bool ride, string mountModel, bool combat, string playing = null, string dancing = null, int leap = 0, float leapK = 0, Game.LeapRun leapRun = null)
         {
             float target = Iso.Yaw(a.Dir);
             yaw = snap ? target : Mathf.LerpAngle(yaw, target, 1 - Mathf.Exp(-dt * 14));
             body.Place(pos, yaw);
+            if (leap > 0) body.transform.position += new Vector3(0, LEAP_LIFT * body.Height3 * Mathf.Sin(Mathf.PI * leapK), 0);
 
             // Tốc độ thật của nhịp sim vừa qua, đổi ra chiều cao người mỗi giây
             double vx = (a.X - a.Px) / App.DT, vy = (a.Y - a.Py) / App.DT;
@@ -241,6 +258,7 @@ namespace LacKiem.Runtime
                 Talking = talking, Combat = combat, Skill = castId, Weapon = weapon?.WeaponType, Ride = ride && horse != null,
                 CastSerial = castSerial, HitSerial = hitSerial, LootSerial = lootSerial, CastDur = a.CastDur, Speed = spd,
                 ImpactAt = StrikeTiming.ImpactAt(a.CastDur, castFrac), Playing = playing, Dancing = dancing,
+                Leap = leap, LeapAir = leapRun != null ? (float)leapRun.Land : 0, LeapLand = leapRun != null ? (float)(leapRun.Dur - leapRun.Land) : 0,
             };
             motion.Step(s, dt);
             body.Animate(dt, motion.Clip, motion.Rate, motion.Restart);
@@ -283,6 +301,8 @@ namespace LacKiem.Runtime
             public string Playing;
             /// <summary>Điệu múa đang múa (Game.Dancing, không tính cầm khúc): clip múa lặp làm động tác nền thay đứng, đi, chạy</summary>
             public string Dancing;
+            /// <summary>Khinh công (Game.Leap): 0 không nhảy, 1 cất cánh và bay, 2 hạ cánh; LeapAir, LeapLand là số giây của hai pha đó</summary>
+            public int Leap; public float LeapAir, LeapLand;
         }
 
         /// <summary>Tốc độ tự nhiên của clip đi, chạy, chạy nhanh (chiều cao người mỗi giây, ước từ chu kỳ bước; chỉnh khi soi chân trượt)</summary>
@@ -330,6 +350,9 @@ namespace LacKiem.Runtime
         /// múa chỉ dáng nữ JX2 (FM_SEX) có; dáng nam chỉ có ngồi thiền
         /// </summary>
         public const string SONG_UP = "停琴1", SONG_SIT = "打坐";
+        /// <summary>Động tác khinh công của JX2: bật nhảy, đáp đất (mỗi động tác 0,5 giây ở tốc độ gốc)</summary>
+        const string LEAP_UP = "轻功-跃起", LEAP_DOWN = "轻功-落地";
+        string leapRole;
 
         /* ---------- Cầm khúc ngồi tấu, vũ đạo ---------- */
 
@@ -565,6 +588,21 @@ namespace LacKiem.Runtime
                 return; // clip chết không lặp nên giữ khung cuối
             }
             dead = false;
+
+            // Khinh công (Game.Leap): bật nhảy 轻功-跃起 giãn theo thời gian bay, chạm đất thì 轻功-落地 đúng thời gian đáp; thay mọi động tác
+            // khác. Thân thiếu hai động tác này (kit không phải JX2) thì đứng yên
+            if (s.Leap > 0)
+            {
+                string role = P + (s.Leap == 1 ? LEAP_UP : LEAP_DOWN);
+                if (role != leapRole)
+                {
+                    leapRole = role; shot = next = then = null; tail = false;
+                    float l = len(role), want = Math.Max(0.1f, s.Leap == 1 ? s.LeapAir : s.LeapLand);
+                    if (l > 0) Play(role, Clamp(l / want, 0.3f, 3f), true); else Play("dung", 1);
+                }
+                return;
+            }
+            leapRole = null;
 
             // Cầm khúc ngồi tấu (Game.Playing): ngồi xuống rồi gẩy đàn lặp tới khi khúc dừng; động tác của lần tung khúc, trúng đòn, nhặt đồ nhường
             if (s.Playing != null)

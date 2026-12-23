@@ -37,7 +37,7 @@ namespace LacKiem.Sim
         /// <summary>'ok' | 'cd' | 'mp' | 'lock' | 'far' | 'busy'</summary>
         public string Cast(string id, Actor t = null)
         {
-            var p = Player; if (p.State == "cast" || p.State == "dead" || Channel != null) return "busy";
+            var p = Player; if (p.State == "cast" || p.State == "leap" || p.State == "dead" || Channel != null) return "busy";
             var r = CanCast(id); if (r != "ok") return r; var sd = SkillAt(id);
             bool needT = !Skills.SelfCast(sd);
             if (needT && t == null) return "far";
@@ -129,7 +129,7 @@ namespace LacKiem.Sim
         /// </summary>
         public string CastAt(string id, double x, double y)
         {
-            var p = Player; if (p.State == "cast" || p.State == "dead" || Channel != null) return "busy";
+            var p = Player; if (p.State == "cast" || p.State == "leap" || p.State == "dead" || Channel != null) return "busy";
             var r = CanCast(id); if (r != "ok") return r; var sd = SkillAt(id);
             if (sd.Trap) return TrapAt(id, sd, x, y);
             if (Skills.SelfCast(sd)) return Cast(id);
@@ -186,7 +186,7 @@ namespace LacKiem.Sim
         /// <summary>Đặt bẫy ngay vào điểm (x, y) đã trong tầm: quay mặt về điểm đó rồi ra đòn</summary>
         string TrapNow(string id, double x, double y)
         {
-            var p = Player; if (p.State == "cast" || p.State == "dead" || Channel != null) return "busy";
+            var p = Player; if (p.State == "cast" || p.State == "leap" || p.State == "dead" || Channel != null) return "busy";
             var r = CanCast(id); if (r != "ok") return r; var sd = SkillAt(id);
             if (Dist(p.X, p.Y, x, y) > 1e-6) p.Dir = JsMath.Atan2(y - p.Y, x - p.X);
             HorseFor(sd);
@@ -292,7 +292,7 @@ namespace LacKiem.Sim
             if (up == null) return db;
             var r = db?.Clone() ?? new Buff { Good = false };
             if (up.Dur > 0) r.Dur = up.Dur;
-            if (up.Stun.HasValue) r.Stun = up.Stun; if (up.Root.HasValue) r.Root = up.Root;
+            if (up.Stun.HasValue) r.Stun = up.Stun; if (up.Root.HasValue) r.Root = up.Root; if (up.NoQg.HasValue) r.NoQg = up.NoQg;
             if (up.Slow.HasValue) r.Slow = up.Slow; if (up.AtkSlow.HasValue) r.AtkSlow = up.AtkSlow;
             if (up.DefP.HasValue) r.DefP = up.DefP; if (up.AtkP.HasValue) r.AtkP = up.AtkP; if (up.Dr.HasValue) r.Dr = up.Dr;
             if (up.Dps.HasValue) r.Dps = up.Dps; if (up.Acc.HasValue) r.Acc = up.Acc; if (up.AccP.HasValue) r.AccP = up.AccP;
