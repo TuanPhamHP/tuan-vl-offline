@@ -113,6 +113,7 @@ namespace LacKiem.Data
             ["rep"] = new[] { ":)", ":P", ":Z", ":S", "(wh)" }, ["rep_chui"] = new[] { ":@", ":T", ":F", "(qt)" },
             ["cam_on_mua"] = new[] { "(jz)", "(yz)", ":D", "(ws)" }, ["mua_sap"] = new[] { "(ws)", ":D", "(dm)" }, ["hoi_mua"] = new[] { "(yz)", "(jz)", ":)" },
             ["chot"] = new[] { "(ws)", "(dm)" }, ["tra_gia"] = new[] { ":S", "^^" }, ["thoi_khoi"] = new[] { ":T", "(bye)" }, ["het_han"] = new[] { "(bye)", ":<" },
+            ["tk_qua"] = new[] { "(sl)", ":D", "(gz)" }, ["tk_thua"] = new[] { ":L", "(kl)", ":(", "@@" }, ["pt_vao"] = new[] { "(ws)", "(dz)", ":)" }, ["boss_ra"] = new[] { "(dz)", "(gt)", "(qt)" },
             ["pk_gay"] = new[] { "(dz)", ":F", "(qt)", ":E" }, ["pk_bao_thu"] = new[] { ":@", "(dz)", ":F" }, ["pk_thang"] = new[] { ":K", ":T", ":E", "(sl)" }, ["pk_thua"] = new[] { ":@", "(kl)", ":F", ":L" }, ["cam_on_ban"] = new[] { "(ws)", ":)" }, ["bot_ok"] = new[] { ":L", "^^", "(ws)" }, ["bot_khong"] = new[] { ":T", ":S", "(xm)" },
         };
 
@@ -176,6 +177,10 @@ namespace LacKiem.Data
             ["tra_gia"] = new[] { "{gia} thôi, được thì chốt", "trả {gia}, hơn nữa thì thôi", "{gia} là hết cỡ rồi {me}" },
             ["thoi_khoi"] = new[] { "thôi khỏi", "đắt thế ai mua", "thôi để tôi tìm chỗ khác", "thôi không mua nữa" },
             ["het_han"] = new[] { "thôi không mua nữa", "chậm quá, mua chỗ khác rồi", "không trả lời thì thôi nhé" },
+            // Đội bot đi Tàng Kiếm (vòng 7): qua ải ({n} là số ải), thua, người chơi vừa vào đội
+            ["tk_qua"] = new[] { "qua ải {n} rồi ae", "ải {n} dễ ợt", "đánh tiếp ải sau thôi", "xong ải {n}, nghỉ tí uống thuốc" },
+            ["tk_thua"] = new[] { "chết hết rồi, đội gà quá", "ải {n} khó vl, giải tán", "lag chết cả đội", "thằng nào kéo boss thế", "toang ở ải {n}" },
+            ["pt_vao"] = new[] { "vào rồi đấy {me}, đi thôi", "đủ người, lên đường", "chào {me}, nhớ mang thuốc", "{me} vào rồi, tới sứ giả Tàng Kiếm đi" },
             // PK (vòng 6): bot lao vào đánh, báo thù, giết được người chơi, bị người chơi giết
             ["pk_gay"] = new[] { "nộp mạng đi {me}", "gặp tôi là xác định", "đứng im cho tôi chém", "{me} ơi chạy đi", "cho xin cái đầu {me}", "bãi này của tôi" },
             ["pk_bao_thu"] = new[] { "nhớ tôi không {me}", "trả thù đây", "lần trước mày giết tôi đấy", "nợ máu phải trả {me}" },

@@ -58,7 +58,7 @@ namespace LacKiem.Sim
             for (int i = Pcs.Count - 1; i >= 0; i--)
             {
                 var a = Pcs[i]; var s = pcs[a.Id];
-                bool keep = s.G.On && s.G.S.Map == here && (a.Hp > 0 || s.Down > 0) && Dist(a.X, a.Y, p.X, p.Y) < GiangHo.PC_FAR && i < GhViewCap;
+                bool keep = s.G.On && s.G.S.Map == here && (a.Hp > 0 || s.Down > 0) && Dist(a.X, a.Y, p.X, p.Y) < GiangHo.PC_FAR && i < GhViewCap && !GhInParty(s.G);
                 if (!keep) { PkForget(a); Pcs.RemoveAt(i); pcs.Remove(a.Id); }
             }
             if (Pcs.Count >= GhViewCap) return;
@@ -67,7 +67,7 @@ namespace LacKiem.Sim
                 foreach (var g in Gh)
                 {
                     if (Pcs.Count >= GhViewCap) return;
-                    if (!g.On || g.S.Map != here || g.Stall != (pass == 0)) continue;
+                    if (!g.On || g.S.Map != here || g.Stall != (pass == 0) || GhInParty(g)) continue;
                     bool has = false; foreach (var s in pcs.Values) if (s.G == g) { has = true; break; }
                     if (!has) PcSpawn(g);
                 }
@@ -175,6 +175,8 @@ namespace LacKiem.Sim
         /// <summary>Quái bot này đánh: con đang đánh nó, con nó đang đánh dở, rồi con gần mốc chưa ai đánh; bot hiếu chiến, cay cú có lúc cướp quái người chơi đang đánh</summary>
         Actor PcTarget(Actor a, PcState s)
         {
+            // Boss map ra mà đủ cấp, trong tầm thì kéo tới đánh (tranh boss với người chơi như người thật)
+            var boss = PcBoss(a); if (boss != null) { a.Target = boss.Id; return boss; }
             Actor cur = Tr(a.Target) ? MobAlive(a.Target) : null;
             if (cur != null && AllyFoe(cur) && Dist(cur.X, cur.Y, s.Ax, s.Ay) < GiangHo.PC_ENGAGE + 6) return cur;
             Actor best = null; double bd = double.MaxValue; var d = s.G.Def;

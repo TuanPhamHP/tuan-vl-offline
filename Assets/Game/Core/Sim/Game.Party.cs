@@ -153,7 +153,8 @@ namespace LacKiem.Sim
             while (Allies.Count < n && Allies.Count < Bots.PARTY_MAX - 1)
             {
                 BotDef best = null; double bs = double.MaxValue;
-                foreach (var b in Bots.ALL)
+                // Giang hồ bật thì chỉ rủ được người đang online, rảnh (Game.GiangHo.Party.cs)
+                foreach (var b in PartyPool())
                 {
                     if (InParty(b)) continue; double lv = BotLvl(b); if (lv < need) continue;
                     double sc = Math.Abs(lv - C.Lvl) + (have.Contains(b.Sect) ? 1000 : 0);
@@ -175,7 +176,7 @@ namespace LacKiem.Sim
         {
             if (Allies.Count >= Bots.PARTY_MAX - 1) { Log("Đội đã đủ 8 người.", "bad"); return; }
             BotDef best = null; double bs = double.MaxValue; string q = ChatCmd.Fold(name ?? "");
-            foreach (var b in Bots.ALL)
+            foreach (var b in PartyPool())
             {
                 if (InParty(b)) continue;
                 if (sect != null ? b.Sect != sect : q.Length == 0 || !ChatCmd.Fold(b.Name).Contains(q)) continue;

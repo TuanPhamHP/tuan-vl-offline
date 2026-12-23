@@ -36,7 +36,7 @@ Mỗi vòng ra bản chạy được, chủ dự án bấm Play thử rồi góp
 | 4 | Sạp bot, bảng xem sạp, mua; tin rao có link món; bot thu mua; giá thị trường | Xong lõi và test (23/12/2026); tin rao nêu đúng món trên sạp nhưng chưa bấm vào tên món trong chat được |
 | 5 | Sạp người chơi, mặc cả, cửa sổ giao dịch | Xong lõi và test (23/12/2026) |
 | 6 | PK: chế độ, điểm PK, tên đỏ, cừu nhân, bot hiếu chiến, báo thù | Xong lõi và test (23/12/2026); cân bằng PvP chờ chủ dự án thử |
-| 7 | Đội bot đi Tàng Kiếm, tuyển người chơi; boss map; lập đội chỉ lấy bot đang online | |
+| 7 | Đội bot đi Tàng Kiếm, tuyển người chơi; boss map; lập đội chỉ lấy bot đang online | Xong lõi và test (23/12/2026) |
 | 8 | Trồng cây, hôi trái, hảo hữu, xếp hạng | |
 | 9 | Chat bằng AI qua Worker (sau đồng bộ save vòng 2); hồ sơ bot và xếp hạng lên D1 | |
 
@@ -95,16 +95,23 @@ Mỗi vòng ra bản chạy được, chủ dự án bấm Play thử rồi góp
 - Lưu: `Char.Pk` (chế độ, điểm, cừu nhân; vẫn bản 23, `FixPk` sửa dữ liệu dị dạng).
 - Cân bằng chưa chốt: test cho thấy người chơi cấp 60 chỉ dùng đòn thường thua bot cấp 35 (bot dùng chiêu, uống 3 bình). Chờ chủ dự án thử tay rồi chỉnh `PK_DMG`, số bình, máu bot.
 
-## 9. Biểu cảm JX2: nguồn trong client
+## 9. Đội bot, tuyển đội, boss (vòng 7)
+
+- Đội bot (`Game.GiangHo.Party.cs`, chỉ trong phiên): bot đang đi phó bản (từ cấp 30, không ngồi sạp, không trong đội người chơi) gom vào đội cùng mức Tàng Kiếm (`TangKiem.DefaultTier` theo cấp), ưu tiên phái chưa có. Đủ 5 người, hay gom quá 10 phút mà có 4 người, thì vào ải; bot trong ải không hiện thân ở đâu. Mỗi ải 3 tới 7 phút, thắng với xác suất 0,6 + 0,025 × (cấp trung bình − mức), kẹp 0,35..0,95, thiếu người thì trừ. Qua ải 5 thì thông báo hệ thống "Đội của … đã vượt qua ải 5" (thay thông báo ngẫu nhiên cũ), thua thì một bot than trên kênh Thế giới, có lúc khoe khi qua.
+- Tuyển: đội thiếu người thì đội trưởng rao trên kênh Thế giới mỗi 2 tới 4 phút, nêu mức và một phái đội chưa có. Trong 2 phút sau tin rao, người chơi gõ "+1", "cho vào", "xin vào", "vào đội"… thì vào đội đó nếu đủ cấp mức và đội chưa vào ải: đội cũ của người chơi giải tán, các bot thành đồng đội thật như lệnh pt; không đủ điều kiện thì đội trưởng nói lý do.
+- Lập đội bằng chat (pt, mời) khi giang hồ bật chỉ lấy bot đang online, không ở đội bot, không ngồi sạp (`PartyPool`); 60 bot mới cũng vào đội được (BotDef tạo một lần theo hồ sơ giang hồ). Giang hồ tắt thì như cũ.
+- Boss map: boss ra ở map người chơi đang đứng thì một bot hiện thân báo trên kênh Thế giới; bot hiện thân cấp từ cấp boss − 8, cách boss không quá 45 ô thì kéo tới đánh, hạ được thì người chơi không được gì (luật quái do bot hạ).
+
+## 10. Biểu cảm JX2: nguồn trong client
 
 Đã dò và giải ngày 23/12/2026 (script nháp, chưa đưa vào `Tools/Jx2Gen`): cấu hình là tệp băm `02a39b43` (bản `shiina`, 159 mục `[FaceK]` với `Tip` tên TCVN3, `Text` mã gõ như `:)` `:D` `(dz)` `(bye)`, `Spr` đường dẫn tranh), tranh ở `\UImage\表情符等\*.spr`, phần lớn 20 × 20, 22 biểu cảm động (nhịp khung trong đầu tệp `.spr`, đơn vị đoán là ms). Mục 1–74 và 143, 158, 159 là biểu cảm; 75–142 là chữ số, chữ "Né", "Kháng", "Kinh nghiệm" cho tin hệ thống. Client chèn tranh bằng `<pic=K−1>`. Thiếu tranh mục 144–157 (biểu tượng danh vọng) trong pak. Cửa sổ chọn biểu cảm `ui/fb65a16c` (11 × 2 ô 20 × 20), nút mở `b表情图标_a.spr`. Bộ giải dùng lại `jxpak`, `spr`, `jxmap.tcvn3` ở `~/personal/jx2-assets/tools/map` như `gen_ui.py`.
 
-## 10. Chưa chốt
+## 11. Chưa chốt
 
 - Có làm cửa sổ chọn biểu cảm như JX2 (11 × 2 ô) và cho biểu cảm động không.
 - Số món Cực phẩm bot bán mỗi ngày (đang 3) và giá đồ trên sạp (đang giá thương nhân thu mua × 150) chờ chủ dự án thử rồi chỉnh.
 
-## 11. Chỗ trong code
+## 12. Chỗ trong code
 
 | Phần | Tệp |
 | --- | --- |
@@ -121,6 +128,7 @@ Mỗi vòng ra bản chạy được, chủ dự án bấm Play thử rồi góp
 | Sạp hàng | `Core/Sim/Game.GiangHo.Stall.cs` (`StallWares`, `StallBuys`, `StallBuyWhy`, `StallBuy`, `StallSellWhy`, `StallSell`, `StallNear`, `GhBargain`, `RareToday`); vị trí sạp `StallSpot` ở `Game.GiangHo.Pc.cs`; bảng `Runtime/UI/Panels/StallPanel.cs` (id "stall", `StallPanel.BotId`); nút ngữ cảnh `HudLayout` (`#sap:`); bảng hiệu ở `Hud.Overlay` |
 | Sạp người chơi, giao dịch | `Core/Sim/Game.GiangHo.Trade.cs` (`MyStallOpen`, `MyStallAdd`, `MyStallTick`, `Offer`, `GhOfferTick`, `TradeAccept`, `TradeDecline`, `TradeHaggle`, `MarketPrice`); bảng `MyStallPanel`, `TradePanel`; báo lời mời ở `HudChat.ChatFrame` |
 | PK | `Core/Sim/Game.GiangHo.Pk.cs` (`PkMode`, `SetPkMode`, `PkCanHit`, `PkAttack`, `PkSync`, `PcFight`, `PkKilledBy`, `PkKilled`, `PkLossK`); móc trong `Hit` (hệ số PK), `TickMob` (bỏ qua bot), `ApplyDamage` (`PkHurt`, cừu nhân, mất kinh nghiệm); bảng `PkPanel` (id "pk"); tên đỏ ở `Hud.Overlay` |
+| Đội bot, tuyển đội, boss | `Core/Sim/Game.GiangHo.Party.cs` (`GhParties`, `GhPartyStep`, `GhPartyRecruit`, `GhRecruiting`, `GhTryJoin`, `PartyPool`, `BotDefOf`, `GhBossTick`, `PcBoss`); `FormParty`, `Invite` duyệt `PartyPool` |
 | Bảng Giang hồ, tần suất chat | `Runtime/UI/Panels/GiangHoPanel.cs` (id "online", mở bằng nút nhanh `@online` trong `HudChat.CHIPS`); `App.GhChat` (PlayerPrefs `lk_gh_chat`) đặt `Game.GhChatK`, chỉnh ở `SettingsPanel.ViewTab` |
 | Vẽ bot hiện thân | `WorldView` (vòng `g.Pcs`, nhánh Hero3D chung với đồng đội), tên trên đầu ở `Hud.Overlay` (`NAME_PC`) |
 | Nhật ký | `HudLayout`: tab Tổng hợp, Thế giới (gồm Lân cận), Rao bán, Chiến đấu, Hệ thống; tone `tg`, `ln`, `rb`, `ht` (màu ở `Hud.TONE`) |

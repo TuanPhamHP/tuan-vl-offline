@@ -143,7 +143,7 @@ namespace LacKiem.Sim
                 else if (p > 0 && GhNext() < 1 - Math.Exp(-dt * p / ((1 - p) * len))) GhLogin(g);
             }
             w.T = now;
-            PcSync(); MyStallTick(dt); GhOfferTick(dt); PkDecay(dt);
+            GhPartyStep(dt); PcSync(); MyStallTick(dt); GhOfferTick(dt); PkDecay(dt); GhBossTick();
         }
 
         void GhLogin(GhLive g)
@@ -336,11 +336,12 @@ namespace LacKiem.Sim
                 case "sect": return Skills.SECTS[d.Sect]?.Name;
                 case "sect2":
                 {
+                    if (ghPty?.NeedSect != null) return Skills.SECTS[ghPty.NeedSect]?.Name;
                     var js = Skills.JOINABLE; if (js.Length < 2) return null;
                     string s; do s = js[(int)(GhNext() * js.Length)]; while (s == d.Sect);
                     return Skills.SECTS[s]?.Name;
                 }
-                case "tier": return Js.Num(TangKiem.DefaultTier(lv));
+                case "tier": return Js.Num(ghPty != null ? ghPty.Tier : TangKiem.DefaultTier(lv));
                 case "goods": return ghBuy != null ? (ghBuy.Goods == "iron" ? "tinh thiết" : ItemLooks.Goods(ghBuy.Goods)?.Name) : GiangHoTalk.GOODS[(int)(GhNext() * GiangHoTalk.GOODS.Length)];
                 case "item":
                     // Bot đang bày sạp rao đúng món trên sạp (giá cùng giá sạp), bot khác rao món sinh tạm
@@ -396,7 +397,8 @@ namespace LacKiem.Sim
         {
             var g = GhPick(b => b.S.Lvl >= 30 ? 1 : 0); if (g == null) return;
             double r = GhNext();
-            GhSys(g, r < 0.25 ? "tk" : r < 0.6 ? "enh_ok" : "enh_fail");
+            // Qua ải cuối Tàng Kiếm do đội bot thật báo (Game.GiangHo.Party.cs), ở đây chỉ còn cường hóa
+            GhSys(g, r < 0.5 ? "enh_ok" : "enh_fail");
         }
 
         /// <summary>Gửi tin ra nhật ký (tone là kênh: tg Thế giới, rb Rao bán, ht Hệ thống), rồi có thể hẹn một bot khác đáp</summary>
@@ -436,7 +438,9 @@ namespace LacKiem.Sim
         void GhHear(string text)
         {
             meSay = text; meSayT = GiangHo.BUBBLE_S + text.Length * GiangHo.BUBBLE_PER_CHAR;
-            if (Gh.Count == 0 || GhChatK <= 0) return;
+            if (Gh.Count == 0) return;
+            // Vừa có tin tuyển đội Tàng Kiếm mà người chơi gõ "+1", "cho vào"… thì xin vào đội đó
+            if (GhTryJoin(text) || GhChatK <= 0) return;
             string sit = GhIntent(text), t = " " + ChatCmd.Fold(text) + " ";
             // Bot được nhắc tên (tên dài nhất khớp trọn chữ) đáp riêng
             GhLive named = null; int best = 0;

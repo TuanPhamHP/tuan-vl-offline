@@ -97,6 +97,16 @@ namespace LacKiem.Data
         public const double PK_DOSAT_WAR = 0.72, PK_CHIEN_WAR = 0.35, PK_SEEK = 12, PK_DROP = 25, PK_DMG = 0.1, PK_REVENGE_FR = -30, PK_FR_KILL = 40;
         public const double PK_DECAY = 1800, PK_LOSS_PER = 0.5, PK_LOSS_MAX = 2;
         public const int PK_POTS = 3, PK_FOES_MAX = 20;
+        /// <summary>
+        /// Đội bot đi Tàng Kiếm (vòng 7): đội TK_SIZE người; gom người quá TK_FORM_WAIT giây mà có TK_SIZE − 1 người thì vẫn vào ải; mỗi ải
+        /// TK_STAGE_MIN..TK_STAGE_MAX giây; thiếu người thì rao tuyển mỗi TK_RECRUIT_MIN..TK_RECRUIT_MAX giây, tin tuyển mời người chơi được
+        /// trong TK_RECRUIT_S giây; bot trong ải đặt map TK_MAP (không hiện thân ở đâu)
+        /// </summary>
+        public const int TK_SIZE = 5;
+        public const double TK_FORM_WAIT = 600, TK_STAGE_MIN = 180, TK_STAGE_MAX = 420, TK_RECRUIT_MIN = 120, TK_RECRUIT_MAX = 240, TK_RECRUIT_S = 120;
+        public const string TK_MAP = "tangkiem_bot";
+        /// <summary>Boss map: bot hiện thân cấp từ cấp boss − BOSS_LVL_GAP, cách boss không quá BOSS_R ô thì kéo tới đánh</summary>
+        public const double BOSS_LVL_GAP = 8, BOSS_R = 45;
         /// <summary>Lời hỏi mua: sau OFFER_CD giây nghỉ, trung bình OFFER_EVERY giây có một lời; lời mời chờ trả lời OFFER_S giây</summary>
         public const double OFFER_CD = 420, OFFER_EVERY = 240, OFFER_S = 90;
         /// <summary>Giá rao bán của bot: giá thương nhân thu mua (Items.SellPrice) nhân PRICE_K, rồi nhân theo máu buôn bán (tạm, vòng 4 làm giá thị trường)</summary>

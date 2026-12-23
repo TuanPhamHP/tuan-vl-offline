@@ -420,6 +420,40 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void DoiBotDiTangKiem()
+        {
+            var g = NewGame(AT21); g.C.Lvl = 50; var logs = Run(g, 5400);
+            Assert.IsTrue(logs.Exists(l => l.Tone == "ht" && l.Text.Contains("vượt qua ải 5")), "trong 90 phút cao điểm phải có đội bot qua hết Tàng Kiếm");
+            Assert.IsTrue(logs.Exists(l => l.Tone == "tg" && ChatCmd.Fold(l.Text).Contains("tk")), "đội thiếu người thì rao tuyển");
+        }
+
+        [Test]
+        public void NguoiChoiVaoDoiBotQuaTinTuyen()
+        {
+            var g = NewGame(AT21); g.C.Lvl = 60; g.Refresh();
+            Game.GhParty p = null;
+            for (int i = 0; i < 20 * 3600 && p == null; i++) { g.Tick(0.05); g.Events.Clear(); p = g.GhRecruiting; if (p != null && p.Tier > g.C.Lvl) p = null; }
+            Assert.IsNotNull(p, "phải có đội rao tuyển");
+            var members = new List<Game.GhLive>(p.Members);
+            g.Chat("+1");
+            Assert.AreEqual(members.Count, g.Allies.Count, "các bot của đội thành đồng đội");
+            Assert.IsFalse(g.GhParties.Contains(p));
+            foreach (var m in members) Assert.IsTrue(g.Allies.Exists(a => a.Name == m.Def.Name));
+            Run(g, 10);
+            foreach (var a in g.Pcs) Assert.IsFalse(members.Exists(m => m.Def.Name == a.Name), "đồng đội không hiện thân thêm lần nữa");
+            g.Disband(); Assert.AreEqual(0, g.Allies.Count);
+        }
+
+        [Test]
+        public void LapDoiChiLayNguoiOnline()
+        {
+            var g = NewGame(AT21); g.C.Lvl = 50; Run(g, 5);
+            g.Chat("pt");
+            Assert.Greater(g.Allies.Count, 0);
+            foreach (var a in g.Allies) Assert.IsTrue(g.Gh.Exists(x => x.Def.Name == a.Name && x.On), a.Name + " phải đang online");
+        }
+
+        [Test]
         public void KieuGoVaGia()
         {
             var r = new Rng(5); Func<double> f = r.Next;
