@@ -14,6 +14,8 @@ namespace LacKiem.Sim
     {
         /// <summary>Bot giang hồ đang hiện thân trên map này (Kind "pc")</summary>
         public List<Actor> Pcs = new List<Actor>();
+        /// <summary>Số lần bot nhảy vào quái người chơi đang đánh trong phiên (đo nhịp cướp quái)</summary>
+        public int GhKsTimes;
         /// <summary>Trần số bot hiện thân (Runtime đặt theo mức đồ họa: điện thoại 10, máy tính 24)</summary>
         public int GhViewCap = 24;
 
@@ -24,6 +26,8 @@ namespace LacKiem.Sim
             public SkillDef Pend; public double PendX, PendY, PendT, Think, PotCd, Quiet, Down, Idle;
             /// <summary>Mốc: chỗ dạo quanh (thành) hoặc tâm bãi (map luyện công)</summary>
             public double Ax, Ay;
+            /// <summary>Ô kề đang bước sang khi đuổi mà kẹt góc nhìn (PcChase) và giây còn được bước</summary>
+            public Pt SideTo; public double SideT;
             /// <summary>Câu vừa nói (bong bóng trên đầu) và giây còn hiện</summary>
             public string Bubble; public double BubbleT;
             /// <summary>
@@ -31,6 +35,8 @@ namespace LacKiem.Sim
             /// gây sự; vừa bị người chơi đánh; số bình đã uống trong lần giao chiến; chiêu đang niệm nhắm người chơi
             /// </summary>
             public bool Hostile, Engaged, Innocent, Provoked, ByPlayer, PendVs; public int PvpPots;
+            /// <summary>Cướp quái: giờ (đồng hồ giang hồ) cân nhắc lần tới, giờ hết thời gian chờ sau lần cướp trước</summary>
+            public double KsAt, KsCdUntil;
             /// <summary>Vòng 8: đang hôi trái cây người chơi (luật kẻ hôi trái, Game.Plant.cs); đang ra thu cây của mình</summary>
             public Robber Rob; public GhTree Tree;
         }
@@ -64,14 +70,17 @@ namespace LacKiem.Sim
                 if (!keep) { if (s.Rob?.Carry != null) Log($"{s.G.Def.Name} đã ôm mất một trái.", "bad"); PkForget(a); Pcs.RemoveAt(i); pcs.Remove(a.Id); }
             }
             if (Pcs.Count >= GhViewCap) return;
-            // Sạp đang bày ở map này hiện trước (người chơi tới mua được), rồi tới người khác
+            // Sạp đang bày ở map này hiện trước (người chơi tới mua được), tối đa STALL_VIEW phần trần để còn chỗ cho người đi lại, rồi tới người khác
+            int stalls = 0, stallCap = (int)Math.Ceiling(GhViewCap * GiangHo.STALL_VIEW);
+            foreach (var s in pcs.Values) if (s.G.Stall) stalls++;
             for (int pass = 0; pass < 2; pass++)
                 foreach (var g in Gh)
                 {
                     if (Pcs.Count >= GhViewCap) return;
+                    if (pass == 0 && stalls >= stallCap) break;
                     if (!g.On || g.S.Map != here || g.Stall != (pass == 0) || GhInParty(g)) continue;
                     bool has = false; foreach (var s in pcs.Values) if (s.G == g) { has = true; break; }
-                    if (!has) PcSpawn(g);
+                    if (!has) { PcSpawn(g); if (pass == 0) stalls++; }
                 }
         }
 
@@ -132,8 +141,18 @@ namespace LacKiem.Sim
         /// <summary>Chỗ bày sạp: vòng quanh điểm vào thành, mỗi bot một góc và bán kính cố định (sạp tụ thành khu chợ như JX2)</summary>
         Pt StallSpot(GhDef d)
         {
-            var e = Map.Entry; double an = GiangHo.DayRoll(d, 0, 41) * 6.28, r = 4 + GiangHo.DayRoll(d, 0, 42) * 6;
-            return PathFind.NearestFree(Map, new Pt(e.X + JsMath.Cos(an) * r, e.Y + JsMath.Sin(an) * r));
+            // Góc cố định theo bot (sạp tụ thành khu chợ); trùng chỗ sạp đang bày (gần hơn STALL_GAP ô) thì thử góc kế của chính bot đó
+            var e = Map.Entry; Pt first = null;
+            for (int k = 0; k < 8; k++)
+            {
+                double an = GiangHo.DayRoll(d, k, 41) * 6.28, r = 4 + GiangHo.DayRoll(d, k, 42) * 7;
+                var at = PathFind.NearestFree(Map, new Pt(e.X + JsMath.Cos(an) * r, e.Y + JsMath.Sin(an) * r));
+                if (at == null) continue;
+                first ??= at; bool clash = false;
+                foreach (var a in Pcs) if (pcs[a.Id].G.Stall && Dist(a.X, a.Y, at.X, at.Y) < GiangHo.STALL_GAP) { clash = true; break; }
+                if (!clash) return at;
+            }
+            return first;
         }
 
         /// <summary>
@@ -197,6 +216,9 @@ namespace LacKiem.Sim
             Actor cur = Tr(a.Target) ? MobAlive(a.Target) : null;
             if (cur != null && AllyFoe(cur) && Dist(cur.X, cur.Y, s.Ax, s.Ay) < GiangHo.PC_ENGAGE + 6) return cur;
             Actor best = null; double bd = double.MaxValue; var d = s.G.Def;
+            // Cướp quái: bot rảnh chỉ cân nhắc KS_EVERY giây một lần, và cướp xong phải chờ KS_CD giây
+            bool ks = false;
+            if (ghClock >= s.KsAt) { s.KsAt = ghClock + GiangHo.KS_EVERY; ks = ghClock >= s.KsCdUntil && GhNext() < (d.War + d.Salty) * GiangHo.KS_P; }
             foreach (var m in Mobs)
             {
                 if (m.Kind == "pc" || !AllyFoe(m) || m.Def.Boss == true && m.Lvl > a.Lvl + 5) continue;
@@ -206,11 +228,11 @@ namespace LacKiem.Sim
                 if (Tr(m.Target))
                 {
                     // Quái người chơi hay bot khác đang đánh: chỉ bot hiếu chiến, cay cú mới nhảy vào (cướp quái)
-                    if (m.Target != Player.Id || GhNext() > (d.War + d.Salty) * 0.04) continue;
+                    if (m.Target != Player.Id || !ks) continue;
                 }
                 if (dm < bd) { bd = dm; best = m; }
             }
-            if (best != null) a.Target = best.Id;
+            if (best != null) { a.Target = best.Id; if (best.Target == Player.Id) { s.KsCdUntil = ghClock + GiangHo.KS_CD; GhKsTimes++; } }
             return best;
         }
 
@@ -291,13 +313,28 @@ namespace LacKiem.Sim
                 var sk = PcPick(a, s, t, dist); if (sk == null) { a.Target = 0; PcWander(a, s, dt); continue; }
                 bool nova = sk.Kind == "nova"; bool self = Skills.SelfCast(sk) && !nova;
                 double reach = self ? 1e9 : nova ? sk.Radius * 0.8 : sk.Range + t.R * 0.6;
-                if (!self && (dist > reach || !ClearLine(a.X, a.Y, t.X, t.Y, 0.05))) { Chase(a, t.X, t.Y, Math.Max(1, (nova ? sk.Radius * 0.8 : sk.Range) * 0.85), dt); continue; }
-                a.Path = new List<Pt>(); a.Dir = JsMath.Atan2(t.Y - a.Y, t.X - a.X);
+                if (!self && (dist > reach || !ClearLine(a.X, a.Y, t.X, t.Y, 0.05))) { PcChase(a, s, t, Math.Max(1, (nova ? sk.Radius * 0.8 : sk.Range) * 0.85), dt); continue; }
+                s.SideTo = null; a.Path = new List<Pt>(); a.Dir = JsMath.Atan2(t.Y - a.Y, t.X - a.X);
                 if (Tr(sk.Cd)) s.Cds[sk.Id] = sk.Cd * (1 - a.St.Cdr);
                 a.Mp = Math.Max(0, a.Mp - sk.Mp);
                 a.State = "cast"; a.StateT = 0; a.CastDur = sk.Cast / (1 + Math.Min(Attrs.CAPS.Haste, a.St.Haste + Mod(a, ModK.Haste)));
                 s.Pend = sk; s.PendT = t.Id; s.PendX = t.X; s.PendY = t.Y; s.CastN++; s.CastId = sk.Id;
             }
+        }
+
+        /// <summary>
+        /// Đuổi mục tiêu để ra đòn; đứng sát mà đường thẳng bị góc ô chặn (chase coi là tới, cast báo xa) thì bước sang ô kề như lệnh đánh của
+        /// người chơi (SideSpot), đi hết bước đó rồi mới đuổi tiếp. Trước 23/12/2026 bot Đồ sát có lúc đứng cạnh người chơi cả phút không ra đòn
+        /// </summary>
+        void PcChase(Actor a, PcState s, Actor t, double range, double dt)
+        {
+            if (s.SideTo != null)
+            {
+                s.SideT -= dt; if (!Step(a, s.SideTo.X, s.SideTo.Y, dt) || Dist(a.X, a.Y, s.SideTo.X, s.SideTo.Y) < 0.05 || s.SideT <= 0) s.SideTo = null;
+                return;
+            }
+            double x0 = a.X, y0 = a.Y; Chase(a, t.X, t.Y, range, dt);
+            if (a.X == x0 && a.Y == y0) { var nb = SideSpot(a, t.X, t.Y); if (nb != null && Step(a, nb.X, nb.Y, dt)) { s.SideTo = nb; s.SideT = 0.8; } }
         }
 
         /// <summary>Đi dạo: tới một điểm quanh mốc (trong thành có lúc ghé một NPC), đứng nghỉ một lúc rồi đi tiếp; bot máu buôn bán đứng yên lâu hơn</summary>

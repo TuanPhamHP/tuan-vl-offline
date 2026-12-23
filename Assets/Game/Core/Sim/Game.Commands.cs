@@ -58,7 +58,7 @@ namespace LacKiem.Sim
             if (!Jx2Items.Loaded) return 0; var c = C; int n = 0; double money = 0;
             for (int i = c.Bag.Count - 1; i >= 0; i--) if (c.Bag[i].T == null) { money += Items.SellPrice(c.Bag[i]); c.Bag.RemoveAt(i); n++; }
             foreach (var k in c.Equip.Keys()) { var it = c.Equip[k]; if (it != null && it.T == null) { money += Items.SellPrice(it); c.Equip.Delete(k); n++; } }
-            if (n > 0) { c.Money += money; Log("Đồ cũ đã đổi sang hệ đồ JX2: thu mua " + Js.Num(n) + " món đồ cũ, được " + Js.Num(money) + " đồng.", "good"); }
+            if (n > 0) { c.Money += money; Log("Đồ cũ đã đổi sang hệ đồ JX2: thu mua " + Js.Num(n) + " món đồ cũ, được " + Economy.Money(money) + ".", "good"); }
             return n;
         }
         /// <summary>

@@ -268,7 +268,8 @@ namespace LacKiem.Tests
             Assert.IsTrue(Shops.Usable(Economy.PILL) && Shops.Usable(Economy.PILL_DAI) && !Shops.Usable("loi_luan_hoi") && Shops.Usable("tu_chan_yeu_quyet") && Shops.Usable("dai_nhan_sam") && !Shops.Usable("nu_oa_tinh_thach"));
             // Danh sách món cho Túi đồ: món đang bán trừ ngựa, rồi món của hai quầy cũ (người đã mua vẫn thấy); không lặp, đan ủy thác đứng đầu
             Assert.AreEqual(31, Shops.HELD.Length, "21 món của tài liệu thiết kế, hai món đan, ba loại hạt giống, Anh Hùng Thiếp, ba vật phẩm nhiệm vụ và Rương đưa thư");
-            Assert.AreEqual("Đổi yếu quyết ở Hành Cước Thương Nhân (Biện Kinh, Tương Dương, Thành Đô, từ 18 giờ): 2 tấm và 2 vàng một cuốn.", Shops.UseLine("lenh_bai_vodang", false));
+            // Giá in bằng tiền của game (2 vàng JX2 là 200 bạc), cùng cách in với bảng Hành Cước
+            Assert.AreEqual("Đổi yếu quyết ở Hành Cước Thương Nhân (Biện Kinh, Tương Dương, Thành Đô, từ 18 giờ): 2 tấm và 200 bạc một cuốn.", Shops.UseLine("lenh_bai_vodang", false));
             Assert.AreEqual(Economy.PILL, Shops.HELD[0]);
             Assert.AreEqual(Shops.HELD.Length, new HashSet<string>(Shops.HELD).Count);
             foreach (var id in Shops.HELD) { Assert.IsNotNull(ItemLooks.GOODS_LOOKS[id]); Assert.AreEqual("k_" + Shops.MatKey(id, false), Shops.MatKey(id, true)); }

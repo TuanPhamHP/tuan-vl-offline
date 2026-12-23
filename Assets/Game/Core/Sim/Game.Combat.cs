@@ -731,7 +731,7 @@ namespace LacKiem.Sim
             void put(Drop x)
             {
                 double a = Rng.Range(0, 6.28), r = Rng.Range(0.2, boss ? 1.4 : 0.6); var q = PathFind.NearestFree(Map, new Pt(m.X + JsMath.Cos(a) * r, m.Y + JsMath.Sin(a) * r));
-                x.Id = nid++; x.X = q?.X ?? m.X; x.Y = q?.Y ?? m.Y; x.T = 60;
+                x.Id = nid++; x.X = q?.X ?? m.X; x.Y = q?.Y ?? m.Y; x.T = Tr(x.LsK) || Tr(x.LsT) ? Economy.STONE_LIFE : 60;
                 Drops.Add(x);
             }
             // Quái cứng hơn thì mỗi con rơi nhiều hơn (lk, MOB_HARD.loot), thu mỗi giờ giữ gần như cũ; boss giữ nguyên

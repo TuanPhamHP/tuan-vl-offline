@@ -441,17 +441,7 @@ namespace LacKiem.Sim
                         // đứng yên mãi (Đường Môn từng đứng 7 phút ở Huyết Liên Đàn; Nga Mi kẹt ở Cô đảo, Thánh Chiến kẹt khi bước về giữa ô rồi
                         // chase lại kéo ra chỗ cũ). Không nhúc nhích thì bước tới tâm ô của mình hoặc ô trống kề bên: ưu tiên chỗ nhìn thẳng
                         // được tới mục tiêu, rồi chỗ gần mục tiêu nhất; đi chéo không cắt góc ô chặn. Đi hết bước đó (sideTo) rồi mới đuổi tiếp
-                        if (p.X == x0 && p.Y == y0)
-                        {
-                            double cx = Math.Floor(p.X) + 0.5, cy = Math.Floor(p.Y) + 0.5, bd = 1e9; Pt nb = null;
-                            if (Blocked(cx, cy)) { var f = PathFind.NearestFree(Map, new Pt(cx, cy)); if (f != null) { cx = f.X; cy = f.Y; } }
-                            for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++)
-                            {
-                                double x = cx + i, y = cy + j; if (Blocked(x, y) || (i != 0 && j != 0 && (Blocked(cx + i, cy) || Blocked(cx, cy + j))) || Dist(x, y, p.X, p.Y) < 0.05) continue;
-                                double dd = Dist(x, y, t.X, t.Y) - (ClearLine(x, y, t.X, t.Y, 0.05) ? 100 : 0); if (dd < bd) { bd = dd; nb = new Pt(x, y); }
-                            }
-                            if (nb != null && Step(p, nb.X, nb.Y, dt)) { sideTo = nb; sideT = 0.8; }
-                        }
+                        if (p.X == x0 && p.Y == y0) { var nb = SideSpot(p, t.X, t.Y); if (nb != null && Step(p, nb.X, nb.Y, dt)) { sideTo = nb; sideT = 0.8; } }
                     }
                 }
             }
@@ -467,6 +457,22 @@ namespace LacKiem.Sim
         }
 
         /* ---------------- Di chuyển ---------------- */
+        /// <summary>
+        /// Chỗ bước sang khi đuổi mà không nhúc nhích (cast đòi tầm nhìn chặt hơn chase, xem lệnh đánh ở trên): tâm ô của mình hoặc ô trống
+        /// kề bên, ưu tiên chỗ nhìn thẳng được tới (tx, ty), rồi chỗ gần nhất; đi chéo không cắt góc ô chặn. null nếu không có chỗ nào
+        /// </summary>
+        Pt SideSpot(Actor a, double tx, double ty)
+        {
+            double cx = Math.Floor(a.X) + 0.5, cy = Math.Floor(a.Y) + 0.5, bd = 1e9; Pt nb = null;
+            if (Blocked(cx, cy)) { var f = PathFind.NearestFree(Map, new Pt(cx, cy)); if (f != null) { cx = f.X; cy = f.Y; } }
+            for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++)
+            {
+                double x = cx + i, y = cy + j; if (Blocked(x, y) || (i != 0 && j != 0 && (Blocked(cx + i, cy) || Blocked(cx, cy + j))) || Dist(x, y, a.X, a.Y) < 0.05) continue;
+                double dd = Dist(x, y, tx, ty) - (ClearLine(x, y, tx, ty, 0.05) ? 100 : 0); if (dd < bd) { bd = dd; nb = new Pt(x, y); }
+            }
+            return nb;
+        }
+
         bool Step(Actor a, double tx, double ty, double dt)
         {
             double dx = tx - a.X, dy = ty - a.Y, d = JsMath.Hypot(dx, dy), v = SpeedOf(a) * dt;

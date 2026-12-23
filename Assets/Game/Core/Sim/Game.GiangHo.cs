@@ -189,16 +189,17 @@ namespace LacKiem.Sim
         {
             var d = g.Def; double lv = g.S.Lvl, r = GhNext();
             GhMaps(); var here = Map?.Def;
-            string act = d.Kind == 3 ? "luyen" : r < 0.15 + d.Trade * 0.3 ? "thanh" : lv >= 30 && r < 0.3 + d.Trade * 0.3 ? "phoban" : "luyen";
+            string act = d.Kind == 3 ? "luyen" : r < 0.15 + d.Trade * 0.3 ? "thanh" : lv >= 30 && r < GiangHo.PHOBAN_P + d.Trade * 0.3 ? "phoban" : "luyen";
             bool fieldHere = here != null && here.Town != true && World.Open(here.Id) && here.Min <= lv + 3 && lv <= here.Max + 8;
+            // Bot máu buôn bán đi dạo thành thì có lúc ngồi bày sạp, ngồi lâu gấp STALL_STAY lần, và hay chọn thành người chơi đang đứng hơn
+            bool stall = act == "thanh" && d.Trade >= GiangHo.STALL_TRADE && GhNext() < GiangHo.STALL_P;
             if (act == "luyen") { var m = fieldHere && GhNext() < GiangHo.PICK_HERE ? here : GhFieldFor(lv); g.S.Map = m?.Id ?? World.HOME; }
             else if (act == "thanh")
-                g.S.Map = here != null && here.Town == true && GhNext() < GiangHo.PICK_HERE_TOWN ? here.Id
+                g.S.Map = here != null && here.Town == true && GhNext() < (stall ? GiangHo.PICK_HERE_STALL : GiangHo.PICK_HERE_TOWN) ? here.Id
                     : ghTowns.Count > 0 ? ghTowns[(int)(GhNext() * Math.Min(ghTowns.Count, 3))].Id : World.HOME;
             g.Act = act; g.ActT = GiangHo.ACT_MIN * 60 * (0.5 + GhNext());
-            // Bot máu buôn bán đi dạo thành thì có lúc ngồi bày sạp, ngồi lâu gấp ba
-            g.Stall = act == "thanh" && d.Trade >= GiangHo.STALL_TRADE && GhNext() < GiangHo.STALL_P;
-            if (g.Stall) { g.ActT *= 3; g.Sign = GiangHoTalk.SIGN[(int)(GiangHo.DayRoll(d, Economy.DayOf(C.Epoch), 43) * GiangHoTalk.SIGN.Length)]; }
+            g.Stall = stall;
+            if (g.Stall) { g.ActT *= GiangHo.STALL_STAY; g.Sign = GiangHoTalk.SIGN[(int)(GiangHo.DayRoll(d, Economy.DayOf(C.Epoch), 43) * GiangHoTalk.SIGN.Length)]; }
         }
 
         /* ---------------- Chat ---------------- */
@@ -482,6 +483,8 @@ namespace LacKiem.Sim
             string msg = words.Length > skip ? string.Join(" ", words, skip, words.Length - skip) : "";
             Log($"Gửi {to.Def.Name}: {msg}", "mat");
             if (!to.On) { Log($"{to.Def.Name} không online.", "info"); return true; }
+            // Người đang hỏi mua đồ của mình thì câu nhắn lại là câu trả lời giao dịch, không bao giờ bị lờ
+            if (Offer != null && Offer.Bot == to.Def.Id) { GhFrChat(to); GhMet(to, "nhắn riêng"); GhTradeReply(to, msg); return true; }
             if (GhNext() < 0.12 + to.Def.Fun * 0.05 && !IsPal(to)) return true;  // có lúc lờ đi như người thật (hảo hữu thì luôn đáp)
             GhFrChat(to); GhMet(to, "nhắn riêng");
             var why = GhIntent(msg);

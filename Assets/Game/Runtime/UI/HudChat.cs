@@ -63,7 +63,7 @@ namespace LacKiem.Runtime
             else { chatBar.style.backgroundColor = T(Theme.BG0, 0.8f); Round(chatBar, 4); }
             chatHits[0] = Hit("Lệnh nhanh", () => ChatPopups(chatChips.style.display == DisplayStyle.None, false));
             chatField = new TextField { maxLength = 120 };
-            chatField.textEdition.placeholder = "Chat, @tên để nhắn riêng, :) (bye) là biểu cảm; lệnh: pt, mời nga mi… (giup)"; chatField.textEdition.hidePlaceholderOnFocus = true;
+            chatField.textEdition.placeholder = "Chạm để chat (Enter)"; chatField.textEdition.hidePlaceholderOnFocus = true;
             chatField.style.flexGrow = 1; chatField.style.flexShrink = 1; chatField.style.minWidth = 0;
             chatField.style.marginLeft = chatField.style.marginRight = chatField.style.marginTop = chatField.style.marginBottom = 0;
             var input = chatField.Q(className: TextField.inputUssClassName);
@@ -78,9 +78,12 @@ namespace LacKiem.Runtime
                 if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) { ChatSend(); e.StopPropagation(); }
                 else if (e.keyCode == KeyCode.Escape) { chatField.value = ""; ChatPopups(false, false); chatField.Blur(); e.StopPropagation(); }
             }, TrickleDown.TrickleDown);
-            chatHits[1] = Hit("Biểu cảm", () => ChatPopups(false, emoBox.style.display == DisplayStyle.None));
+            chatHits[1] = Hit("Biểu cảm", () => OpenChat(null, null, true));
             chatHits[2] = Hit("Lệnh nhanh", () => ChatPopups(chatChips.style.display == DisplayStyle.None, false));
-            chatHits[3] = Hit("Gửi (Enter)", ChatSend);
+            chatHits[3] = Hit("Mở khung chat (Enter)", () => OpenChat());
+            // Ô gõ trên HUD chỉ để mở cửa sổ chat lớn, gõ chữ ở trong cửa sổ đó
+            chatField.focusable = false; chatField.isReadOnly = true;
+            chatField.RegisterCallback<PointerDownEvent>(e => { OpenChat(); e.StopPropagation(); }, TrickleDown.TrickleDown);
             chatBar.Add(chatHits[0]); chatBar.Add(chatField); chatBar.Add(chatHits[1]); chatBar.Add(chatHits[2]); chatBar.Add(chatHits[3]);
             logWrap.Add(chatChips); logWrap.Add(emoBox); logWrap.Add(chatBar);
             ChatLayout(chatS);
@@ -108,12 +111,24 @@ namespace LacKiem.Runtime
             if (emoBox.style.display == DisplayStyle.Flex) EmoRender();
         }
 
-        /// <summary>Gõ sẵn chữ vào ô chat và đưa con trỏ vào cuối (bảng Hảo hữu bấm Mật thì gõ sẵn "@tên ")</summary>
+        /// <summary>
+        /// Mở cửa sổ chat lớn để gõ (ChatPanel; chủ dự án 23/12/2026: chạm khung chat là mở hẳn giao diện chat to, vào đó mới chat). "@tên " ở đầu
+        /// t thì chuyển sang kênh Mật với người đó (bảng Hảo hữu, Sạp bấm Nhắn tin; chạm tin Mật để trả lời)
+        /// </summary>
         public void ChatDraft(string t)
         {
-            if (chatField == null) return;
-            chatField.value = t; chatField.Focus();
-            chatField.schedule.Execute(() => chatField.SelectRange(t.Length, t.Length));
+            string to = null;
+            if (t != null && t.StartsWith("@")) { to = t.Substring(1).Trim(); t = ""; }
+            OpenChat(to, t);
+        }
+
+        /// <summary>Mở cửa sổ chat lớn; to khác null là nhắn riêng người đó, draft là chữ gõ sẵn, emo mở sẵn bảng biểu cảm</summary>
+        public void OpenChat(string to = null, string draft = null, bool emo = false)
+        {
+            ChatPopups(false, false);
+            if (to != null) LacKiem.Runtime.UI.ChatPanel.To = to;
+            LacKiem.Runtime.UI.ChatPanel.Draft = draft; LacKiem.Runtime.UI.ChatPanel.WantEmo = emo;
+            if (Panels != null && Panels.Shown("chat")) Panels.Refresh(); else Panels?.Open("chat");
         }
 
         void ChatSend()
@@ -138,7 +153,7 @@ namespace LacKiem.Runtime
 
         /* ---------- Bảng biểu cảm ---------- */
 
-        static Sprite[] EmoSprites()
+        internal static Sprite[] EmoSprites()
         {
             if (emoSprites != null) return emoSprites;
             var tex = Resources.Load<Texture2D>("Ui/Jx2/emo");
@@ -189,7 +204,7 @@ namespace LacKiem.Runtime
             }
         }
 
-        object lastOffer;
+        object lastOffer; bool lastAgreed;
 
         /// <summary>Mỗi khung: Enter (lúc không gõ ô nào) đặt con trỏ vào ô gõ; người chơi ảo vừa hỏi mua thì báo, ngoài trận mà không có bảng nào mở thì mở bảng Giao dịch</summary>
         void ChatFrame(Game g)
@@ -197,16 +212,18 @@ namespace LacKiem.Runtime
             ChatBuild(); if (chatBar == null || g == null) return;
             if (g.Offer != lastOffer)
             {
-                lastOffer = g.Offer;
+                lastOffer = g.Offer; lastAgreed = false;
                 if (g.Offer != null && g.OfferItem() is LacKiem.Core.Item oi)
                 {
                     Toast($"{g.OfferBotName()} muốn mua {Items.ItemName(oi)}");
                     if (Panels != null && !Panels.IsOpen && g.CombatT > 5) Panels.Open("trade");
                 }
             }
+            // Nhận lời qua chat ("ok") thì mở bảng Giao dịch có sẵn món, như bấm Bán trong cửa sổ chat
+            if (g.Offer != null && g.Offer.Agreed && !lastAgreed) { lastAgreed = true; if (Panels != null && !Panels.Shown("trade")) Panels.Open("trade"); }
             var kb = Keyboard.current;
             if (kb != null && !Typing && Time.frameCount != chatSentFrame && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)) chatWant = true;
-            if (chatWant) { chatWant = false; chatField.Focus(); }
+            if (chatWant) { chatWant = false; OpenChat(); }
         }
     }
 }

@@ -21,14 +21,8 @@ namespace LacKiem.Runtime
             return H > 0 ? $"{H} giờ {M} phút" : M > 0 ? $"{M} phút {S} giây" : $"{S} giây";
         }
 
-        /// <summary>Tiền lưu bằng Đồng; hiện hai bậc lớn nhất, ví dụ "3 vàng 512 bạc" hoặc "20 bạc 8 đồng"</summary>
-        public static string Money(double d)
-        {
-            long v = (long)Math.Floor(d / 1048576), b = (long)Math.Floor(d / 1024) % 1024, o = (long)Math.Floor(d) % 1024;
-            if (v > 0) return b > 0 ? $"{Num(v)} vàng {b} bạc" : $"{Num(v)} vàng";
-            if (b > 0) return o > 0 ? $"{b} bạc {o} đồng" : $"{b} bạc";
-            return $"{o} đồng";
-        }
+        /// <summary>Tiền lưu bằng Đồng; hiện hai bậc lớn nhất, số kèm icon nén vàng, nén bạc, đồng xu JX2 (Economy.Money, icon gắn ở Emo.Setup)</summary>
+        public static string Money(double d) => LacKiem.Runtime.UI.Emo.Coins(LacKiem.Data.Economy.Money(d));
 
         /// <summary>Số sát thương nổi: từ 100 nghìn thì rút gọn thành k</summary>
         public static string Dmg(double v) => v >= 100000 ? Math.Floor(v / 1000 + 0.5) + "k" : Math.Floor(v + 0.5).ToString(CultureInfo.InvariantCulture);

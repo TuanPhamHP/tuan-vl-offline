@@ -143,7 +143,7 @@ namespace LacKiem.Sim
             if (all && m[Plants.K_ALL] < 1) { m[Plants.K_ALL] = 1; Give(r, Plants.DAY_ALL); Log("Thu đủ cây của cả ba loại trong ngày.", "good"); }
             foreach (var k in Plants.LIFE) if (m[Plants.K_LIFE] == k.At) { Give(r, k); Log("Đã thu tổng cộng " + Js.Num(k.At) + " cây.", "good"); }
             string got = Js.Num(r.Xp) + " kinh nghiệm, " + Js.Num(r.Fame) + " danh vọng" + (r.Sumon > 0 ? ", " + Js.Num(r.Sumon) + " điểm sư môn" : "") + (r.Merit > 0 ? ", " + Js.Num(r.Merit) + " công trạng" : "")
-                + (r.Money > 0 ? ", " + Js.Num(r.Money) + " đồng" : "") + (r.Iron > 0 ? ", " + Js.Num(r.Iron) + " tinh thiết" : "") + (r.LsK > 0 ? ", " + Js.Num(r.LsK) + " linh thạch khóa" : "");
+                + (r.Money > 0 ? ", " + Economy.Money(r.Money) : "") + (r.Iron > 0 ? ", " + Js.Num(r.Iron) + " tinh thiết" : "") + (r.LsK > 0 ? ", " + Js.Num(r.LsK) + " linh thạch khóa" : "");
             foreach (var pid in r.Pouches) got += ", " + Pouches.Look(pid).Name;
             Log("Thu " + ItemLooks.GOODS_LOOKS[d.Seed].Name + ": " + got + "." + (r.Fruits > 0 ? " Trái rụng quanh gốc, nhặt kẻo người khác lấy." : ""), "good");
             LastHarvest = r; if (r.Xp > 0) GainXp(r.Xp);

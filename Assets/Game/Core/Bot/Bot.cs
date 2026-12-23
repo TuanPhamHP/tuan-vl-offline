@@ -578,13 +578,13 @@ namespace LacKiem.Bot
             var junk = c.Bag.FindAll(i => i.Q <= f.SellQ);
             if (junk.Count > 0)
             {
-                at("merchant", "Bán đồ thừa", () => { double s = 0; double g0 = c.Money; foreach (var i in junk) { g.Sell(i); s++; } Sess.Money += c.Money - g0; g.Log("Bán " + Js.Num(s) + " món, được " + Js.Num(c.Money - g0) + " bạc.", "bot"); });
+                at("merchant", "Bán đồ thừa", () => { double s = 0; double g0 = c.Money; foreach (var i in junk) { g.Sell(i); s++; } Sess.Money += c.Money - g0; g.Log("Bán " + Js.Num(s) + " món, được " + Economy.Money(c.Money - g0) + ".", "bot"); });
                 return;
             }
             // Đã về trấn thì sửa luôn mọi món đã mòn mà đủ tiền sửa
             if (f.RepairAt > 0 && c.Equip.Values().Exists(i => i != null && i.Dur < i.DurMax * 0.95 && Items.RepairCost(i) <= c.Money))
             {
-                at("smith", "Sửa đồ", () => { double m0 = c.Money; double n = g.RepairAll(); if (n != 0) g.Log("Sửa " + Js.Num(n) + " món, hết " + Js.Num(m0 - c.Money) + " đồng.", "bot"); });
+                at("smith", "Sửa đồ", () => { double m0 = c.Money; double n = g.RepairAll(); if (n != 0) g.Log("Sửa " + Js.Num(n) + " món, hết " + Economy.Money(m0 - c.Money) + ".", "bot"); });
                 return;
             }
             // Mua khi thiếu một trong hai loại; whyTown về trấn vì hết thuốc nội lực thì ở đây cũng phải mua, không thì chạy qua lại mãi

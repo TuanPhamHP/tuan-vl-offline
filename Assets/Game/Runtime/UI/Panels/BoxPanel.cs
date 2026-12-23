@@ -122,7 +122,7 @@ namespace LacKiem.Runtime.UI
             var t = Lbl(put ? $"Gửi bao nhiêu? Đang mang {Fmt.Money(c.Money)}" : $"Rút bao nhiêu? Trong rương {Fmt.Money(c.BoxMoney)}", Mathf.RoundToInt(11 * w.K), Jx2Win.TITLE);
             t.style.marginBottom = 3 * w.K; box.Add(t);
             var r = Row(); box.Add(r);
-            foreach (var (label, n) in new[] { ("1 bạc", Economy.Bac(1)), ("10 bạc", Economy.Bac(10)), ("100 bạc", Economy.Bac(100)), ("Hết", -1.0) })
+            foreach (var (label, n) in new[] { (Fmt.Money(Economy.Bac(1)), Economy.Bac(1)), (Fmt.Money(Economy.Bac(10)), Economy.Bac(10)), (Fmt.Money(Economy.Bac(100)), Economy.Bac(100)), ("Hết", -1.0) })
             {
                 double amt = n;
                 var b = new Button(Act(() =>

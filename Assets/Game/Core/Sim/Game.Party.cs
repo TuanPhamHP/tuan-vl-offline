@@ -224,10 +224,14 @@ namespace LacKiem.Sim
             var p = Player; double lv = BotLvl(b);
             // Nhân vật thật: phái, nhánh, cấp, dồn tiềm năng vào tiềm năng chính, chiêu cao nhất cấp đó luyện được, đồ cùng cấp phẩm GEAR_Q
             var c = Chars.NewChar(b.Name, new NewLook { Gender = b.Female ? "nu" : "nam" }, BotConfig.DefaultBot(), C.Epoch);
-            c.Sect = b.Sect; c.Branch = b.Branch; c.Lvl = lv;
-            c.Attr = Chars.EmptyAttr(); c.Attr[Skills.MainOf(b.Sect, b.Branch)] = Chars.TotalPotential(lv, 0);
+            // Dưới cấp bái sư thì còn là Tân Thủ, đánh bằng chiêu Tân Thủ: chiêu phái JX2 mở từ cấp 10, trước đây đồng đội cấp thấp không có
+            // chiêu nào nên đứng im cả trận (chủ dự án báo 23/12/2026, cùng lỗi với bot giang hồ ở PcChar)
+            bool newbie = lv < Skills.SECT_JOIN_LVL;
+            string sect = newbie ? "tanthu" : b.Sect, branch = newbie ? "" : b.Branch;
+            c.Sect = sect; c.Branch = branch; c.Lvl = lv;
+            c.Attr = Chars.EmptyAttr(); c.Attr[Skills.MainOf(sect, branch)] = Chars.TotalPotential(lv, 0);
             var kit = new List<SkillDef>(); var sk = new JsMap<double>();
-            foreach (var s in Skills.Of(b.Sect, b.Branch))
+            foreach (var s in Skills.Of(sect, branch))
             {
                 if (s.Unlock > lv) continue; double sl = FoeSkillLv(s, lv); sk[s.Id] = sl;
                 if (s.Kind == "passive" || s.Kind == "summon" || s.Gather || s.Toggle || s.Trap || s.Wall.HasValue || s.Rush) continue;
@@ -241,7 +245,7 @@ namespace LacKiem.Sim
             int hid = 0; foreach (var ch in b.Id) hid = hid * 31 + ch;
             var rng = new Rng(0xb07 + lv * 131 + (hid & 0xffff));
             var wts = Chars.WeaponTypesOf(c);
-            foreach (var sl in Items.SLOTS) c.Equip[sl] = NewItem(rng, c.NextId++, b.Sect, lv, Bots.GEAR_Q, sl, null, sl == "weapon" && wts.Count > 0 ? wts[0] : null);
+            foreach (var sl in Items.SLOTS) c.Equip[sl] = NewItem(rng, c.NextId++, sect, lv, Bots.GEAR_Q, sl, null, sl == "weapon" && wts.Count > 0 ? wts[0] : null);
             var st = Chars.CalcStats(c);
             // Hình như người chơi: model JX2 theo giới tính, đồ đang mặc (Chars.LookOf), renderer dùng Hero3D như nhân vật chính
             var look = Chars.LookOf(c);

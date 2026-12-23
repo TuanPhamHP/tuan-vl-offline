@@ -342,6 +342,7 @@ namespace LacKiem.Runtime
             FrameFast(g, dt);
             hudT += dt; if (hudT < 0.1f) return; hudT = 0;
             UpdateHud(g);
+            Emo.Sweep(root);
         }
 
         void UpdateHud(Game g)
@@ -766,7 +767,7 @@ namespace LacKiem.Runtime
         // Tên trên đầu kiểu game kiếm hiệp trên điện thoại (chủ dự án so với VL2 ngày 18/12/2026): chữ đậm viền tối, người chơi xanh lá,
         // thanh máu xanh ngay dưới tên luôn hiện với người chơi và quái, máu dưới 30% thì vàng cam
         const string NAME_ME = "#86ff5c", BAR_OK = "#3fd23a", BAR_LOW = "#f0a020", NAME_PC = "#f6f2e8", NAME_RED = "#ff5a4a";
-        sealed class Tag { public VisualElement El; public Label Name; public VisualElement Bar, Fill; public string LastName; }
+        sealed class Tag { public VisualElement El; public Label Name; public VisualElement Bar, Fill; public string LastName; public bool Box; }
         readonly List<Tag> tags = new List<Tag>(); int tagN;
 
         sealed class Floater { public Label L; public Vector3 W; public float T; }
@@ -811,9 +812,16 @@ namespace LacKiem.Runtime
             e.style.left = p.x - halfW; e.style.top = p.y;
         }
 
-        void PutTag(Vector3 world, string name, string col, double hp, double max, bool bar)
+        void PutTag(Vector3 world, string name, string col, double hp, double max, bool bar, bool box = false)
         {
             var t = GetTag();
+            // Tên bot giang hồ có nền tối bo góc để phân biệt với NPC, quái (chủ dự án 23/12/2026)
+            if (t.Box != box)
+            {
+                t.Box = box; t.Name.style.backgroundColor = box ? C("#0a0705", 0.62f) : Color.clear;
+                t.Name.style.paddingLeft = t.Name.style.paddingRight = box ? 6 : 0; t.Name.style.paddingTop = t.Name.style.paddingBottom = box ? 1 : 0;
+                t.Name.style.borderTopLeftRadius = t.Name.style.borderTopRightRadius = t.Name.style.borderBottomLeftRadius = t.Name.style.borderBottomRightRadius = box ? 4 : 0;
+            }
             if (t.LastName != name) { t.Name.text = name; t.LastName = name; }
             t.Name.style.color = C(col);
             t.Bar.style.display = bar ? DisplayStyle.Flex : DisplayStyle.None;
@@ -912,7 +920,7 @@ namespace LacKiem.Runtime
                 if (Mathf.Abs(w.x - cp.x) > half || Mathf.Abs(w.y - cp.y) > halfH) continue;
                 // Bot Đồ sát hay đang đánh người chơi: tên đỏ, luôn có thanh máu
                 bool red = g.PcHostile(a) || g.PcPkMode(a) == "dosat";
-                PutTag(w, a.Hp > 0 ? a.Name : $"{a.Name} (gục)", red ? NAME_RED : NAME_PC, Math.Max(0, a.Hp), a.St.HpMax, g.PcHostile(a) || a.Hp < a.St.HpMax);
+                PutTag(w, a.Hp > 0 ? a.Name : $"{a.Name} (gục)", red ? NAME_RED : NAME_PC, Math.Max(0, a.Hp), a.St.HpMax, g.PcHostile(a) || a.Hp < a.St.HpMax, true);
                 var sg = g.PcSign(a); if (sg != null) PutSign(w, sg);
                 if (g.PcBubble(a) is string b) PutBubble(w, b, sg != null ? SIGN_H : 0);
             }

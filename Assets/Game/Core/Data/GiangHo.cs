@@ -59,15 +59,24 @@ namespace LacKiem.Data
         /// BUBBLE_S giây cộng BUBBLE_PER_CHAR giây mỗi chữ
         /// </summary>
         public const double LN_PER_MIN = 1.5, LN_R = 16, BUBBLE_S = 3.5, BUBBLE_PER_CHAR = 0.06;
-        /// <summary>Đổi việc thì có PICK_HERE phần chọn đúng map người chơi đang ở (nếu hợp cấp), để người chơi thấy người qua lại</summary>
-        public const double PICK_HERE = 0.3, PICK_HERE_TOWN = 0.45;
         /// <summary>
-        /// Sạp hàng (vòng 4): bot máu buôn bán từ STALL_TRADE, đi dạo thành thì STALL_P phần ngồi bày sạp quanh điểm vào thành; mỗi sạp
-        /// STALL_ITEMS món đồ, tối đa STALL_GOODS món hàng, STALL_BUYS đơn thu mua, làm mới mỗi ngày; cả giang hồ mỗi ngày chỉ RARE_PER_DAY
-        /// món Cực phẩm (hàng tốt hiếm để giữ nhịp tiến độ). Mua bán phải đứng trong STALL_R ô quanh bot. Mặc cả được thì giảm
-        /// DISC_MIN..DISC_MAX trong DISC_S giây
+        /// Đổi việc thì có PICK_HERE phần chọn đúng map người chơi đang ở (nếu hợp cấp), để người chơi thấy người qua lại; về thành thì
+        /// PICK_HERE_TOWN, đi bày sạp thì PICK_HERE_STALL (chợ đông ở thành người chơi đang đứng)
         /// </summary>
-        public const double STALL_TRADE = 0.4, STALL_P = 0.65, STALL_R = 3, DISC_MIN = 0.05, DISC_MAX = 0.15, DISC_S = 600;
+        public const double PICK_HERE = 0.3, PICK_HERE_TOWN = 0.45, PICK_HERE_STALL = 0.85;
+        /// <summary>
+        /// Đổi việc từ cấp 30: xác suất tích lũy tới phó bản là PHOBAN_P cộng 0,3 phần máu buôn bán (trừ phần về thành). Nâng từ 0,3 lên 0,33
+        /// ngày 23/12/2026 khi tăng sạp gấp ba (bot ngồi sạp lâu làm vơi người đi Tàng Kiếm)
+        /// </summary>
+        public const double PHOBAN_P = 0.33;
+        /// <summary>
+        /// Sạp hàng (vòng 4): bot máu buôn bán từ STALL_TRADE, đi dạo thành thì STALL_P phần ngồi bày sạp quanh điểm vào thành, ngồi lâu gấp
+        /// STALL_STAY lần đi dạo, sạp cách nhau ít nhất STALL_GAP ô, chiếm tối đa STALL_VIEW phần trần hiện thân; mỗi sạp STALL_ITEMS món đồ, tối đa STALL_GOODS món hàng, STALL_BUYS đơn
+        /// thu mua, làm mới mỗi ngày; cả giang hồ mỗi ngày chỉ RARE_PER_DAY món Cực phẩm (hàng tốt hiếm để giữ nhịp tiến độ). Mua bán phải
+        /// đứng trong STALL_R ô quanh bot. Mặc cả được thì giảm DISC_MIN..DISC_MAX trong DISC_S giây. Chủ dự án 23/12/2026 tăng số sạp gấp ba
+        /// (trước: STALL_TRADE 0,4, STALL_P 0,65, ngồi lâu gấp 3, trung bình 4 sạp ở thành người chơi lúc đông người)
+        /// </summary>
+        public const double STALL_TRADE = 0.15, STALL_P = 0.9, STALL_STAY = 4, STALL_GAP = 1.8, STALL_VIEW = 0.7, STALL_R = 3, DISC_MIN = 0.05, DISC_MAX = 0.15, DISC_S = 600;
         public const int STALL_ITEMS = 6, STALL_GOODS = 2, STALL_BUYS = 2, RARE_PER_DAY = 3;
         /// <summary>Giá sạp của món Cực phẩm nhân thêm (hàng hiếm giá cao)</summary>
         public const double RARE_K = 1.8;
@@ -88,13 +97,13 @@ namespace LacKiem.Data
         public const int MY_MAX_WARES = 12, MAX_HAGGLE = 2;
         public const double MY_MAX = 1.5, MY_BUY_P = 0.015, MY_LVL_GAP = 12;
         /// <summary>
-        /// PK (vòng 6): bot hiếu chiến từ PK_DOSAT_WAR bật Đồ sát (khoảng 5% dàn), từ PK_CHIEN_WAR bật Chiến đấu; bot Đồ sát hay bot đang thù
+        /// PK (vòng 6): bot hiếu chiến từ PK_DOSAT_WAR bật Đồ sát (10 bot, chủ dự án chốt 23/12/2026; trước là 0,72 ra 17 bot dù tài liệu ghi 5%), từ PK_CHIEN_WAR bật Chiến đấu; bot Đồ sát hay bot đang thù
         /// người chơi (thân thiện từ PK_REVENGE_FR trở xuống) thấy người chơi trong PK_SEEK ô ở map ngoài thì đánh, người chơi ra xa PK_DROP ô
         /// thì thôi; sát thương giữa người chơi và bot nhân PK_DMG; mỗi lần giao chiến bot uống tối đa PK_POTS bình; bị người chơi giết thì
         /// thân thiện giảm PK_FR_KILL. Điểm PK giảm một điểm mỗi PK_DECAY giây chơi; mỗi điểm làm chết mất thêm PK_LOSS_PER phần kinh nghiệm,
         /// tối đa thêm PK_LOSS_MAX lần. Giữ tối đa PK_FOES_MAX cừu nhân
         /// </summary>
-        public const double PK_DOSAT_WAR = 0.72, PK_CHIEN_WAR = 0.35, PK_SEEK = 12, PK_DROP = 25, PK_DMG = 0.1, PK_REVENGE_FR = -30, PK_FR_KILL = 40;
+        public const double PK_DOSAT_WAR = 0.85, PK_CHIEN_WAR = 0.35, PK_SEEK = 12, PK_DROP = 25, PK_DMG = 0.1, PK_REVENGE_FR = -30, PK_FR_KILL = 40;
         public const double PK_DECAY = 1800, PK_LOSS_PER = 0.5, PK_LOSS_MAX = 2;
         public const int PK_POTS = 3, PK_FOES_MAX = 20;
         /// <summary>
@@ -105,6 +114,12 @@ namespace LacKiem.Data
         public const int TK_SIZE = 5;
         public const double TK_FORM_WAIT = 600, TK_STAGE_MIN = 180, TK_STAGE_MAX = 420, TK_RECRUIT_MIN = 120, TK_RECRUIT_MAX = 240, TK_RECRUIT_S = 120;
         public const string TK_MAP = "tangkiem_bot";
+        /// <summary>
+        /// Cướp quái (chủ dự án chốt 23/12/2026: thỉnh thoảng): bot hiện thân đang rảnh cân nhắc KS_EVERY giây một lần, nhảy vào con quái người
+        /// chơi đang đánh ở bãi của nó với xác suất (hiếu chiến + cay cú) × KS_P; cướp xong KS_CD giây mới cướp lại. Trước đây xác suất bị tính
+        /// lại mỗi nhịp nên bot rảnh gần đó gần như luôn nhảy vào
+        /// </summary>
+        public const double KS_EVERY = 5, KS_P = 0.03, KS_CD = 180;
         /// <summary>Boss map: bot hiện thân cấp từ cấp boss − BOSS_LVL_GAP, cách boss không quá BOSS_R ô thì kéo tới đánh</summary>
         public const double BOSS_LVL_GAP = 8, BOSS_R = 45;
         /// <summary>
@@ -192,10 +207,10 @@ namespace LacKiem.Data
             switch (d.Name)
             {
                 case "VuaTreoMay": d.Kind = 3; d.Fun = 0.05; d.Grind = 1; break;
-                case "xXThanhCayDemXx": d.Kind = 0; d.Salty = 0.95; d.War = 0.8; break;
+                case "xXThanhCayDemXx": d.Kind = 0; d.Salty = 0.95; d.War = 0.9; break;
                 case "DaiCaHocSinh": case "TieuLongNu2008": case "BeNa2k9": d.Kind = 2; break;
                 case "ThuongNhanMauMat": case "Lão Đại Nợ Ngân Hàng": case "Bá Đạo Tổng Tài Ve Chai": d.Trade = 0.95; break;
-                case "Hồng Nhan Bạo Lực": case "Sư Thái Nóng Tính": d.Salty = 0.9; d.War = 0.75; break;
+                case "Hồng Nhan Bạo Lực": case "Sư Thái Nóng Tính": d.Salty = 0.9; d.War = 0.9; break;
                 case "caothukobietboi": d.Type = 3; break;
             }
         }

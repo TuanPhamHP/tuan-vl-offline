@@ -12,8 +12,11 @@ namespace LacKiem.Sim
     {
         /// <summary>Một món người chơi bày: id món trong túi, giá (đồng)</summary>
         public sealed class MyWare { public double ItemId, Price; }
-        /// <summary>Lời bot hỏi mua một món trong túi người chơi: bot, id món, giá bot trả, hết hạn (đồng hồ giang hồ), số lần đã mặc cả</summary>
-        public sealed class TradeOffer { public string Bot; public double ItemId, Price, Until; public int Haggle; }
+        /// <summary>
+        /// Lời bot hỏi mua một món trong túi người chơi: bot, id món, giá bot trả, hết hạn (đồng hồ giang hồ), số lần đã mặc cả; Agreed là người
+        /// chơi đã nhận lời qua chat ("ok"), giao diện mở bảng Giao dịch có sẵn món để chốt
+        /// </summary>
+        public sealed class TradeOffer { public string Bot; public double ItemId, Price, Until; public int Haggle; public bool Agreed; }
 
         /// <summary>Sạp của người chơi: đang bày, bảng hiệu, các món; đã bán bao nhiêu món, được bao nhiêu tiền trong lần bày này</summary>
         public bool MyStallOn; public string MyStallSign; public readonly List<MyWare> MyWares = new List<MyWare>();
@@ -63,7 +66,7 @@ namespace LacKiem.Sim
             if (it == null || !C.Bag.Contains(it)) return "Món này không còn trong túi.";
             if (MyWares.Exists(w => w.ItemId == it.Id)) return "Món này đang bày rồi.";
             if (MyWares.Count >= GiangHo.MY_MAX_WARES) return $"Sạp bày tối đa {GiangHo.MY_MAX_WARES} món.";
-            if (price < Economy.DONG_PER_BAC) return "Giá ít nhất 1 bạc.";
+            if (price < Economy.DONG_PER_BAC) return "Giá ít nhất " + Economy.Money(Economy.DONG_PER_BAC) + ".";
             return null;
         }
 
@@ -161,6 +164,36 @@ namespace LacKiem.Sim
             if (Offer == null) return;
             var g = GhById(Offer.Bot); Offer = null; offerCd = GiangHo.OFFER_CD; Rev++;
             if (g != null && g.On && GhChatK > 0 && GhNext() < 0.6) GhSay(g, "mat", "thoi_khoi", 0.6, null, true);
+        }
+
+        /// <summary>
+        /// Người chơi nhắn Mật cho bot đang hỏi mua (chủ dự án 23/12/2026: trả lời "ok" mà bot hỏi "ai đấy"): đồng ý (hay nói giá không cao hơn
+        /// giá bot trả) thì nhận lời (Agreed, bot chốt giá, giao diện mở bảng Giao dịch có sẵn món như bấm Bán), không thì từ chối, nói giá cao
+        /// hơn (8b, 1v200) thì mặc cả theo giá đó, đòi thêm mà không nói giá thì đòi thêm 20%; câu không rõ thì bot hỏi lại và chờ thêm
+        /// </summary>
+        void GhTradeReply(GhLive g, string msg)
+        {
+            var a = GiangHoTalk.TradeAnswer(msg, out double price);
+            if (a == "price" && price <= Offer.Price) a = "yes";
+            if (a == "yes")
+            {
+                var why = TradeWhy();
+                if (why != null) { Log(why, "info"); Offer = null; offerCd = GiangHo.OFFER_CD; Rev++; return; }
+                Offer.Agreed = true; Offer.Until = Math.Max(Offer.Until, ghClock + GiangHo.OFFER_S); Rev++;
+                ghWare = new StallWare { It = OfferItem(), Price = Offer.Price }; GhSay(g, "mat", "chot", 0.6, null, true); ghWare = null;
+                return;
+            }
+            if (a == "no") { TradeDecline(); return; }
+            if (a == "price" || a == "more")
+            {
+                var res = TradeHaggle(a == "price" ? price : Offer.Price * 1.2);
+                if (res != "ok" && res != "counter" && res != "quit") { Log(res, "info"); Offer = null; offerCd = GiangHo.OFFER_CD; Rev++; }
+                return;
+            }
+            Offer.Until = Math.Max(Offer.Until, ghClock + GiangHo.OFFER_S / 2);
+            var it = OfferItem();
+            if (it == null) return;
+            ghWare = new StallWare { It = it, Price = Offer.Price }; GhSay(g, "mat", "hoi_lai", 1 + GhNext() * 2, null, true); ghWare = null;
         }
 
         /// <summary>

@@ -141,8 +141,8 @@ namespace LacKiem.Sim
             var sk = PcPickVs(a, s, dist); if (sk == null) return;
             bool nova = sk.Kind == "nova"; bool self = Skills.SelfCast(sk) && !nova;
             double reach = self ? 1e9 : nova ? sk.Radius * 0.8 : sk.Range + p.R * 0.6;
-            if (!self && (dist > reach || !ClearLine(a.X, a.Y, p.X, p.Y, 0.05))) { Chase(a, p.X, p.Y, Math.Max(1, (nova ? sk.Radius * 0.8 : sk.Range) * 0.85), dt); return; }
-            a.Path = new List<Pt>(); a.Dir = JsMath.Atan2(p.Y - a.Y, p.X - a.X);
+            if (!self && (dist > reach || !ClearLine(a.X, a.Y, p.X, p.Y, 0.05))) { PcChase(a, s, p, Math.Max(1, (nova ? sk.Radius * 0.8 : sk.Range) * 0.85), dt); return; }
+            s.SideTo = null; a.Path = new List<Pt>(); a.Dir = JsMath.Atan2(p.Y - a.Y, p.X - a.X);
             if (Tr(sk.Cd)) s.Cds[sk.Id] = sk.Cd * (1 - a.St.Cdr);
             a.Mp = Math.Max(0, a.Mp - sk.Mp);
             a.State = "cast"; a.StateT = 0; a.CastDur = sk.Cast / (1 + Math.Min(Attrs.CAPS.Haste, a.St.Haste + Mod(a, ModK.Haste)));

@@ -95,7 +95,7 @@ namespace LacKiem.Runtime.UI
 
         public static Label Lbl(string t = "", int size = 15, string col = null, bool bold = false)
         {
-            var l = new Label(t) { pickingMode = PickingMode.Ignore };
+            var l = new Label(Emo.Coins(t)) { pickingMode = PickingMode.Ignore };
             l.style.fontSize = size; if (col != null) l.style.color = C(col);
             l.style.marginLeft = l.style.marginRight = l.style.marginTop = l.style.marginBottom = 0;
             l.style.paddingLeft = l.style.paddingRight = l.style.paddingTop = l.style.paddingBottom = 0;

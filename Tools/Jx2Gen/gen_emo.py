@@ -26,6 +26,13 @@ from jxmap import tcvn3  # noqa: E402
 from spr import Spr  # noqa: E402
 
 CFG_KEY = '02a39b43'
+# Icon tiền (chủ dự án 23/12/2026: bỏ chữ vàng, bạc, đồng, thay bằng icon): nén vàng, nén bạc, đồng xu của giao diện chung JX2, xếp sau
+# biểu cảm trên cùng atlas; thứ tự khớp Economy.COIN_VANG, COIN_BAC, COIN_DONG (Runtime/UI/Emo.cs gắn vào các mã đó)
+COINS = [
+    ('vang', r'\UImage\第三版\t通用\t图素\j金币.spr', 'Vàng'),
+    ('bac', r'\UImage\第三版\t通用\t图素\y银币.spr', 'Bạc'),
+    ('dong', r'\UImage\第三版\t通用\t图素\t铜币.spr', 'Đồng'),
+]
 KEEP = list(range(1, 75)) + [143, 158, 159]
 FRAME = {37: 3}
 CELL, ATLAS, COLS = 24, 256, 10
@@ -85,6 +92,18 @@ def main():
         x, y = cx + (CELL - w) // 2, cy + (CELL - h) // 2
         atlas.paste(im, (x, y))
         rows.append((fid, e['text'], e['tip'], x, ATLAS - y - h, w, h))
+    coins = []
+    for k, (code, spr, name) in enumerate(COINS):
+        f = P.find(spr)
+        if not f:
+            sys.exit('thiếu tranh icon tiền %s (%s)' % (name, spr))
+        im = Spr(open(f, 'rb').read()).image(0, full=True).convert('RGBA')
+        w, h = im.size
+        n = len(rows) + k
+        cx, cy = (n % COLS) * CELL, (n // COLS) * CELL
+        x, y = cx + (CELL - w) // 2, cy + (CELL - h) // 2
+        atlas.paste(im, (x, y))
+        coins.append((k, code, name, x, ATLAS - y - h, w, h))
     os.makedirs(os.path.dirname(OUT_PNG), exist_ok=True)
     atlas.save(OUT_PNG, optimize=True)
     if not os.path.exists(OUT_PNG + '.meta'):
@@ -105,9 +124,18 @@ def main():
     ]
     for fid, code, tip, x, y, w, h in rows:
         lines.append('            new EmoDef { Id = %d, Code = %s, Name = %s, X = %d, Y = %d, W = %d, H = %d },' % (fid, cs_str(code), cs_str(tip), x, y, w, h))
+    lines += [
+        '        };',
+        '',
+        '        /// <summary>Icon tiền nén vàng, nén bạc, đồng xu (giao diện chung JX2) theo thứ tự Economy.COIN_VANG, COIN_BAC, COIN_DONG</summary>',
+        '        public static readonly EmoDef[] COINS =',
+        '        {',
+    ]
+    for k, code, name, x, y, w, h in coins:
+        lines.append('            new EmoDef { Id = %d, Code = %s, Name = %s, X = %d, Y = %d, W = %d, H = %d },' % (k, cs_str(code), cs_str(name), x, y, w, h))
     lines += ['        };', '    }', '}', '']
     open(OUT_CS, 'w', encoding='utf-8').write('\n'.join(lines))
-    print('đã ghi %d biểu cảm: %s, %s' % (len(rows), os.path.relpath(OUT_PNG, ROOT), os.path.relpath(OUT_CS, ROOT)))
+    print('đã ghi %d biểu cảm, %d icon tiền: %s, %s' % (len(rows), len(coins), os.path.relpath(OUT_PNG, ROOT), os.path.relpath(OUT_CS, ROOT)))
 
 
 if __name__ == '__main__':

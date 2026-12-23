@@ -181,6 +181,8 @@ namespace LacKiem.Data
             ["tra_gia"] = new[] { "{gia} thôi, được thì chốt", "trả {gia}, hơn nữa thì thôi", "{gia} là hết cỡ rồi {me}" },
             ["thoi_khoi"] = new[] { "thôi khỏi", "đắt thế ai mua", "thôi để tôi tìm chỗ khác", "thôi không mua nữa" },
             ["het_han"] = new[] { "thôi không mua nữa", "chậm quá, mua chỗ khác rồi", "không trả lời thì thôi nhé" },
+            // Người chơi nhắn lại người đang hỏi mua mà không rõ bán hay không: bot hỏi lại cho chắc
+            ["hoi_lai"] = new[] { "{item} {gia}, bán không {me}", "chốt không {me}, {gia} nhé", "ok thì tôi lấy {item} {gia}", "bán hay không nói một câu đi {me}" },
             // Đội bot đi Tàng Kiếm (vòng 7): qua ải ({n} là số ải), thua, người chơi vừa vào đội
             ["tk_qua"] = new[] { "qua ải {n} rồi ae", "ải {n} dễ ợt", "đánh tiếp ải sau thôi", "xong ải {n}, nghỉ tí uống thuốc" },
             ["tk_thua"] = new[] { "chết hết rồi, đội gà quá", "ải {n} khó vl, giải tán", "lag chết cả đội", "thằng nào kéo boss thế", "toang ở ải {n}" },
@@ -309,10 +311,41 @@ namespace LacKiem.Data
 
         static bool IsWord(string w) { foreach (var c in w) if (!char.IsLetter(c)) return false; return true; }
 
-        /// <summary>Giá kiểu game thủ: 3 vàng 200 bạc / 3v200, 80 bạc / 80b (đủ dấu thì viết chữ)</summary>
+        static readonly string[] TRADE_YES = { "ok", "oke", "okie", "oki", "okay", "uk", "u", "um", "uh", "duoc", "dc", "dong y", "chot", "deal", "ban", "ban di", "ban luon", "lay di", "yes", "y", "co", "nhat tri" };
+        static readonly string[] TRADE_NO = { "khong", "ko", "k", "kg", "kh", "hong", "hok", "khoi", "no", "nope", "giu", "khong ban", "ko ban" };
+        static readonly string[] TRADE_MORE = { "them", "them di", "it qua", "re qua", "re the", "it the", "tang", "nang gia", "cao hon", "chut nua" };
+        static readonly System.Text.RegularExpressions.Regex MONEY = new System.Text.RegularExpressions.Regex(@"(\d+)\s*(vang|bac|dong|v|b|d)?(?![a-z])");
+
+        /// <summary>
+        /// Câu người chơi nhắn lại người đang hỏi mua (chủ dự án 23/12/2026: trả lời "ok" mà bot không hiểu): "price" khi có giá (8b, 8 bạc,
+        /// 1v200, số trơn hiểu là bạc; price là đồng), "more" khi đòi thêm mà không nói giá, "yes" đồng ý bán, "no" không bán; null là không rõ
+        /// </summary>
+        public static string TradeAnswer(string text, out double price)
+        {
+            price = 0; var t = ChatCmd.Fold(text);
+            foreach (System.Text.RegularExpressions.Match m in MONEY.Matches(t))
+            {
+                double n = double.Parse(m.Groups[1].Value); string u = m.Groups[2].Value;
+                if (u == "vang" || u == "v") price += n * Economy.DONG_PER_VANG;
+                else if (u == "dong" || u == "d") price += n;
+                else price += n * Economy.DONG_PER_BAC;  // bạc, hay số trơn (sau vàng là bạc: 1v200)
+            }
+            if (price > 0) return "price";
+            var w = " " + t + " ";
+            bool has(string[] ws) { foreach (var x in ws) if (w.Contains(" " + x + " ")) return true; return false; }
+            bool yes = has(TRADE_YES), no = has(TRADE_NO), thoi = w.Contains(" thoi ");
+            if (no) return "no";
+            if (has(TRADE_MORE)) return "more";
+            if (yes) return "yes";
+            return thoi ? "no" : null;
+        }
+
+        /// <summary>Giá kiểu game thủ: 3 vàng 200 bạc / 3v200, 80 bạc / 80b (đủ dấu thì viết chữ); có icon tiền thì số kèm icon</summary>
         public static string Price(double dong, int type)
         {
             double v = Math.Floor(dong / Economy.DONG_PER_VANG), b = Math.Max(1, Math.Floor(dong / Economy.DONG_PER_BAC) % Economy.BAC_PER_VANG);
+            // Giao diện có icon tiền: bot cũng gõ số kèm icon như mọi chỗ khác (chủ dự án 23/12/2026: bỏ hẳn chữ vàng, bạc, đồng)
+            if (Economy.CoinIcons) return v >= 1 ? (b >= 10 ? $"{v}{Economy.COIN_VANG} {b}{Economy.COIN_BAC}" : $"{v}{Economy.COIN_VANG}") : $"{b}{Economy.COIN_BAC}";
             if (v >= 1) return type == 0 ? (b >= 10 ? $"{v} vàng {b} bạc" : $"{v} vàng") : (b >= 10 ? $"{v}v{b}" : $"{v}v");
             return type == 0 ? $"{b} bạc" : $"{b}b";
         }

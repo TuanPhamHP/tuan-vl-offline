@@ -168,7 +168,7 @@ namespace LacKiem.Sim
             var c = C; var w = Array.Find(Jx2Shops.Of(npcId).Wares, x => x.T == t);
             c.Money -= w.Price;
             var it = Items.FromTpl(Jx2Items.Get(t), c.NextId++, c.Sect); c.Bag.Add(it);
-            Log("Mua " + it.Name + ", " + Js.Num(w.Price) + " đồng.", "good");
+            Log("Mua " + it.Name + ", " + Economy.Money(w.Price) + ".", "good");
             Rev++; return it;
         }
     }

@@ -65,5 +65,28 @@ namespace LacKiem.Tests
             Assert.IsTrue(cast, "bot phải ra chiêu"); Assert.Less(t.Hp, hp0, "bot phải gây sát thương");
             foreach (var a in g.Allies) Assert.Less(System.Math.Sqrt((a.X - g.Player.X) * (a.X - g.Player.X) + (a.Y - g.Player.Y) * (a.Y - g.Player.Y)), Bots.ASSIST_R + 3, "bot ở quanh người chơi");
         }
+
+        [Test]
+        public void BotCapThapLaTanThuVanDanhQuai()
+        {
+            // Chủ dự án 23/12/2026: lập đội lúc cấp 8 thì bot đứng im (chiêu phái JX2 mở từ cấp 10, bot cấp thấp không có chiêu nào)
+            // Giang hồ bật như trong game: lập đội lấy bot giang hồ đang online, cấp gần người chơi nhất
+            var c = Chars.NewChar("Thử", new NewLook { Gender = "nam" }, BotConfig.DefaultBot(), Economy.SIM_EPOCH + 13 * 3600e3); c.Lvl = 8;
+            var g = new Game(c, 5); g.GhOn = true; g.Refresh();
+            var field = World.MAPS.Find(m => m.Town != true && World.Open(m.Id) && m.Camps != null && m.Camps.Count > 0 && m.Min <= 10);
+            Assert.IsNotNull(field, "phải có bãi cho cấp thấp"); g.Enter(field.Id);
+            for (int i = 0; i < 20 * 5; i++) { g.Tick(0.05); g.Events.Clear(); }
+            g.Chat("pt");
+            Assert.Greater(g.Allies.Count, 0);
+            Assert.IsTrue(g.Allies.Exists(a => a.Lvl < Skills.SECT_JOIN_LVL), "người chơi cấp 8 thì đội có bot dưới cấp bái sư");
+            foreach (var a in g.Allies) if (a.Lvl < Skills.SECT_JOIN_LVL) Assert.AreEqual("tanthu", g.AllyChar(a).Sect, "bot dưới cấp bái sư là Tân Thủ");
+            var t = g.Mobs.Find(m => m.Hp > 0); Assert.IsNotNull(t, "map đầu phải có quái");
+            g.Mobs.RemoveAll(m => m != t);
+            var at = PathFind.NearestFree(g.Map, new Pt(g.Player.X + 3, g.Player.Y)); t.X = at.X; t.Y = at.Y; t.Path.Clear();
+            g.Player.Buffs.Add(new Buff { Id = "test", Name = "test", T = 999, Dur = 999, Stun = true });
+            g.Attack(t.Id); double hp0 = t.Hp; bool cast = false;
+            for (int i = 0; i < 400 && t.Hp > 0; i++) { g.Tick(0.05); g.Events.Clear(); foreach (var a in g.Allies) cast |= a.State == "cast"; }
+            Assert.IsTrue(cast, "bot Tân Thủ phải ra chiêu"); Assert.Less(t.Hp, hp0, "bot Tân Thủ phải gây sát thương");
+        }
     }
 }

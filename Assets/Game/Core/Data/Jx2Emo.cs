@@ -88,5 +88,13 @@ namespace LacKiem.Data
             new EmoDef { Id = 158, Code = "(gold_star)", Name = "Sao Vàng", X = 124, Y = 69, W = 15, H = 15 },
             new EmoDef { Id = 159, Code = "(sliver_star)", Name = "Sao Bạc", X = 148, Y = 69, W = 15, H = 15 },
         };
+
+        /// <summary>Icon tiền nén vàng, nén bạc, đồng xu (giao diện chung JX2) theo thứ tự Economy.COIN_VANG, COIN_BAC, COIN_DONG</summary>
+        public static readonly EmoDef[] COINS =
+        {
+            new EmoDef { Id = 0, Code = "vang", Name = "Vàng", X = 169, Y = 69, W = 21, H = 14 },
+            new EmoDef { Id = 1, Code = "bac", Name = "Bạc", X = 194, Y = 70, W = 19, H = 12 },
+            new EmoDef { Id = 2, Code = "dong", Name = "Đồng", X = 222, Y = 70, W = 12, H = 12 },
+        };
     }
 }

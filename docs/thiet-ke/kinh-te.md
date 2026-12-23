@@ -30,6 +30,8 @@ Game chơi một mình, không giao dịch giữa người chơi. Vì vậy "kh�
 
 May Mắn tăng lượng tiền rơi và tỉ lệ rơi linh thạch từ quái.
 
+Linh thạch rơi ra nằm trên đất 180 giây, vật rơi khác 60 giây (`Economy.STONE_LIFE`). Chủ dự án chốt 23/12/2026 giữ tỉ lệ 0,3% sau khi cấp 8 đánh quái cấp 14 một giờ không được viên nào (quái cấp 14 khoảng 0,37%, chừng 270 con một viên), chỉ kéo dài thời gian nằm đất để chơi tay đỡ bỏ sót.
+
 Tiền thu được tăng theo cấp quái, còn phần lớn khoản tiêu thì không (mục 3). Nhờ vậy lên cấp là thấy mình giàu lên thật.
 
 ## 3. Tiêu dùng: định giá theo bản chất dịch vụ

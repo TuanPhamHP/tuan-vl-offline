@@ -61,6 +61,35 @@ namespace LacKiem.Data
             return new MoneySplit { Vang = Math.Floor(d / DONG_PER_VANG), Bac = Math.Floor(d / DONG_PER_BAC) % BAC_PER_VANG, Dong = d % DONG_PER_BAC };
         }
 
+        /// <summary>
+        /// Ký tự đánh dấu icon tiền trong chữ hiển thị (vùng dùng riêng của Unicode, sau dải biểu cảm 0xE000): Runtime/UI/Emo.cs gắn tranh nén
+        /// vàng, nén bạc, đồng xu của JX2 vào đúng các mã này, nên chữ nào có chúng cũng hiện icon (chủ dự án 23/12/2026: bỏ hẳn chữ vàng, bạc,
+        /// đồng, thay bằng icon)
+        /// </summary>
+        public const char COIN_VANG = '\uE100', COIN_BAC = '\uE101', COIN_DONG = '\uE102';
+        /// <summary>true khi giao diện đã có tranh icon tiền (Emo.Setup bật); false thì in chữ "vàng, bạc, đồng" (sim, test, thiếu tranh)</summary>
+        public static bool CoinIcons;
+
+        /// <summary>Tiền (đồng) để hiển thị: hai bậc lớn nhất, như "3 vàng 512 bạc", "20 bạc 8 đồng"; bật CoinIcons thì số kèm icon thay chữ</summary>
+        public static string Money(double d)
+        {
+            var m = SplitMoney(d);
+            string V(double n) => Group(n) + (CoinIcons ? COIN_VANG.ToString() : " vàng");
+            string B(double n) => Js.Num(n) + (CoinIcons ? COIN_BAC.ToString() : " bạc");
+            string D(double n) => Js.Num(n) + (CoinIcons ? COIN_DONG.ToString() : " đồng");
+            if (m.Vang > 0) return m.Bac > 0 ? V(m.Vang) + " " + B(m.Bac) : V(m.Vang);
+            if (m.Bac > 0) return m.Dong > 0 ? B(m.Bac) + " " + D(m.Dong) : B(m.Bac);
+            return D(m.Dong);
+        }
+
+        /// <summary>Số nguyên có dấu chấm ngăn nghìn như vi-VN (số vàng có thể lớn)</summary>
+        static string Group(double n)
+        {
+            var s = Js.Num(Math.Floor(n)); var b = new System.Text.StringBuilder(s.Length + s.Length / 3);
+            for (int i = 0; i < s.Length; i++) { if (i > 0 && (s.Length - i) % 3 == 0) b.Append('.'); b.Append(s[i]); }
+            return b.ToString();
+        }
+
         /* ---------- Ngày theo giờ thật GMT+7 ---------- */
         public const double TZ_OFFSET_H = 7;
         public static double DayOf(double epochMs) => Math.Floor((epochMs + TZ_OFFSET_H * 3600e3) / 86400e3);
@@ -143,6 +172,10 @@ namespace LacKiem.Data
 
         /* ---------- Rơi linh thạch và Lõi ---------- */
         public static readonly StoneDropDef STONE_DROP = new StoneDropDef { Mob = 0.003, Elite = 0.03, BossMin = 1, BossMax = 3 };
+        /// <summary>
+        /// Giây linh thạch rơi ra nằm trên đất (vật rơi khác 60 giây): chủ dự án 23/12/2026 giữ tỉ lệ rơi nhưng chơi tay hay bỏ sót viên hiếm
+        /// </summary>
+        public const double STONE_LIFE = 180;
         /// <summary>Linh thạch khóa thưởng khi trả truy nã, trả nhiệm vụ chính</summary>
         public const double STONE_BOUNTY = 1;
         public static double StoneQuest(double questIdx) => 2 + Math.Floor(questIdx / 3);

@@ -702,7 +702,7 @@ namespace LacKiem.Sim
             string what; bool bad = false;
             switch (fx)
             {
-                case "money": { double v = Js.Round(xp * TangKiem.CHEST_MONEY * DunRng.Range(0.8, 1.2)); C.Money += v; what = "nhặt được " + Js.Num(v) + " đồng"; break; }
+                case "money": { double v = Js.Round(xp * TangKiem.CHEST_MONEY * DunRng.Range(0.8, 1.2)); C.Money += v; what = "nhặt được " + Economy.Money(v); break; }
                 case "xp": { double v = Js.Round(xp * DunRng.Range(0.8, 1.2)); GainXp(v); what = "được " + Js.Num(v) + " kinh nghiệm"; break; }
                 case "xp2": { double v = Js.Round(xp * 2); GainXp(v); what = "được gấp đôi kinh nghiệm: " + Js.Num(v); break; }
                 case "bleed": { var b = B("Mất máu", false, 15); b.Dps = who.St.HpMax * 0.02; b.Tick = 0.5; AddBuff(who, b); what = "trúng bẫy, mất máu 15 giây"; bad = true; break; }

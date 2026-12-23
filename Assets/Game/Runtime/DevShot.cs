@@ -483,6 +483,14 @@ namespace LacKiem.Runtime
                 {
                     // Bảng sạp của bot: chọn chủ sạp đầu tiên đang hiện thân, đứng sát sạp để mua được
                     if (pn == "stall") { var sa = g.Pcs.Find(x => g.PcSign(x) != null); if (sa != null) { LacKiem.Runtime.UI.StallPanel.BotId = g.PcDef(sa).Id; g.Player.X = sa.X + 1.2; g.Player.Y = sa.Y; } }
+                    // Cửa sổ chat: dựng sẵn một lời hỏi mua (món đầu tiên trong túi) để soi dải Bán, Không bán
+                    if (pn == "chat" && g.C.Bag.Count == 0) g.C.Bag.Add(LacKiem.Sim.Items.MakeItem(new LacKiem.Core.Rng(7), 9e6, g.C.Sect, g.C.Lvl, 2));
+                    if (pn == "chat" && g.Offer == null && g.C.Bag.Count > 0 && g.Gh.Find(x => x.On) is LacKiem.Sim.Game.GhLive ob)
+                    {
+                        // Hạn chờ như lời mời thật (OFFER_S giây): đồng hồ giang hồ không công khai nên suy ra từ OfferLeft
+                        g.Offer = new LacKiem.Sim.Game.TradeOffer { Bot = ob.Def.Id, ItemId = g.C.Bag[0].Id, Price = LacKiem.Sim.Game.MarketPrice(g.C.Bag[0]), Until = 1e12 };
+                        g.Offer.Until = 1e12 - g.OfferLeft() + GiangHo.OFFER_S;
+                    }
                     if (pn != null) { app.Hud.Panels?.Toggle(pn); yield return new WaitForSecondsRealtime(1.5f); }
                     var w = Read(rw); var u = Read(ru);
                     if (pn != null) app.Hud.Panels?.Toggle(pn);

@@ -122,7 +122,7 @@ namespace LacKiem.Sim
             SumonDay(); var r = SectTaskReward();
             t.On = false; s.Today++; s.Done++; s.Streak = r.Round ? 0 : s.Streak + 1; if (r.Round) s.Rounds++;
             c.Money += r.Money; GainSumon(r.Pts); if (r.Round) GainFame(Economy.SUMON_ROUND_FAME);
-            Log("Trả việc sư môn: " + Js.Num(r.Xp) + " kinh nghiệm, " + Js.Num(r.Money) + " đồng, " + Js.Num(r.Pts) + " điểm sư môn."
+            Log("Trả việc sư môn: " + Js.Num(r.Xp) + " kinh nghiệm, " + Economy.Money(r.Money) + ", " + Js.Num(r.Pts) + " điểm sư môn."
                 + (r.Round ? " Khép một vòng " + Js.Num(Economy.SUMON_ROUND) + " việc, sư môn thưởng thêm, được " + Js.Num(Economy.SUMON_ROUND_FAME) + " danh vọng." : ""), "quest");
             GainXp(r.Xp); SumonBookEvent(); Emit(new QuestEvent()); Rev++; return true;
         }

@@ -28,6 +28,8 @@ namespace LacKiem.Runtime.UI
             h.Add(new PkPanel());
             // Hảo hữu, cừu nhân, gần đây; xếp hạng (vòng 8)
             h.Add(new FriendsPanel()); h.Add(new RankPanel());
+            // Cửa sổ chat lớn: chạm khung chat trên HUD là mở (chủ dự án 23/12/2026)
+            h.Add(new ChatPanel());
         }
     }
 

@@ -227,7 +227,7 @@ namespace LacKiem.Data
             if (id == "mo_rong_ruong") return "Mở thêm trang rương ở Thủ khố.";
             if (id == BAG_EXT_ITEM) return "Dùng: mở trang hành trang mở rộng thứ hai, thêm " + Js.Num(30) + " ô.";
             if (id == TangKiem.TICKET) return "Vào Tàng Kiếm Sơn Trang từ lượt thứ hai trong ngày: mỗi lượt nộp một thiếp.";
-            if (id != null && id.StartsWith("lenh_bai_", System.StringComparison.Ordinal)) return "Đổi yếu quyết ở Hành Cước Thương Nhân (Biện Kinh, Tương Dương, Thành Đô, từ " + Js.Num(HanhCuoc.HOUR) + " giờ): " + Js.Num(HanhCuoc.CARDS) + " tấm và 2 vàng một cuốn.";
+            if (id != null && id.StartsWith("lenh_bai_", System.StringComparison.Ordinal)) return "Đổi yếu quyết ở Hành Cước Thương Nhân (Biện Kinh, Tương Dương, Thành Đô, từ " + Js.Num(HanhCuoc.HOUR) + " giờ): " + Js.Num(HanhCuoc.CARDS) + " tấm và " + Economy.Money(HanhCuoc.COST) + " một cuốn.";
             if (id == Jx2Books.K_TU_CHAN) return "Dùng: tu vi +" + Js.Num(Jx2Books.TU_CHAN) + " để tọa thiền luyện mật tịch.";
             if (id == Jx2Books.K_SAM_TIEU) return "Dùng: " + Js.Num(Jx2Books.SAM_SEC / 3600) + " giờ tọa thiền luyện mật tịch nhanh gấp 2.";
             if (id == Jx2Books.K_SAM_DAI) return "Dùng: " + Js.Num(Jx2Books.SAM_SEC / 3600) + " giờ tọa thiền luyện mật tịch nhanh gấp 4.";

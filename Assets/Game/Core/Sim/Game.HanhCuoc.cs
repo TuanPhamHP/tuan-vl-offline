@@ -62,7 +62,7 @@ namespace LacKiem.Sim
             string b = HanhCuocBase(n); if (b != null) return b;
             if (!HanhCuoc.CARD.ContainsKey(C.Sect ?? "")) return "Môn phái của ngươi không có Lệnh bài sư môn, yếu quyết mua ở chủ quầy trong môn phái.";
             if (CardHave() < HanhCuoc.CARDS * n) return "Cần " + Js.Num(HanhCuoc.CARDS * n) + " Lệnh bài sư môn, đang có " + Js.Num(CardHave()) + ".";
-            if (C.Money < HanhCuoc.COST * n) return "Cần " + Js.Num(HanhCuoc.COST * n) + " đồng.";
+            if (C.Money < HanhCuoc.COST * n) return "Cần " + Economy.Money(HanhCuoc.COST * n) + ".";
             return null;
         }
 
@@ -89,7 +89,7 @@ namespace LacKiem.Sim
             if (give == null || give.Count != HanhCuoc.SWAP_N) return "Phải nộp đúng " + HanhCuoc.SWAP_N + " yếu quyết.";
             var need = new Dictionary<double, int>(); foreach (var id in give) need[id] = (need.TryGetValue(id, out var k) ? k : 0) + 1;
             foreach (var kv in need) if (JueHave(kv.Key) < kv.Value) return "Không đủ " + (Jx2Books.Jue(kv.Key)?.Name ?? "yếu quyết") + " trong hành trang.";
-            if (C.Money < HanhCuoc.SWAP_COST) return "Cần " + Js.Num(HanhCuoc.SWAP_COST) + " đồng.";
+            if (C.Money < HanhCuoc.SWAP_COST) return "Cần " + Economy.Money(HanhCuoc.SWAP_COST) + ".";
             return null;
         }
 
@@ -163,14 +163,14 @@ namespace LacKiem.Sim
         {
             var j = Jx2Books.Jue(id); if (j == null) return "Không có yếu quyết này.";
             if (!YqShopWares(YqShopIn(Map?.Def?.Id)).Exists(x => x.Id == j.Id)) return "Quầy này không bán " + j.Name + ".";
-            if (C.Money < HanhCuoc.SHOP_PRICE) return "Cần " + Js.Num(HanhCuoc.SHOP_PRICE) + " đồng.";
+            if (C.Money < HanhCuoc.SHOP_PRICE) return "Cần " + Economy.Money(HanhCuoc.SHOP_PRICE) + ".";
             return null;
         }
         public bool YqBuy(double id)
         {
             if (YqBuyWhy(id) != null) return false;
             C.Money -= HanhCuoc.SHOP_PRICE; GainJue(id, 1, false);
-            Log("Mua " + Jx2Books.Jue(id).Name + ", hết " + Js.Num(HanhCuoc.SHOP_PRICE) + " đồng.", "good"); Rev++; return true;
+            Log("Mua " + Jx2Books.Jue(id).Name + ", hết " + Economy.Money(HanhCuoc.SHOP_PRICE) + ".", "good"); Rev++; return true;
         }
     }
 }

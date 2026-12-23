@@ -65,7 +65,7 @@ namespace LacKiem.Sim
             c.Money += money; c.LsT += lst;
             string say = "Thư của Dã Tẩu à? Đa tạ thiếu hiệp đã cất công mang tới.";
             Log(Quests.NpcName(npc) + ": \"" + say + "\"", "quest");
-            Log($"Đưa thư xong (lần {Js.Num(n)}/{Js.Num(DuaThu.PER_DAY)} hôm nay): {Js.Num(xp)} kinh nghiệm" + (money > 0 ? $", {Js.Num(money)} đồng" : "") + (lst > 0 ? $", {Js.Num(lst)} linh thạch" : "") + ".", "quest");
+            Log($"Đưa thư xong (lần {Js.Num(n)}/{Js.Num(DuaThu.PER_DAY)} hôm nay): {Js.Num(xp)} kinh nghiệm" + (money > 0 ? ", " + Economy.Money(money) : "") + (lst > 0 ? $", {Js.Num(lst)} linh thạch" : "") + ".", "quest");
             if (n == DuaThu.PER_DAY) { string k = Shops.MatKey(DuaThu.CHEST, true); m[k] = m[k] + 1; Log($"Đủ {Js.Num(DuaThu.PER_DAY)} lá thư hôm nay, nhận {ItemLooks.Goods(DuaThu.CHEST).Name}.", "good"); }
             if (xp > 0) GainXp(xp);
             Emit(new QuestEvent()); Rev++; return say;
