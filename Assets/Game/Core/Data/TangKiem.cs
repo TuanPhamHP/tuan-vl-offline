@@ -182,11 +182,13 @@ namespace LacKiem.Data
         /// thưởng vẫn theo mức; đồng đội bot không tính), máu, công nhân thêm MOB_* với quái thường, BOSS_* với trùm; cả đội gục cùng lúc thì
         /// trùm về chỗ và hồi đầy máu (Game.BossReset), nên không thể đánh dần bằng cách hồi sinh tại chỗ. Hệ số trùm theo ải, chỉnh theo đo:
         /// đội 5 người cùng cấp (người chơi và 4 bot) hạ trùm ải 1 trong khoảng 1–3 phút; trùm ải 4, 5 vốn nhiều máu, nhiều chiêu khống chế,
-        /// diện rộng nên hệ số thấp hơn để đội vẫn qua được
+        /// diện rộng nên hệ số thấp hơn để đội vẫn qua được. Đổi sang thang JX2 (23/12/2026, Jx2Combat.MobAt, trùm sẵn × BOSS_HP 10,
+        /// × BOSS_ATK 2,5): người chơi cấp 60 có 25.000–37.000 sinh lực nên trùm phải đánh đủ đau để hạ người đứng một mình; đo ở ải 1, cấp 60
+        /// một mình vào mức 30: công × 6 thì Võ Đang gục 11 lần, Thiếu Lâm gục 20 lần trong 5 phút, trùm vẫn còn trên 95%; cả đội không ai gục
         /// </summary>
         public const double MOB_HP_K = 2, MOB_ATK_K = 1.4;
-        public static readonly Dictionary<int, double> BOSS_HP_K = new Dictionary<int, double> { [1] = 6, [2] = 6, [3] = 6, [4] = 5, [5] = 6 };
-        public static readonly Dictionary<int, double> BOSS_ATK_K = new Dictionary<int, double> { [1] = 1.6, [2] = 1.6, [3] = 1.6, [4] = 0.8, [5] = 0.8 };
+        public static readonly Dictionary<int, double> BOSS_HP_K = new Dictionary<int, double> { [1] = 8, [2] = 8, [3] = 8, [4] = 7, [5] = 8 };
+        public static readonly Dictionary<int, double> BOSS_ATK_K = new Dictionary<int, double> { [1] = 6, [2] = 6, [3] = 6, [4] = 3, [5] = 3 };
         public static double MobLvl(double tier, double top) => System.Math.Max(tier, top);
 
         /// <summary>Boss từng ải</summary>
