@@ -745,6 +745,8 @@ Hàng và giá giống hệt cửa hàng 30.
 | 8 | Tình Duyên | Chuyên bán các loại trang phục hôn lễ | 10 | 情缘坊 |
 | 12 | Thái Hoa | Các loại trang phục danh tiếng | 15 | 彩华坊 |
 
+Bản game (chủ dự án 23/12/2026: tách hàng thành các nhóm như source offline): bảng Ngự Các có hàng tab theo các mục trên, tên lấy ở `ibsort.ini`, thứ tự theo số mục (`Shops.NGU_CAC_TABS`, món thuộc mục nào ở `Shops.NguCacTab`); chỉ hiện mục đang có hàng. Anh Hùng Thiếp không có trong Ngự Các JX2 nên vào Thông Thiên; Ngự Các khóa có thêm mục "Nhiệm vụ" riêng của game cho vật phẩm làm từ kỹ năng sống (`docs/thiet-ke/nhiem-vu-jx2.md`).
+
 Tổng 159 món, cộng giá bán là 225.586 xu. Món đắt nhất là Thẻ Đổi Tên (100.000 xu) và Đại Hiệp Lệnh (18.000 xu); 38 món có giá gốc cao hơn giá bán (đang giảm giá). **[C]**
 
 ### 2.3 Danh sách hàng Ngự Các (sinh tự động)

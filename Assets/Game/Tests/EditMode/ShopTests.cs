@@ -104,6 +104,11 @@ namespace LacKiem.Tests
             Assert.AreEqual(2, Shops.ALL.Length);
             CollectionAssert.AreEqual(Shops.NGU_CAC_GOODS, System.Array.ConvertAll(nc.Goods, d => d.Id), "Ngự Các bày đúng thứ tự bảng");
             CollectionAssert.AreEqual(Shops.NGU_CAC_GOODS.Concat(Shops.NGU_CAC_QUEST).ToArray(), System.Array.ConvertAll(nk.Goods, d => d.Id), "Ngự Các khóa bày cùng hàng, thêm vật phẩm nhiệm vụ");
+            // Mục của Ngự Các theo JX2 (chủ dự án 23/12/2026): món nào cũng thuộc một mục trong NGU_CAC_TABS, đúng mục JX2 bày món đó
+            foreach (var s in Shops.ALL) foreach (var d in s.Goods) CollectionAssert.Contains(Shops.NGU_CAC_TABS, Shops.NguCacTab(d.Id), d.Id + ": mục lạ");
+            Assert.AreEqual("Lạc Viên", Shops.NguCacTab("hat_bo_de_vang")); Assert.AreEqual("Bảo Đường", Shops.NguCacTab(Economy.PILL_DAI));
+            Assert.AreEqual("Cửu Huyền", Shops.NguCacTab("tu_chan_yeu_quyet")); Assert.AreEqual("Thông Thiên", Shops.NguCacTab("mo_rong_ruong"));
+            Assert.AreEqual("Bách Thú", Shops.NguCacTab("ma15")); Assert.AreEqual("Nhiệm vụ", Shops.NguCacTab("banh_ngo"));
             // Vật phẩm nhiệm vụ làm từ kỹ năng sống: chỉ Ngự Các khóa bán, 1 linh thạch khóa (chủ dự án 23/12/2026)
             foreach (var id in Shops.NGU_CAC_QUEST) { Assert.IsNull(Shops.Good(nc, id), id + ": Ngự Các thường không bán"); Assert.AreEqual(1, Shops.Good(nk, id).Price, id + ": 1 linh thạch khóa"); }
 

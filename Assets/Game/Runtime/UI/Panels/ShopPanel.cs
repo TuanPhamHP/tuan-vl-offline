@@ -45,6 +45,8 @@ namespace LacKiem.Runtime.UI
         public static bool DevLast;
 
         int tab;
+        /// <summary>Mục của Ngự Các đang chọn theo quầy (Shops.NGU_CAC_TABS); trang, món đang chọn tính trong mục đó</summary>
+        readonly string[] grp = new string[Shops.ALL.Length];
         readonly int[] page = new int[Shops.ALL.Length];
         readonly string[] sel = new string[Shops.ALL.Length];
         /// <summary>Số lượng đang đặt ở từng ô, theo quầy rồi theo id món</summary>
@@ -69,7 +71,7 @@ namespace LacKiem.Runtime.UI
             base.OnOpen(g);
             foreach (var q in qty) q.Clear();
             if (DevTab >= 0 && DevTab < Shops.ALL.Length) tab = DevTab;
-            if (DevLast) { page[tab] = (Shops.ALL[tab].Goods.Length - 1) / PER; sel[tab] = Shops.ALL[tab].Goods[page[tab] * PER].Id; }
+            if (DevLast) { grp[tab] = "Bách Thú"; page[tab] = 0; sel[tab] = null; }
             if (DevCart) { var s = Shops.ALL[tab]; for (int i = 0; i < s.Goods.Length && i < 2; i++) if (s.Goods[i].Price != null) qty[tab][s.Goods[i].Id] = i + 2; }
         }
 
@@ -130,7 +132,24 @@ namespace LacKiem.Runtime.UI
         void Turn(int by, int pages)
         {
             int p = Mathf.Clamp(page[tab] + by, 0, pages - 1); if (p == page[tab]) return;
-            page[tab] = p; sel[tab] = Shops.ALL[tab].Goods[p * PER].Id; Msg = null; Note = null; Host.Refresh();
+            page[tab] = p; sel[tab] = View(Shops.ALL[tab])[p * PER].Id; Msg = null; Note = null; Host.Refresh();
+        }
+
+        /// <summary>Các mục của quầy đang có hàng, theo thứ tự Shops.NGU_CAC_TABS</summary>
+        static List<string> Groups(ShopDef shop)
+        {
+            var r = new List<string>();
+            foreach (var t in Shops.NGU_CAC_TABS) foreach (var d in shop.Goods) if (Shops.NguCacTab(d.Id) == t) { r.Add(t); break; }
+            return r;
+        }
+
+        /// <summary>Hàng của mục đang chọn ở quầy đang mở, theo thứ tự bày; mục không còn hàng thì về mục đầu</summary>
+        List<ShopGood> View(ShopDef shop)
+        {
+            var gs = Groups(shop); if (gs.Count == 0) return new List<ShopGood>(shop.Goods);
+            if (grp[tab] == null || !gs.Contains(grp[tab])) grp[tab] = gs[0];
+            var r = new List<ShopGood>(); foreach (var d in shop.Goods) if (Shops.NguCacTab(d.Id) == grp[tab]) r.Add(d);
+            return r;
         }
 
         public override void Render(Game g)
@@ -138,16 +157,16 @@ namespace LacKiem.Runtime.UI
             var c = g.C; Theme.Use(c.Sect); sig = Sig(g);
             bool sheet = Sheet, tall = sheet && Tall; k = sheet ? 1 : K_DESK;
             tab = Mathf.Clamp(tab, 0, Shops.ALL.Length - 1);
-            var shop = Shops.ALL[tab];
-            int pages = Mathf.Max(1, (shop.Goods.Length + PER - 1) / PER); page[tab] = Mathf.Clamp(page[tab], 0, pages - 1);
-            if (Shops.Good(shop, sel[tab]) == null) sel[tab] = shop.Goods[page[tab] * PER].Id;
+            var shop = Shops.ALL[tab]; var view = View(shop);
+            int pages = Mathf.Max(1, (view.Count + PER - 1) / PER); page[tab] = Mathf.Clamp(page[tab], 0, pages - 1);
+            if (!view.Exists(x => x.Id == sel[tab])) sel[tab] = view[page[tab] * PER].Id;
 
             var root = GearUi.El(); root.style.flexDirection = FlexDirection.Column; root.style.alignItems = Align.Stretch;
             if (sheet) { root.style.flexGrow = 1; root.style.flexShrink = 1; root.style.minHeight = 0; } else root.style.height = U(H);
             if (tall)
             {
                 root.Add(TabBar(shop, true));
-                root.Add(GridArea(g, shop, pages, true));
+                root.Add(GridArea(g, shop, view, pages, true));
                 root.Add(Detail(g, shop, true));
             }
             else
@@ -156,7 +175,7 @@ namespace LacKiem.Runtime.UI
                 main.style.flexGrow = 1; main.style.flexShrink = 1; main.style.minHeight = 0;
                 main.Add(TabBar(shop, false));
                 main.Add(Detail(g, shop, false));
-                main.Add(GridArea(g, shop, pages, false));
+                main.Add(GridArea(g, shop, view, pages, false));
                 root.Add(main);
             }
             root.Add(Bottom(g, shop, tall));
@@ -194,10 +213,35 @@ namespace LacKiem.Runtime.UI
 
         /* =================== Lưới ô hàng và lật trang =================== */
 
-        VisualElement GridArea(Game g, ShopDef shop, int pages, bool tall)
+        /// <summary>Hàng tab mục của Ngự Các (Lạc Viên, Bảo Đường, Cửu Huyền…) trên lưới hàng; chỉ mục đang có hàng</summary>
+        VisualElement GroupBar(ShopDef shop)
         {
+            var bar = Row(true); bar.style.flexShrink = 0; bar.style.marginBottom = U(6);
+            var ac = Theme.Cur.Ac;
+            foreach (var t in Groups(shop))
+            {
+                string gt = t; bool on = grp[tab] == t;
+                var b = new Button(() => { if (grp[tab] == gt) return; grp[tab] = gt; page[tab] = 0; sel[tab] = null; Msg = null; Note = null; Host.Refresh(); }) { text = t };
+                b.style.fontSize = F(11); b.style.color = Theme.Col(on ? ac : Theme.TX3);
+                UseDisp(b);
+                b.style.backgroundColor = on ? Theme.Col(ac, 0.14f) : Theme.Col(Theme.BG2, 0.7f);
+                b.style.height = U(24); b.style.paddingLeft = b.style.paddingRight = U(8); b.style.paddingTop = b.style.paddingBottom = 0;
+                b.style.marginLeft = b.style.marginTop = 0; b.style.marginRight = U(4); b.style.marginBottom = U(2);
+                b.style.unityTextAlign = TextAnchor.MiddleCenter; b.style.whiteSpace = WhiteSpace.NoWrap;
+                GearUi.Bd(b, Theme.Col(on ? ac : Theme.LINE, on ? 0.45f : 1)); Radius(b, 3);
+                b.style.borderBottomWidth = 2; b.style.borderBottomColor = on ? Theme.Col(ac) : Theme.Col(Theme.LINE);
+                bar.Add(b);
+            }
+            return bar;
+        }
+
+        VisualElement GridArea(Game g, ShopDef shop, List<ShopGood> view, int pages, bool tall)
+        {
+            var col = GearUi.El(); col.style.flexDirection = FlexDirection.Column; col.style.alignItems = Align.Stretch; col.style.minHeight = 0;
+            if (tall) { col.style.height = U(334); col.style.flexShrink = 0; } else { col.style.flexGrow = 1; col.style.flexShrink = 1; col.style.flexBasis = 0; col.style.minWidth = 0; }
+            col.Add(GroupBar(shop));
             var area = GearUi.El(); area.style.flexDirection = FlexDirection.Row; area.style.alignItems = Align.Stretch; area.style.minHeight = 0;
-            if (tall) { area.style.height = U(304); area.style.flexShrink = 0; } else { area.style.flexGrow = 1; area.style.flexShrink = 1; area.style.flexBasis = 0; area.style.minWidth = 0; }
+            area.style.flexGrow = 1; area.style.flexShrink = 1; area.style.flexBasis = 0; area.style.minWidth = 0;
             var grid = GearUi.El(); grid.style.flexGrow = 1; grid.style.flexShrink = 1; grid.style.flexBasis = 0; grid.style.minWidth = 0; grid.style.minHeight = 0;
             int from = page[tab] * PER;
             for (int r = 0; r < PER / COLS; r++)
@@ -208,7 +252,7 @@ namespace LacKiem.Runtime.UI
                 for (int x = 0; x < COLS; x++)
                 {
                     int i = from + r * COLS + x;
-                    var t = i < shop.Goods.Length ? Tile(g, shop, shop.Goods[i]) : Blank();
+                    var t = i < view.Count ? Tile(g, shop, view[i]) : Blank();
                     if (x > 0) t.style.marginLeft = U(6);
                     row.Add(t);
                 }
@@ -216,7 +260,8 @@ namespace LacKiem.Runtime.UI
             }
             area.Add(grid);
             area.Add(Pager(pages));
-            return area;
+            col.Add(area);
+            return col;
         }
 
         /// <summary>Chỗ trống giữ cỡ ô ở trang cuối</summary>

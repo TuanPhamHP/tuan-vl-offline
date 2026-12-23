@@ -114,9 +114,18 @@ namespace LacKiem.Data
             // Sứ giả Tàng Kiếm bán 1 Anh Hùng Thiếp lấy 20 Vật phẩm Xu (TKH:3539-3547)
             [TangKiem.TICKET] = 20,
         };
-        /// <summary>Mục của Ngự Các JX2 mà món nằm trong (hiện trên thẻ món)</summary>
+        /// <summary>
+        /// Các mục của Ngự Các theo thứ tự số mục của JX2 (catalog/rules/ngu_cac.tsv, cột ten_muc: 1 Lạc Viên … 8 Tình Duyên, 12 Thái Hoa), cộng
+        /// mục "Nhiệm vụ" riêng của game cho vật phẩm nhiệm vụ làm từ kỹ năng sống (chủ dự án 23/12/2026: tách hàng thành các nhóm như source
+        /// offline). Bảng Ngự Các chỉ hiện mục đang có hàng
+        /// </summary>
+        public static readonly string[] NGU_CAC_TABS = { "Lạc Viên", "Bảo Đường", "Cửu Huyền", "Kỳ Trân Các", "Thông Thiên", "Quân Cơ", "Bách Thú", "Tình Duyên", "Thái Hoa", "Nhiệm vụ" };
+        /// <summary>
+        /// Mục của Ngự Các mà món nằm trong (tab ở bảng Ngự Các, dòng "Mục" trên thẻ món): theo mục JX2 bày món đó; Anh Hùng Thiếp JX2 không
+        /// bán ở Ngự Các thì vào Thông Thiên cùng các loại thiệp, lệnh thư; món lạ vào Lạc Viên
+        /// </summary>
         public static string NguCacTab(string id) => System.Array.IndexOf(NGU_CAC_QUEST, id) >= 0 ? "Nhiệm vụ" : id.StartsWith("hat_") ? "Lạc Viên" : id == Economy.PILL || id == Economy.PILL_DAI ? "Bảo Đường"
-            : id.Contains("luan_hoi") || IsMatTich(id) ? "Cửu Huyền" : id == "mo_rong_ruong" || id == BAG_EXT_ITEM ? "Thông Thiên" : Mounts.Get(id) != null ? "Bách Thú" : "";
+            : id.Contains("luan_hoi") || IsMatTich(id) ? "Cửu Huyền" : id == "mo_rong_ruong" || id == BAG_EXT_ITEM || id == TangKiem.TICKET ? "Thông Thiên" : Mounts.Get(id) != null ? "Bách Thú" : "Lạc Viên";
 
         static ShopGood[] NguCac(bool lsK)
         {
