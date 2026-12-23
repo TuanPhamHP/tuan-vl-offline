@@ -380,7 +380,8 @@ namespace LacKiem.Sim
             bool broken = it.Dur <= 0; c.Money -= k; it.Dur = it.DurMax; if (broken) Refresh(); Rev++; return true;
         }
         public double RepairAll() { double n = 0; foreach (var it in C.Equip.Values()) if (it != null && Tr(Items.RepairCost(it)) && Repair(it)) n++; return n; }
-        public bool Sell(Item it) { int i = C.Bag.IndexOf(it); if (i < 0 || !Near("merchant")) return false; C.Bag.RemoveAt(i); C.Money += Items.SellPrice(it); Rev++; return true; }
+        /** Bán ở mọi nơi (chủ dự án 23/12/2026: bán hàng loạt ngay trong Túi đồ); bot vẫn chỉ bán khi tới chỗ thương nhân */
+        public bool Sell(Item it) { int i = C.Bag.IndexOf(it); if (i < 0) return false; C.Bag.RemoveAt(i); C.Money += Items.SellPrice(it); Rev++; return true; }
         /** Phân giải làm được ở mọi nơi để bot không phải chạy về quá nhiều */
         public bool Dismantle(Item it) { int i = C.Bag.IndexOf(it); if (i < 0) return false; C.Bag.RemoveAt(i); C.Iron += Items.IronYield(it); Rev++; return true; }
         /// <summary>'ok' | 'fail' | 'no'</summary>

@@ -178,6 +178,23 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void VuDaoDungKhiHetThoiGianJx2()
+        {
+            // Chủ dự án 23/12/2026: dùng một chiêu múa thì múa mãi là lỗi; mỗi điệu dài đúng thời gian ra chiêu JX2 (Mị Hoa 5 giây, Linh Miêu
+            // Vận 10 giây) rồi dừng
+            foreach (var (id, dur) in new[] { ("jx1169", 5.0), ("jx1167", 10.0) })
+            {
+                var sd = Skills.At(Skills.SKILL[id], 1);
+                Assert.AreEqual(dur, (sd.Ticks ?? 0) * (sd.Every ?? 0), 0.01, id + ": thời gian điệu múa");
+                var g = Test("thuyyen", "jx29"); var p = g.Player; Lone(g, 1.5);
+                g.Use(id); for (int i = 0; i < 200 && p.State == "cast"; i++) { g.Tick(DT); g.Events.Clear(); }
+                Assert.AreEqual(id, g.Dancing);
+                Run(g, dur + 1);
+                Assert.IsNull(g.Dancing, id + ": hết thời gian mà vẫn múa");
+            }
+        }
+
+        [Test]
         public void AutoNgoiTauKhiCoQuaiVaDungKhiVang()
         {
             var g = Test("ngami", "jx9"); var p = g.Player; var t = Lone(g, 1.2);

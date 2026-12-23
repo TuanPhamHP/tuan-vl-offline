@@ -255,8 +255,8 @@ namespace LacKiem.Tests
             Assert.IsTrue(lm.Dance); Assert.IsNull(lm.Impact, "vũ đạo không niệm"); Assert.IsTrue(Skills.SelfCast(lm));
             g.Use("jx1167"); Idle(g);
             Assert.AreEqual("jx1167", g.Dancing);
-            // Điệu vẫn múa sau 20 giây (Thử võ công không tốn nội lực), hình nhân trúng giảm chính xác
-            Run(g, 20); Assert.AreEqual("jx1167", g.Dancing);
+            // Điệu vẫn múa sau 5 giây (Linh Miêu Vận dài 10 giây theo JX2, chủ dự án 23/12/2026), hình nhân trúng giảm chính xác
+            Run(g, 5); Assert.AreEqual("jx1167", g.Dancing);
             Assert.IsTrue(t.Buffs.Exists(b => b.Id == "jx1167" && b.AccP < 0), "phải giảm chính xác, không phải giảm công");
             // Múa điệu khác thì điệu cũ dừng
             g.Use("jx1169"); Idle(g); Run(g, 0.2);

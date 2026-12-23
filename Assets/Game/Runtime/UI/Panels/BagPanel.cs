@@ -61,7 +61,7 @@ namespace LacKiem.Runtime.UI
         int bulk;
         readonly HashSet<Item> picked = new HashSet<Item>();
 
-        /* Dấu ▲ (mạnh hơn đồ đang mặc) cần PowerWith, mỗi lần một lượt CalcStats. g.Rev đổi rất thường khi auto chạy,
+        /* Dấu tam giác xanh (mạnh hơn đồ đang mặc) cần PowerWith, mỗi lần một lượt CalcStats. g.Rev đổi rất thường khi auto chạy,
            nên giữ kết quả theo từng món và chỉ tính lại khi thứ ảnh hưởng tới lực chiến đổi (cấp, phái, tiềm năng, võ công, đồ đang mặc). */
         readonly Dictionary<Item, bool> better = new Dictionary<Item, bool>();
         long betterSig;
@@ -124,7 +124,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Các món đang chọn theo thứ tự trong túi (món đã rời túi thì bỏ)</summary>
         List<Item> Picked(LacKiem.Sim.Char c) { var r = new List<Item>(); foreach (var it in c.Bag) if (picked.Contains(it)) r.Add(it); return r; }
 
-        /// <summary>Chọn hết trang bị trong hành trang, trừ món ▲ mạnh hơn đồ đang mặc và món đã cường hóa</summary>
+        /// <summary>Chọn hết trang bị trong hành trang, trừ món mạnh hơn đồ đang mặc (tam giác xanh) và món đã cường hóa</summary>
         void PickAll(Game g)
         {
             var c = g.C;
@@ -140,7 +140,7 @@ namespace LacKiem.Runtime.UI
                 double v = bulk == 1 ? Items.SellPrice(it) : Items.IronYield(it);
                 if (bulk == 1 ? g.Sell(it) : g.Dismantle(it)) { n++; got += v; }
             }
-            if (n == 0) Fail(bulk == 1 ? "Không bán được. Phải đứng gần Thương nhân." : "Không phân giải được món nào.");
+            if (n == 0) Fail(bulk == 1 ? "Không bán được món nào." : "Không phân giải được món nào.");
             else Note = bulk == 1 ? $"Đã bán {Fmt.Num(n)} món, được {Fmt.Money(got)}." : $"Đã phân giải {Fmt.Num(n)} món, được {Fmt.Num(got)} tinh thiết.";
             picked.Clear(); bulk = 0; Host.Refresh();
         }
@@ -157,10 +157,9 @@ namespace LacKiem.Runtime.UI
         {
             var c = g.C; var r = Row(true); r.style.alignItems = Align.FlexStart; r.style.justifyContent = Justify.FlexEnd;
             int n = Picked(c).Count;
-            r.Add(UiIcons.Tile("chon_het", "Chọn hết", () => { PickAll(g); Host.Refresh(); }, size, "Chọn mọi trang bị, trừ món ▲ mạnh hơn đồ đang mặc và món đã cường hóa"));
+            r.Add(UiIcons.Tile("chon_het", "Chọn hết", () => { PickAll(g); Host.Refresh(); }, size, "Chọn mọi trang bị, trừ món mạnh hơn đồ đang mặc (tam giác xanh) và món đã cường hóa"));
             r.Add(UiIcons.Tile("bo_chon", "Bỏ chọn", () => { picked.Clear(); Host.Refresh(); }, size));
-            r.Add(GearUi.Disable(UiIcons.Tile(bulk == 1 ? "ban" : "phan_giai", (bulk == 1 ? "Bán " : "Phân giải ") + Fmt.Num(n) + " món", () => BulkGo(g), size, BulkLine(g)),
-                n > 0 && (bulk == 2 || g.Near("merchant"))));
+            r.Add(GearUi.Disable(UiIcons.Tile(bulk == 1 ? "ban" : "phan_giai", (bulk == 1 ? "Bán " : "Phân giải ") + Fmt.Num(n) + " món", () => BulkGo(g), size, BulkLine(g)), n > 0));
             r.Add(UiIcons.Tile("dong", "Thôi", () => Bulk(0), size));
             return r;
         }
@@ -261,8 +260,8 @@ namespace LacKiem.Runtime.UI
             var row = Row(); row.style.alignItems = Align.FlexStart;
             var slots = Jx2Bag.Slots(g);
             // Hàng nút trên của Hành trang JX2: Mở rộng, Tự động sắp xếp, Xem trang bị; ô Tách và Bày bán (game không có tách chồng,
-            // bày bán) thành Phân giải hàng loạt và Bán hàng loạt, vẽ bằng ấn tiên hiệp cho dễ nhận. Vào chế độ chọn được ở mọi nơi;
-            // nút Bán chỉ bấm được khi đứng gần Thương nhân (Game.Sell). Khóa, Đổi mật mã chưa có nên không đặt
+            // bày bán) thành Phân giải hàng loạt và Bán hàng loạt, vẽ bằng ấn tiên hiệp cho dễ nhận; bán được ở mọi nơi (Game.Sell).
+            // Khóa, Đổi mật mã chưa có nên không đặt
             var tools = new[]
             {
                 new Jx2Bag.Tool { Art = "btn_exbag", X = 12, Tip = "Mở rộng hành trang", Fn = () => { Jx2Bag.ExtOpen = !Jx2Bag.ExtOpen; Host.Refresh(); }, On = true },
@@ -315,8 +314,7 @@ namespace LacKiem.Runtime.UI
                 var head = Lbl(bulk == 1 ? "Bán hàng loạt" : "Phân giải hàng loạt", 16, bulk == 1 ? Theme.BON : Theme.NG, true); col.Add(head);
                 var bl = Lbl(BulkLine(g), 13, Theme.TX2); bl.style.whiteSpace = WhiteSpace.Normal; bl.style.marginTop = 4; col.Add(bl);
                 var bar = BulkBar(g, Sheet ? 30 : 36); bar.style.justifyContent = Justify.FlexStart; bar.style.marginTop = 6; col.Add(bar);
-                string t = "Chạm các trang bị trong hành trang để chọn hoặc bỏ chọn; món đã chọn phủ tối và có dấu tích. Chọn hết bỏ qua món ▲ mạnh hơn đồ đang mặc và món đã cường hóa.";
-                if (bulk == 1 && !g.Near("merchant")) t += " Nút Bán chỉ bấm được khi đứng gần Thương nhân.";
+                string t = "Chạm các trang bị trong hành trang để chọn hoặc bỏ chọn; món đã chọn phủ tối và có dấu tích. Chọn hết bỏ qua món mạnh hơn đồ đang mặc (tam giác xanh) và món đã cường hóa.";
                 var tip = Lbl(t, 12, Theme.TX3); tip.style.whiteSpace = WhiteSpace.Normal; tip.style.marginTop = 8; col.Add(tip);
             }
             else if (sel != null)
@@ -341,7 +339,7 @@ namespace LacKiem.Runtime.UI
                 var tools = Row(true); tools.style.marginTop = 8; tools.style.alignItems = Align.FlexStart;
                 if (c.Bag.Count > 0)
                 {
-                    tools.Add(UiIcons.Tile("ban_nhanh", "Bán hàng loạt", () => Bulk(1), 34, "Chạm các món để chọn rồi bán một lần (đứng gần Thương nhân)"));
+                    tools.Add(UiIcons.Tile("ban_nhanh", "Bán hàng loạt", () => Bulk(1), 34, "Chạm các món để chọn rồi bán một lần"));
                     tools.Add(UiIcons.Tile("phan_giai_nhanh", "Phân giải hàng loạt", () => Bulk(2), 34, "Chạm các món để chọn rồi phân giải một lần"));
                 }
                 tools.Add(UiIcons.Tile("qua", "Lấy đồ (thử)", () => { g.TestKit(); g.TestPouches(); }, 34));
@@ -367,7 +365,7 @@ namespace LacKiem.Runtime.UI
                 if (cur != null) { var gap = GearUi.El(); gap.style.height = 8; sc.Add(gap); sc.Add(GearUi.Card(g, cur, "Đang mặc", true, false, null, null, cw)); }
             }
             finally { GearUi.ArtScale = 1; }
-            var info = Lbl($"Phân giải được {Fmt.Num(Items.IronYield(it))} tinh thiết." + (g.Near("merchant") ? "" : " Muốn bán thì đứng gần Thương nhân."), 12, Theme.TX4);
+            var info = Lbl($"Phân giải được {Fmt.Num(Items.IronYield(it))} tinh thiết.", 12, Theme.TX4);
             info.style.marginTop = 6; sc.Add(info);
 
             var acts = Row(); acts.style.flexShrink = 0; acts.style.marginTop = 6;
@@ -377,11 +375,10 @@ namespace LacKiem.Runtime.UI
                 g.Equip(it);
                 if (c.Bag.Contains(it)) Fail("Không mặc được món này. " + (Chars.EquipWhy(c, it) ?? "")); else { sel = null; Note = "Đã mặc " + Items.ItemName(it) + "."; }
             })));
-            if (g.Near("merchant"))
-                Add(GearUi.BtnSub("Bán", Act(() =>
+            Add(GearUi.BtnSub("Bán", Act(() =>
                 {
                     double p = Items.SellPrice(it);
-                    if (g.Sell(it)) { sel = null; Note = $"Đã bán, được {Fmt.Money(p)}."; } else Fail("Không bán được. Phải đứng gần Thương nhân.");
+                    if (g.Sell(it)) { sel = null; Note = $"Đã bán, được {Fmt.Money(p)}."; } else Fail("Không bán được món này.");
                 })));
             Add(GearUi.BtnDanger("Phân giải", Act(() =>
             {
@@ -416,7 +413,7 @@ namespace LacKiem.Runtime.UI
             }
 
             var mid = GearUi.El(); mid.style.width = 26; mid.style.alignItems = Align.Center; mid.style.marginTop = 120;
-            mid.Add(Lbl("→", 20, Theme.TX3, true)); var sv = Lbl("so với", 9, Theme.TX4); sv.style.unityTextAlign = UnityEngine.TextAnchor.MiddleCenter; mid.Add(sv);
+            var arrow = GearUi.Tri(2, 16, Theme.Col(Theme.TX3)); arrow.style.marginBottom = 4; mid.Add(arrow); var sv = Lbl("so với", 9, Theme.TX4); sv.style.unityTextAlign = UnityEngine.TextAnchor.MiddleCenter; mid.Add(sv);
             row.Add(mid);
 
             var acts = new List<VisualElement>();
@@ -425,11 +422,10 @@ namespace LacKiem.Runtime.UI
                 g.Equip(it);
                 if (c.Bag.Contains(it)) Fail("Không mặc được món này. " + (Chars.EquipWhy(c, it) ?? "")); else { sel = null; Note = "Đã mặc " + Items.ItemName(it) + "."; }
             })));
-            if (g.Near("merchant"))
-                acts.Add(GearUi.BtnSub("Bán", Act(() =>
+            acts.Add(GearUi.BtnSub("Bán", Act(() =>
                 {
                     double p = Items.SellPrice(it);
-                    if (g.Sell(it)) { sel = null; Note = $"Đã bán, được {Fmt.Money(p)}."; } else Fail("Không bán được. Phải đứng gần Thương nhân.");
+                    if (g.Sell(it)) { sel = null; Note = $"Đã bán, được {Fmt.Money(p)}."; } else Fail("Không bán được món này.");
                 })));
             acts.Add(GearUi.BtnDanger("Phân giải", Act(() =>
             {
@@ -440,7 +436,7 @@ namespace LacKiem.Runtime.UI
             row.Add(GearUi.Card(g, it, cur != null ? "Đồ mới" : "Ô đang trống", false, true, cur, power, NEW_W, acts.ToArray()));
             col.Add(row);
 
-            var info = Lbl($"Phân giải được {Fmt.Num(Items.IronYield(it))} tinh thiết." + (g.Near("merchant") ? "" : " Muốn bán thì đứng gần Thương nhân."), 11, Theme.TX4);
+            var info = Lbl($"Phân giải được {Fmt.Num(Items.IronYield(it))} tinh thiết.", 11, Theme.TX4);
             info.style.marginTop = 6; info.style.unityTextAlign = UnityEngine.TextAnchor.MiddleRight; col.Add(info);
         }
     }

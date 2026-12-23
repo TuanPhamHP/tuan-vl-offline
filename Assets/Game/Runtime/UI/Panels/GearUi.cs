@@ -198,14 +198,41 @@ namespace LacKiem.Runtime.UI
 
         static readonly (string, string)[] BASE = { ("atk", "Công lực"), ("def", "Phòng thủ"), ("hp", "Sinh lực") };
 
-        /// <summary>Dòng "nhãn: giá trị" của thẻ, chênh lệch ▲ xanh ▼ đỏ ở bên phải</summary>
+        /// <summary>
+        /// Tam giác lên (xanh, mạnh hơn) hoặc xuống (đỏ) vẽ bằng Painter2D: font Oswald của game không có ký tự ▲ ▼ ⚠, hiện thành ô vuông
+        /// (chủ dự án 23/12/2026 báo trên ảnh Túi đồ)
+        /// </summary>
+        public static VisualElement Tri(bool up, float size, Color col) => Tri(up ? 0 : 1, size, col);
+
+        /// <summary>Tam giác theo hướng dir: 0 lên, 1 xuống, 2 sang phải (mũi tên "so với" của thẻ so sánh)</summary>
+        public static VisualElement Tri(int dir, float size, Color col)
+        {
+            var e = new VisualElement { pickingMode = PickingMode.Ignore };
+            e.style.width = dir == 2 ? Mathf.Round(size * 0.8f) : size; e.style.height = dir == 2 ? size : Mathf.Round(size * 0.8f); e.style.flexShrink = 0;
+            e.generateVisualContent += ctx =>
+            {
+                float w = e.contentRect.width, h = e.contentRect.height; var p = ctx.painter2D;
+                p.fillColor = col; p.BeginPath();
+                if (dir == 0) { p.MoveTo(new Vector2(w / 2, 0)); p.LineTo(new Vector2(w, h)); p.LineTo(new Vector2(0, h)); }
+                else if (dir == 1) { p.MoveTo(new Vector2(0, 0)); p.LineTo(new Vector2(w, 0)); p.LineTo(new Vector2(w / 2, h)); }
+                else { p.MoveTo(new Vector2(0, 0)); p.LineTo(new Vector2(w, h / 2)); p.LineTo(new Vector2(0, h)); }
+                p.ClosePath(); p.Fill();
+            };
+            return e;
+        }
+
+        /// <summary>Dòng "nhãn: giá trị" của thẻ, chênh lệch (tam giác xanh lên, đỏ xuống) ở bên phải</summary>
         static VisualElement Line(string k, string v, double? d = null, string vcol = Theme.TX1)
         {
             var r = Row(); r.style.marginBottom = 2;
             var kl = Lbl(k, 13, Theme.TX3); kl.style.width = 84; kl.style.flexShrink = 0; r.Add(kl);
             var vl = Lbl(v, 13, vcol, true); vl.style.flexGrow = 1; vl.style.flexShrink = 1; r.Add(vl);
             if (d != null && d.Value != 0)
-                r.Add(Lbl(d.Value > 0 ? $"▲ +{Fmt.Num(d.Value)}" : $"▼ {Fmt.Num(d.Value)}", 12, d.Value > 0 ? Theme.OK : Theme.NG, true));
+            {
+                bool up = d.Value > 0; string col = up ? Theme.OK : Theme.NG;
+                var t = Tri(up, 9, Theme.Col(col)); t.style.alignSelf = Align.Center; t.style.marginRight = 3; r.Add(t);
+                r.Add(Lbl(up ? $"+{Fmt.Num(d.Value)}" : Fmt.Num(d.Value), 12, col, true));
+            }
             return r;
         }
 
@@ -363,7 +390,7 @@ namespace LacKiem.Runtime.UI
 
         /* =================== Ô đồ =================== */
 
-        /// <summary>Ô đồ trong lưới: tranh 128 trong viền màu phẩm chất, ▲ mạnh hơn, ⚠ chưa có hiệu lực, +n cường hóa ở góc</summary>
+        /// <summary>Ô đồ trong lưới: tranh 128 trong viền màu phẩm chất, tam giác xanh mạnh hơn, ! chưa có hiệu lực, +n cường hóa ở góc</summary>
         public static Button Cell(Game g, Item it, bool sel, bool better, Action click, float size = 64)
         {
             string why = Chars.InactiveWhy(g.C, it); string qh = Theme.QHex(it.Q);
@@ -372,8 +399,8 @@ namespace LacKiem.Runtime.UI
             b.style.backgroundColor = Theme.Mix(sel ? Theme.BG3 : Theme.BG2, qh, sel ? 0.2f : 0.11f);
             Bd(b, sel ? Theme.Col(Theme.Cur.Ac) : Theme.QCol(it.Q, 0.75f), sel ? 2 : 1); Radius(b, 3);
             FillCell(b, it, size);
-            if (better) Mark(b, "▲", Theme.OK, 12, true);
-            else if (why != null) Mark(b, "⚠", Theme.BON, 12, true);
+            if (better) { var t = Tri(true, Mathf.Max(9, size * 0.2f), Theme.Col(Theme.OK)); t.style.position = Position.Absolute; t.style.top = 3; t.style.left = 3; b.Add(t); }
+            else if (why != null) Mark(b, "!", Theme.BON, 14, true);
             return b;
         }
 
@@ -424,8 +451,8 @@ namespace LacKiem.Runtime.UI
             Bd(b, sel ? Theme.Col(Theme.Cur.Ac) : Theme.QCol(it.Q, 0.8f), sel ? 2 : 1);
             FillCell(b, it, size);
             string why = Chars.InactiveWhy(g.C, it);
-            if (why != null) Mark(b, "⚠", Theme.NG, 12, true);
-            else if (it.Dur < it.DurMax * 0.2) Mark(b, "⚠", Theme.BON, 12, true);
+            if (why != null) Mark(b, "!", Theme.NG, 14, true);
+            else if (it.Dur < it.DurMax * 0.2) Mark(b, "!", Theme.BON, 14, true);
             return b;
         }
 

@@ -6,11 +6,14 @@
 # Linh Nữ: mỗi chiêu là một đòn tiếng tiêu rồi Linh Điêu xông vào đánh nhiều nhát (imme_ask_pet_to_use_skill). Linh Điêu là thú nuôi
 # thật (Game.Pet.cs); các nhát của nó là nhịp của cùng đòn sau nhịp PetFrom (cs), chỉ đánh khi Điêu còn sống và Điêu lao tới mục tiêu.
 # Coef là một nhát của Điêu, nhát tiếng tiêu và nhát mạnh là hệ số K. PetFrom −1 là cả đòn do Điêu làm.
-DANCE_TICKS = 1200          # điệu múa kéo dài tới khi dừng: vùng rất dài, dừng khi hết nội lực, múa điệu khác hoặc Đoạn Vân Quyết
+# Thời gian một điệu múa theo thời gian ra chiêu đo trong GameServer JX2 (~/personal/jx2-skill-timeline route-29; chủ dự án 23/12/2026:
+# trước để vùng 600 giây "múa tới khi dừng" thì dùng một chiêu là múa mãi). Hết thời gian, hết nội lực, múa điệu khác hay Đoạn Vân
+# Quyết thì điệu dừng
+DANCE_DUR = {1167: 10, 1169: 5, 1171: 5, 1173: 5, 1176: 8}
 
 
-def dance(every, drain, why):
-    return {'kind': 'nova', 'ticks': int(DANCE_TICKS * 0.5 / every), 'every': every, 'follow': True, 'cast': 0.5, 'impact': None,
+def dance(sid, every, drain, why):
+    return {'kind': 'nova', 'ticks': int(round(DANCE_DUR[sid] / every)), 'every': every, 'follow': True, 'cast': 0.5, 'impact': None,
             'cs': {'Dance': True, 'Drain': drain}, 'why': why}
 
 
@@ -19,12 +22,12 @@ OVR = {
     1165: {'passive': ({'mpRegen': 0.3}, {'mpRegen': 1.5}),
            'why': 'hồi nội lực khi ngồi thiền; bỏ +25% công đọc nhầm từ dòng nội thương'},
     1166: {'passive': ({'haste': 0.01}, {'haste': 0.05}), 'why': 'tăng tỷ lệ xuất chiêu 5%'},
-    1167: dict(dance(0.5, 1, 'vũ đạo duy trì, mỗi nửa giây một đợt, giảm chính xác kẻ địch quanh thân, trừ 1 nội lực mỗi giây'),
+    1167: dict(dance(1167, 0.5, 1, 'vũ đạo 10 giây, mỗi nửa giây một đợt, giảm chính xác kẻ địch quanh thân, trừ 1 nội lực mỗi giây'),
                debuff={'AccP': -0.3}, debuff_dur=5, lo={'debuff': {'AccP': -0.1}}),
-    1169: dance(1, 2, 'vũ đạo duy trì, mỗi giây một đợt đánh lui, trừ 2 nội lực mỗi giây'),
-    1171: dance(1, 3, 'vũ đạo duy trì, mỗi giây một đợt giảm phòng thủ, trừ 3 nội lực mỗi giây'),
-    1173: dance(1, 3, 'vũ đạo duy trì, mỗi giây một đợt làm chậm, trừ 3 nội lực mỗi giây'),
-    1176: dance(1, 5, 'vũ đạo duy trì, mỗi giây một đợt giảm tốc đánh, tê liệt, trừ 5 nội lực mỗi giây'),
+    1169: dance(1169, 1, 2, 'vũ đạo 5 giây, mỗi giây một đợt đánh lui, trừ 2 nội lực mỗi giây'),
+    1171: dance(1171, 1, 3, 'vũ đạo 5 giây, mỗi giây một đợt giảm phòng thủ, trừ 3 nội lực mỗi giây'),
+    1173: dance(1173, 1, 3, 'vũ đạo 5 giây, mỗi giây một đợt làm chậm, trừ 3 nội lực mỗi giây'),
+    1176: dance(1176, 1, 5, 'vũ đạo 8 giây, mỗi giây một đợt giảm tốc đánh, tê liệt, trừ 5 nội lực mỗi giây'),
     1174: {'cast': 0.5, 'why': 'điệu cổ vũ không niệm'},
     1170: {'kind': 'buff', 'buff': {'Speed': 1.0}, 'buff_dur': 3, 'cast': 0.3, 'cs': {'Dance': True}, 'lo': {'buff': {'Speed': 0.5}},
            'why': 'ngưng mọi vũ đạo ngay rồi tăng tốc chạy 50% tới 100% trong 3 giây'},

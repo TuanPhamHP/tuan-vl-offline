@@ -44,7 +44,7 @@ namespace LacKiem.Runtime.UI
                 else Note = $"Đã bán {Fmt.Num(n)} món, được {Fmt.Money(got)}.";
             }), "#3a2a1a", 13), junk.Count > 0);
             Body.Add(bb);
-            Body.Add(GearUi.Dim("Bán hết giữ lại đồ mạnh hơn đồ đang mặc (dấu ▲)."));
+            Body.Add(GearUi.Dim("Bán hết giữ lại đồ mạnh hơn đồ đang mặc (dấu tam giác xanh)."));
 
             Body.Add(Head($"Túi đồ {Fmt.Num(Chars.BagUsed(c))}/{Fmt.Num(Chars.BagCap(c))}"));
             var list = GearUi.ScrollMax(360);
@@ -60,7 +60,7 @@ namespace LacKiem.Runtime.UI
             var info = Row(); info.style.flexGrow = 1; info.style.flexShrink = 1;
             info.Add(GearUi.Lq(GearUi.NameOf(it), it.Q, 13, true));
             info.Add(Lbl($"  {GearUi.TypeName(it)}, cấp {Fmt.Num(it.Lvl)}", 12, GearUi.DIM));
-            if (GearUi.Better(c, it, now)) info.Add(Lbl("  ▲", 13, GearUi.UP, true));
+            if (GearUi.Better(c, it, now)) { var t = GearUi.Tri(true, 10, Theme.Col(Theme.OK)); t.style.alignSelf = Align.Center; t.style.marginLeft = 6; info.Add(t); }
             r.Add(info);
             r.Add(Lbl(Fmt.Money(Items.SellPrice(it)) + "  ", 13, "#ffe6a8"));
             var x = it;

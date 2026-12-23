@@ -86,11 +86,11 @@ namespace LacKiem.Runtime.UI
                 foreach (var it in GearUi.Junk(c, maxQ)) { double y = Items.IronYield(it); if (g.Dismantle(it)) { n++; got += y; } }
                 if (n == 0) Fail("Không phân giải được món nào."); else Note = $"Đã phân giải {Fmt.Num(n)} món, được {Fmt.Num(got)} tinh thiết.";
             }), "#3a2020", 13), junk.Count > 0));
-            scroll.Add(GearUi.Dim("Phân giải hết giữ lại đồ mạnh hơn đồ đang mặc (dấu ▲). Phân giải làm được ở mọi nơi, cả trong Túi đồ."));
+            scroll.Add(GearUi.Dim("Phân giải hết giữ lại đồ mạnh hơn đồ đang mặc (dấu tam giác xanh). Phân giải làm được ở mọi nơi, cả trong Túi đồ."));
             double now = Chars.CharPower(c);
             foreach (var it in c.Bag)
             {
-                var x = it; var r = Line(it, $"{GearUi.TypeName(it)}, cấp {Fmt.Num(it.Lvl)}" + (GearUi.Better(c, it, now) ? "  ▲ mạnh hơn" : ""), GearUi.DIM);
+                var x = it; var r = Line(it, $"{GearUi.TypeName(it)}, cấp {Fmt.Num(it.Lvl)}" + (GearUi.Better(c, it, now) ? ", mạnh hơn đồ đang mặc" : ""), GearUi.DIM);
                 r.Add(Lbl($"+{Fmt.Num(Items.IronYield(it))} tinh thiết  ", 13, "#d8d2c6"));
                 r.Add(Btn("Phân giải", Act(() => { double y = Items.IronYield(x); if (g.Dismantle(x)) Note = $"Được {Fmt.Num(y)} tinh thiết."; else Fail("Không phân giải được."); }), "#3a2020", 12));
                 scroll.Add(r);
