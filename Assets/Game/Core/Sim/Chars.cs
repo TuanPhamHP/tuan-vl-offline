@@ -25,7 +25,7 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Phiên bản cấu trúc save. Đổi cấu trúc Char thì tăng SAVE_V và thêm bước migrate trong SaveFile.cs.</summary>
-        public const double SAVE_V = 21;
+        public const double SAVE_V = 22;
         /// <summary>
         /// Hành trang theo JX2 (chủ dự án chốt 23/12/2026): mỗi trang 5 × 6 = BAG_PAGE ô (ini update_c/4b7593bb hành trang, 0fd2045a mở rộng
         /// hành trang). Có sẵn trang chính và trang mở rộng thứ nhất (BAG_BASE ô); trang mở rộng thứ hai (+BAG_EXT) mở bằng món
@@ -158,11 +158,15 @@ namespace LacKiem.Sim
         const int C_CDR = 0, C_RESGAIN = 1, C_HASTE = 2, C_SPEED = 3, C_CRIT = 4, C_CCRES = 5, C_DOTRED = 6, C_ELERES = 7, C_HEALIN = 8, C_TIER2 = 9, C_TIER3 = 10, C_DROP = 11, C_LUCKGOLD = 12, C_STONE = 13, C_QUAL = 14;
         static readonly (int, double)[][] LIN;
         static readonly int[][] CUR;
+        /// <summary>Chỉ số trong Jx2Combat.ATTR5 của từng tiềm năng (−1 là tiềm năng riêng của game) và ngược lại</summary>
+        static readonly int[] JX2_ATTR = new int[Attrs.ATTR_IDS.Length], JX2_IDX = new int[5];
         /// <summary>CAP: Object.fromEntries(CUR.flat()); null là chưa có khóa (cap[k] ?? mặc định)</summary>
         static readonly double?[] CAP = new double?[15];
 
         static Chars()
         {
+            for (int i = 0; i < Attrs.ATTR_IDS.Length; i++) JX2_ATTR[i] = Array.IndexOf(Jx2Combat.ATTR5, Attrs.ATTR_IDS[i]);
+            for (int k = 0; k < 5; k++) JX2_IDX[k] = Array.IndexOf(Attrs.ATTR_IDS, Jx2Combat.ATTR5[k]);
             LIN = new (int, double)[Attrs.ATTR_IDS.Length][];
             CUR = new int[Attrs.ATTR_IDS.Length][];
             for (int i = 0; i < Attrs.ATTR_IDS.Length; i++)
@@ -314,11 +318,14 @@ namespace LacKiem.Sim
             for (int i = 0; i < a.Length; i++) { var k = Attrs.ATTR_IDS[i]; a[i] = c.Attr.TryGet(k, out var v) ? v : double.NaN; }
             var p = new Pct();
             double iAtk = 0, iDef = 0, iHp = 0, hpReg = 0, dotP = 0;
+            // Chỉ số JX2 của đồ (docs/thiet-ke/chien-dau-jx2.md): khoảng sát thương vũ khí, điểm phòng của mão, áo, hạ y
+            double wPMin = 0, wPMax = 0, wMMin = 0, wMMax = 0, ePdef = 0, eMdef = 0;
             foreach (var kv in equip)
             {
                 var it = kv.Value;
                 if (!IsActive(c, it)) continue;
-                double m = Items.PlusMul(it); iAtk += it.Atk * m; iDef += it.Def * m; iHp += it.Hp * m;
+                if (Items.HasJx2Base(it)) { var j = Items.Jx2Of(it); wPMin += j.PMin; wPMax += j.PMax; wMMin += j.MMin; wMMax += j.MMax; ePdef += j.PDef; eMdef += j.MDef; }
+                else if (it.T == null) { double m = Items.PlusMul(it); iAtk += it.Atk * m; iDef += it.Def * m; iHp += it.Hp * m; }
                 foreach (var f in it.Affix) AddAffix(c, a, p, f);
                 // Dòng cố định của mẫu JX2 (không lưu trên món, đọc từ mẫu)
                 if (it.T != null) foreach (var f in Jx2Attrs.FixedLive(Jx2Items.Get(it.T))) AddAffix(c, a, p, f);
@@ -359,28 +366,49 @@ namespace LacKiem.Sim
             {
                 double pts = a[i]; if (double.IsNaN(pts)) pts = 0; // a[k] ?? 0 (NaN không bị ?? bắt, nhưng `if (!pts) continue` bỏ qua)
                 if (pts == 0) continue;
+                // Năm tiềm năng mang tác dụng thuộc tính JX2 (Cơ Lực, Phản Xạ, Nội Năng, Thể Chất, Cảm Biến) tính riêng ở dưới
+                if (JX2_ATTR[i] >= 0) continue;
                 foreach (var (lk, v) in LIN[i]) lin[lk] += pts * v;
                 foreach (var ck in CUR[i]) cp[ck] = cp[ck] + pts;
             }
             double cv(int k, double extra = 0) => Attrs.Curve(cp[k] + extra, CAP[k] ?? 0);
             // Phần trăm từ đồ và tâm pháp cũ đổi thành điểm, đi chung đường cong để không phá trần
             var CAPS = Attrs.CAPS;
-            double crit = Math.Min(CAPS.Crit, Attrs.CRIT_BASE + cv(C_CRIT, Attrs.RatingOf(p.Crit, CAP[C_CRIT] ?? 0.75)));
-            double haste = Math.Min(CAPS.Haste, cv(C_HASTE, Attrs.RatingOf(p.Haste, CAP[C_HASTE] ?? 1)));
-            double speed = Math.Min(CAPS.Speed, cv(C_SPEED, Attrs.RatingOf(p.Speed, CAP[C_SPEED] ?? 0.6)));
-            double hpMax = Js.Round((110 + c.Lvl * 20 + lin[L_HP] + iHp + p.Hp) * sd.HpK * (1 + p.HpP));
+            // Năm thuộc tính JX2 (Sức mạnh, Thân pháp, Nội công, Gân cốt, Linh hoạt): điểm khởi đầu + phần tự cộng theo hệ phái + điểm tự
+            // phân và dòng đồ (a), trần 999
+            string br = string.IsNullOrEmpty(c.Branch) ? null : c.Branch;
+            double T(int k) { int ai = JX2_IDX[k]; double v = a[ai]; if (double.IsNaN(v)) v = 0; return Math.Min(Jx2Combat.ATTR_CAP, Jx2Combat.START[k] + Jx2Combat.Bounce(br, c.Lvl, k) + v); }
+            double str = T(0), dex = T(1), ene = T(2), vit = T(3), obs = T(4), sum5 = str + dex + ene + vit + obs;
+            double crit = Math.Min(Jx2Combat.CRIT_CAP, Jx2Combat.CRIT_BASE + Jx2Combat.CRIT_OBS * obs + p.Crit);
+            double haste = Math.Min(CAPS.Haste, Jx2Combat.HASTE_DEX * dex + Jx2Combat.HASTE_OBS * obs + p.Haste);
+            double speed = Math.Min(CAPS.Speed, p.Speed);
+            double hpMax = Jx2Combat.RoundLife((Jx2Combat.LifeOf(br, c.Lvl, vit) + lin[L_HP] + iHp + p.Hp) * (1 + p.HpP));
             // Kháng từ đồ đổi thành điểm, đi chung đường cong của Ý Chí để không phá trần
             var res = new JsMap<double>();
             foreach (var e in Attrs.ELEMS) res[e] = Math.Min(CAPS.EleRes, Attrs.BaseRes(c.Lvl) + cv(C_ELERES, Attrs.RatingOf(p.ResOf(e), CAP[C_ELERES] ?? 0.3)));
             res["vo"] = 0;
-            double atkBase = 6 + c.Lvl * 2 + iAtk + p.Dmg, defBase = 4 + c.Lvl * 1.2 + iDef;
-            double mpMax = Js.Round((70 + c.Lvl * 5 + lin[L_MP] + p.Mp) * (1 + p.MpP));
+            // Công: sát thương vũ khí + Sức mạnh (ngoại) hoặc Nội công (nội), mỗi điểm +1 vào cả hai đầu; nhánh có tâm pháp cộng Thân pháp,
+            // Linh hoạt vào công kích theo ATK_EXTRA. Đồ cũ (chưa có mẫu JX2) và dòng điểm sát thương cộng thẳng
+            double[] ex = br != null && Jx2Combat.ATK_EXTRA.TryGetValue(br, out var exv) ? exv : null;
+            bool noi = Skills.DmgOf(c.Sect, c.Branch) == "noi";
+            double pAdd = (ex != null && !noi ? ex[0] * str + ex[1] * dex + ex[2] * obs : str) + iAtk + p.Dmg + lin[L_PATK];
+            double mAdd = (ex != null && noi ? ex[0] * ene + ex[1] * dex + ex[2] * obs : ene) + iAtk + p.Dmg + lin[L_MATK];
+            double pk = 1 + p.AtkP + p.PatkP, mk = 1 + p.AtkP + p.MatkP;
+            double pMin = Math.Floor((wPMin + pAdd) * pk), pMax = Math.Max(pMin + 1, Math.Floor((wPMax + pAdd) * pk));
+            double mMin = Math.Floor((wMMin + mAdd) * mk), mMax = Math.Max(mMin + 1, Math.Floor((wMMax + mAdd) * mk));
+            // Phòng: điểm phòng của trang bị (trừ điều chỉnh phòng ngự hệ phái) + phần của Gân cốt (ngoại), Nội công (nội) + dòng điểm phòng
+            double[] adj = br != null && Jx2Combat.DEF_ADJ.TryGetValue(br, out var adjv) ? adjv : null;
+            double pdef = (ePdef * (1 - (adj?[0] ?? 0)) + Jx2Combat.DefOf(vit) + iDef + lin[L_PDEF] + p.Pdef) * (1 + p.DefP);
+            double mdef = (eMdef * (1 - (adj?[1] ?? 0)) + Jx2Combat.DefOf(ene) + iDef + lin[L_MDEF] + p.Mdef) * (1 + p.DefP);
+            double mpMax = Js.Round((Jx2Combat.ManaOf(br, c.Lvl, ene) + lin[L_MP] + p.Mp) * (1 + p.MpP));
             return new Stats
             {
-                Patk = (atkBase + lin[L_PATK]) * sd.AtkK * (1 + p.AtkP + p.PatkP), Matk = (atkBase + lin[L_MATK]) * sd.AtkK * (1 + p.AtkP + p.MatkP),
-                Pdef = (defBase + lin[L_PDEF] + p.Pdef) * sd.DefK * (1 + p.DefP + p.PdefP), Mdef = (defBase + lin[L_MDEF] + p.Mdef) * sd.DefK * (1 + p.DefP + p.MdefP),
+                Patk = (pMin + pMax) / 2, Matk = (mMin + mMax) / 2, PatkMin = pMin, PatkMax = pMax, MatkMin = mMin, MatkMax = mMax,
+                Pdef = Math.Floor(pdef), Mdef = Math.Floor(mdef), PdefP = Math.Min(0.95, p.PdefP), MdefP = Math.Min(0.95, p.MdefP),
                 HpMax = hpMax, MpMax = mpMax,
-                DodgeR = (lin[L_DODGER] + p.DodgeR) * (1 + p.DodgeP), AccR = (lin[L_ACCR] + p.AccR) * (1 + p.AccP), Crit = crit, CritD = Attrs.CRIT_DMG_BASE + p.CritD, Haste = haste, Speed = 4.3 * (1 + speed),
+                DodgeR = (Jx2Combat.DODGE_LV * c.Lvl + Jx2Combat.DODGE_PT * sum5 + lin[L_DODGER] + p.DodgeR) * (1 + p.DodgeP),
+                AccR = (Jx2Combat.ACC_LV * c.Lvl + Jx2Combat.ACC_PT * sum5 + lin[L_ACCR] + p.AccR) * (1 + p.AccP),
+                Crit = crit, CritD = Jx2Combat.CRIT_DMG + p.CritD, Haste = haste, Speed = 4.3 * (1 + speed),
                 Cdr = Math.Min(CAPS.Cdr, cv(C_CDR)), ResGain = Math.Min(CAPS.ResGain, cv(C_RESGAIN)),
                 CcRes = Math.Min(CAPS.CcRes, cv(C_CCRES, Attrs.RatingOf(p.CcRes, CAP[C_CCRES] ?? 0.7))),
                 DotRed = Math.Min(CAPS.DotRed, cv(C_DOTRED, Attrs.RatingOf(p.DotRed, CAP[C_DOTRED] ?? 0.5))),
@@ -391,8 +419,16 @@ namespace LacKiem.Sim
                 Dr = 0, DotP = dotP, XpP = p.XpP, GoldP = p.GoldP,
                 // Trần riêng của từng dòng (Attrs.CAPS chưa có các chỉ số này)
                 Thorns = Math.Min(0.5, p.Thorns), Pen = Math.Min(0.6, p.Pen), HalfDmg = Math.Min(0.5, p.HalfDmg), ManaCost = Math.Min(0.5, p.ManaCost),
-                ManaLeech = Math.Min(0.2, p.ManaLeech), KillHp = p.KillHp, KillMp = p.KillMp, NpcP = p.NpcP, BookAdd = p.BookAdd, Pts = Array.ConvertAll(a, x => double.IsNaN(x) ? 0 : x),
+                ManaLeech = Math.Min(0.2, p.ManaLeech), KillHp = p.KillHp, KillMp = p.KillMp, NpcP = p.NpcP, BookAdd = p.BookAdd, Pts = PtsOf(a, str, dex, ene, vit, obs),
             };
+        }
+
+        /// <summary>Điểm tiềm năng thật: năm tiềm năng JX2 lấy tổng thuộc tính (khởi đầu, hệ phái, tự phân, đồ), ba tiềm năng riêng lấy điểm có</summary>
+        static double[] PtsOf(double[] a, double str, double dex, double ene, double vit, double obs)
+        {
+            var r = Array.ConvertAll(a, x => double.IsNaN(x) ? 0 : x); var v = new[] { str, dex, ene, vit, obs };
+            for (int k = 0; k < 5; k++) r[JX2_IDX[k]] = v[k];
+            return r;
         }
 
         /// <summary>Lực chiến: một con số để so đồ, gần đúng với (sát thương kỳ vọng) và (lượng máu hiệu dụng). dmg: 'ngoai' | 'noi'</summary>

@@ -29,6 +29,9 @@ ZONE_MIN_LIFE = 2    # đạn đứng yên sống ít nhất chừng này lần 
 # đúng sát thương mỗi giây của đòn thường trong lõi (0,95 ÷ ATK_SPEED mỗi 1,5 giây), nên chiêu X% mạnh bằng X% đòn thường như JX2;
 # quy đổi cũ 0,5 làm hầu hết chiêu yếu hơn đòn thường. Z (sát thương cố định) nhân cùng tỉ lệ
 KX, KZ = 1.5, 3 / 800.0
+# Nền chiến đấu JX2 (docs/thiet-ke/chien-dau-jx2.md, chủ dự án 23/12/2026): hệ số mỗi nhát là đúng X% / 100 nhân lực đánh đã gieo; Z thành
+# trị số cộng thẳng (SkillDef.Flat, FlatNpc); A..E là điểm cộng thẳng mỗi điểm thuộc tính (SkillDef.AttrK). KX, KZ cũ chỉ còn cho độc
+RAW_KX = 1.0
 
 CC_STUN = ('state_vertigo', 'state_sleep', 'state_confusion', 'state_paralysis', 'state_delude', 'state_lock')
 DOT = ('state_poison_damage', 'state_lost_life_per18', 'state_lost_life_per18_monster', 'state_bleeding', 'state_gu_poison_damage',
@@ -141,9 +144,8 @@ def dmg_coef(s, lv):
     for e in magics(s, 'imme'):
         if e.get('magic') == 'imme_life_percent_damage': pct = mv(e, 'damage_factor_z', lv); hit = True
     if not hit: return None
-    c = (x or 0) / 100 * KX + (z or 0) * KZ
-    if c <= 0 and f: c = f / 100 * KX       # chỉ có hệ số theo sát thương vũ khí (F): coi như phần trăm đòn thường
-    if c <= 0 and st: c = st / 100 * KX     # chỉ có hệ số theo chỉ số (A..E): coi như phần trăm đòn thường
+    c = (x or 0) / 100 * RAW_KX
+    if c <= 0 and f: c = f / 100 * RAW_KX   # chỉ có hệ số theo sát thương vũ khí (F): coi như phần trăm đòn thường
     if c <= 0 and pct: c = 1.0              # chỉ có % sinh lực tối đa (đánh người chơi): tạm 1
     return c
 
@@ -159,9 +161,19 @@ def attr_k(s, lv, groups, names):
     for g in groups:
         for e in magics(s, g):
             if e.get('magic') not in names: continue
-            r = {ATTR_OF[k]: round(mv(e, 'damage_factor_' + k, lv) / 100 * KZ, 6) for k in 'abcde' if mv(e, 'damage_factor_' + k, lv)}
+            r = {ATTR_OF[k]: round(mv(e, 'damage_factor_' + k, lv) / 100, 6) for k in 'abcde' if mv(e, 'damage_factor_' + k, lv)}
             if r: return r
     return None
+
+
+def dmg_z(s, lv):
+    """Trị số cộng thẳng của một nhát (JX2 damage_life Z) và phần chỉ cộng khi đánh NPC (damage_life_monster Z)"""
+    a = b = 0
+    for e in magics(s, 'damage'):
+        m = e.get('magic'); z = mv(e, 'damage_factor_z', lv) or 0
+        if m == 'damage_life' and not a: a = z
+        elif m == 'damage_life_monster' and not b: b = z
+    return a, b
 
 
 def persist(s, lv):
@@ -461,6 +473,7 @@ def model(db, s, lv):
     hits.sort()
     M['hits_raw'] = hits; M['base_c'] = base_c; M['zone'] = zone
     M['attr_k'] = next((k for k in (attr_k(x, lv, ('damage',), ('damage_life',)) for x, _ in dmg_nodes) if k), None)
+    zz = next(((a, b) for a, b in (dmg_z(x, lv) for x, _ in dmg_nodes) if a or b), (0, 0)); M['flat'], M['flat_npc'] = zz
     M['dps_k'] = next((k for k in (attr_k(x, lv, ('state',), DOT) for x in [s] + [y for y, _ in dmg_nodes]) if k), None)
     # ----- Trạng thái -----
     bad = {}; good = {}; chance = None; dur = None; rb = []; rg = []
@@ -527,7 +540,7 @@ CAST_MIN, CAST_MAX = 0.25, 6.5
 # Thời gian ra chiêu (khung) theo cấp đọc từ ~/personal/jx2-skill-timeline/route-*.json (timing.action_frames), gen_skills nạp
 TL_ACTION = {}
 RANGE_MIN, RANGE_MAX = 1.6, 7.0
-TICK_MAX = 6.0                          # [quy đổi] trần hệ số mỗi nhịp vùng (cả vùng cộng đủ mọi nhịp như JX2)
+TICK_MAX = 1e9                          # [quy đổi] trần hệ số mỗi nhịp vùng (cả vùng cộng đủ mọi nhịp như JX2)
 TRAP_CD = 6.0                           # [quy đổi] bẫy JX2 không có hồi chiêu mà giới hạn số bẫy và tốn Cơ quan: lõi đặt hồi chiêu tối thiểu
 TRAP_NEAR = 1.0                         # bẫy đặt quanh người một ô (UseRange 32 của JX2; chủ dự án 22/12/2026)
 RUSH_AT = 0.4                           # [quy đổi] xung kích: lao từ đầu đòn, tới nơi ở 40% thời gian ra đòn (JX2 lao theo tốc xung kích tới khi chạm địch)

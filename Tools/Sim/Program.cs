@@ -72,6 +72,7 @@ namespace LacKiem.Tools.SimRun
             var g = new Game(Chars.SimChar("Test", cfg), 42); var b = new LacKiem.Bot.Bot(g); b.Start();
             string joined = ""; int qn = 0; var qt = new List<string>();
             var marks = new SortedDictionary<int, string>(); int stuck = 0, broke = 0; long lastKill = 0, maxIdle = 0;
+            long idleAt = long.TryParse(Environment.GetEnvironmentVariable("LK_IDLE"), out var ia) ? ia : 0;
             var logs = new List<string>(); var deathBy = new Dictionary<string, int>();
             // Số lần tung từng chiêu (theo thứ tự tung lần đầu) và số nhịp đang cưỡi ngựa (thú cưỡi, Game.Mount.cs)
             var casts = new InsertionMap<string, int>(); long ride = 0;
@@ -98,6 +99,8 @@ namespace LacKiem.Tools.SimRun
                 }
                 if (g.C.Qdone.Count != qn) { qn = g.C.Qdone.Count; qt.Add(g.C.Qdone[qn - 1] + " " + Js.Fixed(i / 72000.0, 2) + "h"); }
                 g.Events.Clear(); long idle = i - lastKill; if (idle > maxIdle) maxIdle = idle; if (g.Riding) ride++;
+                // LK_IDLE=<giây>: ghi lại lúc khoảng không hạ được quái vượt ngưỡng (soi chỗ auto đứng lâu)
+                if (idleAt > 0 && idle == idleAt * 20) Console.Error.WriteLine(Js.Fixed(i / 1200.0, 1) + "m [nghỉ " + idleAt + "s] " + b.Status + " | máu " + Js.Fixed(g.Player.Hp, 0) + "/" + Js.Fixed(g.Player.St.HpMax, 0) + " | nội lực " + Js.Fixed(g.Player.Mp, 0) + "/" + Js.Fixed(g.Player.St.MpMax, 0));
                 if (logN > 0 && logs.Count > logN * 4) logs.RemoveRange(0, logs.Count - logN);
             }
             var sb = new StringBuilder();

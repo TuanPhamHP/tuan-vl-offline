@@ -66,13 +66,24 @@ namespace LacKiem.Core
         public string WeaponType;
         /// <summary>Mã mẫu món JX2 (Data/Jx2Items, "detail_particular"): tên, icon, yêu cầu theo mẫu; null là đồ lớp nền cũ</summary>
         public string T;
+        /// <summary>
+        /// Chỉ số gốc JX2 của riêng món (docs/thiet-ke/chien-dau-jx2.md mục 4, save bản 22): vũ khí có ngoại công PMin–PMax, nội công
+        /// MMin–MMax; mão, áo, hạ y có ngoại phòng PDef, nội phòng MDef. Gieo một lần khi sinh, mỗi số trong [0,9; 1,1] × bảng; chưa
+        /// cường hóa (Items.Jx2Of cộng cường hóa)
+        /// </summary>
+        public double PMin, PMax, MMin, MMax, PDef, MDef;
     }
 
     public class Stats
     {
-        /// <summary>Ngoại công, nội công, ngoại phòng, nội phòng</summary>
+        /// <summary>Ngoại công, nội công (trung bình của khoảng min–max), ngoại phòng, nội phòng (điểm phòng JX2)</summary>
         public double Patk, Matk, Pdef, Mdef, HpMax, MpMax;
-        /// <summary>Điểm né, điểm chính xác: dùng trong công thức đối kháng</summary>
+        /// <summary>
+        /// Khoảng ngoại công, nội công JX2 (docs/thiet-ke/chien-dau-jx2.md): mỗi đòn gieo một số nguyên trong [min, max − 1]. Phần trăm phòng
+        /// thủ (0,2 là 20%) giảm cả điểm phòng lẫn sát thương: floor((V − điểm × (1 − p)) × (1 − p) × k)
+        /// </summary>
+        public double PatkMin, PatkMax, MatkMin, MatkMax, PdefP, MdefP;
+        /// <summary>Né tránh, chính xác JX2 (8,5 chính xác và 10 né mỗi cấp, 0,85 và 1 mỗi điểm thuộc tính): quái đánh người trúng theo chính xác / (chính xác + né)</summary>
         public double DodgeR, AccR;
         public double Crit, CritD, Haste, Speed, Cdr, ResGain;
         public double CcRes, DotRed, HealIn;
@@ -176,7 +187,7 @@ namespace LacKiem.Core
     /// </summary>
     public class SkillLv
     {
-        public double? Range, Radius, Cd, Mp, Cast, Coef;
+        public double? Range, Radius, Cd, Mp, Cast, Coef, Flat, FlatNpc;
         public double? Count, Spread, Ticks, Every, Heal, Push;
         public Buff Buff, Debuff;
         public JsMap<double> Passive;
@@ -237,6 +248,11 @@ namespace LacKiem.Core
         public JsMap<double> Req;
         public bool ReqAny;
         public double Range, Radius, Cd, Mp, Cast, Coef;
+        /// <summary>
+        /// Trị số cộng thẳng mỗi đòn (JX2 damage_life Z, "lực tấn công 1900") và phần chỉ cộng khi đánh NPC (damage_life_monster Z);
+        /// Coef là X% của chiêu chia 100, nhân với lực đánh đã gieo (docs/thiet-ke/chien-dau-jx2.md mục 3)
+        /// </summary>
+        public double? Flat, FlatNpc;
         /// <summary>
         /// Phần thời gian thi triển tới mốc phát chiêu; null là 0,45 như mọi đòn của người chơi. Chiêu vận công dài (niệm ấn khoảng
         /// 2 giây rồi phát, chủ dự án chốt 18/12/2026) đặt mốc muộn hơn. Director, binh khí bay, động tác đọc cùng giá trị này.

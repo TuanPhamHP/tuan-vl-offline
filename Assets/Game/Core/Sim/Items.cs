@@ -116,6 +116,8 @@ namespace LacKiem.Sim
         static void Fit(Item it, ItemTpl t, bool fresh)
         {
             it.T = t.Id; it.Name = t.Name;
+            // Chỉ số gốc JX2 của riêng món (docs/thiet-ke/chien-dau-jx2.md mục 4): gieo một lần bằng RNG riêng theo id món
+            if (fresh || !HasJx2Base(it)) RollJx2Base(it, t);
             // Dòng thuộc tính kiểu JX2 (Data/Jx2Attrs, đợt 7a): thay dòng của đồ lớp nền bằng dòng ngẫu nhiên JX2 theo phẩm chất, gieo bằng
             // RNG riêng của món nên không lệch chuỗi ngẫu nhiên chiến đấu; dòng cố định của mẫu không lưu trên món
             if (fresh && Jx2Attrs.Loaded) it.Affix = Jx2Attrs.Roll(t, it.Lvl, it.Q, new Rng(it.Id * 7907 + 101));
@@ -157,20 +159,39 @@ namespace LacKiem.Sim
 
         /// <summary>Chỉ số JX2 của một món (Items.Jx2Of): sát thương ngoại công, nội công min–max của vũ khí; ngoại phòng, nội phòng của giáp</summary>
         public struct Jx2Stat { public double PMin, PMax, MMin, MMax, PDef, MDef; }
+        /// <summary>Món đã có chỉ số gốc JX2 riêng (gieo khi sinh hoặc lúc nạp save cũ)</summary>
+        public static bool HasJx2Base(Item it) => it.PMax > 0 || it.MMax > 0 || it.PDef > 0 || it.MDef > 0;
         /// <summary>
-        /// Chỉ số JX2 của món theo mẫu (chủ dự án 23/12/2026: vũ khí có Ngoại công, Nội kích dạng min–max; mão, áo, hạ y có Ngoại phòng,
-        /// Nội phòng), đã tính cường hóa: vũ khí nhân phần trăm cộng dồn (PlusMul), giáp cộng thẳng điểm (PlusSum). Món không có mẫu JX2,
-        /// trang sức: mọi số bằng 0. Cách cộng cường hóa vũ khí và độ lệch chỉ số gốc giữa các món cùng mẫu chờ bên source offline xác nhận
+        /// Gieo chỉ số gốc JX2 của món theo mẫu t: mỗi đầu min, max ngoại, nội công và mỗi số phòng trong [0,9; 1,1] × bảng (đo trong game),
+        /// RNG riêng theo id món để không lệch chuỗi ngẫu nhiên chiến đấu và để save cũ gieo lại ra cùng số; min không vượt max
+        /// </summary>
+        public static void RollJx2Base(Item it, ItemTpl t)
+        {
+            var r = new Rng(it.Id * 7919 + 31);
+            it.PMin = Jx2Combat.RollBase(r, t.PMin); it.PMax = Math.Max(it.PMin + 1, Jx2Combat.RollBase(r, t.PMax));
+            it.MMin = Jx2Combat.RollBase(r, t.MMin); it.MMax = t.MMax > 0 ? Math.Max(it.MMin + 1, Jx2Combat.RollBase(r, t.MMax)) : 0;
+            if (t.PMax <= 0) { it.PMin = 0; it.PMax = 0; }
+            it.PDef = Jx2Combat.RollBase(r, t.PDef); it.MDef = Jx2Combat.RollBase(r, t.MDef);
+        }
+        /// <summary>
+        /// Chỉ số JX2 của món đã tính cường hóa (chủ dự án 23/12/2026: vũ khí có Ngoại công, Nội kích dạng min–max; mão, áo, hạ y có Ngoại
+        /// phòng, Nội phòng): vũ khí nhân dồn phần trăm từng cấp, làm tròn xuống mỗi cấp (đo: Vạn Nhẫn +14 hệ số 1,61–1,71); giáp cộng thẳng
+        /// điểm (đo: Tử Kim mão gốc 21, +13 ra 98). Món không có chỉ số JX2, trang sức: mọi số bằng 0
         /// </summary>
         public static Jx2Stat Jx2Of(Item it)
         {
-            var r = new Jx2Stat(); var t = it?.T != null ? Jx2Items.Get(it.T) : null; if (t == null) return r;
+            var r = new Jx2Stat(); if (it == null || !HasJx2Base(it)) return r;
             if (it.Slot == "weapon")
             {
-                double m = PlusMul(it.Plus, true);
-                r.PMin = Js.Round(t.PMin * m); r.PMax = Js.Round(t.PMax * m); r.MMin = Js.Round(t.MMin * m); r.MMax = Js.Round(t.MMax * m);
+                double a = it.PMin, b = it.PMax, c = it.MMin, d = it.MMax; int n = (int)Math.Min(ENH_WEAPON.Length, Math.Max(0, it.Plus));
+                for (int i = 0; i < n; i++)
+                {
+                    double k = 1 + ENH_WEAPON[i] / 100;
+                    a = Math.Floor(a * k); b = Math.Floor(b * k); c = Math.Floor(c * k); d = Math.Floor(d * k);
+                }
+                r.PMin = a; r.PMax = b; r.MMin = c; r.MMax = d;
             }
-            else if (t.PDef > 0 || t.MDef > 0) { double add = PlusSum(it.Plus, false); r.PDef = t.PDef + add; r.MDef = t.MDef + add; }
+            else if (it.PDef > 0 || it.MDef > 0) { double add = PlusSum(it.Plus, false); r.PDef = it.PDef + add; r.MDef = it.MDef + add; }
             return r;
         }
         /// <summary>Phần trăm chỉ số gốc cộng thêm ở từng cấp cường hóa 1..20 (OutEnhance, InterEnhance của JX2): vũ khí và các món khác</summary>

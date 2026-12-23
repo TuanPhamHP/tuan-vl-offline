@@ -190,6 +190,8 @@ namespace LacKiem.Tests
                 ["coluc"] = s => s.Patk, ["noinang"] = s => s.Matk, ["thechat"] = s => s.HpMax, ["khihai"] = s => s.MpMax, ["phanxa"] = s => s.DodgeR, ["cambien"] = s => s.AccR, ["ychi"] = s => s.CcRes, ["mayman"] = s => s.Drop,
             };
             var ch = Chars.SimChar("Khóa", BotConfig.DefaultBot()); ch.Sect = "thieulam"; ch.Lvl = 40;
+            // Có điểm vào mọi tiềm năng để phần trăm cộng không bị làm tròn xuống mất (chỉ số JX2 làm tròn xuống)
+            foreach (var a in Attrs.ATTR_IDS) ch.Attr[a] = 200;
             Item blank() => new Item { Id = 1, Slot = "ring", Lvl = 40, Q = 0, Name = "Thử", Atk = 0, Def = 0, Hp = 0, Affix = new List<Affix>(), Plus = 0, Dur = 100, DurMax = 100 };
             var s0 = Chars.CalcStats(ch, new JsMap<Item>());
             foreach (var k in keys)

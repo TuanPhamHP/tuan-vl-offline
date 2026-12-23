@@ -18,10 +18,11 @@ namespace LacKiem.Tests
         [Test]
         public void NoiSuyTheoCapChieu()
         {
-            // Đòn thường của nhánh: hệ số 95% → 160%, chia ATK_SPEED như mọi đòn không hồi chiêu
+            // Đòn thường của nhánh: 100% lực đánh ở mọi cấp như JX2 (nền chiến đấu JX2), 1,5 giây mỗi đòn
             var kp = S("jxb14");
-            Assert.AreEqual(0.95 / Skills.ATK_SPEED, Skills.At(kp, 1).Coef, 1e-3, "đòn thường cấp 1");
-            Assert.AreEqual(1.6 / Skills.ATK_SPEED, Skills.At(kp, 20).Coef, 1e-3, "đòn thường cấp 20");
+            Assert.AreEqual(1.0, Skills.At(kp, 1).Coef, 1e-3, "đòn thường cấp 1");
+            Assert.AreEqual(1.0, Skills.At(kp, 20).Coef, 1e-3, "đòn thường cấp 20");
+            Assert.AreEqual(1.5, Skills.At(kp, 1).Cast, 1e-3, "đòn thường 27 khung như JX2");
             Assert.AreEqual(Skills.At(kp, 20).Coef, Skills.At(kp, 99).Coef, 1e-9, "quá cấp tối đa phải kẹp ở cấp 20");
             // Chiêu JX2 cấp tối đa 7: nội lực, hệ số nội suy tuyến tính giữa cấp 1 và cấp 7; không nhân CHANT_DMG (không phải niệm ấn)
             var td = S("jx136"); Assert.AreEqual(7, Skills.MaxLv(td));
@@ -164,8 +165,9 @@ namespace LacKiem.Tests
             double mp0 = Chars.CalcStats(c).MpMax, k = Skills.SKILL["jx125"].Hi.Passive["mpP"];
             c.Skills["jx125"] = 10;
             Assert.AreEqual(System.Math.Round(mp0 * (1 + k)), Chars.CalcStats(c).MpMax, 1, "Kiếm Kinh cấp 10 phải cộng nội lực tối đa theo bảng");
-            // Nhánh khác (hoặc chưa chọn nhánh) thì tâm pháp không có tác dụng
-            c.Branch = ""; Assert.AreEqual(mp0, Chars.CalcStats(c).MpMax, 1e-9, "tâm pháp của nhánh không theo vẫn có tác dụng");
+            // Nhánh khác (hoặc chưa chọn nhánh) thì tâm pháp không có tác dụng (nội lực gốc đổi theo nhóm của nhánh, nên so cùng nhánh rỗng)
+            c.Branch = ""; double with = Chars.CalcStats(c).MpMax; c.Skills.Delete("jx125");
+            Assert.AreEqual(Chars.CalcStats(c).MpMax, with, 1e-9, "tâm pháp của nhánh không theo vẫn có tác dụng");
         }
 
         [Test]

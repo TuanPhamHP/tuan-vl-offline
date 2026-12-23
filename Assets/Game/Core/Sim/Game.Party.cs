@@ -419,7 +419,7 @@ namespace LacKiem.Sim
         void AllyResolve(Actor a, SkillDef sd, Actor t, double tx, double ty)
         {
             if (t != null) { tx = t.X; ty = t.Y; }
-            double co = sd.Coef + AttrBonus(a, sd.AttrK);
+            double co = sd.Coef;
             if (sd.Beats != null) { double k = 0; foreach (var b in sd.Beats) k += b.K; co *= k; }
             void fx(double x, double y, double r) => Emit(new FxEvent { Fx = sd.Fx, X = x, Y = y, Dir = a.Dir, R = r, Color = sd.Color, Skill = sd.Id });
             List<Actor> around(double x, double y, double r) => Mobs.FindAll(m => m.Hp > 0 && JsMath.Hypot(m.X - x, m.Y - y) < r + m.R);

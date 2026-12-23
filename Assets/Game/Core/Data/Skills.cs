@@ -65,6 +65,8 @@ namespace LacKiem.Data
         /// Tốc đánh từ Phản Xạ, trang bị, chiêu tăng sức vẫn cộng như trước (castDur trong game.ts).
         /// </summary>
         public const double ATK_SPEED = 0.4;
+        /// <summary>Hệ số của chiêu kiểu cũ viết theo thang X% × 1,5; chia số này khi nạp bảng để về thang JX2 (docs/thiet-ke/chien-dau-jx2.md)</summary>
+        public const double OLD_KX = 1.5;
 
         /// <summary>
         /// Chiêu niệm ấn (có SkillDef.Impact, thi triển 2,4 giây) mạnh thêm 10% để bù thời gian niệm; vẫn phải niệm, không cho auto bỏ
@@ -176,6 +178,13 @@ namespace LacKiem.Data
                         if (h.Coef.HasValue) h.Coef = Js.ParseFloat(Js.Fixed(h.Coef.Value / ATK_SPEED, 3));
                     }
                 }
+            // Chiêu kiểu cũ (Tân Thủ, phái chưa làm lại) viết theo thang cũ X% × 1,5: đổi sang thang JX2 (nền chiến đấu JX2 23/12/2026)
+            foreach (var s in SKILLS)
+                if (s.Kind != "passive" && s.Coef > 0 && !SkillsJx2.IsJx(s.Branch))
+                {
+                    s.Coef = Js.ParseFloat(Js.Fixed(s.Coef / OLD_KX, 3));
+                    foreach (var h in new[] { s.Hi, s.Top }) if (h?.Coef != null) h.Coef = Js.ParseFloat(Js.Fixed(h.Coef.Value / OLD_KX, 3));
+                }
             // Chiêu sinh từ JX2 (mọi nhánh, SkillsJx2.IsJx) có Impact chỉ để đặt mốc trúng theo dữ liệu JX2, không phải niệm ấn: không nhân CHANT_DMG
             foreach (var s in SKILLS)
                 if (s.Impact.HasValue && s.Coef > 0 && !s.Qi.HasValue && !SkillsJx2.IsJx(s.Branch))
@@ -269,6 +278,7 @@ namespace LacKiem.Data
             var r = s.CloneDef();
             r.Range = V(s.Range, h.Range, top.Range); r.Radius = V(s.Radius, h.Radius, top.Radius); r.Cd = V(s.Cd, h.Cd, top.Cd);
             r.Mp = Math.Round(V(s.Mp, h.Mp, top.Mp)); r.Cast = V(s.Cast, h.Cast, top.Cast); r.Coef = V(s.Coef, h.Coef, top.Coef);
+            r.Flat = N(s.Flat, h.Flat, top.Flat); r.FlatNpc = N(s.FlatNpc, h.FlatNpc, top.FlatNpc);
             r.Push = N(s.Push, h.Push, top.Push); r.Count = N(s.Count, h.Count, top.Count); r.Spread = N(s.Spread, h.Spread, top.Spread); r.Heal = N(s.Heal, h.Heal, top.Heal);
             r.Ticks = s.Ticks.HasValue ? Math.Round(V(s.Ticks.Value, h.Ticks, top.Ticks)) : (double?)null; r.Every = N(s.Every, h.Every, top.Every);
             r.Buff = LerpBuff(s.Buff, h.Buff, top.Buff, V); r.Debuff = LerpBuff(s.Debuff, h.Debuff, top.Debuff, V);

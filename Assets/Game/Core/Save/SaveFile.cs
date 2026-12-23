@@ -274,6 +274,11 @@ namespace LacKiem.Save
         static void V19to20(JObject c) { AddBooks(c); c["v"] = 20.0; }
         /// <summary>Bản 21 (Tàng Kiếm Sơn Trang ải 2, 3): đếm lượt vào Tàng Kiếm trong ngày, bắt đầu từ 0</summary>
         static void V20to21(JObject c) { if (c["daily"] is JObject d) d["tk"] = 0.0; c["v"] = 21.0; }
+        /// <summary>
+        /// Bản 22 (nền chiến đấu JX2, docs/thiet-ke/chien-dau-jx2.md): món thêm chỉ số gốc riêng PMin, PMax, MMin, MMax, PDef, MDef. Cần bảng
+        /// mẫu JX2 nên gieo lúc dựng Game (Game.ToJx2Base); ở đây chỉ đổi số bản
+        /// </summary>
+        static void V21to22(JObject c) { c["v"] = 22.0; }
         static void AddBooks(JObject c)
         {
             // Sách dị dạng thì bỏ (thiếu mã, cấp; bốn dòng hỏng), để parse không ném lỗi mà coi cả save là trống
@@ -531,6 +536,7 @@ namespace LacKiem.Save
                 if (Num(c["v"]) < 19) V18to19(c);
                 if (Num(c["v"]) < 20) V19to20(c);
                 if (Num(c["v"]) < 21) V20to21(c);
+                if (Num(c["v"]) < 22) V21to22(c);
                 // Bù trường thiếu cho save đang ở bản mới nhất nhưng thiếu dữ liệu
                 var bot = (JObject)Json.ParseTree(Json.Stringify(BotConfig.DefaultBot()));
                 if (c["bot"] is JObject ob) foreach (var p in ob.Properties()) bot[p.Name] = p.Value.DeepClone();

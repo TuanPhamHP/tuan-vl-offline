@@ -19,7 +19,8 @@ OVR = {
     # thương quanh thân và giảm tốc 40% trong 2 giây; hết trạng thái thì Phi Tinh Quyết 19458): vùng bám người 3 nhịp mỗi giây, chạy
     # nhanh gấp 2,2 (thế đứng Speed 1,2), hết vùng thì ném thương (SkillDef.Throw = 19458 / 8431). Hệ số mỗi nhịp quy theo Phá Phong
     # Thương cùng nhánh (1,845 ứng 4215 điểm): 8431 điểm ra khoảng 3,7, lấy 4; cấp 1 giữ tỉ lệ cấp 1 / cấp 7 của bản sinh (0,45)
-    731: {'kind': 'nova', 'radius': 1.47, 'ticks': 3, 'every': 1, 'cast': 0.4, 'impact': 0.5, 'coef': 4.0, 'lo': {'coef': 1.8},
+    # Hệ số thang JX2 (raw): bão kích 300% → 450% lực đánh mỗi nhịp (damage_life factor_x cấp 1 → 7)
+    731: {'kind': 'nova', 'radius': 1.47, 'ticks': 3, 'every': 1, 'cast': 0.4, 'impact': 0.5, 'coef': 4.5, 'lo': {'coef': 3.0}, 'raw': True,
           'stance': {'Speed': 1.2}, 'stance_dur': 3.5, 'rush': None, 'shot': None, 'cs': {'Throw': 2.31},
           'why': 'bão kích 3 giây: mỗi giây đánh quanh thân, chạy nhanh gấp 2,2; hết bão kích thì ném thương Phi Tinh (2,31 lần một nhịp)'},
     # Liên Hoàn Toàn Long Thương (sát khí): giảm tốc 0% (cấp 1–10) → 75% (cấp 20) luôn dính, chỉ phong tỏa khinh công mới có xác

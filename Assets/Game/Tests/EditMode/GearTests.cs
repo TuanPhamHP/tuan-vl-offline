@@ -101,15 +101,21 @@ namespace LacKiem.Tests
         [Test]
         public void LenhEquipNhanDoLopNen()
         {
-            var rng = new Rng(11);
-            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Sect = "thieulam"; c.Lvl = 20;
-            Item old = Items.MakeItem(rng, 2, "tanthu", 9, 3, "weapon"), own = Items.MakeItem(rng, 3, "thieulam", 12, 1, "weapon");
-            // Lệnh equip của Game vẫn nhận đồ lớp nền như cũ
-            c.Equip = new JsMap<Item>(); c.Bag = new List<Item> { old, own };
-            var g = new Game(c, 3); g.Equip(own);
-            Assert.IsTrue(c.Equip["weapon"] == own && c.Bag.Count == 1 && c.Bag[0] == old, "lệnh equip không nhận vũ khí của phái");
-            g.Equip(old);
-            Assert.IsTrue(c.Equip["weapon"] == old && c.Bag.Contains(own), "lệnh equip không nhận Đoản Côn như trước");
+            // Đồ lớp nền cũ: chạy khi chưa nạp bảng mẫu JX2 (nạp rồi thì Game thu mua hết đồ cũ lúc dựng), nạp lại sau khi xong
+            Jx2Items.Unload();
+            try
+            {
+                var rng = new Rng(11);
+                var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Sect = "thieulam"; c.Lvl = 20;
+                Item old = Items.MakeItem(rng, 2, "tanthu", 9, 3, "weapon"), own = Items.MakeItem(rng, 3, "thieulam", 12, 1, "weapon");
+                // Lệnh equip của Game vẫn nhận đồ lớp nền như cũ
+                c.Equip = new JsMap<Item>(); c.Bag = new List<Item> { old, own };
+                var g = new Game(c, 3); g.Equip(own);
+                Assert.IsTrue(c.Equip["weapon"] == own && c.Bag.Count == 1 && c.Bag[0] == old, "lệnh equip không nhận vũ khí của phái");
+                g.Equip(old);
+                Assert.IsTrue(c.Equip["weapon"] == old && c.Bag.Contains(own), "lệnh equip không nhận Đoản Côn như trước");
+            }
+            finally { Jx2Items.LoadDefault(); }
         }
 
         /* ---------- Tên riêng, lời dẫn, tranh của đồ lớp nền (docs/thiet-ke/giao-dien/trang-bi.md mục 5, 6) ---------- */
@@ -271,12 +277,18 @@ namespace LacKiem.Tests
         [Test]
         public void DoThuTheoBac()
         {
-            var c = Chars.SimChar("Thử", LacKiem.Bot.BotConfig.DefaultBot()); var g = new Game(c, 5); var g2 = new Game(Chars.SimChar("Thử", LacKiem.Bot.BotConfig.DefaultBot()), 5);
-            Assert.AreEqual(14, g.TestKitTiers(3, 7), "số món");
-            foreach (int t in new[] { 3, 7 })
-                foreach (var s in Items.SLOTS)
-                    Assert.AreEqual(1, c.Bag.Count(it => it.Slot == s && Items.LookTier(it.Lvl) == t && !string.IsNullOrEmpty(Items.ItemLook(it)?.Art)), $"bậc {t} ô {s}");
-            Assert.AreEqual(g2.Rng.Next(), g.Rng.Next(), "lệnh thử làm lệch RNG của trận đấu");
+            // Đồ lớp nền cũ: chạy khi chưa nạp bảng mẫu JX2 (nạp rồi thì Game thu mua hết đồ cũ lúc dựng), nạp lại sau khi xong
+            Jx2Items.Unload();
+            try
+            {
+                var c = Chars.SimChar("Thử", LacKiem.Bot.BotConfig.DefaultBot()); var g = new Game(c, 5); var g2 = new Game(Chars.SimChar("Thử", LacKiem.Bot.BotConfig.DefaultBot()), 5);
+                Assert.AreEqual(14, g.TestKitTiers(3, 7), "số món");
+                foreach (int t in new[] { 3, 7 })
+                    foreach (var s in Items.SLOTS)
+                        Assert.AreEqual(1, c.Bag.Count(it => it.Slot == s && Items.LookTier(it.Lvl) == t && !string.IsNullOrEmpty(Items.ItemLook(it)?.Art)), $"bậc {t} ô {s}");
+                Assert.AreEqual(g2.Rng.Next(), g.Rng.Next(), "lệnh thử làm lệch RNG của trận đấu");
+            }
+            finally { Jx2Items.LoadDefault(); }
         }
 
         /// <summary>Lệnh thử TestDrops: đủ năm phẩm chất, vũ khí và áo bậc 3 và 7, tiền, hai loại linh thạch, thuốc; nằm ngoài tầm tự nhặt</summary>

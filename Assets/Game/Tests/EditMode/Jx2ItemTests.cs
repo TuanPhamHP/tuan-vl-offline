@@ -12,7 +12,8 @@ namespace LacKiem.Tests
     public class Jx2ItemTests
     {
         [SetUp] public void Nap() { if (!Jx2Items.LoadDefault()) Assert.Ignore("chưa có Jx2Data/items.tsv (chạy Tools/Jx2Gen/gen_items.py)"); }
-        [TearDown] public void Bo() => Jx2Items.Unload();
+        // Giữ bảng đã nạp cho các test sau (NapDuLieuJx2): test nào gỡ bảng giữa chừng thì nạp lại
+        [TearDown] public void Bo() => Jx2Items.LoadDefault();
 
         static Game Moi(string sect, string branch, string gender = "nam")
         {
@@ -139,16 +140,23 @@ namespace LacKiem.Tests
         public void ChiSoJx2CuaMon()
         {
             // Chủ dự án 23/12/2026: vũ khí mang ngoại công, nội công min–max; mão, áo, hạ y mang ngoại phòng, nội phòng đúng bảng JX2
-            var w = Jx2Items.ALL.Find(t => t.Slot == "weapon" && t.PMax > 0); Assert.IsNotNull(w, "bảng mẫu thiếu cột sát thương");
+            // Vũ khí lớn (làm tròn xuống mỗi cấp cường hóa không ăn mất phần tăng như ở vũ khí cấp thấp)
+            var w = Jx2Items.ALL.Find(t => t.Slot == "weapon" && t.PMax >= 300); Assert.IsNotNull(w, "bảng mẫu thiếu cột sát thương");
             Assert.Greater(w.PMax, w.PMin); Assert.Greater(w.MMax, 0);
             var kl = Jx2Items.ALL.Find(t => t.Name == "Kim Lũ Thường"); Assert.IsNotNull(kl);
             Assert.AreEqual(25, kl.PDef); Assert.AreEqual(25, kl.MDef);
+            // Chỉ số gốc gieo trong [0,9; 1,1] × bảng khi sinh (đo trong JX2), lưu trên món
             var a = new Item { Id = 1, Slot = "armor", Lvl = 80, T = kl.Id, Plus = 0, Affix = new System.Collections.Generic.List<Affix>() };
-            Assert.AreEqual(25, Items.Jx2Of(a).PDef);
+            Items.RollJx2Base(a, kl); double d0 = Items.Jx2Of(a).PDef;
+            Assert.That(d0, Is.InRange(22.0, 28.0)); Assert.That(Items.Jx2Of(a).MDef, Is.InRange(22.0, 28.0));
             // Giáp cường hóa cộng thẳng điểm phòng theo bảng JX2 (cộng dồn 13 cấp đầu là 77)
-            a.Plus = 13; Assert.AreEqual(25 + 77, Items.Jx2Of(a).PDef);
+            a.Plus = 13; Assert.AreEqual(d0 + 77, Items.Jx2Of(a).PDef);
             var wi = new Item { Id = 2, Slot = "weapon", Lvl = w.Lvl, T = w.Id, Plus = 0, Affix = new System.Collections.Generic.List<Affix>() };
-            var s = Items.Jx2Of(wi); Assert.AreEqual(w.PMin, s.PMin); Assert.AreEqual(w.PMax, s.PMax); Assert.AreEqual(0, s.PDef);
+            Items.RollJx2Base(wi, w); var s = Items.Jx2Of(wi);
+            Assert.That(s.PMin, Is.InRange(System.Math.Floor(w.PMin * 0.9), System.Math.Ceiling(w.PMin * 1.1))); Assert.That(s.PMax, Is.InRange(System.Math.Floor(w.PMax * 0.9), System.Math.Ceiling(w.PMax * 1.1)));
+            Assert.AreEqual(0, s.PDef);
+            // Cường hóa vũ khí nhân dồn từng cấp, làm tròn xuống mỗi cấp: +14 gấp khoảng 1,7 lần (đo: Vạn Nhẫn 1,61–1,71)
+            wi.Plus = 14; Assert.That(Items.Jx2Of(wi).PMax / s.PMax, Is.InRange(1.65, 1.74));
         }
     }
 }

@@ -44,8 +44,8 @@ namespace LacKiem.Tests
             Assert.AreEqual(pts + 3, c.SkillPts, "điểm võ công (trả lại 1 + 3 - 1)");
             Assert.IsTrue(c.AttrPts == Chars.TotalPotential(c.Lvl, 0) && c.Attr.Values().All(v => v == 0), "chưa trả lại tiềm năng");
             Assert.IsTrue(c.Bag.Count == bag + 1 && c.Bag[c.Bag.Count - 1].Slot == "weapon", "chưa tặng vũ khí phái");
-            // 2D vẽ màu áo theo phái; 3D đọc model theo bậc áo (chưa mặc áo là ao0); linh mạch và vũ khí theo phái
-            Assert.IsTrue(g.Player.Look.C1 == Skills.SECTS["ngami"].C1 && g.Player.Look.Model == "ao0", "ngoại hình sau bái sư sai (màu áo phái hoặc khoá model)");
+            // 2D vẽ màu áo theo phái; 3D đọc model theo bậc áo (nhân vật mới mặc áo khởi đầu JX2, Game.StarterKit); linh mạch và vũ khí theo phái
+            Assert.IsTrue(g.Player.Look.C1 == Skills.SECTS["ngami"].C1 && g.Player.Look.Model != null && g.Player.Look.Model.StartsWith("ao"), "ngoại hình sau bái sư sai (màu áo phái hoặc khoá model)");
             Assert.IsTrue(g.Player.Look.Aura == Skills.SECTS["ngami"].Aura && g.Player.Look.Weapon == Skills.SECTS["ngami"].Wpn, "chưa có linh mạch hoặc vũ khí của phái");
             Assert.IsTrue(!g.CanJoin("vodang") && !g.JoinSect("vodang"), "bái sư được lần hai");
 
@@ -53,7 +53,8 @@ namespace LacKiem.Tests
             var cfg = BotConfig.DefaultBot(); cfg.AutoSect = "duongmon";
             var c2 = Chars.SimChar("Auto", cfg); var g2 = new Game(c2, 9); var b2 = new LacKiem.Bot.Bot(g2); b2.Start();
             double joinedAt = 0;
-            for (int i = 0; i < 72000 * 2 && joinedAt == 0; i++)
+            // Nền chiến đấu JX2 (23/12/2026, chủ dự án chấp nhận nhịp chậm hơn): Tân Thủ cần khoảng 3 giờ auto để lên cấp 10
+            for (int i = 0; i < 72000 * 4 && joinedAt == 0; i++)
             {
                 g2.Tick(0.05); b2.Tick(0.05);
                 foreach (var e in g2.Events) { b2.OnEvent(e); if (e.T == "sect") joinedAt = c2.Lvl; }

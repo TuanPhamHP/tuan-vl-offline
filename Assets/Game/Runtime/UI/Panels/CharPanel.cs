@@ -102,15 +102,10 @@ namespace LacKiem.Runtime.UI
             scroll.Add(pts);
             if (ptSel != null) scroll.Add(TierTable(g, ptSel, false));
 
-            /* ---- Tổng chỉ số từ đồ ---- */
-            double atk = 0, def = 0, hp = 0;
-            foreach (var k in Items.SLOTS)
-            {
-                var it = c.Equip[k]; if (!Chars.IsActive(c, it)) continue;
-                atk += GearUi.BaseOf(it, "atk"); def += GearUi.BaseOf(it, "def"); hp += GearUi.BaseOf(it, "hp");
-            }
+            /* ---- Tổng chỉ số JX2 từ đồ: sát thương vũ khí, ngoại phòng, nội phòng ---- */
+            var eq = FromGear(c);
             var boxes = Row(); boxes.style.marginTop = 8; boxes.style.alignItems = Align.Stretch;
-            boxes.Add(StatBox("Công lực từ đồ", atk)); boxes.Add(StatBox("Phòng thủ từ đồ", def)); boxes.Add(StatBox("Sinh lực từ đồ", hp));
+            boxes.Add(StatBox("Ngoại công vũ khí", Range(eq.PMin, eq.PMax))); boxes.Add(StatBox("Ngoại phòng từ đồ", Fmt.Num(eq.PDef))); boxes.Add(StatBox("Nội phòng từ đồ", Fmt.Num(eq.MDef)));
             scroll.Add(boxes);
 
             /* ---- Tiềm năng ---- */
@@ -161,11 +156,11 @@ namespace LacKiem.Runtime.UI
         {
             var c = g.C; var s = g.Player.St;
             void KV2(string k, string v) { var r = Pair(k, v); r.style.width = Length.Percent(pct); sg.Add(r); }
-            KV2("Ngoại công", Fmt.Num(s.Patk)); KV2("Nội công", Fmt.Num(s.Matk));
+            KV2("Ngoại công", Range(s.PatkMin, s.PatkMax)); KV2("Nội công", Range(s.MatkMin, s.MatkMax));
             KV2("Ngoại phòng", Fmt.Num(s.Pdef)); KV2("Nội phòng", Fmt.Num(s.Mdef));
             KV2("Sinh lực", Fmt.Num(s.HpMax)); KV2("Nội lực", Fmt.Num(s.MpMax));
             KV2("Chí mạng", GearUi.Pct(s.Crit)); KV2("Sát thương chí mạng", GearUi.Pct(s.CritD));
-            KV2("Né quái cùng cấp", GearUi.Pct(Attrs.DodgeChance(s.DodgeR, Attrs.MobAcc(c.Lvl, false)))); KV2("Chính xác", Fmt.Num(s.AccR));
+            KV2("Né quái cùng cấp", GearUi.Pct(MobMiss(c.Lvl, s))); KV2("Chính xác", Fmt.Num(s.AccR));
             KV2("Tốc đánh", "+" + GearUi.Pct(s.Haste)); KV2("Tốc chạy", "+" + GearUi.Pct(s.Speed / 4.3 - 1));
             KV2("Giảm hồi chiêu", GearUi.Pct(s.Cdr)); KV2("Kháng khống chế", GearUi.Pct(s.CcRes));
             KV2("Kháng ngũ hành", GearUi.Pct(s.Res != null ? s.Res["kim"] : 0)); KV2("Hồi phục nhận được", "+" + GearUi.Pct(s.HealIn));
@@ -446,9 +441,9 @@ namespace LacKiem.Runtime.UI
             if (ptSel != null) { sc.Add(TierTable(g, ptSel, true)); return blk; }
             void L(string k, string v) => sc.Add(Line(k, v));
             sc.Add(Line("Sinh lực", Fmt.Num(s.HpMax), "#ff7a70", "#ff7a70")); sc.Add(Line("Nội lực", Fmt.Num(s.MpMax), "#6fb4ff", "#6fb4ff"));
-            L("Ngoại công", Fmt.Num(s.Patk)); L("Nội công", Fmt.Num(s.Matk));
+            L("Ngoại công", Range(s.PatkMin, s.PatkMax)); L("Nội công", Range(s.MatkMin, s.MatkMax));
             L("Ngoại phòng", Fmt.Num(s.Pdef)); L("Nội phòng", Fmt.Num(s.Mdef));
-            L("Chính xác", Fmt.Num(s.AccR)); L("Né quái cùng cấp", GearUi.Pct(Attrs.DodgeChance(s.DodgeR, Attrs.MobAcc(c.Lvl, false))));
+            L("Chính xác", Fmt.Num(s.AccR)); L("Né quái cùng cấp", GearUi.Pct(MobMiss(c.Lvl, s)));
             L("Chí mạng", GearUi.Pct(s.Crit)); L("Sát thương chí mạng", GearUi.Pct(s.CritD));
             L("Tốc đánh", "+" + GearUi.Pct(s.Haste)); L("Tốc chạy", "+" + GearUi.Pct(s.Speed / 4.3 - 1));
             L("Giảm hồi chiêu", GearUi.Pct(s.Cdr)); L("Kháng khống chế", GearUi.Pct(s.CcRes));
@@ -456,13 +451,9 @@ namespace LacKiem.Runtime.UI
             L("Hồi nội lực", Js.Fixed(s.MpRegen, 1).Replace('.', ',') + "/giây"); L("Hồi phục nhận được", "+" + GearUi.Pct(s.HealIn));
             L("Lên tầng 2 và 3", $"{GearUi.Pct(s.Tier2)}, {GearUi.Pct(s.Tier3)}"); L("Rơi đồ thêm", "+" + GearUi.Pct(s.Drop));
             sc.Add(Rule());
-            double atk = 0, def = 0, hp = 0;
-            foreach (var k in Items.SLOTS)
-            {
-                var it = c.Equip[k]; if (!Chars.IsActive(c, it)) continue;
-                atk += GearUi.BaseOf(it, "atk"); def += GearUi.BaseOf(it, "def"); hp += GearUi.BaseOf(it, "hp");
-            }
-            L("Công lực từ đồ", Fmt.Num(atk)); L("Phòng thủ từ đồ", Fmt.Num(def)); L("Sinh lực từ đồ", Fmt.Num(hp));
+            var eq = FromGear(c);
+            L("Ngoại công vũ khí", Range(eq.PMin, eq.PMax)); L("Nội công vũ khí", Range(eq.MMin, eq.MMax));
+            L("Phòng từ đồ", $"ngoại {Fmt.Num(eq.PDef)}, nội {Fmt.Num(eq.MDef)}");
             var wt = ""; var ts = Chars.WeaponTypesOf(c);
             for (int i = 0; i < ts.Count; i++) { var w = Equipment.WEAPON_TYPES[ts[i]]; wt += (i > 0 ? ", " : "") + (w != null ? w.Name.ToLowerInvariant() : ts[i]); }
             L("Vũ khí dùng được", wt); L("Tiền", Fmt.Money(c.Money));
@@ -635,12 +626,32 @@ namespace LacKiem.Runtime.UI
             p.ClosePath();
         }
 
-        static VisualElement StatBox(string k, double v)
+        /// <summary>Khoảng min–max của chỉ số JX2 (ngoại công, nội công)</summary>
+        static string Range(double lo, double hi) => hi > lo ? $"{Fmt.Num(lo)} – {Fmt.Num(hi)}" : Fmt.Num(hi);
+        /// <summary>Tỉ lệ né đòn của quái thường cùng cấp (JX2: quái trúng theo chính xác / (chính xác + né), kẹp 50–100%)</summary>
+        static double MobMiss(double lvl, Stats s)
+        {
+            double acc = Jx2Combat.MobAt(lvl).Acc, dg = System.Math.Max(0, s.DodgeR);
+            return 1 - System.Math.Max(Jx2Combat.MOB_HIT_MIN, System.Math.Min(1, acc + dg > 0 ? acc / (acc + dg) : 1));
+        }
+        /// <summary>Tổng chỉ số JX2 của các món đang mặc và còn hiệu lực (đã tính cường hóa)</summary>
+        static Items.Jx2Stat FromGear(LacKiem.Sim.Char c)
+        {
+            var r = new Items.Jx2Stat();
+            foreach (var k in Items.SLOTS)
+            {
+                var it = c.Equip[k]; if (!Chars.IsActive(c, it)) continue;
+                var j = Items.Jx2Of(it); r.PMin += j.PMin; r.PMax += j.PMax; r.MMin += j.MMin; r.MMax += j.MMax; r.PDef += j.PDef; r.MDef += j.MDef;
+            }
+            return r;
+        }
+        static VisualElement StatBox(string k, double v) => StatBox(k, Fmt.Num(v));
+        static VisualElement StatBox(string k, string v)
         {
             var b = GearUi.El(); b.style.flexGrow = 1; b.style.flexBasis = 0; b.style.marginRight = 6;
             GearUi.Bg(b, Theme.BG2); GearUi.Bd(b, Theme.Col(Theme.LINE)); Radius(b, 2);
             b.style.paddingLeft = b.style.paddingRight = 8; b.style.paddingTop = b.style.paddingBottom = 5;
-            b.Add(Lbl(k, 11, Theme.TX3)); b.Add(Lbl(Fmt.Num(v), 18, Theme.TX1, true));
+            b.Add(Lbl(k, 11, Theme.TX3)); b.Add(Lbl(v, 18, Theme.TX1, true));
             return b;
         }
 

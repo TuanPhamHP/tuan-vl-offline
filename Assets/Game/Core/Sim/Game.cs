@@ -148,6 +148,8 @@ namespace LacKiem.Sim
             if (!World.Open(c.Map)) c.Map = World.TownFor(c.Lvl);
             // Đồ cũ chưa có mẫu JX2 đổi sang đồ JX2 cùng ô, cùng cấp (cần bảng mẫu đã nạp, Data/Jx2Items)
             ToJx2Items();
+            ToJx2Base();
+            StarterKit();
             ToJx2Books();
             Enter(c.Map, World.MAP[c.Map]?.Town == true ? null : new Pt(c.X, c.Y));
             // Ngựa thưởng của phái mà save chưa có (save trước bản 16, hoặc vừa lên cấp lúc chạy bù): cấp lặng lẽ, không ghi nhật ký
@@ -189,7 +191,8 @@ namespace LacKiem.Sim
 
         static Stats CloneStats(Stats s) => new Stats
         {
-            Patk = s.Patk, Matk = s.Matk, Pdef = s.Pdef, Mdef = s.Mdef, HpMax = s.HpMax, MpMax = s.MpMax, DodgeR = s.DodgeR, AccR = s.AccR,
+            Patk = s.Patk, Matk = s.Matk, Pdef = s.Pdef, Mdef = s.Mdef, HpMax = s.HpMax, MpMax = s.MpMax,
+            PatkMin = s.PatkMin, PatkMax = s.PatkMax, MatkMin = s.MatkMin, MatkMax = s.MatkMax, PdefP = s.PdefP, MdefP = s.MdefP, DodgeR = s.DodgeR, AccR = s.AccR,
             Crit = s.Crit, CritD = s.CritD, Haste = s.Haste, Speed = s.Speed, Cdr = s.Cdr, ResGain = s.ResGain, CcRes = s.CcRes, DotRed = s.DotRed, HealIn = s.HealIn,
             Res = s.Res, Tier2 = s.Tier2, Tier3 = s.Tier3, Drop = s.Drop, LuckGold = s.LuckGold, Stone = s.Stone, Qual = s.Qual,
             Leech = s.Leech, HpRegen = s.HpRegen, MpRegen = s.MpRegen, Dr = s.Dr, DotP = s.DotP, XpP = s.XpP, GoldP = s.GoldP,
@@ -207,15 +210,21 @@ namespace LacKiem.Sim
 
         Actor MkMob(MobDef def, double lvl, double x, double y, bool elite)
         {
-            double hp = World.MobHp(lvl, def.Boss == true) * def.Hp * (elite ? 3.2 : 1), atk = World.MobAtk(lvl, def.Boss == true) * def.Atk * (elite ? 1.3 : 1);
-            double dv = World.MobDef(lvl) * (def.Boss == true ? 1.25 : 1), r = Math.Min(0.3, Attrs.BaseRes(lvl));
+            // Thang số quái JX2 theo cấp (docs/thiet-ke/chien-dau-jx2.md mục 5): sinh lực, công min–max, chính xác, né, phòng điểm và phần
+            // trăm; trùm, tinh anh nhân theo tỉ lệ của bảng JX2; Hp, Atk, PdefK, MdefK của MobDef là hệ số riêng của loài quái
+            // Trùm: tỉ lệ trùm JX2 thay cho hệ số trùm cũ của MobDef (Hp 12, Atk 1,5 theo đường cong cũ), không nhân chồng
+            var ms = Jx2Combat.MobAt(lvl); bool boss = def.Boss == true;
+            double hp = ms.Hp * (boss ? Jx2Combat.BOSS_HP : def.Hp) * (elite ? Jx2Combat.ELITE_HP : 1);
+            double ak = (boss ? Jx2Combat.BOSS_ATK : def.Atk) * (elite ? Jx2Combat.ELITE_ATK : 1), aMin = Math.Max(1, Math.Round(ms.AtkMin * ak)), aMax = Math.Max(aMin + 1, Math.Round(ms.AtkMax * ak));
+            double r = Math.Min(0.3, Attrs.BaseRes(lvl));
             var res = new JsMap<double>();
             foreach (var e in Attrs.ELEMS) res[e] = e == def.Elem ? r + Attrs.OWN_ELEM_RES : r;
             res["vo"] = 0;
             var st = new Stats
             {
-                Patk = atk, Matk = atk, Pdef = dv * (def.PdefK ?? 1), Mdef = dv * (def.MdefK ?? 1), HpMax = Js.Round(hp), MpMax = 0,
-                DodgeR = Attrs.MobDodge(lvl, def.Boss == true), AccR = Attrs.MobAcc(lvl, def.Boss == true), Crit = 0.05, CritD = 1.5, Haste = 0, Speed = def.Spd, Cdr = 0, ResGain = 0,
+                Patk = (aMin + aMax) / 2, Matk = (aMin + aMax) / 2, PatkMin = aMin, PatkMax = aMax, MatkMin = aMin, MatkMax = aMax,
+                Pdef = Math.Round(ms.Pdef * (def.PdefK ?? 1)), Mdef = Math.Round(ms.Mdef * (def.MdefK ?? 1)), PdefP = ms.PdefP, MdefP = ms.MdefP, HpMax = Js.Round(hp), MpMax = 0,
+                DodgeR = ms.Dodge, AccR = ms.Acc * (boss ? 1.5 : 1), Crit = 0.05, CritD = Jx2Combat.CRIT_DMG, Haste = 0, Speed = def.Spd, Cdr = 0, ResGain = 0,
                 CcRes = 0, DotRed = 0, HealIn = 0, Res = res, Tier2 = 0, Tier3 = 0, Drop = 0, LuckGold = 0, Stone = 0, Qual = 0,
                 Leech = 0, HpRegen = 0, MpRegen = 0, Dr = 0, DotP = 0, XpP = 0, GoldP = 0,
             };

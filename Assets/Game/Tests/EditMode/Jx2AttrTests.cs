@@ -18,7 +18,8 @@ namespace LacKiem.Tests
         {
             if (!Jx2Items.LoadDefault() || !Jx2Attrs.Loaded) Assert.Ignore("chưa có Jx2Data/items.tsv, attrs.tsv (chạy Tools/Jx2Gen/gen_items.py)");
         }
-        [TearDown] public void Bo() { Jx2Items.Unload(); Jx2Attrs.Unload(); }
+        // Giữ bảng đã nạp cho các test sau (NapDuLieuJx2): nạp lại cả bảng mẫu và dòng thuộc tính
+        [TearDown] public void Bo() => Jx2Items.LoadDefault();
 
         [Test]
         public void DongCoDinhTheoMau()

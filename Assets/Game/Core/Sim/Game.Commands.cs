@@ -61,6 +61,37 @@ namespace LacKiem.Sim
             if (n > 0) { c.Money += money; Log("Đồ cũ đã đổi sang hệ đồ JX2: thu mua " + Js.Num(n) + " món đồ cũ, được " + Js.Num(money) + " đồng.", "good"); }
             return n;
         }
+        /// <summary>
+        /// Save trước bản 22 (nền chiến đấu JX2): món JX2 chưa có chỉ số gốc riêng thì gieo theo mẫu, cùng RNG theo id món như lúc sinh
+        /// (Items.RollJx2Base); món JX2 bỏ chỉ số đường cong cũ (Atk, Def, Hp). Cần bảng mẫu đã nạp
+        /// </summary>
+        void ToJx2Base()
+        {
+            if (!Jx2Items.Loaded) return; var c = C;
+            void Fix(Item it)
+            {
+                if (it?.T == null) return; var t = Jx2Items.Get(it.T); if (t == null) return;
+                if (!Items.HasJx2Base(it)) Items.RollJx2Base(it, t);
+                it.Atk = 0; it.Def = 0; it.Hp = 0;
+            }
+            foreach (var it in c.Bag) Fix(it);
+            foreach (var k in c.Equip.Keys()) Fix(c.Equip[k]);
+            if (c.Box != null) foreach (var it in c.Box) Fix(it);
+        }
+        /// <summary>
+        /// Bộ đồ khởi đầu JX2 cho nhân vật mới (nền chiến đấu JX2: lực đánh là sát thương vũ khí cộng thuộc tính, tay không gần như không
+        /// đánh được): vũ khí, mão, áo, hạ y cấp 1 phẩm thường, mặc luôn. Chỉ nhân vật cấp 1 chưa chơi giây nào, chưa có món nào; RNG riêng
+        /// </summary>
+        void StarterKit()
+        {
+            var c = C; if (!Jx2Items.Loaded || c.Stat.Time > 0 || c.Lvl > 1 || c.Equip.Count > 0 || c.Bag.Count > 0) return;
+            var r = new Rng(0x5747 + c.NextId);
+            foreach (var slot in new[] { "weapon", "helm", "armor", "pants" })
+            {
+                var it = NewItem(r, c.NextId++, c.Sect, 1, 0, slot, wpnRng, slot == "weapon" ? BranchWeapon : null);
+                if (it.T != null && Chars.CanEquip(c, it)) c.Equip[slot] = it;
+            }
+        }
         /// <summary>Loại vũ khí của nhánh đang theo, cho đồ sinh ra (rơi, thưởng, tặng lúc bái sư); null là theo vũ khí nhập môn của phái</summary>
         string BranchWeapon { get { var b = Skills.Branch(C.Sect, C.Branch); return b?.WeaponTypes != null && b.WeaponTypes.Count > 0 ? b.WeaponTypes[0] : null; } }
         /// <summary>Học luôn chiêu vận tụ khí của nhánh (Võ Tông không có nó thì không ra được chiêu nào)</summary>

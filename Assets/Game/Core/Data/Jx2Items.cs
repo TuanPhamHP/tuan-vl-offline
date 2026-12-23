@@ -110,13 +110,21 @@ namespace LacKiem.Data
         {
             if (slot == null || !bySlot.TryGetValue(slot, out var l)) return null;
             int s = sex == "nu" ? 2 : 1;
-            double top = -1;
-            foreach (var t in l) if (Fits(t, lvl, wtype, s, branch) && t.Lvl > top) top = t.Lvl;
-            if (top < 0) return null;
-            var c = new List<ItemTpl>();
-            foreach (var t in l) if (Fits(t, lvl, wtype, s, branch) && t.Lvl >= top - WINDOW) c.Add(t);
-            return c[(int)(Math.Abs(seed) % c.Count)];
+            // Nền chiến đấu JX2: món mang đúng chỉ số của mẫu, nên bỏ các mẫu đặc biệt cấp yêu cầu thấp mà chỉ số cao bất thường (vũ khí sư
+            // môn, hoạt động: K vượt K_DROP so với trung vị cùng ô, cùng cấp); không còn mẫu nào thì lấy cả các mẫu đó
+            for (int pass = 0; pass < 2; pass++)
+            {
+                double kmax = pass == 0 ? K_DROP : double.MaxValue, top = -1;
+                foreach (var t in l) if (t.K <= kmax && Fits(t, lvl, wtype, s, branch) && t.Lvl > top) top = t.Lvl;
+                if (top < 0) continue;
+                var c = new List<ItemTpl>();
+                foreach (var t in l) if (t.K <= kmax && Fits(t, lvl, wtype, s, branch) && t.Lvl >= top - WINDOW) c.Add(t);
+                return c[(int)(Math.Abs(seed) % c.Count)];
+            }
+            return null;
         }
+        /// <summary>Trần độ mạnh (ItemTpl.K) của mẫu được chọn cho món sinh ngẫu nhiên</summary>
+        public const double K_DROP = 1.25;
         /// <summary>Độ rộng nhóm cấp khi chọn mẫu: món ra là mẫu có cấp yêu cầu trong khoảng [cao nhất − WINDOW, cao nhất]</summary>
         public const double WINDOW = 5;
         static bool Fits(ItemTpl t, double lvl, string wtype, int sex, string branch) =>

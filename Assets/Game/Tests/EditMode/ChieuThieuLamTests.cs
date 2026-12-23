@@ -76,8 +76,8 @@ namespace LacKiem.Tests
             g.Use("jx53"); Run(g, 2.5);
             var b = p.Buffs.Find(x => x.Id == "jx53"); Assert.IsNotNull(b, "có khiên Vô Tướng"); Assert.Greater(b.PShield ?? 0, 2000);
             double hp = p.Hp, sh = b.PShield.Value;
-            // Đòn ngoại công của quái (đạn có chủ là quái, công 300): trừ thẳng vào khiên, máu không mất
-            m.St.Patk = 300;
+            // Đòn ngoại công của quái (đạn có chủ là quái, công 300, chắc chắn trúng): trừ thẳng vào khiên, máu không mất
+            m.St.Patk = 300; m.St.AccR = 1e9;
             g.Projs.Add(new Projectile { Id = 990001, X = p.X + 2, Y = p.Y, Vx = -7.5, Vy = 0, Left = 6, Owner = m.Id, Coef = 1, Hit = new System.Collections.Generic.List<double>(), Friendly = false, R = 0.4 });
             bool blocked = false; for (int i = 0; i < 20; i++) { g.Tick(DT); foreach (var e in g.Events) blocked |= e is ResistEvent r && r.Block; g.Events.Clear(); }
             Assert.IsTrue(blocked, "khiên triệt tiêu đòn"); Assert.AreEqual(hp, p.Hp, 1e-6, "đòn bị triệt tiêu hết");
@@ -125,7 +125,7 @@ namespace LacKiem.Tests
         {
             double Taken(bool buff, out double mpUsed)
             {
-                var g = Test("vodang", "daogia"); var p = g.Player; var m = Lone(g, 3); m.St.Patk = 600;
+                var g = Test("vodang", "daogia"); var p = g.Player; var m = Lone(g, 3); m.St.Patk = 6000; m.St.AccR = 1e9;
                 if (buff) { g.Use("jx132"); Run(g, 2.5); Assert.IsNotNull(p.Buffs.Find(x => x.Id == "jx132" && x.MpGuard > 0), "có Vô Ngã"); }
                 p.Hp = p.St.HpMax; p.Mp = p.St.MpMax; double hp = p.Hp, mp = p.Mp, minMp = mp;
                 g.Projs.Add(new Projectile { Id = 990002, X = p.X + 2, Y = p.Y, Vx = -7.5, Vy = 0, Left = 6, Owner = m.Id, Coef = 1, Hit = new System.Collections.Generic.List<double>(), Friendly = false, R = 0.4 });

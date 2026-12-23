@@ -1,0 +1,91 @@
+// Công thức nền chiến đấu JX2 (docs/thiet-ke/chien-dau-jx2.md, chủ dự án chốt 23/12/2026): các phép đo trong game của phiên source
+// offline ở ~/personal/jx2-combat-formula/README.md mục 0. Số liệu theo bảng (nhóm sinh lực, phần tự cộng hệ phái, thang quái, ngũ hành)
+// nằm ở tệp sinh Jx2Combat.cs (Tools/Jx2Gen/gen_combat.py).
+using System;
+
+namespace LacKiem.Data
+{
+    public static partial class Jx2Combat
+    {
+        /// <summary>Điểm khởi đầu của năm thuộc tính JX2 (Sức mạnh, Thân pháp, Nội công, Gân cốt, Linh hoạt), đo trên dáng nam tiêu chuẩn</summary>
+        public static readonly int[] START = { 5, 4, 4, 5, 2 };
+        /// <summary>Năm tiềm năng của game nhận tác dụng của năm thuộc tính JX2, cùng thứ tự với START</summary>
+        public static readonly string[] ATTR5 = { "coluc", "phanxa", "noinang", "thechat", "cambien" };
+        /// <summary>Trần tổng một thuộc tính</summary>
+        public const double ATTR_CAP = 999;
+        /// <summary>Chính xác, né tránh mỗi cấp và mỗi điểm thuộc tính (gblvar_cfg.ini)</summary>
+        public const double ACC_LV = 8.5, DODGE_LV = 10, ACC_PT = 0.85, DODGE_PT = 1;
+        /// <summary>Quái đánh người chơi trúng ít nhất 50%; người chơi đánh quái luôn trúng (đo: 157/157 đòn)</summary>
+        public const double MOB_HIT_MIN = 0.5;
+        /// <summary>Bạo kích: gốc 5%, mỗi điểm Linh hoạt 0,1%, trần 50%; sát thương bạo kích × 1,1</summary>
+        public const double CRIT_BASE = 0.05, CRIT_OBS = 0.001, CRIT_CAP = 0.5, CRIT_DMG = 1.1;
+        /// <summary>Tốc đánh: Thân pháp 0,17, Linh hoạt 0,12 mỗi điểm trên nền tốc đánh thường 71 (đo)</summary>
+        public const double HASTE_DEX = 0.17 / 71, HASTE_OBS = 0.12 / 71;
+        /// <summary>Hệ số sát thương khi mục tiêu cao cấp hơn người đánh (đo ở mục tiêu cao hơn 64–69 cấp; chênh nhỏ chưa đo, đang giả định)</summary>
+        public const double LVL_K = 0.85;
+        /// <summary>Trùm và quái tinh anh so với quái thường cùng cấp: trung vị bảng quái JX2 (trùm), bảng quái xanh blue_boss_settings (tinh anh)</summary>
+        public const double BOSS_HP = 10, BOSS_ATK = 2.5, ELITE_HP = 5, ELITE_ATK = 1.5;
+
+        /// <summary>Điểm phòng từ Gân cốt (ngoại) hoặc Nội công (nội): 0,5 mỗi điểm tới 50, 0,25 tới 150, 0,2 từ đó (đo 13 mức tới 999)</summary>
+        public static double DefOf(double v)
+        {
+            if (v <= 0) return 0;
+            return Math.Floor(0.5 * Math.Min(v, 50) + 0.25 * Math.Max(0, Math.Min(v - 50, 100)) + 0.2 * Math.Max(v - 150, 0));
+        }
+
+        /// <summary>Nhóm sinh lực của nhánh ("si", "hiep", "an"); null là chưa vào phái</summary>
+        public static string ClassOf(string branch) => branch != null && CLASS.TryGetValue(branch, out var c) ? c : null;
+
+        /// <summary>Sinh lực gốc theo cấp L và tổng Gân cốt G (chưa có đồ): Sĩ 100·L + 30·G, Hiệp 75·L + 25·G, Ẩn 50·L + 20·G, chưa vào phái như Ẩn; tâm pháp nền cộng hệ số × (L + 1)</summary>
+        public static double LifeOf(string branch, double L, double G)
+        {
+            string c = ClassOf(branch);
+            double v = c == "si" ? 100 * L + 30 * G : c == "hiep" ? 75 * L + 25 * G : 50 * L + 20 * G;
+            if (branch != null && LIFE_RATE.TryGetValue(branch, out var r)) v += r * (L + 1);
+            return v;
+        }
+        /// <summary>Sinh lực từ 10.000 làm tròn xuống bội 100 (đo: 10.030 thành 10.000)</summary>
+        public static double RoundLife(double v) => v >= 10000 ? Math.Floor(v / 100) * 100 : Math.Floor(v);
+
+        /// <summary>Nội lực gốc: 10 + k·(L + N), k là 1 (Sĩ, chưa vào phái), 3 (Hiệp), 6 (Ẩn)</summary>
+        public static double ManaOf(string branch, double L, double N)
+        {
+            string c = ClassOf(branch); double k = c == "hiep" ? 3 : c == "an" ? 6 : 1;
+            return 10 + k * (L + N);
+        }
+
+        /// <summary>Phần năm thuộc tính tự cộng theo hệ phái tại cấp L (Sức mạnh, Thân pháp, Nội công, Gân cốt, Linh hoạt); chưa vào phái là 0</summary>
+        public static int Bounce(string branch, double L, int i)
+        {
+            if (branch == null || !BOUNCE.TryGetValue(branch, out var t) || t.Length == 0 || L < 1) return 0;
+            return t[Math.Min(t.Length, (int)L) - 1][i];
+        }
+
+        /// <summary>Thang số quái thường ở cấp L, nội suy giữa các khoảng của MOB (sinh lực nội suy theo log)</summary>
+        public struct MobStat { public double Hp, AtkMin, AtkMax, Acc, Dodge, Pdef, PdefP, Mdef, MdefP; }
+        public static MobStat MobAt(double L)
+        {
+            var t = MOB; int i = 0; while (i < t.Length - 2 && L > t[i + 1][0]) i++;
+            var a = t[i]; var b = t[i + 1]; double f = Math.Max(0, Math.Min(1, (L - a[0]) / (b[0] - a[0])));
+            if (L < a[0]) f = (L - a[0]) / (b[0] - a[0]);
+            double lin(int k) => Math.Max(0, a[k] + (b[k] - a[k]) * f);
+            double hp = Math.Exp(Math.Log(Math.Max(1, a[1])) + (Math.Log(Math.Max(1, b[1])) - Math.Log(Math.Max(1, a[1]))) * f);
+            return new MobStat
+            {
+                Hp = Math.Max(20, Math.Round(hp)), AtkMin = Math.Max(1, Math.Round(lin(2))), AtkMax = Math.Max(2, Math.Round(lin(3))), Acc = Math.Round(lin(4)), Dodge = Math.Round(lin(5)),
+                Pdef = Math.Round(lin(6)), PdefP = lin(7) / 100, Mdef = Math.Round(lin(8)), MdefP = lin(9) / 100,
+            };
+        }
+
+        /// <summary>Hệ số ngũ hành tương khắc (bảng anti_series): hệ bên đánh e, hệ bên chịu d; hệ lạ coi như không thuộc tính</summary>
+        public static double Anti(string e, string d)
+        {
+            int i = Array.IndexOf(ELEMS, e ?? "vo"), j = Array.IndexOf(ELEMS, d ?? "vo");
+            if (i < 0) i = 0; if (j < 0) j = 0;
+            return ANTI[i][j] / 100.0;
+        }
+
+        /// <summary>Gieo chỉ số gốc của món khi sinh: [0,9; 1,1] × bảng, làm tròn (đo trên 6 cây Thần Quy, 2 Tử Kim mão)</summary>
+        public static double RollBase(LacKiem.Core.Rng rng, double v) => v <= 0 ? 0 : Math.Max(1, Math.Round(v * rng.Range(0.9, 1.1)));
+    }
+}

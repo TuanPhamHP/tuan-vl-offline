@@ -232,8 +232,31 @@ namespace LacKiem.Sim
         }
         /** Loại đòn của chiêu: chiêu không ghi thì theo phái */
         string DmgOf(SkillDef sd) => sd?.Dmg ?? Skills.DmgOf(C.Sect, C.Branch);
-        /** Công lực theo loại đòn, có tính bùa tăng công */
+        /** Công lực theo loại đòn (trung bình khoảng min–max), có tính bùa tăng công: hồi máu, khiên, độc theo lực đánh */
         double Atk(Actor a, string t) => (t == "noi" ? a.St.Matk : a.St.Patk) * (1 + Mod(a, ModK.AtkP));
+        /// <summary>
+        /// Lực đánh một đòn (JX2, đo trong game): số nguyên gieo đều trong [min, max − 1] của ngoại công hoặc nội công, nhân bùa tăng công.
+        /// Chỗ nhân thẳng Patk, Matk (trùm cuồng bạo, đấu thủ lôi đài, thú nuôi) giãn cả khoảng theo cùng tỉ lệ
+        /// </summary>
+        double AtkRoll(Actor a, string t)
+        {
+            double lo = t == "noi" ? a.St.MatkMin : a.St.PatkMin, hi = t == "noi" ? a.St.MatkMax : a.St.PatkMax, avg = t == "noi" ? a.St.Matk : a.St.Patk;
+            if (!(hi > 0)) { lo = hi = avg; }
+            double r = hi - lo >= 1 ? lo + Math.Floor(Rng.Next() * (hi - lo)) : lo, mid = (lo + hi) / 2;
+            if (mid > 0 && Math.Abs(avg - mid) > 0.5) r *= avg / mid;
+            return Math.Floor(r * (1 + Mod(a, ModK.AtkP)));
+        }
+        /// <summary>
+        /// Phần cộng thẳng vào trị số đòn của chiêu (JX2: (A..E)% mỗi điểm thuộc tính của người ra đòn, Z của chiêu, Z chỉ khi đánh NPC);
+        /// chỉ chiêu của người chơi, đồng đội mang các số này
+        /// </summary>
+        double HitFlat(Actor src, Actor dst, SkillDef sd)
+        {
+            if (sd == null || src.Kind == "mob") return 0;
+            double v = AttrBonus(src, sd.AttrK) + (sd.Flat ?? 0);
+            if (dst.Kind == "mob" && (Duel == null || dst.Id != Duel.MobId)) v += sd.FlatNpc ?? 0;
+            return v;
+        }
         /** Loại đòn và hệ của một đòn đánh, theo chiêu, theo quái, hoặc theo cổ trùng */
         void SrcInfo(Actor src, SkillDef sd, out string t, out string e)
         {
@@ -294,7 +317,8 @@ namespace LacKiem.Sim
         {
             // Chiêu kiểu mới: số liệu đúng cấp lấy sẵn từ Skills.At, nên các hệ số "theo tầng" của chiêu cũ (lk) bằng 1
             var p = Player; double lv = SkillLv(q.Sd.Id); bool nw = Skills.IsNew(q.Sd); var sd = SkillAt(q.Sd.Id);
-            double co = (nw ? sd.Coef + AttrBonus(p, sd.AttrK) : Skills.SkillCoef(sd, lv)) * q.K * (1 + ChainDmg(sd)); var t = MobAlive(q.Target);
+            // Hệ số nhịp: X% của chiêu chia 100 nhân K của nhịp; phần theo thuộc tính, cộng thẳng tính ở Hit (HitFlat)
+            double co = (nw ? sd.Coef : Skills.SkillCoef(sd, lv)) * q.K * (1 + ChainDmg(sd)); var t = MobAlive(q.Target);
             // Tầng chiêu đã lên ở lần tung này: đòn mạnh thêm, hiệu ứng xấu của tầng cộng vào hiệu ứng của chiêu
             if (q.Up != null) { sd = sd.CloneDef(); sd.Debuff = UpDebuff(sd.Debuff, q.Up.Debuff); co *= q.Up.K; }
             double lk(double k) => nw ? 1 : 1 + k * (lv - 1);
@@ -537,23 +561,32 @@ namespace LacKiem.Sim
         {
             if (dst.Hp <= 0) return;
             if (dst == Player && Qi > 0) QiBack();
-            // Né tránh đối kháng: điểm né của người bị đánh đối với điểm chính xác của người đánh (cộng bùa chính xác), cộng bùa né tạm thời
-            double dodge = Math.Min(Attrs.CAPS.Dodge, Attrs.DodgeChance(dst.St.DodgeR, (src.St.AccR + Mod(src, ModK.Acc)) * Math.Max(0, 1 + Mod(src, ModK.AccP))) + Mod(dst, ModK.Dodge));
-            if (Rng.Chance(dodge)) { Emit(new MissEvent { X = dst.X, Y = dst.Y }); if (dst.Kind == "mob") Aggro(dst, src); return; }
-            SrcInfo(src, sd, out var t, out var e); bool crit = Rng.Chance(Math.Min(Attrs.CAPS.Crit, src.St.Crit + Mod(src, ModK.Crit)));
+            // Trúng hay trượt (docs/thiet-ke/chien-dau-jx2.md mục 3): người chơi, đồng đội, thú nuôi đánh luôn trúng (đo trong JX2); quái đánh
+            // trúng theo chính xác / (chính xác + né), kẹp 50–100%; cộng bùa né tạm thời của người bị đánh
+            double miss = Mod(dst, ModK.Dodge);
+            if (src.Kind == "mob")
+            {
+                double acc = (src.St.AccR + Mod(src, ModK.Acc)) * Math.Max(0, 1 + Mod(src, ModK.AccP)), dg = Math.Max(0, dst.St.DodgeR);
+                miss += 1 - Math.Max(Jx2Combat.MOB_HIT_MIN, Math.Min(1, acc + dg > 0 ? acc / (acc + dg) : 1));
+            }
+            if (miss > 0 && Rng.Chance(Math.Min(Attrs.CAPS.Dodge, miss))) { Emit(new MissEvent { X = dst.X, Y = dst.Y }); if (dst.Kind == "mob") Aggro(dst, src); return; }
+            SrcInfo(src, sd, out var t, out var e); bool crit = Rng.Chance(Math.Min(Jx2Combat.CRIT_CAP, src.St.Crit + Mod(src, ModK.Crit)));
+            // Trị số một đòn: lực đánh gieo trong [min, max − 1] × hệ số của nhịp (X% của chiêu) + phần theo thuộc tính, cộng thẳng của chiêu
+            double d = AtkRoll(src, t) * coef + HitFlat(src, dst, sd);
+            if (crit) d = Math.Floor(d * src.St.CritD);
+            // Ngũ hành tương khắc (bảng JX2), rồi trừ kháng hệ của người bị đánh. Phá ngũ hành phòng ngự (Phá Ma Chú, Buff.NoElem): người bị
+            // đánh coi như không thuộc tính, không tương khắc, không kháng
+            if (!(dst.Buffs.Count > 0 && dst.Buffs.Exists(b => b.NoElem == true)))
+                d *= Jx2Combat.Anti(e, dst.Def?.Elem ?? "vo") * (1 - Math.Min(Attrs.CAPS.EleRes, dst.St.Res[e]));
+            // Phòng thủ (đo trong JX2): floor((V − điểm × (1 − p)) × (1 − p) × k), k = 0,85 khi người bị đánh cao cấp hơn
             double def = (t == "noi" ? dst.St.Mdef * (1 + Mod(dst, ModK.MdefP)) : dst.St.Pdef) * (1 + Mod(dst, ModK.DefP));
             // Phòng thủ khi máu thấp (Buff.LowHp, Phụ Kỳ Lệnh)
             if (dst.Buffs.Count > 0) def *= 1 + LowHpDef(dst, t);
             // Bỏ qua phòng ngự đối phương (dòng đồ JX2, Buff Pen của chiêu), tối đa 80%
             double pen = src.St.Pen + Mod(src, ModK.Pen); if (pen > 0) def *= 1 - Math.Min(0.8, pen);
-            double d = Atk(src, t) * coef * Rng.Range(0.9, 1.1) * (crit ? src.St.CritD : 1) * (1 - def / (def + 50 + 10 * src.Lvl));
-            // Ngũ hành: tương khắc theo hệ của quái, rồi trừ kháng hệ của người bị đánh
-            // Phá ngũ hành phòng ngự (Phá Ma Chú, Buff.NoElem): người bị đánh coi như không thuộc tính, không tương khắc, không kháng
-            if (!(dst.Buffs.Count > 0 && dst.Buffs.Exists(b => b.NoElem == true)))
-                d *= Attrs.ElemMul(e, dst.Def?.Elem ?? "vo") * (1 - Math.Min(Attrs.CAPS.EleRes, dst.St.Res[e]));
-            double gap = dst.Lvl - src.Lvl;
-            if (dst.Kind == "mob" && gap > 0) d *= Math.Max(0.35, 1 - gap * 0.045);
-            if (dst.Kind != "mob" && gap < 0) d *= Math.Min(1.8, 1 - gap * 0.05);
+            double dp = Math.Min(0.95, t == "noi" ? dst.St.MdefP : dst.St.PdefP);
+            d = Math.Floor((d - def * (1 - dp)) * (1 - dp) * (dst.Lvl > src.Lvl ? Jx2Combat.LVL_K : 1));
+            d = Math.Max(1, d);
             d *= 1 - Math.Min(0.7, dst.St.Dr + Mod(dst, ModK.Dr));
             // Lôi đài: đòn giữa người chơi và đấu thủ giảm theo Arena.PVP_DMG, áp như nhau cho cả hai chiều
             bool pvp = Duel != null && ((src == Player && dst.Id == Duel.MobId) || (dst == Player && src.Id == Duel.MobId));
@@ -589,7 +622,7 @@ namespace LacKiem.Sim
                 var nb = db.Clone();
                 nb.Id = sd.Id; nb.Name = sd.Name; nb.T = db.Dur; nb.Src = src.Id; nb.Color = sd.Color; nb.Chance = null;
                 nb.Stun = bossy ? false : db.Stun; nb.Root = bossy ? false : db.Root; nb.Slow = bossy ? (db.Slow ?? 0) * 0.4 : db.Slow; nb.AtkSlow = bossy && Tr(db.AtkSlow) ? db.AtkSlow.Value * 0.4 : db.AtkSlow;
-                nb.Dps = Tr(db.Dps) ? (db.Dps.Value + AttrBonus(src, sd.DpsK)) * Atk(src, DmgOf(sd)) * (Skills.IsNew(sd) ? 1 : 1 + 0.1 * (lv - 1)) * (1 + src.St.DotP) * (pvp ? Arena.PVP_DMG : 1) : (double?)null; nb.Tick = 0.5;
+                nb.Dps = Tr(db.Dps) ? (db.Dps.Value * Atk(src, DmgOf(sd)) + AttrBonus(src, sd.DpsK)) * (Skills.IsNew(sd) ? 1 : 1 + 0.1 * (lv - 1)) * (1 + src.St.DotP) * (pvp ? Arena.PVP_DMG : 1) : (double?)null; nb.Tick = 0.5;
                 AddBuff(dst, nb);
             }
             // Hiệu ứng kích hoạt (dòng đồ, chiêu khai báo Procs): người chơi đánh trúng quái, hoặc quái đánh trúng người chơi; không trong trận lôi đài

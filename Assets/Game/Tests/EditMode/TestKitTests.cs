@@ -12,26 +12,32 @@ namespace LacKiem.Tests
         [Test]
         public void LayDuMonCoTranh()
         {
-            var c = Chars.SimChar("Thử", BotConfig.DefaultBot());
-            var g = new Game(c, 5);
-            int hp0 = (int)c.Pots["hp"][0];
-            // Đồ thử dừng khi hành trang đầy: dược phẩm, món hàng đang có cũng chiếm ô (Chars.BagFull)
-            int room = Chars.BagCap(c) - Chars.StackCells(c);
-            int n = g.TestKit();
-            // Mỗi dòng mặc được (loại vũ khí hoặc ô có trong Items.SLOTS, dòng dùng chung tính một lần) một chiếc, tối đa bằng số ô còn trống
-            int rows = ItemLooks.BASE_LOOKS.Where(kv => !string.IsNullOrEmpty(kv.Value?.Art)).Select(kv => kv.Value).Distinct().Count();
-            Assert.AreEqual(7 * 16 - 6, rows, "số dòng mặc được có tranh");
-            int art = System.Math.Min(rows, room);
-            Assert.AreEqual(art, n, "số món nhận được");
-            Assert.AreEqual(art, c.Bag.Count, "số món trong túi");
-            foreach (var it in c.Bag)
+            // Đồ lớp nền cũ (BASE_LOOKS): chạy khi chưa nạp bảng mẫu JX2, nạp lại sau khi xong
+            Jx2Items.Unload();
+            try
             {
-                var look = Items.ItemLook(it);
-                Assert.IsNotNull(look, "món " + it.Name + " phải có dòng BASE_LOOKS");
-                Assert.IsFalse(string.IsNullOrEmpty(look.Art), "món " + it.Name + " phải có tranh");
-                Assert.AreEqual(look.Name, Items.ItemName(it));
+                var c = Chars.SimChar("Thử", BotConfig.DefaultBot());
+                var g = new Game(c, 5);
+                int hp0 = (int)c.Pots["hp"][0];
+                // Đồ thử dừng khi hành trang đầy: dược phẩm, món hàng đang có cũng chiếm ô (Chars.BagFull)
+                int room = Chars.BagCap(c) - Chars.StackCells(c);
+                int n = g.TestKit();
+                // Mỗi dòng mặc được (loại vũ khí hoặc ô có trong Items.SLOTS, dòng dùng chung tính một lần) một chiếc, tối đa bằng số ô còn trống
+                int rows = ItemLooks.BASE_LOOKS.Where(kv => !string.IsNullOrEmpty(kv.Value?.Art)).Select(kv => kv.Value).Distinct().Count();
+                Assert.AreEqual(7 * 16 - 6, rows, "số dòng mặc được có tranh");
+                int art = System.Math.Min(rows, room);
+                Assert.AreEqual(art, n, "số món nhận được");
+                Assert.AreEqual(art, c.Bag.Count, "số món trong túi");
+                foreach (var it in c.Bag)
+                {
+                    var look = Items.ItemLook(it);
+                    Assert.IsNotNull(look, "món " + it.Name + " phải có dòng BASE_LOOKS");
+                    Assert.IsFalse(string.IsNullOrEmpty(look.Art), "món " + it.Name + " phải có tranh");
+                    Assert.AreEqual(look.Name, Items.ItemName(it));
+                }
+                Assert.AreEqual(hp0 + 5, (int)c.Pots["hp"][0], "thuốc sinh lực phẩm 1 thêm 5 bình");
             }
-            Assert.AreEqual(hp0 + 5, (int)c.Pots["hp"][0], "thuốc sinh lực phẩm 1 thêm 5 bình");
+            finally { Jx2Items.LoadDefault(); }
         }
     }
 }

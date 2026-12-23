@@ -260,7 +260,20 @@ namespace LacKiem.Runtime.UI
 
             // 3, 4. Loại, chỉ số gốc
             box.Add(Line("Loại", jx != null ? $"{TypeName(it)} · cần cấp {Fmt.Num(jx.Lvl)}" : $"{TypeName(it)} · cấp {Fmt.Num(it.Lvl)}"));
-            foreach (var (k, n) in BASE)
+            // Chỉ số JX2 (docs/thiet-ke/chien-dau-jx2.md mục 4): vũ khí ngoại công, nội công min–max, giáp ngoại phòng, nội phòng; so với món
+            // đang mặc theo giữa khoảng. Đồ lớp nền cũ giữ công, phòng, sinh lực
+            if (Items.HasJx2Base(it))
+            {
+                var a = Items.Jx2Of(it); var b = hasCmp ? Items.Jx2Of(cmp) : default;
+                void R(string n, double lo, double hi, double clo, double chi)
+                {
+                    if (hi <= 0 && !(hasCmp && chi > 0)) return;
+                    box.Add(Line(n, hi > lo ? $"{Fmt.Num(lo)} – {Fmt.Num(hi)}" : Fmt.Num(hi), hasCmp ? (lo + hi) / 2 - (clo + chi) / 2 : (double?)null));
+                }
+                R("Ngoại công", a.PMin, a.PMax, b.PMin, b.PMax); R("Nội công", a.MMin, a.MMax, b.MMin, b.MMax);
+                R("Ngoại phòng", a.PDef, a.PDef, b.PDef, b.PDef); R("Nội phòng", a.MDef, a.MDef, b.MDef, b.MDef);
+            }
+            else foreach (var (k, n) in BASE)
             {
                 double v = BaseOf(it, k); if (v == 0 && !(hasCmp && BaseOf(cmp, k) != 0)) continue;
                 box.Add(Line(n, Fmt.Num(v), hasCmp ? v - BaseOf(cmp, k) : (double?)null));

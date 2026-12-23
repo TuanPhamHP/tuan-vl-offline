@@ -275,13 +275,14 @@ namespace LacKiem.Runtime
                     float fade = Mathf.Clamp01((float)(b.T ?? 0) / 0.5f);
                     Frame(S("vong_lua"), FxKit.Glow, foot, 1.8f * FxKit.G, A(VT_GOLD, (Lv == FxLevel.THAP ? 0.25f : 0.35f) * fade), GROUND + 4, true, Lv == FxLevel.THAP ? 0 : Mathf.Sin(now * 1.3f) * 8);
                 }
-                else if (b.Id == "vt_lahantran") tran = true;
+                else if (b.Id == "vt_lahantran" || b.Id == "jx40") tran = true;
             }
             // La Hán Trận: bật thì nở từ chân ra trong 0,4 giây; duy trì rất nhẹ, quay 1 vòng 40 giây, mỗi 4 giây một vệt sáng chạy hết chu
             // vi; tắt thì thu vào chân 0,3 giây
             if (tran != vtTran) { vtTran = tran; vtTranT = 0; }
             vtTranT += dt;
-            float R = (float)Skills.SKILL["vt_lahantran"].Radius, D = 2 * R * FxKit.G;
+            // La Hán Trận đã đổi sang chiêu JX2 jx40 (chiêu làm tay vt_* chỉ còn trong save cũ)
+            float R = (float)(Skills.SKILL["jx40"]?.Radius ?? Skills.SKILL["vt_lahantran"]?.Radius ?? 2), D = 2 * R * FxKit.G;
             float grow = tran ? Mathf.Clamp01(vtTranT / 0.4f) : 1 - Mathf.Clamp01(vtTranT / 0.3f);
             if (grow > 0.01f)
             {

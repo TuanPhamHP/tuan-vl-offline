@@ -19,7 +19,9 @@ MELEE = 160         # UseRange từ mức này trở xuống là đòn cận chi
 KX, KZ = J.KX, J.KZ   # hệ số sát thương: Coef = X% × KX + Z × KZ (jx2skill.py)
 CAST_MIN, CAST_MAX = 0.5, 1.8
 CD_MIN = 1.0        # chiêu tấn công không ghi hồi chiêu: 1 giây (hồi chiêu 0 trong lõi nghĩa là đòn thường, bị chia tốc đánh)
-BASIC_CAST, BASIC_COEF = 0.6, 0.95   # đòn thường: như đòn thường của các phái trong lõi
+# Đòn thường: lõi chia cho Skills.ATK_SPEED (0,4) lúc nạp bảng, nên 0,6 giây thành 1,5 giây (JX2 đo 27 khung mỗi đòn ở tốc đánh 71) và
+# hệ số 0,4 thành 1,0 (JX2: đòn thường 100% lực đánh, mọi cấp; nền chiến đấu JX2 23/12/2026)
+BASIC_CAST, BASIC_COEF = 0.6, 0.4
 
 # route -> (phái, tên nhánh, loại vũ khí của lõi, id đòn thường JX2 theo vũ khí)
 ROUTES = {
@@ -248,8 +250,11 @@ FX = {'strike': 'slash', 'nova': 'whirl', 'buff': 'guard', 'heal': 'light', 'pas
 ICON = {'strike': 'quyen', 'nova': 'taodia', 'bolt': 'thaicuc', 'blast': 'trienmong', 'buff': 'vonga', 'heal': 'phatquang', 'passive': 'kiemkinh',
         'dash': 'ngukiem', 'summon': 'phatquang'}
 ATTACK = ('strike', 'nova', 'bolt', 'blast', 'dash')
-COEF_LO, COEF_HI_MAX, COEF_LO_MAX = 1.2, 30, 24    # sàn hệ số cả lần tung; trần hệ số mỗi nhát ở cấp 1, cấp cao nhất
-TICK_LO = 0.3                                      # sàn hệ số mỗi nhịp vùng
+# Nền chiến đấu JX2 (23/12/2026): hệ số đúng X% của JX2, bỏ sàn và trần (trước: sàn cả lần tung 1,2, trần mỗi nhát 24 / 30, sàn nhịp vùng 0,3)
+COEF_LO, COEF_HI_MAX, COEF_LO_MAX = 0, 1e9, 1e9
+TICK_LO = 0
+# Hệ số chỉnh tay trong OVR viết theo thang cũ (X% × 1,5 + Z × 3/800): đổi sang thang JX2 bằng cách chia OLD_KX
+OLD_KX = 1.5
 DPS_ATTR_MAX = 1.5                                 # [quy đổi] trần phần độc cộng theo tiềm năng ở 300 điểm (lần công mỗi giây)
 ULT_CD = 60.0                                      # [quy đổi] hồi chiêu của chiêu sát khí (lõi chưa có thanh sát khí)
 
@@ -336,6 +341,14 @@ def ovr(sid, G, why, lo=False):
         if k == 'why': why.append(v + ' [chỉnh tay]')
         elif k == 'lo': continue
         elif v is None: G.pop(k, None)
+        elif k == 'coef' and not o.get('raw'):
+            # Hệ số chỉnh tay theo thang cũ: giữ tỉ lệ so với hệ số tự sinh cùng thang cũ (X% × 1,5 + Z × 3/800), áp lên số JX2 thô; trị số
+            # cộng thẳng nhân cùng tỉ lệ. Không có số tự sinh thì chia OLD_KX
+            a = G.get('auto_raw') or 0; z = G.get('flat') or 0; old = a * OLD_KX + z * J.KZ
+            r = v / old if old > 0 else 1 / OLD_KX
+            G[k] = round(a * r if a > 0 else (v / OLD_KX if old <= 0 else 0), 4)
+            if z: G['flat'] = round(z * r, 1)
+            if G.get('flat_npc'): G['flat_npc'] = round(G['flat_npc'] * r, 1)
         else: G[k] = v
     if o.get('kind') in ('nova', 'blast', 'buff') and 'beats' in G and 'ticks' in o: G.pop('beats', None)
     if o.get('kind') == 'buff':
@@ -389,7 +402,7 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
         rng = max(RANGE_MIN, min(RANGE_MAX, (s.get('UseRange') or 96) / UNIT))
         f += ['Max = 20', 'Elem = "%s"' % elem, 'Name = "Đánh thường"', 'Kind = "%s"' % kind, 'Tags = new[] { "single" }', 'Unlock = %d' % unlock,
               'Range = %s' % num(rng), 'Radius = %s' % num(round(max(1.0, rng - 0.4), 2) if kind == 'strike' else 0.5), 'Cd = 0', 'Mp = 0',
-              'Cast = %s' % num(BASIC_CAST), 'Coef = %s' % num(BASIC_COEF), 'Hi = new SkillLv { Coef = 1.6 }']
+              'Cast = %s' % num(BASIC_CAST), 'Coef = %s' % num(BASIC_COEF)]
         if sid == 'jxb%d' % BOW_ROUTE: f.append('Fly = %s' % num(bow({'kind': 'bolt', 'range': rng})['fly']))
         f += [
               'Fx = "%s"' % (FX['strike'] if kind == 'strike' else ('petal' if dmg == 'noi' else 'arrow')), 'Color = "%s"' % color, 'Icon = "%s"' % ICON[kind], 'Desc = "Đòn thường."']
@@ -419,8 +432,10 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
         NOTES[sid] = why
         return '            new SkillDef { ' + ', '.join(f) + ' },', hi['kind']
     G, w2 = J.to_game(hi); why += w2
+    G['auto_raw'] = G.get('coef') or 0; G['flat'] = hi.get('flat') or 0; G['flat_npc'] = hi.get('flat_npc') or 0
     G = ovr(s['id'], G, why)
     g1, _ = J.to_game(lo); g1m = g1
+    g1['auto_raw'] = g1.get('coef') or 0; g1['flat'] = lo.get('flat') or 0; g1['flat_npc'] = lo.get('flat_npc') or 0
     same = g1['kind'] == G['kind'] and bool(g1.get('beats')) == bool(G.get('beats')) and bool(g1.get('ticks')) == bool(G.get('ticks'))
     if not same:
         # cấp 1 khác cấu trúc cấp cao nhất: chép cấu trúc nhưng giữ hệ số mỗi nhát và hiệu ứng xấu của chính cấp 1
@@ -498,6 +513,12 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
     if ticks: f.append('Cast = %s' % num(G['cast']))
     else: both('Cast', g1.get('cast', G.get('cast', 1)), G.get('cast'))
     both('Coef', c1, c2)
+    # Trị số cộng thẳng mỗi nhát (Z của damage_life, damage_life_monster; chiêu chỉnh tay đã nhân tỉ lệ ở ovr)
+    if kind in ATTACK:
+        f1, f2 = g1.get('flat') or 0, G.get('flat') or 0
+        if f1 or f2: both('Flat', round(f1, 1), round(f2, 1))
+        n1, n2 = g1.get('flat_npc') or 0, G.get('flat_npc') or 0
+        if n1 or n2: both('FlatNpc', round(n1, 1), round(n2, 1))
     if G.get('impact') is not None and kind in ATTACK: f.append('Impact = %s' % num(G['impact']))
     if beats: f.append('Beats = new[] { %s }' % ', '.join(('new Beat(%s)' % num(a)) if k == 1 else ('new Beat(%s, %s)' % (num(a), num(k))) for a, k in beats))
     if ticks:

@@ -314,18 +314,19 @@ namespace LacKiem.Tests
         {
             // Tỏa Tâm Quyết (Linh Nữ): độc kẹp 1,5 lần công mỗi giây nhưng cộng thêm theo Thể Chất (JX2 "liên quan gân cốt", chủ dự án 22/12/2026)
             var sd = Skills.SKILL["jx1222"];
-            Assert.IsTrue(sd.DpsK != null && sd.DpsK.TryGet("thechat", out var k1) && k1 > 0, "độc theo Thể Chất");
+            double k1 = 0; Assert.IsTrue(sd.DpsK != null && sd.DpsK.TryGet("thechat", out k1) && k1 > 0, "độc theo Thể Chất");
+            k1 = Skills.At(sd, Skills.MaxLv(sd)).DpsK["thechat"];
             double Dot(double thechat)
             {
                 var g = Test("thuyyen", "jx30"); var t = Lone(g, 3);
                 g.C.Attr["thechat"] = thechat; g.Refresh();
                 Assert.AreEqual("ok", g.Cast("jx1222", t));
-                for (int i = 0; i < 60; i++) { g.Tick(DT); g.Events.Clear(); var b = t.Buffs.Find(x => x.Id == "jx1222"); if (b != null) return (b.Dps ?? 0) / g.Player.St.Patk; }
+                for (int i = 0; i < 60; i++) { g.Tick(DT); g.Events.Clear(); var b = t.Buffs.Find(x => x.Id == "jx1222"); if (b != null) return b.Dps ?? 0; }
                 Assert.Fail("không trúng độc"); return 0;
             }
+            // Nền chiến đấu JX2: phần theo thuộc tính cộng thẳng điểm độc mỗi giây (DpsK mỗi điểm), 300 điểm Thể Chất cộng đúng 300 × DpsK
             double lo = Dot(0), hi = Dot(300);
-            Assert.AreEqual(Skills.At(sd, Skills.MaxLv(sd)).Debuff.Dps ?? 0, lo, 0.01, "không có Thể Chất thì đúng mức kẹp");
-            Assert.Greater(hi, lo + 1, "300 điểm Thể Chất phải cộng thêm rõ rệt vào độc");
+            Assert.AreEqual(300 * k1, hi - lo, 1, "300 điểm Thể Chất phải cộng thêm 300 × DpsK vào độc mỗi giây");
         }
 
         [Test]
