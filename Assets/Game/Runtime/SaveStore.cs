@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using LacKiem.Save;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 using CharT = LacKiem.Sim.Char;
 
@@ -8,11 +10,40 @@ namespace LacKiem.Runtime
 {
     /// <summary>
     /// Đọc, ghi file save ở Application.persistentDataPath. Chuỗi JSON do lõi lo (SaveFile.Parse, SaveFile.Serialize, cùng hình dạng
-    /// với save bản web); ở đây chỉ có file.
+    /// với save bản web); ở đây chỉ có file. Mỗi nhân vật một ô (save0 tới save{SLOTS − 1}, chủ dự án 23/12/2026: nhiều nhân vật cùng
+    /// một tài khoản đồng bộ); chọn ô ở màn chọn nhân vật (CharSelect).
     /// </summary>
     public static class SaveStore
     {
+        /// <summary>Số ô nhân vật trong game (server đồng bộ nhận tới 10)</summary>
+        public const int SLOTS = 5;
+
         public static string PathOf(int slot) => Path.Combine(Application.persistentDataPath, $"save{slot}.json");
+
+        /// <summary>Tóm tắt một ô cho màn chọn nhân vật: tên, cấp, phái, giờ lưu (ms); null nếu ô trống hoặc đọc không được</summary>
+        public struct Brief { public string Name, Sect; public double Lvl, Seen, Fmt; }
+
+        public static Brief? Peek(int slot)
+        {
+            var raw = ReadRaw(slot); if (raw == null) return null;
+            try
+            {
+                using (var r = new JsonTextReader(new StringReader(raw)) { DateParseHandling = DateParseHandling.None })
+                {
+                    if (!(JToken.ReadFrom(r) is JObject j)) return null;
+                    return new Brief { Name = j.Value<string>("name"), Sect = j.Value<string>("sect"), Lvl = j.Value<double?>("lvl") ?? 1, Seen = j.Value<double?>("seen") ?? 0, Fmt = j.Value<double?>("v") ?? 0 };
+                }
+            }
+            catch (Exception) { return null; }
+        }
+
+        /// <summary>Xóa ô lưu: file cũ không mất hẳn mà đổi tên thành save{n}.json.cu (ghi đè bản .cu trước đó)</summary>
+        public static bool Delete(int slot)
+        {
+            var p = PathOf(slot);
+            try { if (File.Exists(p)) { File.Copy(p, p + ".cu", true); File.Delete(p); } return true; }
+            catch (Exception e) { Debug.LogWarning($"[LacKiem] Không xóa được save {p}: {e.Message}"); return false; }
+        }
 
         /// <summary>Nạp nhân vật ở ô lưu; không có file hoặc dữ liệu hỏng thì trả null (coi ô lưu là trống)</summary>
         public static CharT Load(int slot, double nowMs)
@@ -37,8 +68,17 @@ namespace LacKiem.Runtime
             catch (Exception e) { Debug.LogWarning($"[LacKiem] Không đọc được save {p}: {e.Message}"); return null; }
         }
 
-        /// <summary>Ghi chuỗi JSON kéo từ server vào ô lưu (cùng cách ghi an toàn của Save)</summary>
-        public static bool WriteRaw(int slot, string json) => Write(PathOf(slot), json);
+        /// <summary>
+        /// Ghi chuỗi JSON kéo từ server vào ô lưu (cùng cách ghi an toàn của Save). Bản đang có trong máy chép sang
+        /// save{n}.json.truoc-dong-bo trước, để lỡ chọn "Lấy bản trên server" vẫn còn một bản dự phòng
+        /// </summary>
+        public static bool WriteRaw(int slot, string json)
+        {
+            var p = PathOf(slot);
+            try { if (File.Exists(p)) File.Copy(p, p + ".truoc-dong-bo", true); }
+            catch (Exception e) { Debug.LogWarning($"[LacKiem] Không chép được bản dự phòng của {p}: {e.Message}"); return false; }
+            return Write(p, json);
+        }
 
         /// <summary>Ghi file tạm rồi đổi tên, để tắt máy giữa chừng không hỏng save</summary>
         public static bool Save(int slot, CharT c) => Write(PathOf(slot), SaveFile.Serialize(c));

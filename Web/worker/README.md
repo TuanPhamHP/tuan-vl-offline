@@ -11,11 +11,15 @@ cả `_headers` của bản dựng Unity, phục vụ thẳng như trước.
 ## Tài khoản
 
 ```bash
-node Web/worker/scripts/tai-khoan.mjs tao <tên>          # hỏi mật khẩu hai lần, nhập ẩn
-node Web/worker/scripts/tai-khoan.mjs mat-khau <tên>     # đặt lại mật khẩu, đăng xuất mọi máy
-node Web/worker/scripts/tai-khoan.mjs xoa <tên> --chac   # xóa tài khoản cùng mọi bản lưu, lịch sử
-node Web/worker/scripts/tai-khoan.mjs ds                 # tài khoản, số phiên, ô lưu
+node Tools/tai-khoan.mjs                    # menu chọn việc: tạo, đặt lại mật khẩu, xóa, danh sách
+node Tools/tai-khoan.mjs tao <tên>          # hỏi mật khẩu hai lần, mỗi ký tự hiện một dấu *
+node Tools/tai-khoan.mjs mat-khau <tên>     # đặt lại mật khẩu, đăng xuất mọi máy
+node Tools/tai-khoan.mjs xoa <tên> --chac   # xóa tài khoản cùng mọi bản lưu, lịch sử
+node Tools/tai-khoan.mjs ds                 # tài khoản, số phiên, ô lưu
 ```
+
+`Tools/tai-khoan.mjs` là lối tắt tới `scripts/tai-khoan.mjs`. Mật khẩu đọc từng phím ở chế độ raw: readline ẩn chữ thì xóa luôn dòng hỏi,
+người dùng tưởng lệnh treo.
 
 Tên gồm chữ thường không dấu, số, `. _ -`, dài 2 đến 32 ký tự; mật khẩu ít nhất 6 ký tự. Chỉ bản băm được gửi lên D1. Thêm `--local`
 để làm với database của `wrangler dev`.
@@ -51,6 +55,7 @@ Mọi đường trừ `/api/login` cần `Authorization: Bearer <token>`. Lỗi 
 | `GET /api/saves` | | `{ saves: [{ slot, rev, fmt, savedAt, device, name, lvl, sect, branch, money }] }` |
 | `GET /api/saves/<ô 0–9>` | | `{ slot, rev, fmt, savedAt, device, data }`, `data` là save JSON; ô trống: 404 `trong` |
 | `PUT /api/saves/<ô>?base=<rev>[&force=1]` | save JSON | `{ rev, savedAt }`; rev trên server khác `base` (ô trống là 0): 409 `xung_dot` kèm `current` (meta bản trên server); save có `v` nhỏ hơn bản đang lưu: 409 `dinh_dang_cu` kèm `fmt`; save hỏng: 400 `save_hong`; quá lớn: 413 `save_qua_lon` |
+| `DELETE /api/saves/<ô>?base=<rev>` | | xóa ô (bản đang lưu vào lịch sử trước): `{ ok }`; rev lệch: 409 `xung_dot` kèm `current` |
 
 Phiên hết hạn sau 90 ngày không dùng. `savedAt` là mili giây Unix.
 

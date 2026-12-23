@@ -11,7 +11,7 @@ using static LacKiem.Runtime.UI.Ui;
 namespace LacKiem.Runtime.UI
 {
     /// <summary>
-    /// Cài đặt: Auto (các trường của BotCfg, p_auto của bản web), Hiển thị (nấc zoom, phím tắt), Dữ liệu (lưu, tạo nhân vật mới),
+    /// Cài đặt: Auto (các trường của BotCfg, p_auto của bản web), Hiển thị (nấc zoom, phím tắt), Dữ liệu (lưu, đổi nhân vật),
     /// Đồng bộ (đăng nhập tài khoản đồng bộ save giữa các máy, App.Sync).
     /// Cấu hình auto ghi thẳng vào g.C.Bot: đó là dữ liệu của chính bot (ngoại lệ ở quy tắc 2 của claude.unity.md); bot đọc lại mỗi nhịp.
     /// </summary>
@@ -24,20 +24,18 @@ namespace LacKiem.Runtime.UI
         public override bool RenderOnRev => false;
 
         static readonly string[] TABS = { "Auto", "Hiển thị", "Dữ liệu", "Đồng bộ" };
-        int tab; bool armNew;
+        int tab;
         /// <summary>Ô đăng nhập của tab Đồng bộ: giữ chữ đã gõ qua các lần dựng lại bảng; mật khẩu xóa sau mỗi lần thử</summary>
         string syncName = "", syncPw = "", syncDev, syncMsg; bool syncWait;
         Button botBtn; Label botState; bool botOn;
         readonly List<(Label l, Func<string> f)> stats = new List<(Label, Func<string>)>();
         float statT;
 
-        public override void OnOpen(Game g) { armNew = false; }
-        public override void OnClose() { armNew = false; }
 
         public override void Render(Game g)
         {
             botBtn = null; botState = null; stats.Clear();
-            Body.Add(UiB.Tabs(TABS, tab, i => { tab = i; armNew = false; Host.Refresh(); }));
+            Body.Add(UiB.Tabs(TABS, tab, i => { tab = i; Host.Refresh(); }));
             var s = Scroll(); Body.Add(s);
             if (tab == 0) AutoTab(g, s); else if (tab == 1) ViewTab(s); else if (tab == 2) DataTab(g, s); else SyncTab(s);
         }
@@ -230,22 +228,10 @@ namespace LacKiem.Runtime.UI
             s.Add(UiB.Note("Game tự lưu mỗi 30 giây và khi thoát. Đang thử võ công thì không lưu."));
             var r = Row(); r.Add(UiB.On(Btn("Lưu ngay", () => { App.Save(); App.Hud.Toast("Đã lưu."); }, "#5a3a18"), g.Testing == null)); s.Add(r);
 
-            s.Add(Head("Tạo nhân vật mới"));
-            if (!armNew)
-            {
-                s.Add(UiB.Note("Bỏ nhân vật hiện tại và bắt đầu lại từ Tân Thủ cấp 1."));
-                var r2 = Row(); r2.Add(Btn("Tạo nhân vật mới", () => { armNew = true; Host.Refresh(); }, "#4a2a1a")); s.Add(r2);
-            }
-            else
-            {
-                var warn = UiB.Card(); Border(warn, UiB.Bad, 0.7f);
-                warn.Add(Lbl($"Xóa {c.Name} (cấp {Fmt.Num(c.Lvl)}, {Skills.SECTS[c.Sect].Name}) và tạo nhân vật mới?", 15, UiB.Bad, true)); UseBold(warn[warn.childCount - 1]);
-                warn.Add(UiB.Note("File lưu cũ được giữ lại một bản dự phòng (đuôi .cu, ghi đè bản dự phòng trước đó), nhưng trong game không có nút khôi phục."));
-                var r3 = Row();
-                r3.Add(Btn("Xóa và tạo mới", () => { armNew = false; Host.Close(); App.NewCharacter(); }, "#7a2418"));
-                r3.Add(Btn("Thôi", () => { armNew = false; Host.Refresh(); }, "#24201a"));
-                warn.Add(r3); s.Add(warn);
-            }
+            // Nhiều nhân vật (chủ dự án 23/12/2026): tạo, xóa nhân vật làm ở màn chọn nhân vật (CharSelect); ở đây chỉ quay về màn đó
+            s.Add(Head("Nhân vật khác"));
+            s.Add(UiB.Note($"Lưu {c.Name} rồi về màn chọn nhân vật để vào nhân vật khác, tạo nhân vật mới ở ô trống hay xóa nhân vật (tối đa {SaveStore.SLOTS} nhân vật). Đã đăng nhập đồng bộ thì đẩy lên server trước."));
+            var r2 = Row(); var sw = Btn("Đổi nhân vật", () => { Host.Close(); App.SwitchCharacter(); }, "#4a2a1a"); UiIcons.Dress(sw, "doi"); r2.Add(UiB.On(sw, g.Testing == null)); s.Add(r2);
         }
 
         /* ---------- Đồng bộ ---------- */

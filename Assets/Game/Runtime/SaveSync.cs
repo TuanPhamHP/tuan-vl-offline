@@ -34,8 +34,6 @@ namespace LacKiem.Runtime
         string token, account, device;
         /// <summary>Ô đang chơi: rev đã đồng bộ, băm của chuỗi save lúc đồng bộ, giờ server ghi (ms)</summary>
         long rev; string hash; double at;
-        /// <summary>Người chơi vừa bấm Tạo nhân vật mới: thiếu file save là cố ý, không kéo bản trên server về đè (xóa khi đẩy được)</summary>
-        bool fresh;
         bool busy, blocked, forceNext;
         float nextPush;
         JObject conflict;
@@ -65,6 +63,42 @@ namespace LacKiem.Runtime
             if (on) Load();
         }
 
+        /// <summary>Đổi ô đang đồng bộ (màn chọn nhân vật chọn xong ô, trước khi App nạp save): đọc rev, băm đã đồng bộ của ô đó</summary>
+        public void UseSlot(int s)
+        {
+            slot = s; rev = 0; hash = null; at = 0; forceNext = false; conflict = null; err = null; blocked = false;
+            if (On) Load();
+        }
+
+        /// <summary>Danh sách ô trên server cho màn chọn nhân vật (meta, không kèm save); done(null) khi chưa đăng nhập hay lỗi mạng</summary>
+        public IEnumerator FetchList(Action<JArray> done)
+        {
+            if (!Active) { done(null); yield break; }
+            long code = 0; string resp = null;
+            yield return Call("GET", "/api/saves", null, START_TIMEOUT, (c, r) => { code = c; resp = r; });
+            if (code == 401) { Drop("Phiên đăng nhập đồng bộ đã hết. Đăng nhập lại."); done(null); yield break; }
+            if (code != 200) err = "Chưa kết nối được server đồng bộ.";
+            done(code == 200 ? Parse(resp)?["saves"] as JArray : null);
+        }
+
+        /// <summary>Xóa ô s trên server (bản đang lưu vào lịch sử trước) khi người chơi xóa nhân vật; done(null) khi xong, done(lời báo) khi lỗi</summary>
+        public IEnumerator DeleteSlot(int s, long baseRev, Action<string> done)
+        {
+            if (!Active) { Forget(s); done(null); yield break; }
+            long code = 0; string resp = null;
+            yield return Call("DELETE", $"/api/saves/{s}?base={baseRev}", null, REQ_TIMEOUT, (c, r) => { code = c; resp = r; });
+            if (code == 200) { Forget(s); done(null); }
+            else done(code == 409 ? "Máy khác vừa lưu nhân vật này, mở lại màn chọn rồi thử lại." : code == 0 ? "Chưa kết nối được server." : $"Server báo lỗi {code}.");
+        }
+
+        /// <summary>Đẩy ngay nếu save đã đổi và chờ xong (tối đa REQ_TIMEOUT giây), trước khi đổi nhân vật dựng lại App</summary>
+        public IEnumerator Flush()
+        {
+            if (!Active || blocked || conflict != null) yield break;
+            while (busy) yield return null;
+            yield return Push();
+        }
+
         /// <summary>Dòng trạng thái cho Cài đặt</summary>
         public string Status
         {
@@ -78,9 +112,6 @@ namespace LacKiem.Runtime
                 return at > 0 ? $"Đã đồng bộ lúc {Clock(at)}" : "Chưa đồng bộ lần nào";
             }
         }
-
-        /// <summary>Gọi trước khi App xóa save để tạo nhân vật mới (App.NewCharacter)</summary>
-        public void MarkFresh() { if (!On) return; fresh = true; Store(); }
 
         /// <summary>Đẩy ngay ở khung kế tiếp (mất focus, bấm Đồng bộ ngay); save chưa đổi so với bản đã đồng bộ thì không gửi gì</summary>
         public void PushNow() { nextPush = 0; if (!blocked) err = null; }
@@ -147,7 +178,7 @@ namespace LacKiem.Runtime
             var j = Parse(resp);
             if (code == 200 && j != null)
             {
-                rev = j.Value<long>("rev"); at = j.Value<double>("savedAt"); hash = h; forceNext = false; fresh = false; err = null; Store();
+                rev = j.Value<long>("rev"); at = j.Value<double>("savedAt"); hash = h; forceNext = false; err = null; Store();
                 nextPush = Time.unscaledTime + PUSH_EVERY;
             }
             else if (code == 409 && j?.Value<string>("error") == "dinh_dang_cu")
@@ -191,7 +222,7 @@ namespace LacKiem.Runtime
             }
             string data = resp.Substring(k + 8, resp.Length - k - 9).Trim();
             if (!SaveStore.WriteRaw(slot, data)) { err = "Không ghi được save kéo về vào máy."; done(false); yield break; }
-            rev = meta.Value<long>("rev"); at = meta.Value<double>("savedAt"); hash = Hash(data); forceNext = false; fresh = false; err = null; Store();
+            rev = meta.Value<long>("rev"); at = meta.Value<double>("savedAt"); hash = Hash(data); forceNext = false; err = null; Store();
             done(true);
         }
 
@@ -208,8 +239,9 @@ namespace LacKiem.Runtime
             if (code != 200) err = "Chưa kết nối được server đồng bộ, đang chơi bằng bản trong máy.";
             string local = SaveStore.ReadRaw(slot);
             if (remote == null) { done(); yield break; }
-            // Máy mất file save (xóa dữ liệu trang) mà vẫn còn đăng nhập: kéo về, không để màn tạo nhân vật đẩy Tân Thủ đè lên server
-            if (local == null) { if (!fresh) yield return Pull(_ => { }); done(); yield break; }
+            // Ô chỉ có trên server (máy mới, hay máy mất file save do xóa dữ liệu trang): kéo về, không để màn tạo nhân vật đẩy Tân Thủ đè lên.
+            // Xóa nhân vật ở màn chọn thì xóa cả bản trên server, nên ô đó không bị kéo về lại
+            if (local == null) { yield return Pull(_ => { }); done(); yield break; }
             if (remote.Value<long>("rev") == rev) { done(); yield break; }
             if (Hash(local) == hash) { yield return Pull(_ => { }); done(); yield break; }
             bool? keepLocal = null;
@@ -229,9 +261,10 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>Đăng nhập từ Cài đặt; done(null) khi xong, done(lời báo) khi lỗi. Xong thì so ô lưu: server có bản thì hỏi giữ bản nào</summary>
-        public void StartLogin(string name, string pw, string dev, Action<string> done) => StartCoroutine(Login(name, pw, dev, done));
+        public void StartLogin(string name, string pw, string dev, Action<string> done, bool check = true) => StartCoroutine(Login(name, pw, dev, done, check));
 
-        IEnumerator Login(string name, string pw, string dev, Action<string> done)
+        /// <summary>check false (đăng nhập ở màn chọn nhân vật, chưa vào ô nào): chỉ lấy phiên, không so ô lưu, không hỏi</summary>
+        IEnumerator Login(string name, string pw, string dev, Action<string> done, bool check)
         {
             // busy suốt cả đăng nhập lẫn bước so ô lưu: vòng tự đẩy không được chen vào đẩy bản máy này lên trước khi biết server có gì
             busy = true;
@@ -253,6 +286,7 @@ namespace LacKiem.Runtime
             token = j.Value<string>("token"); account = acc; device = j.Value<string>("device");
             blocked = false; err = null; conflict = null; Store();
             done(null);
+            if (!check) { busy = false; yield break; }
             yield return Call("GET", "/api/saves", null, REQ_TIMEOUT, (c, r) => { code = c; resp = r; });
             var remote = code == 200 ? FindSlot(Parse(resp)) : null;
             if (remote != null && remote.Value<long>("rev") != rev)
@@ -307,9 +341,21 @@ namespace LacKiem.Runtime
                 var j = Parse(File.ReadAllText(StatePath)); if (j == null) return;
                 token = j.Value<string>("token"); account = j.Value<string>("account"); device = j.Value<string>("device");
                 var s = j["slots"]?[slot.ToString()] as JObject;
-                if (s != null) { rev = s.Value<long>("rev"); hash = s.Value<string>("hash"); at = s.Value<double>("at"); fresh = s.Value<bool?>("fresh") ?? false; }
+                if (s != null) { rev = s.Value<long>("rev"); hash = s.Value<string>("hash"); at = s.Value<double>("at"); }
             }
             catch (Exception e) { Debug.LogWarning($"[LacKiem] Không đọc được {StatePath}: {e.Message}"); }
+        }
+
+        /// <summary>Bỏ trạng thái đồng bộ của ô s (đã xóa nhân vật): lần sau ô đó như chưa từng đồng bộ</summary>
+        void Forget(int s)
+        {
+            if (s == slot) { rev = 0; hash = null; at = 0; forceNext = false; }
+            try
+            {
+                var j = File.Exists(StatePath) ? Parse(File.ReadAllText(StatePath)) : null;
+                if (j?["slots"] is JObject slots && slots.Remove(s.ToString())) File.WriteAllText(StatePath, j.ToString(Formatting.None));
+            }
+            catch (Exception e) { Debug.LogWarning($"[LacKiem] Không ghi được {StatePath}: {e.Message}"); }
         }
 
         void Store()
@@ -319,7 +365,7 @@ namespace LacKiem.Runtime
                 var j = File.Exists(StatePath) ? Parse(File.ReadAllText(StatePath)) ?? new JObject() : new JObject();
                 j["token"] = token; j["account"] = account; j["device"] = device;
                 if (!(j["slots"] is JObject slots)) j["slots"] = slots = new JObject();
-                slots[slot.ToString()] = new JObject { ["rev"] = rev, ["hash"] = hash, ["at"] = at, ["fresh"] = fresh };
+                slots[slot.ToString()] = new JObject { ["rev"] = rev, ["hash"] = hash, ["at"] = at };
                 File.WriteAllText(StatePath, j.ToString(Formatting.None));
             }
             catch (Exception e) { Debug.LogWarning($"[LacKiem] Không ghi được {StatePath}: {e.Message}"); }

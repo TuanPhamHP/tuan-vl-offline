@@ -73,13 +73,44 @@ namespace LacKiem.Runtime
             Begin();
         }
 
-        /// <summary>Đã đăng nhập đồng bộ thì so với bản trên server trước (có thể kéo về hoặc hỏi giữ bản nào), rồi mới nạp save</summary>
+        /// <summary>Lần dựng App kế tiếp mở màn chọn nhân vật dù chỉ có một nhân vật (Đổi nhân vật trong Cài đặt)</summary>
+        static bool pickNext;
+
+        /// <summary>
+        /// Chọn ô nhân vật (chủ dự án 23/12/2026: nhiều nhân vật cùng một tài khoản): đếm ô có nhân vật trong máy và trên server (đã đăng
+        /// nhập đồng bộ); đúng một ô thì vào thẳng như trước, không ô nào hoặc từ hai ô thì mở màn chọn (CharSelect). Soi tự động vào thẳng
+        /// ô DevShot đặt.
+        /// </summary>
         void Begin()
         {
+            if (GetComponent<DevShot>() != null) { BeginSlot(); return; }
+            StartCoroutine(ChooseSlot());
+        }
+
+        System.Collections.IEnumerator ChooseSlot()
+        {
+            Newtonsoft.Json.Linq.JArray remote = null;
+            if (Sync.Active) yield return Sync.FetchList(r => remote = r);
+            int only = -1, n = 0;
+            for (int i = 0; i < SaveStore.SLOTS; i++)
+            {
+                bool has = SaveStore.Peek(i) != null;
+                if (!has && remote != null) foreach (var t in remote) if (t is Newtonsoft.Json.Linq.JObject o && o.Value<int>("slot") == i) has = true;
+                if (has) { n++; only = i; }
+            }
+            bool pick = pickNext; pickNext = false;
+            if (n == 1 && !pick) { Slot = only; BeginSlot(); yield break; }
+            UI.CharSelect.Show(this, remote, s => { Slot = s; BeginSlot(); });
+        }
+
+        /// <summary>Đã đăng nhập đồng bộ thì so ô đã chọn với bản trên server trước (có thể kéo về hoặc hỏi giữ bản nào), rồi mới nạp save</summary>
+        void BeginSlot()
+        {
+            Sync.UseSlot(Slot);
             if (Sync.Active) StartCoroutine(Sync.BeforeLoad(BeginLocal)); else BeginLocal();
         }
 
-        /// <summary>Nạp save ô 0; không có thì mở màn tạo nhân vật (soi tự động bằng DevShot thì tạo ngay Tân Thủ mặc định)</summary>
+        /// <summary>Nạp save của ô đã chọn; không có thì mở màn tạo nhân vật (soi tự động bằng DevShot thì tạo ngay Tân Thủ mặc định)</summary>
         void BeginLocal()
         {
             var c = SaveStore.Load(Slot, NowMs());
@@ -120,16 +151,20 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>
-        /// Bỏ nhân vật hiện tại và tạo Tân Thủ mới như khi không có save. File save cũ không xóa hẳn mà đổi tên thành
-        /// save{n}.json.cu (ghi đè bản .cu trước đó), rồi dựng lại App từ đầu (WorldView, Hud là con của App nên đi theo).
+        /// Đổi nhân vật (Cài đặt, tab Dữ liệu): lưu, đẩy lên server nếu đã đăng nhập đồng bộ (chờ xong), rồi dựng lại App mở màn chọn
+        /// nhân vật. Tạo nhân vật mới và xóa nhân vật làm ở màn chọn.
         /// </summary>
-        public void NewCharacter()
+        public void SwitchCharacter()
         {
-            if (G != null && G.Testing != null) { Hud.Toast("Đang thử võ công. Thoát thử rồi mới tạo nhân vật mới."); return; }
-            var p = SaveStore.PathOf(Slot);
-            try { if (System.IO.File.Exists(p)) { System.IO.File.Copy(p, p + ".cu", true); System.IO.File.Delete(p); } }
-            catch (Exception e) { Debug.LogWarning($"[LacKiem] Không xóa được save {p}: {e.Message}"); Hud.Toast("Không xóa được file lưu cũ."); return; }
-            Sync.MarkFresh();
+            if (G != null && G.Testing != null) { Hud.Toast("Đang thử võ công. Thoát thử rồi mới đổi nhân vật."); return; }
+            StartCoroutine(SwitchRoutine());
+        }
+
+        System.Collections.IEnumerator SwitchRoutine()
+        {
+            Save();
+            if (Sync.Active) { Hud.Toast("Đang đồng bộ trước khi đổi nhân vật…"); yield return Sync.Flush(); }
+            pickNext = true;
             Reload();
         }
 

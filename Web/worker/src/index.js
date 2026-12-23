@@ -53,6 +53,7 @@ async function route(req, env, url) {
     if (slot > SLOT_MAX) return json({ error: "o_luu_sai" }, 400);
     if (m === "GET") return getSave(env, s, slot);
     if (m === "PUT") return putSave(req, env, s, slot, url);
+    if (m === "DELETE") return deleteSave(env, s, slot, url);
   }
   return json({ error: "khong_co" }, 404);
 }
@@ -156,6 +157,26 @@ const copyToHist = (DB, acc, slot, rev) => DB.prepare(
 const prune = (DB, acc, slot) => DB.prepare(
   "DELETE FROM save_history WHERE account_id = ? AND slot = ? AND id NOT IN (SELECT id FROM save_history WHERE account_id = ? AND slot = ? ORDER BY saved_at DESC, id DESC LIMIT ?)",
 ).bind(acc, slot, acc, slot, HIST_KEEP);
+
+/**
+ * DELETE /api/saves/<ô>?base=<rev đã đọc>: xóa ô lưu (người chơi xóa nhân vật ở màn chọn nhân vật). Bản đang lưu chép vào lịch sử
+ * trước, nên vẫn khôi phục được. Lệch rev: 409 { error: "xung_dot", current }; ô trống: { ok: true }.
+ */
+async function deleteSave(env, s, slot, url) {
+  const bs = url.searchParams.get("base");
+  if (bs === null || !/^\d{1,15}$/.test(bs)) return json({ error: "thieu_base" }, 400);
+  const DB = env.DB, base = Number(bs);
+  const cur = await DB.prepare("SELECT slot, rev, fmt, saved_at, device, name, lvl, sect, branch, money FROM saves WHERE account_id = ? AND slot = ?").bind(s.id, slot).first();
+  if (!cur) return json({ ok: true });
+  if (cur.rev !== base) return json({ error: "xung_dot", current: meta(cur) }, 409);
+  const res = await DB.batch([
+    copyToHist(DB, s.id, slot, base),
+    DB.prepare("DELETE FROM saves WHERE account_id = ? AND slot = ? AND rev = ?").bind(s.id, slot, base),
+    prune(DB, s.id, slot),
+  ]);
+  if (!res[1].meta.changes) return json({ error: "xung_dot", current: null }, 409);
+  return json({ ok: true });
+}
 
 /**
  * PUT /api/saves/<ô>?base=<rev đã đọc>[&force=1], thân là save JSON. Ghi được khi server còn đúng rev = base (ô trống là 0) và save
