@@ -305,9 +305,11 @@ Nếu chơi thử thấy chậm, chỉnh `seconds_per_day` trước, rồi mới
 - Lệnh bậc thu hoạch: đệ tử chờ cây đạt bậc đã đặt rồi mới thu; trong lúc chờ cây từ bậc Lâu Năm vẫn có thể bị trộm một lần.
 - Hái thuốc mang về bậc Thường; chuyến bị thương không có gì, đệ tử nghỉ 5 ngày.
 - Trúc Cơ Đan chỉ mua đan phương (1.500); nhiệm vụ trao đan phương làm sau.
-- Mua hạt, đan phương, nâng lò, bán dược liệu và đan làm trong bảng Thế Lực; chiêu mộ ở NPC trong thành.
+- Mua hạt, đan phương, nâng lò, bán dược liệu và đan làm trong khu sơn môn Thế Lực; chiêu mộ ở NPC trong thành.
 - Thưởng đan: người chơi chọn đan trong kho tặng một đệ tử, mỗi người một viên mỗi 5 ngày; trung thành tối đa 100.
 - Uy vọng chiêu mộ +5 giữ như tài liệu.
+
+Giao diện là khu sơn môn nhìn isometric, không phải bảng nhiều thẻ (chủ dự án gửi ảnh mẫu game quản lý tông môn ngày 24/12/2026: nhà cửa, lò đan, ruộng ô, tường rào, đệ tử đi lại, thú nuôi; kho và đệ tử cũng phải thành cảnh). Nút Thế Lực mở sân sơn môn: Chính điện, Đan phòng, Kho, Đệ tử viện và cổng sơn môn đặt quanh sân, ruộng Linh Điền ở giữa, mỗi hàng 4 ô. Chạm ô ruộng thì tờ thao tác dưới đáy hiện nút gieo, chữa, thu hoạch và lệnh cho đệ tử; chạm đệ tử thì giao việc, thưởng đan; chạm một tòa thì vào cảnh bên trong. Đan phòng là lò đan cháy khi đang luyện, có đệ tử phụ luyện đứng cạnh. Kho bày đồ trên kệ và bao hạt ở quầy. Đệ tử viện cho đệ tử đứng ở sân và có bảng chiêu mộ. Chính điện có biển, các dòng tổng quan, nút lên cấp và nhật ký. Ở sân, đệ tử trồng trọt đi giữa các ô mình chăm, phụ luyện đứng trước đan phòng, canh gác đứng ở cổng, hái thuốc ra cổng rồi về theo tiến độ chuyến, nghỉ hay bị thương thì quanh đệ tử viện; hai con chó chỉ để cảnh sinh động. Tranh là tranh tạm kiểu thủy mặc vẽ bằng code, thay sau được.
 
 Agent tự quyết khi code (24/12/2026, chủ dự án bảo không hỏi; chỗ nào không hợp thì sửa ở đây rồi báo agent):
 
@@ -318,12 +320,12 @@ Agent tự quyết khi code (24/12/2026, chủ dự án bảo không hỏi; ch�
 - Thưởng đan không nhân hệ số phẩm: trung thành cộng theo loại đan; giao diện lấy viên phẩm thấp nhất đang có của loại đó.
 - Chỉ Hồi Khí Đan lấy ra túi được (đan khác chưa có công dụng với nhân vật). Đan đã ra túi không cất lại kho. Hồi chiêu 6 giây, dùng chung với bình nội lực; nút thuốc nhanh và auto chỉ dùng đan khi đã hết bình.
 - Chiêu mộ ở NPC Người giới thiệu bang phái của Tuyền Châu, Biện Kinh, Thành Đô (`TheLuc.RECRUITERS`; NPC JX2 này chưa có vai trò). Phải đứng cạnh NPC mới bấm Chiêu mộ được; bảng Đệ tử vẫn xem được ứng viên ở mọi nơi.
-- Nhật ký 30 ngày ghi trong bảng Thế Lực; nhật ký chung của game chỉ báo mở Thế Lực, mẻ đan xong, đệ tử bỏ đi, lên cấp Thế Lực.
+- Nhật ký 30 ngày hiện ở Chính điện; nhật ký chung của game chỉ báo mở Thế Lực, mẻ đan xong, đệ tử bỏ đi, lên cấp Thế Lực.
 - Hạt không bán lại được. Nhổ cây, hủy mẻ, cho đệ tử rời đi phải bấm hai lần.
 - Hạt giống của bộ sinh số lấy theo tên nhân vật và giờ mở Thế Lực; chuỗi ngẫu nhiên lưu trong save nên nạp lại không đổi kết quả.
 
 Đo ngày 24/12/2026 (40 nhân vật, có sâu bệnh và chữa ngay, chưa có đệ tử nên không có lương): trồng 4 ô Thanh Linh Thảo, luyện Hồi Khí Đan văn hỏa rồi bán thì trung bình 647 linh thạch sau 30 ngày (khởi đầu 100); bán Thanh Linh Thảo thô thì 357. Khớp mục 8 (khoảng 590) và đúng hướng "luyện rồi bán lời hơn bán thô". Lên cấp 2 thì 500 linh thạch đủ sau khoảng 30 ngày, nhưng 50 uy vọng chậm hơn: ước tính mỗi ngày luyện được khoảng 0,8 uy vọng (mẻ thành +1, Thượng phẩm thêm +3) cộng 10 từ hai lần chiêu mộ, nên khoảng 45 ngày, tức 45 phút chơi (chưa đo).
 
-Chỗ trong code: `Core/Data/TheLuc.cs` (số liệu), `Core/Sim/TheLucState.cs` (khối save `theLuc`), `Core/Sim/Game.TheLuc.cs` (logic, lệnh `Tl*`), `Runtime/UI/Panels/TheLucPanel.cs` (bảng 5 thẻ, nút Thế Lực ở hàng icon trên cùng), `Runtime/UI/TheLucArt.cs` và `Tools/TheLuc/gen_art.py` (tranh tạm trong `Resources/Ui/TheLuc`), test `TheLucTests`. Chụp: `-lk-tour jx100 -lk-theluc -lk-panel theluc:dien,theluc:dan,theluc:detu,theluc:kho,theluc:the_luc`.
+Chỗ trong code: `Core/Data/TheLuc.cs` (số liệu), `Core/Sim/TheLucState.cs` (khối save `theLuc`), `Core/Sim/Game.TheLuc.cs` (logic, lệnh `Tl*`), `Runtime/UI/TheLucView.cs` (khu sơn môn, lớp phủ toàn màn hình mở từ nút Thế Lực ở hàng icon trên cùng, `Hud.SonMon`), `Runtime/UI/TheLucArt.cs`, `Tools/TheLuc/gen_art.py` (cây, dược liệu, đan, lò) và `Tools/TheLuc/gen_son_mon.py` (sân, các tòa, cảnh trong, đệ tử, chó; lưới isometric khớp `TheLucView`), tranh trong `Resources/Ui/TheLuc`, test `TheLucTests`. Chụp: `-lk-tour jx100 -lk-theluc -lk-panel sm:son_mon:plot,sm:dan!,sm:kho:kho,sm:detu:detu,sm:dien` (`!` hủy mẻ đang luyện trước, `+` lên cấp 2 trước).
 
-Chưa làm: bế quan (đã bỏ), Thế Lực cấp 3 đến 5 và lò cấp 3 (khóa trong cấu hình), nhiệm vụ trao đan phương Trúc Cơ Đan, đệ tử chiến đấu, tu vi và đột phá (giao diện nối `TlAddCultivation`, `TlBreakthroughBonus` để trống), nuôi con vật ở Linh Điền (chủ dự án nhắc khi duyệt giao diện, tài liệu chưa có luật).
+Chưa làm: bế quan (đã bỏ), Thế Lực cấp 3 đến 5 và lò cấp 3 (khóa trong cấu hình), nhiệm vụ trao đan phương Trúc Cơ Đan, đệ tử chiến đấu, tu vi và đột phá (giao diện nối `TlAddCultivation`, `TlBreakthroughBonus` để trống), nuôi con vật ở Linh Điền (chủ dự án nhắc khi duyệt giao diện, tài liệu chưa có luật; chó ở sân sơn môn chỉ để trang trí).

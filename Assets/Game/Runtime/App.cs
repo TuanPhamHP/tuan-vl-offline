@@ -520,7 +520,7 @@ namespace LacKiem.Runtime
                     if (ms != null) { var mpos = ms.position.ReadValue(); if (!Hud.OverUi(mpos)) at = View.ScreenToSim(mpos); }
                     LeapAt(at);
                 }
-                if (kb.escapeKey.wasPressedThisFrame) { if (Hud.PickerOpen) Hud.ClosePicker(); else if (Hud.Panels != null && Hud.Panels.IsOpen) Hud.Panels.Close(); else Hud.CloseNpc(); }
+                if (kb.escapeKey.wasPressedThisFrame) { if (Hud.PickerOpen) Hud.ClosePicker(); else if (Hud.Panels != null && Hud.Panels.IsOpen) Hud.Panels.Close(); else if (Hud.SonMon != null && Hud.SonMon.IsOpen) Hud.SonMon.Hide(); else Hud.CloseNpc(); }
                 if (kb.tabKey.wasPressedThisFrame) Cycle();
             }
             // Joystick ảo (màn cảm ứng) đi như WASD: sx sang phải, sy xuống dưới màn hình

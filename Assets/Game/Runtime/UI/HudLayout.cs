@@ -321,7 +321,7 @@ namespace LacKiem.Runtime
                 it.Name.style.unityTextOutlineColor = C("#2a1608"); it.Name.style.unityTextOutlineWidth = 0.22f;
                 it.Btn.Add(it.Name);
                 var k = Panels?.KeyOf(id); if (k != null) it.Key = KeyChip(k, it.Btn, null, -2, 0);
-                var pid = id; it.Btn.AddManipulator(new Clickable(() => Panels?.Toggle(pid)));
+                var pid = id; it.Btn.AddManipulator(new Clickable(() => { if (pid == "theluc") SonMon?.Toggle(); else Panels?.Toggle(pid); }));
                 if (side) colBox.Insert(colBox.IndexOf(colFold), it.Btn); else iconGrid.Add(it.Btn);
                 menuItems.Add(it);
             }

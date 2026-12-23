@@ -20,6 +20,8 @@ namespace LacKiem.Runtime
         App app;
         /// <summary>Thanh menu và các bảng (túi đồ, nhân vật…); đăng ký bảng ở PanelRegistry.</summary>
         public PanelHost Panels { get; private set; }
+        /// <summary>Khu sơn môn Thế Lực (nút Thế Lực ở hàng icon trên, NPC chiêu mộ)</summary>
+        public TheLucView SonMon { get; private set; }
         /// <summary>Gốc cây giao diện của HUD (màn phủ kín như màn mở túi gắn vào đây)</summary>
         public VisualElement Root => root;
         /// <summary>Trong trận lôi đài: ẩn bảng nhiệm vụ, nhật ký và hàng icon menu (loi-dai.md mục 7); hết trận hiện lại</summary>
@@ -219,6 +221,8 @@ namespace LacKiem.Runtime
         public void Bind(App a)
         {
             app = a; sect = null; branch = null; branchKey = null; LogReset(); lastTrack = null;
+            // Khu sơn môn Thế Lực: lớp phủ toàn màn hình nằm dưới các bảng (thêm trước PanelHost)
+            SonMon?.Hide(); SonMon = new TheLucView(a, hud);
             Panels = new PanelHost(a, hud); PanelRegistry.Register(Panels);
             // Thanh menu chữ của PanelHost nhường chỗ cho hàng icon tròn ở góc trên phải (phím tắt giữ nguyên)
             Panels.ShowMenu(false); BuildMenu();
@@ -334,6 +338,7 @@ namespace LacKiem.Runtime
         {
             FitRoot();
             Panels?.Frame(g, Typing);
+            SonMon?.Frame(g, dt);
             if (bannerT > 0 && (bannerT -= dt) <= 0) bannerBox.style.display = DisplayStyle.None;
             if (toastT > 0 && (toastT -= dt) <= 0) toast.style.display = DisplayStyle.None;
             Overlay(g, dt, al);
@@ -613,7 +618,7 @@ namespace LacKiem.Runtime
                 if (TheLuc.IsRecruiter(npcId))
                 {
                     if (g.TL == null) Say(g.TlWhy());
-                    else body.Add(Btn($"Chiêu mộ đệ tử ({Fmt.Num(g.TL.Candidates.Count)} ứng viên)", () => { CloseNpc(); LacKiem.Runtime.UI.TheLucPanel.Tab = "detu"; Panels?.Open("theluc"); }, "#2d3a22"));
+                    else body.Add(Btn($"Chiêu mộ đệ tử ({Fmt.Num(g.TL.Candidates.Count)} ứng viên)", () => { CloseNpc(); SonMon?.Show("detu", true); }, "#2d3a22"));
                 }
                 // Việc của mọi dòng (chính tuyến, cốt truyện, thế giới) mà NPC này giao: trả trước, rồi việc đang dở, rồi việc mới
                 var given = g.Given(npcId);

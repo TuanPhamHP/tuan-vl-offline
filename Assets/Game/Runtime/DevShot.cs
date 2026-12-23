@@ -29,7 +29,7 @@ namespace LacKiem.Runtime
         string hudChat;
         /// <summary>-lk-gh8 cùng -lk-tour: dựng sẵn cảnh giang hồ vòng 8 trước khi chụp (Gh8Seed)</summary>
         bool hudGh8;
-        /// <summary>-lk-theluc cùng -lk-tour: dựng sẵn cảnh Thế Lực (TheLucSeed) để chụp bảng theluc:dien, theluc:dan, …</summary>
+        /// <summary>-lk-theluc cùng -lk-tour: dựng sẵn cảnh Thế Lực (TheLucSeed) để chụp khu sơn môn sm:son_mon, sm:dan, …</summary>
         bool hudTheLuc;
         /// <summary>-lk-goods id,id cùng -lk-tour: mỗi món hàng một cái vào túi trước khi chụp</summary>
         string hudGoods;
@@ -494,9 +494,25 @@ namespace LacKiem.Runtime
                         g.Offer = new LacKiem.Sim.Game.TradeOffer { Bot = ob.Def.Id, ItemId = g.C.Bag[0].Id, Price = LacKiem.Sim.Game.MarketPrice(g.C.Bag[0]), Until = 1e12 };
                         g.Offer.Until = 1e12 - g.OfferLeft() + GiangHo.OFFER_S;
                     }
-                    // Bảng Thế Lực theo thẻ: "theluc:dan" mở thẻ Luyện Đan
-                    // "theluc:dan!" hủy mẻ đang luyện trước để chụp phần chọn đan phương, bậc chủ dược, hỏa hầu; "theluc:dien+" lên cấp 2 (8 ô) trước
-                    string pid = pn; if (pn != null && pn.StartsWith("theluc:")) { var tb = pn.Substring(7); if (tb.EndsWith("!")) { tb = tb.TrimEnd('!'); g.TlBrewCancel(); } if (tb.EndsWith("+") && g.TL != null) { tb = tb.TrimEnd('+'); g.TL.Uy += 60; g.TL.Lt += 600; g.TlLevelUp(); } LacKiem.Runtime.UI.TheLucPanel.Tab = tb; pid = "theluc"; }
+                    // "sm:<cảnh>[:plot|:detu|:kho]": khu sơn môn Thế Lực (son_mon, dan, kho, detu, dien), có thể chọn sẵn ô 1, đệ tử đầu, món đầu trong kho
+                    // Cuối có "!" thì hủy mẻ đang luyện trước (chụp phần chọn đan phương, hỏa hầu), "+" thì lên cấp 2 (8 ô) trước
+                    string pid = pn, sm = pid != null && pid.StartsWith("sm:") ? pid.Substring(3) : null;
+                    if (sm != null)
+                    {
+                        string smn = sm.TrimEnd('!', '+');
+                        if (sm.Contains("!")) g.TlBrewCancel();
+                        if (sm.Contains("+") && g.TL != null) { g.TL.Uy += 60; g.TL.Lt += 600; g.TlLevelUp(); }
+                        var smp = smn.Split(':'); var tl = g.TL; app.Hud.SonMon.Show(smp[0]);
+                        if (tl != null && smp.Length > 1)
+                        {
+                            if (smp[1] == "plot" && tl.Plots.Count > 0) app.Hud.SonMon.Select(plot: tl.Plots[0].Id);
+                            else if (smp[1] == "detu" && tl.Disciples.Count > 0) app.Hud.SonMon.Select(disc: tl.Disciples[0].Id);
+                            else if (smp[1] == "kho") { var ks = tl.Store.Keys(); ks.RemoveAll(k => k.StartsWith("hat_")); ks.Sort(string.CompareOrdinal); if (ks.Count > 0) app.Hud.SonMon.Select(key: ks[0]); }
+                        }
+                        yield return new WaitForSecondsRealtime(2.5f);
+                        var smw = Read(rw); var smu = Read(ru); app.Hud.SonMon.Hide();
+                        Compose(smw, smu, stem + "_" + id + tag + "_sm-" + sm.Replace(':', '-').Replace("!", "-huy").Replace("+", "-len") + ".png"); continue;
+                    }
                     // "npc:<id>": đứng cạnh NPC đó rồi mở hộp thoại (soát nút của NPC)
                     string npc = pid != null && pid.StartsWith("npc:") ? pid.Substring(4) : null;
                     if (npc != null)
@@ -546,7 +562,19 @@ namespace LacKiem.Runtime
             t.Store[TheLuc.PillKey("hoi_khi_dan", 1)] = 4; t.Store[TheLuc.PillKey("tu_linh_dan", 2)] = 1;
             g.TlBrewStart("hoi_khi_dan", 0, "van");
             g.TlTakeOut(TheLuc.PillKey("hoi_khi_dan", 1), 2);
-            LacKiem.Runtime.UI.TheLucPanel.Select(t.Plots[0].Id);
+        }
+
+        /// <summary>Ghép ảnh thế giới w với ảnh HUD u (nền trong suốt) rồi ghi ra file</summary>
+        static void Compose(Texture2D w, Texture2D u, string file)
+        {
+            var pw = w.GetPixels32(); var pu = u.GetPixels32();
+            for (int i = 0; i < pw.Length; i++)
+            {
+                float k = 1 - pu[i].a / 255f;
+                pw[i] = new Color32((byte)Mathf.Min(255, pu[i].r + pw[i].r * k), (byte)Mathf.Min(255, pu[i].g + pw[i].g * k), (byte)Mathf.Min(255, pu[i].b + pw[i].b * k), 255);
+            }
+            w.SetPixels32(pw); w.Apply(); System.IO.File.WriteAllBytes(file, w.EncodeToPNG());
+            Debug.Log("[LK tour] đã chụp " + file); Destroy(w); Destroy(u);
         }
 
         static void Gh8Seed(LacKiem.Sim.Game g)
