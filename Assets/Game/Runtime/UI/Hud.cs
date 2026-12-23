@@ -467,12 +467,28 @@ namespace LacKiem.Runtime
                 else dt = $"Hạ Gia đinh: {Fmt.Num(Math.Min(dun.GiaDinh, TangKiem.ST1_KILLS))}/{Fmt.Num(TangKiem.ST1_KILLS)} · còn {left}";
                 rows.Add(($"{TangKiem.TierName(dun.Lvl)} · {TangKiem.STAGE_NAME[dun.Stage]}", dt, dun.Done, null));
             }
-            var nx = g.NextMain();
-            if (nx == null && World.QuestsOff) rows.Add(("Giang hồ", "Truy nã nhận ở Bộ đầu, việc sư môn ở Sứ giả môn phái", true, null));
+            var nx = g.NextMain(); var ids = g.ActiveQuests();
+            if (nx == null && World.QuestsOff)
+            {
+                // Thế giới JX2 không có chính tuyến cũ: việc nhận được hợp cấp (chuỗi Tân thủ của Dã Tẩu…) hiện thành dòng bấm được, bấm là tới
+                // người giao; không còn việc gì thì một dòng chỉ chỗ nhận truy nã, việc sư môn
+                int offer = 0;
+                foreach (var q in g.Available())
+                {
+                    if (offer >= 2 || c.Lvl - q.Lvl > 10) continue; offer++; var id = q.Id;
+                    rows.Add(("Việc mới · " + q.Name, $"Gặp {Quests.NpcName(q.Giver)}{TownOf(g, q.Giver)} để nhận", false, () => app.GoQuest(id)));
+                }
+                // Việc kế của chuỗi còn chờ cấp: ghi cấp cần, để người chơi biết phải luyện thêm chứ không phải hết việc
+                if (offer == 0 && ids.Count == 0)
+                    foreach (var q in Quests.QUESTS)
+                        if (c.Lvl < q.Lvl && !g.IsDone(q.Id) && (string.IsNullOrEmpty(q.After) || g.IsDone(q.After)) && q.Line != "main" && World.QuestOpen(q))
+                        { offer++; var id = q.Id; rows.Add(("Việc mới · " + q.Name, $"Cần cấp {Fmt.Num(q.Lvl)}: bấm Space cho auto luyện ở bãi quái gần thành", false, () => app.GoQuest(id))); break; }
+                if (offer == 0 && ids.Count == 0) rows.Add(("Giang hồ", "Truy nã nhận ở Bộ đầu, việc sư môn ở Sứ giả môn phái", true, null));
+            }
             else if (nx == null) rows.Add(("Sen tàn", "Đã xong cốt truyện chính", true, null));
             else if (!c.Quests.Has(nx.Id)) { var id = nx.Id; rows.Add((nx.Name, c.Lvl >= nx.Lvl ? $"Gặp {Quests.NpcName(nx.Giver)}{TownOf(g, nx.Giver)} để nhận" : $"Cần cấp {Fmt.Num(nx.Lvl)}", false, () => app.GoQuest(id))); }
             // Đang làm: chính tuyến trước, rồi cốt truyện, thế giới (Game.ActiveQuests). Bảng theo dõi chỉ hiện TRACK_MAX việc đầu.
-            var ids = g.ActiveQuests(); int more = 0;
+            int more = 0;
             foreach (var id in ids)
             {
                 if (rows.Count >= TRACK_MAX) { more++; continue; }
@@ -685,7 +701,7 @@ namespace LacKiem.Runtime
         /// </summary>
         void SectTaskBox(Game g, VisualElement body, Action<string> say)
         {
-            if (!g.SectTaskOpen) { say("Việc sư môn chỉ giao cho đệ tử đã nhập môn. Thiếu hiệp bái sư ở Sứ giả Tịch Phong tại Lạc Hà Trấn trước đã."); return; }
+            if (!g.SectTaskOpen) { say("Việc sư môn chỉ giao cho đệ tử đã nhập môn. Thiếu hiệp tới cấp 10 thì bái sư ở sứ giả môn phái trước đã."); return; }
             var s = g.Sumon; var t = g.SectTaskNow; double left = g.SectTaskLeft;
             if (t == null)
             {

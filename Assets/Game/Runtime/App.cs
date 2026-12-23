@@ -146,7 +146,13 @@ namespace LacKiem.Runtime
             acc = 0; Running = true; lastFrameMs = now;
             if (c.BotOn) B.Start();
             if (away > Economy.OFFLINE_MIN) StartCoroutine(CatchUp(Math.Min(away, Economy.OFFLINE_MAX)));
-            if (fresh) { Save(); Hud.Line("Chào mừng tới Lạc Hà Trấn. Bấm Trưởng trấn Lâm Bá để nhận việc. Ra bãi quái thì bấm Space cho auto tự đánh và nhặt đồ.", "quest"); }
+            if (fresh)
+            {
+                // Thế giới JX2: Dã Tẩu giao luôn việc Tân thủ đầu tiên (Game.StartNewbie), bấm dòng nhiệm vụ trên bảng theo dõi là tự tìm đường
+                bool tt = G.StartNewbie(); Save();
+                Hud.Line(tt ? $"Chào mừng tới {World.MAP[c.Map]?.Name}. {Quests.NpcName(QuestsJx2.GIVER)} đã giao việc Tân thủ đầu tiên: bấm dòng nhiệm vụ bên trái là tự tìm đường. Ra bãi quái thì bấm Space cho auto tự đánh và nhặt đồ."
+                    : "Chào mừng tới Lạc Hà Trấn. Bấm Trưởng trấn Lâm Bá để nhận việc. Ra bãi quái thì bấm Space cho auto tự đánh và nhặt đồ.", "quest");
+            }
         }
 
         public void Save()

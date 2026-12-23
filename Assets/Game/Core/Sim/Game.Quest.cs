@@ -35,8 +35,8 @@ namespace LacKiem.Sim
         /// </summary>
         public bool CanAccept(string id)
         {
-            if (World.QuestsOff) return false;
-            var q = id != null ? Quests.QUEST[id] : null; var c = C; if (q == null || c.Quests[id] != null || IsDone(id) || c.Lvl < q.Lvl) return false;
+            // Người giao, NPC, map của việc phải vào được ở thế giới đang chạy (World.QuestOpen): thế giới JX2 tắt việc của thế giới cũ
+            var q = id != null ? Quests.QUEST[id] : null; var c = C; if (q == null || !World.QuestOpen(q) || c.Quests[id] != null || IsDone(id) || c.Lvl < q.Lvl) return false;
             if (!string.IsNullOrEmpty(q.After) && !IsDone(q.After)) return false;
             return q.Line != "main" || NextMain() == q;
         }
@@ -92,8 +92,21 @@ namespace LacKiem.Sim
         public bool AcceptQuest(string id)
         {
             var q = Quests.QUEST[id]; if (!CanAccept(id) || !NearNpc(q.Giver)) return false;
-            C.Quests[id] = new QState { Step = 0, N = 0 }; Log("Nhận nhiệm vụ \"" + q.Name + "\".", "quest"); SkipDone(id);
-            SyncQuest(); Emit(new QuestEvent()); Rev++; return true;
+            Take(q); return true;
+        }
+        /// <summary>
+        /// Nhân vật mới ở thế giới JX2 nhận luôn việc Tân thủ đầu tiên của Dã Tẩu (QuestsJx2.FIRST), không phải đi tìm người giao: JX2 tặng
+        /// Giang Hồ Chỉ Nam ngay lúc vào game. App gọi khi vừa tạo nhân vật; false khi việc đó không nhận được (thế giới cũ, đã nhận, đã xong)
+        /// </summary>
+        public bool StartNewbie()
+        {
+            var q = Quests.QUEST[QuestsJx2.FIRST]; if (q == null || !CanAccept(q.Id)) return false;
+            Take(q); return true;
+        }
+        void Take(QuestDef q)
+        {
+            C.Quests[q.Id] = new QState { Step = 0, N = 0 }; Log("Nhận nhiệm vụ \"" + q.Name + "\".", "quest"); SkipDone(q.Id);
+            SyncQuest(); Emit(new QuestEvent()); Rev++;
         }
         public bool TurnIn(string id)
         {

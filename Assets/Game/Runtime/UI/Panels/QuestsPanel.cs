@@ -39,6 +39,9 @@ namespace LacKiem.Runtime.UI
             double s = Sig(g); if (s != sig) { sig = s; Host.Refresh(); }
         }
 
+        /// <summary>Tên người giao truy nã ở thành gần nhất (Bộ đầu ở thành JX2, Bổ đầu Hàn Thiết ở thế giới cũ)</summary>
+        static string BountyNpc(Game g) => World.NpcOfRole(World.TownWith(g.Map.Def.Id, "bounty"), "bounty")?.Name ?? "Bộ đầu";
+
         public override void Render(Game g)
         {
             var c = g.C; var keep = scroll?.scrollOffset ?? Vector2.zero;
@@ -49,7 +52,7 @@ namespace LacKiem.Runtime.UI
             var nx = g.NextMain();
             scroll.Add(Head("Chính tuyến"));
             foreach (var id in ids) if (Quests.QUEST[id].Line == "main") scroll.Add(QCard(g, id));
-            if (nx == null && World.QuestsOff) scroll.Add(UiB.Note("Nhiệm vụ chính tuyến đang được viết lại theo thế giới mới. Truy nã, việc sư môn và boss vẫn nhận ở các thành."));
+            if (nx == null && World.QuestsOff) scroll.Add(UiB.Note($"Chính tuyến đang được viết lại theo thế giới mới. Người mới làm chuỗi {QuestsJx2.ARC} của {Quests.NpcName(QuestsJx2.GIVER)} ở mục Cốt truyện; truy nã, việc sư môn và boss nhận ở các thành."));
             else if (nx == null) scroll.Add(UiB.Note("Cốt truyện chương 1 đã khép lại. Truy nã và boss vẫn lặp lại không giới hạn."));
             else if (c.Quests[nx.Id] == null) scroll.Add(QCard(g, nx.Id));
 
@@ -101,12 +104,12 @@ namespace LacKiem.Runtime.UI
                 bool ok = b.N >= b.Need;
                 var card = UiB.Card();
                 card.Add(Lbl($"Truy nã {World.MOBS[b.Mob].Name}", 15, "#f6ead0", true));
-                card.Add(Lbl(ok ? "Đủ số, về gặp Bổ đầu Hàn Thiết nhận thưởng." : $"Hạ {Fmt.Num(b.Need)} {World.MOBS[b.Mob].Name} ở {World.MAP[b.Map]?.Name}: {Fmt.Num(b.N)}/{Fmt.Num(b.Need)}", 13, ok ? UiB.Good : "#e6dccb"));
+                card.Add(Lbl(ok ? $"Đủ số, về gặp {BountyNpc(g)} nhận thưởng." : $"Hạ {Fmt.Num(b.Need)} {World.MOBS[b.Mob].Name} ở {World.MAP[b.Map]?.Name}: {Fmt.Num(b.N)}/{Fmt.Num(b.Need)}", 13, ok ? UiB.Good : "#e6dccb"));
                 if (!ok) card.Add(Meter((float)(b.N / Math.Max(1, b.Need)), "#d9a441", 220, 6));
                 card.Add(UiB.Note($"Đã xong {Fmt.Num(b.Done)} lần.", 12));
                 scroll.Add(card);
             }
-            else scroll.Add(UiB.Note(c.Lvl >= 5 ? $"Nhận truy nã ở chỗ Bổ đầu Hàn Thiết, làm lại không giới hạn. Đã xong {Fmt.Num(b.Done)} lần." : "Truy nã mở ở cấp 5."));
+            else scroll.Add(UiB.Note(c.Lvl >= 5 ? $"Nhận truy nã ở chỗ {BountyNpc(g)}, làm lại không giới hạn. Đã xong {Fmt.Num(b.Done)} lần." : "Truy nã mở ở cấp 5."));
 
             // Đã xong, gập được
             var row = Row(); row.style.marginTop = 8;

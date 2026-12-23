@@ -253,7 +253,8 @@ namespace LacKiem.Tests
             c.Lvl = 125; double rev = g.Rev;
             foreach (var q in Quests.QUESTS)
             {
-                if (q.Line == "main") continue;
+                // Việc của thế giới JX2 (QuestsJx2) đóng ở chế độ thế giới cũ của test này
+                if (q.Line == "main" || !World.QuestOpen(q)) continue;
                 // Chưa trả nhiệm vụ đứng trước thì không nhận được, trả rồi thì nhận được, không phụ thuộc chính tuyến
                 c.Qdone = new List<string>();
                 Assert.AreEqual(q.After == null, g.CanAccept(q.Id), q.Id + ": sai khi chưa trả " + q.After);
@@ -271,7 +272,7 @@ namespace LacKiem.Tests
         [Test]
         public void NhanVaTraOThanhCuaNguoiGiao()
         {
-            var q = Quests.QUESTS.Find(x => Quests.IsSide(x) && x.After == null && World.Npc(x.Giver) != null && World.Npc(x.Giver).Map != "lacha");
+            var q = Quests.QUESTS.Find(x => Quests.IsSide(x) && x.After == null && World.QuestOpen(x) && World.Npc(x.Giver) != null && World.Npc(x.Giver).Map != "lacha");
             if (q == null) { Assert.Pass("Chưa có nhiệm vụ cốt truyện, thế giới ở thành mới."); return; }
             var g = NewGame(Math.Max(q.Lvl, 10)); var gv = World.Npc(q.Giver);
             Assert.IsFalse(g.AcceptQuest(q.Id), "nhận được việc khi đang ở Lạc Hà Trấn, người giao ở " + gv.Map);

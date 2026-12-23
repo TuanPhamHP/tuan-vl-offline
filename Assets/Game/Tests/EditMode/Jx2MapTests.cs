@@ -95,6 +95,41 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void TanThuTuyenChau()
+        {
+            // Chuỗi Tân thủ (QuestsJx2): mọi NPC đứng ở Tuyền Châu, bãi quái nằm đúng map của bước, việc nối nhau bằng After
+            string prev = null;
+            foreach (var q in QuestsJx2.QUESTS)
+            {
+                Assert.That(World.QuestOpen(q), q.Id + ": làm được ở thế giới JX2");
+                Assert.That(q.Giver, Is.EqualTo(QuestsJx2.GIVER)); Assert.That(q.After, Is.EqualTo(prev), q.Id + ": nối sau việc trước"); prev = q.Id;
+                foreach (var s in q.Steps)
+                {
+                    if (s.Kind == "talk") Assert.That(World.Npc(s.Npc)?.Map, Is.EqualTo(Jx2Maps.START), q.Id + ": " + s.Npc + " ở Tuyền Châu");
+                    if (s.Kind == "kill") Assert.That(World.MAP[s.Map].Camps.Exists(cp => cp.Mob == s.Mob), q.Id + ": có bãi " + s.Mob + " ở " + s.Map);
+                }
+            }
+            World.JX2_ONLY = false; Assert.That(World.QuestOpen(Quests.QUEST[QuestsJx2.FIRST]), Is.False, "thế giới cũ không nhận việc JX2"); World.JX2_ONLY = true;
+
+            // Nhân vật mới nhận luôn việc đầu, bấm tới nơi là tới chủ tiệm đầu tiên ở Tuyền Châu
+            var c = Chars.NewChar("Thử", new NewLook { Species = "cao" }, LacKiem.Bot.BotConfig.DefaultBot(), Economy.SIM_EPOCH);
+            var g = new Game(c, 3);
+            Assert.That(g.StartNewbie()); Assert.That(g.StartNewbie(), Is.False, "chỉ nhận một lần");
+            var w = g.QuestWhere(QuestsJx2.FIRST);
+            Assert.That(w.Map, Is.EqualTo(Jx2Maps.START)); Assert.That(w.Npc, Is.EqualTo(Quests.QUEST[QuestsJx2.FIRST].Steps[0].Npc));
+            // Chào đủ sáu chủ tiệm là xong, về Dã Tẩu trả việc thì Dã Tẩu có việc thứ hai
+            foreach (var s in Quests.QUEST[QuestsJx2.FIRST].Steps)
+            {
+                var n = World.Npc(s.Npc); g.Player.X = n.X; g.Player.Y = n.Y + 1;
+                Assert.That(g.Talk(s.Npc), Is.Not.Empty, s.Npc + " có lời");
+            }
+            Assert.That(g.QuestReady(QuestsJx2.FIRST));
+            var gv = World.Npc(QuestsJx2.GIVER); g.Player.X = gv.X; g.Player.Y = gv.Y + 1;
+            Assert.That(g.TurnIn(QuestsJx2.FIRST)); Assert.That(c.Money, Is.GreaterThan(0));
+            Assert.That(g.Offers(QuestsJx2.GIVER).Select(q => q.Id).ToArray(), Is.EqualTo(new[] { "tt2" }));
+        }
+
+        [Test]
         public void XuatPhatVaSaveCu()
         {
             var c = Chars.NewChar("Thử", new NewLook { Species = "cao" }, LacKiem.Bot.BotConfig.DefaultBot(), Economy.SIM_EPOCH);
@@ -107,7 +142,7 @@ namespace LacKiem.Tests
             // Thần hành chỉ tới map JX2; nhiệm vụ của thế giới cũ không nhận được
             Assert.That(g.CanTravel("hacphong"), Is.False); Assert.That(g.CanTravel("lacha"), Is.False);
             Assert.That(g.CanTravel("jx105"), Is.True);
-            Assert.That(g.Available().Count, Is.EqualTo(0), "không còn nhiệm vụ nào nhận được");
+            Assert.That(g.Available().Select(q => q.Id).ToArray(), Is.EqualTo(new[] { QuestsJx2.FIRST }), "chỉ nhận được việc Tân thủ đầu tiên của Dã Tẩu, việc của thế giới cũ thì không");
             // Save cũ đứng ở map thế giới cũ: về thành JX2 hợp cấp, ở điểm vào của thành
             foreach (var (map, lvl) in new[] { ("hacphong", 15.0), ("lacha", 3.0), ("huyetlien", 55.0), ("bienkinh", 30.0) })
             {

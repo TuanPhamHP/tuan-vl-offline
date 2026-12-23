@@ -200,6 +200,8 @@ namespace LacKiem.Data
         {
             // Cấp phần thưởng (nhip-do.md): hồi có boss hoặc bái sư 90% kinh nghiệm một cấp, hồi khác 70%; tiền, tinh thiết và 10 bình
             // thuốc sinh lực hợp cấp tăng theo cấp hồi; linh thạch khóa tăng theo thứ tự hồi (stoneQuest); đồ thưởng theo `itemQ`.
+            // Chuỗi Tân thủ của thế giới JX2 trước, để nằm đầu sổ nhiệm vụ (Quests.ARCS theo thứ tự khai)
+            QUESTS.AddRange(QuestsJx2.QUESTS);
             QUESTS.AddRange(QuestsV2.QUESTS);
             Points.SplitQuestFame(QUESTS);
             foreach (var q in QUESTS)
@@ -274,7 +276,7 @@ namespace LacKiem.Data
                 case "interact": return s.Need == 1 ? "Điều tra " + Str(s.Obj) + where : "Điều tra " + Js.Num(s.Need) + " " + Str(s.Obj) + where;
                 case "defend": return "Canh " + Str(s.Obj) + " qua " + Js.Num(s.Need) + " đợt " + mob;
                 case "elite": return "Hạ " + Str(s.Obj) + where;
-                case "sect": return "Bái sư ở Sứ giả Tịch Phong";
+                case "sect": return World.JX2_ONLY ? "Bái sư ở Sứ giả môn phái, từ cấp " + Js.Num(Skills.SECT_JOIN_LVL) : "Bái sư ở Sứ giả Tịch Phong";
             }
             return null;
         }

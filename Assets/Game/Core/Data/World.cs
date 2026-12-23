@@ -232,10 +232,22 @@ namespace LacKiem.Data
         /// </summary>
         public static bool JX2_ONLY = true;
         /// <summary>
-        /// Tắt nhiệm vụ chính tuyến, cốt truyện, thế giới của thế giới cũ (đích là map, NPC đã đóng): không nhận được, auto không theo.
-        /// Truy nã, việc sư môn, luyện công vẫn chạy trên map JX2.
+        /// Tắt chính tuyến chương 1 của thế giới cũ (Game.NextMain) và danh vọng đòi khi học chiêu. Nhiệm vụ khác nhận được hay không theo
+        /// QuestOpen: thế giới JX2 chỉ còn việc có người giao, NPC và map ở thế giới JX2 (chuỗi Tân thủ của QuestsJx2).
         /// </summary>
         public static bool QuestsOff => JX2_ONLY;
+        /// <summary>
+        /// Nhiệm vụ làm được ở thế giới đang chạy: người giao, NPC của bước gặp người và map của các bước đều vào được (Open). Nhờ vậy thế giới
+        /// JX2 tắt mọi nhiệm vụ của thế giới cũ mà vẫn chạy QuestsJx2, còn chế độ thế giới cũ (test) thì ngược lại. Chỉ chặn map, NPC có thật
+        /// mà đang đóng; dữ liệu sai (NPC, map không có) vẫn để auto tự phát hiện và bỏ qua như trước
+        /// </summary>
+        public static bool QuestOpen(QuestDef q)
+        {
+            if (q == null || Shut(Npc(q.Giver)?.Map)) return false;
+            foreach (var s in q.Steps) if (Shut(s.Map) || (s.Kind == "talk" && Shut(Npc(s.Npc)?.Map))) return false;
+            return true;
+        }
+        static bool Shut(string mapId) => !string.IsNullOrEmpty(mapId) && MAP.Has(mapId) && !Open(mapId);
         /// <summary>Thành mặc định: nhân vật mới xuất phát, nơi về khi dữ liệu thiếu Hub</summary>
         public static string HOME => JX2_ONLY ? Jx2Maps.START : "lacha";
         /// <summary>

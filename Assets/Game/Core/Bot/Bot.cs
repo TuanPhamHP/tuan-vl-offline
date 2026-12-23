@@ -284,7 +284,7 @@ namespace LacKiem.Bot
             G.Log("Auto bỏ qua nhiệm vụ \"" + (Quests.QUEST[id]?.Name ?? id) + "\" trong phiên này: " + why + ".", "bot");
         }
         /// <summary>Auto có làm nhiệm vụ này không: dòng cốt truyện, thế giới theo công tắc SideQuests; nhiệm vụ đã bỏ qua thì thôi</summary>
-        bool Wanted(string id) { if (World.QuestsOff || questSkip.Contains(id)) return false; var q = Quests.QUEST[id]; return q != null && (Cfg.SideQuests || !Quests.IsSide(q)); }
+        bool Wanted(string id) { if (questSkip.Contains(id)) return false; var q = Quests.QUEST[id]; return q != null && World.QuestOpen(q) && (Cfg.SideQuests || !Quests.IsSide(q)); }
         /// <summary>Nhiệm vụ đang làm mà auto theo: chính tuyến trước, rồi cốt truyện, thế giới</summary>
         List<string> Active()
         {
