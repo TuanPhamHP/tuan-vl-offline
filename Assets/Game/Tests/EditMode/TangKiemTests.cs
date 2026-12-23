@@ -40,7 +40,12 @@ namespace LacKiem.Tests
             g.Chat("pt đi tàng kiếm 40");
             var d = g.Dungeon; Assert.IsNotNull(d, "cấp 45 vào Tàng Kiếm 40"); Assert.AreEqual(40, d.Lvl);
             foreach (var a in g.Allies) Assert.GreaterOrEqual(a.Lvl, 40, "đồng đội đủ cấp của mức");
-            foreach (var m in g.Mobs) Assert.AreEqual(40, m.Lvl, "quái đúng cấp mức");
+            // Quái theo cấp người chơi khi cao hơn mức (chủ dự án 23/12/2026: người cấp cao vào mức thấp không đánh dễ); thưởng vẫn theo mức
+            Assert.AreEqual(45, d.MobLvl);
+            foreach (var m in g.Mobs) Assert.AreEqual(45, m.Lvl, "quái theo cấp người chơi khi cao hơn mức");
+            g.Chat("ra");
+            g.C.Lvl = 40; g.Refresh(); g.Chat("pt đi tàng kiếm 40");
+            foreach (var m in g.Mobs) Assert.AreEqual(40, m.Lvl, "cùng cấp thì quái đúng cấp mức");
             g.Chat("ra");
             double Clear(Game gg, int tier)
             {
@@ -285,6 +290,68 @@ namespace LacKiem.Tests
                 Assert.IsNotNull(g.Dungeon, $"auto không được rời phó bản giữa chừng (ải {d.Stage})");
             }
             Assert.IsTrue(d.Stage == TangKiem.LAST_STAGE && d.Done, $"auto cùng đội qua năm ải trong 120 phút (đang ở ải {d.Stage})");
+        }
+
+        /// <summary>Gọi trùm ải 1 ngay (đủ Gia đinh), trả về trùm</summary>
+        static Actor St1Boss(Game g, DungeonState d)
+        {
+            d.GiaDinh = TangKiem.ST1_KILLS - 1; g.Mobs.Find(m => m.Hp > 0 && m.Def.Id == "tk_giadinh").Hp = 0; g.Tick(DT); g.Events.Clear();
+            Assert.IsTrue(d.BossUp); return g.Mobs.Find(m => m.Id == d.BossId);
+        }
+
+        /// <summary>
+        /// Độ cứng (chủ dự án 23/12/2026): một mình không hạ được trùm, kể cả cấp 60 vào mức 30 (cả đội gục thì trùm hồi đầy máu); đội 5
+        /// người cùng cấp hạ trùm ải 1 trong khoảng 1–3 phút
+        /// </summary>
+        [Test]
+        public void TrumKhongDanhMotMinhDuoc()
+        {
+            var g = Hero(); var bot = new LacKiem.Bot.Bot(g) { On = true };
+            g.Chat("pt đi tàng kiếm 30"); var d = g.Dungeon; var boss = St1Boss(g, d);
+            Assert.AreEqual(g.C.Lvl, boss.Lvl, "trùm theo cấp người chơi");
+            foreach (var a in g.Allies.ToArray()) a.Hp = -1e9;
+            g.Disband();
+            bool reset = false;
+            for (int i = 0; i < 300 / DT && boss.Hp > 0; i++)
+            {
+                g.Tick(DT); bot.Tick(DT);
+                foreach (var e in g.Events) if (e is LogEvent le && le.Text.StartsWith("Cả đội gục")) reset = true;
+                g.Events.Clear();
+            }
+            Assert.Greater(boss.Hp, 0, "một mình cấp 60 không hạ được trùm ải 1 mức 30 trong 5 phút");
+            Assert.IsTrue(reset, "gục thì trùm về chỗ, hồi đầy máu");
+        }
+
+        [Test]
+        public void DoiHaTrumAi1TrongMotDenBaPhut()
+        {
+            var g = Hero(); var bot = new LacKiem.Bot.Bot(g) { On = true };
+            g.Chat("pt đi tàng kiếm"); var d = g.Dungeon; var boss = St1Boss(g, d);
+            double t = 0;
+            for (; t < 300 && boss.Hp > 0; t += DT) { g.Tick(DT); bot.Tick(DT); g.Events.Clear(); }
+            Assert.LessOrEqual(boss.Hp, 0, "đội 5 người cùng cấp hạ được trùm ải 1");
+            Assert.That(t, Is.InRange(45, 200), "hạ trùm ải 1 mất khoảng 1–3 phút");
+        }
+
+        /// <summary>Đồng đội tự xông vào quái gây hấn quanh đội (không chờ bị đánh); buff của nhánh hỗ trợ phủ cả người chơi</summary>
+        [Test]
+        public void DongDoiTuDanhVaBuffCaDoi()
+        {
+            var g = Hero(); g.Chat("pt đi tàng kiếm"); var d = g.Dungeon;
+            var p = g.Player; var near = g.Mobs.Find(m => m.Hp > 0 && m.Def.Atk > 0 && m.Def.Aggro > 0);
+            Assert.IsNotNull(near);
+            foreach (var m in g.Mobs) if (m != near && m.Def.Atk > 0) { m.X = m.Px = 1; m.Y = m.Py = 1; m.Home = new Pt(1, 1); }
+            // Cả đội ra khoảng sân rộng chỗ trùm ải 1; quái đứng cách 5 ô, chưa nhắm ai, người chơi đứng yên không đánh
+            var bp = TangKiemGen.BOSS[1]; p.X = p.Px = bp[0]; p.Y = p.Py = bp[1];
+            foreach (var a in g.Allies) { var q = PathFind.NearestFree(g.Map, new Pt(p.X - 1.5, p.Y + 1)); a.X = a.Px = q.X; a.Y = a.Py = q.Y; a.Path.Clear(); }
+            var at = PathFind.NearestFree(g.Map, new Pt(p.X + 5, p.Y));
+            near.X = near.Px = at.X; near.Y = near.Py = at.Y; near.Home = at; near.Target = 0; double hp0 = near.Hp;
+            p.St.Speed = 0;
+            for (int i = 0; i < 8 / DT; i++) { g.Tick(DT); g.Events.Clear(); }
+            Assert.Less(near.Hp, hp0, "đồng đội tự đánh quái gần đội");
+            // Nhánh hỗ trợ trong đội (Bots.SUPPORT) buff cho cả người chơi: người chơi có buff từ chiêu của phái khác
+            bool support = g.Allies.Exists(a => Bots.SUPPORT.Contains(g.AllyChar(a).Branch));
+            if (support) Assert.IsTrue(p.Buffs.Exists(b => Skills.SKILL[b.Id] != null && Skills.SKILL[b.Id].Sect != g.C.Sect), "người chơi nhận buff của đồng đội hỗ trợ");
         }
 
         [Test]

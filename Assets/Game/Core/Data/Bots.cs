@@ -28,6 +28,25 @@ namespace LacKiem.Data
         /// <summary>Quái đang đuổi người chơi, mỗi đòn của bot trúng nó thì có chừng này phần quay sang bot</summary>
         public const double TAUNT_P = 0.12;
         public const double THINK = 0.6;
+        /*
+         * Bộ não đồng đội (chủ dự án 23/12/2026: "bot Tàng Kiếm chỉ biết đi theo sau và dùng chiêu ngắn, cần biết tự đánh, tự giải cứu,
+         * buff"). Thứ tự chọn mục tiêu: giải cứu người trong đội đang thấp máu, mục tiêu người chơi chọn, trùm phó bản, quái đang đánh
+         * đội, rồi tự xông vào quái gây hấn quanh mình hay quanh người chơi.
+         */
+        /// <summary>Tự đánh: quái gây hấn trong chừng này ô quanh đồng đội (hoặc quanh người chơi khi đi theo) thì xông vào, không chờ nó đánh trước</summary>
+        public const double ENGAGE_R = 7;
+        /// <summary>Giải cứu: người trong đội dưới RESCUE_AT phần máu mà đang bị quái nhắm thì đồng đội bỏ mục tiêu khác, đánh quái đó; mỗi đòn trúng có RESCUE_TAUNT phần kéo nó sang mình (cả trùm)</summary>
+        public const double RESCUE_AT = 0.4, RESCUE_TAUNT = 0.35;
+        /// <summary>Chiêu hồi máu dùng khi người thấp máu nhất trong HEAL_R ô (cả người chơi) dưới HEAL_AT phần máu</summary>
+        public const double HEAL_AT = 0.65, HEAL_R = 6;
+        /// <summary>
+        /// Nhánh hỗ trợ: buff phủ cả đội trong PARTY_BUFF_R ô như JX2 (Nga Mi Phật gia jx8, Thúy Yên Hoa tiên jx30, Dương Gia Cung kỵ jx18,
+        /// Minh Giáo Trận jx26); nhánh khác buff cho mình
+        /// </summary>
+        public static readonly HashSet<string> SUPPORT = new HashSet<string> { "jx8", "jx30", "jx18", "jx26" };
+        public const double PARTY_BUFF_R = 8;
+        /// <summary>Bình nội lực: dưới MP_POT_AT phần nội lực thì uống, hồi MP_POT phần, dùng chung hồi POT_CD với bình máu</summary>
+        public const double MP_POT_AT = 0.3, MP_POT = 0.45;
         /// <summary>Phẩm chất đồ của bot (0..4): trung bình</summary>
         public const double GEAR_Q = 1;
 

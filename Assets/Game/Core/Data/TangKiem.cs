@@ -176,6 +176,19 @@ namespace LacKiem.Data
             ["tk_truonglao"] = new MobDef { Id = "tk_truonglao", Name = "Trưởng lão Tàng Kiếm Các", Look = new Look { Body = "human", Model = Jx2Npcs.TK_TRUONGLAO, Scale = 1.15 }, Hp = 38.8, Atk = 3.1, Spd = 2.6, Range = 1.6, AtkCd = 1.1, Xp = 40, Aggro = 9, Elem = "vo", Boss = true },
             ["tk_tieuthu"] = new MobDef { Id = "tk_tieuthu", Name = "Đại tiểu thư", Look = new Look { Body = "human", Model = Jx2Npcs.TK_TIEUTHU, Scale = 1.1 }, Hp = 25, Atk = 2.9, Spd = 2.8, Range = 1.6, AtkCd = 1.1, Xp = 35, Aggro = 8, Elem = "vo", Boss = true },
         };
+        /// <summary>
+        /// Độ cứng (chủ dự án 23/12/2026: "quái, boss Tàng Kiếm quá yếu; boss ải 1 cùng cấp phải mất khoảng 1–3 phút dồn sát thương; solo
+        /// 1–1 thì không cấp nào chưa chuyển sinh nhiều lần thắng được boss"): cấp quái, boss là cấp người chơi nếu cao hơn mức (MobLvl;
+        /// thưởng vẫn theo mức; đồng đội bot không tính), máu, công nhân thêm MOB_* với quái thường, BOSS_* với trùm; cả đội gục cùng lúc thì
+        /// trùm về chỗ và hồi đầy máu (Game.BossReset), nên không thể đánh dần bằng cách hồi sinh tại chỗ. Hệ số trùm theo ải, chỉnh theo đo:
+        /// đội 5 người cùng cấp (người chơi và 4 bot) hạ trùm ải 1 trong khoảng 1–3 phút; trùm ải 4, 5 vốn nhiều máu, nhiều chiêu khống chế,
+        /// diện rộng nên hệ số thấp hơn để đội vẫn qua được
+        /// </summary>
+        public const double MOB_HP_K = 2, MOB_ATK_K = 1.4;
+        public static readonly Dictionary<int, double> BOSS_HP_K = new Dictionary<int, double> { [1] = 6, [2] = 6, [3] = 6, [4] = 5, [5] = 6 };
+        public static readonly Dictionary<int, double> BOSS_ATK_K = new Dictionary<int, double> { [1] = 1.6, [2] = 1.6, [3] = 1.6, [4] = 0.8, [5] = 0.8 };
+        public static double MobLvl(double tier, double top) => System.Math.Max(tier, top);
+
         /// <summary>Boss từng ải</summary>
         public static readonly Dictionary<int, string> BOSS = new Dictionary<int, string> { [1] = "tk_tongquan", [2] = "tk_noiquan", [3] = "tk_tieuthu", [4] = "tk_trangchu", [5] = "tk_truonglao" };
         public static readonly Dictionary<string, string> BOSS_SHOUT = new Dictionary<string, string>

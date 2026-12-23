@@ -673,15 +673,30 @@ TK_POS = {3: [(1587, 3134), (1609, 3111), (1631, 3088), (1660, 3092), (1684, 311
               (1632, 3193), (1610, 3164), (1583, 3170), (1574, 3203), (1600, 3225)]}
 
 
-def tangkiem(maps, npcs):
+def tk_spawner_rows():
+    """Các dòng của cangjian_spawner.txt (cột 2 là số ải, 3 và 4 là ô thế giới, 5 tên quái); None khi không có bảng"""
     path = None
     for r, ds, fs in os.walk(TK_SERVER):
         if 'cangjian_spawner.txt' in fs: path = os.path.join(r, 'cangjian_spawner.txt'); break
     if path is None:
-        print('  Tàng Kiếm: không thấy cangjian_spawner.txt, bỏ qua'); return
+        return None
     rows = [l.split('\t') for l in open(path, 'rb').read().decode('latin-1').splitlines()[1:] if l.strip()]
     # Dòng quái đặt sẵn (SortID từ 10000) chỉ có 7 cột, không có chu kỳ sinh, số lần
-    rows = [r for r in rows if len(r) >= 6 and r[2].isdigit()]
+    return [r for r in rows if len(r) >= 6 and r[2].isdigit()]
+
+
+def tk_points(stage):
+    """Ô thế giới (X, Y) theo bảng gốc của mọi điểm quái, chỗ boss, chỗ vật luật của một ải (jx2world.keep_court chọn sân theo chúng)"""
+    rows = tk_spawner_rows() or []
+    pts = [(int(r[3]), int(r[4])) for r in rows if int(r[2]) == stage]
+    if stage in TK_BOSS: pts.append(TK_BOSS[stage])
+    return pts + list(TK_POS.get(stage, []))
+
+
+def tangkiem(maps, npcs):
+    rows = tk_spawner_rows()
+    if rows is None:
+        print('  Tàng Kiếm: không thấy cangjian_spawner.txt, bỏ qua'); return
     # Sứ giả ở thành: model mẫu Vương An Thạch (Jx2Npcs.TK_SUGIA do gen_npcs.py sinh)
     npc_cs = open(os.path.join(CORE, 'Jx2Npcs.cs'), encoding='utf8').read()
     mm = re.search(r'TK_SUGIA = "([^"]+)"', npc_cs); model = mm.group(1) if mm else None

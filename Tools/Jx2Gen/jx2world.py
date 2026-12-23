@@ -303,6 +303,71 @@ def largest(g, n):
     return out
 
 
+# Map ải Tàng Kiếm (chủ dự án 23/12/2026: ải 2–4 nhân vật hiện và đi quanh rìa map): tường sân trong dữ liệu va chạm chỉ là đường mảnh,
+# vùng ngoài tường (rừng trúc, bờ ao) cũng đi được, rộng hơn sân và ở ải 2 còn thông vào sân qua khe. Lấy mảng nhất của largest() là
+# giữ vùng ngoài, chặn mất sân. Các map này giữ mảng gần tâm các điểm quái, boss, vật luật của ải theo server (jx2link.tk_points) rồi bỏ
+# ô ngoài bao lồi của các điểm đó nới TK_MARGIN ô. Ải 1 (lối đi một mảng) và ải 5 (chỗ rút kiếm, kiếm đài ở hai khu không nối nhau trên
+# lưới) giữ cách cũ.
+TK_COURT = {902: 2, 903: 3, 904: 4}
+TK_MARGIN = 4
+
+
+def hull(pts):
+    """Bao lồi (chuỗi đơn điệu), các đỉnh theo chiều ngược kim đồng hồ"""
+    p = sorted(set(pts))
+    if len(p) < 3:
+        return p
+    def cross(o, a, b): return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    lo, up = [], []
+    for q in p:
+        while len(lo) >= 2 and cross(lo[-2], lo[-1], q) <= 0: lo.pop()
+        lo.append(q)
+    for q in reversed(p):
+        while len(up) >= 2 and cross(up[-2], up[-1], q) <= 0: up.pop()
+        up.append(q)
+    return lo[:-1] + up[:-1]
+
+
+def near_hull(h, x, y, margin):
+    """Điểm (x, y) nằm trong bao lồi h hoặc cách cạnh không quá margin"""
+    inside = True
+    best = float('inf')
+    for i in range(len(h)):
+        ax, ay = h[i]; bx, by = h[(i + 1) % len(h)]
+        if (bx - ax) * (y - ay) - (by - ay) * (x - ax) < 0: inside = False
+        dx, dy = bx - ax, by - ay; L2 = dx * dx + dy * dy or 1e-9
+        t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / L2))
+        best = min(best, math.hypot(x - ax - t * dx, y - ay - t * dy))
+    return inside or best <= margin
+
+
+def keep_court(g, n, pts, margin):
+    """Giữ mảng ô trống gần tâm pts nhất (trong các mảng từ 200 ô), bỏ ô ngoài bao lồi pts nới margin; không có điểm thì như largest"""
+    if not pts:
+        return largest(g, n)
+    lab = [-1] * (n * n)
+    comps = []
+    for s0 in range(n * n):
+        if g[s0] or lab[s0] >= 0:
+            continue
+        cid = len(comps); comp = [s0]; lab[s0] = cid; i = 0
+        while i < len(comp):
+            k = comp[i]; i += 1; x, y = k % n, k // n
+            for kk, ok in ((k + 1, x + 1 < n), (k - 1, x > 0), (k + n, y + 1 < n), (k - n, y > 0)):
+                if ok and not g[kk] and lab[kk] < 0:
+                    lab[kk] = cid; comp.append(kk)
+        comps.append(comp)
+    cx = sum(p[0] for p in pts) / len(pts); cy = sum(p[1] for p in pts) / len(pts)
+    big = [c for c in comps if len(c) >= 200] or [max(comps, key=len)]
+    best = min(big, key=lambda c: min((k % n + .5 - cx) ** 2 + (k // n + .5 - cy) ** 2 for k in c))
+    h = hull(pts)
+    out = bytearray(b'\x01') * (n * n)
+    for k in best:
+        if len(h) < 3 or near_hull(h, k % n + .5, k // n + .5, margin):
+            out[k] = 0
+    return out
+
+
 def pack_bits(g):
     b = bytearray((len(g) + 7) // 8)
     for i, v in enumerate(g):
@@ -420,7 +485,12 @@ def geo_one(C, T, TS, mid):
         nb += len(r['bios'])
     geo = Geo(nx * 512, ny * 512)
     n = geo.n
-    g = largest(walk_grid(geo, blk, W, H), n)
+    raw = walk_grid(geo, blk, W, H)
+    if mid in TK_COURT:
+        import jx2link
+        g = keep_court(raw, n, [cell_sim(geo, rect, X, Y) for X, Y in jx2link.tk_points(TK_COURT[mid])], TK_MARGIN)
+    else:
+        g = largest(raw, n)
     free = n * n - sum(g)
     # trap -> cụm theo tọa độ sim (một script có thể có vài cửa)
     tr = []

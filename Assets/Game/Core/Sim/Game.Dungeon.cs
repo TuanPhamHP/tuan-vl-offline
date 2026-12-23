@@ -13,8 +13,13 @@ namespace LacKiem.Sim
     /// <summary>Trạng thái một lượt phó bản đang chạy</summary>
     public sealed class DungeonState
     {
-        /// <summary>Lvl là mức Tàng Kiếm (30, 40, 50, 60): cấp của mọi quái, boss trong ải và mốc tính thưởng</summary>
-        public string Id; public int Stage; public double Lvl;
+        /// <summary>
+        /// Lvl là mức Tàng Kiếm (30, 40, 50, 60), mốc tính thưởng; MobLvl là cấp quái, boss của ải (TangKiem.MobLvl: mức, hoặc cấp cao nhất
+        /// trong đội lúc vào ải nếu cao hơn)
+        /// </summary>
+        public string Id; public int Stage; public double Lvl, MobLvl;
+        /// <summary>Công của trùm lúc mới ra: cả đội gục thì trùm trở về công này (bỏ cuồng bạo theo mốc máu)</summary>
+        public double BossPatk, BossMatk;
         /// <summary>Giây còn lại của ải; qua ải rồi thì là giây chờ chọn sang ải kế (hết thì về thành)</summary>
         public double Left;
         /// <summary>Quái đã hạ trong ải, Chó canh, Gia đinh (kể cả phẫn nộ)</summary>
@@ -104,6 +109,8 @@ namespace LacKiem.Sim
         void EnterStage(DungeonState d, int st)
         {
             d.Stage = st;
+            // Cấp quái theo cấp người chơi lúc vào ải nếu cao hơn mức (người cấp cao vào mức thấp không đánh dễ); đồng đội bot không tính
+            d.MobLvl = TangKiem.MobLvl(d.Lvl, C.Lvl);
             var e = TangKiemGen.ENTRY.TryGetValue(st, out var ep) ? new Pt(ep[0], ep[1]) : null;
             Dungeon = null; Enter(TangKiemGen.MAP[st], e); Dungeon = d;
             // Sang ải mới: đồng đội đứng dậy đủ máu; trạng thái của ải trước (lư hương, độc, rương) gỡ khỏi cả đội
@@ -158,7 +165,15 @@ namespace LacKiem.Sim
         Actor DunSpawn(DungeonState d, string kind, double x, double y, double hpK = 1)
         {
             var at = PathFind.NearestFree(Map, new Pt(x, y)) ?? new Pt(x, y);
-            var m = MkMob(TangKiem.MOBS[kind], d.Lvl, at.X, at.Y, false);
+            var def = TangKiem.MOBS[kind];
+            var m = MkMob(def, d.MobLvl > 0 ? d.MobLvl : d.Lvl, at.X, at.Y, false);
+            // Độ cứng của ải (TangKiem.MOB_*, BOSS_*); vật, lư hương, bảo rương (công 0) giữ nguyên
+            if (def.Atk > 0)
+            {
+                bool boss = def.Boss == true;
+                double hk = boss ? TangKiem.BOSS_HP_K.GetValueOrDefault(d.Stage, 1) : TangKiem.MOB_HP_K, ak = boss ? TangKiem.BOSS_ATK_K.GetValueOrDefault(d.Stage, 1) : TangKiem.MOB_ATK_K;
+                hpK *= hk; m.St.Patk *= ak / hk; m.St.Matk *= ak / hk;
+            }
             if (hpK != 1) { m.St.HpMax = Js.Round(m.St.HpMax * hpK); m.Hp = m.St.HpMax; m.St.Patk *= hpK; m.St.Matk *= hpK; }
             d.Mine.Add(m.Id); return m;
         }
@@ -246,6 +261,7 @@ namespace LacKiem.Sim
             if (d.Ask != null && (d.AskT -= dt) <= 0) DungeonChoose("search");
             if (d.Stage == 3) TickFlower(d);
             if (d.Stage == 4) TickSt4(d, dt);
+            BossReset(d);
             // Vật trong ải (kiếm, kiếm đài) không bao giờ vỡ
             foreach (var id in d.Props) { var pm = MobAlive(id); if (pm != null) { pm.Hp = pm.St.HpMax; pm.Target = 0; } }
             // Đếm quái của ải vừa gục; duyệt theo chỉ số vì quái gọi thêm, boss được thêm vào Mobs ngay trong vòng
@@ -340,12 +356,32 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Boss của ải xuất hiện ở chỗ của nó trong ải</summary>
+        /// <summary>
+        /// Cả đội gục cùng lúc (người chơi và mọi đồng đội): trùm về chỗ xuất hiện, hồi đầy máu, bỏ mục tiêu, gỡ trạng thái, chạy lại kịch
+        /// bản theo mốc máu. Như JX2: không hạ trùm bằng cách hồi sinh tại chỗ rồi đánh tiếp
+        /// </summary>
+        void BossReset(DungeonState d)
+        {
+            if (!d.BossUp) return;
+            // Sát thương lặt vặt còn rơi sau khi hồi (vùng độc của đồng đội) không làm hồi lại lần nữa
+            var b = MobAlive(d.BossId); if (b == null || b.Hp >= b.St.HpMax * 0.995) return;
+            if (!Dead && Player.Hp > 0) return;
+            foreach (var a in Allies) if (a.Hp > 0) return;
+            var bp = TangKiemGen.BOSS.TryGetValue(d.Stage, out var q) ? q : new[] { b.Home.X, b.Home.Y };
+            var at = PathFind.NearestFree(Map, new Pt(bp[0], bp[1])) ?? new Pt(b.X, b.Y);
+            b.X = b.Px = at.X; b.Y = b.Py = at.Y; b.Hp = b.St.HpMax; b.Target = 0; b.Path = new List<Pt>(); b.Buffs.Clear(); b.State = "idle"; b.StateT = 0;
+            // Cuồng bạo theo mốc máu hết theo; Tổng quản phẫn nộ (ải 1, giết quá nhiều quái) vẫn giữ
+            double rk = d.BossRage ? 3 : 1; b.St.Patk = d.BossPatk * rk; b.St.Matk = d.BossMatk * rk;
+            d.NextStep = 0; d.NextKnock = 95; d.ChaosT = TangKiem.CHAOS_EVERY;
+            Log($"Cả đội gục: {b.Name} trở về chỗ cũ, hồi phục toàn bộ sinh lực.", "bad");
+        }
+
         void SpawnBoss(DungeonState d)
         {
             if (d.BossUp) return;
             var bp = TangKiemGen.BOSS.TryGetValue(d.Stage, out var b) ? b : new[] { Player.X, Player.Y };
             var boss = DunSpawn(d, TangKiem.BOSS[d.Stage], bp[0], bp[1]);
-            d.BossUp = true; d.BossId = boss.Id; d.KillsAtBoss = d.Kills; d.ChaosT = TangKiem.CHAOS_EVERY; d.NextStep = 0;
+            d.BossUp = true; d.BossId = boss.Id; d.KillsAtBoss = d.Kills; d.BossPatk = boss.St.Patk; d.BossMatk = boss.St.Matk; d.ChaosT = TangKiem.CHAOS_EVERY; d.NextStep = 0;
             Log($"{boss.Name}: {TangKiem.BOSS_SHOUT[boss.Def.Id]}", "bad");
             if (d.Stage == 3)
             {

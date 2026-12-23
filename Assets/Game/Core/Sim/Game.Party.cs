@@ -31,9 +31,24 @@ namespace LacKiem.Sim
         /// <summary>Quái đang đuổi người chơi mà bị bot đánh thì có lúc quay sang bot, để đội chia đòn như JX2</summary>
         void AllyTaunt(Actor m, Actor src)
         {
-            if (src == null || src.Kind != "ally" || m.Returning == true || m.Def?.Boss == true) return;
+            if (src == null || src.Kind != "ally" || m.Returning == true) return;
+            // Giải cứu: quái (cả trùm) đang đánh người trong đội thấp máu thì đòn của bot kéo nó sang mình với RESCUE_TAUNT
+            var v = PartyMember(m.Target);
+            if (v != null && v != src && v.Hp > 0 && v.Hp < v.St.HpMax * Bots.RESCUE_AT) { if (PartyRng.Chance(Bots.RESCUE_TAUNT)) m.Target = src.Id; return; }
+            if (m.Def?.Boss == true) return;
             if (m.Target == Player.Id && PartyRng.Chance(Bots.TAUNT_P)) m.Target = src.Id;
         }
+
+        /// <summary>Người trong đội (người chơi hoặc đồng đội) có id này; null nếu không phải</summary>
+        Actor PartyMember(double id)
+        {
+            if (id == Player.Id) return Player;
+            foreach (var o in Allies) if (o.Id == id) return o;
+            return null;
+        }
+
+        /// <summary>Quái đồng đội được đánh: còn sống, không về chỗ, không phải vật (kiếm, kiếm đài), lư hương và bảo rương để người chơi tự chọn</summary>
+        bool AllyFoe(Actor m) => m.Hp > 0 && m.Returning != true && !IsProp(m) && m.Def != null && m.Def.Id != "tk_luhuong" && m.Def.Id != "tk_ruong";
 
         /// <summary>Đồng đội đang trong đội (Kind "ally")</summary>
         public List<Actor> Allies = new List<Actor>();
@@ -246,36 +261,84 @@ namespace LacKiem.Sim
 
         /* ---------------- Bộ não đồng đội ---------------- */
 
-        /// <summary>Quái để đánh: mục tiêu người chơi đang đánh, rồi quái gần nhất đang đánh người trong đội, quanh người chơi</summary>
+        /// <summary>
+        /// Quái để đánh, theo thứ tự: giải cứu (quái đang nhắm người trong đội dưới RESCUE_AT máu), mục tiêu người chơi đang đánh, trùm phó
+        /// bản, quái đang đánh người trong đội, rồi quái gây hấn trong ENGAGE_R ô quanh mình hay quanh người chơi (tự đánh)
+        /// </summary>
         Actor AllyTarget(Actor a)
         {
             var p = Player; Actor best = null; double bd = double.MaxValue;
-            if (Order != null) { var t = MobAlive(Order.Target); if (t != null && !IsProp(t) && Dist(t.X, t.Y, p.X, p.Y) < Bots.ASSIST_R) return t; }
             foreach (var m in Mobs)
             {
-                if (m.Hp <= 0 || m.Returning == true || !Tr(m.Target) || IsProp(m)) continue;
-                bool ours = m.Target == p.Id; if (!ours) foreach (var o in Allies) if (o.Id == m.Target) { ours = true; break; }
-                if (!ours) continue;
-                double home = PartyMode == "hold" ? Dist(m.X, m.Y, a.X, a.Y) : Dist(m.X, m.Y, p.X, p.Y); if (home > Bots.ASSIST_R) continue;
-                double d = Dist(m.X, m.Y, a.X, a.Y); if (d < bd) { bd = d; best = m; }
+                if (!AllyFoe(m) || !Tr(m.Target)) continue;
+                var v = PartyMember(m.Target); if (v == null || v.Hp <= 0 || v.Hp >= v.St.HpMax * Bots.RESCUE_AT) continue;
+                double d = Dist(m.X, m.Y, a.X, a.Y); if (d < Bots.ASSIST_R && d < bd) { bd = d; best = m; }
+            }
+            if (best != null) return best;
+            if (Order != null) { var t = MobAlive(Order.Target); if (t != null && !IsProp(t) && Dist(t.X, t.Y, p.X, p.Y) < Bots.ASSIST_R) return t; }
+            var dg = Dungeon;
+            if (dg != null && dg.BossUp) { var b = MobAlive(dg.BossId); if (b != null && AllyFoe(b) && Dist(b.X, b.Y, p.X, p.Y) < Bots.ASSIST_R + 4) return b; }
+            foreach (var m in Mobs)
+            {
+                if (!AllyFoe(m)) continue;
+                bool ours = Tr(m.Target) && PartyMember(m.Target) != null;
+                double home = PartyMode == "hold" ? Dist(m.X, m.Y, a.X, a.Y) : Dist(m.X, m.Y, p.X, p.Y), d = Dist(m.X, m.Y, a.X, a.Y);
+                if (ours) { if (home > Bots.ASSIST_R) continue; }
+                else if (m.Def.Atk <= 0 || m.Def.Aggro <= 0 || (d > Bots.ENGAGE_R && home > Bots.ENGAGE_R)) continue;
+                // Quái đang đánh đội được ưu tiên hơn quái mới xông vào
+                double k = d + (ours ? 0 : 3); if (k < bd) { bd = k; best = m; }
             }
             return best;
         }
 
+        /// <summary>Người trong đội (cả người chơi) còn sống, thấp máu nhất (theo phần máu) trong r ô quanh a</summary>
+        Actor LowestNear(Actor a, double r)
+        {
+            Actor low = null; double lf = 2;
+            void see(Actor o) { if (o.Hp <= 0 || Dist(o.X, o.Y, a.X, a.Y) > r) return; double f = o.Hp / o.St.HpMax; if (f < lf) { lf = f; low = o; } }
+            see(Player); foreach (var o in Allies) see(o);
+            return low;
+        }
+
+        /// <summary>Số quái đồng đội đánh được trong r ô quanh (x, y)</summary>
+        int FoesNear(double x, double y, double r) { int n = 0; foreach (var m in Mobs) if (AllyFoe(m) && Dist(m.X, m.Y, x, y) < r + m.R) n++; return n; }
+
+        /// <summary>Buff này còn ai cần: nhánh hỗ trợ xét cả đội trong PARTY_BUFF_R ô, nhánh khác xét bản thân</summary>
+        bool NeedBuff(Actor a, SkillDef sk, bool support)
+        {
+            if (!a.Buffs.Exists(b => b.Id == sk.Id)) return true;
+            if (!support) return false;
+            if (Player.Hp > 0 && Dist(Player.X, Player.Y, a.X, a.Y) < Bots.PARTY_BUFF_R && !Player.Buffs.Exists(b => b.Id == sk.Id)) return true;
+            foreach (var o in Allies) if (o.Hp > 0 && Dist(o.X, o.Y, a.X, a.Y) < Bots.PARTY_BUFF_R && !o.Buffs.Exists(b => b.Id == sk.Id)) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Chọn chiêu: hồi máu khi người trong đội gần đó thấp máu, buff khi còn người cần (nhánh hỗ trợ buff cả đội), còn lại chiêu đánh có
+        /// điểm cao nhất theo hệ số × số quái trúng (diện rộng gom quái), cộng điểm khi với tới ngay không phải chạy và khi còn gây được trạng
+        /// thái xấu. Đòn thường (không hồi chiêu) lấy đòn xa nhất, để nhánh đánh xa không phải áp sát
+        /// </summary>
         SkillDef AllyPick(Actor a, AllyState s, Actor t, double dist)
         {
-            SkillDef best = null, basic = null; double bestScore = -1;
+            SkillDef best = null, basic = null; double bestScore = 0;
+            bool support = s.Def.Branch != null && Bots.SUPPORT.Contains(s.Def.Branch);
+            var low = LowestNear(a, Bots.HEAL_R);
             foreach (var sk in s.Kit)
             {
-                if (!Tr(sk.Cd)) { if (basic == null) basic = sk; continue; }
+                if (!Tr(sk.Cd)) { if (basic == null || sk.Range > basic.Range) basic = sk; continue; }
                 if (s.Cds[sk.Id] > 0 || a.Mp < sk.Mp) continue;
-                if (sk.Kind == "buff") { if (sk.Buff != null && !a.Buffs.Exists(b => b.Id == sk.Id)) return sk; continue; }
-                if (sk.Kind == "heal") { if (a.Hp < a.St.HpMax * 0.6) return sk; continue; }
+                if (sk.Kind == "heal") { if (low != null && low.Hp < low.St.HpMax * Bots.HEAL_AT) return sk; continue; }
+                if (sk.Kind == "buff") { if (sk.Buff != null && NeedBuff(a, sk, support)) return sk; continue; }
                 if (sk.Kind == "dash") continue;
-                if (sk.Kind == "nova" && dist > sk.Radius + 0.5) continue;
-                double score = sk.Cd + (sk.Debuff != null && !t.Buffs.Exists(b => b.Id == sk.Id) ? 40 : 0);
+                bool nova = sk.Kind == "nova";
+                double reach = nova ? sk.Radius : sk.Range + t.R;
+                int hits = nova ? FoesNear(a.X, a.Y, sk.Radius) : sk.Kind == "blast" || (sk.Kind == "strike" && !sk.Single) || sk.Pierce == true ? FoesNear(t.X, t.Y, Math.Max(1.2, sk.Radius)) : 1;
+                if (nova && hits == 0) continue;
+                double co = sk.Coef; if (sk.Beats != null) { double k = 0; foreach (var b in sk.Beats) k += b.K; co *= k; } if (Tr(sk.Ticks)) co *= sk.Ticks.Value;
+                double score = Math.Max(0.05, co) * Math.Min(5, Math.Max(1, hits)) * (dist <= reach ? 1.6 : 1) * (sk.Debuff != null && !t.Buffs.Exists(b => b.Id == sk.Id) ? 1.4 : 1) + sk.Cd * 0.01;
                 if (score > bestScore) { bestScore = score; best = sk; }
             }
+            // Đòn thường chỉ khi không còn chiêu nào đáng hơn (chiêu đang hồi, hết nội lực)
             return best ?? basic;
         }
 
@@ -312,6 +375,7 @@ namespace LacKiem.Sim
                     double h = Js.Round(a.St.HpMax * Bots.POT_HEAL); a.Hp = Math.Min(a.St.HpMax, a.Hp + h); s.PotCd = Bots.POT_CD;
                     Emit(new HealEvent { X = a.X, Y = a.Y, V = h });
                 }
+                else if (a.Mp < a.St.MpMax * Bots.MP_POT_AT && s.PotCd <= 0) { a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpMax * Bots.MP_POT); s.PotCd = Bots.POT_CD; }
                 // Dịch chuyển theo khi bị bỏ quá xa (thần hành, chạy nhanh)
                 if (Dist(a.X, a.Y, p.X, p.Y) > Bots.TELEPORT && PartyMode == "follow")
                 {
@@ -396,10 +460,16 @@ namespace LacKiem.Sim
                     break;
                 case "buff":
                     {
-                        fx(a.X, a.Y, 1); var b = sd.Buff; if (b == null) break; var nb = b.Clone();
-                        nb.Id = sd.Id; nb.Name = sd.Name; nb.T = b.Dur; nb.Color = sd.Color;
-                        nb.Shield = Tr(b.Shield) ? b.Shield.Value * Atk(a, DmgOf(sd)) : (double?)null;
-                        AddBuff(a, nb);
+                        fx(a.X, a.Y, 1); var b = sd.Buff; if (b == null) break;
+                        double? shield = Tr(b.Shield) ? b.Shield.Value * Atk(a, DmgOf(sd)) : (double?)null;
+                        void give(Actor o) { var nb = b.Clone(); nb.Id = sd.Id; nb.Name = sd.Name; nb.T = b.Dur; nb.Color = sd.Color; nb.Shield = shield; AddBuff(o, nb); }
+                        give(a);
+                        // Nhánh hỗ trợ: buff phủ cả đội trong PARTY_BUFF_R ô (Bots.SUPPORT)
+                        if (ally.TryGetValue(a.Id, out var st) && st.Def.Branch != null && Bots.SUPPORT.Contains(st.Def.Branch))
+                        {
+                            if (Player.Hp > 0 && Dist(Player.X, Player.Y, a.X, a.Y) < Bots.PARTY_BUFF_R) give(Player);
+                            foreach (var o in Allies) if (o != a && o.Hp > 0 && Dist(o.X, o.Y, a.X, a.Y) < Bots.PARTY_BUFF_R) give(o);
+                        }
                         break;
                     }
                 case "heal":
