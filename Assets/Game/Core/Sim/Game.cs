@@ -65,6 +65,8 @@ namespace LacKiem.Sim
             public SkillDef Sd; public double Target; public double X, Y; public bool Fired;
             /// <summary>Đòn nhiều nhịp (SkillDef.Beats): nhịp kế tiếp chưa phát và hệ số nhân của nhịp đang phát</summary>
             public int Beat; public double K = 1;
+            /// <summary>Tầng chiêu đã lên ở lần tung này (SkillDef.Ups); null là tầng 1</summary>
+            public SkillUp Up;
             /// <summary>Hiệu ứng xấu có xác suất (Buff.Chance) có dính ở lần tung này không</summary>
             public bool Proc = true;
             /// <summary>Xung kích (SkillDef.Rush): quãng còn phải lao (ô) theo hướng (Rx, Ry) đã chuẩn hóa, tốc độ RushV ô mỗi giây</summary>
@@ -170,7 +172,7 @@ namespace LacKiem.Sim
                 Hp = old != null && old.Hp > 0 ? Math.Min(old.Hp, st.HpMax) : st.HpMax, Mp = old != null ? Math.Min(old.Mp, st.MpMax) : st.MpMax, St = st, Buffs = old?.Buffs ?? new List<Buff>(),
                 State = "idle", StateT = 0, CastDur = 0, Path = new List<Pt>(), Target = 0, Look = look, AtkCd = 0, Moved = 0,
             };
-            Mobs = new List<Actor>(); Pets = new List<Actor>(); Drops = new List<Drop>(); Projs = new List<Projectile>(); Zones = new List<Zone>(); respawn = new List<RespawnAt>(); Order = null; Queued = null; pend = null; trapGo = null; Meditating = false; Channel = null; NpcGoal = null; bossId = 0; ResetQi();
+            Mobs = new List<Actor>(); Pets = new List<Actor>(); Drops = new List<Drop>(); Projs = new List<Projectile>(); Zones = new List<Zone>(); respawn = new List<RespawnAt>(); Order = null; Queued = null; pend = null; trapGo = null; Meditating = false; Channel = null; NpcGoal = null; bossId = 0; ResetQi(true);
             for (int i = 0; i < Map.Camps.Count; i++) for (int k = 0; k < World.CAMP_SIZE; k++) Spawn(i);
             PlaceAllies();
             Qobjs = new List<QObj>(); wave = new List<double>(); SyncQuest();

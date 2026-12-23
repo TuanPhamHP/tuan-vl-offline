@@ -46,6 +46,14 @@ namespace LacKiem.Core
 
     /// <summary>{ t: 'cast' }</summary>
     /// <summary>Mục tiêu miễn khống chế (boss miễn choáng, trói, kéo): chỉ để hiện chữ "Kháng", không đổi kết quả chiến đấu</summary>
+    /// <summary>Chiêu vừa lên tầng (SkillDef.Ups): tên tầng hiện nổi trên đầu người tung</summary>
+    public sealed class SkillUpEvent : GameEvent
+    {
+        public double X, Y, Id;
+        public string Skill, Name;
+        public SkillUpEvent() : base("skillup") { }
+    }
+
     public sealed class ResistEvent : GameEvent
     {
         public double X, Y, Id;

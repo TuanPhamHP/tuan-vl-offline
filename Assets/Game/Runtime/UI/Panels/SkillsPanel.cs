@@ -283,19 +283,22 @@ namespace LacKiem.Runtime.UI
             }
             if (s.Coef > 0)
             {
-                double k = (nw ? s.Coef : Skills.SkillCoef(s, l)) * (s.Ticks ?? 1) * (s.Count.HasValue && s.Kind == "bolt" && s.Pierce != true ? s.Count.Value : 1);
+                // Đòn nhiều nhịp (Beats): cộng hệ số của mọi nhịp
+                double beats = 1; if (s.Beats != null && s.Beats.Length > 0) { beats = 0; foreach (var bt in s.Beats) beats += bt.K; }
+                double k = (nw ? s.Coef : Skills.SkillCoef(s, l)) * beats * (s.Ticks ?? 1) * (s.Count.HasValue && s.Kind == "bolt" && s.Pierce != true ? s.Count.Value : 1);
                 if (s.Swords.HasValue) parts.Add($"{Fmt.Num(s.Swords.Value)} thanh kiếm, mỗi thanh chém {Fmt.Num(s.Ticks ?? 3)} lượt, mỗi lượt {UiB.Pct(s.Coef)} công lực");
                 else if (s.Gap.HasValue && !s.Finish.HasValue && s.Count.HasValue) parts.Add($"{Fmt.Num(s.Count.Value)} đường kiếm khí, mỗi đường {UiB.Pct(s.Coef)} công lực");
                 else if (s.Gap.HasValue) parts.Add($"{Fmt.Num(s.Count ?? 1)} ngọn lửa nối nhau, mỗi ngọn {UiB.Pct(s.Coef)} công lực{(s.Finish.HasValue ? $"; dải lửa cuối {UiB.Pct(s.Coef * s.Finish.Value)}" : "")}");
                 else parts.Add($"{UiB.Pct(k)} công lực{(s.Kind == "summon" ? " mỗi cú cắn" : "")}");
             }
             if (s.Heal.HasValue && s.Heal.Value > 0) parts.Add(s.Kind == "bolt" ? $"hút {UiB.Pct(s.Heal.Value)} sát thương thành máu" : $"hồi máu {UiB.Pct(s.Heal.Value * (nw ? 1 : 1 + 0.08 * (l - 1)))} công lực");
+            // Hiệu quả tăng sức, hiệu ứng lên kẻ địch, tầng chiêu: đọc từ số liệu (Data/SkillText.cs)
+            if (nw) parts.AddRange(SkillText.BuffLines(s.Buff));
             if (nw && s.Buff != null) parts.Add($"kéo dài {s.Buff.Dur.ToString("0.#").Replace('.', ',')} giây");
-            string dur = s.Debuff != null ? $" trong {s.Debuff.Dur.ToString("0.#").Replace('.', ',')} giây" : "";
-            if (nw && s.Debuff?.Slow != null) parts.Add($"làm chậm bước chạy {UiB.Pct(s.Debuff.Slow.Value)}{dur}");
-            if (nw && s.Debuff?.Stun == true) parts.Add($"choáng{dur}");
-            if (s.Push.HasValue) parts.Add($"đẩy lùi {s.Push.Value.ToString("0.#").Replace('.', ',')} ô");
-            if (nw && s.Debuff?.AtkSlow != null) parts.Add($"giảm tốc ra đòn {UiB.Pct(s.Debuff.AtkSlow.Value)}{dur}");
+            if (nw) parts.AddRange(SkillText.DebuffLines(s.Debuff));
+            if (s.PushBeats != null) parts.Add("đẩy lùi " + string.Join(" rồi ", Array.ConvertAll(s.PushBeats, x => x.ToString("0.#").Replace('.', ',') + " ô")));
+            else if (s.Push.HasValue) parts.Add($"đẩy lùi {s.Push.Value.ToString("0.#").Replace('.', ',')} ô");
+            if (nw) parts.AddRange(SkillText.UpLines(s));
             if (s.Rays.HasValue) parts.Add($"{Fmt.Num(s.Rays.Value)} luồng kiếm xuyên thấu, mỗi luồng bay {(s.RayLen ?? 7).ToString("0.#").Replace('.', ',')} ô từ tâm nổ");
             if (s.Cd > 0) parts.Add($"hồi chiêu {s.Cd.ToString("0.#").Replace('.', ',')} giây");
             if (s.Mp > 0) parts.Add($"{Fmt.Num(s.Mp)} nội lực");

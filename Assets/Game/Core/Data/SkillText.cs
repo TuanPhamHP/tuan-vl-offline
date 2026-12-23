@@ -1,0 +1,86 @@
+// Dòng hiệu quả của chiêu đọc từ số liệu (chủ dự án 23/12/2026: bảng Võ công không ghi tác dụng của Kim Chung Tráo, Vô Ngã…): mỗi trường
+// có giá trị của Buff (tăng sức cho mình) hay Debuff (hiệu ứng lên kẻ địch) ra một vế chữ, kèm các tầng chiêu khi lên tầng. Bảng Võ công
+// (Runtime/UI/Panels/SkillsPanel.cs) ghép các vế này; test ChieuThieuLamTests quét mọi chiêu để trường nào có số cũng có chữ.
+using System;
+using System.Collections.Generic;
+using LacKiem.Core;
+
+namespace LacKiem.Data
+{
+    public static class SkillText
+    {
+        static string Pct(double v) => Js.Num(Math.Round(Math.Abs(v) * 1000) / 10).Replace('.', ',') + "%";
+        static string Num(double v) => Js.Num(Math.Round(v * 10) / 10).Replace('.', ',');
+        static string Sign(double v) => v >= 0 ? "+" : "−";
+        static bool T(double? x) => x.HasValue && x.Value != 0 && !double.IsNaN(x.Value);
+
+        /// <summary>Các vế hiệu quả của một tăng sức (Buff) lên bản thân</summary>
+        public static List<string> BuffLines(Buff b)
+        {
+            var r = new List<string>(); if (b == null) return r;
+            if (T(b.AtkP)) r.Add($"lực đánh {Sign(b.AtkP.Value)}{Pct(b.AtkP.Value)}");
+            if (T(b.DefP)) r.Add($"phòng thủ {Sign(b.DefP.Value)}{Pct(b.DefP.Value)}");
+            if (T(b.MdefP)) r.Add($"phòng thủ nội công {Sign(b.MdefP.Value)}{Pct(b.MdefP.Value)}");
+            if (T(b.Dr)) r.Add(b.Dr.Value > 0 ? $"giảm {Pct(b.Dr.Value)} sát thương nhận vào" : $"nhận thêm {Pct(b.Dr.Value)} sát thương");
+            if (T(b.Haste)) r.Add($"tốc đánh {Sign(b.Haste.Value)}{Pct(b.Haste.Value)}");
+            if (T(b.Crit)) r.Add($"chí mạng {Sign(b.Crit.Value)}{Pct(b.Crit.Value)}");
+            if (T(b.Dodge)) r.Add($"né tránh {Sign(b.Dodge.Value)}{Pct(b.Dodge.Value)}");
+            if (T(b.Speed)) r.Add($"tốc chạy {Sign(b.Speed.Value)}{Pct(b.Speed.Value)}");
+            if (T(b.Acc)) r.Add($"chính xác {Sign(b.Acc.Value)}{Num(Math.Abs(b.Acc.Value))}");
+            if (T(b.AccP)) r.Add($"chính xác {Sign(b.AccP.Value)}{Pct(b.AccP.Value)}");
+            if (T(b.HpRegenP)) r.Add($"hồi {Pct(b.HpRegenP.Value)} sinh lực mỗi giây");
+            if (T(b.MpRegenP)) r.Add($"hồi {Pct(b.MpRegenP.Value)} nội lực mỗi giây");
+            if (T(b.Shield)) r.Add($"khiên đỡ sát thương bằng {Pct(b.Shield.Value)} lực đánh");
+            if (T(b.PShield)) r.Add($"triệt tiêu {Num(b.PShield.Value)} điểm sát thương ngoại công (cộng thêm theo Thể Chất), trừ thẳng tới khi hết");
+            if (T(b.MpGuard) && T(b.MpGuardK)) r.Add($"nội lực gánh {Pct(b.MpGuard.Value)} sát thương nhận vào, mỗi điểm nội lực chặn {Num(b.MpGuardK.Value)} sát thương");
+            if (T(b.Thorns)) r.Add($"phản lại {Pct(b.Thorns.Value)} sát thương nhận vào");
+            if (T(b.Pen)) r.Add($"bỏ qua {Pct(b.Pen.Value)} phòng thủ đối phương");
+            if (T(b.HalfDmg)) r.Add($"{Pct(b.HalfDmg.Value)} giảm nửa sát thương nhận vào");
+            if (T(b.ManaCost)) r.Add($"nội lực tiêu hao {Sign(-b.ManaCost.Value)}{Pct(b.ManaCost.Value)}");
+            if (b.Block == true) r.Add("khiên chặn mọi đòn bay của địch");
+            if (T(b.LowHp)) r.Add($"sinh lực dưới {Pct(b.LowHp.Value)} thì phòng thủ ngoại công +{Pct(b.LowDefP ?? 0)}, nội công +{Pct(b.LowMdefP ?? 0)}");
+            if (T(b.HurtStun)) r.Add($"bị đánh trúng: {Pct(b.HurtStun.Value)} kẻ đánh ngủ {Num(b.HurtStunDur ?? 0)} giây");
+            if (T(b.HurtSlow) || T(b.HurtDown)) r.Add($"bị đánh trúng: kẻ đánh chậm {Pct(b.HurtSlow ?? 0)}, giảm công và phòng {Pct(b.HurtDown ?? 0)} trong {Num(b.HurtDur ?? 0)} giây");
+            if (T(b.HurtHeal)) r.Add($"bị đánh trúng: {Pct(b.HurtHeal.Value)} hồi sinh lực");
+            if (T(b.HurtExtend)) r.Add($"bị đánh trúng: {Pct(b.HurtExtend.Value)} kéo dài hiệu quả");
+            if (T(b.Slow)) r.Add($"bản thân đi chậm {Pct(b.Slow.Value)}");
+            if (T(b.Dps)) r.Add($"gây {Pct(b.Dps.Value)} lực đánh mỗi giây");
+            return r;
+        }
+
+        /// <summary>Các vế hiệu ứng lên kẻ địch (Debuff), kèm xác suất và thời gian</summary>
+        public static List<string> DebuffLines(Buff b)
+        {
+            var r = new List<string>(); if (b == null) return r;
+            if (b.Stun == true) r.Add("choáng");
+            if (b.Root == true) r.Add("định thân");
+            if (T(b.Slow)) r.Add($"làm chậm bước chạy {Pct(b.Slow.Value)}");
+            if (T(b.AtkSlow)) r.Add($"giảm tốc ra đòn {Pct(b.AtkSlow.Value)}");
+            if (T(b.DefP)) r.Add($"phòng thủ đối phương {Sign(b.DefP.Value)}{Pct(b.DefP.Value)}");
+            if (T(b.AtkP)) r.Add($"lực đánh đối phương {Sign(b.AtkP.Value)}{Pct(b.AtkP.Value)}");
+            if (T(b.Dr)) r.Add(b.Dr.Value < 0 ? $"đối phương nhận thêm {Pct(b.Dr.Value)} sát thương" : $"đối phương giảm {Pct(b.Dr.Value)} sát thương nhận vào");
+            if (T(b.Dps)) r.Add($"mất máu {Pct(b.Dps.Value)} lực đánh mỗi giây");
+            if (b.NoElem == true) r.Add("phòng ngự ngũ hành của đối phương thành không thuộc tính (không tương khắc, không kháng)");
+            if (T(b.Acc)) r.Add($"chính xác đối phương {Sign(b.Acc.Value)}{Num(Math.Abs(b.Acc.Value))}");
+            if (T(b.AccP)) r.Add($"chính xác đối phương {Sign(b.AccP.Value)}{Pct(b.AccP.Value)}");
+            if (r.Count == 0) return r;
+            string head = T(b.Chance) ? $"{Pct(b.Chance.Value)} " : "";
+            string tail = b.Dur > 0 ? $" trong {Num(b.Dur)} giây" : "";
+            return new List<string> { head + string.Join(", ", r) + tail };
+        }
+
+        /// <summary>Dòng tầng chiêu: "lên tầng 2 (tên): lực đánh +25%, 50% choáng trong 2 giây"</summary>
+        public static List<string> UpLines(SkillDef s)
+        {
+            var r = new List<string>(); if (s?.Ups == null) return r;
+            for (int i = 0; i < s.Ups.Length; i++)
+            {
+                var u = s.Ups[i]; var parts = new List<string>();
+                if (Math.Abs(u.K - 1) > 1e-9) parts.Add($"lực đánh {Sign(u.K - 1)}{Pct(u.K - 1)}");
+                parts.AddRange(DebuffLines(u.Debuff));
+                r.Add($"lên tầng {i + 2} ({u.Name}, theo May Mắn): " + (parts.Count > 0 ? string.Join(", ", parts) : "đòn mạnh hơn"));
+            }
+            return r;
+        }
+    }
+}

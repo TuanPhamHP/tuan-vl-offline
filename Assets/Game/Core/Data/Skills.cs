@@ -30,6 +30,9 @@ namespace LacKiem.Data
 
     public static class Skills
     {
+        /// <summary>Triệt tiêu ngoại công (Vô Tướng Thần Công) cộng thêm mỗi điểm Thể Chất [JX2 ghi "liên quan Gân cốt", hệ số ước lượng]</summary>
+        public const double PSHIELD_PER_THECHAT = 8;
+
         /// <summary>Cấp được bái sư nhập môn</summary>
         public const double SECT_JOIN_LVL = 10;
 
@@ -128,13 +131,18 @@ namespace LacKiem.Data
         /// </summary>
         public static readonly JsMap<double> PIERCE_YQ = new JsMap<double> { ["jx18"] = 0.75 };
 
-        /* ---------- Tụ khí và chuỗi liên chiêu của Võ Tông (thieu-lam.md mục 6.1, 6.2) ---------- */
-        /// <summary>Số ô gốc tối đa (mỗi cấp chiêu vận tụ khí thêm 1 ô, đủ ở cấp chiêu 10) và trần sau mọi nguồn cộng thêm</summary>
-        public const double QI_BASE = 10, QI_CAP = 18;
-        /// <summary>Cửa sổ nối chiêu (giây) sau khi thi triển xong chiêu tầng 1, 2, 3; tính từ lúc dứt động tác, vì đòn tầng 1 theo tốc đánh dài hơn 1,5 giây</summary>
-        public static readonly double[] CHAIN_WIN = { 3, 3, 2 };
-        /// <summary>Huệ Nhãn Chú đang bật và tụ khí khác 0: mỗi lần bị tấn công có QI_BACK_P cơ hội hồi 1 ô, mỗi lần hồi tốn QI_BACK_MP nội lực</summary>
-        public const double QI_BACK_P = 0.3, QI_BACK_MP = 30;
+        /* ---------- Tụ khí và chuỗi liên chiêu của Võ Tông theo JX2 (route 4; chủ dự án chốt 23/12/2026) ---------- */
+        /// <summary>
+        /// Trần tuyệt đối số ô (La Hán Công state_max_gas_limit 20); số ô Thất Bảo Chiếu Pháp tích được bằng cấp chiêu (skill_gaslimit). Mỗi ô
+        /// sống QI_LIFE giây kể từ lúc tụ, ô cũ hết trước và bị tiêu trước; đổi map vẫn giữ ô
+        /// </summary>
+        public const double QI_CAP = 20, QI_LIFE = 180;
+        /// <summary>Nội lực mỗi lần tụ theo ô sắp tụ: ô 1–2, ô 3–5, ô 6 trở đi (JX2 30 / 60 / 80, quy đổi như bộ sinh chiêu)</summary>
+        public static double QiMp(double next) => next <= 2 ? 28 : next <= 5 ? 35 : 40;
+        /// <summary>Chiêu phụ Nhập Thần Tọa Chiếu của Thất Bảo: từ cấp 5, xác suất được thêm 1 ô ở lần tụ (8% → 15% ở cấp 10)</summary>
+        public static double QiExtraP(double lv) => lv < 5 ? 0 : 0.08 + (Math.Min(10, lv) - 5) / 5 * 0.07;
+        /// <summary>Huệ Nhãn Chú: mỗi lần hồi ô khi bị đánh tốn chừng này nội lực (JX2 30, quy đổi)</summary>
+        public const double QI_BACK_MP = 28;
         /// <summary>Chiêu vận tụ khí của bộ chiêu đang dùng; null là nhánh không dùng tụ khí</summary>
         public static SkillDef GatherOf(string sect, string branch) { foreach (var k in Of(sect, branch)) if (k.Gather) return k; return null; }
 
@@ -289,6 +297,7 @@ namespace LacKiem.Data
             r.HpRegenP = N(a.HpRegenP, b.HpRegenP, c.HpRegenP); r.MpRegenP = N(a.MpRegenP, b.MpRegenP, c.MpRegenP); r.Shield = N(a.Shield, b.Shield, c.Shield);
             r.Acc = N(a.Acc, b.Acc, c.Acc); r.AccP = N(a.AccP, b.AccP, c.AccP); r.Chance = N(a.Chance, b.Chance, c.Chance);
             r.Thorns = N(a.Thorns, b.Thorns, c.Thorns); r.Pen = N(a.Pen, b.Pen, c.Pen); r.HalfDmg = N(a.HalfDmg, b.HalfDmg, c.HalfDmg); r.ManaCost = N(a.ManaCost, b.ManaCost, c.ManaCost); r.MdefP = N(a.MdefP, b.MdefP, c.MdefP); r.Slow = N(a.Slow, b.Slow, c.Slow); r.AtkSlow = N(a.AtkSlow, b.AtkSlow, c.AtkSlow); r.Dps = N(a.Dps, b.Dps, c.Dps);
+            r.QiBack = N(a.QiBack, b.QiBack, c.QiBack); r.PShield = N(a.PShield, b.PShield, c.PShield); r.MpGuard = N(a.MpGuard, b.MpGuard, c.MpGuard); r.MpGuardK = N(a.MpGuardK, b.MpGuardK, c.MpGuardK);
             r.LowHp = N(a.LowHp, b.LowHp, c.LowHp); r.LowDefP = N(a.LowDefP, b.LowDefP, c.LowDefP); r.LowMdefP = N(a.LowMdefP, b.LowMdefP, c.LowMdefP);
             r.HurtStun = N(a.HurtStun, b.HurtStun, c.HurtStun); r.HurtSlow = N(a.HurtSlow, b.HurtSlow, c.HurtSlow); r.HurtDown = N(a.HurtDown, b.HurtDown, c.HurtDown);
             r.HurtHeal = N(a.HurtHeal, b.HurtHeal, c.HurtHeal); r.HurtExtend = N(a.HurtExtend, b.HurtExtend, c.HurtExtend);

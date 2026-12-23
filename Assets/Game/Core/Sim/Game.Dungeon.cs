@@ -35,6 +35,8 @@ namespace LacKiem.Sim
         internal int[] LaoBocOrder; internal bool InFlower;
         /// <summary>Ải 4: màu của 9 lư hương (0..2), id quái lư hương đang đứng (0 là đã vỡ), giây còn lại để phá nốt màu đang phá dở (0 là không), màu đã phá hết</summary>
         public int[] CenserColor; public double[] CenserIds; public double[] ColorT; public bool[] ColorDone; internal double CenserT;
+        /// <summary>Ải 4: màu auto bám để phá (màu có ba lư hương đứng gần nhau nhất), giữ tới khi phá hết màu đó</summary>
+        public int FocusColor = -1;
         /// <summary>
         /// Ải 5: hệ của kiếm ở 5 chỗ cắm (0..4), id quái kiếm (0 là đã rút), thứ tự hệ đã rút, Bảo vệ ngũ hành còn sống, kiếm đài đã hiện (id quái),
         /// đài đã cắm, đài đã cắm sai một lần, số kiếm đã cắm đúng, quy luật đã chốt (-1 là chưa)
@@ -115,7 +117,7 @@ namespace LacKiem.Sim
         static string StageGoal(int st) => st == 1 ? $"đánh bại {TangKiem.ST1_KILLS} Gia đinh để gọi Tổng quản ngoại viện."
             : st == 2 ? "nói chuyện với Tổng quản nội viện, rồi đánh bại ông ta."
             : st == 3 ? $"đánh bại {TangKiem.LAOBOC_N} Lão bộc (cứ {TangKiem.LAOBOC_PER} Gia đinh gọi một Lão bộc), rồi đánh bại Đại tiểu thư. Đừng giẫm lên luống hoa."
-            : st == 4 ? "phá lư hương: phá một cái thì trong 84 giây phải phá nốt hai cái cùng màu, không thì cả màu hồi sinh. Phá hết một màu thì Đại trang chủ ra."
+            : st == 4 ? $"phá lư hương: phá một cái thì trong {Js.Num(TangKiem.CENSER_LIMIT)} giây phải phá nốt hai cái cùng màu, không thì cả màu hồi sinh. Phá hết một màu thì Đại trang chủ ra."
             : st == 5 ? "rút năm thanh kiếm (người đủ tiềm năng của hệ mới rút được), hạ Bảo vệ ngũ hành, rồi cắm kiếm vào kiếm đài theo đúng một quy luật ngũ hành."
             : "";
 
@@ -167,11 +169,12 @@ namespace LacKiem.Sim
             var d = Dungeon; if (d == null || d.Done) return null;
             var p = Player; Actor best = null; double bd = double.MaxValue;
             if (d.Stage == 5 && !d.BossUp && d.Guards == 0) { var tp = St5Goal(d); if (tp != null) return tp; }
-            // Ải 4: đang có màu phá dở thì chỉ nhắm lư hương còn lại của màu đó (gần nhất), kẻo hết giờ cả màu hồi sinh
+            // Ải 4: bám một màu (FocusColor) tới khi phá hết, rồi tới màu đang phá dở; chỉ nhắm lư hương còn lại của màu đó (gần nhất)
             if (d.Stage == 4 && !d.BossUp)
-                for (int col = 0; col < 3; col++)
+                for (int k = -1; k < 3; k++)
                 {
-                    if (d.ColorT[col] <= 0) continue;
+                    int col = k < 0 ? d.FocusColor : k;
+                    if (col < 0 || d.ColorDone[col] || (k >= 0 && d.ColorT[col] <= 0)) continue;
                     Actor bc = null; double bq = double.MaxValue;
                     for (int i = 0; i < d.CenserIds.Length; i++)
                     {
@@ -451,6 +454,15 @@ namespace LacKiem.Sim
             var cols = new List<int>(); for (int i = 0; i < n; i++) cols.Add(i % 3);
             for (int i = n - 1; i > 0; i--) { int j = (int)DunRng.Int(0, i); var t = cols[i]; cols[i] = cols[j]; cols[j] = t; }
             for (int i = 0; i < n; i++) { d.CenserColor[i] = cols[i]; d.CenserIds[i] = SpawnCenser(d, i); }
+            // Màu cho auto bám: tổng khoảng cách giữa ba lư hương cùng màu nhỏ nhất (đi một vòng phá hết trong hạn TangKiem.CENSER_LIMIT dễ nhất)
+            double bs = double.MaxValue; d.FocusColor = -1;
+            for (int col = 0; col < 3; col++)
+            {
+                double sum = 0;
+                for (int i = 0; i < n; i++) for (int j = i + 1; j < n; j++)
+                        if (d.CenserColor[i] == col && d.CenserColor[j] == col) sum += Dist(pp[i * 2], pp[i * 2 + 1], pp[j * 2], pp[j * 2 + 1]);
+                if (sum < bs) { bs = sum; d.FocusColor = col; }
+            }
         }
 
         double SpawnCenser(DungeonState d, int i)

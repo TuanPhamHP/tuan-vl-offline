@@ -772,11 +772,12 @@ namespace LacKiem.Bot
         /// muộn nhất về sớm nhất, luật theo kiểu chiêu như bộ cũ; lướt không gây sát thương (dịch chuyển) để dành chạy thoát.
         /// </summary>
         /// <summary>
-        /// Võ Tông (thieu-lam.md mục 6, phần Auto): hết ô thì vận tụ khí tới đầy, bị vây quá 3 quái mà còn ô thì đánh tầng 1 trước;
-        /// một mục tiêu đi đường quyền, nhiều quái đi đường cước, nối lên tầng cao nhất đủ ô rồi vận lại. Huệ Nhãn Chú bật lại khi hết;
-        /// La Hán Trận bật khi nội lực trên 50%, tắt khi dưới 20%; Long Trảo Thủ kéo boss và quái đánh xa trước khi áp sát.
+        /// Võ Tông theo tụ khí JX2 (Sim/Game.Qi.cs): thiếu ô thì vận Thất Bảo tới đầy, bị vây quá 3 quái mà còn ô thì đánh ngay; một mục
+        /// tiêu đi đường quyền La Hán → Vi Đà → Đại Tu Di, nhiều quái đi đường cước Ca Diệp → Văn Thù → Vô Ảnh (từ Văn Thù không lên được
+        /// Đại Tu Di, nối chéo theo SkillDef.After). Huệ Nhãn Chú bật khi dư từ 4 ô; La Hán Trận bật khi nội lực trên 50%, tắt khi dưới
+        /// 20%; Long Trảo Thủ bật khi đánh boss hay tinh anh; Như Lai Thần Chưởng tung theo hồi chiêu, ngoài chuỗi.
         /// </summary>
-        static readonly string[] QI_FIST = { "vt_lahanquyen", "vt_vida", "vt_daitudi", "vt_nhulai" }, QI_KICK = { "vt_cadiep", "vt_vanthu", "vt_voanh", "vt_nhulai" };
+        static readonly string[] QI_FIST = { "jx35", "jx38", "jx41" }, QI_KICK = { "jx36", "jx39", "jx42" };
         void FightQi(Actor t, List<Actor> at)
         {
             var g = G; var p = g.Player; var f = Cfg; double d = Dist(t.X, t.Y, p.X, p.Y);
@@ -786,14 +787,15 @@ namespace LacKiem.Bot
             if (g.Gathering && !(crowd && g.Qi >= 1)) return;
             Func<string, bool> on = id => g.SkillLv(id) > 0 && !(f.Skills.TryGet(id, out var e) && e == false);
             Func<string, bool> ok = id => on(id) && g.CanCast(id) == "ok";
-            bool tran = p.Buffs.Exists(b => b.Id == "vt_lahantran");
-            if (on("vt_lahantran") && g.CanCast("vt_lahantran") == "ok" && ((!tran && p.Mp > p.St.MpMax * 0.5 && (at.Count > 0 || d < 6)) || (tran && p.Mp < p.St.MpMax * 0.2))) { g.Use("vt_lahantran"); return; }
-            if (ok("vt_huenhan") && !p.Buffs.Exists(b => b.Id == "vt_huenhan") && (at.Count > 0 || d < 6)) { g.Use("vt_huenhan"); return; }
-            if (ok("vt_longtrao") && d > 3 && (t.Def.Boss == true || !string.IsNullOrEmpty(t.Def.Proj))) { g.Attack(t.Id, "vt_longtrao"); return; }
+            bool tran = p.Buffs.Exists(b => b.Id == "jx40");
+            if (on("jx40") && g.CanCast("jx40") == "ok" && ((!tran && p.Mp > p.St.MpMax * 0.5 && (at.Count > 0 || d < 6)) || (tran && p.Mp < p.St.MpMax * 0.2))) { g.Use("jx40"); return; }
+            if (ok("jx37") && g.Qi >= 4 && !p.Buffs.Exists(b => b.Id == "jx37") && (at.Count > 0 || d < 6)) { g.Use("jx37"); return; }
+            if (ok("jx43") && !p.Buffs.Exists(b => b.Id == "jx43") && d < 6 && (t.Def.Boss == true || t.Elite == true)) { g.Use("jx43"); return; }
+            if (ok("jx44") && d < 3) { g.Attack(t.Id, "jx44"); return; }
             int near = g.Mobs.FindAll(m => m.Hp > 0 && m.Returning != true && Dist(m.X, m.Y, p.X, p.Y) < 2.5 + m.R).Count;
             var plan = near >= 2 ? QI_KICK : QI_FIST; var alt = near >= 2 ? QI_FIST : QI_KICK;
-            // Đang trong cửa sổ nối chiêu: lên tầng kế, ưu tiên đường đang đi, không được thì nối chéo sang đường kia
-            if (g.ChainT > 0 && g.ChainTier >= 1 && g.ChainTier < 4)
+            // Đang trong cửa sổ nối chiêu: lên tầng kế, ưu tiên đường đang đi, không được thì nối chéo (CanCast xét SkillDef.After)
+            if (g.ChainT > 0 && g.ChainTier >= 1 && g.ChainTier < 3)
             {
                 int i = (int)g.ChainTier;
                 if (ok(plan[i])) { g.Attack(t.Id, plan[i], true, plan[0]); return; }
@@ -802,8 +804,9 @@ namespace LacKiem.Bot
             // Mở chuỗi bằng tầng 1; đang dở đòn tầng 1 thì để lệnh đánh tự lặp
             string first = ok(plan[0]) ? plan[0] : ok(alt[0]) ? alt[0] : null;
             if (first != null) { if (g.Order == null || g.Order.Target != t.Id || g.Order.Skill != first) g.Attack(t.Id, first, true, first); return; }
-            // Hết ô: vận tới đầy
-            if (!g.Gathering && p.State != "cast") g.Gather();
+            // Thiếu ô: vận tới đầy; đã đầy (hoặc chưa học chiêu chuỗi nào, Thất Bảo cấp thấp ít ô) thì đánh đòn thường
+            if (!g.Gathering && p.State != "cast" && g.Qi < g.QiMax && g.Gather()) return;
+            if (!g.Gathering && (g.Order == null || g.Order.Target != t.Id)) g.Attack(t.Id);
         }
 
         void FightNew(Actor t, List<Actor> at)

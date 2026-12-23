@@ -715,6 +715,7 @@ namespace LacKiem.Runtime
                 // Tụ khí đầy: chỉ báo khi người chơi tự vận, auto không hiện chữ
                 case QiEvent q when q.Full && app != null && !app.B.On: Toast("Tràng hạt đã sáng đủ, ra quyền thôi."); break;
                 case ResistEvent r: Float(r.X, r.Y, r.Block ? "Chặn" : "Kháng", r.Block ? "#ffd27a" : "#c9d1d9", 15); break;
+                case SkillUpEvent su: Float(su.X, su.Y, su.Name, "#ffd75a", 16); break;
                 case DmgEvent d: Float(d.X, d.Y, Fmt.Dmg(d.V), d.ToPlayer ? "#ff7a66" : d.Dot == true ? "#b9e86e" : d.Crit ? "#ffd24a" : "#fff6e2", d.Dot == true ? 13 : d.Crit ? 24 : 17); break;
                 case HealEvent h: Float(h.X, h.Y, "+" + Fmt.Dmg(h.V), "#8fe89a", 17); break;
                 case MissEvent m: Float(m.X, m.Y, "Né", "#c9d6dc", 15); break;

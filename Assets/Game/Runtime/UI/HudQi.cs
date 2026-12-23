@@ -197,7 +197,7 @@ namespace LacKiem.Runtime
             var col = qiAlert > 0 ? QI_RED : (Color)Iso.Hex("#ffd75a"); if (qiNum.style.color != col) { qiNum.style.color = col; qiName.style.color = qiAlert > 0 ? QI_RED : (Color)Iso.Hex("#f2c46a"); }
             Show(qiFull, max > 0 && have >= max);
             qiSpin = (qiSpin + dt * 60) % 360;
-            bool tran = false; foreach (var b in p.Buffs) if (b.Id == "vt_lahantran") { tran = true; break; }
+            bool tran = false; foreach (var b in p.Buffs) if (b.Id == "jx40") { tran = true; break; }
             foreach (var s in sk)
             {
                 var d = s.Id == null ? null : Skills.SKILL[s.Id];

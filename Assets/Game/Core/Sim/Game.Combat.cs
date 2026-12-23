@@ -24,7 +24,7 @@ namespace LacKiem.Sim
             if (Player.Mp < MpCost(sd)) return "mp"; return "ok";
         }
         /// <summary>Nội lực một lần tung chiêu: giảm theo dòng Giảm tiêu hao nội lực của đồ và Buff cùng tên, tối đa giảm 60%</summary>
-        double MpCost(SkillDef sd) => sd.Mp * (1 - Math.Max(0, Math.Min(0.6, Player.St.ManaCost + Mod(Player, ModK.ManaCost))));
+        double MpCost(SkillDef sd) => (sd.Gather ? GatherMp() : sd.Mp) * (1 - Math.Max(0, Math.Min(0.6, Player.St.ManaCost + Mod(Player, ModK.ManaCost))));
         /// <summary>
         /// Tầm tung khi có mục tiêu: chiêu quanh thân (nova) chỉ trúng trong bán kính của nó, nên lệnh đánh phải đi vào trong bán kính đó
         /// (trước dùng tầm 7 ô, tung từ xa rồi đánh vào khoảng không)
@@ -77,11 +77,22 @@ namespace LacKiem.Sim
             // Vận tụ khí theo nhịp của cấp chiêu, không theo tốc đánh
             p.State = "cast"; p.StateT = 0; p.CastDur = sd.Gather ? sd.Cast : sd.Cast / (1 + Math.Min(Attrs.CAPS.Haste, p.St.Haste + Mod(p, ModK.Haste))); p.Path = new List<Pt>();
             if (!sd.Gather) Gathering = false;
-            if (Tr(sd.Qi)) Qi = Math.Max(0, Qi - sd.Qi.Value);
+            if (Tr(sd.Qi)) SpendQi(sd.Qi.Value);
             // Cửa sổ nối chiêu tính từ lúc dứt động tác (CHAIN_WIN)
-            if (Tr(sd.Chain)) ChainStart(sd.Chain.Value, p.CastDur);
+            ChainStart(sd, p.CastDur);
             pend = new Pending { Sd = Skills.SKILL[id], Target = target, X = x, Y = y, Fired = false };
             if (Tr(sd.Debuff?.Chance)) pend.Proc = procRng.Chance(sd.Debuff.Chance.Value);
+            // Lên tầng chiêu (chiêu phụ JX2) theo May Mắn: tầng 3 trước rồi tầng 2; không có May Mắn thì không gieo (sim không đổi)
+            if (sd.Ups != null && sd.Ups.Length > 0)
+            {
+                if (sd.Ups.Length > 1 && p.St.Tier3 > 0 && procRng.Chance(p.St.Tier3)) pend.Up = sd.Ups[1];
+                else if (p.St.Tier2 > 0 && procRng.Chance(p.St.Tier2)) pend.Up = sd.Ups[0];
+                if (pend.Up != null)
+                {
+                    var udb = UpDebuff(sd.Debuff, pend.Up.Debuff); pend.Proc = !Tr(udb?.Chance) || procRng.Chance(udb.Chance.Value);
+                    Emit(new SkillUpEvent { X = p.X, Y = p.Y, Id = p.Id, Skill = id, Name = pend.Up.Name });
+                }
+            }
             if (jueProcs.Count > 0) JueCast(id);
             if (sd.Rush)
             {
@@ -192,26 +203,57 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Một loạt đạn của chiêu bolt từ người chơi về phía (tx, ty): Count mũi tỏa Spread, cách nhau Gap giây, dải quét cuối Finish</summary>
-        void FireBolts(Actor p, SkillDef sd, double co, double tx, double ty)
+        void FireBolts(Actor p, SkillDef sd, double co, double tx, double ty, double? push = null)
         {
+            push = push ?? sd.Push;
             double n = sd.Count ?? 1, b = JsMath.Atan2(ty - p.Y, tx - p.X);
             // Quãng bay: Range + 1,2 ô; chiêu có Fly thì bay Fly lần tầm tung (Tích Dương bay gấp đôi tầm)
             double fly = sd.Fly.HasValue ? sd.Range * sd.Fly.Value : sd.Range + 1.2;
             for (int i = 0; i < n; i++)
             {
                 double a = b + (n > 1 ? (i / (n - 1) - 0.5) * (sd.Spread ?? 0) : 0), v = 13;
-                Projs.Add(new Projectile { Id = nid++, X = p.X, Y = p.Y, Vx = JsMath.Cos(a) * v, Vy = JsMath.Sin(a) * v, Left = fly, Owner = p.Id, Skill = sd, Coef = co, Pierce = sd.Pierce == true || JuePierce(), Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = sd.Radius * Skills.PROJ_HIT_K, Delay = (sd.Gap ?? 0) * i, Push = sd.Push.HasValue && i == (int)n - 1 ? sd.Push.Value : 0 });
+                Projs.Add(new Projectile { Id = nid++, X = p.X, Y = p.Y, Vx = JsMath.Cos(a) * v, Vy = JsMath.Sin(a) * v, Left = fly, Owner = p.Id, Skill = sd, Coef = co, Pierce = sd.Pierce == true || JuePierce(), Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = sd.Radius * Skills.PROJ_HIT_K, Delay = (sd.Gap ?? 0) * i, Push = push.HasValue && i == (int)n - 1 ? push.Value : 0 });
             }
             // Dải lửa quét cuối: rộng gấp đôi, xuyên thấu, đi sau luồng cuối cùng
             if (sd.Finish.HasValue)
                 Projs.Add(new Projectile { Id = nid++, X = p.X, Y = p.Y, Vx = JsMath.Cos(b) * 13, Vy = JsMath.Sin(b) * 13, Left = fly, Owner = p.Id, Skill = sd, Coef = co * sd.Finish.Value, Pierce = true, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = sd.Radius * 2 * Skills.PROJ_HIT_K, Delay = (sd.Gap ?? 0) * n + Skills.WAVE_WAIT, Wave = true });
         }
 
+        /// <summary>Hiệu ứng xấu của tầng chiêu: chép hiệu ứng gốc rồi đè các trường tầng có ghi (thời gian, choáng, định thân, chậm, tỉ lệ)</summary>
+        static Buff UpDebuff(Buff db, Buff up)
+        {
+            if (up == null) return db;
+            var r = db?.Clone() ?? new Buff { Good = false };
+            if (up.Dur > 0) r.Dur = up.Dur;
+            if (up.Stun.HasValue) r.Stun = up.Stun; if (up.Root.HasValue) r.Root = up.Root;
+            if (up.Slow.HasValue) r.Slow = up.Slow; if (up.AtkSlow.HasValue) r.AtkSlow = up.AtkSlow;
+            if (up.Chance.HasValue) r.Chance = up.Chance;
+            return r;
+        }
+
+        /// <summary>Đòn ngoại công trúng người đang mang khiên triệt tiêu (Buff.PShield): trừ vào khiên trước, khiên hết thì tan</summary>
+        double AbsorbP(Actor a, double d)
+        {
+            foreach (var b in a.Buffs)
+            {
+                if (!(b.PShield > 0) || d <= 0) continue;
+                double k = Math.Min(b.PShield.Value, d); b.PShield -= k; d -= k;
+                if (b.PShield <= 0) b.T = 0;
+                Emit(new ResistEvent { X = a.X, Y = a.Y, Id = a.Id, Skill = b.Id, Block = true });
+            }
+            return d;
+        }
+
+        /// <summary>Điểm tiềm năng thật (đã cộng đồ) của một tiềm năng</summary>
+        static double PtsOf(Actor a, string attr) { int k = Array.IndexOf(Attrs.ATTR_IDS, attr); return a.St.Pts != null && k >= 0 ? a.St.Pts[k] : 0; }
+
         void Resolve(Pending q)
         {
             // Chiêu kiểu mới: số liệu đúng cấp lấy sẵn từ Skills.At, nên các hệ số "theo tầng" của chiêu cũ (lk) bằng 1
             var p = Player; double lv = SkillLv(q.Sd.Id); bool nw = Skills.IsNew(q.Sd); var sd = SkillAt(q.Sd.Id);
             double co = (nw ? sd.Coef + AttrBonus(p, sd.AttrK) : Skills.SkillCoef(sd, lv)) * q.K * (1 + ChainDmg(sd)); var t = MobAlive(q.Target);
+            // Tầng chiêu đã lên ở lần tung này: đòn mạnh thêm, hiệu ứng xấu của tầng cộng vào hiệu ứng của chiêu
+            if (q.Up != null) { sd = sd.CloneDef(); sd.Debuff = UpDebuff(sd.Debuff, q.Up.Debuff); co *= q.Up.K; }
             double lk(double k) => nw ? 1 : 1 + k * (lv - 1);
             double tx = t?.X ?? q.X, ty = t?.Y ?? q.Y;
             // Nhịp do Linh Điêu đánh: Điêu lao tới mục tiêu; Điêu chết thì nhịp này bỏ (chỉ còn đòn tiếng tiêu)
@@ -277,7 +319,8 @@ namespace LacKiem.Sim
                     if (Tr(sd.Heal)) HealPlayer(Atk(p, DmgOf(sd)) * sd.Heal.Value * lk(0.08));
                     break;
                 case "bolt":
-                    FireBolts(p, sd, co, tx, ty);
+                    // Đẩy lùi theo từng nhịp (Cà Sa Phục Ma: PushBeats)
+                    FireBolts(p, sd, co, tx, ty, sd.PushBeats != null && q.Beat >= 1 && q.Beat <= sd.PushBeats.Length ? sd.PushBeats[q.Beat - 1] : (double?)null);
                     // Kỳ Môn Thuẫn: còn thế đứng thì mỗi Volley giây bắn thêm một loạt (Game.Stance.cs)
                     if (Tr(sd.Volley) && q.Beat <= 1) StartVolley(sd, co);
                     break;
@@ -355,7 +398,7 @@ namespace LacKiem.Sim
                 case "buff":
                     {
                         // Vận tụ khí: mỗi nhịp +1 ô
-                        if (sd.Gather) { fx(p.X, p.Y, 1); AddQi(1); break; }
+                        if (sd.Gather) { fx(p.X, p.Y, 1); GatherHit(sd); break; }
                         // Bật tắt: đang bật thì tung lần nữa là tắt
                         if (sd.Toggle && p.Buffs.Exists(x => x.Id == sd.Id)) { p.Buffs = p.Buffs.FindAll(x => x.Id != sd.Id); Rev++; break; }
                         if (sd.Dance) StopDance();
@@ -367,6 +410,8 @@ namespace LacKiem.Sim
                         // Trên lôi đài khiên nhỏ theo cùng hệ số với sát thương đối kháng (Arena.PVP_DMG)
                         nb.Shield = Tr(b.Shield) ? b.Shield.Value * Atk(p, DmgOf(sd)) * lk(0.1) * (Duel != null ? Arena.PVP_DMG : 1) : (double?)null;
                         nb.Dr = Tr(b.Dr) ? b.Dr.Value + (nw ? 0 : 0.012 * (lv - 1)) : (double?)null;
+                        // Triệt tiêu ngoại công: lượng theo cấp chiêu cộng thêm theo Thể Chất (Gân cốt của JX2)
+                        if (Tr(b.PShield)) nb.PShield = b.PShield.Value + PtsOf(p, "thechat") * Skills.PSHIELD_PER_THECHAT;
                         if (sd.Toggle) { nb.T = double.PositiveInfinity; nb.Drain = sd.Drain; }
                         AddBuff(p, nb);
                         break;
@@ -460,7 +505,9 @@ namespace LacKiem.Sim
             double pen = src.St.Pen + Mod(src, ModK.Pen); if (pen > 0) def *= 1 - Math.Min(0.8, pen);
             double d = Atk(src, t) * coef * Rng.Range(0.9, 1.1) * (crit ? src.St.CritD : 1) * (1 - def / (def + 50 + 10 * src.Lvl));
             // Ngũ hành: tương khắc theo hệ của quái, rồi trừ kháng hệ của người bị đánh
-            d *= Attrs.ElemMul(e, dst.Def?.Elem ?? "vo") * (1 - Math.Min(Attrs.CAPS.EleRes, dst.St.Res[e]));
+            // Phá ngũ hành phòng ngự (Phá Ma Chú, Buff.NoElem): người bị đánh coi như không thuộc tính, không tương khắc, không kháng
+            if (!(dst.Buffs.Count > 0 && dst.Buffs.Exists(b => b.NoElem == true)))
+                d *= Attrs.ElemMul(e, dst.Def?.Elem ?? "vo") * (1 - Math.Min(Attrs.CAPS.EleRes, dst.St.Res[e]));
             double gap = dst.Lvl - src.Lvl;
             if (dst.Kind == "mob" && gap > 0) d *= Math.Max(0.35, 1 - gap * 0.045);
             if (dst.Kind != "mob" && gap < 0) d *= Math.Min(1.8, 1 - gap * 0.05);
@@ -473,6 +520,8 @@ namespace LacKiem.Sim
             // Xác suất giảm nửa sát thương nhận (dòng đồ JX2, Buff HalfDmg); chỉ gieo attrRng khi có xác suất
             double half = dst.St.HalfDmg + Mod(dst, ModK.HalfDmg);
             if (half > 0 && attrRng.Chance(Math.Min(0.75, half))) d *= 0.5;
+            // Triệt tiêu sát thương ngoại công (Vô Tướng Thần Công, Buff.PShield): trừ thẳng vào lượng còn lại
+            if (t != "noi" && dst.Buffs.Count > 0) d = AbsorbP(dst, d);
             ApplyDamage(dst, d, crit, src.Id, false);
             // Phản đòn: trả lại phần sát thương vừa nhận cho người đánh (không phản lại phản đòn: ApplyDamage không gọi Hit)
             double thorns = dst.St.Thorns + Mod(dst, ModK.Thorns);
@@ -538,6 +587,14 @@ namespace LacKiem.Sim
             if (dot && a == p) v *= 1 - p.St.DotRed;
             if (a == p || src == p.Id) CombatT = 0;
             if (a == p || (Duel != null && a.Id == Duel.MobId)) foreach (var b in a.Buffs) if (Tr(b.Shield) && v > 0) { double k = Math.Min(b.Shield.Value, v); b.Shield -= k; v -= k; if (b.Shield <= 0) b.T = 0; }
+            // Nội lực gánh sát thương (Vô Ngã Tâm Pháp, Buff.MpGuard): phần gánh trừ vào nội lực theo MpGuardK sát thương mỗi điểm
+            if (a == p && v > 0 && a.Mp > 0)
+                foreach (var b in a.Buffs)
+                {
+                    if (!(b.MpGuard > 0) || !(b.MpGuardK > 0)) continue;
+                    double pay = Math.Min(a.Mp, v * Math.Min(0.8, b.MpGuard.Value) / b.MpGuardK.Value);
+                    a.Mp -= pay; v -= pay * b.MpGuardK.Value; break;
+                }
             v = Math.Max(v > 0 ? 1 : 0, v); a.Hp -= v; if (!dot) a.Flash = 0.12;
             if (v > 0) Emit(new DmgEvent { X = a.X, Y = a.Y, V = Js.Round(v), Crit = crit, ToPlayer = a.Kind != "mob", Dot = dot, Id = a.Id });
             if (a.Kind == "mob" && !Tr(a.Target)) { var s = Actor(src); if (s != null) Aggro(a, s); }
@@ -726,7 +783,7 @@ namespace LacKiem.Sim
             if (d.Item != null)
             {
                 if (d.Item.Q < PickQ) return;
-                if (c.Bag.Count >= Chars.BAG_MAX) return;
+                if (Chars.BagFull(c)) return;
                 c.Bag.Add(d.Item); Emit(new LootEvent { Kind = "item", Text = Items.ItemName(d.Item), Q = d.Item.Q });
             }
             if (Tr(d.Money)) { c.Money += d.Money.Value; Emit(new LootEvent { Kind = "money", Text = "", N = d.Money, Q = 0 }); }

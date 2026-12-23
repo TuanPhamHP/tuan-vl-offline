@@ -1,5 +1,7 @@
-// Thiếu Lâm Võ Tông và Võ Đang Đạo Gia sau khi bỏ bộ chiêu làm tay (chủ dự án chốt 21/12/2026): hai nhánh dùng chiêu sinh từ JX2,
-// không còn tụ khí, chuỗi liên chiêu; save bản 15 (Thiếu Lâm chia nhánh) và bản 17 (đổi id vt_*, dg_* sang jx, bỏ chiêu kiểu cũ).
+// Thiếu Lâm Võ Tông và Võ Đang Đạo Gia sau khi bỏ bộ chiêu làm tay (chủ dự án chốt 21/12/2026): hai nhánh dùng chiêu sinh từ JX2; tụ khí
+// và chuỗi liên chiêu Võ Tông dựng lại theo JX2 ngày 23/12/2026 (Sim/Game.Qi.cs); save bản 15 (Thiếu Lâm chia nhánh) và bản 17 (đổi id
+// vt_*, dg_* sang jx, bỏ chiêu kiểu cũ).
+using System;
 using System.Linq;
 using LacKiem.Bot;
 using LacKiem.Core;
@@ -23,9 +25,8 @@ namespace LacKiem.Tests
             Assert.AreEqual("votong", c.Branch); Assert.AreEqual(13, g.MySkills.Count, "Võ Tông: đòn thường và 12 chiêu sư phụ dạy (route 4)");
             Assert.AreEqual("jxb4", g.BasicId); Assert.IsTrue(SkillsJx2.IsJx("votong") && SkillsJx2.IsJx("daogia"));
             Assert.AreEqual("gauntlet", c.Equip["weapon"].WeaponType, "thử Võ Tông phải cầm Bao Tay");
-            // Bỏ tụ khí, chuỗi liên chiêu: không chiêu nào vận khí, tiêu ô hay nằm trong chuỗi; HUD tụ khí không hiện (UsesQi)
-            Assert.IsFalse(g.UsesQi); Assert.IsNull(Skills.GatherOf("thieulam", "votong"));
-            foreach (var s in g.MySkills) Assert.IsTrue(!s.Gather && !s.Qi.HasValue && !s.Chain.HasValue, s.Id);
+            // Tụ khí theo JX2: Thất Bảo Chiếu Pháp vận khí, các chiêu quyền cước tiêu ô (HUD tụ khí hiện vì UsesQi)
+            Assert.IsTrue(g.UsesQi); Assert.AreEqual("jx34", Skills.GatherOf("thieulam", "votong").Id);
             // Chiêu làm tay đã bỏ khỏi bảng chiêu, kể cả bộ kiểu cũ của Nga Mi, Đường Môn, Ngũ Độc
             foreach (var id in new[] { "vt_lahanquyen", "vt_thatbao", "dg_tichduong", "dg_thaicuc", "nm1", "dm4", "nd6" }) Assert.IsNull(Skills.SKILL[id], id);
             // Chiêu con và biến thể Mật Tịch bậc trên không vào bảng chiêu (Bá Vương Tường Phụng Tiễn Vũ Mao, Vô Song...); chiêu mật tịch
@@ -111,7 +112,7 @@ namespace LacKiem.Tests
             Assert.AreEqual("jx38", c.Hotbar.Keys["Q"].S); Assert.IsFalse(c.Hotbar.Keys.Has("W"));
             CollectionAssert.AreEqual(new[] { "jx36", "", "", "" }, c.Hotbar.Sets[0].Take(4).ToArray());
             Assert.IsTrue(c.Bot.Skills.Has("jx41") && !c.Bot.Skills["jx41"] && !c.Bot.Skills.Has("vt_daitudi") && c.Bot.Skills.Keys().Count == 1);
-            var g = new Game(c, 1); Assert.AreEqual("jxb4", g.BasicId); Assert.IsFalse(g.UsesQi);
+            var g = new Game(c, 1); Assert.AreEqual("jxb4", g.BasicId); Assert.IsTrue(g.UsesQi);
             // Đạo Gia: chiêu dg_* đổi id, ba chiêu không có trong JX2 bỏ; Yếu Quyết trong túi đổi id, của chiêu đã bỏ thì mất
             var d0 = Chars.SimChar("Đạo Gia", BotConfig.DefaultBot()); d0.Sect = "vodang"; d0.Branch = "daogia"; d0.Lvl = 50;
             var d = JObject.Parse(SaveFile.Serialize(d0)); d["v"] = 16.0;
@@ -129,6 +130,68 @@ namespace LacKiem.Tests
             var tc = SaveFile.Parse(t.ToString(Newtonsoft.Json.Formatting.None), NOW);
             Assert.IsTrue(tc != null && tc.Skills.Keys().Count == 0 && tc.SkillPts == 1 + 9 && Skills.NeedBranch(tc.Sect, tc.Branch));
             Assert.IsTrue(new Game(tc, 2).ChooseBranch("jx6") && tc.Skills["jxb6"] == 1);
+        }
+    
+        /* ---------- Tụ khí, chuỗi liên chiêu Võ Tông theo JX2 (chủ dự án chốt 23/12/2026) ---------- */
+        const double DT = 0.05;
+        static Game VoTong()
+        {
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g = new Game(c, 5);
+            g.StartTest("thieulam", "votong"); g.Events.Clear(); return g;
+        }
+        static void Run(Game g, double sec) { for (int i = 0; i < sec / DT; i++) { g.Tick(DT); g.Events.Clear(); } }
+        /// <summary>Tung chiêu không cần mục tiêu rồi chờ dứt động tác</summary>
+        static void UseDone(Game g, string id) { Assert.AreEqual("ok", g.CanCast(id), id); g.Use(id); Idle(g); }
+        /// <summary>Chờ dứt động tác, dứt vận tụ khí và hàng lệnh</summary>
+        static void Idle(Game g) { for (int i = 0; i < 400 && (g.Player.State == "cast" || g.Queued != null || g.Gathering); i++) { g.Tick(DT); g.Events.Clear(); } }
+
+        [Test]
+        public void ThatBaoMoiLanMotOVaTranTheoCap()
+        {
+            var g = VoTong(); var p = g.Player;
+            Assert.AreEqual(Math.Min(Skills.QI_CAP, g.SkillLv("jx34")), g.QiMax, "trần ô bằng cấp Thất Bảo");
+            Assert.AreEqual(0, Skills.SKILL["jx34"].Cd, "Thất Bảo không hồi chiêu");
+            // Một lần thi triển (Cast) tích 1 ô, chiêu phụ có thể thêm 1
+            Assert.AreEqual("ok", g.Cast("jx34")); for (int i = 0; i < 60 && p.State == "cast"; i++) { g.Tick(DT); g.Events.Clear(); }
+            Assert.GreaterOrEqual(g.Qi, 1); Assert.LessOrEqual(g.Qi, 2, "mỗi lần +1 ô (chiêu phụ có thể +1)");
+            Assert.IsTrue(p.Buffs.Exists(b => b.Id == "jx34"), "còn ô thì có tăng sức Thất Bảo");
+            // Bấm nút Thất Bảo (Use) là vận liền từng lần tới khi đầy
+            UseDone(g, "jx34"); Assert.AreEqual(g.QiMax, g.Qi, "tụ tới trần");
+            Assert.AreEqual(28, Skills.QiMp(1)); Assert.AreEqual(35, Skills.QiMp(4)); Assert.AreEqual(40, Skills.QiMp(7), "nội lực tụ theo bậc");
+        }
+
+        [Test]
+        public void OHetHanTungO180Giay()
+        {
+            var g = VoTong(); var p = g.Player;
+            Assert.AreEqual("ok", g.Cast("jx34")); Idle(g); double q1 = g.Qi; Run(g, 100);
+            Assert.AreEqual("ok", g.Cast("jx34")); Idle(g); double q2 = g.Qi; Assert.Greater(q2, q1);
+            Run(g, 180 - 100 - 2 + 3); Assert.AreEqual(q2 - q1, g.Qi, "ô tụ trước hết hạn trước, ô sau còn");
+            Run(g, 100); Assert.AreEqual(0, g.Qi, "hết hạn cả"); Assert.IsFalse(p.Buffs.Exists(b => b.Id == "jx34"), "hết ô thì hết tăng sức Thất Bảo");
+        }
+
+        [Test]
+        public void ChuoiLienChieuTheoJx2()
+        {
+            var g = VoTong(); var p = g.Player;
+            UseDone(g, "jx34");
+            var t = g.Mobs.Find(m => m.Def.Id == "honhan"); g.Mobs.RemoveAll(m => m != t); t.X = p.X + 1; t.Y = p.Y; t.Path.Clear();
+            Assert.AreEqual("chain", g.CanCast("jx38"), "Vi Đà phải nối sau La Hán hoặc Ca Diệp");
+            double q = g.Qi; Assert.AreEqual("ok", g.Cast("jx35", t)); Assert.AreEqual(q - 1, g.Qi, "La Hán tốn 1 ô");
+            Assert.AreEqual("chain", g.CanCast("jx41"), "Đại Tu Di chỉ nối sau Vi Đà");
+            Idle(g);
+            Assert.AreEqual("ok", g.CanCast("jx39")); Assert.AreEqual("ok", g.Cast("jx39", t)); Assert.AreEqual(q - 3, g.Qi, "Văn Thù tốn 2 ô");
+            Idle(g);
+            Assert.AreEqual("chain", g.CanCast("jx41"), "sau Văn Thù không lên được Đại Tu Di"); Assert.AreEqual("ok", g.CanCast("jx42"), "sau Văn Thù lên được Vô Ảnh Cước");
+            // Cửa sổ sau Văn Thù 2 giây: chờ quá thì lỡ nhịp
+            Run(g, 2.5); Assert.AreEqual("chain", g.CanCast("jx42")); Assert.IsTrue(g.ChainLapsed(Skills.SKILL["jx42"]), "báo lỡ nhịp");
+        }
+
+        [Test]
+        public void DoiMapGiuOTuKhi()
+        {
+            var g = VoTong(); Assert.AreEqual("ok", g.Cast("jx34")); Idle(g); double q = g.Qi; Assert.Greater(q, 0);
+            g.Enter(g.Map.Def.Id); Assert.AreEqual(q, g.Qi, "đổi map vẫn giữ ô");
         }
     }
 }

@@ -144,6 +144,17 @@ namespace LacKiem.Core
         /// Nhận sát thương nhiều hơn thì dùng Dr âm (Dr −1 là gấp đôi)
         /// </summary>
         public double? Thorns, Pen, HalfDmg, ManaCost;
+        /// <summary>Triệt tiêu sát thương ngoại công (Vô Tướng Thần Công): đòn ngoại công trúng người mang bị trừ thẳng vào lượng này tới khi hết</summary>
+        public double? PShield;
+        /// <summary>Phá ngũ hành phòng ngự (Phá Ma Chú): người dính coi như không thuộc tính, không còn tương khắc hay kháng ngũ hành</summary>
+        public bool? NoElem;
+        /// <summary>
+        /// Nội lực gánh sát thương (Vô Ngã Tâm Pháp): phần MpGuard của mỗi đòn trúng người mang được trừ vào nội lực, mỗi điểm nội lực chặn
+        /// MpGuardK sát thương; hết nội lực thì đòn đi qua đủ
+        /// </summary>
+        public double? MpGuard, MpGuardK;
+        /// <summary>Huệ Nhãn Chú (Võ Tông): đang có ô tụ khí mà bị đánh trúng thì xác suất này hồi 1 ô (tốn Skills.QI_BACK_MP nội lực)</summary>
+        public double? QiBack;
         /// <summary>
         /// Phòng thủ khi máu thấp (Phụ Kỳ Lệnh, đợt MT3): sinh lực dưới LowHp (phần) thì phòng thủ ngoại công tăng LowDefP, nội công LowMdefP
         /// </summary>
@@ -174,6 +185,12 @@ namespace LacKiem.Core
 
     /// <summary>Một nhịp của đòn nhiều nhịp (SkillDef.Beats)</summary>
     public sealed class Beat { public double At, K; public Beat(double at, double k = 1) { At = at; K = k; } }
+
+    /// <summary>
+    /// Tầng chiêu (chiêu phụ của JX2) khi lên tầng nhờ May Mắn (Stats.Tier2, Tier3): tên tầng, hệ số đòn nhân thêm K, hiệu ứng xấu cộng vào
+    /// hiệu ứng của chiêu (trường có giá trị thì đè lên)
+    /// </summary>
+    public sealed class SkillUp { public string Name; public double K = 1; public Buff Debuff; }
 
     // SkillKind: 'strike' | 'nova' | 'bolt' | 'blast' | 'dash' | 'buff' | 'heal' | 'summon' | 'passive'
     public class SkillDef
@@ -243,6 +260,15 @@ namespace LacKiem.Core
         /// trước ô chặn; boss không bị đẩy
         /// </summary>
         public double? Push;
+        /// <summary>Đẩy lùi theo từng nhịp của đòn nhiều nhịp (Cà Sa Phục Ma: nhịp đầu 1 ô, nhịp sau 1,5 ô); có thì thay cho Push</summary>
+        public double[] PushBeats;
+        /// <summary>
+        /// Chuỗi liên chiêu Võ Tông theo JX2 (FormerSkillID, skill_cast_effect_time): After là các chiêu phải vừa ra ngay trước (một trong số
+        /// đó, cửa sổ còn mở); Link là số giây cửa sổ chiêu này mở cho chiêu nối sau, tính từ lúc dứt động tác
+        /// </summary>
+        public string[] After; public double? Link;
+        /// <summary>Tầng 2, tầng 3 của chiêu (SkillUp); null là chiêu không lên tầng</summary>
+        public SkillUp[] Ups;
         /// <summary>
         /// Chiêu triệu hồi kiếm (Vạn Kiếm Quy Tông): số thanh kiếm và bán kính tìm địch quanh điểm nhắm (ô). Mỗi thanh lao tới một kẻ
         /// địch, đâm Ticks lần cách nhau Every giây, mỗi lần gây sát thương trong bán kính Radius quanh kẻ địch đó

@@ -90,9 +90,11 @@ namespace LacKiem.Data
         /// <summary>
         /// Cứ CENSER_EVERY giây, mỗi người có CENSER_P dính trạng thái của từng màu còn lư hương; thời gian bằng số lư hương màu đó còn lại
         /// × CENSER_DUR giây. Phá một cái thì trong CENSER_LIMIT giây phải phá nốt hai cái cùng màu, không thì cả màu hồi sinh. Phá hết một
-        /// màu thì Đại trang chủ ra
+        /// màu thì Đại trang chủ ra.
+        /// [CENSER_LIMIT: JX2 cho 6 chu kỳ = 84 giây; ba lư hương cùng màu trên bản đồ của game cách nhau tới khoảng 150 ô đường đi (qua cầu),
+        /// với tốc chạy của game 84 giây không kịp đi hết, nên quy đổi thành 150 giây]
         /// </summary>
-        public const double CENSER_EVERY = 28, CENSER_P = 0.5, CENSER_DUR = 60 / 18.0, CENSER_LIMIT = 84, CENSER_SLOW = 0.5;
+        public const double CENSER_EVERY = 28, CENSER_P = 0.5, CENSER_DUR = 60 / 18.0, CENSER_LIMIT = 150, CENSER_SLOW = 0.5;
 
         /* ---------- Ải 5 Tàng Kiếm Các (TKS ACT5) ---------- */
         /// <summary>Ngũ hành theo thứ tự của script (1 Kim, 2 Mộc, 3 Thủy, 4 Hỏa, 5 Thổ), tên và tiềm năng cần để rút kiếm từng hệ</summary>

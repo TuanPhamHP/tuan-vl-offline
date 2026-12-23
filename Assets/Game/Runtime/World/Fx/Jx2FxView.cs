@@ -32,6 +32,13 @@ namespace LacKiem.Runtime
         /// hình tên bay (vai "fly") của chiêu khác cùng hệ phái
         /// </summary>
         static readonly Dictionary<string, string> FLY_FROM = new Dictionary<string, string> { ["jx739"] = "jx735" };
+        /// <summary>
+        /// Chiêu rơi kiếm không có đạn trong lõi (Chân Vũ Thất Tiệt Kiếm: 7 kiếm khí đứng yên giáng xuống vùng): mỗi nhịp nổ phát chừng này
+        /// bản hiệu ứng vai "fly" (420_c, kiếm giáng từ trên cao) rải trong bán kính nổ, lệch nhau tới RAIN_LAG giây (chủ dự án 23/12/2026:
+        /// "không thấy hiệu ứng tung chiêu gì cả"; trước đây vai fly chỉ bám đạn nên không bao giờ phát)
+        /// </summary>
+        static readonly Dictionary<string, int> RAIN = new Dictionary<string, int> { ["jx145"] = 4 };
+        const float RAIN_LAG = 0.15f;
         static readonly Dictionary<string, Jx2Fx> cache = new Dictionary<string, Jx2Fx>();
         static readonly Dictionary<int, AssetBundle> packs = new Dictionary<int, AssetBundle>();
         static readonly HashSet<int> loading = new HashSet<int>();
@@ -130,6 +137,9 @@ namespace LacKiem.Runtime
 
         Game game;
         readonly List<(float At, Jx2FxTable.Entry E)> queue = new List<(float, Jx2FxTable.Entry)>();
+        /// <summary>Kiếm giáng chờ phát (RAIN): thời điểm, hiệu ứng, chỗ rơi</summary>
+        readonly List<(float At, Jx2FxTable.Entry E, double X, double Y)> rain = new List<(float, Jx2FxTable.Entry, double, double)>();
+        readonly System.Random rainRng = new System.Random(145);
         float clock;
 
         public static void OnEvent(GameEvent e, Game g)
@@ -163,6 +173,19 @@ namespace LacKiem.Runtime
                     }
                     var fx = pick != null ? Get(pick) : null;
                     if (fx != null) v.Spawn(fx, f.X, f.Y, Iso.Yaw(f.Dir), false, 0, null);
+                    // Kiếm giáng rải trong vùng nổ (RAIN)
+                    if (RAIN.TryGetValue(f.Skill ?? "", out int rn))
+                        foreach (var en in l)
+                            if (en.Role == "fly")
+                            {
+                                double r = Math.Max(0.8, f.R * 0.85);
+                                for (int k = 0; k < rn; k++)
+                                {
+                                    double a = v.rainRng.NextDouble() * Math.PI * 2, d = r * Math.Sqrt(v.rainRng.NextDouble());
+                                    v.rain.Add((v.clock + (float)v.rainRng.NextDouble() * RAIN_LAG, en, f.X + Math.Cos(a) * d, f.Y + Math.Sin(a) * d));
+                                }
+                                break;
+                            }
                     break;
                 }
             }
@@ -278,7 +301,7 @@ namespace LacKiem.Runtime
         void ClearAll()
         {
             for (int i = lives.Count - 1; i >= 0; i--) Kill(i);
-            queue.Clear(); hero = null; zoneNext.Clear();
+            queue.Clear(); rain.Clear(); hero = null; zoneNext.Clear();
         }
 
         void OnDestroy()
@@ -306,6 +329,14 @@ namespace LacKiem.Runtime
                 if (fx == null) continue;
                 bool persist = en.Role == "persist";
                 Spawn(fx, pl.X, pl.Y, Iso.Yaw(pl.Dir), persist, persist ? Mathf.Clamp(fx.Duration * 0.002f, 1.5f, 3f) : 0, null, true);
+            }
+
+            // Kiếm giáng (RAIN) tới giờ rơi
+            for (int i = rain.Count - 1; i >= 0; i--)
+            {
+                if (rain[i].At > clock) continue;
+                var rr = rain[i]; rain.RemoveAt(i);
+                var fx = Get(rr.E); if (fx != null) Spawn(fx, rr.X, rr.Y, Iso.Yaw(pl.Dir), false, 0, null);
             }
 
             // Hiệu ứng bám đạn

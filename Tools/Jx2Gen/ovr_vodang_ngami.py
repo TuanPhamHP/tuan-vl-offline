@@ -54,7 +54,14 @@ OVR = {
           'why': 'địa kiếm nổ ở điểm nhắm rồi tỏa 4 luồng kiếm khí hình chữ thập (chiêu con 346, 4 viên hình thế 3): nổ rồi tỏa 4 luồng (Rays), mỗi kẻ địch trúng một lần'},
     144: {'ticks': None, 'every': None, 'cs': {'Rays': 8, 'RayLen': 7}, 'coef': 15.795, 'cast': 5, 'impact': 0.8, 'lo': {'coef': 8.19},
           'why': 'thức 1 nổ ở vị trí chỉ định (546% → 1053%), thức 2 tỏa 8 hướng (chiêu con 283): nổ rồi tỏa 8 luồng; trước đó thành vùng 2 nhịp kẹp hệ số 6. Luồng tỏa trong lõi mang cùng hệ số vụ nổ (JX2 chỉ khoảng một nửa)'},
+    # Vô Ngã Tâm Pháp: nội lực gánh 25% → 67% sát thương nhận, mỗi điểm nội lực chặn 4,5 → 7,5 sát thương (state_mana_replace_per_damage,
+    # state_mana_replace_damage_per / 10); trước đây bộ sinh quy thành giảm sát thương 12,5% → 33,5%, không trừ nội lực (chủ dự án 23/12/2026)
+    132: {'buff': {'MpGuard': 0.67, 'MpGuardK': 7.5}, 'lo': {'buff': {'MpGuard': 0.25, 'MpGuardK': 4.5}},
+          'why': 'nội lực gánh 25% → 67% sát thương, mỗi điểm nội lực chặn 4,5 → 7,5 sát thương (trước là Dr 12,5% → 33,5%)'},
     145: {'radius': 2.5, 'beats': [(0.826, 1), (0.98, 1)], 'impact': 0.826,
+          # Chiêu phụ khi lên tầng: Thất Tinh Lạc Trường Không công +25%, choáng 2 giây; Bắc Đẩu Chuyển Thái Hư công +50%, choáng 3 giây
+          'ups': [{'name': 'Thất Tinh Lạc Trường Không', 'k': 1.25, 'debuff': {'Stun': True}, 'dur': 2},
+                  {'name': 'Bắc Đẩu Chuyển Thái Hư', 'k': 1.5, 'debuff': {'Stun': True}, 'dur': 3}],
           'why': '7 kiếm khí rơi như thất tinh trong một vùng, "sát thương diện rộng": vùng nổ bán kính 2,5 ô, một mục tiêu dính khoảng 2 trong 7 kiếm (ước lượng); trước đó cả 7 kiếm cùng rơi vào một mục tiêu, tổng hệ số 60'},
     138: {'coef': 0, 'stance': {'DefP': 1.0}, 'stance_dur': 2, 'lo': {'stance_dur': 0.5},
           'why': 'dịch chuyển tới chỗ chỉ định, không gây sát thương; tới nơi tăng phòng ngự 100% trong 0 → 2 giây (cấp 1 JX2 là 0 giây, đặt 0,5)'},

@@ -14,8 +14,11 @@ OVR = {
          'why': 'mô tả "20% định thân 1 giây" (dữ liệu 8% → 30%; Chance không nội suy theo cấp nên lấy 20%)'},
     29: {'push': 0.8, 'debuff': {'Stun': True}, 'debuff_dur': 0.5,
          'why': 'xung kích "100% đẩy lui đối phương", "chặn đối phương xuất chiêu 50% → 100%": đẩy lùi 0,8 ô (mức mặc định z = 3, ước lượng) và choáng 0,5 giây làm ngắt chiêu'},
-    31: {'single': None, 'radius': 1.0,
-         'why': '"tấn công địch trong phạm vi nhỏ 2 lần liên tục": đòn quạt trước mặt, không phải một mục tiêu'},
+    31: {'single': None, 'radius': 1.0, 'debuff': None,
+         'ups': [{'name': 'Đạt Ma Quan Triều Kình', 'k': 1.25, 'debuff': {'Stun': True, 'Chance': 0.5}, 'dur': 2},
+                 {'name': 'Đạt Ma Vô Lượng Kình', 'k': 1.5, 'debuff': {'Stun': True, 'Chance': 0.8}, 'dur': 2}],
+         'why': '"tấn công địch trong phạm vi nhỏ 2 lần liên tục": đòn quạt trước mặt, không phải một mục tiêu. Choáng chỉ có khi lên tầng (chủ dự án '
+                '23/12/2026): tầng 2 Đạt Ma Quan Triều Kình công +25%, 50% choáng 2 giây; tầng 3 Đạt Ma Vô Lượng Kình công +50%, 80% choáng 2 giây'},
     32: {'lo': {'ticks': 3, 'stance': {'DefP': 0.15, 'AtkP': 0.01, 'Dr': 0.01}},
          'stance': {'DefP': 0.3, 'AtkP': 0.5, 'Dr': 0.3}, 'stance_dur': 30,
          'why': 'mỗi giây một đạo chiến khí (cấp 1: 3 đạo, cấp 20: 10 đạo) phóng Phật tượng; mỗi đạo cộng dồn phòng ngự, +5% ngoại công, '
@@ -28,12 +31,19 @@ OVR = {
          'why': 'cấp 1 chỉ 1 chưởng x=70 z=90 (hệ số 1,39), cấp 7 mới 2 chưởng: lõi dùng chung 2 nhịp cho mọi cấp nên cấp 1 mỗi nhịp 0,7 (trước chép nhầm hệ số cấp 7)'},
     47: {'passive': ({'defP': 0.075}, {'defP': 0.175}),
          'why': '"nội lực triệt tiêu 15% → 35% sát thương" (mana_replace_per_damage): lõi chưa có khiên nội lực, quy về phòng thủ z/200 như Vô Ngã Tâm Pháp'},
-    49: {'radius': 0.6, 'debuff': {'Slow': 0.5, 'AtkSlow': 0.3, 'Chance': 0.75}, 'lo': {'debuff': {'Slow': 0, 'AtkSlow': 0, 'Chance': 0.75}},
-         'why': 'pháp chú lên một đối phương; giảm tốc chạy 0 → 50%, tốc đánh 0 → 30% (cấp 1 chưa có, trước cấp 1 đã giảm 30% tốc đánh)'},
+    49: {'radius': 0.6, 'debuff': {'NoElem': True, 'Slow': 0.5, 'AtkSlow': 0.3, 'Chance': 0.75},
+         'lo': {'debuff': {'NoElem': True, 'Slow': 0, 'AtkSlow': 0, 'Chance': 0.75}},
+         'why': 'pháp chú lên một đối phương, 75%: chuyển phòng ngự ngũ hành của đối phương thành không thuộc tính 60 giây (không còn tương khắc, '
+                'kháng ngũ hành; trước đây thiếu, chủ dự án báo sai hiệu quả 23/12/2026); giảm tốc chạy 0 → 50%, tốc đánh 0 → 30% theo cấp'},
     50: {'buff': {'MdefP': 0.6}, 'lo': {'buff': {'MdefP': 0.2}},
          'why': '"tăng nhiều phòng thủ nội công": nội công góp vào phòng ngự +70% → 250%, quy về nội phòng (MdefP) 20% → 60% (ước lượng) thay cho phòng thủ chung 30%'},
-    53: {'buff': {'Shield': 3}, 'lo': {'buff': {'Shield': 0.6}},
-         'why': 'triệt tiêu 2000 → 10000 điểm sát thương ngoại công: khiên tăng theo cấp (tỉ lệ 1:5, sàn cấp 1 của bộ sinh là 30%), trước cố định 1,5'},
+    53: {'buff': {'PShield': 10000}, 'lo': {'buff': {'PShield': 2000}},
+         'why': 'triệt tiêu 2000 → 10000 điểm sát thương ngoại công, trừ thẳng tới hết (chủ dự án 23/12/2026; trước là khiên chặn mọi sát thương theo '
+                'lực đánh), cộng thêm theo Thể Chất (Skills.PSHIELD_PER_THECHAT, ước lượng)'},
+    52: {'cast': 1.0, 'impact': 0.45, 'beats': [(0.45, 0.5), (0.7, 0.5)], 'push': 1.5, 'push_beats': [1, 1.5],
+         'why': 'chủ dự án 23/12/2026: thi triển nhanh hơn 70% (3,33 → 1 giây), đẩy lùi hai nhịp: nhịp đầu 1 ô, nhịp sau 1,5 ô (mỗi nhịp nửa lực đánh)'},
+    54: {'cast': 2.528,
+         'why': 'chủ dự án 23/12/2026: thời gian thi triển giảm 30% (3,611 → 2,528 giây)'},
     57: {'lo': {'ticks': 7, 'debuff': {'DefP': -0.2, 'Slow': 0}}, 'debuff': {'DefP': -0.6, 'Slow': 0.6},
          'why': 'niệm chú 7 giây (cấp 1) → 15 giây (cấp 20), mỗi giây một nhịp; cấp cao phòng ngự −40% và chậm 15% cộng thêm 10% mỗi giây: '
                 'cấp 20 quy về mức trần −60% phòng ngự, chậm 60% (ước lượng)'},
@@ -41,9 +51,19 @@ OVR = {
     # ---------------- Route 4: Thiếu Lâm Võ Tông (quyền) ----------------
     33: {'passive': ({'hpRegenP': 0.001, 'mpRegen': 0.3, 'dodgeP': 0.08, 'hpP': 0.07}, {'hpRegenP': 0.006, 'mpRegen': 1.5, 'dodgeP': 0.08, 'hpP': 0.16}),
          'why': '"tốc độ hồi phục ngoại thương" (physicalwound_per_add) không phải lực đánh: bỏ atkP'},
-    34: {'buff_dur': 180,
-         'why': 'mỗi ô nộ khí duy trì 180 giây (trước 300); AtkP 0,1 giữ tạm thay cho "đòn thường thành Thất Bảo Quyền Pháp hệ nội công"'},
-    42: {'single': None, 'radius': 1.2,
+    # Tụ khí, chuỗi liên chiêu Võ Tông theo JX2 (chủ dự án 23/12/2026; trước đó bộ sinh bỏ cost_gas_point, FormerSkillID,
+    # skill_cast_effect_time, skill_gaslimit nên cả nhánh không có tụ khí). Luật ở Sim/Game.Qi.cs
+    34: {'cd': 0, 'cs': {'Gather': True},
+         'why': 'Thất Bảo Chiếu Pháp là chiêu tụ khí: mỗi lần thi triển +1 ô (trần bằng cấp chiêu), không hồi chiêu, nội lực theo ô 28/35/40 '
+                '(Skills.QiMp); tăng sức bám theo khi còn ô; AtkP 0,1 giữ tạm thay cho "đòn thường thành Thất Bảo Quyền Pháp hệ nội công"'},
+    35: {'cs': {'Qi': 1, 'Link': 3, 'Chain': 1}, 'why': 'tiêu 1 ô, mở 3 giây cho Vi Đà Quyền, Văn Thù Xuất Vân Thối'},
+    36: {'cs': {'Qi': 1, 'Link': 3, 'Chain': 1}, 'why': 'tiêu 1 ô, mở 3 giây cho Vi Đà Quyền, Văn Thù Xuất Vân Thối'},
+    37: {'cs': {'Qi': 2}, 'buff': {'Dodge': 0.05, 'QiBack': 0.3}, 'lo': {'buff': {'Dodge': 0.05, 'QiBack': 0.15}},
+         'why': 'tiêu 2 ô; 300 giây: đang có ô mà bị đánh thì 15% → 30% hồi 1 ô (tốn 28 nội lực)'},
+    38: {'cs': {'Qi': 2, 'Link': 2, 'Chain': 2}, 'after': [35, 36], 'why': 'tiêu 2 ô, phải vừa ra La Hán Quyền hoặc Ca Diệp Thối; mở 2 giây'},
+    39: {'cs': {'Qi': 2, 'Link': 2, 'Chain': 2}, 'after': [35, 36], 'why': 'tiêu 2 ô, phải vừa ra La Hán Quyền hoặc Ca Diệp Thối; mở 2 giây'},
+    41: {'cs': {'Qi': 2, 'Link': 2, 'Chain': 3}, 'after': [38], 'why': 'tiêu 2 ô, chỉ nối sau Vi Đà Quyền'},
+    42: {'single': None, 'radius': 1.2, 'cs': {'Qi': 3, 'Link': 2, 'Chain': 3}, 'after': [38, 39],
          'why': '"đối với nhóm lớn kẻ địch, nhún người bay lên đá liên tục" (DamageRange 9): đá quạt trước mặt, không phải một mục tiêu'},
     43: {'buff': {'Haste': 0.5, 'AtkP': 0.35}, 'lo': {'buff': {'Haste': 0.5, 'AtkP': 0.1}},
          'why': '15 giây đòn thường thành Long Trảo Thủ: tốc đánh +450% → 600%, mỗi trảo 75% → 135%, bỏ qua 45% → 75% nội phòng: '

@@ -334,6 +334,11 @@ def learn_cs(s, maxlv):
     return f
 
 
+# Tốc xuất chiêu theo nhánh: thời gian thi triển chiêu tấn công (không gồm đòn thường) nhân hệ số này. Cái Bang Ô Y (bổng) chậm 20% theo
+# chủ dự án 23/12/2026 (tốc 0,8 lần, tức thời gian gấp 1 / 0,8)
+CAST_K = {'jx12': round(1 / 0.8, 4)}
+
+
 def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
     f = ['Id = "%s"' % sid, 'Sect = "%s"' % sect, 'Branch = "%s"' % branch]
     if basic:
@@ -437,6 +442,10 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
     both('Radius', round(g1.get('radius', 0), 2), round(G.get('radius', 0), 2))
     both('Cd', round(cd1, 3), round(cd2, 3))
     both('Mp', mp1, mp2)
+    # Tốc xuất chiêu theo nhánh (CAST_K): thời gian thi triển chiêu tấn công nhân thêm, sau mọi chỉnh tay
+    ck = CAST_K.get(branch, 1)
+    if ck != 1 and kind in ATTACK and not basic:
+        for d in ([G] if g1 is G else [G, g1]): d['cast'] = round(d.get('cast', 1) * ck, 3)
     if beats or ticks: f.append('Cast = %s' % num(G['cast']))
     else: both('Cast', g1.get('cast', G.get('cast', 1)), G.get('cast'))
     both('Coef', c1, c2)
@@ -493,7 +502,8 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
         # cấp 1 tối thiểu 30% cấp cao nhất (dữ liệu JX2 nhiều trạng thái chỉ ghi một mốc); chiêu mật tịch có số cấp 1 chỉnh tay thì giữ đúng số đó
         if s['id'] not in BOOK_SK or 'buff' not in (OVR.get(s['id'], {}).get('lo') or {}):
             for k, v in b2.items():
-                if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 and (b1.get(k) or 0) < v * 0.3: b1[k] = round(v * 0.3, 3)
+                # PShield là số điểm thật của JX2 ở cả hai mốc (2000 → 10000), không nâng sàn
+                if k != 'PShield' and isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 and (b1.get(k) or 0) < v * 0.3: b1[k] = round(v * 0.3, 3)
         dur1, dur2 = g1.get('buff_dur') or G.get('buff_dur') or 30, G.get('buff_dur') or 30
         f.append('Buff = ' + buff_cs(b1, dur1, True))
         delta = {k: v for k, v in b2.items() if num(v) != num(b1.get(k, 0))}
@@ -508,6 +518,13 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
     desc = clean((s.get('client') or {}).get('Desc'))
     for k, v in (G.get('cs') or {}).items():
         f.append('%s = %s' % (k, 'true' if v is True else 'false' if v is False else cs(v) if isinstance(v, str) else num(v)))
+    # Đẩy lùi theo từng nhịp ('push_beats': [ô nhịp 1, ô nhịp 2...]) và tầng chiêu khi lên tầng ('ups': [{'name', 'k', 'debuff', 'dur'}, ...])
+    # Chuỗi liên chiêu ('after': id chiêu phải vừa ra ngay trước)
+    if G.get('after'): f.append('After = new[] { %s }' % ', '.join(cs('jx%d' % x if isinstance(x, int) else x) for x in G['after']))
+    if G.get('push_beats'): f.append('PushBeats = new double[] { %s }' % ', '.join(num(x) for x in G['push_beats']))
+    if G.get('ups'):
+        f.append('Ups = new[] { %s }' % ', '.join('new SkillUp { Name = %s, K = %s%s }' % (
+            cs(u['name']), num(u.get('k', 1)), (', Debuff = ' + buff_cs(u['debuff'], u.get('dur'), False)) if u.get('debuff') else '') for u in G['ups']))
     if procs_cs(s['id']): f.append(procs_cs(s['id']))
     f += ['Fx = "%s"' % fx, 'Color = "%s"' % color, 'Icon = "%s"' % ICON[kind], 'Desc = %s' % cs(desc)]
     if s['id'] in YQ: f.insert(len(f) - 1, 'Yq = %s' % cs(YQ[s['id']]))

@@ -49,6 +49,11 @@ namespace LacKiem.Runtime
         const string VONGA = "dg_vonga";
         /// <summary>Chiêu của khiên đang vẽ (Vô Ngã hoặc Kỳ Môn Thuẫn), lấy màu theo chiêu đó</summary>
         string shieldSkill = VONGA;
+        /// <summary>
+        /// Tăng sức có vòng bảo hộ quanh thân suốt lúc còn hiệu lực (chủ dự án 23/12/2026): Vô Ngã Tâm Pháp (JX2), Kim Cang Bất Hoại, Vô Tướng
+        /// Thần Công (Thiền Tông), Kim Chung Tráo (Tục Gia)
+        /// </summary>
+        static readonly HashSet<string> GUARD = new HashSet<string> { "jx132", "jx50", "jx53", "jx26" };
         static readonly Color GOLD = Iso.Hex("#ffe27a"), STEEL = new Color(0.93f, 0.97f, 1f);
 
         const int GROUND = -19980;
@@ -1046,7 +1051,7 @@ namespace LacKiem.Runtime
         {
             // Khiên Vô Ngã, hoặc khiên chặn đòn bay của thế đứng Kỳ Môn Thuẫn (Buff.Block): cùng hình, màu theo chiêu
             var p = g.Player; bool on = false;
-            foreach (var b in p.Buffs) if (b.Id == VONGA || b.Block == true) { on = true; shieldSkill = Skills.SKILL[b.Id] != null ? b.Id : VONGA; break; }
+            foreach (var b in p.Buffs) if (b.Id == VONGA || b.Block == true || (b.Id != null && GUARD.Contains(b.Id))) { on = true; shieldSkill = Skills.SKILL[b.Id] != null ? b.Id : VONGA; break; }
             if (!on || p.Hp <= 0) { if (shieldOn) Shatter(); shieldOn = false; return; }
             var pp = WorldView.PosOf(p, al); var foot = Iso.W(pp.x, pp.y);
             if (!shieldOn) { shieldOn = true; shieldT = 0; }
