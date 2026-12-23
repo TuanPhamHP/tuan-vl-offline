@@ -269,6 +269,18 @@ namespace LacKiem.Sim
         TlPlot TlPlotOf(double id) { if (TL == null) return null; foreach (var p in TL.Plots) if (p.Id == id) return p; return null; }
         TlDisciple TlDisc(double id) { if (TL == null) return null; foreach (var d in TL.Disciples) if (d.Id == id) return d; return null; }
 
+        /// <summary>
+        /// Có việc cần người chơi ở Thế Lực (chấm đỏ trên nút HUD): ô chín, ô sâu bệnh, lò trống mà đủ nguyên liệu Hồi Khí Đan, đệ tử sắp
+        /// bỏ đi vì trung thành thấp
+        /// </summary>
+        public bool TlAttention()
+        {
+            var t = TL; if (t == null) return false;
+            foreach (var p in t.Plots) if (p.State == "ripe" || p.State == "sick") return true;
+            foreach (var d in t.Disciples) if (d.Loyal < LOYAL_WARN) return true;
+            return t.Brew == null && t.Store[HerbKey("thanh_linh_thao", 0)] >= Recipe("hoi_khi_dan").Main.N;
+        }
+
         /* ---------------- Lệnh Linh Điền ---------------- */
 
         /// <summary>Lý do chung không dùng được Thế Lực; null là dùng được</summary>

@@ -744,6 +744,8 @@ namespace LacKiem.Runtime
             // Chấm đỏ (hud.md mục 6): Phúc Lợi có mốc chờ nhận; Lôi Đài đủ điều kiện vào và còn trận có thưởng trong ngày; Túi Đồ còn
             // túi Yếu Quyết, Mật Tịch chưa mở
             MenuDot("welfare", g.WelfareReady() > 0);
+            // Thế Lực: ô chín, sâu bệnh, lò trống mà đủ nguyên liệu, đệ tử sắp bỏ đi (Game.TlAttention)
+            MenuDot("theluc", g.TlAttention());
             MenuDot("arena", g.Duel == null && c.Lvl >= Arena.MIN_LVL && c.Fame >= Arena.MIN_FAME && g.DuelLeft() > 0);
             if (g.Rev != dotRev)
             {

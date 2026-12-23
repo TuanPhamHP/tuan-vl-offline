@@ -260,6 +260,17 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void ChamDoKhiCoViec()
+        {
+            var g = NewG(); var t = g.TL;
+            Assert.IsFalse(g.TlAttention(), "mới mở, chưa có việc");
+            g.TlSow(t.Plots[0].Id, "thanh_linh_thao"); t.Plots[0].State = "ripe"; Assert.IsTrue(g.TlAttention(), "có ô chín");
+            g.TlHarvest(t.Plots[0].Id); Assert.IsTrue(g.TlAttention(), "đủ 3 Thanh Linh Thảo mà lò trống");
+            g.TlBrewStart("hoi_khi_dan", 0, "van"); Assert.IsFalse(g.TlAttention());
+            t.Lt = 1e4; g.TlRecruit(t.Candidates[0].Id); t.Disciples[0].Loyal = 10; Assert.IsTrue(g.TlAttention(), "đệ tử sắp bỏ đi");
+        }
+
+        [Test]
         public void BanTrongKho()
         {
             var g = NewG(); var k = HerbKey("tu_linh_hoa", 2); g.TL.Store[k] = 2; double lt = g.TL.Lt;
