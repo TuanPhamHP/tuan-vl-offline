@@ -101,6 +101,7 @@ namespace LacKiem.Tests
             string prev = null;
             foreach (var q in QuestsJx2.QUESTS)
             {
+                if (q.Arc != QuestsJx2.ARC) continue;
                 Assert.That(World.QuestOpen(q), q.Id + ": làm được ở thế giới JX2");
                 Assert.That(q.Giver, Is.EqualTo(QuestsJx2.GIVER)); Assert.That(q.After, Is.EqualTo(prev), q.Id + ": nối sau việc trước"); prev = q.Id;
                 foreach (var s in q.Steps)
@@ -127,6 +128,49 @@ namespace LacKiem.Tests
             var gv = World.Npc(QuestsJx2.GIVER); g.Player.X = gv.X; g.Player.Y = gv.Y + 1;
             Assert.That(g.TurnIn(QuestsJx2.FIRST)); Assert.That(c.Money, Is.GreaterThan(0));
             Assert.That(g.Offers(QuestsJx2.GIVER).Select(q => q.Id).ToArray(), Is.EqualTo(new[] { "tt2" }));
+        }
+
+        [Test]
+        public void LuyenCapVaDuaThuBanhNgo()
+        {
+            var c = Chars.NewChar("Thử", new NewLook { Species = "cao" }, LacKiem.Bot.BotConfig.DefaultBot(), Economy.SIM_EPOCH);
+            var g = new Game(c, 3);
+            void At(string npc) { var n = World.Npc(npc); g.Player.X = n.X; g.Player.Y = n.Y + 1; }
+            // Bước luyện tới cấp: nhận việc khi đã đủ cấp thì bước đó qua luôn; còn thiếu cấp thì lên cấp xong mới qua
+            foreach (var id in new[] { "tt1" }) c.Qdone.Add(id);
+            At(QuestsJx2.GIVER); Assert.That(g.AcceptQuest("tt2"));
+            var tt2 = Quests.QUEST["tt2"]; int lv = tt2.Steps.FindIndex(x => x.Kind == "level");
+            Assert.That(lv, Is.GreaterThan(0)); Assert.That(Quests.StepLabel(tt2.Steps[lv]), Does.StartWith("Luyện tới cấp 6"));
+            c.Quests["tt2"].Step = lv; Assert.That(g.QuestReady("tt2"), Is.False);
+            g.GainXp(World.XpNeed(c.Lvl, c.Rebirth) * 0.5); Assert.That(g.QuestReady("tt2"), Is.False, "chưa đủ cấp 6");
+            while (c.Lvl < 6) g.GainXp(World.XpNeed(c.Lvl, c.Rebirth));
+            Assert.That(g.QuestReady("tt2"), "lên cấp 6 là qua bước");
+
+            // Đưa thư: nhận ở Dã Tẩu, mang Bánh Ngô (Ngự Các khóa, 1 linh thạch khóa) tới Triệu Diên Niên ở Biện Kinh, trả ngay ở đó
+            c.Quests.Delete("tt2"); foreach (var id in new[] { "tt2", "tt3", "tt4", "tt5", "tt6" }) c.Qdone.Add(id);
+            c.Lvl = 10; c.Sect = "vodang"; g.Refresh();
+            At(QuestsJx2.GIVER); Assert.That(g.AcceptQuest("tt7"), "Đưa thư nhận ở Dã Tẩu");
+            const string trieu = "jx200_27";
+            Assert.That(g.QuestWhere("tt7").Npc, Is.EqualTo(trieu)); Assert.That(g.QuestWhere("tt7").Map, Is.EqualTo("jx200"));
+            g.Enter("jx200"); At(trieu);
+            Assert.That(g.TalkWaiting(trieu)); Assert.That(g.NpcMark(trieu), Is.EqualTo("?"));
+            Assert.That(g.Talk(trieu), Does.Contain("thiếu 1 Bánh Ngô"), "thiếu bánh thì nhắc");
+            Assert.That(g.QuestReady("tt7"), Is.False);
+            c.LsK = 5; Assert.That(g.BuyGoods(Shops.NGU_CAC_KHOA, "banh_ngo", 1)); Assert.That(c.LsK, Is.EqualTo(4), "1 linh thạch khóa");
+            g.Talk(trieu); Assert.That(g.QuestReady("tt7")); Assert.That(g.GoodsHave("banh_ngo", true) + g.GoodsHave("banh_ngo", false), Is.EqualTo(0), "bánh đã nộp");
+            Assert.That(g.Given(trieu).Exists(q => q.Id == "tt7"), "Triệu Diên Niên nhận trả");
+            Assert.That(g.TurnIn("tt7"));
+            Assert.That(g.Offers(trieu).Select(q => q.Id).ToArray(), Is.EqualTo(new[] { "b1", "b2" }), "trao hai bức thư");
+
+            // Thư cho Vương Nghiệp Vĩ: nhận là xong, về Tuyền Châu trả ở người nhận thư, rồi người đó có việc của nhánh 1C
+            Assert.That(g.AcceptQuest("b1")); Assert.That(g.QuestReady("b1"));
+            const string vuong = "jx100_33";
+            Assert.That(g.QuestWhere("b1").Npc, Is.EqualTo(vuong));
+            g.Enter(Jx2Maps.START); At(vuong);
+            Assert.That(g.NpcMark(vuong), Is.EqualTo("?")); Assert.That(g.TurnIn("b1"));
+            Assert.That(g.Offers(vuong).Select(q => q.Id).ToArray(), Is.EqualTo(new[] { "v1" }));
+            // Nhánh 1C nối liền tới việc cuối, mọi việc làm được ở thế giới JX2
+            foreach (var id in new[] { "v1", "v2", "v3", "v4", "v5" }) Assert.That(World.QuestOpen(Quests.QUEST[id]), id);
         }
 
         [Test]

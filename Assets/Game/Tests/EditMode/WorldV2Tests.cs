@@ -13,7 +13,7 @@ namespace LacKiem.Tests
 {
     public class WorldV2Tests
     {
-        static readonly string[] KINDS = { "kill", "collect", "talk", "reach", "interact", "defend", "elite", "sect" };
+        static readonly string[] KINDS = { "kill", "collect", "talk", "reach", "interact", "defend", "elite", "sect", "give", "level" };
         static readonly string[] LINES = { "main", "sect", "side", "daily", "arc", "world" };
         static readonly string[] THEMES = { "bamboo", "ridge", "grave", "snow", "blood" };
         static readonly string[] SPECIALS = { "slam", "summon", "poison", "frost", "blood" };
@@ -69,7 +69,9 @@ namespace LacKiem.Tests
                 if (gv == null) errs.Add(w + "Giver '" + q.Giver + "' không có trong NPCS");
                 else if (!World.IsTown(gv.Map)) errs.Add(w + "Giver '" + q.Giver + "' không đứng trong thành (Map '" + gv.Map + "')");
                 if (q.After != null && Quests.QUEST[q.After] == null) errs.Add(w + "After '" + q.After + "' không có");
-                if (q.Steps == null || q.Steps.Count == 0) { errs.Add(w + "không có bước nào"); continue; }
+                // NPC nhận trả (đưa thư): đứng trong thành; việc đưa thư có thể không có bước nào (nhận là xong, tới người nhận trả)
+                if (!string.IsNullOrEmpty(q.To)) { var to = World.Npc(q.To); if (to == null || !World.IsTown(to.Map)) errs.Add(w + "To '" + q.To + "' không có trong thành"); }
+                if (q.Steps == null || q.Steps.Count == 0 && string.IsNullOrEmpty(q.To)) { errs.Add(w + "không có bước nào"); continue; }
                 if (Quests.IsSide(q) && !(q.Xp > 0)) errs.Add(w + "dòng " + q.Line + " phải tự đặt Xp > 0");
                 if (!(q.Lvl >= 1)) errs.Add(w + "Lvl phải từ 1");
                 for (int i = 0; i < q.Steps.Count; i++)
@@ -79,6 +81,16 @@ namespace LacKiem.Tests
                     if (!(s.Need >= 1)) errs.Add(ws + "Need phải từ 1");
                     if (s.Kind == "talk") { var n = World.Npc(s.Npc); if (n == null) errs.Add(ws + "Npc '" + s.Npc + "' không có"); else if (!World.IsTown(n.Map)) errs.Add(ws + "Npc '" + s.Npc + "' không đứng trong thành"); continue; }
                     if (s.Kind == "sect") continue;
+                    // Nộp vật phẩm: NPC trong thành, món hàng có thật và mua được ở Ngự Các khóa (món kỹ năng sống, Shops.NGU_CAC_QUEST)
+                    if (s.Kind == "give")
+                    {
+                        var n = World.Npc(s.Npc); if (n == null || !World.IsTown(n.Map)) errs.Add(ws + "Npc '" + s.Npc + "' không có trong thành");
+                        if (ItemLooks.Goods(s.Item) == null) errs.Add(ws + "Item '" + s.Item + "' không phải món hàng");
+                        else if (Shops.Good(Shops.Of(Shops.NGU_CAC_KHOA), s.Item) == null) errs.Add(ws + "Item '" + s.Item + "' không bán ở Ngự Các khóa");
+                        continue;
+                    }
+                    // Luyện tới cấp: Map là nơi gợi ý, có thể trống
+                    if (s.Kind == "level") { if (!string.IsNullOrEmpty(s.Map) && World.MAP[s.Map] == null) errs.Add(ws + "Map '" + s.Map + "' không có"); continue; }
                     var m = string.IsNullOrEmpty(s.Map) ? null : World.MAP[s.Map];
                     if (m == null) { errs.Add(ws + "Map '" + s.Map + "' không có"); continue; }
                     if (s.Kind == "reach" || s.Kind == "interact")

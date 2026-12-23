@@ -493,7 +493,7 @@ namespace LacKiem.Runtime
             {
                 if (rows.Count >= TRACK_MAX) { more++; continue; }
                 var q = Quests.QUEST[id]; var s = g.Qstep(id); double n = c.Quests[id].N; bool ok = g.QuestReady(id);
-                var txt = ok || s == null ? $"Về gặp {Quests.NpcName(q.Giver)}{TownOf(g, q.Giver)}" : s.Need > 1 ? $"{Quests.StepLabel(s)}: {Fmt.Num(n)}/{Fmt.Num(s.Need)}" : Quests.StepLabel(s);
+                var txt = ok || s == null ? $"Về gặp {Quests.NpcName(Quests.ToOf(q))}{TownOf(g, Quests.ToOf(q))}" : s.Need > 1 ? $"{Quests.StepLabel(s)}: {Fmt.Num(n)}/{Fmt.Num(s.Need)}" : Quests.StepLabel(s);
                 string tag = q.Line == "arc" ? "Cốt truyện · " : q.Line == "world" ? "Thế giới · " : "";
                 rows.Add((tag + q.Name, txt, ok, () => app.GoQuest(id)));
             }

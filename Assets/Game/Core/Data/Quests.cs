@@ -257,6 +257,8 @@ namespace LacKiem.Data
         public static string ArcOf(QuestDef q) => string.IsNullOrEmpty(q?.Arc) ? "Chuyện giang hồ" : q.Arc;
 
         public static string NpcName(string id) => World.Npc(id)?.Name ?? id;
+        /// <summary>NPC nhận trả của một nhiệm vụ: QuestDef.To, trống thì người giao</summary>
+        public static string ToOf(QuestDef q) => string.IsNullOrEmpty(q?.To) ? q?.Giver : q.To;
         /// <summary>Tên thành NPC đứng, để chỉ đường ("ở Biện Kinh"); NPC của Lạc Hà Trấn hoặc không rõ thì rỗng</summary>
         static string NpcWhere(string id) { var n = World.Npc(id); return n == null || n.Map == World.HOME ? "" : " ở " + (World.MAP[n.Map]?.Name ?? n.Map); }
 
@@ -276,6 +278,8 @@ namespace LacKiem.Data
                 case "interact": return s.Need == 1 ? "Điều tra " + Str(s.Obj) + where : "Điều tra " + Js.Num(s.Need) + " " + Str(s.Obj) + where;
                 case "defend": return "Canh " + Str(s.Obj) + " qua " + Js.Num(s.Need) + " đợt " + mob;
                 case "elite": return "Hạ " + Str(s.Obj) + where;
+                case "give": return "Mang " + Js.Num(s.Need) + " " + Str(ItemLooks.Goods(s.Item)?.Name ?? s.Item) + " tới " + Str(NpcName(s.Npc)) + NpcWhere(s.Npc);
+                case "level": return "Luyện tới cấp " + Js.Num(s.Need) + where;
                 case "sect": return World.JX2_ONLY ? "Bái sư ở Sứ giả môn phái, từ cấp " + Js.Num(Skills.SECT_JOIN_LVL) : "Bái sư ở Sứ giả Tịch Phong";
             }
             return null;

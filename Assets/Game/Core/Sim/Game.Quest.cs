@@ -59,13 +59,14 @@ namespace LacKiem.Sim
         public List<QuestDef> Given(string npc)
         {
             var r = new List<QuestDef>();
-            foreach (var id in C.Quests.Keys()) { var q = Quests.QUEST[id]; if (q != null && q.Giver == npc) r.Add(q); }
+            // NPC nhận trả khác người giao (QuestDef.To): việc đã xong hiện ở người nhận trả
+            foreach (var id in C.Quests.Keys()) { var q = Quests.QUEST[id]; if (q != null && (q.Giver == npc || Quests.ToOf(q) == npc && QuestReady(id))) r.Add(q); }
             return r;
         }
         /// <summary>Có bước "gặp người" đang chờ NPC này</summary>
         public bool TalkWaiting(string npc)
         {
-            foreach (var id in C.Quests.Keys()) { var s = Qstep(id); if (s?.Kind == "talk" && s.Npc == npc) return true; }
+            foreach (var id in C.Quests.Keys()) { var s = Qstep(id); if ((s?.Kind == "talk" || s?.Kind == "give") && s.Npc == npc) return true; }
             return SectTalkWaiting(npc);
         }
         /// <summary>Nhiệm vụ đang làm theo thứ tự hiển thị: chính tuyến, cốt truyện, thế giới, rồi dòng khác; cùng dòng thì theo thứ tự nhận</summary>
@@ -83,7 +84,7 @@ namespace LacKiem.Sim
         {
             var q = id != null ? Quests.QUEST[id] : null; if (q == null) return null; var s = Qstep(id);
             bool back = !C.Quests.Has(id) || QuestReady(id);
-            string npc = back ? q.Giver : s?.Kind == "talk" ? s.Npc : s?.Kind == "sect" ? World.NpcOfRole(World.TownWith(Map.Def.Id, "sect"), "sect")?.Id : null;
+            string npc = back ? (C.Quests.Has(id) ? Quests.ToOf(q) : q.Giver) : s?.Kind == "talk" || s?.Kind == "give" ? s.Npc : s?.Kind == "sect" ? World.NpcOfRole(World.TownWith(Map.Def.Id, "sect"), "sect")?.Id : null;
             string map = npc != null ? World.Npc(npc)?.Map : s?.Map;
             return new QuestSpot { Map = map != null && World.MAP.Has(map) ? map : World.HOME, Npc = npc };
         }
@@ -110,7 +111,7 @@ namespace LacKiem.Sim
         }
         public bool TurnIn(string id)
         {
-            var q = Quests.QUEST[id]; var c = C; if (q == null || !QuestReady(id) || !NearNpc(q.Giver)) return false;
+            var q = Quests.QUEST[id]; var c = C; if (q == null || !QuestReady(id) || !NearNpc(Quests.ToOf(q))) return false;
             int mi = Quests.MAIN.IndexOf(q); double st0 = mi >= 0 ? Economy.StoneQuest(mi) : 1;
             int pt = Economy.PotDropTier(q.Lvl, false); c.Quests.Delete(id); c.Qdone.Add(id); c.Money += q.Gold; c.LsK += st0; c.Iron += q.Iron ?? 0; c.Pots["hp"][pt] += q.Pots ?? 0;
             Log("Hoàn thành \"" + q.Name + "\": " + Js.Num(q.Xp) + " kinh nghiệm, " + Js.Num(q.Gold) + " đồng, " + Js.Num(st0) + " linh thạch khóa, " + Js.Num(q.Iron ?? 0) + " tinh thiết, " + Js.Num(q.Pots ?? 0) + " " + Economy.POTS["hp"][pt].Name + ", " + Js.Num(q.Fame) + " danh vọng.", "quest");
@@ -122,7 +123,21 @@ namespace LacKiem.Sim
         public string Talk(string npc)
         {
             if (!NearNpc(npc)) return ""; string say = "";
-            foreach (var id in C.Quests.Keys()) { var s = Qstep(id); if (s?.Kind != "talk" || s.Npc != npc) continue; say = s.Say ?? ""; if (say != "") Log(Quests.NpcName(npc) + ": \"" + say + "\"", "quest"); Advance(id); }
+            foreach (var id in C.Quests.Keys())
+            {
+                var s = Qstep(id); if (s == null || s.Npc != npc) continue;
+                if (s.Kind == "give")
+                {
+                    // Nộp vật phẩm: đủ món thì trừ (món khóa trước) rồi qua bước, thiếu thì NPC nhắc còn thiếu bao nhiêu
+                    string name = ItemLooks.Goods(s.Item)?.Name ?? s.Item; double have = GoodsHave(s.Item, true) + GoodsHave(s.Item, false);
+                    if (have < s.Need) { say = $"Còn thiếu {Js.Num(s.Need - have)} {name}. Ngự Các có bán đấy."; Log(Quests.NpcName(npc) + ": \"" + say + "\"", "quest"); continue; }
+                    double left = s.Need; foreach (bool lk in new[] { true, false }) { string k = Shops.MatKey(s.Item, lk); double take = Math.Min(left, C.Mats[k]); C.Mats[k] = C.Mats[k] - take; left -= take; }
+                    Log($"Đã nộp {Js.Num(s.Need)} {name} cho {Quests.NpcName(npc)}.", "quest");
+                    say = s.Say ?? ""; if (say != "") Log(Quests.NpcName(npc) + ": \"" + say + "\"", "quest"); Advance(id); continue;
+                }
+                if (s.Kind != "talk") continue;
+                say = s.Say ?? ""; if (say != "") Log(Quests.NpcName(npc) + ": \"" + say + "\"", "quest"); Advance(id);
+            }
             // Thư của việc sư môn gửi người này
             var letter = SectTalk(npc); if (say == "") say = letter;
             return say;
@@ -132,7 +147,7 @@ namespace LacKiem.Sim
         public string NpcMark(string npc)
         {
             var c = C; string role = NpcById(npc)?.Role;
-            foreach (var id in c.Quests.Keys()) { var s = Qstep(id); if ((Quests.QUEST[id]?.Giver == npc && QuestReady(id)) || (s?.Kind == "talk" && s.Npc == npc) || (s?.Kind == "sect" && role == "sect")) return "?"; }
+            foreach (var id in c.Quests.Keys()) { var s = Qstep(id); if ((Quests.ToOf(Quests.QUEST[id]) == npc && QuestReady(id)) || ((s?.Kind == "talk" || s?.Kind == "give") && s.Npc == npc) || (s?.Kind == "sect" && role == "sect")) return "?"; }
             // Việc sư môn: người nhận thư và sứ giả chờ trả việc hiện '?', sứ giả còn việc để giao hiện '!'
             string sm = SectMark(NpcById(npc)); if (sm == "?") return sm;
             foreach (var q in Quests.ByGiver(npc)) if (CanAccept(q.Id)) return "!";
@@ -150,12 +165,31 @@ namespace LacKiem.Sim
             var st = C.Quests[id]; var q = Quests.QUEST[id]; var s = StepAt(q, st.Step); if (s == null) return;
             if (!string.IsNullOrEmpty(s.Say) && s.Kind != "talk") Log(s.Say, "quest");
             st.Step++; st.N = 0; SkipDone(id);
-            if (st.Step >= q.Steps.Count) Log("Xong việc \"" + q.Name + "\", về gặp " + Quests.NpcName(q.Giver) + ".", "quest");
+            if (st.Step >= q.Steps.Count) Log("Xong việc \"" + q.Name + "\", về gặp " + Quests.NpcName(Quests.ToOf(q)) + ".", "quest");
             SyncQuest(); Emit(new QuestEvent()); Rev++;
         }
         static QuestStep StepAt(QuestDef q, double i) => i >= 0 && i < q.Steps.Count && i == Math.Floor(i) ? q.Steps[(int)i] : null;
-        /** Bỏ qua bước đã đạt sẵn: bái sư khi đã có phái */
-        void SkipDone(string id) { var st = C.Quests[id]; var q = Quests.QUEST[id]; while (StepAt(q, st.Step)?.Kind == "sect" && C.Sect != "tanthu") st.Step++; }
+        /** Bỏ qua bước đã đạt sẵn: bái sư khi đã có phái, luyện tới cấp khi đã đủ cấp */
+        bool SkipDone(string id)
+        {
+            var st = C.Quests[id]; var q = Quests.QUEST[id]; bool any = false;
+            for (var s = StepAt(q, st.Step); s != null && (s.Kind == "sect" && C.Sect != "tanthu" || s.Kind == "level" && C.Lvl >= s.Need); s = StepAt(q, st.Step))
+            {
+                if (s.Kind == "level" && !string.IsNullOrEmpty(s.Say)) Log(s.Say, "quest");
+                st.Step++; st.N = 0; any = true;
+            }
+            return any;
+        }
+        /// <summary>Bước luyện tới cấp: lên đủ cấp thì qua bước (gọi khi người chơi lên cấp)</summary>
+        void QuestLevel()
+        {
+            foreach (var id in C.Quests.Keys())
+            {
+                var s = Qstep(id); if (s?.Kind != "level" || C.Lvl < s.Need || !SkipDone(id)) continue;
+                if (QuestReady(id)) Log("Xong việc \"" + Quests.QUEST[id].Name + "\", về gặp " + Quests.NpcName(Quests.ToOf(Quests.QUEST[id])) + ".", "quest");
+                SyncQuest(); Emit(new QuestEvent()); Rev++;
+            }
+        }
         /** Sinh vật nhiệm vụ trên map hiện tại cho các bước đang làm, giữ vật đã có */
         void SyncQuest()
         {

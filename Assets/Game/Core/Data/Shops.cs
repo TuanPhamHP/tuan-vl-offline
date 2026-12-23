@@ -64,6 +64,8 @@ namespace LacKiem.Data
             [Economy.PILL] = new Cost { LsT = 10, LsK = 500 }, [Economy.PILL_DAI] = new Cost { LsT = 25, LsK = 1250 },
             // Hạt giống (chủ dự án chốt 20/12/2026): 3, 4, 8 linh thạch một hạt, Ngự Các khóa theo LSK_RATE
             ["hat_bo_de_binh_dan"] = P(3), ["hat_ho_lo"] = P(4), ["hat_bo_de_vang"] = P(8),
+            // Vật phẩm nhiệm vụ làm từ kỹ năng sống (chủ dự án 23/12/2026): chỉ bán ở Ngự Các khóa, 1 linh thạch khóa mỗi món
+            ["banh_ngo"] = new Cost { LsK = 1 }, ["linh_phu_chi"] = new Cost { LsK = 1 }, ["chu_sa"] = new Cost { LsK = 1 },
         };
 
         static ShopGood[] Stock(double rate, params string[] ids)
@@ -98,6 +100,11 @@ namespace LacKiem.Data
             // Tàng Kiếm Sơn Trang: lượt thứ hai trở đi trong ngày nộp một thiếp (Data/TangKiem.cs)
             TangKiem.TICKET,
         };
+        /// <summary>
+        /// Vật phẩm nhiệm vụ JX2 làm từ kỹ năng sống (Bánh Ngô, Linh Phù Chỉ, Chu Sa…): game chưa có kỹ năng sống nên bán ở Ngự Các khóa giá
+        /// 1 linh thạch khóa (chủ dự án 23/12/2026), Ngự Các thường không bán. Nhiệm vụ mới đòi món kỹ năng sống thì thêm vào đây
+        /// </summary>
+        public static readonly string[] NGU_CAC_QUEST = { "banh_ngo", "linh_phu_chi", "chu_sa" };
         /// <summary>Giá xu ở Ngự Các JX2 của các món có trong bảng ib.txt (Đại Bạch Câu hoàn 2/1/1007, Lệnh bài mở rộng rương 2/1/50257, ngựa Bách Thú)</summary>
         static readonly JsMap<double> NGU_CAC_XU = new JsMap<double>
         {
@@ -108,18 +115,20 @@ namespace LacKiem.Data
             [TangKiem.TICKET] = 20,
         };
         /// <summary>Mục của Ngự Các JX2 mà món nằm trong (hiện trên thẻ món)</summary>
-        public static string NguCacTab(string id) => id.StartsWith("hat_") ? "Lạc Viên" : id == Economy.PILL || id == Economy.PILL_DAI ? "Bảo Đường"
+        public static string NguCacTab(string id) => System.Array.IndexOf(NGU_CAC_QUEST, id) >= 0 ? "Nhiệm vụ" : id.StartsWith("hat_") ? "Lạc Viên" : id == Economy.PILL || id == Economy.PILL_DAI ? "Bảo Đường"
             : id.Contains("luan_hoi") || IsMatTich(id) ? "Cửu Huyền" : id == "mo_rong_ruong" || id == BAG_EXT_ITEM ? "Thông Thiên" : Mounts.Get(id) != null ? "Bách Thú" : "";
 
         static ShopGood[] NguCac(bool lsK)
         {
-            var r = new ShopGood[NGU_CAC_GOODS.Length];
-            for (int i = 0; i < r.Length; i++)
+            var r = new ShopGood[NGU_CAC_GOODS.Length + (lsK ? NGU_CAC_QUEST.Length : 0)];
+            for (int i = 0; i < NGU_CAC_GOODS.Length; i++)
             {
                 string id = NGU_CAC_GOODS[i]; double lsT = NGU_CAC_XU.TryGet(id, out var xu) ? xu * 2 : PRICE[id]?.LsT ?? 0;
                 // Giá khóa chủ dự án đặt riêng (đan ủy thác) vẫn giữ, món khác gấp LSK_RATE
                 r[i] = new ShopGood { Id = id, Price = lsK ? PRICE[id]?.LsK ?? lsT * LSK_RATE : lsT };
             }
+            // Ngự Các khóa bày thêm vật phẩm nhiệm vụ, giá riêng 1 linh thạch khóa
+            if (lsK) for (int i = 0; i < NGU_CAC_QUEST.Length; i++) r[NGU_CAC_GOODS.Length + i] = new ShopGood { Id = NGU_CAC_QUEST[i], Price = PRICE[NGU_CAC_QUEST[i]].LsK };
             return r;
         }
 
@@ -204,6 +213,7 @@ namespace LacKiem.Data
             if (id == Economy.PILL) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game.";
             if (id == Economy.PILL_DAI) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game, kinh nghiệm trong thời gian đó nhân " + Js.Num(Economy.OFFLINE_DAI_XP).Replace('.', ',') + ".";
             if (id == "loi_luan_hoi") return "Dùng khi trùng sinh.";
+            if (System.Array.IndexOf(NGU_CAC_QUEST, id) >= 0) return "Vật phẩm nhiệm vụ: mang tới người cần khi làm nhiệm vụ.";
             if (id == "mo_rong_ruong") return "Mở thêm trang rương ở Thủ khố.";
             if (id == BAG_EXT_ITEM) return "Dùng: mở trang hành trang mở rộng thứ hai, thêm " + Js.Num(30) + " ô.";
             if (id == TangKiem.TICKET) return "Vào Tàng Kiếm Sơn Trang từ lượt thứ hai trong ngày: mỗi lượt nộp một thiếp.";

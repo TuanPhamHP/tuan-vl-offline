@@ -210,6 +210,11 @@ namespace LacKiem.Data
             // Đan ủy thác (chủ dự án thêm 19/12/2026): tên, lời dẫn, tranh của agent thiết kế. Dòng công dụng nằm ở Shops.UseLine
             ["bach_cau_hoan"] = new GoodsLook { Name = "Bạch Câu Hoàn", Kind = "Bạch Câu Hoàn", Desc = "Uống xong ngủ một giấc, tỉnh dậy thì ngựa trắng đã chạy qua khe cửa tám lần. Người ngủ, kiếm vẫn tự luyện.", Art = "bach_cau_hoan", Quality = 2 },
             ["dai_bach_cau_hoan"] = new GoodsLook { Name = "Đại Bạch Câu Hoàn", Kind = "Đại Bạch Câu Hoàn", Desc = "Ngựa trắng phi nước đại, tám giờ ngủ học bằng mười hai giờ thức. Tỉnh dậy chỉ thấy mình giỏi hơn mà không nhớ vì sao.", Art = "dai_bach_cau_hoan", Quality = 3 },
+            // Vật phẩm nhiệm vụ JX2 làm từ kỹ năng sống (game chưa có kỹ năng sống): bán ở Ngự Các khóa giá 1 linh thạch khóa (chủ dự án
+            // 23/12/2026, Shops.NGU_CAC_QUEST). Tên theo JX2; lời dẫn là chữ tạm của agent code, chưa có tranh, chờ agent thiết kế
+            ["banh_ngo"] = new GoodsLook { Name = "Bánh Ngô", Kind = "Vật phẩm nhiệm vụ", Desc = "Bánh ngô nướng than của tửu lâu Tuyền Châu. Đem làm quà thì quan lớn cũng gật gù.", Art = "banh_ngo", Quality = 0 },
+            ["linh_phu_chi"] = new GoodsLook { Name = "Linh Phù Chỉ", Kind = "Vật phẩm nhiệm vụ", Desc = "Giấy vàng để vẽ bùa. Thầy bùa bảo giấy tốt thì bùa linh, giấy dỏm thì ma cười.", Art = "linh_phu_chi", Quality = 0 },
+            ["chu_sa"] = new GoodsLook { Name = "Chu Sa", Kind = "Vật phẩm nhiệm vụ", Desc = "Bột đỏ mài từ đá thần sa, pha mực vẽ bùa. Dính tay thì ba ngày chưa rửa sạch.", Art = "chu_sa", Quality = 0 },
         };
 
         /// <summary>

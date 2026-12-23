@@ -783,6 +783,8 @@ namespace LacKiem.Sim
                 if (GhOn) GhReact("lvl", null, c.Lvl);
                 foreach (var s in MySkills) if (s.Unlock == c.Lvl) Log("Có thể học " + s.Name + ".", "good");
                 GrantMounts(true);
+                // Bước nhiệm vụ "luyện tới cấp" (thế giới JX2) qua ngay khi đủ cấp
+                if (c.Quests.Count > 0) QuestLevel();
             }
             if (c.Lvl >= World.LEVEL_MAX) c.Xp = 0;
         }

@@ -488,6 +488,7 @@ namespace LacKiem.Core
     // QuestLine (dòng nhiệm vụ, nhiem-vu.md mục 3; truy nã giữ cấu trúc riêng trong Char.bounty): 'main' | 'sect' | 'side' | 'daily'
     // và của thế giới mở rộng (nhiem-vu-v2.md): 'arc' (chuỗi cốt truyện) | 'world' (nhiệm vụ thế giới)
     // StepKind (kiểu bước, nhiem-vu.md mục 4): 'kill' | 'collect' | 'talk' | 'reach' | 'interact' | 'defend' | 'elite' | 'sect'
+    // | 'give' (nộp Need món hàng Item ở c.Mats cho NPC Npc) | 'level' (luyện tới cấp Need; Map là nơi gợi ý luyện, có thể trống)
     public class QuestStep
     {
         /// <summary>StepKind</summary>
@@ -496,7 +497,7 @@ namespace LacKiem.Core
         public double Need;
         /// <summary>map làm bước này; quái cần hạ, rơi vật phẩm hoặc kéo tới khi canh; NPC cần gặp</summary>
         public string Map, Mob, Npc;
-        /// <summary>thu vật phẩm: tên vật và tỉ lệ rơi mỗi con</summary>
+        /// <summary>thu vật phẩm: tên vật và tỉ lệ rơi mỗi con; nộp vật phẩm ('give'): id món hàng (ItemLooks.GOODS_LOOKS, c.Mats)</summary>
         public string Item;
         public double? Rate;
         /// <summary>tới nơi, điều tra, canh giữ, thủ lĩnh: tên vật (hoặc tên thủ lĩnh) trên map và chỗ đặt: quanh bãi quái `near`, 'boss' là quanh hang boss, bỏ trống là quanh cổng vào</summary>
@@ -511,8 +512,10 @@ namespace LacKiem.Core
         /// <summary>QuestLine</summary>
         public string Line;
         public string Name;
-        /// <summary>NPC giao và nhận trả</summary>
+        /// <summary>NPC giao (và nhận trả khi To trống)</summary>
         public string Giver;
+        /// <summary>NPC nhận trả khi khác người giao (việc đưa thư của JX2: nhận ở Dã Tẩu, trả ở Triệu Diên Niên); trống là Giver</summary>
+        public string To;
         public double Lvl;
         /// <summary>lời giao, lời khi trả</summary>
         public string Text, Done;

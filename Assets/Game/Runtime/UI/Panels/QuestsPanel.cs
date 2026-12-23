@@ -149,7 +149,7 @@ namespace LacKiem.Runtime.UI
             }
 
             string hint = !on ? (c.Lvl >= q.Lvl ? $"Gặp {Quests.NpcName(q.Giver)}{Where(q.Giver)} để nhận." : $"Mở khi đạt cấp {Fmt.Num(q.Lvl)}.")
-                : ready ? $"Đã xong, về gặp {Quests.NpcName(q.Giver)}{Where(q.Giver)} để trả." : "";
+                : ready ? $"Đã xong, về gặp {Quests.NpcName(Quests.ToOf(q))}{Where(Quests.ToOf(q))} để trả." : "";
             if (hint != "") card.Add(Lbl(hint, 13, ready ? UiB.Good : !on && c.Lvl < q.Lvl ? UiB.Bad : "#ffe6a8"));
             card.Add(UiB.Note(Reward(q), 12));
 
