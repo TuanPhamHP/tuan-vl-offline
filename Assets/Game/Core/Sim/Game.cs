@@ -267,7 +267,7 @@ namespace LacKiem.Sim
         {
             var c = C; var p = Player; c.Clock += dt; c.Stat.Time += dt; CombatT += dt;
             c.Epoch += dt * 1000; double day = Economy.DayOf(c.Epoch); if (day != c.Daily.Day) { c.Daily.Day = day; c.Daily.Deaths = 0; c.Daily.Tk = 0; } if (day != Sumon.Day) SumonDay();
-            StoneRushTick();
+            StoneRushTick(); TlTick(dt);
             if (Cds.Count > 0) foreach (var k in Cds.Keys()) { Cds[k] -= dt; if (Cds[k] <= 0) Cds.Delete(k); }
             HpCd = Math.Max(0, HpCd - dt); MpCd = Math.Max(0, MpCd - dt); TickQi(dt);
             if (Duel != null) TickDuel(dt);

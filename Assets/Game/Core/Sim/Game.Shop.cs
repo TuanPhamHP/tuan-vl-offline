@@ -76,6 +76,7 @@ namespace LacKiem.Sim
         /// <summary>Vì sao chưa dùng được món này; null là dùng được. Hiện chỉ hai món đan ủy thác dùng được bằng tay</summary>
         public string UseGoodsWhy(string id)
         {
+            if (TheLuc.BagSplit(id).recipe != null) return TlUseWhy(id);
             var look = id == null ? null : ItemLooks.GOODS_LOOKS[id];
             if (look == null) return "Không có món này.";
             if (GoodsHave(id, true) < 1 && GoodsHave(id, false) < 1) return "Không có " + look.Name + " trong hành trang.";
@@ -93,6 +94,7 @@ namespace LacKiem.Sim
         public bool UseGoods(string id)
         {
             if (UseGoodsWhy(id) != null) return false;
+            if (TheLuc.BagSplit(id).recipe != null) return TlUse(id);
             var m = C.Mats; string lk = Shops.MatKey(id, true), fk = Shops.MatKey(id, false);
             if (m[lk] >= 1) m[lk] = m[lk] - 1; else m[fk] = m[fk] - 1;
             if (BookUsable(id)) { BookUse(id); Rev++; return true; }

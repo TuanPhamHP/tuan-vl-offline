@@ -1,0 +1,267 @@
+// Linh Điền, Luyện Đan, Thế Lực (docs/thiet-ke/the-luc.md, chủ dự án gửi 24/12/2026): mọi con số của ba hệ thống. Ví linh thạch ở đây là
+// ví riêng của Thế Lực (mục 0), không đụng linh thạch khóa, linh thạch thường hay tiền thường. Logic ở Sim/Game.TheLuc.cs.
+using System;
+using System.Collections.Generic;
+
+namespace LacKiem.Data
+{
+    /// <summary>Một loại cây Linh Điền: ngày chín, sản lượng, giá hạt, giá bán gốc của dược liệu (linh thạch Thế Lực)</summary>
+    public sealed class TlCropDef { public string Id, Name; public int Ripe, Yield; public double Seed, Price; }
+
+    /// <summary>Bậc dược liệu theo tuổi cây chia ngày chín: từ From lần trở lên; hệ số giá, điểm phẩm khi làm chủ dược</summary>
+    public sealed class TlGradeDef { public string Name; public double From, PriceK, QualPts; }
+
+    /// <summary>Một nguyên liệu của đan phương: loại cây, số lượng</summary>
+    public sealed class TlIngr { public string Crop; public int N; }
+
+    /// <summary>
+    /// Đan phương: cấp đan, chủ dược (bậc của chủ dược quyết định điểm phẩm), nguyên liệu phụ, số ngày luyện, số viên một mẻ, giá bán gốc,
+    /// giá mua đan phương (0 là có sẵn), uy vọng và trung thành khi dùng làm thưởng cho đệ tử
+    /// </summary>
+    public sealed class TlRecipeDef
+    {
+        public string Id, Name; public int Tier, Days, Out; public TlIngr Main; public TlIngr[] Others; public double Price, Buy, Gift;
+    }
+
+    /// <summary>Hỏa hầu: cộng vào tỷ lệ thành công, cộng điểm phẩm</summary>
+    public sealed class TlFireDef { public string Id, Name; public double Rate, Pts; }
+
+    /// <summary>Phẩm đan: điểm tối thiểu, hệ số giá, hệ số hiệu quả</summary>
+    public sealed class TlQualDef { public string Name; public double From, PriceK, EffK; }
+
+    /// <summary>Cấp lò: thưởng tỷ lệ, giá nâng lên cấp này, khóa (mở sau bản đầu)</summary>
+    public sealed class TlFurnaceDef { public int Lvl; public double Bonus, Price; public bool Locked; }
+
+    /// <summary>Cấp Thế Lực: số ô đất, đệ tử tối đa, phí lên cấp, uy vọng cần, khóa (cấp 3 trở lên mở sau bản đầu)</summary>
+    public sealed class TlLevelDef { public int Lvl, Plots, Disciples; public double Fee, Uy; public bool Locked; }
+
+    /// <summary>Công việc của đệ tử</summary>
+    public sealed class TlJobDef { public string Id, Name, Desc; }
+
+    public static class TheLuc
+    {
+        /* ---------- Nền chung (mục 2) ---------- */
+        /// <summary>Giây chơi thực của một ngày Thế Lực (seconds_per_day); chơi thử thấy chậm thì chỉnh số này trước</summary>
+        public const double SECONDS_PER_DAY = 60;
+        public const int MONTH_DAYS = 30;
+        /// <summary>Mở từ cấp nhân vật này (chủ dự án chốt 24/12/2026), nhận khởi đầu: linh thạch Thế Lực, hạt, lò cấp 1, nghề cấp 1, Thế Lực cấp 1</summary>
+        public const double OPEN_LVL = 10, START_LT = 100;
+        public const string START_SEED = "thanh_linh_thao";
+        public const int START_SEEDS = 5;
+        /// <summary>Phiên bản khối dữ liệu Thế Lực trong save (the_luc.phien_ban)</summary>
+        public const double STATE_V = 1;
+        /// <summary>Số ngày nhật ký giữ lại</summary>
+        public const int LOG_DAYS = 30;
+
+        /* ---------- Linh Điền (mục 3) ---------- */
+        public static readonly TlCropDef[] CROPS =
+        {
+            new TlCropDef { Id = "thanh_linh_thao", Name = "Thanh Linh Thảo", Ripe = 3, Yield = 3, Seed = 5, Price = 4 },
+            new TlCropDef { Id = "tu_linh_hoa", Name = "Tụ Linh Hoa", Ripe = 5, Yield = 2, Seed = 15, Price = 15 },
+            new TlCropDef { Id = "truc_co_qua", Name = "Trúc Cơ Quả", Ripe = 10, Yield = 1, Seed = 60, Price = 100 },
+        };
+        public static TlCropDef Crop(string id) { if (id == null) return null; foreach (var c in CROPS) if (c.Id == id) return c; return null; }
+
+        /// <summary>Bốn bậc dược liệu theo thứ tự: Thường, Lâu Năm, Trân Phẩm, Linh Dược</summary>
+        public static readonly TlGradeDef[] GRADES =
+        {
+            new TlGradeDef { Name = "Thường", From = 1, PriceK = 1, QualPts = 0 },
+            new TlGradeDef { Name = "Lâu Năm", From = 3, PriceK = 2.5, QualPts = 10 },
+            new TlGradeDef { Name = "Trân Phẩm", From = 10, PriceK = 6, QualPts = 25 },
+            new TlGradeDef { Name = "Linh Dược", From = 30, PriceK = 15, QualPts = 40 },
+        };
+        /// <summary>Bậc (0..3) của cây tuổi age, ngày chín ripe; cây chưa chín tính bậc Thường</summary>
+        public static int GradeOf(double age, int ripe)
+        {
+            int g = 0; for (int i = 0; i < GRADES.Length; i++) if (age >= GRADES[i].From * ripe) g = i;
+            return g;
+        }
+
+        /// <summary>Sâu bệnh mỗi ngày với cây đang lớn; quá PEST_DIE ngày không chữa thì cây chết, mất hết (chủ dự án sửa 24/12/2026)</summary>
+        public const double PEST_P = 0.03;
+        public const int PEST_DIE = 3;
+        /// <summary>Trộm mỗi ngày với cây từ bậc THEFT_GRADE (Lâu Năm), mỗi lứa một lần; mất nửa sản lượng làm tròn lên, để lại ít nhất 1</summary>
+        public const double THEFT_P = 0.02;
+        public const int THEFT_GRADE = 1;
+        /// <summary>Sản lượng còn lại sau khi bị trộm</summary>
+        public static int AfterTheft(int yield) => Math.Max(1, yield - (int)Math.Ceiling(yield / 2.0));
+
+        /* ---------- Luyện Đan (mục 4) ---------- */
+        public static readonly TlRecipeDef[] RECIPES =
+        {
+            new TlRecipeDef { Id = "hoi_khi_dan", Name = "Hồi Khí Đan", Tier = 1, Main = new TlIngr { Crop = "thanh_linh_thao", N = 3 }, Others = new TlIngr[0], Days = 1, Out = 3, Price = 8, Buy = 0, Gift = 3 },
+            new TlRecipeDef { Id = "tu_linh_dan", Name = "Tụ Linh Đan", Tier = 2, Main = new TlIngr { Crop = "tu_linh_hoa", N = 2 }, Others = new[] { new TlIngr { Crop = "thanh_linh_thao", N = 1 } }, Days = 2, Out = 2, Price = 30, Buy = 200, Gift = 8 },
+            new TlRecipeDef { Id = "truc_co_dan", Name = "Trúc Cơ Đan", Tier = 4, Main = new TlIngr { Crop = "truc_co_qua", N = 1 }, Others = new[] { new TlIngr { Crop = "tu_linh_hoa", N = 2 }, new TlIngr { Crop = "thanh_linh_thao", N = 2 } }, Days = 5, Out = 1, Price = 300, Buy = 1500, Gift = 25 },
+        };
+        public static TlRecipeDef Recipe(string id) { if (id == null) return null; foreach (var r in RECIPES) if (r.Id == id) return r; return null; }
+
+        public static readonly TlFireDef[] FIRES =
+        {
+            new TlFireDef { Id = "van", Name = "Văn hỏa", Rate = 10, Pts = 0 },
+            new TlFireDef { Id = "vo", Name = "Võ hỏa", Rate = -15, Pts = 20 },
+        };
+        public static TlFireDef Fire(string id) { foreach (var f in FIRES) if (f.Id == id) return f; return null; }
+
+        /// <summary>tỷ lệ = RATE_BASE + RATE_PER_LVL × (cấp nghề − cấp đan) + hỏa hầu + thưởng lò + thưởng phụ luyện, kẹp RATE_MIN..RATE_MAX</summary>
+        public const double RATE_BASE = 50, RATE_PER_LVL = 5, RATE_MIN = 5, RATE_MAX = 95;
+        /// <summary>điểm phẩm = ngẫu nhiên(1..QUAL_ROLL) + QUAL_PER_LVL × cấp nghề + điểm hỏa hầu + điểm bậc chủ dược</summary>
+        public const int QUAL_ROLL = 100;
+        public const double QUAL_PER_LVL = 2;
+        /// <summary>Bốn phẩm theo thứ tự: Hạ, Trung, Thượng, Cực</summary>
+        public static readonly TlQualDef[] QUALS =
+        {
+            new TlQualDef { Name = "Hạ phẩm", From = 0, PriceK = 1, EffK = 1 },
+            new TlQualDef { Name = "Trung phẩm", From = 60, PriceK = 1.5, EffK = 1.25 },
+            new TlQualDef { Name = "Thượng phẩm", From = 90, PriceK = 2.5, EffK = 1.6 },
+            new TlQualDef { Name = "Cực phẩm", From = 115, PriceK = 5, EffK = 2 },
+        };
+        public static int QualOf(double pts) { int q = 0; for (int i = 0; i < QUALS.Length; i++) if (pts >= QUALS[i].From) q = i; return q; }
+
+        /// <summary>Kinh nghiệm luyện đan: mỗi mẻ EXP_PER_TIER × cấp đan, thất bại nhận EXP_FAIL_K; lên cấp cần EXP_NEED × cấp hiện tại, tối đa CRAFT_MAX</summary>
+        public const double EXP_PER_TIER = 10, EXP_FAIL_K = 0.5, EXP_NEED = 50;
+        public const int CRAFT_MAX = 10;
+        public static readonly TlFurnaceDef[] FURNACES =
+        {
+            new TlFurnaceDef { Lvl = 1, Bonus = 0, Price = 0 },
+            new TlFurnaceDef { Lvl = 2, Bonus = 5, Price = 800 },
+            new TlFurnaceDef { Lvl = 3, Bonus = 10, Price = 4000, Locked = true },
+        };
+        /// <summary>Hồi Khí Đan: phần nội lực tối đa hồi lại (nhân hệ số hiệu quả của phẩm)</summary>
+        public const double MP_RESTORE = 0.3;
+
+        /* ---------- Thế Lực (mục 5) ---------- */
+        public static readonly TlLevelDef[] LEVELS =
+        {
+            new TlLevelDef { Lvl = 1, Plots = 4, Disciples = 2, Fee = 0, Uy = 0 },
+            new TlLevelDef { Lvl = 2, Plots = 8, Disciples = 4, Fee = 500, Uy = 50 },
+            new TlLevelDef { Lvl = 3, Plots = 12, Disciples = 6, Fee = 2000, Uy = 200, Locked = true },
+            new TlLevelDef { Lvl = 4, Plots = 18, Disciples = 9, Fee = 8000, Uy = 600, Locked = true },
+            new TlLevelDef { Lvl = 5, Plots = 24, Disciples = 12, Fee = 30000, Uy = 1500, Locked = true },
+        };
+        public static TlLevelDef Level(double lvl) => LEVELS[Math.Max(0, Math.Min(LEVELS.Length - 1, (int)lvl - 1))];
+
+        /// <summary>Uy vọng: luyện thành 1 mẻ, cộng thêm khi ra Thượng phẩm, Cực phẩm; chiêu mộ một đệ tử</summary>
+        public const double UY_BREW = 1, UY_THUONG = 3, UY_CUC = 10, UY_RECRUIT = 5;
+
+        /// <summary>Chỉ số đệ tử: linh căn, ngộ tính, thể lực ngẫu nhiên STAT_MIN..STAT_MAX; trung thành ban đầu, tối đa, mốc cảnh báo</summary>
+        public const int STAT_MIN = 20, STAT_MAX = 80;
+        public const double LOYAL_START = 60, LOYAL_MAX = 100, LOYAL_WARN = 20;
+        /// <summary>Ứng viên ở NPC chiêu mộ: số người, làm mới sau mỗi CANDIDATE_DAYS ngày</summary>
+        public const int CANDIDATES = 3, CANDIDATE_DAYS = 30;
+        /// <summary>Phí chiêu mộ = 20 + tổng ba chỉ số đầu ÷ 5, làm tròn xuống</summary>
+        public static double RecruitFee(double root, double wit, double body) => 20 + Math.Floor((root + wit + body) / 5);
+
+        /// <summary>Lương mỗi ngày mỗi người; đủ lương WAGE_STREAK ngày liên tiếp +1 trung thành, thiếu một ngày WAGE_MISS</summary>
+        public const double WAGE = 2, WAGE_UP = 1, WAGE_MISS = 5;
+        public const int WAGE_STREAK = 5;
+        /// <summary>Mỗi đệ tử nhận một viên đan thưởng mỗi GIFT_DAYS ngày</summary>
+        public const int GIFT_DAYS = 5;
+
+        public static readonly TlJobDef[] JOBS =
+        {
+            new TlJobDef { Id = "trong", Name = "Trồng trọt", Desc = "Chăm 4 ô: chữa sâu, thu hoạch, gieo lại theo lệnh của ô" },
+            new TlJobDef { Id = "hai", Name = "Hái thuốc", Desc = "Mỗi 3 ngày mang về Thanh Linh Thảo, có lúc kèm Tụ Linh Hoa" },
+            new TlJobDef { Id = "phu", Name = "Phụ luyện đan", Desc = "Cộng tỷ lệ thành công lúc khai lò" },
+            new TlJobDef { Id = "gac", Name = "Canh gác", Desc = "Giảm tỷ lệ bị trộm" },
+            new TlJobDef { Id = "nghi", Name = "Nghỉ", Desc = "Bị thương thì hồi phục nhanh gấp đôi" },
+        };
+        public static TlJobDef Job(string id) { foreach (var j in JOBS) if (j.Id == id) return j; return null; }
+        /// <summary>Việc mặc định của đệ tử mới chiêu mộ</summary>
+        public const string JOB_NEW = "nghi";
+        /// <summary>Trồng trọt: mỗi người chăm FARM_PLOTS ô; mỗi lần thu có (linh căn × FARM_BONUS_K)% thêm 1 sản lượng</summary>
+        public const int FARM_PLOTS = 4;
+        public const double FARM_BONUS_K = 0.5;
+        /// <summary>Hái thuốc: mỗi HERB_DAYS ngày một chuyến, HERB_MIN..HERB_MAX Thanh Linh Thảo bậc Thường, HERB_TU_P kèm 1 Tụ Linh Hoa</summary>
+        public const int HERB_DAYS = 3, HERB_MIN = 2, HERB_MAX = 5;
+        public const double HERB_TU_P = 0.2;
+        /// <summary>Bị thương mỗi chuyến hái thuốc: (INJURE_BASE − thể lực ÷ INJURE_DIV)%, tối thiểu INJURE_MIN%; nghỉ INJURE_DAYS ngày</summary>
+        public const double INJURE_BASE = 10, INJURE_DIV = 10, INJURE_MIN = 2;
+        public const int INJURE_DAYS = 5;
+        /// <summary>Phụ luyện đan cộng (ngộ tính ÷ HELP_DIV) vào tỷ lệ, làm tròn xuống</summary>
+        public const double HELP_DIV = 20;
+
+        /// <summary>Tên đệ tử: tên Việt Nam bình thường (chủ dự án 24/12/2026), ghép họ với tên đệm và tên</summary>
+        public static readonly string[] HO = { "Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Huỳnh", "Phan", "Vũ", "Võ", "Đặng", "Bùi", "Đỗ", "Hồ", "Ngô", "Dương", "Lý", "Đinh", "Trương", "Lâm", "Mai" };
+        public static readonly string[] TEN_NAM =
+        {
+            "Văn An", "Minh Khang", "Đức Huy", "Quốc Bảo", "Thành Long", "Hữu Phúc", "Gia Huy", "Tuấn Kiệt", "Hoàng Nam", "Văn Toàn",
+            "Công Danh", "Đình Trọng", "Minh Quân", "Thanh Tùng", "Quang Vinh", "Văn Hùng", "Trung Kiên", "Đăng Khoa", "Hải Đăng", "Văn Tài",
+        };
+        public static readonly string[] TEN_NU =
+        {
+            "Thị Lan", "Thu Hà", "Ngọc Ánh", "Minh Thư", "Thảo Vy", "Thị Mai", "Bảo Ngọc", "Khánh Linh", "Thùy Dung", "Hồng Nhung",
+            "Phương Anh", "Thanh Hằng", "Kim Chi", "Mỹ Duyên", "Diệu Linh", "Thị Hoa", "Ngọc Trâm", "Thu Trang", "Lan Anh", "Thị Hiền",
+        };
+
+        /* ---------- Kho ---------- */
+        /// <summary>Khóa kho của dược liệu (loại cây, bậc 0..3), của đan (đan phương, phẩm 0..3), của hạt</summary>
+        public static string HerbKey(string crop, int grade) => crop + "@" + grade;
+        public static string PillKey(string recipe, int qual) => recipe + "@" + qual;
+        public static string SeedKey(string crop) => "hat_" + crop;
+        /// <summary>Tách khóa kho "mã@bậc"; khóa hạt trả bậc −1</summary>
+        public static (string id, int lvl) Split(string key)
+        {
+            if (key == null) return (null, -1);
+            int i = key.LastIndexOf('@'); if (i < 0) return (key, -1);
+            return int.TryParse(key.Substring(i + 1), out int n) ? (key.Substring(0, i), n) : (key, -1);
+        }
+
+        /// <summary>Giá bán một món trong kho (linh thạch Thế Lực, làm tròn xuống); hạt không bán được (0)</summary>
+        public static double SellPrice(string key)
+        {
+            var (id, n) = Split(key); if (n < 0) return 0;
+            var c = Crop(id); if (c != null && n < GRADES.Length) return Math.Floor(c.Price * GRADES[n].PriceK);
+            var r = Recipe(id); if (r != null && n < QUALS.Length) return Math.Floor(r.Price * QUALS[n].PriceK);
+            return 0;
+        }
+
+        /// <summary>Tên hiển thị một món trong kho: "Thanh Linh Thảo (Lâu Năm)", "Hồi Khí Đan (Thượng phẩm)", "Hạt Thanh Linh Thảo"</summary>
+        public static string ItemName(string key)
+        {
+            if (key != null && key.StartsWith("hat_")) { var sc = Crop(key.Substring(4)); return sc != null ? "Hạt " + sc.Name : key; }
+            var (id, n) = Split(key);
+            var c = Crop(id); if (c != null && n >= 0 && n < GRADES.Length) return c.Name + " (" + GRADES[n].Name + ")";
+            var r = Recipe(id); if (r != null && n >= 0 && n < QUALS.Length) return r.Name + " (" + QUALS[n].Name + ")";
+            return key ?? "";
+        }
+
+        /* ---------- Đan trong túi nhân vật ---------- */
+        /// <summary>Đan lấy ra túi (c.Mats) có khóa "tl_&lt;đan phương&gt;_&lt;phẩm&gt;"; chỉ Hồi Khí Đan lấy ra được (đan khác chưa có công dụng với nhân vật)</summary>
+        public const string BAG_PREFIX = "tl_";
+        public static readonly string[] BAG_RECIPES = { "hoi_khi_dan" };
+        public static string BagId(string recipe, int qual) => BAG_PREFIX + recipe + "_" + qual;
+        /// <summary>Hồi chiêu (giây) của Hồi Khí Đan trong túi, dùng chung với bình nội lực</summary>
+        public const double MP_CD = 6;
+        /// <summary>Phần nội lực tối đa một viên Hồi Khí Đan phẩm q hồi lại</summary>
+        public static double MpRestore(int q) => MP_RESTORE * QUALS[Math.Max(0, Math.Min(QUALS.Length - 1, q))].EffK;
+
+        static readonly Dictionary<string, GoodsLook> looks = new Dictionary<string, GoodsLook>();
+        /// <summary>Thẻ món hàng của đan Thế Lực trong túi (ItemLooks.Goods tìm tới đây); không phải đan Thế Lực thì null</summary>
+        public static GoodsLook Look(string id)
+        {
+            var (r, q) = BagSplit(id); if (r == null) return null;
+            if (looks.TryGetValue(id, out var g)) return g;
+            var rd = Recipe(r);
+            return looks[id] = new GoodsLook
+            {
+                Name = rd.Name + " (" + QUALS[q].Name + ")", Kind = "Đan Thế Lực", Art = "tlart:" + r, Quality = q + 1,
+                Desc = "Đan luyện ở lò Thế Lực. Cất lại kho thì không được; dùng hết rồi luyện mẻ khác.",
+            };
+        }
+        /// <summary>Dòng công dụng của đan Thế Lực trong túi; không phải thì null</summary>
+        public static string UseLine(string id)
+        {
+            var (r, q) = BagSplit(id); if (r == null) return null;
+            return r == "hoi_khi_dan" ? $"Dùng: hồi {Math.Round(MpRestore(q) * 100)}% nội lực tối đa, chung hồi chiêu với bình nội lực." : "Chưa có công dụng với nhân vật.";
+        }
+
+        /// <summary>Tách khóa đan trong túi; không phải đan Thế Lực thì (null, −1)</summary>
+        public static (string recipe, int qual) BagSplit(string id)
+        {
+            if (id == null || !id.StartsWith(BAG_PREFIX)) return (null, -1);
+            int i = id.LastIndexOf('_'); if (i <= BAG_PREFIX.Length) return (null, -1);
+            var r = id.Substring(BAG_PREFIX.Length, i - BAG_PREFIX.Length);
+            return Recipe(r) != null && int.TryParse(id.Substring(i + 1), out int q) && q >= 0 && q < QUALS.Length ? (r, q) : (null, -1);
+        }
+    }
+}

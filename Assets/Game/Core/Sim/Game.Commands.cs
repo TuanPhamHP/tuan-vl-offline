@@ -125,7 +125,9 @@ namespace LacKiem.Sim
             if (hp && Duel != null && Duel.Pots >= Arena.POTS) return false;
             double max = hp ? p.St.HpMax : p.St.MpMax, cur = hp ? p.Hp : p.Mp; if (cur >= max) return false;
             var row = c.Pots[k]; IReadOnlyList<double> ro = row;
-            int t = tier.HasValue ? (tier.Value >= 0 && tier.Value < ro.Count && row[tier.Value] > 0 ? tier.Value : -1) : Economy.PotPick(ro, max - cur, k, max); if (t < 0) return false;
+            int t = tier.HasValue ? (tier.Value >= 0 && tier.Value < ro.Count && row[tier.Value] > 0 ? tier.Value : -1) : Economy.PotPick(ro, max - cur, k, max);
+            // Hết bình nội lực thì dùng Hồi Khí Đan của Thế Lực trong túi (auto và nút thuốc nhanh, the-luc.md mục 0)
+            if (t < 0) return !hp && !tier.HasValue && TlUseBestMp();
             var d = Economy.POTS[k][t]; var a = Economy.PotAmount(d, max); row[t]--;
             if (hp && Duel != null) Duel.Pots++;
             if (hp) { HpCd = HpCdMax = d.Cd; HealPlayer(a.Now); } else { MpCd = MpCdMax = d.Cd; p.Mp = Math.Min(max, p.Mp + a.Now); }

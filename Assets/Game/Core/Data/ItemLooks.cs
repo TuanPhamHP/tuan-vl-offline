@@ -252,6 +252,8 @@ namespace LacKiem.Data
             foreach (var m in MAT_TICH_LOOKS) if (m.Art == id) return m;
             // Lệnh bài sư môn JX2 (Data/HanhCuoc.cs)
             var lb = HanhCuoc.Look(id); if (lb != null) return lb;
+            // Đan Thế Lực lấy ra túi (Data/TheLuc.cs)
+            var tl = TheLuc.Look(id); if (tl != null) return tl;
             return Pouches.Look(id);
         }
     }

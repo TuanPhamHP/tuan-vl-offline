@@ -240,6 +240,8 @@ namespace LacKiem.Sim
         public GhWorld Gh;
         /// <summary>PK (giang hồ vòng 6, save bản 23); null là chưa có, Game dựng khi cần</summary>
         public PkState Pk;
+        /// <summary>Linh Điền, Luyện Đan, Thế Lực (docs/thiet-ke/the-luc.md, 24/12/2026); null là chưa mở, Game dựng khi đạt TheLuc.OPEN_LVL</summary>
+        public TlState TheLuc;
     }
 
     /// <summary>Ngoại hình chọn ở màn tạo nhân vật: loài (bản 3D), giới tính (bản 2,5D)</summary>

@@ -248,6 +248,8 @@ namespace LacKiem.Runtime
             g.C.Epoch = NowMs() - sec * 1000;
             Hud.CatchShow(() => catchStop = true);
             var sw = new System.Diagnostics.Stopwatch();
+            // Chạy bù không tính ngày Thế Lực (docs/thiet-ke/the-luc.md mục 0: chỉ chạy lúc game đang mở)
+            g.Away = true;
             try
             {
                 while (i < total && !catchStop && Running && b.On && !spent)
@@ -268,7 +270,7 @@ namespace LacKiem.Runtime
                     yield return null;
                 }
             }
-            finally { g.SetXpMul(1); }
+            finally { g.SetXpMul(1); g.Away = false; }
             var s = b.Sess;
             g.C.Epoch = Math.Max(g.C.Epoch, NowMs());
             View.OnEvent(new MapEvent { Id = g.Map.Def.Id });

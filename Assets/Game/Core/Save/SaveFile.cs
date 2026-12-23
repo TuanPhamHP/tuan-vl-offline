@@ -294,6 +294,16 @@ namespace LacKiem.Save
                 o["foes"] = keep;
             }
         }
+        /// <summary>
+        /// Thế Lực (docs/thiet-ke/the-luc.md mục 6): không phải object hay đọc không ra kiểu TlState thì bỏ cả khối (Game dựng lại khởi đầu khi đủ
+        /// cấp); số âm, mã cây, đan phương, việc lạ thì Game.TlFix đưa về giá trị an toàn lúc chạy và ghi nhật ký Thế Lực
+        /// </summary>
+        static void FixTheLuc(JObject c)
+        {
+            if (Nullish(c["theLuc"])) { c.Remove("theLuc"); return; }
+            if (!(c["theLuc"] is JObject o)) { c.Remove("theLuc"); return; }
+            try { Json.FromTree<TlState>(o); } catch (Exception) { c.Remove("theLuc"); }
+        }
         static bool AllNum(JArray a) { foreach (var t in a) if (!IsNum(t)) return false; return true; }
         static void FixGh(JObject c)
         {
@@ -589,6 +599,7 @@ namespace LacKiem.Save
                 FixMounts(c);
                 FixGh(c);
                 FixPk(c);
+                FixTheLuc(c);
                 // Cây: không phải mảng thì rỗng; bỏ phần tử dị dạng (thiếu loại cây, loại lạ, số không hợp lệ)
                 {
                     var keep = new JArray();

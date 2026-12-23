@@ -11,6 +11,9 @@ namespace LacKiem.Core
 
         public Rng(double seed) { s = Js.ToUint32(seed); }
 
+        /// <summary>Trạng thái hiện tại; new Rng(State) đi tiếp đúng chuỗi này (để lưu RNG vào save)</summary>
+        public double State => s;
+
         public double Next()
         {
             unchecked
