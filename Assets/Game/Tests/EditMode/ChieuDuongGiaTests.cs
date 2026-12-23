@@ -47,7 +47,8 @@ namespace LacKiem.Tests
         public void ThienHanhVongQuanhNguoiDayLuiHaiO()
         {
             var sd = Skills.SKILL["jx727"];
-            Assert.AreEqual(1.25, sd.Radius, 1e-9, "đường kính 2,5 ô"); Assert.AreEqual(2, sd.Push.Value, 1e-9);
+            Assert.AreEqual(1.875, sd.Radius, 0.01, "bán kính gấp 1,5 của 1,25 ô (chủ dự án 23/12/2026 lần hai)"); Assert.AreEqual(2, sd.Push.Value, 1e-9);
+            Assert.AreEqual(2.53 * 2.5, Skills.SKILL["jx730"].Radius, 0.01, "Ngự Mã Thuật phạm vi gấp 2,5");
             Assert.AreEqual(5, sd.Beats.Length, "đòn 1 bốn nhát, đòn 2 một nhát");
             var g = Test(); var p = g.Player; double a = Open(g, 6, 0); var ms = Place(g, a, 0.8, 3.2);
             double near0 = ms[0].Hp, far0 = ms[1].Hp, x0 = ms[0].X, y0 = ms[0].Y;
@@ -101,8 +102,11 @@ namespace LacKiem.Tests
             double hp1 = ms[1].Hp;
             Assert.AreEqual("ok", g.Cast("jx731"));
             Run(g, 1);
-            var st = p.Buffs.Find(b => b.Id == "jx731"); Assert.IsNotNull(st); Assert.AreEqual(1.2, st.Speed ?? 0, 1e-9, "bão kích chạy nhanh gấp 2,2");
+            var st = p.Buffs.Find(b => b.Id == "jx731"); Assert.IsNotNull(st); Assert.AreEqual(0.25, st.Speed ?? 0, 1e-9, "bão kích chạy nhanh thêm 25% ở cấp cao nhất");
+            Assert.AreEqual(0.05, Skills.At(sd, 1).Buff.Speed ?? 0, 1e-9, "cấp 1 chỉ thêm 5%");
             Assert.AreEqual(hp1, ms[1].Hp, "con ở xa chưa bị đánh trong lúc bão kích");
+            // Trong lúc bão kích không tung được chiêu nào khác (SkillDef.Hold)
+            Assert.IsTrue(g.Holding); Assert.AreEqual("busy", g.CanCast("jx722")); Assert.AreEqual("busy", g.CanCast(g.BasicId));
             // Hết 3 giây bão kích thì ném thương vào kẻ địch gần nhất trong tầm (con gần đã ăn đủ nhịp)
             ms[0].Hp = 0;
             bool thrown = false;

@@ -331,6 +331,8 @@ namespace LacKiem.Core
         /// Quyết): ném thương vào kẻ địch gần nhất trong tầm, hệ số bằng hệ số mỗi nhịp của vùng nhân Throw
         /// </summary>
         public double? Throw;
+        /// <summary>Trong lúc vùng bám người của chiêu này còn, người ra chiêu không tung được chiêu nào khác (Bích Nguyệt Phi Tinh Thương bão kích)</summary>
+        public bool Hold;
         /// <summary>Đòn strike chỉ trúng mục tiêu (La Hán Quyền, Ca Diệp Thoái, Long Trảo Thủ); không thì trúng mọi quái trong cung trước mặt</summary>
         public bool Single;
         /// <summary>Đòn strike hình quạt: góc mở (độ) và tầm bằng Radius (Vi Đà Quyền); null là cung mặc định của strike</summary>

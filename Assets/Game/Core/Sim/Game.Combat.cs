@@ -18,6 +18,8 @@ namespace LacKiem.Sim
         {
             var s0 = Skills.SKILL[id]; double lv = SkillLv(id); if (!Tr(lv) || !Skills.InUse(s0, C.Sect, C.Branch)) return "lock";
             var sd = Skills.At(s0, lv); if (sd.Kind == "passive") return "lock";
+            // Đang trong vùng bám người của chiêu giữ tay (SkillDef.Hold, Bích Nguyệt bão kích): không tung chiêu nào khác tới khi vùng hết
+            if (Holding) return "busy";
             if (sd.Horse == 2 && !Riding && !CanRide) return "horse";
             if (Tr(Cds[id])) return "cd";
             if (!ChainOpen(sd)) return "chain"; if (Tr(sd.Qi) && Qi < sd.Qi) return "qi";
@@ -152,6 +154,8 @@ namespace LacKiem.Sim
             }
             tails.RemoveAll(tl => tl.Q.Sd.Beats != null ? tl.Q.Beat >= tl.Q.Sd.Beats.Length : tl.Q.Fired);
         }
+        /// <summary>Có vùng bám người của chiêu giữ tay (SkillDef.Hold) đang còn: người chơi không tung được chiêu khác</summary>
+        public bool Holding { get { foreach (var z in Zones) if (z.Friendly && z.Owner == Player.Id && z.Skill != null && z.Skill.Hold && z.T <= z.Dur) return true; return false; } }
         /// <summary>Mục tiêu tự nhắm của đòn đơn: kẻ địch đứng ở điểm nhắm (trong 0,8 ô) nếu trong tầm, không thì kẻ địch gần người nhất trong tầm</summary>
         Actor SingleAim(SkillDef sd, double x, double y)
         {

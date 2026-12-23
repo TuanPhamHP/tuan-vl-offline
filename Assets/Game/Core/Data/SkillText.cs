@@ -69,6 +69,16 @@ namespace LacKiem.Data
             return new List<string> { head + string.Join(", ", r) + tail };
         }
 
+        /// <summary>Các vế hiệu quả riêng của một tầng chiêu (khối "Chiêu 1: tên" của bảng Võ công): lực đánh tăng, hiệu ứng xấu của tầng</summary>
+        public static List<string> UpParts(SkillUp u)
+        {
+            var parts = new List<string>(); if (u == null) return parts;
+            if (Math.Abs(u.K - 1) > 1e-9) parts.Add($"lực tấn công {(u.K >= 1 ? "tăng" : "giảm")} {Pct(u.K - 1)}");
+            parts.AddRange(DebuffLines(u.Debuff));
+            if (parts.Count == 0) parts.Add("đòn mạnh hơn");
+            return parts;
+        }
+
         /// <summary>Dòng tầng chiêu: "lên tầng 2 (tên, 15% ở cấp này cộng May Mắn): lực đánh +25%, 50% choáng trong 2 giây"</summary>
         public static List<string> UpLines(SkillDef s, double lv = 0)
         {

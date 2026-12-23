@@ -56,6 +56,8 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>Chiêu đang xem chi tiết (giữ qua các lần dựng lại)</summary>
         static string sel;
+        /// <summary>Chọn sẵn một chiêu để bảng mở ra là thấy chi tiết chiêu đó (công cụ chụp -lk-skill)</summary>
+        public static void Focus(string id) => sel = id;
         /// <summary>Cỡ ô chiêu và khe giữa hai ô: trong tờ (điện thoại) ô nhỏ lại để cả bốn hàng chiêu nằm gọn trong một màn</summary>
         float CELL => Sheet ? (Tall ? 60 : 50) : 78;
         float GAP => Sheet ? 6 : 8;
@@ -186,20 +188,26 @@ namespace LacKiem.Runtime.UI
             var tex = IconArt.Skill(s.Id);
             if (tex != null) { icon.style.backgroundImage = new StyleBackground(tex); icon.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop; } else icon.style.backgroundColor = C(s.Color ?? "#3a2a1a", 0.45f);
             Border(icon, s.Color ?? "#c9a24a", 0.9f, 2); top.Add(icon);
+            // Bảng chi tiết chiêu theo bảng Võ công JX2 (chủ dự án 23/12/2026, mọi loại chiêu): tên chữ vàng, loại chiêu chữ xanh, mô tả và
+            // hiệu quả chữ trắng với con số chữ xanh lam, "(Cao nhất)" chữ đỏ; tầng 1 là mọi dòng hiệu quả ở trên, tầng 2, tầng 3 là khối
+            // "Chiêu 1: tên", "Chiêu 2: tên" chữ cam vàng ở dưới, mỗi khối kèm hiệu quả riêng và tỉ lệ xuất hiện
             var tcol = new VisualElement { pickingMode = PickingMode.Ignore }; tcol.style.flexShrink = 1;
-            tcol.Add(Lbl(s.Name, 19, s.Color ?? "#f6ead0", true));
+            tcol.Add(Lbl(s.Name, 19, D_NAME, true));
             string kind = KIND.TryGetValue(s.Kind ?? "", out var kn) ? kn : s.Kind; string el = s.Elem != null && ELEM.TryGetValue(s.Elem, out var en) ? en : null;
-            tcol.Add(Lbl(el != null ? $"{kind}, {el}" : kind, 13, "#9fd0ff"));
-            tcol.Add(lv > 0 ? Lbl($"Luyện đến: {(nw ? "cấp" : "tầng")} {Fmt.Num(lv)}{(lv >= max ? " (cao nhất)" : $" / {Fmt.Num(max)}")}", 14, "#ffe6a8", true)
-                : Lbl($"Chưa học, mở ở cấp {Fmt.Num(s.Unlock)}", 14, UiB.Dim, true));
+            tcol.Add(Lbl(el != null ? $"{kind}, {el}" : kind, 13, D_KIND));
+            tcol.Add(lv > 0 ? Lbl($"Luyện đến: {(nw ? "cấp" : "tầng")} {Num(Fmt.Num(lv))}{(lv >= max ? $" <color={D_MAX}>(Cao nhất)</color>" : $" / {Num(Fmt.Num(max))}")}", 14, D_TEXT, true)
+                : Lbl($"Chưa học, mở ở cấp {Num(Fmt.Num(s.Unlock))}", 14, UiB.Dim, true));
             top.Add(tcol); scroll.Add(top);
 
-            scroll.Add(Lbl(s.Desc, 14, "#e6dccb"));
-            foreach (var line in MetaParts(s, lv)) scroll.Add(Lbl("· " + Cap(line), 13, "#f6ead0"));
+            scroll.Add(Lbl(s.Desc, 14, D_TEXT));
+            var eff = new VisualElement { pickingMode = PickingMode.Ignore }; eff.style.marginTop = 6;
+            foreach (var line in MetaParts(s, lv)) eff.Add(Lbl(Num(Cap(line)), 13, D_TEXT));
+            scroll.Add(eff);
+            UpBlocks(g, s, Math.Max(1, lv));
             if (lv > 0 && lv < max)
             {
-                var h = Lbl("Cấp kế tiếp", 14, "#e8c46a", true); h.style.marginTop = 8; scroll.Add(h);
-                foreach (var line in MetaParts(s, lv + 1)) scroll.Add(Lbl("· " + Cap(line), 13, "#cfe8c8"));
+                var h = Lbl("Cấp kế tiếp", 14, D_UP, true); h.style.marginTop = 8; scroll.Add(h);
+                foreach (var line in MetaParts(s, lv + 1)) scroll.Add(Lbl(Num(Cap(line)), 13, D_TEXT));
             }
             var hk = lv > 0 ? g.KeyFor(s.Id) : null; if (hk != null) scroll.Add(UiB.Note($"Phím tắt {hk}", 12, "#ffd75a"));
             // Yếu quyết đang khảm ở cuốn đang mang chỉnh số liệu chiêu này (Game.JueNote, đợt MT2)
@@ -267,6 +275,31 @@ namespace LacKiem.Runtime.UI
         static string Cap(string t) => string.IsNullOrEmpty(t) ? t : char.ToUpper(t[0]) + t.Substring(1);
 
         /// <summary>Số liệu ngắn ở cấp hiện tại (chưa học thì cấp 1): hệ số công lực, hồi chiêu, nội lực; tâm pháp thì các dòng tăng</summary>
+        /// <summary>Màu chữ bảng chi tiết chiêu theo bảng Võ công JX2: tên, loại chiêu, chữ thường, con số, "(Cao nhất)", tên tầng chiêu</summary>
+        const string D_NAME = "#ffe24a", D_KIND = "#5fd2ff", D_TEXT = "#efe9dc", D_NUM = "#4aa8ff", D_MAX = "#ff4a3a", D_UP = "#ffae2e";
+        static readonly System.Text.RegularExpressions.Regex NUMS = new System.Text.RegularExpressions.Regex(@"[+−-]?\d[\d.,]*%?");
+        /// <summary>Tô màu xanh lam cho các con số trong một dòng (rich text của Label)</summary>
+        static string Num(string t) => string.IsNullOrEmpty(t) ? t : NUMS.Replace(t, m => $"<color={D_NUM}>{m.Value}</color>");
+
+        /// <summary>
+        /// Khối tầng 2, tầng 3 của chiêu (SkillUp): "Chiêu 1: tên" chữ cam vàng, các dòng hiệu quả riêng, "Tỷ lệ xuất hiện x%" bằng xác suất
+        /// theo cấp chiêu của JX2 cộng May Mắn của nhân vật (lõi gieo đúng số này ở Game.Begin)
+        /// </summary>
+        void UpBlocks(Game g, SkillDef s0, double lv)
+        {
+            var s = Skills.At(s0, lv); if (s.Ups == null || s.Ups.Length == 0) return;
+            var st = g.Player.St;
+            for (int i = 0; i < s.Ups.Length; i++)
+            {
+                var u = s.Ups[i]; double p = u.At(lv) + (i == 0 ? st.Tier2 : st.Tier3);
+                var b = new VisualElement { pickingMode = PickingMode.Ignore }; b.style.marginTop = 8;
+                b.Add(Lbl($"Chiêu {i + 1}: {u.Name}", 14, D_UP, true));
+                foreach (var line in SkillText.UpParts(u)) b.Add(Lbl(Num(Cap(line)), 13, D_TEXT));
+                b.Add(Lbl(Num($"Tỷ lệ xuất hiện {UiB.Pct(p)}"), 13, D_TEXT));
+                scroll.Add(b);
+            }
+        }
+
         static List<string> MetaParts(SkillDef s0, double lv)
         {
             double l = Math.Max(1, lv); bool nw = Skills.IsNew(s0); var s = Skills.At(s0, l); double pl = nw ? 1 : l;
@@ -290,6 +323,9 @@ namespace LacKiem.Runtime.UI
                 else if (s.Gap.HasValue && !s.Finish.HasValue && s.Count.HasValue) parts.Add($"{Fmt.Num(s.Count.Value)} đường kiếm khí, mỗi đường {UiB.Pct(s.Coef)} công lực");
                 else if (s.Gap.HasValue) parts.Add($"{Fmt.Num(s.Count ?? 1)} ngọn lửa nối nhau, mỗi ngọn {UiB.Pct(s.Coef)} công lực{(s.Finish.HasValue ? $"; dải lửa cuối {UiB.Pct(s.Coef * s.Finish.Value)}" : "")}");
                 else parts.Add($"{UiB.Pct(k)} công lực{(s.Kind == "summon" ? " mỗi cú cắn" : "")}");
+                // Trị số cộng thẳng mỗi đòn (JX2 Z): cộng với mọi mục tiêu, và phần chỉ cộng khi đánh quái
+                if (s.Flat > 0) parts.Add($"mỗi đòn cộng thêm {Fmt.Num(Math.Round(s.Flat.Value))} điểm sát thương");
+                if (s.FlatNpc > 0) parts.Add($"đánh quái cộng thêm {Fmt.Num(Math.Round(s.FlatNpc.Value))} điểm sát thương");
             }
             if (s.Heal.HasValue && s.Heal.Value > 0) parts.Add(s.Kind == "bolt" ? $"hút {UiB.Pct(s.Heal.Value)} sát thương thành máu" : $"hồi máu {UiB.Pct(s.Heal.Value * (nw ? 1 : 1 + 0.08 * (l - 1)))} công lực");
             // Hiệu quả tăng sức, hiệu ứng lên kẻ địch, tầng chiêu: đọc từ số liệu (Data/SkillText.cs)
@@ -301,7 +337,7 @@ namespace LacKiem.Runtime.UI
             if (s.Hop.HasValue) parts.Add($"giật lùi {s.Hop.Value.ToString("0.#").Replace('.', ',')} ô");
             if (s.Throw.HasValue && s.Ticks.HasValue && s.Every.HasValue)
                 parts.Add($"bám người {(s.Ticks.Value * s.Every.Value).ToString("0.#").Replace('.', ',')} giây, mỗi {s.Every.Value.ToString("0.#").Replace('.', ',')} giây đánh quanh thân {UiB.Pct(s.Coef)} công lực; hết thì ném thương vào kẻ địch gần nhất {UiB.Pct(s.Coef * s.Throw.Value)} công lực");
-            if (nw) parts.AddRange(SkillText.UpLines(s, l));
+            // Tầng 2, tầng 3 vẽ thành khối riêng dưới các dòng này (UpBlocks trong Detail)
             if (s.Rays.HasValue) parts.Add($"{Fmt.Num(s.Rays.Value)} luồng kiếm xuyên thấu, mỗi luồng bay {(s.RayLen ?? 7).ToString("0.#").Replace('.', ',')} ô từ tâm nổ");
             if (s.Cd > 0) parts.Add($"hồi chiêu {s.Cd.ToString("0.#").Replace('.', ',')} giây");
             if (s.Mp > 0) parts.Add($"{Fmt.Num(s.Mp)} nội lực");
