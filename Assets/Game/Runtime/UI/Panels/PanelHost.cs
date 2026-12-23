@@ -21,6 +21,8 @@ namespace LacKiem.Runtime.UI
     {
         /// <summary>Bề rộng màn hình (đơn vị panel) từ đó mở hai bảng cạnh nhau</summary>
         public const float WIDE = 1100;
+        /// <summary>Phần cộng thêm vào tổng bề rộng hai bảng khi xét bảng kèm: lề deck 16 mỗi bên, lề khung 6 mỗi bên của hai khung</summary>
+        const float SIDE_PAD = 16 * 2 + 6 * 4;
         /// <summary>
         /// 1 đơn vị tờ bằng bao nhiêu điểm ảnh CSS (bản web) hoặc dp (bản cài). Chủ dự án 19/12/2026: bảng trên điện thoại to quá cỡ so
         /// với game kiếm hiệp cùng cỡ màn (chữ thân bảng ở đó khoảng 11 px, ô đồ khoảng 36 px), nên hạ từ 1,1 xuống 0,8: chữ 14 thành
@@ -104,7 +106,7 @@ namespace LacKiem.Runtime.UI
         Slot MakeSheet(out VisualElement tabs, out ScrollView scroll, out VisualElement fill)
         {
             var s = new Slot();
-            var f = Box(10, "#120d0a", 0.97f); f.pickingMode = PickingMode.Position;
+            var f = Box(10, "#120d0a", 1); f.pickingMode = PickingMode.Position;
             f.style.width = Length.Percent(100); f.style.height = Length.Percent(100);
             f.style.maxWidth = SHEET_MAX_W; f.style.maxHeight = SHEET_MAX_H;
             f.style.paddingTop = 6; f.style.paddingBottom = 8;
@@ -138,7 +140,7 @@ namespace LacKiem.Runtime.UI
         Slot MakeSlot(Action close, string closeText)
         {
             var s = new Slot();
-            var f = Box(14, "#120d0a", 0.96f); f.pickingMode = PickingMode.Position;
+            var f = Box(14, "#120d0a", 1); f.pickingMode = PickingMode.Position;
             f.style.maxHeight = Length.Percent(100); f.style.flexShrink = 0; f.style.marginLeft = f.style.marginRight = 6;
             f.style.display = DisplayStyle.None;
             s.Corners = new VisualElement { pickingMode = PickingMode.Ignore }; Abs(s.Corners, 0, 0, 0, 0);
@@ -360,6 +362,8 @@ namespace LacKiem.Runtime.UI
             Paint(s, s.P, g);
             s.Body.Clear(); s.P.Render(g); s.Rev = g.Rev;
             if (s == sheet) { SheetSize(s); if (!s.P.Dense) Touchify(s.Body); }
+            // Bề rộng bảng đổi theo trạng thái (Túi đồ mở cửa sổ Mở rộng): khung theo kịp, không thì nội dung tràn khỏi khung và mép màn
+            else if (s.Frame.style.width.value.value != s.P.Width) s.Frame.style.width = s.P.Width;
         }
 
         void Hide(Slot s)
@@ -369,7 +373,10 @@ namespace LacKiem.Runtime.UI
             if (s == sheet) { sheetRoot.style.display = DisplayStyle.None; tabA = tabB = null; sheetTabs.Clear(); }
         }
 
-        /// <summary>Khung theo token (nền --bg0, viền và tiêu đề --ac của phái, bốn góc) hoặc khung nâu cũ</summary>
+        /// <summary>
+        /// Khung theo token (nền --bg0, viền và tiêu đề --ac của phái, bốn góc) hoặc khung nâu cũ. Nền khung đặc hẳn: bản web trộn màu
+        /// trong không gian tuyến tính, nền tối độ đục 0,97 trên cỏ sáng vẫn lộ chữ bảng nhiệm vụ và quái phía sau (chủ dự án 23/12/2026)
+        /// </summary>
         void Paint(Slot s, GamePanel p, Game g)
         {
             string key = p.Id + "|" + (p.Themed && g != null ? g.C.Sect : "");
@@ -389,7 +396,7 @@ namespace LacKiem.Runtime.UI
             if (p.Themed && g != null)
             {
                 var t = Theme.Of(g.C.Sect);
-                f.style.backgroundColor = Theme.Col(Theme.BG0, 0.97f); Border(f, t.Ac, 0.5f); Radius(f, 3);
+                f.style.backgroundColor = Theme.Col(Theme.BG0); Border(f, t.Ac, 0.5f); Radius(f, 3);
                 s.Title.style.color = Theme.Col(t.Ac); s.Title.style.letterSpacing = 1.5f;
                 s.Close.style.backgroundColor = Theme.Col(Theme.BG2); s.Close.style.color = Theme.Col(Theme.TX2);
                 s.Close.style.borderLeftColor = s.Close.style.borderRightColor = s.Close.style.borderTopColor = s.Close.style.borderBottomColor = Theme.Col(Theme.TX4, 0.8f);
@@ -402,7 +409,7 @@ namespace LacKiem.Runtime.UI
             }
             else
             {
-                f.style.backgroundColor = C("#120d0a", 0.96f); Border(f, "#c9a24a", 0.45f); Radius(f, 6);
+                f.style.backgroundColor = C("#120d0a"); Border(f, "#c9a24a", 0.45f); Radius(f, 6);
                 s.Title.style.color = C("#ffe6a8"); s.Title.style.letterSpacing = 0;
                 s.Close.style.backgroundColor = C("#2a1a14", 0.92f); s.Close.style.color = C("#f6ead0");
                 Border(s.Close, "#c9a24a", 0.7f); Radius(s.Close, 5);
@@ -410,22 +417,34 @@ namespace LacKiem.Runtime.UI
             if (s == sheet) { Radius(s.Close, CLOSE / 2); s.Title.style.fontSize = 20; }
         }
 
-        /// <summary>Mở hay ẩn bảng kèm theo bề rộng màn hình</summary>
+        /// <summary>
+        /// Mở hay ẩn bảng kèm theo bề rộng màn hình: màn từ WIDE và hai bảng cộng lề deck, lề khung vừa bề ngang lớp. Bảng chính rộng ra
+        /// (Túi đồ mở cửa sổ Mở rộng) thì bảng kèm ẩn, hẹp lại thì hiện lại (chủ dự án 23/12/2026: cột thẻ Túi đồ từng tràn khỏi mép phải)
+        /// </summary>
         void SyncSide()
         {
             var p = main.P;
             float w = layer.resolvedStyle.width;
-            bool wide = float.IsNaN(w) || w <= 0 || w >= WIDE;
-            string want = p != null && wide && !sideOff ? p.Companion : null;
+            bool known = !float.IsNaN(w) && w > 0;
+            string want = p != null && (!known || w >= WIDE) && !sideOff ? p.Companion : null;
+            var cp = Find(want);
+            if (cp != null && known && p.Width + cp.Width + SIDE_PAD > w) { want = null; cp = null; }
             if (want == side.P?.Id) return;
             Hide(side);
             if (want == null) { Highlight(); return; }
-            var cp = panels.Find(x => x.Id == want);
             if (cp == null || cp == p) return;
             side.Frame.RemoveFromHierarchy();
             if (p.CompanionFirst) deck.Insert(0, side.Frame); else deck.Add(side.Frame);
             Show(side, cp);
             Highlight();
+        }
+
+        /// <summary>Bảng theo id (null nếu không có); duyệt bằng chỉ số vì SyncSide gọi mỗi khung</summary>
+        GamePanel Find(string id)
+        {
+            if (id == null) return null;
+            for (int i = 0; i < panels.Count; i++) if (panels[i].Id == id) return panels[i];
+            return null;
         }
 
         void Highlight()

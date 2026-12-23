@@ -44,8 +44,11 @@ namespace LacKiem.Runtime.UI
         /// <summary>Số trang mở rộng (1 hoặc 2 theo Chars.BagCap; nhiều ô hơn sức chứa thì thêm trang để vẫn thấy hết)</summary>
         public static int ExtPages(Game g, int n) => Math.Max(1, (Math.Max(Chars.BagCap(g.C), n) - Chars.BAG_PAGE + Chars.BAG_PAGE - 1) / Chars.BAG_PAGE);
 
-        /// <summary>Một nút ở hàng nút trên của cửa sổ Hành trang: tranh, vị trí x theo ini, chú thích, việc làm, bấm được không</summary>
-        public struct Tool { public string Art; public float X; public string Tip; public Action Fn; public bool On; }
+        /// <summary>
+        /// Một nút ở hàng nút trên của cửa sổ Hành trang: tranh JX2 (Art) hoặc ấn tiên hiệp (Icon, cho chức năng JX2 không có), vị trí x
+        /// theo ini, chú thích, việc làm, bấm được không
+        /// </summary>
+        public struct Tool { public string Art, Icon; public float X; public string Tip; public Action Fn; public bool On; }
 
         /// <summary>
         /// Cửa sổ Hành trang: tiêu đề, nút đóng, hàng nút trên (nền ô nút ImgDitu ở 10, 40, 70, 100, 130), lưới 30 ô đầu, sức chứa, tiền
@@ -57,7 +60,8 @@ namespace LacKiem.Runtime.UI
             w.Text("Hành trang", 25, 8, 146, 16, 16, Jx2Win.TITLE, TextAnchor.MiddleCenter);
             w.Btn("btn_close", 200, 5, "Đóng", close);
             foreach (var x in new float[] { 10, 40, 70, 100, 130 }) w.Img("btn_slot", x, 32);
-            foreach (var t in tools) w.Btn(t.Art, t.X, 34, t.Tip, t.Fn, t.On);
+            foreach (var t in tools)
+                if (t.Icon != null) w.IconBtn(t.Icon, t.X - 1.5f, 35, 26, t.Tip, t.Fn, t.On); else w.Btn(t.Art, t.X, 34, t.Tip, t.Fn, t.On);
             for (int i = 0; i < Chars.BAG_PAGE && i < slots.Count; i++) w.Cell(cell(slots[i], w.CellSize), i, GRID_X, GRID_Y, COLS);
             int used = Chars.BagUsed(c), cap = Chars.BagCap(c);
             w.Text($"{Fmt.Num(used)}/{Fmt.Num(cap)} ô", 30, 320, 70, 14, 14, used >= cap ? "#ff7a6a" : Jx2Win.WEIGHT);

@@ -22,14 +22,27 @@ namespace LacKiem.Runtime.UI
 
         public static Texture2D Tex(string name) => ItemArt.UiPiece("Jx2/" + name);
 
+        /// <summary>
+        /// Tranh khung JX2 bán trong suốt (gần nửa điểm ảnh của khung Hành trang có alpha dưới 1): quái, tên quái hiện xuyên qua lưới ô
+        /// (chủ dự án 23/12/2026 báo lỗi). Lót một lớp nền tối đặc phía sau tranh (bản web trộn màu tuyến tính nên nền gần đặc vẫn lộ),
+        /// thụt BACK_IN mỗi mép để không lộ ra ngoài góc bo.
+        /// </summary>
+        const float BACK_IN = 3;
+        static readonly Color BACK = new Color(0.02f, 0.05f, 0.055f, 1);
+
         public Jx2Win(string frame, float w, float h, float k)
         {
             K = k;
             Root = new VisualElement { pickingMode = PickingMode.Position };
             Root.style.width = w * k; Root.style.height = h * k; Root.style.flexShrink = 0; Root.style.position = Position.Relative;
             var t = Tex(frame);
-            if (t != null) { Root.style.backgroundImage = new StyleBackground(t); Root.style.unityBackgroundScaleMode = ScaleMode.StretchToFill; }
-            else { Root.style.backgroundColor = new Color(0.07f, 0.13f, 0.14f, 0.96f); }
+            if (t == null) { Root.style.backgroundColor = new Color(0.07f, 0.13f, 0.14f, 0.96f); return; }
+            var back = new VisualElement { pickingMode = PickingMode.Ignore };
+            back.style.backgroundColor = BACK; Ui.Radius(back, 4 * k);
+            Place(back, BACK_IN, BACK_IN, w - BACK_IN * 2, h - BACK_IN * 2);
+            var art = new VisualElement { pickingMode = PickingMode.Ignore };
+            art.style.backgroundImage = new StyleBackground(t); art.style.unityBackgroundScaleMode = ScaleMode.StretchToFill;
+            Place(art, 0, 0, w, h);
         }
 
         VisualElement Place(VisualElement e, float x, float y, float w, float h)
@@ -72,6 +85,25 @@ namespace LacKiem.Runtime.UI
             b.RegisterCallback<PointerUpEvent>(_ => Show(over), TrickleDown.TrickleDown);
             b.SetEnabled(on); if (!on) b.style.opacity = 0.4f;
             return (Button)Place(b, x, y, up != null ? up.width : 23, up != null ? up.height : 26);
+        }
+
+        /// <summary>
+        /// Nút ấn tiên hiệp (UiIcons) cỡ size đặt tại (x, y), cho chức năng JX2 không có (Bán hàng loạt, Phân giải hàng loạt): tranh JX2
+        /// gốc của ô đó (Tách, Bày bán) không gợi được việc nút làm. Rê chuột phóng nhẹ ấn; on false thì mờ và không bấm được.
+        /// </summary>
+        public Button IconBtn(string icon, float x, float y, float size, string tip, Action fn, bool on = true)
+        {
+            var b = new Button(fn) { text = "", tooltip = tip };
+            b.style.backgroundColor = Color.clear;
+            b.style.borderLeftWidth = b.style.borderRightWidth = b.style.borderTopWidth = b.style.borderBottomWidth = 0;
+            b.style.paddingLeft = b.style.paddingRight = b.style.paddingTop = b.style.paddingBottom = 0;
+            b.style.marginLeft = b.style.marginRight = b.style.marginTop = b.style.marginBottom = 0;
+            b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center;
+            var s = UiIcons.Seal(icon, size * K); b.Add(s);
+            b.RegisterCallback<PointerEnterEvent>(_ => { if (b.enabledSelf) s.style.scale = new Scale(new Vector2(1.12f, 1.12f)); });
+            b.RegisterCallback<PointerLeaveEvent>(_ => s.style.scale = new Scale(Vector2.one));
+            b.SetEnabled(on); if (!on) b.style.opacity = 0.4f;
+            return (Button)Place(b, x, y, size, size);
         }
 
         /// <summary>Chữ viền đen như ini (BorderColor 0,0,0); font là cỡ ini, nhân K</summary>
