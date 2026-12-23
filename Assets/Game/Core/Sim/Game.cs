@@ -71,6 +71,8 @@ namespace LacKiem.Sim
             public bool Proc = true;
             /// <summary>Xung kích (SkillDef.Rush): quãng còn phải lao (ô) theo hướng (Rx, Ry) đã chuẩn hóa, tốc độ RushV ô mỗi giây</summary>
             public double RushLeft, Rx, Ry, RushV;
+            /// <summary>Quãng lùi của SkillDef.Hop: không dừng khi chạm kẻ địch như xung kích</summary>
+            public bool Hop;
             /// <summary>Bẫy nhắm vào điểm (X, Y) hoặc mục tiêu: đặt đúng chỗ đó thay vì cạnh người theo hướng đang quay mặt</summary>
             public bool Aim;
         }
@@ -96,6 +98,12 @@ namespace LacKiem.Sim
         public double Rev = 0, PickQ = 0, CombatT = 99; public string DeadBy = "";
         public readonly Rng Rng;
         double nid = 1; List<RespawnAt> respawn = new List<RespawnAt>(); Pending pend = null;
+        /// <summary>
+        /// Nhịp của chiêu rơi sau thời gian ra chiêu (Beat.At hoặc Impact lớn hơn 1: chiêu con JX2 chạy tiếp khi người đã tự do, chủ dự án
+        /// 23/12/2026). T là số giây tính từ lúc bắt đầu ra chiêu, Dur là thời gian ra chiêu của lần tung đó
+        /// </summary>
+        sealed class Tail { public Pending Q; public double T, Dur; }
+        List<Tail> tails = new List<Tail>();
         double bossId = 0;
         /** RNG riêng cho mòn đồ, để thêm độ bền không làm lệch chuỗi ngẫu nhiên của các đòn đánh */
         readonly Rng wearRng;
@@ -172,7 +180,7 @@ namespace LacKiem.Sim
                 Hp = old != null && old.Hp > 0 ? Math.Min(old.Hp, st.HpMax) : st.HpMax, Mp = old != null ? Math.Min(old.Mp, st.MpMax) : st.MpMax, St = st, Buffs = old?.Buffs ?? new List<Buff>(),
                 State = "idle", StateT = 0, CastDur = 0, Path = new List<Pt>(), Target = 0, Look = look, AtkCd = 0, Moved = 0,
             };
-            Mobs = new List<Actor>(); Pets = new List<Actor>(); Drops = new List<Drop>(); Projs = new List<Projectile>(); Zones = new List<Zone>(); respawn = new List<RespawnAt>(); Order = null; Queued = null; pend = null; trapGo = null; Meditating = false; Channel = null; NpcGoal = null; bossId = 0; ResetQi(true);
+            Mobs = new List<Actor>(); Pets = new List<Actor>(); Drops = new List<Drop>(); Projs = new List<Projectile>(); Zones = new List<Zone>(); respawn = new List<RespawnAt>(); Order = null; Queued = null; pend = null; tails.Clear(); trapGo = null; Meditating = false; Channel = null; NpcGoal = null; bossId = 0; ResetQi(true);
             for (int i = 0; i < Map.Camps.Count; i++) for (int k = 0; k < World.CAMP_SIZE; k++) Spawn(i);
             PlaceAllies();
             Qobjs = new List<QObj>(); wave = new List<double>(); SyncQuest();
@@ -354,7 +362,8 @@ namespace LacKiem.Sim
         void TickPlayer(double dt)
         {
             var p = Player; var c = C;
-            TickBuffs(p, dt); if (Dead) return;
+            TickBuffs(p, dt); if (Dead) { tails.Clear(); return; }
+            if (tails.Count > 0) { TickTails(dt); if (Dead) return; }
             // Hồi khi nghỉ; Thiếu Lâm La Hán Công nhân thêm (restP)
             double rest = CombatT > 6 ? 0.02 * (1 + Pas("vt_lahancong", "restP")) : 0;
             p.Hp = Math.Min(p.St.HpMax, p.Hp + (p.St.HpRegen + p.St.HpMax * (Mod(p, ModK.HpRegenP) + rest)) * dt);
@@ -385,6 +394,9 @@ namespace LacKiem.Sim
                 }
                 else if (pend != null && !pend.Fired && p.StateT >= p.CastDur * (pend.Sd.Impact ?? 0.45)) { pend.Fired = true; Resolve(pend); }
                 if (p.StateT < p.CastDur) return;
+                // Nhịp còn lại sau động tác chạy tiếp khi người đã tự do (TickTails)
+                if (pend != null && (pend.Sd.Beats != null ? pend.Beat < pend.Sd.Beats.Length && pend.Sd.Beats[pend.Beat].At > 1 - 1e-9 : !pend.Fired && (pend.Sd.Impact ?? 0.45) > 1 - 1e-9))
+                    tails.Add(new Tail { Q = pend, T = p.StateT, Dur = p.CastDur });
                 p.State = "idle"; p.StateT = 0; pend = null;
             }
             if (Gathering && GatherNext()) return;

@@ -190,7 +190,13 @@ namespace LacKiem.Core
     /// Tầng chiêu (chiêu phụ của JX2) khi lên tầng nhờ May Mắn (Stats.Tier2, Tier3): tên tầng, hệ số đòn nhân thêm K, hiệu ứng xấu cộng vào
     /// hiệu ứng của chiêu (trường có giá trị thì đè lên)
     /// </summary>
-    public sealed class SkillUp { public string Name; public double K = 1; public Buff Debuff; }
+    public sealed class SkillUp
+    {
+        public string Name; public double K = 1; public Buff Debuff;
+        /// <summary>Xác suất lên tầng theo cấp chiêu của JX2 (phần tử i là cấp i + 1, cấp cao hơn mảng lấy phần tử cuối); null là 0. Lõi cộng thêm May Mắn</summary>
+        public double[] P;
+        public double At(double lv) => P == null || P.Length == 0 ? 0 : P[System.Math.Max(0, System.Math.Min(P.Length, (int)lv) - 1)];
+    }
 
     // SkillKind: 'strike' | 'nova' | 'bolt' | 'blast' | 'dash' | 'buff' | 'heal' | 'summon' | 'passive'
     public class SkillDef
@@ -302,6 +308,13 @@ namespace LacKiem.Core
         /// </summary>
         public bool Rush;
         public double? Shot;
+        /// <summary>Lùi người về sau chừng này ô trong lúc ra chiêu, vẫn quay mặt về phía trước, dừng trước ô chặn (Xảo Chiến Quyết: 3 ô)</summary>
+        public double? Hop;
+        /// <summary>
+        /// Đòn kết khi vùng bám người của chiêu hết hạn (Bích Nguyệt Phi Tinh Thương, chủ dự án 23/12/2026: 3 giây bão kích rồi Phi Tinh
+        /// Quyết): ném thương vào kẻ địch gần nhất trong tầm, hệ số bằng hệ số mỗi nhịp của vùng nhân Throw
+        /// </summary>
+        public double? Throw;
         /// <summary>Đòn strike chỉ trúng mục tiêu (La Hán Quyền, Ca Diệp Thoái, Long Trảo Thủ); không thì trúng mọi quái trong cung trước mặt</summary>
         public bool Single;
         /// <summary>Đòn strike hình quạt: góc mở (độ) và tầm bằng Radius (Vi Đà Quyền); null là cung mặc định của strike</summary>

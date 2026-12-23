@@ -21,7 +21,8 @@ namespace LacKiem.Sim
             if (sd.Horse == 2 && !Riding && !CanRide) return "horse";
             if (Tr(Cds[id])) return "cd";
             if (!ChainOpen(sd)) return "chain"; if (Tr(sd.Qi) && Qi < sd.Qi) return "qi";
-            if (Player.Mp < MpCost(sd)) return "mp"; return "ok";
+            // Thử võ công không tốn nội lực, kể cả chiêu tốn hơn cả thanh nội lực (nội lực JX2, chủ dự án 23/12/2026)
+            if (Testing == null && Player.Mp < MpCost(sd)) return "mp"; return "ok";
         }
         /// <summary>Nội lực một lần tung chiêu: giảm theo dòng Giảm tiêu hao nội lực của đồ và Buff cùng tên, tối đa giảm 60%</summary>
         double MpCost(SkillDef sd) => (sd.Gather ? GatherMp() : sd.Mp) * (1 - Math.Max(0, Math.Min(0.6, Player.St.ManaCost + Mod(Player, ModK.ManaCost))));
@@ -75,7 +76,7 @@ namespace LacKiem.Sim
             var p = Player;
             // Đang tấu cầm khúc mà ra đòn khác: khúc dừng trước (Game.Song.cs)
             if (Playing != null) StopSong();
-            p.Mp -= MpCost(sd); if (Tr(sd.Cd)) Cds[id] = sd.Cd * (1 - p.St.Cdr);
+            p.Mp = Math.Max(0, p.Mp - MpCost(sd)); if (Tr(sd.Cd)) Cds[id] = sd.Cd * (1 - p.St.Cdr);
             // Vận tụ khí theo nhịp của cấp chiêu, không theo tốc đánh
             p.State = "cast"; p.StateT = 0; p.CastDur = sd.Gather ? sd.Cast : sd.Cast / (1 + Math.Min(Attrs.CAPS.Haste, p.St.Haste + Mod(p, ModK.Haste))); p.Path = new List<Pt>();
             if (!sd.Gather) Gathering = false;
@@ -84,11 +85,13 @@ namespace LacKiem.Sim
             ChainStart(sd, p.CastDur);
             pend = new Pending { Sd = Skills.SKILL[id], Target = target, X = x, Y = y, Fired = false };
             if (Tr(sd.Debuff?.Chance)) pend.Proc = procRng.Chance(sd.Debuff.Chance.Value);
-            // Lên tầng chiêu (chiêu phụ JX2) theo May Mắn: tầng 3 trước rồi tầng 2; không có May Mắn thì không gieo (sim không đổi)
+            // Lên tầng chiêu (chiêu 1, chiêu 2 của JX2): xác suất theo cấp chiêu (SkillUp.P) cộng May Mắn; gieo tầng 3 trước rồi tầng 2,
+            // xác suất 0 thì không gieo
             if (sd.Ups != null && sd.Ups.Length > 0)
             {
-                if (sd.Ups.Length > 1 && p.St.Tier3 > 0 && procRng.Chance(p.St.Tier3)) pend.Up = sd.Ups[1];
-                else if (p.St.Tier2 > 0 && procRng.Chance(p.St.Tier2)) pend.Up = sd.Ups[0];
+                double ulv = SkillLv(id), c3 = sd.Ups.Length > 1 ? sd.Ups[1].At(ulv) + p.St.Tier3 : 0, c2 = sd.Ups[0].At(ulv) + p.St.Tier2;
+                if (c3 > 0 && procRng.Chance(c3)) pend.Up = sd.Ups[1];
+                else if (c2 > 0 && procRng.Chance(c2)) pend.Up = sd.Ups[0];
                 if (pend.Up != null)
                 {
                     var udb = UpDebuff(sd.Debuff, pend.Up.Debuff); pend.Proc = !Tr(udb?.Chance) || procRng.Chance(udb.Chance.Value);
@@ -106,6 +109,12 @@ namespace LacKiem.Sim
                 pend.Rx = dx / d; pend.Ry = dy / d; pend.RushLeft = go; pend.RushV = go / Math.Max(0.05, p.CastDur * (sd.Impact ?? 0.45));
                 p.Dir = JsMath.Atan2(dy, dx);
             }
+            if (Tr(sd.Hop))
+            {
+                // Lùi người (Xảo Chiến Quyết): lùi ngược hướng đang quay mặt, tới mốc Impact thì hết quãng, mặt vẫn hướng cũ
+                pend.Rx = -JsMath.Cos(p.Dir); pend.Ry = -JsMath.Sin(p.Dir); pend.RushLeft = sd.Hop.Value; pend.Hop = true;
+                pend.RushV = sd.Hop.Value / Math.Max(0.05, p.CastDur * (sd.Impact ?? 0.45));
+            }
             // Cầm khúc ngồi tấu: ngồi xuống SIT_IN giây, không theo tốc đánh, bỏ lệnh đánh và chiêu xếp hàng đang có (còn lệnh thì khúc
             // dừng ngay); tới mốc thì SongTick phát khúc (Game.Song.cs)
             if (sd.Sit) { p.CastDur = Skills.SIT_IN; Order = null; Queued = null; NpcGoal = null; trapGo = null; }
@@ -122,6 +131,8 @@ namespace LacKiem.Sim
             var r = CanCast(id); if (r != "ok") return r; var sd = SkillAt(id);
             if (sd.Trap) return TrapAt(id, sd, x, y);
             if (Skills.SelfCast(sd)) return Cast(id);
+            // Đòn đơn (Phá Phong Thương, chủ dự án 23/12/2026): tự nhắm kẻ địch ở điểm nhắm, không có thì kẻ địch gần nhất trong tầm chiêu
+            if (sd.Kind == "strike" && sd.Single) { var t = SingleAim(sd, x, y); if (t != null) return Cast(id, t); }
             double dx = x - p.X, dy = y - p.Y, d = JsMath.Hypot(dx, dy);
             if (!(d > 1e-6)) { dx = JsMath.Cos(p.Dir); dy = JsMath.Sin(p.Dir); d = 1; x = p.X + dx; y = p.Y + dy; }
             if (d > sd.Range) { x = p.X + dx / d * sd.Range; y = p.Y + dy / d * sd.Range; }
@@ -129,6 +140,30 @@ namespace LacKiem.Sim
             Order = null; Queued = null; NpcGoal = null; trapGo = null;
             HorseFor(sd);
             Begin(id, sd, 0, x, y); return "ok";
+        }
+        /// <summary>Phát các nhịp sau động tác tới mốc (Game.Tail): đòn nhiều nhịp theo Beat.At, đòn một nhịp theo Impact; hết nhịp thì bỏ</summary>
+        void TickTails(double dt)
+        {
+            for (int i = 0; i < tails.Count; i++)
+            {
+                var tl = tails[i]; var q = tl.Q; tl.T += dt; var bs = q.Sd.Beats;
+                if (bs != null) while (q.Beat < bs.Length && tl.T >= tl.Dur * bs[q.Beat].At) { q.Fired = true; q.K = bs[q.Beat].K; q.Beat++; Resolve(q); if (Dead) return; }
+                else if (!q.Fired && tl.T >= tl.Dur * (q.Sd.Impact ?? 0.45)) { q.Fired = true; Resolve(q); if (Dead) return; }
+            }
+            tails.RemoveAll(tl => tl.Q.Sd.Beats != null ? tl.Q.Beat >= tl.Q.Sd.Beats.Length : tl.Q.Fired);
+        }
+        /// <summary>Mục tiêu tự nhắm của đòn đơn: kẻ địch đứng ở điểm nhắm (trong 0,8 ô) nếu trong tầm, không thì kẻ địch gần người nhất trong tầm</summary>
+        Actor SingleAim(SkillDef sd, double x, double y)
+        {
+            var p = Player; double rg = CastRange(sd), bd = double.MaxValue; Actor at = null, near = null;
+            foreach (var m in Mobs)
+            {
+                if (m.Hp <= 0 || IsProp(m)) continue; double d = Dist(p.X, p.Y, m.X, m.Y) - m.R * 0.6;
+                if (d > rg || !ClearLine(p.X, p.Y, m.X, m.Y, 0.05)) continue;
+                if (at == null && Dist(m.X, m.Y, x, y) < 0.8 + m.R) at = m;
+                if (d < bd) { bd = d; near = m; }
+            }
+            return at ?? near;
         }
         /// <summary>
         /// Đặt bẫy ở một điểm (chủ dự án 22/12/2026): bẫy Đường Môn chỉ đặt được trong tầm TrapReach quanh người (1 ô, bẫy mật tịch 5 ô),
@@ -232,6 +267,9 @@ namespace LacKiem.Sim
             if (up.Dur > 0) r.Dur = up.Dur;
             if (up.Stun.HasValue) r.Stun = up.Stun; if (up.Root.HasValue) r.Root = up.Root;
             if (up.Slow.HasValue) r.Slow = up.Slow; if (up.AtkSlow.HasValue) r.AtkSlow = up.AtkSlow;
+            if (up.DefP.HasValue) r.DefP = up.DefP; if (up.AtkP.HasValue) r.AtkP = up.AtkP; if (up.Dr.HasValue) r.Dr = up.Dr;
+            if (up.Dps.HasValue) r.Dps = up.Dps; if (up.Acc.HasValue) r.Acc = up.Acc; if (up.AccP.HasValue) r.AccP = up.AccP;
+            if (up.MdefP.HasValue) r.MdefP = up.MdefP; if (up.NoElem.HasValue) r.NoElem = up.NoElem;
             if (up.Chance.HasValue) r.Chance = up.Chance;
             return r;
         }
@@ -447,7 +485,7 @@ namespace LacKiem.Sim
             var q = pend; double step = Math.Min(q.RushLeft, q.RushV * dt), nx = p.X + q.Rx * step, ny = p.Y + q.Ry * step;
             if (Blocked(nx, ny)) { q.RushLeft = 0; return true; }
             p.X = nx; p.Y = ny; q.RushLeft -= step;
-            foreach (var m in Mobs) if (m.Hp > 0 && JsMath.Hypot(m.X - p.X, m.Y - p.Y) < m.R + Skills.RUSH_HIT) { q.RushLeft = 0; return true; }
+            if (!q.Hop) foreach (var m in Mobs) if (m.Hp > 0 && JsMath.Hypot(m.X - p.X, m.Y - p.Y) < m.R + Skills.RUSH_HIT) { q.RushLeft = 0; return true; }
             return q.RushLeft <= 1e-6;
         }
         /// <summary>
@@ -1022,7 +1060,19 @@ namespace LacKiem.Sim
                 else if (z.Friendly) { var list = Mobs; for (int i = 0; i < list.Count; i++) ZoneTry(z, o, list[i]); }
                 else { var pets = Pets; ZoneTry(z, o, p); for (int i = 0; i < pets.Count; i++) ZoneTry(z, o, pets[i]); }
             }
+            // Vùng bám người có đòn kết (Bích Nguyệt Phi Tinh Thương): hết hạn thì ném thương
+            for (int zi = 0; zi < zones.Count; zi++) { var z = zones[zi]; if (z.T > z.Dur && z.Friendly && z.Owner == p.Id && Tr(z.Skill?.Throw)) ThrowEnd(z); }
             Zones = Zones.FindAll(z => z.T <= z.Dur);
+        }
+        /// <summary>Đòn kết của vùng (SkillDef.Throw): ném thương vào kẻ địch gần nhất trong tầm chiêu; không có ai thì thôi. Người chơi đã chết thì không ném</summary>
+        void ThrowEnd(Zone z)
+        {
+            var p = Player; var sd = z.Skill; if (p.Hp <= 0) return; Actor t = null; double bd = sd.Range;
+            foreach (var m in Mobs) { if (m.Hp <= 0 || IsProp(m)) continue; double d = Dist(p.X, p.Y, m.X, m.Y) - m.R * 0.6; if (d < bd && ClearLine(p.X, p.Y, m.X, m.Y, 0.05)) { bd = d; t = m; } }
+            if (t == null) return;
+            double a = JsMath.Atan2(t.Y - p.Y, t.X - p.X); p.Dir = a;
+            Emit(new CastEvent { Skill = sd.Id, X = p.X, Y = p.Y });
+            Projs.Add(new Projectile { Id = nid++, X = p.X, Y = p.Y, Vx = JsMath.Cos(a) * 13, Vy = JsMath.Sin(a) * 13, Left = Dist(p.X, p.Y, t.X, t.Y) + 1, Owner = p.Id, Skill = sd, Coef = z.Coef * sd.Throw.Value, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = 0.5 * Skills.PROJ_HIT_K });
         }
         /// <summary>Tường kiếm với một con quái: trong dải tường thì đẩy ra về phía nó đang đứng và đánh (mỗi WALL_HIT giây một lần)</summary>
         void WallTry(Zone z, Actor o, Actor m)

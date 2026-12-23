@@ -374,6 +374,15 @@ def model(db, s, lv):
     use = attr(s, 'base', 'skill_use_range', lv) or s.get('UseRange')
     B = attr(s, 'base', 'skill_burst_time', lv) or s.get('BurstTime') or 0
     M['burst'] = B; M['use'] = use
+    # Thời gian ra chiêu (động tác) đo trong GameServer (~/personal/jx2-skill-timeline, 23/12/2026): làm tròn lên của burst × 100 ÷
+    # |BurstSpeed|. Nhát của chiêu con rơi sau mốc này thì chạy tiếp khi người đã tự do (nhịp có At > 1)
+    # Ưu tiên số trong timeline (TL_ACTION, gen_skills nạp; bộ đọc script của nó tính skill_burst_time theo cấp đúng như server)
+    bsp = abs(s.get('BurstSpeed') or 100) or 100
+    ta = TL_ACTION.get(s['id'])
+    M['action'] = (ta[min(lv, len(ta)) - 1] if isinstance(ta, list) else ta) if ta else (int(math.ceil(B * 100.0 / bsp - 1e-9)) if B else 0)
+    # BurstSpeed là tốc phát cả chuỗi của chiêu (động tác, MissleWaitTime, chiêu con theo sau): mốc nhát chia cùng tỉ lệ (Sư Tử Hống
+    # BurstSpeed 600: động tác 11 khung, tiếng gầm ở khung 54 / 6 = 9, không phải 3 giây sau)
+    M['bscale'] = bsp / 100.0
     cd = attr(s, 'base', 'skill_cast_interval', lv)
     if cd is None: cd = default(s, 'skill_cast_interval')
     M['cd'] = (cd or 0) / FPS
@@ -514,7 +523,9 @@ def model(db, s, lv):
 
 
 # ---------------------------------------------------------------- Quy đổi sang trường SkillDef của lõi ----------------------------
-CAST_MIN, CAST_MAX = 0.5, 5.0
+CAST_MIN, CAST_MAX = 0.25, 6.5
+# Thời gian ra chiêu (khung) theo cấp đọc từ ~/personal/jx2-skill-timeline/route-*.json (timing.action_frames), gen_skills nạp
+TL_ACTION = {}
 RANGE_MIN, RANGE_MAX = 1.6, 7.0
 TICK_MAX = 6.0                          # [quy đổi] trần hệ số mỗi nhịp vùng (cả vùng cộng đủ mọi nhịp như JX2)
 TRAP_CD = 6.0                           # [quy đổi] bẫy JX2 không có hồi chiêu mà giới hạn số bẫy và tốn Cơ quan: lõi đặt hồi chiêu tối thiểu
@@ -535,8 +546,9 @@ def beats_of(hits, cast_frames):
         pts[j:j + 2] = [((a[0] + b[0]) / 2, a[1] + b[1])]
     out = []; prev = 0.0
     for t, k in pts:
-        a = max(prev + 0.02, min(0.97, max(0.05, t / cast_frames)))
-        out.append((round(min(0.98, a), 3), round(k, 2))); prev = a
+        # nhịp sau thời gian ra chiêu (At > 1) nổ khi người đã tự do (lõi: Game.Tails)
+        a = max(prev + 0.02, max(0.05, t / cast_frames))
+        out.append((round(a, 3), round(k, 2))); prev = a
     return out, sum(k for _, k in out)
 
 
@@ -547,6 +559,7 @@ def to_game(M):
     self_area = use is None or use >= 9000
     rng = RANGE_MAX if self_area else max(RANGE_MIN, min(RANGE_MAX, (use or 96) / UNIT))
     hits = M.get('hits_raw') or []
+    if M.get('action') and M.get('bscale', 1) != 1 and not (k == 'dash' and M['type'] == 20): hits = [(t / M['bscale'], c) for t, c in hits]
     if k == 'dash' and M['type'] == 20 and hits and hits[-1][0] < 60:
         # Xung kích của JX2 kéo dài theo quãng đường (BurstTime là thời gian tối đa); lõi lướt tức thì ở nhịp đầu rồi ra đòn
         B = max(hits[-1][0] + 4, 12)
@@ -597,10 +610,13 @@ def to_game(M):
             if k == 'nova' and not G.get('follow') and zone.get('from') is None: G['follow'] = True
             first = hits[0][0] if hits else (B * 0.5)
             cf = max(first + 4, min(B, first + 12)) if B else first + 8
-            G['cast'] = round(max(CAST_MIN, min(1.5, cf / FPS)), 3); G['impact'] = round(max(0.05, min(0.95, first / (G['cast'] * FPS))), 3)
+            # vùng đặt tại chỗ (không bám người): động tác dài đúng thời gian ra chiêu JX2
+            if M.get('action') and not G.get('follow') and not channel: cf = M['action']
+            G['cast'] = round(max(CAST_MIN, min(CAST_MAX if not G.get('follow') else 1.5, cf / FPS)), 3); G['impact'] = round(max(0.05, min(0.95, first / (G['cast'] * FPS))), 3)
             if per > TICK_MAX: why.append('hệ số mỗi nhịp vùng kẹp ở %.2f (trần %.1f mỗi nhịp) [quy đổi]' % (tick, TICK_MAX))
         else:
-            cf = max(B, (hits[-1][0] + 3) if hits else B)
+            # Động tác dài đúng thời gian ra chiêu JX2; xung kích giữ cách cũ (lao tới rồi ra đòn, lõi SkillDef.Rush)
+            cf = M['action'] if M.get('action') and not (k == 'dash' and M['type'] == 20) else max(B, (hits[-1][0] + 3) if hits else B)
             cast = max(CAST_MIN, min(CAST_MAX, cf / FPS))
             G['cast'] = round(cast, 3)
             bs, sk = beats_of(hits, cast * FPS)
@@ -640,16 +656,19 @@ def to_game(M):
         if channel or (B > 120 and k == 'debuff_nova'):
             G['ticks'] = max(2, min(30, int(B // 18))); G['every'] = 1.0; G['follow'] = True
             why.append('cầm khúc/vũ đạo kéo dài %.0f giây: vùng quanh thân mỗi giây [quy đổi]' % (B / FPS))
-        G['cast'] = round(max(CAST_MIN, min(1.5, B / FPS)), 3)
+        # cầm khúc, vũ đạo kéo dài giữ động tác ngắn (vùng bám người lo phần kéo dài); còn lại đúng thời gian ra chiêu JX2
+        G['cast'] = round(max(CAST_MIN, min(1.5, B / FPS)), 3) if G.get('follow') else round(max(CAST_MIN, min(CAST_MAX, (M.get('action') or B) / FPS)), 3)
         if M.get('pull'): G['pull'] = True
     elif k == 'heal':
-        G['range'] = 0; G['radius'] = 3; G['cast'] = round(max(CAST_MIN, min(1.8, B / FPS)), 3); G['coef'] = 0
+        G['range'] = 0; G['radius'] = 3; G['cast'] = round(max(CAST_MIN, min(CAST_MAX, (M.get('action') or B) / FPS)), 3); G['coef'] = 0
     elif k == 'summon':
-        G['range'] = 0; G['radius'] = 0; G['cast'] = round(max(CAST_MIN, min(1.8, B / FPS)), 3); G['coef'] = 0.6; G['count'] = 1
+        G['range'] = 0; G['radius'] = 0; G['cast'] = round(max(CAST_MIN, min(CAST_MAX, (M.get('action') or B) / FPS)), 3); G['coef'] = 0.6; G['count'] = 1
     elif k == 'dash':
         G['range'] = rng; G['radius'] = 0.5; G['cast'] = 0.3; G['coef'] = 0
     elif k == 'buff':
-        G['range'] = 0; G['radius'] = 0; G['cast'] = round(max(CAST_MIN, min(1.8, B / FPS)), 3); G['coef'] = 0
+        # trạng thái kéo dài (JX2 Type 17: động tác bằng cả thời gian trạng thái) giữ động tác ngắn như cũ
+        a = M.get('action') or B
+        G['range'] = 0; G['radius'] = 0; G['cast'] = round(max(CAST_MIN, min(CAST_MAX, a / FPS)), 3) if a / FPS <= CAST_MAX else round(min(1.8, B / FPS), 3); G['coef'] = 0
     # Hiệu ứng xấu
     if M['bad'] and G['kind'] in ('strike', 'nova', 'bolt', 'blast', 'dash'):
         d = M['bad_dur']

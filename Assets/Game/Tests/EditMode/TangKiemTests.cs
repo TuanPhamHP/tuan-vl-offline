@@ -16,6 +16,8 @@ namespace LacKiem.Tests
         {
             var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g = new Game(c, 5);
             Assert.IsTrue(g.TestBoost("vodang")); c.Stat.Time = 3600 * 40; g.Events.Clear();
+            // Nội lực chiêu đúng bảng JX2 (chủ dự án 23/12/2026, thanh nội lực giữ nguyên): cấp 60 phải mang thuốc nội lực như người chơi thật
+            for (int t = 0; t < c.Pots["mp"].Count; t++) c.Pots["mp"][t] = 200;
             return g;
         }
 
@@ -204,7 +206,8 @@ namespace LacKiem.Tests
             Run(g, TangKiem.CENSER_LIMIT + 1);
             Assert.AreEqual(3, g.CenserLeft(1), "quá giờ thì lư hương màu đó hồi sinh"); Assert.IsFalse(d.BossUp);
             // Phá đủ ba cái màu 2: màu đó hết hẳn, Đại trang chủ ra
-            for (int i = 0; i < 9; i++) if (d.CenserColor[i] == 2) { g.Mobs.Find(m => m.Id == d.CenserIds[i]).Hp = 0; g.Tick(DT); }
+            // Đồng đội có thể đã phá sẵn vài cái trong lúc chờ: phá nốt những cái còn đứng
+            for (int i = 0; i < 9; i++) if (d.CenserColor[i] == 2) { var cm = g.Mobs.Find(m => m.Id == d.CenserIds[i]); if (cm != null) cm.Hp = 0; g.Tick(DT); }
             g.Events.Clear();
             Assert.IsTrue(d.ColorDone[2]); Assert.IsTrue(d.BossUp); Assert.AreEqual("tk_trangchu", g.Mobs.Find(m => m.Id == d.BossId).Def.Id);
         }

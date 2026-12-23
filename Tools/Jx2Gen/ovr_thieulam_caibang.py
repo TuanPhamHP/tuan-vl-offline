@@ -40,10 +40,9 @@ OVR = {
     53: {'buff': {'PShield': 10000}, 'lo': {'buff': {'PShield': 2000}},
          'why': 'triệt tiêu 2000 → 10000 điểm sát thương ngoại công, trừ thẳng tới hết (chủ dự án 23/12/2026; trước là khiên chặn mọi sát thương theo '
                 'lực đánh), cộng thêm theo Thể Chất (Skills.PSHIELD_PER_THECHAT, ước lượng)'},
-    52: {'cast': 1.0, 'impact': 0.45, 'beats': [(0.45, 0.5), (0.7, 0.5)], 'push': 1.5, 'push_beats': [1, 1.5],
-         'why': 'chủ dự án 23/12/2026: thi triển nhanh hơn 70% (3,33 → 1 giây), đẩy lùi hai nhịp: nhịp đầu 1 ô, nhịp sau 1,5 ô (mỗi nhịp nửa lực đánh)'},
-    54: {'cast': 2.528,
-         'why': 'chủ dự án 23/12/2026: thời gian thi triển giảm 30% (3,611 → 2,528 giây)'},
+    # Thời gian ra chiêu lấy đúng số đo JX2 (Cà Sa 0,83 giây, Sư Tử Hống 0,61 giây; chủ dự án 23/12/2026 thay cho mức giảm 70%, 30% trước đó)
+    52: {'impact': 0.45, 'beats': [(0.45, 0.5), (0.7, 0.5)], 'push': 1.5, 'push_beats': [1, 1.5],
+         'why': 'chủ dự án 23/12/2026: đẩy lùi hai nhịp, nhịp đầu 1 ô, nhịp sau 1,5 ô (mỗi nhịp nửa lực đánh)'},
     57: {'lo': {'ticks': 7, 'debuff': {'DefP': -0.2, 'Slow': 0}}, 'debuff': {'DefP': -0.6, 'Slow': 0.6},
          'why': 'niệm chú 7 giây (cấp 1) → 15 giây (cấp 20), mỗi giây một nhịp; cấp cao phòng ngự −40% và chậm 15% cộng thêm 10% mỗi giây: '
                 'cấp 20 quy về mức trần −60% phòng ngự, chậm 60% (ước lượng)'},

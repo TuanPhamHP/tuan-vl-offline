@@ -1,7 +1,7 @@
 # Sinh Assets/Game/Core/Data/SkillsJx2.cs: phái, nhánh (hệ phái) và chiêu chính của mọi hệ phái JX2.
 # Nguồn: /home/tuanpham/personal/jx2-assets/catalog/rules/skills/<route>.json (trích từ skills.txt phía server, script Lua tính
 # chỉ số theo cấp, và bảng chiêu phía client). Chạy lại: python3 -I Tools/Jx2Gen/gen_skills.py [thư mục skills] [tệp ra]
-import json, os, re, sys, unicodedata
+import glob, json, os, re, sys, unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jx2skill as J  # noqa: E402
@@ -129,6 +129,8 @@ YQ = {126: 'Nội công cơ bản +8%', 136: 'Thi triển nhanh hơn 25%', 125: 
       143: '+10% tỉ lệ lên tầng 2', 145: 'Khi bảy sao xuất hiện, kẻ địch trong vùng giảm 50% tốc chạy'}
 
 ALL = {}   # id chiêu JX2 → bản ghi (main() nạp)
+TIMELINE = os.path.expanduser('~/personal/jx2-skill-timeline')
+TL = {}    # id chiêu JX2 → bản ghi timeline (thời gian ra chiêu, lên tầng; main() nạp)
 LEARN = {}  # id chiêu JX2 → cấp học theo script sư phụ (jx2learn.py, main() nạp)
 DB = None  # jx2skill.Db, main() nạp
 NOTES = {}  # id chiêu game → ghi chú quy đổi (ra_soat.py đọc lại qua gen_skills.notes())
@@ -192,6 +194,41 @@ def buff_cs(d, dur, good):
     if good is not None: parts.append('Good = %s' % ('true' if good else 'false'))
     for k, v in d.items(): parts.append('%s = %s' % (k, 'true' if v is True else num(v)))
     return 'new Buff { ' + ', '.join(parts) + ' }'
+
+
+def tiers_of(s, maxlv):
+    """Lên tầng JX2 (chiêu 1, chiêu 2; chủ dự án 23/12/2026: xác suất theo cấp chiêu của JX2 cộng May Mắn): chiêu sở hữu là chính nó hoặc
+    chiêu con nối theo sau đầu tiên có SubSkill1ID/2ID. Mỗi tầng: tên (skill_res, qua timeline), xác suất theo cấp
+    (skill_sub_skillN_probability), K = sát thương chiêu thay thế / chiêu sở hữu (theo % lực đánh), hiệu ứng xấu của chiêu thay thế
+    khi khác chiêu sở hữu. Trả [] khi chiêu không có tầng"""
+    seen, q, owner = set(), [s], None
+    while q:
+        x = q.pop(0)
+        if not x or x['id'] in seen: continue
+        seen.add(x['id'])
+        if x.get('SubSkill1ID') or x.get('SubSkill2ID'): owner = x; break
+        q += [DB.get(x[k]) for k in ('NextSkillID', 'FollowingSkillID') if x.get(k)]
+    if owner is None: return []
+    names = {t['slot']: t['name'] for t in (TL.get(s['id']) or {}).get('upgrade_tiers') or [] if t.get('name')}
+    def dx(x, lv):
+        return sum(J.mv(e, 'damage_factor_x', lv) or 0 for e in J.magics(x, 'damage') if e.get('magic') == 'damage_life')
+    ob, _, och = J.states(owner, maxlv)[:3]
+    out = []
+    for k in (1, 2):
+        v = DB.get(owner.get('SubSkill%dID' % k)) if owner.get('SubSkill%dID' % k) else None
+        if v is None: continue
+        P = [round((J.attr(owner, 'base', 'skill_sub_skill%d_probability' % k, lv) or 0) / 100.0, 3) for lv in range(1, maxlv + 1)]
+        a, b = dx(owner, maxlv), dx(v, maxlv)
+        if not (a and b):
+            a, b = J.dmg_coef(owner, maxlv) or 0, J.dmg_coef(v, maxlv) or 0
+        u = {'name': names.get(k) or re.sub(r'\s*\(chiêu \d\)\s*$', '', v['name']) + ' tầng %d' % (k + 1), 'k': round(b / a, 3) if a and b else 1, 'p': P}
+        vb, _, vch = J.states(v, maxlv)[:3]
+        if vb and (vb != ob or vch != och):
+            u['debuff'] = dict(vb)
+            if vch is not None and vch < 1: u['debuff']['Chance'] = round(vch, 2)
+            u['dur'] = J.persist(v, maxlv) or J.persist(owner, maxlv) or 2
+        out.append(u)
+    return out
 
 
 def procs_cs(sid):
@@ -390,6 +427,8 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
         g1 = dict(G)
         if (g1m.get('coef') or 0) > 0 and (G.get('coef') or 0) > 0: g1['coef'] = g1m['coef']
         if g1m.get('debuff') and G.get('debuff'): g1['debuff'] = g1m['debuff']; g1['debuff_dur'] = g1m.get('debuff_dur') or G.get('debuff_dur')
+        # thời gian ra chiêu của chính cấp 1 (JX2 đổi theo cấp, La Hán Quyền 0,44 → 0,72 giây); vùng theo nhịp giữ một động tác
+        if not G.get('ticks') and g1m.get('cast'): g1['cast'] = g1m['cast']
     # tổng số nhát của cấp 1 (lõi chỉ có một bộ Beats theo cấp cao nhất: hệ số cấp 1 nhân tỉ lệ số nhát cấp 1 / cấp cao nhất)
     sk_lo = (sum(k for _, k in g1m['beats']) if g1m.get('beats') else 1) if (g1m.get('coef') or 0) > 0 else None
     g1 = ovr(s['id'], g1, [], True) if s['id'] in OVR else g1
@@ -421,7 +460,8 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
     if hi.get('sk'):
         # Chiêu sát khí: JX2 tiêu 10 ô sát khí (tích dần khi giao chiến), không hồi chiêu; lõi chưa có sát khí nên đặt hồi chiêu ULT_CD [quy đổi]
         cd1, cd2 = max(ULT_CD, cd1), max(ULT_CD, cd2); why.append('chiêu sát khí (tốn %g ô sát khí): hồi chiêu %g giây thay cho sát khí [quy đổi]' % (hi['sk'], ULT_CD))
-    mpc = lambda v: round(min(v, 20 + v * 0.25))
+    # Nội lực đúng bảng JX2 (chủ dự án 23/12/2026: bỏ nén min(v, 20 + v / 4), không chỉnh lại thanh nội lực)
+    mpc = lambda v: round(v)
     mp1, mp2 = mpc(lo['mp'] or 0), mpc(hi['mp'] or 0)
     beats = G.get('beats'); ticks = G.get('ticks')
     if kind in ATTACK:
@@ -447,11 +487,15 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
     both('Radius', round(g1.get('radius', 0), 2), round(G.get('radius', 0), 2))
     both('Cd', round(cd1, 3), round(cd2, 3))
     both('Mp', mp1, mp2)
+    # Loại chiêu không tự tính thời gian ra chiêu (đổi loại bằng OVR): lấy đúng thời gian ra chiêu JX2 của cấp đó
+    for d, m in ((G, hi), (g1, lo)):
+        if 'cast' not in d and m.get('action') and m['action'] / FPS <= J.CAST_MAX: d['cast'] = round(max(J.CAST_MIN, m['action'] / FPS), 3)
     # Tốc xuất chiêu theo nhánh (CAST_K): thời gian thi triển chiêu tấn công nhân thêm, sau mọi chỉnh tay
     ck = CAST_K.get(branch, 1)
     if ck != 1 and kind in ATTACK and not basic:
         for d in ([G] if g1 is G else [G, g1]): d['cast'] = round(d.get('cast', 1) * ck, 3)
-    if beats or ticks: f.append('Cast = %s' % num(G['cast']))
+    # Đòn nhiều nhịp cũng ghi thời gian ra chiêu theo cấp: nhịp tính theo phần thời gian ra chiêu nên co giãn theo
+    if ticks: f.append('Cast = %s' % num(G['cast']))
     else: both('Cast', g1.get('cast', G.get('cast', 1)), G.get('cast'))
     both('Coef', c1, c2)
     if G.get('impact') is not None and kind in ATTACK: f.append('Impact = %s' % num(G['impact']))
@@ -527,9 +571,14 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
     # Chuỗi liên chiêu ('after': id chiêu phải vừa ra ngay trước)
     if G.get('after'): f.append('After = new[] { %s }' % ', '.join(cs('jx%d' % x if isinstance(x, int) else x) for x in G['after']))
     if G.get('push_beats'): f.append('PushBeats = new double[] { %s }' % ', '.join(num(x) for x in G['push_beats']))
+    # Tầng chiêu đọc từ JX2 (tiers_of) cho mọi chiêu tấn công; tầng chỉnh tay (OVR 'ups') giữ tên, K, hiệu ứng của nó, lấy xác suất JX2
+    ups = tiers_of(s, maxlv) if kind in ATTACK and not basic else []
     if G.get('ups'):
-        f.append('Ups = new[] { %s }' % ', '.join('new SkillUp { Name = %s, K = %s%s }' % (
-            cs(u['name']), num(u.get('k', 1)), (', Debuff = ' + buff_cs(u['debuff'], u.get('dur'), False)) if u.get('debuff') else '') for u in G['ups']))
+        ups = [dict(u, p=u.get('p') or (ups[i]['p'] if i < len(ups) else None)) for i, u in enumerate(G['ups'])]
+    if ups:
+        f.append('Ups = new[] { %s }' % ', '.join('new SkillUp { Name = %s, K = %s%s%s }' % (
+            cs(u['name']), num(u.get('k', 1)), (', Debuff = ' + buff_cs(u['debuff'], u.get('dur'), False)) if u.get('debuff') else '',
+            (', P = new double[] { %s }' % ', '.join(num(x) for x in u['p'])) if u.get('p') and any(u['p']) else '') for u in ups))
     if procs_cs(s['id']): f.append(procs_cs(s['id']))
     f += ['Fx = "%s"' % fx, 'Color = "%s"' % color, 'Icon = "%s"' % ICON[kind], 'Desc = %s' % cs(desc)]
     if s['id'] in YQ: f.insert(len(f) - 1, 'Yq = %s' % cs(YQ[s['id']]))
@@ -547,6 +596,12 @@ def main(write=True):
         for s0 in d0['skills']: ALL[s0['id']] = s0
     global DB
     DB = J.Db(SRC)
+    # Timeline xuất chiêu đo trong GameServer (phiên source offline dựng, 23/12/2026): thời gian ra chiêu theo cấp
+    for fn in glob.glob(os.path.join(TIMELINE, 'route-*.json')):
+        for s0 in json.load(open(fn, encoding='utf-8'))['skills']:
+            TL[s0['id']] = s0
+            fr = ((s0.get('timing') or {}).get('action_frames') or {}).get('frames')
+            if fr: J.TL_ACTION[s0['id']] = fr
     LEARN.update(JL.load())
     # Chiêu mật tịch của sách sư môn sơ cấp, theo hệ phái (cột 7 của book.txt, catalog/rules/mat_tich.tsv)
     book_by_route = {}

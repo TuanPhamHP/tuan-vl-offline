@@ -45,7 +45,7 @@ OVR = {
           'why': 'kiếm quét "theo hàng ngang 5–7 ô", mỗi kẻ địch trúng một nhát: bỏ 3 nhịp chồng lên một mục tiêu, nổ một lần bán kính 2 ô (ước lượng theo hàng 7 viên)'},
     136: {'pierce': True,
           'why': 'mô tả "tấn công tất cả kẻ địch trên đường thẳng": đạn xuyên thấu'},
-    137: {'kind': 'blast', 'beats': None, 'ticks': 20, 'every': 1, 'radius': 3, 'coef': 3.0, 'cast': 1.78, 'impact': 0.84, 'lo': {'coef': 1.8},
+    137: {'kind': 'blast', 'beats': None, 'ticks': 20, 'every': 1, 'radius': 3, 'coef': 3.0, 'impact': 0.84, 'lo': {'coef': 1.8},
           'why': 'kiếm trận 17 kiếm khí phủ một vùng, duy trì 20 giây, đâm kẻ địch bên trong (3000 → 5000 điểm mỗi kiếm khí): thành vùng 20 nhịp mỗi giây; trước đó 12 nhịp tức thì cộng ra hệ số khoảng 320. Hệ số mỗi nhịp, bán kính là ước lượng'},
     139: {'pierce': True,
           'why': 'mô tả "tấn công tất cả kẻ địch trên 2 đường thẳng": hai luồng xuyên thấu'},
@@ -55,7 +55,7 @@ OVR = {
           'why': '13 chiêu kiếm: thức 1 mười nhát, thức 2 hai nhát (gấp 2), thức 3 một nhát (gấp 4,67), "tấn công nhóm lớn kẻ địch" nên xuyên; trước đó nhịp gộp sai thành tổng 26,7 lần hệ số thay vì 18,7. Cấp 1 hệ số mỗi nhát 0,546 để tổng bằng JX2'},
     142: {'beats': None, 'cs': {'Rays': 4, 'RayLen': 7},
           'why': 'địa kiếm nổ ở điểm nhắm rồi tỏa 4 luồng kiếm khí hình chữ thập (chiêu con 346, 4 viên hình thế 3): nổ rồi tỏa 4 luồng (Rays), mỗi kẻ địch trúng một lần'},
-    144: {'ticks': None, 'every': None, 'cs': {'Rays': 8, 'RayLen': 7}, 'coef': 15.795, 'cast': 5, 'impact': 0.8, 'lo': {'coef': 8.19},
+    144: {'ticks': None, 'every': None, 'cs': {'Rays': 8, 'RayLen': 7}, 'coef': 15.795, 'impact': 0.8, 'lo': {'coef': 8.19},
           'why': 'thức 1 nổ ở vị trí chỉ định (546% → 1053%), thức 2 tỏa 8 hướng (chiêu con 283): nổ rồi tỏa 8 luồng; trước đó thành vùng 2 nhịp kẹp hệ số 6. Luồng tỏa trong lõi mang cùng hệ số vụ nổ (JX2 chỉ khoảng một nửa)'},
     # Vô Ngã Tâm Pháp: nội lực gánh 25% → 67% sát thương nhận, mỗi điểm nội lực chặn 4,5 → 7,5 sát thương (state_mana_replace_per_damage,
     # state_mana_replace_damage_per / 10); trước đây bộ sinh quy thành giảm sát thương 12,5% → 33,5%, không trừ nội lực (chủ dự án 23/12/2026)
@@ -74,11 +74,11 @@ OVR = {
     # ---------------- Route 15: Võ Đang Tục Gia (bút) ----------------
     149: {'buff': {'Haste': 0.2}, 'lo': {'buff': {'Haste': 0.1}},
           'why': 'đòn thường có tỷ lệ liên kích (đánh thêm một nhát 100%), không tăng công: quy về tăng tốc đánh 10% → 20% (ước lượng), bỏ +10% công gán bừa'},
-    151: {'kind': 'dash', 'range': 7, 'radius': 0.5, 'coef': 0, 'cast': 0.3, 'lo': {'range': 5.33},
+    151: {'kind': 'dash', 'range': 7, 'radius': 0.5, 'coef': 0, 'lo': {'range': 5.33},
           'why': 'khinh công nhảy tới sau lưng kẻ địch (tầm 320 → 512, kẹp 7 ô), không gây sát thương: thành lướt tới mục tiêu; "2–3 giây sau tự quay về chỗ cũ" lõi chưa có'},
     152: {'coef': 1.44, 'lo': {'coef': 0.58},
           'why': 'cấp 1 thức 1 chỉ 2 nhát (cấp 7: 5 nhát), tổng cấp 1 JX2 khoảng 4,5: hệ số mỗi nhịp cấp 1 0,58'},
-    154: {'single': True, 'radius': 0.5, 'debuff_dur': 3, 'cast': 3.4, 'impact': 0.115, 'stance': {'Pen': 0.8}, 'stance_dur': 3.4, 'lo': {'debuff_dur': 3},
+    154: {'single': True, 'radius': 0.5, 'debuff_dur': 3, 'stance': {'Pen': 0.8}, 'stance_dur': 3.4, 'lo': {'debuff_dur': 3},
           'why': 'toàn lực đánh một đối phương, định thân 3 giây ở mọi cấp, "sau khi sử dụng có 3 giây để thu chiêu": đòn một mục tiêu, ra đòn 0,39 giây rồi thu chiêu 3 giây'},
     155: {'buff': {'AtkP': 0.1, 'Haste': 0.15}, 'lo': {'buff': {'AtkP': 0.04, 'Haste': 0.1}},
           'why': 'trận pháp tăng tấn công 4% → 10% và tốc độ xuất chiêu 10% → 15%; trước đó cấp 1 mang +10% công của cấp 7'},
@@ -108,5 +108,5 @@ OVR = {
     102: {'cast': 0.5, 'impact': None, 'cs': {'Dance': True, 'Sit': True},
           'why': 'Trấn Hồn Khúc 15 giây là cầm khúc: không niệm, ngồi (bay lơ lửng) tấu suốt khúc, tung thì khúc khác dừng (mỗi lúc một khúc)'},
     # Đoạn Thủy Tâm Pháp: thu nội khí, ngắt ngay cầm khúc đang tấu (thêm sau khi lõi cho chiêu buff Dance không có Buff chỉ ngưng điệu)
-    94: {'kind': 'buff', 'buff': None, 'cast': 0.3, 'cs': {'Dance': True}, 'why': 'ngắt ngay cầm khúc đang tấu, không có tăng sức kèm theo'},
+    94: {'kind': 'buff', 'buff': None, 'cs': {'Dance': True}, 'why': 'ngắt ngay cầm khúc đang tấu, không có tăng sức kèm theo'},
 }

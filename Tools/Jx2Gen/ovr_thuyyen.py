@@ -28,7 +28,7 @@ OVR = {
     1174: {'cast': 0.5, 'why': 'điệu cổ vũ không niệm'},
     1170: {'kind': 'buff', 'buff': {'Speed': 1.0}, 'buff_dur': 3, 'cast': 0.3, 'cs': {'Dance': True}, 'lo': {'buff': {'Speed': 0.5}},
            'why': 'ngưng mọi vũ đạo ngay rồi tăng tốc chạy 50% tới 100% trong 3 giây'},
-    1175: {'coef': 0, 'cast': 0.3, 'why': 'nhảy tới chỗ chỉ định, không gây sát thương'},
+    1175: {'coef': 0, 'why': 'nhảy tới chỗ chỉ định, không gây sát thương'},
     1196: {'cast': 0.5, 'impact': None, 'why': 'vũ đạo trấn phái 10 giây quanh thân, không niệm'},
     # ---------------- Linh Nữ ----------------
     # Lạc Hoa Quyết: tiếng tiêu 145–160%, Điêu đột kích 4 nhát (72% + 14 tới 79% + 112), nhát 5, 6 mạnh hơn (72% tới 79% + 288)

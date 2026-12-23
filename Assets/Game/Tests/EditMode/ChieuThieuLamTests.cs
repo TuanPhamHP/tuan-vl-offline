@@ -35,23 +35,25 @@ namespace LacKiem.Tests
         static void Run(Game g, double sec) { for (int i = 0; i < sec / DT; i++) { g.Tick(DT); g.Events.Clear(); } }
 
         [Test]
-        public void SuTuHongNhanh30PhanTram()
+        public void SuTuHongTheoSoDoJx2()
         {
-            foreach (var lv in new double[] { 1, 5 }) Assert.AreEqual(3.611 * 0.7, Skills.At(Skills.SKILL["jx54"], lv).Cast, 0.01, "thi triển giảm 30%");
+            // Thời gian ra chiêu đo trong server JX2 (11 khung), nhanh hơn mức giảm 30% chủ dự án đặt trước đó
+            foreach (var lv in new double[] { 1, 5 }) Assert.AreEqual(11 / 18.0, Skills.At(Skills.SKILL["jx54"], lv).Cast, 0.01);
         }
 
         [Test]
         public void CaiBangBongCham20PhanTram()
         {
             // Cái Bang Ô Y (bổng): chiêu tấn công thi triển lâu gấp 1,25 (tốc 0,8 lần), đòn thường giữ nguyên (CAST_K trong gen_skills.py)
-            foreach (var (id, cast) in new[] { ("jx116", 1.167), ("jx123", 1.833), ("jx408", 1.0) })
+            // Số gốc là thời gian ra chiêu cấp 1 đo trong server JX2
+            foreach (var (id, cast) in new[] { ("jx116", 12 / 18.0), ("jx123", 19 / 18.0), ("jx408", 1.0) })
                 Assert.AreEqual(cast * 1.25, Skills.At(Skills.SKILL[id], 1).Cast, 0.01, id);
         }
 
         [Test]
-        public void CaSaNhanh70PhanTramVaDayLuiHaiNhip()
+        public void CaSaTheoSoDoJx2VaDayLuiHaiNhip()
         {
-            Assert.AreEqual(1.0, Skills.At(Skills.SKILL["jx52"], 1).Cast, 0.01, "thi triển giảm 70% (3,33 → 1 giây)");
+            Assert.AreEqual(15 / 18.0, Skills.At(Skills.SKILL["jx52"], 1).Cast, 0.01, "thời gian ra chiêu đo trong server JX2 (15 khung)");
             var g = Test("thieulam", "jx3"); var p = g.Player; var t = Lone(g, 3, 4);
             Assert.AreEqual("ok", g.Cast("jx52", t));
             int hits = 0; double d1 = -1;
@@ -97,8 +99,10 @@ namespace LacKiem.Tests
             var sd = Skills.At(Skills.SKILL["jx31"], 7);
             Assert.IsNull(sd.Debuff, "tầng 1 không choáng"); Assert.AreEqual(2, sd.Ups.Length);
             Assert.AreEqual(0.5, sd.Ups[0].Debuff.Chance.Value, 1e-9); Assert.AreEqual(0.8, sd.Ups[1].Debuff.Chance.Value, 1e-9);
-            // Không có May Mắn: không lên tầng, không choáng
-            var g = Test("thieulam", "jx2"); var p = g.Player; var t = Lone(g, 1.2);
+            // Xác suất lên tầng theo cấp chiêu của JX2: cấp 1, 2 bằng 0, cấp 7 là 15% (tầng 2) và 5% (tầng 3)
+            Assert.AreEqual(0, sd.Ups[0].At(2)); Assert.AreEqual(0.15, sd.Ups[0].At(7), 1e-9); Assert.AreEqual(0.05, sd.Ups[1].At(7), 1e-9);
+            // Cấp 1, không có May Mắn: không lên tầng, không choáng
+            var g = Test("thieulam", "jx2"); var p = g.Player; var t = Lone(g, 1.2); g.C.Skills["jx31"] = 1;
             int stun = 0, ups = 0;
             for (int k = 0; k < 10; k++)
             {

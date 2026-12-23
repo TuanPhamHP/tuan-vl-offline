@@ -5,12 +5,23 @@
 OVR = {
     # ---------------- Route 17: Dương Gia Thương Kỵ ----------------
     # Phá Phong Thương: "liên tục tấn công mục tiêu đơn lẻ", tầm thương 300 (5 ô); bản sinh thành vùng nổ quanh điểm nhắm
-    722: {'kind': 'strike', 'single': True, 'radius': 0.5, 'coef': 1.845, 'lo': {'coef': 0.78},
+    # Chủ dự án 23/12/2026: tầm 4 ô, tung vào điểm thì tự nhắm kẻ địch gần nhất trong tầm (Game.SingleAim)
+    722: {'kind': 'strike', 'single': True, 'radius': 0.5, 'range': 4, 'coef': 1.845, 'lo': {'coef': 0.78},
           'why': 'mô tả "liên tục tấn công mục tiêu đơn lẻ": đâm thẳng một mục tiêu trong tầm 5 ô, không nổ vùng'},
     # Xảo Chiến Quyết: "trong 3 giây, lực tấn công tăng 10% → 50%" (skill_effect_persist_time 3); bản sinh để 8 giây.
     # Lùi người 96 → 288 điểm (1,6 → 4,8 ô) chưa có cơ chế lõi
-    726: {'buff': {'AtkP': 0.5}, 'buff_dur': 3, 'lo': {'buff': {'AtkP': 0.1}},
-          'why': 'tăng công 10% → 50% trong 3 giây như mô tả (không phải 8 giây); né lùi về sau chưa làm'},
+    # Chủ dự án 23/12/2026: thi triển là giật lùi 3 ô (SkillDef.Hop), tăng né và tăng mạnh công trong 3 giây. Né +30% là ước lượng
+    726: {'buff': {'AtkP': 0.5, 'Dodge': 0.3}, 'buff_dur': 3, 'lo': {'buff': {'AtkP': 0.1, 'Dodge': 0.3}}, 'cs': {'Hop': 3},
+          'why': 'lùi người 3 ô, tăng công 10% → 50% và né 30% trong 3 giây'},
+    # Thiên Hành Thương, chủ dự án 23/12/2026: vòng tròn đường kính 2,5 ô quanh người; đòn 1 bốn nhát, đòn 2 một nhát đẩy lùi 2 ô
+    727: {'radius': 1.25, 'push': 2, 'why': 'vòng quanh thân đường kính 2,5 ô, nhát cuối đẩy lùi 2 ô'},
+    # Bích Nguyệt Phi Tinh Thương, chủ dự án 23/12/2026 (mô tả client: trạng thái bão kích 3 giây, tốc 2,2 lần, mỗi giây 8431 sát
+    # thương quanh thân và giảm tốc 40% trong 2 giây; hết trạng thái thì Phi Tinh Quyết 19458): vùng bám người 3 nhịp mỗi giây, chạy
+    # nhanh gấp 2,2 (thế đứng Speed 1,2), hết vùng thì ném thương (SkillDef.Throw = 19458 / 8431). Hệ số mỗi nhịp quy theo Phá Phong
+    # Thương cùng nhánh (1,845 ứng 4215 điểm): 8431 điểm ra khoảng 3,7, lấy 4; cấp 1 giữ tỉ lệ cấp 1 / cấp 7 của bản sinh (0,45)
+    731: {'kind': 'nova', 'radius': 1.47, 'ticks': 3, 'every': 1, 'cast': 0.4, 'impact': 0.5, 'coef': 4.0, 'lo': {'coef': 1.8},
+          'stance': {'Speed': 1.2}, 'stance_dur': 3.5, 'rush': None, 'shot': None, 'cs': {'Throw': 2.31},
+          'why': 'bão kích 3 giây: mỗi giây đánh quanh thân, chạy nhanh gấp 2,2; hết bão kích thì ném thương Phi Tinh (2,31 lần một nhịp)'},
     # Liên Hoàn Toàn Long Thương (sát khí): giảm tốc 0% (cấp 1–10) → 75% (cấp 20) luôn dính, chỉ phong tỏa khinh công mới có xác
     # suất 30%; bản sinh gắn xác suất 30% vào giảm tốc. Chiêu 555 kèm theo: miễn dịch, tỉ lệ phòng ngự +1% → +15% trong 5 → 10 giây,
     # tốc chạy còn 80% khi múa thương
@@ -35,7 +46,7 @@ OVR = {
           'why': 'một mũi tên mang độc 10 giây (không phải vùng nổ); độc cấp 1 bằng 0,4 lần cấp 9 như 88 / 220'},
     # Huyễn Thần Quyết: "Duy trì 10 phút" (skill_effect_persist_time 600); bản sinh kẹp 300 giây. Mỗi cấp một hiệu ứng kèm đòn đánh
     # (đổi hệ, chuyển nội công, độc, làm chậm) chưa có cơ chế, giữ +10% công làm hiệu ứng thay thế
-    742: {'kind': 'buff', 'buff': {'AtkP': 0.1}, 'buff_dur': 600, 'cast': 1.8, 'why': 'duy trì 10 phút như mô tả; hiệu ứng kèm đòn (độc, làm chậm, đổi hệ) chưa có, giữ +10% công thay thế'},
+    742: {'kind': 'buff', 'buff': {'AtkP': 0.1}, 'buff_dur': 600, 'why': 'duy trì 10 phút như mô tả; hiệu ứng kèm đòn (độc, làm chậm, đổi hệ) chưa có, giữ +10% công thay thế'},
 
     # ---------------- Route 23: Côn Lôn Thiên Sư ----------------
     # Ngự Phong Quyết: tốc chạy +40% → +100% (tối đa 100%), duy trì 5 giây; bản sinh 8 giây, trần 60%

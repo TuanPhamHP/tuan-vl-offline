@@ -295,7 +295,9 @@ namespace LacKiem.Present
                 double L0 = pr.Skill?.Fly != null ? pr.Skill.Range * pr.Skill.Fly.Value : (pr.Skill != null ? pr.Skill.Range : g.Mobs.Find(m => m.Id == pr.Owner)?.Def?.Range ?? 0) + extra;
                 double step = JsMath.Hypot(pr.Vx, pr.Vy) * DT, born = now - Math.Max(0, Js.Round((L0 - pr.Left) / step) - 1);
                 Tracks.TryGetValue(pr.Owner, out var tr);
-                if (tr != null && !tr.ImpactSeen && (tr.Arch == "bolt" || tr.Arch == "mobShot")) { tr.ImpactSeen = true; tr.Impact = born; if (tr.Who == "player" && (!q || born == now)) Recover(tr, g.Player, born); }
+                // Đạn của nhịp sau động tác (Game.Tails) thuộc đòn trước: chỉ nhận đạn đúng chiêu của đòn đang ra
+                bool mine = tr == null || tr.Who != "player" || tr.Skill == null || pr.Skill?.Id == tr.Skill;
+                if (tr != null && mine && !tr.ImpactSeen && (tr.Arch == "bolt" || tr.Arch == "mobShot")) { tr.ImpactSeen = true; tr.Impact = born; if (tr.Who == "player" && (!q || born == now)) Recover(tr, g.Player, born); }
                 // Nhiều đạn một đòn (bắn tỏa) chỉ một cue release
                 if ((!q || born == now) && pr.Owner == g.Player.Id && !released.Contains(born))
                 {

@@ -69,8 +69,8 @@ namespace LacKiem.Data
             return new List<string> { head + string.Join(", ", r) + tail };
         }
 
-        /// <summary>Dòng tầng chiêu: "lên tầng 2 (tên): lực đánh +25%, 50% choáng trong 2 giây"</summary>
-        public static List<string> UpLines(SkillDef s)
+        /// <summary>Dòng tầng chiêu: "lên tầng 2 (tên, 15% ở cấp này cộng May Mắn): lực đánh +25%, 50% choáng trong 2 giây"</summary>
+        public static List<string> UpLines(SkillDef s, double lv = 0)
         {
             var r = new List<string>(); if (s?.Ups == null) return r;
             for (int i = 0; i < s.Ups.Length; i++)
@@ -78,7 +78,9 @@ namespace LacKiem.Data
                 var u = s.Ups[i]; var parts = new List<string>();
                 if (Math.Abs(u.K - 1) > 1e-9) parts.Add($"lực đánh {Sign(u.K - 1)}{Pct(u.K - 1)}");
                 parts.AddRange(DebuffLines(u.Debuff));
-                r.Add($"lên tầng {i + 2} ({u.Name}, theo May Mắn): " + (parts.Count > 0 ? string.Join(", ", parts) : "đòn mạnh hơn"));
+                double pr = lv > 0 ? u.At(lv) : 0;
+                string when = pr > 0 ? $"{Pct(pr)} ở cấp này, cộng May Mắn" : "theo May Mắn";
+                r.Add($"lên tầng {i + 2} ({u.Name}, {when}): " + (parts.Count > 0 ? string.Join(", ", parts) : "đòn mạnh hơn"));
             }
             return r;
         }

@@ -43,7 +43,7 @@ OVR = {
     1090: {'kind': 'buff', 'range': 0, 'radius': 0, 'cast': 0.5, 'buff': {'Dr': 0.7}, 'buff_dur': 10, 'lo': {'buff_dur': 4},
            'why': 'ẩn thân, vô địch 4 → 10 giây: quy về giảm 70% sát thương nhận (trần của lõi), chưa mất khi ra chiêu'},
     # Ngũ Linh Quy Nguyên (tiện ích): mọi thuộc tính +20 → +50 điểm trong 300 giây; lõi không có buff điểm thuộc tính
-    1095: {'kind': 'buff', 'range': 0, 'radius': 0, 'cast': 1.5, 'buff': {'AtkP': 0.1, 'DefP': 0.1}, 'buff_dur': 300,
+    1095: {'kind': 'buff', 'range': 0, 'radius': 0, 'buff': {'AtkP': 0.1, 'DefP': 0.1}, 'buff_dur': 300,
            'lo': {'buff': {'AtkP': 0.04, 'DefP': 0.04}},
            'why': 'mọi thuộc tính +20 → +50 điểm trong 300 giây: quy về công, phòng thủ +4% → +10% [ước lượng]'},
     # Quang Minh Ngũ Hành Trận (sát khí): đứng bày trận 5 giây, mỗi giây đánh kẻ thù xung quanh; bản thân tăng né tránh 200 → 580 điểm
