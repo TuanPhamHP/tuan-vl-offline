@@ -368,13 +368,29 @@ namespace LacKiem.Runtime
             }
             if (hudLeap > 0)
             {
-                // Khinh công hết tầm theo hướng thông thoáng nhất, chụp sau hudLeap giây (0,5 là giữa không trung, 1,2 là lúc đáp đất)
+                // Khinh công theo hướng thông thoáng, chụp sau hudLeap giây (0,5 là giữa không trung, 1,6 là lúc đáp đất). Trong các hướng
+                // thông ít nhất 6 ô thì chọn hướng về phía máy quay (x + y tăng) để nhân vật không bị nhà, tường phía trước che
                 var pl = g.Player; double best = -1, ba = 0, rg = LacKiem.Data.Skills.QG_RANGE;
+                // Đưa nhân vật tới ô trống rộng nhất trong vòng 40 ô (không ô chặn nào trong bán kính lớn nhất), để nhà, tường khỏi che
+                {
+                    int n = (int)g.Map.N, cx = (int)pl.X, cy = (int)pl.Y, bx = cx, by = cy, br = -1;
+                    for (int y = Math.Max(0, cy - 40); y < Math.Min(n, cy + 40); y += 2)
+                        for (int x = Math.Max(0, cx - 40); x < Math.Min(n, cx + 40); x += 2)
+                        {
+                            int r = 0; while (r < 9 && !LacKiem.Sim.PathFind.Blocked(g.Map, x + 0.5 + r, y + 0.5) && !LacKiem.Sim.PathFind.Blocked(g.Map, x + 0.5 - r, y + 0.5)
+                                && !LacKiem.Sim.PathFind.Blocked(g.Map, x + 0.5, y + 0.5 + r) && !LacKiem.Sim.PathFind.Blocked(g.Map, x + 0.5, y + 0.5 - r)
+                                && !LacKiem.Sim.PathFind.Blocked(g.Map, x + 0.5 + r * 0.7, y + 0.5 + r * 0.7) && !LacKiem.Sim.PathFind.Blocked(g.Map, x + 0.5 - r * 0.7, y + 0.5 - r * 0.7)) r++;
+                            if (r > br) { br = r; bx = x; by = y; }
+                        }
+                    pl.X = pl.Px = bx + 0.5; pl.Y = pl.Py = by + 0.5; pl.Path.Clear();
+                    yield return new WaitForSecondsRealtime(1.5f);
+                }
                 for (int k = 0; k < 16; k++)
                 {
                     double a = k * Math.PI / 8, s = 0;
                     while (s < rg && !LacKiem.Sim.PathFind.Blocked(g.Map, pl.X + Math.Cos(a) * (s + 0.2), pl.Y + Math.Sin(a) * (s + 0.2))) s += 0.2;
-                    if (s > best) { best = s; ba = a; }
+                    double score = s >= 6 ? 100 + Math.Cos(a) + Math.Sin(a) : s;
+                    if (score > best) { best = score; ba = a; }
                 }
                 Debug.Log("[LK hud] khinh công: " + g.LeapTo(pl.X + Math.Cos(ba) * rg, pl.Y + Math.Sin(ba) * rg));
                 yield return new WaitForSecondsRealtime(hudLeap);
