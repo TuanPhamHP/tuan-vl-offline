@@ -3,4 +3,8 @@
   <assembly fullname="LacKiem.Core" preserve="all" />
   <assembly fullname="LacKiem.Runtime" preserve="all" />
   <assembly fullname="Newtonsoft.Json" preserve="all" />
+  <!-- Biểu cảm chat JX2 (Runtime/UI/Emo.cs) dựng SpriteAsset lúc chạy, gán spriteSheet, faceInfo, bảng glyph qua setter internal bằng reflection -->
+  <assembly fullname="UnityEngine.TextCoreTextEngineModule">
+    <type fullname="UnityEngine.TextCore.Text.SpriteAsset" preserve="all" />
+  </assembly>
 </linker>

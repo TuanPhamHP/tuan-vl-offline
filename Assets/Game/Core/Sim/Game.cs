@@ -164,6 +164,7 @@ namespace LacKiem.Sim
             foreach (var m in Mobs) if (m.Id == id) return m;
             foreach (var m in Pets) if (m.Id == id) return m;
             foreach (var m in Allies) if (m.Id == id) return m;
+            foreach (var m in Pcs) if (m.Id == id) return m;
             return null;
         }
         public bool Dead => Player.State == "dead";
@@ -173,7 +174,7 @@ namespace LacKiem.Sim
         public void Enter(string id, Pt at = null)
         {
             Map = GetMap(id); var c = C; c.Map = id;
-            Robbers.Clear();
+            Robbers.Clear(); PcClear();
             var p = PathFind.NearestFree(Map, at ?? Map.Entry) ?? Map.Entry;
             Actor old = Player; var st = Chars.CalcStats(c); Look look = Chars.LookOf(c); BuildProcs();
             Player = new Actor
@@ -259,15 +260,16 @@ namespace LacKiem.Sim
             if (Duel != null) TickDuel(dt);
             if (c.Plants != null && c.Plants.Count > 0) TickPlants();
             if (Robbers.Count > 0 || robDue.Count > 0) TickRobbers(dt);
+            if (GhOn) GhTick(dt);
             // Thử võ công: đầy nội lực, không hồi chiêu, hình nhân tụt dưới 40% máu thì hồi đầy
             if (Testing != null) { p.Mp = p.St.MpMax; Cds = new JsMap<double>(); foreach (var m in Mobs) if (m.Def?.Id == "honhan" && m.Hp > 0 && m.Hp < m.St.HpMax * 0.4) m.Hp = m.St.HpMax; }
-            PreTick(p, dt); foreach (var a in Mobs) PreTick(a, dt); foreach (var a in Pets) PreTick(a, dt); foreach (var a in Allies) PreTick(a, dt);
+            PreTick(p, dt); foreach (var a in Mobs) PreTick(a, dt); foreach (var a in Pets) PreTick(a, dt); foreach (var a in Allies) PreTick(a, dt); foreach (var a in Pcs) PreTick(a, dt);
             if (p.State != "dead") TickPlayer(dt);
             if (Meditating) TickMeditate(dt);
             // Duyệt theo chỉ số trên mảng chụp lúc bắt đầu: quái gọi thêm trong vòng (boss gọi sói) vẫn được duyệt như for…of của JS
             { var mobs = Mobs; for (int i = 0; i < mobs.Count; i++) TickMob(mobs[i], dt); }
             TickLinhDieu(dt); TickVolley(dt);
-            TickAllies(dt);
+            TickAllies(dt); TickPcs(dt);
             TickDungeon(dt);
             { var pets = Pets; for (int i = 0; i < pets.Count; i++) TickPet(pets[i], dt); }
             TickProj(dt); TickZones(dt); TickDrops(dt); TickQuest(dt);

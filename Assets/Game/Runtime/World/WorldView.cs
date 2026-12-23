@@ -739,6 +739,9 @@ namespace LacKiem.Runtime
             foreach (var m in g.Pets) Actor(m, al, PET, Color.white);
             // Đồng đội bot (tổ đội người chơi ảo): hình người theo màu phái, như đấu thủ lôi đài
             foreach (var m in g.Allies) Actor(m, al, PET, Color.white);
+            // Bot giang hồ hiện thân (người chơi ảo lạ, Sim/Game.GiangHo.Pc.cs): cùng model người chơi như đồng đội
+            // Bot đang giao chiến (PK) nằm tạm trong g.Mobs và đã vẽ ở vòng quái phía trên (có khuôn quái Def), không vẽ lần nữa
+            foreach (var m in g.Pcs) if (m.Def == null) Actor(m, al, PET, Color.white);
             gone.Clear();
             foreach (var kv in actors) if (!kv.Value.Seen) gone.Add(kv.Key);
             foreach (var id in gone) { Destroy(actors[id].T.gameObject); actors.Remove(id); }
@@ -820,7 +823,7 @@ namespace LacKiem.Runtime
                 return;
             }
             // Đồng đội bot (người chơi ảo): dùng đúng model người chơi (Hero3D, model JX2 theo giới tính và đồ đang mặc), chủ dự án 22/12/2026
-            if (a.Kind == "ally" && hero != null)
+            if ((a.Kind == "ally" || a.Kind == "pc") && hero != null)
             {
                 var ac = app.G.AllyChar(a);
                 if (ac != null && AllyHero(a, ac) is Hero3D h)

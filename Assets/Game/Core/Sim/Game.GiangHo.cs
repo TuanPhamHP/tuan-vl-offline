@@ -1,0 +1,533 @@
+// Giang hồ 100 người chơi ảo, tầng thế giới (docs/thiet-ke/giang-ho.md, vòng 1): lịch online theo giờ thật, việc đang làm, lên cấp và
+// kiếm tiền theo xác suất, chat kênh Thế giới, Rao bán, thông báo hệ thống có lời đáp. Bot chưa hiện thân trên map (vòng 2).
+// Chỉ chạy khi GhOn (Runtime bật); sim và test để tắt nên chuỗi ngẫu nhiên của trận đấu và mốc sim không đổi. Ngẫu nhiên dùng ghRng riêng.
+using System;
+using System.Collections.Generic;
+using LacKiem.Core;
+using LacKiem.Data;
+
+namespace LacKiem.Sim
+{
+    public partial class Game
+    {
+        /// <summary>Bật giang hồ 100 bot (Runtime bật khi vào game; sim, test để tắt)</summary>
+        public bool GhOn;
+        /// <summary>Hệ số tần suất chat của bot (cài đặt người chơi): 1 là mặc định, 0 là tắt chat (bot vẫn online, lên cấp)</summary>
+        public double GhChatK = 1;
+
+        /// <summary>Một bot trong phiên: hồ sơ lưu (S), đang online, việc đang làm và giờ đổi việc, vừa quay lại sau khi bỏ game</summary>
+        public sealed class GhLive
+        {
+            public GhDef Def; public GhBot S; public bool On, Back; public string Act; public double ActT;
+            /// <summary>Đang ngồi bày sạp (vòng 4), bảng hiệu; phần mặc cả cho người chơi và giờ hết (theo đồng hồ giang hồ)</summary>
+            public bool Stall; public string Sign; public double Disc, DiscT;
+            /// <summary>Mẫu câu bot vừa dùng (tránh lặp theo từng bot)</summary>
+            public readonly List<string> Used = new List<string>();
+        }
+        /// <summary>Cả dàn bot theo thứ tự GiangHo.ALL; rỗng khi chưa bật giang hồ</summary>
+        public readonly List<GhLive> Gh = new List<GhLive>();
+
+        /// <summary>Một tin chờ gửi: Who null là thông báo hệ thống về người chơi; To là bot bị nói tới (cãi lại được); Depth là lượt trong chuỗi đáp</summary>
+        sealed class GhMsg { public double At; public GhLive Who, To; public string Chan, Text, Tag; public int Depth; }
+        /// <summary>Câu người chơi vừa gõ (bong bóng trên đầu) và giây còn hiện</summary>
+        string meSay; double meSayT;
+        /// <summary>Bong bóng chat trên đầu người chơi; null khi không có</summary>
+        public string MeBubble => meSayT > 0 ? meSay : null;
+        readonly List<GhMsg> ghQ = new List<GhMsg>();
+        readonly Dictionary<string, Queue<string>> ghRecent = new Dictionary<string, Queue<string>>();
+        Rng ghRng; double ghClock, ghStepT, ghItemId = 9e6; Item ghItem; GhLive ghTarget;
+        List<MapDef> ghFieldMaps, ghTowns;
+
+        Rng GhR => ghRng ??= new Rng(0x6a1 + Math.Floor(C.Epoch / 1000) % 1e7);
+        double GhNext() => GhR.Next();
+
+        /// <summary>Số bot đang online</summary>
+        public int GhOnline() { int n = 0; foreach (var g in Gh) if (g.On) n++; return n; }
+        /// <summary>Cấp (đã làm tròn xuống) của bot giang hồ có id này; null khi giang hồ chưa bật</summary>
+        public double? GhLvl(string id) { foreach (var g in Gh) if (g.Def.Id == id) return Math.Floor(g.S.Lvl); return null; }
+
+        /// <summary>Mỗi nhịp: cập nhật tầng thế giới mỗi GiangHo.TICK giây, gieo chat, gửi tin đã tới giờ</summary>
+        void GhTick(double dt)
+        {
+            if (Testing != null) return;
+            if (Gh.Count == 0) GhInit();
+            ghClock += dt; ghStepT += dt; if (meSayT > 0) meSayT -= dt;
+            if (ghStepT >= GiangHo.TICK) { GhStep(ghStepT); ghStepT = 0; }
+            GhChatTick(dt);
+            for (int i = 0; i < ghQ.Count;) { if (ghQ[i].At <= ghClock) { var m = ghQ[i]; ghQ.RemoveAt(i); GhSend(m); } else i++; }
+        }
+
+        /* ---------------- Tầng thế giới ---------------- */
+
+        void GhInit()
+        {
+            var w = C.Gh ??= new GhWorld { T = C.Epoch, Day = Economy.DayOf(C.Epoch), Bots = new List<GhBot>() };
+            var have = new Dictionary<string, GhBot>();
+            foreach (var b in w.Bots ?? new List<GhBot>()) if (b?.Id != null && !have.ContainsKey(b.Id)) have[b.Id] = b;
+            var list = new List<GhBot>();
+            foreach (var d in GiangHo.ALL) { if (!have.TryGetValue(d.Id, out var s)) s = GhNew(d); list.Add(s); Gh.Add(new GhLive { Def = d, S = s }); }
+            w.Bots = list;
+            // Lâu không mở game: bot vẫn lên cấp, kiếm tiền theo lịch online của từng giờ đã qua
+            double gapH = Math.Min(GiangHo.CATCH_MAX_H, Math.Max(0, (C.Epoch - w.T) / 3600e3));
+            if (gapH >= 1) GhCatch(w.T, gapH);
+            w.T = C.Epoch;
+            // Lúc mở game: ai đang online thì đã online sẵn (không chào hàng loạt)
+            foreach (var g in Gh) { g.On = !GhAway(g, C.Epoch) && GhNext() < GiangHo.OnlineP(g.Def, C.Epoch); if (g.On) GhPickAct(g); }
+        }
+
+        /// <summary>
+        /// Hồ sơ mới: cấp bám theo người chơi, một phần ba quanh cấp người chơi (đi đội được), một phần ba cao hơn, một phần ba thấp hơn;
+        /// tiền theo cấp và máu buôn bán
+        /// </summary>
+        GhBot GhNew(GhDef d)
+        {
+            double me = C.Lvl, u = GiangHo.DayRoll(d, 0, 11), v = GiangHo.DayRoll(d, 0, 12);
+            double lvl = u < 0.34 ? me - 8 + v * 16 : u < 0.67 ? me + 10 + v * 30 : me - 25 + v * 20;
+            lvl = Math.Max(1, Math.Min(110, Math.Floor(lvl)));
+            return new GhBot { Id = d.Id, Lvl = lvl, Money = Math.Floor(lvl * lvl * 300 * (0.5 + d.Trade)), Map = World.HOME };
+        }
+
+        static bool GhAway(GhLive g, double now) => g.S.Quit > now;
+
+        /// <summary>Lên cấp, kiếm tiền sau chừng này giờ online</summary>
+        static void GhGrow(GhLive g, double hours)
+        {
+            var d = g.Def; var s = g.S;
+            s.Lvl = Math.Min(Bots.LVL_MAX, s.Lvl + GiangHo.LvlPerHour(s.Lvl) * d.Rate * (0.6 + 0.8 * d.Grind) * hours);
+            s.Money += Math.Floor(Math.Floor(s.Lvl) * GiangHo.INCOME * (0.6 + 0.8 * d.Trade) * hours);
+        }
+
+        void GhCatch(double t0, double hours)
+        {
+            for (int h = 0; h < hours; h++)
+            {
+                double t = t0 + h * 3600e3, day = Economy.DayOf(t);
+                if (day != C.Gh.Day) GhNewDay(day, t);
+                foreach (var g in Gh) { if (g.S.Quit > 0 && g.S.Quit <= t) { g.S.Quit = 0; g.Back = true; } if (!GhAway(g, t)) GhGrow(g, GiangHo.OnlineP(g.Def, t)); }
+            }
+        }
+
+        /// <summary>Qua ngày mới: vài bot bỏ game vài ngày (cố định theo bot và ngày)</summary>
+        void GhNewDay(double day, double now)
+        {
+            C.Gh.Day = day;
+            foreach (var g in Gh)
+            {
+                if (GhAway(g, now) || GiangHo.DayRoll(g.Def, day, 21) >= GiangHo.QUIT_P) continue;
+                g.S.Quit = now + (GiangHo.QUIT_MIN + GiangHo.DayRoll(g.Def, day, 22) * (GiangHo.QUIT_MAX - GiangHo.QUIT_MIN)) * 86400e3;
+                if (g.On) GhLogout(g, false);
+            }
+        }
+
+        /// <summary>
+        /// Mỗi GiangHo.TICK giây: bot online có thể thoát (theo độ dài lần chơi), bot offline có thể vào (sao cho phần trăm online tiến về
+        /// OnlineP của giờ đó), bot online lên cấp và đổi việc
+        /// </summary>
+        void GhStep(double dt)
+        {
+            var w = C.Gh; double now = C.Epoch, day = Economy.DayOf(now);
+            if (day != w.Day) GhNewDay(day, now);
+            foreach (var g in Gh)
+            {
+                var d = g.Def;
+                if (g.S.Quit > 0 && g.S.Quit <= now) { g.S.Quit = 0; g.Back = true; }
+                if (GhAway(g, now)) continue;
+                double p = GiangHo.OnlineP(d, now), len = GiangHo.SESSION_MIN[d.Kind] * 60;
+                if (g.On)
+                {
+                    if (GhNext() < 1 - Math.Exp(-dt / len)) { GhLogout(g, true); continue; }
+                    double before = g.S.Lvl; GhGrow(g, dt / 3600);
+                    if (Math.Floor(g.S.Lvl / 10) > Math.Floor(before / 10) && g.S.Lvl >= 20) GhSys(g, "lvl");
+                    g.ActT -= dt; if (g.ActT <= 0) GhPickAct(g);
+                }
+                else if (p > 0 && GhNext() < 1 - Math.Exp(-dt * p / ((1 - p) * len))) GhLogin(g);
+            }
+            w.T = now;
+            PcSync(); MyStallTick(dt); GhOfferTick(dt); PkDecay(dt);
+        }
+
+        void GhLogin(GhLive g)
+        {
+            g.On = true; GhPickAct(g);
+            if (g.Back) { g.Back = false; if (GhNext() < 0.8) GhSay(g, "tg", "back"); }
+            else if (GhNext() < 0.1 + g.Def.Fun * 0.2) GhSay(g, "tg", "on");
+        }
+
+        void GhLogout(GhLive g, bool say)
+        {
+            if (say && g.Def.Kind != 3 && GhNext() < 0.08 + g.Def.Fun * 0.15) GhSay(g, "tg", "off");
+            g.On = false; g.Act = null; g.Stall = false;
+        }
+
+        /// <summary>Map luyện công (có bãi quái) và thành của thế giới đang mở, theo thứ tự cấp</summary>
+        void GhMaps()
+        {
+            if (ghFieldMaps != null) return;
+            ghFieldMaps = new List<MapDef>(); ghTowns = new List<MapDef>();
+            foreach (var m in World.MAPS)
+            {
+                if (!World.Open(m.Id)) continue;
+                if (m.Town == true) ghTowns.Add(m); else if (m.Camps != null && m.Camps.Count > 0) ghFieldMaps.Add(m);
+            }
+            ghFieldMaps.Sort((a, b) => a.Min != b.Min ? a.Min.CompareTo(b.Min) : string.CompareOrdinal(a.Id, b.Id));
+        }
+
+        /// <summary>Map luyện công hợp cấp (ngẫu nhiên trong các map gần cấp nhất); null nếu thế giới không có map nào</summary>
+        MapDef GhFieldFor(double lvl)
+        {
+            GhMaps(); if (ghFieldMaps.Count == 0) return null;
+            var fit = ghFieldMaps.FindAll(m => m.Min <= lvl + 2 && lvl <= m.Max + 5);
+            if (fit.Count == 0) { MapDef best = null; double bd = double.MaxValue; foreach (var m in ghFieldMaps) { double dd = Math.Abs(m.Min - lvl); if (dd < bd) { bd = dd; best = m; } } return best; }
+            return fit[(int)(GhNext() * fit.Count)];
+        }
+
+        /// <summary>
+        /// Chọn việc: luyện công ở map hợp cấp, ngồi thành (bày bán, tán gẫu), đi phó bản (từ cấp 30); treo máy thì luôn luyện công. Có
+        /// GiangHo.PICK_HERE phần chọn đúng map người chơi đang đứng (map luyện công hợp cấp, hoặc thành) để người chơi thấy người qua lại
+        /// </summary>
+        void GhPickAct(GhLive g)
+        {
+            var d = g.Def; double lv = g.S.Lvl, r = GhNext();
+            GhMaps(); var here = Map?.Def;
+            string act = d.Kind == 3 ? "luyen" : r < 0.15 + d.Trade * 0.3 ? "thanh" : lv >= 30 && r < 0.3 + d.Trade * 0.3 ? "phoban" : "luyen";
+            bool fieldHere = here != null && here.Town != true && World.Open(here.Id) && here.Min <= lv + 3 && lv <= here.Max + 8;
+            if (act == "luyen") { var m = fieldHere && GhNext() < GiangHo.PICK_HERE ? here : GhFieldFor(lv); g.S.Map = m?.Id ?? World.HOME; }
+            else if (act == "thanh")
+                g.S.Map = here != null && here.Town == true && GhNext() < GiangHo.PICK_HERE_TOWN ? here.Id
+                    : ghTowns.Count > 0 ? ghTowns[(int)(GhNext() * Math.Min(ghTowns.Count, 3))].Id : World.HOME;
+            g.Act = act; g.ActT = GiangHo.ACT_MIN * 60 * (0.5 + GhNext());
+            // Bot máu buôn bán đi dạo thành thì có lúc ngồi bày sạp, ngồi lâu gấp ba
+            g.Stall = act == "thanh" && d.Trade >= GiangHo.STALL_TRADE && GhNext() < GiangHo.STALL_P;
+            if (g.Stall) { g.ActT *= 3; g.Sign = GiangHoTalk.SIGN[(int)(GiangHo.DayRoll(d, Economy.DayOf(C.Epoch), 43) * GiangHoTalk.SIGN.Length)]; }
+        }
+
+        /* ---------------- Chat ---------------- */
+
+        void GhChatTick(double dt)
+        {
+            if (GhChatK <= 0) return;
+            int on = GhOnline(); if (on == 0) return;
+            double perMin = GiangHo.WorldPerMin(on) * GhChatK;
+            if (GhNext() < dt * perMin / 60) GhTalkWorld();
+            if (GhNext() < dt * perMin * GiangHo.RAO_K / 60) GhTalkRao();
+            if (GhNext() < dt * GiangHo.SYS_PER_MIN * Math.Min(1, on / 50.0) * GhChatK / 60) GhSysRandom();
+            // Bot hiện thân đứng gần người chơi tán gẫu trên kênh Lân cận (bong bóng trên đầu)
+            if (Pcs.Count >= 2 && GhNext() < dt * GiangHo.LN_PER_MIN * GhChatK / 60) { var a = PcNear(null, GiangHo.LN_R); if (a != null) GhSay(pcs[a.Id].G, "ln", "ln_chem"); }
+        }
+
+        /// <summary>Bot hiện thân còn sống trong r ô quanh người chơi (ngẫu nhiên, khác not); null nếu không có</summary>
+        Actor PcNear(GhLive not, double r)
+        {
+            int n = 0; foreach (var a in Pcs) if (a.Hp > 0 && pcs[a.Id].G != not && Dist(a.X, a.Y, Player.X, Player.Y) < r) n++;
+            if (n == 0) return null;
+            int k = (int)(GhNext() * n);
+            foreach (var a in Pcs) if (a.Hp > 0 && pcs[a.Id].G != not && Dist(a.X, a.Y, Player.X, Player.Y) < r && k-- == 0) return a;
+            return null;
+        }
+
+        /// <summary>Bot online ngẫu nhiên, nghiêng về bot hài hước; treo máy hiếm khi nói. null nếu không ai</summary>
+        GhLive GhPick(Func<GhLive, double> weight, GhLive not = null)
+        {
+            double sum = 0; foreach (var g in Gh) if (g.On && g != not) sum += weight(g);
+            if (sum <= 0) return null;
+            double x = GhNext() * sum;
+            foreach (var g in Gh) { if (!g.On || g == not) continue; x -= weight(g); if (x <= 0) return g; }
+            return null;
+        }
+
+        static double GhTalky(GhLive g) => g.Def.Fun * (g.Def.Kind == 3 ? 0.08 : 1);
+
+        void GhTalkWorld()
+        {
+            var g = GhPick(GhTalky); if (g == null) return;
+            double lv = g.S.Lvl, salty = g.Def.Salty;
+            // Tình huống theo tính cách và cấp: tân thủ hay hỏi, từ cấp 30 hay tuyển đội Tàng Kiếm
+            var opts = new List<(string sit, double w)> { ("chem", 0.45), ("khoe", 0.1), ("cay", 0.08 + 0.12 * salty), ("boss", 0.06) };
+            if (lv < 30) opts.Add(("hoi", 0.18)); else opts.Add(("tuyen", 0.08));
+            double sum = 0; foreach (var o in opts) sum += o.w;
+            double x = GhNext() * sum; string sit = "chem";
+            foreach (var o in opts) { x -= o.w; if (x <= 0) { sit = o.sit; break; } }
+            GhSay(g, "tg", sit);
+        }
+
+        /// <summary>Món trên sạp, đơn thu mua đang được rao (để {item}, {gia}, {goods} khớp với sạp); null là rao món sinh tạm</summary>
+        StallWare ghWare; StallOrder ghBuy;
+
+        void GhTalkRao()
+        {
+            var g = GhPick(b => (0.1 + b.Def.Trade) * (b.Stall ? 3 : 1)); if (g == null) return;
+            bool sell = GhNext() < 0.7;
+            if (g.Stall)
+            {
+                if (sell) { var ws = StallWares(g.Def.Id)?.FindAll(w => w.Left > 0); if (ws != null && ws.Count > 0) ghWare = ws[(int)(GhNext() * ws.Count)]; }
+                else { var bs = StallBuys(g.Def.Id)?.FindAll(b => b.Left > 0); if (bs != null && bs.Count > 0) ghBuy = bs[(int)(GhNext() * bs.Count)]; }
+            }
+            GhSay(g, "rb", sell ? "rb_ban" : "rb_mua");
+            ghWare = null; ghBuy = null;
+        }
+
+        /// <summary>
+        /// Bot nói một câu theo tình huống trên kênh; delay là giây chờ trước khi gõ. Lời đáp (reply) cộng thêm thời gian gõ theo tốc độ gõ
+        /// của bot, mang to là bot bị nói tới và depth là lượt trong chuỗi cãi nhau
+        /// </summary>
+        void GhSay(GhLive g, string chan, string sit, double delay = 0, string[] pool = null, bool reply = false, GhLive to = null, int depth = 0)
+        {
+            pool = pool ?? (GiangHoTalk.SAY.TryGetValue(sit, out var p) ? p : null) ?? (GiangHoTalk.REPLY.TryGetValue(sit, out var q) ? q : null);
+            if (pool == null) return;
+            var text = GhCompose(g, chan, sit, pool); if (text == null) return;
+            string fix = null;
+            if (GhNext() < GiangHo.TYPO_P && g.Def.Type != 0) text = GiangHoTalk.Typo(text, GhNext, out fix);
+            double at = ghClock + delay + (reply ? text.Length / g.Def.Cps : 0);
+            ghQ.Add(new GhMsg { At = at, Who = g, Chan = chan, Text = text, Tag = sit, To = to, Depth = reply ? Math.Max(1, depth) : 0 });
+            if (fix != null) ghQ.Add(new GhMsg { At = at + 1.5 + GhNext() * 2.5, Who = g, Chan = chan, Text = "*" + fix, Depth = 1 });
+        }
+
+        /// <summary>
+        /// Ghép câu: chọn mẫu bot chưa dùng gần đây, chọn nhánh, điền chỗ trống, thêm chửi thề viết tắt (bot cay cú), đuôi câu (bot hài hước),
+        /// áp kiểu gõ; câu trùng một câu gần đây của kênh hay chứa từ cấm thì thử lại. null nếu không ghép được
+        /// </summary>
+        string GhCompose(GhLive g, string chan, string sit, string[] pool)
+        {
+            var d = g.Def;
+            if (!ghRecent.TryGetValue(chan, out var recent)) ghRecent[chan] = recent = new Queue<string>();
+            for (int tries = 0; tries < 8; tries++)
+            {
+                var tpl = pool[(int)(GhNext() * pool.Length)];
+                if (tries < 5 && g.Used.Contains(tpl)) continue;
+                var s = GiangHoTalk.Fill(GiangHoTalk.Expand(tpl, GhNext), k => GhVal(g, k));
+                if (s == null) continue;
+                bool salty = sit == "cay" || sit == "khia" || sit == "khia_fail";
+                if (salty && GhNext() < d.Salty * 0.6)
+                    s = GhNext() < 0.5 ? GiangHoTalk.SWEAR_PRE[(int)(GhNext() * GiangHoTalk.SWEAR_PRE.Length)] + " " + s
+                                       : s + " " + GiangHoTalk.SWEAR_POST[(int)(GhNext() * GiangHoTalk.SWEAR_POST.Length)];
+                s = GiangHoTalk.Style(s, d.Type, GhNext);
+                if (sit == "cay" && d.Salty > 0.7 && GhNext() < 0.35) s = s.ToUpperInvariant();
+                // Biểu cảm JX2 theo ý câu (gắn sau cùng để kiểu gõ không đổi hoa thường của mã), không thì đuôi câu chữ
+                if (GiangHoTalk.EMO.TryGetValue(sit, out var em) && GhNext() < 0.2 + d.Fun * 0.4)
+                {
+                    var e = em[(int)(GhNext() * em.Length)]; s += " " + e;
+                    if ((sit == "cay" || sit == "cai" || sit == "ks_bi") && d.Salty > 0.6 && GhNext() < 0.35) s += " " + e;
+                }
+                else if (GhNext() < d.Fun * 0.25 && !sit.StartsWith("rb")) s += " " + GiangHoTalk.TAIL[(int)(GhNext() * GiangHoTalk.TAIL.Length)];
+                if (!GiangHoTalk.Clean(s)) continue;
+                var key = ChatCmd.Fold(s);
+                if (recent.Contains(key)) continue;
+                recent.Enqueue(key); while (recent.Count > GiangHo.RECENT) recent.Dequeue();
+                g.Used.Add(tpl); while (g.Used.Count > 6) g.Used.RemoveAt(0);
+                return s;
+            }
+            return null;
+        }
+
+        /// <summary>Giá trị một chỗ trống trong mẫu câu; null là không điền được (chọn mẫu khác)</summary>
+        string GhVal(GhLive g, string k)
+        {
+            var d = g.Def; double lv = Math.Floor(g.S.Lvl);
+            switch (k)
+            {
+                case "map": { var m = World.Open(g.S.Map) && World.MAP[g.S.Map]?.Town != true ? World.MAP[g.S.Map] : GhFieldFor(lv); return m?.Name; }
+                case "boss": return GhBoss(lv);
+                case "lvl": return Js.Num(lv);
+                case "n": return Js.Num(ghN >= 0 ? ghN : 10 + Math.Floor(GhNext() * 6));
+                case "cho": return g.Stall && World.MAP.Has(g.S.Map ?? "") ? World.MAP[g.S.Map].Name : null;
+                case "ten": { var o = ghTarget != null && ghTarget != g ? ghTarget : GhPick(b => 1, g); return o?.Def.Name; }
+                case "name": return d.Name;
+                case "me": return C.Name;
+                case "sect": return Skills.SECTS[d.Sect]?.Name;
+                case "sect2":
+                {
+                    var js = Skills.JOINABLE; if (js.Length < 2) return null;
+                    string s; do s = js[(int)(GhNext() * js.Length)]; while (s == d.Sect);
+                    return Skills.SECTS[s]?.Name;
+                }
+                case "tier": return Js.Num(TangKiem.DefaultTier(lv));
+                case "goods": return ghBuy != null ? (ghBuy.Goods == "iron" ? "tinh thiết" : ItemLooks.Goods(ghBuy.Goods)?.Name) : GiangHoTalk.GOODS[(int)(GhNext() * GiangHoTalk.GOODS.Length)];
+                case "item":
+                    // Bot đang bày sạp rao đúng món trên sạp (giá cùng giá sạp), bot khác rao món sinh tạm
+                    if (ghWare != null) return ghWare.It != null ? Items.ItemName(ghWare.It) + (ghWare.It.Plus > 0 ? " +" + Js.Num(ghWare.It.Plus) : "") : ItemLooks.Goods(ghWare.Goods)?.Name;
+                    ghItem = GhMakeItem(g); return ghItem == null ? null : Items.ItemName(ghItem) + (ghItem.Plus > 0 ? " +" + Js.Num(ghItem.Plus) : "");
+                case "gia":
+                    if (ghWare != null) return GiangHoTalk.Price(ghWare.Price, d.Type);
+                    return ghItem == null ? null : GiangHoTalk.Price(Math.Max(Economy.DONG_PER_BAC, Items.SellPrice(ghItem) * GiangHo.PRICE_K * (0.7 + d.Trade * 0.9)), d.Type);
+            }
+            return null;
+        }
+
+        /// <summary>Món đồ hợp cấp, phái, giới tính của bot (để rao bán, khoe); RNG riêng nên không đụng chuỗi đồ rơi</summary>
+        Item GhMakeItem(GhLive g)
+        {
+            var d = g.Def; double lv = Math.Max(1, Math.Floor(g.S.Lvl)), r = GhNext();
+            double q = r < 0.03 ? 4 : r < 0.25 ? 3 : r < 0.7 ? 2 : 1;
+            var it = Items.MakeItem(GhR, ghItemId++, d.Sect, lv, q);
+            Items.ApplyJx2(it, d.Female ? "nu" : "nam", d.Branch, true);
+            if (GhNext() < 0.4) it.Plus = Math.Floor(GhNext() * 9);
+            return it;
+        }
+
+        /// <summary>Tên một boss map gần cấp bot</summary>
+        string GhBoss(double lv)
+        {
+            GhMaps(); var fit = ghFieldMaps.FindAll(m => m.Boss != null && Math.Abs(m.Boss.Lvl - lv) <= 15);
+            if (fit.Count == 0) fit = ghFieldMaps.FindAll(m => m.Boss != null);
+            if (fit.Count == 0) return null;
+            var b = fit[(int)(GhNext() * fit.Count)].Boss;
+            return World.MOBS.Has(b.Mob) ? World.MOBS[b.Mob].Name : null;
+        }
+
+        /// <summary>Thông báo hệ thống do bot gây ra: mốc cấp, cường hóa, qua ải cuối Tàng Kiếm; bot khác có thể vào chúc hay cà khịa</summary>
+        void GhSys(GhLive g, string kind)
+        {
+            if (GhChatK <= 0) return;
+            string[] pool; string tag = "ht_ok";
+            switch (kind)
+            {
+                case "lvl": pool = GiangHoTalk.SYS_LVL; break;
+                case "tk": pool = GiangHoTalk.SYS_TK; break;
+                case "enh_ok": pool = GiangHoTalk.SYS_ENH_OK; break;
+                default: pool = GiangHoTalk.SYS_ENH_FAIL; tag = "ht_fail"; break;
+            }
+            int n = 10 + (int)(GhNext() * 6);
+            var text = GiangHoTalk.Fill(pool[(int)(GhNext() * pool.Length)], k => k == "n" ? Js.Num(kind == "enh_fail" ? n - 1 : n) : GhVal(g, k));
+            if (text == null) return;
+            ghQ.Add(new GhMsg { At = ghClock, Who = g, Chan = "ht", Text = text, Tag = tag });
+        }
+
+        void GhSysRandom()
+        {
+            var g = GhPick(b => b.S.Lvl >= 30 ? 1 : 0); if (g == null) return;
+            double r = GhNext();
+            GhSys(g, r < 0.25 ? "tk" : r < 0.6 ? "enh_ok" : "enh_fail");
+        }
+
+        /// <summary>Gửi tin ra nhật ký (tone là kênh: tg Thế giới, rb Rao bán, ht Hệ thống), rồi có thể hẹn một bot khác đáp</summary>
+        void GhSend(GhMsg m)
+        {
+            Log(m.Chan == "ht" || m.Who == null ? m.Text : m.Who.Def.Name + ": " + m.Text, m.Chan);
+            if (m.Who != null && m.Chan != "rb" && m.Chan != "ht") PcSaid(m.Who, m.Text);
+            if (m.Tag == null) return;
+            string chan = m.Chan == "ht" ? "tg" : m.Chan;
+            double wait = GiangHo.REPLY_MIN + GhNext() * (GiangHo.REPLY_MAX - GiangHo.REPLY_MIN);
+            // Cãi nhau: người bị cà khịa (To) có thể cãi lại, đổi lượt, càng về sau càng dễ bỏ; lượt cuối là câu bỏ đi
+            if (m.To != null && GiangHoTalk.ARGUE.Contains(m.Tag))
+            {
+                if (m.Depth >= GiangHoTalk.ARGUE_MAX || !m.To.On || m.Who == null) return;
+                if (GhNext() >= (0.75 - 0.1 * m.Depth) * (0.35 + m.To.Def.Salty)) return;
+                bool end = m.Depth >= GiangHoTalk.ARGUE_MAX - 1 || GhNext() < 0.12 + 0.1 * m.Depth;
+                ghTarget = m.Who;
+                GhSay(m.To, chan, end ? "cai_end" : "cai", wait * 0.6, null, true, end ? null : m.Who, m.Depth + 1);
+                ghTarget = null;
+                return;
+            }
+            // Người ngoài đáp câu gốc (chỉ câu tự nói hay thông báo, không đáp lời đáp); kênh Lân cận thì người đáp phải đứng gần
+            if (m.Depth > 0 || !GiangHoTalk.REPLY_OF.TryGetValue(m.Tag, out var sits) || GhNext() >= GiangHo.REPLY_P) return;
+            GhLive by;
+            if (chan == "ln") { var a = PcNear(m.Who, GiangHo.LN_R); by = a == null ? null : pcs[a.Id].G; }
+            else by = GhPick(GhTalky, m.Who);
+            if (by == null) return;
+            var sit = sits[(int)(GhNext() * sits.Length)];
+            ghTarget = m.Who;
+            GhSay(by, chan, sit, wait, null, true, GiangHoTalk.ARGUE.Contains(sit) ? m.Who : null, 1);
+            ghTarget = null;
+        }
+
+        /* ---------------- Người chơi nói, sự kiện của người chơi ---------------- */
+
+        /// <summary>Câu người chơi gõ không phải lệnh (Game.Chat): hiện bong bóng, bot được nhắc tên thì đáp, không thì có lúc vài bot đáp theo ý câu</summary>
+        void GhHear(string text)
+        {
+            meSay = text; meSayT = GiangHo.BUBBLE_S + text.Length * GiangHo.BUBBLE_PER_CHAR;
+            if (Gh.Count == 0 || GhChatK <= 0) return;
+            string sit = GhIntent(text), t = " " + ChatCmd.Fold(text) + " ";
+            // Bot được nhắc tên (tên dài nhất khớp trọn chữ) đáp riêng
+            GhLive named = null; int best = 0;
+            foreach (var g in Gh) { if (!g.On) continue; var fn = ChatCmd.Fold(g.Def.Name); if (fn.Length > best && t.Contains(" " + fn + " ")) { named = g; best = fn.Length; } }
+            if (named != null) { if (sit == "rep_bot") GhBargain(named, "tg"); else GhSay(named, "tg", sit ?? "rep_ten", 1 + GhNext() * 3, null, true); return; }
+            if (sit == "rep_bot") sit = "rep_ban";
+            if (sit == null) { if (GhNext() < 0.25) { var by = GhPick(GhTalky); if (by != null) GhSay(by, "tg", "rep", 2 + GhNext() * 4, null, true); } return; }
+            Func<GhLive, double> w = sit == "rep_chui" ? (Func<GhLive, double>)(b => b.Def.Salty * b.Def.Salty) : sit == "rep_ban" || sit == "rep_mua" ? (b => b.Def.Trade) : (Func<GhLive, double>)GhTalky;
+            int n = sit == "rep_chao" && GhNext() < 0.4 ? 2 : 1; GhLive last = null;
+            for (int i = 0; i < n; i++) { var by = GhPick(w, last); if (by == null) break; GhSay(by, "tg", sit, 1.5 + GhNext() * 4 + i * 2, null, true); last = by; }
+        }
+
+        /// <summary>Ý của câu người chơi: chào, chửi, cảm ơn, rủ đội, bán, mua, hỏi; null là chuyện phiếm</summary>
+        static string GhIntent(string text)
+        {
+            var low = (text ?? "").ToLowerInvariant(); var t = " " + ChatCmd.Fold(text) + " ";
+            bool has(params string[] ws) { foreach (var w in ws) if (t.Contains(" " + w + " ")) return true; return false; }
+            if (has("bot", "bot di", "bot chut", "giam gia", "re hon", "mac ca", "bot gia")) return "rep_bot";
+            if (has("chao", "hello", "hi", "alo", "xin chao", "hey")) return "rep_chao";
+            if (has("ga", "ngu", "noob", "dot", "non", "kem", "vl", "vcl", "dm")) return "rep_chui";
+            if (has("cam on", "thanks", "thank", "tks", "thx")) return "rep_camon";
+            if (has("pt", "to doi", "tk", "tang kiem", "di cung", "nhom", "party")) return "rep_pt";
+            if (low.Contains("bán") || has("ban do", "can ban", "xa kho")) return "rep_ban";
+            if (has("mua", "can mua", "thu mua")) return "rep_mua";
+            if (low.Contains("?") || has("sao", "lam sao", "o dau", "the nao", "la gi", "cach", "hoi")) return "rep_hoi";
+            return null;
+        }
+
+        /// <summary>Nhắn riêng "@tên nội dung": bot (tên dài nhất khớp phần đầu) đáp trên kênh Mật; true nếu câu là nhắn riêng</summary>
+        bool GhWhisper(string text)
+        {
+            if (Gh.Count == 0 || text.Length < 2 || text[0] != '@') return false;
+            var t = ChatCmd.Fold(text.Substring(1)); GhLive to = null; int best = 0;
+            foreach (var g in Gh) { var fn = ChatCmd.Fold(g.Def.Name); if (fn.Length > best && (t == fn || t.StartsWith(fn + " "))) { to = g; best = fn.Length; } }
+            if (to == null) { Log("Không có ai tên như vậy trong giang hồ.", "info"); return true; }
+            // Nội dung là các chữ sau tên (tên có bao nhiêu chữ thì bỏ bấy nhiêu chữ đầu)
+            var words = text.Substring(1).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            int skip = to.Def.Name.Split(' ').Length;
+            string msg = words.Length > skip ? string.Join(" ", words, skip, words.Length - skip) : "";
+            Log($"Gửi {to.Def.Name}: {msg}", "mat");
+            if (!to.On) { Log($"{to.Def.Name} không online.", "info"); return true; }
+            if (GhNext() < 0.12 + to.Def.Fun * 0.05) return true;  // có lúc lờ đi như người thật
+            var why = GhIntent(msg);
+            if (why == "rep_bot") GhBargain(to, "mat"); else GhSay(to, "mat", why ?? "rep_mat", 1.5 + GhNext() * 4, null, true);
+            return true;
+        }
+
+        /// <summary>
+        /// Sự kiện của người chơi: chết (bot đứng gần có lúc cười trên kênh Lân cận), lên cấp mốc 10, hạ trùm, cường hóa từ +12 (thông báo hệ
+        /// thống, bot chúc hay cà khịa)
+        /// </summary>
+        void GhReact(string kind, string what = null, double n = 0)
+        {
+            if (Gh.Count == 0 || GhChatK <= 0) return;
+            string text = null, tag = "ht_me_ok";
+            switch (kind)
+            {
+                case "chet":
+                    {
+                        var a = PcNear(null, GiangHo.LN_R);
+                        if (a != null && GhNext() < 0.35 + pcs[a.Id].G.Def.Fun * 0.4) GhSay(pcs[a.Id].G, "ln", "cuoi_chet", 1 + GhNext() * 2, null, true);
+                        return;
+                    }
+                case "lvl": if (n < 20 || n % 10 != 0) return; text = $"Chúc mừng {C.Name} đạt cấp {Js.Num(n)}!"; break;
+                case "boss": text = $"{C.Name} đã hạ {what}!"; break;
+                case "enh_ok": if (n < 12) return; text = $"{C.Name} cường hóa {what} lên +{Js.Num(n)} thành công!"; break;
+                case "enh_fail": if (n + 1 < 12) return; text = $"{C.Name} cường hóa {what} thất bại, món đồ còn +{Js.Num(n)}."; tag = "ht_me_fail"; break;
+                default: return;
+            }
+            ghQ.Add(new GhMsg { At = ghClock + 0.3, Chan = "ht", Text = text, Tag = tag });
+        }
+
+        /// <summary>Bot vừa nói (Thế giới, Lân cận, Mật): bot đang hiện thân thì hiện bong bóng trên đầu</summary>
+        void PcSaid(GhLive g, string text)
+        {
+            foreach (var kv in pcs) if (kv.Value.G == g) { kv.Value.Bubble = text; kv.Value.BubbleT = GiangHo.BUBBLE_S + text.Length * GiangHo.BUBBLE_PER_CHAR; return; }
+        }
+
+        /// <summary>Lệnh chat "online": số người online, mười hai người cấp cao nhất kèm phái, cấp, nơi đang ở</summary>
+        void GhList()
+        {
+            if (Gh.Count == 0) { Log("Giang hồ chưa mở.", "info"); return; }
+            var on = Gh.FindAll(g => g.On);
+            on.Sort((a, b) => b.S.Lvl != a.S.Lvl ? b.S.Lvl.CompareTo(a.S.Lvl) : string.CompareOrdinal(a.Def.Id, b.Def.Id));
+            Log($"Đang online {on.Count}/{Gh.Count} người.", "info");
+            for (int i = 0; i < on.Count && i < 12; i++)
+            {
+                var g = on[i]; var map = World.MAP.Has(g.S.Map ?? "") ? World.MAP[g.S.Map].Name : "";
+                string act = g.Act == "thanh" ? "dạo thành" : g.Act == "phoban" ? "đi phó bản" : "luyện công";
+                Log($"  {g.Def.Name}: {Skills.SECTS[g.Def.Sect].Name}, cấp {Js.Num(Math.Floor(g.S.Lvl))}, {act}{(g.Act == "phoban" || map == "" ? "" : " ở " + map)}", "info");
+            }
+        }
+    }
+}

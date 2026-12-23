@@ -50,6 +50,14 @@ namespace LacKiem.Data
             return b.ToString().Trim();
         }
 
+        /// <summary>Bỏ dấu tiếng Việt, đ thành d, giữ chữ hoa, dấu câu, khoảng trắng (kiểu gõ không dấu của bot giang hồ)</summary>
+        public static string NoMarks(string s)
+        {
+            var b = new StringBuilder((s ?? "").Length);
+            foreach (var c in s ?? "") b.Append(F.TryGetValue(c, out var f) ? (char.IsUpper(c) ? char.ToUpperInvariant(f) : f) : c);
+            return b.ToString();
+        }
+
         static bool Has(string t, string w) => (" " + t + " ").Contains(" " + w + " ");
         static bool Starts(string t, params string[] ws) { foreach (var w in ws) if (t == w || t.StartsWith(w + " ")) return true; return false; }
 
@@ -85,6 +93,7 @@ namespace LacKiem.Data
             else if (t == "tim" || Starts(t, "tim kiem", "nghe loi")) r.Kind = "search";
             else if (Starts(t, "giai tan", "huy doi", "giaitan")) r.Kind = "disband";
             else if (Starts(t, "kick", "duoi", "cut", "loai")) { r.Kind = "kick"; r.Name = t.Substring(t.IndexOf(' ') + 1 > 0 ? t.IndexOf(' ') + 1 : t.Length); r.Sect = SectOf(t, sects); }
+            else if (t == "online" || t == "on" || Starts(t, "ds online", "ai online", "dang online", "who")) r.Kind = "online";
             else if (t == "doi" || Starts(t, "xem doi", "ds doi", "thanh vien", "dsd")) r.Kind = "list";
             else if (Starts(t, "theo toi", "theo ta", "di theo") || t == "theo") r.Kind = "follow";
             else if (Starts(t, "dung yen", "dung lai", "dung im", "cho day") || t == "dung") r.Kind = "hold";
@@ -107,6 +116,7 @@ namespace LacKiem.Data
             "theo tôi, đứng yên: bot đi theo hoặc đứng canh tại chỗ",
             "đội: xem thành viên; đi tàng kiếm [30|40|50|60]: vào phó bản Tàng Kiếm mức đó (5 người, 5 hệ phái, ai cũng đủ cấp của mức); ra: rời phó bản",
             "trong Tàng Kiếm: tiếp (sang ải kế), đánh hoặc tìm (đáp Tổng quản nội viện ở ải 2)",
+            "online: xem ai đang online trong giang hồ, cấp, phái, đang ở đâu",
         };
     }
 }

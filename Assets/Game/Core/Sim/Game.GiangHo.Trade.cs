@@ -1,0 +1,194 @@
+// Giang hồ 100 bot, vòng 5 (docs/thiet-ke/giang-ho.md): người chơi bày sạp trong thành, bot ghé mua món hợp cấp với giá không quá
+// GiangHo.MY_MAX lần giá thị trường; bot nhắn riêng hỏi mua đồ trong túi người chơi (lời mời giao dịch), người chơi đồng ý, từ chối hay
+// mặc cả. Tiền đi qua ví của bot, không có trần mỗi ngày (chủ dự án chọn). Sạp và lời mời chỉ có trong phiên, không lưu.
+using System;
+using System.Collections.Generic;
+using LacKiem.Core;
+using LacKiem.Data;
+
+namespace LacKiem.Sim
+{
+    public partial class Game
+    {
+        /// <summary>Một món người chơi bày: id món trong túi, giá (đồng)</summary>
+        public sealed class MyWare { public double ItemId, Price; }
+        /// <summary>Lời bot hỏi mua một món trong túi người chơi: bot, id món, giá bot trả, hết hạn (đồng hồ giang hồ), số lần đã mặc cả</summary>
+        public sealed class TradeOffer { public string Bot; public double ItemId, Price, Until; public int Haggle; }
+
+        /// <summary>Sạp của người chơi: đang bày, bảng hiệu, các món; đã bán bao nhiêu món, được bao nhiêu tiền trong lần bày này</summary>
+        public bool MyStallOn; public string MyStallSign; public readonly List<MyWare> MyWares = new List<MyWare>();
+        public double MyStallSold, MyStallEarned;
+        double myStallX, myStallY;
+        /// <summary>Lời hỏi mua đang chờ người chơi trả lời; null khi không có</summary>
+        public TradeOffer Offer;
+        double offerCd;
+
+        /// <summary>Giá thị trường của một món (bot định giá khi mua, gợi ý giá khi bày): như giá sạp của bot buôn bán trung bình</summary>
+        public static double MarketPrice(Item it) => NicePrice(Items.SellPrice(it) * GiangHo.PRICE_K * 1.2 * (it.Q >= 3 ? GiangHo.RARE_K : 1) * (1 + it.Plus * 0.08));
+
+        /// <summary>Món trong túi có id này; null nếu không có (đã bán, đã mặc…)</summary>
+        Item BagItem(double id) { foreach (var it in C.Bag) if (it.Id == id) return it; return null; }
+
+        /// <summary>Lý do không mở sạp được; null là mở được</summary>
+        public string MyStallWhy()
+        {
+            if (!GhOn || Gh.Count == 0) return "Giang hồ chưa mở.";
+            if (Dead) return "Đang gục.";
+            if (!Town || Duel != null || Dungeon != null || Testing != null) return "Chỉ bày sạp được trong thành.";
+            return null;
+        }
+
+        /// <summary>Mở sạp tại chỗ đang đứng (đứng yên; đi khỏi chỗ thì sạp tự dọn)</summary>
+        public bool MyStallOpen(string sign)
+        {
+            if (MyStallWhy() != null) return false;
+            Stop(); MyStallOn = true; MyStallSign = string.IsNullOrWhiteSpace(sign) ? "Sạp của " + C.Name : sign.Trim();
+            if (MyStallSign.Length > 40) MyStallSign = MyStallSign.Substring(0, 40);
+            myStallX = Player.X; myStallY = Player.Y; MyStallSold = 0; MyStallEarned = 0;
+            Log("Đã mở sạp: " + MyStallSign + ".", "info"); Rev++; return true;
+        }
+
+        /// <summary>Dọn sạp (món vẫn trong túi)</summary>
+        public void MyStallClose(string why = null)
+        {
+            if (!MyStallOn) return;
+            MyStallOn = false; MyWares.Clear();
+            Log(why ?? $"Đã dọn sạp. Lần này bán được {Js.Num(MyStallSold)} món.", "info"); Rev++;
+        }
+
+        /// <summary>Lý do không bày được món này với giá này; null là bày được</summary>
+        public string MyStallAddWhy(Item it, double price)
+        {
+            if (!MyStallOn) return "Mở sạp trước đã.";
+            if (it == null || !C.Bag.Contains(it)) return "Món này không còn trong túi.";
+            if (MyWares.Exists(w => w.ItemId == it.Id)) return "Món này đang bày rồi.";
+            if (MyWares.Count >= GiangHo.MY_MAX_WARES) return $"Sạp bày tối đa {GiangHo.MY_MAX_WARES} món.";
+            if (price < Economy.DONG_PER_BAC) return "Giá ít nhất 1 bạc.";
+            return null;
+        }
+
+        public bool MyStallAdd(Item it, double price)
+        {
+            if (MyStallAddWhy(it, price) != null) return false;
+            MyWares.Add(new MyWare { ItemId = it.Id, Price = Math.Floor(price) }); Rev++; return true;
+        }
+
+        public void MyStallRemove(double itemId) { if (MyWares.RemoveAll(w => w.ItemId == itemId) > 0) Rev++; }
+
+        /// <summary>
+        /// Mỗi lần tầng thế giới cập nhật: đi khỏi chỗ hay rời thành thì sạp tự dọn; món không còn trong túi thì bỏ khỏi sạp; mỗi món có bot
+        /// hợp cấp, đủ tiền đang ở thành này thì có lúc mua (giá càng sát giá thị trường càng nhanh, quá MY_MAX lần thì không ai mua)
+        /// </summary>
+        void MyStallTick(double dt)
+        {
+            if (!MyStallOn) return;
+            if (MyStallWhy() != null || Dist(Player.X, Player.Y, myStallX, myStallY) > 1.2) { MyStallClose("Đã dọn sạp vì rời chỗ bày."); return; }
+            for (int i = MyWares.Count - 1; i >= 0; i--)
+            {
+                var w = MyWares[i]; var it = BagItem(w.ItemId);
+                if (it == null) { MyWares.RemoveAt(i); Rev++; continue; }
+                double v = MarketPrice(it), k = (GiangHo.MY_MAX * v - w.Price) / ((GiangHo.MY_MAX - 1) * v);
+                if (k <= 0 || GhNext() >= GiangHo.MY_BUY_P * Math.Min(2, k) * dt / GiangHo.TICK) continue;
+                var by = GhPick(b => b.S.Map == Map.Def.Id && b.S.Money >= w.Price && Math.Abs(b.S.Lvl - it.Lvl) <= GiangHo.MY_LVL_GAP ? 0.2 + b.Def.Trade : 0);
+                if (by == null) continue;
+                C.Bag.Remove(it); MyWares.RemoveAt(i); C.Money += w.Price; by.S.Money -= w.Price; MyStallSold++; MyStallEarned += w.Price;
+                Log($"{by.Def.Name} đã mua {Items.ItemName(it)}{(it.Plus > 0 ? " +" + Js.Num(it.Plus) : "")} ở sạp của bạn.", "good"); Rev++;
+                if (GhChatK > 0 && GhNext() < 0.6) GhSay(by, PcOfBot(by) != null ? "ln" : "mat", "mua_sap", 0.8, null, true);
+            }
+        }
+
+        /// <summary>Bot hiện thân của một bot giang hồ trên map này; null nếu không hiện</summary>
+        Actor PcOfBot(GhLive g) { foreach (var a in Pcs) if (pcs[a.Id].G == g) return a; return null; }
+
+        /// <summary>
+        /// Lời hỏi mua: thỉnh thoảng (cách nhau OFFER_CD giây) một bot hợp cấp, đủ tiền nhắn riêng hỏi mua một món trong túi người chơi, trả
+        /// 70 tới 100% giá thị trường; lời mời hết hạn sau OFFER_S giây
+        /// </summary>
+        void GhOfferTick(double dt)
+        {
+            if (Offer != null)
+            {
+                if (ghClock > Offer.Until) { var g0 = GhById(Offer.Bot); Offer = null; Rev++; if (g0 != null && g0.On && GhChatK > 0) GhSay(g0, "mat", "het_han", 0.3, null, true); }
+                return;
+            }
+            offerCd -= dt;
+            if (offerCd > 0 || GhChatK <= 0 || Dead || Duel != null || Testing != null || C.Bag.Count == 0) return;
+            if (GhNext() >= dt / GiangHo.OFFER_EVERY) return;
+            offerCd = GiangHo.OFFER_CD;
+            var it = C.Bag[(int)(GhNext() * C.Bag.Count)];
+            if (it.Q < 1) return;
+            double v = MarketPrice(it);
+            var by = GhPick(b => b.S.Money >= v && Math.Abs(b.S.Lvl - it.Lvl) <= GiangHo.MY_LVL_GAP ? b.Def.Trade + 0.1 : 0); if (by == null) return;
+            double price = NicePrice(v * (0.7 + GhNext() * 0.15 + by.Def.Trade * 0.15));
+            Offer = new TradeOffer { Bot = by.Def.Id, ItemId = it.Id, Price = price, Until = ghClock + GiangHo.OFFER_S };
+            ghWare = new StallWare { It = it, Price = price }; GhSay(by, "mat", "hoi_mua", 0.5, null, true); ghWare = null;
+            Rev++;
+        }
+
+        /// <summary>Món đang được hỏi mua; null nếu không có lời mời hay món không còn trong túi</summary>
+        public Item OfferItem() => Offer == null ? null : BagItem(Offer.ItemId);
+        /// <summary>Giây còn lại của lời hỏi mua (0 khi không có)</summary>
+        public double OfferLeft() => Offer == null ? 0 : Math.Max(0, Offer.Until - ghClock);
+        /// <summary>Tên bot đang hỏi mua</summary>
+        public string OfferBotName() => GhById(Offer?.Bot)?.Def.Name;
+
+        /// <summary>Lý do không chốt được lời mời; null là chốt được</summary>
+        public string TradeWhy()
+        {
+            if (Offer == null) return "Không có ai hỏi mua.";
+            var g = GhById(Offer.Bot); if (g == null || !g.On) return "Người mua đã thoát game.";
+            if (OfferItem() == null) return "Món đó không còn trong túi.";
+            if (g.S.Money < Offer.Price) return g.Def.Name + " không đủ tiền.";
+            return null;
+        }
+
+        /// <summary>Đồng ý bán: món rời túi, tiền từ ví bot vào túi người chơi</summary>
+        public bool TradeAccept()
+        {
+            if (TradeWhy() != null) return false;
+            var g = GhById(Offer.Bot); var it = OfferItem(); double price = Offer.Price;
+            C.Bag.Remove(it); MyWares.RemoveAll(w => w.ItemId == it.Id); C.Money += price; g.S.Money -= price; Offer = null; offerCd = GiangHo.OFFER_CD;
+            Log($"Đã bán {Items.ItemName(it)}{(it.Plus > 0 ? " +" + Js.Num(it.Plus) : "")} cho {g.Def.Name}.", "good"); Rev++;
+            if (GhChatK > 0) GhSay(g, "mat", "cam_on_ban", 0.6, null, true);
+            return true;
+        }
+
+        /// <summary>Từ chối: bot có lúc nói một câu</summary>
+        public void TradeDecline()
+        {
+            if (Offer == null) return;
+            var g = GhById(Offer.Bot); Offer = null; offerCd = GiangHo.OFFER_CD; Rev++;
+            if (g != null && g.On && GhChatK > 0 && GhNext() < 0.6) GhSay(g, "mat", "thoi_khoi", 0.6, null, true);
+        }
+
+        /// <summary>
+        /// Mặc cả: người chơi đòi giá price. Không cao hơn giá bot trả thì chốt luôn; cao hơn thì bot nhận với xác suất giảm dần theo độ đòi
+        /// (bot cay cú khó tính hơn), không nhận thì trả giá giữa hai bên, đòi quá 1,4 lần hay mặc cả quá MAX_HAGGLE lần thì bot bỏ.
+        /// Trả "ok" (bot nhận giá mới), "counter" (bot trả giá khác), "quit" (bot bỏ), hoặc lý do không mặc cả được
+        /// </summary>
+        public string TradeHaggle(double price)
+        {
+            var why = TradeWhy(); if (why != null) return why;
+            var g = GhById(Offer.Bot); double ratio = price / Offer.Price;
+            if (ratio <= 1) { Offer.Price = Math.Floor(price); return TradeAccept() ? "ok" : TradeWhy(); }
+            Offer.Haggle++; Offer.Until = ghClock + GiangHo.OFFER_S;
+            if (ratio > 1.4 || Offer.Haggle > GiangHo.MAX_HAGGLE || g.S.Money < price && g.S.Money < Offer.Price * 1.05)
+            {
+                Offer = null; offerCd = GiangHo.OFFER_CD; Rev++;
+                if (GhChatK > 0) GhSay(g, "mat", "thoi_khoi", 0.6, null, true);
+                return "quit";
+            }
+            double p = Math.Max(0, 1.3 - ratio) * (0.6 + (1 - g.Def.Salty) * 0.4);
+            var it = OfferItem();
+            if (GhNext() < p && g.S.Money >= price)
+            {
+                Offer.Price = NicePrice(price); Rev++;
+                ghWare = new StallWare { It = it, Price = Offer.Price }; if (GhChatK > 0) GhSay(g, "mat", "chot", 0.6, null, true); ghWare = null;
+                return "ok";
+            }
+            Offer.Price = Math.Min(g.S.Money, NicePrice((Offer.Price + price) / 2)); Rev++;
+            ghWare = new StallWare { It = it, Price = Offer.Price }; if (GhChatK > 0) GhSay(g, "mat", "tra_gia", 0.6, null, true); ghWare = null;
+            return "counter";
+        }
+    }
+}

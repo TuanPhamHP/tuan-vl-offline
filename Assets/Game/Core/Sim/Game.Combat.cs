@@ -595,6 +595,8 @@ namespace LacKiem.Sim
             // Lôi đài: đòn giữa người chơi và đấu thủ giảm theo Arena.PVP_DMG, áp như nhau cho cả hai chiều
             bool pvp = Duel != null && ((src == Player && dst.Id == Duel.MobId) || (dst == Player && src.Id == Duel.MobId));
             if (pvp) d *= Arena.PVP_DMG;
+            // PK với bot giang hồ: đòn giữa người chơi và bot nhân GiangHo.PK_DMG ở cả hai chiều
+            else if (Pcs.Count > 0 && ((src == Player && dst.Kind == "pc") || (dst == Player && src.Kind == "pc"))) { pvp = true; d *= GiangHo.PK_DMG; }
             // Tăng sát thương lên quái (Thích Cốt Ấn của Minh Giáo, Stats.NpcP), không áp lên đấu thủ lôi đài
             else if (src == Player && dst.Kind == "mob") d *= 1 + src.St.NpcP;
             // Xác suất giảm nửa sát thương nhận (dòng đồ JX2, Buff HalfDmg); chỉ gieo attrRng khi có xác suất
@@ -676,7 +678,12 @@ namespace LacKiem.Sim
                     a.Mp -= pay; v -= pay * b.MpGuardK.Value; break;
                 }
             v = Math.Max(v > 0 ? 1 : 0, v); a.Hp -= v; if (!dot) a.Flash = 0.12;
-            if (v > 0) Emit(new DmgEvent { X = a.X, Y = a.Y, V = Js.Round(v), Crit = crit, ToPlayer = a.Kind != "mob", Dot = dot, Id = a.Id });
+            // Bot giang hồ hiện thân (Game.GiangHo.Pc.cs): không hiện số sát thương của người lạ; ghi ai đánh quái để biết ai cướp quái
+            bool pcSide = Pcs.Count > 0 && ((a.Kind == "pc" && src != p.Id) || (a != p && PcOf(src) != null));
+            if (v > 0 && !pcSide) Emit(new DmgEvent { X = a.X, Y = a.Y, V = Js.Round(v), Crit = crit, ToPlayer = a.Kind != "mob", Dot = dot, Id = a.Id });
+            if (Pcs.Count > 0 && a.Kind == "mob" && v > 0) KsNote(a, v, src);
+            // Người chơi (hay đồng đội) đánh bot giang hồ: bot vào giao chiến và đánh lại (PK)
+            if (Pcs.Count > 0 && a.Kind == "pc" && v > 0 && (src == p.Id || PartyMember(src) != null)) PkHurt(a, src);
             if (a.Kind == "mob" && !Tr(a.Target)) { var s = Actor(src); if (s != null) Aggro(a, s); }
             else if (a.Kind == "mob" && Allies.Count > 0) AllyTaunt(a, Actor(src));
             if (a.Hp > 0) return;
@@ -691,12 +698,18 @@ namespace LacKiem.Sim
             if (a == p)
             {
                 p.State = "dead"; p.StateT = 0; p.Path = new List<Pt>(); p.Buffs = new List<Buff>(); Order = null; Queued = null; pend = null; Channel = null; Pets = new List<Actor>(); Gathering = false;
-                C.Stat.Deaths++; C.Daily.Deaths++; double lost = Dungeon != null ? 0 : Js.Round(C.Xp * 0.03); C.Xp -= lost; // trong phó bản chết không bị phạt (Tàng Kiếm SetDeathPunish(0))
+                C.Stat.Deaths++; C.Daily.Deaths++; double lost = Dungeon != null ? 0 : Js.Round(C.Xp * 0.03 * PkLossK()); C.Xp -= lost; // trong phó bản chết không bị phạt (Tàng Kiếm SetDeathPunish(0))
                 DeadBy = Actor(src)?.Name ?? "độc phát"; Emit(new DeathEvent { By = DeadBy }); Log("Bị " + DeadBy + " đánh bại.", "bad"); Rev++;
+                if (GhOn) { var by = PcOf(src); if (by != null) PkKilledBy(by); GhReact("chet"); }
                 // Quái đang đánh đồng đội bot thì đánh tiếp
                 foreach (var m in Mobs) if (Tr(m.Target) && (Allies.Count == 0 || m.Target == p.Id)) { m.Target = 0; m.Returning = true; }
             }
-            else if (a.Kind == "mob") KillMob(a);
+            else if (a.Kind == "mob")
+            {
+                // Quái do bot giang hồ hạ: người chơi không được gì
+                if (Pcs.Count > 0) { KsDone(a, src); if (PcOf(src) != null) { PcKillMob(a); return; } }
+                KillMob(a);
+            }
         }
 
         /* ---------------- Hạ quái, thưởng ---------------- */
@@ -713,7 +726,7 @@ namespace LacKiem.Sim
             if (pl.Hp > 0 && pl.St.KillMp > 0) pl.Mp = Math.Min(pl.St.MpMax, pl.Mp + pl.St.KillMp);
             Emit(new KillEvent { Mob = d.Id, Name = m.Name, Boss = boss, X = m.X, Y = m.Y, Xp = xp, Lvl = m.Lvl });
             if (m.Camp.HasValue) respawn.Add(new RespawnAt { Camp = m.Camp.Value, At = c.Clock + Rng.Range(11, 18) });
-            if (boss) { bossId = 0; c.BossAt[d.Id] = c.Clock + (Map.Def.Boss?.Respawn ?? 200); Log("Đã hạ " + m.Name + ".", "good"); }
+            if (boss) { bossId = 0; c.BossAt[d.Id] = c.Clock + (Map.Def.Boss?.Respawn ?? 200); Log("Đã hạ " + m.Name + ".", "good"); if (GhOn) GhReact("boss", m.Name); }
             // Rơi đồ
             void put(Drop x)
             {
@@ -767,6 +780,7 @@ namespace LacKiem.Sim
             {
                 c.Xp -= World.XpNeed(c.Lvl, c.Rebirth); c.Lvl++; c.AttrPts += Attrs.PotPerLevel(c.Rebirth); c.SkillPts++; Refresh(); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax;
                 Emit(new LevelEvent { Lvl = c.Lvl }); Log("Thăng cấp " + Js.Num(c.Lvl) + ".", "good");
+                if (GhOn) GhReact("lvl", null, c.Lvl);
                 foreach (var s in MySkills) if (s.Unlock == c.Lvl) Log("Có thể học " + s.Name + ".", "good");
                 GrantMounts(true);
             }
@@ -882,6 +896,8 @@ namespace LacKiem.Sim
         /* ---------------- Quái ---------------- */
         void TickMob(Actor m, double dt)
         {
+            // Bot giang hồ đang giao chiến nằm tạm trong Mobs (Game.GiangHo.Pk.cs) nhưng do TickPcs điều khiển
+            if (m.Kind == "pc") return;
             if (Duel != null && Duel.Wait > 0 && m.Id == Duel.MobId) return;
             if (m.State == "dead") return;
             var p = Player; var d = m.Def; double dp = Dist(m.X, m.Y, p.X, p.Y);

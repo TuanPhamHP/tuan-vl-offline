@@ -67,6 +67,31 @@ namespace LacKiem.Sim
         public double Tk;
     }
 
+    /// <summary>Giang hồ 100 người chơi ảo (save bản 23): giờ cập nhật cuối (ms, theo Epoch), ngày đã xét bỏ game, hồ sơ từng bot</summary>
+    public class GhWorld
+    {
+        public double T, Day;
+        public List<GhBot> Bots;
+    }
+
+    /// <summary>PK của người chơi (giang hồ vòng 6, save bản 23): chế độ "luyen", "chien", "dosat"; điểm PK; cừu nhân (id bot đã giết người chơi)</summary>
+    public class PkState
+    {
+        public string Mode;
+        public double Pts;
+        public List<string> Foes;
+    }
+
+    /// <summary>Hồ sơ một bot giang hồ: cấp (có phần lẻ), tiền (đồng), thân thiện với người chơi, bỏ game tới lúc (ms, 0 là không), map đang ở</summary>
+    public class GhBot
+    {
+        public string Id, Map;
+        public double Lvl, Money, Fr, Quit;
+        /// <summary>Sạp hàng: ngày (theo DayOf) của hàng đang bày; số hiệu món đã bán trong ngày (món hàng bán từng cái nên có thể lặp); số đã thu theo từng đơn thu mua</summary>
+        public double StallDay, StallLvl;
+        public List<double> Sold, Bought;
+    }
+
     /// <summary>
     /// Việc sư môn đang làm (save bản 12): loại việc, đích, số cần và số đã đạt, thành đã nhận. On tắt thì các trường khác không có nghĩa.
     /// </summary>
@@ -205,6 +230,10 @@ namespace LacKiem.Sim
         public double SamTieu, SamDai;
         /// <summary>Luyện kỹ: mỗi cấp tốn gấp đôi, mọi bậc +1 (nút trong tab Mật tịch)</summary>
         public bool LuyenKy;
+        /// <summary>Giang hồ 100 người chơi ảo (save bản 23); null là chưa dựng, Game dựng khi bật GhOn</summary>
+        public GhWorld Gh;
+        /// <summary>PK (giang hồ vòng 6, save bản 23); null là chưa có, Game dựng khi cần</summary>
+        public PkState Pk;
     }
 
     /// <summary>Ngoại hình chọn ở màn tạo nhân vật: loài (bản 3D), giới tính (bản 2,5D)</summary>

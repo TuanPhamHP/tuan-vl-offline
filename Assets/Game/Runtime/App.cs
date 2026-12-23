@@ -26,6 +26,12 @@ namespace LacKiem.Runtime
 
         public Game G { get; private set; }
         public BotT B { get; private set; }
+        /// <summary>Tần suất chat của bot giang hồ (Cài đặt: 0 tắt, 0,35 ít, 1 vừa); lưu ở PlayerPrefs, không đụng save</summary>
+        public double GhChat
+        {
+            get => PlayerPrefs.GetFloat("lk_gh_chat", 1f);
+            set { PlayerPrefs.SetFloat("lk_gh_chat", (float)value); PlayerPrefs.Save(); if (G != null) G.GhChatK = value; }
+        }
         public WorldView View { get; private set; }
         public Hud Hud { get; private set; }
         /// <summary>Đồng bộ save giữa các máy (Web/worker/README.md); tắt khi soi tự động</summary>
@@ -130,6 +136,8 @@ namespace LacKiem.Runtime
             double away = !fresh && c.BotOn && c.Seen > 0 ? (now - c.Seen) / 1000 : 0;
             int seed = (int)(DateTime.UtcNow.Ticks % 1000000000L);
             G = new Game(c, seed);
+            // Giang hồ 100 người chơi ảo (Sim/Game.GiangHo.cs): chỉ bật trong game, sim và test để tắt; số bot hiện thân theo mức đồ họa
+            G.GhOn = true; G.GhViewCap = Quality.Low ? 10 : 24; G.GhChatK = GhChat;
             B = new BotT(G);
             G.Events.Clear();
             c.Epoch = Math.Max(c.Epoch, now);

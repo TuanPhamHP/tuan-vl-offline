@@ -56,6 +56,8 @@ namespace LacKiem.Runtime
             ps.referenceResolution = new Vector2Int(1600, 900);
             ps.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
             ps.match = 0.5f;
+            // Biểu cảm chat JX2 trong chữ (giang hồ 100 bot): sprite mặc định của PanelSettings
+            Emo.Setup(ps);
             var go = new GameObject("UIDocument"); go.SetActive(false); go.transform.SetParent(transform, false);
             doc = go.AddComponent<UIDocument>(); doc.panelSettings = ps;
             go.SetActive(true);
@@ -727,12 +729,14 @@ namespace LacKiem.Runtime
         public void Toast(string t) { toast.text = t; toast.style.display = DisplayStyle.Flex; toastT = 2.2f; }
 
         static readonly Dictionary<string, string> TONE = new Dictionary<string, string>
-        { ["good"] = "#8fe89a", ["bad"] = "#ff8a7a", ["info"] = "#e8dcc8", ["bot"] = "#9fd0ff", ["quest"] = "#ffd977", ["chat"] = "#9ff0c4", ["chat-me"] = "#ffffff" };
+        { ["good"] = "#8fe89a", ["bad"] = "#ff8a7a", ["info"] = "#e8dcc8", ["bot"] = "#9fd0ff", ["quest"] = "#ffd977", ["chat"] = "#9ff0c4", ["chat-me"] = "#ffffff",
+          // Kênh giang hồ 100 bot: Thế giới vàng, Rao bán lam, thông báo hệ thống cam
+          ["tg"] = "#f3d27a", ["rb"] = "#8fd3ff", ["ht"] = "#ffa86b", ["ln"] = "#eee8dc", ["mat"] = "#f0a8f5" };
 
         /* ---------- Lớp phủ chữ trên thế giới ---------- */
         // Tên trên đầu kiểu game kiếm hiệp trên điện thoại (chủ dự án so với VL2 ngày 18/12/2026): chữ đậm viền tối, người chơi xanh lá,
         // thanh máu xanh ngay dưới tên luôn hiện với người chơi và quái, máu dưới 30% thì vàng cam
-        const string NAME_ME = "#86ff5c", BAR_OK = "#3fd23a", BAR_LOW = "#f0a020";
+        const string NAME_ME = "#86ff5c", BAR_OK = "#3fd23a", BAR_LOW = "#f0a020", NAME_PC = "#f6f2e8", NAME_RED = "#ff5a4a";
         sealed class Tag { public VisualElement El; public Label Name; public VisualElement Bar, Fill; public string LastName; }
         readonly List<Tag> tags = new List<Tag>(); int tagN;
 
@@ -802,6 +806,30 @@ namespace LacKiem.Runtime
             var r = box.worldBound; return x > r.xMin - 60 && x < r.xMax + 60 && y > r.yMin && y < r.yMax + 34;
         }
 
+        /* ---------- Bong bóng chat trên đầu (kênh Lân cận, giang hồ 100 bot) ---------- */
+        sealed class Bubble { public VisualElement El; public Label L; public string Last; }
+        readonly List<Bubble> bubs = new List<Bubble>(); int bubN;
+
+        /// <summary>Bong bóng chữ trên nhãn tên ở điểm thế giới head (chữ có biểu cảm JX2 qua Emo.Rich); dùng lại phần tử, không tạo mỗi khung</summary>
+        void PutBubble(Vector3 head, string text)
+        {
+            if (bubN == bubs.Count)
+            {
+                var b = new Bubble { El = new VisualElement { pickingMode = PickingMode.Ignore } };
+                Abs(b.El, 0, 0); b.El.style.maxWidth = 230; b.El.style.backgroundColor = C("#0c0906", 0.72f);
+                b.El.style.borderTopLeftRadius = b.El.style.borderTopRightRadius = b.El.style.borderBottomLeftRadius = b.El.style.borderBottomRightRadius = 7;
+                b.El.style.paddingLeft = b.El.style.paddingRight = 7; b.El.style.paddingTop = b.El.style.paddingBottom = 3;
+                b.L = Lbl("", 13, "#fbf5e8"); b.L.style.whiteSpace = WhiteSpace.Normal; b.L.style.unityTextAlign = TextAnchor.MiddleCenter;
+                b.El.Add(b.L); overlay.Add(b.El); bubs.Add(b);
+            }
+            var r = bubs[bubN++]; r.El.style.display = DisplayStyle.Flex;
+            if (r.Last != text) { r.Last = text; r.L.text = Emo.Rich(text); }
+            Place(r.El, head, 0);
+            // Nằm trên nhãn tên (khoảng một dòng chữ cộng thanh máu)
+            r.El.style.translate = new Translate(Length.Percent(-50), Length.Percent(-100));
+            r.El.style.top = r.El.style.top.value.value - 26;
+        }
+
         void Overlay(Game g, float dt, float al)
         {
             if (root.panel == null || app.View.Cam == null) return;
@@ -809,16 +837,32 @@ namespace LacKiem.Runtime
             var p = g.Player; var pp = WorldView.PosOf(p, al);
             // Model 3D cao Hero3D.HEIGHT_UP đơn vị đứng; chấm tròn cũ thấp hơn nhiều
             float headZ = app.View != null && app.View.HeroIs3D ? Crowd3D.Head(1f) + (g.Riding ? Hero3D.RIDE_HEAD * Hero3D.HEIGHT_UP * Iso.UP : 0) : 0.9f * WorldView.SizeOf(p) + 0.08f;
-            PutTag(Iso.W(pp.x, pp.y, headZ), p.Name, NAME_ME, p.Hp, p.St.HpMax, true);
+            PutTag(Iso.W(pp.x, pp.y, headZ), p.Name, g.PkRed ? NAME_RED : NAME_ME, p.Hp, p.St.HpMax, true);
+            bubN = 0;
+            if (g.MyStallOn) PutTag(Iso.W(pp.x, pp.y, headZ) + new Vector3(0, 0.3f, 0), "[Sạp] " + g.MyStallSign, "#ffd36b", 0, 1, false);
+            if (g.MeBubble is string mb) PutBubble(Iso.W(pp.x, pp.y, headZ), mb);
             foreach (var a in g.Allies)
             {
                 var ap = WorldView.PosOf(a, al);
                 PutTag(Iso.W(ap.x, ap.y, app.View.HeroIs3D ? Crowd3D.Head(1f) : app.View.MobHeadZ(a)), a.Hp > 0 ? $"{a.Name} {Fmt.Num(a.Lvl)}" : $"{a.Name} (gục)", "#9ff0c4", Math.Max(0, a.Hp), a.St.HpMax, true);
             }
             var cam = app.View.Cam; float half = cam.orthographicSize * cam.aspect + 1, halfH = cam.orthographicSize + 1; var cp = cam.transform.position;
+            // Bot giang hồ hiện thân: tên trắng như người chơi lạ, thanh máu chỉ hiện khi đã mất máu
+            foreach (var a in g.Pcs)
+            {
+                var ap = WorldView.PosOf(a, al); var w = Iso.W(ap.x, ap.y, app.View.HeroIs3D ? Crowd3D.Head(1f) : app.View.MobHeadZ(a));
+                if (Mathf.Abs(w.x - cp.x) > half || Mathf.Abs(w.y - cp.y) > halfH) continue;
+                // Bot Đồ sát hay đang đánh người chơi: tên đỏ, luôn có thanh máu
+                bool red = g.PcHostile(a) || g.PcPkMode(a) == "dosat";
+                PutTag(w, a.Hp > 0 ? a.Name : $"{a.Name} (gục)", red ? NAME_RED : NAME_PC, Math.Max(0, a.Hp), a.St.HpMax, g.PcHostile(a) || a.Hp < a.St.HpMax);
+                if (g.PcSign(a) is string sg) PutTag(w + new Vector3(0, 0.3f, 0), "[Sạp] " + sg, "#ffd36b", 0, 1, false);
+                if (g.PcBubble(a) is string b) PutBubble(w, b);
+            }
+            for (int i = bubN; i < bubs.Count; i++) if (bubs[i].El.style.display != DisplayStyle.None) bubs[i].El.style.display = DisplayStyle.None;
             foreach (var m in g.Mobs)
             {
-                if (m.Hp <= 0) continue;
+                // Bot giang hồ đang giao chiến nằm tạm trong Mobs: nhãn tên đã vẽ ở vòng bot phía trên
+                if (m.Hp <= 0 || m.Kind == "pc") continue;
                 var mp = WorldView.PosOf(m, al); var w = Iso.W(mp.x, mp.y, app.View.MobHeadZ(m));
                 if (Mathf.Abs(w.x - cp.x) > half || Mathf.Abs(w.y - cp.y) > halfH) continue;
                 bool boss = m.Def?.Boss == true, focus = g.Order != null && g.Order.Target == m.Id || app.View.Hover == m.Id;

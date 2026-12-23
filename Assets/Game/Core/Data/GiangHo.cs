@@ -1,0 +1,236 @@
+// Giang hồ 100 người chơi ảo (chủ dự án duyệt 23/12/2026, trang https://claude.ai/artifact/Wwonw2sHw24L51okeYPY6r, thiết kế
+// docs/thiet-ke/giang-ho.md). Dàn bot gồm 40 người của tổ đội (Data/Bots.cs, giữ id, tên, phái, nhánh) cộng 60 người mới, mỗi phái 10.
+// Tính cách, kiểu lịch, kiểu gõ sinh từ băm id nên cố định giữa các lần chạy; cấp, tiền, việc đang làm nằm trong save (Char.Gh).
+using System;
+using System.Collections.Generic;
+
+namespace LacKiem.Data
+{
+    /// <summary>
+    /// Một người chơi ảo của giang hồ. Kind: chỉ số trong GiangHo.KINDS (kiểu lịch online); Type: kiểu gõ (0 đủ dấu, 1 không dấu, 2 viết tắt,
+    /// 3 lười); War, Fun, Salty, Trade, Grind: hiếu chiến, hài hước, cay cú, máu buôn bán, chăm cày (0..1); Cps: số chữ gõ mỗi giây;
+    /// Rate: hệ số tốc lên cấp; Party: bot cũ của tổ đội (Bots.ALL)
+    /// </summary>
+    public sealed class GhDef
+    {
+        public string Id, Name, Sect, Branch; public bool Female; public int Kind, Type; public double War, Fun, Salty, Trade, Grind, Cps, Rate;
+        public BotDef Party;
+    }
+
+    public static class GiangHo
+    {
+        /// <summary>Tầng thế giới cập nhật mỗi TICK giây game (online, việc, lên cấp); chat chạy mỗi nhịp</summary>
+        public const double TICK = 5;
+        /// <summary>Kiểu lịch online: cú đêm, công sở, học sinh, treo máy, cày cuốc, chỉ chơi cuối tuần</summary>
+        public static readonly string[] KINDS = { "cudem", "congso", "hocsinh", "treomay", "caycuoc", "cuoituan" };
+        /// <summary>Phần trăm số bot mỗi kiểu lịch (cộng 100)</summary>
+        static readonly int[] KIND_SHARE = { 15, 30, 20, 8, 15, 12 };
+        /// <summary>Xác suất đang online theo giờ GMT+7 (0..23) của từng kiểu lịch</summary>
+        public static readonly double[][] HOURS =
+        {
+            new[] { .8, .75, .65, .5, .35, .2, .1, .05, .05, .05, .1, .15, .2, .2, .2, .25, .3, .35, .45, .55, .7, .8, .85, .85 },
+            new[] { .15, .05, .02, .02, .02, .02, .03, .05, .08, .1, .1, .2, .55, .5, .12, .1, .1, .15, .35, .6, .75, .8, .65, .35 },
+            new[] { .05, .02, 0, 0, 0, 0, .02, .05, .05, .05, .08, .3, .45, .2, .15, .35, .6, .55, .4, .6, .75, .75, .5, .2 },
+            new[] { .85, .85, .85, .85, .85, .85, .8, .7, .7, .8, .85, .85, .85, .85, .85, .85, .85, .85, .85, .85, .85, .85, .85, .85 },
+            new[] { .5, .35, .2, .12, .1, .1, .15, .3, .45, .55, .6, .6, .65, .6, .6, .6, .65, .7, .75, .8, .85, .85, .8, .65 },
+            new[] { .45, .3, .18, .1, .08, .08, .12, .25, .4, .5, .55, .55, .6, .55, .55, .55, .6, .65, .7, .72, .78, .78, .72, .58 },
+        };
+        /// <summary>Độ dài trung bình một lần online (phút) của từng kiểu lịch</summary>
+        public static readonly double[] SESSION_MIN = { 120, 60, 50, 600, 150, 120 };
+        /// <summary>Cuối tuần (thứ bảy, chủ nhật) đông hơn: nhân xác suất online; kiểu cuoituan ngày thường chỉ còn CUOITUAN_WEEKDAY</summary>
+        public const double WEEKEND_K = 1.2, CUOITUAN_WEEKDAY = 0.25, CUOITUAN_WEEKEND = 1.5;
+        /// <summary>Mỗi ngày mỗi bot lệch hứng chơi ngẫu nhiên trong khoảng 1 ± DAY_JITTER</summary>
+        public const double DAY_JITTER = 0.35;
+        /// <summary>Bỏ game: mỗi ngày mỗi bot có QUIT_P khả năng nghỉ QUIT_MIN..QUIT_MAX ngày rồi quay lại</summary>
+        public const double QUIT_P = 0.015, QUIT_MIN = 2, QUIT_MAX = 7;
+        /// <summary>Chạy bù tầng thế giới khi lâu không mở game: tối đa CATCH_MAX_H giờ, bước một giờ</summary>
+        public const double CATCH_MAX_H = 24 * 30;
+        /// <summary>Đổi việc (map, bãi, thành) trung bình mỗi ACT_MIN phút online</summary>
+        public const double ACT_MIN = 25;
+        /// <summary>Tiền kiếm mỗi giờ online: cấp × INCOME đồng (người chơi auto 64 giờ có khoảng 3 tới 5 vàng)</summary>
+        public const double INCOME = 1000;
+        /// <summary>
+        /// Hiện thân (vòng 2): xuất hiện cách người chơi PC_NEAR..PC_SPAWN ô (từ ngoài khung nhìn đi vào), xa quá PC_FAR thì biến; đánh quái
+        /// trong PC_ENGAGE ô quanh mốc; trong thành dạo trong PC_ROAM ô quanh mốc; gục PC_DOWN giây rồi về thành; đồ phẩm chất PC_GEAR_Q
+        /// </summary>
+        public const double PC_NEAR = 12, PC_SPAWN = 24, PC_FAR = 40, PC_ENGAGE = 9, PC_ROAM = 8, PC_DOWN = 8, PC_GEAR_Q = 1;
+        /// <summary>
+        /// Kênh Lân cận (vòng 3): bot hiện thân trong LN_R ô quanh người chơi tán gẫu LN_PER_MIN câu mỗi phút; bong bóng trên đầu hiện
+        /// BUBBLE_S giây cộng BUBBLE_PER_CHAR giây mỗi chữ
+        /// </summary>
+        public const double LN_PER_MIN = 1.5, LN_R = 16, BUBBLE_S = 3.5, BUBBLE_PER_CHAR = 0.06;
+        /// <summary>Đổi việc thì có PICK_HERE phần chọn đúng map người chơi đang ở (nếu hợp cấp), để người chơi thấy người qua lại</summary>
+        public const double PICK_HERE = 0.3, PICK_HERE_TOWN = 0.45;
+        /// <summary>
+        /// Sạp hàng (vòng 4): bot máu buôn bán từ STALL_TRADE, đi dạo thành thì STALL_P phần ngồi bày sạp quanh điểm vào thành; mỗi sạp
+        /// STALL_ITEMS món đồ, tối đa STALL_GOODS món hàng, STALL_BUYS đơn thu mua, làm mới mỗi ngày; cả giang hồ mỗi ngày chỉ RARE_PER_DAY
+        /// món Cực phẩm (hàng tốt hiếm để giữ nhịp tiến độ). Mua bán phải đứng trong STALL_R ô quanh bot. Mặc cả được thì giảm
+        /// DISC_MIN..DISC_MAX trong DISC_S giây
+        /// </summary>
+        public const double STALL_TRADE = 0.4, STALL_P = 0.65, STALL_R = 3, DISC_MIN = 0.05, DISC_MAX = 0.15, DISC_S = 600;
+        public const int STALL_ITEMS = 6, STALL_GOODS = 2, STALL_BUYS = 2, RARE_PER_DAY = 3;
+        /// <summary>Giá sạp của món Cực phẩm nhân thêm (hàng hiếm giá cao)</summary>
+        public const double RARE_K = 1.8;
+        /// <summary>Thu mua tinh thiết: giá mỗi khối (đồng), số khối mỗi đơn</summary>
+        public const double IRON_BUY = 15, IRON_BUY_N = 2000;
+        /// <summary>Món hàng bot bày bán hay thu mua (id như Ngự Các) và giá mỗi món ở sạp (bạc); thu mua trả BUY_K giá bán</summary>
+        public static readonly (string id, double bac)[] STALL_GOODS_LIST =
+        {
+            (Economy.PILL, 20), (Economy.PILL_DAI, 60), ("hat_bo_de_binh_dan", 8), ("hat_ho_lo", 15), ("tu_chan_yeu_quyet", 40),
+            ("tieu_nhan_sam", 12), ("nu_oa_tinh_thach", 50), ("vo_ngan_thuy", 30), (TangKiem.TICKET, 25),
+        };
+        public const double BUY_K = 0.7;
+        /// <summary>
+        /// Sạp người chơi (vòng 5): tối đa MY_MAX_WARES món; bot chỉ mua khi giá không quá MY_MAX lần giá thị trường (chủ dự án duyệt 1,5),
+        /// mỗi TICK giây mỗi món có MY_BUY_P khả năng có người mua khi giá bằng giá thị trường (rẻ hơn thì nhanh hơn, tối đa gấp đôi); bot
+        /// chỉ mua món chênh cấp mình không quá MY_LVL_GAP
+        /// </summary>
+        public const int MY_MAX_WARES = 12, MAX_HAGGLE = 2;
+        public const double MY_MAX = 1.5, MY_BUY_P = 0.015, MY_LVL_GAP = 12;
+        /// <summary>
+        /// PK (vòng 6): bot hiếu chiến từ PK_DOSAT_WAR bật Đồ sát (khoảng 5% dàn), từ PK_CHIEN_WAR bật Chiến đấu; bot Đồ sát hay bot đang thù
+        /// người chơi (thân thiện từ PK_REVENGE_FR trở xuống) thấy người chơi trong PK_SEEK ô ở map ngoài thì đánh, người chơi ra xa PK_DROP ô
+        /// thì thôi; sát thương giữa người chơi và bot nhân PK_DMG; mỗi lần giao chiến bot uống tối đa PK_POTS bình; bị người chơi giết thì
+        /// thân thiện giảm PK_FR_KILL. Điểm PK giảm một điểm mỗi PK_DECAY giây chơi; mỗi điểm làm chết mất thêm PK_LOSS_PER phần kinh nghiệm,
+        /// tối đa thêm PK_LOSS_MAX lần. Giữ tối đa PK_FOES_MAX cừu nhân
+        /// </summary>
+        public const double PK_DOSAT_WAR = 0.72, PK_CHIEN_WAR = 0.35, PK_SEEK = 12, PK_DROP = 25, PK_DMG = 0.1, PK_REVENGE_FR = -30, PK_FR_KILL = 40;
+        public const double PK_DECAY = 1800, PK_LOSS_PER = 0.5, PK_LOSS_MAX = 2;
+        public const int PK_POTS = 3, PK_FOES_MAX = 20;
+        /// <summary>Lời hỏi mua: sau OFFER_CD giây nghỉ, trung bình OFFER_EVERY giây có một lời; lời mời chờ trả lời OFFER_S giây</summary>
+        public const double OFFER_CD = 420, OFFER_EVERY = 240, OFFER_S = 90;
+        /// <summary>Giá rao bán của bot: giá thương nhân thu mua (Items.SellPrice) nhân PRICE_K, rồi nhân theo máu buôn bán (tạm, vòng 4 làm giá thị trường)</summary>
+        public const double PRICE_K = 150;
+
+        /// <summary>Cấp tăng mỗi giờ online theo cấp hiện tại (trước khi nhân Rate và độ chăm cày)</summary>
+        public static double LvlPerHour(double lvl) => lvl < 20 ? 1.6 : lvl < 40 ? 0.9 : lvl < 60 ? 0.5 : lvl < 80 ? 0.2 : lvl < 100 ? 0.08 : 0.03;
+
+        /// <summary>
+        /// Kênh chat Thế giới: số tin tự nói mỗi phút theo số bot online, cộng lời đáp (REPLY_P) thì cao điểm khoảng 7 tin; nhân cài đặt tần suất của người chơi. Rao bán
+        /// bằng RAO_K phần số tin Thế giới
+        /// </summary>
+        public static double WorldPerMin(int online) => Math.Max(0.3, Math.Min(5, online / 14.0));
+        public const double RAO_K = 0.35;
+        /// <summary>Thông báo hệ thống (cường hóa, mốc cấp) mỗi phút khi đủ 50 bot online</summary>
+        public const double SYS_PER_MIN = 0.12;
+        /// <summary>Tin có lời đáp: xác suất có bot đáp, và nhịp chờ trước khi đáp (giây, chưa tính thời gian gõ)</summary>
+        public const double REPLY_P = 0.55, REPLY_MIN = 2.5, REPLY_MAX = 10;
+        /// <summary>Gõ sai một chữ rồi sửa bằng dấu sao ở tin sau</summary>
+        public const double TYPO_P = 0.05;
+        /// <summary>Nhớ chừng này câu gần nhất của mỗi kênh để không nói lại y hệt</summary>
+        public const int RECENT = 160;
+
+        /// <summary>60 người mới: tên, phái, nữ hay không (Thiếu Lâm toàn nam; Nga Mi, Thúy Yên toàn nữ)</summary>
+        static readonly (string name, string sect, bool female)[] NEW =
+        {
+            ("Cao Thủ Ngủ Gật", "thieulam", false), ("Thiết Quyền Bọc Bông", "thieulam", false), ("Nam Đế Ăn Chay", "thieulam", false),
+            ("Chưởng Môn Sợ Ma", "thieulam", false), ("DaiCaHocSinh", "thieulam", false), ("AnhBaBienKinh", "thieulam", false),
+            ("Kiếm Khách Hết Pin", "vodang", false), ("Lệnh Hồ Xung Nhầm", "vodang", false), ("Nhất Kiếm Lỡ Tay", "vodang", true),
+            ("KiemThanVoDoi", "vodang", false), ("VoDangBatTu", "vodang", false), ("DaoSiNghienTra", "vodang", true),
+            ("Tiểu Muội Hay Dỗi", "ngami", true), ("Tiểu Long Nữ Mất Ngủ", "ngami", true), ("Mỹ Nhân Ăn Ớt", "ngami", true),
+            ("TieuLongNu2008", "ngami", true), ("NgaMyCuteXiu", "ngami", true), ("CoBeHayKhoc", "ngami", true),
+            ("Độc Cô Cầu Bại Liên Tục", "duongmon", false), ("SatThuBongDem", "duongmon", false), ("Đao Phủ Run Tay", "duongmon", false),
+            ("xXDocCoXx", "duongmon", false), ("BeNa2k9", "duongmon", true), ("Vô Danh Có Họ", "duongmon", false),
+            ("Tây Độc Hết Độc", "ngudoc", false), ("Thần Y Chữa Lợn Lành", "ngudoc", true), ("ChiPheoTuyenChau", "ngudoc", false),
+            ("MeoMapBienKinh", "ngudoc", true), ("Phá Gia Chi Tử", "ngudoc", false), ("DanChoiPhongDo", "ngudoc", false),
+            ("Bắc Cái Đi Xe", "caibang", false), ("Tiêu Phong Xe Buýt", "caibang", false), ("Lão Ngoan Đồng Hồ", "caibang", false),
+            ("Huynh Đệ Mượn Tiền", "caibang", false), ("ThichAnPho", "caibang", true), ("KoBietDanh", "caibang", false),
+            ("Quách Tĩnh Hay Quên", "duonggia", false), ("Bạch Y Dính Mỡ", "duonggia", true), ("BoDoiTuyenChau", "duonggia", false),
+            ("Hiệp Sĩ Chạy Bo", "duonggia", false), ("TrumCuoiTK", "duonggia", false), ("BaoKeChoDem", "duonggia", false),
+            ("Đông Tà Lạc Hướng", "conlon", false), ("Thiên Hạ Đệ Nhị", "conlon", false), ("Thánh Nhọ", "conlon", false),
+            ("SuPhuDiVang", "conlon", false), ("caothukobietboi", "conlon", false), ("NoobChuyenNghiep", "conlon", true),
+            ("Ma Đao Cùn", "minhgiao", false), ("Bá Đạo Tổng Tài Ve Chai", "minhgiao", false), ("Lão Đại Nợ Ngân Hàng", "minhgiao", false),
+            ("xXThanhCayDemXx", "minhgiao", false), ("VuaTreoMay", "minhgiao", false), ("ThuongNhanMauMat", "minhgiao", true),
+            ("Kiếm Thần Ăn Mì Gói", "thuyyen", true), ("TieuMuoiXinhGai", "thuyyen", true), ("Hoa Khôi Bán Cá", "thuyyen", true),
+            ("ThanhBaoThanhDo", "thuyyen", true), ("Đại Tỷ Đòi Nợ", "thuyyen", true), ("Công Chúa Ngủ Ngày", "thuyyen", true),
+        };
+
+        /// <summary>Vài bot có nét riêng theo tên (kiểu lịch, tính cách); còn lại sinh từ băm id</summary>
+        static void Special(GhDef d)
+        {
+            switch (d.Name)
+            {
+                case "VuaTreoMay": d.Kind = 3; d.Fun = 0.05; d.Grind = 1; break;
+                case "xXThanhCayDemXx": d.Kind = 0; d.Salty = 0.95; d.War = 0.8; break;
+                case "DaiCaHocSinh": case "TieuLongNu2008": case "BeNa2k9": d.Kind = 2; break;
+                case "ThuongNhanMauMat": case "Lão Đại Nợ Ngân Hàng": case "Bá Đạo Tổng Tài Ve Chai": d.Trade = 0.95; break;
+                case "Hồng Nhan Bạo Lực": case "Sư Thái Nóng Tính": d.Salty = 0.9; d.War = 0.75; break;
+                case "caothukobietboi": d.Type = 3; break;
+            }
+        }
+
+        /// <summary>Cả dàn 100 người, thứ tự cố định: 40 người tổ đội trước, rồi 60 người mới</summary>
+        public static readonly List<GhDef> ALL = new List<GhDef>();
+        static readonly Dictionary<string, GhDef> BY_ID = new Dictionary<string, GhDef>();
+        public static GhDef Of(string id) => id != null && BY_ID.TryGetValue(id, out var d) ? d : null;
+
+        static GiangHo()
+        {
+            // Nhánh của mỗi phái theo thứ tự gặp trong dàn tổ đội (đủ 22 nhánh), người mới xoay vòng qua các nhánh đó
+            var branches = new Dictionary<string, List<string>>();
+            foreach (var b in Bots.ALL)
+            {
+                if (!branches.TryGetValue(b.Sect, out var l)) branches[b.Sect] = l = new List<string>();
+                if (!l.Contains(b.Branch)) l.Add(b.Branch);
+            }
+            foreach (var b in Bots.ALL) Add(new GhDef { Id = b.Id, Name = b.Name, Sect = b.Sect, Branch = b.Branch, Female = b.Female, Party = b });
+            var turn = new Dictionary<string, int>();
+            for (int i = 0; i < NEW.Length; i++)
+            {
+                var (name, sect, female) = NEW[i];
+                turn.TryGetValue(sect, out int k); turn[sect] = k + 1;
+                var br = branches[sect];
+                Add(new GhDef { Id = "gh" + (i + 41).ToString("000"), Name = name, Sect = sect, Branch = br[(k + 1) % br.Count], Female = female });
+            }
+        }
+
+        static void Add(GhDef d)
+        {
+            uint h = Hash(d.Id);
+            double R(int salt) => (Mix(h, (uint)salt) & 0xffffff) / (double)0x1000000;
+            // Kiểu lịch theo tỉ lệ KIND_SHARE
+            int pick = (int)(R(1) * 100), acc = 0; d.Kind = KINDS.Length - 1;
+            for (int i = 0; i < KIND_SHARE.Length; i++) { acc += KIND_SHARE[i]; if (pick < acc) { d.Kind = i; break; } }
+            // Tên kiểu game thủ (viết liền) thì gõ không dấu hoặc lười; tên có dấu thì gõ đủ dấu hoặc viết tắt
+            bool gamer = d.Name.IndexOf(' ') < 0;
+            d.Type = gamer ? (R(2) < 0.5 ? 1 : 3) : (R(2) < 0.55 ? 0 : 2);
+            d.War = R(3) * R(3); d.Fun = 0.2 + R(4) * 0.8; d.Salty = R(5); d.Trade = R(6) * R(6); d.Grind = R(7);
+            d.Cps = 3 + R(8) * 5; d.Rate = 0.7 + R(9) * 0.4;
+            Special(d);
+            ALL.Add(d); BY_ID[d.Id] = d;
+        }
+
+        /// <summary>Băm chuỗi FNV-1a 32 bit (string.GetHashCode đổi theo từng lần chạy .NET)</summary>
+        public static uint Hash(string s)
+        {
+            unchecked { uint h = 2166136261; foreach (var ch in s) { h ^= ch; h *= 16777619; } return h; }
+        }
+
+        /// <summary>Trộn hai số 32 bit (murmur3 finalizer), để lấy nhiều số ngẫu nhiên cố định từ một hạt</summary>
+        public static uint Mix(uint a, uint b)
+        {
+            unchecked
+            {
+                uint h = a ^ (b * 0x9e3779b9u);
+                h ^= h >> 16; h *= 0x85ebca6bu; h ^= h >> 13; h *= 0xc2b2ae35u; h ^= h >> 16; return h;
+            }
+        }
+
+        /// <summary>Số 0..1 cố định theo (bot, ngày, muối): lệch hứng chơi trong ngày, bỏ game</summary>
+        public static double DayRoll(GhDef d, double day, int salt) => (Mix(Mix(Hash(d.Id), (uint)(long)day), (uint)salt) & 0xffffff) / (double)0x1000000;
+
+        /// <summary>Giờ trong ngày (0..23) và thứ trong tuần (0 là chủ nhật) theo GMT+7, từ đồng hồ giờ thật (ms)</summary>
+        public static int HourOf(double epochMs) => (int)(Math.Floor((epochMs + Economy.TZ_OFFSET_H * 3600e3) / 3600e3) % 24 + 24) % 24;
+        public static int WeekdayOf(double epochMs) => (int)((Economy.DayOf(epochMs) + 4) % 7 + 7) % 7;
+
+        /// <summary>Xác suất bot đang online lúc này (đã tính lệch trong ngày, cuối tuần); 0 khi đang bỏ game</summary>
+        public static double OnlineP(GhDef d, double epochMs)
+        {
+            double day = Economy.DayOf(epochMs); int wd = WeekdayOf(epochMs); bool weekend = wd == 0 || wd == 6;
+            double p = HOURS[d.Kind][HourOf(epochMs)] * (1 + (DayRoll(d, day, 7) * 2 - 1) * DAY_JITTER);
+            if (KINDS[d.Kind] == "cuoituan") p *= weekend ? CUOITUAN_WEEKEND : CUOITUAN_WEEKDAY;
+            else if (weekend) p *= WEEKEND_K;
+            return Math.Max(0, Math.Min(0.97, p));
+        }
+    }
+}

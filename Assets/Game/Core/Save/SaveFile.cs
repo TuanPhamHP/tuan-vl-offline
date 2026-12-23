@@ -279,6 +279,42 @@ namespace LacKiem.Save
         /// mẫu JX2 nên gieo lúc dựng Game (Game.ToJx2Base); ở đây chỉ đổi số bản
         /// </summary>
         static void V21to22(JObject c) { c["v"] = 22.0; }
+        /// <summary>Bản 23 (giang hồ 100 bot, docs/thiet-ke/giang-ho.md): thêm hồ sơ bot; save cũ để trống, Game dựng dàn bot lúc bật giang hồ</summary>
+        static void V22to23(JObject c) { c["v"] = 23.0; }
+        /// <summary>Hồ sơ giang hồ dị dạng thì bỏ cả (Game dựng lại); bỏ bot thiếu id hay số không hợp lệ, bot trùng id giữ cái đầu</summary>
+        /// <summary>PK dị dạng thì bỏ (Game dựng lại ở Luyện công); bỏ cừu nhân không phải chuỗi</summary>
+        static void FixPk(JObject c)
+        {
+            if (Nullish(c["pk"])) { c.Remove("pk"); return; }
+            if (!(c["pk"] is JObject o) || (!Nullish(o["pts"]) && !IsNum(o["pts"])) || (!Nullish(o["mode"]) && o["mode"].Type != JTokenType.String)) { c.Remove("pk"); return; }
+            var m = o["mode"]?.Value<string>(); if (m != null && m != "luyen" && m != "chien" && m != "dosat") o["mode"] = "luyen";
+            if (!Nullish(o["foes"]))
+            {
+                var keep = new JArray(); if (o["foes"] is JArray fa) foreach (var t in fa) if (t.Type == JTokenType.String) keep.Add(t);
+                o["foes"] = keep;
+            }
+        }
+        static bool AllNum(JArray a) { foreach (var t in a) if (!IsNum(t)) return false; return true; }
+        static void FixGh(JObject c)
+        {
+            if (Nullish(c["gh"])) { c.Remove("gh"); return; }
+            if (!(c["gh"] is JObject g) || !(g["bots"] is JArray ba) || !IsNum(g["t"]) || !IsNum(g["day"])) { c.Remove("gh"); return; }
+            var keep = new JArray(); var seen = new HashSet<string>();
+            foreach (var t in ba)
+            {
+                if (!(t is JObject o) || o["id"] == null || o["id"].Type != JTokenType.String || !seen.Add(o["id"].Value<string>())) continue;
+                bool ok = true; foreach (var k in new[] { "lvl", "money" }) if (!IsNum(o[k])) ok = false;
+                foreach (var k in new[] { "fr", "quit" }) if (!Nullish(o[k]) && !IsNum(o[k])) ok = false;
+                if (!Nullish(o["map"]) && o["map"].Type != JTokenType.String) ok = false;
+                if (!Nullish(o["stallDay"]) && !IsNum(o["stallDay"])) ok = false;
+                if (!Nullish(o["stallLvl"]) && !IsNum(o["stallLvl"])) ok = false;
+                // Danh sách sạp dị dạng thì bỏ riêng danh sách đó (hàng trong ngày bày lại)
+                foreach (var k in new[] { "sold", "bought" })
+                    if (!Nullish(o[k]) && (!(o[k] is JArray arr) || !AllNum(arr))) o.Remove(k);
+                if (ok) keep.Add(o);
+            }
+            g["bots"] = keep;
+        }
         static void AddBooks(JObject c)
         {
             // Sách dị dạng thì bỏ (thiếu mã, cấp; bốn dòng hỏng), để parse không ném lỗi mà coi cả save là trống
@@ -537,6 +573,7 @@ namespace LacKiem.Save
                 if (Num(c["v"]) < 20) V19to20(c);
                 if (Num(c["v"]) < 21) V20to21(c);
                 if (Num(c["v"]) < 22) V21to22(c);
+                if (Num(c["v"]) < 23) V22to23(c);
                 // Bù trường thiếu cho save đang ở bản mới nhất nhưng thiếu dữ liệu
                 var bot = (JObject)Json.ParseTree(Json.Stringify(BotConfig.DefaultBot()));
                 if (c["bot"] is JObject ob) foreach (var p in ob.Properties()) bot[p.Name] = p.Value.DeepClone();
@@ -547,6 +584,8 @@ namespace LacKiem.Save
                 if (Nullish(c["epoch"])) c["epoch"] = nowMs;
                 FixSumon(c);
                 FixMounts(c);
+                FixGh(c);
+                FixPk(c);
                 // Cây: không phải mảng thì rỗng; bỏ phần tử dị dạng (thiếu loại cây, loại lạ, số không hợp lệ)
                 {
                     var keep = new JArray();

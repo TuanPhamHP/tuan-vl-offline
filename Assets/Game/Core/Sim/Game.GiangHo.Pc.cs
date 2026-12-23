@@ -1,0 +1,332 @@
+// Giang hồ 100 bot, vòng 2 (docs/thiet-ke/giang-ho.md): bot đang online ở cùng map với người chơi hiện thân thành nhân vật thật (Kind "pc"),
+// tối đa GhViewCap con. Trong thành đi dạo quanh mốc, ghé NPC; ở map luyện công đánh quái thật ở bãi gần mốc bằng chiêu của phái (phát
+// chiêu qua AllyResolve như đồng đội, đạn và vùng mang Friendly nên chỉ trúng quái). Bot không vào đội, không chia kinh nghiệm hay đồ:
+// quái do bot hạ không cho người chơi gì (PcKillMob). Tranh quái với người chơi thì bot nói trên kênh Lân cận. Không lưu: vào map là dựng lại.
+using System;
+using System.Collections.Generic;
+using LacKiem.Bot;
+using LacKiem.Core;
+using LacKiem.Data;
+
+namespace LacKiem.Sim
+{
+    public partial class Game
+    {
+        /// <summary>Bot giang hồ đang hiện thân trên map này (Kind "pc")</summary>
+        public List<Actor> Pcs = new List<Actor>();
+        /// <summary>Trần số bot hiện thân (Runtime đặt theo mức đồ họa: điện thoại 10, máy tính 24)</summary>
+        public int GhViewCap = 24;
+
+        sealed class PcState
+        {
+            public GhLive G; public Char C; public List<SkillDef> Kit; public JsMap<double> Cds = new JsMap<double>();
+            public int CastN; public string CastId;
+            public SkillDef Pend; public double PendX, PendY, PendT, Think, PotCd, Quiet, Down, Idle;
+            /// <summary>Mốc: chỗ dạo quanh (thành) hoặc tâm bãi (map luyện công)</summary>
+            public double Ax, Ay;
+            /// <summary>Câu vừa nói (bong bóng trên đầu) và giây còn hiện</summary>
+            public string Bubble; public double BubbleT;
+            /// <summary>
+            /// PK (vòng 6): đang đánh người chơi; đang giao chiến với người chơi; bị người chơi đánh khi vô can (Luyện công, chưa gây sự); đã tự
+            /// gây sự; vừa bị người chơi đánh; số bình đã uống trong lần giao chiến; chiêu đang niệm nhắm người chơi
+            /// </summary>
+            public bool Hostile, Engaged, Innocent, Provoked, ByPlayer, PendVs; public int PvpPots;
+        }
+        readonly Dictionary<double, PcState> pcs = new Dictionary<double, PcState>();
+        /// <summary>Sát thương người chơi và bot gây lên từng con quái (để biết ai cướp quái của ai); chỉ ghi khi có bot hiện thân</summary>
+        sealed class KsTally { public double Pl, Pc; public double PcId; }
+        readonly Dictionary<double, KsTally> ks = new Dictionary<double, KsTally>();
+
+        /// <summary>Bot hiện thân có id này; null nếu không phải</summary>
+        Actor PcOf(double id) { if (Pcs.Count == 0) return null; foreach (var a in Pcs) if (a.Id == id) return a; return null; }
+        /// <summary>Bong bóng chat trên đầu một bot hiện thân; null khi không có</summary>
+        public string PcBubble(Actor a) => pcs.TryGetValue(a.Id, out var s) && s.BubbleT > 0 ? s.Bubble : null;
+        /// <summary>Hồ sơ giang hồ của một bot hiện thân (tên, phái, tính cách)</summary>
+        public GhDef PcDef(Actor a) => pcs.TryGetValue(a.Id, out var s) ? s.G.Def : null;
+
+        /// <summary>Bỏ mọi bot hiện thân (đổi map, vào lôi đài, phó bản, Thử võ công)</summary>
+        void PcClear() { foreach (var a in Pcs) PkForget(a); Pcs.Clear(); pcs.Clear(); ks.Clear(); }
+
+        /// <summary>
+        /// Mỗi lần tầng thế giới cập nhật: bot online đang ở map này thì hiện thân (giữ con đang có trước, rồi theo thứ tự dàn), tới trần
+        /// GhViewCap; bot thoát game, đổi việc, đi xa người chơi quá PC_FAR ô thì biến mất
+        /// </summary>
+        void PcSync()
+        {
+            if (Duel != null || Dungeon != null || Testing != null || InArena) { if (Pcs.Count > 0) PcClear(); return; }
+            var p = Player; string here = Map.Def.Id;
+            for (int i = Pcs.Count - 1; i >= 0; i--)
+            {
+                var a = Pcs[i]; var s = pcs[a.Id];
+                bool keep = s.G.On && s.G.S.Map == here && (a.Hp > 0 || s.Down > 0) && Dist(a.X, a.Y, p.X, p.Y) < GiangHo.PC_FAR && i < GhViewCap;
+                if (!keep) { PkForget(a); Pcs.RemoveAt(i); pcs.Remove(a.Id); }
+            }
+            if (Pcs.Count >= GhViewCap) return;
+            // Sạp đang bày ở map này hiện trước (người chơi tới mua được), rồi tới người khác
+            for (int pass = 0; pass < 2; pass++)
+                foreach (var g in Gh)
+                {
+                    if (Pcs.Count >= GhViewCap) return;
+                    if (!g.On || g.S.Map != here || g.Stall != (pass == 0)) continue;
+                    bool has = false; foreach (var s in pcs.Values) if (s.G == g) { has = true; break; }
+                    if (!has) PcSpawn(g);
+                }
+        }
+
+        /// <summary>Dựng nhân vật thật cho bot (như đồng đội: tiềm năng dồn vào tiềm năng chính, chiêu theo cấp, đồ JX2 hợp giới tính, nhánh) rồi đặt lên map</summary>
+        void PcSpawn(GhLive g)
+        {
+            var d = g.Def; double lv = Math.Max(1, Math.Floor(g.S.Lvl));
+            var at = g.Stall ? StallSpot(d) : PcSpot(lv, out _, out _); if (at == null) return;
+            double ax = at.X, ay = at.Y; if (!g.Stall) PcSpot(lv, out ax, out ay, at);
+            var c = Chars.NewChar(d.Name, new NewLook { Gender = d.Female ? "nu" : "nam" }, BotConfig.DefaultBot(), C.Epoch);
+            c.Sect = d.Sect; c.Branch = d.Branch; c.Lvl = lv;
+            c.Attr = Chars.EmptyAttr(); c.Attr[Skills.MainOf(d.Sect, d.Branch)] = Chars.TotalPotential(lv, 0);
+            var kit = new List<SkillDef>(); var sk = new JsMap<double>();
+            foreach (var s in Skills.Of(d.Sect, d.Branch))
+            {
+                if (s.Unlock > lv) continue; double sl = FoeSkillLv(s, lv); sk[s.Id] = sl;
+                if (s.Kind == "passive" || s.Kind == "summon" || s.Kind == "heal" || s.Gather || s.Toggle || s.Trap || s.Wall.HasValue || s.Rush) continue;
+                var sd = Skills.At(s, sl);
+                if (sd.Dance) { sd = sd.CloneDef(); sd.Dance = false; if (Tr(sd.Ticks)) sd.Ticks = Math.Min(sd.Ticks.Value, 8); }
+                kit.Add(sd);
+            }
+            c.Skills = sk;
+            var rng = new Rng(GiangHo.Mix(GiangHo.Hash(d.Id), (uint)lv));
+            var wts = Chars.WeaponTypesOf(c); string gender = d.Female ? "nu" : "nam";
+            foreach (var sl in Items.SLOTS)
+            {
+                var it = Items.MakeItem(rng, c.NextId++, d.Sect, lv, GiangHo.PC_GEAR_Q, sl, null, sl == "weapon" && wts.Count > 0 ? wts[0] : null);
+                Items.ApplyJx2(it, gender, d.Branch, true); c.Equip[sl] = it;
+            }
+            var st = Chars.CalcStats(c);
+            var a = new Actor
+            {
+                Id = nid++, Kind = "pc", Name = d.Name, Lvl = lv, X = at.X, Y = at.Y, Px = at.X, Py = at.Y, Dir = GhNext() * 6.28, R = 0.3,
+                Hp = st.HpMax, Mp = st.MpMax, St = st, Buffs = new List<Buff>(), State = "idle", StateT = 0, CastDur = 0, Path = new List<Pt>(), Target = 0, Look = Chars.LookOf(c),
+            };
+            if (g.Stall) a.Dir = 1.57;
+            Pcs.Add(a); pcs[a.Id] = new PcState { G = g, C = c, Kit = kit, Ax = ax, Ay = ay, Idle = GhNext() * 6 };
+        }
+
+        /// <summary>
+        /// Chỗ xuất hiện, cách người chơi PC_NEAR..PC_SPAWN ô (từ ngoài khung nhìn đi vào): ở thành thì quanh người chơi; ở map luyện công thì
+        /// ở bãi hợp cấp gần người chơi nhất, không có thì quanh người chơi. ax, ay là mốc của bot
+        /// </summary>
+        /// <summary>Chỗ bày sạp: vòng quanh điểm vào thành, mỗi bot một góc và bán kính cố định (sạp tụ thành khu chợ như JX2)</summary>
+        Pt StallSpot(GhDef d)
+        {
+            var e = Map.Entry; double an = GiangHo.DayRoll(d, 0, 41) * 6.28, r = 4 + GiangHo.DayRoll(d, 0, 42) * 6;
+            return PathFind.NearestFree(Map, new Pt(e.X + JsMath.Cos(an) * r, e.Y + JsMath.Sin(an) * r));
+        }
+
+        /// <summary>
+        /// Chỗ xuất hiện và mốc của bot (fixed: đã có chỗ xuất hiện, chỉ tính mốc). Ở thành: mốc là chỗ xuất hiện; ở map luyện công: tâm bãi
+        /// gần người chơi, ưu tiên bãi hợp cấp
+        /// </summary>
+        Pt PcSpot(double lv, out double ax, out double ay, Pt fixedAt)
+        {
+            var p = Player; ax = fixedAt.X; ay = fixedAt.Y;
+            if (Map.Def.Town == true || Map.Camps.Count == 0) return fixedAt;
+            Camp best = null; double bd = double.MaxValue;
+            foreach (var cp in Map.Camps)
+            {
+                double d = Dist(cp.X, cp.Y, p.X, p.Y); if (d > GiangHo.PC_FAR - 6) continue;
+                double over = cp.Lvl - lv, k = d * 0.6 + (over > 3 ? over * 2 : over < -15 ? -over * 0.3 : 0) + GhNext() * 6;
+                if (k < bd) { bd = k; best = cp; }
+            }
+            if (best != null) { ax = best.X; ay = best.Y; }
+            return fixedAt;
+        }
+
+        Pt PcSpot(double lv, out double ax, out double ay)
+        {
+            var p = Player; ax = p.X; ay = p.Y;
+            if (Map.Def.Town != true && Map.Camps.Count > 0)
+            {
+                // Bãi gần người chơi, ưu tiên bãi hợp cấp; bot yếu hơn quái vẫn có lúc vào (rồi chết, lên kênh than như người thật)
+                Camp best = null; double bd = double.MaxValue;
+                foreach (var cp in Map.Camps)
+                {
+                    double d = Dist(cp.X, cp.Y, p.X, p.Y); if (d > GiangHo.PC_FAR - 6) continue;
+                    double over = cp.Lvl - lv, k = d * 0.6 + (over > 3 ? over * 2 : over < -15 ? -over * 0.3 : 0) + GhNext() * 6;
+                    if (k < bd) { bd = k; best = cp; }
+                }
+                if (best != null)
+                {
+                    ax = best.X; ay = best.Y;
+                    for (int i = 0; i < 8; i++)
+                    {
+                        double an = GhNext() * 6.28, r = best.R + 1 + GhNext() * 3;
+                        var q = PathFind.NearestFree(Map, new Pt(best.X + JsMath.Cos(an) * r, best.Y + JsMath.Sin(an) * r));
+                        if (q != null && Dist(q.X, q.Y, p.X, p.Y) >= GiangHo.PC_NEAR * 0.6) return q;
+                    }
+                }
+            }
+            for (int i = 0; i < 12; i++)
+            {
+                double an = GhNext() * 6.28, r = GiangHo.PC_NEAR + GhNext() * (GiangHo.PC_SPAWN - GiangHo.PC_NEAR);
+                var q = PathFind.NearestFree(Map, new Pt(p.X + JsMath.Cos(an) * r, p.Y + JsMath.Sin(an) * r));
+                if (q != null && PathFind.FindPath(Map, q, new Pt(p.X, p.Y)).Count > 0) { if (ax == p.X && ay == p.Y) { ax = q.X; ay = q.Y; } return q; }
+            }
+            return null;
+        }
+
+        /// <summary>Quái bot này đánh: con đang đánh nó, con nó đang đánh dở, rồi con gần mốc chưa ai đánh; bot hiếu chiến, cay cú có lúc cướp quái người chơi đang đánh</summary>
+        Actor PcTarget(Actor a, PcState s)
+        {
+            Actor cur = Tr(a.Target) ? MobAlive(a.Target) : null;
+            if (cur != null && AllyFoe(cur) && Dist(cur.X, cur.Y, s.Ax, s.Ay) < GiangHo.PC_ENGAGE + 6) return cur;
+            Actor best = null; double bd = double.MaxValue; var d = s.G.Def;
+            foreach (var m in Mobs)
+            {
+                if (m.Kind == "pc" || !AllyFoe(m) || m.Def.Boss == true && m.Lvl > a.Lvl + 5) continue;
+                double dm = Dist(m.X, m.Y, a.X, a.Y), home = Dist(m.X, m.Y, s.Ax, s.Ay);
+                if (m.Target == a.Id) { if (dm < bd - 100) { bd = dm - 100; best = m; } continue; }
+                if (home > GiangHo.PC_ENGAGE) continue;
+                if (Tr(m.Target))
+                {
+                    // Quái người chơi hay bot khác đang đánh: chỉ bot hiếu chiến, cay cú mới nhảy vào (cướp quái)
+                    if (m.Target != Player.Id || GhNext() > (d.War + d.Salty) * 0.04) continue;
+                }
+                if (dm < bd) { bd = dm; best = m; }
+            }
+            if (best != null) a.Target = best.Id;
+            return best;
+        }
+
+        /// <summary>Chọn chiêu như đồng đội nhưng gọn hơn: buff bản thân khi chưa có, còn lại chiêu đánh có điểm cao nhất theo hệ số × số quái trúng; hết thì đòn thường xa nhất</summary>
+        SkillDef PcPick(Actor a, PcState s, Actor t, double dist)
+        {
+            SkillDef best = null, basic = null; double bestScore = 0;
+            foreach (var sk in s.Kit)
+            {
+                if (!Tr(sk.Cd)) { if (basic == null || sk.Range > basic.Range) basic = sk; continue; }
+                if (s.Cds[sk.Id] > 0 || a.Mp < sk.Mp || sk.Kind == "dash") continue;
+                if (sk.Kind == "buff") { if (sk.Buff != null && !a.Buffs.Exists(b => b.Id == sk.Id)) return sk; continue; }
+                bool nova = sk.Kind == "nova"; double reach = nova ? sk.Radius : sk.Range + t.R;
+                int hits = nova ? FoesNear(a.X, a.Y, sk.Radius) : sk.Kind == "blast" || (sk.Kind == "strike" && !sk.Single) || sk.Pierce == true ? FoesNear(t.X, t.Y, Math.Max(1.2, sk.Radius)) : 1;
+                if (nova && hits == 0) continue;
+                double co = sk.Coef; if (sk.Beats != null) { double k = 0; foreach (var b in sk.Beats) k += b.K; co *= k; } if (Tr(sk.Ticks)) co *= sk.Ticks.Value;
+                double score = Math.Max(0.05, co) * Math.Min(5, Math.Max(1, hits)) * (dist <= reach ? 1.6 : 1) + sk.Cd * 0.01;
+                if (score > bestScore) { bestScore = score; best = sk; }
+            }
+            return best ?? basic;
+        }
+
+        void TickPcs(double dt)
+        {
+            if (Pcs.Count == 0) return;
+            PkSync();
+            foreach (var a in Pcs.ToArray())
+            {
+                var s = pcs[a.Id];
+                foreach (var k in s.Cds.Keys()) { s.Cds[k] -= dt; if (s.Cds[k] <= 0) s.Cds.Delete(k); }
+                s.Think -= dt; s.PotCd -= dt; s.Quiet += dt; s.Idle -= dt; if (s.BubbleT > 0) s.BubbleT -= dt;
+                // Gục: nằm một lúc rồi về thành hồi sinh (biến khỏi map), có khi lên kênh Thế giới than
+                if (a.Hp <= 0)
+                {
+                    if (a.State != "dead")
+                    {
+                        a.State = "dead"; a.StateT = 0; a.Path = new List<Pt>(); a.Buffs = new List<Buff>(); s.Down = GiangHo.PC_DOWN; s.Pend = null;
+                        if (s.ByPlayer && (s.Hostile || s.Engaged)) PkKilled(s);
+                        else if (GhNext() < 0.3 + s.G.Def.Salty * 0.4) GhSay(s.G, "tg", "cay");
+                        PkStop(a, s);
+                    }
+                    s.Down -= dt;
+                    if (s.Down <= 0) { s.G.S.Map = World.HubOf(Map.Def.Id) ?? World.HOME; s.G.Act = "thanh"; s.G.Stall = false; PkForget(a); Pcs.Remove(a); pcs.Remove(a.Id); }
+                    continue;
+                }
+                TickBuffs(a, dt); if (a.Hp <= 0) continue;
+                if (HasStun(a)) { if (a.State == "cast") { a.State = "idle"; s.Pend = null; } continue; }
+                if (s.Quiet > 5) { a.Hp = Math.Min(a.St.HpMax, a.Hp + a.St.HpMax * Bots.OUT_REGEN * dt); a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpMax * Bots.OUT_REGEN * dt); }
+                else a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpRegen * dt);
+                bool pvp = s.Hostile || s.Engaged;
+                if (a.Hp < a.St.HpMax * Bots.POT_AT && s.PotCd <= 0 && (!pvp || s.PvpPots < GiangHo.PK_POTS)) { a.Hp = Math.Min(a.St.HpMax, a.Hp + Js.Round(a.St.HpMax * Bots.POT_HEAL)); s.PotCd = Bots.POT_CD; if (pvp) s.PvpPots++; }
+                else if (a.Mp < a.St.MpMax * Bots.MP_POT_AT && s.PotCd <= 0) { a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpMax * Bots.MP_POT); s.PotCd = Bots.POT_CD; }
+                if (a.State == "cast")
+                {
+                    if (s.Pend != null && a.StateT >= a.CastDur * (s.Pend.Impact ?? 0.45))
+                    {
+                        var q = s.Pend; s.Pend = null;
+                        // Chiêu nhắm người chơi (PK) đi đường của đấu thủ lôi đài: đạn, vùng Friendly = false trúng người chơi
+                        if (s.PendVs) { s.PendVs = false; if (Player.Hp > 0) FoeResolve(a, q, s.PendX, s.PendY); } else AllyResolve(a, q, MobAlive(s.PendT), s.PendX, s.PendY);
+                    }
+                    if (a.StateT < a.CastDur) continue; a.State = "idle"; a.StateT = 0; s.Think = Bots.THINK * (0.8 + GhNext() * 0.8);
+                }
+                // PK: bot Đồ sát hay đang thù người chơi thì lao vào; đang giao chiến thì đánh người chơi thay vì đánh quái
+                if (!s.Hostile && PkWants(a, s))
+                {
+                    s.Hostile = true; s.Engaged = true; s.Provoked = true; s.PvpPots = 0; PkSync();
+                    if (GhChatK > 0) GhSay(s.G, "ln", s.G.S.Fr <= GiangHo.PK_REVENGE_FR ? "pk_bao_thu" : "pk_gay", 0.3, null, true);
+                }
+                if (s.Hostile) { PcFight(a, s, dt); continue; }
+                var t = Map.Def.Town == true ? null : PcTarget(a, s);
+                if (t == null) { a.Target = 0; PcWander(a, s, dt); continue; }
+                s.Quiet = 0;
+                if (s.Think > 0) continue;
+                double dist = Dist(a.X, a.Y, t.X, t.Y);
+                var sk = PcPick(a, s, t, dist); if (sk == null) continue;
+                bool nova = sk.Kind == "nova"; bool self = Skills.SelfCast(sk) && !nova;
+                double reach = self ? 1e9 : nova ? sk.Radius * 0.8 : sk.Range + t.R * 0.6;
+                if (!self && (dist > reach || !ClearLine(a.X, a.Y, t.X, t.Y, 0.05))) { Chase(a, t.X, t.Y, Math.Max(1, (nova ? sk.Radius * 0.8 : sk.Range) * 0.85), dt); continue; }
+                a.Path = new List<Pt>(); a.Dir = JsMath.Atan2(t.Y - a.Y, t.X - a.X);
+                if (Tr(sk.Cd)) s.Cds[sk.Id] = sk.Cd * (1 - a.St.Cdr);
+                a.Mp = Math.Max(0, a.Mp - sk.Mp);
+                a.State = "cast"; a.StateT = 0; a.CastDur = sk.Cast / (1 + Math.Min(Attrs.CAPS.Haste, a.St.Haste + Mod(a, ModK.Haste)));
+                s.Pend = sk; s.PendT = t.Id; s.PendX = t.X; s.PendY = t.Y; s.CastN++; s.CastId = sk.Id;
+            }
+        }
+
+        /// <summary>Đi dạo: tới một điểm quanh mốc (trong thành có lúc ghé một NPC), đứng nghỉ một lúc rồi đi tiếp; bot máu buôn bán đứng yên lâu hơn</summary>
+        void PcWander(Actor a, PcState s, double dt)
+        {
+            if (s.G.Stall) { if (a.State == "move") { a.State = "idle"; a.StateT = 0; } a.Path = new List<Pt>(); return; }
+            if (a.Path.Count > 0) { Follow(a, dt); if (a.Path.Count == 0) { a.State = "idle"; a.StateT = 0; } else a.State = "move"; return; }
+            if (a.State == "move") { a.State = "idle"; a.StateT = 0; }
+            if (s.Idle > 0) return;
+            bool town = Map.Def.Town == true; var d = s.G.Def;
+            s.Idle = (town ? 6 + GhNext() * 20 : 3 + GhNext() * 8) * (1 + d.Trade);
+            double tx = s.Ax, ty = s.Ay;
+            // Trong thành: có lúc ghé một NPC gần người chơi, có lúc đi về phía người chơi (khu đông người), còn lại dạo quanh mốc
+            var npcs = town ? World.NpcsOf(Map.Def.Id) : null; double r0 = GhNext();
+            if (npcs != null && npcs.Count > 0 && r0 < 0.35)
+            {
+                NpcDef n = null; double nd = double.MaxValue;
+                for (int i = 0; i < 4; i++) { var c = npcs[(int)(GhNext() * npcs.Count)]; double cd = Dist(c.X, c.Y, Player.X, Player.Y); if (cd < nd) { nd = cd; n = c; } }
+                tx = n.X + GhNext() * 2 - 1; ty = n.Y + GhNext() * 2 - 1;
+            }
+            else if (town && r0 < 0.6) { double an = GhNext() * 6.28, r = 3 + GhNext() * GiangHo.PC_ROAM; tx = Player.X + JsMath.Cos(an) * r; ty = Player.Y + JsMath.Sin(an) * r; }
+            else { double an = GhNext() * 6.28, r = GhNext() * (town ? GiangHo.PC_ROAM : 4); tx += JsMath.Cos(an) * r; ty += JsMath.Sin(an) * r; }
+            var q = PathFind.NearestFree(Map, new Pt(tx, ty)); if (q == null) return;
+            var path = PathFind.FindPath(Map, new Pt(a.X, a.Y), q);
+            if (path.Count > 0 && path.Count < 80) { a.Path = path; a.State = "move"; a.StateT = 0; }
+        }
+
+        /// <summary>Quái do bot hạ: chết, bãi sinh lại, boss tính giờ hồi như thường; người chơi không được kinh nghiệm, đồ</summary>
+        void PcKillMob(Actor m)
+        {
+            m.State = "dead"; m.StateT = 0; m.Buffs = new List<Buff>(); m.Path = new List<Pt>();
+            if (m.Camp.HasValue) respawn.Add(new RespawnAt { Camp = m.Camp.Value, At = C.Clock + Rng.Range(11, 18) });
+            if (m.Def.Boss == true) { bossId = 0; C.BossAt[m.Def.Id] = C.Clock + (Map.Def.Boss?.Respawn ?? 200); }
+        }
+
+        /// <summary>Ghi sát thương lên quái khi có bot hiện thân (người chơi và đồng đội tính chung một phía)</summary>
+        void KsNote(Actor m, double v, double src)
+        {
+            if (!ks.TryGetValue(m.Id, out var t)) ks[m.Id] = t = new KsTally();
+            if (PcOf(src) != null) { t.Pc += v; t.PcId = src; } else if (src == Player.Id || PartyMember(src) != null) t.Pl += v;
+        }
+
+        /// <summary>Quái chết: ai đánh nhiều hơn mà không được hạ thì phía kia là kẻ cướp quái; bot bị cướp có thể nói, bot cướp có thể xin lỗi hay cà khịa</summary>
+        void KsDone(Actor m, double src)
+        {
+            if (!ks.TryGetValue(m.Id, out var t)) return; ks.Remove(m.Id);
+            var who = PcOf(t.PcId); if (who == null || !pcs.TryGetValue(who.Id, out var s) || t.Pl <= 0 || t.Pc <= 0) return;
+            bool pcKilled = PcOf(src) != null, d = pcKilled ? t.Pl > t.Pc : t.Pc > t.Pl;
+            if (!d) return;
+            double talk = pcKilled ? 0.35 + s.G.Def.Fun * 0.3 : 0.45 + s.G.Def.Salty * 0.5;
+            if (GhNext() < talk) GhSay(s.G, "ln", pcKilled ? "ks_cuop" : "ks_bi", 0.6 + GhNext() * 1.5);
+        }
+    }
+}

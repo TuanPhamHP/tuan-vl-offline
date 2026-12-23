@@ -69,16 +69,21 @@ namespace LacKiem.Sim
 
         /// <summary>Bot đang trong đội</summary>
         public bool InParty(BotDef b) { foreach (var a in Allies) if (ally.TryGetValue(a.Id, out var s) && s.Def == b) return true; return false; }
-        /// <summary>Cấp hiện tại của một bot (theo giờ chơi của người chơi)</summary>
-        public double BotLvl(BotDef b) => Bots.LvlAt(b, C.Stat.Time);
+        /// <summary>Cấp hiện tại của một bot: theo hồ sơ giang hồ khi đã bật (Game.GiangHo.cs), không thì theo giờ chơi của người chơi</summary>
+        public double BotLvl(BotDef b) => GhLvl(b.Id) ?? Bots.LvlAt(b, C.Stat.Time);
         /// <summary>BotDef của một đồng đội</summary>
         public BotDef AllyDef(Actor a) => ally.TryGetValue(a.Id, out var s) ? s.Def : null;
         /// <summary>Giây còn lại tới lúc đồng đội đang gục đứng dậy (khung tổ đội hiện)</summary>
         public double AllyDownLeft(Actor a) => ally.TryGetValue(a.Id, out var s) && a.Hp <= 0 ? Math.Max(0, s.Down) : 0;
-        /// <summary>Nhân vật (phái, giới tính, đồ) của một đồng đội, cho renderer dựng model như người chơi</summary>
-        public Char AllyChar(Actor a) => ally.TryGetValue(a.Id, out var s) ? s.C : null;
-        /// <summary>Số lần ra đòn và id chiêu vừa ra của đồng đội (renderer so số lần để phát động tác đánh, tung chiêu)</summary>
-        public int AllyCastN(Actor a, out string skill) { if (ally.TryGetValue(a.Id, out var s)) { skill = s.CastId; return s.CastN; } skill = null; return 0; }
+        /// <summary>Nhân vật (phái, giới tính, đồ) của một đồng đội hay bot giang hồ hiện thân, cho renderer dựng model như người chơi</summary>
+        public Char AllyChar(Actor a) => ally.TryGetValue(a.Id, out var s) ? s.C : pcs.TryGetValue(a.Id, out var q) ? q.C : null;
+        /// <summary>Số lần ra đòn và id chiêu vừa ra của đồng đội hay bot giang hồ hiện thân (renderer so số lần để phát động tác đánh, tung chiêu)</summary>
+        public int AllyCastN(Actor a, out string skill)
+        {
+            if (ally.TryGetValue(a.Id, out var s)) { skill = s.CastId; return s.CastN; }
+            if (pcs.TryGetValue(a.Id, out var q)) { skill = q.CastId; return q.CastN; }
+            skill = null; return 0;
+        }
 
         /* ---------------- Chat ---------------- */
 
@@ -97,6 +102,8 @@ namespace LacKiem.Sim
         public void Chat(string text)
         {
             text = (text ?? "").Trim(); if (text.Length == 0) return;
+            // Giang hồ: "@tên nội dung" là nhắn riêng cho người chơi ảo (Game.GiangHo.cs)
+            if (GhOn && GhWhisper(text)) return;
             Log(C.Name + ": " + text, "chat-me");
             var it = ChatCmd.Parse(text, SectNames());
             switch (it.Kind)
@@ -107,6 +114,7 @@ namespace LacKiem.Sim
                 case "kick": Kick(it.Name); break;
                 case "disband": Disband(); break;
                 case "list": ListParty(); break;
+                case "online": GhList(); break;
                 case "follow": PartyMode = "follow"; if (Allies.Count > 0) Say(AllyDef(Allies[0]), Bots.SAY["follow"]); Rev++; break;
                 case "hold": PartyMode = "hold"; if (Allies.Count > 0) Say(AllyDef(Allies[0]), Bots.SAY["hold"]); Rev++; break;
                 case "go": GoDest(it.Dest, it.Tier); break;
@@ -114,7 +122,9 @@ namespace LacKiem.Sim
                 case "next": if (!NextStage()) Log(Dungeon == null ? "Đang không ở trong phó bản." : Dungeon.Done ? "Các ải sau chưa mở." : "Phải qua ải này đã.", "info"); break;
                 case "fight": case "search": if (!DungeonChoose(it.Kind)) Log("Chưa có ai hỏi gì cả.", "info"); break;
                 default:
-                    if (Allies.Count > 0) Say(AllyDef(Allies[(int)Math.Floor(PartyRng.Next() * Allies.Count)]), Bots.SAY["huh"]);
+                    // Giang hồ bật: câu không phải lệnh là chat thường, người chơi ảo nghe và có lúc đáp
+                    if (GhOn) GhHear(text);
+                    else if (Allies.Count > 0) Say(AllyDef(Allies[(int)Math.Floor(PartyRng.Next() * Allies.Count)]), Bots.SAY["huh"]);
                     else Log("Gõ \"giup\" để xem lệnh tổ đội (ví dụ: pt đi tàng kiếm).", "info");
                     break;
             }

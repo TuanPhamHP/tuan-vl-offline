@@ -140,6 +140,10 @@ namespace LacKiem.Runtime.UI
             s.Add(UiB.Choice("Mức hiệu ứng", "Thấp ít lớp, ít hạt; Trung bình bớt hạt và chi tiết phụ; Cao đủ. Tự động: điện thoại Trung bình, máy tính Cao",
                 new (double, string)[] { (-1, "Tự động"), (0, "Thấp"), (1, "Trung bình"), (2, "Cao") }, () => FxLevel.Pref, v => FxLevel.Pref = (int)v));
 
+            s.Add(Head("Giang hồ"));
+            s.Add(UiB.Choice("Chat của người chơi khác", "Kênh Thế giới, Rao bán, Lân cận. Tắt thì người chơi khác vẫn online, đi lại, đánh quái, chỉ không nói",
+                new (double, string)[] { (0, "Tắt"), (0.35, "Ít"), (1, "Vừa") }, () => App.GhChat, v => App.GhChat = v));
+
             s.Add(Head("Phím tắt"));
             foreach (var (k, t) in KEYS) s.Add(KV(k, t));
         }

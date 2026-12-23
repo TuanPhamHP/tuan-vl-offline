@@ -1,0 +1,436 @@
+// Giang hồ 100 người chơi ảo, vòng 1 (docs/thiet-ke/giang-ho.md): dàn bot, lịch online theo giờ thật, chat không lặp và không có từ cấm,
+// hồ sơ bot lưu trong save (bản 23), tắt giang hồ thì game chạy như cũ.
+using System;
+using System.Collections.Generic;
+using LacKiem.Bot;
+using LacKiem.Core;
+using LacKiem.Data;
+using LacKiem.Save;
+using LacKiem.Sim;
+using NUnit.Framework;
+
+namespace LacKiem.Tests
+{
+    public class GiangHoTests
+    {
+        static bool Tr(double? v) => v.HasValue && v.Value != 0;
+        // SIM_EPOCH là 8 giờ sáng thứ năm theo GMT+7
+        const double H = 3600e3, AT21 = Economy.SIM_EPOCH + 13 * H, AT4 = Economy.SIM_EPOCH + 20 * H;
+
+        static Game NewGame(double epoch, double seed = 3)
+        {
+            var c = Chars.NewChar("Thiếu hiệp", new NewLook { Gender = "nam" }, BotConfig.DefaultBot(), epoch);
+            c.Lvl = 40; var g = new Game(c, seed); g.GhOn = true; return g;
+        }
+
+        static List<LogEvent> Run(Game g, double secs)
+        {
+            var r = new List<LogEvent>();
+            for (int i = 0, n = (int)(secs / 0.05); i < n; i++) { g.Tick(0.05); foreach (var e in g.Events) if (e is LogEvent l) r.Add(l); g.Events.Clear(); }
+            return r;
+        }
+
+        [Test]
+        public void TramBotDuTenDuPhai()
+        {
+            Assert.AreEqual(100, GiangHo.ALL.Count);
+            var ids = new HashSet<string>(); var names = new HashSet<string>(); var perSect = new Dictionary<string, int>(); var branches = new HashSet<string>();
+            foreach (var d in GiangHo.ALL)
+            {
+                Assert.IsTrue(ids.Add(d.Id), "trùng id " + d.Id); Assert.IsTrue(names.Add(d.Name), "trùng tên " + d.Name);
+                perSect.TryGetValue(d.Sect, out int n); perSect[d.Sect] = n + 1;
+                Assert.IsNotNull(Skills.Branch(d.Sect, d.Branch), d.Name + ": nhánh lạ " + d.Branch);
+                branches.Add(d.Sect + "/" + d.Branch);
+                if (d.Sect == "thieulam") Assert.IsFalse(d.Female, d.Name);
+                if (d.Sect == "ngami" || d.Sect == "thuyyen") Assert.IsTrue(d.Female, d.Name);
+                Assert.IsTrue(GiangHoTalk.Clean(d.Name), d.Name);
+            }
+            Assert.AreEqual(10, perSect.Count);
+            foreach (var kv in perSect) Assert.AreEqual(10, kv.Value, kv.Key);
+            Assert.AreEqual(22, branches.Count, "đủ 22 nhánh");
+            // 40 người tổ đội giữ nguyên id, tên
+            for (int i = 0; i < Bots.ALL.Count; i++) { Assert.AreEqual(Bots.ALL[i].Id, GiangHo.ALL[i].Id); Assert.AreEqual(Bots.ALL[i].Name, GiangHo.ALL[i].Name); }
+        }
+
+        [Test]
+        public void TamGioToiDongHonBonGioSang()
+        {
+            double eve = 0, dawn = 0;
+            for (int s = 1; s <= 5; s++)
+            {
+                var a = NewGame(AT21, s); Run(a, 1); eve += a.GhOnline();
+                var b = NewGame(AT4, s); Run(b, 1); dawn += b.GhOnline();
+            }
+            eve /= 5; dawn /= 5;
+            Assert.Greater(eve, 45, "21 giờ ngày thường phải đông"); Assert.Less(dawn, 25, "4 giờ sáng phải vắng");
+        }
+
+        [Test]
+        public void ChatKhongLapKhongTuCam()
+        {
+            var g = NewGame(AT21); var logs = Run(g, 1800);
+            var tg = logs.FindAll(l => l.Tone == "tg"); var rb = logs.FindAll(l => l.Tone == "rb"); var ht = logs.FindAll(l => l.Tone == "ht");
+            Assert.Greater(tg.Count, 50, "30 phút cao điểm phải có nhiều tin Thế giới"); Assert.Less(tg.Count, 300, "không ngập kênh: cao điểm khoảng 7 tin mỗi phút");
+            Assert.Greater(rb.Count, 10, "có rao bán");
+            var seen = new Queue<string>();
+            foreach (var l in tg)
+            {
+                Assert.IsTrue(GiangHoTalk.Clean(l.Text), l.Text);
+                Assert.IsFalse(l.Text.Contains("{") || l.Text.Contains("|"), "mẫu chưa điền hết: " + l.Text);
+                var body = l.Text.Substring(l.Text.IndexOf(": ") + 2);
+                if (body.StartsWith("*")) continue;
+                var k = ChatCmd.Fold(body);
+                Assert.IsFalse(seen.Contains(k), "lặp câu: " + l.Text);
+                seen.Enqueue(k); if (seen.Count > 100) seen.Dequeue();
+            }
+            foreach (var l in rb) Assert.IsFalse(l.Text.Contains("{") || l.Text.Contains("|"), l.Text);
+            foreach (var l in ht) Assert.IsFalse(l.Text.Contains("{"), l.Text);
+        }
+
+        [Test]
+        public void HoSoBotLuuTrongSave()
+        {
+            var g = NewGame(AT21); Run(g, 10);
+            Assert.IsNotNull(g.C.Gh); Assert.AreEqual(100, g.C.Gh.Bots.Count);
+            var c2 = SaveFile.Parse(SaveFile.Serialize(g.C), AT21);
+            Assert.IsNotNull(c2.Gh); Assert.AreEqual(100, c2.Gh.Bots.Count);
+            for (int i = 0; i < 100; i++) { Assert.AreEqual(g.C.Gh.Bots[i].Id, c2.Gh.Bots[i].Id); Assert.AreEqual(g.C.Gh.Bots[i].Lvl, c2.Gh.Bots[i].Lvl, 1e-9); }
+            // Hồ sơ dị dạng: bỏ cả, save vẫn đọc được; bot thiếu số thì bỏ riêng bot đó
+            var js = SaveFile.Serialize(g.C);
+            var bad = Newtonsoft.Json.Linq.JObject.Parse(js); bad["gh"] = "hỏng";
+            var c3 = SaveFile.Parse(bad.ToString(), AT21); Assert.IsNotNull(c3); Assert.IsNull(c3.Gh);
+            var half = Newtonsoft.Json.Linq.JObject.Parse(js); ((Newtonsoft.Json.Linq.JObject)half["gh"]["bots"][0])["lvl"] = "x";
+            var c4 = SaveFile.Parse(half.ToString(), AT21); Assert.AreEqual(99, c4.Gh.Bots.Count);
+            // Save bản 22 không có hồ sơ: lên bản 23, Game dựng dàn bot khi bật giang hồ
+            var old = Newtonsoft.Json.Linq.JObject.Parse(js); old.Remove("gh"); old["v"] = 22;
+            var c5 = SaveFile.Parse(old.ToString(), AT21); Assert.AreEqual(Chars.SAVE_V, c5.V); Assert.IsNull(c5.Gh);
+        }
+
+        [Test]
+        public void VangNhaBotVanLenCap()
+        {
+            var g = NewGame(AT21); Run(g, 1);
+            double before = 0; foreach (var b in g.C.Gh.Bots) before += b.Lvl;
+            var js = SaveFile.Serialize(g.C);
+            var c = SaveFile.Parse(js, AT21); c.Epoch = AT21 + 72 * H;
+            var g2 = new Game(c, 3) { GhOn = true }; Run(g2, 1);
+            double after = 0; foreach (var b in g2.C.Gh.Bots) after += b.Lvl;
+            Assert.Greater(after, before + 50, "ba ngày vắng mặt bot phải lên cấp");
+        }
+
+        [Test]
+        public void TatGiangHoThiNhuCu()
+        {
+            var c = Chars.NewChar("Thiếu hiệp", new NewLook { Gender = "nam" }, BotConfig.DefaultBot(), AT21);
+            var g = new Game(c, 3); var logs = Run(g, 120);
+            Assert.AreEqual(0, g.Gh.Count); Assert.IsNull(g.C.Gh);
+            Assert.IsFalse(logs.Exists(l => l.Tone == "tg" || l.Tone == "rb"));
+        }
+
+        /// <summary>Map luyện công đang mở hợp cấp lv (có bãi quái)</summary>
+        static string FieldFor(double lv)
+        {
+            foreach (var m in World.MAPS)
+                if (World.Open(m.Id) && m.Town != true && m.Camps != null && m.Camps.Count > 0 && m.Min <= lv && lv <= m.Max) return m.Id;
+            return null;
+        }
+
+        [Test]
+        public void BotHienThanDanhQuaiThat()
+        {
+            var g = NewGame(AT21); g.C.Lvl = 20; g.Refresh();
+            var field = FieldFor(20); Assert.IsNotNull(field, "cần một map luyện công cấp 20");
+            g.Enter(field); g.GhViewCap = 6;
+            double xp0 = g.C.Xp; var dead = new HashSet<double>(); int maxPc = 0;
+            for (int i = 0; i < 20 * 60 * 5; i++)
+            {
+                g.Tick(0.05); g.Events.Clear();
+                maxPc = Math.Max(maxPc, g.Pcs.Count);
+                foreach (var m in g.Mobs) if (m.Hp <= 0) dead.Add(m.Id);
+                foreach (var a in g.Pcs) { Assert.AreEqual("pc", a.Kind); Assert.IsNotNull(g.AllyChar(a), "renderer cần nhân vật của bot"); }
+            }
+            Assert.Greater(maxPc, 0, "phải có bot hiện thân ở map luyện công của người chơi"); Assert.LessOrEqual(maxPc, 6, "không vượt trần");
+            Assert.AreEqual(0, g.Allies.Count, "bot giang hồ không vào đội");
+            Assert.Greater(dead.Count, 0, "bot phải hạ được quái thật");
+            Assert.AreEqual(xp0, g.C.Xp, "quái do bot hạ không cho người chơi kinh nghiệm");
+            g.Enter(World.HOME); Assert.AreEqual(0, g.Pcs.Count, "đổi map thì bot hiện thân biến");
+        }
+
+        [Test]
+        public void BotDiDaoTrongThanh()
+        {
+            var g = NewGame(AT21); g.Enter(World.HOME); g.GhViewCap = 8;
+            var start = new Dictionary<double, (double, double)>(); bool moved = false;
+            for (int i = 0; i < 20 * 120; i++)
+            {
+                g.Tick(0.05); g.Events.Clear();
+                foreach (var a in g.Pcs)
+                {
+                    if (!start.TryGetValue(a.Id, out var s0)) start[a.Id] = (a.X, a.Y);
+                    else if (Math.Abs(a.X - s0.Item1) + Math.Abs(a.Y - s0.Item2) > 1.5) moved = true;
+                }
+            }
+            Assert.Greater(start.Count, 0, "trong thành phải có người"); Assert.IsTrue(moved, "bot phải đi lại");
+        }
+
+        static bool HasEmo(string text)
+        {
+            foreach (var w in text.Split(' ')) foreach (var e in Jx2Emo.ALL) if (w == e.Code) return true;
+            return false;
+        }
+
+        [Test]
+        public void BieuCamVaCaiNhau()
+        {
+            var g = NewGame(AT21); var logs = Run(g, 3600);
+            var tg = logs.FindAll(l => l.Tone == "tg");
+            Assert.Greater(tg.FindAll(l => HasEmo(l.Text)).Count, 10, "bot phải gắn biểu cảm JX2 vào câu");
+            // Câu cãi nhau (REPLY["cai"], ["cai_end"]) có xuất hiện: một bot bị cà khịa cãi lại
+            string[] marks = { "ra day solo", "noi gi noi lai xem", "tre trau", "cai cun", "khong chap", "ga con to mom", "thich thi nhich", "ai can may khen", "bo di" };
+            int argue = tg.FindAll(l => { var f = ChatCmd.Fold(l.Text); foreach (var m in marks) if (f.Contains(m)) return true; return false; }).Count;
+            Assert.Greater(argue, 0, "phải có bot cãi lại");
+            Assert.AreEqual(77, Jx2Emo.ALL.Length, "bảng biểu cảm 77 mục (sinh bởi gen_emo.py)");
+        }
+
+        [Test]
+        public void BotDapNguoiChoi()
+        {
+            var g = NewGame(AT21); Run(g, 5);
+            g.Chat("chào cả nhà");
+            Assert.IsNotNull(g.MeBubble, "câu người chơi hiện bong bóng");
+            var logs = Run(g, 15);
+            Assert.IsTrue(logs.Exists(l => l.Tone == "tg" && (ChatCmd.Fold(l.Text).Contains("chao") || ChatCmd.Fold(l.Text).Contains("hello") || ChatCmd.Fold(l.Text).Contains(" hi")
+                || ChatCmd.Fold(l.Text).Contains(ChatCmd.Fold(g.C.Name)))), "chào thì có bot chào lại");
+            Assert.IsNull(g.MeBubble, "bong bóng tắt sau vài giây");
+            // Nhắn riêng ba bot đang online: có bot đáp trên kênh Mật (có lúc bot lờ đi như người thật)
+            var on = g.Gh.FindAll(x => x.On); Assert.Greater(on.Count, 3);
+            int replies = 0;
+            for (int i = 0; i < 3; i++)
+            {
+                g.Chat("@" + on[i].Def.Name + " bán đồ không");
+                var w = Run(g, 15);
+                Assert.IsTrue(w.Exists(l => l.Tone == "mat" && l.Text.StartsWith("Gửi " + on[i].Def.Name)), "ghi lại tin đã gửi");
+                if (w.Exists(l => l.Tone == "mat" && l.Text.StartsWith(on[i].Def.Name + ": "))) replies++;
+            }
+            Assert.Greater(replies, 0, "bot đáp tin nhắn riêng");
+            g.Chat("@Không Ai Tên Thế này");
+            Assert.IsTrue(Run(g, 1).Exists(l => l.Text.Contains("Không có ai tên")));
+        }
+
+        [Test]
+        public void LenCapMocCoThongBao()
+        {
+            var g = NewGame(AT21); g.C.Lvl = 19; Run(g, 5);
+            g.GainXp(World.XpNeed(19, g.C.Rebirth) + 1);
+            var logs = Run(g, 2);
+            Assert.IsTrue(logs.Exists(l => l.Tone == "ht" && l.Text.Contains(g.C.Name) && l.Text.Contains("20")), "lên cấp 20 có thông báo hệ thống");
+        }
+
+        /// <summary>Chờ tới khi ở thành có sạp đang bày (bot hiện thân), trả id bot; null nếu 10 phút không có</summary>
+        static string WaitStall(Game g)
+        {
+            for (int i = 0; i < 20 * 600; i++)
+            {
+                g.Tick(0.05); g.Events.Clear();
+                foreach (var s in g.StallsHere()) if (g.StallActor(s.Def.Id) != null) return s.Def.Id;
+            }
+            return null;
+        }
+
+        [Test]
+        public void MuaBanOSap()
+        {
+            var g = NewGame(AT21); g.Enter(World.HOME); g.C.Money = Economy.Vang(50); g.C.Iron = 5000;
+            var id = WaitStall(g); Assert.IsNotNull(id, "ở thành phải có người bày sạp");
+            var a = g.StallActor(id); Assert.IsNotNull(g.PcSign(a), "sạp có bảng hiệu");
+            var wares = g.StallWares(id); Assert.GreaterOrEqual(wares.Count, GiangHo.STALL_ITEMS);
+            int i = wares.FindIndex(w => w.It != null);
+            Assert.IsNotNull(g.StallBuyWhy(id, i), "đứng xa thì không mua được");
+            g.Player.X = a.X + 0.8; g.Player.Y = a.Y;
+            Assert.IsNull(g.StallBuyWhy(id, i), g.StallBuyWhy(id, i) ?? "");
+            double money = g.C.Money, price = g.StallPriceNow(id, wares[i]); int bag = g.C.Bag.Count; string name = Items.ItemName(wares[i].It);
+            Assert.IsTrue(g.StallBuy(id, i));
+            Assert.AreEqual(money - price, g.C.Money, 1e-6); Assert.AreEqual(bag + 1, g.C.Bag.Count);
+            Assert.AreEqual(0, g.StallWares(id)[i].Left, "món đã bán không bán lại");
+            Assert.IsNotNull(g.StallBuyWhy(id, i));
+            // Nạp lại save trong ngày: hàng giống hệt, món đã bán vẫn đã bán
+            var c2 = SaveFile.Parse(SaveFile.Serialize(g.C), AT21); var g2 = new Game(c2, 3) { GhOn = true }; g2.Enter(World.HOME); Run(g2, 1);
+            var w2 = g2.StallWares(id);
+            Assert.AreEqual(0, w2[i].Left); Assert.AreEqual(name, Items.ItemName(w2[i].It), "hàng sinh cố định theo bot và ngày");
+            // Bán tinh thiết hay món hàng cho đơn thu mua
+            var buys = g.StallBuys(id); int bi = buys.FindIndex(b => b.Goods == "iron");
+            if (bi >= 0)
+            {
+                double iron = g.C.Iron, m0 = g.C.Money;
+                Assert.Greater(g.StallSell(id, bi, 100), 0); Assert.Less(g.C.Iron, iron); Assert.Greater(g.C.Money, m0);
+            }
+        }
+
+        [Test]
+        public void MonCucPhamMoiNgayCoTran()
+        {
+            for (double day = 20000; day < 20010; day++)
+            {
+                int rare = 0; foreach (var d in GiangHo.ALL) if (Game.RareToday(d, day)) rare++;
+                Assert.AreEqual(GiangHo.RARE_PER_DAY, rare, "mỗi ngày đúng RARE_PER_DAY bot được bày món Cực phẩm");
+            }
+        }
+
+        [Test]
+        public void MacCaQuaChat()
+        {
+            var g = NewGame(AT21); g.Enter(World.HOME);
+            var id = WaitStall(g); Assert.IsNotNull(id);
+            var bot = g.Gh.Find(x => x.Def.Id == id); bool replied = false, cut = false;
+            for (int k = 0; k < 6 && !cut; k++)
+            {
+                g.Chat("@" + bot.Def.Name + " bớt đi");
+                var logs = Run(g, 15);
+                if (logs.Exists(l => l.Tone == "mat" && l.Text.StartsWith(bot.Def.Name + ": "))) replied = true;
+                if (g.StallDiscount(id) > 0) cut = true;
+                Run(g, GiangHo.DISC_S + 1);
+                if (!g.StallOpen(id)) break;
+            }
+            Assert.IsTrue(replied, "bot đáp khi mặc cả");
+        }
+
+        static Item Gear(Game g, int seed, double lvl)
+        {
+            var it = Items.MakeItem(new Rng(seed), g.C.NextId++, "vodang", lvl, 2); g.C.Bag.Add(it); return it;
+        }
+
+        [Test]
+        public void SapNguoiChoiCoBotMua()
+        {
+            var g = NewGame(AT21); g.Enter(World.HOME); Run(g, 6);
+            Assert.IsNull(g.MyStallWhy(), g.MyStallWhy() ?? "");
+            Assert.IsTrue(g.MyStallOpen("Đồ rẻ đây"));
+            var cheap = new List<Item>(); for (int i = 0; i < 4; i++) cheap.Add(Gear(g, 10 + i, 40));
+            var dear = Gear(g, 99, 40);
+            foreach (var it in cheap) Assert.IsTrue(g.MyStallAdd(it, Game.MarketPrice(it)));
+            Assert.IsTrue(g.MyStallAdd(dear, Game.MarketPrice(dear) * 3));
+            double m0 = g.C.Money; Run(g, 1800);
+            Assert.Greater(g.MyStallSold, 0, "giá bằng giá thị trường thì có bot mua");
+            Assert.Greater(g.C.Money, m0);
+            Assert.IsTrue(g.C.Bag.Contains(dear), "giá gấp ba thì không ai mua");
+            foreach (var it in cheap) if (!g.C.Bag.Contains(it)) Assert.IsFalse(g.MyWares.Exists(w => w.ItemId == it.Id));
+            // Đi khỏi chỗ bày thì sạp tự dọn
+            g.Player.X += 3; Run(g, 6);
+            Assert.IsFalse(g.MyStallOn, "đi khỏi chỗ thì dọn sạp");
+        }
+
+        [Test]
+        public void BotHoiMuaVaMacCa()
+        {
+            var g = NewGame(AT21); g.Enter(World.HOME);
+            for (int i = 0; i < 6; i++) Gear(g, 50 + i, 40);
+            bool sold = false, quit = false;
+            for (int round = 0; round < 12 && !(sold && quit); round++)
+            {
+                for (int t = 0; t < 20 * 900 && g.Offer == null; t++) { g.Tick(0.05); g.Events.Clear(); }
+                if (g.Offer == null) break;
+                Assert.IsNotNull(g.OfferItem()); Assert.IsNotNull(g.OfferBotName());
+                if (!quit) { Assert.AreEqual("quit", g.TradeHaggle(g.Offer.Price * 2), "đòi gấp đôi thì bot bỏ"); quit = true; Assert.IsNull(g.Offer); continue; }
+                double m0 = g.C.Money, price = g.Offer.Price; var it = g.OfferItem();
+                Assert.IsTrue(g.TradeAccept()); Assert.AreEqual(m0 + price, g.C.Money, 1e-6); Assert.IsFalse(g.C.Bag.Contains(it));
+                sold = true;
+            }
+            Assert.IsTrue(quit && sold, "phải có bot hỏi mua (trong vài giờ ở thành lúc đông người)");
+        }
+
+        /// <summary>Đưa một bot chế độ mode lên map người chơi, online, luyện công; chạy tới khi nó hiện thân rồi đặt người chơi đứng cạnh</summary>
+        static Actor BringBot(Game g, string mode, out Game.GhLive bot, double maxLvl = 999)
+        {
+            if (g.Gh.Count == 0) { g.Tick(0.05); g.Events.Clear(); }
+            bot = g.Gh.Find(x => Game.BotPkMode(x.Def) == mode && x.S.Lvl >= 15 && x.S.Lvl <= maxLvl);
+            Assert.IsNotNull(bot, "dàn bot phải có người chế độ " + mode);
+            for (int i = 0; i < 20 * 30; i++)
+            {
+                bot.On = true; bot.S.Quit = 0; bot.Act = "luyen"; bot.Stall = false; bot.S.Map = g.Map.Def.Id; bot.ActT = 9999;
+                g.Tick(0.05); g.Events.Clear();
+                var b = bot; var a = g.Pcs.Find(x => g.PcBotId(x) == b.Def.Id);
+                if (a != null) { g.Player.X = a.X + 1.5; g.Player.Y = a.Y; g.Player.Path = new List<Pt>(); return a; }
+            }
+            Assert.Fail("bot không hiện thân"); return null;
+        }
+
+        [Test]
+        public void BotDoSatDanhNguoiChoi()
+        {
+            var g = NewGame(AT21); g.C.Lvl = 40; g.Refresh(); g.Enter(FieldFor(40) ?? FieldFor(30)); g.GhViewCap = 30;
+            var a = BringBot(g, "dosat", out var bot);
+            Assert.IsTrue(g.PkField);
+            double hp0 = g.Player.Hp; bool hostile = false;
+            for (int i = 0; i < 20 * 60 && !g.Dead; i++)
+            {
+                g.Tick(0.05); g.Events.Clear(); if (g.PcHostile(a)) hostile = true;
+                if (Math.Abs(g.Player.X - a.X) + Math.Abs(g.Player.Y - a.Y) > 6) { g.Player.X = a.X + 1.5; g.Player.Y = a.Y; }
+            }
+            Assert.IsTrue(hostile, "bot Đồ sát thấy người chơi ở map ngoài thì đánh");
+            Assert.IsTrue(g.Dead || g.Player.Hp < hp0, "đòn của bot trúng người chơi");
+            Assert.IsFalse(g.Mobs.Contains(a), "đang Luyện công thì không đánh lại được (bot không vào danh sách quái)");
+            Assert.IsNotNull(g.PkAttack(a.Id), "Luyện công không đánh được người");
+            g.SetPkMode("chien");
+            if (!g.Dead && a.Hp > 0) { g.Tick(0.05); Assert.IsTrue(g.Mobs.Contains(a), "Chiến đấu thì đánh lại được kẻ đang đánh mình"); }
+            // Người chơi bị bot giết thì bot vào danh sách cừu nhân
+            for (int i = 0; i < 20 * 300 && !g.Dead; i++) { g.Tick(0.05); g.Events.Clear(); if (Math.Abs(g.Player.X - a.X) + Math.Abs(g.Player.Y - a.Y) > 6 && a.Hp > 0) { g.Player.X = a.X + 1.5; g.Player.Y = a.Y; } }
+            if (g.Dead) Assert.Contains(bot.Def.Id, g.PkFoes, "kẻ giết vào danh sách cừu nhân");
+        }
+
+        [Test]
+        public void TrongThanhKhongPk()
+        {
+            var g = NewGame(AT21); g.Enter(World.HOME); g.GhViewCap = 30;
+            var a = BringBot(g, "dosat", out _);
+            Assert.IsFalse(g.PkField);
+            double hp0 = g.Player.Hp;
+            for (int i = 0; i < 20 * 30; i++) { g.Tick(0.05); g.Events.Clear(); }
+            Assert.IsFalse(g.PcHostile(a)); Assert.AreEqual(hp0, g.Player.Hp, 1e-6, "trong thành không ai đánh ai");
+        }
+
+        [Test]
+        public void DoSatGietNguoiVoToiCongDiemPk()
+        {
+            var g = NewGame(AT21); g.TestBoost("vodang", "daogia"); g.Enter(FieldFor(40) ?? FieldFor(30)); g.GhViewCap = 30;
+            var a = BringBot(g, "luyen", out var bot, 35);
+            g.SetPkMode("dosat");
+            // Test luật điểm PK, không đo cân bằng: bot còn ít máu (bình hồi theo phần trăm máu tối đa nên cũng ít) để hạ nhanh
+            a.St.HpMax = 60; a.Hp = 60;
+            Assert.IsNull(g.PkAttack(a.Id), "Đồ sát đánh được mọi người");
+            Assert.IsTrue(g.Mobs.Contains(a));
+            for (int i = 0; i < 20 * 900 && a.Hp > 0; i++)
+            {
+                bot.On = true; bot.S.Quit = 0; bot.ActT = 9999;
+                g.Tick(0.05); g.Events.Clear();
+                // Đánh như người chơi thật: chiêu đánh đã hồi thì dùng, không thì đòn thường
+                if (g.Player.State != "cast" && a.Hp > 0 && g.Mobs.Contains(a))
+                {
+                    var sk = g.MySkills.Find(x => Tr(x.Cd) && (x.Kind == "strike" || x.Kind == "blast" || x.Kind == "bolt") && g.C.Skills[x.Id] > 0 && !(g.Cds[x.Id] > 0));
+                    g.Attack(a.Id, sk?.Id);
+                }
+                if (g.Player.Hp < g.Player.St.HpMax * 0.5) g.UsePot("hp");
+                if (Math.Abs(g.Player.X - a.X) + Math.Abs(g.Player.Y - a.Y) > 6) { g.Player.X = a.X + 1.5; g.Player.Y = a.Y; }
+            }
+            Assert.LessOrEqual(a.Hp, 0, $"người chơi cấp 60 hạ được bot (chết {g.C.Stat.Deaths}, bot {bot.Def.Name} cấp {a.Lvl}, trong Pcs {g.Pcs.Contains(a)}, bot đánh {g.PcHostile(a)}, map {g.Map.Def.Id})");
+            Assert.AreEqual(1, g.PkPts, 1e-3, "giết người vô tội khi Đồ sát: điểm PK +1");
+            Assert.IsTrue(g.PkRed);
+            Assert.Less(bot.S.Fr, 0, "bot nhớ thù");
+            var c2 = SaveFile.Parse(SaveFile.Serialize(g.C), AT21);
+            Assert.AreEqual("dosat", c2.Pk.Mode); Assert.Greater(c2.Pk.Pts, 0.9);
+        }
+
+        [Test]
+        public void KieuGoVaGia()
+        {
+            var r = new Rng(5); Func<double> f = r.Next;
+            Assert.AreEqual("anh em oi khong", GiangHoTalk.Style("Anh em ơi không", 1, () => 0.99));
+            Assert.AreEqual("Đi thôi", GiangHoTalk.Style("đi thôi", 0, f));
+            StringAssert.DoesNotContain("không", GiangHoTalk.Style("tôi không biết", 2, () => 0.1));
+            Assert.AreEqual("3 vàng", GiangHoTalk.Price(3 * Economy.DONG_PER_VANG, 0));
+            Assert.AreEqual("80b", GiangHoTalk.Price(80 * Economy.DONG_PER_BAC, 1));
+            Assert.IsFalse(GiangHoTalk.Clean("đồ bắc kỳ"));
+            Assert.IsTrue(GiangHoTalk.Clean("lag vl"));
+            Assert.IsTrue(GiangHoTalk.Clean("con quái lớn quá"));
+        }
+    }
+}
