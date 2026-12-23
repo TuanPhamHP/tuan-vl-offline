@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Tranh giao diện JX2 cho Rương chứa đồ và Hành trang (chủ dự án 23/12/2026: "Rương đồ và ô đồ làm đúng thiết kế source offline, bao gồm
+Tranh giao diện JX2 cho Rương chứa đồ, Hành trang và khung chat (chủ dự án 23/12/2026: "Rương đồ và ô đồ làm đúng thiết kế source offline, bao gồm
 hình ảnh cũng như số lượng"). Giải các tệp .spr mà ini giao diện gốc trỏ tới (ui/d869935d rương, update_c/4b7593bb hành trang,
 update_c/0fd2045a mở rộng hành trang) ra PNG trong Assets/Game/Art/Ui/Resources/Ui/Jx2/ (gitignore như mọi tài nguyên JX2), kèm .meta
 sprite một ảnh, không mipmap. Nút có ba khung: <tên>.png thường, <tên>_1.png nhấn, <tên>_2.png rê chuột. Tọa độ đặt tranh lấy từ ini,
@@ -45,6 +45,15 @@ ART = {
     'btn_status': (r'\UImage\第三版\t通用\23x26按钮\k槐梧男_a.spr', 'df00aebd'),
     'btn_stall': (r'\UImage\第三版\t通用\23x26按钮\b摆摊图标_a.spr', 'a88f6489'),
     'btn_item_lock': (r'\UImage\第三版\w物品锁定\装备锁定按钮.spr', '407a9a18'),
+    # Khung chat (cửa sổ tin nhắn ui/181bce67, thanh nhập update_c/0c294e41, bảng biểu cảm ui/fb65a16c; chủ dự án 23/12/2026)
+    'chat_tab': (r'\UImage\第三版\z主界面\a按钮\p频道分页_a.spr', 'bd14e7de'),
+    'chat_up': (r'\UImage\第三版\t通用\a按钮\x向上_a.spr', '51485c80'),
+    'chat_down': (r'\UImage\第三版\t通用\a按钮\x向下_a.spr', '08bcdada'),
+    'chat_bottom': (r'\UImage\第三版\t通用\a按钮\x向下打开_a.spr', 'cde84feb'),
+    'chat_size': (r'\UImage\第三版\t通用\a按钮\s上下滑动钮_a.spr', '8fe462cb'),
+    'chat_emo': (r'\UImage\第三版\z主界面\a按钮\b表情图标_a.spr', '38578ed7'),
+    'chat_bar': (r'\UImage\第三版\z主界面\t图素\l聊天输入框.spr', '7dcfb691'),
+    'emo_frame': (r'\UImage\第三版\JOJO1\主界面聊天表情框\图标底图.spr', 'f31bf3cc'),
 }
 
 
@@ -62,6 +71,14 @@ def main():
             if not os.path.exists(dst + '.meta'):
                 open(dst + '.meta', 'w', encoding='utf-8').write(meta.replace('guid: GUID', 'guid: ' + uuid.uuid4().hex))
             n += 1
+    # Ô gõ chat: góc trên trái của thanh nhập JX2 (367 × 24; ô vuông kênh bên trái, mặt cười, bong bóng, phím Enter bên phải),
+    # phần còn lại của tranh là thanh ô kỹ năng, game không dùng
+    from PIL import Image
+    src = os.path.join(OUT, 'chat_bar.png'); dst = os.path.join(OUT, 'chat_input.png')
+    Image.open(src).crop((1, 1, 368, 25)).save(dst, optimize=True)
+    if not os.path.exists(dst + '.meta'):
+        open(dst + '.meta', 'w', encoding='utf-8').write(meta.replace('guid: GUID', 'guid: ' + uuid.uuid4().hex))
+    n += 1
     print('đã ghi %d tranh vào %s' % (n, OUT))
 
 

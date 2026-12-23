@@ -29,6 +29,17 @@ namespace LacKiem.Runtime
         public static bool Low { get; private set; }
         /// <summary>Đang ở chế độ cảm ứng (lớp .touch của HUD); App bật thêm khi thấy lần chạm đầu tiên</summary>
         public static bool Touch { get; set; }
+        /// <summary>
+        /// Cỡ giao diện (Cài đặt → Hiển thị; chủ dự án 23/12/2026: chữ, icon trên máy tính quá to): HUD và các bảng dựng theo khung chuẩn
+        /// 1600 × 900 chia cho hệ số này (UiRef), nên 0,8 là mọi thứ nhỏ đi 20%. Lưu theo máy; máy tính mặc định 0,8, cảm ứng 1
+        /// </summary>
+        public static float UiScale
+        {
+            get => Mathf.Clamp(PlayerPrefs.GetFloat("lk_ui_scale", Touch ? 1f : 0.8f), 0.5f, 1.5f);
+            set { PlayerPrefs.SetFloat("lk_ui_scale", value); PlayerPrefs.Save(); }
+        }
+        /// <summary>referenceResolution của PanelSettings theo UiScale</summary>
+        public static Vector2Int UiRef { get { float k = UiScale; return new Vector2Int(Mathf.RoundToInt(1600 / k), Mathf.RoundToInt(900 / k)); } }
         /// <summary>false thì vật liệu LacKiemToon tắt lượt viền (Toon gọi lúc tạo vật liệu); mặc định tắt</summary>
         public static bool Outline { get; private set; }
         /// <summary>Trần số model NPC, quái 3D cùng lúc (Crowd3D)</summary>

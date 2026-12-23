@@ -53,7 +53,7 @@ namespace LacKiem.Runtime
             ps.name = "lk-panel";
             ps.themeStyleSheet = ScriptableObject.CreateInstance<ThemeStyleSheet>();
             ps.scaleMode = PanelScaleMode.ScaleWithScreenSize;
-            ps.referenceResolution = new Vector2Int(1600, 900);
+            ps.referenceResolution = Quality.UiRef;
             ps.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
             ps.match = 0.5f;
             // Biểu cảm chat JX2 trong chữ (giang hồ 100 bot): sprite mặc định của PanelSettings
@@ -68,6 +68,9 @@ namespace LacKiem.Runtime
             overlay = Layer("overlay"); hud = Layer("hud");
             BuildHud();
         }
+
+        /// <summary>Áp lại Cỡ giao diện (Quality.UiScale) cho HUD và các bảng ngay khi đổi trong Cài đặt</summary>
+        public void ApplyUiScale() { if (doc != null && doc.panelSettings != null) doc.panelSettings.referenceResolution = Quality.UiRef; }
 
         void LoadFonts()
         {

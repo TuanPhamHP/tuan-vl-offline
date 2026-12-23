@@ -30,7 +30,7 @@ namespace LacKiem.Runtime.UI
             ps.name = "lk-dongbo";
             ps.themeStyleSheet = ScriptableObject.CreateInstance<ThemeStyleSheet>();
             ps.scaleMode = PanelScaleMode.ScaleWithScreenSize;
-            ps.referenceResolution = new Vector2Int(1600, 900);
+            ps.referenceResolution = Quality.UiRef;
             ps.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
             ps.match = 0.5f;
             ps.sortingOrder = 60;

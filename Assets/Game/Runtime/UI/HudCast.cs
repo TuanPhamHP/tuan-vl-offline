@@ -54,11 +54,24 @@ namespace LacKiem.Runtime
             var id = g.Chanting; var s = id != null ? Skills.SKILL[id] : null; var p = g.Player;
             if (s == null || !s.Impact.HasValue || p.CastDur <= 0)
             {
-                if (castKey != null) { castKey = null; castPct = -1; castBox.style.display = DisplayStyle.None; }
+                // Vũ đạo đang múa (SkillDef.Dance, tự dừng khi hết thời gian JX2; chủ dự án 23/12/2026 muốn biết còn bao lâu): thanh tím
+                // rút dần theo thời gian còn lại của vùng múa, ghi số giây
+                Zone dz = null;
+                foreach (var z in g.Zones) if (z.Friendly && z.Skill != null && z.Skill.Dance && z.Owner == p.Id && z.Dur > 0) { dz = z; break; }
+                if (dz != null)
+                {
+                    string key = "dance:" + dz.Skill.Id;
+                    if (castKey != key) { castKey = key; castPct = -1; castBox.style.display = DisplayStyle.Flex; castFill.style.backgroundColor = T("#b06cff"); }
+                    float left = Mathf.Max(0, (float)(dz.Dur - dz.T));
+                    castFill.style.width = Length.Percent(Mathf.Clamp01(left / (float)dz.Dur) * 100);
+                    int sec = Mathf.CeilToInt(left);
+                    if (sec != castPct) { castPct = sec; castTxt.text = $"{dz.Skill.Name} (còn {sec} giây)"; }
+                }
+                else if (castKey != null) { castKey = null; castPct = -1; castBox.style.display = DisplayStyle.None; }
             }
             else
             {
-                if (castKey != id) { castKey = id; castPct = -1; castBox.style.display = DisplayStyle.Flex; }
+                if (castKey != id) { castKey = id; castPct = -1; castBox.style.display = DisplayStyle.Flex; castFill.style.backgroundColor = T("#35c94a"); }
                 float k = Mathf.Clamp01((float)((p.StateT + al * App.DT) / (p.CastDur * s.Impact.Value)));
                 castFill.style.width = Length.Percent(k * 100);
                 int pct = Mathf.RoundToInt(k * 100);

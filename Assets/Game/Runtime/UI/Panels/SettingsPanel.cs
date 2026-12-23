@@ -129,6 +129,11 @@ namespace LacKiem.Runtime.UI
         void ViewTab(ScrollView s)
         {
             var v = App.View;
+            s.Add(Head("Giao diện"));
+            s.Add(UiB.Choice("Cỡ giao diện", "Cỡ chữ, nút, icon của HUD và các bảng; lưu riêng máy này. Máy tính mặc định 80%, điện thoại 100%",
+                new (float, string)[] { (0.7f, "70%"), (0.8f, "80%"), (0.9f, "90%"), (1f, "100%"), (1.15f, "115%") },
+                () => Quality.UiScale, k => { Quality.UiScale = k; App.Hud.ApplyUiScale(); }));
+
             s.Add(Head("Khung cảnh"));
             s.Add(UiB.Stepper("Tỉ lệ khung cảnh", "Lăn chuột trên bản đồ cũng đổi nấc", () =>
             {
