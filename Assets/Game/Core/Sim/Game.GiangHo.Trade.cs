@@ -93,6 +93,7 @@ namespace LacKiem.Sim
                 if (by == null) continue;
                 C.Bag.Remove(it); MyWares.RemoveAt(i); C.Money += w.Price; by.S.Money -= w.Price; MyStallSold++; MyStallEarned += w.Price;
                 Log($"{by.Def.Name} đã mua {Items.ItemName(it)}{(it.Plus > 0 ? " +" + Js.Num(it.Plus) : "")} ở sạp của bạn.", "good"); Rev++;
+                GhFr(by, GiangHo.FR_STALL); GhMet(by, "mua ở sạp của bạn");
                 if (GhChatK > 0 && GhNext() < 0.6) GhSay(by, PcOfBot(by) != null ? "ln" : "mat", "mua_sap", 0.8, null, true);
             }
         }
@@ -149,6 +150,7 @@ namespace LacKiem.Sim
             var g = GhById(Offer.Bot); var it = OfferItem(); double price = Offer.Price;
             C.Bag.Remove(it); MyWares.RemoveAll(w => w.ItemId == it.Id); C.Money += price; g.S.Money -= price; Offer = null; offerCd = GiangHo.OFFER_CD;
             Log($"Đã bán {Items.ItemName(it)}{(it.Plus > 0 ? " +" + Js.Num(it.Plus) : "")} cho {g.Def.Name}.", "good"); Rev++;
+            GhFr(g, GiangHo.FR_TRADE); GhMet(g, "giao dịch");
             if (GhChatK > 0) GhSay(g, "mat", "cam_on_ban", 0.6, null, true);
             return true;
         }

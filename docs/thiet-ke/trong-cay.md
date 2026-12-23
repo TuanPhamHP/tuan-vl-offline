@@ -71,7 +71,9 @@ Chủ dự án duyệt ngày 20/12/2026. Đã code: hằng số `ROB_*` ở `Cor
 - Cây chín lúc tắt game hoặc lúc người chơi ở map khác thì không bị hôi trái; trái rơi lúc thu hoạch như cũ.
 - Kẻ hôi trái không đánh, không bị đánh và không chắn đường. Chúng không được lưu: đổi map hoặc tắt game là mất.
 
-**Chưa chốt (chờ agent thiết kế):** tên hiển thị, câu thoại và hình riêng của kẻ hôi trái. Hiện là thân NPC chung nhuộm xám nâu, không có tên trên đầu; ba dòng nhật ký ("Có kẻ tới hôi trái!…", "Kẻ hôi trái hoảng hốt đánh rơi trái.", "Một kẻ hôi trái đã ôm mất một trái.") là chữ tạm của agent code.
+Từ giang hồ vòng 8 (23/12/2026, `giang-ho.md` mục 10): khi có người chơi ảo đang online, kẻ hôi trái là bot giang hồ thật (tên, hình, câu thoại của bot), cùng luật trên; bot cũng trồng cây trong thành và người chơi hôi được trái cây của bot, tối đa 15 trái mỗi ngày.
+
+**Chưa chốt (chờ agent thiết kế):** tên hiển thị, câu thoại và hình riêng của kẻ hôi trái vô danh (chỉ còn khi không có bot online). Hiện là thân NPC chung nhuộm xám nâu, không có tên trên đầu; ba dòng nhật ký ("Có kẻ tới hôi trái!…", "Kẻ hôi trái hoảng hốt đánh rơi trái.", "Một kẻ hôi trái đã ôm mất một trái.") là chữ tạm của agent code.
 
 ## 6. Để lại đợt sau
 

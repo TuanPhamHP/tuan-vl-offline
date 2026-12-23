@@ -1,6 +1,6 @@
 # Giang hồ 100 người chơi ảo
 
-Chủ dự án duyệt ngày 23/12/2026 ở trang "Duyệt Giang hồ 100 bot" (https://claude.ai/artifact/Wwonw2sHw24L51okeYPY6r, lựa chọn lưu trong collection `reviews`). Mục tiêu là khoảng 100 bot cư xử như người chơi thật: PK, đi phó bản, luyện ở bãi, chém gió và cay cú kèm biểu cảm, rao bán, giao dịch, trồng cây, săn đồ. Tài liệu này ghi các quyết định đã chốt; chỗ trong code ở mục 6.
+Chủ dự án duyệt ngày 23/12/2026 ở trang "Duyệt Giang hồ 100 bot" (https://claude.ai/artifact/Wwonw2sHw24L51okeYPY6r, lựa chọn lưu trong collection `reviews`). Mục tiêu là khoảng 100 bot cư xử như người chơi thật: PK, đi phó bản, luyện ở bãi, chém gió và cay cú kèm biểu cảm, rao bán, giao dịch, trồng cây, săn đồ. Tài liệu này ghi các quyết định đã chốt; chỗ trong code ở mục 13.
 
 ## 1. Đã chốt
 
@@ -37,7 +37,7 @@ Mỗi vòng ra bản chạy được, chủ dự án bấm Play thử rồi góp
 | 5 | Sạp người chơi, mặc cả, cửa sổ giao dịch | Xong lõi và test (23/12/2026) |
 | 6 | PK: chế độ, điểm PK, tên đỏ, cừu nhân, bot hiếu chiến, báo thù | Xong lõi và test (23/12/2026); cân bằng PvP chờ chủ dự án thử |
 | 7 | Đội bot đi Tàng Kiếm, tuyển người chơi; boss map; lập đội chỉ lấy bot đang online | Xong lõi và test (23/12/2026) |
-| 8 | Trồng cây, hôi trái, hảo hữu, xếp hạng | |
+| 8 | Trồng cây, hôi trái, hảo hữu, xếp hạng | Xong lõi và test (23/12/2026); tên các bảng, câu thoại mới chờ chủ dự án duyệt cùng kho câu |
 | 9 | Chat bằng AI qua Worker (sau đồng bộ save vòng 2); hồ sơ bot và xếp hạng lên D1 | |
 
 ## 3. Tầng thế giới (vòng 1)
@@ -46,7 +46,7 @@ Mỗi vòng ra bản chạy được, chủ dự án bấm Play thử rồi góp
 - Bỏ game: mỗi ngày mỗi bot 1,5% khả năng nghỉ 2 tới 7 ngày; quay lại thì chào kiểu "lâu lắm mới vào".
 - Lên cấp: mỗi giờ online tăng `LvlPerHour(cấp) × Rate × (0,6 + 0,8 × chăm cày)` (1,6 dưới cấp 20 xuống 0,03 từ cấp 100). Tiền: cấp × 1.000 đồng mỗi giờ online, nhân theo máu buôn bán.
 - Việc: luyện công ở map hợp cấp, dạo thành, đi phó bản (từ cấp 30); treo máy thì luôn luyện công. Đổi việc trung bình 25 phút một lần.
-- Chat: kênh Thế giới tự nói `min(5, số online / 14)` tin mỗi phút, cộng lời đáp (55% tin có tình huống đáp) thì cao điểm khoảng 7 tin; Rao bán bằng 35% số đó; thông báo hệ thống khoảng 0,12 tin mỗi phút. Lời đáp chờ 2,5 tới 10 giây cộng thời gian gõ theo tốc độ gõ của bot. Gõ sai 5% (đảo hai chữ), tin sau sửa bằng dấu sao.
+- Chat: kênh Thế giới tự nói `min(3,5, số online / 20)` tin mỗi phút, cộng lời đáp (55% tin có tình huống đáp), chuỗi cãi nhau, tin than chết, tin đội bot thì cao điểm khoảng 7 tin (đo lại ngày 23/12/2026: trần 5 tin tự nói cũ ra khoảng 10 tin mỗi phút nên hạ xuống 3,5); Rao bán bằng 35% số đó; thông báo hệ thống khoảng 0,12 tin mỗi phút. Lời đáp chờ 2,5 tới 10 giây cộng thời gian gõ theo tốc độ gõ của bot. Gõ sai 5% (đảo hai chữ), tin sau sửa bằng dấu sao.
 - Giá rao tạm: giá thương nhân thu mua nhân 150, nhân theo máu buôn bán; vòng 4 làm giá thị trường thật.
 
 ## 4. Hiện thân (vòng 2)
@@ -102,16 +102,29 @@ Mỗi vòng ra bản chạy được, chủ dự án bấm Play thử rồi góp
 - Lập đội bằng chat (pt, mời) khi giang hồ bật chỉ lấy bot đang online, không ở đội bot, không ngồi sạp (`PartyPool`); 60 bot mới cũng vào đội được (BotDef tạo một lần theo hồ sơ giang hồ). Giang hồ tắt thì như cũ.
 - Boss map: boss ra ở map người chơi đang đứng thì một bot hiện thân báo trên kênh Thế giới; bot hiện thân cấp từ cấp boss − 8, cách boss không quá 45 ô thì kéo tới đánh, hạ được thì người chơi không được gì (luật quái do bot hạ).
 
-## 10. Biểu cảm JX2: nguồn trong client
+## 10. Hảo hữu, xếp hạng, cây của bot (vòng 8)
+
+- Thân thiện (`GhBot.Fr`, −100 tới 100) tăng theo việc tốt: giao dịch xong +4, mua bán ở sạp +1, bot vào đội của người chơi +3, nhắn riêng được đáp +1 (tối đa 5 lần mỗi người mỗi ngày), kết bạn xong +5. Giảm khi PK (giết bot −40), hôi trái cây bot đang đứng gần (−3 mỗi trái), đuổi bot đang hôi trái (−1).
+- Kết bạn (nút Kết bạn ở bảng Giang hồ và tab Gần đây): chỉ mời được người đang online, tối đa 50 hảo hữu. Bot trả lời trên kênh Mật sau 2 tới 8 giây: thân thiện từ 25 thì nhận, từ −10 trở xuống thì từ chối (đang thù thì mắng), ở giữa theo xác suất, bot hài hước dễ nhận, bot cay cú khó hơn. Bị từ chối thì 10 phút sau mới mời lại người đó được.
+- Hảo hữu vào game thì báo trên kênh Mật, có lúc nhắn chào; cứ 8 tới 20 phút có một hảo hữu đang online nhắn hỏi thăm. Nhắn riêng cho hảo hữu thì bot luôn đáp.
+- Bảng Hảo hữu (id "friends", nút nhanh "Hảo hữu" dưới ô chat): tab Hảo hữu (online trước, nút Mật gõ sẵn "@tên " vào ô chat, Mời đội, Xóa), Cừu nhân (người đã giết người chơi, nút Xóa thù), Gần đây (30 người vừa có chuyện: giao dịch, mua bán, tổ đội, nhắn riêng, PK, hôi trái, kèm bao lâu trước; nút Kết bạn).
+- Bảng Xếp hạng (id "rank"): người chơi đứng chung bảng với 100 bot theo cấp, lực chiến (bot dựng nhân vật như lúc hiện thân rồi tính như người chơi), tài phú (tiền), điểm PK; hiện 20 người đầu, người chơi ngoài top thì thêm hàng của mình ở cuối. Bot Đồ sát có sẵn 6 + 30 × hiếu chiến × (0,5..1,5) điểm PK, bot Chiến đấu 0 tới 4, cộng một điểm mỗi lần giết người chơi đang Luyện công.
+- Cây của bot: bot hiện thân dạo thành (không ngồi sạp) có 8% mỗi lần chọn chỗ đi tiếp thì trồng một cây ở chỗ đang đứng (cấp 30 đã vào phái thì nửa số lần là Bồ Đề Rụng Vàng). Mỗi thành tối đa 3 cây của bot, mỗi bot một cây; cây có tên cây, tên chủ, đồng hồ như cây người chơi, chỉ có trong phiên, rời map là mất. Chín thì Bồ Đề Rụng Vàng rụng 5 trái; 6 giây sau chủ cây (nếu đang hiện thân) ra nhặt trái rồi thu cây, chủ cây không ở đó thì 40 giây sau cây coi như đã thu.
+- Hôi trái: người chơi đi qua trái của cây bot là nhặt (cùng thưởng như trái của cây mình), tối đa 15 trái mỗi ngày (giữ nhịp linh thạch khóa); chủ cây đứng gần thì cay cú trên kênh Lân cận, chủ cây là hảo hữu thì chỉ nói vui. Auto không nhặt trái của cây bot.
+- Kẻ hôi trái cây của người chơi (luật ở `trong-cay.md` mục 5): giang hồ bật thì là bot đang online (bot đang hiện thân ở thành trong 30 ô quanh cây trước, rồi bot online rảnh tới thành), có tên trên đầu, báo tên trong nhật ký, nói trên kênh Lân cận lúc tới, lúc bị đuổi, lúc ôm được trái. Hôi xong thì ở lại thành như người đi dạo. Không ai rảnh thì vẫn là kẻ vô danh như cũ.
+- Lưu: trường tùy chọn `pal`, `met`, `metWhy`, `pk` trong hồ sơ bot (vẫn bản 23, `FixGh` bỏ riêng trường dị dạng); số trái đã hôi trong ngày ở `c.Mats` (`gh_hoi_ngay`, `gh_hoi_trai`).
+
+## 11. Biểu cảm JX2: nguồn trong client
 
 Đã dò và giải ngày 23/12/2026 (script nháp, chưa đưa vào `Tools/Jx2Gen`): cấu hình là tệp băm `02a39b43` (bản `shiina`, 159 mục `[FaceK]` với `Tip` tên TCVN3, `Text` mã gõ như `:)` `:D` `(dz)` `(bye)`, `Spr` đường dẫn tranh), tranh ở `\UImage\表情符等\*.spr`, phần lớn 20 × 20, 22 biểu cảm động (nhịp khung trong đầu tệp `.spr`, đơn vị đoán là ms). Mục 1–74 và 143, 158, 159 là biểu cảm; 75–142 là chữ số, chữ "Né", "Kháng", "Kinh nghiệm" cho tin hệ thống. Client chèn tranh bằng `<pic=K−1>`. Thiếu tranh mục 144–157 (biểu tượng danh vọng) trong pak. Cửa sổ chọn biểu cảm `ui/fb65a16c` (11 × 2 ô 20 × 20), nút mở `b表情图标_a.spr`. Bộ giải dùng lại `jxpak`, `spr`, `jxmap.tcvn3` ở `~/personal/jx2-assets/tools/map` như `gen_ui.py`.
 
-## 11. Chưa chốt
+## 12. Chưa chốt
 
 - Có làm cửa sổ chọn biểu cảm như JX2 (11 × 2 ô) và cho biểu cảm động không.
 - Số món Cực phẩm bot bán mỗi ngày (đang 3) và giá đồ trên sạp (đang giá thương nhân thu mua × 150) chờ chủ dự án thử rồi chỉnh.
+- Vòng 8: trần 15 trái hôi mỗi ngày, tỉ lệ bot trồng cây (8%), ngưỡng nhận kết bạn (thân thiện 25) chờ chủ dự án thử. Hình riêng của kẻ hôi trái vô danh (khi không có bot online) vẫn chờ agent thiết kế.
 
-## 12. Chỗ trong code
+## 13. Chỗ trong code
 
 | Phần | Tệp |
 | --- | --- |
@@ -129,6 +142,8 @@ Mỗi vòng ra bản chạy được, chủ dự án bấm Play thử rồi góp
 | Sạp người chơi, giao dịch | `Core/Sim/Game.GiangHo.Trade.cs` (`MyStallOpen`, `MyStallAdd`, `MyStallTick`, `Offer`, `GhOfferTick`, `TradeAccept`, `TradeDecline`, `TradeHaggle`, `MarketPrice`); bảng `MyStallPanel`, `TradePanel`; báo lời mời ở `HudChat.ChatFrame` |
 | PK | `Core/Sim/Game.GiangHo.Pk.cs` (`PkMode`, `SetPkMode`, `PkCanHit`, `PkAttack`, `PkSync`, `PcFight`, `PkKilledBy`, `PkKilled`, `PkLossK`); móc trong `Hit` (hệ số PK), `TickMob` (bỏ qua bot), `ApplyDamage` (`PkHurt`, cừu nhân, mất kinh nghiệm); bảng `PkPanel` (id "pk"); tên đỏ ở `Hud.Overlay` |
 | Đội bot, tuyển đội, boss | `Core/Sim/Game.GiangHo.Party.cs` (`GhParties`, `GhPartyStep`, `GhPartyRecruit`, `GhRecruiting`, `GhTryJoin`, `PartyPool`, `BotDefOf`, `GhBossTick`, `PcBoss`); `FormParty`, `Invite` duyệt `PartyPool` |
+| Hảo hữu, Gần đây, xếp hạng | `Core/Sim/Game.GiangHo.Social.cs` (`GhFr`, `GhMet`, `PalAdd`, `PalTick`, `PalOnline`, `GhRecent`, `GhInvite`, `PkFoeRemove`, `GhPower`, `GhPkPts`, `GhRank`); bảng `Runtime/UI/Panels/FriendsPanel.cs` (id "friends"), `RankPanel.cs` (id "rank"); `HudChat.ChatDraft` gõ sẵn "@tên " |
+| Cây của bot, hôi trái | `Core/Sim/Game.GiangHo.Tree.cs` (`GhTrees`, `PcPlant`, `GhTreeTick`, `PcHarvest`, `GhFruitPick`, `GhRobber`, `PcRob`); `Drop.Owner`; móc ở `Pick` (Game.Combat.cs), `TickRobbers` và `RobStep` (Game.Plant.cs), `Bot.Loot`; vẽ ở `PlantView`, nhãn ở `Hud.Overlay` |
 | Bảng Giang hồ, tần suất chat | `Runtime/UI/Panels/GiangHoPanel.cs` (id "online", mở bằng nút nhanh `@online` trong `HudChat.CHIPS`); `App.GhChat` (PlayerPrefs `lk_gh_chat`) đặt `Game.GhChatK`, chỉnh ở `SettingsPanel.ViewTab` |
 | Vẽ bot hiện thân | `WorldView` (vòng `g.Pcs`, nhánh Hero3D chung với đồng đội), tên trên đầu ở `Hud.Overlay` (`NAME_PC`) |
 | Nhật ký | `HudLayout`: tab Tổng hợp, Thế giới (gồm Lân cận), Rao bán, Chiến đấu, Hệ thống; tone `tg`, `ln`, `rb`, `ht` (màu ở `Hud.TONE`) |

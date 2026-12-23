@@ -913,6 +913,16 @@ namespace LacKiem.Runtime
                     PutTag(top + new Vector3(0, 0.58f, 0), g.C.Name, "#cfe3ff", 0, 1, false);
                     PutTag(top + new Vector3(0, 0.30f, 0), st == 3 ? "Đã chín" : $"{sec / 60}:{sec % 60:00}", st == 3 ? Theme.OK : Theme.BON, 0, 1, false);
                 }
+            // Cây của bot giang hồ: cùng ba dòng, tên chủ màu tên người chơi khác
+            foreach (var bt in g.GhTrees)
+            {
+                var tr = bt.P; if (tr.Map != g.Map.Def.Id) continue; int st = g.PlantStage(tr); if (st == 4) continue;
+                var top = Iso.W(tr.X, tr.Y, PlantView.TopOf(st)); if (Mathf.Abs(top.x - cp.x) > half || Mathf.Abs(top.y - cp.y) > halfH + 3) continue;
+                var pd = Plants.Of(tr.Kind); int sec = Mathf.CeilToInt((float)g.PlantLeftSec(tr));
+                PutTag(top + new Vector3(0, 0.86f, 0), ItemLooks.GOODS_LOOKS[pd.Seed].Name, "#ffffff", 0, 1, false);
+                PutTag(top + new Vector3(0, 0.58f, 0), bt.OwnerName, NAME_PC, 0, 1, false);
+                PutTag(top + new Vector3(0, 0.30f, 0), st == 3 ? "Đã chín" : $"{sec / 60}:{sec % 60:00}", st == 3 ? Theme.OK : Theme.BON, 0, 1, false);
+            }
             // Tên món rơi dưới con trỏ hoặc vừa chạm, màu phẩm chất (DropView gom lúc vẽ)
             var dv = app.View.Drops;
             if (dv != null) for (int i = 0; i < dv.TagCount; i++) PutTag(dv.TagPos(i), dv.TagName(i), dv.TagHex(i), 0, 1, false);

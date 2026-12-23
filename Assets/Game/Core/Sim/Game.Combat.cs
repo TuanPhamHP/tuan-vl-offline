@@ -874,6 +874,7 @@ namespace LacKiem.Sim
         void Pick(Drop d)
         {
             var c = C;
+            if (d.Owner != null && !GhFruitPick(d)) return;
             if (d.Item != null)
             {
                 if (d.Item.Q < PickQ) return;

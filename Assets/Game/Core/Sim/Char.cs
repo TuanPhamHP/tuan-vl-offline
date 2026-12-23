@@ -90,6 +90,12 @@ namespace LacKiem.Sim
         /// <summary>Sạp hàng: ngày (theo DayOf) của hàng đang bày; số hiệu món đã bán trong ngày (món hàng bán từng cái nên có thể lặp); số đã thu theo từng đơn thu mua</summary>
         public double StallDay, StallLvl;
         public List<double> Sold, Bought;
+        /// <summary>
+        /// Xã hội (vòng 8, trường tùy chọn, vẫn bản 23): thành hảo hữu lúc (ms, 0 là không); lần cuối có chuyện với người chơi (ms) và chuyện
+        /// gì (cho tab Gần đây); điểm PK kiếm thêm do giết người chơi
+        /// </summary>
+        public double Pal, Met, Pk;
+        public string MetWhy;
     }
 
     /// <summary>

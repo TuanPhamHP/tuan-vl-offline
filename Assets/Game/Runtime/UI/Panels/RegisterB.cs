@@ -26,6 +26,8 @@ namespace LacKiem.Runtime.UI
             h.Add(new MyStallPanel()); h.Add(new TradePanel());
             // PK: chế độ, cừu nhân, người quanh đây (vòng 6)
             h.Add(new PkPanel());
+            // Hảo hữu, cừu nhân, gần đây; xếp hạng (vòng 8)
+            h.Add(new FriendsPanel()); h.Add(new RankPanel());
         }
     }
 

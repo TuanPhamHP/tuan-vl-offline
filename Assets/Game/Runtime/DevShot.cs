@@ -27,6 +27,8 @@ namespace LacKiem.Runtime
         int hudW = 2682, hudH = 1320; float hudDpr = 3; string hudPanel, hudTour, hudGoto; bool hudAim, hudBuffs; int hudZoom = 4;
         /// <summary>-lk-chat "câu" cùng -lk-tour: gõ câu này vào ô chat (Game.Chat) trước khi chụp từng map, để soi chat, biểu cảm, bong bóng của giang hồ</summary>
         string hudChat;
+        /// <summary>-lk-gh8 cùng -lk-tour: dựng sẵn cảnh giang hồ vòng 8 trước khi chụp (Gh8Seed)</summary>
+        bool hudGh8;
         bool hudDrops; string hudKit;
         /// <summary>-lk-party: lập đội bot bằng chat trước khi chụp HUD</summary>
         bool hudParty;
@@ -72,7 +74,7 @@ namespace LacKiem.Runtime
             string fx = Arg(a, "-lk-fx"), hudShot = Arg(a, "-lk-hud");
             if (shot != null || fx != null || hudShot != null)
             {
-                var d = app.gameObject.AddComponent<DevShot>(); d.path = shot; d.auto = auto; d.map = map; d.secs = secs; d.hudOut = hudShot; d.hudPanel = Arg(a, "-lk-panel"); d.hudAim = Array.IndexOf(a, "-lk-aim") >= 0; d.hudBuffs = Array.IndexOf(a, "-lk-buffs") >= 0; d.hudTour = Arg(a, "-lk-tour"); d.hudChat = Arg(a, "-lk-chat"); d.hudGoto = Arg(a, "-lk-goto"); d.hudParty = Array.IndexOf(a, "-lk-party") >= 0; d.hudTk = Array.IndexOf(a, "-lk-tangkiem") >= 0; if (int.TryParse(Arg(a, "-lk-tkstage"), out var tks)) d.hudTkStage = tks; if (int.TryParse(Arg(a, "-lk-zoom"), out var zi)) d.hudZoom = zi;
+                var d = app.gameObject.AddComponent<DevShot>(); d.path = shot; d.auto = auto; d.map = map; d.secs = secs; d.hudOut = hudShot; d.hudPanel = Arg(a, "-lk-panel"); d.hudAim = Array.IndexOf(a, "-lk-aim") >= 0; d.hudBuffs = Array.IndexOf(a, "-lk-buffs") >= 0; d.hudTour = Arg(a, "-lk-tour"); d.hudChat = Arg(a, "-lk-chat"); d.hudGh8 = Array.IndexOf(a, "-lk-gh8") >= 0; d.hudGoto = Arg(a, "-lk-goto"); d.hudParty = Array.IndexOf(a, "-lk-party") >= 0; d.hudTk = Array.IndexOf(a, "-lk-tangkiem") >= 0; if (int.TryParse(Arg(a, "-lk-tkstage"), out var tks)) d.hudTkStage = tks; if (int.TryParse(Arg(a, "-lk-zoom"), out var zi)) d.hudZoom = zi;
                 // -lk-skill <id>: bảng Võ công mở ra chọn sẵn chiêu này (soi chi tiết chiêu, khối tầng)
                 if (Arg(a, "-lk-skill") is string skf) LacKiem.Runtime.UI.SkillsPanel.Focus(skf);
                 var res = Arg(a, "-lk-res")?.Split('x');
@@ -469,21 +471,27 @@ namespace LacKiem.Runtime
                 }
                 // -lk-chat cùng -lk-tour: gõ chat rồi chờ người chơi ảo kịp đáp
                 if (hudChat != null) { g.Chat(hudChat); yield return new WaitForSecondsRealtime(6f); }
-                // -lk-panel cùng -lk-tour: mở bảng trước khi chụp từng map, chụp xong đóng lại
-                if (hudPanel != null) { app.Hud.Panels?.Toggle(hudPanel); yield return new WaitForSecondsRealtime(1.5f); }
-                var w = Read(rw); var u = Read(ru);
-                if (hudPanel != null) app.Hud.Panels?.Toggle(hudPanel);
-                var pw = w.GetPixels32(); var pu = u.GetPixels32();
-                for (int i = 0; i < pw.Length; i++)
+                // -lk-gh8 cùng -lk-tour: dựng sẵn cảnh giang hồ vòng 8 (hảo hữu, người gặp gần đây, cây của bot vừa chín cạnh người chơi)
+                if (hudGh8) { Gh8Seed(g); yield return new WaitForSecondsRealtime(1.5f); }
+                // -lk-panel cùng -lk-tour: mở bảng trước khi chụp từng map, chụp xong đóng lại; nhiều bảng (a,b) thì mỗi bảng một ảnh <tệp>_<map>_<bảng>.png
+                var shots = hudPanel != null ? hudPanel.Split(',') : new string[] { null };
+                foreach (var pn in shots)
                 {
-                    float k = 1 - pu[i].a / 255f;
-                    pw[i] = new Color32((byte)Mathf.Min(255, pu[i].r + pw[i].r * k), (byte)Mathf.Min(255, pu[i].g + pw[i].g * k), (byte)Mathf.Min(255, pu[i].b + pw[i].b * k), 255);
+                    if (pn != null) { app.Hud.Panels?.Toggle(pn); yield return new WaitForSecondsRealtime(1.5f); }
+                    var w = Read(rw); var u = Read(ru);
+                    if (pn != null) app.Hud.Panels?.Toggle(pn);
+                    var pw = w.GetPixels32(); var pu = u.GetPixels32();
+                    for (int i = 0; i < pw.Length; i++)
+                    {
+                        float k = 1 - pu[i].a / 255f;
+                        pw[i] = new Color32((byte)Mathf.Min(255, pu[i].r + pw[i].r * k), (byte)Mathf.Min(255, pu[i].g + pw[i].g * k), (byte)Mathf.Min(255, pu[i].b + pw[i].b * k), 255);
+                    }
+                    w.SetPixels32(pw); w.Apply();
+                    string file = stem + "_" + id + tag + (shots.Length > 1 ? "_" + pn : "") + ".png";
+                    System.IO.File.WriteAllBytes(file, w.EncodeToPNG());
+                    Debug.Log("[LK tour] đã chụp " + file + ", map " + g.Map.Def.Id + ", quái " + g.Mobs.Count);
+                    Destroy(w); Destroy(u);
                 }
-                w.SetPixels32(pw); w.Apply();
-                string file = stem + "_" + id + tag + ".png";
-                System.IO.File.WriteAllBytes(file, w.EncodeToPNG());
-                Debug.Log("[LK tour] đã chụp " + file + ", map " + g.Map.Def.Id + ", quái " + g.Mobs.Count);
-                Destroy(w); Destroy(u);
             }
             cam.targetTexture = null; app.Hud.RenderTo(null);
             Debug.Log("[LK tour] xong");
@@ -492,6 +500,26 @@ namespace LacKiem.Runtime
 #else
             Application.Quit();
 #endif
+        }
+
+        /// <summary>Cảnh soi giang hồ vòng 8: bốn hảo hữu, chín người gặp gần đây, một cây Bồ Đề Rụng Vàng của bot vừa chín cạnh người chơi (chỉ trong thành)</summary>
+        static void Gh8Seed(LacKiem.Sim.Game g)
+        {
+            string[] why = { "giao dịch", "tổ đội", "nhắn riêng", "bị bạn hôi trái", "giết bạn", "mua ở sạp của bạn", "hôi trái của bạn", "trò chuyện", "đánh nhau" };
+            int n = 0;
+            foreach (var x in g.Gh)
+            {
+                if (!x.On) continue;
+                if (n < 4) { x.S.Pal = g.C.Epoch; x.S.Fr = 30 + n * 12; }
+                if (n < 9) { x.S.Met = g.C.Epoch - n * 7 * 60000; x.S.MetWhy = why[n]; }
+                if (++n >= 9) break;
+            }
+            var owner = g.Gh.Find(x => x.On && !LacKiem.Sim.Game.IsPal(x));
+            if (g.Town && owner != null)
+            {
+                var p = g.Player; var at = LacKiem.Sim.PathFind.NearestFree(g.Map, new LacKiem.Core.Pt(p.X + 2.5, p.Y + 1));
+                if (at != null) g.GhTrees.Add(new LacKiem.Sim.GhTree { P = new LacKiem.Sim.PlantT { Kind = "bo_de_vang", Map = g.Map.Def.Id, X = at.X, Y = at.Y, At = g.C.Epoch - 241e3, Roll = -1 }, Owner = owner.Def.Id, OwnerName = owner.Def.Name });
+            }
         }
 
         static Texture2D Read(RenderTexture rt)

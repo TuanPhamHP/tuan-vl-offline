@@ -115,6 +115,10 @@ namespace LacKiem.Data
             ["chot"] = new[] { "(ws)", "(dm)" }, ["tra_gia"] = new[] { ":S", "^^" }, ["thoi_khoi"] = new[] { ":T", "(bye)" }, ["het_han"] = new[] { "(bye)", ":<" },
             ["tk_qua"] = new[] { "(sl)", ":D", "(gz)" }, ["tk_thua"] = new[] { ":L", "(kl)", ":(", "@@" }, ["pt_vao"] = new[] { "(ws)", "(dz)", ":)" }, ["boss_ra"] = new[] { "(dz)", "(gt)", "(qt)" },
             ["pk_gay"] = new[] { "(dz)", ":F", "(qt)", ":E" }, ["pk_bao_thu"] = new[] { ":@", "(dz)", ":F" }, ["pk_thang"] = new[] { ":K", ":T", ":E", "(sl)" }, ["pk_thua"] = new[] { ":@", "(kl)", ":F", ":L" }, ["cam_on_ban"] = new[] { "(ws)", ":)" }, ["bot_ok"] = new[] { ":L", "^^", "(ws)" }, ["bot_khong"] = new[] { ":T", ":S", "(xm)" },
+            ["pal_ok"] = new[] { ":)", "(ws)", "^0^", "(dm)" }, ["pal_khong"] = new[] { ":S", ":-", "(xm)" }, ["pal_ghet"] = new[] { ":@", ":F", "(qt)" },
+            ["pal_chao"] = new[] { ":)", "^0^", "(ws)" }, ["pal_hoi"] = new[] { ":)", "(wh)", ":P", "^^" }, ["cay_trong"] = new[] { ":)", "(ws)", ":P" },
+            ["cay_thu"] = new[] { ":D", "(jz)", "(sl)" }, ["hoi_bi"] = new[] { ":@", ":F", ":T", "(qt)", ":<" }, ["hoi_ban"] = new[] { ":P", ":)", "^^" },
+            ["hoi_den"] = new[] { ":P", ":E", "^^" }, ["hoi_chay"] = new[] { "@@", ":S", "^^" }, ["hoi_duoc"] = new[] { ":P", ":E", ":B", "(sl)" },
         };
 
         /// <summary>Lời đáp theo tình huống của câu trước: khóa câu trước → các tình huống đáp được</summary>
@@ -186,6 +190,25 @@ namespace LacKiem.Data
             ["pk_bao_thu"] = new[] { "nhớ tôi không {me}", "trả thù đây", "lần trước mày giết tôi đấy", "nợ máu phải trả {me}" },
             ["pk_thang"] = new[] { "gà", "về luyện thêm đi {me}", "dễ thế", "nằm đấy nhé {me}", "lần sau né tôi ra", "ez" },
             ["pk_thua"] = new[] { "{me} đợi đấy", "mày nhớ mặt tôi", "tí tôi quay lại", "chơi bẩn thế {me}", "giết người vô tội à {me}", "để xem ai cười sau" },
+            // Hảo hữu (vòng 8): nhận lời, từ chối, đang thù thì mắng; hảo hữu lên mạng chào, nhắn hỏi thăm
+            ["pal_ok"] = new[] { "ok kết bạn nhé {me}", "đồng ý, có gì pm", "kết thì kết, nhớ rủ đi Tàng Kiếm đấy", "ok bạn hiền", "add rồi đó {me}", "làm bạn thì làm, đừng mượn tiền là được" },
+            ["pal_khong"] = new[] { "không quen", "thôi khỏi", "kết bạn làm gì", "để sau nhé {me}", "tôi không add người lạ", "đi cùng vài bữa rồi tính" },
+            ["pal_ghet"] = new[] { "mơ đi {me}", "giết tôi xong giờ đòi kết bạn à", "biến", "còn lâu {me}", "nợ máu chưa trả đấy" },
+            ["pal_chao"] = new[] { "{me} ơi tôi vào rồi", "hello {me}, nay đi đâu", "có online không {me}", "lên rồi nè {me}", "nay {me} cày ở đâu đấy" },
+            ["pal_hoi"] = new[]
+            {
+                "{me} cấp mấy rồi", "đi Tàng Kiếm không {me}", "nay cày được nhiều không {me}", "có đồ gì ngon không {me}", "{map} đông không {me}",
+                "tôi vừa bị {ten} cướp quái, cay ghê", "cho mượn ít bạc không {me}, mai trả", "{me} có hạt giống không, cho xin vài hạt",
+            },
+            // Cây của bot (vòng 8): trồng, thu; người chơi hôi trái cây của bot (chủ cây là người lạ hay hảo hữu)
+            ["cay_trong"] = new[] { "trồng cái cây kiếm tí vía", "gieo hạt đã rồi đi cày", "cây tôi đấy, ai đừng hôi nhé", "trồng cây thôi ae", "để cái cây ở đây tí" },
+            ["cay_thu"] = new[] { "chín rồi, hốt", "thu cây thôi", "được ít linh thạch, cũng được", "cây nay sai trái phết" },
+            ["hoi_bi"] = new[] { "ê trái của tôi mà {me}", "{me} hôi trái à", "trả trái đây {me}", "nhặt trộm trái nhà người ta à {me}", "cây tôi trồng mà {me} hốt vậy", "hôi trái thế là không đẹp đâu {me}" },
+            ["hoi_ban"] = new[] { "lấy đi {me}, bạn bè mà", "để phần tôi một trái {me}", "nhặt hộ tôi à {me}", "hốt đi, cây tôi trồng nhiều" },
+            // Bot hôi trái cây của người chơi: tới, bị đuổi, ôm được trái
+            ["hoi_den"] = new[] { "trái chín kìa ae", "hôi tí trái nào", "cây {me} chín rồi, hốt", "nhặt tí không ai biết", "trái rụng đầy đất, phí của" },
+            ["hoi_chay"] = new[] { "chạy lẹ", "thôi trả đây", "đùa tí thôi {me}", "ấy ấy không lấy nữa", "chủ cây ra rồi, té" },
+            ["hoi_duoc"] = new[] { "ngon, được một trái", "cảm ơn {me} nhé", "trái ngọt phết", "chậm chân thế {me}", "lần sau canh kỹ vào {me}" },
         };
 
         /// <summary>Bảng hiệu sạp trên đầu bot ({name} là tên bot)</summary>

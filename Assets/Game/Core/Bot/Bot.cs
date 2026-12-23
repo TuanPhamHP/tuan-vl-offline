@@ -678,7 +678,8 @@ namespace LacKiem.Bot
             var g = G; var p = g.Player; var f = Cfg; bool full = Chars.BagFull(g.C); double b = busy != 0 ? 2.2 : 10; Drop best = null;
             foreach (var d in g.Drops)
             {
-                if (skipDrop.Contains(d.Id)) continue; if (d.Item != null && (full || d.Item.Q < f.PickQ)) continue; if (d.Item == null && !f.PickGold) continue;
+                // Trái của cây bot giang hồ thì không nhặt (hôi trái là việc người chơi tự làm)
+                if (skipDrop.Contains(d.Id) || d.Owner != null) continue; if (d.Item != null && (full || d.Item.Q < f.PickQ)) continue; if (d.Item == null && !f.PickGold) continue;
                 double k = Dist(d.X, d.Y, p.X, p.Y); if (k < b) { b = k; best = d; }
             }
             if (best == null) return false;

@@ -308,6 +308,9 @@ namespace LacKiem.Save
                 if (!Nullish(o["map"]) && o["map"].Type != JTokenType.String) ok = false;
                 if (!Nullish(o["stallDay"]) && !IsNum(o["stallDay"])) ok = false;
                 if (!Nullish(o["stallLvl"]) && !IsNum(o["stallLvl"])) ok = false;
+                // Hảo hữu, Gần đây, điểm PK (vòng 8, tùy chọn): dị dạng thì bỏ riêng trường đó
+                foreach (var k in new[] { "pal", "met", "pk" }) if (!Nullish(o[k]) && !IsNum(o[k])) o.Remove(k);
+                if (!Nullish(o["metWhy"]) && o["metWhy"].Type != JTokenType.String) o.Remove("metWhy");
                 // Danh sách sạp dị dạng thì bỏ riêng danh sách đó (hàng trong ngày bày lại)
                 foreach (var k in new[] { "sold", "bought" })
                     if (!Nullish(o[k]) && (!(o[k] is JArray arr) || !AllNum(arr))) o.Remove(k);

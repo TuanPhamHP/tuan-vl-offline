@@ -253,6 +253,7 @@ namespace LacKiem.Sim
             };
             Allies.Add(a); ally[a.Id] = new AllyState { Def = b, C = c, Kit = kit, Slot = Allies.Count - 1 };
             Say(b, Bots.SAY["join"]); Rev++;
+            if (Gh.Count > 0) GhJoined(b);
         }
 
         void RemoveAlly(Actor a) { Allies.Remove(a); ally.Remove(a.Id); for (int i = 0; i < Allies.Count; i++) ally[Allies[i].Id].Slot = i; Rev++; }

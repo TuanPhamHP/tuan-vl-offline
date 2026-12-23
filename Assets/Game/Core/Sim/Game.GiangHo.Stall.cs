@@ -21,7 +21,7 @@ namespace LacKiem.Sim
         /// <summary>Phần trăm giảm (đặt khi mặc cả được) cho chỗ trống {n} của câu nói; âm là không đặt</summary>
         double ghN = -1;
 
-        GhLive GhById(string id) { if (id == null) return null; foreach (var g in Gh) if (g.Def.Id == id) return g; return null; }
+        public GhLive GhById(string id) { if (id == null) return null; foreach (var g in Gh) if (g.Def.Id == id) return g; return null; }
 
         /// <summary>Bot đang online, đang bày sạp</summary>
         public bool StallOpen(string botId) { var g = GhById(botId); return g != null && g.On && g.Stall; }
@@ -156,7 +156,7 @@ namespace LacKiem.Sim
             string name;
             if (w.It != null) { var it = w.It; it.Id = C.NextId++; C.Bag.Add(it); name = Items.ItemName(it) + (it.Plus > 0 ? " +" + Js.Num(it.Plus) : ""); w.It = null; stalls.Remove(botId); }
             else { var key = Shops.MatKey(w.Goods, false); C.Mats[key] = C.Mats[key] + 1; name = ItemLooks.Goods(w.Goods)?.Name ?? w.Goods; }
-            Log($"Đã mua {name} ở sạp {g.Def.Name}.", "good"); Rev++;
+            Log($"Đã mua {name} ở sạp {g.Def.Name}.", "good"); Rev++; GhFr(g, GiangHo.FR_STALL); GhMet(g, "bán cho bạn ở sạp");
             if (GhChatK > 0 && GhNext() < 0.7) GhSay(g, "ln", "cam_on_mua", 0.5, null, true);
             return true;
         }
@@ -187,6 +187,7 @@ namespace LacKiem.Sim
             while (g.S.Bought.Count <= i) g.S.Bought.Add(0);
             g.S.Bought[i] += n;
             Log($"Đã bán {Js.Num(n)} {(b.Goods == "iron" ? "tinh thiết" : ItemLooks.Goods(b.Goods)?.Name ?? b.Goods)} cho {g.Def.Name}.", "good"); Rev++;
+            GhFr(g, GiangHo.FR_STALL); GhMet(g, "thu mua của bạn");
             if (GhChatK > 0 && GhNext() < 0.6) GhSay(g, "ln", "cam_on_ban", 0.5, null, true);
             return n;
         }

@@ -53,7 +53,7 @@ namespace LacKiem.Sim
             if (Gh.Count == 0) GhInit();
             ghClock += dt; ghStepT += dt; if (meSayT > 0) meSayT -= dt;
             if (ghStepT >= GiangHo.TICK) { GhStep(ghStepT); ghStepT = 0; }
-            GhChatTick(dt);
+            GhChatTick(dt); PalTick(dt); GhTreeTick();
             for (int i = 0; i < ghQ.Count;) { if (ghQ[i].At <= ghClock) { var m = ghQ[i]; ghQ.RemoveAt(i); GhSend(m); } else i++; }
         }
 
@@ -148,7 +148,7 @@ namespace LacKiem.Sim
 
         void GhLogin(GhLive g)
         {
-            g.On = true; GhPickAct(g);
+            g.On = true; GhPickAct(g); PalOnline(g);
             if (g.Back) { g.Back = false; if (GhNext() < 0.8) GhSay(g, "tg", "back"); }
             else if (GhNext() < 0.1 + g.Def.Fun * 0.2) GhSay(g, "tg", "on");
         }
@@ -445,7 +445,7 @@ namespace LacKiem.Sim
             // Bot được nhắc tên (tên dài nhất khớp trọn chữ) đáp riêng
             GhLive named = null; int best = 0;
             foreach (var g in Gh) { if (!g.On) continue; var fn = ChatCmd.Fold(g.Def.Name); if (fn.Length > best && t.Contains(" " + fn + " ")) { named = g; best = fn.Length; } }
-            if (named != null) { if (sit == "rep_bot") GhBargain(named, "tg"); else GhSay(named, "tg", sit ?? "rep_ten", 1 + GhNext() * 3, null, true); return; }
+            if (named != null) { GhMet(named, "trò chuyện"); if (sit == "rep_bot") GhBargain(named, "tg"); else GhSay(named, "tg", sit ?? "rep_ten", 1 + GhNext() * 3, null, true); return; }
             if (sit == "rep_bot") sit = "rep_ban";
             if (sit == null) { if (GhNext() < 0.25) { var by = GhPick(GhTalky); if (by != null) GhSay(by, "tg", "rep", 2 + GhNext() * 4, null, true); } return; }
             Func<GhLive, double> w = sit == "rep_chui" ? (Func<GhLive, double>)(b => b.Def.Salty * b.Def.Salty) : sit == "rep_ban" || sit == "rep_mua" ? (b => b.Def.Trade) : (Func<GhLive, double>)GhTalky;
@@ -482,7 +482,8 @@ namespace LacKiem.Sim
             string msg = words.Length > skip ? string.Join(" ", words, skip, words.Length - skip) : "";
             Log($"Gửi {to.Def.Name}: {msg}", "mat");
             if (!to.On) { Log($"{to.Def.Name} không online.", "info"); return true; }
-            if (GhNext() < 0.12 + to.Def.Fun * 0.05) return true;  // có lúc lờ đi như người thật
+            if (GhNext() < 0.12 + to.Def.Fun * 0.05 && !IsPal(to)) return true;  // có lúc lờ đi như người thật (hảo hữu thì luôn đáp)
+            GhFrChat(to); GhMet(to, "nhắn riêng");
             var why = GhIntent(msg);
             if (why == "rep_bot") GhBargain(to, "mat"); else GhSay(to, "mat", why ?? "rep_mat", 1.5 + GhNext() * 4, null, true);
             return true;

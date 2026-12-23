@@ -31,6 +31,8 @@ namespace LacKiem.Sim
             /// gây sự; vừa bị người chơi đánh; số bình đã uống trong lần giao chiến; chiêu đang niệm nhắm người chơi
             /// </summary>
             public bool Hostile, Engaged, Innocent, Provoked, ByPlayer, PendVs; public int PvpPots;
+            /// <summary>Vòng 8: đang hôi trái cây người chơi (luật kẻ hôi trái, Game.Plant.cs); đang ra thu cây của mình</summary>
+            public Robber Rob; public GhTree Tree;
         }
         readonly Dictionary<double, PcState> pcs = new Dictionary<double, PcState>();
         /// <summary>Sát thương người chơi và bot gây lên từng con quái (để biết ai cướp quái của ai); chỉ ghi khi có bot hiện thân</summary>
@@ -59,7 +61,7 @@ namespace LacKiem.Sim
             {
                 var a = Pcs[i]; var s = pcs[a.Id];
                 bool keep = s.G.On && s.G.S.Map == here && (a.Hp > 0 || s.Down > 0) && Dist(a.X, a.Y, p.X, p.Y) < GiangHo.PC_FAR && i < GhViewCap && !GhInParty(s.G);
-                if (!keep) { PkForget(a); Pcs.RemoveAt(i); pcs.Remove(a.Id); }
+                if (!keep) { if (s.Rob?.Carry != null) Log($"{s.G.Def.Name} đã ôm mất một trái.", "bad"); PkForget(a); Pcs.RemoveAt(i); pcs.Remove(a.Id); }
             }
             if (Pcs.Count >= GhViewCap) return;
             // Sạp đang bày ở map này hiện trước (người chơi tới mua được), rồi tới người khác
@@ -74,19 +76,36 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Dựng nhân vật thật cho bot (như đồng đội: tiềm năng dồn vào tiềm năng chính, chiêu theo cấp, đồ JX2 hợp giới tính, nhánh) rồi đặt lên map</summary>
-        void PcSpawn(GhLive g)
+        void PcSpawn(GhLive g, Pt fixedAt = null)
         {
             var d = g.Def; double lv = Math.Max(1, Math.Floor(g.S.Lvl));
-            var at = g.Stall ? StallSpot(d) : PcSpot(lv, out _, out _); if (at == null) return;
+            var at = fixedAt ?? (g.Stall ? StallSpot(d) : PcSpot(lv, out _, out _)); if (at == null) return;
             double ax = at.X, ay = at.Y; if (!g.Stall) PcSpot(lv, out ax, out ay, at);
+            var kit = new List<SkillDef>(); var c = PcChar(d, lv, kit);
+            var st = Chars.CalcStats(c);
+            var a = new Actor
+            {
+                Id = nid++, Kind = "pc", Name = d.Name, Lvl = lv, X = at.X, Y = at.Y, Px = at.X, Py = at.Y, Dir = GhNext() * 6.28, R = 0.3,
+                Hp = st.HpMax, Mp = st.MpMax, St = st, Buffs = new List<Buff>(), State = "idle", StateT = 0, CastDur = 0, Path = new List<Pt>(), Target = 0, Look = Chars.LookOf(c),
+            };
+            if (g.Stall) a.Dir = 1.57;
+            Pcs.Add(a); pcs[a.Id] = new PcState { G = g, C = c, Kit = kit, Ax = ax, Ay = ay, Idle = GhNext() * 6 };
+        }
+
+        /// <summary>
+        /// Nhân vật thật của bot ở cấp lv: tiềm năng dồn vào tiềm năng chính, chiêu theo cấp, đồ JX2 hợp giới tính, nhánh (đồ gieo theo bot và
+        /// cấp nên lần nào dựng cũng như nhau). kit khác null thì nhận các chiêu đánh bot dùng được (bỏ bị động, gọi thú, bẫy, tường, lướt, hồi máu)
+        /// </summary>
+        Char PcChar(GhDef d, double lv, List<SkillDef> kit)
+        {
             var c = Chars.NewChar(d.Name, new NewLook { Gender = d.Female ? "nu" : "nam" }, BotConfig.DefaultBot(), C.Epoch);
             c.Sect = d.Sect; c.Branch = d.Branch; c.Lvl = lv;
             c.Attr = Chars.EmptyAttr(); c.Attr[Skills.MainOf(d.Sect, d.Branch)] = Chars.TotalPotential(lv, 0);
-            var kit = new List<SkillDef>(); var sk = new JsMap<double>();
+            var sk = new JsMap<double>();
             foreach (var s in Skills.Of(d.Sect, d.Branch))
             {
                 if (s.Unlock > lv) continue; double sl = FoeSkillLv(s, lv); sk[s.Id] = sl;
-                if (s.Kind == "passive" || s.Kind == "summon" || s.Kind == "heal" || s.Gather || s.Toggle || s.Trap || s.Wall.HasValue || s.Rush) continue;
+                if (kit == null || s.Kind == "passive" || s.Kind == "summon" || s.Kind == "heal" || s.Gather || s.Toggle || s.Trap || s.Wall.HasValue || s.Rush) continue;
                 var sd = Skills.At(s, sl);
                 if (sd.Dance) { sd = sd.CloneDef(); sd.Dance = false; if (Tr(sd.Ticks)) sd.Ticks = Math.Min(sd.Ticks.Value, 8); }
                 kit.Add(sd);
@@ -99,14 +118,7 @@ namespace LacKiem.Sim
                 var it = Items.MakeItem(rng, c.NextId++, d.Sect, lv, GiangHo.PC_GEAR_Q, sl, null, sl == "weapon" && wts.Count > 0 ? wts[0] : null);
                 Items.ApplyJx2(it, gender, d.Branch, true); c.Equip[sl] = it;
             }
-            var st = Chars.CalcStats(c);
-            var a = new Actor
-            {
-                Id = nid++, Kind = "pc", Name = d.Name, Lvl = lv, X = at.X, Y = at.Y, Px = at.X, Py = at.Y, Dir = GhNext() * 6.28, R = 0.3,
-                Hp = st.HpMax, Mp = st.MpMax, St = st, Buffs = new List<Buff>(), State = "idle", StateT = 0, CastDur = 0, Path = new List<Pt>(), Target = 0, Look = Chars.LookOf(c),
-            };
-            if (g.Stall) a.Dir = 1.57;
-            Pcs.Add(a); pcs[a.Id] = new PcState { G = g, C = c, Kit = kit, Ax = ax, Ay = ay, Idle = GhNext() * 6 };
+            return c;
         }
 
         /// <summary>
@@ -241,6 +253,8 @@ namespace LacKiem.Sim
                 }
                 TickBuffs(a, dt); if (a.Hp <= 0) continue;
                 if (HasStun(a)) { if (a.State == "cast") { a.State = "idle"; s.Pend = null; } continue; }
+                // Đang hôi trái cây người chơi: chỉ chạy theo luật kẻ hôi trái
+                if (s.Rob != null) { PcRob(a, s, dt); continue; }
                 if (s.Quiet > 5) { a.Hp = Math.Min(a.St.HpMax, a.Hp + a.St.HpMax * Bots.OUT_REGEN * dt); a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpMax * Bots.OUT_REGEN * dt); }
                 else a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpRegen * dt);
                 bool pvp = s.Hostile || s.Engaged;
@@ -263,6 +277,7 @@ namespace LacKiem.Sim
                     if (GhChatK > 0) GhSay(s.G, "ln", s.G.S.Fr <= GiangHo.PK_REVENGE_FR ? "pk_bao_thu" : "pk_gay", 0.3, null, true);
                 }
                 if (s.Hostile) { PcFight(a, s, dt); continue; }
+                if (s.Tree != null && Map.Def.Town == true) { PcHarvest(a, s, dt); continue; }
                 var t = Map.Def.Town == true ? null : PcTarget(a, s);
                 if (t == null) { a.Target = 0; PcWander(a, s, dt); continue; }
                 s.Quiet = 0;
@@ -288,6 +303,8 @@ namespace LacKiem.Sim
             if (a.State == "move") { a.State = "idle"; a.StateT = 0; }
             if (s.Idle > 0) return;
             bool town = Map.Def.Town == true; var d = s.G.Def;
+            // Dạo thành có lúc trồng cây ở chỗ đang đứng rồi đứng cạnh một lúc (vòng 8)
+            if (town && GhNext() < GiangHo.TREE_P && PcPlant(a, s)) { s.Idle = 5 + GhNext() * 8; return; }
             s.Idle = (town ? 6 + GhNext() * 20 : 3 + GhNext() * 8) * (1 + d.Trade);
             double tx = s.Ax, ty = s.Ay;
             // Trong thành: có lúc ghé một NPC gần người chơi, có lúc đi về phía người chơi (khu đông người), còn lại dạo quanh mốc

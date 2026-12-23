@@ -466,5 +466,122 @@ namespace LacKiem.Tests
             Assert.IsTrue(GiangHoTalk.Clean("lag vl"));
             Assert.IsTrue(GiangHoTalk.Clean("con quái lớn quá"));
         }
+
+        /* ---------------- Vòng 8: hảo hữu, xếp hạng, cây của bot, bot hôi trái ---------------- */
+
+        [Test]
+        public void KetBanTheoThanThien()
+        {
+            var g = NewGame(AT21); Run(g, 5);
+            var on = g.Gh.FindAll(x => x.On); Assert.Greater(on.Count, 10);
+            var friend = on[0]; var foe = on[1]; friend.S.Fr = 60; foe.S.Fr = -50;
+            Assert.IsTrue(g.PalAdd(friend.Def.Id)); Assert.IsTrue(g.PalAdd(foe.Def.Id));
+            StringAssert.Contains("chờ", g.PalAskWhy(friend.Def.Id), "đã mời thì chờ trả lời");
+            var logs = Run(g, 15);
+            Assert.IsTrue(Game.IsPal(friend), "thân thiện cao thì nhận lời"); Assert.IsFalse(Game.IsPal(foe), "đang thù thì từ chối");
+            Assert.IsTrue(logs.Exists(l => l.Tone == "mat" && l.Text.StartsWith(friend.Def.Name + ": ")), "bot trả lời trên kênh Mật");
+            StringAssert.Contains("từ chối", g.PalAskWhy(foe.Def.Id), "bị từ chối thì chưa mời lại được");
+            var off = g.Gh.Find(x => !x.On); if (off != null) StringAssert.Contains("không online", g.PalAskWhy(off.Def.Id));
+            Assert.AreEqual(1, g.Pals().Count); Assert.AreEqual(friend, g.Pals()[0]);
+            var rec = g.GhRecent(); Assert.IsTrue(rec.Contains(friend) && rec.Contains(foe), "người vừa mời kết bạn vào tab Gần đây");
+            // Lưu: hảo hữu, Gần đây đi theo save; trường dị dạng thì bỏ riêng trường đó
+            var js = Newtonsoft.Json.Linq.JObject.Parse(SaveFile.Serialize(g.C));
+            int fi = g.C.Gh.Bots.FindIndex(b => b.Id == friend.Def.Id), xi = g.C.Gh.Bots.FindIndex(b => b.Id == foe.Def.Id);
+            ((Newtonsoft.Json.Linq.JObject)js["gh"]["bots"][xi])["met"] = "x";
+            var c2 = SaveFile.Parse(js.ToString(), AT21);
+            Assert.AreEqual(100, c2.Gh.Bots.Count); Assert.Greater(c2.Gh.Bots[fi].Pal, 0); Assert.AreEqual(0, c2.Gh.Bots[xi].Met);
+            g.PalRemove(friend.Def.Id); Assert.IsFalse(Game.IsPal(friend));
+        }
+
+        [Test]
+        public void HaoHuuDuocMoiVaoDoi()
+        {
+            var g = NewGame(AT21); Run(g, 5);
+            var x = g.Gh.Find(b => b.On && !b.Stall && b.Act != "phoban"); Assert.IsNotNull(x);
+            double fr = x.S.Fr;
+            Assert.IsNull(g.GhInviteWhy(x.Def.Id)); Assert.IsTrue(g.GhInvite(x.Def.Id));
+            Assert.AreEqual(1, g.Allies.Count); Assert.AreEqual(x.Def.Name, g.Allies[0].Name);
+            Assert.AreEqual(fr + GiangHo.FR_PARTY, x.S.Fr, 1e-9, "vào đội cộng thân thiện"); Assert.AreEqual("tổ đội", x.S.MetWhy);
+            StringAssert.Contains("trong đội", g.GhInviteWhy(x.Def.Id));
+        }
+
+        [Test]
+        public void XepHangGopNguoiChoiVoiBot()
+        {
+            var g = NewGame(AT21); Run(g, 1);
+            foreach (var kind in Game.RANKS)
+            {
+                var rows = g.GhRank(kind, out var me);
+                Assert.IsTrue(me.Me && me.Name == g.C.Name, kind);
+                if (kind != "pk") { Assert.AreEqual(GiangHo.RANK_TOP, rows.Count, kind); Assert.Greater(me.Rank, 0, kind); }
+                for (int i = 1; i < rows.Count; i++) { Assert.GreaterOrEqual(rows[i - 1].Val, rows[i].Val, kind); Assert.AreEqual(i + 1, rows[i].Rank, kind); }
+                if (kind == "power") foreach (var r in rows) Assert.Greater(r.Val, 0, "lực chiến của " + r.Name);
+                if (kind == "pk") { foreach (var r in rows) Assert.Greater(r.Val, 0, "bảng PK bỏ người 0 điểm"); Assert.AreEqual(0, me.Rank, "chưa có điểm PK thì chưa có hạng"); }
+            }
+            Assert.Greater(g.GhRank("pk", out _).Count, 0, "bot Đồ sát có điểm PK sẵn");
+            g.C.Lvl = 125; var top = g.GhRank("lvl", out var me2); Assert.AreEqual(1, me2.Rank); Assert.IsTrue(top[0].Me);
+        }
+
+        [Test]
+        public void BotTrongCayTrongThanh()
+        {
+            var g = NewGame(AT21); g.Enter(World.HOME); g.GhViewCap = 12;
+            int maxTrees = 0;
+            for (int i = 0; i < 20 * 900 && g.GhTrees.Count == 0; i++) { g.Tick(0.05); g.Events.Clear(); }
+            Assert.Greater(g.GhTrees.Count, 0, "bot dạo thành phải có lúc trồng cây");
+            for (int i = 0; i < 20 * 300; i++) { g.Tick(0.05); g.Events.Clear(); maxTrees = Math.Max(maxTrees, g.GhTrees.FindAll(t => t.P.Done == 0).Count); }
+            Assert.LessOrEqual(maxTrees, GiangHo.TREE_MAX);
+            var t0 = g.GhTrees.Count > 0 ? g.GhTrees[0] : null;
+            if (t0 != null) { Assert.IsNotNull(g.GhById(t0.Owner)); Assert.AreEqual(g.GhById(t0.Owner).Def.Name, t0.OwnerName); }
+            g.Enter(FieldFor(40) ?? World.HOME); Run(g, 0.1); Assert.AreEqual(0, g.GhTrees.Count, "rời map thì cây của bot không còn");
+        }
+
+        [Test]
+        public void HoiTraiCayCuaBotCoTran()
+        {
+            var g = NewGame(AT21); g.Enter(World.HOME); Run(g, 5);
+            var owner = g.Gh.Find(x => x.On); var at = PathFind.NearestFree(g.Map, new Pt(36.5, 37.5));
+            var far = PathFind.NearestFree(g.Map, new Pt(at.X + 20, at.Y + 20)); g.Player.X = far.X; g.Player.Y = far.Y;
+            var t = new GhTree { P = new PlantT { Kind = "bo_de_vang", Map = g.Map.Def.Id, X = at.X, Y = at.Y, At = g.C.Epoch - 241e3, Roll = -1 }, Owner = owner.Def.Id, OwnerName = owner.Def.Name };
+            g.GhTrees.Add(t); Run(g, 0.1);
+            var fruits = g.Drops.FindAll(d => d.Owner == owner.Def.Id); Assert.AreEqual(5, fruits.Count, "cây của bot chín thì rụng năm trái");
+            double money = g.C.Money, lsk = g.C.LsK;
+            g.Player.X = fruits[0].X; g.Player.Y = fruits[0].Y; g.Tick(0.05); g.Events.Clear();
+            Assert.IsTrue(g.C.Money > money || g.C.LsK > lsk, "nhặt được trái"); Assert.AreEqual(GiangHo.LOOT_DAY - 1, g.GhLootLeft());
+            Assert.AreEqual("bị bạn hôi trái", owner.S.MetWhy);
+            // Hết lượt hôi hôm nay: trái nằm yên, báo một lần
+            g.C.Mats[GiangHo.K_LOOT] = GiangHo.LOOT_DAY;
+            var d2 = g.Drops.Find(d => d.Owner == owner.Def.Id); g.Player.X = d2.X; g.Player.Y = d2.Y;
+            var logs = Run(g, 0.5);
+            Assert.IsTrue(g.Drops.Contains(d2), "quá trần thì không nhặt"); Assert.AreEqual(1, logs.FindAll(l => l.Text.Contains("đã hôi đủ")).Count);
+            // Auto không đi nhặt trái của bot
+            g.C.Mats[GiangHo.K_LOOT] = 0; g.Player.X = far.X; g.Player.Y = far.Y;
+            // Chủ cây không ra thu thì một lúc sau cây coi như đã thu rồi biến mất
+            Run(g, GiangHo.TREE_PICK + 40 + Plants.HARVESTED + 2);
+            Assert.IsFalse(g.GhTrees.Contains(t));
+        }
+
+        [Test]
+        public void BotGiangHoToiHoiTraiCayNguoiChoi()
+        {
+            var g = NewGame(AT21); var c = g.C; c.Sect = "vodang"; c.Branch = "daogia"; g.Refresh(); g.Enter(World.HOME); g.GhViewCap = 10;
+            foreach (var d in Plants.ALL) c.Mats[d.Seed] = 5;
+            Run(g, 10);
+            var at = PathFind.NearestFree(g.Map, new Pt(36.5, 37.5)); g.Player.X = at.X; g.Player.Y = at.Y;
+            Assert.IsTrue(g.Plant("bo_de_vang"), g.PlantWhy("bo_de_vang")); var tree = c.Plants[0];
+            Run(g, 1); c.Epoch += Plants.Of("bo_de_vang").Grow * 1000; Run(g, 0.1);
+            int fruits = g.Drops.FindAll(d => d.Art == Plants.FRUIT_ART && d.Owner == null).Count; Assert.AreEqual(5, fruits);
+            var far = PathFind.NearestFree(g.Map, new Pt(tree.X + 25, tree.Y + 25)); g.Player.X = far.X; g.Player.Y = far.Y;
+            var logs = Run(g, Plants.ROB_DELAY + 0.3);
+            var robs = g.Pcs.FindAll(a => g.PcRobbing(a));
+            Assert.AreEqual(0, g.Robbers.Count, "giang hồ có người online thì kẻ hôi trái là bot giang hồ");
+            Assert.IsTrue(robs.Count >= Plants.ROB_MIN && robs.Count <= Plants.ROB_MAX, "số bot hôi trái " + robs.Count);
+            Assert.IsTrue(logs.Exists(l => l.Text.Contains(robs[0].Name) && l.Text.Contains("tới hôi trái")), "báo tên người tới hôi");
+            foreach (var a in robs) Assert.AreEqual("hôi trái của bạn", g.GhById(g.PcDef(a).Id).S.MetWhy);
+            Run(g, 40);
+            Assert.AreEqual(0, g.Pcs.FindAll(a => g.PcRobbing(a)).Count, "hôi xong thì thôi");
+            int left = g.Drops.FindAll(d => d.Art == Plants.FRUIT_ART && d.Owner == null).Count;
+            Assert.IsTrue(left < fruits && left >= fruits - robs.Count, "mỗi bot ôm tối đa một trái, còn " + left);
+        }
     }
 }

@@ -42,6 +42,7 @@ namespace LacKiem.Sim
         readonly Dictionary<PlantT, int> plantLive = new Dictionary<PlantT, int>();
         readonly Dictionary<PlantT, double> robDue = new Dictionary<PlantT, double>();
         readonly List<PlantT> robNow = new List<PlantT>();
+        readonly List<string> robWho = new List<string>();
 
         void PlantDay() { var m = C.Mats; double day = Economy.DayOf(C.Epoch); if (m[Plants.K_DAY] == day) return; m[Plants.K_DAY] = day; m[Plants.K_ALL] = 0; foreach (var d in Plants.ALL) { m[Plants.KPlanted(d.Id)] = 0; m[Plants.KHarvested(d.Id)] = 0; } }
         /// <summary>Số cây loại này còn trồng được hôm nay, và số đã thu hôm nay</summary>
@@ -194,6 +195,7 @@ namespace LacKiem.Sim
             {
                 if (d.Art != Plants.FRUIT_ART || Dist(d.X, d.Y, r.TreeX, r.TreeY) > 4) continue;
                 bool taken = false; foreach (var o in Robbers) if (o != r && o.State <= 1 && o.Target == d.Id) taken = true;
+                foreach (var ps in pcs.Values) if (ps.Rob != null && ps.Rob != r && ps.Rob.State <= 1 && ps.Rob.Target == d.Id) taken = true;
                 double dd = Dist(d.X, d.Y, r.X, r.Y); if (!taken && dd < bd) { bd = dd; best = d; }
             }
             return best;
@@ -211,59 +213,71 @@ namespace LacKiem.Sim
                 foreach (var x in robNow)
                 {
                     robDue.Remove(x); if (x.Map != Map.Def.Id) continue;
-                    int n = (int)plantRng.Int(Plants.ROB_MIN, Plants.ROB_MAX); double a0 = plantRng.Range(0, 2 * Math.PI);
+                    int n = (int)plantRng.Int(Plants.ROB_MIN, Plants.ROB_MAX); double a0 = plantRng.Range(0, 2 * Math.PI); robWho.Clear();
                     for (int i = 0; i < n; i++)
                     {
                         double a = a0 + i * 2 * Math.PI / n + plantRng.Range(-0.4, 0.4);
                         var at = PathFind.NearestFree(Map, new Pt(x.X + JsMath.Cos(a) * Plants.ROB_FROM, x.Y + JsMath.Sin(a) * Plants.ROB_FROM)); if (at == null) continue;
+                        // Giang hồ bật thì kẻ hôi trái là bot đang online (Game.GiangHo.Tree.cs), hết người mới tới kẻ vô danh
+                        if (GhRobber(x, at, robWho)) continue;
                         Robbers.Add(new Robber { Id = nid++, X = at.X, Y = at.Y, Px = at.X, Py = at.Y, HomeX = at.X, HomeY = at.Y, TreeX = x.X, TreeY = x.Y, Dir = Math.Atan2(x.Y - at.Y, x.X - at.X), Target = -1 });
                     }
-                    if (n > 0) Log("Có kẻ tới hôi trái! Lại gần là chúng bỏ chạy.", "bad");
+                    if (n > 0) Log(robWho.Count > 0 ? string.Join(", ", robWho) + " tới hôi trái! Lại gần là chúng bỏ chạy." : "Có kẻ tới hôi trái! Lại gần là chúng bỏ chạy.", "bad");
                 }
             }
             for (int i = Robbers.Count - 1; i >= 0; i--)
             {
-                var r = Robbers[i]; r.Px = r.X; r.Py = r.Y; r.Moving = false;
-                bool near = !Dead && Dist(p.X, p.Y, r.X, r.Y) < Plants.ROB_SCARE;
-                if (near && r.State < 3)
-                {
-                    // Bị áp sát: đang ôm trái thì đánh rơi lại tại chỗ, rồi bỏ chạy tay không
-                    if (r.Carry != null) { var d = r.Carry; r.Carry = null; d.X = r.X; d.Y = r.Y; d.T = Plants.FRUIT_LIFE; Drops.Add(d); Log("Kẻ hôi trái hoảng hốt đánh rơi trái.", "good"); }
-                    r.State = 3; RobGo(r, r.HomeX, r.HomeY);
-                }
-                if (r.State == 0)
-                {
-                    if (!FruitAt(r.Target, out var tg))
-                    {
-                        tg = FreeFruit(r);
-                        if (tg == null) { r.State = 3; RobGo(r, r.HomeX, r.HomeY); } else { r.Target = tg.Id; RobGo(r, tg.X, tg.Y); }
-                    }
-                    if (tg != null && Dist(tg.X, tg.Y, r.X, r.Y) < 0.45) { r.State = 1; r.T = Plants.ROB_GRAB; r.Path.Clear(); }
-                }
-                else if (r.State == 1)
-                {
-                    r.T -= dt;
-                    if (!FruitAt(r.Target, out var tg)) r.State = 0;
-                    else if (r.T <= 0) { Drops.Remove(tg); r.Carry = tg; r.State = 2; RobGo(r, r.HomeX, r.HomeY); }
-                }
-                if (r.State != 1 && r.Path.Count > 0)
-                {
-                    double left = Plants.ROB_SPEED * (r.State >= 2 ? 1.15 : 1) * dt;
-                    while (left > 0 && r.Path.Count > 0)
-                    {
-                        var w = r.Path[0]; double dx = w.X - r.X, dy = w.Y - r.Y, dd = Math.Sqrt(dx * dx + dy * dy);
-                        if (dd <= left) { r.X = w.X; r.Y = w.Y; left -= dd; r.Path.RemoveAt(0); }
-                        else { r.X += dx / dd * left; r.Y += dy / dd * left; left = 0; }
-                        if (dd > 1e-6) r.Dir = Math.Atan2(dy, dx);
-                    }
-                    r.Moving = true;
-                }
-                if (r.State >= 2 && (r.Path.Count == 0 || Dist(r.X, r.Y, r.TreeX, r.TreeY) >= Plants.ROB_AWAY))
-                {
-                    if (r.Carry != null) Log("Một kẻ hôi trái đã ôm mất một trái.", "bad");
-                    Robbers.RemoveAt(i);
-                }
+                var r = Robbers[i]; int ev = RobStep(r, dt, out _, out bool dropped);
+                if (dropped) Log("Kẻ hôi trái hoảng hốt đánh rơi trái.", "good");
+                if (ev == 0) continue;
+                if (ev == 2) Log("Một kẻ hôi trái đã ôm mất một trái.", "bad");
+                Robbers.RemoveAt(i);
             }
+        }
+
+        /// <summary>
+        /// Một nhịp của kẻ hôi trái (vô danh, hay bot giang hồ đang hôi): chạy tới trái, cúi nhặt, ôm chạy; người chơi áp sát thì đánh rơi trái
+        /// và bỏ chạy tay không. scared: vừa bị đuổi; dropped: vừa đánh rơi trái. Trả 0 còn đang chạy, 1 đi mất tay không, 2 ôm được trái đi mất
+        /// </summary>
+        int RobStep(Robber r, double dt, out bool scared, out bool dropped)
+        {
+            var p = Player; r.Px = r.X; r.Py = r.Y; r.Moving = false; scared = false; dropped = false;
+            bool near = !Dead && Dist(p.X, p.Y, r.X, r.Y) < Plants.ROB_SCARE;
+            if (near && r.State < 3)
+            {
+                // Bị áp sát: đang ôm trái thì đánh rơi lại tại chỗ, rồi bỏ chạy tay không
+                if (r.Carry != null) { var d = r.Carry; r.Carry = null; d.X = r.X; d.Y = r.Y; d.T = Plants.FRUIT_LIFE; Drops.Add(d); dropped = true; }
+                scared = true; r.State = 3; RobGo(r, r.HomeX, r.HomeY);
+            }
+            if (r.State == 0)
+            {
+                if (!FruitAt(r.Target, out var tg))
+                {
+                    tg = FreeFruit(r);
+                    if (tg == null) { r.State = 3; RobGo(r, r.HomeX, r.HomeY); } else { r.Target = tg.Id; RobGo(r, tg.X, tg.Y); }
+                }
+                if (tg != null && Dist(tg.X, tg.Y, r.X, r.Y) < 0.45) { r.State = 1; r.T = Plants.ROB_GRAB; r.Path.Clear(); }
+            }
+            else if (r.State == 1)
+            {
+                r.T -= dt;
+                if (!FruitAt(r.Target, out var tg)) r.State = 0;
+                else if (r.T <= 0) { Drops.Remove(tg); r.Carry = tg; r.State = 2; RobGo(r, r.HomeX, r.HomeY); }
+            }
+            if (r.State != 1 && r.Path.Count > 0)
+            {
+                double left = Plants.ROB_SPEED * (r.State >= 2 ? 1.15 : 1) * dt;
+                while (left > 0 && r.Path.Count > 0)
+                {
+                    var w = r.Path[0]; double dx = w.X - r.X, dy = w.Y - r.Y, dd = Math.Sqrt(dx * dx + dy * dy);
+                    if (dd <= left) { r.X = w.X; r.Y = w.Y; left -= dd; r.Path.RemoveAt(0); }
+                    else { r.X += dx / dd * left; r.Y += dy / dd * left; left = 0; }
+                    if (dd > 1e-6) r.Dir = Math.Atan2(dy, dx);
+                }
+                r.Moving = true;
+            }
+            if (r.State >= 2 && (r.Path.Count == 0 || Dist(r.X, r.Y, r.TreeX, r.TreeY) >= Plants.ROB_AWAY)) return r.Carry != null ? 2 : 1;
+            return 0;
         }
     }
 }

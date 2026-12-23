@@ -23,7 +23,7 @@ namespace LacKiem.Runtime
         int chatSentFrame = -1;
         readonly VisualElement[] chatHits = new VisualElement[4];
         /// <summary>Lệnh hay dùng, bấm là gửi ngay (điện thoại gõ chữ khó): nhãn nút, câu lệnh; câu lệnh bắt đầu bằng @ là mở bảng có id đó</summary>
-        static readonly (string label, string cmd)[] CHIPS = { ("Lập đội", "pt"), ("Đi Tàng Kiếm", "pt đi tàng kiếm"), ("Sang ải", "tiếp"), ("Rời ải", "ra"), ("Theo tôi", "theo tôi"), ("Giang hồ", "@online"), ("Bày sạp", "@mystall"), ("Giao dịch", "@trade"), ("PK", "@pk"), ("Lệnh", "giup") };
+        static readonly (string label, string cmd)[] CHIPS = { ("Lập đội", "pt"), ("Đi Tàng Kiếm", "pt đi tàng kiếm"), ("Sang ải", "tiếp"), ("Rời ải", "ra"), ("Theo tôi", "theo tôi"), ("Giang hồ", "@online"), ("Bày sạp", "@mystall"), ("Giao dịch", "@trade"), ("PK", "@pk"), ("Hảo hữu", "@friends"), ("Xếp hạng", "@rank"), ("Lệnh", "giup") };
         /// <summary>Tranh ô gõ (điểm ảnh tranh): rộng, cao; viền trái (ô vuông chọn kênh) và viền phải (mặt cười, bong bóng, phím Enter) giữ nguyên khi giãn ngang</summary>
         const int BAR_W = 367, BAR_H = 24, BAR_L = 26, BAR_R = 62;
         /// <summary>Bảng biểu cảm theo ini JX2: 11 cột × 2 hàng ô 20, lề trái 9, lề trên 7, cách 4; tranh khung 284 × 58, cột lật trang ở x 275</summary>
@@ -106,6 +106,14 @@ namespace LacKiem.Runtime
             chatField.style.fontSize = Fs(14);
             emoBox.style.width = EMO_FW * s; emoBox.style.height = EMO_FH * s;
             if (emoBox.style.display == DisplayStyle.Flex) EmoRender();
+        }
+
+        /// <summary>Gõ sẵn chữ vào ô chat và đưa con trỏ vào cuối (bảng Hảo hữu bấm Mật thì gõ sẵn "@tên ")</summary>
+        public void ChatDraft(string t)
+        {
+            if (chatField == null) return;
+            chatField.value = t; chatField.Focus();
+            chatField.schedule.Execute(() => chatField.SelectRange(t.Length, t.Length));
         }
 
         void ChatSend()

@@ -59,7 +59,7 @@ namespace LacKiem.Sim
             var a = PcOf(id); if (a == null) return "Người này không còn ở đây.";
             if (!PkField) return "Ở đây không được đánh nhau.";
             if (!PkCanHit(a)) return PkMode == "luyen" ? "Đang Luyện công, đổi sang Chiến đấu hoặc Đồ sát mới đánh được người." : "Chế độ Chiến đấu chỉ đánh được người đang Chiến đấu, Đồ sát hoặc cừu nhân.";
-            pcs[a.Id].Engaged = true; PkSync(); Attack(a.Id); return null;
+            pcs[a.Id].Engaged = true; GhMet(pcs[a.Id].G, "đánh nhau"); PkSync(); Attack(a.Id); return null;
         }
 
         /// <summary>Khuôn quái cho bot đang giao chiến nằm trong Mobs (auto, chiêu đọc Def): không phải trùm, không kinh nghiệm</summary>
@@ -152,6 +152,7 @@ namespace LacKiem.Sim
             if (!pcs.TryGetValue(a.Id, out var s)) return;
             var id = s.G.Def.Id; var foes = PkFoes; foes.Remove(id); foes.Add(id); while (foes.Count > GiangHo.PK_FOES_MAX) foes.RemoveAt(0);
             Log($"{s.G.Def.Name} vào danh sách cừu nhân.", "bad");
+            if (PkMode == "luyen") s.G.S.Pk += 1; GhMet(s.G, "giết bạn");
             if (GhChatK > 0) { GhSay(s.G, "ln", "pk_thang", 1, null, true); if (GhNext() < 0.3) GhSay(s.G, "tg", "khoe", 4, null, true); }
             PkStop(a, s);
         }
@@ -162,7 +163,7 @@ namespace LacKiem.Sim
         /// </summary>
         void PkKilled(PcState s)
         {
-            s.G.S.Fr = Math.Max(-100, s.G.S.Fr - GiangHo.PK_FR_KILL);
+            s.G.S.Fr = Math.Max(-100, s.G.S.Fr - GiangHo.PK_FR_KILL); GhMet(s.G, "bị bạn hạ");
             if (s.Innocent && PkMode == "dosat") { Pk.Pts += 1; Log($"Giết người vô tội ({s.G.Def.Name}): điểm PK +1, tên chuyển đỏ.", "bad"); Rev++; }
             if (GhChatK > 0) GhSay(s.G, GhNext() < 0.5 ? "tg" : "ln", "pk_thua", 1, null, true);
         }

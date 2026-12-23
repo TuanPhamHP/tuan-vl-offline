@@ -587,6 +587,8 @@ namespace LacKiem.Core
         public string Mat;
         /// <summary>Id tranh riêng của món rơi (trái của Bồ Đề Rụng Vàng); chỉ để vẽ, phần thưởng vẫn theo các trường tiền, linh thạch</summary>
         public string Art;
+        /// <summary>Trái của cây bot giang hồ: id bot chủ cây (người chơi nhặt là hôi trái, Game.GiangHo.Tree.cs); null là đồ thường</summary>
+        public string Owner;
         public double T;
     }
 

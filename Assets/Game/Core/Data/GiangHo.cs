@@ -107,6 +107,36 @@ namespace LacKiem.Data
         public const string TK_MAP = "tangkiem_bot";
         /// <summary>Boss map: bot hiện thân cấp từ cấp boss − BOSS_LVL_GAP, cách boss không quá BOSS_R ô thì kéo tới đánh</summary>
         public const double BOSS_LVL_GAP = 8, BOSS_R = 45;
+        /// <summary>
+        /// Cây của bot (vòng 8): bot hiện thân đang dạo thành (không ngồi sạp), mỗi lần chọn chỗ đi tiếp có TREE_P khả năng trồng một cây ở
+        /// chỗ đang đứng; mỗi map tối đa TREE_MAX cây của bot, mỗi bot một cây. Cây lớn theo thời gian của Plants nhưng tính bằng đồng hồ game
+        /// và chỉ có trong phiên. Bồ Đề Rụng Vàng của bot chín thì rụng trái như cây người chơi; chủ cây đang ở đó thì TREE_PICK giây sau ra
+        /// nhặt. Người chơi nhặt được tối đa LOOT_DAY trái của bot mỗi ngày (giữ nhịp linh thạch khóa); chủ cây đang hiện thân thì thân thiện
+        /// giảm LOOT_FR mỗi trái, chủ cây là hảo hữu thì không giận
+        /// </summary>
+        public const double TREE_P = 0.08, TREE_PICK = 6, LOOT_FR = 3;
+        public const int TREE_MAX = 3, LOOT_DAY = 15;
+        /// <summary>Khóa trong c.Mats (không đổi hình dạng save) đếm trái đã hôi: ngày của bộ đếm, số trái hôm đó</summary>
+        public const string K_LOOT_DAY = "gh_hoi_ngay", K_LOOT = "gh_hoi_trai";
+        /// <summary>Kẻ hôi trái cây của người chơi là bot đang online (vòng 8); bị người chơi đuổi thì thân thiện giảm ROB_FR</summary>
+        public const double ROB_FR = 1;
+        /// <summary>
+        /// Hảo hữu (vòng 8): tối đa PAL_MAX người. Mời kết bạn: thân thiện từ PAL_FR_OK thì nhận, từ PAL_FR_NO trở xuống thì từ chối, ở giữa
+        /// theo xác suất; bị từ chối thì PAL_ASK_CD giây sau mới mời lại người đó được. Hảo hữu lên mạng thì báo; mỗi PAL_TALK_MIN..PAL_TALK_MAX
+        /// giây có một hảo hữu đang online nhắn hỏi thăm. Thân thiện tăng theo việc tốt: giao dịch FR_TRADE, mua bán ở sạp FR_STALL, vào đội
+        /// FR_PARTY, nhắn qua lại FR_CHAT (tối đa FR_CHAT_DAY lần mỗi người mỗi ngày), trần FR_MAX. Tab Gần đây giữ RECENT_MAX người
+        /// </summary>
+        public const int PAL_MAX = 50, RECENT_MAX = 30;
+        public const double PAL_FR_OK = 25, PAL_FR_NO = -10, PAL_ASK_CD = 600, PAL_TALK_MIN = 480, PAL_TALK_MAX = 1200;
+        public const double FR_TRADE = 4, FR_STALL = 1, FR_PARTY = 3, FR_CHAT = 1, FR_CHAT_DAY = 5, FR_MAX = 100;
+        /// <summary>Xếp hạng (vòng 8): mỗi bảng hiện RANK_TOP người đầu, cộng hàng của người chơi nếu ở ngoài</summary>
+        public const int RANK_TOP = 20;
+        /// <summary>
+        /// Điểm PK có sẵn của bot (để bảng xếp hạng PK có người): bot Đồ sát PK_BASE_DOSAT + PK_BASE_WAR × hiếu chiến × (0,5..1,5), bot Chiến
+        /// đấu 0..PK_BASE_CHIEN, cố định theo bot; cộng một điểm mỗi lần giết người chơi đang Luyện công
+        /// </summary>
+        public const double PK_BASE_DOSAT = 6, PK_BASE_WAR = 30, PK_BASE_CHIEN = 4;
+
         /// <summary>Lời hỏi mua: sau OFFER_CD giây nghỉ, trung bình OFFER_EVERY giây có một lời; lời mời chờ trả lời OFFER_S giây</summary>
         public const double OFFER_CD = 420, OFFER_EVERY = 240, OFFER_S = 90;
         /// <summary>Giá rao bán của bot: giá thương nhân thu mua (Items.SellPrice) nhân PRICE_K, rồi nhân theo máu buôn bán (tạm, vòng 4 làm giá thị trường)</summary>
@@ -116,10 +146,11 @@ namespace LacKiem.Data
         public static double LvlPerHour(double lvl) => lvl < 20 ? 1.6 : lvl < 40 ? 0.9 : lvl < 60 ? 0.5 : lvl < 80 ? 0.2 : lvl < 100 ? 0.08 : 0.03;
 
         /// <summary>
-        /// Kênh chat Thế giới: số tin tự nói mỗi phút theo số bot online, cộng lời đáp (REPLY_P) thì cao điểm khoảng 7 tin; nhân cài đặt tần suất của người chơi. Rao bán
-        /// bằng RAO_K phần số tin Thế giới
+        /// Kênh chat Thế giới: số tin tự nói mỗi phút theo số bot online; cộng lời đáp (REPLY_P), chuỗi cãi nhau, tin than chết, tin đội bot thì
+        /// cao điểm khoảng 7 tin (đo 23/12/2026: trần 5 tin tự nói ra khoảng 10 tin mỗi phút nên hạ xuống 3,5); nhân cài đặt tần suất của
+        /// người chơi. Rao bán bằng RAO_K phần số tin Thế giới
         /// </summary>
-        public static double WorldPerMin(int online) => Math.Max(0.3, Math.Min(5, online / 14.0));
+        public static double WorldPerMin(int online) => Math.Max(0.3, Math.Min(3.5, online / 20.0));
         public const double RAO_K = 0.35;
         /// <summary>Thông báo hệ thống (cường hóa, mốc cấp) mỗi phút khi đủ 50 bot online</summary>
         public const double SYS_PER_MIN = 0.12;
