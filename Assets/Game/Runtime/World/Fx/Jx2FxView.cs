@@ -133,6 +133,23 @@ namespace LacKiem.Runtime
             return false;
         }
 
+        /// <summary>Chiêu là cầm khúc, vũ đạo duy trì (SkillDef.Sit, Dance có vùng theo nhịp): hình bám người lặp suốt vùng thay cho hình lúc tung</summary>
+        static bool Held(string skill)
+        {
+            var sd = skill != null ? LacKiem.Data.Skills.SKILL[skill] : null;
+            return sd != null && (sd.Sit || sd.Dance) && sd.Kind == "nova" && sd.Ticks.HasValue;
+        }
+
+        /// <summary>Hiệu ứng đầu tiên có dữ liệu theo thứ tự vai</summary>
+        static Jx2Fx Pick(List<Jx2FxTable.Entry> l, string[] roles)
+        {
+            foreach (string role in roles) foreach (var en in l) if (en.Role == role) { var fx = Get(en); if (fx != null) return fx; }
+            return null;
+        }
+
+        /// <summary>Vai của hình bám người cho cầm khúc, vũ đạo: hiệu ứng bám người, rồi hiệu ứng ra chiêu, rồi đích, trúng</summary>
+        static readonly string[] KEEP_ROLES = { "persist", "burst", "target", "hit" };
+
         /* ---------- Sự kiện ---------- */
 
         Game game;
@@ -151,13 +168,24 @@ namespace LacKiem.Runtime
                 case CastEvent c:
                 {
                     var l = Of(c.Skill);
-                    if (l == null) break;
+                    // Cầm khúc, vũ đạo: hình bám người dựng theo vùng của khúc, điệu (Keep trong LateUpdate), không phát lúc tung
+                    if (l == null || Held(c.Skill)) break;
                     var v = I; v.game = g;
                     float cast = (float)Math.Max(0.1, g.Player.CastDur);
                     bool burst = false;
                     foreach (var en in l) if (en.Role == "burst") { burst = true; v.queue.Add((v.clock + Mathf.Min(en.Delay, cast * 0.8f), en)); }
                     // Chiêu chỉ có hiệu ứng bám người (tăng sức, khí công): phát một lượt lúc ra chiêu
                     if (!burst) foreach (var en in l) if (en.Role == "persist") { v.queue.Add((v.clock, en)); break; }
+                    break;
+                }
+                case ZoneHitEvent zh:
+                {
+                    // Nhịp cầm khúc, vũ đạo tới lượt một kẻ địch: hiệu ứng trúng đặt lên đúng kẻ đó
+                    var l = Of(zh.Skill);
+                    if (l == null) break;
+                    var v = I; v.game = g;
+                    var fx = Pick(l, HIT_ROLES);
+                    if (fx != null) v.Spawn(fx, zh.X, zh.Y, Iso.Yaw(g.Player.Dir), false, 0, null);
                     break;
                 }
                 case FxEvent f:
@@ -253,7 +281,8 @@ namespace LacKiem.Runtime
         Live Spawn(Jx2Fx fx, double x, double y, float yaw, bool loop, float life, Projectile proj, bool follow = false)
         {
             if (fx == null || fx.Elems.Length == 0 || !Mats()) return null;
-            if (lives.Count >= CAP) Kill(0);
+            // Quá trần thì bỏ hiệu ứng cũ nhất, chừa hình bám đạn, bẫy, vùng (cầm khúc, vũ đạo lặp suốt vùng; bỏ đi là hình giật về đầu)
+            if (lives.Count >= CAP) { int k = 0; while (k < lives.Count - 1 && (lives[k].Proj != 0 || lives[k].Zone != 0)) k++; Kill(k); }
             Live lv;
             if (pool.TryGetValue(fx, out var st) && st.Count > 0) { lv = st.Pop(); lv.Root.gameObject.SetActive(true); }
             else
@@ -382,13 +411,15 @@ namespace LacKiem.Runtime
                 }
             }
 
-            // Vùng theo nhịp của chiêu sinh từ JX2 (cầm khúc, vũ đạo, trận kỳ, vùng sát khí): mỗi nhịp phát lại hiệu ứng ở tâm vùng
-            // (đích, trúng, tan, rồi bám người, ra chiêu); vùng quanh thân đi theo người. Chiêu làm tay giữ hình riêng của SkillFx
+            // Vùng theo nhịp của chiêu sinh từ JX2 (trận kỳ, vùng sát khí): mỗi nhịp phát lại hiệu ứng ở tâm vùng (đích, trúng, tan, rồi
+            // bám người, ra chiêu); vùng quanh thân đi theo người. Cầm khúc, vũ đạo thì một hình bám người lặp suốt vùng (Keep), hiệu ứng
+            // trúng đặt lên từng kẻ địch theo ZoneHitEvent. Chiêu làm tay giữ hình riêng của SkillFx
             if (g.Zones.Count > 0)
             {
                 foreach (var z in g.Zones)
                 {
                     if (!z.Friendly || z.Trap || z.Skill == null || z.T < 0 || !LacKiem.Data.SkillsJx2.IsJx(z.Skill.Branch)) continue;
+                    if ((z.Skill.Sit || z.Skill.Dance) && z.Owner == pl.Id) { Keep(z, pl); continue; }
                     if (zoneNext.TryGetValue(z.Id, out var nt) && nt > clock) continue;
                     zoneNext[z.Id] = clock + Mathf.Max(0.5f, (float)z.Every);
                     var l = Of(z.Skill.Id);
@@ -416,6 +447,20 @@ namespace LacKiem.Runtime
                 if (lv.FollowPlayer) { lv.X = pl.X; lv.Y = pl.Y; }
                 Pose(lv);
             }
+        }
+
+        /// <summary>
+        /// Cầm khúc, vũ đạo: một hiệu ứng bám người lặp suốt thời gian vùng (Live.Zone giữ id vùng, vùng mất thì Seen tắt và hình tan),
+        /// thay cho dựng lại mỗi nhịp ở chân người chơi
+        /// </summary>
+        void Keep(Zone z, Actor pl)
+        {
+            if (byZone.TryGetValue(z.Id, out var kl)) { kl.Seen = true; return; }
+            var l = Of(z.Skill.Id);
+            var fx = l != null ? Pick(l, KEEP_ROLES) : null;
+            if (fx == null) return;
+            var nl = Spawn(fx, pl.X, pl.Y, Iso.Yaw(pl.Dir), true, 0, null, true);
+            if (nl != null) { nl.Zone = z.Id; byZone[z.Id] = nl; }
         }
 
         static float At(float[] t, int n, float ms, out int a, out int b)

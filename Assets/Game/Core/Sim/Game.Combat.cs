@@ -73,6 +73,8 @@ namespace LacKiem.Sim
         void Begin(string id, SkillDef sd, double target, double x, double y)
         {
             var p = Player;
+            // Đang tấu cầm khúc mà ra đòn khác: khúc dừng trước (Game.Song.cs)
+            if (Playing != null) StopSong();
             p.Mp -= MpCost(sd); if (Tr(sd.Cd)) Cds[id] = sd.Cd * (1 - p.St.Cdr);
             // Vận tụ khí theo nhịp của cấp chiêu, không theo tốc đánh
             p.State = "cast"; p.StateT = 0; p.CastDur = sd.Gather ? sd.Cast : sd.Cast / (1 + Math.Min(Attrs.CAPS.Haste, p.St.Haste + Mod(p, ModK.Haste))); p.Path = new List<Pt>();
@@ -104,6 +106,9 @@ namespace LacKiem.Sim
                 pend.Rx = dx / d; pend.Ry = dy / d; pend.RushLeft = go; pend.RushV = go / Math.Max(0.05, p.CastDur * (sd.Impact ?? 0.45));
                 p.Dir = JsMath.Atan2(dy, dx);
             }
+            // Cầm khúc ngồi tấu: ngồi xuống SIT_IN giây, không theo tốc đánh, bỏ lệnh đánh và chiêu xếp hàng đang có (còn lệnh thì khúc
+            // dừng ngay); tới mốc thì SongTick phát khúc (Game.Song.cs)
+            if (sd.Sit) { p.CastDur = Skills.SIT_IN; Order = null; Queued = null; NpcGoal = null; trapGo = null; }
             Emit(new CastEvent { Skill = id, X = p.X, Y = p.Y });
         }
         /// <summary>
@@ -997,6 +1002,8 @@ namespace LacKiem.Sim
             {
                 var z = zones[zi];
                 double was = z.T; z.T += dt; if (Tr(z.Follow)) { z.X = p.X; z.Y = p.Y; }
+                // Cầm khúc ngồi tấu: nhịp do SongTick đánh (Game.Song.cs); vùng chỉ bám người, khúc đã dừng (chết, bị ngắt) thì tan
+                if (z.Friendly && z.Owner == p.Id && z.Skill != null && z.Skill.Sit) { if (Playing != z.Skill.Id) z.T = z.Dur + 1; continue; }
                 if (z.Chase.HasValue) { var cm = MobAlive(z.Chase.Value); if (cm != null) { z.X = cm.X; z.Y = cm.Y; } }
                 if (z.T < 0) continue;
                 // Sự kiện nổ không mang id chiêu là của vùng địch (Director coi là vùng địch nổ); vùng trễ của người chơi không phát
@@ -1030,6 +1037,8 @@ namespace LacKiem.Sim
         void ZoneTry(Zone z, Actor o, Actor m)
         {
             if (!(m.Hp > 0 && JsMath.Hypot(m.X - z.X, m.Y - z.Y) < z.R + (z.Friendly ? m.R : 0))) return;
+            // Cầm khúc, vũ đạo: báo kẻ địch tới lượt trúng để hình đặt hiệu ứng trúng lên nó (vùng theo nhịp không phát FxEvent)
+            if (z.Friendly && z.Skill != null && z.Skill.Dance) Emit(new ZoneHitEvent { Skill = z.Skill.Id, X = m.X, Y = m.Y, Id = m.Id });
             Hit(o, m, z.Coef, z.Skill);
             // Vùng đẩy lùi (vũ đạo Mị Hoa): mỗi nhịp đẩy kẻ địch ra xa tâm vùng; boss không bị đẩy
             if (z.Friendly && !z.Trap && Tr(z.Skill?.Push) && m.Hp > 0 && m.Def?.Boss != true) Knock(m, m.X - z.X, m.Y - z.Y, z.Skill.Push.Value);

@@ -196,14 +196,18 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>Đặt và cho nhân vật cử động theo actor người chơi; pos là vị trí sim đã nội suy</summary>
-        public void Draw(Game g, Actor a, Vector2 pos, float dt, bool talking) =>
-            DrawAs(a, pos, dt, talking, g.C.Sect, g.C.Equip?["weapon"], g.Riding, g.CurMount?.Model, g.CombatT < 4);
+        public void Draw(Game g, Actor a, Vector2 pos, float dt, bool talking)
+        {
+            // Cầm khúc ngồi tấu (Game.Playing) và vũ đạo (Game.Dancing; vùng của cầm khúc cũng mang Dance nên chỉ lấy khi không tấu)
+            string song = g.Playing;
+            DrawAs(a, pos, dt, talking, g.C.Sect, g.C.Equip?["weapon"], g.Riding, g.CurMount?.Model, g.CombatT < 4, song, song == null ? g.Dancing : null);
+        }
 
         /// <summary>
         /// Như Draw nhưng phái, vũ khí, ngựa truyền vào: dùng cho cả đồng đội bot (người chơi ảo dùng đúng model người chơi, chủ dự án
-        /// 22/12/2026), không đọc nhân vật chính
+        /// 22/12/2026), không đọc nhân vật chính. playing, dancing: cầm khúc đang tấu, điệu đang múa (HeroMotion.In)
         /// </summary>
-        public void DrawAs(Actor a, Vector2 pos, float dt, bool talking, string sectId, Item weapon, bool ride, string mountModel, bool combat)
+        public void DrawAs(Actor a, Vector2 pos, float dt, bool talking, string sectId, Item weapon, bool ride, string mountModel, bool combat, string playing = null, string dancing = null)
         {
             float target = Iso.Yaw(a.Dir);
             yaw = snap ? target : Mathf.LerpAngle(yaw, target, 1 - Mathf.Exp(-dt * 14));
@@ -236,7 +240,7 @@ namespace LacKiem.Runtime
                 Attack = castAttack, Armed = weapon != null && (weapon.WeaponType == null || MELEE.Contains(weapon.WeaponType)),
                 Talking = talking, Combat = combat, Skill = castId, Weapon = weapon?.WeaponType, Ride = ride && horse != null,
                 CastSerial = castSerial, HitSerial = hitSerial, LootSerial = lootSerial, CastDur = a.CastDur, Speed = spd,
-                ImpactAt = StrikeTiming.ImpactAt(a.CastDur, castFrac),
+                ImpactAt = StrikeTiming.ImpactAt(a.CastDur, castFrac), Playing = playing, Dancing = dancing,
             };
             motion.Step(s, dt);
             body.Animate(dt, motion.Clip, motion.Rate, motion.Restart);
@@ -275,6 +279,10 @@ namespace LacKiem.Runtime
             public double ImpactAt;
             /// <summary>Tốc độ di chuyển, chiều cao người mỗi giây</summary>
             public float Speed;
+            /// <summary>Cầm khúc đang tấu (Game.Playing, cả lúc ngồi xuống): ngồi xuống rồi gẩy đàn lặp, thay mọi động tác khác; null là không tấu</summary>
+            public string Playing;
+            /// <summary>Điệu múa đang múa (Game.Dancing, không tính cầm khúc): clip múa lặp làm động tác nền thay đứng, đi, chạy</summary>
+            public string Dancing;
         }
 
         /// <summary>Tốc độ tự nhiên của clip đi, chạy, chạy nhanh (chiều cao người mỗi giây, ước từ chu kỳ bước; chỉnh khi soi chân trượt)</summary>
@@ -315,6 +323,74 @@ namespace LacKiem.Runtime
         public static Func<string, string[]> JxAniHorse = id => SkillsJx2.JX2_ANI_HORSE.TryGetValue(id, out var n) ? n : null;
         /// <summary>Động tác đòn theo sau của xung kích khi đang cưỡi (cột AniBurstSkillOnHorse của chiêu FollowingSkillID trong JX2)</summary>
         public static Func<string, string[]> JxAniFollow = id => SkillsJx2.JX2_ANI_FOLLOW.TryGetValue(id, out var n) ? n : null;
+        /// <summary>Chuỗi động tác [vào, lặp] của chiêu (JX2_ANI_SEQ; cầm khúc: ngồi xuống 弹琴1a rồi gẩy đàn 弹琴1b); null là không có chuỗi</summary>
+        public static Func<string, string[]> JxAniSeq = id => SkillsJx2.JX2_ANI_SEQ.TryGetValue(id, out var n) ? n : null;
+        /// <summary>
+        /// Động tác đứng dậy khi khúc dừng (停琴1) và ngồi thiền giữ khung cuối cho thân không có động tác đàn (打坐). Clip đàn, đứng dậy,
+        /// múa chỉ dáng nữ JX2 (FM_SEX) có; dáng nam chỉ có ngồi thiền
+        /// </summary>
+        public const string SONG_UP = "停琴1", SONG_SIT = "打坐";
+
+        /* ---------- Cầm khúc ngồi tấu, vũ đạo ---------- */
+
+        // Cầm khúc đang phát động tác (id), clip ngồi xuống, clip gẩy đàn lặp, clip giữ khung cuối khi thân thiếu clip đàn, giây đã tấu
+        string song, songIn, songLoop, songHold; float songT;
+        // Clip lặp nền (đàn, múa): clip đã lặp ở khung trước, clip lặp khung này, giây đã phát trong vòng hiện tại
+        string loopPrev, loopRole; float loopT;
+        // Điệu múa đã tra clip gần nhất (khỏi ghép chuỗi tên mỗi khung)
+        string danceId, danceRole;
+
+        /// <summary>Bắt đầu phát động tác cầm khúc: chuỗi [vào, lặp] của chiêu; thân thiếu clip đàn thì ngồi thiền giữ khung cuối</summary>
+        void SongBegin(string id)
+        {
+            song = id; songT = 0; songIn = songLoop = null; shot = next = then = null; tail = false;
+            var seq = JxAniSeq?.Invoke(id);
+            if (seq != null && seq.Length >= 2 && Has(P + seq[1])) { songLoop = P + seq[1]; if (Has(P + seq[0])) songIn = P + seq[0]; }
+            songHold = Has(P + SONG_SIT) ? P + SONG_SIT : Has("niem") ? "niem" : "dung";
+        }
+
+        /// <summary>Mỗi khung khi đang tấu: clip ngồi xuống một lượt ở tốc độ gốc, rồi clip gẩy đàn lặp lại từ đầu mỗi khi hết độ dài</summary>
+        void SongStep(float dt)
+        {
+            bool start = songT <= 0; songT += dt;
+            if (songLoop == null) { Play(songHold, 1, start); return; } // ngồi thiền: clip không lặp nên giữ khung cuối
+            if (songIn != null && songT < len(songIn)) { Play(songIn, 1, start); return; }
+            Loop(songLoop, dt);
+        }
+
+        /// <summary>Khúc vừa dừng: đứng yên thì phát động tác đứng dậy một lượt (đi, ra đòn thì phần sau đè lên)</summary>
+        void SongEnd(bool moving)
+        {
+            song = null;
+            if (!moving && Has(P + SONG_UP)) Shot(P + SONG_UP, len(P + SONG_UP), false);
+        }
+
+        /// <summary>
+        /// Phát clip như clip lặp, tốc độ gốc, hết độ dài thì phát lại từ đầu: clip đàn, múa nướng từ JX2 chưa đánh dấu lặp (Jx2HeroImport
+        /// chỉ đánh dấu tên có 站立, 行走, 奔跑, 循环). Khung trước không lặp clip này thì phát từ đầu
+        /// </summary>
+        void Loop(string role, float dt)
+        {
+            loopRole = role;
+            if (loopPrev != role) { loopT = 0; Play(role, 1, true); return; }
+            loopT += dt; float l = len(role); bool again = l > 0.05f && loopT >= l;
+            if (again) loopT = 0;
+            Play(role, 1, again);
+        }
+
+        /// <summary>Chiêu là điệu múa duy trì (vũ đạo Vũ Tiên: Dance, không ngồi tấu)</summary>
+        static bool Dances(string id) { var d = id != null ? Skills.SKILL[id] : null; return d != null && d.Dance && !d.Sit && d.Kind == "nova"; }
+
+        /// <summary>Clip múa của điệu (JX2_ANI, tên đầu tiên thân có); null là không múa hoặc thân thiếu clip (dáng nam giữ động tác cũ)</summary>
+        string DanceRole(string id)
+        {
+            if (id == null) return null;
+            if (id == danceId) return danceRole;
+            danceId = id; danceRole = null;
+            var jn = JxAni?.Invoke(id);
+            if (jn != null) foreach (var n in jn) if (Has(P + n)) { danceRole = P + n; break; }
+            return danceRole;
+        }
         bool ride;
         /// <summary>Loại vũ khí sang tiền tố động tác cưỡi ngựa của JX2 (骑马<tiền tố><hành động>); thiếu thì 空手</summary>
         static readonly Dictionary<string, string> RSET = new Dictionary<string, string>
@@ -481,20 +557,35 @@ namespace LacKiem.Runtime
             // Vừa lên hoặc xuống ngựa: bỏ động tác đang dở (đòn đi bộ không phát tiếp trên lưng ngựa)
             if (s.Ride != ride) { ride = s.Ride; if (!s.Casting) shot = next = then = null; }
             Restart = false;
+            loopPrev = loopRole; loopRole = null;
             if (first) { first = false; castSeen = s.CastSerial; hitSeen = s.HitSerial; lootSeen = s.LootSerial; }
             if (s.Dead)
             {
-                if (!dead) { dead = true; shot = next = null; Play("chet", 1, true); }
+                if (!dead) { dead = true; shot = next = null; song = null; Play("chet", 1, true); }
                 return; // clip chết không lặp nên giữ khung cuối
             }
             dead = false;
+
+            // Cầm khúc ngồi tấu (Game.Playing): ngồi xuống rồi gẩy đàn lặp tới khi khúc dừng; động tác của lần tung khúc, trúng đòn, nhặt đồ nhường
+            if (s.Playing != null)
+            {
+                // Khúc mới, hoặc tung lại đúng khúc đang tấu (lần tung mới): ngồi xuống lại từ đầu
+                if (song != s.Playing || s.CastSerial != castSeen) SongBegin(s.Playing);
+                castSeen = s.CastSerial; hitSeen = s.HitSerial; lootSeen = s.LootSerial;
+                SongStep(dt); return;
+            }
+            if (song != null) SongEnd(s.Moving);
+            // Vũ đạo (Game.Dancing; lúc đang tung điệu thì theo chiêu đang tung): clip múa của điệu là động tác nền
+            string dance = ride ? null : DanceRole(s.Dancing ?? (s.Casting && Dances(s.Skill) ? s.Skill : null));
 
             if (s.CastSerial != castSeen)
             {
                 castSeen = s.CastSerial; next = then = null; tail = false;
                 float dur = (float)Math.Max(0.15, s.CastDur), ti = (float)(s.ImpactAt > 0 ? s.ImpactAt : StrikeTiming.ImpactAt(s.CastDur));
                 nextImpact = -1;
-                if (SkillShot(s.Skill, dur, ti)) { }
+                // Tung điệu múa: không nén clip múa vào thời gian ra đòn 0,5 giây, động tác nền múa lặp suốt điệu
+                if (dance != null && Dances(s.Skill)) shot = null;
+                else if (SkillShot(s.Skill, dur, ti)) { }
                 else if (s.Attack) Shot(s.Armed && Has("chem") ? "chem" : punch++ % 2 == 0 ? "dam_1" : "dam_2", dur, true, ti);
                 else if (ti >= 1.2f && Has("tu_khi") && Has("niem") && Has("phong"))
                 {
@@ -509,12 +600,13 @@ namespace LacKiem.Runtime
             if (s.HitSerial != hitSeen)
             {
                 hitSeen = s.HitSerial;
-                if (shot == null && !s.Moving && !s.Casting) { var r = hitAlt++ % 2 == 0 ? "trung_1" : "trung_2"; Shot(r, len(r), false); }
+                // Đang múa thì trúng đòn không cắt điệu (quái đánh trả liên tục, điệu sẽ giật về đầu mãi)
+                if (shot == null && !s.Moving && !s.Casting && dance == null) { var r = hitAlt++ % 2 == 0 ? "trung_1" : "trung_2"; Shot(r, len(r), false); }
             }
             if (s.LootSerial != lootSeen)
             {
                 lootSeen = s.LootSerial;
-                if (shot == null && !s.Moving && !s.Casting) Shot("nhat", len("nhat") / 1.3f, false);
+                if (shot == null && !s.Moving && !s.Casting && dance == null) Shot("nhat", len("nhat") / 1.3f, false);
             }
 
             if (shot != null)
@@ -542,6 +634,9 @@ namespace LacKiem.Runtime
                 }
                 if (shot != null) { Clip = W(shot); Rate = shotRate; return; }
             }
+
+            // Đang múa: điệu múa lặp thay đứng, đi, chạy (đánh thường ở trên vẫn phát shot đòn rồi quay về múa)
+            if (dance != null) { Loop(dance, dt); return; }
 
             if (s.Moving && ride)
             {

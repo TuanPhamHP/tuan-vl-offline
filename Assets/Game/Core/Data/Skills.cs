@@ -80,6 +80,12 @@ namespace LacKiem.Data
         /// </summary>
         public const double WALL_HALF = 0.45, WALL_PUSH = 0.6, WALL_HIT = 1, WALL_STEP = 0.1;
 
+        /// <summary>
+        /// Cầm khúc ngồi tấu (SkillDef.Sit): giây ngồi xuống trước nhịp tấu đầu tiên, không theo tốc đánh (động tác 弹琴1a của JX2 dài
+        /// khoảng 0,8 giây, ước lượng; chủ dự án 23/12/2026)
+        /// </summary>
+        public const double SIT_IN = 0.8;
+
         /// <summary>Luồng kiếm tỏa ra sau vụ nổ (SkillDef.Rays): tốc độ bay (ô mỗi giây) và bán kính xét trúng của mỗi luồng</summary>
         public const double RAY_V = 11, RAY_R = 0.5;
 

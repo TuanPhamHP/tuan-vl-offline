@@ -12,7 +12,7 @@ namespace LacKiem.Sim
         /* ================= Lệnh: người chơi và bot dùng chung ================= */
         public bool MoveTo(double x, double y)
         {
-            if (Dead) return false; Order = null; Channel = null; NpcGoal = null; Gathering = false; trapGo = null;
+            if (Dead) return false; StopSong(); Order = null; Channel = null; NpcGoal = null; Gathering = false; trapGo = null;
             var path = PathFind.FindPath(Map, new Pt(Player.X, Player.Y), new Pt(x, y)); Player.Path = path; return path.Count > 0;
         }
         static readonly double[] NUDGE_K = { 0.9, 0.5 };
@@ -20,7 +20,7 @@ namespace LacKiem.Sim
         /** Đi thẳng theo hướng (WASD) */
         public void Nudge(double dx, double dy)
         {
-            var p = Player; if (Dead) return; Order = null; Channel = null; NpcGoal = null; Gathering = false; trapGo = null; double l = JsMath.Hypot(dx, dy); if (!Tr(l)) return;
+            var p = Player; if (Dead) return; StopSong(); Order = null; Channel = null; NpcGoal = null; Gathering = false; trapGo = null; double l = JsMath.Hypot(dx, dy); if (!Tr(l)) return;
             foreach (var k in NUDGE_K) { var t = new Pt(p.X + dx / l * k, p.Y + dy / l * k); if (!Blocked(t.X, t.Y)) { p.Path = new List<Pt> { t }; return; } }
             var tx = new Pt(p.X + JsSign(dx) * 0.4, p.Y); var ty = new Pt(p.X, p.Y + JsSign(dy) * 0.4);
             if (Tr(dx) && !Blocked(tx.X, tx.Y)) p.Path = new List<Pt> { tx }; else if (Tr(dy) && !Blocked(ty.X, ty.Y)) p.Path = new List<Pt> { ty };
@@ -31,11 +31,12 @@ namespace LacKiem.Sim
             if (Dead || CanCast(id) != "ok") return;
             // Chiêu vận tụ khí đi qua Gather (đứng yên vận tới đầy)
             if (Skills.SKILL[id]?.Gather == true) { Gather(); return; }
-            Channel = null; Gathering = false; if (Player.State == "cast") Queued = id; else Cast(id);
+            // Đang tấu cầm khúc (cả lúc ngồi xuống): khúc dừng ngay rồi tung, không xếp hàng chờ hết khúc (Game.Song.cs)
+            Channel = null; Gathering = false; StopSong(); if (Player.State == "cast") Queued = id; else Cast(id);
         }
-        public void Stop() { Player.Path = new List<Pt>(); Order = null; Queued = null; NpcGoal = null; Gathering = false; trapGo = null; }
+        public void Stop() { StopSong(); Player.Path = new List<Pt>(); Order = null; Queued = null; NpcGoal = null; Gathering = false; trapGo = null; }
         /// <summary>Đánh một mục tiêu bằng chiêu skill (mặc định đòn thường); lặp lại thì sau đó đánh bằng main (mặc định đòn thường)</summary>
-        public void Attack(double target, string skill = null, bool repeat = true, string main = null) { if (Dead) return; skill = skill ?? main ?? BasicId; if (skill == null) return; Channel = null; NpcGoal = null; Gathering = false; trapGo = null; Order = new Order { Target = target, Skill = skill, Repeat = repeat, Main = main }; }
+        public void Attack(double target, string skill = null, bool repeat = true, string main = null) { if (Dead) return; skill = skill ?? main ?? BasicId; if (skill == null) return; StopSong(); Channel = null; NpcGoal = null; Gathering = false; trapGo = null; Order = new Order { Target = target, Skill = skill, Repeat = repeat, Main = main }; }
         /// <summary>Đòn thường của bộ chiêu đang dùng; null khi phái có nhánh mà chưa chọn nhánh</summary>
         public string BasicId => Skills.Basic(C.Sect, C.Branch)?.Id;
         /// <summary>

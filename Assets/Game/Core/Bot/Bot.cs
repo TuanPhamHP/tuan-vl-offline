@@ -115,12 +115,35 @@ namespace LacKiem.Bot
             if (g.Channel != null) { Set("Thần hành tới " + World.MAP[g.Channel.Map].Name); return; }
             if (Skills.NeedBranch(c.Sect, c.Branch)) g.ChooseBranch(PickBranch(c.Sect));
             Grow(); Ride();
+            if (SongHold(dt)) return;
             if (Simple) { ThinkSimple(dt); return; }
             WatchSide(dt); WatchSect(dt);
             if (c.Sect == "tanthu" && c.Lvl >= Skills.SECT_JOIN_LVL && string.IsNullOrEmpty(f.AutoSect) && !sectHint) { sectHint = true; g.Log("Đủ cấp bái sư. Gặp Sứ giả Tịch Phong trong trấn để chọn môn phái, hoặc chọn phái tự nhập trong Chỉnh auto.", "bot"); }
             // Trong trận lôi đài (map lôi đài tính là thành) auto vẫn đánh như ở bãi
             if (g.Town && g.Duel == null) { DoTown(); return; }
             DoField(dt);
+        }
+
+        double songIdle;
+        /// <summary>
+        /// Đang ngồi tấu cầm khúc (Game.Playing, Nga My Tục Gia): còn quái trong vòng khúc thì ngồi tấu tiếp, không ra lệnh nào (lệnh đi,
+        /// đánh, tung chiêu đều dừng khúc); vắng quái SONG_IDLE giây thì dừng khúc rồi làm việc như thường. Vẫn né vùng địch sắp nổ và
+        /// bỏ khúc ngay khi boss chưa đủ sức đánh lại gần, để phần dưới chạy tránh. true là nhịp này chỉ ngồi tấu
+        /// </summary>
+        bool SongHold(double dt)
+        {
+            var g = G; var id = g.Playing; if (id == null) { songIdle = 0; return false; }
+            var p = g.Player; var sd = Skills.SKILL[id]; Goal go = null; bool near = false;
+            if (Cfg.Dodge && Dodge()) { songIdle = 0; return true; }
+            foreach (var m in g.Mobs)
+            {
+                if (m.Hp <= 0 || m.Returning == true || g.IsProp(m) || Dist(m.X, m.Y, p.X, p.Y) >= sd.Radius + m.R) continue;
+                if (m.Def.Boss == true && !Allowed(m, go ??= Simple ? Stay() : GoalOf())) { songIdle = 0; g.StopSong(); return false; }
+                near = true;
+            }
+            if (near) songIdle = 0; else songIdle += dt;
+            if (songIdle < BotConfig.SONG_IDLE) { Set("Tấu " + sd.Name); return true; }
+            songIdle = 0; g.StopSong(); return false;
         }
 
         /// <summary>

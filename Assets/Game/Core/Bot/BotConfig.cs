@@ -50,5 +50,7 @@ namespace LacKiem.Bot
         public const double DUNGEON_WAIT = 3;
         /// <summary>Chết chừng này lần trong 7 phút ở chế độ chỉ đánh và nhặt thì auto tự tắt (bãi quá sức)</summary>
         public const int ANCHOR_DEATHS = 3;
+        /// <summary>Đang ngồi tấu cầm khúc (Game.Playing) mà không còn quái trong vòng khúc chừng này giây thì auto dừng khúc, đứng dậy</summary>
+        public const double SONG_IDLE = 2;
     }
 }

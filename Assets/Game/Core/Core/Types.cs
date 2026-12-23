@@ -320,6 +320,12 @@ namespace LacKiem.Core
         /// đang múa rồi mới tăng sức
         /// </summary>
         public bool Dance;
+        /// <summary>
+        /// Cầm khúc ngồi tấu (Nga My Tục Gia, chủ dự án 23/12/2026; đi cùng Dance): tung thì ngồi xuống Skills.SIT_IN giây rồi tấu đủ
+        /// Ticks × Every giây (không chia theo tốc đánh), mỗi nhịp đánh kẻ địch quanh thân, người đứng yên (State "song"); bước đi, ra
+        /// lệnh khác, choáng, định thân, hết nội lực thì khúc dừng. Lõi ở Sim/Game.Song.cs, Game.Playing là khúc đang tấu
+        /// </summary>
+        public bool Sit;
         /// <summary>Bị động chỉ có tác dụng khi đang cầm loại vũ khí này (WEAPON_TYPES; Thiếu Lâm đao pháp, côn pháp); null là mọi vũ khí</summary>
         public string Weapon;
         /// <summary>

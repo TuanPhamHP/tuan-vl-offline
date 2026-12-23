@@ -341,6 +341,18 @@ def ani_names(s, col):
     return out
 
 
+def ani_seq(s, col):
+    """Chuỗi động tác: bảng chiêu client ghi dấu ':' ở đầu (':弹琴1a,弹琴1b') là engine phát lần lượt, động tác đầu một lần (ngồi xuống),
+    động tác sau là vòng lặp (gẩy đàn); không có dấu ':' thì các tên là phương án thay thế (ani_names) và trả None. Giữ đủ thứ tự, không
+    bỏ trùng (':冲锋1,冲锋1' là vào và lặp cùng một động tác). Nhiều chuỗi thay thế nhau cách bằng '|' (':刀易筋经,刀易筋经|:棍易筋经,…')
+    thì lấy chuỗi đầu"""
+    a = ((s.get('client') or {}).get(col) or '').split('|')[0].strip()
+    if not a.startswith(':'): return None
+    out = [p.strip().lstrip('*').strip() for p in re.split(r'[,，]', a[1:])]
+    out = [p for p in out if p]
+    return out if len(out) >= 2 else None
+
+
 def per_target(mi):
     """Số viên của một lượt sinh đạn trúng một mục tiêu và khoảng khung giữa hai viên"""
     n, f, gd = mi['n'], mi['form'], mi['gd']

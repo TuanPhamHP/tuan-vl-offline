@@ -10,8 +10,11 @@
 # Cầm khúc Nga My Tục Gia (Type 10): khúc đàn quanh thân trong thời gian ghi ở mô tả (14–15 giây), mỗi giây trừ nội lực
 # (cost_mana_per_second), mỗi lúc một khúc. Lõi: SkillDef.Dance (vùng bám người, Drain nội lực mỗi giây, tung khúc khác thì khúc cũ dừng),
 # không niệm. Drain không đổi theo cấp nên lấy trung bình cấp 1 và cấp cao nhất (ước lượng)
+# Sit (chủ dự án 23/12/2026: "thi triển chiêu sẽ ngồi gẩy đàn, gây damage, hiệu ứng, liên tục trong thời gian tung chiêu dài"): tung khúc
+# thì ngồi xuống Skills.SIT_IN giây rồi ngồi tấu đủ Ticks × Every giây, người đứng yên; bước đi, ra lệnh khác, choáng, hết nội lực thì
+# khúc dừng (JX2 state_move_del_magic). Lõi ở Core/Sim/Game.Song.cs
 def song(ticks, every, drain, why):
-    cs = {'Dance': True}
+    cs = {'Dance': True, 'Sit': True}
     if drain: cs['Drain'] = drain
     return {'kind': 'nova', 'ticks': ticks, 'every': every, 'follow': True, 'cast': 0.5, 'impact': None, 'cs': cs,
             'lo': {'ticks': ticks, 'every': every}, 'why': why}
@@ -102,8 +105,8 @@ OVR = {
     100: song(15, 1, 9, 'cầm khúc 15 giây làm chậm kẻ địch quanh thân, trừ 6 → 12 nội lực mỗi giây, mỗi lúc một khúc, không niệm'),
     101: dict(song(15, 1, 8, 'cầm khúc 15 giây, mỗi giây một đợt sát thương, có xác suất choáng 2 giây (trước 1 giây), trừ 7 → 8 nội lực mỗi giây, mỗi lúc một khúc, không niệm'),
               debuff_dur=2, lo={'ticks': 15, 'every': 1, 'debuff_dur': 2}),
-    102: {'cast': 0.5, 'impact': None, 'cs': {'Dance': True},
-          'why': 'Trấn Hồn Khúc 15 giây là cầm khúc: không niệm, tung thì khúc khác dừng (mỗi lúc một khúc)'},
+    102: {'cast': 0.5, 'impact': None, 'cs': {'Dance': True, 'Sit': True},
+          'why': 'Trấn Hồn Khúc 15 giây là cầm khúc: không niệm, ngồi (bay lơ lửng) tấu suốt khúc, tung thì khúc khác dừng (mỗi lúc một khúc)'},
     # Đoạn Thủy Tâm Pháp: thu nội khí, ngắt ngay cầm khúc đang tấu (thêm sau khi lõi cho chiêu buff Dance không có Buff chỉ ngưng điệu)
     94: {'kind': 'buff', 'buff': None, 'cast': 0.3, 'cs': {'Dance': True}, 'why': 'ngắt ngay cầm khúc đang tấu, không có tăng sức kèm theo'},
 }

@@ -138,6 +138,11 @@ def anis(s, col='AniBurstSkillNotOnHorse'):
     return J.ani_names(s, col)
 
 
+def anis_seq(s, col='AniBurstSkillNotOnHorse'):
+    """Chuỗi động tác [vào, lặp, ...] khi bảng chiêu client ghi dấu ':' (cầm khúc Nga My: ngồi xuống rồi gẩy đàn); không thì None"""
+    return J.ani_seq(s, col)
+
+
 def default_interval(s):
     for i in ('1', '2', '3'):
         if s.get('DefaultAttrib' + i) == 'skill_cast_interval': return float(s.get('DefaultValue' + i) or 0)
@@ -552,6 +557,7 @@ def main(write=True):
             if int(x) not in BOOK_SK: BOOK_SK[int(x)] = int(c[7] or 45); book_by_route.setdefault(int(c[4]), []).append(int(x))
     sects, branches, skills, ani, icon, stat = [], [], [], {}, {}, []
     aniH, aniF = {}, {}
+    aniS = {}   # id chiêu → chuỗi động tác [vào, lặp, ...] (JX2_ANI_SEQ)
     seen_sect = set()
     for r in ORDER:
         sect, bname, wts, basic_id = ROUTES[r]
@@ -594,6 +600,8 @@ def main(write=True):
             skills.append(line); kinds[kind] = kinds.get(kind, 0) + 1
             a = anis(s)
             if a: ani[sid] = a
+            q = anis_seq(s)
+            if q: aniS[sid] = q
             a = anis(s, 'AniBurstSkillOnHorse')
             if a: aniH[sid] = a
             # Xung kích: động tác đòn theo sau khi tới nơi (chiêu FollowingSkillID, Bôn Lang Thương 杨家奔狼枪)
@@ -611,6 +619,8 @@ def main(write=True):
             skills.append(line); kinds['mật tịch'] = kinds.get('mật tịch', 0) + 1
             a = anis(s)
             if a: ani[sid] = a
+            q = anis_seq(s)
+            if q: aniS[sid] = q
             a = anis(s, 'AniBurstSkillOnHorse')
             if a: aniH[sid] = a
             ic = (s.get('client') or {}).get('Icon')
@@ -661,6 +671,14 @@ def main(write=True):
     o.append('        public static readonly Dictionary<string, string[]> JX2_ANI = new Dictionary<string, string[]>')
     o.append('        {')
     for k, v in ani.items(): o.append('            ["%s"] = new[] { %s },' % (k, ', '.join(cs(x) for x in v)))
+    o.append('        };'); o.append('')
+    o.append('        /// <summary>')
+    o.append('        /// Chiêu có chuỗi động tác (bảng chiêu client ghi dấu \':\' ở đầu): động tác đầu phát một lần, động tác sau là vòng lặp (cầm khúc')
+    o.append('        /// Nga My: ngồi xuống 弹琴1a rồi gẩy đàn 弹琴1b). JX2_ANI giữ cùng các tên nhưng coi là phương án thay thế')
+    o.append('        /// </summary>')
+    o.append('        public static readonly Dictionary<string, string[]> JX2_ANI_SEQ = new Dictionary<string, string[]>')
+    o.append('        {')
+    for k, v in aniS.items(): o.append('            ["%s"] = new[] { %s },' % (k, ', '.join(cs(x) for x in v)))
     o.append('        };'); o.append('')
     o.append('        /// <summary>Như JX2_ANI nhưng là động tác khi đang cưỡi ngựa (cột AniBurstSkillOnHorse)</summary>')
     o.append('        public static readonly Dictionary<string, string[]> JX2_ANI_HORSE = new Dictionary<string, string[]>')

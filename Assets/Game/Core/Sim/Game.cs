@@ -371,6 +371,8 @@ namespace LacKiem.Sim
                 p.Mp -= tb.Drain.Value * dt;
                 if (p.Mp <= 0) { p.Mp = 0; string off = tb.Name; p.Buffs = p.Buffs.FindAll(x => x != tb); Log(off + " tắt vì hết nội lực.", "info"); Rev++; break; }
             }
+            // Cầm khúc ngồi tấu (Game.Song.cs): ngồi xuống rồi tấu từng nhịp, người đứng yên; lệnh khác hay bị khống chế thì dừng khúc
+            if (Playing != null && SongTick(p)) return;
             if (HasStun(p)) { Gathering = false; return; }
             if (p.State == "cast")
             {

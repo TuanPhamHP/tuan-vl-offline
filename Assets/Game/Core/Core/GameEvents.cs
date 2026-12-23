@@ -77,6 +77,17 @@ namespace LacKiem.Core
         public CastEvent() : base("cast") { }
     }
 
+    /// <summary>
+    /// Vùng cầm khúc, vũ đạo (SkillDef.Dance) của người chơi tới lượt đánh một kẻ địch trong vùng: chỉ để hình đặt hiệu ứng trúng lên
+    /// kẻ đó (vùng theo nhịp không phát FxEvent, để Director không coi mỗi nhịp là một đòn mới). Id là kẻ bị đánh
+    /// </summary>
+    public sealed class ZoneHitEvent : GameEvent
+    {
+        public string Skill;
+        public double X, Y, Id;
+        public ZoneHitEvent() : base("zonehit") { }
+    }
+
     /// <summary>{ t: 'kill' }</summary>
     public sealed class KillEvent : GameEvent
     {
