@@ -455,6 +455,11 @@ namespace LacKiem.Sim
             TlLog("detu", $"Chiêu mộ {d.Name}, uy vọng +{Js.Num(UY_RECRUIT)}."); Rev++; return null;
         }
 
+        /// <summary>NPC chiêu mộ (TheLuc.RECRUITERS) ở map đang đứng; null nếu map này không có</summary>
+        public NpcDef TlRecruiterHere() { foreach (var id in RECRUITERS) { var n = NpcHere(id); if (n != null) return n; } return null; }
+        /// <summary>Đang đứng cạnh NPC chiêu mộ (giao diện chỉ cho chiêu mộ ở đó)</summary>
+        public bool TlNearRecruiter() { var n = TlRecruiterHere(); return n != null && NearNpc(n.Id); }
+
         /// <summary>Cho đệ tử rời đi (không mất gì; ô đất giữ nguyên)</summary>
         public string TlDismiss(double id)
         {

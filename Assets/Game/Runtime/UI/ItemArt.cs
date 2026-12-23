@@ -228,6 +228,8 @@ namespace LacKiem.Runtime.UI
             if (d != null && d.Art != null && d.Art.StartsWith("jx2book:")) return small ? BookIcon(Jx2Books.Book(int.Parse(d.Art.Substring(8)))) : BookBig(Jx2Books.Book(int.Parse(d.Art.Substring(8))));
             // Icon gốc JX2 của món chưa có tranh vẽ riêng (vật phẩm nhiệm vụ, Rương Đưa Thư; Tools/Jx2Gen/gen_goods.py)
             if (d != null && Jx2Goods.Is(d.Art)) return goodsIcons.Get(Jx2Goods.Cell(d.Art));
+            // Đan Thế Lực lấy ra túi: tranh tự vẽ (Tools/TheLuc/gen_art.py)
+            if (d != null && d.Art != null && d.Art.StartsWith("tlart:")) return LacKiem.Runtime.UI.TheLucArt.Tex("dan_" + d.Art.Substring(6));
             return d != null ? Get(d.Art, small) : null;
         }
 

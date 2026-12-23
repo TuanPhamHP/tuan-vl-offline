@@ -19,7 +19,7 @@ namespace LacKiem.Runtime.UI
             ["map"] = "ban_do", ["settings"] = "cai_dat", ["lock"] = "khoa", ["auto"] = "auto", ["gift"] = "phuc_loi", ["arena"] = "loi_dai", ["shop"] = "linh_phuong", ["attack"] = "danh_thuong",
         };
 
-        public static Texture2D Hud(string kind) => kind != null && HUD.TryGetValue(kind, out var f) ? Load("Icons/Hud/" + f) : null;
+        public static Texture2D Hud(string kind) => kind == "theluc" ? Load("Ui/TheLuc/icon_the_luc") : kind != null && HUD.TryGetValue(kind, out var f) ? Load("Icons/Hud/" + f) : null;
 
         public static Texture2D Skill(string id) => string.IsNullOrEmpty(id) ? null : Load("Icons/Skills/" + id);
 

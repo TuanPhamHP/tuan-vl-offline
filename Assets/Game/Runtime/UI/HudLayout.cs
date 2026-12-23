@@ -42,11 +42,11 @@ namespace LacKiem.Runtime
         /// </summary>
         static readonly (string id, string name, string kind, bool side)[] MENU =
         {
-            ("welfare", "Phúc Lợi", "gift", false), ("arena", ArenaText.MENU, "arena", false), ("shop-linh", "Ngự Các", "shop", false),
+            ("theluc", "Thế Lực", "theluc", false), ("welfare", "Phúc Lợi", "gift", false), ("arena", ArenaText.MENU, "arena", false), ("shop-linh", "Ngự Các", "shop", false),
             ("bag", "Túi Đồ", "bag", false), ("map", "Bản Đồ", "map", false),
             ("quests", "Nhiệm Vụ", "quests", true), ("char", "Nhân Vật", "char", true), ("skills", "Võ Công", "skills", true), ("settings", "Cài Đặt", "settings", true),
         };
-        const int TOP_N = 5;
+        const int TOP_N = 6;
         VisualElement colBox, colFold, mmFrame, cloudL, cloudR, logLine, logHead, autoGlow, questHead;
         readonly VisualElement[] mmCorner = new VisualElement[4];
         HudIcon colFoldArt, lockArt; Label logLineTxt, lockName;

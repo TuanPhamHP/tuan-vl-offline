@@ -609,6 +609,12 @@ namespace LacKiem.Runtime
                     if (dtWhy == null) body.Add(Btn($"Nhận thư hằng ngày ({Fmt.Num(g.DuaThuDone() + 1)}/{Fmt.Num(DuaThu.PER_DAY)})", () => { g.DuaThuTake(dtId); npcRev = -1; }, "#2d3a22"));
                     else Say(dtWhy);
                 }
+                // Chiêu mộ đệ tử Thế Lực (Data/TheLuc.RECRUITERS, docs/thiet-ke/the-luc.md)
+                if (TheLuc.IsRecruiter(npcId))
+                {
+                    if (g.TL == null) Say(g.TlWhy());
+                    else body.Add(Btn($"Chiêu mộ đệ tử ({Fmt.Num(g.TL.Candidates.Count)} ứng viên)", () => { CloseNpc(); LacKiem.Runtime.UI.TheLucPanel.Tab = "detu"; Panels?.Open("theluc"); }, "#2d3a22"));
+                }
                 // Việc của mọi dòng (chính tuyến, cốt truyện, thế giới) mà NPC này giao: trả trước, rồi việc đang dở, rồi việc mới
                 var given = g.Given(npcId);
                 foreach (var q in given) { var qid = q.Id; if (g.QuestReady(qid)) { Say(q.Done); body.Add(Btn($"Trả việc: {LineTag(q)}{q.Name}", () => g.TurnIn(qid), "#2d3a22")); } }

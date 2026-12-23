@@ -193,6 +193,13 @@ namespace LacKiem.Data
             "Phương Anh", "Thanh Hằng", "Kim Chi", "Mỹ Duyên", "Diệu Linh", "Thị Hoa", "Ngọc Trâm", "Thu Trang", "Lan Anh", "Thị Hiền",
         };
 
+        /// <summary>
+        /// NPC chiêu mộ đệ tử: Người giới thiệu bang phái ở Tuyền Châu, Biện Kinh, Thành Đô (NPC JX2 chưa có vai; gắn việc ở đây để khỏi sửa
+        /// tệp sinh Jx2Maps.cs)
+        /// </summary>
+        public static readonly string[] RECRUITERS = { "jx100_19", "jx200_29", "jx300_28" };
+        public static bool IsRecruiter(string npc) => npc != null && Array.IndexOf(RECRUITERS, npc) >= 0;
+
         /* ---------- Kho ---------- */
         /// <summary>Khóa kho của dược liệu (loại cây, bậc 0..3), của đan (đan phương, phẩm 0..3), của hạt</summary>
         public static string HerbKey(string crop, int grade) => crop + "@" + grade;
@@ -253,6 +260,14 @@ namespace LacKiem.Data
         {
             var (r, q) = BagSplit(id); if (r == null) return null;
             return r == "hoi_khi_dan" ? $"Dùng: hồi {Math.Round(MpRestore(q) * 100)}% nội lực tối đa, chung hồi chiêu với bình nội lực." : "Chưa có công dụng với nhân vật.";
+        }
+
+        /// <summary>Các khóa đan Thế Lực đang có trong túi (để Túi đồ liệt kê), phẩm thấp trước</summary>
+        public static List<string> BagOwned(LacKiem.Core.JsMap<double> mats)
+        {
+            var r = new List<string>(); if (mats == null) return r;
+            foreach (var rid in BAG_RECIPES) for (int q = 0; q < QUALS.Length; q++) { var id = BagId(rid, q); if (mats[id] >= 1) r.Add(id); }
+            return r;
         }
 
         /// <summary>Tách khóa đan trong túi; không phải đan Thế Lực thì (null, −1)</summary>

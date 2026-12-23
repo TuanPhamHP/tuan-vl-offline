@@ -29,6 +29,8 @@ namespace LacKiem.Runtime
         string hudChat;
         /// <summary>-lk-gh8 cùng -lk-tour: dựng sẵn cảnh giang hồ vòng 8 trước khi chụp (Gh8Seed)</summary>
         bool hudGh8;
+        /// <summary>-lk-theluc cùng -lk-tour: dựng sẵn cảnh Thế Lực (TheLucSeed) để chụp bảng theluc:dien, theluc:dan, …</summary>
+        bool hudTheLuc;
         /// <summary>-lk-goods id,id cùng -lk-tour: mỗi món hàng một cái vào túi trước khi chụp</summary>
         string hudGoods;
         bool hudDrops; string hudKit;
@@ -76,7 +78,7 @@ namespace LacKiem.Runtime
             string fx = Arg(a, "-lk-fx"), hudShot = Arg(a, "-lk-hud");
             if (shot != null || fx != null || hudShot != null)
             {
-                var d = app.gameObject.AddComponent<DevShot>(); d.path = shot; d.auto = auto; d.map = map; d.secs = secs; d.hudOut = hudShot; d.hudPanel = Arg(a, "-lk-panel"); d.hudAim = Array.IndexOf(a, "-lk-aim") >= 0; d.hudBuffs = Array.IndexOf(a, "-lk-buffs") >= 0; d.hudTour = Arg(a, "-lk-tour"); d.hudChat = Arg(a, "-lk-chat"); d.hudGh8 = Array.IndexOf(a, "-lk-gh8") >= 0; d.hudGoods = Arg(a, "-lk-goods"); d.hudGoto = Arg(a, "-lk-goto"); d.hudParty = Array.IndexOf(a, "-lk-party") >= 0; d.hudTk = Array.IndexOf(a, "-lk-tangkiem") >= 0; if (int.TryParse(Arg(a, "-lk-tkstage"), out var tks)) d.hudTkStage = tks; if (int.TryParse(Arg(a, "-lk-zoom"), out var zi)) d.hudZoom = zi;
+                var d = app.gameObject.AddComponent<DevShot>(); d.path = shot; d.auto = auto; d.map = map; d.secs = secs; d.hudOut = hudShot; d.hudPanel = Arg(a, "-lk-panel"); d.hudAim = Array.IndexOf(a, "-lk-aim") >= 0; d.hudBuffs = Array.IndexOf(a, "-lk-buffs") >= 0; d.hudTour = Arg(a, "-lk-tour"); d.hudChat = Arg(a, "-lk-chat"); d.hudGh8 = Array.IndexOf(a, "-lk-gh8") >= 0; d.hudTheLuc = Array.IndexOf(a, "-lk-theluc") >= 0; d.hudGoods = Arg(a, "-lk-goods"); d.hudGoto = Arg(a, "-lk-goto"); d.hudParty = Array.IndexOf(a, "-lk-party") >= 0; d.hudTk = Array.IndexOf(a, "-lk-tangkiem") >= 0; if (int.TryParse(Arg(a, "-lk-tkstage"), out var tks)) d.hudTkStage = tks; if (int.TryParse(Arg(a, "-lk-zoom"), out var zi)) d.hudZoom = zi;
                 // -lk-skill <id>: bảng Võ công mở ra chọn sẵn chiêu này (soi chi tiết chiêu, khối tầng)
                 if (Arg(a, "-lk-skill") is string skf) LacKiem.Runtime.UI.SkillsPanel.Focus(skf);
                 var res = Arg(a, "-lk-res")?.Split('x');
@@ -477,6 +479,7 @@ namespace LacKiem.Runtime
                 if (hudGoods != null) foreach (var gid in hudGoods.Split(',')) { var gk = Shops.MatKey(gid, true); g.C.Mats[gk] = g.C.Mats[gk] + 1; }
                 // -lk-gh8 cùng -lk-tour: dựng sẵn cảnh giang hồ vòng 8 (hảo hữu, người gặp gần đây, cây của bot vừa chín cạnh người chơi)
                 if (hudGh8) { Gh8Seed(g); yield return new WaitForSecondsRealtime(1.5f); }
+                if (hudTheLuc) { TheLucSeed(g); yield return new WaitForSecondsRealtime(0.5f); }
                 // -lk-panel cùng -lk-tour: mở bảng trước khi chụp từng map, chụp xong đóng lại; nhiều bảng (a,b) thì mỗi bảng một ảnh <tệp>_<map>_<bảng>.png
                 var shots = hudPanel != null ? hudPanel.Split(',') : new string[] { null };
                 foreach (var pn in shots)
@@ -491,9 +494,12 @@ namespace LacKiem.Runtime
                         g.Offer = new LacKiem.Sim.Game.TradeOffer { Bot = ob.Def.Id, ItemId = g.C.Bag[0].Id, Price = LacKiem.Sim.Game.MarketPrice(g.C.Bag[0]), Until = 1e12 };
                         g.Offer.Until = 1e12 - g.OfferLeft() + GiangHo.OFFER_S;
                     }
-                    if (pn != null) { app.Hud.Panels?.Toggle(pn); yield return new WaitForSecondsRealtime(1.5f); }
+                    // Bảng Thế Lực theo thẻ: "theluc:dan" mở thẻ Luyện Đan
+                    // "theluc:dan!" hủy mẻ đang luyện trước để chụp phần chọn đan phương, bậc chủ dược, hỏa hầu; "theluc:dien+" lên cấp 2 (8 ô) trước
+                    string pid = pn; if (pn != null && pn.StartsWith("theluc:")) { var tb = pn.Substring(7); if (tb.EndsWith("!")) { tb = tb.TrimEnd('!'); g.TlBrewCancel(); } if (tb.EndsWith("+") && g.TL != null) { tb = tb.TrimEnd('+'); g.TL.Uy += 60; g.TL.Lt += 600; g.TlLevelUp(); } LacKiem.Runtime.UI.TheLucPanel.Tab = tb; pid = "theluc"; }
+                    if (pid != null) { app.Hud.Panels?.Toggle(pid); yield return new WaitForSecondsRealtime(1.5f); }
                     var w = Read(rw); var u = Read(ru);
-                    if (pn != null) app.Hud.Panels?.Toggle(pn);
+                    if (pid != null) app.Hud.Panels?.Toggle(pid);
                     var pw = w.GetPixels32(); var pu = u.GetPixels32();
                     for (int i = 0; i < pw.Length; i++)
                     {
@@ -517,6 +523,23 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>Cảnh soi giang hồ vòng 8: bốn hảo hữu, chín người gặp gần đây, một cây Bồ Đề Rụng Vàng của bot vừa chín cạnh người chơi (chỉ trong thành)</summary>
+        /// <summary>Cảnh Thế Lực để chụp: cấp 12, đủ trạng thái ô đất, hai đệ tử, kho có đủ loại, một mẻ đan đang luyện, một ô đang chọn</summary>
+        static void TheLucSeed(LacKiem.Sim.Game g)
+        {
+            if (g.C.Lvl < 12) g.C.Lvl = 12;
+            g.Tick(0.05); var t = g.TL; if (t == null) return;
+            t.Lt = 640; t.Uy = 23;
+            string[] crops = { "thanh_linh_thao", "tu_linh_hoa", "truc_co_qua", "thanh_linh_thao" };
+            for (int i = 0; i < t.Plots.Count && i < 4; i++) { g.TlSow(t.Plots[i].Id, crops[i]); g.TlSetOrder(t.Plots[i].Id, crops[i], 0); }
+            t.Plots[0].State = "ripe"; t.Plots[0].Age = 9; t.Plots[1].Age = 3; t.Plots[2].Age = 1; t.Plots[3].State = "sick"; t.Plots[3].Age = 2;
+            foreach (var c in new System.Collections.Generic.List<LacKiem.Sim.TlDisciple>(t.Candidates)) g.TlRecruit(c.Id);
+            if (t.Disciples.Count > 1) { g.TlSetJob(t.Disciples[0].Id, "trong"); t.Disciples[0].Job = "trong"; t.Disciples[0].NextJob = null; g.TlSetJob(t.Disciples[1].Id, "hai"); t.Disciples[1].Loyal = 15; }
+            t.Store[TheLuc.HerbKey("thanh_linh_thao", 0)] = 7; t.Store[TheLuc.HerbKey("thanh_linh_thao", 1)] = 3; t.Store[TheLuc.HerbKey("tu_linh_hoa", 0)] = 2;
+            t.Store[TheLuc.PillKey("hoi_khi_dan", 1)] = 4; t.Store[TheLuc.PillKey("tu_linh_dan", 2)] = 1;
+            g.TlBrewStart("hoi_khi_dan", 0, "van");
+            LacKiem.Runtime.UI.TheLucPanel.Select(t.Plots[0].Id);
+        }
+
         static void Gh8Seed(LacKiem.Sim.Game g)
         {
             string[] why = { "giao dịch", "tổ đội", "nhắn riêng", "bị bạn hôi trái", "giết bạn", "mua ở sạp của bạn", "hôi trái của bạn", "trò chuyện", "đánh nhau" };
