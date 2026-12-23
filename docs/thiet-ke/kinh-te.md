@@ -32,6 +32,8 @@ May Mắn tăng lượng tiền rơi và tỉ lệ rơi linh thạch từ quái.
 
 Linh thạch rơi ra nằm trên đất 180 giây, vật rơi khác 60 giây (`Economy.STONE_LIFE`). Chủ dự án chốt 23/12/2026 giữ tỉ lệ 0,3% sau khi cấp 8 đánh quái cấp 14 một giờ không được viên nào (quái cấp 14 khoảng 0,37%, chừng 270 con một viên), chỉ kéo dài thời gian nằm đất để chơi tay đỡ bỏ sót.
 
+Giờ vàng linh thạch (chủ dự án chốt 23/12/2026): mỗi ngày 00:00 tới 07:00, 10:00 tới 11:00, 15:00 tới 16:00 giờ Việt Nam (GMT+7, theo đồng hồ giờ thật `c.Epoch`), tỉ lệ quái thường và tinh anh rơi linh thạch khóa nhân 3 (`Economy.STONE_RUSH`, `STONE_RUSH_K`); boss vẫn rơi chắc 1 tới 3 viên. Vào khung giờ thì nhật ký báo "Giờ vàng linh thạch: tới …", hết khung thì báo hết; mở game giữa khung cũng báo. Chạy bù thời gian vắng mặt cũng tính theo giờ thật nên treo máy qua đêm được hưởng.
+
 Tiền thu được tăng theo cấp quái, còn phần lớn khoản tiêu thì không (mục 3). Nhờ vậy lên cấp là thấy mình giàu lên thật.
 
 ## 3. Tiêu dùng: định giá theo bản chất dịch vụ

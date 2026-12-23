@@ -276,7 +276,7 @@ namespace LacKiem.Data
         public static double DayRoll(GhDef d, double day, int salt) => (Mix(Mix(Hash(d.Id), (uint)(long)day), (uint)salt) & 0xffffff) / (double)0x1000000;
 
         /// <summary>Giờ trong ngày (0..23) và thứ trong tuần (0 là chủ nhật) theo GMT+7, từ đồng hồ giờ thật (ms)</summary>
-        public static int HourOf(double epochMs) => (int)(Math.Floor((epochMs + Economy.TZ_OFFSET_H * 3600e3) / 3600e3) % 24 + 24) % 24;
+        public static int HourOf(double epochMs) => Economy.HourOf(epochMs);
         public static int WeekdayOf(double epochMs) => (int)((Economy.DayOf(epochMs) + 4) % 7 + 7) % 7;
 
         /// <summary>Xác suất bot đang online lúc này (đã tính lệch trong ngày, cuối tuần); 0 khi đang bỏ game</summary>

@@ -251,11 +251,23 @@ namespace LacKiem.Sim
         }
         public double BossReadyIn(string id) => Math.Max(0, C.BossAt[id] - C.Clock);
 
+        /// <summary>Khung giờ vàng linh thạch lần trước báo (−2 là chưa xét lần nào)</summary>
+        int stoneRush = -2;
+        /// <summary>Đổi khung giờ vàng linh thạch (Economy.STONE_RUSH): vào khung thì báo tới mấy giờ, hết khung thì báo hết; mở game giữa khung cũng báo</summary>
+        void StoneRushTick()
+        {
+            int r = Economy.StoneRushAt(C.Epoch); if (r == stoneRush) return;
+            bool first = stoneRush == -2; stoneRush = r;
+            if (r >= 0) Log($"Giờ vàng linh thạch: tới {Economy.STONE_RUSH[r].To:00}:00, quái rơi linh thạch khóa gấp {Js.Num(Economy.STONE_RUSH_K)}.", "good");
+            else if (!first) Log("Hết giờ vàng linh thạch.", "info");
+        }
+
         /* ---------------- Vòng lặp ---------------- */
         public void Tick(double dt)
         {
             var c = C; var p = Player; c.Clock += dt; c.Stat.Time += dt; CombatT += dt;
             c.Epoch += dt * 1000; double day = Economy.DayOf(c.Epoch); if (day != c.Daily.Day) { c.Daily.Day = day; c.Daily.Deaths = 0; c.Daily.Tk = 0; } if (day != Sumon.Day) SumonDay();
+            StoneRushTick();
             if (Cds.Count > 0) foreach (var k in Cds.Keys()) { Cds[k] -= dt; if (Cds[k] <= 0) Cds.Delete(k); }
             HpCd = Math.Max(0, HpCd - dt); MpCd = Math.Max(0, MpCd - dt); TickQi(dt);
             if (Duel != null) TickDuel(dt);

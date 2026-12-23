@@ -176,6 +176,23 @@ namespace LacKiem.Data
         /// Giây linh thạch rơi ra nằm trên đất (vật rơi khác 60 giây): chủ dự án 23/12/2026 giữ tỉ lệ rơi nhưng chơi tay hay bỏ sót viên hiếm
         /// </summary>
         public const double STONE_LIFE = 180;
+        /// <summary>
+        /// Giờ vàng linh thạch (chủ dự án 23/12/2026): mỗi ngày trong các khung giờ GMT+7 [từ, tới) này, tỉ lệ quái thường và tinh anh rơi
+        /// linh thạch khóa nhân STONE_RUSH_K (boss rơi chắc 1 tới 3 viên, không đổi)
+        /// </summary>
+        public static readonly (int From, int To)[] STONE_RUSH = { (0, 7), (10, 11), (15, 16) };
+        public const double STONE_RUSH_K = 3;
+        /// <summary>Giờ trong ngày (0..23) theo GMT+7, từ đồng hồ giờ thật (ms)</summary>
+        public static int HourOf(double epochMs) => (int)(Math.Floor((epochMs + TZ_OFFSET_H * 3600e3) / 3600e3) % 24 + 24) % 24;
+        /// <summary>Khung giờ vàng linh thạch đang chạy lúc epochMs (chỉ số trong STONE_RUSH), −1 nếu ngoài khung</summary>
+        public static int StoneRushAt(double epochMs)
+        {
+            int h = HourOf(epochMs);
+            for (int i = 0; i < STONE_RUSH.Length; i++) if (h >= STONE_RUSH[i].From && h < STONE_RUSH[i].To) return i;
+            return -1;
+        }
+        /// <summary>Hệ số tỉ lệ rơi linh thạch khóa từ quái lúc epochMs: STONE_RUSH_K trong giờ vàng, 1 ngoài giờ</summary>
+        public static double StoneRushK(double epochMs) => StoneRushAt(epochMs) >= 0 ? STONE_RUSH_K : 1;
         /// <summary>Linh thạch khóa thưởng khi trả truy nã, trả nhiệm vụ chính</summary>
         public const double STONE_BOUNTY = 1;
         public static double StoneQuest(double questIdx) => 2 + Math.Floor(questIdx / 3);

@@ -15,6 +15,24 @@ namespace LacKiem.Tests
 {
     public class ShopTests
     {
+        [Test]
+        public void GioVangLinhThach()
+        {
+            // 00:00–07:00, 10:00–11:00, 15:00–16:00 giờ Việt Nam (chủ dự án 23/12/2026); SIM_EPOCH là 08:00 GMT+7
+            double At(int h, int m = 0) => Economy.SIM_EPOCH + ((h - 8 + 24) % 24) * 3600e3 + m * 60e3;
+            Assert.AreEqual(1, Economy.StoneRushK(At(23, 59)));
+            Assert.AreEqual(3, Economy.StoneRushK(At(0))); Assert.AreEqual(3, Economy.StoneRushK(At(6, 59)));
+            Assert.AreEqual(1, Economy.StoneRushK(At(7))); Assert.AreEqual(1, Economy.StoneRushK(At(9, 59)));
+            Assert.AreEqual(3, Economy.StoneRushK(At(10, 30))); Assert.AreEqual(1, Economy.StoneRushK(At(11)));
+            Assert.AreEqual(3, Economy.StoneRushK(At(15))); Assert.AreEqual(1, Economy.StoneRushK(At(16)));
+            // Vào khung thì báo tới mấy giờ, hết khung thì báo hết
+            var c = Chars.NewChar("Thử", new NewLook { Gender = "nam" }, BotConfig.DefaultBot(), At(9, 59)); var g = new Game(c, 3);
+            var logs = new List<string>();
+            for (int i = 0; i < 20 * 61 * 60 + 40; i++) { g.Tick(0.05); foreach (var e in g.Events) if (e is LogEvent l) logs.Add(l.Text); g.Events.Clear(); }
+            Assert.IsTrue(logs.Exists(t => t.Contains("Giờ vàng linh thạch: tới 11:00")), "10 giờ báo giờ vàng tới 11:00");
+            Assert.IsTrue(logs.Exists(t => t.Contains("Hết giờ vàng linh thạch")), "11 giờ báo hết");
+        }
+
         const double NOW = 1765900000000;
 
         static Game NewGame(double lsK = 0, double lsT = 0)

@@ -744,7 +744,7 @@ namespace LacKiem.Sim
             else
             {
                 if (Rng.Chance(elite ? 1 : 0.55)) put(new Drop { Money = Math.Max(1, Js.Round(g * Rng.Range(0.7, 1.3) * (elite ? 4 : 1))) });
-                if (Rng.Chance((elite ? Economy.STONE_DROP.Elite : Economy.STONE_DROP.Mob) * (1 + ps.Stone) * lk)) put(new Drop { LsK = 1 });
+                if (Rng.Chance((elite ? Economy.STONE_DROP.Elite : Economy.STONE_DROP.Mob) * (1 + ps.Stone) * lk * Economy.StoneRushK(c.Epoch))) put(new Drop { LsK = 1 });
                 if (Rng.Chance(0.035 * lk)) put(new Drop { HpPot = 1, PotT = Economy.PotDropTier(m.Lvl, false) });
                 if (Rng.Chance(0.025 * lk)) put(new Drop { MpPot = 1, PotT = Economy.PotDropTier(m.Lvl, false) });
                 if (Rng.Chance(elite ? 0.8 : 0.05 * lk)) put(new Drop { Iron = Rng.Int(1, 2 + Math.Floor(m.Lvl / 12)) });
