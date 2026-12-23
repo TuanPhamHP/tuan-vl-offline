@@ -10,43 +10,39 @@ using static LacKiem.Runtime.UI.Ui;
 namespace LacKiem.Runtime.UI
 {
     /// <summary>
-    /// Túi đồ (p_bag của panels.ts, giao-dien/trang-bi.md mục 2): hàng tiền tệ, dược phẩm, tab lọc theo ô, lưới ô tranh 48 chỗ
-    /// (ô trống mờ), bấm ô thì cột phải hiện hai thẻ cạnh nhau (đang mặc | đồ mới) kèm nút Mặc, Bán, Phân giải.
-    /// Màn hình rộng thì bảng Nhân vật mở kèm bên trái (PanelHost). Dạng tờ (điện thoại) là tab cạnh Nhân vật: cửa sổ gọn chỉ có
-    /// lưới ô, chạm một món thì rộng thêm cột thẻ đồ với nút Mặc, Bán, Phân giải ghim ở đáy (RenderSheet).
-    /// Món hàng cửa hàng linh thạch đang có (c.Mats) hiện thành một dải ô cạnh dải dược phẩm; chạm thì xem thẻ, món dùng được có nút "Dùng".
+    /// Túi đồ dựng đúng cửa sổ Hành trang của JX2 (chủ dự án 23/12/2026, Jx2Bag): lưới 5 × 6, hàng nút trên, tiền vàng, bạc, đồng; nút
+    /// Mở rộng mở thêm cửa sổ Mở rộng hành trang (30 ô mỗi trang, lật trang). Sức chứa 60 ô, 90 khi đã dùng món mở rộng (Chars.BagCap);
+    /// trang bị, dược phẩm, món hàng đều nằm trong ô như JX2. Cạnh cửa sổ là cột thẻ (Side): bấm một món thì hai thẻ so sánh (đang mặc | đồ
+    /// mới) kèm nút Mặc, Bán, Phân giải; bình thuốc, món hàng thì thẻ có nút Uống, Dùng, Khảm. Ô Tách và Bày bán của JX2 dùng cho Phân giải
+    /// nhanh và Bán nhanh (BulkBar): chạm để chọn nhiều món rồi làm một lần. Màn hình rộng thì bảng Nhân vật mở kèm bên trái (PanelHost).
     /// </summary>
     public sealed class BagPanel : GearPanelBase
     {
         public override string Id => "bag";
         public override string Title => "Túi đồ";
         public override Key? Hotkey => Key.B;
-        public override float Width => 1080;
-        public override float MinWidth => 760;
         public override string Companion => "char";
         public override bool CompanionFirst => true;
         public override bool Themed => true;
         public override bool SheetFill => true;
         public override bool Dense => true;
-        /// <summary>
-        /// Dạng tờ là cửa sổ gọn giữa màn như túi đồ của game kiếm hiệp trên điện thoại (chủ dự án 19/12/2026): chỉ lưới ô khi chưa chọn
-        /// món nào, chọn một món thì rộng thêm cột thẻ đồ. Màn dọc thì rộng theo màn, thẻ đồ nằm dưới lưới.
-        /// </summary>
-        public override UnityEngine.Vector2 SheetBox => Tall ? new UnityEngine.Vector2(0, Viewing ? S_TH : S_H) : new UnityEngine.Vector2(Viewing ? S_W + 8 + S_CARD : S_W, S_H);
-        /// <summary>Đang xem thẻ của một món đồ, một bình thuốc hoặc một món hàng: cửa sổ tờ rộng thêm cột thẻ</summary>
+        public override bool Bare => true;
+        /// <summary>Hệ số phóng cửa sổ JX2: máy tính 1,3; dạng tờ (đơn vị tờ 0,8 px CSS) 1,25</summary>
+        float K => Sheet ? 1.25f : 1.3f;
+        const float GAP = 6;
+        /// <summary>Cột thẻ bên phải: máy tính luôn có (hai thẻ so sánh), dạng tờ chỉ khi đang xem một món hoặc đang chọn hàng loạt</summary>
+        float SideW => Sheet ? (Viewing || bulk != 0 ? S_CARD + 16 : 0) : CMP_W + 16;
+        public override float Width => (Jx2Bag.W + (Jx2Bag.ExtOpen ? Jx2Bag.EXT_W : 0)) * K + SideW + GAP * 3;
+        public override UnityEngine.Vector2 SheetBox => new UnityEngine.Vector2(Width, Jx2Bag.H * K + 8);
+        /// <summary>Đang xem thẻ của một món đồ, một bình thuốc hoặc một món hàng: cột thẻ hiện ra (dạng tờ)</summary>
         bool Viewing => sel != null || potSel != null || goodsSel != null;
 
-        const float CELL = 64, CMP_W = 476, CUR_W = 196, NEW_W = 250;
-        /// <summary>
-        /// Dạng tờ (đơn vị tờ, PanelHost.SHEET_PX px CSS mỗi đơn vị): ô 46 (khoảng 37 px), S_COLS ô mỗi hàng, cột thẻ đồ, nút hành
-        /// động cao 36; S_W, S_H là cỡ khung khi chỉ có lưới, S_TH là chiều cao màn dọc khi có thẻ đồ bên dưới.
-        /// </summary>
-        const float S_CELL = 46, S_CARD = 250, S_ACT = 36, S_GRID = S_COLS * (S_CELL + 4) + 18, S_W = S_GRID + 24, S_H = 420, S_TH = 660;
-        const int S_COLS = 6;
-        static readonly string[] S_TABS = { "Tất cả", "Vũ khí", "Mão", "Áo", "Hạ y", "Trang sức" };
+        const float CMP_W = 476, CUR_W = 196, NEW_W = 250, S_CARD = 250, S_ACT = 36;
 
         /// <summary>Chỉ cho công cụ chụp (DevShot): tự chọn món đầu túi để soi cột thẻ đồ</summary>
         public static bool DevPickFirst;
+        /// <summary>Chỉ cho công cụ chụp: vào chế độ chọn hàng loạt này (1 bán, 2 phân giải) và chọn sẵn sáu món đầu túi</summary>
+        public static int DevBulk;
         /// <summary>Chỉ cho công cụ chụp: tự chọn món hàng này trong dải món hàng để soi thẻ và nút Dùng</summary>
         public static string DevGoods;
         Item sel;
@@ -54,10 +50,9 @@ namespace LacKiem.Runtime.UI
         string potSel;
         /// <summary>Món hàng cửa hàng linh thạch đang xem thẻ (id trong Shops.HELD); mỗi lúc chỉ xem một trong ba loại</summary>
         string goodsSel;
-        int tab;
-        static readonly string[] TABS = { "Tất cả", "Vũ khí", "Mão", "Áo", "Hạ y", "Trang sức" };
-        /// <summary>Loại món của từng tab (đồ JX2, 22/12/2026): hai ô trang sức nhận cùng loại món Slot "ring"</summary>
-        static readonly string[] TAB_SLOT = { null, "weapon", "helm", "armor", "pants", "ring" };
+        /// <summary>Chọn hàng loạt (chủ dự án 22/12/2026): 0 tắt, 1 bán nhanh, 2 phân giải nhanh; các món đang chọn</summary>
+        int bulk;
+        readonly HashSet<Item> picked = new HashSet<Item>();
 
         /* Dấu ▲ (mạnh hơn đồ đang mặc) cần PowerWith, mỗi lần một lượt CalcStats. g.Rev đổi rất thường khi auto chạy,
            nên giữ kết quả theo từng món và chỉ tính lại khi thứ ảnh hưởng tới lực chiến đổi (cấp, phái, tiềm năng, võ công, đồ đang mặc). */
@@ -91,6 +86,79 @@ namespace LacKiem.Runtime.UI
         {
             long s = Sig(c);
             if (s != betterSig || better.Count > c.Bag.Count + 16) { better.Clear(); betterSig = s; powerNow = Chars.CharPower(c); }
+        }
+
+        public override void OnOpen(Game g) { base.OnOpen(g); bulk = 0; picked.Clear(); }
+
+        /* ---- Chọn hàng loạt: bán nhanh, phân giải nhanh ---- */
+
+        /// <summary>
+        /// Ô một món trong lưới: bình thường bấm là xem thẻ; đang chọn hàng loạt thì bấm là chọn hoặc bỏ chọn (ô được chọn viền màu,
+        /// dấu tích góc trên; ô chưa chọn mờ đi)
+        /// </summary>
+        Button BagCell(Game g, Item it, float size)
+        {
+            var c = g.C; var x = it;
+            if (bulk == 0) return GearUi.Cell(g, it, it == sel, IsBetter(c, it), () => { sel = sel == x ? null : x; potSel = null; goodsSel = null; Msg = null; Note = null; Host.Refresh(); }, size);
+            bool on = picked.Contains(it);
+            var b = GearUi.Cell(g, it, false, IsBetter(c, it), () => { if (!picked.Remove(x)) picked.Add(x); Msg = null; Note = null; Host.Refresh(); }, size);
+            if (on)
+            {
+                string col = bulk == 1 ? Theme.BON : Theme.NG;
+                var ring = new VisualElement { pickingMode = PickingMode.Ignore }; ring.style.position = Position.Absolute;
+                ring.style.left = ring.style.top = ring.style.right = ring.style.bottom = 0;
+                ring.style.backgroundColor = Theme.Col(col, 0.16f); GearUi.Bd(ring, Theme.Col(col), 2); Radius(ring, 3);
+                var tick = UiIcons.Seal("xac_nhan", size * 0.42f); tick.style.position = Position.Absolute; tick.style.right = -4; tick.style.top = -4;
+                ring.Add(tick); b.Add(ring);
+            }
+            else b.style.opacity = 0.65f;
+            return b;
+        }
+
+        void Bulk(int mode) { bulk = mode; picked.Clear(); sel = null; potSel = null; goodsSel = null; Msg = null; Note = null; Host.Refresh(); }
+
+        /// <summary>Các món đang chọn theo thứ tự trong túi (món đã rời túi thì bỏ)</summary>
+        List<Item> Picked(LacKiem.Sim.Char c) { var r = new List<Item>(); foreach (var it in c.Bag) if (picked.Contains(it)) r.Add(it); return r; }
+
+        /// <summary>Chọn hết trang bị trong hành trang, trừ món ▲ mạnh hơn đồ đang mặc và món đã cường hóa</summary>
+        void PickAll(Game g)
+        {
+            var c = g.C;
+            foreach (var it in c.Bag) if (it.Plus <= 0 && !IsBetter(c, it)) picked.Add(it);
+        }
+
+        /// <summary>Bán hoặc phân giải mọi món đang chọn bằng lệnh Game.Sell, Game.Dismantle từng món</summary>
+        void BulkGo(Game g)
+        {
+            int n = 0; double got = 0;
+            foreach (var it in Picked(g.C))
+            {
+                double v = bulk == 1 ? Items.SellPrice(it) : Items.IronYield(it);
+                if (bulk == 1 ? g.Sell(it) : g.Dismantle(it)) { n++; got += v; }
+            }
+            if (n == 0) Fail(bulk == 1 ? "Không bán được. Phải đứng gần Thương nhân." : "Không phân giải được món nào.");
+            else Note = bulk == 1 ? $"Đã bán {Fmt.Num(n)} món, được {Fmt.Money(got)}." : $"Đã phân giải {Fmt.Num(n)} món, được {Fmt.Num(got)} tinh thiết.";
+            picked.Clear(); bulk = 0; Host.Refresh();
+        }
+
+        /// <summary>Dòng tổng của chế độ chọn hàng loạt</summary>
+        string BulkLine(Game g)
+        {
+            var list = Picked(g.C); double sum = 0; foreach (var it in list) sum += bulk == 1 ? Items.SellPrice(it) : Items.IronYield(it);
+            return bulk == 1 ? $"Đã chọn {Fmt.Num(list.Count)} món, bán được {Fmt.Money(sum)}" : $"Đã chọn {Fmt.Num(list.Count)} món, phân giải được {Fmt.Num(sum)} tinh thiết";
+        }
+
+        /// <summary>Hàng ô icon lúc chọn hàng loạt: Chọn hết, Bỏ chọn, nút làm (Bán n món, Phân giải n món), Thôi</summary>
+        VisualElement BulkBar(Game g, float size)
+        {
+            var c = g.C; var r = Row(true); r.style.alignItems = Align.FlexStart; r.style.justifyContent = Justify.FlexEnd;
+            int n = Picked(c).Count;
+            r.Add(UiIcons.Tile("chon_het", "Chọn hết", () => { PickAll(g); Host.Refresh(); }, size, "Chọn mọi trang bị, trừ món ▲ mạnh hơn đồ đang mặc và món đã cường hóa"));
+            r.Add(UiIcons.Tile("bo_chon", "Bỏ chọn", () => { picked.Clear(); Host.Refresh(); }, size));
+            r.Add(GearUi.Disable(UiIcons.Tile(bulk == 1 ? "ban" : "phan_giai", (bulk == 1 ? "Bán " : "Phân giải ") + Fmt.Num(n) + " món", () => BulkGo(g), size, BulkLine(g)),
+                n > 0 && (bulk == 2 || g.Near("merchant"))));
+            r.Add(UiIcons.Tile("dong", "Thôi", () => Bulk(0), size));
+            return r;
         }
 
         void PickPot(string k, int t)
@@ -157,6 +225,7 @@ namespace LacKiem.Runtime.UI
                 {
                     string why = g.UseGoodsWhy(id);
                     if (why != null || !g.UseGoods(id)) { Fail(why ?? "Chưa dùng được lúc này."); return; }
+                    if (id == Shops.BAG_EXT_ITEM) { Note = $"Đã mở trang hành trang mở rộng thứ hai: hành trang có {Fmt.Num(Chars.BagCap(g.C))} ô."; Jx2Bag.ExtOpen = true; Jx2Bag.ExtPage = 1; return; }
                     if (Jx2Books.Usable(id)) { Note = id == Jx2Books.K_TU_CHAN ? $"Tu vi {Fmt.Num(g.C.TuVi)} / {Fmt.Num(g.TuViMax)}." : "Tọa thiền ở tab Mật tịch của bảng Võ công để hưởng Nhân sâm."; return; }
                     double left = g.OfflineLeft(out double dai);
                     Note = $"Đã dùng {ItemLooks.Goods(id).Name}. Thời gian ủy thác còn {Fmt.Dur(left)}" + (dai >= 1 ? $", trong đó Đại Bạch Câu Hoàn {Fmt.Dur(dai)}." : ".");
@@ -175,154 +244,103 @@ namespace LacKiem.Runtime.UI
 
         public override void Render(Game g)
         {
-            var c = g.C; Theme.Use(c.Sect); var tone = Theme.Cur;
+            var c = g.C; Theme.Use(c.Sect);
             if (sel != null && !c.Bag.Contains(sel)) sel = null;
             // Dùng hết viên cuối thì bỏ chọn món hàng đó
             if (goodsSel != null && g.GoodsHave(goodsSel, false) < 1 && g.GoodsHave(goodsSel, true) < 1 && !(g.C.Mats[goodsSel] >= 1)) goodsSel = null;
             if (DevPickFirst && sel == null && c.Bag.Count > 0) sel = c.Bag[0];
             if (DevGoods != null && sel == null && potSel == null) goodsSel = DevGoods;
             SyncBetter(c);
-            if (Sheet) { RenderSheet(g); return; }
+            picked.RemoveWhere(it => !c.Bag.Contains(it));
+            if (DevBulk != 0 && bulk == 0) { bulk = DevBulk; for (int i = 0; i < 6 && i < c.Bag.Count; i++) picked.Add(c.Bag[i]); }
+            if (bulk == 1 && !g.Near("merchant")) bulk = 0;
 
-            /* ---- Tiền tệ, dược phẩm ---- */
-            var top = Row(true); top.style.justifyContent = Justify.SpaceBetween; top.style.alignItems = Align.FlexStart;
-            top.Add(GearUi.Wallet(g));
-            var pots = GearUi.PotStrip(g, 30, potSel, PickPot); pots.style.justifyContent = Justify.FlexEnd; top.Add(pots);
-            Body.Add(top);
-            // Món hàng cửa hàng linh thạch đang có (đan ủy thác, vật phẩm mật tịch…): một dải ô như dải dược phẩm
-            var goods = GearUi.GoodsStrip(g, 34, goodsSel, PickGoods, id => JueRight(g, id));
-            if (goods != null) { goods.style.marginTop = 4; Body.Add(goods); }
-
-            // Nút thử giao diện: lấy mọi món đã có tranh (lệnh Game.TestKit)
-            var test = Row(); test.style.justifyContent = Justify.FlexEnd;
-            test.Add(Btn("Lấy đồ (thử)", () => { g.TestKit(); g.TestPouches(); }, "#2a3a2a", 13));
-            Body.Add(test);
-
-            /* ---- Tab lọc và sức chứa ---- */
-            var tabs = Row(); tabs.style.marginTop = 6; tabs.style.marginBottom = 8; tabs.style.borderBottomWidth = 1; tabs.style.borderBottomColor = Theme.Col(Theme.LINE);
-            for (int i = 0; i < TABS.Length; i++) { int k = i; tabs.Add(GearUi.Tab(TABS[i], tab == i, () => { tab = k; Host.Refresh(); })); }
-            var fill = GearUi.El(); fill.style.flexGrow = 1; tabs.Add(fill);
-            tabs.Add(Lbl($"{Fmt.Num(c.Bag.Count)}/{Fmt.Num(Chars.BAG_MAX)} ô", 12, c.Bag.Count >= Chars.BAG_MAX ? Theme.NG : Theme.TX3, true));
-            Body.Add(tabs);
-
-            /* ---- Lưới ô | thẻ đồ ---- */
-            var cols = GearUi.Cols(); cols.style.flexGrow = 1;
-            var left = GearUi.ScrollMax(500); left.style.flexGrow = 1; left.style.flexShrink = 1; left.style.minWidth = CELL * 4 + 20; left.style.marginRight = 10;
-            var grid = Row(true); grid.style.alignItems = Align.FlexStart;
-            string slot = TAB_SLOT[System.Math.Min(tab, TAB_SLOT.Length - 1)]; int shown = 0;
-            foreach (var it in c.Bag)
+            var row = Row(); row.style.alignItems = Align.FlexStart;
+            var slots = Jx2Bag.Slots(g);
+            bool near = g.Near("merchant");
+            // Hàng nút trên của Hành trang JX2: Mở rộng, Tự động sắp xếp, Xem trang bị; ô Tách và Bày bán dùng cho Phân giải nhanh và
+            // Bán nhanh (game không có tách chồng, bày bán); Khóa, Đổi mật mã chưa có nên không đặt
+            var tools = new[]
             {
-                if (slot != null && it.Slot != slot) continue;
-                var x = it; shown++;
-                grid.Add(GearUi.Cell(g, it, it == sel, IsBetter(c, it), () => { sel = sel == x ? null : x; potSel = null; goodsSel = null; Msg = null; Note = null; Host.Refresh(); }, CELL));
-            }
-            // Ô trống: số chỗ còn lại trong túi
-            int free = Chars.BAG_MAX - c.Bag.Count;
-            for (int i = 0; i < free; i++) grid.Add(GearUi.EmptyCell(CELL));
-            left.Add(grid);
-            if (shown == 0 && slot != null) { var l = Lbl("Không có món nào thuộc loại này.", 12, Theme.TX3); l.style.marginTop = 4; left.Insert(0, l); }
-            cols.Add(left);
-
-            var right = GearUi.ScrollMax(540); right.style.width = CMP_W; right.style.flexShrink = 0;
-            if (sel != null) Detail(g, right, sel);
-            else if (potSel != null) right.Add(PotCard(g, 300));
-            else if (goodsSel != null) right.Add(GoodsCard(g, 300));
-            else Hint(right, c.Bag.Count == 0 ? "Túi trống. Đánh quái để nhặt đồ." : "Chọn một món trong túi để xem thẻ đồ và so với món cùng ô đang mặc.");
-            cols.Add(right);
-            Body.Add(cols);
-
-            /* ---- Chú thích dấu ---- */
-            var leg = Row(true); leg.style.marginTop = 6;
-            leg.Add(Lbl("▲ mạnh hơn đồ đang mặc     ", 11, Theme.OK));
-            leg.Add(Lbl("⚠ chưa có hiệu lực     ", 11, Theme.BON));
-            leg.Add(Lbl("+n cường hóa     ", 11, Theme.TX2));
-            if (!g.Near("merchant")) leg.Add(Lbl("Bán đồ: đứng gần Thương nhân.", 11, Theme.TX4));
-            Body.Add(leg);
-            AddMsg();
+                new Jx2Bag.Tool { Art = "btn_exbag", X = 12, Tip = "Mở rộng hành trang", Fn = () => { Jx2Bag.ExtOpen = !Jx2Bag.ExtOpen; Host.Refresh(); }, On = true },
+                new Jx2Bag.Tool { Art = "btn_sort", X = 42, Tip = "Tự động sắp xếp", Fn = Act(g.SortBag), On = true },
+                new Jx2Bag.Tool { Art = "btn_status", X = 72, Tip = "Xem trang bị", Fn = () => Host.Open("char"), On = true },
+                new Jx2Bag.Tool { Art = "btn_split", X = 102, Tip = "Phân giải nhanh: chọn nhiều món để phân giải một lần", Fn = () => Bulk(bulk == 2 ? 0 : 2), On = c.Bag.Count > 0 },
+                new Jx2Bag.Tool { Art = "btn_stall", X = 132, Tip = near ? "Bán nhanh: chọn nhiều món để bán một lần" : "Bán nhanh: đứng gần Thương nhân", Fn = () => Bulk(bulk == 1 ? 0 : 1), On = near && c.Bag.Count > 0 },
+            };
+            var main = Jx2Bag.Main(g, K, slots, (s, size) => SlotCell(g, s, size), tools, Host.Close);
+            row.Add(main.Root);
+            if (Jx2Bag.ExtOpen) { var ext = Jx2Bag.Ext(g, K, slots, (s, size) => SlotCell(g, s, size), Host.Refresh); ext.Root.style.marginLeft = GAP; row.Add(ext.Root); }
+            if (SideW > 0) row.Add(Side(g, SideW, Jx2Bag.H * K));
+            Body.Add(row);
         }
 
-        /* =================== Dạng tờ (điện thoại) =================== */
+        /// <summary>Ô của một Slot hành trang: trang bị (chọn để xem thẻ, hoặc chọn hàng loạt), dược phẩm, món hàng (chuột phải lên yếu quyết là khảm)</summary>
+        VisualElement SlotCell(Game g, Jx2Bag.Slot s, float size)
+        {
+            if (s.It != null) return BagCell(g, s.It, size);
+            if (s.PotK != null)
+            {
+                string k = s.PotK; int t = s.PotT;
+                var pc = GearUi.PotCell(g, k, t, potSel == k + t, () => { if (bulk == 0) PickPot(k, t); }, size);
+                if (bulk != 0) pc.style.opacity = 0.5f;
+                return pc;
+            }
+            string id = s.Goods;
+            var gc = GearUi.GoodsCell(g, id, goodsSel == id, () => { if (bulk == 0) PickGoods(id); }, size);
+            if (bulk != 0) gc.style.opacity = 0.5f;
+            else if (Jx2Books.JueOfKey(id) > 0) gc.RegisterCallback<PointerUpEvent>(ev => { if (ev.button == 1) JueRight(g, id); });
+            return gc;
+        }
 
         /// <summary>
-        /// Cửa sổ gọn: hàng lọc ngang, lưới ô cuộn, đáy là sức chứa, tiền tệ, dược phẩm; chọn một món (hoặc một bình thuốc) thì thêm
-        /// cột thẻ đồ bên phải (màn dọc: bên dưới) với nút Mặc, Bán, Phân giải ghim ở đáy.
+        /// Cột thẻ cạnh cửa sổ Hành trang, nền tối viền ngọc cho hợp khung JX2: chọn hàng loạt thì dòng tổng và các nút Chọn hết, Bỏ chọn,
+        /// Bán/Phân giải, Thôi; xem một món thì thẻ so sánh (máy tính hai thẻ cạnh nhau, dạng tờ một cột cuộn, nút ghim đáy); chưa chọn gì
+        /// thì lời dặn và nút Lấy đồ (thử). Dòng báo ở đáy cột.
         /// </summary>
-        void RenderSheet(Game g)
+        VisualElement Side(Game g, float w, float h)
         {
-            var c = g.C; bool tall = Tall, detail = Viewing;
-            var root = GearUi.El(); root.style.flexDirection = tall ? FlexDirection.Column : FlexDirection.Row;
-            root.style.flexGrow = 1; root.style.flexShrink = 1; root.style.minHeight = 0; root.style.alignItems = Align.Stretch;
-
-            /* ---- Cột lưới ---- */
-            var mid = GearUi.El(); mid.style.flexShrink = tall ? 1 : 0; mid.style.minHeight = 0;
-            if (tall) mid.style.flexGrow = 1; else mid.style.width = S_GRID;
-            var tabs = Row(true); tabs.style.marginBottom = 4; tabs.style.flexShrink = 0;
-            for (int i = 0; i < S_TABS.Length; i++) { int k = i; tabs.Add(SheetTab(S_TABS[i], tab == i, () => { tab = k; Host.Refresh(); })); }
-            mid.Add(tabs);
-            var gsc = Scroll(); gsc.verticalScroller.style.width = 6; gsc.style.flexGrow = 1; gsc.style.flexShrink = 1; gsc.style.minHeight = 0;
-            var grid = Row(true); grid.style.alignItems = Align.FlexStart;
-            string slot = TAB_SLOT[System.Math.Min(tab, TAB_SLOT.Length - 1)]; int shown = 0;
-            foreach (var it in c.Bag)
+            var c = g.C;
+            var col = new VisualElement(); col.style.width = w; col.style.height = h; col.style.flexShrink = 0; col.style.marginLeft = GAP;
+            col.style.backgroundColor = new UnityEngine.Color(0.04f, 0.08f, 0.09f, 0.95f);
+            col.style.borderLeftWidth = col.style.borderRightWidth = col.style.borderTopWidth = col.style.borderBottomWidth = 1;
+            col.style.borderLeftColor = col.style.borderRightColor = col.style.borderTopColor = col.style.borderBottomColor = C("#3f6e6a");
+            Radius(col, 4); col.style.paddingLeft = col.style.paddingRight = 8; col.style.paddingTop = col.style.paddingBottom = 8;
+            float cw = w - 18;
+            if (bulk != 0)
             {
-                if (slot != null && it.Slot != slot) continue;
-                var x = it; shown++;
-                grid.Add(GearUi.Cell(g, it, it == sel, IsBetter(c, it), () => { sel = sel == x ? null : x; potSel = null; goodsSel = null; Msg = null; Note = null; Host.Refresh(); }, S_CELL));
+                var bl = Lbl(BulkLine(g), 14, bulk == 1 ? Theme.BON : Theme.NG, true); bl.style.whiteSpace = WhiteSpace.Normal; col.Add(bl);
+                var bar = BulkBar(g, Sheet ? 30 : 36); bar.style.justifyContent = Justify.FlexStart; bar.style.marginTop = 6; col.Add(bar);
+                var tip = Lbl("Chạm các trang bị trong hành trang để chọn hoặc bỏ chọn. Chọn hết bỏ qua món ▲ mạnh hơn đồ đang mặc và món đã cường hóa.", 12, Theme.TX3);
+                tip.style.whiteSpace = WhiteSpace.Normal; tip.style.marginTop = 8; col.Add(tip);
             }
-            int free = Chars.BAG_MAX - c.Bag.Count;
-            for (int i = 0; i < free; i++) grid.Add(GearUi.EmptyCell(S_CELL));
-            if (shown == 0 && slot != null) { var l = Lbl("Không có món nào thuộc loại này.", 12, Theme.TX3); l.style.marginBottom = 4; gsc.Add(l); }
-            gsc.Add(grid);
-            mid.Add(gsc);
-            // Đáy: sức chứa và nút thử, tiền tệ, dược phẩm
-            var foot = Row(); foot.style.flexShrink = 0; foot.style.marginTop = 4; foot.style.justifyContent = Justify.SpaceBetween; foot.style.alignItems = Align.Center;
-            foot.Add(Lbl($"{Fmt.Num(c.Bag.Count)}/{Fmt.Num(Chars.BAG_MAX)} ô", 12, c.Bag.Count >= Chars.BAG_MAX ? Theme.NG : Theme.TX3, true));
-            var test = Btn("Lấy đồ (thử)", () => { g.TestKit(); g.TestPouches(); }, "#2a3a2a", 11);
-            test.style.height = 24; test.style.marginLeft = test.style.marginRight = 0; test.style.marginTop = test.style.marginBottom = 0; test.style.paddingLeft = test.style.paddingRight = 6; test.style.paddingTop = test.style.paddingBottom = 0; test.style.opacity = 0.8f;
-            foot.Add(test);
-            mid.Add(foot);
-            // Tiền tệ gọn một dòng (chip to của bản máy tính chiếm mất hai hàng ô)
-            var wal = Row(true); wal.style.flexShrink = 0; wal.style.marginTop = 3;
-            wal.Add(Lbl(Fmt.Money(c.Money), 12, Theme.BON, true));
-            var rest = Lbl($"Tinh thiết {Fmt.Num(c.Iron)}  ·  Linh thạch {Fmt.Num(c.LsT)}  ·  Khóa {Fmt.Num(c.LsK)}", 12, Theme.TX3); rest.style.marginLeft = 10; wal.Add(rest);
-            mid.Add(wal);
-            var pots = GearUi.PotStrip(g, 28, potSel, PickPot); pots.style.flexShrink = 0; pots.style.marginTop = 3; mid.Add(pots);
-            var goods = GearUi.GoodsStrip(g, 28, goodsSel, PickGoods, id => JueRight(g, id));
-            if (goods != null) { goods.style.flexShrink = 0; goods.style.marginTop = 1; mid.Add(goods); }
-            root.Add(mid);
-
-            /* ---- Cột thẻ đồ (chỉ khi đang xem một món hoặc một bình thuốc) ---- */
-            if (detail)
+            else if (sel != null)
             {
-                var right = GearUi.El(); right.style.flexShrink = 0; right.style.minHeight = 0;
-                if (tall) { right.style.height = 300; right.style.marginTop = 6; } else { right.style.width = S_CARD; right.style.marginLeft = 8; }
-                var rsc = Scroll(); rsc.verticalScroller.style.width = 6; rsc.style.flexGrow = 1; rsc.style.flexShrink = 1; rsc.style.minHeight = 0;
-                right.Add(rsc);
-                float cw = S_CARD - 12;
-                if (sel != null) SheetDetail(g, right, rsc, sel, cw);
-                else if (potSel != null) rsc.Add(PotCard(g, cw));
-                else
+                if (Sheet)
                 {
-                    // Thẻ món hàng: hạ tranh như thẻ đồ của tờ để dòng công dụng và nút Dùng lên màn đầu
-                    GearUi.ArtScale = 0.6f;
-                    try { rsc.Add(GoodsCard(g, cw)); } finally { GearUi.ArtScale = 1; }
+                    var rsc = Scroll(); rsc.verticalScroller.style.width = 6; rsc.style.flexGrow = 1; rsc.style.flexShrink = 1; rsc.style.minHeight = 0;
+                    col.Add(rsc); SheetDetail(g, col, rsc, sel, cw);
                 }
-                root.Add(right);
+                else { var sc = GearUi.ScrollMax(h - 40); sc.style.flexGrow = 1; col.Add(sc); Detail(g, sc, sel); }
             }
-            Body.Add(root);
-            AddMsg();
-        }
-
-        /// <summary>Nút lọc nhỏ nằm ngang: nút đang chọn nền và viền dưới màu nhấn</summary>
-        static Button SheetTab(string text, bool on, System.Action fn)
-        {
-            var b = GearUi.Tab(text, on, fn);
-            // Tám nút trên một hàng rộng S_GRID (318): chữ khoảng 200 cộng 8 × (lề trong 8 + lề phải 2) = 280, nên lề trong 4, lề phải 2
-            b.style.height = 26; b.style.fontSize = 11; b.style.marginRight = 2; b.style.marginBottom = 3;
-            b.style.paddingLeft = b.style.paddingRight = 4; b.style.paddingTop = b.style.paddingBottom = 0;
-            b.style.borderBottomWidth = 2; b.style.borderBottomColor = on ? Theme.Col(Theme.Cur.Ac) : UnityEngine.Color.clear;
-            b.style.backgroundColor = on ? Theme.Col(Theme.Cur.Ac, 0.12f) : Theme.Col(Theme.BG2, 0.6f);
-            Radius(b, 3);
-            return b;
+            else if (potSel != null || goodsSel != null)
+            {
+                var sc = Scroll(); sc.verticalScroller.style.width = 6; sc.style.flexGrow = 1; sc.style.flexShrink = 1; sc.style.minHeight = 0; col.Add(sc);
+                GearUi.ArtScale = Sheet ? 0.6f : 1f;
+                try { sc.Add(potSel != null ? PotCard(g, cw) : GoodsCard(g, cw)); } finally { GearUi.ArtScale = 1; }
+            }
+            else
+            {
+                Hint(col, c.Bag.Count == 0 ? "Hành trang chưa có trang bị. Đánh quái để nhặt đồ." : "Chọn một món trong hành trang để xem thẻ đồ và so với món cùng ô đang mặc.");
+                var test = UiIcons.Tile("qua", "Lấy đồ (thử)", () => { g.TestKit(); g.TestPouches(); }, 34); test.style.alignSelf = Align.FlexStart; test.style.marginTop = 8;
+                col.Add(test);
+            }
+            if (!string.IsNullOrEmpty(Msg) || !string.IsNullOrEmpty(Note))
+            {
+                var m = Lbl(Msg ?? Note, 13, Msg != null ? Theme.NG : Theme.OK); m.style.whiteSpace = WhiteSpace.Normal; m.style.marginTop = 6; m.style.flexShrink = 0;
+                col.Add(m);
+            }
+            return col;
         }
 
         /// <summary>Thẻ "Đồ mới" (chênh lệch so với đồ đang mặc) rồi thẻ "Đang mặc" thu gọn, cuộn chung; nút to ghim ở đáy cột</summary>

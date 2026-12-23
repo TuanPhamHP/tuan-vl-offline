@@ -46,7 +46,7 @@ namespace LacKiem.Runtime.UI
             var head = Row(); head.style.justifyContent = Justify.SpaceBetween; head.style.marginBottom = 4;
             botState = Lbl("", 14, "#f6ead0"); botState.style.flexShrink = 1; head.Add(botState);
             botBtn = Btn("", () => { App.ToggleBot(); PaintBot(); }, "#5a3a18", 14); head.Add(botBtn);
-            s.Add(head); PaintBot();
+            s.Add(head); PaintBot(); UiIcons.Dress(botBtn);
             s.Add(UiB.Note("Auto chỉ tự đánh quái quanh chỗ bật và nhặt đồ. Nhiệm vụ, mua thuốc, bán đồ, sửa đồ làm bằng tay. Ra bãi quái rồi bật auto. Rời game lúc auto đang bật thì khi quay lại game chạy bù thời gian vắng mặt và tiêu thời gian ủy thác; hết thời gian ủy thác thì auto không đánh thay. Mua Bạch Câu Hoàn ở Linh Phường rồi mở Túi đồ bấm Dùng để cộng thời gian. Phím Space để bật, tắt."));
             // Quỹ thời gian ủy thác còn lại (nạp bằng nút Dùng viên Bạch Câu Hoàn trong Túi đồ; Game.OfflineLeft)
             double offLeft = g.OfflineLeft(out double offDai);
@@ -111,7 +111,7 @@ namespace LacKiem.Runtime.UI
         void PaintBot()
         {
             if (botBtn == null) return; var b = App.B; botOn = b.On;
-            botBtn.text = b.On ? "Tắt auto" : "Bật auto";
+            UiIcons.Retext(botBtn, b.On ? "Tắt auto" : "Bật auto");
             botBtn.style.backgroundColor = C(b.On ? "#2f6a3a" : "#5a3a18", 0.95f);
             botState.text = b.On ? $"Auto đang bật: {b.Status}" : "Auto đang tắt.";
         }

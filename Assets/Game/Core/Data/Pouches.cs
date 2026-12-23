@@ -183,6 +183,26 @@ namespace LacKiem.Data
             return null;
         }
 
+        /// <summary>Số món của Owned (mỗi món một ô hành trang), đếm không cấp phát để hỏi túi đầy mỗi nhịp</summary>
+        public static int OwnedCount(JsMap<double> mats)
+        {
+            if (mats == null) return 0;
+            int n = 0;
+            foreach (var id in IDS) if (mats[id] >= 1) n++;
+            foreach (var id in HanhCuoc.CardKeys) if (mats[id] >= 1 || mats[Shops.LOCK + id] >= 1) n++;
+            foreach (var id in BOOK_LOOKS.Keys()) if (mats[id] >= 1) n++;
+            foreach (var k in mats.Keys())
+            {
+                if (!(mats[k] >= 1)) continue;
+                if (TryYq(k, out _, out _)) { n++; continue; }
+                // Yếu quyết JX2: món khóa chỉ tính khi không có món tự do cùng id (Owned gộp hai phần thành một ô)
+                bool locked = k.StartsWith(Shops.LOCK, StringComparison.Ordinal);
+                int j = Jx2Books.JueOfKey(locked ? k.Substring(Shops.LOCK.Length) : k);
+                if (j > 0 && (!locked || !(mats[Jx2Books.JueKey(j)] >= 1))) n++;
+            }
+            return n;
+        }
+
         /// <summary>Id các món nhóm này đang có trong hành trang, theo thứ tự: túi, mật tịch, Yếu Quyết (xếp theo id)</summary>
         public static List<string> Owned(JsMap<double> mats)
         {

@@ -80,6 +80,7 @@ namespace LacKiem.Sim
             if (look == null) return "Không có món này.";
             if (GoodsHave(id, true) < 1 && GoodsHave(id, false) < 1) return "Không có " + look.Name + " trong hành trang.";
             if (!Shops.Usable(id)) return id == "loi_luan_hoi" ? look.Name + " tự dùng khi trùng sinh." : look.Name + " chưa có công dụng, sẽ mở ở bản sau.";
+            if (id == Shops.BAG_EXT_ITEM && C.Mats[Chars.K_BAG_EXT] >= 1) return "Hành trang đã mở trang mở rộng thứ hai.";
             if (BookUsable(id)) return BookUseWhy(id);
             return null;
         }
@@ -95,6 +96,7 @@ namespace LacKiem.Sim
             var m = C.Mats; string lk = Shops.MatKey(id, true), fk = Shops.MatKey(id, false);
             if (m[lk] >= 1) m[lk] = m[lk] - 1; else m[fk] = m[fk] - 1;
             if (BookUsable(id)) { BookUse(id); Rev++; return true; }
+            if (id == Shops.BAG_EXT_ITEM) { m[Chars.K_BAG_EXT] = 1; Log("Đã mở trang hành trang mở rộng thứ hai: hành trang có " + Js.Num(Chars.BagCap(C)) + " ô.", "good"); Rev++; return true; }
             string pool = id == Economy.PILL_DAI ? Economy.OFFLINE_DAI_S : Economy.OFFLINE_S;
             m[pool] = Math.Max(0, m[pool]) + Economy.OFFLINE_PILL_SECONDS;
             Log("Đã dùng " + ItemLooks.GOODS_LOOKS[id].Name + ": cộng " + Js.Num(Economy.OFFLINE_PILL_SECONDS / 3600) + " giờ ủy thác"
@@ -154,7 +156,7 @@ namespace LacKiem.Sim
             var w = Array.Find(s.Wares, x => x.T == t); var tp = Jx2Items.Get(t);
             if (w == null || tp == null) return "Cửa hàng không bày món này.";
             if (!NearNpc(npcId)) return "Phải đứng gần " + (World.Npc(npcId)?.Name ?? "chủ tiệm") + ".";
-            if (C.Bag.Count >= Chars.BAG_MAX) return "Túi đồ đã đầy.";
+            if (Chars.BagFull(C)) return "Túi đồ đã đầy.";
             if (C.Money < w.Price) return "Không đủ tiền.";
             return null;
         }

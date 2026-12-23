@@ -87,3 +87,5 @@ test-results.xml
 
 # Bộ đệm của Python (Tools/Jx2Gen, scripts)
 __pycache__/
+/Assets/Game/Art/Ui/Resources/Ui/Jx2/
+/Assets/Game/Art/Ui/Resources/Ui/Jx2.meta

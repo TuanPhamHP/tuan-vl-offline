@@ -91,7 +91,7 @@ namespace LacKiem.Data
             Economy.PILL, Economy.PILL_DAI,
             "hat_bo_de_binh_dan", "hat_ho_lo", "hat_bo_de_vang",
             "loi_luan_hoi",
-            "mo_rong_ruong",
+            "mo_rong_ruong", BAG_EXT_ITEM,
             // Mật Tịch JX2 (đợt MT1): đồ tu luyện, tháo yếu quyết
             "tu_chan_yeu_quyet", "tieu_nhan_sam", "dai_nhan_sam", "nu_oa_tinh_thach", "vo_ngan_thuy",
             "ma15", "ma49", "ma50", "ma16", "ma19", "ma20", "ma34",
@@ -109,7 +109,7 @@ namespace LacKiem.Data
         };
         /// <summary>Mục của Ngự Các JX2 mà món nằm trong (hiện trên thẻ món)</summary>
         public static string NguCacTab(string id) => id.StartsWith("hat_") ? "Lạc Viên" : id == Economy.PILL || id == Economy.PILL_DAI ? "Bảo Đường"
-            : id.Contains("luan_hoi") || IsMatTich(id) ? "Cửu Huyền" : id == "mo_rong_ruong" ? "Thông Thiên" : Mounts.Get(id) != null ? "Bách Thú" : "";
+            : id.Contains("luan_hoi") || IsMatTich(id) ? "Cửu Huyền" : id == "mo_rong_ruong" || id == BAG_EXT_ITEM ? "Thông Thiên" : Mounts.Get(id) != null ? "Bách Thú" : "";
 
         static ShopGood[] NguCac(bool lsK)
         {
@@ -183,7 +183,12 @@ namespace LacKiem.Data
         public static string MatKey(string id, bool locked) => (locked ? LOCK_KEY : FREE_KEY)[id] ?? (locked ? LOCK : "") + (MAT_ALIAS[id] ?? id);
 
         /// <summary>Món dùng được bằng nút "Dùng" trong Túi đồ (Game.UseGoods): hiện chỉ hai món đan ủy thác</summary>
-        public static bool Usable(string id) => id == Economy.PILL || id == Economy.PILL_DAI || Jx2Books.Usable(id);
+        public static bool Usable(string id) => id == Economy.PILL || id == Economy.PILL_DAI || id == BAG_EXT_ITEM || Jx2Books.Usable(id);
+        /// <summary>
+        /// Món mở trang hành trang mở rộng thứ hai (vật phẩm 2/1/31527 "Mở rộng hành trang" của JX2: "Dùng xong sẽ mở trang hành trang mở rộng
+        /// thứ hai"); tên, lời dẫn, tranh của agent thiết kế (Túi Không Đáy Lắm). Bán ở Ngự Các mục Thông Thiên cạnh món mở rộng rương
+        /// </summary>
+        public const string BAG_EXT_ITEM = "mo_rong_tui";
 
         /// <summary>Món của hệ thống Mật Tịch (theo bảng giá)</summary>
         public static bool IsMatTich(string id) { var c = id == null ? null : PRICE[id]; return c != null && c.MatTich; }
@@ -200,6 +205,7 @@ namespace LacKiem.Data
             if (id == Economy.PILL_DAI) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game, kinh nghiệm trong thời gian đó nhân " + Js.Num(Economy.OFFLINE_DAI_XP).Replace('.', ',') + ".";
             if (id == "loi_luan_hoi") return "Dùng khi trùng sinh.";
             if (id == "mo_rong_ruong") return "Mở thêm trang rương ở Thủ khố.";
+            if (id == BAG_EXT_ITEM) return "Dùng: mở trang hành trang mở rộng thứ hai, thêm " + Js.Num(30) + " ô.";
             if (id == TangKiem.TICKET) return "Vào Tàng Kiếm Sơn Trang từ lượt thứ hai trong ngày: mỗi lượt nộp một thiếp.";
             if (id != null && id.StartsWith("lenh_bai_", System.StringComparison.Ordinal)) return "Đổi yếu quyết ở Hành Cước Thương Nhân (Biện Kinh, Tương Dương, Thành Đô, từ " + Js.Num(HanhCuoc.HOUR) + " giờ): " + Js.Num(HanhCuoc.CARDS) + " tấm và 2 vàng một cuốn.";
             if (id == Jx2Books.K_TU_CHAN) return "Dùng: tu vi +" + Js.Num(Jx2Books.TU_CHAN) + " để tọa thiền luyện mật tịch.";

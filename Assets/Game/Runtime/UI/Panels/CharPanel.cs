@@ -690,7 +690,7 @@ namespace LacKiem.Runtime.UI
         {
             var c = g.C; var it = c.Equip[k]; if (it == null) return;
             g.Unequip(k);
-            if (c.Equip[k] != null) Fail(c.Bag.Count >= Chars.BAG_MAX ? "Túi đầy, không tháo được." : "Không tháo được món này.");
+            if (c.Equip[k] != null) Fail(Chars.BagFull(c) ? "Túi đầy, không tháo được." : "Không tháo được món này.");
             else { if (sel == k) sel = null; Note = "Đã tháo " + Items.ItemName(it) + "."; }
         }
 

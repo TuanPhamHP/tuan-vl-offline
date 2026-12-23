@@ -233,7 +233,7 @@ namespace LacKiem.Bot
                 if (best != null) { g.Equip(best); g.Log("Mặc " + Items.ItemName(best) + " (" + Items.Q_NAME[(int)best.Q] + "), lực chiến " + Js.Num(now) + " lên " + Js.Num(Chars.CharPower(c)) + ".", "bot"); return; }
             }
             if (f.BreakQ > f.SellQ) { var it = c.Bag.Find(i => i.Q <= f.BreakQ && i.Q > f.SellQ); if (it != null) { g.Dismantle(it); return; } }
-            if (c.Bag.Count >= Chars.BAG_MAX - 4 && f.BreakQ >= 0)
+            if (Chars.BagFree(c) <= 4 && f.BreakQ >= 0)
             {
                 var l = c.Bag.FindAll(i => i.Q == 3); Js.Sort(l, (a, b) => a.Lvl - b.Lvl); var it = At(l, 0); if (it != null) g.Dismantle(it);
             }
@@ -503,7 +503,7 @@ namespace LacKiem.Bot
             town = World.TownWith(here, "doctor");
             if (q.HaveH <= f.PotMin && c.Money >= q.PrH * 8) return "hết " + Economy.POTS["hp"][q.Th].Name;
             if (q.HaveM <= 0 && f.MpAt > 0 && c.Money >= q.PrM * 12) return "hết " + Economy.POTS["mp"][q.Tm].Name;
-            town = World.TownWith(here, "merchant"); if (c.Bag.Count >= Chars.BAG_MAX - 1 && c.Bag.Exists(i => i.Q <= f.SellQ)) return "đầy túi";
+            town = World.TownWith(here, "merchant"); if (Chars.BagFree(c) <= 1 && c.Bag.Exists(i => i.Q <= f.SellQ)) return "đầy túi";
             town = World.TownWith(here, "smith"); if (f.RepairAt > 0 && c.Equip.Values().Exists(i => i != null && i.Dur < i.DurMax * f.RepairAt && Items.RepairCost(i) <= c.Money)) return "sửa đồ";
             var tq = TownQuest(); if (tq != null) { town = tq.Map; return tq.Label.Substring(0, 1).ToLowerInvariant() + tq.Label.Substring(1); }
             // Việc sư môn: đủ số thì về trả ngay; đưa thư và nhận việc mới thì chờ lúc không còn bước nhiệm vụ nào làm được ngoài bãi
@@ -652,7 +652,7 @@ namespace LacKiem.Bot
         }
         bool Loot(double dt, int busy)
         {
-            var g = G; var p = g.Player; var f = Cfg; bool full = g.C.Bag.Count >= Chars.BAG_MAX; double b = busy != 0 ? 2.2 : 10; Drop best = null;
+            var g = G; var p = g.Player; var f = Cfg; bool full = Chars.BagFull(g.C); double b = busy != 0 ? 2.2 : 10; Drop best = null;
             foreach (var d in g.Drops)
             {
                 if (skipDrop.Contains(d.Id)) continue; if (d.Item != null && (full || d.Item.Q < f.PickQ)) continue; if (d.Item == null && !f.PickGold) continue;

@@ -26,7 +26,34 @@ namespace LacKiem.Sim
 
         /// <summary>Phiên bản cấu trúc save. Đổi cấu trúc Char thì tăng SAVE_V và thêm bước migrate trong SaveFile.cs.</summary>
         public const double SAVE_V = 21;
-        public const int BAG_MAX = 48;
+        /// <summary>
+        /// Hành trang theo JX2 (chủ dự án chốt 23/12/2026): mỗi trang 5 × 6 = BAG_PAGE ô (ini update_c/4b7593bb hành trang, 0fd2045a mở rộng
+        /// hành trang). Có sẵn trang chính và trang mở rộng thứ nhất (BAG_BASE ô); trang mở rộng thứ hai (+BAG_EXT) mở bằng món
+        /// Shops.BAG_EXT_ITEM, ghi ở Mats[K_BAG_EXT] (không đổi hình dạng save). Dược phẩm (mỗi loại mỗi phẩm cấp một ô) và món hàng (mỗi loại
+        /// một ô) chiếm ô như JX2 (StackCells). Hỏi chỗ trống bằng BagFull, BagFree, đừng so c.Bag.Count với hằng.
+        /// </summary>
+        public const int BAG_PAGE = 30, BAG_BASE = 60, BAG_EXT = 30;
+        public const string K_BAG_EXT = "bag_ext";
+        [Obsolete("Sức chứa theo từng nhân vật: dùng BagCap, BagFull, BagFree")]
+        public const int BAG_MAX = BAG_BASE;
+        static readonly string[] POT_KINDS = { "hp", "mp" };
+        /// <summary>Số ô hành trang của nhân vật: 60, hoặc 90 khi đã mở trang mở rộng thứ hai</summary>
+        public static int BagCap(Char c) => BAG_BASE + (c?.Mats != null && c.Mats[K_BAG_EXT] >= 1 ? BAG_EXT : 0);
+        /// <summary>Số ô dược phẩm và món hàng đang chiếm (không cấp phát, gọi được mỗi nhịp)</summary>
+        public static int StackCells(Char c)
+        {
+            if (c == null) return 0;
+            int n = 0;
+            if (c.Pots != null)
+                foreach (var k in POT_KINDS) { var row = c.Pots[k]; if (row != null) for (int t = 0; t < row.Count; t++) if (row[t] > 0) n++; }
+            var m = c.Mats; if (m == null) return n;
+            foreach (var id in Shops.HELD) if (m[Shops.MatKey(id, false)] >= 1 || m[Shops.MatKey(id, true)] >= 1) n++;
+            return n + Pouches.OwnedCount(m);
+        }
+        /// <summary>Số ô đang dùng: trang bị cộng dược phẩm, món hàng</summary>
+        public static int BagUsed(Char c) => (c?.Bag?.Count ?? 0) + StackCells(c);
+        public static int BagFree(Char c) => Math.Max(0, BagCap(c) - BagUsed(c));
+        public static bool BagFull(Char c) => BagUsed(c) >= BagCap(c);
         public static JsMap<double> EmptyAttr()
         {
             var m = new JsMap<double>();

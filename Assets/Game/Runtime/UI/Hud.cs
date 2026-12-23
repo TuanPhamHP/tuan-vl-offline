@@ -137,7 +137,7 @@ namespace LacKiem.Runtime
             b.style.borderTopLeftRadius = b.style.borderTopRightRadius = b.style.borderBottomLeftRadius = b.style.borderBottomRightRadius = 5;
             Border(b, "#c9a24a", 0.7f);
             b.style.unityTextAlign = TextAnchor.MiddleCenter; b.style.whiteSpace = WhiteSpace.Normal;
-            return b;
+            return UiIcons.Dress(b);
         }
 
         /// <summary>Thanh có số; Pct thì hiện phần trăm (khung mục tiêu). Chỉ gán lại khi giá trị đổi.</summary>

@@ -94,7 +94,7 @@ namespace LacKiem.Runtime.UI
         {
             var b = BaseBtn(text, fn, size); var t = Theme.Cur;
             b.style.backgroundColor = Theme.Col(t.Ac); b.style.color = Theme.Col(Theme.BG0); Bd(b, Theme.Col(t.Ac2, 0.8f));
-            return b;
+            return UiIcons.Dress(b);
         }
 
         /// <summary>Nút phụ: nền tối, viền đường kẻ</summary>
@@ -102,7 +102,7 @@ namespace LacKiem.Runtime.UI
         {
             var b = BaseBtn(text, fn, size);
             b.style.backgroundColor = Theme.Col(Theme.BG2); b.style.color = Theme.Col(Theme.TX1); Bd(b, Theme.Col(Theme.TX4, 0.8f));
-            return b;
+            return UiIcons.Dress(b);
         }
 
         /// <summary>Nút nguy hiểm (bán, phân giải, tháo): chữ đỏ</summary>
@@ -110,7 +110,7 @@ namespace LacKiem.Runtime.UI
         {
             var b = BaseBtn(text, fn, size);
             b.style.backgroundColor = Theme.Col(Theme.BG2); b.style.color = Theme.Col(Theme.NG); Bd(b, Theme.Col(Theme.NG, 0.45f));
-            return b;
+            return UiIcons.Dress(b);
         }
 
         /// <summary>Nút nhỏ (+1, +5, Hết)</summary>
@@ -648,7 +648,8 @@ namespace LacKiem.Runtime.UI
         public static VisualElement Purse(Game g, bool stones = true, bool iron = true)
         {
             var c = g.C; var r = Row(true); r.style.marginBottom = 6;
-            void Add1(string k, string v, string col) { var e = Row(); e.style.marginRight = 16; e.Add(Lbl(k + " ", 13, DIM)); e.Add(Lbl(v, 14, col, true)); r.Add(e); }
+            // Khoảng cách giữa nhãn và số bằng lề (UI Toolkit bỏ dấu cách cuối nhãn, từng hiện "Tiền60 đồng")
+            void Add1(string k, string v, string col) { var e = Row(); e.style.marginRight = 16; e.style.alignItems = Align.Center; var kl = Lbl(k, 13, DIM); kl.style.marginRight = 5; e.Add(kl); e.Add(Lbl(v, 14, col, true)); r.Add(e); }
             Add1("Tiền", Fmt.Money(c.Money), "#ffe6a8");
             if (iron) Add1("Tinh thiết", Fmt.Num(c.Iron), "#d8d2c6");
             if (stones) { Add1("Linh thạch", Fmt.Num(c.LsT), "#9ff0ff"); Add1("Linh thạch khóa", Fmt.Num(c.LsK), "#7fc8d8"); }

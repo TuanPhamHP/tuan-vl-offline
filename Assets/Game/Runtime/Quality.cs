@@ -12,8 +12,8 @@ namespace LacKiem.Runtime
     /// Mức đồ họa và chế độ cảm ứng, đọc một lần lúc khởi động (App.Awake gọi Init, trước khi dựng WorldView, Hud).
     /// Mức Thấp tự bật trên điện thoại (Application.isMobilePlatform, ở bản WebGL là trình duyệt điện thoại); ép bằng
     /// ?thap hoặc ?cao trên địa chỉ trang (bản web), -lkThap hoặc -lkCao trên dòng lệnh.
-    /// Thấp: cỏ hoa rắc thêm còn 35%, núi phông thưa hơn, trần instance cây cỏ mỗi khung 12.000, tắt viền nhân vật
-    /// (lượt Outline của LacKiemToon), tối đa MAX_CROWD_LOW NPC, quái 3D cùng lúc (con khác vẽ chấm tròn).
+    /// Thấp: cỏ hoa rắc thêm còn 35%, núi phông thưa hơn, trần instance cây cỏ mỗi khung 12.000, tối đa MAX_CROWD_LOW NPC, quái 3D
+    /// cùng lúc (con khác vẽ chấm tròn). Viền nhân vật (lượt Outline của LacKiemToon) tắt ở mọi mức từ 22/12/2026.
     /// Độ phân giải: bản WebGL đặt devicePixelRatio trong template (Assets/WebGLTemplates/LacKiem: tối đa 2, điện thoại tự hạ
     /// về 1,5 khi 5 giây đầu dưới 40 khung/giây), an toàn hơn Screen.SetResolution trên trình duyệt; bản cài điện thoại thì
     /// Screen.SetResolution 75%.
@@ -29,8 +29,8 @@ namespace LacKiem.Runtime
         public static bool Low { get; private set; }
         /// <summary>Đang ở chế độ cảm ứng (lớp .touch của HUD); App bật thêm khi thấy lần chạm đầu tiên</summary>
         public static bool Touch { get; set; }
-        /// <summary>false thì vật liệu LacKiemToon tắt lượt viền (Toon gọi lúc tạo vật liệu)</summary>
-        public static bool Outline { get; private set; } = true;
+        /// <summary>false thì vật liệu LacKiemToon tắt lượt viền (Toon gọi lúc tạo vật liệu); mặc định tắt</summary>
+        public static bool Outline { get; private set; }
         /// <summary>Trần số model NPC, quái 3D cùng lúc (Crowd3D)</summary>
         public static int MaxCrowd3D { get; private set; } = int.MaxValue;
         /// <summary>Application.targetFrameRate: bản WebGL để -1 (trình duyệt tự nhịp theo requestAnimationFrame)</summary>
@@ -72,9 +72,9 @@ namespace LacKiem.Runtime
             foreach (var kv in decor0) kv.Key.Density = kv.Value * k;
             NatureTable.BACKDROP_STEP = Low ? Math.Max(backdrop0, BACKDROP_STEP_LOW) : backdrop0;
             NatureView.MAX_DRAW = Low ? Math.Min(maxDraw0, MAX_DRAW_LOW) : maxDraw0;
-            // Viền tối quanh model cho nhân vật nét trên nền (chủ dự án 18/12/2026: nhân vật không sắc nét). Viền từng mảnh dưới một điểm
-            // ảnh nên đứt quãng; giờ shader giữ ít nhất 1,2 điểm ảnh và máy quay có MSAA. Mức Thấp cũng bật (tối đa 12 model).
-            Outline = true;
+            // Viền tối quanh model (lượt Outline của LacKiemToon): chủ dự án bỏ ngày 22/12/2026 sau khi so ảnh có và không viền (viền đứt thành
+            // chấm đen trên người, không hợp tranh JX2). Còn giữ để so: ?vien trên địa chỉ trang, -lkVien trên dòng lệnh bật lại
+            Outline = Has(url, "vien") || Array.IndexOf(args, "-lkVien") >= 0;
             // Mức Thấp (điện thoại): MSAA 2x thay 4x cho nhẹ, để bản web giữ được độ phân giải vẽ dpr 2
             // Không làm trong Editor: gán lên asset lúc Play là ghi đè luôn UniversalRP.asset trên đĩa
             if (!Application.isEditor && UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset rp)
@@ -108,7 +108,7 @@ namespace LacKiem.Runtime
         static float ReadDpr() => Screen.dpi > 0 && Application.isMobilePlatform ? Screen.dpi / 160f : 1;
 #endif
 
-        /// <summary>Gọi lúc tạo vật liệu LacKiemToon: mức Thấp tắt lượt viền (không có LightMode nên là SRPDefaultUnlit)</summary>
+        /// <summary>Gọi lúc tạo vật liệu LacKiemToon: tắt lượt viền khi Outline false (không có LightMode nên là SRPDefaultUnlit)</summary>
         public static void Toon(Material m)
         {
             if (m != null && !Outline) m.SetShaderPassEnabled("SRPDefaultUnlit", false);

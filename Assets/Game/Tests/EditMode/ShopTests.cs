@@ -120,7 +120,7 @@ namespace LacKiem.Tests
             var lsT = new (string id, double price)[]
             {
                 (Economy.PILL, 10), (Economy.PILL_DAI, 32), ("hat_bo_de_binh_dan", 3), ("hat_ho_lo", 4), ("hat_bo_de_vang", 8),
-                ("loi_luan_hoi", 2000), ("mo_rong_ruong", 2000),
+                ("loi_luan_hoi", 2000), ("mo_rong_ruong", 2000), ("mo_rong_tui", 200),
                 // Mật Tịch JX2 (đợt MT1): giá xu ở Ngự Các JX2 × 2
                 ("tu_chan_yeu_quyet", 30), ("tieu_nhan_sam", 60), ("dai_nhan_sam", 180), ("nu_oa_tinh_thach", 2000), ("vo_ngan_thuy", 800),
                 ("ma15", 400), ("ma49", 400), ("ma50", 400), ("ma34", 400), ("ma16", 300), ("ma19", 300), ("ma20", 300),

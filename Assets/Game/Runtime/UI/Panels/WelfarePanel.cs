@@ -81,7 +81,7 @@ namespace LacKiem.Runtime.UI
             allBtn.style.fontSize = F(13); allBtn.style.height = U(22); allBtn.style.marginLeft = U(10); allBtn.style.marginRight = allBtn.style.marginTop = allBtn.style.marginBottom = 0;
             allBtn.style.paddingLeft = allBtn.style.paddingRight = U(10); allBtn.style.paddingTop = allBtn.style.paddingBottom = 0; allBtn.style.flexShrink = 0;
             allBtn.style.backgroundColor = Theme.Col("#e8b54a"); allBtn.style.color = Theme.Col("#2a1a05"); GearUi.Bd(allBtn, Theme.Col("#fff1c2")); Radius(allBtn, U(3));
-            allBtn.style.unityTextAlign = TextAnchor.MiddleCenter; allBtn.style.display = DisplayStyle.None; head.Add(allBtn);
+            allBtn.style.unityTextAlign = TextAnchor.MiddleCenter; allBtn.style.display = DisplayStyle.None; UiIcons.Dress(allBtn, "qua", U(26)); head.Add(allBtn);
             var hint = Lbl(tall ? "Qua 0 giờ tính lại từ đầu." : "Ở trong game đủ giờ thì nhận quà. Qua 0 giờ tính lại từ đầu.", F(12), Theme.TX4);
             hint.style.flexGrow = 1; hint.style.flexShrink = 1; hint.style.flexBasis = 0; hint.style.unityTextAlign = TextAnchor.MiddleRight; hint.style.marginLeft = U(8);
             hint.style.whiteSpace = WhiteSpace.NoWrap; hint.style.overflow = Overflow.Hidden;

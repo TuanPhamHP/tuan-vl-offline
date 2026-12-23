@@ -68,9 +68,9 @@ namespace LacKiem.Runtime.UI
         {
             var r = OptRow(label, hint, out var right);
             Button b = null;
-            void Paint() { bool v = get(); b.text = v ? "Bật" : "Tắt"; b.style.backgroundColor = C(v ? "#2f6a3a" : "#3a2a1a", 0.95f); }
+            void Paint() { bool v = get(); UiIcons.Retext(b, v ? "Bật" : "Tắt"); b.style.backgroundColor = C(v ? "#2f6a3a" : "#3a2a1a", 0.95f); }
             b = Btn("", () => { set(!get()); Paint(); }, "#3a2a1a", 13); b.style.minWidth = 64;
-            Paint(); right.Add(b);
+            Paint(); UiIcons.Dress(b); right.Add(b);
             return r;
         }
 

@@ -721,7 +721,7 @@ namespace LacKiem.Sim
         /// <summary>Thưởng một món trang bị phẩm q vào túi (ô slot, null là ô ngẫu nhiên); túi đầy thì báo mất</summary>
         void GiveDunItem(DungeonState d, double q, string slot, string from)
         {
-            if (C.Bag.Count >= Chars.BAG_MAX) { Log($"{from}: túi đã đầy, không nhận được đồ.", "bad"); return; }
+            if (Chars.BagFull(C)) { Log($"{from}: túi đã đầy, không nhận được đồ.", "bad"); return; }
             slot = slot ?? Items.SLOTS[(int)DunRng.Int(0, Items.SLOTS.Length - 1)];
             var wts = slot == "weapon" ? Chars.WeaponTypesOf(C) : null;
             var it = NewItem(DunRng, C.NextId++, C.Sect, d.Lvl, q, slot, null, wts != null && wts.Count > 0 ? wts[0] : null); C.Bag.Add(it);

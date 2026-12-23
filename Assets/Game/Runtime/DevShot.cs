@@ -237,13 +237,17 @@ namespace LacKiem.Runtime
                 cm.targetTexture = r1; app.Hud.RenderTo(r2);
                 string stem = hudOut.EndsWith(".png") ? hudOut.Substring(0, hudOut.Length - 4) : hudOut;
                 yield return new WaitForSecondsRealtime(3);
-                foreach (var pid0 in hudPanel.Split(','))
+                foreach (var pidRaw in hudPanel.Split(','))
                 {
+                    string pid0 = pidRaw.TrimEnd('%');
                     // "bag+" là Túi đồ có sẵn đồ thử và đang chọn món đầu (soi cột thẻ đồ); "bag#" là Túi đồ có đan ủy thác và đang xem
                     // thẻ Bạch Câu Hoàn (soi nút Dùng); "shop-linh+" là tab Ngự Các khóa có sẵn số lượng trong giỏ, "shop-linh!" là trang ngựa cuối của Ngự Các. Chỉ để chụp, không lưu.
                     // "bag!" là Túi đồ có túi Yếu Quyết, túi Mật Tịch, đang xem thẻ một túi; "pouch1" và "pouchall" mở Túi đồ rồi chồng màn mở
                     // túi lên (một túi Thần binh, hoặc Mở hết túi Cực phẩm)
-                    string pid = pid0.TrimEnd('+', '#', '!'); bool pick = pid0.EndsWith("+"), goods = pid0.EndsWith("#"), bags = pid0.EndsWith("!");
+                    // "bag$" là Túi đồ có đồ thử, đang phân giải nhanh với sáu món đầu đã chọn (soi thanh chọn hàng loạt); hậu tố "%" mở sẵn
+                    // cửa sổ Mở rộng hành trang (Jx2Bag), dùng được với Túi đồ và Thủ khố
+                    LacKiem.Runtime.UI.Jx2Bag.ExtOpen = pidRaw.EndsWith("%");
+                    string pid = pid0.TrimEnd('+', '#', '!', '$'); bool pick = pid0.EndsWith("+"), goods = pid0.EndsWith("#"), bags = pid0.EndsWith("!"), bulkShot = pid0.EndsWith("$");
                     string pouchShot = pid == "pouch1" || pid == "pouchall" ? pid : null; if (pouchShot != null) pid = "bag";
                     // "arena" là bảng Lôi đài lúc chưa chọn phe, "arena+" là đã vào phe Tống có công trạng; "duel" thoát thử võ công, vào một
                     // trận mức Ngang sức và chụp dải trạng thái trong trận (không mở bảng nào)
@@ -277,6 +281,7 @@ namespace LacKiem.Runtime
                     if ((bags && pid == "bag") || pouchShot != null) { g.TestPouches(6); LacKiem.Runtime.UI.BagPanel.DevGoods = "tui_yq_daogia_3"; }
                     // "mattich": tab Mật tịch của bảng Võ công với một cuốn sư môn đã luyện vài cấp, yếu quyết, Tu Chân, Nhân sâm (Game.TestBooks)
                     if (pid == "mattich") { g.TestBooks(); LacKiem.Runtime.UI.SkillsPanel.DevTab = 1; pid = "skills"; }
+                    if (pid == "bag" && bulkShot) { g.TestKit(); LacKiem.Runtime.UI.BagPanel.DevBulk = 2; }
                     if (pid == "bag" && pick) { if (hudKit != null) g.TestKitTiers(KitTiers(hudKit)); else g.TestKit(); LacKiem.Runtime.UI.BagPanel.DevPickFirst = true; }
                     // Có -lk-kit: trước khi chụp bảng Nhân vật, mặc mỗi ô món cuối cùng của ô đó trong túi (bậc nêu sau cùng)
                     if (pid == "char" && hudKit != null)
@@ -323,7 +328,7 @@ namespace LacKiem.Runtime
                     w1.SetPixels32(a1); w1.Apply(); System.IO.File.WriteAllBytes(stem + "_" + (pouchShot ?? pid) + (pick ? "2" : goods ? "3" : bags ? "4" : "") + ".png", w1.EncodeToPNG());
                     LacKiem.Runtime.UI.PouchOpen.CloseCurrent(); if (duelShot) { g.ForfeitDuel(); LacKiem.Runtime.UI.DuelHud.Close(); g.Tick(0.05); g.Events.Clear(); g.LastDuel = null; }
                     Debug.Log("[LK hud] đã chụp bảng " + pid0); Destroy(w1); Destroy(u1);
-                    app.Hud.Panels?.Close(); LacKiem.Runtime.UI.BagPanel.DevPickFirst = false; LacKiem.Runtime.UI.BagPanel.DevGoods = null; LacKiem.Runtime.UI.CharPanel.DevMount = false;
+                    app.Hud.Panels?.Close(); LacKiem.Runtime.UI.BagPanel.DevPickFirst = false; LacKiem.Runtime.UI.BagPanel.DevGoods = null; LacKiem.Runtime.UI.BagPanel.DevBulk = 0; LacKiem.Runtime.UI.CharPanel.DevMount = false;
                     LacKiem.Runtime.UI.ShopPanel.DevTab = -1; LacKiem.Runtime.UI.ShopPanel.DevCart = false; LacKiem.Runtime.UI.ShopPanel.DevLast = false; yield return new WaitForSecondsRealtime(0.4f);
                 }
                 cm.targetTexture = null; app.Hud.RenderTo(null);

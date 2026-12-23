@@ -15,11 +15,13 @@ namespace LacKiem.Tests
             var c = Chars.SimChar("Thử", BotConfig.DefaultBot());
             var g = new Game(c, 5);
             int hp0 = (int)c.Pots["hp"][0];
+            // Đồ thử dừng khi hành trang đầy: dược phẩm, món hàng đang có cũng chiếm ô (Chars.BagFull)
+            int room = Chars.BagCap(c) - Chars.StackCells(c);
             int n = g.TestKit();
-            // Mỗi dòng mặc được (loại vũ khí hoặc ô có trong Items.SLOTS, dòng dùng chung tính một lần) một chiếc, tối đa bằng sức chứa của túi
+            // Mỗi dòng mặc được (loại vũ khí hoặc ô có trong Items.SLOTS, dòng dùng chung tính một lần) một chiếc, tối đa bằng số ô còn trống
             int rows = ItemLooks.BASE_LOOKS.Where(kv => !string.IsNullOrEmpty(kv.Value?.Art)).Select(kv => kv.Value).Distinct().Count();
             Assert.AreEqual(7 * 16 - 6, rows, "số dòng mặc được có tranh");
-            int art = System.Math.Min(rows, Chars.BAG_MAX);
+            int art = System.Math.Min(rows, room);
             Assert.AreEqual(art, n, "số món nhận được");
             Assert.AreEqual(art, c.Bag.Count, "số món trong túi");
             foreach (var it in c.Bag)

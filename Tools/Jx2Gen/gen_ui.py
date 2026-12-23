@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""
+Tranh giao diện JX2 cho Rương chứa đồ và Hành trang (chủ dự án 23/12/2026: "Rương đồ và ô đồ làm đúng thiết kế source offline, bao gồm
+hình ảnh cũng như số lượng"). Giải các tệp .spr mà ini giao diện gốc trỏ tới (ui/d869935d rương, update_c/4b7593bb hành trang,
+update_c/0fd2045a mở rộng hành trang) ra PNG trong Assets/Game/Art/Ui/Resources/Ui/Jx2/ (gitignore như mọi tài nguyên JX2), kèm .meta
+sprite một ảnh, không mipmap. Nút có ba khung: <tên>.png thường, <tên>_1.png nhấn, <tên>_2.png rê chuột. Tọa độ đặt tranh lấy từ ini,
+ghi ở Runtime/UI/Jx2Win.cs.
+
+Chạy: python3 -I Tools/Jx2Gen/gen_ui.py
+"""
+import os
+import sys
+import uuid
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+RAW = os.path.expanduser('~/personal/jx2-assets/raw/uimage')
+TOOLS = os.path.expanduser('~/personal/jx2-assets/tools')
+OUT = os.path.join(ROOT, 'Assets', 'Game', 'Art', 'Ui', 'Resources', 'Ui', 'Jx2')
+META_SRC = os.path.join(ROOT, 'Assets', 'Game', 'Art', 'Ui', 'Resources', 'Ui', 'Hud', 'de_icon.png.meta')
+sys.path.insert(0, os.path.join(TOOLS, 'map'))
+sys.path.insert(0, os.path.join(ROOT, 'Tools', 'UiIcons'))
+
+# Tên trong game → (đường dẫn engine, mã băm tệp trong raw/uimage)
+ART = {
+    'box_frame': (r'\UImage\第三版\t通用\t图素\x小面版底图.spr', 'c21e8c53'),
+    'box_back': (r'\UImage\第三版\t通用\t图素\b摆摊_箱子_店铺面版_底图.spr', '9f21cd84'),
+    'bag_frame': (r'\UImage\第三版\b背包\b背包面版_底图.spr', 'f2342c39'),
+    'bagext_frame': (r'\UImage\第三版\b背包\b背包扩展面版_底图.spr', 'c6566769'),
+    'btn_slot': (r'\UImage\第三版\b背包\t图标按钮底图.spr', 'cd0e90c1'),
+    'cell_glow': (r'\UImage\第三版\z主界面\a按钮\36x36光晃.spr', '3d25426e'),
+    'page_box': (r'\UImage\第三版\t通用\t图素\x小黑框.spr', 'a5296b6e'),
+    'coin_gold': (r'\UImage\第三版\t通用\t图素\j金币.spr', 'd48a89d4'),
+    'coin_silver': (r'\UImage\第三版\t通用\t图素\y银币.spr', '766e5feb'),
+    'coin_copper': (r'\UImage\第三版\t通用\t图素\t铜币.spr', '7202a630'),
+    'btn_put_money': (r'\UImage\第三版\t通用\23x26按钮\m买入图标_a.spr', 'df7f80b9'),
+    'btn_get_money': (r'\UImage\第三版\t通用\23x26按钮\m卖出图标_a.spr', '54425d15'),
+    'btn_sort': (r'\UImage\第三版\t通用\a按钮\m每日指引.spr', '720eeba5'),
+    'btn_split': (r'\UImage\第三版\t通用\23x26按钮\c折分图标-a.spr', 'e05991b3'),
+    'btn_lock_box': (r'\UImage\第三版\t通用\a按钮\s锁关_储物箱_a.spr', '74c69c59'),
+    'btn_password': (r'\UImage\第三版\t通用\23x26按钮\x修改密码图标_a.spr', '22c9a4e4'),
+    'btn_prev': (r'\UImage\第三版\t通用\a按钮\x向左_a.spr', '05bab752'),
+    'btn_next': (r'\UImage\第三版\t通用\a按钮\x向右_a.spr', '8791d2b6'),
+    'btn_close': (r'\UImage\第三版\t通用\a按钮\g关闭_a.spr', 'ec149ecc'),
+    'btn_exbag': (r'\UImage\第三版\t通用\a按钮\b背包图标_a.spr', 'bcbd6d44'),
+    'btn_status': (r'\UImage\第三版\t通用\23x26按钮\k槐梧男_a.spr', 'df00aebd'),
+    'btn_stall': (r'\UImage\第三版\t通用\23x26按钮\b摆摊图标_a.spr', 'a88f6489'),
+    'btn_item_lock': (r'\UImage\第三版\w物品锁定\装备锁定按钮.spr', '407a9a18'),
+}
+
+
+def main():
+    from spr import Spr
+    from ui_icons import clean_meta
+    os.makedirs(OUT, exist_ok=True)
+    meta = clean_meta(open(META_SRC, encoding='utf-8').read()).replace('    enableMipMap: 1', '    enableMipMap: 0')
+    n = 0
+    for name, (_, key) in ART.items():
+        s = Spr(open(os.path.join(RAW, key + '.spr'), 'rb').read())
+        for i in range(min(s.frames, 3)):
+            dst = os.path.join(OUT, name + ('' if i == 0 else '_%d' % i) + '.png')
+            s.image(i, full=True).save(dst, optimize=True)
+            if not os.path.exists(dst + '.meta'):
+                open(dst + '.meta', 'w', encoding='utf-8').write(meta.replace('guid: GUID', 'guid: ' + uuid.uuid4().hex))
+            n += 1
+    print('đã ghi %d tranh vào %s' % (n, OUT))
+
+
+if __name__ == '__main__':
+    main()

@@ -102,7 +102,7 @@ namespace LacKiem.Sim
             int pt = Economy.PotDropTier(q.Lvl, false); c.Quests.Delete(id); c.Qdone.Add(id); c.Money += q.Gold; c.LsK += st0; c.Iron += q.Iron ?? 0; c.Pots["hp"][pt] += q.Pots ?? 0;
             Log("Hoàn thành \"" + q.Name + "\": " + Js.Num(q.Xp) + " kinh nghiệm, " + Js.Num(q.Gold) + " đồng, " + Js.Num(st0) + " linh thạch khóa, " + Js.Num(q.Iron ?? 0) + " tinh thiết, " + Js.Num(q.Pots ?? 0) + " " + Economy.POTS["hp"][pt].Name + ", " + Js.Num(q.Fame) + " danh vọng.", "quest");
             GainFame(q.Fame);
-            if (q.ItemQ.HasValue && c.Bag.Count < Chars.BAG_MAX) { var it = NewItem(Rng, c.NextId++, c.Sect, c.Lvl, q.ItemQ.Value, (mi + 1) % 2 != 0 ? "weapon" : "armor", wpnRng, BranchWeapon); c.Bag.Add(it); Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q }); }
+            if (q.ItemQ.HasValue && !Chars.BagFull(c)) { var it = NewItem(Rng, c.NextId++, c.Sect, c.Lvl, q.ItemQ.Value, (mi + 1) % 2 != 0 ? "weapon" : "armor", wpnRng, BranchWeapon); c.Bag.Add(it); Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q }); }
             GainXp(q.Xp); Emit(new QuestEvent()); Rev++; return true;
         }
         /** Gặp NPC cho các bước "gặp người" đang chờ NPC đó (và thư của việc sư môn); trả về lời NPC nói, rỗng khi không có gì */

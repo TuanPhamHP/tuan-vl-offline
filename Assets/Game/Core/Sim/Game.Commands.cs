@@ -150,7 +150,7 @@ namespace LacKiem.Sim
             double spent = 0; foreach (var kv in c.Skills) spent += Skills.SKILL[kv.Key]?.Sect == "tanthu" ? kv.Value : 0;
             c.Sect = id; c.Branch = branch; c.Skills = new JsMap<double> { [Skills.Basic(id, branch).Id] = 1 }; c.SkillPts += Math.Max(0, spent - 1); c.Hotbar = Chars.NewHotbar(); LearnGather(); ResetQi();
             c.Attr = Chars.EmptyAttr(); c.AttrPts = Chars.TotalPotential(c.Lvl, c.Rebirth);
-            if (c.Bag.Count < Chars.BAG_MAX) { var it = NewItem(Rng, c.NextId++, id, c.Lvl, 1, "weapon", wpnRng, BranchWeapon); c.Bag.Add(it); Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q }); }
+            if (!Chars.BagFull(c)) { var it = NewItem(Rng, c.NextId++, id, c.Lvl, 1, "weapon", wpnRng, BranchWeapon); c.Bag.Add(it); Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q }); }
             foreach (var qid in c.Quests.Keys()) if (Qstep(qid)?.Kind == "sect") Advance(qid);
             // Phái có ngựa thưởng (Dương Gia): nhận ngựa và lên ngựa luôn, vì chiêu của phái chỉ đánh được khi cưỡi
             GrantMounts(true); if (Mounts.LadderOf(id) != null) MountUp();
@@ -340,7 +340,7 @@ namespace LacKiem.Sim
             c.Bag.RemoveAt(i); var old = c.Equip[s]; if (old != null) c.Bag.Add(old); c.Equip[s] = it; Refresh(); Player.Look = Chars.LookOf(c);
         }
         /// <summary>s: Slot</summary>
-        public void Unequip(string s) { var c = C; var it = c.Equip[s]; if (it == null || c.Bag.Count >= Chars.BAG_MAX) return; c.Equip.Delete(s); c.Bag.Add(it); Refresh(); Player.Look = Chars.LookOf(c); }
+        public void Unequip(string s) { var c = C; var it = c.Equip[s]; if (it == null || Chars.BagFull(c)) return; c.Equip.Delete(s); c.Bag.Add(it); Refresh(); Player.Look = Chars.LookOf(c); }
         /** Sửa đầy độ bền ở thợ rèn */
         public bool Repair(Item it)
         {
@@ -392,7 +392,7 @@ namespace LacKiem.Sim
                 bool weapon = Equipment.WEAPON_TYPES.Has(rest);
                 if (!weapon && Array.IndexOf(Items.SLOTS, rest) < 0) continue;
                 if (!seen.Add(kv.Value)) continue;
-                if (c.Bag.Count >= Chars.BAG_MAX) { Log("Túi đầy, không nhận thêm được đồ thử.", "bad"); break; }
+                if (Chars.BagFull(c)) { Log("Túi đầy, không nhận thêm được đồ thử.", "bad"); break; }
                 c.Bag.Add(TestItem(rng, tier, rest, q % 5)); n++; q++;
             }
             foreach (var kv in Economy.POTS)
@@ -426,7 +426,7 @@ namespace LacKiem.Sim
                 if (t < 1 || t > 7) continue;
                 for (int i = 0; i <= TEST_SLOTS.Length; i++)
                 {
-                    if (c.Bag.Count >= Chars.BAG_MAX) { Log("Túi đầy, không nhận thêm được đồ thử.", "bad"); Rev++; return n; }
+                    if (Chars.BagFull(c)) { Log("Túi đầy, không nhận thêm được đồ thử.", "bad"); Rev++; return n; }
                     c.Bag.Add(TestItem(rng, t, i == 0 ? (t >= 2 ? BranchWeapon : null) ?? TEST_WEAPON[t - 1] : TEST_SLOTS[i - 1], q % 5)); n++; q++;
                 }
             }
@@ -489,7 +489,7 @@ namespace LacKiem.Sim
             foreach (var sl in Items.SLOTS)
             {
                 var it = NewItem(grng, c.NextId++, c.Sect, c.Lvl, TEST_GEAR_Q, sl, null, sl == "weapon" && wts.Count > 0 ? wts[0] : null);
-                var old = c.Equip[sl]; if (old != null && c.Bag.Count < Chars.BAG_MAX) c.Bag.Add(old);
+                var old = c.Equip[sl]; if (old != null && !Chars.BagFull(c)) c.Bag.Add(old);
                 c.Equip[sl] = it;
             }
             Player.Look = Chars.LookOf(c);

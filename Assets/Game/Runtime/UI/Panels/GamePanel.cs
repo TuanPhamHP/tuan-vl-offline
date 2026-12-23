@@ -37,6 +37,11 @@ namespace LacKiem.Runtime.UI
         public virtual Vector2 SheetBox => Vector2.zero;
         /// <summary>Trong tờ: bảng tự đặt cỡ chữ và cỡ nút dày đặc; PanelHost không nâng chữ nhỏ, không ép nút cao, và hạ thấp thanh trên.</summary>
         public virtual bool Dense => false;
+        /// <summary>
+        /// Bảng tự vẽ khung (cửa sổ dựng theo tranh JX2, Jx2Win): PanelHost bỏ nền, viền, lề và thanh tiêu đề của khung; bảng phải tự có
+        /// nút đóng (Host.Close).
+        /// </summary>
+        public virtual bool Bare => false;
 
         protected App App;
         protected PanelHost Host;

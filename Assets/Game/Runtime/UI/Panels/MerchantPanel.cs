@@ -46,7 +46,7 @@ namespace LacKiem.Runtime.UI
             Body.Add(bb);
             Body.Add(GearUi.Dim("Bán hết giữ lại đồ mạnh hơn đồ đang mặc (dấu ▲)."));
 
-            Body.Add(Head($"Túi đồ {Fmt.Num(c.Bag.Count)}/{Fmt.Num(Chars.BAG_MAX)}"));
+            Body.Add(Head($"Túi đồ {Fmt.Num(Chars.BagUsed(c))}/{Fmt.Num(Chars.BagCap(c))}"));
             var list = GearUi.ScrollMax(360);
             if (c.Bag.Count == 0) list.Add(GearUi.Dim("Túi trống.", 13));
             foreach (var it in c.Bag) list.Add(ItemRow(g, it, now));

@@ -41,7 +41,7 @@ namespace LacKiem.Runtime.UI
 
         sealed class Slot
         {
-            public VisualElement Frame, Body, Corners;
+            public VisualElement Frame, Body, Corners, Bar;
             public Label Title;
             public Button Close;
             public GamePanel P;
@@ -120,7 +120,7 @@ namespace LacKiem.Runtime.UI
             s.Close.style.paddingLeft = s.Close.style.paddingRight = s.Close.style.paddingTop = s.Close.style.paddingBottom = 0;
             s.Close.style.marginLeft = 8; s.Close.style.marginRight = 0;
             bar.Add(s.Close);
-            f.Add(bar);
+            f.Add(bar); s.Bar = bar;
             scroll = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
             scroll.style.flexGrow = 1; scroll.style.flexShrink = 1; FixScroll(scroll);
             scroll.verticalScroller.style.width = 8;
@@ -146,7 +146,7 @@ namespace LacKiem.Runtime.UI
             var bar = Row(); bar.style.justifyContent = Justify.SpaceBetween; bar.style.marginBottom = 8;
             s.Title = Lbl("", 20, "#ffe6a8", true); bar.Add(s.Title);
             s.Close = Btn(closeText, close, "#2a1a14", 13); bar.Add(s.Close);
-            f.Add(bar);
+            f.Add(bar); s.Bar = bar;
             // Thân bảng là vùng cuộn: nội dung dài cuộn được thay vì bị ép co và đè lên nhau (phần tử con của UI Toolkit mặc định được co)
             var sv = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
             sv.style.flexGrow = 1; sv.style.flexShrink = 1; FixScroll(sv);
@@ -376,6 +376,16 @@ namespace LacKiem.Runtime.UI
             if (s.Painted == key) return;
             s.Painted = key;
             var f = s.Frame; s.Corners.Clear();
+            // Bảng tự vẽ khung (GamePanel.Bare): không nền, viền, lề, thanh tiêu đề
+            s.Bar.style.display = p.Bare ? DisplayStyle.None : DisplayStyle.Flex;
+            if (p.Bare)
+            {
+                f.style.backgroundColor = Color.clear; Border(f, "#000000", 0, 0); Radius(f, 0);
+                f.style.paddingLeft = f.style.paddingRight = f.style.paddingTop = f.style.paddingBottom = 0;
+                return;
+            }
+            if (s == sheet) { f.style.paddingLeft = f.style.paddingRight = 10; f.style.paddingTop = 6; f.style.paddingBottom = 8; }
+            else { f.style.paddingLeft = f.style.paddingRight = 14; f.style.paddingTop = f.style.paddingBottom = 14 * 0.7f; }
             if (p.Themed && g != null)
             {
                 var t = Theme.Of(g.C.Sect);

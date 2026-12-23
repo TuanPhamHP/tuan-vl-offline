@@ -30,7 +30,7 @@ namespace LacKiem.Sim
         /// <summary>Rút một món trong rương về túi; true là đã rút</summary>
         public bool BoxTake(Item it)
         {
-            var c = C; if (BoxWhy() != null || it == null || c.Bag.Count >= Chars.BAG_MAX) return false;
+            var c = C; if (BoxWhy() != null || it == null || Chars.BagFull(c)) return false;
             int i = c.Box.IndexOf(it); if (i < 0) return false;
             c.Box.RemoveAt(i); c.Bag.Add(it); Rev++; return true;
         }

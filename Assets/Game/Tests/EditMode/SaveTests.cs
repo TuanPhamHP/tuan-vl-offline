@@ -175,7 +175,7 @@ namespace LacKiem.Tests
                 Assert.IsNotNull(c, $"{f}: nạp lỗi"); Assert.IsNull(c.Equip["pants"], $"{f}: ô quần phải trống"); Assert.IsFalse(c.Equip.Has("pants"));
                 var g = new Game(c, 5); double hp0 = g.Player.St.HpMax; Assert.IsTrue(hp0 > 0);
                 var it = Items.MakeItem(new Rng(6), c.NextId++, c.Sect, c.Lvl, 4, "pants"); it.Plus = 3; it.Dur = it.DurMax - 5;
-                if (c.Bag.Count >= Chars.BAG_MAX) c.Bag.RemoveAt(c.Bag.Count - 1);
+                if (Chars.BagFull(c)) c.Bag.RemoveAt(c.Bag.Count - 1);
                 c.Bag.Add(it); g.Equip(it);
                 Assert.AreSame(it, c.Equip["pants"]); Assert.IsTrue(g.Player.St.HpMax > hp0, $"{f}: mặc quần không tăng sinh lực");
                 var js = SaveFile.Serialize(c); StringAssert.Contains("\"pants\":{", js);

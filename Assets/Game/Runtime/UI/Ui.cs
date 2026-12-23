@@ -141,7 +141,8 @@ namespace LacKiem.Runtime.UI
             b.style.marginLeft = b.style.marginRight = 3; b.style.marginTop = b.style.marginBottom = 3;
             Radius(b, 5); Border(b, "#c9a24a", 0.7f);
             b.style.unityTextAlign = TextAnchor.MiddleCenter; b.style.whiteSpace = WhiteSpace.Normal;
-            return b;
+            // Nút chữ có ấn icon tiên hiệp đầu trái (UiIcons, chủ dự án 22/12/2026)
+            return UiIcons.Dress(b);
         }
 
         /// <summary>Hàng ngang, xuống dòng khi hết chỗ nếu wrap.</summary>
