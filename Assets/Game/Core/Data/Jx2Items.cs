@@ -28,6 +28,11 @@ namespace LacKiem.Data
         /// </summary>
         public string Look;
         public double Hand;
+        /// <summary>
+        /// Chỉ số gốc JX2 (chủ dự án 23/12/2026: đồ mang đúng chỉ số JX2): vũ khí có sát thương ngoại công PMin–PMax và nội công MMin–MMax
+        /// (phys_damage, magic_damage), mão, áo, hạ y có ngoại phòng PDef và nội phòng MDef (defence_phys_magic); trang sức không có
+        /// </summary>
+        public double PMin, PMax, MMin, MMax, PDef, MDef;
         /// <summary>Dòng thuộc tính cố định của mẫu dạng "mã:cấp,mã:cấp" (item_inhesion_attr); quy đổi ở Jx2Attrs.FixedOf</summary>
         public string Fixed;
         /// <summary>Dòng cố định đã quy đổi và phần có tác dụng (Jx2Attrs tính lần đầu cần, giữ lại)</summary>
@@ -66,6 +71,7 @@ namespace LacKiem.Data
                     Show = f[13], Set = N(14), Drop = f[15], Desc = f[16],
                     Look = f.Length > 17 && f[17].Length > 0 ? f[17] : null, Hand = f.Length > 18 ? N(18) : 0, Fixed = f.Length > 19 ? f[19] : null,
                 };
+                if (f.Length > 25) { t.PMin = N(20); t.PMax = N(21); t.MMin = N(22); t.MMax = N(23); t.PDef = N(24); t.MDef = N(25); }
                 ALL.Add(t); BY_ID[t.Id] = t;
                 if (!bySlot.TryGetValue(t.Slot, out var l)) bySlot[t.Slot] = l = new List<ItemTpl>();
                 l.Add(t);

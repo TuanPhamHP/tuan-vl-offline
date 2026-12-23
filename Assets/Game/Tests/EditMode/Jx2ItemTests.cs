@@ -134,5 +134,21 @@ namespace LacKiem.Tests
             // Nạp lại lần nữa không thu thêm gì
             var g2 = new Game(c, 3); Assert.AreEqual(money + worth, c.Money);
         }
+
+        [Test]
+        public void ChiSoJx2CuaMon()
+        {
+            // Chủ dự án 23/12/2026: vũ khí mang ngoại công, nội công min–max; mão, áo, hạ y mang ngoại phòng, nội phòng đúng bảng JX2
+            var w = Jx2Items.ALL.Find(t => t.Slot == "weapon" && t.PMax > 0); Assert.IsNotNull(w, "bảng mẫu thiếu cột sát thương");
+            Assert.Greater(w.PMax, w.PMin); Assert.Greater(w.MMax, 0);
+            var kl = Jx2Items.ALL.Find(t => t.Name == "Kim Lũ Thường"); Assert.IsNotNull(kl);
+            Assert.AreEqual(25, kl.PDef); Assert.AreEqual(25, kl.MDef);
+            var a = new Item { Id = 1, Slot = "armor", Lvl = 80, T = kl.Id, Plus = 0, Affix = new System.Collections.Generic.List<Affix>() };
+            Assert.AreEqual(25, Items.Jx2Of(a).PDef);
+            // Giáp cường hóa cộng thẳng điểm phòng theo bảng JX2 (cộng dồn 13 cấp đầu là 77)
+            a.Plus = 13; Assert.AreEqual(25 + 77, Items.Jx2Of(a).PDef);
+            var wi = new Item { Id = 2, Slot = "weapon", Lvl = w.Lvl, T = w.Id, Plus = 0, Affix = new System.Collections.Generic.List<Affix>() };
+            var s = Items.Jx2Of(wi); Assert.AreEqual(w.PMin, s.PMin); Assert.AreEqual(w.PMax, s.PMax); Assert.AreEqual(0, s.PDef);
+        }
     }
 }

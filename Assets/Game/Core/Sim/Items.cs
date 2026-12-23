@@ -147,6 +147,32 @@ namespace LacKiem.Sim
             return 1 + s / 100;
         }
         public static double PlusMul(Item it) => PlusMul(it.Plus, it.Slot == "weapon");
+        /// <summary>Tổng điểm cộng thêm của các cấp cường hóa 1..p theo bảng JX2 (giáp cộng thẳng điểm phòng: Tử Kim mão gốc 20, +13 ra 98)</summary>
+        public static double PlusSum(double p, bool weapon)
+        {
+            var t = weapon ? ENH_WEAPON : ENH_ARMOR; double s = 0; int n = (int)Math.Min(t.Length, Math.Max(0, p));
+            for (int i = 0; i < n; i++) s += t[i];
+            return s;
+        }
+
+        /// <summary>Chỉ số JX2 của một món (Items.Jx2Of): sát thương ngoại công, nội công min–max của vũ khí; ngoại phòng, nội phòng của giáp</summary>
+        public struct Jx2Stat { public double PMin, PMax, MMin, MMax, PDef, MDef; }
+        /// <summary>
+        /// Chỉ số JX2 của món theo mẫu (chủ dự án 23/12/2026: vũ khí có Ngoại công, Nội kích dạng min–max; mão, áo, hạ y có Ngoại phòng,
+        /// Nội phòng), đã tính cường hóa: vũ khí nhân phần trăm cộng dồn (PlusMul), giáp cộng thẳng điểm (PlusSum). Món không có mẫu JX2,
+        /// trang sức: mọi số bằng 0. Cách cộng cường hóa vũ khí và độ lệch chỉ số gốc giữa các món cùng mẫu chờ bên source offline xác nhận
+        /// </summary>
+        public static Jx2Stat Jx2Of(Item it)
+        {
+            var r = new Jx2Stat(); var t = it?.T != null ? Jx2Items.Get(it.T) : null; if (t == null) return r;
+            if (it.Slot == "weapon")
+            {
+                double m = PlusMul(it.Plus, true);
+                r.PMin = Js.Round(t.PMin * m); r.PMax = Js.Round(t.PMax * m); r.MMin = Js.Round(t.MMin * m); r.MMax = Js.Round(t.MMax * m);
+            }
+            else if (t.PDef > 0 || t.MDef > 0) { double add = PlusSum(it.Plus, false); r.PDef = t.PDef + add; r.MDef = t.MDef + add; }
+            return r;
+        }
         /// <summary>Phần trăm chỉ số gốc cộng thêm ở từng cấp cường hóa 1..20 (OutEnhance, InterEnhance của JX2): vũ khí và các món khác</summary>
         static readonly double[] ENH_WEAPON = { 1, 1, 3, 4, 5, 6, 10, 5, 5, 5, 3, 3, 3, 2, 2, 3, 3, 2, 2, 2 };
         static readonly double[] ENH_ARMOR = { 2, 3, 3, 6, 8, 12, 16, 5, 5, 5, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2 };

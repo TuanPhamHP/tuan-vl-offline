@@ -188,8 +188,10 @@ with open(os.path.join(OUT, 'attrs.tsv'), 'w', encoding='utf-8') as fh:
                             + [r.get(A_PROB) or 0] + [r.get(c) or 0 for c in A_DUR]) + '\n')
         n_attr += 1
 
+# pmin pmax mmin mmax: sát thương ngoại công, nội công gốc của vũ khí (phys_damage, magic_damage); pdef mdef: ngoại phòng, nội phòng
+# gốc của mão, áo, hạ y (defence_phys_magic); chủ dự án 23/12/2026: đồ mang đúng chỉ số JX2
 COLS = ['id', 'slot', 'wtype', 'name', 'lvl', 'sex', 'body', 'branch', 'tier', 'dur', 'price', 'k', 'icon', 'show', 'set', 'drop', 'desc',
-        'look', 'hand', 'fixed']
+        'look', 'hand', 'fixed', 'pmin', 'pmax', 'mmin', 'mmax', 'pdef', 'mdef']
 rows.sort(key=lambda x: (x['slot'], x['r']['req_level'], x['id']))
 with open(os.path.join(OUT, 'items.tsv'), 'w', encoding='utf-8') as fh:
     fh.write('# Sinh bởi Tools/Jx2Gen/gen_items.py, đừng sửa tay. Cột: ' + ' '.join(COLS) + '\n')
@@ -199,6 +201,8 @@ with open(os.path.join(OUT, 'items.tsv'), 'w', encoding='utf-8') as fh:
              r.get('req_body') or 0, x['branch'], r.get('tier') or 1, r.get('durability') or 0, r.get('price') or 0, x['k'], x['icon'],
              clean(r.get('show_type')), r.get('set_id') or 0, clean(r.get('drop_name')), clean(r.get('desc')), x['look'],
              r.get('hand') or 0 if x['slot'] == 'weapon' else 0, ','.join('%s:%d' % f for f in x['fixed'])]
+        pd, md, df = r.get('phys_damage') or [0, 0], r.get('magic_damage') or [0, 0], r.get('defence_phys_magic') or [0, 0]
+        v += list(pd) + list(md) + list(df) if x['slot'] == 'weapon' or x['slot'] in ('helm', 'armor', 'pants') else [0] * 6
         fh.write('\t'.join(str(a) for a in v) + '\n')
 # Bộ đồ (đợt 8, trang duyệt "Duyệt bộ đồ JX2"): số trang bị của mẫu → tên bộ, dòng thưởng (mã:cấp, suit_attribute) và số ô khác nhau
 # mà các mẫu của bộ chiếm (vũ khí, mão, áo, hạ y; trang sức tính tối đa 2 ô). Chỉ bộ có từ 2 ô và có dòng thưởng
