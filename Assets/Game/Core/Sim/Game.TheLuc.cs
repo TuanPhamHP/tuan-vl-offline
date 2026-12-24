@@ -106,6 +106,8 @@ namespace LacKiem.Sim
                     double top = Math.Max(d.Root, Math.Max(d.Wit, d.Body));
                     if (!(d.Pot > 0)) d.Pot = Math.Min(100, top + (POT_MIN + POT_MAX) / 2);
                     d.Pot = Math.Max(top, Safe(d.Pot, 1, 100)); d.Exp = Safe(d.Exp, 0, 1e6);
+                    d.Rest = Math.Floor(Safe(d.Rest, 0, WISH_REST)); d.WishLast = Safe(d.WishLast, 0, 1e9); d.WishDue = Safe(d.WishDue, 0, 1e9); d.WishN = Safe(d.WishN, 0, 1e6);
+                    if (d.Wish != null && !TlWishOk(d)) { d.Wish = null; d.WishItem = null; bad++; }
                 }
             }
             FixD(t.Disciples); FixD(t.Candidates);
@@ -166,7 +168,7 @@ namespace LacKiem.Sim
             // trồng trọt chăm thì cây đang lớn đứng tuổi
             var wd = Weather(t.Weather);
             double guard = 0; int tended = 0;
-            foreach (var d in t.Disciples) { if (d.Hurt > 0) continue; if (d.Job == "gac") guard = Math.Max(guard, d.Body); if (d.Job == "trong") tended += FARM_PLOTS; }
+            foreach (var d in t.Disciples) { if (!TlActive(d)) continue; if (d.Job == "gac") guard = Math.Max(guard, d.Body); if (d.Job == "trong") tended += FARM_PLOTS; }
             for (int i = 0; i < t.Plots.Count; i++)
             {
                 var p = t.Plots[i]; var c = Crop(p.Crop);
@@ -195,6 +197,7 @@ namespace LacKiem.Sim
             foreach (var d in t.Disciples)
             {
                 if (d.Hurt > 0) continue;
+                if (d.Rest > 0) { d.Rest--; continue; }
                 if (d.Job == "trong") { TlFarm(d, farmer * FARM_PLOTS); farmer++; }
                 else if (d.Job == "hai") TlHerb(d);
                 else if (d.Job == "nuoi" && (herder == null || d.Body > herder.Body)) herder = d;
@@ -207,6 +210,16 @@ namespace LacKiem.Sim
             if (t.Brew != null && --t.Brew.Days <= 0) TlBrewDone();
             // 6. Ứng viên làm mới; nhật ký giữ LOG_DAYS ngày
             if (t.Day >= t.Refresh) { TlNewCandidates(); t.Refresh = t.Day + CANDIDATE_DAYS; TlLog("detu", "Có ứng viên mới ở chỗ chiêu mộ."); }
+            // Tâm nguyện đệ tử: quá hạn thì thất vọng, người chưa có thì có lúc nảy tâm nguyện mới
+            foreach (var d in t.Disciples)
+            {
+                if (d.Wish != null && t.Day > d.WishDue)
+                {
+                    d.Loyal = Math.Max(0, d.Loyal - WISH_EXPIRE); TlLog("detu", $"{d.Name} thất vọng vì tâm nguyện không ai đoái hoài, trung thành −{Js.Num(WISH_EXPIRE)}.");
+                    d.Wish = null; d.WishItem = null; d.WishLast = t.Day;
+                }
+                else if (d.Wish == null && t.Day - d.WishLast >= WISH_GAP && TlNext() < WISH_P) TlNewWish(d);
+            }
             // Ủy thác: đơn quá hạn thì bỏ, còn chỗ thì cứ ORDER_GAP ngày thêm một đơn
             for (int i = t.Orders.Count - 1; i >= 0; i--) if (t.Day > t.Orders[i].Due) { TlLog("the_luc", $"Đơn ủy thác của {t.Orders[i].From} đã quá hạn."); t.Orders.RemoveAt(i); }
             if (t.Orders.Count < ORDER_SLOTS && t.Day >= t.OrderNext) { TlNewOrder(); t.OrderNext = t.Day + ORDER_GAP; }
@@ -331,6 +344,36 @@ namespace LacKiem.Sim
         }
         public static double TlStat(TlDisciple d, string st) => st == "root" ? d.Root : st == "wit" ? d.Wit : st == "body" ? d.Body : 0;
         static void TlSetStat(TlDisciple d, string st, double v) { v = Math.Min(100, v); if (st == "root") d.Root = v; else if (st == "wit") d.Wit = v; else if (st == "body") d.Body = v; }
+
+        /// <summary>Đệ tử đang làm việc được: không bị thương, không nghỉ phép</summary>
+        static bool TlActive(TlDisciple d) => d.Hurt <= 0 && d.Rest <= 0;
+
+        /// <summary>Tâm nguyện hợp lệ: đan phương có thật, việc có thật, số tiền dương</summary>
+        static bool TlWishOk(TlDisciple d) => d.Wish switch
+        {
+            "dan" => Recipe(d.WishItem) != null, "tien" => d.WishN > 0, "nghi" => true, "viec" => Job(d.WishItem) != null, _ => false,
+        };
+
+        /// <summary>Nảy một tâm nguyện: xin một viên đan đã học, xin tiền tiêu vặt, xin nghỉ phép (người đang làm việc), xin làm việc khác</summary>
+        void TlNewWish(TlDisciple d)
+        {
+            var t = TL; var kinds = new List<string> { "dan", "tien", "viec" }; if (d.Job != "nghi") kinds.Add("nghi");
+            d.Wish = TlPick(kinds); d.WishDue = t.Day + WISH_DAYS; d.WishLast = t.Day; d.WishItem = null; d.WishN = 0;
+            if (d.Wish == "dan") d.WishItem = TlPick(t.Recipes);
+            else if (d.Wish == "tien") d.WishN = TlInt(WISH_COIN_MIN, WISH_COIN_MAX);
+            else if (d.Wish == "viec") { var js = new List<string>(); foreach (var j in JOBS) if (j.Id != d.Job && j.Id != "nghi") js.Add(j.Id); d.WishItem = TlPick(js); }
+            TlLog("detu", $"{d.Name} có tâm nguyện: {TlWishText(d)}.");
+        }
+
+        /// <summary>Lời tâm nguyện: "muốn được thưởng một viên Tụ Linh Đan", "xin 20 linh thạch tiêu vặt", "xin nghỉ phép 3 ngày", "muốn được làm Chăn nuôi"</summary>
+        public static string TlWishText(TlDisciple d) => d.Wish switch
+        {
+            "dan" => $"muốn được thưởng một viên {Recipe(d.WishItem)?.Name}",
+            "tien" => $"xin {Js.Num(d.WishN)} linh thạch tiêu vặt",
+            "nghi" => $"xin nghỉ phép {WISH_REST} ngày",
+            "viec" => $"muốn được làm {Job(d.WishItem)?.Name.ToLowerInvariant()}",
+            _ => "",
+        };
 
         /// <summary>Dòng ủy thác hợp lệ: loại, mã món, bậc tối thiểu, số lượng dương</summary>
         static bool TlLineOk(TlOrderLine l)
@@ -503,7 +546,7 @@ namespace LacKiem.Sim
         {
             var t = TL; if (t == null) return false;
             foreach (var p in t.Plots) if (p.State == "ripe" || p.State == "sick") return true;
-            foreach (var d in t.Disciples) if (d.Loyal < LOYAL_WARN) return true;
+            foreach (var d in t.Disciples) if (d.Loyal < LOYAL_WARN || d.Wish != null) return true;
             foreach (var b in t.Beasts) if (b.Hungry > 0 || b.Ready >= READY_MAX) return true;
             if (t.Beasts.Count > 0 && t.Trough < TlEatPerDay()) return true;
             foreach (var o in t.Orders) if (TlOrderWhy(o.Id) == null) return true;
@@ -597,7 +640,7 @@ namespace LacKiem.Sim
         public double TlHelpBonus()
         {
             if (TL == null) return 0; double best = 0;
-            foreach (var d in TL.Disciples) if (d.Job == "phu" && d.Hurt <= 0) best = Math.Max(best, Math.Floor(d.Wit / HELP_DIV));
+            foreach (var d in TL.Disciples) if (d.Job == "phu" && TlActive(d)) best = Math.Max(best, Math.Floor(d.Wit / HELP_DIV));
             return best;
         }
 
@@ -740,6 +783,38 @@ namespace LacKiem.Sim
             var w = TlWhy(); if (w != null) return w;
             var d = TlDisc(id); if (d == null) return "Không có đệ tử này."; if (Job(job) == null) return "Không có việc này.";
             d.NextJob = job == d.Job ? null : job; TlTouch(); return null;
+        }
+
+        /// <summary>Lý do chưa đáp ứng được tâm nguyện của đệ tử này; null là được</summary>
+        public string TlWishWhy(double id)
+        {
+            var w = TlWhy(); if (w != null) return w;
+            var d = TlDisc(id); if (d == null) return "Không có đệ tử này."; if (d.Wish == null) return $"{d.Name} không có tâm nguyện nào.";
+            if (d.Wish == "dan") { for (int q = 0; q < QUALS.Length; q++) if (TL.Store[PillKey(d.WishItem, q)] >= 1) return null; return $"Kho không có {Recipe(d.WishItem).Name}."; }
+            if (d.Wish == "tien" && TL.Lt < d.WishN) return $"Cần {Js.Num(d.WishN)} linh thạch.";
+            return null;
+        }
+
+        /// <summary>Đáp ứng tâm nguyện: đưa viên đan phẩm thấp nhất, đưa tiền, cho nghỉ phép, đổi việc (từ ngày sau); trung thành +WISH_LOYAL</summary>
+        public string TlWishDo(double id)
+        {
+            var why = TlWishWhy(id); if (why != null) return why;
+            var d = TlDisc(id); string text = TlWishText(d);
+            if (d.Wish == "dan") { for (int q = 0; q < QUALS.Length; q++) if (StoreTake(PillKey(d.WishItem, q), 1)) break; }
+            else if (d.Wish == "tien") TL.Lt -= d.WishN;
+            else if (d.Wish == "nghi") d.Rest = WISH_REST;
+            else if (d.Wish == "viec") d.NextJob = d.WishItem == d.Job ? null : d.WishItem;
+            d.Loyal = Math.Min(LOYAL_MAX, d.Loyal + WISH_LOYAL); d.Wish = null; d.WishItem = null; d.WishLast = TL.Day;
+            TlLog("detu", $"Toại nguyện {d.Name} ({text}), trung thành +{Js.Num(WISH_LOYAL)}."); TlTouch(); return null;
+        }
+
+        /// <summary>Từ chối tâm nguyện: trung thành −WISH_DECLINE</summary>
+        public string TlWishDecline(double id)
+        {
+            var w = TlWhy(); if (w != null) return w;
+            var d = TlDisc(id); if (d == null || d.Wish == null) return "Không có tâm nguyện nào.";
+            d.Loyal = Math.Max(0, d.Loyal - WISH_DECLINE); d.Wish = null; d.WishItem = null; d.WishLast = TL.Day;
+            TlLog("detu", $"Từ chối tâm nguyện của {d.Name}, trung thành −{Js.Num(WISH_DECLINE)}."); TlTouch(); return null;
         }
 
         /// <summary>Lý do chưa thưởng đan cho đệ tử này được; null là được</summary>

@@ -205,6 +205,15 @@ namespace LacKiem.Data
         public const int POT_MIN = 10, POT_MAX = 30;
         /// <summary>Thưởng Tụ Linh Đan thêm GIFT_STAT vào chỉ số của việc đang làm (Thượng phẩm trở lên gấp đôi); Trúc Cơ Đan thêm GIFT_POT tiềm năng</summary>
         public const double GIFT_STAT = 1, GIFT_POT = 5;
+        /// <summary>
+        /// Tâm nguyện đệ tử (agent thêm 24/12/2026): mỗi ngày đệ tử chưa có tâm nguyện có WISH_P cơ hội nảy một, cách lần trước ít nhất
+        /// WISH_GAP ngày; hạn WISH_DAYS ngày. Đáp ứng thì trung thành +WISH_LOYAL; từ chối −WISH_DECLINE; để quá hạn −WISH_EXPIRE
+        /// </summary>
+        public const double WISH_P = 0.04, WISH_LOYAL = 10, WISH_DECLINE = 3, WISH_EXPIRE = 6;
+        public const int WISH_GAP = 10, WISH_DAYS = 5;
+        /// <summary>Xin tiền tiêu vặt WISH_COIN_MIN..MAX linh thạch; xin nghỉ phép WISH_REST ngày (không làm việc, vẫn nhận lương)</summary>
+        public const int WISH_COIN_MIN = 10, WISH_COIN_MAX = 30, WISH_REST = 3;
+
         /// <summary>Chỉ số mà mỗi việc luyện: trồng trọt linh căn, phụ luyện ngộ tính (chỉ ngày lò đang luyện), hái thuốc, chăn nuôi, canh gác thể lực</summary>
         public static string JobStat(string job) => job switch { "trong" => "root", "phu" => "wit", "hai" => "body", "nuoi" => "body", "gac" => "body", _ => null };
         public static string StatName(string stat) => stat switch { "root" => "linh căn", "wit" => "ngộ tính", "body" => "thể lực", _ => "" };

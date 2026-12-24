@@ -572,6 +572,8 @@ namespace LacKiem.Runtime
             t.Lt += 340; g.TlBuyBeast("linh_ke"); g.TlBuyBeast("bach_loc");
             t.Beasts[0].Age = 9; t.Beasts[0].Ready = 2; t.Beasts[1].Age = 14; t.Beasts[1].Ready = 1; t.Trough = 4; t.Dung = 3;
             t.Store[TheLuc.GoodKey("ke_noan")] = 5; t.Store[TheLuc.GoodKey("linh_phi")] = 2; t.Plots[1].Fert = 3;
+            // Đệ tử đầu có tâm nguyện xin Tụ Linh Đan
+            if (t.Disciples.Count > 0) { var d0 = t.Disciples[0]; d0.Wish = "dan"; d0.WishItem = "tu_linh_dan"; d0.WishDue = t.Day + 4; }
             // Trời mưa cho dễ soi (hay theo -lk-tlweather)
             t.Weather = Arg(Environment.GetCommandLineArgs(), "-lk-tlweather") ?? "mua";
         }

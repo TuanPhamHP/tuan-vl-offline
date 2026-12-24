@@ -246,7 +246,7 @@ namespace LacKiem.Runtime.UI
                 var tint = w == "linh_vu" ? new Color(0.55f, 1f, 0.9f, 0.9f) : new Color(1, 1, 1, 0.75f);
                 for (int i = 0; i < 3; i++) { var st = Strip(tint); rain.Add(st); clip.Add(st); }
             }
-            else if (w == "suong") { var f = Layer("#f4f2ea", 0.12f); fogEl = Pic("sm_suong", WW - 160, WH / 4, WW + 320, WH); fogEl.style.opacity = 0.95f; f.Add(fogEl); }
+            else if (w == "suong") { var f = Layer("#f4f2ea", 0.12f); fogEl = Pic("sm_suong", -160, WH / 4, WW * 3 + 320, WH); fogEl.style.opacity = 0.95f; f.Add(fogEl); }
             else if (w == "han") Layer("#e8a040", 0.13f);
         }
 
@@ -312,7 +312,7 @@ namespace LacKiem.Runtime.UI
         void AddWalker(double id, bool female, bool dog, string name, TlDisciple d)
         {
             if (!walkers.TryGetValue(id, out var w)) { w = new Walker { Id = id, Female = female, Dog = dog }; w.Pos = w.Target = dog ? Iso(4f + (float)rnd.NextDouble() * 5, 9.2f + (float)rnd.NextDouble() * 0.8f) : Iso(HOME.x, HOME.y); walkers[id] = w; }
-            w.Job = d == null ? null : d.Hurt > 0 ? "nghi" : d.Job;
+            w.Job = d == null ? null : d.Hurt > 0 || d.Rest > 0 ? "nghi" : d.Job;
             float sw = dog ? 80 : 72, sh = dog ? 64 : 96;
             var el = new VisualElement { pickingMode = dog ? PickingMode.Ignore : PickingMode.Position }; el.style.position = Position.Absolute; el.style.width = sw; el.style.height = sh + 30;
             var spr = Pic(dog ? "sm_cho_0" : (female ? "sm_de_tu_nu_0" : "sm_de_tu_nam_0"), 0, 30, sw, sh); el.Add(spr);
@@ -322,6 +322,8 @@ namespace LacKiem.Runtime.UI
                 var nl = UseBold(Lbl(name, 18, d != null && d.Loyal < TL.LOYAL_WARN ? RED : INK)); nl.pickingMode = PickingMode.Ignore; nl.style.position = Position.Absolute; nl.style.top = 0;
                 nl.style.left = sw / 2; nl.style.translate = new Translate(Length.Percent(-50), 0); nl.style.whiteSpace = WhiteSpace.NoWrap; nl.style.backgroundColor = C(selD ? "#d8f0e4" : "#f4efe2", 0.85f); Radius(nl, 6);
                 nl.style.paddingLeft = nl.style.paddingRight = 6; el.Add(nl);
+                // Tâm nguyện: dấu chấm than vàng trên đầu
+                if (d != null && d.Wish != null) { var wl = Plate("!", sw / 2, -30, 22, "#8a3a10", "#ffd860", 1f); wl.style.paddingLeft = wl.style.paddingRight = 9; el.Add(wl); }
                 el.AddManipulator(new Clickable(() => Pick(() => { Unselect(); selDisc = id; })));
             }
             w.W = sw; w.H = sh; w.El = el; w.Sprite = spr; scene.Add(el); PlaceWalker(w);
@@ -389,7 +391,7 @@ namespace LacKiem.Runtime.UI
             var p = Iso(MERCHANT.x, MERCHANT.y);
             var el = Pic("sm_thuong_nhan", p.x - 70, p.y - 136, 170, 150, true);
             el.AddManipulator(new Clickable(() => Pick(() => { Unselect(); selZone = "merchant"; }))); SortY(el, p.y); scene.Add(el);
-            labels.Add(Plate($"Thương nhân du phương · còn {Fmt.Num(Math.Max(1, t.Merchant.Until - t.Day))} ngày", p.x + 20, p.y - 176, 20, "#6a3a10", selZone == "merchant" ? "#d8f0e4" : "#fff1d0"));
+            labels.Add(Plate($"Thương nhân · {Fmt.Num(Math.Max(1, t.Merchant.Until - t.Day))} ngày", p.x + 16, p.y + 12, 20, "#6a3a10", selZone == "merchant" ? "#d8f0e4" : "#fff1d0"));
         }
 
         void PlaceWalker(Walker w)
@@ -409,7 +411,7 @@ namespace LacKiem.Runtime.UI
             {
                 case "trong":
                     {
-                        int k = 0; foreach (var x in t.Disciples) { if (x.Id == w.Id) break; if (x.Job == "trong" && x.Hurt <= 0) k++; }
+                        int k = 0; foreach (var x in t.Disciples) { if (x.Id == w.Id) break; if (x.Job == "trong" && x.Hurt <= 0 && x.Rest <= 0) k++; }
                         int from = k * TL.FARM_PLOTS, n = Math.Max(0, Math.Min(TL.FARM_PLOTS, t.Plots.Count - from));
                         if (n == 0) return Iso(6f + j(), 9.4f + j() * 0.4f);
                         var o = PlotAt(from + rnd.Next(n)); return new Vector2(o.x + j() * 40, o.y + 36);
@@ -600,10 +602,10 @@ namespace LacKiem.Runtime.UI
         void DiscSheet(Game g, TlState t, TlDisciple d)
         {
             var job = TL.Job(d.Job);
-            string st = d.Hurt > 0 ? $"bị thương, nghỉ thêm {Fmt.Num(d.Hurt)} ngày" : $"đang {job.Name.ToLowerInvariant()}";
-            if (d.Job == "trong" && d.Hurt <= 0)
+            string st = d.Hurt > 0 ? $"bị thương, nghỉ thêm {Fmt.Num(d.Hurt)} ngày" : d.Rest > 0 ? $"nghỉ phép thêm {Fmt.Num(d.Rest)} ngày" : $"đang {job.Name.ToLowerInvariant()}";
+            if (d.Job == "trong" && d.Hurt <= 0 && d.Rest <= 0)
             {
-                int k = 0; foreach (var x in t.Disciples) { if (x == d) break; if (x.Job == "trong" && x.Hurt <= 0) k++; }
+                int k = 0; foreach (var x in t.Disciples) { if (x == d) break; if (x.Job == "trong" && x.Hurt <= 0 && x.Rest <= 0) k++; }
                 int a = k * TL.FARM_PLOTS + 1, b = Math.Min(t.Plots.Count, (k + 1) * TL.FARM_PLOTS);
                 st += a <= b ? $" ô {a} tới {b}" : " (không còn ô để chăm)";
             }
@@ -616,6 +618,15 @@ namespace LacKiem.Runtime.UI
                 st += v >= d.Pot ? $"; {TL.StatName(stat)} đã chạm tiềm năng" : $"; tay nghề {TL.StatName(stat)} {Fmt.Num(d.Exp)}/{Fmt.Num(TL.PracticeNeed(v))} điểm luyện" + (stat == "wit" ? " (chỉ ngày lò đang luyện)" : "");
             }
             sheetBody.Add(Txt("Hiện " + st + ". Đổi việc thì điểm luyện về 0.", 13, INKD));
+            if (d.Wish != null)
+            {
+                var wr = Row(true); var id0 = d.Id;
+                wr.Add(Txt($"Tâm nguyện: {Game.TlWishText(d)} (còn {Fmt.Num(Math.Max(0, d.WishDue - t.Day))} ngày)", 14, "#8a3a10", true));
+                var ok = Btn($"Đáp ứng (+{Fmt.Num(TL.WISH_LOYAL)} trung thành)", () => Do(() => g.TlWishDo(id0), $"{d.Name} toại nguyện."), JADE, 13);
+                if (g.TlWishWhy(id0) != null) ok.style.opacity = 0.5f; wr.Add(ok);
+                wr.Add(Btn($"Từ chối (−{Fmt.Num(TL.WISH_DECLINE)})", () => Do(() => g.TlWishDecline(id0)), "#5a2a1a", 13));
+                sheetBody.Add(wr);
+            }
             var jr = Row(true);
             foreach (var j in TL.JOBS) { var jid = j.Id; bool cur = (d.NextJob ?? d.Job) == jid; jr.Add(Btn(j.Name, () => Do(() => g.TlSetJob(d.Id, jid)), cur ? JADE : "#2a221a", 12)); }
             sheetBody.Add(jr);
@@ -643,7 +654,7 @@ namespace LacKiem.Runtime.UI
             world.Add(Pic("lo", fx, fy, 660, 660));
             if (on) { smokeEl = Pic("khoi", fx + 30, fy - 300, 600, 450); world.Add(smokeEl); }
             // Đệ tử phụ luyện đứng cạnh lò
-            var helper = t.Disciples.Find(d => d.Job == "phu" && d.Hurt <= 0);
+            var helper = t.Disciples.Find(d => d.Job == "phu" && d.Hurt <= 0 && d.Rest <= 0);
             if (helper != null) { world.Add(Pic(helper.Female ? "sm_de_tu_nu_0" : "sm_de_tu_nam_0", fx - 260, WH - 480, 216, 288)); world.Add(Plate(helper.Name, fx - 152, WH - 520, 30)); }
             world.Add(Plate(on ? $"Đang luyện {TL.Recipe(t.Brew.Recipe).Name} · {TL.Fire(t.Brew.Fire).Name}" + (t.Brew.Extra != null ? $" · dẫn dược {TL.Good(t.Brew.Extra).Name}" : "") + $" · còn {Fmt.Num(t.Brew.Days)} ngày" : "Lò đang trống", WW / 2, 40, 40, on ? "#8a3a10" : INK));
             world.Add(Plate($"Nghề luyện đan cấp {Fmt.Num(t.Craft)} ({Fmt.Num(t.CraftExp)}/{Fmt.Num(TL.EXP_NEED * t.Craft)}) · lò cấp {Fmt.Num(t.Furnace)} (+{Fmt.Num(TL.FURNACES[(int)t.Furnace - 1].Bonus)}%)", WW / 2, 120, 30));
@@ -773,7 +784,8 @@ namespace LacKiem.Runtime.UI
                 if (sel) el.style.unityBackgroundImageTintColor = new Color(1f, 0.97f, 0.85f);
                 var id = d.Id; el.AddManipulator(new Clickable(() => Pick(() => { Unselect(); selDisc = id; showCandidates = false; })));
                 world.Add(el);
-                string tag = d.Hurt > 0 ? $"bị thương {Fmt.Num(d.Hurt)} ngày" : TL.Job(d.NextJob ?? d.Job).Name;
+                string tag = d.Hurt > 0 ? $"bị thương {Fmt.Num(d.Hurt)} ngày" : d.Rest > 0 ? $"nghỉ phép {Fmt.Num(d.Rest)} ngày" : TL.Job(d.NextJob ?? d.Job).Name;
+                if (d.Wish != null) tag += " · có tâm nguyện";
                 world.Add(Plate(d.Name, x, 590, 30, d.Loyal < TL.LOYAL_WARN ? RED : INK, sel ? "#d8f0e4" : "#f4efe2"));
                 world.Add(Plate(tag + (d.Loyal < TL.LOYAL_WARN ? " · sắp bỏ đi" : ""), x, 940, 26, d.Hurt > 0 || d.Loyal < TL.LOYAL_WARN ? RED : INKD));
             }

@@ -490,6 +490,28 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void TamNguyenDeTu()
+        {
+            var g = NewG(); var t = g.TL; t.Lt = 1e5; g.TlRecruit(t.Candidates[0].Id); var d = t.Disciples[0]; d.Job = "gac";
+            int wishes = 0;
+            Days(g, 300, SECONDS_PER_DAY, x => { if (d.Wish != null) { wishes++; if (x.TlWishDo(d.Id) != null) x.TlWishDecline(d.Id); } });
+            Assert.Greater(wishes, 3, "300 ngày có vài tâm nguyện (4% mỗi ngày, cách nhau ít nhất 10 ngày)");
+            // Đáp ứng từng loại
+            d.Loyal = 50; d.Wish = "tien"; d.WishN = 20; d.WishDue = t.Day + 5; double lt = t.Lt;
+            Assert.IsNull(g.TlWishDo(d.Id)); Assert.AreEqual(lt - 20, t.Lt); Assert.AreEqual(60, d.Loyal); Assert.IsNotNull(g.TlWishDo(d.Id), "đáp ứng hai lần chỉ tính một");
+            d.Wish = "dan"; d.WishItem = "hoi_khi_dan"; d.WishDue = t.Day + 5; StringAssert.Contains("Kho không có", g.TlWishWhy(d.Id));
+            t.Store[PillKey("hoi_khi_dan", 2)] = 1; t.Store[PillKey("hoi_khi_dan", 0)] = 1;
+            Assert.IsNull(g.TlWishDo(d.Id)); Assert.AreEqual(0, g.TlCount(PillKey("hoi_khi_dan", 0)), "đưa viên phẩm thấp nhất"); Assert.AreEqual(1, g.TlCount(PillKey("hoi_khi_dan", 2)));
+            d.Wish = "viec"; d.WishItem = "nuoi"; d.WishDue = t.Day + 5; Assert.IsNull(g.TlWishDo(d.Id)); Assert.AreEqual("nuoi", d.NextJob, "đổi việc từ ngày sau");
+            d.Wish = "nghi"; d.WishDue = t.Day + 5; Assert.IsNull(g.TlWishDo(d.Id)); Assert.AreEqual(WISH_REST, d.Rest);
+            Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(WISH_REST - 1, d.Rest, "nghỉ phép không làm việc"); Assert.AreEqual(0, d.Exp, "nghỉ phép không luyện tay nghề");
+            // Từ chối, quá hạn
+            d.Loyal = 50; d.Wish = "tien"; d.WishN = 10; Assert.IsNull(g.TlWishDecline(d.Id)); Assert.AreEqual(47, d.Loyal); Assert.IsNull(d.Wish);
+            d.Wish = "tien"; d.WishN = 10; d.WishDue = t.Day; Assert.IsTrue(g.TlAttention(), "có tâm nguyện thì báo");
+            d.Paid = 0; Days(g, 1, SECONDS_PER_DAY); Assert.IsNull(d.Wish); Assert.AreEqual(47 - WISH_EXPIRE, d.Loyal, "quá hạn thì trung thành −6");
+        }
+
+        [Test]
         public void SaveBanMotChuaCoLinhThuUyThac()
         {
             var g = NewG(); var t = g.TL; g.TlRecruit(t.Candidates[0].Id);

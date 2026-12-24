@@ -380,6 +380,16 @@ Agent tự quyết các luật dưới đây (chủ dự án bảo không hỏi,
 - Mỗi món có số lượng giới hạn.
 - Save phiên bản 1 nạp vào thì thương nhân ghé sau 6 ngày và đơn ủy thác đầu có từ ngày sau.
 
+**Tâm nguyện đệ tử** (kiểu game quản lý tông môn).
+
+- Mỗi ngày đệ tử chưa có tâm nguyện có 4% nảy một tâm nguyện, cách lần trước ít nhất 10 ngày, hạn 5 ngày. Có bốn loại:
+  - xin một viên đan của đan phương đã học (đưa viên phẩm thấp nhất trong kho);
+  - xin 10 tới 30 linh thạch tiêu vặt;
+  - xin nghỉ phép 3 ngày (không làm việc, không luyện tay nghề, vẫn nhận lương); người đang Nghỉ thì không xin;
+  - xin đổi sang một việc khác, có hiệu lực từ ngày sau.
+- Đáp ứng thì trung thành +10, từ chối −3, để quá hạn −6.
+- Đệ tử có tâm nguyện hiện dấu chấm than vàng trên đầu ở sân, chấm đỏ trên nút Thế Lực cũng báo.
+
 **Mở cấp 3** (12 ô, 6 đệ tử, 6 linh thú; 2.000 linh thạch, 200 uy vọng) và **lò cấp 3** (+10%, 4.000). Cấp 4, 5 vẫn khóa: sân hiện tại chỉ chứa được 3 hàng ruộng, lên nữa cần tranh sân rộng hơn.
 
 **Chấm đỏ** trên nút Thế Lực thêm các trường hợp: linh thú đói hay đầy sản vật, máng không đủ cho ngày mai, có đơn ủy thác giao được.

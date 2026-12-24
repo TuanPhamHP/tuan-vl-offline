@@ -129,6 +129,12 @@ namespace LacKiem.Sim
         public double Hurt, Trip, Paid, GiftDay;
         /// <summary>Tiềm năng (trần của ba chỉ số), điểm luyện đã tích cho lần lên tay nghề kế của chỉ số theo việc</summary>
         public double Pot, Exp;
+        /// <summary>
+        /// Tâm nguyện đang có: loại (dan xin đan, tien xin tiền, nghi xin nghỉ phép, viec xin đổi việc; null là không có), món (đan phương, việc),
+        /// số (linh thạch), ngày hết hạn; ngày có tâm nguyện gần nhất; số ngày nghỉ phép còn lại
+        /// </summary>
+        public string Wish, WishItem;
+        public double WishN, WishDue, WishLast, Rest;
     }
 
     /// <summary>Một dòng nhật ký: ngày Thế Lực, loại (dien, dan, detu, kho, the_luc), nội dung</summary>
