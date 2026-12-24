@@ -36,11 +36,12 @@ namespace LacKiem.Runtime
 
         /// <summary>
         /// Độ sâu z của điểm mặt đất (x, y) cho vật 3D ghi ZWrite: đúng phép chiếu trực giao nên hai model chồng nhau tự che đúng.
-        /// Mọi giá trị dương (map tới khoảng 440 ô theo x + y; map ngoài phóng ×6 có x + y tới khoảng 320) nên sprite, mesh phẳng ở z = 0 vẽ sau vẫn nằm trước model.
-        /// Máy quay cần farClipPlane lớn hơn DEPTH0 cộng 10.
+        /// Mọi giá trị dương nên sprite, mesh phẳng ở z = 0 vẽ sau vẫn nằm trước model. Map JX2 lớn nhất cạnh 786 ô (x + y tới 1.572, độ sâu
+        /// thấp nhất khoảng 60); DEPTH0 cũ là 200 nên ở map lớn chỗ nào x + y quá khoảng 485 thì model nằm sau máy quay (z = −10) và mất hình,
+        /// chỉ còn tên, thanh máu, bóng (phía đông Biện Kinh, 24/12/2026). Máy quay cần farClipPlane lớn hơn DEPTH0 cộng 10.
         /// </summary>
         public static float Depth(double x, double y) => DEPTH0 - 0.4330127f * (float)(x + y);
-        public const float DEPTH0 = 200;
+        public const float DEPTH0 = 740;
 
         /// <summary>Hướng nhìn của actor (Dir của sim, radian) ra góc quay quanh trục đứng của model (độ, model nhìn theo +Z cục bộ)</summary>
         public static float Yaw(double dir) => Mathf.Atan2((float)System.Math.Cos(dir), -(float)System.Math.Sin(dir)) * Mathf.Rad2Deg;

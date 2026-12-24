@@ -54,7 +54,8 @@ namespace LacKiem.Runtime
         /// <summary>Đọc tham số dòng lệnh; trả về ô lưu muốn dùng (mặc định giữ nguyên)</summary>
         public static int Setup(App app, int slot)
         {
-            // Bản web: ?lkthu=<phái>[:<nhánh>]&lkmap=<map>&lkauto=1 tự vào Thử võ công ở map đó và bật auto, để soi bản web bằng
+            // Bản web: ?lkthu=<phái>[:<nhánh>]&lkmap=<map>[@x:y]&lkauto=1 tự vào Thử võ công ở map đó và bật auto (lkthu=- thì vào như chơi thường,
+            // có chợ ủy thác), để soi bản web bằng
             // trình duyệt không màn hình giống cách chủ dự án thử (không ghi save: thử võ công không ghi, nhân vật dựng ở ô 9)
             string url = Application.absoluteURL ?? "";
             string thu = Query(url, "lkthu");
@@ -167,8 +168,25 @@ namespace LacKiem.Runtime
                 yield return new WaitForSecondsRealtime(2);
             }
             else if (!string.IsNullOrEmpty(webMap) && g.Map.Def.Id != webMap && g.Travel(webMap)) { while (g.Channel != null || g.Map.Def.Id != webMap) yield return null; yield return new WaitForSecondsRealtime(2); }
-            g.StartTest(webSect, webBranch);
+            // lkthu=- : không vào Thử võ công (chợ ủy thác chỉ dựng ngoài Thử võ công); lkmap không kèm tọa độ thì đứng giữa các chủ sạp ủy thác
+            if (webSect == "-")
+            {
+                yield return new WaitForSecondsRealtime(1);
+                if (g.Offs.Count > 0 && mp.Length < 2)
+                {
+                    double sx = 0, sy = 0; foreach (var o in g.Offs) { sx += o.X; sy += o.Y; }
+                    var at = LacKiem.Sim.PathFind.NearestFree(g.Map, new LacKiem.Core.Pt(sx / g.Offs.Count, sy / g.Offs.Count)); g.Player.X = at.X; g.Player.Y = at.Y;
+                }
+                Debug.Log($"[LK web] không thử, ở {g.Map.Def.Id} ({g.Player.X:0.#}, {g.Player.Y:0.#}), chủ sạp ủy thác {g.Offs.Count}");
+                yield return new WaitForSecondsRealtime(6);
+            }
+            else g.StartTest(webSect, webBranch);
             Debug.Log($"[LK web] thử {webSect}:{webBranch} ở {g.Map.Def.Id}, hình nhân {g.Mobs.FindAll(m => m.Def?.Id == "honhan").Count}");
+            // Lưới tĩnh của model đã đóng băng (chủ sạp ủy thác, Humanoid3D.Freeze): lưới 0 đỉnh là nướng lưới hỏng
+            int frozen = 0, empty = 0;
+            foreach (var mf in FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
+                if (mf.gameObject.name.EndsWith("_tinh", StringComparison.Ordinal)) { frozen++; if (mf.sharedMesh == null || mf.sharedMesh.vertexCount == 0) empty++; }
+            Debug.Log($"[LK web] lưới tĩnh {frozen}, rỗng {empty}");
             yield return new WaitForSecondsRealtime(2);
             if (webAuto && app.B != null && !app.B.On) app.ToggleBot();
             var hero = FindFirstObjectByType<Hero3D>();
