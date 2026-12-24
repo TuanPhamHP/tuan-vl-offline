@@ -99,7 +99,8 @@ namespace LacKiem.Tests
             // Chủ dự án 24/12/2026: sạp bot online tính giá món Ngự Các như chợ ủy thác (giá linh thạch × LT_BAC bạc)
             foreach (var (id, bac) in GiangHo.STALL_GOODS_LIST) { Assert.Greater(Shops.LsTOf(id), 0, id); Assert.AreEqual(Shops.LsTOf(id) * GiangHo.LT_BAC, bac, 1e-9, id); }
             var nuOa = Array.Find(GiangHo.STALL_GOODS_LIST, x => x.id == "nu_oa_tinh_thach");
-            Assert.GreaterOrEqual(nuOa.bac * Economy.DONG_PER_BAC, Economy.Vang(5), "Nữ Oa Tinh Thạch không còn rẻ bất thường");
+            Assert.AreEqual(Economy.Vang(Shops.LsTOf("nu_oa_tinh_thach")), nuOa.bac * Economy.DONG_PER_BAC, 1e-6, "1 linh thạch = 1 vàng");
+            Assert.AreEqual(Economy.Vang(1), GiangHo.LT_BAC * Economy.DONG_PER_BAC, 1e-9);
         }
 
         [Test]

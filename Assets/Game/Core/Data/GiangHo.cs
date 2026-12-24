@@ -83,10 +83,11 @@ namespace LacKiem.Data
         /// <summary>Thu mua tinh thiết: giá mỗi khối (đồng), số khối mỗi đơn</summary>
         public const double IRON_BUY = 15, IRON_BUY_N = 2000;
         /// <summary>
-        /// Giá món Ngự Các ở mọi sạp (bot online và chợ ủy thác): giá linh thạch ở Ngự Các × LT_BAC bạc. Chủ dự án 24/12/2026 chọn kéo sạp bot
-        /// online về cùng công thức với chợ ủy thác (trước đó giá đặt tay, món đắt rẻ bất thường: Nữ Oa Tinh Thạch 50 bạc, nay khoảng 6 vàng)
+        /// Giá món Ngự Các ở mọi sạp (bot online và chợ ủy thác): giá linh thạch ở Ngự Các × LT_BAC bạc, theo tỉ giá chủ dự án chốt 24/12/2026
+        /// "1 linh thạch = 1 vàng". Cùng ngày chủ dự án chọn kéo sạp bot online về cùng công thức với chợ ủy thác (trước đó giá đặt tay, món đắt
+        /// rẻ bất thường: Nữ Oa Tinh Thạch 50 bạc)
         /// </summary>
-        public const double LT_BAC = 3;
+        public const double LT_BAC = Economy.BAC_PER_VANG;
         /// <summary>Món hàng bot online bày bán hay thu mua (id như Ngự Các) và giá mỗi món ở sạp (bạc, theo LT_BAC); thu mua trả BUY_K giá bán</summary>
         public static readonly (string id, double bac)[] STALL_GOODS_LIST = GoodsPrices(
             Economy.PILL, Economy.PILL_DAI, "hat_bo_de_binh_dan", "hat_ho_lo", "tu_chan_yeu_quyet", "tieu_nhan_sam", "nu_oa_tinh_thach", "vo_ngan_thuy", TangKiem.TICKET);

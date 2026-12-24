@@ -12,6 +12,8 @@ Game chơi một mình, không giao dịch giữa người chơi. Vì vậy "kh�
 | Linh thạch khóa | viên | Hiếm. Không đổi ngược ra tiền thường hay linh thạch thường. Mua ở Linh Phường, đồ mua ra bị khóa |
 | Linh thạch thường | viên | Rất hiếm. Dùng ở mọi cửa hàng linh thạch; ở Linh Phường được tính như linh thạch khóa |
 
+Tỉ giá ở sạp (chủ dự án chốt 24/12/2026): 1 linh thạch = 1 vàng. Món Ngự Các bày ở sạp bot online và chợ ủy thác giá bằng giá linh thạch ở Ngự Các × 1 vàng (`GiangHo.LT_BAC`).
+
 Đổi tiền: tiền thường đổi được lấy linh thạch khóa với giá 2 vàng một viên, làm nơi tiêu vàng thừa ở cuối game (đã chốt). Mọi tỉ giá, giá dịch vụ, tỉ lệ rơi nằm chung một file dữ liệu `Assets/Game/Core/Data/Economy.cs` để đổi nhanh. Không có cách nào đổi ra linh thạch thường.
 
 ## 2. Nguồn thu

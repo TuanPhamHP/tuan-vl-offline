@@ -123,11 +123,14 @@ namespace LacKiem.Sim
         static double StallPrice(Item it, GhDef d)
             => NicePrice(Items.SellPrice(it) * GiangHo.PRICE_K * (0.8 + d.Trade * 0.8) * (it.Q >= 3 ? GiangHo.RARE_K : 1) * (1 + it.Plus * 0.08));
 
-        /// <summary>Làm tròn giá kiểu người bán: từ 100 bạc thì tròn 10 bạc, dưới thì tròn 1 bạc (ít nhất 1 bạc)</summary>
+        /// <summary>
+        /// Làm tròn giá kiểu người bán: từ 10 vàng thì tròn vàng, từ 1 vàng tròn 100 bạc (món Ngự Các giá theo 1 linh thạch = 1 vàng), từ 100
+        /// bạc tròn 10 bạc, dưới thì tròn 1 bạc (ít nhất 1 bạc)
+        /// </summary>
         static double NicePrice(double dong)
         {
-            double bac = dong / Economy.DONG_PER_BAC;
-            bac = bac >= 100 ? Math.Ceiling(bac / 10) * 10 : Math.Max(1, Math.Ceiling(bac));
+            double bac = dong / Economy.DONG_PER_BAC, vang = Economy.BAC_PER_VANG;
+            bac = bac >= 10 * vang ? Math.Ceiling(bac / vang) * vang : bac >= vang ? Math.Ceiling(bac / 100) * 100 : bac >= 100 ? Math.Ceiling(bac / 10) * 10 : Math.Max(1, Math.Ceiling(bac));
             return bac * Economy.DONG_PER_BAC;
         }
 
