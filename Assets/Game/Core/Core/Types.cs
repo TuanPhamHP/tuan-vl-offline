@@ -270,6 +270,8 @@ namespace LacKiem.Core
         /// công sang tính như nội công (JX2 state_attack_trans 50%); RandElem là xác suất (1 là mọi đòn) để đặt theo cấp bằng LvTab
         /// </summary>
         public double? RandElem, AtkTrans;
+        /// <summary>Phần lực đánh mang hiệu quả thuộc tính âm (Huyễn Thần quyết cấp 2: 75%, tính tương khắc theo hệ âm của bảng JX2)</summary>
+        public double? YinP;
         /// <summary>Triệt tiêu sát thương nội công (Vạn Tướng Thần Công 500 → 5000 điểm), như PShield cho ngoại công</summary>
         public double? MShield;
         /// <summary>Phong chiêu (JX2 state_block_type: Thiên Âm Trấn Hồn Khúc): người mang không tung được chiêu, chỉ đánh thường; boss không dùng chiêu đặc biệt</summary>
@@ -308,7 +310,7 @@ namespace LacKiem.Core
                 case "DpsFlat": DpsFlat = v; break; case "DpsHpP": DpsHpP = v; break; case "DpsNpcK": DpsNpcK = v; break;
                 case "CastHurt": CastHurt = v; break; case "HurtAtkSlow": HurtAtkSlow = v; break; case "PShieldK": PShieldK = v; break;
                 case "Curse": Curse = v; break; case "CurseDur": CurseDur = v; break; case "MShield": MShield = v; break;
-                case "HitHpPct": HitHpPct = v; break; case "MaxDmgP": MaxDmgP = v; break; case "AtkTrans": AtkTrans = v; break; case "RandElem": RandElem = v; break;
+                case "HitHpPct": HitHpPct = v; break; case "MaxDmgP": MaxDmgP = v; break; case "AtkTrans": AtkTrans = v; break; case "RandElem": RandElem = v; break; case "YinP": YinP = v; break;
                 case "InvEvery": InvEvery = v; break; case "InvDur": InvDur = v; break; case "InvMana": InvMana = v; break;
                 case "AuraEvery": AuraEvery = v; break; case "AuraR": AuraR = v; break;
                 default:
@@ -333,7 +335,7 @@ namespace LacKiem.Core
     public class SkillLv
     {
         public double? Range, Radius, Cd, Mp, Cast, Coef, Flat, FlatNpc, HpPct;
-        public double? Count, Spread, Ticks, Every, Heal, Push, Drain, MpP, DefAdd, CoefNpc, PushP, HpCost, RayK;
+        public double? Count, Spread, Ticks, Every, Heal, Push, Drain, MpP, DefAdd, CoefNpc, PushP, HpCost, RayK, ThornsIgnore;
         public Buff Buff, Debuff, Debuff2;
         public JsMap<double> Passive, PassiveK;
         public JsMap<double> AttrK, DpsK, BuffK, DebuffK;
@@ -458,6 +460,8 @@ namespace LacKiem.Core
         /// giây), mỗi nhịp gắn tăng sức cho bản thân và đồng đội trong Radius ô
         /// </summary>
         public bool DanceBuff;
+        /// <summary>Đòn của chiêu bỏ qua phần phản đòn của mục tiêu (JX2 damage_ignore_rebound_per: Xả Thân Quyết 25% → 100%)</summary>
+        public double? ThornsIgnore;
         /// <summary>
         /// Dòng nhịp thứ hai của cầm khúc (Thiên Âm Trấn Hồn Khúc: luồng cầm khí thẳng phía trước, chiêu con JX2 525): cứ StreamEvery giây phóng
         /// một luồng xuyên thấu theo số liệu chiêu con, chỉ từ cấp StreamFrom

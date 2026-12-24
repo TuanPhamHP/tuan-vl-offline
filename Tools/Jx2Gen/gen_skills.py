@@ -823,8 +823,9 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
         # phá phòng; hệ số cộng thêm lên quái cùng thang với Coef; xác suất đánh lui của vùng theo nhịp
         if lo.get('def_add') or hi.get('def_add'): both('DefAdd', round(lo.get('def_add') or 0, 4), round(hi.get('def_add') or 0, 4))
         if (hi.get('npc_k') or 0) > 0 and c2 > 0: both('CoefNpc', round(c1 * (lo.get('npc_k') or hi['npc_k']), 4), round(c2 * hi['npc_k'], 4))
-        if G.get('ticks') and G.get('push') and hi.get('push_p') is not None and (hi['push_p'] < 1 or (lo.get('push_p') or 1) < 1):
-            both('PushP', round(lo.get('push_p') if lo.get('push_p') is not None else hi['push_p'], 3), round(hi['push_p'], 3))
+        if (G.get('push') or G.get('push_beats')) and hi.get('push_p') is not None and (hi['push_p'] < 1 or (lo.get('push_p') or 1) < 1):
+            both('PushP', round(min(1, lo.get('push_p') if lo.get('push_p') is not None else hi['push_p']), 3), round(min(1, hi['push_p']), 3))
+        if lo.get('thorns_ign') or hi.get('thorns_ign'): both('ThornsIgnore', round(lo.get('thorns_ign') or 0, 3), round(hi.get('thorns_ign') or 0, 3))
     # Nhịp: (mốc, K) hay (mốc, K, KA, KF) khi phần tiềm năng, phần cộng thẳng của nhịp khác các nhịp khác (bảng chỉnh tay)
     def beat_cs(b):
         a, k = b[0], b[1]; ka = b[2] if len(b) > 2 else 1; kf = b[3] if len(b) > 3 else 1
@@ -972,7 +973,7 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
 # Lõi nội suy thẳng từ cấp 1 tới cấp cao nhất, còn JX2 ghi mốc gãy (Võ Đang Bút pháp lĩnh hội 30, 35, … 70 rồi 80). lv_tab dựng lại dòng
 # SkillDef ở từng cấp (AT) bằng chính các phép quy đổi của skill_cs, rồi ghi mảng cho trường nào lệch đường thẳng; lõi đặt đè sau nội suy.
 LV_NUM = ('Range', 'Radius', 'Cd', 'Mp', 'Cast', 'Coef', 'Flat', 'FlatNpc', 'Ticks', 'Every', 'Count', 'Spread', 'Push', 'Heal', 'HpPct', 'MaxHit', 'MpP',
-          'HpCost', 'DefAdd', 'CoefNpc', 'PushP')
+          'HpCost', 'DefAdd', 'CoefNpc', 'PushP', 'ThornsIgnore')
 LV_MAP = ('AttrK', 'DpsK', 'BuffK', 'Passive', 'PassiveK', 'DebuffK')
 
 

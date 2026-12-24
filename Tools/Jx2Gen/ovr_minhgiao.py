@@ -92,7 +92,7 @@ OVR = {
            'why': 'đánh trúng hồi 100 → 600 điểm sinh lực: quy về hút máu 2% → 5% sát thương [ước lượng]'},
     # Hàn Huyết ấn: tê liệt, khóa võ công 3 giây, một mục tiêu; script server đặt cùng xác suất 50% (cấp 1) → 100% (cấp 6) cho cả tê liệt
     # (mô tả client chỉ ghi ở dòng khóa võ công nên trước để luôn dính)
-    1137: {'radius': 0.5, 'debuff': {'Stun': True, 'Chance': 1}, 'lo': {'debuff': {'Stun': True, 'Chance': 0.5}},
+    1137: {'radius': 0.5, 'debuff': {'Stun': True, 'Silence': True, 'Chance': 1}, 'lo': {'debuff': {'Stun': True, 'Silence': True, 'Chance': 0.5}},
            'why': 'tê liệt 3 giây xác suất 50% → 100% theo cấp như script server; một mục tiêu'},
     # Thích Cốt ấn: "Tăng tất cả võ công trên lực công của NPC đối địch 40%" → 100%; mỗi đòn giảm công kẻ địch 3% → 15% trong 90 khung
     # (5 giây, special_state_config dòng 11; 16 bit cao của state_npc_event_2_magic), đúng từng cấp (ProcLine.VLv)

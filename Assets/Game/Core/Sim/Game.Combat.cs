@@ -277,11 +277,14 @@ namespace LacKiem.Sim
             foreach (var kv in sd.BuffK)
             {
                 if (!Skills.SplitK(kv.Key, out int st, out int ai)) continue;
-                double raw = kv.Value * PtsOf(src, Attrs.ATTR_IDS[ai]), v = st == Skills.K_HASTE || st == Skills.K_MAXDMG ? raw : Math.Floor(raw); if (!(v > 0)) continue;
+                double raw = kv.Value * PtsOf(src, Attrs.ATTR_IDS[ai]), v = st == Skills.K_HASTE || st == Skills.K_MAXDMG || st == Skills.K_ATKP || st == Skills.K_MPREGEN ? raw : Math.Floor(raw); if (!(v > 0)) continue;
                 switch (st)
                 {
                     case Skills.K_HASTE: nb.Haste = (nb.Haste ?? 0) + v; break;
                     case Skills.K_MAXDMG: nb.MaxDmgP = (nb.MaxDmgP ?? 0) + v; break;
+                    // lực đánh phần trăm theo tiềm năng có trần (Sát ý: 0,05% → 0,1% mỗi điểm Linh hoạt, trần 10% → 25%)
+                    case Skills.K_ATKP: nb.AtkP = (nb.AtkP ?? 0) + (sd.BuffK.TryGet("atkp.cap", out var cap) ? Math.Min(cap, v) : v); break;
+                    case Skills.K_MPREGEN: nb.MpRegenP = (nb.MpRegenP ?? 0) + v; break;
                     case Skills.K_DMG: nb.Dmg = (nb.Dmg ?? 0) + v; break;
                     case Skills.K_PDEF: nb.Pdef = (nb.Pdef ?? 0) + v; break;
                     case Skills.K_MDEF: nb.Mdef = (nb.Mdef ?? 0) + v; break;
@@ -433,6 +436,8 @@ namespace LacKiem.Sim
                 if (q.Up.Buff != null && sd.Buff != null) sd.Buff = UpBuff(sd.Buff, q.Up.Buff);
                 if (q.Up.Extra != null) sd.Debuff2 = q.Up.Extra;
             }
+            // Xác suất đánh lui của đòn (SkillDef.PushP: Thiên Hành Thương 40% → 100%), gieo một lần mỗi nhịp; vùng theo nhịp gieo ở ZoneTry
+            if (Tr(sd.PushP) && (Tr(sd.Push) || sd.PushBeats != null) && !Tr(sd.Ticks) && !ccRng.Chance(Math.Min(1, sd.PushP.Value))) { sd = sd.CloneDef(); sd.Push = null; sd.PushBeats = null; }
             // Hiệu ứng xấu chỉ ở nhịp cuối (SkillDef.DebuffLast: Đạt Ma Võ Kinh thức 2 mới có choáng), kể cả hiệu ứng của tầng thay cả chiêu
             if (sd.DebuffLast && sd.Beats != null && sd.Beats.Length > 1 && q.Beat < sd.Beats.Length) { sd = sd.CloneDef(); sd.Debuff = null; }
             double lk(double k) => nw ? 1 : 1 + k * (lv - 1);
@@ -728,9 +733,9 @@ namespace LacKiem.Sim
             if (miss > 0 && Rng.Chance(Math.Min(Attrs.CAPS.Dodge, miss))) { Emit(new MissEvent { X = dst.X, Y = dst.Y }); if (dst.Kind == "mob") Aggro(dst, src); return; }
             SrcInfo(src, sd, out var t, out var e);
             // Huyễn Thần quyết cấp 1: mỗi đòn ngũ hành ngẫu nhiên (RNG riêng); cấp 3: một phần ngoại công tính như nội công (AtkTrans)
-            double trans = 0;
+            double trans = 0, yin = 0;
             if (src.Buffs.Count > 0)
-                foreach (var b in src.Buffs) { if (b.RandElem > 0 && elemRng.Chance(Math.Min(1, b.RandElem.Value))) e = Attrs.ELEMS[(int)elemRng.Int(0, Attrs.ELEMS.Length - 1)]; if (b.AtkTrans > trans) trans = b.AtkTrans.Value; }
+                foreach (var b in src.Buffs) { if (b.YinP > yin) yin = b.YinP.Value; if (b.RandElem > 0 && elemRng.Chance(Math.Min(1, b.RandElem.Value))) e = Attrs.ELEMS[(int)elemRng.Int(0, Attrs.ELEMS.Length - 1)]; if (b.AtkTrans > trans) trans = b.AtkTrans.Value; }
             bool crit = Rng.Chance(Math.Min(Jx2Combat.CRIT_CAP, src.St.Crit + Mod(src, ModK.Crit)));
             // Trị số một đòn: lực đánh gieo trong [min, max − 1] × hệ số của nhịp (X% của chiêu) + phần theo thuộc tính, cộng thẳng của chiêu
             // Hệ số cộng thêm khi đánh quái (SkillDef.CoefNpc), cùng tỉ lệ nhịp với Coef của chiêu
@@ -740,7 +745,12 @@ namespace LacKiem.Sim
             // Ngũ hành tương khắc (bảng JX2), rồi trừ kháng hệ của người bị đánh. Phá ngũ hành phòng ngự (Phá Ma Chú, Buff.NoElem): người bị
             // đánh coi như không thuộc tính, không tương khắc, không kháng
             if (!(dst.Buffs.Count > 0 && dst.Buffs.Exists(b => b.NoElem == true)))
-                d *= Jx2Combat.Anti(e, dst.Def?.Elem ?? "vo") * (1 - Math.Min(Attrs.CAPS.EleRes, dst.St.Res[e]));
+            {
+                string de = dst.Def?.Elem ?? "vo"; double ef = Jx2Combat.Anti(e, de) * (1 - Math.Min(Attrs.CAPS.EleRes, dst.St.Res[e]));
+                // Huyễn Thần quyết cấp 2: một phần lực đánh tính tương khắc theo hệ âm (Buff.YinP)
+                if (yin > 0) ef = ef * (1 - yin) + Jx2Combat.Anti("am", de) * yin;
+                d *= ef;
+            }
             // Phòng thủ (đo trong JX2): floor((V − điểm × (1 − p)) × (1 − p) × k), k = 0,85 khi người bị đánh cao cấp hơn
             double def = (t == "noi" ? (dst.St.Mdef + Mod(dst, ModK.Mdef)) * (1 + Mod(dst, ModK.MdefP)) : dst.St.Pdef + Mod(dst, ModK.Pdef)) * (1 + Mod(dst, ModK.DefP));
             // phần ngoại công chuyển sang nội công: điểm phòng, tỷ lệ phòng pha theo tỉ lệ chuyển
@@ -782,6 +792,8 @@ namespace LacKiem.Sim
             if (dst == Player && d > 0 && Playing != null && songRng.Chance(Skills.SONG_BREAK)) { Log("Trúng đòn, khúc đàn bị ngắt.", "info"); StopSong(); }
             // Phản đòn: trả lại phần sát thương vừa nhận cho người đánh (không phản lại phản đòn: ApplyDamage không gọi Hit)
             double thorns = dst.St.Thorns + Mod(dst, ModK.Thorns);
+            // Chiêu bỏ qua phản đòn (SkillDef.ThornsIgnore: Xả Thân Quyết, Ngọc Long Xuyên Nguyệt Quyết)
+            if (Tr(sd?.ThornsIgnore)) thorns *= 1 - Math.Min(1, sd.ThornsIgnore.Value);
             if (thorns > 0 && d > 0 && src != dst && src.Hp > 0) ApplyDamage(src, d * Math.Min(0.8, thorns), false, dst.Id, false);
             // Trong trận lôi đài đồ không mòn (và không gọi wearRng, để chuỗi mòn đồ ngoài trận không đổi)
             if (Duel != null) { }

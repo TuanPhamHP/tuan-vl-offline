@@ -391,6 +391,22 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void Vong4Lo9TuyChon()
+        {
+            Assert.AreEqual(1, Skills.At(Skills.SKILL["jx29"], 6).ThornsIgnore.Value, 1e-9, "Xả Thân Quyết bỏ qua 100% phản đòn ở cấp 6");
+            Assert.AreEqual(0.4, Skills.SKILL["jx727"].PushP.Value, 1e-9, "Thiên Hành Thương đánh lui 40% ở cấp 1");
+            Assert.AreEqual(0.75, Skills.At(Skills.SKILL["jx742"], 2).Buff.YinP.Value, 1e-9);
+            Assert.IsTrue(Skills.SKILL["jx1137"].Debuff.Silence == true, "Hàn Huyết ấn khóa võ công");
+            var sy = Skills.At(Skills.SKILL["jx1875"], 7); Assert.AreEqual(0.001, sy.BuffK["atkp.cambien"], 1e-9); Assert.AreEqual(0.25, sy.BuffK["atkp.cap"], 1e-9);
+            Assert.AreEqual(4e-05, Skills.At(Skills.SKILL["jx79"], 6).BuffK["mpregen.noinang"], 1e-12);
+            // Sát ý: lực đánh theo Linh hoạt kẹp trần
+            var (g, _) = Dummy("duongmon", "jx31"); var p = g.Player;
+            g.Use("jx1875"); Run(g, 1); var b = p.Buffs.Find(x => x.Id == "jx1875"); Assert.IsNotNull(b);
+            double lh = p.St.Pts[Array.IndexOf(Attrs.ATTR_IDS, "cambien")];
+            Assert.AreEqual(Math.Min(0.25, 0.001 * lh), b.AtkP ?? 0, 1e-9);
+        }
+
+        [Test]
         public void MoTaDuChoTrongVaDongSatThuong()
         {
             var ph = new Regex(@"\{(\d+)\}");

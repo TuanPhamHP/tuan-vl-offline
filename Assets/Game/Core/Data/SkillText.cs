@@ -97,6 +97,7 @@ namespace LacKiem.Data
             if (T(b.MaxDmgP)) r.Add($"tỉ lệ sát thương tối đa +{Pct(b.MaxDmgP.Value)}");
             if (T(b.RandElem)) r.Add("mỗi đòn mang ngũ hành ngẫu nhiên");
             if (T(b.AtkTrans)) r.Add($"{Pct(b.AtkTrans.Value)} sát thương ngoại công tính như nội công");
+            if (T(b.YinP)) r.Add($"{Pct(b.YinP.Value)} lực đánh mang hiệu quả thuộc tính âm");
             if (T(b.InvEvery)) r.Add($"cứ {Num(b.InvEvery.Value)} giây bản thân và đồng đội gần vô địch {Num(b.InvDur ?? 1)} giây" + (T(b.InvMana) ? $", giảm {Pct(b.InvMana.Value)} nội lực tiêu hao" : ""));
             if (b.Aura != null) r.Add($"cứ {Num(b.AuraEvery ?? 3)} giây đánh kẻ địch quanh thân {Num(b.AuraR ?? 3)} ô");
             if (b.MoveDel == true) r.Add("bước đi thì mất");
@@ -120,14 +121,14 @@ namespace LacKiem.Data
                 default: return null;
             }
         }
-        static readonly string[] K_WHAT = { "lực đánh", "ngoại phòng", "nội phòng", "chính xác", "tốc thi triển", "tỉ lệ sát thương tối đa" };
+        static readonly string[] K_WHAT = { "lực đánh", "ngoại phòng", "nội phòng", "chính xác", "tốc thi triển", "tỉ lệ sát thương tối đa", "lực đánh", "hồi nội lực mỗi giây" };
         /// <summary>Các vế trị số theo thuộc tính (SkillDef.PassiveK, BuffK): "ngoại phòng cộng thêm 70% Thể Chất"</summary>
         public static List<string> KLines(JsMap<double> k)
         {
             var r = new List<string>(); if (k == null) return r;
             foreach (var kv in k)
                 if (kv.Value > 0 && Skills.SplitK(kv.Key, out int st, out int ai))
-                    r.Add(st == Skills.K_HASTE || st == Skills.K_MAXDMG ? $"{K_WHAT[st]} cộng thêm {Js.Num(Math.Round(kv.Value * 10000) / 100).Replace('.', ',')}% mỗi điểm {Attrs.ATTRS[Attrs.ATTR_IDS[ai]].Name}"
+                    r.Add(st == Skills.K_HASTE || st == Skills.K_MAXDMG || st == Skills.K_ATKP || st == Skills.K_MPREGEN ? $"{K_WHAT[st]} cộng thêm {Js.Num(Math.Round(kv.Value * 10000) / 100).Replace('.', ',')}% mỗi điểm {Attrs.ATTRS[Attrs.ATTR_IDS[ai]].Name}"
                         : $"{K_WHAT[st]} cộng thêm {Pct(kv.Value)} {Attrs.ATTRS[Attrs.ATTR_IDS[ai]].Name}");
             return r;
         }

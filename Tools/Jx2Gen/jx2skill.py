@@ -169,7 +169,11 @@ def attr_k(s, lv, groups, names):
 # Trạng thái tốt có trị số theo thuộc tính của người tung (JX2 a..e là % mỗi điểm: Kim Chung Tráo "điểm phòng ngự ngoại công tăng 25(b)"
 # là 25% Gân cốt): trường Buff → khóa "<trường>.<tiềm năng>" của SkillDef.BuffK, lõi cộng lúc tung chiêu
 BUFF_K = {'state_o_defence_point_add': 'pdef', 'state_i_defence_point_add': 'mdef', 'state_accuracy_point_increase': 'acc', 'state_damage_point': 'dmg',
-          'state_attack_speed_add': 'haste', 'state_burst_enhance_rate': 'haste', 'state_max_damage': 'maxdmg'}
+          'state_attack_speed_add': 'haste', 'state_burst_enhance_rate': 'haste', 'state_max_damage': 'maxdmg',
+          'state_p_attack_percent_add': 'atkp', 'state_m_attack_percent_add': 'atkp', 'state_neili_per_per8f': 'mpregen'}
+# a..e là phần trăm mỗi điểm cho tốc, tỉ lệ sát thương tối đa, lực đánh phần trăm (chia 10000 ra phần); hồi nội lực mỗi 8 khung chia 500000
+# (Độ Nguyên Quyết d 10 là 0,002% nội lực mỗi giây mỗi điểm Nội công, cùng thang z / 5000 của phần cố định); còn lại là điểm (chia 100)
+BUFF_K_DIV = {'haste': 10000, 'maxdmg': 10000, 'atkp': 10000, 'mpregen': 500000}
 
 
 def buff_k(s, lv):
@@ -180,7 +184,10 @@ def buff_k(s, lv):
         for k in 'abcde':
             v = mv(e, 'damage_factor_' + k, lv)
             # tốc đánh, tốc thi triển: a..e là phần trăm mỗi điểm (Quang Minh Bút Pháp 0,01% → 0,2% Thân pháp), lõi lưu phần
-            if v: r['%s.%s' % (f, ATTR_OF[k])] = round(r.get('%s.%s' % (f, ATTR_OF[k]), 0) + v / (10000 if f in ('haste', 'maxdmg') else 100), 6)
+            if v: r['%s.%s' % (f, ATTR_OF[k])] = max(r.get('%s.%s' % (f, ATTR_OF[k]), 0), round(v / BUFF_K_DIV.get(f, 100), 7)) if f == 'atkp' else round(r.get('%s.%s' % (f, ATTR_OF[k]), 0) + v / BUFF_K_DIV.get(f, 100), 7)
+        # trần của lực đánh phần trăm theo tiềm năng (damage_factor_m, Sát ý 10% → 25%)
+        m = mv(e, 'damage_factor_m', lv)
+        if f == 'atkp' and m and any(mv(e, 'damage_factor_' + k, lv) for k in 'abcde'): r['atkp.cap'] = round(m / 100, 4)
     return r or None
 
 
@@ -225,7 +232,7 @@ def states(s, lv, as_bad=False):
         c = mv(e, 'damage_factor_c', lv) or 0; ee = mv(e, 'damage_factor_e', lv) or 0
         if m in BAD and not (m == 'state_dodge_percent_adjust' and z >= 0 and not as_bad):
             raw_bad.append(m); ch = chance(e)
-            grp = 'cc' if m in CC_STUN or m in ('state_fetter', 'state_random_curse', 'state_block_type') else 'qg' if m == 'state_block_qinggong' else 'bl' if m == 'state_bleeding' else 'ot'
+            grp = 'cc' if m in CC_STUN or m in ('state_fetter', 'state_random_curse', 'state_block_type', 'state_block_left_skill') else 'qg' if m == 'state_block_qinggong' else 'bl' if m == 'state_bleeding' else 'ot'
             if ch is not None: px[grp] = max(px.get(grp, 0), ch)
             if m in CC_STUN or m == 'state_fetter' or m == 'state_random_curse':
                 if ch is not None and ch < 1: cc_ch = max(cc_ch or 0, ch)
@@ -241,7 +248,7 @@ def states(s, lv, as_bad=False):
             elif m == 'state_random_curse':
                 if z > 0: bad['Curse'] = round((int(z) & 0xFFFF) / 1000, 4); bad['CurseDur'] = int(z) >> 16
             elif m == 'state_block_qinggong': bad['NoQg'] = True     # phong tỏa khinh công (Game.CanLeap, chủ dự án 23/12/2026)
-            elif m == 'state_block_type': bad['Silence'] = True     # phong chiêu (Buff.Silence: Thiên Âm Trấn Hồn Khúc)
+            elif m in ('state_block_type', 'state_block_left_skill'): bad['Silence'] = True     # phong chiêu, khóa võ công (Buff.Silence)
             elif m == 'state_slow': bad['Slow'] = max(bad.get('Slow', 0), min(0.85, abs(z or c * 5) / 100))
             elif m in ('state_slow_attack', 'state_attack_speed_dec', 'state_burst_dec_rate'):
                 if not z: continue   # dòng rỗng ở cấp này: không gán mặc định (rà soát 22/12/2026)
@@ -628,6 +635,9 @@ def model(db, s, lv):
     heal = any(has_magic(x, ('imme_life_point_add', 'imme_life_percent_add', 'imme_revival'), ('imme',)) for x, _, _ in nodes[:3])
     summon = any(has_magic(x, ('imme_summon_npc', 'imme_npc_corpse_revival'), ('imme',)) for x, _, _ in nodes[:3])
     dispel = has_magic(s, ('damage_dispell_type', 'imme_poison_state_dispel', 'imme_poison_damage_per_dec'), ('damage', 'imme')) and not hits
+    # bỏ qua phản đòn của mục tiêu (SkillDef.ThornsIgnore: Xả Thân Quyết 25% → 100%)
+    M['thorns_ign'] = next((mv(e, 'damage_factor_z', lv) / 100 for x, _, _ in nodes for e in magics(x, 'damage')
+                            if e.get('magic') == 'damage_ignore_rebound_per' and mv(e, 'damage_factor_z', lv)), 0)
     # giải trừ trạng thái xấu lúc tung (SkillDef.Cleanse: Hỗn Độn Đấu Phách)
     M['dispel'] = has_magic(s, ('damage_dispell_type',), ('damage',))
     M['heal'] = heal; M['summon'] = summon

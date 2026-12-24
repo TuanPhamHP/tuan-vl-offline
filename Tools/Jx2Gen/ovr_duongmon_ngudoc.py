@@ -52,12 +52,11 @@ OVR = {
     # Linh Tê Truy Mệnh: phi đao đuổi theo một mục tiêu (đạn MoveKind 3, bay chậm 16, sống 7 giây), không xuyên
     1874: {'pierce': None, 'why': 'phi đao truy kích một mục tiêu (đạn đuổi), không xuyên qua nhiều kẻ địch'},
     # Sát ý: "Thọ thương giảm 10% → 70%" (state_fast_recovery) là rút ngắn động tác bị đánh, không phải hồi máu. Ngoại kích theo Linh hoạt
-    # (state_p_attack_percent_add e 5 → 10, trần m 10 → 25 theo script server): lõi chưa có tăng sức phần trăm theo tiềm năng có trần, nên
-    # lấy mức trần làm số cố định 10% → 25% từng cấp (quy đổi theo đề xuất). Chính xác 100 → 200 điểm cộng 1 × Linh hoạt, phòng thủ nội
+    # (state_p_attack_percent_add e 5 → 10, trần m 10 → 25 theo script server): ngoại kích 0,05% → 0,1% mỗi điểm Linh hoạt, kẹp trần 10% →
+    # 25% (BuffK atkp, atkp.cap; vòng 4 lô 9, trước lấy mức trần làm số cố định). Chính xác 100 → 200 điểm cộng 1 × Linh hoạt, phòng thủ nội
     # ngoại công 35% Linh hoạt đọc thành BuffK
-    1875: {'buff': {'Acc': 200, 'AtkP': 0.25}, 'lo': {'buff': {'Acc': 100, 'AtkP': 0.1}},
-           'lvtab': {'Buff.AtkP': [0.1, 0.12, 0.15, 0.17, 0.2, 0.22, 0.25]},
-           'why': 'bỏ hồi máu gán nhầm từ "thọ thương giảm"; ngoại kích lấy mức trần theo Linh hoạt 10% → 25% từng cấp [quy đổi]; chính '
+    1875: {'buff': {'Acc': 200}, 'lo': {'buff': {'Acc': 100}},
+           'why': 'bỏ hồi máu gán nhầm từ "thọ thương giảm"; ngoại kích 0,05% → 0,1% mỗi điểm Linh hoạt, trần 10% → 25%; chính '
                   'xác 100 → 200 điểm cộng 1 × Linh hoạt; phòng nội ngoại công 35% Linh hoạt'},
     # Hỗn Độn Đấu Phách: giải trừ tới 99 trạng thái xấu lúc tung, miễn dịch mọi khống chế 6 giây (state_immune 100%), tốc chạy 30% → 100%
     # (30, 41, 53, 65, 76, 88, 100 theo script server), giảm mạnh sát thương nhận 6 giây, hồi 35 giây. Mô hình xếp nhầm vào tiện ích vì có
