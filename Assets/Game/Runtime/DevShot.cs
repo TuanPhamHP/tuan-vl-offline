@@ -385,6 +385,8 @@ namespace LacKiem.Runtime
                     // chưa khóa ở ô đầu, mở sẵn thẻ của nó; "shop_kx" Ngự Các mục Kỳ Trân Các, chọn sẵn Túi Kim Xà
                     string shotTag = pid == "char_kx" || pid == "bag_kx" || pid == "shop_kx" ? pid : null;
                     if (shotTag != null) pid = KxSeed(g, shotTag, pick);
+                    // Thương Hải Châu: "pearl", "pearl_bo", "pearl_id", "pearl_ql", "pearl_tach", "pearl_gt" dựng sẵn châu rồi mở bảng ở tab tương ứng
+                    if (pid.StartsWith("pearl", StringComparison.Ordinal)) { shotTag = pid; LacKiem.Runtime.UI.PearlPanel.DevSeed(g, pid); pid = "pearl"; }
                     // "chat_many": 90 tin dài trong nhật ký rồi mở cửa sổ chat, soi lúc tin dồn quá khung (từng vẽ các dòng đè lên nhau)
                     if (pid == "chat_many")
                     {

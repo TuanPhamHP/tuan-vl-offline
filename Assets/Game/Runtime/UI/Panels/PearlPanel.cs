@@ -55,6 +55,7 @@ namespace LacKiem.Runtime.UI
         {
             base.OnOpen(g); tab = 0; page = 0; sel = -1; suitId = 0; suitLv = 1; unidLv = 0; lastId = -1; pick.Clear(); pickUnid.Clear();
             ItemArt.PearlLoaded += Redraw;
+            if (DevTag != null) { DevOpen(g, DevTag); DevTag = null; }
         }
         public override void OnClose() { ItemArt.PearlLoaded -= Redraw; }
         void Redraw() => Host?.Refresh();
@@ -547,6 +548,58 @@ namespace LacKiem.Runtime.UI
             b.Add(ic);
             if (caption || up == null) { var l = Lbl("Thương Hải Châu", 10, "#f0d9a0", true); l.pickingMode = PickingMode.Ignore; l.style.unityTextAlign = TextAnchor.UpperCenter; l.style.marginTop = 1; b.Add(l); }
             return b;
+        }
+
+        /* ---------------- chụp soi (DevShot) ---------------- */
+        /// <summary>Chỉ để chụp soi: tab, thao tác dựng sẵn khi mở bảng ("pearl", "pearl_bo", "pearl_id", "pearl_ql", "pearl_tach", "pearl_gt")</summary>
+        public static string DevTag;
+        /// <summary>
+        /// Dựng cảnh chụp: cấp 100, đã vào phái; bảy châu cấp 5 ráp đúng một bộ (ô 4 cấp 3, nên bộ cấp 3), Tráp vài viên cấp 3–7 (RNG cố
+        /// định), viên chưa giám định, Bột Trân Châu, tiền. Gọi qua lệnh công khai trừ phần nâng nhân vật
+        /// </summary>
+        public static void DevSeed(Game g, string tag)
+        {
+            var c = g.C; if (c.Sect == "tanthu") { c.Sect = "vodang"; c.Branch = "daogia"; }
+            c.Lvl = Math.Max(c.Lvl, 100); c.Pearls ??= new JsMap<Item>(); c.PearlBag ??= new List<Item>();
+            var rng = new Rng(20261225);
+            foreach (var s in ThuongHai.SuitList())
+            {
+                var hi = DevAssign(s.Perm, 5); var lo = DevAssign(s.Perm, 3); if (hi == null || lo == null) continue;
+                for (int i = 0; i < 7; i++) { var it = ThuongHai.Make(i == 3 ? lo[i] : hi[i], c.NextId++, rng, false); c.PearlBag.Add(it); g.EquipPearl(it.Id, i + 1); }
+                break;
+            }
+            foreach (var lv in new[] { 3, 4, 6, 7, 5 }) { var p = Array.Find(ThuongHai.PEARLS, x => x.Lv == lv && ThuongHai.MainLive(x) && x.Cat == 1 + (lv * 3) % 20); if (p != null) c.PearlBag.Add(ThuongHai.Make(p, c.NextId++, rng, lv == 7)); }
+            c.Mats[ThuongHai.Unid(3, false)] += 4; c.Mats[ThuongHai.Unid(6, false)] += 1; c.Mats[ThuongHai.Unid(2, true)] += 3;
+            c.Mats[ThuongHai.DUST] += 640; c.Money += Economy.Vang(500);
+            g.Refresh(); g.Rev++; DevTag = tag;
+        }
+        static LpPearl[] DevAssign(int[] perm, int lv)
+        {
+            var pick = new LpPearl[perm.Length]; var used = new HashSet<int>();
+            bool Go(int i)
+            {
+                if (i == perm.Length) return true;
+                foreach (var p in ThuongHai.PEARLS)
+                {
+                    if (p.Cat != perm[i] || p.Lv != lv || !ThuongHai.MainLive(p) || used.Contains(p.Main)) continue;
+                    pick[i] = p; used.Add(p.Main); if (Go(i + 1)) return true; used.Remove(p.Main);
+                }
+                return false;
+            }
+            return Go(0) ? pick : null;
+        }
+        void DevOpen(Game g, string tag)
+        {
+            var bag = g.C.PearlBag;
+            switch (tag)
+            {
+                case "pearl_bo": suitId = 5; suitLv = 6; break;
+                case "pearl_id": tab = 1; unidLv = 6; unidBind = false; if (g.IdentifyPearl(6, false)) lastId = bag[bag.Count - 1].Id; unidLv = 3; break;
+                case "pearl_ql": tab = 2; sel = g.C.Pearls["2"]?.Id ?? -1; break;
+                case "pearl_tach": tab = 3; QuickPick(g, 3); QuickPick(g, 2); break;
+                case "pearl_gt": tab = 4; break;
+                default: if (bag.Count > 0) sel = bag[bag.Count - 1].Id; break;
+            }
         }
 
         /* ---------------- chữ gốc của client JX2 (ini shiina/e1bf0ad9) ---------------- */
