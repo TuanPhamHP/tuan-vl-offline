@@ -320,6 +320,35 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void Vong4Lo6SatKhi()
+        {
+            // Dữ liệu: chiêu con dựng ẩn, không có phần lực đánh như JX2
+            var vk = Skills.SKILL["jx1897"]; Assert.AreEqual("jx1900", vk.EndSkill); Assert.AreEqual(0, vk.Coef, 1e-9);
+            var lk = Skills.SKILL["jx1900"]; Assert.AreEqual(0, lk.Coef, 1e-9); Assert.AreEqual(100000, Skills.At(lk, 20).FlatNpc.Value, 1e-9); Assert.AreEqual(0.4, Skills.At(lk, 20).HpPct.Value, 1e-9);
+            var bv = Skills.SKILL["jx745"]; Assert.AreEqual("jx556", bv.SubSkill); Assert.AreEqual(0, Skills.At(bv, 5).SubCount.Value, 1e-9); Assert.AreEqual(16, Skills.At(bv, 20).SubCount.Value, 1e-9);
+            Assert.AreEqual(1000, Skills.At(Skills.SKILL["jx556"], 6).FlatNpc.Value, 1e-9);
+            var th = Skills.SKILL["jx102"]; Assert.AreEqual("jx525", th.Stream); Assert.AreEqual(11, th.StreamFrom.Value, 1e-9);
+            Assert.IsTrue(th.Debuff.Silence == true); Assert.AreEqual(0.3, Skills.At(th, 20).Debuff.Chance.Value, 1e-9);
+            Assert.AreEqual(0, Skills.At(Skills.SKILL["jx525"], 10).FlatNpc.Value, 1e-9); Assert.AreEqual(5000, Skills.At(Skills.SKILL["jx525"], 20).FlatNpc.Value, 1e-9);
+            var vt = Skills.At(Skills.SKILL["jx89"], 20).Buff; Assert.AreEqual(5000, vt.MShield.Value, 1e-9); Assert.AreEqual(5, vt.InvEvery.Value, 1e-9); Assert.AreEqual(3, vt.InvDur.Value, 1e-9);
+            Assert.AreEqual("jx523", vt.Aura); Assert.AreEqual(0.25, Skills.At(Skills.SKILL["jx523"], 20).HpPct.Value, 1e-9);
+            // Linh Kiếm giáng khi vùng mưa kiếm hết hạn
+            var (g, t) = Dummy("conlon", "jx32"); var p = g.Player; t.X = p.X + 3;
+            int big = 0; g.Attack(t.Id, "jx1897", false);
+            for (int i = 0; i < 200; i++) { g.Tick(DT); foreach (var e in g.Events) if (e is DmgEvent d && d.Id == t.Id && d.V >= 10000) big++; g.Events.Clear(); }
+            Assert.Greater(big, 0, "Linh Kiếm đánh hình nhân với NPC 100000 điểm");
+            // Vạn Tướng Thần Công: vô địch theo nhịp, vùng quanh thân đánh quái, khiên nội công
+            var (g2, t2) = Dummy("ngami", "jx8"); var p2 = g2.Player; t2.X = p2.X + 1;
+            g2.Use("jx89"); bool inv = false; int aura = 0;
+            for (int i = 0; i < 160; i++) { g2.Tick(DT); inv |= p2.Buffs.Exists(b => b.Inv == true); foreach (var e in g2.Events) if (e is DmgEvent d && d.Id == t2.Id) aura++; g2.Events.Clear(); }
+            Assert.IsTrue(inv, "cứ vài giây vô địch"); Assert.Greater(aura, 0, "vùng quanh thân đánh hình nhân");
+            Assert.IsTrue(p2.Buffs.Exists(b => b.MShield > 0), "có khiên nội công");
+            // Phong chiêu: chỉ đánh thường được
+            p2.Buffs.Add(new Buff { Id = "phong", Name = "phong", T = 5, Dur = 5, Good = false, Silence = true });
+            Assert.AreEqual("silence", g2.CanCast("jx85")); Assert.AreEqual("ok", g2.CanCast(g2.BasicId));
+        }
+
+        [Test]
         public void MoTaDuChoTrongVaDongSatThuong()
         {
             var ph = new Regex(@"\{(\d+)\}");

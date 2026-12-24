@@ -1336,12 +1336,14 @@ def main(write=True):
             if a: aniH[sid] = a
             ic = (s.get('client') or {}).get('Icon')
             if ic: icon[sid] = ic
-        # Chiêu đòn thường thay thế mà tăng sức của hệ phái trỏ tới (Buff.Basic): dựng ẩn (nhánh <bid>_dt không có trong BRANCHES)
-        for bx in sorted({int(x) for ln in skills for x in re.findall(r'Basic = "jx(\d+)"', ln)} - set(SUB_DONE)):
+        # Chiêu đòn thường thay thế mà tăng sức của hệ phái trỏ tới (Buff.Basic), chiêu con của đòn kết tại chỗ (SkillDef.EndSkill) và mũi
+        # con trên đường bay (SkillDef.SubSkill): dựng ẩn (nhánh <bid>_dt không có trong BRANCHES)
+        subs = {int(x): k for ln in skills for k, x in re.findall(r'(Basic|EndSkill|SubSkill|Stream|Aura) = "jx(\d+)"', ln)}
+        for bx in sorted(set(subs) - set(SUB_DONE)):
             s = ALL.get(bx)
             if s is None or ('jx%d' % bx) in DESC: continue
             SUB_DONE.add(bx)
-            args = (s, 'jx%d' % bx, sect, bid + '_dt', elem, color, dmg, None, False, True)
+            args = (s, 'jx%d' % bx, sect, bid + '_dt', elem, color, dmg, None, False, subs[bx] == 'Basic')
             line, _ = skill_cs(*args)
             skills.append(with_lv(line, args, s)); kinds['đòn thường thay thế'] = kinds.get('đòn thường thay thế', 0) + 1
         stat.append((r, d['route_name'], sect, bid, n, kinds))

@@ -135,6 +135,8 @@ namespace LacKiem.Data
         public const double TRAP_AIM = 8, TRAP_BOOK = 5;
         /// <summary>Buff có hiệu ứng khi bị đánh (Buff.HurtHeal, HurtExtend): phần sinh lực hồi mỗi lần, số giây buff được kéo dài thành (Phồn Hoa Mậu 15 giây)</summary>
         public const double HURT_HEAL = 0.05, HURT_EXTEND = 15;
+        /// <summary>Bán kính (ô) đồng đội nhận vô địch theo nhịp của Vạn Tướng Thần Công (Buff.InvEvery; ước lượng như vùng lan tỏa JX2)</summary>
+        public const double PULSE_R = 6;
         /// <summary>
         /// Boss nhận chừng này phần của độc theo phần sinh lực tối đa (Buff.DpsHpP; quy đổi như làm chậm còn 40% trên boss): Vô ảnh Ma Cổ 3% mỗi
         /// giây lên boss gấp 3,2 sinh lực thì chỉ còn 1,2%
@@ -446,6 +448,7 @@ namespace LacKiem.Data
                     case "Drain": r.Drain = v; break; case "MpP": r.MpP = v; break;
                     case "DefAdd": r.DefAdd = v; break; case "CoefNpc": r.CoefNpc = v; break; case "PushP": r.PushP = v; break;
                     case "HpCost": r.HpCost = v; break; case "RayK": r.RayK = v; break; case "Pen": r.Pen = v; break;
+                    case "SubCount": r.SubCount = Math.Round(v); break;
                     default: return false;
                 }
                 return true;
@@ -500,6 +503,7 @@ namespace LacKiem.Data
             r.LowHp = N(a.LowHp, b.LowHp, c.LowHp); r.LowDefP = N(a.LowDefP, b.LowDefP, c.LowDefP); r.LowMdefP = N(a.LowMdefP, b.LowMdefP, c.LowMdefP);
             r.HurtStun = N(a.HurtStun, b.HurtStun, c.HurtStun); r.HurtSlow = N(a.HurtSlow, b.HurtSlow, c.HurtSlow); r.HurtDown = N(a.HurtDown, b.HurtDown, c.HurtDown);
             r.HurtHeal = N(a.HurtHeal, b.HurtHeal, c.HurtHeal); r.HurtExtend = N(a.HurtExtend, b.HurtExtend, c.HurtExtend);
+            r.MShield = N(a.MShield, b.MShield, c.MShield); r.InvEvery = N(a.InvEvery, b.InvEvery, c.InvEvery); r.InvDur = N(a.InvDur, b.InvDur, c.InvDur); r.InvMana = N(a.InvMana, b.InvMana, c.InvMana);
             r.Curse = N(a.Curse, b.Curse, c.Curse); r.CurseDur = N(a.CurseDur, b.CurseDur, c.CurseDur);
             r.CastHurt = N(a.CastHurt, b.CastHurt, c.CastHurt); r.HurtAtkSlow = N(a.HurtAtkSlow, b.HurtAtkSlow, c.HurtAtkSlow); r.PShieldK = N(a.PShieldK, b.PShieldK, c.PShieldK);
             r.Immune = N(a.Immune, b.Immune, c.Immune); r.DpsFlat = N(a.DpsFlat, b.DpsFlat, c.DpsFlat); r.DpsHpP = N(a.DpsHpP, b.DpsHpP, c.DpsHpP); r.DpsNpcK = N(a.DpsNpcK, b.DpsNpcK, c.DpsNpcK);

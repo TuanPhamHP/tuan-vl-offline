@@ -170,15 +170,25 @@ OVR = {
          'why': 'hồi nội lực mỗi giây 0,8%, 1,0%, 1,2%, 1,5%, 2,0%, 2,5% theo cấp (state_neili_per_per8f / 50) trong 10 giây; trước đó nội suy thẳng'},
     85: {'buff': {'Dr': 0.28}, 'lo': {'buff': {'Dr': 0.12}},
          'why': 'tăng giới hạn sinh lực 14% → 39% trong 300 giây; lõi chưa có tăng máu tạm thời nên quy về giảm sát thương tương đương máu hiệu dụng (1 − 1/1,14 → 1 − 1/1,39); trước đó 10% ở mọi cấp'},
-    # Vạn Tướng Thần Công (sát khí, script server): 30 giây hấp thụ 500 → 5000 sát thương ngoại công và chừng ấy nội công (đủ 5000 từ cấp
-    # 10), quy về khiên 0,3 → 3 lần lực đánh theo cùng tỉ lệ (lõi chưa có khiên điểm cho cả hai loại); phòng ngự nội ngoại 0% tới cấp 10
-    # rồi 5, 5, 5, 10, 10, 10, 15, 15, 20, 20% (quy về giảm sát thương như cũ); tốc chạy 0% tới cấp 15 rồi 10, 10, 20, 20, 30%; miễn dịch
-    # trạng thái xấu 20% → 100% quy về kháng bốn loại khống chế. Ghi đè 'buff' của bảng chung trong gen_skills.py
-    89: {'buff': dict({'Shield': 3, 'Dr': 0.2, 'Speed': 0.3}, **cc4(1.0)), 'lo': {'buff': dict({'Shield': 0.3, 'Dr': 0, 'Speed': 0}, **cc4(0.2))},
-         'lvtab': dict({'Buff.Shield': [0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4, 2.7, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
-                        'Buff.Dr': [0] * 10 + [0.05, 0.05, 0.05, 0.1, 0.1, 0.1, 0.15, 0.15, 0.2, 0.2],
-                        'Buff.Speed': [0] * 15 + [0.1, 0.1, 0.2, 0.2, 0.3]}, **cc4_lv('Buff', IMMUNE20)),
-         'why': 'hấp thụ sát thương 500 → 5000 (đủ từ cấp 10) quy về khiên 0,3 → 3 lần lực đánh; phòng ngự 0% tới cấp 10 rồi 5% → 20% (quy về giảm sát thương), tốc chạy 0% tới cấp 15 rồi 10% → 30%, miễn dịch trạng thái xấu 20% → 100% thành kháng khống chế; đồng đội vô địch, sát thương lan tỏa mỗi 3 giây chưa làm'},
+    # Vạn Tướng Thần Công (sát khí, script server): 30 giây triệt tiêu 500 → 5000 điểm sát thương ngoại công và chừng ấy nội công (đủ 5000
+    # từ cấp 10; Buff.PShield, MShield); phòng ngự nội ngoại 0% tới cấp 10 rồi 5, 5, 5, 10, 10, 10, 15, 15, 20, 20% (quy về giảm sát thương
+    # như cũ); tốc chạy 0% tới cấp 15 rồi 10, 10, 20, 20, 30%; miễn dịch trạng thái xấu 20% → 100% (Buff.Immune). Chiêu con 522 lan tỏa: cứ
+    # 4 giây (cấp 6–10: 3 giây, cấp 19–20: 5 giây) bản thân và đồng đội gần vô địch 1 → 3 giây, giảm 25% → 75% nội lực tiêu hao; chiêu con
+    # 523: cứ 3 giây đánh kẻ địch quanh thân 3 ô (ước lượng), với NPC 1200 → 5000, đánh người 5% → 25% sinh lực. Ghi đè 'buff' của bảng chung
+    89: {'buff': {'PShield': 5000, 'MShield': 5000, 'Immune': 1.0, 'Dr': 0.2, 'Speed': 0.3, 'InvEvery': 5, 'InvDur': 3, 'InvMana': 0.75,
+                  'Aura': 'jx523', 'AuraEvery': 3, 'AuraR': 3},
+         'lo': {'buff': {'PShield': 500, 'MShield': 500, 'Immune': 0.2, 'Dr': 0, 'Speed': 0, 'InvEvery': 4, 'InvDur': 1, 'InvMana': 0.25,
+                         'Aura': 'jx523', 'AuraEvery': 3, 'AuraR': 3}},
+         'lvtab': {'Buff.PShield': [500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 5000, 5000, 5000, 5000, 5000, 5000, 5000, 5000, 5000, 5000], 'Buff.MShield': [500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 5000, 5000, 5000, 5000, 5000, 5000, 5000, 5000, 5000, 5000], 'Buff.Immune': IMMUNE20,
+                   'Buff.Dr': [0] * 10 + [0.05, 0.05, 0.05, 0.1, 0.1, 0.1, 0.15, 0.15, 0.2, 0.2],
+                   'Buff.Speed': [0] * 15 + [0.1, 0.1, 0.2, 0.2, 0.3],
+                   'Buff.InvEvery': [4] * 5 + [3] * 5 + [4] * 8 + [5, 5], 'Buff.InvDur': [1] * 10 + [2] * 8 + [3, 3],
+                   'Buff.InvMana': [0.25, 0.28, 0.31, 0.35, 0.38, 0.41, 0.45, 0.48, 0.51, 0.55, 0.57, 0.59, 0.61, 0.63, 0.65, 0.67, 0.69, 0.71, 0.73, 0.75]},
+         'why': 'triệt tiêu 500 → 5000 điểm sát thương ngoại công và nội công (đủ từ cấp 10); phòng ngự 0% tới cấp 10 rồi 5% → 20% (quy về giảm sát thương), tốc chạy 0% tới cấp 15 rồi 10% → 30%, miễn dịch trạng thái xấu 20% → 100%; cứ 3 → 5 giây bản thân và đồng đội gần vô địch 1 → 3 giây, giảm nội lực tiêu hao 25% → 75%; cứ 3 giây đánh kẻ địch quanh thân'},
+    # chiêu con 523 của Vạn Tướng Thần Công (dựng ẩn): không có phần lực đánh
+    523: {'coef': 0, 'raw': True, 'lo': {'coef': 0}, 'radius': 3,
+          'lvtab': {'HpPct': [0.05, 0.05, 0.06, 0.06, 0.07, 0.07, 0.08, 0.08, 0.09, 0.1, 0.11, 0.13, 0.14, 0.16, 0.17, 0.19, 0.2, 0.22, 0.23, 0.25]},
+          'why': 'vùng quanh thân của Vạn Tướng Thần Công: với NPC 1200 → 5000, đánh người 5% → 25% sinh lực'},
 
     # ---------------- Route 9: Nga My Tục Gia (cầm) ----------------
     # Tùy ý Khúc: mỗi nhịp nửa giây mang nửa loạt cầm âm (3 mũi, 4 từ cấp 5): hệ số mỗi nhịp bộ sinh đã nhân số mũi; phần Thân pháp (2 mỗi
@@ -201,16 +211,22 @@ OVR = {
     101: dict(song(15, 1, 8, 'cầm khúc 15 giây, mỗi giây một đợt sát thương, có xác suất choáng 2 giây (trước 1 giây), trừ 7 → 8 nội lực mỗi giây, mỗi lúc một khúc, không niệm'),
               debuff_dur=2, lo={'ticks': 15, 'every': 1, 'debuff_dur': 2}),
     # Thiên Âm Trấn Hồn Khúc (script server): mỗi giây một đợt vùng (chiêu 526, 527) 20% → 100% lực đánh, với NPC cộng 1200 → 3000 (đủ từ
-    # cấp 10); luồng cầm khí thẳng (chiêu 525, 114% → 200%, NPC 3000 → 5000) chỉ có từ cấp 11 (skill_missle_num 0 ở cấp 1–10), khoảng 2
-    # giây một luồng. Cấp 1–10: 15 nhịp mỗi giây đúng hệ số vùng; cấp 11–20: 23 nhịp mỗi 0,62 giây mang trung bình 15 đợt vùng và 8 luồng
-    # (cả hệ số lẫn phần cộng với NPC). 8 giây đầu miễn dịch trạng thái xấu 20% → 100% (chiêu con 524), quy về kháng bốn loại khống chế
-    102: {'cast': 0.5, 'impact': None, 'cs': {'Dance': True, 'Sit': True}, 'radius': SONG_R,
-          'stance': cc4(1.0), 'stance_dur': 8, 'lo': {'stance': cc4(0.2), 'stance_dur': 8},
-          'lvtab': dict({'Coef': [0.2, 0.24, 0.28, 0.32, 0.36, 0.41, 0.45, 0.49, 0.53, 0.57,
-                                  0.801, 0.862, 0.919, 0.98, 1.037, 1.105, 1.162, 1.223, 1.28, 1.348],
-                         'FlatNpc': [1200, 1400, 1600, 1800, 2000, 2200, 2400, 2600, 2800, 3000,
-                                     3000, 3069.6, 3139.1, 3208.7, 3278.3, 3347.8, 3417.4, 3487, 3591.3, 3695.7],
-                         'Ticks': [15] * 10 + [23] * 10, 'Every': [1] * 10 + [0.62] * 10}, **cc4_lv('Buff', IMMUNE20)),
+    # cấp 10), đánh người 5% → 10% sinh lực, phong chiêu 6% → 30% trong 1 → 3 giây (Buff.Silence); dòng nhịp thứ hai là luồng cầm khí thẳng
+    # (chiêu con 525 dựng ẩn, 114% → 200%, NPC 3000 → 5000, đánh người 5% → 15%) chỉ từ cấp 11, cứ 2 giây một luồng (SkillDef.Stream). 8 giây
+    # đầu miễn dịch trạng thái xấu 20% → 100% (chiêu con 524, bước đi thì mất)
+    # luồng cầm khí thẳng (chiêu con 525 của Thiên Âm Trấn Hồn Khúc, dựng ẩn): chỉ số của riêng 525, không gộp chuỗi 526, 527 của vùng
+    525: {'ticks': None, 'every': None, 'debuff': None, 'raw': True, 'coef': 2.0, 'lo': {'coef': 0.2},
+          'lvtab': {'Coef': [0.2, 0.29, 0.38, 0.48, 0.57, 0.67, 0.76, 0.86, 0.95, 1.05, 1.14, 1.24, 1.33, 1.43, 1.52, 1.62, 1.71, 1.81, 1.9, 2.0],
+                    'FlatNpc': [0] * 10 + [3000, 3200, 3400, 3600, 3800, 4000, 4200, 4400, 4700, 5000],
+                    'HpPct': [0] * 10 + [0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.11, 0.12, 0.13, 0.15]},
+          'why': 'luồng cầm khí thẳng: 20% → 200% lực đánh, từ cấp 11 với NPC 3000 → 5000, đánh người 5% → 15% sinh lực'},
+    102: {'cast': 0.5, 'impact': None, 'cs': {'Dance': True, 'Sit': True, 'Stream': 'jx525', 'StreamEvery': 2, 'StreamFrom': 11}, 'radius': SONG_R,
+          'ticks': 15, 'every': 1, 'lo': {'ticks': 15, 'every': 1},
+          'lvtab': {'Coef': [0.2, 0.24, 0.28, 0.32, 0.36, 0.41, 0.45, 0.49, 0.53, 0.57, 0.62, 0.66, 0.7, 0.74, 0.78, 0.83, 0.87, 0.91, 0.95, 1.0],
+                    'FlatNpc': [1200, 1400, 1600, 1800, 2000, 2200, 2400, 2600, 2800] + [3000] * 11,
+                    'HpPct': [0.05] * 4 + [0.06] * 4 + [0.07] * 4 + [0.08] * 4 + [0.09] * 3 + [0.1],
+                    'Debuff.Chance': [0.06, 0.07, 0.08, 0.09, 0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.2, 0.22, 0.24, 0.26, 0.28, 0.3],
+                    'Debuff.Dur': [1] * 9 + [2] * 9 + [3, 3]},
           'why': 'Trấn Hồn Khúc 15 giây là cầm khúc ngồi tấu (mỗi lúc một khúc); cấp 1–10 chỉ 15 đợt vùng mỗi giây, luồng cầm khí thẳng chỉ có từ cấp 11 (số server); 8 giây đầu kháng khống chế 20% → 100% (miễn dịch trạng thái xấu của JX2)'},
     # Đoạn Thủy Tâm Pháp: thu nội khí, ngắt ngay cầm khúc đang tấu. Luật tấu khúc JX2 ở lõi (Game.Song.cs): tấu thì bị giữ tới hết khúc,
     # Đoạn Thủy là lệnh duy nhất dừng khúc sớm

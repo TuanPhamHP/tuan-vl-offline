@@ -152,10 +152,17 @@ OVR = {
     # sinh lực tối đa, với NPC cộng 15000 → 35000, đẩy lùi 18 đơn vị (4,8 ô); bỏ vùng 10 nhịp của bảng chung. Trên đường bay cứ nửa giây
     # phóng mao tiễn (chiêu 556: 0 mũi cấp 1–5, 4 → 16 mũi cấp 6–20, mỗi mũi với NPC 1000 → 2000) chưa có cơ chế (đạn phóng đạn con).
     # Phần trăm sinh lực lõi chưa có: hệ số lực đánh tạm 1 như bộ sinh (chiêu chỉ có % sinh lực) nhân theo % sinh lực từng cấp / 35%
+    # Mao tiễn (chiêu con 556 của Bá Vương Tường Phụng Tiễn, dựng ẩn): JX2 không có phần lực đánh
+    556: {'coef': 0, 'raw': True, 'lo': {'coef': 0},
+          'lvtab': {'FlatNpc': [0] * 5 + [1000] * 10 + [1200, 1400, 1600, 1800, 2000], 'HpPct': [0] * 5 + [0.05] * 10 + [0.06, 0.07, 0.08, 0.09, 0.1]}, 'why': 'mao tiễn: với NPC 0 → 2000 điểm, đánh người 0 → 10% sinh lực như JX2'},
     745: {'kind': '__bo__', 'radius': '__bo__', 'ticks': '__bo__', 'every': '__bo__', 'cast': '__bo__', 'impact': '__bo__', 'push': '__bo__',
-          'coef': 2.1429, 'raw': True, 'lo': {'coef': 1.0},
-          'lvtab': {'Coef': [round(p / 35.0, 4) for p in (35, 37, 39, 41, 43, 45, 47, 49, 52, 55, 57, 59, 61, 63, 65, 67, 69, 71, 73, 75)]},
-          'why': 'phượng hoàng bay tới trúng một lần, với NPC cộng 15000 → 35000, đẩy lùi 4,8 ô; hệ số tạm 1 → 2,14 theo 35% → 75% sinh lực (lõi chưa có sát thương % sinh lực); mao tiễn trên đường bay chưa làm'},
+          'coef': 0, 'raw': True, 'lo': {'coef': 0},
+          # mao tiễn (chiêu con 556): đạn bay cứ 9 khung phóng mũi con, 0 mũi cấp 1–5, 4 → 16 mũi cấp 6–20, mỗi mũi với NPC 1000 → 2000 và
+          # 5% → 10% sinh lực khi đánh người; mũi trúng kẻ địch gần đạn trong 3 ô (ước lượng)
+          'cs': {'SubSkill': 'jx556', 'SubEvery': 0.5, 'SubR': 3},
+          'lvtab': {'SubCount': [0] * 5 + [round(4 + i * 12 / 14) for i in range(15)]},
+          'why': 'phượng hoàng bay tới trúng một lần, với NPC cộng 15000 → 35000, đánh người 35% → 75% sinh lực tối đa (HpPct), không có phần lực đánh như JX2, '
+                 'đẩy lùi 4,8 ô; từ cấp 6 trên đường bay cứ nửa giây phóng 4 → 16 mao tiễn (chiêu con 556)'},
 
     # ---------------- Route 23: Côn Lôn Thiên Sư ----------------
     # Ngự Phong Quyết: tốc chạy +40% → +100% (tối đa 100%), duy trì 5 giây; bản sinh 8 giây, trần 60%
@@ -206,9 +213,14 @@ OVR = {
     # thang cũ (nhân cả FlatNpc lên 4 lần): hệ số lực đánh tạm 1 như bộ sinh (chiêu chỉ có % sinh lực; vùng hệ số 0 thì lõi không đánh),
     # FlatNpc đúng số thô mỗi nhịp. Chiêu 1899 kèm theo: miễn dịch trạng thái xấu 20% → 100% trong 5 giây. Linh Kiếm khổng lồ giáng cuối
     # (chiêu 1900: 21% → 40% sinh lực, NPC 5000 → 100000) chưa có cơ chế
+    # Linh Kiếm (chiêu con 1900 của Vạn Kiếm Hóa Vũ Trận, dựng ẩn): JX2 không có phần lực đánh, chỉ 0,4 → 4 × Thân pháp, NPC 5000 → 100000
+    1900: {'coef': 0, 'raw': True, 'lo': {'coef': 0}, 'why': 'Linh Kiếm giáng xuống tâm vùng: chỉ phần Thân pháp, với NPC và % sinh lực như JX2'},
     1897: {'kind': 'blast', 'follow': None, 'every': 0.18, 'stance': {k: 1.0 for k in ('CcStun', 'CcRoot', 'CcKnock', 'CcSlow')}, 'stance_dur': 5,
-           'lo': {'every': 0.18, 'stance': {k: 0.2 for k in ('CcStun', 'CcRoot', 'CcKnock', 'CcSlow')}},
+           'coef': 0, 'raw': True, 'cs': {'EndSkill': 'jx1900'},
+           'lo': {'every': 0.18, 'coef': 0, 'stance': {k: 0.2 for k in ('CcStun', 'CcRoot', 'CcKnock', 'CcSlow')}},
            'lvtab': dict({'AttrK.phanxa': [0.1, 0.14, 0.19, 0.24, 0.28, 0.33, 0.38, 0.43, 0.47, 0.52, 0.57, 0.62, 0.66, 0.71, 0.76, 0.81, 0.85, 0.9, 0.95, 1.0]},
                          **_cc(SATKHI_CC)),
-           'why': 'mưa kiếm rơi xuống vùng mục tiêu trong 5 giây, không đi theo người; với NPC cộng 1200 → 5000 mỗi nhịp, theo Thân pháp 0,1 → 1; tự thân miễn dịch 20% → 100%; Linh Kiếm khổng lồ giáng cuối chưa làm'},
+           'why': 'mưa kiếm rơi xuống vùng mục tiêu trong 5 giây, không đi theo người; với NPC cộng 1200 → 5000 mỗi nhịp, theo Thân pháp 0,1 → 1, đánh người 1% → 2% '
+                  'sinh lực, không có phần lực đánh như JX2; tự thân miễn dịch 20% → 100%; hết mưa thì Linh Kiếm khổng lồ giáng xuống tâm vùng (chiêu con 1900: '
+                  '0,4 → 4 × Thân pháp, với NPC 5000 → 100000, đánh người 21% → 40% sinh lực)'},
 }

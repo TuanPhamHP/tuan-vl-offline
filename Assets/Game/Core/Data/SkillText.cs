@@ -91,6 +91,10 @@ namespace LacKiem.Data
             if (T(b.CcKnock)) r.Add($"kháng đánh lui {Pct(b.CcKnock.Value)}");
             if (T(b.CcSlow)) r.Add($"giảm {Pct(b.CcSlow.Value)} ảnh hưởng của làm chậm");
             if (b.Procs != null) foreach (var pr in b.Procs) { var t = ProcText(pr); if (t != null) r.Add(t); }
+            if (T(b.MShield)) r.Add($"triệt tiêu {Num(b.MShield.Value)} điểm sát thương nội công, trừ thẳng tới khi hết");
+            if (b.Inv == true) r.Add("vô địch");
+            if (T(b.InvEvery)) r.Add($"cứ {Num(b.InvEvery.Value)} giây bản thân và đồng đội gần vô địch {Num(b.InvDur ?? 1)} giây" + (T(b.InvMana) ? $", giảm {Pct(b.InvMana.Value)} nội lực tiêu hao" : ""));
+            if (b.Aura != null) r.Add($"cứ {Num(b.AuraEvery ?? 3)} giây đánh kẻ địch quanh thân {Num(b.AuraR ?? 3)} ô");
             if (b.MoveDel == true) r.Add("bước đi thì mất");
             if (b.AtkDel == true) r.Add("ra đòn thì mất");
             else if (b.CastDel == true) r.Add("tung chiêu khác thì mất");
@@ -131,6 +135,7 @@ namespace LacKiem.Data
             if (b.Sleep == true) r.Add("ngủ (bị đánh thì tỉnh)");
             else if (b.Stun == true) r.Add("choáng");
             if (b.Bleed == true) r.Add("chảy máu");
+            if (b.Silence == true) r.Add("phong chiêu (chỉ đánh thường được)");
             if (b.Root == true) r.Add("định thân");
             if (b.NoQg == true) r.Add("phong tỏa khinh công");
             if (T(b.Slow)) r.Add($"làm chậm bước chạy {Pct(b.Slow.Value)}");

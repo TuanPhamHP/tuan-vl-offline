@@ -225,7 +225,7 @@ def states(s, lv, as_bad=False):
         c = mv(e, 'damage_factor_c', lv) or 0; ee = mv(e, 'damage_factor_e', lv) or 0
         if m in BAD and not (m == 'state_dodge_percent_adjust' and z >= 0 and not as_bad):
             raw_bad.append(m); ch = chance(e)
-            grp = 'cc' if m in CC_STUN or m in ('state_fetter', 'state_random_curse') else 'qg' if m == 'state_block_qinggong' else 'bl' if m == 'state_bleeding' else 'ot'
+            grp = 'cc' if m in CC_STUN or m in ('state_fetter', 'state_random_curse', 'state_block_type') else 'qg' if m == 'state_block_qinggong' else 'bl' if m == 'state_bleeding' else 'ot'
             if ch is not None: px[grp] = max(px.get(grp, 0), ch)
             if m in CC_STUN or m == 'state_fetter' or m == 'state_random_curse':
                 if ch is not None and ch < 1: cc_ch = max(cc_ch or 0, ch)
@@ -241,6 +241,7 @@ def states(s, lv, as_bad=False):
             elif m == 'state_random_curse':
                 if z > 0: bad['Curse'] = round((int(z) & 0xFFFF) / 1000, 4); bad['CurseDur'] = int(z) >> 16
             elif m == 'state_block_qinggong': bad['NoQg'] = True     # phong tỏa khinh công (Game.CanLeap, chủ dự án 23/12/2026)
+            elif m == 'state_block_type': bad['Silence'] = True     # phong chiêu (Buff.Silence: Thiên Âm Trấn Hồn Khúc)
             elif m == 'state_slow': bad['Slow'] = max(bad.get('Slow', 0), min(0.85, abs(z or c * 5) / 100))
             elif m in ('state_slow_attack', 'state_attack_speed_dec', 'state_burst_dec_rate'):
                 if not z: continue   # dòng rỗng ở cấp này: không gán mặc định (rà soát 22/12/2026)
@@ -353,7 +354,7 @@ def states(s, lv, as_bad=False):
     note = None
     ch = None; bad2 = None
     if bad:
-        G3 = {'cc': ('Stun', 'Root', 'Sleep'), 'qg': ('NoQg',), 'bl': ('Bleed',)}
+        G3 = {'cc': ('Stun', 'Root', 'Sleep', 'Silence'), 'qg': ('NoQg',), 'bl': ('Bleed',)}
         P = [(g, [k for k in ks if k in bad]) for g, ks in G3.items()]
         P = [(g, ks) for g, ks in P if ks]
         ot = [k for k in bad if not any(k in ks for ks in G3.values())]

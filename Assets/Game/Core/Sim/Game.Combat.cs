@@ -20,6 +20,8 @@ namespace LacKiem.Sim
             var sd = Skills.At(s0, lv); if (sd.Kind == "passive") return "lock";
             // Đang trong vùng bám người của chiêu giữ tay (SkillDef.Hold, Bích Nguyệt bão kích): không tung chiêu nào khác tới khi vùng hết
             if (Holding) return "busy";
+            // Bị phong chiêu (Buff.Silence): chỉ đánh thường được
+            if (id != BasicId && !sd.BasicSub && Player.Buffs.Count > 0 && Player.Buffs.Exists(b => b.Silence == true)) return "silence";
             // Đang múa (vũ đạo Thúy Yên, chủ dự án: chiêu múa phải múa suốt thời gian chiêu): đi được nhưng không đánh thường, không ra chiêu
             // khác; điệu khác (múa điệu mới thì điệu cũ dừng) và chiêu ngưng điệu (Đoạn Vân Quyết) vẫn tung được
             if (!sd.Dance && Dancing != null) return "busy";
@@ -366,13 +368,16 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Đòn ngoại công trúng người đang mang khiên triệt tiêu (Buff.PShield): trừ vào khiên trước, khiên hết thì tan</summary>
-        double AbsorbP(Actor a, double d)
+        double AbsorbP(Actor a, double d, bool noi)
         {
             foreach (var b in a.Buffs)
             {
-                if (!(b.PShield > 0) || d <= 0) continue;
-                double k = Math.Min(b.PShield.Value, d); b.PShield -= k; d -= k;
-                if (b.PShield <= 0) b.T = 0;
+                double? sh = noi ? b.MShield : b.PShield;
+                if (!(sh > 0) || d <= 0) continue;
+                double k = Math.Min(sh.Value, d); d -= k;
+                if (noi) b.MShield -= k; else b.PShield -= k;
+                // Khiên ngoại công riêng (Vô Tướng Thần Công) hết lượng thì tan; tăng sức có cả hai khiên (Vạn Tướng) còn các hiệu quả khác nên giữ
+                if (!noi && b.PShield <= 0 && b.MShield == null) b.T = 0;
                 Emit(new ResistEvent { X = a.X, Y = a.Y, Id = a.Id, Skill = b.Id, Block = true });
             }
             return d;
@@ -724,8 +729,8 @@ namespace LacKiem.Sim
             // Xác suất giảm nửa sát thương nhận (dòng đồ JX2, Buff HalfDmg); chỉ gieo attrRng khi có xác suất
             double half = dst.St.HalfDmg + Mod(dst, ModK.HalfDmg);
             if (half > 0 && attrRng.Chance(Math.Min(0.75, half))) d *= 0.5;
-            // Triệt tiêu sát thương ngoại công (Vô Tướng Thần Công, Buff.PShield): trừ thẳng vào lượng còn lại
-            if (t != "noi" && dst.Buffs.Count > 0) d = AbsorbP(dst, d);
+            // Triệt tiêu sát thương ngoại công (Vô Tướng Thần Công, Buff.PShield), nội công (Vạn Tướng Thần Công, Buff.MShield): trừ thẳng
+            if (dst.Buffs.Count > 0) d = AbsorbP(dst, d, t == "noi");
             ApplyDamage(dst, d, crit, src.Id, false);
             // Đang tấu cầm khúc mà trúng đòn: Skills.SONG_BREAK xác suất gãy khúc (luật JX2; RNG riêng songRng)
             if (dst == Player && d > 0 && Playing != null && songRng.Chance(Skills.SONG_BREAK)) { Log("Trúng đòn, khúc đàn bị ngắt.", "info"); StopSong(); }
@@ -775,7 +780,7 @@ namespace LacKiem.Sim
             if (bossy && src == Player && (db.Stun == true || db.Root == true)) Emit(new ResistEvent { X = dst.X, Y = dst.Y, Id = dst.Id, Skill = sd.Id });
             var nb = db.Clone();
             nb.Id = id; nb.Name = sd.Name; nb.T = db.Dur; nb.Src = src.Id; nb.Color = sd.Color; nb.Chance = null;
-            nb.Stun = bossy ? false : db.Stun; nb.Root = bossy ? false : db.Root; nb.Sleep = bossy ? false : db.Sleep;
+            nb.Stun = bossy ? false : db.Stun; nb.Root = bossy ? false : db.Root; nb.Sleep = bossy ? false : db.Sleep; nb.Silence = bossy ? false : db.Silence;
             nb.Slow = bossy ? (db.Slow ?? 0) * 0.4 : db.Slow; nb.AtkSlow = bossy && Tr(db.AtkSlow) ? db.AtkSlow.Value * 0.4 : db.AtkSlow;
             bool npc = dst.Kind == "mob" && (Duel == null || dst.Id != Duel.MobId);
             nb.Dps = DotOf(src, sd, db, lv, pvp, npc); nb.Tick = 0.5;
@@ -841,8 +846,9 @@ namespace LacKiem.Sim
         void ApplyDamage(Actor a, double v, bool crit, double src, bool dot)
         {
             if (a.Hp <= 0) return; var p = Player;
-            // Linh Điêu không bị đánh (chủ dự án 24/12/2026 theo bản 2009)
+            // Linh Điêu không bị đánh (chủ dự án 24/12/2026 theo bản 2009); đang vô địch (Buff.Inv) thì không nhận sát thương
             if (a.Kind == "pet" && a.Name == Skills.PET_NAME) return;
+            if (a.Buffs.Count > 0 && a.Buffs.Exists(b => b.Inv == true)) return;
             // Lôi đài đang đếm ngược: chưa ai đánh được ai
             if (Duel != null && Duel.Wait > 0 && (a == p || a.Id == Duel.MobId)) return;
             // Chiến trường: lúc chuẩn bị chưa ai đánh được ai, đứng trong vùng hòa bình (hậu doanh) thì không bị đánh
@@ -1167,7 +1173,7 @@ namespace LacKiem.Sim
                 double ox = m.X - t.X, oy = m.Y - t.Y, l = JsMath.Hypot(ox, oy), min = 0.55 + (m.R - 0.32);
                 if (l < min) { double a = l > 0.01 ? JsMath.Atan2(oy, ox) : m.Id, nx = t.X + JsMath.Cos(a) * min, ny = t.Y + JsMath.Sin(a) * min; if (!Blocked(nx, ny)) { m.X += (nx - m.X) * 0.3; m.Y += (ny - m.Y) * 0.3; } }
             }
-            if (d.Boss == true && !string.IsNullOrEmpty(d.Special)) { m.SpecialCd -= dt; if (m.SpecialCd <= 0) { m.SpecialCd = Rng.Range(6, 8.5); BossSpecial(m, t); return; } }
+            if (d.Boss == true && !string.IsNullOrEmpty(d.Special) && !(m.Buffs.Count > 0 && m.Buffs.Exists(b => b.Silence == true))) { m.SpecialCd -= dt; if (m.SpecialCd <= 0) { m.SpecialCd = Rng.Range(6, 8.5); BossSpecial(m, t); return; } }
             double rg = d.Range + t.R * 0.5 + (m.R - 0.32);
             if (Dist(m.X, m.Y, t.X, t.Y) <= rg && ClearLine(m.X, m.Y, t.X, t.Y, 0.05))
             {
@@ -1318,6 +1324,15 @@ namespace LacKiem.Sim
             }
             m.Path = new List<Pt>();
         }
+        /// <summary>Một lượt mũi con của đạn q: SubCount kẻ địch gần đạn nhất trong SubR ô, mỗi kẻ một mũi theo số liệu của chiêu con ở cấp chiêu gốc</summary>
+        void SubShots(Projectile q)
+        {
+            var p = Player; var s0 = Skills.SKILL[q.Skill.SubSkill]; if (s0 == null || p.Hp <= 0) return;
+            var ss = Skills.At(s0, SkillLv(q.Skill.Id)); double r = q.Skill.SubR ?? 3; int n = (int)q.Skill.SubCount.Value;
+            var l = Mobs.FindAll(m => m.Hp > 0 && !IsProp(m) && JsMath.Hypot(m.X - q.X, m.Y - q.Y) < r + m.R);
+            l.Sort((a, b) => JsMath.Hypot(a.X - q.X, a.Y - q.Y).CompareTo(JsMath.Hypot(b.X - q.X, b.Y - q.Y)));
+            for (int i = 0; i < n && l.Count > 0; i++) { var m = l[i % l.Count]; if (m.Hp > 0) { Emit(new FxEvent { Fx = q.Fx, X = m.X, Y = m.Y, Dir = 0, R = 0.4, Color = q.Color, Skill = q.Skill.Id }); Hit(p, m, ss.Coef, ss); } }
+        }
         void TickProj(double dt)
         {
             if (Projs.Count == 0) return; var p = Player;
@@ -1326,6 +1341,8 @@ namespace LacKiem.Sim
             {
                 var q = projs[pi];
                 if (q.Delay > 0) { q.Delay -= dt; continue; }
+                // Đạn phóng mũi con trên đường bay (SkillDef.SubSkill: mao tiễn của Bá Vương Tường Phụng Tiễn)
+                if (q.Friendly && q.Skill?.SubSkill != null && q.Skill.SubCount > 0) { q.SubT -= dt; if (q.SubT <= 0) { q.SubT += q.Skill.SubEvery ?? 0.5; SubShots(q); } }
                 const int sub = 2;
                 for (int s = 0; s < sub && q.Left > 0; s++)
                 {
@@ -1381,9 +1398,25 @@ namespace LacKiem.Sim
                     if (Bf != null) { var al = Allies; for (int i = 0; i < al.Count; i++) ZoneTry(z, o, al[i]); }
                 }
             }
-            // Vùng bám người có đòn kết (Bích Nguyệt Phi Tinh Thương): hết hạn thì ném thương
-            for (int zi = 0; zi < zones.Count; zi++) { var z = zones[zi]; if (z.T > z.Dur && z.Friendly && z.Owner == p.Id && Tr(z.Skill?.Throw)) ThrowEnd(z); }
+            // Vùng bám người có đòn kết (Bích Nguyệt Phi Tinh Thương): hết hạn thì ném thương; vùng có đòn kết tại chỗ (Vạn Kiếm Hóa Vũ Trận)
+            for (int zi = 0; zi < zones.Count; zi++)
+            {
+                var z = zones[zi]; if (!(z.T > z.Dur && z.Friendly && z.Owner == p.Id)) continue;
+                if (Tr(z.Skill?.Throw)) ThrowEnd(z);
+                if (z.Skill?.EndSkill != null && !z.Trap) EndBlast(z);
+            }
             Zones = Zones.FindAll(z => z.T <= z.Dur);
+        }
+        /// <summary>
+        /// Đòn kết tại tâm vùng khi vùng hết hạn (SkillDef.EndSkill: Linh Kiếm của Vạn Kiếm Hóa Vũ Trận): chiêu con ở cấp của chiêu gốc đánh mọi
+        /// kẻ địch trong bán kính của nó (không có thì bán kính vùng); người chơi đã chết thì thôi
+        /// </summary>
+        void EndBlast(Zone z)
+        {
+            var p = Player; if (p.Hp <= 0) return; var es0 = Skills.SKILL[z.Skill.EndSkill]; if (es0 == null) return;
+            var es = Skills.At(es0, SkillLv(z.Skill.Id)); double r = es.Radius > 0 ? es.Radius : z.R;
+            Emit(new FxEvent { Fx = es.Fx ?? z.Skill.Fx, X = z.X, Y = z.Y, Dir = p.Dir, R = r, Color = z.Skill.Color, Skill = z.Skill.Id });
+            foreach (var m in Mobs.FindAll(m => m.Hp > 0 && JsMath.Hypot(m.X - z.X, m.Y - z.Y) < r + m.R)) Hit(p, m, es.Coef, es);
         }
         /// <summary>Đòn kết của vùng (SkillDef.Throw): ném thương vào kẻ địch gần nhất trong tầm chiêu; không có ai thì thôi. Người chơi đã chết thì không ném</summary>
         void ThrowEnd(Zone z)

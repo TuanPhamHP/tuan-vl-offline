@@ -259,6 +259,19 @@ namespace LacKiem.Core
         /// chảy máu) trong CurseDur giây; gieo bằng RNG riêng. CurseT là đồng hồ đếm giây của lõi
         /// </summary>
         public double? Curse, CurseDur, CurseT;
+        /// <summary>Triệt tiêu sát thương nội công (Vạn Tướng Thần Công 500 → 5000 điểm), như PShield cho ngoại công</summary>
+        public double? MShield;
+        /// <summary>Phong chiêu (JX2 state_block_type: Thiên Âm Trấn Hồn Khúc): người mang không tung được chiêu, chỉ đánh thường; boss không dùng chiêu đặc biệt</summary>
+        public bool? Silence;
+        /// <summary>Vô địch: không nhận sát thương (Vạn Tướng Thần Công cứ InvEvery giây cho bản thân và đồng đội gần vô địch InvDur giây)</summary>
+        public bool? Inv;
+        /// <summary>
+        /// Tăng sức phát nhịp (Vạn Tướng Thần Công, chiêu con 522): cứ InvEvery giây bản thân và đồng đội trong Skills.PULSE_R ô vô địch InvDur giây,
+        /// giảm InvMana phần nội lực tiêu hao trong lúc đó; Aura là id chiêu con dựng ẩn đánh quanh thân cứ AuraEvery giây (chiêu con 523) trong
+        /// AuraR ô. PulseT, AuraT là đồng hồ của lõi
+        /// </summary>
+        public double? InvEvery, InvDur, InvMana, PulseT;
+        public string Aura; public double? AuraEvery, AuraR, AuraT;
         public Buff Clone() => (Buff)MemberwiseClone();
         /// <summary>Đặt một trường số theo tên (bảng SkillDef.LvTab "Buff.&lt;tên&gt;"); false là tên chưa hỗ trợ</summary>
         public bool SetNum(string f, double v)
@@ -283,7 +296,9 @@ namespace LacKiem.Core
                 case "Immune": Immune = v; break;
                 case "DpsFlat": DpsFlat = v; break; case "DpsHpP": DpsHpP = v; break; case "DpsNpcK": DpsNpcK = v; break;
                 case "CastHurt": CastHurt = v; break; case "HurtAtkSlow": HurtAtkSlow = v; break; case "PShieldK": PShieldK = v; break;
-                case "Curse": Curse = v; break; case "CurseDur": CurseDur = v; break;
+                case "Curse": Curse = v; break; case "CurseDur": CurseDur = v; break; case "MShield": MShield = v; break;
+                case "InvEvery": InvEvery = v; break; case "InvDur": InvDur = v; break; case "InvMana": InvMana = v; break;
+                case "AuraEvery": AuraEvery = v; break; case "AuraR": AuraR = v; break;
                 default:
                     // "Procs.<i>.<Chance|V|Dur>": chép mảng và dòng đó trước khi đặt (bản sao Buff dùng chung mảng với chiêu gốc)
                     if (f.StartsWith("Procs.", System.StringComparison.Ordinal) && Procs != null)
@@ -407,6 +422,21 @@ namespace LacKiem.Core
         public double? HpPct;
         /// <summary>Số mục tiêu tối đa mỗi nhịp (JX2 missle_damage_num): chiêu quanh thân, vùng chọn, vùng theo nhịp đánh N kẻ gần nhất</summary>
         public double? MaxHit;
+        /// <summary>
+        /// Đòn kết khi vùng ở điểm nhắm của chiêu hết hạn (Vạn Kiếm Hóa Vũ Trận: Linh Kiếm khổng lồ giáng xuống, chiêu con JX2 1900): id chiêu
+        /// con dựng ẩn, đánh quanh tâm vùng bằng số liệu của nó ở cấp của chiêu này
+        /// </summary>
+        public string EndSkill;
+        /// <summary>
+        /// Dòng nhịp thứ hai của cầm khúc (Thiên Âm Trấn Hồn Khúc: luồng cầm khí thẳng phía trước, chiêu con JX2 525): cứ StreamEvery giây phóng
+        /// một luồng xuyên thấu theo số liệu chiêu con, chỉ từ cấp StreamFrom
+        /// </summary>
+        public string Stream; public double? StreamEvery, StreamFrom;
+        /// <summary>
+        /// Đạn đang bay cứ SubEvery giây phóng SubCount mũi con (Bá Vương Tường Phụng Tiễn: mao tiễn, chiêu con JX2 556; 0 mũi cấp 1–5, 4 → 16
+        /// mũi cấp 6–20), mỗi mũi trúng một kẻ địch gần nhất trong SubR ô quanh đạn, số liệu của chiêu con SubSkill ở cấp của chiêu này
+        /// </summary>
+        public string SubSkill; public double? SubEvery, SubCount, SubR;
         /// <summary>Hiệu ứng xấu chỉ gắn ở nhịp cuối của đòn nhiều nhịp (JX2 thức 2 mới có: Đạt Ma Võ Kinh 30% choáng 2 giây)</summary>
         public bool DebuffLast;
         /// <summary>Thời gian ra chiêu không chịu tốc đánh (JX2 BurstSpeed âm: trảo Long Trảo Thủ)</summary>
@@ -837,6 +867,8 @@ namespace LacKiem.Core
         public double Delay;
         /// <summary>Dải lửa quét cuối của chiêu bắn nối nhau (SkillDef.Finish), để phần hình vẽ khác luồng thường</summary>
         public bool Wave;
+        /// <summary>Đồng hồ phóng mũi con của đạn (SkillDef.SubSkill), giây còn lại tới lần phóng sau</summary>
+        public double SubT;
         /// <summary>Số ô đẩy lùi kẻ địch bị viên đạn này trúng (SkillDef.Push); 0 là không đẩy</summary>
         public double Push;
         public double? Wall;

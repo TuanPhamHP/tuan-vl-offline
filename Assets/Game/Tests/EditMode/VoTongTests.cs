@@ -31,7 +31,9 @@ namespace LacKiem.Tests
             foreach (var id in new[] { "vt_lahanquyen", "vt_thatbao", "dg_tichduong", "dg_thaicuc", "nm1", "dm4", "nd6" }) Assert.IsNull(Skills.SKILL[id], id);
             // Chiêu con và biến thể Mật Tịch bậc trên không vào bảng chiêu (Bá Vương Tường Phụng Tiễn Vũ Mao, Vô Song...); chiêu mật tịch
             // sơ cấp có trong bảng (đợt MT3) nhưng là chiêu mật tịch, không nằm trong bộ chiêu sư phụ dạy
-            foreach (var id in new[] { "jx556", "jx978", "jx1428" }) Assert.IsNull(Skills.SKILL[id], id);
+            foreach (var id in new[] { "jx978", "jx1428" }) Assert.IsNull(Skills.SKILL[id], id);
+            // Mao tiễn (jx556) là chiêu con dựng ẩn của Bá Vương Tường Phụng Tiễn (SkillDef.SubSkill): nhánh ẩn, không học được (vòng 4)
+            Assert.IsTrue(Skills.SKILL["jx556"].Branch.EndsWith("_dt", System.StringComparison.Ordinal)); Assert.IsFalse(g.MySkills.Exists(x => x.Id == "jx556"));
             foreach (var id in new[] { "jx402", "jx426", "jx1884", "jx1898" }) { Assert.IsTrue(Skills.SKILL[id].Book, id); Assert.IsFalse(g.MySkills.Exists(x => x.Id == id), id); }
             // Bái sư thật: chỉ học đòn thường, vũ khí tặng là Bao Tay
             var c2 = Chars.SimChar("Mới", BotConfig.DefaultBot()); var g2 = new Game(c2, 3);

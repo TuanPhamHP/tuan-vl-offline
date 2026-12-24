@@ -343,6 +343,8 @@ namespace LacKiem.Sim
                 }
             }
             if (ended) a.Buffs = a.Buffs.FindAll(x => x.T > 0);
+            // Tăng sức phát nhịp của người chơi (Vạn Tướng Thần Công): vô địch cho mình và đồng đội gần, vùng sát thương quanh thân
+            if (a == Player) BuffPulses(a, dt);
             // Lời nguyền (Buff.Curse: Tâm Cổ): mỗi giây gieo, trúng thì rơi vào một trạng thái ngẫu nhiên trong CurseDur giây; boss chỉ chảy máu
             List<Buff> cursed = null;
             foreach (var b in a.Buffs)
@@ -372,6 +374,35 @@ namespace LacKiem.Sim
             if (Tr(b.DpsHpP)) v += b.DpsHpP.Value * a.St.HpMax * 0.5 * (a.Def?.Boss == true ? Skills.BOSS_HPP : 1);
             if (b.NoKill == true) v = Math.Min(v, a.Hp - 1);
             return v;
+        }
+        /// <summary>
+        /// Nhịp của tăng sức (Vạn Tướng Thần Công): cứ InvEvery giây gắn vô địch InvDur giây (kèm giảm InvMana tiêu hao nội lực) lên người chơi và
+        /// đồng đội trong Skills.PULSE_R ô; cứ AuraEvery giây chiêu con Aura đánh mọi kẻ địch trong AuraR ô quanh người
+        /// </summary>
+        void BuffPulses(Actor p, double dt)
+        {
+            List<(Buff, bool)> due = null;
+            foreach (var b in p.Buffs)
+            {
+                if (!(b.T > 0)) continue;
+                if (b.InvEvery > 0) { b.PulseT = (b.PulseT ?? 0) - dt; if (b.PulseT <= 0) { b.PulseT += b.InvEvery.Value; (due ??= new List<(Buff, bool)>()).Add((b, true)); } }
+                if (b.Aura != null && b.AuraEvery > 0) { b.AuraT = (b.AuraT ?? b.AuraEvery.Value) - dt; if (b.AuraT <= 0) { b.AuraT += b.AuraEvery.Value; (due ??= new List<(Buff, bool)>()).Add((b, false)); } }
+            }
+            if (due == null) return;
+            foreach (var (b, inv) in due)
+            {
+                if (inv)
+                {
+                    double d = b.InvDur ?? 1;
+                    Buff Mk() => new Buff { Id = b.Id + ":vodich", Name = "Vô địch", T = d, Dur = d, Good = true, Inv = true, ManaCost = b.InvMana, Color = b.Color };
+                    AddBuff(p, Mk()); foreach (var al in Allies) if (al.Hp > 0 && Dist(al.X, al.Y, p.X, p.Y) <= Skills.PULSE_R) AddBuff(al, Mk());
+                    continue;
+                }
+                var s0 = Skills.SKILL[b.Aura]; if (s0 == null) continue; string own = b.Id; var ss = Skills.At(s0, SkillLv(own)); double r = b.AuraR ?? 3;
+                Emit(new FxEvent { Fx = ss.Fx, X = p.X, Y = p.Y, Dir = p.Dir, R = r, Color = b.Color, Skill = own });
+                foreach (var m in Mobs.FindAll(m => m.Hp > 0 && Dist(m.X, m.Y, p.X, p.Y) < r + m.R)) Hit(p, m, ss.Coef, ss);
+                if (Dead) return;
+            }
         }
         enum ModK { AtkP, DefP, Haste, Crit, Dodge, Speed, Dr, HpRegenP, MpRegenP, Acc, MdefP, AccP, Thorns, Pen, HalfDmg, ManaCost, Pdef, Mdef, Dmg, CcStun, CcRoot, CcKnock, CcSlow }
         double Mod(Actor a, ModK k)
@@ -492,7 +523,7 @@ namespace LacKiem.Sim
                     var o = Order;
                     var r = Cast(o.Skill, t);
                     if (r == "ok") { sideTo = null; var nx = o.Main ?? BasicId; if (o.Repeat && nx != null) o.Skill = nx; else Order = null; return; }
-                    if ((r == "cd" || r == "mp" || r == "hp" || r == "chain" || r == "horse" || r == "weapon" || (r == "qi" && o.Skill != BasicId)) && BasicId != null) o.Skill = BasicId;
+                    if ((r == "cd" || r == "mp" || r == "hp" || r == "silence" || r == "chain" || r == "horse" || r == "weapon" || (r == "qi" && o.Skill != BasicId)) && BasicId != null) o.Skill = BasicId;
                     // Võ Tông hết ô giữa lệnh đánh: tự vận tụ khí tới đầy rồi đánh tiếp (bấm lại mục tiêu là thôi vận, đánh bằng ô đang có)
                     else if (r == "qi" && !Gathering) { var gs = GatherSkill; if (gs != null && Cast(gs.Id) == "ok") { Gathering = true; return; } }
                     // Đang múa thì không đánh được (Game.CanCast) nhưng đi được: lệnh đánh thành đi tới mục tiêu cho vùng múa trúng nó

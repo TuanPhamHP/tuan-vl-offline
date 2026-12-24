@@ -5,6 +5,8 @@
 // khinh công, tọa thiền chờ tới khi khúc xong mới làm; chỉ Đoạn Thủy Tâm Pháp (Skills.SONG_CUT) dừng khúc ngay; choáng, hết nội lực thì
 // khúc dừng; trúng đòn có Skills.SONG_BREAK xác suất gãy khúc (songRng). Trước đó bước đi là dừng khúc, Đoạn Thủy gần như thừa.
 // Vùng của khúc (Zone bám người, tạo trong Resolve như vũ đạo) chỉ giữ số liệu và cho hình đọc; nhịp do SongTick đánh, TickZones bỏ qua.
+using System;
+using System.Collections.Generic;
 using LacKiem.Core;
 using LacKiem.Data;
 
@@ -82,9 +84,24 @@ namespace LacKiem.Sim
                 var z = songZone; z.X = p.X; z.Y = p.Y;
                 ZoneHitAll(z, p);
                 if (Dead) return true;
+                // Dòng nhịp thứ hai (SkillDef.Stream: luồng cầm khí thẳng của Thiên Âm Trấn Hồn Khúc từ cấp 11), cứ StreamEvery giây một luồng
+                if (songSd.Stream != null && SkillLv(songSd.Id) >= (songSd.StreamFrom ?? 1))
+                {
+                    double se = songSd.StreamEvery ?? 2;
+                    if (Math.Floor(songBeat * ev / se + 1e-9) > Math.Floor((songBeat - 1) * ev / se + 1e-9)) SongStream(p);
+                }
             }
             if (p.StateT < p.CastDur - 1e-9) return true;
             StopSong(); return false;
+        }
+        /// <summary>Một luồng cầm khí thẳng (SkillDef.Stream): xuyên thấu, hướng về kẻ địch gần nhất trong tầm (không có thì hướng mặt), số liệu chiêu con</summary>
+        void SongStream(Actor p)
+        {
+            var s0 = Skills.SKILL[songSd.Stream]; if (s0 == null) return; var ss = Skills.At(s0, SkillLv(songSd.Id)); double rg = ss.Range > 0 ? ss.Range : 7;
+            Actor t = null; double bd = rg; foreach (var m in Mobs) { if (m.Hp <= 0 || IsProp(m)) continue; double d = Dist(p.X, p.Y, m.X, m.Y); if (d < bd) { bd = d; t = m; } }
+            double a = t != null ? JsMath.Atan2(t.Y - p.Y, t.X - p.X) : p.Dir;
+            Emit(new CastEvent { Skill = songSd.Id, X = p.X, Y = p.Y });
+            Projs.Add(new Projectile { Id = nid++, X = p.X, Y = p.Y, Vx = JsMath.Cos(a) * 13, Vy = JsMath.Sin(a) * 13, Left = rg, Owner = p.Id, Skill = ss, Coef = ss.Coef, Pierce = true, Hit = new List<double>(), Fx = songSd.Fx, Color = songSd.Color, Friendly = true, R = 0.6 * Skills.PROJ_HIT_K });
         }
     }
 }
