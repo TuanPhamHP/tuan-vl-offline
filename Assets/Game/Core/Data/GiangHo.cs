@@ -82,12 +82,20 @@ namespace LacKiem.Data
         public const double RARE_K = 1.8;
         /// <summary>Thu mua tinh thiết: giá mỗi khối (đồng), số khối mỗi đơn</summary>
         public const double IRON_BUY = 15, IRON_BUY_N = 2000;
-        /// <summary>Món hàng bot bày bán hay thu mua (id như Ngự Các) và giá mỗi món ở sạp (bạc); thu mua trả BUY_K giá bán</summary>
-        public static readonly (string id, double bac)[] STALL_GOODS_LIST =
+        /// <summary>
+        /// Giá món Ngự Các ở mọi sạp (bot online và chợ ủy thác): giá linh thạch ở Ngự Các × LT_BAC bạc. Chủ dự án 24/12/2026 chọn kéo sạp bot
+        /// online về cùng công thức với chợ ủy thác (trước đó giá đặt tay, món đắt rẻ bất thường: Nữ Oa Tinh Thạch 50 bạc, nay khoảng 6 vàng)
+        /// </summary>
+        public const double LT_BAC = 3;
+        /// <summary>Món hàng bot online bày bán hay thu mua (id như Ngự Các) và giá mỗi món ở sạp (bạc, theo LT_BAC); thu mua trả BUY_K giá bán</summary>
+        public static readonly (string id, double bac)[] STALL_GOODS_LIST = GoodsPrices(
+            Economy.PILL, Economy.PILL_DAI, "hat_bo_de_binh_dan", "hat_ho_lo", "tu_chan_yeu_quyet", "tieu_nhan_sam", "nu_oa_tinh_thach", "vo_ngan_thuy", TangKiem.TICKET);
+        static (string id, double bac)[] GoodsPrices(params string[] ids)
         {
-            (Economy.PILL, 20), (Economy.PILL_DAI, 60), ("hat_bo_de_binh_dan", 8), ("hat_ho_lo", 15), ("tu_chan_yeu_quyet", 40),
-            ("tieu_nhan_sam", 12), ("nu_oa_tinh_thach", 50), ("vo_ngan_thuy", 30), (TangKiem.TICKET, 25),
-        };
+            var r = new (string, double)[ids.Length];
+            for (int i = 0; i < ids.Length; i++) r[i] = (ids[i], Shops.LsTOf(ids[i]) * LT_BAC);
+            return r;
+        }
         public const double BUY_K = 0.7;
         /// <summary>
         /// Sạp người chơi (vòng 5): tối đa MY_MAX_WARES món; bot chỉ mua khi giá không quá MY_MAX lần giá thị trường (chủ dự án duyệt 1,5),
@@ -176,7 +184,7 @@ namespace LacKiem.Data
         /// </summary>
         public const int OFF_ITEMS = 5, OFF_RARE_DAY = 2, OFF_GOODS_MIN = 3, OFF_GOODS_MAX = 6, OFF_SHOP_ITEMS = 2, OFF_SHOP_GOODS_MIN = 6, OFF_SHOP_GOODS_MAX = 10;
         public const double OFF_LVL_MIN = 2, OFF_LVL_MAX = 10, OFF_HIEM_P = 0.9, OFF_PRICE_K = 1.15, OFF_SELL_P = 0.3, OFF_SELL_RARE = 0.6;
-        public const double OFF_SHOP_P = 0.25, OFF_LT_BAC = 3, OFF_PRICY = 400;
+        public const double OFF_SHOP_P = 0.25, OFF_LT_BAC = LT_BAC, OFF_PRICY = 400;
         /// <summary>
         /// Quỹ giang hồ: tiền sạp ủy thác bán được (người chơi mua thì vào ngay; người khác mua thì cộng lúc sang ngày theo kỳ vọng của cả
         /// các thành) dùng nâng đồ cho FUND_TOP bot chăm cày, hiếu chiến nhất: mỗi lần mua lên cấp rẻ nhất trong số đó, cường hóa lên n + 1

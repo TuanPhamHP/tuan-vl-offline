@@ -94,6 +94,15 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void SapBotOnlineCungGiaNguCac()
+        {
+            // Chủ dự án 24/12/2026: sạp bot online tính giá món Ngự Các như chợ ủy thác (giá linh thạch × LT_BAC bạc)
+            foreach (var (id, bac) in GiangHo.STALL_GOODS_LIST) { Assert.Greater(Shops.LsTOf(id), 0, id); Assert.AreEqual(Shops.LsTOf(id) * GiangHo.LT_BAC, bac, 1e-9, id); }
+            var nuOa = Array.Find(GiangHo.STALL_GOODS_LIST, x => x.id == "nu_oa_tinh_thach");
+            Assert.GreaterOrEqual(nuOa.bac * Economy.DONG_PER_BAC, Economy.Vang(5), "Nữ Oa Tinh Thạch không còn rẻ bất thường");
+        }
+
+        [Test]
         public void MuaNguaVaMonNguCacOSapUyThac()
         {
             var g = NewGame(); g.Enter("jx100"); Run(g, 0.2); g.C.Money = Economy.Vang(5000);
