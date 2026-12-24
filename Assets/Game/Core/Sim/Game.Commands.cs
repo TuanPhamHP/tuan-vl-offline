@@ -163,7 +163,7 @@ namespace LacKiem.Sim
         {
             var c = C; if (Dead || !Near("rebirth") || !CanRebirth()) return false;
             var k = Economy.RebirthCost(c.Rebirth); c.Money -= k.Money; c.LsT -= k.LsT; c.Mats["loiLuanHoi"] = c.Mats["loiLuanHoi"] - k.Core;
-            c.Rebirth++; c.Lvl = Economy.REBIRTH_START; c.Xp = 0; c.Attr = Chars.EmptyAttr(); c.AttrPts = Chars.TotalPotential(Economy.REBIRTH_START, c.Rebirth);
+            c.Rebirth++; c.Lvl = Economy.REBIRTH_START; c.Xp = 0; c.Attr = Chars.EmptyAttr(); c.AttrPts = Chars.TotalPotential(Economy.REBIRTH_START, c.Rebirth) + TlAttrBonus();
             GrantMounts(false); Refresh(); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax;
             Emit(new RebirthEvent { N = c.Rebirth }); Log("Trùng sinh lần " + Js.Num(c.Rebirth) + ". Về cấp " + Js.Num(Economy.REBIRTH_START) + ", mỗi cấp nhận " + Js.Num(Attrs.PotPerLevel(c.Rebirth)) + " điểm tiềm năng.", "good");
             Rev++; return true;
@@ -183,7 +183,7 @@ namespace LacKiem.Sim
             var bs = Skills.BranchesOf(id); if (bs.Count > 0) { branch = branch ?? bs[0].Id; if (Skills.Branch(id, branch) == null) return false; } else branch = "";
             double spent = 0; foreach (var kv in c.Skills) spent += Skills.SKILL[kv.Key]?.Sect == "tanthu" ? kv.Value : 0;
             c.Sect = id; c.Branch = branch; c.Skills = new JsMap<double> { [Skills.Basic(id, branch).Id] = 1 }; c.SkillPts += Math.Max(0, spent - 1); c.Hotbar = Chars.NewHotbar(); LearnGather(); ResetQi();
-            c.Attr = Chars.EmptyAttr(); c.AttrPts = Chars.TotalPotential(c.Lvl, c.Rebirth);
+            c.Attr = Chars.EmptyAttr(); c.AttrPts = Chars.TotalPotential(c.Lvl, c.Rebirth) + TlAttrBonus();
             if (!Chars.BagFull(c)) { var it = NewItem(Rng, c.NextId++, id, c.Lvl, 1, "weapon", wpnRng, BranchWeapon); c.Bag.Add(it); Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q }); }
             foreach (var qid in c.Quests.Keys()) if (Qstep(qid)?.Kind == "sect") Advance(qid);
             // Phái có ngựa thưởng (Dương Gia): nhận ngựa và lên ngựa luôn, vì chiêu của phái chỉ đánh được khi cưỡi
@@ -513,7 +513,7 @@ namespace LacKiem.Sim
             if (c.Sect != sect || (bs.Count > 0 && c.Branch != (branch ?? bs[0].Id))) { if (!JoinSect(sect, branch, true)) return false; }
             TestBoost();
             // Tiềm năng: tẩy rồi dồn hết vào tiềm năng chính của phái
-            c.Attr = Chars.EmptyAttr(); c.AttrPts = Chars.TotalPotential(c.Lvl, c.Rebirth); AddAttr(Skills.MainOf(c.Sect, c.Branch), c.AttrPts);
+            c.Attr = Chars.EmptyAttr(); c.AttrPts = Chars.TotalPotential(c.Lvl, c.Rebirth) + TlAttrBonus(); AddAttr(Skills.MainOf(c.Sect, c.Branch), c.AttrPts);
             // Đồ: mỗi ô một món cùng cấp, phẩm TEST_GEAR_Q; vũ khí đúng loại của phái, nhánh (kiếm cho Võ Đang Đạo Gia…). RNG riêng để
             // không lệch chuỗi ngẫu nhiên chiến đấu. Món đang mặc về túi nếu còn chỗ, không thì bị thay
             var grng = new Rng(0x7e57 + c.NextId); var wts = Chars.WeaponTypesOf(c);

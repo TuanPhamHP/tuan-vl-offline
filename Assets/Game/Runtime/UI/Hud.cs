@@ -618,7 +618,7 @@ namespace LacKiem.Runtime
                 if (TheLuc.IsRecruiter(npcId))
                 {
                     if (g.TL == null) Say(g.TlWhy());
-                    else body.Add(Btn($"Chiêu mộ đệ tử ({Fmt.Num(g.TL.Candidates.Count)} ứng viên)", () => { CloseNpc(); SonMon?.Show("detu", true); }, "#2d3a22"));
+                    else body.Add(Btn($"Chiêu mộ linh dân ({Fmt.Num(g.TL.Candidates.Count)} ứng viên)", () => { CloseNpc(); SonMon?.Show("detu", true); }, "#2d3a22"));
                 }
                 // Việc của mọi dòng (chính tuyến, cốt truyện, thế giới) mà NPC này giao: trả trước, rồi việc đang dở, rồi việc mới
                 var given = g.Given(npcId);

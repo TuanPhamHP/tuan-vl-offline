@@ -42,7 +42,7 @@ namespace LacKiem.Runtime
         /// </summary>
         static readonly (string id, string name, string kind, bool side)[] MENU =
         {
-            ("theluc", "Thế Lực", "theluc", false), ("welfare", "Phúc Lợi", "gift", false), ("arena", ArenaText.MENU, "arena", false), ("shop-linh", "Ngự Các", "shop", false),
+            ("theluc", "Tiểu Thế Giới", "theluc", false), ("welfare", "Phúc Lợi", "gift", false), ("arena", ArenaText.MENU, "arena", false), ("shop-linh", "Ngự Các", "shop", false),
             ("market", "Chợ", "market", false), ("bag", "Túi Đồ", "bag", false), ("map", "Bản Đồ", "map", false),
             ("quests", "Nhiệm Vụ", "quests", true), ("char", "Nhân Vật", "char", true), ("skills", "Võ Công", "skills", true), ("settings", "Cài Đặt", "settings", true),
         };

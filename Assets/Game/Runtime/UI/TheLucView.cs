@@ -10,11 +10,11 @@ using TL = LacKiem.Data.TheLuc;
 namespace LacKiem.Runtime.UI
 {
     /// <summary>
-    /// Khu sơn môn Thế Lực (docs/thiet-ke/the-luc.md; chủ dự án 24/12/2026 gửi ảnh mẫu game quản lý tông môn: nhìn isometric, nhà cửa, lò đan,
-    /// ruộng ô, đệ tử đi lại, thú nuôi; kho và đệ tử cũng thành cảnh). Lớp phủ toàn màn hình nằm dưới các bảng, năm cảnh: sơn môn (ruộng chạm
-    /// được, Linh thú viên có linh thú đi lại trong rào và máng ăn, bảng ủy thác, đệ tử đi theo việc đang làm, chó nuôi đi lang thang, khói
-    /// đan phòng khi đang luyện), đan phòng (lò), kho (đồ bày trên kệ, hạt ở quầy), đệ tử viện (đệ tử đứng ở sân, bảng chiêu mộ), chính điện
-    /// (cấp, uy vọng, nhật ký). Thao tác ở tờ giấy dưới đáy, gọi lệnh Tl* của
+    /// Khu sơn môn Tiểu Thế Giới (docs/thiet-ke/the-luc.md; chủ dự án 24/12/2026 gửi ảnh mẫu game quản lý tông môn: nhìn isometric, nhà cửa, lò đan,
+    /// ruộng ô, linh dân đi lại, thú nuôi; kho và linh dân cũng thành cảnh). Lớp phủ toàn màn hình nằm dưới các bảng, năm cảnh: sơn môn (ruộng chạm
+    /// được, Linh thú viên có linh thú đi lại trong rào và máng ăn, bảng ủy thác, linh dân đi theo việc đang làm, chó nuôi đi lang thang, khói
+    /// đan phòng khi đang luyện), đan phòng (lò), kho (đồ bày trên kệ, hạt ở quầy), linh dân cư (linh dân đứng ở sân, bảng chiêu mộ), Điện Lõi
+    /// (cấp, bản nguyên, nhật ký). Thao tác ở tờ giấy dưới đáy, gọi lệnh Tl* của
     /// Game, lý do không làm được hiện ở dòng báo trên cùng. Tranh tạm vẽ bằng Tools/TheLuc/gen_son_mon.py; tọa độ lưới khớp script đó.
     /// </summary>
     public sealed class TheLucView
@@ -26,18 +26,24 @@ namespace LacKiem.Runtime.UI
         /// <summary>Công trình: tên cảnh mở ra, tranh, ô lưới đặt tâm đáy, cỡ tranh, khoảng cách từ đáy tranh tới điểm neo</summary>
         static readonly (string room, string name, string art, float a, float b, float w, float h)[] BUILDINGS =
         {
-            ("dien", "Chính điện", "sm_chinh_dien", 2.2f, 2.2f, 460, 400),
+            ("dien", "Điện Lõi", "sm_chinh_dien", 2.2f, 2.2f, 460, 400),
             ("dan", "Đan phòng", "sm_dan_phong", 12.0f, 2.2f, 380, 320),
             ("kho", "Kho", "sm_kho", 1.8f, 11.0f, 340, 290),
-            ("detu", "Đệ tử viện", "sm_de_tu_vien", 8.0f, 13.0f, 380, 300),
-            ("cong", "Sơn môn", "sm_cong", 13.4f, 13.4f, 300, 300),
+            ("detu", "Linh dân cư", "sm_de_tu_vien", 8.0f, 13.0f, 380, 300),
+            ("cong", "Thông đạo", "sm_cong", 13.4f, 13.4f, 300, 300),
         };
-        /// <summary>Ruộng giữa sân: mỗi hàng 4 ô theo trục a từ FIELD_A, các hàng theo trục b canh giữa quanh FIELD_MID, cách nhau FIELD_STEP ô lưới</summary>
-        const float FIELD_A = 3.6f, FIELD_MID = 6.05f, FIELD_STEP = 1.7f;
-        const int FIELD_COLS = 4;
-        int fieldRows = 1;
-        Vector2 PlotAt(int i) { int c = i % FIELD_COLS, r = i / FIELD_COLS; return Iso(FIELD_A + c * FIELD_STEP, FIELD_MID - (fieldRows - 1) * FIELD_STEP / 2 + r * FIELD_STEP); }
-        /// <summary>Chỗ đứng quanh đệ tử viện, trước đan phòng, ở cổng, ngoài cổng (ô lưới)</summary>
+        /// <summary>
+        /// Ruộng giữa sân: tới 12 ô thì mỗi hàng 4 ô theo trục a từ FIELD_A, các hàng theo trục b canh giữa quanh FIELD_MID, cách nhau
+        /// FIELD_STEP ô lưới; nhiều hơn (Lõi từ cảnh Động Thiên) thì mỗi hàng 6 ô, ô thu nhỏ còn FIELD_SMALL (tạm, chờ tranh đảo nổi rộng hơn)
+        /// </summary>
+        const float FIELD_A = 3.6f, FIELD_MID = 6.05f, FIELD_STEP = 1.7f, FIELD_SMALL = 0.62f;
+        int fieldCols = 4, fieldRows = 1; float fieldK = 1;
+        Vector2 PlotAt(int i)
+        {
+            int c = i % fieldCols, r = i / fieldCols; float st = FIELD_STEP * fieldK, ca = FIELD_A + 1.5f * FIELD_STEP;
+            return Iso(ca - (fieldCols - 1) * st / 2 + c * st, FIELD_MID - (fieldRows - 1) * st / 2 + r * st);
+        }
+        /// <summary>Chỗ đứng quanh linh dân cư, trước đan phòng, ở cổng, ngoài cổng (ô lưới)</summary>
         static readonly Vector2 HOME = new Vector2(9.4f, 11.8f), HELP = new Vector2(11.0f, 3.8f), GUARD = new Vector2(12.9f, 12.4f), GATE = new Vector2(12.9f, 12.9f), AWAY = new Vector2(14.6f, 14.6f);
         /// <summary>Linh thú viên (a0, b0 tới a1, b1, khớp PEN của gen_son_mon.py), máng ăn, bảng ủy thác, đống Linh Phì (ô lưới)</summary>
         static readonly Rect PEN = Rect.MinMaxRect(10.4f, 4.6f, 13.5f, 9.6f);
@@ -68,7 +74,7 @@ namespace LacKiem.Runtime.UI
         sealed class Walker
         {
             public double Id; public VisualElement El, Sprite; public Vector2 Pos, Target; public float Wait, Step, W, H; public bool Female, Dog, Hidden; public int Frame;
-            /// <summary>Việc của đệ tử; Beast là loại linh thú (tranh sm_ga_, sm_huou_), null là người hay chó</summary>
+            /// <summary>Việc của linh dân; Beast là loại linh thú (tranh sm_ga_, sm_huou_), null là người hay chó</summary>
             public string Job, Beast;
         }
         readonly Dictionary<double, Walker> walkers = new Dictionary<double, Walker>();
@@ -104,13 +110,13 @@ namespace LacKiem.Runtime.UI
             hud.Add(root);
         }
 
-        /// <summary>Mở khu sơn môn (hay thẳng một cảnh: dan, kho, detu, dien); recruit là mở bảng ứng viên ở đệ tử viện</summary>
+        /// <summary>Mở khu sơn môn (hay thẳng một cảnh: dan, kho, detu, dien); recruit là mở bảng ứng viên ở linh dân cư</summary>
         public void Show(string r = "son_mon", bool recruit = false)
         {
             root.style.display = DisplayStyle.Flex; room = r; shownRev = -1; Unselect(); showCandidates = recruit;
         }
         public void Hide() { root.style.display = DisplayStyle.None; }
-        /// <summary>Chọn sẵn một ô ruộng, một đệ tử, một linh thú, một món trong kho hay một khu (pen Linh thú viên, board bảng ủy thác) (công cụ chụp)</summary>
+        /// <summary>Chọn sẵn một ô ruộng, một linh dân, một linh thú, một món trong kho hay một khu (pen Linh thú viên, board bảng ủy thác) (công cụ chụp)</summary>
         public void Select(double plot = -1, double disc = -1, string key = null, double beast = -1, string zone = null) { Unselect(); selPlot = plot; selDisc = disc; selKey = key; selBeast = beast; selZone = zone; shownRev = -1; }
         void Unselect() { selPlot = -1; selDisc = -1; selBeast = -1; selKey = null; selZone = null; confirm = null; }
         public void Toggle() { if (IsOpen) Hide(); else Show(); }
@@ -162,7 +168,7 @@ namespace LacKiem.Runtime.UI
             {
                 world.Add(Pic("sm_nen", 0, 0, WW, WH));
                 sheetBody.Add(Txt(g.TlWhy(), 16, INK, true));
-                sheetBody.Add(Txt("Đạt cấp 10 sẽ nhận 100 linh thạch Thế Lực, 5 hạt Thanh Linh Thảo, 4 ô Linh Điền và lò đan cấp 1.", 14, INKD));
+                sheetBody.Add(Txt("Đạt cấp 10 sẽ nhận 100 nguyên khí, 5 hạt Thanh Linh Thảo, 4 ô Linh Điền và lò đan cấp 1.", 14, INKD));
                 Fit(); return;
             }
             switch (room)
@@ -205,7 +211,7 @@ namespace LacKiem.Runtime.UI
 
         void TopBar(Game g, TlState t)
         {
-            string title = room switch { "dan" => "Đan phòng", "kho" => "Kho", "detu" => "Đệ tử viện", "dien" => "Chính điện", _ => "Sơn môn" };
+            string title = room switch { "dan" => "Đan phòng", "kho" => "Kho", "detu" => "Linh dân cư", "dien" => "Điện Lõi", _ => "Tiểu Thế Giới" };
             top.Add(UseBold(Lbl(title, 18 + FS, INK)));
             if (t != null)
             {
@@ -213,12 +219,12 @@ namespace LacKiem.Runtime.UI
                 var bg = new VisualElement(); bg.style.width = 70; bg.style.height = 7; bg.style.marginLeft = 6; bg.style.backgroundColor = C("#000000", 0.15f); Radius(bg, 4);
                 dayBar = new VisualElement(); dayBar.style.height = 7; dayBar.style.backgroundColor = C(JADE); Radius(dayBar, 4); bg.Add(dayBar); top.Add(bg);
                 var wd = TL.Weather(t.Weather);
-                foreach (var (txt, col) in new[] { (wd.Name, WeatherCol(wd.Id)), ($"Linh thạch {Fmt.Num(t.Lt)}", "#8a5a10"), ($"Uy vọng {Fmt.Num(t.Uy)}", "#6a3a9a"), ($"Cấp {Fmt.Num(t.Lvl)}", INK) })
+                foreach (var (txt, col) in new[] { (wd.Name, WeatherCol(wd.Id)), ($"Nguyên khí {Fmt.Num(t.Lt)}", "#8a5a10"), ($"Bản nguyên {Fmt.Num(Math.Floor(t.Uy))}", "#6a3a9a"), ($"Lõi {TL.CoreName(t.Lvl)}", INK) })
                 { var l = UseBold(Lbl(txt, 14 + FS, col)); l.style.marginLeft = 14; top.Add(l); }
             }
             var sp = new VisualElement(); sp.style.flexGrow = 1; top.Add(sp);
             if (t != null && room == "son_mon") top.Add(Btn("Thu tất cả", () => Do(() => { int n = g.TlHarvestAll(); bool got = g.TlCollect() == null; return n > 0 || got ? null : "Chưa có ô nào chín, linh thú chưa có gì để nhặt."; }), "#2d3a22", 13));
-            if (room != "son_mon") top.Add(Btn("Về sơn môn", () => { room = "son_mon"; Unselect(); }, "#3a2a1a", 13));
+            if (room != "son_mon") top.Add(Btn("Về đảo", () => { room = "son_mon"; Unselect(); }, "#3a2a1a", 13));
             top.Add(Btn("Đóng", Hide, "#4a2a1a", 13));
         }
 
@@ -262,23 +268,23 @@ namespace LacKiem.Runtime.UI
             {
                 var p = Iso(bd.a, bd.b); var r = bd.room;
                 var el = Pic(bd.art, p.x - bd.w / 2, p.y - bd.h + 20, bd.w, bd.h, true);
-                el.AddManipulator(new Clickable(() => Pick(() => { Unselect(); if (r == "cong") Say("Chiêu mộ đệ tử ở Người giới thiệu bang phái tại Tuyền Châu, Biện Kinh, Thành Đô."); else room = r; })));
+                el.AddManipulator(new Clickable(() => Pick(() => { Unselect(); if (r == "cong") Say("Chiêu mộ linh dân ở Người giới thiệu bang phái tại Tuyền Châu, Biện Kinh, Thành Đô."); else room = r; })));
                 SortY(el, p.y); scene.Add(el);
                 string status = r switch
                 {
                     "dan" => t.Brew != null ? $"Đang luyện · còn {Fmt.Num(t.Brew.Days)} ngày" : "Lò trống",
                     "kho" => $"{t.Store.Count} loại đồ",
-                    "detu" => $"{t.Disciples.Count}/{TL.Level(t.Lvl).Disciples} đệ tử",
-                    "dien" => $"Thế Lực cấp {Fmt.Num(t.Lvl)}",
+                    "detu" => $"{t.Disciples.Count}/{TL.Realm(t.Lvl).Disciples} linh dân",
+                    "dien" => TL.CoreName(t.Lvl),
                     _ => null,
                 };
                 labels.Add(Plate(status != null ? $"{bd.name} · {status}" : bd.name, p.x, p.y + 6, 22, r == "dan" && t.Brew != null ? "#8a3a10" : INK));
                 if (r == "dan" && t.Brew != null) { smokeEl = Pic("khoi", p.x + 50, p.y - bd.h - 40, 200, 150); labels.Add(smokeEl); }
             }
-            fieldRows = (t.Plots.Count + FIELD_COLS - 1) / FIELD_COLS;
+            fieldCols = t.Plots.Count > 12 ? 6 : 4; fieldK = fieldCols == 6 ? FIELD_SMALL : 1; fieldRows = (t.Plots.Count + fieldCols - 1) / fieldCols;
             for (int i = 0; i < t.Plots.Count; i++) PlotSprite(t, t.Plots[i], i);
             PenSprites(g, t); BoardSprite(t); MerchantSprite(t);
-            // Đệ tử, linh thú trong Linh thú viên, chó nuôi (chó chỉ để cảnh sinh động)
+            // Linh dân, linh thú trong Linh thú viên, chó nuôi (chó chỉ để cảnh sinh động)
             var live = new HashSet<double>();
             foreach (var d in t.Disciples) { live.Add(d.Id); AddWalker(d.Id, d.Female, false, d.Name, d); }
             foreach (var b in t.Beasts) { live.Add(b.Id); AddBeast(b); }
@@ -290,23 +296,23 @@ namespace LacKiem.Runtime.UI
 
         void PlotSprite(TlState t, TlPlot p, int i)
         {
-            var o = PlotAt(i);
+            var o = PlotAt(i); float k = fieldK;
             bool sel = p.Id == selPlot;
-            var box = new VisualElement { pickingMode = PickingMode.Position }; box.style.position = Position.Absolute; box.style.left = o.x - 95; box.style.top = o.y - 120; box.style.width = 190; box.style.height = 170;
-            var soil = Pic("sm_o_ruong", 0, 70, 190, 112); if (sel) soil.style.unityBackgroundImageTintColor = new Color(1f, 0.92f, 0.6f); box.Add(soil);
+            var box = new VisualElement { pickingMode = PickingMode.Position }; box.style.position = Position.Absolute; box.style.left = o.x - 95 * k; box.style.top = o.y - 120 * k; box.style.width = 190 * k; box.style.height = 170 * k;
+            var soil = Pic("sm_o_ruong", 0, 70 * k, 190 * k, 112 * k); if (sel) soil.style.unityBackgroundImageTintColor = new Color(1f, 0.92f, 0.6f); box.Add(soil);
             var cd = TL.Crop(p.Crop);
             if (cd != null)
             {
                 int st = p.State == "ripe" ? 2 : p.Age < cd.Ripe / 3.0 ? 0 : 1;
-                var crop = new VisualElement { pickingMode = PickingMode.Ignore }; crop.style.position = Position.Absolute; crop.style.left = 47; crop.style.top = 8; crop.style.width = 96; crop.style.height = 120;
+                var crop = new VisualElement { pickingMode = PickingMode.Ignore }; crop.style.position = Position.Absolute; crop.style.left = 47 * k; crop.style.top = 8 * k; crop.style.width = 96 * k; crop.style.height = 120 * k;
                 crop.style.backgroundImage = new StyleBackground(TheLucArt.Crop(cd.Id, st)); crop.style.unityBackgroundScaleMode = ScaleMode.ScaleToFit; box.Add(crop);
-                if (p.State == "sick") { var bug = Pic("sau_benh", 47, 8, 96, 120); box.Add(bug); }
+                if (p.State == "sick") { var bug = Pic("sau_benh", 47 * k, 8 * k, 96 * k, 120 * k); box.Add(bug); }
             }
-            if (p.Fert > 0) box.Add(Pic("sv_linh_phi", 140, 96, 40, 40));
+            if (p.Fert > 0) box.Add(Pic("sv_linh_phi", 140 * k, 96 * k, 40 * k, 40 * k));
             var id = p.Id; box.AddManipulator(new Clickable(() => Pick(() => { Unselect(); selPlot = id; })));
             SortY(box, o.y); scene.Add(box);
             string tag = cd == null ? "Trống" : p.State == "sick" ? "Sâu bệnh!" : p.State == "ripe" ? "Chín" : $"{Fmt.Num(Math.Max(0, cd.Ripe - p.Age))} ngày";
-            if (cd != null || sel) labels.Add(Plate($"{i + 1}. {tag}", o.x, o.y + 34, 20, p.State == "sick" ? RED : p.State == "ripe" ? "#8a5a10" : INK, sel ? "#d8f0e4" : "#f4efe2", sel ? 0.95f : 0.8f));
+            if (cd != null || sel) labels.Add(Plate($"{i + 1}. {tag}", o.x, o.y + 34 * k, k < 1 ? 16 : 20, p.State == "sick" ? RED : p.State == "ripe" ? "#8a5a10" : INK, sel ? "#d8f0e4" : "#f4efe2", sel ? 0.95f : 0.8f));
         }
 
         void AddWalker(double id, bool female, bool dog, string name, TlDisciple d)
@@ -369,7 +375,7 @@ namespace LacKiem.Runtime.UI
                 var dp = Iso(DUNG.x, DUNG.y); var dg = Pic("sv_linh_phi", dp.x - 28, dp.y - 50, 56, 56); SortY(dg, dp.y); scene.Add(dg);
                 labels.Add(Plate("×" + Fmt.Num(t.Dung), dp.x + 26, dp.y - 50, 16));
             }
-            var lv = TL.Level(t.Lvl); double eat = g.TlEatPerDay();
+            var lv = TL.Realm(t.Lvl); double eat = g.TlEatPerDay();
             bool warn = t.Beasts.Exists(b => b.Hungry > 0) || t.Beasts.Count > 0 && t.Trough < eat;
             var lp = Iso(PEN.xMax, PEN.yMax);
             labels.Add(Plate($"Linh thú viên · {t.Beasts.Count}/{lv.Beasts} con · máng {Fmt.Num(t.Trough)}/{Fmt.Num(TL.TROUGH_MAX)}", lp.x + 70, lp.y + 6, 20, warn ? RED : INK, selZone == "pen" ? "#d8f0e4" : "#f4efe2"));
@@ -384,14 +390,14 @@ namespace LacKiem.Runtime.UI
             labels.Add(Plate($"Bảng ủy thác · {t.Orders.Count} đơn", p.x, p.y + 10, 20, INK, selZone == "board" ? "#d8f0e4" : "#f4efe2"));
         }
 
-        /// <summary>Thương nhân du phương đứng bày hàng gần cổng khi đang ghé: chạm để mua bán</summary>
+        /// <summary>Khách hư không đứng bày hàng gần cổng khi đang ghé: chạm để mua bán</summary>
         void MerchantSprite(TlState t)
         {
             if (t.Merchant == null) return;
             var p = Iso(MERCHANT.x, MERCHANT.y);
             var el = Pic("sm_thuong_nhan", p.x - 70, p.y - 136, 170, 150, true);
             el.AddManipulator(new Clickable(() => Pick(() => { Unselect(); selZone = "merchant"; }))); SortY(el, p.y); scene.Add(el);
-            labels.Add(Plate($"Thương nhân · {Fmt.Num(Math.Max(1, t.Merchant.Until - t.Day))} ngày", p.x + 16, p.y + 12, 20, "#6a3a10", selZone == "merchant" ? "#d8f0e4" : "#fff1d0"));
+            labels.Add(Plate($"Khách hư không · {Fmt.Num(Math.Max(1, t.Merchant.Until - t.Day))} ngày", p.x + 16, p.y + 12, 20, "#6a3a10", selZone == "merchant" ? "#d8f0e4" : "#fff1d0"));
         }
 
         void PlaceWalker(Walker w)
@@ -401,7 +407,7 @@ namespace LacKiem.Runtime.UI
             w.El.style.display = w.Hidden ? DisplayStyle.None : DisplayStyle.Flex;
         }
 
-        /// <summary>Chỗ đứng theo việc: trồng trọt ở ô mình chăm, phụ luyện trước đan phòng, canh gác ở cổng, nghỉ hay bị thương quanh đệ tử viện; chó quanh ruộng</summary>
+        /// <summary>Chỗ đứng theo việc: trồng trọt ở ô mình chăm, phụ luyện trước đan phòng, canh gác ở cổng, nghỉ hay bị thương quanh linh dân cư; chó quanh ruộng</summary>
         Vector2 Spot(TlState t, Walker w)
         {
             float j() => (float)(rnd.NextDouble() - 0.5);
@@ -472,8 +478,8 @@ namespace LacKiem.Runtime.UI
             else
             {
                 var wd = TL.Weather(t.Weather);
-                sheetBody.Add(Txt($"Hôm nay {wd.Name.ToLowerInvariant()}: {wd.Desc.ToLowerInvariant()}." + (t.Merchant != null ? " Thương nhân du phương đang ghé gần cổng." : ""), 14, WeatherCol(wd.Id), true));
-                sheetBody.Add(Txt("Chạm ô ruộng để gieo, chữa, bón phì, thu hoạch; chạm Linh thú viên để nuôi linh thú; chạm bảng ủy thác để nhận đơn; chạm đệ tử để giao việc; chạm Đan phòng, Kho, Đệ tử viện, Chính điện để vào trong.", 14, INKD));
+                sheetBody.Add(Txt($"Hôm nay {wd.Name.ToLowerInvariant()}: {wd.Desc.ToLowerInvariant()}." + (t.Merchant != null ? " Khách hư không đang ghé gần cổng." : ""), 14, WeatherCol(wd.Id), true));
+                sheetBody.Add(Txt("Chạm ô ruộng để gieo, chữa, bón phì, thu hoạch; chạm Linh thú viên để nuôi linh thú; chạm bảng ủy thác để nhận đơn; chạm linh dân để giao việc; chạm Đan phòng, Kho, Linh dân cư, Điện Lõi để vào trong.", 14, INKD));
             }
         }
 
@@ -488,14 +494,14 @@ namespace LacKiem.Runtime.UI
                 foreach (var cd in TL.CROPS)
                 {
                     var cid = cd.Id; double seeds = g.TlCount(TL.SeedKey(cid));
-                    r.Add(Btn(seeds >= 1 ? $"Gieo {cd.Name} (còn {Fmt.Num(seeds)} hạt)" : $"Gieo {cd.Name} ({Fmt.Num(cd.Seed)} linh thạch)", () => Do(() => g.TlSow(id, cid)), "#2d3a22", 13));
+                    r.Add(Btn(seeds >= 1 ? $"Gieo {cd.Name} (còn {Fmt.Num(seeds)} hạt)" : $"Gieo {cd.Name} ({Fmt.Num(cd.Seed)} nguyên khí)", () => Do(() => g.TlSow(id, cid)), "#2d3a22", 13));
                 }
             if (p.State == "sick") r.Add(Btn("Chữa sâu bệnh", () => Do(() => g.TlCure(id)), "#2d3a22", 13));
             if (p.State == "ripe") r.Add(Btn($"Thu hoạch ({Fmt.Num(p.Stolen ? TL.AfterTheft(c.Yield) : c.Yield)} {c.Name})", () => Do(() => g.TlHarvest(id)), "#2d3a22", 13));
             if ((p.State == "grow" || p.State == "ripe") && p.Fert <= 0) r.Add(Btn($"Bón Linh Phì (kho còn {Fmt.Num(g.TlCount(TL.GoodKey(TL.FERT)))})", () => Do(() => g.TlFertilize(id), $"Đã bón: {TL.FERT_DAYS} ngày tới cây lớn gấp đôi."), "#3a3014", 13));
             if (p.State == "grow" || p.State == "sick") r.Add(Confirm("nho" + id, "Nhổ bỏ", "Bấm lần nữa: nhổ cây, không nhận gì", () => g.TlHarvest(id, true)));
             sheetBody.Add(r);
-            var o = Row(true); o.Add(Txt("Đệ tử gieo lại:", 13, INKD));
+            var o = Row(true); o.Add(Txt("Linh dân gieo lại:", 13, INKD));
             o.Add(Btn("Không", () => Do(() => g.TlSetOrder(id, null, (int)p.OrderGrade)), p.OrderCrop == null ? JADE : "#2a221a", 12));
             foreach (var cd in TL.CROPS) { var cid = cd.Id; o.Add(Btn(cd.Name, () => Do(() => g.TlSetOrder(id, cid, (int)p.OrderGrade)), p.OrderCrop == cid ? JADE : "#2a221a", 12)); }
             sheetBody.Add(o);
@@ -508,7 +514,7 @@ namespace LacKiem.Runtime.UI
 
         void PenSheet(Game g, TlState t)
         {
-            var lv = TL.Level(t.Lvl); double eat = g.TlEatPerDay(), food = 0;
+            var lv = TL.Realm(t.Lvl); double eat = g.TlEatPerDay(), food = 0;
             for (int k = 0; k < TL.GRADES.Length; k++) food += g.TlCount(TL.HerbKey(TL.FOOD, k));
             string left = eat > 0 ? $", đủ {Fmt.Num(Math.Floor(t.Trough / eat))} ngày" : "";
             sheetBody.Add(Txt($"Linh thú viên · {t.Beasts.Count}/{lv.Beasts} con · máng {Fmt.Num(t.Trough)}/{Fmt.Num(TL.TROUGH_MAX)} khẩu phần (ăn {Fmt.Num(eat)} mỗi ngày{left}) · Linh Phì chờ nhặt {Fmt.Num(t.Dung)}", 15, INK, true));
@@ -522,12 +528,12 @@ namespace LacKiem.Runtime.UI
                 int n = t.Beasts.FindAll(x => x.Kind == bd.Id).Count; var gd = TL.Good(bd.Good); var bid = bd.Id;
                 var br = Row(true);
                 var why = g.TlBuyBeastWhy(bd.Id);
-                var b = Btn($"Mua {bd.Name} non ({Fmt.Num(bd.Price)} linh thạch)", () => Do(() => g.TlBuyBeast(bid), $"Đã mua một con {bd.Name} non."), "#3a2a1a", 13);
+                var b = Btn($"Mua {bd.Name} non ({Fmt.Num(bd.Price)} nguyên khí)", () => Do(() => g.TlBuyBeast(bid), $"Đã mua một con {bd.Name} non."), "#3a2a1a", 13);
                 if (why != null) b.style.opacity = 0.55f; br.Add(b);
                 br.Add(Txt($"đang nuôi {n} · lớn sau {bd.Grow} ngày, ăn {bd.Eat} {TL.Crop(TL.FOOD).Name} mỗi ngày, {bd.Every} ngày một {gd.Name}, {bd.Dung} ngày một Linh Phì", 13, INKD));
                 sheetBody.Add(br);
             }
-            sheetBody.Add(Txt($"Không ai chăn nuôi thì tự đổ máng; đói {TL.HUNGER_LEAVE + 1} ngày liền thì linh thú bỏ chuồng. Mỗi con giữ tối đa {TL.READY_MAX} sản vật chưa nhặt. Giao việc Chăn nuôi cho một đệ tử để đổ máng, nhặt hằng ngày.", 12, INKD));
+            sheetBody.Add(Txt($"Không ai chăn nuôi thì tự đổ máng; đói {TL.HUNGER_LEAVE + 1} ngày liền thì linh thú bỏ chuồng. Mỗi con giữ tối đa {TL.READY_MAX} sản vật chưa nhặt. Giao việc Chăn nuôi cho một linh dân để đổ máng, nhặt hằng ngày.", 12, INKD));
         }
 
         void BeastSheet(Game g, TlState t, TlBeast b)
@@ -539,9 +545,9 @@ namespace LacKiem.Runtime.UI
             if (b.Ready > 0 || t.Dung > 0) r.Add(Btn("Nhặt sản vật", () => Do(() => g.TlCollect(), "Đã nhặt về kho."), "#2d3a22", 13));
             r.Add(Btn("Đổ đầy máng", () => Do(() => g.TlFillTrough(), "Đã đổ máng."), "#2d3a22", 13));
             double price = g.TlBeastPrice(b); var id = b.Id;
-            r.Add(Confirm("ban" + id, price > 0 ? $"Bán ({Fmt.Num(price)} linh thạch)" : "Thả đi", price > 0 ? $"Bấm lần nữa: bán {bd.Name}" : $"Bấm lần nữa: thả {bd.Name} non đi", () => g.TlSellBeast(id)));
+            r.Add(Confirm("ban" + id, price > 0 ? $"Bán ({Fmt.Num(price)} nguyên khí)" : "Thả đi", price > 0 ? $"Bấm lần nữa: bán {bd.Name}" : $"Bấm lần nữa: thả {bd.Name} non đi", () => g.TlSellBeast(id)));
             sheetBody.Add(r);
-            sheetBody.Add(Txt(gd.Rate > 0 || gd.Pts > 0 ? $"{gd.Name} làm dẫn dược khi khai lò: " + (gd.Rate > 0 ? $"+{Fmt.Num(gd.Rate)}% tỷ lệ thành, " : "") + $"+{Fmt.Num(gd.Pts)} điểm phẩm; hoặc bán {Fmt.Num(gd.Price)} linh thạch, giao ủy thác." : "", 12, INKD));
+            sheetBody.Add(Txt(gd.Rate > 0 || gd.Pts > 0 ? $"{gd.Name} làm dẫn dược khi khai lò: " + (gd.Rate > 0 ? $"+{Fmt.Num(gd.Rate)}% tỷ lệ thành, " : "") + $"+{Fmt.Num(gd.Pts)} điểm phẩm; hoặc bán {Fmt.Num(gd.Price)} nguyên khí, giao ủy thác." : "", 12, INKD));
         }
 
         void BoardSheet(Game g, TlState t)
@@ -555,20 +561,20 @@ namespace LacKiem.Runtime.UI
                 double days = o.Due - t.Day;
                 sheetBody.Add(Txt($"{o.From} · còn {Fmt.Num(days)} ngày", 14, days <= 2 ? RED : "#8a5a10", true));
                 var r = Row(true);
-                r.Add(Txt(string.Join(", ", parts) + $" · thưởng {Fmt.Num(o.Lt)} linh thạch, uy vọng +{Fmt.Num(o.Uy)}", 13, INK));
+                r.Add(Txt(string.Join(", ", parts) + $" · thưởng {Fmt.Num(o.Lt)} nguyên khí, bản nguyên +{Fmt.Num(o.Uy)}", 13, INK));
                 var id = o.Id; var why = g.TlOrderWhy(id);
-                var give = Btn("Giao hàng", () => Do(() => g.TlOrderDo(id), $"Đã giao: +{Fmt.Num(o.Lt)} linh thạch, +{Fmt.Num(o.Uy)} uy vọng."), why == null ? JADE : "#2a221a", 13);
+                var give = Btn("Giao hàng", () => Do(() => g.TlOrderDo(id), $"Đã giao: +{Fmt.Num(o.Lt)} nguyên khí, +{Fmt.Num(o.Uy)} bản nguyên."), why == null ? JADE : "#2a221a", 13);
                 if (why != null) give.style.opacity = 0.5f; r.Add(give);
                 r.Add(Confirm("tu" + id, "Từ chối", "Bấm lần nữa: bỏ đơn", () => g.TlOrderDecline(id)));
                 sheetBody.Add(r);
             }
-            sheetBody.Add(Txt($"Còn chỗ thì {TL.ORDER_GAP} ngày có một đơn mới (giao xong hay từ chối cũng chờ). Đơn chỉ đòi thứ Thế Lực làm ra được; bậc, phẩm cao hơn mức đòi vẫn nhận, lấy bậc thấp trước.", 12, INKD));
+            sheetBody.Add(Txt($"Còn chỗ thì {TL.ORDER_GAP} ngày có một đơn mới (giao xong hay từ chối cũng chờ). Đơn chỉ đòi thứ Tiểu Thế Giới làm ra được; bậc, phẩm cao hơn mức đòi vẫn nhận, lấy bậc thấp trước.", 12, INKD));
         }
 
         void MerchantSheet(Game g, TlState t)
         {
             var m = t.Merchant;
-            sheetBody.Add(Txt($"Thương nhân du phương · còn ở {Fmt.Num(Math.Max(1, m.Until - t.Day))} ngày · hàng rẻ hơn giá thường, thu mua giá cao", 15, INK, true));
+            sheetBody.Add(Txt($"Khách hư không · còn ở {Fmt.Num(Math.Max(1, m.Until - t.Day))} ngày · hàng rẻ hơn giá thường, thu mua giá cao", 15, INK, true));
             for (int i = 0; i < m.Offers.Count; i++)
             {
                 var o = m.Offers[i]; int ii = i; var r = Row(true);
@@ -577,20 +583,20 @@ namespace LacKiem.Runtime.UI
                 {
                     var key = o.Item; double have = 0;
                     var line = new TlOrderLine { Kind = TL.Crop(o.Item) != null ? "herb" : "pill", Item = o.Item, Min = o.Min, N = 1 }; have = g.TlLineHave(line);
-                    r.Add(Txt($"{name} · {Fmt.Num(o.Price)} linh thạch một · còn thu {Fmt.Num(o.N)} · kho có {Fmt.Num(have)}", 14, INK));
+                    r.Add(Txt($"{name} · {Fmt.Num(o.Price)} nguyên khí một · còn thu {Fmt.Num(o.N)} · kho có {Fmt.Num(have)}", 14, INK));
                     var b1 = Btn($"Bán 1", () => Do(() => g.TlMerchantDeal(ii, 1)), "#3a2a1a", 13); if (g.TlMerchantWhy(ii, 1) != null) b1.style.opacity = 0.5f; r.Add(b1);
                     double all = Math.Min(o.N, have);
                     if (all > 1) r.Add(Btn($"Bán {Fmt.Num(all)} ({Fmt.Num(all * o.Price)})", () => Do(() => g.TlMerchantDeal(ii, all)), "#3a2a1a", 13));
                 }
                 else
                 {
-                    r.Add(Txt($"{name} · {Fmt.Num(o.Price)} linh thạch" + (o.Kind == "seed" ? " một hạt" : "") + $" · còn {Fmt.Num(o.N)}", 14, o.N > 0 ? INK : INKD));
+                    r.Add(Txt($"{name} · {Fmt.Num(o.Price)} nguyên khí" + (o.Kind == "seed" ? " một hạt" : "") + $" · còn {Fmt.Num(o.N)}", 14, o.N > 0 ? INK : INKD));
                     var b1 = Btn("Mua", () => Do(() => g.TlMerchantDeal(ii, 1), $"Đã mua {name}."), "#2d3a22", 13); if (g.TlMerchantWhy(ii, 1) != null) b1.style.opacity = 0.5f; r.Add(b1);
                     if (o.Kind == "seed" && o.N > 1) { double n = o.N; r.Add(Btn($"Mua hết ({Fmt.Num(n * o.Price)})", () => Do(() => g.TlMerchantDeal(ii, n)), "#2d3a22", 13)); }
                 }
                 sheetBody.Add(r);
             }
-            sheetBody.Add(Txt($"Thương nhân ghé {TL.MERCHANT_STAY} ngày rồi đi, khoảng {TL.MERCHANT_GAP_MIN} tới {TL.MERCHANT_GAP_MAX} ngày sau mới quay lại.", 12, INKD));
+            sheetBody.Add(Txt($"Khách hư không ghé {TL.MERCHANT_STAY} ngày rồi đi, khoảng {TL.MERCHANT_GAP_MIN} tới {TL.MERCHANT_GAP_MAX} ngày sau mới quay lại.", 12, INKD));
         }
 
         Button Confirm(string key, string text, string again, Func<string> fn, string bg = "#5a2a1a")
@@ -639,7 +645,7 @@ namespace LacKiem.Runtime.UI
                 var k2 = key; var more = g.TlGiftMore(d, r.Id, TL.Split(key).lvl, false);
                 gr.Add(Btn($"Thưởng {r.Name} (+{Fmt.Num(r.Gift)} trung thành{more})", () => Do(() => g.TlGift(d.Id, k2)), "#3a3014", 12));
             }
-            gr.Add(Confirm("roi" + d.Id, "Cho rời đi", $"Bấm lần nữa: {d.Name} rời Thế Lực", () => g.TlDismiss(d.Id)));
+            gr.Add(Confirm("roi" + d.Id, "Cho rời đi", $"Bấm lần nữa: {d.Name} rời Tiểu Thế Giới", () => g.TlDismiss(d.Id)));
             sheetBody.Add(gr);
         }
 
@@ -653,7 +659,7 @@ namespace LacKiem.Runtime.UI
             if (on) { fireEl = Pic("lua_0", fx, fy, 660, 660); world.Add(fireEl); }
             world.Add(Pic("lo", fx, fy, 660, 660));
             if (on) { smokeEl = Pic("khoi", fx + 30, fy - 300, 600, 450); world.Add(smokeEl); }
-            // Đệ tử phụ luyện đứng cạnh lò
+            // Linh dân phụ luyện đứng cạnh lò
             var helper = t.Disciples.Find(d => d.Job == "phu" && d.Hurt <= 0 && d.Rest <= 0);
             if (helper != null) { world.Add(Pic(helper.Female ? "sm_de_tu_nu_0" : "sm_de_tu_nam_0", fx - 260, WH - 480, 216, 288)); world.Add(Plate(helper.Name, fx - 152, WH - 520, 30)); }
             world.Add(Plate(on ? $"Đang luyện {TL.Recipe(t.Brew.Recipe).Name} · {TL.Fire(t.Brew.Fire).Name}" + (t.Brew.Extra != null ? $" · dẫn dược {TL.Good(t.Brew.Extra).Name}" : "") + $" · còn {Fmt.Num(t.Brew.Days)} ngày" : "Lò đang trống", WW / 2, 40, 40, on ? "#8a3a10" : INK));
@@ -669,7 +675,7 @@ namespace LacKiem.Runtime.UI
             {
                 var rid = r.Id;
                 if (t.Recipes.Contains(rid)) rr.Add(Btn($"{r.Name} (cấp {r.Tier})", () => Pick(() => recipe = rid), recipe == rid ? JADE : "#2a221a", 13));
-                else rr.Add(Btn($"Học {r.Name} ({Fmt.Num(r.Buy)} linh thạch)", () => Do(() => g.TlBuyRecipe(rid), $"Đã học đan phương {r.Name}."), "#3a2a1a", 13));
+                else rr.Add(Btn($"Học {r.Name} ({Fmt.Num(r.Buy)} nguyên khí)", () => Do(() => g.TlBuyRecipe(rid), $"Đã học đan phương {r.Name}."), "#3a2a1a", 13));
             }
             sheetBody.Add(rr);
             if (!t.Recipes.Contains(recipe)) recipe = "hoi_khi_dan";
@@ -701,7 +707,7 @@ namespace LacKiem.Runtime.UI
             var open = UiArt.Gold($"Khai lò ({rd.Days} ngày, {rd.Out} viên)", () => Do(() => g.TlBrewStart(recipe, grade, fire, extra), "Đã khai lò."), 40, 14 + FS);
             open.SetEnabled(why == null); if (why != null) open.style.opacity = 0.45f; go.Add(open);
             if (t.Furnace < TL.FURNACES.Length && !TL.FURNACES[(int)t.Furnace].Locked)
-            { var nf = TL.FURNACES[(int)t.Furnace]; go.Add(Btn($"Nâng lò cấp {nf.Lvl} ({Fmt.Num(nf.Price)} linh thạch, +{Fmt.Num(nf.Bonus)}%)", () => Do(() => g.TlUpgradeFurnace()), "#3a2a1a", 12)); }
+            { var nf = TL.FURNACES[(int)t.Furnace]; go.Add(Btn($"Nâng lò cấp {nf.Lvl} ({Fmt.Num(nf.Price)} nguyên khí, +{Fmt.Num(nf.Bonus)}%)", () => Do(() => g.TlUpgradeFurnace()), "#3a2a1a", 12)); }
             sheetBody.Add(go);
             if (why != null) sheetBody.Add(Txt(why, 13, RED));
         }
@@ -741,7 +747,7 @@ namespace LacKiem.Runtime.UI
                 if (key.StartsWith("hat_"))
                 {
                     var cd = TL.Crop(key.Substring(4));
-                    sheetBody.Add(Txt($"Hạt {cd.Name}: còn {Fmt.Num(t.Store[key])} hạt · giá {Fmt.Num(cd.Seed)} linh thạch một hạt · chín sau {cd.Ripe} ngày, mỗi lứa {cd.Yield}", 15, INK, true));
+                    sheetBody.Add(Txt($"Hạt {cd.Name}: còn {Fmt.Num(t.Store[key])} hạt · giá {Fmt.Num(cd.Seed)} nguyên khí một hạt · chín sau {cd.Ripe} ngày, mỗi lứa {cd.Yield}", 15, INK, true));
                     var r = Row(true);
                     r.Add(Btn($"Mua 1 ({Fmt.Num(cd.Seed)})", () => Do(() => g.TlBuySeed(cd.Id, 1)), "#2a221a", 13));
                     r.Add(Btn($"Mua 5 ({Fmt.Num(cd.Seed * 5)})", () => Do(() => g.TlBuySeed(cd.Id, 5)), "#2a221a", 13));
@@ -750,7 +756,7 @@ namespace LacKiem.Runtime.UI
                 else
                 {
                     double have = t.Store[key], price = TL.SellPrice(key);
-                    sheetBody.Add(Txt($"{TL.ItemName(key)} ×{Fmt.Num(have)}" + (price > 0 ? $" · bán {Fmt.Num(price)} linh thạch một" : ""), 15, INK, true));
+                    sheetBody.Add(Txt($"{TL.ItemName(key)} ×{Fmt.Num(have)}" + (price > 0 ? $" · bán {Fmt.Num(price)} nguyên khí một" : ""), 15, INK, true));
                     var r = Row(true);
                     if (price > 0)
                     {
@@ -759,23 +765,29 @@ namespace LacKiem.Runtime.UI
                     }
                     var (rid, _) = TL.Split(key);
                     if (Array.IndexOf(TL.BAG_RECIPES, rid) >= 0) r.Add(Btn("Lấy 1 ra túi", () => Do(() => g.TlTakeOut(key, 1), "Đã cất vào túi đồ."), "#2d3a22", 13));
+                    double rv = Game.TlRefineStoreValue(key);
+                    if (rv > 0)
+                    {
+                        r.Add(Btn($"Luyện hóa 1 (+{Fmt.Num(rv)} bản nguyên)", () => Do(() => g.TlRefineStore(key, 1)), "#3a3014", 13));
+                        if (have > 1) r.Add(Btn($"Luyện hóa hết (+{Fmt.Num(rv * have)})", () => Do(() => g.TlRefineStore(key, have)), "#3a3014", 13));
+                    }
                     sheetBody.Add(r);
                     if (key == TL.GoodKey(TL.FERT)) sheetBody.Add(Txt($"Chạm một ô ruộng đang lớn rồi bấm Bón Linh Phì: {TL.FERT_DAYS} ngày tới cây lớn gấp đôi.", 13, INKD));
                     else if (key.StartsWith("sv_")) sheetBody.Add(Txt("Chọn làm dẫn dược ở Đan phòng khi khai lò, hay giao cho đơn ủy thác.", 13, INKD));
                 }
             }
             else sheetBody.Add(Txt("Chạm một món trên kệ để bán hay lấy ra túi; chạm bao hạt ở quầy để mua hạt.", 14, INKD));
-            var ab = Row(true); ab.Add(Txt("Đệ tử tự mua hạt khi hết:", 13, INKD));
+            var ab = Row(true); ab.Add(Txt("Linh dân tự mua hạt khi hết:", 13, INKD));
             ab.Add(Btn(t.AutoBuy ? "Đang bật" : "Đang tắt", () => Do(() => { g.TlSetAutoBuy(!t.AutoBuy); return null; }), t.AutoBuy ? JADE : "#4a2a1a", 12));
             sheetBody.Add(ab);
         }
 
-        /* ---------------- Đệ tử viện ---------------- */
+        /* ---------------- Linh dân cư ---------------- */
 
         void RoomDetu(Game g, TlState t)
         {
             world.Add(Pic("sm_san_de_tu", 0, 0, WW, WH));
-            var lv = TL.Level(t.Lvl);
+            var lv = TL.Realm(t.Lvl);
             int n = t.Disciples.Count; float step = Math.Min(280, 1200f / Math.Max(1, n));
             for (int i = 0; i < n; i++)
             {
@@ -789,16 +801,16 @@ namespace LacKiem.Runtime.UI
                 world.Add(Plate(d.Name, x, 590, 30, d.Loyal < TL.LOYAL_WARN ? RED : INK, sel ? "#d8f0e4" : "#f4efe2"));
                 world.Add(Plate(tag + (d.Loyal < TL.LOYAL_WARN ? " · sắp bỏ đi" : ""), x, 940, 26, d.Hurt > 0 || d.Loyal < TL.LOYAL_WARN ? RED : INKD));
             }
-            if (n == 0) world.Add(Plate("Chưa có đệ tử. Chạm bảng chiêu mộ để xem ứng viên.", 760, 760, 34));
+            if (n == 0) world.Add(Plate("Chưa có linh dân. Chạm bảng chiêu mộ để xem ứng viên.", 760, 760, 34));
             var board = new VisualElement { pickingMode = PickingMode.Position }; board.style.position = Position.Absolute; board.style.left = 1480; board.style.top = 300; board.style.width = 360; board.style.height = 340;
             board.AddManipulator(new Clickable(() => Pick(() => { showCandidates = true; selDisc = -1; }))); world.Add(board);
             world.Add(Plate("Chiêu mộ", 1660, 320, 40, "#8a3a10", "#f4efe2", 0f));
             for (int i = 0; i < t.Candidates.Count; i++) { var cd = t.Candidates[i]; var l = UseBold(Lbl($"{cd.Name}", 30, INK)); l.pickingMode = PickingMode.Ignore; l.style.position = Position.Absolute; l.style.left = 1510; l.style.top = 400 + i * 70; world.Add(l); }
-            world.Add(Plate($"Đệ tử {n}/{lv.Disciples} · lương {Fmt.Num(TL.WAGE)} linh thạch mỗi ngày mỗi người", 760, 50, 34));
+            world.Add(Plate($"Linh dân {n}/{lv.Disciples} · lương {Fmt.Num(TL.WAGE)} nguyên khí mỗi ngày mỗi người", 760, 50, 34));
             var sd = t.Disciples.Find(x => x.Id == selDisc);
             if (sd != null) DiscSheet(g, t, sd);
             else if (showCandidates) CandidateSheet(g, t);
-            else sheetBody.Add(Txt("Chạm một đệ tử để giao việc, thưởng đan; chạm bảng chiêu mộ để xem ứng viên.", 14, INKD));
+            else sheetBody.Add(Txt("Chạm một linh dân để giao việc, thưởng đan; chạm bảng chiêu mộ để xem ứng viên.", 14, INKD));
         }
 
         void CandidateSheet(Game g, TlState t)
@@ -816,35 +828,60 @@ namespace LacKiem.Runtime.UI
             }
         }
 
-        /* ---------------- Chính điện ---------------- */
+        /* ---------------- Điện Lõi ---------------- */
 
         void RoomDien(Game g, TlState t)
         {
             world.Add(Pic("sm_dien_trong", 0, 0, WW, WH));
-            var plaque = UseBold(Lbl("Thế Lực", 80, "#e8c46a")); plaque.pickingMode = PickingMode.Ignore; plaque.style.position = Position.Absolute; plaque.style.left = 760; plaque.style.top = 80; plaque.style.width = 400; plaque.style.unityTextAlign = TextAnchor.MiddleCenter;
+            var plaque = UseBold(Lbl("Lõi Thế Giới", 72, "#e8c46a")); plaque.pickingMode = PickingMode.Ignore; plaque.style.position = Position.Absolute; plaque.style.left = 660; plaque.style.top = 86; plaque.style.width = 600; plaque.style.unityTextAlign = TextAnchor.MiddleCenter;
             world.Add(plaque);
-            var lv = TL.Level(t.Lvl); double wage = TL.WAGE * t.Disciples.Count;
+            var rl = TL.Realm(t.Lvl); double n = t.Lvl, wage = TL.WAGE * t.Disciples.Count;
             string[] lines =
             {
-                $"Cấp {Fmt.Num(t.Lvl)} · uy vọng {Fmt.Num(t.Uy)}",
-                $"{lv.Plots} ô Linh Điền · {lv.Disciples} đệ tử · {lv.Beasts} linh thú",
-                $"Chi lương {Fmt.Num(wage)} linh thạch mỗi ngày",
-                $"Nghề luyện đan cấp {Fmt.Num(t.Craft)} · lò cấp {Fmt.Num(t.Furnace)}",
+                $"{TL.CoreName(n)} · cấp {Fmt.Num(n)}/{TL.CORE_MAX}",
+                n < TL.CORE_MAX ? $"Bản nguyên {Fmt.Num(Math.Floor(t.Uy))}/{Fmt.Num(TL.CoreBn(n))} · nguyên khí {Fmt.Num(t.Lt)}/{Fmt.Num(TL.CoreNk(n))}" : $"Bản nguyên {Fmt.Num(Math.Floor(t.Uy))} · nguyên khí {Fmt.Num(t.Lt)}",
+                $"{rl.Plots} ô Linh Điền · {rl.Disciples} linh dân · {rl.Beasts} linh thú",
+                $"Điểm tiềm năng Lõi đã nhận {Fmt.Num(t.Pts)} · lương {Fmt.Num(wage)} nguyên khí mỗi ngày",
             };
-            for (int i = 0; i < lines.Length; i++) { var l = UseBold(Lbl(lines[i], 52, INK)); l.pickingMode = PickingMode.Ignore; l.style.position = Position.Absolute; l.style.left = 430; l.style.top = 600 + i * 92; world.Add(l); }
-            if (t.Lvl < TL.LEVELS.Length)
+            for (int i = 0; i < lines.Length; i++) { var l = UseBold(Lbl(lines[i], 44, INK)); l.pickingMode = PickingMode.Ignore; l.style.position = Position.Absolute; l.style.left = 380; l.style.top = 580 + i * 84; world.Add(l); }
+            // Nâng Lõi, vật phẩm mốc khi lên cảnh mới
+            if (n < TL.CORE_MAX)
             {
-                var n = TL.LEVELS[(int)t.Lvl];
-                if (n.Locked) sheetBody.Add(Txt($"Cấp {n.Lvl} chưa mở ở bản này.", 14, INKD));
-                else
+                var mile = g.TlCoreMile();
+                if (mile.Length > 0)
                 {
-                    var why = g.TlLevelUpWhy();
-                    var b = UiArt.Gold($"Lên cấp {n.Lvl}: {Fmt.Num(n.Fee)} linh thạch, cần {Fmt.Num(n.Uy)} uy vọng", () => Do(() => g.TlLevelUp(), $"Thế Lực đã lên cấp {n.Lvl}."), 40, 13 + FS);
-                    b.style.alignSelf = Align.FlexStart; b.SetEnabled(why == null); if (why != null) b.style.opacity = 0.45f; sheetBody.Add(b);
-                    if (why != null) sheetBody.Add(Txt(why, 13, RED));
+                    sheetBody.Add(Txt($"Lên cảnh {TL.REALMS[TL.RealmIdx(n + 1)].Name} cần luyện hóa thêm (mất hẳn):", 14, "#8a3a10", true));
+                    foreach (var m in mile) { double have = g.TlMileHave(m); sheetBody.Add(Txt($"· {Game.TlMileName(m)}: đang có {Fmt.Num(have)}", 13, have >= m.N ? JADE : RED)); }
                 }
+                var why = g.TlCoreUpWhy();
+                var b = UiArt.Gold($"Nâng Lõi lên {TL.CoreName(n + 1)}: {Fmt.Num(TL.CoreBn(n))} bản nguyên, {Fmt.Num(TL.CoreNk(n))} nguyên khí", () => Do(() => g.TlCoreUp(), "Lõi thế giới đã lên cấp, nhận 1 điểm tiềm năng."), 40, 13 + FS);
+                b.style.alignSelf = Align.FlexStart; b.SetEnabled(why == null); if (why != null) b.style.opacity = 0.45f; sheetBody.Add(b);
+                if (why != null) sheetBody.Add(Txt(why, 13, RED));
             }
-            sheetBody.Add(Txt($"Uy vọng: luyện thành một mẻ +1, Thượng phẩm thêm +3, Cực phẩm thêm +10, chiêu mộ một đệ tử +5, giao đơn ủy thác +1 tới +{Fmt.Num(TL.ORDER_UY_MAX)}.", 12, INKD));
+            else sheetBody.Add(Txt("Lõi thế giới đã tới cấp cao nhất.", 14, JADE, true));
+            // Luyện hóa trang bị trong túi
+            sheetBody.Add(Txt("Luyện hóa trang bị trong túi ra bản nguyên (đồ đang mặc thì tháo ra trước):", 15, "#8a5a10", true));
+            var bag = g.C.Bag.FindAll(it => it != null); bag.Sort((x, y) => TL.RefineValue(y).CompareTo(TL.RefineValue(x)));
+            var br = Row(true);
+            for (int q = 0; q <= 2; q++)
+            {
+                int qq = q; double cnt = 0, sum = 0; foreach (var it in bag) if (it.Q <= q) { cnt++; sum += TL.RefineValue(it); }
+                if (cnt == 0) continue;
+                string label = $"Hết đồ {Items.Q_NAME[q]} trở xuống ({Fmt.Num(cnt)} món, +{Fmt.Num(sum)})";
+                br.Add(Confirm("lh" + q, label, $"Bấm lần nữa: luyện hóa {Fmt.Num(cnt)} món", () => { var (k2, bn) = g.TlRefineBag(qq); return k2 > 0 ? null : "Không có món nào."; }, "#3a3014"));
+            }
+            sheetBody.Add(br);
+            if (bag.Count == 0) sheetBody.Add(Txt("Túi không có trang bị nào.", 13, INKD));
+            for (int i = 0; i < bag.Count && i < 12; i++)
+            {
+                var it = bag[i]; var r = Row(true); double id = it.Id, v = TL.RefineValue(it);
+                r.Add(Txt($"{Items.ItemName(it)} · cấp {Fmt.Num(it.Lvl)} · {Items.Q_NAME[(int)Math.Min(Items.Q_NAME.Length - 1, it.Q)]}" + (it.Plus > 0 ? $" +{Fmt.Num(it.Plus)}" : "") + $" → +{Fmt.Num(v)} bản nguyên", 13, INK));
+                if (it.Q >= 3) r.Add(Confirm("lh_" + id, "Luyện hóa", "Bấm lần nữa: luyện hóa món quý này", () => g.TlRefine(id), "#3a3014"));
+                else r.Add(Btn("Luyện hóa", () => Do(() => g.TlRefine(id)), "#3a3014", 12));
+                sheetBody.Add(r);
+            }
+            if (bag.Count > 12) sheetBody.Add(Txt($"Còn {Fmt.Num(bag.Count - 12)} món giá trị thấp hơn.", 12, INKD));
+            sheetBody.Add(Txt($"Bản nguyên của một trang bị = cấp × hệ số bậc (Thường 1, Tốt 3, Hiếm 10, Cực phẩm 40, Thần binh 200) × (1 + 0,1 × cường hóa). Dược liệu, đan, sản vật luyện hóa ở Kho (nửa giá bán). Giao đơn ủy thác, luyện thành mẻ đan cũng cho bản nguyên.", 12, INKD));
             sheetBody.Add(Txt("Nhật ký 30 ngày", 15, "#8a5a10", true));
             if (t.Log.Count == 0) sheetBody.Add(Txt("Chưa có gì.", 13, INKD));
             for (int i = t.Log.Count - 1, k = 0; i >= 0 && k < 80; i--, k++)

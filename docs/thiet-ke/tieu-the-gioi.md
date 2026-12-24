@@ -159,6 +159,25 @@ Thứ tự đã duyệt: thiết kế giao diện, tranh, chữ hiển thị tr�
 4. Khí Phường, mỏ linh khoáng.
 5. Khai ngộ và thần thông, cân bằng bằng sim, ghi tài liệu.
 
+## 9b. Đã làm
+
+**Vòng 1 (24/12/2026, làm trước khi có thiết kế; giao diện là khung khu sơn môn cũ, chờ tranh đảo nổi).**
+
+- **Đổi tên:** chữ trong game theo bảng mục 1. Nút HUD là "Tiểu Thế Giới", cổng là "Thông đạo". Chiêu mộ linh dân vẫn ở NPC thành cho tới vòng 2.
+- **Lõi thế giới:** 60 cấp, 12 cảnh (`TheLuc.REALMS`, `CoreBn`, `CoreNk`, `CoreMile`, `CoreName`); nâng ở Điện Lõi (`Game.TlCoreUp`, `TlCoreUpWhy`).
+  - Vật phẩm mốc (`TlMile`: tinh thiết, linh thạch khóa, món hàng cả phần khóa, trang bị trong túi đủ phẩm chất và cấp) bị trừ lúc lên cảnh. Món khóa dùng trước, trang bị giá trị thấp nhất dùng trước.
+  - Ô ruộng, chỗ nuôi, linh dân tối đa theo cảnh.
+- **Luyện hóa:**
+  - Trang bị trong túi luyện ở Điện Lõi (`TlRefine`, `TlRefineBag` theo phẩm chất tối đa), đồ Cực phẩm, Thần binh phải bấm hai lần.
+  - Dược liệu, đan, sản vật luyện ở Kho (`TlRefineStore`).
+  - Bản nguyên lưu ở trường `Uy` cũ.
+- **Điểm tiềm năng:** mỗi cấp Lõi 1 điểm, kể cả cấp đầu (`TlState.Pts`, `TlGrantPts`). Bái sư, trùng sinh, Thử võ công đặt lại tiềm năng thì cộng lại (`TlAttrBonus`).
+- **Ủy thác:** thưởng bản nguyên = 10 × công thức uy vọng cũ.
+- **Chuyển save:** khối `theLuc` lên bản 3 (`TlFix`). Thế Lực cấp 1, 2, 3 thành Lõi cấp 1, 3, 5; đơn ủy thác đang treo nhân 10.
+- **Ruộng quá 12 ô:** xếp 6 ô mỗi hàng, ô thu còn 62% (tạm, chờ tranh đảo rộng hơn).
+- **Test:** `TheLucTests` (`LoiTheGioiLenCapVaMocCanh`, `LuyenHoaRaBanNguyen`, `SaveThucLucChuyenSangTieuTheGioi`).
+- **Chụp:** `-lk-panel sm:dien,sm:son_mon+` (`+` là lên tới Động Thiên).
+
 ## 10. Ràng buộc kỹ thuật cho tranh
 
 Gói dữ liệu bản web (`.data.unityweb`) đang 24,68 MiB, trần Cloudflare 25 MiB (`docs/deploy-web.md` mục 4). Tranh mới phải thay tranh Thế Lực cũ chứ không cộng thêm, hoặc đi kèm cách tách gói. Tranh Thế Lực hiện:

@@ -10,8 +10,13 @@ namespace LacKiem.Sim
     {
         /// <summary>Phiên bản khối này (TheLuc.STATE_V)</summary>
         public double V;
-        /// <summary>Cấp Thế Lực, uy vọng, ví linh thạch Thế Lực, công tắc tự mua hạt</summary>
+        /// <summary>
+        /// Cấp Lõi thế giới (1..60, trước là cấp Thế Lực), bản nguyên (trước là uy vọng), ví nguyên khí (trước là linh thạch Thế Lực), công tắc
+        /// tự mua hạt
+        /// </summary>
         public double Lvl, Uy, Lt;
+        /// <summary>Số điểm tiềm năng Lõi đã cộng cho nhân vật (mỗi cấp Lõi 1 điểm): tẩy điểm, trùng sinh trả lại đúng số này</summary>
+        public double Pts;
         public bool AutoBuy;
         /// <summary>Ngày Thế Lực đã qua và số giây chơi đã tích chưa đủ một ngày</summary>
         public double Day, Secs;

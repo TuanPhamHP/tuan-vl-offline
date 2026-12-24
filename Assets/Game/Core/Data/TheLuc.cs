@@ -1,11 +1,13 @@
-// Linh Điền, Luyện Đan, Thế Lực (docs/thiet-ke/the-luc.md, chủ dự án gửi 24/12/2026): mọi con số của ba hệ thống. Ví linh thạch ở đây là
-// ví riêng của Thế Lực (mục 0), không đụng linh thạch khóa, linh thạch thường hay tiền thường. Logic ở Sim/Game.TheLuc.cs.
+// Tiểu Thế Giới (docs/thiet-ke/tieu-the-gioi.md, chủ dự án đổi từ Thế Lực ngày 24/12/2026; luật gốc Linh Điền, Luyện Đan ở the-luc.md):
+// mọi con số. Code giữ tên cũ (TheLuc, Tl*); chữ trong game là tên mới: nguyên khí (ví riêng, trường Lt), bản nguyên (trường Uy), linh dân
+// (đệ tử), Lõi thế giới 60 cấp 12 cảnh (trường Lvl). Ví nguyên khí khép kín, không đụng linh thạch khóa, linh thạch thường hay tiền thường.
+// Logic ở Sim/Game.TheLuc.cs.
 using System;
 using System.Collections.Generic;
 
 namespace LacKiem.Data
 {
-    /// <summary>Một loại cây Linh Điền: ngày chín, sản lượng, giá hạt, giá bán gốc của dược liệu (linh thạch Thế Lực)</summary>
+    /// <summary>Một loại cây Linh Điền: ngày chín, sản lượng, giá hạt, giá bán gốc của dược liệu (nguyên khí)</summary>
     public sealed class TlCropDef { public string Id, Name; public int Ripe, Yield; public double Seed, Price; }
 
     /// <summary>Bậc dược liệu theo tuổi cây chia ngày chín: từ From lần trở lên; hệ số giá, điểm phẩm khi làm chủ dược</summary>
@@ -16,7 +18,7 @@ namespace LacKiem.Data
 
     /// <summary>
     /// Đan phương: cấp đan, chủ dược (bậc của chủ dược quyết định điểm phẩm), nguyên liệu phụ, số ngày luyện, số viên một mẻ, giá bán gốc,
-    /// giá mua đan phương (0 là có sẵn), uy vọng và trung thành khi dùng làm thưởng cho đệ tử
+    /// giá mua đan phương (0 là có sẵn), bản nguyên và trung thành khi dùng làm thưởng cho linh dân
     /// </summary>
     public sealed class TlRecipeDef
     {
@@ -32,8 +34,14 @@ namespace LacKiem.Data
     /// <summary>Cấp lò: thưởng tỷ lệ, giá nâng lên cấp này, khóa (mở sau bản đầu)</summary>
     public sealed class TlFurnaceDef { public int Lvl; public double Bonus, Price; public bool Locked; }
 
-    /// <summary>Cấp Thế Lực: số ô đất, đệ tử tối đa, chỗ trong Linh thú viên, phí lên cấp, uy vọng cần, khóa (cấp 4 trở lên chưa mở)</summary>
-    public sealed class TlLevelDef { public int Lvl, Plots, Disciples, Beasts; public double Fee, Uy; public bool Locked; }
+    /// <summary>Một cảnh của Lõi thế giới (5 cấp): tên, số ô ruộng, chỗ trong Linh thú viên, linh dân tối đa; vật phẩm mốc để lên cảnh này</summary>
+    public sealed class TlRealmDef { public string Name; public int Plots, Beasts, Disciples; public TlMile[] Mile; }
+
+    /// <summary>
+    /// Một dòng vật phẩm mốc khi lên cảnh: loại (iron tinh thiết, lsk linh thạch khóa, mat món hàng trong túi theo id Ngự Các, gear trang bị
+    /// trong túi từ phẩm chất Q và cấp MinLvl), số lượng. Vật phẩm mốc bị luyện hóa mất
+    /// </summary>
+    public sealed class TlMile { public string Kind, Id; public int Q; public double MinLvl, N; }
 
     /// <summary>
     /// Linh thú nuôi ở Linh thú viên: giá con non, số ngày ăn no thì trưởng thành, khẩu phần Thanh Linh Thảo mỗi ngày, trưởng thành rồi cứ
@@ -51,29 +59,32 @@ namespace LacKiem.Data
     public sealed class TlOrderKind { public string Kind, Item; public int MaxMin, NMin, NMax; }
 
     /// <summary>
-    /// Thời tiết một ngày: xác suất; hệ số sâu bệnh, hệ số trộm; tuổi cây đang lớn cộng thêm; Dry là nắng hạn (ô không có đệ tử trồng trọt chăm
+    /// Thời tiết một ngày: xác suất; hệ số sâu bệnh, hệ số trộm; tuổi cây đang lớn cộng thêm; Dry là nắng hạn (ô không có linh dân trồng trọt chăm
     /// thì cây đang lớn không lớn hôm đó)
     /// </summary>
     public sealed class TlWeatherDef { public string Id, Name, Desc; public double P, PestK, TheftK, Grow; public bool Dry; }
 
-    /// <summary>Một món thương nhân du phương có thể bày: loại (seed hạt, beast linh thú non, recipe đan phương, buy thu mua), mã, hệ số giá, số lượng</summary>
+    /// <summary>Một món khách hư không có thể bày: loại (seed hạt, beast linh thú non, recipe đan phương, buy thu mua), mã, hệ số giá, số lượng</summary>
     public sealed class TlOfferKind { public string Kind, Item; public double PriceK; public int NMin, NMax, Min; }
 
-    /// <summary>Công việc của đệ tử</summary>
+    /// <summary>Công việc của linh dân</summary>
     public sealed class TlJobDef { public string Id, Name, Desc; }
 
     public static class TheLuc
     {
         /* ---------- Nền chung (mục 2) ---------- */
-        /// <summary>Giây chơi thực của một ngày Thế Lực (seconds_per_day); chơi thử thấy chậm thì chỉnh số này trước</summary>
+        /// <summary>Giây chơi thực của một ngày Tiểu Thế Giới (seconds_per_day); chơi thử thấy chậm thì chỉnh số này trước</summary>
         public const double SECONDS_PER_DAY = 60;
         public const int MONTH_DAYS = 30;
-        /// <summary>Mở từ cấp nhân vật này (chủ dự án chốt 24/12/2026), nhận khởi đầu: linh thạch Thế Lực, hạt, lò cấp 1, nghề cấp 1, Thế Lực cấp 1</summary>
+        /// <summary>Mở từ cấp nhân vật này (chủ dự án chốt 24/12/2026), nhận khởi đầu: nguyên khí, hạt, lò cấp 1, nghề cấp 1, Tiểu Thế Giới cấp 1</summary>
         public const double OPEN_LVL = 10, START_LT = 100;
         public const string START_SEED = "thanh_linh_thao";
         public const int START_SEEDS = 5;
-        /// <summary>Phiên bản khối dữ liệu Thế Lực trong save (the_luc.phien_ban); 2 thêm Linh thú viên, Linh Phì, ủy thác, tay nghề đệ tử</summary>
-        public const double STATE_V = 2;
+        /// <summary>
+        /// Phiên bản khối dữ liệu trong save (the_luc.phien_ban); 2 thêm Linh thú viên, Linh Phì, ủy thác, tay nghề linh dân; 3 đổi thành Tiểu Thế
+        /// Giới (cấp Thế Lực 1, 2, 3 thành Lõi cấp 1, 3, 5; thưởng đơn ủy thác thành bản nguyên)
+        /// </summary>
+        public const double STATE_V = 3;
         /// <summary>Số ngày nhật ký giữ lại</summary>
         public const int LOG_DAYS = 30;
 
@@ -153,21 +164,53 @@ namespace LacKiem.Data
         /// <summary>Hồi Khí Đan: phần nội lực tối đa hồi lại (nhân hệ số hiệu quả của phẩm)</summary>
         public const double MP_RESTORE = 0.3;
 
-        /* ---------- Thế Lực (mục 5) ---------- */
-        public static readonly TlLevelDef[] LEVELS =
+        /* ---------- Lõi thế giới (tieu-the-gioi.md mục 2, 3, 4) ---------- */
+        /// <summary>Cấp Lõi tối đa, số cấp mỗi cảnh</summary>
+        public const int CORE_MAX = 60, REALM_SIZE = 5;
+        static TlMile Iron(double n) => new TlMile { Kind = "iron", N = n };
+        static TlMile Lsk(double n) => new TlMile { Kind = "lsk", N = n };
+        static TlMile Mat(string id, double n) => new TlMile { Kind = "mat", Id = id, N = n };
+        static TlMile Gear(int q, double n, double minLvl = 0) => new TlMile { Kind = "gear", Q = q, MinLvl = minLvl, N = n };
+        /// <summary>12 cảnh (tên tạm chờ agent thiết kế) theo thứ tự; Mile là vật phẩm mốc để lên cảnh đó (cảnh đầu không có)</summary>
+        public static readonly TlRealmDef[] REALMS =
         {
-            new TlLevelDef { Lvl = 1, Plots = 4, Disciples = 2, Beasts = 2, Fee = 0, Uy = 0 },
-            new TlLevelDef { Lvl = 2, Plots = 8, Disciples = 4, Beasts = 4, Fee = 500, Uy = 50 },
-            new TlLevelDef { Lvl = 3, Plots = 12, Disciples = 6, Beasts = 6, Fee = 2000, Uy = 200 },
-            new TlLevelDef { Lvl = 4, Plots = 18, Disciples = 9, Beasts = 9, Fee = 8000, Uy = 600, Locked = true },
-            new TlLevelDef { Lvl = 5, Plots = 24, Disciples = 12, Beasts = 12, Fee = 30000, Uy = 1500, Locked = true },
+            new TlRealmDef { Name = "Hỗn Độn", Plots = 4, Beasts = 2, Disciples = 2, Mile = new TlMile[0] },
+            new TlRealmDef { Name = "Sơ Khai", Plots = 8, Beasts = 4, Disciples = 3, Mile = new[] { Iron(3000), Lsk(100) } },
+            new TlRealmDef { Name = "Linh Vực", Plots = 12, Beasts = 6, Disciples = 4, Mile = new[] { Iron(10000), Mat("vo_ngan_thuy", 1), Gear(2, 1, 30) } },
+            new TlRealmDef { Name = "Động Thiên", Plots = 16, Beasts = 6, Disciples = 5, Mile = new[] { Iron(30000), Mat("vo_ngan_thuy", 2), Gear(3, 1) } },
+            new TlRealmDef { Name = "Phúc Địa", Plots = 20, Beasts = 8, Disciples = 6, Mile = new[] { Mat("nu_oa_tinh_thach", 1), Gear(3, 3) } },
+            new TlRealmDef { Name = "Tiểu Thiên", Plots = 24, Beasts = 8, Disciples = 7, Mile = new[] { Mat("nu_oa_tinh_thach", 3), Mat("loi_luan_hoi", 1) } },
+            new TlRealmDef { Name = "Trung Thiên", Plots = 24, Beasts = 10, Disciples = 8, Mile = new[] { Mat("nu_oa_tinh_thach", 5), Mat("loi_luan_hoi", 2), Gear(4, 1) } },
+            new TlRealmDef { Name = "Đại Thiên", Plots = 24, Beasts = 10, Disciples = 9, Mile = new[] { Mat("nu_oa_tinh_thach", 8), Mat("loi_luan_hoi", 3), Gear(4, 2) } },
+            new TlRealmDef { Name = "Huyền Hoàng", Plots = 24, Beasts = 12, Disciples = 10, Mile = new[] { Mat("nu_oa_tinh_thach", 12), Mat("loi_luan_hoi", 5), Gear(4, 3) } },
+            new TlRealmDef { Name = "Thái Hư", Plots = 24, Beasts = 12, Disciples = 10, Mile = new[] { Mat("nu_oa_tinh_thach", 20), Mat("loi_luan_hoi", 8), Gear(4, 5) } },
+            new TlRealmDef { Name = "Hồng Mông", Plots = 24, Beasts = 12, Disciples = 11, Mile = new[] { Mat("nu_oa_tinh_thach", 30), Mat("loi_luan_hoi", 12), Gear(4, 8) } },
+            new TlRealmDef { Name = "Vô Cực", Plots = 24, Beasts = 12, Disciples = 12, Mile = new[] { Mat("nu_oa_tinh_thach", 50), Mat("loi_luan_hoi", 20), Gear(4, 12) } },
         };
-        public static TlLevelDef Level(double lvl) => LEVELS[Math.Max(0, Math.Min(LEVELS.Length - 1, (int)lvl - 1))];
+        /// <summary>Số thứ tự cảnh (0..11) của cấp Lõi lvl</summary>
+        public static int RealmIdx(double lvl) => Math.Max(0, Math.Min(REALMS.Length - 1, ((int)lvl - 1) / REALM_SIZE));
+        /// <summary>Cảnh của cấp Lõi lvl (số ô ruộng, chỗ nuôi, linh dân tối đa theo cảnh)</summary>
+        public static TlRealmDef Realm(double lvl) => REALMS[RealmIdx(lvl)];
+        /// <summary>Bản nguyên, nguyên khí để Lõi lên từ cấp n lên n + 1: 50 × n², 100 × n^1,5 (làm tròn lên)</summary>
+        public static double CoreBn(double n) => 50 * n * n;
+        public static double CoreNk(double n) => Math.Ceiling(100 * Math.Pow(n, 1.5));
+        /// <summary>Từ cấp n lên n + 1 là lên cảnh mới (cần vật phẩm mốc của cảnh sau)</summary>
+        public static bool CoreMile(double n) => n % REALM_SIZE == 0 && n < CORE_MAX;
+        /// <summary>Tên một cấp Lõi: "Hỗn Độn tầng 3"</summary>
+        public static string CoreName(double lvl) => Realm(lvl).Name + " tầng " + (((int)lvl - 1) % REALM_SIZE + 1);
 
-        /// <summary>Uy vọng: luyện thành 1 mẻ, cộng thêm khi ra Thượng phẩm, Cực phẩm; chiêu mộ một đệ tử</summary>
+        /// <summary>
+        /// Luyện hóa ra bản nguyên: trang bị = cấp món × REFINE_Q[phẩm chất] × (1 + REFINE_PLUS × cường hóa); dược liệu, đan, sản vật trong kho
+        /// = giá bán × REFINE_STORE_K (làm tròn xuống). Giao đơn ủy thác thưởng bản nguyên ORDER_BN_K lần công thức uy vọng cũ
+        /// </summary>
+        public static readonly double[] REFINE_Q = { 1, 3, 10, 40, 200 };
+        public const double REFINE_PLUS = 0.1, REFINE_STORE_K = 0.5, ORDER_BN_K = 10;
+        public static double RefineValue(LacKiem.Core.Item it) => it == null ? 0 : Math.Floor(Math.Max(1, it.Lvl) * REFINE_Q[(int)Math.Max(0, Math.Min(REFINE_Q.Length - 1, it.Q))] * (1 + REFINE_PLUS * Math.Max(0, it.Plus)));
+
+        /// <summary>Bản nguyên (trước là bản nguyên): luyện thành 1 mẻ, cộng thêm khi ra Thượng phẩm, Cực phẩm; hóa sinh (chiêu mộ) một linh dân</summary>
         public const double UY_BREW = 1, UY_THUONG = 3, UY_CUC = 10, UY_RECRUIT = 5;
 
-        /// <summary>Chỉ số đệ tử: linh căn, ngộ tính, thể lực ngẫu nhiên STAT_MIN..STAT_MAX; trung thành ban đầu, tối đa, mốc cảnh báo</summary>
+        /// <summary>Chỉ số linh dân: linh căn, ngộ tính, thể lực ngẫu nhiên STAT_MIN..STAT_MAX; trung thành ban đầu, tối đa, mốc cảnh báo</summary>
         public const int STAT_MIN = 20, STAT_MAX = 80;
         public const double LOYAL_START = 60, LOYAL_MAX = 100, LOYAL_WARN = 20;
         /// <summary>Ứng viên ở NPC chiêu mộ: số người, làm mới sau mỗi CANDIDATE_DAYS ngày</summary>
@@ -178,7 +221,7 @@ namespace LacKiem.Data
         /// <summary>Lương mỗi ngày mỗi người; đủ lương WAGE_STREAK ngày liên tiếp +1 trung thành, thiếu một ngày WAGE_MISS</summary>
         public const double WAGE = 2, WAGE_UP = 1, WAGE_MISS = 5;
         public const int WAGE_STREAK = 5;
-        /// <summary>Mỗi đệ tử nhận một viên đan thưởng mỗi GIFT_DAYS ngày</summary>
+        /// <summary>Mỗi linh dân nhận một viên đan thưởng mỗi GIFT_DAYS ngày</summary>
         public const int GIFT_DAYS = 5;
 
         public static readonly TlJobDef[] JOBS =
@@ -191,7 +234,7 @@ namespace LacKiem.Data
             new TlJobDef { Id = "nghi", Name = "Nghỉ", Desc = "Bị thương thì hồi phục nhanh gấp đôi" },
         };
         public static TlJobDef Job(string id) { foreach (var j in JOBS) if (j.Id == id) return j; return null; }
-        /// <summary>Việc mặc định của đệ tử mới chiêu mộ</summary>
+        /// <summary>Việc mặc định của linh dân mới chiêu mộ</summary>
         public const string JOB_NEW = "nghi";
         /// <summary>Trồng trọt: mỗi người chăm FARM_PLOTS ô; mỗi lần thu có (linh căn × FARM_BONUS_K)% thêm 1 sản lượng</summary>
         public const int FARM_PLOTS = 4;
@@ -206,12 +249,12 @@ namespace LacKiem.Data
         /// <summary>Thưởng Tụ Linh Đan thêm GIFT_STAT vào chỉ số của việc đang làm (Thượng phẩm trở lên gấp đôi); Trúc Cơ Đan thêm GIFT_POT tiềm năng</summary>
         public const double GIFT_STAT = 1, GIFT_POT = 5;
         /// <summary>
-        /// Tâm nguyện đệ tử (agent thêm 24/12/2026): mỗi ngày đệ tử chưa có tâm nguyện có WISH_P cơ hội nảy một, cách lần trước ít nhất
+        /// Tâm nguyện linh dân (agent thêm 24/12/2026): mỗi ngày linh dân chưa có tâm nguyện có WISH_P cơ hội nảy một, cách lần trước ít nhất
         /// WISH_GAP ngày; hạn WISH_DAYS ngày. Đáp ứng thì trung thành +WISH_LOYAL; từ chối −WISH_DECLINE; để quá hạn −WISH_EXPIRE
         /// </summary>
         public const double WISH_P = 0.04, WISH_LOYAL = 10, WISH_DECLINE = 3, WISH_EXPIRE = 6;
         public const int WISH_GAP = 10, WISH_DAYS = 5;
-        /// <summary>Xin tiền tiêu vặt WISH_COIN_MIN..MAX linh thạch; xin nghỉ phép WISH_REST ngày (không làm việc, vẫn nhận lương)</summary>
+        /// <summary>Xin tiền tiêu vặt WISH_COIN_MIN..MAX nguyên khí; xin nghỉ phép WISH_REST ngày (không làm việc, vẫn nhận lương)</summary>
         public const int WISH_COIN_MIN = 10, WISH_COIN_MAX = 30, WISH_REST = 3;
 
         /// <summary>Chỉ số mà mỗi việc luyện: trồng trọt linh căn, phụ luyện ngộ tính (chỉ ngày lò đang luyện), hái thuốc, chăn nuôi, canh gác thể lực</summary>
@@ -229,7 +272,7 @@ namespace LacKiem.Data
         /// <summary>Phụ luyện đan cộng (ngộ tính ÷ HELP_DIV) vào tỷ lệ, làm tròn xuống</summary>
         public const double HELP_DIV = 20;
 
-        /// <summary>Tên đệ tử: tên Việt Nam bình thường (chủ dự án 24/12/2026), ghép họ với tên đệm và tên</summary>
+        /// <summary>Tên linh dân: tên Việt Nam bình thường (chủ dự án 24/12/2026), ghép họ với tên đệm và tên</summary>
         public static readonly string[] HO = { "Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Huỳnh", "Phan", "Vũ", "Võ", "Đặng", "Bùi", "Đỗ", "Hồ", "Ngô", "Dương", "Lý", "Đinh", "Trương", "Lâm", "Mai" };
         public static readonly string[] TEN_NAM =
         {
@@ -243,7 +286,7 @@ namespace LacKiem.Data
         };
 
         /// <summary>
-        /// NPC chiêu mộ đệ tử: Người giới thiệu bang phái ở Tuyền Châu, Biện Kinh, Thành Đô (NPC JX2 chưa có vai; gắn việc ở đây để khỏi sửa
+        /// NPC chiêu mộ linh dân: Người giới thiệu bang phái ở Tuyền Châu, Biện Kinh, Thành Đô (NPC JX2 chưa có vai; gắn việc ở đây để khỏi sửa
         /// tệp sinh Jx2Maps.cs)
         /// </summary>
         public static readonly string[] RECRUITERS = { "jx100_19", "jx200_29", "jx300_28" };
@@ -280,19 +323,19 @@ namespace LacKiem.Data
         /// <summary>Khóa kho của sản vật linh thú</summary>
         public static string GoodKey(string good) => "sv_" + good;
 
-        /* ---------- Thời tiết, thương nhân du phương (agent thêm 24/12/2026) ---------- */
+        /* ---------- Thời tiết, khách hư không (agent thêm 24/12/2026) ---------- */
         /// <summary>Thời tiết của ngày kế được định lúc sang ngày, hiện suốt ngày đó để người chơi kịp lo; xác suất cộng lại bằng 1</summary>
         public static readonly TlWeatherDef[] WEATHERS =
         {
             new TlWeatherDef { Id = "nang", Name = "Nắng ráo", Desc = "Bình thường", P = 0.55, PestK = 1, TheftK = 1 },
             new TlWeatherDef { Id = "mua", Name = "Mưa phùn", Desc = "Ẩm ướt, sâu bệnh gấp đôi", P = 0.22, PestK = 2, TheftK = 1 },
-            new TlWeatherDef { Id = "han", Name = "Nắng hạn", Desc = "Ô không có đệ tử trồng trọt tưới thì cây đứng tuổi", P = 0.13, PestK = 1, TheftK = 1, Dry = true },
+            new TlWeatherDef { Id = "han", Name = "Nắng hạn", Desc = "Ô không có linh dân trồng trọt tưới thì cây đứng tuổi", P = 0.13, PestK = 1, TheftK = 1, Dry = true },
             new TlWeatherDef { Id = "suong", Name = "Sương mù", Desc = "Trộm dễ lẻn vào, gấp ba", P = 0.05, PestK = 1, TheftK = 3 },
             new TlWeatherDef { Id = "linh_vu", Name = "Linh vũ", Desc = "Mưa linh khí, cây đang lớn thêm 1 ngày tuổi", P = 0.05, PestK = 1, TheftK = 1, Grow = 1 },
         };
         public static TlWeatherDef Weather(string id) { if (id != null) foreach (var w in WEATHERS) if (w.Id == id) return w; return WEATHERS[0]; }
 
-        /// <summary>Thương nhân du phương ghé cổng sơn môn MERCHANT_STAY ngày, cách nhau MERCHANT_GAP_MIN..MAX ngày; bày MERCHANT_OFFERS món</summary>
+        /// <summary>Khách hư không ghé tiểu thế giới MERCHANT_STAY ngày, cách nhau MERCHANT_GAP_MIN..MAX ngày; bày MERCHANT_OFFERS món</summary>
         public const int MERCHANT_STAY = 3, MERCHANT_GAP_MIN = 12, MERCHANT_GAP_MAX = 20, MERCHANT_OFFERS = 3, MERCHANT_FIRST = 6;
         /// <summary>
         /// Món có thể bày: bán hạt, linh thú non, đan phương rẻ hơn giá thường (PriceK nhân giá gốc); thu mua dược liệu từ bậc Min hay đan
@@ -314,11 +357,11 @@ namespace LacKiem.Data
         /* ---------- Bảng ủy thác (agent thêm 24/12/2026) ---------- */
         /// <summary>Tối đa ORDER_SLOTS đơn; còn chỗ thì cứ ORDER_GAP ngày có thêm một đơn (giao xong hay từ chối cũng chờ); hạn ORDER_DUE_MIN..MAX ngày</summary>
         public const int ORDER_SLOTS = 3, ORDER_GAP = 2, ORDER_DUE_MIN = 6, ORDER_DUE_MAX = 12;
-        /// <summary>Thưởng linh thạch = giá bán gốc của hàng ở bậc, phẩm tối thiểu × ORDER_PAY_MIN..MAX; uy vọng = 1 + giá trị ÷ ORDER_UY_DIV, tối đa ORDER_UY_MAX</summary>
+        /// <summary>Thưởng nguyên khí = giá bán gốc của hàng ở bậc, phẩm tối thiểu × ORDER_PAY_MIN..MAX; bản nguyên = 1 + giá trị ÷ ORDER_UY_DIV, tối đa ORDER_UY_MAX</summary>
         public const double ORDER_PAY_MIN = 1.4, ORDER_PAY_MAX = 2.0, ORDER_UY_DIV = 40, ORDER_UY_MAX = 8;
         /// <summary>Đơn một món 60%, hai món 32%, ba món 8%</summary>
         public static readonly double[] ORDER_LINES_P = { 0.6, 0.92, 1 };
-        /// <summary>Hàng có thể đòi; đơn chỉ đòi thứ Thế Lực làm ra được lúc đó (đan phương đã học, Trúc Cơ Quả từ cấp 2, sản vật của linh thú đang nuôi)</summary>
+        /// <summary>Hàng có thể đòi; đơn chỉ đòi thứ Tiểu Thế Giới làm ra được lúc đó (đan phương đã học, Trúc Cơ Quả từ cấp 2, sản vật của linh thú đang nuôi)</summary>
         public static readonly TlOrderKind[] ORDER_KINDS =
         {
             new TlOrderKind { Kind = "herb", Item = "thanh_linh_thao", MaxMin = 1, NMin = 4, NMax = 10 },
@@ -358,7 +401,7 @@ namespace LacKiem.Data
             return int.TryParse(key.Substring(i + 1), out int n) ? (key.Substring(0, i), n) : (key, -1);
         }
 
-        /// <summary>Giá bán một món trong kho (linh thạch Thế Lực, làm tròn xuống); hạt không bán được (0)</summary>
+        /// <summary>Giá bán một món trong kho (nguyên khí, làm tròn xuống); hạt không bán được (0)</summary>
         public static double SellPrice(string key)
         {
             if (key != null && key.StartsWith("sv_")) { var gd = Good(key.Substring(3)); return gd != null ? gd.Price : 0; }
@@ -390,7 +433,7 @@ namespace LacKiem.Data
         public static double MpRestore(int q) => MP_RESTORE * QUALS[Math.Max(0, Math.Min(QUALS.Length - 1, q))].EffK;
 
         static readonly Dictionary<string, GoodsLook> looks = new Dictionary<string, GoodsLook>();
-        /// <summary>Thẻ món hàng của đan Thế Lực trong túi (ItemLooks.Goods tìm tới đây); không phải đan Thế Lực thì null</summary>
+        /// <summary>Thẻ món hàng của đan Tiểu Thế Giới trong túi (ItemLooks.Goods tìm tới đây); không phải đan Tiểu Thế Giới thì null</summary>
         public static GoodsLook Look(string id)
         {
             var (r, q) = BagSplit(id); if (r == null) return null;
@@ -398,18 +441,18 @@ namespace LacKiem.Data
             var rd = Recipe(r);
             return looks[id] = new GoodsLook
             {
-                Name = rd.Name + " (" + QUALS[q].Name + ")", Kind = "Đan Thế Lực", Art = "tlart:" + r, Quality = q + 1,
-                Desc = "Đan luyện ở lò Thế Lực. Cất lại kho thì không được; dùng hết rồi luyện mẻ khác.",
+                Name = rd.Name + " (" + QUALS[q].Name + ")", Kind = "Đan Tiểu Thế Giới", Art = "tlart:" + r, Quality = q + 1,
+                Desc = "Đan luyện ở lò Tiểu Thế Giới. Cất lại kho thì không được; dùng hết rồi luyện mẻ khác.",
             };
         }
-        /// <summary>Dòng công dụng của đan Thế Lực trong túi; không phải thì null</summary>
+        /// <summary>Dòng công dụng của đan Tiểu Thế Giới trong túi; không phải thì null</summary>
         public static string UseLine(string id)
         {
             var (r, q) = BagSplit(id); if (r == null) return null;
             return r == "hoi_khi_dan" ? $"Dùng: hồi {Math.Round(MpRestore(q) * 100)}% nội lực tối đa, chung hồi chiêu với bình nội lực." : "Chưa có công dụng với nhân vật.";
         }
 
-        /// <summary>Các khóa đan Thế Lực đang có trong túi (để Túi đồ liệt kê), phẩm thấp trước</summary>
+        /// <summary>Các khóa đan Tiểu Thế Giới đang có trong túi (để Túi đồ liệt kê), phẩm thấp trước</summary>
         public static List<string> BagOwned(LacKiem.Core.JsMap<double> mats)
         {
             var r = new List<string>(); if (mats == null) return r;
@@ -417,7 +460,7 @@ namespace LacKiem.Data
             return r;
         }
 
-        /// <summary>Tách khóa đan trong túi; không phải đan Thế Lực thì (null, −1)</summary>
+        /// <summary>Tách khóa đan trong túi; không phải đan Tiểu Thế Giới thì (null, −1)</summary>
         public static (string recipe, int qual) BagSplit(string id)
         {
             if (id == null || !id.StartsWith(BAG_PREFIX)) return (null, -1);

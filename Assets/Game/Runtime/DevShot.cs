@@ -509,7 +509,13 @@ namespace LacKiem.Runtime
                     {
                         string smn = sm.TrimEnd('!', '+');
                         if (sm.Contains("!")) g.TlBrewCancel();
-                        if (sm.Contains("+") && g.TL != null) { g.TL.Uy += 60; g.TL.Lt += 600; g.TlLevelUp(); }
+                        // "+": Lõi lên tới cảnh Động Thiên (16 ô ruộng, xếp gọn 6 ô mỗi hàng), đủ bản nguyên, nguyên khí, vật phẩm mốc
+                        if (sm.Contains("+") && g.TL != null)
+                        {
+                            g.TL.Uy += 1e7; g.TL.Lt += 1e6; g.C.Iron += 1e5; g.C.LsK += 1000; g.C.Mats["vo_ngan_thuy"] = g.C.Mats["vo_ngan_thuy"] + 5;
+                            for (int gi = 0; gi < 3; gi++) { g.C.Bag.Add(LacKiem.Sim.Items.MakeItem(new LacKiem.Core.Rng(40 + gi), 8e6 + gi, g.C.Sect, 40, 2)); g.C.Bag.Add(LacKiem.Sim.Items.MakeItem(new LacKiem.Core.Rng(50 + gi), 8.1e6 + gi, g.C.Sect, 40, 3)); }
+                            while (g.TL.Lvl < 16 && g.TlCoreUp() == null) { }
+                        }
                         var smp = smn.Split(':'); var tl = g.TL; app.Hud.SonMon.Show(smp[0]);
                         if (tl != null && smp.Length > 1)
                         {

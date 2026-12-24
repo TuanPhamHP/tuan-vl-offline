@@ -212,20 +212,64 @@ namespace LacKiem.Tests
         }
 
         [Test]
-        public void LenCapTheLucVaCapKhoa()
+        public void LoiTheGioiLenCapVaMocCanh()
         {
-            var g = NewG(); var t = g.TL;
-            StringAssert.Contains("uy vọng", g.TlLevelUpWhy());
-            t.Uy = 50; StringAssert.Contains("linh thạch", g.TlLevelUpWhy());
-            t.Lt = 600; Assert.IsNull(g.TlLevelUp());
-            Assert.AreEqual(2, t.Lvl); Assert.AreEqual(8, t.Plots.Count); Assert.AreEqual(100, t.Lt); Assert.AreEqual(50, t.Uy, "uy vọng không bị trừ");
-            t.Lt = 1e6; Assert.IsNull(g.TlUpgradeFurnace()); Assert.AreEqual(2, t.Furnace);
-            Assert.AreEqual(65, g.TlOdds("hoi_khi_dan", 0, "van").rate, "lò cấp 2 +5");
-            t.Uy = 199; t.Lt = 1e6; StringAssert.Contains("200 uy vọng", g.TlLevelUpWhy(), "cấp 3 đã mở, cần 200 uy vọng");
-            t.Uy = 200; Assert.IsNull(g.TlLevelUp()); Assert.AreEqual(12, t.Plots.Count); Assert.AreEqual(6, Level(t.Lvl).Beasts);
-            t.Uy = 1e6; StringAssert.Contains("chưa mở", g.TlLevelUpWhy(), "cấp 4 trở lên còn khóa");
-            Assert.IsNull(g.TlUpgradeFurnace()); Assert.AreEqual(3, t.Furnace); Assert.AreEqual(70, g.TlOdds("hoi_khi_dan", 0, "van").rate, "lò cấp 3 +10");
-            StringAssert.Contains("cao nhất", g.TlUpgradeFurnace());
+            var g = NewG(); var t = g.TL; var c = g.C;
+            Assert.AreEqual(1, t.Lvl); Assert.AreEqual(1, t.Pts, "mở Tiểu Thế Giới nhận 1 điểm tiềm năng của Lõi cấp 1");
+            StringAssert.Contains("bản nguyên", g.TlCoreUpWhy());
+            t.Uy = CoreBn(1); t.Lt = 0; StringAssert.Contains("nguyên khí", g.TlCoreUpWhy());
+            t.Lt = 1e7; double pts = c.AttrPts;
+            Assert.IsNull(g.TlCoreUp()); Assert.AreEqual(2, t.Lvl); Assert.AreEqual(0, t.Uy, "trừ 50 × 1² bản nguyên");
+            Assert.AreEqual(pts + 1, c.AttrPts, "mỗi cấp Lõi +1 điểm tiềm năng"); Assert.AreEqual(2, t.Pts);
+            // Lên tới cấp 5, lên cảnh Sơ Khai cần vật phẩm mốc
+            for (int n = 2; n < 5; n++) { t.Uy = CoreBn(n); Assert.IsNull(g.TlCoreUp()); }
+            Assert.AreEqual(5, t.Lvl); Assert.AreEqual("Hỗn Độn tầng 5", CoreName(t.Lvl)); Assert.AreEqual(4, t.Plots.Count);
+            t.Uy = CoreBn(5); StringAssert.Contains("tinh thiết", g.TlCoreUpWhy(), "lên Sơ Khai cần 3.000 tinh thiết");
+            c.Iron = 3500; StringAssert.Contains("linh thạch khóa", g.TlCoreUpWhy());
+            c.LsK = 150; Assert.IsNull(g.TlCoreUp());
+            Assert.AreEqual(6, t.Lvl); Assert.AreEqual("Sơ Khai", Realm(t.Lvl).Name); Assert.AreEqual(500, c.Iron); Assert.AreEqual(50, c.LsK, "vật phẩm mốc bị luyện hóa mất");
+            Assert.AreEqual(8, t.Plots.Count, "lên cảnh mới mở thêm ô ruộng"); Assert.AreEqual(4, Realm(t.Lvl).Beasts);
+            // Lên Linh Vực cần trang bị Hiếm cấp từ 30 trong túi: lấy món giá trị thấp nhất
+            for (int n = 6; n < 10; n++) { t.Uy = CoreBn(n); Assert.IsNull(g.TlCoreUp()); }
+            t.Uy = CoreBn(10); c.Iron = 10000; c.Mats[Shops.MatKey("vo_ngan_thuy", true)] = 1;
+            StringAssert.Contains("Hiếm", g.TlCoreUpWhy());
+            var a = Items.MakeItem(new Rng(1), 901, "thieulam", 35, 2); var b = Items.MakeItem(new Rng(2), 902, "thieulam", 50, 3); c.Bag.Add(b); c.Bag.Add(a);
+            Assert.IsNull(g.TlCoreUp()); Assert.AreEqual(11, t.Lvl); Assert.IsFalse(c.Bag.Contains(a), "lấy món Hiếm cấp 35 (giá trị thấp hơn)"); Assert.IsTrue(c.Bag.Contains(b));
+            // Tẩy tiềm năng (trả số đã cộng), bái sư, trùng sinh đặt lại theo cấp rồi cộng thêm phần này
+            Assert.AreEqual(11, g.TlAttrBonus());
+            t.Lvl = CORE_MAX; StringAssert.Contains("cao nhất", g.TlCoreUpWhy());
+        }
+
+        [Test]
+        public void LuyenHoaRaBanNguyen()
+        {
+            var g = NewG(); var t = g.TL; var c = g.C;
+            var it = Items.MakeItem(new Rng(3), 950, "thieulam", 40, 2); it.Plus = 5;
+            Assert.AreEqual(Math.Floor(40 * 10 * 1.5), RefineValue(it), "cấp 40 × Hiếm 10 × (1 + 0,1 × 5)");
+            Assert.AreEqual(200 * 60, RefineValue(Items.MakeItem(new Rng(4), 951, "thieulam", 60, 4)), "Thần binh hệ số 200");
+            c.Bag.Add(it); double bn = t.Uy;
+            Assert.IsNull(g.TlRefine(it.Id)); Assert.AreEqual(bn + 600, t.Uy); Assert.IsFalse(c.Bag.Contains(it));
+            StringAssert.Contains("không còn", g.TlRefine(it.Id), "luyện hóa hai lần chỉ tính một");
+            c.Bag.Add(Items.MakeItem(new Rng(5), 952, "thieulam", 20, 0)); c.Bag.Add(Items.MakeItem(new Rng(6), 953, "thieulam", 20, 1)); c.Bag.Add(Items.MakeItem(new Rng(7), 954, "thieulam", 20, 3));
+            var (n, got) = g.TlRefineBag(1); Assert.AreEqual(2, n, "luyện hóa hết đồ Thường, Tốt"); Assert.AreEqual(20 + 60, got); Assert.AreEqual(1, c.Bag.Count, "đồ Cực phẩm giữ lại");
+            var k = PillKey("hoi_khi_dan", 2); t.Store[k] = 4; double v = Game.TlRefineStoreValue(k);
+            Assert.AreEqual(Math.Floor(SellPrice(k) * 0.5), v); Assert.IsNull(g.TlRefineStore(k, 3)); Assert.AreEqual(1, g.TlCount(k));
+            StringAssert.Contains("không luyện hóa", g.TlRefineStore(SeedKey("thanh_linh_thao"), 1));
+        }
+
+        [Test]
+        public void SaveThucLucChuyenSangTieuTheGioi()
+        {
+            // Save bản 2 (Thế Lực cấp 2, đơn ủy thác thưởng uy vọng) nạp thành Lõi cấp 3, thưởng đơn thành bản nguyên, nhân vật nhận 3 điểm
+            var g = NewG(); var t = g.TL; double pts0 = g.C.AttrPts - t.Pts;
+            var js = SaveFile.Serialize(g.C);
+            var o = Newtonsoft.Json.Linq.JObject.Parse(js); var tl = (Newtonsoft.Json.Linq.JObject)o["theLuc"];
+            tl["v"] = 2; tl["lvl"] = 2; tl["uy"] = 77; tl["pts"] = 0; o["attrPts"] = pts0;
+            var ord = (Newtonsoft.Json.Linq.JArray)tl["orders"]; double uy0 = (double)ord[0]["uy"];
+            var h = new Game(SaveFile.Parse(o.ToString(), NOW), 3); h.Tick(0.05);
+            Assert.AreEqual(3, h.TL.Lvl); Assert.AreEqual(77, h.TL.Uy, "uy vọng thành bản nguyên một đổi một"); Assert.AreEqual(uy0 * ORDER_BN_K, h.TL.Orders[0].Uy);
+            Assert.AreEqual(3, h.TL.Pts); Assert.AreEqual(pts0 + 3, h.C.AttrPts, "nhận điểm tiềm năng theo cấp Lõi");
+            Assert.AreEqual(Realm(3).Plots, h.TL.Plots.Count);
         }
 
         [Test]
@@ -379,7 +423,7 @@ namespace LacKiem.Tests
             foreach (var l in o.Lines) t.Store[OrderKey(l.Kind, l.Item, (int)l.Min + (l.Kind == "sv" ? 0 : 1))] = l.N;
             double lt = t.Lt, uy = t.Uy; Assert.IsTrue(g.TlAttention(), "đơn giao được thì báo");
             Assert.IsNull(g.TlOrderDo(o.Id)); Assert.AreEqual(lt + o.Lt, t.Lt); Assert.AreEqual(uy + o.Uy, t.Uy);
-            Assert.GreaterOrEqual(o.Uy, 1); Assert.LessOrEqual(o.Uy, ORDER_UY_MAX); Assert.IsNotNull(g.TlOrderDo(o.Id), "giao hai lần chỉ tính một");
+            Assert.GreaterOrEqual(o.Uy, ORDER_BN_K); Assert.LessOrEqual(o.Uy, ORDER_BN_K * ORDER_UY_MAX); Assert.IsNotNull(g.TlOrderDo(o.Id), "giao hai lần chỉ tính một");
             Assert.IsNull(g.TlOrderDecline(t.Orders[0].Id)); Assert.AreEqual(1, t.Orders.Count);
             Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(1, t.Orders.Count, "giao, từ chối xong vẫn chờ đủ 2 ngày");
             var last = t.Orders[0]; Days(g, last.Due - t.Day + 1, SECONDS_PER_DAY);
