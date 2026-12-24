@@ -351,19 +351,29 @@ namespace LacKiem.Data
         /// năng thiếu nhất so với tỉ lệ, bỏ qua tiềm năng đã chạm ATTR_SOFT khi còn tiềm năng dưới mức; phần lẻ vào tiềm năng chính.
         /// Auto, Thử võ công, người chơi ảo và đồng đội dùng chung
         /// </summary>
-        public static JsMap<double> AttrSplit(JsMap<double> have, string sect, string branch, double pts)
+        public static JsMap<double> AttrSplit(JsMap<double> have, string sect, string branch, double pts, double rebirth = 0)
         {
+            double cap = Attrs.AllocCap(rebirth);
             var r = RatioOf(sect, branch); var add = new JsMap<double>(); if (r == null || !(pts > 0)) return add;
             var ks = r.Keys(); int n = (int)Math.Floor(pts);
             for (int i = 0; i < n; i++)
             {
                 string best = null; double bv = 0; bool soft = false;
-                foreach (var k in ks) if (r[k] > 0 && (have?[k] ?? 0) + add[k] < ATTR_SOFT) { soft = true; break; }
+                // Chỉ năm tiềm năng JX2 nhận điểm tự phân (Attrs.Allocatable); tỉ lệ kiểu cũ có Khí Hải thì bỏ phần đó
+                foreach (var k in ks) if (r[k] > 0 && Attrs.Allocatable(k) && (have?[k] ?? 0) + add[k] < Math.Min(ATTR_SOFT, cap)) { soft = true; break; }
                 foreach (var k in ks)
                 {
-                    double w = r[k], v = (have?[k] ?? 0) + add[k]; if (!(w > 0) || (soft && v >= ATTR_SOFT)) continue;
+                    // Trần điểm tự phân mỗi tiềm năng (Attrs.AllocCap)
+                    double w = r[k], v = (have?[k] ?? 0) + add[k]; if (!(w > 0) || !Attrs.Allocatable(k) || v >= cap || (soft && v >= ATTR_SOFT)) continue;
                     double q = v / w; if (best == null || q < bv) { best = k; bv = q; }
                 }
+                // Mọi tiềm năng trong tỉ lệ đã chạm trần: dồn sang tiềm năng JX2 khác đang thấp nhất (JX2 không cho quá trần mỗi tiềm năng)
+                if (best == null)
+                    foreach (var k in Attrs.ATTR_IDS)
+                    {
+                        double v = (have?[k] ?? 0) + add[k]; if (!Attrs.Allocatable(k) || v >= cap) continue;
+                        if (best == null || v < bv) { best = k; bv = v; }
+                    }
                 if (best == null) break;
                 add[best] += 1;
             }

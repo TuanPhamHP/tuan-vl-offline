@@ -144,11 +144,14 @@ namespace LacKiem.Sim
             };
         }
         /// <summary>Tổng điểm tiềm năng nhân vật có được ở cấp hiện tại, dùng khi tẩy điểm và migrate</summary>
+        /// <summary>Tổng điểm tiềm năng nhận từ cấp 2 tới lvl theo bảng JX2 (Attrs.PotAt), chưa gồm điểm thưởng Tiểu Thế Giới</summary>
         public static double TotalPotential(double lvl, double rebirth)
         {
-            double p = Attrs.PotPerLevel(rebirth);
-            return rebirth == 0 ? (lvl - 1) * p : 10 * p + 5 * rebirth + (lvl - 10) * p;
+            double s = 0; for (int l = 2; l <= lvl; l++) s += Attrs.PotAt(l, rebirth);
+            return s;
         }
+        /// <summary>Khóa c.Mats đánh dấu save đã trả điểm tiềm năng theo luật JX2 (Game.ToJx2Pot, 25/12/2026)</summary>
+        public const string K_POT_JX2 = "tn_jx2";
 
         /* Bảng tra dựng một lần từ ATTRS: mỗi tiềm năng cộng vào chỉ số tuyến tính nào, đổ điểm vào đường cong nào.
            Khóa LinKey, CurveKey đổi thành chỉ số mảng để calcStats không tạo object trong vòng lặp nóng. */

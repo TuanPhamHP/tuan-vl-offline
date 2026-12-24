@@ -131,7 +131,7 @@ namespace LacKiem.Runtime.UI
             hr.Add(Title($"Điểm tiềm năng còn {Fmt.Num(pts - used)}", 26)); hr.Add(Txt($"Lõi đã cho {Fmt.Num(t.Pts)} · Ngộ Đạo Đan {Fmt.Num(t.Ngo)}/{Fmt.Num(TL.NGO_MAX)}", 19, DIM)); b1.Add(hr); body.Add(b1);
             foreach (var k in Attrs.ATTR_IDS)
             {
-                var d = Attrs.ATTRS[k]; if (d == null) continue; var key = k; tiemAdd.TryGetValue(k, out double add);
+                var d = Attrs.ATTRS[k]; if (d == null || !Attrs.Allocatable(k)) continue; var key = k; tiemAdd.TryGetValue(k, out double add);
                 var r = Row(); r.style.marginBottom = 8; r.style.backgroundColor = C(BLOCK); Ui.Radius(r, 10); r.style.paddingLeft = 16; r.style.paddingRight = 8; r.style.height = 62;
                 var nl = Txt(d.Name, 21, TEXT, true); nl.style.flexGrow = 1; r.Add(nl);
                 r.Add(Txt(Fmt.Num(c.Attr[k]) + (add > 0 ? $" +{Fmt.Num(add)}" : ""), 21, add > 0 ? GOOD : HOT, true));

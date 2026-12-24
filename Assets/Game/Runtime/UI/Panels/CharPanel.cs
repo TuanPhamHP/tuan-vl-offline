@@ -122,7 +122,8 @@ namespace LacKiem.Runtime.UI
             if (CanResetAttrs(g)) { var sp = GearUi.El(); sp.style.flexGrow = 1; ah.Add(sp); ah.Add(ResetBtn(g)); }
             scroll.Add(ah);
             var ag = Grid2();
-            foreach (var k in Attrs.ATTR_IDS) ag.Add(AttrCell(g, k, sd != null ? Skills.AttrRole(c.Sect, c.Branch, k) : 0));
+            // Năm tiềm năng JX2 nhận điểm tự phân (Attrs.Allocatable, 25/12/2026)
+            foreach (var k in Attrs.ATTR_IDS) if (Attrs.Allocatable(k)) ag.Add(AttrCell(g, k, sd != null ? Skills.AttrRole(c.Sect, c.Branch, k) : 0));
             scroll.Add(ag);
             if (c.Lvl < Attrs.FREE_RESET_LVL && g.Testing == null) scroll.Add(Lbl(RESET_NOTE, 11, Theme.TX3));
 
@@ -496,6 +497,7 @@ namespace LacKiem.Runtime.UI
             string show = attrSel != null && Attrs.ATTRS[attrSel] != null ? attrSel : main;
             foreach (var k in Attrs.ATTR_IDS)
             {
+                if (!Attrs.Allocatable(k)) continue;
                 var d = Attrs.ATTRS[k]; bool isMain = k == main; int role = sd != null ? Skills.AttrRole(c.Sect, c.Branch, k) : 0; var key = k;
                 var r = Row(); r.style.height = S_AROW; r.style.flexShrink = 0; r.style.marginBottom = 2; r.style.paddingLeft = 5; r.style.paddingRight = 2;
                 GearUi.Bg(r, k == show ? Theme.BG3 : Theme.BG2, 0.9f); GearUi.Bd(r, Theme.Col(role > 0 ? Theme.Cur.Ac : Theme.LINE, role == 2 ? 0.45f : role == 1 ? 0.3f : 1)); Radius(r, 2);

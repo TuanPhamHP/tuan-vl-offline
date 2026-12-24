@@ -1,0 +1,66 @@
+// Điểm tiềm năng theo JX2 (docs/thiet-ke/van-suc.md mục 7, 25/12/2026): bảng uplevel.txt, chỉ năm tiềm năng JX2 nhận điểm tự phân, save cũ
+// được trả lại điểm một lần.
+using System.Linq;
+using LacKiem.Bot;
+using LacKiem.Data;
+using LacKiem.Sim;
+using NUnit.Framework;
+
+namespace LacKiem.Tests
+{
+    public class TiemNangJx2Tests
+    {
+        [Test]
+        public void BangDiemMoiCap()
+        {
+            // Cột chưa chuyển sinh: 3 + ⌊cấp/10⌋ ở cấp 2–99
+            for (int l = 2; l <= 99; l++) Assert.AreEqual(3 + l / 10, Attrs.PotAt(l, 0), "cấp " + l);
+            Assert.AreEqual(0, Attrs.PotAt(1, 0)); Assert.AreEqual(12, Attrs.PotAt(110, 0), "trên cấp 99 bằng cấp 99");
+            // Tổng tới cấp 99 theo sáu cột (uplevel.txt): 744, 864, 984, 1.085, 1.185, 1.285
+            double[] top = { 744, 864, 984, 1085, 1185, 1285 };
+            for (int r = 0; r < top.Length; r++) Assert.AreEqual(top[r], Chars.TotalPotential(99, r), "chuyển sinh " + r);
+            Assert.AreEqual(1285, Chars.TotalPotential(99, 9), "trùng sinh quá 5 lần dùng cột 5");
+            Assert.AreEqual(44, Chars.TotalPotential(14, 0)); Assert.AreEqual(333, Chars.TotalPotential(60, 0));
+        }
+
+        [Test]
+        public void ChiNamTiemNangNhanDiem()
+        {
+            CollectionAssert.AreEquivalent(new[] { "coluc", "noinang", "thechat", "phanxa", "cambien" }, Attrs.ATTR_IDS.Where(Attrs.Allocatable));
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Lvl = 20; c.AttrPts = Chars.TotalPotential(20, 0);
+            var g = new Game(c, 1); double pts = c.AttrPts;
+            g.AddAttr("khihai", 5); g.AddAttr("mayman", 5); g.AddAttr("ychi", 5);
+            Assert.AreEqual(pts, c.AttrPts, "Khí Hải, Ý Chí, May Mắn không nhận điểm tự phân");
+            g.AddAttr("coluc", 5); Assert.AreEqual(5, c.Attr["coluc"]); Assert.AreEqual(pts - 5, c.AttrPts);
+            // Tỉ lệ tự phân kiểu cũ có Khí Hải (Nga Mi) không đổ điểm vào đó
+            var add = Skills.AttrSplit(null, "ngami", null, 40);
+            Assert.AreEqual(0, add["khihai"]); Assert.AreEqual(40, Attrs.ATTR_IDS.Sum(k => add[k]), 1e-9);
+        }
+
+        [Test]
+        public void TranDiemTuPhan()
+        {
+            // JX2: tối đa 350 điểm tự phân mỗi tiềm năng, sau Phục Sinh 1–5 là 450, 500, 550, 600, 650
+            Assert.AreEqual(350, Attrs.AllocCap(0)); Assert.AreEqual(450, Attrs.AllocCap(1)); Assert.AreEqual(650, Attrs.AllocCap(5)); Assert.AreEqual(650, Attrs.AllocCap(8));
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Lvl = 99; c.AttrPts = Chars.TotalPotential(99, 0);
+            var g = new Game(c, 1); c.AttrPts = 744; c.Attr = Chars.EmptyAttr();
+            g.AddAttr("coluc", 400); Assert.AreEqual(350, c.Attr["coluc"], "không vượt 350"); Assert.AreEqual(744 - 350, c.AttrPts);
+            var add = Skills.AttrSplit(c.Attr, "thieulam", null, c.AttrPts);
+            Assert.AreEqual(0, add["coluc"], "auto không cộng thêm vào tiềm năng đã chạm trần");
+        }
+
+        [Test]
+        public void SaveCuDuocTraDiemMotLan()
+        {
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Lvl = 40;
+            c.Attr["coluc"] = 100; c.Attr["khihai"] = 60; c.Attr["mayman"] = 35; c.AttrPts = 0; c.Mats.Delete(Chars.K_POT_JX2);
+            var g = new Game(c, 1);
+            Assert.IsTrue(Attrs.ATTR_IDS.All(k => c.Attr[k] == 0), "trả lại mọi điểm đã phân");
+            Assert.AreEqual(Chars.TotalPotential(40, 0) + g.TlAttrBonus(), c.AttrPts, "điểm chưa phân bằng tổng theo bảng JX2");
+            Assert.AreEqual(1, c.Mats[Chars.K_POT_JX2]);
+            // Lần dựng sau không trả lại nữa
+            g.AddAttr("coluc", 10); var g2 = new Game(c, 1);
+            Assert.AreEqual(10, c.Attr["coluc"], "chỉ trả điểm một lần");
+        }
+    }
+}

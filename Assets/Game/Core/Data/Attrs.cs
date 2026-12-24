@@ -74,7 +74,42 @@ namespace LacKiem.Data
         public const double CRIT_DMG_BASE = 1.6;
 
         /// <summary>Điểm tiềm năng mỗi cấp theo số lần trùng sinh</summary>
-        public static double PotPerLevel(double rebirth) => Math.Floor(5 + 0.5 * rebirth);
+        /// <summary>
+        /// Điểm tiềm năng nhận khi lên từng cấp 2…99 theo bảng uplevel.txt của server JX2 (docs/thiet-ke/van-suc.md mục 7, chủ dự án 25/12/2026:
+        /// bám sát JX2): cột 0 là 3 + ⌊cấp/10⌋, cột 1…5 là Phục Sinh 1…5 (cho nhiều hơn từ khoảng cấp 66; trùng sinh n của game dùng cột min(n, 5)). Trước bản này
+        /// game cho 5 điểm mỗi cấp, cộng 0,5 mỗi lần trùng sinh
+        /// </summary>
+        static readonly string[] POT_LV_SRC =
+        {
+            "3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,9,10,10,10,10,10,10,10,10,10,10,11,11,11,11,11,11,11,11,11,11,12,12,12,12,12,12,12,12,12,12",
+            "3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,9,10,10,10,10,12,12,12,12,12,12,12,12,12,12,12,14,14,14,14,14,15,15,16,16,16,17,20,23,30,40",
+            "3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,9,10,10,10,10,12,12,14,14,14,14,14,16,16,16,16,16,16,16,18,18,18,18,20,20,24,26,28,32,40,62",
+            "3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,10,10,10,10,10,12,12,14,14,14,14,14,16,16,16,16,16,16,16,18,18,18,18,20,20,29,36,43,52,65,87",
+            "3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,10,10,10,10,10,14,14,16,16,16,16,16,16,18,18,18,18,18,18,20,20,20,20,20,20,33,45,57,69,75,99",
+            "3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,10,10,10,10,10,18,18,20,20,20,20,20,20,22,22,22,22,22,22,24,24,24,24,24,24,36,48,60,70,84,100",
+        };
+        static int[][] potLv;
+        /// <summary>Điểm tiềm năng nhận khi lên cấp lvl với số lần trùng sinh rebirth (cột min(rebirth, 5)); cấp trên 99 bằng điểm cấp 99 cùng cột</summary>
+        public static double PotAt(double lvl, double rebirth)
+        {
+            if (potLv == null)
+            {
+                var t = new int[POT_LV_SRC.Length][];
+                for (int k = 0; k < t.Length; k++) { var f = POT_LV_SRC[k].Split(','); t[k] = new int[f.Length]; for (int i = 0; i < f.Length; i++) t[k][i] = int.Parse(f[i]); }
+                potLv = t;
+            }
+            int l = (int)Math.Floor(lvl); if (l < 2) return 0;
+            var col = potLv[(int)Math.Max(0, Math.Min(potLv.Length - 1, rebirth))];
+            return col[Math.Min(l, 99) - 2];
+        }
+        /// <summary>
+        /// Trần điểm tự phân vào một tiềm năng (JX2: 350, sau Phục Sinh 1–5 là 450, 500, 550, 600, 650; tổng mỗi thuộc tính vẫn trần 999 ở
+        /// Jx2Combat.ATTR_CAP). Trùng sinh n của game dùng mức Phục Sinh min(n, 5)
+        /// </summary>
+        static readonly double[] ALLOC_CAP = { 350, 450, 500, 550, 600, 650 };
+        public static double AllocCap(double rebirth) => ALLOC_CAP[(int)Math.Max(0, Math.Min(ALLOC_CAP.Length - 1, rebirth))];
+        /// <summary>Tiềm năng được tự phân điểm: năm tiềm năng JX2 (Jx2Attrs.POT5). Khí Hải, Ý Chí, May Mắn của game chỉ còn nhận từ dòng đồ</summary>
+        public static bool Allocatable(string k) => Array.IndexOf(Jx2Attrs.POT5, k) >= 0;
 
         /* ---------- Ngũ hành ---------- */
         public static readonly string[] ELEMS = { "kim", "moc", "thuy", "hoa", "tho" };

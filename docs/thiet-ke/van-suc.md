@@ -84,12 +84,14 @@ So với hệ thống hiện tại:
 | Tiềm năng tự phân | 5: Sức mạnh, Thân pháp, Nội công, Gân cốt, Linh hoạt | 8: năm tiềm năng JX2 cộng Khí Hải, Ý Chí, May Mắn (riêng của game) |
 | Điểm mỗi cấp | 3 + ⌊cấp/10⌋ ở cấp 2–99, cấp 100 không cho (`uplevel.txt`) **[S]** | 5 cố định, cộng 0,5 mỗi lần trùng sinh |
 | Tổng tới cấp 14 / 30 / 60 / 90 / 99 | 44 / 120 / 333 / 636 / 744 **[S]** | 65 / 145 / 295 / 445 / 490 |
-| Chuyển sinh | cột riêng cho chuyển sinh 1–5, từ khoảng cấp 70 cho nhiều hơn (cấp 99: 864, 984, 1.085, 1.185, 1.285) **[S]** | 10 × điểm mỗi cấp + 5 × số lần trùng sinh + phần còn lại |
+| Phục Sinh (năm cột sau của bảng, `csm_fusheng*`) | cột riêng cho Phục Sinh 1–5, từ khoảng cấp 70 cho nhiều hơn (cấp 99: 864, 984, 1.085, 1.185, 1.285) **[S]**; Chuyển Sinh 1–5 chỉ tẩy điểm và hạ cấp về 90, 88, 86, 84, 79 | 10 × điểm mỗi cấp + 5 × số lần trùng sinh + phần còn lại |
 | Điểm tự cộng theo hệ phái | có (bảng `84f762fc`, khoảng 80–90 điểm ở cấp 99) **[S]** | có sẵn (`Jx2Combat.Bounce`), giữ nguyên |
-| Trần mỗi tiềm năng | 999 **[S]** | 999 (`Jx2Combat.ATTR_CAP`), giữ nguyên |
+| Trần điểm tự phân mỗi tiềm năng | 350, sau Phục Sinh 1–5 là 450, 500, 550, 600, 650 **[S][V]** | không có (auto dừng mềm ở 350) |
+| Trần tổng mỗi tiềm năng | 999 **[S]** | 999 (`Jx2Combat.ATTR_CAP`), giữ nguyên |
 
 Quyết định **[Đ]** (theo yêu cầu bám sát JX2 server):
-- Điểm tiềm năng mỗi cấp lấy đúng bảng `uplevel.txt`, theo cột chuyển sinh min(số lần trùng sinh, 5); cấp trên 99 (game cho tới 125) mỗi cấp bằng điểm của cấp 99 cùng cột.
+- Điểm tiềm năng mỗi cấp lấy đúng bảng `uplevel.txt`; trùng sinh n của game dùng cột Phục Sinh min(n, 5) (phiên lackiem-5c chỉ ra năm cột sau là Phục Sinh, không phải Chuyển Sinh); cấp trên 99 (game cho tới 125) mỗi cấp bằng điểm của cấp 99 cùng cột.
+- Trần điểm tự phân mỗi tiềm năng 350, trùng sinh 1–5 trở lên dùng mức Phục Sinh 450 tới 650 (`Attrs.AllocCap`), áp cả cho auto tự phân.
 - Chỉ năm tiềm năng JX2 được tự phân. Khí Hải, Ý Chí, May Mắn thôi nhận điểm tự phân; dòng đồ cộng vào ba khóa này vẫn có tác dụng như cũ (không đổi đồ đang có).
 - Save cũ: lần nạp đầu sau bản này trả lại toàn bộ điểm đã phân (kể cả điểm ở ba tiềm năng riêng) và đặt điểm chưa phân bằng tổng mới theo bảng JX2 cộng điểm thưởng Tiểu Thế Giới (Ngộ Đạo Đan), như khi tẩy điểm; nhật ký báo cho người chơi. Đánh dấu trong `Char.Mats` để chỉ chạy một lần, không tăng `SAVE_V`.
 
@@ -113,4 +115,9 @@ Quyết định **[Đ]** (theo yêu cầu bám sát JX2 server):
 
 ## 11. Khi code
 
-(Ghi khi làm từng vòng.)
+### Vòng A, tiềm năng JX2 (25/12/2026)
+
+- `Attrs.PotAt` (bảng nhúng từ `uplevel.txt`, sáu cột), `Chars.TotalPotential` cộng bảng từ cấp 2; `Attrs.Allocatable` (năm tiềm năng JX2), `Attrs.AllocCap` (350, 450 tới 650); `Game.AddAttr` và `Skills.AttrSplit` theo hai luật này. Khi mọi tiềm năng trong tỉ lệ tự phân của phái đã chạm trần, auto dồn phần còn lại sang tiềm năng JX2 đang thấp nhất **[Đ]**.
+- `Game.ToJx2Pot` chạy một lần lúc dựng `Game` (cờ `Char.Mats["tn_jx2"]`): trả lại mọi điểm đã phân, điểm chưa phân bằng tổng theo bảng cộng điểm Tiểu Thế Giới, nhật ký báo người chơi. Không tăng `SAVE_V` (phiên lackiem-5c dùng số 24 cho Thương Hải Di Châu).
+- Bảng Nhân vật (máy tính, điện thoại) và màn phân điểm ở Tiểu Thế Giới chỉ hiện năm tiềm năng nhận điểm.
+- Sim 64 giờ (10 phái), trước và sau vòng A, cùng HEAD 31ce7e5 (đã có độ cứng quái MobScale): cấp sau 64 giờ Thiếu Lâm 27 → 24, Võ Đang 36 → 35, Nga Mi 32 → 31, Đường Môn 36 → 33, Ngũ Độc 41 → 40, Cái Bang 40 → 39, Dương Gia 46 → 45, Côn Lôn 32 → 36, Minh Giáo 39 → 39, Thúy Yên 42 → 39; chết Thiếu Lâm 0 → 13, Võ Đang 0 → 2, Nga Mi 6 → 0, Côn Lôn 14 → 12, phái khác 0; kẹt 0. Đầu game chậm hơn vì JX2 cho 3 tới 5 điểm mỗi cấp thay cho 5; từ khoảng cấp 48 trở đi JX2 cho nhiều hơn.

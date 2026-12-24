@@ -165,6 +165,7 @@ namespace LacKiem.Sim
             // Đồ cũ chưa có mẫu JX2 đổi sang đồ JX2 cùng ô, cùng cấp (cần bảng mẫu đã nạp, Data/Jx2Items)
             ToJx2Items();
             ToJx2Base();
+            ToJx2Pot();
             StarterKit();
             SectWeaponFix();
             ToJx2Books();

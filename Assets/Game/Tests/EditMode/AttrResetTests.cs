@@ -38,7 +38,7 @@ namespace LacKiem.Tests
             Assert.IsTrue(g.Player.Hp <= a.HpMax && g.Player.Mp <= a.MpMax && g.Player.Hp > 0, "sinh lực, nội lực vượt mức tối đa mới");
             // Tẩy không giới hạn số lần; lần hai khi chưa cộng lại thì không làm gì
             rev = g.Rev; Assert.IsTrue(!g.ResetAttrs() && g.Rev == rev && c.AttrPts == all, "tẩy lần hai khi chưa cộng mà vẫn đổi state");
-            g.AddAttr(Attrs.ATTR_IDS[3], 4); Assert.IsTrue(g.ResetAttrs() && c.AttrPts == all, "không tẩy được lần nữa");
+            g.AddAttr("phanxa", 4); Assert.IsTrue(g.ResetAttrs() && c.AttrPts == all, "không tẩy được lần nữa");
         }
 
         [Test]

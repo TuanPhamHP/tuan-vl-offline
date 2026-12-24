@@ -181,7 +181,7 @@ namespace LacKiem.Sim
             var k = Economy.RebirthCost(c.Rebirth); c.Money -= k.Money; c.LsT -= k.LsT; c.Mats["loiLuanHoi"] = c.Mats["loiLuanHoi"] - k.Core;
             c.Rebirth++; c.Lvl = Economy.REBIRTH_START; c.Xp = 0; c.Attr = Chars.EmptyAttr(); c.AttrPts = Chars.TotalPotential(Economy.REBIRTH_START, c.Rebirth) + TlAttrBonus();
             GrantMounts(false); Refresh(); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax;
-            Emit(new RebirthEvent { N = c.Rebirth }); Log("Trùng sinh lần " + Js.Num(c.Rebirth) + ". Về cấp " + Js.Num(Economy.REBIRTH_START) + ", mỗi cấp nhận " + Js.Num(Attrs.PotPerLevel(c.Rebirth)) + " điểm tiềm năng.", "good");
+            Emit(new RebirthEvent { N = c.Rebirth }); Log("Trùng sinh lần " + Js.Num(c.Rebirth) + ". Về cấp " + Js.Num(Economy.REBIRTH_START) + ", có " + Js.Num(c.AttrPts) + " điểm tiềm năng; lên cấp nhận điểm theo bảng chuyển sinh " + Js.Num(Math.Min(5, c.Rebirth)) + " của JX2.", "good");
             Rev++; return true;
         }
         /** Bái sư được không: đang là Tân Thủ, đủ cấp, đúng giới tính phái nhận */
@@ -315,8 +315,22 @@ namespace LacKiem.Sim
         public HotKey HotKeyOf(string key) { var h = Hb.Keys.TryGet(key, out var v) ? v : null; return h != null && Slottable(h.S) ? h : null; }
 
         /// <summary>k: AttrId</summary>
-        public void AddAttr(string k, double n = 1) { var c = C; n = Math.Min(n, c.AttrPts); if (n <= 0) return; c.Attr[k] += n; c.AttrPts -= n; Refresh(); }
+        public void AddAttr(string k, double n = 1) { var c = C; n = Math.Min(Math.Min(n, c.AttrPts), Attrs.AllocCap(c.Rebirth) - c.Attr[k]); if (n <= 0 || !Attrs.Allocatable(k)) return; c.Attr[k] += n; c.AttrPts -= n; Refresh(); }
         /// <summary>Tổng điểm tiềm năng đã cộng vào tám tiềm năng</summary>
+        /// <summary>
+        /// Save trước luật tiềm năng JX2 (25/12/2026, docs/thiet-ke/van-suc.md mục 7): trả lại mọi điểm đã phân, kể cả điểm ở Khí Hải, Ý Chí,
+        /// May Mắn, rồi đặt điểm chưa phân bằng tổng theo bảng JX2 cộng điểm thưởng Tiểu Thế Giới, như khi tẩy điểm. Chạy một lần (Chars.K_POT_JX2)
+        /// </summary>
+        void ToJx2Pot()
+        {
+            var c = C; if (c.Mats[Chars.K_POT_JX2] >= 1) return;
+            c.Mats[Chars.K_POT_JX2] = 1;
+            double spent = AttrSpent(), total = Chars.TotalPotential(c.Lvl, c.Rebirth) + TlAttrBonus();
+            if (spent <= 0 && c.AttrPts == total) return;
+            c.Attr = Chars.EmptyAttr(); c.AttrPts = total;
+            var names = new List<string>(); foreach (var k in Jx2Attrs.POT5) names.Add(Attrs.ATTRS[k].Name);
+            Log("Điểm tiềm năng đổi theo luật JX2: mỗi cấp nhận 3 tới 12 điểm tùy cấp, chỉ " + string.Join(", ", names) + " nhận điểm. Đã trả lại toàn bộ, có " + Js.Num(total) + " điểm để phân lại.", "info");
+        }
         public double AttrSpent() { double n = 0; var c = C; foreach (var k in Attrs.ATTR_IDS) n += c.Attr[k]; return n; }
         /// <summary>Lý do chưa tẩy điểm tiềm năng miễn phí được; null là tẩy được. Dưới cấp Attrs.FREE_RESET_LVL thì tẩy được, không tính lúc Thử võ công</summary>
         public string ResetAttrsWhy()
