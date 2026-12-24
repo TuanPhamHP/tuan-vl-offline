@@ -131,6 +131,61 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>
+        /// Dựng cảnh Văn Sức để chụp (docs/thiet-ke/van-suc.md vòng D), RNG cố định để ảnh lặp lại được. Bỏ mọi Văn Sức cũ rồi cho cấp 90
+        /// mặc đủ năm món Hoàn Mỹ bộ Long Văn cấp 4 (mũ +7, áo +3, nhẫn +11, ngọc bội +15) cùng ít Lưu Kim, Thiên Văn Thạch. "char_vs" mở bảng
+        /// Nhân vật ("+" mở sẵn thẻ ô Văn Sức Quán); "bag_vs" thêm một mũ Vô Hạ bộ Phượng Văn vào ô đầu Túi đồ và mở thẻ của nó; "vansuc"
+        /// mở bảng Văn Sức thẻ Cường hóa chọn sẵn mũ +7; "vansuc_pc" thêm bốn mũ Vô Hạ cấp 2 (một món chính, ba nguyên liệu) và một mũ Phổ
+        /// Thông không hợp, mở thẻ Nâng phẩm chất chọn sẵn món chính và hai nguyên liệu; "shop_cxx" mở quầy Chiết Xung Xã với danh vọng 6.500
+        /// (mũ, áo, quần mở bán; nhẫn, ngọc bội còn khóa). Trả mã bảng cần mở
+        /// </summary>
+        static string VsSeed(LacKiem.Sim.Game g, string shot, bool pick)
+        {
+            var c = g.C; c.Lvl = VanSuc.REQ_LVL;
+            foreach (var sl in VanSuc.SLOTS) c.Equip.Delete(sl);
+            c.Bag.RemoveAll(VanSuc.Is);
+            g.Refresh();
+            var rng = new LacKiem.Core.Rng(25);
+            LacKiem.Core.Item Add(string id, double q, double plus)
+            {
+                var it = VanSuc.Make(VanSuc.Piece(id), q, c.NextId++, rng); it.Plus = plus;
+                if (LacKiem.Sim.Chars.BagFull(c)) c.Bag.RemoveAt(c.Bag.Count - 1);
+                c.Bag.Add(it); return it;
+            }
+            string[] worn = { "116_26", "113_27", "114_28", "115_29", "117_30" }; double[] plus = { 7, 3, 0, 11, 15 };
+            LacKiem.Core.Item mu = null;
+            for (int i = 0; i < worn.Length; i++) { var it = Add(worn[i], 3, plus[i]); if (i == 0) mu = it; g.Equip(it); }
+            var m = c.Mats ??= new LacKiem.Core.JsMap<double>();
+            m[Shops.MatKey(VanSuc.LUU_KIM, false)] = 9; m[Shops.MatKey(VanSuc.LUU_KIM, true)] = 3;
+            m[Shops.MatKey(VanSuc.THIEN_VAN, false)] = 2; m[Shops.MatKey(VanSuc.THIEN_VAN, true)] = 2;
+            LacKiem.Runtime.UI.VanSucPanel.DevTab = -1; LacKiem.Runtime.UI.VanSucPanel.DevSel = null; LacKiem.Runtime.UI.VanSucPanel.DevMats = 0;
+            if (shot == "bag_vs")
+            {
+                var it = Add("116_31", 2, 5); c.Bag.Remove(it); c.Bag.Insert(0, it);
+                LacKiem.Runtime.UI.BagPanel.DevPickFirst = true; g.Rev++;
+                return "bag";
+            }
+            if (shot == "vansuc")
+            {
+                Add("113_16", 1, 2); Add("115_12", 0, 0);
+                LacKiem.Runtime.UI.VanSucPanel.DevTab = 0; LacKiem.Runtime.UI.VanSucPanel.DevSel = mu;
+                return VanSuc.PANEL;
+            }
+            if (shot == "vansuc_pc")
+            {
+                var main = Add("116_16", 2, 4); Add("116_19", 2, 0); Add("116_17", 2, 6); Add("116_20", 2, 0); Add("116_18", 1, 0);
+                LacKiem.Runtime.UI.VanSucPanel.DevTab = 1; LacKiem.Runtime.UI.VanSucPanel.DevSel = main; LacKiem.Runtime.UI.VanSucPanel.DevMats = 2;
+                return VanSuc.PANEL;
+            }
+            if (shot == "shop_cxx")
+            {
+                c.LsK = 99999; c.Fame = 6500; LacKiem.Runtime.UI.ShopPanel.Only = VanSuc.SHOP;
+                return "shop-linh";
+            }
+            if (pick) LacKiem.Runtime.UI.CharPanel.DevSlot = VanSuc.MU;
+            return "char";
+        }
+
+        /// <summary>
         /// Dựng tiến độ Năng động để chụp đủ ba trạng thái mốc như mockup: cấp 60, hôm nay 85 điểm (mốc 20, 40 đã nhận, 70 chờ nhận, 100
         /// là mốc kế tiếp), vài việc làm dở; tab Tuần thì tuần này 560 điểm, ba mốc đầu đã nhận, 500 chờ nhận. Mở bảng ở đúng tab con
         /// </summary>
@@ -385,6 +440,20 @@ namespace LacKiem.Runtime
                     // chưa khóa ở ô đầu, mở sẵn thẻ của nó; "shop_kx" Ngự Các mục Kỳ Trân Các, chọn sẵn Túi Kim Xà
                     string shotTag = pid == "char_kx" || pid == "bag_kx" || pid == "shop_kx" ? pid : null;
                     if (shotTag != null) pid = KxSeed(g, shotTag, pick);
+                    // Văn Sức (vòng D, VsSeed): "char_vs", "char_vs+", "bag_vs", "vansuc", "vansuc_pc", "shop_cxx"; ba cảnh sau đứng cạnh Lưu Thi Anh
+                    if (pid == "char_vs" || pid == "bag_vs" || pid == "vansuc" || pid == "vansuc_pc" || pid == "shop_cxx")
+                    {
+                        shotTag = pid;
+                        var vn = pid == "char_vs" || pid == "bag_vs" ? null : LacKiem.Data.World.Npc(VanSuc.NPC);
+                        if (vn != null && g.Map.Def.Id != vn.Map)
+                        {
+                            g.Enter(vn.Map, new LacKiem.Core.Pt(vn.X, vn.Y + 1)); float w0 = Time.realtimeSinceStartup; yield return new WaitForSecondsRealtime(0.5f);
+                            while (Jx2MapView.Busy && Time.realtimeSinceStartup - w0 < 20) yield return null;
+                            yield return new WaitForSecondsRealtime(1.5f);
+                        }
+                        if (vn != null) { g.Player.X = vn.X; g.Player.Y = vn.Y + 1; }
+                        pid = VsSeed(g, shotTag, pick);
+                    }
                     // Thương Hải Châu: "pearl", "pearl_bo", "pearl_id", "pearl_ql", "pearl_tach", "pearl_gt" dựng sẵn châu rồi mở bảng ở tab tương ứng
                     if (pid.StartsWith("pearl", StringComparison.Ordinal)) { shotTag = pid; LacKiem.Runtime.UI.PearlPanel.DevSeed(g, pid); pid = "pearl"; }
                     // "chat_many": 90 tin dài trong nhật ký rồi mở cửa sổ chat, soi lúc tin dồn quá khung (từng vẽ các dòng đè lên nhau)
@@ -435,6 +504,7 @@ namespace LacKiem.Runtime
                     app.Hud.Panels?.Close(); LacKiem.Runtime.UI.BagPanel.DevPickFirst = false; LacKiem.Runtime.UI.BagPanel.DevGoods = null; LacKiem.Runtime.UI.BagPanel.DevBulk = 0; LacKiem.Runtime.UI.CharPanel.DevMount = false; LacKiem.Runtime.UI.CharPanel.DevSlot = null;
                     LacKiem.Runtime.UI.ShopPanel.DevGrp = null; LacKiem.Runtime.UI.ShopPanel.DevPick = null;
                     LacKiem.Runtime.UI.ShopPanel.DevTab = -1; LacKiem.Runtime.UI.ShopPanel.DevCart = false; LacKiem.Runtime.UI.ShopPanel.DevLast = false; yield return new WaitForSecondsRealtime(0.4f);
+                    LacKiem.Runtime.UI.VanSucPanel.DevTab = -1; LacKiem.Runtime.UI.VanSucPanel.DevSel = null; LacKiem.Runtime.UI.VanSucPanel.DevMats = 0;
                 }
                 cm.targetTexture = null; app.Hud.RenderTo(null);
 #if UNITY_EDITOR

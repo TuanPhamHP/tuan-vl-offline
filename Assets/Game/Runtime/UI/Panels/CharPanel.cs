@@ -26,7 +26,7 @@ namespace LacKiem.Runtime.UI
         public override bool Themed => true;
         public override bool SheetFill => true;
         public override bool Dense => true;
-        public override Vector2 SheetBox => Tall ? new Vector2(0, S_TH) : new Vector2(S_W, S_H);
+        public override Vector2 SheetBox => Tall ? new Vector2(0, S_TH + S_TVS) : new Vector2(S_W, S_H);
 
         /// <summary>Ô trang bị của bảng máy tính và khoảng dành cho tên ô bên dưới: bốn hàng 4 × (60 + 18) − 8 = 304, bản ba hàng cũ là 3 × (68 + 24) − 8 = 268</summary>
         const float SLOT = 60, ROW_GAP = 18;
@@ -36,6 +36,8 @@ namespace LacKiem.Runtime.UI
         /// </summary>
         /// <summary>Màn dọc: chiều cao cửa sổ, chiều cao khối trang bị ở trên, bề rộng khối tiềm năng ở dưới (khối thuộc tính lấy phần còn lại)</summary>
         const float S_TH = 690, S_TEQ = 304, S_TATTR = 186;
+        /// <summary>Màn dọc: chiều cao thêm cho hàng Văn Sức giữa khối trang bị và hai khối dưới (cửa sổ cao hơn đúng chừng ấy, màn thấp thì co)</summary>
+        const float S_TVS = 96;
         const float S_W = 640, S_H = 372, S_SLOT = 50, S_EQUIP = 232, S_STAT = 176, S_ATTR = 190, S_LINE = 14, S_AROW = 28, S_ACT = 34;
         /// <summary>Tiềm năng đang xem mô tả ở khối tiềm năng của tờ; null là tiềm năng chính của phái</summary>
         string attrSel;
@@ -87,6 +89,8 @@ namespace LacKiem.Runtime.UI
             mid.Add(Portrait(c, sd, tone));
             mid.Add(SlotCol(g, RIGHT));
             scroll.Add(mid);
+            /* ---- Văn Sức: hàng năm ô và điểm công, thủ năm hệ (docs/thiet-ke/van-suc.md mục 6) ---- */
+            var vsb = VsBlock(g, VsMode.Desk); vsb.style.marginTop = 6; scroll.Add(vsb);
 
             /* ---- Phái, cấp, vũ khí dùng được ---- */
             var info = Row(true); info.style.justifyContent = Justify.SpaceBetween; info.style.marginTop = 8;
@@ -209,6 +213,7 @@ namespace LacKiem.Runtime.UI
             var eq = EquipBlock(g, sd, tone);
             if (tall) { eq.style.width = StyleKeyword.Auto; eq.style.height = S_TEQ; eq.style.marginBottom = 8; }
             root.Add(eq);
+            if (tall) { var vsb = VsBlock(g, VsMode.Wide); vsb.style.marginBottom = 8; root.Add(vsb); }
             var low = root;
             if (tall) { low = Row(); low.style.flexGrow = 1; low.style.flexShrink = 1; low.style.minHeight = 0; low.style.alignItems = Align.Stretch; root.Add(low); }
             if (sel == MountUi.SLOT)
@@ -455,6 +460,8 @@ namespace LacKiem.Runtime.UI
             foreach (var id in PT_IDS) sc.Add(PointRow(g, id, true));
             sc.Add(Rule());
             if (ptSel != null) { sc.Add(TierTable(g, ptSel, true)); return blk; }
+            // Văn Sức (màn ngang): năm ô nhỏ và điểm công, thủ năm hệ; màn dọc đã có hàng riêng dưới khối trang bị
+            if (!Tall) { sc.Add(VsBlock(g, VsMode.Col)); sc.Add(Rule()); }
             void L(string k, string v) => sc.Add(Line(k, v));
             sc.Add(Line("Sinh lực", Fmt.Num(s.HpMax), "#ff7a70", "#ff7a70")); sc.Add(Line("Nội lực", Fmt.Num(s.MpMax), "#6fb4ff", "#6fb4ff"));
             L("Ngoại công", Range(s.PatkMin, s.PatkMax)); L("Nội công", Range(s.MatkMin, s.MatkMax));
@@ -725,6 +732,86 @@ namespace LacKiem.Runtime.UI
         {
             return MountUi.Card(g, g.CurMount, width, id => { Msg = null; Note = null; if (!g.UseMount(id)) { if (id != g.C.Mount) Fail(g.MountWhy(id) ?? "Không đổi được."); } else Note = "Đổi sang " + Mounts.Get(id).Name + "."; Host.Refresh(); },
                 acts ? MountActs(g) : null);
+        }
+
+        /* ---------- Văn Sức (docs/thiet-ke/van-suc.md mục 6) ---------- */
+
+        /// <summary>Kiểu khối Văn Sức: Desk bảng máy tính, Col cột thuộc tính của tờ ngang (hẹp), Wide hàng riêng của tờ dọc</summary>
+        enum VsMode { Desk, Col, Wide }
+        /// <summary>Tên ngắn năm ô (JX2: Văn Sức-Quán, Y, Trang, hai ô Giới Chỉ) cho ô trống nhỏ và tên dưới ô</summary>
+        static readonly string[] VS_SHORT = { "Quán", "Y", "Trang", "Giới Chỉ", "Giới Chỉ" };
+        /// <summary>Màu nhãn năm hệ (Theme), điểm công đỏ và điểm thủ xanh như bảng F3 của JX2 (VNG)</summary>
+        static readonly string[] VS_ELE_COL = { Theme.KIM, Theme.MOC, Theme.THUY, Theme.HOA, Theme.THO };
+        const string VS_ATK = "#ff7a70", VS_DEF = "#6fb4ff";
+
+        /// <summary>
+        /// Khối Văn Sức: đầu khối (số món đang mặc, bộ đang bật, chú thích công đỏ thủ xanh), hàng năm ô (chạm ô đang mặc thì mở thẻ đồ kèm
+        /// Tháo ra như ô trang bị; ô trống thì nhắc nguồn nhận), hàng điểm công, thủ năm hệ đọc từ Stats.EleAtk, EleDef (null là 0)
+        /// </summary>
+        VisualElement VsBlock(Game g, VsMode mode)
+        {
+            var c = g.C; var st = g.Player.St; bool desk = mode == VsMode.Desk, col = mode == VsMode.Col;
+            float cell = desk ? 50 : col ? 28 : 40; int fs = desk ? 12 : col ? 10 : 11;
+            var blk = GearUi.El(); blk.style.flexShrink = 0;
+            if (!col)
+            {
+                GearUi.Bg(blk, Theme.BG1, 0.9f); GearUi.Bd(blk, Theme.Col(Theme.LINE)); Radius(blk, 3);
+                blk.style.paddingLeft = blk.style.paddingRight = desk ? 8 : 6; blk.style.paddingTop = blk.style.paddingBottom = desk ? 6 : 4;
+            }
+            else blk.style.marginBottom = 2;
+
+            // Số món đang mặc và bộ đang bật (đủ năm ô cùng một mã bộ khác 0, như Chars.VanSucStats)
+            int n = 0; double suit = -1;
+            foreach (var k in VanSuc.SLOTS) { var p = VanSuc.Piece(c.Equip[k]?.T); if (p == null) continue; n++; suit = n == 1 ? p.Suit : suit == p.Suit ? suit : 0; }
+            var sd = n >= VanSuc.SuitNeed && suit > 0 ? VanSuc.Suit(suit) : null;
+            var hd = Row(); hd.style.flexShrink = 0; hd.style.marginBottom = desk ? 5 : 3;
+            hd.Add(Lbl("Văn Sức", fs + 1, Theme.Cur.Ac, true));
+            string info = n == 0 && c.Lvl < VanSuc.REQ_LVL ? $"mở từ cấp {Fmt.Num(VanSuc.REQ_LVL)}" : $"{n}/{VanSuc.SLOTS.Length}" + (sd != null ? " · bộ " + sd.Name : "");
+            var il = Lbl(info, fs - 1, sd != null ? Theme.SETC : Theme.TX3); il.style.marginLeft = 5; il.style.flexGrow = 1; il.style.flexShrink = 1; il.style.minWidth = 0;
+            il.style.whiteSpace = WhiteSpace.NoWrap; il.style.overflow = Overflow.Hidden; hd.Add(il);
+            var la = Lbl("công", fs - 1, VS_ATK); la.style.flexShrink = 0; hd.Add(la);
+            var ld = Lbl("thủ", fs - 1, VS_DEF); ld.style.flexShrink = 0; ld.style.marginLeft = 4; hd.Add(ld);
+            blk.Add(hd);
+
+            // Hàng năm ô, cột đều nhau; tên ngắn dưới ô ở bảng máy tính
+            var cells = Row(); cells.style.flexShrink = 0; cells.style.justifyContent = Justify.SpaceBetween; cells.style.alignItems = Align.FlexStart;
+            for (int i = 0; i < VanSuc.SLOTS.Length; i++)
+            {
+                var k = VanSuc.SLOTS[i]; var it = c.Equip[k];
+                var w = GearUi.El(); w.style.alignItems = Align.Center; w.style.flexShrink = 0; w.style.width = desk ? cell + 14 : cell;
+                w.Add(GearUi.SlotCell(g, k, it, sel == k, () =>
+                {
+                    Msg = null; Note = null;
+                    if (it == null) Note = c.Lvl < VanSuc.REQ_LVL ? $"Văn Sức mở từ cấp {Fmt.Num(VanSuc.REQ_LVL)}." : "Ô Văn Sức còn trống: nhận khắc bản ở Bách Hiểu Sinh (Đại Lý phủ), mở trong hành trang rồi mặc vào.";
+                    else sel = sel == k ? null : k;
+                    Host.Refresh();
+                }, cell, VS_SHORT[i], desk ? 10 : col ? 7 : 9));
+                if (desk) { var l = Lbl(VS_SHORT[i], 10, it != null ? Theme.TX2 : Theme.TX4); l.style.unityTextAlign = TextAnchor.MiddleCenter; l.style.marginTop = 1; w.Add(l); }
+                cells.Add(w);
+            }
+            blk.Add(cells);
+
+            // Điểm công (đỏ), thủ (xanh) năm hệ; máy tính một ô mỗi hệ ghi ngang, tờ thì cột dưới mỗi ô ghi đứng
+            var er = Row(); er.style.flexShrink = 0; er.style.marginTop = desk ? 6 : 3; er.style.justifyContent = Justify.SpaceBetween; er.style.alignItems = Align.Stretch;
+            for (int i = 0; i < Attrs.ELEMS.Length; i++)
+            {
+                double atk = st?.EleAtk != null && i < st.EleAtk.Length ? st.EleAtk[i] : 0, def = st?.EleDef != null && i < st.EleDef.Length ? st.EleDef[i] : 0;
+                var b = GearUi.El(); b.style.flexShrink = 0; GearUi.Bg(b, Theme.BG2, 0.9f); GearUi.Bd(b, Theme.Col(Theme.LINE)); Radius(b, 2);
+                var nm = Lbl(Attrs.ELEM_NAME[Attrs.ELEMS[i]], fs - 1, VS_ELE_COL[i], true); nm.style.whiteSpace = WhiteSpace.NoWrap;
+                var a = Lbl(Fmt.Num(atk), fs, VS_ATK, true); var d = Lbl(Fmt.Num(def), fs, VS_DEF, true);
+                foreach (var x in new[] { nm, a, d }) { x.style.unityTextAlign = TextAnchor.MiddleCenter; x.style.flexShrink = 0; }
+                if (desk)
+                {
+                    b.style.flexDirection = FlexDirection.Row; b.style.alignItems = Align.Center; b.style.flexGrow = 1; b.style.flexBasis = 0; b.style.marginLeft = i > 0 ? 4 : 0;
+                    b.style.paddingLeft = b.style.paddingRight = 5; b.style.height = 22;
+                    nm.style.flexGrow = 1; nm.style.unityTextAlign = TextAnchor.MiddleLeft; a.style.marginRight = 5;
+                }
+                else { b.style.width = cell; b.style.paddingTop = b.style.paddingBottom = 1; b.style.alignItems = Align.Center; }
+                b.Add(nm); b.Add(a); b.Add(d);
+                er.Add(b);
+            }
+            blk.Add(er);
+            return blk;
         }
 
         void Unequip(Game g, string k)

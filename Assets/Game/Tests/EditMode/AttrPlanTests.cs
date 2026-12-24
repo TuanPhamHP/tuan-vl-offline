@@ -110,6 +110,16 @@ namespace LacKiem.Tests
             StringAssert.Contains("Kim Chung Tráo khi vận cộng thêm 0,7 ngoại phòng mỗi điểm", Skills.AttrNote("thieulam", "jx2", "thechat"));
         }
 
+        [Test]
+        public void MoTaMoiNhanhKhongLoi()
+        {
+            // Mọi nhánh, mọi tiềm năng: tâm pháp có khóa ngoài năm chỉ số đầu của K_STATS (maxdmg, atkp, mpregen, burst) từng làm AttrNote ném
+            // IndexOutOfRange, bảng Nhân vật dựng dở (Văn Sức vòng D, 25/12/2026)
+            foreach (var b in Skills.BRANCHES)
+                foreach (var k in Attrs.ATTR_IDS)
+                    Assert.DoesNotThrow(() => Skills.AttrNote(b.Sect, b.Id, k), b.Id + " " + k);
+        }
+
         /// <summary>Game dựng sẵn ở bãi đầu với nhân vật đã vào nhánh, cấp 60, chiêu cho trước ở cấp cao nhất; tiềm năng cho trước</summary>
         static Game Ready(string sect, string branch, string attr, double pts, params string[] skills)
         {

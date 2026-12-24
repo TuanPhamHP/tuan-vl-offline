@@ -252,6 +252,8 @@ namespace LacKiem.Runtime.UI
             string qh = Theme.QHex(it.Q);
             // Món JX2: icon gốc 36 px, tên, yêu cầu và thuyết minh theo mẫu (Data/Jx2Items)
             var jx = Jx2Items.Get(it.T);
+            // Văn Sức (docs/thiet-ke/van-suc.md mục 6): phẩm chất riêng, dòng cấp, hệ, kháng đúng hệ, ba dòng theo tên chỉ số của game, thưởng bộ
+            var vs = VanSuc.Piece(it.T);
 
             // Lớp quầng ngoài màu phẩm chất (USS không có box-shadow), trong là khung tối
             var outer = El(); outer.style.width = width; outer.style.flexShrink = 0; Bd(outer, Theme.QCol(it.Q, 0.14f), 3); Radius(outer, 5);
@@ -282,7 +284,7 @@ namespace LacKiem.Runtime.UI
             plate.style.backgroundColor = Theme.QCol(it.Q, 0.07f); plate.style.marginBottom = 7;
             var nm = Lbl(Items.ItemName(it).ToUpperInvariant() + (it.Plus > 0 ? " +" + Fmt.Num(it.Plus) : ""), compact ? 14 : 17, qh, true);
             nm.style.unityTextAlign = TextAnchor.MiddleCenter; nm.style.letterSpacing = 0.5f; plate.Add(nm);
-            var qn = Cap(Items.Q_NAME[Mathf.Clamp((int)it.Q, 0, Items.Q_NAME.Length - 1)], qh, 10, 3); qn.style.marginTop = 2; plate.Add(qn);
+            var qn = Cap(vs != null ? VanSuc.QName(it.Q) : Items.Q_NAME[Mathf.Clamp((int)it.Q, 0, Items.Q_NAME.Length - 1)], qh, 10, 3); qn.style.marginTop = 2; plate.Add(qn);
             box.Add(plate);
 
             // 3, 4. Loại, chỉ số gốc
@@ -290,6 +292,12 @@ namespace LacKiem.Runtime.UI
             // Kim Xà: số sao và cấp dưỡng thành (vòng 1 luôn là cấp 1, docs/thiet-ke/kim-xa.md)
             var kx = KimXa.Piece(it.T);
             if (kx != null) box.Add(Line("Kim Xà", $"{Fmt.Num(kx.Star)} sao · dưỡng thành cấp 1"));
+            // Văn Sức: cấp món, hệ, phẩm chất, cường hóa; điểm thủ đúng hệ theo cấp cường hóa hiện tại (VanSuc.Fastness)
+            if (vs != null)
+            {
+                box.Add(Line("Văn Sức", $"cấp {Fmt.Num(vs.Lvl)} · {VanSuc.ElemName(vs)} · {VanSuc.QName(it.Q)} · " + (it.Plus > 0 ? $"cường hóa +{Fmt.Num(it.Plus)}" : "chưa cường hóa")));
+                box.Add(Line("Kháng hệ", VanSuc.FastText(vs, it.Plus), null, Theme.AFF));
+            }
             // Chỉ số JX2 (docs/thiet-ke/chien-dau-jx2.md mục 4): vũ khí ngoại công, nội công min–max, giáp ngoại phòng, nội phòng; so với món
             // đang mặc theo giữa khoảng. Đồ lớp nền cũ giữ công, phòng, sinh lực
             if (Items.HasJx2Base(it))
@@ -345,7 +353,7 @@ namespace LacKiem.Runtime.UI
                     if (f.Live.Length > 0) box.Add(Lbl(Jx2Attrs.FixedText(f), 13, Theme.AFF));
                     else { var d = Lbl(Jx2Attrs.FixedText(f) + " (chưa có tác dụng)", 12, Theme.TX4); d.style.whiteSpace = WhiteSpace.Normal; box.Add(d); }
                 }
-                foreach (var line in Jx2Attrs.Lines(it.Affix)) box.Add(Lbl(line, 13, Theme.AFF));
+                foreach (var line in vs != null ? VanSuc.LineTexts(it.Affix) : Jx2Attrs.Lines(it.Affix)) box.Add(Lbl(line, 13, Theme.AFF));
                 // Dòng ẩn của Kim Xà: mờ, kèm cấp dưỡng thành mở dòng (như tooltip VNG)
                 if (it.Hide != null)
                     for (int i = 0; i < it.Hide.Count; i++)
@@ -374,6 +382,22 @@ namespace LacKiem.Runtime.UI
                     string txt = Jx2Attrs.SuitText(suit, k) + (k >= on ? $" (cần {Fmt.Num(Jx2Attrs.SuitNeed(suit, k + 1))} món)" : "") + (!live ? " (chưa có tác dụng)" : "");
                     var l = Lbl(txt, lit ? 13 : 12, lit ? Theme.SETC : Theme.TX4); l.style.whiteSpace = WhiteSpace.Normal; box.Add(l);
                 }
+            }
+
+            // 8. Thưởng bộ Văn Sức (cấp 4–6): tên bộ, số món cùng bộ đang mặc trên năm; cả ba dòng chỉ bật khi đủ năm món (VanSuc.SuitNeed)
+            var vsSuit = vs != null && vs.Suit != 0 ? VanSuc.Suit(vs.Suit) : null;
+            if (vsSuit != null)
+            {
+                int worn = VanSuc.SuitWorn(c.Equip, vsSuit.Id, w => Chars.IsActive(c, w)); bool on = worn >= VanSuc.SuitNeed;
+                box.Add(Sep());
+                box.Add(Lbl($"Bộ {vsSuit.Name} ({Fmt.Num(worn)}/{Fmt.Num(VanSuc.SuitNeed)})", 13, on ? Theme.SETC : Theme.TX3, true));
+                if (!compact)
+                    foreach (var (txt, live) in VanSuc.SuitTexts(vsSuit))
+                    {
+                        bool lit = on && live;
+                        string t = txt + (!on ? $" (cần {Fmt.Num(VanSuc.SuitNeed)} món)" : "") + (!live ? " (chưa có tác dụng)" : "");
+                        var l = Lbl(t, lit ? 13 : 12, lit ? Theme.SETC : Theme.TX4); l.style.whiteSpace = WhiteSpace.Normal; box.Add(l);
+                    }
             }
 
             // 9. Lời dẫn
@@ -428,7 +452,8 @@ namespace LacKiem.Runtime.UI
             }
             if (it.Plus > 0)
             {
-                var p = Lbl("+" + Fmt.Num(it.Plus), 11, Theme.TX1, true); Abs(p, null, null, 3, 1); b.Add(p);
+                // Ô nhỏ (ô Văn Sức ở cột thuộc tính của tờ) dùng chữ nhỏ để +n không phủ kín icon
+                var p = Lbl("+" + Fmt.Num(it.Plus), size < 32 ? 8 : 11, Theme.TX1, true); Abs(p, null, null, size < 32 ? 2 : 3, size < 32 ? 0 : 1); b.Add(p);
             }
         }
 
@@ -448,14 +473,14 @@ namespace LacKiem.Runtime.UI
         }
 
         /// <summary>Ô trang bị trên bảng Nhân vật: ô trống hiện tên ô mờ; ⚠ khi món mất hiệu lực</summary>
-        public static Button SlotCell(Game g, string slot, Item it, bool sel, Action click, float size = 68)
+        public static Button SlotCell(Game g, string slot, Item it, bool sel, Action click, float size = 68, string emptyName = null, int emptySize = 11)
         {
             var b = new Button(click) { text = "" };
             b.style.width = size; b.style.height = size; NoMargin(b); Pad(b, 0, 0); Radius(b, 3);
             if (it == null)
             {
                 Bg(b, Theme.BG1, 0.85f); Bd(b, Theme.Col(Theme.LINE));
-                var n = Lbl(Items.SLOT_NAME[slot], 11, Theme.TX4); n.style.unityTextAlign = TextAnchor.MiddleCenter; Abs(n, 0, 0, 0, 0); b.Add(n);
+                var n = Lbl(emptyName ?? Items.SLOT_NAME[slot], emptySize, Theme.TX4); n.style.unityTextAlign = TextAnchor.MiddleCenter; Abs(n, 0, 0, 0, 0); b.Add(n);
                 return b;
             }
             string qh = Theme.QHex(it.Q);

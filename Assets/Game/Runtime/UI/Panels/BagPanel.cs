@@ -368,8 +368,8 @@ namespace LacKiem.Runtime.UI
                 if (cur != null) { var gap = GearUi.El(); gap.style.height = 8; sc.Add(gap); sc.Add(GearUi.Card(g, cur, "Đang mặc", true, false, null, null, cw)); }
             }
             finally { GearUi.ArtScale = 1; }
-            var info = Lbl($"Phân giải được {Fmt.Num(Items.IronYield(it))} tinh thiết.", 12, Theme.TX4);
-            info.style.marginTop = 6; sc.Add(info);
+            // Kim Xà, Văn Sức không phân giải: không ghi số tinh thiết
+            if (Items.CanDismantle(it)) { var info = Lbl($"Phân giải được {Fmt.Num(Items.IronYield(it))} tinh thiết.", 12, Theme.TX4); info.style.marginTop = 6; sc.Add(info); }
 
             var acts = Row(); acts.style.flexShrink = 0; acts.style.marginTop = 6;
             void Add(Button b) { b.style.height = S_ACT; b.style.flexGrow = 1; b.style.flexBasis = 0; b.style.fontSize = 13; acts.Add(b); }
@@ -441,6 +441,7 @@ namespace LacKiem.Runtime.UI
             row.Add(GearUi.Card(g, it, cur != null ? "Đồ mới" : "Ô đang trống", false, true, cur, power, NEW_W, acts.ToArray()));
             col.Add(row);
 
+            if (!Items.CanDismantle(it)) return;
             var info = Lbl($"Phân giải được {Fmt.Num(Items.IronYield(it))} tinh thiết.", 11, Theme.TX4);
             info.style.marginTop = 6; info.style.unityTextAlign = UnityEngine.TextAnchor.MiddleRight; col.Add(info);
         }

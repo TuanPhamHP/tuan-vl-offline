@@ -14,6 +14,8 @@ namespace LacKiem.Runtime.UI
             // Thương Hải Châu (mở từ nút trong bảng Nhân vật như btnLeftPearl của JX2)
             h.Add(new PearlPanel());
             h.Add(new SmithPanel());
+            // Văn Sức: cường hóa, nâng phẩm chất ở Thiên Công Xảo Thủ Lưu Thi Anh (mở từ hộp thoại NPC)
+            h.Add(new VanSucPanel());
             h.Add(new ShopPanel());
             h.Add(new WelfarePanel());
             h.Add(new ArenaPanel());

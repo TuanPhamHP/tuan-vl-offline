@@ -717,13 +717,8 @@ namespace LacKiem.Runtime
                     case VanSuc.ROLE:
                         Say(VanSuc.NPC_SAY);
                         body.Add(UiArt.Gold("Chiết Xung Xã", () => { CloseNpc(); ShopPanel.Only = VanSuc.SHOP; Panels?.Open("shop-linh"); }, 32, 14));
-                        body.Add(UiArt.Gold("Cường hóa, nâng phẩm chất", () =>
-                        {
-                            // TODO vòng D: đăng ký bảng VanSuc.PANEL ("vansuc", thẻ Cường hóa gọi g.VsEnhance, thẻ Nâng phẩm chất gọi g.VsQuality);
-                            // chưa có bảng thì báo, lệnh của Game đã xong
-                            if (Panels == null || !Panels.Has(VanSuc.PANEL)) { Toast("Sẽ mở ở bản sau"); return; }
-                            CloseNpc(); Panels.Open(VanSuc.PANEL);
-                        }, 32, 14));
+                        // Bảng Văn Sức (VanSucPanel, vòng D): thẻ Cường hóa gọi g.VsEnhance, thẻ Nâng phẩm chất gọi g.VsQuality
+                        body.Add(UiArt.Gold("Cường hóa, nâng phẩm chất", () => { CloseNpc(); Panels?.Open(VanSuc.PANEL); }, 32, 14));
                         break;
                     // Võ Lâm Minh trưởng lão Bách Hiểu Sinh: một lần nhận chỉ dẫn Văn Sức từ cấp 90
                     case VanSuc.GUIDE_ROLE:

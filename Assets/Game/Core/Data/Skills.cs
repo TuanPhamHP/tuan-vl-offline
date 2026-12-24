@@ -321,7 +321,9 @@ namespace LacKiem.Data
             double atk = k == (noi ? "noinang" : "coluc") ? (ex?[0] ?? 1) : k == "phanxa" ? (ex?[1] ?? 0) : k == "cambien" ? (ex?[2] ?? 0) : 0;
             if (atk > 0) parts.Add("mỗi điểm cộng " + N(atk) + " " + kind + (k == "phanxa" || k == "cambien" ? " nhờ tâm pháp của hệ" : ""));
             var hit = new List<string>();
-            string[] what = { "sát thương", "ngoại phòng", "nội phòng", "chính xác", "tốc thi triển" };
+            // Cùng thứ tự K_STATS (dmg, pdef, mdef, acc, haste, maxdmg, atkp, mpregen, burst); trước chỉ có năm tên nên tâm pháp có khóa
+            // maxdmg, atkp, mpregen, burst làm bảng Nhân vật ném IndexOutOfRange (Văn Sức vòng D, 25/12/2026)
+            string[] what = { "sát thương", "ngoại phòng", "nội phòng", "chính xác", "tốc đánh", "sát thương tối đa", "công kích", "hồi nội lực", "tốc thi triển" };
             foreach (var s in Of(sect, branch))
             {
                 // Tâm pháp luôn có tác dụng, tăng sức chỉ khi đang vận: cộng theo thuộc tính lúc tung chiêu
@@ -329,7 +331,7 @@ namespace LacKiem.Data
                 {
                     if (map == null) continue;
                     foreach (var kv in map)
-                        if (SplitK(kv.Key, out int st, out int ai) && Attrs.ATTR_IDS[ai] == k && kv.Value > 0) parts.Add(s.Name + when + " cộng thêm " + N(kv.Value) + " " + what[st] + " mỗi điểm");
+                        if (SplitK(kv.Key, out int st, out int ai) && Attrs.ATTR_IDS[ai] == k && kv.Value > 0 && st < what.Length) parts.Add(s.Name + when + " cộng thêm " + N(kv.Value) + " " + what[st] + " mỗi điểm");
                 }
                 var ak = s.Hi?.AttrK ?? s.AttrK; var dk = s.Hi?.DpsK ?? s.DpsK;
                 if ((ak != null && ak[k] > 0) || (dk != null && dk[k] > 0)) hit.Add(s.Name);
