@@ -120,10 +120,11 @@ OVR = {
     739: {'lvtab': {'Mp': [8, 8, 9, 9, 10]}, 'note': 'Mỗi giây bắn một loạt 10 mũi tỏa 150 độ trong 10 giây, JX2 bắn 5 loạt cách nhau 2 giây.',
           'why': 'không niệm; thế đứng 10 giây đi được với tốc 20%, tăng phòng thủ, khiên chặn đòn bay, mỗi giây một loạt 10 mũi tỏa 150 độ (chủ dự án 22/12/2026, JX2 5 loạt cách 2 giây); tung chiêu khác thì thế đứng tan như JX2 (đòn thường không tính); nội lực đúng từng cấp'},
     # Chánh Khí Tiễn: bắn một mũi tên (đạn tốc 150) mang độc 10 giây; bản sinh thành vùng nổ tại điểm nhắm. Server: mỗi giây mất 88% →
-    # 220% lực đánh với quái (22% → 66% với người chơi); độc quy đổi như bộ sinh (X% × 1,5, trần 1,5): 1,32 ở cấp 1, chạm trần từ cấp 2.
+    # 220% lực đánh với quái (22% → 66% với người chơi); độc đúng số JX2 từ lô 5 (Dps 0,22 → 0,66, quái nhận thêm DpsNpcK); vòng 4 lô 15 bỏ
+    # bảng Debuff.Dps 1,32 → 1,5 còn sót của bản quy đổi cũ (đè lên số JX2, độc gấp khoảng 6 lần).
     # Nội lực theo bậc 4 (cấp 1–3), 7 (cấp 4–6), 10 (cấp 7–9). Tầng 2 (chiêu 772) cộng thẳng 3300 sát thương chưa có (SkillUp chưa có Flat)
     740: {'kind': 'bolt', 'radius': 0.5, 'impact': 0.632, 'debuff_dur': 10,
-          'lvtab': {'Debuff.Dps': [1.32] + [1.5] * 8, 'Mp': [4, 4, 4, 7, 7, 7, 10, 10, 10]},
+          'lvtab': {'Mp': [4, 4, 4, 7, 7, 7, 10, 10, 10]},
           'why': 'một mũi tên mang độc 10 giây (không phải vùng nổ); độc theo phần với quái 88% → 220% lực đánh mỗi giây quy đổi kẹp trần 1,5; nội lực theo bậc 4, 7, 10'},
     # Huyễn Thần Quyết (server): tăng sức 10 phút, mỗi cấp một hiệu ứng riêng (cấp 1 ngũ hành ngẫu nhiên, cấp 2 sát thương âm 75%, cấp 3
     # chuyển 50% lực đánh sang nội công, cấp 4 lực đánh +15% và tiêu hao nội lực +20%, cấp 5 đòn đánh 20% làm chậm 30% trong 2 giây, cấp 6
@@ -171,7 +172,8 @@ OVR = {
 
     # ---------------- Route 23: Côn Lôn Thiên Sư ----------------
     # Ngự Phong Quyết: tốc chạy +40% → +100% (tối đa 100%), duy trì 5 giây; bản sinh 8 giây, trần 60%
-    1022: {'buff': {'Speed': 1.0}, 'buff_dur': 5, 'lo': {'buff': {'Speed': 0.4}},
+    # vòng 4 lô 15: tầng 2 (chiêu con 1037, 8% → 15%) thêm 30% né trong 5 giây
+    1022: {'buff': {'Speed': 1.0}, 'buff_dur': 5, 'lo': {'buff': {'Speed': 0.4}}, 'ups': [{'buff': {'Dodge': 0.3}}],
            'why': 'tốc chạy +40% → +100% trong 5 giây như mô tả'},
     # Cuồng Lôi Phù: "tại phạm vi ngẫu nhiên xuất hiện 9 đạo Lạc Lôi"; bán kính rải lấy theo skill_param1 = skill_param2 = 11
     # (11 × 16 / 60 / 2 ≈ 1,5 ô, ước lượng), mỗi mục tiêu vẫn ăn 3 đạo

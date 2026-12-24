@@ -25,6 +25,8 @@ OVR = {
     # 25 Phong Ma côn pháp, 28 Vô Thường côn pháp: bỏ chỉnh tay định thân cố định 20% (24/12/2026), bộ sinh đọc xác suất server theo cấp
     # (25: 10%, 12%, 15%, 17%, 20%; 28: 8% → 20%). Tầng 2 Nhập Ma Cầu Phật (25) là đòn lấy lực đánh tối đa (state_maximumattack), tầng 2
     # Vô Định Vô Pháp (28) thêm đánh lui khoảng 0,8 ô (damage_knockback 3): SkillUp chưa có cờ lực đánh tối đa và đẩy lùi nên K giữ 1
+    # vòng 4 lô 15: tầng Vô Định Vô Pháp (chiêu con 168) đánh lui 3 đơn vị đạn (48 điểm, 0,8 ô)
+    28: {'ups': [{'name': 'Vô Định Vô Pháp', 'k': 1, 'push': 0.8}]},
     29: {'push': 0.8, 'debuff': {'Stun': True}, 'debuff_dur': 0.5,
          'why': 'xung kích "100% đẩy lui đối phương", "chặn đối phương xuất chiêu 50% → 100%": đẩy lùi 0,8 ô (mức mặc định z = 3, ước lượng) và choáng 0,5 giây làm ngắt chiêu '
                 '(giữ quy đổi, 24/12/2026). Tầng 2 Xả Thân Thành Phật +500 điểm sát thương và bỏ qua 25% → 100% phản đòn chưa làm: SkillUp chưa có Flat, chiêu chưa có trường bỏ qua phản đòn'},
@@ -74,7 +76,7 @@ OVR = {
                 '(state_magic_parmor_poi_add). Giảm bị đánh gãy chiêu 5% → 15% chưa có vì game chưa có cơ chế gãy chiêu'},
     53: {'buff': {'PShield': 10000, 'PShieldK': 10, 'CcRoot': 1.0, 'CcSlow': 1.0, 'CcKnock': 0},
          'lo': {'buff': {'PShield': 2000, 'PShieldK': 6, 'CcRoot': 0.5, 'CcSlow': 0.5, 'CcKnock': 0}},
-         'ups': [{'buff': {'PShield': 15000}}],
+         'ups': [{'buff': {'PShield': 15000, 'PdefR': 0.05}}],
          'lvtab': {'Buff.CcRoot': [0.5, 0.5, 0.75, 0.75, 1.0, 1.0], 'Buff.CcSlow': [0.5, 0.5, 0.75, 0.75, 1.0, 1.0],
                    'Ups.0.Buff.PShield': [4000, 6200, 8400, 10600, 12800, 15000]},
          'desc': 'Thiếu Lâm thiền công. Triệt tiêu sát thương ngoại công nhận vào, tránh định thân và giảm tốc xuất chiêu.',
@@ -139,9 +141,12 @@ OVR = {
           'why': 'túm tối đa 4 kẻ địch, định thân 3 → 4 giây; giảm phòng thủ trong dữ liệu bằng 0 (mô tả không có) nên bỏ DefP −15% gán mặc định'},
     # 109 Tiêu Dao Du: bỏ chỉnh tay (24/12/2026), bộ sinh đọc chính xác +150 → +250 điểm (accR; trước accP 18% → 30%), tốc đánh 35% → 75% kẹp
     # trần tâm pháp 35% (0,163 → 0,35), giảm ảnh hưởng làm chậm 10% → 50%. Bỏ kẹp tốc đánh (75% như JX2) chờ chủ dự án quyết
-    110: {'debuff_dur': 1,
-          'why': 'mô tả "xác suất 30% choáng 1 giây" (trước 2 giây theo mặc định khi thiếu thời gian)'},
+    110: {'why': 'xác suất 30% choáng 2 giây theo script server (skill_effect_persist_time 2; vòng 4 lô 15, trước 1 giây theo chữ mô tả); tầng 2 50% choáng'},
+    # vòng 4 lô 15: kháng làm chậm 0 tới cấp 4, 10% cấp 5–6, 20% cấp 7–8 (state_no_affect_per_att_speed); tầng 240 lực đánh +5%, tầng 241
+    # lực đánh +5% và tốc chạy +10%
     111: {'buff': {'Acc': 500, 'AtkP': 0.3}, 'lo': {'buff': {'Acc': 100, 'AtkP': 0.05}},
+          'ups': [{'buff': {'AtkP': 0.35}}, {'buff': {'AtkP': 0.35, 'Speed': 0.1}}],
+          'lvtab': {'Buff.CcSlow': [0, 0, 0, 0, 0.1, 0.1, 0.2, 0.2], 'Ups.0.Buff.AtkP': [0.1, 0.1357, 0.1714, 0.2071, 0.2429, 0.2786, 0.3143, 0.35], 'Ups.1.Buff.AtkP': [0.1, 0.1357, 0.1714, 0.2071, 0.2429, 0.2786, 0.3143, 0.35]},
           'why': 'mỗi 1% sinh lực mất tăng 0,1% → 0,6% lực đánh: quy về lực đánh 5% → 30% (giả định mất nửa máu, ước lượng); '
                  '"giảm ảnh hưởng làm chậm" không phải tốc chạy: bỏ Speed; chính xác giữ đúng 100 → 500 điểm (lõi có điểm chính xác từ 24/12/2026)'},
 
@@ -149,7 +154,7 @@ OVR = {
     114: {'passive': ({'haste': 0.1, 'dodgeP': 0.2}, {'haste': 0.3, 'dodgeP': 0.2}),
           'why': '"hồi phục ngoại thương" và "thân pháp, linh hoạt tăng ngoại công" (quy đổi chỉ số) không phải +25% lực đánh: bỏ atkP'},
     116: {'kind': 'strike', 'single': True, 'radius': 0.5,
-          'ups': [{'name': 'Bát Thảo Tầm Xà', 'k': 1.25, 'wpn_mul': 1.25}],
+          'ups': [{'name': 'Bát Thảo Tầm Xà', 'k': 1.25, 'wpn_mul': 1.25, 'all': True, 'push': 0.5}],
           'lvtab': {'Coef': [0.464, 0.5217, 0.5797, 0.6377, 0.8687, 0.9855, 1.1], 'Cast': [0.834, 0.834, 0.834, 0.834, 1.459, 1.459, 1.459], 'Mp': [3, 3, 3, 3, 4, 4, 4]},
           'why': '"đánh côn liên tiếp vào kẻ địch đơn độc": một mục tiêu trong tầm 5 ô, không nổ vùng. Số server: thức 1 80% → 110% (cấp 5 thành 2 đòn 90%), thức 2 '
                  '80% → 160%, thi triển 12 khung (cấp 1 → 4) rồi 21 khung (cấp 5 → 7), nhân 1,25 của Ô Y (LvTab; trước cấp 1 theo bản client cập nhật). Tầng 2 '

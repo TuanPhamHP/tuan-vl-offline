@@ -79,7 +79,7 @@ OVR = {
     # giây: 6 nhịp cách đều 0,5 giây (trước 0,39 giây) quanh thân. Hệ số 124% → 250% và 0,11 → 0,55 Sức mạnh do bộ sinh đọc đúng. Bán kính
     # 4 ô là ước lượng (UseRange 600, mỗi nhát vùng 17 đơn vị khoảng 2,3 ô). Tốn 4% nội lực tối đa (cost_mana_percent) và giới hạn 5 kẻ
     # địch mỗi nhịp chưa có cơ chế trong lõi
-    1882: {'kind': 'nova', 'radius': 4.0, 'impact': 0.093,
+    1882: {'kind': 'nova', 'radius': 4.0, 'impact': 0.093, 'cs': {'MaxHit': 5},
            'beats': [(0.093, 1), (0.26, 1), (0.427, 1), (0.593, 1), (0.76, 1), (0.927, 1)],
            'why': 'xoay người phóng phi đao vào kẻ địch quanh mình trong 3 giây: 6 nhịp cách nhau 0,5 giây quanh thân, bán kính 4 ô (ước '
                   'lượng); tốn 4% nội lực tối đa và tối đa 5 kẻ địch mỗi nhịp chưa có'},
@@ -116,7 +116,7 @@ OVR = {
     # bằng Cửu U Đoạt Mệnh Đao: phần trăm sinh lực, với quái cộng 20.000 → 40.000 (mô tả JX2 từng cấp). Thú nuôi của lõi (Cổ trùng 25 giây,
     # công 0,9) không giống: quy về vùng quanh thân mỗi giây; hệ số 0,8 → 1,6 thay cho phần phần trăm sinh lực là ước lượng. Giới hạn một
     # mục tiêu mỗi nhịp và mất thêm 2% → 5% sinh lực mỗi giây chưa có cơ chế trong lõi
-    775: {'kind': 'nova', 'follow': True, 'range': 7, 'radius': 4.0, 'ticks': 15, 'every': 1, 'raw': True, 'coef': 1.6, 'cast': 1.5,
+    775: {'kind': 'nova', 'follow': True, 'range': 7, 'radius': 4.0, 'ticks': 15, 'every': 1, 'raw': True, 'coef': 1.6, 'cast': 1.5, 'cs': {'MaxHit': 1},
           'impact': 0.6, 'flat_npc': 40000,
           'debuff': {'DpsHpP': 0.05}, 'debuff_dur': 10,
           'lo': {'ticks': 10, 'coef': 0.8, 'flat_npc': 20000, 'debuff': {'DpsHpP': 0.02}, 'debuff_dur': 5},

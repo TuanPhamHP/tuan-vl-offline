@@ -465,6 +465,8 @@ namespace LacKiem.Sim
                 if (q.Up.DefAdd > 0) sd.DefAdd = (sd.DefAdd ?? 0) + q.Up.DefAdd;
                 if (q.Up.WpnMul > 0 && Tr(sd.WpnK)) sd.WpnK = sd.WpnK.Value * q.Up.WpnMul;
                 if (q.Up.Buff != null && sd.Buff != null) sd.Buff = UpBuff(sd.Buff, q.Up.Buff);
+                // chiêu tấn công, lướt không có tăng sức kèm: tầng tự mang tăng sức lên người tung (Ngự Kiếm Quyết tầng 2 tỉ lệ phòng +100% 3 giây)
+                else if (q.Up.Buff != null && sd.Kind != "buff" && sd.Kind != "heal") { sd.Buff = q.Up.Buff.Clone(); sd.Buff.Good = true; }
                 if (q.Up.Extra != null) sd.Debuff2 = q.Up.Extra;
             }
             // Xác suất đánh lui của đòn (SkillDef.PushP: Thiên Hành Thương 40% → 100%), gieo một lần mỗi nhịp; vùng theo nhịp gieo ở ZoneTry
@@ -833,6 +835,8 @@ namespace LacKiem.Sim
             if (half > 0 && attrRng.Chance(Math.Min(0.75, half))) d *= 0.5;
             // Triệt tiêu sát thương ngoại công (Vô Tướng Thần Công, Buff.PShield), nội công (Vạn Tướng Thần Công, Buff.MShield): trừ thẳng
             if (dst.Buffs.Count > 0) d = AbsorbP(dst, d, t == "noi");
+            // Chiêu đánh mục tiêu cao cấp hơn: phần sát thương chỉ có hiệu lực theo xác suất chênh cấp của JX2 (đòn vẫn trúng, không trừ máu)
+            if (sd != null && src.Kind != "mob" && dst.Lvl > src.Lvl && !lvRng.Chance(Math.Max(0, 1 - Jx2Combat.LVL_PROB * (dst.Lvl - src.Lvl)))) d = 0;
             ApplyDamage(dst, d, crit, src.Id, false);
             // Đang tấu cầm khúc mà trúng đòn: Skills.SONG_BREAK xác suất gãy khúc (luật JX2; RNG riêng songRng)
             if (dst == Player && d > 0 && Playing != null && songRng.Chance(Skills.SONG_BREAK)) { Log("Trúng đòn, khúc đàn bị ngắt.", "info"); StopSong(); }

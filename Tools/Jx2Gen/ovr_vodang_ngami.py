@@ -57,7 +57,7 @@ OVR = {
     125: {'passive': ({'mpP': 0.02, 'mp': 250, 'mpRegen': 0.3, 'dodgeP': 0.2, 'marmor': 80},
                       {'mpP': 0.12, 'mp': 2500, 'mpRegen': 1.5, 'dodgeP': 0.2, 'marmor': 80}),
           'why': 'bỏ lực đánh (JX2 không có); thêm nội lực tối đa 250 → 2500 điểm; hộ giáp nội công chỉ vào nội phòng; tốc độ thi triển theo Thân pháp quy về 5% → 15% (lõi chưa có tâm pháp tốc độ theo thuộc tính)'},
-    126: {'coef': 2.25, 'pierce': None, 'lo': {'coef': 0.325},
+    126: {'coef': 2.25, 'pierce': None, 'lo': {'coef': 0.325}, 'cs': {'NoHaste': True},
           'why': 'kiếm khí đánh "kẻ địch đơn độc theo đường thẳng", xuyên thấu chỉ có ở chiêu phụ: bỏ xuyên; cấp 1 chỉ 1 nhát 0,975 nên hệ số mỗi nhịp 0,325'},
     127: {'coef': 2.681, 'pierce': None, 'lo': {'coef': 0.425},
           'why': 'đánh kẻ địch đơn độc, "Tấn công xuyên thấu" là chiêu phụ Quang Diệu Thần Châu: bỏ xuyên; cấp 1 chỉ 1 nhát 1,275 nên hệ số mỗi nhịp 0,425'},
@@ -111,8 +111,10 @@ OVR = {
                   {'name': 'Bắc Đẩu Chuyển Thái Hư', 'k': 1.5, 'debuff': {'Stun': True}, 'dur': 3}],
           'why': '7 kiếm khí rơi như thất tinh trong một vùng, "sát thương diện rộng": vùng nổ bán kính 2,5 ô, một mục tiêu dính khoảng 2 trong 7 kiếm (ước lượng); trước đó cả 7 kiếm cùng rơi vào một mục tiêu, tổng hệ số 60'},
     # Ngự Kiếm Quyết (script server): tới nơi tăng 100% phòng ngự trong skill_display_persist_time 0, 0, 0, 2, 2 giây (cấp 1–3 không có)
-    138: {'coef': 0, 'stance': {'DefP': 1.0}, 'stance_dur': 2, 'lvtab': {'Buff.Dur': [0, 0, 0, 2, 2]},
-          'why': 'dịch chuyển tới chỗ chỉ định, không gây sát thương; tới nơi tăng phòng ngự 100% trong 0, 0, 0, 2, 2 giây theo cấp (cấp 1–3 JX2 không có)'},
+    # vòng 4 lô 15: phần tăng phòng ngự là tầng (chiêu con 263, nối 337: tỉ lệ phòng ngoại, nội công +100%, tốc chạy +50%, 3 giây; xác suất
+    # 8% → 15%), không phải thế đứng theo cấp (skill_display_persist_time 0, 0, 0, 2, 2 chỉ là thời gian hiện hình)
+    138: {'coef': 0, 'ups': [{'name': 'Ngự Kiếm Quyết tầng 2', 'k': 1, 'buff': {'PdefR': 1, 'MdefR': 1, 'Speed': 0.5, '_dur': 3}}],
+          'why': 'dịch chuyển tới chỗ chỉ định, không gây sát thương; lên tầng (8% → 15%) thì tới nơi tỉ lệ phòng +100% và tốc chạy +50% trong 3 giây'},
     # Vô Thượng Thái Cực Kiếm (script server): mỗi kiếm 10% → 100% lực đánh, với NPC cộng 1000, 1100 … 2000 (cấp 10) … 3000; phóng kiếm
     # trong missle_generate_data 54 … 108 khung (đi răng cưa theo cấp tu luyện) thành 12 … 24 nhịp mỗi 0,25 giây; lúc phát chiêu bản thân
     # miễn dịch trạng thái xấu 20% → 100% trong 7 … 10 giây (chiêu con 544), quy về kháng bốn loại khống chế
@@ -127,7 +129,7 @@ OVR = {
     # ---------------- Route 15: Võ Đang Tục Gia (bút) ----------------
     149: {'buff': {'Haste': 0.2}, 'lo': {'buff': {'Haste': 0.1}},
           'why': 'đòn thường có tỷ lệ liên kích (đánh thêm một nhát 100%), không tăng công: quy về tăng tốc đánh 10% → 20% (ước lượng), bỏ +10% công gán bừa'},
-    151: {'kind': 'dash', 'range': 7, 'radius': 0.5, 'coef': 0, 'lo': {'range': 5.33},
+    151: {'kind': 'dash', 'range': 7, 'radius': 0.5, 'coef': 0, 'lo': {'range': 5.33}, 'lvtab': {'Range': [5.333, 6.4, 7, 7]},
           'why': 'khinh công nhảy tới sau lưng kẻ địch (tầm 320 → 512, kẹp 7 ô), không gây sát thương: thành lướt tới mục tiêu; "2–3 giây sau tự quay về chỗ cũ" lõi chưa có'},
     152: {'coef': 1.44, 'lo': {'coef': 0.58},
           'why': 'cấp 1 thức 1 chỉ 2 nhát (cấp 7: 5 nhát), tổng cấp 1 JX2 khoảng 4,5: hệ số mỗi nhịp cấp 1 0,58'},

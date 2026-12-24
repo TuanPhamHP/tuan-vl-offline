@@ -23,6 +23,12 @@ namespace LacKiem.Data
         public const double HASTE_DEX = 0.17 / 71, HASTE_OBS = 0.12 / 71;
         /// <summary>Hệ số sát thương khi mục tiêu cao cấp hơn người đánh (đo ở mục tiêu cao hơn 64–69 cấp; chênh nhỏ chưa đo, đang giả định)</summary>
         public const double LVL_K = 0.85;
+        /// <summary>
+        /// Xác suất magic sát thương theo chênh cấp (skillfunctions.lua dòng 43: (… + (cấp mình − cấp đối phương) × B …) × D + X, D mặc định 100;
+        /// gần như mọi chiêu B 20, X 100): mục tiêu cao hơn N cấp thì phần sát thương của chiêu chỉ có hiệu lực 100 − 0,2 × N %, bằng hay thấp
+        /// cấp hơn là 100%. Phần chênh cấp của xác suất khống chế (B 1 tới 20 trên X dưới 100) chỉ 0,01 tới 0,2 điểm phần trăm mỗi cấp, chưa làm
+        /// </summary>
+        public const double LVL_PROB = 0.002;
         /// <summary>Trùm và quái tinh anh so với quái thường cùng cấp: trung vị bảng quái JX2 (trùm), bảng quái xanh blue_boss_settings (tinh anh)</summary>
         public const double BOSS_HP = 10, BOSS_ATK = 2.5, ELITE_HP = 5, ELITE_ATK = 1.5;
 

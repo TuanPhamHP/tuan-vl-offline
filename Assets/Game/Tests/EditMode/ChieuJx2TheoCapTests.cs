@@ -582,6 +582,52 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void Vong4Lo15ChenhCap()
+        {
+            // Mục tiêu cao hơn 50 cấp: phần sát thương của chiêu chỉ có hiệu lực 100 − 0,2 × 50 = 90% (đòn vẫn trúng); bằng cấp thì 100%
+            int Fails(int up)
+            {
+                var (g, m) = Dummy("caibang", "jx12"); var p = g.Player; var sd = Skills.At(Skills.SKILL["jx116"], 1);
+                m.Lvl = p.Lvl + up; m.St.HpMax = 1e12; int f = 0;
+                for (int i = 0; i < 600; i++)
+                {
+                    m.Hp = m.St.HpMax; g.Events.Clear(); Call(g, "Hit", p, m, 1.0, sd);
+                    bool miss = g.Events.Exists(e => e is MissEvent); if (!miss && m.Hp >= m.St.HpMax) f++;
+                }
+                return f;
+            }
+            Assert.AreEqual(0, Fails(0), "bằng cấp thì đòn trúng luôn trừ máu");
+            int f50 = Fails(50); Assert.Greater(f50, 600 * 0.04); Assert.Less(f50, 600 * 0.16);
+        }
+
+        [Test]
+        public void Vong4Lo15DuLieu()
+        {
+            // Chánh Khí Tiễn: độc đúng JX2 22% → 66% lực đánh mỗi giây (bỏ bảng quy đổi cũ 1,32 → 1,5 đè lên)
+            var ck = Skills.SKILL["jx740"]; Assert.AreEqual(0.22, Skills.At(ck, 1).Debuff.Dps.Value, 1e-9); Assert.AreEqual(0.66, Skills.At(ck, 9).Debuff.Dps.Value, 1e-9);
+            Assert.IsFalse(ck.LvTab != null && ck.LvTab.Has("Debuff.Dps"));
+            // tầng: Vô Thường côn pháp đánh lui 0,8 ô, Vô Tướng Thần Công +5% tỉ lệ ngoại phòng, Khu Xà mọi thức +25% và đánh lui 0,5 ô
+            Assert.AreEqual(0.8, Skills.SKILL["jx28"].Ups[0].Push, 1e-9); Assert.AreEqual(0.05, Skills.SKILL["jx53"].Ups[0].Buff.PdefR.Value, 1e-9);
+            var kx = Skills.SKILL["jx116"].Ups[0]; Assert.IsTrue(kx.All); Assert.AreEqual(0.5, kx.Push, 1e-9);
+            // Lục Hợp Quyền Pháp choáng 2 giây theo script server
+            Assert.AreEqual(2, Skills.At(Skills.SKILL["jx110"], 1).Debuff.Dur, 1e-9);
+            // Túy Điệp: kháng làm chậm 0 tới cấp 4, 10%, 20%; tầng lực đánh +5%, tầng 3 thêm tốc chạy 10%
+            var td = Skills.SKILL["jx111"]; Assert.IsFalse(Skills.At(td, 4).Buff.CcSlow > 0); Assert.AreEqual(0.1, Skills.At(td, 5).Buff.CcSlow.Value, 1e-9); Assert.AreEqual(0.2, Skills.At(td, 8).Buff.CcSlow.Value, 1e-9);
+            Assert.AreEqual(0.35, Skills.At(td, 8).Ups[0].Buff.AtkP.Value, 1e-9); Assert.AreEqual(0.1, td.Ups[1].Buff.Speed.Value, 1e-9);
+            // Võ Đang Kiếm Pháp không được tốc đánh rút ngắn; Thế Vân Tung tầm 5,33, 6,4, 7, 7 ô
+            Assert.IsTrue(Skills.SKILL["jx126"].NoHaste == true); Assert.AreEqual(6.4, Skills.At(Skills.SKILL["jx151"], 2).Range, 1e-9);
+            // Ngự Phong Quyết tầng 2 né +30%; Yên Vũ Mê Li 5 mục tiêu mỗi nhịp; Vô Thiên Ma Công 1 mục tiêu mỗi nhịp
+            Assert.AreEqual(0.3, Skills.SKILL["jx1022"].Ups[0].Buff.Dodge.Value, 1e-9);
+            Assert.AreEqual(5, Skills.SKILL["jx1882"].MaxHit.Value, 1e-9); Assert.AreEqual(1, Skills.SKILL["jx775"].MaxHit.Value, 1e-9);
+            // Ngự Kiếm Quyết: không còn thế đứng theo cấp; lên tầng thì tới nơi tỉ lệ phòng +100%, tốc chạy +50% trong 3 giây (tăng sức tốt)
+            Assert.IsNull(Skills.SKILL["jx138"].Buff);
+            var (g, t) = Dummy("vodang", "daogia"); var p = g.Player; g.C.Skills["jx138"] = 5; g.Refresh(); t.X = p.X + 4;
+            p.St.Tier2 = 1; Assert.AreEqual("ok", g.Cast("jx138", t)); Run(g, 1.5);
+            var nk = p.Buffs.Find(x => x.Id == "jx138"); Assert.IsNotNull(nk, "lên tầng thì có tăng sức");
+            Assert.AreEqual(1, nk.PdefR.Value, 1e-9); Assert.AreEqual(0.5, nk.Speed.Value, 1e-9); Assert.IsTrue(nk.Good);
+        }
+
+        [Test]
         public void MoTaDuChoTrongVaDongSatThuong()
         {
             var ph = new Regex(@"\{(\d+)\}");
