@@ -93,6 +93,7 @@ namespace LacKiem.Data
             if (b.Procs != null) foreach (var pr in b.Procs) { var t = ProcText(pr); if (t != null) r.Add(t); }
             if (T(b.MShield)) r.Add($"triệt tiêu {Num(b.MShield.Value)} điểm sát thương nội công, trừ thẳng tới khi hết");
             if (b.Inv == true) r.Add("vô địch");
+            if (b.Stealth == true) r.Add("tàng hình, quái không thấy");
             if (T(b.InvEvery)) r.Add($"cứ {Num(b.InvEvery.Value)} giây bản thân và đồng đội gần vô địch {Num(b.InvDur ?? 1)} giây" + (T(b.InvMana) ? $", giảm {Pct(b.InvMana.Value)} nội lực tiêu hao" : ""));
             if (b.Aura != null) r.Add($"cứ {Num(b.AuraEvery ?? 3)} giây đánh kẻ địch quanh thân {Num(b.AuraR ?? 3)} ô");
             if (b.MoveDel == true) r.Add("bước đi thì mất");

@@ -512,7 +512,7 @@ namespace LacKiem.Sim
             }
             if (Gathering && GatherNext()) return;
             if (leapQ != null && LeapQueued()) return;
-            if (Queued != null) { var q = Queued; Queued = null; if (Cast(q) == "ok") return; }
+            if (Queued != null) { var q = Queued; Queued = null; var qr = Cast(q); if (qr == "ok" || qr == "hide") return; }
             if (trapGo != null && TrapStep(p)) return;
             if (Order != null)
             {
@@ -523,6 +523,8 @@ namespace LacKiem.Sim
                     var o = Order;
                     var r = Cast(o.Skill, t);
                     if (r == "ok") { sideTo = null; var nx = o.Main ?? BasicId; if (o.Repeat && nx != null) o.Skill = nx; else Order = null; return; }
+                    // Vừa tàng hình (bước đầu của Tàn Ảnh Quyết): giữ chiêu này để lần sau hiện ra ra đòn
+                    if (r == "hide") { sideTo = null; return; }
                     if ((r == "cd" || r == "mp" || r == "hp" || r == "silence" || r == "chain" || r == "horse" || r == "weapon" || (r == "qi" && o.Skill != BasicId)) && BasicId != null) o.Skill = BasicId;
                     // Võ Tông hết ô giữa lệnh đánh: tự vận tụ khí tới đầy rồi đánh tiếp (bấm lại mục tiêu là thôi vận, đánh bằng ô đang có)
                     else if (r == "qi" && !Gathering) { var gs = GatherSkill; if (gs != null && Cast(gs.Id) == "ok") { Gathering = true; return; } }

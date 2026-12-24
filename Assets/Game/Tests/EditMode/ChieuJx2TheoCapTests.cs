@@ -349,6 +349,25 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void Vong4Lo7()
+        {
+            // Nhịp có phần tiềm năng, phần cộng thẳng riêng: Thượng Thanh Vô Cực Công thức 2 gấp 1,5 phần tiềm năng; Lạc Hoa Quyết tiếng tiêu
+            // không có phần cộng, hai nhát Điêu mạnh 0,72 × Linh hoạt và 0 → 262 điểm
+            var tt = Skills.At(Skills.SKILL["jx158"], 7); Assert.AreEqual(1.5, tt.Beats[4].KA, 1e-9); Assert.IsTrue(tt.Ups[0].All && tt.DebuffLast);
+            var lh = Skills.At(Skills.SKILL["jx1219"], 7); Assert.AreEqual(0, lh.Beats[0].KA, 1e-9); Assert.AreEqual(2, lh.Beats[5].KA, 1e-9);
+            Assert.AreEqual(2.5686, lh.Beats[6].KF, 1e-9); Assert.AreEqual(0, Skills.At(Skills.SKILL["jx1219"], 1).Beats[5].KF, 1e-9);
+            Assert.AreEqual(1, Skills.SKILL["jx1219"].Beats[5].KF == 0 ? 0 : 1, "bảng theo cấp không sửa nhịp của chiêu gốc");
+            Assert.AreEqual(120, Skills.At(Skills.SKILL["jx156"], 6).Stealth.Value, 1e-9);
+            // Tàn Ảnh Quyết: bấm lần đầu tàng hình, vô địch, quái mất dấu; bấm lần nữa thì ra đòn, mất tàng hình
+            var (g, t) = Dummy("vodang", "jx15"); var p = g.Player; t.X = p.X + 2;
+            g.Attack(t.Id, "jx156", false); g.Tick(DT); g.Events.Clear();
+            Assert.IsTrue(p.Buffs.Exists(b => b.Stealth == true), "bấm lần đầu thì tàng hình");
+            Assert.IsTrue(p.Buffs.Exists(b => b.Inv == true), "vô địch lúc đầu");
+            int hit = 0; for (int i = 0; i < 80; i++) { g.Tick(DT); foreach (var e in g.Events) if (e is DmgEvent d && d.Id == t.Id) hit++; g.Events.Clear(); }
+            Assert.Greater(hit, 0, "lần sau hiện ra ra đòn"); Assert.IsFalse(p.Buffs.Exists(b => b.Stealth == true), "ra đòn thì mất tàng hình");
+        }
+
+        [Test]
         public void MoTaDuChoTrongVaDongSatThuong()
         {
             var ph = new Regex(@"\{(\d+)\}");

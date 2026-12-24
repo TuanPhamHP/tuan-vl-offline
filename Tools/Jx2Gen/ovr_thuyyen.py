@@ -67,9 +67,12 @@ OVR = {
     # Tầng Lưu Thủy Vô Tình (chiêu 1233) đổi hai nhát mạnh 72% thành 93%; lõi chỉ áp K tầng vào nhịp cuối nên dồn cả +2 × 21% vào nhịp
     # cuối: K = (1,2 × 0,72 + 0,42) / (1,2 × 0,72) ≈ 1,49
     1219: {'cs': {'PetFrom': 1}, 'kind': 'blast', 'radius': 0.8, 'cast': 1.0, 'impact': 0.5,
-           'beats': [(0.5, 2.01), (0.72, 1), (0.78, 1), (0.83, 1), (0.89, 1), (0.94, 1.2), (0.97, 1.2)],
-           'coef': 0.72, 'raw': True, 'lo': {'coef': 0.72}, 'ups': [{'name': 'Lưu Thủy Vô Tình', 'k': 1.49}],
-           'why': 'một đòn tiếng tiêu 145% rồi Linh Điêu đánh 6 nhát 72% (4 nhát thường, 2 nhát mạnh) theo script server; tầng 2 hai nhát mạnh 72% → 93% dồn vào nhịp cuối'},
+           # nhát tiếng tiêu 145% không có phần cộng thẳng, phần tiềm năng (KA, KF 0); 4 nhát Điêu 72% + 14 → 102 + 0,36 × Linh hoạt; 2 nhát
+           # Điêu mạnh 72% + 0 → 262 + 0,72 × Linh hoạt (KA 2, KF theo cấp 0 → 262 / 102) theo script server (chiêu 1231, 1232)
+           'beats': [(0.5, 2.01, 0, 0), (0.72, 1), (0.78, 1), (0.83, 1), (0.89, 1), (0.94, 1, 2, 2.5686), (0.97, 1, 2, 2.5686)],
+           'lvtab': {'Beats.5.KF': [0, 1.5357, 2.0233, 2.2586, 2.4167, 2.5057, 2.5686], 'Beats.6.KF': [0, 1.5357, 2.0233, 2.2586, 2.4167, 2.5057, 2.5686]},
+           'coef': 0.72, 'raw': True, 'lo': {'coef': 0.72}, 'ups': [{'name': 'Lưu Thủy Vô Tình', 'k': 1.583}],
+           'why': 'một đòn tiếng tiêu 145% rồi Linh Điêu đánh 6 nhát 72% (4 nhát thường, 2 nhát mạnh có phần cộng, phần Linh hoạt riêng) theo script server; tầng 2 hai nhát mạnh 72% → 93% dồn vào nhịp cuối (K 1,583)'},
     # Đào Hoa Chương: Điêu thả khói độc tại chỗ 15 giây, mỗi giây độc 25 tới 150 điểm, kẻ trúng độc nhận thêm 5% tới 10% sát thương
     1220: {'cs': {'PetFrom': -1}, 'kind': 'blast', 'range': 7, 'radius': 1.73, 'cast': 1.5, 'impact': 0.63, 'ticks': 15, 'every': 1, 'coef': 0,
            'debuff': {'DpsFlat': 150, 'Dr': -0.1}, 'debuff_dur': 3, 'buff': None, 'lo': {'debuff': {'DpsFlat': 25, 'Dr': -0.05}},

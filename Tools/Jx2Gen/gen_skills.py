@@ -730,7 +730,7 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
         # thời gian ra chiêu của chính cấp 1 (JX2 đổi theo cấp, La Hán Quyền 0,44 → 0,72 giây); vùng theo nhịp giữ một động tác
         if not G.get('ticks') and g1m.get('cast'): g1['cast'] = g1m['cast']
     # tổng số nhát của cấp 1 (lõi chỉ có một bộ Beats theo cấp cao nhất: hệ số cấp 1 nhân tỉ lệ số nhát cấp 1 / cấp cao nhất)
-    sk_lo = (sum(k for _, k in g1m['beats']) if g1m.get('beats') else 1) if (g1m.get('coef') or 0) > 0 else None
+    sk_lo = (sum(b[1] for b in g1m['beats']) if g1m.get('beats') else 1) if (g1m.get('coef') or 0) > 0 else None
     g1 = ovr(s['id'], g1, [], True) if s['id'] in OVR else g1
     cc_merge(g1, J.to_game(lo)[0])
     if s.get('Route') == BOW_ROUTE and G['kind'] == 'bolt':
@@ -777,7 +777,7 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
             p1 = g1.get('coef') if g1.get('coef') is not None else (lo['base_c'] or 0)
             p2 = G.get('coef') if G.get('coef') is not None else (hi['base_c'] or 0)
             if p2 <= 0 and p1 <= 0 and not G.get('debuff') and 'coef' not in OVR.get(s['id'], {}): p1, p2 = 1.0, 1.6; why.append('chiêu tấn công không đọc được hệ số: tạm 1,0 → 1,6')
-            sk = sum(k for _, k in beats) if beats else 1
+            sk = sum(b[1] for b in beats) if beats else 1
             # hệ số chỉnh tay (OVR) giữ nguyên, không kẹp sàn, trần
             if (p2 > 0 or p1 > 0) and 'coef' not in OVR.get(s['id'], {}):
                 # sàn: cả lần tung ít nhất COEF_LO; trần mỗi nhát COEF_LO_MAX ở cấp 1, COEF_HI_MAX ở cấp cao nhất
@@ -825,7 +825,12 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
         if (hi.get('npc_k') or 0) > 0 and c2 > 0: both('CoefNpc', round(c1 * (lo.get('npc_k') or hi['npc_k']), 4), round(c2 * hi['npc_k'], 4))
         if G.get('ticks') and G.get('push') and hi.get('push_p') is not None and (hi['push_p'] < 1 or (lo.get('push_p') or 1) < 1):
             both('PushP', round(lo.get('push_p') if lo.get('push_p') is not None else hi['push_p'], 3), round(hi['push_p'], 3))
-    if beats: f.append('Beats = new[] { %s }' % ', '.join(('new Beat(%s)' % num(a)) if k == 1 else ('new Beat(%s, %s)' % (num(a), num(k))) for a, k in beats))
+    # Nhịp: (mốc, K) hay (mốc, K, KA, KF) khi phần tiềm năng, phần cộng thẳng của nhịp khác các nhịp khác (bảng chỉnh tay)
+    def beat_cs(b):
+        a, k = b[0], b[1]; ka = b[2] if len(b) > 2 else 1; kf = b[3] if len(b) > 3 else 1
+        if ka != 1 or kf != 1: return 'new Beat(%s, %s, %s, %s)' % (num(a), num(k), num(ka), num(kf))
+        return ('new Beat(%s)' % num(a)) if k == 1 else ('new Beat(%s, %s)' % (num(a), num(k)))
+    if beats: f.append('Beats = new[] { %s }' % ', '.join(beat_cs(b) for b in beats))
     if ticks:
         t1 = g1.get('ticks') or ticks
         both('Ticks', t1, ticks); both('Every', g1.get('every') or G['every'], G['every'])

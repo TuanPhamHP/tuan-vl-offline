@@ -448,12 +448,20 @@ namespace LacKiem.Data
                     case "Drain": r.Drain = v; break; case "MpP": r.MpP = v; break;
                     case "DefAdd": r.DefAdd = v; break; case "CoefNpc": r.CoefNpc = v; break; case "PushP": r.PushP = v; break;
                     case "HpCost": r.HpCost = v; break; case "RayK": r.RayK = v; break; case "Pen": r.Pen = v; break;
-                    case "SubCount": r.SubCount = Math.Round(v); break;
+                    case "SubCount": r.SubCount = Math.Round(v); break; case "Stealth": r.Stealth = v; break;
                     default: return false;
                 }
                 return true;
             }
             string head = key.Substring(0, dot), f = key.Substring(dot + 1);
+            // Nhịp theo cấp ("Beats.<i>.KF", "Beats.<i>.KA", "Beats.<i>.K"): chép mảng nhịp và nhịp đó trước khi đặt
+            if (head == "Beats")
+            {
+                int d3 = f.IndexOf('.'); if (d3 < 0 || !int.TryParse(f.Substring(0, d3), out int bi) || r.Beats == null || bi < 0 || bi >= r.Beats.Length) return false;
+                var bs = (Beat[])r.Beats.Clone(); var bt = bs[bi].Clone(); bs[bi] = bt; r.Beats = bs;
+                switch (f.Substring(d3 + 1)) { case "K": bt.K = v; break; case "KA": bt.KA = v; break; case "KF": bt.KF = v; break; default: return false; }
+                return true;
+            }
             // Tầng chiêu theo cấp ("Ups.<i>.Debuff.<trường>", "Ups.<i>.K": Bá Vương Tạ Giáp tầng 2 giảm phòng 16% tới 36%): chép mảng tầng và
             // tầng đó trước khi đặt, vì bản dựng theo cấp dùng chung mảng Ups với chiêu gốc
             if (head == "Ups")

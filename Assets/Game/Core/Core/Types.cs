@@ -259,6 +259,8 @@ namespace LacKiem.Core
         /// chảy máu) trong CurseDur giây; gieo bằng RNG riêng. CurseT là đồng hồ đếm giây của lõi
         /// </summary>
         public double? Curse, CurseDur, CurseT;
+        /// <summary>Tàng hình (Tàn Ảnh Quyết): quái không thấy người mang, đang nhắm thì mất dấu</summary>
+        public bool? Stealth;
         /// <summary>Triệt tiêu sát thương nội công (Vạn Tướng Thần Công 500 → 5000 điểm), như PShield cho ngoại công</summary>
         public double? MShield;
         /// <summary>Phong chiêu (JX2 state_block_type: Thiên Âm Trấn Hồn Khúc): người mang không tung được chiêu, chỉ đánh thường; boss không dùng chiêu đặc biệt</summary>
@@ -341,7 +343,16 @@ namespace LacKiem.Core
     public sealed class DescTok { public double[] Z, X; public JsMap<double[]> K; public string[] T; public bool Dec; }
 
     /// <summary>Một nhịp của đòn nhiều nhịp (SkillDef.Beats)</summary>
-    public sealed class Beat { public double At, K; public Beat(double at, double k = 1) { At = at; K = k; } }
+    /// <summary>
+    /// Một nhịp của đòn nhiều nhịp (SkillDef.Beats): mốc At, hệ số lực đánh K; KA nhân phần theo tiềm năng (AttrK), KF nhân phần cộng thẳng
+    /// (Flat, FlatNpc) của riêng nhịp này (Lạc Hoa Quyết: nhát tiếng tiêu không có phần cộng, hai nhát Điêu mạnh 0,72 × Linh hoạt)
+    /// </summary>
+    public sealed class Beat
+    {
+        public double At, K, KA = 1, KF = 1;
+        public Beat(double at, double k = 1, double ka = 1, double kf = 1) { At = at; K = k; KA = ka; KF = kf; }
+        public Beat Clone() => (Beat)MemberwiseClone();
+    }
 
     /// <summary>
     /// Tầng chiêu (chiêu phụ của JX2) khi lên tầng nhờ May Mắn (Stats.Tier2, Tier3): tên tầng, hệ số đòn nhân thêm K, hiệu ứng xấu cộng vào
@@ -427,6 +438,11 @@ namespace LacKiem.Core
         /// con dựng ẩn, đánh quanh tâm vùng bằng số liệu của nó ở cấp của chiêu này
         /// </summary>
         public string EndSkill;
+        /// <summary>
+        /// Chiêu hai bước (Tàn Ảnh Quyết): bấm lần đầu thì tàng hình Stealth giây (60, 90, 120 theo cấp), vô địch StealthInv giây đầu, không tốn
+        /// nội lực, không hồi chiêu; bấm lần nữa khi đang tàng hình thì hiện ra ra đòn, mất tàng hình
+        /// </summary>
+        public double? Stealth, StealthInv;
         /// <summary>
         /// Dòng nhịp thứ hai của cầm khúc (Thiên Âm Trấn Hồn Khúc: luồng cầm khí thẳng phía trước, chiêu con JX2 525): cứ StreamEvery giây phóng
         /// một luồng xuyên thấu theo số liệu chiêu con, chỉ từ cấp StreamFrom

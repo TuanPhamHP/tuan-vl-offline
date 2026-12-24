@@ -52,6 +52,15 @@ namespace LacKiem.Sim
             // Đang tấu cầm khúc: chỉ Đoạn Thủy tung được (luật JX2, Game.Song.cs)
             if (Playing != null && id != Skills.SONG_CUT) return "busy";
             var r = CanCast(id); if (r != "ok") return r; var sd = SkillAt(id);
+            // Chiêu hai bước (SkillDef.Stealth, Tàn Ảnh Quyết): lần đầu tàng hình, vô địch mấy giây đầu, không tốn nội lực, không hồi chiêu; trả
+            // "hide" để lệnh đánh giữ chiêu này cho lần bấm sau (đang tàng hình thì ra đòn như thường, Begin bỏ tàng hình theo AtkDel)
+            if (Tr(sd.Stealth) && !p.Buffs.Exists(b => b.Id == id + ":an"))
+            {
+                AddBuff(p, new Buff { Id = id + ":an", Name = "Tàng hình", T = sd.Stealth, Dur = sd.Stealth.Value, Good = true, Stealth = true, AtkDel = true, Color = sd.Color });
+                if (Tr(sd.StealthInv)) AddBuff(p, new Buff { Id = id + ":vodich", Name = "Vô địch", T = sd.StealthInv, Dur = sd.StealthInv.Value, Good = true, Inv = true, AtkDel = true, Color = sd.Color });
+                foreach (var m in Mobs) if (m.Target == p.Id) m.Target = 0;
+                Emit(new CastEvent { Skill = id, X = p.X, Y = p.Y }); return "hide";
+            }
             bool needT = !Skills.SelfCast(sd);
             if (needT && t == null) return "far";
             if (t == null && sd.Kind == "bolt")
@@ -308,12 +317,14 @@ namespace LacKiem.Sim
         /// Phần cộng thẳng vào trị số đòn của chiêu (JX2: (A..E)% mỗi điểm thuộc tính của người ra đòn, Z của chiêu, Z chỉ khi đánh NPC);
         /// chỉ chiêu của người chơi, đồng đội mang các số này
         /// </summary>
+        /// <summary>Hệ số phần tiềm năng (KA) và phần cộng thẳng (KF) của nhịp đang đánh (Beat.KA, KF); ngoài đòn nhiều nhịp là 1</summary>
+        double hitKA = 1, hitKF = 1;
         double HitFlat(Actor src, Actor dst, SkillDef sd)
         {
             if (sd == null || src.Kind == "mob") return 0;
-            double v = AttrBonus(src, sd.AttrK) + (sd.Flat ?? 0);
-            if (dst.Kind == "mob" && (Duel == null || dst.Id != Duel.MobId)) v += sd.FlatNpc ?? 0;
-            return v;
+            double f = sd.Flat ?? 0;
+            if (dst.Kind == "mob" && (Duel == null || dst.Id != Duel.MobId)) f += sd.FlatNpc ?? 0;
+            return AttrBonus(src, sd.AttrK) * hitKA + f * hitKF;
         }
         /** Loại đòn và hệ của một đòn đánh, theo chiêu, theo quái, hoặc theo cổ trùng */
         void SrcInfo(Actor src, SkillDef sd, out string t, out string e)
@@ -388,6 +399,13 @@ namespace LacKiem.Sim
 
         void Resolve(Pending q)
         {
+            // Phần tiềm năng, cộng thẳng riêng của nhịp này (Beat.KA, KF); trả về 1 khi xong để vùng, đạn, kích hoạt không mang theo
+            var bsd = SkillAt(q.Sd.Id).Beats; var bt = bsd != null && q.Beat >= 1 && q.Beat <= bsd.Length ? bsd[q.Beat - 1] : null;
+            hitKA = bt?.KA ?? 1; hitKF = bt?.KF ?? 1;
+            try { ResolveBeat(q); } finally { hitKA = 1; hitKF = 1; }
+        }
+        void ResolveBeat(Pending q)
+        {
             // Chiêu kiểu mới: số liệu đúng cấp lấy sẵn từ Skills.At, nên các hệ số "theo tầng" của chiêu cũ (lk) bằng 1
             var p = Player; double lv = SkillLv(q.Sd.Id); bool nw = Skills.IsNew(q.Sd); var sd = SkillAt(q.Sd.Id);
             // Hệ số nhịp: X% của chiêu chia 100 nhân K của nhịp; phần theo thuộc tính, cộng thẳng tính ở Hit (HitFlat)
@@ -397,8 +415,6 @@ namespace LacKiem.Sim
             bool upNow = q.Up != null && (q.Up.All || sd.Beats == null || sd.Beats.Length <= 1 || q.Beat >= sd.Beats.Length);
             // Hệ số trước tầng: luồng kiếm tỏa sau vụ nổ không nhân K của tầng (JX2 tầng chỉ thay thức nổ)
             double coBase = co;
-            // Hiệu ứng xấu chỉ ở nhịp cuối (SkillDef.DebuffLast: Đạt Ma Võ Kinh thức 2 mới có choáng)
-            if (sd.DebuffLast && sd.Beats != null && sd.Beats.Length > 1 && q.Beat < sd.Beats.Length) { sd = sd.CloneDef(); sd.Debuff = null; }
             if (upNow)
             {
                 sd = sd.CloneDef(); sd.Debuff = UpDebuff(sd.Debuff, q.Up.Debuff); co *= q.Up.K;
@@ -412,6 +428,8 @@ namespace LacKiem.Sim
                 if (q.Up.Buff != null && sd.Buff != null) sd.Buff = UpBuff(sd.Buff, q.Up.Buff);
                 if (q.Up.Extra != null) sd.Debuff2 = q.Up.Extra;
             }
+            // Hiệu ứng xấu chỉ ở nhịp cuối (SkillDef.DebuffLast: Đạt Ma Võ Kinh thức 2 mới có choáng), kể cả hiệu ứng của tầng thay cả chiêu
+            if (sd.DebuffLast && sd.Beats != null && sd.Beats.Length > 1 && q.Beat < sd.Beats.Length) { sd = sd.CloneDef(); sd.Debuff = null; }
             double lk(double k) => nw ? 1 : 1 + k * (lv - 1);
             double tx = t?.X ?? q.X, ty = t?.Y ?? q.Y;
             // Nhịp do Linh Điêu đánh: Điêu lao tới mục tiêu; Điêu chết thì nhịp này bỏ (chỉ còn đòn tiếng tiêu)
@@ -1148,11 +1166,11 @@ namespace LacKiem.Sim
                 if (m.StateT < m.CastDur) return; m.State = "idle"; m.StateT = 0;
             }
             Actor t = Tr(m.Target) ? Actor(m.Target) : null;
-            if (t != null && (t.Hp <= 0 || t.Kind == "mob")) { t = null; m.Target = 0; }
+            if (t != null && (t.Hp <= 0 || t.Kind == "mob" || Hidden(t))) { t = null; m.Target = 0; }
             if (t == null)
             {
                 double reach = d.Aggro * (p.Lvl - m.Lvl > 8 ? 0.4 : 1) + (m.Elite == true ? 1 : 0);
-                var spot = Allies.Count > 0 ? MobSpot(m, reach) : !Dead && dp < reach && ClearLine(m.X, m.Y, p.X, p.Y, 0.05) ? p : null;
+                var spot = Allies.Count > 0 ? MobSpot(m, reach) : !Dead && !Hidden(p) && dp < reach && ClearLine(m.X, m.Y, p.X, p.Y, 0.05) ? p : null;
                 if (spot != null) { Aggro(m, spot); t = spot; }
                 else
                 {
@@ -1193,6 +1211,8 @@ namespace LacKiem.Sim
             foreach (var b in m.Buffs) if (b.CastHurt > k) { k = b.CastHurt.Value; src = b.Src ?? 0; }
             if (k > 0) { double v = Math.Min(m.St.HpMax * k, m.Hp - 1); if (v > 0) ApplyDamage(m, v, false, src, true); }
         }
+        /// <summary>Người đang tàng hình (Buff.Stealth): quái không thấy</summary>
+        static bool Hidden(Actor a) => a.Buffs.Count > 0 && a.Buffs.Exists(b => b.Stealth == true);
         void MobStrike(Actor m)
         {
             var d = m.Def; var t = Actor(m.Target); if (t == null || t.Hp <= 0) return;

@@ -142,16 +142,24 @@ OVR = {
     # Tàn Ảnh Quyết: đòn Tàn Ảnh Thích (chiêu 330, script server) 300% → 500% lực đánh + 3 → 5 × Linh hoạt + 2,5 → 4,5 × Thân pháp; bộ
     # sinh không đọc phần tiềm năng của chiêu con nên ghi bảng theo cấp
     156: {'kind': 'dash', 'range': 5, 'radius': 1.0, 'coef': 7.5, 'cast': 2.4, 'impact': 0.15, 'lo': {'coef': 4.5},
-          'lvtab': {'AttrK.cambien': [3.0, 3.4, 3.8, 4.2, 4.6, 5.0], 'AttrK.phanxa': [2.5, 2.9, 3.3, 3.7, 4.1, 4.5]},
+          # hai bước (SkillDef.Stealth): bấm lần đầu tàng hình 60, 90, 120 giây theo cấp (skill_burst_time 1080 → 2160 khung), vô địch 10 giây
+          # đầu, quái mất dấu; bấm lần nữa thì hiện ra cạnh mục tiêu đánh Tàn Ảnh Thích, tàng hình và vô địch mất
+          'cs': {'Stealth': 60, 'StealthInv': 10},
+          'lvtab': {'AttrK.cambien': [3.0, 3.4, 3.8, 4.2, 4.6, 5.0], 'AttrK.phanxa': [2.5, 2.9, 3.3, 3.7, 4.1, 4.5], 'Stealth': [60, 60, 90, 90, 120, 120]},
           'why': 'tàng hình rồi xuất hiện cạnh mục tiêu đánh Tàn Ảnh Thích (300% → 500% + 3 → 5 × Linh hoạt + 2,5 → 4,5 × Thân pháp), "2 giây để thu chiêu": thành lướt tới mục tiêu rồi đánh, ra đòn 0,4 giây cộng thu chiêu 2 giây; tàng hình, vô địch 10 giây lõi chưa có'},
     # Thượng Thanh Vô Cực Công (script server): thức 1 có 2, 2, 2, 3, 3, 4, 4 nhát 126% → 192%, thức 2 (chiêu 298) 143% → 220%; bộ sinh tự
     # quy hệ số mỗi nhịp theo số nhát từng cấp. Tầng (chiêu 299, 300) thay cả chiêu: thức 1 231%, 275% và thức 2 (chiêu 30150, 30151)
     # 253%, 297% kèm tê liệt 5 giây, 10 giây ở cấp 7. Lõi chỉ nhân K vào nhịp cuối (thức 2), nên K = (tổng tầng − 4 nhát thức 1 gốc) /
     # thức 2 gốc để tổng một lần tung bằng JX2 (1,852 và 2,849); tê liệt quy về choáng như các chiêu Tục Gia khác. Phần tiềm năng theo
     # số nhát từng cấp ở _TT_K
-    158: {'single': None, 'radius': 1.2, 'lvtab': {'AttrK.phanxa': _TT_K, 'AttrK.cambien': _TT_K},
-          'ups': [{'name': 'Đông Chí Dương Sinh', 'k': 1.852, 'debuff': {'Stun': True}, 'dur': 5},
-                  {'name': 'Chính Khí Bát Phương', 'k': 2.849, 'debuff': {'Stun': True}, 'dur': 10}],
+    # Vòng 4 lô 7 (chủ dự án chọn làm 24/12/2026): nhịp cuối (thức 2) mang 1,5 lần phần tiềm năng (Beat.KA), phần tiềm năng mỗi nhịp là
+    # a × (số nhát thức 1 + 1,5) / 5,5 để tổng một lần tung đúng JX2; tầng thay cả chiêu từ nhịp đầu (SkillUp.All, K = tổng tầng / tổng gốc ở
+    # cấp 7: 1177 / 988 = 1,191 và 1397 / 988 = 1,414), cộng phần tiềm năng của tầng (165, 198 / 247, 297), tê liệt chỉ ở thức 2 (DebuffLast)
+    158: {'single': None, 'radius': 1.2, 'cs': {'DebuffLast': True},
+          'beats': [(0.311, 1), (0.356, 1), (0.4, 1), (0.444, 1), (0.8, 1.15, 1.5)],
+          'lvtab': {'AttrK.phanxa': [0.42, 0.49, 0.56, 0.81, 0.9, 1.21, 1.32], 'AttrK.cambien': [0.42, 0.49, 0.56, 0.81, 0.9, 1.21, 1.32]},
+          'ups': [{'name': 'Đông Chí Dương Sinh', 'k': 1.191, 'all': True, 'attr_k': {'phanxa': 0.24, 'cambien': 0.24}, 'debuff': {'Stun': True}, 'dur': 5},
+                  {'name': 'Chính Khí Bát Phương', 'k': 1.414, 'all': True, 'attr_k': {'phanxa': 1.016, 'cambien': 1.016}, 'debuff': {'Stun': True}, 'dur': 10}],
           'why': 'mô tả "sát thương diện rộng" (vùng sát thương 9 = 1,2 ô): đánh vùng trước mặt thay vì một mục tiêu; hệ số theo số nhát từng cấp của server; tầng thay cả chiêu nên K nhịp cuối giữ tổng như JX2, thức 2 tê liệt 5 và 10 giây'},
 
     # ---------------- Route 8: Nga My Phật Gia (kiếm) ----------------
