@@ -840,7 +840,7 @@ namespace LacKiem.Runtime
                     if (a.Kind == "off") { h.DrawAs(a, pos, Time.unscaledDeltaTime, false, ac.Sect, null, false, null, false, OFF_SIT); return; }
                     int n = app.G.AllyCastN(a, out var sk);
                     if (!allyCast.TryGetValue(a.Id, out var seen) || seen != n) { allyCast[a.Id] = n; if (seen != 0 || n != 0) h.Cast(sk); }
-                    h.DrawAs(a, pos, Time.unscaledDeltaTime, false, ac.Sect, ac.Equip?["weapon"], false, null, true);
+                    h.DrawAs(a, pos, Time.unscaledDeltaTime, false, ac.Sect, ac.Equip?["weapon"], false, null, true, null, app.G.DancingOf(a));
                     return;
                 }
             }

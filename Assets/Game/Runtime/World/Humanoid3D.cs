@@ -153,7 +153,7 @@ namespace LacKiem.Runtime
             sorting = gameObject.AddComponent<SortingGroup>();
             if (animator == null) Debug.LogWarning($"[LacKiem] Model của {who} không có Animator, chỉ đứng yên.");
             else if (!animator.isHuman) Debug.LogWarning($"[LacKiem] Model của {who} chưa nhập dạng Humanoid (Rig → Humanoid), chỉ đứng yên.");
-            else { footIk = kit.FootIK; var ex = Jx2Anims.Get(kit.Jx2Body); extraNames = ex?.Names; extraClips = ex?.Clips; BuildGraph(kit.Clips); }
+            else { footIk = kit.FootIK; (extraNames, extraClips) = Jx2Anims.GetWithDance(kit.Jx2Body); BuildGraph(kit.Clips); }
             wardrobe = Jx2Closet.Get(kit.Jx2Body) ?? kit.Wardrobe;
             return true;
         }

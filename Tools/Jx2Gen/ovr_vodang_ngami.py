@@ -13,10 +13,13 @@
 # Sit (chủ dự án 23/12/2026: "thi triển chiêu sẽ ngồi gẩy đàn, gây damage, hiệu ứng, liên tục trong thời gian tung chiêu dài"): tung khúc
 # thì ngồi xuống Skills.SIT_IN giây rồi ngồi tấu đủ Ticks × Every giây, người đứng yên; bước đi, ra lệnh khác, choáng, hết nội lực thì
 # khúc dừng (JX2 state_move_del_magic). Lõi ở Core/Sim/Game.Song.cs
+# Phạm vi: mọi khúc đàn quanh thân 4 ô ở mọi cấp (chủ dự án 24/12/2026: "tất cả các chiêu đàn đều có phạm vi 4 ô mặc định"; trước đó
+# bộ sinh ước 2,5 đến 3,3 ô theo EffectRadius)
+SONG_R = 4
 def song(ticks, every, drain, why):
     cs = {'Dance': True, 'Sit': True}
     if drain: cs['Drain'] = drain
-    return {'kind': 'nova', 'ticks': ticks, 'every': every, 'follow': True, 'cast': 0.5, 'impact': None, 'cs': cs,
+    return {'kind': 'nova', 'ticks': ticks, 'every': every, 'follow': True, 'cast': 0.5, 'impact': None, 'cs': cs, 'radius': SONG_R,
             'lo': {'ticks': ticks, 'every': every}, 'why': why}
 
 
@@ -105,7 +108,7 @@ OVR = {
     100: song(15, 1, 9, 'cầm khúc 15 giây làm chậm kẻ địch quanh thân, trừ 6 → 12 nội lực mỗi giây, mỗi lúc một khúc, không niệm'),
     101: dict(song(15, 1, 8, 'cầm khúc 15 giây, mỗi giây một đợt sát thương, có xác suất choáng 2 giây (trước 1 giây), trừ 7 → 8 nội lực mỗi giây, mỗi lúc một khúc, không niệm'),
               debuff_dur=2, lo={'ticks': 15, 'every': 1, 'debuff_dur': 2}),
-    102: {'cast': 0.5, 'impact': None, 'cs': {'Dance': True, 'Sit': True},
+    102: {'cast': 0.5, 'impact': None, 'cs': {'Dance': True, 'Sit': True}, 'radius': SONG_R,
           'why': 'Trấn Hồn Khúc 15 giây là cầm khúc: không niệm, ngồi (bay lơ lửng) tấu suốt khúc, tung thì khúc khác dừng (mỗi lúc một khúc)'},
     # Đoạn Thủy Tâm Pháp: thu nội khí, ngắt ngay cầm khúc đang tấu (thêm sau khi lõi cho chiêu buff Dance không có Buff chỉ ngưng điệu)
     94: {'kind': 'buff', 'buff': None, 'cs': {'Dance': True}, 'why': 'ngắt ngay cầm khúc đang tấu, không có tăng sức kèm theo'},

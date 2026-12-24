@@ -346,8 +346,8 @@ namespace LacKiem.Runtime
         /// <summary>Chuỗi động tác [vào, lặp] của chiêu (JX2_ANI_SEQ; cầm khúc: ngồi xuống 弹琴1a rồi gẩy đàn 弹琴1b); null là không có chuỗi</summary>
         public static Func<string, string[]> JxAniSeq = id => SkillsJx2.JX2_ANI_SEQ.TryGetValue(id, out var n) ? n : null;
         /// <summary>
-        /// Động tác đứng dậy khi khúc dừng (停琴1) và ngồi thiền giữ khung cuối cho thân không có động tác đàn (打坐). Clip đàn, đứng dậy,
-        /// múa chỉ dáng nữ JX2 (FM_SEX) có; dáng nam chỉ có ngồi thiền
+        /// Động tác đứng dậy khi khúc dừng (停琴1) và ngồi thiền giữ khung cuối cho thân không có động tác đàn (打坐). Clip đàn, đứng dậy
+        /// chỉ dáng nữ JX2 (FM_SEX) có, dáng nam chỉ có ngồi thiền; clip múa thì dáng nam mượn của dáng nữ (Jx2Anims.GetWithDance)
         /// </summary>
         public const string SONG_UP = "停琴1", SONG_SIT = "打坐";
         /// <summary>Động tác khinh công của JX2: bật nhảy, đáp đất (mỗi động tác 0,5 giây ở tốc độ gốc)</summary>
@@ -621,8 +621,10 @@ namespace LacKiem.Runtime
                 castSeen = s.CastSerial; next = then = null; tail = false;
                 float dur = (float)Math.Max(0.15, s.CastDur), ti = (float)(s.ImpactAt > 0 ? s.ImpactAt : StrikeTiming.ImpactAt(s.CastDur));
                 nextImpact = -1;
-                // Tung điệu múa: không nén clip múa vào thời gian ra đòn 0,5 giây, động tác nền múa lặp suốt điệu
-                if (dance != null && Dances(s.Skill)) shot = null;
+                // Tung điệu múa: không nén clip múa vào thời gian ra đòn 0,5 giây, động tác nền múa lặp suốt điệu. Đánh thường lúc đang
+                // múa cũng giữ điệu múa (chủ dự án 24/12/2026: phải múa suốt thời gian điệu chạy; trước đây auto đánh thường xen vào nên
+                // điệu múa cứ bị cắt rồi phát lại từ đầu)
+                if (dance != null && (Dances(s.Skill) || s.Attack)) shot = null;
                 else if (SkillShot(s.Skill, dur, ti)) { }
                 else if (s.Attack) Shot(s.Armed && Has("chem") ? "chem" : punch++ % 2 == 0 ? "dam_1" : "dam_2", dur, true, ti);
                 else if (ti >= 1.2f && Has("tu_khi") && Has("niem") && Has("phong"))
@@ -673,7 +675,7 @@ namespace LacKiem.Runtime
                 if (shot != null) { Clip = W(shot); Rate = shotRate; return; }
             }
 
-            // Đang múa: điệu múa lặp thay đứng, đi, chạy (đánh thường ở trên vẫn phát shot đòn rồi quay về múa)
+            // Đang múa: điệu múa lặp thay đứng, đi, chạy và đánh thường; chiêu khác có động tác riêng thì phát xong rồi quay về múa
             if (dance != null) { Loop(dance, dt); return; }
 
             if (s.Moving && ride)

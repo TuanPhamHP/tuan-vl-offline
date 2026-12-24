@@ -84,6 +84,19 @@ namespace LacKiem.Sim
             if (pcs.TryGetValue(a.Id, out var q)) { skill = q.CastId; return q.CastN; }
             skill = null; return 0;
         }
+        /// <summary>
+        /// Điệu múa đồng đội hay bot giang hồ đang múa: vùng của nó còn chạy mà chiêu gốc là vũ đạo không ngồi tấu (bản của bot đã bỏ cờ
+        /// Dance nên tra theo id); null là không múa. Renderer cho model múa lặp suốt điệu như người chơi
+        /// </summary>
+        public string DancingOf(Actor a)
+        {
+            foreach (var z in Zones)
+            {
+                if (z.Owner != a.Id || z.Skill == null || z.T < 0) continue;
+                var sd = Skills.SKILL[z.Skill.Id]; if (sd != null && sd.Dance && !sd.Sit && sd.Kind == "nova") return sd.Id;
+            }
+            return null;
+        }
 
         /* ---------------- Chat ---------------- */
 

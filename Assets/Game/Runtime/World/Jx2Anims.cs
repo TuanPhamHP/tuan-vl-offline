@@ -66,5 +66,38 @@ namespace LacKiem.Runtime
             Debug.Log($"[LacKiem] Động tác JX2 {body}: {(s != null ? s.Clips.Length + " clip" : "không có")}");
             return s;
         }
+
+        /// <summary>Dáng có clip múa gốc (JX2 chỉ cho nữ vào Thúy Yên); dáng khác mượn clip múa của dáng này</summary>
+        public const string DANCE_BODY = "nu_sex";
+        static readonly System.Collections.Generic.Dictionary<string, (string[], AnimationClip[])> withDance = new System.Collections.Generic.Dictionary<string, (string[], AnimationClip[])>();
+
+        /// <summary>
+        /// Bộ động tác của dáng body cộng clip múa mượn của DANCE_BODY (chủ dự án 24/12/2026: nhân vật nam vào Thúy Yên Vũ Tiên chỉ múa
+        /// một lần rồi đứng im vì dáng nam JX2 không có clip múa). Clip là Humanoid nên áp sang dáng khác được; chỉ mượn tên dáng body
+        /// chưa có, lấy từ bảng động tác của các điệu múa (SkillsJx2.JX2_ANI, chiêu Dance không ngồi tấu)
+        /// </summary>
+        public static (string[] names, AnimationClip[] clips) GetWithDance(string body)
+        {
+            var s = Get(body);
+            if (s == null || body == DANCE_BODY) return (s?.Names, s?.Clips);
+            if (withDance.TryGetValue(body, out var r)) return r;
+            var src = Get(DANCE_BODY);
+            if (src == null) return (s.Names, s.Clips);
+            var names = new System.Collections.Generic.List<string>(s.Names); var clips = new System.Collections.Generic.List<AnimationClip>(s.Clips);
+            var have = new System.Collections.Generic.HashSet<string>(s.Names);
+            foreach (var kv in LacKiem.Data.SkillsJx2.JX2_ANI)
+            {
+                var sd = LacKiem.Data.Skills.SKILL[kv.Key];
+                if (sd == null || !sd.Dance || sd.Sit) continue;
+                foreach (var n in kv.Value)
+                {
+                    if (have.Contains(n)) continue;
+                    int i = System.Array.IndexOf(src.Names, n);
+                    if (i < 0 || i >= src.Clips.Length || src.Clips[i] == null) continue;
+                    names.Add(n); clips.Add(src.Clips[i]); have.Add(n);
+                }
+            }
+            return withDance[body] = (names.ToArray(), clips.ToArray());
+        }
     }
 }
