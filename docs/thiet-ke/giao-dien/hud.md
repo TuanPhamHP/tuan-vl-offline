@@ -146,6 +146,7 @@ Four separate mobile game HUD menu icons arranged in a 2x2 grid, each object cen
 - Mẫu của chủ dự án có **Hoạt Động, Shop, Quà, Bạn Bè**. Game chưa có hệ thống tương ứng (Bạn Bè cũng không hợp bản chơi đơn), nên chưa vẽ. Khi có tính năng thì vẽ thêm theo câu lệnh mẫu ở mục 5.
 - Cảnh trấn trong mẫu (hoa đào, đèn lồng ấm, màu nắng chiều) là việc tranh map, không thuộc đợt này.
 - Huy hiệu riêng cho từng phái (thay icon chiêu trên thẻ phái): chưa vẽ.
+- Nút chế độ PK (agent code thêm 24/12/2026): ngay bên phải thẻ phái, đế `de_icon` cỡ 62, tên chế độ bên dưới đổi màu (Luyện công `#9ff0a8`, Chiến đấu `#ffd75a`, Đồ sát `#ff6a5a`, Tân Thủ ghi "Bảo hộ"), bấm mở bảng Chiến đấu. Icon đang là hình vẽ tạm; code đã nối tên tệp `pk_luyen`, `pk_chien`, `pk_dosat`. Việc cho agent thiết kế ở `prompt-icon-pk.md`.
 - Điều kiện hiện chấm đỏ (agent code đề xuất, chủ dự án duyệt 20/12/2026, đã code): Phúc Lợi khi có mốc chờ nhận; Lôi Đài khi đủ cấp, đủ danh vọng và còn trận có thưởng trong ngày; Túi Đồ khi còn túi Yếu Quyết hoặc Mật Tịch chưa mở; Chợ (thêm 24/12/2026) khi có tin đấu giá chưa xem (bị vượt giá, phiên đã chốt) hay hòm đấu giá còn món; Linh Phường và Bản Đồ không có chấm.
 
 ## 7. Chỗ bản code lệch mockup (chủ dự án chấp nhận 20/12/2026)

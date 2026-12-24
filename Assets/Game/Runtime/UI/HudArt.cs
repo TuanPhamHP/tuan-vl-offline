@@ -41,7 +41,7 @@ namespace LacKiem.Runtime.UI
             }
         }
 
-        /// <summary>Kiểu hình: bag, char, skills, quests, map, settings, shop, market, gift, xp, check, lock, padlock, talk, hp, mp, auto, person, mob, up, down, left, right, cd</summary>
+        /// <summary>Kiểu hình: bag, char, skills, quests, map, settings, shop, market, pk_luyen, pk_chien, pk_dosat, gift, xp, check, lock, padlock, talk, hp, mp, auto, person, mob, up, down, left, right, cd</summary>
         public string Kind { get => kind; set { if (kind == value) return; kind = value; UseArt(); MarkDirtyRepaint(); } }
 
         /// <summary>Màu chính và màu nhấn; chỉ vẽ lại khi đổi</summary>
@@ -172,6 +172,16 @@ namespace LacKiem.Runtime.UI
                     p.strokeColor = ink; p.lineWidth = s * .07f; Ring(p, P(.5f, .64f), s * .21f);
                     p.fillColor = ink2;
                     p.BeginPath(); p.MoveTo(P(.43f, .57f)); p.LineTo(P(.57f, .57f)); p.LineTo(P(.57f, .71f)); p.LineTo(P(.43f, .71f)); p.ClosePath(); p.Fill();
+                    return;
+                case "pk_luyen":
+                case "pk_chien":
+                case "pk_dosat":
+                    // Chế độ PK: hai kiếm bắt chéo, chuôi dưới, đốc kiếm màu nhấn (màu chính theo chế độ, HudTop.UpdatePk)
+                    p.lineWidth = s * .08f;
+                    p.BeginPath(); p.MoveTo(P(.24f, .76f)); p.LineTo(P(.82f, .18f)); p.MoveTo(P(.76f, .76f)); p.LineTo(P(.18f, .18f)); p.Stroke();
+                    p.strokeColor = ink2; p.lineWidth = s * .07f;
+                    p.BeginPath(); p.MoveTo(P(.24f, .62f)); p.LineTo(P(.38f, .76f)); p.MoveTo(P(.76f, .62f)); p.LineTo(P(.62f, .76f));
+                    p.MoveTo(P(.24f, .76f)); p.LineTo(P(.14f, .86f)); p.MoveTo(P(.76f, .76f)); p.LineTo(P(.86f, .86f)); p.Stroke();
                     return;
                 case "market":
                     // Chợ: cân đĩa, cột giữa có đế, đòn ngang, hai đĩa treo

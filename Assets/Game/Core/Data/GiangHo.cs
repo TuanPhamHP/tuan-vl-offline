@@ -160,6 +160,8 @@ namespace LacKiem.Data
         /// đấu 0..PK_BASE_CHIEN, cố định theo bot; cộng một điểm mỗi lần giết người chơi đang Luyện công
         /// </summary>
         public const double PK_BASE_DOSAT = 6, PK_BASE_WAR = 30, PK_BASE_CHIEN = 4;
+        /// <summary>Bị bot đánh lúc đang Luyện công: nhắc đổi chế độ PK tối đa mỗi PK_HINT_S giây một lần</summary>
+        public const double PK_HINT_S = 60;
 
         /// <summary>Lời hỏi mua: sau OFFER_CD giây nghỉ, trung bình OFFER_EVERY giây có một lời; lời mời chờ trả lời OFFER_S giây</summary>
         public const double OFFER_CD = 420, OFFER_EVERY = 240, OFFER_S = 90;

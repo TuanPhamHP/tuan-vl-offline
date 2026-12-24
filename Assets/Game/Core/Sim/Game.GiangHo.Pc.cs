@@ -306,6 +306,8 @@ namespace LacKiem.Sim
                 {
                     s.Hostile = true; s.Engaged = true; s.Provoked = true; s.PvpPots = 0; PkSync();
                     if (GhChatK > 0) GhSay(s.G, "ln", s.G.S.Fr <= GiangHo.PK_REVENGE_FR ? "pk_bao_thu" : "pk_gay", 0.3, null, true);
+                    // Đang Luyện công thì không đánh trả được: nhắc đổi chế độ (tối đa PK_HINT_S giây một lần)
+                    if (PkMode == "luyen" && ghClock >= pkHintAt) { pkHintAt = ghClock + GiangHo.PK_HINT_S; Log($"{s.G.Def.Name} đang đánh bạn. Đổi chế độ PK sang Chiến đấu (nút PK cạnh thẻ phái) để đánh trả.", "bad"); }
                 }
                 if (s.Hostile) { PcFight(a, s, dt); continue; }
                 if (s.Tree != null && Map.Def.Town == true) { PcHarvest(a, s, dt); continue; }

@@ -36,6 +36,8 @@ namespace LacKiem.Runtime
 
         PBar hp, mp;
         VisualElement xpTrack, xpFill, sectTag, sectSeal, portraitFrame, buffRow;
+        /// <summary>Nút chế độ PK cạnh thẻ phái (chủ dự án 24/12/2026 không tìm thấy nút PK trong hàng lệnh nhanh): icon theo chế độ, tên chế độ bên dưới</summary>
+        VisualElement pkBtn, pkRing; HudIcon pkArt; Label pkTxt; string pkShown;
         double xpV = -1, xpM = -1;
         readonly List<BuffIcon> buffIcons = new List<BuffIcon>();
         /// <summary>Tối đa icon trạng thái hiện cùng lúc (hai hàng trên màn dọc)</summary>
@@ -83,6 +85,16 @@ namespace LacKiem.Runtime
             meSect = Lbl("", 14, "#ffe9b8", true); meSect.style.position = Position.Absolute; meSect.style.whiteSpace = WhiteSpace.NoWrap;
             meSect.style.unityTextAlign = TextAnchor.MiddleLeft; sectTag.Add(meSect);
             meBox.Add(sectTag);
+
+            // Nút chế độ PK: đế chung như icon HUD, icon theo chế độ (tranh Icons/Hud/pk_<chế độ> nếu có), tên chế độ màu theo mức nguy hiểm; bấm mở bảng Chiến đấu
+            pkBtn = El(true); pkBtn.style.position = Position.Absolute; pkBtn.tooltip = "Chế độ PK";
+            pkRing = Pic("de_icon"); pkRing.style.position = Position.Absolute; pkBtn.Add(pkRing);
+            pkArt = new HudIcon("pk_luyen"); pkArt.style.position = Position.Absolute; pkBtn.Add(pkArt);
+            pkTxt = Lbl("", 13, "#9ff0a8", true); pkTxt.style.position = Position.Absolute; pkTxt.style.whiteSpace = WhiteSpace.NoWrap;
+            pkTxt.style.unityTextAlign = TextAnchor.UpperCenter; pkTxt.style.unityTextOutlineColor = C("#2a1608"); pkTxt.style.unityTextOutlineWidth = 0.22f;
+            pkBtn.Add(pkTxt);
+            pkBtn.AddManipulator(new Clickable(() => Panels?.Toggle("pk")));
+            meBox.Add(pkBtn);
 
             buffRow = El(); buffRow.style.position = Position.Absolute; buffRow.style.flexDirection = FlexDirection.Row; buffRow.style.flexWrap = Wrap.Wrap;
             buffRow.style.alignItems = Align.FlexStart;
@@ -136,11 +148,27 @@ namespace LacKiem.Runtime
             At(sectTag, 180, 142, 250, 87);
             At(sectSeal, 10, 9, 68, 68); Round(sectSeal, 34 * k);
             meSect.style.left = 96 * k; meSect.style.top = 22 * k; meSect.style.height = 44 * k; meSect.style.fontSize = Mathf.Round(Mathf.Min(Fs(22), 44 * k * 0.62f));
+            At(pkBtn, 438, 146, 62, 62);
+            At(pkRing, 0, 0, 62, 62); At(pkArt, 3, 3, 56, 56);
+            pkTxt.style.left = -34 * k; pkTxt.style.right = -34 * k; pkTxt.style.top = 62 * k; pkTxt.style.fontSize = Fs(15);
             buffS = t ? Mathf.Max(34, 40 * k) : 34;
             buffRow.style.left = 132 * k; buffRow.style.top = 232 * k; buffRow.style.width = 6 * (buffS + 8) + 4;
             foreach (var ic in buffIcons) SizeBuff(ic);
-            Size(meBox, 486 * k, 230 * k);
+            Size(meBox, PK_RIGHT * k, 230 * k);
             return 230 * k;
+        }
+
+        /// <summary>Mép phải khung người chơi (cả nút PK), đơn vị mockup; HudLayout dùng để đặt khung mục tiêu</summary>
+        const float PK_RIGHT = 512;
+
+        /// <summary>Nút PK: chỉ đổi icon, chữ, màu khi chế độ đổi (Tân Thủ hiện Bảo hộ)</summary>
+        void UpdatePk(Game g)
+        {
+            string mode = g.PkNewbie ? "baoho" : g.PkMode; if (mode == pkShown) return; pkShown = mode;
+            string col = mode == "dosat" ? "#ff6a5a" : mode == "chien" ? "#ffd75a" : "#9ff0a8";
+            pkTxt.text = mode == "dosat" ? "Đồ sát" : mode == "chien" ? "Chiến đấu" : mode == "baoho" ? "Bảo hộ" : "Luyện công";
+            pkTxt.style.color = C(col);
+            pkArt.Kind = "pk_" + (mode == "baoho" ? "luyen" : mode); pkArt.Paint(C(col), C("#fff3d6"));
         }
 
         void SizeBuff(BuffIcon ic)
@@ -169,6 +197,7 @@ namespace LacKiem.Runtime
         {
             var c = g.C; var p = g.Player;
             hp.Set(p.Hp, p.St.HpMax); mp.Set(p.Mp, p.St.MpMax);
+            UpdatePk(g);
             double xv = c.Lvl >= World.LEVEL_MAX ? 1 : c.Xp, xm = c.Lvl >= World.LEVEL_MAX ? 1 : World.XpNeed(c.Lvl, c.Rebirth);
             if (xv != xpV || xm != xpM) { xpV = xv; xpM = xm; xpFill.style.width = Length.Percent(Mathf.Clamp01((float)(xv / Math.Max(1, xm))) * 100); }
             int n = 0;

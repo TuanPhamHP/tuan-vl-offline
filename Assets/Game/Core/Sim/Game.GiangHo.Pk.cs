@@ -21,6 +21,8 @@ namespace LacKiem.Sim
         /// bái sư) cũng không đi PK. Từ khi vào phái thì PK tự do như đã chốt ở vòng 6
         /// </summary>
         public bool PkNewbie => C.Sect == "tanthu";
+        /// <summary>Lúc (đồng hồ giang hồ) được nhắc đổi chế độ PK lần sau khi bị bot đánh lúc đang Luyện công</summary>
+        double pkHintAt;
         static bool BotNewbie(GhLive g) => g.S.Lvl < Skills.SECT_JOIN_LVL;
         /// <summary>Chế độ PK của người chơi: "luyen", "chien", "dosat"; Tân Thủ luôn là Luyện công</summary>
         public string PkMode => PkNewbie ? "luyen" : Pk.Mode ?? "luyen";

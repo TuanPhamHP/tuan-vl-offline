@@ -660,7 +660,7 @@ namespace LacKiem.Runtime
 
             // Khung mục tiêu: giữa khoảng trống của khung người chơi và hàng icon; màn dọc thì xuống dưới khung người chơi
             tgtPad = tall ? 58 : 0;
-            float gapL = 486 * k, gapR = W - 256 * k - TOP_N * (bw + 6 * k) - 10 * k;
+            float gapL = PK_RIGHT * k, gapR = W - 256 * k - TOP_N * (bw + 6 * k) - 10 * k;
             tgtBox.style.left = tall || gapR - gapL < 290 ? Length.Percent(50) : new Length((gapL + gapR) / 2);
             tgtBox.style.top = tall ? under + 4 : gapR - gapL < 290 ? bh + 16 * k : M;
 
