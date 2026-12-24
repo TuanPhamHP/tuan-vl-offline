@@ -107,6 +107,8 @@ namespace LacKiem.Sim
         double bossId = 0;
         /** RNG riêng cho mòn đồ, để thêm độ bền không làm lệch chuỗi ngẫu nhiên của các đòn đánh */
         readonly Rng wearRng;
+        /** Gieo kháng khống chế (CcResist, Knock): RNG riêng để không lệch chuỗi chiến đấu; chỉ gieo khi mục tiêu có kháng */
+        readonly Rng ccRng;
         /// <summary>RNG riêng của dòng thuộc tính có xác suất (giảm nửa sát thương nhận), chỉ gieo khi có xác suất, không lệch chuỗi chiến đấu</summary>
         readonly Rng attrRng;
         /** Gieo loại vũ khí cho phái có nhiều loại nhập môn (Tân Thủ), tách khỏi RNG chiến đấu */
@@ -136,7 +138,7 @@ namespace LacKiem.Sim
         {
             C = c;
             int s = Js.ToInt32(seed);
-            Rng = new Rng(seed); wearRng = new Rng(s ^ 0x5bd1e995); attrRng = new Rng(s ^ 0x2545f491); wpnRng = new Rng(s ^ 0x6a09e667); procRng = new Rng(s ^ 0x1f83d9ab); qiRng = new Rng(s ^ 0x5be0cd19); qrng = new Rng(s ^ 0x2f6b1c3d); smRng = new Rng(s ^ 0x3c6ef372); smDropRng = new Rng(s ^ 0x1f83d9ab); pouchRng = new Rng(s ^ 0x510e527f); duelRng = new Rng(s ^ 0x1b873593); plantRng = new Rng(s ^ 0x4cf5ad43); bookRng = new Rng(s ^ 0x7137449a); letterRng = new Rng(s ^ 0x2b8e3f1d);
+            Rng = new Rng(seed); wearRng = new Rng(s ^ 0x5bd1e995); attrRng = new Rng(s ^ 0x2545f491); wpnRng = new Rng(s ^ 0x6a09e667); procRng = new Rng(s ^ 0x1f83d9ab); qiRng = new Rng(s ^ 0x5be0cd19); qrng = new Rng(s ^ 0x2f6b1c3d); smRng = new Rng(s ^ 0x3c6ef372); smDropRng = new Rng(s ^ 0x1f83d9ab); pouchRng = new Rng(s ^ 0x510e527f); duelRng = new Rng(s ^ 0x1b873593); plantRng = new Rng(s ^ 0x4cf5ad43); bookRng = new Rng(s ^ 0x7137449a); letterRng = new Rng(s ^ 0x2b8e3f1d); ccRng = new Rng(s ^ 0x9b05688c);
             // Nạp save đang ở trấn thì luôn về điểm tới: save cũ lưu tọa độ của trấn 36 × 36 (thanh-tri.md mục 6), mà SAVE_V không đổi
             // Save nhắc tới map không còn trong dữ liệu thì về Lạc Hà Trấn thay vì ném lỗi
             if (c.Map == null || !World.MAP.Has(c.Map)) c.Map = World.HOME;
@@ -201,6 +203,7 @@ namespace LacKiem.Sim
             Patk = s.Patk, Matk = s.Matk, Pdef = s.Pdef, Mdef = s.Mdef, HpMax = s.HpMax, MpMax = s.MpMax,
             PatkMin = s.PatkMin, PatkMax = s.PatkMax, MatkMin = s.MatkMin, MatkMax = s.MatkMax, PdefP = s.PdefP, MdefP = s.MdefP, DodgeR = s.DodgeR, AccR = s.AccR,
             Crit = s.Crit, CritD = s.CritD, Haste = s.Haste, Speed = s.Speed, Cdr = s.Cdr, ResGain = s.ResGain, CcRes = s.CcRes, DotRed = s.DotRed, HealIn = s.HealIn,
+            CcStun = s.CcStun, CcRoot = s.CcRoot, CcKnock = s.CcKnock, CcSlow = s.CcSlow,
             Res = s.Res, Tier2 = s.Tier2, Tier3 = s.Tier3, Drop = s.Drop, LuckGold = s.LuckGold, Stone = s.Stone, Qual = s.Qual,
             Leech = s.Leech, HpRegen = s.HpRegen, MpRegen = s.MpRegen, Dr = s.Dr, DotP = s.DotP, XpP = s.XpP, GoldP = s.GoldP,
             Thorns = s.Thorns, Pen = s.Pen, HalfDmg = s.HalfDmg, ManaCost = s.ManaCost, ManaLeech = s.ManaLeech, KillHp = s.KillHp, KillMp = s.KillMp, NpcP = s.NpcP,
@@ -337,7 +340,7 @@ namespace LacKiem.Sim
             }
             if (ended) a.Buffs = a.Buffs.FindAll(x => x.T > 0);
         }
-        enum ModK { AtkP, DefP, Haste, Crit, Dodge, Speed, Dr, HpRegenP, MpRegenP, Acc, MdefP, AccP, Thorns, Pen, HalfDmg, ManaCost, Pdef, Mdef, Dmg }
+        enum ModK { AtkP, DefP, Haste, Crit, Dodge, Speed, Dr, HpRegenP, MpRegenP, Acc, MdefP, AccP, Thorns, Pen, HalfDmg, ManaCost, Pdef, Mdef, Dmg, CcStun, CcRoot, CcKnock, CcSlow }
         double Mod(Actor a, ModK k)
         {
             double s = 0; var bs = a.Buffs;
@@ -365,6 +368,10 @@ namespace LacKiem.Sim
                     case ModK.Pdef: v = b.Pdef; break;
                     case ModK.Mdef: v = b.Mdef; break;
                     case ModK.Dmg: v = b.Dmg; break;
+                    case ModK.CcStun: v = b.CcStun; break;
+                    case ModK.CcRoot: v = b.CcRoot; break;
+                    case ModK.CcKnock: v = b.CcKnock; break;
+                    case ModK.CcSlow: v = b.CcSlow; break;
                     default: v = b.MpRegenP; break;
                 }
                 s += v ?? 0;

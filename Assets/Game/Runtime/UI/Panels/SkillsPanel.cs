@@ -31,6 +31,7 @@ namespace LacKiem.Runtime.UI
             ["haste"] = "tốc đánh", ["leech"] = "hút máu", ["mpRegen"] = "hồi nội lực", ["hpRegenP"] = "hồi máu mỗi giây", ["dotP"] = "sát thương độc",
             ["mpP"] = "nội lực tối đa", ["accP"] = "chính xác", ["dodgeP"] = "né tránh", ["speed"] = "tốc chạy",
             ["dmg"] = "lực đánh", ["pdef"] = "ngoại phòng", ["mdef"] = "nội phòng", ["accR"] = "chính xác",
+            ["ccStun"] = "kháng choáng", ["ccRoot"] = "kháng định thân", ["ccKnock"] = "kháng đánh lui", ["ccSlow"] = "giảm ảnh hưởng làm chậm",
         };
         /// <summary>Dòng tâm pháp tính bằng điểm (JX2 ghi số điểm), không phải phần trăm</summary>
         static readonly HashSet<string> PASSIVE_PTS = new HashSet<string> { "dmg", "pdef", "mdef", "accR" };

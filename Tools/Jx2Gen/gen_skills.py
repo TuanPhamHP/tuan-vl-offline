@@ -239,6 +239,12 @@ def passive_of(s):
     # Điểm sát thương cộng thẳng vào lực đánh (Cung Pháp Tổng quyết "sát thương cung tiễn tăng 10 điểm", Dương Gia Thương Pháp Tổng
     # Quyết "lực tấn công thương tăng 20 điểm"; 24/12/2026): đúng số JX2, chỉ đọc Z (phần theo thuộc tính ở passive_k)
     # Thiếu Lâm đao pháp ghi 400 tới 1000 điểm, gấp khoảng 20 lần mọi tâm pháp cùng loại (20 tới 83): chưa rõ đơn vị nên bỏ qua
+    # Kháng khống chế theo loại (chủ dự án 24/12/2026, Game.CcResist): choáng, định thân và đánh lui ("kháng đánh lui và định thân"),
+    # đánh lui, giảm ảnh hưởng làm chậm; JX2 ghi phần trăm
+    put('ccStun', g('state_vertigo_immune'), 0.01, 0.9)
+    put('ccRoot', g('state_fetter_immune'), 0.01, 0.9)
+    put('ccKnock', g('state_fetter_immune') or g('state_knockback_immune'), 0.01, 0.9)
+    put('ccSlow', g('state_no_affect_per_att_speed'), 0.01, 0.9)
     z = gz('state_damage_point') or gz('state_weapondam_point_add')
     if z and z[1] <= DMG_POINT_MAX: put('dmg', z, 1, DMG_POINT_MAX)
     # tâm pháp không có chỉ số nào lõi có (điều kiện vũ khí, miễn khống chế, thú nuôi, cầm khúc...): để trống, không gán tác dụng giả
@@ -446,6 +452,17 @@ def bow(G):
     return G
 
 
+CC_KEYS = ('ccStun', 'ccRoot', 'ccKnock', 'ccSlow')
+CC_BUFF = ('CcStun', 'CcRoot', 'CcKnock', 'CcSlow')
+
+
+def cc_merge(G, auto):
+    """Tăng sức chỉnh tay (OVR 'buff') vẫn nhận kháng khống chế theo JX2 (Vô Tướng Thần Công, Thái Ất Tiêu Diêu Công, Sát ý, Túy Điệp)"""
+    if G.get('kind') not in ('buff', 'heal') or not auto.get('buff'): return
+    add = {k: v for k, v in auto['buff'].items() if k in CC_BUFF and k not in (G.get('buff') or {})}
+    if add: G['buff'] = dict(G.get('buff') or {}, **add)
+
+
 def ovr(sid, G, why, lo=False):
     """Ghi đè theo OVR; lo=True là số liệu cấp 1 (thêm các khóa trong 'lo'). Giá trị None là bỏ trường đó"""
     o = OVR.get(sid)
@@ -535,7 +552,12 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
             why.append('tiện ích JX2 chưa có cơ chế trong game: giữ làm bị động không tác dụng')
         else:
             plo, phi = passive_of(s)
-            if 'passive' in OVR.get(s['id'], {}): plo, phi = OVR[s['id']]['passive']; why.append(OVR[s['id']].get('why', 'bị động chỉnh tay') + ' [chỉnh tay]')
+            if 'passive' in OVR.get(s['id'], {}):
+                # tâm pháp chỉnh tay vẫn nhận kháng khống chế của JX2 (Tiêu Dao Du giảm ảnh hưởng làm chậm)
+                jlo, jhi = plo, phi
+                plo, phi = (dict(x) for x in OVR[s['id']]['passive']); why.append(OVR[s['id']].get('why', 'bị động chỉnh tay') + ' [chỉnh tay]')
+                for k in CC_KEYS:
+                    if k in jhi and k not in phi: plo[k], phi[k] = jlo[k], jhi[k]
             klo, khi = passive_k(s)
             f += ['Tags = new[] { "buff" }'] + learn_cs(s, maxlv) + ['Passive = ' + jsmap(plo)] + (['PassiveK = ' + jsmap(klo)] if khi else [])
             f.append('Hi = new SkillLv { Passive = %s%s }' % (jsmap(phi), ', PassiveK = ' + jsmap(khi) if khi else ''))
@@ -551,6 +573,7 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
     G, w2 = J.to_game(hi); why += w2
     G['auto_raw'] = G.get('coef') or 0; G['flat'] = hi.get('flat') or 0; G['flat_npc'] = hi.get('flat_npc') or 0
     G = ovr(s['id'], G, why)
+    cc_merge(G, J.to_game(hi)[0])
     g1, _ = J.to_game(lo); g1m = g1
     g1['auto_raw'] = g1.get('coef') or 0; g1['flat'] = lo.get('flat') or 0; g1['flat_npc'] = lo.get('flat_npc') or 0
     same = g1['kind'] == G['kind'] and bool(g1.get('beats')) == bool(G.get('beats')) and bool(g1.get('ticks')) == bool(G.get('ticks'))
@@ -564,6 +587,7 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
     # tổng số nhát của cấp 1 (lõi chỉ có một bộ Beats theo cấp cao nhất: hệ số cấp 1 nhân tỉ lệ số nhát cấp 1 / cấp cao nhất)
     sk_lo = (sum(k for _, k in g1m['beats']) if g1m.get('beats') else 1) if (g1m.get('coef') or 0) > 0 else None
     g1 = ovr(s['id'], g1, [], True) if s['id'] in OVR else g1
+    cc_merge(g1, J.to_game(lo)[0])
     if s.get('Route') == BOW_ROUTE and G['kind'] == 'bolt':
         G, g1 = bow(G), bow(g1); why.append('tên không tự xuyên (chỉ xuyên nhờ yếu quyết Cung Pháp quyết), bay xa gấp %g lần [chủ dự án]' % BOW_FLY)
     kind = G['kind']
@@ -696,7 +720,7 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
         if s['id'] not in BOOK_SK or 'buff' not in (OVR.get(s['id'], {}).get('lo') or {}):
             for k, v in b2.items():
                 # PShield và các trường điểm (phòng, chính xác, sát thương) là số điểm thật của JX2 ở cả hai mốc, không nâng sàn
-                if k not in POINT_KEYS and isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 and (b1.get(k) or 0) < v * 0.3: b1[k] = round(v * 0.3, 3)
+                if k not in POINT_KEYS and k not in CC_BUFF and isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 and (b1.get(k) or 0) < v * 0.3: b1[k] = round(v * 0.3, 3)
         dur1, dur2 = g1.get('buff_dur') or G.get('buff_dur') or 30, G.get('buff_dur') or 30
         f.append('Buff = ' + buff_cs(b1, dur1, True))
         delta = {k: v for k, v in b2.items() if num(v) != num(b1.get(k, 0))}

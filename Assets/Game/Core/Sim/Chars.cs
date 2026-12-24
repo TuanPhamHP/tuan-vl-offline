@@ -255,6 +255,8 @@ namespace LacKiem.Sim
             // Dòng thuộc tính JX2 (Data/Jx2Attrs, đợt 7a): điểm sinh lực, nội lực, sát thương, phòng thủ; phần trăm tách ngoại, nội;
             // chính xác, né tránh theo điểm; kháng theo hệ; hồi theo % mỗi 10 giây; kháng khống chế, giảm độc, thương dược (phần)
             public double Hp, Mp, Dmg, Pdef, Mdef, PatkP, PdefP, MdefP, AccR, DodgeR, Res, HpRegP, MpRegP, CcRes, DotRed, HealIn;
+            // Kháng khống chế theo loại của tâm pháp (phần): choáng, định thân, đánh lui, giảm làm chậm
+            public double CcStun, CcRoot, CcKnock, CcSlow;
             public double ResKim, ResMoc, ResThuy, ResHoa, ResTho;
             // Đợt 7b: phản đòn, bỏ qua phòng ngự, giảm nửa sát thương, giảm tiêu hao nội lực, chuyển sát thương thành nội lực (phần); giết địch hồi (điểm)
             public double Thorns, Pen, HalfDmg, ManaCost, ManaLeech, KillHp, KillMp;
@@ -284,6 +286,10 @@ namespace LacKiem.Sim
                     case "hpRegP": HpRegP += v; break;
                     case "mpRegP": MpRegP += v; break;
                     case "ccRes": CcRes += v; break;
+                    case "ccStun": CcStun += v; break;
+                    case "ccRoot": CcRoot += v; break;
+                    case "ccKnock": CcKnock += v; break;
+                    case "ccSlow": CcSlow += v; break;
                     case "dotRed": DotRed += v; break;
                     case "healIn": HealIn += v; break;
                     case "thorns": Thorns += v; break;
@@ -453,6 +459,7 @@ namespace LacKiem.Sim
                 Crit = crit, CritD = Jx2Combat.CRIT_DMG + p.CritD, Haste = haste, Speed = 4.3 * (1 + speed),
                 Cdr = Math.Min(CAPS.Cdr, cv(C_CDR)), ResGain = Math.Min(CAPS.ResGain, cv(C_RESGAIN)),
                 CcRes = Math.Min(CAPS.CcRes, cv(C_CCRES, Attrs.RatingOf(p.CcRes, CAP[C_CCRES] ?? 0.7))),
+                CcStun = Math.Min(CAPS.CcRes, p.CcStun), CcRoot = Math.Min(CAPS.CcRes, p.CcRoot), CcKnock = Math.Min(CAPS.CcRes, p.CcKnock), CcSlow = Math.Min(CAPS.CcRes, p.CcSlow),
                 DotRed = Math.Min(CAPS.DotRed, cv(C_DOTRED, Attrs.RatingOf(p.DotRed, CAP[C_DOTRED] ?? 0.5))),
                 HealIn = Math.Min(CAPS.HealIn, cv(C_HEALIN, Attrs.RatingOf(p.HealIn, CAP[C_HEALIN] ?? 0.8))), Res = res,
                 Tier2 = Math.Min(CAPS.Tier2, cv(C_TIER2)), Tier3 = Math.Min(CAPS.Tier3, cv(C_TIER3)), Drop = cv(C_DROP) + (tt ? Tt("luck") : 0), LuckGold = cv(C_LUCKGOLD), Stone = cv(C_STONE), Qual = cv(C_QUAL),

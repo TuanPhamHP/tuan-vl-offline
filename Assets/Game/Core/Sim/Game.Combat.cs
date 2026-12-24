@@ -654,6 +654,7 @@ namespace LacKiem.Sim
                 nb.Id = sd.Id; nb.Name = sd.Name; nb.T = db.Dur; nb.Src = src.Id; nb.Color = sd.Color; nb.Chance = null;
                 nb.Stun = bossy ? false : db.Stun; nb.Root = bossy ? false : db.Root; nb.Slow = bossy ? (db.Slow ?? 0) * 0.4 : db.Slow; nb.AtkSlow = bossy && Tr(db.AtkSlow) ? db.AtkSlow.Value * 0.4 : db.AtkSlow;
                 nb.Dps = Tr(db.Dps) ? (db.Dps.Value * Atk(src, DmgOf(sd)) + AttrBonus(src, sd.DpsK)) * (Skills.IsNew(sd) ? 1 : 1 + 0.1 * (lv - 1)) * (1 + src.St.DotP) * (pvp ? Arena.PVP_DMG : 1) : (double?)null; nb.Tick = 0.5;
+                if (!bossy) CcResist(dst, nb, sd);
                 AddBuff(dst, nb);
             }
             // Hiệu ứng kích hoạt (dòng đồ, chiêu khai báo Procs): người chơi đánh trúng quái, hoặc quái đánh trúng người chơi; không trong trận lôi đài
@@ -1084,9 +1085,35 @@ namespace LacKiem.Sim
         }
         bool pushNow = true;
         /// <summary>Đẩy lùi: lùi theo hướng (dx, dy) tối đa dist ô, từng bước 0,25 ô, dừng trước ô chặn; bỏ đường đang đi</summary>
+        /**
+         * Kháng khống chế (chủ dự án 24/12/2026, chiêu JX2 "kháng choáng", "kháng đánh lui và định thân", "giảm ảnh hưởng làm chậm"):
+         * kháng chung từ đồ (St.CcRes) cộng kháng riêng của tâm pháp (St.CcStun…) và tăng sức (Buff.CcStun…), trần Attrs.CAPS.CcRes;
+         * choáng, định thân bị bỏ theo xác suất, làm chậm giảm theo phần CcSlow. Chỉ gieo ccRng khi có kháng
+         */
+        void CcResist(Actor dst, Buff nb, SkillDef sd)
+        {
+            if (dst.St == null) return;
+            double cap = Attrs.CAPS.CcRes; bool res = false;
+            if (nb.Stun == true)
+            {
+                double p = Math.Min(cap, dst.St.CcRes + dst.St.CcStun + Mod(dst, ModK.CcStun));
+                if (p > 0 && ccRng.Chance(p)) { nb.Stun = false; res = true; }
+            }
+            if (nb.Root == true)
+            {
+                double p = Math.Min(cap, dst.St.CcRes + dst.St.CcRoot + Mod(dst, ModK.CcRoot));
+                if (p > 0 && ccRng.Chance(p)) { nb.Root = false; res = true; }
+            }
+            double sl = Math.Min(cap, dst.St.CcSlow + Mod(dst, ModK.CcSlow));
+            if (sl > 0) { if (Tr(nb.Slow)) nb.Slow *= 1 - sl; if (Tr(nb.AtkSlow)) nb.AtkSlow *= 1 - sl; }
+            if (res) Emit(new ResistEvent { X = dst.X, Y = dst.Y, Id = dst.Id, Skill = sd?.Id });
+        }
         void Knock(Actor m, double dx, double dy, double dist)
         {
             double l = JsMath.Hypot(dx, dy); if (!(l > 1e-9)) return; dx /= l; dy /= l;
+            // Kháng đánh lui (Kháng khống chế chung cộng CcKnock của tâm pháp, tăng sức)
+            double kr = m.St == null ? 0 : Math.Min(Attrs.CAPS.CcRes, m.St.CcRes + m.St.CcKnock + Mod(m, ModK.CcKnock));
+            if (kr > 0 && ccRng.Chance(kr)) { Emit(new ResistEvent { X = m.X, Y = m.Y, Id = m.Id }); return; }
             int steps = (int)Math.Round(dist / 0.25);
             for (int i = 0; i < steps; i++)
             {

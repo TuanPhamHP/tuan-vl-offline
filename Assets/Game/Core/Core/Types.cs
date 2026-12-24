@@ -87,6 +87,8 @@ namespace LacKiem.Core
         public double DodgeR, AccR;
         public double Crit, CritD, Haste, Speed, Cdr, ResGain;
         public double CcRes, DotRed, HealIn;
+        /// <summary>Kháng khống chế theo loại từ tâm pháp (cộng với CcRes chung của đồ ở Game.CcResist): choáng, định thân, đánh lui, giảm làm chậm</summary>
+        public double CcStun, CcRoot, CcKnock, CcSlow;
         /// <summary>Record&lt;Elem, number&gt;: game.ts đọc theo khóa động (st.res[e])</summary>
         public JsMap<double> Res;
         /// <summary>May Mắn: lên tầng chiêu, rơi đồ, rơi tiền, rơi linh thạch, phẩm chất đồ rơi</summary>
@@ -182,6 +184,11 @@ namespace LacKiem.Core
         public double? HurtStun, HurtStunDur, HurtSlow, HurtDown, HurtDur, HurtHeal, HurtExtend;
 
         /// <summary>Bản sao nông, thay cho spread { ...b }</summary>
+        /// <summary>
+        /// Kháng khống chế theo loại trong lúc tăng sức (JX2 state_vertigo_immune, state_fetter_immune, state_knockback_immune,
+        /// state_no_affect_per_att_speed): xác suất bỏ choáng, định thân, đánh lui; CcSlow là phần giảm của làm chậm (Game.CcResist)
+        /// </summary>
+        public double? CcStun, CcRoot, CcKnock, CcSlow;
         public Buff Clone() => (Buff)MemberwiseClone();
         /// <summary>Đặt một trường số theo tên (bảng SkillDef.LvTab "Buff.&lt;tên&gt;"); false là tên chưa hỗ trợ</summary>
         public bool SetNum(string f, double v)
@@ -202,6 +209,7 @@ namespace LacKiem.Core
                 case "HurtStun": HurtStun = v; break; case "HurtStunDur": HurtStunDur = v; break; case "HurtSlow": HurtSlow = v; break;
                 case "HurtDown": HurtDown = v; break; case "HurtDur": HurtDur = v; break; case "HurtHeal": HurtHeal = v; break;
                 case "HurtExtend": HurtExtend = v; break;
+                case "CcStun": CcStun = v; break; case "CcRoot": CcRoot = v; break; case "CcKnock": CcKnock = v; break; case "CcSlow": CcSlow = v; break;
                 default: return false;
             }
             return true;

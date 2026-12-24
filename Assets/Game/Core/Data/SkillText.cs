@@ -83,6 +83,10 @@ namespace LacKiem.Data
             if (T(b.HurtExtend)) r.Add($"bị đánh trúng: {Pct(b.HurtExtend.Value)} kéo dài hiệu quả");
             if (T(b.Slow)) r.Add($"bản thân đi chậm {Pct(b.Slow.Value)}");
             if (T(b.Dps)) r.Add($"gây {Pct(b.Dps.Value)} lực đánh mỗi giây");
+            if (T(b.CcStun)) r.Add($"kháng choáng {Pct(b.CcStun.Value)}");
+            if (T(b.CcRoot)) r.Add($"kháng định thân {Pct(b.CcRoot.Value)}");
+            if (T(b.CcKnock)) r.Add($"kháng đánh lui {Pct(b.CcKnock.Value)}");
+            if (T(b.CcSlow)) r.Add($"giảm {Pct(b.CcSlow.Value)} ảnh hưởng của làm chậm");
             return r;
         }
 

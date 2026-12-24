@@ -4,7 +4,9 @@ using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using LacKiem.Core;
+using LacKiem.Bot;
 using LacKiem.Data;
+using LacKiem.Sim;
 using NUnit.Framework;
 
 namespace LacKiem.Tests
@@ -57,6 +59,23 @@ namespace LacKiem.Tests
             // Lõi cộng đúng số đó vào lực đánh: 50 điểm và 0,2 mỗi điểm Linh hoạt
             var p = Skills.At(Skills.SKILL["jx148"], 10);
             Assert.AreEqual(50, p.Passive["dmg"], 1e-9); Assert.AreEqual(0.2, p.PassiveK["dmg.cambien"], 1e-9);
+        }
+
+        [Test]
+        public void KhangKhongCheTheoChieuJx2()
+        {
+            // Thiên Cân Hạp (Cái Bang Tĩnh Y): "bản thân bị đánh lui giảm 10% → 28%" thành kháng đánh lui của tâm pháp
+            var c = Chars.SimChar("Kháng", BotConfig.DefaultBot()); c.Sect = "caibang"; c.Branch = "jx11"; c.Lvl = 60;
+            c.Skills = new JsMap<double> { ["jxb11"] = 1 };
+            Assert.AreEqual(0, Chars.CalcStats(c).CcKnock, 1e-9);
+            c.Skills["jx106"] = 7;
+            Assert.AreEqual(0.28, Chars.CalcStats(c).CcKnock, 1e-9, "Thiên Cân Hạp cấp 7");
+            // Thái Ất Tiêu Diêu Công: kháng đánh lui và định thân 2% → 10% theo JX2 (không nâng sàn cấp 1)
+            var t = Skills.SKILL["jx149"];
+            Assert.AreEqual(0.02, Skills.At(t, 1).Buff.CcRoot.Value, 1e-9); Assert.AreEqual(0.1, Skills.At(t, 5).Buff.CcKnock.Value, 1e-9);
+            // Kim Chung Tráo có kháng choáng và có chữ ở bảng Võ công
+            var k = Skills.At(Skills.SKILL["jx26"], 10).Buff;
+            Assert.Greater(k.CcStun ?? 0, 0); Assert.IsTrue(SkillText.BuffLines(k).Exists(x => x.StartsWith("kháng choáng")));
         }
 
         [Test]

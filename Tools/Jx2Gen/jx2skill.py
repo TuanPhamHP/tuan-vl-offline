@@ -292,6 +292,11 @@ def states(s, lv, as_bad=False):
         elif m == 'state_accuracy_percent_adjust' and z > 0: put('AccP', z / 100, 0.6)
         elif m in ('state_physic_damage_rebound', 'state_magic_damage_rebound'): put('Thorns', z / 100 if z > 0 else 0.1, 0.8)   # phản đòn (Buff.Thorns, lõi có từ đợt 7b đồ)
         elif m in ('state_immune', 'state_life_max_percent_add'): put('Dr', 0.1, 0.5)
+        # kháng khống chế theo loại trong lúc tăng sức (Kim Chung Tráo kháng choáng, Thái Ất Tiêu Diêu Công kháng đánh lui và định thân)
+        elif m == 'state_vertigo_immune' and z > 0: put('CcStun', z / 100, 0.9)
+        elif m == 'state_fetter_immune' and z > 0: put('CcRoot', z / 100, 0.9); put('CcKnock', z / 100, 0.9)
+        elif m == 'state_knockback_immune' and z > 0: put('CcKnock', z / 100, 0.9)
+        elif m == 'state_no_affect_per_att_speed' and z > 0: put('CcSlow', z / 100, 0.9)
         elif m == 'state_mana_replace_per_damage' and z > 0: put('Dr', z / 200, 0.35)     # nội lực triệt tiêu một phần sát thương (Vô Ngã Tâm Pháp)
         else: known = False
         if known: raw_good.append(m)
