@@ -77,12 +77,13 @@ Hiện bản đồ mới tới cấp 61 nên tính năng chờ chương 2; luậ
 
 - **Nút mở:** tranh 官印按钮 (ấn vàng, `btnLeftPearl` của `client-pak/shiina/d7f84ff7.ini`) trong bảng Nhân vật, cả dạng tờ (`PearlPanel.OpenBtn`).
 - **Cửa sổ** (`Runtime/UI/Panels/PearlPanel.cs`) dựng theo ini gốc `client-pak/shiina/e1bf0ad9.ini` (600 × 435), tranh do `Tools/Jx2Gen/gen_ui.py` giải từ `\UImage\第三版\c沧海遗珠\` (tên `lp_*`, ngoài git):
-  - Tab **Tin tức**: bảy ô châu trên nền vỏ sò ở đúng tọa độ `peral_bkg_1..7`, nút "Hiện tại" và danh sách 25 bộ bên trái, khung chữ bên dưới. Chọn một bộ thì ô trống hiện tên loại châu bộ đó cần, ô sai loại hiện tên đỏ; khung chữ hiện thứ tự loại và dòng bộ ở từng cấp (nút Cấp −, Cấp +), dòng chung và dòng riêng của lưu phái người chơi.
+  - Tab **Tin tức**: bảy ô châu trên nền vỏ sò ở đúng tọa độ `peral_bkg_1..7`, nút "Hiện tại" và danh sách 25 bộ bên trái, khung chữ bên dưới. Bộ đang kích hoạt thì quanh mỗi ô chạy khung sáng 22 khung của JX2 theo cấp bộ (`ImageEffectPath`: cấp 1–2 lục, 3–5 lam, 6 tím, 7 vàng). Chọn một bộ thì ô trống hiện tên loại châu bộ đó cần, ô sai loại hiện tên đỏ; khung chữ hiện thứ tự loại và dòng bộ ở từng cấp (nút Cấp −, Cấp +), dòng chung và dòng riêng của lưu phái người chơi.
   - Tab **Giám định**: ô chờ, mũi tên, ô kết quả, nút Giám định, Tách ("Tách nhận %d Bột Trân Châu"), khung kết quả; viên chưa giám định đang có xếp bên trái khung kết quả.
   - Tab **Tôi Luyện**: bảy ô, ô đặt châu, tỷ lệ thành công, tiền, Bột Trân Châu cần và đang có, nút Tôi Luyện, khung kết quả.
   - Tab **Tách**: ma trận 12 × 4 ô, chọn nhanh Lv1–Lv7, số bột nhận được, Tách nhanh, Hủy bỏ.
   - Tab **Giới thiệu**: chữ gốc của client, câu nguồn châu đổi theo game (lật bài qua ải Tàng Kiếm, trùm từ cấp 100) và thêm điều kiện mở.
   - **Tráp** mở cạnh bên bằng khung Rương chứa đồ (60 ô, hai trang 35 ô), dưới lưới là Bột Trân Châu và số ô đã dùng.
+  - Viên chưa giám định và Bột Trân Châu hiện trong Hành trang như món hàng; thẻ của chúng có nút mở bảng châu (viên chưa giám định thì tab Giám định đặt sẵn viên đó, bột thì tab Tôi Luyện). Châu đã giám định nằm ở Tráp.
   - JX2 đặt châu bằng chuột phải; game cho chạm châu trong Tráp rồi chạm ô để đeo (đổi chỗ nếu ô có châu), chạm ô đang đeo để xem và tháo, chạm châu ở tab Tách để thêm vào danh sách tách.
 - **Tranh:** atlas `Jx2Data/pearl-icons.png` (gen_left_pearl.py, ô 80 px) từ tranh lớn `\image\item\canghaiyizhu\<loại><cấp>a0.spr`, `珍珠Na0.spr`, `珍珠粉末a0.spr`, `翡翠玉匣.spr`; `ItemArt` nạp atlas lần đầu cần (bản web tải từ StreamingAssets, `BuildWeb` chép sang).
 - **Chụp soi:** `FxShotRun` với `-lk-panel pearl,pearl_bo,pearl_id,pearl_ql,pearl_tach,pearl_gt` (dựng sẵn ở `PearlPanel.DevSeed`).
@@ -95,6 +96,5 @@ Luật điểm tiềm năng do phiên `lackiem-84` làm (tài liệu `van-suc.md
 ## 12. Chưa làm, chờ sau
 
 - Loại `state_skill_adjust` của dòng bộ lưu phái (bảng chỉnh chiêu nằm trong engine), châu Vạn Tượng (bản client mới), cấp 8.
-- Hiệu ứng khung phẩm động của bộ theo cấp (`UI_框（绿/蓝/紫/金）`, 22 khung) chưa dựng.
 - Khóa Tỏa Hồn, mở khóa rương; giao dịch châu với bot giang hồ.
 - Các loại hiệu ứng game chưa có (thể lực, Vô Cụ, Phá Địch, hiệu quả thương dược, hỗ trợ kéo dài, hồi khi hạ địch).
