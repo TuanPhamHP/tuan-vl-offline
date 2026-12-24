@@ -33,6 +33,8 @@ namespace LacKiem.Runtime
         bool hudGh8;
         /// <summary>-lk-theluc cùng -lk-tour: dựng sẵn cảnh Thế Lực (TheLucSeed) để chụp khu sơn môn sm:son_mon, sm:dan, …</summary>
         bool hudTheLuc;
+        /// <summary>-lk-bf cùng -lk-tour: vào chiến trường, bỏ qua lúc chuẩn bị, chạy nhanh tới khi hai phe gặp nhau rồi chụp chỗ đang đánh</summary>
+        bool hudBf;
         /// <summary>-lk-goods id,id cùng -lk-tour: mỗi món hàng một cái vào túi trước khi chụp</summary>
         string hudGoods;
         bool hudDrops; string hudKit;
@@ -80,7 +82,7 @@ namespace LacKiem.Runtime
             string fx = Arg(a, "-lk-fx"), hudShot = Arg(a, "-lk-hud");
             if (shot != null || fx != null || hudShot != null)
             {
-                var d = app.gameObject.AddComponent<DevShot>(); d.path = shot; d.auto = auto; d.map = map; d.secs = secs; d.hudOut = hudShot; d.hudPanel = Arg(a, "-lk-panel"); d.hudAim = Array.IndexOf(a, "-lk-aim") >= 0; d.hudBuffs = Array.IndexOf(a, "-lk-buffs") >= 0; d.hudTour = Arg(a, "-lk-tour"); d.hudChat = Arg(a, "-lk-chat"); d.hudGh8 = Array.IndexOf(a, "-lk-gh8") >= 0; d.hudTheLuc = Array.IndexOf(a, "-lk-theluc") >= 0; d.hudGoods = Arg(a, "-lk-goods"); d.hudPk = Arg(a, "-lk-pk"); d.hudGoto = Arg(a, "-lk-goto"); d.hudParty = Array.IndexOf(a, "-lk-party") >= 0; d.hudTk = Array.IndexOf(a, "-lk-tangkiem") >= 0; if (int.TryParse(Arg(a, "-lk-tkstage"), out var tks)) d.hudTkStage = tks; if (int.TryParse(Arg(a, "-lk-zoom"), out var zi)) d.hudZoom = zi;
+                var d = app.gameObject.AddComponent<DevShot>(); d.path = shot; d.auto = auto; d.map = map; d.secs = secs; d.hudOut = hudShot; d.hudPanel = Arg(a, "-lk-panel"); d.hudAim = Array.IndexOf(a, "-lk-aim") >= 0; d.hudBuffs = Array.IndexOf(a, "-lk-buffs") >= 0; d.hudTour = Arg(a, "-lk-tour"); d.hudChat = Arg(a, "-lk-chat"); d.hudGh8 = Array.IndexOf(a, "-lk-gh8") >= 0; d.hudTheLuc = Array.IndexOf(a, "-lk-theluc") >= 0; d.hudBf = Array.IndexOf(a, "-lk-bf") >= 0; d.hudGoods = Arg(a, "-lk-goods"); d.hudPk = Arg(a, "-lk-pk"); d.hudGoto = Arg(a, "-lk-goto"); d.hudParty = Array.IndexOf(a, "-lk-party") >= 0; d.hudTk = Array.IndexOf(a, "-lk-tangkiem") >= 0; if (int.TryParse(Arg(a, "-lk-tkstage"), out var tks)) d.hudTkStage = tks; if (int.TryParse(Arg(a, "-lk-zoom"), out var zi)) d.hudZoom = zi;
                 // -lk-skill <id>: bảng Võ công mở ra chọn sẵn chiêu này (soi chi tiết chiêu, khối tầng)
                 if (Arg(a, "-lk-skill") is string skf) LacKiem.Runtime.UI.SkillsPanel.Focus(skf);
                 var res = Arg(a, "-lk-res")?.Split('x');
@@ -488,6 +490,14 @@ namespace LacKiem.Runtime
                 // -lk-gh8 cùng -lk-tour: dựng sẵn cảnh giang hồ vòng 8 (hảo hữu, người gặp gần đây, cây của bot vừa chín cạnh người chơi)
                 if (hudGh8) { Gh8Seed(g); yield return new WaitForSecondsRealtime(1.5f); }
                 if (hudTheLuc) { TheLucSeed(g); yield return new WaitForSecondsRealtime(0.5f); }
+                if (hudBf && BfEnter(g))
+                {
+                    // Chờ renderer nhận sự kiện đổi map và dựng xong nền chiến trường rồi mới chạy nhanh sim (chạy nhanh xóa sự kiện mỗi nhịp)
+                    yield return new WaitForSecondsRealtime(1f);
+                    { float w0 = Time.realtimeSinceStartup; while (Jx2MapView.Busy && Time.realtimeSinceStartup - w0 < 15) yield return null; }
+                    yield return new WaitForSecondsRealtime(1f);
+                    BfFast(g); yield return new WaitForSecondsRealtime(4f);
+                }
                 if (hudPk != null)
                 {
                     var pk = hudPk.Split(':');
@@ -604,6 +614,37 @@ namespace LacKiem.Runtime
 
         /// <summary>Cảnh soi giang hồ vòng 8: bốn hảo hữu, chín người gặp gần đây, một cây Bồ Đề Rụng Vàng của bot vừa chín cạnh người chơi (chỉ trong thành)</summary>
         /// <summary>Cảnh Thế Lực để chụp: cấp 12, đủ trạng thái ô đất, hai đệ tử, kho có đủ loại, một mẻ đan đang luyện, một ô đang chọn</summary>
+        /// <summary>Vào chiến trường cho bản chụp: nhân vật thử chưa đủ điều kiện thì nâng cấp, vào phái, chọn phe</summary>
+        static bool BfEnter(LacKiem.Sim.Game g)
+        {
+            var c = g.C; if (string.IsNullOrEmpty(c.Side)) c.Side = Points.SIDE_TONG;
+            // Nhân vật chụp thử chưa đủ điều kiện: lên cấp 60, vào Võ Đang Đạo Gia
+            if (c.Lvl < ChienTruong.LVL) c.Lvl = 60;
+            if (c.Sect == "tanthu") { c.Sect = "vodang"; c.Branch = "daogia"; c.Skills = new LacKiem.Core.JsMap<double> { [Skills.Basic("vodang", "daogia").Id] = 1 }; }
+            g.Refresh();
+            if (g.Bf == null && !g.EnterBattle()) { Debug.Log("[LK bf] không vào được: " + g.BattleWhy()); return false; }
+            return true;
+        }
+
+        /// <summary>Khai chiến ngay, chạy nhanh 45 giây game cho hai phe gặp nhau, đặt người chơi cạnh chỗ đánh đông nhất</summary>
+        static void BfFast(LacKiem.Sim.Game g)
+        {
+            if (g.Bf == null) return;
+            g.Bf.Phase = "fight"; g.Bf.T = 0;
+            for (int i = 0; i < 900 && g.Bf != null; i++) { g.Tick(0.05); g.Events.Clear(); }
+            if (g.Bf == null) return;
+            // Chỗ có nhiều người hai phe nhất trong bán kính 6 ô
+            LacKiem.Core.Actor best = null; int bn = -1;
+            foreach (var a in g.Allies)
+            {
+                if (a.Hp <= 0) continue; int n = 0;
+                foreach (var m in g.Mobs) if (m.Kind == "bf" && m.Hp > 0 && (m.X - a.X) * (m.X - a.X) + (m.Y - a.Y) * (m.Y - a.Y) < 36) n++;
+                if (n > bn) { bn = n; best = a; }
+            }
+            if (best != null) { g.Player.X = g.Player.Px = best.X - 2; g.Player.Y = g.Player.Py = best.Y + 2; }
+            Debug.Log($"[LK bf] khai chiến, ta {g.Bf.Mine} địch {g.Bf.Theirs}, chỗ đông nhất {bn} địch quanh đồng đội");
+        }
+
         static void TheLucSeed(LacKiem.Sim.Game g)
         {
             // Dựng lại từ đầu mỗi lần chụp (ô lưu 9 giữ Thế Lực của lần chụp trước)
