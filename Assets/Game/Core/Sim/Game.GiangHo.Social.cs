@@ -179,13 +179,13 @@ namespace LacKiem.Sim
             ghPow[g.Def.Id] = (lv, up, pw); return pw;
         }
 
-        /// <summary>Điểm PK của bot: phần có sẵn theo độ hiếu chiến (cố định theo bot) cộng số lần giết người chơi đang Luyện công</summary>
+        /// <summary>Điểm PK của bot: phần có sẵn theo độ hiếu chiến (cố định theo bot) cộng số lần Đồ sát giết người chơi, tối đa PK_MAX</summary>
         public static double GhPkPts(GhLive g)
         {
             var d = g.Def; string m = BotPkMode(d);
             double b = m == "dosat" ? Math.Floor(GiangHo.PK_BASE_DOSAT + GiangHo.PK_BASE_WAR * d.War * (0.5 + GiangHo.DayRoll(d, 0, 51)))
-                     : m == "chien" ? Math.Floor(GiangHo.DayRoll(d, 0, 52) * (GiangHo.PK_BASE_CHIEN + 1)) : 0;
-            return b + g.S.Pk;
+                     : PkCamp(m) > 0 ? Math.Floor(GiangHo.DayRoll(d, 0, 52) * (GiangHo.PK_BASE_CHIEN + 1)) : 0;
+            return Math.Min(GiangHo.PK_MAX, b + g.S.Pk);
         }
 
         /// <summary>Các bảng xếp hạng</summary>

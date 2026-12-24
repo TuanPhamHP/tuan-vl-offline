@@ -34,7 +34,7 @@ namespace LacKiem.Sim
             /// PK (vòng 6): đang đánh người chơi; đang giao chiến với người chơi; bị người chơi đánh khi vô can (Luyện công, chưa gây sự); đã tự
             /// gây sự; vừa bị người chơi đánh; số bình đã uống trong lần giao chiến; chiêu đang niệm nhắm người chơi
             /// </summary>
-            public bool Hostile, Engaged, Innocent, Provoked, ByPlayer, PendVs; public int PvpPots;
+            public bool Hostile, Engaged, Provoked, ByPlayer, PendVs; public int PvpPots;
             /// <summary>Cướp quái: giờ (đồng hồ giang hồ) cân nhắc lần tới, giờ hết thời gian chờ sau lần cướp trước</summary>
             public double KsAt, KsCdUntil;
             /// <summary>Vòng 8: đang hôi trái cây người chơi (luật kẻ hôi trái, Game.Plant.cs); đang ra thu cây của mình</summary>
@@ -301,13 +301,13 @@ namespace LacKiem.Sim
                     }
                     if (a.StateT < a.CastDur) continue; a.State = "idle"; a.StateT = 0; s.Think = Bots.THINK * (0.8 + GhNext() * 0.8);
                 }
-                // PK: bot Đồ sát hay đang thù người chơi thì lao vào; đang giao chiến thì đánh người chơi thay vì đánh quái
+                // PK: bot mà chế độ cho phép đánh người chơi (PkWants) thì lao vào; đang giao chiến thì đánh người chơi thay vì đánh quái
                 if (!s.Hostile && PkWants(a, s))
                 {
                     s.Hostile = true; s.Engaged = true; s.Provoked = true; s.PvpPots = 0; PkSync();
                     if (GhChatK > 0) GhSay(s.G, "ln", s.G.S.Fr <= GiangHo.PK_REVENGE_FR ? "pk_bao_thu" : "pk_gay", 0.3, null, true);
-                    // Đang Luyện công thì không đánh trả được: nhắc đổi chế độ (tối đa PK_HINT_S giây một lần)
-                    if (PkMode == "luyen" && ghClock >= pkHintAt) { pkHintAt = ghClock + GiangHo.PK_HINT_S; Log($"{s.G.Def.Name} đang đánh bạn. Đổi chế độ PK sang Chiến đấu (nút PK cạnh thẻ phái) để đánh trả.", "bad"); }
+                    // Bị đánh trước thì chế độ nào cũng đánh trả được (bot vào Mobs ở PkSync): báo tối đa PK_HINT_S giây một lần
+                    if (ghClock >= pkHintAt) { pkHintAt = ghClock + GiangHo.PK_HINT_S; Log($"{s.G.Def.Name} ({PkModeName(BotPkMode(s.G.Def))}) đang đánh bạn, đánh trả được.", "bad"); }
                 }
                 if (s.Hostile) { PcFight(a, s, dt); continue; }
                 if (s.Tree != null && Map.Def.Town == true) { PcHarvest(a, s, dt); continue; }

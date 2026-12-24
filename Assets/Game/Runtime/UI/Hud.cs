@@ -791,9 +791,11 @@ namespace LacKiem.Runtime
           ["tg"] = "#f3d27a", ["rb"] = "#8fd3ff", ["ht"] = "#ffa86b", ["ln"] = "#eee8dc", ["mat"] = "#f0a8f5" };
 
         /* ---------- Lớp phủ chữ trên thế giới ---------- */
-        // Tên trên đầu kiểu game kiếm hiệp trên điện thoại (chủ dự án so với VL2 ngày 18/12/2026): chữ đậm viền tối, người chơi xanh lá,
-        // thanh máu xanh ngay dưới tên luôn hiện với người chơi và quái, máu dưới 30% thì vàng cam
-        const string NAME_ME = "#86ff5c", BAR_OK = "#3fd23a", BAR_LOW = "#f0a020", NAME_PC = "#f6f2e8", NAME_RED = "#ff5a4a";
+        // Tên trên đầu kiểu game kiếm hiệp trên điện thoại (chủ dự án so với VL2 ngày 18/12/2026): chữ đậm viền tối, thanh máu xanh ngay dưới
+        // tên luôn hiện với người chơi và quái, máu dưới 30% thì vàng cam. Người chơi và bot giang hồ: tên theo màu chế độ PK (PkPanel.Col:
+        // Luyện công xanh lá, Chiến đấu 1, 2, 3 vàng, tím, lam, Đồ sát đỏ, Tân Thủ trắng), thanh máu theo màu chế độ khi không Luyện công,
+        // điểm PK từ GiangHo.PK_RED thì thanh máu đỏ (chủ dự án 24/12/2026)
+        const string BAR_OK = "#3fd23a", BAR_LOW = "#f0a020", NAME_PC = "#f6f2e8", NAME_RED = "#ff5a4a";
         /// <summary>Tên chủ sạp ủy thác (không online): xám nhạt</summary>
         const string NAME_OFF = "#c9c2b2";
         sealed class Tag { public VisualElement El; public Label Name; public VisualElement Bar, Fill; public string LastName; public bool Box; }
@@ -841,7 +843,8 @@ namespace LacKiem.Runtime
             e.style.left = p.x - halfW; e.style.top = p.y;
         }
 
-        void PutTag(Vector3 world, string name, string col, double hp, double max, bool bar, bool box = false)
+        /// <summary>barCol khác null thì thanh máu tô màu đó (chế độ PK), không đổi sang vàng cam khi máu thấp</summary>
+        void PutTag(Vector3 world, string name, string col, double hp, double max, bool bar, bool box = false, string barCol = null)
         {
             var t = GetTag();
             // Tên bot giang hồ có nền tối bo góc để phân biệt với NPC, quái (chủ dự án 23/12/2026)
@@ -857,7 +860,7 @@ namespace LacKiem.Runtime
             if (bar)
             {
                 float k = Mathf.Clamp01((float)(hp / Math.Max(1, max)));
-                t.Fill.style.width = Length.Percent(k * 100); t.Fill.style.backgroundColor = C(k < 0.3f ? BAR_LOW : BAR_OK);
+                t.Fill.style.width = Length.Percent(k * 100); t.Fill.style.backgroundColor = C(barCol ?? (k < 0.3f ? BAR_LOW : BAR_OK));
             }
             Place(t.El, world, 80);
             t.El.style.translate = new Translate(0, Length.Percent(-100));
@@ -865,6 +868,9 @@ namespace LacKiem.Runtime
             float px = t.El.style.left.value.value + 80, py = t.El.style.top.value.value;
             if (Behind(colBox, px, py) || Behind(questBox, px, py)) t.El.style.display = DisplayStyle.None;
         }
+
+        /// <summary>Màu thanh máu theo PK: điểm PK từ PK_RED thì đỏ; Chiến đấu, Đồ sát thì màu chế độ; Luyện công, Tân Thủ thì null (xanh mặc định)</summary>
+        static string PkBar(string mode, bool newbie, double pts) => pts >= GiangHo.PK_RED ? NAME_RED : newbie || mode == null || mode == "luyen" ? null : PkPanel.Col(mode);
 
         static bool Behind(VisualElement box, float x, float y)
         {
@@ -934,7 +940,7 @@ namespace LacKiem.Runtime
             var p = g.Player; var pp = WorldView.PosOf(p, al);
             // Model 3D cao Hero3D.HEIGHT_UP đơn vị đứng; chấm tròn cũ thấp hơn nhiều
             float headZ = app.View != null && app.View.HeroIs3D ? Crowd3D.Head(1f) + (g.Riding ? Hero3D.RIDE_HEAD * Hero3D.HEIGHT_UP * Iso.UP : 0) : 0.9f * WorldView.SizeOf(p) + 0.08f;
-            PutTag(Iso.W(pp.x, pp.y, headZ), p.Name, g.PkRed ? NAME_RED : NAME_ME, p.Hp, p.St.HpMax, true);
+            PutTag(Iso.W(pp.x, pp.y, headZ), p.Name, PkPanel.Col(g.PkMode, g.PkNewbie), p.Hp, p.St.HpMax, true, false, PkBar(g.PkMode, g.PkNewbie, g.PkPts));
             bubN = 0; signN = 0;
             if (g.MyStallOn) PutSign(Iso.W(pp.x, pp.y, headZ), g.MyStallSign);
             if (g.MeBubble is string mb) PutBubble(Iso.W(pp.x, pp.y, headZ), mb, g.MyStallOn ? SIGN_H : 0);
@@ -944,14 +950,14 @@ namespace LacKiem.Runtime
                 PutTag(Iso.W(ap.x, ap.y, app.View.HeroIs3D ? Crowd3D.Head(1f) : app.View.MobHeadZ(a)), a.Hp > 0 ? $"{a.Name} {Fmt.Num(a.Lvl)}" : $"{a.Name} (gục)", "#9ff0c4", Math.Max(0, a.Hp), a.St.HpMax, true);
             }
             var cam = app.View.Cam; float half = cam.orthographicSize * cam.aspect + 1, halfH = cam.orthographicSize + 1; var cp = cam.transform.position;
-            // Bot giang hồ hiện thân: tên trắng như người chơi lạ, thanh máu chỉ hiện khi đã mất máu
+            // Bot giang hồ hiện thân: tên theo màu chế độ PK như người chơi, nền tối; thanh máu hiện khi đã mất máu, đang đánh người chơi hay
+            // không Luyện công
             foreach (var a in g.Pcs)
             {
                 var ap = WorldView.PosOf(a, al); var w = Iso.W(ap.x, ap.y, app.View.HeroIs3D ? Crowd3D.Head(1f) : app.View.MobHeadZ(a));
                 if (Mathf.Abs(w.x - cp.x) > half || Mathf.Abs(w.y - cp.y) > halfH) continue;
-                // Bot Đồ sát hay đang đánh người chơi: tên đỏ, luôn có thanh máu
-                bool red = g.PcHostile(a) || g.PcPkMode(a) == "dosat";
-                PutTag(w, a.Hp > 0 ? a.Name : $"{a.Name} (gục)", red ? NAME_RED : NAME_PC, Math.Max(0, a.Hp), a.St.HpMax, g.PcHostile(a) || a.Hp < a.St.HpMax, true);
+                string pm = g.PcPkMode(a); bool nb = g.PcNewbie(a); string bc = PkBar(pm, nb, g.PcPkPts(a));
+                PutTag(w, a.Hp > 0 ? a.Name : $"{a.Name} (gục)", PkPanel.Col(pm, nb), Math.Max(0, a.Hp), a.St.HpMax, g.PcHostile(a) || a.Hp < a.St.HpMax || bc != null, true, bc);
                 var sg = g.PcSign(a); if (sg != null) PutSign(w, sg);
                 if (g.PcBubble(a) is string b) PutBubble(w, b, sg != null ? SIGN_H : 0);
             }

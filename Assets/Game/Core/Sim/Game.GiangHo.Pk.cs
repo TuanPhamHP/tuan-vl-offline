@@ -1,9 +1,10 @@
-// Giang hồ 100 bot, vòng 6 (docs/thiet-ke/giang-ho.md): PK. Ba chế độ của người chơi: Luyện công (không đánh được người), Chiến đấu (đánh
-// được người đang Chiến đấu, Đồ sát, cừu nhân và kẻ đang đánh mình), Đồ sát (đánh được mọi người; giết người vô tội tăng điểm PK, tên đỏ).
-// Thành, map phụ, phó bản, lôi đài không đánh nhau. Bot hiếu chiến bật Đồ sát, săn người chơi ở map ngoài không giới hạn (chủ dự án chọn),
-// bot bị giết nhớ thù và báo thù. Bot đánh người chơi bằng FoeResolve của đấu thủ lôi đài (đạn, vùng Friendly = false); bot đang giao chiến
-// mà người chơi được phép đánh thì nằm tạm trong Mobs với khuôn quái riêng, nên bấm chọn, chiêu, đạn của người chơi và auto đều đánh được,
-// còn bot vô can không nằm trong Mobs nên auto không tự đi giết người. Sát thương giữa hai bên nhân GiangHo.PK_DMG (trong Hit).
+// Giang hồ 100 bot, vòng 6 (docs/thiet-ke/giang-ho.md mục 8): PK theo luật JX2 (chủ dự án chốt lại 24/12/2026). Năm chế độ: Luyện công
+// (chỉ đánh quái, bị đánh trước thì đánh trả được), Chiến đấu 1, 2, 3 (phe vàng, tím, lam: đánh được phe Chiến đấu khác số và Đồ sát,
+// không lên điểm PK), Đồ sát (đánh được mọi người trừ Tân Thủ, mỗi mạng hạ gục +1 điểm PK, tối đa GiangHo.PK_MAX). Thành, map phụ, phó bản,
+// lôi đài không đánh nhau. Bot hiếu chiến bật Đồ sát hay Chiến đấu (phe cố định theo bot), săn người chơi mà chế độ của nó cho phép đánh;
+// bot bị giết nhớ thù và báo thù (cừu sát). Bot đánh người chơi bằng FoeResolve của đấu thủ lôi đài (đạn, vùng Friendly = false). Mọi bot
+// người chơi được phép đánh nằm tạm trong Mobs với khuôn quái riêng, nên bấm chọn, chiêu, đạn, vùng của người chơi đều trúng; auto chỉ nhắm
+// bot đang giao chiến (PkAutoOk) nên không tự đi giết người. Sát thương giữa hai bên nhân GiangHo.PK_DMG (trong Hit).
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -24,11 +25,26 @@ namespace LacKiem.Sim
         /// <summary>Lúc (đồng hồ giang hồ) được nhắc đổi chế độ PK lần sau khi bị bot đánh lúc đang Luyện công</summary>
         double pkHintAt;
         static bool BotNewbie(GhLive g) => g.S.Lvl < Skills.SECT_JOIN_LVL;
-        /// <summary>Chế độ PK của người chơi: "luyen", "chien", "dosat"; Tân Thủ luôn là Luyện công</summary>
+        /// <summary>Năm chế độ PK theo thứ tự hiện trên bảng</summary>
+        public static readonly string[] PK_MODES = { "luyen", "chien1", "chien2", "chien3", "dosat" };
+        /// <summary>Chế độ PK của người chơi (PK_MODES); Tân Thủ luôn là Luyện công</summary>
         public string PkMode => PkNewbie ? "luyen" : Pk.Mode ?? "luyen";
-        /// <summary>Điểm PK (giảm dần theo giờ chơi); từ 1 điểm tên đỏ</summary>
+        /// <summary>Điểm PK (0 đến GiangHo.PK_MAX)</summary>
         public double PkPts => Pk.Pts;
-        public bool PkRed => Pk.Pts >= 1;
+        /// <summary>Từ GiangHo.PK_RED điểm PK thanh máu chuyển đỏ</summary>
+        public bool PkRed => Pk.Pts >= GiangHo.PK_RED;
+        /// <summary>Phe Chiến đấu của một chế độ: 1, 2, 3; chế độ khác 0</summary>
+        public static int PkCamp(string mode) => mode == "chien1" ? 1 : mode == "chien2" ? 2 : mode == "chien3" ? 3 : 0;
+        /// <summary>
+        /// Người ở chế độ atk được đánh người ở chế độ def không (bảng của chủ dự án 24/12/2026): Đồ sát đánh mọi chế độ, Chiến đấu đánh phe
+        /// Chiến đấu khác số và Đồ sát, Luyện công không đánh ai. Tân Thủ xét riêng ở chỗ gọi; bị đánh trước thì đánh trả xét riêng (Hostile)
+        /// </summary>
+        public static bool PkMay(string atk, string def)
+        {
+            if (atk == "dosat") return true;
+            int a = PkCamp(atk); if (a == 0) return false;
+            return def == "dosat" || (PkCamp(def) != 0 && PkCamp(def) != a);
+        }
         /// <summary>Cừu nhân: id bot giang hồ đã giết người chơi (mới nhất cuối)</summary>
         public List<string> PkFoes => Pk.Foes ??= new List<string>();
 
@@ -38,26 +54,37 @@ namespace LacKiem.Sim
         /// <summary>Đổi chế độ PK của người chơi</summary>
         public void SetPkMode(string mode)
         {
-            if (mode != "luyen" && mode != "chien" && mode != "dosat" || mode == PkMode) return;
+            if (Array.IndexOf(PK_MODES, mode) < 0 || mode == PkMode) return;
             if (PkNewbie) { Log("Tân Thủ được bảo hộ: chưa vào phái thì không PK được và cũng không ai đánh được bạn.", "info"); return; }
-            Pk.Mode = mode; Rev++;
-            Log(mode == "luyen" ? "Chuyển sang Luyện công: không đánh được người." : mode == "chien" ? "Chuyển sang Chiến đấu: đánh được người đang Chiến đấu, Đồ sát, cừu nhân." : "Chuyển sang Đồ sát: đánh được mọi người, giết người vô tội tăng điểm PK.", "info");
+            Pk.Mode = mode; Rev++; PkSync();
+            int camp = PkCamp(mode);
+            Log(mode == "luyen" ? "Chuyển sang Luyện công: chỉ đánh quái, ai đánh bạn trước thì đánh trả được."
+                : camp > 0 ? $"Chuyển sang {PkModeName(mode)}: đánh được người ở phe Chiến đấu khác và người Đồ sát, không tăng điểm PK."
+                : "Chuyển sang Đồ sát: đánh được mọi người trừ Tân Thủ, mỗi mạng hạ gục tăng 1 điểm PK.", "info");
         }
 
-        /// <summary>Chế độ PK của bot: hiếu chiến từ PK_DOSAT_WAR là Đồ sát, từ PK_CHIEN_WAR là Chiến đấu, còn lại Luyện công</summary>
-        public static string BotPkMode(GhDef d) => d.War >= GiangHo.PK_DOSAT_WAR ? "dosat" : d.War >= GiangHo.PK_CHIEN_WAR ? "chien" : "luyen";
+        /// <summary>Tên hiển thị của chế độ PK</summary>
+        public static string PkModeName(string mode) => mode == "dosat" ? "Đồ sát" : PkCamp(mode) is int c && c > 0 ? "Chiến đấu " + c : "Luyện công";
+
+        /// <summary>Chế độ PK của bot: hiếu chiến từ PK_DOSAT_WAR là Đồ sát, từ PK_CHIEN_WAR là Chiến đấu (phe cố định theo id bot), còn lại Luyện công</summary>
+        public static string BotPkMode(GhDef d) => d.War >= GiangHo.PK_DOSAT_WAR ? "dosat" : d.War >= GiangHo.PK_CHIEN_WAR ? "chien" + (1 + GiangHo.Hash(d.Id + "phe") % 3) : "luyen";
         /// <summary>Chế độ PK của một bot hiện thân; null nếu không phải bot giang hồ</summary>
         public string PcPkMode(Actor a) => pcs.TryGetValue(a.Id, out var s) ? BotNewbie(s.G) ? "luyen" : BotPkMode(s.G.Def) : null;
+        /// <summary>Bot hiện thân còn là Tân Thủ (dưới cấp bái sư): tên trắng, được bảo hộ</summary>
+        public bool PcNewbie(Actor a) => pcs.TryGetValue(a.Id, out var s) && BotNewbie(s.G);
+        /// <summary>Điểm PK của bot hiện thân (GhPkPts); 0 nếu không phải bot giang hồ</summary>
+        public double PcPkPts(Actor a) => pcs.TryGetValue(a.Id, out var s) ? GhPkPts(s.G) : 0;
         /// <summary>Bot hiện thân đang đánh người chơi</summary>
         public bool PcHostile(Actor a) => pcs.TryGetValue(a.Id, out var s) && s.Hostile;
 
-        /// <summary>Người chơi được đánh bot này không (theo map, chế độ hai bên, cừu nhân, bot đang đánh mình)</summary>
+        /// <summary>Người chơi được đánh bot này không (theo map, chế độ hai bên, bot đang đánh mình thì đánh trả được ở mọi chế độ)</summary>
         public bool PkCanHit(Actor a)
         {
             if (!PkField || PkNewbie || !pcs.TryGetValue(a.Id, out var s) || a.Hp <= 0 || BotNewbie(s.G)) return false;
-            var m = PkMode; if (m == "luyen") return false; if (m == "dosat") return true;
-            return BotPkMode(s.G.Def) != "luyen" || s.Hostile || PkFoes.Contains(s.G.Def.Id);
+            return s.Hostile || PkMay(PkMode, BotPkMode(s.G.Def));
         }
+        /// <summary>Auto được nhắm bot này không: quái thường thì được; bot giang hồ chỉ khi đang giao chiến với người chơi (auto không tự đi giết người)</summary>
+        public bool PkAutoOk(Actor m) => m.Kind != "pc" || (pcs.TryGetValue(m.Id, out var s) && (s.Hostile || s.Engaged));
 
         /// <summary>Bot quanh người chơi (trong r ô) mà người chơi được đánh</summary>
         public List<Actor> PkTargets(double r = 15) { var l = new List<Actor>(); foreach (var a in Pcs) if (PkCanHit(a) && Dist(a.X, a.Y, Player.X, Player.Y) < r) l.Add(a); return l; }
@@ -69,7 +96,8 @@ namespace LacKiem.Sim
             if (!PkField) return "Ở đây không được đánh nhau.";
             if (PkNewbie) return "Tân Thủ được bảo hộ: vào phái rồi mới PK được.";
             if (pcs.TryGetValue(a.Id, out var ns) && BotNewbie(ns.G)) return a.Name + " còn là Tân Thủ, được bảo hộ.";
-            if (!PkCanHit(a)) return PkMode == "luyen" ? "Đang Luyện công, đổi sang Chiến đấu hoặc Đồ sát mới đánh được người." : "Chế độ Chiến đấu chỉ đánh được người đang Chiến đấu, Đồ sát hoặc cừu nhân.";
+            if (!PkCanHit(a)) return PkMode == "luyen" ? "Đang Luyện công, đổi sang Chiến đấu hoặc Đồ sát mới đánh được người."
+                : $"{PkModeName(PkMode)} chỉ đánh được người ở phe Chiến đấu khác số và người Đồ sát.";
             pcs[a.Id].Engaged = true; GhMet(pcs[a.Id].G, "đánh nhau"); PkSync(); Attack(a.Id); return null;
         }
 
@@ -81,14 +109,14 @@ namespace LacKiem.Sim
         }
 
         /// <summary>
-        /// Mỗi nhịp có bot hiện thân: bot đang giao chiến (đánh người chơi hoặc bị người chơi đánh) mà người chơi được đánh thì nằm trong
-        /// Mobs, còn lại thì không; bỏ khỏi Mobs thì gỡ lệnh đánh đang nhắm nó
+        /// Mỗi nhịp có bot hiện thân: bot người chơi được đánh (PkCanHit) nằm trong Mobs để chiêu, đạn, vùng của người chơi trúng nó, còn
+        /// lại thì không; bỏ khỏi Mobs thì gỡ lệnh đánh đang nhắm nó
         /// </summary>
         void PkSync()
         {
             foreach (var a in Pcs)
             {
-                var s = pcs[a.Id]; bool want = (s.Hostile || s.Engaged) && PkCanHit(a); bool has = Mobs.Contains(a);
+                var s = pcs[a.Id]; bool want = PkCanHit(a); bool has = Mobs.Contains(a);
                 if (want && !has) { a.Def = PkDef(s.G.Def.Sect); Mobs.Add(a); }
                 else if (!want && has) { Mobs.Remove(a); a.Def = null; if (Order != null && Order.Target == a.Id) Order = null; }
             }
@@ -98,14 +126,16 @@ namespace LacKiem.Sim
         void PkForget(Actor a) { if (Mobs.Remove(a)) { a.Def = null; if (Order != null && Order.Target == a.Id) Order = null; } }
 
         /// <summary>
-        /// Bot có nên lao vào đánh người chơi không: ở map ngoài, người chơi còn sống, trong PK_SEEK ô; bot Đồ sát, hoặc bot hiếu chiến đang
-        /// thù người chơi (thân thiện từ PK_REVENGE_FR trở xuống) thì đánh
+        /// Bot có nên lao vào đánh người chơi không: ở map ngoài, người chơi còn sống, trong PK_SEEK ô; bot Đồ sát đánh mọi người, bot Chiến
+        /// đấu hiếu chiến từ PK_CHIEN_HUNT đánh người ở phe Chiến đấu khác và người Đồ sát; bot hiếu chiến đang thù người chơi (thân thiện từ
+        /// PK_REVENGE_FR trở xuống) thì cừu sát bất kể chế độ
         /// </summary>
         bool PkWants(Actor a, PcState s)
         {
             if (!PkField || PkNewbie || BotNewbie(s.G) || Dead || Player.Hp <= 0 || Dist(a.X, a.Y, Player.X, Player.Y) > GiangHo.PK_SEEK) return false;
-            var d = s.G.Def;
-            return BotPkMode(d) == "dosat" || (s.G.S.Fr <= GiangHo.PK_REVENGE_FR && d.War >= GiangHo.PK_CHIEN_WAR * 0.8);
+            var d = s.G.Def; string m = BotPkMode(d);
+            if (m == "dosat" || (PkCamp(m) > 0 && d.War >= GiangHo.PK_CHIEN_HUNT && PkMay(m, PkMode))) return true;
+            return s.G.S.Fr <= GiangHo.PK_REVENGE_FR && d.War >= GiangHo.PK_CHIEN_WAR * 0.8;
         }
 
         /// <summary>Bị người chơi (hay đồng đội) đánh: bot vào giao chiến và đánh lại</summary>
@@ -113,7 +143,7 @@ namespace LacKiem.Sim
         {
             if (!pcs.TryGetValue(a.Id, out var s)) return;
             s.ByPlayer = true;
-            if (!s.Hostile && PkField) { s.Hostile = true; s.Engaged = true; s.Innocent = !s.Provoked && BotPkMode(s.G.Def) == "luyen"; PkSync(); }
+            if (!s.Hostile && PkField) { s.Hostile = true; s.Engaged = true; PkSync(); }
         }
 
         /// <summary>Chọn chiêu đánh người chơi: buff bản thân khi chưa có, còn lại chiêu đánh hệ số cao nhất đã hồi; hết thì đòn thường xa nhất</summary>
@@ -163,19 +193,23 @@ namespace LacKiem.Sim
             if (!pcs.TryGetValue(a.Id, out var s)) return;
             var id = s.G.Def.Id; var foes = PkFoes; foes.Remove(id); foes.Add(id); while (foes.Count > GiangHo.PK_FOES_MAX) foes.RemoveAt(0);
             Log($"{s.G.Def.Name} vào danh sách cừu nhân.", "bad");
-            if (PkMode == "luyen") s.G.S.Pk += 1; GhMet(s.G, "giết bạn");
+            if (BotPkMode(s.G.Def) == "dosat") s.G.S.Pk += 1; GhMet(s.G, "giết bạn");
             if (GhChatK > 0) { GhSay(s.G, "ln", "pk_thang", 1, null, true); if (GhNext() < 0.3) GhSay(s.G, "tg", "khoe", 4, null, true); }
             PkStop(a, s);
         }
 
         /// <summary>
-        /// Bot bị người chơi giết: bot thù người chơi (giảm thân thiện), than trên kênh Thế giới; người chơi Đồ sát giết người vô tội (bot
-        /// Luyện công, chưa đánh người chơi trước) thì cộng một điểm PK
+        /// Bot bị người chơi giết: bot thù người chơi (giảm thân thiện), than trên kênh Thế giới; người chơi đang Đồ sát thì mỗi mạng hạ gục
+        /// cộng một điểm PK (tối đa PK_MAX), Chiến đấu thì không
         /// </summary>
         void PkKilled(PcState s)
         {
             s.G.S.Fr = Math.Max(-100, s.G.S.Fr - GiangHo.PK_FR_KILL); GhMet(s.G, "bị bạn hạ");
-            if (s.Innocent && PkMode == "dosat") { Pk.Pts += 1; Log($"Giết người vô tội ({s.G.Def.Name}): điểm PK +1, tên chuyển đỏ.", "bad"); Rev++; }
+            if (PkMode == "dosat" && Pk.Pts < GiangHo.PK_MAX)
+            {
+                Pk.Pts = Math.Min(GiangHo.PK_MAX, Math.Floor(Pk.Pts) + 1); Rev++;
+                Log($"Đồ sát hạ {s.G.Def.Name}: điểm PK lên {(int)Pk.Pts}." + (Pk.Pts >= GiangHo.PK_RED ? " Thanh máu đã chuyển đỏ." : ""), "bad");
+            }
             if (GhChatK > 0) GhSay(s.G, GhNext() < 0.5 ? "tg" : "ln", "pk_thua", 1, null, true);
         }
 

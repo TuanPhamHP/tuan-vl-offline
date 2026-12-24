@@ -101,7 +101,7 @@ namespace LacKiem.Sim
         public double N;
     }
 
-    /// <summary>PK của người chơi (giang hồ vòng 6, save bản 23): chế độ "luyen", "chien", "dosat"; điểm PK; cừu nhân (id bot đã giết người chơi)</summary>
+    /// <summary>PK của người chơi (giang hồ vòng 6, save bản 23): chế độ (Game.PK_MODES); điểm PK 0..GiangHo.PK_MAX; cừu nhân (id bot đã giết người chơi)</summary>
     public class PkState
     {
         public string Mode;

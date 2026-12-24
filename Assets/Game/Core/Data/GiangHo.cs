@@ -113,6 +113,12 @@ namespace LacKiem.Data
         /// tối đa thêm PK_LOSS_MAX lần. Giữ tối đa PK_FOES_MAX cừu nhân
         /// </summary>
         public const double PK_DOSAT_WAR = 0.85, PK_CHIEN_WAR = 0.35, PK_SEEK = 12, PK_DROP = 25, PK_DMG = 0.1, PK_REVENGE_FR = -30, PK_FR_KILL = 40;
+        /// <summary>
+        /// Luật JX2 (chủ dự án 24/12/2026): điểm PK từ 0 tới PK_MAX, mỗi mạng hạ gục khi Đồ sát +1; từ PK_RED điểm thanh máu chuyển đỏ. Bot Chiến
+        /// đấu hiếu chiến từ PK_CHIEN_HUNT trở lên tự săn người chơi ở phe Chiến đấu khác và người Đồ sát (ước lượng; bot Chiến đấu khác chỉ
+        /// đánh trả)
+        /// </summary>
+        public const double PK_MAX = 10, PK_RED = 4, PK_CHIEN_HUNT = 0.6;
         public const double PK_DECAY = 1800, PK_LOSS_PER = 0.5, PK_LOSS_MAX = 2;
         public const int PK_POTS = 3, PK_FOES_MAX = 20;
         /// <summary>
@@ -157,10 +163,10 @@ namespace LacKiem.Data
         public const int RANK_TOP = 20;
         /// <summary>
         /// Điểm PK có sẵn của bot (để bảng xếp hạng PK có người): bot Đồ sát PK_BASE_DOSAT + PK_BASE_WAR × hiếu chiến × (0,5..1,5), bot Chiến
-        /// đấu 0..PK_BASE_CHIEN, cố định theo bot; cộng một điểm mỗi lần giết người chơi đang Luyện công
+        /// đấu 0..PK_BASE_CHIEN, cố định theo bot; cộng một điểm mỗi lần Đồ sát giết người chơi; cả tổng kẹp ở PK_MAX
         /// </summary>
         public const double PK_BASE_DOSAT = 6, PK_BASE_WAR = 30, PK_BASE_CHIEN = 4;
-        /// <summary>Bị bot đánh lúc đang Luyện công: nhắc đổi chế độ PK tối đa mỗi PK_HINT_S giây một lần</summary>
+        /// <summary>Bị bot lao vào đánh: báo trên nhật ký tối đa mỗi PK_HINT_S giây một lần</summary>
         public const double PK_HINT_S = 60;
 
         /// <summary>Lời hỏi mua: sau OFFER_CD giây nghỉ, trung bình OFFER_EVERY giây có một lời; lời mời chờ trả lời OFFER_S giây</summary>

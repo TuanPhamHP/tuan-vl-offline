@@ -451,10 +451,10 @@ namespace LacKiem.Tests
             }
             Assert.IsTrue(hostile, "bot Đồ sát thấy người chơi ở map ngoài thì đánh");
             Assert.IsTrue(g.Dead || hpMin < hp0, "đòn của bot trúng người chơi");
-            Assert.IsFalse(g.Mobs.Contains(a), "đang Luyện công thì không đánh lại được (bot không vào danh sách quái)");
-            Assert.IsNotNull(g.PkAttack(a.Id), "Luyện công không đánh được người");
-            g.SetPkMode("chien");
-            if (!g.Dead && a.Hp > 0) { g.Tick(0.05); Assert.IsTrue(g.Mobs.Contains(a), "Chiến đấu thì đánh lại được kẻ đang đánh mình"); }
+            // Luật JX2 (chủ dự án 24/12/2026): bị Đồ sát đánh trước thì Luyện công cũng đánh trả được
+            if (!g.Dead && a.Hp > 0 && g.PcHostile(a)) { Assert.IsTrue(g.Mobs.Contains(a), "Luyện công đánh trả được kẻ đang đánh mình"); Assert.IsNull(g.PkAttack(a.Id)); }
+            g.SetPkMode("chien1");
+            if (!g.Dead && a.Hp > 0) { g.Tick(0.05); Assert.IsTrue(g.Mobs.Contains(a), "Chiến đấu đánh được người Đồ sát"); }
             // Người chơi bị bot giết thì bot vào danh sách cừu nhân
             for (int i = 0; i < 20 * 300 && !g.Dead; i++) { g.Tick(0.05); g.Events.Clear(); if (Math.Abs(g.Player.X - a.X) + Math.Abs(g.Player.Y - a.Y) > 6 && a.Hp > 0) Near(g, a); }
             // Kẻ giết có thể là bot Đồ sát khác đi ngang (trần hiện thân 30)
@@ -507,11 +507,36 @@ namespace LacKiem.Tests
                 if (Math.Abs(g.Player.X - a.X) + Math.Abs(g.Player.Y - a.Y) > 6) Near(g, a);
             }
             Assert.LessOrEqual(a.Hp, 0, $"người chơi cấp 60 hạ được bot (chết {g.C.Stat.Deaths}, bot {bot.Def.Name} cấp {a.Lvl}, trong Pcs {g.Pcs.Contains(a)}, bot đánh {g.PcHostile(a)}, map {g.Map.Def.Id})");
-            Assert.AreEqual(1, g.PkPts, 1e-3, "giết người vô tội khi Đồ sát: điểm PK +1");
-            Assert.IsTrue(g.PkRed);
+            Assert.AreEqual(1, g.PkPts, 1e-3, "Đồ sát hạ gục một mạng: điểm PK +1");
+            Assert.IsFalse(g.PkRed, "dưới 4 điểm PK thanh máu chưa đỏ");
             Assert.Less(bot.S.Fr, 0, "bot nhớ thù");
             var c2 = SaveFile.Parse(SaveFile.Serialize(g.C), AT21);
             Assert.AreEqual("dosat", c2.Pk.Mode); Assert.Greater(c2.Pk.Pts, 0.9);
+        }
+
+        [Test]
+        public void CheDoPkTheoBangJx2()
+        {
+            // Bảng của chủ dự án 24/12/2026: Chiến đấu đánh phe khác số và Đồ sát, Đồ sát đánh mọi chế độ, Luyện công không đánh ai
+            foreach (var m in Game.PK_MODES) { Assert.IsFalse(Game.PkMay("luyen", m), "Luyện công không đánh " + m); Assert.IsTrue(Game.PkMay("dosat", m), "Đồ sát đánh " + m); }
+            Assert.IsTrue(Game.PkMay("chien1", "chien2")); Assert.IsTrue(Game.PkMay("chien1", "chien3")); Assert.IsTrue(Game.PkMay("chien3", "dosat"));
+            Assert.IsFalse(Game.PkMay("chien1", "chien1"), "cùng phe không đánh nhau"); Assert.IsFalse(Game.PkMay("chien2", "luyen"), "Chiến đấu không đánh Luyện công");
+            // Bot Chiến đấu chia đủ ba phe
+            var g = NewGame(AT21); g.Tick(0.05); g.Events.Clear();
+            var camps = new HashSet<int>(); foreach (var b in g.Gh) camps.Add(Game.PkCamp(Game.BotPkMode(b.Def)));
+            Assert.IsTrue(camps.Contains(1) && camps.Contains(2) && camps.Contains(3), "bot Chiến đấu có đủ phe 1, 2, 3");
+
+            // Đồ sát: bot Luyện công vào danh sách quái (chiêu, vùng trúng được) nhưng auto không tự nhắm khi nó chưa giao chiến
+            g.C.Lvl = 40; g.C.Sect = "vodang"; g.C.Branch = "daogia"; g.Refresh(); g.Enter(FieldFor(40) ?? FieldFor(30)); g.GhViewCap = 30;
+            var a = BringBot(g, "luyen", out _);
+            g.SetPkMode("chien1"); g.Tick(0.05); g.Events.Clear(); Assert.IsFalse(g.Mobs.Contains(a), "Chiến đấu không đánh được người Luyện công");
+            g.SetPkMode("dosat"); g.Tick(0.05); g.Events.Clear();
+            Assert.IsTrue(g.Mobs.Contains(a), "Đồ sát đánh được người Luyện công"); Assert.IsFalse(g.PkAutoOk(a), "auto không tự đi giết người");
+
+            // Save trước luật mới: "chien" thành Chiến đấu 1, điểm PK kẹp ở PK_MAX
+            g.C.Pk.Mode = "chien"; g.C.Pk.Pts = 37;
+            var c2 = SaveFile.Parse(SaveFile.Serialize(g.C), AT21);
+            Assert.AreEqual("chien1", c2.Pk.Mode); Assert.AreEqual(GiangHo.PK_MAX, c2.Pk.Pts, 1e-9);
         }
 
         [Test]

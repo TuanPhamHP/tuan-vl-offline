@@ -9,8 +9,9 @@ using static LacKiem.Runtime.UI.Ui;
 namespace LacKiem.Runtime.UI
 {
     /// <summary>
-    /// Bảng Chiến đấu (PK, docs/thiet-ke/giang-ho.md vòng 6): chọn chế độ Luyện công, Chiến đấu, Đồ sát; điểm PK; người quanh đây đánh
-    /// được (nút Đánh); cừu nhân (đang online, ở đâu). Mở từ nút nhanh dưới ô chat. Tự dựng lại mỗi REFRESH giây vì người quanh đây đổi liên tục.
+    /// Bảng Chiến đấu (PK, docs/thiet-ke/giang-ho.md mục 8): chọn chế độ Luyện công, Chiến đấu 1, 2, 3, Đồ sát; điểm PK; người quanh đây
+    /// đánh được (nút Đánh); cừu nhân (đang online, ở đâu). Mở từ nút PK cạnh thẻ phái. Tự dựng lại mỗi REFRESH giây vì người quanh đây đổi
+    /// liên tục. Col là màu tên của từng chế độ (bảng của chủ dự án 24/12/2026), dùng chung cho tên trên đầu và nút PK.
     /// </summary>
     public sealed class PkPanel : GearPanelBase
     {
@@ -23,9 +24,16 @@ namespace LacKiem.Runtime.UI
 
         static readonly (string id, string name, string desc)[] MODES =
         {
-            ("luyen", "Luyện công", "Không đánh được người. Người Đồ sát vẫn đánh được bạn ở map ngoài."),
-            ("chien", "Chiến đấu", "Đánh được người đang Chiến đấu, Đồ sát, cừu nhân và kẻ đang đánh mình."),
-            ("dosat", "Đồ sát", "Đánh được mọi người. Giết người vô tội thì tăng điểm PK, tên đỏ, chết mất nhiều kinh nghiệm hơn."),
+            ("luyen", "Luyện công", "Chỉ đánh quái, không đánh được người chơi khác. Người Đồ sát hay cừu nhân đánh bạn trước thì đánh trả được."),
+            ("chien1", "Chiến đấu 1", "Phe vàng: đánh được người bật Chiến đấu 2 (tím), Chiến đấu 3 (lam) và Đồ sát (đỏ). Hạ gục không tăng điểm PK."),
+            ("chien2", "Chiến đấu 2", "Phe tím: đánh được người bật Chiến đấu 1 (vàng), Chiến đấu 3 (lam) và Đồ sát (đỏ). Hạ gục không tăng điểm PK."),
+            ("chien3", "Chiến đấu 3", "Phe lam: đánh được người bật Chiến đấu 1 (vàng), Chiến đấu 2 (tím) và Đồ sát (đỏ). Hạ gục không tăng điểm PK."),
+            ("dosat", "Đồ sát", "Đánh được mọi người ở mọi chế độ, trừ Tân Thủ tên trắng. Mỗi mạng hạ gục tăng 1 điểm PK, từ 4 điểm thanh máu chuyển đỏ."),
+        };
+        /// <summary>Màu tên theo chế độ PK: Luyện công xanh lá, Chiến đấu 1 vàng, 2 tím, 3 lam, Đồ sát đỏ; Tân Thủ (chưa nhập phái) trắng</summary>
+        public static string Col(string mode, bool newbie = false) => newbie ? "#f6f2e8" : mode switch
+        {
+            "chien1" => "#ffd75a", "chien2" => "#c98bff", "chien3" => "#5fb4ff", "dosat" => "#ff5a4a", _ => "#86ff5c",
         };
 
         public override void OnOpen(Game g) { base.OnOpen(g); next = Time.unscaledTime + REFRESH; }
@@ -36,8 +44,8 @@ namespace LacKiem.Runtime.UI
             var mr = Row(true); mr.style.marginBottom = 4;
             foreach (var (id, name, _) in MODES) { var k = id; mr.Add(GearUi.Toggle(name, g.PkMode == id, Act(() => g.SetPkMode(k)))); }
             Body.Add(mr);
-            foreach (var (id, _, desc) in MODES) if (id == g.PkMode) Body.Add(GearUi.Dim(desc, 13));
-            Body.Add(Lbl($"Điểm PK: {Fmt.Num(System.Math.Ceiling(g.PkPts))}" + (g.PkRed ? " (tên đỏ)" : ""), 14, g.PkRed ? "#ff7a66" : "#e8dcc8", true));
+            foreach (var (id, _, desc) in MODES) if (id == g.PkMode) Body.Add(Lbl(desc, 13, Col(id, g.PkNewbie), true));
+            Body.Add(Lbl($"Điểm PK: {Fmt.Num(System.Math.Floor(g.PkPts))} / {Fmt.Num(GiangHo.PK_MAX)}" + (g.PkRed ? " (thanh máu đỏ)" : ""), 14, g.PkRed ? "#ff7a66" : "#e8dcc8", true));
             if (g.PkNewbie) Body.Add(Lbl("Tân Thủ được bảo hộ: chưa vào phái thì không đánh ai và không ai đánh được bạn.", 13, "#9ff0c4", true));
             else if (!g.PkField) Body.Add(GearUi.Dim("Ở đây không được đánh nhau (thành, map phụ, phó bản, lôi đài).", 13));
 
@@ -48,7 +56,7 @@ namespace LacKiem.Runtime.UI
             {
                 var r = Row(); r.style.justifyContent = Justify.SpaceBetween; r.style.marginBottom = 2;
                 string mode = g.PcPkMode(a); bool hostile = g.PcHostile(a);
-                r.Add(Lbl($"{a.Name}  cấp {Fmt.Num(a.Lvl)}" + (hostile ? ", đang đánh bạn" : mode == "dosat" ? ", Đồ sát" : mode == "chien" ? ", Chiến đấu" : ""), 13, hostile || mode == "dosat" ? "#ff8a76" : "#f6ead0", true));
+                r.Add(Lbl($"{a.Name}  cấp {Fmt.Num(a.Lvl)}, {Game.PkModeName(mode)}" + (hostile ? ", đang đánh bạn" : ""), 13, Col(mode), true));
                 var id = a.Id; r.Add(Btn("Đánh", Act(() => { var why = g.PkAttack(id); if (why != null) Fail(why); else Host.Close(); }), "#5a2a1a", 12));
                 Body.Add(r);
             }

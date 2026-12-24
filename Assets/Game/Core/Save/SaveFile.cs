@@ -283,12 +283,18 @@ namespace LacKiem.Save
         /// <summary>Bản 23 (giang hồ 100 bot, docs/thiet-ke/giang-ho.md): thêm hồ sơ bot; save cũ để trống, Game dựng dàn bot lúc bật giang hồ</summary>
         static void V22to23(JObject c) { c["v"] = 23.0; }
         /// <summary>Hồ sơ giang hồ dị dạng thì bỏ cả (Game dựng lại); bỏ bot thiếu id hay số không hợp lệ, bot trùng id giữ cái đầu</summary>
-        /// <summary>PK dị dạng thì bỏ (Game dựng lại ở Luyện công); bỏ cừu nhân không phải chuỗi</summary>
+        /// <summary>
+        /// PK dị dạng thì bỏ (Game dựng lại ở Luyện công); bỏ cừu nhân không phải chuỗi. Chế độ "chien" của bản trước luật JX2 (24/12/2026) đổi
+        /// thành Chiến đấu 1, chế độ lạ về Luyện công; điểm PK kẹp 0..PK_MAX (trước đây không có trần)
+        /// </summary>
         static void FixPk(JObject c)
         {
             if (Nullish(c["pk"])) { c.Remove("pk"); return; }
             if (!(c["pk"] is JObject o) || (!Nullish(o["pts"]) && !IsNum(o["pts"])) || (!Nullish(o["mode"]) && o["mode"].Type != JTokenType.String)) { c.Remove("pk"); return; }
-            var m = o["mode"]?.Value<string>(); if (m != null && m != "luyen" && m != "chien" && m != "dosat") o["mode"] = "luyen";
+            var m = o["mode"]?.Value<string>();
+            if (m == "chien") o["mode"] = "chien1";
+            else if (m != null && Array.IndexOf(LacKiem.Sim.Game.PK_MODES, m) < 0) o["mode"] = "luyen";
+            if (IsNum(o["pts"])) o["pts"] = Math.Max(0, Math.Min(GiangHo.PK_MAX, o["pts"].Value<double>()));
             if (!Nullish(o["foes"]))
             {
                 var keep = new JArray(); if (o["foes"] is JArray fa) foreach (var t in fa) if (t.Type == JTokenType.String) keep.Add(t);
