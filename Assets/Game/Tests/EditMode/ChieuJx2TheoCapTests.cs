@@ -541,16 +541,23 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void Vong4Lo14CongVuKhi()
+        {
+            // vũ khí JX2 lấy từ Jx2Data/items.tsv (dữ liệu sinh, không có trong repo sạch)
+            if (!Jx2Items.LoadDefault()) Assert.Ignore("chưa có Jx2Data/items.tsv (chạy Tools/Jx2Gen/gen_items.py)");
+            var (g, m) = Dummy("caibang", "jx12"); var p = g.Player; Assert.Greater(p.St.WpnPMax, 0, "có vũ khí");
+            var ks = Skills.At(Skills.SKILL["jx116"], 1); var bare = ks.CloneDef(); bare.WpnK = null;
+            double w = (double)Call(g, "HitFlat", p, m, ks) - (double)Call(g, "HitFlat", p, m, bare);
+            Assert.AreEqual((p.St.WpnPMin + p.St.WpnPMax) / 2, w, 1e-6, "cộng 100% trung bình ngoại công vũ khí");
+        }
+
+        [Test]
         public void Vong4Lo14VuKhiHoGiap()
         {
             // Phần công vũ khí (JX2 F): Phần Cầm chỉ có phần này 550% → 1000%, Khu Xà 100% (tầng 2 gấp 1,25), Đả Cẩu Bổng Pháp 40% → 100%
             var pc = Skills.SKILL["jx99"]; Assert.AreEqual(0, pc.Coef, 1e-9); Assert.AreEqual(5.5, Skills.At(pc, 1).WpnK.Value, 1e-9); Assert.AreEqual(10, Skills.At(pc, pc.Max.Value).WpnK.Value, 1e-9);
             Assert.AreEqual(1, Skills.At(Skills.SKILL["jx116"], 1).WpnK.Value, 1e-9); Assert.AreEqual(1.25, Skills.SKILL["jx116"].Ups[0].WpnMul, 1e-9);
             Assert.AreEqual(0.4, Skills.At(Skills.SKILL["jx123"], 1).WpnK.Value, 1e-9);
-            var (g, m) = Dummy("caibang", "jx12"); var p = g.Player; Assert.Greater(p.St.WpnPMax, 0, "có vũ khí");
-            var ks = Skills.At(Skills.SKILL["jx116"], 1); var bare = ks.CloneDef(); bare.WpnK = null;
-            double w = (double)Call(g, "HitFlat", p, m, ks) - (double)Call(g, "HitFlat", p, m, bare);
-            Assert.AreEqual((p.St.WpnPMin + p.St.WpnPMax) / 2, w, 1e-6, "cộng 100% trung bình ngoại công vũ khí");
 
             // Hộ giáp: tâm pháp nền cho điểm (Võ Đang Kiếm Kinh nội 80), trừ thẳng ở đòn giữa người với người, sau phần xuyên giáp
             Assert.AreEqual(80, Skills.At(Skills.SKILL["jx125"], 1).Passive["marmor"], 1e-9); Assert.AreEqual(80, Skills.At(Skills.SKILL["jx21"], 1).Passive["parmor"], 1e-9);
