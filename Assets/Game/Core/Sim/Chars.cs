@@ -252,10 +252,10 @@ namespace LacKiem.Sim
         sealed class Pct
         {
             public double AtkP, HpP, DefP, Crit, CritD, Haste, Leech, MpRegen, Speed, XpP, GoldP, MpP, MatkP, AccP, DodgeP, NpcP;
-            // Dòng thuộc tính JX2 (Data/Jx2Attrs, đợt 7a): điểm sinh lực, nội lực, sát thương, phòng thủ; phần trăm tách ngoại, nội;
-            // chính xác, né tránh theo điểm; kháng theo hệ; hồi theo % mỗi 10 giây; kháng khống chế, giảm độc, thương dược (phần)
             // Tốc thi triển (state_burst_enhance_rate) từ tâm pháp, đồ; Haste là tốc đánh
             public double Burst;
+            // Dòng thuộc tính JX2 (Data/Jx2Attrs, đợt 7a): điểm sinh lực, nội lực, sát thương, phòng thủ; phần trăm tách ngoại, nội;
+            // chính xác, né tránh theo điểm; kháng theo hệ; hồi theo % mỗi 10 giây; kháng khống chế, giảm độc, thương dược (phần)
             public double Hp, Mp, Dmg, Pdef, Mdef, PatkP, PdefP, MdefP, AccR, DodgeR, Res, HpRegP, MpRegP, CcRes, DotRed, HealIn;
             // Kháng khống chế theo loại của tâm pháp (phần): choáng, định thân, đánh lui, giảm làm chậm
             public double CcStun, CcRoot, CcKnock, CcSlow;
@@ -316,9 +316,9 @@ namespace LacKiem.Sim
                     case "crit": Crit += v; break;
                     case "critD": CritD += v; break;
                     case "haste": Haste += v; break;
+                    case "burst": Burst += v; break;
                     case "leech": Leech += v; break;
                     case "mpRegen": MpRegen += v; break;
-                    case "burst": Burst += v; break;
                     case "speed": Speed += v; break;
                     case "xpP": XpP += v; break;
                     case "goldP": GoldP += v; break;
@@ -448,12 +448,12 @@ namespace LacKiem.Sim
             double hasteK = 0;
             if (hk != null) foreach (var (k5, cap) in hk) hasteK += Math.Min(cap, k5[0] * str + k5[1] * dex + k5[2] * ene + k5[3] * vit + k5[4] * obs);
             double haste = Math.Min(CAPS.Haste, Jx2Combat.HASTE_DEX * dex + Jx2Combat.HASTE_OBS * obs + p.Haste + hasteK);
-            double speed = Math.Min(CAPS.Speed, p.Speed) + (tt ? Tt("speed") : 0);
-            // Đan Tiểu Thế Giới (tieu-the-gioi.md mục 5): phần trăm vĩnh viễn nhân vào chỉ số cuối, mỗi chỉ số tối đa TheLuc.PILL_CAP
             // Tốc thi triển không có phần tiềm năng chung, chỉ từ tâm pháp, đồ, tăng sức có state_burst_enhance_rate
             double burstK = 0;
             if (bk != null) foreach (var (k5, cap) in bk) burstK += Math.Min(cap, k5[0] * str + k5[1] * dex + k5[2] * ene + k5[3] * vit + k5[4] * obs);
             double burst = Math.Min(CAPS.Haste, p.Burst + burstK);
+            double speed = Math.Min(CAPS.Speed, p.Speed) + (tt ? Tt("speed") : 0);
+            // Đan Tiểu Thế Giới (tieu-the-gioi.md mục 5): phần trăm vĩnh viễn nhân vào chỉ số cuối, mỗi chỉ số tối đa TheLuc.PILL_CAP
             var pill = c.TheLuc?.Pill;
             double PillK(string k) => pill == null ? 1 : 1 + Math.Min(TheLuc.PILL_CAP, Math.Max(0, pill[k]));
             double hpMax = Jx2Combat.RoundLife((Jx2Combat.LifeOf(br, c.Lvl, vit) + lin[L_HP] + iHp + p.Hp) * (1 + p.HpP) * PillK("hp"));
