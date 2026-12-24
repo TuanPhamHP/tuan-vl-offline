@@ -137,6 +137,8 @@ namespace LacKiem.Data
         public const double HURT_HEAL = 0.05, HURT_EXTEND = 15;
         /// <summary>Bán kính (ô) đồng đội nhận vô địch theo nhịp của Vạn Tướng Thần Công (Buff.InvEvery; ước lượng như vùng lan tỏa JX2)</summary>
         public const double PULSE_R = 6;
+        /// <summary>Nhịp tỏa hào quang của trận kỳ (Phụ Kỳ Lệnh): JX2 cờ Phụ Kỳ duy trì 2 giây, phát lại liên tục</summary>
+        public const double FLAG_EVERY = 2;
         /// <summary>
         /// Boss nhận chừng này phần của độc theo phần sinh lực tối đa (Buff.DpsHpP; quy đổi như làm chậm còn 40% trên boss): Vô ảnh Ma Cổ 3% mỗi
         /// giây lên boss gấp 3,2 sinh lực thì chỉ còn 1,2%

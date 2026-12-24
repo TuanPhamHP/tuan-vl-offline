@@ -102,6 +102,8 @@ namespace LacKiem.Sim
             if (Playing != null) StopSong();
             p.Mp = Math.Max(0, p.Mp - MpCost(sd)); if (Tr(sd.Cd)) Cds[id] = sd.Cd * (1 - p.St.Cdr);
             if (Testing == null && Tr(sd.HpCost)) p.Hp = Math.Max(1, p.Hp - p.St.HpMax * sd.HpCost.Value);
+            // Trận kỳ: tung Phụ Kỳ Lệnh là đeo cờ; lập trận nào thì cờ đổi theo hệ trận đó
+            if (flagDef != null) { if (id == flagDef.Id) flagOn = true; else if (flagDef.Flags.Has(id)) flagSkill = id; }
             // Tăng sức tan khi ra đòn (Buff.AtkDel, kể cả đòn thường) hay khi tung chiêu khác (Buff.CastDel, không tính đòn thường)
             if (p.Buffs.Count > 0)
             {
@@ -1068,9 +1070,12 @@ namespace LacKiem.Sim
         /// SkillDef.Procs; dựng lại khi đổi đồ, học chiêu (Refresh), vào map
         /// </summary>
         readonly List<ProcLine> procs = new List<ProcLine>();
+        /// <summary>Chiêu trận kỳ đang học (SkillDef.Flags: Phụ Kỳ Lệnh); trận người chơi lập gần nhất; đã tung Phụ Kỳ Lệnh (đeo cờ) chưa</summary>
+        SkillDef flagDef; string flagSkill; bool flagOn; double flagT;
         void BuildProcs()
         {
             procs.Clear(); var c = C;
+            flagDef = null; foreach (var kv in c.Skills) { var fs = Skills.SKILL[kv.Key]; if (fs?.Flags != null && Skills.InUse(fs, c.Sect, c.Branch)) flagDef = fs; }
             foreach (var kv in c.Equip)
             {
                 var it = kv.Value; if (!Chars.IsActive(c, it)) continue;

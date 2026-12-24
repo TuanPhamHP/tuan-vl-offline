@@ -961,6 +961,9 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
             cs(u['name']), num(u.get('k', 1)), (', Debuff = ' + buff_cs(u['debuff'], u.get('dur'), False)) if u.get('debuff') else '',
             (', P = new double[] { %s }' % ', '.join(num(x) for x in u['p'])) if u.get('p') and any(u['p']) else '', up_extra(u)) for u in ups))
     if procs_cs(s['id']): f.append(procs_cs(s['id']))
+    # Trận kỳ đeo sau lưng (OVR 'flags': {id trận: id chiêu cờ}; Phụ Kỳ Lệnh)
+    if OVR.get(s['id'], {}).get('flags'):
+        f.append('Flags = new JsMap<string> { %s }' % ', '.join('["jx%d"] = "jx%d"' % (a, b) for a, b in OVR[s['id']]['flags'].items()))
     # chỗ game đổi so với JX2 do chủ dự án chốt (OVR 'note'), bảng Võ công in dưới mô tả
     if OVR.get(s['id'], {}).get('note'): f.append('Note = %s' % cs(OVR[s['id']]['note']))
     f += ['Fx = "%s"' % fx, 'Color = "%s"' % color, 'Icon = "%s"' % ICON[kind], 'Desc = %s' % cs(desc)]
@@ -1345,6 +1348,10 @@ def main(write=True):
         # Chiêu đòn thường thay thế mà tăng sức của hệ phái trỏ tới (Buff.Basic), chiêu con của đòn kết tại chỗ (SkillDef.EndSkill) và mũi
         # con trên đường bay (SkillDef.SubSkill): dựng ẩn (nhánh <bid>_dt không có trong BRANCHES)
         subs = {int(x): k for ln in skills for k, x in re.findall(r'(Basic|EndSkill|SubSkill|Stream|Aura) = "jx(\d+)"', ln)}
+        # chiêu cờ của trận kỳ (SkillDef.Flags: ["jx<trận>"] = "jx<cờ>")
+        for ln in skills:
+            fm = re.search(r'Flags = new JsMap<string> \{([^}]*)\}', ln)
+            if fm: subs.update({int(x): 'Flag' for x in re.findall(r'= "jx(\d+)"', fm.group(1))})
         for bx in sorted(set(subs) - set(SUB_DONE)):
             s = ALL.get(bx)
             if s is None or ('jx%d' % bx) in DESC: continue

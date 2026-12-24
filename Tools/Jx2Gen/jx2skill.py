@@ -184,7 +184,8 @@ def buff_k(s, lv):
         for k in 'abcde':
             v = mv(e, 'damage_factor_' + k, lv)
             # tốc đánh, tốc thi triển: a..e là phần trăm mỗi điểm (Quang Minh Bút Pháp 0,01% → 0,2% Thân pháp), lõi lưu phần
-            if v: r['%s.%s' % (f, ATTR_OF[k])] = max(r.get('%s.%s' % (f, ATTR_OF[k]), 0), round(v / BUFF_K_DIV.get(f, 100), 7)) if f == 'atkp' else round(r.get('%s.%s' % (f, ATTR_OF[k]), 0) + v / BUFF_K_DIV.get(f, 100), 7)
+            # tốc đánh và tốc thi triển của JX2 là hai trạng thái, lõi chỉ có một tốc nên lấy mức lớn hơn (Nghiệp Hỏa Trận Phụ Kỳ ghi cả hai)
+            if v: r['%s.%s' % (f, ATTR_OF[k])] = max(r.get('%s.%s' % (f, ATTR_OF[k]), 0), round(v / BUFF_K_DIV.get(f, 100), 7)) if f in ('atkp', 'haste') else round(r.get('%s.%s' % (f, ATTR_OF[k]), 0) + v / BUFF_K_DIV.get(f, 100), 7)
         # trần của lực đánh phần trăm theo tiềm năng (damage_factor_m, Sát ý 10% → 25%)
         m = mv(e, 'damage_factor_m', lv)
         if f == 'atkp' and m and any(mv(e, 'damage_factor_' + k, lv) for k in 'abcde'): r['atkp.cap'] = round(m / 100, 4)

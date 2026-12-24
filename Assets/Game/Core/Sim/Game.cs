@@ -346,7 +346,7 @@ namespace LacKiem.Sim
             }
             if (ended) a.Buffs = a.Buffs.FindAll(x => x.T > 0);
             // Tăng sức phát nhịp của người chơi (Vạn Tướng Thần Công): vô địch cho mình và đồng đội gần, vùng sát thương quanh thân
-            if (a == Player) BuffPulses(a, dt);
+            if (a == Player) { BuffPulses(a, dt); FlagTick(a, dt); }
             // Lời nguyền (Buff.Curse: Tâm Cổ): mỗi giây gieo, trúng thì rơi vào một trạng thái ngẫu nhiên trong CurseDur giây; boss chỉ chảy máu
             List<Buff> cursed = null;
             foreach (var b in a.Buffs)
@@ -406,6 +406,21 @@ namespace LacKiem.Sim
                 if (Dead) return;
             }
         }
+        /// <summary>
+        /// Trận kỳ đeo sau lưng (SkillDef.Flags): đã tung Phụ Kỳ Lệnh và đã lập trận thì cứ Skills.FLAG_EVERY giây gắn tăng sức của chiêu cờ hệ đó
+        /// (cấp bằng cấp trận) lên mình và đồng đội trong FlagR ô
+        /// </summary>
+        void FlagTick(Actor p, double dt)
+        {
+            if (!flagOn || flagDef == null || flagSkill == null) return;
+            flagT -= dt; if (flagT > 0) return; flagT += Skills.FLAG_EVERY;
+            var f0 = Skills.SKILL[flagDef.Flags[flagSkill]]; if (f0 == null) return; var fs = Skills.At(f0, Math.Max(1, SkillLv(flagSkill)));
+            if (fs.Buff == null) return; double r = flagDef.FlagR ?? Skills.PULSE_R, d = Skills.FLAG_EVERY + 0.5;
+            Buff Mk() { var nb = fs.Buff.Clone(); nb.Id = "tranky"; nb.Name = f0.Name; nb.T = d; nb.Dur = d; nb.Good = true; nb.Color = flagDef.Color; BuffAttr(nb, fs, p); return nb; }
+            AddBuff(p, Mk()); foreach (var al in Allies) if (al.Hp > 0 && Dist(al.X, al.Y, p.X, p.Y) <= r) AddBuff(al, Mk());
+        }
+        /// <summary>Trận kỳ đang đeo (id chiêu cờ) cho giao diện; null khi chưa đeo</summary>
+        public string FlagWorn => flagOn && flagDef != null && flagSkill != null ? flagDef.Flags[flagSkill] : null;
         enum ModK { AtkP, DefP, Haste, Crit, Dodge, Speed, Dr, HpRegenP, MpRegenP, Acc, MdefP, AccP, Thorns, Pen, HalfDmg, ManaCost, Pdef, Mdef, Dmg, CcStun, CcRoot, CcKnock, CcSlow }
         double Mod(Actor a, ModK k)
         {

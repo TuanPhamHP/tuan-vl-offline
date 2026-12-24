@@ -75,8 +75,23 @@ OVR = {
            'why': 'mỗi giây đánh kẻ thù quanh thân trong 5 giây; quái chỉ nhận 2.000 → 5.800 điểm mỗi nhịp như JX2 (bỏ Coef 5 giả); miễn dịch trạng thái 20% → 100%, né tránh +200 → +580 điểm quy về 10% → 20% trong lúc bày trận'},
     # Phụ Kỳ Lệnh (mật tịch, bảng OVR chung giữ phần phòng thủ khi máu thấp): hồi chiêu, nội lực theo mốc từng cấp của script server
     # (skill_cast_interval 2160 → 1440 khung rồi 1080 ở cấp 10; nội lực 80 → 35 rồi 25), trước nội suy thẳng 120 → 60 giây
+    # Phụ Kỳ Lệnh (vòng 4 lô 10): ngoài cờ 3 phút phòng thủ khi máu thấp, tung một lần là đeo trận kỳ sau lưng tới hết phiên; cờ đổi theo trận
+    # vừa lập (chủ dự án chốt 24/12/2026, JX2 chọn bằng lệnh 1261 → 1265): Kim Tỏa, Huyền Thủy, Bàn Mộc, Nghiệp Hỏa, Thổ Lao Trận ứng với cờ
+    # Phụ Kỳ 1119 → 1123, cứ 2 giây tỏa hào quang cấp bằng cấp trận cho mình và đồng đội trong 6 ô (bán kính ước lượng)
     1203: {'lvtab': {'Cd': [120, 115, 110, 105, 100, 95, 90, 85, 80, 60], 'Mp': [80, 74, 68, 63, 57, 51, 46, 40, 35, 25]},
-           'why': 'cờ 3 phút: máu dưới 5–25% thì phòng thủ +35–50% (script 负旗令(子).lua); hồi chiêu 120 → 80 giây rồi 60 ở cấp 10, nội lực 80 → 35 rồi 25 theo script server'},
+           'flags': {1085: 1119, 1087: 1120, 1089: 1121, 1092: 1122, 1093: 1123},
+           'note': 'Trận kỳ đeo sau lưng đổi theo trận vừa lập (Kim Tỏa, Huyền Thủy, Bàn Mộc, Nghiệp Hỏa, Thổ Lao), JX2 chọn cờ bằng lệnh riêng.',
+           'why': 'cờ 3 phút: máu dưới 5–25% thì phòng thủ +35–50% (script 负旗令(子).lua); đeo trận kỳ theo trận vừa lập, tỏa hào quang cho đồng đội; hồi chiêu 120 → 80 giây rồi 60 ở cấp 10, nội lực 80 → 35 rồi 25 theo script server'},
+    # Năm cờ Phụ Kỳ (chiêu ẩn, số script server theo cấp trận): Kim Tỏa lực công +1% → 7%; Huyền Thủy hồi 1% → 5% sinh lực mỗi 10 giây;
+    # Bàn Mộc 3% → 15% miễn tiêu hao nội lực (quy về giảm tiêu hao); Nghiệp Hỏa tốc đánh, tốc thi triển +1% → 5%; Thổ Lao 3% → 9% nhận nửa
+    # sát thương. Phần theo tiềm năng (a) bộ sinh đọc thành BuffK
+    1119: {'kind': 'buff', 'buff': {'AtkP': 0.07}, 'lo': {'buff': {'AtkP': 0.01}}, 'buff_dur': 2, 'why': 'cờ Kim Tỏa: lực công +1% → 7%'},
+    1120: {'kind': 'buff', 'buff': {'HpRegenP': 0.005}, 'lo': {'buff': {'HpRegenP': 0.001}}, 'buff_dur': 2,
+           'lvtab': {'Buff.HpRegenP': [0.001, 0.001, 0.002, 0.002, 0.003, 0.004, 0.005]}, 'why': 'cờ Huyền Thủy: hồi 1% → 5% sinh lực mỗi 10 giây'},
+    1121: {'kind': 'buff', 'buff': {'ManaCost': 0.15}, 'lo': {'buff': {'ManaCost': 0.03}}, 'buff_dur': 2, 'why': 'cờ Bàn Mộc: 3% → 15% miễn tiêu hao nội lực'},
+    1122: {'kind': 'buff', 'buff': {'Haste': 0.05}, 'lo': {'buff': {'Haste': 0.01}}, 'buff_dur': 2,
+           'lvtab': {'Buff.Haste': [0.01, 0.01, 0.02, 0.02, 0.03, 0.04, 0.05]}, 'why': 'cờ Nghiệp Hỏa: tốc đánh, tốc thi triển +1% → 5%'},
+    1123: {'kind': 'buff', 'buff': {'HalfDmg': 0.09}, 'lo': {'buff': {'HalfDmg': 0.03}}, 'buff_dur': 2, 'why': 'cờ Thổ Lao: 3% → 9% nhận nửa sát thương'},
 
     # ---------------- Route 27: Huyết Nhân (trảo) ----------------
     # Hủ Thương ấn: ấn lên một mục tiêu, mỗi giây 50 → 250 điểm cộng 0,65 → 2 × Gân cốt, 1,75 → 3,5 × Thân pháp trong 5 giây. Phần theo

@@ -407,6 +407,23 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void Vong4Lo10TranKy()
+        {
+            // Phụ Kỳ Lệnh: tung là đeo trận kỳ; cờ đổi theo trận vừa lập, cứ 2 giây tỏa hào quang cấp bằng cấp trận
+            var pk = Skills.SKILL["jx1203"]; Assert.AreEqual("jx1119", pk.Flags["jx1085"]); Assert.AreEqual("jx1123", pk.Flags["jx1093"]);
+            Assert.AreEqual(0.07, Skills.At(Skills.SKILL["jx1119"], 7).Buff.AtkP.Value, 1e-9); Assert.AreEqual(0.09, Skills.At(Skills.SKILL["jx1123"], 7).Buff.HalfDmg.Value, 1e-9);
+            var (g, t) = Dummy("minhgiao", "jx26"); var p = g.Player; g.C.Skills["jx1203"] = 10; g.Refresh();
+            Assert.IsNull(g.FlagWorn);
+            g.Use("jx1203"); Run(g, 1.5); Assert.IsNull(g.FlagWorn, "chưa lập trận thì chưa có cờ");
+            g.Attack(t.Id, "jx1085", false); Run(g, 4);
+            Assert.AreEqual("jx1119", g.FlagWorn, "lập Kim Tỏa Trận thì đeo cờ Kim Tỏa");
+            var fb = p.Buffs.Find(b => b.Id == "tranky"); Assert.IsNotNull(fb); Assert.Greater(fb.AtkP.Value, 0.06);
+            g.Attack(t.Id, "jx1093", false); Run(g, 4);
+            Assert.AreEqual("jx1123", g.FlagWorn, "lập Thổ Lao Trận thì cờ đổi sang Thổ Lao");
+            Assert.IsTrue(p.Buffs.Exists(b => b.Id == "tranky" && b.HalfDmg > 0));
+        }
+
+        [Test]
         public void MoTaDuChoTrongVaDongSatThuong()
         {
             var ph = new Regex(@"\{(\d+)\}");

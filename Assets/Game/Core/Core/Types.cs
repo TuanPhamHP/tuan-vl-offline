@@ -460,6 +460,12 @@ namespace LacKiem.Core
         /// giây), mỗi nhịp gắn tăng sức cho bản thân và đồng đội trong Radius ô
         /// </summary>
         public bool DanceBuff;
+        /// <summary>
+        /// Trận kỳ đeo sau lưng (Phụ Kỳ Lệnh, chủ dự án chốt 24/12/2026: cờ đổi theo trận vừa lập): id trận → id chiêu cờ dựng ẩn (Kim Tỏa Trận →
+        /// Kim Tỏa Trận Phụ Kỳ 1119…). Tung chiêu này một lần thì đeo cờ tới hết phiên; cờ là hệ của trận người chơi lập gần nhất, cứ
+        /// Skills.FLAG_EVERY giây tỏa tăng sức của chiêu cờ (ở cấp của trận đó) cho mình và đồng đội trong FlagR ô
+        /// </summary>
+        public JsMap<string> Flags; public double? FlagR;
         /// <summary>Đòn của chiêu bỏ qua phần phản đòn của mục tiêu (JX2 damage_ignore_rebound_per: Xả Thân Quyết 25% → 100%)</summary>
         public double? ThornsIgnore;
         /// <summary>
