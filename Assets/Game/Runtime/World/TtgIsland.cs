@@ -163,7 +163,7 @@ namespace LacKiem.Runtime
             if (root != null) UnityEngine.Object.Destroy(root.gameObject);
             if (mask != null) UnityEngine.Object.Destroy(mask);
             if (groundMesh != null) UnityEngine.Object.Destroy(groundMesh);
-            root = null; mask = null; groundMesh = null; clouds.Clear(); cloudAt.Clear(); toaR.Clear(); beasts.Clear(); pets.Clear();
+            root = null; mask = null; groundMesh = null; clouds.Clear(); cloudAt.Clear(); toaR.Clear(); beasts.Clear(); pets.Clear(); rain.Clear(); fog.Clear(); weather = null;
         }
 
         SpriteRenderer Spr(string name, Transform under, Sprite s, Vector3 pos, int order, float scale = 1)
@@ -270,7 +270,13 @@ namespace LacKiem.Runtime
                 for (int lay = 0; lay < 2; lay++)
                 {
                     var P = new List<Vector3>();
-                    if (lay == 1) P.AddRange(pts); else for (int i = 0; i + 1 < pts.Count; i++) P.Add((pts[i] + pts[i + 1]) / 2);
+                    // Lớp sau ở trung điểm hai điểm mép kề nhau; hai điểm cách xa (đã bỏ điểm mép sau ở giữa) thì trung điểm rơi vào giữa đảo, bỏ
+                    if (lay == 1) P.AddRange(pts);
+                    else for (int i = 0; i + 1 < pts.Count; i++)
+                        {
+                            var m = (pts[i] + pts[i + 1]) / 2; float gap = new Vector2(pts[i].x - pts[i + 1].x, pts[i].y - pts[i + 1].y).magnitude;
+                            if (gap < 6 && Sdf(m.x + 0.6f, m.y + 0.6f) > -0.5f) P.Add(m);
+                        }
                     P.Sort((x, y) => (x.x + x.y).CompareTo(y.x + y.y));
                     for (int i = 0; i < P.Count; i++)
                     {
@@ -407,14 +413,18 @@ namespace LacKiem.Runtime
         /// <summary>Dựng lại ruộng, chuồng, Lõi, tòa theo cấp khi TlRev đổi</summary>
         public void Sync(Game g)
         {
-            var t = g.TL; if (t == null || root == null || g.TlRev == syncRev) return;
+            var t = g.TL; if (t == null || root == null) return;
+            SetWeather(t.Weather);
+            if (g.TlRev == syncRev) return;
             syncRev = g.TlRev;
             int ci = TL.RealmIdx(t.Lvl);
             if (ci != coreIdx)
             {
                 coreIdx = ci; var dien = ToaOf("dien");
                 if (core != null) UnityEngine.Object.Destroy(core.gameObject);
-                core = Spr("Loi", root, TtgArt.Sprite($"loi_{ci + 1:00}"), W(dien.A, dien.B) - new Vector3(0, 26 / 64f, 0), Iso.Order(36.25, 36.25));
+                // Lõi đặt giữa tranh Điện Lõi (tâm khung tranh), thấp hơn tâm 26 px; vẽ ngay trên Điện Lõi, dưới người đi phía trước
+                var dr = toaR.TryGetValue("dien", out var d0) ? d0 : null; var at = dr != null ? new Vector3(dr.bounds.center.x, dr.bounds.center.y, 0) : W(dien.A, dien.B);
+                core = Spr("Loi", root, TtgArt.Sprite($"loi_{ci + 1:00}"), at - new Vector3(0, 26 / 64f, 0), (dr != null ? dr.sortingOrder : Iso.Order(36.25, 36.25)) + 1);
             }
             foreach (var z in TOA) if (toaR.TryGetValue(z.Room, out var r)) r.gameObject.SetActive(t.Lvl >= z.Lvl);
             if (t.Plots.Count != plotsBuilt) { plotsBuilt = t.Plots.Count; BuildGrid(t); }
@@ -483,12 +493,60 @@ namespace LacKiem.Runtime
 
         /* ---------------- Mỗi khung ---------------- */
 
+        /* ---------------- Thiên tượng ---------------- */
+
+        readonly List<SpriteRenderer> rain = new List<SpriteRenderer>(), fog = new List<SpriteRenderer>();
+        string weather;
+        /// <summary>
+        /// Thiên tượng trên đảo (mục 2): mưa là tranh mua lặp phủ khung nhìn rơi xuống, linh vũ cũng vậy nhưng nhuộm #8fe6ff và rơi chậm,
+        /// sương mù là mây phóng to, mờ, trôi ngang; trời khác không thêm gì
+        /// </summary>
+        public void SetWeather(string id)
+        {
+            if (root == null || id == weather) return;
+            weather = id;
+            foreach (var r in rain) UnityEngine.Object.Destroy(r.gameObject); rain.Clear();
+            foreach (var r in fog) UnityEngine.Object.Destroy(r.gameObject); fog.Clear();
+            if (id == "mua" || id == "linh_vu")
+            {
+                var sp = TtgArt.Sprite("mua"); if (sp == null) return;
+                var col = id == "linh_vu" ? new Color(0.56f, 0.9f, 1f, 0.9f) : new Color(1, 1, 1, 0.75f);
+                for (int i = 0; i < 96; i++) { var r = Spr("mua", root, sp, Vector3.zero, 31500); r.color = col; rain.Add(r); }
+            }
+            else if (id == "suong")
+            {
+                var sp = TtgArt.Sprite("may"); if (sp == null) return;
+                for (int i = 0; i < 4; i++) { var r = Spr("suong", root, sp, Vector3.zero, 31400, 5); r.color = new Color(1, 1, 1, 0.35f); fog.Add(r); }
+            }
+        }
+
+        void WeatherFrame(Camera cam)
+        {
+            if (cam == null) return; var cp = cam.transform.position; float h = cam.orthographicSize * 2, w = h * cam.aspect;
+            if (rain.Count > 0 && rain[0].sprite != null)
+            {
+                float sw = rain[0].sprite.bounds.size.x, sh = rain[0].sprite.bounds.size.y; int cols = Mathf.CeilToInt(w / sw) + 1, rows = Mathf.CeilToInt(h / sh) + 2;
+                float fall = Mathf.Repeat(clock * (weather == "linh_vu" ? 1.5f : 4.5f), sh), x0 = Mathf.Floor((cp.x - w / 2) / sw) * sw, y0 = Mathf.Floor((cp.y + h / 2) / sh) * sh + sh;
+                for (int i = 0; i < rain.Count; i++)
+                {
+                    int c = i % 12, r = i / 12; bool on = c < cols && r < rows; rain[i].enabled = on;
+                    if (on) rain[i].transform.position = new Vector3(x0 + c * sw + sw / 2, y0 - r * sh - fall, 0);
+                }
+            }
+            for (int i = 0; i < fog.Count; i++)
+            {
+                var b = fog[i].bounds.size; float x = Mathf.Repeat(clock * 0.4f + i * w / 2, w + b.x) - (w + b.x) / 2;
+                fog[i].transform.position = new Vector3(cp.x + x, cp.y + (i % 2 == 0 ? h * 0.2f : -h * 0.25f), 0);
+            }
+        }
+
         float clock;
-        /// <summary>Trời theo máy quay, mây trôi, thú đi lại</summary>
+        /// <summary>Trời theo máy quay, mây trôi, thiên tượng, thú đi lại</summary>
         public void Frame(Camera cam, float dt)
         {
             if (root == null) return;
             clock += dt;
+            WeatherFrame(cam);
             if (sky != null && sky.sprite != null && cam != null)
             {
                 var cp = cam.transform.position; sky.transform.position = new Vector3(cp.x, cp.y, 0);

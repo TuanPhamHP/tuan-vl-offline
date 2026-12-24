@@ -2,7 +2,7 @@
 
 Đọc [README.md](README.md) và [hud.md](hud.md) trước. Luật và số liệu ở [../tieu-the-gioi.md](../tieu-the-gioi.md) (nằm ở nhánh code, có thể chưa có trên `main`); tài liệu này chỉ nói phần nhìn, không đổi luật.
 
-**Trạng thái (24/12/2026):** chủ dự án duyệt qua hai vòng. Agent code đã nhúng hết vào game (chủ dự án bảo làm luôn, không dừng hỏi): gói `tranh-ttg` (`Editor/BuildWeb.PackTtg`, `UI/TtgArt`, tải lần đầu khi vào đảo, có màn chờ và nút thử lại), khung bảng chung (`UI/TtgUi`), đảo chạy được (`World/TtgIsland.cs`, hóa thân, thân thật vẫn đánh), HUD trong đảo, mọi bảng của mục 4 (`UI/TheLucView*.cs`), người là model NPC JX2 mượn clip đi, thần thông và Khai ngộ (luật ở `../tieu-the-gioi.md` mục 9b). Tranh tạm cũ (`Resources/Ui/TheLuc`, `gen_art.py`, `gen_son_mon.py`) đã xóa. Chưa đo trên điện thoại thật; ảnh chụp bằng DevShot (`-lk-theluc -lk-panel sm:...`).
+**Trạng thái (24/12/2026):** chủ dự án duyệt qua hai vòng. Agent code đã nhúng hết vào game (chủ dự án bảo làm luôn, không dừng hỏi): gói `tranh-ttg` (`Editor/BuildWeb.PackTtg`, `UI/TtgArt`, tải lần đầu khi vào đảo, có màn chờ và nút thử lại), khung bảng chung (`UI/TtgUi`), đảo chạy được (`World/TtgIsland.cs`, hóa thân, thân thật vẫn đánh), HUD trong đảo, mọi bảng của mục 4 (`UI/TheLucView*.cs`), người là model NPC JX2 mượn clip đi, thiên tượng trên đảo (mưa, linh vũ, sương mù), thần thông và Khai ngộ (luật ở `../tieu-the-gioi.md` mục 9b). Tranh tạm cũ (`Resources/Ui/TheLuc`, `gen_art.py`, `gen_son_mon.py`) đã xóa. Bản web build ngày 24/12/2026: gói `tranh-ttg` 2,80 MiB (ngoài tệp data), tệp data chính 24,20 MiB (trước 24,68 MiB, bớt 0,48 MiB). Chưa đo trên điện thoại thật; ảnh chụp bằng DevShot (`-lk-theluc -lk-panel sm:...`).
 
 ## 1. Quyết định của chủ dự án
 
