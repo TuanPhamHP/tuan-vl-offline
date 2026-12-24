@@ -270,7 +270,10 @@ def states(s, lv, as_bad=False):
         elif m in ('state_strength_add_percent', 'state_energy_add_percent', 'state_dexterity_add_percent', 'state_observe_add_percent') and z > 0: put('AtkP', z / 100, 0.3)
         elif m == 'state_damage_point': pts('Dmg', z)
         elif m in ('state_attack_add_spec', 'state_max_damage', 'state_maximumattack'): put('AtkP', 0.1, 0.6)
-        elif m in ('state_convert_common_attack',): put('AtkP', 0.1, 0.6)
+        # Đổi đòn thường (Long Trảo Thủ, Thất Bảo Chiếu Pháp, Quang Minh Bút Pháp): giá trị là id chiêu × 65536 + cấp; đòn thường thành chiêu
+        # đó trong lúc tăng sức còn (Buff.Basic, lõi lấy cấp theo cấp chiêu gốc)
+        elif m == 'state_convert_common_attack' and z > 0: good['Basic'] = 'jx%d' % (int(z) >> 16)
+        elif m == 'state_ignore_point_defence_per' and z > 0: put('Pen', z / 100, 0.9)
         elif m == 'state_attack_speed_add' and z > 0: put('Haste', z / 100, 0.5)
         elif m == 'state_burst_enhance_rate': put('Haste', max(z, c * 5) / 100 if (z or c) else 0.1, 0.5)
         elif m == 'state_move_speed_percent_add' and (z > 0 or c > 0): put('Speed', max(z, c * 5) / 100, 0.6)

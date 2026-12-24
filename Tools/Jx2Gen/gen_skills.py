@@ -313,7 +313,7 @@ def buff_cs(d, dur, good):
     parts = []
     if dur is not None: parts.append('Dur = %s' % num(dur))
     if good is not None: parts.append('Good = %s' % ('true' if good else 'false'))
-    for k, v in d.items(): parts.append('%s = %s' % (k, 'true' if v is True else num(v)))
+    for k, v in d.items(): parts.append('%s = %s' % (k, 'true' if v is True else cs(v) if isinstance(v, str) else num(v)))
     return 'new Buff { ' + ', '.join(parts) + ' }'
 
 
@@ -432,11 +432,17 @@ OVR = {
 
 # Bảng chỉnh tay theo nhóm phái (rà soát 22/12/2026): mỗi tệp Tools/Jx2Gen/ovr_<nhóm>.py khai báo dict OVR cùng định dạng, nạp đè lên
 # bảng trên. Khóa thêm: 'cs' là trường C# ghi thẳng (dict tên trường → giá trị số, chuỗi hoặc bool; ví dụ {'Arc': 120}); với chiêu bị động,
-# 'passive': ({khóa: giá trị cấp 1}, {khóa: giá trị cấp cao nhất}) thay cho phần đọc tự động
+# 'passive': ({khóa: giá trị cấp 1}, {khóa: giá trị cấp cao nhất}) thay cho phần đọc tự động. Khóa 'lvtab': {trường LvTab: [trị số cấp 1, cấp 2…]}
+# đè lên bảng theo cấp (SkillDef.LvTab, trường như "Coef", "Cd", "Buff.Haste", "Debuff.Chance", "Passive.hpP"). Giá trị '__bo__' bỏ khóa đó
+# khỏi bảng chỉnh tay đã có (bỏ chỉnh tay ở bảng trên mà không phải sửa nó); entry chỉ còn '__bo__' thì bỏ cả entry
 import glob as _glob, importlib.util as _iu  # noqa: E402
 for _fn in sorted(_glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ovr_*.py'))):
     _sp = _iu.spec_from_file_location(os.path.basename(_fn)[:-3], _fn); _m = _iu.module_from_spec(_sp); _sp.loader.exec_module(_m)
-    for _k, _v in _m.OVR.items(): OVR[_k] = dict(OVR.get(_k, {}), **_v)
+    for _k, _v in _m.OVR.items():
+        _o = dict(OVR.get(_k, {}), **_v)
+        _o = {k: v for k, v in _o.items() if not (isinstance(v, str) and v == '__bo__')}
+        if _o: OVR[_k] = _o
+        else: OVR.pop(_k, None)
 
 
 
@@ -487,12 +493,13 @@ def former_of(s):
 
 CC_KEYS = ('ccStun', 'ccRoot', 'ccKnock', 'ccSlow')
 CC_BUFF = ('CcStun', 'CcRoot', 'CcKnock', 'CcSlow')
+MERGE_BUFF = CC_BUFF + ('Basic', 'Pen')
 
 
 def cc_merge(G, auto):
     """Tăng sức chỉnh tay (OVR 'buff') vẫn nhận kháng khống chế theo JX2 (Vô Tướng Thần Công, Thái Ất Tiêu Diêu Công, Sát ý, Túy Điệp)"""
     if G.get('kind') not in ('buff', 'heal') or not auto.get('buff'): return
-    add = {k: v for k, v in auto['buff'].items() if k in CC_BUFF and k not in (G.get('buff') or {})}
+    add = {k: v for k, v in auto['buff'].items() if k in MERGE_BUFF and k not in (G.get('buff') or {})}
     if add: G['buff'] = dict(G.get('buff') or {}, **add)
 
 
@@ -554,6 +561,8 @@ BOOK_SK = {}
 def learn_cs(s, maxlv):
     """Unlock, Lv (cấp nhân vật cho từng cấp chiêu), Req (chiêu cần trước) theo script sư phụ JX2; chiêu mật tịch thì cấp đeo của sách"""
     if s['id'] in BOOK_SK: return ['Unlock = %d' % BOOK_SK[s['id']], 'Book = true']
+    # chiêu không do sư phụ dạy (đòn thường thay thế của Long Trảo Thủ, Thất Bảo Chiếu Pháp): không học được, cấp theo chiêu gốc
+    if s['id'] not in LEARN: return ['Unlock = 0']
     rec = LEARN[s['id']]
     lv = JL.levels(rec, maxlv)
     f = ['Unlock = %d' % lv[0], 'Lv = new double[] { %s }' % ', '.join(str(x) for x in lv)]
@@ -569,7 +578,7 @@ def learn_cs(s, maxlv):
 CAST_K = {'jx12': round(1 / 0.8, 4)}
 
 
-def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
+def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_basic=False):
     f = ['Id = "%s"' % sid, 'Sect = "%s"' % sect, 'Branch = "%s"' % branch]
     if basic:
         # Đòn thường của hệ: theo đòn thường của các phái trong lõi (tầm theo UseRange của đòn thường JX2 theo vũ khí)
@@ -640,6 +649,7 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
         G, g1 = bow(G), bow(g1); why.append('tên không tự xuyên (chỉ xuyên nhờ yếu quyết Cung Pháp quyết), bay xa gấp %g lần [chủ dự án]' % BOW_FLY)
     kind = G['kind']
     f.append('Max = %d' % maxlv)
+    if sub_basic: f.append('BasicSub = true')
     if kind in ATTACK and (hi.get('sk') or jmax >= 20): f.append('Ult = true')
     f += ['Elem = "%s"' % elem, 'Name = %s' % cs(s['name']), 'Kind = "%s"' % kind]
     f += ['Tags = new[] { %s }' % ', '.join('"%s"' % t for t in tags_of(G))] + learn_cs(s, maxlv)
@@ -658,6 +668,8 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
     if G.get('trap'): cd1, cd2 = max(J.TRAP_CD, cd1), max(J.TRAP_CD, cd2)
     # Hồi chiêu chỉnh tay (OVR 'cd', cấp 1 ở 'lo')
     if 'cd' in OVR.get(s['id'], {}): cd2 = OVR[s['id']]['cd']; cd1 = (OVR[s['id']].get('lo') or {}).get('cd', cd2)
+    # Đòn thường thay thế (SkillDef.BasicSub): ra liền như đòn thường, không hồi chiêu
+    if sub_basic: cd1 = cd2 = 0
     if G.get('follow') and G.get('ticks') and not (G.get('cs') or {}).get('Dance'):
         # Vùng quanh thân từ cầm khúc, vũ đạo, chiêu kéo dài: JX2 chỉ giữ một khúc, một điệu mỗi lúc; hồi chiêu ít nhất bằng thời gian vùng
         dur = G['ticks'] * G['every']; cd1, cd2 = max(dur, cd1), max(dur, cd2)
@@ -770,7 +782,7 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
                 if k not in POINT_KEYS and k not in CC_BUFF and isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 and (b1.get(k) or 0) < v * 0.3: b1[k] = round(v * 0.3, 3)
         dur1, dur2 = g1.get('buff_dur') or G.get('buff_dur') or 30, G.get('buff_dur') or 30
         f.append('Buff = ' + buff_cs(b1, dur1, True))
-        delta = {k: v for k, v in b2.items() if num(v) != num(b1.get(k, 0))}
+        delta = {k: v for k, v in b2.items() if not isinstance(v, str) and num(v) != num(b1.get(k, 0))}
         if delta or num(dur2) != num(dur1): H.append('Buff = ' + buff_cs(delta, dur2 if num(dur2) != num(dur1) else None, None))
         if G.get('toggle'): f += ['Toggle = true', 'Drain = %s' % num(max(1, mpc(hi['mp'] or 1)))]
         # Phần theo thuộc tính của người tung (Kim Chung Tráo 25% tới 70% Gân cốt vào ngoại phòng): lõi cộng lúc tung chiêu
@@ -924,6 +936,10 @@ def with_lv(line, args, s):
     tab = lv_tab(args, maxlv, line)
     if 'passive_lv' in OVR.get(s['id'], {}):
         tab = {k: v for k, v in tab.items() if not k.startswith('Passive.')}
+    # bảng theo cấp viết tay (OVR 'lvtab') đè lên bảng tự dựng
+    for k, v in (OVR.get(s['id'], {}).get('lvtab') or {}).items():
+        assert isinstance(v, (list, tuple)) and len(v) == maxlv, 'lvtab %s của chiêu %d phải đủ %d cấp' % (k, s['id'], maxlv)
+        tab[k] = list(v)
     if not tab: return line
     LVSTAT[0] += 1; LVSTAT[1] += len(tab)
     assert line.endswith(' },'), line[-20:]
@@ -931,6 +947,7 @@ def with_lv(line, args, s):
 
 
 LVSTAT = [0, 0]
+SUB_DONE = set()   # id chiêu đòn thường thay thế đã dựng
 
 
 # ---- Mô tả JX2 theo cấp (SkillDescJx2.cs; chủ dự án 24/12/2026: bảng Võ công ghi đúng mô tả, số từng tầng và phần theo tiềm năng) ----
@@ -1164,6 +1181,14 @@ def main(write=True):
             if a: aniH[sid] = a
             ic = (s.get('client') or {}).get('Icon')
             if ic: icon[sid] = ic
+        # Chiêu đòn thường thay thế mà tăng sức của hệ phái trỏ tới (Buff.Basic): dựng ẩn (nhánh <bid>_dt không có trong BRANCHES)
+        for bx in sorted({int(x) for ln in skills for x in re.findall(r'Basic = "jx(\d+)"', ln)} - set(SUB_DONE)):
+            s = ALL.get(bx)
+            if s is None or ('jx%d' % bx) in DESC: continue
+            SUB_DONE.add(bx)
+            args = (s, 'jx%d' % bx, sect, bid + '_dt', elem, color, dmg, None, False, True)
+            line, _ = skill_cs(*args)
+            skills.append(with_lv(line, args, s)); kinds['đòn thường thay thế'] = kinds.get('đòn thường thay thế', 0) + 1
         stat.append((r, d['route_name'], sect, bid, n, kinds))
     o = []
     o.append('// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/gen_skills.py')

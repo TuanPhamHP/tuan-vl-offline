@@ -189,6 +189,11 @@ namespace LacKiem.Core
         /// state_no_affect_per_att_speed): xác suất bỏ choáng, định thân, đánh lui; CcSlow là phần giảm của làm chậm (Game.CcResist)
         /// </summary>
         public double? CcStun, CcRoot, CcKnock, CcSlow;
+        /// <summary>
+        /// Đổi đòn thường (JX2 state_convert_common_attack: Long Trảo Thủ, Thất Bảo Chiếu Pháp, Quang Minh Bút Pháp): trong lúc tăng sức còn,
+        /// đòn thường của người chơi thành chiêu id này ở cấp của chiêu gốc (Id của tăng sức); Game.SkillAt đổi
+        /// </summary>
+        public string Basic;
         public Buff Clone() => (Buff)MemberwiseClone();
         /// <summary>Đặt một trường số theo tên (bảng SkillDef.LvTab "Buff.&lt;tên&gt;"); false là tên chưa hỗ trợ</summary>
         public bool SetNum(string f, double v)
@@ -391,6 +396,8 @@ namespace LacKiem.Core
         public bool Pull;
         /// <summary>Chiêu vận tụ khí (Thất Bảo Thần Chiếu Tâm Pháp): mỗi lần thi triển xong một nhịp thì +1 ô, tự lặp tới khi đầy hoặc bị ngắt</summary>
         public bool Gather;
+        /// <summary>Chiêu đòn thường thay thế (Buff.Basic trỏ tới): không học được, không nằm trong bộ chiêu, không hồi chiêu, không chia ATK_SPEED lúc nạp</summary>
+        public bool BasicSub;
         /// <summary>Tăng sức bật tắt (La Hán Trận): tung lần nữa lúc đang bật thì tắt; Drain là nội lực trừ mỗi giây khi đang bật</summary>
         public bool Toggle;
         /// <summary>

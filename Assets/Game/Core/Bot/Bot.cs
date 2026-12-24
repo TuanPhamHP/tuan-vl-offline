@@ -141,12 +141,22 @@ namespace LacKiem.Bot
             foreach (var m in g.Mobs)
             {
                 if (m.Hp <= 0 || m.Returning == true || g.IsProp(m) || Dist(m.X, m.Y, p.X, p.Y) >= sd.Radius + m.R) continue;
-                if (m.Def.Boss == true && !Allowed(m, go ??= Simple ? Stay() : GoalOf())) { songIdle = 0; g.StopSong(); return false; }
+                if (m.Def.Boss == true && !Allowed(m, go ??= Simple ? Stay() : GoalOf())) { songIdle = 0; return !CutSong(sd); }
                 near = true;
             }
             if (near) songIdle = 0; else songIdle += dt;
             if (songIdle < BotConfig.SONG_IDLE) { Set("Tấu " + sd.Name); return true; }
-            songIdle = 0; g.StopSong(); return false;
+            songIdle = 0; return !CutSong(sd);
+        }
+        /// <summary>
+        /// Dừng khúc sớm theo luật JX2: chỉ Đoạn Thủy Tâm Pháp dừng được (lệnh Use của Game). true là đã tung Đoạn Thủy; chưa học hay chưa
+        /// tung được thì ngồi tấu tới hết khúc
+        /// </summary>
+        bool CutSong(SkillDef sd)
+        {
+            var g = G;
+            if (g.SkillLv(Skills.SONG_CUT) > 0 && g.CanCast(Skills.SONG_CUT) == "ok") { g.Use(Skills.SONG_CUT); return true; }
+            Set("Tấu " + sd.Name + " (chờ hết khúc)"); return false;
         }
 
         /// <summary>

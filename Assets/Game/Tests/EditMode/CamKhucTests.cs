@@ -68,37 +68,35 @@ namespace LacKiem.Tests
         }
 
         [Test]
-        public void DiBuocDanhVaChieuKhacDungKhucNgay()
+        public void DaTauThiGiuChanToiHetKhuc()
         {
-            // Bước đi (MoveTo) giữa khúc: khúc dừng ngay, nhịp sau đã đi
+            // Luật JX2 (chủ dự án duyệt 24/12/2026): đã tấu thì bị giữ tới hết khúc; bước đi giữa khúc không dừng khúc, khúc xong mới đi
             var g = Test("ngami", "jx9"); var p = g.Player; var t = Lone(g, 1.5);
             g.Use("jx93"); Run(g, 2);
             Assert.AreEqual("song", p.State); Assert.AreEqual(1, SitZones(g));
             double x0 = p.X, y0 = p.Y;
             Assert.IsTrue(g.MoveTo(p.X - (t.X - p.X), p.Y - (t.Y - p.Y)));
-            Assert.IsNull(g.Playing, "bước đi thì khúc dừng ngay"); Assert.AreEqual(0, SitZones(g));
             g.Tick(DT); g.Events.Clear();
-            Assert.AreEqual("move", p.State); Assert.Greater(Math.Abs(p.X - x0) + Math.Abs(p.Y - y0), 0);
-            // Đi phím (Nudge) cả lúc đang ngồi xuống
+            Assert.AreEqual("jx93", g.Playing, "bước đi giữa khúc: vẫn tấu"); Assert.AreEqual(x0, p.X, 1e-9); Assert.AreEqual(y0, p.Y, 1e-9);
+            for (int i = 0; i < 4000 && g.Playing != null; i++) { g.Tick(DT); g.Events.Clear(); }
+            Assert.IsNull(g.Playing, "khúc tự hết"); g.Tick(DT); g.Events.Clear();
+            Assert.Greater(Math.Abs(p.X - x0) + Math.Abs(p.Y - y0), 0, "khúc xong thì đi tiếp lệnh đi");
+            // Đi phím lúc đang ngồi xuống: vẫn tấu
             g = Test("ngami", "jx9"); p = g.Player; t = Lone(g, 1.5);
             g.Use("jx93"); g.Tick(DT); g.Events.Clear(); Assert.IsTrue(g.SongSitting);
-            g.Nudge(1, 0); Assert.IsNull(g.Playing, "đi phím lúc ngồi xuống thì thôi tấu");
+            g.Nudge(1, 0); g.Tick(DT); g.Events.Clear(); Assert.AreEqual("jx93", g.Playing, "đi phím lúc ngồi xuống vẫn tấu");
             // Đoạn Thủy Tâm Pháp: dừng ngay, không đợi hết khúc
             g = Test("ngami", "jx9"); p = g.Player; t = Lone(g, 1.5);
             g.Use("jx93"); Run(g, 3); Assert.AreEqual("jx93", g.Playing);
             g.Use("jx94");
             Assert.IsNull(g.Playing, "Đoạn Thủy ngắt khúc ngay"); Assert.AreEqual("cast", p.State, "Đoạn Thủy ra đòn ngay, không xếp hàng"); Assert.IsNull(g.Queued);
             Run(g, 1); Assert.AreEqual(0, SitZones(g));
-            // Tung khúc khác: khúc cũ dừng, ngồi xuống tấu khúc mới, chỉ một vùng
+            // Tung khúc khác hay ra lệnh đánh giữa khúc: khúc cũ vẫn tấu, khúc mới xếp hàng chờ
             g = Test("ngami", "jx9"); p = g.Player; t = Lone(g, 1.5);
             g.Use("jx93"); Run(g, 3);
-            g.Use("jx91");
-            Assert.AreEqual("jx91", g.Playing); Assert.IsTrue(g.SongSitting); Assert.AreEqual(0, SitZones(g));
-            Run(g, 1.5); Assert.AreEqual("jx91", g.Playing); Assert.AreEqual(1, SitZones(g));
-            // Ra lệnh đánh: khúc dừng, lệnh đánh làm ngay
-            g.Attack(t.Id);
-            Assert.IsNull(g.Playing, "ra lệnh đánh thì khúc dừng"); Assert.AreEqual(0, SitZones(g));
-            g.Tick(DT); g.Events.Clear(); Assert.AreEqual("cast", p.State, "đánh thường ngay nhịp sau");
+            g.Use("jx91"); g.Attack(t.Id); Run(g, 1);
+            Assert.AreEqual("jx93", g.Playing, "khúc mới, lệnh đánh không ngắt khúc đang tấu"); Assert.AreEqual("jx91", g.Queued);
+            Assert.AreEqual("busy", g.Cast("jx91"), "đang tấu thì chiêu khác bận");
         }
 
         [Test]

@@ -89,6 +89,12 @@ namespace LacKiem.Data
         /// khoảng 0,8 giây, ước lượng; chủ dự án 23/12/2026)
         /// </summary>
         public const double SIT_IN = 0.8;
+        /// <summary>
+        /// Luật tấu khúc của JX2 (chủ dự án duyệt 24/12/2026, 17173: 随意你必须要用断水才能中断的): đã tấu thì người bị giữ tới hết khúc, chỉ
+        /// Đoạn Thủy Tâm Pháp (SONG_CUT) dừng được; trúng đòn có SONG_BREAK xác suất gãy khúc
+        /// </summary>
+        public const string SONG_CUT = "jx94";
+        public const double SONG_BREAK = 0.1;
 
         /// <summary>
         /// Khinh công (võ công căn bản JX2, skill 20 "Khinh công", thi triển Thế Vân Tung; chủ dự án 23/12/2026): mọi nhân vật đều có, không
@@ -187,10 +193,19 @@ namespace LacKiem.Data
             // for (const s of SKILLS) if (s.kind !== 'passive' && !s.cd) { s.cast = +(s.cast / ATK_SPEED).toFixed(3); s.coef = +(s.coef / ATK_SPEED).toFixed(3); }
             // +chuỗi của toFixed là số thập phân thường, ParseFloat đọc ra cùng giá trị như toán tử +
             foreach (var s in SKILLS)
-                if (s.Kind != "passive" && !s.Gather && (s.Cd == 0 || double.IsNaN(s.Cd)))
+                if (s.Kind != "passive" && !s.Gather && !s.BasicSub && (s.Cd == 0 || double.IsNaN(s.Cd)))
                 {
                     s.Cast = Js.ParseFloat(Js.Fixed(s.Cast / ATK_SPEED, 3));
                     s.Coef = Js.ParseFloat(Js.Fixed(s.Coef / ATK_SPEED, 3));
+                    // Bảng theo cấp (LvTab) cũng chia như trường thường, để số từng cấp khớp số nội suy
+                    if (s.LvTab != null)
+                        foreach (var key in new[] { "Cast", "Coef" })
+                            if (s.LvTab.TryGet(key, out var arr) && arr != null)
+                            {
+                                var na = new double[arr.Length];
+                                for (int i = 0; i < arr.Length; i++) na[i] = Js.ParseFloat(Js.Fixed(arr[i] / ATK_SPEED, 3));
+                                s.LvTab[key] = na;
+                            }
                     foreach (var h in new[] { s.Hi, s.Top })
                     {
                         if (h == null) continue;

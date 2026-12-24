@@ -80,6 +80,23 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void DoiDonThuongTheoTangSuc()
+        {
+            // Long Trảo Thủ (JX2 state_convert_common_attack = 192 × 65536 + cấp): đang có tăng sức thì đòn thường thành chiêu 192 ở cấp của
+            // Long Trảo Thủ, trảo nội công 75% → 135% lực đánh; hết tăng sức thì về đòn thường
+            var c = Chars.SimChar("Long Trảo", BotConfig.DefaultBot()); c.Sect = "thieulam"; c.Branch = "votong"; c.Lvl = 60;
+            c.Skills = new JsMap<double> { ["jxb4"] = 1, ["jx43"] = 7 };
+            var g = new Game(c, 5); g.Refresh();
+            Assert.AreEqual("jx192", Skills.SKILL["jx43"].Buff.Basic);
+            Assert.AreEqual(g.BasicId, g.SkillAt(g.BasicId).Id, "chưa bật: đòn thường gốc");
+            g.Player.Buffs.Add(new Buff { Id = "jx43", Name = "Long Trảo Thủ", Basic = "jx192", T = 15, Dur = 15, Good = true });
+            var sd = g.SkillAt(g.BasicId);
+            Assert.AreEqual("jx192", sd.Id); Assert.AreEqual("noi", sd.Dmg);
+            Assert.AreEqual(Skills.At(Skills.SKILL["jx192"], 7).Coef, sd.Coef, 1e-9, "cấp theo Long Trảo Thủ");
+            Assert.IsTrue(Skills.SKILL["jx192"].BasicSub && !Skills.Of("thieulam", "votong").Contains(Skills.SKILL["jx192"]), "ẩn khỏi bộ chiêu");
+        }
+
+        [Test]
         public void MoTaDuChoTrongVaDongSatThuong()
         {
             var ph = new Regex(@"\{(\d+)\}");

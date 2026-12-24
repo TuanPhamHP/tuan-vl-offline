@@ -53,8 +53,8 @@ OVR = {
     # Tụ khí, chuỗi liên chiêu Võ Tông theo JX2 (chủ dự án 23/12/2026; trước đó bộ sinh bỏ cost_gas_point, FormerSkillID,
     # skill_cast_effect_time, skill_gaslimit nên cả nhánh không có tụ khí). Luật ở Sim/Game.Qi.cs
     34: {'cd': 0, 'cs': {'Gather': True},
-         'why': 'Thất Bảo Chiếu Pháp là chiêu tụ khí: mỗi lần thi triển +1 ô (trần bằng cấp chiêu), không hồi chiêu, nội lực theo ô 28/35/40 '
-                '(Skills.QiMp); tăng sức bám theo khi còn ô; AtkP 0,1 giữ tạm thay cho "đòn thường thành Thất Bảo Quyền Pháp hệ nội công"'},
+         'why': 'Thất Bảo Chiếu Pháp là chiêu tụ khí: mỗi lần thi triển +1 ô (trần bằng cấp chiêu), không hồi chiêu, nội lực theo ô 30/60/80 '
+                '(Skills.QiMp); tăng sức bám theo khi còn ô, đòn thường thành Thất Bảo Quyền Pháp nội công (Buff.Basic, chiêu 175)'},
     35: {'cs': {'Qi': 1, 'Link': 3, 'Chain': 1}, 'why': 'tiêu 1 ô, mở 3 giây cho Vi Đà Quyền, Văn Thù Xuất Vân Thối'},
     36: {'cs': {'Qi': 1, 'Link': 3, 'Chain': 1}, 'why': 'tiêu 1 ô, mở 3 giây cho Vi Đà Quyền, Văn Thù Xuất Vân Thối'},
     37: {'cs': {'Qi': 2}, 'buff': {'Dodge': 0.05, 'QiBack': 0.3}, 'lo': {'buff': {'Dodge': 0.05, 'QiBack': 0.15}},
@@ -64,9 +64,8 @@ OVR = {
     41: {'cs': {'Qi': 2, 'Link': 2, 'Chain': 3}, 'after': [38], 'why': 'tiêu 2 ô, chỉ nối sau Vi Đà Quyền'},
     42: {'single': None, 'radius': 1.2, 'cs': {'Qi': 3, 'Link': 2, 'Chain': 3}, 'after': [38, 39],
          'why': '"đối với nhóm lớn kẻ địch, nhún người bay lên đá liên tục" (DamageRange 9): đá quạt trước mặt, không phải một mục tiêu'},
-    43: {'buff': {'Haste': 0.5, 'AtkP': 0.35}, 'lo': {'buff': {'Haste': 0.5, 'AtkP': 0.1}},
-         'why': '15 giây đòn thường thành Long Trảo Thủ: tốc đánh +450% → 600%, mỗi trảo 75% → 135%, bỏ qua 45% → 75% nội phòng: '
-                'quy về tốc đánh +50% và lực đánh +10% → 35% (ước lượng), thay cho +10% công'},
+    # 43 Long Trảo Thủ: 15 giây đòn thường thành Long Trảo Thủ (chiêu 192: mỗi trảo 75% → 135% nội công, Buff.Basic), bỏ qua 45% → 75%
+    # nội phòng (Buff.Pen); bỏ bản quy đổi cũ tốc đánh +50%, lực đánh +10% → 35% (chủ dự án duyệt 24/12/2026, JX2 không có dòng này)
 
     # ---------------- Route 11: Cái Bang Tĩnh Y (quyền) ----------------
     103: {'passive': ({'hpRegenP': 0.001, 'dodgeP': 0.08, 'defP': 0.001}, {'hpRegenP': 0.006, 'dodgeP': 0.08, 'defP': 0.005}),

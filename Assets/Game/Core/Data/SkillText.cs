@@ -83,6 +83,7 @@ namespace LacKiem.Data
             if (T(b.HurtExtend)) r.Add($"bị đánh trúng: {Pct(b.HurtExtend.Value)} kéo dài hiệu quả");
             if (T(b.Slow)) r.Add($"bản thân đi chậm {Pct(b.Slow.Value)}");
             if (T(b.Dps)) r.Add($"gây {Pct(b.Dps.Value)} lực đánh mỗi giây");
+            if (!string.IsNullOrEmpty(b.Basic)) r.Add($"đòn thường thành {Skills.SKILL[b.Basic]?.Name ?? b.Basic}");
             if (T(b.CcStun)) r.Add($"kháng choáng {Pct(b.CcStun.Value)}");
             if (T(b.CcRoot)) r.Add($"kháng định thân {Pct(b.CcRoot.Value)}");
             if (T(b.CcKnock)) r.Add($"kháng đánh lui {Pct(b.CcKnock.Value)}");
@@ -127,7 +128,8 @@ namespace LacKiem.Data
         {
             var parts = new List<string>(); if (u == null) return parts;
             // Hệ số của chính đòn ở tầng này so với đòn gốc; tầng yếu hơn ghi rõ "so với đòn gốc" để khỏi đọc thành giảm công của địch
-            if (Math.Abs(u.K - 1) > 1e-9) parts.Add(u.K >= 1 ? $"lực tấn công tăng {Pct(u.K - 1)}" : $"lực tấn công giảm {Pct(u.K - 1)} so với đòn gốc");
+            // Tầng chỉ thay thức cuối của chiêu (JX2): K là hệ số của thức đó so với thức gốc
+            if (Math.Abs(u.K - 1) > 1e-9) parts.Add(u.K >= 1 ? $"thức cuối lực tấn công tăng {Pct(u.K - 1)}" : $"thức cuối lực tấn công giảm {Pct(u.K - 1)} so với thức gốc");
             parts.AddRange(DebuffLines(u.Debuff));
             if (parts.Count == 0) parts.Add("đòn mạnh hơn");
             return parts;

@@ -1,8 +1,9 @@
 // Cầm khúc ngồi tấu của Nga My Tục Gia (SkillDef.Sit, chủ dự án 23/12/2026: "thi triển chiêu sẽ ngồi gẩy đàn, gây damage, hiệu ứng, liên tục
 // trong thời gian tung chiêu dài"). Tung khúc thì ngồi xuống Skills.SIT_IN giây (State "cast"), rồi ngồi tấu đủ Ticks × Every giây (State
 // "song", không chia theo tốc đánh): mỗi nhịp đánh mọi kẻ địch trong bán kính, hiệu ứng xấu có xác suất gieo theo từng nhịp (pend đã bỏ
-// nên Hit gieo procRng mỗi lần trúng). Trong lúc tấu người đứng yên; bước đi, ra lệnh đánh, tung chiêu khác (kể cả Đoạn Thủy), tọa thiền,
-// choáng, định thân, hết nội lực thì khúc dừng và đứng dậy (JX2 state_move_del_magic; docs/thiet-ke/mon-phai/nga-mi.md mục 3).
+// nên Hit gieo procRng mỗi lần trúng). Luật JX2 (chủ dự án duyệt 24/12/2026): đã tấu thì người bị giữ tới hết khúc; lệnh đi, đánh, chiêu khác,
+// khinh công, tọa thiền chờ tới khi khúc xong mới làm; chỉ Đoạn Thủy Tâm Pháp (Skills.SONG_CUT) dừng khúc ngay; choáng, hết nội lực thì
+// khúc dừng; trúng đòn có Skills.SONG_BREAK xác suất gãy khúc (songRng). Trước đó bước đi là dừng khúc, Đoạn Thủy gần như thừa.
 // Vùng của khúc (Zone bám người, tạo trong Resolve như vũ đạo) chỉ giữ số liệu và cho hình đọc; nhịp do SongTick đánh, TickZones bỏ qua.
 using LacKiem.Core;
 using LacKiem.Data;
@@ -52,9 +53,8 @@ namespace LacKiem.Sim
         /// </summary>
         bool SongTick(Actor p)
         {
-            // Lệnh khác đang chờ (đi, đánh, chiêu xếp hàng, đặt bẫy, gặp NPC, tọa thiền, thần hành) hay bị khống chế: dừng khúc, đứng dậy
-            if (p.Path.Count > 0 || Order != null || Queued != null || trapGo != null || NpcGoal != null || Meditating || Channel != null || Gathering || HasStun(p) || HasRoot(p))
-            { StopSong(); return false; }
+            // Bị choáng hay đang chờ tung Đoạn Thủy: dừng khúc, đứng dậy. Lệnh khác (đi, đánh, chiêu khác, gặp NPC…) chờ tới khi khúc xong
+            if (HasStun(p) || Queued == Skills.SONG_CUT) { StopSong(); return false; }
             if (p.State == "cast")
             {
                 // Ngồi xuống: đủ SIT_IN giây thì phát khúc (vùng bám người, ngưng điệu khác, hiệu ứng lúc phát) và bắt đầu tấu

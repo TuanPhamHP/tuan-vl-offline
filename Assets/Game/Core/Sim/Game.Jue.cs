@@ -215,6 +215,10 @@ namespace LacKiem.Sim
         /// <summary>Số liệu chiêu của người chơi ở cấp đang học, đã chỉnh theo yếu quyết (bản sao; không có yếu quyết thì như Skills.At)</summary>
         public SkillDef SkillAt(string id)
         {
+            // Đổi đòn thường (Buff.Basic): đòn thường thành chiêu thay thế ở cấp của chiêu gốc đang bật
+            if (id != null && id == BasicId && Player != null)
+                foreach (var b in Player.Buffs)
+                    if (!string.IsNullOrEmpty(b.Basic) && Skills.SKILL[b.Basic] is SkillDef bs) return Skills.At(bs, Math.Max(1, SkillLv(b.Id)));
             var sd = Skills.At(Skills.SKILL[id], SkillLv(id));
             return jueMods.TryGetValue(id, out var m) ? JueApply(sd, m) : sd;
         }

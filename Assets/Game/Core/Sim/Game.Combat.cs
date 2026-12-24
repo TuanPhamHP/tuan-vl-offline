@@ -40,6 +40,8 @@ namespace LacKiem.Sim
         public string Cast(string id, Actor t = null)
         {
             var p = Player; if (p.State == "cast" || p.State == "leap" || p.State == "dead" || Channel != null) return "busy";
+            // Đang tấu cầm khúc: chỉ Đoạn Thủy tung được (luật JX2, Game.Song.cs)
+            if (Playing != null && id != Skills.SONG_CUT) return "busy";
             var r = CanCast(id); if (r != "ok") return r; var sd = SkillAt(id);
             bool needT = !Skills.SelfCast(sd);
             if (needT && t == null) return "far";
@@ -345,8 +347,10 @@ namespace LacKiem.Sim
             var p = Player; double lv = SkillLv(q.Sd.Id); bool nw = Skills.IsNew(q.Sd); var sd = SkillAt(q.Sd.Id);
             // Hệ số nhịp: X% của chiêu chia 100 nhân K của nhịp; phần theo thuộc tính, cộng thẳng tính ở Hit (HitFlat)
             double co = (nw ? sd.Coef : Skills.SkillCoef(sd, lv)) * q.K * (1 + ChainDmg(sd)); var t = MobAlive(q.Target);
-            // Tầng chiêu đã lên ở lần tung này: đòn mạnh thêm, hiệu ứng xấu của tầng cộng vào hiệu ứng của chiêu
-            if (q.Up != null) { sd = sd.CloneDef(); sd.Debuff = UpDebuff(sd.Debuff, q.Up.Debuff); co *= q.Up.K; }
+            // Tầng chiêu đã lên ở lần tung này: JX2 chỉ thay thức cuối bằng thức mạnh hơn (chủ dự án duyệt 24/12/2026), nên K và hiệu ứng xấu
+            // của tầng chỉ áp vào nhịp cuối; chiêu một nhịp và vùng theo nhịp (cầm khúc, vũ đạo thay cả khúc) thì áp như cũ
+            bool upNow = q.Up != null && (sd.Beats == null || sd.Beats.Length <= 1 || q.Beat >= sd.Beats.Length);
+            if (upNow) { sd = sd.CloneDef(); sd.Debuff = UpDebuff(sd.Debuff, q.Up.Debuff); co *= q.Up.K; }
             double lk(double k) => nw ? 1 : 1 + k * (lv - 1);
             double tx = t?.X ?? q.X, ty = t?.Y ?? q.Y;
             // Nhịp do Linh Điêu đánh: Điêu lao tới mục tiêu; Điêu chết thì nhịp này bỏ (chỉ còn đòn tiếng tiêu)
@@ -630,6 +634,8 @@ namespace LacKiem.Sim
             // Triệt tiêu sát thương ngoại công (Vô Tướng Thần Công, Buff.PShield): trừ thẳng vào lượng còn lại
             if (t != "noi" && dst.Buffs.Count > 0) d = AbsorbP(dst, d);
             ApplyDamage(dst, d, crit, src.Id, false);
+            // Đang tấu cầm khúc mà trúng đòn: Skills.SONG_BREAK xác suất gãy khúc (luật JX2; RNG riêng songRng)
+            if (dst == Player && d > 0 && Playing != null && songRng.Chance(Skills.SONG_BREAK)) { Log("Trúng đòn, khúc đàn bị ngắt.", "info"); StopSong(); }
             // Phản đòn: trả lại phần sát thương vừa nhận cho người đánh (không phản lại phản đòn: ApplyDamage không gọi Hit)
             double thorns = dst.St.Thorns + Mod(dst, ModK.Thorns);
             if (thorns > 0 && d > 0 && src != dst && src.Hp > 0) ApplyDamage(src, d * Math.Min(0.8, thorns), false, dst.Id, false);

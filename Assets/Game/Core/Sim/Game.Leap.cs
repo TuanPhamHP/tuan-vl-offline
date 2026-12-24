@@ -53,6 +53,8 @@ namespace LacKiem.Sim
 
         string LeapNow(double x, double y)
         {
+            // Đang tấu cầm khúc: người bị giữ tới hết khúc (luật JX2), không khinh công được
+            if (Playing != null) return "busy";
             var p = Player; leapQ = null;
             double dx = x - p.X, dy = y - p.Y, d = JsMath.Hypot(dx, dy);
             if (!(d > 0.05)) { dx = JsMath.Cos(p.Dir); dy = JsMath.Sin(p.Dir); d = Skills.QG_RANGE; }
@@ -60,7 +62,7 @@ namespace LacKiem.Sim
             double go = 0; int n = (int)Math.Ceiling(d / LEAP_STEP - 1e-9); bool wall = false;
             for (int i = 1; i <= n; i++) { double s = Math.Min(d, i * LEAP_STEP); if (Blocked(p.X + dx * s, p.Y + dy * s)) { wall = true; break; } go = s; }
             if (go < LEAP_STEP) return "far";
-            StopSong(); StopMeditate(null); Order = null; Queued = null; NpcGoal = null; trapGo = null; Gathering = false; sideTo = null;
+            StopMeditate(null); Order = null; Queued = null; NpcGoal = null; trapGo = null; Gathering = false; sideTo = null;
             if (C.Riding) Dismount();
             p.Path = new List<Pt>(); p.Dir = JsMath.Atan2(dy, dx);
             double move = Skills.QG_RISE + go / Skills.QG_SPEED;
