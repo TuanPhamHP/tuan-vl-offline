@@ -145,6 +145,8 @@ namespace LacKiem.Runtime.UI
                 if (row) { b.style.flexGrow = 1; b.style.flexBasis = 0; if (i > 0) b.style.marginLeft = U(6); } else if (i > 0) b.style.marginTop = U(7);
                 if (!locked)
                 {
+                    // GearUi.El và chữ bên trong không nhận chuột: tab phải bật pickingMode thì Clickable mới nhận được cú bấm
+                    b.pickingMode = PickingMode.Position;
                     if (on)
                     {
                         b.style.backgroundColor = Theme.Col(GOLD, 0.14f); GearUi.Bd(b, Theme.Col(GOLD2));
