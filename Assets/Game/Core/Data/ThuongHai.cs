@@ -135,31 +135,66 @@ namespace LacKiem.Data
         /// <summary>
         /// Loại hiệu ứng của châu mà Jx2Attrs.MAGIC chưa có nhưng game đã có chỉ số tương ứng, xét trước MAGIC và chỉ áp cho châu (như
         /// KimXa.ALIAS): hộ giáp (Ngự Kình) cộng cả hộ giáp ngoại, nội công (lô 14 chiêu JX2), tốc chạy, tỷ lệ xuất chiêu (xác suất lên tầng như
-        /// Khởi Vũ). Mỗi khóa: tên khóa, hệ số, có phải phần trăm
+        /// Khởi Vũ), bỏ qua giảm thọ thương (Stats.IgnHalf), điểm công ngũ hành. Mỗi khóa: tên khóa, hệ số, có phải phần trăm
         /// </summary>
         static readonly Dictionary<string, (string K, double M, bool Pct)[]> ALIAS = new Dictionary<string, (string, double, bool)[]>
         {
             ["state_armor_add"] = new[] { ("parmor", 1.0, false), ("marmor", 1.0, false) },
             ["state_move_speed_percent_add"] = new[] { ("speed", 1.0, true) },
             ["state_cast_technique_rate"] = new[] { ("tierP", 1.0, true) },
+            ["state_ignore_enemy_half_damage"] = new[] { ("ignHalf", 1.0, true) },
+            // điểm công ngũ hành như Văn Sức (VanSuc.ELE_KEY; Chars.CalcStats cộng vào Stats.EleAtk)
+            ["state_element_metal_attack_point_add"] = new[] { ("ea_kim", 1.0, false) }, ["state_element_wood_attack_point_add"] = new[] { ("ea_moc", 1.0, false) },
+            ["state_element_water_attack_point_add"] = new[] { ("ea_thuy", 1.0, false) }, ["state_element_fire_attack_point_add"] = new[] { ("ea_hoa", 1.0, false) },
+            ["state_element_earth_attack_point_add"] = new[] { ("ea_tho", 1.0, false) }, ["state_element_all_attack_point_add"] = new[] { ("ea_all", 1.0, false) },
         };
+        /// <summary>
+        /// Dòng sự kiện hạ địch theo mã dòng (25, 26: loại "state_npc_event_2_magic|…|state_none", engine gọi hiệu ứng 920…1280 khi hạ đối
+        /// phương, trị là phần cuối, chữ /v3): hồi sinh lực, nội lực như dòng đồ state_add_life_immd, state_add_neili_immd
+        /// </summary>
+        static readonly Dictionary<int, (string K, double M, bool Pct)[]> BY_ID = new Dictionary<int, (string, double, bool)[]>
+        {
+            [25] = new[] { ("killHp", 1.0, false) }, [26] = new[] { ("killMp", 1.0, false) },
+        };
+        /// <summary>Tiền tố khóa của dòng kích hoạt khi đánh trúng: không cộng vào chỉ số, Procs dựng thành tăng sức xấu gắn lên đối phương</summary>
+        public const string PROC_K = "lpp_";
+        /// <summary>
+        /// Dòng kích hoạt khi đánh trúng (kiểu sự kiện 5) theo loại hiệu ứng: điểm ngoại phòng, nội phòng (Buff.Pdef, Mdef âm), tỷ lệ ngoại
+        /// phòng, nội phòng (Buff.PdefR, MdefR âm, phần trăm), xuyên hộ giáp (Buff.ArmorDec, chỉ có tác dụng ở đòn giữa người với người), độc
+        /// sát (điểm mỗi giây)
+        /// </summary>
+        static readonly Dictionary<string, (string K, double M, bool Pct)[]> PROC = new Dictionary<string, (string, double, bool)[]>
+        {
+            ["state_physical_def_point_dec"] = new[] { (PROC_K + "pdef", 1.0, false) }, ["state_neili_defence_point_dec"] = new[] { (PROC_K + "mdef", 1.0, false) },
+            ["state_physical_parmor_per_dec"] = new[] { (PROC_K + "pdefR", 1.0, true) }, ["state_magic_parmor_per_dec"] = new[] { (PROC_K + "mdefR", 1.0, true) },
+            ["state_armor_dec"] = new[] { (PROC_K + "armor", 1.0, false) }, ["state_poison_damage"] = new[] { (PROC_K + "poison", 1.0, false) },
+        };
+        static readonly (string K, double M, bool Pct)[] NONE = new (string, double, bool)[0];
         /// <summary>Loại hiệu ứng sang các khóa chỉ số game (ALIAS rồi Jx2Attrs.MagicKey, cùng đường với dòng đồ JX2); rỗng nếu game chưa có</summary>
         static (string K, double M, bool Pct)[] KeysOf(string magic)
         {
             if (magic != null && ALIAS.TryGetValue(magic, out var al)) return al;
-            if (!Jx2Attrs.MagicKey(magic, out var key, out var m) || !Jx2Attrs.CURVE.TryGetValue(key, out var d)) return new (string, double, bool)[0];
+            if (!Jx2Attrs.MagicKey(magic, out var key, out var m) || !Jx2Attrs.CURVE.TryGetValue(key, out var d)) return NONE;
             return new[] { (key, m, d.Pct) };
         }
-        /// <summary>Dòng có tác dụng trong game: kiểu thường (không phải kích hoạt khi đánh trúng) và loại hiệu ứng game đã có</summary>
-        public static bool Live(LpAttr a) => a != null && a.Evt == 0 && KeysOf(a.Magic).Length > 0;
+        /// <summary>Khóa của dòng a: kích hoạt khi đánh trúng theo PROC, dòng sự kiện hạ địch theo BY_ID, dòng thường theo loại hiệu ứng</summary>
+        static (string K, double M, bool Pct)[] KeysOf(LpAttr a)
+        {
+            if (a == null) return NONE;
+            if (a.Evt == 5) return PROC.TryGetValue(a.Magic, out var pr) ? pr : NONE;
+            if (a.Evt != 0) return NONE;
+            return BY_ID.TryGetValue(a.Id, out var k) ? k : KeysOf(a.Magic);
+        }
+        /// <summary>Dòng có tác dụng trong game: loại hiệu ứng (hay kiểu kích hoạt khi đánh trúng) game đã có</summary>
+        public static bool Live(LpAttr a) => KeysOf(a).Length > 0;
         /// <summary>
         /// Hiệu ứng của trị thô raw: chia 10, nhân hệ số của loại hiệu ứng, khóa phần trăm chia thêm 100; J giữ mã dòng, L số lần tôi luyện
         /// trúng. Một loại hiệu ứng có thể ra nhiều khóa (hộ giáp ra ngoại và nội), cùng J
         /// </summary>
-        static List<Affix> Val(string magic, double raw, string j, double l)
+        static List<Affix> Val((string K, double M, bool Pct)[] keys, double raw, string j, double l)
         {
             var r = new List<Affix>();
-            foreach (var (key, m, pct) in KeysOf(magic))
+            foreach (var (key, m, pct) in keys)
             {
                 double v = raw / RAW_DIV * m;
                 r.Add(new Affix { K = key, V = pct ? Math.Round(v / 100, 4) : Js.Round(v), J = j, L = l });
@@ -170,10 +205,10 @@ namespace LacKiem.Data
         public static List<Affix> Main(LpPearl p)
         {
             var a = Attr(p.Main); if (a?.Vals == null || p.Lv < 1 || p.Lv > a.Vals.Length) return new List<Affix>();
-            return Val(a.Magic, a.Vals[p.Lv - 1], "m" + a.Id, 0);
+            return Val(KeysOf(a), a.Vals[p.Lv - 1], "m" + a.Id, 0);
         }
         /// <summary>Dòng phụ a sau n lần tôi luyện trúng (J = "s" + mã dòng): trị khởi đầu + n × mức tăng</summary>
-        public static List<Affix> Sub(LpAttr a, double n) => a == null ? new List<Affix>() : Val(a.Magic, a.A + n * a.B, "s" + a.Id, n);
+        public static List<Affix> Sub(LpAttr a, double n) => a == null ? new List<Affix>() : Val(KeysOf(a), a.A + n * a.B, "s" + a.Id, n);
         /// <summary>Viên có thể ra khi giám định: dòng chính có tác dụng trong game (cùng cách Kim Xà bỏ dòng chưa có)</summary>
         public static bool MainLive(LpPearl p) => p != null && Live(Attr(p.Main)) && Main(p).Count > 0;
 
@@ -298,7 +333,7 @@ namespace LacKiem.Data
         public static List<Affix> SuitAffixes(LpSuit s, string branch = null)
         {
             var r = new List<Affix>(); if (s == null) return r;
-            foreach (var l in s.Lines) if (OnRoute(l, branch)) r.AddRange(Val(l.Magic, l.A + (l.Lv - 1) * l.B, "b" + s.Id, l.Lv));
+            foreach (var l in s.Lines) if (OnRoute(l, branch)) r.AddRange(Val(KeysOf(l.Magic), l.A + (l.Lv - 1) * l.B, "b" + s.Id, l.Lv));
             return r;
         }
         /// <summary>Hai loại dòng bộ riêng của lưu phái có cơ chế: giảm chờ một chiêu (khung, 18 khung một giây), tăng sát thương một chiêu (%)</summary>
@@ -334,9 +369,58 @@ namespace LacKiem.Data
         public static List<Affix> Affixes(Char c)
         {
             var r = new List<Affix>(); if (c?.Pearls == null || !Usable(c)) return r;
-            foreach (var kv in c.Pearls) if (Is(kv.Value) && kv.Value.Affix != null) r.AddRange(kv.Value.Affix);
+            foreach (var kv in c.Pearls)
+            {
+                if (!Is(kv.Value) || kv.Value.Affix == null) continue;
+                foreach (var f in kv.Value.Affix) if (f.K == null || !f.K.StartsWith(PROC_K, StringComparison.Ordinal)) r.Add(f);
+            }
             r.AddRange(SuitAffixes(Suit(c.Pearls), c.Branch));
             return r;
+        }
+        /// <summary>Xác suất (phần) và số giây của dòng kích hoạt a ở cấp châu lv: bảng ghi phần vạn và khung (18 khung một giây)</summary>
+        public static void ProcAt(LpAttr a, int lv, out double chance, out double dur)
+        {
+            int i = Math.Max(0, Math.Min((a?.Prob?.Length ?? 1) - 1, lv - 1));
+            chance = a?.Prob != null && a.Prob.Length > 0 ? Math.Min(1, a.Prob[i] / 10000) : 0;
+            dur = a?.Time != null && a.Time.Length > 0 ? a.Time[i] / 18 : 0;
+        }
+        /// <summary>
+        /// Dòng kích hoạt khi đánh trúng của 7 ô châu (Game.BuildProcs gom cùng dòng đồ): các dòng cùng khóa cộng dồn trị thành một tăng sức
+        /// xấu gắn lên đối phương, xác suất và số giây lấy lớn nhất. Châu chưa dùng được thì không có
+        /// </summary>
+        public static void Procs(Char c, List<ProcLine> list)
+        {
+            if (c?.Pearls == null || !Usable(c)) return;
+            Dictionary<string, (double V, double P, double T)> sum = null;
+            foreach (var kv in c.Pearls)
+            {
+                var it = kv.Value; if (!Is(it) || it.Affix == null) continue;
+                foreach (var f in it.Affix)
+                {
+                    if (f.K == null || !f.K.StartsWith(PROC_K, StringComparison.Ordinal)) continue;
+                    if (f.J == null || f.J.Length < 2 || !int.TryParse(f.J.Substring(1), out var id)) continue;
+                    ProcAt(Attr(id), (int)it.Lvl, out var pc, out var dur); if (!(pc > 0) || !(dur > 0)) continue;
+                    if (sum == null) sum = new Dictionary<string, (double, double, double)>();
+                    sum.TryGetValue(f.K, out var x);
+                    sum[f.K] = (x.V + f.V, Math.Max(x.P, pc), Math.Max(x.T, dur));
+                }
+            }
+            if (sum == null) return;
+            foreach (var kv in sum)
+            {
+                var b = new Buff { Good = false };
+                switch (kv.Key.Substring(PROC_K.Length))
+                {
+                    case "pdef": b.Name = "Giảm ngoại phòng"; b.Pdef = -kv.Value.V; break;
+                    case "mdef": b.Name = "Giảm nội phòng"; b.Mdef = -kv.Value.V; break;
+                    case "pdefR": b.Name = "Giảm ngoại phòng"; b.PdefR = -kv.Value.V; break;
+                    case "mdefR": b.Name = "Giảm nội phòng"; b.MdefR = -kv.Value.V; break;
+                    case "armor": b.Name = "Xuyên giáp"; b.ArmorDec = kv.Value.V; break;
+                    case "poison": b.Name = "Độc sát"; b.Dps = kv.Value.V; b.Tick = 0.5; b.Color = "#7ad35a"; break;
+                    default: continue;
+                }
+                list.Add(new ProcLine { Id = "lp:" + kv.Key, Chance = kv.Value.P, Dur = kv.Value.T, Buff = b });
+            }
         }
 
         // ---------------- hiển thị ----------------
@@ -353,13 +437,17 @@ namespace LacKiem.Data
                 var a = Attr(id); if (a == null) continue;
                 bool main = f.J[0] == 'm'; double hits = f.L ?? 0;
                 double raw = main ? (a.Vals != null && p.Lv <= a.Vals.Length ? a.Vals[p.Lv - 1] : 0) : a.A + hits * a.B;
-                r.Add(new LpLine { Desc = a.Desc, V = raw / RAW_DIV, Main = main, Hits = hits });
+                // dòng kích hoạt khi đánh trúng ghi thêm xác suất như dòng đồ JX2 (Jx2Attrs.RowText)
+                string desc = a.Desc;
+                if (a.Evt == 5) { ProcAt(a, p.Lv, out var pc, out _); if (pc > 0 && pc < 1) desc += " (xác suất " + Js.Fixed(pc * 100, 1).Replace('.', ',').Replace(",0", "") + "%)"; }
+                r.Add(new LpLine { Desc = desc, V = raw / RAW_DIV, Main = main, Hits = hits });
             }
             return r;
         }
-        /// <summary>Chữ đủ của một dòng: thay /v1 (bảng dòng châu) hay /1 (item_attribute) bằng trị đã định dạng; chữ không có chỗ trị thì giữ nguyên</summary>
+        /// <summary>Chữ đủ của một dòng: thay /v1 (bảng dòng châu; /v3 ở dòng sự kiện hạ địch) hay /1 (item_attribute) bằng trị đã định dạng; chữ không có chỗ trị thì giữ nguyên</summary>
         public static string Fill(string desc, string num) =>
-            desc == null ? "" : desc.Contains("/v1") ? desc.Replace("/v1", num) : desc.Contains("/1") ? desc.Replace("/1", num) : desc;
+            desc == null ? "" : desc.Contains("/v1") ? desc.Replace("/v1", num) : desc.Contains("/v3") ? desc.Replace("/v3", num)
+            : desc.Contains("/1") ? desc.Replace("/1", num) : desc;
         /// <summary>Một dòng bộ để hiện: chữ, trị (dòng chung), có trị không, có tác dụng trong game không, dòng riêng lưu phái</summary>
         public struct LpSuitText { public string Desc; public double V; public bool HasV, Live, Route; }
         /// <summary>

@@ -55,8 +55,11 @@ Ký hiệu: **[S]** đọc thẳng từ source server JX2 offline (`~/personal/j
 ## 7. Chỉ số trong game
 
 - Dòng chính, dòng phụ, dòng bộ đi qua cùng đường với dòng đồ JX2 (`Jx2Attrs.MagicKey`, `Chars.AddAffix`): khóa tiềm năng cộng vào tiềm năng (kẹp trần 999 của thuộc tính), khóa phần trăm chia 100. `state_add_allability` là "Tất cả thuộc tính" (bảng client), cộng cả năm tiềm năng JX2.
-- Ba loại chưa có trong `Jx2Attrs.MAGIC` nhưng game đã có chỉ số được quy riêng cho châu (`ThuongHai.ALIAS`): hộ giáp (`state_armor_add`) cộng cả hộ giáp ngoại và nội, tốc chạy (`state_move_speed_percent_add`), tỷ lệ xuất chiêu (`state_cast_technique_rate`, xác suất lên tầng chiêu). Nhờ vậy 57 trên 80 dòng chính của châu cấp 1 có tác dụng (trước khi quy chỉ có 35).
-- Loại hiệu ứng game chưa có (thể lực, hỗ trợ tấn công kéo dài, Vô Cụ, Phá Địch, hiệu quả thương dược…) và dòng kích hoạt khi đánh trúng (loại 5) thì dòng đó không được rút (dòng phụ) và viên có dòng chính đó không ra khi giám định, như Kim Xà. Danh sách loại có tác dụng ở `Data/ThuongHai.cs`.
+- Các loại chưa có trong `Jx2Attrs.MAGIC` nhưng game đã có chỉ số được quy riêng cho châu (`ThuongHai.ALIAS`): hộ giáp (`state_armor_add`) cộng cả hộ giáp ngoại và nội, tốc chạy (`state_move_speed_percent_add`), tỷ lệ xuất chiêu (`state_cast_technique_rate`, xác suất lên tầng chiêu), điểm công ngũ hành từng hệ và mọi hệ (`state_element_*_attack_point_add`, cộng chung `Stats.EleAtk` với Văn Sức), bỏ qua giảm thọ thương (`state_ignore_enemy_half_damage`, `Stats.IgnHalf` trừ vào xác suất giảm nửa sát thương của người bị đánh).
+- Dòng sự kiện hạ địch 25, 26 (loại `state_npc_event_2_magic|state_npc_event_2_magic|state_none`, trị ghi `mã|mã|trị`, chữ dùng `/v3`): hồi sinh lực, nội lực khi hạ đối phương, quy theo mã dòng sang `killHp`, `killMp` như dòng đồ `state_add_life_immd` (cấp 1 hồi 100, cấp 7 hồi 500 sinh lực).
+- Dòng kích hoạt khi đánh trúng (kiểu sự kiện 5): xác suất ghi phần vạn (2000 là 20%), thời gian ghi khung (180 là 10 giây). `ThuongHai.Procs` dựng thành tăng sức xấu gắn lên quái qua `Game.GearProcs`, cùng đường với dòng đồ: giảm điểm ngoại phòng, nội phòng (`Buff.Pdef`, `Mdef`), giảm tỷ lệ ngoại phòng, nội phòng (`Buff.PdefR`, `MdefR`), xuyên giáp (`Buff.ArmorDec`, chỉ có tác dụng ở đòn giữa người với người), độc sát (điểm mỗi giây). Các dòng cùng loại trên nhiều viên cộng dồn thành một hiệu ứng. Thẻ châu ghi thêm xác suất như dòng đồ JX2.
+- Nhờ vậy 69 trên 80 dòng chính của châu cấp 1 có tác dụng (trước khi quy chỉ có 35, vòng 1 có 57).
+- Loại hiệu ứng game chưa có (thể lực, hỗ trợ tấn công, phòng thủ kéo dài, Vô Cụ, Phá Địch, phòng thủ bạo kích, bạo kích cộng thêm, giảm thời gian trúng thương, miễn dịch phá phòng, tấn công phạm vi) thì dòng đó không được rút (dòng phụ) và viên có dòng chính đó không ra khi giám định, như Kim Xà. Danh sách loại có tác dụng ở `Data/ThuongHai.cs`.
 - Cộng chỉ số bằng một dòng gọi `ThuongHai.Affixes` trong `CalcStats`, ngay sau khối thưởng bộ đồ JX2; châu chỉ có tác dụng khi tính năng mở và đã vào phái.
 
 ## 8. Nguồn châu [Đ]
@@ -97,4 +100,4 @@ Luật điểm tiềm năng do phiên `lackiem-84` làm (tài liệu `van-suc.md
 
 - Loại `state_skill_adjust` của dòng bộ lưu phái (bảng chỉnh chiêu nằm trong engine), châu Vạn Tượng (bản client mới), cấp 8.
 - Khóa Tỏa Hồn, mở khóa rương; giao dịch châu với bot giang hồ.
-- Các loại hiệu ứng game chưa có (thể lực, Vô Cụ, Phá Địch, hiệu quả thương dược, hỗ trợ kéo dài, hồi khi hạ địch).
+- Các loại hiệu ứng game chưa có (thể lực, Vô Cụ, Phá Địch, hỗ trợ kéo dài, phòng thủ bạo kích, bạo kích cộng thêm, giảm thời gian trúng thương, miễn dịch phá phòng, tấn công phạm vi). Bạo kích cộng thêm chưa rõ là điểm hay phần trăm sát thương chí mạng nên chưa quy.

@@ -853,8 +853,8 @@ namespace LacKiem.Sim
             else if (src == Player && dst.Kind == "mob") d *= 1 + src.St.NpcP;
             // Hộ giáp (Stats.PArmor, MArmor) trừ thẳng điểm ở đòn giữa người với người, sau phần xuyên giáp trên người bị đánh (Buff.ArmorDec)
             if (pvp) { double ar = (t == "noi" ? dst.St.MArmor : dst.St.PArmor) - Mod(dst, ModK.ArmorDec); if (ar > 0) d = Math.Max(1, d - ar); }
-            // Xác suất giảm nửa sát thương nhận (dòng đồ JX2, Buff HalfDmg); chỉ gieo attrRng khi có xác suất
-            double half = dst.St.HalfDmg + Mod(dst, ModK.HalfDmg);
+            // Xác suất giảm nửa sát thương nhận (dòng đồ JX2, Buff HalfDmg), trừ phần bỏ qua của người đánh (Stats.IgnHalf); chỉ gieo attrRng khi có xác suất
+            double half = dst.St.HalfDmg + Mod(dst, ModK.HalfDmg) - src.St.IgnHalf;
             if (half > 0 && attrRng.Chance(Math.Min(0.75, half))) d *= 0.5;
             // Triệt tiêu sát thương ngoại công (Vô Tướng Thần Công, Buff.PShield), nội công (Vạn Tướng Thần Công, Buff.MShield): trừ thẳng
             if (dst.Buffs.Count > 0) d = AbsorbP(dst, d, t == "noi");
@@ -1187,6 +1187,8 @@ namespace LacKiem.Sim
                 Jx2Attrs.AddProcs(it.Affix, procs);
                 if (it.T != null) Jx2Attrs.AddProcs(Jx2Attrs.FixedLive(Jx2Items.Get(it.T)), procs);
             }
+            // Thương Hải Châu: dòng kích hoạt khi đánh trúng của 7 ô châu
+            ThuongHai.Procs(c, procs);
             foreach (var kv in c.Skills)
             {
                 var sk = Skills.SKILL[kv.Key]; if (sk?.Procs == null || !Skills.InUse(sk, c.Sect, c.Branch)) continue;

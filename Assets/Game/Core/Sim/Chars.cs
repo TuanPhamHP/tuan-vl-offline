@@ -275,6 +275,8 @@ namespace LacKiem.Sim
             public double ResKim, ResMoc, ResThuy, ResHoa, ResTho;
             // Đợt 7b: phản đòn, bỏ qua phòng ngự, giảm nửa sát thương, giảm tiêu hao nội lực, chuyển sát thương thành nội lực (phần); giết địch hồi (điểm)
             public double Thorns, Pen, HalfDmg, ManaCost, ManaLeech, KillHp, KillMp;
+            // Bỏ qua giảm thọ thương của đối phương (phần, Thương Hải Châu)
+            public double IgnHalf;
             // Hỗ trợ mật tịch (điểm cộng vào dòng hỗ trợ, đợt MT2)
             public double BookAdd;
             public double ResOf(string e) => Res + (e == "kim" ? ResKim : e == "moc" ? ResMoc : e == "thuy" ? ResThuy : e == "hoa" ? ResHoa : e == "tho" ? ResTho : 0);
@@ -317,6 +319,7 @@ namespace LacKiem.Sim
                     case "manaLeech": ManaLeech += v; break;
                     case "killHp": KillHp += v; break;
                     case "killMp": KillMp += v; break;
+                    case "ignHalf": IgnHalf += v; break;
                     case "atkP": AtkP += v; break;
                     case "hpP": HpP += v; break;
                     case "defP": DefP += v; break;
@@ -400,8 +403,13 @@ namespace LacKiem.Sim
                     for (int k = 0; k < on; k++) foreach (var f in Jx2Attrs.SuitLive(sets[i], k)) AddAffix(c, a, p, f);
                 }
             }
-            // Thương Hải Châu (Data/ThuongHai.cs): dòng của 7 ô châu và bộ châu cộng như dòng đồ
-            foreach (var f in ThuongHai.Affixes(c)) AddAffix(c, a, p, f);
+            // Thương Hải Châu (Data/ThuongHai.cs): dòng của 7 ô châu và bộ châu cộng như dòng đồ; điểm công ngũ hành cộng chung mảng với Văn Sức
+            foreach (var f in ThuongHai.Affixes(c))
+            {
+                if (!VanSuc.EleKey(f.K, out _, out _)) { AddAffix(c, a, p, f); continue; }
+                if (eleAtk == null) { eleAtk = new double[Attrs.ELEMS.Length]; eleDef = new double[Attrs.ELEMS.Length]; }
+                VanSuc.AddEle(eleAtk, eleDef, f);
+            }
             // Tâm pháp có trị số theo thuộc tính (SkillDef.PassiveK): hệ số mỗi điểm theo [chỉ số Skills.K_STATS × 5 + thứ tự Jx2Combat.ATTR5]
             double[] pk5 = null;
             // Tốc đánh, tốc thi triển theo tiềm năng của từng tâm pháp (PassiveK "haste.*", "burst.*"), mỗi tâm pháp kẹp trần riêng (Passive
@@ -515,7 +523,7 @@ namespace LacKiem.Sim
                 Dr = tt ? Tt("dr") : 0, DotP = dotP, XpP = p.XpP + (tt ? Tt("luck") : 0), GoldP = p.GoldP,
                 // Trần riêng của từng dòng (Attrs.CAPS chưa có các chỉ số này)
                 Thorns = Math.Min(0.5, p.Thorns + (tt ? Tt("thorns") : 0)), Pen = Math.Min(0.6, p.Pen), HalfDmg = Math.Min(0.5, p.HalfDmg), ManaCost = Math.Min(0.5, p.ManaCost),
-                ManaLeech = Math.Min(0.2, p.ManaLeech), KillHp = p.KillHp, KillMp = p.KillMp, NpcP = p.NpcP, BookAdd = p.BookAdd, Pts = PtsOf(a, str, dex, ene, vit, obs),
+                ManaLeech = Math.Min(0.2, p.ManaLeech), KillHp = p.KillHp, KillMp = p.KillMp, NpcP = p.NpcP, IgnHalf = p.IgnHalf, BookAdd = p.BookAdd, Pts = PtsOf(a, str, dex, ene, vit, obs),
                 EleAtk = eleAtk, EleDef = eleDef,
             };
         }

@@ -122,6 +122,8 @@ namespace LacKiem.Core
         public double Thorns, Pen, HalfDmg, ManaCost, ManaLeech, KillHp, KillMp;
         /// <summary>Sát thương cộng thêm lên quái (NPC), không áp lên đấu thủ lôi đài (Minh Giáo Thích Cốt Ấn)</summary>
         public double NpcP;
+        /// <summary>Bỏ qua giảm thọ thương (JX2 state_ignore_enemy_half_damage, Thương Hải Châu): phần trừ vào xác suất giảm nửa sát thương của người bị đánh</summary>
+        public double IgnHalf;
         /// <summary>Hỗ trợ mật tịch (dòng đồ JX2 state_add_book_attribute_value): điểm cộng vào mọi dòng hỗ trợ của cuốn đang mang khi tính yếu quyết</summary>
         public double BookAdd;
         /// <summary>Điểm tiềm năng thật theo thứ tự Attrs.ATTR_IDS (đã cộng tiềm năng trên đồ): chiêu theo tiềm năng (SkillDef.AttrK) đọc</summary>

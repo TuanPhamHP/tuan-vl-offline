@@ -208,6 +208,35 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void DongMoThem()
+        {
+            LpPearl ByMain(int attr, int lv) { foreach (var p in ThuongHai.PEARLS) if (p.Main == attr && p.Lv == lv) return p; return null; }
+            Item Wear(Game g, int attr)
+            {
+                var it = ThuongHai.Make(ByMain(attr, 7), g.C.NextId++, new Rng(1), false); it.Affix.RemoveAll(a => a.J != "m" + attr);
+                g.C.PearlBag.Add(it); Assert.IsTrue(g.EquipPearl(it.Id, 1)); return it;
+            }
+            var g = Ready();
+            // điểm công Thủy (dòng 43) cấp 7: +14 vào Stats.EleAtk hệ Thủy như Văn Sức
+            VanSuc.EleKey("ea_thuy", out _, out int ew); Wear(g, 43);
+            Assert.IsNotNull(g.Player.St.EleAtk); Assert.AreEqual(14, g.Player.St.EleAtk[ew], 1e-9); Assert.IsTrue(g.UnequipPearl(1));
+            // hạ địch hồi sinh lực (dòng 25, trị /v3) cấp 7: 5000 / 10
+            double kh = g.Player.St.KillHp; var k = Wear(g, 25);
+            Assert.AreEqual(kh + 500, g.Player.St.KillHp, 1e-9); StringAssert.Contains("500", ThuongHai.Fill(ThuongHai.LinesOf(k)[0].Desc, "500"));
+            Assert.IsTrue(g.UnequipPearl(1));
+            // kích hoạt khi đánh trúng (dòng 18) cấp 7: 20% làm tỷ lệ ngoại phòng địch giảm 9% trong 10 giây, không cộng vào chỉ số
+            var d = Wear(g, 18);
+            Assert.IsFalse(ThuongHai.Affixes(g.C).Exists(a => a.K.StartsWith(ThuongHai.PROC_K)));
+            var procs = new List<ProcLine>(); ThuongHai.Procs(g.C, procs);
+            Assert.AreEqual(1, procs.Count); Assert.AreEqual(0.2, procs[0].Chance, 1e-9); Assert.AreEqual(10, procs[0].Dur, 1e-9); Assert.AreEqual(-0.09, procs[0].Buff.PdefR.Value, 1e-9);
+            StringAssert.Contains("xác suất 20%", ThuongHai.LinesOf(d)[0].Desc); Assert.IsTrue(g.UnequipPearl(1));
+            // bỏ qua giảm thọ thương (dòng 58) cấp 7: 14% trừ vào xác suất giảm nửa sát thương của người bị đánh
+            Wear(g, 58); Assert.AreEqual(0.14, g.Player.St.IgnHalf, 1e-9);
+            // giám định ra được các viên này (dòng chính có tác dụng)
+            foreach (var a in new[] { 43, 25, 18, 68 }) Assert.IsTrue(ThuongHai.MainLive(ByMain(a, 7)) || ByMain(a, 7) == null, "dòng " + a);
+        }
+
+        [Test]
         public void AutoChau()
         {
             // sim (AutoQuest, AutoEquip): giám định rồi đeo châu vào ô trống qua lệnh công khai; auto trong game không đụng tới châu

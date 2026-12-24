@@ -97,7 +97,9 @@ head, rows = table(ATTR)
 attrs = []
 for c in rows:
     if num(c[0]) is None or len(c) < 4 + 3 * LV: continue
-    vals = [c[4 + 3 * i].strip() for i in range(LV)]
+    # dòng sự kiện hạ địch (25, 26: "state_npc_event_2_magic|state_npc_event_2_magic|state_none") ghi "mã|mã|trị", chữ dùng /v3:
+    # trị là phần cuối
+    vals = [c[4 + 3 * i].strip().split('|')[-1] for i in range(LV)]
     prob = [num(c[5 + 3 * i]) or 0 for i in range(LV)]
     tim = [num(c[6 + 3 * i]) or 0 for i in range(LV)]
     sub = any(';' in v for v in vals)
