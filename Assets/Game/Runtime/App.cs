@@ -623,7 +623,7 @@ namespace LacKiem.Runtime
         void OpenStall(string botId, string then)
         {
             stallGoal = null; LacKiem.Runtime.UI.StallPanel.BotId = botId;
-            if (then == "market") LacKiem.Runtime.UI.MarketPanel.Focus = botId;
+            if (then == "market") { LacKiem.Runtime.UI.MarketPanel.Focus = botId; LacKiem.Runtime.UI.MarketPanel.Tab = LacKiem.Runtime.UI.MarketPanel.TAB_BAN; }
             Hud.Panels?.Open(then ?? "stall");
         }
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Tranh giao diện JX2 cho Rương chứa đồ, Hành trang, khung chat và sạp hàng (chủ dự án 23/12/2026: "Rương đồ và ô đồ làm đúng thiết kế source offline, bao gồm
+Tranh giao diện JX2 cho Rương chứa đồ, Hành trang, khung chat, sạp hàng và cửa sổ Chợ (chủ dự án 23/12/2026: "Rương đồ và ô đồ làm đúng thiết kế source offline, bao gồm
 hình ảnh cũng như số lượng"). Giải các tệp .spr mà ini giao diện gốc trỏ tới (ui/d869935d rương, update_c/4b7593bb hành trang,
 update_c/0fd2045a mở rộng hành trang) ra PNG trong Assets/Game/Art/Ui/Resources/Ui/Jx2/ (gitignore như mọi tài nguyên JX2), kèm .meta
 sprite một ảnh, không mipmap. Nút có ba khung: <tên>.png thường, <tên>_1.png nhấn, <tên>_2.png rê chuột. Tọa độ đặt tranh lấy từ ini,
@@ -57,6 +57,10 @@ ART = {
     'chat_emo': (r'\UImage\第三版\z主界面\a按钮\b表情图标_a.spr', '38578ed7'),
     'chat_bar': (r'\UImage\第三版\z主界面\t图素\l聊天输入框.spr', '7dcfb691'),
     'emo_frame': (r'\UImage\第三版\JOJO1\主界面聊天表情框\图标底图.spr', 'f31bf3cc'),
+    # Cửa sổ Chợ, đấu giá (chủ dự án 24/12/2026 đưa ảnh cửa sổ Đấu giá của VLTK2 làm mẫu; JX2 offline không có cửa sổ này): khung lớn có
+    # thanh tiêu đề của bảng quản lý bang hội 600 × 453, nút tab của khung lớn 76 × 24
+    'dg_frame': (r'\UImage\第三版\b帮派\b帮会管理面版_底图1.spr', 'fbaf8bf7'),
+    'tab_big': (r'\UImage\第三版\t通用\a按钮\d大面版分页按钮_a.spr', '24414e0e'),
 }
 
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using LacKiem.Core;
 using LacKiem.Data;
 using LacKiem.Sim;
 using UnityEngine;
@@ -9,45 +10,64 @@ using static LacKiem.Runtime.UI.Ui;
 namespace LacKiem.Runtime.UI
 {
     /// <summary>
-    /// Bảng Chợ (icon Chợ trên hàng icon HUD; chủ dự án 24/12/2026 tách phần Thu mua khỏi bảng Sạp hàng để còn làm đấu giá): tab Thu mua
-    /// gom đơn thu mua của mọi sạp bot đang bày (docs/thiet-ke/giang-ho.md, vòng 4). Bán vẫn phải đứng gần sạp như luật cũ; đứng xa thì nút
-    /// Đi tới đưa người chơi lại sạp rồi mở lại bảng này. Tab Đấu giá (mục 11c): phiên 15 phút đang chạy với bốn lô, lượt trả giá của
-    /// người chơi, hòm đấu giá. Chỉ gọi lệnh công khai của Game.
+    /// Bảng Chợ (icon Chợ trên HUD), dựng thành cửa sổ kiểu JX2 theo ảnh cửa sổ Đấu giá của VLTK2 chủ dự án đưa ngày 24/12/2026 (JX2
+    /// offline không có cửa sổ này): khung lớn có thanh tiêu đề (dg_frame), bốn tab tranh tab khung lớn (tab_big), dòng thông tin, bảng có
+    /// đầu cột, mỗi trang ROWS dòng, hàng nút đáy (Trước, Sau và nút việc của tab). Tab Mua là phiên đấu giá đang chạy (docs/thiet-ke/
+    /// giang-ho.md mục 11c), Bán là bán cho đơn thu mua của sạp bot (mục 6; phải đứng cạnh sạp, đứng xa thì Đi tới rồi mở lại bảng), Đấu
+    /// giá là lượt người chơi đã trả giá, Hòm là món thắng lúc túi đầy. Cột bên phải hiện thẻ món đang chọn như bảng Sạp hàng. Chỉ gọi lệnh
+    /// công khai của Game.
     /// </summary>
     public sealed class MarketPanel : GearPanelBase
     {
         public override string Id => "market";
         public override string Title => "Chợ";
         public override bool InMenu => false;
-        public override float Width => 660;
-        static readonly string[] TABS = { "Thu mua", "Đấu giá" };
-        static readonly string[] FILTERS = { "Quanh đây", "Món bạn có", "Mọi nơi" };
-        static readonly string[] AUC_TABS = { "Đang đấu", "Tôi trả giá", "Hòm" };
-        /// <summary>Tab đang mở (0 Thu mua, 1 Đấu giá); bảng khác đặt trước khi mở</summary>
-        public static int Tab;
-        /// <summary>Sạp được đưa lên đầu danh sách (mở từ bảng Sạp hàng hay đi tới sạp xong); null là không có</summary>
-        public static string Focus;
-        int filter;
-        float next; int sig;
-        /// <summary>Đấu giá: mục con đang mở, lô đang chọn, phiên lúc dựng bảng, đồng hồ đếm ngược</summary>
-        int aucTab, lotPick = -1; double aucSlot = -1; int aucSec = -1; Label clock;
-        Vector2 scrollAt;
-        ScrollView list;
+        public override bool Bare => true;
+        public override bool Dense => true;
+        /// <summary>Cỡ khung (điểm ảnh tranh dg_frame), khoảng cách, bề rộng cột phải; bảng: đầu cột ở HEAD_Y, dòng đầu ở ROW_Y, mỗi dòng ROW</summary>
+        const float WW = 600, WH = 453, GAP = 6, SIDE = 300, HEAD_Y = 88, ROW_Y = 112, ROW = 50, FOOT_Y = 422, TX = 8, TW = 584;
+        const int ROWS = 6;
+        float K => Sheet ? 1f : 1.25f;
+        public override float Width => WW * K + SIDE + GAP * 3;
+        public override Vector2 SheetBox => new Vector2(Width, WH * K + 40);
 
-        /// <summary>Một dòng của tab Thu mua: đơn thứ I của sạp bot BotId</summary>
+        public const int TAB_MUA = 0, TAB_BAN = 1, TAB_DAU = 2, TAB_HOM = 3;
+        static readonly string[] TABS = { "Mua", "Bán", "Đấu giá", "Hòm" };
+        static readonly string[] FILTERS = { "Quanh đây", "Món có", "Mọi nơi" };
+        /// <summary>Tab đang mở; bảng khác đặt trước khi mở (Sạp hàng mở tab Bán)</summary>
+        public static int Tab = TAB_MUA;
+        /// <summary>Sạp được đưa lên đầu tab Bán (mở từ bảng Sạp hàng hay đi tới sạp xong); null là không có</summary>
+        public static string Focus;
+        /// <summary>Màu chữ: tiêu đề cột, tên người, chữ thường, chữ mờ, xanh dẫn giá, cam bị vượt</summary>
+        const string HEADC = "#e9fff4", WHO = "#f0b860", TEXT = "#f6ead0", DIMC = "#c9bda6", GOOD = "#9ff0c4", WARNC = "#ffb27a";
+        int filter, pick = -1, page;
+        float next; int sig;
+        double aucSlot = -1; int aucSec = -1; Label clock;
+
+        /// <summary>Một dòng của tab Bán: đơn thứ I của sạp bot</summary>
         struct Order { public Game.GhLive Bot; public Game.StallOrder O; public int I; public bool Here, Near; public double Dist, Owned; }
 
-        public override void OnOpen(Game g) { base.OnOpen(g); scrollAt = Vector2.zero; next = Time.unscaledTime + 1; sig = Sig(g); }
+        public override void OnOpen(Game g) { base.OnOpen(g); pick = -1; page = 0; next = Time.unscaledTime + 1; sig = Sig(g); }
         public override void OnClose() { Focus = null; }
 
+        void Go(int tab) { Tab = tab; pick = -1; page = 0; Msg = null; Note = null; Host.Refresh(); }
+
+        /* ---------------- Mỗi khung ---------------- */
+
         /// <summary>
-        /// Sạp mở, dọn và người chơi tới gần hay rời xa sạp đều không tăng g.Rev, nên mỗi giây so một mã gọn của các sạp đang bày,
-        /// đổi thì dựng lại
+        /// Tab Mua: đồng hồ đếm ngược đổi mỗi giây mà không dựng lại bảng, sang phiên mới thì dựng lại. Tab Bán: sạp mở, dọn, người chơi tới
+        /// gần hay rời xa sạp không tăng g.Rev, nên mỗi giây so một mã gọn của các sạp đang bày, đổi thì dựng lại
         /// </summary>
         public override void Frame(Game g)
         {
-            if (Tab == 1) { AucFrame(g); return; }
-            if (Time.unscaledTime < next) return;
+            if (Tab == TAB_MUA && g.AucOn)
+            {
+                if (g.AucSlot != aucSlot) { pick = -1; Host.Refresh(); return; }
+                int sec = (int)Math.Ceiling(g.AucLeft);
+                if (sec != aucSec && clock != null) { aucSec = sec; clock.text = Clock(sec); clock.style.color = C(sec < 300 ? "#ff9c86" : GOOD); }
+                return;
+            }
+            if (Tab != TAB_BAN || Time.unscaledTime < next) return;
             next = Time.unscaledTime + 1;
             int k = Sig(g); if (k != sig) { sig = k; Host.Refresh(); }
         }
@@ -71,198 +91,253 @@ namespace LacKiem.Runtime.UI
             return d <= GiangHo.STALL_R + 0.5f;
         }
 
-        public override void Render(Game g)
-        {
-            if (list != null) scrollAt = list.scrollOffset;
-            list = null;
-            Body.Add(UiB.Tabs(TABS, Tab, k => { Tab = k; Msg = null; Note = null; scrollAt = Vector2.zero; Host.Refresh(); }));
-            if (Tab == 1) { Auction(g); return; }
-            Buys(g);
-        }
-
-        /* ---------------- Đấu giá ---------------- */
-
-        /// <summary>Đồng hồ đếm ngược đổi mỗi giây mà không dựng lại bảng; sang phiên mới thì dựng lại</summary>
-        void AucFrame(Game g)
-        {
-            if (!g.AucOn) return;
-            if (g.AucSlot != aucSlot) { lotPick = -1; Host.Refresh(); return; }
-            int sec = (int)Math.Ceiling(g.AucLeft); if (sec == aucSec || clock == null) return;
-            aucSec = sec; clock.text = Clock(sec); clock.style.color = C(sec < 300 ? "#ff9c86" : "#9ff0c4");
-        }
-
         static string Clock(int sec) => $"{sec / 60:00}:{sec % 60:00}";
-
-        /// <summary>Giờ phút theo GMT+7 của một thời điểm (ms)</summary>
-        static string HourMin(double ms)
-        {
-            double m = Math.Floor((ms + Economy.TZ_OFFSET_H * 3600e3) / 60000) % 1440;
-            return $"{(int)(m / 60):00}:{(int)(m % 60):00}";
-        }
 
         /// <summary>Làm tròn lên bạc</summary>
         static double UpBac(double d) => Math.Ceiling(d / Economy.DONG_PER_BAC) * Economy.DONG_PER_BAC;
 
-        void Auction(Game g)
+        /* ---------------- Dựng ---------------- */
+
+        public override void Render(Game g)
         {
             clock = null;
-            if (!g.AucOn) { Body.Add(GearUi.Dim("Đấu giá cần giang hồ đang mở.", 13)); return; }
-            aucSlot = g.AucSlot; aucSec = -1;
-            g.AucSeen();
-            var box = g.AucBoxList;
-            string[] names = { AUC_TABS[0], AUC_TABS[1], box.Count > 0 ? $"{AUC_TABS[2]} ({box.Count})" : AUC_TABS[2] };
-            var sub = Row(true); sub.style.marginBottom = 4;
-            for (int i = 0; i < names.Length; i++) { int k = i; sub.Add(GearUi.Toggle(names[i], aucTab == i, () => { aucTab = k; Msg = null; Note = null; scrollAt = Vector2.zero; Host.Refresh(); })); }
-            Body.Add(sub);
-            var purse = GearUi.Purse(g, false, false); Body.Add(purse);
-            AddMsg();
-            list = GearUi.ScrollMax(440);
-            if (aucTab == 0) AucNow(g); else if (aucTab == 1) AucMine(g); else AucBox(g);
-            Body.Add(list);
-            UiB.Restore(list, scrollAt);
-        }
-
-        /// <summary>Phiên đang chạy: giờ phiên, đồng hồ, bốn lô; lô đang chọn có thẻ món và các nút trả giá</summary>
-        void AucNow(Game g)
-        {
-            double s = aucSlot;
-            var head = Row(); head.style.justifyContent = Justify.SpaceBetween; head.style.marginBottom = 4;
-            head.Add(LblB($"Phiên {HourMin(Game.AucStartMs(s))} tới {HourMin(Game.AucStartMs(s + 1))}", 14, "#f3d27a"));
-            var right = Row(); right.Add(Lbl("Còn ", 13, GearUi.DIM));
-            clock = LblB(Clock((int)Math.Ceiling(g.AucLeft)), 15, "#9ff0c4"); right.Add(clock); head.Add(right);
-            list.Add(head);
-            list.Add(GearUi.Dim("Mỗi 15 phút một phiên, bốn món đấu cùng lúc và chốt đúng giờ. Trả giá thì tiền bị giữ; có người trả cao hơn thì tiền về lại ngay.", 12));
-            var lots = g.AucLots();
-            if (lotPick >= lots.Length) lotPick = -1;
-            for (int i = 0; i < lots.Length; i++) list.Add(LotRow(g, lots[i], i));
-            if (lotPick >= 0) list.Add(LotDetail(g, lots[lotPick], lotPick));
-            else list.Add(GearUi.Dim("Chạm một món để xem chi tiết và trả giá.", 12));
-        }
-
-        string LeadText(Game g, Game.AucLot l) =>
-            l.Closed ? (l.Lead == Game.AUC_ME ? "Bạn đã mua đứt" : "Đã có người mua đứt")
-            : l.Lead == null ? "Chưa ai trả giá" : l.Lead == Game.AUC_ME ? "Bạn đang dẫn" : (g.GhById(l.Lead)?.Def.Name ?? "Có người") + " đang dẫn";
-
-        VisualElement LotRow(Game g, Game.AucLot l, int i)
-        {
-            bool sel = lotPick == i; int k = i;
-            Action click = () => { lotPick = lotPick == k ? -1 : k; Msg = null; Note = null; Host.Refresh(); };
-            var box = Row(); box.style.alignItems = Align.Center; box.style.marginTop = 4; box.style.paddingLeft = box.style.paddingRight = 6;
-            box.style.paddingTop = box.style.paddingBottom = 4; Radius(box, 4);
-            box.style.backgroundColor = new Color(0.08f, 0.06f, 0.045f, sel ? 0.95f : 0.6f);
-            if (sel) Border(box, "#c9a24a", 0.6f);
-            // Chạm cả dòng là chọn; ô món bên trong không tự bắt chạm để khỏi chọn hai lần
-            box.RegisterCallback<ClickEvent>(_ => click());
-            if (l.It != null) box.Add(GearUi.Cell(g, l.It, sel, GearUi.Better(g.C, l.It, Chars.CharPower(g.C)), () => { }, 48));
-            else box.Add(GearUi.GoodsCell(g, l.Goods, sel, () => { }, 48, l.N));
-            var mid = new VisualElement(); mid.style.flexGrow = 1; mid.style.flexShrink = 1; mid.style.marginLeft = 6;
-            mid.Add(LblB(Game.AucName(l), 14, l.It != null ? Theme.QHex(l.It.Q) : "#f6ead0"));
-            string kind = l.It != null ? $"Cấp {Fmt.Num(l.It.Lvl)}, {Items.Q_NAME[(int)l.It.Q]}" : "Ngự Các";
-            mid.Add(Lbl($"{kind}, {g.GhById(l.Seller)?.Def.Name ?? "giang hồ"} treo", 12, GearUi.DIM));
-            bool me = l.Lead == Game.AUC_ME;
-            mid.Add(Lbl($"{LeadText(g, l)}, {Fmt.Num(l.Bids)} lượt", 12, me ? "#9ff0c4" : l.Lead == null ? GearUi.DIM : "#ffb27a"));
-            box.Add(mid);
-            var pr = new VisualElement(); pr.style.alignItems = Align.FlexEnd; pr.style.flexShrink = 0; pr.style.marginLeft = 6;
-            pr.Add(LblB(Fmt.Money(l.Price), 14, "#ffe6a8"));
-            pr.Add(Lbl(l.Lead == null ? "khởi điểm" : "giá hiện tại", 11, GearUi.DIM));
-            box.Add(pr);
-            return box;
-        }
-
-        VisualElement LotDetail(Game g, Game.AucLot l, int i)
-        {
-            var col = new VisualElement(); col.style.marginTop = 8;
-            float cw = Mathf.Min(Width - 40, 420);
-            GearUi.ArtScale = 0.5f;
-            try
+            var row = Row(); row.style.alignItems = Align.FlexStart;
+            var w = new Jx2Win("dg_frame", WW, WH, K);
+            w.Text("Chợ", 0, 5, WW, 18, 13, Jx2Win.TITLE, TextAnchor.MiddleCenter);
+            w.Btn("btn_close", WW - 28, 4, "Đóng", Host.Close);
+            int box = g.AucOn ? g.AucBoxList.Count : 0;
+            for (int i = 0; i < TABS.Length; i++)
             {
-                if (l.It != null)
-                {
-                    var it = l.It; var cur = g.C.Equip[Items.EquipSlot(g.C.Equip, it)]; double now = Chars.CharPower(g.C);
-                    col.Add(GearUi.Card(g, it, cur != null ? "Món đấu giá" : "Ô đang trống", true, true, cur, Chars.PowerWith(g.C, it) - now, cw));
-                    if (!Chars.CanEquip(g.C, it)) col.Add(Lbl("Bạn chưa mặc được món này.", 12, GearUi.RED));
-                }
-                else col.Add(GearUi.GoodsCard(g, l.Goods, cw));
+                int k = i; string name = i == TAB_HOM && box > 0 ? $"{TABS[i]} ({box})" : TABS[i];
+                TabBtn(w, "tab_big", 12 + i * 80, 33, 76, 24, name, Tab == i, () => Go(k));
             }
-            finally { GearUi.ArtScale = 1f; }
-            var info = Row(true); info.style.marginTop = 4;
-            info.Add(Lbl($"Khởi điểm {Fmt.Money(l.Start)}", 12, GearUi.DIM));
-            var bo = Lbl($"Mua đứt {Fmt.Money(l.Buyout)}", 12, GearUi.DIM); bo.style.marginLeft = 12; info.Add(bo);
-            col.Add(info);
-            // Nút trả giá: mức thấp nhất, cao hơn 10%, 25%; mua đứt
-            double min = g.AucMin(i), basis = l.Lead == null ? l.Start : l.Price;
-            var r = Row(true); r.style.marginTop = 6;
-            void Bid(string label, double amt)
+            // Tiền mang theo ở góc phải dòng thông tin
+            w.Text("Tiền " + Fmt.Money(g.C.Money), 330, 63, 262, 20, 12, "#ffe6a8", TextAnchor.MiddleRight);
+            VisualElement side;
+            if (Tab != TAB_BAN && !g.AucOn)
             {
-                string why = g.AucBidWhy(i, amt);
-                var b = Btn($"{label} {Fmt.Money(amt)}", Act(() => { if (!g.AucBid(i, amt)) Fail(g.AucBidWhy(i, amt) ?? "Không trả giá được."); else Note = "Đã trả giá, tiền được giữ tới khi chốt."; }), "#2d3a22", 12);
-                b.style.marginRight = 6; b.style.marginBottom = 4; if (why != null) b.tooltip = why;
-                r.Add(GearUi.Disable(b, why == null));
+                w.Text("Đấu giá cần giang hồ đang mở.", TX, 200, TW, 20, 12, DIMC, TextAnchor.MiddleCenter);
+                side = SideBox(); side.Add(GearUi.Dim("Bật giang hồ trong Cài đặt để có người chơi ảo treo hàng.", 12));
             }
-            Bid("Trả", min);
-            double up10 = Math.Max(min, UpBac(basis * 1.1)), up25 = Math.Max(min, UpBac(basis * 1.25));
-            if (up10 > min) Bid("Trả", up10);
-            if (up25 > up10) Bid("Trả", up25);
-            string bw = g.AucBuyWhy(i);
-            var buy = Btn($"Mua đứt {Fmt.Money(l.Buyout)}", Act(() => { if (!g.AucBuy(i)) Fail(g.AucBuyWhy(i) ?? "Không mua đứt được."); else Note = "Đã mua đứt."; }), "#5a4020", 12);
-            buy.style.marginBottom = 4; if (bw != null) buy.tooltip = bw;
-            r.Add(GearUi.Disable(buy, bw == null));
-            col.Add(r);
-            string why0 = g.AucBidWhy(i, min); if (why0 != null) col.Add(Lbl(why0, 12, GearUi.WARN));
+            else
+            {
+                if (Tab != TAB_BAN) g.AucSeen();
+                side = Tab == TAB_MUA ? Mua(g, w) : Tab == TAB_BAN ? Ban(g, w) : Tab == TAB_DAU ? Dau(g, w) : Hom(g, w);
+            }
+            Footer(w);
+            row.Add(w.Root);
+            side.style.marginLeft = GAP; row.Add(side);
+            Body.Add(row);
+        }
+
+        /// <summary>Nút tab tranh ba khung: khung 2 (sáng nhất) là tab đang chọn; chữ giữa nút</summary>
+        void TabBtn(Jx2Win w, string art, float x, float y, float bw, float bh, string text, bool sel, Action fn)
+        {
+            Texture2D norm = Jx2Win.Tex(art), on = Jx2Win.Tex(art + "_1") ?? norm, over = Jx2Win.Tex(art + "_2") ?? norm, up = sel ? on : norm;
+            var b = new Button(fn) { text = "" };
+            NoBox(b);
+            b.style.backgroundColor = up == null ? C(sel ? "#2f6a5e" : "#1d3b3a") : Color.clear;
+            void Show(Texture2D t) { if (t != null) b.style.backgroundImage = new StyleBackground(t); }
+            Show(up); b.style.unityBackgroundScaleMode = ScaleMode.StretchToFill;
+            b.RegisterCallback<PointerEnterEvent>(_ => { if (!sel) Show(over); });
+            b.RegisterCallback<PointerLeaveEvent>(_ => Show(up));
+            var l = Txt(text, 12, sel ? "#ffe08a" : "#c6ffa6", true, TextAnchor.MiddleCenter);
+            l.style.position = Position.Absolute; l.style.left = l.style.right = l.style.top = l.style.bottom = 0; b.Add(l);
+            var e = w.Box(x, y, bw, bh, true); e.Add(b); b.style.width = Length.Percent(100); b.style.height = Length.Percent(100);
+        }
+
+        static void NoBox(VisualElement b)
+        {
+            b.style.borderLeftWidth = b.style.borderRightWidth = b.style.borderTopWidth = b.style.borderBottomWidth = 0;
+            b.style.paddingLeft = b.style.paddingRight = b.style.paddingTop = b.style.paddingBottom = 0;
+            b.style.marginLeft = b.style.marginRight = b.style.marginTop = b.style.marginBottom = 0;
+        }
+
+        /// <summary>Chữ viền đen trong bảng, cỡ theo tranh nhân K</summary>
+        Label Txt(string t, float size, string col, bool bold = false, TextAnchor align = TextAnchor.MiddleLeft)
+        {
+            var l = new Label(t ?? "") { pickingMode = PickingMode.Ignore }; if (bold) UseBold(l);
+            l.style.fontSize = Mathf.Max(9, size * K); l.style.color = C(col); l.style.unityTextAlign = align;
+            l.style.unityTextOutlineColor = Color.black; l.style.unityTextOutlineWidth = 0.16f;
+            l.style.whiteSpace = WhiteSpace.NoWrap; l.style.overflow = Overflow.Hidden; l.style.textOverflow = TextOverflow.Ellipsis;
+            NoBox(l);
+            return l;
+        }
+
+        /// <summary>Đầu bảng: dải xanh ngọc, tên cột căn giữa theo bề rộng (điểm ảnh tranh)</summary>
+        void Header(Jx2Win w, (string name, float width)[] cols)
+        {
+            var h = w.Box(TX, HEAD_Y, TW, 22); h.style.flexDirection = FlexDirection.Row;
+            h.style.backgroundColor = C("#2f7a70", 0.95f); Radius(h, 2 * K);
+            Border(h, "#7fd8c4", 0.55f);
+            foreach (var (name, width) in cols)
+            {
+                var l = Txt(name, 12, HEADC, true, TextAnchor.MiddleCenter); l.style.width = width * K; l.style.height = Length.Percent(100);
+                h.Add(l);
+            }
+        }
+
+        /// <summary>Một dòng bảng ở vị trí i của trang: nền nâu như mẫu, dòng đang chọn sáng hơn viền vàng; chạm cả dòng là chọn</summary>
+        VisualElement RowBox(Jx2Win w, int i, bool sel, Action click)
+        {
+            var r = w.Box(TX, ROW_Y + i * ROW, TW, ROW - 3, true); r.style.flexDirection = FlexDirection.Row; r.style.alignItems = Align.Center;
+            r.style.backgroundColor = sel ? C("#a3804f", 0.78f) : C("#6e5638", 0.62f); Radius(r, 2 * K);
+            Border(r, sel ? "#ffd36b" : "#b08a4a", sel ? 0.9f : 0.35f);
+            r.RegisterCallback<ClickEvent>(_ => click());
+            return r;
+        }
+
+        /// <summary>Một ô của dòng: bề rộng cố định (điểm ảnh tranh), các dòng chữ xếp dọc</summary>
+        VisualElement ColBox(VisualElement row, float width, Align align = Align.Center)
+        {
+            var c = new VisualElement { pickingMode = PickingMode.Ignore }; c.style.width = width * K; c.style.flexShrink = 0;
+            c.style.justifyContent = Justify.Center; c.style.alignItems = align; c.style.paddingLeft = c.style.paddingRight = 3 * K;
+            row.Add(c); return c;
+        }
+
+        /// <summary>Ô đầu của dòng: ô món và hai dòng chữ (tên, dòng phụ)</summary>
+        void NameCol(VisualElement row, float width, VisualElement cell, string name, string nameCol, string sub)
+        {
+            var c = new VisualElement { pickingMode = PickingMode.Ignore }; c.style.width = width * K; c.style.flexShrink = 0;
+            c.style.flexDirection = FlexDirection.Row; c.style.alignItems = Align.Center; c.style.paddingLeft = 4 * K;
+            cell.style.marginRight = 6 * K; cell.style.marginBottom = 0; c.Add(cell);
+            var t = new VisualElement { pickingMode = PickingMode.Ignore }; t.style.flexShrink = 1; t.style.minWidth = 0;
+            t.Add(Txt(name, 12, nameCol, true)); t.Add(Txt(sub, 11, DIMC));
+            c.Add(t); row.Add(c);
+        }
+
+        /// <summary>Chuyển trang: Trước, số trang, Sau ở giữa hàng đáy</summary>
+        void Pager(Jx2Win w, int count)
+        {
+            int pages = Math.Max(1, (count + ROWS - 1) / ROWS); if (page >= pages) page = pages - 1;
+            StallPanel.TextBtn(w, "btn_2", 232, FOOT_Y, 47, 21, "Trước", "Trang trước", () => { page--; pick = -1; Host.Refresh(); }, page > 0);
+            w.Text($"{page + 1}/{pages}", 281, FOOT_Y, 36, 21, 12, TEXT, TextAnchor.MiddleCenter);
+            StallPanel.TextBtn(w, "btn_2", 319, FOOT_Y, 47, 21, "Sau", "Trang sau", () => { page++; pick = -1; Host.Refresh(); }, page < pages - 1);
+        }
+
+        /// <summary>Dòng báo ở góc trái hàng đáy (lỗi đỏ, đã làm xanh)</summary>
+        void Footer(Jx2Win w)
+        {
+            string m = Msg ?? Note; if (m == null) return;
+            w.Text(m, 12, FOOT_Y, 216, 21, 11, Msg != null ? GearUi.RED : GearUi.UP);
+        }
+
+        /// <summary>Cột phải: nền tối viền xanh ngọc như bảng Sạp hàng</summary>
+        VisualElement SideBox()
+        {
+            var col = new VisualElement(); col.style.width = SIDE; col.style.flexShrink = 0;
+            col.style.backgroundColor = new Color(0.03f, 0.07f, 0.075f, 0.94f); Radius(col, 4);
+            col.style.borderLeftWidth = col.style.borderRightWidth = col.style.borderTopWidth = col.style.borderBottomWidth = 1;
+            col.style.borderLeftColor = col.style.borderRightColor = col.style.borderTopColor = col.style.borderBottomColor = C("#3f7f74");
+            col.style.paddingLeft = col.style.paddingRight = 10; col.style.paddingTop = col.style.paddingBottom = 8;
+            col.style.maxHeight = WH * K;
             return col;
         }
 
-        /// <summary>Lượt trả giá gần đây, mỗi lô một dòng theo lượt mới nhất</summary>
-        void AucMine(Game g)
+        /// <summary>Thẻ món trong cột phải: đồ so với đồ đang mặc, món hàng thì thẻ món hàng</summary>
+        void CardInto(VisualElement col, Game g, Item it, string goods)
         {
-            var seen = new HashSet<string>(); int n = 0;
-            foreach (var b in g.AucMine())
+            float cw = SIDE - 22;
+            GearUi.ArtScale = 0.5f;
+            try
             {
-                if (!seen.Add(b.S + ":" + b.I)) continue;
-                var l = g.AucLotOf(b); if (l == null) continue; n++;
-                string st = b.Done ? (b.Back ? "Thua, tiền đã về lại" : b.Buy ? "Đã mua đứt" : "Đã thắng")
-                          : b.Back ? "Bị vượt giá, tiền đã về lại" : "Đang dẫn";
-                var row = Row(); row.style.justifyContent = Justify.SpaceBetween; row.style.marginBottom = 4;
-                var left = new VisualElement(); left.style.flexShrink = 1;
-                left.Add(LblB(Game.AucName(l), 13, l.It != null ? Theme.QHex(l.It.Q) : "#f6ead0"));
-                left.Add(Lbl($"Phiên {HourMin(Game.AucStartMs(b.S))}, bạn trả {Fmt.Money(b.Amt)}", 12, GearUi.DIM));
-                row.Add(left);
-                row.Add(Lbl(st, 12, b.Back ? "#ffb27a" : "#9ff0c4"));
-                list.Add(row);
+                if (it != null)
+                {
+                    var cur = g.C.Equip[Items.EquipSlot(g.C.Equip, it)]; double now = Chars.CharPower(g.C);
+                    col.Add(GearUi.Card(g, it, cur != null ? "Món đấu giá" : "Ô đang trống", true, true, cur, Chars.PowerWith(g.C, it) - now, cw));
+                    if (!Chars.CanEquip(g.C, it)) col.Add(Lbl("Bạn chưa mặc được món này.", 12, GearUi.RED));
+                }
+                else if (goods != null) col.Add(GearUi.GoodsCard(g, goods, cw));
             }
-            if (n == 0) list.Add(GearUi.Dim("Bạn chưa trả giá món nào.", 12));
+            finally { GearUi.ArtScale = 1f; }
         }
 
-        /// <summary>Hòm đấu giá: món đã thắng lúc túi đầy, nút Lấy vào túi</summary>
-        void AucBox(Game g)
+        Button SideBtn(string text, Action fn, string why, string bg = "#2d3a22")
         {
-            var box = g.AucBoxList;
-            if (box.Count == 0) { list.Add(GearUi.Dim("Hòm trống. Món thắng đấu giá lúc túi đầy sẽ nằm ở đây, giữ mãi không mất.", 12)); return; }
-            for (int i = 0; i < box.Count; i++)
-            {
-                var e = box[i]; int k = i;
-                var row = Row(); row.style.alignItems = Align.Center; row.style.marginBottom = 4;
-                if (e.It != null) row.Add(GearUi.Cell(g, e.It, false, false, () => { }, 44));
-                else row.Add(GearUi.GoodsCell(g, e.Goods, false, () => { }, 44, e.N));
-                string name = e.It != null ? Items.ItemName(e.It) + (e.It.Plus > 0 ? " +" + Fmt.Num(e.It.Plus) : "") : (ItemLooks.Goods(e.Goods)?.Name ?? e.Goods) + (e.N > 1 ? " × " + Fmt.Num(e.N) : "");
-                var nl = LblB(name, 13, e.It != null ? Theme.QHex(e.It.Q) : "#f6ead0"); nl.style.flexGrow = 1; nl.style.marginLeft = 6; row.Add(nl);
-                string why = g.AucTakeWhy(k);
-                var take = Btn("Lấy", Act(() => { if (!g.AucTake(k)) Fail(g.AucTakeWhy(k) ?? "Không lấy được."); }), "#2d3a22", 12);
-                if (why != null) take.tooltip = why;
-                row.Add(GearUi.Disable(take, why == null));
-                list.Add(row);
-            }
+            var b = Btn(text, Act(fn), bg, 12); b.style.marginRight = 6; b.style.marginBottom = 4;
+            if (why != null) b.tooltip = why;
+            return GearUi.Disable(b, why == null);
         }
 
-        void Buys(Game g)
-        {
-            Body.Add(GearUi.Dim("Đơn thu mua của các sạp đang bày. Muốn bán thì phải đứng cạnh sạp; bot hết tiền trong ví thì thôi thu.", 13));
-            var fr = Row(true); fr.style.marginTop = 4; fr.style.marginBottom = 4;
-            for (int i = 0; i < FILTERS.Length; i++) { int k = i; fr.Add(GearUi.Toggle(FILTERS[i], filter == i, () => { filter = k; scrollAt = Vector2.zero; Host.Refresh(); })); }
-            Body.Add(fr);
-            var purse = GearUi.Purse(g, false, true); Body.Add(purse);
-            AddMsg();
+        /* ---------------- Tab Mua: phiên đấu giá đang chạy ---------------- */
 
+        static string LeadShort(Game g, Game.AucLot l) =>
+            l.Closed ? "Mua đứt" : l.Lead == null ? "Chưa ai" : l.Lead == Game.AUC_ME ? "Bạn dẫn" : g.GhById(l.Lead)?.Def.Name ?? "Có người";
+
+        VisualElement Mua(Game g, Jx2Win w)
+        {
+            double s = g.AucSlot; aucSlot = s; aucSec = -1;
+            w.Text($"Phiên {Game.AucHourMin(Game.AucStartMs(s))} tới {Game.AucHourMin(Game.AucStartMs(s + 1))}", 14, 63, 150, 20, 12, "#f3d27a");
+            w.Text("Còn", 166, 63, 30, 20, 12, DIMC);
+            int left = (int)Math.Ceiling(g.AucLeft);
+            clock = w.Text(Clock(left), 196, 63, 60, 20, 13, left < 300 ? "#ff9c86" : GOOD);
+            Header(w, new[] { ("Tên vật phẩm", 222f), ("Phẩm cấp", 76f), ("Người bán", 104f), ("Giá", 112f), ("Dẫn giá", 70f) });
+            var lots = g.AucLots(); if (pick >= lots.Length) pick = -1;
+            double power = Chars.CharPower(g.C);
+            for (int i = 0; i < lots.Length; i++)
+            {
+                var l = lots[i]; int k = i; bool sel = pick == i;
+                var r = RowBox(w, i, sel, () => { pick = pick == k ? -1 : k; Msg = null; Note = null; Host.Refresh(); });
+                var cell = l.It != null ? GearUi.Cell(g, l.It, sel, GearUi.Better(g.C, l.It, power), () => { }, 40 * K) : GearUi.GoodsCell(g, l.Goods, sel, () => { }, 40 * K, l.N);
+                double q = l.It != null ? l.It.Q : ItemLooks.Goods(l.Goods)?.Quality ?? 0;
+                NameCol(r, 222, cell, Game.AucName(l), l.It != null ? Theme.QHex(q) : TEXT, l.It != null ? $"Cấp {Fmt.Num(l.It.Lvl)}" : "Ngự Các");
+                ColBox(r, 76).Add(Txt(Items.Q_NAME[Mathf.Clamp((int)q, 0, Items.Q_NAME.Length - 1)], 12, Theme.QHex(q), true, TextAnchor.MiddleCenter));
+                ColBox(r, 104).Add(Txt(g.GhById(l.Seller)?.Def.Name ?? "Giang hồ", 12, WHO, true, TextAnchor.MiddleCenter));
+                var pc = ColBox(r, 112, Align.FlexStart);
+                pc.Add(Txt((l.Lead == null ? "Khởi điểm " : "Giá đấu ") + Fmt.Money(l.Price), 11, "#ffffff"));
+                pc.Add(Txt("Giá chốt " + Fmt.Money(l.Buyout), 11, DIMC));
+                ColBox(r, 70).Add(Txt(LeadShort(g, l), 11, l.Lead == Game.AUC_ME ? GOOD : l.Lead == null ? DIMC : WARNC, true, TextAnchor.MiddleCenter));
+            }
+            // Hàng đáy: Giá đấu (trả mức thấp nhất) và Giá chốt (mua đứt) cho món đang chọn, như hai nút của cửa sổ mẫu
+            string bidWhy = pick < 0 ? "Chạm một món trước." : g.AucBidWhy(pick, g.AucMin(pick)), buyWhy = pick < 0 ? "Chạm một món trước." : g.AucBuyWhy(pick);
+            int pi = pick;
+            StallPanel.TextBtn(w, "btn_4", 452, FOOT_Y, 67, 21, "Giá đấu", bidWhy ?? "Trả mức thấp nhất", Act(() => Bid(g, pi, g.AucMin(pi))), bidWhy == null);
+            StallPanel.TextBtn(w, "btn_4", 524, FOOT_Y, 67, 21, "Giá chốt", buyWhy ?? "Mua đứt", Act(() => Buy(g, pi)), buyWhy == null);
+            if (Msg == null && Note == null) w.Text("Mỗi 15 phút một phiên, chốt đúng giờ.", 12, FOOT_Y, 216, 21, 11, DIMC);
+
+            var side = SideBox();
+            if (pick < 0)
+            {
+                side.Add(LblB("Đấu giá giang hồ", 15, "#ffd36b"));
+                side.Add(GearUi.Dim("Mỗi 15 phút một phiên mới, bốn món đấu cùng lúc và chốt đúng giờ, không gia hạn.", 12));
+                side.Add(GearUi.Dim("Trả giá thì tiền bị giữ; có người trả cao hơn thì tiền về lại ngay. Thắng thì món vào túi, túi đầy thì vào Hòm.", 12));
+                side.Add(GearUi.Dim("Chạm một món trong bảng để xem chi tiết và trả giá.", 12));
+                return side;
+            }
+            var lot = lots[pick];
+            side.Add(LblB(Game.AucName(lot), 14, lot.It != null ? Theme.QHex(lot.It.Q) : "#ffd36b"));
+            var scroll = GearUi.ScrollMax(WH * K - 150);
+            CardInto(scroll, g, lot.It, lot.Goods);
+            side.Add(scroll);
+            side.Add(Lbl($"Khởi điểm {Fmt.Money(lot.Start)}, giá chốt {Fmt.Money(lot.Buyout)}, {Fmt.Num(lot.Bids)} lượt", 12, GearUi.DIM));
+            double min = g.AucMin(pick), basis = lot.Lead == null ? lot.Start : lot.Price;
+            double up10 = Math.Max(min, UpBac(basis * 1.1)), up25 = Math.Max(min, UpBac(basis * 1.25));
+            var br = Row(true); br.style.marginTop = 6;
+            br.Add(SideBtn("Trả " + Fmt.Money(min), () => Bid(g, pi, min), g.AucBidWhy(pick, min)));
+            if (up10 > min) br.Add(SideBtn("Trả " + Fmt.Money(up10), () => Bid(g, pi, up10), g.AucBidWhy(pick, up10)));
+            if (up25 > up10) br.Add(SideBtn("Trả " + Fmt.Money(up25), () => Bid(g, pi, up25), g.AucBidWhy(pick, up25)));
+            br.Add(SideBtn("Mua đứt " + Fmt.Money(lot.Buyout), () => Buy(g, pi), buyWhy, "#5a4020"));
+            side.Add(br);
+            if (bidWhy != null) side.Add(Lbl(bidWhy, 12, GearUi.WARN));
+            return side;
+        }
+
+        void Bid(Game g, int i, double amt)
+        {
+            if (i < 0 || !g.AucBid(i, amt)) Fail(i < 0 ? "Chạm một món trước." : g.AucBidWhy(i, amt) ?? "Không trả giá được.");
+            else Note = "Đã trả giá, tiền được giữ tới khi chốt.";
+        }
+
+        void Buy(Game g, int i)
+        {
+            if (i < 0 || !g.AucBuy(i)) Fail(i < 0 ? "Chạm một món trước." : g.AucBuyWhy(i) ?? "Không mua đứt được.");
+            else { Note = "Đã mua đứt."; pick = -1; }
+        }
+
+        /* ---------------- Tab Bán: đơn thu mua của sạp bot ---------------- */
+
+        List<Order> Orders(Game g)
+        {
             string map = g.Map.Def.Id; var rows = new List<Order>();
             foreach (var x in g.Gh)
             {
@@ -287,57 +362,158 @@ namespace LacKiem.Runtime.UI
                 c = b.O.Price.CompareTo(a.O.Price); if (c != 0) return c;
                 return string.CompareOrdinal(a.Bot.Def.Id, b.Bot.Def.Id);
             });
-
-            list = GearUi.ScrollMax(420);
-            if (rows.Count == 0)
-                list.Add(GearUi.Dim(filter == 0 ? "Quanh đây không sạp nào đang thu mua. Chọn \"Mọi nơi\" để xem sạp ở thành khác." :
-                                    filter == 1 ? "Không sạp nào đang thu món bạn có." : "Giang hồ chưa ai bày sạp thu mua.", 13));
-            foreach (var r in rows) list.Add(RowOf(g, r));
-            Body.Add(list);
-            UiB.Restore(list, scrollAt);
+            return rows;
         }
 
-        VisualElement RowOf(Game g, Order r)
+        static string GoodsName(string id) => id == "iron" ? "Tinh thiết" : ItemLooks.Goods(id)?.Name ?? id;
+
+        string Where(Order r) => !r.Here ? (World.MAP.Has(r.Bot.S.Map ?? "") ? World.MAP[r.Bot.S.Map].Name : "Thành khác")
+                                 : r.Near ? "Cạnh bạn" : r.Dist >= 0 ? $"{Fmt.Num(Math.Round(r.Dist))} ô" : "Quanh đây";
+
+        VisualElement Ban(Game g, Jx2Win w)
         {
-            var o = r.O; string botId = r.Bot.Def.Id; int idx = r.I;
-            var box = Row(); box.style.alignItems = Align.Center; box.style.marginBottom = 4; box.style.paddingLeft = box.style.paddingRight = 6;
-            box.style.paddingTop = box.style.paddingBottom = 4; Radius(box, 4);
-            box.style.backgroundColor = new Color(0.08f, 0.06f, 0.045f, botId == Focus ? 0.95f : 0.6f);
-            if (botId == Focus) Border(box, "#c9a24a", 0.6f);
-
-            // Ô món: tranh món hàng (số góc dưới là số bạn đang có); tinh thiết chưa có tranh nên ghi chữ
-            if (o.Goods != "iron" && ItemLooks.Goods(o.Goods) != null) box.Add(GearUi.GoodsCell(g, o.Goods, false, () => { }, 48, r.Owned));
-            else
+            for (int i = 0; i < FILTERS.Length; i++)
             {
-                var cell = new VisualElement(); cell.style.width = cell.style.height = 48; cell.style.marginRight = 4; Radius(cell, 3);
-                cell.style.backgroundColor = C("#2a2722"); Border(cell, "#8a8478", 0.7f);
-                var l = Lbl("Tinh thiết", 10, "#d8d2c6", true); l.style.unityTextAlign = TextAnchor.MiddleCenter; Abs(l, 0, 0, 0, 0); cell.Add(l);
-                box.Add(cell);
+                int k = i;
+                TabBtn(w, "btn_4", 12 + i * 72, 62, 67, 21, FILTERS[i], filter == i, () => { filter = k; pick = -1; page = 0; Host.Refresh(); });
             }
-
-            var mid = new VisualElement(); mid.style.flexGrow = 1; mid.style.flexShrink = 1; mid.style.marginLeft = 6;
-            string name = o.Goods == "iron" ? "Tinh thiết" : ItemLooks.Goods(o.Goods)?.Name ?? o.Goods;
-            mid.Add(LblB(name, 14, "#f6ead0"));
-            mid.Add(Lbl($"{Fmt.Money(o.Price)} mỗi cái, cần {Fmt.Num(o.Left)}, bạn có {Fmt.Num(r.Owned)}", 12, GearUi.DIM));
-            string where = !r.Here ? (World.MAP.Has(r.Bot.S.Map ?? "") ? "ở " + World.MAP[r.Bot.S.Map].Name : "ở thành khác")
-                         : r.Near ? "ngay cạnh bạn" : r.Dist >= 0 ? $"cách {Fmt.Num(Math.Round(r.Dist))} ô" : "quanh đây";
-            mid.Add(Lbl($"Sạp {r.Bot.Def.Name}, {where}", 12, r.Near ? "#9ff0c4" : r.Here ? "#e8dcc8" : GearUi.DIM));
-            box.Add(mid);
-
-            var btns = Row(); btns.style.flexShrink = 0; btns.style.marginLeft = 6;
-            if (r.Near)
+            Header(w, new[] { ("Món cần mua", 222f), ("Còn cần", 76f), ("Người mua", 104f), ("Giá mỗi cái", 112f), ("Vị trí", 70f) });
+            var rows = Orders(g); Pager(w, rows.Count);
+            if (pick >= rows.Count) pick = -1;
+            for (int n = 0; n < ROWS; n++)
             {
-                string why = g.StallSellWhy(botId, idx);
-                var one = Btn("Bán 1", Act(() => { if (g.StallSell(botId, idx, 1) < 1) Fail(g.StallSellWhy(botId, idx) ?? "Không bán được."); else Note = "Đã bán 1 cái."; }), "#2d3a22", 12);
-                var all = Btn("Bán hết", Act(() => { double n = g.StallSell(botId, idx, double.MaxValue); if (n < 1) Fail(g.StallSellWhy(botId, idx) ?? "Không bán được."); else Note = $"Đã bán {Fmt.Num(n)} cái."; }), "#2d3a22", 12);
-                all.style.marginLeft = 6;
-                if (why != null) { one.tooltip = why; all.tooltip = why; }
-                btns.Add(GearUi.Disable(one, why == null)); btns.Add(GearUi.Disable(all, why == null));
+                int idx = page * ROWS + n; if (idx >= rows.Count) break;
+                var o = rows[idx]; int k = idx; bool sel = pick == idx;
+                var r = RowBox(w, n, sel, () => { pick = pick == k ? -1 : k; Msg = null; Note = null; Host.Refresh(); });
+                VisualElement cell;
+                if (o.O.Goods != "iron" && ItemLooks.Goods(o.O.Goods) != null) cell = GearUi.GoodsCell(g, o.O.Goods, sel, () => { }, 40 * K, o.Owned);
+                else
+                {
+                    cell = new VisualElement { pickingMode = PickingMode.Ignore }; cell.style.width = cell.style.height = 40 * K; Radius(cell, 3);
+                    cell.style.backgroundColor = C("#2a2722"); Border(cell, "#8a8478", 0.7f);
+                    var tl = Txt("Tinh thiết", 9, "#d8d2c6", true, TextAnchor.MiddleCenter); tl.style.position = Position.Absolute;
+                    tl.style.left = tl.style.right = tl.style.top = tl.style.bottom = 0; cell.Add(tl);
+                }
+                NameCol(r, 222, cell, GoodsName(o.O.Goods), TEXT, $"Bạn có {Fmt.Num(o.Owned)}");
+                ColBox(r, 76).Add(Txt(Fmt.Num(o.O.Left), 12, TEXT, true, TextAnchor.MiddleCenter));
+                ColBox(r, 104).Add(Txt(o.Bot.Def.Name, 12, WHO, true, TextAnchor.MiddleCenter));
+                ColBox(r, 112).Add(Txt(Fmt.Money(o.O.Price), 12, "#ffffff", false, TextAnchor.MiddleCenter));
+                ColBox(r, 70).Add(Txt(Where(o), 11, o.Near ? GOOD : o.Here ? TEXT : DIMC, false, TextAnchor.MiddleCenter));
             }
-            else if (r.Here)
-                btns.Add(Btn("Đi tới", () => { App.GoStall(botId, Id); Host.Close(); }, "#3a2a1a", 12));
-            box.Add(btns);
-            return box;
+            if (rows.Count == 0)
+                w.Text(filter == 0 ? "Quanh đây không sạp nào đang thu mua. Chọn \"Mọi nơi\" để xem sạp ở thành khác." :
+                       filter == 1 ? "Không sạp nào đang thu món bạn có." : "Giang hồ chưa ai bày sạp thu mua.", TX, 200, TW, 20, 12, DIMC, TextAnchor.MiddleCenter);
+
+            // Hàng đáy: đứng cạnh sạp thì Bán 1, Bán hết; sạp cùng map mà đứng xa thì Đi tới (tới nơi mở lại bảng ở tab này)
+            var side = SideBox();
+            if (pick < 0)
+            {
+                if (Msg == null && Note == null) w.Text("Bán phải đứng cạnh sạp.", 12, FOOT_Y, 216, 21, 11, DIMC);
+                side.Add(LblB("Bán cho sạp thu mua", 15, "#ffd36b"));
+                side.Add(GearUi.Dim("Đơn thu mua của các sạp bot đang bày. Muốn bán thì phải đứng cạnh sạp; bot hết tiền trong ví thì thôi thu.", 12));
+                side.Add(GearUi.Dim("Chạm một đơn trong bảng để bán hay đi tới sạp.", 12));
+                return side;
+            }
+            var sel0 = rows[pick]; string botId = sel0.Bot.Def.Id; int oi = sel0.I;
+            string why = sel0.Near ? g.StallSellWhy(botId, oi) : sel0.Here ? "Lại gần sạp mới bán được." : "Sạp ở thành khác.";
+            if (sel0.Near)
+            {
+                StallPanel.TextBtn(w, "btn_4", 452, FOOT_Y, 67, 21, "Bán 1", why ?? "Bán một cái", Act(() => Sell(g, botId, oi, 1)), why == null);
+                StallPanel.TextBtn(w, "btn_4", 524, FOOT_Y, 67, 21, "Bán hết", why ?? "Bán hết số đang có", Act(() => Sell(g, botId, oi, double.MaxValue)), why == null);
+            }
+            else if (sel0.Here)
+                StallPanel.TextBtn(w, "btn_4", 524, FOOT_Y, 67, 21, "Đi tới", "Đi tới sạp rồi mở lại bảng", () => { App.GoStall(botId, Id); Host.Close(); }, true);
+            side.Add(LblB(GoodsName(sel0.O.Goods), 14, "#ffd36b"));
+            if (sel0.O.Goods != "iron") CardInto(side, g, null, sel0.O.Goods);
+            side.Add(Lbl($"{sel0.Bot.Def.Name} trả {Fmt.Money(sel0.O.Price)} mỗi cái, còn cần {Fmt.Num(sel0.O.Left)}, bạn có {Fmt.Num(sel0.Owned)}.", 12, GearUi.DIM));
+            if (why != null) side.Add(Lbl(why, 12, GearUi.WARN));
+            return side;
+        }
+
+        void Sell(Game g, string botId, int i, double n)
+        {
+            double sold = g.StallSell(botId, i, n);
+            if (sold < 1) Fail(g.StallSellWhy(botId, i) ?? "Không bán được."); else Note = $"Đã bán {Fmt.Num(sold)} cái.";
+        }
+
+        /* ---------------- Tab Đấu giá: lượt người chơi đã trả giá ---------------- */
+
+        VisualElement Dau(Game g, Jx2Win w)
+        {
+            w.Text("Lượt trả giá gần đây, mỗi món một dòng", 14, 63, 300, 20, 12, "#f3d27a");
+            Header(w, new[] { ("Tên vật phẩm", 222f), ("Phiên", 76f), ("Người bán", 104f), ("Bạn trả", 112f), ("Kết quả", 70f) });
+            var list = new List<(AucBid b, Game.AucLot l)>(); var seen = new HashSet<string>();
+            foreach (var b in g.AucMine())
+            {
+                if (!seen.Add(b.S + ":" + b.I)) continue;
+                var l = g.AucLotOf(b); if (l != null) list.Add((b, l));
+            }
+            Pager(w, list.Count);
+            if (pick >= list.Count) pick = -1;
+            for (int n = 0; n < ROWS; n++)
+            {
+                int idx = page * ROWS + n; if (idx >= list.Count) break;
+                var (b, l) = list[idx]; int k = idx; bool sel = pick == idx;
+                var r = RowBox(w, n, sel, () => { pick = pick == k ? -1 : k; Host.Refresh(); });
+                var cell = l.It != null ? GearUi.Cell(g, l.It, sel, false, () => { }, 40 * K) : GearUi.GoodsCell(g, l.Goods, sel, () => { }, 40 * K, l.N);
+                NameCol(r, 222, cell, Game.AucName(l), l.It != null ? Theme.QHex(l.It.Q) : TEXT, l.It != null ? $"Cấp {Fmt.Num(l.It.Lvl)}" : "Ngự Các");
+                ColBox(r, 76).Add(Txt(Game.AucHourMin(Game.AucStartMs(b.S)), 12, TEXT, false, TextAnchor.MiddleCenter));
+                ColBox(r, 104).Add(Txt(g.GhById(l.Seller)?.Def.Name ?? "Giang hồ", 12, WHO, true, TextAnchor.MiddleCenter));
+                ColBox(r, 112).Add(Txt(Fmt.Money(b.Amt), 12, "#ffffff", false, TextAnchor.MiddleCenter));
+                string st = b.Done ? (b.Back ? "Thua" : b.Buy ? "Mua đứt" : "Thắng") : b.Back ? "Bị vượt" : "Đang dẫn";
+                ColBox(r, 70).Add(Txt(st, 11, b.Back ? WARNC : GOOD, true, TextAnchor.MiddleCenter));
+            }
+            if (list.Count == 0) w.Text("Bạn chưa trả giá món nào.", TX, 200, TW, 20, 12, DIMC, TextAnchor.MiddleCenter);
+            var side = SideBox();
+            if (pick < 0)
+            {
+                side.Add(LblB("Lượt trả giá", 15, "#ffd36b"));
+                side.Add(GearUi.Dim("Bị vượt giá hay thua thì tiền giữ đã về lại tiền mang theo. Lượt đã chốt giữ trong một ngày.", 12));
+                return side;
+            }
+            var (pb, pl) = list[pick];
+            side.Add(LblB(Game.AucName(pl), 14, pl.It != null ? Theme.QHex(pl.It.Q) : "#ffd36b"));
+            CardInto(side, g, pl.It, pl.Goods);
+            side.Add(Lbl($"Phiên {Game.AucHourMin(Game.AucStartMs(pb.S))}, bạn trả {Fmt.Money(pb.Amt)}.", 12, GearUi.DIM));
+            return side;
+        }
+
+        /* ---------------- Tab Hòm: món thắng lúc túi đầy ---------------- */
+
+        VisualElement Hom(Game g, Jx2Win w)
+        {
+            w.Text("Món thắng đấu giá lúc túi đầy, giữ mãi không mất", 14, 63, 310, 20, 12, "#f3d27a");
+            Header(w, new[] { ("Tên vật phẩm", 222f), ("Phẩm cấp", 76f), ("Số lượng", 104f), ("", 112f), ("", 70f) });
+            var box = g.AucBoxList; Pager(w, box.Count);
+            if (pick >= box.Count) pick = -1;
+            for (int n = 0; n < ROWS; n++)
+            {
+                int idx = page * ROWS + n; if (idx >= box.Count) break;
+                var e = box[idx]; int k = idx; bool sel = pick == idx;
+                var r = RowBox(w, n, sel, () => { pick = pick == k ? -1 : k; Msg = null; Note = null; Host.Refresh(); });
+                var cell = e.It != null ? GearUi.Cell(g, e.It, sel, false, () => { }, 40 * K) : GearUi.GoodsCell(g, e.Goods, sel, () => { }, 40 * K, e.N);
+                double q = e.It != null ? e.It.Q : ItemLooks.Goods(e.Goods)?.Quality ?? 0;
+                string name = e.It != null ? Items.ItemName(e.It) + (e.It.Plus > 0 ? " +" + Fmt.Num(e.It.Plus) : "") : GoodsName(e.Goods);
+                NameCol(r, 222, cell, name, e.It != null ? Theme.QHex(q) : TEXT, e.It != null ? $"Cấp {Fmt.Num(e.It.Lvl)}" : "Ngự Các");
+                ColBox(r, 76).Add(Txt(Items.Q_NAME[Mathf.Clamp((int)q, 0, Items.Q_NAME.Length - 1)], 12, Theme.QHex(q), true, TextAnchor.MiddleCenter));
+                ColBox(r, 104).Add(Txt(Fmt.Num(e.It != null ? 1 : e.N), 12, TEXT, false, TextAnchor.MiddleCenter));
+            }
+            if (box.Count == 0) w.Text("Hòm trống.", TX, 200, TW, 20, 12, DIMC, TextAnchor.MiddleCenter);
+            string why = pick < 0 ? "Chạm một món trước." : g.AucTakeWhy(pick); int pi = pick;
+            StallPanel.TextBtn(w, "btn_4", 524, FOOT_Y, 67, 21, "Lấy", why ?? "Lấy vào túi", Act(() =>
+            {
+                if (pi < 0 || !g.AucTake(pi)) Fail(pi < 0 ? "Chạm một món trước." : g.AucTakeWhy(pi) ?? "Không lấy được."); else { Note = "Đã lấy vào túi."; pick = -1; }
+            }), why == null);
+            var side = SideBox();
+            if (pick < 0)
+            {
+                side.Add(LblB("Hòm đấu giá", 15, "#ffd36b"));
+                side.Add(GearUi.Dim("Thắng đấu giá lúc túi đầy thì món nằm ở đây. Chạm một món rồi bấm Lấy khi túi còn chỗ.", 12));
+                return side;
+            }
+            var pe = box[pick];
+            CardInto(side, g, pe.It, pe.Goods);
+            return side;
         }
     }
 }

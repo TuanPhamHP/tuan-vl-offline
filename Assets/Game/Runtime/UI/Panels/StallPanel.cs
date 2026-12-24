@@ -180,7 +180,7 @@ namespace LacKiem.Runtime.UI
                 var r = Row(true); r.style.marginTop = 10; r.style.alignItems = Align.Center;
                 r.Add(Lbl($"Sạp này đang thu mua {Fmt.Num(want)} món.", 12, "#ffd36b"));
                 string id = BotId;
-                var go = Btn("Xem ở Chợ", () => { MarketPanel.Tab = 0; MarketPanel.Focus = id; Host.Open("market"); }, "#2d3a22", 12); go.style.marginLeft = 6; r.Add(go);
+                var go = Btn("Xem ở Chợ", () => { MarketPanel.Tab = MarketPanel.TAB_BAN; MarketPanel.Focus = id; Host.Open("market"); }, "#2d3a22", 12); go.style.marginLeft = 6; r.Add(go);
                 scroll.Add(r);
             }
             col.Add(scroll);

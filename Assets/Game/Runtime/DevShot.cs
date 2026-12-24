@@ -490,7 +490,7 @@ namespace LacKiem.Runtime
                     if (pn == "stall_uy" && g.Offs.Count > 0) { var ua = g.Offs.Find(x => LacKiem.Sim.Game.OffShop(g.PcBotId(x))) ?? g.Offs[0]; LacKiem.Runtime.UI.StallPanel.BotId = g.PcBotId(ua); g.Player.X = ua.X + 1.2; g.Player.Y = ua.Y; }
                     if (pn == "stall") { var sa = g.Pcs.Find(x => g.PcSign(x) != null); if (sa != null) { LacKiem.Runtime.UI.StallPanel.BotId = g.PcDef(sa).Id; g.Player.X = sa.X + 1.2; g.Player.Y = sa.Y; } }
                     // Bảng Chợ, tab Đấu giá
-                    LacKiem.Runtime.UI.MarketPanel.Tab = pn == "market_dg" ? 1 : 0;
+                    LacKiem.Runtime.UI.MarketPanel.Tab = pn == "market_dg" ? LacKiem.Runtime.UI.MarketPanel.TAB_MUA : LacKiem.Runtime.UI.MarketPanel.TAB_BAN;
                     // Bảng Chợ: đứng sát sạp đầu tiên có đơn thu mua để hiện nút Bán
                     if (pn == "market") { var sa = g.Pcs.Find(x => g.PcSign(x) != null && g.StallBuys(g.PcDef(x).Id)?.Count > 0); if (sa != null) { g.Player.X = sa.X + 1.2; g.Player.Y = sa.Y; } }
                     // Cửa sổ chat: dựng sẵn một lời hỏi mua (món đầu tiên trong túi) để soi dải Bán, Không bán
