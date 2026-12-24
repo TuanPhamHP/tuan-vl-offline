@@ -184,6 +184,22 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void AutoChau()
+        {
+            // sim (AutoQuest, AutoEquip): giám định rồi đeo châu vào ô trống qua lệnh công khai; auto trong game không đụng tới châu
+            foreach (bool sim in new[] { true, false })
+            {
+                var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Bot.AutoQuest = sim; c.Bot.AutoEquip = true;
+                c.Sect = "vodang"; c.Branch = "daogia"; c.Lvl = 100; c.Mats[ThuongHai.Unid(5, false)] = 2;
+                var g = new Game(c, 7); var bot = new LacKiem.Bot.Bot(g); bot.Start();
+                for (int i = 0; i < 80; i++) { g.Tick(0.05); bot.Tick(0.05); g.Events.Clear(); }
+                int worn = 0; foreach (var kv in c.Pearls) if (kv.Value != null) worn++;
+                if (sim) { Assert.AreEqual(0, g.UnidCount(5, false), 1e-9, "sim giám định hết"); Assert.GreaterOrEqual(worn, 1, "sim đeo châu"); }
+                else { Assert.AreEqual(2, g.UnidCount(5, false), 1e-9, "auto trong game giám định"); Assert.AreEqual(0, worn); }
+            }
+        }
+
+        [Test]
         public void SaveBan24()
         {
             var g = Ready(); g.C.Mats[ThuongHai.Unid(6, true)] = 1; Assert.IsTrue(g.IdentifyPearl(6, true));

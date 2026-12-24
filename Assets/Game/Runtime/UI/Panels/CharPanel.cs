@@ -103,7 +103,9 @@ namespace LacKiem.Runtime.UI
             xr.Add(GearUi.Bar(c.Lvl >= World.LEVEL_MAX ? 1 : (float)(need > 0 ? c.Xp / need : 0), Theme.Col(tone.Ac2), 5));
             var xv = Lbl(c.Lvl >= World.LEVEL_MAX ? "  đã đầy" : $"  {Fmt.Short(c.Xp)} / {Fmt.Short(need)}", 11, Theme.TX2); xv.style.flexShrink = 0; xr.Add(xv);
             scroll.Add(xr);
-            var rb = Lbl($"Trùng sinh {Fmt.Num(c.Rebirth)} lần", 11, Theme.TX3); rb.style.marginTop = 2; scroll.Add(rb);
+            var rb = Lbl($"Trùng sinh {Fmt.Num(c.Rebirth)} lần", 11, Theme.TX3); rb.style.marginTop = 2;
+            // Nút Thương Hải Châu (btnLeftPearl của JX2) cạnh dòng trùng sinh
+            var rr = Row(); rr.style.justifyContent = Justify.SpaceBetween; rr.style.alignItems = Align.Center; rr.Add(rb); rr.Add(PearlPanel.OpenBtn(Host, 30, true)); scroll.Add(rr);
 
             /* ---- Ba loại điểm (docs/thiet-ke/giao-dien/diem-va-tui.md mục 7.1): chạm một hàng thì mở bảng bậc ngay bên dưới ---- */
             var pts = GearUi.El(); pts.style.marginTop = 8;
@@ -297,6 +299,7 @@ namespace LacKiem.Runtime.UI
             var info = Row(); info.style.flexShrink = 0; info.style.marginTop = 5; info.style.justifyContent = Justify.SpaceBetween;
             info.Add(Lbl($"{sd?.Name ?? c.Sect} · cấp {Fmt.Num(c.Lvl)}" + (c.Lvl >= World.LEVEL_MAX ? " (tối đa)" : ""), 12, Theme.TX1, true));
             info.Add(Lbl($"Trùng sinh {Fmt.Num(c.Rebirth)}", 10, Theme.TX3));
+            info.Add(PearlPanel.OpenBtn(Host, 18, false));
             blk.Add(info);
             double need = World.XpNeed(c.Lvl, c.Rebirth);
             var xr = Row(); xr.style.flexShrink = 0; xr.style.marginTop = 3;

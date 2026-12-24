@@ -222,6 +222,8 @@ namespace LacKiem.EditorTools
                 (LacKiem.Data.Jx2Books.SRC_ICONS, LacKiem.Data.Jx2Books.ICONS), (LacKiem.Data.Jx2Books.SRC_BIG, LacKiem.Data.Jx2Books.BIG),
                 // Icon gốc JX2 của vật phẩm nhiệm vụ, Rương Đưa Thư (Tools/Jx2Gen/gen_goods.py)
                 (LacKiem.Data.Jx2Goods.SRC_ICONS, LacKiem.Data.Jx2Goods.ICONS),
+                // Icon Thương Hải Châu (Tools/Jx2Gen/gen_left_pearl.py), tải lần đầu mở bảng châu hay thấy viên châu
+                (LacKiem.Data.ThuongHai.SRC_ICONS, LacKiem.Data.ThuongHai.ICONS),
             };
             foreach (var (a, b) in mt)
             {

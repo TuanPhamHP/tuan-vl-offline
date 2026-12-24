@@ -61,6 +61,22 @@ ART = {
     # thanh tiêu đề của bảng quản lý bang hội 600 × 453, nút tab của khung lớn 76 × 24
     'dg_frame': (r'\UImage\第三版\b帮派\b帮会管理面版_底图1.spr', 'fbaf8bf7'),
     'tab_big': (r'\UImage\第三版\t通用\a按钮\d大面版分页按钮_a.spr', '24414e0e'),
+    # Cửa sổ Thương Hải Châu (ini shiina/e1bf0ad9, 600 × 435; docs/thiet-ke/thuong-hai-chau.md): khung chung, nền lớn, nền vỏ sò của bảy ô,
+    # ô châu, ô vuông, ô tròn, nền kết quả, nền tách, nút bốn chữ (khung 0 thường, 1 nhấn, 2 xám), khung chữ, mũi tên, nút hỏi
+    'lp_frame': (r'\UImage\第三版\t通用\t图素\d底\底版_1.spr', '5fb43a84'),
+    'lp_big': (r'\UImage\第三版\c沧海遗珠\大底版.spr', 'f18ba29c'),
+    'lp_shell': (r'\UImage\第三版\c沧海遗珠\底版1.spr', '32507782'),
+    'lp_slot': (r'\UImage\第三版\c沧海遗珠\水魂装备底.spr', '53ccd907'),
+    'lp_cell': (r'\UImage\第三版\c沧海遗珠\装备底图-方.spr', 'fc28ff09'),
+    'lp_round': (r'\UImage\第三版\c沧海遗珠\装备底图.spr', '944fcbc6'),
+    'lp_base3': (r'\UImage\第三版\c沧海遗珠\底版3.spr', '09646086'),
+    'lp_base2': (r'\UImage\第三版\c沧海遗珠\底版2.spr', '0fee7a04'),
+    'lp_tab': (r'\UImage\第三版\c沧海遗珠\4字按钮.spr', 'c3cb8c3f'),
+    'lp_inner': (r'\UImage\第三版\t通用\t图素\d底\内底_3.spr', '63615299'),
+    'lp_arrow': (r'\UImage\第三版\j技能\w武功技能\e娥眉佛家\03_箭头.spr', '0ac4352e'),
+    'btn_help': (r'\UImage\第三版\t通用\a按钮\w问号_a.spr', '462a8653'),
+    # Nút mở bảng châu trong giao diện F3 (btnLeftPearl của client-pak/shiina/d7f84ff7.ini, tip "Thương Hải Châu")
+    'btn_left_pearl': (r'\UImage\第三版\c沧海遗珠\官印按钮.spr', '1a8f5172'),
 }
 
 

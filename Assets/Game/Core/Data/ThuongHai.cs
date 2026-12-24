@@ -332,16 +332,70 @@ namespace LacKiem.Data
         }
 
         // ---------------- hiển thị ----------------
+        /// <summary>Một dòng của món châu để hiện: chữ JX2 của dòng (/v1 là chỗ trị), trị hiện (trị bảng chia 10), dòng chính hay phụ, số lần tôi luyện trúng</summary>
+        public struct LpLine { public string Desc; public double V; public bool Main; public double Hits; }
+        /// <summary>Các dòng của món châu theo thứ tự trên món (dòng chính trước), mỗi mã dòng một lần dù ra nhiều khóa chỉ số</summary>
+        public static List<LpLine> LinesOf(Item it)
+        {
+            var r = new List<LpLine>(); var p = Of(it); if (p == null || it.Affix == null) return r;
+            var seen = new HashSet<string>();
+            foreach (var f in it.Affix)
+            {
+                if (f.J == null || f.J.Length < 2 || !seen.Add(f.J) || !int.TryParse(f.J.Substring(1), out var id)) continue;
+                var a = Attr(id); if (a == null) continue;
+                bool main = f.J[0] == 'm'; double hits = f.L ?? 0;
+                double raw = main ? (a.Vals != null && p.Lv <= a.Vals.Length ? a.Vals[p.Lv - 1] : 0) : a.A + hits * a.B;
+                r.Add(new LpLine { Desc = a.Desc, V = raw / RAW_DIV, Main = main, Hits = hits });
+            }
+            return r;
+        }
+        /// <summary>Chữ đủ của một dòng: thay /v1 (bảng dòng châu) hay /1 (item_attribute) bằng trị đã định dạng; chữ không có chỗ trị thì giữ nguyên</summary>
+        public static string Fill(string desc, string num) =>
+            desc == null ? "" : desc.Contains("/v1") ? desc.Replace("/v1", num) : desc.Contains("/1") ? desc.Replace("/1", num) : desc;
+        /// <summary>Một dòng bộ để hiện: chữ, trị (dòng chung), có trị không, có tác dụng trong game không, dòng riêng lưu phái</summary>
+        public struct LpSuitText { public string Desc; public double V; public bool HasV, Live, Route; }
+        /// <summary>
+        /// Các dòng của một bậc bộ để hiện với nhánh branch: dòng chung (trị ở cấp dòng), rồi dòng riêng của đúng lưu phái (một hàng
+        /// item_attribute có thể ra hai loại hiệu ứng cùng chữ, gộp làm một; có tác dụng khi game giải được ít nhất một loại)
+        /// </summary>
+        public static List<LpSuitText> SuitTexts(LpSuit s, string branch)
+        {
+            var r = new List<LpSuitText>(); if (s == null) return r;
+            foreach (var l in s.Lines)
+            {
+                if (l.Route != 0) continue;
+                r.Add(new LpSuitText { Desc = l.Desc, V = (l.A + (l.Lv - 1) * l.B) / RAW_DIV, HasV = true, Live = KeysOf(l.Magic).Length > 0 });
+            }
+            foreach (var l in s.Lines)
+            {
+                if (l.Route == 0 || !OnRoute(l, branch)) continue;
+                bool live = SkillLine(l, out _, out _); int at = r.FindIndex(x => x.Route && x.Desc == l.Desc);
+                if (at >= 0) { var x = r[at]; x.Live |= live; r[at] = x; continue; }
+                r.Add(new LpSuitText { Desc = l.Desc, Live = live, Route = true });
+            }
+            return r;
+        }
+        /// <summary>Bậc lv của bộ mã id (null nếu không có)</summary>
+        public static LpSuit SuitAt(int id, int lv) { foreach (var s in SUITS) if (s.Id == id && s.Lv == lv) return s; return null; }
+        /// <summary>Mã các bộ theo thứ tự bảng (25 bộ, bậc cấp 1 đại diện cho tên và thứ tự loại)</summary>
+        public static List<LpSuit> SuitList() { var r = new List<LpSuit>(); foreach (var s in SUITS) if (s.Lv == 1) r.Add(s); return r; }
+
         /// <summary>Ô tranh trong atlas Jx2Data/pearl-icons.png (gen_left_pearl.py): châu theo (loại, cấp), viên chưa giám định, Bột Trân Châu, Tráp</summary>
         public const int ICON = 80, ICON_COLS = 8;
         public static int Cell(LpPearl p) => (p.Cat - 1) * 7 + (p.Lv - 1);
         public static int CellUnid(int lv) => 140 + (lv - 1);
         public const int CELL_DUST = 147, CELL_BOX = 148;
+        /// <summary>Tên tệp atlas trong StreamingAssets (bản web) và trong Jx2Data (Editor, bản máy tính); tiền tố tranh "lp:&lt;ô&gt;"</summary>
+        public const string ICONS = "jx2-pearl-icons.png", SRC_ICONS = "pearl-icons.png", ART = "lp:";
+        /// <summary>Ô của tranh "lp:&lt;ô&gt;"; tranh khác trả −1</summary>
+        public static int ArtCell(string art) => art != null && art.StartsWith(ART, StringComparison.Ordinal) && int.TryParse(art.Substring(ART.Length), out var i) ? i : -1;
+        /// <summary>Ô tranh của món châu; món khác trả −1</summary>
+        public static int CellOf(Item it) { var p = Of(it); return p == null ? -1 : Cell(p); }
         /// <summary>Thẻ món xếp chồng của Thương Hải Châu (ItemLooks.Goods hỏi tới khi id không có trong GOODS_LOOKS): tên, lời dẫn nguyên của JX2</summary>
         public static GoodsLook Look(string id)
         {
             if (id == DUST)
-                return new GoodsLook { Name = "Bột Trân Châu", Kind = "Nguyên liệu", Desc = "Bột nhận được khi tách Thương Hải Châu, nguyên liệu không thể thiếu khi tôi luyện Thương Hải Châu.", Art = "lp:" + CELL_DUST, Quality = 1 };
+                return new GoodsLook { Name = "Bột Trân Châu", Kind = "Nguyên liệu", Desc = "Bột nhận được khi tách Thương Hải Châu, nguyên liệu không thể thiếu khi tôi luyện Thương Hải Châu.", Art = ART + CELL_DUST, Quality = 1 };
             if (id == null || !id.StartsWith("thc_")) return null;
             var parts = id.Substring(4).Split('_');
             if (!int.TryParse(parts[0], out var lv) || lv < 1 || lv > 7) return null;
@@ -349,7 +403,7 @@ namespace LacKiem.Data
             {
                 Name = "Thương Hải Châu Cấp " + lv + " (Chưa giám định)", Kind = parts.Length > 1 ? "Thương Hải Châu (khóa)" : "Thương Hải Châu",
                 Desc = "Thương Hải Châu chưa giám định. Vào hệ thống Thương Hải Châu giám định, nhận 1 Thương Hải Châu Cấp " + lv + " ngẫu nhiên.",
-                Art = "lp:" + CellUnid(lv), Quality = Math.Min(4, Math.Max(0, lv - 3)),
+                Art = ART + CellUnid(lv), Quality = Math.Min(4, Math.Max(0, lv - 3)),
             };
         }
     }

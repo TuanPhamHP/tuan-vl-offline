@@ -11,6 +11,8 @@ namespace LacKiem.Runtime.UI
             h.Add(new MerchantPanel());
             h.Add(new NpcShopPanel());
             h.Add(new BoxPanel());
+            // Thương Hải Châu (mở từ nút trong bảng Nhân vật như btnLeftPearl của JX2)
+            h.Add(new PearlPanel());
             h.Add(new SmithPanel());
             h.Add(new ShopPanel());
             h.Add(new WelfarePanel());

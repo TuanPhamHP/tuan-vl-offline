@@ -287,6 +287,7 @@ namespace LacKiem.Bot
             }
             // Auto trong game không đụng tới đồ: không mặc, không phân giải (chủ dự án chốt ở trang "Duyệt bộ đồ JX2" 22/12/2026); chỉ sim
             // (AutoQuest bật) còn tự thay đồ để đo nhịp lên cấp như người chơi có thay đồ
+            if (f.AutoEquip && !Simple && g.Rev != pearlRev) { pearlRev = g.Rev; if (g.PearlWhy() == null) PearlUp(); }
             if (c.Bag.Count == 0 || Simple) return;
             // Chỉ so đồ lại khi túi hoặc chỉ số đổi (g.rev tăng), không làm mỗi nhịp
             if (f.AutoEquip && g.Rev != equipRev)
@@ -305,6 +306,33 @@ namespace LacKiem.Bot
             if (Chars.BagFree(c) <= 4 && f.BreakQ >= 0)
             {
                 var l = c.Bag.FindAll(i => i.Q == 3 && Items.CanDismantle(i)); Js.Sort(l, (a, b) => a.Lvl - b.Lvl); var it = At(l, 0); if (it != null) g.Dismantle(it);
+            }
+        }
+
+        double pearlRev = -1;
+        /// <summary>
+        /// Thương Hải Châu theo cùng luật thay đồ của sim (chỉ khi AutoEquip, mỗi lần một việc, qua lệnh công khai): giám định viên cấp cao
+        /// trước, đeo châu cấp cao nhất hợp luật vào ô trống (chỉ đổi được trong kiểu Luyện Công), Tráp sắp đầy thì tách viên cấp thấp nhất
+        /// </summary>
+        void PearlUp()
+        {
+            var g = G; var c = g.C;
+            for (int lv = 7; lv >= 1; lv--)
+                foreach (var b in new[] { false, true })
+                    if (g.IdentifyPearlWhy(lv, b) == null) { g.IdentifyPearl(lv, b); return; }
+            if (g.PkMode == "luyen")
+                for (int k = 1; k <= ThuongHai.SLOTS; k++)
+                {
+                    if (c.Pearls[k.ToString()] != null) continue;
+                    Item best = null; int bl = 0;
+                    foreach (var it in c.PearlBag) { var p = ThuongHai.Of(it); if (p != null && p.Lv > bl && g.EquipPearlWhy(it.Id, k) == null) { best = it; bl = p.Lv; } }
+                    if (best != null) { g.EquipPearl(best.Id, k); g.Log("Đeo " + Items.ItemName(best) + " vào ô châu " + k + ".", "bot"); return; }
+                }
+            if (c.PearlBag.Count >= ThuongHai.BAG_MAX - 2)
+            {
+                Item low = null; int ll = 99;
+                foreach (var it in c.PearlBag) { var p = ThuongHai.Of(it); if (p != null && p.Lv < ll) { low = it; ll = p.Lv; } }
+                if (low != null) g.SplitPearl(low.Id);
             }
         }
 

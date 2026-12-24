@@ -66,6 +66,8 @@ namespace LacKiem.Runtime.UI
         /// <summary>Tranh món: món JX2 lấy icon của mẫu trong atlas (cùng một icon 36 px cho ô và thẻ); đồ lớp nền theo IdOf</summary>
         public static Texture2D Of(Item it, bool small)
         {
+            // Thương Hải Châu: icon gốc JX2 theo loại, cấp trong atlas châu (Tools/Jx2Gen/gen_left_pearl.py)
+            if (ThuongHai.Is(it)) return Pearl(it);
             var t = it != null ? Jx2Items.Get(it.T) : null;
             if (t != null && atlas != null) return Jx2Icon(t.Icon);
             return Get(IdOf(it), small);
@@ -188,6 +190,36 @@ namespace LacKiem.Runtime.UI
         }
         static readonly Sheet mtIcons = new Sheet(Jx2Books.ICON, Jx2Books.ICON_COLS, "jx2-mt-icons"), mtBig = new Sheet(Jx2Books.BIG_PX, Jx2Books.BIG_COLS, "jx2-mt-big");
         static readonly Sheet goodsIcons = new Sheet(Jx2Goods.ICON, Jx2Goods.COLS, "jx2-goods-icons");
+
+        /* ---------- Thương Hải Châu: atlas icon (Tools/Jx2Gen/gen_left_pearl.py, khoảng 0,8 MB), nạp lần đầu cần ---------- */
+        static readonly Sheet pearlIcons = new Sheet(ThuongHai.ICON, ThuongHai.ICON_COLS, "jx2-pearl-icons");
+        static bool pearlAsked;
+        /// <summary>Atlas châu đã nạp xong; bản web tải xong thì gọi PearlLoaded (bảng đang mở vẽ lại)</summary>
+        public static bool PearlReady => pearlIcons.Ready;
+        public static event System.Action PearlLoaded;
+        /// <summary>Icon ô i của atlas châu (ThuongHai.Cell, CellUnid, CELL_DUST, CELL_BOX); atlas chưa có thì bắt đầu nạp và trả null</summary>
+        public static Texture2D PearlCell(int i) { WantPearls(); return pearlIcons.Get(i); }
+        /// <summary>Icon của món châu</summary>
+        public static Texture2D Pearl(Item it) => PearlCell(ThuongHai.CellOf(it));
+        /// <summary>Editor, bản máy tính đọc thẳng Jx2Data; bản web tải từ StreamingAssets (Editor/BuildWeb chép sang) một lần, lỗi thì thôi</summary>
+        static void WantPearls()
+        {
+            if (pearlIcons.Ready || pearlAsked) return;
+            pearlAsked = true;
+            if (Application.platform != RuntimePlatform.WebGLPlayer)
+            {
+                string f = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Jx2Data", ThuongHai.SRC_ICONS));
+                if (System.IO.File.Exists(f)) pearlIcons.Set(System.IO.File.ReadAllBytes(f));
+                return;
+            }
+            var req = UnityWebRequest.Get(Application.streamingAssetsPath + "/" + ThuongHai.ICONS + "?v=" + Application.buildGUID);
+            req.SendWebRequest().completed += _ =>
+            {
+                if (req.result == UnityWebRequest.Result.Success) { pearlIcons.Set(req.downloadHandler.data); PearlLoaded?.Invoke(); }
+                else Debug.LogWarning("[LacKiem] Không tải được icon Thương Hải Châu: " + req.error);
+                req.Dispose();
+            };
+        }
         static bool bigAsked;
 
         /// <summary>Icon nhỏ 36×36 của một cuốn mật tịch</summary>
@@ -231,6 +263,8 @@ namespace LacKiem.Runtime.UI
             if (d != null && d.Art != null && d.Art.StartsWith("jx2book:")) return small ? BookIcon(Jx2Books.Book(int.Parse(d.Art.Substring(8)))) : BookBig(Jx2Books.Book(int.Parse(d.Art.Substring(8))));
             // Icon gốc JX2 của món chưa có tranh vẽ riêng (vật phẩm nhiệm vụ, Rương Đưa Thư; Tools/Jx2Gen/gen_goods.py)
             if (d != null && Jx2Goods.Is(d.Art)) return goodsIcons.Get(Jx2Goods.Cell(d.Art));
+            // Thương Hải Châu chưa giám định, Bột Trân Châu: icon trong atlas châu
+            if (d != null && ThuongHai.ArtCell(d.Art) >= 0) return PearlCell(ThuongHai.ArtCell(d.Art));
             // Đan Tiểu Thế Giới lấy ra túi: icon dan_* trong gói tranh-ttg (tải lần đầu khi cần)
             if (d != null && d.Art != null && d.Art.StartsWith("tlart:")) { TtgArt.Fetch(); return TtgArt.Ready ? TtgArt.Tex("dan_" + d.Art.Substring(6)) : null; }
             return d != null ? Get(d.Art, small) : null;
