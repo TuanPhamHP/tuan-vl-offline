@@ -31,6 +31,9 @@ namespace LacKiem.Tests
                 Assert.IsTrue(o[i].Minutes == min[i] && o[i].Tier == tier[i] && o[i].XpPerLvl == xp[i] && o[i].LsK == lsK[i] && o[i].LsT == lsT[i], $"mốc {i}");
             }
             Assert.AreEqual(3000 * 37, Welfare.OnlineXp(0, 37) + Welfare.OnlineXp(1, 37) + Welfare.OnlineXp(2, 37) + Welfare.OnlineXp(3, 37), "cả ngày 3.000 × cấp");
+            // Hạt giống kèm theo (chủ dự án 24/12/2026): mốc 1, 2 một hạt Bồ Đề Bình Dân, mốc 3, 4 một hạt Hồ Lô Hên Xui
+            string[] seed = { "hat_bo_de_binh_dan", "hat_bo_de_binh_dan", "hat_ho_lo", "hat_ho_lo" };
+            for (int i = 0; i < 4; i++) Assert.IsTrue(o[i].Seed == seed[i] && o[i].SeedN == 1 && ItemLooks.Goods(o[i].Seed) != null, $"hạt giống mốc {i}");
             Assert.AreEqual(0, Welfare.OnlineXp(0, World.LEVEL_MAX)); Assert.AreEqual(0, Welfare.OnlineXp(4, 10));
         }
 
@@ -82,6 +85,8 @@ namespace LacKiem.Tests
                 Assert.AreEqual(lsK, c.LsK);
             }
             Assert.AreEqual(110, c.LsK); Assert.AreEqual(5, c.LsT); Assert.AreEqual(0, g.WelfareReady());
+            // Hạt giống vào hành trang bản khóa: 2 Bồ Đề Bình Dân, 2 Hồ Lô Hên Xui
+            Assert.AreEqual(2, g.GoodsHave("hat_bo_de_binh_dan", true)); Assert.AreEqual(2, g.GoodsHave("hat_ho_lo", true));
             Assert.IsFalse(g.ClaimOnline(-1) || g.ClaimOnline(4));
         }
 

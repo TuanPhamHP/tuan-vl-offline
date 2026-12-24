@@ -22,13 +22,15 @@ Kinh nghiệm bằng hệ số của mốc nhân với cấp nhân vật lúc b�
 
 Số linh thạch khóa và linh thạch là số đề xuất ngày 19/12/2026, chờ chủ dự án duyệt.
 
-| Mốc | Tên bậc trên dải | Kinh nghiệm (đã chốt) | Linh thạch khóa (đề xuất) | Linh thạch (đề xuất) |
-| --- | --- | --- | --- | --- |
-| 10 phút | Sơ Cấp | 300 × cấp | 10 | 0 |
-| 30 phút | Trung Cấp | 600 × cấp | 20 | 1 |
-| 45 phút | Cao Cấp | 900 × cấp | 30 | 1 |
-| 60 phút | Siêu Cấp | 1.200 × cấp | 50 | 3 |
-| Cả ngày | | 3.000 × cấp | 110 | 5 |
+| Mốc | Tên bậc trên dải | Kinh nghiệm (đã chốt) | Linh thạch khóa (đề xuất) | Linh thạch (đề xuất) | Hạt giống (chốt 24/12/2026) |
+| --- | --- | --- | --- | --- | --- |
+| 10 phút | Sơ Cấp | 300 × cấp | 10 | 0 | 1 Bồ Đề Bình Dân |
+| 30 phút | Trung Cấp | 600 × cấp | 20 | 1 | 1 Bồ Đề Bình Dân |
+| 45 phút | Cao Cấp | 900 × cấp | 30 | 1 | 1 Hồ Lô Hên Xui |
+| 60 phút | Siêu Cấp | 1.200 × cấp | 50 | 3 | 1 Hồ Lô Hên Xui |
+| Cả ngày | | 3.000 × cấp | 110 | 5 | 2 Bồ Đề Bình Dân, 2 Hồ Lô Hên Xui |
+
+Hạt giống (chủ dự án 24/12/2026: "mốc 1, 2 thêm 1 cây bồ đề nhỏ, mốc 3, 4 thêm 1 cây trung") vào hành trang bản khóa, trồng được từ cấp 10. Cây trung hiểu là Hồ Lô Hên Xui, loại giữa trong ba cây (lớn 2,5 phút, giữa Bồ Đề Bình Dân 1,5 phút và Bồ Đề Rụng Vàng 4 phút). Thẻ mốc có thêm ô hạt giống sau ô linh thạch.
 
 Ví dụ nhân vật cấp 20 nhận đủ bốn mốc thì được 60.000 kinh nghiệm, 110 linh thạch khóa và 5 linh thạch.
 

@@ -16,6 +16,9 @@ namespace LacKiem.Data
         public double XpPerLvl;
         /// <summary>Linh thạch khóa và linh thạch thường</summary>
         public double LsK, LsT;
+        /// <summary>Hạt giống tặng kèm (id món hàng, vào hành trang bản khóa) và số hạt; null là không có</summary>
+        public string Seed;
+        public double SeedN;
     }
 
     public static class Welfare
@@ -39,14 +42,20 @@ namespace LacKiem.Data
         // Linh thạch khóa và linh thạch: đề xuất 19/12/2026, chờ chủ dự án duyệt
         public const double LSK1 = 10, LSK2 = 20, LSK3 = 30, LSK4 = 50;
         public const double LST1 = 0, LST2 = 1, LST3 = 1, LST4 = 3;
+        /// <summary>
+        /// Hạt giống tặng kèm (chủ dự án 24/12/2026): mốc 1, 2 một cây nhỏ (Bồ Đề Bình Dân), mốc 3, 4 một cây hạng trung (Hồ Lô Hên Xui, lớn 2,5
+        /// phút, giữa Bồ Đề Bình Dân và Bồ Đề Rụng Vàng; Data/Plants)
+        /// </summary>
+        public const string SEED_NHO = "hat_bo_de_binh_dan", SEED_TRUNG = "hat_ho_lo";
+        public const double SEED_N = 1;
 
         /// <summary>Các mốc Quà Online theo thứ tự tăng dần; chỉ số trong mảng là bit trong K_CLAIMED</summary>
         public static readonly OnlineGift[] ONLINE =
         {
-            new OnlineGift { Minutes = M1, Tier = "Sơ Cấp", XpPerLvl = XP1, LsK = LSK1, LsT = LST1 },
-            new OnlineGift { Minutes = M2, Tier = "Trung Cấp", XpPerLvl = XP2, LsK = LSK2, LsT = LST2 },
-            new OnlineGift { Minutes = M3, Tier = "Cao Cấp", XpPerLvl = XP3, LsK = LSK3, LsT = LST3 },
-            new OnlineGift { Minutes = M4, Tier = "Siêu Cấp", XpPerLvl = XP4, LsK = LSK4, LsT = LST4 },
+            new OnlineGift { Minutes = M1, Tier = "Sơ Cấp", XpPerLvl = XP1, LsK = LSK1, LsT = LST1, Seed = SEED_NHO, SeedN = SEED_N },
+            new OnlineGift { Minutes = M2, Tier = "Trung Cấp", XpPerLvl = XP2, LsK = LSK2, LsT = LST2, Seed = SEED_NHO, SeedN = SEED_N },
+            new OnlineGift { Minutes = M3, Tier = "Cao Cấp", XpPerLvl = XP3, LsK = LSK3, LsT = LST3, Seed = SEED_TRUNG, SeedN = SEED_N },
+            new OnlineGift { Minutes = M4, Tier = "Siêu Cấp", XpPerLvl = XP4, LsK = LSK4, LsT = LST4, Seed = SEED_TRUNG, SeedN = SEED_N },
         };
 
         /// <summary>Kinh nghiệm của mốc i cho nhân vật cấp lvl: hệ số của mốc nhân với cấp; cấp tối đa thì không có</summary>

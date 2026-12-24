@@ -34,8 +34,8 @@ namespace LacKiem.Runtime.UI
         /// <summary>Màu cấp của bốn mốc (lục, lam, tím, cam đỏ), cố định, không theo phái</summary>
         static readonly string[] TIER_COL = { "#53e08c", "#4fb2ff", "#bc72ff", "#ff7a45" };
         const string GOLD = Theme.BON, GOLD2 = "#c9953a", OFF = "#5a5a5a", WAIT = "#3a3a3a", SEAL_RED = "#d7261b", NEXT = "#7fdcff";
-        /// <summary>Viền ô quà theo loại: kinh nghiệm, linh thạch khóa, linh thạch</summary>
-        const string BD_XP = "#2f6a49", BD_LSK = "#4f7c9c", BD_LST = "#9c3f36";
+        /// <summary>Viền ô quà theo loại: kinh nghiệm, linh thạch khóa, linh thạch, hạt giống</summary>
+        const string BD_XP = "#2f6a49", BD_LSK = "#4f7c9c", BD_LST = "#9c3f36", BD_SEED = "#8a7a3c";
         /// <summary>Cỡ gốc của tranh 9-slice và phần giữ nguyên (px của tranh gốc): dải lụa giãn dọc, nút vàng giãn ngang</summary>
         const float RIB_SRC_W = 215, RIB_SRC_H = 544, RIB_TOP = 70, RIB_BOT = 90, BTN_SRC_W = 593, BTN_SRC_H = 231, BTN_SIDE = 80;
         /// <summary>Chu kỳ đập (giây): huy hiệu chờ nhận, huy hiệu mốc kế tiếp, nút nhận; thời gian ấn son đóng xuống</summary>
@@ -235,6 +235,7 @@ namespace LacKiem.Runtime.UI
             cd.XpCell = Cell(ItemArt.KinhNghiem(true), "xp", "", "Kinh nghiệm", BD_XP, false, out cd.Xp); cd.Cells.Add(cd.XpCell);
             if (gift.LsK > 0) cd.Cells.Add(Cell(ItemArt.LinhThachKhoa, null, Short(gift.LsK), "LT khóa", BD_LSK, false, out _));
             if (gift.LsT > 0) cd.Cells.Add(Cell(ItemArt.LinhThach, null, Short(gift.LsT), "Linh thạch", BD_LST, true, out _));
+            if (gift.Seed != null && gift.SeedN > 0) cd.Cells.Add(Cell(ItemArt.Goods(gift.Seed, true), null, Short(gift.SeedN), ItemLooks.Goods(gift.Seed)?.Name ?? "Hạt giống", BD_SEED, false, out _));
             zone.Add(cd.Cells);
             float sd = U(SEAL);
             cd.Seal = GearUi.El(); cd.Seal.style.position = Position.Absolute; cd.Seal.style.width = cd.Seal.style.height = sd; cd.Seal.style.left = Length.Percent(50); cd.Seal.style.top = Length.Percent(50);
