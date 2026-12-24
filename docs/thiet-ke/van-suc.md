@@ -1,0 +1,116 @@
+# Văn Sức (纹饰, trang bị ngũ hành JX2) và điểm tiềm năng theo JX2
+
+Chủ dự án giao ngày 25/12/2026: làm đầy đủ tính năng Văn Sức theo các bước nghiên cứu nguồn, viết tài liệu, so với hệ thống hiện tại và chỉnh điểm tiềm năng cho phù hợp, bám sát JX2 server gốc, rồi code; làm liền 7 tiếng không hỏi, mọi chỗ phải quyết thì chọn theo JX2 server gốc. Tài liệu này do agent tự viết và tự quyết; chỗ tự quyết đánh dấu **[Đ]** để chủ dự án xem lại.
+
+Ký hiệu nguồn: **[S]** đọc thẳng từ bảng hay script của server JX2 offline; **[V]** cẩm nang, tin tức VNG (VLTK2); **[T]** chuyên đề Trung Quốc (xoyo, 52pk) bản 4.01; **[Đ]** suy đoán hay tự quyết.
+
+## 1. Văn Sức trong JX2
+
+- Ra mắt ở bản 4.01 《双剑诛邪》 cập nhật 17/06/2010 **[T]**; VLTK2 thử 27/06/2016, chính thức sau bảo trì 15/07/2016 cùng Big Update Minh Giáo **[V]**. Tên trong code server là `armory` **[S]**.
+- Văn Sức là trang bị mặc vào **năm ô riêng**, không khảm lên đồ **[S][T][V]**: ô 17 Văn Sức-Quán (mũ), 18 Văn Sức-Y (áo), 19 Văn Sức-Trang (quần), 20 và 21 Văn Sức-Giới chỉ 1, 2 (trang sức) (`settings/static_script/lib/item_define.lua`, chữ gợi ý ô trong bảng giao diện `3c652479`).
+- Năm loại món, genre 0 **[S]**: detail 116 mũ (hình rồng, hậu tố "Thiên Văn"), 113 áo (phượng, "Chiến Văn"), 114 quần (hổ, "Huyền Văn"), 115 trang sức (hoa, "Điêu Sức"), 117 ngọc bội ("Phối Sức" cấp 1–2, "Bội Sức" từ cấp 3). Lời NPC: Văn Sức làm từ chỉ vàng, ngân ti, ngọc, mã não, "rập hình vào trang bị", tăng thuộc tính chiến đấu và phòng ngự ngũ hành.
+- Mỗi món có một hệ (Kim, Mộc, Thủy, Hỏa, Thổ) và kháng đúng hệ đó; kháng tăng theo cường hóa **[S][T][V]**.
+- Bảng món bản server mới nhất (`settings/item/armory.txt`, 225 món) có cấp 1–6, mỗi cấp 5 hệ, cấp 4–6 mỗi hệ hai bộ **[S]**. Particular = 11 + 5 × (thứ tự nhóm) + (hệ − 1).
+
+| Cấp | Particular | Tiền tố Kim / Mộc / Thủy / Hỏa / Thổ | Bộ | Kháng gốc |
+|---|---|---|---|---|
+| 1 | 11–15 | Ám Kim / Thương Thúy / Hải Lam / Bích Hỏa / Lịch Thạch | không | 10 |
+| 2 | 16–20 | Huy Kim / Ngưng Thúy / Điện Hải / Nộ Diệm / Toái Nham | không | 20 |
+| 3 | 21–25 | Mộng Hoa / Thúy Cúc / Vân Trạch / Li Hỏa / Băng Ngọc | không | 30 |
+| 4 | 26–30, 31–35 | Húc Dương / Xuân Huy / Lạc Thủy / Chích Viêm / Trầm Sa | Long Văn, Phượng Văn | 40 |
+| 5 | 36–40, 41–45 | Ly Kim / Noãn Thúy / Y Lam / Diệu Hỏa / Huỳnh Thạch | Long Văn, Phượng Văn | 50 |
+| 6 | 46–50, 51–55 | Tương Khương / Lục Thẩm / U Lan / Giáng Viêm / Phi Đàn | Phá Thiên, Ngạo Cốt | 60 |
+
+- Script tạo món (`script/item/armory_head.lua`, `g_tArmory`, `g_tMagicAttribute`) chỉ có cấp 1–4 **[S]**; cấp 5–7 là VNG thêm dần 2018–2026 **[V]**.
+- Không hiện hình trên người (cột show_type trống), không có hiệu ứng **[S]**. Không hao mòn độ bền (纹饰无耐久损耗) **[T]**; mọi ảnh tooltip hiện "Độ bền 100/100" **[V][T]**.
+- Bán tiệm được, giao dịch được, không vứt được **[S][T]**. Khắc bản bị khóa thì món rút ra cũng khóa **[S]**.
+
+## 2. Thuộc tính của món
+
+- Không có thuộc tính gốc (`item_inhesion_attr` trống cho detail 113–117) **[S]**.
+- Mỗi món có **ba dòng**, gán lúc tạo (`armory_head.lua`, `g_tMagicAttribute.tMagicInfo`) **[S]**. Cấp dòng L = 1 + phẩm chất (`enhance/armory_quality.txt`, cột AttributeLevelAdd). Trị số của mỗi hiệu ứng là a + (L − 1) × b của `item_attribute`, cố định; hiện bằng trị chia 10 (bộ Long Văn 100/100/500 ra "10%, 10, 50" đúng như chữ trong script) **[S]**.
+- **Dòng 1** (chín lựa chọn, tỉ trọng như nhau ở mọi ô): hai trong năm tiềm năng cộng điểm công ngũ hành mọi hệ. Tỉ trọng: Sức mạnh + Gân cốt 10, Sức mạnh + Linh hoạt 10, Sức mạnh + Thân pháp 20, Nội công + Linh hoạt 15, Nội công + Thân pháp 10, Nội công + Gân cốt 10, Linh hoạt + Thân pháp 15, Linh hoạt + Gân cốt 5, Thân pháp + Gân cốt 5 **[S]**. Tiềm năng a;b theo cấp món: 225;35, 300;50, 380;60, 450;90 (tức mỗi tiềm năng +22 tới +33, +30 tới +45, +38 tới +56, +45 tới +72 từ Vỡ tới Hoàn mỹ); công mọi hệ 10;10, 20;20, 60;60, 180;60 **[S]**, khớp tooltip VNG Hoàn Mỹ cấp 1 "33/33, công ngũ hành 4" **[V]**.
+- **Dòng 2** (24 lựa chọn, tỉ trọng theo ô mũ / áo / quần / trang sức) **[S]**: tăng công một hệ và giảm công các hệ khác (20 mỗi hệ), tăng thủ một hệ (50 mỗi hệ), sát thương (90/98/95/90), phần trăm công nội ngoại, phần trăm nội công, phần trăm ngoại công (50), kèm độc sát, kèm cổ độc, chính xác, né tránh (90/100/95/90), tất cả thuộc tính (chỉ mũ, 50), vô cụ, phá địch (chỉ trang sức), giảm thọ thương (chỉ quần), hai dòng kích hoạt khi bị đánh hay khi đánh tăng thủ, công ngũ hành 5 giây (chỉ áo). Số chính xác ở `Core/Data/VanSucData.cs` (sinh từ script).
+- **Dòng 3** cố định: sinh lực %, thủ mọi hệ, nội lực % (cấp 4 thay sinh lực % bằng sinh lực điểm 40000;30000) **[S]**.
+- **Bộ** (cấp 4–6, cả 25 món chung một mã bộ, ba dòng) **[S]**, bật khi mặc đủ năm món **[V]**: Long Văn cấp 4 công 10%, công mọi hệ 10, phá địch 50; Phượng Văn cấp 4 sinh lực 20%, thủ mọi hệ 10, vô cụ 60; cấp 5: 20% / 15 / 80 và 60% / 15 / 120; cấp 6 Phá Thiên 25% / 20 / 100, Ngạo Cốt 80% / 20 / 140.
+
+## 3. Công, thủ ngũ hành dạng điểm
+
+- JX2 có hai loại điểm theo từng hệ: điểm công (đỏ) và điểm thủ (xanh), hiện trên bảng F3 thành hàng năm hệ **[V]**. Công thức VNG **[V]**: với mỗi hệ lấy công của người đánh trừ thủ của người bị đánh, hệ nào âm tính 0, cộng lại thành Z; sát thương tăng thêm 500·Z/(Z + 100) phần nghìn (Z = 70 ra khoảng +20,6%; trần 50%).
+- Game hiện **chưa có** điểm công, thủ ngũ hành: dòng `state_element_*_defend_point_add` của đồ thường đang đổi thành phần trăm kháng hệ (`res_kim`…) qua `Jx2Attrs.CURVE`. **[Đ]** Thêm hai chỉ số mới `Stats.EleAtk`, `Stats.EleDef` (điểm theo năm hệ) và áp công thức trên trong `Hit` cho mọi đòn; dòng của **Văn Sức** cộng vào điểm (theo JX2), dòng của đồ thường giữ phần trăm kháng như cũ để không đổi cân bằng đồ đang có. Quái chưa có điểm ngũ hành (bảng quái JX2 của game không có cột này), nên điểm công của người chơi luôn tăng sát thương lên quái, điểm thủ chỉ có ích khi đối thủ có điểm công (người chơi ảo đeo Văn Sức về sau, PK, chiến trường).
+- Kháng hệ của món (bảng `armory_level.txt`, cột Fastness_1…6 theo cấp món 1…6) là **điểm thủ** đúng hệ của món **[S][V]**.
+
+## 4. Phẩm chất, cường hóa, trùng luyện
+
+- **Phẩm chất** 0 Vỡ (破碎), 1 Phổ Thông (普通), 2 Vô Hạ (无暇), 3 Hoàn Mỹ (完美) **[S][T][V]**. Nâng một bậc ở NPC Thiên Công Xảo Thủ Lưu Thi Anh: góp một tới ba món cùng cấp, cùng ô, cùng phẩm chất, mỗi món +34% (ba món chắc chắn) **[S][V]**; món chính lên bậc, cấp dòng +1, dòng giữ nguyên loại.
+- **Cường hóa** +1 tới +15 (`enhance/armory_level.txt`) **[S]**, VNG khớp từng số **[V]**:
+
+| Lên | Lưu Kim | Thành công | Thiên Văn Thạch | Hỏng không đá | Hỏng có đá |
+|---|---|---|---|---|---|
+| +1…+3 | 1 | 100% | không | (không hỏng) | |
+| +4…+6 | 2 | 65% | tùy chọn 1 | lùi 1 cấp | giữ cấp |
+| +7 | 3 | 35% | tùy chọn 1 | lùi 1 cấp | giữ cấp |
+| +8, +9 | 3 | 35% | tùy chọn 1 | về +0 | giữ cấp |
+| +10 | 5 | 20% | tùy chọn 1 | về +0 | giữ cấp |
+| +11 | 5 | 20% | bắt buộc 1 | | giữ cấp |
+| +12, +13 | 5 | 15% | bắt buộc 2, 3 | | giữ cấp |
+| +14 | 5 | 10% | bắt buộc 4 | | giữ cấp |
+| +15 | 5 | 5% | bắt buộc 5 | | giữ cấp |
+
+  Mỗi cấp cường hóa chỉ tăng kháng đúng hệ của món: cấp 1 từ 10 lên 100, cấp 6 từ 60 lên 170 (+6 mỗi cấp ở cấp 1–4) **[S][V]**. Từ +11 trở lên bắt buộc có đá nên không có trường hợp mất món **[Đ]** (cột Fail_1_Item = 0 chỉ xảy ra khi thiếu đá, mà thiếu đá thì không cho cường hóa).
+- **Trùng luyện** (`armory_rebuild.txt`) **[S]**: Văn Sức Vô Hạ, Hoàn Mỹ từ +10 đổi lấy khắc bản cấp kế. **[Đ]** Chưa làm ở bản này (cần thêm Thiên Hà Thủy Ngân, Điếu Văn Khắc Bản và nguồn của chúng); ghi ở mục 9.
+
+## 5. Nguồn nhận
+
+- **Khắc bản** (vật phẩm dùng được) mở ra một Văn Sức đúng ô **[S][T]**: Khắc Bản Vỡ cấp 1, 2 ra phẩm chất Vỡ, hệ và dòng ngẫu nhiên; Khắc Bản Linh Hoạt cấp 2, Khắc Bản Hoàn Mỹ cấp 3, 4 ra phẩm chất Hoàn Mỹ, cho chọn hệ và từng dòng (cấp 4 chọn thêm bộ Long Văn hay Phượng Văn) **[S]**.
+- **Chuỗi chỉ dẫn** ở Bách Hiểu Sinh (nhiệm vụ 414–429, từ cấp 90) thưởng đủ năm Khắc Bản Vỡ cấp 1, ba khắc bản đầu và Lưu Kim **[S]**. **[Đ]** Rút gọn thành một lần nhận ở Bách Hiểu Sinh khi đủ cấp 90: năm Khắc Bản Vỡ cấp 1 (mỗi ô một) và 3 Lưu Kim, vì chuỗi gốc cần map, quái, vật phẩm game chưa có.
+- **Tiệm danh vọng Chiết Xung Xã** (equip_shop 3079) bán khắc bản bằng Thái Nhất Đồng Quyển, Thiết Quyển của phó bản Kiếm Đãng Yến Vân, mở hàng theo danh vọng: mũ 0, áo 2000, quần 6000, trang sức 12000, ngọc bội 20000 **[S]**. Game chưa có phó bản và hai loại quyển này. **[Đ]** Đặt tiệm ở Lưu Thi Anh, mở hàng theo danh vọng của game (`c.Fame`) đúng các mốc server, giá bằng linh thạch khóa thay cho quyển: Khắc Bản Vỡ cấp 1 giá 300, Khắc Bản Vỡ cấp 2 giá 1.500, Khắc Bản Linh Hoạt cấp 2 giá 30.000 linh thạch khóa (tỉ lệ giữa ba mức theo số quyển của server: 1 Đồng Quyển, 1 Thiết Quyển + 1 nguyên liệu, 120 Thiết Quyển + 60 nguyên liệu).
+- **Lưu Kim, Thiên Văn Thạch**: VNG bán ở Ngự Các 80 và 50 xu, Lưu Kim mua về bị khóa **[V]**; server cho Lưu Kim rơi từ boss thế giới **[S]**. **[Đ]** Bán ở Ngự Các đúng giá VNG (160 và 100 linh thạch, bản khóa gấp 10).
+- Khắc bản cấp 3 rơi ở phó bản Kiếm Đãng Yến Vân (0,5–1%) **[S]**; khắc bản Hoàn Mỹ cấp 3, 4 từ quà, hoạt động **[S]**. **[Đ]** Chưa có nguồn cấp 3, 4 ở bản này (game chưa có phó bản), dữ liệu món cấp 3–6 vẫn nạp đủ.
+
+## 6. Giao diện
+
+- JX2: bảng nhân vật có hàng năm ô Văn Sức nằm ngang (trang PageUnderwear, ô Obj_24–28 cỡ 32×32 tại y = 340) **[S]**; VNG đặt hàng năm ô dưới bảng điểm công, thủ ngũ hành, mỗi hệ hai số đỏ (công) và xanh (thủ) **[V]**.
+- **[Đ]** Bảng Nhân vật của game thêm khối "Văn Sức": hàng năm ô nhỏ cùng hàng điểm công, thủ năm hệ; bản điện thoại đặt khối này ở cột thuộc tính (cuộn được). Thẻ đồ của Văn Sức có dòng Văn Sức (cấp, hệ, phẩm chất, kháng), ba dòng thuộc tính, dòng bộ (mặc bao nhiêu trên năm món).
+- NPC Lưu Thi Anh mở bảng Văn Sức có ba thẻ: Cường hóa, Nâng phẩm chất, Chiết Xung Xã (tiệm).
+- Icon gốc 36 × 36 (a1) và 120 × 120 (a0), tên `<cấp>级<ô>纹饰<hệ>a1.spr` trong `\image\item\wenshi\`; đủ 328/330 tệp trong `~/personal/jx2-assets/raw/image` **[S]**. Hai bộ cùng cấp dùng chung icon. Không có model hay động tác trên người.
+
+## 7. Điểm tiềm năng theo JX2
+
+So với hệ thống hiện tại:
+
+| | JX2 server | Game trước 25/12/2026 |
+|---|---|---|
+| Tiềm năng tự phân | 5: Sức mạnh, Thân pháp, Nội công, Gân cốt, Linh hoạt | 8: năm tiềm năng JX2 cộng Khí Hải, Ý Chí, May Mắn (riêng của game) |
+| Điểm mỗi cấp | 3 + ⌊cấp/10⌋ ở cấp 2–99, cấp 100 không cho (`uplevel.txt`) **[S]** | 5 cố định, cộng 0,5 mỗi lần trùng sinh |
+| Tổng tới cấp 14 / 30 / 60 / 90 / 99 | 44 / 120 / 333 / 636 / 744 **[S]** | 65 / 145 / 295 / 445 / 490 |
+| Chuyển sinh | cột riêng cho chuyển sinh 1–5, từ khoảng cấp 70 cho nhiều hơn (cấp 99: 864, 984, 1.085, 1.185, 1.285) **[S]** | 10 × điểm mỗi cấp + 5 × số lần trùng sinh + phần còn lại |
+| Điểm tự cộng theo hệ phái | có (bảng `84f762fc`, khoảng 80–90 điểm ở cấp 99) **[S]** | có sẵn (`Jx2Combat.Bounce`), giữ nguyên |
+| Trần mỗi tiềm năng | 999 **[S]** | 999 (`Jx2Combat.ATTR_CAP`), giữ nguyên |
+
+Quyết định **[Đ]** (theo yêu cầu bám sát JX2 server):
+- Điểm tiềm năng mỗi cấp lấy đúng bảng `uplevel.txt`, theo cột chuyển sinh min(số lần trùng sinh, 5); cấp trên 99 (game cho tới 125) mỗi cấp bằng điểm của cấp 99 cùng cột.
+- Chỉ năm tiềm năng JX2 được tự phân. Khí Hải, Ý Chí, May Mắn thôi nhận điểm tự phân; dòng đồ cộng vào ba khóa này vẫn có tác dụng như cũ (không đổi đồ đang có).
+- Save cũ: lần nạp đầu sau bản này trả lại toàn bộ điểm đã phân (kể cả điểm ở ba tiềm năng riêng) và đặt điểm chưa phân bằng tổng mới theo bảng JX2 cộng điểm thưởng Tiểu Thế Giới (Ngộ Đạo Đan), như khi tẩy điểm; nhật ký báo cho người chơi. Đánh dấu trong `Char.Mats` để chỉ chạy một lần, không tăng `SAVE_V`.
+
+## 8. Các vòng
+
+1. **Vòng A — tiềm năng JX2**: bảng điểm mỗi cấp, năm tiềm năng tự phân, trả điểm save cũ, bảng Nhân vật hiện năm tiềm năng; test, sim 64 giờ.
+2. **Vòng B — dữ liệu và lõi Văn Sức**: bộ sinh `Tools/Jx2Gen/gen_vansuc.py` (đọc `armory.txt`, `armory_head.lua`, `item_attribute`, `suit_attribute`, `armory_level.txt`, `armory_quality.txt`) ra `Core/Data/VanSucData.cs`; năm ô, tạo món theo khắc bản, ba dòng, phẩm chất, bộ năm món, điểm công, thủ ngũ hành và công thức VNG trong `Hit`; mẫu, icon nối cuối Jx2Data; test.
+3. **Vòng C — nguồn và NPC**: khắc bản dùng ra món, Lưu Kim, Thiên Văn Thạch ở Ngự Các, lần nhận chỉ dẫn ở Bách Hiểu Sinh, NPC Lưu Thi Anh với cường hóa, nâng phẩm chất, tiệm danh vọng; test.
+4. **Vòng D — giao diện**: khối Văn Sức trên bảng Nhân vật, thẻ đồ, bảng Văn Sức của Lưu Thi Anh; DevShot ba cỡ màn; ghi chú bàn giao.
+
+## 9. Chưa làm, để vòng sau
+
+- Trùng luyện (đổi Văn Sức +10 lấy khắc bản cấp kế), Văn Sức cấp 5–7, chọn hệ và từng dòng khi mở khắc bản Linh Hoạt, Hoàn Mỹ (bản này ra Hoàn Mỹ với hệ, dòng ngẫu nhiên **[Đ]**), phó bản Kiếm Đãng Yến Vân, kỹ năng "纹饰技能-涅槃" (có trong dữ liệu client, chưa rõ cách nối).
+- Người chơi ảo, auto không đụng Văn Sức (luật 22/12: auto trong game không đụng đồ).
+
+## 10. Nguồn
+
+- Server JX2 offline: `~/personal/jx2offline_tuan/extract/server/settings/item/armory.txt`, `settings/item/enhance/armory_{level,quality,advance,rebuild}.txt`, `settings/item/equip_shop/*`, `settings/static_script/lib/item_define.lua`, `script/item/armory_head.lua`, `script/isolate/functions/armory/`; catalog `~/personal/jx2-assets/catalog/rules/` (bảng `uplevel.txt` `2803c186`, `item_attribute.json`, `suit_attribute.json`, `luat.md`).
+- [T] http://web.archive.org/web/20120719014407/http://jx2.52pk.com/shtml/20100616/908316.shtml ; http://web.archive.org/web/20100719194722/http://jx2.xoyo.com/zt/2010/06/28/zlp/detail4.shtml
+- [V] https://volam2.vnggames.com/cam-nang/tinh-nang-noi-bat/trang-bi-van-suc.html ; http://web.archive.org/web/20160708144756/http://volam2.zing.vn/tin-tuc/can-biet/van-suc-nguon-luc-bi-an-tu-trang-bi-ngu-hanh.html ; https://volam2.vnggames.com/cam-nang/tinh-nang-noi-bat/kiem-dang-yen-van.html ; http://web.archive.org/web/20180608021823/http://volam2.zing.vn/tin-tuc/tinh-nang/su-kien-ho-tro-nguyen-lieu-cuong-hoa-van-suc.html ; các trang Văn Sức cấp 3 tới 7 của volam2.zing.vn, volam2.vnggames.com.
+
+## 11. Khi code
+
+(Ghi khi làm từng vòng.)
