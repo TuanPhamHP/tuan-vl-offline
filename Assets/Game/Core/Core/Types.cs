@@ -261,6 +261,15 @@ namespace LacKiem.Core
         public double? Curse, CurseDur, CurseT;
         /// <summary>Tàng hình (Tàn Ảnh Quyết): quái không thấy người mang, đang nhắm thì mất dấu</summary>
         public bool? Stealth;
+        /// <summary>Đòn theo phần sinh lực tối đa khi ấn phát (Buff.Wound của Vẫn Thương ấn: 4% → 10% cộng phần Gân cốt), boss nhận Skills.BOSS_HPP phần</summary>
+        public double? HitHpPct;
+        /// <summary>Tỉ lệ sát thương tối đa (JX2 state_max_damage: Thiên Hỏa Diễm Dương 4% → 8%): đầu trên của khoảng lực đánh tăng chừng này phần</summary>
+        public double? MaxDmgP;
+        /// <summary>
+        /// Huyễn Thần quyết: cấp 1 mỗi đòn mang ngũ hành ngẫu nhiên (RandElem, gieo bằng RNG riêng); cấp 3 chuyển AtkTrans phần sát thương ngoại
+        /// công sang tính như nội công (JX2 state_attack_trans 50%); RandElem là xác suất (1 là mọi đòn) để đặt theo cấp bằng LvTab
+        /// </summary>
+        public double? RandElem, AtkTrans;
         /// <summary>Triệt tiêu sát thương nội công (Vạn Tướng Thần Công 500 → 5000 điểm), như PShield cho ngoại công</summary>
         public double? MShield;
         /// <summary>Phong chiêu (JX2 state_block_type: Thiên Âm Trấn Hồn Khúc): người mang không tung được chiêu, chỉ đánh thường; boss không dùng chiêu đặc biệt</summary>
@@ -299,6 +308,7 @@ namespace LacKiem.Core
                 case "DpsFlat": DpsFlat = v; break; case "DpsHpP": DpsHpP = v; break; case "DpsNpcK": DpsNpcK = v; break;
                 case "CastHurt": CastHurt = v; break; case "HurtAtkSlow": HurtAtkSlow = v; break; case "PShieldK": PShieldK = v; break;
                 case "Curse": Curse = v; break; case "CurseDur": CurseDur = v; break; case "MShield": MShield = v; break;
+                case "HitHpPct": HitHpPct = v; break; case "MaxDmgP": MaxDmgP = v; break; case "AtkTrans": AtkTrans = v; break; case "RandElem": RandElem = v; break;
                 case "InvEvery": InvEvery = v; break; case "InvDur": InvDur = v; break; case "InvMana": InvMana = v; break;
                 case "AuraEvery": AuraEvery = v; break; case "AuraR": AuraR = v; break;
                 default:
@@ -443,6 +453,11 @@ namespace LacKiem.Core
         /// nội lực, không hồi chiêu; bấm lần nữa khi đang tàng hình thì hiện ra ra đòn, mất tàng hình
         /// </summary>
         public double? Stealth, StealthInv;
+        /// <summary>
+        /// Điệu cổ vũ (Thiên Hỏa Diễm Dương): chiêu tăng sức tung ra thì múa Ticks × Every giây như vũ đạo (khóa người múa, trừ Drain nội lực mỗi
+        /// giây), mỗi nhịp gắn tăng sức cho bản thân và đồng đội trong Radius ô
+        /// </summary>
+        public bool DanceBuff;
         /// <summary>
         /// Dòng nhịp thứ hai của cầm khúc (Thiên Âm Trấn Hồn Khúc: luồng cầm khí thẳng phía trước, chiêu con JX2 525): cứ StreamEvery giây phóng
         /// một luồng xuyên thấu theo số liệu chiêu con, chỉ từ cấp StreamFrom

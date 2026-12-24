@@ -368,6 +368,29 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void Vong4Lo8()
+        {
+            // Vẫn Thương ấn: ấn chờ 10 giây, bị chảy máu thì mất 4% → 10% sinh lực tối đa và giảm tốc ra đòn
+            var vt = Skills.SKILL["jx1143"]; Assert.AreEqual(0, vt.Coef, 1e-9); Assert.AreEqual(0.1, Skills.At(vt, 7).Debuff.Wound.HitHpPct.Value, 1e-9);
+            var (g, t) = Dummy("minhgiao", "jx27"); var p = g.Player;
+            g.Attack(t.Id, "jx1143", false); Run(g, 3);
+            var seal = t.Buffs.Find(b => b.Id == "jx1143"); Assert.IsNotNull(seal); Assert.IsNull(seal.AtkSlow, "ấn đang chờ không tự làm chậm");
+            double hp = t.Hp; var bl = Bad("chaymau", 2); bl.Bleed = true;
+            typeof(Game).GetMethod("AddBuff", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(g, new object[] { t, bl });
+            Assert.IsFalse(t.Buffs.Exists(b => b.Id == "jx1143"), "chảy máu thì ấn phát");
+            Assert.Less(t.Hp, hp - t.St.HpMax * 0.09, "mất khoảng 10% sinh lực tối đa"); Assert.IsTrue(t.Buffs.Exists(b => b.Id == "jx1143:thuong" && b.AtkSlow > 0.25));
+            // Thiên Hỏa Diễm Dương: điệu cổ vũ 5 giây, khóa người múa, tăng sức 60 giây có tỉ lệ sát thương tối đa
+            var (g2, _) = Dummy("thuyyen", "jx29"); var p2 = g2.Player;
+            g2.Use("jx1174"); Run(g2, 1.5);
+            Assert.AreEqual("jx1174", g2.Dancing); Assert.AreEqual("busy", g2.CanCast(g2.BasicId), "đang múa cổ vũ không đánh thường");
+            var bf = p2.Buffs.Find(b => b.Id == "jx1174"); Assert.IsNotNull(bf); Assert.Greater(bf.MaxDmgP.Value, 0.08 - 1e-9); Assert.AreEqual(60, bf.T.Value, 1.5);
+            Run(g2, 5); Assert.IsNull(g2.Dancing, "múa 5 giây");
+            // Huyễn Thần quyết cấp 1 ngũ hành ngẫu nhiên, cấp 3 chuyển 50% sang nội công
+            var hx = Skills.SKILL["jx742"]; Assert.AreEqual(1, Skills.At(hx, 1).Buff.RandElem.Value, 1e-9); Assert.AreEqual(0.5, Skills.At(hx, 3).Buff.AtkTrans.Value, 1e-9);
+            Assert.AreEqual(0, Skills.At(hx, 4).Buff.AtkTrans.Value, 1e-9);
+        }
+
+        [Test]
         public void MoTaDuChoTrongVaDongSatThuong()
         {
             var ph = new Regex(@"\{(\d+)\}");

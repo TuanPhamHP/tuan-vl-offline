@@ -169,7 +169,7 @@ def attr_k(s, lv, groups, names):
 # Trạng thái tốt có trị số theo thuộc tính của người tung (JX2 a..e là % mỗi điểm: Kim Chung Tráo "điểm phòng ngự ngoại công tăng 25(b)"
 # là 25% Gân cốt): trường Buff → khóa "<trường>.<tiềm năng>" của SkillDef.BuffK, lõi cộng lúc tung chiêu
 BUFF_K = {'state_o_defence_point_add': 'pdef', 'state_i_defence_point_add': 'mdef', 'state_accuracy_point_increase': 'acc', 'state_damage_point': 'dmg',
-          'state_attack_speed_add': 'haste', 'state_burst_enhance_rate': 'haste'}
+          'state_attack_speed_add': 'haste', 'state_burst_enhance_rate': 'haste', 'state_max_damage': 'maxdmg'}
 
 
 def buff_k(s, lv):
@@ -180,7 +180,7 @@ def buff_k(s, lv):
         for k in 'abcde':
             v = mv(e, 'damage_factor_' + k, lv)
             # tốc đánh, tốc thi triển: a..e là phần trăm mỗi điểm (Quang Minh Bút Pháp 0,01% → 0,2% Thân pháp), lõi lưu phần
-            if v: r['%s.%s' % (f, ATTR_OF[k])] = round(r.get('%s.%s' % (f, ATTR_OF[k]), 0) + v / (10000 if f == 'haste' else 100), 6)
+            if v: r['%s.%s' % (f, ATTR_OF[k])] = round(r.get('%s.%s' % (f, ATTR_OF[k]), 0) + v / (10000 if f in ('haste', 'maxdmg') else 100), 6)
     return r or None
 
 
@@ -298,6 +298,8 @@ def states(s, lv, as_bad=False):
         if m in ('state_p_attack_percent_add', 'state_m_attack_percent_add', 'state_weapondam_percent_add', 'state_add_damage_percent', 'state_charge_attack_add') and z > 0: put('AtkP', z / 100, 0.6)
         elif m in ('state_strength_add_percent', 'state_energy_add_percent', 'state_dexterity_add_percent', 'state_observe_add_percent') and z > 0: put('AtkP', z / 100, 0.3)
         elif m == 'state_damage_point': pts('Dmg', z)
+        # tỉ lệ sát thương tối đa (Buff.MaxDmgP: Thiên Hỏa Diễm Dương 4% → 8%); trước quy về lực đánh +10%
+        elif m == 'state_max_damage' and z > 0: put('MaxDmgP', z / 100, 0.5)
         elif m in ('state_attack_add_spec', 'state_max_damage', 'state_maximumattack'): put('AtkP', 0.1, 0.6)
         # Đổi đòn thường (Long Trảo Thủ, Thất Bảo Chiếu Pháp, Quang Minh Bút Pháp): giá trị là id chiêu × 65536 + cấp; đòn thường thành chiêu
         # đó trong lúc tăng sức còn (Buff.Basic, lõi lấy cấp theo cấp chiêu gốc)

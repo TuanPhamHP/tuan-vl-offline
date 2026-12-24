@@ -104,10 +104,13 @@ OVR = {
     1139: {'radius': 0.5, 'debuff': {'DpsHpP': 0.1, 'MoveOnly': True, 'Chance': 1}, 'lo': {'debuff': {'DpsHpP': 0.04, 'MoveOnly': True, 'Chance': 0.5}},
            'lvtab': {'Debuff.Chance': [0.5, 0.58, 0.66, 0.75, 0.83, 0.91, 1.0]},
            'why': 'ấn ký một mục tiêu, xác suất 50% → 100% theo cấp như script server; mục tiêu mất 4% → 10% sinh lực tối đa mỗi giây khi di chuyển'},
-    # Vẫn Thương ấn: ấn ký lên một mục tiêu. JX2 gây 4% → 10% sinh lực tối đa của mục tiêu khi nó chảy máu (lõi chưa có): giữ quy đổi một
-    # đòn 100% lực đánh ở cấp 1, tăng theo cấp đúng tỉ lệ 4 → 10 của JX2 (100% → 250%)
-    1143: {'radius': 0.5, 'coef': 2.5, 'raw': True, 'lo': {'coef': 1},
-           'why': 'ấn ký lên một mục tiêu; 4% → 10% sinh lực tối đa quy về 100% → 250% lực đánh, tăng theo cấp cùng tỉ lệ JX2 [quy đổi]'},
+    # Vẫn Thương ấn (vòng 4 lô 8): ấn ký lên một mục tiêu, chờ 10 giây; mục tiêu bị chảy máu thì ấn phát chiêu con 1163: mất 4% → 10% sinh
+    # lực tối đa cộng 0,01% mỗi điểm Gân cốt (Buff.HitHpPct, boss nhận Skills.BOSS_HPP phần), giảm tốc ra đòn 13% → 25% cộng 0,04% mỗi điểm Thân
+    # pháp trong 5 giây. Không có đòn trực tiếp (trước quy về 100% → 250% lực đánh)
+    1143: {'radius': 0.5, 'coef': 0, 'raw': True, 'lo': {'coef': 0, 'debuff': {'Wound': {'AtkSlow': 0.13, 'HitHpPct': 0.04, '_dur': 5}}},
+           'debuff': {'Wound': {'AtkSlow': 0.25, 'HitHpPct': 0.1, '_dur': 5}}, 'debuff_dur': 10,
+           'debuff_k': {'AtkSlow.phanxa': 0.0004, 'HitHpPct.thechat': 0.0001},
+           'why': 'ấn ký lên một mục tiêu, chờ 10 giây; bị chảy máu thì ấn phát: mất 4% → 10% sinh lực tối đa, giảm tốc ra đòn 13% → 25% trong 5 giây'},
     # Thí Cảnh Trảo: "có tỉ lệ nhất định khiến kẻ thù chịu sát thương gấp đôi" 1 giây; chủ dự án chốt 30% (22/12/2026, giữ khi đối chiếu
     # 24/12/2026 dù script server ghi 30 → 100). Chảy máu luôn dính (Buff.Bleed, kích ấn Hủ Thương), phần gấp đôi có xác suất riêng 30%
     1140: {'debuff': {'Bleed': True}, 'debuff2': {'Dr': -1, 'Chance': 0.3}, 'debuff_dur': 1, 'why': 'chảy máu 1 giây; 30% chịu sát thương gấp đôi trong 1 giây'},

@@ -94,6 +94,9 @@ namespace LacKiem.Data
             if (T(b.MShield)) r.Add($"triệt tiêu {Num(b.MShield.Value)} điểm sát thương nội công, trừ thẳng tới khi hết");
             if (b.Inv == true) r.Add("vô địch");
             if (b.Stealth == true) r.Add("tàng hình, quái không thấy");
+            if (T(b.MaxDmgP)) r.Add($"tỉ lệ sát thương tối đa +{Pct(b.MaxDmgP.Value)}");
+            if (T(b.RandElem)) r.Add("mỗi đòn mang ngũ hành ngẫu nhiên");
+            if (T(b.AtkTrans)) r.Add($"{Pct(b.AtkTrans.Value)} sát thương ngoại công tính như nội công");
             if (T(b.InvEvery)) r.Add($"cứ {Num(b.InvEvery.Value)} giây bản thân và đồng đội gần vô địch {Num(b.InvDur ?? 1)} giây" + (T(b.InvMana) ? $", giảm {Pct(b.InvMana.Value)} nội lực tiêu hao" : ""));
             if (b.Aura != null) r.Add($"cứ {Num(b.AuraEvery ?? 3)} giây đánh kẻ địch quanh thân {Num(b.AuraR ?? 3)} ô");
             if (b.MoveDel == true) r.Add("bước đi thì mất");
@@ -117,14 +120,14 @@ namespace LacKiem.Data
                 default: return null;
             }
         }
-        static readonly string[] K_WHAT = { "lực đánh", "ngoại phòng", "nội phòng", "chính xác", "tốc thi triển" };
+        static readonly string[] K_WHAT = { "lực đánh", "ngoại phòng", "nội phòng", "chính xác", "tốc thi triển", "tỉ lệ sát thương tối đa" };
         /// <summary>Các vế trị số theo thuộc tính (SkillDef.PassiveK, BuffK): "ngoại phòng cộng thêm 70% Thể Chất"</summary>
         public static List<string> KLines(JsMap<double> k)
         {
             var r = new List<string>(); if (k == null) return r;
             foreach (var kv in k)
                 if (kv.Value > 0 && Skills.SplitK(kv.Key, out int st, out int ai))
-                    r.Add(st == Skills.K_HASTE ? $"{K_WHAT[st]} cộng thêm {Js.Num(Math.Round(kv.Value * 10000) / 100).Replace('.', ',')}% mỗi điểm {Attrs.ATTRS[Attrs.ATTR_IDS[ai]].Name}"
+                    r.Add(st == Skills.K_HASTE || st == Skills.K_MAXDMG ? $"{K_WHAT[st]} cộng thêm {Js.Num(Math.Round(kv.Value * 10000) / 100).Replace('.', ',')}% mỗi điểm {Attrs.ATTRS[Attrs.ATTR_IDS[ai]].Name}"
                         : $"{K_WHAT[st]} cộng thêm {Pct(kv.Value)} {Attrs.ATTRS[Attrs.ATTR_IDS[ai]].Name}");
             return r;
         }
@@ -137,6 +140,7 @@ namespace LacKiem.Data
             else if (b.Stun == true) r.Add("choáng");
             if (b.Bleed == true) r.Add("chảy máu");
             if (b.Silence == true) r.Add("phong chiêu (chỉ đánh thường được)");
+            if (T(b.HitHpPct)) r.Add($"mất {Pct(b.HitHpPct.Value)} sinh lực tối đa");
             if (b.Root == true) r.Add("định thân");
             if (b.NoQg == true) r.Add("phong tỏa khinh công");
             if (T(b.Slow)) r.Add($"làm chậm bước chạy {Pct(b.Slow.Value)}");

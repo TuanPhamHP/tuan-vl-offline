@@ -131,16 +131,17 @@ OVR = {
     # pháp mỗi giây (state_quench_posion); tầng 2 đánh trúng 5% đánh lui (chiêu 770, 1 ô ước lượng), tầng 3 5% định thân (chiêu 771, 2 giây ước
     # lượng). Kích hoạt gắn theo tăng sức (Buff.Procs), chỉ kích khi tăng sức còn
     742: {'kind': 'buff', 'buff_dur': 600,
-          'buff': {'AtkP': 0, 'ManaCost': 0, 'CcKnock': 0.5,
+          'buff': {'AtkP': 0, 'ManaCost': 0, 'CcKnock': 0.5, 'RandElem': 0, 'AtkTrans': 0,
                    'Procs': [{'Kind': 'atkslow', 'Id': 'jx742:cham', 'V': 0.3, 'Chance': 0.2, 'Dur': 2},
                              {'Kind': 'poison', 'Id': 'jx742:doc', 'V': 0.6, 'K': {'noinang': 0.2, 'phanxa': 0.3}, 'Chance': 1, 'Dur': 10}]},
           'ups': [{'buff': {'Procs': [{'Kind': 'push', 'Id': 'jx742:lui', 'V': 1, 'Chance': 0.05, 'Dur': 0}]}},
                   {'buff': {'Procs': [{'Kind': 'root', 'Id': 'jx742:dinh', 'V': 2, 'Chance': 0.05, 'Dur': 2}]}}],
           'lvtab': {'Buff.AtkP': [0, 0, 0, 0.15, 0, 0], 'Buff.ManaCost': [0, 0, 0, -0.2, 0, 0],
+                    'Buff.RandElem': [1, 0, 0, 0, 0, 0], 'Buff.AtkTrans': [0, 0, 0.5, 0, 0, 0],
                     'Buff.Procs.0.Chance': [0, 0, 0, 0, 0.2, 0], 'Buff.Procs.1.Chance': [0, 0, 0, 0, 0, 1]},
           'why': 'duy trì 10 phút, mọi cấp kháng đánh ngã 50%; cấp 4 lực đánh +15%, tiêu hao nội lực +20%; cấp 5 đánh trúng 20% làm chậm đòn 30% '
-                 'trong 2 giây; cấp 6 tẩm độc 10 giây; tầng 2, 3 đánh trúng 5% đánh lui, định thân. Cấp 1 ngũ hành ngẫu nhiên, cấp 2 75% sát thương '
-                 'âm, cấp 3 chuyển 50% lực đánh sang nội công chưa có cơ chế'},
+                 'trong 2 giây; cấp 6 tẩm độc 10 giây; tầng 2, 3 đánh trúng 5% đánh lui, định thân; cấp 1 mỗi đòn ngũ hành ngẫu nhiên (Buff.RandElem), '
+                 'cấp 3 chuyển 50% sát thương ngoại công sang tính như nội công (Buff.AtkTrans). Cấp 2 75% sát thương âm chưa có cơ chế (lõi chưa có loại đòn âm)'},
     # Lưu Quang Tuyệt Ảnh Tiễn (server): tổng cộng 18 → 36 tiễn (cấp 1 → 7, thêm 3 mỗi cấp), mỗi tiễn 77% → 110% lực đánh, thi triển 4
     # giây, đạn sinh từ giây thứ nhất. Bỏ bản chủ dự án 22/12 (12 hàng × 5 mũi = 60 mũi mọi cấp) theo đề xuất đã duyệt 24/12: ba hàng ở
     # giây 1, 2, 3, mỗi hàng 6 → 12 mũi tỏa hẹp 0,5 rad, nên tổng số mũi đúng JX2 từng cấp. Đứng gần dưới khoảng 5 ô thì dính đủ mọi mũi

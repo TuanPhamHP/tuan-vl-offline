@@ -47,9 +47,15 @@ OVR = {
     # Thiên Hỏa Diễm Dương: tỉ lệ sát thương tối đa +4% → 8% (state_max_damage, mốc server 4, 4, 5, 6, 6, 7, 8) nâng mức trần của khoảng
     # lực đánh nên quy về lực đánh +2% → 4% (một nửa); trước bộ sinh gán +10% mọi cấp. Lõi chưa có điệu cổ vũ (múa 5 giây, trừ 3 nội lực
     # mỗi giây) nên vẫn là tăng sức tức thì
-    1174: {'cast': 0.5, 'buff': {'Dmg': 80, 'Haste': 0.4, 'AtkP': 0.04}, 'lo': {'buff': {'Dmg': 20, 'Haste': 0.1, 'AtkP': 0.02}},
-           'lvtab': {'Buff.AtkP': [0.02, 0.02, 0.025, 0.03, 0.03, 0.035, 0.04]},
-           'why': 'điệu cổ vũ không niệm; sát thương +20 → +80 điểm, tốc đánh +10% → +40%, tỉ lệ sát thương tối đa +4% → 8% quy về lực đánh +2% → 4% [quy đổi]'},
+    # Thiên Hỏa Diễm Dương (vòng 4 lô 8): điệu cổ vũ múa 5 giây (SkillDef.DanceBuff: khóa người múa, trừ 3 nội lực mỗi giây), mỗi nhịp gắn tăng
+    # sức 60 giây cho bản thân và đồng đội trong 3 ô: sát thương +20 → +80 điểm cộng 0,2 × Thân pháp, tốc đánh +10% → +40%, tỉ lệ sát thương
+    # tối đa +4% → 8% cộng 0,01% mỗi điểm Thân pháp (Buff.MaxDmgP, trước quy về lực đánh +2% → 4%); tầng 2 thêm 10% chí mạng, tầng 3 thêm 15%
+    # chí mạng và 5% bỏ qua phòng ngự (chiêu 1181, 1182 theo đề xuất đối chiếu)
+    1174: {'cast': 0.5, 'radius': 3, 'ticks': 5, 'every': 1, 'cs': {'DanceBuff': True, 'Drain': 3},
+           'buff': {'Dmg': 80, 'Haste': 0.4, 'MaxDmgP': 0.08}, 'lo': {'buff': {'Dmg': 20, 'Haste': 0.1, 'MaxDmgP': 0.04}, 'ticks': 5, 'every': 1},
+           'lvtab': {'Buff.MaxDmgP': [0.04, 0.04, 0.05, 0.06, 0.06, 0.07, 0.08]},
+           'ups': [{'buff': {'Crit': 0.1}}, {'buff': {'Crit': 0.15, 'Pen': 0.05}}],
+           'why': 'điệu cổ vũ 5 giây, mỗi nhịp tăng sức 60 giây cho mình và đồng đội trong 3 ô: sát thương +20 → +80 điểm, tốc đánh +10% → +40%, tỉ lệ sát thương tối đa +4% → 8%'},
     1170: {'kind': 'buff', 'buff': {'Speed': 1.0}, 'buff_dur': 3, 'cast': 0.3, 'cs': {'Dance': True}, 'lo': {'buff': {'Speed': 0.5}},
            'why': 'ngưng mọi vũ đạo ngay rồi tăng tốc chạy 50% tới 100% trong 3 giây'},
     1175: {'coef': 0, 'why': 'nhảy tới chỗ chỉ định, không gây sát thương'},

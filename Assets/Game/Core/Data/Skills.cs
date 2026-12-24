@@ -281,9 +281,10 @@ namespace LacKiem.Data
         public static JsMap<double> RatioOf(string sect, string branch) => Branch(sect, branch)?.Ratio ?? SECTS[sect].Ratio;
         public static List<string> SubOf(string sect, string branch) => Branch(sect, branch)?.Sub ?? SECTS[sect].Sub;
         /// <summary>Chỉ số của khóa hệ số theo thuộc tính (SkillDef.PassiveK, BuffK): điểm lực đánh, phòng ngoại, phòng nội, chính xác</summary>
-        public static readonly string[] K_STATS = { "dmg", "pdef", "mdef", "acc", "haste" };
+        public static readonly string[] K_STATS = { "dmg", "pdef", "mdef", "acc", "haste", "maxdmg" };
         /// <summary>K_HASTE: tốc thi triển (phần) mỗi điểm tiềm năng (JX2 state_burst_enhance_rate c: Võ Đang Kiếm Kinh 0,05% Thân pháp), trần theo Passive "hasteCap" của chiêu</summary>
-        public const int K_DMG = 0, K_PDEF = 1, K_MDEF = 2, K_ACC = 3, K_HASTE = 4;
+        /// <summary>K_MAXDMG: tỉ lệ sát thương tối đa (phần) mỗi điểm tiềm năng (Thiên Hỏa Diễm Dương 0,01% Thân pháp), chỉ dùng cho tăng sức (BuffK)</summary>
+        public const int K_DMG = 0, K_PDEF = 1, K_MDEF = 2, K_ACC = 3, K_HASTE = 4, K_MAXDMG = 5;
         /// <summary>
         /// Tách khóa "&lt;chỉ số&gt;.&lt;tiềm năng&gt;" thành chỉ số trong K_STATS và tiềm năng trong Attrs.ATTR_IDS, không cắt chuỗi (calcStats gọi
         /// rất nhiều); khóa lạ thì false
@@ -511,7 +512,7 @@ namespace LacKiem.Data
             r.LowHp = N(a.LowHp, b.LowHp, c.LowHp); r.LowDefP = N(a.LowDefP, b.LowDefP, c.LowDefP); r.LowMdefP = N(a.LowMdefP, b.LowMdefP, c.LowMdefP);
             r.HurtStun = N(a.HurtStun, b.HurtStun, c.HurtStun); r.HurtSlow = N(a.HurtSlow, b.HurtSlow, c.HurtSlow); r.HurtDown = N(a.HurtDown, b.HurtDown, c.HurtDown);
             r.HurtHeal = N(a.HurtHeal, b.HurtHeal, c.HurtHeal); r.HurtExtend = N(a.HurtExtend, b.HurtExtend, c.HurtExtend);
-            r.MShield = N(a.MShield, b.MShield, c.MShield); r.InvEvery = N(a.InvEvery, b.InvEvery, c.InvEvery); r.InvDur = N(a.InvDur, b.InvDur, c.InvDur); r.InvMana = N(a.InvMana, b.InvMana, c.InvMana);
+            r.MShield = N(a.MShield, b.MShield, c.MShield); r.HitHpPct = N(a.HitHpPct, b.HitHpPct, c.HitHpPct); r.MaxDmgP = N(a.MaxDmgP, b.MaxDmgP, c.MaxDmgP); r.AtkTrans = N(a.AtkTrans, b.AtkTrans, c.AtkTrans); r.RandElem = N(a.RandElem, b.RandElem, c.RandElem); r.InvEvery = N(a.InvEvery, b.InvEvery, c.InvEvery); r.InvDur = N(a.InvDur, b.InvDur, c.InvDur); r.InvMana = N(a.InvMana, b.InvMana, c.InvMana);
             r.Curse = N(a.Curse, b.Curse, c.Curse); r.CurseDur = N(a.CurseDur, b.CurseDur, c.CurseDur);
             r.CastHurt = N(a.CastHurt, b.CastHurt, c.CastHurt); r.HurtAtkSlow = N(a.HurtAtkSlow, b.HurtAtkSlow, c.HurtAtkSlow); r.PShieldK = N(a.PShieldK, b.PShieldK, c.PShieldK);
             r.Immune = N(a.Immune, b.Immune, c.Immune); r.DpsFlat = N(a.DpsFlat, b.DpsFlat, c.DpsFlat); r.DpsHpP = N(a.DpsHpP, b.DpsHpP, c.DpsHpP); r.DpsNpcK = N(a.DpsNpcK, b.DpsNpcK, c.DpsNpcK);
