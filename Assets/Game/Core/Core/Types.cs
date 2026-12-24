@@ -214,6 +214,11 @@ namespace LacKiem.Core
         /// </summary>
         public double? DpsFlat, DpsHpP;
         /// <summary>
+        /// Độc lên quái nhận thêm chừng này lần (JX2 state_lost_life_per18_monster đi kèm state_lost_life_per18: Phong Cổ với quái gấp ba, tức
+        /// DpsNpcK 2); Game.Hit nhân lúc gắn khi mục tiêu là quái
+        /// </summary>
+        public double? DpsNpcK;
+        /// <summary>
         /// Chảy máu (JX2 state_bleeding): trạng thái đánh dấu, tự nó không mất máu; Huyết Cổ (NeedBleed) chỉ hút máu khi người mang đang chảy máu,
         /// ấn có Wound kích khi người mang bị chảy máu
         /// </summary>
@@ -276,7 +281,7 @@ namespace LacKiem.Core
                 case "HurtExtend": HurtExtend = v; break;
                 case "CcStun": CcStun = v; break; case "CcRoot": CcRoot = v; break; case "CcKnock": CcKnock = v; break; case "CcSlow": CcSlow = v; break;
                 case "Immune": Immune = v; break;
-                case "DpsFlat": DpsFlat = v; break; case "DpsHpP": DpsHpP = v; break;
+                case "DpsFlat": DpsFlat = v; break; case "DpsHpP": DpsHpP = v; break; case "DpsNpcK": DpsNpcK = v; break;
                 case "CastHurt": CastHurt = v; break; case "HurtAtkSlow": HurtAtkSlow = v; break; case "PShieldK": PShieldK = v; break;
                 case "Curse": Curse = v; break; case "CurseDur": CurseDur = v; break;
                 default:
@@ -402,6 +407,8 @@ namespace LacKiem.Core
         public double? HpPct;
         /// <summary>Số mục tiêu tối đa mỗi nhịp (JX2 missle_damage_num): chiêu quanh thân, vùng chọn, vùng theo nhịp đánh N kẻ gần nhất</summary>
         public double? MaxHit;
+        /// <summary>Hiệu ứng xấu chỉ gắn ở nhịp cuối của đòn nhiều nhịp (JX2 thức 2 mới có: Đạt Ma Võ Kinh 30% choáng 2 giây)</summary>
+        public bool DebuffLast;
         /// <summary>Thời gian ra chiêu không chịu tốc đánh (JX2 BurstSpeed âm: trảo Long Trảo Thủ)</summary>
         public bool NoHaste;
         /// <summary>Vùng bám người của chiêu tan khi người ra chiêu bước đi (JX2 state_move_del_magic của chiêu con miễn dịch: Tẩy Tủy Kinh, Đả Cẩu Côn Trận)</summary>

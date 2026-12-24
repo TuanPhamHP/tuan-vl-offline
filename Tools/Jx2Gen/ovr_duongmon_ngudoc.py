@@ -17,10 +17,10 @@ OVR = {
     # Trước cấp 1 ra 0,603 mỗi nhịp, cao hơn JX2 khoảng 67%. Tầng 3 (chiêu con 303) bắn 12 → 18 châm cùng X%, nên K = 18 / 15 = 1,2
     73: {'radius': 2.0, 'raw': True, 'coef': 1.0433, 'lo': {'coef': 0.362},
          'lvtab': {'Coef': [0.362, 0.4511, 0.55, 0.6587, 0.7771, 0.9053, 1.0433]},
-         'ups': [{'name': 'Phi Hoa Trích Diệp', 'k': 1, 'debuff': {'Dps': 1.5}, 'dur': 6},
-                 {'name': 'Hoa Vũ Tản Lưu Tinh', 'k': 1.2, 'debuff': {'Dps': 1.5}, 'dur': 4}],
+         'ups': [{'name': 'Phi Hoa Trích Diệp', 'k': 1, 'debuff': {'DpsFlat': 600}, 'dur': 6},
+                 {'name': 'Hoa Vũ Tản Lưu Tinh', 'k': 1.2, 'debuff': {'DpsFlat': 900}, 'dur': 4}],
          'why': 'mưa châm rơi ngẫu nhiên vùng rộng: bán kính 2 ô (ước lượng), mỗi mục tiêu ăn khoảng 1/3 số châm, hệ số theo số châm từng '
-                'cấp (9 → 15) và 181% → 313% của script server; tầng 3 bắn 18 châm thay 15 nên K 1,2'},
+                'cấp (9 → 15) và 181% → 313% của script server; tầng 3 bắn 18 châm thay 15 nên K 1,2; độc của tầng 2, 3 đúng 600, 900 điểm mỗi giây (chiêu 301, 303)'},
     # Hấp Tinh Trận: cơ quan bay missle_life_time 110 khung (6 giây) ở cấp 1, 218 khung (12 giây) ở cấp 10; mỗi 2 giây một loạt châm
     # (chiêu 521). Mỗi châm gây 5% → 12% sinh lực mục tiêu theo cấp (imme_life_percent_damage), cộng 500 → 1500 với quái. Quy đổi giữ
     # như cũ: khoảng 2,4 châm trúng mỗi loạt, mỗi châm hệ số 1 ở mức 12% (ước lượng), nên hệ số mỗi loạt ở cấp L bằng 2,4 × phần trăm
@@ -103,7 +103,7 @@ OVR = {
     # trúng độc. Lõi chưa có cương thi thật: quy về vùng độc quanh thân 300 giây (bán kính 2 ô, ước lượng), mỗi giây áp độc. Hồi chiêu
     # thành 300 giây theo luật vùng bám người của gen_skills (một luồng khói như một cương thi)
     376: {'kind': 'nova', 'follow': True, 'radius': 2.0, 'ticks': 300, 'every': 1, 'cast': 1.5, 'impact': 0.5, 'coef': 0,
-          'debuff': {'Dps': 0.225}, 'debuff_dur': 1.5, 'lo': {'debuff': {'Dps': 0.09}},
+          'debuff': {'DpsFlat': 60}, 'debuff_dur': 1.5, 'lo': {'debuff': {'DpsFlat': 24}},
           'why': 'khói độc trên cương thi kéo dài 300 giây: vùng độc quanh thân 300 giây, mỗi giây trúng độc (trước chỉ một lần độc 1 giây)'},
     # Vô Thiên Ma Công (sát khí): gọi Tu La Quỷ Vương 10 giây (cấp 1–10) tới 15 giây (cấp 19–20), mỗi giây chém một kẻ địch ngẫu nhiên
     # bằng Cửu U Đoạt Mệnh Đao: phần trăm sinh lực, với quái cộng 20.000 → 40.000 (mô tả JX2 từng cấp). Thú nuôi của lõi (Cổ trùng 25 giây,
@@ -123,13 +123,10 @@ OVR = {
                  '→ 40.000 như JX2 (hệ số theo lực đánh là ước lượng); một mục tiêu mỗi nhịp và mất sinh lực theo phần trăm chưa có'},
 
     # ---------------- Route 21 Ngũ Độc Cổ Sư ----------------
-    # Phong Cổ: mất máu mỗi giây là chắc chắn (p=100%), chỉ chảy máu kèm theo mới có xác suất 70% → 100%; lõi chỉ có một Chance cho cả Buff
-    # nên bỏ Chance. Độc theo script server 30% → 60% lực đánh cộng 60 → 240 điểm, quy đổi X% × 1,5 + Z × 3 / 800: 0,675 → 1,8 lần công mỗi
-    # giây, kẹp trần 1,5 của lõi từ cấp 6. Quái nhận thêm một bản gấp đôi (state_lost_life_per18_monster) chưa có cơ chế riêng
-    351: {'debuff': {'Dps': 1.5}, 'debuff_dur': 2, 'lo': {'debuff': {'Dps': 0.675}},
-          'lvtab': {'Debuff.Dps': [0.675, 0.8625, 1.05, 1.2375, 1.425, 1.5, 1.5]},
-          'why': 'độc cắn mất máu chắc chắn trong 2 giây, tăng theo cấp 0,675 → 1,5 (bỏ xác suất 70% của hiệu ứng chảy máu phụ); với quái '
-                 'gấp ba và chảy máu chưa có'},
+    # Phong Cổ: mất máu mỗi giây là chắc chắn, chảy máu kèm theo có xác suất riêng 70% → 100% (SkillDef.Debuff2). Độc đúng script server
+    # 30% → 60% lực đánh cộng 60 → 240 điểm mỗi giây (bộ sinh đọc thẳng), quái nhận thêm một bản gấp đôi (Buff.DpsNpcK 2, tổng gấp ba)
+    351: {'debuff_dur': 2,
+          'why': 'độc cắn mất máu chắc chắn trong 2 giây: 30% → 60% lực đánh cộng 60 → 240 điểm mỗi giây, với quái gấp ba; chảy máu 70% → 100%'},
     # Độc Cổ, Huyết Cổ, Thi Cổ, Tâm Cổ: "Thả 1 cổ" lên một mục tiêu; mô hình cho bán kính 2,2 ô mặc định. Cổ kéo dài 90 giây ở cấp 1–5,
     # 60 giây ở cấp 6–7 (skill_effect_persist_time của script server; mô hình kẹp 60 giây). Cổ độc, cổ huyết không làm mục tiêu chết, Huyết
     # Cổ chỉ hút máu khi mục tiêu đang chảy máu: lõi chưa có hai luật này
@@ -151,11 +148,11 @@ OVR = {
     # state_random_curse thành Buff.Curse, CurseDur, lõi quy trạng thái về choáng, ngủ, định thân, chảy máu
     360: {'radius': 0.8, 'lvtab': {'Debuff.Dur': [90, 90, 90, 90, 90, 60, 60]}, 'why': 'cổ bám mục tiêu 90 → 60 giây, mỗi giây 1,8% → 4% rơi vào trạng thái ngẫu nhiên 2 → 3 giây; một mục tiêu'},
     # Vạn Cổ Thực Thiên: đàn cổ bò chậm (tốc 4) tồn tại 30 giây (đạn sống 540 khung, sát thương mỗi 18 khung, vùng 16 đơn vị), ai chạm
-    # mỗi giây mất máu 70% → 120% lực đánh cộng 300 → 440 điểm (script server), quy đổi 2,2 → 3,5 lần công mỗi giây, vượt trần 1,5 của lõi
-    # ở mọi cấp nên đặt bằng trần. Mô hình bỏ qua vùng vì đạn có tốc độ, ra một lần độc 1 giây với xác suất 65% (của chảy máu phụ)
-    361: {'ticks': 30, 'every': 1, 'coef': 0, 'debuff': {'Dps': 1.5}, 'debuff_dur': 1.5,
-          'why': 'đàn cổ tồn tại 30 giây, mỗi giây làm mất máu kẻ địch trong vùng; độc mỗi giây đặt bằng trần 1,5 của lõi (JX2 quy đổi 2,2 '
-                 '→ 3,5); với quái gấp đôi và chảy máu chưa có'},
+    # mỗi giây mất máu 70% → 120% lực đánh cộng 300 → 440 điểm (script server, bộ sinh đọc thẳng), với quái nhận thêm một bản bằng thế
+    # (Buff.DpsNpcK 1); chảy máu kèm theo có xác suất riêng 65% → 100% (SkillDef.Debuff2). Mô hình bỏ qua vùng vì đạn có tốc độ
+    361: {'ticks': 30, 'every': 1, 'coef': 0, 'debuff_dur': 1.5,
+          'why': 'đàn cổ tồn tại 30 giây, mỗi giây làm mất máu kẻ địch trong vùng 70% → 120% lực đánh cộng 300 → 440 điểm, với quái gấp đôi; '
+                 'chảy máu 65% → 100%'},
     # Vô Ảnh Ma Cổ: Ma Cổ bay chậm 15 giây, mỗi giây đánh một kẻ địch ngẫu nhiên quanh nó: 20% → 100% lực đánh, với quái cộng 15.000 →
     # 35.000 (script server). Bỏ hệ số chỉnh tay của bảng chung (2,4 thang cũ, nhân cả phần cộng với quái thành 24.000 → 56.000) để lấy
     # đúng số JX2 từng cấp. Ôn dịch (chiêu con 558) 5 giây tới cấp 12 rồi tăng dần tới 10 giây ở cấp 20; mất 1% → 3% sinh lực mỗi giây

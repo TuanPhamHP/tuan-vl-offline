@@ -502,7 +502,7 @@ namespace LacKiem.Data
             r.HurtHeal = N(a.HurtHeal, b.HurtHeal, c.HurtHeal); r.HurtExtend = N(a.HurtExtend, b.HurtExtend, c.HurtExtend);
             r.Curse = N(a.Curse, b.Curse, c.Curse); r.CurseDur = N(a.CurseDur, b.CurseDur, c.CurseDur);
             r.CastHurt = N(a.CastHurt, b.CastHurt, c.CastHurt); r.HurtAtkSlow = N(a.HurtAtkSlow, b.HurtAtkSlow, c.HurtAtkSlow); r.PShieldK = N(a.PShieldK, b.PShieldK, c.PShieldK);
-            r.Immune = N(a.Immune, b.Immune, c.Immune); r.DpsFlat = N(a.DpsFlat, b.DpsFlat, c.DpsFlat); r.DpsHpP = N(a.DpsHpP, b.DpsHpP, c.DpsHpP);
+            r.Immune = N(a.Immune, b.Immune, c.Immune); r.DpsFlat = N(a.DpsFlat, b.DpsFlat, c.DpsFlat); r.DpsHpP = N(a.DpsHpP, b.DpsHpP, c.DpsHpP); r.DpsNpcK = N(a.DpsNpcK, b.DpsNpcK, c.DpsNpcK);
             if (a.Wound != null) r.Wound = LerpBuff(a.Wound, b.Wound, c.Wound, v);
             r.CcStun = N(a.CcStun, b.CcStun, c.CcStun); r.CcRoot = N(a.CcRoot, b.CcRoot, c.CcRoot); r.CcKnock = N(a.CcKnock, b.CcKnock, c.CcKnock); r.CcSlow = N(a.CcSlow, b.CcSlow, c.CcSlow);
             return r;

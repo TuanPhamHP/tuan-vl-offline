@@ -392,6 +392,8 @@ namespace LacKiem.Sim
             bool upNow = q.Up != null && (q.Up.All || sd.Beats == null || sd.Beats.Length <= 1 || q.Beat >= sd.Beats.Length);
             // Hệ số trước tầng: luồng kiếm tỏa sau vụ nổ không nhân K của tầng (JX2 tầng chỉ thay thức nổ)
             double coBase = co;
+            // Hiệu ứng xấu chỉ ở nhịp cuối (SkillDef.DebuffLast: Đạt Ma Võ Kinh thức 2 mới có choáng)
+            if (sd.DebuffLast && sd.Beats != null && sd.Beats.Length > 1 && q.Beat < sd.Beats.Length) { sd = sd.CloneDef(); sd.Debuff = null; }
             if (upNow)
             {
                 sd = sd.CloneDef(); sd.Debuff = UpDebuff(sd.Debuff, q.Up.Debuff); co *= q.Up.K;
@@ -775,21 +777,26 @@ namespace LacKiem.Sim
             nb.Id = id; nb.Name = sd.Name; nb.T = db.Dur; nb.Src = src.Id; nb.Color = sd.Color; nb.Chance = null;
             nb.Stun = bossy ? false : db.Stun; nb.Root = bossy ? false : db.Root; nb.Sleep = bossy ? false : db.Sleep;
             nb.Slow = bossy ? (db.Slow ?? 0) * 0.4 : db.Slow; nb.AtkSlow = bossy && Tr(db.AtkSlow) ? db.AtkSlow.Value * 0.4 : db.AtkSlow;
-            nb.Dps = DotOf(src, sd, db, lv, pvp); nb.Tick = 0.5;
+            bool npc = dst.Kind == "mob" && (Duel == null || dst.Id != Duel.MobId);
+            nb.Dps = DotOf(src, sd, db, lv, pvp, npc); nb.Tick = 0.5;
             if (sd.DebuffK != null) DebuffAttr(nb, sd.DebuffK, src, bossy);
             if (db.Wound != null)
             {
                 var w = db.Wound.Clone(); w.Id = sd.Id + ":thuong"; w.Name = sd.Name; w.T = w.Dur; w.Src = src.Id; w.Color = sd.Color; w.Good = false;
-                w.Dps = DotOf(src, sd, db.Wound, lv, pvp); w.Tick = 0.5; nb.Wound = w;
+                w.Dps = DotOf(src, sd, db.Wound, lv, pvp, npc); w.Tick = 0.5; nb.Wound = w;
             }
             if (!bossy) CcResist(dst, nb, sd);
             AddBuff(dst, nb);
         }
-        /// <summary>Độc mỗi giây của hiệu ứng xấu db (phần theo lực đánh, theo tiềm năng của chiêu, điểm cố định); null khi db không có độc</summary>
-        double? DotOf(Actor src, SkillDef sd, Buff db, double lv, bool pvp)
+        /// <summary>
+        /// Độc mỗi giây của hiệu ứng xấu db (phần theo lực đánh, theo tiềm năng của chiêu, điểm cố định; lên quái nhân thêm DpsNpcK); null khi
+        /// db không có độc
+        /// </summary>
+        double? DotOf(Actor src, SkillDef sd, Buff db, double lv, bool pvp, bool npc)
         {
             if (!Tr(db.Dps) && !Tr(db.DpsFlat)) return null;
-            return ((db.Dps ?? 0) * Atk(src, DmgOf(sd)) + AttrBonus(src, sd.DpsK) + (db.DpsFlat ?? 0)) * (Skills.IsNew(sd) ? 1 : 1 + 0.1 * (lv - 1)) * (1 + src.St.DotP) * (pvp ? Arena.PVP_DMG : 1);
+            return ((db.Dps ?? 0) * Atk(src, DmgOf(sd)) + AttrBonus(src, sd.DpsK) + (db.DpsFlat ?? 0)) * (Skills.IsNew(sd) ? 1 : 1 + 0.1 * (lv - 1)) * (1 + src.St.DotP) * (pvp ? Arena.PVP_DMG : 1)
+                * (npc ? 1 + (db.DpsNpcK ?? 0) : 1);
         }
         /// <summary>
         /// Hiệu ứng xấu theo tiềm năng của người tung (SkillDef.DebuffK): "&lt;trường&gt;.&lt;tiềm năng&gt;" cộng mỗi điểm tiềm năng, "&lt;trường&gt;.cap" kẹp
@@ -824,13 +831,18 @@ namespace LacKiem.Sim
         }
         void Aggro(Actor m, Actor src)
         {
-            if (Tr(m.Target) || m.Returning == true) return; m.Target = src.Id;
+            if (Tr(m.Target) || m.Returning == true) return;
+            // Linh Điêu không bị đánh: quái bị Điêu đánh thì nhắm người chơi
+            if (src.Kind == "pet" && src.Name == Skills.PET_NAME) src = Player;
+            m.Target = src.Id;
             foreach (var o in Mobs) if (o != m && o.Camp.HasValue && o.Camp == m.Camp && !Tr(o.Target) && o.Hp > 0 && Dist(o.X, o.Y, m.X, m.Y) < 2.2) o.Target = src.Id;
         }
 
         void ApplyDamage(Actor a, double v, bool crit, double src, bool dot)
         {
             if (a.Hp <= 0) return; var p = Player;
+            // Linh Điêu không bị đánh (chủ dự án 24/12/2026 theo bản 2009)
+            if (a.Kind == "pet" && a.Name == Skills.PET_NAME) return;
             // Lôi đài đang đếm ngược: chưa ai đánh được ai
             if (Duel != null && Duel.Wait > 0 && (a == p || a.Id == Duel.MobId)) return;
             // Chiến trường: lúc chuẩn bị chưa ai đánh được ai, đứng trong vùng hòa bình (hậu doanh) thì không bị đánh

@@ -303,6 +303,23 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void Vong4Lo5()
+        {
+            // Độc đúng số JX2: X% lực đánh mỗi giây cộng Z điểm, độc cổ chia 3; Phong Cổ với quái gấp ba (DpsNpcK 2)
+            var pc = Skills.SKILL["jx351"];
+            Assert.AreEqual(0.3, Skills.At(pc, 1).Debuff.Dps.Value, 1e-9); Assert.AreEqual(60, Skills.At(pc, 1).Debuff.DpsFlat.Value, 1e-9);
+            Assert.AreEqual(240, Skills.At(pc, 7).Debuff.DpsFlat.Value, 1e-9); Assert.AreEqual(2, pc.Debuff.DpsNpcK.Value, 1e-9);
+            Assert.AreEqual(20, Skills.At(Skills.SKILL["jx354"], 1).Debuff.DpsFlat.Value, 1e-9, "Độc Cổ 60 điểm mỗi 3 giây");
+            Assert.AreEqual(5, Skills.At(Skills.SKILL["jx1194"], 1).Buff.HurtStunDur.Value, 1e-9, "Túy Mộng Ngâm ngủ 5 giây");
+            // Linh Điêu không bị đánh (bản 2009)
+            var (g, _) = Dummy("thuyyen", "jx30"); Run(g, 0.5);
+            var d = g.LinhDieu; Assert.IsNotNull(d, "Linh Nữ có Linh Điêu"); double hp = d.Hp;
+            typeof(Game).GetMethod("ApplyDamage", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                .Invoke(g, new object[] { d, 1e9, false, 0.0, false });
+            Assert.AreEqual(hp, d.Hp, 1e-9, "Linh Điêu bất tử");
+        }
+
+        [Test]
         public void MoTaDuChoTrongVaDongSatThuong()
         {
             var ph = new Regex(@"\{(\d+)\}");

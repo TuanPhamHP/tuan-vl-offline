@@ -212,7 +212,7 @@ def states(s, lv, as_bad=False):
     common = None
     for e in magics(s, 'state'):
         if e.get('magic') == 'common_probability': common = mv(e, 'probability_factor_x', lv)
-    cc_ch = None; other_ch = None; qg_ch = None
+    cc_ch = None; other_ch = None; qg_ch = None; npc_dot = None; base_dot = None
     # xác suất ghi của từng nhóm (kể cả 100%): khống chế, phong tỏa khinh công, chảy máu, còn lại; nhóm có xác suất riêng tách sang hiệu ứng
     # xấu thứ hai (SkillDef.Debuff2) khi chiêu có nhiều nhóm
     px = {}
@@ -273,11 +273,16 @@ def states(s, lv, as_bad=False):
             # mất phần sinh lực mỗi lần tự ra đòn (Buff.CastHurt: Nguyệt Thực Khúc 70 → 118 phần nghìn, Thi Cổ); trước quy về độc giả
             elif m == 'state_damage_life_when_doskill':
                 if z > 0: bad['CastHurt'] = round(max(bad.get('CastHurt', 0), z / 1000), 4)
+            # phần độc cộng thêm khi mục tiêu là quái (Phong Cổ: quái nhận thêm một bản gấp đôi): Buff.DpsNpcK tính ở cuối
+            elif m == 'state_lost_life_per18_monster':
+                npc_dot = (x, z)
             elif m in DOT:
-                v = (x / 100 * KX if x else 0) + z * KZ
-                if m == 'state_gu_poison_damage': v /= 3          # mỗi 3 giây một lần
-                if v <= 0: v = 0.1
-                bad['Dps'] = round(max(bad.get('Dps', 0), min(1.5, v)), 3)   # trần 1,5 (trước 0,6 cắt mất bỏng, độc mạnh)
+                # Độc đúng số JX2 (chủ dự án chốt 24/12/2026: chuyển hết độc các phái theo JX2): X% lực đánh mỗi giây (Buff.Dps, phần lần
+                # công) cộng Z điểm mỗi giây (Buff.DpsFlat); độc cổ phát mỗi 3 giây nên chia 3. Trước quy X% × 1,5 + Z × 3/800 lần công, trần 1,5
+                k3 = 3 if m == 'state_gu_poison_damage' else 1
+                if x > 0: bad['Dps'] = round(max(bad.get('Dps', 0), x / 100 / k3), 4)
+                if z > 0: bad['DpsFlat'] = round(max(bad.get('DpsFlat', 0), z / k3), 1)
+                if m == 'state_lost_life_per18': base_dot = (x, z)
                 # độc cổ "không gây tử vong" (Buff.NoKill); Huyết Cổ chỉ hút máu khi mục tiêu đang chảy máu (Buff.NeedBleed)
                 if m in ('state_gu_poison_damage', 'state_blood_extract'): bad['NoKill'] = True
                 if m == 'state_blood_extract': bad['NeedBleed'] = True
@@ -337,6 +342,10 @@ def states(s, lv, as_bad=False):
                 z = mv(e, 'damage_factor_z', lv) or 0
                 if z: good['AtkP'] = -min(0.8, abs(z) / 100)
         bad = {}; raw_bad = []
+    # độc lên quái nhận thêm (state_lost_life_per18_monster so với state_lost_life_per18): tỉ lệ theo Z, không có Z thì theo X
+    if npc_dot and base_dot and ('Dps' in bad or 'DpsFlat' in bad):
+        r = npc_dot[1] / base_dot[1] if base_dot[1] else (npc_dot[0] / base_dot[0] if base_dot[0] else 0)
+        if r > 0: bad['DpsNpcK'] = round(r, 3)
     # Xác suất riêng từng nhóm (chủ dự án duyệt 24/12/2026, vòng 4): chiêu có nhiều nhóm hiệu ứng xấu thì nhóm chính (hiệu ứng thường, không
     # có thì khống chế) mang xác suất của nó, nhóm có ghi xác suất riêng (khống chế, phong tỏa khinh công, chảy máu) thành hiệu ứng xấu thứ
     # hai bad2 với xác suất của nhóm đó, kể cả 100% ở cấp cao (để mọi cấp cùng cấu trúc); nhóm không ghi xác suất thì đi cùng nhóm chính.
@@ -594,7 +603,7 @@ def model(db, s, lv):
         if b: bad, chance, dur, rb, bad2, dk = b, ch, persist(s, lv), rb1, b2, debuff_k(s, lv); good = {}
     # Ấn chờ chảy máu (state_receive_damage_when_get_wound, Hủ Thương ấn): độc của chiêu con chỉ phát khi kẻ địch mang ấn bị chảy máu; ấn
     # nằm chờ trong thời gian của chiêu chính (Buff.Wound)
-    if bsrc is not None and bsrc is not s and any(x is bsrc and w == 'ấn ký' for x, _, w in nodes) and any(k in bad for k in ('Dps', 'DpsHpP')):
+    if bsrc is not None and bsrc is not s and any(x is bsrc and w == 'ấn ký' for x, _, w in nodes) and any(k in bad for k in ('Dps', 'DpsFlat', 'DpsHpP')):
         bad = {'Wound': dict(bad, _dur=dur)}; dur = persist(s, lv) or dur; chance = None; bad2 = None; dk = None
         note('ấn chờ %g giây, kẻ địch bị chảy máu thì phát độc của chiêu con %s' % (dur or 0, bsrc['id']))
     M['bad'] = bad; M['chance'] = chance; M['bad_dur'] = dur; M['raw_bad'] = rb; M['good'] = good; M['raw_good'] = rg; M['buff_k'] = buff_k(s, lv)

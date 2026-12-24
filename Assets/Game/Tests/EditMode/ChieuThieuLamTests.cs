@@ -94,22 +94,25 @@ namespace LacKiem.Tests
         }
 
         [Test]
-        public void DatMaChoangChiKhiLenTang()
+        public void DatMaChoangThuc2NhuJx2()
         {
+            // Thức 2 có sẵn 30% choáng 2 giây như JX2 (chủ dự án chốt lại 24/12/2026), chỉ ở nhịp cuối; tầng 2, 3 choáng 50%, 80%
             var sd = Skills.At(Skills.SKILL["jx31"], 7);
-            Assert.IsNull(sd.Debuff, "tầng 1 không choáng"); Assert.AreEqual(2, sd.Ups.Length);
+            Assert.IsTrue(sd.Debuff.Stun == true && sd.DebuffLast); Assert.AreEqual(0.3, sd.Debuff.Chance.Value, 1e-9); Assert.AreEqual(2, sd.Debuff.Dur, 1e-9);
+            Assert.AreEqual(2, sd.Ups.Length);
             Assert.AreEqual(0.5, sd.Ups[0].Debuff.Chance.Value, 1e-9); Assert.AreEqual(0.8, sd.Ups[1].Debuff.Chance.Value, 1e-9);
             // Xác suất lên tầng theo cấp chiêu của JX2: cấp 1, 2 bằng 0, cấp 7 là 15% (tầng 2) và 5% (tầng 3)
             Assert.AreEqual(0, sd.Ups[0].At(2)); Assert.AreEqual(0.15, sd.Ups[0].At(7), 1e-9); Assert.AreEqual(0.05, sd.Ups[1].At(7), 1e-9);
-            // Cấp 1, không có May Mắn: không lên tầng, không choáng
+            // Cấp 1, không có May Mắn: không lên tầng, choáng chỉ do 30% của thức 2
             var g = Test("thieulam", "jx2"); var p = g.Player; var t = Lone(g, 1.2); g.C.Skills["jx31"] = 1;
             int stun = 0, ups = 0;
-            for (int k = 0; k < 10; k++)
+            for (int k = 0; k < 20; k++)
             {
                 p.St.Tier2 = 0; p.St.Tier3 = 0; Assert.AreEqual("ok", g.Cast("jx31", t));
                 for (int i = 0; i < 60; i++) { g.Tick(DT); foreach (var e in g.Events) ups += e is SkillUpEvent ? 1 : 0; g.Events.Clear(); if (t.Buffs.Exists(x => x.Stun == true)) { stun++; t.Buffs.Clear(); } }
             }
-            Assert.AreEqual(0, ups); Assert.AreEqual(0, stun, "không lên tầng thì không choáng");
+            Assert.AreEqual(0, ups); Assert.Greater(stun, 0, "thức 2 có 30% choáng"); Assert.Less(stun, 20, "30%, không phải lần nào cũng choáng");
+            stun = 0;
             // Lên tầng chắc chắn: có chữ tầng nổi lên và có choáng
             for (int k = 0; k < 10; k++)
             {

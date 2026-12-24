@@ -274,11 +274,11 @@ namespace LacKiem.Tests
             var p = g.Player; Assert.AreEqual(0.0, (double)low.Invoke(null, new object[] { p, "ngoai" }), 1e-9, "máu đầy thì chưa tăng");
             p.Hp = p.St.HpMax * 0.2;
             Assert.AreEqual(0.5, (double)low.Invoke(null, new object[] { p, "ngoai" }), 1e-9); Assert.AreEqual(0.35, (double)low.Invoke(null, new object[] { p, "noi" }), 1e-9);
-            // Túy Mộng Ngâm: cấp 10 ai đánh trúng cũng ngủ 2 giây (Thử võ công có hình nhân gỗ để đánh thử)
+            // Túy Mộng Ngâm: cấp 10 ai đánh trúng cũng ngủ 5 giây (chủ dự án chốt 24/12/2026; Thử võ công có hình nhân gỗ để đánh thử)
             g = TestCast("thuyyen", "jx29", "jx1194");
             var m = g.Mobs.Find(x => x.Hp > 0 && x.Def?.Boss != true); Assert.IsNotNull(m);
             MobHits(g, m); var ng = m.Buffs.Find(x => x.Id.StartsWith("hurt:jx1194")); Assert.IsNotNull(ng, "kẻ đánh phải ngủ");
-            Assert.IsTrue(ng.Stun == true); Assert.AreEqual(2, ng.Dur, 1e-9);
+            Assert.IsTrue(ng.Stun == true && ng.Sleep == true); Assert.AreEqual(5, ng.Dur, 1e-9);
             // Phồn Hoa Mậu: kẻ đánh trúng chậm 30%, giảm công, phòng 10% trong 3 giây
             g = TestCast("thuyyen", "jx30", "jx1253");
             m = g.Mobs.Find(x => x.Hp > 0 && x.Def?.Boss != true); MobHits(g, m);

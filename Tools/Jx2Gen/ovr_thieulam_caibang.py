@@ -28,11 +28,11 @@ OVR = {
     29: {'push': 0.8, 'debuff': {'Stun': True}, 'debuff_dur': 0.5,
          'why': 'xung kích "100% đẩy lui đối phương", "chặn đối phương xuất chiêu 50% → 100%": đẩy lùi 0,8 ô (mức mặc định z = 3, ước lượng) và choáng 0,5 giây làm ngắt chiêu '
                 '(giữ quy đổi, 24/12/2026). Tầng 2 Xả Thân Thành Phật +500 điểm sát thương và bỏ qua 25% → 100% phản đòn chưa làm: SkillUp chưa có Flat, chiêu chưa có trường bỏ qua phản đòn'},
-    31: {'single': None, 'radius': 1.0, 'debuff': None,
+    31: {'single': None, 'radius': 1.0, 'debuff': {'Stun': True, 'Chance': 0.3}, 'debuff_dur': 2, 'cs': {'DebuffLast': True},
          'ups': [{'name': 'Đạt Ma Quan Triều Kình', 'k': 1.25, 'debuff': {'Stun': True, 'Chance': 0.5}, 'dur': 2},
                  {'name': 'Đạt Ma Vô Lượng Kình', 'k': 1.5, 'debuff': {'Stun': True, 'Chance': 0.8}, 'dur': 2}],
-         'why': '"tấn công địch trong phạm vi nhỏ 2 lần liên tục": đòn quạt trước mặt, không phải một mục tiêu. Choáng chỉ có khi lên tầng (chủ dự án '
-                '23/12/2026; JX2 thức 2 có sẵn 30% choáng 2 giây, chờ chủ dự án xem lại): tầng 2 Đạt Ma Quan Triều Kình, tầng 3 Đạt Ma Vô Lượng Kình thay thức 2 '
+         'why': '"tấn công địch trong phạm vi nhỏ 2 lần liên tục": đòn quạt trước mặt, không phải một mục tiêu. Thức 2 có sẵn 30% choáng 2 giây như JX2 '
+                '(chủ dự án chốt lại 24/12/2026, SkillDef.DebuffLast); tầng 2 Đạt Ma Quan Triều Kình, tầng 3 Đạt Ma Vô Lượng Kình thay thức 2 '
                 'bằng thức mạnh gấp 1,25 và 1,5 (server 222% → 416% thành 278% → 520%, 333% → 624%), lõi chỉ nhân nhịp cuối; 50% và 80% choáng 2 giây'},
     32: {'lo': {'ticks': 3, 'stance': {'Pdef': _DCK_DEF[0], 'Mdef': _DCK_DEF[0], 'AtkP': 0, 'Dr': 0}},
          'stance': {'Pdef': _DCK_DEF[-1], 'Mdef': _DCK_DEF[-1], 'AtkP': _DCK_ATK[-1], 'Dr': _DCK_DR[-1]}, 'stance_dur': 30, 'cs': {'Hold': True},

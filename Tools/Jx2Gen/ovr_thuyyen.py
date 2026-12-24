@@ -55,7 +55,7 @@ OVR = {
     1175: {'coef': 0, 'why': 'nhảy tới chỗ chỉ định, không gây sát thương'},
     # Túy Mộng Ngâm (mật tịch, bảng OVR chung giữ phần ngủ 2 giây đã duyệt vòng 3): giãn cách đúng 60 giây (1080 khung) của JX2, trước
     # chỉnh tay 10 giây nên gần như luôn bật
-    1194: {'cd': '__bo__', 'why': 'kẻ đánh trúng bị ngủ 2 giây, 10% mỗi cấp; hồi 5% sinh lực theo xác suất (duyệt vòng 3); giãn cách 60 giây như JX2'},
+    1194: {'cd': '__bo__', 'why': 'kẻ đánh trúng bị ngủ 5 giây (chủ dự án chốt 24/12/2026), bị đánh thì tỉnh, 10% mỗi cấp; hồi 5% sinh lực theo xác suất (duyệt vòng 3); giãn cách 60 giây như JX2'},
     # Loan Phụng Cửu Thiên (sát khí): vũ đạo 10 giây quanh thân. JX2 không có phần theo lực đánh: đánh NPC đúng 2.000 → 5.800 điểm mỗi
     # đợt (FlatNpc bộ sinh đọc), đánh người 5% → 20% sinh lực tối đa (lõi chưa có), nên Coef 0 (trước 100% lực đánh mỗi nhịp tự thêm)
     1196: {'cast': 0.5, 'impact': None, 'coef': 0, 'raw': True,
@@ -72,7 +72,7 @@ OVR = {
            'why': 'một đòn tiếng tiêu 145% rồi Linh Điêu đánh 6 nhát 72% (4 nhát thường, 2 nhát mạnh) theo script server; tầng 2 hai nhát mạnh 72% → 93% dồn vào nhịp cuối'},
     # Đào Hoa Chương: Điêu thả khói độc tại chỗ 15 giây, mỗi giây độc 25 tới 150 điểm, kẻ trúng độc nhận thêm 5% tới 10% sát thương
     1220: {'cs': {'PetFrom': -1}, 'kind': 'blast', 'range': 7, 'radius': 1.73, 'cast': 1.5, 'impact': 0.63, 'ticks': 15, 'every': 1, 'coef': 0,
-           'debuff': {'Dps': 0.56, 'Dr': -0.1}, 'debuff_dur': 3, 'buff': None, 'lo': {'debuff': {'Dps': 0.094, 'Dr': -0.05}},
+           'debuff': {'DpsFlat': 150, 'Dr': -0.1}, 'debuff_dur': 3, 'buff': None, 'lo': {'debuff': {'DpsFlat': 25, 'Dr': -0.05}},
            'why': 'khói độc 15 giây quanh mục tiêu: độc mỗi giây và tăng sát thương nhận vào (trước bị sinh thành +5% công)'},
     # Bách Hoa Tâm Kinh: tiếng tiêu 132% rồi Điêu ra đòn đặc biệt; chưa có cho ăn nên lấy Định Phúc (300% tới 480%, 65% đánh ngã)
     1221: {'cs': {'PetFrom': 1}, 'kind': 'blast', 'radius': 1.2, 'cast': 1.0, 'impact': 0.5, 'beats': [(0.5, 0.35), (0.72, 1)], 'coef': 7.2,

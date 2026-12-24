@@ -476,8 +476,8 @@ OVR = {
     1202: {'kind': 'buff', 'buff': {'Haste': 0.2}, 'buff_dur': 14, 'cd': 14, 'lo': {'buff': {'Haste': 0.02}, 'buff_dur': 5, 'cd': 5},
            'why': 'nộ khí quy sang tốc ra đòn: tăng sức 4 + cấp giây, tốc ra đòn +2% mỗi cấp (duyệt vòng 3)'},
     # Túy Mộng Ngâm: vũ đạo 10 giây, kẻ đánh trúng có 10% mỗi cấp bị ngủ 2 giây; hồi 5% sinh lực theo xác suất tới 15% ở cấp 10
-    1194: {'kind': 'buff', 'buff': {'HurtStun': 1.0, 'HurtStunDur': 2, 'HurtHeal': 0.15}, 'buff_dur': 10, 'cd': 10,
-           'lo': {'buff': {'HurtStun': 0.1, 'HurtStunDur': 2, 'HurtHeal': 0.0}}, 'why': 'kẻ đánh trúng bị ngủ 2 giây, 10% mỗi cấp; hồi 5% sinh lực theo xác suất (duyệt vòng 3)'},
+    1194: {'kind': 'buff', 'buff': {'HurtStun': 1.0, 'HurtStunDur': 5, 'HurtHeal': 0.15}, 'buff_dur': 10, 'cd': 10,
+           'lo': {'buff': {'HurtStun': 0.1, 'HurtStunDur': 5, 'HurtHeal': 0.0}}, 'why': 'kẻ đánh trúng bị ngủ 5 giây (chủ dự án chốt 24/12/2026), 10% mỗi cấp; hồi 5% sinh lực theo xác suất (duyệt vòng 3)'},
     # Phồn Hoa Mậu: tăng sức 10 giây, kẻ đánh trúng bị chậm 3% và giảm công, phòng 1% mỗi cấp trong 3 giây; xác suất kéo dài thành 15 giây
     1253: {'kind': 'buff', 'buff': {'HurtSlow': 0.3, 'HurtDown': 0.1, 'HurtDur': 3, 'HurtExtend': 0.15}, 'buff_dur': 10, 'cd': 10,
            'lo': {'buff': {'HurtSlow': 0.03, 'HurtDown': 0.01, 'HurtDur': 3, 'HurtExtend': 0.0}}, 'why': 'kẻ đánh trúng bị chậm và suy yếu 3 giây; xác suất kéo dài tăng sức thành 15 giây (duyệt vòng 3)'},
