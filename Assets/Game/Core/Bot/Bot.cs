@@ -900,7 +900,10 @@ namespace LacKiem.Bot
                 if (busy > 3 && n < 3 && !big && !tough) continue;
                 // Hiệu ứng xấu (choáng, trói, làm chậm) có giá với mục tiêu cứng và khi đông quái
                 double ctl = s.Debuff != null && (big || tough || n >= 2) ? 1.3 : 1;
-                double score = s.Coef * hits * Math.Max(1, n) * ctl / busy;
+                // Sát thương cộng thẳng mỗi nhát (Flat, FlatNpc với quái) quy ra hệ số theo lực đánh: chiêu sát khí JX2 đánh quái chỉ bằng
+                // FlatNpc, hệ số 0 (Càn Khôn Đại Na Di), không tính thì auto không bao giờ dùng
+                double coef = s.Coef + ((s.Flat ?? 0) + (t.Kind == "mob" ? s.FlatNpc ?? 0 : 0)) / Math.Max(1, pa);
+                double score = coef * hits * Math.Max(1, n) * ctl / busy;
                 if (score > bestScore) { bestScore = score; best = s; }
             }
             if (best != null && bestScore > basicScore * 1.05)

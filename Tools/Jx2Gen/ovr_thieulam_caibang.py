@@ -43,8 +43,8 @@ OVR = {
                 'thế đứng 30 giây mang tổng mọi đạo, số đạo, NPC +3100 → 5000 đúng từng cấp (LvTab); giữ tay suốt lúc vận (Hold). Miễn dịch 5% mỗi đạo, làm chậm kẻ đánh chưa làm'},
 
     # ---------------- Route 3: Thiếu Lâm Thiền Tăng (trượng) ----------------
-    45: {'passive': ({'mpRegen': 0.3, 'haste': 0.05, 'dodgeP': 0.08, 'defP': 0.016, 'mdef': 5},
-                     {'mpRegen': 1.5, 'haste': 0.05, 'dodgeP': 0.08, 'defP': 0.016, 'mdef': 30}),
+    45: {'passive': ({'mpRegen': 0.3, 'dodgeP': 0.08, 'defP': 0.016, 'mdef': 5},
+                     {'mpRegen': 1.5, 'dodgeP': 0.08, 'defP': 0.016, 'mdef': 30}),
          'why': '"tốc độ thi triển tăng 0,05% × Thân pháp (tối đa 10%)" là burst_enhance_rate, tức tốc ra chiêu chứ không phải chí mạng: PassiveK chưa có khóa tốc ra chiêu '
                 'kèm trần nên giữ 5% cố định (bằng 100 Thân pháp); điểm phòng ngự nội công +5, 7, 10 … 25, 30 theo cấp (LvTab, trước thiếu); "hồi phục nội thương" '
                 'không tăng lực đánh: bỏ atkP'},
@@ -53,9 +53,10 @@ OVR = {
          'why': 'cấp 1 → 5 phát 1 chưởng 70% → 170% cộng 90 → 170 điểm, cấp 6, 7 phát 2 chưởng 120%, 160% cộng 130, 170 điểm mỗi chưởng: lõi dùng chung 2 nhịp nên cấp 1 → 5 '
                 'mỗi nhịp nửa chưởng (hệ số bộ sinh tự chia, điểm cộng thẳng 45 → 85); cấp 6, 7 thi triển 19 khung ở tốc 67% thành 29 khung (1,611 giây, đo trong server). '
                 'Ngũ hành Không, không hồi chiêu, tầng 2 La Hán Phục Hổ lấy lực đánh tối đa chưa làm (bảng chỉnh tay chưa có khóa ngũ hành, Cd 0 là đòn thường, SkillUp chưa có cờ đó)'},
-    47: {'passive': ({'defP': 0.075}, {'defP': 0.175}),
-         'why': '"nội lực triệt tiêu 15% → 35% sát thương, 1 nội lực gánh 12 sát thương" (mana_replace_per_damage, mana_replace_damage_per 120): lõi có Buff.MpGuard, MpGuardK '
-                'nhưng tâm pháp chưa có khóa đó (hay thế đứng vĩnh viễn), nên tạm quy về phòng thủ z/200 như cũ. "Tăng hiệu quả kỹ năng tích trượng" chưa rõ nghĩa'},
+    47: {'passive': ({'mpGuard': 0.15, 'mpGuardK': 12}, {'mpGuard': 0.35, 'mpGuardK': 12}),
+         'lvtab': {'Passive.mpGuard': [0.15, 0.19, 0.23, 0.27, 0.31, 0.35]},
+         'why': '"nội lực triệt tiêu 15% → 35% sát thương, 1 nội lực gánh 12 sát thương" (mana_replace_per_damage, mana_replace_damage_per 120): '
+                'khóa tâm pháp mpGuard, mpGuardK (Stats.MpGuard, như Buff.MpGuard của Vô Ngã Tâm Pháp). "Tăng hiệu quả kỹ năng tích trượng" chưa rõ nghĩa'},
     49: {'radius': 0.6, 'debuff': {'NoElem': True, 'Slow': 0.5, 'AtkSlow': 0.3, 'Chance': 0.75},
          'lo': {'debuff': {'NoElem': True, 'Slow': 0, 'AtkSlow': 0, 'Chance': 0.75}},
          'ups': [{'name': 'Kim Chử Trấn Ma', 'k': 1}],
@@ -117,8 +118,9 @@ OVR = {
     # nội phòng (Buff.Pen); bỏ bản quy đổi cũ tốc đánh +50%, lực đánh +10% → 35% (chủ dự án duyệt 24/12/2026, JX2 không có dòng này)
     # Trảo Long Trảo Thủ (đòn thường thay thế của 43): skill_burst_speed_percent −450, −600 nên mỗi trảo 4 khung (cấp 1 → 5), 3 khung (cấp 6, 7),
     # đo trong server đúng 4 và 3 khung. JX2 không cho tốc đánh tác động; lõi còn chia thời gian ra đòn cho tốc đánh (chưa có cờ miễn)
-    192: {'cast': 0.167, 'lo': {'cast': 0.222}, 'lvtab': {'Cast': [0.222, 0.222, 0.222, 0.222, 0.222, 0.167, 0.167]},
-          'why': 'mỗi trảo 4 khung (cấp 1 → 5), 3 khung (cấp 6, 7) do tốc xuất chiêu −450%, −600% (đo trong server); trước 18 khung như đòn thường'},
+    192: {'cast': 0.167, 'lo': {'cast': 0.222}, 'lvtab': {'Cast': [0.222, 0.222, 0.222, 0.222, 0.222, 0.167, 0.167]}, 'cs': {'NoHaste': True},
+          'why': 'mỗi trảo 4 khung (cấp 1 → 5), 3 khung (cấp 6, 7) do tốc xuất chiêu −450%, −600% (đo trong server), không chịu tốc đánh (SkillDef.NoHaste); '
+                 'trước 18 khung như đòn thường'},
 
     # ---------------- Route 11: Cái Bang Tĩnh Y (quyền) ----------------
     103: {'passive': ({'hpRegenP': 0.001, 'dodgeP': 0.08, 'pdef': 3, 'defP': 0.01}, {'hpRegenP': 0.006, 'dodgeP': 0.08, 'pdef': 25, 'defP': 0.01}),

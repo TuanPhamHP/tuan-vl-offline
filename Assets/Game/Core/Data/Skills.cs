@@ -274,8 +274,9 @@ namespace LacKiem.Data
         public static JsMap<double> RatioOf(string sect, string branch) => Branch(sect, branch)?.Ratio ?? SECTS[sect].Ratio;
         public static List<string> SubOf(string sect, string branch) => Branch(sect, branch)?.Sub ?? SECTS[sect].Sub;
         /// <summary>Chỉ số của khóa hệ số theo thuộc tính (SkillDef.PassiveK, BuffK): điểm lực đánh, phòng ngoại, phòng nội, chính xác</summary>
-        public static readonly string[] K_STATS = { "dmg", "pdef", "mdef", "acc" };
-        public const int K_DMG = 0, K_PDEF = 1, K_MDEF = 2, K_ACC = 3;
+        public static readonly string[] K_STATS = { "dmg", "pdef", "mdef", "acc", "haste" };
+        /// <summary>K_HASTE: tốc thi triển (phần) mỗi điểm tiềm năng (JX2 state_burst_enhance_rate c: Võ Đang Kiếm Kinh 0,05% Thân pháp), trần theo Passive "hasteCap" của chiêu</summary>
+        public const int K_DMG = 0, K_PDEF = 1, K_MDEF = 2, K_ACC = 3, K_HASTE = 4;
         /// <summary>
         /// Tách khóa "&lt;chỉ số&gt;.&lt;tiềm năng&gt;" thành chỉ số trong K_STATS và tiềm năng trong Attrs.ATTR_IDS, không cắt chuỗi (calcStats gọi
         /// rất nhiều); khóa lạ thì false
@@ -309,7 +310,7 @@ namespace LacKiem.Data
             double atk = k == (noi ? "noinang" : "coluc") ? (ex?[0] ?? 1) : k == "phanxa" ? (ex?[1] ?? 0) : k == "cambien" ? (ex?[2] ?? 0) : 0;
             if (atk > 0) parts.Add("mỗi điểm cộng " + N(atk) + " " + kind + (k == "phanxa" || k == "cambien" ? " nhờ tâm pháp của hệ" : ""));
             var hit = new List<string>();
-            string[] what = { "sát thương", "ngoại phòng", "nội phòng", "chính xác" };
+            string[] what = { "sát thương", "ngoại phòng", "nội phòng", "chính xác", "tốc thi triển" };
             foreach (var s in Of(sect, branch))
             {
                 // Tâm pháp luôn có tác dụng, tăng sức chỉ khi đang vận: cộng theo thuộc tính lúc tung chiêu
@@ -400,7 +401,7 @@ namespace LacKiem.Data
             r.Range = V(s.Range, h.Range, top.Range); r.Radius = V(s.Radius, h.Radius, top.Radius); r.Cd = V(s.Cd, h.Cd, top.Cd);
             r.Mp = Math.Round(V(s.Mp, h.Mp, top.Mp)); r.Cast = V(s.Cast, h.Cast, top.Cast); r.Coef = V(s.Coef, h.Coef, top.Coef);
             r.Flat = N(s.Flat, h.Flat, top.Flat); r.FlatNpc = N(s.FlatNpc, h.FlatNpc, top.FlatNpc);
-            r.Push = N(s.Push, h.Push, top.Push); r.Count = N(s.Count, h.Count, top.Count); r.Spread = N(s.Spread, h.Spread, top.Spread); r.Heal = N(s.Heal, h.Heal, top.Heal);
+            r.Push = N(s.Push, h.Push, top.Push); r.HpPct = N(s.HpPct, h.HpPct, top.HpPct); r.Count = N(s.Count, h.Count, top.Count); r.Spread = N(s.Spread, h.Spread, top.Spread); r.Heal = N(s.Heal, h.Heal, top.Heal);
             r.Ticks = s.Ticks.HasValue ? Math.Round(V(s.Ticks.Value, h.Ticks, top.Ticks)) : (double?)null; r.Every = N(s.Every, h.Every, top.Every);
             r.Buff = LerpBuff(s.Buff, h.Buff, top.Buff, V); r.Debuff = LerpBuff(s.Debuff, h.Debuff, top.Debuff, V);
             r.AttrK = LerpMap(s.AttrK, h.AttrK, top.AttrK, V); r.DpsK = LerpMap(s.DpsK, h.DpsK, top.DpsK, V);
@@ -433,6 +434,7 @@ namespace LacKiem.Data
                     case "Cast": r.Cast = v; break; case "Coef": r.Coef = v; break; case "Flat": r.Flat = v; break; case "FlatNpc": r.FlatNpc = v; break;
                     case "Push": r.Push = v; break; case "Count": r.Count = v; break; case "Spread": r.Spread = v; break; case "Heal": r.Heal = v; break;
                     case "Ticks": r.Ticks = Math.Round(v); break; case "Every": r.Every = v; break;
+                    case "HpPct": r.HpPct = v; break; case "MaxHit": r.MaxHit = Math.Round(v); break;
                     default: return false;
                 }
                 return true;
@@ -474,6 +476,7 @@ namespace LacKiem.Data
             r.LowHp = N(a.LowHp, b.LowHp, c.LowHp); r.LowDefP = N(a.LowDefP, b.LowDefP, c.LowDefP); r.LowMdefP = N(a.LowMdefP, b.LowMdefP, c.LowMdefP);
             r.HurtStun = N(a.HurtStun, b.HurtStun, c.HurtStun); r.HurtSlow = N(a.HurtSlow, b.HurtSlow, c.HurtSlow); r.HurtDown = N(a.HurtDown, b.HurtDown, c.HurtDown);
             r.HurtHeal = N(a.HurtHeal, b.HurtHeal, c.HurtHeal); r.HurtExtend = N(a.HurtExtend, b.HurtExtend, c.HurtExtend);
+            r.Immune = N(a.Immune, b.Immune, c.Immune);
             r.CcStun = N(a.CcStun, b.CcStun, c.CcStun); r.CcRoot = N(a.CcRoot, b.CcRoot, c.CcRoot); r.CcKnock = N(a.CcKnock, b.CcKnock, c.CcKnock); r.CcSlow = N(a.CcSlow, b.CcSlow, c.CcSlow);
             return r;
         }

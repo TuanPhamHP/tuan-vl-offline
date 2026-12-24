@@ -80,7 +80,7 @@ namespace LacKiem.Sim
                 }
                 songBeat++;
                 var z = songZone; z.X = p.X; z.Y = p.Y;
-                var list = Mobs; for (int i = 0; i < list.Count; i++) ZoneTry(z, p, list[i]);
+                ZoneHitAll(z, p);
                 if (Dead) return true;
             }
             if (p.StateT < p.CastDur - 1e-9) return true;

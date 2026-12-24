@@ -168,7 +168,8 @@ def attr_k(s, lv, groups, names):
 
 # Trạng thái tốt có trị số theo thuộc tính của người tung (JX2 a..e là % mỗi điểm: Kim Chung Tráo "điểm phòng ngự ngoại công tăng 25(b)"
 # là 25% Gân cốt): trường Buff → khóa "<trường>.<tiềm năng>" của SkillDef.BuffK, lõi cộng lúc tung chiêu
-BUFF_K = {'state_o_defence_point_add': 'pdef', 'state_i_defence_point_add': 'mdef', 'state_accuracy_point_increase': 'acc', 'state_damage_point': 'dmg'}
+BUFF_K = {'state_o_defence_point_add': 'pdef', 'state_i_defence_point_add': 'mdef', 'state_accuracy_point_increase': 'acc', 'state_damage_point': 'dmg',
+          'state_attack_speed_add': 'haste', 'state_burst_enhance_rate': 'haste'}
 
 
 def buff_k(s, lv):
@@ -178,7 +179,8 @@ def buff_k(s, lv):
         if not f: continue
         for k in 'abcde':
             v = mv(e, 'damage_factor_' + k, lv)
-            if v: r['%s.%s' % (f, ATTR_OF[k])] = round(r.get('%s.%s' % (f, ATTR_OF[k]), 0) + v / 100, 6)
+            # tốc đánh, tốc thi triển: a..e là phần trăm mỗi điểm (Quang Minh Bút Pháp 0,01% → 0,2% Thân pháp), lõi lưu phần
+            if v: r['%s.%s' % (f, ATTR_OF[k])] = round(r.get('%s.%s' % (f, ATTR_OF[k]), 0) + v / (10000 if f == 'haste' else 100), 6)
     return r or None
 
 
@@ -295,7 +297,9 @@ def states(s, lv, as_bad=False):
         elif m == 'state_attack_rate_point_add': put('AccP', z / 500 if z else 0.2, 0.6)
         elif m == 'state_accuracy_percent_adjust' and z > 0: put('AccP', z / 100, 0.6)
         elif m in ('state_physic_damage_rebound', 'state_magic_damage_rebound'): put('Thorns', z / 100 if z > 0 else 0.1, 0.8)   # phản đòn (Buff.Thorns, lõi có từ đợt 7b đồ)
-        elif m in ('state_immune', 'state_life_max_percent_add'): put('Dr', 0.1, 0.5)
+        # miễn dịch trạng thái xấu (Buff.Immune, xác suất; JX2 z là phần trăm), trước quy giả thành giảm 10% sát thương
+        elif m == 'state_immune': put('Immune', (z / 100) if z > 0 else 1, 1)
+        elif m == 'state_life_max_percent_add': put('Dr', 0.1, 0.5)
         # kháng khống chế theo loại trong lúc tăng sức (Kim Chung Tráo kháng choáng, Thái Ất Tiêu Diêu Công kháng đánh lui và định thân)
         elif m == 'state_vertigo_immune' and z > 0: put('CcStun', z / 100, 0.9)
         elif m == 'state_fetter_immune' and z > 0: put('CcRoot', z / 100, 0.9); put('CcKnock', z / 100, 0.9)

@@ -84,7 +84,7 @@ namespace LacKiem.Sim
             if (Playing != null) StopSong();
             p.Mp = Math.Max(0, p.Mp - MpCost(sd)); if (Tr(sd.Cd)) Cds[id] = sd.Cd * (1 - p.St.Cdr);
             // Vận tụ khí theo nhịp của cấp chiêu, không theo tốc đánh
-            p.State = "cast"; p.StateT = 0; p.CastDur = sd.Gather ? sd.Cast : sd.Cast / (1 + Math.Min(Attrs.CAPS.Haste, p.St.Haste + Mod(p, ModK.Haste))); p.Path = new List<Pt>();
+            p.State = "cast"; p.StateT = 0; p.CastDur = sd.Gather || sd.NoHaste ? sd.Cast : sd.Cast / (1 + Math.Min(Attrs.CAPS.Haste, p.St.Haste + Mod(p, ModK.Haste))); p.Path = new List<Pt>();
             if (!sd.Gather) Gathering = false;
             if (Tr(sd.Qi)) SpendQi(sd.Qi.Value);
             // Cửa sổ nối chiêu tính từ lúc dứt động tác (CHAIN_WIN)
@@ -248,9 +248,10 @@ namespace LacKiem.Sim
             foreach (var kv in sd.BuffK)
             {
                 if (!Skills.SplitK(kv.Key, out int st, out int ai)) continue;
-                double v = Math.Floor(kv.Value * PtsOf(src, Attrs.ATTR_IDS[ai])); if (!(v > 0)) continue;
+                double raw = kv.Value * PtsOf(src, Attrs.ATTR_IDS[ai]), v = st == Skills.K_HASTE ? raw : Math.Floor(raw); if (!(v > 0)) continue;
                 switch (st)
                 {
+                    case Skills.K_HASTE: nb.Haste = (nb.Haste ?? 0) + v; break;
                     case Skills.K_DMG: nb.Dmg = (nb.Dmg ?? 0) + v; break;
                     case Skills.K_PDEF: nb.Pdef = (nb.Pdef ?? 0) + v; break;
                     case Skills.K_MDEF: nb.Mdef = (nb.Mdef ?? 0) + v; break;
@@ -349,8 +350,14 @@ namespace LacKiem.Sim
             double co = (nw ? sd.Coef : Skills.SkillCoef(sd, lv)) * q.K * (1 + ChainDmg(sd)); var t = MobAlive(q.Target);
             // Tầng chiêu đã lên ở lần tung này: JX2 chỉ thay thức cuối bằng thức mạnh hơn (chủ dự án duyệt 24/12/2026), nên K và hiệu ứng xấu
             // của tầng chỉ áp vào nhịp cuối; chiêu một nhịp và vùng theo nhịp (cầm khúc, vũ đạo thay cả khúc) thì áp như cũ
-            bool upNow = q.Up != null && (sd.Beats == null || sd.Beats.Length <= 1 || q.Beat >= sd.Beats.Length);
-            if (upNow) { sd = sd.CloneDef(); sd.Debuff = UpDebuff(sd.Debuff, q.Up.Debuff); co *= q.Up.K; }
+            bool upNow = q.Up != null && (q.Up.All || sd.Beats == null || sd.Beats.Length <= 1 || q.Beat >= sd.Beats.Length);
+            if (upNow)
+            {
+                sd = sd.CloneDef(); sd.Debuff = UpDebuff(sd.Debuff, q.Up.Debuff); co *= q.Up.K;
+                // Tầng cộng thẳng sát thương mỗi nhát, đẩy lùi ở nhịp tầng (SkillUp.Flat, Push)
+                if (q.Up.Flat > 0) sd.Flat = (sd.Flat ?? 0) + q.Up.Flat;
+                if (q.Up.Push > 0) sd.Push = Math.Max(sd.Push ?? 0, q.Up.Push);
+            }
             double lk(double k) => nw ? 1 : 1 + k * (lv - 1);
             double tx = t?.X ?? q.X, ty = t?.Y ?? q.Y;
             // Nhịp do Linh Điêu đánh: Điêu lao tới mục tiêu; Điêu chết thì nhịp này bỏ (chỉ còn đòn tiếng tiêu)
@@ -358,7 +365,14 @@ namespace LacKiem.Sim
             // Đòn nhiều nhịp chỉ đẩy lùi, kéo về ở nhịp cuối, để kẻ địch không văng khỏi tầm từ nhịp đầu rồi hụt các nhịp sau
             pushNow = sd.Beats == null || q.Beat >= sd.Beats.Length;
             void fx(double x, double y, double r) => Emit(new FxEvent { Fx = sd.Fx, X = x, Y = y, Dir = p.Dir, R = r, Color = sd.Color, Skill = sd.Id });
-            List<Actor> around(double x, double y, double r) => Mobs.FindAll(m => m.Hp > 0 && JsMath.Hypot(m.X - x, m.Y - y) < r + m.R);
+            // Số mục tiêu tối đa mỗi nhịp (SkillDef.MaxHit): lấy N kẻ gần tâm nhất
+            List<Actor> around(double x, double y, double r)
+            {
+                var l = Mobs.FindAll(m => m.Hp > 0 && JsMath.Hypot(m.X - x, m.Y - y) < r + m.R);
+                int mh = (int)(sd.MaxHit ?? 0);
+                if (mh > 0 && l.Count > mh) { l.Sort((a, b) => JsMath.Hypot(a.X - x, a.Y - y).CompareTo(JsMath.Hypot(b.X - x, b.Y - y))); l.RemoveRange(mh, l.Count - mh); }
+                return l;
+            }
             // Thế đứng kèm chiêu tấn công (Kỳ Môn Thuẫn: chậm chạy, tăng phòng thủ; Cửu Vỹ Hoa Tiên Quyết: miễn dịch lúc xuất chiêu),
             // đặt lên người ra đòn một lần ở nhịp đầu
             if (sd.Buff != null && sd.Kind != "buff" && sd.Kind != "heal" && q.Beat <= 1)
@@ -586,7 +600,14 @@ namespace LacKiem.Sim
             return true;
         }
         void HealPlayer(double v) { var p = Player; v *= 1 + p.St.HealIn; double k = Math.Min(v, p.St.HpMax - p.Hp); if (k >= 1) { p.Hp += k; Emit(new HealEvent { X = p.X, Y = p.Y, V = Js.Round(k) }); } }
-        void AddBuff(Actor a, Buff b) { a.Buffs = a.Buffs.FindAll(x => x.Id != b.Id); a.Buffs.Add(b); if (a == Player) Rev++; }
+        void AddBuff(Actor a, Buff b)
+        {
+            // Miễn dịch trạng thái xấu (Buff.Immune): bỏ hiệu ứng xấu theo xác suất, 1 là miễn hẳn; chỉ gieo ccRng khi có miễn dịch
+            if (!b.Good && b.Src != a.Id && ImmuneP(a) is double ip && ip > 0 && (ip >= 1 || ccRng.Chance(ip))) { Emit(new ResistEvent { X = a.X, Y = a.Y, Id = a.Id, Skill = b.Id }); return; }
+            a.Buffs = a.Buffs.FindAll(x => x.Id != b.Id); a.Buffs.Add(b); if (a == Player) Rev++;
+        }
+        /// <summary>Xác suất miễn dịch trạng thái xấu của một người (cộng các tăng sức có Immune, trần 1)</summary>
+        static double ImmuneP(Actor a) { double s = 0; var bs = a.Buffs; for (int i = 0; i < bs.Count; i++) if (bs[i].Immune > 0) s += bs[i].Immune.Value; return Math.Min(1, s); }
 
         void Hit(Actor src, Actor dst, double coef, SkillDef sd = null)
         {
@@ -618,6 +639,8 @@ namespace LacKiem.Sim
             double dp = Math.Min(0.95, t == "noi" ? dst.St.MdefP : dst.St.PdefP);
             d = Math.Floor((d - def * (1 - dp)) * (1 - dp) * (dst.Lvl > src.Lvl ? Jx2Combat.LVL_K : 1));
             d = Math.Max(1, d);
+            // Sát thương theo % sinh lực tối đa của mục tiêu chỉ khi đánh người (SkillDef.HpPct; quái nhận FlatNpc như JX2)
+            if (Tr(sd?.HpPct) && (dst.Kind != "mob" || (Duel != null && dst.Id == Duel.MobId))) d += sd.HpPct.Value * dst.St.HpMax;
             d *= 1 - Math.Min(0.7, dst.St.Dr + Mod(dst, ModK.Dr));
             // Lôi đài: đòn giữa người chơi và đấu thủ giảm theo Arena.PVP_DMG, áp như nhau cho cả hai chiều
             bool pvp = Duel != null && ((src == Player && dst.Id == Duel.MobId) || (dst == Player && src.Id == Duel.MobId));
@@ -705,12 +728,21 @@ namespace LacKiem.Sim
             if (a == p || (Duel != null && a.Id == Duel.MobId)) foreach (var b in a.Buffs) if (Tr(b.Shield) && v > 0) { double k = Math.Min(b.Shield.Value, v); b.Shield -= k; v -= k; if (b.Shield <= 0) b.T = 0; }
             // Nội lực gánh sát thương (Vô Ngã Tâm Pháp, Buff.MpGuard): phần gánh trừ vào nội lực theo MpGuardK sát thương mỗi điểm
             if (a == p && v > 0 && a.Mp > 0)
+            {
+                bool guarded = false;
                 foreach (var b in a.Buffs)
                 {
                     if (!(b.MpGuard > 0) || !(b.MpGuardK > 0)) continue;
                     double pay = Math.Min(a.Mp, v * Math.Min(0.8, b.MpGuard.Value) / b.MpGuardK.Value);
-                    a.Mp -= pay; v -= pay * b.MpGuardK.Value; break;
+                    a.Mp -= pay; v -= pay * b.MpGuardK.Value; guarded = true; break;
                 }
+                // Tâm pháp có nội lực gánh sát thương (Thiếu Lâm Tu Tâm Pháp, Stats.MpGuard) khi không có tăng sức gánh
+                if (!guarded && a.St.MpGuard > 0 && a.St.MpGuardK > 0)
+                {
+                    double pay = Math.Min(a.Mp, v * Math.Min(0.8, a.St.MpGuard) / a.St.MpGuardK);
+                    a.Mp -= pay; v -= pay * a.St.MpGuardK;
+                }
+            }
             v = Math.Max(v > 0 ? 1 : 0, v); a.Hp -= v; if (!dot) a.Flash = 0.12;
             // Bot giang hồ hiện thân (Game.GiangHo.Pc.cs): không hiện số sát thương của người lạ; ghi ai đánh quái để biết ai cướp quái
             bool pcSide = Pcs.Count > 0 && ((a.Kind == "pc" && src != p.Id) || (a != p && PcOf(src) != null));
@@ -1119,7 +1151,8 @@ namespace LacKiem.Sim
             double l = JsMath.Hypot(dx, dy); if (!(l > 1e-9)) return; dx /= l; dy /= l;
             // Kháng đánh lui (Kháng khống chế chung cộng CcKnock của tâm pháp, tăng sức)
             double kr = m.St == null ? 0 : Math.Min(Attrs.CAPS.CcRes, m.St.CcRes + m.St.CcKnock + Mod(m, ModK.CcKnock));
-            if (kr > 0 && ccRng.Chance(kr)) { Emit(new ResistEvent { X = m.X, Y = m.Y, Id = m.Id }); return; }
+            double im = ImmuneP(m); if (im > 0) kr = Math.Min(1, Math.Max(kr, im));
+            if (kr > 0 && (kr >= 1 || ccRng.Chance(kr))) { Emit(new ResistEvent { X = m.X, Y = m.Y, Id = m.Id }); return; }
             int steps = (int)Math.Round(dist / 0.25);
             for (int i = 0; i < steps; i++)
             {
@@ -1184,7 +1217,7 @@ namespace LacKiem.Sim
                 }
                 if (z.Trap) { if (TrapTry(z, o)) z.T = z.Dur + 1; }
                 else if (z.Wall) { var list = Mobs; for (int i = 0; i < list.Count; i++) WallTry(z, o, list[i]); }
-                else if (z.Friendly) { var list = Mobs; for (int i = 0; i < list.Count; i++) ZoneTry(z, o, list[i]); }
+                else if (z.Friendly) ZoneHitAll(z, o);
                 else
                 {
                     var pets = Pets; ZoneTry(z, o, p); for (int i = 0; i < pets.Count; i++) ZoneTry(z, o, pets[i]);
@@ -1214,6 +1247,15 @@ namespace LacKiem.Sim
             double side = across >= 0 ? 1 : -1, push = half + Skills.WALL_PUSH - Math.Abs(across), nx = m.X + z.Nx * side * push, ny = m.Y + z.Ny * side * push;
             if (!Blocked(nx, ny)) { m.X = nx; m.Y = ny; }
             if (!z.HitAt.TryGetValue(m.Id, out var at) || z.T - at >= Skills.WALL_HIT) { z.HitAt[m.Id] = z.T; Hit(o, m, z.Coef, z.Skill); }
+        }
+        /// <summary>Một nhịp của vùng phe ta lên mọi kẻ địch; vùng của chiêu có MaxHit thì chỉ N kẻ gần tâm nhất (JX2 missle_damage_num)</summary>
+        void ZoneHitAll(Zone z, Actor o)
+        {
+            var list = Mobs; int mh = (int)(z.Skill?.MaxHit ?? 0);
+            if (mh <= 0) { for (int i = 0; i < list.Count; i++) ZoneTry(z, o, list[i]); return; }
+            var c = list.FindAll(m => m.Hp > 0 && JsMath.Hypot(m.X - z.X, m.Y - z.Y) < z.R + m.R);
+            if (c.Count > mh) { c.Sort((a, b) => JsMath.Hypot(a.X - z.X, a.Y - z.Y).CompareTo(JsMath.Hypot(b.X - z.X, b.Y - z.Y))); c.RemoveRange(mh, c.Count - mh); }
+            for (int i = 0; i < c.Count; i++) ZoneTry(z, o, c[i]);
         }
         void ZoneTry(Zone z, Actor o, Actor m)
         {

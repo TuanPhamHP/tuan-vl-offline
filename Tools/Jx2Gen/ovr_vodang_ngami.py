@@ -54,8 +54,8 @@ OVR = {
     # Không có dòng tăng lực đánh (atkP cũ là cách đọc nhầm state_magicwound_per_add, tốc hồi nội thương). Điều chỉnh phòng ngự hệ phái:
     # phần ngoại công −20% lõi đã tính ở Jx2Combat.DEF_ADJ; hộ giáp nội công 80 điểm (state_magic_armor_add, cách tính JX2 chưa rõ) chỉ
     # vào nội phòng (mdefP 1,6%), trước là defP tăng cả ngoại phòng, ngược chiều JX2
-    125: {'passive': ({'mpP': 0.02, 'mp': 250, 'haste': 0.05, 'mpRegen': 0.3, 'dodgeP': 0.2, 'mdefP': 0.016},
-                      {'mpP': 0.12, 'mp': 2500, 'haste': 0.15, 'mpRegen': 1.5, 'dodgeP': 0.2, 'mdefP': 0.016}),
+    125: {'passive': ({'mpP': 0.02, 'mp': 250, 'mpRegen': 0.3, 'dodgeP': 0.2, 'mdefP': 0.016},
+                      {'mpP': 0.12, 'mp': 2500, 'mpRegen': 1.5, 'dodgeP': 0.2, 'mdefP': 0.016}),
           'why': 'bỏ lực đánh (JX2 không có); thêm nội lực tối đa 250 → 2500 điểm; hộ giáp nội công chỉ vào nội phòng; tốc độ thi triển theo Thân pháp quy về 5% → 15% (lõi chưa có tâm pháp tốc độ theo thuộc tính)'},
     126: {'coef': 2.25, 'pierce': None, 'lo': {'coef': 0.325},
           'why': 'kiếm khí đánh "kẻ địch đơn độc theo đường thẳng", xuyên thấu chỉ có ở chiêu phụ: bỏ xuyên; cấp 1 chỉ 1 nhát 0,975 nên hệ số mỗi nhịp 0,325'},

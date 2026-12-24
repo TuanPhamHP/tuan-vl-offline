@@ -84,6 +84,7 @@ namespace LacKiem.Data
             if (T(b.Slow)) r.Add($"bản thân đi chậm {Pct(b.Slow.Value)}");
             if (T(b.Dps)) r.Add($"gây {Pct(b.Dps.Value)} lực đánh mỗi giây");
             if (!string.IsNullOrEmpty(b.Basic)) r.Add($"đòn thường thành {Skills.SKILL[b.Basic]?.Name ?? b.Basic}");
+            if (T(b.Immune)) r.Add(b.Immune >= 1 ? "miễn dịch mọi trạng thái xấu" : $"{Pct(b.Immune.Value)} miễn dịch trạng thái xấu");
             if (T(b.CcStun)) r.Add($"kháng choáng {Pct(b.CcStun.Value)}");
             if (T(b.CcRoot)) r.Add($"kháng định thân {Pct(b.CcRoot.Value)}");
             if (T(b.CcKnock)) r.Add($"kháng đánh lui {Pct(b.CcKnock.Value)}");
@@ -91,13 +92,15 @@ namespace LacKiem.Data
             return r;
         }
 
-        static readonly string[] K_WHAT = { "lực đánh", "ngoại phòng", "nội phòng", "chính xác" };
+        static readonly string[] K_WHAT = { "lực đánh", "ngoại phòng", "nội phòng", "chính xác", "tốc thi triển" };
         /// <summary>Các vế trị số theo thuộc tính (SkillDef.PassiveK, BuffK): "ngoại phòng cộng thêm 70% Thể Chất"</summary>
         public static List<string> KLines(JsMap<double> k)
         {
             var r = new List<string>(); if (k == null) return r;
             foreach (var kv in k)
-                if (kv.Value > 0 && Skills.SplitK(kv.Key, out int st, out int ai)) r.Add($"{K_WHAT[st]} cộng thêm {Pct(kv.Value)} {Attrs.ATTRS[Attrs.ATTR_IDS[ai]].Name}");
+                if (kv.Value > 0 && Skills.SplitK(kv.Key, out int st, out int ai))
+                    r.Add(st == Skills.K_HASTE ? $"{K_WHAT[st]} cộng thêm {Js.Num(Math.Round(kv.Value * 10000) / 100).Replace('.', ',')}% mỗi điểm {Attrs.ATTRS[Attrs.ATTR_IDS[ai]].Name}"
+                        : $"{K_WHAT[st]} cộng thêm {Pct(kv.Value)} {Attrs.ATTRS[Attrs.ATTR_IDS[ai]].Name}");
             return r;
         }
 

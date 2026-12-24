@@ -89,6 +89,8 @@ namespace LacKiem.Core
         public double CcRes, DotRed, HealIn;
         /// <summary>Kháng khống chế theo loại từ tâm pháp (cộng với CcRes chung của đồ ở Game.CcResist): choáng, định thân, đánh lui, giảm làm chậm</summary>
         public double CcStun, CcRoot, CcKnock, CcSlow;
+        /// <summary>Nội lực gánh sát thương từ tâm pháp (Thiếu Lâm Tu Tâm Pháp; như Buff.MpGuard, MpGuardK của Vô Ngã Tâm Pháp)</summary>
+        public double MpGuard, MpGuardK;
         /// <summary>Record&lt;Elem, number&gt;: game.ts đọc theo khóa động (st.res[e])</summary>
         public JsMap<double> Res;
         /// <summary>May Mắn: lên tầng chiêu, rơi đồ, rơi tiền, rơi linh thạch, phẩm chất đồ rơi</summary>
@@ -194,6 +196,8 @@ namespace LacKiem.Core
         /// đòn thường của người chơi thành chiêu id này ở cấp của chiêu gốc (Id của tăng sức); Game.SkillAt đổi
         /// </summary>
         public string Basic;
+        /// <summary>Miễn dịch trạng thái xấu (JX2 state_immune): xác suất bỏ mọi hiệu ứng xấu và đánh lui, 1 là miễn hẳn, không qua trần kháng khống chế</summary>
+        public double? Immune;
         public Buff Clone() => (Buff)MemberwiseClone();
         /// <summary>Đặt một trường số theo tên (bảng SkillDef.LvTab "Buff.&lt;tên&gt;"); false là tên chưa hỗ trợ</summary>
         public bool SetNum(string f, double v)
@@ -215,6 +219,7 @@ namespace LacKiem.Core
                 case "HurtDown": HurtDown = v; break; case "HurtDur": HurtDur = v; break; case "HurtHeal": HurtHeal = v; break;
                 case "HurtExtend": HurtExtend = v; break;
                 case "CcStun": CcStun = v; break; case "CcRoot": CcRoot = v; break; case "CcKnock": CcKnock = v; break; case "CcSlow": CcSlow = v; break;
+                case "Immune": Immune = v; break;
                 default: return false;
             }
             return true;
@@ -227,7 +232,7 @@ namespace LacKiem.Core
     /// </summary>
     public class SkillLv
     {
-        public double? Range, Radius, Cd, Mp, Cast, Coef, Flat, FlatNpc;
+        public double? Range, Radius, Cd, Mp, Cast, Coef, Flat, FlatNpc, HpPct;
         public double? Count, Spread, Ticks, Every, Heal, Push;
         public Buff Buff, Debuff;
         public JsMap<double> Passive, PassiveK;
@@ -257,6 +262,11 @@ namespace LacKiem.Core
     public sealed class SkillUp
     {
         public string Name; public double K = 1; public Buff Debuff;
+        /// <summary>
+        /// Tầng cộng thẳng sát thương mỗi nhát (JX2 thức tầng có damage_life Z lớn hơn thức gốc: Tích Dương Kiếm Khí +3000), đẩy lùi (ô) ở
+        /// nhịp tầng; All là tầng thay cả loạt (K, Flat, hiệu ứng áp mọi nhịp, như Mãn Thiên Hoa Vũ, Cà Sa Phục Ma), không thì chỉ nhịp cuối
+        /// </summary>
+        public double Flat, Push; public bool All;
         /// <summary>Xác suất lên tầng theo cấp chiêu của JX2 (phần tử i là cấp i + 1, cấp cao hơn mảng lấy phần tử cuối); null là 0. Lõi cộng thêm May Mắn</summary>
         public double[] P;
         public double At(double lv) => P == null || P.Length == 0 ? 0 : P[System.Math.Max(0, System.Math.Min(P.Length, (int)lv) - 1)];
@@ -306,6 +316,15 @@ namespace LacKiem.Core
         /// Coef là X% của chiêu chia 100, nhân với lực đánh đã gieo (docs/thiet-ke/chien-dau-jx2.md mục 3)
         /// </summary>
         public double? Flat, FlatNpc;
+        /// <summary>
+        /// Sát thương theo phần sinh lực tối đa của mục tiêu (JX2 imme_life_percent_damage), chỉ khi đánh người: người chơi, bot giang hồ,
+        /// quân chiến trường, đấu thủ lôi đài; đánh quái thì JX2 dùng FlatNpc. Vẫn nhân hệ số PK như mọi đòn giữa người với người
+        /// </summary>
+        public double? HpPct;
+        /// <summary>Số mục tiêu tối đa mỗi nhịp (JX2 missle_damage_num): chiêu quanh thân, vùng chọn, vùng theo nhịp đánh N kẻ gần nhất</summary>
+        public double? MaxHit;
+        /// <summary>Thời gian ra chiêu không chịu tốc đánh (JX2 BurstSpeed âm: trảo Long Trảo Thủ)</summary>
+        public bool NoHaste;
         /// <summary>
         /// Phần thời gian thi triển tới mốc phát chiêu; null là 0,45 như mọi đòn của người chơi. Chiêu vận công dài (niệm ấn khoảng
         /// 2 giây rồi phát, chủ dự án chốt 18/12/2026) đặt mốc muộn hơn. Director, binh khí bay, động tác đọc cùng giá trị này.

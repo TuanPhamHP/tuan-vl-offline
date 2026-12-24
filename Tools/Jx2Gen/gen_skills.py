@@ -212,18 +212,19 @@ def passive_of(s):
         a = abs(v[0]) * scale * (b / raw_b)
         lo[k], hi[k] = (a if a > 0 else round(b / 10, 4)), b
     g = lambda n: magic(s, 'state', n)
+    gz = lambda n: magic(s, 'state', n, ('damage_factor_z',))
     # physicalwound/magicwound_per_add là tốc hồi phục ngoại/nội thương, không phải lực đánh (rà soát 22/12/2026)
     put('atkP', g('state_p_attack_percent_add') or g('state_m_attack_percent_add') or g('state_weapondam_percent_add2'), 0.01, 0.3)
     put('hpP', g('state_life_max_percent_add'), 0.01, 0.4)
     put('mpP', g('state_neili_max_percent_add'), 0.01, 0.4)
     # trần tốc đánh 35% là mức cao nhất của tâm pháp nền JX2 (Dương Gia Thương, Cung Tâm Pháp 10 → 35%); Khúc Nghệ Tinh Thông ghi 60% vẫn kẹp
-    put('haste', g('state_attack_speed_add'), 0.01, 0.35)
-    put('haste', g('state_burst_enhance_rate'), 0.01, 0.35)   # tốc độ thi triển (trước đọc nhầm thành chí mạng)
+    # chỉ đọc Z (số cố định); phần theo tiềm năng (a..e) đi qua passive_k, không lấy nhầm C làm số cố định (Hàn Băng Tâm Pháp)
+    put('haste', gz('state_attack_speed_add'), 0.01, 0.35)
+    put('haste', gz('state_burst_enhance_rate'), 0.01, 0.35)   # tốc độ thi triển (trước đọc nhầm thành chí mạng)
     if g('state_life_restore_per10s'): lo['hpRegenP'], hi['hpRegenP'] = 0.001, 0.006
     if g('state_neili_restore_per10s'): lo['mpRegen'], hi['mpRegen'] = 0.3, 1.5
     # Rà soát 22/12/2026: đọc thêm chính xác, né tránh, phòng thủ, tốc chạy, chí mạng, lực đánh theo điểm của tâm pháp JX2
     put('accP', g('state_accuracy_percent_adjust'), 0.01, 0.3)
-    gz = lambda n: magic(s, 'state', n, ('damage_factor_z',))
     # Điểm chính xác, điểm phòng giữ đúng số điểm JX2 (24/12/2026; trước quy ra phần trăm), phần theo thuộc tính ở passive_k
     put('accR', gz('state_accuracy_point_increase'), 1, 2000)
     put('dodgeP', g('state_dodge_percent_adjust'), 0.01, 0.3)
@@ -268,7 +269,7 @@ def passive_lines_cs(o):
 # Tâm pháp có trị số theo thuộc tính (JX2 damage_factor_a..e, mô tả "Hiệu quả liên quan đến Thân pháp"): a..e là % mỗi điểm thuộc tính,
 # lõi cộng hệ số × tổng thuộc tính (SkillDef.PassiveK, khóa "<chỉ số>.<tiềm năng>" như BuffK): lực đánh, điểm phòng, điểm chính xác
 PASSIVE_K = {'state_damage_point': 'dmg', 'state_weapondam_point_add': 'dmg', 'state_o_defence_point_add': 'pdef', 'state_i_defence_point_add': 'mdef',
-             'state_accuracy_point_increase': 'acc'}
+             'state_accuracy_point_increase': 'acc', 'state_burst_enhance_rate': 'haste', 'state_attack_speed_add': 'haste'}
 
 
 def passive_k(s):
@@ -279,8 +280,49 @@ def passive_k(s):
         for k in 'abcde':
             v = ends(x.get('damage_factor_' + k))
             if v and v[1]:
-                key = '%s.%s' % (f, J.ATTR_OF[k]); lo[key], hi[key] = lo.get(key, 0) + v[0] / 100, hi.get(key, 0) + v[1] / 100
+                # tốc thi triển theo tiềm năng: a..e là phần trăm mỗi điểm (Võ Đang Kiếm Kinh 0,05% Thân pháp), lõi lưu phần (chia thêm 100)
+                sc = 10000 if f == 'haste' else 100
+                key = '%s.%s' % (f, J.ATTR_OF[k]); lo[key], hi[key] = lo.get(key, 0) + v[0] / sc, hi.get(key, 0) + v[1] / sc
     return lo, hi
+
+
+def haste_cap(s):
+    """Trần tốc thi triển theo tiềm năng của tâm pháp (damage_factor_m phần trăm của state_burst_enhance_rate): (cấp 1, cấp cao nhất) hoặc None"""
+    for x in (s.get('level_data') or {}).get('state', []):
+        if x.get('magic') in ('state_burst_enhance_rate', 'state_attack_speed_add') and any(x.get('damage_factor_' + k) for k in 'abcde'):
+            m = ends(x.get('damage_factor_m'))
+            if m and m[1]: return m[0] / 100, m[1] / 100
+    return None
+
+
+def immune_child(s, lv):
+    """(xác suất miễn dịch, thời gian giây) của chiêu con có state_immune nối theo chiêu s; None nếu không có"""
+    seen, q = set(), [ALL.get(s.get(k)) for k in ('NextSkillID', 'FollowingSkillID') if s.get(k)]
+    while q:
+        x = q.pop(0)
+        if not x or x['id'] in seen: continue
+        seen.add(x['id'])
+        for e in J.magics(x, 'state'):
+            if e.get('magic') == 'state_immune':
+                v = J.mv(e, 'damage_factor_z', min(lv, int(x.get('MaxLevel') or lv)))
+                if v: return min(1.0, v / 100), J.persist(x, min(lv, int(x.get('MaxLevel') or lv)))
+        q += [ALL.get(x[k]) for k in ('NextSkillID', 'FollowingSkillID') if x.get(k)]
+    return None
+
+
+def hp_pct(s, lv):
+    """Phần sinh lực tối đa của mục tiêu mỗi nhát (JX2 imme_life_percent_damage, ở chiêu hay chiêu con nối theo); 0 nếu không có"""
+    seen, q = set(), [s]
+    while q:
+        x = q.pop(0)
+        if not x or x['id'] in seen: continue
+        seen.add(x['id'])
+        for e in J.magics(x, 'imme') + J.magics(x, 'damage'):
+            if e.get('magic') == 'imme_life_percent_damage':
+                v = J.mv(e, 'damage_factor_z', lv)
+                if v: return v / 100
+        q += [ALL.get(x[k]) for k in ('NextSkillID', 'FollowingSkillID') if x.get(k)]
+    return 0
 
 
 def tl_attr_k(sid, lv):
@@ -343,6 +385,9 @@ def tiers_of(s, maxlv):
         if not (a and b):
             a, b = J.dmg_coef(owner, maxlv) or 0, J.dmg_coef(v, maxlv) or 0
         u = {'name': names.get(k) or re.sub(r'\s*\(chiêu \d\)\s*$', '', v['name']) + ' tầng %d' % (k + 1), 'k': round(b / a, 3) if a and b else 1, 'p': P}
+        # thức tầng cộng thẳng nhiều hơn thức gốc (damage_life Z: Tích Dương Kiếm Khí +3000, Xả Thân Thành Phật +500): SkillUp.Flat
+        za, zb = J.dmg_z(owner, maxlv)[0] or 0, J.dmg_z(v, maxlv)[0] or 0
+        if zb > za: u['flat'] = round(zb - za, 1)
         vb, _, vch = J.states(v, maxlv)[:3]
         if vb and (vb != ob or vch != och):
             u['debuff'] = dict(vb)
@@ -493,7 +538,7 @@ def former_of(s):
 
 CC_KEYS = ('ccStun', 'ccRoot', 'ccKnock', 'ccSlow')
 CC_BUFF = ('CcStun', 'CcRoot', 'CcKnock', 'CcSlow')
-MERGE_BUFF = CC_BUFF + ('Basic', 'Pen')
+MERGE_BUFF = CC_BUFF + ('Basic', 'Pen', 'Immune')
 
 
 def cc_merge(G, auto):
@@ -612,8 +657,12 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
                 for k in CC_KEYS:
                     if k in jhi and k not in phi: plo[k], phi[k] = jlo[k], jhi[k]
             klo, khi = passive_k(s)
-            f += ['Tags = new[] { "buff" }'] + learn_cs(s, maxlv) + ['Passive = ' + jsmap(plo)] + (['PassiveK = ' + jsmap(klo)] if khi else [])
-            f.append('Hi = new SkillLv { Passive = %s%s }' % (jsmap(phi), ', PassiveK = ' + jsmap(khi) if khi else ''))
+            if any(k.startswith('haste.') for k in khi):
+                hc = haste_cap(s)
+                if hc: plo = dict(plo, hasteCap=hc[0]); phi = dict(phi, hasteCap=hc[1])
+            # PassiveK ghi 6 chữ số lẻ (tốc thi triển 0,0005 mỗi điểm; num() chỉ giữ 3 nên thành 0,001)
+            f += ['Tags = new[] { "buff" }'] + learn_cs(s, maxlv) + ['Passive = ' + jsmap(plo)] + (['PassiveK = ' + jsmap6(klo)] if khi else [])
+            f.append('Hi = new SkillLv { Passive = %s%s }' % (jsmap(phi), ', PassiveK = ' + jsmap6(khi) if khi else ''))
             f += passive_lines_cs(OVR.get(s['id'], {}))
         desc = clean((s.get('client') or {}).get('Desc'))
         for k, v in (OVR.get(s['id'], {}).get('cs') or {}).items():
@@ -720,6 +769,13 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
         if f1 or f2: both('Flat', round(f1, 1), round(f2, 1))
         n1, n2 = g1.get('flat_npc') or 0, G.get('flat_npc') or 0
         if n1 or n2: both('FlatNpc', round(n1, 1), round(n2, 1))
+        # Phần sinh lực tối đa của mục tiêu khi đánh người (SkillDef.HpPct; quái nhận FlatNpc như JX2)
+        h1, h2 = hp_pct(s, 1), hp_pct(s, AT or maxlv)
+        if h1 or h2: both('HpPct', round(h1, 4), round(h2, 4))
+        # Số mục tiêu tối đa mỗi nhịp của chiêu quanh thân, vùng (missle_damage_num)
+        if kind in ('nova', 'blast'):
+            d1, d2 = (J.missile(s, 1) or {}).get('dn') or 0, (J.missile(s, AT or maxlv) or {}).get('dn') or 0
+            if d2 and d2 > 0: both('MaxHit', int(d1 or d2), int(d2))
     if G.get('impact') is not None and kind in ATTACK: f.append('Impact = %s' % num(G['impact']))
     if beats: f.append('Beats = new[] { %s }' % ', '.join(('new Beat(%s)' % num(a)) if k == 1 else ('new Beat(%s, %s)' % (num(a), num(k))) for a, k in beats))
     if ticks:
@@ -762,6 +818,14 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
         j6 = lambda d: 'new JsMap<double> { ' + ', '.join('["%s"] = %s' % (k, repr(round(v, 6))) for k, v in d.items()) + ' }'
         f.append('%s = %s' % (fld, j6({k: k1.get(k, 0) for k in k2})))
         H.append('%s = %s' % (fld, j6(k2)))
+    # Miễn dịch của người tung trong lúc vận chiêu: chiêu con "Miễn dịch …" nối theo (NextSkillID, FollowingSkillID) có state_immune
+    # (Đả Cẩu Côn Trận, Vô Thượng Thái Cực Kiếm, Vô Cực Phong Lôi Quyết: 20% → 100% theo cấp) thành thế đứng Buff.Immune
+    if kind in ATTACK:
+        for d, lv0 in ((G, AT or maxlv), (g1, 1)):
+            im = immune_child(s, lv0)
+            if not im: continue
+            st = dict(d.get('stance') or {}); st.setdefault('Immune', im[0]); d['stance'] = st
+            if not d.get('stance_dur'): d['stance_dur'] = im[1] or (d.get('ticks') or 0) * (d.get('every') or 0) or 5
     if G.get('stance') and kind in ATTACK:
         # Thế đứng của chiêu tấn công (chỉnh tay, Kỳ Môn Thuẫn): tăng sức cho bản thân lúc phát chiêu, ghi vào Buff
         b2 = dict(G['stance']); b1 = dict(g1.get('stance') or b2)
@@ -810,9 +874,10 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
     if G.get('ups'):
         ups = [dict(u, p=u.get('p') or (ups[i]['p'] if i < len(ups) else None)) for i, u in enumerate(G['ups'])]
     if ups:
-        f.append('Ups = new[] { %s }' % ', '.join('new SkillUp { Name = %s, K = %s%s%s }' % (
+        f.append('Ups = new[] { %s }' % ', '.join('new SkillUp { Name = %s, K = %s%s%s%s }' % (
             cs(u['name']), num(u.get('k', 1)), (', Debuff = ' + buff_cs(u['debuff'], u.get('dur'), False)) if u.get('debuff') else '',
-            (', P = new double[] { %s }' % ', '.join(num(x) for x in u['p'])) if u.get('p') and any(u['p']) else '') for u in ups))
+            (', P = new double[] { %s }' % ', '.join(num(x) for x in u['p'])) if u.get('p') and any(u['p']) else '',
+            ''.join(', %s = %s' % (fk, 'true' if u[uk] is True else num(u[uk])) for uk, fk in (('flat', 'Flat'), ('push', 'Push'), ('all', 'All')) if u.get(uk))) for u in ups))
     if procs_cs(s['id']): f.append(procs_cs(s['id']))
     f += ['Fx = "%s"' % fx, 'Color = "%s"' % color, 'Icon = "%s"' % ICON[kind], 'Desc = %s' % cs(desc)]
     if s['id'] in YQ: f.insert(len(f) - 1, 'Yq = %s' % cs(YQ[s['id']]))
@@ -823,7 +888,7 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
 # ---- Bảng trị số đúng từng cấp (SkillDef.LvTab; chủ dự án 24/12/2026: chiêu mọi phái phải đúng số từng cấp của JX2) ----
 # Lõi nội suy thẳng từ cấp 1 tới cấp cao nhất, còn JX2 ghi mốc gãy (Võ Đang Bút pháp lĩnh hội 30, 35, … 70 rồi 80). lv_tab dựng lại dòng
 # SkillDef ở từng cấp (AT) bằng chính các phép quy đổi của skill_cs, rồi ghi mảng cho trường nào lệch đường thẳng; lõi đặt đè sau nội suy.
-LV_NUM = ('Range', 'Radius', 'Cd', 'Mp', 'Cast', 'Coef', 'Flat', 'FlatNpc', 'Ticks', 'Every', 'Count', 'Spread', 'Push', 'Heal')
+LV_NUM = ('Range', 'Radius', 'Cd', 'Mp', 'Cast', 'Coef', 'Flat', 'FlatNpc', 'Ticks', 'Every', 'Count', 'Spread', 'Push', 'Heal', 'HpPct', 'MaxHit')
 LV_MAP = ('AttrK', 'DpsK', 'BuffK', 'Passive', 'PassiveK')
 
 

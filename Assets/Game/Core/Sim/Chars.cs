@@ -257,6 +257,8 @@ namespace LacKiem.Sim
             public double Hp, Mp, Dmg, Pdef, Mdef, PatkP, PdefP, MdefP, AccR, DodgeR, Res, HpRegP, MpRegP, CcRes, DotRed, HealIn;
             // Kháng khống chế theo loại của tâm pháp (phần): choáng, định thân, đánh lui, giảm làm chậm
             public double CcStun, CcRoot, CcKnock, CcSlow;
+            // Nội lực gánh sát thương của tâm pháp (phần sát thương, sát thương mỗi điểm nội lực); tốc thi triển theo tiềm năng có trần
+            public double MpGuard, MpGuardK;
             public double ResKim, ResMoc, ResThuy, ResHoa, ResTho;
             // Đợt 7b: phản đòn, bỏ qua phòng ngự, giảm nửa sát thương, giảm tiêu hao nội lực, chuyển sát thương thành nội lực (phần); giết địch hồi (điểm)
             public double Thorns, Pen, HalfDmg, ManaCost, ManaLeech, KillHp, KillMp;
@@ -290,6 +292,8 @@ namespace LacKiem.Sim
                     case "ccRoot": CcRoot += v; break;
                     case "ccKnock": CcKnock += v; break;
                     case "ccSlow": CcSlow += v; break;
+                    case "mpGuard": MpGuard += v; break;
+                    case "mpGuardK": MpGuardK = Math.Max(MpGuardK, v); break;
                     case "dotRed": DotRed += v; break;
                     case "healIn": HealIn += v; break;
                     case "thorns": Thorns += v; break;
@@ -379,6 +383,8 @@ namespace LacKiem.Sim
             }
             // Tâm pháp có trị số theo thuộc tính (SkillDef.PassiveK): hệ số mỗi điểm theo [chỉ số Skills.K_STATS × 5 + thứ tự Jx2Combat.ATTR5]
             double[] pk5 = null;
+            // Tốc thi triển theo tiềm năng của từng tâm pháp (PassiveK "haste.*"), mỗi tâm pháp kẹp trần riêng (Passive "hasteCap")
+            List<(double[] k5, double cap)> hk = null;
             foreach (var kv in c.Skills)
             {
                 // Chiêu kiểu cũ nhân số liệu với tầng; chiêu kiểu mới lấy số đúng cấp (Skills.At). Chiêu của nhánh khác không có tác dụng
@@ -388,12 +394,18 @@ namespace LacKiem.Sim
                 bool nw = Skills.IsNew(sk); double lv = nw ? 1 : kv.Value; var at = nw ? Skills.At(sk, kv.Value) : sk; var ps = at.Passive;
                 foreach (var e in ps)
                 {
-                    if (e.Key == "hpRegenP") hpReg += e.Value * lv; else if (e.Key == "dotP") dotP += e.Value * lv; else p.Add(e.Key, e.Value * lv);
+                    if (e.Key == "hpRegenP") hpReg += e.Value * lv; else if (e.Key == "dotP") dotP += e.Value * lv; else if (e.Key != "hasteCap") p.Add(e.Key, e.Value * lv);
                 }
                 if (at.PassiveK != null)
                     foreach (var e in at.PassiveK)
                     {
                         if (!Skills.SplitK(e.Key, out int st, out int ai) || JX2_ATTR[ai] < 0) continue;
+                        if (st == Skills.K_HASTE)
+                        {
+                            hk ??= new List<(double[], double)>(); double cap = ps.TryGet("hasteCap", out var hc) ? hc : 1;
+                            int j = hk.FindIndex(x => x.cap == cap); if (j < 0) { hk.Add((new double[5], cap)); j = hk.Count - 1; }
+                            hk[j].k5[JX2_ATTR[ai]] += e.Value; continue;
+                        }
                         (pk5 ??= new double[Skills.K_STATS.Length * 5])[st * 5 + JX2_ATTR[ai]] += e.Value * lv;
                     }
             }
@@ -421,7 +433,9 @@ namespace LacKiem.Sim
             var tl = c.TheLuc; bool tt = tl?.Slots != null && tl.Slots.Count > 0;
             double Tt(string e) => tt ? TheLuc.ThanBonus(tl, e) : 0;
             double crit = Math.Min(Jx2Combat.CRIT_CAP, Jx2Combat.CRIT_BASE + Jx2Combat.CRIT_OBS * obs + p.Crit) + (tt ? Tt("crit") : 0);
-            double haste = Math.Min(CAPS.Haste, Jx2Combat.HASTE_DEX * dex + Jx2Combat.HASTE_OBS * obs + p.Haste);
+            double hasteK = 0;
+            if (hk != null) foreach (var (k5, cap) in hk) hasteK += Math.Min(cap, k5[0] * str + k5[1] * dex + k5[2] * ene + k5[3] * vit + k5[4] * obs);
+            double haste = Math.Min(CAPS.Haste, Jx2Combat.HASTE_DEX * dex + Jx2Combat.HASTE_OBS * obs + p.Haste + hasteK);
             double speed = Math.Min(CAPS.Speed, p.Speed) + (tt ? Tt("speed") : 0);
             // Đan Tiểu Thế Giới (tieu-the-gioi.md mục 5): phần trăm vĩnh viễn nhân vào chỉ số cuối, mỗi chỉ số tối đa TheLuc.PILL_CAP
             var pill = c.TheLuc?.Pill;
@@ -459,6 +473,7 @@ namespace LacKiem.Sim
                 Crit = crit, CritD = Jx2Combat.CRIT_DMG + p.CritD, Haste = haste, Speed = 4.3 * (1 + speed),
                 Cdr = Math.Min(CAPS.Cdr, cv(C_CDR)), ResGain = Math.Min(CAPS.ResGain, cv(C_RESGAIN)),
                 CcRes = Math.Min(CAPS.CcRes, cv(C_CCRES, Attrs.RatingOf(p.CcRes, CAP[C_CCRES] ?? 0.7))),
+                MpGuard = p.MpGuard, MpGuardK = p.MpGuardK,
                 CcStun = Math.Min(CAPS.CcRes, p.CcStun), CcRoot = Math.Min(CAPS.CcRes, p.CcRoot), CcKnock = Math.Min(CAPS.CcRes, p.CcKnock), CcSlow = Math.Min(CAPS.CcRes, p.CcSlow),
                 DotRed = Math.Min(CAPS.DotRed, cv(C_DOTRED, Attrs.RatingOf(p.DotRed, CAP[C_DOTRED] ?? 0.5))),
                 HealIn = Math.Min(CAPS.HealIn, cv(C_HEALIN, Attrs.RatingOf(p.HealIn, CAP[C_HEALIN] ?? 0.8))), Res = res,

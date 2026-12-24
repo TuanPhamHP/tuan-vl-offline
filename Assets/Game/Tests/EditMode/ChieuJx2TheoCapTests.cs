@@ -97,6 +97,34 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void CoCheLoiVong4Lo1()
+        {
+            // Sát thương theo % sinh lực tối đa khi đánh người (imme_life_percent_damage): Càn Khôn Đại Na Di 16% → 35%
+            var ck = Skills.SKILL["jx1066"];
+            Assert.AreEqual(0.16, Skills.At(ck, 1).HpPct.Value, 1e-9); Assert.AreEqual(0.35, Skills.At(ck, Skills.MaxLv(ck)).HpPct.Value, 1e-9);
+            // Miễn dịch người tung lúc vận chiêu (chiêu con Miễn dịch Đả Cẩu côn trận nối theo): 20% → 100%
+            var dc = Skills.SKILL["jx124"];
+            Assert.AreEqual(0.2, Skills.At(dc, 1).Buff.Immune.Value, 1e-9); Assert.AreEqual(1, Skills.At(dc, Skills.MaxLv(dc)).Buff.Immune.Value, 1e-9);
+            Assert.AreEqual(1, Skills.SKILL["jx1879"].Buff.Immune.Value, 1e-9, "Hỗn Độn Đấu Phách miễn dịch 100%");
+            // Số mục tiêu tối đa mỗi nhịp (missle_damage_num), tầng cộng thẳng, trảo không chịu tốc đánh
+            Assert.AreEqual(5, Skills.SKILL["jx1883"].MaxHit.Value, 1e-9);
+            Assert.AreEqual(3000, Skills.SKILL["jx136"].Ups[0].Flat, 1e-9, "Tích Dương Kiếm Khí tầng +3000");
+            Assert.IsTrue(Skills.SKILL["jx192"].NoHaste);
+            // Tâm pháp: nội lực gánh sát thương (Tu Tâm Pháp 35%, 12 sát thương mỗi điểm), tốc thi triển theo Thân pháp có trần (Thiền Viên Công 10%)
+            var c = Chars.SimChar("Tu Tâm", BotConfig.DefaultBot()); c.Sect = "thieulam"; c.Branch = "jx3"; c.Lvl = 60;
+            c.Skills = new JsMap<double> { ["jxb3"] = 1, ["jx47"] = 6 };
+            var st = Chars.CalcStats(c); Assert.AreEqual(0.35, st.MpGuard, 1e-9); Assert.AreEqual(12, st.MpGuardK, 1e-9);
+            double HasteK(double dex)
+            {
+                c.Attr["phanxa"] = dex; c.Skills.Delete("jx45"); double a = Chars.CalcStats(c).Haste;
+                c.Skills["jx45"] = 10; return Chars.CalcStats(c).Haste - a;
+            }
+            double totalDex = Chars.CalcStats(c).Pts[Array.IndexOf(Attrs.ATTR_IDS, "phanxa")];
+            Assert.Less(HasteK(0), 0.1, "ít Thân pháp: chưa tới trần"); Assert.Greater(HasteK(0), 0);
+            Assert.AreEqual(0.1, HasteK(300), 1e-9, "300 điểm thêm: 0,05% mỗi điểm vượt trần 10% của Thiền Viên Công");
+        }
+
+        [Test]
         public void MoTaDuChoTrongVaDongSatThuong()
         {
             var ph = new Regex(@"\{(\d+)\}");
