@@ -101,6 +101,8 @@ namespace LacKiem.Sim
             if (BookUsable(id)) { BookUse(id); Rev++; return true; }
             if (id == DuaThu.CHEST) { DuaThuChest(); Rev++; return true; }
             if (id == GiangHo.PK_PILL) { PkPill(); Rev++; return true; }
+            if (id == NangDong.RUONG_TG) { NdOpenTg(); Rev++; return true; }
+            if (id == NangDong.RUONG_NC) { NdOpenNc(); Rev++; return true; }
             if (id == Shops.BAG_EXT_ITEM) { m[Chars.K_BAG_EXT] = 1; Log("Đã mở trang hành trang mở rộng thứ hai: hành trang có " + Js.Num(Chars.BagCap(C)) + " ô.", "good"); Rev++; return true; }
             string pool = id == Economy.PILL_DAI ? Economy.OFFLINE_DAI_S : Economy.OFFLINE_S;
             m[pool] = Math.Max(0, m[pool]) + Economy.OFFLINE_PILL_SECONDS;

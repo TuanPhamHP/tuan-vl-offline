@@ -1,0 +1,99 @@
+// Phúc Lợi, mục Năng động (docs/thiet-ke/phuc-loi.md mục 4; chủ dự án duyệt ở trang "Duyệt Năng động Phúc Lợi" ngày 24/12/2026): mỗi
+// ngày 15 việc cho điểm năng động, mốc ngày và mốc tuần bấm nhận thưởng; điểm tuần cộng dồn điểm ngày. Chỉ là dữ liệu: việc, mốc,
+// thưởng, ruột hai rương. Lệnh và bộ đếm ở Sim/Game.NangDong.cs. Đổi số thì sửa ở đây và ở phuc-loi.md, NangDongTests kiểm đúng từng số.
+using System;
+
+namespace LacKiem.Data
+{
+    /// <summary>Một việc năng động: id (khóa bộ đếm), tên hiện trên bảng, mục tiêu, điểm khi xong; NeedSect là phải vào phái mới làm được</summary>
+    public sealed class NdTask
+    {
+        public string Id, Name;
+        public double Need, Pts;
+        public bool NeedSect;
+    }
+
+    /// <summary>Thưởng một mốc: điểm cần, kinh nghiệm theo cấp, linh thạch khóa, linh thạch, nguyên khí, danh vọng, điểm sư môn, điểm luyện (tu vi mật tịch), hai loại rương</summary>
+    public sealed class NdGift
+    {
+        public double At, XpPerLvl, LsK, LsT, Nk, Fame, Sumon, TuVi, RuongTg, RuongNc;
+    }
+
+    public static class NangDong
+    {
+        /// <summary>Mở từ cấp này (chủ dự án chọn 24/12/2026: cùng lúc bái sư); dưới cấp này việc không tính điểm</summary>
+        public const double OPEN_LVL = 10;
+        /// <summary>
+        /// Khóa trong c.Mats (không đổi hình dạng save): ngày GMT+7 của bộ đếm ngày, tuần (đếm từ thứ Hai), điểm ngày, điểm tuần, các mốc
+        /// ngày và mốc tuần đã nhận dạng bit, tiến độ từng việc (K_TASK + id)
+        /// </summary>
+        public const string K_DAY = "nd_ngay", K_WEEK = "nd_tuan", K_DPTS = "nd_diem", K_WPTS = "nd_diem_tuan", K_DCLAIM = "nd_nhan", K_WCLAIM = "nd_nhan_tuan", K_TASK = "nd_v_";
+        /// <summary>Trạng thái một mốc: chưa đủ điểm, đủ điểm chờ nhận, đã nhận</summary>
+        public const int LOCKED = 0, READY = 1, CLAIMED = 2;
+
+        public const string ONLINE = "online", KILL = "quai", SUMON = "su_mon", THU = "dua_thu", TRUY_NA = "truy_na", CAY = "thu_hoach",
+            TANG_KIEM = "tang_kiem", BOSS = "trum", NV = "nhiem_vu", LOI_DAI = "loi_dai", CUONG_HOA = "cuong_hoa", LINH_DIEN = "linh_dien",
+            MUA = "mua_sap", BAN = "ban_bot", KILL_ANY = "quai_moi";
+        /// <summary>Việc hạ quái hợp cấp: quái không thấp hơn cấp nhân vật quá chừng này cấp. Việc diệt quái kia thì cấp nào cũng được</summary>
+        public const double KILL_GAP = 10;
+
+        /// <summary>15 việc mỗi ngày, tổng 200 điểm (chủ dự án duyệt; bỏ "trả giá ở Đấu giá", thay bằng diệt 500 quái cấp nào cũng được)</summary>
+        public static readonly NdTask[] TASKS =
+        {
+            new NdTask { Id = ONLINE, Name = "Online trong ngày (phút)", Need = 60, Pts = 15 },
+            new NdTask { Id = KILL, Name = "Hạ quái hợp cấp", Need = 300, Pts = 15 },
+            new NdTask { Id = SUMON, Name = "Làm xong việc sư môn", Need = 5, Pts = 15, NeedSect = true },
+            new NdTask { Id = THU, Name = "Đưa thư cho Dã Tẩu", Need = 5, Pts = 15 },
+            new NdTask { Id = TRUY_NA, Name = "Trả truy nã ở Bộ đầu", Need = 1, Pts = 15 },
+            new NdTask { Id = CAY, Name = "Thu hoạch cây trồng", Need = 4, Pts = 15 },
+            new NdTask { Id = TANG_KIEM, Name = "Vào Tàng Kiếm Sơn Trang", Need = 1, Pts = 15 },
+            new NdTask { Id = BOSS, Name = "Hạ trùm", Need = 1, Pts = 15 },
+            new NdTask { Id = NV, Name = "Xong bước nhiệm vụ", Need = 2, Pts = 15 },
+            new NdTask { Id = LOI_DAI, Name = "Đánh Lôi đài", Need = 1, Pts = 15 },
+            new NdTask { Id = CUONG_HOA, Name = "Cường hóa trang bị", Need = 3, Pts = 10 },
+            new NdTask { Id = LINH_DIEN, Name = "Thu hoạch Linh Điền (Tiểu Thế Giới)", Need = 1, Pts = 10 },
+            new NdTask { Id = MUA, Name = "Mua ở sạp hay Chợ giang hồ", Need = 1, Pts = 10 },
+            new NdTask { Id = BAN, Name = "Bán cho bot thu mua", Need = 1, Pts = 10 },
+            new NdTask { Id = KILL_ANY, Name = "Diệt quái (cấp nào cũng được)", Need = 500, Pts = 10 },
+        };
+
+        /// <summary>Năm mốc ngày: bốn mốc đề xuất cộng danh vọng, sư môn chủ dự án thêm, và mốc 200 điểm chủ dự án thêm (không kinh nghiệm, có điểm luyện)</summary>
+        public static readonly NdGift[] DAY =
+        {
+            new NdGift { At = 20, XpPerLvl = 300, LsK = 10, Nk = 20, Fame = 1, Sumon = 1 },
+            new NdGift { At = 40, XpPerLvl = 500, LsK = 15, Nk = 30, Fame = 2, Sumon = 1 },
+            new NdGift { At = 70, XpPerLvl = 800, LsK = 20, LsT = 1, Nk = 50, Fame = 2, Sumon = 1 },
+            new NdGift { At = 100, XpPerLvl = 1200, LsK = 30, LsT = 2, Nk = 80, Fame = 3, Sumon = 2 },
+            new NdGift { At = 200, LsK = 100, LsT = 3, Nk = 180, Fame = 3, Sumon = 3, TuVi = 300 },
+        };
+
+        /// <summary>Sáu mốc tuần; Rương Thế Giới ở mốc 300 và 700, Rương Ngự Các 1, 1, 3 ở mốc 500, 700, 1.400</summary>
+        public static readonly NdGift[] WEEK =
+        {
+            new NdGift { At = 100, XpPerLvl = 1000, LsK = 30, Nk = 50, Fame = 3, Sumon = 3 },
+            new NdGift { At = 200, XpPerLvl = 1500, LsK = 40, Nk = 80, Fame = 3, Sumon = 3 },
+            new NdGift { At = 300, XpPerLvl = 2000, LsK = 50, LsT = 2, Nk = 120, Fame = 3, Sumon = 3, RuongTg = 1 },
+            new NdGift { At = 500, XpPerLvl = 3000, LsK = 80, LsT = 3, Nk = 200, Fame = 4, Sumon = 4, RuongNc = 1 },
+            new NdGift { At = 700, XpPerLvl = 4000, LsK = 100, LsT = 5, Nk = 300, Fame = 5, Sumon = 5, RuongTg = 1, RuongNc = 1 },
+            new NdGift { At = 1400, XpPerLvl = 6000, LsK = 200, LsT = 10, Nk = 500, Fame = 6, Sumon = 6, RuongNc = 3 },
+        };
+
+        /// <summary>Id hai rương (món hàng trong c.Mats, bản khóa khi nhận từ mốc)</summary>
+        public const string RUONG_TG = "ruong_the_gioi", RUONG_NC = "ruong_ngu_cac";
+        /// <summary>Ruột Rương Ngự Các: một trong bốn phần (món, số lượng, trọng số), vào hành trang bản khóa</summary>
+        public static readonly (string Id, double N, double W)[] NC_LOOT =
+        {
+            (Economy.PILL, 1, 25), ("hat_bo_de_binh_dan", 4, 25), ("hat_ho_lo", 3, 25), ("hat_bo_de_vang", 1, 25),
+        };
+        /// <summary>
+        /// Rương Thế Giới: một túi yếu quyết hay túi mật tịch (mỗi loại 50%) của một nhánh ngẫu nhiên (chủ dự án: không theo nhánh người
+        /// chơi, để đem bán); phẩm chất Thường, Tốt, Hiếm, Cực phẩm theo trọng số TG_Q
+        /// </summary>
+        public static readonly double[] TG_Q = { 73, 15, 10, 2 };
+
+        /// <summary>Số tuần (đếm từ thứ Hai) của một ngày theo Economy.DayOf: ngày 0 (1/1/1970) là thứ Năm</summary>
+        public static double WeekOf(double day) => Math.Floor((day + 3) / 7);
+        /// <summary>Việc theo id; không có thì null</summary>
+        public static NdTask Task(string id) { foreach (var t in TASKS) if (t.Id == id) return t; return null; }
+    }
+}

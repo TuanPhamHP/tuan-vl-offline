@@ -97,7 +97,7 @@ namespace LacKiem.Sim
                 if (m[lk] >= 1) m[lk] = m[lk] - 1; else m[fk] = m[fk] - 1;
                 Log("Đã nộp một Tàng Kiếm Anh Hùng Thiếp.", "info");
             }
-            C.Daily.Tk++;
+            C.Daily.Tk++; NdAdd(NangDong.TANG_KIEM);
             var d = new DungeonState { Id = "tangkiem", Stage = 1, Lvl = tier, Back = Map.Def.Id, BackAt = new Pt(Player.X, Player.Y) };
             Stop(); Channel = null;
             EnterStage(d, 1);

@@ -6,17 +6,23 @@ using LacKiem.Core;
 
 namespace LacKiem.Data
 {
-    /// <summary>Một loại túi: loại (YQ hoặc MT), nhánh ghi trên túi, phẩm chất 0..4</summary>
+    /// <summary>
+    /// Một loại túi: loại (YQ hoặc MT), nhánh ghi trên túi, phẩm chất 0..4. Locked: túi của đúng nhánh đó (Rương Thế Giới), mở ra đồ của
+    /// nhánh ghi trên túi; túi thường (cây trồng) mở ra đồ của nhánh người chơi
+    /// </summary>
     public class PouchDef
     {
         public string Id, Kind, Sect, Branch, Label;
         public int Quality;
+        public bool Locked;
     }
 
     public static class Pouches
     {
         public const string YQ = "yq", MT = "mt";
         const string P_YQ = "tui_yq_", P_MT = "tui_mt_", P_ITEM = "yq_";
+        /// <summary>Tiền tố túi khóa nhánh (Rương Thế Giới của Năng động, chủ dự án 24/12/2026): mọi nhánh JX2, mở ra đồ của nhánh ghi trên túi</summary>
+        const string P_YQ_NHANH = "tui_yqp_", P_MT_NHANH = "tui_mtp_";
 
         /// <summary>Nhánh đã có túi: phái, nhánh, tên ghi trên túi. Đợt đầu chỉ Võ Đang Đạo Gia</summary>
         static readonly string[][] BRANCHES = { new[] { "vodang", "daogia", "Võ Đang Đạo Gia" } };
@@ -74,7 +80,22 @@ namespace LacKiem.Data
                         var t = (kind == YQ ? YQ_TEXT : MT_TEXT)[q];
                         looks[d.Id] = new GoodsLook { Name = t[0], Desc = t[1], Kind = (kind == YQ ? "Túi Yếu Quyết (" : "Túi Mật Tịch (") + b[2] + ")", Art = (kind == YQ ? "tui_yeu_quyet_" : "tui_mat_tich_") + q, Quality = q };
                     }
+            // Túi khóa nhánh cho mọi nhánh của các phái bái sư được: cùng tên, lời dẫn, tranh với túi thường; dòng loại ghi nhánh
+            foreach (var sect in Skills.JOINABLE)
+                foreach (var br in Skills.BranchesOf(sect))
+                    foreach (var kind in new[] { YQ, MT })
+                        for (int q = 0; q < 5; q++)
+                        {
+                            string label = Skills.SECTS[sect].Name + " " + br.Name;
+                            var d = new PouchDef { Id = LockedId(kind, br.Id, q), Kind = kind, Sect = sect, Branch = br.Id, Label = label, Quality = q, Locked = true };
+                            POUCH[d.Id] = d; IDS.Add(d.Id);
+                            var t = (kind == YQ ? YQ_TEXT : MT_TEXT)[q];
+                            looks[d.Id] = new GoodsLook { Name = t[0], Desc = t[1], Kind = (kind == YQ ? "Túi Yếu Quyết (" : "Túi Mật Tịch (") + label + ")", Art = (kind == YQ ? "tui_yeu_quyet_" : "tui_mat_tich_") + q, Quality = q };
+                        }
         }
+
+        /// <summary>Id túi khóa nhánh (PouchDef.Locked) của một nhánh</summary>
+        public static string LockedId(string kind, string branch, int q) => (kind == YQ ? P_YQ_NHANH : P_MT_NHANH) + branch + "_" + q;
 
         public static string PouchId(string kind, string branch, int q) => (kind == YQ ? P_YQ : P_MT) + branch + "_" + q;
         public static bool IsPouch(string id) => id != null && POUCH[id] != null;

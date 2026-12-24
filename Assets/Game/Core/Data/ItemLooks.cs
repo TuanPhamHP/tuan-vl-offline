@@ -218,6 +218,10 @@ namespace LacKiem.Data
             ["chu_sa"] = new GoodsLook { Name = "Chu Sa", Kind = "Vật phẩm nhiệm vụ", Desc = "Bột đỏ mài từ đá thần sa, pha mực vẽ bùa. Dính tay thì ba ngày chưa rửa sạch.", Art = "jx2goods:2", Quality = 0 },
             // Thưởng đủ 10 lần đưa thư trong ngày (Data/DuaThu.cs); tên của chủ dự án, lời dẫn tạm, tranh là icon Bảo rương Thần bí của JX2
             // Tên, lời dẫn, tranh lấy nguyên của JX2 (vật phẩm 2/0/141 "Tiêu Kiếp tán", tranh rich_006a0.spr)
+            // Hai rương Năng động (Phúc Lợi, chủ dự án đặt tên 24/12/2026): lời dẫn, tranh tạm (icon rương gốc JX2) chờ agent thiết kế đặt tên
+            // vui và vẽ tranh (docs/thiet-ke/giao-dien/prompt-ruong-nang-dong.md)
+            ["ruong_the_gioi"] = new GoodsLook { Name = "Rương Thế Giới", Kind = "Rương", Desc = "Quà năng động tuần, gom đồ từ khắp các môn phái. Mở ra một túi bí kíp của một nhánh bất kỳ.", Art = "jx2goods:5", Quality = 2 },
+            ["ruong_ngu_cac"] = new GoodsLook { Name = "Rương Ngự Các", Kind = "Rương", Desc = "Quà năng động tuần, đóng hộp sẵn ở Ngự Các. Mở ra đan ủy thác hoặc một túi hạt giống.", Art = "jx2goods:6", Quality = 2 },
             ["tieu_kiep_tan"] = new GoodsLook { Name = "Tiêu Kiếp Tán", Kind = "Dược phẩm", Desc = "Cách chế luyện chỉ được ghi chép trong các sách cổ, giúp rửa bớt nghiệp chướng.", Art = "jx2goods:4", Quality = 1 },
             ["ruong_dua_thu"] = new GoodsLook { Name = "Rương Đưa Thư", Kind = "Rương", Desc = "Dã Tẩu gói quà cảm ơn người đưa thư chăm chỉ. Lắc nghe lục cục, chẳng biết bên trong có gì.", Art = "jx2goods:3", Quality = 2 },
         };

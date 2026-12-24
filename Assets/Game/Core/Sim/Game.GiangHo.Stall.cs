@@ -178,7 +178,7 @@ namespace LacKiem.Sim
             if (w.It != null) { var it = w.It; it.Id = C.NextId++; C.Bag.Add(it); name = Items.ItemName(it) + (it.Plus > 0 ? " +" + Js.Num(it.Plus) : ""); w.It = null; stalls.Remove(botId); }
             else if (Mounts.Get(w.Goods) != null) { GainMount(w.Goods, false); name = "ngựa " + (ItemLooks.Goods(w.Goods)?.Name ?? w.Goods); }
             else { var key = Shops.MatKey(w.Goods, false); C.Mats[key] = C.Mats[key] + 1; name = ItemLooks.Goods(w.Goods)?.Name ?? w.Goods; }
-            Log($"Đã mua {name} ở sạp {g.Def.Name}.", "good"); Rev++;
+            Log($"Đã mua {name} ở sạp {g.Def.Name}.", "good"); Rev++; NdAdd(NangDong.MUA);
             if (off) return true;
             GhFr(g, GiangHo.FR_STALL); GhMet(g, "bán cho bạn ở sạp");
             if (GhChatK > 0 && GhNext() < 0.7) GhSay(g, "ln", "cam_on_mua", 0.5, null, true);
@@ -210,7 +210,7 @@ namespace LacKiem.Sim
             C.Money += pay; g.S.Money -= pay;
             while (g.S.Bought.Count <= i) g.S.Bought.Add(0);
             g.S.Bought[i] += n;
-            Log($"Đã bán {Js.Num(n)} {(b.Goods == "iron" ? "tinh thiết" : ItemLooks.Goods(b.Goods)?.Name ?? b.Goods)} cho {g.Def.Name}.", "good"); Rev++;
+            Log($"Đã bán {Js.Num(n)} {(b.Goods == "iron" ? "tinh thiết" : ItemLooks.Goods(b.Goods)?.Name ?? b.Goods)} cho {g.Def.Name}.", "good"); Rev++; NdAdd(NangDong.BAN);
             GhFr(g, GiangHo.FR_STALL); GhMet(g, "thu mua của bạn");
             if (GhChatK > 0 && GhNext() < 0.6) GhSay(g, "ln", "cam_on_ban", 0.5, null, true);
             return n;

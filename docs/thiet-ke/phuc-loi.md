@@ -55,10 +55,67 @@ Hình của bảng theo thiết kế của agent thiết kế ở [giao-dien/phu
 
 Chủ dự án chốt ngày 19/12/2026 rằng linh thạch khóa màu xanh trắng và linh thạch thường màu đỏ. Tranh do agent thiết kế vẽ, nằm ở `Art/_Example/phuc-loi/tranh/` và được chép vào `Assets/Game/Art/Items/Resources/Items/` với tên `linh_thach`, `linh_thach_khoa` cùng bản `_s`. Hai icon này dùng ở mọi nơi game hiện hai loại tiền đó. Icon kinh nghiệm `kinh_nghiem` và icon HUD `phuc_loi` cũng từ bộ tranh này. Bản icon tự vẽ bằng code trước đó đã bị thay.
 
-## 3. Các mục để sau
+## 3. Năng động (chốt 24/12/2026)
+
+Chủ dự án đề ra khung và duyệt số ở trang "Duyệt Năng động Phúc Lợi" (https://claude.ai/artifact/EoYvk7baey56zbaZMZTDDP, collection `reviews`). Dữ liệu ở `Core/Data/NangDong.cs`, lõi ở `Core/Sim/Game.NangDong.cs`, giao diện ở `Runtime/UI/Panels/WelfarePanel.NangDong.cs`, test ở `NangDongTests`.
+
+- Tab Năng động nằm ở cột tab của Phúc Lợi, chỗ tab "Sắp mở" đầu tiên, có hai tab con Ngày và Tuần. Mở từ cấp 10; dưới cấp 10 tab hiện ổ khóa và việc không tính điểm.
+- Ngày làm mới lúc 00:00 giờ Việt Nam theo đồng hồ nhân vật, tuần làm mới lúc 00:00 thứ Hai. Điểm tuần là tổng điểm ngày cộng dồn, kể cả phần trên 100 điểm. Đạt mốc thì bấm nhận; quá ngày, quá tuần chưa nhận thì mất. Icon Phúc Lợi có chấm đỏ khi còn mốc chờ nhận. Việc auto làm hộ vẫn tính.
+- Tiến độ, điểm, mốc đã nhận nằm trong `c.Mats` (khóa `nd_…`), không đổi hình dạng save.
+
+**15 việc mỗi ngày, tổng 200 điểm**
+
+| Việc | Mục tiêu | Điểm | Đếm ở |
+| --- | --- | --- | --- |
+| Online trong ngày | 60 phút | 15 | `AddOnline` |
+| Hạ quái hợp cấp (không thấp hơn cấp nhân vật quá 10) | 300 con | 15 | `KillMob` |
+| Làm xong việc sư môn (cần vào phái) | 5 việc | 15 | `TurnInSectTask` |
+| Đưa thư cho Dã Tẩu | 5 lá | 15 | đưa thư xong |
+| Trả truy nã ở Bộ đầu | 1 lần | 15 | `TurnInBounty` |
+| Thu hoạch cây trồng | 4 cây | 15 | `Harvest` |
+| Vào Tàng Kiếm Sơn Trang | 1 lượt | 15 | `EnterTangKiem` |
+| Hạ trùm | 1 con | 15 | `KillMob` |
+| Xong bước nhiệm vụ (chính tuyến, cốt truyện, thế giới) | 2 bước | 15 | `Advance` |
+| Đánh Lôi đài | 1 trận | 15 | `StartDuel` |
+| Cường hóa trang bị (thành hay hỏng đều tính) | 3 lần | 10 | `Enhance` |
+| Thu hoạch Linh Điền ở Tiểu Thế Giới | 1 lần | 10 | `TlHarvest` |
+| Mua ở sạp hay Chợ giang hồ | 1 món | 10 | `StallBuy` |
+| Bán cho bot thu mua | 1 món | 10 | `StallSell` |
+| Diệt quái, cấp nào cũng được (thay việc trả giá ở Đấu giá) | 500 con | 10 | `KillMob` |
+
+**Mốc ngày.** Kinh nghiệm nhân với cấp lúc nhận; nguyên khí vào ví Tiểu Thế Giới, chưa mở thì bỏ qua; điểm luyện là quỹ tu vi luyện mật tịch.
+
+| Mốc | Kinh nghiệm | LT khóa | Linh thạch | Nguyên khí | Danh vọng | Sư môn | Điểm luyện |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 20 | 300 × cấp | 10 | 0 | 20 | 1 | 1 | 0 |
+| 40 | 500 × cấp | 15 | 0 | 30 | 2 | 1 | 0 |
+| 70 | 800 × cấp | 20 | 1 | 50 | 2 | 1 | 0 |
+| 100 | 1.200 × cấp | 30 | 2 | 80 | 3 | 2 | 0 |
+| 200 | 0 | 100 | 3 | 180 | 3 | 3 | 300 |
+
+**Mốc tuần.**
+
+| Mốc | Kinh nghiệm | LT khóa | Linh thạch | Nguyên khí | Danh vọng | Sư môn | Rương |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 100 | 1.000 × cấp | 30 | 0 | 50 | 3 | 3 | |
+| 200 | 1.500 × cấp | 40 | 0 | 80 | 3 | 3 | |
+| 300 | 2.000 × cấp | 50 | 2 | 120 | 3 | 3 | 1 Rương Thế Giới |
+| 500 | 3.000 × cấp | 80 | 3 | 200 | 4 | 4 | 1 Rương Ngự Các |
+| 700 | 4.000 × cấp | 100 | 5 | 300 | 5 | 5 | 1 Rương Thế Giới, 1 Rương Ngự Các |
+| 1.400 | 6.000 × cấp | 200 | 10 | 500 | 6 | 6 | 3 Rương Ngự Các |
+
+**Hai rương** (vào hành trang bản khóa, nút Dùng ở Túi đồ mở ra):
+
+- Rương Thế Giới: một túi yếu quyết hoặc túi mật tịch (mỗi loại 50%) của một nhánh ngẫu nhiên, không theo nhánh người chơi, để đem bán. Phẩm chất Thường 73%, Tốt 15%, Hiếm 10%, Cực phẩm 2%. Túi này là túi khóa nhánh (`Pouches.LockedId`, id `tui_yqp_…`, `tui_mtp_…`, đủ mọi nhánh của các phái bái sư được), mở ra đồ của nhánh ghi trên túi; túi rơi từ cây trồng vẫn mở ra đồ của nhánh người chơi như cũ.
+- Rương Ngự Các: một trong bốn phần, mỗi phần 25%: 1 Bạch Câu Hoàn, 4 hạt Bồ Đề Bình Dân, 3 hạt Hồ Lô Hên Xui, 1 hạt Bồ Đề Rụng Vàng.
+- RNG riêng (`NdRng`).
+
+## 4. Các mục để sau
 
 Quà theo cấp, quà môn phái, quà đăng nhập hằng ngày và các mục khác để sau.
 
-## 4. Chưa chốt
+## 5. Chưa chốt
 
-- Số linh thạch khóa và linh thạch của bốn mốc đang là số đề xuất.
+- Số linh thạch khóa và linh thạch của bốn mốc Quà Online đang là số đề xuất.
+- Năng động, vòng 2: đưa túi khóa nhánh lên Đấu giá theo bảng giá chủ dự án ghi (túi yếu quyết Thường 6 tới 10 vàng tùy phái, Tốt 15 tới 30, Hiếm 40 tới 50, Cực phẩm 200 tới 500; túi mật tịch Thường 1 tới 3 vàng, Tốt 4 tới 10, Hiếm 40 tới 50, Cực phẩm 200 tới 500); nút "Đi tới" ở từng việc.
+- Tên vui, lời dẫn và tranh của hai rương, khung tab Năng động cho đẹp: chờ agent thiết kế (`giao-dien/prompt-ruong-nang-dong.md`). Hiện dùng tên chủ dự án đặt, lời dẫn tạm và icon rương gốc JX2 (ô 5, 6 của atlas `Jx2Goods`).

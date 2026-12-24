@@ -14,7 +14,7 @@ namespace LacKiem.Runtime.UI
     /// Chỉ đọc state và gọi Game.ClaimOnline, ClaimOnlineAll. Bảng không dựng lại theo g.Rev: Render dựng khung một lần, Frame so
     /// trạng thái rồi chỉ gán lại chữ, màu, độ mờ khi có thay đổi; quầng đập và ấn đóng cũng chạy trong Frame, không cấp phát.
     /// </summary>
-    public sealed class WelfarePanel : GearPanelBase
+    public sealed partial class WelfarePanel : GearPanelBase
     {
         public override string Id => "welfare";
         public override string Title => "Phúc Lợi";
@@ -69,7 +69,10 @@ namespace LacKiem.Runtime.UI
 
             var root = GearUi.El(); root.style.alignItems = Align.Stretch; root.style.flexDirection = tall ? FlexDirection.Column : FlexDirection.Row;
             if (sheet) { root.style.flexGrow = 1; root.style.flexShrink = 1; root.style.minHeight = 0; } else root.style.height = U(H);
-            root.Add(TabBar(tall));
+            if (Tab == TAB_ND && !g.NdOpen) Tab = TAB_ONLINE;
+            root.Add(TabBar(g, tall));
+            // Tab Năng động: khung riêng (WelfarePanel.NangDong.cs), Frame của Quà Online thôi chạy
+            if (Tab == TAB_ND) { cards = null; fill = null; root.Add(NdView(g, tall)); Body.Add(root); NdFrame(g); return; }
 
             var main = GearUi.El(); main.style.flexGrow = 1; main.style.flexShrink = 1; main.style.flexBasis = 0; main.style.minWidth = 0; main.style.minHeight = 0;
             main.style.alignItems = Align.Stretch;
@@ -109,34 +112,46 @@ namespace LacKiem.Runtime.UI
 
         /* =================== Cột tab mục =================== */
 
+        /// <summary>Tab đang mở: Quà Online hay Năng động (giữ qua các lần mở bảng)</summary>
+        public const int TAB_ONLINE = 0, TAB_ND = 1;
+        public static int Tab;
+        VisualElement ndTabDot;
+
         /// <summary>
-        /// Tab các phúc lợi: cột đứng bên trái, màn dọc là hàng ngang trên cùng. Tab Quà Online đang chọn (nền vàng mờ, viền vàng sẫm,
-        /// vạch sáng bên trái, chấm đỏ khi có quà chờ nhận); hai tab chưa có hiện ổ khóa và "Sắp mở", không bấm được.
+        /// Tab các phúc lợi: cột đứng bên trái, màn dọc là hàng ngang trên cùng. Tab đang chọn nền vàng mờ, viền vàng sẫm, vạch sáng bên
+        /// trái; chấm đỏ khi có quà chờ nhận. Quà Online, Năng động (mở từ cấp NangDong.OPEN_LVL, chưa tới thì hiện ổ khóa và cấp mở),
+        /// tab cuối hiện ổ khóa và "Sắp mở", không bấm được.
         /// </summary>
-        VisualElement TabBar(bool row)
+        VisualElement TabBar(Game g, bool row)
         {
             var box = GearUi.El(); box.style.flexShrink = 0;
             if (row) { box.style.flexDirection = FlexDirection.Row; box.style.alignItems = Align.Center; box.style.marginBottom = U(6); }
             else { box.style.width = U(TAB_W); box.style.marginRight = U(8); box.style.paddingRight = U(8); box.style.borderRightWidth = 1; box.style.borderRightColor = Theme.Col(Theme.LINE); }
             for (int i = 0; i < 3; i++)
             {
-                bool on = i == 0;
+                bool locked = i == 2 || (i == TAB_ND && !g.NdOpen), on = !locked && i == Tab;
                 var b = GearUi.El(); b.style.height = U(36); b.style.flexDirection = FlexDirection.Row; b.style.justifyContent = Justify.Center; b.style.alignItems = Align.Center;
                 Radius(b, U(2));
                 if (row) { b.style.flexGrow = 1; b.style.flexBasis = 0; if (i > 0) b.style.marginLeft = U(6); } else if (i > 0) b.style.marginTop = U(7);
-                if (on)
+                if (!locked)
                 {
-                    b.style.backgroundColor = Theme.Col(GOLD, 0.14f); GearUi.Bd(b, Theme.Col(GOLD2));
-                    var bar = GearUi.El(); Abs(bar, 0, U(6), null, U(6)); bar.style.width = U(3); bar.style.backgroundColor = Theme.Col(GOLD); b.Add(bar);
-                    var l = Lbl("Quà Online", F(15), "#fff6d8", true); l.style.whiteSpace = WhiteSpace.NoWrap; b.Add(l);
-                    tabDot = GearUi.El(); Abs(tabDot, null, U(4), U(5)); tabDot.style.width = tabDot.style.height = U(8); Radius(tabDot, U(4));
-                    tabDot.style.backgroundColor = Theme.Col(Theme.NG); tabDot.style.display = DisplayStyle.None; b.Add(tabDot);
+                    if (on)
+                    {
+                        b.style.backgroundColor = Theme.Col(GOLD, 0.14f); GearUi.Bd(b, Theme.Col(GOLD2));
+                        var bar = GearUi.El(); Abs(bar, 0, U(6), null, U(6)); bar.style.width = U(3); bar.style.backgroundColor = Theme.Col(GOLD); b.Add(bar);
+                    }
+                    else { b.style.backgroundColor = Theme.Col("#0d191d"); GearUi.Bd(b, Theme.Col("#2c4048")); }
+                    var l = Lbl(i == TAB_ONLINE ? "Quà Online" : "Năng động", F(15), on ? "#fff6d8" : Theme.TX2, true); l.style.whiteSpace = WhiteSpace.NoWrap; b.Add(l);
+                    var dot = GearUi.El(); Abs(dot, null, U(4), U(5)); dot.style.width = dot.style.height = U(8); Radius(dot, U(4));
+                    dot.style.backgroundColor = Theme.Col(Theme.NG); dot.style.display = DisplayStyle.None; b.Add(dot);
+                    if (i == TAB_ONLINE) tabDot = dot; else ndTabDot = dot;
+                    int k = i; b.AddManipulator(new Clickable(() => { if (Tab == k) return; Tab = k; Host.Refresh(); }));
                 }
                 else
                 {
                     b.style.backgroundColor = Theme.Col("#0d191d"); GearUi.Bd(b, Theme.Col("#1f3036"));
                     var ic = new HudIcon("padlock"); ic.style.width = ic.style.height = U(13); ic.style.marginRight = U(5); ic.Paint(Theme.Col(Theme.TX4), Theme.Col(Theme.TX4)); b.Add(ic);
-                    var l = Lbl("Sắp mở", F(13), Theme.TX4); l.style.whiteSpace = WhiteSpace.NoWrap; b.Add(l);
+                    var l = Lbl(i == TAB_ND ? $"Năng động, cấp {Fmt.Num(NangDong.OPEN_LVL)}" : "Sắp mở", F(13), Theme.TX4); l.style.whiteSpace = WhiteSpace.NoWrap; b.Add(l);
                 }
                 box.Add(b);
             }
@@ -337,7 +352,9 @@ namespace LacKiem.Runtime.UI
 
         public override void Frame(Game g)
         {
+            if (Tab == TAB_ND) { NdFrame(g); return; }
             if (cards == null || fill == null) return;
+            if (ndTabDot != null) { bool nd = g.NdReady() > 0; if ((ndTabDot.style.display == DisplayStyle.Flex) != nd) ndTabDot.style.display = nd ? DisplayStyle.Flex : DisplayStyle.None; }
             // Đổi phái thì màu nhấn đổi: dựng lại khung (hiếm khi xảy ra lúc bảng đang mở)
             if (g.C.Sect != sect) { Host.Refresh(); return; }
             float now = Time.unscaledTime, dt = Mathf.Clamp(now - lastT, 0, 0.1f); lastT = now;

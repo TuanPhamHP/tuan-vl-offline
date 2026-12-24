@@ -18,10 +18,20 @@ namespace LacKiem.Tests
         [Test]
         public void DuLieuTui()
         {
-            Assert.AreEqual(10, Pouches.IDS.Count, "một nhánh: hai loại túi × năm phẩm chất");
+            // Túi thường: một nhánh, hai loại × năm phẩm chất; túi khóa nhánh (Rương Thế Giới của Năng động): mọi nhánh của phái bái sư được
+            int branches = 0; foreach (var s in Skills.JOINABLE) branches += Skills.BranchesOf(s).Count;
+            Assert.AreEqual(10 + branches * 10, Pouches.IDS.Count, "túi thường và túi khóa nhánh");
+            foreach (var id in Pouches.IDS)
+            {
+                var d = Pouches.POUCH[id]; if (!d.Locked) continue;
+                var l = ItemLooks.Goods(id);
+                Assert.IsTrue(l != null && l.Quality == d.Quality && l.Kind.Contains(d.Label) && l.Art == (d.Kind == Pouches.YQ ? "tui_yeu_quyet_" : "tui_mat_tich_") + d.Quality, id);
+                Assert.AreEqual(Pouches.LockedId(d.Kind, d.Branch, d.Quality), id);
+            }
             var names = new HashSet<string>();
             foreach (var id in Pouches.IDS)
             {
+                if (Pouches.POUCH[id].Locked) continue;
                 var d = Pouches.POUCH[id]; var l = ItemLooks.Goods(id);
                 Assert.IsTrue(l != null && l.Quality == d.Quality && !string.IsNullOrEmpty(l.Desc) && names.Add(l.Name), id + ": thiếu tên, lời dẫn hoặc trùng tên");
                 StringAssert.Contains("Võ Đang Đạo Gia", l.Kind); StringAssert.Contains("Võ Đang Đạo Gia", Shops.UseLine(id, false));

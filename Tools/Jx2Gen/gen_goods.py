@@ -24,6 +24,9 @@ GOODS = [
     ('chu_sa', r'\image\item\other\fulife_001a0.spr', 'Chu sa'),
     ('ruong_dua_thu', r'\image\item\usable\rich_004a0.spr', 'Bảo rương Thần bí'),
     ('tieu_kiep_tan', r'\image\item\usable\rich_006a0.spr', 'Tiêu Kiếp tán'),
+    # Hai rương Năng động (Phúc Lợi): icon tạm tới khi agent thiết kế vẽ tranh riêng
+    ('ruong_the_gioi', r'\image\item\other\江山金宝箱a0.spr', 'Thành Thế kim bảo rương'),
+    ('ruong_ngu_cac', r'\image\item\other\secr_001a0.spr', 'Hoàng Kim bảo rương'),
 ]
 
 

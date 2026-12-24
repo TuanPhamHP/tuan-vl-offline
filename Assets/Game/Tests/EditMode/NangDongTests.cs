@@ -1,0 +1,101 @@
+// Phúc Lợi, mục Năng động (docs/thiet-ke/phuc-loi.md mục 4): bảng việc và mốc đúng số chủ dự án duyệt, đếm việc, điểm ngày và tuần,
+// nhận một lần, qua ngày, qua thứ Hai, mở cấp 10, hai rương.
+using System.Linq;
+using LacKiem.Bot;
+using LacKiem.Data;
+using LacKiem.Sim;
+using NUnit.Framework;
+
+namespace LacKiem.Tests
+{
+    public class NangDongTests
+    {
+        /// <summary>00:00 theo GMT+7 của một ngày (số ngày kể từ 1/1/1970 như Economy.DayOf); WED là một ngày thứ Tư</summary>
+        static double DayStart(double day) => day * 86400e3 - Economy.TZ_OFFSET_H * 3600e3;
+        const double WED = 20439;
+
+        static Game NewGame(double lvl = 20, string sect = "vodang")
+        {
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Lvl = lvl; c.Xp = 0; c.LsK = 0; c.LsT = 0; c.Epoch = DayStart(WED) + 3600e3;
+            var g = new Game(c, 1); if (sect != null) Assert.IsTrue(g.TestBoost(sect)); c.Lvl = lvl; c.Epoch = DayStart(WED) + 3600e3; return g;
+        }
+
+        [Test]
+        public void BangViecVaMoc()
+        {
+            Assert.AreEqual(2, (WED + 3) % 7, "ngày 20.439 là thứ Tư (thứ Hai là ngày có (ngày + 3) chia hết cho 7)");
+            var ts = NangDong.TASKS;
+            Assert.AreEqual(15, ts.Length); Assert.AreEqual(200, ts.Sum(t => t.Pts), "cả ngày 200 điểm");
+            Assert.IsTrue(ts.All(t => t.Pts >= 10 && t.Pts <= 15), "mỗi việc 10 tới 15 điểm");
+            Assert.AreEqual(ts.Length, ts.Select(t => t.Id).Distinct().Count());
+            Assert.AreEqual(500, NangDong.Task(NangDong.KILL_ANY).Need, "diệt 500 quái cấp nào cũng được (thay việc trả giá đấu giá)");
+            CollectionAssert.AreEqual(new double[] { 20, 40, 70, 100, 200 }, NangDong.DAY.Select(d => d.At).ToArray());
+            CollectionAssert.AreEqual(new double[] { 1, 2, 2, 3, 3 }, NangDong.DAY.Select(d => d.Fame).ToArray(), "danh vọng mốc ngày");
+            CollectionAssert.AreEqual(new double[] { 1, 1, 1, 2, 3 }, NangDong.DAY.Select(d => d.Sumon).ToArray(), "sư môn mốc ngày");
+            var d200 = NangDong.DAY[4];
+            Assert.IsTrue(d200.XpPerLvl == 0 && d200.LsK == 100 && d200.LsT == 3 && d200.Nk == 180 && d200.TuVi == 300, "mốc 200 điểm");
+            CollectionAssert.AreEqual(new double[] { 100, 200, 300, 500, 700, 1400 }, NangDong.WEEK.Select(d => d.At).ToArray());
+            CollectionAssert.AreEqual(new double[] { 3, 3, 3, 4, 5, 6 }, NangDong.WEEK.Select(d => d.Fame).ToArray(), "danh vọng mốc tuần");
+            CollectionAssert.AreEqual(new double[] { 3, 3, 3, 4, 5, 6 }, NangDong.WEEK.Select(d => d.Sumon).ToArray(), "sư môn mốc tuần");
+            CollectionAssert.AreEqual(new double[] { 0, 0, 1, 0, 1, 0 }, NangDong.WEEK.Select(d => d.RuongTg).ToArray(), "Rương Thế Giới ở mốc 300, 700");
+            CollectionAssert.AreEqual(new double[] { 0, 0, 0, 1, 1, 3 }, NangDong.WEEK.Select(d => d.RuongNc).ToArray(), "Rương Ngự Các 1, 1, 3");
+            Assert.AreEqual(100, NangDong.TG_Q.Sum()); Assert.AreEqual(100, NangDong.NC_LOOT.Sum(e => e.W));
+        }
+
+        [Test]
+        public void DemViecNhanMocQuaNgayQuaTuan()
+        {
+            var g = NewGame(); var c = g.C;
+            Assert.AreEqual(0, g.NdPoints()); Assert.AreEqual(NangDong.LOCKED, g.NdState(false, 0));
+            // Online đủ 60 phút: việc online xong, 15 điểm
+            g.AddOnline(3599); Assert.AreEqual(59, g.NdProgress(NangDong.ONLINE)); Assert.AreEqual(0, g.NdPoints());
+            g.AddOnline(1); Assert.AreEqual(15, g.NdPoints()); Assert.AreEqual(15, g.NdWeekPoints());
+            // Việc khác: chưa đủ mục tiêu thì chưa có điểm; đủ thì cộng một lần
+            g.NdTestAdd(NangDong.SUMON, 4); Assert.AreEqual(15, g.NdPoints());
+            g.NdTestAdd(NangDong.SUMON, 3); Assert.AreEqual(30, g.NdPoints()); Assert.AreEqual(5, g.NdProgress(NangDong.SUMON), "tiến độ kẹp ở mục tiêu");
+            g.NdTestAdd(NangDong.SUMON); Assert.AreEqual(30, g.NdPoints(), "việc đã xong không cộng thêm");
+            // Mốc 20 chờ nhận: nhận được một lần, đúng thưởng
+            Assert.AreEqual(NangDong.READY, g.NdState(false, 0)); Assert.AreEqual(1, g.NdReady());
+            Assert.AreEqual(300 * 20, g.NdXp(NangDong.DAY[0]), "kinh nghiệm 300 × cấp");
+            double fame = c.Fame; Assert.IsTrue(g.NdClaim(false, 0));
+            Assert.AreEqual(10, c.LsK); Assert.AreEqual(fame + 1, c.Fame);
+            Assert.AreEqual(NangDong.CLAIMED, g.NdState(false, 0)); Assert.IsFalse(g.NdClaim(false, 0), "nhận lần hai");
+            Assert.IsFalse(g.NdClaim(false, 1), "chưa đủ 40 điểm");
+            // Qua ngày: tiến độ, điểm ngày, mốc ngày về 0; điểm tuần giữ
+            c.Epoch = DayStart(WED + 1) + 60e3; g.NdTestAdd(NangDong.TRUY_NA);
+            Assert.AreEqual(0, g.NdProgress(NangDong.SUMON)); Assert.AreEqual(15, g.NdPoints()); Assert.AreEqual(45, g.NdWeekPoints());
+            Assert.AreEqual(NangDong.LOCKED, g.NdState(false, 0), "mốc ngày làm mới");
+            // Qua 00:00 thứ Hai: điểm tuần về 0
+            double mon = WED + 5; Assert.AreEqual(0, (mon + 3) % 7, "WED + 5 là thứ Hai");
+            c.Epoch = DayStart(mon) - 60e3; Assert.AreEqual(45, g.NdWeekPoints(), "Chủ nhật vẫn là tuần cũ");
+            c.Epoch = DayStart(mon) + 60e3; g.NdTestAdd(NangDong.TRUY_NA); Assert.AreEqual(15, g.NdWeekPoints(), "thứ Hai tuần mới");
+        }
+
+        [Test]
+        public void MocTuanCoRuongVaMoRuong()
+        {
+            var g = NewGame(); var c = g.C; c.Mats[NangDong.K_WEEK] = NangDong.WeekOf(Economy.DayOf(c.Epoch)); c.Mats[NangDong.K_WPTS] = 1400;
+            for (int i = 0; i < NangDong.WEEK.Length; i++) Assert.IsTrue(g.NdClaim(true, i), "mốc tuần " + i);
+            Assert.AreEqual(2, g.GoodsHave(NangDong.RUONG_TG, true)); Assert.AreEqual(5, g.GoodsHave(NangDong.RUONG_NC, true));
+            // Rương Ngự Các: một trong bốn phần
+            double[] before = NangDong.NC_LOOT.Select(e => g.GoodsHave(e.Id, true)).ToArray();
+            Assert.IsNull(g.UseGoodsWhy(NangDong.RUONG_NC)); Assert.IsTrue(g.UseGoods(NangDong.RUONG_NC));
+            double[] after = NangDong.NC_LOOT.Select(e => g.GoodsHave(e.Id, true)).ToArray();
+            int changed = 0; for (int i = 0; i < before.Length; i++) if (after[i] != before[i]) { changed++; Assert.AreEqual(NangDong.NC_LOOT[i].N, after[i] - before[i]); }
+            Assert.AreEqual(1, changed, "mở ra đúng một phần"); Assert.AreEqual(4, g.GoodsHave(NangDong.RUONG_NC, true));
+            // Rương Thế Giới: một túi khóa nhánh (nhánh ngẫu nhiên), phẩm chất tới Cực phẩm
+            var owned0 = Pouches.Owned(c.Mats).Count;
+            Assert.IsTrue(g.UseGoods(NangDong.RUONG_TG));
+            var got = Pouches.Owned(c.Mats).Where(id => Pouches.POUCH[id].Locked).ToList();
+            Assert.AreEqual(1, got.Count); Assert.LessOrEqual(Pouches.POUCH[got[0]].Quality, 3); Assert.AreEqual(owned0 + 1, Pouches.Owned(c.Mats).Count);
+        }
+
+        [Test]
+        public void DuoiCap10KhongTinh()
+        {
+            var g = NewGame(8, null);
+            Assert.IsFalse(g.NdOpen); g.AddOnline(3600); g.NdTestAdd(NangDong.TRUY_NA);
+            Assert.AreEqual(0, g.NdPoints()); Assert.AreEqual(0, g.NdReady());
+        }
+    }
+}

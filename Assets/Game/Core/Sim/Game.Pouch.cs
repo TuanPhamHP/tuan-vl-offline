@@ -22,8 +22,8 @@ namespace LacKiem.Sim
         public string OpenPouch(string id)
         {
             if (OpenPouchWhy(id) != null) return null;
-            // Đồ JX2 theo nhánh người chơi (chưa vào nhánh thì theo nhánh ghi trên túi)
-            var d = Pouches.POUCH[id]; string br = string.IsNullOrEmpty(C.Branch) ? null : C.Branch;
+            // Đồ JX2 theo nhánh người chơi (chưa vào nhánh thì theo nhánh ghi trên túi); túi khóa nhánh (Rương Thế Giới) theo nhánh ghi trên túi
+            var d = Pouches.POUCH[id]; string br = d.Locked || string.IsNullOrEmpty(C.Branch) ? null : C.Branch;
             string got = Pouches.Roll(d, pouchRng, br, C.Lvl); if (got == null) return null;
             var m = C.Mats; m[id] = m[id] - 1;
             if (got.StartsWith(Pouches.P_JXBOOK, System.StringComparison.Ordinal)) GainBook(double.Parse(got.Substring(Pouches.P_JXBOOK.Length)), false);

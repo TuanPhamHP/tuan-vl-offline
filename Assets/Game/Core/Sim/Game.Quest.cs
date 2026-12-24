@@ -170,6 +170,7 @@ namespace LacKiem.Sim
             if (!string.IsNullOrEmpty(s.Say) && s.Kind != "talk") Log(s.Say, "quest");
             st.Step++; st.N = 0; SkipDone(id);
             if (st.Step >= q.Steps.Count) Log("Xong việc \"" + q.Name + "\", về gặp " + Quests.NpcName(Quests.ToOf(q)) + ".", "quest");
+            NdAdd(NangDong.NV);
             SyncQuest(); Emit(new QuestEvent()); Rev++;
         }
         static QuestStep StepAt(QuestDef q, double i) => i >= 0 && i < q.Steps.Count && i == Math.Floor(i) ? q.Steps[(int)i] : null;
@@ -314,7 +315,7 @@ namespace LacKiem.Sim
             var c = C; if (!c.Bounty.On || c.Bounty.N < c.Bounty.Need || !Near("bounty")) return false;
             var r = BountyReward(); c.Bounty.On = false; c.Bounty.Done = c.Bounty.Done + 1; c.Money += r.Money; c.Iron += r.Iron; c.LsK += r.LsK;
             Log("Nhận thưởng truy nã: " + Js.Num(r.Xp) + " kinh nghiệm, " + Economy.Money(r.Money) + ", " + Js.Num(r.Iron) + " tinh thiết, " + Js.Num(r.LsK) + " linh thạch khóa.", "quest");
-            GainXp(r.Xp); Emit(new QuestEvent()); Rev++; return true;
+            GainXp(r.Xp); NdAdd(NangDong.TRUY_NA); Emit(new QuestEvent()); Rev++; return true;
         }
         public string Describe(Item it) => Items.Q_NAME[(int)it.Q] + " " + Items.ItemName(it);
         public double Power() => Chars.CharPower(C);

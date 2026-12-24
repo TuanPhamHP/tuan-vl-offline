@@ -653,7 +653,7 @@ namespace LacKiem.Sim
             var p = TlPlotOf(plot); if (p == null || p.State == "empty") return "Ô này trống.";
             if (p.State != "ripe") { if (!force) return "Cây chưa chín. Nhổ bỏ thì không nhận được gì."; TlClear(p); TlTouch(); return null; }
             var c = Crop(p.Crop); int g = GradeOf(p.Age, c.Ripe), n = TlReap(p, 0);
-            TlLog("dien", $"Thu {n} {c.Name} ({GRADES[g].Name})."); TlTouch(); return null;
+            TlLog("dien", $"Thu {n} {c.Name} ({GRADES[g].Name})."); TlTouch(); NdAdd(NangDong.LINH_DIEN); return null;
         }
 
         /// <summary>Thu mọi ô chín; trả số ô đã thu</summary>

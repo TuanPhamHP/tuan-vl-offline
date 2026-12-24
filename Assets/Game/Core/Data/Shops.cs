@@ -206,7 +206,7 @@ namespace LacKiem.Data
         public static string MatKey(string id, bool locked) => (locked ? LOCK_KEY : FREE_KEY)[id] ?? (locked ? LOCK : "") + (MAT_ALIAS[id] ?? id);
 
         /// <summary>Món dùng được bằng nút "Dùng" trong Túi đồ (Game.UseGoods): hiện chỉ hai món đan ủy thác</summary>
-        public static bool Usable(string id) => id == Economy.PILL || id == Economy.PILL_DAI || id == BAG_EXT_ITEM || id == DuaThu.CHEST || id == GiangHo.PK_PILL || Jx2Books.Usable(id) || TheLuc.Usable(id);
+        public static bool Usable(string id) => id == Economy.PILL || id == Economy.PILL_DAI || id == BAG_EXT_ITEM || id == DuaThu.CHEST || id == GiangHo.PK_PILL || id == NangDong.RUONG_TG || id == NangDong.RUONG_NC || Jx2Books.Usable(id) || TheLuc.Usable(id);
         /// <summary>
         /// Món mở trang hành trang mở rộng thứ hai (vật phẩm 2/1/31527 "Mở rộng hành trang" của JX2: "Dùng xong sẽ mở trang hành trang mở rộng
         /// thứ hai"); tên, lời dẫn, tranh của agent thiết kế (Túi Không Đáy Lắm). Bán ở Ngự Các mục Thông Thiên cạnh món mở rộng rương
@@ -230,6 +230,8 @@ namespace LacKiem.Data
             if (System.Array.IndexOf(NGU_CAC_QUEST, id) >= 0) return "Vật phẩm nhiệm vụ: mang tới người cần khi làm nhiệm vụ.";
             if (id == DuaThu.CHEST) return "Dùng: mở ra ngẫu nhiên 10 linh thạch, Bạch Câu Hoàn, hạt Bồ Đề Bình Dân hoặc 10% kinh nghiệm một cấp; hiếm khi 100 linh thạch.";
             if (id == GiangHo.PK_PILL) return "Dùng: giảm 1 điểm PK.";
+            if (id == NangDong.RUONG_TG) return "Dùng: mở ra một túi yếu quyết hoặc túi mật tịch của một nhánh ngẫu nhiên (Thường 73%, Tốt 15%, Hiếm 10%, Cực phẩm 2%).";
+            if (id == NangDong.RUONG_NC) return "Dùng: mở ra 1 Bạch Câu Hoàn, 4 hạt Bồ Đề Bình Dân, 3 hạt Hồ Lô Hên Xui hoặc 1 hạt Bồ Đề Rụng Vàng.";
             if (id == "mo_rong_ruong") return "Mở thêm trang rương ở Thủ khố.";
             if (id == BAG_EXT_ITEM) return "Dùng: mở trang hành trang mở rộng thứ hai, thêm " + Js.Num(30) + " ô.";
             if (id == TangKiem.TICKET) return "Vào Tàng Kiếm Sơn Trang từ lượt thứ hai trong ngày: mỗi lượt nộp một thiếp.";

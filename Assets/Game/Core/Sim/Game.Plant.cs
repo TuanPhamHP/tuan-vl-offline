@@ -147,7 +147,7 @@ namespace LacKiem.Sim
             foreach (var pid in r.Pouches) got += ", " + Pouches.Look(pid).Name;
             Log("Thu " + ItemLooks.GOODS_LOOKS[d.Seed].Name + ": " + got + "." + (r.Fruits > 0 ? " Trái rụng quanh gốc, nhặt kẻo người khác lấy." : ""), "good");
             LastHarvest = r; if (r.Xp > 0) GainXp(r.Xp);
-            Emit(new QuestEvent()); Rev++; return r;
+            NdAdd(NangDong.CAY); Emit(new QuestEvent()); Rev++; return r;
         }
 
         /// <summary>Rải trái quanh gốc, mỗi trái gieo theo Plants.FRUIT; trả số trái đã rơi</summary>

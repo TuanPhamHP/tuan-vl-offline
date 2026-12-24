@@ -32,6 +32,8 @@ namespace LacKiem.Sim
             bool turned = WelfareDay(); var m = C.Mats;
             double a = Math.Max(0, m[Welfare.K_ONLINE]); if (double.IsNaN(a)) a = 0;
             double b = Math.Min(Welfare.ONLINE_MAX, a + dt); m[Welfare.K_ONLINE] = b;
+            // Việc Năng động "online trong ngày" đếm theo phút đã online
+            NdTo(NangDong.ONLINE, b / 60);
             bool opened = false;
             foreach (var gift in Welfare.ONLINE) { double need = gift.Minutes * 60; if (a < need && b >= need) opened = true; }
             if (turned || opened) Rev++;
