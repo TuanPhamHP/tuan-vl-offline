@@ -1,0 +1,168 @@
+# Thiết kế: Tiểu Thế Giới (thay Thế Lực)
+
+Chủ dự án đặt ngày 24/12/2026: đổi tính năng Thế Lực (`the-luc.md`) thành Tiểu Thế Giới. Đây là một thế giới nhỏ sinh ra từ thức hải của nhân vật chính, có rất nhiều cấp. Nâng tiểu thế giới là nâng Lõi thế giới; Lõi nối thẳng với nhân vật nên Lõi lên thì nhân vật mạnh lên. Tiểu thế giới làm ra đan dược và chế trang bị cho thế giới thực theo cấp Lõi.
+
+Các quyết định dưới đây chủ dự án duyệt hai vòng ở trang https://claude.ai/artifact/GSYihKBKLbmiQLCaBq1kje (collection `reviews`). Luật của Thế Lực trong `the-luc.md` (Linh Điền, Luyện Đan, linh thú, ủy thác, thời tiết, khách lạ, tay nghề, tâm nguyện) vẫn đúng, trừ chỗ tài liệu này sửa. Tên mới (cảnh, thần thông, đan, cây, khoáng) là tên tạm agent code đặt, chờ agent thiết kế đề xuất và chủ dự án duyệt. Chưa code: đang chờ thiết kế giao diện, tranh và chữ hiển thị.
+
+## 1. Motip, tên gọi, hình ảnh
+
+- Mở ở cấp 10, gọi là "thức hải khai mở". Nhân vật đã mở Thế Lực thì chuyển tiến độ sang (mục 8).
+- Đổi tên toàn bộ chữ trong game; code bên trong giữ tên cũ (`Tl*`, khối save `theLuc`) cho ít đụng.
+
+| Thế Lực | Tiểu Thế Giới |
+|---|---|
+| Thế Lực | Tiểu Thế Giới |
+| Cấp Thế Lực | Cấp Lõi thế giới (cũng là cấp tiểu thế giới) |
+| Linh thạch Thế Lực (ví riêng) | Nguyên khí |
+| Uy vọng | Bản nguyên |
+| Đệ tử | Linh dân |
+| Sân sơn môn | Đảo nổi giữa thức hải |
+| Chính điện | Điện Lõi (nơi đặt Lõi thế giới) |
+| Đệ tử viện | Linh dân cư |
+| Thương nhân du phương | Khách hư không |
+| Thời tiết | Thiên tượng |
+
+- Linh dân hóa sinh ngay trong tiểu thế giới (Linh dân cư, tốn nguyên khí, ra 3 người để chọn như ứng viên cũ, thấy đủ chỉ số và tiềm năng trước), không chiêu mộ ở thành nữa. Số linh dân tối đa theo cảnh.
+- Hình: đảo nổi giữa thức hải nhìn isometric 2:1, nền trời sao tím than, mây trôi quanh mép đảo. Lõi thế giới là khối tinh thể phát sáng giữa đảo, lớn và sáng dần theo cảnh. Đảo rộng dần theo cảnh để chứa thêm ruộng, chuồng, nhà.
+- **Đông vui** (chủ dự án ghi ở vòng 2): đảo phải nhộn nhịp. Ngoài linh dân làm việc có cư dân đi dạo, trò chuyện, trẻ con chạy chơi, thú nhỏ; số người hiện trên đảo tăng theo cảnh. Số linh dân làm việc, tiến độ, cấp, cảnh thì chủ dự án để agent quyết.
+
+## 2. Lõi thế giới: 60 cấp, 12 cảnh
+
+Mỗi cảnh 5 cấp. Lên cảnh mới thì mở thêm chỗ trên đảo, tòa mới, bậc phẩm chất mới cho đồ chế tạo và loại đan mới.
+
+| Cảnh (tên tạm) | Cấp | Mở thêm |
+|---|---|---|
+| Hỗn Độn | 1–5 | 4 ô ruộng, 2 chỗ nuôi, 2 linh dân, Luyện Đan |
+| Sơ Khai | 6–10 | 8 ô, 4 chỗ nuôi, 3 linh dân, Mỏ linh khoáng, Khí Phường (đồ Tốt) |
+| Linh Vực | 11–15 | 12 ô, 6 chỗ nuôi, 4 linh dân, đồ Hiếm, đan Sinh lực |
+| Động Thiên | 16–20 | 16 ô, 5 linh dân, đan Thể chất |
+| Phúc Địa | 21–25 | 20 ô, 8 chỗ nuôi, 6 linh dân, đồ Cực phẩm |
+| Tiểu Thiên | 26–30 | 24 ô, 7 linh dân, Tu Vi Đan Cực phẩm |
+| Trung Thiên | 31–35 | 10 chỗ nuôi, 8 linh dân |
+| Đại Thiên | 36–40 | 9 linh dân, Thần binh tỉ lệ nhỏ |
+| Huyền Hoàng | 41–45 | 12 chỗ nuôi, 10 linh dân |
+| Thái Hư | 46–50 | Tiểu Ngộ Đạo Đan |
+| Hồng Mông | 51–55 | Đại Ngộ Đạo Đan |
+| Vô Cực | 56–60 | Thiên Ngộ Đạo Đan, 12 linh dân |
+
+Số linh dân làm việc có thể tăng thêm cho đông vui (mục 1).
+
+## 3. Nâng Lõi
+
+- **Bản nguyên** có được bằng luyện hóa vào Lõi:
+  - Một trang bị cho cấp món × hệ số bậc × (1 + 0,1 × cấp cường hóa). Hệ số bậc: Thường 1, Tốt 3, Hiếm 10, Cực phẩm 40, Thần binh 200. Ví dụ đồ Hiếm cấp 40 cho 400, đồ Cực phẩm cấp 60 +5 cho 3.600.
+  - Đan, dược liệu, sản vật cho nửa giá bán.
+  - Giao đơn ủy thác thêm bản nguyên.
+- **Mỗi cấp** n lên n + 1 cần 50 × n² bản nguyên và 100 × n^1,5 nguyên khí. Cấp 10 cần 5.000 bản nguyên, cấp 30 cần 45.000, cấp 59 cần 174.050; cả 60 cấp khoảng 3,5 triệu.
+- **Mốc cảnh** (chủ dự án: "làm các mốc thật khó"): lên cảnh mới cần thêm vật phẩm của thế giới thực. Vật phẩm mốc bị luyện hóa mất.
+
+| Lên cảnh | Vật phẩm mốc |
+|---|---|
+| Sơ Khai (5 lên 6) | 3.000 tinh thiết, 100 linh thạch khóa |
+| Linh Vực (10 lên 11) | 10.000 tinh thiết, 1 Vô Ngấn Thủy, 1 đồ Hiếm cấp từ 30 |
+| Động Thiên (15 lên 16) | 30.000 tinh thiết, 2 Vô Ngấn Thủy, 1 đồ Cực phẩm |
+| Phúc Địa (20 lên 21) | 1 Nữ Oa Tinh Thạch, 3 đồ Cực phẩm |
+| Tiểu Thiên (25 lên 26) | 3 Nữ Oa Tinh Thạch, 1 Lõi Luân Hồi |
+| Trung Thiên (30 lên 31) | 5 Nữ Oa, 2 Lõi Luân Hồi, 1 Thần binh |
+| Đại Thiên (35 lên 36) | 8 Nữ Oa, 3 Lõi Luân Hồi, 2 Thần binh |
+| Huyền Hoàng (40 lên 41) | 12 Nữ Oa, 5 Lõi Luân Hồi, 3 Thần binh |
+| Thái Hư (45 lên 46) | 20 Nữ Oa, 8 Lõi Luân Hồi, 5 Thần binh |
+| Hồng Mông (50 lên 51) | 30 Nữ Oa, 12 Lõi Luân Hồi, 8 Thần binh |
+| Vô Cực (55 lên 56) | 50 Nữ Oa, 20 Lõi Luân Hồi, 12 Thần binh |
+
+## 4. Lõi làm nhân vật mạnh lên
+
+- Mỗi cấp Lõi +1 điểm tiềm năng, cộng tự do vào 8 tiềm năng như điểm lên cấp. 60 điểm bằng khoảng +20% tiềm năng của nhân vật cấp 60 (mức "vừa" chủ dự án chọn).
+- **Khai ngộ:**
+  - Mỗi lần lên cảnh mới được 1 lượt Khai ngộ, random đều trong 12 thần thông bị động. Chưa có thì học cấp 1; đã có thì được 1 mảnh của thần thông đó.
+  - Lượt thêm mua bằng bản nguyên: lượt đầu mỗi ngày thật 20.000, mỗi lượt sau trong ngày gấp đôi.
+  - Luyện hóa một Thần binh cho thêm 1 lượt.
+- **Ô:** học được cả 12 nhưng chỉ 4 thần thông có hiệu lực cùng lúc. Đổi ô ở Điện Lõi lúc ngoài trận, miễn phí.
+- **Lên cấp thần thông:** cấp n lên n + 1 tốn 1 + n ÷ 5 mảnh (làm tròn xuống); lên tới cấp 40 tốn tổng 179 mảnh.
+- Giữ số như bảng, dù tổng từ Lõi vượt 20% (chủ dự án chọn giữ, coi là phần thưởng của người cày lâu).
+
+| Thần thông (tên tạm) | Mỗi cấp | Cấp 40 |
+|---|---|---|
+| Kim Cương Thể | giảm sát thương nhận 0,2% | 8% |
+| Phá Quân | tăng sát thương gây ra 0,2% | 8% |
+| Hội Tâm | chí mạng +0,15% | 6% |
+| Thiên Nhãn | chính xác +0,25% | 10% |
+| Lưu Vân | né tránh +0,15% | 6% |
+| Truy Phong | tốc chạy +0,25% | 10% |
+| Hồi Xuân | hồi 0,01% máu tối đa mỗi giây | 0,4% mỗi giây |
+| Linh Tuyền | hồi 0,02% nội lực tối đa mỗi giây | 0,8% mỗi giây |
+| Hấp Huyết | hút máu 0,1% sát thương gây ra | 4% |
+| Phản Chấn | phản lại 0,25% sát thương nhận | 10% |
+| Bất Diệt | dưới 30% máu có khiên 0,5% máu tối đa, 90 giây một lần | khiên 20% |
+| Cơ Duyên | kinh nghiệm và rơi đồ +0,25% | 10% |
+
+## 5. Đan dược: bốn loại
+
+Mỗi viên chỉ tăng một chỉ số (chủ dự án). Linh Điền, Luyện Đan giữ luật cũ (phẩm Hạ, Trung, Thượng, Cực); mỗi cảnh mở thêm cây và đan phương mới (cây tên tạm: Huyết Sâm, Kim Cốt Thảo, Long Nha Quả...). Hồi Khí Đan giữ như cũ.
+
+| Đan | Tác dụng mỗi viên | Mở ở cảnh |
+|---|---|---|
+| Tiểu, Đại, Thiên Ngộ Đạo Đan | +1 (Hiếm), +2 (Cực hiếm), +3 (Siêu cấp hiếm) điểm tiềm năng vĩnh viễn; giá tham chiếu x^x × 3.000 vàng (3.000, 12.000, 81.000) | Thái Hư, Hồng Mông, Vô Cực |
+| Tu Vi Đan (Hạ, Trung, Thượng, Cực) | +0,5%, 1%, 2%, 4% kinh nghiệm của cấp đang đứng | Hỗn Độn (Cực từ Tiểu Thiên) |
+| Huyết Khí Đan | + máu tối đa | Linh Vực |
+| Nguyên Khí Đan | + nội lực tối đa | Linh Vực |
+| Dưỡng Huyết Đan | + hồi máu | Linh Vực |
+| Tụ Linh Đan | + hồi nội lực | Linh Vực |
+| Kim Cốt Đan | + ngoại phòng | Động Thiên |
+| Hộ Tâm Đan | + nội phòng | Động Thiên |
+| Long Lực Đan | + ngoại công | Động Thiên |
+| Thần Niệm Đan | + nội công | Động Thiên |
+
+- Tám đan Sinh lực, Thể chất cộng vĩnh viễn theo phẩm Hạ 0,1%, Trung 0,15%, Thượng 0,25%, Cực 0,5% chỉ số gốc.
+- Ngộ Đạo Đan chỉ ra khi mẻ đạt Cực phẩm, tỷ lệ thành 5%, 2%, 1%. Giá tham chiếu là giá bày ở chợ ủy thác (rất hiếm) và giá bot thu.
+- **Trần (mức "vừa"):** mỗi chỉ số Sinh lực, Thể chất tối đa +10% từ đan; điểm tiềm năng từ Ngộ Đạo Đan tối đa 30; Tu Vi Đan tối đa 10 viên mỗi ngày thật.
+
+## 6. Khí Phường: chế trang bị
+
+- Chế áo, quần, mũ, giày, vũ khí theo phái; món khác bổ sung sau. Cấp đồ bằng cấp nhân vật.
+- Tốn khoáng thạch, da lông linh thú, tinh thiết, nguyên khí và 2 tới 5 ngày tiểu thế giới.
+- Trần phẩm chất theo cảnh: Sơ Khai Tốt, Linh Vực Hiếm, Phúc Địa Cực phẩm, Đại Thiên có tỉ lệ nhỏ ra Thần binh.
+- Đồ chế ra không khóa: bán, bày sạp, giao dịch được.
+- **Có tỷ lệ thất bại** (thành 60%, hỏng thì mất nguyên liệu).
+- **Cống hiến:** bỏ thêm tối đa 5 trang bị khác vào lò.
+  - Điểm cống hiến mỗi món = cấp món × hệ số bậc × (1 + 0,1 × cường hóa), cùng công thức bản nguyên.
+  - Cống hiến tăng tỷ lệ thành trước, đủ rồi mới tới phẩm chất: mỗi 100 điểm dời 1% xác suất từ bậc thấp sang bậc cao hơn, dời tối đa 50%.
+- Bảng tỷ lệ thành và xác suất từng bậc hiện trước khi bấm chế, như lúc khai lò.
+
+## 7. Nguyên liệu
+
+- Mỏ linh khoáng: ô mới trên đảo. Linh dân làm việc Khai khoáng thì ra khoáng thạch theo ngày (thể lực càng cao ra càng nhiều); cảnh cao mở khoáng tốt hơn.
+- Linh thú thêm sản vật da, lông cho áo.
+- Thế giới thực góp tinh thiết.
+- Vật phẩm khác (bùa, phù, món tiêu hao) làm sau.
+
+## 8. Giữ, đổi, bỏ phần của Thế Lực; chuyển save
+
+- **Giữ:** Linh Điền, Linh thú viên, Linh Phì, Luyện Đan, dẫn dược, bảng ủy thác, thiên tượng, khách hư không, tay nghề và tâm nguyện của linh dân.
+- **Đổi:** cấp Thế Lực và uy vọng thành cấp Lõi và bản nguyên.
+- **Bỏ:** phí lên cấp Thế Lực.
+- **Chuyển save:**
+  - Thế Lực cấp 1, 2, 3 thành Lõi cấp 1, 3, 5.
+  - Uy vọng thành bản nguyên một đổi một; ví linh thạch Thế Lực thành nguyên khí.
+  - Kho, ruộng, linh thú, mẻ đan đang luyện giữ nguyên.
+  - Đệ tử thành linh dân, giữ chỉ số.
+  - Save cũ nạp được, không mất gì.
+- **Đồng hồ** giữ như Thế Lực: 60 giây chơi một ngày, chỉ chạy khi game mở, không tính chạy bù vắng mặt, bộ sinh số riêng.
+
+## 9. Kế hoạch
+
+Thứ tự đã duyệt: thiết kế giao diện, tranh, chữ hiển thị trước (agent thiết kế, `docs/thiet-ke/giao-dien/`), rồi agent code làm 5 vòng, mỗi vòng ra bản chơi được.
+
+1. Đổi tên, Lõi thế giới (cấp, cảnh, luyện hóa, nâng Lõi), điểm tiềm năng, chuyển save.
+2. Linh dân hóa sinh, đảo nổi đông vui, Lõi giữa đảo lớn dần.
+3. Đan có công dụng, cây và đan phương mới theo cảnh.
+4. Khí Phường, mỏ linh khoáng.
+5. Khai ngộ và thần thông, cân bằng bằng sim, ghi tài liệu.
+
+## 10. Ràng buộc kỹ thuật cho tranh
+
+Gói dữ liệu bản web (`.data.unityweb`) đang 24,68 MiB, trần Cloudflare 25 MiB (`docs/deploy-web.md` mục 4). Tranh mới phải thay tranh Thế Lực cũ chứ không cộng thêm, hoặc đi kèm cách tách gói. Tranh Thế Lực hiện:
+- tranh cảnh 1920 × 1080 nén WebGL ASTC 8×8, trần 1024;
+- tranh người, thú, công trình tối đa 512;
+- icon 128;
+- tắt mipmap (`Tools/TheLuc/gen_art.py`, `write_meta`).
