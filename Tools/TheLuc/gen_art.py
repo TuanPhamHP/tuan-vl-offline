@@ -34,17 +34,32 @@ def finish(im, name):
     return path
 
 
+# Tranh cảnh toàn màn hình (1920 × 1080): WebGL nén ASTC 8×8 (textureFormat 51) thay 6×6 để gói web còn dưới trần 25 MiB; lớp mưa, sương
+# trải mờ cả cảnh nên 512 là đủ
+SCENES = ('sm_nen', 'sm_dan_trong', 'sm_kho_trong', 'sm_san_de_tu', 'sm_dien_trong')
+SOFT = ('sm_mua', 'sm_suong')
+
+
 def write_meta(path, size):
-    """Tạo .meta theo mẫu icon HUD nếu chưa có; trần cỡ WebGL đặt vừa ảnh (mẫu icon để 256, cảnh 1920 bị nén còn 256 thì nhòe hết)"""
+    """
+    Tạo .meta theo mẫu icon HUD nếu chưa có; trần cỡ WebGL đặt vừa ảnh, tối đa 1024 như BuildWeb (mẫu icon để 256, cảnh 1920 bị nén còn 256
+    thì nhòe hết); tắt mipmap (tranh giao diện, mipmap chỉ làm nặng gói web thêm một phần ba)
+    """
     meta = path + '.meta'
     if not os.path.exists(meta):
         from ui_icons import clean_meta
         open(meta, 'w', encoding='utf-8').write(clean_meta(open(META_SRC, encoding='utf-8').read()).replace('guid: GUID', 'guid: ' + uuid.uuid4().hex))
+    name = os.path.splitext(os.path.basename(path))[0]
     cap = 256
-    while cap < max(size) and cap < 2048:
+    while cap < max(size) and cap < 1024:
         cap *= 2
+    if name in SOFT:
+        cap = 512
+    fmt = 51 if name in SCENES else 50
     m = open(meta, encoding='utf-8').read()
     m2 = re.sub(r'(buildTarget: WebGL\n\s+maxTextureSize: )\d+', lambda x: x.group(1) + str(cap), m)
+    m2 = re.sub(r'(buildTarget: WebGL\n(?:\s+\w+: [^\n]*\n)*?\s+textureFormat: )-?\d+', lambda x: x.group(1) + str(fmt), m2)
+    m2 = re.sub(r'enableMipMap: 1', 'enableMipMap: 0', m2)
     if m2 != m:
         open(meta, 'w', encoding='utf-8').write(m2)
 
