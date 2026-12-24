@@ -12,7 +12,7 @@ Chốt với chủ dự án ngày 16/12/2026. Thư mục này là nguồn chuẩ
 | [nhan-vat.md](nhan-vat.md) | Nhân vật chibi người nam, nữ: thân, mặt, tóc, áo theo bậc, binh khí sát tay, NPC, quái hình người, màn tạo nhân vật | Chốt hệ thống và C0 16/12, chưa code |
 | [npc.md](npc.md) | Ngoại hình NPC, bảng NPC, hội thoại | Ghi hiện trạng, chưa thiết kế |
 | [thanh-tri.md](thanh-tri.md) | Lạc Hà Trấn mới kiểu đô thị cao tầng Việt (không nước, gần như không cây): bố cục 72 × 72, vị trí NPC, công trình, tranh concept | Chốt 16/12, chưa code |
-| [phuc-loi.md](phuc-loi.md) | Bảng Phúc Lợi (Quà Online): tab, dải mốc, thẻ theo cấp, trạng thái nhận, icon linh thạch khóa xanh trắng và thường đỏ, icon HUD | Chốt hình 19/12, chưa code |
+| [phuc-loi.md](phuc-loi.md) | Bảng Phúc Lợi (Quà Online): tab, dải mốc, thẻ theo cấp, trạng thái nhận, icon linh thạch khóa xanh trắng và thường đỏ, icon HUD; tab Năng động (mục 6b): khay quà, thẻ tuần, hai rương | Quà Online chốt 19/12, đã code; Năng động chốt bố cục 24/12, chưa code |
 | [diem-va-tui.md](diem-va-tui.md) | Danh vọng, điểm sư môn, công trạng (tên bậc, icon, quân hiệu Tống và Liêu), 10 túi Yếu Quyết và Mật Tịch, cuộn Yếu Quyết ghép icon, icon Tục Gia, ba loại hạt giống và cây 4 giai đoạn, màn mở túi | Chốt hình 20/12, chưa code |
 | [loi-dai.md](loi-dai.md) | Lôi đài tỉ thí: NPC Lôi Đài Chủ, chọn phe Tống Liêu, bảng Lôi đài, trong trận, kết quả, 40 đấu thủ AI, sàn đài 16 × 16 ô, ba khung cảnh | Chốt hình 20/12, chưa code |
 | [tieu-the-gioi.md](tieu-the-gioi.md) | Tiểu Thế Giới (thay Thế Lực): đảo 72 × 72 chạy được, người và thú, bảng bên phải, nút hình, tên và lời dẫn, bảng tranh, gói tranh riêng | Chốt hình 24/12, tranh đã xuất, chưa gắn vào code |
