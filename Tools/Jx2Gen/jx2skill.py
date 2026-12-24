@@ -282,7 +282,8 @@ def states(s, lv, as_bad=False):
         elif m == 'state_o_defence_point_add': pts('Pdef', z)
         elif m == 'state_i_defence_point_add': pts('Mdef', z)
         elif m in ('state_physical_parmor_poi_add', 'state_magic_parmor_poi_add', 'state_armor_add', 'state_vitality_add_percent'): put('DefP', 0.15, 0.6)
-        elif m in ('state_life_per_per8f', 'state_life_restore_per8f', 'state_life_restore_per10s', 'state_fast_recovery', 'state_life_per10s_anytime', 'state_life_percent_per10s_anytime'): put('HpRegenP', 0.02, 0.05)
+        # state_fast_recovery là "thời gian thọ thương rút ngắn" (Kim Chung Tráo), không phải hồi sinh lực: game chưa có thọ thương nên bỏ qua
+        elif m in ('state_life_per_per8f', 'state_life_restore_per8f', 'state_life_restore_per10s', 'state_life_per10s_anytime', 'state_life_percent_per10s_anytime'): put('HpRegenP', 0.02, 0.05)
         elif m in ('state_neili_per_per8f', 'state_neili_restore_per10s', 'state_neili_per10s_anytime'): put('MpRegenP', 0.02, 0.05)
         elif m == 'state_reduce_damage_percent' and z > 0: put('Dr', z / 100, 0.5)
         elif m == 'state_receive_half_damage' and z > 0: put('Dr', z / 200, 0.5)

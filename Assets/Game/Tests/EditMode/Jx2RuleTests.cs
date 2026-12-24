@@ -288,10 +288,11 @@ namespace LacKiem.Tests
         [Test]
         public void PhanDonVaBoQuaPhongNguTuDuLieuJx2()
         {
-            // Dòng phản đòn của JX2 thành Buff.Thorns (trước xấp xỉ bằng giảm 10% sát thương); Thiếu Âm Quyết bỏ qua phòng ngự lúc ra đòn
-            Assert.AreEqual(0.1, Skills.SKILL["jx26"].Buff.Thorns ?? 0, 1e-9, "Kim Chung Tráo phản đòn 10%");
+            // Dòng phản đòn của JX2 thành Buff.Thorns (trước xấp xỉ bằng giảm 10% sát thương); Thiếu Âm Quyết bỏ qua phòng ngự lúc ra đòn.
+            // Kim Chung Tráo bản script server không có phản đòn (Vô cụ, ngoại phòng theo Gân cốt, rút ngắn thọ thương; khớp mô tả client)
+            Assert.AreEqual(0, Skills.SKILL["jx26"].Buff.Thorns ?? 0, 1e-9, "Kim Chung Tráo bản server không phản đòn");
             var lh = Skills.SKILL["jx40"];
-            Assert.AreEqual(0.05, Skills.At(lh, 1).Buff.Thorns ?? 0, 1e-9); Assert.AreEqual(0.1, Skills.At(lh, Skills.MaxLv(lh)).Buff.Thorns ?? 0, 1e-9, "La Hán Trận phản đòn 5% → 10% theo cấp");
+            Assert.AreEqual(0.05, Skills.At(lh, 1).Buff.Thorns ?? 0, 1e-9); Assert.AreEqual(0.2, Skills.At(lh, Skills.MaxLv(lh)).Buff.Thorns ?? 0, 1e-9, "La Hán Trận phản đòn 5% → 20% theo script server");
             Assert.Greater(Skills.SKILL["jx154"].Buff.Pen ?? 0, 0.5, "Thiếu Âm Quyết bỏ qua phòng ngự");
         }
 

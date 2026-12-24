@@ -452,6 +452,31 @@ def bow(G):
     return G
 
 
+SV_MAGIC = {'SKILL_MAGIC_DAMAGE_ATTRIB': 'damage', 'SKILL_MAGIC_STATE_ATTRIB': 'state', 'SKILL_MAGIC_IMME_ATTRIB': 'imme'}
+
+
+def server_level_data(s, t):
+    """Thay level_data của chiêu s bằng số script server của bản ghi timeline t (mảng theo cấp, một số là mọi cấp như nhau); False nếu
+    timeline không có số script"""
+    raw = t.get('raw') or {}
+    mg = raw.get('script_magic_by_level'); at = raw.get('script_attrs_by_level')
+    if mg is None and at is None: return False
+    # mảng server dài tới cấp mở rộng qua mật tịch (Thiên Cân Hạp 17 cấp, chiêu chỉ có 7): cắt về đúng số cấp của chiêu
+    n = int(s.get('MaxLevel') or (t.get('levels') or {}).get('max') or (t.get('levels') or {}).get('array_len') or 1)
+    pts = lambda v: [[i + 1, x] for i, x in enumerate((v if isinstance(v, list) else [v] * n)[:n])]
+    old = s.get('level_data') or {}
+    grp = {e['attr']: g for g in ('base', 'cost', 'missle') for e in old.get(g, []) or [] if e.get('attr')}
+    new = {'base': [], 'cost': [], 'missle': [], 'damage': [], 'state': [], 'imme': []}
+    for a, v in (at or {}).items():
+        g = grp.get(a) or ('cost' if a.startswith('cost_') else 'missle' if a.startswith('missle_') else 'base')
+        new[g].append({'attr': a, 'points': pts(v)})
+    for k, g in SV_MAGIC.items():
+        for e in (mg or {}).get(k) or []:
+            new[g].append(dict({'magic': e.get('magic')}, **{f: pts(v) for f, v in e.items() if f != 'magic'}))
+    s['level_data'] = new
+    return True
+
+
 def former_of(s):
     """Chiêu phải ra ngay trước (FormerSkillID): [id] hoặc [a, b] khi ghép a × 1024 + b; [] nếu không có"""
     v = int(s.get('FormerSkillID') or 0)
@@ -737,8 +762,9 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
         b2 = dict(G.get('buff') or {}); b1 = dict(g1.get('buff') or b2)
         for k in list(b2):
             if k not in b1: b1[k] = b2[k]
-        # cấp 1 tối thiểu 30% cấp cao nhất (dữ liệu JX2 nhiều trạng thái chỉ ghi một mốc); chiêu mật tịch có số cấp 1 chỉnh tay thì giữ đúng số đó
-        if s['id'] not in BOOK_SK or 'buff' not in (OVR.get(s['id'], {}).get('lo') or {}):
+        # cấp 1 tối thiểu 30% cấp cao nhất (dữ liệu JX2 nhiều trạng thái chỉ ghi một mốc); chiêu mật tịch có số cấp 1 chỉnh tay thì giữ đúng số đó.
+        # Chiêu có số script server từng cấp (TL) thì không nâng sàn: số cấp 1 là số thật của JX2 (La Hán Trận phản đòn 5%, không phải 6%)
+        if s['id'] not in TL and (s['id'] not in BOOK_SK or 'buff' not in (OVR.get(s['id'], {}).get('lo') or {})):
             for k, v in b2.items():
                 # PShield và các trường điểm (phòng, chính xác, sát thương) là số điểm thật của JX2 ở cả hai mốc, không nâng sàn
                 if k not in POINT_KEYS and k not in CC_BUFF and isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 and (b1.get(k) or 0) < v * 0.3: b1[k] = round(v * 0.3, 3)
@@ -1052,6 +1078,13 @@ def main(write=True):
             TL[s0['id']] = s0
             fr = ((s0.get('timing') or {}).get('action_frames') or {}).get('frames')
             if fr: J.TL_ACTION[s0['id']] = fr
+    # Số theo cấp lấy từ script server JX2 (chủ dự án chọn bản server 24/12/2026 ở trang "Đối chiếu chiêu JX2"): catalog trích từ script bản
+    # client (gói update_c, có chiêu cao hơn 10–33%), timeline trích từ chính GameServer máy ảo; chiêu có trong timeline thì thay level_data
+    nsv = 0
+    for sid0, t0 in TL.items():
+        for db_s in (ALL.get(sid0), DB.get(sid0)):
+            if db_s is not None and server_level_data(db_s, t0): nsv += 1
+    print('số theo cấp từ script server: %d bản ghi' % nsv)
     LEARN.update(JL.load())
     # Chiêu mật tịch của sách sư môn sơ cấp, theo hệ phái (cột 7 của book.txt, catalog/rules/mat_tich.tsv)
     book_by_route = {}

@@ -34,10 +34,10 @@ namespace LacKiem.Tests
         [Test]
         public void SkillAtLayDungSoTungCap()
         {
-            // Thất Tinh Quyết: cấp 1 hai nhát, cấp 7 năm nhát; hệ số mỗi nhịp quy về bộ nhịp cấp 7 theo tổng sát thương JX2 từng cấp
+            // Thất Tinh Quyết: phần theo Thân pháp, Linh hoạt đúng số script server từng cấp (0,33 → 0,66; bản client là 0,33 → 0,72)
             var s = Skills.SKILL["jx152"];
-            double[] coef = { 0.387, 0.422, 0.5572, 0.5964, 0.7483, 0.7928, 0.96 };
-            for (int l = 1; l <= 7; l++) Assert.AreEqual(coef[l - 1], Skills.At(s, l).Coef, 1e-9, "hệ số cấp " + l);
+            double[] k = { 0.33, 0.38, 0.44, 0.49, 0.55, 0.6, 0.66 };
+            for (int l = 1; l <= 7; l++) Assert.AreEqual(k[l - 1], Skills.At(s, l).AttrK["cambien"], 1e-9, "Linh hoạt cấp " + l);
             Assert.AreEqual(0.778, Skills.At(s, 2).Cast, 1e-9, "cấp 2 còn động tác ngắn"); Assert.AreEqual(1.333, Skills.At(s, 3).Cast, 1e-9);
             // Bắc Đẩu Thất Tinh trận: tốc xuất chiêu 10% tới cấp 6, cấp 7 mới 15% (trước nội suy thẳng 10 → 15%)
             var b = Skills.SKILL["jx155"];
@@ -73,9 +73,10 @@ namespace LacKiem.Tests
             // Thái Ất Tiêu Diêu Công: kháng đánh lui và định thân 2% → 10% theo JX2 (không nâng sàn cấp 1)
             var t = Skills.SKILL["jx149"];
             Assert.AreEqual(0.02, Skills.At(t, 1).Buff.CcRoot.Value, 1e-9); Assert.AreEqual(0.1, Skills.At(t, 5).Buff.CcKnock.Value, 1e-9);
-            // Kim Chung Tráo có kháng choáng và có chữ ở bảng Võ công
-            var k = Skills.At(Skills.SKILL["jx26"], 10).Buff;
-            Assert.Greater(k.CcStun ?? 0, 0); Assert.IsTrue(SkillText.BuffLines(k).Exists(x => x.StartsWith("kháng choáng")));
+            // Khí Hóa Du Long (tâm pháp) có kháng choáng 5% → 35%; trường tăng sức có chữ ở bảng Võ công
+            var kh = Skills.SKILL["jx1063"];
+            Assert.AreEqual(0.35, Skills.At(kh, Skills.MaxLv(kh)).Passive["ccStun"], 1e-9);
+            Assert.IsTrue(SkillText.BuffLines(new Buff { CcStun = 0.1 }).Exists(x => x.StartsWith("kháng choáng")));
         }
 
         [Test]
@@ -92,10 +93,10 @@ namespace LacKiem.Tests
                 n++;
             }
             Assert.Greater(n, 300, "mọi chiêu JX2 có mô tả");
-            // Thất Tinh Quyết cấp 7: thức 1 96% lực đánh cộng 0,72 mỗi điểm Thân pháp, Linh hoạt
+            // Thất Tinh Quyết cấp 7 theo script server: thức 1 88% lực đánh cộng 0,66 mỗi điểm Thân pháp, Linh hoạt
             var d = SkillText.Jx2Desc("jx152");
             var l7 = SkillText.Jx2Lines(d, 7, k => k == "phanxa" || k == "cambien" ? 100 : 0);
-            Assert.AreEqual("Xuất chiêu 1 96% lực đánh + 144 điểm, tấn công 5 lần", l7[2]);
+            Assert.AreEqual("Xuất chiêu 1 88% lực đánh + 132 điểm, tấn công 5 lần", l7[2]);
             Assert.AreEqual("Nội lực tiêu hao 15 điểm", l7[0]);
         }
     }
