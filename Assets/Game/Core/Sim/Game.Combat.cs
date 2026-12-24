@@ -1093,6 +1093,8 @@ namespace LacKiem.Sim
             Emit(new KillEvent { Mob = d.Id, Name = m.Name, Boss = boss, X = m.X, Y = m.Y, Xp = xp, Lvl = m.Lvl });
             if (m.Camp.HasValue) respawn.Add(new RespawnAt { Camp = m.Camp.Value, At = c.Clock + Rng.Range(11, 18) });
             if (boss) { bossId = 0; c.BossAt[d.Id] = c.Clock + (Map.Def.Boss?.Respawn ?? 200); Log("Đã hạ " + m.Name + ".", "good"); if (GhOn) GhReact("boss", m.Name); }
+            // Thương Hải Châu: trùm từ cấp ThuongHai.BOSS_LV có thể cho viên chưa giám định (RNG riêng, chỉ khi người chơi đủ điều kiện)
+            if (boss) PearlBoss(m);
             // Rơi đồ
             void put(Drop x)
             {

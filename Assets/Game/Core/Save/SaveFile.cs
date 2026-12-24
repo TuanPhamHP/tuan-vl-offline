@@ -282,6 +282,8 @@ namespace LacKiem.Save
         static void V21to22(JObject c) { c["v"] = 22.0; }
         /// <summary>Bản 23 (giang hồ 100 bot, docs/thiet-ke/giang-ho.md): thêm hồ sơ bot; save cũ để trống, Game dựng dàn bot lúc bật giang hồ</summary>
         static void V22to23(JObject c) { c["v"] = 23.0; }
+        /// <summary>Bản 24 (Thương Hải Châu, docs/thiet-ke/thuong-hai-chau.md): 7 ô châu và Tráp, save cũ để trống</summary>
+        static void V23to24(JObject c) { c["pearls"] = new JObject(); c["pearlBag"] = new JArray(); c["v"] = 24.0; }
         /// <summary>Hồ sơ giang hồ dị dạng thì bỏ cả (Game dựng lại); bỏ bot thiếu id hay số không hợp lệ, bot trùng id giữ cái đầu</summary>
         /// <summary>
         /// PK dị dạng thì bỏ (Game dựng lại ở Luyện công); bỏ cừu nhân không phải chuỗi. Chế độ "chien" của bản trước luật JX2 (24/12/2026) đổi
@@ -646,11 +648,17 @@ namespace LacKiem.Save
                 if (Num(c["v"]) < 21) V20to21(c);
                 if (Num(c["v"]) < 22) V21to22(c);
                 if (Num(c["v"]) < 23) V22to23(c);
+                if (Num(c["v"]) < 24) V23to24(c);
                 // Bù trường thiếu cho save đang ở bản mới nhất nhưng thiếu dữ liệu
                 var bot = (JObject)Json.ParseTree(Json.Stringify(BotConfig.DefaultBot()));
                 if (c["bot"] is JObject ob) foreach (var p in ob.Properties()) bot[p.Name] = p.Value.DeepClone();
                 c["bot"] = bot;
                 if (Nullish(c["mats"])) c["mats"] = new JObject();
+                // Thương Hải Châu: ô châu không phải object, Tráp không phải mảng thì rỗng; bỏ phần tử dị dạng
+                if (!(c["pearls"] is JObject)) c["pearls"] = new JObject();
+                else foreach (var pp in new List<JProperty>(((JObject)c["pearls"]).Properties())) if (!(pp.Value is JObject)) pp.Remove();
+                if (!(c["pearlBag"] is JArray)) c["pearlBag"] = new JArray();
+                else { var keepLp = new JArray(); foreach (var x in (JArray)c["pearlBag"]) if (x is JObject) keepLp.Add(x); c["pearlBag"] = keepLp; }
                 AddBooks(c);
                 if (Nullish(c["daily"])) c["daily"] = new JObject { ["day"] = 0.0, ["deaths"] = 0.0, ["tk"] = 0.0 };
                 if (Nullish(c["epoch"])) c["epoch"] = nowMs;

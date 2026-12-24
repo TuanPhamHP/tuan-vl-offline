@@ -251,6 +251,8 @@ namespace LacKiem.Data
         {
             if (string.IsNullOrEmpty(id)) return null;
             var g = GOODS_LOOKS[id]; if (g != null) return g;
+            // Thương Hải Châu chưa giám định, Bột Trân Châu (Data/ThuongHai): tên, lời dẫn nguyên của JX2
+            var lp = ThuongHai.Look(id); if (lp != null) return lp;
             // Ngựa bán ở Ngự Các (Data/Mounts): thẻ dựng từ bảng ngựa; Art "ngua:<id>" để ItemArt lấy icon ở Resources/Icons/Mounts
             var md = Mounts.Get(id);
             if (md != null)

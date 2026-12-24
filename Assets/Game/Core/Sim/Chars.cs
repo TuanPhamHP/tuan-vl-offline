@@ -25,7 +25,7 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Phiên bản cấu trúc save. Đổi cấu trúc Char thì tăng SAVE_V và thêm bước migrate trong SaveFile.cs.</summary>
-        public const double SAVE_V = 23;
+        public const double SAVE_V = 24;
         /// <summary>
         /// Hành trang theo JX2 (chủ dự án chốt 23/12/2026): mỗi trang 5 × 6 = BAG_PAGE ô (ini update_c/4b7593bb hành trang, 0fd2045a mở rộng
         /// hành trang). Có sẵn trang chính và trang mở rộng thứ nhất (BAG_BASE ô); trang mở rộng thứ hai (+BAG_EXT) mở bằng món
@@ -75,7 +75,7 @@ namespace LacKiem.Sim
             {
                 V = SAVE_V, Name = name, Sect = "tanthu", Branch = "", HairStyle = 0, HairColor = HAIR_COLORS[0], Species = look.Species, Gender = look.Gender ?? "nam", Lvl = 1, Xp = 0, Money = 60, LsK = 0, LsT = 0, Iron = 0,
                 Attr = EmptyAttr(), AttrPts = 0, Skills = new JsMap<double> { [Skills.SectSkills("tanthu")[0].Id] = 1 }, SkillPts = 0, Hotbar = NewHotbar(), Rebirth = 0,
-                Equip = new JsMap<Item>(), Bag = new List<Item>(), Pots = new JsMap<List<double>> { ["hp"] = PotRow(0, 10), ["mp"] = PotRow(0, 6) }, Mats = new JsMap<double>(), Box = new List<Item>(), BoxPages = LacKiem.Data.BoxRules.PAGES0, BoxMoney = 0,
+                Equip = new JsMap<Item>(), Bag = new List<Item>(), Pots = new JsMap<List<double>> { ["hp"] = PotRow(0, 10), ["mp"] = PotRow(0, 6) }, Mats = new JsMap<double>(), Box = new List<Item>(), Pearls = new JsMap<Item>(), PearlBag = new List<Item>(), BoxPages = LacKiem.Data.BoxRules.PAGES0, BoxMoney = 0,
                 Map = World.HOME, X = StartAt().X, Y = StartAt().Y, NextId = 1,
                 Quests = new JsMap<QState>(), Qdone = new List<string>(), Bounty = new Bounty { On = false, Map = "", Mob = "", Need = 0, N = 0, Done = 0 }, BossAt = new JsMap<double>(),
                 Stat = new CharStat { Kills = 0, Deaths = 0, Time = 0, Bosses = 0, BotTime = 0 }, Bot = bot, BotOn = false, Seen = seen ?? epoch, Clock = 0,
@@ -396,6 +396,8 @@ namespace LacKiem.Sim
                     for (int k = 0; k < on; k++) foreach (var f in Jx2Attrs.SuitLive(sets[i], k)) AddAffix(c, a, p, f);
                 }
             }
+            // Thương Hải Châu (Data/ThuongHai.cs): dòng của 7 ô châu và bộ châu cộng như dòng đồ
+            foreach (var f in ThuongHai.Affixes(c)) AddAffix(c, a, p, f);
             // Tâm pháp có trị số theo thuộc tính (SkillDef.PassiveK): hệ số mỗi điểm theo [chỉ số Skills.K_STATS × 5 + thứ tự Jx2Combat.ATTR5]
             double[] pk5 = null;
             // Tốc đánh, tốc thi triển theo tiềm năng của từng tâm pháp (PassiveK "haste.*", "burst.*"), mỗi tâm pháp kẹp trần riêng (Passive

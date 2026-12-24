@@ -761,6 +761,8 @@ namespace LacKiem.Sim
             if (DunRng.Chance(TangKiem.BossGoodP(d.Lvl))) GiveDunItem(d, 3, TangKiem.BOSS_GOOD_SLOT[d.Stage], "Đồ quý của " + TangKiem.MOBS[TangKiem.BOSS[d.Stage]].Name);
             GiveDunItem(d, TangKiem.RUONG_Q, null, "Rương tinh chế");
             if (DunRng.Chance(TangKiem.RUONG_P2)) GiveDunItem(d, TangKiem.RUONG_Q, null, "Rương tinh chế");
+            // Lật bài Thương Hải Châu (JX2 phó bản Kiếm Đãng Yên Vân), chỉ khi người chơi đủ điều kiện mở tính năng
+            PearlCard();
             Log(more ? $"Chọn \"Sang ải {d.Stage + 1}\" (hoặc gõ \"tiếp\") để vào {TangKiem.STAGE_NAME[d.Stage + 1]}; sau {Js.Num(TangKiem.NEXT_WAIT)} giây không chọn thì cả đội về thành."
                      : $"Các ải sau chưa mở. Cả đội sẽ về thành sau {Js.Num(TangKiem.DONE_WAIT)} giây (gõ \"ra\" để về ngay).", "info");
             Emit(new QuestEvent()); Rev++;

@@ -1,0 +1,176 @@
+// Thương Hải Châu (docs/thiet-ke/thuong-hai-chau.md, Data/ThuongHai.cs, Sim/Game.ThuongHai.cs): dữ liệu server, sinh châu, giám định,
+// tôi luyện, tách, bộ, luật đeo, chỉ số vào CalcStats, save bản 24.
+using System;
+using System.Collections.Generic;
+using LacKiem.Bot;
+using LacKiem.Core;
+using LacKiem.Data;
+using LacKiem.Save;
+using LacKiem.Sim;
+using NUnit.Framework;
+
+namespace LacKiem.Tests
+{
+    public class ThuongHaiTests
+    {
+        /// <summary>Nhân vật đã vào phái, cấp 100 (đủ điều kiện mở Thương Hải Châu), ở kiểu PK Luyện công</summary>
+        static Game Ready()
+        {
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g = new Game(c, 7); g.StartTest("vodang", "daogia");
+            g.C.Lvl = 100; g.Refresh(); g.Events.Clear(); return g;
+        }
+        static LpPearl Find(string name, int lv) { foreach (var p in ThuongHai.PEARLS) if (p.Name == name && p.Lv == lv) return p; return null; }
+
+        [Test]
+        public void DuLieuServer()
+        {
+            // 560 châu (20 loại × cấp 1–7, server không có Vạn Tượng), trị gấp 10: Vọng Thư +5 → 50 Sức mạnh
+            Assert.AreEqual(560, ThuongHai.PEARLS.Length);
+            var vt = Find("Nguyệt-Vọng Thư", 1); Assert.IsNotNull(vt); Assert.AreEqual(2, vt.Cat);
+            var m1 = ThuongHai.Main(vt)[0]; Assert.AreEqual("coluc", m1.K); Assert.AreEqual(5, m1.V, 1e-9);
+            Assert.AreEqual(50, ThuongHai.Main(Find("Nguyệt-Vọng Thư", 7))[0].V, 1e-9);
+            var hu = ThuongHai.Main(Find("Nguyệt-Hồn Uyên", 7))[0]; Assert.AreEqual("allPot5", hu.K, "state_add_allability là tất cả thuộc tính"); Assert.AreEqual(50, hu.V, 1e-9);
+            // tôi luyện: lần 1 tốn 10 vàng, 20 bột; tối đa 20 lần; tỉ lệ cấp 3 lần 1 là 20%, lần 5 luôn trúng, cấp 7 luôn trúng
+            CollectionAssert.AreEqual(new[] { 20, 20, 20, 20, 20, 20, 20 }, ThuongHai.QUENCH_MAX);
+            Assert.AreEqual(10, ThuongHai.QUENCH[0, 2, 0], 1e-9); Assert.AreEqual(20, ThuongHai.QUENCH[0, 2, 1], 1e-9); Assert.AreEqual(2000, ThuongHai.QUENCH[0, 2, 2], 1e-9);
+            Assert.AreEqual(10000, ThuongHai.QUENCH[4, 2, 2], 1e-9); Assert.AreEqual(10000, ThuongHai.QUENCH[0, 6, 2], 1e-9);
+            Assert.AreEqual(200, ThuongHai.QUENCH[19, 2, 0], 1e-9); Assert.AreEqual(400, ThuongHai.QUENCH[19, 2, 1], 1e-9);
+            CollectionAssert.AreEqual(new[] { 10, 20, 30, 60, 100, 150, 200 }, ThuongHai.DISASM);
+            // 25 bộ, bảy loại theo thứ tự ô; Vị Ương cộng cả Sức mạnh và Gân cốt
+            var ids = new HashSet<int>(); foreach (var s in ThuongHai.SUITS) ids.Add(s.Id); Assert.AreEqual(25, ids.Count);
+            LpSuit vu = null; foreach (var s in ThuongHai.SUITS) if (s.Name == "Vị Ương" && s.Lv == 1) vu = s;
+            Assert.IsNotNull(vu); CollectionAssert.AreEqual(new[] { 7, 5, 10, 16, 17, 4, 9 }, vu.Perm);
+            var sa = ThuongHai.SuitAffixes(vu); Assert.IsTrue(sa.Exists(a => a.K == "coluc" && Math.Abs(a.V - 25) < 1e-9)); Assert.IsTrue(sa.Exists(a => a.K == "thechat" && Math.Abs(a.V - 25) < 1e-9));
+            // đủ loại châu ra được khi giám định
+            int live = 0; foreach (var p in ThuongHai.PEARLS) if (p.Lv == 1 && ThuongHai.MainLive(p)) live++;
+            TestContext.Progress.WriteLine($"Châu cấp 1 có dòng chính có tác dụng: {live}/80");
+            Assert.Greater(live, 40);
+            // Ngự Kình (loại nào cũng có): hộ giáp ngoại và nội
+            LpPearl nk = null; foreach (var p in ThuongHai.PEARLS) if (p.Name == "Thiên-Ngự Kình" && p.Lv == 7) nk = p;
+            var am = ThuongHai.Main(nk); Assert.AreEqual(2, am.Count); Assert.AreEqual("parmor", am[0].K); Assert.AreEqual(80, am[0].V, 1e-9); Assert.AreEqual("marmor", am[1].K);
+        }
+
+        [Test]
+        public void SinhChauVaGiamDinh()
+        {
+            var rng = new Rng(3);
+            // số dòng phụ theo cấp 0, 0, 1, 1, 2, 3, 4; không lặp dòng
+            int[] want = { 0, 0, 1, 1, 2, 3, 4 };
+            for (int lv = 1; lv <= 7; lv++)
+            {
+                var p = Find("Nguyệt-Vọng Thư", lv); var it = ThuongHai.Make(p, 1, rng, false);
+                Assert.AreEqual(ThuongHai.SLOT, it.Slot); Assert.AreEqual(lv, it.Lvl); Assert.AreEqual("Nguyệt-Vọng Thư(cấp " + lv + ")", it.Name);
+                Assert.AreEqual("m" + p.Main, it.Affix[0].J);
+                var js = new HashSet<string>(); foreach (var a in it.Affix) js.Add(a.J); Assert.LessOrEqual(js.Count - 1, want[lv - 1], "số dòng phụ");
+                var seen = new HashSet<string>(); foreach (var a in it.Affix) Assert.IsTrue(seen.Add(a.J + ":" + a.K), "dòng không lặp");
+            }
+            // giám định chỉ ra châu đúng cấp, dòng chính có tác dụng
+            for (int i = 0; i < 200; i++) { var p = ThuongHai.Identify(4, rng); Assert.IsNotNull(p); Assert.AreEqual(4, p.Lv); Assert.IsTrue(ThuongHai.MainLive(p)); }
+        }
+
+        [Test]
+        public void MoTinhNangVaDeoChau()
+        {
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g0 = new Game(c, 7);
+            StringAssert.Contains("môn phái", g0.PearlWhy(), "Tân Thủ chưa dùng được");
+            var g = Ready(); Assert.IsNull(g.PearlWhy());
+            g.C.Lvl = 80; StringAssert.Contains("100", g.PearlWhy(), "chưa đủ cấp, chưa trùng sinh"); g.C.Rebirth = 1; Assert.IsNull(g.PearlWhy(), "đã trùng sinh thì mở"); g.C.Lvl = 100; g.C.Rebirth = 0;
+            // giám định vào Tráp
+            g.C.Mats[ThuongHai.Unid(5, false)] = 3;
+            Assert.IsTrue(g.IdentifyPearl(5, false)); Assert.AreEqual(2, g.UnidCount(5, false), 1e-9); Assert.AreEqual(1, g.C.PearlBag.Count);
+            // đeo Vọng Thư cấp 7: Sức mạnh +50 vào tiềm năng
+            int si = Array.IndexOf(Attrs.ATTR_IDS, "coluc"); double str0 = g.Player.St.Pts[si];
+            var vt = ThuongHai.Make(Find("Nguyệt-Vọng Thư", 7), g.C.NextId++, new Rng(1), false); vt.Affix.RemoveAll(a => a.J != "m" + ThuongHai.Of(vt).Main); g.C.PearlBag.Add(vt);
+            Assert.IsTrue(g.EquipPearl(vt.Id, 1)); Assert.AreEqual(str0 + 50, g.Player.St.Pts[si], 1e-9);
+            // cùng loại (Nguyệt) hay cùng dòng chính thì không đeo thêm được
+            var hk = ThuongHai.Make(Find("Nguyệt-Hải Kính", 3), g.C.NextId++, new Rng(1), false); g.C.PearlBag.Add(hk);
+            StringAssert.Contains("cùng loại", g.EquipPearlWhy(hk.Id, 2));
+            // chỉ đổi châu ở kiểu Luyện công
+            g.C.Pk.Mode = "chien1"; StringAssert.Contains("Luyện Công", g.UnequipPearlWhy(1)); g.C.Pk.Mode = "luyen";
+            Assert.IsTrue(g.UnequipPearl(1)); Assert.AreEqual(str0, g.Player.St.Pts[si], 1e-9, "tháo ra thì mất chỉ số");
+            // tách: châu cấp 7 ra 200 bột; viên chưa giám định chỉ cấp 1–3 tách được
+            Assert.IsTrue(g.SplitPearl(vt.Id)); Assert.AreEqual(200, g.C.Mats[ThuongHai.DUST], 1e-9);
+            Assert.IsFalse(g.SplitUnid(5, false)); g.C.Mats[ThuongHai.Unid(2, false)] = 1; Assert.IsTrue(g.SplitUnid(2, false)); Assert.AreEqual(220, g.C.Mats[ThuongHai.DUST], 1e-9);
+        }
+
+        [Test]
+        public void ToiLuyen()
+        {
+            var g = Ready();
+            var lo = ThuongHai.Make(Find("Nguyệt-Vọng Thư", 2), g.C.NextId++, new Rng(1), false); g.C.PearlBag.Add(lo);
+            StringAssert.Contains("không thể Tôi Luyện", g.QuenchPearlWhy(lo.Id), "dưới cấp 3");
+            // châu cấp 7 (luôn trúng): mỗi lần một dòng phụ tăng một mức, số lần tăng; tốn 10n vàng và 20n bột
+            var it = ThuongHai.Make(Find("Nguyệt-Vọng Thư", 7), g.C.NextId++, new Rng(2), false); g.C.PearlBag.Add(it);
+            var sj = new HashSet<string>(); foreach (var a in it.Affix) if (a.J.StartsWith("s")) sj.Add(a.J); Assert.AreEqual(4, sj.Count, "cấp 7 có 4 dòng phụ");
+            g.C.Mats[ThuongHai.DUST] = 100000; g.C.Money = Economy.Vang(100000);
+            double L(Item x) { double s0 = 0; var seenJ = new HashSet<string>(); foreach (var a in x.Affix) if (seenJ.Add(a.J)) s0 += a.L ?? 0; return s0; }
+            double sumL0 = L(it);
+            double money0 = g.C.Money;
+            Assert.IsTrue(g.QuenchPearl(it.Id)); Assert.AreEqual(1, it.Plus, 1e-9);
+            Assert.AreEqual(Economy.Vang(10), money0 - g.C.Money, 1e-6); Assert.AreEqual(100000 - 20, g.C.Mats[ThuongHai.DUST], 1e-9);
+            for (int i = 1; i < 20; i++) Assert.IsTrue(g.QuenchPearl(it.Id));
+            Assert.AreEqual(sumL0 + 20, L(it), 1e-9, "cấp 7 trúng cả 20 lần");
+            Assert.AreEqual("m" + ThuongHai.Of(it).Main, it.Affix[0].J); Assert.AreEqual(50, it.Affix[0].V, 1e-9, "dòng chính không đổi");
+            StringAssert.Contains("không cần Tôi Luyện", g.QuenchPearlWhy(it.Id), "đủ 20 lần");
+            // dòng phụ sau n lần trúng = khởi đầu + n × mức tăng (Sức mạnh +10, mỗi lần +2)
+            var s82 = ThuongHai.Sub(ThuongHai.Attr(82), 5)[0]; Assert.AreEqual("coluc", s82.K); Assert.AreEqual(20, s82.V, 1e-9);
+        }
+
+        /// <summary>Chọn 7 châu cấp lv đúng thứ tự loại của bộ, mỗi dòng chính một viên, dòng chính có tác dụng (quay lui); null nếu không ráp được</summary>
+        static LpPearl[] Assign(int[] perm, int lv)
+        {
+            var pick = new LpPearl[perm.Length]; var used = new HashSet<int>();
+            bool Go(int i)
+            {
+                if (i == perm.Length) return true;
+                foreach (var p in ThuongHai.PEARLS)
+                {
+                    if (p.Cat != perm[i] || p.Lv != lv || !ThuongHai.MainLive(p) || used.Contains(p.Main)) continue;
+                    pick[i] = p; used.Add(p.Main); if (Go(i + 1)) return true; used.Remove(p.Main);
+                }
+                return false;
+            }
+            return Go(0) ? pick : null;
+        }
+
+        [Test]
+        public void BoChau()
+        {
+            // bảy châu đúng loại và thứ tự ô của một bộ ráp được bằng các dòng game đã có; một ô cấp thấp hơn thì cấp bộ bằng cấp thấp nhất
+            LpSuit suit = null; LpPearl[] hi = null, lo = null;
+            foreach (var s in ThuongHai.SUITS)
+                if (s.Lv == 5 && (hi = Assign(s.Perm, 5)) != null && (lo = Assign(s.Perm, 3)) != null) { suit = s; break; }
+            Assert.IsNotNull(suit, "có bộ ráp được");
+            TestContext.Progress.WriteLine("Bộ thử: " + suit.Name);
+            var g = Ready(); var rng = new Rng(9);
+            for (int i = 0; i < 7; i++)
+            {
+                var it = ThuongHai.Make(i == 3 ? lo[i] : hi[i], g.C.NextId++, rng, false); g.C.PearlBag.Add(it);
+                Assert.IsTrue(g.EquipPearl(it.Id, i + 1), g.EquipPearlWhy(it.Id, i + 1));
+            }
+            var on = ThuongHai.Suit(g.C.Pearls); Assert.IsNotNull(on); Assert.AreEqual(suit.Name, on.Name); Assert.AreEqual(3, on.Lv, "cấp bộ bằng cấp thấp nhất");
+            Assert.Greater(ThuongHai.SuitAffixes(on).Count, 0);
+            // đổi chỗ hai ô thì không còn bộ
+            var a1 = g.C.Pearls["1"]; var a2 = g.C.Pearls["2"];
+            if (ThuongHai.Of(a1).Cat != ThuongHai.Of(a2).Cat)
+            {
+                Assert.IsTrue(g.EquipPearl(a1.Id, 2)); Assert.AreSame(a1, g.C.Pearls["2"]); Assert.AreSame(a2, g.C.Pearls["1"]);
+                Assert.IsNull(ThuongHai.Suit(g.C.Pearls));
+            }
+        }
+
+        [Test]
+        public void SaveBan24()
+        {
+            var g = Ready(); g.C.Mats[ThuongHai.Unid(6, true)] = 1; Assert.IsTrue(g.IdentifyPearl(6, true));
+            var it = g.C.PearlBag[0]; Assert.IsTrue(it.Bind == true, "viên khóa ra châu khóa"); Assert.IsTrue(g.EquipPearl(it.Id, 3));
+            var c2 = SaveFile.Parse(SaveFile.Serialize(g.C), g.C.Epoch); Assert.IsNotNull(c2);
+            Assert.AreEqual(it.T, c2.Pearls["3"].T); Assert.AreEqual(it.Affix.Count, c2.Pearls["3"].Affix.Count); Assert.AreEqual(0, c2.PearlBag.Count);
+            // save bản 23: chưa có ô châu, Tráp; migrate thêm rỗng, phần tử dị dạng bị bỏ
+            var j = (Newtonsoft.Json.Linq.JObject)Json.ParseTree(SaveFile.Serialize(g.C));
+            j["v"] = 23.0; j.Remove("pearls"); j["pearlBag"] = new Newtonsoft.Json.Linq.JArray { 5, "x" };
+            var c3 = SaveFile.Parse(Json.Stringify(j), g.C.Epoch); Assert.IsNotNull(c3); Assert.AreEqual(Chars.SAVE_V, c3.V);
+            Assert.IsNotNull(c3.Pearls); Assert.AreEqual(0, c3.PearlBag.Count);
+        }
+    }
+}
