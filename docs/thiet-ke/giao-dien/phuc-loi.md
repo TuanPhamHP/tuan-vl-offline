@@ -89,6 +89,80 @@ Vẽ bằng Figma AI (GPT Flare), 2 ảnh lưới 2×2 (`goc/luoi-1.png` bốn t
 
 Bảng dạng tờ gọn (`GamePanel.Dense`, như bảng Nhân vật): cửa sổ khoảng 640 × 372 đơn vị tờ ở màn ngang, cùng bố cục, chữ 10 tới 13, ô quà 46, huy hiệu 64, nút cao 36. Cột tab co còn khoảng 96. Màn dọc: cột tab thành hàng tab ngang ở trên, bốn thẻ xếp lưới 2 × 2, dải mốc giữ ngang.
 
+## 6b. Tab Năng động (24/12/2026)
+
+Chủ dự án duyệt bố cục ngày 24/12/2026. Mục này thay khung tạm trong `WelfarePanel.NangDong.cs`. Luật, việc, mốc và số thưởng ở `../phuc-loi.md` mục 3 và `Core/Data/NangDong.cs`, không thuộc mục này. Phần không nhắc tới thì làm như Quà Online (mục 1 tới 6): khung, cột tab, huy hiệu, dải lụa, nút, ấn son, nhịp đập, hoạt cảnh đóng ấn.
+
+Mockup bấm được: `Art/_Example/phuc-loi/mockup/nang-dong.html`. Ảnh: `nang-dong.png` (mọi cỡ màn), `nang-dong-ngay.png`, `nang-dong-tuan.png` (khung 1600 × 900), `nang-dong-tranh.png` (soi tranh ở 36 và 72 px).
+
+### Hai rương: tên, lời dẫn, tranh
+
+| Id | Tên | Lời dẫn | Tranh |
+|---|---|---|---|
+| `ruong_the_gioi` | Rương Nhà Người Ta | Bí kíp bên trong lúc nào cũng của phái khác. Đồ nhà người ta bao giờ cũng xịn hơn, nên mang bán. | Rương nắp vòm thấp và rộng, sơn chàm, buộc dây cam, vá vải năm màu, cắm năm cờ môn phái |
+| `ruong_ngu_cac` | Rương Dưỡng Lười | Không ra thuốc ngủ thì cũng ra hạt giống. Siêng cả tuần chỉ để được Ngự Các cho phép lười. | Hộp quà bát giác cao và hẹp, ngọc trắng viền vàng, nơ đỏ, hồ lô vàng, mầm cây mọc trên miệng, một viên thuốc trắng |
+
+Hai rương khác nhau cả dáng (thấp rộng, cao hẹp) lẫn màu (chàm, trắng vàng xanh lá), và khác Rương Đẻ Ngăn (gỗ nâu), icon Phúc Lợi (đỏ). Nhãn loại giữ "Rương".
+
+**Tên và lời dẫn trong bảng đang chờ chủ dự án chọn.** Các tên khác đã đề xuất: Rương Nhặt Hộ, Rương Lạc Phái cho `ruong_the_gioi`; Rương Hàng Tồn, Rương Vua Quên cho `ruong_ngu_cac`.
+
+### Đầu khung
+
+Hai nút Ngày, Tuần liền nhau trong một viền vàng, nút đang chọn nền vàng chữ nâu sẫm, chấm đỏ riêng từng nút khi tab con đó có mốc chờ nhận. Tiếp theo là "Hôm nay **85** điểm" hoặc "Tuần này **560** điểm" (số lớn, trắng). Lời nhắc bên phải: "Làm mới lúc 0 giờ. Quà chưa nhận sẽ mất." và "Cộng dồn điểm mỗi ngày. Làm mới 0 giờ thứ Hai."; màn dọc bỏ lời nhắc.
+
+### Dải mốc
+
+- **Các mốc cách đều**, không theo tỉ lệ điểm như Quà Online: theo tỉ lệ thì huy hiệu 20 và 40, 100 và 200 đè lên nhau. Với `n` mốc, tâm huy hiệu thứ `i` (từ 0) ở `(i + 0,5) / n` bề ngang.
+- Phần vàng nội suy trong từng đoạn: từ mốc trước (hoặc mép trái với 0 điểm) tới mốc sau, theo điểm giữa hai mốc. Đủ mốc cuối thì vàng hết thanh.
+- Huy hiệu ghi số điểm và chữ "điểm". Chưa tới: xám. Mốc kế tiếp: quầng lam. Chờ nhận: quầng vàng đập. Đã nhận: sáng, thêm dấu tích xanh nhỏ ở góc dưới phải.
+
+### Tab Ngày
+
+- **Khay quà** ngay dưới dải mốc, chỉ hiện quà của **mốc đang chọn**. Chạm huy hiệu để đổi mốc; mũi nhọn ở mép trên khay chỉ vào huy hiệu đó. Lúc mở bảng tự chọn mốc chờ nhận đầu tiên, không có thì mốc kế tiếp, hết thì mốc cuối. Nhận xong giữ nguyên mốc để thấy ấn son.
+- Khay gồm dải lụa màu cấp ghi "Mốc / 70", hàng ô quà căn giữa, nút bên phải. Màu cấp theo thứ tự năm mốc: `#53e08c`, `#4fb2ff`, `#bc72ff`, `#ff7a45`, `#ffc94d`.
+- **Việc hôm nay** có dòng phụ "Xong 6/15 việc". Mỗi việc là một thanh: tên, tiến độ `3/5`, ô điểm vàng `+15`, vạch tiến độ 3 px ở đáy (lam). Xong thì nền và viền xanh lục, dấu tích thay số, vạch đầy màu lục. Việc chưa làm được mờ 50% kèm lý do trong ngoặc: "(cần vào phái)", "(chưa mở Tiểu Thế Giới)". Giữ nguyên thứ tự việc, không đẩy việc xong xuống cuối.
+- Máy tính ba cột năm hàng, thấy đủ 15 việc không cuộn.
+
+### Tab Tuần
+
+Không có danh sách việc nên hiện đủ sáu thẻ, mỗi thẻ thẳng dưới huy hiệu của nó, mũi nhọn chỉ lên. Thẻ không có dải lụa vì số điểm đã ở huy hiệu. Ô quà xếp hai cột, **rương đứng đầu**, nút ở đáy. Màu cấp sáu mốc: `#b9b5cf` rồi năm màu của tab Ngày. Thẻ chờ nhận viền vàng.
+
+### Ô quà
+
+Thứ tự: rương, kinh nghiệm, LT khóa, linh thạch, nguyên khí, danh vọng, sư môn, điểm luyện. Loại nào bằng 0 thì bỏ ô. Chạm ô hiện tên đầy đủ và số chính xác; ô rương hiện thẻ món hàng.
+
+| Loại | Tranh | Viền ô | Chữ dưới ô |
+|---|---|---|---|
+| Hai rương | `ruong_the_gioi`, `ruong_ngu_cac` | vàng `#c9953a`, dày 2, quầng vàng mờ | tên rương, chữ vàng nhạt, tối đa hai dòng |
+| Kinh nghiệm, LT khóa, linh thạch | như mục 3 | như mục 3 | như mục 3 |
+| Nguyên khí | `nguyen_khi` (mới) | `#3d8f8a` | Nguyên khí |
+| Danh vọng | `danh_vong` (đã có) | `#8a7a3c` | Danh vọng |
+| Điểm sư môn | `su_mon` (đã có) | `#6f6a8f` | Sư môn |
+| Điểm luyện | `diem_luyen` (mới) | `#7a4fa8` | Điểm luyện |
+
+Chưa mở Tiểu Thế Giới thì ô nguyên khí xám, mờ, chữ "Chưa mở" thay số. Icon `nguyen_khi` vẽ lại cùng mẫu ba đồng xanh ngọc của `tien_nguyen_khi`, vì bản đó chỉ khoảng 200 px và nằm trong gói tranh đảo tải riêng.
+
+### Nút
+
+"Nhận thưởng" (vàng, đập), "Còn 15 điểm" (xám tối), "✓ Đã nhận" (ô tối, dấu tích vẽ bằng code). Đã nhận thì ô quà tối và nhạt đi, ấn son đè lên giữa.
+
+### Số đo
+
+| | Máy tính (px ở 1600 × 900) | Điện thoại ngang (đơn vị tờ) | Điện thoại dọc (đơn vị tờ) |
+|---|---|---|---|
+| Cửa sổ | 1180 × 654 | 800 × 430 | 470 × 812 |
+| Huy hiệu | 84 | 68 | 62 |
+| Ô quà | 60 | 46 | 46 |
+| Khay quà | cao 104 trở lên | cao 78 trở lên | nút xuống dòng, rộng hết khay |
+| Việc | 3 cột, hàng 36 | 2 cột, hàng 31, cuộn | 1 cột, hàng 32, cuộn |
+| Thẻ tuần | 6 cột, có chữ dưới ô | 6 cột, bỏ chữ dưới ô | 6 hàng ngang, bỏ chữ dưới ô |
+
+Ở màn dọc, tab Tuần bỏ dải mốc ngang: huy hiệu nằm đầu mỗi hàng, nối nhau bằng vạch dọc (vàng tới mốc đã đạt), ô quà bốn cột, nút bên phải. Khi danh sách việc phải cuộn thì chỉ danh sách cuộn; đầu khung, dải mốc, khay quà đứng yên.
+
+### Tranh
+
+Một ảnh lưới GPT Flare (`goc/luoi-3.png`), khoảng 9 credit, cắt ra 512 px và `_s` 128 px. Hai rương ở `Art/_Example/items/`, `diem_luyen` và `nguyen_khi` ở `Art/_Example/phuc-loi/tranh/`; cả bốn đã chép vào `Assets/Game/Art/Items/Pack/` (chưa có `.meta`, Unity tự sinh khi mở dự án).
+
 ## 7. Chưa chốt
 
 - Tên và lời dẫn cho icon kinh nghiệm, rương Phúc Lợi: đây là icon hệ thống, không phải món đồ, nên không đặt tên hài (giữ "Kinh nghiệm", "Phúc Lợi"). Nếu sau này thành vật phẩm thật thì bổ sung.
