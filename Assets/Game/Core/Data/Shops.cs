@@ -127,12 +127,15 @@ namespace LacKiem.Data
         public static string NguCacTab(string id) => System.Array.IndexOf(NGU_CAC_QUEST, id) >= 0 ? "Nhiệm vụ" : id.StartsWith("hat_") ? "Lạc Viên" : id == Economy.PILL || id == Economy.PILL_DAI ? "Bảo Đường"
             : id.Contains("luan_hoi") || IsMatTich(id) ? "Cửu Huyền" : id == "mo_rong_ruong" || id == BAG_EXT_ITEM || id == TangKiem.TICKET ? "Thông Thiên" : Mounts.Get(id) != null ? "Bách Thú" : "Lạc Viên";
 
+        /// <summary>Giá một món ở Ngự Các tính bằng linh thạch thường (giá xu JX2 × 2, không có thì theo bảng PRICE); 0 nếu không bán</summary>
+        public static double LsTOf(string id) => NGU_CAC_XU.TryGet(id, out var xu) ? xu * 2 : PRICE[id]?.LsT ?? 0;
+
         static ShopGood[] NguCac(bool lsK)
         {
             var r = new ShopGood[NGU_CAC_GOODS.Length + (lsK ? NGU_CAC_QUEST.Length : 0)];
             for (int i = 0; i < NGU_CAC_GOODS.Length; i++)
             {
-                string id = NGU_CAC_GOODS[i]; double lsT = NGU_CAC_XU.TryGet(id, out var xu) ? xu * 2 : PRICE[id]?.LsT ?? 0;
+                string id = NGU_CAC_GOODS[i]; double lsT = LsTOf(id);
                 // Giá khóa chủ dự án đặt riêng (đan ủy thác) vẫn giữ, món khác gấp LSK_RATE
                 r[i] = new ShopGood { Id = id, Price = lsK ? PRICE[id]?.LsK ?? lsT * LSK_RATE : lsT };
             }

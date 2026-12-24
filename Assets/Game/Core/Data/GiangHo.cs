@@ -168,12 +168,15 @@ namespace LacKiem.Data
         public const double OFF_STEP = 3, OFF_NPC_GAP = 2.5, OFF_ENTRY_GAP = 4, OFF_SEEK = 24, OFF_R = 15;
         /// <summary>
         /// Hàng sạp ủy thác mỗi ngày: OFF_ITEMS món đồ cấp người chơi + OFF_LVL_MIN..OFF_LVL_MAX, OFF_HIEM_P phần bậc Hiếm (còn lại Tốt);
-        /// mỗi thành mỗi ngày OFF_RARE_DAY món Cực phẩm; 1..OFF_GOODS món hàng mua bằng linh thạch ở Ngự Các (giá sạp như STALL_GOODS_LIST
-        /// nhân OFF_GOODS_K). Giá đồ như sạp bot thường nhân OFF_PRICE_K (ủy thác không mặc cả). Mỗi món có OFF_SELL_P phần bị người khác
-        /// mua mất trong ngày (Cực phẩm OFF_SELL_RARE), giờ bán cố định theo món
+        /// mỗi thành mỗi ngày OFF_RARE_DAY món Cực phẩm; OFF_GOODS_MIN..OFF_GOODS_MAX món Ngự Các khác nhau (mọi món Ngự Các bày, cả ngựa,
+        /// trừ vật phẩm nhiệm vụ của Ngự Các khóa). OFF_SHOP_P phần chủ sạp (cố định theo người) là tiệm Ngự Các: chỉ OFF_SHOP_ITEMS món đồ,
+        /// OFF_SHOP_GOODS_MIN..MAX món Ngự Các. Giá món Ngự Các = giá linh thạch ở Ngự Các × OFF_LT_BAC bạc, lệch theo sạp 0,9 tới 1,15;
+        /// món từ OFF_PRICY linh thạch trở lên bày 1 tới 2 cái, ngựa 1 con, món khác 2 tới 8 cái. Giá đồ như sạp bot thường nhân OFF_PRICE_K
+        /// (ủy thác không mặc cả). Mỗi món có OFF_SELL_P phần bị người khác mua mất trong ngày (Cực phẩm OFF_SELL_RARE), giờ bán cố định
         /// </summary>
-        public const int OFF_ITEMS = 5, OFF_GOODS = 3, OFF_RARE_DAY = 2;
-        public const double OFF_LVL_MIN = 2, OFF_LVL_MAX = 10, OFF_HIEM_P = 0.9, OFF_GOODS_K = 1.2, OFF_PRICE_K = 1.15, OFF_SELL_P = 0.3, OFF_SELL_RARE = 0.6;
+        public const int OFF_ITEMS = 5, OFF_RARE_DAY = 2, OFF_GOODS_MIN = 3, OFF_GOODS_MAX = 6, OFF_SHOP_ITEMS = 2, OFF_SHOP_GOODS_MIN = 6, OFF_SHOP_GOODS_MAX = 10;
+        public const double OFF_LVL_MIN = 2, OFF_LVL_MAX = 10, OFF_HIEM_P = 0.9, OFF_PRICE_K = 1.15, OFF_SELL_P = 0.3, OFF_SELL_RARE = 0.6;
+        public const double OFF_SHOP_P = 0.25, OFF_LT_BAC = 3, OFF_PRICY = 400;
         /// <summary>
         /// Quỹ giang hồ: tiền sạp ủy thác bán được (người chơi mua thì vào ngay; người khác mua thì cộng lúc sang ngày theo kỳ vọng của cả
         /// các thành) dùng nâng đồ cho FUND_TOP bot chăm cày, hiếu chiến nhất: mỗi lần mua lên cấp rẻ nhất trong số đó, cường hóa lên n + 1

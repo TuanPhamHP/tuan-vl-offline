@@ -47,19 +47,33 @@ namespace LacKiem.Tests
         public void HangHiemTroLenVaMonNguCac()
         {
             var g = NewGame(); g.Enter("jx100"); Run(g, 0.2);
-            int items = 0, hiem = 0, rare = 0, goods = 0;
+            int items = 0, hiem = 0, rare = 0, goods = 0, shops = 0; var kinds = new HashSet<string>();
             foreach (var a in g.Offs)
             {
                 var ws = g.StallWares(g.PcBotId(a)); Assert.IsNotNull(ws); Assert.AreEqual(0, g.StallBuys(g.PcBotId(a)).Count, "ủy thác không thu mua");
+                bool shop = Game.OffShop(g.PcBotId(a)); if (shop) shops++;
+                int ng = ws.FindAll(w => w.Goods != null).Count;
+                Assert.That(ng, shop ? Is.InRange(GiangHo.OFF_SHOP_GOODS_MIN, GiangHo.OFF_SHOP_GOODS_MAX) : Is.InRange(GiangHo.OFF_GOODS_MIN, GiangHo.OFF_GOODS_MAX), "số món Ngự Các");
+                Assert.AreEqual(shop ? GiangHo.OFF_SHOP_ITEMS : GiangHo.OFF_ITEMS, ws.Count - ng, "số món đồ");
                 foreach (var w in ws)
                 {
                     if (w.It != null) { items++; if (w.It.Q >= 2) hiem++; if (w.It.Q >= 3) rare++; Assert.GreaterOrEqual(w.It.Lvl, g.C.Lvl + GiangHo.OFF_LVL_MIN, "đồ cấp cao"); }
-                    else { goods++; Assert.IsTrue(Array.Exists(GiangHo.STALL_GOODS_LIST, x => x.id == w.Goods), w.Goods); }
+                    else
+                    {
+                        goods++; kinds.Add(w.Goods);
+                        Assert.Contains(w.Goods, Shops.NGU_CAC_GOODS, "chỉ bày món Ngự Các"); Assert.IsFalse(Array.IndexOf(Shops.NGU_CAC_QUEST, w.Goods) >= 0);
+                        Assert.AreEqual(1, ws.FindAll(x => x.Goods == w.Goods).Count, "món Ngự Các không lặp trong một sạp");
+                        if (Mounts.Get(w.Goods) != null) Assert.AreEqual(1, w.N, "ngựa bày một con");
+                        Assert.GreaterOrEqual(w.Price, Shops.LsTOf(w.Goods) * GiangHo.OFF_LT_BAC * Economy.DONG_PER_BAC * 0.9 - 1, "giá theo linh thạch Ngự Các");
+                    }
                     Assert.Greater(w.Price, 0);
                 }
             }
             Assert.Greater(hiem, items * 0.8, "hầu hết là đồ Hiếm trở lên"); Assert.AreEqual(GiangHo.OFF_RARE_DAY, rare, "mỗi thành mỗi ngày đúng số món Cực phẩm");
-            Assert.GreaterOrEqual(goods, g.Offs.Count, "sạp nào cũng có món mua bằng linh thạch");
+            Assert.GreaterOrEqual(goods, g.Offs.Count * GiangHo.OFF_GOODS_MIN, "sạp nào cũng có vài món mua bằng linh thạch");
+            Assert.Greater(shops, 0, "thành có tiệm Ngự Các"); Assert.Less(shops, g.Offs.Count / 2);
+            Assert.GreaterOrEqual(kinds.Count, Game.OffGoodsIds().Count - 2, "cả chợ bày gần đủ mọi món Ngự Các");
+            Assert.IsTrue(Game.OffGoodsIds().Exists(id => Mounts.Get(id) != null), "có cả ngựa");
         }
 
         [Test]
@@ -77,6 +91,34 @@ namespace LacKiem.Tests
             var c2 = SaveFile.Parse(SaveFile.Serialize(g.C), AT21); var g2 = new Game(c2, 3) { GhOn = true }; g2.Enter("jx100"); Run(g2, 0.2);
             var w2 = g2.StallWares(id); Assert.AreEqual(0, w2[i].Left, "nạp lại vẫn đã bán"); Assert.AreEqual(name, Items.ItemName(w2[i].It), "hàng cố định theo sạp và ngày");
             Assert.AreEqual(g.GhFund, g2.GhFund, 1e-6, "quỹ lưu trong save");
+        }
+
+        [Test]
+        public void MuaNguaVaMonNguCacOSapUyThac()
+        {
+            var g = NewGame(); g.Enter("jx100"); Run(g, 0.2); g.C.Money = Economy.Vang(5000);
+            bool horse = false, mat = false;
+            foreach (var a in g.Offs)
+            {
+                var id = g.PcBotId(a); var ws = g.StallWares(id); g.Player.X = a.X + 1; g.Player.Y = a.Y;
+                for (int i = 0; i < ws.Count; i++)
+                {
+                    var w = ws[i]; if (w.Goods == null || w.Left < 1) continue;
+                    var md = Mounts.Get(w.Goods);
+                    if (md != null && !horse && (md.Sect == null || md.Sect == g.C.Sect) && !g.HasMount(w.Goods))
+                    { Assert.IsTrue(g.StallBuy(id, i), g.StallBuyWhy(id, i) ?? ""); Assert.IsTrue(g.HasMount(w.Goods), "ngựa vào ô thú cưỡi"); horse = true; }
+                    else if (md == null && !mat)
+                    { var key = Shops.MatKey(w.Goods, false); double n0 = g.C.Mats[key]; Assert.IsTrue(g.StallBuy(id, i)); Assert.AreEqual(n0 + 1, g.C.Mats[key], "món Ngự Các vào túi, không khóa"); mat = true; }
+                }
+                if (horse && mat) break;
+            }
+            Assert.IsTrue(mat, "mua được món Ngự Các"); Assert.IsTrue(horse, "mua được ngựa");
+            // Ngựa đã có thì sạp khác bày cùng con cũng không bán nữa
+            foreach (var a in g.Offs)
+            {
+                var id = g.PcBotId(a); var ws = g.StallWares(id); g.Player.X = a.X + 1; g.Player.Y = a.Y;
+                for (int i = 0; i < ws.Count; i++) if (ws[i].Goods != null && ws[i].Left > 0 && g.HasMount(ws[i].Goods)) StringAssert.Contains("Đã có", g.StallBuyWhy(id, i));
+            }
         }
 
         [Test]

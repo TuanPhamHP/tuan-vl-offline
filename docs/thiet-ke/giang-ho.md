@@ -132,7 +132,9 @@ Chủ dự án đặt: bot bày bán offline ở giữa các thành, chỗ ngồ
 - **Hình:** chủ sạp ngồi thiền (động tác 打坐 của JX2) bằng đúng model người chơi, tên xám nhạt, bảng hiệu vàng như sạp thường. Chỉ dựng model cho người trong khung máy quay, gần người chơi trước: điện thoại tối đa 12 người, máy tính 36.
 - **Hàng mỗi ngày:** cố định theo sạp và ngày.
   - 5 món đồ cấp người chơi + 2 tới 10: 90% bậc Hiếm, còn lại Tốt, 40% có cường hóa +1 tới +8, một nửa hợp nhánh và giới tính người chơi. Mỗi thành mỗi ngày 2 món Cực phẩm.
-  - 1 tới 3 món hàng mua bằng linh thạch ở Ngự Các (danh sách và giá như sạp bot), giá nhân 1,2.
+  - 3 tới 6 món Ngự Các khác nhau (chủ dự án 24/12/2026: "bổ sung thêm nhiều vật phẩm ngự các"). Chọn trong mọi món Ngự Các đang bày, cả ngựa mục Bách Thú, trừ vật phẩm nhiệm vụ chỉ có ở Ngự Các khóa. Món từ 400 linh thạch trở lên bày 1 tới 2 cái, ngựa 1 con, món khác 2 tới 8 cái.
+  - Giá món Ngự Các = giá linh thạch ở Ngự Các × 3 bạc, lệch theo sạp 0,9 tới 1,15 (Bạch Câu Hoàn khoảng 30 bạc, ngựa khoảng 1 vàng, Nữ Oa Tinh Thạch, Lệnh bài mở rộng rương, Lõi Luân Hồi khoảng 6 vàng). Mua ở sạp thì món không bị khóa. Ngựa mỗi con một lần, con riêng phái chỉ phái đó mua được.
+  - Một phần tư số chủ sạp (cố định theo người) là tiệm Ngự Các: chỉ 2 món đồ và 6 tới 10 món Ngự Các, bảng hiệu riêng.
   - Giá đồ như sạp bot nhân 1,15. Không mặc cả, không thu mua.
 - **Người khác mua:** mỗi món có 30% bị người khác mua mất trong ngày (Cực phẩm 60%), vào giờ cố định theo món, nên tới muộn thì sạp vơi dần.
 - **Mua:** chạm chủ sạp, đứng trong 3 ô thì mở bảng Sạp hàng như sạp bot. Món đã mua ghi vào save (`GhWorld.Off`), nạp lại trong ngày vẫn đã bán. Nhắn Mật cho chủ sạp thì nhận câu tự trả lời "đang ủy thác".
@@ -150,7 +152,7 @@ Chủ dự án đặt: bot bày bán offline ở giữa các thành, chỗ ngồ
 - Có làm cửa sổ chọn biểu cảm như JX2 (11 × 2 ô) và cho biểu cảm động không.
 - Số món Cực phẩm bot bán mỗi ngày (đang 3) và giá đồ trên sạp (đang giá thương nhân thu mua × 150) chờ chủ dự án thử rồi chỉnh.
 - Vòng 8: trần 15 trái hôi mỗi ngày, tỉ lệ bot trồng cây (8%), ngưỡng nhận kết bạn (thân thiện 25) chờ chủ dự án thử. Hình riêng của kẻ hôi trái vô danh (khi không có bot online) vẫn chờ agent thiết kế.
-- Sạp ủy thác offline đã làm (mục 11b). Chờ chủ dự án thử: tên chủ sạp, bảng hiệu, câu tự trả lời (agent viết, chưa duyệt); số sạp, giá, phần bị người khác mua, giá nâng đồ của quỹ; có nên giảm sạp bot online (mục 6) khi đã có chợ ủy thác không.
+- Sạp ủy thác offline đã làm (mục 11b). Giá món hàng ở sạp bot online (`STALL_GOODS_LIST`) lệch với chợ ủy thác ở món đắt: Nữ Oa Tinh Thạch 50 bạc, Vô Ngấn Thủy 30 bạc, Nhân sâm 12 bạc trong khi theo giá linh thạch × 3 bạc thì là khoảng 6 vàng, 2,4 vàng, 120 bạc; chờ chủ dự án chọn có kéo sạp bot online về cùng công thức không. Chờ chủ dự án thử: tên chủ sạp, bảng hiệu, câu tự trả lời (agent viết, chưa duyệt); số sạp, giá, phần bị người khác mua, giá nâng đồ của quỹ; có nên giảm sạp bot online (mục 6) khi đã có chợ ủy thác không.
 
 ## 13. Chỗ trong code
 

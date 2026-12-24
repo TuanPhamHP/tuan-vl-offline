@@ -102,7 +102,8 @@ namespace LacKiem.Sim
                 var d = OffDef(here, i); var at = spots[i];
                 double lv = 50 + Math.Floor(((Mix(Hash(d.Id), 9) & 0xffff) / 65536.0) * 60);
                 var g = new GhLive { Def = d, S = OffBot(d.Id), On = true, Stall = true, Act = "uy_thac" }; g.S.Lvl = lv;
-                g.Sign = GiangHoTalk.OFF_SIGN[(int)(Mix(Hash(d.Id), 13) % (uint)GiangHoTalk.OFF_SIGN.Length)];
+                var signs = OffShop(d.Id) ? GiangHoTalk.OFF_SIGN_SHOP : GiangHoTalk.OFF_SIGN;
+                g.Sign = signs[(int)(Mix(Hash(d.Id), 13) % (uint)signs.Length)];
                 var a = new Actor
                 {
                     Id = nid++, Kind = "off", Name = d.Name, Lvl = lv, X = at.X, Y = at.Y, Px = at.X, Py = at.Y, Dir = 0.78, R = 0.3, Hp = 1,
@@ -142,6 +143,19 @@ namespace LacKiem.Sim
 
         /* ---------------- Hàng mỗi ngày ---------------- */
 
+        /// <summary>Chủ sạp này là tiệm Ngự Các (cố định theo người): ít đồ, nhiều món Ngự Các</summary>
+        public static bool OffShop(string id) => (Mix(Hash(id), 17) & 0xffff) / 65536.0 < OFF_SHOP_P;
+
+        static List<string> offGoods;
+        /// <summary>Món Ngự Các chợ ủy thác bày được: mọi món Ngự Các đang bán (cả ngựa), trừ vật phẩm nhiệm vụ chỉ có ở Ngự Các khóa</summary>
+        public static List<string> OffGoodsIds()
+        {
+            if (offGoods != null) return offGoods;
+            offGoods = new List<string>();
+            foreach (var id in Shops.NGU_CAC_GOODS) if (Shops.LsTOf(id) > 0 && ItemLooks.Goods(id) != null && Array.IndexOf(Shops.NGU_CAC_QUEST, id) < 0) offGoods.Add(id);
+            return offGoods;
+        }
+
         /// <summary>Hôm nay sạp ủy thác i của thành có được một món Cực phẩm không: OFF_RARE_DAY sạp theo số cố định của ngày</summary>
         static bool OffRare(string map, int i, double day)
         {
@@ -162,7 +176,9 @@ namespace LacKiem.Sim
             var mine = string.IsNullOrEmpty(C.Branch) ? null : Skills.Branch(C.Sect, C.Branch);
             int rareAt = OffRare(map, idx, day) ? (int)(rng.Next() * OFF_ITEMS) : -1;
             var sc = new StallCache { Day = day, Wares = new List<StallWare>(), Buys = new List<StallOrder>() };
-            for (int i = 0; i < OFF_ITEMS; i++)
+            bool shop = OffShop(d.Id); int nItems = shop ? OFF_SHOP_ITEMS : OFF_ITEMS;
+            if (rareAt >= nItems) rareAt = nItems - 1;
+            for (int i = 0; i < nItems; i++)
             {
                 double il = Math.Min(Bots.LVL_MAX, Math.Max(1, Math.Floor(C.Lvl) + OFF_LVL_MIN + Math.Floor(rng.Next() * (OFF_LVL_MAX - OFF_LVL_MIN + 1))));
                 double q = i == rareAt ? 3 : rng.Next() < OFF_HIEM_P ? 2 : 1;
@@ -174,12 +190,14 @@ namespace LacKiem.Sim
                 if (rng.Next() < 0.4) it.Plus = 1 + Math.Floor(rng.Next() * 8);
                 sc.Wares.Add(new StallWare { It = it, N = 1, Price = NicePrice(StallPrice(it, d) * OFF_PRICE_K) });
             }
-            int goods = 1 + (int)(rng.Next() * OFF_GOODS);
-            for (int i = 0; i < goods; i++)
+            // Món Ngự Các khác nhau: bốc không lặp trong danh sách, giá theo linh thạch Ngự Các
+            var pool = new List<string>(OffGoodsIds());
+            int goods = shop ? OFF_SHOP_GOODS_MIN + (int)(rng.Next() * (OFF_SHOP_GOODS_MAX - OFF_SHOP_GOODS_MIN + 1)) : OFF_GOODS_MIN + (int)(rng.Next() * (OFF_GOODS_MAX - OFF_GOODS_MIN + 1));
+            for (int i = 0; i < goods && pool.Count > 0; i++)
             {
-                var (id, bac) = STALL_GOODS_LIST[(int)(rng.Next() * STALL_GOODS_LIST.Length)];
-                if (sc.Wares.Exists(w => w.Goods == id)) continue;
-                sc.Wares.Add(new StallWare { Goods = id, N = 1 + Math.Floor(rng.Next() * 5), Price = NicePrice(bac * Economy.DONG_PER_BAC * OFF_GOODS_K) });
+                int k = (int)(rng.Next() * pool.Count); var id = pool[k]; pool.RemoveAt(k);
+                double lsT = Shops.LsTOf(id), n = Mounts.Get(id) != null ? 1 : lsT >= OFF_PRICY ? 1 + Math.Floor(rng.Next() * 2) : 2 + Math.Floor(rng.Next() * 7);
+                sc.Wares.Add(new StallWare { Goods = id, N = n, Price = NicePrice(lsT * OFF_LT_BAC * Economy.DONG_PER_BAC * (0.9 + rng.Next() * 0.25)) });
             }
             return sc;
         }

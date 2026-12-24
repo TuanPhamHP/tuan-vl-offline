@@ -157,6 +157,10 @@ namespace LacKiem.Sim
             var w = ws[i]; if (w.Left <= 0) return "Món này đã bán.";
             if (C.Money < StallPriceNow(botId, w)) return "Không đủ tiền.";
             if (w.It != null && Chars.BagFull(C)) return "Túi đồ đã đầy.";
+            // Ngựa (chợ ủy thác bày hàng Ngự Các, cả mục Bách Thú): mỗi con một lần, có con chỉ một phái cưỡi được
+            var md = w.Goods != null ? Mounts.Get(w.Goods) : null;
+            if (md != null && HasMount(w.Goods)) return "Đã có " + md.Name + ".";
+            if (md != null && md.Sect != null && md.Sect != C.Sect) return md.Name + " chỉ " + (Skills.SECTS[md.Sect]?.Name ?? md.Sect) + " cưỡi được.";
             return null;
         }
 
@@ -169,6 +173,7 @@ namespace LacKiem.Sim
             C.Money -= price; g.S.Sold.Add(i); if (off) OffBought(g, i, price); else g.S.Money += price;
             string name;
             if (w.It != null) { var it = w.It; it.Id = C.NextId++; C.Bag.Add(it); name = Items.ItemName(it) + (it.Plus > 0 ? " +" + Js.Num(it.Plus) : ""); w.It = null; stalls.Remove(botId); }
+            else if (Mounts.Get(w.Goods) != null) { GainMount(w.Goods, false); name = "ngựa " + (ItemLooks.Goods(w.Goods)?.Name ?? w.Goods); }
             else { var key = Shops.MatKey(w.Goods, false); C.Mats[key] = C.Mats[key] + 1; name = ItemLooks.Goods(w.Goods)?.Name ?? w.Goods; }
             Log($"Đã mua {name} ở sạp {g.Def.Name}.", "good"); Rev++;
             if (off) return true;

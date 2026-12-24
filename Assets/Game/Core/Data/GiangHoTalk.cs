@@ -243,6 +243,12 @@ namespace LacKiem.Data
             "Đồ cấp cao, ai cần thì lấy", "Treo sạp qua đêm", "Bán xong đi ngủ", "Xả đồ Hiếm", "Tiệm đồ cũ chính chủ", "Đồ tốt không lo ế",
             "Hàng hiếm về mỗi sáng",
         };
+        /// <summary>Bảng hiệu của tiệm Ngự Các ủy thác (chủ sạp chuyên bán hàng Ngự Các)</summary>
+        public static readonly string[] OFF_SIGN_SHOP =
+        {
+            "Tiệm Ngự Các ủy thác", "Hàng Ngự Các đủ món", "Ngựa, sâm, đá quý đây", "Bạch Câu Hoàn giá sỉ", "Đồ Ngự Các không cần linh thạch",
+            "Kỳ trân dị bảo", "Sâm, nước, đá: có hết",
+        };
         public static readonly string[] OFF_REPLY = { "[Tự trả lời] Đang ủy thác bày bán, đại hiệp cứ chọn món trên sạp nhé." };
 
         /// <summary>Thông báo hệ thống do bot gây ra: {name}, {lvl}, {item}, {n}</summary>
