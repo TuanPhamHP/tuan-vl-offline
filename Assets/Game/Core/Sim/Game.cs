@@ -423,7 +423,7 @@ namespace LacKiem.Sim
         }
         /// <summary>Trận kỳ đang đeo (id chiêu cờ) cho giao diện; null khi chưa đeo</summary>
         public string FlagWorn => flagOn && flagDef != null && flagSkill != null ? flagDef.Flags[flagSkill] : null;
-        enum ModK { AtkP, DefP, Haste, Crit, Dodge, Speed, Dr, HpRegenP, MpRegenP, Acc, MdefP, AccP, Thorns, Pen, HalfDmg, ManaCost, Pdef, Mdef, Dmg, CcStun, CcRoot, CcKnock, CcSlow }
+        enum ModK { AtkP, DefP, Haste, Crit, Dodge, Speed, Dr, HpRegenP, MpRegenP, Acc, MdefP, AccP, Thorns, Pen, HalfDmg, ManaCost, Pdef, Mdef, Dmg, CcStun, CcRoot, CcKnock, CcSlow, PdefR, MdefR, ArmorDec }
         double Mod(Actor a, ModK k)
         {
             double s = 0; var bs = a.Buffs;
@@ -455,6 +455,9 @@ namespace LacKiem.Sim
                     case ModK.CcRoot: v = b.CcRoot; break;
                     case ModK.CcKnock: v = b.CcKnock; break;
                     case ModK.CcSlow: v = b.CcSlow; break;
+                    case ModK.PdefR: v = b.PdefR; break;
+                    case ModK.MdefR: v = b.MdefR; break;
+                    case ModK.ArmorDec: v = b.ArmorDec; break;
                     default: v = b.MpRegenP; break;
                 }
                 s += v ?? 0;

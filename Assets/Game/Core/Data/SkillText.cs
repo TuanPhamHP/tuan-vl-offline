@@ -59,6 +59,9 @@ namespace LacKiem.Data
             if (T(b.Pdef)) r.Add($"ngoại phòng {Sign(b.Pdef.Value)}{Num(Math.Abs(b.Pdef.Value))} điểm");
             if (T(b.Mdef)) r.Add($"nội phòng {Sign(b.Mdef.Value)}{Num(Math.Abs(b.Mdef.Value))} điểm");
             if (T(b.MdefP)) r.Add($"phòng thủ nội công {Sign(b.MdefP.Value)}{Pct(b.MdefP.Value)}");
+            if (T(b.PdefR)) r.Add($"tỉ lệ phòng ngoại công +{Pct(b.PdefR.Value)}");
+            if (T(b.MdefR)) r.Add($"tỉ lệ phòng nội công +{Pct(b.MdefR.Value)}");
+            if (T(b.ChargeP)) r.Add($"đòn xung kích kế tiếp mạnh thêm {Pct(b.ChargeP.Value)}");
             if (T(b.Dr)) r.Add(b.Dr.Value > 0 ? $"giảm {Pct(b.Dr.Value)} sát thương nhận vào" : $"nhận thêm {Pct(b.Dr.Value)} sát thương");
             if (T(b.Haste)) r.Add($"tốc đánh {Sign(b.Haste.Value)}{Pct(b.Haste.Value)}");
             if (T(b.Crit)) r.Add($"chí mạng {Sign(b.Crit.Value)}{Pct(b.Crit.Value)}");
@@ -176,6 +179,9 @@ namespace LacKiem.Data
             if (T(b.Curse)) r.Add($"mỗi giây {Pct(b.Curse.Value)} rơi vào trạng thái ngẫu nhiên (choáng, ngủ, định thân, chảy máu) {Num(b.CurseDur ?? 2)} giây");
             if (T(b.CastHurt)) r.Add($"mỗi lần tự ra đòn mất {Pct(b.CastHurt.Value)} sinh lực tối đa" + (T(b.CastHurtAtk) ? $" cộng {Pct(b.CastHurtAtk.Value)} lực đánh người tung" : "") + (T(b.CastHurtFlat) ? $" cộng {Num(b.CastHurtFlat.Value)} điểm" : "") + " (không kết liễu, thủ lĩnh không bị)");
             if (T(b.DefP)) r.Add($"phòng thủ đối phương {Sign(b.DefP.Value)}{Pct(b.DefP.Value)}");
+            if (T(b.PdefR)) r.Add($"tỉ lệ phòng ngoại công đối phương {Sign(b.PdefR.Value)}{Pct(b.PdefR.Value)}");
+            if (T(b.MdefR)) r.Add($"tỉ lệ phòng nội công đối phương {Sign(b.MdefR.Value)}{Pct(b.MdefR.Value)}");
+            if (T(b.ArmorDec)) r.Add($"xuyên hộ giáp {Num(b.ArmorDec.Value)} điểm (đòn giữa người với người)");
             if (T(b.AtkP)) r.Add($"lực đánh đối phương {Sign(b.AtkP.Value)}{Pct(b.AtkP.Value)}");
             if (T(b.Dr)) r.Add(b.Dr.Value < 0 ? $"đối phương nhận thêm {Pct(b.Dr.Value)} sát thương" : $"đối phương giảm {Pct(b.Dr.Value)} sát thương nhận vào");
             string dotWhen = (b.MoveOnly == true ? " khi di chuyển" : "") + (b.NeedBleed == true ? " khi đang chảy máu" : "");
@@ -218,6 +224,7 @@ namespace LacKiem.Data
             if (u.AttrK != null) foreach (var kv in u.AttrK) if (kv.Value > 0 && Attrs.ATTRS.Has(kv.Key)) r.Add($"cộng thêm {Num(kv.Value)} mỗi điểm {Attrs.ATTRS[kv.Key].Name}");
             if (u.DefAdd > 0) r.Add($"phá phòng thêm {Num(u.DefAdd * 100)}");
             if (u.Flat > 0) r.Add($"cộng {Num(u.Flat)} điểm sát thương");
+            if (u.WpnMul > 0 && Math.Abs(u.WpnMul - 1) > 1e-6) r.Add($"phần công vũ khí gấp {Num(u.WpnMul)}");
             if (u.SplashK > 0) r.Add($"đánh lan {Pct(u.SplashK)} lực đánh quanh mục tiêu" + (u.Push > 0 ? $", đẩy lùi {Num(u.Push)} ô" : ""));
             if (u.Buff != null) { r.AddRange(BuffLines(u.Buff)); if (u.Buff.Dur > 0) r.Add($"duy trì {Num(u.Buff.Dur)} giây"); }
             if (u.Extra != null) r.AddRange(DebuffLines(u.Extra));

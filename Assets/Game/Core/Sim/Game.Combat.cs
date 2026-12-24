@@ -358,7 +358,9 @@ namespace LacKiem.Sim
             if (sd == null || src.Kind == "mob") return 0;
             double f = sd.Flat ?? 0;
             if (dst.Kind == "mob" && (Duel == null || dst.Id != Duel.MobId)) f += sd.FlatNpc ?? 0;
-            return AttrBonus(src, sd.AttrK) * hitKA + f * hitKF;
+            // phần theo công vũ khí (SkillDef.WpnK, JX2 F): trung bình ngoại công vũ khí, chiêu lấy lực đánh tối đa thì lấy mức tối đa
+            double w = Tr(sd.WpnK) ? sd.WpnK.Value * (sd.MaxAtk ? src.St.WpnPMax : (src.St.WpnPMin + src.St.WpnPMax) / 2) : 0;
+            return (AttrBonus(src, sd.AttrK) + w) * hitKA + f * hitKF;
         }
         /** Loại đòn và hệ của một đòn đánh, theo chiêu, theo quái, hoặc theo cổ trùng */
         void SrcInfo(Actor src, SkillDef sd, out string t, out string e)
@@ -393,6 +395,7 @@ namespace LacKiem.Sim
             r.Dodge = up.Dodge ?? r.Dodge; r.Speed = up.Speed ?? r.Speed; r.Pdef = up.Pdef ?? r.Pdef; r.Mdef = up.Mdef ?? r.Mdef; r.Dmg = up.Dmg ?? r.Dmg;
             r.PShield = up.PShield ?? r.PShield; r.PShieldK = up.PShieldK ?? r.PShieldK; r.MdefP = up.MdefP ?? r.MdefP; r.Acc = up.Acc ?? r.Acc;
             r.AccP = up.AccP ?? r.AccP; r.Pen = up.Pen ?? r.Pen; r.Thorns = up.Thorns ?? r.Thorns; r.Immune = up.Immune ?? r.Immune;
+            r.ChargeP = up.ChargeP ?? r.ChargeP; r.PdefR = up.PdefR ?? r.PdefR; r.MdefR = up.MdefR ?? r.MdefR;
             // Kích hoạt của tầng cộng thêm vào kích hoạt của tăng sức (Huyễn Thần quyết tầng 2 đánh lui 5%, tầng 3 định thân 5%)
             if (up.Procs != null) { var ps = new List<ProcLine>(r.Procs ?? new ProcLine[0]); ps.AddRange(up.Procs); r.Procs = ps.ToArray(); }
             return r;
@@ -408,6 +411,7 @@ namespace LacKiem.Sim
             if (up.DefP.HasValue) r.DefP = up.DefP; if (up.AtkP.HasValue) r.AtkP = up.AtkP; if (up.Dr.HasValue) r.Dr = up.Dr;
             if (up.Dps.HasValue) r.Dps = up.Dps; if (up.Acc.HasValue) r.Acc = up.Acc; if (up.AccP.HasValue) r.AccP = up.AccP;
             if (up.MdefP.HasValue) r.MdefP = up.MdefP; if (up.NoElem.HasValue) r.NoElem = up.NoElem;
+            if (up.ArmorDec.HasValue) r.ArmorDec = up.ArmorDec; if (up.PdefR.HasValue) r.PdefR = up.PdefR; if (up.MdefR.HasValue) r.MdefR = up.MdefR;
             if (up.Chance.HasValue) r.Chance = up.Chance;
             return r;
         }
@@ -459,6 +463,7 @@ namespace LacKiem.Sim
                 if (q.Up.AttrK != null) { var ak = new JsMap<double>(); if (sd.AttrK != null) foreach (var e in sd.AttrK) ak[e.Key] = e.Value; foreach (var e in q.Up.AttrK) ak[e.Key] = (ak.TryGet(e.Key, out var o0) ? o0 : 0) + e.Value; sd.AttrK = ak; }
                 if (q.Up.MaxAtk) sd.MaxAtk = true;
                 if (q.Up.DefAdd > 0) sd.DefAdd = (sd.DefAdd ?? 0) + q.Up.DefAdd;
+                if (q.Up.WpnMul > 0 && Tr(sd.WpnK)) sd.WpnK = sd.WpnK.Value * q.Up.WpnMul;
                 if (q.Up.Buff != null && sd.Buff != null) sd.Buff = UpBuff(sd.Buff, q.Up.Buff);
                 if (q.Up.Extra != null) sd.Debuff2 = q.Up.Extra;
             }
@@ -777,6 +782,8 @@ namespace LacKiem.Sim
             if (Tr(sd?.CoefNpc) && sd.Coef > 0 && dst.Kind == "mob" && (Duel == null || dst.Id != Duel.MobId)) coef += coef * sd.CoefNpc.Value / sd.Coef;
             double d = (sd?.MaxAtk == true ? AtkTop(src, t) : AtkRoll(src, t)) * coef + HitFlat(src, dst, sd);
             if (crit) d = Math.Floor(d * src.St.CritD);
+            // Đòn xung kích kế tiếp (Buff.ChargeP): đòn đầu tiên của chiêu xung kích mạnh thêm, rồi phần này mất
+            if (sd?.Charge == true && src.Buffs.Count > 0) foreach (var b in src.Buffs) if (b.ChargeP > 0) { d *= 1 + b.ChargeP.Value; b.ChargeP = null; Rev++; break; }
             // Ngũ hành tương khắc (bảng JX2), rồi trừ kháng hệ của người bị đánh. Phá ngũ hành phòng ngự (Phá Ma Chú, Buff.NoElem): người bị
             // đánh coi như không thuộc tính, không tương khắc, không kháng
             if (!(dst.Buffs.Count > 0 && dst.Buffs.Exists(b => b.NoElem == true)))
@@ -798,7 +805,9 @@ namespace LacKiem.Sim
             if (dst.Buffs.Count > 0) def *= 1 + LowHpDef(dst, t);
             // Bỏ qua phòng ngự đối phương (dòng đồ JX2, Buff Pen của chiêu), tối đa 80%
             double pen = src.St.Pen + Mod(src, ModK.Pen) + (sd?.Pen ?? 0); if (pen > 0) def *= 1 - Math.Min(0.8, pen);
-            double dp = Math.Min(0.95, t == "noi" ? dst.St.MdefP : trans > 0 ? dst.St.PdefP * (1 - trans) + dst.St.MdefP * trans : dst.St.PdefP);
+            // tỉ lệ phòng của tăng sức (Buff.PdefR, MdefR: Xảo Chiến Quyết tầng 2 +100%) cộng vào tỉ lệ phòng của nhân vật, chung trần 95%
+            double pR = dst.St.PdefP + Mod(dst, ModK.PdefR), mR = dst.St.MdefP + Mod(dst, ModK.MdefR);
+            double dp = Math.Min(0.95, t == "noi" ? mR : trans > 0 ? pR * (1 - trans) + mR * trans : pR);
             // Phá phòng (SkillDef.DefAdd): sát thương nhân thêm theo số phần trăm tỷ lệ phòng của mục tiêu
             if (Tr(sd?.DefAdd)) d *= 1 + sd.DefAdd.Value * dp * 100;
             // Đòn bỏ qua toàn bộ phòng thủ (SkillDef.Pen từ 1): không trừ điểm phòng, không giảm theo tỷ lệ phòng
@@ -817,6 +826,8 @@ namespace LacKiem.Sim
             else if (Bf != null && BfPerson(src) && BfPerson(dst)) { pvp = true; d *= pvk = ChienTruong.PVP_DMG; }
             // Tăng sát thương lên quái (Thích Cốt Ấn của Minh Giáo, Stats.NpcP), không áp lên đấu thủ lôi đài
             else if (src == Player && dst.Kind == "mob") d *= 1 + src.St.NpcP;
+            // Hộ giáp (Stats.PArmor, MArmor) trừ thẳng điểm ở đòn giữa người với người, sau phần xuyên giáp trên người bị đánh (Buff.ArmorDec)
+            if (pvp) { double ar = (t == "noi" ? dst.St.MArmor : dst.St.PArmor) - Mod(dst, ModK.ArmorDec); if (ar > 0) d = Math.Max(1, d - ar); }
             // Xác suất giảm nửa sát thương nhận (dòng đồ JX2, Buff HalfDmg); chỉ gieo attrRng khi có xác suất
             double half = dst.St.HalfDmg + Mod(dst, ModK.HalfDmg);
             if (half > 0 && attrRng.Chance(Math.Min(0.75, half))) d *= 0.5;

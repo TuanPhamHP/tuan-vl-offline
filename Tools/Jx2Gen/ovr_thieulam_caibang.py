@@ -18,7 +18,7 @@ _DCK_DR = [round(a * d / 100, 4) for a, d in zip([0] * 17 + [1, 2, 3], _DAO)]
 
 OVR = {
     # ---------------- Route 2: Thiếu Lâm Tục Gia (đao, côn) ----------------
-    21: {'passive': ({'hpRegenP': 0.001, 'dodgeP': 0.08, 'defP': 0.016}, {'hpRegenP': 0.006, 'dodgeP': 0.08, 'defP': 0.016}),
+    21: {'passive': ({'hpRegenP': 0.001, 'dodgeP': 0.08, 'parmor': 80}, {'hpRegenP': 0.006, 'dodgeP': 0.08, 'parmor': 80}),
          'why': 'tâm pháp nhập môn chỉ hồi sinh lực khi ngồi thiền, hộ giáp và "tốc độ hồi phục ngoại thương" (physicalwound), không tăng lực đánh: bỏ atkP'},
     23: {'passive': ({'atkP': 0.07}, {'atkP': 0.2}), 'cs': {'Weapon': 'staff'},
          'why': 'côn pháp "nâng lực côn 7% → 20%" (weapondam_percent_add2) như đao pháp, bộ sinh không đọc biến thể _add2 nên để trống'},
@@ -43,8 +43,8 @@ OVR = {
                 'thế đứng 30 giây mang tổng mọi đạo, số đạo, NPC +3100 → 5000 đúng từng cấp (LvTab); giữ tay suốt lúc vận (Hold). Miễn dịch 5% mỗi đạo, làm chậm kẻ đánh chưa làm'},
 
     # ---------------- Route 3: Thiếu Lâm Thiền Tăng (trượng) ----------------
-    45: {'passive': ({'mpRegen': 0.3, 'dodgeP': 0.08, 'defP': 0.016, 'mdef': 5},
-                     {'mpRegen': 1.5, 'dodgeP': 0.08, 'defP': 0.016, 'mdef': 30}),
+    45: {'passive': ({'mpRegen': 0.3, 'dodgeP': 0.08, 'marmor': 80, 'mdef': 5},
+                     {'mpRegen': 1.5, 'dodgeP': 0.08, 'marmor': 80, 'mdef': 30}),
          'why': '"tốc độ thi triển tăng 0,05% × Thân pháp (tối đa 10%)" là burst_enhance_rate, tức tốc ra chiêu chứ không phải chí mạng: PassiveK chưa có khóa tốc ra chiêu '
                 'kèm trần nên giữ 5% cố định (bằng 100 Thân pháp); điểm phòng ngự nội công +5, 7, 10 … 25, 30 theo cấp (LvTab, trước thiếu); "hồi phục nội thương" '
                 'không tăng lực đánh: bỏ atkP'},
@@ -68,7 +68,7 @@ OVR = {
                 'đúng từng cấp. Tầng 2 Kim Chử Trấn Ma định thân 10 giây (chiêu con 199) gắn riêng bên cạnh hiệu ứng gốc 60 giây (SkillUp.Extra). '
                 'JX2 ghi yêu ma thuộc tính âm, game áp mọi mục tiêu (chờ chủ dự án chốt)'},
     # vòng 4 lô 12 theo đề xuất (chủ dự án chọn làm 24/12/2026): đúng state_energy_i_defend_per_add thay cho nội phòng 20% → 60% ước lượng
-    50: {'kind': 'buff', 'buff_dur': 180, 'buff_k': {'mdefof.noinang': 2.5}, 'lo': {'buff_k': {'mdefof.noinang': 0.7}}, 'ups': [{'buff': {'MdefP': 0.05}}],
+    50: {'kind': 'buff', 'buff_dur': 180, 'buff_k': {'mdefof.noinang': 2.5}, 'lo': {'buff_k': {'mdefof.noinang': 0.7}}, 'ups': [{'buff': {'MdefR': 0.05}}],
          'why': '"tăng nhiều phòng thủ nội công": nội phòng cộng thêm 70% → 250% phần nội phòng do Nội công tạo ra (state_energy_i_defend_per_add, '
                 'lõi nhân Jx2Combat.DefOf lúc tung chiêu); tầng 2 Khu Ma Tráo (chiêu con 200, từ cấp 5) thêm 5% tỉ lệ nội phòng '
                 '(state_magic_parmor_poi_add). Giảm bị đánh gãy chiêu 5% → 15% chưa có vì game chưa có cơ chế gãy chiêu'},
@@ -132,9 +132,9 @@ OVR = {
                  'trước 18 khung như đòn thường'},
 
     # ---------------- Route 11: Cái Bang Tĩnh Y (quyền) ----------------
-    103: {'passive': ({'hpRegenP': 0.001, 'dodgeP': 0.08, 'pdef': 3, 'defP': 0.01}, {'hpRegenP': 0.006, 'dodgeP': 0.08, 'pdef': 25, 'defP': 0.01}),
-          'why': 'điểm phòng ngự ngoại công +3, 5, 7, 10 … 25 theo cấp (khóa pdef, LvTab; trước quy ra defP 0,1% → 0,5%); hộ giáp ngoại phòng +50 quy về defP 1% '
-                 'như Hỗn Nguyên Nhất Khí Công (+80 thành 1,6%); "tốc độ hồi phục ngoại thương" (physicalwound_per_add) không phải lực đánh: bỏ atkP'},
+    103: {'passive': ({'hpRegenP': 0.001, 'dodgeP': 0.08, 'pdef': 3, 'parmor': 50}, {'hpRegenP': 0.006, 'dodgeP': 0.08, 'pdef': 25, 'parmor': 50}),
+          'why': 'điểm phòng ngự ngoại công +3, 5, 7, 10 … 25 theo cấp (khóa pdef, LvTab; trước quy ra defP 0,1% → 0,5%); hộ giáp ngoại phòng +50 điểm (khóa parmor, '
+                 'vòng 4 lô 14; trước quy về defP 1%); "tốc độ hồi phục ngoại thương" (physicalwound_per_add) không phải lực đánh: bỏ atkP'},
     108: {'debuff': {'Root': True, 'Chance': 0.5},
           'why': 'túm tối đa 4 kẻ địch, định thân 3 → 4 giây; giảm phòng thủ trong dữ liệu bằng 0 (mô tả không có) nên bỏ DefP −15% gán mặc định'},
     # 109 Tiêu Dao Du: bỏ chỉnh tay (24/12/2026), bộ sinh đọc chính xác +150 → +250 điểm (accR; trước accP 18% → 30%), tốc đánh 35% → 75% kẹp
@@ -149,7 +149,7 @@ OVR = {
     114: {'passive': ({'haste': 0.1, 'dodgeP': 0.2}, {'haste': 0.3, 'dodgeP': 0.2}),
           'why': '"hồi phục ngoại thương" và "thân pháp, linh hoạt tăng ngoại công" (quy đổi chỉ số) không phải +25% lực đánh: bỏ atkP'},
     116: {'kind': 'strike', 'single': True, 'radius': 0.5,
-          'ups': [{'name': 'Bát Thảo Tầm Xà', 'k': 1.25}],
+          'ups': [{'name': 'Bát Thảo Tầm Xà', 'k': 1.25, 'wpn_mul': 1.25}],
           'lvtab': {'Coef': [0.464, 0.5217, 0.5797, 0.6377, 0.8687, 0.9855, 1.1], 'Cast': [0.834, 0.834, 0.834, 0.834, 1.459, 1.459, 1.459], 'Mp': [3, 3, 3, 3, 4, 4, 4]},
           'why': '"đánh côn liên tiếp vào kẻ địch đơn độc": một mục tiêu trong tầm 5 ô, không nổ vùng. Số server: thức 1 80% → 110% (cấp 5 thành 2 đòn 90%), thức 2 '
                  '80% → 160%, thi triển 12 khung (cấp 1 → 4) rồi 21 khung (cấp 5 → 7), nhân 1,25 của Ô Y (LvTab; trước cấp 1 theo bản client cập nhật). Tầng 2 '
@@ -158,13 +158,20 @@ OVR = {
           'why': '"giảm ảnh hưởng giảm tốc, làm chậm" không phải tăng tốc chạy: bỏ Speed 10%, giữ chính xác 25 → 130 điểm'},
     119: {'radius': 0.6, 'lo': {'debuff': {'AtkP': -0.1, 'Slow': 0.1, 'Dodge': 0}},
           'why': 'lên một mục tiêu; cấp 1 chậm 10%, lực đánh −10%, né chưa giảm (trước cấp 1 bằng cấp 7)'},
-    121: {'radius': 0.6, 'debuff': {'DefP': -0.26}, 'lo': {'debuff': {'DefP': -0.06}},
+    # vòng 4 lô 14 (chủ dự án chốt 24/12/2026: hộ giáp trừ thẳng điểm, giả định): xuyên hộ giáp state_armor_dec 5 → 85, tầng 2 8 → 136,
+    # tầng 3 10 → 170 và −5% tỉ lệ phòng (state_*_parmor_poi_dec của chiêu con 246)
+    121: {'radius': 0.6, 'debuff': {'DefP': -0.26, 'ArmorDec': 85}, 'lo': {'debuff': {'DefP': -0.06, 'ArmorDec': 5}},
+          'ups': [{'name': 'Thể Vô Hoàn Phu', 'k': 1, 'debuff': {'DefP': -0.36, 'ArmorDec': 136}, 'dur': 45},
+                  {'name': 'Ngọc Toái Ngõa Tiêu', 'k': 1, 'debuff': {'DefP': -0.41, 'ArmorDec': 170, 'PdefR': -0.05, 'MdefR': -0.05}, 'dur': 45}],
           'lvtab': {'Debuff.DefP': [-0.06, -0.09, -0.12, -0.16, -0.19, -0.22, -0.26],
+                    'Debuff.ArmorDec': [5, 18, 31, 45, 58, 71, 85],
                     'Ups.0.Debuff.DefP': [-0.16, -0.19, -0.22, -0.26, -0.29, -0.32, -0.36],
-                    'Ups.1.Debuff.DefP': [-0.21, -0.24, -0.27, -0.31, -0.34, -0.37, -0.41]},
+                    'Ups.0.Debuff.ArmorDec': [8, 29, 50, 72, 93, 114, 136],
+                    'Ups.1.Debuff.DefP': [-0.21, -0.24, -0.27, -0.31, -0.34, -0.37, -0.41],
+                    'Ups.1.Debuff.ArmorDec': [10, 36, 63, 90, 116, 143, 170]},
           'why': 'giảm 6% → 26% hiệu quả phòng ngự một kẻ địch đúng từng cấp; giảm lực đánh trong dữ liệu bằng 0 nên bỏ AtkP −15% gán mặc định. Phần theo Linh hoạt '
                  '(0,02% → 0,03% mỗi điểm, trần 50%) bộ sinh đọc thành DebuffK; tầng 2 −16% → −36% theo cấp, tầng 3 thêm 5 điểm tỷ lệ phòng (chiêu 245, 246); '
-                 'xuyên hộ giáp chưa làm (lõi chưa có hộ giáp riêng)'},
+                 'xuyên hộ giáp 5 → 85 điểm (tầng 2 8 → 136, tầng 3 10 → 170), lõi trừ hộ giáp ở đòn giữa người với người'},
     # vòng 4 lô 13 (chủ dự án chốt 24/12/2026: cả nhóm chia nhau): liên kết sinh lực chiêu con 530, z mã hóa bán kính × 65536 + phần trăm
     # (19660820 = 300 điểm, 20%), 5 ô, 20% ở cấp 6 tới 70% ở cấp 20, 10 giây
     124: {'stance': {'Dr': 0.5, 'CcStun': _IMM[-1], 'CcRoot': _IMM[-1], 'CcKnock': _IMM[-1], 'CcSlow': _IMM[-1]}, 'stance_dur': 10,

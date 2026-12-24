@@ -449,7 +449,7 @@ namespace LacKiem.Tests
             Assert.AreEqual("ok", g.Cast("jx50")); Run(g, 2.5); var b = p.Buffs.Find(x => x.Id == "jx50"); Assert.IsNotNull(b);
             double ene = p.St.Pts[Array.IndexOf(Attrs.ATTR_IDS, "noinang")]; Assert.Greater(Jx2Combat.DefOf(ene), 0);
             Assert.AreEqual(Math.Floor(2.5 * Jx2Combat.DefOf(ene)), b.Mdef.Value, 1e-9); Assert.AreEqual(180, b.Dur, 1e-9); Assert.IsNull(b.DefP);
-            Assert.AreEqual(0.05, Skills.SKILL["jx50"].Ups[0].Buff.MdefP.Value, 1e-9);
+            Assert.AreEqual(0.05, Skills.SKILL["jx50"].Ups[0].Buff.MdefR.Value, 1e-9);
             Assert.AreEqual(0.7, Skills.At(Skills.SKILL["jx50"], 1).BuffK["mdefof.noinang"], 1e-9);
 
             // Thiên La Địa Võng: lưới bán kính 5 ô (cấp 1–5) rồi 3,33 ô, độ bền 12500 + 45 × Sức mạnh người đặt ở cấp 1
@@ -512,6 +512,66 @@ namespace LacKiem.Tests
             Call(g2, "RemoveAlly", near); Call(g2, "RemoveAlly", far); m.Hp = m.St.HpMax; double mh = m.Hp; Run(g2, 2.5);
             var weak = m.Buffs.Find(x => x.Id.StartsWith("jx1861")); Assert.IsNotNull(weak, "kẻ địch trong vùng giảm lực đánh");
             Assert.AreEqual(-Math.Min(0.3, 0.001 * vit), weak.AtkP.Value, 1e-9); Assert.AreEqual(mh, m.Hp, 1e-9, "vùng bảo hộ không gây sát thương");
+        }
+
+        [Test]
+        public void Vong4Lo14XungKich()
+        {
+            // Xảo Chiến Quyết: đòn xung kích kế tiếp +10% → 50% (chỉ một đòn), lực đánh +10% → 50%, không có né; tầng 2 tỉ lệ phòng +100%
+            var xc = Skills.SKILL["jx726"]; var x1 = Skills.At(xc, 1); var x5 = Skills.At(xc, 5);
+            Assert.AreEqual(0.1, x1.Buff.ChargeP.Value, 1e-9); Assert.AreEqual(0.5, x5.Buff.ChargeP.Value, 1e-9); Assert.AreEqual(0.5, x5.Buff.AtkP.Value, 1e-9);
+            Assert.IsNull(x5.Buff.Dodge); Assert.AreEqual(1, xc.Ups[0].Buff.PdefR.Value, 1e-9); Assert.AreEqual(0.15, xc.Ups[0].P[4], 1e-9);
+            foreach (var id in new[] { "jx724", "jx729", "jx731", "jx732" }) Assert.IsTrue(Skills.SKILL[id].Charge, id);
+            Assert.IsFalse(Skills.SKILL["jx727"].Charge);
+            var (g, m) = Dummy("duonggia", "jx17"); var p = g.Player;
+            var cb = new Buff { Id = "jx726", Name = "Xảo Chiến Quyết", T = 3, Dur = 3, Good = true, ChargeP = 0.5, AtkP = 0.5 }; p.Buffs.Add(cb);
+            Call(g, "Hit", p, m, 1.0, Skills.At(Skills.SKILL["jx727"], 1)); Assert.AreEqual(0.5, cb.ChargeP.Value, 1e-9, "chiêu không phải xung kích không dùng mất");
+            Call(g, "Hit", p, m, 1.0, Skills.At(Skills.SKILL["jx724"], 1)); Assert.IsNull(cb.ChargeP, "đòn xung kích đầu tiên dùng mất");
+            Assert.AreEqual(0.5, cb.AtkP.Value, 1e-9, "lực đánh vẫn giữ đủ 3 giây");
+            // tỉ lệ phòng cộng thêm của tăng sức: đòn quái lên người chơi giảm theo trần 95%
+            double Dmg(Buff b)
+            {
+                p.Buffs.RemoveAll(x => x.Id == "thu"); if (b != null) p.Buffs.Add(b); double s0 = 0;
+                for (int i = 0; i < 40; i++) { p.Hp = p.St.HpMax; double h = p.Hp; Call(g, "Hit", m, p, 1.0, null); s0 += h - p.Hp; }
+                return s0;
+            }
+            m.St.Patk = m.St.PatkMin = m.St.PatkMax = m.St.Matk = m.St.MatkMin = m.St.MatkMax = 20000;
+            double plain = Dmg(null), guarded = Dmg(new Buff { Id = "thu", Name = "thu", T = 99, Dur = 99, Good = true, PdefR = 1, MdefR = 1 });
+            Assert.Greater(plain, 0); Assert.Less(guarded, plain * 0.2);
+        }
+
+        [Test]
+        public void Vong4Lo14VuKhiHoGiap()
+        {
+            // Phần công vũ khí (JX2 F): Phần Cầm chỉ có phần này 550% → 1000%, Khu Xà 100% (tầng 2 gấp 1,25), Đả Cẩu Bổng Pháp 40% → 100%
+            var pc = Skills.SKILL["jx99"]; Assert.AreEqual(0, pc.Coef, 1e-9); Assert.AreEqual(5.5, Skills.At(pc, 1).WpnK.Value, 1e-9); Assert.AreEqual(10, Skills.At(pc, pc.Max.Value).WpnK.Value, 1e-9);
+            Assert.AreEqual(1, Skills.At(Skills.SKILL["jx116"], 1).WpnK.Value, 1e-9); Assert.AreEqual(1.25, Skills.SKILL["jx116"].Ups[0].WpnMul, 1e-9);
+            Assert.AreEqual(0.4, Skills.At(Skills.SKILL["jx123"], 1).WpnK.Value, 1e-9);
+            var (g, m) = Dummy("caibang", "jx12"); var p = g.Player; Assert.Greater(p.St.WpnPMax, 0, "có vũ khí");
+            var ks = Skills.At(Skills.SKILL["jx116"], 1); var bare = ks.CloneDef(); bare.WpnK = null;
+            double w = (double)Call(g, "HitFlat", p, m, ks) - (double)Call(g, "HitFlat", p, m, bare);
+            Assert.AreEqual((p.St.WpnPMin + p.St.WpnPMax) / 2, w, 1e-6, "cộng 100% trung bình ngoại công vũ khí");
+
+            // Hộ giáp: tâm pháp nền cho điểm (Võ Đang Kiếm Kinh nội 80), trừ thẳng ở đòn giữa người với người, sau phần xuyên giáp
+            Assert.AreEqual(80, Skills.At(Skills.SKILL["jx125"], 1).Passive["marmor"], 1e-9); Assert.AreEqual(80, Skills.At(Skills.SKILL["jx21"], 1).Passive["parmor"], 1e-9);
+            var bv = Skills.At(Skills.SKILL["jx121"], 7); Assert.AreEqual(85, bv.Debuff.ArmorDec.Value, 1e-9); Assert.AreEqual(5, Skills.At(Skills.SKILL["jx121"], 1).Debuff.ArmorDec.Value, 1e-9);
+            Assert.AreEqual(-0.05, Skills.SKILL["jx121"].Ups[1].Debuff.PdefR.Value, 1e-9);
+            int landed = 0;
+            double Duel(double armor, double dec)
+            {
+                landed = 0;
+                var c = Chars.SimChar("Đấu sĩ", BotConfig.DefaultBot(), "tho"); c.Lvl = 30; c.Fame = 300; c.Side = Points.SIDE_TONG;
+                var gd = new Game(c, 11); gd.Refresh(); Assert.IsTrue(gd.StartDuel(1)); gd.Duel.Wait = 0; var op = gd.Mobs.Find(x => x.Id == gd.Duel.MobId);
+                op.St.Patk = op.St.PatkMin = op.St.PatkMax = op.St.Matk = op.St.MatkMin = op.St.MatkMax = 50000;
+                var pl = gd.Player; pl.St.PArmor = pl.St.MArmor = armor; if (dec > 0) pl.Buffs.Add(new Buff { Id = "xuyen", Name = "xuyen", T = 99, Dur = 99, Good = false, ArmorDec = dec });
+                pl.St.HpMax = 1e9; double sum = 0; for (int i = 0; i < 30; i++) { pl.Hp = pl.St.HpMax; pl.Mp = 0; double h = pl.Hp; Call(gd, "Hit", op, pl, 1.0, null); sum += h - pl.Hp; if (h > pl.Hp) landed++; }
+                return sum;
+            }
+            // cùng hạt giống nên cùng các đòn trúng, đòn né (sát thương 0) như nhau ở ba trận
+            double none = Duel(0, 0); int n = landed; double armored = Duel(200, 0), pierced = Duel(200, 150);
+            Assert.Greater(n, 5); Assert.Greater(none, n * 400.0, "đòn đấu thủ đủ lớn để thấy phần trừ");
+            Assert.AreEqual(n * 200, none - armored, 1e-6, "hộ giáp 200 trừ đúng 200 mỗi đòn trúng");
+            Assert.AreEqual(n * 50, none - pierced, 1e-6, "xuyên 150 thì còn trừ 50");
         }
 
         [Test]

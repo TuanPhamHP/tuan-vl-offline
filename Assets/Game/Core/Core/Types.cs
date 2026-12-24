@@ -83,6 +83,13 @@ namespace LacKiem.Core
         /// thủ (0,2 là 20%) giảm cả điểm phòng lẫn sát thương: floor((V − điểm × (1 − p)) × (1 − p) × k)
         /// </summary>
         public double PatkMin, PatkMax, MatkMin, MatkMax, PdefP, MdefP;
+        /// <summary>Ngoại công của vũ khí đang cầm (đã cường hóa, trước tiềm năng và phần trăm): phần F% "điểm công vũ khí" của chiêu JX2 (SkillDef.WpnK)</summary>
+        public double WpnPMin, WpnPMax;
+        /// <summary>
+        /// Điểm hộ giáp ngoại công, nội công (lớp phòng thứ tư của JX2, tâm pháp nền 50 hoặc 80): chủ dự án chốt 24/12/2026 trừ thẳng điểm (giả
+        /// định, chưa có số đo) ở đòn giữa người với người, sau khi trừ phần xuyên giáp (Buff.ArmorDec) của đối phương
+        /// </summary>
+        public double PArmor, MArmor;
         /// <summary>Né tránh, chính xác JX2 (8,5 chính xác và 10 né mỗi cấp, 0,85 và 1 mỗi điểm thuộc tính): quái đánh người trúng theo chính xác / (chính xác + né)</summary>
         public double DodgeR, AccR;
         public double Crit, CritD, Haste, Speed, Cdr, ResGain;
@@ -158,6 +165,15 @@ namespace LacKiem.Core
         public double? Cage, CageX, CageY, CageHp, CageHpK, CageT;
         /// <summary>Đang mang liên kết sinh lực (SkillDef.LinkP): phần sát thương chia cho đồng đội trong LinkR ô</summary>
         public double? LinkP, LinkR;
+        /// <summary>
+        /// Đòn xung kích kế tiếp mạnh thêm phần này (JX2 state_charge_attack_add, Dương Gia Xảo Chiến Quyết 10% → 50%): đòn đầu tiên của chiêu
+        /// xung kích (SkillDef.Charge) nhân 1 + ChargeP rồi phần này mất (chủ dự án chốt 24/12/2026: chỉ một đòn kế tiếp)
+        /// </summary>
+        public double? ChargeP;
+        /// <summary>Tỉ lệ phòng ngoại công, nội công cộng thêm (JX2 state_physical_parmor_poi_add, state_magic_parmor_poi_add), kẹp chung trần 95%</summary>
+        public double? PdefR, MdefR;
+        /// <summary>Xuyên hộ giáp trên người mang (JX2 state_armor_dec, Bá Vương Tạ Giáp 5 → 85 điểm): hộ giáp của họ coi như bớt chừng này điểm</summary>
+        public double? ArmorDec;
         /// <summary>Phong tỏa khinh công (state_block_qinggong của JX2, quyền Cái Bang): người mang không thi triển được khinh công</summary>
         public bool? NoQg;
         public double? Slow;
@@ -322,7 +338,7 @@ namespace LacKiem.Core
                 case "Immune": Immune = v; break;
                 case "DpsFlat": DpsFlat = v; break; case "DpsHpP": DpsHpP = v; break; case "DpsNpcK": DpsNpcK = v; break;
                 case "CastHurt": CastHurt = v; break; case "HurtAtkSlow": HurtAtkSlow = v; break; case "PShieldK": PShieldK = v; break;
-                case "CastHurtFlat": CastHurtFlat = v; break; case "CastHurtAtk": CastHurtAtk = v; break; case "Cage": Cage = v; break; case "CageHp": CageHp = v; break; case "CageHpK": CageHpK = v; break;
+                case "CastHurtFlat": CastHurtFlat = v; break; case "CastHurtAtk": CastHurtAtk = v; break; case "ChargeP": ChargeP = v; break; case "ArmorDec": ArmorDec = v; break; case "PdefR": PdefR = v; break; case "MdefR": MdefR = v; break; case "Cage": Cage = v; break; case "CageHp": CageHp = v; break; case "CageHpK": CageHpK = v; break;
                 case "Curse": Curse = v; break; case "CurseDur": CurseDur = v; break; case "MShield": MShield = v; break;
                 case "HitHpPct": HitHpPct = v; break; case "MaxDmgP": MaxDmgP = v; break; case "AtkTrans": AtkTrans = v; break; case "RandElem": RandElem = v; break; case "YinP": YinP = v; break;
                 case "InvEvery": InvEvery = v; break; case "InvDur": InvDur = v; break; case "InvMana": InvMana = v; break;
@@ -349,7 +365,7 @@ namespace LacKiem.Core
     public class SkillLv
     {
         public double? Range, Radius, Cd, Mp, Cast, Coef, Flat, FlatNpc, HpPct;
-        public double? Count, Spread, Ticks, Every, Heal, Push, Drain, MpP, DefAdd, CoefNpc, PushP, HpCost, RayK, ThornsIgnore;
+        public double? Count, Spread, Ticks, Every, Heal, Push, Drain, MpP, DefAdd, CoefNpc, PushP, HpCost, RayK, ThornsIgnore, WpnK;
         public Buff Buff, Debuff, Debuff2;
         public JsMap<double> Passive, PassiveK;
         public JsMap<double> AttrK, DpsK, BuffK, DebuffK;
@@ -398,6 +414,8 @@ namespace LacKiem.Core
         /// hệ số đòn trong SplashR ô (Tụ Lãm Càn Khôn)
         /// </summary>
         public JsMap<double> AttrK; public bool MaxAtk; public double DefAdd, SplashK, SplashR;
+        /// <summary>Tầng nhân phần theo công vũ khí (SkillDef.WpnK) chừng này lần: Khu Xà Côn Pháp tầng 2 F 125% so với 100%, Phần Cầm Chử Hạc Quyết</summary>
+        public double WpnMul;
         /// <summary>Tầng của chiêu tăng sức: trường có giá trị đè lên tăng sức của chiêu (Vô Sắc Vô Không: triệt tiêu 15000, Quang Minh Bút Pháp tầng 2 kéo dài 300 giây)</summary>
         public Buff Buff;
         /// <summary>Hiệu ứng xấu riêng của tầng, thời gian riêng, gắn thêm bên cạnh hiệu ứng gốc (Kim Chử Trấn Ma định thân 10 giây cộng Phá Ma Chú 60 giây)</summary>
@@ -487,8 +505,16 @@ namespace LacKiem.Core
         /// người tung và đồng đội trong LinkR ô; ai mang liên kết bị đánh thì LinkP phần sát thương chia đều cho đồng đội còn sống trong LinkR ô
         /// </summary>
         public double? LinkP, LinkR, LinkDur;
+        /// <summary>Chiêu xung kích (JX2 Type 20: lao tới rồi ra chiêu theo sau; Bôn Lang, Đảo Hải, Bích Nguyệt Phi Tinh, Liên Hoàn Toàn Long Thương)</summary>
+        public bool Charge;
         /// <summary>Đòn của chiêu bỏ qua phần phản đòn của mục tiêu (JX2 damage_ignore_rebound_per: Xả Thân Quyết 25% → 100%)</summary>
         public double? ThornsIgnore;
+        /// <summary>
+        /// Phần trăm ngoại công vũ khí cộng vào mỗi đòn (JX2 damage_factor_f, "điểm công vũ khí × F"): Khu Xà Côn Pháp 100%, Đả Cẩu Bổng Pháp 40% →
+        /// 100%, Phần Cầm Chử Hạc Quyết chỉ có phần này 550% trở lên. Lõi lấy trung bình ngoại công vũ khí (Stats.WpnPMin, WpnPMax), chiêu lấy
+        /// lực đánh tối đa thì lấy mức tối đa; nhân phần nhịp như phần tiềm năng
+        /// </summary>
+        public double? WpnK;
         /// <summary>
         /// Dòng nhịp thứ hai của cầm khúc (Thiên Âm Trấn Hồn Khúc: luồng cầm khí thẳng phía trước, chiêu con JX2 525): cứ StreamEvery giây phóng
         /// một luồng xuyên thấu theo số liệu chiêu con, chỉ từ cấp StreamFrom

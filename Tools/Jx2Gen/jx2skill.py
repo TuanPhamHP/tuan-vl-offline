@@ -146,9 +146,19 @@ def dmg_coef(s, lv):
         if e.get('magic') == 'imme_life_percent_damage': pct = mv(e, 'damage_factor_z', lv); hit = True
     if not hit: return None
     c = (x or 0) / 100 * RAW_KX
-    if c <= 0 and f: c = f / 100 * RAW_KX   # chỉ có hệ số theo sát thương vũ khí (F): coi như phần trăm đòn thường
+    # chỉ có hệ số theo công vũ khí (F: Phần Cầm Chử Hạc Quyết): hệ số lực đánh 0, phần F ở SkillDef.WpnK (wpn_k; vòng 4 lô 14, trước coi F
+    # như phần trăm đòn thường)
     if c <= 0 and pct: c = 1.0              # chỉ có % sinh lực tối đa (đánh người chơi): tạm 1
     return c
+
+
+def wpn_k(s, lv):
+    """Phần trăm ngoại công vũ khí cộng vào mỗi đòn (damage_factor_f của damage_life, chia 100) ở cấp lv; 0 nếu chiêu không có"""
+    for e in magics(s, 'damage'):
+        if e.get('magic') == 'damage_life':
+            f = mv(e, 'damage_factor_f', lv)
+            if f: return f / 100
+    return 0
 
 
 # Hệ số theo tiềm năng của JX2 (damage_factor_a..e; mô tả client "Hiệu quả liên quan …"): a Sức mạnh, b Gân cốt, c Thân pháp,
@@ -272,7 +282,10 @@ def states(s, lv, as_bad=False):
                 bad['DefP'] = -min(0.6, max(-bad.get('DefP', 0), v))
             elif m in ('state_physical_parmor_poi_dec', 'state_magic_parmor_poi_dec') and 0 < abs(z) <= 100:
                 bad['DefP'] = -min(0.6, max(-bad.get('DefP', 0), abs(z) / 100))   # JX2 ghi phần trăm (Huyền Thủy Trận 4%…16%)
-            elif m in ('state_physical_parmor_poi_dec', 'state_magic_parmor_poi_dec', 'state_armor_dec', 'state_physical_def_point_dec', 'state_neili_defence_point_dec'):
+            # xuyên hộ giáp (Bá Vương Tạ Giáp 5 → 85 điểm; Buff.ArmorDec, vòng 4 lô 14, trước quy về giảm phòng thủ 15%)
+            elif m == 'state_armor_dec':
+                if z > 0: bad['ArmorDec'] = max(bad.get('ArmorDec', 0), z)
+            elif m in ('state_physical_parmor_poi_dec', 'state_magic_parmor_poi_dec', 'state_physical_def_point_dec', 'state_neili_defence_point_dec'):
                 bad['DefP'] = -min(0.6, max(-bad.get('DefP', 0), 0.15))     # giảm phòng thủ dạng điểm: quy về 15%
             # chảy máu (state_bleeding) là trạng thái đánh dấu, tự nó không mất máu (Buff.Bleed): Huyết Cổ hút máu, ấn Minh Giáo kích khi có nó
             elif m == 'state_bleeding': bad['Bleed'] = True
@@ -309,7 +322,9 @@ def states(s, lv, as_bad=False):
         # của người tung (a..e) đọc riêng ở buff_k, nên magic chỉ có a..e (Kim Chung Tráo) không có Z vẫn tính là đã biết
         pts = lambda k, v: good.__setitem__(k, max(good.get(k, 0), v)) if v > 0 else None
         known = True
-        if m in ('state_p_attack_percent_add', 'state_m_attack_percent_add', 'state_weapondam_percent_add', 'state_add_damage_percent', 'state_charge_attack_add') and z > 0: put('AtkP', z / 100, 0.6)
+        if m in ('state_p_attack_percent_add', 'state_m_attack_percent_add', 'state_weapondam_percent_add', 'state_add_damage_percent') and z > 0: put('AtkP', z / 100, 0.6)
+        # tăng uy lực đòn xung kích kế tiếp (Buff.ChargeP; vòng 4 lô 14, trước gộp vào lực đánh)
+        elif m == 'state_charge_attack_add' and z > 0: put('ChargeP', z / 100, 1)
         elif m in ('state_strength_add_percent', 'state_energy_add_percent', 'state_dexterity_add_percent', 'state_observe_add_percent') and z > 0: put('AtkP', z / 100, 0.3)
         elif m == 'state_damage_point': pts('Dmg', z)
         # tỉ lệ sát thương tối đa (Buff.MaxDmgP: Thiên Hỏa Diễm Dương 4% → 8%); trước quy về lực đánh +10%
@@ -601,6 +616,8 @@ def model(db, s, lv):
     hits.sort()
     M['hits_raw'] = hits; M['base_c'] = base_c; M['zone'] = zone
     M['attr_k'] = next((k for k in (attr_k(x, lv, ('damage',), ('damage_life',)) for x, _ in dmg_nodes) if k), None)
+    # phần theo công vũ khí của nút gây sát thương đầu tiên có F (Yên Vũ Mê Li: F ở chiêu con 1821)
+    M['wpn_k'] = next((w for w in (wpn_k(x, lv) for x, _ in dmg_nodes) if w), 0)
     zz = next(((a, b) for a, b in (dmg_z(x, lv) for x, _ in dmg_nodes) if a or b), (0, 0)); M['flat'], M['flat_npc'] = zz
     M['dps_k'] = next((k for k in (attr_k(x, lv, ('state',), DOT) for x in [s] + [y for y, _ in dmg_nodes]) if k), None)
     # độc cổ (state_gu_poison_damage) phát mỗi 3 giây: phần theo tiềm năng chia 3 như phần Dps (states), không thì mạnh gấp 3

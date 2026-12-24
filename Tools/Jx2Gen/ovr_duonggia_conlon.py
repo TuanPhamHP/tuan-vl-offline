@@ -31,8 +31,12 @@ OVR = {
     # tiếp +10% → +50% (state_charge_attack_add, lõi chưa có nên gộp vào lực đánh). Bản sinh để 8 giây; AtkP 10, 20, 30, 40, 50% đúng
     # đường thẳng nên không cần bảng theo cấp. Chủ dự án 23/12/2026: lùi 3 ô cố định (SkillDef.Hop). Né +30% không có trong JX2: phần bù
     # cho chữ "tức thì tránh đòn" chủ dự án chọn 23/12 (đề xuất duyệt cho phép giữ nếu ghi rõ là phần bù)
-    726: {'buff': {'AtkP': 0.5, 'Dodge': 0.3}, 'buff_dur': 3, 'lo': {'buff': {'AtkP': 0.1, 'Dodge': 0.3}}, 'cs': {'Hop': 3},
-          'why': 'lùi người 3 ô (chủ dự án chốt), lực đánh +10% → +50% trong 3 giây đúng JX2; né +30% là phần bù cho "tránh đòn", JX2 không có'},
+    # vòng 4 lô 14 (chủ dự án chốt 24/12/2026: chỉ một đòn kế tiếp): đòn xung kích kế tiếp +10% → 50% (state_charge_attack_add), lực đánh
+    # +10% → 50% của chiêu nối 1292, tầng 2 (chiêu con 751, 8% → 15%) thêm 100% tỉ lệ phòng ngoại, nội công 3 giây; bỏ né 30% không có trong JX2
+    726: {'buff': {'AtkP': 0.5, 'ChargeP': 0.5}, 'buff_dur': 3, 'lo': {'buff': {'AtkP': 0.1, 'ChargeP': 0.1}}, 'cs': {'Hop': 3},
+          'ups': [{'buff': {'PdefR': 1, 'MdefR': 1}}],
+          'why': 'lùi người 3 ô (chủ dự án chốt), lực đánh +10% → +50% trong 3 giây đúng JX2 (chiêu nối 1292), đòn đầu tiên của chiêu xung '
+                 'kích kế tiếp mạnh thêm 10% → 50% rồi mất; tầng 2 miễn gần hết sát thương 3 giây (tỉ lệ phòng +100%, trần 95%)'},
     # Thiên Hành Thương, chủ dự án 23/12/2026: vòng quanh người, đòn 1 bốn nhát, đòn 2 một nhát đẩy lùi 2 ô; 23/12 lần hai phạm vi gấp 1,5
     # (1,25 → 1,875 ô bán kính). JX2: vùng 13 đơn vị (khoảng 1,73 ô), đẩy 18 đơn vị (khoảng 4,8 ô) với xác suất 40% → 100%. Sát thương đã
     # đúng script server từng cấp (thức 1 2 → 4 nhát 140% → 200%, thức 2 280% → 400%): bộ sinh tự dựng bảng theo cấp

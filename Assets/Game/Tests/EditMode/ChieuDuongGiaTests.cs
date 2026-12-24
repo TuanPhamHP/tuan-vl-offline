@@ -91,7 +91,8 @@ namespace LacKiem.Tests
             Assert.Less((p.X - x0) * Math.Cos(a) + (p.Y - y0) * Math.Sin(a), -2.5, "lùi về phía sau lưng");
             Assert.AreEqual(a, p.Dir, 1e-9, "vẫn quay mặt về phía trước");
             var b = p.Buffs.Find(x => x.Id == "jx726"); Assert.IsNotNull(b);
-            Assert.Greater(b.AtkP ?? 0, 0); Assert.Greater(b.Dodge ?? 0, 0);
+            // JX2: lực đánh và đòn xung kích kế tiếp tăng; né là phần bù cũ, JX2 không có (bỏ ở vòng 4 lô 14)
+            Assert.Greater(b.AtkP ?? 0, 0); Assert.Greater(b.ChargeP ?? 0, 0); Assert.IsNull(b.Dodge);
         }
 
         [Test]

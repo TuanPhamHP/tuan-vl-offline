@@ -417,7 +417,7 @@ namespace LacKiem.Data
             r.Buff = LerpBuff(s.Buff, h.Buff, top.Buff, V); r.Debuff = LerpBuff(s.Debuff, h.Debuff, top.Debuff, V); r.Debuff2 = LerpBuff(s.Debuff2, h.Debuff2, top.Debuff2, V);
             r.Drain = N(s.Drain, h.Drain, top.Drain); r.MpP = N(s.MpP, h.MpP, top.MpP);
             r.DefAdd = N(s.DefAdd, h.DefAdd, top.DefAdd); r.CoefNpc = N(s.CoefNpc, h.CoefNpc, top.CoefNpc); r.PushP = N(s.PushP, h.PushP, top.PushP);
-            r.HpCost = N(s.HpCost, h.HpCost, top.HpCost); r.RayK = N(s.RayK, h.RayK, top.RayK); r.ThornsIgnore = N(s.ThornsIgnore, h.ThornsIgnore, top.ThornsIgnore);
+            r.HpCost = N(s.HpCost, h.HpCost, top.HpCost); r.RayK = N(s.RayK, h.RayK, top.RayK); r.ThornsIgnore = N(s.ThornsIgnore, h.ThornsIgnore, top.ThornsIgnore); r.WpnK = N(s.WpnK, h.WpnK, top.WpnK);
             r.AttrK = LerpMap(s.AttrK, h.AttrK, top.AttrK, V); r.DpsK = LerpMap(s.DpsK, h.DpsK, top.DpsK, V); r.DebuffK = LerpMap(s.DebuffK, h.DebuffK, top.DebuffK, V);
             r.PassiveK = LerpMap(s.PassiveK, h.PassiveK, top.PassiveK, V); r.BuffK = LerpMap(s.BuffK, h.BuffK, top.BuffK, V);
             if (s.Passive != null)
@@ -453,7 +453,7 @@ namespace LacKiem.Data
                     case "DefAdd": r.DefAdd = v; break; case "CoefNpc": r.CoefNpc = v; break; case "PushP": r.PushP = v; break;
                     case "HpCost": r.HpCost = v; break; case "RayK": r.RayK = v; break; case "Pen": r.Pen = v; break;
                     case "SubCount": r.SubCount = Math.Round(v); break; case "Stealth": r.Stealth = v; break;
-                    case "Throw": r.Throw = v; break; case "ThornsIgnore": r.ThornsIgnore = v; break; case "LinkP": r.LinkP = v; break;
+                    case "Throw": r.Throw = v; break; case "ThornsIgnore": r.ThornsIgnore = v; break; case "LinkP": r.LinkP = v; break; case "WpnK": r.WpnK = v; break;
                     default: return false;
                 }
                 return true;
@@ -519,7 +519,7 @@ namespace LacKiem.Data
             r.MShield = N(a.MShield, b.MShield, c.MShield); r.HitHpPct = N(a.HitHpPct, b.HitHpPct, c.HitHpPct); r.MaxDmgP = N(a.MaxDmgP, b.MaxDmgP, c.MaxDmgP); r.AtkTrans = N(a.AtkTrans, b.AtkTrans, c.AtkTrans); r.RandElem = N(a.RandElem, b.RandElem, c.RandElem); r.YinP = N(a.YinP, b.YinP, c.YinP); r.InvEvery = N(a.InvEvery, b.InvEvery, c.InvEvery); r.InvDur = N(a.InvDur, b.InvDur, c.InvDur); r.InvMana = N(a.InvMana, b.InvMana, c.InvMana);
             r.Curse = N(a.Curse, b.Curse, c.Curse); r.CurseDur = N(a.CurseDur, b.CurseDur, c.CurseDur);
             r.CastHurt = N(a.CastHurt, b.CastHurt, c.CastHurt); r.HurtAtkSlow = N(a.HurtAtkSlow, b.HurtAtkSlow, c.HurtAtkSlow); r.PShieldK = N(a.PShieldK, b.PShieldK, c.PShieldK);
-            r.CastHurtFlat = N(a.CastHurtFlat, b.CastHurtFlat, c.CastHurtFlat); r.CastHurtAtk = N(a.CastHurtAtk, b.CastHurtAtk, c.CastHurtAtk); r.Cage = N(a.Cage, b.Cage, c.Cage); r.CageHp = N(a.CageHp, b.CageHp, c.CageHp); r.CageHpK = N(a.CageHpK, b.CageHpK, c.CageHpK);
+            r.CastHurtFlat = N(a.CastHurtFlat, b.CastHurtFlat, c.CastHurtFlat); r.CastHurtAtk = N(a.CastHurtAtk, b.CastHurtAtk, c.CastHurtAtk); r.ChargeP = N(a.ChargeP, b.ChargeP, c.ChargeP); r.ArmorDec = N(a.ArmorDec, b.ArmorDec, c.ArmorDec); r.PdefR = N(a.PdefR, b.PdefR, c.PdefR); r.MdefR = N(a.MdefR, b.MdefR, c.MdefR); r.Cage = N(a.Cage, b.Cage, c.Cage); r.CageHp = N(a.CageHp, b.CageHp, c.CageHp); r.CageHpK = N(a.CageHpK, b.CageHpK, c.CageHpK);
             r.Immune = N(a.Immune, b.Immune, c.Immune); r.DpsFlat = N(a.DpsFlat, b.DpsFlat, c.DpsFlat); r.DpsHpP = N(a.DpsHpP, b.DpsHpP, c.DpsHpP); r.DpsNpcK = N(a.DpsNpcK, b.DpsNpcK, c.DpsNpcK);
             if (a.Wound != null) r.Wound = LerpBuff(a.Wound, b.Wound, c.Wound, v);
             r.CcStun = N(a.CcStun, b.CcStun, c.CcStun); r.CcRoot = N(a.CcRoot, b.CcRoot, c.CcRoot); r.CcKnock = N(a.CcKnock, b.CcKnock, c.CcKnock); r.CcSlow = N(a.CcSlow, b.CcSlow, c.CcSlow);

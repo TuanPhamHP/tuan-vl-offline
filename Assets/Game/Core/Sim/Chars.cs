@@ -257,6 +257,8 @@ namespace LacKiem.Sim
             public double Hp, Mp, Dmg, Pdef, Mdef, PatkP, PdefP, MdefP, AccR, DodgeR, Res, HpRegP, MpRegP, CcRes, DotRed, HealIn;
             // Kháng khống chế theo loại của tâm pháp (phần): choáng, định thân, đánh lui, giảm làm chậm
             public double CcStun, CcRoot, CcKnock, CcSlow;
+            // Điểm hộ giáp ngoại công, nội công (JX2 state_physical_armor_add, state_magic_armor_add của tâm pháp nền: 50 hoặc 80)
+            public double PArmor, MArmor;
             // Nội lực gánh sát thương của tâm pháp (phần sát thương, sát thương mỗi điểm nội lực); tốc thi triển theo tiềm năng có trần
             public double MpGuard, MpGuardK;
             // Xác suất lên tầng chiêu cộng thêm của tâm pháp (JX2 state_cast_technique_rate: Khởi Vũ 1% tới 5%), vào cả tầng 2 lẫn tầng 3
@@ -325,6 +327,8 @@ namespace LacKiem.Sim
                     case "dodgeP": DodgeP += v; break;
                     case "npcP": NpcP += v; break;
                     case "bookAdd": BookAdd += v; break;
+                    case "parmor": PArmor += v; break;
+                    case "marmor": MArmor += v; break;
                     // Khóa lạ: bản web cộng vào p[k] = NaN rồi không ai đọc; bỏ qua
                 }
             }
@@ -468,7 +472,7 @@ namespace LacKiem.Sim
             double mpMax = Js.Round((Jx2Combat.ManaOf(br, c.Lvl, ene) + lin[L_MP] + p.Mp) * (1 + p.MpP) * PillK("mp"));
             return new Stats
             {
-                Patk = (pMin + pMax) / 2, Matk = (mMin + mMax) / 2, PatkMin = pMin, PatkMax = pMax, MatkMin = mMin, MatkMax = mMax,
+                Patk = (pMin + pMax) / 2, Matk = (mMin + mMax) / 2, PatkMin = pMin, PatkMax = pMax, MatkMin = mMin, MatkMax = mMax, WpnPMin = wPMin, WpnPMax = wPMax, PArmor = p.PArmor, MArmor = p.MArmor,
                 Pdef = Math.Floor(pdef), Mdef = Math.Floor(mdef), PdefP = Math.Min(0.95, p.PdefP), MdefP = Math.Min(0.95, p.MdefP),
                 HpMax = hpMax, MpMax = mpMax,
                 DodgeR = (Jx2Combat.DODGE_LV * c.Lvl + Jx2Combat.DODGE_PT * sum5 + lin[L_DODGER] + p.DodgeR) * (1 + p.DodgeP) * (tt ? 1 + Tt("dodge") : 1),

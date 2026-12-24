@@ -32,9 +32,10 @@ namespace LacKiem.Runtime.UI
             ["mpP"] = "nội lực tối đa", ["accP"] = "chính xác", ["dodgeP"] = "né tránh", ["speed"] = "tốc chạy",
             ["dmg"] = "lực đánh", ["pdef"] = "ngoại phòng", ["mdef"] = "nội phòng", ["accR"] = "chính xác",
             ["ccStun"] = "kháng choáng", ["ccRoot"] = "kháng định thân", ["ccKnock"] = "kháng đánh lui", ["ccSlow"] = "giảm ảnh hưởng làm chậm",
+            ["parmor"] = "hộ giáp ngoại công", ["marmor"] = "hộ giáp nội công",
         };
         /// <summary>Dòng tâm pháp tính bằng điểm (JX2 ghi số điểm), không phải phần trăm</summary>
-        static readonly HashSet<string> PASSIVE_PTS = new HashSet<string> { "dmg", "pdef", "mdef", "accR" };
+        static readonly HashSet<string> PASSIVE_PTS = new HashSet<string> { "dmg", "pdef", "mdef", "accR", "parmor", "marmor" };
 
         public override void OnOpen(Game g) { scroll = null; rev = g.Rev; sig = Sig(g); }
 
@@ -359,6 +360,8 @@ namespace LacKiem.Runtime.UI
                 if (s.Flat > 0) parts.Add($"mỗi đòn cộng thêm {Fmt.Num(Math.Round(s.Flat.Value))} điểm sát thương");
                 if (s.FlatNpc > 0) parts.Add($"đánh quái cộng thêm {Fmt.Num(Math.Round(s.FlatNpc.Value))} điểm sát thương");
             }
+            // Phần theo công vũ khí (JX2 F: Khu Xà Côn Pháp, Phần Cầm Chử Hạc Quyết chỉ có phần này)
+            if (s.WpnK > 0) parts.Add($"mỗi đòn cộng {UiB.Pct(s.WpnK.Value)} ngoại công vũ khí");
             if (s.Heal.HasValue && s.Heal.Value > 0) parts.Add(s.Kind == "bolt" ? $"hút {UiB.Pct(s.Heal.Value)} sát thương thành máu" : $"hồi máu {UiB.Pct(s.Heal.Value * (nw ? 1 : 1 + 0.08 * (l - 1)))} công lực");
             // Hiệu quả tăng sức, hiệu ứng lên kẻ địch, tầng chiêu: đọc từ số liệu (Data/SkillText.cs)
             if (nw) parts.AddRange(SkillText.BuffLines(s.Buff));
