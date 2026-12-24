@@ -79,6 +79,10 @@ ART = {
     'btn_left_pearl': (r'\UImage\第三版\c沧海遗珠\官印按钮.spr', '1a8f5172'),
 }
 
+# Khung sáng theo cấp bộ châu: màu → mã băm tệp \UImage\第三版\c沧海遗珠\UI_框（绿/蓝/紫/金）.spr (tệp .frm trong raw/update_c)
+RAW_UC = os.path.expanduser('~/personal/jx2-assets/raw/update_c')
+GLOW = {'luc': '67e33823', 'lam': 'a8b7b867', 'tim': 'd1d63667', 'vang': '1a0528fb'}
+
 
 def main():
     from spr import Spr
@@ -90,6 +94,16 @@ def main():
         s = Spr(open(os.path.join(RAW, key + '.spr'), 'rb').read())
         for i in range(min(s.frames, 3)):
             dst = os.path.join(OUT, name + ('' if i == 0 else '_%d' % i) + '.png')
+            s.image(i, full=True).save(dst, optimize=True)
+            if not os.path.exists(dst + '.meta'):
+                open(dst + '.meta', 'w', encoding='utf-8').write(meta.replace('guid: GUID', 'guid: ' + uuid.uuid4().hex))
+            n += 1
+    # Khung sáng quanh ô châu khi bộ châu đang kích hoạt (ImageEffectPath của ini shiina/e1bf0ad9: cấp bộ 1–2 lục, 3–5 lam, 6 tím,
+    # 7 vàng), tệp .frm 22 khung 128 × 128 trong raw/update_c, ghi mỗi khung một tệp lp_glow_<màu>_<khung>.png
+    for color, key in GLOW.items():
+        s = Spr(open(os.path.join(RAW_UC, key + '.frm'), 'rb').read())
+        for i in range(s.frames):
+            dst = os.path.join(OUT, 'lp_glow_%s_%d.png' % (color, i))
             s.image(i, full=True).save(dst, optimize=True)
             if not os.path.exists(dst + '.meta'):
                 open(dst + '.meta', 'w', encoding='utf-8').write(meta.replace('guid: GUID', 'guid: ' + uuid.uuid4().hex))

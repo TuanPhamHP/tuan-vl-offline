@@ -233,8 +233,11 @@ namespace LacKiem.Runtime.UI
             return w;
         }
 
-        /// <summary>Bảy ô châu trên nền vỏ sò (dùng chung cho tab Tin tức và Tôi Luyện); need là loại châu bộ đang xem đòi ở từng ô</summary>
-        void Slots(Game g, Jx2Win w, Action<int, Item> click, int[] need)
+        /// <summary>
+        /// Bảy ô châu trên nền vỏ sò (dùng chung cho tab Tin tức và Tôi Luyện); need là loại châu bộ đang xem đòi ở từng ô, glowLv là cấp bộ
+        /// đang kích hoạt để vẽ khung sáng quanh ô (0 là không vẽ)
+        /// </summary>
+        void Slots(Game g, Jx2Win w, Action<int, Item> click, int[] need, int glowLv = 0)
         {
             w.Img("lp_shell", SX - 2, SY + 4, 500, 200);
             for (int i = 0; i < ThuongHai.SLOTS; i++)
@@ -245,6 +248,7 @@ namespace LacKiem.Runtime.UI
                 var box = w.Box(x + 4, y + 4, 40, 40, true);
                 var cell = PearlCell(it, 40 * w.K, it != null && it.Id == sel, () => click(k, it)); box.Add(cell);
                 if (it != null) cell.tooltip = Items.ItemName(it);
+                if (glowLv > 0 && it != null) Glow(w, x + 4, y + 4, glowLv);
                 // Loại châu bộ đang xem đòi ở ô này (WndTextlight của ini): ô trống hiện tên loại, ô sai loại hiện đỏ dưới ô
                 if (need != null)
                 {
@@ -255,11 +259,24 @@ namespace LacKiem.Runtime.UI
             }
         }
 
+        /// <summary>Màu khung sáng theo cấp bộ 1–7 (ImageEffectPath của ini: 1–2 lục, 3–5 lam, 6 tím, 7 vàng); 22 khung chạy vòng</summary>
+        static readonly string[] GLOW = { "", "luc", "luc", "lam", "lam", "lam", "tim", "vang" };
+        const int GLOW_N = 22; const long GLOW_MS = 60;
+        /// <summary>Khung sáng 128 × 128 của JX2 thu quanh ô 40 × 40 tại (x, y); máy chưa có tranh thì thôi</summary>
+        static void Glow(Jx2Win w, float x, float y, int lv)
+        {
+            var frames = new Texture2D[GLOW_N]; string c = GLOW[Mathf.Clamp(lv, 1, 7)];
+            for (int i = 0; i < GLOW_N; i++) frames[i] = Jx2Win.Tex("lp_glow_" + c + "_" + i);
+            if (frames[0] == null) return;
+            var e = w.Box(x - 6, y - 6, 52, 52); e.style.backgroundImage = frames[0]; e.style.unityBackgroundScaleMode = ScaleMode.StretchToFill;
+            int k = 0; e.schedule.Execute(() => { k = (k + 1) % GLOW_N; if (frames[k] != null) e.style.backgroundImage = frames[k]; }).Every(GLOW_MS);
+        }
+
         void InfoTab(Game g, Jx2Win w)
         {
             var on = ThuongHai.Suit(g.C.Pearls); var view = suitId == 0 ? on : ThuongHai.SuitAt(suitId, suitLv);
             if (suitId != 0 && view == null) { suitId = 0; view = on; }
-            Slots(g, w, (k, it) => ClickSlot(g, k, it), view?.Perm);
+            Slots(g, w, (k, it) => ClickSlot(g, k, it), view?.Perm, suitId == 0 && on != null ? on.Lv : 0);
             // "Hiện tại" (Nowleft) và danh sách 25 bộ (taozhuang1..25) bên trái
             w.Img("lp_inner", 45, 257, 90, 20);
             var now = Btn4(w, "Hiện tại", 45, 257, 90, 20, () => { suitId = 0; sel = -1; Host.Refresh(); }, true, suitId == 0);
