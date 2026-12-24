@@ -91,6 +91,20 @@ namespace LacKiem.Data
         }
     }
 
+    /// <summary>
+    /// Một dòng chế khắc bản (enhance/cut_block_level.txt, vòng E3): detail ô, số món chính (Item_Count), số nguyên liệu cùng ô (tổng
+    /// Stuff_n_Count), tỉ lệ gốc (SuccessProbability, %), tỉ lệ cộng mỗi nguyên liệu (ProbabilityAdd, %), mã P của khắc bản ra (AwardItem
+    /// 2/1/P) và số khắc bản ra (AwardCount)
+    /// </summary>
+    public sealed class VsCut
+    {
+        public readonly int Detail, Main, Stuff, Base, Add, Award, Count;
+        public VsCut(int detail, int main, int stuff, int @base, int add, int award, int count)
+        {
+            Detail = detail; Main = main; Stuff = stuff; Base = @base; Add = add; Award = award; Count = count;
+        }
+    }
+
     public static partial class VanSuc
     {
         /// <summary>Năm ô Văn Sức (JX2 ô 17–21): Quán (mũ), Y (áo), Trang (quần), hai ô Giới Chỉ (trang sức, ngọc bội)</summary>

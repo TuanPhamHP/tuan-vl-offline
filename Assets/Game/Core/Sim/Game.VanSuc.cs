@@ -1,7 +1,8 @@
 // Văn Sức vòng C (docs/thiet-ke/van-suc.md mục 4, 5): mở khắc bản ra món, lần nhận chỉ dẫn ở Võ Lâm Minh trưởng lão Bách Hiểu Sinh,
 // cường hóa và nâng phẩm chất ở Thiên Công Xảo Thủ Lưu Thi Anh. Dữ liệu ở Data/VanSuc*.cs. Bảng Văn Sức (vòng D) chỉ gọi các lệnh công
 // khai ở đây: mỗi lệnh có hàm ...Why trả lý do (null là làm được). Auto, người chơi ảo không gọi. Vòng E1: VsOpenPlate mở khắc bản Linh
-// Hoạt, Hoàn Mỹ theo lựa chọn của người chơi (thẻ Mở khắc bản của bảng Văn Sức), không cần đứng gần NPC.
+// Hoạt, Hoàn Mỹ theo lựa chọn của người chơi (thẻ Mở khắc bản của bảng Văn Sức), không cần đứng gần NPC. Vòng E3: VsCut chế Khắc Bản Hoàn
+// Mỹ cấp 3 từ bốn Văn Sức Hoàn Mỹ cấp 2 cùng ô ở Lưu Thi Anh (thẻ Chế khắc bản).
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -276,6 +277,70 @@ namespace LacKiem.Sim
                 res.AddRange(VanSuc.Effects(f.J, (int)(f.L ?? 1) + (int)dl));
             }
             it.Affix = res; it.Q = q1;
+        }
+
+        /* ---------- Chế khắc bản Hoàn Mỹ cấp 3 (vòng E3, enhance/cut_block_level.txt) ---------- */
+
+        /// <summary>
+        /// Nguyên liệu hợp lệ đi cùng món đầu first khi chế khắc bản: Văn Sức Hoàn Mỹ cấp 2 khác trong hành trang, cùng ô (detail) với first,
+        /// theo thứ tự túi. Rỗng khi first không đặt được (VanSuc.CutOk)
+        /// </summary>
+        public List<Item> VsCutMats(Item first)
+        {
+            var r = new List<Item>(); var p = VanSuc.Piece(first?.T); if (p == null || !VanSuc.CutOk(first)) return r;
+            foreach (var x in C.Bag) if (x != first && VanSuc.CutOk(x) && VanSuc.Piece(x.T).Detail == p.Detail) r.Add(x);
+            return r;
+        }
+
+        /// <summary>
+        /// Vì sao chưa chế được khắc bản từ bốn món four (món đầu là món chính, ba món sau là nguyên liệu); null là được. Đứng gần Lưu Thi Anh
+        /// (bảng không có script mở trên server VN, game đặt ở NPC này); đủ CutNeed món khác nhau, đều nằm trong hành trang (không lấy món
+        /// đang mặc), đều là Văn Sức Hoàn Mỹ cấp 2, cùng ô với món đầu (LOC_IE_CUT_BLOCK_NEED)
+        /// </summary>
+        public string VsCutWhy(IList<Item> four)
+        {
+            var first = four != null && four.Count > 0 ? four[0] : null; var p0 = VanSuc.Piece(first?.T);
+            var cut = VanSuc.CutOf(p0?.Detail ?? 0); int need = cut != null ? VanSuc.CutNeed(cut) : VanSuc.CutNeed(VanSuc.CUTS[0]);
+            if (!Near(VanSuc.ROLE)) return "Phải đứng gần Thiên Công Xảo Thủ Lưu Thi Anh.";
+            if (four == null || four.Count != need) return "Cần " + Js.Num(need) + " Văn Sức Hoàn Mỹ Cấp 2 cùng vị trí.";
+            for (int i = 0; i < four.Count; i++)
+            {
+                var x = four[i]; var px = VanSuc.Piece(x?.T);
+                if (px == null) return "Chỉ đặt vào được Văn Sức.";
+                for (int j = 0; j < i; j++) if (four[j] == x) return "Một món chỉ đặt vào một lần.";
+                if (!C.Bag.Contains(x)) return Items.ItemName(x) + " phải nằm trong hành trang (món đang mặc thì tháo ra trước).";
+                if (!VanSuc.CutOk(x)) return Items.ItemName(x) + " không phải Văn Sức Hoàn Mỹ Cấp 2.";
+                if (px.Detail != p0.Detail) return Items.ItemName(x) + " không cùng vị trí với " + Items.ItemName(first) + ".";
+            }
+            if (VanSuc.CutPlateId(cut) == null) return "Không có khắc bản cho vị trí này.";
+            return null;
+        }
+
+        /// <summary>
+        /// Chế khắc bản từ bốn món four (cut_block_level.txt): tỉ lệ SuccessProbability + ProbabilityAdd × số nguyên liệu (0 + 3 × 34, luôn thành
+        /// công), thành công thì cả bốn món mất (kể cả cường hóa) và nhận AwardCount Khắc Bản Hoàn Mỹ cấp 3 đúng ô, bản khóa nếu có món khóa
+        /// (như nâng phẩm chất). Không cần ô hành trang (bốn món rời túi). Trả "ok" | "fail" | "no"
+        /// </summary>
+        public string VsCut(IList<Item> four)
+        {
+            if (VsCutWhy(four) != null) return "no";
+            var cut = VanSuc.CutOf(VanSuc.Piece(four[0].T).Detail); string id = VanSuc.CutPlateId(cut);
+            double rate = VanSuc.CutRate(cut, four.Count - cut.Main);
+            bool ok = rate >= 100 || VsRng.Next() * 100 < rate;
+            if (!ok)
+            {
+                // Không xảy ra với bảng hiện có (102%); nếu bảng đổi: mất nguyên liệu, giữ món chính như nâng phẩm chất
+                for (int i = cut.Main; i < four.Count; i++) C.Bag.Remove(four[i]);
+                Log("Chế khắc bản thất bại (" + Js.Num(rate) + "%), mất " + Js.Num(four.Count - cut.Main) + " món nguyên liệu.", "bad");
+                Rev++; return "fail";
+            }
+            bool bind = false;
+            foreach (var x in four) { if (x.Bind == true) bind = true; C.Bag.Remove(x); }
+            var m = C.Mats ??= new JsMap<double>(); string k = Shops.MatKey(id, bind); m[k] = m[k] + cut.Count;
+            var look = ItemLooks.Goods(id); string name = look?.Name ?? id;
+            Emit(new LootEvent { Kind = "item", Text = name, Q = look?.Quality ?? 3 });
+            Log("Chế tạo khắc bản từ " + Js.Num(four.Count) + " Văn Sức Hoàn Mỹ Cấp 2: nhận được " + Js.Num(cut.Count) + " " + name + (bind ? " (khóa vì có món khóa)." : "."), "good");
+            Rev++; return "ok";
         }
     }
 }

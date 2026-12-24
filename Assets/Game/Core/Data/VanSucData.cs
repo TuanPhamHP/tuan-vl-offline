@@ -1,5 +1,5 @@
-// Sinh bởi Tools/Jx2Gen/gen_vansuc.py, đừng sửa tay. Nguồn: bảng armory, item_attribute, suit_attribute, armory_level, armory_quality và
-// script armory_head.lua của server JX2 offline (docs/thiet-ke/van-suc.md).
+// Sinh bởi Tools/Jx2Gen/gen_vansuc.py, đừng sửa tay. Nguồn: bảng armory, item_attribute, suit_attribute, armory_level, armory_quality,
+// cut_block_level và script armory_head.lua của server JX2 offline (docs/thiet-ke/van-suc.md).
 using System.Collections.Generic;
 
 namespace LacKiem.Data
@@ -497,6 +497,18 @@ namespace LacKiem.Data
             new VsPlate(2, 1, 31407, "Khắc Bản Hoàn Mỹ Cấp 4 (Quần)", 114, 4, "hoanmy", 3, 0, new[] { new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 }, new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 22 }, new[] { 1 } }, new[] { 1, 2 }),
             new VsPlate(2, 1, 31408, "Khắc Bản Hoàn Mỹ Cấp 4 (Nhẫn)", 115, 4, "hoanmy", 3, 0, new[] { new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 }, new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21 }, new[] { 1 } }, new[] { 1, 2 }),
             new VsPlate(2, 1, 31409, "Khắc Bản Hoàn Mỹ Cấp 4 (Ngọc Bội)", 117, 4, "hoanmy", 3, 0, new[] { new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 }, new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21 }, new[] { 1 } }, new[] { 1, 2 }),
+        };
+        /// <summary>
+        /// Chế khắc bản (enhance/cut_block_level.txt): detail ô, số món chính, số nguyên liệu cùng ô, tỉ lệ gốc (%), tỉ lệ cộng mỗi nguyên liệu
+        /// (%), mã P của khắc bản ra (vật phẩm 2/1/P, có trong PLATES), số khắc bản ra
+        /// </summary>
+        public static readonly VsCut[] CUTS =
+        {
+            new VsCut(113, 1, 3, 0, 34, 31262, 1),
+            new VsCut(114, 1, 3, 0, 34, 31263, 1),
+            new VsCut(115, 1, 3, 0, 34, 31264, 1),
+            new VsCut(116, 1, 3, 0, 34, 31261, 1),
+            new VsCut(117, 1, 3, 0, 34, 31265, 1),
         };
     }
 }

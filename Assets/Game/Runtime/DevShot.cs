@@ -138,7 +138,9 @@ namespace LacKiem.Runtime
         /// Thông không hợp, mở thẻ Nâng phẩm chất chọn sẵn món chính và hai nguyên liệu; "shop_cxx" mở quầy Chiết Xung Xã với danh vọng 6.500
         /// (mũ, áo, quần mở bán; nhẫn, ngọc bội còn khóa). Vòng E1: "vansuc_kb" cho vài khắc bản Linh Hoạt, Hoàn Mỹ (có bản khóa) rồi mở thẻ
         /// Mở khắc bản ở bước chọn dòng 2 của Khắc Bản Linh Hoạt Cấp 2 (Áo) ("+" là trang 2), "vansuc_kb4" ở bảng tóm tắt của Khắc Bản Hoàn Mỹ
-        /// Cấp 4 (Đầu) khóa, bộ Long Văn, hệ Hỏa; hai cảnh này không cần đứng gần Lưu Thi Anh. Trả mã bảng cần mở
+        /// Cấp 4 (Đầu) khóa, bộ Long Văn, hệ Hỏa; hai cảnh này không cần đứng gần Lưu Thi Anh. Vòng E3: "vansuc_cut" thêm năm áo và hai mũ
+        /// Hoàn Mỹ cấp 2 (một áo khóa, một áo +5) cùng một áo Vô Hạ cấp 2 không hợp, mở thẻ Chế khắc bản chọn sẵn áo đầu và ba nguyên liệu
+        /// ("+" chỉ một nguyên liệu, thấy lời nhắc thiếu món). Trả mã bảng cần mở
         /// </summary>
         static string VsSeed(LacKiem.Sim.Game g, string shot, bool pick)
         {
@@ -189,6 +191,13 @@ namespace LacKiem.Runtime
             {
                 Add("113_16", 1, 2); Add("115_12", 0, 0);
                 LacKiem.Runtime.UI.VanSucPanel.DevTab = 0; LacKiem.Runtime.UI.VanSucPanel.DevSel = mu;
+                return VanSuc.PANEL;
+            }
+            if (shot == "vansuc_cut")
+            {
+                var first = Add("113_16", 3, 5); Add("113_17", 3, 0); var lk = Add("113_18", 3, 0); lk.Bind = true; Add("113_19", 3, 2); Add("113_20", 3, 0);
+                Add("116_17", 3, 0); Add("116_18", 3, 1); Add("113_16", 2, 0);
+                LacKiem.Runtime.UI.VanSucPanel.DevTab = LacKiem.Runtime.UI.VanSucPanel.T_CUT; LacKiem.Runtime.UI.VanSucPanel.DevSel = first; LacKiem.Runtime.UI.VanSucPanel.DevMats = pick ? 1 : 3;
                 return VanSuc.PANEL;
             }
             if (shot == "vansuc_pc")
@@ -462,8 +471,8 @@ namespace LacKiem.Runtime
                     string shotTag = pid == "char_kx" || pid == "bag_kx" || pid == "shop_kx" ? pid : null;
                     if (shotTag != null) pid = KxSeed(g, shotTag, pick);
                     // Văn Sức (vòng D, E1, VsSeed): "char_vs", "char_vs+", "bag_vs", "vansuc", "vansuc_pc", "shop_cxx", "vansuc_kb", "vansuc_kb+",
-                    // "vansuc_kb4"; "vansuc", "vansuc_pc", "shop_cxx" đứng cạnh Lưu Thi Anh (mở khắc bản ở đâu cũng được)
-                    if (pid == "char_vs" || pid == "bag_vs" || pid == "vansuc" || pid == "vansuc_pc" || pid == "shop_cxx" || pid == "vansuc_kb" || pid == "vansuc_kb4")
+                    // "vansuc_kb4", "vansuc_cut", "vansuc_cut+"; "vansuc", "vansuc_pc", "shop_cxx", "vansuc_cut" đứng cạnh Lưu Thi Anh (mở khắc bản ở đâu cũng được)
+                    if (pid == "char_vs" || pid == "bag_vs" || pid == "vansuc" || pid == "vansuc_pc" || pid == "shop_cxx" || pid == "vansuc_kb" || pid == "vansuc_kb4" || pid == "vansuc_cut")
                     {
                         shotTag = pid;
                         var vn = pid == "char_vs" || pid == "bag_vs" || pid == "vansuc_kb" || pid == "vansuc_kb4" ? null : LacKiem.Data.World.Npc(VanSuc.NPC);

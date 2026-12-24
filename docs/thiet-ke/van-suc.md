@@ -66,13 +66,13 @@ Ký hiệu nguồn: **[S]** đọc thẳng từ bảng hay script của server J
 - **Chuỗi chỉ dẫn** ở Bách Hiểu Sinh (nhiệm vụ 414–429, từ cấp 90) thưởng đủ năm Khắc Bản Vỡ cấp 1, ba khắc bản đầu và Lưu Kim **[S]**. **[Đ]** Rút gọn thành một lần nhận ở Bách Hiểu Sinh khi đủ cấp 90: năm Khắc Bản Vỡ cấp 1 (mỗi ô một) và 3 Lưu Kim, vì chuỗi gốc cần map, quái, vật phẩm game chưa có.
 - **Tiệm danh vọng Chiết Xung Xã** (equip_shop 3079) bán khắc bản bằng Thái Nhất Đồng Quyển, Thiết Quyển của phó bản Kiếm Đãng Yến Vân, mở hàng theo danh vọng: mũ 0, áo 2000, quần 6000, trang sức 12000, ngọc bội 20000 **[S]**. Game chưa có phó bản và hai loại quyển này. **[Đ]** Đặt tiệm ở Lưu Thi Anh, mở hàng theo danh vọng của game (`c.Fame`) đúng các mốc server, giá bằng linh thạch khóa thay cho quyển: Khắc Bản Vỡ cấp 1 giá 300, Khắc Bản Vỡ cấp 2 giá 1.500, Khắc Bản Linh Hoạt cấp 2 giá 30.000 linh thạch khóa (tỉ lệ giữa ba mức theo số quyển của server: 1 Đồng Quyển, 1 Thiết Quyển + 1 nguyên liệu, 120 Thiết Quyển + 60 nguyên liệu).
 - **Lưu Kim, Thiên Văn Thạch**: VNG bán ở Ngự Các 80 và 50 xu, Lưu Kim mua về bị khóa **[V]**; server cho Lưu Kim rơi từ boss thế giới **[S]**. **[Đ]** Bán ở Ngự Các đúng giá VNG (160 và 100 linh thạch, bản khóa gấp 10).
-- Khắc bản cấp 3 rơi ở phó bản Kiếm Đãng Yến Vân (0,5–1%) **[S]**; khắc bản Hoàn Mỹ cấp 3, 4 từ quà, hoạt động **[S]**. **[Đ]** Chưa có nguồn cấp 3, 4 ở bản này (game chưa có phó bản), dữ liệu món cấp 3–6 vẫn nạp đủ.
+- Khắc bản cấp 3 rơi ở phó bản Kiếm Đãng Yến Vân (0,5–1%) **[S]**; khắc bản Hoàn Mỹ cấp 3, 4 từ quà, hoạt động **[S]**. **[Đ]** Chưa có nguồn cấp 3, 4 ở bản này (game chưa có phó bản), dữ liệu món cấp 3–6 vẫn nạp đủ. Từ vòng E3, Khắc Bản Hoàn Mỹ cấp 3 chế được từ bốn Văn Sức Hoàn Mỹ cấp 2 cùng ô ở Lưu Thi Anh theo bảng `enhance/cut_block_level.txt` của server **[S]** (đặt ở NPC này là **[Đ]**); khắc bản Hoàn Mỹ cấp 4 vẫn chưa có nguồn.
 
 ## 6. Giao diện
 
 - JX2: bảng nhân vật có hàng năm ô Văn Sức nằm ngang (trang PageUnderwear, ô Obj_24–28 cỡ 32×32 tại y = 340) **[S]**; VNG đặt hàng năm ô dưới bảng điểm công, thủ ngũ hành, mỗi hệ hai số đỏ (công) và xanh (thủ) **[V]**.
 - **[Đ]** Bảng Nhân vật của game thêm khối "Văn Sức": hàng năm ô nhỏ cùng hàng điểm công, thủ năm hệ; bản điện thoại đặt khối này ở cột thuộc tính (cuộn được). Thẻ đồ của Văn Sức có dòng Văn Sức (cấp, hệ, phẩm chất, kháng), ba dòng thuộc tính, dòng bộ (mặc bao nhiêu trên năm món).
-- NPC Lưu Thi Anh mở bảng Văn Sức có ba thẻ: Cường hóa, Nâng phẩm chất, Chiết Xung Xã (tiệm). Khi code: tiệm là nút riêng trong hộp thoại (vòng D), thẻ thứ ba là Mở khắc bản (vòng E1, mở được ở bất cứ đâu).
+- NPC Lưu Thi Anh mở bảng Văn Sức có ba thẻ: Cường hóa, Nâng phẩm chất, Chiết Xung Xã (tiệm). Khi code: tiệm là nút riêng trong hộp thoại (vòng D), thẻ thứ ba là Mở khắc bản (vòng E1, mở được ở bất cứ đâu), thẻ thứ tư là Chế khắc bản (vòng E3, đứng gần NPC).
 - Icon gốc 36 × 36 (a1) và 120 × 120 (a0), tên `<cấp>级<ô>纹饰<hệ>a1.spr` trong `\image\item\wenshi\`; đủ 328/330 tệp trong `~/personal/jx2-assets/raw/image` **[S]**. Hai bộ cùng cấp dùng chung icon. Không có model hay động tác trên người.
 
 ## 7. Điểm tiềm năng theo JX2
@@ -102,11 +102,12 @@ Quyết định **[Đ]** (theo yêu cầu bám sát JX2 server):
 3. **Vòng C — nguồn và NPC**: khắc bản dùng ra món, Lưu Kim, Thiên Văn Thạch ở Ngự Các, lần nhận chỉ dẫn ở Bách Hiểu Sinh, NPC Lưu Thi Anh với cường hóa, nâng phẩm chất, tiệm danh vọng; test.
 4. **Vòng D — giao diện**: khối Văn Sức trên bảng Nhân vật, thẻ đồ, bảng Văn Sức của Lưu Thi Anh; DevShot ba cỡ màn; ghi chú bàn giao.
 5. **Vòng E1 — mở khắc bản có chọn**: khắc bản Linh Hoạt, Hoàn Mỹ cho chọn bộ, hệ, từng dòng như server; thẻ Mở khắc bản; test, DevShot.
+6. **Vòng E3 — chế khắc bản Hoàn Mỹ cấp 3**: bốn Văn Sức Hoàn Mỹ cấp 2 cùng ô ra một khắc bản theo `cut_block_level.txt`; thẻ Chế khắc bản; test, DevShot.
 
 ## 9. Chưa làm, để vòng sau
 
 - Trùng luyện (đổi Văn Sức +10 lấy khắc bản cấp kế), Văn Sức cấp 5–7, phó bản Kiếm Đãng Yến Vân, kỹ năng "纹饰技能-涅槃" (có trong dữ liệu client, chưa rõ cách nối).
-- Sau vòng D: nguồn của khắc bản Hoàn Mỹ cấp 3, 4 (đã là món hàng, dùng được, chưa có chỗ nhận); bảng Văn Sức chưa có thẻ Chiết Xung Xã riêng (nút tiệm vẫn ở hộp thoại Lưu Thi Anh, mở bảng cửa hàng).
+- Sau vòng D: nguồn của khắc bản Hoàn Mỹ cấp 4 (đã là món hàng, dùng được, chưa có chỗ nhận; cấp 3 chế được từ vòng E3); bảng Văn Sức chưa có thẻ Chiết Xung Xã riêng (nút tiệm vẫn ở hộp thoại Lưu Thi Anh, mở bảng cửa hàng).
 - Người chơi ảo, auto không đụng Văn Sức (luật 22/12: auto trong game không đụng đồ).
 
 ## 10. Nguồn
@@ -192,7 +193,7 @@ Quyết định **[Đ]** (theo yêu cầu bám sát JX2 server):
 
 - **[S]** Server VN chỉ phát khắc bản Vỡ cấp 1–2 và Linh Hoạt cấp 2 qua tiệm Chiết Xung Xã và chuỗi chỉ dẫn của Bách Hiểu Sinh, cả hai đã có từ vòng C. Đường rơi duy nhất là quái Thục Sơn ở map 425, 428 (`settings/droprate/npcdroprateshushan*.ini`): quái thường rơi 0,1% và 0,01%, đầu mục gieo 10 lần với 25% mỗi lần. Món rơi ra lại là loại 2,95 (Long Văn, Phượng Văn, Hổ Văn, Hoa Văn), mà `armory_head.lua` không có mục mở trong `g_tItem`, nên trên server VN mở không ra. Game không thêm đường rơi này.
 - Lưu Kim và Thiên Văn Thạch rơi từ boss thế giới cấp 90 (thứ Bảy, Chủ nhật ở Đào Hoa đảo 102, Quang Minh đỉnh 508, Điểm Thương sơn 401, Vân Mộng Trạch 151; `function/world_boss/`). Hai món này còn đến từ lần lật bài sau mỗi ải của Kiếm Đãng Yến Vân (`missions/jiandangyanyun/`), lật trả phí cho Lưu Kim 5%, Thiên Văn Thạch 4%. Game chưa có sự kiện boss thế giới và chưa có Kiếm Đãng, nên hai món này hiện chỉ bán ở Ngự Các và đến từ chuỗi chỉ dẫn.
-- Khắc bản Hoàn Mỹ cấp 3 trên server VN chỉ đến từ quà Tân Thủ Lệnh của VNG ở mốc cấp 95–99 (`ksgvn/event/newplayer/newplayer_head.lua`). Khắc bản Hoàn Mỹ cấp 4, Thiên Hà Thủy Ngân, Điếu Văn Khắc Bản thì không có nguồn nào.
+- Khắc bản Hoàn Mỹ cấp 3 trên server VN đến từ quà Tân Thủ Lệnh của VNG ở mốc cấp 95–99 (`ksgvn/event/newplayer/newplayer_head.lua`), và có bảng chế từ bốn Văn Sức Hoàn Mỹ cấp 2 cùng ô (`settings/item/enhance/cut_block_level.txt`, chữ "Chế tạo Khắc Bản Cấp 3" của StringTable) nhưng không script nào trên server VN mở bảng này. Game không làm quà Tân Thủ Lệnh; bảng chế thì mở ở Lưu Thi Anh từ vòng E3. Khắc bản Hoàn Mỹ cấp 4, Thiên Hà Thủy Ngân, Điếu Văn Khắc Bản thì không có nguồn nào.
 - **[S]** Trùng luyện tắt trên server VN: mục 204 trong hộp thoại Lưu Thi Anh bị chú thích (`npc_liushiying.lua:11`), và nguyên liệu Thiên Hà Thủy Ngân, Điếu Văn Khắc Bản không có nguồn. Game cũng không làm.
 - Tách Văn Sức cấp 1–2 có bảng (`equip_recycle.txt` dòng 11, `equip_recycle_enhance.txt`: trả Lưu Kim theo cấp cường hóa, +1 được 1 viên, +10 được 20, +15 được 95, từ +13 trả thêm Thiên Văn Thạch). Chưa rõ NPC nào mở bảng này trên server VN, nên chưa làm.
 
@@ -200,3 +201,26 @@ Quyết định **[Đ]** (theo yêu cầu bám sát JX2 server):
 
 - Bộ sinh map (`Tools/Jx2Gen/jx2link.py` bước 5) lấy cấp quái theo `Level` trong NpcSort của tệp ini client. Có tám map đang ghi cấp 12–15: Võ Lâm Minh jx425, Ngưng Nguyệt Cung jx428, Sương Phong Nhai jx429, Thiên Long Tự jx6000, Quỳnh Kết jx6100, Hưng Khánh jx6200, Thất Lạc Nhai jx6300, Thế Ngoại Đào Viên jx8901. Với 425 và 428, mẫu server (`npcs.txt`) ghi quái Thục Sơn cấp 85–95. Sáu map còn lại chưa đối chiếu.
 - Chưa sửa, vì sửa ở bộ sinh sẽ đổi cả bãi luyện công của vùng Tây Nam và mốc sim. Việc này thuộc phần dựng thế giới, cần chủ dự án quyết. Khi sửa xong, quái 425, 428 nối được sang mẫu server sẽ tự nhận điểm ngũ hành của vòng E2.
+
+### Vòng E3, chế khắc bản Hoàn Mỹ cấp 3 (25/12/2026)
+
+- **[S]** Bảng `settings/item/enhance/cut_block_level.txt`: dòng 1–5 ứng detail 113–117. Món chính có Item_Count 1, Item_GDP `0;detail;-1`; thêm Stuff_1…3, mỗi cái 1 món cùng detail. SuccessProbability 0, ProbabilityAdd 34, AwardItem `2;1;31262` (113), 31263 (114), 31264 (115), 31261 (116), 31265 (117), AwardCount 1. Đó là năm Khắc Bản Hoàn Mỹ cấp 3 `kb_hm3_*` đã có từ vòng C. Ba nguyên liệu cho 0 + 3 × 34 = 102%, nên luôn thành công; bảng vẫn hiện tỉ lệ (68% khi mới có hai nguyên liệu).
+- **[S]** Điều kiện cấp món 2, phẩm chất Hoàn Mỹ không nằm trong bảng mà ở chữ của StringTable (TCVN3): LOC_IE2_CUT_BLOCK_MAKE "Chế tạo Khắc Bản Cấp 3", LOC_IE_CUT_BLOCK_NEED "Cần 4 Hoa Văn Hoàn Mỹ Cấp 2 cùng vị trí", LOC_IE_CUT_BLOCK_GET "Nhận được Khắc Bản Hoa Văn Cấp 3", LOC_IE2_CUT_BLOCK_MSG "Đặt vào 4 Hoa Văn Hoàn Mỹ Cấp 2 cùng vị trí, sẽ chế tạo được Khắc Bản Hoa Văn Cấp 3". **[Đ]** Bản Việt hóa gọi Văn Sức là "Hoa Văn"; game đổi thành "Văn Sức" và gọi khắc bản ra đúng tên món "Khắc Bản Hoàn Mỹ Cấp 3".
+- Dữ liệu: `gen_vansuc.py` đọc thêm bảng này ra `VanSuc.CUTS` (kiểu `VsCut` ở `Data/VanSuc.cs`: detail, số món chính, số nguyên liệu, tỉ lệ gốc, tỉ lệ cộng, mã P của khắc bản ra, số khắc bản), kiểm nguyên liệu cùng ô và khắc bản thưởng có trong `armory_head.lua`. Phần còn lại của `VanSucData.cs` sinh lại không đổi. `Data/VanSucSource.cs`: `CUT_LVL`, `CUT_Q`, `CUT_TITLE`, `CUT_MSG`, `CutOf`, `CutPlateId`, `CutNeed`, `CutOk`, `CutRate` (tối đa 100).
+- Lệnh (`Sim/Game.VanSuc.cs`): `VsCutMats(first)` cho nguyên liệu hợp lệ cùng ô với món đầu, `VsCutWhy(four)`, `VsCut(four)` trả `"ok" | "fail" | "no"`. Thành công thì cả bốn món rời hành trang, khắc bản vào `c.Mats` (bản khóa khi có món khóa), nhật ký báo, phát `LootEvent`, tăng `Rev`. Không cần ô trống vì bốn món rời túi. RNG riêng `VsRng` chỉ dùng khi tỉ lệ dưới 100 (bảng hiện tại không có). Không đổi `SAVE_V`.
+- **[Đ]** Trên server VN không script nào mở bảng này. Game đặt nó ở Thiên Công Xảo Thủ Lưu Thi Anh, phải đứng gần như thẻ Cường hóa.
+- **[Đ]** Cả bốn món lấy từ hành trang, không lấy món đang mặc. Cường hóa của chúng mất theo. Có món khóa thì khắc bản ra là bản khóa, như luật nâng phẩm chất.
+- **[Đ]** Nếu sau này bảng cho tỉ lệ dưới 100 mà lần chế hỏng thì mất ba nguyên liệu, giữ món đầu, như nâng phẩm chất (lõi `CommonEnhanceItem` của server không có trong bản offline). Với bảng hiện tại trường hợp này không xảy ra.
+- Giao diện: thẻ thứ tư "Chế khắc bản" (`T_CUT`) của bảng `vansuc`. Đứng xa NPC thì nhắc và có nút Đi tới như hai thẻ đầu.
+  - Trái là Văn Sức Hoàn Mỹ cấp 2 trong hành trang, gom theo ô (tiêu đề "Áo (5)"…); chạm một món để chọn làm món đầu.
+  - Giữa là `GearUi.GoodsCard` của khắc bản sẽ nhận.
+  - Phải là món đầu, số nguyên liệu đã chọn trên ba, tỉ lệ, khắc bản nhận được; khi thiếu món thì in lời LOC_IE2_CUT_BLOCK_MSG. Có cảnh báo bốn món mất hẳn kể cả cường hóa, cảnh báo khi có món khóa, rồi danh sách nguyên liệu cùng ô chọn tối đa ba món.
+  - Nút "Chế tạo" ghim ở đáy (ấn "ren" của `UiIcons`).
+- DevShot: `-lk-panel vansuc_cut,vansuc_cut+` (`DevShot.VsSeed`, đứng cạnh Lưu Thi Anh): năm áo và hai mũ Hoàn Mỹ cấp 2 (một áo khóa, một áo +5) cùng một áo Vô Hạ không hợp; chọn sẵn ba nguyên liệu, "+" chỉ một. Ảnh thu nhỏ đã soi (máy tính 1600 × 900 dpr 1; điện thoại ngang 2532 × 1170 và dọc 1170 × 2532, dpr 3): `/tmp/claude-1000/-home-tuanpham-personal-LacKiem/b196f296-bf03-4af9-b138-618b15f4b8aa/scratchpad/vsE3/desk_vansuc_cut_s.png`, `/tmp/claude-1000/-home-tuanpham-personal-LacKiem/b196f296-bf03-4af9-b138-618b15f4b8aa/scratchpad/vsE3/desk_vansuc_cut2_s.png`, `/tmp/claude-1000/-home-tuanpham-personal-LacKiem/b196f296-bf03-4af9-b138-618b15f4b8aa/scratchpad/vsE3/land_vansuc_cut_s.png`, `/tmp/claude-1000/-home-tuanpham-personal-LacKiem/b196f296-bf03-4af9-b138-618b15f4b8aa/scratchpad/vsE3/land_vansuc_cut2_s.png`, `/tmp/claude-1000/-home-tuanpham-personal-LacKiem/b196f296-bf03-4af9-b138-618b15f4b8aa/scratchpad/vsE3/tall_vansuc_cut_s.png`, `/tmp/claude-1000/-home-tuanpham-personal-LacKiem/b196f296-bf03-4af9-b138-618b15f4b8aa/scratchpad/vsE3/tall_vansuc_cut2_s.png`. Bốn thẻ vừa một hàng ở cả ba cỡ, không thấy tràn, đè hay chữ cụt.
+- Test `Tests/EditMode/VanSucCutTests.cs` (5 test):
+  - Bảng đúng server.
+  - Đủ bốn món ra đúng khắc bản cùng ô và mất bốn món.
+  - Sai cấp, sai phẩm chất, khác ô, thiếu hay thừa món, trùng món, món đang mặc đều bị từ chối mà không trừ gì.
+  - Có món khóa thì ra bản khóa.
+  - Đứng xa Lưu Thi Anh bị từ chối.
+- Toàn bộ 474 test qua (1 bỏ qua như trước).

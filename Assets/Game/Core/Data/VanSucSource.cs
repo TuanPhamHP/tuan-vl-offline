@@ -1,7 +1,8 @@
 // Văn Sức vòng C (docs/thiet-ke/van-suc.md mục 5, 11): nguồn nhận và NPC. Khắc bản, Lưu Kim, Thiên Văn Thạch là món hàng xếp chồng trong
 // c.Mats (thẻ ở ItemLooks.GOODS_LOOKS, icon gốc JX2 ở atlas món hàng do Tools/Jx2Gen/gen_goods.py sinh); tiệm danh vọng Chiết Xung Xã là
 // một quầy của Shops.ALL; hai NPC của Võ Lâm Minh đứng ở Đại Lý phủ. Vòng E1: khắc bản Linh Hoạt, Hoàn Mỹ mở có chọn bộ, hệ, từng dòng như
-// server (VsPick, PlateChoices, PickWhy, MakePicked); Khắc Bản Vỡ vẫn mở ngẫu nhiên. Lệnh ở Sim/Game.VanSuc.cs.
+// server (VsPick, PlateChoices, PickWhy, MakePicked); Khắc Bản Vỡ vẫn mở ngẫu nhiên. Vòng E3: chế Khắc Bản Hoàn Mỹ cấp 3 từ bốn Văn Sức
+// Hoàn Mỹ cấp 2 cùng ô (CUTS, CutOk, CutRate). Lệnh ở Sim/Game.VanSuc.cs.
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -216,6 +217,40 @@ namespace LacKiem.Data
             var it = MakeWith(PlatePiece(pl, p.Ele, p.Suit), pl.Q, id, p.L1, p.L2, p.L3); it.Plus = pl.Plus;
             return it;
         }
+
+        /* ---------- Chế khắc bản Hoàn Mỹ cấp 3 (vòng E3, enhance/cut_block_level.txt) ---------- */
+
+        /// <summary>
+        /// Món đặt vào chế khắc bản phải là Văn Sức cấp món CUT_LVL, phẩm chất CUT_Q (LOC_IE_CUT_BLOCK_NEED của StringTable: "Cần 4 Hoa Văn
+        /// Hoàn Mỹ Cấp 2 cùng vị trí"; bảng cut_block_level chỉ ghi detail)
+        /// </summary>
+        public const int CUT_LVL = 2, CUT_Q = 3;
+        /// <summary>Tên thao tác và lời nhắc của server (LOC_IE2_CUT_BLOCK_MAKE, LOC_IE2_CUT_BLOCK_MSG), bản Việt hóa gọi Văn Sức là "Hoa Văn", game dùng "Văn Sức"</summary>
+        public const string CUT_TITLE = "Chế tạo Khắc Bản Cấp 3";
+        public const string CUT_MSG = "Đặt vào 4 Văn Sức Hoàn Mỹ Cấp 2 cùng vị trí, sẽ chế tạo được Khắc Bản Hoàn Mỹ Cấp 3.";
+        /// <summary>Dòng chế khắc bản của ô detail (CUTS); null nếu không có</summary>
+        public static VsCut CutOf(int detail)
+        {
+            foreach (var x in CUTS) if (x.Detail == detail) return x;
+            return null;
+        }
+        /// <summary>Id món hàng của khắc bản mà dòng chế cut ra (AwardItem 2/1/P, khắc bản Hoàn Mỹ cấp 3 kb_hm3_*); null nếu không có</summary>
+        public static string CutPlateId(VsCut cut)
+        {
+            if (cut == null) return null;
+            foreach (var p in PLATES) if (p.P == cut.Award) return PlateId(p);
+            return null;
+        }
+        /// <summary>Số món cùng ô phải đặt vào (món chính cộng nguyên liệu: 1 + 3)</summary>
+        public static int CutNeed(VsCut cut) => cut == null ? 0 : cut.Main + cut.Stuff;
+        /// <summary>Món đặt được vào chế khắc bản (Văn Sức cấp CUT_LVL, phẩm chất CUT_Q, ô có dòng trong CUTS)</summary>
+        public static bool CutOk(Item it)
+        {
+            var p = Piece(it?.T);
+            return p != null && p.Lvl == CUT_LVL && it.Q == CUT_Q && CutOf(p.Detail) != null;
+        }
+        /// <summary>Tỉ lệ thành công (%) của dòng cut với n nguyên liệu: SuccessProbability + n × ProbabilityAdd, tối đa 100 (ba nguyên liệu 0 + 3 × 34 = 102)</summary>
+        public static double CutRate(VsCut cut, int n) => cut == null ? 0 : Math.Max(0, Math.Min(100, cut.Base + Math.Max(0, n) * cut.Add));
 
         /// <summary>Hàng của tiệm Chiết Xung Xã: mỗi ô Khắc Bản Vỡ cấp 1, Vỡ cấp 2, Linh Hoạt cấp 2 (thứ tự equip_shop 3079), giá linh thạch khóa, mốc danh vọng theo ô</summary>
         public static ShopGood[] ShopGoods()

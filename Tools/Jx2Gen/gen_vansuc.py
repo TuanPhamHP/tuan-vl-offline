@@ -1,10 +1,11 @@
 # Sinh dữ liệu Văn Sức (纹饰, trang bị ngũ hành JX2, docs/thiet-ke/van-suc.md) cho game:
 #   Assets/Game/Core/Data/VanSucData.cs   món Văn Sức (mã mẫu, ô, tên, lời dẫn, cấp món, hệ, mã bộ), ba nhóm dòng của script tạo món
 #                                         (tỉ trọng theo phần mũ, áo, quần, trang sức; mã dòng theo cấp món 1–4), hiệu ứng của các mã dòng,
-#                                         bộ năm món, bảng cường hóa +0…+15, bảng phẩm chất, khắc bản (để vòng C dùng)
+#                                         bộ năm món, bảng cường hóa +0…+15, bảng phẩm chất, khắc bản (để vòng C dùng), bảng chế
+#                                         khắc bản cấp 3 từ bốn Văn Sức cùng ô (vòng E3)
 # Tệp này lên git để lõi game chạy được cả khi máy không có Jx2Data; tên, icon của món vẫn có trong mẫu Jx2Data/items.tsv (gen_items.py).
 # Nguồn: bảng và script RỜI của server JX2 offline (extract/server, không dùng pak_settings_s): settings/item/armory.txt,
-# item_attribute.txt, suit_attribute.txt, enhance/armory_level.txt, enhance/armory_quality.txt và
+# item_attribute.txt, suit_attribute.txt, enhance/armory_level.txt, enhance/armory_quality.txt, enhance/cut_block_level.txt và
 # script/isolate/functions/armory/item/armory_head.lua (g_tMagicAttribute, g_tItem, g_tItem_NB, g_tArmory). Chữ trong bảng giải mã từng ô
 # (TCVN3 hay GBK) bằng tools/rules/common.py của jx2-assets; script đọc bytes, bỏ chú thích "--" rồi giải mã từng dòng.
 # Chạy: python3 -I Tools/Jx2Gen/gen_vansuc.py [thư mục server] [thư mục jx2-assets]
@@ -199,11 +200,30 @@ qh = ql[0]
 quality = [(num(c[qh.index('ProbabilityAdd')]), num(c[qh.index('AttributeLevelAdd')])) for c in ql[1:]]
 assert len(quality) == 4
 
+# ---------- Chế khắc bản (enhance/cut_block_level.txt): món chính và ba nguyên liệu cùng detail ra một khắc bản cấp 3 ----------
+cb = rows(os.path.join(ITEM, 'enhance', 'cut_block_level.txt'))
+CB = {k: i for i, k in enumerate(cb[0])}
+cuts = []
+for c in cb[1:]:
+    gdp = c[CB['Item_GDP']].split(';')
+    if gdp[0].strip() != '0': continue  # dòng 0 là dòng mẫu (2;1;-1, không có thưởng)
+    det = int(gdp[1]); stuff = 0
+    for k in (1, 2, 3):
+        if not num(c[CB['Stuff_%d_Need' % k]]): continue
+        sg = c[CB['Stuff_%d_GDP' % k]].split(';')
+        assert sg[0].strip() == '0' and int(sg[1]) == det, 'nguyên liệu khác ô ở dòng %s' % c[0]
+        stuff += num(c[CB['Stuff_%d_Count' % k]])
+    aw = [int(x) for x in c[CB['AwardItem']].split(';')]
+    assert any((p['g'], p['d'], p['p']) == tuple(aw) for p in plates), 'khắc bản thưởng %s không có trong armory_head.lua' % aw
+    cuts.append(dict(det=det, main=num(c[CB['Item_Count']]), stuff=stuff, base=num(c[CB['SuccessProbability']]), add=num(c[CB['ProbabilityAdd']]),
+                     award=aw[2], n=num(c[CB['AwardCount']])))
+assert sorted(x['det'] for x in cuts) == [113, 114, 115, 116, 117], 'bảng chế khắc bản phải đủ năm ô'
+
 # ---------- Ghi C# ----------
 with open(OUT, 'w', encoding='utf-8') as fh:
     w = fh.write
-    w('// Sinh bởi Tools/Jx2Gen/gen_vansuc.py, đừng sửa tay. Nguồn: bảng armory, item_attribute, suit_attribute, armory_level, armory_quality và\n')
-    w('// script armory_head.lua của server JX2 offline (docs/thiet-ke/van-suc.md).\n')
+    w('// Sinh bởi Tools/Jx2Gen/gen_vansuc.py, đừng sửa tay. Nguồn: bảng armory, item_attribute, suit_attribute, armory_level, armory_quality,\n')
+    w('// cut_block_level và script armory_head.lua của server JX2 offline (docs/thiet-ke/van-suc.md).\n')
     w('using System.Collections.Generic;\n\nnamespace LacKiem.Data\n{\n    public static partial class VanSuc\n    {\n')
     w('        /// <summary>Món Văn Sức (armory.txt): mã mẫu, ô, detail, tên, lời dẫn, cấp món 1–6, hệ, mã bộ (0 là không thuộc bộ)</summary>\n')
     w('        public static readonly VsPiece[] PIECES =\n        {\n')
@@ -246,9 +266,15 @@ with open(OUT, 'w', encoding='utf-8') as fh:
         ls = 'null' if p['lines'] is None else 'new[] { %s }' % ', '.join('new[] { %s }' % ', '.join(map(str, z)) for z in p['lines'])
         ss = 'null' if not p['suits'] else 'new[] { %s }' % ', '.join(map(str, p['suits']))
         w('            new VsPlate(%d, %d, %d, %s, %d, %d, %s, %d, %d, %s, %s),\n' % (p['g'], p['d'], p['p'], q(p['name']), p['det'], p['lvl'], q(p['kind']), p['q'], p.get('plus', 0), ls, ss))
+    w('        };\n')
+    w('        /// <summary>\n        /// Chế khắc bản (enhance/cut_block_level.txt): detail ô, số món chính, số nguyên liệu cùng ô, tỉ lệ gốc (%), tỉ lệ cộng mỗi nguyên liệu\n')
+    w('        /// (%), mã P của khắc bản ra (vật phẩm 2/1/P, có trong PLATES), số khắc bản ra\n        /// </summary>\n')
+    w('        public static readonly VsCut[] CUTS =\n        {\n')
+    for x in cuts:
+        w('            new VsCut(%d, %d, %d, %d, %d, %d, %d),\n' % (x['det'], x['main'], x['stuff'], x['base'], x['add'], x['award'], x['n']))
     w('        };\n    }\n}\n')
 
 cnt = {}
 for p in pieces: cnt[p['lvl']] = cnt.get(p['lvl'], 0) + 1
-print('Văn Sức: %d món (theo cấp %s, giao dịch được %d), %d dòng trong 3 nhóm, %d mã dòng, %d bộ, %d khắc bản -> %s' % (
-    len(pieces), dict(sorted(cnt.items())), sum(1 for p in pieces if p['trade'] == 0), len(lines), len(attrs), len(suits), len(plates), os.path.relpath(OUT, REPO)))
+print('Văn Sức: %d món (theo cấp %s, giao dịch được %d), %d dòng trong 3 nhóm, %d mã dòng, %d bộ, %d khắc bản, %d dòng chế khắc bản -> %s' % (
+    len(pieces), dict(sorted(cnt.items())), sum(1 for p in pieces if p['trade'] == 0), len(lines), len(attrs), len(suits), len(plates), len(cuts), os.path.relpath(OUT, REPO)))

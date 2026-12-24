@@ -12,7 +12,8 @@ namespace LacKiem.Runtime.UI
     /// Bảng Văn Sức của Thiên Công Xảo Thủ Lưu Thi Anh (docs/thiet-ke/van-suc.md mục 4, 6; vòng D, E1), mở từ hộp thoại NPC hoặc từ nút
     /// Dùng của khắc bản Linh Hoạt, Hoàn Mỹ ở Túi đồ (Want). Thẻ thứ ba Mở khắc bản (vòng E1) không cần đứng gần NPC: danh sách khắc bản
     /// đang có, các bước như script server (bộ nếu cấp 4, ngũ hành, dòng 1, dòng 2 trang 9 dòng, dòng 3, tóm tắt có thẻ đồ của món sẽ nhận),
-    /// mỗi bước có Trở lại, Rời khỏi; Xác nhận gọi Game.VsOpenPlate. Hai thẻ đầu:
+    /// mỗi bước có Trở lại, Rời khỏi; Xác nhận gọi Game.VsOpenPlate. Thẻ thứ tư Chế khắc bản (vòng E3, phải đứng gần NPC): bốn Văn Sức Hoàn
+    /// Mỹ cấp 2 cùng ô trong hành trang ra một Khắc Bản Hoàn Mỹ cấp 3 (Game.VsCut). Hai thẻ đầu:
     /// Cường hóa (cấp hiện tại và cấp kế, điểm thủ đúng hệ, Lưu Kim, Thiên Văn Thạch, tỉ lệ, hỏng thì ra sao, công tắc dùng đá) và Nâng
     /// phẩm chất (nguyên liệu hợp lệ trong hành trang chọn tối đa ba món, tỉ lệ, nguyên liệu mất dù thành hay hỏng). Trái là danh sách Văn
     /// Sức (đang mặc trước, rồi trong hành trang), giữa là thẻ đồ của món đang chọn, phải là phần việc của thẻ với nút chính ghim ở đáy.
@@ -39,16 +40,16 @@ namespace LacKiem.Runtime.UI
         const float D_LIST = 280, D_CARD = 270, D_H = 540;
         /// <summary>Thẻ Mở khắc bản ở máy tính: cột danh sách khắc bản, cột thẻ hẹp hơn để cột chọn đủ rộng</summary>
         const float D_KLIST = 240, D_KCARD = 250;
-        const string TAB_CH = "Cường hóa", TAB_PC = "Nâng phẩm chất", TAB_KB = "Mở khắc bản";
-        /// <summary>Thẻ Mở khắc bản (vòng E1)</summary>
-        public const int T_KB = 2;
+        const string TAB_CH = "Cường hóa", TAB_PC = "Nâng phẩm chất", TAB_KB = "Mở khắc bản", TAB_CUT = "Chế khắc bản";
+        /// <summary>Thẻ Mở khắc bản (vòng E1), thẻ Chế khắc bản (vòng E3)</summary>
+        public const int T_KB = 2, T_CUT = 3;
         /// <summary>
         /// Các bước của thẻ Mở khắc bản theo armory_box_nb.lua, armory_box_nb_lv4.lua: hộp xác nhận "[Cấp N][+0][Hoàn Mỹ]", chọn bộ (chỉ cấp 4),
         /// ngũ hành, dòng 1, 2, 3, bảng tóm tắt Xác nhận
         /// </summary>
         public const int K_INTRO = 0, K_SUIT = 1, K_ELE = 2, K_L1 = 3, K_L2 = 4, K_L3 = 5, K_SUM = 6;
 
-        /// <summary>Chỉ để chụp soi (DevShot "vansuc", "vansuc_pc"): thẻ mở sẵn, món chọn sẵn, số nguyên liệu chọn sẵn</summary>
+        /// <summary>Chỉ để chụp soi (DevShot "vansuc", "vansuc_pc", "vansuc_cut"): thẻ mở sẵn, món chọn sẵn, số nguyên liệu chọn sẵn</summary>
         public static int DevTab = -1;
         public static Item DevSel;
         public static int DevMats;
@@ -72,6 +73,9 @@ namespace LacKiem.Runtime.UI
         string plate;
         int step, page;
         VsPick pick = new VsPick();
+        /// <summary>Thẻ Chế khắc bản: món đầu và các nguyên liệu cùng ô đã chọn (tối đa VsCut.Stuff)</summary>
+        Item cutMain;
+        readonly List<Item> cutMats = new List<Item>();
 
         int F(int s) => Sheet ? s : s + 1;
 
@@ -83,6 +87,8 @@ namespace LacKiem.Runtime.UI
             plate = null; step = K_INTRO; page = 0; pick = new VsPick();
             if (want != null) { tab = T_KB; plate = want; want = null; }
             else if (tab == T_KB && DevPlate != null) { plate = DevPlate; pick = DevPick?.Clone() ?? new VsPick(); step = DevStep >= 0 ? DevStep : K_INTRO; page = DevPage; }
+            cutMain = null; cutMats.Clear();
+            if (tab == T_CUT && DevSel != null) { cutMain = DevSel; foreach (var x in g.VsCutMats(cutMain)) { if (cutMats.Count >= DevMats) break; cutMats.Add(x); } }
         }
 
         static string[] plateIds;
@@ -146,20 +152,21 @@ namespace LacKiem.Runtime.UI
             /* ---- Thẻ, nguyên liệu đang có ---- */
             var top = Row(); top.style.flexShrink = 0; top.style.marginBottom = 4;
             top.Add(GearUi.Tab(TAB_CH, tab == 0, () => SetTab(0))); top.Add(GearUi.Tab(TAB_PC, tab == 1, () => SetTab(1)));
-            top.Add(GearUi.Tab(TAB_KB, tab == T_KB, () => SetTab(T_KB)));
+            top.Add(GearUi.Tab(TAB_KB, tab == T_KB, () => SetTab(T_KB))); top.Add(GearUi.Tab(TAB_CUT, tab == T_CUT, () => SetTab(T_CUT)));
             var sp = GearUi.El(); sp.style.flexGrow = 1; top.Add(sp);
-            if (!tall && tab != T_KB) { top.Add(Chip(g, VanSuc.LUU_KIM)); top.Add(Chip(g, VanSuc.THIEN_VAN)); }
+            if (!tall && tab < T_KB) { top.Add(Chip(g, VanSuc.LUU_KIM)); top.Add(Chip(g, VanSuc.THIEN_VAN)); }
             Body.Add(top);
             // Mở khắc bản ở bất cứ đâu (server): không cần Lưu Kim, Thiên Văn Thạch hay đứng gần Lưu Thi Anh
             if (tab == T_KB) { RenderPlates(g, tall); return; }
-            if (tall) { var ch = Row(true); ch.style.flexShrink = 0; ch.style.marginBottom = 4; ch.Add(Chip(g, VanSuc.LUU_KIM)); ch.Add(Chip(g, VanSuc.THIEN_VAN)); Body.Add(ch); }
+            if (tall && tab < T_KB) { var ch = Row(true); ch.style.flexShrink = 0; ch.style.marginBottom = 4; ch.Add(Chip(g, VanSuc.LUU_KIM)); ch.Add(Chip(g, VanSuc.THIEN_VAN)); Body.Add(ch); }
             if (!g.Near(VanSuc.ROLE))
             {
                 var r = Row(true); r.style.flexShrink = 0; r.style.marginBottom = 4;
-                r.Add(Lbl("Đang đứng xa Thiên Công Xảo Thủ Lưu Thi Anh (Đại Lý phủ), lại gần mới cường hóa, nâng phẩm chất được.", F(12), Theme.NG));
+                r.Add(Lbl("Đang đứng xa Thiên Công Xảo Thủ Lưu Thi Anh (Đại Lý phủ), lại gần mới " + (tab == T_CUT ? "chế khắc bản" : "cường hóa, nâng phẩm chất") + " được.", F(12), Theme.NG));
                 if (g.Map?.Def?.Id == VanSuc.NPC_MAP) r.Add(GearUi.BtnSub("Đi tới", () => g.GoNpc(VanSuc.NPC), F(12)));
                 Body.Add(r);
             }
+            if (tab == T_CUT) { RenderCut(g, tall); return; }
 
             if (own.Count == 0)
             {
@@ -724,6 +731,151 @@ namespace LacKiem.Runtime.UI
             Note = "Nhận được " + Items.ItemName(it) + " (" + VanSuc.QName(it.Q) + ")" + (it.Bind == true ? ", món bị khóa" : "") + ". Xem ở Túi đồ, cường hóa ở thẻ " + TAB_CH + ".";
             Leave();
             if (g.VsHave(plate) < 1) plate = null;
+        }
+
+        /* ---------- Thẻ Chế khắc bản (vòng E3, enhance/cut_block_level.txt) ---------- */
+
+        /// <summary>Văn Sức Hoàn Mỹ cấp 2 trong hành trang (đặt được vào chế khắc bản), gom theo ô theo thứ tự SHOP_DETAIL, trong ô theo thứ tự túi</summary>
+        static List<Item> CutOwned(Game g)
+        {
+            var r = new List<Item>();
+            foreach (int d in VanSuc.SHOP_DETAIL) foreach (var it in g.C.Bag) if (VanSuc.CutOk(it) && VanSuc.Piece(it.T).Detail == d) r.Add(it);
+            return r;
+        }
+        static string PartTab(int detail) { int i = System.Array.IndexOf(VanSuc.SHOP_DETAIL, detail); return i >= 0 ? VanSuc.SHOP_TABS[i] : ""; }
+        /// <summary>Bốn món sẽ đặt vào: món đầu rồi các nguyên liệu đã chọn</summary>
+        List<Item> CutFour() { var r = new List<Item>(); if (cutMain != null) r.Add(cutMain); r.AddRange(cutMats); return r; }
+
+        /// <summary>Thẻ Chế khắc bản: danh sách Văn Sức Hoàn Mỹ cấp 2 theo ô, thẻ của khắc bản sẽ nhận, phần chọn nguyên liệu với nút Chế tạo ở đáy</summary>
+        void RenderCut(Game g, bool tall)
+        {
+            var all = CutOwned(g);
+            if (cutMain != null && !all.Contains(cutMain)) { cutMain = null; cutMats.Clear(); }
+            if (cutMain == null && all.Count > 0) cutMain = all[0];
+            var cands = g.VsCutMats(cutMain);
+            cutMats.RemoveAll(x => !cands.Contains(x));
+            if (all.Count == 0)
+            {
+                if (!string.IsNullOrEmpty(Msg) || !string.IsNullOrEmpty(Note))
+                {
+                    var m = Lbl(Msg ?? Note, F(12), Msg != null ? Theme.NG : Theme.OK, true); m.style.flexShrink = 0; m.style.marginBottom = 6; m.style.whiteSpace = WhiteSpace.Normal; Body.Add(m);
+                }
+                var e = GearUi.El(); GearUi.Bg(e, Theme.BG1, 0.8f); GearUi.Bd(e, Theme.Col(Theme.LINE)); Radius(e, 3); e.style.paddingLeft = e.style.paddingRight = 18;
+                e.style.paddingTop = e.style.paddingBottom = 24; e.style.flexShrink = 0;
+                var l = Lbl(VanSuc.CUT_MSG + " Chưa có Văn Sức Hoàn Mỹ Cấp 2 nào trong hành trang; Văn Sức này mở từ Khắc Bản Linh Hoạt Cấp 2 (tiệm Chiết Xung Xã của Lưu Thi Anh) ở thẻ " + TAB_KB + ".", F(13), Theme.TX3);
+                l.style.unityTextAlign = TextAnchor.MiddleCenter; l.style.whiteSpace = WhiteSpace.Normal; e.Add(l); Body.Add(e);
+                return;
+            }
+            var cut = VanSuc.CutOf(VanSuc.Piece(cutMain.T).Detail); string pid = VanSuc.CutPlateId(cut);
+            if (tall)
+            {
+                var lc = GearUi.El(); lc.style.height = S_TLIST; lc.style.flexShrink = 0; lc.style.marginBottom = 6;
+                lc.Add(CutList(g, all, 0)); Body.Add(lc);
+                var sv = Scroll(); sv.verticalScroller.style.width = 4; sv.style.minHeight = 0;
+                sv.Add(CutInfo(g, cut, pid, cands));
+                var gap = GearUi.El(); gap.style.height = 8; sv.Add(gap);
+                var cw = GearUi.El(); cw.style.alignItems = Align.Center; cw.Add(CutCard(g, pid, 300)); sv.Add(cw);
+                Body.Add(sv);
+                AddCutFoot(g, Body, cut);
+                return;
+            }
+            var row = Row(); row.style.alignItems = Align.Stretch; row.style.flexGrow = 1; row.style.flexShrink = 1; row.style.minHeight = 0;
+            float lw = Sheet ? S_LIST : D_KLIST, cwd = Sheet ? S_CARD : D_KCARD;
+            var lcw = GearUi.El(); lcw.style.width = lw; lcw.style.flexShrink = 0; lcw.style.minHeight = 0;
+            lcw.Add(CutList(g, all, Sheet ? 0 : D_H)); row.Add(lcw);
+            var cc = GearUi.El(); cc.style.width = cwd + 8; cc.style.flexShrink = 0; cc.style.marginLeft = 8; cc.style.minHeight = 0;
+            var cs = Sheet ? Scroll() : GearUi.ScrollMax(D_H); cs.verticalScroller.style.width = 4;
+            cs.Add(CutCard(g, pid, cwd)); cc.Add(cs); row.Add(cc);
+            var ac = GearUi.El(); ac.style.flexGrow = 1; ac.style.flexShrink = 1; ac.style.flexBasis = 0; ac.style.minWidth = 0; ac.style.marginLeft = 8; ac.style.minHeight = 0;
+            var asv = Sheet ? Scroll() : GearUi.ScrollMax(D_H - 60); asv.verticalScroller.style.width = 4;
+            asv.Add(CutInfo(g, cut, pid, cands)); ac.Add(asv);
+            AddCutFoot(g, ac, cut);
+            row.Add(ac);
+            Body.Add(row);
+        }
+
+        /// <summary>Danh sách Văn Sức Hoàn Mỹ cấp 2 gom theo ô (tiêu đề "Áo (4)"…); chạm một món để chọn làm món đầu</summary>
+        ScrollView CutList(Game g, List<Item> all, float maxH)
+        {
+            var sv = maxH > 0 ? GearUi.ScrollMax(maxH) : Scroll(); sv.verticalScroller.style.width = 4;
+            int last = -1;
+            foreach (var it in all)
+            {
+                int d = VanSuc.Piece(it.T).Detail;
+                if (d != last) { int n = 0; foreach (var x in all) if (VanSuc.Piece(x.T).Detail == d) n++; sv.Add(ListHead(PartTab(d) + " (" + Fmt.Num(n) + ")")); last = d; }
+                var m = it;
+                sv.Add(ItemRow(g, it, it == cutMain, false, () => { if (cutMain == m) return; cutMain = m; cutMats.Clear(); Msg = null; Note = null; Host.Refresh(); }));
+            }
+            return sv;
+        }
+
+        /// <summary>Thẻ món hàng của khắc bản sẽ nhận (tranh nhỏ lại ở dạng tờ)</summary>
+        VisualElement CutCard(Game g, string pid, float w)
+        {
+            if (pid == null) return GearUi.El();
+            GearUi.ArtScale = Sheet ? 0.4f : 1;
+            try { return GearUi.GoodsCard(g, pid, w); }
+            finally { GearUi.ArtScale = 1; }
+        }
+
+        /// <summary>Phần chọn: món đầu, số nguyên liệu, tỉ lệ, khắc bản nhận, cảnh báo mất món, món khóa; danh sách nguyên liệu cùng ô chọn tối đa ba món</summary>
+        VisualElement CutInfo(Game g, VsCut cut, string pid, List<Item> cands)
+        {
+            var box = GearUi.El(); int n = cutMats.Count;
+            box.Add(Head2(VanSuc.CUT_TITLE));
+            box.Add(KV("Món đầu", Items.ItemName(cutMain) + " (" + PartTab(cut.Detail) + ")", Theme.QHex(cutMain.Q)));
+            box.Add(KV("Nguyên liệu", "đã chọn " + Fmt.Num(n) + "/" + Fmt.Num(cut.Stuff) + ", mỗi món +" + Fmt.Num(cut.Add) + "%"));
+            double rate = VanSuc.CutRate(cut, n);
+            box.Add(KV("Tỉ lệ thành công", n > 0 ? Fmt.Num(rate) + "%" : "chưa chọn nguyên liệu", n > 0 ? RateCol(rate) : Theme.TX3));
+            box.Add(KV("Nhận được", Fmt.Num(cut.Count) + " " + (ItemLooks.Goods(pid)?.Name ?? pid), Theme.AFF));
+            if (n < cut.Stuff) box.Add(Note2(VanSuc.CUT_MSG, Theme.TX2));
+            box.Add(Note2("Cả " + Fmt.Num(VanSuc.CutNeed(cut)) + " món đặt vào đều mất hẳn, kể cả cấp cường hóa của chúng.", Theme.BON));
+            bool bind = cutMain.Bind == true; foreach (var x in cutMats) if (x.Bind == true) bind = true;
+            if (bind) box.Add(Note2("Có món khóa: khắc bản nhận được sẽ bị khóa.", Theme.NG));
+            var h = Lbl("Nguyên liệu cùng vị trí trong hành trang (" + Fmt.Num(cands.Count) + ")", F(11), Theme.Cur.Ac, true); h.style.marginTop = 8; h.style.marginBottom = 3; h.style.flexShrink = 0; box.Add(h);
+            if (cands.Count == 0) box.Add(Note2("Chưa có Văn Sức Hoàn Mỹ Cấp 2 nào khác cùng vị trí " + PartTab(cut.Detail) + " trong hành trang (món đang mặc thì tháo ra trước)."));
+            foreach (var x in cands)
+            {
+                var m = x; bool on = cutMats.Contains(x);
+                box.Add(ItemRow(g, x, on, true, () =>
+                {
+                    Msg = null; Note = null;
+                    if (cutMats.Contains(m)) cutMats.Remove(m);
+                    else if (cutMats.Count >= cut.Stuff) Msg = "Chỉ cần " + Fmt.Num(cut.Stuff) + " món nguyên liệu cùng vị trí với món đầu.";
+                    else cutMats.Add(m);
+                    Host.Refresh();
+                }));
+            }
+            return box;
+        }
+
+        /// <summary>Đáy cột: kết quả lần trước, lý do chưa chế được (đỏ, khi đã đủ món), nút Chế tạo</summary>
+        void AddCutFoot(Game g, VisualElement col, VsCut cut)
+        {
+            var four = CutFour(); string why = g.VsCutWhy(four);
+            if (!string.IsNullOrEmpty(Msg) || !string.IsNullOrEmpty(Note))
+            {
+                var m = Lbl(Msg ?? Note, F(12), Msg != null ? Theme.NG : Theme.OK, true); m.style.flexShrink = 0; m.style.marginTop = 6; m.style.whiteSpace = WhiteSpace.Normal; col.Add(m);
+            }
+            else if (why != null && g.Near(VanSuc.ROLE) && cutMats.Count >= cut.Stuff)
+            {
+                var w = Lbl(why, F(11), Theme.NG); w.style.flexShrink = 0; w.style.marginTop = 6; w.style.whiteSpace = WhiteSpace.Normal; col.Add(w);
+            }
+            var b = GearUi.BtnMain("Chế tạo", Act(() => DoCut(g)), F(13));
+            b.style.height = Sheet ? S_ACT : S_ACT + 4; b.style.flexShrink = 0; b.style.marginTop = 6; b.style.marginLeft = b.style.marginRight = 0;
+            GearUi.Disable(b, why == null);
+            col.Add(b);
+        }
+
+        void DoCut(Game g)
+        {
+            var four = CutFour(); var cut = VanSuc.CutOf(VanSuc.Piece(cutMain?.T)?.Detail ?? 0); string pid = VanSuc.CutPlateId(cut);
+            bool bind = false; foreach (var x in four) if (x.Bind == true) bind = true;
+            var r = g.VsCut(four);
+            if (r == "no") { Fail(g.VsCutWhy(four) ?? "Chưa chế được khắc bản."); return; }
+            if (r == "ok") Note = "Chế tạo thành công: nhận được " + Fmt.Num(cut.Count) + " " + (ItemLooks.Goods(pid)?.Name ?? pid) + (bind ? " (khóa)" : "") + ", mở ở thẻ " + TAB_KB + ".";
+            else Msg = "Chế khắc bản thất bại, mất " + Fmt.Num(cutMats.Count) + " món nguyên liệu.";
+            cutMain = null; cutMats.Clear();
         }
     }
 }
