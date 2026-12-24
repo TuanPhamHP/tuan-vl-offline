@@ -183,6 +183,29 @@ namespace LacKiem.Core
 
         /// <summary>Bản sao nông, thay cho spread { ...b }</summary>
         public Buff Clone() => (Buff)MemberwiseClone();
+        /// <summary>Đặt một trường số theo tên (bảng SkillDef.LvTab "Buff.&lt;tên&gt;"); false là tên chưa hỗ trợ</summary>
+        public bool SetNum(string f, double v)
+        {
+            switch (f)
+            {
+                case "Dur": Dur = v; break;
+                case "AtkP": AtkP = v; break; case "DefP": DefP = v; break; case "Dr": Dr = v; break; case "Haste": Haste = v; break;
+                case "Crit": Crit = v; break; case "Dodge": Dodge = v; break; case "Speed": Speed = v; break;
+                case "Pdef": Pdef = v; break; case "Mdef": Mdef = v; break; case "Dmg": Dmg = v; break;
+                case "HpRegenP": HpRegenP = v; break; case "MpRegenP": MpRegenP = v; break; case "Shield": Shield = v; break;
+                case "Slow": Slow = v; break; case "AtkSlow": AtkSlow = v; break; case "Dps": Dps = v; break;
+                case "Acc": Acc = v; break; case "MdefP": MdefP = v; break; case "AccP": AccP = v; break; case "Chance": Chance = v; break;
+                case "Drain": Drain = v; break; case "Thorns": Thorns = v; break; case "Pen": Pen = v; break; case "HalfDmg": HalfDmg = v; break;
+                case "ManaCost": ManaCost = v; break; case "PShield": PShield = v; break; case "MpGuard": MpGuard = v; break;
+                case "MpGuardK": MpGuardK = v; break; case "QiBack": QiBack = v; break;
+                case "LowHp": LowHp = v; break; case "LowDefP": LowDefP = v; break; case "LowMdefP": LowMdefP = v; break;
+                case "HurtStun": HurtStun = v; break; case "HurtStunDur": HurtStunDur = v; break; case "HurtSlow": HurtSlow = v; break;
+                case "HurtDown": HurtDown = v; break; case "HurtDur": HurtDur = v; break; case "HurtHeal": HurtHeal = v; break;
+                case "HurtExtend": HurtExtend = v; break;
+                default: return false;
+            }
+            return true;
+        }
     }
 
     /// <summary>
@@ -197,6 +220,19 @@ namespace LacKiem.Core
         public JsMap<double> Passive, PassiveK;
         public JsMap<double> AttrK, DpsK, BuffK;
     }
+
+    /// <summary>
+    /// Mô tả chiêu JX2 theo cấp (Data/SkillDescJx2.cs sinh từ cột EffectDesc của client): mỗi dòng có chỗ trống {i} ứng với Toks[i];
+    /// SkillText.Jx2Lines điền số ở cấp đang xem bằng tiềm năng của người xem
+    /// </summary>
+    public sealed class SkillDesc { public string[] Lines; public DescTok[] Toks; }
+
+    /// <summary>
+    /// Trị số một chỗ trống theo cấp (phần tử i là cấp i + 1, cấp cao hơn mảng lấy phần tử cuối): Z số cố định, X phần trăm lực đánh thường,
+    /// K mỗi điểm tiềm năng cộng thêm (khóa tiềm năng của game: coluc, thechat, phanxa, noinang, cambien), T chữ chọn sẵn theo cấp,
+    /// Dec là số có phần lẻ (đã chia khung ra giây); không có Dec thì bỏ phần lẻ như client JX2 (Bút pháp 89,8 điểm ghi 89)
+    /// </summary>
+    public sealed class DescTok { public double[] Z, X; public JsMap<double[]> K; public string[] T; public bool Dec; }
 
     /// <summary>Một nhịp của đòn nhiều nhịp (SkillDef.Beats)</summary>
     public sealed class Beat { public double At, K; public Beat(double at, double k = 1) { At = at; K = k; } }
@@ -404,6 +440,12 @@ namespace LacKiem.Core
         /// nội suy cấp 1 tới Hi (Dương Gia Cung Tâm Pháp: tốc đánh 15, 17, 19, 21, 23, 26 … 35%)
         /// </summary>
         public JsMap<double[]> PassiveLv;
+        /// <summary>
+        /// Trị số đúng từng cấp của JX2 cho mọi loại chiêu (Tools/Jx2Gen/gen_skills.py lv_tab; chủ dự án 24/12/2026): khóa là tên trường
+        /// ("Coef", "Mp", "Cast", "Buff.Haste", "Debuff.Slow", "AttrK.cambien", "Passive.hpP"…), phần tử i là cấp i + 1. Chỉ ghi trường nào
+        /// lệch đường thẳng cấp 1 tới Hi; Skills.At đặt đè lên số nội suy (Skills.SetLv)
+        /// </summary>
+        public JsMap<double[]> LvTab;
         /// <summary>
         /// Mô tả tâm pháp theo từng dòng EffectDesc của client JX2 (chủ dự án 24/12/2026: bảng Võ công phải ghi đúng mô tả và hiệu quả từng
         /// tầng như JX2). "{0}" thay bằng LineVals[i] ở cấp đang xem; dòng mở đầu "?" thì ẩn khi số đó bằng 0; LineOn[i] false là dòng game

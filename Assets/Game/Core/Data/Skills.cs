@@ -399,7 +399,39 @@ namespace LacKiem.Data
                 // Trị số đúng từng cấp của JX2 (SkillDef.PassiveLv) thay cho nội suy
                 if (s.PassiveLv != null) foreach (var kv in s.PassiveLv) if (kv.Value != null && kv.Value.Length > 0) r.Passive[kv.Key] = kv.Value[Math.Min(l, kv.Value.Length) - 1];
             }
+            // Trị số đúng từng cấp của JX2 cho các trường lệch đường thẳng (SkillDef.LvTab)
+            if (s.LvTab != null) foreach (var kv in s.LvTab) if (kv.Value != null && kv.Value.Length > 0) SetLv(r, kv.Key, kv.Value[Math.Min(l, kv.Value.Length) - 1]);
             return r;
+        }
+        /// <summary>Đặt một trường của chiêu đã dựng theo khóa của SkillDef.LvTab; false là khóa chưa hỗ trợ (test kiểm mọi khóa sinh ra)</summary>
+        public static bool SetLv(SkillDef r, string key, double v)
+        {
+            int dot = key.IndexOf('.');
+            if (dot < 0)
+            {
+                switch (key)
+                {
+                    case "Range": r.Range = v; break; case "Radius": r.Radius = v; break; case "Cd": r.Cd = v; break; case "Mp": r.Mp = Math.Round(v); break;
+                    case "Cast": r.Cast = v; break; case "Coef": r.Coef = v; break; case "Flat": r.Flat = v; break; case "FlatNpc": r.FlatNpc = v; break;
+                    case "Push": r.Push = v; break; case "Count": r.Count = v; break; case "Spread": r.Spread = v; break; case "Heal": r.Heal = v; break;
+                    case "Ticks": r.Ticks = Math.Round(v); break; case "Every": r.Every = v; break;
+                    default: return false;
+                }
+                return true;
+            }
+            string head = key.Substring(0, dot), f = key.Substring(dot + 1);
+            JsMap<double> M(JsMap<double> m) { m = m ?? new JsMap<double>(); m[f] = v; return m; }
+            switch (head)
+            {
+                case "Buff": return r.Buff != null && r.Buff.SetNum(f, v);
+                case "Debuff": return r.Debuff != null && r.Debuff.SetNum(f, v);
+                case "AttrK": r.AttrK = M(r.AttrK); return true;
+                case "DpsK": r.DpsK = M(r.DpsK); return true;
+                case "BuffK": r.BuffK = M(r.BuffK); return true;
+                case "PassiveK": r.PassiveK = M(r.PassiveK); return true;
+                case "Passive": r.Passive = M(r.Passive); return true;
+                default: return false;
+            }
         }
         static JsMap<double> LerpMap(JsMap<double> a, JsMap<double> b, JsMap<double> c, Func<double, double?, double?, double> v)
         {

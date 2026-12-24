@@ -88,6 +88,14 @@ Bãi quái của game gán mẫu JX2 lệch cấp nhiều (cùng tên có nhiề
 
 Hệ số mỗi nhịp là đúng X% / 100 của JX2 (bỏ quy đổi cũ X% × 1,5 + Z × 3/800 và mọi sàn, trần hệ số); Z thành `SkillDef.Flat` (và `FlatNpc` cho phần chỉ cộng khi đánh NPC), A..E thành điểm cộng thẳng mỗi điểm thuộc tính (`SkillDef.AttrK`, cộng ở `Game.HitFlat`). Hệ số chỉnh tay cũ trong bảng OVR giữ đúng tỉ lệ so với hệ số tự sinh cùng thang cũ rồi áp lên số JX2 thô (khóa `raw` là số đã ở thang JX2). Đòn thường 100% lực đánh, 1,5 giây mỗi đòn. Chiêu kiểu cũ (Tân Thủ) chia hệ số cho 1,5 lúc nạp bảng. Độc giữ cách cũ (phần trăm lực đánh mỗi giây), phần theo thuộc tính cộng thẳng.
 
+**Số từng cấp và mô tả JX2** (chủ dự án 24/12/2026: chiêu mọi phái phải đúng mô tả, số từng tầng và phần theo tiềm năng như JX2):
+
+- Script JX2 ghi trị số theo mốc, giữa hai mốc là đường thẳng (`Link` của `skillfunctions.lua`), và nhiều chiêu có mốc gãy, ví dụ Võ Đang Bút pháp lĩnh hội 30, 35, … 70 rồi 80%. Lõi vốn chỉ nội suy thẳng từ cấp 1 tới cấp cao nhất. Nay `gen_skills.py` (`lv_tab`) dựng lại dòng chiêu ở từng cấp bằng chính các phép quy đổi, trường nào lệch đường thẳng thì ghi mảng vào `SkillDef.LvTab`, và `Skills.At` đặt đè lên số nội suy. Lượt đầu có 101 chiêu, 168 trường.
+- Hệ số đòn nhiều nhịp quy về bộ nhịp của cấp cao nhất theo tổng sát thương JX2 từng cấp. Ví dụ Thất Tinh Quyết cấp 1 có hai nhát, cấp 7 có năm nhát.
+- Trường do bảng chỉnh tay OVR đặt và trị số đặt cứng hai đầu (hồi phục tâm pháp 0,001 tới 0,006) giữ nội suy cũ.
+- Bảng Võ công in đúng các dòng EffectDesc của client (`Data/SkillDescJx2.cs`, `SkillText.Jx2Lines`). Mỗi chỗ trống điền số của cấp đang xem theo công thức script: lực đánh thường × X + (1 + cấp × Y) × (A..E% tiềm năng) + Z, phần tiềm năng lấy tiềm năng hiện có của nhân vật, bỏ phần lẻ như client. Ví dụ Bút pháp cấp 10 có Linh hoạt 199 thì ghi 89 điểm, Linh hoạt 414 thì ghi 132 điểm, khớp ảnh JX2 chủ dự án gửi. Phần trăm lực đánh ghi "x% lực đánh".
+- Còn lệch JX2: 170 chiêu có bảng chỉnh tay, khoảng 180 loại hiệu ứng JX2 game chưa có cơ chế (giáp mệnh, hạn chế vũ khí, ngoại thương, miễn khống chế, sửa hiệu quả dược liệu, lĩnh hội Linh hoạt của Bút pháp…), và hai tâm pháp còn kẹp trần: Khúc Nghệ Tinh Thông tốc đánh 60% kẹp 35%, Côn Hư Kiếm Quyết +10.000 sinh lực quy ra phần trăm.
+
 ## 7. Phần phụ
 
 - Nhân vật mới (cấp 1, chưa có món nào) nhận vũ khí, mão, áo, hạ y JX2 cấp 1 (`Game.StarterKit`): lực đánh JX2 là sát thương vũ khí cộng thuộc tính, tay không gần như không đánh được.

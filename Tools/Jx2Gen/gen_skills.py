@@ -138,9 +138,14 @@ def clean(t):
     return ' '.join(out)
 
 
+# Cấp đang dựng khi sinh bảng trị số theo cấp (lv_tab): ends() trả (cấp 1, cấp AT) và mô hình "cấp cao nhất" của skill_cs lấy ở cấp AT
+AT = None
+
+
 def ends(points):
-    """(giá trị cấp 1, giá trị cấp cao nhất) của một dãy [[cấp, giá trị]…]."""
+    """(giá trị cấp 1, giá trị cấp cao nhất) của một dãy [[cấp, giá trị]…]; đang dựng bảng theo cấp thì vế sau là giá trị ở cấp AT."""
     if not points: return None
+    if AT is not None: return float(J.link(1, points)), float(J.link(AT, points))
     return float(points[0][1]), float(points[-1][1])
 
 
@@ -211,8 +216,9 @@ def passive_of(s):
     put('atkP', g('state_p_attack_percent_add') or g('state_m_attack_percent_add') or g('state_weapondam_percent_add2'), 0.01, 0.3)
     put('hpP', g('state_life_max_percent_add'), 0.01, 0.4)
     put('mpP', g('state_neili_max_percent_add'), 0.01, 0.4)
-    put('haste', g('state_attack_speed_add'), 0.01, 0.3)
-    put('haste', g('state_burst_enhance_rate'), 0.01, 0.3)   # tốc độ thi triển (trước đọc nhầm thành chí mạng)
+    # trần tốc đánh 35% là mức cao nhất của tâm pháp nền JX2 (Dương Gia Thương, Cung Tâm Pháp 10 → 35%); Khúc Nghệ Tinh Thông ghi 60% vẫn kẹp
+    put('haste', g('state_attack_speed_add'), 0.01, 0.35)
+    put('haste', g('state_burst_enhance_rate'), 0.01, 0.35)   # tốc độ thi triển (trước đọc nhầm thành chí mạng)
     if g('state_life_restore_per10s'): lo['hpRegenP'], hi['hpRegenP'] = 0.001, 0.006
     if g('state_neili_restore_per10s'): lo['mpRegen'], hi['mpRegen'] = 0.3, 1.5
     # Rà soát 22/12/2026: đọc thêm chính xác, né tránh, phòng thủ, tốc chạy, chí mạng, lực đánh theo điểm của tâm pháp JX2
@@ -517,7 +523,7 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
         return '            new SkillDef { ' + ', '.join(f) + ' },', kind
     jmax = int(s.get('MaxLevel') or 10)
     maxlv = max(2, min(20, jmax))
-    lo = J.model(DB, s, 1); hi = J.model(DB, s, maxlv)
+    lo = J.model(DB, s, 1); hi = J.model(DB, s, AT or maxlv)
     why = []
     # chiêu tiện ích mà bảng chỉnh tay cho loại khác (Đoạn Vân Quyết thành tăng sức, Hoàn Thần Thuật thành hồi máu) thì sinh như chiêu chủ động
     if hi['kind'] == 'passive' or (hi['kind'] == 'utility' and 'kind' not in OVR.get(s['id'], {})):
@@ -661,7 +667,7 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
     # Catalog thiếu a..e của damage_life ở hai khúc đàn Nga My (Tùy ý Khúc 91, Mê Tâm Phiêu Hương Khúc 101) mà script server có: lấy bù
     # từ timeline (cùng nguồn script, đọc bằng bộ khác)
     if not hi.get('attr_k'):
-        hk = tl_attr_k(s['id'], maxlv)
+        hk = tl_attr_k(s['id'], AT or maxlv)
         if hk: hi['attr_k'] = hk; lo['attr_k'] = tl_attr_k(s['id'], 1) or hk; why.append('hệ số theo tiềm năng lấy từ timeline (catalog thiếu)')
     for key, fld in (('attr_k', 'AttrK'), ('dps_k', 'DpsK')):
         if kind not in ATTACK or not hi.get(key) or (fld == 'DpsK' and not (G.get('debuff') or {}).get('Dps')): continue
@@ -728,6 +734,260 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
     return '            new SkillDef { ' + ', '.join(f) + ' },', kind
 
 
+# ---- Bảng trị số đúng từng cấp (SkillDef.LvTab; chủ dự án 24/12/2026: chiêu mọi phái phải đúng số từng cấp của JX2) ----
+# Lõi nội suy thẳng từ cấp 1 tới cấp cao nhất, còn JX2 ghi mốc gãy (Võ Đang Bút pháp lĩnh hội 30, 35, … 70 rồi 80). lv_tab dựng lại dòng
+# SkillDef ở từng cấp (AT) bằng chính các phép quy đổi của skill_cs, rồi ghi mảng cho trường nào lệch đường thẳng; lõi đặt đè sau nội suy.
+LV_NUM = ('Range', 'Radius', 'Cd', 'Mp', 'Cast', 'Coef', 'Flat', 'FlatNpc', 'Ticks', 'Every', 'Count', 'Spread', 'Push', 'Heal')
+LV_MAP = ('AttrK', 'DpsK', 'BuffK', 'Passive', 'PassiveK')
+
+
+def _top(body):
+    """Tách 'K = v, K2 = new X { ... }' ở mức ngoài cùng thành {K: v}"""
+    out, depth, cur, q = {}, 0, '', False
+    parts = []
+    for ch in body:
+        if ch == '"': q = not q
+        if not q:
+            if ch in '{[(': depth += 1
+            elif ch in '}])': depth -= 1
+            elif ch == ',' and depth == 0: parts.append(cur.strip()); cur = ''; continue
+        cur += ch
+    if cur.strip(): parts.append(cur.strip())
+    for p in parts:
+        if ' = ' in p:
+            k, v = p.split(' = ', 1); out[k.strip()] = v.strip()
+    return out
+
+
+def _inner(raw, head):
+    m = re.match(re.escape(head) + r' \{ ?(.*?) ?\}$', raw, re.S)
+    return m.group(1) if m else ''
+
+
+def flat_vals(line):
+    """Trị số của một dòng SkillDef sinh ra: (trường thường, trường Hi) dạng {"Coef": 1.2, "Buff.Haste": 0.1, "AttrK.cambien": 0.2}"""
+    body = _inner(line.strip().rstrip(','), 'new SkillDef')
+    def take(fs, dst):
+        for k, v in fs.items():
+            if k in LV_NUM:
+                try: dst[k] = float(v)
+                except ValueError: pass
+            elif k in ('Buff', 'Debuff'):
+                for bk, bv in _top(_inner(v, 'new Buff')).items():
+                    if bk == 'Good': continue
+                    try: dst[k + '.' + bk] = float(bv)
+                    except ValueError: pass
+            elif k in LV_MAP:
+                for mk, mv in re.findall(r'\["([^"]+)"\] = (-?[\d.eE+-]+)', _inner(v, 'new JsMap<double>')): dst[k + '.' + mk] = float(mv)
+    top = _top(body); lo, hi = {}, {}
+    take({k: v for k, v in top.items() if k != 'Hi'}, lo)
+    if 'Hi' in top: take(_top(_inner(top['Hi'], 'new SkillLv')), hi)
+    # tổng hệ số các nhịp (Beats) và cấu trúc chiêu, để lv_tab quy hệ số mỗi nhịp về bộ nhịp của cấp cao nhất
+    bs = re.findall(r'new Beat\(([\d.]+)(?:, ([\d.]+))?\)', top.get('Beats', ''))
+    lo['#beats'] = sum(float(k) if k else 1.0 for _, k in bs) if bs else 1.0
+    lo['#sig'] = (top.get('Kind'), 'Ticks' in top, 'Trap' in top, 'Rush' in top)
+    return lo, hi
+
+
+def lv_tab(args, maxlv, line0):
+    """{trường: [trị số cấp 1..maxlv]} cho các trường lệch đường thẳng của lõi (cấp 1 giữ trường thường, cấp cao nhất là trị số JX2 ở cấp đó)"""
+    global AT
+    if maxlv < 2: return {}
+    lo0, hi0 = flat_vals(line0)
+    keep = dict(NOTES); rows = []; hand = set()
+    # Trường chỉnh tay (bảng OVR) giữ nội suy cũ. Các cấp giữa dựng khi bỏ OVR (OVR giữ tỉ lệ ở từng cấp nên dựng kèm OVR thì cấp nào
+    # cũng ra số cấp cao nhất); trường nào bỏ OVR mà cấp 1 hay cấp cao nhất khác đi là chỉnh tay
+    sid = args[0]['id']; o = OVR.pop(sid, None)
+    try:
+        if o is not None:
+            ln, _ = skill_cs(*args); l, h = flat_vals(ln)
+            hand = {k for k in set(lo0) | set(hi0) | set(l) | set(h) if lo0.get(k) != l.get(k) or hi0.get(k, lo0.get(k)) != h.get(k, l.get(k))}
+        for L in range(1, maxlv + 1):
+            AT = L
+            ln, _ = skill_cs(*args)
+            l, h = flat_vals(ln); rows.append({k: h.get(k, l.get(k)) for k in set(l) | set(h)})
+    except (ZeroDivisionError, KeyError, TypeError, ValueError):
+        return {}   # bỏ OVR thì không dựng được dòng: coi cả chiêu là chỉnh tay
+    finally:
+        AT = None; NOTES.clear(); NOTES.update(keep)
+        if o is not None: OVR[sid] = o
+    # cấp nào khác cấu trúc (loại chiêu, vùng theo nhịp, bẫy, xung kích) thì không dựng được bảng cho chiêu đó
+    if any(r.get('#sig') != lo0['#sig'] for r in rows): return {}
+    # lõi chỉ có bộ nhịp của cấp cao nhất: hệ số mỗi nhịp ở cấp L nhân tổng nhịp cấp L / tổng nhịp cấp cao nhất (cấp 1 skill_cs đã quy;
+    # so với dòng cấp cao nhất dựng cùng cách, vì OVR có thể bỏ bộ nhịp)
+    top_b = rows[-1]['#beats']
+    for r in rows:
+        if 'Coef' in r and r['#beats'] and top_b: r['Coef'] = round(r['Coef'] * r['#beats'] / top_b, 4)
+    out = {}
+    for k in sorted(set(lo0) | set(hi0)):
+        a = lo0.get(k)
+        if a is None or k in hand or k.startswith('#'): continue
+        b = hi0.get(k, a)
+        ex = [r.get(k) for r in rows]
+        if any(v is None for v in ex): continue
+        # trị số đặt cứng hai đầu, không theo mốc JX2 (hồi phục tâm pháp 0,001 → 0,006): dựng ở cấp 1 đã ra số cấp cao nhất thì bỏ
+        if (b >= a and ex[0] > a + max(1e-6, abs(a) * 2e-3)) or (b < a and ex[0] < a - max(1e-6, abs(a) * 2e-3)): continue
+        # cấp 1 là trường thường (có sàn của skill_cs, tăng sức cấp 1 ít nhất 30% cấp cao nhất); cấp sau không tụt dưới cấp 1
+        ex[0] = a
+        ex = [ex[0]] + [max(a, v) if b >= a else min(a, v) for v in ex[1:]]
+        lin = [a + (b - a) * i / (maxlv - 1) for i in range(maxlv)]
+        if k == 'Mp': lin = [round(x) for x in lin]
+        if all(abs(e - l) <= max(1e-3, abs(e) * 2e-3) for e, l in zip(ex, lin)): continue
+        out[k] = ex
+    return out
+
+
+def lv_cs(tab):
+    def n6(v):
+        v = round(float(v), 6)
+        return str(int(v)) if v == int(v) else repr(v)
+    return 'LvTab = new JsMap<double[]> { %s }' % ', '.join('["%s"] = new double[] { %s }' % (k, ', '.join(n6(x) for x in v)) for k, v in tab.items())
+
+
+def with_lv(line, args, s):
+    """Gắn LvTab vào dòng SkillDef của chiêu s (args là tham số đã gọi skill_cs)"""
+    maxlv = max(2, min(20, int(s.get('MaxLevel') or 10)))
+    tab = lv_tab(args, maxlv, line)
+    if 'passive_lv' in OVR.get(s['id'], {}):
+        tab = {k: v for k, v in tab.items() if not k.startswith('Passive.')}
+    if not tab: return line
+    LVSTAT[0] += 1; LVSTAT[1] += len(tab)
+    assert line.endswith(' },'), line[-20:]
+    return line[:-3] + ', ' + lv_cs(tab) + ' },'
+
+
+LVSTAT = [0, 0]
+
+
+# ---- Mô tả JX2 theo cấp (SkillDescJx2.cs; chủ dự án 24/12/2026: bảng Võ công ghi đúng mô tả, số từng tầng và phần theo tiềm năng) ----
+# Mỗi chiêu: các dòng EffectDesc của client (bỏ thẻ màu, {…} thành chữ thường), mỗi chỗ [=…] thành {i}; chỗ trống i có trị số theo cấp:
+# Z (số cố định), X (% lực đánh thường), K (mỗi điểm tiềm năng cộng thêm, công thức script: X·lực đánh + (1 + cấp·Y)·(A..E% tiềm năng) + Z)
+# hoặc T (chữ chọn theo trị số, "skill_valid_object?2:Bản thân,6:…"). Lõi điền số bằng tiềm năng thật của người xem (SkillText.Jx2Lines).
+DESC = {}
+DESC_RE = re.compile(r'\[=([^\]]*)\]')
+PLAIN_COL = {'skill_valid_object': 'ValidObject', 'skill_use_range': 'UseRange', 'skill_burst_time': 'BurstTime', 'skill_burst_speed_percent': 'BurstSpeed'}
+
+
+def _plain(tgt, key, L):
+    for g in ('base', 'cost', 'missle'):
+        v = J.attr(tgt, g, key, L)
+        if v is not None: return float(v)
+    v = J.default(tgt, key)
+    if v is not None: return float(v)
+    if key == 'skill_missle_num': return float((J.missile(tgt, L) or {}).get('n') or tgt.get('MissleNum') or 1)
+    if key in ('missle_life_time', 'missle_speed'): return float((J.missile(tgt, L) or {}).get('life' if key == 'missle_life_time' else 'speed') or 0)
+    if key in PLAIN_COL and tgt.get(PLAIN_COL[key]) is not None: return float(tgt[PLAIN_COL[key]])
+    if key == 'missle_generate_data': return float(tgt.get('MissleGenerateData') or 0)
+    return None
+
+
+def _choice(spec, v):
+    """'2:Bản thân,6:Bản thân hoặc đội ngũ' → chữ ứng với trị số v (khớp đúng, không thì mốc lớn nhất không vượt v)"""
+    parts = re.split(r'(?:^|,|\s)(-?\d+):', spec)
+    opts = [(int(parts[i]), parts[i + 1].strip().rstrip(',')) for i in range(1, len(parts) - 1, 2)]
+    if not opts: return spec
+    if v is None: return opts[0][1]
+    for k, t in opts:
+        if k == round(v): return t
+    le = [o for o in opts if o[0] <= v]
+    return (max(le)[1] if le else opts[0][1])
+
+
+def _tok(s, expr, L):
+    """Trị số một chỗ trống ở cấp L: {'z', 'x', 'k'} hoặc {'t'}; None là không đọc được"""
+    tgt = s; lv = L
+    m = re.match(r'(\d+)=(.*)$', expr)
+    if m:
+        tgt = DB.get(int(m.group(1))) or ALL.get(int(m.group(1)))
+        if not tgt: return None
+        lv = min(L, int(tgt.get('MaxLevel') or L) or L); expr = m.group(2)
+    m = re.match(r'([a-z_]*[a-z])(_?\d+)?(p?)((?:[<>]|&ss_\d+)*)\s*(.*)$', expr)
+    if not m: return None
+    key = m.group(1) + (m.group(2) or '')
+    pfx, op = m.group(3), m.group(5).strip()
+    g = re.match(r'(state|damage|imme)_(\d+)$', key)
+    r = None
+    if g:
+        lst = J.magics(tgt, g.group(1)); i = int(g.group(2))
+        if i < len(lst):
+            e = lst[i]
+            if pfx:
+                v = J.mv(e, 'probability_factor_x', lv); r = {'z': float(v if v is not None else 100), 'x': 0, 'k': {}}
+            else:
+                y = (J.mv(e, 'damage_factor_y', lv) or 0) / 100
+                k = {J.ATTR_OF[a]: (J.mv(e, 'damage_factor_' + a, lv) or 0) / 100 * (1 + lv * y) for a in 'abcde' if J.mv(e, 'damage_factor_' + a, lv)}
+                r = {'z': float(J.mv(e, 'damage_factor_z', lv) or 0), 'x': float(J.mv(e, 'damage_factor_x', lv) or 0), 'k': k}
+    else:
+        v = _plain(tgt, key + pfx, lv)
+        if v is not None: r = {'z': v, 'x': 0, 'k': {}}
+    if r is None: return None
+    if op.startswith('?'): return {'t': _choice(op[1:], r['z'])}
+    om = re.match(r'([/*\-])\s*(-?\d+(?:\.\d+)?)$', op)
+    if om:
+        n = float(om.group(2))
+        if om.group(1) == '-': r['z'] -= n
+        elif n != 0:
+            f = (1 / n) if om.group(1) == '/' else n
+            r = {'z': r['z'] * f, 'x': r['x'] * f, 'k': {a: v * f for a, v in r['k'].items()}, 'dec': om.group(1) == '/'}
+    return r
+
+
+def desc_of(s, maxlv):
+    """(dòng, chỗ trống) của mô tả JX2 chiêu s; None khi client không có EffectDesc"""
+    t = (s.get('client') or {}).get('EffectDesc')
+    if not t: return None
+    exprs = []
+    def rep(m):
+        exprs.append(m.group(1).strip()); return '{%d}' % (len(exprs) - 1)
+    # bảng client có chỗ quên dấu đóng ("[=state_2%"): thêm lại trước khi tách
+    t = re.sub(r'\[=([a-z0-9_=]+)(?![\]a-z0-9_=/*?<>&-])', r'[=\1]', t)
+    t = DESC_RE.sub(rep, t)
+    t = re.sub(r'<color[^>]*>', '', t).replace('<enter>', '\n').replace('{', '\x00').replace('}', '\x01')
+    t = re.sub(r'\x00(\d+)\x01', lambda m: '{%s}' % m.group(1), t).replace('\x00', '').replace('\x01', '')
+    lines = [re.sub(r'\s+', ' ', x).strip() for x in t.split('\n')]
+    lines = [x for x in lines if x]
+    toks = []
+    for ex in exprs:
+        rows = [_tok(s, ex, L) for L in range(1, maxlv + 1)]
+        if any(r is None for r in rows): toks.append({'T': ['?']}); continue
+        if 't' in rows[0]: toks.append({'T': [r.get('t', '?') for r in rows]}); continue
+        d = {'Z': [r['z'] for r in rows]}
+        if any(r['x'] for r in rows): d['X'] = [r['x'] for r in rows]
+        ks = sorted({a for r in rows for a in r['k']})
+        if ks: d['K'] = {a: [r['k'].get(a, 0) for r in rows] for a in ks}
+        if any(r.get('dec') for r in rows): d['Dec'] = True
+        toks.append(d)
+    return lines, toks
+
+
+def desc_cs(sid, d):
+    def arr(v):
+        if all(abs(x - v[0]) < 1e-9 for x in v): v = v[:1]
+        def n6(x):
+            x = round(float(x), 6)
+            return str(int(x)) if x == int(x) else repr(x)
+        return 'new double[] { %s }' % ', '.join(n6(x) for x in v)
+    lines, toks = d
+    tt = []
+    for t in toks:
+        f = []
+        if 'T' in t:
+            v = t['T'] if len(set(t['T'])) > 1 else t['T'][:1]
+            f.append('T = new[] { %s }' % ', '.join(cs(x) for x in v))
+        else:
+            f.append('Z = ' + arr(t['Z']))
+            if 'X' in t: f.append('X = ' + arr(t['X']))
+            if 'K' in t: f.append('K = new JsMap<double[]> { %s }' % ', '.join('["%s"] = %s' % (a, arr(v)) for a, v in t['K'].items()))
+            if t.get('Dec'): f.append('Dec = true')
+        tt.append('new DescTok { ' + ', '.join(f) + ' }')
+    return '            ["%s"] = new SkillDesc { Lines = new string[] { %s }, Toks = new DescTok[] { %s } },' % (sid, ', '.join(cs(x) for x in lines), ', '.join(tt))
+
+
+def add_desc(sid, s):
+    d = desc_of(s, max(2, min(20, int(s.get('MaxLevel') or 10))))
+    if d: DESC[sid] = d
+
+
 def main(write=True):
     data = {}
     for fn in os.listdir(SRC):
@@ -792,8 +1052,9 @@ def main(write=True):
         for i, s in enumerate(main_sk):
             unlock = None   # cấp học lấy từ LEARN trong skill_cs
             sid = 'jx%d' % s['id']
-            line, kind = skill_cs(s, sid, sect, bid, elem, color, dmg, unlock)
-            skills.append(line); kinds[kind] = kinds.get(kind, 0) + 1
+            args = (s, sid, sect, bid, elem, color, dmg, unlock)
+            line, kind = skill_cs(*args)
+            skills.append(with_lv(line, args, s)); kinds[kind] = kinds.get(kind, 0) + 1; add_desc(sid, s)
             a = anis(s)
             if a: ani[sid] = a
             q = anis_seq(s)
@@ -811,8 +1072,9 @@ def main(write=True):
             s = ALL.get(bsid)
             if s is None: continue
             sid = 'jx%d' % bsid
-            line, kind = skill_cs(s, sid, sect, bid, elem, color, dmg, None)
-            skills.append(line); kinds['mật tịch'] = kinds.get('mật tịch', 0) + 1
+            args = (s, sid, sect, bid, elem, color, dmg, None)
+            line, kind = skill_cs(*args)
+            skills.append(with_lv(line, args, s)); kinds['mật tịch'] = kinds.get('mật tịch', 0) + 1; add_desc(sid, s)
             a = anis(s)
             if a: ani[sid] = a
             q = anis_seq(s)
@@ -895,9 +1157,23 @@ def main(write=True):
     o.append('}')
     if not write: return NOTES
     open(OUT, 'w', encoding='utf-8').write('\n'.join(o) + '\n')
+    q = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/gen_skills.py (desc_of)',
+         '// Mô tả chiêu JX2 theo cấp: cột EffectDesc của bảng chiêu client, bỏ thẻ màu, mỗi chỗ [=…] thành {i}. Chỗ trống có trị số theo cấp',
+         '// (phần tử i là cấp i + 1, một phần tử là mọi cấp như nhau): Z số cố định, X phần trăm lực đánh thường, K mỗi điểm tiềm năng cộng',
+         '// thêm (đã gồm hệ số cấp Y), T chữ chọn theo trị số, Dec là số có phần lẻ (đã chia khung ra giây). SkillText.Jx2Lines điền số.',
+         'using System.Collections.Generic;', 'using LacKiem.Core;', '', 'namespace LacKiem.Data', '{',
+         '    /// <summary>Mô tả chiêu JX2 theo cấp (sinh bởi Tools/Jx2Gen/gen_skills.py); khóa là id chiêu của game</summary>',
+         '    public static class SkillDescJx2', '    {',
+         '        public static readonly Dictionary<string, SkillDesc> ALL = new Dictionary<string, SkillDesc>', '        {']
+    q += [desc_cs(k, v) for k, v in DESC.items()]
+    q += ['        };', '    }', '}']
+    open(os.path.join(os.path.dirname(OUT), 'SkillDescJx2.cs'), 'w', encoding='utf-8').write('\n'.join(q) + '\n')
+    print('mô tả JX2 theo cấp: %d chiêu, %d chỗ trống (%d không đọc được)' % (len(DESC), sum(len(t) for _, t in DESC.values()),
+          sum(1 for _, t in DESC.values() for x in t if x.get('T') == ['?'])))
     tot = 0
     for r, nm, sect, bid, n, kinds in stat:
         tot += n; print('route %2d %-34s %-9s %-5s %2d chiêu  %s' % (r, nm, sect, bid, n, ' '.join('%s=%d' % kv for kv in sorted(kinds.items()))))
+    print('bảng theo cấp (LvTab): %d chiêu, %d trường' % tuple(LVSTAT))
     print('tổng: %d phái mới, %d nhánh, %d chiêu chính + %d đòn thường; JX2_ANI %d, JX2_ICON %d' % (len(sects), len(branches), tot, len(branches), len(ani), len(icon)))
 
 

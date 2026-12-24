@@ -14,6 +14,41 @@ namespace LacKiem.Data
         static string Sign(double v) => v >= 0 ? "+" : "−";
         static bool T(double? x) => x.HasValue && x.Value != 0 && !double.IsNaN(x.Value);
 
+        /// <summary>Mô tả JX2 của chiêu (null nếu client JX2 không có dòng mô tả)</summary>
+        public static SkillDesc Jx2Desc(string id) => id != null && SkillDescJx2.ALL.TryGetValue(id, out var d) ? d : null;
+
+        /// <summary>
+        /// Các dòng mô tả JX2 ở cấp lv (chủ dự án 24/12/2026: bảng Võ công ghi đúng mô tả, số từng tầng như JX2): mỗi chỗ trống điền số của cấp
+        /// đó, cộng phần theo tiềm năng bằng pts(khóa tiềm năng) của người xem (null là không cộng); phần trăm lực đánh ghi "x% lực đánh"
+        /// </summary>
+        public static List<string> Jx2Lines(SkillDesc d, double lv, Func<string, double> pts)
+        {
+            var r = new List<string>(); if (d?.Lines == null) return r;
+            int l = (int)Math.Max(1, Math.Round(lv));
+            var vals = new string[d.Toks?.Length ?? 0];
+            for (int i = 0; i < vals.Length; i++) vals[i] = TokText(d.Toks[i], l, pts);
+            foreach (var ln in d.Lines)
+            {
+                string t = ln;
+                for (int i = vals.Length - 1; i >= 0; i--) t = t.Replace("{" + i + "}", vals[i]);
+                r.Add(t);
+            }
+            return r;
+        }
+        static double LvAt(double[] a, int l) => a == null || a.Length == 0 ? 0 : a[Math.Min(l, a.Length) - 1];
+        /// <summary>Trị số một chỗ trống: Z + K·tiềm năng (bỏ phần lẻ như client, Dec thì giữ một chữ số lẻ), có X thì "x% lực đánh + …"</summary>
+        public static string TokText(DescTok t, int l, Func<string, double> pts)
+        {
+            if (t == null) return "?";
+            if (t.T != null && t.T.Length > 0) return t.T[Math.Min(l, t.T.Length) - 1];
+            double z = LvAt(t.Z, l), x = LvAt(t.X, l);
+            if (t.K != null && pts != null) foreach (var kv in t.K) z += LvAt(kv.Value, l) * pts(kv.Key);
+            string n = t.Dec ? Num(z) : Js.Num(Math.Truncate(z + (z >= 0 ? 1e-6 : -1e-6)));
+            if (x == 0) return n;
+            string xs = Js.Num(Math.Truncate(x + 1e-6)) + "% lực đánh";
+            return Math.Abs(z) < 1e-6 ? xs : xs + " + " + n;
+        }
+
         /// <summary>Các vế hiệu quả của một tăng sức (Buff) lên bản thân</summary>
         public static List<string> BuffLines(Buff b)
         {

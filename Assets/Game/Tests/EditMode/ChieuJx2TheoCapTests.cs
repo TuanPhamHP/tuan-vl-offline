@@ -1,0 +1,83 @@
+// Chiêu mọi phái theo đúng số từng cấp và mô tả của JX2 (chủ dự án 24/12/2026: "các phái khác cũng sai về chiêu thức", các chiêu còn
+// ảnh hưởng bởi tiềm năng). Bảng SkillDef.LvTab và mô tả SkillDescJx2 sinh bởi Tools/Jx2Gen/gen_skills.py.
+using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+using LacKiem.Core;
+using LacKiem.Data;
+using NUnit.Framework;
+
+namespace LacKiem.Tests
+{
+    public class ChieuJx2TheoCapTests
+    {
+        [Test]
+        public void MoiKhoaLvTabDeuDatDuoc()
+        {
+            int n = 0;
+            foreach (var s in Skills.SKILLS)
+            {
+                if (s.LvTab == null) continue;
+                var r = Skills.At(s, 1).CloneDef();
+                foreach (var kv in s.LvTab)
+                {
+                    Assert.IsTrue(kv.Value != null && kv.Value.Length == (int)s.Max.Value, $"{s.Id} {kv.Key}: đủ {s.Max} cấp");
+                    Assert.IsTrue(Skills.SetLv(r, kv.Key, kv.Value[0]), $"{s.Id}: khóa {kv.Key} chưa hỗ trợ");
+                    n++;
+                }
+            }
+            Assert.Greater(n, 100, "có bảng theo cấp");
+        }
+
+        [Test]
+        public void SkillAtLayDungSoTungCap()
+        {
+            // Thất Tinh Quyết: cấp 1 hai nhát, cấp 7 năm nhát; hệ số mỗi nhịp quy về bộ nhịp cấp 7 theo tổng sát thương JX2 từng cấp
+            var s = Skills.SKILL["jx152"];
+            double[] coef = { 0.387, 0.422, 0.5572, 0.5964, 0.7483, 0.7928, 0.96 };
+            for (int l = 1; l <= 7; l++) Assert.AreEqual(coef[l - 1], Skills.At(s, l).Coef, 1e-9, "hệ số cấp " + l);
+            Assert.AreEqual(0.778, Skills.At(s, 2).Cast, 1e-9, "cấp 2 còn động tác ngắn"); Assert.AreEqual(1.333, Skills.At(s, 3).Cast, 1e-9);
+            // Bắc Đẩu Thất Tinh trận: tốc xuất chiêu 10% tới cấp 6, cấp 7 mới 15% (trước nội suy thẳng 10 → 15%)
+            var b = Skills.SKILL["jx155"];
+            Assert.AreEqual(0.1, Skills.At(b, 6).Buff.Haste.Value, 1e-9); Assert.AreEqual(0.15, Skills.At(b, 7).Buff.Haste.Value, 1e-9);
+        }
+
+        static Func<string, double> Pts(double linhHoat) => k => k == "cambien" ? linhHoat : 0;
+
+        [Test]
+        public void ButPhapTheoLinhHoatNhuJx2()
+        {
+            // Ảnh JX2 của chủ dự án: Linh hoạt 160 + 39 ra 89 điểm, 375 + 39 ra 132 điểm (50 + 20% Linh hoạt, bỏ phần lẻ)
+            var d = SkillText.Jx2Desc("jx148"); Assert.NotNull(d);
+            var lo = SkillText.Jx2Lines(d, 10, Pts(199)); var hi = SkillText.Jx2Lines(d, 10, Pts(414));
+            Assert.AreEqual("Tỷ lệ lĩnh hội ảnh hưởng Linh hoạt 80%", lo[0]);
+            Assert.AreEqual("Tăng sát thương bút 89 điểm", lo[1]); Assert.AreEqual("Tăng sát thương bút 132 điểm", hi[1]);
+            Assert.AreEqual("(Hiệu quả liên quan Linh hoạt)", lo[2]);
+            Assert.AreEqual("Tỷ lệ lĩnh hội ảnh hưởng Linh hoạt 70%", SkillText.Jx2Lines(d, 9, Pts(0))[0], "cấp 9 theo mốc gãy 70 → 80");
+            // Lõi cộng đúng số đó vào lực đánh: 50 điểm và 0,2 mỗi điểm Linh hoạt
+            var p = Skills.At(Skills.SKILL["jx148"], 10);
+            Assert.AreEqual(50, p.Passive["dmg"], 1e-9); Assert.AreEqual(0.2, p.PassiveK["dmg.cambien"], 1e-9);
+        }
+
+        [Test]
+        public void MoTaDuChoTrongVaDongSatThuong()
+        {
+            var ph = new Regex(@"\{(\d+)\}");
+            int n = 0;
+            foreach (var kv in SkillDescJx2.ALL)
+            {
+                Assert.IsTrue(Skills.SKILL.Has(kv.Key), kv.Key + " là chiêu của game");
+                foreach (var ln in kv.Value.Lines)
+                    foreach (Match m in ph.Matches(ln)) Assert.Less(int.Parse(m.Groups[1].Value), kv.Value.Toks.Length, kv.Key + ": " + ln);
+                foreach (var t in kv.Value.Toks) Assert.IsTrue((t.T != null && t.T.Length > 0) || (t.Z != null && t.Z.Length > 0), kv.Key);
+                n++;
+            }
+            Assert.Greater(n, 300, "mọi chiêu JX2 có mô tả");
+            // Thất Tinh Quyết cấp 7: thức 1 96% lực đánh cộng 0,72 mỗi điểm Thân pháp, Linh hoạt
+            var d = SkillText.Jx2Desc("jx152");
+            var l7 = SkillText.Jx2Lines(d, 7, k => k == "phanxa" || k == "cambien" ? 100 : 0);
+            Assert.AreEqual("Xuất chiêu 1 96% lực đánh + 144 điểm, tấn công 5 lần", l7[2]);
+            Assert.AreEqual("Nội lực tiêu hao 15 điểm", l7[0]);
+        }
+    }
+}

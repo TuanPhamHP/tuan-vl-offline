@@ -204,13 +204,16 @@ namespace LacKiem.Runtime.UI
 
             scroll.Add(Lbl(s.Desc, 14, D_TEXT));
             var eff = new VisualElement { pickingMode = PickingMode.Ignore }; eff.style.marginTop = 6;
-            foreach (var line in MetaParts(s, lv)) eff.Add(Lbl(Num(Cap(line)), 13, D_TEXT));
+            // Phần theo tiềm năng trong mô tả JX2 tính bằng tiềm năng hiện có của nhân vật (cả phần cộng thêm từ đồ, như bảng Nhân vật)
+            var pts = g.Player?.St?.Pts;
+            Func<string, double> pf = k => { int i = Array.IndexOf(Attrs.ATTR_IDS, k); return pts != null && i >= 0 && i < pts.Length ? pts[i] : 0; };
+            foreach (var line in MetaParts(s, lv, pf)) eff.Add(Lbl(Num(Cap(line)), 13, D_TEXT));
             scroll.Add(eff);
             UpBlocks(g, s, Math.Max(1, lv));
             if (lv > 0 && lv < max)
             {
                 var h = Lbl("Cấp kế tiếp", 14, D_UP, true); h.style.marginTop = 8; scroll.Add(h);
-                foreach (var line in MetaParts(s, lv + 1)) scroll.Add(Lbl(Num(Cap(line)), 13, D_TEXT));
+                foreach (var line in MetaParts(s, lv + 1, pf)) scroll.Add(Lbl(Num(Cap(line)), 13, D_TEXT));
             }
             var hk = lv > 0 ? g.KeyFor(s.Id) : null; if (hk != null) scroll.Add(UiB.Note($"Phím tắt {hk}", 12, "#ffd75a"));
             // Yếu quyết đang khảm ở cuốn đang mang chỉnh số liệu chiêu này (Game.JueNote, đợt MT2)
@@ -303,10 +306,14 @@ namespace LacKiem.Runtime.UI
             }
         }
 
-        static List<string> MetaParts(SkillDef s0, double lv)
+        static List<string> MetaParts(SkillDef s0, double lv, Func<string, double> pts = null)
         {
             double l = Math.Max(1, lv); bool nw = Skills.IsNew(s0); var s = Skills.At(s0, l); double pl = nw ? 1 : l;
             var parts = new List<string>();
+            // Mô tả đúng từng dòng EffectDesc của client JX2 với số của cấp đang xem và phần theo tiềm năng của nhân vật (chủ dự án 24/12/2026,
+            // mọi phái); tâm pháp có dòng chỉnh tay (Lines, ghi dòng chưa có tác dụng) thì dùng dòng đó
+            var jd = s0.Lines == null ? SkillText.Jx2Desc(s0.Id) : null;
+            if (jd != null && jd.Lines.Length > 0) return SkillText.Jx2Lines(jd, l, pts);
             if (s.Passive != null && s0.Lines != null)
             {
                 // Mô tả đúng từng dòng của JX2 (SkillDef.Lines), số theo cấp đang xem
