@@ -27,7 +27,9 @@ namespace LacKiem.Sim
         public static readonly string[] SLOTS = { "weapon", "helm", "armor", "pants", "ring", "pendant" };
         public static readonly JsMap<string> SLOT_NAME = new JsMap<string> { ["weapon"] = "Vũ khí", ["helm"] = "Mão", ["armor"] = "Áo", ["pants"] = "Hạ y", ["boots"] = "Giày", ["pendant"] = "Trang sức", ["ring"] = "Trang sức",
             // Ba ô Kim Xà (Data/KimXa.SLOTS)
-            ["cape"] = "Áo choàng", ["badge"] = "Huy chương", ["foot"] = "Giày" };
+            ["cape"] = "Áo choàng", ["badge"] = "Huy chương", ["foot"] = "Giày",
+            // Năm ô Văn Sức (Data/VanSuc.SLOTS): hai ô trang sức cùng tên
+            ["vs_mu"] = "Văn Sức Quán", ["vs_ao"] = "Văn Sức Y", ["vs_quan"] = "Văn Sức Trang", ["vs_tsuc"] = "Văn Sức Giới Chỉ", ["vs_tsuc2"] = "Văn Sức Giới Chỉ" };
         /// <summary>Ô trang sức thứ hai: món Slot "ring" mặc vào ô ring hoặc ô này (EquipSlot)</summary>
         public const string RING2 = "pendant";
         public static readonly string[] Q_NAME = { "Thường", "Tốt", "Hiếm", "Cực phẩm", "Thần binh" };
@@ -91,6 +93,8 @@ namespace LacKiem.Sim
         /// <summary>Ô mà món sẽ vào khi mặc: trang sức vào ô ring nếu trống, không thì ô trang sức thứ hai nếu trống, đầy cả hai thì thay món yếu hơn</summary>
         public static string EquipSlot(JsMap<Item> eq, Item it)
         {
+            // Trang sức Văn Sức vào một trong hai ô Văn Sức Giới Chỉ
+            if (it.Slot == VanSuc.TSUC) return VanSuc.EquipSlot(eq, it);
             if (it.Slot != "ring") return it.Slot;
             var a = eq["ring"]; var b = eq[RING2];
             if (a == null || a == it) return "ring";
@@ -257,8 +261,8 @@ namespace LacKiem.Sim
         public const double PLUS_DROP = 12;
 
         public static double SellPrice(Item i) => Js.Round((4 + i.Lvl * 2.2) * SELL_Q[(int)i.Q]);
-        /// <summary>Phân giải được không: Kim Xà không phân giải (JX2 dùng món thừa làm thức ăn dưỡng thành, docs/thiet-ke/kim-xa.md)</summary>
-        public static bool CanDismantle(Item i) => !KimXa.Is(i);
+        /// <summary>Phân giải được không: Kim Xà không phân giải (JX2 dùng món thừa làm thức ăn dưỡng thành, docs/thiet-ke/kim-xa.md), Văn Sức cũng không (van-suc.md mục 1)</summary>
+        public static bool CanDismantle(Item i) => !KimXa.Is(i) && !VanSuc.Is(i);
         public static double IronYield(Item i) => Math.Max(1, Js.Round((1 + i.Lvl / 12) * IRON_Q[(int)i.Q]));
         public static EnhanceCostDef EnhanceCost(Item i) => new EnhanceCostDef
         {

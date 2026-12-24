@@ -443,8 +443,8 @@ namespace LacKiem.Sim
         /// <summary>'ok' | 'fail' | 'no'</summary>
         public string Enhance(Item it)
         {
-            // Kim Xà cường hóa bằng bảng riêng ở vòng sau (docs/thiet-ke/kim-xa.md mục 5)
-            var c = C; if (!Near("smith") || it.Plus >= Items.PLUS_MAX || KimXa.Is(it)) return "no"; var e = Items.EnhanceCost(it); if (c.Money < e.Money || c.Iron < e.Iron) return "no";
+            // Kim Xà cường hóa bằng bảng riêng ở vòng sau (docs/thiet-ke/kim-xa.md mục 5); Văn Sức cường hóa ở Lưu Thi Anh (van-suc.md mục 4)
+            var c = C; if (!Near("smith") || it.Plus >= Items.PLUS_MAX || KimXa.Is(it) || VanSuc.Is(it)) return "no"; var e = Items.EnhanceCost(it); if (c.Money < e.Money || c.Iron < e.Iron) return "no";
             c.Money -= e.Money; c.Iron -= e.Iron; bool ok = Rng.Chance(e.Rate); if (ok) it.Plus++; else if (it.Plus + 1 >= Items.PLUS_DROP) it.Plus--;
             NdAdd(NangDong.CUONG_HOA);
             Emit(new EnhanceEvent { Ok = ok, Plus = it.Plus }); Log(ok ? Items.ItemName(it) + " lên +" + Js.Num(it.Plus) + "." : "Cường hóa " + Items.ItemName(it) + " thất bại, còn +" + Js.Num(it.Plus) + ".", ok ? "good" : "bad");

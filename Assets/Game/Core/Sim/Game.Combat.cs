@@ -815,6 +815,9 @@ namespace LacKiem.Sim
                 if (yin > 0) ef = ef * (1 - yin) + Jx2Combat.Anti("am", de) * yin;
                 d *= ef;
             }
+            // Điểm công, thủ ngũ hành (Văn Sức, docs/thiet-ke/van-suc.md mục 3, công thức VNG): Z = tổng mỗi hệ max(0, công người đánh − thủ
+            // người bị đánh), sát thương nhân 1 + 0,5·Z/(Z + 100) (Z = 70 ra +20,59%); người không có điểm (quái) coi là 0
+            if (src.St.EleAtk != null) d *= VanSuc.EleMul(src.St.EleAtk, dst.St.EleDef);
             // Phòng thủ (đo trong JX2): floor((V − điểm × (1 − p)) × (1 − p) × k), k = 0,85 khi người bị đánh cao cấp hơn
             double def = (t == "noi" ? (dst.St.Mdef + Mod(dst, ModK.Mdef)) * (1 + Mod(dst, ModK.MdefP)) : dst.St.Pdef + Mod(dst, ModK.Pdef)) * (1 + Mod(dst, ModK.DefP));
             // phần ngoại công chuyển sang nội công: điểm phòng, tỷ lệ phòng pha theo tỉ lệ chuyển

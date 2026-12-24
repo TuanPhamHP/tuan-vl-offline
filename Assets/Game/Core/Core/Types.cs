@@ -126,6 +126,12 @@ namespace LacKiem.Core
         public double BookAdd;
         /// <summary>Điểm tiềm năng thật theo thứ tự Attrs.ATTR_IDS (đã cộng tiềm năng trên đồ): chiêu theo tiềm năng (SkillDef.AttrK) đọc</summary>
         public double[] Pts;
+        /// <summary>
+        /// Điểm công, thủ ngũ hành theo thứ tự Attrs.ELEMS (Văn Sức, docs/thiet-ke/van-suc.md mục 3; Chars.VanSucStats): Game.Hit nhân sát thương
+        /// theo công thức VNG với Z = tổng mỗi hệ max(0, công người đánh − thủ người bị đánh). null là không có điểm (quái, người không mặc
+        /// Văn Sức), coi là 0
+        /// </summary>
+        public double[] EleAtk, EleDef;
     }
 
     /// <summary>

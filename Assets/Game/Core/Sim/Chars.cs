@@ -7,7 +7,7 @@ using LacKiem.Data;
 
 namespace LacKiem.Sim
 {
-    public static class Chars
+    public static partial class Chars
     {
         /// <summary>Hàng số bình theo phẩm cấp, có n bình ở bậc t</summary>
         public static List<double> PotRow(int t = 0, double n = 0)
@@ -226,6 +226,8 @@ namespace LacKiem.Sim
             }
             // Kim Xà xét cấp theo bảng riêng (Data/KimXa), kể cả khi chưa nạp bảng mẫu JX2
             var kx = KimXa.Piece(it?.T); if (kx != null && c.Lvl < kx.Lvl) return "Cần đạt cấp " + Js.Num(kx.Lvl) + ".";
+            // Văn Sức mặc từ cấp VanSuc.REQ_LVL (Data/VanSuc), kể cả khi chưa nạp bảng mẫu JX2
+            if (VanSuc.Is(it) && c.Lvl < VanSuc.REQ_LVL) return "Cần đạt cấp " + Js.Num(VanSuc.REQ_LVL) + ".";
             var t = Jx2Items.Get(it?.T); if (t == null) return null;
             if (c.Lvl < t.Lvl) return "Cần đạt cấp " + Js.Num(t.Lvl) + ".";
             bool nu = c.Gender == "nu";
@@ -379,6 +381,8 @@ namespace LacKiem.Sim
                 // Dòng cố định của mẫu JX2 (không lưu trên món, đọc từ mẫu)
                 if (it.T != null) foreach (var f in Jx2Attrs.FixedLive(Jx2Items.Get(it.T))) AddAffix(c, a, p, f);
             }
+            // Văn Sức (Chars.VanSuc.cs): điểm công, thủ ngũ hành, điểm thủ theo cường hóa, thưởng bộ năm món
+            VanSucStats(c, equip, a, p, out var eleAtk, out var eleDef);
             // Thưởng bộ đồ (đợt 8): đếm số ô đang mặc món còn hiệu lực của cùng bộ, bật dòng theo Jx2Attrs.SuitOn
             if (Jx2Attrs.SUITS.Count > 0)
             {
@@ -512,6 +516,7 @@ namespace LacKiem.Sim
                 // Trần riêng của từng dòng (Attrs.CAPS chưa có các chỉ số này)
                 Thorns = Math.Min(0.5, p.Thorns + (tt ? Tt("thorns") : 0)), Pen = Math.Min(0.6, p.Pen), HalfDmg = Math.Min(0.5, p.HalfDmg), ManaCost = Math.Min(0.5, p.ManaCost),
                 ManaLeech = Math.Min(0.2, p.ManaLeech), KillHp = p.KillHp, KillMp = p.KillMp, NpcP = p.NpcP, BookAdd = p.BookAdd, Pts = PtsOf(a, str, dex, ene, vit, obs),
+                EleAtk = eleAtk, EleDef = eleDef,
             };
         }
 

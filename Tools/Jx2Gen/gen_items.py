@@ -87,6 +87,30 @@ for det, (t, slot, h) in sorted(KX_TABLE.items()):
         r = dict(r, name=nm[:1].upper() + nm[1:], desc=ds[:1].upper() + ds[1:], drop_name=dn[:1].upper() + dn[1:], req_level=KX_LVL[r['particular']], tier=1, defence_phys_magic=[pi, mi])
         rows.append({'r': r, 'slot': slot, 'id': '%d_%d' % (det, r['particular']), 'branch': '', 'pw': 0})
 
+# Văn Sức (docs/thiet-ke/van-suc.md): 225 món của bảng rời server settings/item/armory.txt (không qua pak_settings_s), nối sau Kim Xà để số
+# ô icon của món cũ không đổi, và xếp cuối bảng mẫu. Icon theo cột icon nhỏ (a1.spr) của bảng, cấp yêu cầu 90 (bảng ghi 99; van-suc.md mục 11), phòng thủ
+# 0, không gắn mã bộ (thưởng bộ năm món tính riêng ở Data/VanSuc, sinh bởi gen_vansuc.py). Năm ô ngoài Items.SLOTS; ngọc bội 117 chung ô
+# trang sức với 115
+VS_SRV = os.path.expanduser('~/personal/jx2offline_tuan/extract/server')
+VS_SLOT = {116: 'vs_mu', 113: 'vs_ao', 114: 'vs_quan', 115: 'vs_tsuc', 117: 'vs_tsuc'}
+VS_LVL = 90
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'rules'))
+from common import rows as srv_rows  # noqa: E402
+
+
+def vs_cap(s):
+    # chữ hoa có dấu mất khi giải mã TCVN3 ("ám Kim Thiên Văn")
+    s = clean(s)
+    return s[:1].upper() + s[1:]
+
+
+for c in srv_rows(os.path.join(VS_SRV, 'settings', 'item', 'armory.txt'))[1:]:
+    if not c[3].strip().isdigit() or not c[2].strip().isdigit() or int(c[2]) not in VS_SLOT: continue
+    det, par = int(c[2]), int(c[3])
+    r = {'name': vs_cap(c[0]), 'detail': det, 'particular': par, 'icon_small': clean(c[18]), 'req_level': VS_LVL, 'desc': vs_cap(c[20]),
+         'drop_name': vs_cap(c[22]), 'tier': int(c[24] or 1), 'durability': 100, 'price': 0, 'set_id': 0}
+    rows.append({'r': r, 'slot': VS_SLOT[det], 'id': '%d_%d' % (det, par), 'branch': '', 'pw': 0})
+
 # Hệ số mạnh yếu: sức mạnh gốc chia trung vị của các món cùng ô (vũ khí: mọi loại) có cấp yêu cầu trong khoảng ±5
 by_slot = {}
 for x in rows: by_slot.setdefault(x['slot'], []).append(x)
@@ -212,7 +236,8 @@ with open(os.path.join(OUT, 'attrs.tsv'), 'w', encoding='utf-8') as fh:
 # gốc của mão, áo, hạ y (defence_phys_magic); chủ dự án 23/12/2026: đồ mang đúng chỉ số JX2
 COLS = ['id', 'slot', 'wtype', 'name', 'lvl', 'sex', 'body', 'branch', 'tier', 'dur', 'price', 'k', 'icon', 'show', 'set', 'drop', 'desc',
         'look', 'hand', 'fixed', 'pmin', 'pmax', 'mmin', 'mmax', 'pdef', 'mdef']
-rows.sort(key=lambda x: (x['slot'], x['r']['req_level'], x['id']))
+# Văn Sức xếp cuối bảng (thứ tự các mẫu cũ giữ nguyên)
+rows.sort(key=lambda x: (x['slot'].startswith('vs_'), x['slot'], x['r']['req_level'], x['id']))
 with open(os.path.join(OUT, 'items.tsv'), 'w', encoding='utf-8') as fh:
     fh.write('# Sinh bởi Tools/Jx2Gen/gen_items.py, đừng sửa tay. Cột: ' + ' '.join(COLS) + '\n')
     for x in rows:
