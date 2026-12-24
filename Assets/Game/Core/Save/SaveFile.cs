@@ -327,6 +327,28 @@ namespace LacKiem.Save
                 if (ok) keep.Add(o);
             }
             g["bots"] = keep;
+            // Đấu giá (tùy chọn): lượt trả giá thiếu số hay cờ sai kiểu thì bỏ lượt đó; món trong hòm không phải đồ hay món hàng thì bỏ
+            if (!Nullish(g["auc"]))
+            {
+                var bids = new JArray();
+                if (g["auc"] is JArray aa)
+                    foreach (var t in aa)
+                    {
+                        if (!(t is JObject o)) continue;
+                        bool ok = true; foreach (var k in new[] { "s", "i", "amt", "t", "l" }) if (!IsNum(o[k])) ok = false;
+                        foreach (var k in new[] { "buy", "back", "done" }) if (!Nullish(o[k]) && o[k].Type != JTokenType.Boolean) ok = false;
+                        if (ok) bids.Add(o);
+                    }
+                g["auc"] = bids;
+            }
+            if (!Nullish(g["aucBoxes"]))
+            {
+                var box = new JArray();
+                if (g["aucBoxes"] is JArray ba2)
+                    foreach (var t in ba2)
+                        if (t is JObject o && (o["it"] is JObject || o["goods"]?.Type == JTokenType.String && IsNum(o["n"]))) box.Add(o);
+                g["aucBoxes"] = box;
+            }
         }
         static void AddBooks(JObject c)
         {

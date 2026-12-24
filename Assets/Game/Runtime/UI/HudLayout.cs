@@ -37,16 +37,16 @@ namespace LacKiem.Runtime
         sealed class MenuItem { public string Id; public VisualElement Btn, Ring, Dot; public HudIcon Art; public Label Key, Name; public bool On, Side, Red; }
         readonly List<MenuItem> menuItems = new List<MenuItem>();
         /// <summary>
-        /// Hai nhóm nút theo hud.md mục 3: hàng năm icon trên phải (side = false) và cột dọc bốn nút bên trái (side = true). Phím tắt
+        /// Hai nhóm nút theo hud.md mục 3: hàng bảy icon trên phải (side = false) và cột dọc bốn nút bên trái (side = true). Phím tắt
         /// và bảng mở ra vẫn do PanelHost xử lý theo id.
         /// </summary>
         static readonly (string id, string name, string kind, bool side)[] MENU =
         {
             ("theluc", "Thế Lực", "theluc", false), ("welfare", "Phúc Lợi", "gift", false), ("arena", ArenaText.MENU, "arena", false), ("shop-linh", "Ngự Các", "shop", false),
-            ("bag", "Túi Đồ", "bag", false), ("map", "Bản Đồ", "map", false),
+            ("market", "Chợ", "market", false), ("bag", "Túi Đồ", "bag", false), ("map", "Bản Đồ", "map", false),
             ("quests", "Nhiệm Vụ", "quests", true), ("char", "Nhân Vật", "char", true), ("skills", "Võ Công", "skills", true), ("settings", "Cài Đặt", "settings", true),
         };
-        const int TOP_N = 6;
+        const int TOP_N = 7;
         VisualElement colBox, colFold, mmFrame, cloudL, cloudR, logLine, logHead, autoGlow, questHead;
         readonly VisualElement[] mmCorner = new VisualElement[4];
         HudIcon colFoldArt, lockArt; Label logLineTxt, lockName;
@@ -747,6 +747,8 @@ namespace LacKiem.Runtime
             // Thế Lực: ô chín, sâu bệnh, lò trống mà đủ nguyên liệu, đệ tử sắp bỏ đi (Game.TlAttention)
             MenuDot("theluc", g.TlAttention());
             MenuDot("arena", g.Duel == null && c.Lvl >= Arena.MIN_LVL && c.Fame >= Arena.MIN_FAME && g.DuelLeft() > 0);
+            // Chợ: tin đấu giá chưa xem (bị vượt giá, phiên đã chốt) hay hòm đấu giá còn món (Game.AucAttention)
+            MenuDot("market", g.AucAttention);
             if (g.Rev != dotRev)
             {
                 dotRev = g.Rev; bool any = false;

@@ -86,6 +86,12 @@ namespace LacKiem.Data
             {
                 "[Mua] {goods} giá tốt, pm", "thu mua {goods} số lượng lớn", "cần mua {goods}, ai có bán không", "mua đồ cấp {lvl} cho {sect}, trả giá cao",
             },
+            // Đấu giá (vòng 2 của mục 11c): rao món Cực phẩm, Thần binh trước phiên ({mon}, {gia} là giá khởi điểm, {gio} là giờ mở phiên)
+            ["dg_rao"] = new[]
+            {
+                "phiên {gio} đấu giá {mon}, khởi điểm {gia}, ae chuẩn bị ví", "đấu giá {gio} lên sàn {mon}, khởi điểm {gia}", "{mon} lên sàn lúc {gio}, ai cần thì canh",
+                "{gio} có {mon} trên sàn đấu giá, {gia} khởi điểm, đừng bảo không báo", "sàn đấu giá {gio}: {mon}, hàng hiếm đấy ae",
+            },
             // Kênh Lân cận (vòng 3): bot đứng gần nhau tán gẫu, hiện bong bóng trên đầu
             ["ln_chem"] = new[]
             {
@@ -114,7 +120,11 @@ namespace LacKiem.Data
             ["cam_on_mua"] = new[] { "(jz)", "(yz)", ":D", "(ws)" }, ["mua_sap"] = new[] { "(ws)", ":D", "(dm)" }, ["hoi_mua"] = new[] { "(yz)", "(jz)", ":)" },
             ["chot"] = new[] { "(ws)", "(dm)" }, ["tra_gia"] = new[] { ":S", "^^" }, ["thoi_khoi"] = new[] { ":T", "(bye)" }, ["het_han"] = new[] { "(bye)", ":<" },
             ["tk_qua"] = new[] { "(sl)", ":D", "(gz)" }, ["tk_thua"] = new[] { ":L", "(kl)", ":(", "@@" }, ["pt_vao"] = new[] { "(ws)", "(dz)", ":)" }, ["boss_ra"] = new[] { "(dz)", "(gt)", "(qt)" },
-            ["pk_gay"] = new[] { "(dz)", ":F", "(qt)", ":E" }, ["pk_bao_thu"] = new[] { ":@", "(dz)", ":F" }, ["pk_thang"] = new[] { ":K", ":T", ":E", "(sl)" }, ["pk_thua"] = new[] { ":@", "(kl)", ":F", ":L" }, ["cam_on_ban"] = new[] { "(ws)", ":)" }, ["bot_ok"] = new[] { ":L", "^^", "(ws)" }, ["bot_khong"] = new[] { ":T", ":S", "(xm)" },
+            ["pk_gay"] = new[] { "(dz)", ":F", "(qt)", ":E" }, ["pk_bao_thu"] = new[] { ":@", "(dz)", ":F" }, ["pk_thang"] = new[] { ":K", ":T", ":E", "(sl)" }, ["pk_thua"] = new[] { ":@", "(kl)", ":F", ":L" }, ["cam_on_ban"] = new[] { "(ws)", ":)" },
+            // Đấu giá: chủ dự án duyệt câu ngày 24/12/2026, dặn "thêm icon cho vui" (gắn nhiều hơn, xem GiangHo.AUC_EMO_P)
+            ["dg_vuot"] = new[] { ":K", ":T", ":E", "(sl)", ":P", "^m^", "(jz)", ":D" },
+            ["dg_cay"] = new[] { ":@", "(kl)", ":F", ":L", ":\\", "(sx)", ":<", "(qt)" },
+            ["dg_rao"] = new[] { "(jz)", "(yz)", "(sy)", "(gz)", "(dm)", ":D" }, ["bot_ok"] = new[] { ":L", "^^", "(ws)" }, ["bot_khong"] = new[] { ":T", ":S", "(xm)" },
             ["pal_ok"] = new[] { ":)", "(ws)", "^0^", "(dm)" }, ["pal_khong"] = new[] { ":S", ":-", "(xm)" }, ["pal_ghet"] = new[] { ":@", ":F", "(qt)" },
             ["pal_chao"] = new[] { ":)", "^0^", "(ws)" }, ["pal_hoi"] = new[] { ":)", "(wh)", ":P", "^^" }, ["cay_trong"] = new[] { ":)", "(ws)", ":P" },
             ["cay_thu"] = new[] { ":D", "(jz)", "(sl)" }, ["hoi_bi"] = new[] { ":@", ":F", ":T", "(qt)", ":<" }, ["hoi_ban"] = new[] { ":P", ":)", "^^" },
@@ -135,6 +145,9 @@ namespace LacKiem.Data
         public const int ARGUE_MAX = 5;
 
         /// <summary>Câu đáp (không đáp tiếp nữa, để chuỗi không kéo dài vô tận)</summary>
+        /// <summary>Mã đặt trước câu rao đấu giá (Cảm thán, Sao Vàng, Sao Bạc)</summary>
+        public static readonly string[] DG_RAO_PRE = { "(gt)", "(gold_star)", "(sliver_star)" };
+
         public static readonly Dictionary<string, string[]> REPLY = new Dictionary<string, string[]>
         {
             ["dap"] = new[] { "chuẩn", "nói như đúng rồi", "ai hỏi", "thật không đấy", "đồng ý", "xàm", "thế à", "chuẩn không cần chỉnh", "nghe hợp lý đấy", "{ten} nói đúng [đấy|rồi]" },
@@ -172,6 +185,18 @@ namespace LacKiem.Data
             // Sạp hàng (vòng 4): cảm ơn khi người chơi mua, bán; mặc cả ({n} là phần trăm giảm)
             ["cam_on_mua"] = new[] { "cảm ơn {me}, lần sau ủng hộ tiếp", "đồ tốt đấy, dùng bền nhé", "ok đã giao", "hẹn gặp lại {me}", "mua nữa không {me}", "khai trương rồi" },
             ["cam_on_ban"] = new[] { "ok cảm ơn {me}", "giao dịch vui vẻ", "có nữa thì mang tới", "đủ hàng rồi, cảm ơn" },
+            // Đấu giá: bot vừa trả cao hơn người chơi ({mon}, {gia} là giá bot vừa trả); bot vừa bị người chơi trả cao hơn ({gia} là giá người chơi)
+            ["dg_vuot"] = new[]
+            {
+                "{me} trả có thế thôi à, {mon} về tay tôi nhé", "nhường tôi {mon} đi {me}, tôi cần hơn", "{gia} rồi đấy {me}, theo nổi không",
+                "đấu giá với tôi á {me}, về cày thêm đi", "{mon} này tôi canh từ sáng rồi {me} ơi", "thêm tí nữa là tôi chịu, {me} có dám không",
+                "sorry {me}, {mon} hợp với tôi hơn", "ví {me} mỏng thế à",
+            },
+            ["dg_cay"] = new[]
+            {
+                "{me} giàu thế, đè giá tôi à", "được lắm {me}, để xem ai cười cuối", "{me} đẩy {mon} lên {gia} làm gì, có mặc được đâu", "nhớ mặt {me} rồi đấy",
+                "{mon} đắt thế mà {me} vẫn lao vào", "thôi nhường {me}, phiên sau đừng có tranh",
+            },
             ["bot_ok"] = new[] { "ok bớt cho {me} {n}%", "thôi bớt {n}% làm quen", "bớt {n}% thôi đấy, lỗ vốn rồi", "{n}% là hết cỡ rồi" },
             ["bot_khong"] = new[] { "giá đó rồi, không bớt", "bớt nữa thì lỗ", "không mua thì thôi", "rẻ nhất server rồi đấy", "vừa bớt rồi còn gì" },
             // Giao dịch với người chơi (vòng 5): mua ở sạp người chơi, hỏi mua đồ trong túi ({item}, {gia}), chốt, trả giá, bỏ, hết hạn

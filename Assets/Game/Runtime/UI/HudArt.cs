@@ -41,7 +41,7 @@ namespace LacKiem.Runtime.UI
             }
         }
 
-        /// <summary>Kiểu hình: bag, char, skills, quests, map, settings, shop, gift, xp, check, lock, padlock, talk, hp, mp, auto, person, mob, up, down, left, right, cd</summary>
+        /// <summary>Kiểu hình: bag, char, skills, quests, map, settings, shop, market, gift, xp, check, lock, padlock, talk, hp, mp, auto, person, mob, up, down, left, right, cd</summary>
         public string Kind { get => kind; set { if (kind == value) return; kind = value; UseArt(); MarkDirtyRepaint(); } }
 
         /// <summary>Màu chính và màu nhấn; chỉ vẽ lại khi đổi</summary>
@@ -172,6 +172,18 @@ namespace LacKiem.Runtime.UI
                     p.strokeColor = ink; p.lineWidth = s * .07f; Ring(p, P(.5f, .64f), s * .21f);
                     p.fillColor = ink2;
                     p.BeginPath(); p.MoveTo(P(.43f, .57f)); p.LineTo(P(.57f, .57f)); p.LineTo(P(.57f, .71f)); p.LineTo(P(.43f, .71f)); p.ClosePath(); p.Fill();
+                    return;
+                case "market":
+                    // Chợ: cân đĩa, cột giữa có đế, đòn ngang, hai đĩa treo
+                    p.lineWidth = s * .07f;
+                    p.BeginPath(); p.MoveTo(P(.5f, .16f)); p.LineTo(P(.5f, .8f)); p.MoveTo(P(.18f, .28f)); p.LineTo(P(.82f, .28f)); p.Stroke();
+                    p.BeginPath(); p.MoveTo(P(.32f, .86f)); p.LineTo(P(.68f, .86f)); p.LineTo(P(.6f, .78f)); p.LineTo(P(.4f, .78f)); p.ClosePath(); p.Fill();
+                    p.strokeColor = ink2; p.lineWidth = s * .035f;
+                    p.BeginPath(); p.MoveTo(P(.2f, .3f)); p.LineTo(P(.1f, .56f)); p.MoveTo(P(.2f, .3f)); p.LineTo(P(.3f, .56f));
+                    p.MoveTo(P(.8f, .3f)); p.LineTo(P(.7f, .56f)); p.MoveTo(P(.8f, .3f)); p.LineTo(P(.9f, .56f)); p.Stroke();
+                    p.BeginPath(); p.MoveTo(P(.06f, .56f)); p.BezierCurveTo(P(.1f, .7f), P(.3f, .7f), P(.34f, .56f)); p.ClosePath(); p.Fill();
+                    p.BeginPath(); p.MoveTo(P(.66f, .56f)); p.BezierCurveTo(P(.7f, .7f), P(.9f, .7f), P(.94f, .56f)); p.ClosePath(); p.Fill();
+                    p.fillColor = ink2; Disc(p, P(.5f, .16f), s * .055f);
                     return;
                 case "gift":
                     // Phúc Lợi: rương báu nắp vòm, đai dọc và khóa ở giữa

@@ -53,7 +53,7 @@ namespace LacKiem.Sim
             if (Gh.Count == 0) GhInit();
             ghClock += dt; ghStepT += dt; if (meSayT > 0) meSayT -= dt;
             if (ghStepT >= GiangHo.TICK) { GhStep(ghStepT); ghStepT = 0; }
-            GhChatTick(dt); PalTick(dt); GhTreeTick(); OffSync();
+            GhChatTick(dt); PalTick(dt); GhTreeTick(); OffSync(); AucTick(dt);
             for (int i = 0; i < ghQ.Count;) { if (ghQ[i].At <= ghClock) { var m = ghQ[i]; ghQ.RemoveAt(i); GhSend(m); } else i++; }
         }
 
@@ -304,10 +304,14 @@ namespace LacKiem.Sim
                 s = GiangHoTalk.Style(s, d.Type, GhNext);
                 if (sit == "cay" && d.Salty > 0.7 && GhNext() < 0.35) s = s.ToUpperInvariant();
                 // Biểu cảm JX2 theo ý câu (gắn sau cùng để kiểu gõ không đổi hoa thường của mã), không thì đuôi câu chữ
-                if (GiangHoTalk.EMO.TryGetValue(sit, out var em) && GhNext() < 0.2 + d.Fun * 0.4)
+                bool dg = sit.StartsWith("dg_");
+                if (GiangHoTalk.EMO.TryGetValue(sit, out var em) && GhNext() < (dg ? GiangHo.AUC_EMO_P : 0.2 + d.Fun * 0.4))
                 {
                     var e = em[(int)(GhNext() * em.Length)]; s += " " + e;
                     if ((sit == "cay" || sit == "cai" || sit == "ks_bi") && d.Salty > 0.6 && GhNext() < 0.35) s += " " + e;
+                    // Câu đấu giá: có lúc thêm một mã khác cho vui
+                    if (dg && GhNext() < GiangHo.AUC_EMO2_P + 0.3 * d.Fun) { var e2 = em[(int)(GhNext() * em.Length)]; if (e2 != e) s += " " + e2; }
+                    if (sit == "dg_rao" && GhNext() < GiangHo.AUC_RAO_PRE_P) s = GiangHoTalk.DG_RAO_PRE[(int)(GhNext() * GiangHoTalk.DG_RAO_PRE.Length)] + " " + s;
                 }
                 else if (GhNext() < d.Fun * 0.25 && !sit.StartsWith("rb")) s += " " + GiangHoTalk.TAIL[(int)(GhNext() * GiangHoTalk.TAIL.Length)];
                 if (!GiangHoTalk.Clean(s)) continue;
@@ -348,7 +352,11 @@ namespace LacKiem.Sim
                     // Bot đang bày sạp rao đúng món trên sạp (giá cùng giá sạp), bot khác rao món sinh tạm
                     if (ghWare != null) return ghWare.It != null ? Items.ItemName(ghWare.It) + (ghWare.It.Plus > 0 ? " +" + Js.Num(ghWare.It.Plus) : "") : ItemLooks.Goods(ghWare.Goods)?.Name;
                     ghItem = GhMakeItem(g); return ghItem == null ? null : Items.ItemName(ghItem) + (ghItem.Plus > 0 ? " +" + Js.Num(ghItem.Plus) : "");
+                // Đấu giá: lô đang được nói tới, giá của câu, giờ mở phiên của lô
+                case "mon": return ghLot != null ? AucName(ghLot) : null;
+                case "gio": return ghLot != null ? AucHourMin(ghLotAt) : null;
                 case "gia":
+                    if (ghLot != null) return GiangHoTalk.Price(ghLotPrice, d.Type);
                     if (ghWare != null) return GiangHoTalk.Price(ghWare.Price, d.Type);
                     return ghItem == null ? null : GiangHoTalk.Price(Math.Max(Economy.DONG_PER_BAC, Items.SellPrice(ghItem) * GiangHo.PRICE_K * (0.7 + d.Trade * 0.9)), d.Type);
             }

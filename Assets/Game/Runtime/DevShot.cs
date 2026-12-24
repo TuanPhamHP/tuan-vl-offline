@@ -489,6 +489,10 @@ namespace LacKiem.Runtime
                     // Bảng sạp của bot: chọn chủ sạp đầu tiên đang hiện thân, đứng sát sạp để mua được
                     if (pn == "stall_uy" && g.Offs.Count > 0) { var ua = g.Offs.Find(x => LacKiem.Sim.Game.OffShop(g.PcBotId(x))) ?? g.Offs[0]; LacKiem.Runtime.UI.StallPanel.BotId = g.PcBotId(ua); g.Player.X = ua.X + 1.2; g.Player.Y = ua.Y; }
                     if (pn == "stall") { var sa = g.Pcs.Find(x => g.PcSign(x) != null); if (sa != null) { LacKiem.Runtime.UI.StallPanel.BotId = g.PcDef(sa).Id; g.Player.X = sa.X + 1.2; g.Player.Y = sa.Y; } }
+                    // Bảng Chợ, tab Đấu giá
+                    LacKiem.Runtime.UI.MarketPanel.Tab = pn == "market_dg" ? 1 : 0;
+                    // Bảng Chợ: đứng sát sạp đầu tiên có đơn thu mua để hiện nút Bán
+                    if (pn == "market") { var sa = g.Pcs.Find(x => g.PcSign(x) != null && g.StallBuys(g.PcDef(x).Id)?.Count > 0); if (sa != null) { g.Player.X = sa.X + 1.2; g.Player.Y = sa.Y; } }
                     // Cửa sổ chat: dựng sẵn một lời hỏi mua (món đầu tiên trong túi) để soi dải Bán, Không bán
                     if (pn == "chat" && g.C.Bag.Count == 0) g.C.Bag.Add(LacKiem.Sim.Items.MakeItem(new LacKiem.Core.Rng(7), 9e6, g.C.Sect, g.C.Lvl, 2));
                     if (pn == "chat" && g.Offer == null && g.C.Bag.Count > 0 && g.Gh.Find(x => x.On) is LacKiem.Sim.Game.GhLive ob)
@@ -500,7 +504,7 @@ namespace LacKiem.Runtime
                     // "sm:<cảnh>[:plot|:detu|:kho|:pen|:board|:beast]": khu sơn môn Thế Lực (son_mon, dan, kho, detu, dien), có thể chọn sẵn ô 1, đệ tử đầu,
                     // món đầu trong kho, Linh thú viên, bảng ủy thác, thương nhân, linh thú đầu; thời tiết theo -lk-tlweather
                     // Cuối có "!" thì hủy mẻ đang luyện trước (chụp phần chọn đan phương, hỏa hầu), "+" thì lên cấp 2 (8 ô) trước
-                    string pid = pn == "stall_uy" ? "stall" : pn, sm = pid != null && pid.StartsWith("sm:") ? pid.Substring(3) : null;
+                    string pid = pn == "stall_uy" ? "stall" : pn == "market_dg" ? "market" : pn, sm = pid != null && pid.StartsWith("sm:") ? pid.Substring(3) : null;
                     if (sm != null)
                     {
                         string smn = sm.TrimEnd('!', '+');

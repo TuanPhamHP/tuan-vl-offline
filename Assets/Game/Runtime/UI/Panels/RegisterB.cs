@@ -22,6 +22,8 @@ namespace LacKiem.Runtime.UI
             h.Add(new GiangHoPanel());
             // Sạp hàng của người chơi ảo (mở từ nút ngữ cảnh khi đứng gần sạp, hoặc từ bảng Giang hồ)
             h.Add(new StallPanel());
+            // Chợ: đơn thu mua của mọi sạp bot, chỗ để dành cho đấu giá (icon Chợ trên HUD)
+            h.Add(new MarketPanel());
             // Sạp của người chơi, giao dịch khi người chơi ảo hỏi mua (vòng 5)
             h.Add(new MyStallPanel()); h.Add(new TradePanel());
             // PK: chế độ, cừu nhân, người quanh đây (vòng 6)

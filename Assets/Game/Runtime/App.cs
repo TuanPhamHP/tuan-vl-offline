@@ -603,25 +603,35 @@ namespace LacKiem.Runtime
             return Time.unscaledTime - lastTouch < TOUCH_QUIET;
         }
 
-        /// <summary>Sạp đang đi tới sau khi chạm chủ sạp ở xa: tới gần thì mở bảng Sạp hàng (Update), ra lệnh khác thì thôi</summary>
-        string stallGoal;
+        /// <summary>
+        /// Sạp đang đi tới sau khi chạm chủ sạp ở xa: tới gần thì mở bảng stallThen (Sạp hàng, hay Chợ khi đi bán cho đơn thu mua) trong
+        /// Update, ra lệnh khác thì thôi
+        /// </summary>
+        string stallGoal, stallThen;
 
-        /// <summary>Chạm chủ sạp (JX2: bấm vào người bày bán là mở sạp): đứng gần thì mở bảng Sạp hàng, xa thì đi tới rồi mở</summary>
-        void GoStall(string botId)
+        /// <summary>
+        /// Chạm chủ sạp (JX2: bấm vào người bày bán là mở sạp), hay nút Đi tới của bảng Chợ: đứng gần thì mở bảng then, xa thì đi tới rồi mở
+        /// </summary>
+        public void GoStall(string botId, string then = "stall")
         {
             var g = G; var a = g.StallActor(botId); if (a == null) return;
             if (B.On) B.Stop();
-            if (Dist(a, g.Player) <= GiangHo.STALL_R) { OpenStall(botId); return; }
-            if (g.MoveTo(a.X, a.Y)) stallGoal = botId;
+            if (Dist(a, g.Player) <= GiangHo.STALL_R) { OpenStall(botId, then); return; }
+            if (g.MoveTo(a.X, a.Y)) { stallGoal = botId; stallThen = then; }
         }
 
-        void OpenStall(string botId) { stallGoal = null; LacKiem.Runtime.UI.StallPanel.BotId = botId; Hud.Panels?.Open("stall"); }
+        void OpenStall(string botId, string then)
+        {
+            stallGoal = null; LacKiem.Runtime.UI.StallPanel.BotId = botId;
+            if (then == "market") LacKiem.Runtime.UI.MarketPanel.Focus = botId;
+            Hud.Panels?.Open(then ?? "stall");
+        }
 
         void StallGoalTick()
         {
             var g = G; var a = g.StallActor(stallGoal);
             if (a == null || !g.StallOpen(stallGoal)) { stallGoal = null; return; }
-            if (Dist(a, g.Player) <= GiangHo.STALL_R) { OpenStall(stallGoal); return; }
+            if (Dist(a, g.Player) <= GiangHo.STALL_R) { OpenStall(stallGoal, stallThen); return; }
             // Dừng lại mà chưa tới (bị chặn, đổi ý) thì thôi
             if (g.Player.Path.Count == 0 && g.Player.State != "move") stallGoal = null;
         }

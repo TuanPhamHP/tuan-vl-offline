@@ -78,6 +78,27 @@ namespace LacKiem.Sim
         /// </summary>
         public List<GhBot> Off;
         public double Fund, FundDay;
+        /// <summary>Đấu giá (trường tùy chọn, vẫn bản 23): các lượt trả giá của người chơi; hòm giữ món đã thắng mà túi đầy</summary>
+        public List<AucBid> Auc;
+        public List<AucBox> AucBoxes;
+    }
+
+    /// <summary>
+    /// Một lượt trả giá của người chơi ở lô I của phiên S: số tiền đã giữ (đồng), lúc trả (ms), cấp dùng để sinh lô (L); Buy là mua đứt;
+    /// Back là đã bị vượt giá và đã trả lại tiền; Done là phiên của lô đã chốt
+    /// </summary>
+    public class AucBid
+    {
+        public double S, I, Amt, T, L;
+        public bool Buy, Back, Done;
+    }
+
+    /// <summary>Một món trong hòm đấu giá: đồ (It) hoặc món hàng (Goods × N)</summary>
+    public class AucBox
+    {
+        public Item It;
+        public string Goods;
+        public double N;
     }
 
     /// <summary>PK của người chơi (giang hồ vòng 6, save bản 23): chế độ "luyen", "chien", "dosat"; điểm PK; cừu nhân (id bot đã giết người chơi)</summary>

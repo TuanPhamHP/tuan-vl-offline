@@ -12,8 +12,8 @@ namespace LacKiem.Runtime.UI
     /// Sạp hàng của người chơi ảo (docs/thiet-ke/giang-ho.md, vòng 4), dựng đúng cửa sổ xem sạp của JX2 (ui/7bc72b99, 232 × 391; chủ dự án
     /// 23/12/2026: giao diện sạp phải như source offline): tên người bán ở tiêu đề, lưới 5 × 7 ô hàng tại (14, 33), lời rao của sạp ở y 327,
     /// hàng nút đáy y 354 (Mua, Đóng, Nhắn tin). JX2 hiện giá khi rê chuột lên ô; điện thoại không rê được nên chạm ô là chọn, cột bên phải
-    /// hiện thẻ món (so với đồ đang mặc), giá, và đơn thu mua của sạp. Mở bằng chạm vào chủ sạp, nút ngữ cảnh khi đứng gần, hoặc bảng Giang
-    /// hồ. Chỉ gọi lệnh công khai của Game.
+    /// hiện thẻ món (so với đồ đang mặc) và giá. Đơn thu mua của sạp nằm ở bảng Chợ (MarketPanel), ở đây chỉ có dòng nhắc. Mở bằng chạm
+    /// vào chủ sạp, nút ngữ cảnh khi đứng gần, hoặc bảng Giang hồ. Chỉ gọi lệnh công khai của Game.
     /// </summary>
     public sealed class StallPanel : GearPanelBase
     {
@@ -121,7 +121,7 @@ namespace LacKiem.Runtime.UI
             w.Root.Add(b);
         }
 
-        /// <summary>Cột bên phải: chủ sạp, mặc cả, đứng xa thì nút đi tới, tiền mang theo, thẻ món đang chọn kèm giá, đơn thu mua</summary>
+        /// <summary>Cột bên phải: chủ sạp, mặc cả, đứng xa thì nút đi tới, tiền mang theo, thẻ món đang chọn kèm giá, nhắc đơn thu mua ở Chợ</summary>
         VisualElement Side(Game g, Game.GhLive bot, System.Collections.Generic.List<Game.StallWare> wares)
         {
             var col = new VisualElement(); col.style.width = SIDE; col.style.flexShrink = 0;
@@ -173,31 +173,18 @@ namespace LacKiem.Runtime.UI
             }
             else scroll.Add(GearUi.Dim("Chạm một món trên sạp để xem giá và so với đồ đang mặc.", 12));
 
-            var buys = g.StallBuys(BotId);
-            if (buys.Count > 0)
+            // Đơn thu mua của sạp nằm ở bảng Chợ (chủ dự án 24/12/2026): ở đây chỉ nhắc và cho nút sang
+            var buys = g.StallBuys(BotId); int want = buys == null ? 0 : buys.FindAll(b => b.Left > 0).Count;
+            if (want > 0)
             {
-                var h = LblB("Thu mua", 14, "#ffd36b"); h.style.marginTop = 10; h.style.marginBottom = 2; scroll.Add(h);
-                for (int i = 0; i < buys.Count; i++) scroll.Add(BuyRow(g, buys[i], i));
+                var r = Row(true); r.style.marginTop = 10; r.style.alignItems = Align.Center;
+                r.Add(Lbl($"Sạp này đang thu mua {Fmt.Num(want)} món.", 12, "#ffd36b"));
+                string id = BotId;
+                var go = Btn("Xem ở Chợ", () => { MarketPanel.Tab = 0; MarketPanel.Focus = id; Host.Open("market"); }, "#2d3a22", 12); go.style.marginLeft = 6; r.Add(go);
+                scroll.Add(r);
             }
             col.Add(scroll);
             return col;
-        }
-
-        VisualElement BuyRow(Game g, Game.StallOrder b, int i)
-        {
-            var box = new VisualElement(); box.style.marginBottom = 6;
-            string name = b.Goods == "iron" ? "Tinh thiết" : ItemLooks.Goods(b.Goods)?.Name ?? b.Goods;
-            box.Add(LblB(name, 13, "#f6ead0"));
-            box.Add(Lbl($"{Fmt.Money(b.Price)} mỗi cái, cần {Fmt.Num(b.Left)}, bạn có {Fmt.Num(g.StallOwned(b.Goods))}", 12, GearUi.DIM));
-            var r = Row(); r.style.marginTop = 2;
-            string why = g.StallSellWhy(BotId, i); int idx = i;
-            var one = Btn("Bán 1", Act(() => { if (g.StallSell(BotId, idx, 1) < 1) Fail(g.StallSellWhy(BotId, idx) ?? "Không bán được."); }), "#2d3a22", 12);
-            var all = Btn("Bán hết", Act(() => { double n = g.StallSell(BotId, idx, double.MaxValue); if (n < 1) Fail(g.StallSellWhy(BotId, idx) ?? "Không bán được."); else Note = $"Đã bán {Fmt.Num(n)} cái."; }), "#2d3a22", 12);
-            all.style.marginLeft = 6;
-            if (why != null) { one.tooltip = why; all.tooltip = why; }
-            r.Add(GearUi.Disable(one, why == null)); r.Add(GearUi.Disable(all, why == null));
-            box.Add(r);
-            return box;
         }
     }
 }

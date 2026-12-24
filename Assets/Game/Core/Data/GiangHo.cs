@@ -196,6 +196,47 @@ namespace LacKiem.Data
         public const double FUND_PLUS_COST = 20000, FUND_PLUS_MAX = 12;
         public static readonly double[] FUND_GEAR_COST = { 3000000, 12000000 };
 
+        /// <summary>
+        /// Đấu giá (chủ dự án duyệt 24/12/2026, docs/thiet-ke/giang-ho.md mục 11c): cả ngày, mỗi AUC_SLOT_S giây theo giờ thật GMT+7 một
+        /// phiên mới (mốc 00, 15, 30, 45 phút), mỗi phiên AUC_LOTS lô đấu cùng lúc, hết đúng mốc, không gia hạn. Chỉ bot treo, người chơi
+        /// mua. Đồ chỉ Cực phẩm, Thần binh: mỗi ngày AUC_RARE_DAY món Cực phẩm, mỗi tuần AUC_GOD_WEEK món Thần binh, cấp người chơi +
+        /// AUC_LVL_MIN..AUC_LVL_MAX, AUC_PLUS_P phần có cường hóa AUC_PLUS_MIN..AUC_PLUS_MAX; các ô còn lại là món Ngự Các (không có ngựa),
+        /// món từ OFF_PRICY linh thạch 1 cái, món khác 1..AUC_GOODS_N cái
+        /// </summary>
+        public const double AUC_SLOT_S = 900, AUC_PER_DAY = 96;
+        public const int AUC_LOTS = 4, AUC_RARE_DAY = 2, AUC_GOD_WEEK = 1, AUC_GOODS_N = 5;
+        public const double AUC_LVL_MIN = 0, AUC_LVL_MAX = 10, AUC_PLUS_P = 0.5, AUC_PLUS_MIN = 7, AUC_PLUS_MAX = 10;
+        /// <summary>
+        /// Giá (đồng): đồ khởi điểm AUC_START_GEAR, mua đứt AUC_BUYOUT_GEAR lần giá thị trường (MarketPrice); món Ngự Các khởi điểm
+        /// AUC_START_GOODS..+0,1 lần giá linh thạch × LT_BAC bạc, mua đứt AUC_BUYOUT_GOODS lần khởi điểm. Bước giá AUC_STEP giá đang có,
+        /// làm tròn lên bạc, ít nhất 1 bạc. Giá đang có từ AUC_BUY_LOCK giá mua đứt thì khóa mua đứt. Bot treo trả phí AUC_FEE giá khởi điểm
+        /// và thuế AUC_TAX giá bán; khi người chơi mua, phí và thuế vào quỹ giang hồ, phần còn lại vào ví bot bán
+        /// </summary>
+        public const double AUC_START_GEAR = 0.7, AUC_BUYOUT_GEAR = 1.5, AUC_START_GOODS = 0.9, AUC_BUYOUT_GOODS = 1.3;
+        public const double AUC_STEP = 0.05, AUC_BUY_LOCK = 0.8, AUC_FEE = 0.02, AUC_TAX = 0.08;
+        /// <summary>
+        /// Bot trả giá: đồ có AUC_BID_GEAR_MIN..MAX người để ý (cấp lệch món không quá AUC_LVL_GAP), món Ngự Các 0..AUC_BID_GOODS_MAX;
+        /// mỗi người định giá AUC_WANT_MIN..AUC_WANT_MAX lần giá thị trường theo máu buôn bán, cay cú cộng thêm AUC_SALTY_K, không quá ví,
+        /// làm tròn xuống bạc;
+        /// mỗi người 1..3 lần ra giá vào giờ cố định trong phiên, mỗi lần đẩy 1..3 bước; AUC_SNIPE_P phần lô có người trả cao nhất rình
+        /// AUC_SNIPE_S giây cuối
+        /// </summary>
+        public const int AUC_BID_GEAR_MIN = 3, AUC_BID_GEAR_MAX = 7, AUC_BID_GOODS_MAX = 3;
+        public const double AUC_LVL_GAP = 15, AUC_WANT_MIN = 0.85, AUC_WANT_MAX = 1.3, AUC_SALTY_K = 0.1, AUC_SNIPE_P = 0.35, AUC_SNIPE_S = 30;
+        /// <summary>Lượt trả giá đã xong giữ trong save AUC_KEEP phiên (để xem ở mục Tôi trả giá) rồi bỏ</summary>
+        public const double AUC_KEEP = 96;
+        /// <summary>
+        /// Câu nói quanh đấu giá (vòng 2): bot vượt giá người chơi nhắn Mật cà khịa với xác suất AUC_TAUNT_P + AUC_TAUNT_SALTY × cay cú;
+        /// bot bị người chơi vượt giá nhắn Mật với AUC_CAY_SALTY × cay cú; mỗi lô mỗi loại câu một lần. Phiên sau có món Cực phẩm hay Thần binh
+        /// thì AUC_RAO_S giây trước khi mở có bot rao trên kênh Rao bán
+        /// </summary>
+        public const double AUC_TAUNT_P = 0.2, AUC_TAUNT_SALTY = 0.45, AUC_CAY_SALTY = 0.6, AUC_RAO_S = 300;
+        /// <summary>
+        /// Biểu cảm JX2 trong câu đấu giá (chủ dự án 24/12/2026: "thêm icon cho vui"): AUC_EMO_P phần câu gắn một mã, thêm mã thứ hai với
+        /// AUC_EMO2_P + 0,3 × hài hước; câu rao có AUC_RAO_PRE_P phần đặt thêm một mã đầu câu
+        /// </summary>
+        public const double AUC_EMO_P = 0.9, AUC_EMO2_P = 0.35, AUC_RAO_PRE_P = 0.5;
+
         /// <summary>Cấp tăng mỗi giờ online theo cấp hiện tại (trước khi nhân Rate và độ chăm cày)</summary>
         public static double LvlPerHour(double lvl) => lvl < 20 ? 1.6 : lvl < 40 ? 0.9 : lvl < 60 ? 0.5 : lvl < 80 ? 0.2 : lvl < 100 ? 0.08 : 0.03;
 
