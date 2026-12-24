@@ -253,6 +253,8 @@ namespace LacKiem.Sim
                 DodgeR = ms.Dodge, AccR = ms.Acc * (boss ? 1.5 : 1), Crit = 0.05, CritD = Jx2Combat.CRIT_DMG, Haste = kSpd - 1, Speed = def.Spd, Cdr = 0, ResGain = 0,
                 CcRes = 0, DotRed = 0, HealIn = 0, Res = res, Tier2 = 0, Tier3 = 0, Drop = 0, LuckGold = 0, Stone = 0, Qual = 0,
                 Leech = 0, HpRegen = 0, MpRegen = 0, Dr = 0, DotP = 0, XpP = 0, GoldP = 0,
+                // Điểm công, thủ ngũ hành của mẫu server (docs/thiet-ke/van-suc.md mục 3): Game.Hit tính cùng điểm Văn Sức của người chơi
+                EleAtk = (double[])def.EleAtk?.Clone(), EleDef = (double[])def.EleDef?.Clone(),
             };
             var m = new Actor
             {

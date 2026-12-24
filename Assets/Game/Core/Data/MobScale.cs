@@ -16,6 +16,8 @@ namespace LacKiem.Data
         public static readonly (double Lv, double K)[] SPD = { (8, 1), (18, 1.25), (30, 1.4) };
         /// <summary>Trùm chỉ nhận phần này của mức tăng (như MOB_HARD cũ), vì trùm đã nhân sẵn BOSS_HP, BOSS_ATK; tinh anh nhận đủ</summary>
         public const double BOSS = 0.5;
+        /// <summary>Điểm công ngũ hành một hệ của quái dã ngoại JX2 cấp 75–99 (npc_wuxing: Cung tượng, Dược Nhân, Yêu Hồ…), mốc để lực chiến tính điểm thủ ngũ hành</summary>
+        public const double ELE_REF = 50;
 
         /// <summary>Hệ số của bảng t ở cấp quái lvl; trùm nhận BOSS phần mức tăng</summary>
         public static double K((double Lv, double K)[] t, double lvl, bool boss = false)

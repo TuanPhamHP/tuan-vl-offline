@@ -533,9 +533,23 @@ namespace LacKiem.Sim
         {
             double atk = dmg == "noi" ? s.Matk : s.Patk, def = (s.Pdef + s.Mdef) / 2;
             double dps = atk * (1 + s.Crit * (s.CritD - 1)) * (1 + s.Haste * 0.85) * (1 + s.DotP * 0.35) * (1 + s.Pen * 0.5);
+            dps *= VanSuc.EleMul(s.EleAtk, null); // điểm công ngũ hành của Văn Sức, đối thủ không có điểm thủ
             double dodge = Attrs.DodgeChance(s.DodgeR, Attrs.MobAcc(lvl, false));
             double ehp = s.HpMax * (1 + def / (50 + 10 * lvl)) / (1 - dodge) * (1 + s.Leech * 5) / (1 - s.HalfDmg * 0.5) * (1 + s.Thorns * 0.5);
+            ehp *= EleDefGain(s.EleDef);
             return Js.Round(dps * 5 + ehp * 0.55 + s.MpRegen * 4 + (s.Speed - 4.3) * 25 + s.XpP * 200 + s.GoldP * 60);
+        }
+        /// <summary>Lực chiến của điểm thủ ngũ hành (Văn Sức): đòn mang MobScale.ELE_REF điểm công một hệ bị giảm phần cộng bao nhiêu, trung bình năm hệ</summary>
+        static double EleDefGain(double[] def)
+        {
+            if (def == null) return 1;
+            double r = MobScale.ELE_REF, full = 1 + VanSuc.ELE_K * r / (r + VanSuc.ELE_C), g = 0;
+            for (int e = 0; e < Attrs.ELEMS.Length; e++)
+            {
+                double z = Math.Max(0, r - (e < def.Length ? def[e] : 0));
+                g += full / (1 + VanSuc.ELE_K * z / (z + VanSuc.ELE_C));
+            }
+            return g / Attrs.ELEMS.Length;
         }
         public static double CharPower(Char c) => Power(CalcStats(c), c.Lvl, Skills.DmgOf(c.Sect, c.Branch));
         public static double PowerWith(Char c, Item it)

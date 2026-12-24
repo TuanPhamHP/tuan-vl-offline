@@ -250,5 +250,28 @@ namespace LacKiem.Tests
             CollectionAssert.AreEqual(Chars.CalcStats(c).EleDef, Chars.CalcStats(d).EleDef);
             CollectionAssert.AreEqual(Chars.CalcStats(c).EleAtk, Chars.CalcStats(d).EleAtk);
         }
+
+        [Test]
+        public void QuaiCoDiemNguHanhTheoServerVaLucChien()
+        {
+            // npc_wuxing của server: trong các mẫu quái game có, chỉ sáu quái dã ngoại cấp 75–99 mang điểm, công 50 một hệ, thủ 0
+            var pts = World.MOBS.Values().Where(m => m.EleAtk != null || m.EleDef != null).Select(m => m.Id);
+            CollectionAssert.AreEquivalent(new[] { "jxm_154", "jxm_157", "jxm_358", "jxm_360", "jxm_1424", "jxm_1427" }, pts);
+            var cung = World.MOBS["jxm_360"]; CollectionAssert.AreEqual(new double[] { 0, 50, 0, 0, 0 }, cung.EleAtk); Assert.IsNull(cung.EleDef);
+            // MkMob chép điểm sang Stats của quái, bản sao riêng
+            var g = NewGame();
+            var mk = typeof(Game).GetMethod("MkMob", BindingFlags.NonPublic | BindingFlags.Instance);
+            var m = (Actor)mk.Invoke(g, new object[] { cung, 80.0, g.Player.X, g.Player.Y, false, true });
+            CollectionAssert.AreEqual(cung.EleAtk, m.St.EleAtk); Assert.AreNotSame(cung.EleAtk, m.St.EleAtk); Assert.IsNull(m.St.EleDef);
+            Assert.AreEqual(1 + 0.5 * 50 / 150.0, VanSuc.EleMul(m.St.EleAtk, null), 1e-9, "người không có điểm thủ chịu thêm 16,7%");
+            Assert.AreEqual(1, VanSuc.EleMul(m.St.EleAtk, new double[] { 0, 50, 0, 0, 0 }), 1e-9);
+            // Lực chiến: điểm thủ tăng tới mốc 50 mỗi hệ rồi thôi, điểm công luôn tăng
+            var s = Chars.CalcStats(g.C); double p0 = Chars.Power(s, 90, "ngoai");
+            s.EleDef = new double[] { 0, 50, 0, 0, 0 }; double p1 = Chars.Power(s, 90, "ngoai");
+            s.EleDef = new double[] { 50, 50, 50, 50, 50 }; double p2 = Chars.Power(s, 90, "ngoai");
+            s.EleDef = new double[] { 80, 80, 80, 80, 80 }; double p3 = Chars.Power(s, 90, "ngoai");
+            Assert.Greater(p1, p0); Assert.Greater(p2, p1); Assert.AreEqual(p2, p3);
+            s.EleAtk = new double[] { 20, 0, 0, 0, 0 }; Assert.Greater(Chars.Power(s, 90, "ngoai"), p2);
+        }
     }
 }

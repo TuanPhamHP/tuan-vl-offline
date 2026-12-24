@@ -11,6 +11,7 @@
 #   64d8690e (人物显示类型) và c8f8f9d8 (Npc显示类型)      kiểu hiển thị → thư mục, độ cao tên, tỉ lệ model %, mesh, mtl, ani
 #   e18b7ce5 ([map] Ncn, Npos)                            NPC đặt sẵn từng map theo bảng tìm đường, tọa độ ô 32 mps
 #   catalog/rules/npc/npcs.json                           mẫu NPC phía server (tên Việt, cấp, hạng boss, AI, tốc chạy, ngũ hành)
+#   catalog/rules/npc/npc_wuxing.json                     điểm công, thủ ngũ hành của mẫu server (MobDef.EleAtk, EleDef)
 # Đặt quái vào bãi và NPC vào thành là việc của Tools/Jx2Gen/jx2world.py link (đọc các bảng ở đây, sinh Jx2Maps.cs).
 #
 # Quy ước Id cố định (agent map tham chiếu): quái "jxm_<số dòng mẫu trong npcs.txt server>" (cột row của npcs.json); tên không nối được
@@ -65,6 +66,14 @@ for n, r in kinds.items():
     DISP[n] = {'dir': r[2], 'height': r[4], 'scale': r[5], 'mesh': m[1], 'mtl': m[2], 'ani': m[3]}
 TEMP = {r[0]: r[1] for r in table(raw_id('346017f3'))[1:] if len(r) > 1}
 SERVER = json.load(open(os.path.join(JX, 'catalog/rules/npc/npcs.json')))['npcs']
+# Điểm công, thủ ngũ hành của mẫu server (settings/npc_wuxing.txt, khóa theo tên mẫu cột 0 của npcs.txt), thứ tự Attrs.ELEMS
+WX_COLS = (('Công-Kim', 'Công-Mộc', 'Công-Thủy', 'Công-Hỏa', 'Công-Thổ'), ('Phòng-Kim', 'Phòng-Mộc', 'Phòng-Thủy', 'Phòng-Hỏa', 'Phòng-Thổ'))
+WUXING = {r['Tên mô phỏng']: r for r in json.load(open(os.path.join(JX, 'catalog/rules/npc/npc_wuxing.json')))['rows']}
+def wuxing(s):
+    r = WUXING.get(s['name']) if s else None
+    if not r: return None, None
+    v = [[float(r.get(c) or 0) for c in cols] for cols in WX_COLS]
+    return tuple(x if any(x) else None for x in v)
 BY_RES = {}
 for s in SERVER: BY_RES.setdefault(s.get('res_type'), []).append(s)
 
@@ -271,6 +280,7 @@ for n in sorted(OCC, key=lambda x: (min(o[0] for o in OCC[x]), x)):
               # AI 2 (phản công bị động), 4 (nhặt đồ bỏ chạy) không chủ động đánh; còn lại chủ động trong tầm
               Aggro=0 if ai in (2, 4) else (6 if boss else 4.5), Elem=ELEM.get(ser, 'vo'),
               Dmg='noi' if hi(ma) > hi(pa) else None, Boss=boss)
+    st['EleAtk'], st['EleDef'] = wuxing(s)
     MOB_INFO[mid] = dict(st=st, src=n, temp=temp, disp=dn, guess=guess, row=s['row'] if s else None, lvl=s.get('level') if s else None)
     MOBS.append(st)
     if model:
@@ -396,6 +406,8 @@ for st in MOBS:
          'Elem = %s' % cs(st['Elem'])]
     if st['Dmg']: f.append('Dmg = %s' % cs(st['Dmg']))
     if st['Boss']: f.append('Boss = true')
+    for k in ('EleAtk', 'EleDef'):
+        if st[k]: f.append('%s = new double[] { %s }' % (k, ', '.join(num(x) for x in st[k])))
     note = '%s → %s%s' % (inf['src'], inf['disp'] or 'không có model', ' (gần nghĩa)' if inf['guess'] else '')
     L.append('            new MobDef { %s }, // %s' % (', '.join(f), note))
 L += ['        };', '',

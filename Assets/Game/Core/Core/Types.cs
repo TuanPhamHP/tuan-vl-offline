@@ -822,6 +822,8 @@ namespace LacKiem.Core
         public string Elem;
         public string Dmg;
         public double? PdefK, MdefK;
+        /// <summary>Điểm công, thủ ngũ hành theo hệ (thứ tự Attrs.ELEMS) của mẫu server JX2 (npc_wuxing); null là không có điểm</summary>
+        public double[] EleAtk, EleDef;
     }
 
     public class CampDef
