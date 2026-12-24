@@ -162,12 +162,15 @@ namespace LacKiem.Data
         /// sống QI_LIFE giây kể từ lúc tụ, ô cũ hết trước và bị tiêu trước; đổi map vẫn giữ ô
         /// </summary>
         public const double QI_CAP = 20, QI_LIFE = 180;
-        /// <summary>Nội lực mỗi lần tụ theo ô sắp tụ: ô 1–2, ô 3–5, ô 6 trở đi (JX2 30 / 60 / 80, quy đổi như bộ sinh chiêu)</summary>
-        public static double QiMp(double next) => next <= 2 ? 28 : next <= 5 ? 35 : 40;
+        /// <summary>
+        /// Nội lực mỗi lần tụ theo ô sắp tụ: ô 1–2, ô 3–5, ô 6 trở đi, đúng JX2 30 / 60 / 80 (Thất Bảo Chiếu Pháp: "mỗi ô 30 điểm, ô 3 tới 5 thêm
+        /// 30, từ ô 6 thêm 50"; trước nén còn 28 / 35 / 40 theo công thức nội lực cũ đã bỏ ngày 23/12/2026)
+        /// </summary>
+        public static double QiMp(double next) => next <= 2 ? 30 : next <= 5 ? 60 : 80;
         /// <summary>Chiêu phụ Nhập Thần Tọa Chiếu của Thất Bảo: từ cấp 5, xác suất được thêm 1 ô ở lần tụ (8% → 15% ở cấp 10)</summary>
         public static double QiExtraP(double lv) => lv < 5 ? 0 : 0.08 + (Math.Min(10, lv) - 5) / 5 * 0.07;
-        /// <summary>Huệ Nhãn Chú: mỗi lần hồi ô khi bị đánh tốn chừng này nội lực (JX2 30, quy đổi)</summary>
-        public const double QI_BACK_MP = 28;
+        /// <summary>Huệ Nhãn Chú: mỗi lần hồi ô khi bị đánh tốn chừng này nội lực (đúng JX2 30)</summary>
+        public const double QI_BACK_MP = 30;
         /// <summary>Chiêu vận tụ khí của bộ chiêu đang dùng; null là nhánh không dùng tụ khí</summary>
         public static SkillDef GatherOf(string sect, string branch) { foreach (var k in Of(sect, branch)) if (k.Gather) return k; return null; }
 

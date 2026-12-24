@@ -157,7 +157,7 @@ namespace LacKiem.Tests
             Assert.IsTrue(p.Buffs.Exists(b => b.Id == "jx34"), "còn ô thì có tăng sức Thất Bảo");
             // Bấm nút Thất Bảo (Use) là vận liền từng lần tới khi đầy
             UseDone(g, "jx34"); Assert.AreEqual(g.QiMax, g.Qi, "tụ tới trần");
-            Assert.AreEqual(28, Skills.QiMp(1)); Assert.AreEqual(35, Skills.QiMp(4)); Assert.AreEqual(40, Skills.QiMp(7), "nội lực tụ theo bậc");
+            Assert.AreEqual(30, Skills.QiMp(1)); Assert.AreEqual(60, Skills.QiMp(4)); Assert.AreEqual(80, Skills.QiMp(7), "nội lực tụ theo bậc, đúng JX2 30 / 60 / 80");
         }
 
         [Test]

@@ -471,23 +471,34 @@ def cc_merge(G, auto):
     if add: G['buff'] = dict(G.get('buff') or {}, **add)
 
 
+OVR_R = {}   # id chiêu → tỉ lệ hệ số chỉnh tay / hệ số tự sinh ở cấp cao nhất (ovr gọi cho cấp cao nhất trước, cấp 1 dùng lại)
+
+
 def ovr(sid, G, why, lo=False):
-    """Ghi đè theo OVR; lo=True là số liệu cấp 1 (thêm các khóa trong 'lo'). Giá trị None là bỏ trường đó"""
+    """Ghi đè theo OVR; lo=True là số liệu cấp 1 (khóa trong 'lo' đè khóa chung). Giá trị None là bỏ trường đó"""
     o = OVR.get(sid)
     if not o: return G
     G = dict(G)
-    for k, v in list(o.items()) + (list(o.get('lo', {}).items()) if lo else []):
+    keys = dict(o)
+    if lo: keys.update(o.get('lo', {}))
+    r_hi = OVR_R.get(sid) if lo else None
+    for k, v in keys.items():
         if k == 'why': why.append(v + ' [chỉnh tay]')
         elif k == 'lo': continue
         elif v is None: G.pop(k, None)
         elif k == 'coef' and not o.get('raw'):
-            # Hệ số chỉnh tay theo thang cũ: giữ tỉ lệ so với hệ số tự sinh cùng thang cũ (X% × 1,5 + Z × 3/800), áp lên số JX2 thô; trị số
-            # cộng thẳng nhân cùng tỉ lệ. Không có số tự sinh thì chia OLD_KX
+            # Hệ số chỉnh tay theo thang cũ: giữ tỉ lệ so với hệ số tự sinh cùng thang cũ (X% × 1,5 + Z × 3/800), áp lên số JX2 thô. Tỉ lệ
+            # tính một lần ở cấp cao nhất; cấp 1 không ghi 'coef' riêng thì dùng lại đúng tỉ lệ đó (trước tính lại ở cấp 1 nên hệ số
+            # bằng nhau mọi cấp). Trị số cộng thẳng (Flat, FlatNpc) chỉ nhân tỉ lệ của cấp cao nhất (trước nhân cả tỉ lệ cấp 1, có khi
+            # hai lần, nên FlatNpc cấp 1 lớn gấp chục lần cấp cao nhất: Vạn Kiếm Hóa Vũ Trận 267.147 → 20.000; rà soát 24/12/2026)
             a = G.get('auto_raw') or 0; z = G.get('flat') or 0; old = a * OLD_KX + z * J.KZ
-            r = v / old if old > 0 else 1 / OLD_KX
+            if lo and 'coef' not in o.get('lo', {}) and r_hi is not None: r = r_hi
+            else: r = v / old if old > 0 else 1 / OLD_KX
             G[k] = round(a * r if a > 0 else (v / OLD_KX if old <= 0 else 0), 4)
-            if z: G['flat'] = round(z * r, 1)
-            if G.get('flat_npc'): G['flat_npc'] = round(G['flat_npc'] * r, 1)
+            rf = r if not lo else (r_hi if r_hi is not None else 1)
+            if z: G['flat'] = round(z * rf, 1)
+            if G.get('flat_npc'): G['flat_npc'] = round(G['flat_npc'] * rf, 1)
+            if not lo: OVR_R[sid] = r
         else: G[k] = v
     if o.get('kind') in ('nova', 'blast', 'buff') and 'beats' in G and 'ticks' in o: G.pop('beats', None)
     if o.get('kind') == 'buff':
@@ -580,6 +591,7 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
         return '            new SkillDef { ' + ', '.join(f) + ' },', hi['kind']
     G, w2 = J.to_game(hi); why += w2
     G['auto_raw'] = G.get('coef') or 0; G['flat'] = hi.get('flat') or 0; G['flat_npc'] = hi.get('flat_npc') or 0
+    OVR_R.pop(s['id'], None)
     G = ovr(s['id'], G, why)
     cc_merge(G, J.to_game(hi)[0])
     g1, _ = J.to_game(lo); g1m = g1
@@ -588,6 +600,9 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
     if not same:
         # cấp 1 khác cấu trúc cấp cao nhất: chép cấu trúc nhưng giữ hệ số mỗi nhát và hiệu ứng xấu của chính cấp 1
         g1 = dict(G)
+        # trị số tự sinh và trị số cộng thẳng là của chính cấp 1 (G đã nhân tỉ lệ chỉnh tay; chép sang rồi ovr cấp 1 nhân lần nữa thì FlatNpc
+        # cấp 1 gấp mấy lần cấp cao nhất: Bá Vương Tường Phụng 140.000 → 70.000; rà soát 24/12/2026)
+        g1['auto_raw'], g1['flat'], g1['flat_npc'] = g1m.get('auto_raw') or 0, g1m.get('flat') or 0, g1m.get('flat_npc') or 0
         if (g1m.get('coef') or 0) > 0 and (G.get('coef') or 0) > 0: g1['coef'] = g1m['coef']
         if g1m.get('debuff') and G.get('debuff'): g1['debuff'] = g1m['debuff']; g1['debuff_dur'] = g1m.get('debuff_dur') or G.get('debuff_dur')
         # thời gian ra chiêu của chính cấp 1 (JX2 đổi theo cấp, La Hán Quyền 0,44 → 0,72 giây); vùng theo nhịp giữ một động tác
@@ -704,10 +719,8 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
     for key, fld in (('attr_k', 'AttrK'), ('dps_k', 'DpsK')):
         if kind not in ATTACK or not hi.get(key) or (fld == 'DpsK' and not (G.get('debuff') or {}).get('Dps')): continue
         k2 = hi[key]; k1 = lo.get(key) or {}
-        if fld == 'DpsK':
-            # độc cộng theo tiềm năng: 300 điểm cộng tối đa DPS_ATTR_MAX lần công mỗi giây (Nhậm Hiệp ghi a = 500, thang khác hẳn chiêu khác)
-            sc = min(1.0, DPS_ATTR_MAX / 300 / max(1e-9, sum(k2.values())))
-            k2 = {k: v * sc for k, v in k2.items()}; k1 = {k: v * sc for k, v in k1.items()}
+        # DpsK giữ đúng a..e / 100 của JX2: Game.Hit cộng thẳng AttrBonus(DpsK) vào độc mỗi giây như điểm sát thương (trước thu nhỏ theo
+        # "300 điểm cộng tối đa 1,5 lần công" nên 300 điểm chỉ thêm khoảng 1 sát thương mỗi giây; rà soát 24/12/2026)
         # hệ số mỗi điểm tiềm năng rất nhỏ (khoảng 0,001): ghi 6 chữ số thập phân, num() chỉ giữ 3
         j6 = lambda d: 'new JsMap<double> { ' + ', '.join('["%s"] = %s' % (k, repr(round(v, 6))) for k, v in d.items()) + ' }'
         f.append('%s = %s' % (fld, j6({k: k1.get(k, 0) for k in k2})))
