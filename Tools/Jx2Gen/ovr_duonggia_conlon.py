@@ -35,6 +35,31 @@ OVR = {
           'why': 'giảm tốc 75% luôn dính (xác suất 30% là của phong tỏa khinh công); tự thân +15% phòng ngự, chạy còn 80% khi múa thương'},
 
     # ---------------- Route 18: Dương Gia Cung Kỵ (739, 741, 744 giữ bản chủ dự án) ----------------
+    # Hai tâm pháp theo đúng mô tả và trị số từng cấp của JX2 (chủ dự án 24/12/2026: "sai hết cả mô tả và hiệu quả từng tầng"). Số từng cấp
+    # lấy từ timeline server (jx2-skill-timeline/route-18.json, factor_z), chữ theo EffectDesc của client. Bản sinh trước kẹp tốc đánh ở
+    # 30% rồi co cả cấp 1 (12,9% thay cho 15%), và gán hồi sinh lực 0,1 → 0,6%, nội lực 0,3 → 1,5 không đúng nghĩa "khi ngồi thiền mỗi 10
+    # giây hồi … điểm". Dòng game chưa có cơ chế (ngồi thiền, lên ngựa, ngoại thương, sửa phòng ngự lưu phái, dược liệu) vẫn ghi nhưng không
+    # có tác dụng
+    733: {'passive': ({'haste': 0.15, 'crit': 0.01}, {'haste': 0.35, 'crit': 0.15}),
+          'passive_lv': {'haste': [0.15, 0.17, 0.19, 0.21, 0.23, 0.26, 0.28, 0.30, 0.32, 0.35],
+                         'crit': [0.01, 0.02, 0.04, 0.05, 0.07, 0.08, 0.10, 0.11, 0.13, 0.15]},
+          'lines': [('Yêu cầu vũ khí cung tiễn', None, True),
+                    ('Khi ngồi thiền, mỗi 10 giây tăng hồi phục sinh lực {0} điểm', [20, 26, 33, 40, 46, 53, 60, 66, 73, 80], False),
+                    ('Khi ngồi thiền, mỗi 10 giây tăng hồi phục nội lực {0} điểm', [5, 5, 6, 6, 7, 7, 8, 8, 9, 10], False),
+                    ('Tốc độ tấn công tăng {0}%', [15, 17, 19, 21, 23, 26, 28, 30, 32, 35], True),
+                    ('Tăng xác suất đánh trí mạng {0}%', [1, 2, 4, 5, 7, 8, 10, 11, 13, 15], True),
+                    ('Tăng tốc độ lên ngựa {0}%', [100, 130, 160, 200, 230, 260, 300, 330, 360, 400], False),
+                    ('?Tăng tốc độ hồi phục ngoại thương {0}%', [0, 0, 5, 7, 10, 12, 15, 17, 20, 25], False),
+                    ('Sửa phòng ngự lưu phái', None, False),
+                    ('Sửa hiệu quả dược liệu', None, False),
+                    ('Thân pháp tăng ngoại công', None, False)],
+          'why': 'tốc đánh 15% → 35%, chí mạng 1% → 15% đúng từng cấp JX2; mô tả theo đủ dòng EffectDesc, dòng chưa có cơ chế thì ghi rõ'},
+    734: {'passive': ({'dodgeP': 0.05, 'dmg': 10}, {'dodgeP': 0.05, 'dmg': 40}),
+          'passive_lv': {'dmg': [10, 13, 16, 20, 23, 26, 30, 33, 36, 40]},
+          'lines': [('Tỷ lệ né tránh tăng 5% điểm', None, True),
+                    ('Sát thương cung tiễn tăng {0} điểm', [10, 13, 16, 20, 23, 26, 30, 33, 36, 40], True),
+                    ('(Hiệu quả liên quan đến thân pháp)', None, True)],
+          'why': 'né tránh +5%, sát thương cung +10 → 40 điểm đúng từng cấp JX2 (phần theo Thân pháp ở PassiveK), mô tả theo EffectDesc'},
     # Trận Liệu Thuật: "phục hồi sinh lực 5% → 10%" (imme_life_percent_add); bản sinh hồi 1,2 → 2,2 lần công cộng 8% máu.
     # HealP chưa nội suy theo cấp nên lấy mức cấp cao nhất 10%
     736: {'cs': {'HealP': 0.1}, 'why': 'hồi 10% sinh lực tối đa như mô tả (cấp 1 của JX2 là 5%, HealP chưa nội suy theo cấp)'},

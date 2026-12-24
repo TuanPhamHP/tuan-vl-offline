@@ -239,6 +239,20 @@ def passive_of(s):
     return lo, hi
 
 
+def passive_lines_cs(o):
+    """Trường C# của tâm pháp chỉnh tay theo đúng JX2 (chủ dự án 24/12/2026): 'passive_lv' {khóa Passive: [trị số cấp 1, cấp 2…]} thành
+    PassiveLv; 'lines' [(dòng mô tả có "{0}", [số theo cấp] hoặc None, có tác dụng trong game hay không)] thành Lines, LineVals, LineOn"""
+    out = []
+    if o.get('passive_lv'):
+        out.append('PassiveLv = new JsMap<double[]> { %s }' % ', '.join('["%s"] = new double[] { %s }' % (k, ', '.join(num(x) for x in v)) for k, v in o['passive_lv'].items()))
+    if o.get('lines'):
+        L = o['lines']
+        out.append('Lines = new[] { %s }' % ', '.join(cs(x[0]) for x in L))
+        out.append('LineVals = new double[][] { %s }' % ', '.join('new double[] { %s }' % ', '.join(num(v) for v in x[1]) if x[1] else 'null' for x in L))
+        out.append('LineOn = new[] { %s }' % ', '.join('true' if x[2] else 'false' for x in L))
+    return out
+
+
 # Tâm pháp có trị số theo thuộc tính (JX2 damage_factor_a..e, mô tả "Hiệu quả liên quan đến Thân pháp"): a..e là % mỗi điểm thuộc tính,
 # lõi cộng hệ số × tổng thuộc tính (SkillDef.PassiveK, khóa "<chỉ số>.<tiềm năng>" như BuffK): lực đánh, điểm phòng, điểm chính xác
 PASSIVE_K = {'state_damage_point': 'dmg', 'state_weapondam_point_add': 'dmg', 'state_o_defence_point_add': 'pdef', 'state_i_defence_point_add': 'mdef',
@@ -519,6 +533,7 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
             klo, khi = passive_k(s)
             f += ['Tags = new[] { "buff" }'] + learn_cs(s, maxlv) + ['Passive = ' + jsmap(plo)] + (['PassiveK = ' + jsmap(klo)] if khi else [])
             f.append('Hi = new SkillLv { Passive = %s%s }' % (jsmap(phi), ', PassiveK = ' + jsmap(khi) if khi else ''))
+            f += passive_lines_cs(OVR.get(s['id'], {}))
         desc = clean((s.get('client') or {}).get('Desc'))
         for k, v in (OVR.get(s['id'], {}).get('cs') or {}).items():
             f.append('%s = %s' % (k, 'true' if v is True else 'false' if v is False else cs(v) if isinstance(v, str) else num(v)))

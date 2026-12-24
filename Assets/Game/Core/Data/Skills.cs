@@ -396,6 +396,8 @@ namespace LacKiem.Data
                     double? c = top.Passive != null && top.Passive.TryGet(kv.Key, out var tc) ? tc : (double?)null;
                     r.Passive[kv.Key] = V(kv.Value, b, c);
                 }
+                // Trị số đúng từng cấp của JX2 (SkillDef.PassiveLv) thay cho nội suy
+                if (s.PassiveLv != null) foreach (var kv in s.PassiveLv) if (kv.Value != null && kv.Value.Length > 0) r.Passive[kv.Key] = kv.Value[Math.Min(l, kv.Value.Length) - 1];
             }
             return r;
         }

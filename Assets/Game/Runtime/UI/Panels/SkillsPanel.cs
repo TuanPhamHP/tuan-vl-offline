@@ -307,6 +307,22 @@ namespace LacKiem.Runtime.UI
         {
             double l = Math.Max(1, lv); bool nw = Skills.IsNew(s0); var s = Skills.At(s0, l); double pl = nw ? 1 : l;
             var parts = new List<string>();
+            if (s.Passive != null && s0.Lines != null)
+            {
+                // Mô tả đúng từng dòng của JX2 (SkillDef.Lines), số theo cấp đang xem
+                int li = (int)Math.Max(1, Math.Round(l));
+                for (int i = 0; i < s0.Lines.Length; i++)
+                {
+                    string ln = s0.Lines[i]; var vals = s0.LineVals != null && i < s0.LineVals.Length ? s0.LineVals[i] : null;
+                    double v = vals != null && vals.Length > 0 ? vals[Math.Min(li, vals.Length) - 1] : 0;
+                    bool opt = ln.StartsWith("?"); if (opt) { ln = ln.Substring(1); if (v == 0) continue; }
+                    ln = ln.Replace("{0}", Fmt.Num(v));
+                    bool on = s0.LineOn == null || i >= s0.LineOn.Length || s0.LineOn[i];
+                    parts.Add(on ? ln : ln + " (chưa có tác dụng trong bản này)");
+                }
+                parts.AddRange(SkillText.KLines(s.PassiveK));
+                return parts;
+            }
             if (s.Passive != null)
             {
                 foreach (var kv in s.Passive)

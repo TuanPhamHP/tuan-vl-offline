@@ -399,6 +399,19 @@ namespace LacKiem.Core
         public string Elem;
         /// <summary>Partial&lt;Record&lt;'atkP' | 'hpP' | 'defP' | 'crit' | 'critD' | 'haste' | 'leech' | 'mpRegen' | 'hpRegenP' | 'dotP', number&gt;&gt;; char.ts duyệt bằng Object.entries</summary>
         public JsMap<double> Passive;
+        /// <summary>
+        /// Trị số tâm pháp theo đúng từng cấp của JX2 (khóa như Passive, phần tử i là cấp i + 1): có thì Skills.At lấy thẳng số này thay cho
+        /// nội suy cấp 1 tới Hi (Dương Gia Cung Tâm Pháp: tốc đánh 15, 17, 19, 21, 23, 26 … 35%)
+        /// </summary>
+        public JsMap<double[]> PassiveLv;
+        /// <summary>
+        /// Mô tả tâm pháp theo từng dòng EffectDesc của client JX2 (chủ dự án 24/12/2026: bảng Võ công phải ghi đúng mô tả và hiệu quả từng
+        /// tầng như JX2). "{0}" thay bằng LineVals[i] ở cấp đang xem; dòng mở đầu "?" thì ẩn khi số đó bằng 0; LineOn[i] false là dòng game
+        /// chưa có cơ chế, bảng ghi thêm "chưa có tác dụng". Null là bảng in theo các khóa Passive như cũ
+        /// </summary>
+        public string[] Lines;
+        public double[][] LineVals;
+        public bool[] LineOn;
         public string Fx;
         public string Color;
         public string Icon;
