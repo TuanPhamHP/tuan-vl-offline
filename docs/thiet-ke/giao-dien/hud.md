@@ -38,6 +38,7 @@ Tranh ở `Art/_Example/hud/icon/`: `<tên>.png` 512 px và `<tên>_s.png` 128 p
 | `nhat` | Nhặt đồ | bàn tay tay áo đỏ đỡ linh thạch và hai đồng tiền | thay sẵn |
 | `danh_thuong` | Nút đánh thường (nền chung khi phái chưa có icon riêng) | nắm tay găng vàng, vệt chém vàng | thay sẵn |
 | `linh_phuong` | Linh Phường | quầy hàng mái ngói đỏ, linh thạch và đồng tiền lỗ vuông | mới, cần nhập vào Assets |
+| `cho` | Chợ (thu mua, đấu giá) | búa đấu giá sơn mài đỏ đầu bịt vàng gõ lên đế tròn, một thỏi vàng bên phải | mới 24/12/2026, đã đặt vào Assets; so với cả hàng ở `Art/_Example/hud/so-sanh-cho.png` |
 | `loi_dai` | Lôi Đài | lôi đài vuông thảm đỏ, kiếm giáo bắt chéo, cờ Tống Liêu | mới, thay icon đĩa vàng ở `Art/_Example/loi-dai/ui/loi_dai.png` |
 | `phuc_loi` | Phúc Lợi | giữ nguyên `Art/_Example/phuc-loi/tranh/phuc_loi.png` | đã có |
 
@@ -89,7 +90,7 @@ Kích thước tính trên tờ 1920 × 886 của mockup; game co theo tỉ lệ
 - Icon trạng thái (buff, debuff) giữ hàng nhỏ dưới thẻ phái như hiện nay.
 
 **Góc trên phải: hàng icon và minimap**
-- Hàng 7 icon, từ trái sang: **Thế Lực, Phúc Lợi, Lôi Đài, Linh Phường (Ngự Các), Chợ, Túi Đồ, Bản Đồ**. Mỗi nút rộng 104: đế 80, icon 76, tên dưới. Thế Lực và Chợ thêm sau mockup; Chợ (24/12/2026) mở bảng Thu mua, sau này thêm Đấu giá.
+- Hàng 7 icon (từ 24/12/2026), từ trái sang: **Thế Lực, Phúc Lợi, Lôi Đài, Ngự Các, Chợ, Túi Đồ, Bản Đồ**. Mỗi nút rộng 104: đế 80, icon 76, tên dưới. Ngự Các dùng tranh `linh_phuong`. Mockup và sơ đồ trên vẽ từ lúc hàng còn 5 nút.
 - Minimap vuông 216 × 190, viền vàng `#c99a3e` dày 2, bốn góc `goc_may` (70). Tên map ở đầu khung trên dải tối mờ hai đầu, tọa độ dưới tên. Chấm người chơi giữ như hiện nay. Bấm mở Bản Đồ.
 - Tiền ngay dưới minimap, chữ vàng `#ffd75a` cỡ 18, hiển thị qua hàm tiền chung (không tự ghép chữ).
 
@@ -116,7 +117,7 @@ Kích thước tính trên tờ 1920 × 886 của mockup; game co theo tỉ lệ
 ## 4. Màn dọc và máy tính
 
 - Máy tính (chuột, bàn phím): cùng bố cục; nhãn phím tắt nhỏ ở góc nút như hiện nay.
-- Màn dọc: hàng icon xuống dưới minimap thành lưới 3 cột (7 icon là 3 + 3 + 1); cột trái giữ nguyên, gập mặc định; cụm chiêu thu nhỏ 85%.
+- Màn dọc: hàng 7 icon xuống dưới minimap thành lưới 4 + 3; cột trái giữ nguyên, gập mặc định; cụm chiêu thu nhỏ 85%.
 
 ## 5. Nguồn tranh
 
@@ -129,6 +130,8 @@ Vẽ bằng Figma AI (GPT Flare) ngày 20/12/2026, 5 ảnh lưới 2 × 2 ở `A
 | `luoi-3.png` | auto, khoa, nhat, danh_thuong |
 | `luoi-4.png` | khung_chan_dung, huy_hieu_cap, goc_may, vong_nut_danh |
 | `luoi-5.png` | de_icon, vien_chieu, the_phai, may_goc |
+
+Icon `cho` vẽ thêm ngày 24/12/2026 cùng model, 1 ảnh `luoi-6.png` (khoảng 9 credit): bốn biến thể búa đấu giá, dùng ô trên trái vì búa và thỏi vàng rõ nhất ở cỡ 80 và 48.
 
 Cắt: icon bằng `Art/_Example/vat-pham-linh-thach/cong-cu/cat-luoi.py`; mảnh giao diện bằng `cong-cu/cat-vung.py` (theo vùng liền, vì `the_phai` tràn qua ô lưới). Mockup ghép bằng `cong-cu/build.py` từ `cong-cu/mockup.tpl.html`.
 
@@ -143,8 +146,7 @@ Four separate mobile game HUD menu icons arranged in a 2x2 grid, each object cen
 - Mẫu của chủ dự án có **Hoạt Động, Shop, Quà, Bạn Bè**. Game chưa có hệ thống tương ứng (Bạn Bè cũng không hợp bản chơi đơn), nên chưa vẽ. Khi có tính năng thì vẽ thêm theo câu lệnh mẫu ở mục 5.
 - Cảnh trấn trong mẫu (hoa đào, đèn lồng ấm, màu nắng chiều) là việc tranh map, không thuộc đợt này.
 - Huy hiệu riêng cho từng phái (thay icon chiêu trên thẻ phái): chưa vẽ.
-- Icon Chợ: chưa có tranh, game vẽ tạm cái cân đĩa bằng code (`HudIcon` kiểu `market`). Code đã nối tên tệp `cho` trong `IconArt.HUD`, nên chỉ cần thả `cho.png` vào `Assets/Game/Art/Icons/Resources/Icons/Hud/`. Việc cho agent thiết kế ở `prompt-icon-cho.md`. Chấm đỏ của Chợ: có tin đấu giá chưa xem (bị vượt giá, phiên đã chốt) hay hòm đấu giá còn món.
-- Điều kiện hiện chấm đỏ (agent code đề xuất, chủ dự án duyệt 20/12/2026, đã code): Phúc Lợi khi có mốc chờ nhận; Lôi Đài khi đủ cấp, đủ danh vọng và còn trận có thưởng trong ngày; Túi Đồ khi còn túi Yếu Quyết hoặc Mật Tịch chưa mở; Linh Phường và Bản Đồ không có chấm.
+- Điều kiện hiện chấm đỏ (agent code đề xuất, chủ dự án duyệt 20/12/2026, đã code): Phúc Lợi khi có mốc chờ nhận; Lôi Đài khi đủ cấp, đủ danh vọng và còn trận có thưởng trong ngày; Túi Đồ khi còn túi Yếu Quyết hoặc Mật Tịch chưa mở; Chợ (thêm 24/12/2026) khi có tin đấu giá chưa xem (bị vượt giá, phiên đã chốt) hay hòm đấu giá còn món; Linh Phường và Bản Đồ không có chấm.
 
 ## 7. Chỗ bản code lệch mockup (chủ dự án chấp nhận 20/12/2026)
 
