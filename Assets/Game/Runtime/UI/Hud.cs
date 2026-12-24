@@ -724,6 +724,16 @@ namespace LacKiem.Runtime
                         body.Add(Btn("Thần hành, xem bản đồ", () => { CloseNpc(); Panels?.Open("map"); }, "#3a2a1a"));
                         break;
                     case "bounty":
+                        // Bộ đầu Biện Kinh nhận người mang điểm PK đầu thú (luật PK JX2, GiangHo.PK_JAIL_NPC)
+                        if (n.Id == GiangHo.PK_JAIL_NPC && g.GhOn && (g.PkPts >= 1 || g.PkJail > 0))
+                        {
+                            if (g.PkJail > 0) Say($"Ngồi yên đó. Còn {Fmt.Num(System.Math.Ceiling(g.PkJail / 60))} phút nữa mới mãn hạn đại lao.");
+                            else
+                            {
+                                Say($"Ngươi mang {Fmt.Num(System.Math.Floor(g.PkPts))} điểm PK. Đầu thú thì vào đại lao ngồi {Fmt.Num(System.Math.Ceiling(g.PkPts) * GiangHo.PK_JAIL_S / 60)} phút, mãn hạn thì tội được xóa.");
+                                body.Add(Btn("Đầu thú, vào đại lao", () => { if (!g.PkSurrender()) Toast(g.PkSurrenderWhy() ?? "Chưa đầu thú được."); npcRev = -1; }, "#5a2a1a"));
+                            }
+                        }
                         if (!c.Bounty.On) body.Add(Btn("Nhận truy nã", () => g.AcceptBounty(), "#3a2a1a"));
                         else if (c.Bounty.N >= c.Bounty.Need) body.Add(Btn("Trả truy nã", () => g.TurnInBounty(), "#2d3a22"));
                         else Say($"Đang truy nã {World.MOBS[c.Bounty.Mob]?.Name}: {Fmt.Num(c.Bounty.N)}/{Fmt.Num(c.Bounty.Need)}.");

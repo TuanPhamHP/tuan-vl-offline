@@ -107,6 +107,8 @@ namespace LacKiem.Sim
         public string Mode;
         public double Pts;
         public List<string> Foes;
+        /// <summary>Giây ngồi đại lao còn lại (đầu thú ở Bộ đầu Biện Kinh); 0 là không ngồi tù</summary>
+        public double Jail;
     }
 
     /// <summary>Hồ sơ một bot giang hồ: cấp (có phần lẻ), tiền (đồng), thân thiện với người chơi, bỏ game tới lúc (ms, 0 là không), map đang ở</summary>

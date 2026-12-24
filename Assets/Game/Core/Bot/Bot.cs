@@ -110,6 +110,7 @@ namespace LacKiem.Bot
             var g = G; var c = g.C; var p = g.Player; var f = Cfg; g.PickQ = f.PickQ;
             if (g.Dead) { OnDead(dt); return; }
             deadT = 0;
+            if (g.PkJail > 0) { Set("Ngồi đại lao"); return; }
             if (p.Hp / p.St.HpMax < f.HpAt) g.UsePot("hp");
             if (p.Mp / p.St.MpMax < f.MpAt) g.UsePot("mp");
             if (g.Channel != null) { Set("Thần hành tới " + World.MAP[g.Channel.Map].Name); return; }
@@ -530,6 +531,8 @@ namespace LacKiem.Bot
         string WhyTown(out string town)
         {
             var g = G; var c = g.C; var f = Cfg; var q = PotPlan(); string here = g.Map.Def.Id;
+            // Điểm PK từ 4: lính canh không cho vào thành, auto ở lại bãi (chết rồi hồi sinh ở thành thì mới làm việc trong thành)
+            if (g.PkTownBan && !g.Town) { town = null; return ""; }
             town = World.TownWith(here, "sect"); if (!string.IsNullOrEmpty(f.AutoSect) && g.CanJoin(f.AutoSect)) return "bái sư";
             town = World.TownWith(here, "doctor");
             if (q.HaveH <= f.PotMin && c.Money >= q.PrH * 8) return "hết " + Economy.POTS["hp"][q.Th].Name;

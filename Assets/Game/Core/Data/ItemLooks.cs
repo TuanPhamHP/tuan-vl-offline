@@ -217,6 +217,8 @@ namespace LacKiem.Data
             ["linh_phu_chi"] = new GoodsLook { Name = "Linh Phù Chỉ", Kind = "Vật phẩm nhiệm vụ", Desc = "Giấy vàng để vẽ bùa. Thầy bùa bảo giấy tốt thì bùa linh, giấy dỏm thì ma cười.", Art = "jx2goods:1", Quality = 0 },
             ["chu_sa"] = new GoodsLook { Name = "Chu Sa", Kind = "Vật phẩm nhiệm vụ", Desc = "Bột đỏ mài từ đá thần sa, pha mực vẽ bùa. Dính tay thì ba ngày chưa rửa sạch.", Art = "jx2goods:2", Quality = 0 },
             // Thưởng đủ 10 lần đưa thư trong ngày (Data/DuaThu.cs); tên của chủ dự án, lời dẫn tạm, tranh là icon Bảo rương Thần bí của JX2
+            // Tên, lời dẫn, tranh lấy nguyên của JX2 (vật phẩm 2/0/141 "Tiêu Kiếp tán", tranh rich_006a0.spr)
+            ["tieu_kiep_tan"] = new GoodsLook { Name = "Tiêu Kiếp Tán", Kind = "Dược phẩm", Desc = "Cách chế luyện chỉ được ghi chép trong các sách cổ, giúp rửa bớt nghiệp chướng.", Art = "jx2goods:4", Quality = 1 },
             ["ruong_dua_thu"] = new GoodsLook { Name = "Rương Đưa Thư", Kind = "Rương", Desc = "Dã Tẩu gói quà cảm ơn người đưa thư chăm chỉ. Lắc nghe lục cục, chẳng biết bên trong có gì.", Art = "jx2goods:3", Quality = 2 },
         };
 

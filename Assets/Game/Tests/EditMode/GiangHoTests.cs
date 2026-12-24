@@ -540,6 +540,48 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void HinhPhatVaXoaDiemPk()
+        {
+            // Luật JX2 (chủ dự án 24/12/2026): 10 điểm PK chết thì rơi 4 món trong hành trang, chắc chắn rơi một món đang mặc, mất 10% tiền
+            var g = NewGame(AT21); var c = g.C; c.Sect = "vodang"; c.Branch = "daogia"; g.Refresh(); g.Enter(FieldFor(40) ?? FieldFor(30));
+            c.Pk = new PkState { Mode = "dosat", Pts = 10, Foes = new List<string>() };
+            var rng = new Rng(7); foreach (var sl in Items.SLOTS) c.Equip[sl] = Items.MakeItem(rng, c.NextId++, "vodang", 40, 1, sl);
+            for (int i = 0; i < 6; i++) c.Bag.Add(Items.MakeItem(rng, c.NextId++, "vodang", 40, 1));
+            c.Money = 100000; int worn = 0; foreach (var sl in Items.SLOTS) if (c.Equip[sl] != null) worn++;
+            g.Player.Hp = 1; g.Player.Buffs.Add(new Buff { Id = "doc_thu", Name = "Độc", T = 5, Good = false, Dps = 1e6, Tick = 0.5 });
+            for (int i = 0; i < 20 * 10 && !g.Dead; i++) { g.Tick(0.05); g.Events.Clear(); }
+            Assert.IsTrue(g.Dead, "người chơi phải chết vì độc");
+            Assert.AreEqual(2, c.Bag.Count, "10 điểm PK: rơi 4 món trong hành trang");
+            int worn2 = 0; foreach (var sl in Items.SLOTS) if (c.Equip[sl] != null) worn2++;
+            Assert.AreEqual(worn - 1, worn2, "10 điểm PK: chắc chắn rơi một món đang mặc");
+            Assert.AreEqual(5, g.Drops.FindAll(d => d.Item != null).Count, "đồ rơi quanh chỗ chết");
+            Assert.AreEqual(90000, c.Money, 1e-6, "10 điểm PK: mất thêm 10% tiền");
+
+            // Từ 4 điểm không vào thành từ ngoài map; chết thì hồi sinh ở thành được, ở thành thì đi thành khác được
+            g.Revive(false); Assert.IsTrue(g.Town, "hồi sinh ở thành");
+            string field = FieldFor(40) ?? FieldFor(30); g.Enter(field); Assert.IsFalse(g.Town);
+            Assert.IsFalse(g.Travel(World.HubOf(field)), "điểm PK từ 4 không vào được thành");
+            Assert.IsNotNull(g.MeditateWhy());
+
+            // Tiêu Kiếp Tán: mỗi viên giảm 1 điểm
+            c.Mats[Shops.MatKey(GiangHo.PK_PILL, false)] = 1;
+            Assert.IsNull(g.UseGoodsWhy(GiangHo.PK_PILL)); Assert.IsTrue(g.UseGoods(GiangHo.PK_PILL)); Assert.AreEqual(9, g.PkPts, 1e-9);
+
+            // Đầu thú ở Bộ đầu Biện Kinh: ngồi đại lao 10 phút mỗi điểm, không đi được, mãn hạn thì điểm PK về 0
+            g.Enter("jx200"); var n = World.Npc(GiangHo.PK_JAIL_NPC); g.Player.X = n.X + 1; g.Player.Y = n.Y;
+            Assert.IsNull(g.PkSurrenderWhy()); Assert.IsTrue(g.PkSurrender());
+            Assert.AreEqual(9 * GiangHo.PK_JAIL_S, g.PkJail, 1e-6);
+            double x0 = g.Player.X, y0 = g.Player.Y; g.MoveTo(x0 + 4, y0);
+            for (int i = 0; i < 40; i++) { g.Tick(0.05); g.Events.Clear(); }
+            Assert.AreEqual(x0, g.Player.X, 1e-9, "ngồi đại lao thì không đi được"); Assert.AreEqual(y0, g.Player.Y, 1e-9);
+            c.Pk.Jail = 0.2; for (int i = 0; i < 10; i++) { g.Tick(0.05); g.Events.Clear(); }
+            Assert.AreEqual(0, g.PkPts, 1e-9, "mãn hạn đại lao thì điểm PK về 0"); Assert.AreEqual(0, g.PkJail, 1e-9);
+            // Điểm PK không tự giảm theo thời gian
+            c.Pk.Pts = 3; g.Enter(field); for (int i = 0; i < 20 * 60; i++) { g.Tick(0.05); g.Events.Clear(); }
+            Assert.AreEqual(3, g.PkPts, 1e-9, "điểm PK không tự giảm");
+        }
+
+        [Test]
         public void DoiBotDiTangKiem()
         {
             // Lần qua ải 5 đầu tiên dao động mạnh theo ngày (đo 23/12/2026: phút 47 tới 133), nên xét cả ba giờ cao điểm

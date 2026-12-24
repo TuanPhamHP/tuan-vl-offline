@@ -109,8 +109,8 @@ namespace LacKiem.Data
         /// PK (vòng 6): bot hiếu chiến từ PK_DOSAT_WAR bật Đồ sát (10 bot, chủ dự án chốt 23/12/2026; trước là 0,72 ra 17 bot dù tài liệu ghi 5%), từ PK_CHIEN_WAR bật Chiến đấu; bot Đồ sát hay bot đang thù
         /// người chơi (thân thiện từ PK_REVENGE_FR trở xuống) thấy người chơi trong PK_SEEK ô ở map ngoài thì đánh, người chơi ra xa PK_DROP ô
         /// thì thôi; sát thương giữa người chơi và bot nhân PK_DMG; mỗi lần giao chiến bot uống tối đa PK_POTS bình; bị người chơi giết thì
-        /// thân thiện giảm PK_FR_KILL. Điểm PK giảm một điểm mỗi PK_DECAY giây chơi; mỗi điểm làm chết mất thêm PK_LOSS_PER phần kinh nghiệm,
-        /// tối đa thêm PK_LOSS_MAX lần. Giữ tối đa PK_FOES_MAX cừu nhân
+        /// thân thiện giảm PK_FR_KILL. Mỗi điểm PK làm chết mất thêm PK_LOSS_PER phần kinh nghiệm, tối đa thêm PK_LOSS_MAX lần. Giữ tối đa
+        /// PK_FOES_MAX cừu nhân
         /// </summary>
         public const double PK_DOSAT_WAR = 0.85, PK_CHIEN_WAR = 0.35, PK_SEEK = 12, PK_DROP = 25, PK_DMG = 0.1, PK_REVENGE_FR = -30, PK_FR_KILL = 40;
         /// <summary>
@@ -119,7 +119,18 @@ namespace LacKiem.Data
         /// đánh trả)
         /// </summary>
         public const double PK_MAX = 10, PK_RED = 4, PK_CHIEN_HUNT = 0.6;
-        public const double PK_DECAY = 1800, PK_LOSS_PER = 0.5, PK_LOSS_MAX = 2;
+        public const double PK_LOSS_PER = 0.5, PK_LOSS_MAX = 2;
+        /// <summary>
+        /// Hình phạt theo điểm PK (luật JX2, chủ dự án 24/12/2026; số là ước lượng chờ chỉnh). Từ 1 điểm: không luyện được mật tịch; chết thì
+        /// rơi đồ trong hành trang (1 món, thêm 1 món mỗi PK_BAG_STEP điểm), mất PK_MONEY_PER phần tiền mỗi điểm (tối đa PK_MONEY_MAX), mất
+        /// kinh nghiệm theo PK_LOSS_PER. Từ PK_RED: thanh máu đỏ, không vào thành từ ngoài map (chết thì hồi sinh ở thành được, đang ở thành
+        /// thì đi thành khác được). Từ PK_EQUIP_FROM: chết có xác suất (điểm − PK_EQUIP_FROM + 1) / (PK_MAX − PK_EQUIP_FROM + 1) rơi một món
+        /// đang mặc (100% ở PK_MAX). Đồ rơi văng quanh chỗ chết trong PK_DROP_R ô, nằm PK_DROP_T giây. Trong phó bản, lôi đài không phạt.
+        /// Điểm PK không tự giảm: đầu thú ở Bộ đầu Biện Kinh (PK_JAIL_NPC, tọa độ 174/165 như JX2) rồi ngồi đại lao PK_JAIL_S giây mỗi điểm,
+        /// mãn hạn về 0; hoặc dùng Tiêu Kiếp Tán (PK_PILL, mỗi viên −1 điểm, Ngự Các mục Bảo Đường như JX2)
+        /// </summary>
+        public const double PK_BAG_STEP = 3, PK_MONEY_PER = 0.01, PK_MONEY_MAX = 0.1, PK_EQUIP_FROM = 5, PK_DROP_R = 2.5, PK_DROP_T = 120, PK_JAIL_S = 600;
+        public const string PK_JAIL_NPC = "jx200_20", PK_PILL = "tieu_kiep_tan";
         public const int PK_POTS = 3, PK_FOES_MAX = 20;
         /// <summary>
         /// Đội bot đi Tàng Kiếm (vòng 7): đội TK_SIZE người; gom người quá TK_FORM_WAIT giây mà có TK_SIZE − 1 người thì vẫn vào ải; mỗi ải

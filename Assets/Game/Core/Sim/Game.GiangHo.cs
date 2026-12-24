@@ -52,6 +52,8 @@ namespace LacKiem.Sim
             if (Testing != null) return;
             if (Gh.Count == 0) GhInit();
             ghClock += dt; ghStepT += dt; if (meSayT > 0) meSayT -= dt;
+            // Ngồi đại lao: chạy mỗi nhịp, trước TickPlayer, để lệnh đi, đánh ra giữa hai nhịp không kịp chạy
+            PkJailTick(dt);
             if (ghStepT >= GiangHo.TICK) { GhStep(ghStepT); ghStepT = 0; }
             GhChatTick(dt); PalTick(dt); GhTreeTick(); OffSync(); AucTick(dt);
             for (int i = 0; i < ghQ.Count;) { if (ghQ[i].At <= ghClock) { var m = ghQ[i]; ghQ.RemoveAt(i); GhSend(m); } else i++; }
@@ -143,7 +145,7 @@ namespace LacKiem.Sim
                 else if (p > 0 && GhNext() < 1 - Math.Exp(-dt * p / ((1 - p) * len))) GhLogin(g);
             }
             w.T = now;
-            GhPartyStep(dt); PcSync(); MyStallTick(dt); GhOfferTick(dt); PkDecay(dt); GhBossTick();
+            GhPartyStep(dt); PcSync(); MyStallTick(dt); GhOfferTick(dt); GhBossTick();
         }
 
         void GhLogin(GhLive g)

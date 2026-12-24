@@ -91,6 +91,8 @@ namespace LacKiem.Data
         public static readonly string[] NGU_CAC_GOODS =
         {
             Economy.PILL, Economy.PILL_DAI,
+            // Tiêu Kiếp Tán (JX2 2/0/141, Ngự Các mục Bảo Đường 100 xu): giảm 1 điểm PK
+            GiangHo.PK_PILL,
             "hat_bo_de_binh_dan", "hat_ho_lo", "hat_bo_de_vang",
             "loi_luan_hoi",
             "mo_rong_ruong", BAG_EXT_ITEM,
@@ -108,7 +110,7 @@ namespace LacKiem.Data
         /// <summary>Giá xu ở Ngự Các JX2 của các món có trong bảng ib.txt (Đại Bạch Câu hoàn 2/1/1007, Lệnh bài mở rộng rương 2/1/50257, ngựa Bách Thú)</summary>
         static readonly JsMap<double> NGU_CAC_XU = new JsMap<double>
         {
-            [Economy.PILL_DAI] = 16, ["mo_rong_ruong"] = 1000,
+            [Economy.PILL_DAI] = 16, ["mo_rong_ruong"] = 1000, [GiangHo.PK_PILL] = 100,
             ["tu_chan_yeu_quyet"] = 15, ["tieu_nhan_sam"] = 30, ["dai_nhan_sam"] = 90, ["nu_oa_tinh_thach"] = 1000, ["vo_ngan_thuy"] = 400,
             ["ma15"] = 200, ["ma49"] = 200, ["ma50"] = 200, ["ma34"] = 200, ["ma16"] = 150, ["ma19"] = 150, ["ma20"] = 150,
             // Sứ giả Tàng Kiếm bán 1 Anh Hùng Thiếp lấy 20 Vật phẩm Xu (TKH:3539-3547)
@@ -124,7 +126,7 @@ namespace LacKiem.Data
         /// Mục của Ngự Các mà món nằm trong (tab ở bảng Ngự Các, dòng "Mục" trên thẻ món): theo mục JX2 bày món đó; Anh Hùng Thiếp JX2 không
         /// bán ở Ngự Các thì vào Thông Thiên cùng các loại thiệp, lệnh thư; món lạ vào Lạc Viên
         /// </summary>
-        public static string NguCacTab(string id) => System.Array.IndexOf(NGU_CAC_QUEST, id) >= 0 ? "Nhiệm vụ" : id.StartsWith("hat_") ? "Lạc Viên" : id == Economy.PILL || id == Economy.PILL_DAI ? "Bảo Đường"
+        public static string NguCacTab(string id) => System.Array.IndexOf(NGU_CAC_QUEST, id) >= 0 ? "Nhiệm vụ" : id.StartsWith("hat_") ? "Lạc Viên" : id == Economy.PILL || id == Economy.PILL_DAI || id == GiangHo.PK_PILL ? "Bảo Đường"
             : id.Contains("luan_hoi") || IsMatTich(id) ? "Cửu Huyền" : id == "mo_rong_ruong" || id == BAG_EXT_ITEM || id == TangKiem.TICKET ? "Thông Thiên" : Mounts.Get(id) != null ? "Bách Thú" : "Lạc Viên";
 
         /// <summary>Giá một món ở Ngự Các tính bằng linh thạch thường (giá xu JX2 × 2, không có thì theo bảng PRICE); 0 nếu không bán</summary>
@@ -204,7 +206,7 @@ namespace LacKiem.Data
         public static string MatKey(string id, bool locked) => (locked ? LOCK_KEY : FREE_KEY)[id] ?? (locked ? LOCK : "") + (MAT_ALIAS[id] ?? id);
 
         /// <summary>Món dùng được bằng nút "Dùng" trong Túi đồ (Game.UseGoods): hiện chỉ hai món đan ủy thác</summary>
-        public static bool Usable(string id) => id == Economy.PILL || id == Economy.PILL_DAI || id == BAG_EXT_ITEM || id == DuaThu.CHEST || Jx2Books.Usable(id) || TheLuc.Usable(id);
+        public static bool Usable(string id) => id == Economy.PILL || id == Economy.PILL_DAI || id == BAG_EXT_ITEM || id == DuaThu.CHEST || id == GiangHo.PK_PILL || Jx2Books.Usable(id) || TheLuc.Usable(id);
         /// <summary>
         /// Món mở trang hành trang mở rộng thứ hai (vật phẩm 2/1/31527 "Mở rộng hành trang" của JX2: "Dùng xong sẽ mở trang hành trang mở rộng
         /// thứ hai"); tên, lời dẫn, tranh của agent thiết kế (Túi Không Đáy Lắm). Bán ở Ngự Các mục Thông Thiên cạnh món mở rộng rương
@@ -227,6 +229,7 @@ namespace LacKiem.Data
             if (id == "loi_luan_hoi") return "Dùng khi trùng sinh.";
             if (System.Array.IndexOf(NGU_CAC_QUEST, id) >= 0) return "Vật phẩm nhiệm vụ: mang tới người cần khi làm nhiệm vụ.";
             if (id == DuaThu.CHEST) return "Dùng: mở ra ngẫu nhiên 10 linh thạch, Bạch Câu Hoàn, hạt Bồ Đề Bình Dân hoặc 10% kinh nghiệm một cấp; hiếm khi 100 linh thạch.";
+            if (id == GiangHo.PK_PILL) return "Dùng: giảm 1 điểm PK.";
             if (id == "mo_rong_ruong") return "Mở thêm trang rương ở Thủ khố.";
             if (id == BAG_EXT_ITEM) return "Dùng: mở trang hành trang mở rộng thứ hai, thêm " + Js.Num(30) + " ô.";
             if (id == TangKiem.TICKET) return "Vào Tàng Kiếm Sơn Trang từ lượt thứ hai trong ngày: mỗi lượt nộp một thiếp.";

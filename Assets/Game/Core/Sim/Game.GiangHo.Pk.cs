@@ -213,8 +213,92 @@ namespace LacKiem.Sim
             if (GhChatK > 0) GhSay(s.G, GhNext() < 0.5 ? "tg" : "ln", "pk_thua", 1, null, true);
         }
 
-        /// <summary>Điểm PK giảm dần theo giờ chơi (một điểm mỗi PK_DECAY giây)</summary>
-        void PkDecay(double dt) { if (C.Pk != null && C.Pk.Pts > 0) C.Pk.Pts = Math.Max(0, C.Pk.Pts - dt / GiangHo.PK_DECAY); }
+        /* ---------------- Hình phạt theo điểm PK, đầu thú, Tiêu Kiếp Tán (GiangHo.PK_BAG_STEP…) ---------------- */
+
+        /// <summary>Điểm PK từ PK_RED: không vào thành từ ngoài map</summary>
+        public bool PkTownBan => GhOn && C.Pk != null && C.Pk.Pts >= GiangHo.PK_RED;
+        /// <summary>Giây ngồi đại lao còn lại; 0 là không ngồi tù</summary>
+        public double PkJail => C.Pk?.Jail ?? 0;
+        double pkBanLogAt;
+        Rng pkRng;
+        /// <summary>RNG riêng của đồ rơi khi chết vì điểm PK, để không lệch chuỗi ngẫu nhiên của chiến đấu</summary>
+        Rng PkRng => pkRng ??= new Rng(Js.ToInt32(C.Clock * 1000) ^ 0x7f4a7c15);
+
+        /// <summary>
+        /// Travel hỏi trước khi đi: bị cấm vào thành (điểm PK từ PK_RED) mà đang ở ngoài map, đích là thành thì chặn và báo (tối đa 5 giây một
+        /// lần, auto có thể thử lại mỗi nhịp). Đang ở thành (vừa hồi sinh) thì đi thành khác được để tới Bộ đầu Biện Kinh đầu thú
+        /// </summary>
+        bool PkTownBlocked(string id)
+        {
+            if (!PkTownBan || Town || !World.IsTown(id)) return false;
+            if (C.Clock >= pkBanLogAt) { pkBanLogAt = C.Clock + 5; Log($"Điểm PK {Js.Num(Math.Floor(C.Pk.Pts))}: lính canh không cho kẻ sát nhân vào thành. Chết rồi mới vào lại được, hoặc dùng Tiêu Kiếp Tán.", "bad"); }
+            return true;
+        }
+
+        /// <summary>
+        /// Chết khi đang mang điểm PK (không ở phó bản, lôi đài): mất thêm tiền, rơi đồ trong hành trang, từ PK_EQUIP_FROM có xác suất rơi một món
+        /// đang mặc. Đồ rơi văng quanh chỗ chết, hồi sinh tại chỗ thì nhặt lại được; về thành là mất
+        /// </summary>
+        void PkDeathLoss()
+        {
+            var c = C; if (!GhOn || c.Pk == null || c.Pk.Pts < 1 || Dungeon != null || Duel != null || InArena) return;
+            double pts = Math.Floor(c.Pk.Pts); var p = Player; var rng = PkRng; var lost = new List<string>();
+            double money = Math.Floor(c.Money * Math.Min(GiangHo.PK_MONEY_MAX, pts * GiangHo.PK_MONEY_PER));
+            if (money > 0) { c.Money -= money; lost.Add(Economy.Money(money)); }
+            void drop(Item it)
+            {
+                double a = rng.Next() * Math.PI * 2, r = 1 + rng.Next() * (GiangHo.PK_DROP_R - 1);
+                var at = PathFind.NearestFree(Map, new Pt(p.X + Math.Cos(a) * r, p.Y + Math.Sin(a) * r)) ?? new Pt(p.X, p.Y);
+                Drops.Add(new Drop { Id = nid++, X = at.X, Y = at.Y, Item = it, T = GiangHo.PK_DROP_T }); lost.Add(Items.ItemName(it));
+            }
+            int n = 1 + (int)Math.Floor((pts - 1) / GiangHo.PK_BAG_STEP);
+            for (int i = 0; i < n && c.Bag.Count > 0; i++) { int k = (int)rng.Int(0, c.Bag.Count - 1); var it = c.Bag[k]; c.Bag.RemoveAt(k); drop(it); }
+            if (pts >= GiangHo.PK_EQUIP_FROM && rng.Next() < (pts - GiangHo.PK_EQUIP_FROM + 1) / (GiangHo.PK_MAX - GiangHo.PK_EQUIP_FROM + 1))
+            {
+                var slots = new List<string>(); foreach (var sl in Items.SLOTS) if (c.Equip[sl] != null) slots.Add(sl);
+                if (slots.Count > 0) { var sl = slots[(int)rng.Int(0, slots.Count - 1)]; var it = c.Equip[sl]; c.Equip[sl] = null; drop(it); Refresh(); }
+            }
+            if (lost.Count > 0) Log($"Mang {Js.Num(pts)} điểm PK nên chết mất thêm: {string.Join(", ", lost)}. Đồ rơi quanh chỗ chết.", "bad");
+        }
+
+        /// <summary>Vì sao chưa đầu thú được; null là được</summary>
+        public string PkSurrenderWhy()
+        {
+            if (C.Pk == null || C.Pk.Pts < 1) return "Không mang điểm PK, không cần đầu thú.";
+            if (PkJail > 0) return "Đang ngồi đại lao.";
+            if (!NearNpc(GiangHo.PK_JAIL_NPC)) return "Đến Bộ đầu ở Biện Kinh để đầu thú.";
+            return null;
+        }
+
+        /// <summary>Đầu thú (bảng của Bộ đầu Biện Kinh): ngồi đại lao PK_JAIL_S giây mỗi điểm PK, mãn hạn thì điểm PK về 0</summary>
+        public bool PkSurrender()
+        {
+            if (PkSurrenderWhy() != null) return false;
+            var pk = Pk; pk.Jail = Math.Ceiling(pk.Pts) * GiangHo.PK_JAIL_S; PkHold();
+            Log($"Đầu thú với Bộ đầu: vào đại lao ngồi {Js.Num(Math.Ceiling(pk.Jail / 60))} phút rửa tội, mãn hạn thì điểm PK về 0.", "info"); Rev++; return true;
+        }
+
+        /// <summary>Mỗi nhịp khi đang ngồi đại lao: đứng yên, bỏ mọi lệnh (GhTick chạy trước TickPlayer nên lệnh ra giữa hai nhịp không kịp chạy)</summary>
+        void PkJailTick(double dt)
+        {
+            var pk = C.Pk; if (pk == null || !(pk.Jail > 0)) return;
+            PkHold(); pk.Jail -= dt;
+            if (pk.Jail <= 0) { pk.Jail = 0; pk.Pts = 0; Log("Mãn hạn đại lao: điểm PK về 0.", "good"); Rev++; }
+        }
+        void PkHold()
+        {
+            var p = Player; Order = null; Queued = null; pend = null; NpcGoal = null; trapGo = null; Channel = null; p.Path = new List<Pt>();
+            if (p.State == "move" || p.State == "cast") { p.State = "idle"; p.StateT = 0; }
+        }
+
+        /// <summary>Vì sao chưa dùng được Tiêu Kiếp Tán; null là được (UseGoodsWhy hỏi sau khi đã có món trong hành trang)</summary>
+        string PkPillWhy() => C.Pk == null || C.Pk.Pts < 1 ? "Không mang điểm PK." : PkJail > 0 ? "Đang ngồi đại lao, mãn hạn thì điểm PK tự về 0." : null;
+        /// <summary>Dùng Tiêu Kiếp Tán (đã trừ một viên): giảm một điểm PK</summary>
+        void PkPill()
+        {
+            var pk = Pk; pk.Pts = Math.Max(0, Math.Ceiling(pk.Pts) - 1);
+            Log($"Dùng {ItemLooks.Goods(GiangHo.PK_PILL).Name}: điểm PK còn {Js.Num(pk.Pts)}.", "good");
+        }
 
         /// <summary>Hệ số mất kinh nghiệm khi chết theo điểm PK (tên đỏ chết mất nhiều hơn)</summary>
         double PkLossK() => GhOn && C.Pk != null ? 1 + Math.Min(GiangHo.PK_LOSS_MAX, C.Pk.Pts * GiangHo.PK_LOSS_PER) : 1;

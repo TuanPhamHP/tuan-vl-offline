@@ -700,7 +700,7 @@ namespace LacKiem.Sim
                 p.State = "dead"; p.StateT = 0; p.Path = new List<Pt>(); p.Buffs = new List<Buff>(); Order = null; Queued = null; pend = null; Channel = null; Pets = new List<Actor>(); Gathering = false;
                 C.Stat.Deaths++; C.Daily.Deaths++; double lost = Dungeon != null ? 0 : Js.Round(C.Xp * 0.03 * PkLossK()); C.Xp -= lost; // trong phó bản chết không bị phạt (Tàng Kiếm SetDeathPunish(0))
                 DeadBy = Actor(src)?.Name ?? "độc phát"; Emit(new DeathEvent { By = DeadBy }); Log("Bị " + DeadBy + " đánh bại.", "bad"); Rev++;
-                if (GhOn) { var by = PcOf(src); if (by != null) PkKilledBy(by); GhReact("chet"); }
+                if (GhOn) { PkDeathLoss(); var by = PcOf(src); if (by != null) PkKilledBy(by); GhReact("chet"); }
                 // Quái đang đánh đồng đội bot thì đánh tiếp
                 foreach (var m in Mobs) if (Tr(m.Target) && (Allies.Count == 0 || m.Target == p.Id)) { m.Target = 0; m.Returning = true; }
             }

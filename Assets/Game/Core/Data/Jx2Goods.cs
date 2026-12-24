@@ -1,4 +1,4 @@
-// Icon gốc JX2 của món hàng chưa có tranh vẽ riêng (Bánh Ngô, Linh Phù Chỉ, Chu Sa, Rương Đưa Thư): atlas Jx2Data/goods-icons.png do
+// Icon gốc JX2 của món hàng chưa có tranh vẽ riêng (Bánh Ngô, Linh Phù Chỉ, Chu Sa, Rương Đưa Thư, Tiêu Kiếp Tán): atlas Jx2Data/goods-icons.png do
 // Tools/Jx2Gen/gen_goods.py sinh, nằm ngoài git như mọi tranh JX2. GoodsLook.Art = "jx2goods:<ô>", ô theo thứ tự GOODS của script.
 namespace LacKiem.Data
 {

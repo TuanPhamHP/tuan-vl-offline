@@ -148,6 +148,8 @@ namespace LacKiem.Sim
             if (d == null) return "Chưa mang mật tịch.";
             if (Dead) return "Đang trọng thương.";
             if (C.BotOn) return "Đang bật auto.";
+            // Luật PK JX2: mang điểm PK thì không luyện được mật tịch (GiangHo.PK_BAG_STEP…)
+            if (C.Pk != null && C.Pk.Pts >= 1) return "Đang mang điểm PK, không luyện được mật tịch. Đầu thú ở Bộ đầu Biện Kinh hoặc dùng Tiêu Kiếp Tán.";
             if (b.Lvl >= Jx2Books.MAX_LV) return d.Name + " đã luyện tới cấp tối đa.";
             if (C.TuVi < 1) return "Chưa có tu vi. Tu vi tự tích khi đang mở game, hoặc dùng Tu Chân Yếu Quyết.";
             double need = Jx2Books.Need(d, b.Lvl, C.LuyenKy);

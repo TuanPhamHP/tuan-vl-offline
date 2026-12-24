@@ -111,9 +111,30 @@ Chủ dự án báo bản đầu làm sai (Đồ sát không đánh được m�
 - Mọi bot người chơi được đánh (`PkCanHit`: theo `PkMay`, hoặc bot đang đánh mình) nằm tạm trong `Mobs` với khuôn quái riêng (`PkDef`, không kinh nghiệm), nên bấm chọn, chiêu, đạn, vùng của người chơi và đồng đội đều trúng; ví dụ Đồ sát thì chiêu diện rộng trúng cả bot Luyện công đứng gần. Auto chỉ nhắm bot đang giao chiến với người chơi (`PkAutoOk`), nên không tự đi giết người. Đòn giữa hai bên nhân `GiangHo.PK_DMG` (0,1, trong `Hit`); mỗi lần giao chiến bot uống tối đa 3 bình.
 - Điểm PK từ 0 tới 10 (`PK_MAX`). Người chơi đang Đồ sát hạ gục bot nào cũng +1 (`PkKilled`), Chiến đấu không lên điểm. Bot Đồ sát giết người chơi thì bot +1. Điểm PK của bot (bảng xếp hạng) kẹp ở 10.
 - Bị bot giết: bot vào danh sách cừu nhân (tối đa 20), bot cà khịa. Giết bot: bot thù người chơi (thân thiện −40) và than.
-- Hình phạt và cách xóa điểm PK (Bộ Khoái Biện Kinh, Tiêu Kiếp Tán): xem mục 8b. Tạm thời vẫn giữ luật cũ: điểm PK giảm một điểm mỗi 30 phút chơi, mỗi điểm làm chết mất thêm 50% phần kinh nghiệm thường mất, tối đa gấp ba.
+- Hình phạt và cách xóa điểm PK: mục 8b.
 - Lưu: `Char.Pk` (chế độ, điểm, cừu nhân; vẫn bản 23). `FixPk` đổi chế độ `chien` của save cũ thành Chiến đấu 1, chế độ lạ về Luyện công, kẹp điểm 0..10.
 - Cân bằng chưa chốt: test cho thấy người chơi cấp 60 chỉ dùng đòn thường thua bot cấp 35 (bot dùng chiêu, uống 3 bình). Chờ chủ dự án thử tay rồi chỉnh `PK_DMG`, số bình, máu bot.
+
+## 8b. Hình phạt theo điểm PK, xóa điểm (24/12/2026)
+
+Theo mô tả chủ dự án dán ngày 24/12/2026. Số đánh dấu "ước lượng" là chỗ mô tả không nói, chờ chủ dự án chỉnh (hằng ở `GiangHo.PK_*`).
+
+- PK từ 1:
+  - không luyện được mật tịch (`MeditateWhy`; đang tọa thiền thì ngưng);
+  - chết thì rơi đồ trong hành trang: 1 món, thêm 1 món mỗi 3 điểm (`PK_BAG_STEP`, ước lượng), tức 4 món ở 10 điểm;
+  - chết mất thêm 1% tiền mỗi điểm, tối đa 10% (`PK_MONEY_PER`, `PK_MONEY_MAX`, ước lượng; chết thường không mất tiền);
+  - chết mất thêm kinh nghiệm như cũ: mỗi điểm thêm 50% phần thường mất, tối đa gấp ba (`PK_LOSS_PER`, `PK_LOSS_MAX`).
+- PK từ 4:
+  - thanh máu đỏ;
+  - không vào thành từ ngoài map: thần hành, xa phu vào thành đều bị chặn, nhật ký báo lính canh không cho vào (`PkTownBlocked` trong `Travel`). Bản này chặn ở cổng thay cho "cố vào thì lính canh đánh";
+  - chết thì hồi sinh ở thành được, và đang ở thành thì đi thành khác được (để tới Biện Kinh đầu thú);
+  - auto bỏ các việc trong thành khi đang ở ngoài map.
+- PK từ 5: chết có xác suất (điểm − 4) / 6 rơi một món đang mặc, 100% ở 10 điểm.
+- Đồ rơi văng quanh chỗ chết trong 2,5 ô, nằm 120 giây (ước lượng). Hồi sinh tại chỗ thì nhặt lại được; về thành là mất. RNG riêng (`PkRng`). Trong phó bản, lôi đài không phạt.
+- Điểm PK không tự giảm nữa (trước 24/12/2026 giảm một điểm mỗi 30 phút chơi). Có hai cách xóa:
+  - Đầu thú ở Bộ đầu Biện Kinh (`jx200_20`, NPC 捕头 ở tọa độ 173,5 / 167,5, đúng chỗ Bộ Khoái 174/165 trong mô tả; nút "Đầu thú, vào đại lao" trong hộp thoại). Người chơi ngồi đại lao 10 phút mỗi điểm (`PK_JAIL_S`, ước lượng), đứng yên, mọi lệnh bị bỏ, auto tạm dừng; mãn hạn thì điểm PK về 0. Thời gian lưu ở `Char.Pk.Jail`, chạy cả khi chạy bù.
+  - Tiêu Kiếp Tán (`tieu_kiep_tan`): mỗi viên giảm 1 điểm. Tên, lời dẫn, tranh lấy nguyên của JX2 (vật phẩm 2/0/141, tranh `rich_006a0.spr` ở ô 4 của atlas `Jx2Goods`). Bán ở Ngự Các mục Bảo Đường đúng giá JX2: 100 xu, tức 200 linh thạch hoặc 2000 linh thạch khóa.
+- Hoạt động đặc biệt (Lôi đài, Tống Liêu, Công thành) khóa màu theo phe và không tính điểm PK. Hiện chỉ có lôi đài, vốn không tính PK.
 
 ## 9. Đội bot, tuyển đội, boss (vòng 7)
 
@@ -202,7 +223,7 @@ Chủ dự án duyệt hai vòng ở trang "Duyệt Đấu giá giang hồ" (htt
 | Trò chuyện với người chơi, sự kiện | `Game.GhHear`, `GhIntent`, `GhWhisper` (gọi từ `Game.Chat`), `GhReact` (gọi khi người chơi chết, lên cấp, hạ trùm, cường hóa) |
 | Sạp hàng | `Core/Sim/Game.GiangHo.Stall.cs` (`StallWares`, `StallBuys`, `StallBuyWhy`, `StallBuy`, `StallSellWhy`, `StallSell`, `StallNear`, `GhBargain`, `RareToday`); vị trí sạp `StallSpot` ở `Game.GiangHo.Pc.cs`; bảng `Runtime/UI/Panels/StallPanel.cs` (id "stall", `StallPanel.BotId`); nút ngữ cảnh `HudLayout` (`#sap:`); bảng hiệu ở `Hud.Overlay` |
 | Sạp người chơi, giao dịch | `Core/Sim/Game.GiangHo.Trade.cs` (`MyStallOpen`, `MyStallAdd`, `MyStallTick`, `Offer`, `GhOfferTick`, `TradeAccept`, `TradeDecline`, `TradeHaggle`, `MarketPrice`); bảng `MyStallPanel`, `TradePanel`; báo lời mời ở `HudChat.ChatFrame` |
-| PK | `Core/Sim/Game.GiangHo.Pk.cs` (`PK_MODES`, `PkMay`, `PkCamp`, `PkMode`, `SetPkMode`, `PkCanHit`, `PkAutoOk`, `PkAttack`, `PkSync`, `PcFight`, `PkKilledBy`, `PkKilled`, `PkLossK`); móc trong `Hit` (hệ số PK), `TickMob` (bỏ qua bot), `ApplyDamage` (`PkHurt`, cừu nhân, mất kinh nghiệm); auto lọc bot chưa giao chiến ở `Bot.Allowed`, `Bot.Attackers`; bảng `PkPanel` (id "pk", màu chế độ `PkPanel.Col`); nút chế độ PK `HudTop.UpdatePk` (icon `pk_luyen`, `pk_chien`, `pk_dosat` ở `IconArt.HUD`, hình tạm ở `HudArt`); màu tên, thanh máu ở `Hud.Overlay` (`PkBar`) |
+| PK | `Core/Sim/Game.GiangHo.Pk.cs` (`PK_MODES`, `PkMay`, `PkCamp`, `PkMode`, `SetPkMode`, `PkCanHit`, `PkAutoOk`, `PkAttack`, `PkSync`, `PcFight`, `PkKilledBy`, `PkKilled`, `PkLossK`, `PkDeathLoss`, `PkTownBlocked`, `PkSurrender`, `PkJailTick`, `PkPill`); móc trong `Hit` (hệ số PK), `TickMob` (bỏ qua bot), `ApplyDamage` (`PkHurt`, cừu nhân, mất kinh nghiệm); auto lọc bot chưa giao chiến ở `Bot.Allowed`, `Bot.Attackers`; bảng `PkPanel` (id "pk", màu chế độ `PkPanel.Col`); nút chế độ PK `HudTop.UpdatePk` (icon `pk_luyen`, `pk_chien`, `pk_dosat` ở `IconArt.HUD`, hình tạm ở `HudArt`); màu tên, thanh máu ở `Hud.Overlay` (`PkBar`) |
 | Đội bot, tuyển đội, boss | `Core/Sim/Game.GiangHo.Party.cs` (`GhParties`, `GhPartyStep`, `GhPartyRecruit`, `GhRecruiting`, `GhTryJoin`, `PartyPool`, `BotDefOf`, `GhBossTick`, `PcBoss`); `FormParty`, `Invite` duyệt `PartyPool` |
 | Hảo hữu, Gần đây, xếp hạng | `Core/Sim/Game.GiangHo.Social.cs` (`GhFr`, `GhMet`, `PalAdd`, `PalTick`, `PalOnline`, `GhRecent`, `GhInvite`, `PkFoeRemove`, `GhPower`, `GhPkPts`, `GhRank`); bảng `Runtime/UI/Panels/FriendsPanel.cs` (id "friends"), `RankPanel.cs` (id "rank"); `HudChat.ChatDraft` gõ sẵn "@tên " |
 | Cây của bot, hôi trái | `Core/Sim/Game.GiangHo.Tree.cs` (`GhTrees`, `PcPlant`, `GhTreeTick`, `PcHarvest`, `GhFruitPick`, `GhRobber`, `PcRob`); `Drop.Owner`; móc ở `Pick` (Game.Combat.cs), `TickRobbers` và `RobStep` (Game.Plant.cs), `Bot.Loot`; vẽ ở `PlantView`, nhãn ở `Hud.Overlay` |

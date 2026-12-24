@@ -295,6 +295,7 @@ namespace LacKiem.Save
             if (m == "chien") o["mode"] = "chien1";
             else if (m != null && Array.IndexOf(LacKiem.Sim.Game.PK_MODES, m) < 0) o["mode"] = "luyen";
             if (IsNum(o["pts"])) o["pts"] = Math.Max(0, Math.Min(GiangHo.PK_MAX, o["pts"].Value<double>()));
+            if (!Nullish(o["jail"]) && !(IsNum(o["jail"]) && o["jail"].Value<double>() >= 0)) o.Remove("jail");
             if (!Nullish(o["foes"]))
             {
                 var keep = new JArray(); if (o["foes"] is JArray fa) foreach (var t in fa) if (t.Type == JTokenType.String) keep.Add(t);

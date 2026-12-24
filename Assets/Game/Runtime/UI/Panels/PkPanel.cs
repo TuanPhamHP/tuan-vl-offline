@@ -46,6 +46,16 @@ namespace LacKiem.Runtime.UI
             Body.Add(mr);
             foreach (var (id, _, desc) in MODES) if (id == g.PkMode) Body.Add(Lbl(desc, 13, Col(id, g.PkNewbie), true));
             Body.Add(Lbl($"Điểm PK: {Fmt.Num(System.Math.Floor(g.PkPts))} / {Fmt.Num(GiangHo.PK_MAX)}" + (g.PkRed ? " (thanh máu đỏ)" : ""), 14, g.PkRed ? "#ff7a66" : "#e8dcc8", true));
+            // Hình phạt đang chịu theo điểm PK (GiangHo.PK_BAG_STEP…), cách xóa điểm
+            double pts = System.Math.Floor(g.PkPts);
+            if (g.PkJail > 0) Body.Add(Lbl($"Đang ngồi đại lao ở Biện Kinh: còn {Fmt.Num(System.Math.Ceiling(g.PkJail / 60))} phút, mãn hạn thì điểm PK về 0.", 13, "#ffb08a", true));
+            else if (pts >= 1)
+            {
+                Body.Add(GearUi.Dim("Đang chịu: không luyện được mật tịch; chết thì rơi đồ trong hành trang, mất thêm tiền và kinh nghiệm"
+                    + (pts >= GiangHo.PK_RED ? "; thanh máu đỏ, không vào được thành (chết rồi mới vào lại được)" : "")
+                    + (pts >= GiangHo.PK_EQUIP_FROM ? $"; chết có {Fmt.Num(System.Math.Round(100 * (pts - GiangHo.PK_EQUIP_FROM + 1) / (GiangHo.PK_MAX - GiangHo.PK_EQUIP_FROM + 1)))}% rơi một món đang mặc" : "") + ".", 13));
+                Body.Add(GearUi.Dim("Xóa điểm PK: đầu thú ở Bộ đầu Biện Kinh rồi ngồi đại lao, hoặc dùng Tiêu Kiếp Tán (Ngự Các, mục Bảo Đường), mỗi viên giảm 1 điểm.", 13));
+            }
             if (g.PkNewbie) Body.Add(Lbl("Tân Thủ được bảo hộ: chưa vào phái thì không đánh ai và không ai đánh được bạn.", 13, "#9ff0c4", true));
             else if (!g.PkField) Body.Add(GearUi.Dim("Ở đây không được đánh nhau (thành, map phụ, phó bản, lôi đài).", 13));
 

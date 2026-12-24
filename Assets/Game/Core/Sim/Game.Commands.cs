@@ -142,7 +142,7 @@ namespace LacKiem.Sim
         public double TravelFee(string id) => Town || World.IsTown(id) ? 0 : Economy.TRAVEL_FEE;
         public bool Travel(string id)
         {
-            if (Dead || id == Map.Def.Id || !CanTravel(id)) return false;
+            if (Dead || id == Map.Def.Id || !CanTravel(id) || PkTownBlocked(id)) return false;
             double fee = TravelFee(id); if (C.Money < fee) return false;
             C.Money -= fee; Stop(); Channel = new TravelChannel { Map = id, T = 2.2 }; Rev++; return true;
         }

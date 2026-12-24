@@ -23,6 +23,7 @@ GOODS = [
     ('linh_phu_chi', r'\image\item\cloth\tool_010a0.spr', 'Linh Phù Chỉ'),
     ('chu_sa', r'\image\item\other\fulife_001a0.spr', 'Chu sa'),
     ('ruong_dua_thu', r'\image\item\usable\rich_004a0.spr', 'Bảo rương Thần bí'),
+    ('tieu_kiep_tan', r'\image\item\usable\rich_006a0.spr', 'Tiêu Kiếp tán'),
 ]
 
 
