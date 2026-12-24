@@ -148,6 +148,10 @@ namespace LacKiem.Data
                 case "hurtslow": return $"kẻ đánh trúng bị làm chậm thêm {per} mỗi điểm {ad.Name}{cap}";
                 case "hurtatkslow": return $"kẻ đánh trúng giảm tốc ra đòn thêm {per} mỗi điểm {ad.Name}{cap}";
                 case "dr": return $"giảm sát thương nhận vào {per} mỗi điểm {ad.Name}{cap}";
+                case "ccroot": return $"kháng định thân thêm {per} mỗi điểm {ad.Name}{cap}";
+                case "ccknock": return $"kháng đánh lui thêm {per} mỗi điểm {ad.Name}{cap}";
+                case "ccstun": return $"kháng choáng thêm {per} mỗi điểm {ad.Name}{cap}";
+                case "ccslow": return $"giảm ảnh hưởng làm chậm thêm {per} mỗi điểm {ad.Name}{cap}";
                 case "mdefof": return $"nội phòng cộng thêm {Pct(v)} phần nội phòng do {ad.Name} tạo ra";
                 case "pdefof": return $"ngoại phòng cộng thêm {Pct(v)} phần ngoại phòng do {ad.Name} tạo ra";
                 default: return null;
@@ -180,6 +184,8 @@ namespace LacKiem.Data
             if (T(b.Curse)) r.Add($"mỗi giây {Pct(b.Curse.Value)} rơi vào trạng thái ngẫu nhiên (choáng, ngủ, định thân, chảy máu) {Num(b.CurseDur ?? 2)} giây");
             if (T(b.CastHurt)) r.Add($"mỗi lần tự ra đòn mất {Pct(b.CastHurt.Value)} sinh lực tối đa" + (T(b.CastHurtAtk) ? $" cộng {Pct(b.CastHurtAtk.Value)} lực đánh người tung" : "") + (T(b.CastHurtFlat) ? $" cộng {Num(b.CastHurtFlat.Value)} điểm" : "") + " (không kết liễu, thủ lĩnh không bị)");
             if (T(b.DefP)) r.Add($"phòng thủ đối phương {Sign(b.DefP.Value)}{Pct(b.DefP.Value)}");
+            if (T(b.Pdef)) r.Add($"điểm ngoại phòng đối phương {Sign(b.Pdef.Value)}{Num(Math.Abs(b.Pdef.Value))}");
+            if (T(b.Mdef)) r.Add($"điểm nội phòng đối phương {Sign(b.Mdef.Value)}{Num(Math.Abs(b.Mdef.Value))}");
             if (T(b.PdefR)) r.Add($"tỉ lệ phòng ngoại công đối phương {Sign(b.PdefR.Value)}{Pct(b.PdefR.Value)}");
             if (T(b.MdefR)) r.Add($"tỉ lệ phòng nội công đối phương {Sign(b.MdefR.Value)}{Pct(b.MdefR.Value)}");
             if (T(b.ArmorDec)) r.Add($"xuyên hộ giáp {Num(b.ArmorDec.Value)} điểm (đòn giữa người với người)");

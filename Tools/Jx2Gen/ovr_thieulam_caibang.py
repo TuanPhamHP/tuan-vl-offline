@@ -36,7 +36,8 @@ OVR = {
          'why': '"tấn công địch trong phạm vi nhỏ 2 lần liên tục": đòn quạt trước mặt, không phải một mục tiêu. Thức 2 có sẵn 30% choáng 2 giây như JX2 '
                 '(chủ dự án chốt lại 24/12/2026, SkillDef.DebuffLast); tầng 2 Đạt Ma Quan Triều Kình, tầng 3 Đạt Ma Vô Lượng Kình thay thức 2 '
                 'bằng thức mạnh gấp 1,25 và 1,5 (server 222% → 416% thành 278% → 520%, 333% → 624%), lõi chỉ nhân nhịp cuối; 50% và 80% choáng 2 giây'},
-    32: {'lo': {'ticks': 3, 'stance': {'Pdef': _DCK_DEF[0], 'Mdef': _DCK_DEF[0], 'AtkP': 0, 'Dr': 0}},
+    # vòng 4 lô 18: Phật tượng không có phần lực đánh trong script server (chỉ % sinh lực khi đánh người, cộng thẳng với quái): hệ số 0
+    32: {'coef': 0, 'raw': True, 'lo': {'coef': 0, 'ticks': 3, 'stance': {'Pdef': _DCK_DEF[0], 'Mdef': _DCK_DEF[0], 'AtkP': 0, 'Dr': 0}},
          'stance': {'Pdef': _DCK_DEF[-1], 'Mdef': _DCK_DEF[-1], 'AtkP': _DCK_ATK[-1], 'Dr': _DCK_DR[-1]}, 'stance_dur': 30, 'cs': {'Hold': True},
          'lvtab': {'Ticks': _DAO, 'FlatNpc': [3100, 3200, 3300, 3400, 3500, 3600, 3700, 3800, 3900, 4000, 4000, 4200, 4200, 4400, 4400, 4600, 4600, 4800, 4800, 5000],
                    'Buff.Pdef': _DCK_DEF, 'Buff.Mdef': _DCK_DEF, 'Buff.AtkP': _DCK_ATK, 'Buff.Dr': _DCK_DR},
@@ -89,11 +90,16 @@ OVR = {
          'ups': [{'name': 'Tụ Lãm Càn Khôn', 'k': 1.103, 'all': True, 'push': 4, 'splash_k': 2.2, 'splash_r': 1.5}],
          'why': 'chủ dự án 23/12/2026: đẩy lùi hai nhịp, nhịp đầu 1 ô, nhịp sau 1,5 ô (mỗi nhịp nửa lực đánh). Tầng 2 Tụ Lãm Càn Khôn thay cả chưởng (K 1,103 mọi nhịp, '
                 'SkillUp.All), đánh lan 220% quanh mục tiêu có đẩy lùi 4 ô (chiêu con 203, damage_knockback 15; bán kính lan 1,5 ô ước lượng); ngũ hành Không'},
-    57: {'lo': {'ticks': 7, 'debuff': {'DefP': -0.2, 'Slow': 0}, 'stance': {'CcStun': _IMM[0], 'CcRoot': _IMM[0], 'CcKnock': _IMM[0], 'CcSlow': _IMM[0]}, 'stance_dur': 7},
-         'debuff': {'DefP': -0.6, 'Slow': 0.6},
+    # vòng 4 lô 18 theo script server: không có phần lực đánh (chỉ % sinh lực khi đánh người, cộng thẳng 2000 → 5000 với quái), giảm hiệu
+    # quả phòng ngự 20% → 40% rồi giữ (state_*_parmor_per_dec), trừ 0 → 100 điểm phòng (state_physical_def_point_dec, neili_defence), làm
+    # chậm chỉ từ cấp 16 (5, 5, 10, 15, 15%); trước đó hệ số lực đánh tạm 1, giảm phòng tới 60%, làm chậm nội suy 0 → 60%
+    57: {'coef': 0, 'raw': True,
+         'lo': {'coef': 0, 'ticks': 7, 'debuff': {'DefP': -0.2, 'Slow': 0, 'Pdef': 0, 'Mdef': 0}, 'stance': {'CcStun': _IMM[0], 'CcRoot': _IMM[0], 'CcKnock': _IMM[0], 'CcSlow': _IMM[0]}, 'stance_dur': 7},
+         'debuff': {'DefP': -0.4, 'Slow': 0.15, 'Pdef': -100, 'Mdef': -100},
          'stance': {'CcStun': _IMM[-1], 'CcRoot': _IMM[-1], 'CcKnock': _IMM[-1], 'CcSlow': _IMM[-1]}, 'stance_dur': 15, 'cs': {'Hold': True},
          'lvtab': {'Ticks': [7, 7, 7, 7, 8, 8, 8, 8, 9, 9, 9, 10, 10, 11, 11, 12, 12, 13, 14, 15],
-                   'Debuff.DefP': [-0.2, -0.25, -0.3, -0.35, -0.4, -0.44, -0.48, -0.52, -0.56] + [-0.6] * 11,
+                   'Debuff.DefP': [-0.2, -0.25, -0.3, -0.35] + [-0.4] * 16, 'Debuff.Slow': [0] * 15 + [0.05, 0.05, 0.1, 0.15, 0.15],
+                   'Debuff.Pdef': [0, -6, -12, -18, -24, -30, -36, -42, -48, -54, -60, -70, -80, -90, -100, -100, -100, -100, -100, -100], 'Debuff.Mdef': [0, -6, -12, -18, -24, -30, -36, -42, -48, -54, -60, -70, -80, -90, -100, -100, -100, -100, -100, -100],
                    'Buff.Dur': [7, 7, 7, 7, 8, 8, 8, 8, 9, 9, 9, 10, 10, 11, 11, 12, 12, 13, 14, 15],
                    'Buff.CcStun': _IMM, 'Buff.CcRoot': _IMM, 'Buff.CcKnock': _IMM, 'Buff.CcSlow': _IMM},
          'why': 'đứng niệm chú 7 → 15 giây (skill_burst_time 126 → 270 khung), mỗi giây một nhịp, giữ tay suốt lúc niệm (Hold); người niệm miễn dịch trạng thái xấu '

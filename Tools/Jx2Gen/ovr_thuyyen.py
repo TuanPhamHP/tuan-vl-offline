@@ -37,7 +37,10 @@ OVR = {
     # Linh Miêu Vận: giảm chính xác kẻ địch đúng 30 → 150 điểm (state_attack_rate_point_reduce, Buff.Acc điểm JX2; trước quy 10% → 30%)
     # cộng 0,15 → 0,45 × Thân pháp (bộ sinh đọc thành SkillDef.DebuffK); phần đánh quái thêm 60% → 150% lực đánh (damage_life_monster) chưa có
     1167: dict(dance(1167, 0.5, 1, 'vũ đạo 10 giây, mỗi nửa giây một đợt, giảm chính xác kẻ địch quanh thân 30 → 150 điểm, trừ 1 nội lực mỗi giây'),
-               debuff={'Acc': -150}, debuff_dur=5, lo={'debuff': {'Acc': -30}}),
+               debuff={'Acc': -150}, debuff_dur=5, lo={'debuff': {'Acc': -30}},
+               # vòng 4 lô 18: tầng Hoa Gian Khinh Đạp (chiêu con 1184) thêm 5% giảm tỉ lệ chính xác (state_attack_rate_percent_reduce)
+               ups=[{'name': 'Hoa Gian Khinh Đạp', 'k': 1, 'debuff': {'Acc': -150, 'AccP': -0.05}, 'dur': 5}],
+               lvtab={'Ups.0.Debuff.Acc': [-30, -50, -70, -90, -110, -130, -150]}),
     1169: dance(1169, 1, 2, 'vũ đạo 5 giây, mỗi giây một đợt đánh lui, trừ 2 nội lực mỗi giây'),
     1171: dance(1171, 1, 3, 'vũ đạo 5 giây, mỗi giây một đợt giảm phòng thủ, trừ 3 nội lực mỗi giây'),
     1173: dance(1173, 1, 3, 'vũ đạo 5 giây, mỗi giây một đợt làm chậm, trừ 3 nội lực mỗi giây'),
@@ -112,10 +115,11 @@ OVR = {
     # mỗi đòn (chiêu 1276), đánh người 28% → 85% sinh lực tối đa (lõi chưa có), nên Coef 0 (trước 667% → 2000% lực đánh); bản thân miễn
     # dịch trạng thái xấu 20% → 100% trong 6 giây (chiêu con 1250; trước quy thành giảm sát thương 20% → 70% trong 5 giây). Số đòn (2)
     # chưa đo được trong server
-    1230: {'cs': {'PetFrom': -1}, 'kind': 'blast', 'range': 7, 'radius': 1.5, 'cast': 1.5, 'impact': 0.3, 'beats': [(0.3, 1), (0.7, 1)],
+    1230: {'cs': {'PetFrom': -1, 'HpPct': 0.28}, 'kind': 'blast', 'range': 7, 'radius': 1.5, 'cast': 1.5, 'impact': 0.3, 'beats': [(0.3, 1), (0.7, 1)],
            'coef': 0, 'raw': True, 'flat_npc': 29000, 'lo': {'coef': 0, 'flat_npc': 10000, 'stance': immune(0.2)},
-           'stance': immune(1.0), 'stance_dur': 6, 'buff': None, 'lvtab': {'Buff.' + k: IMMUNE for k in CC},
-           'why': 'Cửu Vĩ Tiên Điêu đánh 2 đòn, quái nhận 10.000 → 29.000 điểm mỗi đòn như JX2; miễn dịch trạng thái 20% → 100% trong 6 giây lúc xuất chiêu'},
+           'stance': immune(1.0), 'stance_dur': 6, 'buff': None, 'lvtab': dict({'Buff.' + k: IMMUNE for k in CC}, HpPct=[0.28, 0.31, 0.34, 0.37, 0.4, 0.43, 0.46, 0.49, 0.52, 0.55, 0.58, 0.61, 0.64, 0.67, 0.7, 0.73, 0.76, 0.79, 0.82, 0.85]),
+           'why': 'Cửu Vĩ Tiên Điêu đánh 2 đòn (Điêu Uy, chiêu con 1276), quái nhận 10.000 → 29.000 điểm mỗi đòn, người bị đánh mất 28% → 85% sinh lực '
+                  'tối đa như JX2 (vòng 4 lô 18; trước thiếu nên đánh người chỉ 1 điểm); miễn dịch trạng thái 20% → 100% trong 6 giây lúc xuất chiêu'},
     # Linh Động Quyết: bị đánh thì 25% giảm sát thương nhận và tăng tốc chạy trong 3 giây; JX2 5% → 10% cộng theo Gân cốt, tối đa 45%:
     # lấy 20% (ước lượng, ProcLine chưa theo cấp chiêu)
     1224: {'passive': ({}, {}), 'procs': [{'Kind': 'buff', 'Id': 'jx1224', 'On': 'hurt', 'Self': True, 'Chance': 0.25, 'Dur': 3, 'Buff': {'Dr': 0.2, 'Speed': 0.2}}],

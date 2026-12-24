@@ -685,6 +685,27 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void Vong4Lo18()
+        {
+            // Tẩy Tủy Kinh: không có hệ số lực đánh; giảm phòng 20% → 40% rồi giữ, trừ 0 → 100 điểm phòng, làm chậm chỉ từ cấp 16
+            var tt = Skills.SKILL["jx57"]; Assert.AreEqual(0, tt.Coef, 1e-9);
+            Assert.AreEqual(-0.4, Skills.At(tt, 20).Debuff.DefP.Value, 1e-9); Assert.AreEqual(-0.4, Skills.At(tt, 5).Debuff.DefP.Value, 1e-9);
+            Assert.IsFalse(Skills.At(tt, 15).Debuff.Slow > 0); Assert.AreEqual(0.05, Skills.At(tt, 16).Debuff.Slow.Value, 1e-9); Assert.AreEqual(-100, Skills.At(tt, 20).Debuff.Pdef.Value, 1e-9);
+            Assert.AreEqual(0, Skills.SKILL["jx32"].Coef, 1e-9, "Phật tượng Dịch Cân Kinh không có phần lực đánh");
+            // Vô Ngã Tâm Pháp tầng Thiên Địa Vô Ngã: gánh thêm 5%, chặn thêm; Bất Diệt Tâm Pháp phủ đồng đội 7,5 ô
+            var vn = Skills.SKILL["jx132"]; Assert.AreEqual(0.3, Skills.At(vn, 1).Ups[0].Buff.MpGuard.Value, 1e-9); Assert.AreEqual(11, Skills.At(vn, 9).Ups[0].Buff.MpGuardK.Value, 1e-9);
+            Assert.AreEqual(7.5, Skills.SKILL["jx85"].AllyR.Value, 1e-9);
+            // Cửu Vỹ Hoa Tiên Quyết: người bị đánh mất 28% → 85% sinh lực tối đa; Linh Miêu Vận tầng giảm thêm 5% chính xác
+            Assert.AreEqual(0.28, Skills.At(Skills.SKILL["jx1230"], 1).HpPct.Value, 1e-9); Assert.AreEqual(0.85, Skills.At(Skills.SKILL["jx1230"], 20).HpPct.Value, 1e-9);
+            Assert.AreEqual(-0.05, Skills.SKILL["jx1167"].Ups[0].Debuff.AccP.Value, 1e-9); Assert.AreEqual(-90, Skills.At(Skills.SKILL["jx1167"], 4).Ups[0].Debuff.Acc.Value, 1e-9);
+            // Thái Ất Tiêu Diêu Công: không tốc đánh; kháng định thân, đánh lui 10% cộng 0,03% mỗi điểm Thân pháp (trần 30%, 100%)
+            var (g, _) = Dummy("vodang", "jx15"); var p = g.Player; g.C.Skills["jx149"] = 5; g.Refresh();
+            Assert.AreEqual("ok", g.Cast("jx149")); Run(g, 2); var b = p.Buffs.Find(x => x.Id == "jx149"); Assert.IsNotNull(b); Assert.IsNull(b.Haste);
+            double dex = p.St.Pts[Array.IndexOf(Attrs.ATTR_IDS, "phanxa")];
+            Assert.AreEqual(Math.Min(0.3, 0.1 + 0.0003 * dex), b.CcRoot.Value, 1e-9); Assert.AreEqual(Math.Min(1, 0.1 + 0.0003 * dex), b.CcKnock.Value, 1e-9);
+        }
+
+        [Test]
         public void MoTaDuChoTrongVaDongSatThuong()
         {
             var ph = new Regex(@"\{(\d+)\}");

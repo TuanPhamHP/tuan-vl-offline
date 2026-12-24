@@ -293,6 +293,11 @@ namespace LacKiem.Sim
             if (f == "hurtslow") nb.HurtSlow = Math.Min(cap, (nb.HurtSlow ?? 0) + add);
             else if (f == "hurtatkslow") nb.HurtAtkSlow = Math.Min(cap, (nb.HurtAtkSlow ?? 0) + add);
             else if (f == "dr") nb.Dr = Math.Min(cap, (nb.Dr ?? 0) + add);
+            // kháng khống chế theo tiềm năng có trần (Thái Ất Tiêu Diêu Công: kháng định thân, đánh lui 0,03% mỗi điểm Thân pháp)
+            else if (f == "ccroot") nb.CcRoot = Math.Min(cap, (nb.CcRoot ?? 0) + add);
+            else if (f == "ccknock") nb.CcKnock = Math.Min(cap, (nb.CcKnock ?? 0) + add);
+            else if (f == "ccstun") nb.CcStun = Math.Min(cap, (nb.CcStun ?? 0) + add);
+            else if (f == "ccslow") nb.CcSlow = Math.Min(cap, (nb.CcSlow ?? 0) + add);
         }
         /// <summary>
         /// Phòng tạm theo phần phòng do tiềm năng tạo ra (BuffK "mdefof.&lt;tiềm năng&gt;", "pdefof.&lt;tiềm năng&gt;"; Kim Cang Bất Hoại: JX2
@@ -409,6 +414,7 @@ namespace LacKiem.Sim
             r.PShield = up.PShield ?? r.PShield; r.PShieldK = up.PShieldK ?? r.PShieldK; r.MdefP = up.MdefP ?? r.MdefP; r.Acc = up.Acc ?? r.Acc;
             r.AccP = up.AccP ?? r.AccP; r.Pen = up.Pen ?? r.Pen; r.Thorns = up.Thorns ?? r.Thorns; r.Immune = up.Immune ?? r.Immune;
             r.ChargeP = up.ChargeP ?? r.ChargeP; r.PdefR = up.PdefR ?? r.PdefR; r.MdefR = up.MdefR ?? r.MdefR;
+            r.MpGuard = up.MpGuard ?? r.MpGuard; r.MpGuardK = up.MpGuardK ?? r.MpGuardK;
             // Kích hoạt của tầng cộng thêm vào kích hoạt của tăng sức (Huyễn Thần quyết tầng 2 đánh lui 5%, tầng 3 định thân 5%)
             if (up.Procs != null) { var ps = new List<ProcLine>(r.Procs ?? new ProcLine[0]); ps.AddRange(up.Procs); r.Procs = ps.ToArray(); }
             return r;

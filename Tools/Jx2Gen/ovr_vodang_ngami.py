@@ -103,8 +103,11 @@ OVR = {
     # state_mana_replace_damage_per / 10 = 4,5 (cấp 1–6), 6,5, 7,7, 9 sát thương; duy trì 300 giây
     132: {'buff': {'MpGuard': 0.67, 'MpGuardK': 9.0}, 'lo': {'buff': {'MpGuard': 0.25, 'MpGuardK': 4.5}},
           'lvtab': {'Buff.MpGuard': [0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.45, 0.55, 0.67],
-                    'Buff.MpGuardK': [4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 6.5, 7.7, 9.0]},
-          'why': 'nội lực gánh 25% → 75% rồi tụt về 45% ở cấp 7 (67% ở cấp 9), mỗi điểm nội lực chặn 4,5 tới cấp 6 rồi 6,5, 7,7, 9 (số server từng cấp)'},
+                    'Buff.MpGuardK': [4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 6.5, 7.7, 9.0],
+                    'Ups.0.Buff.MpGuard': [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.5, 0.6, 0.72], 'Ups.0.Buff.MpGuardK': [6, 6, 6, 6, 6, 6, 8, 9.5, 11]},
+          'ups': [{'buff': {'MpGuard': 0.72, 'MpGuardK': 11.0}}],
+          'why': 'nội lực gánh 25% → 75% rồi tụt về 45% ở cấp 7 (67% ở cấp 9), mỗi điểm nội lực chặn 4,5 tới cấp 6 rồi 6,5, 7,7, 9 (số server từng cấp); '
+                 'tầng Thiên Địa Vô Ngã (chiêu con 256) gánh thêm 5%, mỗi điểm nội lực chặn thêm 1,5 → 2'},
     145: {'radius': 2.5, 'beats': [(0.826, 1), (0.98, 1)], 'impact': 0.826,
           # Chiêu phụ khi lên tầng: Thất Tinh Lạc Trường Không công +25%, choáng 2 giây; Bắc Đẩu Chuyển Thái Hư công +50%, choáng 3 giây
           'ups': [{'name': 'Thất Tinh Lạc Trường Không', 'k': 1.25, 'debuff': {'Stun': True}, 'dur': 2},
@@ -127,8 +130,10 @@ OVR = {
           'why': 'phi kiếm phóng ra trong 3 tới 6 giây theo cấp (missle_generate_data, 12 tới 24 nhịp mỗi 0,25 giây); với NPC cộng 1000 → 3000 theo bảng server; lúc phát chiêu kháng khống chế 20% → 100% trong 7 → 10 giây (miễn dịch trạng thái xấu của JX2)'},
 
     # ---------------- Route 15: Võ Đang Tục Gia (bút) ----------------
-    149: {'buff': {'Haste': 0.2}, 'lo': {'buff': {'Haste': 0.1}},
-          'why': 'đòn thường có tỷ lệ liên kích (đánh thêm một nhát 100%), không tăng công: quy về tăng tốc đánh 10% → 20% (ước lượng), bỏ +10% công gán bừa'},
+    # vòng 4 lô 18: script server không có tốc đánh (bỏ 10% → 20% ước lượng); kháng định thân, đánh lui 2% → 10% cộng 0,03% mỗi điểm Thân
+    # pháp, trần 30% và 300% (state_fetter_immune, state_knockback_immune c 3, m)
+    149: {'buff_k': {'ccroot.phanxa': 0.0003, 'ccroot.cap': 0.3, 'ccknock.phanxa': 0.0003, 'ccknock.cap': 1},
+          'why': 'đòn thường đổi thành Thái Ất bút pháp (chiêu 289) 180 giây; kháng định thân, đánh lui 2% → 10% cộng 0,03% mỗi điểm Thân pháp (trần 30%, 300%)'},
     151: {'kind': 'dash', 'range': 7, 'radius': 0.5, 'coef': 0, 'lo': {'range': 5.33}, 'lvtab': {'Range': [5.333, 6.4, 7, 7]},
           'why': 'khinh công nhảy tới sau lưng kẻ địch (tầm 320 → 512, kẹp 7 ô), không gây sát thương: thành lướt tới mục tiêu; "2–3 giây sau tự quay về chỗ cũ" lõi chưa có'},
     152: {'coef': 1.44, 'lo': {'coef': 0.58},
@@ -178,7 +183,7 @@ OVR = {
     79: {'cs': {'AllyR': 7.5}, 'buff': {'MpRegenP': 0.025, 'DefP': -1, 'MoveDel': True, 'AtkDel': True}, 'lo': {'buff': {'MpRegenP': 0.008, 'DefP': -1, 'MoveDel': True, 'AtkDel': True}},
          'lvtab': {'Buff.MpRegenP': [0.008, 0.01, 0.012, 0.015, 0.02, 0.025]},
          'why': 'hồi nội lực mỗi giây 0,8%, 1,0%, 1,2%, 1,5%, 2,0%, 2,5% theo cấp (state_neili_per_per8f / 50) trong 10 giây; trước đó nội suy thẳng'},
-    85: {'buff': {'Dr': 0.28}, 'lo': {'buff': {'Dr': 0.12}},
+    85: {'buff': {'Dr': 0.28}, 'lo': {'buff': {'Dr': 0.12}}, 'cs': {'AllyR': 7.5},
          'why': 'tăng giới hạn sinh lực 14% → 39% trong 300 giây; lõi chưa có tăng máu tạm thời nên quy về giảm sát thương tương đương máu hiệu dụng (1 − 1/1,14 → 1 − 1/1,39); trước đó 10% ở mọi cấp'},
     # Vạn Tướng Thần Công (sát khí, script server): 30 giây triệt tiêu 500 → 5000 điểm sát thương ngoại công và chừng ấy nội công (đủ 5000
     # từ cấp 10; Buff.PShield, MShield); phòng ngự nội ngoại 0% tới cấp 10 rồi 5, 5, 5, 10, 10, 10, 15, 15, 20, 20% (quy về giảm sát thương
