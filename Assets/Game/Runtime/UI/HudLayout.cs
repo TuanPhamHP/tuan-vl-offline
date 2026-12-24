@@ -474,7 +474,7 @@ namespace LacKiem.Runtime
             float u = t ? Mathf.Max(64, touchSize) : 72;
             float W = rootSize.x > 1 ? rootSize.x - hud.style.left.value.value - hud.style.right.value.value : 1600;
             float H = rootSize.y > 1 ? rootSize.y - hud.style.top.value.value - hud.style.bottom.value.value : 900;
-            // Màn dọc (điện thoại cầm đứng): hàng icon xuống dưới minimap thành lưới 3 + 2, cột trái gập mặc định, cụm chiêu thu 85%,
+            // Màn dọc (điện thoại cầm đứng): hàng icon xuống dưới minimap thành lưới 4 + 3, cột trái gập mặc định, cụm chiêu thu 85%,
             // khung mục tiêu xuống dưới khung người chơi, ô nhanh và nhật ký lên trên joystick
             bool tall = t && H > W * 1.15f;
             // Hệ số từ mockup (tờ 1920 × 886) sang đơn vị HUD cho các phần trang trí; nút chiêu thì theo cỡ chạm tối thiểu u
@@ -487,7 +487,8 @@ namespace LacKiem.Runtime
 
             // Trên phải: hàng icon trên đế chung, minimap
             float bw = 104 * k, nameH = Mathf.Round(Fs(20) * 1.3f), bh = 80 * k + nameH;
-            int cols = tall ? 3 : TOP_N;
+            // Màn dọc: lưới 4 + 3 (hud.md mục 4, agent thiết kế 24/12/2026); màn quá hẹp, bảng nhiệm vụ còn dưới 220 thì về 3 cột
+            int cols = tall ? (W - 132 * k - 4 * (bw + 6 * k) - 24 >= 220 ? 4 : 3) : TOP_N;
             iconGrid.style.width = cols * (bw + 6 * k) + 1; iconGrid.style.marginTop = (tall ? 4 : 10) * k; iconGrid.style.marginRight = (tall ? 14 : 4) * k;
             trBox.style.flexDirection = tall ? FlexDirection.ColumnReverse : FlexDirection.Row;
             trBox.style.alignItems = tall ? Align.FlexEnd : Align.FlexStart;
@@ -666,7 +667,7 @@ namespace LacKiem.Runtime
             // Hàng icon trạng thái và bảng nhiệm vụ: bên phải cột, dưới thẻ phái; không đè joystick, nhật ký
             buffRow.style.top = 232 * k + tgtPad;
             questBox.style.left = 132 * k; questBox.style.width = Mathf.Max(320, 330 * k);
-            if (tall) questBox.style.width = Mathf.Clamp(W - 132 * k - 3 * (bw + 6 * k) - 24, 220, 380);
+            if (tall) questBox.style.width = Mathf.Clamp(W - 132 * k - cols * (bw + 6 * k) - 24, 220, 380);
             questBottom = tall ? H - logBot - lineH - 40 : t ? H - 24 - stickD - 12 : H - M - 20;
             float qh = t ? Mathf.Max(36, 0.4f * u) : 28;
             Size(questFold, qh, qh);

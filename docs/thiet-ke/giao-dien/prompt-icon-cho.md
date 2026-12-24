@@ -1,6 +1,6 @@
 # Prompt cho agent thiết kế: icon Chợ trên HUD
 
-Viết ngày 24/12/2026. Dán nguyên phần dưới đường kẻ cho agent thiết kế.
+Viết ngày 24/12/2026. Dán nguyên phần dưới đường kẻ cho agent thiết kế. Đã xong cùng ngày (PR #13: búa đấu giá sơn mài đỏ đầu bịt vàng, thỏi vàng bên cạnh; `cho.png`).
 
 ---
 

@@ -39,7 +39,7 @@ Mỗi vòng ra bản chạy được, chủ dự án bấm Play thử rồi góp
 | 7 | Đội bot đi Tàng Kiếm, tuyển người chơi; boss map; lập đội chỉ lấy bot đang online | Xong lõi và test (23/12/2026) |
 | 8 | Trồng cây, hôi trái, hảo hữu, xếp hạng | Xong lõi và test (23/12/2026); tên các bảng, câu thoại mới chờ chủ dự án duyệt cùng kho câu |
 | 8b | Sạp ủy thác offline giữa sáu thành lớn, quỹ giang hồ nâng đồ cho bot chăm cày (mục 11b) | Xong lõi và test (24/12/2026) |
-| 8c | Đấu giá trong bảng Chợ: phiên 15 phút cả ngày, chỉ bot treo (mục 11c) | Xong lõi và test (24/12/2026): vòng 1 lõi phiên, tab Đấu giá; vòng 2 chấm đỏ, câu nói của bot (chủ dự án duyệt câu ở trang vòng 3); icon Chợ chờ agent thiết kế |
+| 8c | Đấu giá trong bảng Chợ: phiên 15 phút cả ngày, chỉ bot treo (mục 11c) | Xong lõi và test (24/12/2026): vòng 1 lõi phiên, tab Đấu giá; vòng 2 chấm đỏ, câu nói của bot (chủ dự án duyệt câu ở trang vòng 3); icon Chợ của agent thiết kế (PR #13, búa đấu giá) đã vào game |
 | 9 | Chat bằng AI qua Worker (sau đồng bộ save vòng 2); hồ sơ bot và xếp hạng lên D1 | |
 
 ## 3. Tầng thế giới (vòng 1)
@@ -170,7 +170,7 @@ Chủ dự án duyệt hai vòng ở trang "Duyệt Đấu giá giang hồ" (htt
 - Có làm cửa sổ chọn biểu cảm như JX2 (11 × 2 ô) và cho biểu cảm động không.
 - Số món Cực phẩm bot bán mỗi ngày (đang 3) và giá đồ trên sạp (đang giá thương nhân thu mua × 150) chờ chủ dự án thử rồi chỉnh.
 - Vòng 8: trần 15 trái hôi mỗi ngày, tỉ lệ bot trồng cây (8%), ngưỡng nhận kết bạn (thân thiện 25) chờ chủ dự án thử. Hình riêng của kẻ hôi trái vô danh (khi không có bot online) vẫn chờ agent thiết kế.
-- Đấu giá (mục 11c): món Ngự Các trên sàn đắt hơn ví mọi bot nên luôn đứng ở giá khởi điểm; chờ chủ dự án thử rồi chọn giữ, hạ giá khởi điểm, hay cho bot giàu hơn. Icon Chợ chờ agent thiết kế (`giao-dien/prompt-icon-cho.md`).
+- Đấu giá (mục 11c): món Ngự Các trên sàn đắt hơn ví mọi bot nên luôn đứng ở giá khởi điểm; chờ chủ dự án thử rồi chọn giữ, hạ giá khởi điểm, hay cho bot giàu hơn.
 - Sạp ủy thác offline đã làm (mục 11b). Chờ chủ dự án thử: tên chủ sạp, bảng hiệu, câu tự trả lời (agent viết, chưa duyệt); số sạp, giá, phần bị người khác mua, giá nâng đồ của quỹ; có nên giảm sạp bot online (mục 6) khi đã có chợ ủy thác không.
 
 ## 13. Chỗ trong code
