@@ -452,6 +452,14 @@ def bow(G):
     return G
 
 
+def former_of(s):
+    """Chiêu phải ra ngay trước (FormerSkillID): [id] hoặc [a, b] khi ghép a × 1024 + b; [] nếu không có"""
+    v = int(s.get('FormerSkillID') or 0)
+    if v <= 0: return []
+    if v in ALL: return [v]
+    return [x for x in (v >> 10, v & 1023) if x in ALL]
+
+
 CC_KEYS = ('ccStun', 'ccRoot', 'ccKnock', 'ccSlow')
 CC_BUFF = ('CcStun', 'CcRoot', 'CcKnock', 'CcSlow')
 
@@ -741,6 +749,9 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
         f.append('%s = %s' % (k, 'true' if v is True else 'false' if v is False else cs(v) if isinstance(v, str) else num(v)))
     # Đẩy lùi theo từng nhịp ('push_beats': [ô nhịp 1, ô nhịp 2...]) và tầng chiêu khi lên tầng ('ups': [{'name', 'k', 'debuff', 'dur'}, ...])
     # Chuỗi liên chiêu ('after': id chiêu phải vừa ra ngay trước)
+    # Chiêu phải nối sau chiêu khác: cột FormerSkillID của skills.txt (một id, hoặc hai id ghép a × 1024 + b: Vi Đà Quyền ghi 35876 là
+    # La Hán Quyền 35 hoặc Ca Diệp Thối 36); OVR 'after' đè nếu có
+    if not G.get('after'): G['after'] = former_of(s)
     if G.get('after'): f.append('After = new[] { %s }' % ', '.join(cs('jx%d' % x if isinstance(x, int) else x) for x in G['after']))
     if G.get('push_beats'): f.append('PushBeats = new double[] { %s }' % ', '.join(num(x) for x in G['push_beats']))
     # Tầng chiêu đọc từ JX2 (tiers_of) cho mọi chiêu tấn công; tầng chỉnh tay (OVR 'ups') giữ tên, K, hiệu ứng của nó, lấy xác suất JX2
