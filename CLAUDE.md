@@ -31,6 +31,19 @@ Thiết kế giao diện, tranh và chữ hiển thị nằm trong thư mục `d
 - Agent code nhận prompt, đọc tài liệu thiết kế được nêu, lập kế hoạch chờ duyệt, rồi triển khai cho hợp logic game: dữ liệu ở `src/data`, nhúng tài nguyên vào build, UI. Được chỉnh chi tiết kỹ thuật; chỗ nào phải lệch thiết kế (hiệu năng, quy tắc bắt buộc, save) thì báo lại chủ dự án thay vì tự đổi thiết kế.
 - Agent code không tự đặt tên đồ, viết lời dẫn hay vẽ tranh mới ngoài tài liệu thiết kế; thiếu thì ghi vào mục "Chưa chốt" của file mảng tương ứng.
 
+### RAM và tiến trình ngầm (chủ dự án chốt 24/12/2026)
+
+Máy từng đơ vì hết RAM và swap khi nhiều phiên cùng chạy Unity, sim, máy ảo JX offline. Mọi phiên phải tuân thủ:
+
+- Xong mỗi việc thì dọn mọi tiến trình ngầm mình đã mở để trả RAM và swap, gồm:
+  - máy chủ biên dịch của dotnet: `dotnet build-server shutdown` (VBCSCompiler, MSBuild server sống tiếp sau mỗi lần build, test);
+  - sim (`dotnet run --project Tools/Sim`, `npm run sim`) và mọi simulator, lệnh chạy nền (`run_in_background`) còn treo;
+  - Unity chạy batch (`Tools/WebBuild/unity-bw.sh`, DevShot), Chrome headless (`drive.mjs`, `bench.mjs`), `wrangler dev`, `workerd`, máy chủ tĩnh thử bản web;
+  - worktree tạm (`git worktree remove`, `git worktree prune`).
+- Kiểm trước khi báo xong: `free -g` và `ps -eo pid,rss,etime,args --sort=-rss | head`. Chỉ dọn tiến trình của mình; tiến trình của phiên khác, trình duyệt của chủ dự án, máy ảo Claude Cowork thì để nguyên.
+- Trước khi mở Unity hay máy ảo JX offline: đếm Unity (`pgrep -fc "^$HOME/Unity/Hub/Editor/6000.7.0f1/Editor/Unity"`) và máy ảo (`virsh -c qemu:///system list --state-running`); đã có 2 tiến trình loại này đang chạy thì hỏi chủ dự án và chờ.
+- Khi swap đã đầy hay RAM trống dưới khoảng 4 GB: chạy build, test, sim, Unity lần lượt, không song song.
+
 ## Lệnh
 
 ```bash
