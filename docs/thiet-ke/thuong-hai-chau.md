@@ -44,15 +44,20 @@ Ký hiệu: **[S]** đọc thẳng từ source server JX2 offline (`~/personal/j
 ## 6. Bộ châu [S]
 
 - 25 bộ (`left_pearl_suit.txt`), dòng bộ đọc trong `item_attribute.txt` (cũng gấp 10). Bảy viên phải **đúng loại và đúng thứ tự ô 1 → 7** (cột SuitPermutation). **Cấp bộ bằng cấp thấp nhất** trong 7 viên.
-- Dòng bộ 1 và 2 là chung; dòng 3 riêng theo hệ phái (cột `AttrID3_<route>`) chỉ bật ở bộ cấp 6–7 **[V]**: game chưa làm dòng 3 (hiệu ứng "xóa chờ kỹ năng" theo từng phái cần cơ chế riêng).
-- Châu Vạn Tượng thay được cho loại bất kỳ trong bộ (tối đa 2) có trong bảng client nhưng không có trong bảng server: game chưa làm.
+- Dòng bộ 1 và 2 là chung. Dòng riêng của lưu phái (cột `AttrID3_<mã lưu phái>`) chỉ có ở bộ cấp 6–7 **[S][V]**: bộ cấp 6 có một dòng giảm chờ một chiêu, bộ cấp 7 thêm dòng tăng sát thương một chiêu (ví dụ Thiền Tăng: Kim Cang Bất Hoại "xóa chờ", Đại Lực Kim Cang Chỉ +10%).
+  - Trị trong bảng gấp 10 lần số gói: chia 10 rồi tách 16 bit cao là mã chiêu JX2, 16 bit thấp là trị. Kim Cang Bất Hoại: 32778800 / 10 = 50 · 65536 + 1080, tức chiêu 50 giảm chờ 1080 khung (60 giây, 18 khung một giây); "xóa chờ" trong chữ là 60 giây, "giảm chờ 2 giây" là 36 khung.
+  - Game cộng hai loại này (`state_skill_cast_interval_dec_spec_6`, `state_attack_add_spec`) vào bảng chỉnh chiêu của yếu quyết (`Game.PearlMods` gọi trong `BuildJue`), chỉ khi nhánh của người chơi đúng lưu phái (`Jx2Books.BranchOf`) và đã học chiêu đó; hồi chiêu không xuống dưới 0,5 giây như yếu quyết.
+  - Loại `state_skill_adjust` (Phổ Tế Chúng Sinh tăng trị liệu, Yêu Cổ thêm lần giải, Sát Ý) trỏ vào bảng chỉnh chiêu nằm trong engine, game chưa có tác dụng; giao diện hiện mờ "(chưa có tác dụng)".
+  - Một hàng của Túy Điệp trong bảng server ghi số vào cột loại hiệu ứng (lệch cột), bộ sinh bỏ ô đó.
+- Châu Vạn Tượng thay được cho loại bất kỳ trong bộ (tối đa 2) có trong bảng client nhưng không có trong bảng server (server chỉ có 560 viên, mã 561–720 chỉ nằm trong bảng giám định): game theo server, không có Vạn Tượng.
 - Bộ cộng tiềm năng: Vị Ương (Sức mạnh, Gân cốt), Quý Bạch (Nội công, Linh hoạt), Lương Nguyệt (Thân pháp, Gân cốt), Cô Nguyệt (Linh hoạt, Gân cốt), Quất Đồ (Sức mạnh, Linh hoạt), Thụ Y (Sức mạnh, Thân pháp), Mộ Thương (Thân pháp, Linh hoạt), Cam Hương (Nội công, Thân pháp), Cô Tẩy (Nội công, Gân cốt): mỗi tiềm năng +25 → 55 theo cấp bộ, kèm Sinh lực %; Di Tắc, Tuế Mạo: tất cả thuộc tính +16 → 40.
 
 ## 7. Chỉ số trong game
 
 - Dòng chính, dòng phụ, dòng bộ đi qua cùng đường với dòng đồ JX2 (`Jx2Attrs.MagicKey`, `Chars.AddAffix`): khóa tiềm năng cộng vào tiềm năng (kẹp trần 999 của thuộc tính), khóa phần trăm chia 100. `state_add_allability` là "Tất cả thuộc tính" (bảng client), cộng cả năm tiềm năng JX2.
-- Loại hiệu ứng game chưa có (thể lực, hỗ trợ tấn công kéo dài, Vô Cụ, Phá Địch, hiệu quả thương dược…) thì dòng đó không được rút (dòng phụ) và viên có dòng chính đó không ra khi giám định, như Kim Xà. Danh sách loại có tác dụng ở `Data/ThuongHai.cs`.
-- Cộng chỉ số qua một hàm riêng `Chars.PearlStats` gọi từ `CalcStats` (để phần Văn Sức của phiên khác đặt khối riêng ngay sau vòng duyệt đồ, không chung dòng).
+- Ba loại chưa có trong `Jx2Attrs.MAGIC` nhưng game đã có chỉ số được quy riêng cho châu (`ThuongHai.ALIAS`): hộ giáp (`state_armor_add`) cộng cả hộ giáp ngoại và nội, tốc chạy (`state_move_speed_percent_add`), tỷ lệ xuất chiêu (`state_cast_technique_rate`, xác suất lên tầng chiêu). Nhờ vậy 57 trên 80 dòng chính của châu cấp 1 có tác dụng (trước khi quy chỉ có 35).
+- Loại hiệu ứng game chưa có (thể lực, hỗ trợ tấn công kéo dài, Vô Cụ, Phá Địch, hiệu quả thương dược…) và dòng kích hoạt khi đánh trúng (loại 5) thì dòng đó không được rút (dòng phụ) và viên có dòng chính đó không ra khi giám định, như Kim Xà. Danh sách loại có tác dụng ở `Data/ThuongHai.cs`.
+- Cộng chỉ số bằng một dòng gọi `ThuongHai.Affixes` trong `CalcStats`, ngay sau khối thưởng bộ đồ JX2; châu chỉ có tác dụng khi tính năng mở và đã vào phái.
 
 ## 8. Nguồn châu [Đ]
 
@@ -62,7 +67,7 @@ JX2 Việt Nam cho châu qua phó bản Kiếm Đãng Yên Vân (NPC Hoa Thánh 
 - Trùm (Boss) cấp từ 100 bị người chơi đủ điều kiện hạ: `ThuongHai.BOSS_P` xác suất ra một viên.
 - Cấp viên theo trọng số `ThuongHai.DROP_W` (cấp 1 nhiều nhất, cấp 7 hiếm nhất; tỉ lệ cấp 4/5/6/7 theo đúng thứ tự của Bách Bảo Rương server KSG 1,5 / 0,75 / 0,25 / 0,07).
 
-Hiện bản đồ mới tới cấp 61 nên tính năng chờ chương 2; luật, dữ liệu và giao diện đã đủ.
+Hiện bản đồ mới tới cấp 61 nên tính năng chờ chương 2; luật, dữ liệu và giao diện đã đủ. Sim 64 giờ không đổi (nhân vật chưa tới cấp 100); RNG riêng `LpRng` nên khi mở cũng không lệch chuỗi ngẫu nhiên của chiến đấu.
 
 ## 9. Save
 
@@ -70,7 +75,18 @@ Hiện bản đồ mới tới cấp 61 nên tính năng chờ chương 2; luậ
 
 ## 10. Giao diện
 
-Nút "Thương Hải Châu" ở bảng Nhân vật (như `btnLeftPearl` của JX2) mở bảng riêng: 7 ô theo thứ tự, Tráp, viên chưa giám định, Bột Trân Châu, các nút Giám định, Tôi luyện, Tách, Tháo; dòng bộ đang bật. Tranh châu, viên chưa giám định, Bột Trân Châu, Tráp lấy từ SPR JX2 (`\image\item\canghaiyizhu\<loại><cấp>a1.spr` và `a0.spr`, `珍珠Na1.spr`, `珍珠粉末a1.spr`, `翡翠玉匣.spr`).
+- **Nút mở:** tranh 官印按钮 (ấn vàng, `btnLeftPearl` của `client-pak/shiina/d7f84ff7.ini`) trong bảng Nhân vật, cả dạng tờ (`PearlPanel.OpenBtn`).
+- **Cửa sổ** (`Runtime/UI/Panels/PearlPanel.cs`) dựng theo ini gốc `client-pak/shiina/e1bf0ad9.ini` (600 × 435), tranh do `Tools/Jx2Gen/gen_ui.py` giải từ `\UImage\第三版\c沧海遗珠\` (tên `lp_*`, ngoài git):
+  - Tab **Tin tức**: bảy ô châu trên nền vỏ sò ở đúng tọa độ `peral_bkg_1..7`, nút "Hiện tại" và danh sách 25 bộ bên trái, khung chữ bên dưới. Chọn một bộ thì ô trống hiện tên loại châu bộ đó cần, ô sai loại hiện tên đỏ; khung chữ hiện thứ tự loại và dòng bộ ở từng cấp (nút Cấp −, Cấp +), dòng chung và dòng riêng của lưu phái người chơi.
+  - Tab **Giám định**: ô chờ, mũi tên, ô kết quả, nút Giám định, Tách ("Tách nhận %d Bột Trân Châu"), khung kết quả; viên chưa giám định đang có xếp bên trái khung kết quả.
+  - Tab **Tôi Luyện**: bảy ô, ô đặt châu, tỷ lệ thành công, tiền, Bột Trân Châu cần và đang có, nút Tôi Luyện, khung kết quả.
+  - Tab **Tách**: ma trận 12 × 4 ô, chọn nhanh Lv1–Lv7, số bột nhận được, Tách nhanh, Hủy bỏ.
+  - Tab **Giới thiệu**: chữ gốc của client, câu nguồn châu đổi theo game (lật bài qua ải Tàng Kiếm, trùm từ cấp 100) và thêm điều kiện mở.
+  - **Tráp** mở cạnh bên bằng khung Rương chứa đồ (60 ô, hai trang 35 ô), dưới lưới là Bột Trân Châu và số ô đã dùng.
+  - JX2 đặt châu bằng chuột phải; game cho chạm châu trong Tráp rồi chạm ô để đeo (đổi chỗ nếu ô có châu), chạm ô đang đeo để xem và tháo, chạm châu ở tab Tách để thêm vào danh sách tách.
+- **Tranh:** atlas `Jx2Data/pearl-icons.png` (gen_left_pearl.py, ô 80 px) từ tranh lớn `\image\item\canghaiyizhu\<loại><cấp>a0.spr`, `珍珠Na0.spr`, `珍珠粉末a0.spr`, `翡翠玉匣.spr`; `ItemArt` nạp atlas lần đầu cần (bản web tải từ StreamingAssets, `BuildWeb` chép sang).
+- **Chụp soi:** `FxShotRun` với `-lk-panel pearl,pearl_bo,pearl_id,pearl_ql,pearl_tach,pearl_gt` (dựng sẵn ở `PearlPanel.DevSeed`).
+- **Auto:** như luật đồ đã chốt, auto trong game không đụng tới châu; chỉ sim (AutoQuest, AutoEquip) giám định, đeo châu cấp cao nhất hợp luật vào ô trống, tách viên cấp thấp nhất khi Tráp sắp đầy.
 
 ## 11. Điểm tiềm năng (phần liên quan)
 
@@ -78,6 +94,7 @@ Luật điểm tiềm năng do phiên `lackiem-84` làm (tài liệu `van-suc.md
 
 ## 12. Chưa làm, chờ sau
 
-- Dòng bộ thứ 3 theo hệ phái (cấp 6–7), châu Vạn Tượng, cấp 8.
+- Loại `state_skill_adjust` của dòng bộ lưu phái (bảng chỉnh chiêu nằm trong engine), châu Vạn Tượng (bản client mới), cấp 8.
+- Hiệu ứng khung phẩm động của bộ theo cấp (`UI_框（绿/蓝/紫/金）`, 22 khung) chưa dựng.
 - Khóa Tỏa Hồn, mở khóa rương; giao dịch châu với bot giang hồ.
 - Các loại hiệu ứng game chưa có (thể lực, Vô Cụ, Phá Địch, hiệu quả thương dược, hỗ trợ kéo dài, hồi khi hạ địch).
