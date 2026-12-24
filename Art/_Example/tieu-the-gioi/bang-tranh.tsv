@@ -1,0 +1,173 @@
+nhóm	tệp	rộng	cao	điểm neo x, y (gốc dưới trái)	PPU	ASTC	KB	ghi chú
+Tòa	toa_dien_loi	512	445	0.5, 0.288	48.76	8×8	56.0	Điện Lõi, chưa có Lõi; chiếm 10.5 ô
+Tòa	toa_dan_phong	442	512	0.5, 0.216	66.97	8×8	56.0	Đan phòng; chiếm 6.6 ô
+Tòa	toa_khi_phuong	498	512	0.5, 0.243	71.14	8×8	63.0	Khí Phường; chiếm 7 ô
+Tòa	toa_kho	512	461	0.5, 0.278	73.14	8×8	58.0	Kho; chiếm 7 ô
+Tòa	toa_mo	512	507	0.5, 0.252	64	8×8	64.0	Mỏ linh khoáng; chiếm 8 ô
+Tòa	toa_linh_dan_cu	512	423	0.5, 0.303	64	8×8	53.0	Linh dân cư; chiếm 8 ô
+Tòa	toa_uy_thac	483	512	0.5, 0.236	109.77	8×8	61.0	bảng ủy thác; chiếm 4.4 ô
+Tòa	toa_cong	512	505	0.5, 0.253	73.14	8×8	64.0	Hư Không Môn; chiếm 7 ô
+Lõi	loi_01	346	384	0.5, 0.09	147.63	8×8	33.0	Hỗn Độn
+Lõi	loi_02	272	384	0.5, 0.09	112.31	8×8	25.5	Sơ Khai
+Lõi	loi_03	244	384	0.5, 0.09	97.6	8×8	23.2	Linh Vực
+Lõi	loi_04	232	384	0.5, 0.09	76.14	8×8	21.8	Động Thiên
+Lõi	loi_05	278	384	0.5, 0.09	82.75	8×8	26.2	Phúc Địa
+Lõi	loi_06	236	384	0.5, 0.09	75.52	8×8	22.5	Tiểu Thiên
+Lõi	loi_07	325	384	0.5, 0.09	83.2	8×8	30.8	Trung Thiên
+Lõi	loi_08	253	384	0.5, 0.09	68.9	8×8	24.0	Đại Thiên
+Lõi	loi_09	319	384	0.5, 0.09	77.04	8×8	30.0	Huyền Hoàng
+Lõi	loi_10	357	384	0.5, 0.09	80.17	8×8	33.8	Thái Hư
+Lõi	loi_11	306	384	0.5, 0.09	71.21	8×8	29.2	Hồng Mông
+Lõi	loi_12	315	384	0.5, 0.09	65.03	8×8	30.0	Vô Cực
+Cảnh trong	trong_dien_loi	816	1020	0.5, 0.5	100	8×8	204.0	Điện Lõi
+Cảnh trong	trong_dan_phong	816	1020	0.5, 0.5	100	8×8	204.0	Đan phòng
+Cảnh trong	trong_khi_phuong	816	1020	0.5, 0.5	100	8×8	204.0	Khí Phường
+Cảnh trong	trong_kho	816	1020	0.5, 0.5	100	8×8	204.0	Kho
+Cảnh trong	trong_linh_dan_cu	816	1020	0.5, 0.5	100	8×8	204.0	Linh dân cư
+Đảo	vach_trai	407	345	0.5, 0.74	76	8×8	35.1	vách mép tây nam
+Đảo	vach_phai	398	346	0.5, 0.74	76	8×8	34.4	vách mép đông nam
+Đảo	vach_goc	360	321	0.5, 0.74	76	8×8	28.8	góc nam
+Đảo	vach_thac	344	331	0.5, 0.74	76	8×8	28.2	có thác nước
+Đảo	may	488	249	0.5, 0.5	50	8×8	30.5	mây quanh đảo, sương mù phóng to
+Đảo	ve_tinh	392	297	0.5, 0.5	64	8×8	29.1	đảo nhỏ, từ Huyền Hoàng
+Đảo	troi	1024	640	0.5, 0.5	100	8×8	160.0	nền trời sao, đứng yên theo máy quay
+Đảo	mua	256	256	0.5, 0.5	100	8×8	16.0	lặp liền mép; linh vũ nhuộm #8fe6ff
+Đảo	o_ruong	480	240	0.5, 0.5	128	8×8	28.1	nền ô ruộng 3 × 3 ô và viền đá
+Đảo	hang_rao_a	76	92	0.5, 0.283	64	8×8	1.9	một nhịp dọc trục a (dài 2 ô)
+Đảo	hang_rao_b	76	92	0.5, 0.283	64	8×8	1.9	một nhịp dọc trục b (dài 2 ô)
+Người	nguoi_trong	176	256	0.5, 0.02	100	8×8	11.0	nam, nông dân nón lá
+Người	nguoi_hai	147	256	0.5, 0.02	100	8×8	9.5	nữ, hái thuốc
+Người	nguoi_nuoi	156	256	0.5, 0.02	100	8×8	10.0	nam, xách thóc
+Người	nguoi_mo	171	256	0.5, 0.02	100	8×8	11.0	nam, thợ mỏ
+Người	nguoi_phu	121	256	0.5, 0.02	100	8×8	8.0	nữ, cầm quạt
+Người	nguoi_gac	151	256	0.5, 0.02	100	8×8	9.5	nam, lính gác
+Người	nguoi_lao	157	256	0.5, 0.02	100	8×8	10.0	nam, ông lão
+Người	nguoi_o	155	256	0.5, 0.02	100	8×8	10.0	nữ, che ô
+Người	nguoi_nho	148	256	0.5, 0.02	100	8×8	9.5	nam, thư sinh
+Người	nguoi_ganh	246	256	0.5, 0.02	100	8×8	15.5	nữ, gánh hàng
+Người	nguoi_be_trai	184	256	0.5, 0.02	100	8×8	11.5	bé trai
+Người	nguoi_be_gai	162	256	0.5, 0.02	100	8×8	10.5	bé gái
+Thú	thu_linh_ke_0	106	128	0.5, 0.03	240.9	8×8	3.5	khung 1
+Thú	thu_linh_ke_1	101	128	0.5, 0.03	240.9	8×8	3.2	khung 2
+Thú	thu_bach_loc_0	92	128	0.5, 0.03	132.1	8×8	3.0	khung 1
+Thú	thu_bach_loc_1	87	128	0.5, 0.03	132.1	8×8	2.8	khung 2
+Thú	thu_meo_0	98	128	0.5, 0.03	315.1	8×8	3.2	khung 1
+Thú	thu_meo_1	105	128	0.5, 0.03	315.1	8×8	3.5	khung 2
+Thú	thu_cho_0	97	128	0.5, 0.03	256	8×8	3.2	khung 1
+Thú	thu_cho_1	98	128	0.5, 0.03	256	8×8	3.2	khung 2
+Thú	thu_tho_0	107	128	0.5, 0.03	327.7	8×8	3.5	khung 1
+Thú	thu_tho_1	99	128	0.5, 0.03	327.7	8×8	3.2	khung 2
+Thú	thu_hac_0	112	128	0.5, 0.03	146.3	8×8	3.5	khung 1
+Thú	thu_hac_1	107	128	0.5, 0.03	146.3	8×8	3.5	khung 2
+Thú	thu_cuu_may_0	124	128	0.5, 0.03	163.8	8×8	4.0	dự trữ, code chưa có con này
+Thú	thu_cuu_may_1	120	128	0.5, 0.03	163.8	8×8	3.8	dự trữ, code chưa có con này
+Thú	thu_trau_li_0	128	128	0.5, 0.03	136.5	8×8	4.0	dự trữ, code chưa có con này
+Thú	thu_trau_li_1	125	128	0.5, 0.03	136.5	8×8	4.0	dự trữ, code chưa có con này
+Thú	mang_0	192	161	0.5, 0.25	120	8×8	7.9	máng cạn
+Thú	mang_1	192	164	0.5, 0.25	120	8×8	7.9	máng đầy
+Cây	cay_mam	54	64	0.5, 0.12	186.2	8×8	0.9	giai đoạn 0 của mọi cây
+Cây	cay_thanh_linh_thao_1	95	128	0.5, 0.05	227.6	8×8	3.0	non
+Cây	cay_thanh_linh_thao_2	81	128	0.5, 0.05	178.1	8×8	2.8	chín
+Icon	duoc_thanh_linh_thao	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	hat_thanh_linh_thao	128	128	0.5, 0.5	100	6×6	7.6	
+Cây	cay_tu_linh_hoa_1	100	128	0.5, 0.05	227.6	8×8	3.2	non
+Cây	cay_tu_linh_hoa_2	97	128	0.5, 0.05	178.1	8×8	3.2	chín
+Icon	duoc_tu_linh_hoa	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	hat_tu_linh_hoa	128	128	0.5, 0.5	100	6×6	7.6	
+Cây	cay_truc_co_qua_1	101	128	0.5, 0.05	227.6	8×8	3.2	non
+Cây	cay_truc_co_qua_2	104	128	0.5, 0.05	178.1	8×8	3.2	chín
+Icon	duoc_truc_co_qua	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	hat_truc_co_qua	128	128	0.5, 0.5	100	6×6	7.6	
+Cây	cay_huyet_sam_1	93	128	0.5, 0.05	227.6	8×8	3.0	non
+Cây	cay_huyet_sam_2	87	128	0.5, 0.05	178.1	8×8	2.8	chín
+Icon	duoc_huyet_sam	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	hat_huyet_sam	128	128	0.5, 0.5	100	6×6	7.6	
+Cây	cay_kim_cot_thao_1	102	128	0.5, 0.05	227.6	8×8	3.2	non
+Cây	cay_kim_cot_thao_2	71	128	0.5, 0.05	178.1	8×8	2.2	chín
+Icon	duoc_kim_cot_thao	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	hat_kim_cot_thao	128	128	0.5, 0.5	100	6×6	7.6	
+Cây	cay_long_nha_qua_1	116	128	0.5, 0.05	227.6	8×8	3.8	non
+Cây	cay_long_nha_qua_2	94	128	0.5, 0.05	178.1	8×8	3.0	chín
+Icon	duoc_long_nha_qua	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	hat_long_nha_qua	128	128	0.5, 0.5	100	6×6	7.6	
+Cây	cay_ngo_dao_qua_1	105	128	0.5, 0.05	227.6	8×8	3.5	non
+Cây	cay_ngo_dao_qua_2	91	128	0.5, 0.05	178.1	8×8	3.0	chín
+Icon	duoc_ngo_dao_qua	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	hat_ngo_dao_qua	128	128	0.5, 0.5	100	6×6	7.6	
+Cây	cay_sen_thuc_khuya_1	128	127	0.5, 0.05	225.8	8×8	4.0	dự trữ
+Cây	cay_sen_thuc_khuya_2	120	128	0.5, 0.05	178.1	8×8	3.8	dự trữ
+Icon	duoc_sen_thuc_khuya	128	128	0.5, 0.5	100	6×6	7.6	dự trữ
+Icon	hat_sen_thuc_khuya	128	128	0.5, 0.5	100	6×6	7.6	dự trữ
+Cây	cay_nam_nghi_nhieu_1	99	128	0.5, 0.05	227.6	8×8	3.2	dự trữ
+Cây	cay_nam_nghi_nhieu_2	107	128	0.5, 0.05	178.1	8×8	3.5	dự trữ
+Icon	duoc_nam_nghi_nhieu	128	128	0.5, 0.5	100	6×6	7.6	dự trữ
+Icon	hat_nam_nghi_nhieu	128	128	0.5, 0.5	100	6×6	7.6	dự trữ
+Icon	dan_hoi_khi_dan	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	dan_tu_linh_dan	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	dan_tu_vi_dan	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	dan_huyet_khi_dan	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	dan_nguyen_khi_dan	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	dan_duong_huyet_dan	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	dan_kim_cot_dan	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	dan_ho_tam_dan	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	dan_long_luc_dan	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	dan_than_niem_dan	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	dan_tieu_ngo_dao_dan	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	dan_dai_ngo_dao_dan	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	dan_thien_ngo_dao_dan	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	dan_truc_co_dan	128	128	0.5, 0.5	100	6×6	7.6	đổi sắc từ Tiểu Ngộ Đạo Đan
+Icon	kh_thanh_dong	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	kh_huyen_thiet	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	kh_tu_kim	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	kh_thien_than	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	sv_ke_noan	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	sv_loc_nhung	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	sv_linh_phi	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	sv_linh_vu	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	sv_loc_bi	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	sv_len_may	128	128	0.5, 0.5	100	6×6	7.6	dự trữ
+Icon	sv_da_trau	128	128	0.5, 0.5	100	6×6	7.6	dự trữ
+Icon	tien_nguyen_khi	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	tien_ban_nguyen	128	128	0.5, 0.5	100	6×6	7.6	
+Icon	sau_benh	128	128	0.5, 0.5	100	6×6	7.6	đè lên ô ruộng bị sâu
+Icon	canh_01	128	128	0.5, 0.5	100	6×6	7.6	Hỗn Độn
+Icon	canh_02	128	128	0.5, 0.5	100	6×6	7.6	Sơ Khai
+Icon	canh_03	128	128	0.5, 0.5	100	6×6	7.6	Linh Vực
+Icon	canh_04	128	128	0.5, 0.5	100	6×6	7.6	Động Thiên
+Icon	canh_05	128	128	0.5, 0.5	100	6×6	7.6	Phúc Địa
+Icon	canh_06	128	128	0.5, 0.5	100	6×6	7.6	Tiểu Thiên
+Icon	canh_07	128	128	0.5, 0.5	100	6×6	7.6	Trung Thiên
+Icon	canh_08	128	128	0.5, 0.5	100	6×6	7.6	Đại Thiên
+Icon	canh_09	128	128	0.5, 0.5	100	6×6	7.6	Huyền Hoàng
+Icon	canh_10	128	128	0.5, 0.5	100	6×6	7.6	Thái Hư
+Icon	canh_11	128	128	0.5, 0.5	100	6×6	7.6	Hồng Mông
+Icon	canh_12	128	128	0.5, 0.5	100	6×6	7.6	Vô Cực
+Thần thông	tt_kim_cuong	256	256	0.5, 0.5	100	8×8	16.0	
+Thần thông	tt_pha_quan	256	256	0.5, 0.5	100	8×8	16.0	
+Thần thông	tt_hoi_tam	256	256	0.5, 0.5	100	8×8	16.0	
+Thần thông	tt_thien_nhan	256	256	0.5, 0.5	100	8×8	16.0	
+Thần thông	tt_luu_van	256	256	0.5, 0.5	100	8×8	16.0	
+Thần thông	tt_truy_phong	256	256	0.5, 0.5	100	8×8	16.0	
+Thần thông	tt_hoi_xuan	256	256	0.5, 0.5	100	8×8	16.0	
+Thần thông	tt_linh_tuyen	256	256	0.5, 0.5	100	8×8	16.0	
+Thần thông	tt_hap_huyet	256	256	0.5, 0.5	100	8×8	16.0	
+Thần thông	tt_phan_chan	256	256	0.5, 0.5	100	8×8	16.0	
+Thần thông	tt_bat_diet	256	256	0.5, 0.5	100	8×8	16.0	
+Thần thông	tt_co_duyen	256	256	0.5, 0.5	100	8×8	16.0	
+Nút	nut_thu	128	128	0.5, 0.5	100	6×6	7.6	Thu
+Nút	nut_gieo	128	128	0.5, 0.5	100	6×6	7.6	Gieo
+Nút	nut_bon	128	128	0.5, 0.5	100	6×6	7.6	Bón
+Nút	nut_nho	128	128	0.5, 0.5	100	6×6	7.6	Nhổ
+Nút	nut_nang	128	128	0.5, 0.5	100	6×6	7.6	Nâng Lõi
+Nút	nut_luyen	128	128	0.5, 0.5	100	6×6	7.6	Luyện hóa
+Nút	nut_ngo	128	128	0.5, 0.5	100	6×6	7.6	Khai ngộ
+Nút	nut_hoa	128	128	0.5, 0.5	100	6×6	7.6	Hóa sinh
+Nút	nut_lo	128	128	0.5, 0.5	100	6×6	7.6	Khai lò đan
+Nút	nut_ren	128	128	0.5, 0.5	100	6×6	7.6	Khai lò rèn
+Nút	nut_dao	128	128	0.5, 0.5	100	6×6	7.6	Nhặt khoáng
+Nút	nut_kho	128	128	0.5, 0.5	100	6×6	7.6	Kho
+Nút	nut_ban	128	128	0.5, 0.5	100	6×6	7.6	Bán
+Nút	nut_uong	128	128	0.5, 0.5	100	6×6	7.6	Uống
+Nút	nut_tui	128	128	0.5, 0.5	100	6×6	7.6	Lấy ra túi
+Nút	nut_cong	128	128	0.5, 0.5	100	6×6	7.6	Về
+HUD	tieu_the_gioi	128	128	0.5, 0.5	100	6×6	7.6	nút Tiểu Thế Giới ở HUD

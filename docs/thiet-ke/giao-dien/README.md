@@ -15,6 +15,7 @@ Chốt với chủ dự án ngày 16/12/2026. Thư mục này là nguồn chuẩ
 | [phuc-loi.md](phuc-loi.md) | Bảng Phúc Lợi (Quà Online): tab, dải mốc, thẻ theo cấp, trạng thái nhận, icon linh thạch khóa xanh trắng và thường đỏ, icon HUD | Chốt hình 19/12, chưa code |
 | [diem-va-tui.md](diem-va-tui.md) | Danh vọng, điểm sư môn, công trạng (tên bậc, icon, quân hiệu Tống và Liêu), 10 túi Yếu Quyết và Mật Tịch, cuộn Yếu Quyết ghép icon, icon Tục Gia, ba loại hạt giống và cây 4 giai đoạn, màn mở túi | Chốt hình 20/12, chưa code |
 | [loi-dai.md](loi-dai.md) | Lôi đài tỉ thí: NPC Lôi Đài Chủ, chọn phe Tống Liêu, bảng Lôi đài, trong trận, kết quả, 40 đấu thủ AI, sàn đài 16 × 16 ô, ba khung cảnh | Chốt hình 20/12, chưa code |
+| [tieu-the-gioi.md](tieu-the-gioi.md) | Tiểu Thế Giới (thay Thế Lực): đảo 72 × 72 chạy được, người và thú, bảng bên phải, nút hình, tên và lời dẫn, bảng tranh, gói tranh riêng | Chốt hình 24/12, tranh đã xuất, chưa gắn vào code |
 
 Đọc cùng: [../trang-bi.md](../trang-bi.md) (hệ thống trang bị), [../the-gioi.md](../the-gioi.md) (lore, giọng điệu ở mục 1, hình ảnh ở mục 9), [../kinh-te.md](../kinh-te.md) (cửa hàng, dược phẩm), [../vo-cong.md](../vo-cong.md) (chiêu, ngũ hành).
 
