@@ -138,6 +138,22 @@ namespace LacKiem.Sim
             return true;
         }
 
+        /// <summary>
+        /// Dòng riêng của lưu phái trong bộ châu đang bật (bộ cấp cao, cột AttrID3_&lt;lưu phái&gt;): giảm chờ hay tăng sát thương một chiêu,
+        /// cộng vào bảng chỉnh chiêu của yếu quyết (BuildJue gọi). Chiêu chưa học hay game không có thì bỏ
+        /// </summary>
+        void PearlMods()
+        {
+            if (C?.Pearls == null || !ThuongHai.Usable(C)) return;
+            var s = ThuongHai.Suit(C.Pearls); if (s == null) return;
+            foreach (var l in s.Lines)
+            {
+                if (l.Route == 0 || !ThuongHai.OnRoute(l, C.Branch) || !ThuongHai.SkillLine(l, out var id, out var v) || !(C.Skills[id] > 0)) continue;
+                if (!jueMods.TryGetValue(id, out var m)) jueMods[id] = m = new JueMod();
+                if (l.Magic == ThuongHai.SPEC_CD) m.CdSub += v / 18; else m.CoefK *= 1 + v / 100.0;
+            }
+        }
+
         /// <summary>Nhận một viên chưa giám định (lật bài, trùm): cấp theo ThuongHai.DROP_W, không khóa</summary>
         void PearlGain(string from)
         {

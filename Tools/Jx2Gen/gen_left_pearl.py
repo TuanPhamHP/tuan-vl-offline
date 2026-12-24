@@ -6,6 +6,10 @@
 # luyện lần 1 tốn 20 thay vì 10, tối đa 30, 40 lần ở cấp 5–7), chủ dự án chốt bám server. Server không có châu Vạn Tượng (561–720 chỉ có
 # trong bảng giám định), nên bỏ các dòng giám định trỏ tới châu không có. Bộ sinh chỉ chép số thô (trị gấp 10 lần số hiện); luật đổi
 # sang chỉ số game, chọn dòng có tác dụng nằm ở Data/ThuongHai.cs. Bỏ cấp 8 (không có châu cấp 8, script giám định chỉ nhận 1–7).
+#   Jx2Data/pearl-icons.png                  atlas icon ICON điểm ảnh, ICON_COLS ô mỗi hàng, hàng 0 ở trên cùng (khớp ThuongHai.Cell): ô
+#                                            (loại − 1) × 7 + (cấp − 1) là châu, 140 + (cấp − 1) viên chưa giám định, 147 Bột Trân Châu, 148
+#                                            Tráp. Tranh lớn 120 điểm ảnh của client (\image\item\canghaiyizhu\<loại><cấp>a0.spr) thu về ICON;
+#                                            như mọi tranh JX2, atlas nằm ngoài git, BuildWeb chép sang StreamingAssets
 # Chạy: python3 -I Tools/Jx2Gen/gen_left_pearl.py [thư mục server JX2 offline] [thư mục jx2-assets]
 import os
 import sys
@@ -140,6 +144,7 @@ I_V = [col(ihead, 'Trị số thuộc tính %d' % k) for k in (1, 2, 3)]
 I_D = col(ihead, 'Miêu tả')
 ia = {c[0].strip(): c for c in irows if c and c[0].strip().isdigit()}
 head, rows = table(SUIT)
+S_ROUTE = [(i, int(h[len('AttrID3_'):])) for i, h in enumerate(head) if h.startswith('AttrID3_')]
 suits = []
 for c in rows:
     if num(c[0]) is None or num(c[3]) is None: continue
@@ -147,17 +152,20 @@ for c in rows:
     if lv < 1 or lv > LV: continue
     perm = [int(x) for x in c[2].split(',') if x.strip()]
     lines = []
-    for k in (5, 7):
+    # dòng chung (AttrID1, AttrID2) và dòng riêng từng lưu phái (AttrID3_<mã lưu phái JX2>, chỉ bộ cấp cao có)
+    for k, route in [(5, 0), (7, 0)] + S_ROUTE:
+        if k + 1 >= len(c): continue
         aid, alv = c[k].strip(), num(c[k + 1])
         r = ia.get(aid)
         if not r or alv is None: continue
         # một dòng bộ có tới 3 thuộc tính (Vị Ương: Sức mạnh và Gân cốt cùng một mã item_attribute)
         for ti, vi in zip(I_T, I_V):
             m = r[ti].strip() if ti < len(r) else ''
-            if not m: continue
+            # bỏ ô loại hiệu ứng trống hay lệch cột (một hàng của Túy Điệp ghi số vào cột loại)
+            if not m or not m[0].isalpha(): continue
             ab = (r[vi] if vi < len(r) else '').split(';')
             a = float(ab[0]) if ab and ab[0].strip() else 0; b = float(ab[1]) if len(ab) > 1 and ab[1].strip() else 0
-            lines.append((m, a, b, int(alv), r[I_D].strip() if I_D < len(r) else ''))
+            lines.append((m, a, b, int(alv), r[I_D].strip() if I_D < len(r) else '', route))
     suits.append(dict(id=int(num(c[0])), name=c[1].strip(), perm=perm, lv=lv, lines=lines))
 
 out = ['// TỆP SINH, đừng sửa tay: python3 -I Tools/Jx2Gen/gen_left_pearl.py (bảng server JX2 left_pearl, item_attribute). Trị số thô, gấp 10 lần',
@@ -197,13 +205,47 @@ out.append('        /// <summary>Số lần tôi luyện tối đa theo cấp 1�
 out.append('        public static readonly int[] QUENCH_MAX = { %s };' % ', '.join(str(qmax.get(lv, 0)) for lv in range(1, LV + 1)))
 out.append('        /// <summary>Bột Trân Châu khi tách châu cấp 1–7 (left_pearl_disassembly.txt; số lần tôi luyện không đổi số bột)</summary>')
 out.append('        public static readonly int[] DISASM = { %s };' % ', '.join(str(disasm.get(lv, 0)) for lv in range(1, LV + 1)))
-out.append('        /// <summary>Bộ châu (left_pearl_suit.txt, dòng ở item_attribute.txt): mã, tên, loại châu theo ô 1–7, cấp bộ, các dòng (loại hiệu ứng, a, b, cấp dòng, chữ)</summary>')
+out.append('        /// <summary>Bộ châu (left_pearl_suit.txt, dòng ở item_attribute.txt): mã, tên, loại châu theo ô 1–7, cấp bộ, các dòng (loại hiệu ứng, a, b, cấp dòng, chữ, mã lưu phái JX2 nếu là dòng riêng)</summary>')
 out.append('        public static readonly LpSuit[] SUITS =\n        {')
 for s in suits:
-    lines = ', '.join('new LpSuitLine(%s, %s, %s, %d, %s)' % (q(m), fmt(a), fmt(b), lv, q(d)) for m, a, b, lv, d in s['lines'])
+    lines = ', '.join('new LpSuitLine(%s, %s, %s, %d, %s%s)' % (q(m), fmt(a), fmt(b), lv, q(d), ', %d' % rt if rt else '') for m, a, b, lv, d, rt in s['lines'])
     out.append('            new LpSuit(%d, %s, new[] { %s }, %d, new[] { %s }),' % (s['id'], q(s['name']), ', '.join(str(x) for x in s['perm']), s['lv'], lines))
 out.append('        };')
 out += ['    }', '}', '']
 open(OUT, 'w', encoding='utf-8').write('\n'.join(out))
 print('châu %d (Vạn Tượng %d), dòng %d, nhóm %d, giám định %d, tôi luyện %d lần, bộ %d dòng (%d bộ)' % (
     len(pearls), sum(1 for p in pearls if p['wild']), len(attrs), len(groups), len(ident), nq, len(suits), len({s['id'] for s in suits})))
+
+
+# ---------------- atlas icon (Jx2Data/pearl-icons.png) ----------------
+ICON, ICON_COLS = 80, 8
+# chữ Hán đầu tên tranh theo loại 1–20 (thứ tự loại của left_pearl.txt: Nhật, Nguyệt, Tinh, Thần, Thiên, Địa, Sơn, Hải, Phong, Vụ, Xuân, Hạ,
+# Thu, Đông, Thủy, Thạch, Vân, Vũ, Tuyết, Sương)
+CAT_HAN = '日月星辰天地山海风雾春夏秋冬水石云雨雪霜'
+ATLAS = os.path.join(REPO, 'Jx2Data', 'pearl-icons.png')
+
+
+def atlas():
+    from PIL import Image
+    from jxpak import Packs
+    from spr import Spr
+    P = Packs()
+    cells = [(i, r'\image\item\canghaiyizhu\%s%da0.spr' % (CAT_HAN[i // LV], i % LV + 1)) for i in range(20 * LV)]
+    cells += [(140 + k, r'\image\item\canghaiyizhu\珍珠%da0.spr' % (k + 1)) for k in range(LV)]
+    cells += [(147, r'\image\item\canghaiyizhu\珍珠粉末a0.spr'), (148, r'\image\item\other\翡翠玉匣.spr')]
+    rows = (max(i for i, _ in cells) + ICON_COLS) // ICON_COLS
+    img = Image.new('RGBA', (ICON_COLS * ICON, rows * ICON))
+    for i, path in cells:
+        f = P.find(path)
+        if not f:
+            sys.exit('thiếu tranh %s (ô %d)' % (path, i))
+        im = Spr(open(f, 'rb').read()).image(0, full=True).convert('RGBA')
+        if im.size != (ICON, ICON):
+            im.thumbnail((ICON, ICON), Image.LANCZOS)
+        img.paste(im, (i % ICON_COLS * ICON + (ICON - im.width) // 2, i // ICON_COLS * ICON + (ICON - im.height) // 2))
+    os.makedirs(os.path.dirname(ATLAS), exist_ok=True)
+    img.save(ATLAS, optimize=True)
+    print('atlas %d icon: %s (%dx%d)' % (len(cells), os.path.relpath(ATLAS, REPO), img.width, img.height))
+
+
+atlas()

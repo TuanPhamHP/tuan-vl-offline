@@ -160,6 +160,30 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void BoChauLuuPhai()
+        {
+            // bộ cấp 7 có dòng riêng của Thiền Tăng (lưu phái 3): Kim Cang Bất Hoại giảm chờ 1080 khung (60 giây), Đại Lực Kim Cang Chỉ +10%
+            // (bộ cấp 6 chỉ có dòng giảm chờ)
+            var s = Array.Find(ThuongHai.SUITS, x => x.Lv == 7 && Array.Exists(x.Lines, l => l.Route == 3 && l.Magic == ThuongHai.SPEC_DMG));
+            Assert.IsNotNull(s, "bộ cấp 7 có dòng riêng lưu phái");
+            Assert.IsTrue(ThuongHai.SkillLine(Array.Find(s.Lines, l => l.Route == 3 && l.Magic == ThuongHai.SPEC_CD), out var cdId, out var cdV));
+            Assert.AreEqual("jx50", cdId); Assert.AreEqual(1080, cdV, 1e-9);
+            Assert.IsTrue(ThuongHai.SkillLine(Array.Find(s.Lines, l => l.Route == 3 && l.Magic == ThuongHai.SPEC_DMG), out var dmgId, out var dmgV));
+            Assert.AreEqual("jx56", dmgId); Assert.AreEqual(10, dmgV, 1e-9);
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g = new Game(c, 7); g.StartTest("thieulam", "jx3"); g.C.Lvl = 100; g.Refresh();
+            double cd0 = g.SkillAt("jx50").Cd, k0 = g.SkillAt("jx56").Coef;
+            Assert.Greater(cd0, 0); Assert.Greater(k0, 0);
+            var rng = new Rng(3);
+            for (int i = 0; i < 7; i++) g.C.Pearls[(i + 1).ToString()] = ThuongHai.Make(Array.Find(ThuongHai.PEARLS, p => p.Cat == s.Perm[i] && p.Lv == 7), g.C.NextId++, rng, false);
+            g.Refresh();
+            Assert.AreEqual(s.Id, ThuongHai.Suit(g.C.Pearls).Id);
+            Assert.AreEqual(Math.Max(Math.Min(cd0, 0.5), cd0 - 60), g.SkillAt("jx50").Cd, 1e-9, "giảm chờ 60 giây");
+            Assert.AreEqual(k0 * 1.1, g.SkillAt("jx56").Coef, 1e-9, "sát thương +10%");
+            // nhánh khác không nhận dòng riêng của Thiền Tăng
+            g.C.Branch = "jx2"; g.Refresh(); Assert.AreEqual(cd0, g.SkillAt("jx50").Cd, 1e-9);
+        }
+
+        [Test]
         public void SaveBan24()
         {
             var g = Ready(); g.C.Mats[ThuongHai.Unid(6, true)] = 1; Assert.IsTrue(g.IdentifyPearl(6, true));

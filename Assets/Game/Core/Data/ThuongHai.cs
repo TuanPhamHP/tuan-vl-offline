@@ -52,13 +52,16 @@ namespace LacKiem.Data
         public LpIdentify(int lv, int p, int cat, int weight) { Lv = lv; P = p; Cat = cat; Weight = weight; }
     }
 
-    /// <summary>Một dòng bộ: loại hiệu ứng, trị a, b (trị ở cấp dòng n là a + (n − 1)·b, hiện chia 10), cấp dòng, chữ</summary>
+    /// <summary>
+    /// Một dòng bộ: loại hiệu ứng, trị a, b (trị ở cấp dòng n là a + (n − 1)·b, hiện chia 10), cấp dòng, chữ, mã lưu phái JX2 (0 là dòng
+    /// chung; khác 0 là dòng riêng của lưu phái đó, cột AttrID3_&lt;mã&gt; của left_pearl_suit.txt, nhánh game theo Jx2Books.BranchOf)
+    /// </summary>
     public sealed class LpSuitLine
     {
         public readonly string Magic, Desc;
         public readonly double A, B;
-        public readonly int Lv;
-        public LpSuitLine(string magic, double a, double b, int lv, string desc) { Magic = magic; A = a; B = b; Lv = lv; Desc = desc; }
+        public readonly int Lv, Route;
+        public LpSuitLine(string magic, double a, double b, int lv, string desc, int route = 0) { Magic = magic; A = a; B = b; Lv = lv; Desc = desc; Route = route; }
     }
 
     /// <summary>Một bậc bộ châu: mã bộ, tên, loại châu theo ô 1–7, cấp bộ (bằng cấp châu thấp nhất), các dòng</summary>
@@ -284,12 +287,27 @@ namespace LacKiem.Data
             return null;
         }
         /// <summary>Dòng của bộ s theo khóa chỉ số game (J = "b" + mã bộ); dòng game chưa có thì bỏ</summary>
-        public static List<Affix> SuitAffixes(LpSuit s)
+        public static List<Affix> SuitAffixes(LpSuit s, string branch = null)
         {
             var r = new List<Affix>(); if (s == null) return r;
-            foreach (var l in s.Lines) r.AddRange(Val(l.Magic, l.A + (l.Lv - 1) * l.B, "b" + s.Id, l.Lv));
+            foreach (var l in s.Lines) if (OnRoute(l, branch)) r.AddRange(Val(l.Magic, l.A + (l.Lv - 1) * l.B, "b" + s.Id, l.Lv));
             return r;
         }
+        /// <summary>Hai loại dòng bộ riêng của lưu phái có cơ chế: giảm chờ một chiêu (khung, 18 khung một giây), tăng sát thương một chiêu (%)</summary>
+        public const string SPEC_CD = "state_skill_cast_interval_dec_spec_6", SPEC_DMG = "state_attack_add_spec";
+        /// <summary>
+        /// Giải dòng chỉnh chiêu: trị bảng chia RAW_DIV ra số gói, 16 bit cao là mã chiêu JX2 (chiêu game "jx" + mã), 16 bit thấp là trị (Kim
+        /// Cang Bất Hoại: 32778800 / 10 = 50 · 65536 + 1080, giảm chờ 1080 khung = 60 giây). false khi loại khác hay game không có chiêu
+        /// </summary>
+        public static bool SkillLine(LpSuitLine l, out string id, out double v)
+        {
+            id = null; v = 0;
+            if (l == null || (l.Magic != SPEC_CD && l.Magic != SPEC_DMG)) return false;
+            long pk = (long)Math.Round(l.A / RAW_DIV); id = "jx" + (pk >> 16); v = pk & 0xFFFF;
+            return Skills.SKILL[id] != null && v > 0;
+        }
+        /// <summary>Dòng bộ có tác dụng với nhánh branch: dòng chung luôn có, dòng riêng chỉ khi nhánh đúng lưu phái của dòng</summary>
+        public static bool OnRoute(LpSuitLine l, string branch) => l.Route == 0 || (branch != null && Jx2Books.BranchOf(l.Route) == branch);
 
         // ---------------- điều kiện ----------------
         /// <summary>Tính năng mở: cấp OPEN_LV hoặc đã trùng sinh (docs/thiet-ke/thuong-hai-chau.md mục 4)</summary>
@@ -309,7 +327,7 @@ namespace LacKiem.Data
         {
             var r = new List<Affix>(); if (c?.Pearls == null || !Usable(c)) return r;
             foreach (var kv in c.Pearls) if (Is(kv.Value) && kv.Value.Affix != null) r.AddRange(kv.Value.Affix);
-            r.AddRange(SuitAffixes(Suit(c.Pearls)));
+            r.AddRange(SuitAffixes(Suit(c.Pearls), c.Branch));
             return r;
         }
 
