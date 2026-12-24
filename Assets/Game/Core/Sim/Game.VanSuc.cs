@@ -1,6 +1,7 @@
 // Văn Sức vòng C (docs/thiet-ke/van-suc.md mục 4, 5): mở khắc bản ra món, lần nhận chỉ dẫn ở Võ Lâm Minh trưởng lão Bách Hiểu Sinh,
 // cường hóa và nâng phẩm chất ở Thiên Công Xảo Thủ Lưu Thi Anh. Dữ liệu ở Data/VanSuc*.cs. Bảng Văn Sức (vòng D) chỉ gọi các lệnh công
-// khai ở đây: mỗi lệnh có hàm ...Why trả lý do (null là làm được). Auto, người chơi ảo không gọi.
+// khai ở đây: mỗi lệnh có hàm ...Why trả lý do (null là làm được). Auto, người chơi ảo không gọi. Vòng E1: VsOpenPlate mở khắc bản Linh
+// Hoạt, Hoàn Mỹ theo lựa chọn của người chơi (thẻ Mở khắc bản của bảng Văn Sức), không cần đứng gần NPC.
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -17,16 +18,71 @@ namespace LacKiem.Sim
         /* ---------- Khắc bản ---------- */
 
         /// <summary>
-        /// Mở khắc bản pl (UseGoods gọi sau khi đã trừ một khắc bản, UseGoodsWhy đã chừa ô trống): một món đúng ô, cấp, phẩm chất của khắc
-        /// bản (VanSuc.MakeFromPlate). Khắc bản khóa (mua bằng linh thạch khóa, nhận từ chỉ dẫn) thì món cũng khóa (armory_box.lua: nBind 4)
+        /// Mở Khắc Bản Vỡ pl (UseGoods gọi sau khi đã trừ một khắc bản, UseGoodsWhy đã chừa ô trống): một món đúng ô, cấp, phẩm chất của khắc
+        /// bản, hệ và dòng ngẫu nhiên (VanSuc.MakeFromPlate). Khắc bản khóa (mua bằng linh thạch khóa, nhận từ chỉ dẫn) thì món cũng khóa
+        /// (armory_box.lua: nBind 4). Khắc bản Linh Hoạt, Hoàn Mỹ mở bằng VsOpenPlate có chọn
         /// </summary>
-        void VsOpenPlate(VsPlate pl, bool locked)
+        void VsOpenRandom(VsPlate pl, bool locked)
         {
             var it = VanSuc.MakeFromPlate(pl, C.NextId++, VsRng); if (it == null) return;
             if (locked) it.Bind = true;
             C.Bag.Add(it);
             Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q });
             Log($"Mở {ItemLooks.Goods(VanSuc.PlateId(pl))?.Name ?? pl.Name}: nhận được {Items.ItemName(it)} ({VanSuc.Q_NAME[(int)it.Q]}).", "good");
+        }
+
+        /* ---------- Mở khắc bản Linh Hoạt, Hoàn Mỹ có chọn (vòng E1) ---------- */
+
+        /// <summary>Lời UseGoodsWhy cho khắc bản Linh Hoạt, Hoàn Mỹ: không mở ngẫu nhiên, phải chọn ở bảng Văn Sức (Túi đồ bắt chỗ này để mở bảng)</summary>
+        public const string VS_PICK_HINT = "Khắc bản này cho tự chọn ngũ hành và từng dòng: mở ở bảng Văn Sức, thẻ Mở khắc bản.";
+
+        /// <summary>Lần mở tới dùng khắc bản khóa không (bản khóa dùng trước như UseGoods); dùng bản khóa thì món ra bị khóa</summary>
+        public bool VsPlateLocked(string plateId) => GoodsHave(plateId, true) >= 1;
+
+        /// <summary>
+        /// Vì sao chưa mở được khắc bản plateId ở thẻ Mở khắc bản, chưa xét lựa chọn; null là mở được. Khắc bản Linh Hoạt, Hoàn Mỹ (Khắc Bản
+        /// Vỡ mở ngẫu nhiên bằng UseGoods), đang có trong hành trang, còn một ô trống (Award: gf_JudgeRoomWeight(1, 1)). Server mở khắc bản ở
+        /// bất cứ đâu, không cần đứng gần NPC, không xét cấp
+        /// </summary>
+        public string VsPlateWhy(string plateId)
+        {
+            var pl = VanSuc.PlateOf(plateId); if (pl == null) return "Không phải khắc bản Văn Sức.";
+            string name = ItemLooks.Goods(plateId)?.Name ?? pl.Name;
+            if (!VanSuc.Choosable(pl)) return name + " mở ngẫu nhiên: bấm Dùng trong Túi đồ.";
+            if (VsHave(plateId) < 1) return "Không có " + name + " trong hành trang.";
+            if (Chars.BagFull(C)) return "Hành trang đã đầy, chừa một ô để nhận Văn Sức.";
+            return null;
+        }
+
+        /// <summary>Vì sao chưa mở được khắc bản plateId với lựa chọn p (VsPlateWhy rồi VanSuc.PickWhy); null là mở được</summary>
+        public string VsOpenPlateWhy(string plateId, VsPick p) => VsPlateWhy(plateId) ?? VanSuc.PickWhy(VanSuc.PlateOf(plateId), p);
+
+        /// <summary>Món sẽ nhận khi mở khắc bản plateId với lựa chọn p, không ghi vào túi (bảng tóm tắt); khóa nếu lần mở tới dùng bản khóa. null khi lựa chọn không hợp</summary>
+        public Item VsPlatePreview(string plateId, VsPick p)
+        {
+            var it = VanSuc.MakePicked(VanSuc.PlateOf(plateId), p, -1);
+            if (it != null && VsPlateLocked(plateId)) it.Bind = true;
+            return it;
+        }
+
+        /// <summary>
+        /// Mở một khắc bản Linh Hoạt, Hoàn Mỹ với lựa chọn p (Award của armory_box_nb.lua, armory_box_nb_lv4.lua): trừ một khắc bản (bản khóa
+        /// trước), thêm vào hành trang món đúng ô, cấp, bộ, hệ, ba dòng đã chọn, phẩm chất Hoàn Mỹ, +0; khắc bản khóa thì món khóa (nBind 4).
+        /// Không có ngẫu nhiên. Trả món nhận được; null khi VsOpenPlateWhy không cho (không trừ gì)
+        /// </summary>
+        public Item VsOpenPlate(string plateId, VsPick p)
+        {
+            if (VsOpenPlateWhy(plateId, p) != null) return null;
+            var pl = VanSuc.PlateOf(plateId);
+            var it = VanSuc.MakePicked(pl, p, C.NextId++); if (it == null) return null;
+            bool locked = VsTake(plateId, 1);
+            if (locked) it.Bind = true;
+            C.Bag.Add(it);
+            var pc = VanSuc.Piece(it.T); var su = VanSuc.Suit(pc?.Suit ?? 0);
+            Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q });
+            Log($"Mở {ItemLooks.Goods(plateId)?.Name ?? pl.Name}: nhận được {Items.ItemName(it)} ({VanSuc.QName(it.Q)}, hệ {VanSuc.ElemName(pc)}"
+                + (su != null ? ", bộ " + su.Name : "") + ")" + (locked ? ", món bị khóa vì dùng khắc bản khóa." : "."), "good");
+            Rev++; return it;
         }
 
         /* ---------- Chỉ dẫn Văn Sức ở Bách Hiểu Sinh ---------- */

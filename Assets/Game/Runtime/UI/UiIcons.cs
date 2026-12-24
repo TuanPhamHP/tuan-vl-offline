@@ -37,6 +37,7 @@ namespace LacKiem.Runtime.UI
             ("dữ liệu", "luu"), ("mật tịch", "mang"), ("thiếu lâm", "bai_su"), ("võ đang", "bai_su"), ("nga mi", "bai_su"), ("cái bang", "bai_su"),
             ("đường môn", "bai_su"), ("ngũ độc", "bai_su"), ("dương gia", "bai_su"), ("côn lôn", "bai_su"), ("minh giáo", "bai_su"),
             ("thúy yên", "bai_su"), ("‹", "truoc"), ("›", "sau"), ("×2", "x2"), ("×", "dong"), ("+", "them"), ("−", "bot"),
+            ("trở lại", "truoc"), ("rời khỏi", "thoat"),
         };
 
         static readonly Dictionary<string, string> forCache = new Dictionary<string, string>();

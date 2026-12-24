@@ -136,7 +136,9 @@ namespace LacKiem.Runtime
         /// Nhân vật ("+" mở sẵn thẻ ô Văn Sức Quán); "bag_vs" thêm một mũ Vô Hạ bộ Phượng Văn vào ô đầu Túi đồ và mở thẻ của nó; "vansuc"
         /// mở bảng Văn Sức thẻ Cường hóa chọn sẵn mũ +7; "vansuc_pc" thêm bốn mũ Vô Hạ cấp 2 (một món chính, ba nguyên liệu) và một mũ Phổ
         /// Thông không hợp, mở thẻ Nâng phẩm chất chọn sẵn món chính và hai nguyên liệu; "shop_cxx" mở quầy Chiết Xung Xã với danh vọng 6.500
-        /// (mũ, áo, quần mở bán; nhẫn, ngọc bội còn khóa). Trả mã bảng cần mở
+        /// (mũ, áo, quần mở bán; nhẫn, ngọc bội còn khóa). Vòng E1: "vansuc_kb" cho vài khắc bản Linh Hoạt, Hoàn Mỹ (có bản khóa) rồi mở thẻ
+        /// Mở khắc bản ở bước chọn dòng 2 của Khắc Bản Linh Hoạt Cấp 2 (Áo) ("+" là trang 2), "vansuc_kb4" ở bảng tóm tắt của Khắc Bản Hoàn Mỹ
+        /// Cấp 4 (Đầu) khóa, bộ Long Văn, hệ Hỏa; hai cảnh này không cần đứng gần Lưu Thi Anh. Trả mã bảng cần mở
         /// </summary>
         static string VsSeed(LacKiem.Sim.Game g, string shot, bool pick)
         {
@@ -158,6 +160,25 @@ namespace LacKiem.Runtime
             m[Shops.MatKey(VanSuc.LUU_KIM, false)] = 9; m[Shops.MatKey(VanSuc.LUU_KIM, true)] = 3;
             m[Shops.MatKey(VanSuc.THIEN_VAN, false)] = 2; m[Shops.MatKey(VanSuc.THIEN_VAN, true)] = 2;
             LacKiem.Runtime.UI.VanSucPanel.DevTab = -1; LacKiem.Runtime.UI.VanSucPanel.DevSel = null; LacKiem.Runtime.UI.VanSucPanel.DevMats = 0;
+            LacKiem.Runtime.UI.VanSucPanel.DevPlate = null; LacKiem.Runtime.UI.VanSucPanel.DevPick = null; LacKiem.Runtime.UI.VanSucPanel.DevStep = -1; LacKiem.Runtime.UI.VanSucPanel.DevPage = 0;
+            if (shot == "vansuc_kb" || shot == "vansuc_kb4")
+            {
+                foreach (var pl in VanSuc.PLATES) { var pid0 = VanSuc.PlateId(pl); m[Shops.MatKey(pid0, false)] = 0; m[Shops.MatKey(pid0, true)] = 0; }
+                m[Shops.MatKey("kb_lh2_ao", false)] = 1; m[Shops.MatKey("kb_lh2_ao", true)] = 1; m[Shops.MatKey("kb_lh2_nhan", false)] = 2;
+                m[Shops.MatKey("kb_hm3_quan", false)] = 1; m[Shops.MatKey("kb_hm4_dau", true)] = 1; m[Shops.MatKey("kb_hm4_boi", false)] = 1;
+                LacKiem.Runtime.UI.VanSucPanel.DevTab = LacKiem.Runtime.UI.VanSucPanel.T_KB;
+                if (shot == "vansuc_kb")
+                {
+                    LacKiem.Runtime.UI.VanSucPanel.DevPlate = "kb_lh2_ao"; LacKiem.Runtime.UI.VanSucPanel.DevPick = new VsPick { Ele = "moc", L1 = 4 };
+                    LacKiem.Runtime.UI.VanSucPanel.DevStep = LacKiem.Runtime.UI.VanSucPanel.K_L2; LacKiem.Runtime.UI.VanSucPanel.DevPage = pick ? 1 : 0;
+                }
+                else
+                {
+                    LacKiem.Runtime.UI.VanSucPanel.DevPlate = "kb_hm4_dau"; LacKiem.Runtime.UI.VanSucPanel.DevPick = new VsPick { Suit = 1, Ele = "hoa", L1 = 3, L2 = 11, L3 = 1 };
+                    LacKiem.Runtime.UI.VanSucPanel.DevStep = LacKiem.Runtime.UI.VanSucPanel.K_SUM;
+                }
+                return VanSuc.PANEL;
+            }
             if (shot == "bag_vs")
             {
                 var it = Add("116_31", 2, 5); c.Bag.Remove(it); c.Bag.Insert(0, it);
@@ -440,11 +461,12 @@ namespace LacKiem.Runtime
                     // chưa khóa ở ô đầu, mở sẵn thẻ của nó; "shop_kx" Ngự Các mục Kỳ Trân Các, chọn sẵn Túi Kim Xà
                     string shotTag = pid == "char_kx" || pid == "bag_kx" || pid == "shop_kx" ? pid : null;
                     if (shotTag != null) pid = KxSeed(g, shotTag, pick);
-                    // Văn Sức (vòng D, VsSeed): "char_vs", "char_vs+", "bag_vs", "vansuc", "vansuc_pc", "shop_cxx"; ba cảnh sau đứng cạnh Lưu Thi Anh
-                    if (pid == "char_vs" || pid == "bag_vs" || pid == "vansuc" || pid == "vansuc_pc" || pid == "shop_cxx")
+                    // Văn Sức (vòng D, E1, VsSeed): "char_vs", "char_vs+", "bag_vs", "vansuc", "vansuc_pc", "shop_cxx", "vansuc_kb", "vansuc_kb+",
+                    // "vansuc_kb4"; "vansuc", "vansuc_pc", "shop_cxx" đứng cạnh Lưu Thi Anh (mở khắc bản ở đâu cũng được)
+                    if (pid == "char_vs" || pid == "bag_vs" || pid == "vansuc" || pid == "vansuc_pc" || pid == "shop_cxx" || pid == "vansuc_kb" || pid == "vansuc_kb4")
                     {
                         shotTag = pid;
-                        var vn = pid == "char_vs" || pid == "bag_vs" ? null : LacKiem.Data.World.Npc(VanSuc.NPC);
+                        var vn = pid == "char_vs" || pid == "bag_vs" || pid == "vansuc_kb" || pid == "vansuc_kb4" ? null : LacKiem.Data.World.Npc(VanSuc.NPC);
                         if (vn != null && g.Map.Def.Id != vn.Map)
                         {
                             g.Enter(vn.Map, new LacKiem.Core.Pt(vn.X, vn.Y + 1)); float w0 = Time.realtimeSinceStartup; yield return new WaitForSecondsRealtime(0.5f);
@@ -505,6 +527,7 @@ namespace LacKiem.Runtime
                     LacKiem.Runtime.UI.ShopPanel.DevGrp = null; LacKiem.Runtime.UI.ShopPanel.DevPick = null;
                     LacKiem.Runtime.UI.ShopPanel.DevTab = -1; LacKiem.Runtime.UI.ShopPanel.DevCart = false; LacKiem.Runtime.UI.ShopPanel.DevLast = false; yield return new WaitForSecondsRealtime(0.4f);
                     LacKiem.Runtime.UI.VanSucPanel.DevTab = -1; LacKiem.Runtime.UI.VanSucPanel.DevSel = null; LacKiem.Runtime.UI.VanSucPanel.DevMats = 0;
+                    LacKiem.Runtime.UI.VanSucPanel.DevPlate = null; LacKiem.Runtime.UI.VanSucPanel.DevPick = null; LacKiem.Runtime.UI.VanSucPanel.DevStep = -1; LacKiem.Runtime.UI.VanSucPanel.DevPage = 0;
                 }
                 cm.targetTexture = null; app.Hud.RenderTo(null);
 #if UNITY_EDITOR

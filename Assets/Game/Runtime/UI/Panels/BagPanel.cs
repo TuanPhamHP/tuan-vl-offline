@@ -226,6 +226,9 @@ namespace LacKiem.Runtime.UI
                     if (why != null || !g.JueInsert(jue)) { Fail(why ?? "Chưa khảm được lúc này."); return; }
                     Note = $"Đã khảm {Jx2Books.Jue(jue).Name}. Xem ở tab Mật tịch của bảng Võ công.";
                 }), "#5a3a18", 14));
+            // Khắc bản Linh Hoạt, Hoàn Mỹ (Văn Sức vòng E1): "Dùng" mở bảng Văn Sức ở thẻ Mở khắc bản, chọn sẵn khắc bản này để chọn bộ, hệ, từng dòng
+            if (VanSuc.Choosable(VanSuc.PlateOf(id)))
+                return GearUi.GoodsCard(g, id, w, Btn("Dùng", () => { VanSucPanel.Want(id); Host.Open(VanSuc.PANEL); }, "#2d3a22", 14));
             if (Shops.Usable(id))
                 use = Btn("Dùng", Act(() =>
                 {

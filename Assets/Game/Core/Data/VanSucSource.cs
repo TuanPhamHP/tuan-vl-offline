@@ -1,12 +1,24 @@
 // Văn Sức vòng C (docs/thiet-ke/van-suc.md mục 5, 11): nguồn nhận và NPC. Khắc bản, Lưu Kim, Thiên Văn Thạch là món hàng xếp chồng trong
 // c.Mats (thẻ ở ItemLooks.GOODS_LOOKS, icon gốc JX2 ở atlas món hàng do Tools/Jx2Gen/gen_goods.py sinh); tiệm danh vọng Chiết Xung Xã là
-// một quầy của Shops.ALL; hai NPC của Võ Lâm Minh đứng ở Đại Lý phủ. Lệnh ở Sim/Game.VanSuc.cs.
+// một quầy của Shops.ALL; hai NPC của Võ Lâm Minh đứng ở Đại Lý phủ. Vòng E1: khắc bản Linh Hoạt, Hoàn Mỹ mở có chọn bộ, hệ, từng dòng như
+// server (VsPick, PlateChoices, PickWhy, MakePicked); Khắc Bản Vỡ vẫn mở ngẫu nhiên. Lệnh ở Sim/Game.VanSuc.cs.
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
 
 namespace LacKiem.Data
 {
+    /// <summary>
+    /// Lựa chọn khi mở khắc bản Linh Hoạt, Hoàn Mỹ (vòng E1, armory_box_nb.lua, armory_box_nb_lv4.lua): bộ (khắc bản cấp 4: 1 Long Văn,
+    /// 2 Phượng Văn; 0 khi khắc bản không có bộ), hệ (id trong Attrs.ELEMS), lựa chọn dòng 1, 2, 3 (thứ tự trong tMagicInfo, 0 là chưa chọn)
+    /// </summary>
+    public sealed class VsPick
+    {
+        public int Suit, L1, L2, L3;
+        public string Ele;
+        public VsPick Clone() => (VsPick)MemberwiseClone();
+    }
+
     public static partial class VanSuc
     {
         /// <summary>
@@ -76,27 +88,132 @@ namespace LacKiem.Data
         public static bool IsGoods(string id) => id == LUU_KIM || id == THIEN_VAN || PlateOf(id) != null;
 
         /// <summary>
-        /// Món Văn Sức mở từ khắc bản pl (armory_box.lua MakeArmory, armory_box_nb.lua): đúng ô (detail) và cấp món của khắc bản, hệ ngẫu nhiên
-        /// đều nhau (g_tArmory mỗi hệ tỉ trọng 1); khắc bản cấp 4 chọn bộ Long Văn (lựa chọn 1, particular 26–30) hay Phượng Văn (2, 31–35)
-        /// ngẫu nhiên; phẩm chất, cấp cường hóa theo khắc bản; dòng rút theo tỉ trọng của ô (Make; khắc bản Linh Hoạt, Hoàn Mỹ của server cho
-        /// chọn từng dòng, bản này rút ngẫu nhiên trong đúng các lựa chọn đó). null khi bảng không có món hợp
+        /// Món Văn Sức mở từ Khắc Bản Vỡ pl (armory_box.lua MakeArmory, "Văn Sức khắc bản ngẫu nhiên"): đúng ô (detail) và cấp món của khắc
+        /// bản, hệ ngẫu nhiên đều nhau (g_tArmory mỗi hệ tỉ trọng 1), dòng rút theo tỉ trọng của ô (Make), phẩm chất, cấp cường hóa theo khắc
+        /// bản. Khắc bản Linh Hoạt, Hoàn Mỹ cho chọn hệ và từng dòng (vòng E1, MakePicked) nên trả null, như khi bảng không có món hợp
         /// </summary>
         public static Item MakeFromPlate(VsPlate pl, double id, Rng rng)
         {
-            if (pl == null || rng == null) return null;
+            if (pl == null || rng == null || Choosable(pl)) return null;
             var pool = new List<VsPiece>();
-            foreach (var p in PIECES) if (p.Detail == pl.Detail && p.Lvl == pl.Lvl) pool.Add(p);
+            foreach (var p in PIECES) if (p.Detail == pl.Detail && p.Lvl == pl.Lvl && p.Suit == 0) pool.Add(p);
             if (pool.Count == 0) return null;
-            if (pl.Suits != null && pl.Suits.Length > 0)
-            {
-                // Mã bộ tăng dần theo thứ tự lựa chọn của script (32340 Long Văn, 32341 Phượng Văn)
-                var ids = new List<int>(); foreach (var p in pool) if (p.Suit != 0 && !ids.Contains(p.Suit)) ids.Add(p.Suit);
-                ids.Sort();
-                int k = pl.Suits[(int)rng.Int(0, pl.Suits.Length - 1)] - 1;
-                if (k >= 0 && k < ids.Count) { int sid = ids[k]; pool.RemoveAll(p => p.Suit != sid); }
-            }
             var pick = pool[(int)rng.Int(0, pool.Count - 1)];
             var it = Make(pick, pl.Q, id, rng); it.Plus = pl.Plus;
+            return it;
+        }
+
+        /* ---------- Mở khắc bản Linh Hoạt, Hoàn Mỹ có chọn (vòng E1, armory_box_nb.lua, armory_box_nb_lv4.lua) ---------- */
+
+        /// <summary>Khắc bản cho chọn hệ và từng dòng (g_tItem_NB: Linh Hoạt cấp 2, Hoàn Mỹ cấp 3, 4); Khắc Bản Vỡ (g_tItem) mở ngẫu nhiên</summary>
+        public static bool Choosable(VsPlate pl) => pl != null && pl.Kind != "vo" && pl.Lines != null && pl.Lines.Length >= ZONES;
+        /// <summary>Bậc mã dòng của khắc bản: cấp khắc bản (tMagicInfo[nhóm][lựa chọn][5][1 + cấp]), trong 1–LINE_TIERS</summary>
+        public static int PlateTier(VsPlate pl) => Math.Max(1, Math.Min(LINE_TIERS, pl?.Lvl ?? 1));
+        /// <summary>Số lựa chọn mỗi trang khi chọn bộ, chọn dòng (nLinePerPage của script)</summary>
+        public const int PICK_PAGE = 9;
+        /// <summary>Lời mời chọn bộ của khắc bản cấp 4 (MakeArmory_Suit)</summary>
+        public const string SUIT_HINT = "Đại hiệp hãy chọn bộ mình muốn: Phượng Văn là bộ phòng ngự, Long Văn là bộ tấn công.";
+        /// <summary>Tên vị trí của khắc bản theo detail (g_tStringTable.tArmoryEx), hiện ở bảng tóm tắt</summary>
+        static readonly Dictionary<int, string> PART_EX = new Dictionary<int, string>
+        {
+            [113] = "Chiến Văn - Y Phục", [114] = "Huyền Văn - Hạ y", [115] = "Điêu Sức - Trang Sức", [116] = "Thiên Văn - Đầu", [117] = "Phối Sức - Ngọc Bội",
+        };
+        public static string PlatePart(VsPlate pl) => pl != null && PART_EX.TryGetValue(pl.Detail, out var s) ? s : "";
+        static readonly int[] NO_SUIT = new int[0];
+
+        /// <summary>
+        /// Các lựa chọn của nhóm dòng zone (1–3) mà khắc bản pl cho, theo đúng thứ tự tItem[8][zone] của script (dòng 2 theo ô: Đầu 1–19,
+        /// Áo 1–18, 23, 24, Quần 1–18, 22, Nhẫn và Ngọc Bội 1–18, 20, 21). Bỏ các dòng game chưa có hiệu ứng nào ở bậc của khắc bản (Live):
+        /// server cho chọn cả kèm độc sát, cổ độc, vô cụ, phá địch, hai dòng kích hoạt khi bị đánh, game ẩn chúng. Rỗng khi khắc bản không cho chọn
+        /// </summary>
+        public static List<VsLine> PlateChoices(VsPlate pl, int zone)
+        {
+            var r = new List<VsLine>();
+            if (!Choosable(pl) || zone < 1 || zone > pl.Lines.Length) return r;
+            int tier = PlateTier(pl);
+            foreach (int no in pl.Lines[zone - 1]) { var l = LineAt(zone, no); if (Live(l, tier)) r.Add(l); }
+            return r;
+        }
+        /// <summary>Số lựa chọn của nhóm zone mà script cho nhưng game ẩn vì chưa có hiệu ứng (bảng chọn ghi chú số này)</summary>
+        public static int PlateHidden(VsPlate pl, int zone) => !Choosable(pl) || zone < 1 || zone > pl.Lines.Length ? 0 : pl.Lines[zone - 1].Length - PlateChoices(pl, zone).Count;
+
+        /// <summary>Các lựa chọn bộ của khắc bản (tItem[10]: 1 Long Văn, 2 Phượng Văn, chỉ khắc bản Hoàn Mỹ cấp 4); mảng rỗng khi không có</summary>
+        public static int[] PlateSuits(VsPlate pl) => pl?.Suits ?? NO_SUIT;
+        /// <summary>
+        /// Mã bộ (suit_attribute) của lựa chọn bộ k của khắc bản pl: mã bộ của các món cùng ô, cùng cấp xếp tăng dần (cấp 4: 32340 Long Văn,
+        /// particular 26–30, g_tArmory[detail][4][1]; 32341 Phượng Văn, 31–35, [2]); 0 khi k không phải lựa chọn của khắc bản
+        /// </summary>
+        public static int PlateSuitId(VsPlate pl, int k)
+        {
+            if (pl == null || Array.IndexOf(PlateSuits(pl), k) < 0) return 0;
+            var ids = new List<int>();
+            foreach (var p in PIECES) if (p.Detail == pl.Detail && p.Lvl == pl.Lvl && p.Suit != 0 && !ids.Contains(p.Suit)) ids.Add(p.Suit);
+            ids.Sort();
+            return k >= 1 && k <= ids.Count ? ids[k - 1] : 0;
+        }
+        /// <summary>
+        /// Món mà khắc bản pl ra với hệ ele (Attrs.ELEMS) và lựa chọn bộ suit (g_tArmory[detail][cấp][bộ][hệ]): đúng ô, cấp; khắc bản không
+        /// có bộ thì món không thuộc bộ. null khi không có món hợp
+        /// </summary>
+        public static VsPiece PlatePiece(VsPlate pl, string ele, int suit)
+        {
+            if (pl == null || ElemIdx(ele) < 0) return null;
+            int sid = 0;
+            if (PlateSuits(pl).Length > 0) { sid = PlateSuitId(pl, suit); if (sid == 0) return null; }
+            foreach (var p in PIECES) if (p.Detail == pl.Detail && p.Lvl == pl.Lvl && p.Elem == ele && p.Suit == sid) return p;
+            return null;
+        }
+
+        /// <summary>Cấp dòng của lựa chọn l trên món của khắc bản pl: cấp dòng gốc ở bậc của khắc bản cộng AttributeLevelAdd của phẩm chất ra</summary>
+        static int PlateLineLv(VsPlate pl, VsLine l) => l.Lv[PlateTier(pl) - 1] + QUALITY_LV[Math.Max(0, Math.Min(QUALITY_LV.Length - 1, pl.Q))];
+        /// <summary>Chữ của lựa chọn dòng l trên món mà khắc bản pl ra (trị số đúng cấp dòng, theo tên chỉ số của game như thẻ đồ)</summary>
+        public static string ChoiceText(VsPlate pl, VsLine l)
+        {
+            if (pl == null || l == null) return "";
+            var aff = Effects(l.Attr[PlateTier(pl) - 1], PlateLineLv(pl, l));
+            return aff.Count > 0 ? GroupText(aff, 0, aff.Count) : l.Desc;
+        }
+
+        /// <summary>Lựa chọn thứ z (1–3) của p: dòng 1, 2, 3</summary>
+        public static int PickLine(VsPick p, int z) => p == null ? 0 : z == 1 ? p.L1 : z == 2 ? p.L2 : z == 3 ? p.L3 : 0;
+        /// <summary>
+        /// Vì sao lựa chọn p không hợp với khắc bản pl; null là hợp. Đủ các bước của script: bộ (chỉ khắc bản có bộ), hệ, ba dòng nằm trong
+        /// lựa chọn của khắc bản cho ô đó và còn hiệu ứng (PlateChoices), và bảng có món đúng ô, cấp, hệ, bộ
+        /// </summary>
+        public static string PickWhy(VsPlate pl, VsPick p)
+        {
+            if (!Choosable(pl)) return "Khắc bản này không cho chọn hệ và dòng.";
+            if (p == null) return "Chưa chọn gì.";
+            var suits = PlateSuits(pl);
+            if (suits.Length > 0)
+            {
+                if (Array.IndexOf(suits, p.Suit) < 0)
+                {
+                    string names = ""; foreach (int k in suits) names += (names.Length > 0 ? " hay " : "") + (Suit(PlateSuitId(pl, k))?.Name ?? "bộ " + k);
+                    return "Chọn bộ " + names + ".";
+                }
+            }
+            else if (p.Suit != 0) return "Khắc bản này không có bộ để chọn.";
+            if (ElemIdx(p.Ele) < 0) return "Chọn ngũ hành của Văn Sức.";
+            for (int z = 1; z <= ZONES; z++)
+            {
+                int no = PickLine(p, z);
+                if (no == 0) return "Chọn dòng thuộc tính " + z + ".";
+                if (pl.Lines.Length < z || Array.IndexOf(pl.Lines[z - 1], no) < 0) return "Dòng thuộc tính " + z + " này không có ở khắc bản " + PlatePart(pl) + ".";
+                if (!Live(LineAt(z, no), PlateTier(pl))) return "Dòng thuộc tính " + z + " này chưa có tác dụng trong game, không chọn được.";
+            }
+            if (PlatePiece(pl, p.Ele, p.Suit) == null) return "Không có Văn Sức hợp lựa chọn này.";
+            return null;
+        }
+        /// <summary>
+        /// Món mở từ khắc bản pl theo lựa chọn p (Award của armory_box_nb.lua): đúng ô, cấp, hệ, bộ; ba dòng đúng lựa chọn (mã dòng
+        /// tMagicInfo[nhóm][lựa chọn][5][1 + cấp], cấp dòng gốc cộng AttributeLevelAdd của phẩm chất, như SetArmoryQuality), phẩm chất và
+        /// cấp cường hóa theo khắc bản. Không khóa (Game.VsOpenPlate khóa khi dùng khắc bản khóa). null khi lựa chọn không hợp
+        /// </summary>
+        public static Item MakePicked(VsPlate pl, VsPick p, double id)
+        {
+            if (PickWhy(pl, p) != null) return null;
+            var it = MakeWith(PlatePiece(pl, p.Ele, p.Suit), pl.Q, id, p.L1, p.L2, p.L3); it.Plus = pl.Plus;
             return it;
         }
 
@@ -133,8 +250,10 @@ namespace LacKiem.Data
             if (id == THIEN_VAN) return "Thêm khi cường hóa Văn Sức ở Lưu Thi Anh: hỏng thì giữ cấp cường hóa; từ +11 bắt buộc có đá.";
             var p = PlateOf(id); if (p == null) return null;
             string part = PART_NAME.TryGetValue(p.Detail, out var s) ? s : "";
-            return "Dùng: nhận 1 Văn Sức " + Q_NAME[Math.Max(0, Math.Min(Q_NAME.Length - 1, p.Q))] + " cấp " + p.Lvl + " (" + part + "), hệ và dòng ngẫu nhiên"
-                + (p.Suits != null && p.Suits.Length > 1 ? ", bộ Long Văn hoặc Phượng Văn" : "") + ". Khắc bản khóa thì món ra cũng khóa.";
+            string head = "Dùng: nhận 1 Văn Sức " + Q_NAME[Math.Max(0, Math.Min(Q_NAME.Length - 1, p.Q))] + " cấp " + p.Lvl + " (" + part + ")";
+            if (!Choosable(p)) return head + ", hệ và dòng ngẫu nhiên. Khắc bản khóa thì món ra cũng khóa.";
+            return head + ", tự chọn " + (PlateSuits(p).Length > 1 ? "bộ Long Văn hoặc Phượng Văn, " : "") + "ngũ hành và từng dòng ở bảng Văn Sức (thẻ Mở khắc bản)."
+                + " Khắc bản khóa thì món ra cũng khóa.";
         }
     }
 }

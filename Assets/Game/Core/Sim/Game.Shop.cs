@@ -94,6 +94,8 @@ namespace LacKiem.Sim
             if (BookUsable(id)) return BookUseWhy(id);
             if (id == GiangHo.PK_PILL) return PkPillWhy();
             if (id == KimXa.BAG && Chars.BagFull(C)) return "Hành trang đã đầy, chừa một ô để nhận món Kim Xà.";
+            // Khắc bản Linh Hoạt, Hoàn Mỹ không mở ngẫu nhiên: chọn ở bảng Văn Sức (VsOpenPlate), Túi đồ mở bảng thay cho UseGoods
+            if (VanSuc.Choosable(VanSuc.PlateOf(id))) return VS_PICK_HINT;
             if (VanSuc.PlateOf(id) != null && Chars.BagFull(C)) return "Hành trang đã đầy, chừa một ô để nhận Văn Sức.";
             return null;
         }
@@ -116,7 +118,7 @@ namespace LacKiem.Sim
             if (id == NangDong.RUONG_TG) { NdOpenTg(); Rev++; return true; }
             if (id == NangDong.RUONG_NC) { NdOpenNc(); Rev++; return true; }
             if (id == KimXa.BAG) { KxOpenBag(locked); Rev++; return true; }
-            var vsPlate = VanSuc.PlateOf(id); if (vsPlate != null) { VsOpenPlate(vsPlate, locked); Rev++; return true; }
+            var vsPlate = VanSuc.PlateOf(id); if (vsPlate != null) { VsOpenRandom(vsPlate, locked); Rev++; return true; }
             if (id == Shops.BAG_EXT_ITEM) { m[Chars.K_BAG_EXT] = 1; Log("Đã mở trang hành trang mở rộng thứ hai: hành trang có " + Js.Num(Chars.BagCap(C)) + " ô.", "good"); Rev++; return true; }
             string pool = id == Economy.PILL_DAI ? Economy.OFFLINE_DAI_S : Economy.OFFLINE_S;
             m[pool] = Math.Max(0, m[pool]) + Economy.OFFLINE_PILL_SECONDS;

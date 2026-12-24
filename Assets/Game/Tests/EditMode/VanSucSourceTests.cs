@@ -66,9 +66,10 @@ namespace LacKiem.Tests
             var g = NewGame(); var c = g.C;
             foreach (var p in VanSuc.PLATES)
             {
-                string id = VanSuc.PlateId(p); c.Bag.Clear(); Give(c, id, 1);
-                Assert.IsNull(g.UseGoodsWhy(id), id); double rev = g.Rev;
-                Assert.IsTrue(g.UseGoods(id), id);
+                string id = VanSuc.PlateId(p); c.Bag.Clear(); Give(c, id, 1); double rev = g.Rev;
+                // Khắc Bản Vỡ mở ngẫu nhiên bằng UseGoods; Linh Hoạt, Hoàn Mỹ mở có chọn (vòng E1, VanSucPlateTests)
+                if (p.Kind == "vo") { Assert.IsNull(g.UseGoodsWhy(id), id); Assert.IsTrue(g.UseGoods(id), id); }
+                else Assert.IsNotNull(g.VsOpenPlate(id, new VsPick { Suit = VanSuc.PlateSuits(p).Length > 0 ? 1 : 0, Ele = "kim", L1 = 1, L2 = 1, L3 = 1 }), id);
                 Assert.AreEqual(0, g.GoodsHave(id, false), "trừ một khắc bản"); Assert.Greater(g.Rev, rev);
                 Assert.AreEqual(1, c.Bag.Count); var it = c.Bag[0]; var pc = VanSuc.Piece(it.T);
                 Assert.IsNotNull(pc, id + " ra Văn Sức");
@@ -79,15 +80,13 @@ namespace LacKiem.Tests
                 Assert.AreEqual(p.Lvl >= 4, pc.Suit != 0, id + ": cấp 4 thuộc bộ");
             }
             Assert.IsTrue(g.Events.Exists(e => e is LogEvent l && l.Text.StartsWith("Mở Khắc Bản")), "nhật ký báo mở khắc bản");
-            // Hệ ngẫu nhiên đều nhau; khắc bản cấp 4 ra cả Long Văn lẫn Phượng Văn
-            var elems = new HashSet<string>(); var suits = new HashSet<int>();
+            // Khắc Bản Vỡ: hệ ngẫu nhiên đều nhau (khắc bản cấp 4 chọn bộ ở thẻ Mở khắc bản, VanSucPlateTests)
+            var elems = new HashSet<string>();
             for (int i = 0; i < 40; i++)
             {
                 c.Bag.Clear(); Give(c, "kb_vo1_dau", 1); Assert.IsTrue(g.UseGoods("kb_vo1_dau")); elems.Add(VanSuc.Piece(c.Bag[0].T).Elem);
-                c.Bag.Clear(); Give(c, "kb_hm4_nhan", 1); Assert.IsTrue(g.UseGoods("kb_hm4_nhan")); suits.Add(VanSuc.Piece(c.Bag[0].T).Suit);
             }
             Assert.GreaterOrEqual(elems.Count, 4, "hệ ngẫu nhiên: " + string.Join(",", elems));
-            CollectionAssert.AreEquivalent(new[] { 32340, 32341 }, suits, "Long Văn và Phượng Văn");
             // Khắc bản khóa dùng trước, món ra bị khóa (armory_box.lua nBind 4); hết bản khóa thì dùng bản thường
             c.Bag.Clear(); Give(c, "kb_vo2_quan", 1, true); Give(c, "kb_vo2_quan", 1);
             Assert.IsTrue(g.UseGoods("kb_vo2_quan")); Assert.AreEqual(true, c.Bag[0].Bind);
