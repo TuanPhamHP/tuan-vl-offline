@@ -225,10 +225,8 @@ namespace LacKiem.Bot
             var g = G; var c = g.C; var f = Cfg;
             if (f.Attr && c.AttrPts > 0)
             {
-                // Cộng theo tỉ lệ gợi ý của nhánh (hoặc phái), phần lẻ dồn vào tiềm năng chính
-                var r = Skills.RatioOf(c.Sect, c.Branch); var ks = r.Keys(); double sum = 0; foreach (var k in ks) sum += r[k];
-                while (c.AttrPts >= sum) foreach (var k in ks) g.AddAttr(k, r[k]);
-                if (c.AttrPts > 0) g.AddAttr(Skills.MainOf(c.Sect, c.Branch), c.AttrPts);
+                // Cộng theo tiềm năng chính và phụ của nhánh (Skills.AttrSplit: tỉ lệ gợi ý, trần mềm ATTR_SOFT), phần lẻ vào tiềm năng chính
+                foreach (var kv in Skills.AttrSplit(c.Attr, c.Sect, c.Branch, c.AttrPts)) g.AddAttr(kv.Key, kv.Value);
             }
             if (f.SkillUp && !string.IsNullOrEmpty(c.Branch)) SkillUpNew();
             else if (f.SkillUp && c.SkillPts > 0)

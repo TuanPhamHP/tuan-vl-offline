@@ -20,6 +20,46 @@ Tổng một thuộc tính = điểm khởi đầu (5, 4, 4, 5, 2 theo thứ t�
 
 Một số hệ phái cộng thêm Thân pháp hoặc Linh hoạt vào công kích theo tâm pháp nền (README mục 1.3); hệ số đo chưa có nên tính 100% là +1 mỗi điểm như Sức mạnh.
 
+### 1a. Tiềm năng theo hệ phái
+
+Chủ dự án báo ngày 24/12/2026 rằng mọi phái đều chỉ tăng công theo Sức mạnh và Nội công, rồi gửi bảng tiềm năng chính, phụ của 22 hệ theo lời sư phụ, trang chính thức Kingsoft và Baike. Đối chiếu với script server thì công thức đòn vốn đã đúng JX2: Sức mạnh cộng vào ngoại công, Nội công cộng vào nội công, bảy hệ có tâm pháp nền cộng thêm Thân pháp hay Linh hoạt (`Jx2Combat.ATK_EXTRA`, đúng bảy chỗ server có magic `state_desterity_*_atk_increase`, `state_observe_*_atk_increase`), còn các thuộc tính khác đi vào từng chiêu qua hệ số A..E ("Hiệu quả liên quan đến …"). Phần sai nằm ở bốn chỗ, đã sửa:
+
+1. Tiềm năng chính của mọi hệ là Sức mạnh hay Nội công theo loại đòn, nên bảng Nhân vật tô sai và auto dồn hết điểm vào đó. Nay mỗi nhánh có `Main` và `Sub` theo bảng dưới (`ATTR_PLAN` trong `Tools/Jx2Gen/gen_skills.py`).
+2. Mô tả tiềm năng còn là chữ cũ (Cơ Lực ghi thêm sinh lực, Phản Xạ ghi tốc chạy). Nay mô tả chung theo đúng `CalcStats`, và bảng Nhân vật thêm phần riêng của nhánh do `Skills.AttrNote` dựng từ dữ liệu: mỗi điểm cộng bao nhiêu công, tâm pháp nào cộng sát thương theo tiềm năng đó, chiêu nào mạnh lên theo nó.
+3. Tâm pháp cộng điểm sát thương (`state_damage_point`, `state_weapondam_point_add`) bị bỏ khi sinh dữ liệu. Nay phần điểm cố định vào `Passive["dmg"]`, phần theo thuộc tính vào `SkillDef.PassiveK` (lõi cộng hệ số nhân tổng thuộc tính vào cả ngoại công lẫn nội công): Cung Pháp Tổng quyết 20% Thân pháp, Võ Đang Bút pháp 20% Linh hoạt, Cái Bang Côn Pháp 5% Thân pháp, Dương Gia Thương Pháp Tổng Quyết 20% Sức mạnh, Nhân Kiếm Hợp Nhất 50% Sức mạnh và 50% Gân cốt; Cái Bang Chưởng Pháp, Quân Tử Công Tâm Pháp, Sí Diệm Kích chỉ có điểm cố định. Thiếu Lâm đao pháp và côn pháp ghi 400 tới 1000 điểm, gấp khoảng 20 lần mọi tâm pháp cùng loại, nên chưa rõ đơn vị và vẫn bỏ qua (`DMG_POINT_MAX`).
+4. Catalog thiếu hệ số Thân pháp của hai khúc đàn Nga My (Tùy ý Khúc 200%, Mê Tâm Phiêu Hương Khúc 250%) mà script server có; script sinh lấy bù từ timeline.
+
+| Hệ phái | Chính | Phụ | Thuộc tính cộng vào công (ngoài chiêu A..E) |
+|---|---|---|---|
+| Thiếu Lâm Tục Gia | Gân cốt | Sức mạnh | Sức mạnh |
+| Thiếu Lâm Võ Tông | Nội công | Thân pháp | Nội công |
+| Thiếu Lâm Thiền Tăng | Nội công | Gân cốt = Linh hoạt | Nội công |
+| Võ Đang Đạo Gia | Nội công | Linh hoạt, Gân cốt | Nội công |
+| Võ Đang Tục Gia | Linh hoạt | Thân pháp, Sức mạnh | Sức mạnh, Linh hoạt, nửa Thân pháp; Bút pháp 20% Linh hoạt |
+| Nga My Phật Gia | Nội công | Gân cốt | Nội công |
+| Nga My Tục Gia | Nội công | Thân pháp | Nội công, Thân pháp |
+| Cái Bang Tịnh Y | Sức mạnh | Gân cốt | Sức mạnh |
+| Cái Bang Ô Y | Thân pháp | Linh hoạt, Sức mạnh | Sức mạnh, Thân pháp, nửa Linh hoạt; Côn Pháp 5% Thân pháp |
+| Đường Môn Ám Khí | Thân pháp | Sức mạnh, Nội công | Sức mạnh; Thân pháp và Nội công vào độc của bẫy |
+| Đường Môn Nhậm Hiệp | Linh hoạt | Sức mạnh | Sức mạnh |
+| Dương Môn Thương Kỵ | Sức mạnh | Gân cốt | Sức mạnh; Thương Pháp 20% Sức mạnh |
+| Dương Môn Cung Kỵ | Thân pháp | Sức mạnh, Nội công | Sức mạnh, Thân pháp; Cung Pháp 20% Thân pháp |
+| Ngũ Độc Tà Hiệp | Thân pháp | Sức mạnh | Sức mạnh, Thân pháp |
+| Ngũ Độc Cổ Sư | Linh hoạt | Nội công | Nội công, Linh hoạt |
+| Côn Lôn Thiên Sư | Nội công | Linh hoạt = Gân cốt | Nội công |
+| Côn Lôn Kiếm Tôn | Thân pháp | Gân cốt | Sức mạnh; Nhân Kiếm Hợp Nhất 50% Sức mạnh, 50% Gân cốt |
+| Minh Giáo Thánh Chiến | Sức mạnh | Gân cốt | Sức mạnh |
+| Minh Giáo Trận Binh | Linh hoạt | Thân pháp | Sức mạnh |
+| Minh Giáo Huyết Nhân | Thân pháp | Nội công | Nội công |
+| Thúy Yên Vũ Tiên | Thân pháp | Sức mạnh | Sức mạnh |
+| Thúy Yên Linh Nữ | Linh hoạt | Gân cốt | nửa Sức mạnh, Linh hoạt |
+
+Đường Môn là chỗ duy nhất đổi thứ tự phụ so với bảng gốc ("Nội công, Sức mạnh"): chính bảng ghi Sức mạnh cho phi tiêu, Nội công cho độc và bẫy, người chơi cộng Thân pháp rồi Sức mạnh, và để Nội công trước thì lực đánh của auto ở cấp 10 chỉ còn khoảng 60%, kẹt ở boss Độc Nhãn. Kiếm Tôn và Trận Binh có chiêu theo Sức mạnh trong script server mà Sức mạnh không nằm trong chính, phụ của bảng; giữ theo bảng, auto hai hệ này chậm hơn một chút (sim 15 giờ: Kiếm Tôn cấp 22 thay vì 24, Trận Binh 23 thay vì 24).
+
+Auto, Thử võ công, người chơi ảo và đồng đội chia điểm bằng `Skills.AttrSplit`: tỉ lệ chính 3; một phụ 2; hai phụ xếp thứ tự 2 và 1, ngang nhau mỗi bên 1,5. Mỗi điểm vào tiềm năng thiếu nhất so với tỉ lệ, tính cả điểm đã cộng; tiềm năng nào chạm trần mềm 350 (`ATTR_SOFT`, mức người chơi JX2 hay dừng) thì điểm dồn sang tiềm năng còn dưới mức, tất cả đã tới thì lại chia theo tỉ lệ. Tân Thủ giữ tỉ lệ cũ (Sức mạnh 2, Gân cốt 2, Thân pháp 1).
+
+Sim 30 giờ (10 phái, nhánh đầu, so với cùng code trước khi đổi): Đường Môn cấp 33 thay vì 32, Ngũ Độc và Cái Bang tới cấp 30 sớm hơn khoảng 3 giờ, Thiếu Lâm và Võ Đang chậm hơn dưới 1 giờ, các phái khác gần như cũ; chết 0, kẹt 0 ở mọi phái.
+
 ## 2. Sinh lực, nội lực
 
 Theo nhóm của route [Đo]: Sĩ (route 2, 11, 17, 18, 25, 26, 31) 100·L + 30·G sinh lực, 10 + (L + N) nội lực; Hiệp (6, 9, 12, 15, 20, 27, 29, 30) 75·L + 25·G, 10 + 3·(L + N); Ẩn (3, 4, 8, 14, 21, 23, 32) 50·L + 20·G, 10 + 6·(L + N). Tâm pháp nền cộng thêm hệ số × (L + 1) sinh lực (504 Sĩ, 420 Hiệp, 336 Ẩn). Chưa vào phái: 50·L + 20·G, 10 + L + N. Sinh lực từ 10.000 làm tròn xuống bội 100.
@@ -78,5 +118,7 @@ Bấm một điểm thì nhảy tới đó, bấm ngay chỗ đứng thì nhảy
 - Hệ số k = 0,85 theo chênh cấp (mới đo ở mục tiêu cao hơn 64–69 cấp).
 - Công thức phòng phần trăm (mới một bia).
 - Quy đổi thuộc tính ở các route có tâm pháp cộng Thân pháp, Linh hoạt vào công kích.
+- Chiêu hỗ trợ có trị số theo thuộc tính trong script server (Kim Chung Tráo cộng ngoại phòng bằng 25% tới 70% Gân cốt, Phật Quang Phổ Chiếu theo Nội công, Sát ý của Nhậm Hiệp theo Linh hoạt, Kiếm Thủ Không Minh theo Gân cốt) vẫn mang số cố định; chưa làm phần theo thuộc tính (mục 1a).
+- Đơn vị điểm sát thương của Thiếu Lâm đao pháp, côn pháp (400 tới 1000, mục 1a).
 - Điểm khởi đầu của các dáng người khác.
 - Khinh công: vật cản mỏng nằm giữa đường chưa thử (sân đo không có).

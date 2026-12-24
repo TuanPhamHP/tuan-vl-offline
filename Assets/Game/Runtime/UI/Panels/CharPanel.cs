@@ -113,7 +113,7 @@ namespace LacKiem.Runtime.UI
             if (CanResetAttrs(g)) { var sp = GearUi.El(); sp.style.flexGrow = 1; ah.Add(sp); ah.Add(ResetBtn(g)); }
             scroll.Add(ah);
             var ag = Grid2();
-            foreach (var k in Attrs.ATTR_IDS) ag.Add(AttrCell(g, k, sd != null && Skills.MainOf(c.Sect, c.Branch) == k));
+            foreach (var k in Attrs.ATTR_IDS) ag.Add(AttrCell(g, k, sd != null ? Skills.AttrRole(c.Sect, c.Branch, k) : 0));
             scroll.Add(ag);
             if (c.Lvl < Attrs.FREE_RESET_LVL && g.Testing == null) scroll.Add(Lbl(RESET_NOTE, 11, Theme.TX3));
 
@@ -465,7 +465,7 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>
         /// Khối tiềm năng: đầu khối là số điểm chưa cộng, mỗi tiềm năng một dòng (tên, giá trị vàng, +1, +5, Hết), tiềm năng chính của
-        /// phái viền màu nhấn. Chạm tên một tiềm năng thì dòng mô tả ở đáy khối đổi theo.
+        /// nhánh viền màu nhấn, tiềm năng phụ viền nhấn nhạt. Chạm tên một tiềm năng thì dòng mô tả ở đáy khối đổi theo (AttrText).
         /// </summary>
         VisualElement AttrBlock(Game g, SectDef sd)
         {
@@ -484,9 +484,9 @@ namespace LacKiem.Runtime.UI
             string show = attrSel != null && Attrs.ATTRS[attrSel] != null ? attrSel : main;
             foreach (var k in Attrs.ATTR_IDS)
             {
-                var d = Attrs.ATTRS[k]; bool isMain = k == main; var key = k;
+                var d = Attrs.ATTRS[k]; bool isMain = k == main; int role = sd != null ? Skills.AttrRole(c.Sect, c.Branch, k) : 0; var key = k;
                 var r = Row(); r.style.height = S_AROW; r.style.flexShrink = 0; r.style.marginBottom = 2; r.style.paddingLeft = 5; r.style.paddingRight = 2;
-                GearUi.Bg(r, k == show ? Theme.BG3 : Theme.BG2, 0.9f); GearUi.Bd(r, Theme.Col(isMain ? Theme.Cur.Ac : Theme.LINE, isMain ? 0.45f : 1)); Radius(r, 2);
+                GearUi.Bg(r, k == show ? Theme.BG3 : Theme.BG2, 0.9f); GearUi.Bd(r, Theme.Col(role > 0 ? Theme.Cur.Ac : Theme.LINE, role == 2 ? 0.45f : role == 1 ? 0.3f : 1)); Radius(r, 2);
                 var nl = Lbl(d.Name, 11, isMain ? Theme.Cur.Ac : Theme.TX1, true); nl.style.flexGrow = 1; nl.style.flexShrink = 1; nl.style.alignSelf = Align.Stretch;
                 nl.style.unityTextAlign = TextAnchor.MiddleLeft; nl.style.whiteSpace = WhiteSpace.NoWrap; nl.pickingMode = PickingMode.Position;
                 nl.RegisterCallback<PointerUpEvent>(_ => { if (attrSel != key) { attrSel = key; Host.Refresh(); } });
@@ -507,11 +507,23 @@ namespace LacKiem.Runtime.UI
             }
             else if (show != null)
             {
-                var d = Attrs.ATTRS[show];
-                var ds = Lbl($"{d.Name}: {(show == main ? "tiềm năng chính của phái. " : "")}{d.Desc}" + (string.IsNullOrEmpty(d.Old) ? "." : $". Trước đây gọi là {d.Old}."), 10, Theme.TX3);
-                ds.style.marginTop = 3; ds.style.flexShrink = 1; ds.style.overflow = Overflow.Hidden; blk.Add(ds);
+                // Phần riêng của nhánh dài hơn chỗ trống ở đáy khối (khoảng ba dòng): đặt trong ô cuộn
+                var sc = Scroll(); sc.verticalScroller.style.width = 4; sc.style.marginTop = 3; blk.Add(sc);
+                var ds = Lbl(AttrText(c, show, sd != null), 10, Theme.TX3); ds.style.whiteSpace = WhiteSpace.Normal; sc.Add(ds);
             }
             return blk;
+        }
+
+        /// <summary>
+        /// Mô tả một tiềm năng: vai với nhánh (chính, phụ), tác dụng riêng của nhánh trước (Skills.AttrNote: phần cộng vào công, tâm pháp,
+        /// các chiêu theo tiềm năng này), rồi tác dụng chung và tên thuộc tính JX2
+        /// </summary>
+        static string AttrText(Char c, string k, bool sect)
+        {
+            var d = Attrs.ATTRS[k]; int role = sect ? Skills.AttrRole(c.Sect, c.Branch, k) : 0;
+            string note = sect ? Skills.AttrNote(c.Sect, c.Branch, k) : "";
+            return d.Name + ": " + (role == 2 ? "tiềm năng chính của hệ. " : role == 1 ? "tiềm năng phụ của hệ. " : "") + (note.Length > 0 ? note + " " : "")
+                + d.Desc + "." + (string.IsNullOrEmpty(d.Old) ? "" : $" Trong JX2 gọi là {d.Old}.");
         }
 
         /// <summary>Lời nhắc dưới danh sách tiềm năng khi còn dưới cấp tẩy điểm miễn phí</summary>
@@ -705,12 +717,13 @@ namespace LacKiem.Runtime.UI
             else { if (sel == k) sel = null; Note = "Đã tháo " + Items.ItemName(it) + "."; }
         }
 
-        /// <summary>Một ô tiềm năng: tên (tiềm năng chính của phái màu nhấn), giá trị, +1 +5 Hết; dòng mô tả nhỏ bên dưới</summary>
-        VisualElement AttrCell(Game g, string k, bool main)
+        /// <summary>Một ô tiềm năng: tên (tiềm năng chính của nhánh màu nhấn, phụ viền nhạt), giá trị, +1 +5 Hết; dòng mô tả nhỏ bên dưới</summary>
+        VisualElement AttrCell(Game g, string k, int role)
         {
+            bool main = role == 2;
             var c = g.C; var d = Attrs.ATTRS[k]; double pts = c.AttrPts;
             var cell = GearUi.El(); cell.style.width = Length.Percent(49); cell.style.marginBottom = 6;
-            GearUi.Bg(cell, main ? Theme.BG2 : Theme.BG1, 0.9f); GearUi.Bd(cell, Theme.Col(main ? Theme.Cur.Ac : Theme.LINE, main ? 0.45f : 1)); Radius(cell, 2);
+            GearUi.Bg(cell, role > 0 ? Theme.BG2 : Theme.BG1, 0.9f); GearUi.Bd(cell, Theme.Col(role > 0 ? Theme.Cur.Ac : Theme.LINE, main ? 0.45f : role == 1 ? 0.3f : 1)); Radius(cell, 2);
             cell.style.paddingLeft = cell.style.paddingRight = 6; cell.style.paddingTop = cell.style.paddingBottom = 4;
             var r = Row();
             var nl = Lbl(d.Name, 13, main ? Theme.Cur.Ac : Theme.TX1, true); nl.style.flexGrow = 1; nl.style.flexShrink = 1; r.Add(nl);
@@ -719,7 +732,7 @@ namespace LacKiem.Runtime.UI
             r.Add(GearUi.BtnMini("+5", Act(() => g.AddAttr(k, 5)), pts >= 5));
             r.Add(GearUi.BtnMini("Hết", Act(() => g.AddAttr(k, g.C.AttrPts)), pts >= 1));
             cell.Add(r);
-            var ds = Lbl((main ? "Chính của phái. " : "") + d.Desc + (string.IsNullOrEmpty(d.Old) ? "" : $". Trước đây gọi là {d.Old}"), 10, Theme.TX4); ds.style.marginTop = 1;
+            var ds = Lbl(AttrText(c, k, Skills.SECTS[c.Sect] != null), 10, Theme.TX4); ds.style.marginTop = 1;
             cell.Add(ds);
             return cell;
         }

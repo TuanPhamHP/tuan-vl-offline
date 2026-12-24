@@ -371,17 +371,25 @@ namespace LacKiem.Sim
                     for (int k = 0; k < on; k++) foreach (var f in Jx2Attrs.SuitLive(sets[i], k)) AddAffix(c, a, p, f);
                 }
             }
+            // Tâm pháp cộng điểm sát thương theo thuộc tính (SkillDef.PassiveK): hệ số mỗi điểm theo thứ tự Jx2Combat.ATTR5, cộng ở phần công
+            double[] pk5 = null;
             foreach (var kv in c.Skills)
             {
                 // Chiêu kiểu cũ nhân số liệu với tầng; chiêu kiểu mới lấy số đúng cấp (Skills.At). Chiêu của nhánh khác không có tác dụng
                 var sk = Skills.SKILL[kv.Key]; if (sk?.Passive == null || !Skills.InUse(sk, c.Sect, c.Branch)) continue;
                 // Bị động theo loại vũ khí (đao pháp, côn pháp): chỉ có tác dụng khi đang cầm đúng loại
                 if (!string.IsNullOrEmpty(sk.Weapon) && equip["weapon"]?.WeaponType != sk.Weapon) continue;
-                bool nw = Skills.IsNew(sk); double lv = nw ? 1 : kv.Value; var ps = nw ? Skills.At(sk, kv.Value).Passive : sk.Passive;
+                bool nw = Skills.IsNew(sk); double lv = nw ? 1 : kv.Value; var at = nw ? Skills.At(sk, kv.Value) : sk; var ps = at.Passive;
                 foreach (var e in ps)
                 {
                     if (e.Key == "hpRegenP") hpReg += e.Value * lv; else if (e.Key == "dotP") dotP += e.Value * lv; else p.Add(e.Key, e.Value * lv);
                 }
+                if (at.PassiveK != null)
+                    foreach (var e in at.PassiveK)
+                    {
+                        int ai = Array.IndexOf(Attrs.ATTR_IDS, e.Key); if (ai < 0 || JX2_ATTR[ai] < 0) continue;
+                        (pk5 ??= new double[5])[JX2_ATTR[ai]] += e.Value * lv;
+                    }
             }
             // Cộng dồn phần tuyến tính và số điểm vào từng đường tiệm cận theo bảng ATTRS
             var lin = new double[LIN_KEYS.Length];
@@ -418,11 +426,13 @@ namespace LacKiem.Sim
             foreach (var e in Attrs.ELEMS) res[e] = Math.Min(CAPS.EleRes, Attrs.BaseRes(c.Lvl) + cv(C_ELERES, Attrs.RatingOf(p.ResOf(e), CAP[C_ELERES] ?? 0.3)));
             res["vo"] = 0;
             // Công: sát thương vũ khí + Sức mạnh (ngoại) hoặc Nội công (nội), mỗi điểm +1 vào cả hai đầu; nhánh có tâm pháp cộng Thân pháp,
-            // Linh hoạt vào công kích theo ATK_EXTRA. Đồ cũ (chưa có mẫu JX2) và dòng điểm sát thương cộng thẳng
+            // Linh hoạt vào công kích theo ATK_EXTRA; tâm pháp cộng điểm sát thương theo thuộc tính (pk5). Đồ cũ (chưa có mẫu JX2) và dòng
+            // điểm sát thương cộng thẳng
             double[] ex = br != null && Jx2Combat.ATK_EXTRA.TryGetValue(br, out var exv) ? exv : null;
             bool noi = Skills.DmgOf(c.Sect, c.Branch) == "noi";
-            double pAdd = (ex != null && !noi ? ex[0] * str + ex[1] * dex + ex[2] * obs : str) + iAtk + p.Dmg + lin[L_PATK];
-            double mAdd = (ex != null && noi ? ex[0] * ene + ex[1] * dex + ex[2] * obs : ene) + iAtk + p.Dmg + lin[L_MATK];
+            double kDmg = pk5 == null ? 0 : pk5[0] * str + pk5[1] * dex + pk5[2] * ene + pk5[3] * vit + pk5[4] * obs;
+            double pAdd = (ex != null && !noi ? ex[0] * str + ex[1] * dex + ex[2] * obs : str) + iAtk + p.Dmg + kDmg + lin[L_PATK];
+            double mAdd = (ex != null && noi ? ex[0] * ene + ex[1] * dex + ex[2] * obs : ene) + iAtk + p.Dmg + kDmg + lin[L_MATK];
             double pk = (1 + p.AtkP + p.PatkP) * PillK("patk"), mk = (1 + p.AtkP + p.MatkP) * PillK("matk");
             if (tt) { double dk = 1 + Tt("dmg"); pk *= dk; mk *= dk; }
             double pMin = Math.Floor((wPMin + pAdd) * pk), pMax = Math.Max(pMin + 1, Math.Floor((wPMax + pAdd) * pk));

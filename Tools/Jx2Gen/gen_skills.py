@@ -50,6 +50,43 @@ ROUTES = {
 }
 # Thứ tự hiện trên bảng bái sư; Võ Tông, Đạo Gia đứng đầu phái như khi còn làm tay
 ORDER = [4, 2, 3, 14, 15, 8, 9, 6, 31, 20, 21, 11, 12, 17, 18, 23, 32, 25, 26, 27, 29, 30]
+# Tiềm năng chính và phụ của từng hệ phái theo lời sư phụ, trang chính thức Kingsoft và Baike (chủ dự án gửi bảng 24/12/2026,
+# docs/thiet-ke/chien-dau-jx2.md mục Tiềm năng theo hệ phái). Khóa: coluc Sức mạnh, phanxa Thân pháp, noinang Nội công, thechat Gân cốt,
+# cambien Linh hoạt. Tỉ lệ cộng điểm gợi ý (BranchDef.Ratio, auto dùng): chính 3; một tiềm năng phụ 2; hai tiềm năng phụ xếp thứ tự 2 và 1,
+# ngang nhau ("Gân cốt = Linh hoạt") mỗi bên 1,5
+ATTR_PLAN = {
+    2: ('thechat', [('coluc', 2)]),
+    4: ('noinang', [('phanxa', 2)]),
+    3: ('noinang', [('thechat', 1.5), ('cambien', 1.5)]),
+    14: ('noinang', [('cambien', 2), ('thechat', 1)]),
+    15: ('cambien', [('phanxa', 2), ('coluc', 1)]),
+    8: ('noinang', [('thechat', 2)]),
+    9: ('noinang', [('phanxa', 2)]),
+    11: ('coluc', [('thechat', 2)]),
+    12: ('phanxa', [('cambien', 2), ('coluc', 1)]),
+    # Đường Môn: bảng ghi phụ "Nội công, Sức mạnh" kèm lời "Sức mạnh cho phi tiêu, Nội công cho độc và bẫy"; phi tiêu là đòn chính và
+    # người chơi cộng Thân pháp rồi Sức mạnh, nên Sức mạnh đứng trước (auto xếp Nội công trước thì lực đánh cấp 10 còn 60%, kẹt ở boss đầu)
+    6: ('phanxa', [('coluc', 2), ('noinang', 1)]),
+    31: ('cambien', [('coluc', 2)]),
+    17: ('coluc', [('thechat', 2)]),
+    18: ('phanxa', [('coluc', 2), ('noinang', 1)]),
+    20: ('phanxa', [('coluc', 2)]),
+    21: ('cambien', [('noinang', 2)]),
+    23: ('noinang', [('cambien', 1.5), ('thechat', 1.5)]),
+    32: ('phanxa', [('thechat', 2)]),
+    25: ('coluc', [('thechat', 2)]),
+    26: ('cambien', [('phanxa', 2)]),
+    27: ('phanxa', [('noinang', 2)]),
+    29: ('phanxa', [('coluc', 2)]),
+    30: ('cambien', [('thechat', 2)]),
+}
+
+
+def plan_cs(r):
+    """Main, Sub, Ratio của hệ phái theo ATTR_PLAN"""
+    main, subs = ATTR_PLAN[r]
+    ratio = {main: 3}; ratio.update(dict(subs))
+    return main, 'new List<string> { %s }' % ', '.join('"%s"' % k for k, _ in subs), jsmap(ratio)
 # Id nhánh: jx<route>, trừ hai hệ trước làm tay (Võ Tông, Đạo Gia) giữ id cũ để save, túi Yếu Quyết, Mật Tịch không đổi.
 # Chiêu làm tay vt_*, dg_* đã thay bằng chiêu sinh (save bản 17 đổi id, Tools/Jx2Gen/gen_skills.py LEGACY ghi bảng đổi)
 BID = {4: 'votong', 14: 'daogia'}
@@ -189,8 +226,43 @@ def passive_of(s):
     put('atkP', g('state_weapondam_percent_add'), 0.01, 0.3)
     put('hpP', g('state_life_max_point_add'), 0.0002, 0.2)
     put('mpP', g('state_neili_max_point_add'), 0.0002, 0.2)
+    # Điểm sát thương cộng thẳng vào lực đánh (Cung Pháp Tổng quyết "sát thương cung tiễn tăng 10 điểm", Dương Gia Thương Pháp Tổng
+    # Quyết "lực tấn công thương tăng 20 điểm"; 24/12/2026): đúng số JX2, chỉ đọc Z (phần theo thuộc tính ở passive_k)
+    # Thiếu Lâm đao pháp ghi 400 tới 1000 điểm, gấp khoảng 20 lần mọi tâm pháp cùng loại (20 tới 83): chưa rõ đơn vị nên bỏ qua
+    gz = lambda n: magic(s, 'state', n, ('damage_factor_z',))
+    z = gz('state_damage_point') or gz('state_weapondam_point_add')
+    if z and z[1] <= DMG_POINT_MAX: put('dmg', z, 1, DMG_POINT_MAX)
     # tâm pháp không có chỉ số nào lõi có (điều kiện vũ khí, miễn khống chế, thú nuôi, cầm khúc...): để trống, không gán tác dụng giả
     return lo, hi
+
+
+# Tâm pháp cộng điểm sát thương theo thuộc tính (JX2 state_damage_point, state_weapondam_point_add có damage_factor_a..e, mô tả
+# "Hiệu quả liên quan đến Thân pháp"): a..e là % mỗi điểm thuộc tính, lõi cộng hệ số × tổng thuộc tính vào lực đánh (SkillDef.PassiveK)
+PASSIVE_K = ('state_damage_point', 'state_weapondam_point_add')
+
+
+def passive_k(s):
+    lo, hi = {}, {}
+    for x in (s.get('level_data') or {}).get('state', []):
+        if x.get('magic') not in PASSIVE_K: continue
+        for k in 'abcde':
+            v = ends(x.get('damage_factor_' + k))
+            if v and v[1]: lo[J.ATTR_OF[k]], hi[J.ATTR_OF[k]] = v[0] / 100, v[1] / 100
+        if hi: break
+    return lo, hi
+
+
+def tl_attr_k(sid, lv):
+    """Hệ số theo tiềm năng (khóa tiềm năng → hệ số mỗi điểm) của damage_life ở cấp lv, đọc từ timeline; None nếu không có"""
+    for m in (TL.get(sid) or {}).get('damage') or []:
+        if m.get('magic') != 'damage_life': continue
+        r = {}
+        for k in 'abcde':
+            v = m.get('factor_' + k)
+            if isinstance(v, list): v = v[min(len(v), lv) - 1] if v else None
+            if v: r[J.ATTR_OF[k]] = round(v / 100, 6)
+        return r or None
+    return None
 
 
 def jsmap(d):
@@ -262,6 +334,7 @@ COEF_LO, COEF_HI_MAX, COEF_LO_MAX = 0, 1e9, 1e9
 TICK_LO = 0
 # Hệ số chỉnh tay trong OVR viết theo thang cũ (X% × 1,5 + Z × 3/800): đổi sang thang JX2 bằng cách chia OLD_KX
 OLD_KX = 1.5
+DMG_POINT_MAX = 200                               # [quy đổi] điểm sát thương tâm pháp lớn hơn mức này là đơn vị khác (Thiếu Lâm đao pháp), bỏ qua
 DPS_ATTR_MAX = 1.5                                 # [quy đổi] trần phần độc cộng theo tiềm năng ở 300 điểm (lần công mỗi giây)
 ULT_CD = 60.0                                      # [quy đổi] hồi chiêu của chiêu sát khí (lõi chưa có thanh sát khí)
 
@@ -429,7 +502,9 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
         else:
             plo, phi = passive_of(s)
             if 'passive' in OVR.get(s['id'], {}): plo, phi = OVR[s['id']]['passive']; why.append(OVR[s['id']].get('why', 'bị động chỉnh tay') + ' [chỉnh tay]')
-            f += ['Tags = new[] { "buff" }'] + learn_cs(s, maxlv) + ['Passive = ' + jsmap(plo), 'Hi = new SkillLv { Passive = %s }' % jsmap(phi)]
+            klo, khi = passive_k(s)
+            f += ['Tags = new[] { "buff" }'] + learn_cs(s, maxlv) + ['Passive = ' + jsmap(plo)] + (['PassiveK = ' + jsmap(klo)] if khi else [])
+            f.append('Hi = new SkillLv { Passive = %s%s }' % (jsmap(phi), ', PassiveK = ' + jsmap(khi) if khi else ''))
         desc = clean((s.get('client') or {}).get('Desc'))
         for k, v in (OVR.get(s['id'], {}).get('cs') or {}).items():
             f.append('%s = %s' % (k, 'true' if v is True else 'false' if v is False else cs(v) if isinstance(v, str) else num(v)))
@@ -553,7 +628,12 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
         f.append('Debuff = ' + buff_cs(d1, dur1, False))
         delta = {k: v for k, v in d2.items() if v is not True and (k not in d1 or num(v) != num(d1[k]))}
         if delta or num(dur2) != num(dur1): H.append('Debuff = ' + buff_cs(delta, dur2 if num(dur2) != num(dur1) else None, None))
-    # Hệ số theo tiềm năng (SkillDef.AttrK cho mỗi nhát, DpsK cho độc mỗi giây): lõi cộng theo tiềm năng thật của người ra đòn
+    # Hệ số theo tiềm năng (SkillDef.AttrK cho mỗi nhát, DpsK cho độc mỗi giây): lõi cộng theo tiềm năng thật của người ra đòn.
+    # Catalog thiếu a..e của damage_life ở hai khúc đàn Nga My (Tùy ý Khúc 91, Mê Tâm Phiêu Hương Khúc 101) mà script server có: lấy bù
+    # từ timeline (cùng nguồn script, đọc bằng bộ khác)
+    if not hi.get('attr_k'):
+        hk = tl_attr_k(s['id'], maxlv)
+        if hk: hi['attr_k'] = hk; lo['attr_k'] = tl_attr_k(s['id'], 1) or hk; why.append('hệ số theo tiềm năng lấy từ timeline (catalog thiếu)')
     for key, fld in (('attr_k', 'AttrK'), ('dps_k', 'DpsK')):
         if kind not in ATTACK or not hi.get(key) or (fld == 'DpsK' and not (G.get('debuff') or {}).get('Dps')): continue
         k2 = hi[key]; k1 = lo.get(key) or {}
@@ -652,20 +732,19 @@ def main(write=True):
         ranged = sum(1 for s in main_sk if s.get('Type') == 1 and MELEE < (s.get('UseRange') or 0) < 9000) > sum(1 for s in main_sk if s.get('Type') == 1 and (s.get('UseRange') or 0) <= MELEE)
         brange = max(RANGE_MIN, min(RANGE_MAX, (basics[basic_id].get('UseRange') or 96) / UNIT))
         if ranged and brange < 5: brange = 5
-        mainattr = 'noinang' if dmg == 'noi' else 'coluc'
-        ratio = {'noinang': 3, 'thechat': 1, 'khihai': 1} if dmg == 'noi' else ({'coluc': 3, 'cambien': 1, 'thechat': 1} if ranged else {'coluc': 3, 'thechat': 2})
+        mainattr, subattr, ratio = plan_cs(r)
         if sect in NEW_SECTS and sect not in seen_sect:
             nm, el, col, wpn, (c1, c2, c3) = NEW_SECTS[sect]
             role = ('Nội công' if dmg == 'noi' else 'Ngoại công') + (', tầm xa' if ranged else ', cận chiến')
             routes_of = [ROUTES[x][1] for x in ORDER if ROUTES[x][0] == sect]
-            sects.append('            new SectDef { Id = "%s", Name = %s, Role = %s, Weapon = %s, EntryWeaponTypes = new List<string> { %s }, Diff = "Vừa", Desc = %s, Dmg = "%s", Main = "%s", Ratio = %s, Range = %s, HpK = 1, AtkK = 1, DefK = 1, C1 = "%s", C2 = "%s", C3 = "%s", Wpn = "%s", Hair = "#1a1412", Aura = "%s", Pitch = %s },' % (
-                sect, cs(nm), cs(role), cs(ENTRY_NAME[ENTRY[sect]]), '"%s"' % ENTRY[sect], cs('Hệ phái: ' + ', '.join(routes_of) + '.'), dmg, mainattr, jsmap(ratio), num(brange), c1, c2, c3, wpn, col, cs(nm + ' nhận đệ tử theo hệ phái: ' + ', '.join(routes_of) + '.')))
+            sects.append('            new SectDef { Id = "%s", Name = %s, Role = %s, Weapon = %s, EntryWeaponTypes = new List<string> { %s }, Diff = "Vừa", Desc = %s, Dmg = "%s", Main = "%s", Sub = %s, Ratio = %s, Range = %s, HpK = 1, AtkK = 1, DefK = 1, C1 = "%s", C2 = "%s", C3 = "%s", Wpn = "%s", Hair = "#1a1412", Aura = "%s", Pitch = %s },' % (
+                sect, cs(nm), cs(role), cs(ENTRY_NAME[ENTRY[sect]]), '"%s"' % ENTRY[sect], cs('Hệ phái: ' + ', '.join(routes_of) + '.'), dmg, mainattr, subattr, ratio, num(brange), c1, c2, c3, wpn, col, cs(nm + ' nhận đệ tử theo hệ phái: ' + ', '.join(routes_of) + '.')))
         seen_sect.add(sect)
         elem = NEW_SECTS[sect][1] if sect in NEW_SECTS else SECT_ELEM[sect]
         color = NEW_SECTS[sect][2] if sect in NEW_SECTS else SECT_COLOR[sect]
         bid = BID.get(r, 'jx%d' % r)
-        branches.append('            new BranchDef { Id = "%s", Sect = "%s", Name = %s, Weapon = %s, Role = %s, Dmg = "%s", Main = "%s", Ratio = %s, Range = %s, WeaponTypes = new List<string> { %s }, Desc = %s },' % (
-            bid, sect, cs(bname), cs(' hoặc '.join(WEAPON_NAME[w] for w in wts)), cs(('Nội công' if dmg == 'noi' else 'Ngoại công') + (', đánh xa' if ranged else ', cận chiến')), dmg, mainattr, jsmap(ratio), num(brange),
+        branches.append('            new BranchDef { Id = "%s", Sect = "%s", Name = %s, Weapon = %s, Role = %s, Dmg = "%s", Main = "%s", Sub = %s, Ratio = %s, Range = %s, WeaponTypes = new List<string> { %s }, Desc = %s },' % (
+            bid, sect, cs(bname), cs(' hoặc '.join(WEAPON_NAME[w] for w in wts)), cs(('Nội công' if dmg == 'noi' else 'Ngoại công') + (', đánh xa' if ranged else ', cận chiến')), dmg, mainattr, subattr, ratio, num(brange),
             ', '.join('"%s"' % w for w in wts), cs(d['route_name'] + ': %d chiêu của JX2.' % len(main_sk))))
         skills.append('            // ---- Route %d: %s (%d chiêu chính + đòn thường) ----' % (r, d['route_name'], len(main_sk)))
         b = basics[basic_id]

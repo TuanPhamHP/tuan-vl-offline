@@ -242,7 +242,7 @@ namespace LacKiem.Sim
             bool newbie = lv < Skills.SECT_JOIN_LVL;
             string sect = newbie ? "tanthu" : b.Sect, branch = newbie ? "" : b.Branch;
             c.Sect = sect; c.Branch = branch; c.Lvl = lv;
-            c.Attr = Chars.EmptyAttr(); c.Attr[Skills.MainOf(sect, branch)] = Chars.TotalPotential(lv, 0);
+            c.Attr = Chars.EmptyAttr(); foreach (var kv in Skills.AttrSplit(null, sect, branch, Chars.TotalPotential(lv, 0))) c.Attr[kv.Key] = kv.Value;
             var kit = new List<SkillDef>(); var sk = new JsMap<double>();
             foreach (var s in Skills.Of(sect, branch))
             {

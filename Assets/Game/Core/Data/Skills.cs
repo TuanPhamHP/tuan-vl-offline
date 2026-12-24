@@ -13,6 +13,8 @@ namespace LacKiem.Data
         /// <summary>Loại đòn của phái (DmgType); main: tiềm năng chính (tô sáng trên bảng); ratio: tỉ lệ cộng điểm gợi ý trước khi chọn nhánh</summary>
         public string Dmg;
         public string Main;
+        /// <summary>Tiềm năng phụ theo thứ tự ưu tiên (tô nhạt trên bảng); null là không có</summary>
+        public List<string> Sub;
         /// <summary>Partial&lt;Record&lt;AttrId, number&gt;&gt;</summary>
         public JsMap<double> Ratio;
         public double Range, HpK, AtkK, DefK;
@@ -252,6 +254,71 @@ namespace LacKiem.Data
         public static string DmgOf(string sect, string branch) => Branch(sect, branch)?.Dmg ?? SECTS[sect].Dmg;
         public static string MainOf(string sect, string branch) => Branch(sect, branch)?.Main ?? SECTS[sect].Main;
         public static JsMap<double> RatioOf(string sect, string branch) => Branch(sect, branch)?.Ratio ?? SECTS[sect].Ratio;
+        public static List<string> SubOf(string sect, string branch) => Branch(sect, branch)?.Sub ?? SECTS[sect].Sub;
+        /// <summary>Vai của một tiềm năng với nhánh: 2 chính, 1 phụ, 0 không thuộc đường cộng của nhánh</summary>
+        public static int AttrRole(string sect, string branch, string k)
+        {
+            if (k == MainOf(sect, branch)) return 2;
+            var sub = SubOf(sect, branch); return sub != null && sub.Contains(k) ? 1 : 0;
+        }
+        /// <summary>
+        /// Tác dụng riêng của tiềm năng k với một nhánh, dựng từ dữ liệu (bảng Nhân vật hiện dưới mô tả chung): phần cộng vào công kích
+        /// (Sức mạnh hay Nội công theo loại đòn, tâm pháp cộng Thân pháp, Linh hoạt theo Jx2Combat.ATK_EXTRA, tâm pháp PassiveK) và các
+        /// chiêu có hệ số theo tiềm năng này (AttrK, DpsK). Rỗng khi tiềm năng không có tác dụng riêng với nhánh
+        /// </summary>
+        public static string AttrNote(string sect, string branch, string k)
+        {
+            if (string.IsNullOrEmpty(sect) || SECTS[sect] == null) return "";
+            string N(double x) => Js.Num(Math.Round(x * 100) / 100).Replace('.', ',');
+            bool noi = DmgOf(sect, branch) == "noi"; string kind = noi ? "nội công" : "ngoại công";
+            Jx2Combat.ATK_EXTRA.TryGetValue(branch ?? "", out var ex);
+            var parts = new List<string>();
+            double atk = k == (noi ? "noinang" : "coluc") ? (ex?[0] ?? 1) : k == "phanxa" ? (ex?[1] ?? 0) : k == "cambien" ? (ex?[2] ?? 0) : 0;
+            if (atk > 0) parts.Add("mỗi điểm cộng " + N(atk) + " " + kind + (k == "phanxa" || k == "cambien" ? " nhờ tâm pháp của hệ" : ""));
+            var hit = new List<string>();
+            foreach (var s in Of(sect, branch))
+            {
+                var top = s.Hi?.PassiveK ?? s.PassiveK;
+                if (top != null && top[k] > 0) parts.Add(s.Name + " cộng thêm " + N(top[k]) + " sát thương mỗi điểm");
+                var ak = s.Hi?.AttrK ?? s.AttrK; var dk = s.Hi?.DpsK ?? s.DpsK;
+                if ((ak != null && ak[k] > 0) || (dk != null && dk[k] > 0)) hit.Add(s.Name);
+            }
+            var b = Branch(sect, branch); string who = b != null ? SECTS[sect].Name + " " + b.Name : SECTS[sect].Name;
+            string r = parts.Count > 0 ? "Với " + who + ", " + string.Join(", ", parts) + "." : "";
+            if (hit.Count > 0)
+                r += (r.Length > 0 ? " " : "") + "Chiêu mạnh lên theo tiềm năng này: " + string.Join(", ", hit.GetRange(0, Math.Min(3, hit.Count)))
+                    + (hit.Count > 3 ? " và " + (hit.Count - 3) + " chiêu khác." : ".");
+            return r;
+        }
+        /// <summary>
+        /// Trần mềm khi auto cộng điểm (chien-dau-jx2.md mục Tiềm năng theo hệ phái): một tiềm năng trong đường cộng có từ mức này trở lên thì
+        /// điểm dồn sang các tiềm năng còn dưới mức; tất cả đã tới thì lại chia theo tỉ lệ
+        /// </summary>
+        public const double ATTR_SOFT = 350;
+        /// <summary>
+        /// Chia pts điểm tiềm năng theo tỉ lệ gợi ý của nhánh (RatioOf), tính cả điểm đã cộng (have, theo Attrs.ATTR_IDS): mỗi điểm vào tiềm
+        /// năng thiếu nhất so với tỉ lệ, bỏ qua tiềm năng đã chạm ATTR_SOFT khi còn tiềm năng dưới mức; phần lẻ vào tiềm năng chính.
+        /// Auto, Thử võ công, người chơi ảo và đồng đội dùng chung
+        /// </summary>
+        public static JsMap<double> AttrSplit(JsMap<double> have, string sect, string branch, double pts)
+        {
+            var r = RatioOf(sect, branch); var add = new JsMap<double>(); if (r == null || !(pts > 0)) return add;
+            var ks = r.Keys(); int n = (int)Math.Floor(pts);
+            for (int i = 0; i < n; i++)
+            {
+                string best = null; double bv = 0; bool soft = false;
+                foreach (var k in ks) if (r[k] > 0 && (have?[k] ?? 0) + add[k] < ATTR_SOFT) { soft = true; break; }
+                foreach (var k in ks)
+                {
+                    double w = r[k], v = (have?[k] ?? 0) + add[k]; if (!(w > 0) || (soft && v >= ATTR_SOFT)) continue;
+                    double q = v / w; if (best == null || q < bv) { best = k; bv = q; }
+                }
+                if (best == null) break;
+                add[best] += 1;
+            }
+            double left = pts - n; if (left > 0) add[MainOf(sect, branch)] += left;
+            return add;
+        }
         public static double RangeOf(string sect, string branch) => Branch(sect, branch)?.Range ?? SECTS[sect].Range;
 
         /* ---------- Cấp chiêu kiểu mới (vo-cong.md mục 6, 7) ---------- */
@@ -298,6 +365,7 @@ namespace LacKiem.Data
             r.Ticks = s.Ticks.HasValue ? Math.Round(V(s.Ticks.Value, h.Ticks, top.Ticks)) : (double?)null; r.Every = N(s.Every, h.Every, top.Every);
             r.Buff = LerpBuff(s.Buff, h.Buff, top.Buff, V); r.Debuff = LerpBuff(s.Debuff, h.Debuff, top.Debuff, V);
             r.AttrK = LerpMap(s.AttrK, h.AttrK, top.AttrK, V); r.DpsK = LerpMap(s.DpsK, h.DpsK, top.DpsK, V);
+            r.PassiveK = LerpMap(s.PassiveK, h.PassiveK, top.PassiveK, V);
             if (s.Passive != null)
             {
                 r.Passive = new JsMap<double>();
@@ -340,8 +408,12 @@ namespace LacKiem.Data
     public class BranchDef
     {
         public string Id, Sect, Name, Weapon, Role, Desc;
-        /// <summary>Loại đòn (DmgType), tiềm năng chính, tỉ lệ cộng điểm gợi ý (auto dùng), tầm đánh (auto dùng để lùi lại)</summary>
+        /// <summary>
+        /// Loại đòn (DmgType), tiềm năng chính và phụ (lời sư phụ JX2, chien-dau-jx2.md mục Tiềm năng theo hệ phái), tỉ lệ cộng điểm gợi ý
+        /// (auto dùng qua Skills.AttrSplit), tầm đánh (auto dùng để lùi lại)
+        /// </summary>
         public string Dmg, Main;
+        public List<string> Sub;
         public JsMap<double> Ratio;
         public double Range;
         /// <summary>Loại vũ khí của nhánh (WeaponTypeId); phần tử đầu là loại của vũ khí tặng lúc bái sư</summary>

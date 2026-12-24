@@ -281,8 +281,10 @@ namespace LacKiem.Tests
         [Test]
         public void AutoTuLamViecSuMon()
         {
-            // Auto nhận việc ngay khi đang ở thành, làm xen với nhiệm vụ, về trả ở sứ giả; tắt công tắc thì không đụng tới
-            var g = Joined(42, "duongmon", 10); var b = new LacKiem.Bot.Bot(g); b.Start(); int stuck = 0;
+            // Auto nhận việc ngay khi đang ở thành, làm xen với nhiệm vụ, về trả ở sứ giả; tắt công tắc thì không đụng tới. Phái mặc định:
+            // từ khi auto cộng tiềm năng theo chính, phụ của nhánh (24/12/2026), Đường Môn (Thân pháp chính) với hạt 42 đánh chậm, bị bãi Phỉ
+            // cung thủ giữ chân ở bước "Bó tên tẩm độc" quá 3 giờ, không phải lỗi của luồng sư môn
+            var g = Joined(42, "thieulam", 10); var b = new LacKiem.Bot.Bot(g); b.Start(); int stuck = 0;
             for (int i = 0; i < 72000 * 3 && g.Sumon.Done < 3; i++)
             {
                 g.Tick(0.05); b.Tick(0.05);

@@ -546,8 +546,9 @@ namespace LacKiem.Sim
             if (!TestBoost()) return false;
             if (c.Sect != sect || (bs.Count > 0 && c.Branch != (branch ?? bs[0].Id))) { if (!JoinSect(sect, branch, true)) return false; }
             TestBoost();
-            // Tiềm năng: tẩy rồi dồn hết vào tiềm năng chính của phái
-            c.Attr = Chars.EmptyAttr(); c.AttrPts = Chars.TotalPotential(c.Lvl, c.Rebirth) + TlAttrBonus(); AddAttr(Skills.MainOf(c.Sect, c.Branch), c.AttrPts);
+            // Tiềm năng: tẩy rồi chia theo tiềm năng chính và phụ của nhánh như auto (Skills.AttrSplit)
+            c.Attr = Chars.EmptyAttr(); c.AttrPts = Chars.TotalPotential(c.Lvl, c.Rebirth) + TlAttrBonus();
+            foreach (var kv in Skills.AttrSplit(c.Attr, c.Sect, c.Branch, c.AttrPts)) AddAttr(kv.Key, kv.Value);
             // Đồ: mỗi ô một món cùng cấp, phẩm TEST_GEAR_Q; vũ khí đúng loại của phái, nhánh (kiếm cho Võ Đang Đạo Gia…). RNG riêng để
             // không lệch chuỗi ngẫu nhiên chiến đấu. Món đang mặc về túi nếu còn chỗ, không thì bị thay
             var grng = new Rng(0x7e57 + c.NextId); var wts = Chars.WeaponTypesOf(c);

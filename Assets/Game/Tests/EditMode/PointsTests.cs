@@ -99,7 +99,10 @@ namespace LacKiem.Tests
                 Assert.IsTrue(g.TestBoost(sect), sect); var bs = Skills.BranchesOf(sect);
                 Assert.IsTrue(c.Sect == sect && c.Lvl == Game.TEST_LVL && c.Fame == Points.FAME_ULT && c.Branch == (bs.Count > 0 ? bs[0].Id : ""), sect + ": chưa vào phái hoặc sai nhánh");
                 Assert.IsTrue(g.MySkills.Count > 0 && g.MySkills.All(s => c.Skills[s.Id] == Skills.MaxLv(s)), sect + ": chiêu chưa tối đa");
-                Assert.IsTrue(c.AttrPts == 0 && c.Attr[Skills.MainOf(sect, c.Branch)] == Chars.TotalPotential(c.Lvl, 0), sect + ": tiềm năng chưa dồn vào chỉ số chính");
+                // Tiềm năng chia theo chính và phụ của nhánh như auto (Skills.AttrSplit): cộng hết, tiềm năng chính nhiều nhất
+                string main = Skills.MainOf(sect, c.Branch);
+                Assert.IsTrue(c.AttrPts == 0 && Attrs.ATTR_IDS.Sum(k => c.Attr[k]) == Chars.TotalPotential(c.Lvl, 0) + g.TlAttrBonus(), sect + ": tiềm năng chưa cộng hết");
+                Assert.IsTrue(Attrs.ATTR_IDS.All(k => c.Attr[main] >= c.Attr[k]), sect + ": tiềm năng chính không nhiều nhất");
                 foreach (var sl in Items.SLOTS) Assert.IsTrue(c.Equip[sl] != null && c.Equip[sl].Q == Game.TEST_GEAR_Q && c.Equip[sl].Lvl == c.Lvl, $"{sect}: ô {sl} chưa có đồ thử");
                 CollectionAssert.Contains(Chars.WeaponTypesOf(c).ToList(), c.Equip["weapon"].WeaponType, sect + ": vũ khí thử không đúng loại của phái");
                 c.Side = Points.SIDE_TONG; Assert.IsNull(g.DuelWhy(), sect); Assert.IsTrue(g.StartDuel(1));

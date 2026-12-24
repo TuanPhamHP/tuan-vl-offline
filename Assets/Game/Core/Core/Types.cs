@@ -192,7 +192,7 @@ namespace LacKiem.Core
         public double? Range, Radius, Cd, Mp, Cast, Coef, Flat, FlatNpc;
         public double? Count, Spread, Ticks, Every, Heal, Push;
         public Buff Buff, Debuff;
-        public JsMap<double> Passive;
+        public JsMap<double> Passive, PassiveK;
         public JsMap<double> AttrK, DpsK;
     }
 
@@ -366,6 +366,11 @@ namespace LacKiem.Core
         /// cho mỗi điểm tiềm năng của người ra đòn, mỗi nhát. DpsK cùng cách cho độc mỗi giây (Debuff.Dps). Null là không theo tiềm năng
         /// </summary>
         public JsMap<double> AttrK, DpsK;
+        /// <summary>
+        /// Tâm pháp cộng điểm sát thương theo thuộc tính (JX2 state_damage_point a..e, "hiệu quả liên quan đến Thân pháp"): khóa tiềm năng →
+        /// điểm lực đánh cộng thêm mỗi điểm tổng thuộc tính, vào cả ngoại công lẫn nội công như dòng điểm sát thương (Passive "dmg")
+        /// </summary>
+        public JsMap<double> PassiveK;
         /// <summary>
         /// Đòn có các nhịp do Linh Điêu đánh (Thúy Yên Linh Nữ): các nhịp sau nhịp thứ PetFrom chỉ đánh khi Linh Điêu còn sống, và Linh Điêu
         /// lao tới cạnh mục tiêu; Điêu chết thì chỉ còn đòn tiếng tiêu

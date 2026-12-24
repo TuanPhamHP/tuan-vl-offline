@@ -84,9 +84,10 @@ namespace LacKiem.Tests
             g.Mobs.RemoveAll(m => m != t);
             var at = PathFind.NearestFree(g.Map, new Pt(g.Player.X + 3, g.Player.Y)); t.X = at.X; t.Y = at.Y; t.Path.Clear();
             g.Player.Buffs.Add(new Buff { Id = "test", Name = "test", T = 999, Dur = 999, Stun = true });
-            g.Attack(t.Id); double hp0 = t.Hp; bool cast = false;
-            for (int i = 0; i < 400 && t.Hp > 0; i++) { g.Tick(0.05); g.Events.Clear(); foreach (var a in g.Allies) cast |= a.State == "cast"; }
-            Assert.IsTrue(cast, "bot Tân Thủ phải ra chiêu"); Assert.Less(t.Hp, hp0, "bot Tân Thủ phải gây sát thương");
+            // Quái bị dời khỏi bãi nên đánh chưa chết là nó bỏ về bãi, hồi đầy máu: xét máu thấp nhất trong trận, không xét máu lúc cuối
+            g.Attack(t.Id); double hp0 = t.Hp, low = hp0; bool cast = false;
+            for (int i = 0; i < 400 && t.Hp > 0; i++) { g.Tick(0.05); g.Events.Clear(); foreach (var a in g.Allies) cast |= a.State == "cast"; low = System.Math.Min(low, t.Hp); }
+            Assert.IsTrue(cast, "bot Tân Thủ phải ra chiêu"); Assert.Less(low, hp0, "bot Tân Thủ phải gây sát thương");
         }
     }
 }
