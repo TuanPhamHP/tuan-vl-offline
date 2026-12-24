@@ -790,7 +790,7 @@ namespace LacKiem.Runtime
                 }
                 if (s.Id == null) { if (s.LastState != "none") { s.LastState = "none"; s.El.style.opacity = s.Bar >= 0 ? 0.6f : 0.75f; s.Tier.style.display = DisplayStyle.None; s.Secs.text = ""; s.Cd.Frac = 0; if (s.Key != null) s.Key.style.display = DisplayStyle.None; } continue; }
                 string st = g.CanCast(s.Id); double lv = g.SkillLv(s.Id);
-                if (st != s.LastState) { s.LastState = st; s.El.style.opacity = st == "lock" ? 0.38f : st == "horse" ? 0.45f : st == "mp" ? 0.62f : 1; }
+                if (st != s.LastState) { s.LastState = st; s.El.style.opacity = st == "lock" ? 0.38f : st == "horse" || st == "weapon" ? 0.45f : st == "mp" ? 0.62f : 1; }
                 if (lv != s.LastTier) { s.LastTier = lv; s.Tier.text = lv > 0 ? Fmt.Num(lv) : ""; s.Tier.style.display = lv > 0 ? DisplayStyle.Flex : DisplayStyle.None; }
             }
 

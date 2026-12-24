@@ -337,6 +337,7 @@ namespace LacKiem.Runtime
             var st = g.CanCast(s.Id);
             if (st == "lock") { Hud.Toast(g.C.Lvl >= s.Unlock ? $"Chưa học {s.Name}. Mở bảng Võ công để học." : $"{s.Name} học được từ cấp {s.Unlock}."); return; }
             if (st == "mp") { Hud.Toast("Không đủ nội lực."); return; }
+            if (st == "weapon") { Hud.Toast($"Không cầm vũ khí hợp phái ({Chars.WeaponTypeNames(g.C)}) nên không thi triển được {s.Name}."); return; }
             // Chiêu chỉ đánh khi cưỡi (Dương Gia) mà không có ngựa cưỡi được; có ngựa thì lõi tự lên ngựa khi tung (Game.Mount.cs)
             if (st == "horse") { Hud.Toast($"{s.Name} phải cưỡi ngựa mới đánh được. Chưa có thú cưỡi dùng được."); return; }
             if (st == "cd") return;

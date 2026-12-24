@@ -21,6 +21,8 @@ namespace LacKiem.Sim
             // Đang trong vùng bám người của chiêu giữ tay (SkillDef.Hold, Bích Nguyệt bão kích): không tung chiêu nào khác tới khi vùng hết
             if (Holding) return "busy";
             if (sd.Horse == 2 && !Riding && !CanRide) return "horse";
+            // Không cầm vũ khí hợp phái thì không thi triển được chiêu, chỉ đánh thường (chủ dự án 24/12/2026); Thử võ công thì bỏ qua
+            if (Testing == null && id != BasicId && !Chars.Armed(C)) return "weapon";
             if (Tr(Cds[id])) return "cd";
             if (!ChainOpen(sd)) return "chain"; if (Tr(sd.Qi) && Qi < sd.Qi) return "qi";
             // Thử võ công không tốn nội lực, kể cả chiêu tốn hơn cả thanh nội lực (nội lực JX2, chủ dự án 23/12/2026)
@@ -34,7 +36,7 @@ namespace LacKiem.Sim
         /// </summary>
         static double CastRange(SkillDef sd) => sd.Kind == "nova" ? Math.Min(sd.Range, Math.Max(1, sd.Radius)) : sd.Range;
         /** Thử tung chiêu ngay. 'far' nghĩa là phải lại gần hơn. */
-        /// <summary>'ok' | 'cd' | 'mp' | 'lock' | 'far' | 'busy'</summary>
+        /// <summary>'ok' | 'cd' | 'mp' | 'lock' | 'far' | 'busy' | 'weapon' (không cầm vũ khí hợp phái)</summary>
         public string Cast(string id, Actor t = null)
         {
             var p = Player; if (p.State == "cast" || p.State == "leap" || p.State == "dead" || Channel != null) return "busy";

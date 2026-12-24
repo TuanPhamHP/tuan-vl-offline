@@ -92,6 +92,19 @@ namespace LacKiem.Sim
                 if (it.T != null && Chars.CanEquip(c, it)) c.Equip[slot] = it;
             }
         }
+        /// <summary>
+        /// Save đã vào phái mà vũ khí đang cầm không hợp phái (trước khi bật luật vũ khí 24/12/2026, hay tay không): trong hành trang có vũ khí
+        /// hợp thì cầm lên, không có thì sư môn gửi một vũ khí của nhánh (GiveSectWeapon, RNG riêng). Gọi lúc nạp save
+        /// </summary>
+        void SectWeaponFix()
+        {
+            var c = C; if (c.Sect == "tanthu" || !Jx2Items.Loaded) return;
+            var cur = c.Equip["weapon"]; if (cur != null && Chars.WeaponFits(c, cur)) return;
+            var fit = c.Bag.Find(x => x.Slot == "weapon" && !string.IsNullOrEmpty(x.WeaponType) && Chars.WeaponFits(c, x) && Chars.CanEquip(c, x));
+            // Chưa vào map (Player chưa dựng) nên đổi thẳng trong Char, không qua lệnh Equip
+            if (fit != null) { c.Bag.Remove(fit); if (cur != null) c.Bag.Add(cur); c.Equip["weapon"] = fit; Log("Vũ khí đang cầm không hợp phái, đã cầm " + Items.ItemName(fit) + " trong hành trang.", "info"); return; }
+            var r = new Rng(0x7e4f + c.NextId); GiveSectWeapon(r, r);
+        }
         /// <summary>Loại vũ khí của nhánh đang theo, cho đồ sinh ra (rơi, thưởng, tặng lúc bái sư); null là theo vũ khí nhập môn của phái</summary>
         string BranchWeapon { get { var b = Skills.Branch(C.Sect, C.Branch); return b?.WeaponTypes != null && b.WeaponTypes.Count > 0 ? b.WeaponTypes[0] : null; } }
         /// <summary>Học luôn chiêu vận tụ khí của nhánh (Võ Tông không có nó thì không ra được chiêu nào)</summary>
@@ -184,7 +197,7 @@ namespace LacKiem.Sim
             double spent = 0; foreach (var kv in c.Skills) spent += Skills.SKILL[kv.Key]?.Sect == "tanthu" ? kv.Value : 0;
             c.Sect = id; c.Branch = branch; c.Skills = new JsMap<double> { [Skills.Basic(id, branch).Id] = 1 }; c.SkillPts += Math.Max(0, spent - 1); c.Hotbar = Chars.NewHotbar(); LearnGather(); ResetQi();
             c.Attr = Chars.EmptyAttr(); c.AttrPts = Chars.TotalPotential(c.Lvl, c.Rebirth) + TlAttrBonus();
-            if (!Chars.BagFull(c)) { var it = NewItem(Rng, c.NextId++, id, c.Lvl, 1, "weapon", wpnRng, BranchWeapon); c.Bag.Add(it); Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q }); }
+            GiveSectWeapon(Rng, wpnRng);
             foreach (var qid in c.Quests.Keys()) if (Qstep(qid)?.Kind == "sect") Advance(qid);
             // Phái có ngựa thưởng (Dương Gia): nhận ngựa và lên ngựa luôn, vì chiêu của phái chỉ đánh được khi cưỡi
             GrantMounts(true); if (Mounts.LadderOf(id) != null) MountUp();
@@ -192,6 +205,25 @@ namespace LacKiem.Sim
             var bn = Skills.Branch(id, branch)?.Name;
             Emit(new SectEvent { Id = id }); Log("Bái sư nhập môn " + Skills.SECTS[id].Name + (bn != null ? ", theo nhánh " + bn : "") + ". Tiềm năng được trả lại để cộng theo đường của phái.", "good");
             return true;
+        }
+        /// <summary>
+        /// Sư phụ trao vũ khí của nhánh (bái sư, chọn nhánh): vũ khí đang cầm không hợp phái hay tay không thì cầm luôn món mới, món cũ vào
+        /// hành trang (đầy thì bán lấy tiền), vì không có vũ khí hợp phái thì không thi triển được chiêu (Chars.WeaponFits). Vũ khí đang cầm
+        /// đã hợp thì món mới vào hành trang, đầy thì thôi (không gọi RNG, giữ chuỗi ngẫu nhiên như trước)
+        /// </summary>
+        void GiveSectWeapon(Rng rng, Rng wrng)
+        {
+            var c = C; var cur = c.Equip["weapon"]; bool wear = cur == null || !Chars.WeaponFits(c, cur);
+            if (!wear && Chars.BagFull(c)) return;
+            var it = NewItem(rng, c.NextId++, c.Sect, c.Lvl, 1, "weapon", wrng, BranchWeapon);
+            if (wear)
+            {
+                c.Equip["weapon"] = it;
+                if (cur != null) { if (!Chars.BagFull(c)) c.Bag.Add(cur); else { c.Money += Items.SellPrice(cur); Log("Hành trang đầy, " + Items.ItemName(cur) + " đã bán lấy " + Economy.Money(Items.SellPrice(cur)) + ".", "info"); } }
+                Log("Sư phụ trao " + Items.ItemName(it) + " (" + Chars.WeaponTypeNames(c) + "), đã cầm lên tay.", "good");
+            }
+            else c.Bag.Add(it);
+            Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q });
         }
         /**
          * Chọn nhánh miễn phí khi đã ở phái có nhánh mà nhánh còn trống (save cũ của phái đã làm lại theo nhánh).
@@ -201,6 +233,7 @@ namespace LacKiem.Sim
         {
             var c = C; if (Dead || !Skills.NeedBranch(c.Sect, c.Branch) || Skills.Branch(c.Sect, branch) == null) return false;
             c.Branch = branch; var b = Skills.Basic(c.Sect, branch); if (!Tr(c.Skills[b.Id])) c.Skills[b.Id] = 1; c.Hotbar = Chars.NewHotbar(); LearnGather(); ResetQi();
+            if (!Chars.WeaponFits(c, c.Equip["weapon"])) GiveSectWeapon(Rng, wpnRng);
             Player.Look = Chars.LookOf(c); Order = null; Queued = null; Cds = new JsMap<double>(); Refresh();
             Emit(new SectEvent { Id = c.Sect }); Log("Theo nhánh " + Skills.Branch(c.Sect, branch).Name + " của " + Skills.SECTS[c.Sect].Name + ".", "good");
             return true;
@@ -282,16 +315,17 @@ namespace LacKiem.Sim
         public void AddAttr(string k, double n = 1) { var c = C; n = Math.Min(n, c.AttrPts); if (n <= 0) return; c.Attr[k] += n; c.AttrPts -= n; Refresh(); }
         /// <summary>Tổng điểm tiềm năng đã cộng vào tám tiềm năng</summary>
         public double AttrSpent() { double n = 0; var c = C; foreach (var k in Attrs.ATTR_IDS) n += c.Attr[k]; return n; }
-        /// <summary>Lý do chưa tẩy điểm tiềm năng miễn phí được; null là tẩy được. Chỉ Tân Thủ (chưa vào phái) được tẩy, không tính lúc Thử võ công</summary>
+        /// <summary>Lý do chưa tẩy điểm tiềm năng miễn phí được; null là tẩy được. Dưới cấp Attrs.FREE_RESET_LVL thì tẩy được, không tính lúc Thử võ công</summary>
         public string ResetAttrsWhy()
         {
             if (Testing != null) return "Đang thử võ công, không tẩy điểm được.";
-            if (C.Sect != "tanthu") return "Đã vào phái thì không còn tẩy điểm miễn phí.";
+            if (C.Lvl >= Attrs.FREE_RESET_LVL) return "Từ cấp " + Js.Num(Attrs.FREE_RESET_LVL) + " không còn tẩy điểm miễn phí.";
             return AttrSpent() > 0 ? null : "Chưa cộng điểm tiềm năng nào.";
         }
         /// <summary>
-        /// Tẩy điểm tiềm năng miễn phí, không giới hạn số lần, khi chưa vào phái (chủ dự án chốt 19/12/2026): mọi điểm đã cộng trở về
-        /// số điểm chưa cộng, chỉ số tính lại. Không dùng RNG, không đổi cấu trúc save; auto không gọi lệnh này.
+        /// Tẩy điểm tiềm năng miễn phí, không giới hạn số lần, khi dưới cấp Attrs.FREE_RESET_LVL (chủ dự án 24/12/2026; trước đó chỉ Tân Thủ,
+        /// chốt 19/12/2026): mọi điểm đã cộng trở về số điểm chưa cộng, chỉ số tính lại. Không dùng RNG, không đổi cấu trúc save; auto không
+        /// gọi lệnh này.
         /// </summary>
         public bool ResetAttrs()
         {

@@ -115,7 +115,7 @@ namespace LacKiem.Runtime.UI
             var ag = Grid2();
             foreach (var k in Attrs.ATTR_IDS) ag.Add(AttrCell(g, k, sd != null && Skills.MainOf(c.Sect, c.Branch) == k));
             scroll.Add(ag);
-            if (c.Sect == "tanthu" && g.Testing == null) scroll.Add(Lbl(RESET_NOTE, 11, Theme.TX3));
+            if (c.Lvl < Attrs.FREE_RESET_LVL && g.Testing == null) scroll.Add(Lbl(RESET_NOTE, 11, Theme.TX3));
 
             /* ---- Chỉ số ---- */
             scroll.Add(GearUi.SecHead("Chỉ số"));
@@ -473,7 +473,7 @@ namespace LacKiem.Runtime.UI
             var blk = Block(S_ATTR);
             var hd = Row(); hd.style.flexShrink = 0; hd.style.justifyContent = Justify.SpaceBetween; hd.style.marginBottom = 4;
             hd.Add(Lbl("Tiềm năng", 12, Theme.Cur.Ac, true));
-            // Tân Thủ đã cộng điểm thì đầu khối thêm nút "Tẩy điểm"; chữ số điểm rút gọn ("còn n điểm") cho vừa bề ngang 190
+            // Dưới cấp 30 đã cộng điểm thì đầu khối thêm nút "Tẩy điểm"; chữ số điểm rút gọn ("còn n điểm") cho vừa bề ngang 190
             bool reset = CanResetAttrs(g); hd.style.alignItems = Align.Center;
             var pl = Lbl(pts > 0 ? (reset ? $"còn {Fmt.Num(pts)} điểm" : $"{Fmt.Num(pts)} điểm chưa cộng") : "đã cộng hết", 10, pts > 0 ? Theme.OK : Theme.TX3, pts > 0);
             pl.style.whiteSpace = WhiteSpace.NoWrap; pl.style.flexShrink = 0;
@@ -500,8 +500,8 @@ namespace LacKiem.Runtime.UI
                 { b.style.height = 22; b.style.minWidth = 28; b.style.fontSize = 10; b.style.flexShrink = 0; r.Add(b); }
                 blk.Add(r);
             }
-            // Đáy khối chỉ đủ chỗ cho một đoạn chữ: Tân Thủ thấy lời nhắc tẩy điểm, chạm tên một tiềm năng thì đổi sang mô tả của nó
-            if (c.Sect == "tanthu" && g.Testing == null && attrSel == null)
+            // Đáy khối chỉ đủ chỗ cho một đoạn chữ: dưới cấp 30 thấy lời nhắc tẩy điểm, chạm tên một tiềm năng thì đổi sang mô tả của nó
+            if (c.Lvl < Attrs.FREE_RESET_LVL && g.Testing == null && attrSel == null)
             {
                 var rn = Lbl(RESET_NOTE, 10, Theme.TX3); rn.style.marginTop = 3; rn.style.flexShrink = 1; rn.style.overflow = Overflow.Hidden; blk.Add(rn);
             }
@@ -514,9 +514,9 @@ namespace LacKiem.Runtime.UI
             return blk;
         }
 
-        /// <summary>Lời nhắc dưới danh sách tiềm năng của Tân Thủ</summary>
-        const string RESET_NOTE = "Chưa vào phái thì tẩy điểm miễn phí, cộng lại thoải mái.";
-        /// <summary>Hiện nút "Tẩy điểm": Tân Thủ đã cộng ít nhất một điểm (lõi trả lý do từ chối qua ResetAttrsWhy)</summary>
+        /// <summary>Lời nhắc dưới danh sách tiềm năng khi còn dưới cấp tẩy điểm miễn phí</summary>
+        static readonly string RESET_NOTE = $"Dưới cấp {Fmt.Num(Attrs.FREE_RESET_LVL)} tẩy điểm miễn phí, cộng lại thoải mái.";
+        /// <summary>Hiện nút "Tẩy điểm": dưới cấp Attrs.FREE_RESET_LVL, đã cộng ít nhất một điểm (lõi trả lý do từ chối qua ResetAttrsWhy)</summary>
         static bool CanResetAttrs(Game g) => g.ResetAttrsWhy() == null;
         Button ResetBtn(Game g)
         {

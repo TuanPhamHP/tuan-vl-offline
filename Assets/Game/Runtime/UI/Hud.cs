@@ -607,7 +607,7 @@ namespace LacKiem.Runtime
             // Xa phu không có việc nhiệm vụ gì thì mở thẳng bảng Thần hành (bản đồ)
             var g = app.G; var n = World.Npc(id);
             if (n != null && n.Role == "xaphu" && g.NearNpc(id) && !g.TalkWaiting(id) && g.Offers(id).Count == 0 && g.Given(id).Count == 0) { CloseNpc(); Panels?.Open("map"); return; }
-            npcId = id; npcSay = null; npcRev = -1; sectDrop = false; npcBox.style.display = DisplayStyle.Flex; RenderNpc();
+            npcId = id; npcSay = null; npcRev = -1; sectDrop = false; sectPage = 0; npcBox.style.display = DisplayStyle.Flex; RenderNpc();
         }
         public void CloseNpc() { npcId = null; npcBox.style.display = DisplayStyle.None; }
 
@@ -658,11 +658,20 @@ namespace LacKiem.Runtime
                     case "sect":
                         if (c.Sect != "tanthu") Say($"Đã là đệ tử {Skills.SECTS[c.Sect]?.Name}.");
                         else if (c.Lvl < Skills.SECT_JOIN_LVL) Say($"Tới cấp {Fmt.Num(Skills.SECT_JOIN_LVL)} mới bái sư được.");
+                        // Danh sách hệ phái chia trang SECT_PAGE mục, nút trang trước, trang sau bằng icon JX2 (chủ dự án 24/12/2026: hơn 20 nhánh
+                        // nhét một lúc thì không đọc được gì)
+                        var opts = new List<(string label, Action act)>();
                         foreach (var s in Skills.JOINABLE)
                         {
                             var sid = s; if (!g.CanJoin(sid)) continue; var bs = Skills.BranchesOf(sid);
-                            if (bs.Count == 0) { body.Add(Btn($"Bái sư {Skills.SECTS[sid].Name}", () => g.JoinSect(sid), "#3a2a3a")); continue; }
-                            foreach (var b in bs) { var bid = b.Id; body.Add(Btn($"Bái sư {Skills.SECTS[sid].Name}, nhánh {b.Name} ({b.Weapon}, {b.Role.ToLowerInvariant()})", () => g.JoinSect(sid, bid), "#3a2a3a")); }
+                            if (bs.Count == 0) { opts.Add(($"Bái sư {Skills.SECTS[sid].Name}", () => g.JoinSect(sid))); continue; }
+                            foreach (var b in bs) { var bid = b.Id; opts.Add(($"Bái sư {Skills.SECTS[sid].Name}, nhánh {b.Name} ({b.Weapon}, {b.Role.ToLowerInvariant()})", () => g.JoinSect(sid, bid))); }
+                        }
+                        if (opts.Count > 0)
+                        {
+                            int pages = (opts.Count + SECT_PAGE - 1) / SECT_PAGE; sectPage = Mathf.Clamp(sectPage, 0, pages - 1);
+                            for (int i = sectPage * SECT_PAGE; i < Math.Min(opts.Count, (sectPage + 1) * SECT_PAGE); i++) { var o = opts[i]; body.Add(Btn(o.label, o.act, "#3a2a3a")); }
+                            if (pages > 1) body.Add(SectPager(pages));
                         }
                         break;
                     // Mật Tịch đợt MT4: Hành Cước Thương Nhân đổi lệnh bài lấy yếu quyết; chủ quầy yếu quyết của hệ phái mới
@@ -741,6 +750,26 @@ namespace LacKiem.Runtime
                 }
             }
             var close = Btn("Đóng [Esc]", CloseNpc, "#241a14"); close.style.marginTop = 10; close.style.alignSelf = Align.FlexEnd; npcBox.Add(close);
+        }
+
+        /// <summary>Số hệ phái mỗi trang ở bảng bái sư của sứ giả môn phái; trang đang xem</summary>
+        const int SECT_PAGE = 5; int sectPage;
+        /// <summary>Hàng chuyển trang của bảng bái sư: nút trang trước, trang sau là icon mũi tên JX2 (btn_prev, btn_next), giữa là số trang</summary>
+        VisualElement SectPager(int pages)
+        {
+            var r = new VisualElement(); r.style.flexDirection = FlexDirection.Row; r.style.justifyContent = Justify.Center; r.style.alignItems = Align.Center; r.style.marginTop = 6;
+            VisualElement Arrow(string art, int step, string tip)
+            {
+                bool on = sectPage + step >= 0 && sectPage + step < pages;
+                var b = Jx2Btn(art, () => { if (!on) return; sectPage += step; npcRev = -1; }, tip);
+                b.style.width = b.style.height = 34; b.style.flexShrink = 0;
+                if (!on) { b.style.opacity = 0.3f; b.pickingMode = PickingMode.Ignore; }
+                return b;
+            }
+            r.Add(Arrow("btn_prev", -1, "Trang trước"));
+            var l = Lbl($"Trang {Fmt.Num(sectPage + 1)}/{Fmt.Num(pages)}", 14, "#efe6d4", true); l.style.marginLeft = l.style.marginRight = 14; r.Add(l);
+            r.Add(Arrow("btn_next", 1, "Trang sau"));
+            return r;
         }
 
         /// <summary>

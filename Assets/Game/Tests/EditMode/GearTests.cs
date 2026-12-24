@@ -73,13 +73,16 @@ namespace LacKiem.Tests
             var wr2 = new Rng(4); double before = new Rng(4).Next(); Items.MakeItem(new Rng(1), 1, "vodang", 5, 0, "weapon", wr2);
             Assert.AreEqual(before, wr2.Next(), "phái một loại vũ khí vẫn gọi RNG riêng");
 
-            // Mặc được và có hiệu lực
-            Assert.IsFalse(Equipment.WEAPON_TYPE_RULE, "giai đoạn A: luật loại vũ khí phải tắt (bật lên thì lập lại mốc sim, trang-bi.md 11.27)");
+            // Mặc được và có hiệu lực. Luật loại vũ khí bật từ 24/12/2026 (chủ dự án: mỗi phái chỉ đeo đúng vũ khí của phái)
+            Assert.IsTrue(Equipment.WEAPON_TYPE_RULE, "luật loại vũ khí phải bật");
             var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Sect = "thieulam"; c.Lvl = 20;
             Assert.AreEqual("staff", string.Join(",", Chars.WeaponTypesOf(c)), "Thiếu Lâm chưa có nhánh");
             Item old = Items.MakeItem(rng, 2, "tanthu", 9, 3, "weapon"), own = Items.MakeItem(rng, 3, "thieulam", 12, 1, "weapon"), ring = Items.MakeItem(rng, 4, "thieulam", 12, 2, "ring");
-            Assert.IsTrue(Chars.CanEquip(c, old) && Chars.CanEquip(c, own) && Chars.CanEquip(c, ring), "đồ lớp nền phải mặc được hết");
-            Assert.IsNull(Chars.InactiveWhy(c, old), "luật tắt mà Đoản Côn của Thiếu Lâm vẫn mất hiệu lực");
+            Assert.IsTrue(!Chars.CanEquip(c, old) && Chars.CanEquip(c, own) && Chars.CanEquip(c, ring), "Thiếu Lâm không đeo được Đoản Côn, đeo được Côn và nhẫn");
+            StringAssert.StartsWith("Không thể đeo vũ khí này", Chars.EquipWhy(c, old));
+            Assert.AreEqual("weapon", Chars.InactiveWhy(c, old), "luật bật mà Đoản Côn của Thiếu Lâm vẫn có hiệu lực");
+            // Tân Thủ đeo được mọi loại
+            var tt = Chars.SimChar("Tân", BotConfig.DefaultBot()); Assert.IsTrue(Chars.CanEquip(tt, old) && Chars.CanEquip(tt, own) && Chars.InactiveWhy(tt, own) == null);
             Assert.AreEqual("weapon", Chars.InactiveWhy(c, old, true), "luật bật mà Đoản Côn của Thiếu Lâm vẫn có hiệu lực");
             Assert.IsNull(Chars.InactiveWhy(c, own, true), "luật bật mà Côn của Thiếu Lâm mất hiệu lực");
             Assert.IsNull(Chars.InactiveWhy(c, ring, true), "luật loại vũ khí xét cả nhẫn");
@@ -89,13 +92,13 @@ namespace LacKiem.Tests
             Assert.IsTrue(Chars.InactiveWhy(c, broken) == "broken" && Chars.InactiveWhy(c, broken, true) == "broken", "đồ hỏng chưa mất hiệu lực");
             Assert.IsTrue(!Chars.IsActive(c, broken) && Chars.IsActive(c, own) && !Chars.IsActive(c, null), "isActive sai");
 
-            // Giai đoạn A không đổi chỉ số: vũ khí khác loại vẫn cộng đủ, loại vũ khí không ảnh hưởng gì tới calcStats
+            // Vũ khí sai loại còn nằm trên người thì không cộng gì và không tính là đang cầm vũ khí; vũ khí chưa có loại vẫn cộng
+            c.Equip = new JsMap<Item>(); string none = Json.Stringify(Chars.CalcStats(c)); double p0 = Chars.CharPower(c);
             c.Equip = new JsMap<Item> { ["weapon"] = old };
-            string withType = Json.Stringify(Chars.CalcStats(c)); double p1 = Chars.CharPower(c);
+            Assert.AreEqual(none, Json.Stringify(Chars.CalcStats(c)), "Đoản Côn sai loại vẫn cộng chỉ số"); Assert.IsFalse(Chars.Armed(c));
             c.Equip = new JsMap<Item> { ["weapon"] = untyped };
-            Assert.AreEqual(withType, Json.Stringify(Chars.CalcStats(c)), "có loại vũ khí làm đổi chỉ số");
+            Assert.IsTrue(Chars.CharPower(c) > p0, "vũ khí chưa có loại phải được cộng"); Assert.IsTrue(Chars.Armed(c));
             c.Equip = new JsMap<Item>();
-            Assert.IsTrue(Chars.CharPower(c) < p1, "vũ khí Đoản Côn không còn được cộng vào lực chiến");
         }
 
         [Test]
@@ -113,7 +116,7 @@ namespace LacKiem.Tests
                 var g = new Game(c, 3); g.Equip(own);
                 Assert.IsTrue(c.Equip["weapon"] == own && c.Bag.Count == 1 && c.Bag[0] == old, "lệnh equip không nhận vũ khí của phái");
                 g.Equip(old);
-                Assert.IsTrue(c.Equip["weapon"] == old && c.Bag.Contains(own), "lệnh equip không nhận Đoản Côn như trước");
+                Assert.IsTrue(c.Equip["weapon"] == own && c.Bag.Contains(old), "Thiếu Lâm đeo được Đoản Côn (sai loại vũ khí)");
             }
             finally { Jx2Items.LoadDefault(); }
         }

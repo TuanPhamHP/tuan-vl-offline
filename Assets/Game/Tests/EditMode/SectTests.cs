@@ -20,6 +20,23 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void KhongCamVuKhiHopPhaiThiKhongRaChieu()
+        {
+            // Chủ dự án 24/12/2026: mỗi phái chỉ đeo đúng vũ khí của phái; không đeo vũ khí thì không thi triển được chiêu (đòn thường vẫn đánh)
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g = new Game(c, 5); Assert.IsTrue(g.TestBoost("thieulam", "votong"));
+            var sk = g.MySkills.Find(s => s.Kind != "passive" && s.Id != g.BasicId && g.SkillLv(s.Id) > 0 && !s.Gather && (s.Qi ?? 0) == 0);
+            Assert.IsNotNull(sk, "Võ Tông phải có chiêu để thử"); g.Player.Mp = g.Player.St.MpMax;
+            Assert.AreNotEqual("weapon", g.CanCast(sk.Id), "đang cầm bao tay mà không ra chiêu được");
+            var gl = c.Equip["weapon"]; g.Unequip("weapon");
+            Assert.AreEqual("weapon", g.CanCast(sk.Id), "tay không mà vẫn ra chiêu");
+            Assert.AreNotEqual("weapon", g.CanCast(g.BasicId), "tay không vẫn phải đánh thường được");
+            // Võ Tông không đeo được kiếm; đeo lại bao tay thì ra chiêu được
+            var sword = Items.MakeItem(new Rng(3), c.NextId++, "vodang", c.Lvl, 1, "weapon", null, "sword"); c.Bag.Add(sword);
+            StringAssert.StartsWith("Không thể đeo vũ khí này", Chars.EquipWhy(c, sword)); g.Equip(sword); Assert.IsNull(c.Equip["weapon"], "Võ Tông đeo được kiếm");
+            g.Equip(gl); Assert.AreSame(gl, c.Equip["weapon"]); Assert.AreNotEqual("weapon", g.CanCast(sk.Id));
+        }
+
+        [Test]
         public void BaiSuNhapMon()
         {
             var c = Chars.SimChar("Tân Thủ", BotConfig.DefaultBot(), "tho"); var g = new Game(c, 5);
@@ -43,10 +60,15 @@ namespace LacKiem.Tests
             Assert.IsTrue(ks.Count == 1 && c.Skills[ks[0]] == 1 && !c.Skills.Has("tt1"), "võ công sau bái sư");
             Assert.AreEqual(pts + 3, c.SkillPts, "điểm võ công (trả lại 1 + 3 - 1)");
             Assert.IsTrue(c.AttrPts == Chars.TotalPotential(c.Lvl, 0) && c.Attr.Values().All(v => v == 0), "chưa trả lại tiềm năng");
-            Assert.IsTrue(c.Bag.Count == bag + 1 && c.Bag[c.Bag.Count - 1].Slot == "weapon", "chưa tặng vũ khí phái");
+            // Sư phụ trao vũ khí phái: đang tay không hay vũ khí Tân Thủ không hợp thì cầm luôn (luật vũ khí 24/12/2026), hợp thì vào túi
+            var wp = c.Equip["weapon"];
+            Assert.IsTrue(wp != null && Chars.WeaponTypesOf(c).Contains(wp.WeaponType) && Chars.Armed(c), "chưa cầm vũ khí đúng phái");
+            Assert.IsTrue(c.Bag.Count == bag + 1 || (c.Bag.Count == bag && wp.Lvl == c.Lvl), "chưa tặng vũ khí phái");
             // 2D vẽ màu áo theo phái; 3D đọc model theo bậc áo (nhân vật mới mặc áo khởi đầu JX2, Game.StarterKit); linh mạch và vũ khí theo phái
             Assert.IsTrue(g.Player.Look.C1 == Skills.SECTS["ngami"].C1 && g.Player.Look.Model != null && g.Player.Look.Model.StartsWith("ao"), "ngoại hình sau bái sư sai (màu áo phái hoặc khoá model)");
-            Assert.IsTrue(g.Player.Look.Aura == Skills.SECTS["ngami"].Aura && g.Player.Look.Weapon == Skills.SECTS["ngami"].Wpn, "chưa có linh mạch hoặc vũ khí của phái");
+            // Binh khí vẽ theo loại của món đang cầm (vũ khí phái vừa cầm), loại chưa có hình thì theo phái
+            string wl = Equipment.WEAPON_TYPES[wp.WeaponType]?.Look; if (string.IsNullOrEmpty(wl)) wl = Skills.SECTS["ngami"].Wpn;
+            Assert.IsTrue(g.Player.Look.Aura == Skills.SECTS["ngami"].Aura && g.Player.Look.Weapon == wl, "chưa có linh mạch hoặc vũ khí của phái");
             Assert.IsTrue(!g.CanJoin("vodang") && !g.JoinSect("vodang"), "bái sư được lần hai");
 
             // Auto: Tân Thủ nam đặt tự nhập Đường Môn, chạy tới khi đủ cấp và nhập phái

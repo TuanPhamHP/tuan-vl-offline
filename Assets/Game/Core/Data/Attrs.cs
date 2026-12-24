@@ -35,6 +35,8 @@ namespace LacKiem.Data
 
         /// <summary>Hằng số K chung của mọi đường tiệm cận: chưa trùng sinh đạt khoảng 7% trần, 50 lần trùng sinh khoảng 34%</summary>
         public const double ATTR_K = 2600;
+        /// <summary>Dưới cấp này tẩy điểm tiềm năng miễn phí, không giới hạn số lần (chủ dự án 24/12/2026; trước đó chỉ Tân Thủ)</summary>
+        public const double FREE_RESET_LVL = 30;
 
         public static readonly JsMap<AttrDef> ATTRS = new JsMap<AttrDef>
         {

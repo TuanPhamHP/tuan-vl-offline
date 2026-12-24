@@ -150,11 +150,11 @@ namespace LacKiem.Data
         };
 
         /// <summary>
-        /// Luật loại vũ khí trong hàm hiệu lực (trang-bi.md mục 3.2, điều kiện 5). Chưa bật: bật lên thì vũ khí Đoản Côn còn giữ
-        /// từ thời Tân Thủ mất hiệu lực sau khi bái sư, đổi chỉ số và kết quả sim. Chốt bật ở giai đoạn C cùng chọn nhánh, khi đủ
-        /// bốn điều kiện ở trang-bi.md mục 1 (11.27); giai đoạn B không bật.
+        /// Luật loại vũ khí trong hàm hiệu lực (trang-bi.md mục 3.2, điều kiện 5): vũ khí không hợp phái đang cầm thì không cộng gì và không
+        /// thi triển được chiêu. Bật ngày 24/12/2026 theo chủ dự án ("mỗi phái sẽ chỉ được đeo đúng vũ khí của phái đó", Chars.WeaponFits);
+        /// bái sư thì sư phụ trao vũ khí của nhánh và cầm luôn nếu vũ khí Tân Thủ đang cầm không hợp
         /// </summary>
-        public const bool WEAPON_TYPE_RULE = false;
+        public const bool WEAPON_TYPE_RULE = true;
 
         /* ---------- Bậc tiến trình trang bị (trang-bi.md mục 3.3, chốt 16/12/2026) ---------- */
         /// <summary>15 bậc theo cấp yêu cầu: T1 đến T10 mỗi bậc 10 cấp, T11 đến T15 mỗi bậc 5 cấp</summary>

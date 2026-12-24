@@ -130,7 +130,9 @@ namespace LacKiem.Tests
             double money = c.Money, worth = old.Sum(x => Items.SellPrice(x));
             Assert.IsTrue(Jx2Items.LoadDefault());
             var g = new Game(c, 3);
-            Assert.AreEqual(0, c.Bag.Count, "túi còn đồ cũ"); Assert.IsTrue(c.Equip.Values().All(x => x == null), "còn mặc đồ cũ");
+            Assert.AreEqual(0, c.Bag.Count, "túi còn đồ cũ"); Assert.IsTrue(c.Equip.Values().All(x => x == null || x.T != null), "còn mặc đồ cũ");
+            // Đã vào phái mà không còn vũ khí: sư môn gửi một vũ khí JX2 của nhánh (Game.SectWeaponFix, luật vũ khí 24/12/2026)
+            Assert.IsTrue(c.Equip["weapon"]?.T != null && Chars.Armed(c), "đã vào phái mà không có vũ khí hợp phái");
             Assert.AreEqual(money + worth, c.Money, "tiền thu mua phải bằng tổng giá thương nhân");
             // Nạp lại lần nữa không thu thêm gì
             var g2 = new Game(c, 3); Assert.AreEqual(money + worth, c.Money);

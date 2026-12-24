@@ -373,7 +373,7 @@ namespace LacKiem.Runtime.UI
             Add(GearUi.BtnMain(cur != null ? "Mặc thay" : "Mặc", Act(() =>
             {
                 g.Equip(it);
-                if (c.Bag.Contains(it)) Fail("Không mặc được món này. " + (Chars.EquipWhy(c, it) ?? "")); else { sel = null; Note = "Đã mặc " + Items.ItemName(it) + "."; }
+                if (c.Bag.Contains(it)) Fail(Chars.EquipWhy(c, it) is string ew && ew.StartsWith("Không thể đeo") ? ew : "Không mặc được món này. " + (Chars.EquipWhy(c, it) ?? "")); else { sel = null; Note = "Đã mặc " + Items.ItemName(it) + "."; }
             })));
             Add(GearUi.BtnSub("Bán", Act(() =>
                 {
@@ -420,7 +420,7 @@ namespace LacKiem.Runtime.UI
             acts.Add(GearUi.BtnMain(cur != null ? "Mặc thay" : "Mặc", Act(() =>
             {
                 g.Equip(it);
-                if (c.Bag.Contains(it)) Fail("Không mặc được món này. " + (Chars.EquipWhy(c, it) ?? "")); else { sel = null; Note = "Đã mặc " + Items.ItemName(it) + "."; }
+                if (c.Bag.Contains(it)) Fail(Chars.EquipWhy(c, it) is string ew && ew.StartsWith("Không thể đeo") ? ew : "Không mặc được món này. " + (Chars.EquipWhy(c, it) ?? "")); else { sel = null; Note = "Đã mặc " + Items.ItemName(it) + "."; }
             })));
             acts.Add(GearUi.BtnSub("Bán", Act(() =>
                 {

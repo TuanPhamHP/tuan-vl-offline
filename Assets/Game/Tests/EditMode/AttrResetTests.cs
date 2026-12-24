@@ -1,4 +1,5 @@
-// Tẩy điểm tiềm năng miễn phí khi chưa vào phái (chủ dự án chốt 19/12/2026): Game.ResetAttrs, Game.ResetAttrsWhy.
+// Tẩy điểm tiềm năng miễn phí dưới cấp 30 (chủ dự án 24/12/2026; trước đó chỉ khi chưa vào phái, chốt 19/12/2026): Game.ResetAttrs,
+// Game.ResetAttrsWhy.
 using System.Linq;
 using LacKiem.Bot;
 using LacKiem.Data;
@@ -41,14 +42,19 @@ namespace LacKiem.Tests
         }
 
         [Test]
-        public void VaoPhaiRoiThiKhongTay()
+        public void VaoPhaiDuoiCap30VanTayTuCap30ThiKhong()
         {
             var g = Fresh(Skills.SECT_JOIN_LVL); var c = g.C;
             g.GoNpc("sugia");
             for (int i = 0; i < 400 && !g.Near("sect"); i++) { g.Tick(0.05); g.Events.Clear(); }
             Assert.IsTrue(g.JoinSect("vodang"), "không bái sư được Võ Đang");
-            g.AddAttr(Attrs.ATTR_IDS[0], 5); double pts = c.AttrPts, v = c.Attr[Attrs.ATTR_IDS[0]], rev = g.Rev;
-            Assert.IsTrue(g.ResetAttrsWhy() != null && !g.ResetAttrs(), "đã vào phái mà vẫn tẩy miễn phí");
+            g.AddAttr(Attrs.ATTR_IDS[0], 5);
+            Assert.IsNull(g.ResetAttrsWhy(), "đã vào phái mà dưới cấp 30 thì vẫn tẩy miễn phí");
+            Assert.IsTrue(g.ResetAttrs() && c.Attr[Attrs.ATTR_IDS[0]] == 0);
+            // Cấp 29 còn tẩy, cấp 30 thì thôi
+            c.Lvl = Attrs.FREE_RESET_LVL - 1; g.AddAttr(Attrs.ATTR_IDS[0], 5); Assert.IsNull(g.ResetAttrsWhy(), "cấp 29 vẫn tẩy được");
+            c.Lvl = Attrs.FREE_RESET_LVL; double pts = c.AttrPts, v = c.Attr[Attrs.ATTR_IDS[0]], rev = g.Rev;
+            Assert.IsTrue(g.ResetAttrsWhy() != null && !g.ResetAttrs(), "từ cấp 30 mà vẫn tẩy miễn phí");
             Assert.IsTrue(c.AttrPts == pts && c.Attr[Attrs.ATTR_IDS[0]] == v && v == 5 && g.Rev == rev, "bị từ chối mà state vẫn đổi");
         }
 

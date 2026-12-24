@@ -189,9 +189,38 @@ namespace LacKiem.Sim
         /// thêm ở giai đoạn B, C. Auto và giao diện hỏi hàm này, không tự xét.
         /// </summary>
         public static bool CanEquip(Char c, Item it) => EquipWhy(c, it) == null;
-        /// <summary>Vì sao chưa mặc được món (null là mặc được): món JX2 theo yêu cầu của mẫu (cấp, giới tính, hệ phái); đồ lớp nền mặc tự do</summary>
+        /// <summary>
+        /// Vũ khí hợp phái (chủ dự án 24/12/2026: "mỗi phái chỉ được đeo đúng vũ khí của phái đó"): Tân Thủ dùng mọi loại; đã vào phái thì
+        /// chỉ loại của nhánh (WeaponTypesOf), ví dụ Cái Bang Tĩnh Y và Thiếu Lâm Võ Tông chỉ đeo bao tay. Món không phải vũ khí, vũ khí
+        /// chưa có loại (đồ cũ) thì coi là hợp. Không tạo object (calcStats gọi qua InactiveWhy)
+        /// </summary>
+        public static bool WeaponFits(Char c, Item it)
+        {
+            if (it == null || string.IsNullOrEmpty(it.WeaponType) || c.Sect == "tanthu") return true;
+            var ts = WeaponTypesOf(c);
+            for (int i = 0; i < ts.Count; i++) if (ts[i] == it.WeaponType) return true;
+            return false;
+        }
+        /// <summary>Đang cầm vũ khí dùng được (có món, hợp phái, chưa hỏng): không có thì không thi triển được chiêu, chỉ đánh thường</summary>
+        public static bool Armed(Char c) { var w = c.Equip["weapon"]; return w != null && IsActive(c, w); }
+        /// <summary>Tên các loại vũ khí nhánh của nhân vật dùng được, nối "hoặc" (lời báo không đeo được vũ khí)</summary>
+        public static string WeaponTypeNames(Char c)
+        {
+            var ts = WeaponTypesOf(c); var names = new List<string>();
+            foreach (var t in ts) names.Add((Equipment.WEAPON_TYPES[t]?.Name ?? t).ToLowerInvariant());
+            return string.Join(" hoặc ", names);
+        }
+        /// <summary>
+        /// Vì sao chưa mặc được món (null là mặc được): vũ khí không hợp phái (WeaponFits); món JX2 theo yêu cầu của mẫu (cấp, giới tính,
+        /// hệ phái); đồ lớp nền mặc tự do
+        /// </summary>
         public static string EquipWhy(Char c, Item it)
         {
+            if (!WeaponFits(c, it))
+            {
+                var b = Skills.Branch(c.Sect, c.Branch);
+                return "Không thể đeo vũ khí này: " + Skills.SECTS[c.Sect].Name + (b != null ? " " + b.Name : "") + " chỉ dùng " + WeaponTypeNames(c) + ".";
+            }
             var t = Jx2Items.Get(it?.T); if (t == null) return null;
             if (c.Lvl < t.Lvl) return "Cần đạt cấp " + Js.Num(t.Lvl) + ".";
             bool nu = c.Gender == "nu";
@@ -208,18 +237,13 @@ namespace LacKiem.Sim
         public const string WHY_BROKEN = "broken", WHY_WEAPON = "weapon";
         /// <summary>
         /// Vì sao món đang mặc không có hiệu lực ('broken' | 'weapon'), null là có hiệu lực. Món mất hiệu lực vẫn nằm trên người, chỉ không cộng gì.
-        /// Luật loại vũ khí chỉ xét khi `weaponRule` bật (mặc định theo WEAPON_TYPE_RULE, đang tắt); vũ khí chưa có loại thì không xét.
-        /// calcStats gọi hàm này cho từng món, nên không tạo object.
+        /// Luật loại vũ khí theo WeaponFits khi `weaponRule` bật (mặc định theo WEAPON_TYPE_RULE, bật từ 24/12/2026): vũ khí không hợp phái
+        /// còn nằm trên người (save cũ, vừa đổi nhánh) thì không cộng gì. calcStats gọi hàm này cho từng món, nên không tạo object.
         /// </summary>
         public static string InactiveWhy(Char c, Item it, bool weaponRule = Equipment.WEAPON_TYPE_RULE)
         {
             if (it.Dur <= 0) return WHY_BROKEN;
-            if (weaponRule && !string.IsNullOrEmpty(it.WeaponType))
-            {
-                var ts = WeaponTypesOf(c); bool has = false;
-                for (int i = 0; i < ts.Count; i++) if (ts[i] == it.WeaponType) { has = true; break; }
-                if (!has) return WHY_WEAPON;
-            }
+            if (weaponRule && !WeaponFits(c, it)) return WHY_WEAPON;
             return null;
         }
         public static bool IsActive(Char c, Item it) => it != null && InactiveWhy(c, it) == null;
