@@ -14,7 +14,7 @@ Game chơi một mình, không giao dịch giữa người chơi. Vì vậy "kh�
 
 Tỉ giá ở sạp (chủ dự án chốt 24/12/2026): 1 linh thạch = 1 vàng. Món Ngự Các bày ở sạp bot online và chợ ủy thác giá bằng giá linh thạch ở Ngự Các × 1 vàng (`GiangHo.LT_BAC`).
 
-Đổi tiền: tiền thường đổi được lấy linh thạch khóa với giá 2 vàng một viên, làm nơi tiêu vàng thừa ở cuối game (đã chốt). Mọi tỉ giá, giá dịch vụ, tỉ lệ rơi nằm chung một file dữ liệu `Assets/Game/Core/Data/Economy.cs` để đổi nhanh. Không có cách nào đổi ra linh thạch thường.
+Đổi tiền: không có cách nào đổi tiền thường lấy linh thạch khóa hay linh thạch thường (chủ dự án 24/12/2026 bỏ quầy đổi 2 vàng một viên linh thạch khóa ở Thương nhân). Mọi tỉ giá, giá dịch vụ, tỉ lệ rơi nằm chung một file dữ liệu `Assets/Game/Core/Data/Economy.cs` để đổi nhanh.
 
 ## 2. Nguồn thu
 
@@ -200,4 +200,4 @@ Tiền "bạc" hiện có đổi 1:1 thành Đồng. Nhân vật cấp 60 hiện
 
 ## 9. Đã chốt
 
-Chi phí trùng sinh, ngày theo GMT+7, tỉ giá đổi linh thạch khóa (để trong dữ liệu, đổi dễ), tỉ lệ 5 bậc hiếm và lượt làm mới miễn phí mỗi ngày của Thiên Khố, số liệu nhóm A, B, C ở mức tạm thời.
+Chi phí trùng sinh, ngày theo GMT+7, tỉ lệ 5 bậc hiếm và lượt làm mới miễn phí mỗi ngày của Thiên Khố, số liệu nhóm A, B, C ở mức tạm thời.

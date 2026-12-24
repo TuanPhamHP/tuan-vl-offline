@@ -395,12 +395,6 @@ namespace LacKiem.Sim
             if (GhOn) GhReact(ok ? "enh_ok" : "enh_fail", Items.ItemName(it), it.Plus);
             Refresh(); return ok ? "ok" : "fail";
         }
-        /** Đổi tiền thường lấy linh thạch khóa ở chỗ thương nhân, giá rất cao */
-        public double BuyStone(double n)
-        {
-            var c = C; if (!Near("merchant")) return 0; n = Math.Min(n, Math.Floor(c.Money / Economy.LSK_PRICE)); if (n <= 0) return 0;
-            c.Money -= n * Economy.LSK_PRICE; c.LsK += n; Rev++; return n;
-        }
         /** Mua n bình phẩm cấp t ở Dược sư; trả về số bình mua được */
         public double BuyPot(string k, double n, int t)
         {

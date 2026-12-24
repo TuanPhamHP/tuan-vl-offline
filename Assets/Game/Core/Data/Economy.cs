@@ -115,10 +115,6 @@ namespace LacKiem.Data
         public static double SumonMoney(double lvl) => SUMON_MONEY + SUMON_MONEY_LVL * lvl;
         public static double SumonPts(bool round) => SUMON_PTS + (round ? SUMON_ROUND_PTS : 0);
 
-        /* ---------- Đổi tiền ---------- */
-        /// <summary>Giá một viên linh thạch khóa khi đổi bằng tiền thường</summary>
-        public static readonly double LSK_PRICE = Vang(2);
-
         /* ---------- Nhóm A: giá cố định ---------- */
         /// <summary>Thần hành tới map không phải trấn</summary>
         public const double TRAVEL_FEE = 500;
