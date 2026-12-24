@@ -789,13 +789,13 @@ namespace LacKiem.Sim
             // Sát thương theo % sinh lực tối đa của mục tiêu chỉ khi đánh người (SkillDef.HpPct; quái nhận FlatNpc như JX2)
             if (Tr(sd?.HpPct) && (dst.Kind != "mob" || (Duel != null && dst.Id == Duel.MobId))) d += sd.HpPct.Value * dst.St.HpMax;
             d *= 1 - Math.Min(0.7, dst.St.Dr + Mod(dst, ModK.Dr));
-            // Lôi đài: đòn giữa người chơi và đấu thủ giảm theo Arena.PVP_DMG, áp như nhau cho cả hai chiều
-            bool pvp = Duel != null && ((src == Player && dst.Id == Duel.MobId) || (dst == Player && src.Id == Duel.MobId));
-            if (pvp) d *= Arena.PVP_DMG;
+            // Lôi đài: đòn giữa người chơi và đấu thủ nhân Arena.PVP_DMG, áp như nhau cho cả hai chiều; pvk là hệ số đó, độc của đòn dùng lại
+            bool pvp = Duel != null && ((src == Player && dst.Id == Duel.MobId) || (dst == Player && src.Id == Duel.MobId)); double pvk = 1;
+            if (pvp) d *= pvk = Arena.PVP_DMG;
             // PK với bot giang hồ: đòn giữa người chơi và bot nhân GiangHo.PK_DMG ở cả hai chiều
-            else if (Pcs.Count > 0 && ((src == Player && dst.Kind == "pc") || (dst == Player && src.Kind == "pc"))) { pvp = true; d *= GiangHo.PK_DMG; }
-            // Chiến trường: đòn giữa người với người (người chơi, đồng đội, bot địch) nhân cùng hệ số PK (chien-truong.md mục 9)
-            else if (Bf != null && BfPerson(src) && BfPerson(dst)) { pvp = true; d *= GiangHo.PK_DMG; }
+            else if (Pcs.Count > 0 && ((src == Player && dst.Kind == "pc") || (dst == Player && src.Kind == "pc"))) { pvp = true; d *= pvk = GiangHo.PK_DMG; }
+            // Chiến trường: đòn giữa người với người (người chơi, đồng đội, bot địch) nhân ChienTruong.PVP_DMG (chien-truong.md mục 9)
+            else if (Bf != null && BfPerson(src) && BfPerson(dst)) { pvp = true; d *= pvk = ChienTruong.PVP_DMG; }
             // Tăng sát thương lên quái (Thích Cốt Ấn của Minh Giáo, Stats.NpcP), không áp lên đấu thủ lôi đài
             else if (src == Player && dst.Kind == "mob") d *= 1 + src.St.NpcP;
             // Xác suất giảm nửa sát thương nhận (dòng đồ JX2, Buff HalfDmg); chỉ gieo attrRng khi có xác suất
@@ -824,10 +824,10 @@ namespace LacKiem.Sim
             // Hiệu ứng xấu có xác suất: đòn đang ra gieo một lần mỗi lần tung (pend.Proc); đạn, vùng còn lại sau khi đòn đã dứt (hoặc khi
             // đang ra chiêu khác) thì gieo mỗi lần trúng bằng procRng (cầm khúc, vũ đạo, bẫy của JX2 gieo mỗi nhịp)
             bool proc = !Tr(sd?.Debuff?.Chance) || src != Player || (pend != null && pend.Sd.Id == sd.Id ? pend.Proc : procRng.Chance(sd.Debuff.Chance.Value));
-            if (sd?.Debuff != null && dst.Hp > 0 && proc) PutDebuff(src, dst, sd, sd.Debuff, sd.Id, pvp);
+            if (sd?.Debuff != null && dst.Hp > 0 && proc) PutDebuff(src, dst, sd, sd.Debuff, sd.Id, pvk);
             // Hiệu ứng xấu thứ hai có xác suất riêng (SkillDef.Debuff2: ngủ của Tĩnh Dạ Tư, chảy máu của Phong Cổ), gieo mỗi lần trúng bằng ccRng
             if (sd?.Debuff2 != null && dst.Hp > 0 && (!Tr(sd.Debuff2.Chance) ? sd.Debuff2.Chance == null : ccRng.Chance(Math.Min(1, sd.Debuff2.Chance.Value))))
-                PutDebuff(src, dst, sd, sd.Debuff2, sd.Id + "+", pvp);
+                PutDebuff(src, dst, sd, sd.Debuff2, sd.Id + "+", pvk);
             // Hiệu ứng kích hoạt (dòng đồ, chiêu khai báo Procs): người chơi đánh trúng quái, hoặc quái đánh trúng người chơi; không trong trận lôi đài
             if ((procs.Count > 0 || (Player.Buffs.Count > 0 && Player.Buffs.Exists(b => b.Procs != null))) && !pvp)
             {
@@ -848,7 +848,7 @@ namespace LacKiem.Sim
         /// lực đánh, tiềm năng (DpsK) và điểm cố định (DpsFlat) của người tung lúc gắn; hiệu ứng theo tiềm năng (DebuffK); ấn (Wound) tính
         /// sẵn độc của nó; kháng khống chế của dst
         /// </summary>
-        void PutDebuff(Actor src, Actor dst, SkillDef sd, Buff db, string id, bool pvp)
+        void PutDebuff(Actor src, Actor dst, SkillDef sd, Buff db, string id, double pvk)
         {
             double lv = SkillLv(sd.Id); bool bossy = dst.Def?.Boss == true;
             if (bossy && src == Player && (db.Stun == true || db.Root == true)) Emit(new ResistEvent { X = dst.X, Y = dst.Y, Id = dst.Id, Skill = sd.Id });
@@ -857,26 +857,26 @@ namespace LacKiem.Sim
             nb.Stun = bossy ? false : db.Stun; nb.Root = bossy ? false : db.Root; nb.Sleep = bossy ? false : db.Sleep; nb.Silence = bossy ? false : db.Silence;
             nb.Slow = bossy ? (db.Slow ?? 0) * 0.4 : db.Slow; nb.AtkSlow = bossy && Tr(db.AtkSlow) ? db.AtkSlow.Value * 0.4 : db.AtkSlow;
             bool npc = dst.Kind == "mob" && (Duel == null || dst.Id != Duel.MobId);
-            nb.Dps = DotOf(src, sd, db, lv, pvp, npc); nb.Tick = 0.5;
+            nb.Dps = DotOf(src, sd, db, lv, pvk, npc); nb.Tick = 0.5;
             // Ấn chờ (Wound): hiệu ứng theo tiềm năng thuộc về ấn khi phát, ấn đang chờ thì không tự làm chậm, giảm phòng
             if (sd.DebuffK != null && db.Wound == null) DebuffAttr(nb, sd.DebuffK, src, bossy);
             if (db.Wound != null)
             {
                 var w = db.Wound.Clone(); w.Id = sd.Id + ":thuong"; w.Name = sd.Name; w.T = w.Dur; w.Src = src.Id; w.Color = sd.Color; w.Good = false;
                 if (sd.DebuffK != null) DebuffAttr(w, sd.DebuffK, src, bossy);
-                w.Dps = DotOf(src, sd, db.Wound, lv, pvp, npc); w.Tick = 0.5; nb.Wound = w;
+                w.Dps = DotOf(src, sd, db.Wound, lv, pvk, npc); w.Tick = 0.5; nb.Wound = w;
             }
             if (!bossy) CcResist(dst, nb, sd);
             AddBuff(dst, nb);
         }
         /// <summary>
         /// Độc mỗi giây của hiệu ứng xấu db (phần theo lực đánh, theo tiềm năng của chiêu, điểm cố định; lên quái nhân thêm DpsNpcK); null khi
-        /// db không có độc
+        /// db không có độc; pvk là hệ số đòn giữa người với người của đòn gây độc (lôi đài, PK, chiến trường), 1 khi đánh quái
         /// </summary>
-        double? DotOf(Actor src, SkillDef sd, Buff db, double lv, bool pvp, bool npc)
+        double? DotOf(Actor src, SkillDef sd, Buff db, double lv, double pvk, bool npc)
         {
             if (!Tr(db.Dps) && !Tr(db.DpsFlat)) return null;
-            return ((db.Dps ?? 0) * Atk(src, DmgOf(sd)) + AttrBonus(src, sd.DpsK) + (db.DpsFlat ?? 0)) * (Skills.IsNew(sd) ? 1 : 1 + 0.1 * (lv - 1)) * (1 + src.St.DotP) * (pvp ? Arena.PVP_DMG : 1)
+            return ((db.Dps ?? 0) * Atk(src, DmgOf(sd)) + AttrBonus(src, sd.DpsK) + (db.DpsFlat ?? 0)) * (Skills.IsNew(sd) ? 1 : 1 + 0.1 * (lv - 1)) * (1 + src.St.DotP) * pvk
                 * (npc ? 1 + (db.DpsNpcK ?? 0) : 1);
         }
         /// <summary>

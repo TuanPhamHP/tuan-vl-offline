@@ -108,11 +108,12 @@ namespace LacKiem.Data
         /// <summary>
         /// PK (vòng 6): bot hiếu chiến từ PK_DOSAT_WAR bật Đồ sát (10 bot, chủ dự án chốt 23/12/2026; trước là 0,72 ra 17 bot dù tài liệu ghi 5%), từ PK_CHIEN_WAR bật Chiến đấu; bot Đồ sát hay bot đang thù
         /// người chơi (thân thiện từ PK_REVENGE_FR trở xuống) thấy người chơi trong PK_SEEK ô ở map ngoài thì đánh, người chơi ra xa PK_DROP ô
-        /// thì thôi; sát thương giữa người chơi và bot nhân PK_DMG; mỗi lần giao chiến bot uống tối đa PK_POTS bình; bị người chơi giết thì
+        /// thì thôi; sát thương và độc giữa người chơi và bot nhân PK_DMG (chủ dự án 24/12/2026: đúng 1, đánh thật như JX2, phòng thủ hai bên
+        /// đã giảm; trước là 0,1 nên bot cấp 21 chỉ trúng 8 tới 10 máu vào người chơi cấp 14 không đồ); mỗi lần giao chiến bot uống tối đa PK_POTS bình; bị người chơi giết thì
         /// thân thiện giảm PK_FR_KILL. Mỗi điểm PK làm chết mất thêm PK_LOSS_PER phần kinh nghiệm, tối đa thêm PK_LOSS_MAX lần. Giữ tối đa
         /// PK_FOES_MAX cừu nhân
         /// </summary>
-        public const double PK_DOSAT_WAR = 0.85, PK_CHIEN_WAR = 0.35, PK_SEEK = 12, PK_DROP = 25, PK_DMG = 0.1, PK_REVENGE_FR = -30, PK_FR_KILL = 40;
+        public const double PK_DOSAT_WAR = 0.85, PK_CHIEN_WAR = 0.35, PK_SEEK = 12, PK_DROP = 25, PK_DMG = 1, PK_REVENGE_FR = -30, PK_FR_KILL = 40;
         /// <summary>
         /// Luật JX2 (chủ dự án 24/12/2026): điểm PK từ 0 tới PK_MAX, mỗi mạng hạ gục khi Đồ sát +1; từ PK_RED điểm thanh máu chuyển đỏ. Bot Chiến
         /// đấu hiếu chiến từ PK_CHIEN_HUNT trở lên tự săn người chơi ở phe Chiến đấu khác và người Đồ sát (ước lượng; bot Chiến đấu khác chỉ

@@ -30,6 +30,11 @@ namespace LacKiem.Data
         public const double RETREAT_AT = 0.25, BACK_AT = 0.95;
         /// <summary>Hồi máu, nội lực mỗi giây (phần) khi đứng trong vùng hòa bình</summary>
         public const double CAMP_REGEN = 0.12;
+        /// <summary>
+        /// Đòn và độc giữa người với người trong trận (người chơi, đồng đội, bot địch) nhân hệ số này. Chủ dự án 24/12/2026: đúng 1 như PK
+        /// giang hồ, đánh thật vì phòng thủ hai bên đã giảm (bản duyệt đầu là 10%, dùng chung hệ số PK cũ)
+        /// </summary>
+        public const double PVP_DMG = 1;
 
         /// <summary>
         /// Chỗ đứng của mỗi phe: lối ra hậu doanh trong script JX2 (Tống (1593, 3668), Liêu (1893, 3687)), quy sang ô của bản đồ jx884.

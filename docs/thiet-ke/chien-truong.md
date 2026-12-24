@@ -93,6 +93,7 @@ Chủ dự án duyệt ngày 24/12/2026 trên trang duyệt. Các mục dưới 
 - **Tuyết hận:** có, nhưng nhẹ hơn JX2: mức thấp nhất công +15%, máu +15%; mức cao nhất công +30%, máu +30%.
 - **Bot nói chuyện:** có, hài hước, khiêu khích cay cú "kiểu siêu trẻ trâu"; bộ câu gửi duyệt.
 - **Auto:** không cho auto trong chiến trường; người chơi tự đánh.
+- **Hệ số đòn giữa người với người:** ngày 24/12/2026 chủ dự án đổi từ 10% thành 1 (`ChienTruong.PVP_DMG`, tách khỏi hệ số PK giang hồ nhưng cùng mức), vì phòng thủ hai bên đã giảm sát thương; độc cũng theo hệ số này. Chỗ ghi 10% ở mục 5 và ở dòng đầu mục này là số cũ.
 - **Hiệu năng:** vẽ đầy đủ người gần, người xa giản lược; nhân vật có thể không nét lắm nhưng **hiệu ứng chiêu bắt buộc đủ** (không cắt hiệu ứng để giữ khung hình).
 
 ## 10. Tiến độ
@@ -103,7 +104,7 @@ Chủ dự án duyệt ngày 24/12/2026 trên trang duyệt. Các mục dưới 
 - Bot phe ta là đồng đội (`Kind "ally"`) nhưng không theo người chơi; bot phe địch là `Kind "bf"` nằm trong `Mobs` (chiêu của phe ta trúng nó), phát chiêu bằng `FoeResolve` với mục tiêu riêng; đạn, vùng của chúng trúng cả người chơi và đồng đội (`TickProj`, `TickZones` thêm `Allies` khi có trận). Cả hai phe dựng nhân vật bằng `BotChar` chung với tổ đội, từ 100 người chơi ảo giang hồ xáo lại mỗi trận.
 - Chỗ đứng mỗi phe là lối ra hậu doanh trong script JX2 (Tống (219,5; 319,5), Liêu (325,5; 225,5) trên lưới game), vùng hòa bình bán kính 6 ô: không đánh được, không bị đánh, hồi 12% máu và nội lực mỗi giây. Hậu doanh Tống gốc là vùng tách riêng nối bằng trap nên lưới game đã bỏ; dựng lại ở vòng 3 cùng ngự đạo.
 - Bot: chuẩn bị thì đứng ở hậu doanh; khai chiến thì tiến qua thôn giữa về phía hậu doanh địch, thấy địch trong 16 ô thì đánh, dưới 25% máu thì rút về hậu doanh, đầy 95% thì ra lại. Gục 10 giây rồi dậy ở hậu doanh. Người chơi cũng vậy, không mất kinh nghiệm, không điểm PK, không có hộp trọng thương. Auto tạm nghỉ trong trận.
-- Đòn giữa người với người nhân hệ số PK giang hồ (10%). Chỉ hiện số sát thương của đòn người chơi đánh và đòn trúng người chơi.
+- Đòn giữa người với người nhân hệ số PK giang hồ (10%; từ 24/12/2026 là `ChienTruong.PVP_DMG` = 1, xem mục 9). Chỉ hiện số sát thương của đòn người chơi đánh và đòn trúng người chơi.
 - Điểm phe tạm là số mạng hạ được; hết giờ phe nhiều mạng hơn thắng, về lại chỗ cũ. Nạp save đang ở chiến trường thì đứng ở Biện Kinh, lượt đã mất.
 - Đo: hai trận thử (người chơi đứng ở hậu doanh) mỗi phe hạ khoảng 30 tới 50 mạng, một trận phe địch thắng 34 so với 31, một trận phe ta thắng 47 so với 21; sim một trận 20 phút mất khoảng 25 giây (khoảng 1 ms mỗi nhịp cho 44 bot). Sim 15 giờ của 10 phái giống hệt từng số với trước khi có chiến trường.
 - Chưa làm ở vòng này: màu tên theo phe, bảng điểm trên HUD, đồng hồ (vòng 4); hiệu năng vẽ 45 người trên điện thoại (vòng 6).

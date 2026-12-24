@@ -31,10 +31,12 @@ namespace LacKiem.Data
         /// vùng, hiệu ứng xấu như của người chơi. Mức hệ số 1 là đúng một bản sao của người chơi.
         /// </summary>
         /// <summary>
-        /// Sát thương giữa người với người trên lôi đài nhân hệ số này, cho cả hai chiều như nhau. Cần vì một đòn của nhân vật cấp 60
-        /// đủ chiêu lấy khoảng 70% máu của chính nó: hai bản sao đánh nhau không giảm thì trận xong trong 5 giây, ai ra tay trước thắng.
+        /// Sát thương, độc và khiên giữa người với người trên lôi đài nhân hệ số này, cho cả hai chiều như nhau. Chủ dự án 24/12/2026: đúng 1
+        /// như PK giang hồ và chiến trường, đánh thật vì phòng thủ hai bên đã giảm. Trước là 0,07, vì một đòn của nhân vật cấp 60 đủ chiêu
+        /// lấy khoảng 70% máu của chính nó: hai bản sao đánh nhau không giảm thì trận xong trong 5 giây, ai ra tay trước thắng. Số đo bên
+        /// dưới làm với 0,07.
         /// </summary>
-        public const double PVP_DMG = 0.07;
+        public const double PVP_DMG = 1;
         /// <summary>Mỗi bên uống tối đa POTS bình sinh lực mỗi trận; đấu thủ uống khi máu dưới POT_AT, cùng bậc bình người chơi mang</summary>
         public const int POTS = 3; public const double POT_AT = 0.45;
         /// <summary>Giây đấu thủ ngập ngừng giữa hai chiêu, như người bấm tay; không có thì nó nối chiêu khít từng nhịp và auto không thắng nổi</summary>
