@@ -295,13 +295,21 @@ namespace LacKiem.Save
             }
         }
         /// <summary>
-        /// Thế Lực (docs/thiet-ke/the-luc.md mục 6): không phải object hay đọc không ra kiểu TlState thì bỏ cả khối (Game dựng lại khởi đầu khi đủ
-        /// cấp); số âm, mã cây, đan phương, việc lạ thì Game.TlFix đưa về giá trị an toàn lúc chạy và ghi nhật ký Thế Lực
+        /// Tiểu Thế Giới (docs/thiet-ke/the-luc.md mục 6): không phải object hay đọc không ra kiểu TlState thì bỏ cả khối (Game dựng lại khởi đầu
+        /// khi đủ cấp), trừ phần đan đã dùng dị dạng thì chỉ bỏ phần đó; số âm, mã cây, đan phương, việc lạ thì Game.TlFix đưa về giá trị an toàn
+        /// lúc chạy và ghi nhật ký
         /// </summary>
         static void FixTheLuc(JObject c)
         {
             if (Nullish(c["theLuc"])) { c.Remove("theLuc"); return; }
             if (!(c["theLuc"] is JObject o)) { c.Remove("theLuc"); return; }
+            // Phần đan đã dùng (bản 4) dị dạng thì chỉ bỏ dòng sai, không bỏ cả khối
+            if (!Nullish(o["pill"]))
+            {
+                if (!(o["pill"] is JObject pl)) o.Remove("pill");
+                else foreach (var pr in new List<JProperty>(pl.Properties())) if (!IsNum(pr.Value)) pr.Remove();
+            }
+            foreach (var k in new[] { "ngo", "tuViDay", "tuViN" }) if (!Nullish(o[k]) && !IsNum(o[k])) o.Remove(k);
             try { Json.FromTree<TlState>(o); } catch (Exception) { c.Remove("theLuc"); }
         }
         static bool AllNum(JArray a) { foreach (var t in a) if (!IsNum(t)) return false; return true; }

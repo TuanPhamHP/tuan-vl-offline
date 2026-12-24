@@ -204,7 +204,7 @@ namespace LacKiem.Data
         public static string MatKey(string id, bool locked) => (locked ? LOCK_KEY : FREE_KEY)[id] ?? (locked ? LOCK : "") + (MAT_ALIAS[id] ?? id);
 
         /// <summary>Món dùng được bằng nút "Dùng" trong Túi đồ (Game.UseGoods): hiện chỉ hai món đan ủy thác</summary>
-        public static bool Usable(string id) => id == Economy.PILL || id == Economy.PILL_DAI || id == BAG_EXT_ITEM || id == DuaThu.CHEST || Jx2Books.Usable(id) || TheLuc.BagSplit(id).recipe == "hoi_khi_dan";
+        public static bool Usable(string id) => id == Economy.PILL || id == Economy.PILL_DAI || id == BAG_EXT_ITEM || id == DuaThu.CHEST || Jx2Books.Usable(id) || TheLuc.Usable(id);
         /// <summary>
         /// Món mở trang hành trang mở rộng thứ hai (vật phẩm 2/1/31527 "Mở rộng hành trang" của JX2: "Dùng xong sẽ mở trang hành trang mở rộng
         /// thứ hai"); tên, lời dẫn, tranh của agent thiết kế (Túi Không Đáy Lắm). Bán ở Ngự Các mục Thông Thiên cạnh món mở rộng rương

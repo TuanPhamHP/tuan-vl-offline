@@ -189,6 +189,20 @@ Thứ tự đã duyệt: thiết kế giao diện, tranh, chữ hiển thị tr�
 - **Test:** `HoaSinhLinhDanTaiLinhDanCu`, `DaoDongVuiTheoCanh`.
 - **Chụp:** `-lk-panel sm:detu:hoasinh` (bảng hóa sinh), `sm:son_mon+` (đảo cảnh Động Thiên, 10 cư dân).
 
+**Vòng 3 (24/12/2026, đan có công dụng, cây và đan phương mới theo cảnh; tên cây mới, tranh cây và đan mới đều tạm).**
+
+- **Cây mới** (`TheLuc.CROPS`, trường `MinLvl` là cấp Lõi mở cây, `Art` là cây cũ cho mượn tranh tạm): Huyết Sâm ở Linh Vực, Kim Cốt Thảo và Long Nha Quả ở Động Thiên, Ngộ Đạo Quả ở Thái Hư (chín sau 30 ngày). Cây chưa mở thì không mua hạt, không gieo, không đặt gieo lại được; quầy hạt ở Kho chỉ bày cây đã mở. Trúc Cơ Quả, Trúc Cơ Đan giữ luật cũ.
+- **Đan phương mới** (`TheLuc.RECIPES`, mở theo `MinLvl`, học bằng nguyên khí): Tu Vi Đan (Hỗn Độn, 300), Huyết Khí Đan, Nguyên Khí Đan, Dưỡng Huyết Đan (Linh Vực), Kim Cốt Đan, Hộ Tâm Đan, Long Lực Đan, Thần Niệm Đan (Động Thiên), Tiểu, Đại, Thiên Ngộ Đạo Đan (Thái Hư, Hồng Mông, Vô Cực; 30.000, 80.000, 200.000). Đan phòng ghi các đan phương mở ở cảnh kế tiếp và công dụng của đan đang chọn.
+- **Công dụng** (`TlRecipeDef.Use`): lấy đan ra túi ở Kho rồi bấm Dùng ở Túi đồ (`Game.TlUse`).
+  - Tám đan chỉ số cộng vĩnh viễn 0,1%, 0,15%, 0,25%, 0,5% theo phẩm vào chỉ số cuối của nhân vật (đã cộng đồ), mỗi chỉ số tối đa 10% (`STAT_PCT`, `PILL_CAP`, nhân trong `Chars.CalcStats`). Tụ Linh Đan có từ đầu vì đã là đan thưởng linh dân, dùng cho nhân vật thì cộng hồi nội lực.
+  - Tu Vi Đan cho 0,5%, 1%, 2%, 4% kinh nghiệm của cấp đang đứng, mỗi ngày thật tối đa 10 viên; mẻ chỉ ra Cực phẩm khi Lõi từ Tiểu Thiên (`CucLvl`).
+  - Ngộ Đạo Đan cho 1, 2, 3 điểm tiềm năng, tổng tối đa 30 (`NGO_MAX`); tẩy điểm, trùng sinh, bái sư cộng lại phần này (`TlAttrBonus`). Mẻ chỉ thành khi đạt Cực phẩm rồi qua thêm 5%, 2%, 1% (`Rare`), thành thì luôn là Cực phẩm.
+- **Ủy thác, khách hư không:** thêm hạt, đan phương, thu mua, đơn hàng của cây và đan mới, chỉ ra khi Lõi đã mở.
+- **Save:** khối `theLuc` lên bản 4: `pill` (phần trăm theo chỉ số), `ngo`, `tuViDay`, `tuViN`. Phần này dị dạng thì chỉ bỏ phần đó (`SaveFile.FixTheLuc`), quá trần thì kẹp về trần (`TlFix`).
+- **Chưa làm:** bày Ngộ Đạo Đan ở chợ ủy thác và cho bot thu theo giá tham chiếu x^x × 3.000 vàng (để vòng 5 cùng cân bằng); tên cây mới, tranh cây và đan mới chờ agent thiết kế.
+- **Test:** `DanChiSoCongVinhVienToiTran`, `TuViDanMoiNgayMuoiVien`, `NgoDaoDanChoDiemTiemNangToiBaMuoi`, `CayVaDanPhuongMoTheoCanh`, `TuViDanCucPhamTuTieuThienVaNgoDaoChiThanhKhiCuc`.
+- **Chụp:** `-lk-panel sm:dan!+` (Đan phòng ở Động Thiên), `sm:kho+` (quầy hạt sáu cây).
+
 ## 10. Ràng buộc kỹ thuật cho tranh
 
 Gói dữ liệu bản web (`.data.unityweb`) đang 24,68 MiB, trần Cloudflare 25 MiB (`docs/deploy-web.md` mục 4). Tranh mới phải thay tranh Thế Lực cũ chứ không cộng thêm, hoặc đi kèm cách tách gói. Tranh Thế Lực hiện:

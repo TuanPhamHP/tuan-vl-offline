@@ -325,8 +325,108 @@ namespace LacKiem.Tests
             Assert.IsNull(g.TlTakeOut(k, 3));
             Assert.AreEqual(1, g.TlCount(k)); Assert.AreEqual(3, g.C.Mats[BagId("hoi_khi_dan", 2)]);
             Assert.AreEqual(("hoi_khi_dan", 2), BagSplit(BagId("hoi_khi_dan", 2)));
-            g.TL.Store[PillKey("tu_linh_dan", 0)] = 1; Assert.IsNotNull(g.TlTakeOut(PillKey("tu_linh_dan", 0), 1), "đan chưa có công dụng để trong kho");
+            g.TL.Store[PillKey("truc_co_dan", 0)] = 1; Assert.IsNotNull(g.TlTakeOut(PillKey("truc_co_dan", 0), 1), "đan chưa có công dụng để trong kho");
             Assert.IsNotNull(g.TlTakeOut(k, 5), "không lấy quá số trong kho");
+        }
+
+        /// <summary>Cho n viên đan phẩm q vào túi nhân vật (qua kho rồi lấy ra như người chơi)</summary>
+        static string Give(Game g, string recipe, int q, double n)
+        {
+            g.TL.Store[PillKey(recipe, q)] = g.TL.Store[PillKey(recipe, q)] + n; Assert.IsNull(g.TlTakeOut(PillKey(recipe, q), n)); return BagId(recipe, q);
+        }
+
+        [Test]
+        public void DanChiSoCongVinhVienToiTran()
+        {
+            var g = NewG(); var t = g.TL; var p = g.Player; g.C.Lvl = 60; g.C.Attr["coluc"] = 300; g.C.Attr["thechat"] = 300; g.Refresh();
+            double hp0 = p.St.HpMax, pd0 = p.St.Pdef, pa0 = p.St.PatkMax, hr0 = p.St.HpRegen;
+            var id = Give(g, "huyet_khi_dan", 3, 30);
+            Assert.IsTrue(Shops.Usable(id)); StringAssert.Contains("0,5%", Shops.UseLine(id, false));
+            Assert.IsTrue(g.UseGoods(id)); Assert.AreEqual(STAT_PCT[3], t.Pill["hp"], 1e-12);
+            Assert.That(p.St.HpMax, Is.EqualTo(hp0 * 1.005).Within(100), "sinh lực tối đa +0,5% (từ 10.000 làm tròn xuống trăm)");
+            Assert.AreEqual(pd0, p.St.Pdef, "đan sinh lực không đụng ngoại phòng"); Assert.AreEqual(pa0, p.St.PatkMax);
+            // Tới trần +10%: viên cuối chỉ cộng phần còn thiếu, sau đó không dùng được nữa
+            t.Pill["hp"] = PILL_CAP - 0.001; Assert.IsTrue(g.UseGoods(id)); Assert.AreEqual(PILL_CAP, t.Pill["hp"], 1e-12);
+            StringAssert.Contains("đủ", g.UseGoodsWhy(id)); Assert.IsFalse(g.UseGoods(id));
+            Assert.That(p.St.HpMax, Is.EqualTo(hp0 * 1.1).Within(100));
+            // Tám đan, mỗi đan một chỉ số; đan chỉ số nào thì chỉ chỉ số đó tăng
+            foreach (var (rid, stat) in new[] { ("kim_cot_dan", "pdef"), ("long_luc_dan", "patk"), ("duong_huyet_dan", "hpReg"), ("tu_linh_dan", "mpReg") })
+            {
+                Assert.AreEqual(stat, Recipe(rid).Stat); var k = Give(g, rid, 3, 1); Assert.IsTrue(g.UseGoods(k)); Assert.AreEqual(STAT_PCT[3], t.Pill[stat], 1e-12);
+            }
+            Assert.That(p.St.HpRegen, Is.EqualTo(hr0 * 1.005).Within(1e-6), "hồi sinh lực nhân phần đan hồi sinh lực");
+            // Ngoại phòng, ngoại công làm tròn xuống: tới trần mới thấy rõ
+            t.Pill["pdef"] = PILL_CAP; t.Pill["patk"] = PILL_CAP; g.Refresh();
+            Assert.That(p.St.Pdef, Is.GreaterThanOrEqualTo(Math.Floor(pd0 * 1.1) - 1)); Assert.That(p.St.PatkMax, Is.GreaterThan(pa0));
+            // Lưu rồi nạp lại giữ phần đã cộng; phần đan dị dạng thì chỉ bỏ phần đó, không mất cả Tiểu Thế Giới
+            var h = new Game(SaveFile.Parse(SaveFile.Serialize(g.C), NOW), 3); h.Tick(0.05);
+            Assert.AreEqual(PILL_CAP, h.TL.Pill["hp"], 1e-12); Assert.AreEqual(p.St.HpMax, h.Player.St.HpMax);
+            var o = Newtonsoft.Json.Linq.JObject.Parse(SaveFile.Serialize(g.C)); var tl = (Newtonsoft.Json.Linq.JObject)o["theLuc"];
+            tl["pill"]["hp"] = "x"; tl["pill"]["la"] = 0.05; tl["ngo"] = "y"; tl["pill"]["pdef"] = 9;
+            var u = new Game(SaveFile.Parse(o.ToString(), NOW), 3); u.Tick(0.05);
+            Assert.IsNotNull(u.TL); Assert.AreEqual(t.Lvl, u.TL.Lvl); Assert.AreEqual(0, u.TL.Pill["hp"]); Assert.AreEqual(0, u.TL.Pill["la"]);
+            Assert.AreEqual(PILL_CAP, u.TL.Pill["pdef"], "quá trần thì kẹp về trần");
+        }
+
+        [Test]
+        public void TuViDanMoiNgayMuoiVien()
+        {
+            var g = NewG(); var c = g.C; var id = Give(g, "tu_vi_dan", 3, 12);
+            double need = World.XpNeed(c.Lvl, c.Rebirth), xp0 = c.Xp;
+            Assert.IsTrue(g.UseGoods(id)); Assert.AreEqual(xp0 + Js.Round(need * XP_PCT[3]), c.Xp, 1e-6);
+            for (int i = 1; i < TUVI_DAY; i++) Assert.IsTrue(g.UseGoods(id));
+            StringAssert.Contains("đủ", g.UseGoodsWhy(id)); Assert.AreEqual(2, c.Mats[id]);
+            c.Epoch += 86400e3; Assert.IsNull(g.UseGoodsWhy(id), "sang ngày mới dùng tiếp được");
+        }
+
+        [Test]
+        public void NgoDaoDanChoDiemTiemNangToiBaMuoi()
+        {
+            var g = NewG(); var t = g.TL; double a0 = g.C.AttrPts;
+            var dai = Give(g, "dai_ngo_dao_dan", 3, 1); Assert.IsTrue(g.UseGoods(dai));
+            Assert.AreEqual(2, t.Ngo); Assert.AreEqual(a0 + 2, g.C.AttrPts); Assert.AreEqual(t.Pts + 2, g.TlAttrBonus(), "tẩy điểm, trùng sinh cộng lại cả phần Ngộ Đạo");
+            t.Ngo = NGO_MAX - 1; var thien = Give(g, "thien_ngo_dao_dan", 3, 2); Assert.IsTrue(g.UseGoods(thien));
+            Assert.AreEqual(NGO_MAX, t.Ngo); Assert.AreEqual(a0 + 3, g.C.AttrPts, "viên cuối chỉ cho phần còn thiếu");
+            StringAssert.Contains("đủ", g.UseGoodsWhy(thien));
+        }
+
+        [Test]
+        public void CayVaDanPhuongMoTheoCanh()
+        {
+            var g = NewG(); var t = g.TL; t.Lt = 1e7;
+            StringAssert.Contains("Linh Vực", g.TlBuySeed("huyet_sam", 1)); StringAssert.Contains("Linh Vực", g.TlBuyRecipe("huyet_khi_dan"));
+            StringAssert.Contains("Linh Vực", g.TlSow(t.Plots[0].Id, "huyet_sam")); StringAssert.Contains("Linh Vực", g.TlSetOrder(t.Plots[0].Id, "huyet_sam", 0));
+            StringAssert.Contains("Thái Hư", g.TlBuyRecipe("tieu_ngo_dao_dan"));
+            t.Lvl = 11; Assert.IsNull(g.TlBuySeed("huyet_sam", 2)); Assert.IsNull(g.TlBuyRecipe("huyet_khi_dan")); Assert.IsNull(g.TlSow(t.Plots[0].Id, "huyet_sam"));
+            StringAssert.Contains("Động Thiên", g.TlBuyRecipe("kim_cot_dan"));
+            foreach (var r in RECIPES)
+            {
+                Assert.IsNotNull(Crop(r.Main.Crop), r.Id); foreach (var o in r.Others) Assert.IsNotNull(Crop(o.Crop), r.Id);
+                Assert.LessOrEqual(Crop(r.Main.Crop).MinLvl, r.MinLvl, $"{r.Id}: chủ dược mở trước hay cùng đan phương");
+                foreach (var o in r.Others) Assert.LessOrEqual(Crop(o.Crop).MinLvl, r.MinLvl, $"{r.Id}: nguyên liệu phụ mở trước");
+                Assert.LessOrEqual(r.Tier, CRAFT_MAX); if (r.Use == "stat") Assert.AreNotEqual(PillStatName(r.Stat), r.Stat, r.Id);
+            }
+        }
+
+        [Test]
+        public void TuViDanCucPhamTuTieuThienVaNgoDaoChiThanhKhiCuc()
+        {
+            var g = NewG(); var t = g.TL; t.Craft = CRAFT_MAX;
+            Assert.AreEqual(0, g.TlOdds("tu_vi_dan", 3, "vo").quals[3], "chưa tới Tiểu Thiên thì không ra Cực phẩm");
+            t.Lvl = 26; Assert.Greater(g.TlOdds("tu_vi_dan", 3, "vo").quals[3], 0.5);
+            // Ngộ Đạo Đan: tỷ lệ = xác suất Cực phẩm × 5%; mẻ thành luôn là Cực phẩm
+            t.Lvl = 46; t.Recipes.Add("tieu_ngo_dao_dan");
+            double pc = 0; { var (_, q) = g.TlOdds("tu_vi_dan", 3, "vo"); pc = q[3]; }
+            Assert.AreEqual(pc * 0.05 * 100, g.TlOdds("tieu_ngo_dao_dan", 3, "vo").rate, 1e-9);
+            int ok = 0;
+            for (int i = 0; i < 400; i++)
+            {
+                t.Store[HerbKey("ngo_dao_qua", 3)] = 1; t.Store[HerbKey("long_nha_qua", 0)] = 2; t.Store[HerbKey("kim_cot_thao", 0)] = 2;
+                Assert.IsNull(g.TlBrewStart("tieu_ngo_dao_dan", 3, "vo"));
+                if (t.Brew.Ok) { ok++; Assert.AreEqual(3, t.Brew.Qual); }
+                Assert.IsNull(g.TlBrewCancel());
+            }
+            Assert.That(ok, Is.InRange(1, 40), "khoảng 400 × 66% × 5% ≈ 13 mẻ thành");
         }
 
         [Test]

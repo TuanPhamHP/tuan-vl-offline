@@ -40,7 +40,7 @@ namespace LacKiem.Sim
                 V = STATE_V, Lvl = 1, Lt = START_LT, AutoBuy = true, Craft = 1, Furnace = 1, NextId = 1,
                 Rng = Js.ToUint32(0x71ea + (h & 0xfffff) + Math.Floor(C.Epoch / 1000) % 1e7),
                 Plots = new List<TlPlot>(), Recipes = new List<string>(), Disciples = new List<TlDisciple>(), Candidates = new List<TlDisciple>(),
-                Store = new JsMap<double>(), Log = new List<TlLog>(), Beasts = new List<TlBeast>(), Orders = new List<TlOrder>(),
+                Store = new JsMap<double>(), Log = new List<TlLog>(), Beasts = new List<TlBeast>(), Orders = new List<TlOrder>(), Pill = new JsMap<double>(),
             };
             foreach (var r in RECIPES) if (r.Buy <= 0) t.Recipes.Add(r.Id);
             C.TheLuc = t; tlRng = null;
@@ -59,7 +59,7 @@ namespace LacKiem.Sim
             var t = TL; tlFixed = true; int bad = 0;
             double Safe(double v, double min, double max) { if (double.IsNaN(v) || double.IsInfinity(v) || v < min || v > max) { bad++; return Math.Max(min, Math.Min(max, double.IsNaN(v) || double.IsInfinity(v) ? min : v)); } return v; }
             t.Plots ??= new List<TlPlot>(); t.Recipes ??= new List<string>(); t.Disciples ??= new List<TlDisciple>(); t.Candidates ??= new List<TlDisciple>();
-            t.Store ??= new JsMap<double>(); t.Log ??= new List<TlLog>(); t.Beasts ??= new List<TlBeast>(); t.Orders ??= new List<TlOrder>();
+            t.Store ??= new JsMap<double>(); t.Log ??= new List<TlLog>(); t.Beasts ??= new List<TlBeast>(); t.Orders ??= new List<TlOrder>(); t.Pill ??= new JsMap<double>();
             // Save phiên bản 1 (trước Linh thú viên, ủy thác, thời tiết): đơn ủy thác đầu có từ ngày sau, khách hư không ghé sau MERCHANT_FIRST ngày
             if (!(t.V >= 2)) { t.OrderNext = t.Day; t.MerchantNext = t.Day + MERCHANT_FIRST; }
             if (Weather(t.Weather).Id != t.Weather) { if (t.Weather != null) bad++; t.Weather = WEATHERS[0].Id; }
@@ -86,6 +86,8 @@ namespace LacKiem.Sim
             t.Day = Math.Floor(Safe(t.Day, 0, 1e9)); t.Secs = Safe(t.Secs, 0, SECONDS_PER_DAY); t.Refresh = Safe(t.Refresh, 0, 1e9);
             t.Craft = Math.Floor(Safe(t.Craft, 1, CRAFT_MAX)); t.CraftExp = Safe(t.CraftExp, 0, 1e9); t.Furnace = Math.Floor(Safe(t.Furnace, 1, FURNACES.Length));
             t.NextId = Math.Max(1, Safe(t.NextId, 1, 1e12));
+            foreach (var k in t.Pill.Keys()) if (PillStatName(k) == k) { t.Pill.Delete(k); bad++; } else t.Pill[k] = Safe(t.Pill[k], 0, PILL_CAP);
+            t.Ngo = Math.Floor(Safe(t.Ngo, 0, NGO_MAX)); t.TuViDay = Safe(t.TuViDay, 0, 1e9); t.TuViN = Math.Floor(Safe(t.TuViN, 0, TUVI_DAY));
             t.Recipes.RemoveAll(r => Recipe(r) == null); foreach (var r in RECIPES) if (r.Buy <= 0 && !t.Recipes.Contains(r.Id)) t.Recipes.Add(r.Id);
             foreach (var p in t.Plots)
             {
@@ -390,11 +392,11 @@ namespace LacKiem.Sim
             return l.Kind == "herb" ? Crop(l.Item) != null && l.Min < GRADES.Length : l.Kind == "pill" ? Recipe(l.Item) != null && l.Min < QUALS.Length : l.Kind == "sv" && Good(l.Item) != null;
         }
 
-        /// <summary>Loại hàng ủy thác này Tiểu Thế Giới làm ra được lúc này chưa (đan phương đã học, Trúc Cơ Quả từ cấp 2, đang nuôi linh thú cho sản vật đó)</summary>
+        /// <summary>Loại hàng ủy thác này Tiểu Thế Giới làm ra được lúc này chưa (cây đã mở theo cấp Lõi, Trúc Cơ Quả từ cấp 3, đan phương đã học, đang nuôi linh thú cho sản vật đó)</summary>
         bool TlOrderable(TlOrderKind k)
         {
             var t = TL;
-            if (k.Kind == "herb") return k.Item != "truc_co_qua" || t.Lvl >= 3;
+            if (k.Kind == "herb") return Crop(k.Item).MinLvl <= t.Lvl && (k.Item != "truc_co_qua" || t.Lvl >= 3);
             if (k.Kind == "pill") return t.Recipes.Contains(k.Item);
             foreach (var b in t.Beasts) if (Beast(b.Kind).Good == k.Item) return true;
             return false;
@@ -430,11 +432,12 @@ namespace LacKiem.Sim
             return o.Kind == "buy" && (Crop(o.Item) != null || Recipe(o.Item) != null);
         }
 
-        /// <summary>Khách hư không bày món này được không: đan phương chưa học (Trúc Cơ Đan từ cấp 2), còn chỗ nuôi linh thú, thu mua đan đã học</summary>
+        /// <summary>Khách hư không bày món này được không: đan phương chưa học và đã mở theo cấp Lõi (Trúc Cơ Đan từ cấp 3), hạt và thu mua cây đã mở, còn chỗ nuôi linh thú, thu mua đan đã học</summary>
         bool TlOfferable(TlOfferKind k)
         {
             var t = TL;
-            if (k.Kind == "recipe") return !t.Recipes.Contains(k.Item) && (k.Item != "truc_co_dan" || t.Lvl >= 3);
+            if (k.Kind == "recipe") return !t.Recipes.Contains(k.Item) && Recipe(k.Item).MinLvl <= t.Lvl && (k.Item != "truc_co_dan" || t.Lvl >= 3);
+            if (k.Kind == "seed" || k.Kind == "buy" && Crop(k.Item) != null) return Crop(k.Item).MinLvl <= t.Lvl;
             if (k.Kind == "beast") return t.Beasts.Count < Realm(t.Lvl).Beasts;
             if (k.Kind == "buy" && Recipe(k.Item) != null) return t.Recipes.Contains(k.Item);
             return true;
@@ -537,8 +540,8 @@ namespace LacKiem.Sim
             t.Pts += give; C.AttrPts += give;
         }
 
-        /// <summary>Điểm tiềm năng Lõi đã cộng cho nhân vật (tẩy điểm, trùng sinh, bái sư đặt lại tiềm năng thì cộng lại phần này)</summary>
-        public double TlAttrBonus() => TL?.Pts ?? 0;
+        /// <summary>Điểm tiềm năng Lõi và Ngộ Đạo Đan đã cộng cho nhân vật (tẩy điểm, trùng sinh, bái sư đặt lại tiềm năng thì cộng lại phần này)</summary>
+        public double TlAttrBonus() => TL == null ? 0 : TL.Pts + TL.Ngo;
         void TlNewCandidates()
         {
             var t = TL; t.Candidates = new List<TlDisciple>();
@@ -577,6 +580,8 @@ namespace LacKiem.Sim
 
         /// <summary>Lý do chung không dùng được Tiểu Thế Giới; null là dùng được</summary>
         public string TlWhy() => TL != null ? null : $"Tiểu Thế Giới mở từ cấp {Js.Num(OPEN_LVL)}.";
+        /// <summary>Lý do cây, đan phương chưa mở: cần Lõi tới cấp minLvl (tên cảnh, tầng)</summary>
+        static string TlLockWhy(string name, double minLvl) => $"{name} mở khi Lõi tới {CoreName(minLvl)}.";
 
         /// <summary>Gieo một ô trống: dùng hạt trong kho, hết hạt thì mua bằng nguyên khí. Ô chưa có lệnh gieo lại thì nhận luôn loại cây này</summary>
         public string TlSow(double plot, string crop)
@@ -584,6 +589,7 @@ namespace LacKiem.Sim
             var w = TlWhy(); if (w != null) return w;
             var p = TlPlotOf(plot); var c = Crop(crop); if (p == null || c == null) return "Không có ô đất hay loại cây này.";
             if (p.State != "empty") return "Ô đất này đang có cây.";
+            if (c.MinLvl > TL.Lvl) return TlLockWhy(c.Name, c.MinLvl);
             if (TL.Store[SeedKey(c.Id)] < 1 && TL.Lt < c.Seed) return $"Hết hạt {c.Name}, mua cần {Js.Num(c.Seed)} nguyên khí.";
             TlSowAt(p, c, true); p.OrderCrop ??= c.Id; TlTouch(); return null;
         }
@@ -620,6 +626,7 @@ namespace LacKiem.Sim
             var w = TlWhy(); if (w != null) return w;
             var p = TlPlotOf(plot); if (p == null) return "Không có ô đất này.";
             if (crop != null && Crop(crop) == null) return "Không có loại cây này.";
+            if (crop != null && Crop(crop).MinLvl > TL.Lvl) return TlLockWhy(Crop(crop).Name, Crop(crop).MinLvl);
             p.OrderCrop = crop; p.OrderGrade = Math.Max(0, Math.Min(GRADES.Length - 1, grade)); TlTouch(); return null;
         }
 
@@ -650,6 +657,7 @@ namespace LacKiem.Sim
         {
             var w = TlWhy(); if (w != null) return w;
             var c = Crop(crop); if (c == null || n < 1) return "Không có loại hạt này.";
+            if (c.MinLvl > TL.Lvl) return TlLockWhy(c.Name, c.MinLvl);
             if (TL.Lt < c.Seed * n) return $"Cần {Js.Num(c.Seed * n)} nguyên khí.";
             TL.Lt -= c.Seed * n; StoreAdd(SeedKey(c.Id), n); TlTouch(); return null;
         }
@@ -671,9 +679,14 @@ namespace LacKiem.Sim
             if (TL == null || r == null || f == null || grade < 0 || grade >= GRADES.Length) return (0, q);
             double rate = Math.Max(RATE_MIN, Math.Min(RATE_MAX, RATE_BASE + RATE_PER_LVL * (TL.Craft - r.Tier) + f.Rate + FURNACES[(int)TL.Furnace - 1].Bonus + TlHelpBonus() + (ex?.Rate ?? 0)));
             double bas = QUAL_PER_LVL * TL.Craft + f.Pts + GRADES[grade].QualPts + (ex?.Pts ?? 0);
-            for (int i = 1; i <= QUAL_ROLL; i++) q[QualOf(i + bas)] += 1.0 / QUAL_ROLL;
+            for (int i = 1; i <= QUAL_ROLL; i++) q[TlQualCap(r, QualOf(i + bas))] += 1.0 / QUAL_ROLL;
+            // Ngộ Đạo Đan: thành khi mẻ đạt Cực phẩm rồi qua thêm Rare; ra luôn ở phẩm Cực
+            if (r.Rare > 0) { rate = q[QUALS.Length - 1] * r.Rare * 100; for (int i = 0; i < q.Length; i++) q[i] = i == q.Length - 1 ? 1 : 0; }
             return (rate, q);
         }
+
+        /// <summary>Phẩm cao nhất mẻ đan này ra được lúc này: Tu Vi Đan chỉ ra Cực phẩm khi Lõi từ CucLvl, phẩm cao hơn thì hạ về Thượng</summary>
+        int TlQualCap(TlRecipeDef r, int q) => r.CucLvl > 0 && TL.Lvl < r.CucLvl ? Math.Min(q, QUALS.Length - 2) : q;
 
         /// <summary>Lý do chưa khai lò được mẻ này; null là được</summary>
         public string TlBrewWhy(string recipe, int grade, string fire, string extra = null)
@@ -681,6 +694,7 @@ namespace LacKiem.Sim
             var w = TlWhy(); if (w != null) return w;
             var r = Recipe(recipe); if (r == null) return "Không có đan phương này.";
             if (TL.Brew != null) return "Lò đang luyện một mẻ khác.";
+            if (r.MinLvl > TL.Lvl) return TlLockWhy(r.Name, r.MinLvl);
             if (!TL.Recipes.Contains(r.Id)) return $"Chưa học đan phương {r.Name}.";
             if (TL.Craft < r.Tier) return $"Cần nghề luyện đan cấp {r.Tier}.";
             if (Fire(fire) == null) return "Chọn hỏa hầu.";
@@ -714,7 +728,9 @@ namespace LacKiem.Sim
             if (ex != null) StoreTake(GoodKey(ex.Id), 1);
             bool ok = TlNext() * 100 < rate;
             double pts = Math.Floor(TlNext() * QUAL_ROLL) + 1 + QUAL_PER_LVL * TL.Craft + f.Pts + GRADES[grade].QualPts + (ex?.Pts ?? 0);
-            TL.Brew = new TlBrew { Recipe = r.Id, Fire = f.Id, Extra = ex?.Id, Days = r.Days, Ok = ok, Qual = QualOf(pts), Out = r.Out, Grade = grade };
+            int qual = TlQualCap(r, QualOf(pts));
+            if (r.Rare > 0) { ok = qual == QUALS.Length - 1 && TlNext() < r.Rare; qual = QUALS.Length - 1; }
+            TL.Brew = new TlBrew { Recipe = r.Id, Fire = f.Id, Extra = ex?.Id, Days = r.Days, Ok = ok, Qual = qual, Out = r.Out, Grade = grade };
             TlLog("dan", $"Khai lò {r.Name}, {f.Name}, chủ dược {GRADES[grade].Name}" + (ex != null ? $", dẫn dược {ex.Name}" : "") + $": {r.Days} ngày."); TlTouch();
             return null;
         }
@@ -733,6 +749,7 @@ namespace LacKiem.Sim
             var w = TlWhy(); if (w != null) return w;
             var r = Recipe(recipe); if (r == null) return "Không có đan phương này.";
             if (TL.Recipes.Contains(r.Id)) return "Đã học đan phương này.";
+            if (r.MinLvl > TL.Lvl) return TlLockWhy(r.Name, r.MinLvl);
             if (TL.Lt < r.Buy) return $"Cần {Js.Num(r.Buy)} nguyên khí.";
             TL.Lt -= r.Buy; TL.Recipes.Add(r.Id); TlLog("dan", $"Học đan phương {r.Name}."); TlTouch(); return null;
         }
@@ -1119,23 +1136,58 @@ namespace LacKiem.Sim
         public string TlUseWhy(string id)
         {
             var (r, q) = BagSplit(id); if (r == null) return "Không có món này.";
-            var look = TheLuc.Look(id);
+            var look = TheLuc.Look(id); var rd = Recipe(r);
             if (C.Mats[id] < 1) return "Không có " + look.Name + " trong hành trang.";
-            if (r != "hoi_khi_dan") return look.Name + " chưa có công dụng với nhân vật.";
-            if (Dead) return "Đang trọng thương.";
-            if (MpCd > 0) return $"Thuốc nội lực đang hồi, chờ {Js.Num(Math.Ceiling(MpCd))} giây.";
-            if (Player.Mp >= Player.St.MpMax) return "Nội lực đang đầy.";
+            if (rd.Use == null) return look.Name + " chưa có công dụng với nhân vật.";
+            if (rd.Use == "mp")
+            {
+                if (Dead) return "Đang trọng thương.";
+                if (MpCd > 0) return $"Thuốc nội lực đang hồi, chờ {Js.Num(Math.Ceiling(MpCd))} giây.";
+                if (Player.Mp >= Player.St.MpMax) return "Nội lực đang đầy.";
+                return null;
+            }
+            var w = TlWhy(); if (w != null) return w;
+            if (Testing != null) return "Đang thử võ công, chưa dùng đan được.";
+            if (rd.Use == "stat" && TL.Pill[rd.Stat] >= PILL_CAP) return $"Đan đã cộng đủ {Pct(PILL_CAP)} {PillStatName(rd.Stat)}.";
+            if (rd.Use == "xp")
+            {
+                if (C.Lvl >= World.LEVEL_MAX) return "Đã tới cấp cao nhất.";
+                if (TL.TuViDay == Economy.DayOf(C.Epoch) && TL.TuViN >= TUVI_DAY) return $"Hôm nay đã dùng đủ {TUVI_DAY} viên Tu Vi Đan.";
+            }
+            if (rd.Use == "pts" && TL.Ngo >= NGO_MAX) return $"Ngộ Đạo Đan đã cho đủ {Js.Num(NGO_MAX)} điểm tiềm năng.";
             return null;
         }
 
-        /// <summary>Dùng một viên Hồi Khí Đan trong túi: hồi phần nội lực theo phẩm, chung hồi chiêu với bình nội lực</summary>
+        /// <summary>
+        /// Dùng một viên đan Tiểu Thế Giới trong túi: Hồi Khí Đan hồi nội lực (chung hồi chiêu với bình nội lực); đan chỉ số cộng vĩnh viễn phần
+        /// trăm theo phẩm tới trần; Tu Vi Đan cho phần kinh nghiệm của cấp đang đứng; Ngộ Đạo Đan cho điểm tiềm năng tới trần
+        /// </summary>
         public bool TlUse(string id)
         {
             if (TlUseWhy(id) != null) return false;
-            var (_, q) = BagSplit(id); var p = Player;
+            var (r, q) = BagSplit(id); var rd = Recipe(r); var p = Player; string name = TheLuc.Look(id).Name;
             C.Mats[id] = C.Mats[id] - 1; if (C.Mats[id] <= 0) C.Mats.Delete(id);
-            p.Mp = Math.Min(p.St.MpMax, p.Mp + p.St.MpMax * MpRestore(q)); MpCd = MpCdMax = MP_CD;
-            TlTouch(); return true;
+            switch (rd.Use)
+            {
+                case "mp": p.Mp = Math.Min(p.St.MpMax, p.Mp + p.St.MpMax * MpRestore(q)); MpCd = MpCdMax = MP_CD; break;
+                case "stat":
+                    {
+                        double add = Math.Min(STAT_PCT[q], PILL_CAP - TL.Pill[rd.Stat]); TL.Pill[rd.Stat] = TL.Pill[rd.Stat] + add; Refresh();
+                        Log($"Dùng {name}: {PillStatName(rd.Stat)} +{Pct(add)}, đan đã cộng {Pct(TL.Pill[rd.Stat])}/{Pct(PILL_CAP)}.", "good"); break;
+                    }
+                case "xp":
+                    {
+                        double day = Economy.DayOf(C.Epoch); if (TL.TuViDay != day) { TL.TuViDay = day; TL.TuViN = 0; }
+                        TL.TuViN++; double xp = Js.Round(World.XpNeed(C.Lvl, C.Rebirth) * XP_PCT[q]);
+                        Log($"Dùng {name}: kinh nghiệm +{Js.Num(xp)} (hôm nay {Js.Num(TL.TuViN)}/{TUVI_DAY} viên).", "good"); GainXp(xp); break;
+                    }
+                case "pts":
+                    {
+                        double give = Math.Min(rd.Pts, NGO_MAX - TL.Ngo); TL.Ngo += give; C.AttrPts += give;
+                        Log($"Dùng {name}: điểm tiềm năng +{Js.Num(give)}, Ngộ Đạo Đan đã cho {Js.Num(TL.Ngo)}/{Js.Num(NGO_MAX)} điểm.", "good"); break;
+                    }
+            }
+            TlTouch(); Rev++; return true;
         }
 
         /// <summary>Hết bình nội lực: dùng viên Hồi Khí Đan phẩm thấp nhất đang có trong túi; không có thì false</summary>

@@ -7,8 +7,11 @@ using System.Collections.Generic;
 
 namespace LacKiem.Data
 {
-    /// <summary>Một loại cây Linh Điền: ngày chín, sản lượng, giá hạt, giá bán gốc của dược liệu (nguyên khí)</summary>
-    public sealed class TlCropDef { public string Id, Name; public int Ripe, Yield; public double Seed, Price; }
+    /// <summary>
+    /// Một loại cây Linh Điền: ngày chín, sản lượng, giá hạt, giá bán gốc của dược liệu (nguyên khí), cấp Lõi mở cây này (mua hạt, gieo); Art là
+    /// mã cây có tranh để dùng tạm khi cây mới chưa có tranh riêng
+    /// </summary>
+    public sealed class TlCropDef { public string Id, Name, Art; public int Ripe, Yield; public double Seed, Price, MinLvl; }
 
     /// <summary>Bậc dược liệu theo tuổi cây chia ngày chín: từ From lần trở lên; hệ số giá, điểm phẩm khi làm chủ dược</summary>
     public sealed class TlGradeDef { public string Name; public double From, PriceK, QualPts; }
@@ -18,11 +21,14 @@ namespace LacKiem.Data
 
     /// <summary>
     /// Đan phương: cấp đan, chủ dược (bậc của chủ dược quyết định điểm phẩm), nguyên liệu phụ, số ngày luyện, số viên một mẻ, giá bán gốc,
-    /// giá mua đan phương (0 là có sẵn), bản nguyên và trung thành khi dùng làm thưởng cho linh dân
+    /// giá mua đan phương (0 là có sẵn), bản nguyên và trung thành khi dùng làm thưởng cho linh dân.
+    /// Phần Tiểu Thế Giới (tieu-the-gioi.md mục 5): cấp Lõi mở đan phương (mua, luyện); cấp Lõi từ đó mẻ mới ra được Cực phẩm (0 là luôn được);
+    /// công dụng với nhân vật (Use: mp hồi nội lực, stat cộng vĩnh viễn phần trăm chỉ số Stat, xp kinh nghiệm, pts điểm tiềm năng; null là chưa
+    /// có); Pts điểm tiềm năng mỗi viên; Rare khác 0 là đan chỉ thành khi mẻ đạt Cực phẩm và qua thêm xác suất này; Art như của cây
     /// </summary>
     public sealed class TlRecipeDef
     {
-        public string Id, Name; public int Tier, Days, Out; public TlIngr Main; public TlIngr[] Others; public double Price, Buy, Gift;
+        public string Id, Name, Use, Stat, Art; public int Tier, Days, Out; public TlIngr Main; public TlIngr[] Others; public double Price, Buy, Gift, MinLvl, CucLvl, Pts, Rare;
     }
 
     /// <summary>Hỏa hầu: cộng vào tỷ lệ thành công, cộng điểm phẩm</summary>
@@ -82,9 +88,9 @@ namespace LacKiem.Data
         public const int START_SEEDS = 5;
         /// <summary>
         /// Phiên bản khối dữ liệu trong save (the_luc.phien_ban); 2 thêm Linh thú viên, Linh Phì, ủy thác, tay nghề linh dân; 3 đổi thành Tiểu Thế
-        /// Giới (cấp Thế Lực 1, 2, 3 thành Lõi cấp 1, 3, 5; thưởng đơn ủy thác thành bản nguyên)
+        /// Giới (cấp Thế Lực 1, 2, 3 thành Lõi cấp 1, 3, 5; thưởng đơn ủy thác thành bản nguyên); 4 thêm phần đan đã dùng (Pill, Ngo, TuViDay, TuViN)
         /// </summary>
-        public const double STATE_V = 3;
+        public const double STATE_V = 4;
         /// <summary>Số ngày nhật ký giữ lại</summary>
         public const int LOG_DAYS = 30;
 
@@ -94,6 +100,11 @@ namespace LacKiem.Data
             new TlCropDef { Id = "thanh_linh_thao", Name = "Thanh Linh Thảo", Ripe = 3, Yield = 3, Seed = 5, Price = 4 },
             new TlCropDef { Id = "tu_linh_hoa", Name = "Tụ Linh Hoa", Ripe = 5, Yield = 2, Seed = 15, Price = 15 },
             new TlCropDef { Id = "truc_co_qua", Name = "Trúc Cơ Quả", Ripe = 10, Yield = 1, Seed = 60, Price = 100 },
+            // Cây mở theo cảnh (tên tạm, chờ agent thiết kế; tranh tạm mượn cây cũ qua Art)
+            new TlCropDef { Id = "huyet_sam", Name = "Huyết Sâm", Ripe = 6, Yield = 2, Seed = 40, Price = 35, MinLvl = 11, Art = "tu_linh_hoa" },
+            new TlCropDef { Id = "kim_cot_thao", Name = "Kim Cốt Thảo", Ripe = 8, Yield = 2, Seed = 80, Price = 70, MinLvl = 16, Art = "thanh_linh_thao" },
+            new TlCropDef { Id = "long_nha_qua", Name = "Long Nha Quả", Ripe = 12, Yield = 1, Seed = 200, Price = 220, MinLvl = 16, Art = "truc_co_qua" },
+            new TlCropDef { Id = "ngo_dao_qua", Name = "Ngộ Đạo Quả", Ripe = 30, Yield = 1, Seed = 3000, Price = 2500, MinLvl = 46, Art = "truc_co_qua" },
         };
         public static TlCropDef Crop(string id) { if (id == null) return null; foreach (var c in CROPS) if (c.Id == id) return c; return null; }
 
@@ -124,10 +135,24 @@ namespace LacKiem.Data
         /* ---------- Luyện Đan (mục 4) ---------- */
         public static readonly TlRecipeDef[] RECIPES =
         {
-            new TlRecipeDef { Id = "hoi_khi_dan", Name = "Hồi Khí Đan", Tier = 1, Main = new TlIngr { Crop = "thanh_linh_thao", N = 3 }, Others = new TlIngr[0], Days = 1, Out = 3, Price = 8, Buy = 0, Gift = 3 },
-            new TlRecipeDef { Id = "tu_linh_dan", Name = "Tụ Linh Đan", Tier = 2, Main = new TlIngr { Crop = "tu_linh_hoa", N = 2 }, Others = new[] { new TlIngr { Crop = "thanh_linh_thao", N = 1 } }, Days = 2, Out = 2, Price = 30, Buy = 200, Gift = 8 },
-            new TlRecipeDef { Id = "truc_co_dan", Name = "Trúc Cơ Đan", Tier = 4, Main = new TlIngr { Crop = "truc_co_qua", N = 1 }, Others = new[] { new TlIngr { Crop = "tu_linh_hoa", N = 2 }, new TlIngr { Crop = "thanh_linh_thao", N = 2 } }, Days = 5, Out = 1, Price = 300, Buy = 1500, Gift = 25 },
+            new TlRecipeDef { Id = "hoi_khi_dan", Name = "Hồi Khí Đan", Tier = 1, Main = I("thanh_linh_thao", 3), Others = new TlIngr[0], Days = 1, Out = 3, Price = 8, Buy = 0, Gift = 3, Use = "mp" },
+            // Tụ Linh Đan có từ đầu vì đã là đan thưởng linh dân (bảng mục 5 ghi mở ở Linh Vực); dùng cho nhân vật thì cộng hồi nội lực
+            new TlRecipeDef { Id = "tu_linh_dan", Name = "Tụ Linh Đan", Tier = 2, Main = I("tu_linh_hoa", 2), Others = new[] { I("thanh_linh_thao", 1) }, Days = 2, Out = 2, Price = 30, Buy = 200, Gift = 8, Use = "stat", Stat = "mpReg" },
+            new TlRecipeDef { Id = "truc_co_dan", Name = "Trúc Cơ Đan", Tier = 4, Main = I("truc_co_qua", 1), Others = new[] { I("tu_linh_hoa", 2), I("thanh_linh_thao", 2) }, Days = 5, Out = 1, Price = 300, Buy = 1500, Gift = 25 },
+            new TlRecipeDef { Id = "tu_vi_dan", Name = "Tu Vi Đan", Tier = 1, Main = I("thanh_linh_thao", 4), Others = new[] { I("tu_linh_hoa", 1) }, Days = 2, Out = 2, Price = 20, Buy = 300, Gift = 4, Use = "xp", CucLvl = 26, Art = "hoi_khi_dan" },
+            new TlRecipeDef { Id = "huyet_khi_dan", Name = "Huyết Khí Đan", Tier = 3, Main = I("huyet_sam", 2), Others = new[] { I("thanh_linh_thao", 2) }, Days = 3, Out = 2, Price = 90, Buy = 1200, Gift = 10, MinLvl = 11, Use = "stat", Stat = "hp", Art = "truc_co_dan" },
+            new TlRecipeDef { Id = "nguyen_khi_dan", Name = "Nguyên Khí Đan", Tier = 3, Main = I("tu_linh_hoa", 3), Others = new[] { I("huyet_sam", 1) }, Days = 3, Out = 2, Price = 90, Buy = 1200, Gift = 10, MinLvl = 11, Use = "stat", Stat = "mp", Art = "tu_linh_dan" },
+            new TlRecipeDef { Id = "duong_huyet_dan", Name = "Dưỡng Huyết Đan", Tier = 3, Main = I("huyet_sam", 1), Others = new[] { I("tu_linh_hoa", 2) }, Days = 3, Out = 2, Price = 80, Buy = 1000, Gift = 10, MinLvl = 11, Use = "stat", Stat = "hpReg", Art = "truc_co_dan" },
+            new TlRecipeDef { Id = "kim_cot_dan", Name = "Kim Cốt Đan", Tier = 5, Main = I("kim_cot_thao", 2), Others = new[] { I("huyet_sam", 1) }, Days = 4, Out = 2, Price = 200, Buy = 3000, Gift = 15, MinLvl = 16, Use = "stat", Stat = "pdef", Art = "hoi_khi_dan" },
+            new TlRecipeDef { Id = "ho_tam_dan", Name = "Hộ Tâm Đan", Tier = 5, Main = I("kim_cot_thao", 2), Others = new[] { I("tu_linh_hoa", 2) }, Days = 4, Out = 2, Price = 200, Buy = 3000, Gift = 15, MinLvl = 16, Use = "stat", Stat = "mdef", Art = "tu_linh_dan" },
+            new TlRecipeDef { Id = "long_luc_dan", Name = "Long Lực Đan", Tier = 6, Main = I("long_nha_qua", 1), Others = new[] { I("huyet_sam", 2) }, Days = 5, Out = 1, Price = 400, Buy = 5000, Gift = 20, MinLvl = 16, Use = "stat", Stat = "patk", Art = "truc_co_dan" },
+            new TlRecipeDef { Id = "than_niem_dan", Name = "Thần Niệm Đan", Tier = 6, Main = I("long_nha_qua", 1), Others = new[] { I("tu_linh_hoa", 3) }, Days = 5, Out = 1, Price = 400, Buy = 5000, Gift = 20, MinLvl = 16, Use = "stat", Stat = "matk", Art = "tu_linh_dan" },
+            // Ngộ Đạo Đan: chỉ thành khi mẻ đạt Cực phẩm và qua thêm Rare (5%, 2%, 1%); ra luôn ở phẩm Cực
+            new TlRecipeDef { Id = "tieu_ngo_dao_dan", Name = "Tiểu Ngộ Đạo Đan", Tier = 8, Main = I("ngo_dao_qua", 1), Others = new[] { I("long_nha_qua", 2), I("kim_cot_thao", 2) }, Days = 10, Out = 1, Price = 20000, Buy = 30000, Gift = 50, MinLvl = 46, Use = "pts", Pts = 1, Rare = 0.05, Art = "truc_co_dan" },
+            new TlRecipeDef { Id = "dai_ngo_dao_dan", Name = "Đại Ngộ Đạo Đan", Tier = 9, Main = I("ngo_dao_qua", 2), Others = new[] { I("long_nha_qua", 3), I("truc_co_qua", 3) }, Days = 15, Out = 1, Price = 60000, Buy = 80000, Gift = 80, MinLvl = 51, Use = "pts", Pts = 2, Rare = 0.02, Art = "truc_co_dan" },
+            new TlRecipeDef { Id = "thien_ngo_dao_dan", Name = "Thiên Ngộ Đạo Đan", Tier = 10, Main = I("ngo_dao_qua", 3), Others = new[] { I("long_nha_qua", 5), I("truc_co_qua", 5) }, Days = 20, Out = 1, Price = 200000, Buy = 200000, Gift = 100, MinLvl = 56, Use = "pts", Pts = 3, Rare = 0.01, Art = "truc_co_dan" },
         };
+        static TlIngr I(string crop, int n) => new TlIngr { Crop = crop, N = n };
         public static TlRecipeDef Recipe(string id) { if (id == null) return null; foreach (var r in RECIPES) if (r.Id == id) return r; return null; }
 
         public static readonly TlFireDef[] FIRES =
@@ -163,6 +188,25 @@ namespace LacKiem.Data
         };
         /// <summary>Hồi Khí Đan: phần nội lực tối đa hồi lại (nhân hệ số hiệu quả của phẩm)</summary>
         public const double MP_RESTORE = 0.3;
+
+        /* ---------- Công dụng của đan với nhân vật (tieu-the-gioi.md mục 5, mức "vừa") ---------- */
+        /// <summary>
+        /// Tám đan Sinh lực, Thể chất cộng vĩnh viễn STAT_PCT theo phẩm (Hạ, Trung, Thượng, Cực) vào chỉ số cuối cùng của nhân vật; mỗi chỉ số
+        /// tối đa PILL_CAP. Khóa chỉ số và tên hiển thị theo PILL_STATS
+        /// </summary>
+        public static readonly double[] STAT_PCT = { 0.001, 0.0015, 0.0025, 0.005 };
+        public const double PILL_CAP = 0.10;
+        public static readonly (string key, string name)[] PILL_STATS =
+        {
+            ("hp", "sinh lực tối đa"), ("mp", "nội lực tối đa"), ("hpReg", "hồi sinh lực"), ("mpReg", "hồi nội lực"),
+            ("pdef", "ngoại phòng"), ("mdef", "nội phòng"), ("patk", "ngoại công"), ("matk", "nội công"),
+        };
+        public static string PillStatName(string key) { foreach (var (k, n) in PILL_STATS) if (k == key) return n; return key; }
+        /// <summary>Tu Vi Đan: XP_PCT theo phẩm của kinh nghiệm cần để qua cấp đang đứng; tối đa TUVI_DAY viên mỗi ngày thật (GMT+7)</summary>
+        public static readonly double[] XP_PCT = { 0.005, 0.01, 0.02, 0.04 };
+        public const int TUVI_DAY = 10;
+        /// <summary>Điểm tiềm năng từ Ngộ Đạo Đan tối đa NGO_MAX</summary>
+        public const double NGO_MAX = 30;
 
         /* ---------- Lõi thế giới (tieu-the-gioi.md mục 2, 3, 4) ---------- */
         /// <summary>Cấp Lõi tối đa, số cấp mỗi cảnh</summary>
@@ -369,6 +413,15 @@ namespace LacKiem.Data
             new TlOfferKind { Kind = "buy", Item = "tu_linh_hoa", PriceK = 2.5, NMin = 3, NMax = 6, Min = 1 },
             new TlOfferKind { Kind = "buy", Item = "thanh_linh_thao", PriceK = 2.5, NMin = 6, NMax = 12, Min = 1 },
             new TlOfferKind { Kind = "buy", Item = "hoi_khi_dan", PriceK = 2, NMin = 4, NMax = 8, Min = 1 },
+            // Vòng 3: hạt, đan phương, thu mua của cây và đan mở theo cảnh (TlOfferable chỉ bày khi Lõi đã mở)
+            new TlOfferKind { Kind = "seed", Item = "huyet_sam", PriceK = 0.7, NMin = 2, NMax = 5 },
+            new TlOfferKind { Kind = "seed", Item = "kim_cot_thao", PriceK = 0.7, NMin = 2, NMax = 4 },
+            new TlOfferKind { Kind = "seed", Item = "long_nha_qua", PriceK = 0.75, NMin = 1, NMax = 2 },
+            new TlOfferKind { Kind = "recipe", Item = "tu_vi_dan", PriceK = 0.75, NMin = 1, NMax = 1 },
+            new TlOfferKind { Kind = "recipe", Item = "huyet_khi_dan", PriceK = 0.75, NMin = 1, NMax = 1 },
+            new TlOfferKind { Kind = "recipe", Item = "kim_cot_dan", PriceK = 0.8, NMin = 1, NMax = 1 },
+            new TlOfferKind { Kind = "recipe", Item = "long_luc_dan", PriceK = 0.8, NMin = 1, NMax = 1 },
+            new TlOfferKind { Kind = "buy", Item = "huyet_sam", PriceK = 2.5, NMin = 3, NMax = 6, Min = 1 },
         };
 
         /* ---------- Bảng ủy thác (agent thêm 24/12/2026) ---------- */
@@ -387,6 +440,12 @@ namespace LacKiem.Data
             new TlOrderKind { Kind = "pill", Item = "hoi_khi_dan", MaxMin = 2, NMin = 3, NMax = 8 },
             new TlOrderKind { Kind = "pill", Item = "tu_linh_dan", MaxMin = 1, NMin = 2, NMax = 4 },
             new TlOrderKind { Kind = "pill", Item = "truc_co_dan", MaxMin = 0, NMin = 1, NMax = 1 },
+            new TlOrderKind { Kind = "herb", Item = "huyet_sam", MaxMin = 1, NMin = 2, NMax = 5 },
+            new TlOrderKind { Kind = "herb", Item = "kim_cot_thao", MaxMin = 0, NMin = 1, NMax = 3 },
+            new TlOrderKind { Kind = "herb", Item = "long_nha_qua", MaxMin = 0, NMin = 1, NMax = 2 },
+            new TlOrderKind { Kind = "pill", Item = "tu_vi_dan", MaxMin = 1, NMin = 2, NMax = 5 },
+            new TlOrderKind { Kind = "pill", Item = "huyet_khi_dan", MaxMin = 1, NMin = 1, NMax = 3 },
+            new TlOrderKind { Kind = "pill", Item = "kim_cot_dan", MaxMin = 0, NMin = 1, NMax = 2 },
             new TlOrderKind { Kind = "sv", Item = "ke_noan", MaxMin = 0, NMin = 2, NMax = 6 },
             new TlOrderKind { Kind = "sv", Item = "loc_nhung", MaxMin = 0, NMin = 1, NMax = 2 },
         };
@@ -440,9 +499,9 @@ namespace LacKiem.Data
         }
 
         /* ---------- Đan trong túi nhân vật ---------- */
-        /// <summary>Đan lấy ra túi (c.Mats) có khóa "tl_&lt;đan phương&gt;_&lt;phẩm&gt;"; chỉ Hồi Khí Đan lấy ra được (đan khác chưa có công dụng với nhân vật)</summary>
+        /// <summary>Đan lấy ra túi (c.Mats) có khóa "tl_&lt;đan phương&gt;_&lt;phẩm&gt;"; chỉ đan có công dụng với nhân vật (Use) lấy ra được</summary>
         public const string BAG_PREFIX = "tl_";
-        public static readonly string[] BAG_RECIPES = { "hoi_khi_dan" };
+        public static readonly string[] BAG_RECIPES = Array.ConvertAll(Array.FindAll(RECIPES, r => r.Use != null), r => r.Id);
         public static string BagId(string recipe, int qual) => BAG_PREFIX + recipe + "_" + qual;
         /// <summary>Hồi chiêu (giây) của Hồi Khí Đan trong túi, dùng chung với bình nội lực</summary>
         public const double MP_CD = 6;
@@ -459,14 +518,41 @@ namespace LacKiem.Data
             return looks[id] = new GoodsLook
             {
                 Name = rd.Name + " (" + QUALS[q].Name + ")", Kind = "Đan Tiểu Thế Giới", Art = "tlart:" + r, Quality = q + 1,
-                Desc = "Đan luyện ở lò Tiểu Thế Giới. Cất lại kho thì không được; dùng hết rồi luyện mẻ khác.",
+                Desc = rd.Use == "mp" ? "Đan luyện ở lò Tiểu Thế Giới. Cất lại kho thì không được; dùng hết rồi luyện mẻ khác."
+                    : "Đan luyện ở lò Tiểu Thế Giới, dùng thì có tác dụng mãi mãi. Cất lại kho thì không được.",
             };
         }
         /// <summary>Dòng công dụng của đan Tiểu Thế Giới trong túi; không phải thì null</summary>
         public static string UseLine(string id)
         {
             var (r, q) = BagSplit(id); if (r == null) return null;
-            return r == "hoi_khi_dan" ? $"Dùng: hồi {Math.Round(MpRestore(q) * 100)}% nội lực tối đa, chung hồi chiêu với bình nội lực." : "Chưa có công dụng với nhân vật.";
+            var rd = Recipe(r);
+            switch (rd.Use)
+            {
+                case "mp": return $"Dùng: hồi {Math.Round(MpRestore(q) * 100)}% nội lực tối đa, chung hồi chiêu với bình nội lực.";
+                case "stat": return $"Dùng: {PillStatName(rd.Stat)} +{Pct(STAT_PCT[q])} mãi mãi; đan cộng mỗi chỉ số tối đa {Pct(PILL_CAP)}.";
+                case "xp": return $"Dùng: +{Pct(XP_PCT[q])} kinh nghiệm của cấp đang đứng; mỗi ngày tối đa {TUVI_DAY} viên.";
+                case "pts": return $"Dùng: +{LacKiem.Core.Js.Num(rd.Pts)} điểm tiềm năng mãi mãi; Ngộ Đạo Đan cho tối đa {LacKiem.Core.Js.Num(NGO_MAX)} điểm.";
+                default: return "Chưa có công dụng với nhân vật.";
+            }
+        }
+        /// <summary>Công dụng của một đan phương với nhân vật, gộp các phẩm (Đan phòng hiện lúc chọn đan)</summary>
+        public static string RecipeUse(TlRecipeDef rd)
+        {
+            int top = QUALS.Length - 1;
+            switch (rd.Use)
+            {
+                case "mp": return $"Dùng cho nhân vật: hồi {Math.Round(MpRestore(0) * 100)}% tới {Math.Round(MpRestore(top) * 100)}% nội lực tối đa theo phẩm.";
+                case "stat": return $"Dùng cho nhân vật: {PillStatName(rd.Stat)} +{Pct(STAT_PCT[0])} tới +{Pct(STAT_PCT[top])} mãi mãi theo phẩm, đan cộng tối đa {Pct(PILL_CAP)}.";
+                case "xp": return $"Dùng cho nhân vật: +{Pct(XP_PCT[0])} tới +{Pct(XP_PCT[top])} kinh nghiệm của cấp đang đứng theo phẩm, mỗi ngày tối đa {TUVI_DAY} viên.";
+                case "pts": return $"Dùng cho nhân vật: +{LacKiem.Core.Js.Num(rd.Pts)} điểm tiềm năng mãi mãi; Ngộ Đạo Đan cho tối đa {LacKiem.Core.Js.Num(NGO_MAX)} điểm.";
+                default: return null;
+            }
+        }
+        /// <summary>Phần trăm viết kiểu Việt: 0,0015 thành "0,15%"</summary>
+        public static string Pct(double v) => LacKiem.Core.Js.Num(Math.Round(v * 1000) / 10).Replace('.', ',') + "%";
+        /// <summary>Đan này dùng được trên người (nút Dùng ở Túi đồ)</summary>
+        public static bool Usable(string id) { var (r, _) = BagSplit(id); return r != null && Recipe(r).Use != null;
         }
 
         /// <summary>Các khóa đan Tiểu Thế Giới đang có trong túi (để Túi đồ liệt kê), phẩm thấp trước</summary>

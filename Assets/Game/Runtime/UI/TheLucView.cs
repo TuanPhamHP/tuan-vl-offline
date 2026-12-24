@@ -603,6 +603,7 @@ namespace LacKiem.Runtime.UI
             if (p.State == "empty")
                 foreach (var cd in TL.CROPS)
                 {
+                    if (cd.MinLvl > t.Lvl) continue;
                     var cid = cd.Id; double seeds = g.TlCount(TL.SeedKey(cid));
                     r.Add(Btn(seeds >= 1 ? $"Gieo {cd.Name} (còn {Fmt.Num(seeds)} hạt)" : $"Gieo {cd.Name} ({Fmt.Num(cd.Seed)} nguyên khí)", () => Do(() => g.TlSow(id, cid)), "#2d3a22", 13));
                 }
@@ -613,7 +614,7 @@ namespace LacKiem.Runtime.UI
             sheetBody.Add(r);
             var o = Row(true); o.Add(Txt("Linh dân gieo lại:", 13, INKD));
             o.Add(Btn("Không", () => Do(() => g.TlSetOrder(id, null, (int)p.OrderGrade)), p.OrderCrop == null ? JADE : "#2a221a", 12));
-            foreach (var cd in TL.CROPS) { var cid = cd.Id; o.Add(Btn(cd.Name, () => Do(() => g.TlSetOrder(id, cid, (int)p.OrderGrade)), p.OrderCrop == cid ? JADE : "#2a221a", 12)); }
+            foreach (var cd in TL.CROPS) { if (cd.MinLvl > t.Lvl) continue; var cid = cd.Id; o.Add(Btn(cd.Name, () => Do(() => g.TlSetOrder(id, cid, (int)p.OrderGrade)), p.OrderCrop == cid ? JADE : "#2a221a", 12)); }
             sheetBody.Add(o);
             var q = Row(true); q.Add(Txt("Thu khi đạt bậc:", 13, INKD));
             for (int k = 0; k < TL.GRADES.Length; k++) { int kk = k; q.Add(Btn(TL.GRADES[k].Name, () => Do(() => g.TlSetOrder(id, p.OrderCrop, kk)), p.OrderGrade == k ? JADE : "#2a221a", 12)); }
@@ -781,13 +782,17 @@ namespace LacKiem.Runtime.UI
                 return;
             }
             var rr = Row(true); rr.Add(Txt("Đan phương:", 13, INKD));
+            double soon = double.MaxValue; foreach (var r in TL.RECIPES) if (r.MinLvl > t.Lvl) soon = Math.Min(soon, r.MinLvl);
+            var later = new List<string>();
             foreach (var r in TL.RECIPES)
             {
                 var rid = r.Id;
+                if (r.MinLvl > t.Lvl) { if (r.MinLvl == soon) later.Add(r.Name); continue; }
                 if (t.Recipes.Contains(rid)) rr.Add(Btn($"{r.Name} (cấp {r.Tier})", () => Pick(() => recipe = rid), recipe == rid ? JADE : "#2a221a", 13));
                 else rr.Add(Btn($"Học {r.Name} ({Fmt.Num(r.Buy)} nguyên khí)", () => Do(() => g.TlBuyRecipe(rid), $"Đã học đan phương {r.Name}."), "#3a2a1a", 13));
             }
             sheetBody.Add(rr);
+            if (later.Count > 0) sheetBody.Add(Txt($"Mở khi Lõi tới {TL.CoreName(soon)}: {string.Join(", ", later)}.", 13, INKD));
             if (!t.Recipes.Contains(recipe)) recipe = "hoi_khi_dan";
             var rd = TL.Recipe(recipe); var mc = TL.Crop(rd.Main.Crop);
             var gr = Row(true); gr.Add(Txt($"Chủ dược {mc.Name} ×{rd.Main.N}:", 13, INKD));
@@ -812,7 +817,9 @@ namespace LacKiem.Runtime.UI
             sheetBody.Add(xr);
             var (rate, qs) = g.TlOdds(recipe, grade, fire, extra);
             var odds = new List<string>(); for (int k = 0; k < qs.Length; k++) odds.Add($"{TL.QUALS[k].Name} {Math.Round(qs[k] * 100)}%");
-            sheetBody.Add(Txt($"Tỷ lệ thành {Fmt.Num(rate)}% · {string.Join(" · ", odds)}", 14, "#8a5a10", true));
+            if (rd.Rare > 0) sheetBody.Add(Txt($"{rd.Name} chỉ thành khi mẻ đạt Cực phẩm, rồi còn {TL.Pct(rd.Rare)} nữa. Tỷ lệ thành lúc này {TL.Pct(rate / 100)}.", 14, "#8a5a10", true));
+            else sheetBody.Add(Txt($"Tỷ lệ thành {Fmt.Num(rate)}% · {string.Join(" · ", odds)}" + (rd.CucLvl > t.Lvl ? $" · Cực phẩm mở khi Lõi tới {TL.CoreName(rd.CucLvl)}" : ""), 14, "#8a5a10", true));
+            if (rd.Use != null) sheetBody.Add(Txt(TL.RecipeUse(rd), 13, INKD));
             var go = Row(true); var why = g.TlBrewWhy(recipe, grade, fire, extra);
             var open = UiArt.Gold($"Khai lò ({rd.Days} ngày, {rd.Out} viên)", () => Do(() => g.TlBrewStart(recipe, grade, fire, extra), "Đã khai lò."), 40, 14 + FS);
             open.SetEnabled(why == null); if (why != null) open.style.opacity = 0.45f; go.Add(open);
@@ -840,11 +847,12 @@ namespace LacKiem.Runtime.UI
                 var k2 = key; cell.AddManipulator(new Clickable(() => Pick(() => selKey = k2))); world.Add(cell);
             }
             if (keys.Count == 0) world.Add(Plate("Kệ còn trống: thu hoạch, hái thuốc, luyện đan rồi đồ sẽ bày ở đây", WW / 2, 400, 34));
-            // Quầy hạt giống
-            for (int i = 0; i < TL.CROPS.Length; i++)
+            // Quầy hạt giống: chỉ cây đã mở theo cấp Lõi; nhiều loại thì ô nhỏ, khít lại
+            var open = Array.FindAll(TL.CROPS, cd => cd.MinLvl <= t.Lvl); float step = open.Length <= 4 ? 130 : 100, cs = open.Length <= 4 ? 110 : 90;
+            for (int i = 0; i < open.Length; i++)
             {
-                var cd = TL.CROPS[i]; var key = TL.SeedKey(cd.Id); float x = 1460 + i * 130;
-                var cell = Pic("hat_" + cd.Id, x - 55, 750, 110, 110, true);
+                var cd = open[i]; var key = TL.SeedKey(cd.Id); float x = 1595 - (open.Length - 1) * step / 2 + i * step;
+                var cell = Pic(null, x - cs / 2, 750 + (110 - cs), cs, cs, true); cell.style.backgroundImage = new StyleBackground(TheLucArt.Seed(cd.Id));
                 if (key == selKey) { cell.style.backgroundColor = C("#ffffff", 0.35f); Radius(cell, 14); }
                 var cnt = UseBold(Lbl("×" + Fmt.Num(t.Store[key]), 28, "#fff3d6")); cnt.style.position = Position.Absolute; cnt.style.right = -6; cnt.style.top = -8; cnt.pickingMode = PickingMode.Ignore;
                 cnt.style.unityTextOutlineColor = Color.black; cnt.style.unityTextOutlineWidth = 0.25f; cell.Add(cnt);
@@ -874,7 +882,11 @@ namespace LacKiem.Runtime.UI
                         if (have > 1) r.Add(Btn($"Bán hết ({Fmt.Num(price * have)})", () => Do(() => g.TlSell(key, have)), "#3a2a1a", 13));
                     }
                     var (rid, _) = TL.Split(key);
-                    if (Array.IndexOf(TL.BAG_RECIPES, rid) >= 0) r.Add(Btn("Lấy 1 ra túi", () => Do(() => g.TlTakeOut(key, 1), "Đã cất vào túi đồ."), "#2d3a22", 13));
+                    if (Array.IndexOf(TL.BAG_RECIPES, rid) >= 0)
+                    {
+                        r.Add(Btn("Lấy 1 ra túi", () => Do(() => g.TlTakeOut(key, 1), "Đã cất vào túi đồ."), "#2d3a22", 13));
+                        if (have > 1) r.Add(Btn($"Lấy hết ra túi ({Fmt.Num(have)})", () => Do(() => g.TlTakeOut(key, have), "Đã cất vào túi đồ."), "#2d3a22", 13));
+                    }
                     double rv = Game.TlRefineStoreValue(key);
                     if (rv > 0)
                     {

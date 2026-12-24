@@ -47,6 +47,12 @@ namespace LacKiem.Sim
         public string Weather;
         public TlMerchant Merchant;
         public double MerchantNext;
+        /// <summary>
+        /// Đan đã dùng cho nhân vật (bản 4): phần trăm cộng vĩnh viễn theo khóa chỉ số (TheLuc.PILL_STATS, mỗi khóa tối đa PILL_CAP), điểm
+        /// tiềm năng từ Ngộ Đạo Đan đã cộng, ngày thật (Economy.DayOf) của lần dùng Tu Vi Đan gần nhất và số viên đã dùng hôm đó
+        /// </summary>
+        public JsMap<double> Pill;
+        public double Ngo, TuViDay, TuViN;
     }
 
     /// <summary>Thương nhân du phương: ngày rời đi (hết ngày đó), các món đang bày</summary>

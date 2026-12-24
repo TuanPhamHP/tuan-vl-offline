@@ -382,7 +382,10 @@ namespace LacKiem.Sim
             double crit = Math.Min(Jx2Combat.CRIT_CAP, Jx2Combat.CRIT_BASE + Jx2Combat.CRIT_OBS * obs + p.Crit);
             double haste = Math.Min(CAPS.Haste, Jx2Combat.HASTE_DEX * dex + Jx2Combat.HASTE_OBS * obs + p.Haste);
             double speed = Math.Min(CAPS.Speed, p.Speed);
-            double hpMax = Jx2Combat.RoundLife((Jx2Combat.LifeOf(br, c.Lvl, vit) + lin[L_HP] + iHp + p.Hp) * (1 + p.HpP));
+            // Đan Tiểu Thế Giới (tieu-the-gioi.md mục 5): phần trăm vĩnh viễn nhân vào chỉ số cuối, mỗi chỉ số tối đa TheLuc.PILL_CAP
+            var pill = c.TheLuc?.Pill;
+            double PillK(string k) => pill == null ? 1 : 1 + Math.Min(TheLuc.PILL_CAP, Math.Max(0, pill[k]));
+            double hpMax = Jx2Combat.RoundLife((Jx2Combat.LifeOf(br, c.Lvl, vit) + lin[L_HP] + iHp + p.Hp) * (1 + p.HpP) * PillK("hp"));
             // Kháng từ đồ đổi thành điểm, đi chung đường cong của Ý Chí để không phá trần
             var res = new JsMap<double>();
             foreach (var e in Attrs.ELEMS) res[e] = Math.Min(CAPS.EleRes, Attrs.BaseRes(c.Lvl) + cv(C_ELERES, Attrs.RatingOf(p.ResOf(e), CAP[C_ELERES] ?? 0.3)));
@@ -393,14 +396,14 @@ namespace LacKiem.Sim
             bool noi = Skills.DmgOf(c.Sect, c.Branch) == "noi";
             double pAdd = (ex != null && !noi ? ex[0] * str + ex[1] * dex + ex[2] * obs : str) + iAtk + p.Dmg + lin[L_PATK];
             double mAdd = (ex != null && noi ? ex[0] * ene + ex[1] * dex + ex[2] * obs : ene) + iAtk + p.Dmg + lin[L_MATK];
-            double pk = 1 + p.AtkP + p.PatkP, mk = 1 + p.AtkP + p.MatkP;
+            double pk = (1 + p.AtkP + p.PatkP) * PillK("patk"), mk = (1 + p.AtkP + p.MatkP) * PillK("matk");
             double pMin = Math.Floor((wPMin + pAdd) * pk), pMax = Math.Max(pMin + 1, Math.Floor((wPMax + pAdd) * pk));
             double mMin = Math.Floor((wMMin + mAdd) * mk), mMax = Math.Max(mMin + 1, Math.Floor((wMMax + mAdd) * mk));
             // Phòng: điểm phòng của trang bị (trừ điều chỉnh phòng ngự hệ phái) + phần của Gân cốt (ngoại), Nội công (nội) + dòng điểm phòng
             double[] adj = br != null && Jx2Combat.DEF_ADJ.TryGetValue(br, out var adjv) ? adjv : null;
-            double pdef = (ePdef * (1 - (adj?[0] ?? 0)) + Jx2Combat.DefOf(vit) + iDef + lin[L_PDEF] + p.Pdef) * (1 + p.DefP);
-            double mdef = (eMdef * (1 - (adj?[1] ?? 0)) + Jx2Combat.DefOf(ene) + iDef + lin[L_MDEF] + p.Mdef) * (1 + p.DefP);
-            double mpMax = Js.Round((Jx2Combat.ManaOf(br, c.Lvl, ene) + lin[L_MP] + p.Mp) * (1 + p.MpP));
+            double pdef = (ePdef * (1 - (adj?[0] ?? 0)) + Jx2Combat.DefOf(vit) + iDef + lin[L_PDEF] + p.Pdef) * (1 + p.DefP) * PillK("pdef");
+            double mdef = (eMdef * (1 - (adj?[1] ?? 0)) + Jx2Combat.DefOf(ene) + iDef + lin[L_MDEF] + p.Mdef) * (1 + p.DefP) * PillK("mdef");
+            double mpMax = Js.Round((Jx2Combat.ManaOf(br, c.Lvl, ene) + lin[L_MP] + p.Mp) * (1 + p.MpP) * PillK("mp"));
             return new Stats
             {
                 Patk = (pMin + pMax) / 2, Matk = (mMin + mMax) / 2, PatkMin = pMin, PatkMax = pMax, MatkMin = mMin, MatkMax = mMax,
@@ -415,7 +418,7 @@ namespace LacKiem.Sim
                 HealIn = Math.Min(CAPS.HealIn, cv(C_HEALIN, Attrs.RatingOf(p.HealIn, CAP[C_HEALIN] ?? 0.8))), Res = res,
                 Tier2 = Math.Min(CAPS.Tier2, cv(C_TIER2)), Tier3 = Math.Min(CAPS.Tier3, cv(C_TIER3)), Drop = cv(C_DROP), LuckGold = cv(C_LUCKGOLD), Stone = cv(C_STONE), Qual = cv(C_QUAL),
                 // Hồi theo % mỗi 10 giây của đồ JX2: một phần mười mỗi giây
-                Leech = p.Leech, HpRegen = 1 + c.Lvl * 0.25 + hpMax * (hpReg + p.HpRegP / 10), MpRegen = 2.2 + c.Lvl * 0.09 + lin[L_MPREGEN] + p.MpRegen + mpMax * p.MpRegP / 10,
+                Leech = p.Leech, HpRegen = (1 + c.Lvl * 0.25 + hpMax * (hpReg + p.HpRegP / 10)) * PillK("hpReg"), MpRegen = (2.2 + c.Lvl * 0.09 + lin[L_MPREGEN] + p.MpRegen + mpMax * p.MpRegP / 10) * PillK("mpReg"),
                 Dr = 0, DotP = dotP, XpP = p.XpP, GoldP = p.GoldP,
                 // Trần riêng của từng dòng (Attrs.CAPS chưa có các chỉ số này)
                 Thorns = Math.Min(0.5, p.Thorns), Pen = Math.Min(0.6, p.Pen), HalfDmg = Math.Min(0.5, p.HalfDmg), ManaCost = Math.Min(0.5, p.ManaCost),
