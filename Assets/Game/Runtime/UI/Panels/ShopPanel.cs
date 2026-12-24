@@ -43,6 +43,8 @@ namespace LacKiem.Runtime.UI
         public static bool DevCart;
         /// <summary>Chỉ cho DevShot: mở sẵn trang cuối của quầy (soi ô ngựa mục Bách Thú)</summary>
         public static bool DevLast;
+        /// <summary>Chỉ để chụp soi (DevShot "shop_kx"): mở bảng ở mục này của quầy, chọn sẵn món DevPick</summary>
+        public static string DevGrp, DevPick;
 
         int tab;
         /// <summary>Mục của Ngự Các đang chọn theo quầy (Shops.NGU_CAC_TABS); trang, món đang chọn tính trong mục đó</summary>
@@ -72,6 +74,7 @@ namespace LacKiem.Runtime.UI
             foreach (var q in qty) q.Clear();
             if (DevTab >= 0 && DevTab < Shops.ALL.Length) tab = DevTab;
             if (DevLast) { grp[tab] = "Bách Thú"; page[tab] = 0; sel[tab] = null; }
+            if (DevGrp != null) { grp[tab] = DevGrp; page[tab] = 0; sel[tab] = DevPick; }
             if (DevCart) { var s = Shops.ALL[tab]; for (int i = 0; i < s.Goods.Length && i < 2; i++) if (s.Goods[i].Price != null) qty[tab][s.Goods[i].Id] = i + 2; }
         }
 

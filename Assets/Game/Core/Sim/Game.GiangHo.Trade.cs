@@ -65,6 +65,7 @@ namespace LacKiem.Sim
             if (!MyStallOn) return "Mở sạp trước đã.";
             if (it == null || !C.Bag.Contains(it)) return "Món này không còn trong túi.";
             if (MyWares.Exists(w => w.ItemId == it.Id)) return "Món này đang bày rồi.";
+            if (it.Bind == true) return "Món đã khóa, không bày bán được.";
             if (MyWares.Count >= GiangHo.MY_MAX_WARES) return $"Sạp bày tối đa {GiangHo.MY_MAX_WARES} món.";
             if (price < Economy.DONG_PER_BAC) return "Giá ít nhất " + Economy.Money(Economy.DONG_PER_BAC) + ".";
             return null;
@@ -120,7 +121,7 @@ namespace LacKiem.Sim
             if (GhNext() >= dt / GiangHo.OFFER_EVERY) return;
             offerCd = GiangHo.OFFER_CD;
             var it = C.Bag[(int)(GhNext() * C.Bag.Count)];
-            if (it.Q < 1) return;
+            if (it.Q < 1 || it.Bind == true) return;
             double v = MarketPrice(it);
             var by = GhPick(b => b.S.Money >= v && Math.Abs(b.S.Lvl - it.Lvl) <= GiangHo.MY_LVL_GAP ? b.Def.Trade + 0.1 : 0); if (by == null) return;
             double price = NicePrice(v * (0.7 + GhNext() * 0.15 + by.Def.Trade * 0.15));

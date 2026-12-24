@@ -166,7 +166,7 @@ namespace LacKiem.Sim
         {
             var at = PathFind.NearestFree(Map, new Pt(x, y)) ?? new Pt(x, y);
             var def = TangKiem.MOBS[kind];
-            var m = MkMob(def, d.MobLvl > 0 ? d.MobLvl : d.Lvl, at.X, at.Y, false);
+            var m = MkMob(def, d.MobLvl > 0 ? d.MobLvl : d.Lvl, at.X, at.Y, false, false);
             // Độ cứng của ải (TangKiem.MOB_*, BOSS_*); vật, lư hương, bảo rương (công 0) giữ nguyên
             if (def.Atk > 0)
             {

@@ -408,7 +408,10 @@ namespace LacKiem.Sim
             var c = C; int i = c.Bag.IndexOf(it); if (i < 0 || !Chars.CanEquip(c, it)) return;
             // Trang sức vào một trong hai ô trang sức (Items.EquipSlot)
             string s = Items.EquipSlot(c.Equip, it);
-            c.Bag.RemoveAt(i); var old = c.Equip[s]; if (old != null) c.Bag.Add(old); c.Equip[s] = it; Refresh(); Player.Look = Chars.LookOf(c);
+            c.Bag.RemoveAt(i); var old = c.Equip[s]; if (old != null) c.Bag.Add(old); c.Equip[s] = it;
+            // Kim Xà khóa khi mặc (JX2)
+            if (KimXa.Is(it)) it.Bind = true;
+            Refresh(); Player.Look = Chars.LookOf(c);
         }
         /// <summary>s: Slot</summary>
         public void Unequip(string s) { var c = C; var it = c.Equip[s]; if (it == null || Chars.BagFull(c)) return; c.Equip.Delete(s); c.Bag.Add(it); Refresh(); Player.Look = Chars.LookOf(c); }
@@ -422,11 +425,12 @@ namespace LacKiem.Sim
         /** Bán ở mọi nơi (chủ dự án 23/12/2026: bán hàng loạt ngay trong Túi đồ); bot vẫn chỉ bán khi tới chỗ thương nhân */
         public bool Sell(Item it) { int i = C.Bag.IndexOf(it); if (i < 0) return false; C.Bag.RemoveAt(i); C.Money += Items.SellPrice(it); Rev++; return true; }
         /** Phân giải làm được ở mọi nơi để bot không phải chạy về quá nhiều */
-        public bool Dismantle(Item it) { int i = C.Bag.IndexOf(it); if (i < 0) return false; C.Bag.RemoveAt(i); C.Iron += Items.IronYield(it); Rev++; return true; }
+        public bool Dismantle(Item it) { int i = C.Bag.IndexOf(it); if (i < 0 || !Items.CanDismantle(it)) return false; C.Bag.RemoveAt(i); C.Iron += Items.IronYield(it); Rev++; return true; }
         /// <summary>'ok' | 'fail' | 'no'</summary>
         public string Enhance(Item it)
         {
-            var c = C; if (!Near("smith") || it.Plus >= Items.PLUS_MAX) return "no"; var e = Items.EnhanceCost(it); if (c.Money < e.Money || c.Iron < e.Iron) return "no";
+            // Kim Xà cường hóa bằng bảng riêng ở vòng sau (docs/thiet-ke/kim-xa.md mục 5)
+            var c = C; if (!Near("smith") || it.Plus >= Items.PLUS_MAX || KimXa.Is(it)) return "no"; var e = Items.EnhanceCost(it); if (c.Money < e.Money || c.Iron < e.Iron) return "no";
             c.Money -= e.Money; c.Iron -= e.Iron; bool ok = Rng.Chance(e.Rate); if (ok) it.Plus++; else if (it.Plus + 1 >= Items.PLUS_DROP) it.Plus--;
             NdAdd(NangDong.CUONG_HOA);
             Emit(new EnhanceEvent { Ok = ok, Plus = it.Plus }); Log(ok ? Items.ItemName(it) + " lên +" + Js.Num(it.Plus) + "." : "Cường hóa " + Items.ItemName(it) + " thất bại, còn +" + Js.Num(it.Plus) + ".", ok ? "good" : "bad");

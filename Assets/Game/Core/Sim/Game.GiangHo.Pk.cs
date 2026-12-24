@@ -218,7 +218,13 @@ namespace LacKiem.Sim
                 Drops.Add(new Drop { Id = nid++, X = at.X, Y = at.Y, Item = it, T = GiangHo.PK_DROP_T }); lost.Add(Items.ItemName(it));
             }
             int n = 1 + (int)Math.Floor((pts - 1) / GiangHo.PK_BAG_STEP);
-            for (int i = 0; i < n && c.Bag.Count > 0; i++) { int k = (int)rng.Int(0, c.Bag.Count - 1); var it = c.Bag[k]; c.Bag.RemoveAt(k); drop(it); }
+            // Món đã khóa (Item.Bind) không rơi
+            for (int i = 0; i < n; i++)
+            {
+                var free = new List<int>(); for (int k = 0; k < c.Bag.Count; k++) if (c.Bag[k].Bind != true) free.Add(k);
+                if (free.Count == 0) break;
+                int j = free[(int)rng.Int(0, free.Count - 1)]; var it = c.Bag[j]; c.Bag.RemoveAt(j); drop(it);
+            }
             if (pts >= GiangHo.PK_EQUIP_FROM && rng.Next() < (pts - GiangHo.PK_EQUIP_FROM + 1) / (GiangHo.PK_MAX - GiangHo.PK_EQUIP_FROM + 1))
             {
                 var slots = new List<string>(); foreach (var sl in Items.SLOTS) if (c.Equip[sl] != null) slots.Add(sl);

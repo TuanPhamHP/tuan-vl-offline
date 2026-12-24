@@ -193,6 +193,12 @@ namespace LacKiem.Data
             // Mật Tịch (đợt MT2): cộng điểm vào dòng hỗ trợ của cuốn đang mang
             ["state_add_book_attribute_value"] = ("bookAdd", 1),
         };
+        /// <summary>Khóa chỉ số của game và hệ số của một loại hiệu ứng JX2 (MAGIC); false là loại chưa có tác dụng</summary>
+        public static bool MagicKey(string magic, out string key, out double m)
+        {
+            if (magic != null && MAGIC.TryGetValue(magic, out var x)) { key = x.K; m = x.M; return true; }
+            key = null; m = 0; return false;
+        }
         /// <summary>
         /// Dòng kích hoạt khi đánh trúng, tác dụng lên địch (điều kiện 5, đợt 7c) sang kiểu hiệu ứng (Game.GearProcs): độc sát theo phần công
         /// mỗi giây, làm chậm chạy, làm chậm đòn, choáng (gây mê, gây ngủ, loạn trí cũng tính là choáng), định thân, giảm phòng thủ, giảm công.

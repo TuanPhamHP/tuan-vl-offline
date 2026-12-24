@@ -222,6 +222,9 @@ namespace LacKiem.Data
             // dự án chọn 24/12/2026
             ["ruong_the_gioi"] = new GoodsLook { Name = "Rương Nhà Người Ta", Kind = "Rương", Desc = "Bí kíp bên trong lúc nào cũng của phái khác. Đồ nhà người ta bao giờ cũng xịn hơn, nên mang bán.", Art = "ruong_the_gioi", Quality = 2 },
             ["ruong_ngu_cac"] = new GoodsLook { Name = "Hộp Mù Ngự Các", Kind = "Rương", Desc = "Không ra thuốc ngủ thì cũng ra hạt giống. Siêng cả tuần chỉ để được Ngự Các cho phép lười.", Art = "ruong_ngu_cac", Quality = 2 },
+            // Kim Xà (docs/thiet-ke/kim-xa.md): lời dẫn, tranh của JX2 (vật phẩm 2/1/30544 "Túi Trang Bị Kim Xà Cuồng Vũ", tranh 礼盒_80.spr);
+            // tên rút gọn cho vừa luật tên món hàng 2 đến 4 chữ, thêm dấu chấm cuối lời dẫn
+            [KimXa.BAG] = new GoodsLook { Name = "Túi Kim Xà", Kind = "Túi", Desc = "Mở ra có thể nhận được huy chương, phi phong, giày 1-3 sao và bộ trang bị ngũ hành 3 sao.", Art = "jx2goods:7", Quality = 2 },
             ["tieu_kiep_tan"] = new GoodsLook { Name = "Tiêu Kiếp Tán", Kind = "Dược phẩm", Desc = "Cách chế luyện chỉ được ghi chép trong các sách cổ, giúp rửa bớt nghiệp chướng.", Art = "jx2goods:4", Quality = 1 },
             ["ruong_dua_thu"] = new GoodsLook { Name = "Rương Đưa Thư", Kind = "Rương", Desc = "Dã Tẩu gói quà cảm ơn người đưa thư chăm chỉ. Lắc nghe lục cục, chẳng biết bên trong có gì.", Art = "jx2goods:3", Quality = 2 },
         };

@@ -84,6 +84,7 @@ namespace LacKiem.Sim
             if (id == Shops.BAG_EXT_ITEM && C.Mats[Chars.K_BAG_EXT] >= 1) return "Hành trang đã mở trang mở rộng thứ hai.";
             if (BookUsable(id)) return BookUseWhy(id);
             if (id == GiangHo.PK_PILL) return PkPillWhy();
+            if (id == KimXa.BAG && Chars.BagFull(C)) return "Hành trang đã đầy, chừa một ô để nhận món Kim Xà.";
             return null;
         }
 
@@ -97,12 +98,14 @@ namespace LacKiem.Sim
             if (UseGoodsWhy(id) != null) return false;
             if (TheLuc.BagSplit(id).recipe != null) return TlUse(id);
             var m = C.Mats; string lk = Shops.MatKey(id, true), fk = Shops.MatKey(id, false);
-            if (m[lk] >= 1) m[lk] = m[lk] - 1; else m[fk] = m[fk] - 1;
+            bool locked = m[lk] >= 1;
+            if (locked) m[lk] = m[lk] - 1; else m[fk] = m[fk] - 1;
             if (BookUsable(id)) { BookUse(id); Rev++; return true; }
             if (id == DuaThu.CHEST) { DuaThuChest(); Rev++; return true; }
             if (id == GiangHo.PK_PILL) { PkPill(); Rev++; return true; }
             if (id == NangDong.RUONG_TG) { NdOpenTg(); Rev++; return true; }
             if (id == NangDong.RUONG_NC) { NdOpenNc(); Rev++; return true; }
+            if (id == KimXa.BAG) { KxOpenBag(locked); Rev++; return true; }
             if (id == Shops.BAG_EXT_ITEM) { m[Chars.K_BAG_EXT] = 1; Log("Đã mở trang hành trang mở rộng thứ hai: hành trang có " + Js.Num(Chars.BagCap(C)) + " ô.", "good"); Rev++; return true; }
             string pool = id == Economy.PILL_DAI ? Economy.OFFLINE_DAI_S : Economy.OFFLINE_S;
             m[pool] = Math.Max(0, m[pool]) + Economy.OFFLINE_PILL_SECONDS;

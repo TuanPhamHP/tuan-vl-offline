@@ -43,14 +43,22 @@ namespace LacKiem.Runtime.UI
         string ptSel;
         static readonly string[] PT_IDS = { "fame", "sumon", "merit" };
         const string PT_GOLD = "#e8c56a", PT_NAME = "#f0d9a0", SIDE_TONG = "#d8432f", SIDE_LIEU = "#3d6fd1";
-        /// <summary>Sáu ô JX2 (22/12/2026): cột trái vũ khí, mão, áo, hạ y; cột phải hai ô trang sức và ô thú cưỡi (MountUi.SLOT)</summary>
-        static readonly string[] LEFT = { "weapon", "helm", "armor", "pants" }, RIGHT = { "ring", "pendant", MountUi.SLOT };
-        /// <summary>Dạng tờ: cột bốn ô bên trái chân dung (hạ y ngay dưới áo), hai ô trang sức nằm hàng dưới cạnh ô lực chiến</summary>
-        static readonly string[] S_COL = { "weapon", "helm", "armor", "pants" }, S_ROW = { "ring", "pendant" };
+        /// <summary>
+        /// Sáu ô JX2 (22/12/2026) cộng ba ô Kim Xà (docs/thiet-ke/kim-xa.md): cột trái vũ khí, mão, áo, hạ y, giày; cột phải hai ô trang sức,
+        /// áo choàng, huy chương và ô thú cưỡi (MountUi.SLOT)
+        /// </summary>
+        static readonly string[] LEFT = { "weapon", "helm", "armor", "pants", "foot" }, RIGHT = { "ring", "pendant", "cape", "badge", MountUi.SLOT };
+        /// <summary>
+        /// Dạng tờ: cột bốn ô bên trái chân dung (hạ y ngay dưới áo), cột bên phải ba ô Kim Xà và ô thú cưỡi, hai ô trang sức nằm hàng dưới
+        /// cạnh ô lực chiến
+        /// </summary>
+        static readonly string[] S_COL = { "weapon", "helm", "armor", "pants" }, S_COL2 = { "cape", "badge", "foot" }, S_ROW = { "ring", "pendant" };
 
         string sel;
         /// <summary>Chỉ để chụp soi (DevShot "char+"): mở bảng là chọn sẵn ô thú cưỡi</summary>
         public static bool DevMount;
+        /// <summary>Chỉ để chụp soi (DevShot "char_kx+"): mở bảng là chọn sẵn ô này nếu đang mặc món</summary>
+        public static string DevSlot;
         /// <summary>Chân dung 3D (WorldView dựng một lần); null khi không có HeroKit thì vẽ bóng người</summary>
         Portrait3D Pv => App != null && App.View != null ? App.View.Portrait : null;
 
@@ -62,6 +70,7 @@ namespace LacKiem.Runtime.UI
         {
             var c = g.C; var s = g.Player.St; var sd = Skills.SECTS[c.Sect]; Theme.Use(c.Sect); var tone = Theme.Cur;
             if (DevMount && g.CurMount != null) sel = MountUi.SLOT;
+            if (DevSlot != null && g.C.Equip[DevSlot] != null) sel = DevSlot;
             if (sel != null && (sel == MountUi.SLOT ? g.CurMount == null : c.Equip[sel] == null)) sel = null;
             if (Sheet) { RenderSheet(g); return; }
             var scroll = GearUi.ScrollMax(640);
@@ -72,7 +81,7 @@ namespace LacKiem.Runtime.UI
             pw.Add(GearUi.Cap("Lực chiến", Theme.TX3, 11, 3));
             scroll.Add(pw);
 
-            /* ---- 7 ô quanh chân dung: cột trái bốn ô (quần ngay dưới áo), cột phải ba ô ---- */
+            /* ---- 10 ô quanh chân dung: cột trái năm ô (quần ngay dưới áo), cột phải năm ô ---- */
             var mid = Row(); mid.style.alignItems = Align.FlexStart; mid.style.justifyContent = Justify.SpaceBetween;
             mid.Add(SlotCol(g, LEFT));
             mid.Add(Portrait(c, sd, tone));
@@ -254,7 +263,7 @@ namespace LacKiem.Runtime.UI
             return GearUi.SlotCell(g, k, it, sel == k, () => { if (it == null) return; sel = sel == key ? null : key; Msg = null; Note = null; Host.Refresh(); }, S_SLOT);
         }
 
-        /// <summary>Khối trang bị: cột bốn ô và chân dung, hàng dưới ba ô cùng ô lực chiến, hai dòng phái, cấp, kinh nghiệm</summary>
+        /// <summary>Khối trang bị: hai cột bốn ô hai bên chân dung, hàng dưới hai ô trang sức cùng ô lực chiến</summary>
         VisualElement EquipBlock(Game g, SectDef sd, Theme.Tone tone)
         {
             var c = g.C;
@@ -265,9 +274,12 @@ namespace LacKiem.Runtime.UI
             top.Add(col);
             var pf = Portrait(c, sd, tone, true);
             pf.style.height = StyleKeyword.Auto; pf.style.alignSelf = Align.Stretch; pf.style.marginLeft = 6; pf.style.marginRight = 0;
-            // Ô thú cưỡi ở góc dưới phải khung chân dung (hàng dưới đã kín ba ô và ô lực chiến)
-            var mc = MountCell(g, S_SLOT * 0.84f); Abs(mc, null, null, 3, 3); pf.Add(mc);
             top.Add(pf);
+            // Cột phải: ba ô Kim Xà, ô thú cưỡi ở cuối (trước đặt ở góc khung chân dung)
+            var col2 = GearUi.El(); col2.style.width = S_SLOT; col2.style.flexShrink = 0; col2.style.justifyContent = Justify.SpaceBetween; col2.style.marginLeft = 6;
+            foreach (var k in S_COL2) col2.Add(SheetSlot(g, k));
+            col2.Add(MountCell(g, S_SLOT));
+            top.Add(col2);
             blk.Add(top);
 
             var low = Row(); low.style.flexShrink = 0; low.style.marginTop = 5; low.style.alignItems = Align.Stretch;
@@ -492,6 +504,7 @@ namespace LacKiem.Runtime.UI
                 nl.RegisterCallback<PointerUpEvent>(_ => { if (attrSel != key) { attrSel = key; Host.Refresh(); } });
                 r.Add(nl);
                 var v = Lbl(Fmt.Num(c.Attr[k]), 12, Theme.BON, true); v.style.marginRight = 4; v.style.flexShrink = 0; r.Add(v);
+                var bl = PotBonusLbl(g, k, 10); if (bl != null) { bl.style.marginLeft = -2; bl.style.marginRight = 3; r.Add(bl); }
                 foreach (var b in new[]
                 {
                     GearUi.BtnMini("+1", Act(() => g.AddAttr(key, 1)), pts >= 1), GearUi.BtnMini("+5", Act(() => g.AddAttr(key, 5)), pts >= 5),
@@ -718,6 +731,19 @@ namespace LacKiem.Runtime.UI
         }
 
         /// <summary>Một ô tiềm năng: tên (tiềm năng chính của nhánh màu nhấn, phụ viền nhạt), giá trị, +1 +5 Hết; dòng mô tả nhỏ bên dưới</summary>
+        /// <summary>
+        /// Nhãn tiềm năng cộng thêm từ đồ, bộ đồ (Stats.Pot trừ điểm tự phân), xanh khi cộng, đỏ khi trừ; null khi không có. Điểm tự phân
+        /// vẫn in riêng để nút +1, +5 rõ là cộng vào đâu
+        /// </summary>
+        static VisualElement PotBonusLbl(Game g, string k, int size)
+        {
+            var pot = g.Player?.St?.Pot; int i = System.Array.IndexOf(Attrs.ATTR_IDS, k);
+            if (pot == null || i < 0 || i >= pot.Length) return null;
+            double bn = System.Math.Round(pot[i] - g.C.Attr[k]); if (bn == 0) return null;
+            var l = Lbl((bn > 0 ? "+" : "") + Fmt.Num(bn), size, bn > 0 ? Theme.OK : Theme.NG, true); l.style.flexShrink = 0;
+            return l;
+        }
+
         VisualElement AttrCell(Game g, string k, int role)
         {
             bool main = role == 2;
@@ -728,6 +754,7 @@ namespace LacKiem.Runtime.UI
             var r = Row();
             var nl = Lbl(d.Name, 13, main ? Theme.Cur.Ac : Theme.TX1, true); nl.style.flexGrow = 1; nl.style.flexShrink = 1; r.Add(nl);
             var v = Lbl(Fmt.Num(c.Attr[k]), 14, Theme.TX1, true); v.style.marginRight = 4; r.Add(v);
+            var bl = PotBonusLbl(g, k, 12); if (bl != null) { bl.style.marginRight = 4; r.Add(bl); }
             r.Add(GearUi.BtnMini("+1", Act(() => g.AddAttr(k, 1)), pts >= 1));
             r.Add(GearUi.BtnMini("+5", Act(() => g.AddAttr(k, 5)), pts >= 5));
             r.Add(GearUi.BtnMini("Hết", Act(() => g.AddAttr(k, g.C.AttrPts)), pts >= 1));

@@ -1,0 +1,71 @@
+# Kim Xà (trang bị dưỡng thành JX2)
+
+Chủ dự án giao ngày 24/12/2026, chốt làm từ Kim Xà cấp 1 (1 sao) vì "cấp 9 còn rất lâu mới tới". Trang duyệt: https://claude.ai/artifact/K8ZFobmcevjMd9uCt1HxZM (collection `reviews`, mục KX-1 tới KX-12). Chủ dự án duyệt cả 12 phương án đề xuất ngày 24/12/2026.
+
+Ký hiệu: **[S]** đọc thẳng từ bảng server JX2 offline, **[V]** từ trang VNG (bản lưu web.archive.org), **[Đ]** suy đoán hay tự chọn.
+
+## 1. Kim Xà trong JX2
+
+- Kim Xà là tên Việt của hệ "Dưỡng thành trang bị" (`equip_feed`), ra mắt ở VLTK2 sau bảo trì 15/06/2013 cùng bản Thiên Sư Xuất Trận **[V]**. Bộ ba món: Áo Choàng (genre 0, detail 152), Huy Chương (153), Giày (154) **[S]**.
+- "Cấp" Kim Xà là số sao (1 tới 10). Mỗi món còn có cấp dưỡng thành riêng; bậc 1 sao có 8 cấp **[S]**. Bậc 1, 2 chưa chia hệ; bậc 3 tách ngũ hành; Sĩ, Hiệp, Ẩn từ bậc 4 **[S]**.
+- JX2 không có cách nâng thẳng 1 sao lên 2 sao: món sao cao lấy từ túi, rương; món sao thấp làm thức ăn **[S][V]**.
+
+## 2. Món 1 sao
+
+| Món | Tên | Mã (g, d, p) | Phòng thủ ngoại, nội | Độ bền |
+|---|---|---|---|---|
+| Áo choàng | Áo Choàng Tạo Bố | 0, 152, 1 | 20, 20 | 100 |
+| Huy chương | Huy Chương Đồng Chế | 0, 153, 1 | 20, 20 | 100 |
+| Giày | Giày Vải Thô | 0, 154, 1 | 20, 20 | 100 |
+
+- Bảng `settings/item/cape.txt`, `badge.txt`, `foot.txt` dòng 1 **[S]**. Tooltip VNG ghi 19 tới 21 **[V]**; game dùng số của bảng.
+- Không có thưởng bộ (`suit_attribute` dòng 31123, 31132, 31141 trống), không có thuộc tính gốc **[S]**.
+- Bán tiệm được, giao dịch được, khóa khi mặc, không vứt được **[S][V]**.
+- Cấp nhân vật yêu cầu 70 như VNG (KX-3) **[V]**. Bảng server ghi 99 ở cột cấp yêu cầu, nghi là mã khác.
+- Tên, tranh, lời dẫn lấy nguyên của JX2 (KX-2).
+
+## 3. Dòng thuộc tính
+
+- Món 1 sao có 2 dòng hiện (dòng phát triển) và 2 dòng ẩn (dòng mở khóa) **[S]**.
+- Dòng hiện: `equip_feed_grow` ID 1. Dòng 1 rút từ nhóm 1 (hạng D khoảng 60%, C 40%), dòng 2 rút từ nhóm 2 (D 50%, C 30%, B 20%) trong `equip_feed_attr_group`; mỗi dòng của nhóm có mã thuộc tính, trọng số (tổng 10.000) và nhóm xung đột: hai dòng cùng nhóm xung đột không ra trên một món **[S]**.
+- Dòng ẩn: `equip_feed_unlock` ID 1, mở ở cấp dưỡng thành 4 và 8, cả hai rút từ nhóm 9 (D 60%, C 40%, 50 thuộc tính) **[S]**. Dòng ẩn rút ngay khi món sinh ra và hiện mờ trên thẻ đồ cho tới khi mở, như tooltip VNG **[V]**.
+- Mỗi mã thuộc tính trỏ tới `item_attribute` (loại hiệu ứng `state_*`, trị "a;b" tăng dần theo cấp thuộc tính). Trị hiển thị ở cấp thuộc tính L là (a + (L − 1) × b) / 10; đã khớp tooltip VNG: Sinh lực 13088 "2500;200" ra +250, Thân pháp 13082 "50;10" ra +5, Nội công C 13092 "100;10" ra +10 **[S][V]**. Dòng ẩn có cấp thuộc tính 1.
+- Dòng mà game chưa có cơ chế thì bỏ khỏi bảng rút cho tới khi game có (KX-5). Danh sách dòng bị bỏ ghi ở mục 7.
+- Nhóm hỗ trợ có tỉ lệ 0 ở phần trăm ngoại công, nội công, sát thương, độc, nên các dòng đó không bao giờ ra **[S]**.
+
+## 4. Nguồn nhận (KX-6)
+
+- Túi Trang Bị Kim Xà ở Ngự Các, giá 150 xu (300 linh thạch hoặc 3.000 linh thạch khóa) như VNG lúc ra mắt **[V]**. Mở ra một món; khi game mới có bậc 1 sao thì ra một trong ba món 1 sao với tỉ lệ ngang nhau **[Đ]**. Khi có bậc 2, 3 sao thì theo tỉ lệ rương JX2 (1 sao 30%, 2 sao 30%, 3 sao 30%, 3 sao ngũ hành 1% mỗi hệ, Âm 5%) **[S]**.
+- Bang hội, yến tiệc, rương phó bản làm sau thì thêm nguồn theo server **[S]**.
+
+## 5. Các vòng
+
+1. Vòng 1: ba ô Áo choàng, Huy chương, Giày; ba món 1 sao; dòng hiện, dòng ẩn (chưa mở); Túi Trang Bị Kim Xà ở Ngự Các; auto tự mặc khi ô trống (KX-12).
+2. Vòng 2: dưỡng thành ở NPC Ngũ Hành Tôn Giả, Thành Đô (240/223) **[V]**: 8 cấp, kinh nghiệm từng cấp 200, 600, 1.000, 1.200, 1.800, 2.400, 2.800, tổng 10.000 **[S]**; thức ăn Thiết Tinh cấp 1, 2, 3 cho 200, 400, 1.000, món Kim Xà khác cho 300 tới 6.200 theo cấp **[S]**; phí theo kinh nghiệm hệ số 0,25 **[S]**; Thiết Tinh cấp 3 ở Ngự Các 30 xu, cấp 1 và 2 thưởng chiến trường, lôi đài (KX-9).
+3. Vòng 3: trùng luyện (Tẩy Tâm Thạch cấp 1 cộng 20.000) đổi dòng hiện, tinh luyện (Luyện Lô Thiết cấp 1 cộng 20.000) đổi dòng ẩn, xem rồi giữ hay hủy **[S][V]**.
+4. Vòng 4: cường hóa +1 tới +15 bằng bảng riêng của JX2 (phòng thủ cộng 2, 3, 3, 6, 8, 12, 16, 5, 5, 5, 4, 4, 4, 3, 3; tỉ lệ 100% xuống 1%; Mảnh Thiên Thạch, Thiên Thạch, Thiên Thạch Tinh Thạch) **[S]**, tách khỏi cường hóa đồ đang có (KX-11).
+
+## 6. Nguồn dữ liệu
+
+- Bảng server: `~/personal/jx2offline_tuan/extract/server/settings/item/{foot,cape,badge,other}.txt`, `settings/equip_feed/` (exp, grow, unlock, attr_group), `enhance/`, `equip_evolution`, tiệm Lệnh Bài Bang Hội (shop 3036), script `online/tong_feast/`. Chữ Việt TCVN3, chữ Trung GBK; giải mã bằng `~/personal/jx2-assets/tools/rules/common.py`. Bảng thuộc tính: `~/personal/jx2-assets/catalog/rules/items/item_attribute.json`.
+- VNG: bản lưu volam2.zing.vn tin 6366 (Dưỡng thành trang bị), 6376 (Ngự Các, Túi Trang Bị Kim Xà), 6440 (cường hóa Kim Xà); các trang sự kiện Kim Xà 4 tới 10.
+- Script `golden_snake_equip_*.lua` không có trong bản server bung.
+
+## 7. Khi code
+
+### Vòng 1 (24/12/2026)
+
+- Dữ liệu: `Tools/Jx2Gen/gen_kimxa.py` sinh `Core/Data/KimXaData.cs` (lên git, lõi chạy được khi máy không có Jx2Data): ba món, bảng phát triển, bảng mở khóa và 265 dòng của nhóm 1, 2, 9. `gen_items.py` nối ba mẫu 152_1, 153_1, 154_1 vào cuối `Jx2Data/items.tsv` và atlas icon (ô 733 tới 735, ô của món cũ không đổi); `gen_goods.py` thêm icon túi ở ô 7.
+- Ô `cape`, `badge`, `foot` (`KimXa.SLOTS`) nằm ngoài `Items.SLOTS`, nên đồ rơi, quà, bot không sinh ra Kim Xà; không đặt tên ô là `boots` vì `ApplyJx2` đổi boots thành ring. Bảng Nhân vật máy tính mỗi bên năm ô (giày ở cột trái; áo choàng, huy chương ở cột phải trên ô thú cưỡi); bản điện thoại thêm cột phải gồm ba ô Kim Xà và ô thú cưỡi (trước ô thú cưỡi nằm ở góc khung chân dung).
+- `Item` thêm `Hide` (dòng ẩn) và `Bind` (khóa), đều để trống ở món khác, nên không tăng `SAVE_V` (như lần thêm ô quần).
+- Trị số dòng dùng đúng số JX2 chia 10 theo khóa chỉ số của game, không qua `Jx2Attrs.CURVE` như dòng ngẫu nhiên của đồ thường. Vì vậy dòng Kim Xà theo thang JX2 (Sinh lực +250, tiềm năng +5 tới +10), khác thang dòng của đồ thường (trần Sinh lực của dòng đồ cấp 70 khoảng +146). Sinh lực nhân vật đã theo thang JX2 nên giữ số JX2 **[Đ]**.
+- Điểm tổng lực công kích ngoại công, nội công (`state_p_attack_point_add`, `state_m_attack_point_add`) quy sang Sát thương (`dmg`) theo chủ dự án chọn ngày 25/12/2026; chỉ áp cho Kim Xà (`KimXa.ALIAS`), dòng cùng loại trên đồ thường vẫn chưa có tác dụng.
+- Dòng bị bỏ khỏi bảng rút vì game chưa có cơ chế (KX-5): giảm cấp yêu cầu, độc cổ, độc sát, tọa thiền hồi sinh lực và nội lực, giới hạn trọng lượng, hiệu quả dược hồi nội lực, hao mòn vũ khí, thể lực; nhóm dòng ẩn bỏ thêm thời gian hỗ trợ tấn công và phòng thủ, sát thương cân bằng, bỏ qua giãn cách, triệt tiêu và phản đòn theo điểm, phản độc, sát thương lan. Nhóm dòng hiện còn khoảng 67% trọng số, nhóm dòng ẩn còn 54%; trong phần còn lại, mỗi dòng giữ trọng số gốc. Thêm loại hiệu ứng vào `Jx2Attrs.MAGIC` thì dòng đó tự được rút.
+- Dòng ẩn rút ngay khi sinh, cấp dòng 1 (cột AttrLv của nhóm 9), hiện mờ trên thẻ đồ dạng "Cấp 4: … (chưa mở)" và không cộng chỉ số. Một nhóm xung đột chỉ ra một lần trên cả bốn dòng **[Đ]**.
+- Phòng thủ cố định 20/20 theo bảng, không gieo ±10% như giáp JX2 khác. Món 1 sao lấy đúng particular 1 của mỗi bảng.
+- Túi: lời dẫn, tranh của JX2 (vật phẩm 2/1/30544); tên rút thành "Túi Kim Xà" (JX2: "Túi Trang Bị Kim Xà Cuồng Vũ") cho vừa luật tên món hàng 2 tới 4 chữ của `ShopTests`, thêm dấu chấm cuối lời dẫn. Lời dẫn JX2 ghi 1 tới 3 sao; dòng công dụng ghi rõ vòng này chỉ ra 1 sao. Ngự Các của bản server bung không bán túi này, nên đặt ở mục Kỳ Trân Các **[Đ]**.
+- Túi mua bằng linh thạch khóa ra món khóa; túi mua bằng linh thạch ra món chưa khóa, khóa khi mặc. Món khóa không bày sạp, bot không hỏi mua, không rơi khi chết vì PK; bán thương nhân vẫn được.
+- Kim Xà không phân giải, không cường hóa ở thợ rèn (cường hóa riêng ở vòng 4), không tính là đồ thừa khi bán hàng loạt hay khi auto bán, xét đầy túi.
+- Auto: chủ dự án chốt ngày 22/12/2026 rằng auto trong game không đụng đồ (`Bot.cs`, test `AutoTrongGameKhongDungDo`), ngược với KX-12. Ngày 25/12/2026 chủ dự án chọn giữ luật 22/12: auto không mặc Kim Xà, người chơi tự mặc. Tên túi "Túi Kim Xà" cũng được giữ.
+- RNG riêng `KxRng` (gieo theo đồng hồ nhân vật) cho chọn món và rút dòng.
+- Chụp soi: DevShot `char_kx` (cấp 70 mặc ba món; thêm `+` thì mở thẻ áo choàng), `bag_kx` (Túi đồ, thẻ món chưa khóa), `shop_kx` (Ngự Các mục Kỳ Trân Các).

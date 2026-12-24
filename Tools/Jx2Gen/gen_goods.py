@@ -27,6 +27,8 @@ GOODS = [
     # Hai rương Năng động (Phúc Lợi): icon tạm tới khi agent thiết kế vẽ tranh riêng
     ('ruong_the_gioi', r'\image\item\other\江山金宝箱a0.spr', 'Thành Thế kim bảo rương'),
     ('ruong_ngu_cac', r'\image\item\other\secr_001a0.spr', 'Hoàng Kim bảo rương'),
+    # Kim Xà (docs/thiet-ke/kim-xa.md): túi bán ở Ngự Các, vật phẩm 2/1/30544 của JX2
+    ('tui_kim_xa', r'\image\item\other\礼盒_80.spr', 'Túi Trang Bị Kim Xà Cuồng Vũ'),
 ]
 
 

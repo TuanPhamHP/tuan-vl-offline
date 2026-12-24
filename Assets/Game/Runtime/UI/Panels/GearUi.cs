@@ -287,6 +287,9 @@ namespace LacKiem.Runtime.UI
 
             // 3, 4. Loại, chỉ số gốc
             box.Add(Line("Loại", jx != null ? $"{TypeName(it)} · cần cấp {Fmt.Num(jx.Lvl)}" : $"{TypeName(it)} · cấp {Fmt.Num(it.Lvl)}"));
+            // Kim Xà: số sao và cấp dưỡng thành (vòng 1 luôn là cấp 1, docs/thiet-ke/kim-xa.md)
+            var kx = KimXa.Piece(it.T);
+            if (kx != null) box.Add(Line("Kim Xà", $"{Fmt.Num(kx.Star)} sao · dưỡng thành cấp 1"));
             // Chỉ số JX2 (docs/thiet-ke/chien-dau-jx2.md mục 4): vũ khí ngoại công, nội công min–max, giáp ngoại phòng, nội phòng; so với món
             // đang mặc theo giữa khoảng. Đồ lớp nền cũ giữ công, phòng, sinh lực
             if (Items.HasJx2Base(it))
@@ -318,6 +321,8 @@ namespace LacKiem.Runtime.UI
                     var l = Lbl("Loại vũ khí: " + TypeName(it).ToLowerInvariant() + (bad ? " (không hợp phái)" : ""), 13, bad ? Theme.NG : Theme.TX3); l.style.marginTop = 2; box.Add(l);
                 }
                 if (why == Chars.WHY_BROKEN) box.Add(Lbl("✕ Đã hỏng, không có tác dụng. Về thợ rèn sửa.", 13, Theme.NG));
+                if (it.Bind == true) { var l = Lbl("Đã khóa: không bày sạp, không giao dịch.", 13, Theme.TX3); l.style.marginTop = 2; box.Add(l); }
+                else if (kx != null) { var l = Lbl("Khóa khi mặc.", 13, Theme.TX3); l.style.marginTop = 2; box.Add(l); }
                 // Yêu cầu của mẫu JX2: chưa đạt thì đỏ; đạt thì ghi giới tính, hệ phái nếu mẫu có yêu cầu
                 string ew = jx != null ? Chars.EquipWhy(c, it) : null;
                 if (ew != null) { var l = Lbl("Chưa mặc được: " + ew, 13, Theme.NG); l.style.marginTop = 2; box.Add(l); }
@@ -341,6 +346,13 @@ namespace LacKiem.Runtime.UI
                     else { var d = Lbl(Jx2Attrs.FixedText(f) + " (chưa có tác dụng)", 12, Theme.TX4); d.style.whiteSpace = WhiteSpace.Normal; box.Add(d); }
                 }
                 foreach (var line in Jx2Attrs.Lines(it.Affix)) box.Add(Lbl(line, 13, Theme.AFF));
+                // Dòng ẩn của Kim Xà: mờ, kèm cấp dưỡng thành mở dòng (như tooltip VNG)
+                if (it.Hide != null)
+                    for (int i = 0; i < it.Hide.Count; i++)
+                    {
+                        var d = Lbl($"Cấp {Fmt.Num(KimXa.UnlockLv(it, i))}: {Jx2Attrs.Lines(new[] { it.Hide[i] })[0]} (chưa mở)", 12, Theme.TX4);
+                        d.style.whiteSpace = WhiteSpace.Normal; box.Add(d);
+                    }
             }
 
             // 7. Thưởng bộ đồ (đợt 8): tên bộ, số ô đang mặc trên tổng; dòng đang bật sáng, dòng chưa bật mờ kèm số món cần mặc
@@ -746,7 +758,8 @@ namespace LacKiem.Runtime.UI
         public static List<Item> Junk(LacKiem.Sim.Char c, double q)
         {
             double now = Chars.CharPower(c); var r = new List<Item>();
-            foreach (var it in c.Bag) if (it.Q <= q && Chars.PowerWith(c, it) <= now) r.Add(it);
+            // Kim Xà không tính là đồ thừa: món thừa dùng làm thức ăn dưỡng thành (docs/thiet-ke/kim-xa.md)
+            foreach (var it in c.Bag) if (it.Q <= q && !KimXa.Is(it) && Chars.PowerWith(c, it) <= now) r.Add(it);
             return r;
         }
     }

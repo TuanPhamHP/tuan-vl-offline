@@ -128,7 +128,7 @@ namespace LacKiem.Runtime.UI
         void PickAll(Game g)
         {
             var c = g.C;
-            foreach (var it in c.Bag) if (it.Plus <= 0 && !IsBetter(c, it)) picked.Add(it);
+            foreach (var it in c.Bag) if (it.Plus <= 0 && !KimXa.Is(it) && !IsBetter(c, it)) picked.Add(it);
         }
 
         /// <summary>Bán hoặc phân giải mọi món đang chọn bằng lệnh Game.Sell, Game.Dismantle từng món</summary>
@@ -380,7 +380,8 @@ namespace LacKiem.Runtime.UI
                     double p = Items.SellPrice(it);
                     if (g.Sell(it)) { sel = null; Note = $"Đã bán, được {Fmt.Money(p)}."; } else Fail("Không bán được món này.");
                 })));
-            Add(GearUi.BtnDanger("Phân giải", Act(() =>
+            // Kim Xà không phân giải (Items.CanDismantle)
+            if (Items.CanDismantle(it)) Add(GearUi.BtnDanger("Phân giải", Act(() =>
             {
                 double n = Items.IronYield(it);
                 if (g.Dismantle(it)) { sel = null; Note = $"Phân giải xong, được {Fmt.Num(n)} tinh thiết."; } else Fail("Không phân giải được món này.");
@@ -427,7 +428,8 @@ namespace LacKiem.Runtime.UI
                     double p = Items.SellPrice(it);
                     if (g.Sell(it)) { sel = null; Note = $"Đã bán, được {Fmt.Money(p)}."; } else Fail("Không bán được món này.");
                 })));
-            acts.Add(GearUi.BtnDanger("Phân giải", Act(() =>
+            // Kim Xà không phân giải (Items.CanDismantle)
+            if (Items.CanDismantle(it)) acts.Add(GearUi.BtnDanger("Phân giải", Act(() =>
             {
                 double n = Items.IronYield(it);
                 if (g.Dismantle(it)) { sel = null; Note = $"Phân giải xong, được {Fmt.Num(n)} tinh thiết."; } else Fail("Không phân giải được món này.");

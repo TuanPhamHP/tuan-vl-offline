@@ -72,10 +72,16 @@ namespace LacKiem.Core
         /// cường hóa (Items.Jx2Of cộng cường hóa)
         /// </summary>
         public double PMin, PMax, MMin, MMax, PDef, MDef;
+        /// <summary>Dòng ẩn của Kim Xà (Data/KimXa): rút khi sinh, mở theo cấp dưỡng thành (KimXa.UnlockLv), chưa mở thì không cộng chỉ số; null ở món khác</summary>
+        public List<Affix> Hide;
+        /// <summary>Món đã khóa: không bày sạp, bot không hỏi mua, không rơi khi chết vì PK; bán cho thương nhân vẫn được. Kim Xà khóa khi mặc</summary>
+        public bool? Bind;
     }
 
     public class Stats
     {
+        /// <summary>Tiềm năng cuối theo Attrs.ATTR_IDS: điểm tự phân cộng dòng đồ, bộ đồ (bảng Nhân vật hiện phần cộng thêm); chưa tính điểm khởi đầu theo hệ phái</summary>
+        public double[] Pot;
         /// <summary>Ngoại công, nội công (trung bình của khoảng min–max), ngoại phòng, nội phòng (điểm phòng JX2)</summary>
         public double Patk, Matk, Pdef, Mdef, HpMax, MpMax;
         /// <summary>

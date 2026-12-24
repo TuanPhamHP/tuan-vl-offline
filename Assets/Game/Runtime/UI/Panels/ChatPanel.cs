@@ -54,7 +54,8 @@ namespace LacKiem.Runtime.UI
             // Vùng tin nhắn
             list = new ScrollView(ScrollViewMode.Vertical); list.style.flexGrow = 1; list.style.flexShrink = 1; list.style.minHeight = 0;
             list.style.backgroundColor = C(BG); Radius(list, 4); list.style.paddingLeft = list.style.paddingRight = 10; list.style.paddingTop = list.style.paddingBottom = 6;
-            list.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            // Theme rỗng: thiếu FixScroll thì phần nội dung bị ép bằng khung nhìn, nhiều tin là các dòng co lại vẽ đè lên nhau
+            FixScroll(list);
             main.Add(list);
             root.Add(main);
             // Lời hỏi mua đang chờ (người chơi ảo nhắn hỏi mua đồ trong túi): Bán mở bảng Giao dịch, Không là từ chối; trả lời bằng chat cũng được
@@ -118,7 +119,7 @@ namespace LacKiem.Runtime.UI
 
         public override void Frame(Game g)
         {
-            if (App.Hud != null && App.Hud.LogVer != shown) Lines();
+            if (App.Hud != null && App.Hud.LogVer != shown) Lines(AtEnd());
             if (g != null && g.Offer != offerShown) OfferBar(g);
         }
 
@@ -164,17 +165,28 @@ namespace LacKiem.Runtime.UI
             chan.style.backgroundColor = C(To == null ? "#24406a" : "#6a2468");
         }
 
-        /// <summary>Vẽ lại danh sách tin của tab đang chọn rồi cuộn xuống tin mới nhất</summary>
-        void Lines()
+        /// <summary>Đang xem tới cuối danh sách tin (hay danh sách chưa dựng xong): tin mới tới thì cuộn theo</summary>
+        bool AtEnd()
+        {
+            float max = list.contentContainer.layout.height - list.contentViewport.layout.height;
+            return float.IsNaN(max) || max <= 0 || list.scrollOffset.y >= max - 8;
+        }
+
+        /// <summary>
+        /// Vẽ lại danh sách tin của tab đang chọn; follow thì cuộn xuống tin mới nhất (mở bảng, đổi tab, đang ở cuối), không thì giữ chỗ người
+        /// chơi đang cuộn lên đọc
+        /// </summary>
+        void Lines(bool follow = true)
         {
             var hud = App.Hud; if (hud == null || list == null) return;
+            float keepY = list.scrollOffset.y;
             shown = hud.LogVer; list.Clear();
             var lines = hud.ChatLines(tab, SHOW);
             if (lines.Count == 0) list.Add(Lbl("Chưa có tin nào.", 15, "#8fa8a2"));
             foreach (var (text, col, who) in lines)
             {
                 var l = new Label(text) { enableRichText = true };
-                l.style.fontSize = 17; l.style.color = col; l.style.whiteSpace = WhiteSpace.Normal; l.style.marginBottom = 3;
+                l.style.fontSize = 17; l.style.color = col; l.style.whiteSpace = WhiteSpace.Normal; l.style.marginBottom = 3; l.style.flexShrink = 0;
                 l.style.unityTextOutlineColor = Color.black; l.style.unityTextOutlineWidth = 0.15f; l.style.textShadow = Hud.GLOW;
                 UseBold(l);
                 if (who != null)
@@ -186,7 +198,7 @@ namespace LacKiem.Runtime.UI
                 else l.pickingMode = PickingMode.Ignore;
                 list.Add(l);
             }
-            list.schedule.Execute(() => list.scrollOffset = new Vector2(0, float.MaxValue)).StartingIn(30);
+            list.schedule.Execute(() => list.scrollOffset = new Vector2(0, follow ? float.MaxValue : keepY)).StartingIn(30);
         }
 
         /// <summary>Chữ nút nằm giữa (nút mặc định của giao diện căn trên trái)</summary>

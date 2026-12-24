@@ -66,6 +66,28 @@ Chương 2 (đợt 2) cần khoảng 114 giờ cho cấp 60 đến 100, tức kh
 
 `MOB_HARD` trong `Assets/Game/Core/Data/World.cs`: máu gấp 3,2, công gấp 1,6 so với công thức gốc, tăng dần từ cấp 8 tới đủ ở cấp 25; boss nhận một nửa phần tăng. Kinh nghiệm, tiền, tỉ lệ rơi mỗi con nhân 1,65. Chơi lâu hơn thì đồ tốt hơn, nên quái cứng hơn bản 7 giờ để chiến đấu vẫn có sức ép. Công 1,7 đã thử: Võ Đang chết 31 lần trong 64 giờ.
 
+
+Từ khi đổi sang thang quái JX2 (23/12/2026, `Jx2Combat.MobAt`), `MOB_HARD` chỉ còn nhân kinh nghiệm, tiền, tỉ lệ rơi; máu, công lấy đúng trung vị quái JX2 theo cấp. Ở cấp 10 tới 20 thang này quá mỏng: quái cấp 16 có 582 máu, công 27–35, nên trừ thẳng 52 ngoại phòng của người chơi thì chỉ còn 1 sát thương mỗi đòn, và người chơi hạ nó trong 3 đòn.
+
+Ngày 25/12/2026 chủ dự án yêu cầu thêm ba hệ số tăng dần theo cấp cho Máu, Tốc đánh, Lực tay: `Assets/Game/Core/Data/MobScale.cs`, áp ở `Game.MkMob` (tốc đánh chia nhịp đòn ở `TickMob`). Mốc: máu 1 tới cấp 8, 2,5 ở cấp 18, 3 từ cấp 30; lực tay 1, 3, 3,5; tốc đánh 1, 1,25, 1,4. Trùm nhận một nửa mức tăng; tinh anh nhận đủ; quái Tàng Kiếm giữ hệ số riêng (`TangKiem.MOB_*`, `BOSS_*`) nên không nhân thêm.
+
+Sim 64 giờ ngày 25/12/2026 (HEAD 306c9a8, 10 phái), trước và sau khi thêm hệ số:
+
+| Phái | Cấp sau 64 giờ | Cấp 20 (giờ) | Cấp 30 (giờ) | Chết |
+|---|---|---|---|---|
+| Thiếu Lâm | 39 → 27 | 12,51 → 17,25 | 30,34 → chưa | 0 → 0 |
+| Võ Đang | 41 → 36 | 8,41 → 10,06 | 23,61 → 35,68 | 0 → 0 |
+| Nga Mi | 41 → 32 | 9,32 → 12,70 | 24,59 → 39,41 | 0 → 6 |
+| Đường Môn | 41 → 36 | 10,08 → 13,30 | 28,75 → 40,09 | 0 → 0 |
+| Ngũ Độc | 46 → 41 | 8,38 → 10,67 | 21,66 → 27,82 | 0 → 0 |
+| Cái Bang | 49 → 40 | 9,14 → 12,58 | 19,37 → 28,27 | 0 → 0 |
+| Dương Gia | 52 → 46 | 7,19 → 9,15 | 18,06 → 19,68 | 0 → 0 |
+| Côn Lôn | 43 → 32 | 8,38 → 11,60 | 22,38 → 40,88 | 0 → 14 |
+| Minh Giáo | 46 → 39 | 9,48 → 11,63 | 22,60 → 29,47 | 0 → 0 |
+| Thúy Yên | 49 → 42 | 8,71 → 9,73 | 18,09 → 22,55 | 0 → 0 |
+
+Kẹt 0, hỏng đồ 0 ở cả hai lần. Nga Mi và Côn Lôn bỏ qua nhiệm vụ k9 (Cửu Đầu Kim Phụng) sau khi chết. Thiếu Lâm chậm nhất vì hạ quái chậm, máu quái tăng đánh vào nó nhiều nhất. Chỉnh độ cứng thì sửa các mốc trong `MobScale.cs` rồi chạy lại sim.
+
 ## 7. Đo bằng sim
 
 Chạy `dotnet run -c Release --project Tools/Sim -- 64` (bản web chạy mỗi phái khoảng 1 phút; sim headless của Unity chưa dựng): dòng thứ nhất in giờ tới mỗi mốc 10 cấp, dòng `chính tuyến` in giờ xong từng hồi. `dotnet run -c Release --project Tools/Sim -- 7` chỉ để soi nhanh lỗi kẹt, không còn đo được cả chương.

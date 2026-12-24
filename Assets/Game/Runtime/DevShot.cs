@@ -100,6 +100,37 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>
+        /// Dựng cảnh Kim Xà để chụp (docs/thiet-ke/kim-xa.md): cấp 70; "char_kx" mặc ba món 1 sao (RNG cố định để ảnh lặp lại được), "bag_kx"
+        /// đặt một món chưa khóa vào ô đầu Túi đồ, "shop_kx" đủ linh thạch và mở Ngự Các ở mục của Túi Kim Xà. Trả mã bảng cần mở
+        /// </summary>
+        static string KxSeed(LacKiem.Sim.Game g, string shot, bool pick)
+        {
+            var c = g.C; c.Lvl = 70; g.Refresh();
+            if (shot == "shop_kx")
+            {
+                c.LsK = 99999; c.LsT = 9999;
+                LacKiem.Runtime.UI.ShopPanel.DevTab = Array.FindIndex(Shops.ALL, s => s.Id == Shops.NGU_CAC);
+                LacKiem.Runtime.UI.ShopPanel.DevGrp = Shops.NguCacTab(KimXa.BAG); LacKiem.Runtime.UI.ShopPanel.DevPick = KimXa.BAG;
+                return "shop-linh";
+            }
+            if (shot == "bag_kx")
+            {
+                var it = KimXa.Make(KimXa.PIECES[0], c.NextId++, new LacKiem.Core.Rng(3));
+                if (LacKiem.Sim.Chars.BagFull(c)) c.Bag.RemoveAt(c.Bag.Count - 1);
+                c.Bag.Insert(0, it); LacKiem.Runtime.UI.BagPanel.DevPickFirst = true; g.Rev++;
+                return "bag";
+            }
+            for (int i = 0; i < KimXa.PIECES.Length; i++)
+            {
+                var it = KimXa.Make(KimXa.PIECES[i], c.NextId++, new LacKiem.Core.Rng(i * 17 + 5));
+                if (LacKiem.Sim.Chars.BagFull(c)) c.Bag.RemoveAt(c.Bag.Count - 1);
+                c.Bag.Add(it); g.Equip(it);
+            }
+            if (pick) LacKiem.Runtime.UI.CharPanel.DevSlot = "cape";
+            return "char";
+        }
+
+        /// <summary>
         /// Dựng tiến độ Năng động để chụp đủ ba trạng thái mốc như mockup: cấp 60, hôm nay 85 điểm (mốc 20, 40 đã nhận, 70 chờ nhận, 100
         /// là mốc kế tiếp), vài việc làm dở; tab Tuần thì tuần này 560 điểm, ba mốc đầu đã nhận, 500 chờ nhận. Mở bảng ở đúng tab con
         /// </summary>
@@ -350,6 +381,16 @@ namespace LacKiem.Runtime
                         g.BuyGoods(LacKiem.Data.Shops.NGU_CAC_KHOA, "bach_cau_hoan", 2); g.BuyGoods(LacKiem.Data.Shops.NGU_CAC, "dai_bach_cau_hoan", 1); g.BuyGoods(LacKiem.Data.Shops.NGU_CAC, "hat_ho_lo", 3);
                         LacKiem.Runtime.UI.BagPanel.DevGoods = "bach_cau_hoan";
                     }
+                    // Kim Xà (docs/thiet-ke/kim-xa.md): "char_kx" cấp 70 mặc ba món 1 sao, "+" thì mở sẵn thẻ ô áo choàng; "bag_kx" Túi đồ có món Kim Xà
+                    // chưa khóa ở ô đầu, mở sẵn thẻ của nó; "shop_kx" Ngự Các mục Kỳ Trân Các, chọn sẵn Túi Kim Xà
+                    string shotTag = pid == "char_kx" || pid == "bag_kx" || pid == "shop_kx" ? pid : null;
+                    if (shotTag != null) pid = KxSeed(g, shotTag, pick);
+                    // "chat_many": 90 tin dài trong nhật ký rồi mở cửa sổ chat, soi lúc tin dồn quá khung (từng vẽ các dòng đè lên nhau)
+                    if (pid == "chat_many")
+                    {
+                        for (int ci = 0; ci < 90; ci++) g.Log($"Tin thử {ci + 1}: câu dài để soi xuống dòng trong cửa sổ chat lớn khi tin dồn lên nhiều, dòng này phải nằm riêng một hàng.", "info");
+                        shotTag = pid; pid = "chat";
+                    }
                     // "welfare" là Phúc Lợi lúc đã online 33 phút, mốc 10 phút đã nhận
                     if (pid == "welfare") { g.AddOnline(33 * 60); g.ClaimOnline(0); }
                     // "welfare_nd", "welfare_ndw": Phúc Lợi tab Năng động (Ngày, Tuần) đủ ba trạng thái mốc (NdSeed); tab Ngày thêm "#" thì khay chọn sẵn
@@ -386,10 +427,11 @@ namespace LacKiem.Runtime
                     yield return new WaitForSecondsRealtime(pouchShot == "pouchall" ? 2.5f : 1.5f);
                     var w1 = Read(r1); var u1 = Read(r2); var a1 = w1.GetPixels32(); var b1 = u1.GetPixels32();
                     for (int i = 0; i < a1.Length; i++) { float k = 1 - b1[i].a / 255f; a1[i] = new Color32((byte)Mathf.Min(255, b1[i].r + a1[i].r * k), (byte)Mathf.Min(255, b1[i].g + a1[i].g * k), (byte)Mathf.Min(255, b1[i].b + a1[i].b * k), 255); }
-                    w1.SetPixels32(a1); w1.Apply(); System.IO.File.WriteAllBytes(stem + "_" + (pouchShot ?? ndShot ?? pid) + (pick ? "2" : goods ? "3" : bags ? "4" : "") + ".png", w1.EncodeToPNG());
+                    w1.SetPixels32(a1); w1.Apply(); System.IO.File.WriteAllBytes(stem + "_" + (pouchShot ?? ndShot ?? shotTag ?? pid) + (pick ? "2" : goods ? "3" : bags ? "4" : "") + ".png", w1.EncodeToPNG());
                     LacKiem.Runtime.UI.PouchOpen.CloseCurrent(); if (duelShot) { g.ForfeitDuel(); LacKiem.Runtime.UI.DuelHud.Close(); g.Tick(0.05); g.Events.Clear(); g.LastDuel = null; }
                     Debug.Log("[LK hud] đã chụp bảng " + pid0); Destroy(w1); Destroy(u1);
-                    app.Hud.Panels?.Close(); LacKiem.Runtime.UI.BagPanel.DevPickFirst = false; LacKiem.Runtime.UI.BagPanel.DevGoods = null; LacKiem.Runtime.UI.BagPanel.DevBulk = 0; LacKiem.Runtime.UI.CharPanel.DevMount = false;
+                    app.Hud.Panels?.Close(); LacKiem.Runtime.UI.BagPanel.DevPickFirst = false; LacKiem.Runtime.UI.BagPanel.DevGoods = null; LacKiem.Runtime.UI.BagPanel.DevBulk = 0; LacKiem.Runtime.UI.CharPanel.DevMount = false; LacKiem.Runtime.UI.CharPanel.DevSlot = null;
+                    LacKiem.Runtime.UI.ShopPanel.DevGrp = null; LacKiem.Runtime.UI.ShopPanel.DevPick = null;
                     LacKiem.Runtime.UI.ShopPanel.DevTab = -1; LacKiem.Runtime.UI.ShopPanel.DevCart = false; LacKiem.Runtime.UI.ShopPanel.DevLast = false; yield return new WaitForSecondsRealtime(0.4f);
                 }
                 cm.targetTexture = null; app.Hud.RenderTo(null);

@@ -221,6 +221,8 @@ namespace LacKiem.Sim
                 var b = Skills.Branch(c.Sect, c.Branch);
                 return "Không thể đeo vũ khí này: " + Skills.SECTS[c.Sect].Name + (b != null ? " " + b.Name : "") + " chỉ dùng " + WeaponTypeNames(c) + ".";
             }
+            // Kim Xà xét cấp theo bảng riêng (Data/KimXa), kể cả khi chưa nạp bảng mẫu JX2
+            var kx = KimXa.Piece(it?.T); if (kx != null && c.Lvl < kx.Lvl) return "Cần đạt cấp " + Js.Num(kx.Lvl) + ".";
             var t = Jx2Items.Get(it?.T); if (t == null) return null;
             if (c.Lvl < t.Lvl) return "Cần đạt cấp " + Js.Num(t.Lvl) + ".";
             bool nu = c.Gender == "nu";
@@ -479,8 +481,11 @@ namespace LacKiem.Sim
             double pdef = (ePdef * (1 - (adj?[0] ?? 0)) + Jx2Combat.DefOf(vit) + iDef + lin[L_PDEF] + p.Pdef + K(Skills.K_PDEF)) * (1 + p.DefP) * PillK("pdef");
             double mdef = (eMdef * (1 - (adj?[1] ?? 0)) + Jx2Combat.DefOf(ene) + iDef + lin[L_MDEF] + p.Mdef + K(Skills.K_MDEF)) * (1 + p.DefP) * PillK("mdef");
             double mpMax = Js.Round((Jx2Combat.ManaOf(br, c.Lvl, ene) + lin[L_MP] + p.Mp) * (1 + p.MpP) * PillK("mp"));
+            // Mảng tiềm năng giữ làm Stats.Pot (NaN của tiềm năng chưa có thành 0; mọi chỗ đọc ở trên đã coi NaN là 0)
+            for (int i = 0; i < a.Length; i++) if (double.IsNaN(a[i])) a[i] = 0;
             return new Stats
             {
+                Pot = a,
                 Patk = (pMin + pMax) / 2, Matk = (mMin + mMax) / 2, PatkMin = pMin, PatkMax = pMax, MatkMin = mMin, MatkMax = mMax, WpnPMin = wPMin, WpnPMax = wPMax, PArmor = p.PArmor, MArmor = p.MArmor,
                 Pdef = Math.Floor(pdef), Mdef = Math.Floor(mdef), PdefP = Math.Min(0.95, p.PdefP), MdefP = Math.Min(0.95, p.MdefP),
                 HpMax = hpMax, MpMax = mpMax,

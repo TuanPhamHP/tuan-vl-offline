@@ -1339,7 +1339,8 @@ namespace LacKiem.Sim
                 if (m.State == "move") { m.State = "idle"; m.StateT = 0; }
                 m.Path = new List<Pt>();
                 m.Dir = JsMath.Atan2(t.Y - m.Y, t.X - m.X);
-                if (m.AtkCd <= 0) { m.AtkCd = d.AtkCd * Rng.Range(0.9, 1.15); m.State = "cast"; m.StateT = 0; m.CastDur = 0.55; m.Tele = 1; CastHurtOn(m); }
+                // Tốc đánh theo cấp của quái (Data/MobScale, Stats.Haste đặt ở MkMob)
+                if (m.AtkCd <= 0) { m.AtkCd = d.AtkCd * Rng.Range(0.9, 1.15) / (1 + Math.Max(0, m.St.Haste)); m.State = "cast"; m.StateT = 0; m.CastDur = 0.55; m.Tele = 1; CastHurtOn(m); }
             }
             else Chase(m, t.X, t.Y, rg * 0.9, dt);
         }

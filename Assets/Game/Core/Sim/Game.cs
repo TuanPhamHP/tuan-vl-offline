@@ -230,14 +230,17 @@ namespace LacKiem.Sim
         /// <summary>{ ...l, scale }</summary>
         static Look ScaledLook(Look l, double scale) { var r = CloneLook(l); r.Scale = scale; return r; }
 
-        Actor MkMob(MobDef def, double lvl, double x, double y, bool elite)
+        /// <summary>scale: nhân độ cứng theo cấp (Data/MobScale); phó bản Tàng Kiếm tự chỉnh độ cứng riêng nên tắt</summary>
+        Actor MkMob(MobDef def, double lvl, double x, double y, bool elite, bool scale = true)
         {
             // Thang số quái JX2 theo cấp (docs/thiet-ke/chien-dau-jx2.md mục 5): sinh lực, công min–max, chính xác, né, phòng điểm và phần
             // trăm; trùm, tinh anh nhân theo tỉ lệ của bảng JX2; Hp, Atk, PdefK, MdefK của MobDef là hệ số riêng của loài quái
             // Trùm: tỉ lệ trùm JX2 thay cho hệ số trùm cũ của MobDef (Hp 12, Atk 1,5 theo đường cong cũ), không nhân chồng
             var ms = Jx2Combat.MobAt(lvl); bool boss = def.Boss == true;
-            double hp = ms.Hp * (boss ? Jx2Combat.BOSS_HP : def.Hp) * (elite ? Jx2Combat.ELITE_HP : 1);
-            double ak = (boss ? Jx2Combat.BOSS_ATK : def.Atk) * (elite ? Jx2Combat.ELITE_ATK : 1), aMin = Math.Max(1, Math.Round(ms.AtkMin * ak)), aMax = Math.Max(aMin + 1, Math.Round(ms.AtkMax * ak));
+            // Độ cứng theo cấp (chủ dự án 25/12/2026): máu, lực tay, tốc đánh; tốc đánh giữ trong Stats.Haste của quái (TickMob chia nhịp đòn)
+            double kHp = scale ? MobScale.K(MobScale.HP, lvl, boss) : 1, kAtk = scale ? MobScale.K(MobScale.ATK, lvl, boss) : 1, kSpd = scale ? MobScale.K(MobScale.SPD, lvl, boss) : 1;
+            double hp = ms.Hp * (boss ? Jx2Combat.BOSS_HP : def.Hp) * (elite ? Jx2Combat.ELITE_HP : 1) * kHp;
+            double ak = (boss ? Jx2Combat.BOSS_ATK : def.Atk) * (elite ? Jx2Combat.ELITE_ATK : 1) * kAtk, aMin = Math.Max(1, Math.Round(ms.AtkMin * ak)), aMax = Math.Max(aMin + 1, Math.Round(ms.AtkMax * ak));
             double r = Math.Min(0.3, Attrs.BaseRes(lvl));
             var res = new JsMap<double>();
             foreach (var e in Attrs.ELEMS) res[e] = e == def.Elem ? r + Attrs.OWN_ELEM_RES : r;
@@ -246,7 +249,7 @@ namespace LacKiem.Sim
             {
                 Patk = (aMin + aMax) / 2, Matk = (aMin + aMax) / 2, PatkMin = aMin, PatkMax = aMax, MatkMin = aMin, MatkMax = aMax,
                 Pdef = Math.Round(ms.Pdef * (def.PdefK ?? 1)), Mdef = Math.Round(ms.Mdef * (def.MdefK ?? 1)), PdefP = ms.PdefP, MdefP = ms.MdefP, HpMax = Js.Round(hp), MpMax = 0,
-                DodgeR = ms.Dodge, AccR = ms.Acc * (boss ? 1.5 : 1), Crit = 0.05, CritD = Jx2Combat.CRIT_DMG, Haste = 0, Speed = def.Spd, Cdr = 0, ResGain = 0,
+                DodgeR = ms.Dodge, AccR = ms.Acc * (boss ? 1.5 : 1), Crit = 0.05, CritD = Jx2Combat.CRIT_DMG, Haste = kSpd - 1, Speed = def.Spd, Cdr = 0, ResGain = 0,
                 CcRes = 0, DotRed = 0, HealIn = 0, Res = res, Tier2 = 0, Tier3 = 0, Drop = 0, LuckGold = 0, Stone = 0, Qual = 0,
                 Leech = 0, HpRegen = 0, MpRegen = 0, Dr = 0, DotP = 0, XpP = 0, GoldP = 0,
             };
