@@ -1043,7 +1043,7 @@ namespace LacKiem.Data
             ["西图"] = new Jx2NpcKind { Name = null, Model = "jx2:passby_037_037_037a:55", Scale = 1 }, // 江湖豪杰 (gần nghĩa)
             ["尤郁"] = new Jx2NpcKind { Name = null, Model = "jx2:passby_037_037_037a:55", Scale = 1 }, // 江湖豪杰 (gần nghĩa)
             ["苗岭首领"] = new Jx2NpcKind { Name = null, Model = "jx2:enemy_176_176_176a:60", Scale = 1 }, // 苗岭首领
-            ["武林盟长老百晓生"] = new Jx2NpcKind { Name = null, Model = "jx2:passby_037_037_037a:55", Scale = 1 }, // 江湖豪杰 (gần nghĩa)
+            ["武林盟长老百晓生"] = new Jx2NpcKind { Name = "Võ Lâm Minh trưởng lão Bách Hiểu Sinh", Model = "jx2:passby_037_037_037a:55", Scale = 1, Role = VanSuc.GUIDE_ROLE }, // 江湖豪杰 (gần nghĩa)
             ["益宝斋主管诸葛棋"] = new Jx2NpcKind { Name = null, Model = "jx2:passby_037_037_037a:55", Scale = 1 }, // 江湖豪杰 (gần nghĩa)
             ["藏剑少主叶子丘"] = new Jx2NpcKind { Name = null, Model = "jx2:passby_400_400_400_400:60", Scale = 1 }, // 叶子丘 (gần nghĩa)
             ["扶苏公子"] = new Jx2NpcKind { Name = null, Model = "jx2:passby_037_037_037a:55", Scale = 1 }, // 江湖豪杰 (gần nghĩa)
@@ -1063,7 +1063,7 @@ namespace LacKiem.Data
             ["四大名捕之地煞"] = new Jx2NpcKind { Name = null, Model = "jx2:passby_405_405_405_405:60", Scale = 1 }, // 地煞 (gần nghĩa)
             ["物品管理员"] = new Jx2NpcKind { Name = null, Model = "jx2:passby_037_037_037a:55", Scale = 1 }, // 江湖豪杰 (gần nghĩa)
             ["杂货商"] = new Jx2NpcKind { Name = null, Model = "jx2:passby_008_008_008a:60", Scale = 1, Role = "merchant" }, // 中原当铺老板 (gần nghĩa)
-            ["天工巧手刘诗英"] = new Jx2NpcKind { Name = null, Model = "jx2:passby_074_074_074a:60", Scale = 1, Female = true }, // 民家少女 (gần nghĩa)
+            ["天工巧手刘诗英"] = new Jx2NpcKind { Name = "Thiên Công Xảo Thủ Lưu Thi Anh", Model = "jx2:passby_074_074_074a:60", Scale = 1, Role = VanSuc.ROLE, Female = true }, // 民家少女 (gần nghĩa)
             ["武林盟车夫"] = new Jx2NpcKind { Name = null, Model = "jx2:passby_037_037_037a:55", Scale = 1, Role = "xaphu" }, // 江湖豪杰 (gần nghĩa)
             ["西域车夫"] = new Jx2NpcKind { Name = null, Model = "jx2:passby_037_037_037a:55", Scale = 1, Role = "xaphu" }, // 江湖豪杰 (gần nghĩa)
             ["段和玄"] = new Jx2NpcKind { Name = null, Model = "jx2:passby_037_037_037a:55", Scale = 1 }, // 江湖豪杰 (gần nghĩa)

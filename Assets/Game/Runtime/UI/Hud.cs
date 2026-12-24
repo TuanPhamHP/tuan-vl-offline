@@ -713,6 +713,25 @@ namespace LacKiem.Runtime
                         Say(ArenaText.NPC_LORE);
                         body.Add(Btn(ArenaText.MENU, () => { CloseNpc(); Panels?.Open("arena"); }, "#3a2a1a"));
                         break;
+                    // Văn Sức (docs/thiet-ke/van-suc.md vòng C): Thiên Công Xảo Thủ Lưu Thi Anh mở tiệm Chiết Xung Xã và bảng cường hóa, nâng phẩm chất
+                    case VanSuc.ROLE:
+                        Say(VanSuc.NPC_SAY);
+                        body.Add(UiArt.Gold("Chiết Xung Xã", () => { CloseNpc(); ShopPanel.Only = VanSuc.SHOP; Panels?.Open("shop-linh"); }, 32, 14));
+                        body.Add(UiArt.Gold("Cường hóa, nâng phẩm chất", () =>
+                        {
+                            // TODO vòng D: đăng ký bảng VanSuc.PANEL ("vansuc", thẻ Cường hóa gọi g.VsEnhance, thẻ Nâng phẩm chất gọi g.VsQuality);
+                            // chưa có bảng thì báo, lệnh của Game đã xong
+                            if (Panels == null || !Panels.Has(VanSuc.PANEL)) { Toast("Sẽ mở ở bản sau"); return; }
+                            CloseNpc(); Panels.Open(VanSuc.PANEL);
+                        }, 32, 14));
+                        break;
+                    // Võ Lâm Minh trưởng lão Bách Hiểu Sinh: một lần nhận chỉ dẫn Văn Sức từ cấp 90
+                    case VanSuc.GUIDE_ROLE:
+                        Say(VanSuc.GUIDE_SAY);
+                        var vsWhy = g.VsGuideTaken || c.Lvl < VanSuc.REQ_LVL ? g.VsGuideWhy() : null;
+                        if (vsWhy != null) Say(vsWhy);
+                        else body.Add(Btn("Nhận chỉ dẫn Văn Sức", () => { var w = g.VsGuideWhy(); if (w != null) Toast(w); else g.VsGuide(); npcRev = -1; }, "#2d3a22"));
+                        break;
                     case "doctor":
                         Say($"Đang có {Fmt.Num(Chars.PotTotal(c, "hp"))} bình sinh lực, {Fmt.Num(Chars.PotTotal(c, "mp"))} bình nội lực.");
                         body.Add(Btn("Mua thuốc", () => { CloseNpc(); Panels?.Open("shop-doctor"); }, "#2d3a22"));

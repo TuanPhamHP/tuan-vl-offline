@@ -178,6 +178,8 @@ namespace LacKiem.Runtime.UI
         public bool Shown(string id) => main.P?.Id == id || side.P?.Id == id || sheet.P?.Id == id;
         /// <summary>Tên phím tắt của bảng; null nếu không có</summary>
         public string KeyOf(string id) { var p = panels.Find(x => x.Id == id); return p?.Hotkey != null ? KeyName(p.Hotkey.Value) : null; }
+        /// <summary>Đã đăng ký bảng id chưa (nút mở bảng của bản sau hỏi trước, chưa có thì báo thay vì im lặng)</summary>
+        public bool Has(string id) => panels.Exists(x => x.Id == id);
         public string OpenId => (sheet.P ?? main.P)?.Id;
 
         public void Add(GamePanel p)

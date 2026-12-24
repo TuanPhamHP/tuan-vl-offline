@@ -21,7 +21,12 @@ namespace LacKiem.Runtime.UI
     public sealed class ShopPanel : GearPanelBase
     {
         public override string Id => "shop-linh";
-        public override string Title => "Ngự Các";
+        public override string Title => Only != null ? Shops.Of(Only)?.Name ?? "Ngự Các" : "Ngự Các";
+        /// <summary>
+        /// Quầy của NPC đang mở (ShopDef.Npc, ví dụ Chiết Xung Xã của Lưu Thi Anh): bảng NPC đặt trước khi mở, bảng chỉ hiện quầy này; null là
+        /// hai quầy Ngự Các (icon trên HUD, phím tắt). Đóng bảng thì về null
+        /// </summary>
+        public static string Only;
         public override Key? Hotkey => Key.L;
         public override float Width => 960;
         public override bool Themed => true;
@@ -78,6 +83,13 @@ namespace LacKiem.Runtime.UI
             if (DevCart) { var s = Shops.ALL[tab]; for (int i = 0; i < s.Goods.Length && i < 2; i++) if (s.Goods[i].Price != null) qty[tab][s.Goods[i].Id] = i + 2; }
         }
 
+        public override void OnClose() { base.OnClose(); Only = null; }
+
+        /// <summary>Quầy hiện ở tab: quầy NPC đang mở (Only), hoặc mọi quầy không thuộc NPC</summary>
+        static bool Shows(ShopDef s) => Only != null ? s.Id == Only : s.Npc == null;
+        /// <summary>Món chưa mở bán vì danh vọng chưa tới mốc (ShopGood.Fame)</summary>
+        static bool FameLocked(Game g, ShopGood d) => d.Fame > 0 && !(g.C.Fame >= d.Fame);
+
         /// <summary>Dấu của những thứ bảng đang hiện: số dư hai loại linh thạch, số món đang có, phái (màu nhấn)</summary>
         static double Sig(Game g)
         {
@@ -122,12 +134,12 @@ namespace LacKiem.Runtime.UI
 
         void Pick(string id) { sel[tab] = id; Msg = null; Note = null; Host.Refresh(); }
 
-        /// <summary>Số lượng tối đa đặt được cho một món: ngựa một con (đã có thì 0), món khác Shops.BUY_MAX</summary>
-        static int MaxOf(Game g, string id) => Mounts.Get(id) == null ? (int)Shops.BUY_MAX : g.HasMount(id) ? 0 : 1;
+        /// <summary>Số lượng tối đa đặt được cho một món: ngựa một con (đã có thì 0), món chưa tới mốc danh vọng 0, món khác Shops.BUY_MAX</summary>
+        static int MaxOf(Game g, ShopGood d) => FameLocked(g, d) ? 0 : Mounts.Get(d.Id) == null ? (int)Shops.BUY_MAX : g.HasMount(d.Id) ? 0 : 1;
 
         void Bump(Game g, ShopGood d, int by)
         {
-            int n = Mathf.Clamp(Qty(d.Id) + by, 0, MaxOf(g, d.Id));
+            int n = Mathf.Clamp(Qty(d.Id) + by, 0, MaxOf(g, d));
             if (n > 0) qty[tab][d.Id] = n; else qty[tab].Remove(d.Id);
             sel[tab] = d.Id; Msg = null; Note = null; Host.Refresh();
         }
@@ -138,11 +150,11 @@ namespace LacKiem.Runtime.UI
             page[tab] = p; sel[tab] = View(Shops.ALL[tab])[p * PER].Id; Msg = null; Note = null; Host.Refresh();
         }
 
-        /// <summary>Các mục của quầy đang có hàng, theo thứ tự Shops.NGU_CAC_TABS</summary>
+        /// <summary>Các mục của quầy đang có hàng, theo thứ tự Shops.TabsOf (mục Ngự Các, hay mục riêng của quầy NPC)</summary>
         static List<string> Groups(ShopDef shop)
         {
             var r = new List<string>();
-            foreach (var t in Shops.NGU_CAC_TABS) foreach (var d in shop.Goods) if (Shops.NguCacTab(d.Id) == t) { r.Add(t); break; }
+            foreach (var t in Shops.TabsOf(shop)) foreach (var d in shop.Goods) if (Shops.TabOf(shop, d.Id) == t) { r.Add(t); break; }
             return r;
         }
 
@@ -151,7 +163,7 @@ namespace LacKiem.Runtime.UI
         {
             var gs = Groups(shop); if (gs.Count == 0) return new List<ShopGood>(shop.Goods);
             if (grp[tab] == null || !gs.Contains(grp[tab])) grp[tab] = gs[0];
-            var r = new List<ShopGood>(); foreach (var d in shop.Goods) if (Shops.NguCacTab(d.Id) == grp[tab]) r.Add(d);
+            var r = new List<ShopGood>(); foreach (var d in shop.Goods) if (Shops.TabOf(shop, d.Id) == grp[tab]) r.Add(d);
             return r;
         }
 
@@ -160,6 +172,8 @@ namespace LacKiem.Runtime.UI
             var c = g.C; Theme.Use(c.Sect); sig = Sig(g);
             bool sheet = Sheet, tall = sheet && Tall; k = sheet ? 1 : K_DESK;
             tab = Mathf.Clamp(tab, 0, Shops.ALL.Length - 1);
+            // Quầy NPC chỉ hiện khi mở từ NPC đó; mở bằng icon, phím tắt thì về quầy Ngự Các đầu tiên
+            if (!Shows(Shops.ALL[tab])) tab = Mathf.Max(0, System.Array.FindIndex(Shops.ALL, Shows));
             var shop = Shops.ALL[tab]; var view = View(shop);
             int pages = Mathf.Max(1, (view.Count + PER - 1) / PER); page[tab] = Mathf.Clamp(page[tab], 0, pages - 1);
             if (!view.Exists(x => x.Id == sel[tab])) sel[tab] = view[page[tab] * PER].Id;
@@ -196,6 +210,7 @@ namespace LacKiem.Runtime.UI
             var ac = Theme.Cur.Ac;
             for (int i = 0; i < Shops.ALL.Length; i++)
             {
+                if (!Shows(Shops.ALL[i])) continue;
                 int ti = i; bool on = i == tab;
                 var b = new Button(() => { if (tab == ti) return; tab = ti; Msg = null; Note = null; Host.Refresh(); }) { text = Shops.ALL[i].Name };
                 b.style.fontSize = F(12); b.style.color = Theme.Col(on ? ac : Theme.TX3);
@@ -301,9 +316,10 @@ namespace LacKiem.Runtime.UI
             body.Add(ArtCell(shop, d, look, U(72), true));
 
             var right = GearUi.El(); right.style.flexGrow = 1; right.style.flexShrink = 1; right.style.flexBasis = 0; right.style.minWidth = 0; right.style.marginLeft = U(6);
-            if (!sold)
+            if (!sold || FameLocked(g, d))
             {
-                var tag = Lbl("Chưa bán", F(11), Theme.TX3, true); tag.style.unityTextAlign = TextAnchor.MiddleCenter;
+                // Chưa bán, hoặc chưa tới mốc danh vọng của tiệm danh vọng (lý do đủ ở cột chi tiết)
+                var tag = Lbl(sold ? "Danh vọng " + Fmt.Num(d.Fame) : "Chưa bán", F(11), sold ? Theme.NG : Theme.TX3, true); tag.style.unityTextAlign = TextAnchor.MiddleCenter;
                 tag.style.paddingTop = tag.style.paddingBottom = U(3); GearUi.Bg(tag, Theme.BG2); GearUi.Bd(tag, Theme.Col(Theme.TX4, 0.6f)); Radius(tag, 2);
                 right.Add(tag);
             }
@@ -314,7 +330,7 @@ namespace LacKiem.Runtime.UI
                 step.Add(StepBtn(false, n > 0, () => Bump(g, d, -1)));
                 var num = Lbl(Fmt.Num(n), F(13), n > 0 ? Theme.TX1 : Theme.TX4, true); num.style.flexGrow = 1; num.style.unityTextAlign = TextAnchor.MiddleCenter;
                 step.Add(num);
-                step.Add(StepBtn(true, n < MaxOf(g, id), () => Bump(g, d, 1)));
+                step.Add(StepBtn(true, n < MaxOf(g, d), () => Bump(g, d, 1)));
                 right.Add(step);
                 double bal = g.ShopBalance(shop.Id);
                 right.Add(PriceRow("Giá", shop, d.Price.Value, d.Price.Value > bal ? Theme.NG : Theme.BON));
@@ -423,6 +439,8 @@ namespace LacKiem.Runtime.UI
         static string UseNote(Game g, ShopGood d, out string col)
         {
             string line = Shops.UseLine(d.Id, true);
+            // Món Văn Sức (khắc bản, nguyên liệu cường hóa): công dụng đã đủ trong dòng, không nói quỹ ủy thác
+            if (VanSuc.IsGoods(d.Id)) { col = Theme.OK; return line + (Shops.Usable(d.Id) ? " Mua xong mở Túi đồ bấm Dùng." : ""); }
             if (Shops.Usable(d.Id))
             {
                 double left = g.OfflineLeft(out double dai); col = Theme.OK;
@@ -474,7 +492,13 @@ namespace LacKiem.Runtime.UI
 
             // Các dòng "nhãn: giá trị"
             if (look.Kind != look.Name) sc.Add(Line("Loại", look.Kind));
-            string tabName = Shops.NguCacTab(d.Id); if (tabName != "") sc.Add(Line("Mục", tabName));
+            string tabName = Shops.TabOf(shop, d.Id); if (tabName != "") sc.Add(Line("Mục", tabName));
+            // Tiệm danh vọng: mốc mở bán (tên mức danh vọng Chiết Xung Xã của server) và danh vọng đang có
+            if (d.Fame > 0)
+            {
+                string tier = VanSuc.FameName(d.Fame); bool lack = FameLocked(g, d);
+                sc.Add(Line("Mở bán", "Danh vọng " + Fmt.Num(d.Fame) + (tier != null ? " (" + tier + ")" : "") + (lack ? ", đang có " + Fmt.Num(System.Math.Floor(g.C.Fame)) : ""), lack ? Theme.NG : Theme.OK));
+            }
             var pr = Row(); pr.style.marginBottom = U(2);
             var pk = Lbl("Giá", F(11), Theme.TX3); pk.style.width = U(54); pk.style.flexShrink = 0; pr.Add(pk);
             if (d.Price != null)
@@ -504,7 +528,7 @@ namespace LacKiem.Runtime.UI
                 var lore = Lbl(look.Desc, F(11), Theme.LORE); lore.style.marginTop = U(4); sc.Add(lore);
             }
             var note = Lbl(UseNote(g, d, out string ncol), F(11), ncol); note.style.marginTop = U(5); sc.Add(note);
-            if (shop.Locks && horse == null) { var lk = Lbl("Mua ở Ngự Các khóa thì món bị khóa.", F(10), Theme.QHex(0)); lk.style.marginTop = U(3); sc.Add(lk); }
+            if (shop.Locks && horse == null) { var lk = Lbl(shop.Id == Shops.NGU_CAC_KHOA ? "Mua ở Ngự Các khóa thì món bị khóa." : "Mua ở " + shop.Name + " thì món bị khóa.", F(10), Theme.QHex(0)); lk.style.marginTop = U(3); sc.Add(lk); }
             box.Add(sc);
             return box;
         }
@@ -523,10 +547,13 @@ namespace LacKiem.Runtime.UI
         {
             double bal = g.ShopBalance(shop.Id); var lines = Cart(shop, out double total);
             bool any = lines.Count > 0, shortOf = total > bal;
+            // Lý do khác của lệnh mua (quầy NPC: đứng xa chủ quầy, chưa tới mốc danh vọng); thiếu tiền báo riêng ở dưới
+            string why = any && !shortOf ? g.BuyGoodsWhy(shop.Id, lines) : null;
             // Lý do nút đang tắt, hoặc kết quả lần mua vừa rồi
             string msg, mcol;
             if (!string.IsNullOrEmpty(Msg)) { msg = Msg; mcol = Theme.NG; }
             else if (shortOf) { msg = $"Thiếu {Fmt.Num(total - bal)} {shop.CurName}."; mcol = Theme.NG; }
+            else if (why != null) { msg = why; mcol = Theme.NG; }
             else if (!string.IsNullOrEmpty(Note)) { msg = Note; mcol = Theme.OK; }
             else if (!any) { msg = "Bấm dấu cộng ở món muốn mua để đặt số lượng."; mcol = Theme.TX4; }
             else { msg = ""; mcol = Theme.TX4; }
@@ -547,7 +574,7 @@ namespace LacKiem.Runtime.UI
             var tv = Lbl(Fmt.Num(total), F(14), shortOf ? Theme.NG : any ? Theme.BON : Theme.TX4, true); tv.style.whiteSpace = WhiteSpace.NoWrap; tv.style.marginRight = U(10); row.Add(tv);
             var buy = GearUi.BtnMain("Giao dịch", Act(() => Buy(g, shop)), F(13));
             buy.style.height = U(32); buy.style.minWidth = U(104); buy.style.marginRight = 0; buy.style.marginTop = buy.style.marginBottom = 0; buy.style.paddingTop = buy.style.paddingBottom = 0;
-            GearUi.Disable(buy, any && !shortOf);
+            GearUi.Disable(buy, any && !shortOf && why == null);
             row.Add(buy);
             box.Add(row);
             return box;

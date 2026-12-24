@@ -29,6 +29,32 @@ GOODS = [
     ('ruong_ngu_cac', r'\image\item\other\secr_001a0.spr', 'Hoàng Kim bảo rương'),
     # Kim Xà (docs/thiet-ke/kim-xa.md): túi bán ở Ngự Các, vật phẩm 2/1/30544 của JX2
     ('tui_kim_xa', r'\image\item\other\礼盒_80.spr', 'Túi Trang Bị Kim Xà Cuồng Vũ'),
+    # Văn Sức (docs/thiet-ke/van-suc.md vòng C): tranh lớn của khắc bản (other.txt), Lưu Kim, Thiên Văn Thạch (plate_item.txt) của server.
+    # Ô 8–27: khắc bản cấp 1, 2, 3, 4 theo ô đầu, áo, quần, nhẫn, ngọc bội; Khắc Bản Linh Hoạt cấp 2 và Hoàn Mỹ cấp 3 cùng dùng tranh 3级 như
+    # server (id ghi ở đây là món đầu dùng ô đó). Ô 28 Lưu Kim, 29 Thiên Văn Thạch
+    ('kb_vo1_dau', r'\image\item\other\1级帽纹饰刻板a0.spr', 'Khắc Bản Vỡ Cấp 1 (Đầu)'),
+    ('kb_vo1_ao', r'\image\item\other\1级衣纹饰刻板a0.spr', 'Khắc Bản Vỡ Cấp 1 (Áo)'),
+    ('kb_vo1_quan', r'\image\item\other\1级裤纹饰刻板a0.spr', 'Khắc Bản Vỡ Cấp 1 (Quần)'),
+    ('kb_vo1_nhan', r'\image\item\other\1级戒纹饰刻板a0.spr', 'Khắc Bản Vỡ Cấp 1 (Nhẫn)'),
+    ('kb_vo1_boi', r'\image\item\other\1级佩纹饰刻板a0.spr', 'Khắc Bản Vỡ Cấp 1 (Ngọc Bội)'),
+    ('kb_vo2_dau', r'\image\item\other\2级帽纹饰刻板a0.spr', 'Khắc Bản Vỡ Cấp 2 (Đầu)'),
+    ('kb_vo2_ao', r'\image\item\other\2级衣纹饰刻板a0.spr', 'Khắc Bản Vỡ Cấp 2 (Áo)'),
+    ('kb_vo2_quan', r'\image\item\other\2级裤纹饰刻板a0.spr', 'Khắc Bản Vỡ Cấp 2 (Quần)'),
+    ('kb_vo2_nhan', r'\image\item\other\2级戒纹饰刻板a0.spr', 'Khắc Bản Vỡ Cấp 2 (Nhẫn)'),
+    ('kb_vo2_boi', r'\image\item\other\2级佩纹饰刻板a0.spr', 'Khắc Bản Vỡ Cấp 2 (Ngọc Bội)'),
+    ('kb_lh2_dau', r'\image\item\other\3级帽纹饰刻板a0.spr', 'Khắc Bản Linh Hoạt Cấp 2 (Đầu)'),
+    ('kb_lh2_ao', r'\image\item\other\3级衣纹饰刻板a0.spr', 'Khắc Bản Linh Hoạt Cấp 2 (Áo)'),
+    ('kb_lh2_quan', r'\image\item\other\3级裤纹饰刻板a0.spr', 'Khắc Bản Linh Hoạt Cấp 2 (Quần)'),
+    ('kb_lh2_nhan', r'\image\item\other\3级戒纹饰刻板a0.spr', 'Khắc Bản Linh Hoạt Cấp 2 (Nhẫn)'),
+    ('kb_lh2_boi', r'\image\item\other\3级佩纹饰刻板a0.spr', 'Khắc Bản Linh Hoạt Cấp 2 (Trang Sức)'),
+    ('kb_hm4_dau', r'\image\item\other\4级帽纹饰刻板a0.spr', 'Khắc Bản Hoàn Mỹ Cấp 4 (Đầu)'),
+    ('kb_hm4_ao', r'\image\item\other\4级衣纹饰刻板a0.spr', 'Khắc Bản Hoàn Mỹ Cấp 4 (Áo)'),
+    # tranh lớn 4级裤 không có trong pak của client: lấy tranh nhỏ a1 (36 px) phóng lên cỡ ô (cờ thứ tư)
+    ('kb_hm4_quan', r'\image\item\other\4级裤纹饰刻板a1.spr', 'Khắc Bản Hoàn Mỹ Cấp 4 (Quần)', True),
+    ('kb_hm4_nhan', r'\image\item\other\4级戒纹饰刻板a0.spr', 'Khắc Bản Hoàn Mỹ Cấp 4 (Nhẫn)'),
+    ('kb_hm4_boi', r'\image\item\other\4级佩纹饰刻板a0.spr', 'Khắc Bản Hoàn Mỹ Cấp 4 (Ngọc Bội)'),
+    ('luu_kim', r'\image\item\other\炎黄铁魂a0.spr', 'Lưu Kim'),
+    ('thien_van_thach', r'\image\item\stone\灵魄石紫7a0.spr', 'Thiên Văn Thạch'),
 ]
 
 
@@ -37,11 +63,15 @@ def main():
     P = Packs()
     rows = (len(GOODS) + COLS - 1) // COLS
     atlas = Image.new('RGBA', (COLS * ICON, rows * ICON))
-    for i, (gid, spr, name) in enumerate(GOODS):
+    for i, g in enumerate(GOODS):
+        gid, spr, name = g[:3]
         f = P.find(spr)
         if not f:
             sys.exit('thiếu tranh %s (%s) cho %s' % (spr, name, gid))
         im = Spr(open(f, 'rb').read()).image(0, full=True).convert('RGBA')
+        # cờ thứ tư: tranh nhỏ hơn ô thì phóng lên cho đầy ô (chỉ món ghi cờ, ô cũ giữ nguyên)
+        if len(g) > 3 and g[3] and im.width < ICON:
+            im = im.resize((ICON, ICON), Image.LANCZOS)
         if im.size != (ICON, ICON):
             im.thumbnail((ICON, ICON), Image.LANCZOS)
         x, y = i % COLS * ICON + (ICON - im.width) // 2, i // COLS * ICON + (ICON - im.height) // 2

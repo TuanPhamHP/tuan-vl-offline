@@ -305,7 +305,11 @@ NPC_VI_NAME = {
     '王业伟': 'Vương Nghiệp Vĩ', '威尔逊主教': 'Giáo sĩ Uy Nhĩ Tốn', '夏杰': 'Hạ Kiệt', '钟放': 'Chung Phóng', '周斌举': 'Chu Bân Cử',
     '杨宗保': 'Dương Tông Bảo', '穆桂英': 'Mộc Quế Anh', '隐居的大宋史官': 'Sử quan Đại Tống ẩn cư', '封印的藏书阁': 'Tàng Thư Các bị phong ấn',
     '苏羽馨': 'Tô Vũ Hinh',
+    # Văn Sức (docs/thiet-ke/van-suc.md vòng C): hai NPC của Võ Lâm Minh
+    '天工巧手刘诗英': 'Thiên Công Xảo Thủ Lưu Thi Anh', '武林盟长老百晓生': 'Võ Lâm Minh trưởng lão Bách Hiểu Sinh',
 }
+# Vai riêng của hệ thống game theo tên NPC, ghi bằng hằng C# thay cho chuỗi (Văn Sức: Core/Data/VanSucSource.cs)
+ROLE_CONST = {'天工巧手刘诗英': 'VanSuc.ROLE', '武林盟长老百晓生': 'VanSuc.GUIDE_ROLE'}
 DIR_VI = {'北': 'phía bắc', '东': 'phía đông', '西': 'phía tây', '南': 'phía nam'}
 
 def npc_base(n):
@@ -410,7 +414,8 @@ for n, v in NPC_BY_NAME.items():
     f = ['Name = %s' % (cs(v['name']) if v['name'] else 'null')]
     if v['model']: f.append('Model = %s' % cs(v['model']))
     f.append('Scale = %s' % num(v['scale']))
-    if v['role']: f.append('Role = %s' % cs(v['role']))
+    if n in ROLE_CONST: f.append('Role = %s' % ROLE_CONST[n])
+    elif v['role']: f.append('Role = %s' % cs(v['role']))
     if v['female']: f.append('Female = true')
     L.append('            [%s] = new Jx2NpcKind { %s }, // %s%s' % (cs(n), ', '.join(f), v['disp'] or 'không có model', ' (gần nghĩa)' if v['guess'] else ''))
 L += ['        };', '',

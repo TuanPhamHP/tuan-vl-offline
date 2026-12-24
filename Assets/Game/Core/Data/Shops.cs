@@ -15,6 +15,8 @@ namespace LacKiem.Data
         public bool Proposed;
         /// <summary>Món của hệ thống Mật Tịch (mat-tich.md mục 3, 5): mua được trước, công dụng mở cùng hệ thống đó</summary>
         public bool MatTich;
+        /// <summary>Danh vọng (c.Fame) tối thiểu để mua (tiệm danh vọng Chiết Xung Xã của Văn Sức); 0 là không cần</summary>
+        public double Fame;
     }
 
     public sealed class ShopDef
@@ -27,6 +29,11 @@ namespace LacKiem.Data
         /// <summary>Mọi món mua ra bị khóa: cất ở khóa Mats có tiền tố Shops.LOCK</summary>
         public bool Locks;
         public ShopGood[] Goods;
+        /// <summary>Quầy của NPC: vai NPC (NpcDef.Role) phải đứng gần mới mua được, bảng Ngự Các không hiện tab quầy này; null là quầy mở ở mọi nơi</summary>
+        public string Npc;
+        /// <summary>Các mục (tab) của quầy và mục của từng món; null là mục của Ngự Các (Shops.NGU_CAC_TABS, NguCacTab)</summary>
+        public string[] Tabs;
+        public System.Func<string, string> Tab;
     }
 
     public static class Shops
@@ -103,6 +110,8 @@ namespace LacKiem.Data
             TangKiem.TICKET,
             // Kim Xà: Túi Trang Bị Kim Xà Cuồng Vũ, VNG bán ở Ngự Các lúc ra mắt (docs/thiet-ke/kim-xa.md mục 4)
             KimXa.BAG,
+            // Văn Sức: nguyên liệu cường hóa, VNG bán ở Ngự Các mục Kỳ Trân Các (docs/thiet-ke/van-suc.md mục 5)
+            VanSuc.LUU_KIM, VanSuc.THIEN_VAN,
         };
         /// <summary>
         /// Vật phẩm nhiệm vụ JX2 làm từ kỹ năng sống (Bánh Ngô, Linh Phù Chỉ, Chu Sa…): game chưa có kỹ năng sống nên bán ở Ngự Các khóa giá
@@ -119,6 +128,8 @@ namespace LacKiem.Data
             [TangKiem.TICKET] = 20,
             // Túi Trang Bị Kim Xà: 150 xu (tin VNG 6376, 6/2013)
             [KimXa.BAG] = KimXa.BAG_XU,
+            // Lưu Kim 80 xu, Thiên Văn Thạch 50 xu (tin VNG hỗ trợ nguyên liệu cường hóa Văn Sức, 2018)
+            [VanSuc.LUU_KIM] = VanSuc.LUU_KIM_XU, [VanSuc.THIEN_VAN] = VanSuc.THIEN_VAN_XU,
         };
         /// <summary>
         /// Các mục của Ngự Các theo thứ tự số mục của JX2 (catalog/rules/ngu_cac.tsv, cột ten_muc: 1 Lạc Viên … 8 Tình Duyên, 12 Thái Hoa), cộng
@@ -130,7 +141,7 @@ namespace LacKiem.Data
         /// Mục của Ngự Các mà món nằm trong (tab ở bảng Ngự Các, dòng "Mục" trên thẻ món): theo mục JX2 bày món đó; Anh Hùng Thiếp JX2 không
         /// bán ở Ngự Các thì vào Thông Thiên cùng các loại thiệp, lệnh thư; món lạ vào Lạc Viên
         /// </summary>
-        public static string NguCacTab(string id) => System.Array.IndexOf(NGU_CAC_QUEST, id) >= 0 ? "Nhiệm vụ" : id == KimXa.BAG ? "Kỳ Trân Các" : id.StartsWith("hat_") ? "Lạc Viên" : id == Economy.PILL || id == Economy.PILL_DAI || id == GiangHo.PK_PILL ? "Bảo Đường"
+        public static string NguCacTab(string id) => System.Array.IndexOf(NGU_CAC_QUEST, id) >= 0 ? "Nhiệm vụ" : id == KimXa.BAG || id == VanSuc.LUU_KIM || id == VanSuc.THIEN_VAN ? "Kỳ Trân Các" : id.StartsWith("hat_") ? "Lạc Viên" : id == Economy.PILL || id == Economy.PILL_DAI || id == GiangHo.PK_PILL ? "Bảo Đường"
             : id.Contains("luan_hoi") || IsMatTich(id) ? "Cửu Huyền" : id == "mo_rong_ruong" || id == BAG_EXT_ITEM || id == TangKiem.TICKET ? "Thông Thiên" : Mounts.Get(id) != null ? "Bách Thú" : "Lạc Viên";
 
         /// <summary>Giá một món ở Ngự Các tính bằng linh thạch thường (giá xu JX2 × 2, không có thì theo bảng PRICE); 0 nếu không bán</summary>
@@ -154,7 +165,16 @@ namespace LacKiem.Data
         {
             new ShopDef { Id = NGU_CAC, Name = "Ngự Các", Cur = "lsT", CurName = "linh thạch", CurArt = "linh_thach", Locks = false, Goods = NguCac(false) },
             new ShopDef { Id = NGU_CAC_KHOA, Name = "Ngự Các (khóa)", Cur = "lsK", CurName = "linh thạch khóa", CurArt = "linh_thach_khoa", Locks = true, Goods = NguCac(true) },
+            // Tiệm danh vọng Chiết Xung Xã ở Thiên Công Xảo Thủ Lưu Thi Anh (docs/thiet-ke/van-suc.md mục 5): khắc bản Văn Sức, mở hàng theo
+            // danh vọng, giá linh thạch khóa, món mua ra bị khóa
+            new ShopDef { Id = VanSuc.SHOP, Name = "Chiết Xung Xã", Cur = "lsK", CurName = "linh thạch khóa", CurArt = "linh_thach_khoa", Locks = true, Goods = VanSuc.ShopGoods(),
+                Npc = VanSuc.ROLE, Tabs = VanSuc.SHOP_TABS, Tab = VanSuc.ShopTab },
         };
+
+        /// <summary>Các mục của quầy (tab ở bảng cửa hàng): mục riêng của quầy, không có thì mục của Ngự Các</summary>
+        public static string[] TabsOf(ShopDef s) => s?.Tabs ?? NGU_CAC_TABS;
+        /// <summary>Mục của món id ở quầy s (theo TabsOf); quầy không có mục riêng thì theo mục Ngự Các</summary>
+        public static string TabOf(ShopDef s, string id) => s?.Tab != null ? s.Tab(id) : NguCacTab(id);
 
         public static ShopDef Of(string id)
         {
@@ -210,7 +230,9 @@ namespace LacKiem.Data
         public static string MatKey(string id, bool locked) => (locked ? LOCK_KEY : FREE_KEY)[id] ?? (locked ? LOCK : "") + (MAT_ALIAS[id] ?? id);
 
         /// <summary>Món dùng được bằng nút "Dùng" trong Túi đồ (Game.UseGoods): hiện chỉ hai món đan ủy thác</summary>
-        public static bool Usable(string id) => id == Economy.PILL || id == KimXa.BAG || id == Economy.PILL_DAI || id == BAG_EXT_ITEM || id == DuaThu.CHEST || id == GiangHo.PK_PILL || id == NangDong.RUONG_TG || id == NangDong.RUONG_NC || Jx2Books.Usable(id) || TheLuc.Usable(id);
+        public static bool Usable(string id) => id == Economy.PILL || id == KimXa.BAG || id == Economy.PILL_DAI || id == BAG_EXT_ITEM || id == DuaThu.CHEST || id == GiangHo.PK_PILL || id == NangDong.RUONG_TG || id == NangDong.RUONG_NC || Jx2Books.Usable(id) || TheLuc.Usable(id)
+            // Khắc bản Văn Sức mở ra món; Lưu Kim, Thiên Văn Thạch dùng ở Lưu Thi Anh nên không có nút Dùng
+            || VanSuc.PlateOf(id) != null;
         /// <summary>
         /// Món mở trang hành trang mở rộng thứ hai (vật phẩm 2/1/31527 "Mở rộng hành trang" của JX2: "Dùng xong sẽ mở trang hành trang mở rộng
         /// thứ hai"); tên, lời dẫn, tranh của agent thiết kế (Túi Không Đáy Lắm). Bán ở Ngự Các mục Thông Thiên cạnh món mở rộng rương
@@ -226,7 +248,7 @@ namespace LacKiem.Data
         /// </summary>
         public static string UseLine(string id, bool inShop)
         {
-            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id); if (pouch != null) return pouch;
+            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id); if (pouch != null) return pouch;
             string hours = Js.Num(Economy.OFFLINE_PILL_SECONDS / 3600);
             if (id == Economy.PILL) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game.";
             if (id == Economy.PILL_DAI) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game, kinh nghiệm trong thời gian đó nhân " + Js.Num(Economy.OFFLINE_DAI_XP).Replace('.', ',') + ".";
