@@ -675,6 +675,16 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void Vong4Lo17()
+        {
+            // Tiêu Dao Du bỏ kẹp: tốc đánh 35% → 75% đúng JX2 (chủ dự án chốt 25/12/2026)
+            var td = Skills.SKILL["jx109"]; Assert.AreEqual(0.35, Skills.At(td, 1).Passive["haste"], 1e-9); Assert.AreEqual(0.75, Skills.At(td, 5).Passive["haste"], 1e-9);
+            // Yếu quyết Võ Đang theo chữ JX2 (jue.tsv)
+            StringAssert.Contains("60%", Skills.SKILL["jx132"].Yq); StringAssert.Contains("12%", Skills.SKILL["jx132"].Yq);
+            StringAssert.Contains("36 giây", Skills.SKILL["jx137"].Yq); StringAssert.Contains("500", Skills.SKILL["jx139"].Yq);
+        }
+
+        [Test]
         public void MoTaDuChoTrongVaDongSatThuong()
         {
             var ph = new Regex(@"\{(\d+)\}");

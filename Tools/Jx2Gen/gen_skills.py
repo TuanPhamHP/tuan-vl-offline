@@ -171,11 +171,11 @@ LEGACY = {'vt_lahancong': 33, 'vt_thatbao': 34, 'vt_lahanquyen': 35, 'vt_cadiep'
           'dg_dianinh': 142, 'dg_thienthanh': 143, 'dg_batquai': 144, 'dg_chanvu': 145, 'dg_thaicuc': 146}
 
 
-# Yếu Quyết (chữ, chủ dự án duyệt 20/12/2026) của chiêu Đạo Gia làm tay cũ, chuyển sang chiêu JX2 tương ứng để túi Yếu Quyết Đạo Gia
+# Yếu Quyết (chữ, chủ dự án duyệt 20/12/2026; Vô Ngã, Huyền Võ Kiếm Trận, Chính Lưỡng Nghi sửa theo JX2 jue.tsv ngày 25/12/2026) của chiêu Đạo Gia làm tay cũ, chuyển sang chiêu JX2 tương ứng để túi Yếu Quyết Đạo Gia
 # vẫn ra món (Pouches.YqPool đọc SkillDef.Yq); ba chiêu làm tay không có trong JX2 (Thái Hư, Ngũ Hành, Huyền Thiên) bỏ cùng Yếu Quyết
 YQ = {126: 'Nội công cơ bản +8%', 136: 'Thi triển nhanh hơn 25%', 125: 'Nội lực dưới 30% thì hồi nội lực gấp đôi', 134: 'Thời gian +60%, nội lực −40%',
-      132: 'Khi khiên bật: mỗi nội lực chặn thêm 1 sát thương, thời gian hiệu ứng xấu giảm 30%; thi triển nhanh hơn 60%', 133: 'Hồi chiêu −5 giây',
-      135: 'Thời gian +60%, nội lực −40%', 139: 'Nội công thêm 5%', 137: 'Nội lực −40%, hồi chiêu −15 giây', 138: 'Hồi chiêu −12 giây',
+      132: 'Thi triển nhanh hơn 60%; bị đánh có 12% đánh lui đối phương', 133: 'Hồi chiêu −5 giây',
+      135: 'Thời gian +60%, nội lực −40%', 139: 'Mỗi đòn cộng 500 sát thương', 137: 'Nội lực −40%, hồi chiêu −36 giây', 138: 'Hồi chiêu −12 giây',
       144: '+10% tỉ lệ lên tầng 2', 140: '+10% tỉ lệ lên tầng 2', 141: '+10% tỉ lệ lên tầng 2', 142: '+10% tỉ lệ lên tầng 2',
       143: '+10% tỉ lệ lên tầng 2', 145: 'Khi bảy sao xuất hiện, kẻ địch trong vùng giảm 50% tốc chạy'}
 

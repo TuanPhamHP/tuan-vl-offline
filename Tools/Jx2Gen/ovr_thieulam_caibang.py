@@ -141,6 +141,10 @@ OVR = {
           'why': 'túm tối đa 4 kẻ địch, định thân 3 → 4 giây; giảm phòng thủ trong dữ liệu bằng 0 (mô tả không có) nên bỏ DefP −15% gán mặc định'},
     # 109 Tiêu Dao Du: bỏ chỉnh tay (24/12/2026), bộ sinh đọc chính xác +150 → +250 điểm (accR; trước accP 18% → 30%), tốc đánh 35% → 75% kẹp
     # trần tâm pháp 35% (0,163 → 0,35), giảm ảnh hưởng làm chậm 10% → 50%. Bỏ kẹp tốc đánh (75% như JX2) chờ chủ dự án quyết
+    # Tiêu Dao Du (chủ dự án chốt 25/12/2026: bỏ kẹp theo JX2): tốc đánh 35% → 75% (state_attack_speed_add), từ vòng 4 lô 16 tốc đánh chỉ
+    # rút ngắn đòn thường; trước kẹp 16% → 35% theo trần chung của bộ sinh
+    109: {'passive': ({'haste': 0.35, 'accR': 150, 'ccSlow': 0.1}, {'haste': 0.75, 'accR': 250, 'ccSlow': 0.5}),
+          'why': 'tốc đánh 35% → 75%, chính xác 150 → 250, giảm ảnh hưởng làm chậm 10% → 50% đúng JX2 từng cấp'},
     110: {'why': 'xác suất 30% choáng 2 giây theo script server (skill_effect_persist_time 2; vòng 4 lô 15, trước 1 giây theo chữ mô tả); tầng 2 50% choáng'},
     # vòng 4 lô 15: kháng làm chậm 0 tới cấp 4, 10% cấp 5–6, 20% cấp 7–8 (state_no_affect_per_att_speed); tầng 240 lực đánh +5%, tầng 241
     # lực đánh +5% và tốc chạy +10%
