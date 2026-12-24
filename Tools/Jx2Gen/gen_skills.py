@@ -296,7 +296,7 @@ def haste_cap(s):
 
 
 def immune_child(s, lv):
-    """(xác suất miễn dịch, thời gian giây) của chiêu con có state_immune nối theo chiêu s; None nếu không có"""
+    """(xác suất miễn dịch, thời gian giây, tan khi bước đi) của chiêu con có state_immune nối theo chiêu s; None nếu không có"""
     seen, q = set(), [ALL.get(s.get(k)) for k in ('NextSkillID', 'FollowingSkillID') if s.get(k)]
     while q:
         x = q.pop(0)
@@ -305,7 +305,7 @@ def immune_child(s, lv):
         for e in J.magics(x, 'state'):
             if e.get('magic') == 'state_immune':
                 v = J.mv(e, 'damage_factor_z', min(lv, int(x.get('MaxLevel') or lv)))
-                if v: return min(1.0, v / 100), J.persist(x, min(lv, int(x.get('MaxLevel') or lv)))
+                if v: return min(1.0, v / 100), J.persist(x, min(lv, int(x.get('MaxLevel') or lv))), any(y.get('magic') == 'state_move_del_magic' for y in J.magics(x, 'state'))
         q += [ALL.get(x[k]) for k in ('NextSkillID', 'FollowingSkillID') if x.get(k)]
     return None
 
@@ -355,8 +355,24 @@ def buff_cs(d, dur, good):
     parts = []
     if dur is not None: parts.append('Dur = %s' % num(dur))
     if good is not None: parts.append('Good = %s' % ('true' if good else 'false'))
-    for k, v in d.items(): parts.append('%s = %s' % (k, 'true' if v is True else cs(v) if isinstance(v, str) else num(v)))
+    for k, v in d.items():
+        # Buff lồng (Buff.Wound: ấn chờ chảy máu), thời gian của nó ở khóa '_dur'
+        if isinstance(v, dict): parts.append('%s = %s' % (k, buff_cs({a: b for a, b in v.items() if a != '_dur'}, v.get('_dur'), False if good is not None else None)))
+        else: parts.append('%s = %s' % (k, 'true' if v is True else cs(v) if isinstance(v, str) else num(v)))
     return 'new Buff { ' + ', '.join(parts) + ' }'
+
+
+def buff_delta(d2, d1):
+    """Trường của Buff cấp cao nhất d2 khác cấp 1 d1 (cho Hi); Buff lồng so từng trường, cờ true giữ ở cấp 1"""
+    out = {}
+    for k, v in d2.items():
+        if v is True: continue
+        if isinstance(v, dict):
+            w = d1.get(k) if isinstance(d1.get(k), dict) else {}
+            sub = {a: b for a, b in v.items() if b is not True and (a == '_dur' and num(b) != num(w.get(a, 0)) or a != '_dur' and (a not in w or num(b) != num(w[a])))}
+            if sub: out[k] = sub
+        elif k not in d1 or num(v) != num(d1[k]): out[k] = v
+    return out
 
 
 def tiers_of(s, maxlv):
@@ -404,6 +420,9 @@ def procs_cs(sid):
         parts = []
         for k, v in p.items():
             if k == 'Buff': parts.append('Buff = ' + buff_cs(v, None, True))
+            elif k == 'VLv': parts.append('VLv = new double[] { %s }' % ', '.join(num(x) for x in v))
+            elif k == 'K': parts.append('K = ' + jsmap6(v))
+            elif k == 'KLv': parts.append('KLv = new JsMap<double[]> { %s }' % ', '.join('["%s"] = new double[] { %s }' % (a, ', '.join(repr(round(x, 6)) for x in b)) for a, b in v.items()))
             else: parts.append('%s = %s' % (k, 'true' if v is True else 'false' if v is False else cs(v) if isinstance(v, str) else num(v)))
         out.append('new ProcLine { ' + ', '.join(parts) + ' }')
     return ('Procs = new[] { ' + ', '.join(out) + ' }') if out else None
@@ -470,8 +489,8 @@ OVR = {
     # với tốc chạy 20% và tăng phòng thủ cho bản thân. Suốt thế đứng: khiên chặn mọi đòn bay của địch (mô tả JX2 "bức tường chắn"), mỗi
     # giây bắn thêm một loạt 10 mũi như lúc bấm, hệ số giữ nguyên (chủ dự án chốt 22/12/2026, chiều)
     739: {'kind': 'bolt', 'range': 7, 'radius': 0.5, 'count': 10, 'spread': 2.618, 'cast': 0.3, 'impact': None, 'ticks': None, 'every': None,
-          'coef': 1.0, 'stance': {'Slow': 0.8, 'DefP': 0.5, 'Block': True}, 'stance_dur': 10,
-          'lo': {'coef': 0.6, 'stance': {'Slow': 0.8, 'DefP': 0.3, 'Block': True}}, 'cs': {'Volley': 1},
+          'coef': 1.0, 'stance': {'Slow': 0.8, 'DefP': 0.5, 'Block': True, 'CastDel': True}, 'stance_dur': 10,
+          'lo': {'coef': 0.6, 'stance': {'Slow': 0.8, 'DefP': 0.3, 'Block': True, 'CastDel': True}}, 'cs': {'Volley': 1},
           'why': 'không niệm; thế đứng 10 giây đi được với tốc 20%, tăng phòng thủ, khiên chặn đòn bay, mỗi giây một loạt 10 mũi tỏa 150 độ (chủ dự án 22/12/2026)'},
 }
 
@@ -594,7 +613,8 @@ def tags_of(G):
     if G.get('trap'): t.append('trap')
     elif k in ('buff', 'heal'): t.append('buff')
     elif k == 'summon': t.append('summon')
-    if (d.get('Stun') or d.get('Root')) and 'control' not in t: t.append('control')
+    d2 = G.get('debuff2') or {}
+    if (d.get('Stun') or d.get('Root') or d2.get('Stun') or d2.get('Root')) and 'control' not in t: t.append('control')
     return t or ['buff']
 
 
@@ -688,6 +708,8 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
         g1['auto_raw'], g1['flat'], g1['flat_npc'] = g1m.get('auto_raw') or 0, g1m.get('flat') or 0, g1m.get('flat_npc') or 0
         if (g1m.get('coef') or 0) > 0 and (G.get('coef') or 0) > 0: g1['coef'] = g1m['coef']
         if g1m.get('debuff') and G.get('debuff'): g1['debuff'] = g1m['debuff']; g1['debuff_dur'] = g1m.get('debuff_dur') or G.get('debuff_dur')
+        for k in ('debuff2', 'debuff_k'):
+            if g1m.get(k) and G.get(k): g1[k] = g1m[k]
         # thời gian ra chiêu của chính cấp 1 (JX2 đổi theo cấp, La Hán Quyền 0,44 → 0,72 giây); vùng theo nhịp giữ một động tác
         if not G.get('ticks') and g1m.get('cast'): g1['cast'] = g1m['cast']
     # tổng số nhát của cấp 1 (lõi chỉ có một bộ Beats theo cấp cao nhất: hệ số cấp 1 nhân tỉ lệ số nhát cấp 1 / cấp cao nhất)
@@ -777,6 +799,8 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
             d1, d2 = (J.missile(s, 1) or {}).get('dn') or 0, (J.missile(s, AT or maxlv) or {}).get('dn') or 0
             if d2 and d2 > 0: both('MaxHit', int(d1 or d2), int(d2))
     if G.get('impact') is not None and kind in ATTACK: f.append('Impact = %s' % num(G['impact']))
+    # Nội lực theo phần nội lực tối đa (cost_mana_percent)
+    if lo.get('mp_p') or hi.get('mp_p'): both('MpP', round(lo.get('mp_p') or 0, 4), round(hi.get('mp_p') or 0, 4))
     if beats: f.append('Beats = new[] { %s }' % ', '.join(('new Beat(%s)' % num(a)) if k == 1 else ('new Beat(%s, %s)' % (num(a), num(k))) for a, k in beats))
     if ticks:
         t1 = g1.get('ticks') or ticks
@@ -801,8 +825,18 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
         d2 = dict(G['debuff']); d1 = dict(g1.get('debuff') or d2)
         dur1, dur2 = g1.get('debuff_dur') or G['debuff_dur'], G['debuff_dur']
         f.append('Debuff = ' + buff_cs(d1, dur1, False))
-        delta = {k: v for k, v in d2.items() if v is not True and (k not in d1 or num(v) != num(d1[k]))}
+        delta = buff_delta(d2, d1)
         if delta or num(dur2) != num(dur1): H.append('Debuff = ' + buff_cs(delta, dur2 if num(dur2) != num(dur1) else None, None))
+        # Hiệu ứng xấu thứ hai có xác suất riêng (SkillDef.Debuff2), cùng thời gian với hiệu ứng chính
+        if G.get('debuff2') or g1.get('debuff2'):
+            e2 = dict(G.get('debuff2') or g1['debuff2']); e1 = dict(g1.get('debuff2') or e2)
+            f.append('Debuff2 = ' + buff_cs(e1, dur1, False))
+            dl2 = buff_delta(e2, e1)
+            if dl2 or num(dur2) != num(dur1): H.append('Debuff2 = ' + buff_cs(dl2, dur2 if num(dur2) != num(dur1) else None, None))
+        # Hiệu ứng xấu theo tiềm năng của người tung (SkillDef.DebuffK)
+        if G.get('debuff_k'):
+            k2 = G['debuff_k']; k1 = g1.get('debuff_k') or {}
+            f.append('DebuffK = ' + jsmap6({k: k1.get(k, 0) for k in k2})); H.append('DebuffK = ' + jsmap6(k2))
     # Hệ số theo tiềm năng (SkillDef.AttrK cho mỗi nhát, DpsK cho độc mỗi giây): lõi cộng theo tiềm năng thật của người ra đòn.
     # Catalog thiếu a..e của damage_life ở hai khúc đàn Nga My (Tùy ý Khúc 91, Mê Tâm Phiêu Hương Khúc 101) mà script server có: lấy bù
     # từ timeline (cùng nguồn script, đọc bằng bộ khác)
@@ -810,7 +844,8 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
         hk = tl_attr_k(s['id'], AT or maxlv)
         if hk: hi['attr_k'] = hk; lo['attr_k'] = tl_attr_k(s['id'], 1) or hk; why.append('hệ số theo tiềm năng lấy từ timeline (catalog thiếu)')
     for key, fld in (('attr_k', 'AttrK'), ('dps_k', 'DpsK')):
-        if kind not in ATTACK or not hi.get(key) or (fld == 'DpsK' and not (G.get('debuff') or {}).get('Dps')): continue
+        dbf = G.get('debuff') or {}
+        if kind not in ATTACK or not hi.get(key) or (fld == 'DpsK' and not (dbf.get('Dps') or dbf.get('DpsFlat') or (dbf.get('Wound') or {}).get('Dps') or (dbf.get('Wound') or {}).get('DpsFlat'))): continue
         k2 = hi[key]; k1 = lo.get(key) or {}
         # DpsK giữ đúng a..e / 100 của JX2: Game.Hit cộng thẳng AttrBonus(DpsK) vào độc mỗi giây như điểm sát thương (trước thu nhỏ theo
         # "300 điểm cộng tối đa 1,5 lần công" nên 300 điểm chỉ thêm khoảng 1 sát thương mỗi giây; rà soát 24/12/2026)
@@ -824,8 +859,12 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
         for d, lv0 in ((G, AT or maxlv), (g1, 1)):
             im = immune_child(s, lv0)
             if not im: continue
-            st = dict(d.get('stance') or {}); st.setdefault('Immune', im[0]); d['stance'] = st
+            st = dict(d.get('stance') or {}); st.setdefault('Immune', im[0])
+            # chiêu con có state_move_del_magic (Tẩy Tủy Kinh, Đả Cẩu Côn Trận, Vô Thượng Thái Cực Kiếm): bước đi thì miễn dịch và vùng của chiêu tan
+            if im[2]: st['MoveDel'] = True; d['move_stop'] = True
+            d['stance'] = st
             if not d.get('stance_dur'): d['stance_dur'] = im[1] or (d.get('ticks') or 0) * (d.get('every') or 0) or 5
+    if G.get('move_stop') and kind in ATTACK: f.append('MoveStop = true')
     if G.get('stance') and kind in ATTACK:
         # Thế đứng của chiêu tấn công (chỉnh tay, Kỳ Môn Thuẫn): tăng sức cho bản thân lúc phát chiêu, ghi vào Buff
         b2 = dict(G['stance']); b1 = dict(g1.get('stance') or b2)
@@ -849,6 +888,8 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
         delta = {k: v for k, v in b2.items() if not isinstance(v, str) and num(v) != num(b1.get(k, 0))}
         if delta or num(dur2) != num(dur1): H.append('Buff = ' + buff_cs(delta, dur2 if num(dur2) != num(dur1) else None, None))
         if G.get('toggle'): f += ['Toggle = true', 'Drain = %s' % num(max(1, mpc(hi['mp'] or 1)))]
+        # Giải trừ mọi trạng thái xấu lúc tung (damage_dispell_type)
+        if hi.get('dispel'): f.append('Cleanse = true')
         # Phần theo thuộc tính của người tung (Kim Chung Tráo 25% tới 70% Gân cốt vào ngoại phòng): lõi cộng lúc tung chiêu
         if bk2:
             bk1 = lo.get('buff_k') or bk2
@@ -888,8 +929,8 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
 # ---- Bảng trị số đúng từng cấp (SkillDef.LvTab; chủ dự án 24/12/2026: chiêu mọi phái phải đúng số từng cấp của JX2) ----
 # Lõi nội suy thẳng từ cấp 1 tới cấp cao nhất, còn JX2 ghi mốc gãy (Võ Đang Bút pháp lĩnh hội 30, 35, … 70 rồi 80). lv_tab dựng lại dòng
 # SkillDef ở từng cấp (AT) bằng chính các phép quy đổi của skill_cs, rồi ghi mảng cho trường nào lệch đường thẳng; lõi đặt đè sau nội suy.
-LV_NUM = ('Range', 'Radius', 'Cd', 'Mp', 'Cast', 'Coef', 'Flat', 'FlatNpc', 'Ticks', 'Every', 'Count', 'Spread', 'Push', 'Heal', 'HpPct', 'MaxHit')
-LV_MAP = ('AttrK', 'DpsK', 'BuffK', 'Passive', 'PassiveK')
+LV_NUM = ('Range', 'Radius', 'Cd', 'Mp', 'Cast', 'Coef', 'Flat', 'FlatNpc', 'Ticks', 'Every', 'Count', 'Spread', 'Push', 'Heal', 'HpPct', 'MaxHit', 'MpP')
+LV_MAP = ('AttrK', 'DpsK', 'BuffK', 'Passive', 'PassiveK', 'DebuffK')
 
 
 def _top(body):
@@ -923,7 +964,7 @@ def flat_vals(line):
             if k in LV_NUM:
                 try: dst[k] = float(v)
                 except ValueError: pass
-            elif k in ('Buff', 'Debuff'):
+            elif k in ('Buff', 'Debuff', 'Debuff2'):
                 for bk, bv in _top(_inner(v, 'new Buff')).items():
                     if bk == 'Good': continue
                     try: dst[k + '.' + bk] = float(bv)
@@ -980,12 +1021,14 @@ def lv_tab(args, maxlv, line0):
         if any(v is None for v in ex): continue
         # trị số đặt cứng hai đầu, không theo mốc JX2 (hồi phục tâm pháp 0,001 → 0,006): dựng ở cấp 1 đã ra số cấp cao nhất thì bỏ
         if (b >= a and ex[0] > a + max(1e-6, abs(a) * 2e-3)) or (b < a and ex[0] < a - max(1e-6, abs(a) * 2e-3)): continue
-        # cấp 1 là trường thường (có sàn của skill_cs, tăng sức cấp 1 ít nhất 30% cấp cao nhất); cấp sau không tụt dưới cấp 1
+        # cấp 1 là trường thường (có sàn của skill_cs, tăng sức cấp 1 ít nhất 30% cấp cao nhất); cấp sau không tụt dưới cấp 1. Hệ số tiềm năng
+        # của hiệu ứng xấu (DebuffK) giữ đúng số JX2 từng cấp (Dương Quan Tam Điệp 6, 7, 8, 5, 5, 5 phần vạn), so lệch theo tỉ lệ vì số rất nhỏ
+        fine = k.startswith('DebuffK.')
         ex[0] = a
-        ex = [ex[0]] + [max(a, v) if b >= a else min(a, v) for v in ex[1:]]
+        if not fine: ex = [ex[0]] + [max(a, v) if b >= a else min(a, v) for v in ex[1:]]
         lin = [a + (b - a) * i / (maxlv - 1) for i in range(maxlv)]
         if k == 'Mp': lin = [round(x) for x in lin]
-        if all(abs(e - l) <= max(1e-3, abs(e) * 2e-3) for e, l in zip(ex, lin)): continue
+        if all(abs(e - l) <= (max(1e-7, abs(e) * 2e-3) if fine else max(1e-3, abs(e) * 2e-3)) for e, l in zip(ex, lin)): continue
         out[k] = ex
     return out
 
@@ -1003,6 +1046,13 @@ def with_lv(line, args, s):
     tab = lv_tab(args, maxlv, line)
     if 'passive_lv' in OVR.get(s['id'], {}):
         tab = {k: v for k, v in tab.items() if not k.startswith('Passive.')}
+    # Nội lực mỗi giây của cầm khúc, vũ đạo theo cấp (cost_mana_per_second: Tĩnh Dạ Tư 4 rồi 8 từ cấp 4; trước lấy trung bình cấp 1 và cấp
+    # cao nhất): trường thường là cấp 1, bảng theo cấp khi JX2 đổi theo cấp
+    if re.search(r', Drain = [\d.]+', line) and 'Toggle = true' not in line:
+        dr = [J.attr(s, 'cost', 'cost_mana_per_second', L) for L in range(1, maxlv + 1)]
+        if all(v is not None for v in dr):
+            line = re.sub(r', Drain = [\d.]+', ', Drain = %s' % num(dr[0]), line, count=1)
+            if len(set(dr)) > 1: tab['Drain'] = dr
     # bảng theo cấp viết tay (OVR 'lvtab') đè lên bảng tự dựng
     for k, v in (OVR.get(s['id'], {}).get('lvtab') or {}).items():
         assert isinstance(v, (list, tuple)) and len(v) == maxlv, 'lvtab %s của chiêu %d phải đủ %d cấp' % (k, s['id'], maxlv)

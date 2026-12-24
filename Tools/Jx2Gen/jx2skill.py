@@ -213,6 +213,9 @@ def states(s, lv, as_bad=False):
     for e in magics(s, 'state'):
         if e.get('magic') == 'common_probability': common = mv(e, 'probability_factor_x', lv)
     cc_ch = None; other_ch = None; qg_ch = None
+    # xác suất ghi của từng nhóm (kể cả 100%): khống chế, phong tỏa khinh công, chảy máu, còn lại; nhóm có xác suất riêng tách sang hiệu ứng
+    # xấu thứ hai (SkillDef.Debuff2) khi chiêu có nhiều nhóm
+    px = {}
     def chance(e):
         px = mv(e, 'probability_factor_x', lv)
         if px is None and common is not None: px = common
@@ -222,12 +225,16 @@ def states(s, lv, as_bad=False):
         c = mv(e, 'damage_factor_c', lv) or 0; ee = mv(e, 'damage_factor_e', lv) or 0
         if m in BAD and not (m == 'state_dodge_percent_adjust' and z >= 0 and not as_bad):
             raw_bad.append(m); ch = chance(e)
+            grp = 'cc' if m in CC_STUN or m in ('state_fetter', 'state_random_curse') else 'qg' if m == 'state_block_qinggong' else 'bl' if m == 'state_bleeding' else 'ot'
+            if ch is not None: px[grp] = max(px.get(grp, 0), ch)
             if m in CC_STUN or m == 'state_fetter' or m == 'state_random_curse':
                 if ch is not None and ch < 1: cc_ch = max(cc_ch or 0, ch)
             elif m == 'state_block_qinggong':
                 if ch is not None and ch < 1: qg_ch = max(qg_ch or 0, ch)
             elif ch is not None and ch < 1: other_ch = max(other_ch or 0, ch)
-            if m in CC_STUN: bad['Stun'] = True
+            # ngủ (state_sleep): như choáng, bị đánh thì tỉnh (Buff.Sleep)
+            if m == 'state_sleep': bad['Stun'] = True; bad['Sleep'] = True
+            elif m in CC_STUN: bad['Stun'] = True
             elif m == 'state_fetter': bad['Root'] = True
             elif m == 'state_random_curse': bad['Stun'] = True; cc_ch = max(cc_ch or 0, 0.3)
             elif m == 'state_block_qinggong': bad['NoQg'] = True     # phong tỏa khinh công (Game.CanLeap, chủ dự án 23/12/2026)
@@ -254,12 +261,20 @@ def states(s, lv, as_bad=False):
                 bad['DefP'] = -min(0.6, max(-bad.get('DefP', 0), abs(z) / 100))   # JX2 ghi phần trăm (Huyền Thủy Trận 4%…16%)
             elif m in ('state_physical_parmor_poi_dec', 'state_magic_parmor_poi_dec', 'state_armor_dec', 'state_physical_def_point_dec', 'state_neili_defence_point_dec'):
                 bad['DefP'] = -min(0.6, max(-bad.get('DefP', 0), 0.15))     # giảm phòng thủ dạng điểm: quy về 15%
+            # chảy máu (state_bleeding) là trạng thái đánh dấu, tự nó không mất máu (Buff.Bleed): Huyết Cổ hút máu, ấn Minh Giáo kích khi có nó
+            elif m == 'state_bleeding': bad['Bleed'] = True
+            elif m in ('state_lost_p_life_per18', 'state_move_damage_life_per18'):
+                # mất % sinh lực tối đa mỗi giây (Buff.DpsHpP; Truy Hồn ấn chỉ khi di chuyển, Buff.MoveOnly)
+                if z > 0: bad['DpsHpP'] = round(max(bad.get('DpsHpP', 0), z / 100), 4)
+                if m == 'state_move_damage_life_per18': bad['MoveOnly'] = True
             elif m in DOT:
                 v = (x / 100 * KX if x else 0) + z * KZ
                 if m == 'state_gu_poison_damage': v /= 3          # mỗi 3 giây một lần
-                if m == 'state_move_damage_life_per18': v = z * 0.03   # % sinh lực tối đa mỗi giây khi di chuyển (Truy Hồn ấn): quy về 0,03 công mỗi %
                 if v <= 0: v = 0.1
                 bad['Dps'] = round(max(bad.get('Dps', 0), min(1.5, v)), 3)   # trần 1,5 (trước 0,6 cắt mất bỏng, độc mạnh)
+                # độc cổ "không gây tử vong" (Buff.NoKill); Huyết Cổ chỉ hút máu khi mục tiêu đang chảy máu (Buff.NeedBleed)
+                if m in ('state_gu_poison_damage', 'state_blood_extract'): bad['NoKill'] = True
+                if m == 'state_blood_extract': bad['NeedBleed'] = True
             elif m == 'state_dodge_percent_adjust': bad['Dodge'] = -min(0.4, abs(z) / 100)
             continue
         if as_bad: continue
@@ -315,25 +330,55 @@ def states(s, lv, as_bad=False):
                 z = mv(e, 'damage_factor_z', lv) or 0
                 if z: good['AtkP'] = -min(0.8, abs(z) / 100)
         bad = {}; raw_bad = []
-    # Một Buff của lõi chỉ có một xác suất: khống chế hiếm (dưới 20%) đi kèm hiệu ứng luôn dính thì bỏ khống chế, giữ hiệu ứng chính
+    # Xác suất riêng từng nhóm (chủ dự án duyệt 24/12/2026, vòng 4): chiêu có nhiều nhóm hiệu ứng xấu thì nhóm chính (hiệu ứng thường, không
+    # có thì khống chế) mang xác suất của nó, nhóm có ghi xác suất riêng (khống chế, phong tỏa khinh công, chảy máu) thành hiệu ứng xấu thứ
+    # hai bad2 với xác suất của nhóm đó, kể cả 100% ở cấp cao (để mọi cấp cùng cấu trúc); nhóm không ghi xác suất thì đi cùng nhóm chính.
+    # Trước đây lõi chỉ có một xác suất nên khống chế hiếm đi kèm hiệu ứng luôn dính bị bỏ (Tĩnh Dạ Tư mất ngủ 6–10%)
     note = None
-    ch = None
-    # Phong tỏa khinh công có xác suất riêng (Liên Hoàn Toàn Long Thương 5–30%): lõi chỉ có một xác suất cho cả hiệu ứng xấu, nên đi kèm
-    # hiệu ứng khác thì bỏ để không kéo xác suất của chúng xuống, đứng riêng thì mang xác suất của nó
-    if 'NoQg' in bad and qg_ch is not None:
-        if len(bad) > 1: bad.pop('NoQg')
-        else: other_ch = qg_ch
+    ch = None; bad2 = None
     if bad:
-        cc = {k for k in ('Stun', 'Root') if k in bad}
-        others = {k for k in bad if k not in ('Stun', 'Root')}
-        if cc and others and cc_ch is not None and cc_ch < 0.2 and other_ch is None:
-            for k in cc: bad.pop(k)
-            note = 'bỏ khống chế %s (xác suất %d%%) vì lõi chỉ có một xác suất cho cả hiệu ứng xấu' % ('/'.join(sorted(cc)), round(cc_ch * 100))
-            ch = None
+        G3 = {'cc': ('Stun', 'Root', 'Sleep'), 'qg': ('NoQg',), 'bl': ('Bleed',)}
+        P = [(g, [k for k in ks if k in bad]) for g, ks in G3.items()]
+        P = [(g, ks) for g, ks in P if ks]
+        ot = [k for k in bad if not any(k in ks for ks in G3.values())]
+        if ot: P = [('ot', ot)] + P
+        if len(P) <= 1:
+            ch = cc_ch if any(k in bad for k in G3['cc']) else qg_ch if 'NoQg' in bad else other_ch
         else:
-            ch = cc_ch if cc else other_ch
-            if cc and others and other_ch is None: ch = cc_ch
-    return bad, good, ch, raw_bad, raw_good, note
+            main = P[0][0]; mp = px.get(main)
+            ch = mp if mp is not None and mp < 1 else None
+            b2 = {}; c2 = None
+            for g, ks in P[1:]:
+                if px.get(g) is None: continue
+                for k in ks: b2[k] = bad.pop(k)
+                c2 = max(c2 or 0, px[g])
+            if b2: b2['Chance'] = round(c2, 3); bad2 = b2
+    return bad, good, ch, raw_bad, raw_good, note, bad2
+
+
+# Hiệu ứng xấu theo tiềm năng của người tung (JX2 a..e của trạng thái xấu, m là trần phần trăm): magic → trường Buff của SkillDef.DebuffK.
+# Phần trăm mỗi điểm chia 10000 ra phần (Bạo Sát Kình e 10 là 0,1% phòng mỗi điểm Linh hoạt), điểm chính xác chia 100 (Linh Miêu Vận c 15
+# là 0,15 điểm mỗi điểm Thân pháp); giảm thì âm
+DEBUFF_K = {'state_physical_parmor_per_dec': 'DefP', 'state_magic_parmor_per_dec': 'DefP', 'state_physical_parmor_per_dec_no_ignore': 'DefP',
+            'state_magic_parmor_per_dec_no_ignore': 'DefP', 'state_p_attack_percent_dec': 'AtkP', 'state_m_attack_percent_dec': 'AtkP',
+            'state_attack_rate_point_reduce': 'Acc', 'state_attack_rate_percent_reduce': 'AccP', 'state_slow': 'Slow',
+            'state_attack_speed_dec': 'AtkSlow', 'state_burst_dec_rate': 'AtkSlow'}
+
+
+def debuff_k(s, lv):
+    r = {}
+    for e in magics(s, 'state'):
+        f = DEBUFF_K.get(e.get('magic'))
+        if not f: continue
+        got = False
+        for k in 'abcde':
+            v = mv(e, 'damage_factor_' + k, lv)
+            if not v: continue
+            got = True
+            r['%s.%s' % (f, ATTR_OF[k])] = round((1 if f in ('Slow', 'AtkSlow') else -1) * v / (100 if f == 'Acc' else 10000), 6)
+        m = mv(e, 'damage_factor_m', lv)
+        if got and m: r[f + '.cap'] = round(m if f == 'Acc' else m / 100, 4)
+    return r or None
 
 
 def knock(s, lv):
@@ -444,6 +489,8 @@ def model(db, s, lv):
     M['cd'] = (cd or 0) / FPS
     M['mp'] = attr(s, 'cost', 'cost_mana_point', lv) or 0
     M['mp_ps'] = attr(s, 'cost', 'cost_mana_per_second', lv)
+    # nội lực theo phần nội lực tối đa (SkillDef.MpP: Yên Vũ Mê Li 4%)
+    M['mp_p'] = (attr(s, 'cost', 'cost_mana_percent', lv) or 0) / 100
     M['sk'] = attr(s, 'cost', 'cost_momentum', lv)
     M['horse'] = int(s.get('HorseLimit') or 0)
     ty = s.get('Type')
@@ -523,19 +570,25 @@ def model(db, s, lv):
     if M['dps_k'] and any(e.get('magic') == 'state_gu_poison_damage' for x in [s] + [y for y, _ in dmg_nodes] for e in magics(x, 'state')):
         M['dps_k'] = {k: v / 3 for k, v in M['dps_k'].items()}
     # ----- Trạng thái -----
-    bad = {}; good = {}; chance = None; dur = None; rb = []; rg = []
+    bad = {}; good = {}; chance = None; dur = None; rb = []; rg = []; bad2 = None; dk = None; bsrc = None
     src = [s] + [x for x, _ in dmg_nodes] + [x for x, _, _ in nodes]
     for x in src:
-        b, g, ch, rb1, rg1, nt = states(x, lv, as_bad=trap and x is not s)
+        b, g, ch, rb1, rg1, nt, b2 = states(x, lv, as_bad=trap and x is not s)
         if b and not bad:
-            bad = b; chance = ch; dur = persist(x, lv); rb = rb1
+            bad = b; chance = ch; dur = persist(x, lv); rb = rb1; bad2 = b2; dk = debuff_k(x, lv); bsrc = x
             if nt: note(nt)
         if g and not good:
             good = g; rg = rg1; M['good_dur'] = persist(x, lv)
     if trap and not bad:
-        b, g, ch, rb1, rg1, nt = states(s, lv, as_bad=True)
-        if b: bad, chance, dur, rb = b, ch, persist(s, lv), rb1; good = {}
+        b, g, ch, rb1, rg1, nt, b2 = states(s, lv, as_bad=True)
+        if b: bad, chance, dur, rb, bad2, dk = b, ch, persist(s, lv), rb1, b2, debuff_k(s, lv); good = {}
+    # Ấn chờ chảy máu (state_receive_damage_when_get_wound, Hủ Thương ấn): độc của chiêu con chỉ phát khi kẻ địch mang ấn bị chảy máu; ấn
+    # nằm chờ trong thời gian của chiêu chính (Buff.Wound)
+    if bsrc is not None and bsrc is not s and any(x is bsrc and w == 'ấn ký' for x, _, w in nodes) and any(k in bad for k in ('Dps', 'DpsHpP')):
+        bad = {'Wound': dict(bad, _dur=dur)}; dur = persist(s, lv) or dur; chance = None; bad2 = None; dk = None
+        note('ấn chờ %g giây, kẻ địch bị chảy máu thì phát độc của chiêu con %s' % (dur or 0, bsrc['id']))
     M['bad'] = bad; M['chance'] = chance; M['bad_dur'] = dur; M['raw_bad'] = rb; M['good'] = good; M['raw_good'] = rg; M['buff_k'] = buff_k(s, lv)
+    M['bad2'] = bad2; M['debuff_k'] = dk
     if M.get('good_dur') is None: M['good_dur'] = persist(s, lv)
     M['push'] = next((knock(x, lv) for x, _, _ in nodes if knock(x, lv)), None)
     M['pull'] = any(has_magic(x, ('damage_draw_near',), ('damage',)) for x, _, _ in nodes)
@@ -543,6 +596,8 @@ def model(db, s, lv):
     heal = any(has_magic(x, ('imme_life_point_add', 'imme_life_percent_add', 'imme_revival'), ('imme',)) for x, _, _ in nodes[:3])
     summon = any(has_magic(x, ('imme_summon_npc', 'imme_npc_corpse_revival'), ('imme',)) for x, _, _ in nodes[:3])
     dispel = has_magic(s, ('damage_dispell_type', 'imme_poison_state_dispel', 'imme_poison_damage_per_dec'), ('damage', 'imme')) and not hits
+    # giải trừ trạng thái xấu lúc tung (SkillDef.Cleanse: Hỗn Độn Đấu Phách)
+    M['dispel'] = has_magic(s, ('damage_dispell_type',), ('damage',))
     M['heal'] = heal; M['summon'] = summon
     # ----- Hình học -----
     g = geo
@@ -735,6 +790,8 @@ def to_game(M):
         if d is None or d <= 0: d = 2
         G['debuff'] = dict(M['bad']); G['debuff_dur'] = max(0.5, min(60, d))
         if M['chance'] is not None and M['chance'] < 1: G['debuff']['Chance'] = round(M['chance'], 2)
+        if M.get('bad2'): G['debuff2'] = dict(M['bad2'])
+        if M.get('debuff_k'): G['debuff_k'] = dict(M['debuff_k'])
     if G['kind'] == 'buff' or (M['good'] and G['kind'] == 'heal'):
         d = M.get('good_dur') or 30
         G['buff'] = dict(M['good']); G['buff_dur'] = max(2 if G['kind'] == 'heal' else 8, min(300, d))

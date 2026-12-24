@@ -334,13 +334,27 @@ namespace LacKiem.Sim
             {
                 var b = buffs[i];
                 b.T -= dt; if (b.T <= 0) ended = true;
-                if (Tr(b.Dps))
+                if (Tr(b.Dps) || Tr(b.DpsHpP))
                 {
                     b.Tick = (b.Tick ?? 0.5) - dt;
-                    if (b.Tick <= 0) { b.Tick += 0.5; ApplyDamage(a, b.Dps.Value * 0.5, false, b.Src ?? 0, true); if (a.Hp <= 0) return; }
+                    if (b.Tick <= 0) { b.Tick += 0.5; double v = DotTick(a, b); if (v > 0) { ApplyDamage(a, v, false, b.Src ?? 0, true); if (a.Hp <= 0) return; } }
                 }
             }
             if (ended) a.Buffs = a.Buffs.FindAll(x => x.T > 0);
+        }
+        /// <summary>
+        /// Lượng máu một nhịp độc nửa giây của Buff b trên a: Dps (đã gồm phần theo lực đánh, tiềm năng, điểm cố định) cộng phần sinh lực tối đa
+        /// (DpsHpP, boss nhận Skills.BOSS_HPP phần); Huyết Cổ (NeedBleed) chỉ trừ khi a đang chảy máu, Truy Hồn ấn (MoveOnly) chỉ khi a đang
+        /// di chuyển, độc cổ (NoKill) không hạ sinh lực dưới 1
+        /// </summary>
+        static double DotTick(Actor a, Buff b)
+        {
+            if (b.NeedBleed == true && !a.Buffs.Exists(x => x.Bleed == true)) return 0;
+            if (b.MoveOnly == true && a.State != "move") return 0;
+            double v = (b.Dps ?? 0) * 0.5;
+            if (Tr(b.DpsHpP)) v += b.DpsHpP.Value * a.St.HpMax * 0.5 * (a.Def?.Boss == true ? Skills.BOSS_HPP : 1);
+            if (b.NoKill == true) v = Math.Min(v, a.Hp - 1);
+            return v;
         }
         enum ModK { AtkP, DefP, Haste, Crit, Dodge, Speed, Dr, HpRegenP, MpRegenP, Acc, MdefP, AccP, Thorns, Pen, HalfDmg, ManaCost, Pdef, Mdef, Dmg, CcStun, CcRoot, CcKnock, CcSlow }
         double Mod(Actor a, ModK k)
@@ -507,6 +521,7 @@ namespace LacKiem.Sim
         {
             double dx = tx - a.X, dy = ty - a.Y, d = JsMath.Hypot(dx, dy), v = SpeedOf(a) * dt;
             if (HasRoot(a)) return false;
+            if (a == Player) Walked(a);
             if (a.State != "move") { a.State = "move"; a.StateT = 0; }
             if (d > 0.02) a.Dir = JsMath.Atan2(dy, dx);
             if (d <= v) { a.X = tx; a.Y = ty; a.Moved += d; return true; }
@@ -516,6 +531,15 @@ namespace LacKiem.Sim
             if (!Blocked(nx, a.Y) && Math.Abs(dx) > 0.05) { a.X = nx; a.Moved += v; return true; }
             if (!Blocked(a.X, ny) && Math.Abs(dy) > 0.05) { a.Y = ny; a.Moved += v; return true; }
             return false;
+        }
+        /// <summary>
+        /// Người chơi bước đi: tăng sức tan khi di chuyển (Buff.MoveDel: miễn dịch Tẩy Tủy Kinh, Độ Nguyên Quyết) mất, vùng bám người của chiêu
+        /// dừng khi di chuyển (SkillDef.MoveStop) hết
+        /// </summary>
+        void Walked(Actor p)
+        {
+            if (p.Buffs.Count > 0 && p.Buffs.Exists(b => b.MoveDel == true)) { p.Buffs = p.Buffs.FindAll(b => b.MoveDel != true); Rev++; }
+            for (int i = 0; i < Zones.Count; i++) { var z = Zones[i]; if (z.Owner == p.Id && Tr(z.Follow) && z.Skill?.MoveStop == true && z.T < z.Dur) z.T = z.Dur; }
         }
         void Follow(Actor a, double dt)
         {

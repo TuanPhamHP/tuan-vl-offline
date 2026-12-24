@@ -104,7 +104,7 @@ namespace LacKiem.Sim
                 if (b.HurtStun > 0 && !bossy && attrRng.Chance(Math.Min(1, b.HurtStun.Value)))
                 {
                     double d = b.HurtStunDur ?? 2;
-                    AddBuff(foe, new Buff { Id = "hurt:" + b.Id + ":ngu", Name = "Ngủ say", T = d, Dur = d, Stun = true, Src = p.Id, Good = false });
+                    AddBuff(foe, new Buff { Id = "hurt:" + b.Id + ":ngu", Name = "Ngủ say", T = d, Dur = d, Stun = true, Sleep = true, Src = p.Id, Good = false });
                 }
                 if (b.HurtSlow > 0 || b.HurtDown > 0)
                 {

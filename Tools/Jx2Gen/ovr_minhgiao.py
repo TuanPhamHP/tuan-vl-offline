@@ -80,10 +80,10 @@ OVR = {
 
     # ---------------- Route 27: Huyết Nhân (trảo) ----------------
     # Hủ Thương ấn: ấn lên một mục tiêu, mỗi giây 50 → 250 điểm cộng 0,65 → 2 × Gân cốt, 1,75 → 3,5 × Thân pháp trong 5 giây. Phần theo
-    # tiềm năng bộ sinh đọc đúng JX2 (DpsK); phần cố định quy Z × 3/800 lần công vì lõi chưa có độc điểm cố định; gây ngay khi trúng vì lõi
-    # chưa có chảy máu kích ấn
-    1133: {'radius': 0.5, 'debuff': {'Dps': 0.94}, 'lo': {'debuff': {'Dps': 0.188}},
-           'why': 'ấn ký lên một mục tiêu; 50 → 250 điểm mỗi giây quy ra 0,188 → 0,94 lần công [quy đổi], phần theo Gân cốt, Thân pháp đúng JX2; gây ngay (lõi chưa có chảy máu kích ấn)'},
+    # tiềm năng bộ sinh đọc đúng JX2 (DpsK). Ấn nằm chờ 15 giây trên mục tiêu, mục tiêu bị chảy máu (Thí Cảnh Trảo, Đoạn Cốt Trảo, Cuồng
+    # Phong Trảo) thì ấn phát chiêu con 1288: mất 50 → 250 điểm mỗi giây (Buff.DpsFlat) cộng phần tiềm năng trong 5 giây (Buff.Wound)
+    1133: {'radius': 0.5, 'debuff': {'Wound': {'DpsFlat': 250, '_dur': 5}}, 'lo': {'debuff': {'Wound': {'DpsFlat': 50, '_dur': 5}}},
+           'why': 'ấn ký lên một mục tiêu, chờ 15 giây; mục tiêu bị chảy máu thì ấn phát: 50 → 250 điểm mỗi giây trong 5 giây cộng phần theo Gân cốt, Thân pháp đúng JX2'},
     # Thanh Dực Bộ Pháp: khinh công nhảy tới vị trí chỉ định, không gây sát thương (bản sinh gán tạm 1,2 → 1,6)
     1134: {'coef': 0, 'why': 'khinh công thuần, nhảy tới vị trí chỉ định, không có sát thương'},
     # Hàn Băng Huyết Chướng (tiện ích): mất máu thì hồi máu; giá trị mã hóa 300 → 1000 không rõ đơn vị nên chưa quy đổi (xem báo cáo)
@@ -95,19 +95,20 @@ OVR = {
     1137: {'radius': 0.5, 'debuff': {'Stun': True, 'Chance': 1}, 'lo': {'debuff': {'Stun': True, 'Chance': 0.5}},
            'why': 'tê liệt 3 giây xác suất 50% → 100% theo cấp như script server; một mục tiêu'},
     # Thích Cốt ấn: "Tăng tất cả võ công trên lực công của NPC đối địch 40%" → 100%; mỗi đòn giảm công kẻ địch 3% → 15% trong 90 khung
-    # (5 giây, special_state_config dòng 11). ProcLine chưa có trị số theo cấp nên V lấy mức cấp cao nhất
-    1138: {'passive': ({'npcP': 0.4}, {'npcP': 1.0}), 'procs': [{'Kind': 'atkdown', 'Id': 'jx1138', 'V': 0.15, 'Chance': 1, 'Dur': 5}],
-           'why': 'sát thương lên NPC +40% → +100%, không áp lên đấu thủ lôi đài (chủ dự án 22/12/2026); mỗi đòn giảm công kẻ địch 15% (mức cấp cao nhất, lõi chưa có V theo cấp) trong 5 giây'},
-    # Truy Hồn ấn: ấn lên một mục tiêu; xác suất dính 50% (cấp 1) → 100% (cấp 7) theo mốc server 50, 58, 66, 75, 83, 91, 100. Mất 4% → 10%
-    # sinh lực tối đa mỗi giây khi mục tiêu di chuyển vẫn quy về độc theo công (lõi chưa có)
-    1139: {'radius': 0.5, 'debuff': {'Dps': 0.3, 'Chance': 1}, 'lo': {'debuff': {'Dps': 0.12, 'Chance': 0.5}},
+    # (5 giây, special_state_config dòng 11; 16 bit cao của state_npc_event_2_magic), đúng từng cấp (ProcLine.VLv)
+    1138: {'passive': ({'npcP': 0.4}, {'npcP': 1.0}),
+           'procs': [{'Kind': 'atkdown', 'Id': 'jx1138', 'V': 0.15, 'VLv': [0.03, 0.05, 0.07, 0.09, 0.11, 0.13, 0.15], 'Chance': 1, 'Dur': 5}],
+           'why': 'sát thương lên NPC +40% → +100%, không áp lên đấu thủ lôi đài (chủ dự án 22/12/2026); mỗi đòn giảm công kẻ địch 3% → 15% theo cấp trong 5 giây'},
+    # Truy Hồn ấn: ấn lên một mục tiêu; xác suất dính 50% (cấp 1) → 100% (cấp 7) theo mốc server 50, 58, 66, 75, 83, 91, 100. Mục tiêu
+    # mất 4% → 10% sinh lực tối đa mỗi giây khi di chuyển (Buff.DpsHpP, MoveOnly)
+    1139: {'radius': 0.5, 'debuff': {'DpsHpP': 0.1, 'MoveOnly': True, 'Chance': 1}, 'lo': {'debuff': {'DpsHpP': 0.04, 'MoveOnly': True, 'Chance': 0.5}},
            'lvtab': {'Debuff.Chance': [0.5, 0.58, 0.66, 0.75, 0.83, 0.91, 1.0]},
-           'why': 'ấn ký một mục tiêu, xác suất 50% → 100% theo cấp như script server; mất sinh lực khi di chuyển quy về độc 0,12 → 0,3 lần công [quy đổi]'},
+           'why': 'ấn ký một mục tiêu, xác suất 50% → 100% theo cấp như script server; mục tiêu mất 4% → 10% sinh lực tối đa mỗi giây khi di chuyển'},
     # Vẫn Thương ấn: ấn ký lên một mục tiêu. JX2 gây 4% → 10% sinh lực tối đa của mục tiêu khi nó chảy máu (lõi chưa có): giữ quy đổi một
     # đòn 100% lực đánh ở cấp 1, tăng theo cấp đúng tỉ lệ 4 → 10 của JX2 (100% → 250%)
     1143: {'radius': 0.5, 'coef': 2.5, 'raw': True, 'lo': {'coef': 1},
            'why': 'ấn ký lên một mục tiêu; 4% → 10% sinh lực tối đa quy về 100% → 250% lực đánh, tăng theo cấp cùng tỉ lệ JX2 [quy đổi]'},
     # Thí Cảnh Trảo: "có tỉ lệ nhất định khiến kẻ thù chịu sát thương gấp đôi" 1 giây; chủ dự án chốt 30% (22/12/2026, giữ khi đối chiếu
-    # 24/12/2026 dù script server ghi 30 → 100). Lõi chỉ có một xác suất cho cả hiệu ứng xấu nên phần chảy máu cũng theo 30%
-    1140: {'debuff': {'Dps': 0.1, 'Dr': -1, 'Chance': 0.3}, 'debuff_dur': 1, 'why': '30% chịu sát thương gấp đôi trong 1 giây'},
+    # 24/12/2026 dù script server ghi 30 → 100). Chảy máu luôn dính (Buff.Bleed, kích ấn Hủ Thương), phần gấp đôi có xác suất riêng 30%
+    1140: {'debuff': {'Bleed': True}, 'debuff2': {'Dr': -1, 'Chance': 0.3}, 'debuff_dur': 1, 'why': 'chảy máu 1 giây; 30% chịu sát thương gấp đôi trong 1 giây'},
 }

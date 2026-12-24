@@ -89,6 +89,9 @@ namespace LacKiem.Data
             if (T(b.CcRoot)) r.Add($"kháng định thân {Pct(b.CcRoot.Value)}");
             if (T(b.CcKnock)) r.Add($"kháng đánh lui {Pct(b.CcKnock.Value)}");
             if (T(b.CcSlow)) r.Add($"giảm {Pct(b.CcSlow.Value)} ảnh hưởng của làm chậm");
+            if (b.MoveDel == true) r.Add("bước đi thì mất");
+            if (b.AtkDel == true) r.Add("ra đòn thì mất");
+            else if (b.CastDel == true) r.Add("tung chiêu khác thì mất");
             return r;
         }
 
@@ -108,7 +111,9 @@ namespace LacKiem.Data
         public static List<string> DebuffLines(Buff b)
         {
             var r = new List<string>(); if (b == null) return r;
-            if (b.Stun == true) r.Add("choáng");
+            if (b.Sleep == true) r.Add("ngủ (bị đánh thì tỉnh)");
+            else if (b.Stun == true) r.Add("choáng");
+            if (b.Bleed == true) r.Add("chảy máu");
             if (b.Root == true) r.Add("định thân");
             if (b.NoQg == true) r.Add("phong tỏa khinh công");
             if (T(b.Slow)) r.Add($"làm chậm bước chạy {Pct(b.Slow.Value)}");
@@ -116,14 +121,23 @@ namespace LacKiem.Data
             if (T(b.DefP)) r.Add($"phòng thủ đối phương {Sign(b.DefP.Value)}{Pct(b.DefP.Value)}");
             if (T(b.AtkP)) r.Add($"lực đánh đối phương {Sign(b.AtkP.Value)}{Pct(b.AtkP.Value)}");
             if (T(b.Dr)) r.Add(b.Dr.Value < 0 ? $"đối phương nhận thêm {Pct(b.Dr.Value)} sát thương" : $"đối phương giảm {Pct(b.Dr.Value)} sát thương nhận vào");
-            if (T(b.Dps)) r.Add($"mất máu {Pct(b.Dps.Value)} lực đánh mỗi giây");
+            string dotWhen = (b.MoveOnly == true ? " khi di chuyển" : "") + (b.NeedBleed == true ? " khi đang chảy máu" : "");
+            if (T(b.Dps)) r.Add($"mất máu {Pct(b.Dps.Value)} lực đánh mỗi giây" + dotWhen);
+            if (T(b.DpsFlat)) r.Add($"mất {Num(b.DpsFlat.Value)} điểm sinh lực mỗi giây" + dotWhen);
+            if (T(b.DpsHpP)) r.Add($"mất {Pct(b.DpsHpP.Value)} sinh lực tối đa mỗi giây" + dotWhen);
+            if (b.NoKill == true && (T(b.Dps) || T(b.DpsFlat) || T(b.DpsHpP))) r.Add("không gây tử vong");
             if (b.NoElem == true) r.Add("phòng ngự ngũ hành của đối phương thành không thuộc tính (không tương khắc, không kháng)");
             if (T(b.Acc)) r.Add($"chính xác đối phương {Sign(b.Acc.Value)}{Num(Math.Abs(b.Acc.Value))}");
             if (T(b.AccP)) r.Add($"chính xác đối phương {Sign(b.AccP.Value)}{Pct(b.AccP.Value)}");
-            if (r.Count == 0) return r;
+            // Ấn chờ (Buff.Wound): nằm trên đối phương trong thời gian của ấn, đối phương bị chảy máu thì ấn phát hiệu ứng của nó
+            var wl = b.Wound != null ? DebuffLines(b.Wound) : null;
+            string seal = wl != null && wl.Count > 0 ? $"ấn chờ {Num(b.Dur)} giây, đối phương bị chảy máu thì ấn phát: " + string.Join(", ", wl) : null;
+            if (r.Count == 0) return seal != null ? new List<string> { seal } : r;
             string head = T(b.Chance) ? $"{Pct(b.Chance.Value)} " : "";
             string tail = b.Dur > 0 ? $" trong {Num(b.Dur)} giây" : "";
-            return new List<string> { head + string.Join(", ", r) + tail };
+            var res = new List<string> { head + string.Join(", ", r) + tail };
+            if (seal != null) res.Add(seal);
+            return res;
         }
 
         /// <summary>Các vế hiệu quả riêng của một tầng chiêu (khối "Chiêu 1: tên" của bảng Võ công): lực đánh tăng, hiệu ứng xấu của tầng</summary>

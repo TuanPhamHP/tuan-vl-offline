@@ -118,7 +118,7 @@ namespace LacKiem.Bot
             if (g.Channel != null) { Set("Thần hành tới " + World.MAP[g.Channel.Map].Name); return; }
             if (Skills.NeedBranch(c.Sect, c.Branch)) g.ChooseBranch(PickBranch(c.Sect));
             Grow(); Ride();
-            if (SongHold(dt)) return;
+            if (SongHold(dt) || StayHold()) return;
             if (Simple) { ThinkSimple(dt); return; }
             WatchSide(dt); WatchSect(dt);
             if (c.Sect == "tanthu" && c.Lvl >= Skills.SECT_JOIN_LVL && string.IsNullOrEmpty(f.AutoSect) && !sectHint) { sectHint = true; g.Log("Đủ cấp bái sư. Gặp Sứ giả Tịch Phong trong trấn để chọn môn phái, hoặc chọn phái tự nhập trong Chỉnh auto.", "bot"); }
@@ -147,6 +147,19 @@ namespace LacKiem.Bot
             if (near) songIdle = 0; else songIdle += dt;
             if (songIdle < BotConfig.SONG_IDLE) { Set("Tấu " + sd.Name); return true; }
             songIdle = 0; return !CutSong(sd);
+        }
+        /// <summary>
+        /// Vùng bám người của chiêu dừng khi di chuyển còn chạy (Game.MoveHold: Tẩy Tủy Kinh, Đả Cẩu Côn Trận): còn quái trong vùng thì đứng yên
+        /// cho vùng đánh, không ra lệnh đi hay đánh (bước đi là vùng tan); vẫn né vùng địch sắp nổ. true là nhịp này chỉ đứng
+        /// </summary>
+        bool StayHold()
+        {
+            var g = G; var z = g.MoveHold; if (z == null) return false;
+            if (Cfg.Dodge && Dodge()) return true;
+            var p = g.Player;
+            foreach (var m in g.Mobs)
+                if (m.Hp > 0 && m.Returning != true && !g.IsProp(m) && Dist(m.X, m.Y, p.X, p.Y) < z.R + m.R) { Set("Đứng vận " + z.Skill.Name); return true; }
+            return false;
         }
         /// <summary>
         /// Dừng khúc sớm theo luật JX2: chỉ Đoạn Thủy Tâm Pháp dừng được (lệnh Use của Game). true là đã tung Đoạn Thủy; chưa học hay chưa
@@ -805,6 +818,8 @@ namespace LacKiem.Bot
             {
                 var s = At(ss, i); if (s == null || !ok(s.Id)) continue;
                 if (s.Kind == "buff" && s.Dance) continue; // ngưng múa (Đoạn Vân Quyết): auto không tự dừng điệu đang múa
+                // Tăng sức tan khi đi hay đánh (Buff.AtkDel, MoveDel: Độ Nguyên Quyết) chỉ để người chơi tự dùng lúc nghỉ, auto không bật giữa trận
+                if (s.Kind == "buff" && (s.Buff?.AtkDel == true || s.Buff?.MoveDel == true)) continue;
                 if (s.Kind == "buff") { if ((at.Count > 0 || d < 6) && !p.Buffs.Exists(b => b.Id == s.Id)) { g.Use(s.Id); return; } continue; }
                 if (s.Kind == "summon") { if (g.Pets.Count == 0 && d < 8) { g.Use(s.Id); return; } continue; }
                 if (s.Kind == "heal") { if (p.Hp < p.St.HpMax * 0.72) { g.Use(s.Id); return; } continue; }
@@ -881,6 +896,8 @@ namespace LacKiem.Bot
                 var s0 = ss[i]; if (s0.Kind == "passive" || (f.Skills.TryGet(s0.Id, out var on) && on == false) || g.CanCast(s0.Id) != "ok") continue;
                 var s = Skills.At(s0, g.SkillLv(s0.Id));
                 if (s.Kind == "buff" && s.Dance) continue; // ngưng múa (Đoạn Vân Quyết): auto không tự dừng điệu đang múa
+                // Tăng sức tan khi đi hay đánh (Buff.AtkDel, MoveDel: Độ Nguyên Quyết) chỉ để người chơi tự dùng lúc nghỉ, auto không bật giữa trận
+                if (s.Kind == "buff" && (s.Buff?.AtkDel == true || s.Buff?.MoveDel == true)) continue;
                 if (s.Kind == "buff") { if ((at.Count > 0 || d < 6) && !p.Buffs.Exists(b => b.Id == s.Id)) { g.Use(s.Id); return; } continue; }
                 if (s.Kind == "summon") { if (g.Pets.Count == 0 && d < 8) { g.Use(s.Id); return; } continue; }
                 if (s.Kind == "heal") { if (p.Hp < p.St.HpMax * 0.72) { g.Use(s.Id); return; } continue; }

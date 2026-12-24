@@ -363,6 +363,7 @@ namespace LacKiem.Runtime.UI
             if (nw) parts.AddRange(SkillText.KLines(s.BuffK));
             if (nw && s.Buff != null) parts.Add($"kéo dài {s.Buff.Dur.ToString("0.#").Replace('.', ',')} giây");
             if (nw) parts.AddRange(SkillText.DebuffLines(s.Debuff));
+            if (nw) parts.AddRange(SkillText.DebuffLines(s.Debuff2));
             if (s.PushBeats != null) parts.Add("đẩy lùi " + string.Join(" rồi ", Array.ConvertAll(s.PushBeats, x => x.ToString("0.#").Replace('.', ',') + " ô")));
             else if (s.Push.HasValue) parts.Add($"đẩy lùi {s.Push.Value.ToString("0.#").Replace('.', ',')} ô");
             if (s.Hop.HasValue) parts.Add($"giật lùi {s.Hop.Value.ToString("0.#").Replace('.', ',')} ô");

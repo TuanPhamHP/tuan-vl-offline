@@ -53,8 +53,8 @@ OVR = {
     # Liên Hoàn Toàn Long Thương (sát khí): bảng chung đặt vùng quanh thân 20 nhịp mỗi nửa giây (giữ). Server: mỗi nhịp 20% → 100% lực
     # đánh, với NPC cộng 1000 → 3000; múa 5 giây (cấp 1–2) tăng dần tới 10 giây (cấp 11–20), nên số nhịp 10 → 20; giảm tốc 0 (cấp 1–10)
     # rồi 30% → 75% trong 3 giây. Chiêu 555 kèm theo: miễn dịch trạng thái xấu 20% → 100% (quy về bốn loại kháng khống chế), tỉ lệ phòng ngự
-    # +1% → +15% trong 5 → 10 giây; khi múa chạy còn 80%. Phần 5% → 10% sinh lực tối đa và phong tỏa khinh công theo xác suất 5% → 30% (cấp
-    # 11–20) lõi chưa có cơ chế (một hiệu ứng xấu chỉ có một xác suất), chưa làm
+    # +1% → +15% trong 5 → 10 giây; khi múa chạy còn 80%. Phần 5% → 10% sinh lực tối đa khi đánh người (SkillDef.HpPct); phong tỏa khinh
+    # công có xác suất riêng 0 (cấp 1–10), 5% → 30% (cấp 11–20) như script server (SkillDef.Debuff2, vòng 4)
     732: {'coef': 1.0, 'raw': True, 'debuff': {'Slow': 0.75}, 'debuff_dur': 3, 'stance': dict({'DefP': 0.15, 'Slow': 0.2}, **{k: 1.0 for k in ('CcStun', 'CcRoot', 'CcKnock', 'CcSlow')}),
           'stance_dur': 10,
           'lo': {'coef': 0.2, 'ticks': 10, 'debuff': {'Slow': 0}, 'stance': dict({'DefP': 0.01, 'Slow': 0.2}, **{k: 0.2 for k in ('CcStun', 'CcRoot', 'CcKnock', 'CcSlow')}),
@@ -62,6 +62,7 @@ OVR = {
           'lvtab': dict({'Coef': [0.2, 0.24, 0.28, 0.32, 0.36, 0.41, 0.45, 0.49, 0.53, 0.57, 0.62, 0.66, 0.7, 0.74, 0.78, 0.83, 0.87, 0.91, 0.95, 1.0],
                          'FlatNpc': SATKHI_NPC,
                          'Ticks': [10, 10, 12, 12, 14, 14, 16, 16, 18, 18] + [20] * 10,
+                         'Debuff2.Chance': [0] * 10 + [0.05, 0.05, 0.1, 0.1, 0.15, 0.15, 0.2, 0.2, 0.25, 0.3],
                          'Debuff.Slow': [0] * 10 + [0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75],
                          'Buff.Dur': [5, 5, 6, 6, 7, 7, 8, 8, 9, 9] + [10] * 10,
                          'Buff.DefP': SATKHI_DEF}, **_cc(SATKHI_CC)),
@@ -112,7 +113,7 @@ OVR = {
     # chạy 20%), lệch JX2: JX2 bắn 5 loạt cách nhau 2 giây (chiêu 960 → 964), mỗi mũi 60% → 100%, tung chiêu khác thì hủy thế đứng (lõi
     # chưa có). Nội lực đúng server 8, 8, 9, 9, 10
     739: {'lvtab': {'Mp': [8, 8, 9, 9, 10]},
-          'why': 'không niệm; thế đứng 10 giây đi được với tốc 20%, tăng phòng thủ, khiên chặn đòn bay, mỗi giây một loạt 10 mũi tỏa 150 độ (chủ dự án 22/12/2026, JX2 5 loạt cách 2 giây); nội lực đúng từng cấp'},
+          'why': 'không niệm; thế đứng 10 giây đi được với tốc 20%, tăng phòng thủ, khiên chặn đòn bay, mỗi giây một loạt 10 mũi tỏa 150 độ (chủ dự án 22/12/2026, JX2 5 loạt cách 2 giây); tung chiêu khác thì thế đứng tan như JX2 (đòn thường không tính); nội lực đúng từng cấp'},
     # Chánh Khí Tiễn: bắn một mũi tên (đạn tốc 150) mang độc 10 giây; bản sinh thành vùng nổ tại điểm nhắm. Server: mỗi giây mất 88% →
     # 220% lực đánh với quái (22% → 66% với người chơi); độc quy đổi như bộ sinh (X% × 1,5, trần 1,5): 1,32 ở cấp 1, chạm trần từ cấp 2.
     # Nội lực theo bậc 4 (cấp 1–3), 7 (cấp 4–6), 10 (cấp 7–9). Tầng 2 (chiêu 772) cộng thẳng 3300 sát thương chưa có (SkillUp chưa có Flat)

@@ -124,6 +124,108 @@ namespace LacKiem.Tests
             Assert.AreEqual(0.1, HasteK(300), 1e-9, "300 điểm thêm: 0,05% mỗi điểm vượt trần 10% của Thiền Viên Công");
         }
 
+        const double DT = 0.05;
+        static void Run(Game g, double sec) { for (int i = 0; i < sec / DT; i++) { g.Tick(DT); g.Events.Clear(); } }
+        /// <summary>Thử võ công một nhánh (cấp chiêu tối đa, không tốn nội lực, không hồi chiêu), chỉ giữ một hình nhân đứng cạnh người chơi</summary>
+        static (Game, Actor) Dummy(string sect, string branch)
+        {
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g = new Game(c, 5); g.StartTest(sect, branch); g.Events.Clear();
+            var p = g.Player; var t = g.Mobs.Find(m => m.Def.Id == "honhan"); g.Mobs.RemoveAll(m => m != t);
+            t.X = p.X + 1; t.Y = p.Y; t.Path.Clear(); p.Dir = 0; return (g, t);
+        }
+        /// <summary>Tổng sát thương độc (DmgEvent.Dot) lên t trong sec giây</summary>
+        static double DotOn(Game g, Actor t, double sec)
+        {
+            double s = 0;
+            for (int i = 0; i < sec / DT; i++) { g.Tick(DT); foreach (var e in g.Events) if (e is DmgEvent d && d.Id == t.Id && d.Dot == true) s += d.V; g.Events.Clear(); }
+            return s;
+        }
+        static Buff Bad(string id, double dur) => new Buff { Id = id, Name = id, T = dur, Dur = dur, Good = false, Src = 0 };
+
+        [Test]
+        public void DuLieuVong4Lo2()
+        {
+            // Hiệu ứng xấu thứ hai có xác suất riêng (Tĩnh Dạ Tư: giảm công luôn dính, ngủ 0% cấp 1–3, 6/8/10% cấp 4–6), phần theo Thân pháp
+            var td = Skills.SKILL["jx95"];
+            Assert.AreEqual(0, Skills.At(td, 1).Debuff2.Chance.Value, 1e-9); Assert.AreEqual(0.1, Skills.At(td, 6).Debuff2.Chance.Value, 1e-9);
+            Assert.IsTrue(td.Debuff2.Sleep == true && td.Debuff2.Stun == true); Assert.IsNull(td.Debuff.Chance, "giảm công luôn dính");
+            Assert.AreEqual(-0.0005, Skills.At(td, 4).DebuffK["AtkP.phanxa"], 1e-9); Assert.AreEqual(0.6, td.DebuffK["AtkP.cap"], 1e-9);
+            Assert.AreEqual(4, Skills.At(td, 1).Drain.Value, 1e-9); Assert.AreEqual(8, Skills.At(td, 4).Drain.Value, 1e-9, "nội lực mỗi giây theo cấp như JX2");
+            Assert.AreEqual(0.05, Skills.At(Skills.SKILL["jx732"], 11).Debuff2.Chance.Value, 1e-9); Assert.AreEqual(0, Skills.At(Skills.SKILL["jx732"], 10).Debuff2.Chance.Value, 1e-9);
+            // Chảy máu, độc cổ, ấn
+            Assert.IsTrue(Skills.SKILL["jx351"].Debuff2.Bleed == true); Assert.AreEqual(0.7, Skills.SKILL["jx351"].Debuff2.Chance.Value, 1e-9);
+            Assert.IsTrue(Skills.SKILL["jx354"].Debuff.NoKill == true);
+            Assert.IsTrue(Skills.SKILL["jx356"].Debuff.NoKill == true && Skills.SKILL["jx356"].Debuff.NeedBleed == true);
+            Assert.IsTrue(Skills.SKILL["jx1140"].Debuff.Bleed == true); Assert.AreEqual(0.3, Skills.SKILL["jx1140"].Debuff2.Chance.Value, 1e-9);
+            var ht = Skills.SKILL["jx1133"];
+            Assert.AreEqual(15, ht.Debuff.Dur, 1e-9); Assert.AreEqual(50, Skills.At(ht, 1).Debuff.Wound.DpsFlat.Value, 1e-9); Assert.AreEqual(250, Skills.At(ht, 7).Debuff.Wound.DpsFlat.Value, 1e-9);
+            Assert.AreEqual(1200, Skills.At(Skills.SKILL["jx1222"], 7).Debuff.DpsFlat.Value, 1e-9);
+            Assert.AreEqual(0.03, Skills.At(Skills.SKILL["jx774"], 20).Debuff.DpsHpP.Value, 1e-9);
+            Assert.IsTrue(Skills.SKILL["jx1139"].Debuff.MoveOnly == true); Assert.AreEqual(0.1, Skills.At(Skills.SKILL["jx1139"], 7).Debuff.DpsHpP.Value, 1e-9);
+            // Theo tiềm năng của người tung: Bạo Sát Kình 0,1% phòng mỗi điểm Linh hoạt, Linh Miêu Vận 0,15 → 0,45 điểm chính xác mỗi điểm Thân pháp
+            Assert.AreEqual(-0.001, Skills.SKILL["jx1065"].DebuffK["DefP.cambien"], 1e-9);
+            Assert.AreEqual(-0.45, Skills.At(Skills.SKILL["jx1167"], 7).DebuffK["Acc.phanxa"], 1e-9);
+            // Tan khi đi, khi ra chiêu; giải trừ; nội lực theo phần trăm; kích hoạt theo cấp
+            Assert.IsTrue(Skills.SKILL["jx57"].MoveStop && Skills.SKILL["jx57"].Buff.MoveDel == true);
+            Assert.IsTrue(Skills.SKILL["jx739"].Buff.CastDel == true);
+            Assert.IsTrue(Skills.SKILL["jx79"].Buff.AtkDel == true && Skills.SKILL["jx79"].Buff.MoveDel == true); Assert.AreEqual(-1, Skills.SKILL["jx79"].Buff.DefP.Value, 1e-9);
+            Assert.IsTrue(Skills.SKILL["jx1879"].Cleanse); Assert.AreEqual(0.04, Skills.SKILL["jx1882"].MpP.Value, 1e-9);
+            Assert.AreEqual(0.03, Skills.SKILL["jx1138"].Procs[0].VLv[0], 1e-9); Assert.AreEqual(0.5, Skills.SKILL["jx365"].Procs[0].KLv["phanxa"][9], 1e-9);
+        }
+
+        [Test]
+        public void CoCheLoiVong4Lo2()
+        {
+            // Ngủ: bị đánh trúng thì tỉnh; độc không đánh thức
+            var (g, t) = Dummy("minhgiao", "jx27"); var p = g.Player;
+            var sl = Bad("ngu", 10); sl.Stun = true; sl.Sleep = true; t.Buffs.Add(sl);
+            var dot = Bad("doc", 10); dot.Dps = 1; dot.Tick = 0.5; t.Buffs.Add(dot);
+            Run(g, 1); Assert.IsTrue(t.Buffs.Exists(b => b.Sleep == true), "độc không đánh thức");
+            g.Attack(t.Id, null, false); Run(g, 2);
+            Assert.IsFalse(t.Buffs.Exists(b => b.Sleep == true), "bị đánh trúng thì tỉnh");
+            // Độc cổ không gây tử vong; Huyết Cổ chỉ hút máu khi đang chảy máu
+            t.Buffs.Clear(); t.Hp = 10; var gu = Bad("co", 10); gu.Dps = t.St.HpMax * 10; gu.Tick = 0.5; gu.NoKill = true; t.Buffs.Add(gu);
+            g.Tick(0.6); g.Events.Clear(); Assert.GreaterOrEqual(t.Hp, 1, "độc cổ không hạ dưới 1 sinh lực");
+            t.Buffs.Clear(); t.Hp = t.St.HpMax; var hc = Bad("huyetco", 10); hc.Dps = 100; hc.Tick = 0.5; hc.NeedBleed = true; t.Buffs.Add(hc);
+            Assert.AreEqual(0, DotOn(g, t, 1), 1e-9, "chưa chảy máu thì Huyết Cổ không trừ máu");
+            var bl = Bad("chaymau", 10); bl.Bleed = true; t.Buffs.Add(bl); Assert.AreEqual(100, DotOn(g, t, 1), 1e-9, "đang chảy máu thì Huyết Cổ trừ máu");
+            // Ấn chờ (Hủ Thương ấn): đặt ấn rồi Thí Cảnh Trảo gây chảy máu thì ấn tan, phát độc 5 giây
+            t.Buffs.Clear(); t.Hp = t.St.HpMax;
+            g.Attack(t.Id, "jx1133", false); Run(g, 2);
+            var seal = t.Buffs.Find(b => b.Id == "jx1133"); Assert.IsNotNull(seal, "ấn nằm trên mục tiêu"); Assert.IsNotNull(seal.Wound);
+            Assert.Greater(seal.Wound.Dps.Value, 250, "độc của ấn tính sẵn theo người tung: 250 điểm cộng phần tiềm năng");
+            Assert.AreEqual(0, DotOn(g, t, 1), 1e-9, "ấn chờ chưa gây sát thương");
+            // Thí Cảnh Trảo lao tới gây chảy máu
+            t.X = p.X + 4; g.Attack(t.Id, "jx1140", false); Run(g, 1.5);
+            Assert.IsFalse(t.Buffs.Exists(b => b.Id == "jx1133"), "bị chảy máu thì ấn tan");
+            Assert.IsTrue(t.Buffs.Exists(b => b.Id == "jx1133:thuong" && b.Dps > 250), "ấn phát độc");
+            // Hiệu ứng xấu theo tiềm năng (Bạo Sát Kình): phòng thủ giảm thêm 0,1% mỗi điểm Linh hoạt của người tung
+            var (g2, t2) = Dummy("minhgiao", "jx25");
+            var bs = Skills.At(Skills.SKILL["jx1065"], g2.SkillLv("jx1065")); double lh = g2.Player.St.Pts[Array.IndexOf(Attrs.ATTR_IDS, "cambien")];
+            g2.Attack(t2.Id, "jx1065", false); Run(g2, 2);
+            var db = t2.Buffs.Find(b => b.Id == "jx1065"); Assert.IsNotNull(db);
+            Assert.AreEqual(bs.Debuff.DefP.Value - 0.001 * lh, db.DefP.Value, 1e-9);
+            // Tăng sức tan khi bước đi (MoveDel), khi tung chiêu khác (CastDel, đòn thường không tính), khi ra đòn bất kỳ (AtkDel)
+            var gp = g2.Player;
+            var mv = new Buff { Id = "mv", Name = "mv", T = 30, Dur = 30, Good = true, MoveDel = true }; gp.Buffs.Add(mv);
+            var cd = new Buff { Id = "cd", Name = "cd", T = 30, Dur = 30, Good = true, CastDel = true }; gp.Buffs.Add(cd);
+            g2.Attack(t2.Id, null, false); Run(g2, 1.5);
+            Assert.IsTrue(gp.Buffs.Exists(b => b.Id == "cd"), "đòn thường không làm tan thế đứng CastDel");
+            g2.Attack(t2.Id, "jx1065", false); Run(g2, 1.5);
+            Assert.IsFalse(gp.Buffs.Exists(b => b.Id == "cd"), "tung chiêu khác thì thế đứng tan");
+            var ad = new Buff { Id = "ad", Name = "ad", T = 30, Dur = 30, Good = true, AtkDel = true }; gp.Buffs.Add(ad);
+            g2.Attack(t2.Id, null, false); Run(g2, 1.5);
+            Assert.IsFalse(gp.Buffs.Exists(b => b.Id == "ad"), "ra đòn thì tăng sức AtkDel mất");
+            Assert.IsTrue(gp.Buffs.Exists(b => b.Id == "mv"), "đứng đánh không làm tan MoveDel");
+            g2.Nudge(-1, 0); Run(g2, 0.5);
+            Assert.IsFalse(gp.Buffs.Exists(b => b.Id == "mv"), "bước đi thì tăng sức MoveDel mất");
+            // Giải trừ trạng thái xấu lúc tung (Hỗn Độn Đấu Phách)
+            var (g3, _) = Dummy("duongmon", "jx31"); var p3 = g3.Player;
+            var sl3 = Bad("cham", 30); sl3.Slow = 0.5; p3.Buffs.Add(sl3);
+            g3.Use("jx1879"); Run(g3, 1);
+            Assert.IsFalse(p3.Buffs.Exists(b => b.Id == "cham"), "tung Hỗn Độn Đấu Phách thì giải trừ trạng thái xấu");
+        }
+
         [Test]
         public void MoTaDuChoTrongVaDongSatThuong()
         {

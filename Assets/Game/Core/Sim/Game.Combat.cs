@@ -29,7 +29,7 @@ namespace LacKiem.Sim
             if (Testing == null && Player.Mp < MpCost(sd)) return "mp"; return "ok";
         }
         /// <summary>Nội lực một lần tung chiêu: giảm theo dòng Giảm tiêu hao nội lực của đồ và Buff cùng tên, tối đa giảm 60%</summary>
-        double MpCost(SkillDef sd) => (sd.Gather ? GatherMp() : sd.Mp) * (1 - Math.Max(0, Math.Min(0.6, Player.St.ManaCost + Mod(Player, ModK.ManaCost))));
+        double MpCost(SkillDef sd) => ((sd.Gather ? GatherMp() : sd.Mp) + (sd.MpP ?? 0) * Player.St.MpMax) * (1 - Math.Max(0, Math.Min(0.6, Player.St.ManaCost + Mod(Player, ModK.ManaCost))));
         /// <summary>
         /// Tầm tung khi có mục tiêu: chiêu quanh thân (nova) chỉ trúng trong bán kính của nó, nên lệnh đánh phải đi vào trong bán kính đó
         /// (trước dùng tầm 7 ô, tung từ xa rồi đánh vào khoảng không)
@@ -83,6 +83,14 @@ namespace LacKiem.Sim
             // Đang tấu cầm khúc mà ra đòn khác: khúc dừng trước (Game.Song.cs)
             if (Playing != null) StopSong();
             p.Mp = Math.Max(0, p.Mp - MpCost(sd)); if (Tr(sd.Cd)) Cds[id] = sd.Cd * (1 - p.St.Cdr);
+            // Tăng sức tan khi ra đòn (Buff.AtkDel, kể cả đòn thường) hay khi tung chiêu khác (Buff.CastDel, không tính đòn thường)
+            if (p.Buffs.Count > 0)
+            {
+                bool basic = sd.BasicSub || id == BasicId;
+                if (p.Buffs.Exists(b => b.Id != id && (b.AtkDel == true || (b.CastDel == true && !basic)))) { p.Buffs = p.Buffs.FindAll(b => b.Id == id || !(b.AtkDel == true || (b.CastDel == true && !basic))); Rev++; }
+                // Giải trừ mọi hiệu ứng xấu lúc tung (SkillDef.Cleanse: Hỗn Độn Đấu Phách)
+                if (sd.Cleanse && p.Buffs.Exists(b => !b.Good)) { p.Buffs = p.Buffs.FindAll(b => b.Good); Rev++; }
+            }
             // Vận tụ khí theo nhịp của cấp chiêu, không theo tốc đánh
             p.State = "cast"; p.StateT = 0; p.CastDur = sd.Gather || sd.NoHaste ? sd.Cast : sd.Cast / (1 + Math.Min(Attrs.CAPS.Haste, p.St.Haste + Mod(p, ModK.Haste))); p.Path = new List<Pt>();
             if (!sd.Gather) Gathering = false;
@@ -159,6 +167,8 @@ namespace LacKiem.Sim
             tails.RemoveAll(tl => tl.Q.Sd.Beats != null ? tl.Q.Beat >= tl.Q.Sd.Beats.Length : tl.Q.Fired);
         }
         /// <summary>Có vùng bám người của chiêu giữ tay (SkillDef.Hold) đang còn: người chơi không tung được chiêu khác</summary>
+        /// <summary>Vùng bám người còn chạy của chiêu dừng khi di chuyển (SkillDef.MoveStop: Tẩy Tủy Kinh, Đả Cẩu Côn Trận); null khi không có</summary>
+        public Zone MoveHold { get { foreach (var z in Zones) if (z.Owner == Player.Id && Tr(z.Follow) && z.Skill?.MoveStop == true && z.T < z.Dur) return z; return null; } }
         public bool Holding { get { foreach (var z in Zones) if (z.Friendly && z.Owner == Player.Id && z.Skill != null && z.Skill.Hold && z.T <= z.Dur) return true; return false; } }
         /// <summary>Mục tiêu tự nhắm của đòn đơn: kẻ địch đứng ở điểm nhắm (trong 0,8 ô) nếu trong tầm, không thì kẻ địch gần người nhất trong tầm</summary>
         Actor SingleAim(SkillDef sd, double x, double y)
@@ -605,6 +615,12 @@ namespace LacKiem.Sim
             // Miễn dịch trạng thái xấu (Buff.Immune): bỏ hiệu ứng xấu theo xác suất, 1 là miễn hẳn; chỉ gieo ccRng khi có miễn dịch
             if (!b.Good && b.Src != a.Id && ImmuneP(a) is double ip && ip > 0 && (ip >= 1 || ccRng.Chance(ip))) { Emit(new ResistEvent { X = a.X, Y = a.Y, Id = a.Id, Skill = b.Id }); return; }
             a.Buffs = a.Buffs.FindAll(x => x.Id != b.Id); a.Buffs.Add(b); if (a == Player) Rev++;
+            // Bị chảy máu thì ấn đang chờ trên người (Buff.Wound: Hủ Thương ấn) tan và phát độc của nó
+            if (b.Bleed == true && a.Buffs.Exists(x => x.Wound != null))
+            {
+                var seals = a.Buffs.FindAll(x => x.Wound != null); a.Buffs = a.Buffs.FindAll(x => x.Wound == null);
+                foreach (var s in seals) { var w = s.Wound.Clone(); w.T = w.Dur; AddBuff(a, w); }
+            }
         }
         /// <summary>Xác suất miễn dịch trạng thái xấu của một người (cộng các tăng sức có Immune, trần 1)</summary>
         static double ImmuneP(Actor a) { double s = 0; var bs = a.Buffs; for (int i = 0; i < bs.Count; i++) if (bs[i].Immune > 0) s += bs[i].Immune.Value; return Math.Min(1, s); }
@@ -675,17 +691,10 @@ namespace LacKiem.Sim
             // Hiệu ứng xấu có xác suất: đòn đang ra gieo một lần mỗi lần tung (pend.Proc); đạn, vùng còn lại sau khi đòn đã dứt (hoặc khi
             // đang ra chiêu khác) thì gieo mỗi lần trúng bằng procRng (cầm khúc, vũ đạo, bẫy của JX2 gieo mỗi nhịp)
             bool proc = !Tr(sd?.Debuff?.Chance) || src != Player || (pend != null && pend.Sd.Id == sd.Id ? pend.Proc : procRng.Chance(sd.Debuff.Chance.Value));
-            if (sd?.Debuff != null && dst.Hp > 0 && proc)
-            {
-                var db = sd.Debuff; double lv = SkillLv(sd.Id); bool bossy = dst.Def?.Boss == true;
-                if (bossy && src == Player && (db.Stun == true || db.Root == true)) Emit(new ResistEvent { X = dst.X, Y = dst.Y, Id = dst.Id, Skill = sd.Id });
-                var nb = db.Clone();
-                nb.Id = sd.Id; nb.Name = sd.Name; nb.T = db.Dur; nb.Src = src.Id; nb.Color = sd.Color; nb.Chance = null;
-                nb.Stun = bossy ? false : db.Stun; nb.Root = bossy ? false : db.Root; nb.Slow = bossy ? (db.Slow ?? 0) * 0.4 : db.Slow; nb.AtkSlow = bossy && Tr(db.AtkSlow) ? db.AtkSlow.Value * 0.4 : db.AtkSlow;
-                nb.Dps = Tr(db.Dps) ? (db.Dps.Value * Atk(src, DmgOf(sd)) + AttrBonus(src, sd.DpsK)) * (Skills.IsNew(sd) ? 1 : 1 + 0.1 * (lv - 1)) * (1 + src.St.DotP) * (pvp ? Arena.PVP_DMG : 1) : (double?)null; nb.Tick = 0.5;
-                if (!bossy) CcResist(dst, nb, sd);
-                AddBuff(dst, nb);
-            }
+            if (sd?.Debuff != null && dst.Hp > 0 && proc) PutDebuff(src, dst, sd, sd.Debuff, sd.Id, pvp);
+            // Hiệu ứng xấu thứ hai có xác suất riêng (SkillDef.Debuff2: ngủ của Tĩnh Dạ Tư, chảy máu của Phong Cổ), gieo mỗi lần trúng bằng ccRng
+            if (sd?.Debuff2 != null && dst.Hp > 0 && (!Tr(sd.Debuff2.Chance) ? sd.Debuff2.Chance == null : ccRng.Chance(Math.Min(1, sd.Debuff2.Chance.Value))))
+                PutDebuff(src, dst, sd, sd.Debuff2, sd.Id + "+", pvp);
             // Hiệu ứng kích hoạt (dòng đồ, chiêu khai báo Procs): người chơi đánh trúng quái, hoặc quái đánh trúng người chơi; không trong trận lôi đài
             if (procs.Count > 0 && !pvp)
             {
@@ -699,6 +708,57 @@ namespace LacKiem.Sim
             {
                 if (src == Player && dst.Kind == "mob") JueHit(dst, t, "hit", sd?.Id);
                 else if (dst == Player && src.Kind == "mob") JueHit(src, t, "hurt", null);
+            }
+        }
+        /// <summary>
+        /// Gắn hiệu ứng xấu db của chiêu sd từ src lên dst với Id id: boss miễn choáng, định thân, ngủ, làm chậm còn 40%; độc mỗi giây tính theo
+        /// lực đánh, tiềm năng (DpsK) và điểm cố định (DpsFlat) của người tung lúc gắn; hiệu ứng theo tiềm năng (DebuffK); ấn (Wound) tính
+        /// sẵn độc của nó; kháng khống chế của dst
+        /// </summary>
+        void PutDebuff(Actor src, Actor dst, SkillDef sd, Buff db, string id, bool pvp)
+        {
+            double lv = SkillLv(sd.Id); bool bossy = dst.Def?.Boss == true;
+            if (bossy && src == Player && (db.Stun == true || db.Root == true)) Emit(new ResistEvent { X = dst.X, Y = dst.Y, Id = dst.Id, Skill = sd.Id });
+            var nb = db.Clone();
+            nb.Id = id; nb.Name = sd.Name; nb.T = db.Dur; nb.Src = src.Id; nb.Color = sd.Color; nb.Chance = null;
+            nb.Stun = bossy ? false : db.Stun; nb.Root = bossy ? false : db.Root; nb.Sleep = bossy ? false : db.Sleep;
+            nb.Slow = bossy ? (db.Slow ?? 0) * 0.4 : db.Slow; nb.AtkSlow = bossy && Tr(db.AtkSlow) ? db.AtkSlow.Value * 0.4 : db.AtkSlow;
+            nb.Dps = DotOf(src, sd, db, lv, pvp); nb.Tick = 0.5;
+            if (sd.DebuffK != null) DebuffAttr(nb, sd.DebuffK, src, bossy);
+            if (db.Wound != null)
+            {
+                var w = db.Wound.Clone(); w.Id = sd.Id + ":thuong"; w.Name = sd.Name; w.T = w.Dur; w.Src = src.Id; w.Color = sd.Color; w.Good = false;
+                w.Dps = DotOf(src, sd, db.Wound, lv, pvp); w.Tick = 0.5; nb.Wound = w;
+            }
+            if (!bossy) CcResist(dst, nb, sd);
+            AddBuff(dst, nb);
+        }
+        /// <summary>Độc mỗi giây của hiệu ứng xấu db (phần theo lực đánh, theo tiềm năng của chiêu, điểm cố định); null khi db không có độc</summary>
+        double? DotOf(Actor src, SkillDef sd, Buff db, double lv, bool pvp)
+        {
+            if (!Tr(db.Dps) && !Tr(db.DpsFlat)) return null;
+            return ((db.Dps ?? 0) * Atk(src, DmgOf(sd)) + AttrBonus(src, sd.DpsK) + (db.DpsFlat ?? 0)) * (Skills.IsNew(sd) ? 1 : 1 + 0.1 * (lv - 1)) * (1 + src.St.DotP) * (pvp ? Arena.PVP_DMG : 1);
+        }
+        /// <summary>
+        /// Hiệu ứng xấu theo tiềm năng của người tung (SkillDef.DebuffK): "&lt;trường&gt;.&lt;tiềm năng&gt;" cộng mỗi điểm tiềm năng, "&lt;trường&gt;.cap" kẹp
+        /// trị tuyệt đối; boss nhận 40% phần làm chậm như hiệu ứng khác
+        /// </summary>
+        static void DebuffAttr(Buff nb, JsMap<double> k, Actor src, bool bossy)
+        {
+            if (src?.St?.Pts == null) return;
+            foreach (var kv in k)
+            {
+                int dot = kv.Key.IndexOf('.'); if (dot < 0) continue;
+                string f = kv.Key.Substring(0, dot), a = kv.Key.Substring(dot + 1); int i = Array.IndexOf(Attrs.ATTR_IDS, a);
+                if (i < 0 || i >= src.St.Pts.Length) continue;
+                double add = kv.Value * src.St.Pts[i] * (bossy && (f == "Slow" || f == "AtkSlow") ? 0.4 : 1);
+                double cap = k.TryGet(f + ".cap", out var c) ? c : double.MaxValue;
+                double Cl(double? cur) { double x = (cur ?? 0) + add; return Math.Sign(x) * Math.Min(Math.Abs(x), cap); }
+                switch (f)
+                {
+                    case "DefP": nb.DefP = Cl(nb.DefP); break; case "AtkP": nb.AtkP = Cl(nb.AtkP); break; case "AccP": nb.AccP = Cl(nb.AccP); break;
+                    case "Acc": nb.Acc = Cl(nb.Acc); break; case "Slow": nb.Slow = Cl(nb.Slow); break; case "AtkSlow": nb.AtkSlow = Cl(nb.AtkSlow); break;
+                }
             }
         }
         /** Mòn đồ: mất 1 độ bền với xác suất p; về 0 thì món đồ mất tác dụng */
@@ -744,6 +804,8 @@ namespace LacKiem.Sim
                 }
             }
             v = Math.Max(v > 0 ? 1 : 0, v); a.Hp -= v; if (!dot) a.Flash = 0.12;
+            // Ngủ (Buff.Sleep): bị đánh trúng thì tỉnh, độc không đánh thức
+            if (!dot && v > 0 && a.Buffs.Count > 0 && a.Buffs.Exists(b => b.Sleep == true)) a.Buffs = a.Buffs.FindAll(b => b.Sleep != true);
             // Bot giang hồ hiện thân (Game.GiangHo.Pc.cs): không hiện số sát thương của người lạ; ghi ai đánh quái để biết ai cướp quái
             bool pcSide = Pcs.Count > 0 && ((a.Kind == "pc" && src != p.Id) || (a != p && PcOf(src) != null));
             // Chiến trường: chỉ hiện số của đòn người chơi đánh hay đòn trúng người chơi, 44 bot đánh nhau thì số tràn màn hình
@@ -887,7 +949,15 @@ namespace LacKiem.Sim
             foreach (var kv in c.Skills)
             {
                 var sk = Skills.SKILL[kv.Key]; if (sk?.Procs == null || !Skills.InUse(sk, c.Sect, c.Branch)) continue;
-                procs.AddRange(sk.Procs);
+                foreach (var pr in sk.Procs)
+                {
+                    // Trị số theo cấp chiêu (ProcLine.VLv; Thích Cốt ấn giảm công 3% tới 15%): bản sao mang V của cấp đang học
+                    if ((pr.VLv == null || pr.VLv.Length == 0) && pr.KLv == null) { procs.Add(pr); continue; }
+                    int lv = Math.Max(1, (int)kv.Value); var q = pr.Clone();
+                    if (pr.VLv != null && pr.VLv.Length > 0) q.V = pr.VLv[Math.Min(pr.VLv.Length, lv) - 1];
+                    if (pr.KLv != null) { q.K = new JsMap<double>(); foreach (var e in pr.KLv) if (e.Value.Length > 0) q.K[e.Key] = e.Value[Math.Min(e.Value.Length, lv) - 1]; }
+                    procs.Add(q);
+                }
             }
         }
         /// <summary>
@@ -924,7 +994,7 @@ namespace LacKiem.Sim
             var b = new Buff { Id = "gear:" + pr.Id, T = pr.Dur, Dur = pr.Dur, Src = Player.Id, Good = false };
             switch (pr.Kind)
             {
-                case "poison": b.Name = "Độc sát"; b.Dps = Atk(Player, t ?? "ngoai") * pr.V; b.Tick = 0.5; b.Color = "#7ad35a"; break;
+                case "poison": b.Name = "Độc sát"; b.Dps = Atk(Player, t ?? "ngoai") * pr.V + AttrBonus(Player, pr.K); b.Tick = 0.5; b.Color = "#7ad35a"; break;
                 case "slow": b.Name = "Chậm"; b.Slow = bossy ? pr.V * 0.4 : pr.V; break;
                 case "atkslow": b.Name = "Chậm đòn"; b.AtkSlow = bossy ? pr.V * 0.4 : pr.V; break;
                 case "stun": b.Name = "Choáng"; b.Stun = true; b.T = b.Dur = pr.V; break;

@@ -90,13 +90,15 @@ OVR = {
 
     # ---------------- Route 20 Ngũ Độc Tà Hiệp ----------------
     # Ngũ Độc Đao Pháp: tốc đánh 20, 22, 25, 28, 31, 33, 36, 39, 42, 45% (script server; mô hình kẹp trần 35%). Mọi võ công tẩm độc 10 giây
-    # (state_quench_posion, áp cho 100% chiêu): 60 → 120 điểm cộng 0,3 → 0,5 × Thân pháp; quy theo thang Z của độc (Z × 3 / 800 lần công
-    # mỗi giây). Hiệu ứng kích hoạt (SkillDef.Procs) chưa có trị số theo cấp, chưa cộng theo tiềm năng: lấy mức cấp 1 (60 điểm, 0,225)
+    # (state_quench_posion, áp cho 100% chiêu): 60 → 120 điểm cộng 0,3 → 0,5 × Thân pháp mỗi giây; phần điểm quy theo thang Z của độc
+    # (Z × 3 / 800 lần công mỗi giây), cả hai đúng từng cấp (ProcLine.VLv, KLv)
     365: {'passive': ({'haste': 0.2}, {'haste': 0.45}),
           'passive_lv': {'haste': [0.2, 0.22, 0.25, 0.28, 0.31, 0.33, 0.36, 0.39, 0.42, 0.45]},
-          'procs': [{'Kind': 'poison', 'Id': 'jx365', 'V': 0.225, 'Chance': 1, 'Dur': 10}],
-          'why': 'tốc đánh +20% → +45% đúng từng cấp JX2 (bỏ trần của mô hình bị động); mọi đòn trúng tẩm độc 10 giây, mức cấp 1 (độc theo '
-                 'cấp và phần theo Thân pháp chưa có)'},
+          'procs': [{'Kind': 'poison', 'Id': 'jx365', 'V': 0.225, 'Chance': 1, 'Dur': 10,
+                     'VLv': [round(z * 3 / 800, 5) for z in (60, 66, 72, 78, 84, 90, 96, 102, 111, 120)],
+                     'KLv': {'phanxa': [c / 100 for c in (30, 31, 33, 35, 37, 39, 41, 43, 45, 50)]}}],
+          'why': 'tốc đánh +20% → +45% đúng từng cấp JX2 (bỏ trần của mô hình bị động); mọi đòn trúng tẩm độc 10 giây theo cấp (60 → 120 '
+                 'điểm quy ra lần công) cộng 0,3 → 0,5 × Thân pháp'},
     # Tà Độc Công: chiêu lan tỏa (state_diffuse_skill_effect, chiêu 776) gắn khói độc lên cương thi 300 giây, kẻ địch quanh nó mỗi giây
     # trúng độc. Lõi chưa có cương thi thật: quy về vùng độc quanh thân 300 giây (bán kính 2 ô, ước lượng), mỗi giây áp độc. Hồi chiêu
     # thành 300 giây theo luật vùng bám người của gen_skills (một luồng khói như một cương thi)

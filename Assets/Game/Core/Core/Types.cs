@@ -126,6 +126,15 @@ namespace LacKiem.Core
         public bool Self;
         /// <summary>Buff mẫu do chiêu khai báo (bản sao gắn lên đối tượng, T = Dur); null thì dựng theo Kind</summary>
         public Buff Buff;
+        /// <summary>
+        /// Trị số V theo cấp chiêu khai báo (phần tử i là cấp i + 1; JX2 Thích Cốt ấn giảm công 3% tới 15%, Ngũ Độc Đao Pháp tẩm độc theo cấp);
+        /// Game.BuildProcs lấy theo cấp đang học. K là điểm cộng thêm vào độc mỗi giây theo tiềm năng của người chơi (như SkillDef.DpsK), KLv là
+        /// K theo cấp chiêu (tiềm năng → mảng theo cấp)
+        /// </summary>
+        public double[] VLv;
+        public JsMap<double> K;
+        public JsMap<double[]> KLv;
+        public ProcLine Clone() => (ProcLine)MemberwiseClone();
     }
 
     /// <summary>Hiệu ứng có thời hạn trên một actor. SkillDef.Buff, Debuff dùng cùng lớp (Omit&lt;Buff, 't' | 'id' | 'name'&gt;: ba trường đó để null).</summary>
@@ -198,6 +207,34 @@ namespace LacKiem.Core
         public string Basic;
         /// <summary>Miễn dịch trạng thái xấu (JX2 state_immune): xác suất bỏ mọi hiệu ứng xấu và đánh lui, 1 là miễn hẳn, không qua trần kháng khống chế</summary>
         public double? Immune;
+        /// <summary>
+        /// Độc mỗi giây ngoài phần theo lực đánh (Dps): DpsFlat là số điểm cố định (JX2 Z của state_lost_life_per18: Tỏa Tâm Quyết 1200 điểm),
+        /// Game.Hit cộng vào Dps lúc gắn; DpsHpP là phần sinh lực tối đa của người mang mất mỗi giây (state_lost_p_life_per18: Vô ảnh Ma Cổ 1%
+        /// tới 3%), tính ở mỗi nhịp độc, boss nhận Skills.BOSS_HPP phần
+        /// </summary>
+        public double? DpsFlat, DpsHpP;
+        /// <summary>
+        /// Chảy máu (JX2 state_bleeding): trạng thái đánh dấu, tự nó không mất máu; Huyết Cổ (NeedBleed) chỉ hút máu khi người mang đang chảy máu,
+        /// ấn có Wound kích khi người mang bị chảy máu
+        /// </summary>
+        public bool? Bleed, NeedBleed;
+        /// <summary>Nhịp độc không hạ sinh lực người mang dưới 1 (độc cổ JX2 "không gây tử vong": Độc Cổ, Huyết Cổ)</summary>
+        public bool? NoKill;
+        /// <summary>Nhịp độc chỉ trừ máu khi người mang đang di chuyển (JX2 state_move_damage_life_per18: Truy Hồn ấn)</summary>
+        public bool? MoveOnly;
+        /// <summary>Ngủ (JX2 state_sleep): như choáng (đi kèm Stun), bị đánh trúng thì tỉnh</summary>
+        public bool? Sleep;
+        /// <summary>
+        /// Tan khi người mang bước đi (JX2 state_move_del_magic: miễn dịch của Tẩy Tủy Kinh, Đả Cẩu Côn Trận, Độ Nguyên Quyết), khi người mang
+        /// tung chiêu khác, không tính đòn thường (CastDel: thế đứng Kỳ Môn Thuẫn), khi người mang ra đòn bất kỳ kể cả đòn thường (AtkDel: Độ
+        /// Nguyên Quyết "đi hay đánh thì mất")
+        /// </summary>
+        public bool? MoveDel, CastDel, AtkDel;
+        /// <summary>
+        /// Ấn chờ (JX2 state_receive_damage_when_get_wound: Hủ Thương ấn chờ 15 giây): người mang bị chảy máu (Buff.Bleed) thì ấn tan và
+        /// gắn Wound (độc đã tính sẵn theo người tung lúc đặt ấn)
+        /// </summary>
+        public Buff Wound;
         public Buff Clone() => (Buff)MemberwiseClone();
         /// <summary>Đặt một trường số theo tên (bảng SkillDef.LvTab "Buff.&lt;tên&gt;"); false là tên chưa hỗ trợ</summary>
         public bool SetNum(string f, double v)
@@ -220,6 +257,7 @@ namespace LacKiem.Core
                 case "HurtExtend": HurtExtend = v; break;
                 case "CcStun": CcStun = v; break; case "CcRoot": CcRoot = v; break; case "CcKnock": CcKnock = v; break; case "CcSlow": CcSlow = v; break;
                 case "Immune": Immune = v; break;
+                case "DpsFlat": DpsFlat = v; break; case "DpsHpP": DpsHpP = v; break;
                 default: return false;
             }
             return true;
@@ -233,10 +271,10 @@ namespace LacKiem.Core
     public class SkillLv
     {
         public double? Range, Radius, Cd, Mp, Cast, Coef, Flat, FlatNpc, HpPct;
-        public double? Count, Spread, Ticks, Every, Heal, Push;
-        public Buff Buff, Debuff;
+        public double? Count, Spread, Ticks, Every, Heal, Push, Drain, MpP;
+        public Buff Buff, Debuff, Debuff2;
         public JsMap<double> Passive, PassiveK;
-        public JsMap<double> AttrK, DpsK, BuffK;
+        public JsMap<double> AttrK, DpsK, BuffK, DebuffK;
     }
 
     /// <summary>
@@ -325,6 +363,12 @@ namespace LacKiem.Core
         public double? MaxHit;
         /// <summary>Thời gian ra chiêu không chịu tốc đánh (JX2 BurstSpeed âm: trảo Long Trảo Thủ)</summary>
         public bool NoHaste;
+        /// <summary>Vùng bám người của chiêu tan khi người ra chiêu bước đi (JX2 state_move_del_magic của chiêu con miễn dịch: Tẩy Tủy Kinh, Đả Cẩu Côn Trận)</summary>
+        public bool MoveStop;
+        /// <summary>Tung chiêu thì giải trừ mọi hiệu ứng xấu trên người (JX2 damage_dispell_type: Hỗn Độn Đấu Phách)</summary>
+        public bool Cleanse;
+        /// <summary>Nội lực tiêu hao theo phần nội lực tối đa (JX2 cost_mana_percent: Yên Vũ Mê Li 4%), cộng với Mp</summary>
+        public double? MpP;
         /// <summary>
         /// Phần thời gian thi triển tới mốc phát chiêu; null là 0,45 như mọi đòn của người chơi. Chiêu vận công dài (niệm ấn khoảng
         /// 2 giây rồi phát, chủ dự án chốt 18/12/2026) đặt mốc muộn hơn. Director, binh khí bay, động tác đọc cùng giá trị này.
@@ -464,6 +508,17 @@ namespace LacKiem.Core
         public double? Heal;
         public Buff Buff;
         public Buff Debuff;
+        /// <summary>
+        /// Hiệu ứng xấu thứ hai có xác suất riêng (Chance), gieo mỗi lần trúng, đi kèm Debuff (JX2 ghi xác suất riêng cho từng trạng thái: Tĩnh
+        /// Dạ Tư giảm công luôn dính, ngủ 6% tới 10%; Phong Cổ mất máu luôn dính, chảy máu 70% tới 100%). Gắn với Id "&lt;chiêu&gt;+"
+        /// </summary>
+        public Buff Debuff2;
+        /// <summary>
+        /// Hiệu ứng xấu theo tiềm năng của người tung (JX2 a..e của trạng thái xấu: Bạo Sát Kình giảm phòng thêm 0,1% mỗi điểm Linh hoạt):
+        /// khóa "&lt;trường Buff&gt;.&lt;tiềm năng&gt;" → lượng cộng vào trường đó mỗi điểm tiềm năng (âm là giảm), "&lt;trường&gt;.cap" là trần trị
+        /// tuyệt đối của trường sau khi cộng; Game.Hit cộng lúc gắn Debuff. Trường: DefP, AtkP, AccP, Acc, Slow, AtkSlow
+        /// </summary>
+        public JsMap<double> DebuffK;
         /// <summary>Loại đòn (DmgType); mặc định theo phái</summary>
         public string Dmg;
         public string Elem;

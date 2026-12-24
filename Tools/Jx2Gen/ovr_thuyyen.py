@@ -34,16 +34,16 @@ OVR = {
     # Khởi Vũ: state_cast_technique_rate 1% → 5% là xác suất xuất chiêu (lên tầng), không phải tốc ra chiêu; lõi chưa có khóa tâm pháp
     # cộng xác suất lên tầng nên tạm giữ tốc ra chiêu (xem báo cáo đối chiếu 24/12/2026)
     1166: {'passive': ({'haste': 0.01}, {'haste': 0.05}), 'why': 'tăng tỷ lệ xuất chiêu 5% [tạm đọc là tốc ra chiêu: lõi chưa có xác suất lên tầng trong tâm pháp]'},
-    # Linh Miêu Vận: giảm chính xác kẻ địch đúng 30 → 150 điểm (state_attack_rate_point_reduce, Buff.Acc điểm JX2; trước quy 10% → 30%);
-    # phần 0,15 → 0,45 × Thân pháp và phần đánh quái thêm 60% → 150% lực đánh (damage_life_monster) chưa có trong lõi
+    # Linh Miêu Vận: giảm chính xác kẻ địch đúng 30 → 150 điểm (state_attack_rate_point_reduce, Buff.Acc điểm JX2; trước quy 10% → 30%)
+    # cộng 0,15 → 0,45 × Thân pháp (bộ sinh đọc thành SkillDef.DebuffK); phần đánh quái thêm 60% → 150% lực đánh (damage_life_monster) chưa có
     1167: dict(dance(1167, 0.5, 1, 'vũ đạo 10 giây, mỗi nửa giây một đợt, giảm chính xác kẻ địch quanh thân 30 → 150 điểm, trừ 1 nội lực mỗi giây'),
                debuff={'Acc': -150}, debuff_dur=5, lo={'debuff': {'Acc': -30}}),
     1169: dance(1169, 1, 2, 'vũ đạo 5 giây, mỗi giây một đợt đánh lui, trừ 2 nội lực mỗi giây'),
     1171: dance(1171, 1, 3, 'vũ đạo 5 giây, mỗi giây một đợt giảm phòng thủ, trừ 3 nội lực mỗi giây'),
     1173: dance(1173, 1, 3, 'vũ đạo 5 giây, mỗi giây một đợt làm chậm, trừ 3 nội lực mỗi giây'),
-    # Mộng Xà: tê liệt 40% (cấp 1) → 100% (cấp 7); bảng tự dựng ghi nhầm cấp 7 thành 40% vì cấp 7 luôn dính nên không mang xác suất
-    1176: dict(dance(1176, 1, 5, 'vũ đạo 8 giây, mỗi giây một đợt giảm tốc đánh, tê liệt 40% → 100%, trừ 5 nội lực mỗi giây'),
-               lvtab={'Debuff.Chance': [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]}),
+    # Mộng Xà: giảm tốc đánh luôn dính, tê liệt có xác suất riêng 40% (cấp 1) → 100% (cấp 7) như script server (bộ sinh tách thành
+    # SkillDef.Debuff2; trước cả hiệu ứng mang chung xác suất của tê liệt)
+    1176: dance(1176, 1, 5, 'vũ đạo 8 giây, mỗi giây một đợt giảm tốc đánh luôn dính, tê liệt 40% → 100% xác suất riêng, trừ 5 nội lực mỗi giây'),
     # Thiên Hỏa Diễm Dương: tỉ lệ sát thương tối đa +4% → 8% (state_max_damage, mốc server 4, 4, 5, 6, 6, 7, 8) nâng mức trần của khoảng
     # lực đánh nên quy về lực đánh +2% → 4% (một nửa); trước bộ sinh gán +10% mọi cấp. Lõi chưa có điệu cổ vũ (múa 5 giây, trừ 3 nội lực
     # mỗi giây) nên vẫn là tăng sức tức thì
@@ -81,10 +81,9 @@ OVR = {
     # Tỏa Tâm Quyết: tiếng tiêu 144% rồi Điêu cắn, mất sinh lực mỗi giây 48, 240, 432, 624, 816, 1008, 1200 điểm cộng 0,12 → 3,6 × Gân
     # cốt trong 10 giây (chiêu 1236). Phần cố định quy Z × 3/800 lần công như mọi độc, bỏ trần 1,5 (trước từ cấp 3 không mạnh thêm); phần
     # theo Gân cốt bộ sinh đọc đúng JX2. Tầng Tâm Loạn Sầu Sinh (chiêu 1237) giảm thêm 30% tốc thi triển của mục tiêu
-    1222: {'radius': 0.6, 'debuff': {'Dps': 4.5}, 'lo': {'debuff': {'Dps': 0.18}},
-           'lvtab': {'Debuff.Dps': [0.18, 0.9, 1.62, 2.34, 3.06, 3.78, 4.5]},
+    1222: {'radius': 0.6, 'debuff': {'DpsFlat': 1200}, 'lo': {'debuff': {'DpsFlat': 48}},
            'ups': [{'name': 'Tâm Loạn Sầu Sinh', 'k': 1, 'debuff': {'AtkSlow': 0.3}}],
-           'why': 'Điêu cắn một mục tiêu, mất sinh lực 10 giây: 48 → 1200 điểm mỗi giây quy ra 0,18 → 4,5 lần công theo từng cấp, bỏ trần 1,5 [quy đổi]; tầng 2 giảm 30% tốc ra đòn'},
+           'why': 'Điêu cắn một mục tiêu, mất sinh lực 10 giây: đúng 48 → 1200 điểm mỗi giây (Buff.DpsFlat, trước quy ra 0,18 → 4,5 lần công) cộng phần theo Gân cốt; tầng 2 giảm 30% tốc ra đòn'},
     1223: {'kind': 'heal', 'cast': 1.5, 'cs': {'HealP': 0.2}, 'why': 'hồi 20% sinh lực tối đa (giải độc chưa có trong lõi)'},
     1225: {'passive': ({'accP': 0.05}, {'accP': 0.05}), 'procs': [{'Kind': 'root', 'Id': 'jx1225', 'V': 1, 'Chance': 0.05, 'Dur': 1}],
            'why': 'chính xác tăng 5%, mọi đòn đánh 5% định thân 1 giây'},

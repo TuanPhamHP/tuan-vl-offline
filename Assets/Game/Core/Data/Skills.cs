@@ -135,6 +135,11 @@ namespace LacKiem.Data
         public const double TRAP_AIM = 8, TRAP_BOOK = 5;
         /// <summary>Buff có hiệu ứng khi bị đánh (Buff.HurtHeal, HurtExtend): phần sinh lực hồi mỗi lần, số giây buff được kéo dài thành (Phồn Hoa Mậu 15 giây)</summary>
         public const double HURT_HEAL = 0.05, HURT_EXTEND = 15;
+        /// <summary>
+        /// Boss nhận chừng này phần của độc theo phần sinh lực tối đa (Buff.DpsHpP; quy đổi như làm chậm còn 40% trên boss): Vô ảnh Ma Cổ 3% mỗi
+        /// giây lên boss gấp 3,2 sinh lực thì chỉ còn 1,2%
+        /// </summary>
+        public const double BOSS_HPP = 0.4;
         /// <summary>Tầm đặt bẫy quanh người: TRAP_NEAR, trừ chiêu có tầm riêng lớn hơn (bẫy mật tịch, TRAP_BOOK)</summary>
         public static double TrapReach(SkillDef s) => Math.Max(TRAP_NEAR, s.Range);
         /// <summary>
@@ -403,8 +408,9 @@ namespace LacKiem.Data
             r.Flat = N(s.Flat, h.Flat, top.Flat); r.FlatNpc = N(s.FlatNpc, h.FlatNpc, top.FlatNpc);
             r.Push = N(s.Push, h.Push, top.Push); r.HpPct = N(s.HpPct, h.HpPct, top.HpPct); r.Count = N(s.Count, h.Count, top.Count); r.Spread = N(s.Spread, h.Spread, top.Spread); r.Heal = N(s.Heal, h.Heal, top.Heal);
             r.Ticks = s.Ticks.HasValue ? Math.Round(V(s.Ticks.Value, h.Ticks, top.Ticks)) : (double?)null; r.Every = N(s.Every, h.Every, top.Every);
-            r.Buff = LerpBuff(s.Buff, h.Buff, top.Buff, V); r.Debuff = LerpBuff(s.Debuff, h.Debuff, top.Debuff, V);
-            r.AttrK = LerpMap(s.AttrK, h.AttrK, top.AttrK, V); r.DpsK = LerpMap(s.DpsK, h.DpsK, top.DpsK, V);
+            r.Buff = LerpBuff(s.Buff, h.Buff, top.Buff, V); r.Debuff = LerpBuff(s.Debuff, h.Debuff, top.Debuff, V); r.Debuff2 = LerpBuff(s.Debuff2, h.Debuff2, top.Debuff2, V);
+            r.Drain = N(s.Drain, h.Drain, top.Drain); r.MpP = N(s.MpP, h.MpP, top.MpP);
+            r.AttrK = LerpMap(s.AttrK, h.AttrK, top.AttrK, V); r.DpsK = LerpMap(s.DpsK, h.DpsK, top.DpsK, V); r.DebuffK = LerpMap(s.DebuffK, h.DebuffK, top.DebuffK, V);
             r.PassiveK = LerpMap(s.PassiveK, h.PassiveK, top.PassiveK, V); r.BuffK = LerpMap(s.BuffK, h.BuffK, top.BuffK, V);
             if (s.Passive != null)
             {
@@ -435,6 +441,7 @@ namespace LacKiem.Data
                     case "Push": r.Push = v; break; case "Count": r.Count = v; break; case "Spread": r.Spread = v; break; case "Heal": r.Heal = v; break;
                     case "Ticks": r.Ticks = Math.Round(v); break; case "Every": r.Every = v; break;
                     case "HpPct": r.HpPct = v; break; case "MaxHit": r.MaxHit = Math.Round(v); break;
+                    case "Drain": r.Drain = v; break; case "MpP": r.MpP = v; break;
                     default: return false;
                 }
                 return true;
@@ -445,6 +452,8 @@ namespace LacKiem.Data
             {
                 case "Buff": return r.Buff != null && r.Buff.SetNum(f, v);
                 case "Debuff": return r.Debuff != null && r.Debuff.SetNum(f, v);
+                case "Debuff2": return r.Debuff2 != null && r.Debuff2.SetNum(f, v);
+                case "DebuffK": r.DebuffK = M(r.DebuffK); return true;
                 case "AttrK": r.AttrK = M(r.AttrK); return true;
                 case "DpsK": r.DpsK = M(r.DpsK); return true;
                 case "BuffK": r.BuffK = M(r.BuffK); return true;
@@ -476,7 +485,8 @@ namespace LacKiem.Data
             r.LowHp = N(a.LowHp, b.LowHp, c.LowHp); r.LowDefP = N(a.LowDefP, b.LowDefP, c.LowDefP); r.LowMdefP = N(a.LowMdefP, b.LowMdefP, c.LowMdefP);
             r.HurtStun = N(a.HurtStun, b.HurtStun, c.HurtStun); r.HurtSlow = N(a.HurtSlow, b.HurtSlow, c.HurtSlow); r.HurtDown = N(a.HurtDown, b.HurtDown, c.HurtDown);
             r.HurtHeal = N(a.HurtHeal, b.HurtHeal, c.HurtHeal); r.HurtExtend = N(a.HurtExtend, b.HurtExtend, c.HurtExtend);
-            r.Immune = N(a.Immune, b.Immune, c.Immune);
+            r.Immune = N(a.Immune, b.Immune, c.Immune); r.DpsFlat = N(a.DpsFlat, b.DpsFlat, c.DpsFlat); r.DpsHpP = N(a.DpsHpP, b.DpsHpP, c.DpsHpP);
+            if (a.Wound != null) r.Wound = LerpBuff(a.Wound, b.Wound, c.Wound, v);
             r.CcStun = N(a.CcStun, b.CcStun, c.CcStun); r.CcRoot = N(a.CcRoot, b.CcRoot, c.CcRoot); r.CcKnock = N(a.CcKnock, b.CcKnock, c.CcKnock); r.CcSlow = N(a.CcSlow, b.CcSlow, c.CcSlow);
             return r;
         }
