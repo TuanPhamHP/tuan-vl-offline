@@ -39,9 +39,9 @@ namespace LacKiem.Tests
             double[] k = { 0.33, 0.38, 0.44, 0.49, 0.55, 0.6, 0.66 };
             for (int l = 1; l <= 7; l++) Assert.AreEqual(k[l - 1], Skills.At(s, l).AttrK["cambien"], 1e-9, "Linh hoạt cấp " + l);
             Assert.AreEqual(0.778, Skills.At(s, 2).Cast, 1e-9, "cấp 2 còn động tác ngắn"); Assert.AreEqual(1.333, Skills.At(s, 3).Cast, 1e-9);
-            // Bắc Đẩu Thất Tinh trận: tốc xuất chiêu 10% tới cấp 6, cấp 7 mới 15% (trước nội suy thẳng 10 → 15%)
+            // Bắc Đẩu Thất Tinh trận: tốc xuất chiêu (tốc thi triển, Buff.Burst) 10% tới cấp 6, cấp 7 mới 15% (trước nội suy thẳng 10 → 15%)
             var b = Skills.SKILL["jx155"];
-            Assert.AreEqual(0.1, Skills.At(b, 6).Buff.Haste.Value, 1e-9); Assert.AreEqual(0.15, Skills.At(b, 7).Buff.Haste.Value, 1e-9);
+            Assert.AreEqual(0.1, Skills.At(b, 6).Buff.Burst.Value, 1e-9); Assert.AreEqual(0.15, Skills.At(b, 7).Buff.Burst.Value, 1e-9);
         }
 
         static Func<string, double> Pts(double linhHoat) => k => k == "cambien" ? linhHoat : 0;
@@ -116,8 +116,9 @@ namespace LacKiem.Tests
             var st = Chars.CalcStats(c); Assert.AreEqual(0.35, st.MpGuard, 1e-9); Assert.AreEqual(12, st.MpGuardK, 1e-9);
             double HasteK(double dex)
             {
-                c.Attr["phanxa"] = dex; c.Skills.Delete("jx45"); double a = Chars.CalcStats(c).Haste;
-                c.Skills["jx45"] = 10; return Chars.CalcStats(c).Haste - a;
+                // Thiền Viên Công là tốc thi triển (state_burst_enhance_rate), không phải tốc đánh
+                c.Attr["phanxa"] = dex; c.Skills.Delete("jx45"); double a = Chars.CalcStats(c).Burst;
+                c.Skills["jx45"] = 10; return Chars.CalcStats(c).Burst - a;
             }
             double totalDex = Chars.CalcStats(c).Pts[Array.IndexOf(Attrs.ATTR_IDS, "phanxa")];
             Assert.Less(HasteK(0), 0.1, "ít Thân pháp: chưa tới trần"); Assert.Greater(HasteK(0), 0);
@@ -625,6 +626,52 @@ namespace LacKiem.Tests
             p.St.Tier2 = 1; Assert.AreEqual("ok", g.Cast("jx138", t)); Run(g, 1.5);
             var nk = p.Buffs.Find(x => x.Id == "jx138"); Assert.IsNotNull(nk, "lên tầng thì có tăng sức");
             Assert.AreEqual(1, nk.PdefR.Value, 1e-9); Assert.AreEqual(0.5, nk.Speed.Value, 1e-9); Assert.IsTrue(nk.Good);
+        }
+
+        [Test]
+        public void Vong4Lo16TocDanhTocThiTrien()
+        {
+            // Chủ dự án chốt 24/12/2026: tốc đánh (tiềm năng Thân pháp, Linh hoạt, state_attack_speed_add) chỉ rút ngắn đòn thường; chiêu chỉ theo
+            // tốc thi triển (state_burst_enhance_rate)
+            var (g, _) = Dummy("duonggia", "jx18"); var p = g.Player;
+            var basic = Skills.SKILL[g.BasicId]; var skill = Skills.At(Skills.SKILL["jx735"], 1); Assert.IsFalse(basic.Cd > 0); Assert.Greater(skill.Cd, 0);
+            p.St.Haste = 0.5; p.St.Burst = 0;
+            Assert.AreEqual(basic.Cast / 1.5, (double)Call(g, "CastDur", p, basic), 1e-9, "đòn thường theo tốc đánh");
+            Assert.AreEqual(skill.Cast, (double)Call(g, "CastDur", p, skill), 1e-9, "tốc đánh không rút ngắn chiêu");
+            p.St.Burst = 0.2; Assert.AreEqual(skill.Cast / 1.2, (double)Call(g, "CastDur", p, skill), 1e-9, "chiêu theo tốc thi triển");
+            // tiềm năng chỉ cho tốc đánh: dồn Thân pháp, Linh hoạt không sinh tốc thi triển; Dương Gia Cung Tâm Pháp 15% → 35% là tốc đánh
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Attr["phanxa"] = 300; c.Attr["cambien"] = 300; var st = Chars.CalcStats(c);
+            Assert.Greater(st.Haste, 0); Assert.AreEqual(0, st.Burst, 1e-9);
+            Assert.AreEqual(0.35, Skills.At(Skills.SKILL["jx733"], 10).Passive["haste"], 1e-9); Assert.IsFalse(Skills.SKILL["jx733"].Passive.Has("burst"));
+            Assert.IsTrue(Skills.SKILL["jx45"].PassiveK.Has("burst.phanxa"), "Thiền Viên Công là tốc thi triển");
+        }
+
+        [Test]
+        public void Vong4Lo16LienXaThuat()
+        {
+            // Liên Xạ Thuật: 3 → 7 mũi theo cấp, mỗi mũi 77% → 99%; mỗi lần tung 1 tới 3 mũi chệch trong ±15 độ, các mũi khác bay thẳng
+            var lx = Skills.SKILL["jx735"]; int[] n = { 3, 4, 4, 5, 6, 6, 7 };
+            for (int l = 1; l <= 7; l++) Assert.AreEqual(n[l - 1], Skills.At(lx, l).Beats.Length, "số mũi cấp " + l);
+            Assert.AreEqual(0.77, Skills.At(lx, 1).Coef, 1e-9); Assert.AreEqual(0.99, Skills.At(lx, 7).Coef, 1e-9); Assert.AreEqual(15, lx.Wobble.Value, 1e-9);
+            var (g, t) = Dummy("duonggia", "jx18"); var p = g.Player; g.C.Skills["jx735"] = 7; g.Refresh(); t.X = p.X + 5; t.Y = p.Y;
+            int casts = 0, seenWide = 0;
+            for (int round = 0; round < 12; round++)
+            {
+                g.Projs.Clear(); var ang = new List<double>();
+                Assert.AreEqual("ok", g.Cast("jx735", t)); casts++;
+                for (int i = 0; i < 60 && ang.Count < 7; i++)
+                {
+                    foreach (var pr in g.Projs) if (pr.Skill?.Id == "jx735" && !pr.Hit.Contains(-1)) { ang.Add(Math.Atan2(pr.Vy, pr.Vx) * 180 / Math.PI); pr.Hit.Add(-1); }
+                    g.Tick(DT); g.Events.Clear();
+                }
+                Assert.AreEqual(7, ang.Count, "cấp 7 bắn 7 mũi");
+                double aim = Math.Atan2(t.Y - p.Y, t.X - p.X) * 180 / Math.PI; int off = 0;
+                foreach (var a in ang) { double d = Math.Abs(a - aim); Assert.LessOrEqual(d, 15 + 1, "chệch không quá 15 độ"); if (d > 1) off++; if (d > 8) seenWide++; }
+                Assert.That(off, Is.InRange(1, 3), "mỗi lần 1 tới 3 mũi chệch");
+                for (int i = 0; i < 80 && p.State == "cast"; i++) { g.Tick(DT); g.Events.Clear(); }
+                Run(g, 1.2); t.X = p.X + 5; t.Y = p.Y; t.Hp = t.St.HpMax;
+            }
+            Assert.Greater(seenWide, 0, "có mũi chệch xa");
         }
 
         [Test]

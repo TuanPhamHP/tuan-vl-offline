@@ -180,11 +180,11 @@ def attr_k(s, lv, groups, names):
 # Trạng thái tốt có trị số theo thuộc tính của người tung (JX2 a..e là % mỗi điểm: Kim Chung Tráo "điểm phòng ngự ngoại công tăng 25(b)"
 # là 25% Gân cốt): trường Buff → khóa "<trường>.<tiềm năng>" của SkillDef.BuffK, lõi cộng lúc tung chiêu
 BUFF_K = {'state_o_defence_point_add': 'pdef', 'state_i_defence_point_add': 'mdef', 'state_accuracy_point_increase': 'acc', 'state_damage_point': 'dmg',
-          'state_attack_speed_add': 'haste', 'state_burst_enhance_rate': 'haste', 'state_max_damage': 'maxdmg',
+          'state_attack_speed_add': 'haste', 'state_burst_enhance_rate': 'burst', 'state_max_damage': 'maxdmg',
           'state_p_attack_percent_add': 'atkp', 'state_m_attack_percent_add': 'atkp', 'state_neili_per_per8f': 'mpregen'}
 # a..e là phần trăm mỗi điểm cho tốc, tỉ lệ sát thương tối đa, lực đánh phần trăm (chia 10000 ra phần); hồi nội lực mỗi 8 khung chia 500000
 # (Độ Nguyên Quyết d 10 là 0,002% nội lực mỗi giây mỗi điểm Nội công, cùng thang z / 5000 của phần cố định); còn lại là điểm (chia 100)
-BUFF_K_DIV = {'haste': 10000, 'maxdmg': 10000, 'atkp': 10000, 'mpregen': 500000}
+BUFF_K_DIV = {'haste': 10000, 'burst': 10000, 'maxdmg': 10000, 'atkp': 10000, 'mpregen': 500000}
 
 
 def buff_k(s, lv):
@@ -196,7 +196,7 @@ def buff_k(s, lv):
             v = mv(e, 'damage_factor_' + k, lv)
             # tốc đánh, tốc thi triển: a..e là phần trăm mỗi điểm (Quang Minh Bút Pháp 0,01% → 0,2% Thân pháp), lõi lưu phần
             # tốc đánh và tốc thi triển của JX2 là hai trạng thái, lõi chỉ có một tốc nên lấy mức lớn hơn (Nghiệp Hỏa Trận Phụ Kỳ ghi cả hai)
-            if v: r['%s.%s' % (f, ATTR_OF[k])] = max(r.get('%s.%s' % (f, ATTR_OF[k]), 0), round(v / BUFF_K_DIV.get(f, 100), 7)) if f in ('atkp', 'haste') else round(r.get('%s.%s' % (f, ATTR_OF[k]), 0) + v / BUFF_K_DIV.get(f, 100), 7)
+            if v: r['%s.%s' % (f, ATTR_OF[k])] = max(r.get('%s.%s' % (f, ATTR_OF[k]), 0), round(v / BUFF_K_DIV.get(f, 100), 7)) if f in ('atkp', 'haste', 'burst') else round(r.get('%s.%s' % (f, ATTR_OF[k]), 0) + v / BUFF_K_DIV.get(f, 100), 7)
         # trần của lực đánh phần trăm theo tiềm năng (damage_factor_m, Sát ý 10% → 25%)
         m = mv(e, 'damage_factor_m', lv)
         if f == 'atkp' and m and any(mv(e, 'damage_factor_' + k, lv) for k in 'abcde'): r['atkp.cap'] = round(m / 100, 4)
@@ -335,7 +335,8 @@ def states(s, lv, as_bad=False):
         elif m == 'state_convert_common_attack' and z > 0: good['Basic'] = 'jx%d' % (int(z) >> 16)
         elif m == 'state_ignore_point_defence_per' and z > 0: put('Pen', z / 100, 0.9)
         elif m == 'state_attack_speed_add' and z > 0: put('Haste', z / 100, 0.5)
-        elif m == 'state_burst_enhance_rate': put('Haste', max(z, c * 5) / 100 if (z or c) else 0.1, 0.5)
+        # tốc thi triển của chiêu (Buff.Burst), tách khỏi tốc đánh của đòn thường (Buff.Haste): chủ dự án chốt 24/12/2026
+        elif m == 'state_burst_enhance_rate': put('Burst', max(z, c * 5) / 100 if (z or c) else 0.1, 0.5)
         elif m == 'state_move_speed_percent_add' and (z > 0 or c > 0): put('Speed', max(z, c * 5) / 100, 0.6)
         elif m == 'state_critical_hit_rate' and z > 0: put('Crit', z / 100, 0.4)
         elif m == 'state_dodge_percent_adjust': put('Dodge', max(z, c) / 100 if (z or c) else 0.05, 0.4)

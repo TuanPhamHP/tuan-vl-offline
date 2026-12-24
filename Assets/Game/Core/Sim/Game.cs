@@ -65,6 +65,8 @@ namespace LacKiem.Sim
             public SkillDef Sd; public double Target; public double X, Y; public bool Fired;
             /// <summary>Đòn nhiều nhịp (SkillDef.Beats): nhịp kế tiếp chưa phát và hệ số nhân của nhịp đang phát</summary>
             public int Beat; public double K = 1;
+            /// <summary>Góc lệch (radian) của mũi ở từng nhịp (SkillDef.Wobble), gieo một lần lúc tung; null là mọi mũi bay thẳng</summary>
+            public double[] Dev;
             /// <summary>Tầng chiêu đã lên ở lần tung này (SkillDef.Ups); null là tầng 1</summary>
             public SkillUp Up;
             /// <summary>Hiệu ứng xấu có xác suất (Buff.Chance) có dính ở lần tung này không</summary>
@@ -111,6 +113,8 @@ namespace LacKiem.Sim
         readonly Rng ccRng;
         /// <summary>Gieo phần sát thương có hiệu lực theo chênh cấp (Jx2Combat.LVL_PROB), tách khỏi Rng để không lệch chuỗi ngẫu nhiên chiến đấu</summary>
         readonly Rng lvRng;
+        /// <summary>Gieo mũi chệch hướng (SkillDef.Wobble), RNG riêng để không lệch chuỗi ngẫu nhiên chiến đấu</summary>
+        readonly Rng wobRng;
         /** Gieo gãy khúc khi đang tấu mà trúng đòn (Skills.SONG_BREAK): RNG riêng */
         readonly Rng songRng;
         /// <summary>Lời nguyền của Tâm Cổ (Buff.Curse): xác suất mỗi giây và trạng thái rơi vào</summary>
@@ -146,7 +150,7 @@ namespace LacKiem.Sim
         {
             C = c;
             int s = Js.ToInt32(seed);
-            Rng = new Rng(seed); wearRng = new Rng(s ^ 0x5bd1e995); attrRng = new Rng(s ^ 0x2545f491); wpnRng = new Rng(s ^ 0x6a09e667); procRng = new Rng(s ^ 0x1f83d9ab); qiRng = new Rng(s ^ 0x5be0cd19); qrng = new Rng(s ^ 0x2f6b1c3d); smRng = new Rng(s ^ 0x3c6ef372); smDropRng = new Rng(s ^ 0x1f83d9ab); pouchRng = new Rng(s ^ 0x510e527f); duelRng = new Rng(s ^ 0x1b873593); plantRng = new Rng(s ^ 0x4cf5ad43); bookRng = new Rng(s ^ 0x7137449a); letterRng = new Rng(s ^ 0x2b8e3f1d); ccRng = new Rng(s ^ 0x9b05688c); songRng = new Rng(s ^ 0x5d6a3e1f); curseRng = new Rng(s ^ 0x7a3b9c51); elemRng = new Rng(s ^ 0x3f84d5b5); lvRng = new Rng(s ^ 0x6c8e9cf5);
+            Rng = new Rng(seed); wearRng = new Rng(s ^ 0x5bd1e995); attrRng = new Rng(s ^ 0x2545f491); wpnRng = new Rng(s ^ 0x6a09e667); procRng = new Rng(s ^ 0x1f83d9ab); qiRng = new Rng(s ^ 0x5be0cd19); qrng = new Rng(s ^ 0x2f6b1c3d); smRng = new Rng(s ^ 0x3c6ef372); smDropRng = new Rng(s ^ 0x1f83d9ab); pouchRng = new Rng(s ^ 0x510e527f); duelRng = new Rng(s ^ 0x1b873593); plantRng = new Rng(s ^ 0x4cf5ad43); bookRng = new Rng(s ^ 0x7137449a); letterRng = new Rng(s ^ 0x2b8e3f1d); ccRng = new Rng(s ^ 0x9b05688c); songRng = new Rng(s ^ 0x5d6a3e1f); curseRng = new Rng(s ^ 0x7a3b9c51); elemRng = new Rng(s ^ 0x3f84d5b5); lvRng = new Rng(s ^ 0x6c8e9cf5); wobRng = new Rng(s ^ 0x1b0c3e7d);
             // Nạp save đang ở trấn thì luôn về điểm tới: save cũ lưu tọa độ của trấn 36 × 36 (thanh-tri.md mục 6), mà SAVE_V không đổi
             // Save nhắc tới map không còn trong dữ liệu thì về Lạc Hà Trấn thay vì ném lỗi
             if (c.Map == null || !World.MAP.Has(c.Map)) c.Map = World.HOME;
@@ -425,7 +429,7 @@ namespace LacKiem.Sim
         }
         /// <summary>Trận kỳ đang đeo (id chiêu cờ) cho giao diện; null khi chưa đeo</summary>
         public string FlagWorn => flagOn && flagDef != null && flagSkill != null ? flagDef.Flags[flagSkill] : null;
-        enum ModK { AtkP, DefP, Haste, Crit, Dodge, Speed, Dr, HpRegenP, MpRegenP, Acc, MdefP, AccP, Thorns, Pen, HalfDmg, ManaCost, Pdef, Mdef, Dmg, CcStun, CcRoot, CcKnock, CcSlow, PdefR, MdefR, ArmorDec }
+        enum ModK { AtkP, DefP, Haste, Crit, Dodge, Speed, Dr, HpRegenP, MpRegenP, Acc, MdefP, AccP, Thorns, Pen, HalfDmg, ManaCost, Pdef, Mdef, Dmg, CcStun, CcRoot, CcKnock, CcSlow, PdefR, MdefR, ArmorDec, Burst }
         double Mod(Actor a, ModK k)
         {
             double s = 0; var bs = a.Buffs;
@@ -460,6 +464,7 @@ namespace LacKiem.Sim
                     case ModK.PdefR: v = b.PdefR; break;
                     case ModK.MdefR: v = b.MdefR; break;
                     case ModK.ArmorDec: v = b.ArmorDec; break;
+                    case ModK.Burst: v = b.Burst; break;
                     default: v = b.MpRegenP; break;
                 }
                 s += v ?? 0;

@@ -311,7 +311,7 @@ namespace LacKiem.Sim
             m.Path = new List<Pt>(); m.Dir = JsMath.Atan2(p.Y - m.Y, p.X - m.X);
             // Tốc đánh và giảm hồi chiêu tính như người chơi (chỉ số của đấu thủ chép từ người chơi)
             if (Tr(sk.Cd)) d.Cds[sk.Id] = sk.Cd * (1 - m.St.Cdr);
-            m.State = "cast"; m.StateT = 0; m.CastDur = sk.Cast / (1 + Math.Min(Attrs.CAPS.Haste, m.St.Haste + Mod(m, ModK.Haste))); m.Tele = 0;
+            m.State = "cast"; m.StateT = 0; m.CastDur = CastDur(m, sk); m.Tele = 0;
             d.Pend = sk; d.PendX = p.X; d.PendY = p.Y;
             if (Tr(sk.Cd)) Log(m.Name + " tung " + sk.Name + ".", "bad");
         }

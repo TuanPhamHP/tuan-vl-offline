@@ -457,7 +457,7 @@ namespace LacKiem.Sim
                 a.Path = new List<Pt>(); a.Dir = JsMath.Atan2(t.Y - a.Y, t.X - a.X);
                 if (Tr(sk.Cd)) s.Cds[sk.Id] = sk.Cd * (1 - a.St.Cdr);
                 a.Mp = Math.Max(0, a.Mp - sk.Mp);
-                a.State = "cast"; a.StateT = 0; a.CastDur = sk.Cast / (1 + Math.Min(Attrs.CAPS.Haste, a.St.Haste + Mod(a, ModK.Haste)));
+                a.State = "cast"; a.StateT = 0; a.CastDur = CastDur(a, sk);
                 s.Pend = sk; s.PendT = t.Id; s.PendX = t.X; s.PendY = t.Y; s.CastN++; s.CastId = sk.Id;
             }
         }

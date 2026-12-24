@@ -99,6 +99,11 @@ namespace LacKiem.Core
         /// <summary>Nội lực gánh sát thương từ tâm pháp (Thiếu Lâm Tu Tâm Pháp; như Buff.MpGuard, MpGuardK của Vô Ngã Tâm Pháp)</summary>
         public double MpGuard, MpGuardK;
         /// <summary>Record&lt;Elem, number&gt;: game.ts đọc theo khóa động (st.res[e])</summary>
+        /// <summary>
+        /// Tốc thi triển (JX2 state_burst_enhance_rate): rút ngắn thời gian ra chiêu. Haste là tốc đánh (tiềm năng Thân pháp, Linh hoạt và
+        /// state_attack_speed_add), chỉ rút ngắn đòn thường (chủ dự án chốt 24/12/2026: tiềm năng không ảnh hưởng tốc xuất chiêu ở mọi phái)
+        /// </summary>
+        public double Burst;
         public JsMap<double> Res;
         /// <summary>May Mắn: lên tầng chiêu, rơi đồ, rơi tiền, rơi linh thạch, phẩm chất đồ rơi</summary>
         public double Tier2, Tier3, Drop, LuckGold, Stone, Qual;
@@ -159,6 +164,8 @@ namespace LacKiem.Core
         public bool? Stun, Root;
         /// <summary>
         /// Lưới nhốt (Thiên La Địa Võng, JX2 chiêu con 416: vòng 64 rồi 32 vật cản bán kính 300 rồi 200 điểm bản đồ): định thân có Cage là vòng
+        /// <summary>Tốc thi triển cộng thêm (JX2 state_burst_enhance_rate: Bắc Đẩu Thất Tinh trận, Hàn Băng Ngưng Huyết ấn); Haste là tốc đánh, chỉ cho đòn thường</summary>
+        public double? Burst;
         /// bán kính Cage ô quanh (CageX, CageY), người bị nhốt đi lại bên trong được, cố ra ngoài thì mỗi nhịp đánh trừ lực đánh của họ vào độ
         /// bền CageHp (lúc gắn cộng CageHpK × Sức mạnh người đặt bẫy, JX2 damage_reserved Z + A × Sức mạnh); hết độ bền thì lưới rách
         /// </summary>
@@ -321,7 +328,7 @@ namespace LacKiem.Core
             switch (f)
             {
                 case "Dur": Dur = v; break;
-                case "AtkP": AtkP = v; break; case "DefP": DefP = v; break; case "Dr": Dr = v; break; case "Haste": Haste = v; break;
+                case "AtkP": AtkP = v; break; case "DefP": DefP = v; break; case "Dr": Dr = v; break; case "Haste": Haste = v; break; case "Burst": Burst = v; break;
                 case "Crit": Crit = v; break; case "Dodge": Dodge = v; break; case "Speed": Speed = v; break;
                 case "Pdef": Pdef = v; break; case "Mdef": Mdef = v; break; case "Dmg": Dmg = v; break;
                 case "HpRegenP": HpRegenP = v; break; case "MpRegenP": MpRegenP = v; break; case "Shield": Shield = v; break;
@@ -638,6 +645,11 @@ namespace LacKiem.Core
         public bool Single;
         /// <summary>Đòn strike hình quạt: góc mở (độ) và tầm bằng Radius (Vi Đà Quyền); null là cung mặc định của strike</summary>
         public double? Arc;
+        /// <summary>
+        /// Mũi bắn ra không thẳng tắp (độ): mỗi lần tung có 1 tới 3 mũi (đòn nhiều nhịp, mỗi nhịp một mũi) chệch ngẫu nhiên trong ± Wobble độ
+        /// so với hướng nhắm (Liên Xạ Thuật 15 độ, chủ dự án chốt 24/12/2026), các mũi khác bay thẳng
+        /// </summary>
+        public double? Wobble;
         /// <summary>Nhích về phía mục tiêu tối đa chừng này ô ở nhịp đầu, dừng cách mục tiêu 1 ô (Ca Diệp Thoái)</summary>
         public double? Lunge;
         /// <summary>Kéo mục tiêu về sát người ra đòn (Long Trảo Thủ); boss không bị kéo</summary>

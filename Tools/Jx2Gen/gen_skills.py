@@ -220,7 +220,8 @@ def passive_of(s):
     # trần tốc đánh 35% là mức cao nhất của tâm pháp nền JX2 (Dương Gia Thương, Cung Tâm Pháp 10 → 35%); Khúc Nghệ Tinh Thông ghi 60% vẫn kẹp
     # chỉ đọc Z (số cố định); phần theo tiềm năng (a..e) đi qua passive_k, không lấy nhầm C làm số cố định (Hàn Băng Tâm Pháp)
     put('haste', gz('state_attack_speed_add'), 0.01, 0.35)
-    put('haste', gz('state_burst_enhance_rate'), 0.01, 0.35)   # tốc độ thi triển (trước đọc nhầm thành chí mạng)
+    # tốc thi triển (chiêu) tách khỏi tốc đánh (đòn thường): chủ dự án chốt 24/12/2026, tốc đánh và tiềm năng chỉ cho đòn thường
+    put('burst', gz('state_burst_enhance_rate'), 0.01, 0.35)
     if g('state_life_restore_per10s'): lo['hpRegenP'], hi['hpRegenP'] = 0.001, 0.006
     if g('state_neili_restore_per10s'): lo['mpRegen'], hi['mpRegen'] = 0.3, 1.5
     # Rà soát 22/12/2026: đọc thêm chính xác, né tránh, phòng thủ, tốc chạy, chí mạng, lực đánh theo điểm của tâm pháp JX2
@@ -272,7 +273,7 @@ def passive_lines_cs(o):
 # Tâm pháp có trị số theo thuộc tính (JX2 damage_factor_a..e, mô tả "Hiệu quả liên quan đến Thân pháp"): a..e là % mỗi điểm thuộc tính,
 # lõi cộng hệ số × tổng thuộc tính (SkillDef.PassiveK, khóa "<chỉ số>.<tiềm năng>" như BuffK): lực đánh, điểm phòng, điểm chính xác
 PASSIVE_K = {'state_damage_point': 'dmg', 'state_weapondam_point_add': 'dmg', 'state_o_defence_point_add': 'pdef', 'state_i_defence_point_add': 'mdef',
-             'state_accuracy_point_increase': 'acc', 'state_burst_enhance_rate': 'haste', 'state_attack_speed_add': 'haste'}
+             'state_accuracy_point_increase': 'acc', 'state_burst_enhance_rate': 'burst', 'state_attack_speed_add': 'haste'}
 
 
 def passive_k(s):
@@ -284,15 +285,16 @@ def passive_k(s):
             v = ends(x.get('damage_factor_' + k))
             if v and v[1]:
                 # tốc thi triển theo tiềm năng: a..e là phần trăm mỗi điểm (Võ Đang Kiếm Kinh 0,05% Thân pháp), lõi lưu phần (chia thêm 100)
-                sc = 10000 if f == 'haste' else 100
+                sc = 10000 if f in ('haste', 'burst') else 100
                 key = '%s.%s' % (f, J.ATTR_OF[k]); lo[key], hi[key] = lo.get(key, 0) + v[0] / sc, hi.get(key, 0) + v[1] / sc
     return lo, hi
 
 
-def haste_cap(s):
-    """Trần tốc thi triển theo tiềm năng của tâm pháp (damage_factor_m phần trăm của state_burst_enhance_rate): (cấp 1, cấp cao nhất) hoặc None"""
+def haste_cap(s, magics=('state_attack_speed_add',)):
+    """Trần tốc đánh (state_attack_speed_add) hay tốc thi triển (magics = state_burst_enhance_rate) theo tiềm năng của tâm pháp (damage_factor_m
+    phần trăm): (cấp 1, cấp cao nhất) hoặc None"""
     for x in (s.get('level_data') or {}).get('state', []):
-        if x.get('magic') in ('state_burst_enhance_rate', 'state_attack_speed_add') and any(x.get('damage_factor_' + k) for k in 'abcde'):
+        if x.get('magic') in magics and any(x.get('damage_factor_' + k) for k in 'abcde'):
             m = ends(x.get('damage_factor_m'))
             if m and m[1]: return m[0] / 100, m[1] / 100
     return None
@@ -703,6 +705,9 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
             if any(k.startswith('haste.') for k in khi):
                 hc = haste_cap(s)
                 if hc: plo = dict(plo, hasteCap=hc[0]); phi = dict(phi, hasteCap=hc[1])
+            if any(k.startswith('burst.') for k in khi):
+                hc = haste_cap(s, ('state_burst_enhance_rate',))
+                if hc: plo = dict(plo, burstCap=hc[0]); phi = dict(phi, burstCap=hc[1])
             # PassiveK ghi 6 chữ số lẻ (tốc thi triển 0,0005 mỗi điểm; num() chỉ giữ 3 nên thành 0,001)
             f += ['Tags = new[] { "buff" }'] + learn_cs(s, maxlv) + ['Passive = ' + jsmap(plo)] + (['PassiveK = ' + jsmap6(klo)] if khi else [])
             f.append('Hi = new SkillLv { Passive = %s%s }' % (jsmap(phi), ', PassiveK = ' + jsmap6(khi) if khi else ''))

@@ -28,7 +28,7 @@ namespace LacKiem.Runtime.UI
         static readonly Dictionary<string, string> PASSIVE = new Dictionary<string, string>
         {
             ["atkP"] = "công lực", ["hpP"] = "sinh lực", ["defP"] = "phòng thủ", ["crit"] = "chí mạng", ["critD"] = "sát thương chí mạng",
-            ["haste"] = "tốc đánh", ["leech"] = "hút máu", ["mpRegen"] = "hồi nội lực", ["hpRegenP"] = "hồi máu mỗi giây", ["dotP"] = "sát thương độc",
+            ["haste"] = "tốc đánh (đòn thường)", ["burst"] = "tốc thi triển", ["leech"] = "hút máu", ["mpRegen"] = "hồi nội lực", ["hpRegenP"] = "hồi máu mỗi giây", ["dotP"] = "sát thương độc",
             ["mpP"] = "nội lực tối đa", ["accP"] = "chính xác", ["dodgeP"] = "né tránh", ["speed"] = "tốc chạy",
             ["dmg"] = "lực đánh", ["pdef"] = "ngoại phòng", ["mdef"] = "nội phòng", ["accR"] = "chính xác",
             ["ccStun"] = "kháng choáng", ["ccRoot"] = "kháng định thân", ["ccKnock"] = "kháng đánh lui", ["ccSlow"] = "giảm ảnh hưởng làm chậm",

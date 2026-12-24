@@ -139,7 +139,7 @@ OVR = {
     154: {'single': True, 'radius': 0.5, 'cast': 3.389, 'impact': 0.098, 'cs': {'Pen': 1},
           'lvtab': {'Debuff.Dur': [2, 2, 2, 2, 2, 3, 3]},
           'why': 'toàn lực đánh một đối phương, định thân 2 giây (cấp 6–7: 3 giây); ra đòn 0,39 giây rồi thu chiêu 3 giây tính vào thời gian ra chiêu (3,389 giây); đòn bỏ qua toàn bộ phòng ngự (SkillDef.Pen 1); tầng 2 cộng phần Thân pháp, Linh hoạt (bộ sinh đọc SkillUp.AttrK từ chiêu 297)'},
-    155: {'buff': {'AtkP': 0.1, 'Haste': 0.15, 'Dmg': 100}, 'lo': {'buff': {'AtkP': 0.04, 'Haste': 0.1, 'Dmg': 10}},
+    155: {'buff': {'AtkP': 0.1, 'Burst': 0.15, 'Dmg': 100}, 'lo': {'buff': {'AtkP': 0.04, 'Burst': 0.1, 'Dmg': 10}},
           'why': 'trận pháp tăng tấn công 4% → 10%, tốc độ xuất chiêu 10% → 15%, sát thương 10 → 100 điểm; trước đó cấp 1 mang +10% công của cấp 7'},
     # Tàn Ảnh Quyết: đòn Tàn Ảnh Thích (chiêu 330, script server) 300% → 500% lực đánh + 3 → 5 × Linh hoạt + 2,5 → 4,5 × Thân pháp; bộ
     # sinh không đọc phần tiềm năng của chiêu con nên ghi bảng theo cấp

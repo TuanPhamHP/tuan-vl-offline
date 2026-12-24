@@ -254,6 +254,8 @@ namespace LacKiem.Sim
             public double AtkP, HpP, DefP, Crit, CritD, Haste, Leech, MpRegen, Speed, XpP, GoldP, MpP, MatkP, AccP, DodgeP, NpcP;
             // Dòng thuộc tính JX2 (Data/Jx2Attrs, đợt 7a): điểm sinh lực, nội lực, sát thương, phòng thủ; phần trăm tách ngoại, nội;
             // chính xác, né tránh theo điểm; kháng theo hệ; hồi theo % mỗi 10 giây; kháng khống chế, giảm độc, thương dược (phần)
+            // Tốc thi triển (state_burst_enhance_rate) từ tâm pháp, đồ; Haste là tốc đánh
+            public double Burst;
             public double Hp, Mp, Dmg, Pdef, Mdef, PatkP, PdefP, MdefP, AccR, DodgeR, Res, HpRegP, MpRegP, CcRes, DotRed, HealIn;
             // Kháng khống chế theo loại của tâm pháp (phần): choáng, định thân, đánh lui, giảm làm chậm
             public double CcStun, CcRoot, CcKnock, CcSlow;
@@ -316,6 +318,7 @@ namespace LacKiem.Sim
                     case "haste": Haste += v; break;
                     case "leech": Leech += v; break;
                     case "mpRegen": MpRegen += v; break;
+                    case "burst": Burst += v; break;
                     case "speed": Speed += v; break;
                     case "xpP": XpP += v; break;
                     case "goldP": GoldP += v; break;
@@ -390,8 +393,9 @@ namespace LacKiem.Sim
             }
             // Tâm pháp có trị số theo thuộc tính (SkillDef.PassiveK): hệ số mỗi điểm theo [chỉ số Skills.K_STATS × 5 + thứ tự Jx2Combat.ATTR5]
             double[] pk5 = null;
-            // Tốc thi triển theo tiềm năng của từng tâm pháp (PassiveK "haste.*"), mỗi tâm pháp kẹp trần riêng (Passive "hasteCap")
-            List<(double[] k5, double cap)> hk = null;
+            // Tốc đánh, tốc thi triển theo tiềm năng của từng tâm pháp (PassiveK "haste.*", "burst.*"), mỗi tâm pháp kẹp trần riêng (Passive
+            // "hasteCap", "burstCap")
+            List<(double[] k5, double cap)> hk = null, bk = null;
             foreach (var kv in c.Skills)
             {
                 // Chiêu kiểu cũ nhân số liệu với tầng; chiêu kiểu mới lấy số đúng cấp (Skills.At). Chiêu của nhánh khác không có tác dụng
@@ -401,17 +405,18 @@ namespace LacKiem.Sim
                 bool nw = Skills.IsNew(sk); double lv = nw ? 1 : kv.Value; var at = nw ? Skills.At(sk, kv.Value) : sk; var ps = at.Passive;
                 foreach (var e in ps)
                 {
-                    if (e.Key == "hpRegenP") hpReg += e.Value * lv; else if (e.Key == "dotP") dotP += e.Value * lv; else if (e.Key != "hasteCap") p.Add(e.Key, e.Value * lv);
+                    if (e.Key == "hpRegenP") hpReg += e.Value * lv; else if (e.Key == "dotP") dotP += e.Value * lv; else if (e.Key != "hasteCap" && e.Key != "burstCap") p.Add(e.Key, e.Value * lv);
                 }
                 if (at.PassiveK != null)
                     foreach (var e in at.PassiveK)
                     {
                         if (!Skills.SplitK(e.Key, out int st, out int ai) || JX2_ATTR[ai] < 0) continue;
-                        if (st == Skills.K_HASTE)
+                        if (st == Skills.K_HASTE || st == Skills.K_BURST)
                         {
-                            hk ??= new List<(double[], double)>(); double cap = ps.TryGet("hasteCap", out var hc) ? hc : 1;
-                            int j = hk.FindIndex(x => x.cap == cap); if (j < 0) { hk.Add((new double[5], cap)); j = hk.Count - 1; }
-                            hk[j].k5[JX2_ATTR[ai]] += e.Value; continue;
+                            bool bu = st == Skills.K_BURST; var l5 = bu ? (bk ??= new List<(double[], double)>()) : (hk ??= new List<(double[], double)>());
+                            double cap = ps.TryGet(bu ? "burstCap" : "hasteCap", out var hc) ? hc : 1;
+                            int j = l5.FindIndex(x => x.cap == cap); if (j < 0) { l5.Add((new double[5], cap)); j = l5.Count - 1; }
+                            l5[j].k5[JX2_ATTR[ai]] += e.Value; continue;
                         }
                         (pk5 ??= new double[Skills.K_STATS.Length * 5])[st * 5 + JX2_ATTR[ai]] += e.Value * lv;
                     }
@@ -445,6 +450,10 @@ namespace LacKiem.Sim
             double haste = Math.Min(CAPS.Haste, Jx2Combat.HASTE_DEX * dex + Jx2Combat.HASTE_OBS * obs + p.Haste + hasteK);
             double speed = Math.Min(CAPS.Speed, p.Speed) + (tt ? Tt("speed") : 0);
             // Đan Tiểu Thế Giới (tieu-the-gioi.md mục 5): phần trăm vĩnh viễn nhân vào chỉ số cuối, mỗi chỉ số tối đa TheLuc.PILL_CAP
+            // Tốc thi triển không có phần tiềm năng chung, chỉ từ tâm pháp, đồ, tăng sức có state_burst_enhance_rate
+            double burstK = 0;
+            if (bk != null) foreach (var (k5, cap) in bk) burstK += Math.Min(cap, k5[0] * str + k5[1] * dex + k5[2] * ene + k5[3] * vit + k5[4] * obs);
+            double burst = Math.Min(CAPS.Haste, p.Burst + burstK);
             var pill = c.TheLuc?.Pill;
             double PillK(string k) => pill == null ? 1 : 1 + Math.Min(TheLuc.PILL_CAP, Math.Max(0, pill[k]));
             double hpMax = Jx2Combat.RoundLife((Jx2Combat.LifeOf(br, c.Lvl, vit) + lin[L_HP] + iHp + p.Hp) * (1 + p.HpP) * PillK("hp"));
@@ -477,7 +486,7 @@ namespace LacKiem.Sim
                 HpMax = hpMax, MpMax = mpMax,
                 DodgeR = (Jx2Combat.DODGE_LV * c.Lvl + Jx2Combat.DODGE_PT * sum5 + lin[L_DODGER] + p.DodgeR) * (1 + p.DodgeP) * (tt ? 1 + Tt("dodge") : 1),
                 AccR = (Jx2Combat.ACC_LV * c.Lvl + Jx2Combat.ACC_PT * sum5 + lin[L_ACCR] + p.AccR + K(Skills.K_ACC)) * (1 + p.AccP) * (tt ? 1 + Tt("acc") : 1),
-                Crit = crit, CritD = Jx2Combat.CRIT_DMG + p.CritD, Haste = haste, Speed = 4.3 * (1 + speed),
+                Crit = crit, CritD = Jx2Combat.CRIT_DMG + p.CritD, Haste = haste, Burst = burst, Speed = 4.3 * (1 + speed),
                 Cdr = Math.Min(CAPS.Cdr, cv(C_CDR)), ResGain = Math.Min(CAPS.ResGain, cv(C_RESGAIN)),
                 CcRes = Math.Min(CAPS.CcRes, cv(C_CCRES, Attrs.RatingOf(p.CcRes, CAP[C_CCRES] ?? 0.7))),
                 MpGuard = p.MpGuard, MpGuardK = p.MpGuardK,

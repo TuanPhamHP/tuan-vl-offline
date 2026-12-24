@@ -89,8 +89,9 @@ OVR = {
     1120: {'kind': 'buff', 'buff': {'HpRegenP': 0.005}, 'lo': {'buff': {'HpRegenP': 0.001}}, 'buff_dur': 2,
            'lvtab': {'Buff.HpRegenP': [0.001, 0.001, 0.002, 0.002, 0.003, 0.004, 0.005]}, 'why': 'cờ Huyền Thủy: hồi 1% → 5% sinh lực mỗi 10 giây'},
     1121: {'kind': 'buff', 'buff': {'ManaCost': 0.15}, 'lo': {'buff': {'ManaCost': 0.03}}, 'buff_dur': 2, 'why': 'cờ Bàn Mộc: 3% → 15% miễn tiêu hao nội lực'},
-    1122: {'kind': 'buff', 'buff': {'Haste': 0.05}, 'lo': {'buff': {'Haste': 0.01}}, 'buff_dur': 2,
-           'lvtab': {'Buff.Haste': [0.01, 0.01, 0.02, 0.02, 0.03, 0.04, 0.05]}, 'why': 'cờ Nghiệp Hỏa: tốc đánh, tốc thi triển +1% → 5%'},
+    1122: {'kind': 'buff', 'buff': {'Haste': 0.05, 'Burst': 0.05}, 'lo': {'buff': {'Haste': 0.01, 'Burst': 0.01}}, 'buff_dur': 2,
+           'lvtab': {'Buff.Haste': [0.01, 0.01, 0.02, 0.02, 0.03, 0.04, 0.05], 'Buff.Burst': [0.01, 0.01, 0.02, 0.02, 0.03, 0.04, 0.05]},
+           'why': 'cờ Nghiệp Hỏa: tốc đánh (đòn thường) và tốc thi triển (chiêu) +1% → 5%'},
     1123: {'kind': 'buff', 'buff': {'HalfDmg': 0.09}, 'lo': {'buff': {'HalfDmg': 0.03}}, 'buff_dur': 2, 'why': 'cờ Thổ Lao: 3% → 9% nhận nửa sát thương'},
 
     # ---------------- Route 27: Huyết Nhân (trảo) ----------------

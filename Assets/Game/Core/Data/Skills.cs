@@ -283,11 +283,11 @@ namespace LacKiem.Data
         public static JsMap<double> RatioOf(string sect, string branch) => Branch(sect, branch)?.Ratio ?? SECTS[sect].Ratio;
         public static List<string> SubOf(string sect, string branch) => Branch(sect, branch)?.Sub ?? SECTS[sect].Sub;
         /// <summary>Chỉ số của khóa hệ số theo thuộc tính (SkillDef.PassiveK, BuffK): điểm lực đánh, phòng ngoại, phòng nội, chính xác</summary>
-        public static readonly string[] K_STATS = { "dmg", "pdef", "mdef", "acc", "haste", "maxdmg", "atkp", "mpregen" };
+        public static readonly string[] K_STATS = { "dmg", "pdef", "mdef", "acc", "haste", "maxdmg", "atkp", "mpregen", "burst" };
         /// <summary>K_HASTE: tốc thi triển (phần) mỗi điểm tiềm năng (JX2 state_burst_enhance_rate c: Võ Đang Kiếm Kinh 0,05% Thân pháp), trần theo Passive "hasteCap" của chiêu</summary>
         /// <summary>K_MAXDMG: tỉ lệ sát thương tối đa (phần) mỗi điểm tiềm năng (Thiên Hỏa Diễm Dương 0,01% Thân pháp), chỉ dùng cho tăng sức (BuffK)</summary>
         /// <summary>K_ATKP: lực đánh phần trăm mỗi điểm tiềm năng, kẹp trần theo khóa BuffK "atkp.cap" (Sát ý); K_MPREGEN: hồi nội lực mỗi giây (phần) mỗi điểm (Độ Nguyên Quyết)</summary>
-        public const int K_DMG = 0, K_PDEF = 1, K_MDEF = 2, K_ACC = 3, K_HASTE = 4, K_MAXDMG = 5, K_ATKP = 6, K_MPREGEN = 7;
+        public const int K_DMG = 0, K_PDEF = 1, K_MDEF = 2, K_ACC = 3, K_HASTE = 4, K_MAXDMG = 5, K_ATKP = 6, K_MPREGEN = 7, K_BURST = 8;
         /// <summary>
         /// Tách khóa "&lt;chỉ số&gt;.&lt;tiềm năng&gt;" thành chỉ số trong K_STATS và tiềm năng trong Attrs.ATTR_IDS, không cắt chuỗi (calcStats gọi
         /// rất nhiều); khóa lạ thì false
@@ -454,17 +454,21 @@ namespace LacKiem.Data
                     case "HpCost": r.HpCost = v; break; case "RayK": r.RayK = v; break; case "Pen": r.Pen = v; break;
                     case "SubCount": r.SubCount = Math.Round(v); break; case "Stealth": r.Stealth = v; break;
                     case "Throw": r.Throw = v; break; case "ThornsIgnore": r.ThornsIgnore = v; break; case "LinkP": r.LinkP = v; break; case "WpnK": r.WpnK = v; break;
+                    // số nhịp theo cấp (Liên Xạ Thuật 3 → 7 mũi): cắt mảng nhịp còn chừng này nhịp đầu
+                    case "BeatN": { int n = (int)Math.Round(v); if (r.Beats == null || n < 1 || n > r.Beats.Length) return false; if (n < r.Beats.Length) r.Beats = r.Beats[..n]; break; }
                     default: return false;
                 }
                 return true;
             }
             string head = key.Substring(0, dot), f = key.Substring(dot + 1);
-            // Nhịp theo cấp ("Beats.<i>.KF", "Beats.<i>.KA", "Beats.<i>.K"): chép mảng nhịp và nhịp đó trước khi đặt
+            // Nhịp theo cấp ("Beats.<i>.KF", "Beats.<i>.KA", "Beats.<i>.K", thời điểm "Beats.<i>.At"): chép mảng nhịp và nhịp đó trước khi đặt
             if (head == "Beats")
             {
-                int d3 = f.IndexOf('.'); if (d3 < 0 || !int.TryParse(f.Substring(0, d3), out int bi) || r.Beats == null || bi < 0 || bi >= r.Beats.Length) return false;
+                int d3 = f.IndexOf('.'); if (d3 < 0 || !int.TryParse(f.Substring(0, d3), out int bi) || r.Beats == null || bi < 0) return false;
+                // nhịp đã cắt theo số nhịp của cấp này (BeatN: Liên Xạ Thuật cấp 1 còn 3 mũi): bỏ qua
+                if (bi >= r.Beats.Length) return true;
                 var bs = (Beat[])r.Beats.Clone(); var bt = bs[bi].Clone(); bs[bi] = bt; r.Beats = bs;
-                switch (f.Substring(d3 + 1)) { case "K": bt.K = v; break; case "KA": bt.KA = v; break; case "KF": bt.KF = v; break; default: return false; }
+                switch (f.Substring(d3 + 1)) { case "K": bt.K = v; break; case "KA": bt.KA = v; break; case "KF": bt.KF = v; break; case "At": bt.At = v; break; default: return false; }
                 return true;
             }
             // Tầng chiêu theo cấp ("Ups.<i>.Debuff.<trường>", "Ups.<i>.K": Bá Vương Tạ Giáp tầng 2 giảm phòng 16% tới 36%): chép mảng tầng và
@@ -507,7 +511,7 @@ namespace LacKiem.Data
             double? N(double? x, double? y, double? z) => x.HasValue ? v(x.Value, y, z) : (double?)null;
             r.Dur = v(a.Dur, b.Dur > 0 ? b.Dur : (double?)null, c.Dur > 0 ? c.Dur : (double?)null);
             r.Pdef = N(a.Pdef, b.Pdef, c.Pdef); r.Mdef = N(a.Mdef, b.Mdef, c.Mdef); r.Dmg = N(a.Dmg, b.Dmg, c.Dmg);
-            r.AtkP = N(a.AtkP, b.AtkP, c.AtkP); r.DefP = N(a.DefP, b.DefP, c.DefP); r.Dr = N(a.Dr, b.Dr, c.Dr); r.Haste = N(a.Haste, b.Haste, c.Haste);
+            r.AtkP = N(a.AtkP, b.AtkP, c.AtkP); r.DefP = N(a.DefP, b.DefP, c.DefP); r.Dr = N(a.Dr, b.Dr, c.Dr); r.Haste = N(a.Haste, b.Haste, c.Haste); r.Burst = N(a.Burst, b.Burst, c.Burst);
             r.Crit = N(a.Crit, b.Crit, c.Crit); r.Dodge = N(a.Dodge, b.Dodge, c.Dodge); r.Speed = N(a.Speed, b.Speed, c.Speed);
             r.HpRegenP = N(a.HpRegenP, b.HpRegenP, c.HpRegenP); r.MpRegenP = N(a.MpRegenP, b.MpRegenP, c.MpRegenP); r.Shield = N(a.Shield, b.Shield, c.Shield);
             r.Acc = N(a.Acc, b.Acc, c.Acc); r.AccP = N(a.AccP, b.AccP, c.AccP); r.Chance = N(a.Chance, b.Chance, c.Chance);

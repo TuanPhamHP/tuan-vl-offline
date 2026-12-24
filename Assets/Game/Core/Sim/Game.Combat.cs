@@ -113,12 +113,23 @@ namespace LacKiem.Sim
                 if (sd.Cleanse && p.Buffs.Exists(b => !b.Good)) { p.Buffs = p.Buffs.FindAll(b => b.Good); Rev++; }
             }
             // Vận tụ khí theo nhịp của cấp chiêu, không theo tốc đánh
-            p.State = "cast"; p.StateT = 0; p.CastDur = sd.Gather || sd.NoHaste ? sd.Cast : sd.Cast / (1 + Math.Min(Attrs.CAPS.Haste, p.St.Haste + Mod(p, ModK.Haste))); p.Path = new List<Pt>();
+            p.State = "cast"; p.StateT = 0; p.CastDur = CastDur(p, sd); p.Path = new List<Pt>();
             if (!sd.Gather) Gathering = false;
             if (Tr(sd.Qi)) SpendQi(sd.Qi.Value);
             // Cửa sổ nối chiêu tính từ lúc dứt động tác (CHAIN_WIN)
             ChainStart(sd, p.CastDur);
             pend = new Pending { Sd = Skills.SKILL[id], Target = target, X = x, Y = y, Fired = false };
+            // Mũi chệch hướng (SkillDef.Wobble: Liên Xạ Thuật): 1 tới 3 mũi trong lần tung lệch ngẫu nhiên trong ± Wobble độ, mũi khác bay thẳng
+            if (Tr(sd.Wobble) && sd.Beats != null && sd.Beats.Length > 0)
+            {
+                int nb = sd.Beats.Length, k = Math.Min(nb, (int)wobRng.Int(1, 3)); pend.Dev = new double[nb];
+                for (int j = 0; j < k; j++)
+                {
+                    int at = (int)wobRng.Int(0, nb - 1); while (pend.Dev[at] != 0) at = (at + 1) % nb;
+                    // lệch ít nhất 3 độ cho thấy được, tối đa Wobble độ, sang trái hay phải
+                    double deg = wobRng.Range(Math.Min(3, sd.Wobble.Value), sd.Wobble.Value) * (wobRng.Chance(0.5) ? 1 : -1); pend.Dev[at] = deg * Math.PI / 180;
+                }
+            }
             if (Tr(sd.Debuff?.Chance)) pend.Proc = procRng.Chance(sd.Debuff.Chance.Value);
             // Lên tầng chiêu (chiêu 1, chiêu 2 của JX2): xác suất theo cấp chiêu (SkillUp.P) cộng May Mắn; gieo tầng 3 trước rồi tầng 2,
             // xác suất 0 thì không gieo
@@ -303,10 +314,11 @@ namespace LacKiem.Sim
             foreach (var kv in sd.BuffK)
             {
                 if (!Skills.SplitK(kv.Key, out int st, out int ai)) { HurtK(nb, sd.BuffK, kv.Key, kv.Value, src); DefOfK(nb, kv.Key, kv.Value, src); continue; }
-                double raw = kv.Value * PtsOf(src, Attrs.ATTR_IDS[ai]), v = st == Skills.K_HASTE || st == Skills.K_MAXDMG || st == Skills.K_ATKP || st == Skills.K_MPREGEN ? raw : Math.Floor(raw); if (!(v > 0)) continue;
+                double raw = kv.Value * PtsOf(src, Attrs.ATTR_IDS[ai]), v = st == Skills.K_HASTE || st == Skills.K_BURST || st == Skills.K_MAXDMG || st == Skills.K_ATKP || st == Skills.K_MPREGEN ? raw : Math.Floor(raw); if (!(v > 0)) continue;
                 switch (st)
                 {
                     case Skills.K_HASTE: nb.Haste = (nb.Haste ?? 0) + v; break;
+                    case Skills.K_BURST: nb.Burst = (nb.Burst ?? 0) + v; break;
                     case Skills.K_MAXDMG: nb.MaxDmgP = (nb.MaxDmgP ?? 0) + v; break;
                     // lực đánh phần trăm theo tiềm năng có trần (Sát ý: 0,05% → 0,1% mỗi điểm Linh hoạt, trần 10% → 25%)
                     case Skills.K_ATKP: nb.AtkP = (nb.AtkP ?? 0) + (sd.BuffK.TryGet("atkp.cap", out var cap) ? Math.Min(cap, v) : v); break;
@@ -371,10 +383,11 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Một loạt đạn của chiêu bolt từ người chơi về phía (tx, ty): Count mũi tỏa Spread, cách nhau Gap giây, dải quét cuối Finish</summary>
-        void FireBolts(Actor p, SkillDef sd, double co, double tx, double ty, double? push = null)
+        void FireBolts(Actor p, SkillDef sd, double co, double tx, double ty, double? push = null, double dev = 0)
         {
             push = push ?? sd.Push;
-            double n = sd.Count ?? 1, b = JsMath.Atan2(ty - p.Y, tx - p.X);
+            // dev: góc lệch của mũi này (SkillDef.Wobble), mũi chệch bay theo hướng lệch nên có thể trượt mục tiêu
+            double n = sd.Count ?? 1, b = JsMath.Atan2(ty - p.Y, tx - p.X) + dev;
             // Quãng bay: Range + 1,2 ô; chiêu có Fly thì bay Fly lần tầm tung (Tích Dương bay gấp đôi tầm)
             double fly = sd.Fly.HasValue ? sd.Range * sd.Fly.Value : sd.Range + 1.2;
             for (int i = 0; i < n; i++)
@@ -391,7 +404,7 @@ namespace LacKiem.Sim
         static Buff UpBuff(Buff b, Buff up)
         {
             var r = b.Clone(); if (up.Dur > 0) r.Dur = up.Dur;
-            r.AtkP = up.AtkP ?? r.AtkP; r.DefP = up.DefP ?? r.DefP; r.Dr = up.Dr ?? r.Dr; r.Haste = up.Haste ?? r.Haste; r.Crit = up.Crit ?? r.Crit;
+            r.AtkP = up.AtkP ?? r.AtkP; r.DefP = up.DefP ?? r.DefP; r.Dr = up.Dr ?? r.Dr; r.Haste = up.Haste ?? r.Haste; r.Burst = up.Burst ?? r.Burst; r.Crit = up.Crit ?? r.Crit;
             r.Dodge = up.Dodge ?? r.Dodge; r.Speed = up.Speed ?? r.Speed; r.Pdef = up.Pdef ?? r.Pdef; r.Mdef = up.Mdef ?? r.Mdef; r.Dmg = up.Dmg ?? r.Dmg;
             r.PShield = up.PShield ?? r.PShield; r.PShieldK = up.PShieldK ?? r.PShieldK; r.MdefP = up.MdefP ?? r.MdefP; r.Acc = up.Acc ?? r.Acc;
             r.AccP = up.AccP ?? r.AccP; r.Pen = up.Pen ?? r.Pen; r.Thorns = up.Thorns ?? r.Thorns; r.Immune = up.Immune ?? r.Immune;
@@ -553,7 +566,8 @@ namespace LacKiem.Sim
                     break;
                 case "bolt":
                     // Đẩy lùi theo từng nhịp (Cà Sa Phục Ma: PushBeats)
-                    FireBolts(p, sd, co, tx, ty, sd.PushBeats != null && q.Beat >= 1 && q.Beat <= sd.PushBeats.Length ? sd.PushBeats[q.Beat - 1] : (double?)null);
+                    FireBolts(p, sd, co, tx, ty, sd.PushBeats != null && q.Beat >= 1 && q.Beat <= sd.PushBeats.Length ? sd.PushBeats[q.Beat - 1] : (double?)null,
+                        q.Dev != null && q.Beat >= 1 && q.Beat <= q.Dev.Length ? q.Dev[q.Beat - 1] : 0);
                     // Kỳ Môn Thuẫn: còn thế đứng thì mỗi Volley giây bắn thêm một loạt (Game.Stance.cs)
                     if (Tr(sd.Volley) && q.Beat <= 1) StartVolley(sd, co);
                     break;
@@ -970,6 +984,18 @@ namespace LacKiem.Sim
             double share = v * Math.Min(1, lk.LinkP.Value), each = share / to.Count;
             linking = true; try { foreach (var x in to) ApplyDamage(x, each, crit, src, dot); } finally { linking = false; }
             return v - share;
+        }
+        /// <summary>
+        /// Thời gian ra đòn của actor a với chiêu sd: đòn thường (hồi chiêu 0, đòn thường thay thế) chia 1 + tốc đánh (Stats.Haste: Thân pháp,
+        /// Linh hoạt, state_attack_speed_add), chiêu khác chia 1 + tốc thi triển (Stats.Burst: state_burst_enhance_rate), kẹp chung trần; chiêu
+        /// tụ khí và chiêu NoHaste không đổi. Chủ dự án chốt 24/12/2026: tiềm năng không ảnh hưởng tốc xuất chiêu ở mọi phái
+        /// </summary>
+        double CastDur(Actor a, SkillDef sd)
+        {
+            if (sd.Gather || sd.NoHaste) return sd.Cast;
+            bool basic = sd.BasicSub || !(sd.Cd > 0);
+            double k = basic ? a.St.Haste + Mod(a, ModK.Haste) : a.St.Burst + Mod(a, ModK.Burst);
+            return sd.Cast / (1 + Math.Min(Attrs.CAPS.Haste, Math.Max(0, k)));
         }
         void ApplyDamage(Actor a, double v, bool crit, double src, bool dot)
         {

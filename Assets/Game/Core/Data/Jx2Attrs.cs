@@ -169,7 +169,8 @@ namespace LacKiem.Data
             ["state_physical_parmor_per_add"] = ("pdefP", 1), ["state_magic_parmor_per_add"] = ("mdefP", 1),
             // "Ngoại phòng −x%" (hiệu ứng 2 của dòng là Ngoại công +%), bản nội công
             ["state_physical_parmor_poi_dec"] = ("pdefP", -1), ["state_magic_parmor_poi_dec"] = ("mdefP", -1),
-            ["state_burst_enhance_rate"] = ("haste", 1), ["state_attack_speed_add"] = ("haste", 1),
+            // tốc thi triển (chiêu) tách khỏi tốc đánh (đòn thường), chủ dự án chốt 24/12/2026
+            ["state_burst_enhance_rate"] = ("burst", 1), ["state_attack_speed_add"] = ("haste", 1),
             ["state_accuracy_point_increase"] = ("accR", 1), ["state_dodge_point_increase"] = ("dodgeR", 1),
             ["state_max_damage"] = ("crit", 1), ["state_critical_hit_rate"] = ("crit", 1), ["state_critical_point_increase"] = ("critD", 1),
             ["state_element_metal_defend_point_add"] = ("res_kim", 1), ["state_element_wood_defend_point_add"] = ("res_moc", 1),
@@ -242,7 +243,7 @@ namespace LacKiem.Data
             ["dmg"] = D("Sát thương", false, l => 2 + 0.6 * l),
             ["pdef"] = D("Ngoại phòng", false, l => 2 + 0.8 * l), ["mdef"] = D("Nội phòng", false, l => 2 + 0.8 * l),
             ["pdefP"] = D("Ngoại phòng", true, l => 0.06 + l * 0.002), ["mdefP"] = D("Nội phòng", true, l => 0.06 + l * 0.002),
-            ["haste"] = D("Tốc độ xuất chiêu", true, l => 0.03 + l * 0.0008),
+            ["haste"] = D("Tốc độ đánh", true, l => 0.03 + l * 0.0008), ["burst"] = D("Tốc độ xuất chiêu", true, l => 0.03 + l * 0.0008),
             ["accR"] = D("Chính xác", false, l => 3 + l), ["dodgeR"] = D("Né tránh", false, l => 3 + l),
             ["crit"] = D("Chí mạng", true, l => 0.02 + l * 0.0006), ["critD"] = D("Sát thương chí mạng", true, l => 0.08 + l * 0.003),
             ["res_kim"] = D("Kháng kim", true, l => 0.03 + l * 0.0008), ["res_moc"] = D("Kháng mộc", true, l => 0.03 + l * 0.0008),

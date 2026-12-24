@@ -104,8 +104,13 @@ OVR = {
     736: {'cs': {'HealP': 0.1}, 'why': 'hồi 10% sinh lực tối đa như mô tả (cấp 1 của JX2 là 5%, HealP chưa nội suy theo cấp)'},
     # Liên Xạ Thuật: "liên tiếp bắn 3 → 9 tiễn"; lõi dùng chung 9 nhịp cho mọi cấp nên cấp 1 bắn 9 mũi đủ sức. Hạ hệ số cấp 1 để tổng
     # bằng 3 mũi × 84% (9 × 0,42 = 3 × 1,26)
-    735: {'coef': 1.77, 'lo': {'coef': 0.42},
-          'why': 'cấp 1 chỉ 3 tiễn: hệ số mỗi nhịp cấp 1 chia đều cho 9 nhịp để tổng bằng 3 mũi'},
+    # Liên Xạ Thuật (chủ dự án chốt 24/12/2026): số mũi tăng 3 → 7 theo cấp (BeatN), mỗi nhịp một mũi rải đều trong lúc ra chiêu, mỗi mũi
+    # 77% → 99% lực đánh (script server damage_life X, trước 9 nhịp ở mọi cấp, cấp 7 tổng hơn 10 lần lực đánh); mỗi lần tung 1 tới 3 mũi
+    # chệch ngẫu nhiên trong ±15 độ (SkillDef.Wobble), các mũi khác bay thẳng
+    735: {'raw': True, 'coef': 0.99, 'lo': {'coef': 0.77}, 'cs': {'Wobble': 15},
+          'beats': [(0.222, 1), (0.333, 1), (0.444, 1), (0.556, 1), (0.667, 1), (0.778, 1), (0.889, 1)],
+          'lvtab': {'Coef': [0.77, 0.8, 0.84, 0.88, 0.91, 0.95, 0.99], 'Beats.0.At': [0.222, 0.222, 0.222, 0.222, 0.222, 0.222, 0.222], 'Beats.1.At': [0.555, 0.444, 0.444, 0.389, 0.355, 0.355, 0.333], 'Beats.2.At': [0.889, 0.667, 0.667, 0.555, 0.489, 0.489, 0.444], 'Beats.3.At': [0.889, 0.889, 0.889, 0.722, 0.622, 0.622, 0.556], 'Beats.4.At': [0.889, 0.889, 0.889, 0.889, 0.756, 0.756, 0.667], 'Beats.5.At': [0.889, 0.889, 0.889, 0.889, 0.889, 0.889, 0.778], 'Beats.6.At': [0.889, 0.889, 0.889, 0.889, 0.889, 0.889, 0.889], 'BeatN': [3, 4, 4, 5, 6, 6, 7]},
+          'why': 'bắn liên tiếp 3 → 7 mũi theo cấp, mỗi mũi 77% → 99% lực đánh; 1 tới 3 mũi chệch ±15 độ'},
     # Triền Vân Tiễn (server): sát thương 0 ở cấp 1–4 rồi 120%, 140%, 160%, 180% (cấp 5–8); giảm tốc theo hai vòng 20% → 35% (cấp 1–4),
     # 20% → 39% (cấp 5–8) trong 6 giây (cấp 1–4), 8 giây (cấp 5–8); giảm né 6% → 28%; nội lực 4 (cấp 1–4), 5 (cấp 5–8). Phần cộng theo
     # Nội công (trần 85%) lõi chưa có, giữ số cố định
