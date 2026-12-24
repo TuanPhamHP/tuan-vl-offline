@@ -146,9 +146,9 @@ namespace LacKiem.Runtime.UI
         ScrollView RichBox(Jx2Win w, float x, float y, float wd, float ht, string text, int font = 12)
         {
             var box = w.Box(x, y, wd, ht, true);
-            var sv = new ScrollView(ScrollViewMode.Vertical); sv.style.width = Length.Percent(100); sv.style.height = Length.Percent(100);
-            sv.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
-            var l = new Label(text ?? "") { enableRichText = true }; UseBold(l);
+            // ScrollView tự tạo phải qua Ui.FixScroll (theme rỗng ép nội dung bằng khung nhìn), chữ không co
+            var sv = FixScroll(new ScrollView(ScrollViewMode.Vertical)); sv.style.width = Length.Percent(100); sv.style.height = Length.Percent(100);
+            var l = new Label(text ?? "") { enableRichText = true }; UseBold(l); l.style.flexShrink = 0;
             l.style.fontSize = Mathf.Max(9, font * w.K); l.style.color = C("#e8f4ff"); l.style.whiteSpace = WhiteSpace.Normal;
             l.style.unityTextOutlineColor = Color.black; l.style.unityTextOutlineWidth = 0.12f;
             l.style.paddingLeft = l.style.paddingRight = 2; l.style.marginLeft = l.style.marginRight = 0;
@@ -255,13 +255,13 @@ namespace LacKiem.Runtime.UI
             now.style.fontSize = Mathf.Max(9, 11 * w.K);
             w.Img("lp_inner", 45, 278, 90, 135);
             var list = w.Box(45, 281, 90, 128, true);
-            var sv = new ScrollView(ScrollViewMode.Vertical); sv.style.width = Length.Percent(100); sv.style.height = Length.Percent(100); sv.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            var sv = FixScroll(new ScrollView(ScrollViewMode.Vertical)); sv.style.width = Length.Percent(100); sv.style.height = Length.Percent(100);
             foreach (var s in ThuongHai.SuitList())
             {
                 int id = s.Id; bool cur = suitId == id, act = on != null && on.Id == id;
                 var b = new Button(() => { suitId = id; suitLv = on != null && on.Id == id ? on.Lv : suitLv; sel = -1; Host.Refresh(); }) { text = s.Name };
                 UseBold(b); b.style.fontSize = Mathf.Max(9, 11 * w.K); b.style.color = C(act ? GREEN : cur ? MAIN : "#d9e6ee");
-                b.style.backgroundColor = cur ? new Color(1, 1, 1, 0.12f) : Color.clear; b.style.height = 17 * w.K;
+                b.style.backgroundColor = cur ? new Color(1, 1, 1, 0.12f) : Color.clear; b.style.height = 17 * w.K; b.style.flexShrink = 0;
                 b.style.borderLeftWidth = b.style.borderRightWidth = b.style.borderTopWidth = b.style.borderBottomWidth = 0;
                 b.style.marginLeft = b.style.marginRight = b.style.marginTop = b.style.marginBottom = 0; b.style.paddingTop = b.style.paddingBottom = 0;
                 b.style.unityTextAlign = TextAnchor.MiddleCenter;
