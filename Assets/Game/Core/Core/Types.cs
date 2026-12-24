@@ -466,6 +466,8 @@ namespace LacKiem.Core
         /// Skills.FLAG_EVERY giây tỏa tăng sức của chiêu cờ (ở cấp của trận đó) cho mình và đồng đội trong FlagR ô
         /// </summary>
         public JsMap<string> Flags; public double? FlagR;
+        /// <summary>Tăng sức tung lên cả đồng đội trong chừng này ô (Độ Nguyên Quyết: JX2 450 điểm bản đồ, 7,5 ô)</summary>
+        public double? AllyR;
         /// <summary>Đòn của chiêu bỏ qua phần phản đòn của mục tiêu (JX2 damage_ignore_rebound_per: Xả Thân Quyết 25% → 100%)</summary>
         public double? ThornsIgnore;
         /// <summary>

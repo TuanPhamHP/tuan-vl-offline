@@ -902,7 +902,8 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
         f.append('Buff = ' + buff_cs(b1, dur1, True))
         delta = {k: v for k, v in b2.items() if num(v) != num(b1.get(k, 0))}
         if delta or num(dur2) != num(dur1): H.append('Buff = ' + buff_cs(delta, dur2 if num(dur2) != num(dur1) else None, None))
-    bk2 = hi.get('buff_k') if kind in ('buff', 'heal') else None
+    # phần theo tiềm năng của tăng sức: bộ sinh đọc a..e, bảng chỉnh tay ghi đè bằng khóa 'buff_k' (Phồn Hoa Mậu: phần Linh hoạt của hiệu ứng khi bị đánh)
+    bk2 = (OVR.get(s['id'], {}).get('buff_k') or hi.get('buff_k')) if kind in ('buff', 'heal') else None
     if kind in ('buff', 'heal') and (G.get('buff') or bk2):
         b2 = dict(G.get('buff') or {}); b1 = dict(g1.get('buff') or b2)
         for k in list(b2):
@@ -922,7 +923,7 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
         if hi.get('dispel'): f.append('Cleanse = true')
         # Phần theo thuộc tính của người tung (Kim Chung Tráo 25% tới 70% Gân cốt vào ngoại phòng): lõi cộng lúc tung chiêu
         if bk2:
-            bk1 = lo.get('buff_k') or bk2
+            bk1 = OVR.get(s['id'], {}).get('buff_k') or lo.get('buff_k') or bk2
             f.append('BuffK = ' + jsmap6({k: bk1.get(k, 0) for k in bk2})); H.append('BuffK = ' + jsmap6(bk2))
     if dmg and kind in ATTACK:
         dt = s.get('DamageType')

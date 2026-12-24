@@ -47,7 +47,7 @@ OVR = {
     # lực đánh (cấp 1 → 7), giảm tốc 40% trong 2 giây; Phi Tinh Quyết (chiêu 767) 625% → 1000%, tức 2,08 → 2,22 lần một nhịp. Throw chỉ
     # có một trị số nên lấy cấp cao nhất 1000 / 450 (cấp 1 ném mạnh hơn JX2 khoảng 7%). Tốc xung kích JX2 0,9 → 2,2 lần, chủ dự án 23/12
     # lần hai chốt tốc chạy chỉ thêm 5% (cấp 1) → 25% (cấp 7)
-    731: {'kind': 'nova', 'radius': 1.47, 'ticks': 3, 'every': 1, 'cast': 0.4, 'impact': 0.5, 'coef': 4.5, 'raw': True,
+    731: {'lvtab': {'Throw': [2.0833, 2.1138, 2.1429, 2.1653, 2.1875, 2.2047, 2.2222]}, 'kind': 'nova', 'radius': 1.47, 'ticks': 3, 'every': 1, 'cast': 0.4, 'impact': 0.5, 'coef': 4.5, 'raw': True,
           'lo': {'coef': 3.0, 'stance': {'Speed': 0.05}}, 'stance': {'Speed': 0.25}, 'stance_dur': 3.5, 'rush': None, 'shot': None,
           'cs': {'Throw': 2.222, 'Hold': True},
           'why': 'bão kích 3 giây: mỗi giây đánh quanh thân 300% → 450%, chạy nhanh thêm 5% → 25% (chủ dự án chốt), không tung được chiêu khác; hết bão kích ném thương Phi Tinh 2,22 lần một nhịp (JX2 625% → 1000%)'},

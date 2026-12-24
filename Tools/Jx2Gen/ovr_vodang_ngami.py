@@ -173,7 +173,7 @@ OVR = {
     # Độ Nguyên Quyết (script server): hồi nội lực mỗi giây state_neili_per_per8f / 50 = 0,8, 1,0, 1,2, 1,5, 2,0, 2,5% trong 10 giây.
     # Phòng ngự giảm 100% (state_physical/magic_parmor_poi_dec 100) và mất hiệu lực khi đi hay đánh (state_move_del_magic: Buff.MoveDel,
     # AtkDel). Phần hồi theo Nội công (d 10 → 20) chưa có: tăng sức theo tiềm năng của lõi chưa nhận hồi nội lực
-    79: {'buff': {'MpRegenP': 0.025, 'DefP': -1, 'MoveDel': True, 'AtkDel': True}, 'lo': {'buff': {'MpRegenP': 0.008, 'DefP': -1, 'MoveDel': True, 'AtkDel': True}},
+    79: {'cs': {'AllyR': 7.5}, 'buff': {'MpRegenP': 0.025, 'DefP': -1, 'MoveDel': True, 'AtkDel': True}, 'lo': {'buff': {'MpRegenP': 0.008, 'DefP': -1, 'MoveDel': True, 'AtkDel': True}},
          'lvtab': {'Buff.MpRegenP': [0.008, 0.01, 0.012, 0.015, 0.02, 0.025]},
          'why': 'hồi nội lực mỗi giây 0,8%, 1,0%, 1,2%, 1,5%, 2,0%, 2,5% theo cấp (state_neili_per_per8f / 50) trong 10 giây; trước đó nội suy thẳng'},
     85: {'buff': {'Dr': 0.28}, 'lo': {'buff': {'Dr': 0.12}},

@@ -48,7 +48,9 @@ OVR = {
          'why': '"tốc độ thi triển tăng 0,05% × Thân pháp (tối đa 10%)" là burst_enhance_rate, tức tốc ra chiêu chứ không phải chí mạng: PassiveK chưa có khóa tốc ra chiêu '
                 'kèm trần nên giữ 5% cố định (bằng 100 Thân pháp); điểm phòng ngự nội công +5, 7, 10 … 25, 30 theo cấp (LvTab, trước thiếu); "hồi phục nội thương" '
                 'không tăng lực đánh: bỏ atkP'},
-    46: {'cast': 1.611, 'lo': {'cast': 0.944, 'flat': 45}, 'elem': 'vo',
+    # Chiêu JX2 không có giãn cách (Phục Hổ Khí Công, chiêu nối Võ Tông; vòng 4 lô 11 theo đề xuất): hồi chiêu 0,05 giây, coi như không hồi chiêu
+    # mà vẫn khác đòn thường (hồi chiêu 0 trong lõi là đòn thường); chiêu nối còn bị giới hạn bởi tụ khí và cửa sổ nối chiêu
+    46: {'cast': 1.611, 'lo': {'cast': 0.944, 'flat': 45}, 'elem': 'vo', 'cd': 0.05,
          'lvtab': {'Flat': [45, 55, 65, 75, 85, 130, 170], 'Cast': [0.944, 0.944, 0.944, 0.944, 0.944, 1.611, 1.611]},
          'why': 'cấp 1 → 5 phát 1 chưởng 70% → 170% cộng 90 → 170 điểm, cấp 6, 7 phát 2 chưởng 120%, 160% cộng 130, 170 điểm mỗi chưởng: lõi dùng chung 2 nhịp nên cấp 1 → 5 '
                 'mỗi nhịp nửa chưởng (hệ số bộ sinh tự chia, điểm cộng thẳng 45 → 85); cấp 6, 7 thi triển 19 khung ở tốc 67% thành 29 khung (1,611 giây, đo trong server). '
@@ -108,15 +110,15 @@ OVR = {
     37: {'cs': {'Qi': 2}, 'buff': {'Dodge': 0.05, 'QiBack': 0.3}, 'lo': {'buff': {'Dodge': 0.05, 'QiBack': 0.15}},
          'why': 'tiêu 2 ô; 300 giây: đang có ô mà bị đánh thì 15% → 30% hồi 1 ô (tốn 28 nội lực)'},
     # Chiêu nối Võ Tông giữ hồi chiêu 1 giây: JX2 không hồi chiêu, nhưng Cd 0 trong lõi là đòn thường (chia ATK_SPEED lúc nạp)
-    38: {'cs': {'Qi': 2, 'Link': 2, 'Chain': 2}, 'after': [35, 36],
+    38: {'cs': {'Qi': 2, 'Link': 2, 'Chain': 2}, 'after': [35, 36], 'cd': 0.05,
          'ups': [{'name': 'Vi Đà Phục Ma', 'k': 1.25, 'debuff': {'Root': True, 'Chance': 1}, 'dur': 1}],
          'why': 'tiêu 2 ô, phải vừa ra La Hán Quyền hoặc Ca Diệp Thối; mở 2 giây. Tầng 2 Vi Đà Phục Ma thay thức 2 (chiêu 182): mô tả "lực tấn công tăng 25%, '
                 'định thân 1 giây", K 1,25 nhân nhịp cuối và định thân 1 giây chắc chắn (script server của chiêu 183 chép nguyên thức 1 nên bộ sinh ra K 0,686)'},
-    39: {'cs': {'Qi': 2, 'Link': 2, 'Chain': 2}, 'after': [35, 36], 'why': 'tiêu 2 ô, phải vừa ra La Hán Quyền hoặc Ca Diệp Thối; mở 2 giây'},
-    41: {'cs': {'Qi': 2, 'Link': 2, 'Chain': 3}, 'after': [38],
+    39: {'cs': {'Qi': 2, 'Link': 2, 'Chain': 2}, 'after': [35, 36], 'cd': 0.05, 'why': 'tiêu 2 ô, phải vừa ra La Hán Quyền hoặc Ca Diệp Thối; mở 2 giây'},
+    41: {'cs': {'Qi': 2, 'Link': 2, 'Chain': 3}, 'after': [38], 'cd': 0.05,
          'why': 'tiêu 2 ô, chỉ nối sau Vi Đà Quyền. Phá phòng (damage_attack_enemy_def_add 1, 2, 2, 2, 3, 3, 4% sát thương mỗi 1% tỷ lệ ngoại phòng của mục tiêu; '
                 'tầng 2, 3 cộng thêm 1%, 2%) chưa làm: lõi chưa có hệ số theo phòng ngự mục tiêu'},
-    42: {'single': None, 'radius': 1.2, 'cs': {'Qi': 3, 'Link': 2, 'Chain': 3}, 'after': [38, 39],
+    42: {'single': None, 'radius': 1.2, 'cs': {'Qi': 3, 'Link': 2, 'Chain': 3}, 'after': [38, 39], 'cd': 0.05,
          'why': '"đối với nhóm lớn kẻ địch, nhún người bay lên đá liên tục" (DamageRange 9): đá quạt trước mặt, không phải một mục tiêu'},
     # 43 Long Trảo Thủ: 15 giây đòn thường thành Long Trảo Thủ (chiêu 192: mỗi trảo 75% → 135% nội công, Buff.Basic), bỏ qua 45% → 75%
     # nội phòng (Buff.Pen); bỏ bản quy đổi cũ tốc đánh +50%, lực đánh +10% → 35% (chủ dự án duyệt 24/12/2026, JX2 không có dòng này)

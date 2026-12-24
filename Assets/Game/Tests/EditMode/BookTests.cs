@@ -279,11 +279,12 @@ namespace LacKiem.Tests
             var m = g.Mobs.Find(x => x.Hp > 0 && x.Def?.Boss != true); Assert.IsNotNull(m);
             MobHits(g, m); var ng = m.Buffs.Find(x => x.Id.StartsWith("hurt:jx1194")); Assert.IsNotNull(ng, "kẻ đánh phải ngủ");
             Assert.IsTrue(ng.Stun == true && ng.Sleep == true); Assert.AreEqual(5, ng.Dur, 1e-9);
-            // Phồn Hoa Mậu: kẻ đánh trúng chậm 30%, giảm công, phòng 10% trong 3 giây
+            // Phồn Hoa Mậu: kẻ đánh trúng chậm 30% cộng 0,06% mỗi điểm Linh hoạt (trần 80%), giảm công, phòng 10% trong 3 giây
             g = TestCast("thuyyen", "jx30", "jx1253");
             m = g.Mobs.Find(x => x.Hp > 0 && x.Def?.Boss != true); MobHits(g, m);
             var ch = m.Buffs.Find(x => x.Id.StartsWith("hurt:jx1253")); Assert.IsNotNull(ch);
-            Assert.AreEqual(0.3, ch.Slow.Value, 1e-9); Assert.AreEqual(-0.1, ch.AtkP.Value, 1e-9); Assert.AreEqual(-0.1, ch.DefP.Value, 1e-9); Assert.AreEqual(3, ch.Dur, 1e-9);
+            double lh = g.Player.St.Pts[System.Array.IndexOf(Attrs.ATTR_IDS, "cambien")];
+            Assert.AreEqual(System.Math.Min(0.8, 0.3 + 0.0006 * lh), ch.Slow.Value, 1e-9); Assert.AreEqual(-0.1, ch.AtkP.Value, 1e-9); Assert.AreEqual(-0.1, ch.DefP.Value, 1e-9); Assert.AreEqual(3, ch.Dur, 1e-9);
         }
 
         /// <summary>Đặt đồng hồ game vào giờ h (GMT+7) của ngày hiện tại</summary>

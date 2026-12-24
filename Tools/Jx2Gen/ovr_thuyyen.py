@@ -122,7 +122,8 @@ OVR = {
            'why': 'bị đánh thì 25% giảm 20% sát thương nhận và tăng 20% tốc chạy trong 3 giây (mức 20% ước lượng)'},
     # Phồn Hoa Mậu (mật tịch, bảng OVR chung giữ phần làm chậm, suy yếu kẻ đánh đã duyệt vòng 3): giãn cách đúng 60 giây (1080 khung) của
     # JX2, trước chỉnh tay 10 giây nên với tăng sức 10 giây gần như duy trì liên tục
-    1253: {'cd': '__bo__', 'buff': {'HurtSlow': 0.3, 'HurtDown': 0.1, 'HurtDur': 3, 'HurtExtend': 0.15, 'HurtAtkSlow': 0.2},
+    # phần theo Linh hoạt (đề xuất đối chiếu theo script server): làm chậm thêm 0,06% mỗi điểm, trần 80%; giảm tốc xuất chiêu thêm 0,04%, trần 60%
+    1253: {'cd': '__bo__', 'buff_k': {'hurtslow.cambien': 0.0006, 'hurtslow.cap': 0.8, 'hurtatkslow.cambien': 0.0004, 'hurtatkslow.cap': 0.6}, 'buff': {'HurtSlow': 0.3, 'HurtDown': 0.1, 'HurtDur': 3, 'HurtExtend': 0.15, 'HurtAtkSlow': 0.2},
            'lo': {'buff': {'HurtSlow': 0.03, 'HurtDown': 0.01, 'HurtDur': 3, 'HurtExtend': 0.0, 'HurtAtkSlow': 0.02}},
            'why': 'kẻ đánh trúng bị chậm, suy yếu và giảm tốc xuất chiêu 2% → 20% trong 3 giây (Buff.HurtAtkSlow); xác suất kéo dài tăng sức thành 15 giây (duyệt vòng 3); '
                   'giãn cách 60 giây như JX2; phần theo Linh hoạt chưa có'},

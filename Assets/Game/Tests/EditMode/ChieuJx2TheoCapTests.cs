@@ -424,6 +424,21 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void Vong4Lo11()
+        {
+            // Chiêu JX2 không giãn cách: hồi chiêu 0,05 giây, không phải đòn thường; Bích Nguyệt ném theo hệ số từng cấp; Độ Nguyên Quyết lên đồng đội
+            Assert.AreEqual(0.05, Skills.SKILL["jx38"].Cd, 1e-9); Assert.AreEqual(0.05, Skills.SKILL["jx46"].Cd, 1e-9); Assert.IsFalse(Skills.SKILL["jx38"].BasicSub);
+            Assert.AreEqual(2.0833, Skills.At(Skills.SKILL["jx731"], 1).Throw.Value, 1e-9); Assert.AreEqual(2.2222, Skills.At(Skills.SKILL["jx731"], 7).Throw.Value, 1e-9);
+            Assert.AreEqual(7.5, Skills.SKILL["jx79"].AllyR.Value, 1e-9);
+            // Phồn Hoa Mậu: phần Linh hoạt của làm chậm kẻ đánh, có trần
+            var (g, _) = Dummy("thuyyen", "jx30"); var p = g.Player; g.C.Skills["jx1253"] = 10; g.Refresh();
+            Assert.AreEqual("ok", g.Cast("jx1253")); Run(g, 1.5); var b = p.Buffs.Find(x => x.Id == "jx1253"); Assert.IsNotNull(b);
+            double lh = p.St.Pts[Array.IndexOf(Attrs.ATTR_IDS, "cambien")]; Assert.Greater(lh, 0); var sd = Skills.At(Skills.SKILL["jx1253"], 10);
+            Assert.AreEqual(Math.Min(0.8, sd.Buff.HurtSlow.Value + 0.0006 * lh), b.HurtSlow.Value, 1e-9);
+            Assert.AreEqual(Math.Min(0.6, sd.Buff.HurtAtkSlow.Value + 0.0004 * lh), b.HurtAtkSlow.Value, 1e-9);
+        }
+
+        [Test]
         public void MoTaDuChoTrongVaDongSatThuong()
         {
             var ph = new Regex(@"\{(\d+)\}");

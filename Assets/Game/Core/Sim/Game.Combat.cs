@@ -270,6 +270,18 @@ namespace LacKiem.Sim
             return s;
         }
         /// <summary>
+        /// Phần theo tiềm năng của hiệu ứng khi bị đánh (BuffK "hurtslow.&lt;tiềm năng&gt;", "hurtatkslow.&lt;tiềm năng&gt;", trần "&lt;trường&gt;.cap":
+        /// Phồn Hoa Mậu làm chậm thêm 0,06% mỗi điểm Linh hoạt, trần 80%)
+        /// </summary>
+        static void HurtK(Buff nb, JsMap<double> k, string key, double v, Actor src)
+        {
+            int dot = key.IndexOf('.'); if (dot < 0) return; string f = key.Substring(0, dot), a = key.Substring(dot + 1);
+            if (a == "cap" || Array.IndexOf(Attrs.ATTR_IDS, a) < 0) return;
+            double add = v * PtsOf(src, a), cap = k.TryGet(f + ".cap", out var c) ? c : 1;
+            if (f == "hurtslow") nb.HurtSlow = Math.Min(cap, (nb.HurtSlow ?? 0) + add);
+            else if (f == "hurtatkslow") nb.HurtAtkSlow = Math.Min(cap, (nb.HurtAtkSlow ?? 0) + add);
+        }
+        /// <summary>
         /// Tăng sức có trị số theo thuộc tính của người tung (SkillDef.BuffK; Kim Chung Tráo: điểm phòng ngự ngoại công bằng 25% tới 70% Gân
         /// cốt): cộng vào Buff.Dmg, Pdef, Mdef, Acc của bản sao vừa tạo, làm tròn xuống như JX2. Người tung là người, đồng đội hay đấu thủ
         /// </summary>
@@ -278,7 +290,7 @@ namespace LacKiem.Sim
             if (sd?.BuffK == null || nb == null) return;
             foreach (var kv in sd.BuffK)
             {
-                if (!Skills.SplitK(kv.Key, out int st, out int ai)) continue;
+                if (!Skills.SplitK(kv.Key, out int st, out int ai)) { HurtK(nb, sd.BuffK, kv.Key, kv.Value, src); continue; }
                 double raw = kv.Value * PtsOf(src, Attrs.ATTR_IDS[ai]), v = st == Skills.K_HASTE || st == Skills.K_MAXDMG || st == Skills.K_ATKP || st == Skills.K_MPREGEN ? raw : Math.Floor(raw); if (!(v > 0)) continue;
                 switch (st)
                 {
@@ -619,6 +631,8 @@ namespace LacKiem.Sim
                         BuffAttr(nb, sd, p);
                         if (sd.Toggle) { nb.T = double.PositiveInfinity; nb.Drain = sd.Drain; }
                         AddBuff(p, nb);
+                        // Tăng sức tung lên cả đồng đội gần (SkillDef.AllyR: Độ Nguyên Quyết)
+                        if (Tr(sd.AllyR)) foreach (var al in Allies) if (al.Hp > 0 && Dist(al.X, al.Y, p.X, p.Y) <= sd.AllyR.Value) AddBuff(al, nb.Clone());
                         break;
                     }
                 case "heal":
