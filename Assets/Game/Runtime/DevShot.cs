@@ -352,7 +352,13 @@ namespace LacKiem.Runtime
 #endif
                 yield break;
             }
-            if (hudPanel != null) { yield return new WaitForSecondsRealtime(1); app.Hud.Panels?.Toggle(hudPanel); }
+            if (hudPanel != null)
+            {
+                yield return new WaitForSecondsRealtime(1);
+                // market_dg: bảng Chợ ở tab Mua (đấu giá); market: tab Bán
+                if (hudPanel.StartsWith("market")) LacKiem.Runtime.UI.MarketPanel.Tab = hudPanel == "market_dg" ? LacKiem.Runtime.UI.MarketPanel.TAB_MUA : LacKiem.Runtime.UI.MarketPanel.TAB_BAN;
+                app.Hud.Panels?.Toggle(hudPanel == "market_dg" ? "market" : hudPanel);
+            }
             var cam = app.View.Cam;
             var rw = new RenderTexture(hudW, hudH, 24); var ru = new RenderTexture(hudW, hudH, 24); // cần stencil: khung có overflow hidden (minimap, nhiệm vụ) cắt bằng stencil
             cam.targetTexture = rw; app.Hud.RenderTo(ru);
