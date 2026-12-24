@@ -524,7 +524,13 @@ namespace LacKiem.Runtime
                     // "sm:<cảnh>[:plot|:detu|:kho|:pen|:board|:beast]": khu sơn môn Thế Lực (son_mon, dan, kho, detu, dien), có thể chọn sẵn ô 1, đệ tử đầu,
                     // món đầu trong kho, Linh thú viên, bảng ủy thác, thương nhân, linh thú đầu; thời tiết theo -lk-tlweather
                     // ":hoasinh" mở bảng hóa sinh ở Linh dân cư. Cuối có "!" thì hủy mẻ đang luyện trước (chụp phần chọn đan phương, hỏa hầu), "+" thì Lõi lên Động Thiên trước
-                    string pid = pn == "stall_uy" ? "stall" : pn == "market_dg" ? "market" : pn, sm = pid != null && pid.StartsWith("sm:") ? pid.Substring(3) : null;
+                    // Phúc Lợi, tab Năng động: welfare_nd (Ngày), welfare_ndw (Tuần); dựng sẵn ít tiến độ để thấy mốc chờ nhận
+                    if (pn != null && pn.StartsWith("welfare_nd"))
+                    {
+                        LacKiem.Runtime.UI.WelfarePanel.Tab = LacKiem.Runtime.UI.WelfarePanel.TAB_ND; LacKiem.Runtime.UI.WelfarePanel.NdWeek = pn == "welfare_ndw";
+                        g.AddOnline(3600); g.NdTestAdd(LacKiem.Data.NangDong.KILL_ANY, 120); g.NdTestAdd(LacKiem.Data.NangDong.TRUY_NA); g.NdTestAdd(LacKiem.Data.NangDong.CUONG_HOA, 3);
+                    }
+                    string pid = pn == "stall_uy" ? "stall" : pn == "market_dg" ? "market" : pn != null && pn.StartsWith("welfare_nd") ? "welfare" : pn, sm = pid != null && pid.StartsWith("sm:") ? pid.Substring(3) : null;
                     if (sm != null)
                     {
                         string smn = sm.TrimEnd('!', '+', '*');
