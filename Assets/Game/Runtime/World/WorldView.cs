@@ -837,7 +837,15 @@ namespace LacKiem.Runtime
                     av.Body.enabled = false; av.Head.enabled = false;
                     // Chủ sạp ủy thác ngồi thiền giữ dáng (Hero3D không có chuỗi cầm khúc cho id này nên ngồi 打坐)
                     // Không cầm binh khí khi ngồi (tay đặt trên gối, binh khí chĩa ngang ra trông lạ)
-                    if (a.Kind == "off") { h.DrawAs(a, pos, Time.unscaledDeltaTime, false, ac.Sect, null, false, null, false, OFF_SIT); return; }
+                    // Chủ sạp ủy thác không đi lại, không đánh: ngồi xuống xong thì đóng băng thành lưới tĩnh như NPC cửa hàng, không tính
+                    // động tác, skinning mỗi khung nữa (chủ dự án 24/12/2026: chợ ủy thác làm bản web tụt còn 16 khung/giây)
+                    if (a.Kind == "off")
+                    {
+                        if (h.Frozen) return;
+                        h.DrawAs(a, pos, Time.unscaledDeltaTime, false, ac.Sect, null, false, null, false, OFF_SIT);
+                        if (h.DrawnFor >= Mathf.Max(OFF_FREEZE, h.SitLen + 0.3f)) h.Freeze();
+                        return;
+                    }
                     int n = app.G.AllyCastN(a, out var sk);
                     if (!allyCast.TryGetValue(a.Id, out var seen) || seen != n) { allyCast[a.Id] = n; if (seen != 0 || n != 0) h.Cast(sk); }
                     h.DrawAs(a, pos, Time.unscaledDeltaTime, false, ac.Sect, ac.Equip?["weapon"], false, null, true, null, app.G.DancingOf(a));
@@ -854,6 +862,8 @@ namespace LacKiem.Runtime
 
         /// <summary>Id giả của "cầm khúc" cho chủ sạp ủy thác: không có chuỗi động tác nên Hero3D ngồi thiền giữ khung cuối</summary>
         const string OFF_SIT = "uy_thac_ngoi";
+        /// <summary>Giây tối thiểu chủ sạp ủy thác được vẽ có động tác trước khi đóng băng (đủ cho động tác ngồi xuống và hòa trộn)</summary>
+        const float OFF_FREEZE = 1.2f;
         /// <summary>Chủ sạp ủy thác đang có model (đang được vẽ): HUD chỉ dựng tên, bảng hiệu cho người này</summary>
         public bool OffShown(Actor a) => allyHero.ContainsKey(a.Id);
         readonly List<(Actor a, float d)> offPick = new List<(Actor, float)>();

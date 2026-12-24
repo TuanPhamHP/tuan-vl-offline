@@ -78,6 +78,14 @@ namespace LacKiem.Runtime
         double lastFlash;
         string sect;
 
+        /// <summary>Đã đóng băng thành lưới tĩnh (chủ sạp ủy thác): đừng gọi DrawAs nữa</summary>
+        public bool Frozen => body.Frozen;
+        /// <summary>Số giây đã vẽ qua DrawAs (chủ sạp ủy thác ngồi xuống xong mới đóng băng)</summary>
+        public float DrawnFor { get; private set; }
+        /// <summary>Độ dài động tác ngồi thiền (HeroMotion.SONG_SIT) của thân này, 0 là không có</summary>
+        public float SitLen => body.RoleLen(Humanoid3D.JX + HeroMotion.SONG_SIT);
+        /// <summary>Đóng băng tư thế đang có thành lưới tĩnh (Humanoid3D.Freeze)</summary>
+        public void Freeze() => body.Freeze();
         /// <summary>Giữ yên tư thế s giây (hit-stop, FlyingWeapon gọi ở nhịp trúng); đồng hồ sim vẫn chạy, hết giữ thì clip bù phần đã nợ</summary>
         public void Hold(float s) { body.Hold(s); horse?.Hold(s); }
         /// <summary>Trạng thái động tác người và ngựa, vị trí gốc thân và ngựa (soi lỗi trên bản web bằng ?lkthu)</summary>
@@ -225,6 +233,7 @@ namespace LacKiem.Runtime
         /// </summary>
         public void DrawAs(Actor a, Vector2 pos, float dt, bool talking, string sectId, Item weapon, bool ride, string mountModel, bool combat, string playing = null, string dancing = null, int leap = 0, float leapK = 0, Game.LeapRun leapRun = null)
         {
+            DrawnFor += dt;
             float target = Iso.Yaw(a.Dir);
             yaw = snap ? target : Mathf.LerpAngle(yaw, target, 1 - Mathf.Exp(-dt * 14));
             body.Place(pos, yaw);

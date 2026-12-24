@@ -25,7 +25,8 @@ namespace LacKiem.Runtime.UI
         const float BW = 232, BH = 391, GAP = 6, SIDE = 320;
         /// <summary>Hệ số phóng cửa sổ như Thủ khố: máy tính 1,3; dạng tờ 1,25</summary>
         float K => Sheet ? 1.25f : 1.3f;
-        public override float Width => BW * K + SIDE + GAP * 3;
+        /// <summary>Màn rộng thì khung trải hết bề ngang: cửa sổ sạp sát lề trái, cột thẻ món sát lề phải (chủ dự án 24/12/2026)</summary>
+        public override float Width => Mathf.Max(BW * K + SIDE + GAP * 3, Host?.RoomW ?? 0);
         public override Vector2 SheetBox => new Vector2(Width, BH * K + 40);
         /// <summary>Màu theo ini: tiêu đề "Người bán", chữ nút, lời rao</summary>
         const string HEAD = "#c6ffa6", ADV = "#faf0c8";
@@ -49,6 +50,7 @@ namespace LacKiem.Runtime.UI
             }
             var wares = g.StallWares(BotId);
             if (pick >= 0 && (pick >= wares.Count || wares[pick].Left <= 0)) pick = -1;
+            row.style.justifyContent = Justify.SpaceBetween; row.style.width = Length.Percent(100);
             row.Add(StallWin(g, bot, wares).Root);
             var side = Side(g, bot, wares); side.style.marginLeft = GAP; row.Add(side);
             Body.Add(row);

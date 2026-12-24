@@ -65,6 +65,18 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>Đang mở bảng dạng tờ (điện thoại, màn hẹp); bảng đọc để chọn bố cục</summary>
         public bool Sheet { get; private set; }
+        /// <summary>
+        /// Bề ngang dành cho một bảng (đơn vị của khung đang dùng: lớp bảng, hay lớp tờ khi Sheet), trừ lề hai bên; 0 khi chưa đo được.
+        /// Bảng ghép hai cửa sổ (Thủ khố, sạp) lấy cỡ này để đẩy hai cửa sổ ra sát hai lề, chừa giữa màn trống (chủ dự án 24/12/2026)
+        /// </summary>
+        public float RoomW
+        {
+            get
+            {
+                float w = Sheet ? (zoom > 0 ? fitW / zoom : 0) : layer.resolvedStyle.width;
+                return float.IsNaN(w) || w <= 0 ? 0 : w - (Sheet ? SHEET_PAD : SIDE_PAD);
+            }
+        }
         /// <summary>Màn đang dọc (cao hơn rộng rõ rệt): bảng dạng tờ xếp các khối theo chiều đứng. Đổi hướng lúc đang mở thì dựng lại bảng</summary>
         public bool Tall { get; private set; }
         readonly List<GamePanel> panels = new List<GamePanel>();

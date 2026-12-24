@@ -571,6 +571,33 @@ namespace LacKiem.Runtime
             foreach (var m in hairMats) m.SetColor("_BaseColor", c);
         }
 
+        /// <summary>Đã đóng băng thành lưới tĩnh (Freeze): không gọi Animate nữa</summary>
+        public bool Frozen { get; private set; }
+        /// <summary>
+        /// Đóng băng tư thế đang có (chủ sạp ủy thác ngồi bán như NPC cửa hàng, chủ dự án 24/12/2026: chợ ủy thác 36 người dựng đủ model như
+        /// người chơi làm bản web tụt còn 16 khung/giây): mỗi SkinnedMeshRenderer đang hiện nướng thành lưới tĩnh (MeshRenderer cùng vật liệu,
+        /// đặt dưới chính transform đó nên giữ đúng chỗ, đúng tỉ lệ), tắt skinning, tắt Hanfu, GearVisual. Animator và đồ thị động tác giữ
+        /// nguyên (đồ thị chạy tay, không gọi Animate là không tính) để xương không về tư thế gốc, đồ gắn xương đứng yên chỗ cũ
+        /// </summary>
+        public void Freeze()
+        {
+            if (Frozen || model == null) return;
+            Frozen = true;
+            foreach (var smr in model.GetComponentsInChildren<SkinnedMeshRenderer>(false))
+            {
+                if (!smr.enabled || smr.sharedMesh == null) continue;
+                var m = new Mesh { name = smr.sharedMesh.name + "_tinh" }; smr.BakeMesh(m); owned.Add(m);
+                var go = new GameObject(smr.gameObject.name + "_tinh") { layer = smr.gameObject.layer };
+                go.transform.SetParent(smr.transform, false);
+                go.AddComponent<MeshFilter>().sharedMesh = m;
+                var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterials = smr.sharedMaterials;
+                mr.shadowCastingMode = smr.shadowCastingMode; mr.receiveShadows = smr.receiveShadows;
+                smr.enabled = false;
+            }
+            if (Hanfu != null) Hanfu.enabled = false;
+            if (Gear != null) Gear.enabled = false;
+        }
+
         void OnDestroy()
         {
             if (graph.IsValid()) graph.Destroy();
