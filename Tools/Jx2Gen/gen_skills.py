@@ -404,6 +404,16 @@ def tiers_of(s, maxlv):
         # thức tầng cộng thẳng nhiều hơn thức gốc (damage_life Z: Tích Dương Kiếm Khí +3000, Xả Thân Thành Phật +500): SkillUp.Flat
         za, zb = J.dmg_z(owner, maxlv)[0] or 0, J.dmg_z(v, maxlv)[0] or 0
         if zb > za: u['flat'] = round(zb - za, 1)
+        # thức tầng lấy lực đánh tối đa (state_maximumattack ở chiêu tầng hay chiêu nối ngay sau: Nhập Ma Cầu Phật, La Hán Phục Hổ)
+        if any(e.get('magic') == 'state_maximumattack' for x in (v, DB.get(v.get('NextSkillID'))) if x for e in J.magics(x, 'state')): u['max_atk'] = True
+        # thức tầng cộng phần tiềm năng nhiều hơn thức gốc (Thiếu Âm Quyết tầng 2 Thân pháp, Linh hoạt +2 mỗi điểm): SkillUp.AttrK
+        ka = J.attr_k(owner, maxlv, ('damage',), ('damage_life',)) or {}; kb = J.attr_k(v, maxlv, ('damage',), ('damage_life',)) or {}
+        if ka and kb:
+            dk = {a: round(b - ka.get(a, 0), 4) for a, b in kb.items() if b - ka.get(a, 0) > 1e-3}
+            if dk: u['attr_k'] = dk
+        # phá phòng thêm (damage_attack_enemy_def_add): SkillUp.DefAdd
+        def da(x): return sum((J.mv(e, 'damage_factor_z', maxlv) or 0) / 100 for e in J.magics(x, 'damage') if e.get('magic') == 'damage_attack_enemy_def_add')
+        if da(v) > da(owner): u['def_add'] = round(da(v) - da(owner), 4)
         vb, _, vch = J.states(v, maxlv)[:3]
         if vb and (vb != ob or vch != och):
             u['debuff'] = dict(vb)
@@ -658,6 +668,8 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
         return '            new SkillDef { ' + ', '.join(f) + ' },', kind
     jmax = int(s.get('MaxLevel') or 10)
     maxlv = max(2, min(20, jmax))
+    # ngũ hành chỉnh tay (OVR 'elem': Phục Hổ Khí Công, Cà Sa Phục Ma ngũ hành Không), 'cs' Elem làm trùng trường
+    elem = OVR.get(s['id'], {}).get('elem', elem)
     lo = J.model(DB, s, 1); hi = J.model(DB, s, AT or maxlv)
     why = []
     # chiêu tiện ích mà bảng chỉnh tay cho loại khác (Đoạn Vân Quyết thành tăng sức, Hoàn Thần Thuật thành hồi máu) thì sinh như chiêu chủ động
@@ -684,7 +696,7 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
             f += ['Tags = new[] { "buff" }'] + learn_cs(s, maxlv) + ['Passive = ' + jsmap(plo)] + (['PassiveK = ' + jsmap6(klo)] if khi else [])
             f.append('Hi = new SkillLv { Passive = %s%s }' % (jsmap(phi), ', PassiveK = ' + jsmap6(khi) if khi else ''))
             f += passive_lines_cs(OVR.get(s['id'], {}))
-        desc = clean((s.get('client') or {}).get('Desc'))
+        desc = OVR.get(s['id'], {}).get('desc') or clean((s.get('client') or {}).get('Desc'))
         for k, v in (OVR.get(s['id'], {}).get('cs') or {}).items():
             f.append('%s = %s' % (k, 'true' if v is True else 'false' if v is False else cs(v) if isinstance(v, str) else num(v)))
         if procs_cs(s['id']): f.append(procs_cs(s['id']))
@@ -799,8 +811,15 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
             d1, d2 = (J.missile(s, 1) or {}).get('dn') or 0, (J.missile(s, AT or maxlv) or {}).get('dn') or 0
             if d2 and d2 > 0: both('MaxHit', int(d1 or d2), int(d2))
     if G.get('impact') is not None and kind in ATTACK: f.append('Impact = %s' % num(G['impact']))
-    # Nội lực theo phần nội lực tối đa (cost_mana_percent)
+    # Nội lực theo phần nội lực tối đa (cost_mana_percent), tốn sinh lực (cost_life_percent)
     if lo.get('mp_p') or hi.get('mp_p'): both('MpP', round(lo.get('mp_p') or 0, 4), round(hi.get('mp_p') or 0, 4))
+    if lo.get('hp_cost') or hi.get('hp_cost'): both('HpCost', round(lo.get('hp_cost') or 0, 4), round(hi.get('hp_cost') or 0, 4))
+    if kind in ATTACK:
+        # phá phòng; hệ số cộng thêm lên quái cùng thang với Coef; xác suất đánh lui của vùng theo nhịp
+        if lo.get('def_add') or hi.get('def_add'): both('DefAdd', round(lo.get('def_add') or 0, 4), round(hi.get('def_add') or 0, 4))
+        if (hi.get('npc_k') or 0) > 0 and c2 > 0: both('CoefNpc', round(c1 * (lo.get('npc_k') or hi['npc_k']), 4), round(c2 * hi['npc_k'], 4))
+        if G.get('ticks') and G.get('push') and hi.get('push_p') is not None and (hi['push_p'] < 1 or (lo.get('push_p') or 1) < 1):
+            both('PushP', round(lo.get('push_p') if lo.get('push_p') is not None else hi['push_p'], 3), round(hi['push_p'], 3))
     if beats: f.append('Beats = new[] { %s }' % ', '.join(('new Beat(%s)' % num(a)) if k == 1 else ('new Beat(%s, %s)' % (num(a), num(k))) for a, k in beats))
     if ticks:
         t1 = g1.get('ticks') or ticks
@@ -900,7 +919,8 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
     if H: f.append('Hi = new SkillLv { ' + ', '.join(H) + ' }')
     fx = FX.get(kind)
     if fx is None: fx = ('petal' if dmg == 'noi' else 'arrow') if kind == 'bolt' else ('frost' if dmg == 'noi' else 'quake')
-    desc = clean((s.get('client') or {}).get('Desc'))
+    # mô tả chỉnh tay (OVR 'desc') khi mô tả client JX2 sai chiêu (Vô Tướng Thần Công ghi mô tả của Phá Ma Chú)
+    desc = OVR.get(s['id'], {}).get('desc') or clean((s.get('client') or {}).get('Desc'))
     for k, v in (G.get('cs') or {}).items():
         f.append('%s = %s' % (k, 'true' if v is True else 'false' if v is False else cs(v) if isinstance(v, str) else num(v)))
     # Đẩy lùi theo từng nhịp ('push_beats': [ô nhịp 1, ô nhịp 2...]) và tầng chiêu khi lên tầng ('ups': [{'name', 'k', 'debuff', 'dur'}, ...])
@@ -911,14 +931,24 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
     if G.get('after'): f.append('After = new[] { %s }' % ', '.join(cs('jx%d' % x if isinstance(x, int) else x) for x in G['after']))
     if G.get('push_beats'): f.append('PushBeats = new double[] { %s }' % ', '.join(num(x) for x in G['push_beats']))
     # Tầng chiêu đọc từ JX2 (tiers_of) cho mọi chiêu tấn công; tầng chỉnh tay (OVR 'ups') giữ tên, K, hiệu ứng của nó, lấy xác suất JX2
-    ups = tiers_of(s, maxlv) if kind in ATTACK and not basic else []
+    # Tăng sức cũng lên tầng (JX2 SubSkill của chiêu tăng sức: Vô Sắc Vô Không, Quang Minh Bút Pháp tầng 2): chỉ khi bảng chỉnh tay ghi
+    # hiệu quả của tầng ('ups' có 'buff'), lấy tên và xác suất của JX2
+    ups = tiers_of(s, maxlv) if (kind in ATTACK or kind == 'buff') and not basic else []
+    if kind == 'buff' and not G.get('ups'): ups = []
     if G.get('ups'):
-        ups = [dict(u, p=u.get('p') or (ups[i]['p'] if i < len(ups) else None)) for i, u in enumerate(G['ups'])]
+        ups = [dict(u, p=u.get('p') or (ups[i]['p'] if i < len(ups) else None), name=u.get('name') or (ups[i]['name'] if i < len(ups) else s['name'] + ' tầng %d' % (i + 2)))
+               for i, u in enumerate(G['ups'])]
+    def up_extra(u):
+        r = ''.join(', %s = %s' % (fk, 'true' if u[uk] is True else num(u[uk])) for uk, fk in (('flat', 'Flat'), ('push', 'Push'), ('all', 'All'), ('max_atk', 'MaxAtk'),
+                    ('def_add', 'DefAdd'), ('splash_k', 'SplashK'), ('splash_r', 'SplashR')) if u.get(uk))
+        if u.get('attr_k'): r += ', AttrK = ' + jsmap6(u['attr_k'])
+        if u.get('buff'): r += ', Buff = ' + buff_cs({a: b for a, b in u['buff'].items() if a != '_dur'}, u['buff'].get('_dur'), None)
+        if u.get('extra'): r += ', Extra = ' + buff_cs({a: b for a, b in u['extra'].items() if a != '_dur'}, u['extra'].get('_dur'), False)
+        return r
     if ups:
         f.append('Ups = new[] { %s }' % ', '.join('new SkillUp { Name = %s, K = %s%s%s%s }' % (
             cs(u['name']), num(u.get('k', 1)), (', Debuff = ' + buff_cs(u['debuff'], u.get('dur'), False)) if u.get('debuff') else '',
-            (', P = new double[] { %s }' % ', '.join(num(x) for x in u['p'])) if u.get('p') and any(u['p']) else '',
-            ''.join(', %s = %s' % (fk, 'true' if u[uk] is True else num(u[uk])) for uk, fk in (('flat', 'Flat'), ('push', 'Push'), ('all', 'All')) if u.get(uk))) for u in ups))
+            (', P = new double[] { %s }' % ', '.join(num(x) for x in u['p'])) if u.get('p') and any(u['p']) else '', up_extra(u)) for u in ups))
     if procs_cs(s['id']): f.append(procs_cs(s['id']))
     f += ['Fx = "%s"' % fx, 'Color = "%s"' % color, 'Icon = "%s"' % ICON[kind], 'Desc = %s' % cs(desc)]
     if s['id'] in YQ: f.insert(len(f) - 1, 'Yq = %s' % cs(YQ[s['id']]))
@@ -929,7 +959,8 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
 # ---- Bảng trị số đúng từng cấp (SkillDef.LvTab; chủ dự án 24/12/2026: chiêu mọi phái phải đúng số từng cấp của JX2) ----
 # Lõi nội suy thẳng từ cấp 1 tới cấp cao nhất, còn JX2 ghi mốc gãy (Võ Đang Bút pháp lĩnh hội 30, 35, … 70 rồi 80). lv_tab dựng lại dòng
 # SkillDef ở từng cấp (AT) bằng chính các phép quy đổi của skill_cs, rồi ghi mảng cho trường nào lệch đường thẳng; lõi đặt đè sau nội suy.
-LV_NUM = ('Range', 'Radius', 'Cd', 'Mp', 'Cast', 'Coef', 'Flat', 'FlatNpc', 'Ticks', 'Every', 'Count', 'Spread', 'Push', 'Heal', 'HpPct', 'MaxHit', 'MpP')
+LV_NUM = ('Range', 'Radius', 'Cd', 'Mp', 'Cast', 'Coef', 'Flat', 'FlatNpc', 'Ticks', 'Every', 'Count', 'Spread', 'Push', 'Heal', 'HpPct', 'MaxHit', 'MpP',
+          'HpCost', 'DefAdd', 'CoefNpc', 'PushP')
 LV_MAP = ('AttrK', 'DpsK', 'BuffK', 'Passive', 'PassiveK', 'DebuffK')
 
 

@@ -96,8 +96,9 @@ OVR = {
           'why': 'địa kiếm nổ ở điểm nhắm rồi tỏa 4 luồng kiếm khí hình chữ thập (chiêu con 346, 4 viên hình thế 3): nổ rồi tỏa 4 luồng (Rays), mỗi kẻ địch trúng một lần'},
     # Bát Quái Kiếm Khí (script server): thức 1 nổ ở khung 72 trên 108 (400% → 700%), thức 2 tỏa 8 luồng ở khung 99 (chiêu 283, 220% → 400%).
     # Bỏ hệ số ghim theo bản client (546% → 1053%); luồng tỏa trong lõi vẫn mang hệ số vụ nổ và phát cùng lúc với vụ nổ
-    144: {'ticks': None, 'every': None, 'cs': {'Rays': 8, 'RayLen': 7}, 'impact': 0.667,
-          'why': 'thức 1 nổ ở vị trí chỉ định (400% → 700% theo script server), mốc nổ khung 72 trên 108; thức 2 tỏa 8 luồng (chiêu con 283): luồng tỏa trong lõi mang cùng hệ số và cùng mốc với vụ nổ (JX2 khoảng 55% vụ nổ, ở khung 99)'},
+    144: {'ticks': None, 'every': None, 'cs': {'Rays': 8, 'RayLen': 7, 'RayK': 0.55, 'RayAt': 0.917}, 'impact': 0.667,
+          'lvtab': {'RayK': [0.55, 0.556, 0.56, 0.564, 0.567, 0.569, 0.571]},
+          'why': 'thức 1 nổ ở vị trí chỉ định (400% → 700% theo script server), mốc nổ khung 72 trên 108; thức 2 tỏa 8 luồng (chiêu con 283, 220% → 400%) ở khung 99 (RayAt 0,917), hệ số luồng bằng 55% → 57% vụ nổ đúng từng cấp (RayK), tầng chiêu không nhân luồng'},
     # Vô Ngã Tâm Pháp (script server): nội lực gánh 25, 35, 45, 55, 65, 75, 45, 55, 67% sát thương nhận, mỗi điểm nội lực chặn
     # state_mana_replace_damage_per / 10 = 4,5 (cấp 1–6), 6,5, 7,7, 9 sát thương; duy trì 300 giây
     132: {'buff': {'MpGuard': 0.67, 'MpGuardK': 9.0}, 'lo': {'buff': {'MpGuard': 0.25, 'MpGuardK': 4.5}},
@@ -133,9 +134,9 @@ OVR = {
     # Thiếu Âm Quyết: ra đòn 7 khung (trúng ở khung 6) rồi thu chiêu 54 khung (AnkyloseTime, 3 giây không làm được gì): thời gian ra chiêu
     # 61 khung = 3,389 giây, mốc trúng 6 / 61, như cách làm với Tàn Ảnh Quyết. Bỏ qua phòng ngự giữ bằng tăng sức Pen (lõi kẹp 80%) đúng
     # bằng thời gian ra chiêu, nên chỉ đòn này hưởng. Định thân 2 giây ở cấp 1–5, 3 giây ở cấp 6–7 (skill_effect_persist_time server)
-    154: {'single': True, 'radius': 0.5, 'cast': 3.389, 'impact': 0.098, 'stance': {'Pen': 0.8}, 'stance_dur': 3.389,
+    154: {'single': True, 'radius': 0.5, 'cast': 3.389, 'impact': 0.098, 'cs': {'Pen': 1},
           'lvtab': {'Debuff.Dur': [2, 2, 2, 2, 2, 3, 3]},
-          'why': 'toàn lực đánh một đối phương, định thân 2 giây (cấp 6–7: 3 giây); ra đòn 0,39 giây rồi thu chiêu 3 giây tính vào thời gian ra chiêu (3,389 giây); bỏ qua phòng ngự chỉ trong lúc ra chiêu (lõi kẹp 80%)'},
+          'why': 'toàn lực đánh một đối phương, định thân 2 giây (cấp 6–7: 3 giây); ra đòn 0,39 giây rồi thu chiêu 3 giây tính vào thời gian ra chiêu (3,389 giây); đòn bỏ qua toàn bộ phòng ngự (SkillDef.Pen 1); tầng 2 cộng phần Thân pháp, Linh hoạt (bộ sinh đọc SkillUp.AttrK từ chiêu 297)'},
     155: {'buff': {'AtkP': 0.1, 'Haste': 0.15, 'Dmg': 100}, 'lo': {'buff': {'AtkP': 0.04, 'Haste': 0.1, 'Dmg': 10}},
           'why': 'trận pháp tăng tấn công 4% → 10%, tốc độ xuất chiêu 10% → 15%, sát thương 10 → 100 điểm; trước đó cấp 1 mang +10% công của cấp 7'},
     # Tàn Ảnh Quyết: đòn Tàn Ảnh Thích (chiêu 330, script server) 300% → 500% lực đánh + 3 → 5 × Linh hoạt + 2,5 → 4,5 × Thân pháp; bộ
@@ -182,9 +183,12 @@ OVR = {
     # ---------------- Route 9: Nga My Tục Gia (cầm) ----------------
     # Tùy ý Khúc: mỗi nhịp nửa giây mang nửa loạt cầm âm (3 mũi, 4 từ cấp 5): hệ số mỗi nhịp bộ sinh đã nhân số mũi; phần Thân pháp (2 mỗi
     # mũi) cũng nhân theo (3 rồi 4 mỗi nhịp) cho khớp
-    91: dict(song(30, 0.5, 2, 'cầm khúc 15 giây quanh thân, mỗi giây 3 → 4 mũi cầm âm (mỗi nhịp nửa loạt, cả hệ số lẫn phần Thân pháp), trừ 1 → 2 nội lực mỗi giây, mỗi lúc một khúc, không niệm'),
-             lvtab={'AttrK.phanxa': [3, 3, 3, 3, 4, 4, 4]}),
-    93: song(14, 1, 3, 'cầm khúc 14 giây quanh thân, mỗi giây một đợt, trừ 2 → 3 nội lực mỗi giây, mỗi lúc một khúc, không niệm'),
+    91: dict(song(30, 0.5, 2, 'cầm khúc 15 giây quanh thân, mỗi giây 3 → 4 mũi cầm âm (mỗi nhịp nửa loạt, cả hệ số lẫn phần Thân pháp), mỗi mũi trúng một kẻ địch '
+                              '(mỗi nhịp tối đa 2 kẻ gần nhất, nửa loạt 1,5 → 2 mũi làm tròn lên), trừ 1 → 2 nội lực mỗi giây, mỗi lúc một khúc, không niệm'),
+             lvtab={'AttrK.phanxa': [3, 3, 3, 3, 4, 4, 4], 'MaxHit': [2] * 7}),
+    93: dict(song(14, 1, 3, 'cầm khúc 14 giây quanh thân, mỗi giây một đợt, trừ 2 → 3 nội lực mỗi giây, mỗi lúc một khúc, không niệm; kẻ địch trong khúc mỗi lần tự '
+                            'ra đòn mất 7% → 11,8% sinh lực tối đa cộng phần theo Thân pháp, trần 15%, không kết liễu, thủ lĩnh bỏ qua (Buff.CastHurt), từ cấp 4 ra đòn nhanh hơn 50%'),
+             lvtab={'Debuff.AtkSlow': [0, 0, 0, -0.5, -0.5, -0.5, -0.5, -0.5]}),
     # Ba khúc khống chế (script server): cấp 4 tụt về mức thấp hơn cấp 3 (bộ sinh kẹp không dưới cấp 1 nên ghi tay)
     95: dict(song(15, 1, 6, 'cầm khúc 15 giây giảm công kẻ địch quanh thân 15, 25, 35, 10, 19, 28% theo cấp, trừ 4 → 8 nội lực mỗi giây, mỗi lúc một khúc, không niệm'),
              lvtab={'Debuff.AtkP': [-0.15, -0.25, -0.35, -0.1, -0.19, -0.28]}),

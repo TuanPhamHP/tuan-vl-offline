@@ -118,7 +118,7 @@ namespace LacKiem.Bot
             if (g.Channel != null) { Set("Thần hành tới " + World.MAP[g.Channel.Map].Name); return; }
             if (Skills.NeedBranch(c.Sect, c.Branch)) g.ChooseBranch(PickBranch(c.Sect));
             Grow(); Ride();
-            if (SongHold(dt) || StayHold()) return;
+            if (SongHold(dt) || StayHold() || DanceHold(dt)) return;
             if (Simple) { ThinkSimple(dt); return; }
             WatchSide(dt); WatchSect(dt);
             if (c.Sect == "tanthu" && c.Lvl >= Skills.SECT_JOIN_LVL && string.IsNullOrEmpty(f.AutoSect) && !sectHint) { sectHint = true; g.Log("Đủ cấp bái sư. Gặp Sứ giả Tịch Phong trong trấn để chọn môn phái, hoặc chọn phái tự nhập trong Chỉnh auto.", "bot"); }
@@ -160,6 +160,28 @@ namespace LacKiem.Bot
             foreach (var m in g.Mobs)
                 if (m.Hp > 0 && m.Returning != true && !g.IsProp(m) && Dist(m.X, m.Y, p.X, p.Y) < z.R + m.R) { Set("Đứng vận " + z.Skill.Name); return true; }
             return false;
+        }
+        /// <summary>
+        /// Đang múa (Game.Dancing): người múa không đánh thường, không ra chiêu khác tới hết điệu (Game.CanCast), nên auto chỉ đi theo kẻ địch
+        /// cho vùng múa đánh: còn quái trong vùng thì đứng, không thì bước tới quái gần nhất trong 8 ô; vẫn né vùng địch sắp nổ. Không có quái
+        /// gần thì để phần dưới làm việc như thường (đi bãi). true là nhịp này chỉ múa
+        /// </summary>
+        double danceRepath;
+        bool DanceHold(double dt)
+        {
+            var g = G; var id = g.Dancing; if (id == null) return false;
+            if (Cfg.Dodge && Dodge()) return true;
+            var p = g.Player; double r = Skills.At(Skills.SKILL[id], g.SkillLv(id)).Radius; Actor near = null; double bd = 8;
+            foreach (var m in g.Mobs)
+            {
+                if (m.Hp <= 0 || m.Returning == true || g.IsProp(m)) continue; double d = Dist(m.X, m.Y, p.X, p.Y);
+                if (d < r + m.R) { Set("Múa " + Skills.SKILL[id].Name); return true; }
+                if (d < bd) { bd = d; near = m; }
+            }
+            if (near == null) return false;
+            // tìm đường lại mỗi 0,7 giây như quái đuổi, không tìm mỗi nhịp
+            danceRepath -= dt; if (p.Path.Count == 0 || danceRepath <= 0) { g.MoveTo(near.X, near.Y); danceRepath = 0.7; }
+            Set("Múa " + Skills.SKILL[id].Name); return true;
         }
         /// <summary>
         /// Dừng khúc sớm theo luật JX2: chỉ Đoạn Thủy Tâm Pháp dừng được (lệnh Use của Game). true là đã tung Đoạn Thủy; chưa học hay chưa

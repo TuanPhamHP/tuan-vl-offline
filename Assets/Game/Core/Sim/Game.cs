@@ -408,7 +408,12 @@ namespace LacKiem.Sim
         /// Nhịp trôi hồi đòn của quái: 1 trừ mức giảm tốc ra đòn lớn nhất đang dính (Buff.AtkSlow). Chỉ kéo dài quãng nghỉ giữa hai
         /// đòn, không kéo dài cú vung 0,55 giây: Director phân biệt đặc chiêu boss bằng độ dài cú vung (BOSS_CAST)
         /// </summary>
-        double AtkRate(Actor a) { double slow = 0; foreach (var b in a.Buffs) slow = Math.Max(slow, b.AtkSlow ?? 0); return 1 - Math.Min(0.9, slow); }
+        double AtkRate(Actor a)
+        {
+            // AtkSlow âm là tăng tốc ra đòn (Nguyệt Thực Khúc từ cấp 4 làm kẻ địch ra đòn nhanh hơn 50% để mất máu theo CastHurt nhiều hơn)
+            double slow = 0, fast = 0; foreach (var b in a.Buffs) { double v = b.AtkSlow ?? 0; if (v > slow) slow = v; else if (v < fast) fast = v; }
+            return (1 - Math.Min(0.9, slow)) * (1 - Math.Max(-1, fast));
+        }
 
         Actor MobAlive(double id) { foreach (var m in Mobs) if (m.Id == id && m.Hp > 0) return m; return null; }
         static NpcDef NpcById(string id) => World.Npc(id);
@@ -470,9 +475,11 @@ namespace LacKiem.Sim
                     var o = Order;
                     var r = Cast(o.Skill, t);
                     if (r == "ok") { sideTo = null; var nx = o.Main ?? BasicId; if (o.Repeat && nx != null) o.Skill = nx; else Order = null; return; }
-                    if ((r == "cd" || r == "mp" || r == "chain" || r == "horse" || r == "weapon" || (r == "qi" && o.Skill != BasicId)) && BasicId != null) o.Skill = BasicId;
+                    if ((r == "cd" || r == "mp" || r == "hp" || r == "chain" || r == "horse" || r == "weapon" || (r == "qi" && o.Skill != BasicId)) && BasicId != null) o.Skill = BasicId;
                     // Võ Tông hết ô giữa lệnh đánh: tự vận tụ khí tới đầy rồi đánh tiếp (bấm lại mục tiêu là thôi vận, đánh bằng ô đang có)
                     else if (r == "qi" && !Gathering) { var gs = GatherSkill; if (gs != null && Cast(gs.Id) == "ok") { Gathering = true; return; } }
+                    // Đang múa thì không đánh được (Game.CanCast) nhưng đi được: lệnh đánh thành đi tới mục tiêu cho vùng múa trúng nó
+                    if (r == "busy" && Dancing is string dz) { Chase(p, t.X, t.Y, Math.Max(0.8, SkillAt(dz).Radius * 0.6), dt); return; }
                     if (r == "far" && sideTo != null)
                     {
                         // Đang bước sang ô kề bên để đổi góc nhìn (xem dưới): đi hết bước đó rồi mới đuổi tiếp

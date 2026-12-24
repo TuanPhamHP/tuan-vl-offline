@@ -235,6 +235,15 @@ namespace LacKiem.Core
         /// gắn Wound (độc đã tính sẵn theo người tung lúc đặt ấn)
         /// </summary>
         public Buff Wound;
+        /// <summary>
+        /// Mất phần sinh lực tối đa mỗi lần người mang tự ra đòn (JX2 state_damage_life_when_doskill: Nguyệt Thực Khúc 7% tới 11,8%, Thi Cổ),
+        /// không hạ dưới 1 sinh lực, thủ lĩnh bỏ qua
+        /// </summary>
+        public double? CastHurt;
+        /// <summary>Bị quái đánh trúng thì kẻ đánh giảm tốc ra đòn chừng này trong HurtDur giây (Phồn Hoa Mậu, Buff.AtkSlow lên kẻ đánh)</summary>
+        public double? HurtAtkSlow;
+        /// <summary>Phần triệt tiêu cộng thêm mỗi điểm Thể Chất (Vô Tướng Thần Công 6 tới 10 lần Gân cốt theo cấp); null là Skills.PSHIELD_PER_THECHAT</summary>
+        public double? PShieldK;
         public Buff Clone() => (Buff)MemberwiseClone();
         /// <summary>Đặt một trường số theo tên (bảng SkillDef.LvTab "Buff.&lt;tên&gt;"); false là tên chưa hỗ trợ</summary>
         public bool SetNum(string f, double v)
@@ -258,6 +267,7 @@ namespace LacKiem.Core
                 case "CcStun": CcStun = v; break; case "CcRoot": CcRoot = v; break; case "CcKnock": CcKnock = v; break; case "CcSlow": CcSlow = v; break;
                 case "Immune": Immune = v; break;
                 case "DpsFlat": DpsFlat = v; break; case "DpsHpP": DpsHpP = v; break;
+                case "CastHurt": CastHurt = v; break; case "HurtAtkSlow": HurtAtkSlow = v; break; case "PShieldK": PShieldK = v; break;
                 default: return false;
             }
             return true;
@@ -271,7 +281,7 @@ namespace LacKiem.Core
     public class SkillLv
     {
         public double? Range, Radius, Cd, Mp, Cast, Coef, Flat, FlatNpc, HpPct;
-        public double? Count, Spread, Ticks, Every, Heal, Push, Drain, MpP;
+        public double? Count, Spread, Ticks, Every, Heal, Push, Drain, MpP, DefAdd, CoefNpc, PushP, HpCost, RayK;
         public Buff Buff, Debuff, Debuff2;
         public JsMap<double> Passive, PassiveK;
         public JsMap<double> AttrK, DpsK, BuffK, DebuffK;
@@ -305,6 +315,17 @@ namespace LacKiem.Core
         /// nhịp tầng; All là tầng thay cả loạt (K, Flat, hiệu ứng áp mọi nhịp, như Mãn Thiên Hoa Vũ, Cà Sa Phục Ma), không thì chỉ nhịp cuối
         /// </summary>
         public double Flat, Push; public bool All;
+        /// <summary>
+        /// Tầng cộng phần tiềm năng mỗi nhát (AttrK: Thiếu Âm Quyết tầng 2 Thân pháp, Linh hoạt +2 mỗi điểm), lực đánh lấy mức tối đa thay vì gieo
+        /// (MaxAtk, state_maximumattack: Nhập Ma Cầu Phật), phá phòng cộng thêm (DefAdd: Đại Tu Di Chưởng), đánh lan quanh mục tiêu SplashK lần
+        /// hệ số đòn trong SplashR ô (Tụ Lãm Càn Khôn)
+        /// </summary>
+        public JsMap<double> AttrK; public bool MaxAtk; public double DefAdd, SplashK, SplashR;
+        /// <summary>Tầng của chiêu tăng sức: trường có giá trị đè lên tăng sức của chiêu (Vô Sắc Vô Không: triệt tiêu 15000, Quang Minh Bút Pháp tầng 2 kéo dài 300 giây)</summary>
+        public Buff Buff;
+        /// <summary>Hiệu ứng xấu riêng của tầng, thời gian riêng, gắn thêm bên cạnh hiệu ứng gốc (Kim Chử Trấn Ma định thân 10 giây cộng Phá Ma Chú 60 giây)</summary>
+        public Buff Extra;
+        public SkillUp Clone() => (SkillUp)MemberwiseClone();
         /// <summary>Xác suất lên tầng theo cấp chiêu của JX2 (phần tử i là cấp i + 1, cấp cao hơn mảng lấy phần tử cuối); null là 0. Lõi cộng thêm May Mắn</summary>
         public double[] P;
         public double At(double lv) => P == null || P.Length == 0 ? 0 : P[System.Math.Max(0, System.Math.Min(P.Length, (int)lv) - 1)];
@@ -369,6 +390,25 @@ namespace LacKiem.Core
         public bool Cleanse;
         /// <summary>Nội lực tiêu hao theo phần nội lực tối đa (JX2 cost_mana_percent: Yên Vũ Mê Li 4%), cộng với Mp</summary>
         public double? MpP;
+        /// <summary>Tốn phần sinh lực tối đa của bản thân khi tung (JX2 cost_life_percent: Thiên Kiếp Phần 5%, Vẫn Thương ấn 4% tới 10%), không hạ dưới 1</summary>
+        public double? HpCost;
+        /// <summary>
+        /// Phá phòng (JX2 damage_attack_enemy_def_add: Đại Tu Di Chưởng 1 tới 4): sát thương nhân 1 + DefAdd × số phần trăm tỷ lệ phòng của mục tiêu
+        /// </summary>
+        public double? DefAdd;
+        /// <summary>Hệ số cộng thêm khi đánh quái (JX2 damage_life_monster X%: Linh Miêu Vận 60% tới 150%), cùng tỉ lệ nhịp với Coef</summary>
+        public double? CoefNpc;
+        /// <summary>Xác suất đánh lui mỗi nhịp vùng (JX2 xác suất của imme_knockback: Mị Hoa 40% tới 100%); null là luôn đánh lui</summary>
+        public double? PushP;
+        /// <summary>Bỏ qua phòng thủ của riêng đòn này (phần, 1 là bỏ qua toàn bộ điểm và tỷ lệ phòng: Thiếu Âm Quyết)</summary>
+        public double? Pen;
+        /// <summary>Lực đánh luôn lấy mức tối đa (tầng chiêu SkillUp.MaxAtk đặt cờ này lên bản sao lúc lên tầng)</summary>
+        public bool MaxAtk;
+        /// <summary>
+        /// Luồng kiếm tỏa sau vụ nổ (Rays): hệ số luồng so với hệ số nổ (RayK; Bát Quái Kiếm Khí 220 → 400 so với 400 → 700), mốc tỏa theo
+        /// phần thời gian thi triển (RayAt); tầng chiêu không nhân luồng (JX2 tầng chỉ thay thức nổ)
+        /// </summary>
+        public double? RayK, RayAt;
         /// <summary>
         /// Phần thời gian thi triển tới mốc phát chiêu; null là 0,45 như mọi đòn của người chơi. Chiêu vận công dài (niệm ấn khoảng
         /// 2 giây rồi phát, chủ dự án chốt 18/12/2026) đặt mốc muộn hơn. Director, binh khí bay, động tác đọc cùng giá trị này.

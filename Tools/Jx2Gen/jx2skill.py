@@ -267,6 +267,9 @@ def states(s, lv, as_bad=False):
                 # mất % sinh lực tối đa mỗi giây (Buff.DpsHpP; Truy Hồn ấn chỉ khi di chuyển, Buff.MoveOnly)
                 if z > 0: bad['DpsHpP'] = round(max(bad.get('DpsHpP', 0), z / 100), 4)
                 if m == 'state_move_damage_life_per18': bad['MoveOnly'] = True
+            # mất phần sinh lực mỗi lần tự ra đòn (Buff.CastHurt: Nguyệt Thực Khúc 70 → 118 phần nghìn, Thi Cổ); trước quy về độc giả
+            elif m == 'state_damage_life_when_doskill':
+                if z > 0: bad['CastHurt'] = round(max(bad.get('CastHurt', 0), z / 1000), 4)
             elif m in DOT:
                 v = (x / 100 * KX if x else 0) + z * KZ
                 if m == 'state_gu_poison_damage': v /= 3          # mỗi 3 giây một lần
@@ -323,8 +326,9 @@ def states(s, lv, as_bad=False):
         elif m == 'state_mana_replace_per_damage' and z > 0: put('Dr', z / 200, 0.35)     # nội lực triệt tiêu một phần sát thương (Vô Ngã Tâm Pháp)
         else: known = False
         if known: raw_good.append(m)
-    # trạng thái ghi dạng _dec trên chính mình (Vô Trần Thần Công: lực đánh giảm khi bật)
-    if good and (s.get('UseRange') or 9999) >= 9000:
+    # trạng thái ghi dạng _dec trên chính mình (Vô Trần Thần Công: lực đánh giảm khi bật); chiêu có hiệu ứng chỉ dành cho kẻ địch (mất máu
+    # khi tự ra đòn của Nguyệt Thực Khúc) thì trạng thái tốt là lên kẻ địch, giữ hiệu ứng xấu
+    if good and (s.get('UseRange') or 9999) >= 9000 and 'CastHurt' not in bad:
         for e in magics(s, 'state'):
             if e.get('magic') in ('state_p_attack_percent_dec', 'state_m_attack_percent_dec'):
                 z = mv(e, 'damage_factor_z', lv) or 0
@@ -362,7 +366,7 @@ def states(s, lv, as_bad=False):
 DEBUFF_K = {'state_physical_parmor_per_dec': 'DefP', 'state_magic_parmor_per_dec': 'DefP', 'state_physical_parmor_per_dec_no_ignore': 'DefP',
             'state_magic_parmor_per_dec_no_ignore': 'DefP', 'state_p_attack_percent_dec': 'AtkP', 'state_m_attack_percent_dec': 'AtkP',
             'state_attack_rate_point_reduce': 'Acc', 'state_attack_rate_percent_reduce': 'AccP', 'state_slow': 'Slow',
-            'state_attack_speed_dec': 'AtkSlow', 'state_burst_dec_rate': 'AtkSlow'}
+            'state_attack_speed_dec': 'AtkSlow', 'state_burst_dec_rate': 'AtkSlow', 'state_damage_life_when_doskill': 'CastHurt'}
 
 
 def debuff_k(s, lv):
@@ -375,9 +379,10 @@ def debuff_k(s, lv):
             v = mv(e, 'damage_factor_' + k, lv)
             if not v: continue
             got = True
-            r['%s.%s' % (f, ATTR_OF[k])] = round((1 if f in ('Slow', 'AtkSlow') else -1) * v / (100 if f == 'Acc' else 10000), 6)
+            # CastHurt ghi phần nghìn (trần m 150 là 15%), các trường khác phần trăm
+            r['%s.%s' % (f, ATTR_OF[k])] = round((1 if f in ('Slow', 'AtkSlow', 'CastHurt') else -1) * v / (100 if f == 'Acc' else 100000 if f == 'CastHurt' else 10000), 7)
         m = mv(e, 'damage_factor_m', lv)
-        if got and m: r[f + '.cap'] = round(m if f == 'Acc' else m / 100, 4)
+        if got and m: r[f + '.cap'] = round(m if f == 'Acc' else m / 1000 if f == 'CastHurt' else m / 100, 4)
     return r or None
 
 
@@ -491,6 +496,8 @@ def model(db, s, lv):
     M['mp_ps'] = attr(s, 'cost', 'cost_mana_per_second', lv)
     # nội lực theo phần nội lực tối đa (SkillDef.MpP: Yên Vũ Mê Li 4%)
     M['mp_p'] = (attr(s, 'cost', 'cost_mana_percent', lv) or 0) / 100
+    # tốn phần sinh lực tối đa (SkillDef.HpCost: Thiên Kiếp Phần 5%, Vẫn Thương ấn 4% tới 10%)
+    M['hp_cost'] = (attr(s, 'cost', 'cost_life_percent', lv) or 0) / 100
     M['sk'] = attr(s, 'cost', 'cost_momentum', lv)
     M['horse'] = int(s.get('HorseLimit') or 0)
     ty = s.get('Type')
@@ -591,6 +598,16 @@ def model(db, s, lv):
     M['bad2'] = bad2; M['debuff_k'] = dk
     if M.get('good_dur') is None: M['good_dur'] = persist(s, lv)
     M['push'] = next((knock(x, lv) for x, _, _ in nodes if knock(x, lv)), None)
+    # xác suất đánh lui (Mị Hoa 40% tới 100%; SkillDef.PushP, lõi gieo ở mỗi nhịp vùng)
+    M['push_p'] = next((mv(e, 'probability_factor_x', lv) / 100 for x, _, _ in nodes for e in magics(x, 'damage') + magics(x, 'imme')
+                        if e.get('magic') in ('damage_knockback', 'imme_knockback', 'imme_must_knockback') and mv(e, 'probability_factor_x', lv) is not None), None)
+    # phá phòng (SkillDef.DefAdd: Đại Tu Di Chưởng damage_attack_enemy_def_add 1 tới 4)
+    M['def_add'] = next((mv(e, 'damage_factor_z', lv) / 100 for x in [s] + [y for y, _ in dmg_nodes] for e in magics(x, 'damage')
+                         if e.get('magic') == 'damage_attack_enemy_def_add' and mv(e, 'damage_factor_z', lv)), 0)
+    # hệ số cộng thêm khi đánh quái theo tỉ lệ X% với damage_life (SkillDef.CoefNpc: Linh Miêu Vận 60% tới 150% gấp đôi lên quái)
+    lx = sum(mv(e, 'damage_factor_x', lv) or 0 for x, _ in dmg_nodes[:1] for e in magics(x, 'damage') if e.get('magic') == 'damage_life')
+    nx = sum(mv(e, 'damage_factor_x', lv) or 0 for x, _ in dmg_nodes[:1] for e in magics(x, 'damage') if e.get('magic') == 'damage_life_monster')
+    M['npc_k'] = round(nx / lx, 4) if lx > 0 and 0 < nx <= 1000 else 0
     M['pull'] = any(has_magic(x, ('damage_draw_near',), ('damage',)) for x, _, _ in nodes)
     M['go_near'] = has_magic(s, ('damage_go_near',), ('damage',))
     heal = any(has_magic(x, ('imme_life_point_add', 'imme_life_percent_add', 'imme_revival'), ('imme',)) for x, _, _ in nodes[:3])

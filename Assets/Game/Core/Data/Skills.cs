@@ -410,6 +410,8 @@ namespace LacKiem.Data
             r.Ticks = s.Ticks.HasValue ? Math.Round(V(s.Ticks.Value, h.Ticks, top.Ticks)) : (double?)null; r.Every = N(s.Every, h.Every, top.Every);
             r.Buff = LerpBuff(s.Buff, h.Buff, top.Buff, V); r.Debuff = LerpBuff(s.Debuff, h.Debuff, top.Debuff, V); r.Debuff2 = LerpBuff(s.Debuff2, h.Debuff2, top.Debuff2, V);
             r.Drain = N(s.Drain, h.Drain, top.Drain); r.MpP = N(s.MpP, h.MpP, top.MpP);
+            r.DefAdd = N(s.DefAdd, h.DefAdd, top.DefAdd); r.CoefNpc = N(s.CoefNpc, h.CoefNpc, top.CoefNpc); r.PushP = N(s.PushP, h.PushP, top.PushP);
+            r.HpCost = N(s.HpCost, h.HpCost, top.HpCost); r.RayK = N(s.RayK, h.RayK, top.RayK);
             r.AttrK = LerpMap(s.AttrK, h.AttrK, top.AttrK, V); r.DpsK = LerpMap(s.DpsK, h.DpsK, top.DpsK, V); r.DebuffK = LerpMap(s.DebuffK, h.DebuffK, top.DebuffK, V);
             r.PassiveK = LerpMap(s.PassiveK, h.PassiveK, top.PassiveK, V); r.BuffK = LerpMap(s.BuffK, h.BuffK, top.BuffK, V);
             if (s.Passive != null)
@@ -442,11 +444,24 @@ namespace LacKiem.Data
                     case "Ticks": r.Ticks = Math.Round(v); break; case "Every": r.Every = v; break;
                     case "HpPct": r.HpPct = v; break; case "MaxHit": r.MaxHit = Math.Round(v); break;
                     case "Drain": r.Drain = v; break; case "MpP": r.MpP = v; break;
+                    case "DefAdd": r.DefAdd = v; break; case "CoefNpc": r.CoefNpc = v; break; case "PushP": r.PushP = v; break;
+                    case "HpCost": r.HpCost = v; break; case "RayK": r.RayK = v; break; case "Pen": r.Pen = v; break;
                     default: return false;
                 }
                 return true;
             }
             string head = key.Substring(0, dot), f = key.Substring(dot + 1);
+            // Tầng chiêu theo cấp ("Ups.<i>.Debuff.<trường>", "Ups.<i>.K": Bá Vương Tạ Giáp tầng 2 giảm phòng 16% tới 36%): chép mảng tầng và
+            // tầng đó trước khi đặt, vì bản dựng theo cấp dùng chung mảng Ups với chiêu gốc
+            if (head == "Ups")
+            {
+                int d2 = f.IndexOf('.'); if (d2 < 0 || !int.TryParse(f.Substring(0, d2), out int ui) || r.Ups == null || ui < 0 || ui >= r.Ups.Length) return false;
+                string uf = f.Substring(d2 + 1); var ups = (SkillUp[])r.Ups.Clone(); var u = ups[ui].Clone(); ups[ui] = u; r.Ups = ups;
+                if (uf == "K") { u.K = v; return true; }
+                if (uf.StartsWith("Debuff.", StringComparison.Ordinal)) { u.Debuff = u.Debuff?.Clone(); return u.Debuff != null && u.Debuff.SetNum(uf.Substring(7), v); }
+                if (uf.StartsWith("Buff.", StringComparison.Ordinal)) { u.Buff = u.Buff?.Clone(); return u.Buff != null && u.Buff.SetNum(uf.Substring(5), v); }
+                return false;
+            }
             JsMap<double> M(JsMap<double> m) { m = m ?? new JsMap<double>(); m[f] = v; return m; }
             switch (head)
             {
@@ -485,6 +500,7 @@ namespace LacKiem.Data
             r.LowHp = N(a.LowHp, b.LowHp, c.LowHp); r.LowDefP = N(a.LowDefP, b.LowDefP, c.LowDefP); r.LowMdefP = N(a.LowMdefP, b.LowMdefP, c.LowMdefP);
             r.HurtStun = N(a.HurtStun, b.HurtStun, c.HurtStun); r.HurtSlow = N(a.HurtSlow, b.HurtSlow, c.HurtSlow); r.HurtDown = N(a.HurtDown, b.HurtDown, c.HurtDown);
             r.HurtHeal = N(a.HurtHeal, b.HurtHeal, c.HurtHeal); r.HurtExtend = N(a.HurtExtend, b.HurtExtend, c.HurtExtend);
+            r.CastHurt = N(a.CastHurt, b.CastHurt, c.CastHurt); r.HurtAtkSlow = N(a.HurtAtkSlow, b.HurtAtkSlow, c.HurtAtkSlow); r.PShieldK = N(a.PShieldK, b.PShieldK, c.PShieldK);
             r.Immune = N(a.Immune, b.Immune, c.Immune); r.DpsFlat = N(a.DpsFlat, b.DpsFlat, c.DpsFlat); r.DpsHpP = N(a.DpsHpP, b.DpsHpP, c.DpsHpP);
             if (a.Wound != null) r.Wound = LerpBuff(a.Wound, b.Wound, c.Wound, v);
             r.CcStun = N(a.CcStun, b.CcStun, c.CcStun); r.CcRoot = N(a.CcRoot, b.CcRoot, c.CcRoot); r.CcKnock = N(a.CcKnock, b.CcKnock, c.CcKnock); r.CcSlow = N(a.CcSlow, b.CcSlow, c.CcSlow);

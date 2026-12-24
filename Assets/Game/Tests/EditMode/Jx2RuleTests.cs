@@ -296,7 +296,7 @@ namespace LacKiem.Tests
             Assert.AreEqual(0, Skills.SKILL["jx26"].Buff.Thorns ?? 0, 1e-9, "Kim Chung Tráo bản server không phản đòn");
             var lh = Skills.SKILL["jx40"];
             Assert.AreEqual(0.05, Skills.At(lh, 1).Buff.Thorns ?? 0, 1e-9); Assert.AreEqual(0.2, Skills.At(lh, Skills.MaxLv(lh)).Buff.Thorns ?? 0, 1e-9, "La Hán Trận phản đòn 5% → 20% theo script server");
-            Assert.Greater(Skills.SKILL["jx154"].Buff.Pen ?? 0, 0.5, "Thiếu Âm Quyết bỏ qua phòng ngự");
+            Assert.AreEqual(1, Skills.SKILL["jx154"].Pen ?? 0, 1e-9, "Thiếu Âm Quyết bỏ qua toàn bộ phòng ngự của riêng đòn này (SkillDef.Pen, vòng 4)");
         }
 
         [Test]

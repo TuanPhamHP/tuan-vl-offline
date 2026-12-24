@@ -33,7 +33,7 @@ OVR = {
            'why': 'hồi nội lực khi ngồi thiền; bỏ +25% công đọc nhầm từ dòng nội thương'},
     # Khởi Vũ: state_cast_technique_rate 1% → 5% là xác suất xuất chiêu (lên tầng), không phải tốc ra chiêu; lõi chưa có khóa tâm pháp
     # cộng xác suất lên tầng nên tạm giữ tốc ra chiêu (xem báo cáo đối chiếu 24/12/2026)
-    1166: {'passive': ({'haste': 0.01}, {'haste': 0.05}), 'why': 'tăng tỷ lệ xuất chiêu 5% [tạm đọc là tốc ra chiêu: lõi chưa có xác suất lên tầng trong tâm pháp]'},
+    1166: {'passive': ({'tierP': 0.01}, {'tierP': 0.05}), 'why': 'tăng tỷ lệ xuất chiêu (lên tầng chiêu) 1% → 5%, cộng vào xác suất tầng 2 và tầng 3 (Stats.Tier2, Tier3); trạng thái Khởi Vũ làm điều kiện múa chưa có'},
     # Linh Miêu Vận: giảm chính xác kẻ địch đúng 30 → 150 điểm (state_attack_rate_point_reduce, Buff.Acc điểm JX2; trước quy 10% → 30%)
     # cộng 0,15 → 0,45 × Thân pháp (bộ sinh đọc thành SkillDef.DebuffK); phần đánh quái thêm 60% → 150% lực đánh (damage_life_monster) chưa có
     1167: dict(dance(1167, 0.5, 1, 'vũ đạo 10 giây, mỗi nửa giây một đợt, giảm chính xác kẻ địch quanh thân 30 → 150 điểm, trừ 1 nội lực mỗi giây'),
@@ -113,5 +113,8 @@ OVR = {
            'why': 'bị đánh thì 25% giảm 20% sát thương nhận và tăng 20% tốc chạy trong 3 giây (mức 20% ước lượng)'},
     # Phồn Hoa Mậu (mật tịch, bảng OVR chung giữ phần làm chậm, suy yếu kẻ đánh đã duyệt vòng 3): giãn cách đúng 60 giây (1080 khung) của
     # JX2, trước chỉnh tay 10 giây nên với tăng sức 10 giây gần như duy trì liên tục
-    1253: {'cd': '__bo__', 'why': 'kẻ đánh trúng bị chậm và suy yếu 3 giây; xác suất kéo dài tăng sức thành 15 giây (duyệt vòng 3); giãn cách 60 giây như JX2'},
+    1253: {'cd': '__bo__', 'buff': {'HurtSlow': 0.3, 'HurtDown': 0.1, 'HurtDur': 3, 'HurtExtend': 0.15, 'HurtAtkSlow': 0.2},
+           'lo': {'buff': {'HurtSlow': 0.03, 'HurtDown': 0.01, 'HurtDur': 3, 'HurtExtend': 0.0, 'HurtAtkSlow': 0.02}},
+           'why': 'kẻ đánh trúng bị chậm, suy yếu và giảm tốc xuất chiêu 2% → 20% trong 3 giây (Buff.HurtAtkSlow); xác suất kéo dài tăng sức thành 15 giây (duyệt vòng 3); '
+                  'giãn cách 60 giây như JX2; phần theo Linh hoạt chưa có'},
 }

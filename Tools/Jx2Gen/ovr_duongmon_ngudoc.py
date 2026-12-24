@@ -111,10 +111,14 @@ OVR = {
     # mục tiêu mỗi nhịp và mất thêm 2% → 5% sinh lực mỗi giây chưa có cơ chế trong lõi
     775: {'kind': 'nova', 'follow': True, 'range': 7, 'radius': 4.0, 'ticks': 15, 'every': 1, 'raw': True, 'coef': 1.6, 'cast': 1.5,
           'impact': 0.6, 'flat_npc': 40000,
-          'lo': {'ticks': 10, 'coef': 0.8, 'flat_npc': 20000},
+          'debuff': {'DpsHpP': 0.05}, 'debuff_dur': 10,
+          'lo': {'ticks': 10, 'coef': 0.8, 'flat_npc': 20000, 'debuff': {'DpsHpP': 0.02}, 'debuff_dur': 5},
           'lvtab': {'Ticks': [10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15],
                     'FlatNpc': [20000, 21000, 22000, 23000, 24000, 25000, 26000, 27000, 28000, 30000, 31000, 32000, 33000, 34000, 35000,
-                                36000, 37000, 38000, 39000, 40000]},
+                                36000, 37000, 38000, 39000, 40000],
+                    # kẻ trúng đao Thi Vương (chiêu 557) mất 2% (cấp 1–10), 3% (11–16), 4% (17–19), 5% (20) sinh lực tối đa mỗi giây
+                    'Debuff.DpsHpP': [0.02] * 10 + [0.03] * 6 + [0.04] * 3 + [0.05],
+                    'Debuff.Dur': [5] * 12 + [6, 6.5, 7, 7.5, 8, 8.5, 9, 10]},
           'why': 'Quỷ Vương tồn tại 10 → 15 giây đúng từng cấp, mỗi giây chém kẻ địch quanh: vùng quanh thân mỗi giây, với quái cộng 20.000 '
                  '→ 40.000 như JX2 (hệ số theo lực đánh là ước lượng); một mục tiêu mỗi nhịp và mất sinh lực theo phần trăm chưa có'},
 

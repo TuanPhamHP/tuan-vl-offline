@@ -81,6 +81,7 @@ namespace LacKiem.Data
             if (T(b.HurtSlow) || T(b.HurtDown)) r.Add($"bị đánh trúng: kẻ đánh chậm {Pct(b.HurtSlow ?? 0)}, giảm công và phòng {Pct(b.HurtDown ?? 0)} trong {Num(b.HurtDur ?? 0)} giây");
             if (T(b.HurtHeal)) r.Add($"bị đánh trúng: {Pct(b.HurtHeal.Value)} hồi sinh lực");
             if (T(b.HurtExtend)) r.Add($"bị đánh trúng: {Pct(b.HurtExtend.Value)} kéo dài hiệu quả");
+            if (T(b.HurtAtkSlow)) r.Add($"bị đánh trúng: kẻ đánh giảm tốc ra đòn {Pct(b.HurtAtkSlow.Value)} trong {Num(b.HurtDur ?? 3)} giây");
             if (T(b.Slow)) r.Add($"bản thân đi chậm {Pct(b.Slow.Value)}");
             if (T(b.Dps)) r.Add($"gây {Pct(b.Dps.Value)} lực đánh mỗi giây");
             if (!string.IsNullOrEmpty(b.Basic)) r.Add($"đòn thường thành {Skills.SKILL[b.Basic]?.Name ?? b.Basic}");
@@ -117,7 +118,8 @@ namespace LacKiem.Data
             if (b.Root == true) r.Add("định thân");
             if (b.NoQg == true) r.Add("phong tỏa khinh công");
             if (T(b.Slow)) r.Add($"làm chậm bước chạy {Pct(b.Slow.Value)}");
-            if (T(b.AtkSlow)) r.Add($"giảm tốc ra đòn {Pct(b.AtkSlow.Value)}");
+            if (T(b.AtkSlow)) r.Add(b.AtkSlow.Value > 0 ? $"giảm tốc ra đòn {Pct(b.AtkSlow.Value)}" : $"đối phương ra đòn nhanh hơn {Pct(b.AtkSlow.Value)}");
+            if (T(b.CastHurt)) r.Add($"mỗi lần tự ra đòn mất {Pct(b.CastHurt.Value)} sinh lực tối đa (không kết liễu, thủ lĩnh không bị)");
             if (T(b.DefP)) r.Add($"phòng thủ đối phương {Sign(b.DefP.Value)}{Pct(b.DefP.Value)}");
             if (T(b.AtkP)) r.Add($"lực đánh đối phương {Sign(b.AtkP.Value)}{Pct(b.AtkP.Value)}");
             if (T(b.Dr)) r.Add(b.Dr.Value < 0 ? $"đối phương nhận thêm {Pct(b.Dr.Value)} sát thương" : $"đối phương giảm {Pct(b.Dr.Value)} sát thương nhận vào");
@@ -148,10 +150,24 @@ namespace LacKiem.Data
             // Tầng chỉ thay thức cuối của chiêu (JX2): K là hệ số của thức đó so với thức gốc
             if (Math.Abs(u.K - 1) > 1e-9) parts.Add(u.K >= 1 ? $"thức cuối lực tấn công tăng {Pct(u.K - 1)}" : $"thức cuối lực tấn công giảm {Pct(u.K - 1)} so với thức gốc");
             parts.AddRange(DebuffLines(u.Debuff));
+            parts.AddRange(UpMore(u));
             if (parts.Count == 0) parts.Add("đòn mạnh hơn");
             return parts;
         }
 
+        /// <summary>Các vế thêm của tầng: lực đánh tối đa, phần tiềm năng, phá phòng, đánh lan, tăng sức của tầng, hiệu ứng riêng của tầng</summary>
+        static List<string> UpMore(SkillUp u)
+        {
+            var r = new List<string>();
+            if (u.MaxAtk) r.Add("lực đánh lấy mức tối đa");
+            if (u.AttrK != null) foreach (var kv in u.AttrK) if (kv.Value > 0 && Attrs.ATTRS.Has(kv.Key)) r.Add($"cộng thêm {Num(kv.Value)} mỗi điểm {Attrs.ATTRS[kv.Key].Name}");
+            if (u.DefAdd > 0) r.Add($"phá phòng thêm {Num(u.DefAdd * 100)}");
+            if (u.Flat > 0) r.Add($"cộng {Num(u.Flat)} điểm sát thương");
+            if (u.SplashK > 0) r.Add($"đánh lan {Pct(u.SplashK)} lực đánh quanh mục tiêu" + (u.Push > 0 ? $", đẩy lùi {Num(u.Push)} ô" : ""));
+            if (u.Buff != null) { r.AddRange(BuffLines(u.Buff)); if (u.Buff.Dur > 0) r.Add($"duy trì {Num(u.Buff.Dur)} giây"); }
+            if (u.Extra != null) r.AddRange(DebuffLines(u.Extra));
+            return r;
+        }
         /// <summary>Dòng tầng chiêu: "lên tầng 2 (tên, 15% ở cấp này cộng May Mắn): lực đánh +25%, 50% choáng trong 2 giây"</summary>
         public static List<string> UpLines(SkillDef s, double lv = 0)
         {
@@ -161,6 +177,7 @@ namespace LacKiem.Data
                 var u = s.Ups[i]; var parts = new List<string>();
                 if (Math.Abs(u.K - 1) > 1e-9) parts.Add($"lực đánh {Sign(u.K - 1)}{Pct(u.K - 1)}");
                 parts.AddRange(DebuffLines(u.Debuff));
+                parts.AddRange(UpMore(u));
                 double pr = lv > 0 ? u.At(lv) : 0;
                 string when = pr > 0 ? $"{Pct(pr)} ở cấp này, cộng May Mắn" : "theo May Mắn";
                 r.Add($"lên tầng {i + 2} ({u.Name}, {when}): " + (parts.Count > 0 ? string.Join(", ", parts) : "đòn mạnh hơn"));

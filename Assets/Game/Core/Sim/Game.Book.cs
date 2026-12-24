@@ -106,10 +106,11 @@ namespace LacKiem.Sim
                     double d = b.HurtStunDur ?? 2;
                     AddBuff(foe, new Buff { Id = "hurt:" + b.Id + ":ngu", Name = "Ngủ say", T = d, Dur = d, Stun = true, Sleep = true, Src = p.Id, Good = false });
                 }
-                if (b.HurtSlow > 0 || b.HurtDown > 0)
+                if (b.HurtSlow > 0 || b.HurtDown > 0 || b.HurtAtkSlow > 0)
                 {
-                    double d = b.HurtDur ?? 3, sl = b.HurtSlow ?? 0, dn = b.HurtDown ?? 0;
-                    AddBuff(foe, new Buff { Id = "hurt:" + b.Id + ":cham", Name = "Chậm, suy yếu", T = d, Dur = d, Slow = bossy ? sl * 0.4 : sl, AtkP = -dn, DefP = -dn, Src = p.Id, Good = false });
+                    double d = b.HurtDur ?? 3, sl = b.HurtSlow ?? 0, dn = b.HurtDown ?? 0, asl = b.HurtAtkSlow ?? 0;
+                    AddBuff(foe, new Buff { Id = "hurt:" + b.Id + ":cham", Name = "Chậm, suy yếu", T = d, Dur = d, Slow = bossy ? sl * 0.4 : sl, AtkP = -dn, DefP = -dn,
+                        AtkSlow = asl > 0 ? (bossy ? asl * 0.4 : asl) : (double?)null, Src = p.Id, Good = false });
                 }
                 if (b.HurtHeal > 0 && attrRng.Chance(b.HurtHeal.Value)) HealPlayer(p.St.HpMax * Skills.HURT_HEAL);
                 if (b.HurtExtend > 0 && b.Dur < Skills.HURT_EXTEND && attrRng.Chance(b.HurtExtend.Value))

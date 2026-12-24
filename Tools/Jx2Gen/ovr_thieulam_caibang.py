@@ -48,36 +48,40 @@ OVR = {
          'why': '"tốc độ thi triển tăng 0,05% × Thân pháp (tối đa 10%)" là burst_enhance_rate, tức tốc ra chiêu chứ không phải chí mạng: PassiveK chưa có khóa tốc ra chiêu '
                 'kèm trần nên giữ 5% cố định (bằng 100 Thân pháp); điểm phòng ngự nội công +5, 7, 10 … 25, 30 theo cấp (LvTab, trước thiếu); "hồi phục nội thương" '
                 'không tăng lực đánh: bỏ atkP'},
-    46: {'cast': 1.611, 'lo': {'cast': 0.944, 'flat': 45},
+    46: {'cast': 1.611, 'lo': {'cast': 0.944, 'flat': 45}, 'elem': 'vo',
          'lvtab': {'Flat': [45, 55, 65, 75, 85, 130, 170], 'Cast': [0.944, 0.944, 0.944, 0.944, 0.944, 1.611, 1.611]},
          'why': 'cấp 1 → 5 phát 1 chưởng 70% → 170% cộng 90 → 170 điểm, cấp 6, 7 phát 2 chưởng 120%, 160% cộng 130, 170 điểm mỗi chưởng: lõi dùng chung 2 nhịp nên cấp 1 → 5 '
                 'mỗi nhịp nửa chưởng (hệ số bộ sinh tự chia, điểm cộng thẳng 45 → 85); cấp 6, 7 thi triển 19 khung ở tốc 67% thành 29 khung (1,611 giây, đo trong server). '
-                'Ngũ hành Không, không hồi chiêu, tầng 2 La Hán Phục Hổ lấy lực đánh tối đa chưa làm (bảng chỉnh tay chưa có khóa ngũ hành, Cd 0 là đòn thường, SkillUp chưa có cờ đó)'},
+                'Ngũ hành Không (khóa elem); tầng 2 La Hán Phục Hổ lấy lực đánh tối đa (SkillUp.MaxAtk, bộ sinh đọc state_maximumattack); không hồi chiêu chưa làm (Cd 0 là đòn thường)'},
     47: {'passive': ({'mpGuard': 0.15, 'mpGuardK': 12}, {'mpGuard': 0.35, 'mpGuardK': 12}),
          'lvtab': {'Passive.mpGuard': [0.15, 0.19, 0.23, 0.27, 0.31, 0.35]},
          'why': '"nội lực triệt tiêu 15% → 35% sát thương, 1 nội lực gánh 12 sát thương" (mana_replace_per_damage, mana_replace_damage_per 120): '
                 'khóa tâm pháp mpGuard, mpGuardK (Stats.MpGuard, như Buff.MpGuard của Vô Ngã Tâm Pháp). "Tăng hiệu quả kỹ năng tích trượng" chưa rõ nghĩa'},
     49: {'radius': 0.6, 'debuff': {'NoElem': True, 'Slow': 0.5, 'AtkSlow': 0.3, 'Chance': 0.75},
          'lo': {'debuff': {'NoElem': True, 'Slow': 0, 'AtkSlow': 0, 'Chance': 0.75}},
-         'ups': [{'name': 'Kim Chử Trấn Ma', 'k': 1}],
+         'ups': [{'name': 'Kim Chử Trấn Ma', 'k': 1, 'extra': {'Root': True, '_dur': 10}}],
          'lvtab': {'Debuff.AtkSlow': [0, 0, 0.1, 0.1, 0.1, 0.2, 0.2, 0.3]},
          'why': 'pháp chú lên một đối phương, 75%: chuyển phòng ngự ngũ hành của đối phương thành không thuộc tính 60 giây (không còn tương khắc, '
                 'kháng ngũ hành; trước đây thiếu, chủ dự án báo sai hiệu quả 23/12/2026); giảm tốc chạy 0, 10, 10, 20 … 50%, tốc đánh 0, 0, 10, 10, 10, 20, 20, 30% '
-                'đúng từng cấp. Tầng 2 Kim Chử Trấn Ma định thân 10 giây (chiêu con 199) chưa làm: lõi gộp hiệu ứng tầng vào hiệu ứng gốc với một thời hạn, '
-                'đặt 10 giây thì hiệu ứng gốc 60 giây cũng còn 10 giây; tạm để tầng không thêm gì (bộ sinh chép nhầm chiêu 198 thành chậm 50% mọi cấp). '
-                'JX2 ghi yêu ma thuộc tính âm, game áp mọi mục tiêu'},
+                'đúng từng cấp. Tầng 2 Kim Chử Trấn Ma định thân 10 giây (chiêu con 199) gắn riêng bên cạnh hiệu ứng gốc 60 giây (SkillUp.Extra). '
+                'JX2 ghi yêu ma thuộc tính âm, game áp mọi mục tiêu (chờ chủ dự án chốt)'},
     50: {'buff': {'MdefP': 0.6}, 'lo': {'buff': {'MdefP': 0.2}},
          'why': '"tăng nhiều phòng thủ nội công": nội công góp vào phòng ngự +70% → 250%, quy về nội phòng (MdefP) 20% → 60% (ước lượng) thay cho phòng thủ chung 30%'},
-    53: {'buff': {'PShield': 10000, 'CcRoot': 1.0, 'CcSlow': 1.0, 'CcKnock': 0},
-         'lo': {'buff': {'PShield': 2000, 'CcRoot': 0.5, 'CcSlow': 0.5, 'CcKnock': 0}},
-         'lvtab': {'Buff.CcRoot': [0.5, 0.5, 0.75, 0.75, 1.0, 1.0], 'Buff.CcSlow': [0.5, 0.5, 0.75, 0.75, 1.0, 1.0]},
+    53: {'buff': {'PShield': 10000, 'PShieldK': 10, 'CcRoot': 1.0, 'CcSlow': 1.0, 'CcKnock': 0},
+         'lo': {'buff': {'PShield': 2000, 'PShieldK': 6, 'CcRoot': 0.5, 'CcSlow': 0.5, 'CcKnock': 0}},
+         'ups': [{'buff': {'PShield': 15000}}],
+         'lvtab': {'Buff.CcRoot': [0.5, 0.5, 0.75, 0.75, 1.0, 1.0], 'Buff.CcSlow': [0.5, 0.5, 0.75, 0.75, 1.0, 1.0],
+                   'Ups.0.Buff.PShield': [4000, 6200, 8400, 10600, 12800, 15000]},
+         'desc': 'Thiếu Lâm thiền công. Triệt tiêu sát thương ngoại công nhận vào, tránh định thân và giảm tốc xuất chiêu.',
          'why': 'triệt tiêu 2000 → 10000 điểm sát thương ngoại công, trừ thẳng tới hết (chủ dự án 23/12/2026), cộng thêm theo Gân cốt (JX2 6 → 10 lần theo cấp, '
-                'lõi còn hằng số Skills.PSHIELD_PER_THECHAT); tránh định thân (fetter_immune) và giảm tốc xuất chiêu (attack_burst_dec_immune) 50%, 50%, 75%, 75%, 100%, 100%: '
-                'kháng định thân và kháng làm chậm (trước nhầm kháng đánh lui), lõi còn kẹp trần kháng 70%. Tầng 2 Vô Sắc Vô Không chưa làm (tăng sức chưa có tầng)'},
+                'Buff.PShieldK); tránh định thân (fetter_immune) và giảm tốc xuất chiêu (attack_burst_dec_immune) 50%, 50%, 75%, 75%, 100%, 100%: '
+                'kháng định thân và kháng làm chậm (trước nhầm kháng đánh lui), 100% là miễn hẳn. Tầng 2 Vô Sắc Vô Không triệt tiêu 4000 → 15000 (chiêu 204; '
+                'phần +5 tỷ lệ ngoại phòng chưa có trường trong tăng sức); mô tả client ghi nhầm của Phá Ma Chú nên viết lại'},
     # Thời gian ra chiêu lấy đúng số đo JX2 (Cà Sa 0,83 giây, Sư Tử Hống 0,61 giây; chủ dự án 23/12/2026 thay cho mức giảm 70%, 30% trước đó)
-    52: {'impact': 0.45, 'beats': [(0.45, 0.5), (0.7, 0.5)], 'push': 1.5, 'push_beats': [1, 1.5],
-         'why': 'chủ dự án 23/12/2026: đẩy lùi hai nhịp, nhịp đầu 1 ô, nhịp sau 1,5 ô (mỗi nhịp nửa lực đánh). Tầng 2 Tụ Lãm Càn Khôn chưa đủ: K 1,103 chỉ nhân nhịp '
-                'cuối (JX2 thay cả chưởng), thiếu đòn lan 220% có đẩy lùi quanh mục tiêu (chiêu con 203); ngũ hành Không chưa làm (bảng chỉnh tay chưa có khóa ngũ hành)'},
+    52: {'impact': 0.45, 'beats': [(0.45, 0.5), (0.7, 0.5)], 'push': 1.5, 'push_beats': [1, 1.5], 'elem': 'vo',
+         'ups': [{'name': 'Tụ Lãm Càn Khôn', 'k': 1.103, 'all': True, 'push': 4, 'splash_k': 2.2, 'splash_r': 1.5}],
+         'why': 'chủ dự án 23/12/2026: đẩy lùi hai nhịp, nhịp đầu 1 ô, nhịp sau 1,5 ô (mỗi nhịp nửa lực đánh). Tầng 2 Tụ Lãm Càn Khôn thay cả chưởng (K 1,103 mọi nhịp, '
+                'SkillUp.All), đánh lan 220% quanh mục tiêu có đẩy lùi 4 ô (chiêu con 203, damage_knockback 15; bán kính lan 1,5 ô ước lượng); ngũ hành Không'},
     57: {'lo': {'ticks': 7, 'debuff': {'DefP': -0.2, 'Slow': 0}, 'stance': {'CcStun': _IMM[0], 'CcRoot': _IMM[0], 'CcKnock': _IMM[0], 'CcSlow': _IMM[0]}, 'stance_dur': 7},
          'debuff': {'DefP': -0.6, 'Slow': 0.6},
          'stance': {'CcStun': _IMM[-1], 'CcRoot': _IMM[-1], 'CcKnock': _IMM[-1], 'CcSlow': _IMM[-1]}, 'stance_dur': 15, 'cs': {'Hold': True},
@@ -150,10 +154,12 @@ OVR = {
     119: {'radius': 0.6, 'lo': {'debuff': {'AtkP': -0.1, 'Slow': 0.1, 'Dodge': 0}},
           'why': 'lên một mục tiêu; cấp 1 chậm 10%, lực đánh −10%, né chưa giảm (trước cấp 1 bằng cấp 7)'},
     121: {'radius': 0.6, 'debuff': {'DefP': -0.26}, 'lo': {'debuff': {'DefP': -0.06}},
-          'lvtab': {'Debuff.DefP': [-0.06, -0.09, -0.12, -0.16, -0.19, -0.22, -0.26]},
+          'lvtab': {'Debuff.DefP': [-0.06, -0.09, -0.12, -0.16, -0.19, -0.22, -0.26],
+                    'Ups.0.Debuff.DefP': [-0.16, -0.19, -0.22, -0.26, -0.29, -0.32, -0.36],
+                    'Ups.1.Debuff.DefP': [-0.21, -0.24, -0.27, -0.31, -0.34, -0.37, -0.41]},
           'why': 'giảm 6% → 26% hiệu quả phòng ngự một kẻ địch đúng từng cấp; giảm lực đánh trong dữ liệu bằng 0 nên bỏ AtkP −15% gán mặc định. Phần theo Linh hoạt '
-                 '(0,02% → 0,03% mỗi điểm, trần 50%), xuyên hộ giáp, tầng theo cấp (tầng 2 −16% → −36%, tầng 3 thêm 5 điểm tỷ lệ phòng) chưa làm: hiệu ứng xấu chưa có '
-                 'BuffK, tầng chưa có bảng theo cấp'},
+                 '(0,02% → 0,03% mỗi điểm, trần 50%) bộ sinh đọc thành DebuffK; tầng 2 −16% → −36% theo cấp, tầng 3 thêm 5 điểm tỷ lệ phòng (chiêu 245, 246); '
+                 'xuyên hộ giáp chưa làm (lõi chưa có hộ giáp riêng)'},
     124: {'stance': {'Dr': 0.5, 'CcStun': _IMM[-1], 'CcRoot': _IMM[-1], 'CcKnock': _IMM[-1], 'CcSlow': _IMM[-1]}, 'stance_dur': 10, 'cs': {'Hold': True},
           'lo': {'stance': {'Dr': 0, 'CcStun': _IMM[0], 'CcRoot': _IMM[0], 'CcKnock': _IMM[0], 'CcSlow': _IMM[0]}},
           'lvtab': {'Buff.Dr': [0] * 10 + [0.2, 0.23, 0.26, 0.3, 0.33, 0.36, 0.4, 0.43, 0.46, 0.5],

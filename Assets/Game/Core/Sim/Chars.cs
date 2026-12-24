@@ -259,6 +259,8 @@ namespace LacKiem.Sim
             public double CcStun, CcRoot, CcKnock, CcSlow;
             // Nội lực gánh sát thương của tâm pháp (phần sát thương, sát thương mỗi điểm nội lực); tốc thi triển theo tiềm năng có trần
             public double MpGuard, MpGuardK;
+            // Xác suất lên tầng chiêu cộng thêm của tâm pháp (JX2 state_cast_technique_rate: Khởi Vũ 1% tới 5%), vào cả tầng 2 lẫn tầng 3
+            public double TierP;
             public double ResKim, ResMoc, ResThuy, ResHoa, ResTho;
             // Đợt 7b: phản đòn, bỏ qua phòng ngự, giảm nửa sát thương, giảm tiêu hao nội lực, chuyển sát thương thành nội lực (phần); giết địch hồi (điểm)
             public double Thorns, Pen, HalfDmg, ManaCost, ManaLeech, KillHp, KillMp;
@@ -294,6 +296,7 @@ namespace LacKiem.Sim
                     case "ccSlow": CcSlow += v; break;
                     case "mpGuard": MpGuard += v; break;
                     case "mpGuardK": MpGuardK = Math.Max(MpGuardK, v); break;
+                    case "tierP": TierP += v; break;
                     case "dotRed": DotRed += v; break;
                     case "healIn": HealIn += v; break;
                     case "thorns": Thorns += v; break;
@@ -477,7 +480,7 @@ namespace LacKiem.Sim
                 CcStun = Math.Min(CAPS.CcRes, p.CcStun), CcRoot = Math.Min(CAPS.CcRes, p.CcRoot), CcKnock = Math.Min(CAPS.CcRes, p.CcKnock), CcSlow = Math.Min(CAPS.CcRes, p.CcSlow),
                 DotRed = Math.Min(CAPS.DotRed, cv(C_DOTRED, Attrs.RatingOf(p.DotRed, CAP[C_DOTRED] ?? 0.5))),
                 HealIn = Math.Min(CAPS.HealIn, cv(C_HEALIN, Attrs.RatingOf(p.HealIn, CAP[C_HEALIN] ?? 0.8))), Res = res,
-                Tier2 = Math.Min(CAPS.Tier2, cv(C_TIER2)), Tier3 = Math.Min(CAPS.Tier3, cv(C_TIER3)), Drop = cv(C_DROP) + (tt ? Tt("luck") : 0), LuckGold = cv(C_LUCKGOLD), Stone = cv(C_STONE), Qual = cv(C_QUAL),
+                Tier2 = Math.Min(CAPS.Tier2, cv(C_TIER2) + p.TierP), Tier3 = Math.Min(CAPS.Tier3, cv(C_TIER3) + p.TierP), Drop = cv(C_DROP) + (tt ? Tt("luck") : 0), LuckGold = cv(C_LUCKGOLD), Stone = cv(C_STONE), Qual = cv(C_QUAL),
                 // Hồi theo % mỗi 10 giây của đồ JX2: một phần mười mỗi giây
                 Leech = p.Leech + (tt ? Tt("leech") : 0),
                 HpRegen = (1 + c.Lvl * 0.25 + hpMax * (hpReg + p.HpRegP / 10)) * PillK("hpReg") + (tt ? hpMax * Tt("hpReg") : 0),

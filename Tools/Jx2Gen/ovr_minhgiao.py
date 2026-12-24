@@ -51,8 +51,8 @@ OVR = {
     # Quang Minh Bút Pháp: đổi đòn thường thành chiêu 1118 (Buff.Basic, bộ sinh đọc), chính xác +100 → +300 điểm, tốc đánh 0,01 → 0,2 ×
     # Thân pháp điểm. Lõi chưa có tốc đánh theo Thân pháp nên tốc đánh giữ quy đổi 1% → 20% (ứng với 100 Thân pháp), theo mốc từng cấp
     # của script server (hệ số c 1, 3, 5, 8, 10, 12, 15, 17, 20)
-    1084: {'buff': {'Acc': 300}, 'lo': {'buff': {'Acc': 100}},
-           'why': 'chính xác +100 → +300 điểm; tốc đánh theo Thân pháp 0,01% → 0,2% mỗi điểm (BuffK haste.phanxa); đòn thường thành Quang Minh Bút Pháp Thường (Buff.Basic)'},
+    1084: {'buff': {'Acc': 300}, 'lo': {'buff': {'Acc': 100}}, 'ups': [{'buff': {'_dur': 300}}],
+           'why': 'chính xác +100 → +300 điểm; tốc đánh theo Thân pháp 0,01% → 0,2% mỗi điểm (BuffK haste.phanxa); đòn thường thành Quang Minh Bút Pháp Thường (Buff.Basic); tầng 2 (chiêu 1097) kéo dài 300 giây thay 180'},
     # Huyền Thủy Trận: "Tỷ lệ phòng ngự nội ngoại công giảm 4%" → 16%; bản sinh quy dạng điểm về 15% cố định
     1087: {'debuff': {'DefP': -0.16}, 'lo': {'debuff': {'DefP': -0.04}},
            'why': 'tỉ lệ phòng ngự giảm 4% → 16% theo mô tả, thay 15% cố định'},

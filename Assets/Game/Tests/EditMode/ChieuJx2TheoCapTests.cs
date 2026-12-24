@@ -227,6 +227,57 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void DuLieuVong4Lo3()
+        {
+            // Tầng chiêu: lực đánh tối đa (Nhập Ma Cầu Phật, La Hán Phục Hổ), phá phòng thêm, cộng phần tiềm năng, đánh lan, hiệu ứng riêng của tầng
+            Assert.IsTrue(Skills.SKILL["jx25"].Ups[0].MaxAtk); Assert.IsTrue(Skills.SKILL["jx46"].Ups[0].MaxAtk);
+            Assert.AreEqual("vo", Skills.SKILL["jx46"].Elem); Assert.AreEqual("vo", Skills.SKILL["jx52"].Elem);
+            var tu = Skills.SKILL["jx41"];
+            Assert.AreEqual(0.01, Skills.At(tu, 1).DefAdd.Value, 1e-9); Assert.AreEqual(0.02, Skills.At(tu, 2).DefAdd.Value, 1e-9); Assert.AreEqual(0.04, Skills.At(tu, 7).DefAdd.Value, 1e-9);
+            Assert.AreEqual(0.01, tu.Ups[0].DefAdd, 1e-9); Assert.AreEqual(0.02, tu.Ups[1].DefAdd, 1e-9);
+            Assert.AreEqual(2, Skills.SKILL["jx154"].Ups[0].AttrK["phanxa"], 1e-9); Assert.AreEqual(1, Skills.SKILL["jx154"].Pen.Value, 1e-9);
+            var ks = Skills.SKILL["jx52"].Ups[0]; Assert.IsTrue(ks.All); Assert.AreEqual(2.2, ks.SplashK, 1e-9); Assert.AreEqual(4, ks.Push, 1e-9);
+            var pm = Skills.SKILL["jx49"].Ups[0].Extra; Assert.IsTrue(pm.Root == true); Assert.AreEqual(10, pm.Dur, 1e-9);
+            // Tầng theo cấp (Bá Vương Tạ Giáp tầng 2 −16% → −36%): bản dựng theo cấp không sửa tầng của chiêu gốc
+            var bv = Skills.SKILL["jx121"];
+            Assert.AreEqual(-0.16, Skills.At(bv, 1).Ups[0].Debuff.DefP.Value, 1e-9); Assert.AreEqual(-0.36, bv.Ups[0].Debuff.DefP.Value, 1e-9);
+            Assert.AreEqual(-0.21, Skills.At(bv, 1).Ups[1].Debuff.DefP.Value, 1e-9);
+            // Tầng của tăng sức: Vô Sắc Vô Không triệt tiêu 4000 → 15000, Quang Minh Bút Pháp tầng 2 kéo dài 300 giây
+            var vt = Skills.SKILL["jx53"];
+            Assert.AreEqual(4000, Skills.At(vt, 1).Ups[0].Buff.PShield.Value, 1e-9); Assert.AreEqual(6, Skills.At(vt, 1).Buff.PShieldK.Value, 1e-9); Assert.AreEqual(10, Skills.At(vt, 6).Buff.PShieldK.Value, 1e-9);
+            Assert.AreEqual(300, Skills.SKILL["jx1084"].Ups[0].Buff.Dur, 1e-9);
+            // Luồng tỏa Bát Quái Kiếm Khí 55% → 57% vụ nổ, ở khung 99 trên 108
+            Assert.AreEqual(0.571, Skills.At(Skills.SKILL["jx144"], 7).RayK.Value, 1e-9); Assert.AreEqual(0.917, Skills.SKILL["jx144"].RayAt.Value, 1e-9);
+            // Mất máu khi tự ra đòn (Nguyệt Thực Khúc 7% → 11,8%, trần 15%), từ cấp 4 kẻ địch ra đòn nhanh hơn 50%; Thi Cổ 1% → 3%
+            var nt = Skills.SKILL["jx93"];
+            Assert.AreEqual(0.118, Skills.At(nt, 8).Debuff.CastHurt.Value, 1e-9); Assert.AreEqual(-0.5, Skills.At(nt, 4).Debuff.AtkSlow.Value, 1e-9);
+            Assert.AreEqual(0.15, nt.DebuffK["CastHurt.cap"], 1e-9); Assert.AreEqual(0.03, Skills.At(Skills.SKILL["jx358"], 7).Debuff.CastHurt.Value, 1e-9);
+            // Tốn sinh lực, hệ số riêng với quái, xác suất đánh lui, tấu mỗi mũi một kẻ địch, độc % sinh lực của Thi Vương đao
+            Assert.AreEqual(0.05, Skills.SKILL["jx1058"].HpCost.Value, 1e-9); Assert.AreEqual(0.1, Skills.At(Skills.SKILL["jx1143"], 7).HpCost.Value, 1e-9);
+            Assert.AreEqual(1.5, Skills.At(Skills.SKILL["jx1167"], 7).CoefNpc.Value, 1e-9);
+            Assert.AreEqual(0.4, Skills.SKILL["jx1169"].PushP.Value, 1e-9);
+            Assert.AreEqual(2, Skills.At(Skills.SKILL["jx91"], 1).MaxHit.Value, 1e-9);
+            Assert.AreEqual(0.03, Skills.At(Skills.SKILL["jx775"], 11).Debuff.DpsHpP.Value, 1e-9); Assert.AreEqual(10, Skills.At(Skills.SKILL["jx775"], 20).Debuff.Dur, 1e-9);
+            Assert.AreEqual(0.2, Skills.At(Skills.SKILL["jx1253"], Skills.MaxLv(Skills.SKILL["jx1253"])).Buff.HurtAtkSlow.Value, 1e-9);
+        }
+
+        [Test]
+        public void CoCheLoiVong4Lo3()
+        {
+            // Người múa đi được nhưng không đánh thường, không ra chiêu khác; điệu khác vẫn múa được (Thúy Yên Vũ Tiên)
+            var (g, t) = Dummy("thuyyen", "jx29");
+            g.Use("jx1167"); Run(g, 1);
+            Assert.AreEqual("jx1167", g.Dancing);
+            Assert.AreEqual("busy", g.CanCast(g.BasicId), "đang múa không đánh thường");
+            Assert.AreEqual("ok", g.CanCast("jx1169"), "múa điệu khác được");
+            // Khởi Vũ cộng xác suất lên tầng 1% → 5% vào cả tầng 2, tầng 3
+            var c = Chars.SimChar("Khởi Vũ", BotConfig.DefaultBot()); c.Sect = "thuyyen"; c.Branch = "jx29"; c.Lvl = 60;
+            c.Skills = new JsMap<double> { ["jxb29"] = 1 }; double t2 = Chars.CalcStats(c).Tier2, t3 = Chars.CalcStats(c).Tier3;
+            c.Skills["jx1166"] = Skills.MaxLv(Skills.SKILL["jx1166"]); var st = Chars.CalcStats(c);
+            Assert.AreEqual(0.05, st.Tier2 - t2, 1e-9); Assert.AreEqual(0.05, st.Tier3 - t3, 1e-9);
+        }
+
+        [Test]
         public void MoTaDuChoTrongVaDongSatThuong()
         {
             var ph = new Regex(@"\{(\d+)\}");
