@@ -40,7 +40,8 @@ OVR = {
           'why': 'vòng quanh thân bán kính 1,875 ô, nhát cuối đẩy lùi 2 ô (chủ dự án chốt, JX2 1,73 ô và 4,8 ô); sát thương từng cấp đúng script server'},
     # Ngự Mã Thuật, chủ dự án 23/12/2026: phạm vi ảnh hưởng gấp 2,5 lần bản sinh (2,53 → 6,33 ô), lệch JX2 (19 đơn vị, khoảng 2,53 ô).
     # Hệ số 50% → 150%, giảm tốc 25% → 80% trong 4 → 6 giây, nội lực, hồi chiêu đúng script server
-    730: {'radius': 6.33, 'why': 'phạm vi quanh thân 6,33 ô, gấp 2,5 lần JX2 (chủ dự án chốt); hệ số, giảm tốc, thời gian đúng JX2'},
+    730: {'radius': 6.33, 'note': 'Phạm vi quanh thân 6,33 ô, gấp 2,5 lần JX2.',
+          'why': 'phạm vi quanh thân 6,33 ô, gấp 2,5 lần JX2 (chủ dự án chốt); hệ số, giảm tốc, thời gian đúng JX2'},
     # Bích Nguyệt Phi Tinh Thương, chủ dự án 23/12/2026: bão kích 3 giây, vùng bám người 3 nhịp mỗi giây, hết vùng thì ném thương Phi
     # Tinh Quyết (SkillDef.Throw) vào kẻ địch gần nhất; trong lúc bão kích không tung được chiêu khác (Hold). Server: mỗi nhịp 300% → 450%
     # lực đánh (cấp 1 → 7), giảm tốc 40% trong 2 giây; Phi Tinh Quyết (chiêu 767) 625% → 1000%, tức 2,08 → 2,22 lần một nhịp. Throw chỉ
@@ -112,7 +113,7 @@ OVR = {
     # Kỳ Môn Thuẫn: giữ bản chủ dự án chốt 22/12/2026 ở bảng chung (thế đứng 10 giây, mỗi giây một loạt 10 mũi, hệ số giữ nguyên, tốc
     # chạy 20%), lệch JX2: JX2 bắn 5 loạt cách nhau 2 giây (chiêu 960 → 964), mỗi mũi 60% → 100%, tung chiêu khác thì hủy thế đứng (lõi
     # chưa có). Nội lực đúng server 8, 8, 9, 9, 10
-    739: {'lvtab': {'Mp': [8, 8, 9, 9, 10]},
+    739: {'lvtab': {'Mp': [8, 8, 9, 9, 10]}, 'note': 'Mỗi giây bắn một loạt 10 mũi tỏa 150 độ trong 10 giây, JX2 bắn 5 loạt cách nhau 2 giây.',
           'why': 'không niệm; thế đứng 10 giây đi được với tốc 20%, tăng phòng thủ, khiên chặn đòn bay, mỗi giây một loạt 10 mũi tỏa 150 độ (chủ dự án 22/12/2026, JX2 5 loạt cách 2 giây); tung chiêu khác thì thế đứng tan như JX2 (đòn thường không tính); nội lực đúng từng cấp'},
     # Chánh Khí Tiễn: bắn một mũi tên (đạn tốc 150) mang độc 10 giây; bản sinh thành vùng nổ tại điểm nhắm. Server: mỗi giây mất 88% →
     # 220% lực đánh với quái (22% → 66% với người chơi); độc quy đổi như bộ sinh (X% × 1,5, trần 1,5): 1,32 ở cấp 1, chạm trần từ cấp 2.
@@ -125,9 +126,21 @@ OVR = {
     # tẩm độc 160 điểm trong 10 giây); mọi cấp 50% kháng đánh ngã (state_knockdown_immune, quy về kháng đánh lui). Lõi chỉ làm được cấp 4
     # và kháng; các hiệu ứng kèm đòn (theo cấp, chỉ khi còn tăng sức) chưa có cơ chế. Tiêu hao nội lực +20% ghi ManaCost −0,2 (lõi kẹp
     # phần giảm tiêu hao ở 0 nên chỉ trừ bớt phần giảm từ nơi khác)
-    742: {'kind': 'buff', 'buff': {'AtkP': 0, 'ManaCost': 0, 'CcKnock': 0.5}, 'buff_dur': 600,
-          'lvtab': {'Buff.AtkP': [0, 0, 0, 0.15, 0, 0], 'Buff.ManaCost': [0, 0, 0, -0.2, 0, 0]},
-          'why': 'duy trì 10 phút, mọi cấp kháng đánh ngã 50%; cấp 4 lực đánh +15%, tiêu hao nội lực +20%; hiệu ứng kèm đòn của cấp 1–3, 5, 6 chưa có cơ chế'},
+    # Huyễn Thần quyết (script server): mỗi cấp một hiệu quả riêng, không cộng dồn. Cấp 5 đánh trúng 20% làm chậm đòn 30% trong 2 giây
+    # (state_slow_attack 30 × 65536 + 20), cấp 6 mọi đòn tẩm độc 10 giây 160 điểm (quy Z × 3 / 800 lần công) cộng 0,2 × Nội công, 0,3 × Thân
+    # pháp mỗi giây (state_quench_posion); tầng 2 đánh trúng 5% đánh lui (chiêu 770, 1 ô ước lượng), tầng 3 5% định thân (chiêu 771, 2 giây ước
+    # lượng). Kích hoạt gắn theo tăng sức (Buff.Procs), chỉ kích khi tăng sức còn
+    742: {'kind': 'buff', 'buff_dur': 600,
+          'buff': {'AtkP': 0, 'ManaCost': 0, 'CcKnock': 0.5,
+                   'Procs': [{'Kind': 'atkslow', 'Id': 'jx742:cham', 'V': 0.3, 'Chance': 0.2, 'Dur': 2},
+                             {'Kind': 'poison', 'Id': 'jx742:doc', 'V': 0.6, 'K': {'noinang': 0.2, 'phanxa': 0.3}, 'Chance': 1, 'Dur': 10}]},
+          'ups': [{'buff': {'Procs': [{'Kind': 'push', 'Id': 'jx742:lui', 'V': 1, 'Chance': 0.05, 'Dur': 0}]}},
+                  {'buff': {'Procs': [{'Kind': 'root', 'Id': 'jx742:dinh', 'V': 2, 'Chance': 0.05, 'Dur': 2}]}}],
+          'lvtab': {'Buff.AtkP': [0, 0, 0, 0.15, 0, 0], 'Buff.ManaCost': [0, 0, 0, -0.2, 0, 0],
+                    'Buff.Procs.0.Chance': [0, 0, 0, 0, 0.2, 0], 'Buff.Procs.1.Chance': [0, 0, 0, 0, 0, 1]},
+          'why': 'duy trì 10 phút, mọi cấp kháng đánh ngã 50%; cấp 4 lực đánh +15%, tiêu hao nội lực +20%; cấp 5 đánh trúng 20% làm chậm đòn 30% '
+                 'trong 2 giây; cấp 6 tẩm độc 10 giây; tầng 2, 3 đánh trúng 5% đánh lui, định thân. Cấp 1 ngũ hành ngẫu nhiên, cấp 2 75% sát thương '
+                 'âm, cấp 3 chuyển 50% lực đánh sang nội công chưa có cơ chế'},
     # Lưu Quang Tuyệt Ảnh Tiễn (server): tổng cộng 18 → 36 tiễn (cấp 1 → 7, thêm 3 mỗi cấp), mỗi tiễn 77% → 110% lực đánh, thi triển 4
     # giây, đạn sinh từ giây thứ nhất. Bỏ bản chủ dự án 22/12 (12 hàng × 5 mũi = 60 mũi mọi cấp) theo đề xuất đã duyệt 24/12: ba hàng ở
     # giây 1, 2, 3, mỗi hàng 6 → 12 mũi tỏa hẹp 0,5 rad, nên tổng số mũi đúng JX2 từng cấp. Đứng gần dưới khoảng 5 ô thì dính đủ mọi mũi

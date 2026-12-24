@@ -204,6 +204,8 @@ namespace LacKiem.Runtime.UI
             top.Add(tcol); scroll.Add(top);
 
             scroll.Add(Lbl(s.Desc, 14, D_TEXT));
+            // Chỗ game đổi so với JX2 (SkillDef.Note, chủ dự án chốt)
+            if (!string.IsNullOrEmpty(s.Note)) scroll.Add(Lbl("Khác JX2: " + s.Note, 13, UiB.Dim));
             var eff = new VisualElement { pickingMode = PickingMode.Ignore }; eff.style.marginTop = 6;
             // Phần theo tiềm năng trong mô tả JX2 tính bằng tiềm năng hiện có của nhân vật (cả phần cộng thêm từ đồ, như bảng Nhân vật)
             var pts = g.Player?.St?.Pts;

@@ -356,6 +356,8 @@ def buff_cs(d, dur, good):
     if dur is not None: parts.append('Dur = %s' % num(dur))
     if good is not None: parts.append('Good = %s' % ('true' if good else 'false'))
     for k, v in d.items():
+        # kích hoạt gắn theo tăng sức (Buff.Procs: Huyễn Thần quyết), danh sách dict trường ProcLine
+        if k == 'Procs': parts.append('Procs = new[] { %s }' % ', '.join(proc_cs(p) for p in v)); continue
         # Buff lồng (Buff.Wound: ấn chờ chảy máu), thời gian của nó ở khóa '_dur'
         if isinstance(v, dict): parts.append('%s = %s' % (k, buff_cs({a: b for a, b in v.items() if a != '_dur'}, v.get('_dur'), False if good is not None else None)))
         else: parts.append('%s = %s' % (k, 'true' if v is True else cs(v) if isinstance(v, str) else num(v)))
@@ -425,17 +427,20 @@ def tiers_of(s, maxlv):
 
 def procs_cs(sid):
     """SkillDef.Procs từ khóa 'procs' của bảng chỉnh tay: danh sách dict trường ProcLine (Kind, Id, V, Chance, Dur, On, Self, Buff)"""
-    out = []
-    for p in OVR.get(sid, {}).get('procs') or []:
-        parts = []
-        for k, v in p.items():
-            if k == 'Buff': parts.append('Buff = ' + buff_cs(v, None, True))
-            elif k == 'VLv': parts.append('VLv = new double[] { %s }' % ', '.join(num(x) for x in v))
-            elif k == 'K': parts.append('K = ' + jsmap6(v))
-            elif k == 'KLv': parts.append('KLv = new JsMap<double[]> { %s }' % ', '.join('["%s"] = new double[] { %s }' % (a, ', '.join(repr(round(x, 6)) for x in b)) for a, b in v.items()))
-            else: parts.append('%s = %s' % (k, 'true' if v is True else 'false' if v is False else cs(v) if isinstance(v, str) else num(v)))
-        out.append('new ProcLine { ' + ', '.join(parts) + ' }')
+    out = [proc_cs(p) for p in OVR.get(sid, {}).get('procs') or []]
     return ('Procs = new[] { ' + ', '.join(out) + ' }') if out else None
+
+
+def proc_cs(p):
+    """Một ProcLine C# từ dict trường của nó"""
+    parts = []
+    for k, v in p.items():
+        if k == 'Buff': parts.append('Buff = ' + buff_cs(v, None, True))
+        elif k == 'VLv': parts.append('VLv = new double[] { %s }' % ', '.join(num(x) for x in v))
+        elif k == 'K': parts.append('K = ' + jsmap6(v))
+        elif k == 'KLv': parts.append('KLv = new JsMap<double[]> { %s }' % ', '.join('["%s"] = new double[] { %s }' % (a, ', '.join(repr(round(x, 6)) for x in b)) for a, b in v.items()))
+        else: parts.append('%s = %s' % (k, 'true' if v is True else 'false' if v is False else cs(v) if isinstance(v, str) else num(v)))
+    return 'new ProcLine { ' + ', '.join(parts) + ' }'
 
 
 # Tên hiệu ứng dựng bằng code (SkillFx, chỉ dùng khi chiêu chưa có hiệu ứng gốc JX2) và icon dự phòng theo loại chiêu
@@ -904,7 +909,7 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
                 if k not in POINT_KEYS and k not in CC_BUFF and isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 and (b1.get(k) or 0) < v * 0.3: b1[k] = round(v * 0.3, 3)
         dur1, dur2 = g1.get('buff_dur') or G.get('buff_dur') or 30, G.get('buff_dur') or 30
         f.append('Buff = ' + buff_cs(b1, dur1, True))
-        delta = {k: v for k, v in b2.items() if not isinstance(v, str) and num(v) != num(b1.get(k, 0))}
+        delta = {k: v for k, v in b2.items() if not isinstance(v, (str, list)) and num(v) != num(b1.get(k, 0))}
         if delta or num(dur2) != num(dur1): H.append('Buff = ' + buff_cs(delta, dur2 if num(dur2) != num(dur1) else None, None))
         if G.get('toggle'): f += ['Toggle = true', 'Drain = %s' % num(max(1, mpc(hi['mp'] or 1)))]
         # Giải trừ mọi trạng thái xấu lúc tung (damage_dispell_type)
@@ -950,6 +955,8 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
             cs(u['name']), num(u.get('k', 1)), (', Debuff = ' + buff_cs(u['debuff'], u.get('dur'), False)) if u.get('debuff') else '',
             (', P = new double[] { %s }' % ', '.join(num(x) for x in u['p'])) if u.get('p') and any(u['p']) else '', up_extra(u)) for u in ups))
     if procs_cs(s['id']): f.append(procs_cs(s['id']))
+    # chỗ game đổi so với JX2 do chủ dự án chốt (OVR 'note'), bảng Võ công in dưới mô tả
+    if OVR.get(s['id'], {}).get('note'): f.append('Note = %s' % cs(OVR[s['id']]['note']))
     f += ['Fx = "%s"' % fx, 'Color = "%s"' % color, 'Icon = "%s"' % ICON[kind], 'Desc = %s' % cs(desc)]
     if s['id'] in YQ: f.insert(len(f) - 1, 'Yq = %s' % cs(YQ[s['id']]))
     NOTES[sid] = why

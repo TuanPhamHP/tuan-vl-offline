@@ -111,6 +111,8 @@ namespace LacKiem.Sim
         readonly Rng ccRng;
         /** Gieo gãy khúc khi đang tấu mà trúng đòn (Skills.SONG_BREAK): RNG riêng */
         readonly Rng songRng;
+        /// <summary>Lời nguyền của Tâm Cổ (Buff.Curse): xác suất mỗi giây và trạng thái rơi vào</summary>
+        readonly Rng curseRng;
         /// <summary>RNG riêng của dòng thuộc tính có xác suất (giảm nửa sát thương nhận), chỉ gieo khi có xác suất, không lệch chuỗi chiến đấu</summary>
         readonly Rng attrRng;
         /** Gieo loại vũ khí cho phái có nhiều loại nhập môn (Tân Thủ), tách khỏi RNG chiến đấu */
@@ -140,7 +142,7 @@ namespace LacKiem.Sim
         {
             C = c;
             int s = Js.ToInt32(seed);
-            Rng = new Rng(seed); wearRng = new Rng(s ^ 0x5bd1e995); attrRng = new Rng(s ^ 0x2545f491); wpnRng = new Rng(s ^ 0x6a09e667); procRng = new Rng(s ^ 0x1f83d9ab); qiRng = new Rng(s ^ 0x5be0cd19); qrng = new Rng(s ^ 0x2f6b1c3d); smRng = new Rng(s ^ 0x3c6ef372); smDropRng = new Rng(s ^ 0x1f83d9ab); pouchRng = new Rng(s ^ 0x510e527f); duelRng = new Rng(s ^ 0x1b873593); plantRng = new Rng(s ^ 0x4cf5ad43); bookRng = new Rng(s ^ 0x7137449a); letterRng = new Rng(s ^ 0x2b8e3f1d); ccRng = new Rng(s ^ 0x9b05688c); songRng = new Rng(s ^ 0x5d6a3e1f);
+            Rng = new Rng(seed); wearRng = new Rng(s ^ 0x5bd1e995); attrRng = new Rng(s ^ 0x2545f491); wpnRng = new Rng(s ^ 0x6a09e667); procRng = new Rng(s ^ 0x1f83d9ab); qiRng = new Rng(s ^ 0x5be0cd19); qrng = new Rng(s ^ 0x2f6b1c3d); smRng = new Rng(s ^ 0x3c6ef372); smDropRng = new Rng(s ^ 0x1f83d9ab); pouchRng = new Rng(s ^ 0x510e527f); duelRng = new Rng(s ^ 0x1b873593); plantRng = new Rng(s ^ 0x4cf5ad43); bookRng = new Rng(s ^ 0x7137449a); letterRng = new Rng(s ^ 0x2b8e3f1d); ccRng = new Rng(s ^ 0x9b05688c); songRng = new Rng(s ^ 0x5d6a3e1f); curseRng = new Rng(s ^ 0x7a3b9c51);
             // Nạp save đang ở trấn thì luôn về điểm tới: save cũ lưu tọa độ của trấn 36 × 36 (thanh-tri.md mục 6), mà SAVE_V không đổi
             // Save nhắc tới map không còn trong dữ liệu thì về Lạc Hà Trấn thay vì ném lỗi
             if (c.Map == null || !World.MAP.Has(c.Map)) c.Map = World.HOME;
@@ -341,6 +343,21 @@ namespace LacKiem.Sim
                 }
             }
             if (ended) a.Buffs = a.Buffs.FindAll(x => x.T > 0);
+            // Lời nguyền (Buff.Curse: Tâm Cổ): mỗi giây gieo, trúng thì rơi vào một trạng thái ngẫu nhiên trong CurseDur giây; boss chỉ chảy máu
+            List<Buff> cursed = null;
+            foreach (var b in a.Buffs)
+            {
+                if (!(b.Curse > 0) || !(b.T > 0)) continue;
+                b.CurseT = (b.CurseT ?? 1) - dt; if (b.CurseT > 0) continue; b.CurseT += 1;
+                if (curseRng.Chance(b.Curse.Value)) (cursed ??= new List<Buff>()).Add(b);
+            }
+            if (cursed != null) foreach (var b in cursed)
+                {
+                    double d = b.CurseDur ?? 2; int k = a.Def?.Boss == true ? 3 : (int)curseRng.Int(0, 3);
+                    var nb = new Buff { Id = b.Id + ":nguyen", Name = b.Name, T = d, Dur = d, Src = b.Src, Color = b.Color, Good = false };
+                    if (k == 0) nb.Stun = true; else if (k == 1) { nb.Stun = true; nb.Sleep = true; } else if (k == 2) nb.Root = true; else nb.Bleed = true;
+                    AddBuff(a, nb);
+                }
         }
         /// <summary>
         /// Lượng máu một nhịp độc nửa giây của Buff b trên a: Dps (đã gồm phần theo lực đánh, tiềm năng, điểm cố định) cộng phần sinh lực tối đa

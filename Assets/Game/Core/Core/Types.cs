@@ -244,6 +244,16 @@ namespace LacKiem.Core
         public double? HurtAtkSlow;
         /// <summary>Phần triệt tiêu cộng thêm mỗi điểm Thể Chất (Vô Tướng Thần Công 6 tới 10 lần Gân cốt theo cấp); null là Skills.PSHIELD_PER_THECHAT</summary>
         public double? PShieldK;
+        /// <summary>
+        /// Hiệu ứng kích hoạt chỉ khi tăng sức còn (Huyễn Thần quyết: cấp 5 đánh trúng 20% làm chậm đòn 30% trong 2 giây, cấp 6 tẩm độc);
+        /// Game.GearProcs gieo cùng các dòng đồ. Chance từng dòng theo cấp đặt bằng LvTab "Buff.Procs.&lt;i&gt;.Chance"
+        /// </summary>
+        public ProcLine[] Procs;
+        /// <summary>
+        /// Lời nguyền (JX2 state_random_curse: Tâm Cổ): mỗi giây xác suất Curse rơi vào một trạng thái ngẫu nhiên (choáng, ngủ, định thân,
+        /// chảy máu) trong CurseDur giây; gieo bằng RNG riêng. CurseT là đồng hồ đếm giây của lõi
+        /// </summary>
+        public double? Curse, CurseDur, CurseT;
         public Buff Clone() => (Buff)MemberwiseClone();
         /// <summary>Đặt một trường số theo tên (bảng SkillDef.LvTab "Buff.&lt;tên&gt;"); false là tên chưa hỗ trợ</summary>
         public bool SetNum(string f, double v)
@@ -268,7 +278,17 @@ namespace LacKiem.Core
                 case "Immune": Immune = v; break;
                 case "DpsFlat": DpsFlat = v; break; case "DpsHpP": DpsHpP = v; break;
                 case "CastHurt": CastHurt = v; break; case "HurtAtkSlow": HurtAtkSlow = v; break; case "PShieldK": PShieldK = v; break;
-                default: return false;
+                case "Curse": Curse = v; break; case "CurseDur": CurseDur = v; break;
+                default:
+                    // "Procs.<i>.<Chance|V|Dur>": chép mảng và dòng đó trước khi đặt (bản sao Buff dùng chung mảng với chiêu gốc)
+                    if (f.StartsWith("Procs.", System.StringComparison.Ordinal) && Procs != null)
+                    {
+                        var ps = f.Split('.'); if (ps.Length != 3 || !int.TryParse(ps[1], out int pi) || pi < 0 || pi >= Procs.Length) return false;
+                        var arr = (ProcLine[])Procs.Clone(); var q = arr[pi].Clone(); arr[pi] = q;
+                        switch (ps[2]) { case "Chance": q.Chance = v; break; case "V": q.V = v; break; case "Dur": q.Dur = v; break; default: return false; }
+                        Procs = arr; return true;
+                    }
+                    return false;
             }
             return true;
         }
@@ -575,6 +595,8 @@ namespace LacKiem.Core
         /// lệch đường thẳng cấp 1 tới Hi; Skills.At đặt đè lên số nội suy (Skills.SetLv)
         /// </summary>
         public JsMap<double[]> LvTab;
+        /// <summary>Ghi chú chỗ game đổi so với JX2 (chủ dự án chốt), bảng Võ công in thêm một dòng dưới mô tả chiêu</summary>
+        public string Note;
         /// <summary>
         /// Mô tả tâm pháp theo từng dòng EffectDesc của client JX2 (chủ dự án 24/12/2026: bảng Võ công phải ghi đúng mô tả và hiệu quả từng
         /// tầng như JX2). "{0}" thay bằng LineVals[i] ở cấp đang xem; dòng mở đầu "?" thì ẩn khi số đó bằng 0; LineOn[i] false là dòng game

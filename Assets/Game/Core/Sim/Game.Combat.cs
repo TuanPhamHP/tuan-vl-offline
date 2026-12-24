@@ -35,7 +35,8 @@ namespace LacKiem.Sim
             return "ok";
         }
         /// <summary>Nội lực một lần tung chiêu: giảm theo dòng Giảm tiêu hao nội lực của đồ và Buff cùng tên, tối đa giảm 60%</summary>
-        double MpCost(SkillDef sd) => ((sd.Gather ? GatherMp() : sd.Mp) + (sd.MpP ?? 0) * Player.St.MpMax) * (1 - Math.Max(0, Math.Min(0.6, Player.St.ManaCost + Mod(Player, ModK.ManaCost))));
+        // Giảm tiêu hao kẹp 60%; âm là tốn thêm (Huyễn Thần quyết cấp 4 +20%), tối đa gấp đôi
+        double MpCost(SkillDef sd) => ((sd.Gather ? GatherMp() : sd.Mp) + (sd.MpP ?? 0) * Player.St.MpMax) * (1 - Math.Max(-1, Math.Min(0.6, Player.St.ManaCost + Mod(Player, ModK.ManaCost))));
         /// <summary>
         /// Tầm tung khi có mục tiêu: chiêu quanh thân (nova) chỉ trúng trong bán kính của nó, nên lệnh đánh phải đi vào trong bán kính đó
         /// (trước dùng tầm 7 ô, tung từ xa rồi đánh vào khoảng không)
@@ -345,6 +346,8 @@ namespace LacKiem.Sim
             r.Dodge = up.Dodge ?? r.Dodge; r.Speed = up.Speed ?? r.Speed; r.Pdef = up.Pdef ?? r.Pdef; r.Mdef = up.Mdef ?? r.Mdef; r.Dmg = up.Dmg ?? r.Dmg;
             r.PShield = up.PShield ?? r.PShield; r.PShieldK = up.PShieldK ?? r.PShieldK; r.MdefP = up.MdefP ?? r.MdefP; r.Acc = up.Acc ?? r.Acc;
             r.AccP = up.AccP ?? r.AccP; r.Pen = up.Pen ?? r.Pen; r.Thorns = up.Thorns ?? r.Thorns; r.Immune = up.Immune ?? r.Immune;
+            // Kích hoạt của tầng cộng thêm vào kích hoạt của tăng sức (Huyễn Thần quyết tầng 2 đánh lui 5%, tầng 3 định thân 5%)
+            if (up.Procs != null) { var ps = new List<ProcLine>(r.Procs ?? new ProcLine[0]); ps.AddRange(up.Procs); r.Procs = ps.ToArray(); }
             return r;
         }
         /// <summary>Hiệu ứng xấu của tầng chiêu: chép hiệu ứng gốc rồi đè các trường tầng có ghi (thời gian, choáng, định thân, chậm, tỉ lệ)</summary>
@@ -745,7 +748,7 @@ namespace LacKiem.Sim
             if (sd?.Debuff2 != null && dst.Hp > 0 && (!Tr(sd.Debuff2.Chance) ? sd.Debuff2.Chance == null : ccRng.Chance(Math.Min(1, sd.Debuff2.Chance.Value))))
                 PutDebuff(src, dst, sd, sd.Debuff2, sd.Id + "+", pvp);
             // Hiệu ứng kích hoạt (dòng đồ, chiêu khai báo Procs): người chơi đánh trúng quái, hoặc quái đánh trúng người chơi; không trong trận lôi đài
-            if (procs.Count > 0 && !pvp)
+            if ((procs.Count > 0 || (Player.Buffs.Count > 0 && Player.Buffs.Exists(b => b.Procs != null))) && !pvp)
             {
                 if (src == Player && dst.Kind == "mob") GearProcs(dst, t, "hit");
                 else if (dst == Player && src.Kind == "mob") GearProcs(src, t, "hurt");
@@ -1023,6 +1026,18 @@ namespace LacKiem.Sim
                 var pr = procs[i]; if (foe.Hp <= 0 || Player.Hp <= 0) return;
                 if ((pr.On ?? "hit") != on || !attrRng.Chance(pr.Chance)) continue;
                 ApplyProc(pr, foe, t);
+            }
+            // Kích hoạt gắn theo tăng sức đang còn (Buff.Procs: Huyễn Thần quyết); xác suất 0 thì không gieo
+            var bs = Player.Buffs;
+            for (int i = 0; i < bs.Count; i++)
+            {
+                var ps = bs[i].Procs; if (ps == null) continue;
+                foreach (var pr in ps)
+                {
+                    if (foe.Hp <= 0 || Player.Hp <= 0) return;
+                    if ((pr.On ?? "hit") != on || !(pr.Chance > 0) || !attrRng.Chance(pr.Chance)) continue;
+                    ApplyProc(pr, foe, t);
+                }
             }
         }
         /// <summary>

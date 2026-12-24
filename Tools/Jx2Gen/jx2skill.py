@@ -236,7 +236,10 @@ def states(s, lv, as_bad=False):
             if m == 'state_sleep': bad['Stun'] = True; bad['Sleep'] = True
             elif m in CC_STUN: bad['Stun'] = True
             elif m == 'state_fetter': bad['Root'] = True
-            elif m == 'state_random_curse': bad['Stun'] = True; cc_ch = max(cc_ch or 0, 0.3)
+            # lời nguyền (Tâm Cổ): z = số giây × 65536 + phần nghìn xác suất mỗi giây rơi vào trạng thái ngẫu nhiên (Buff.Curse, CurseDur);
+            # trước quy về choáng 30%
+            elif m == 'state_random_curse':
+                if z > 0: bad['Curse'] = round((int(z) & 0xFFFF) / 1000, 4); bad['CurseDur'] = int(z) >> 16
             elif m == 'state_block_qinggong': bad['NoQg'] = True     # phong tỏa khinh công (Game.CanLeap, chủ dự án 23/12/2026)
             elif m == 'state_slow': bad['Slow'] = max(bad.get('Slow', 0), min(0.85, abs(z or c * 5) / 100))
             elif m in ('state_slow_attack', 'state_attack_speed_dec', 'state_burst_dec_rate'):

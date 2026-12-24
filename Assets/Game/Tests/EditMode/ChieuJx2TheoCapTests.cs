@@ -278,6 +278,31 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void Vong4Lo4()
+        {
+            // Tâm Cổ: cổ 90 giây (cấp 6–7: 60), mỗi giây 1,8% → 4% rơi vào trạng thái ngẫu nhiên 2 giây (cấp 6: 3 giây)
+            var tc = Skills.SKILL["jx360"];
+            Assert.AreEqual(0.018, Skills.At(tc, 1).Debuff.Curse.Value, 1e-9); Assert.AreEqual(90, Skills.At(tc, 1).Debuff.Dur, 1e-9);
+            Assert.AreEqual(0.04, Skills.At(tc, 6).Debuff.Curse.Value, 1e-9); Assert.AreEqual(3, Skills.At(tc, 6).Debuff.CurseDur.Value, 1e-9); Assert.AreEqual(60, Skills.At(tc, 6).Debuff.Dur, 1e-9);
+            Assert.IsNull(tc.Debuff.Stun, "bỏ choáng 30% quy đổi cũ");
+            // Huyễn Thần quyết: mỗi cấp một hiệu quả, kích hoạt gắn theo tăng sức; tầng thêm đánh lui, định thân
+            var ht = Skills.SKILL["jx742"];
+            Assert.AreEqual(0.2, Skills.At(ht, 5).Buff.Procs[0].Chance, 1e-9); Assert.AreEqual(0, Skills.At(ht, 5).Buff.Procs[1].Chance, 1e-9);
+            Assert.AreEqual(1, Skills.At(ht, 6).Buff.Procs[1].Chance, 1e-9); Assert.AreEqual(0, Skills.At(ht, 6).Buff.Procs[0].Chance, 1e-9);
+            Assert.AreEqual(0.2, ht.Buff.Procs[0].Chance, 1e-9, "bảng theo cấp không sửa kích hoạt của chiêu gốc");
+            Assert.AreEqual("push", ht.Ups[0].Buff.Procs[0].Kind); Assert.AreEqual("root", ht.Ups[1].Buff.Procs[0].Kind);
+            Assert.IsFalse(string.IsNullOrEmpty(Skills.SKILL["jx739"].Note)); Assert.IsFalse(string.IsNullOrEmpty(Skills.SKILL["jx730"].Note));
+            // Lời nguyền rơi vào trạng thái ngẫu nhiên; kích hoạt theo tăng sức kích khi đánh trúng
+            var (g, t) = Dummy("duonggia", "jx18"); var p = g.Player;
+            var cu = Bad("nguyen", 10); cu.Curse = 1; cu.CurseDur = 2; t.Buffs.Add(cu); Run(g, 1.2);
+            Assert.IsTrue(t.Buffs.Exists(b => b.Id == "nguyen:nguyen"), "lời nguyền phát tác");
+            t.Buffs.Clear();
+            p.Buffs.Add(new Buff { Id = "kich", Name = "kich", T = 60, Dur = 60, Good = true, Procs = new[] { new ProcLine { Kind = "slow", Id = "thu", V = 0.5, Chance = 1, Dur = 3 } } });
+            g.Attack(t.Id, null, false); Run(g, 2);
+            Assert.IsTrue(t.Buffs.Exists(b => b.Id == "gear:thu" && b.Slow > 0), "tăng sức có kích hoạt: đánh trúng thì làm chậm");
+        }
+
+        [Test]
         public void MoTaDuChoTrongVaDongSatThuong()
         {
             var ph = new Regex(@"\{(\d+)\}");

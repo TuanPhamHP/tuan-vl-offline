@@ -90,12 +90,28 @@ namespace LacKiem.Data
             if (T(b.CcRoot)) r.Add($"kháng định thân {Pct(b.CcRoot.Value)}");
             if (T(b.CcKnock)) r.Add($"kháng đánh lui {Pct(b.CcKnock.Value)}");
             if (T(b.CcSlow)) r.Add($"giảm {Pct(b.CcSlow.Value)} ảnh hưởng của làm chậm");
+            if (b.Procs != null) foreach (var pr in b.Procs) { var t = ProcText(pr); if (t != null) r.Add(t); }
             if (b.MoveDel == true) r.Add("bước đi thì mất");
             if (b.AtkDel == true) r.Add("ra đòn thì mất");
             else if (b.CastDel == true) r.Add("tung chiêu khác thì mất");
             return r;
         }
 
+        /// <summary>Vế của một hiệu ứng kích hoạt gắn theo tăng sức (Buff.Procs); xác suất 0 ở cấp này thì không in</summary>
+        static string ProcText(ProcLine pr)
+        {
+            if (!(pr.Chance > 0)) return null; string ch = pr.Chance >= 1 ? "" : $"{Pct(pr.Chance)} ";
+            switch (pr.Kind)
+            {
+                case "atkslow": return $"đánh trúng {ch}làm chậm đòn đối phương {Pct(pr.V)} trong {Num(pr.Dur)} giây";
+                case "slow": return $"đánh trúng {ch}làm chậm đối phương {Pct(pr.V)} trong {Num(pr.Dur)} giây";
+                case "poison": return $"đánh trúng {ch}tẩm độc {Num(pr.Dur)} giây";
+                case "push": return $"đánh trúng {ch}đánh lui đối phương";
+                case "root": return $"đánh trúng {ch}định thân đối phương {Num(pr.V)} giây";
+                case "stun": return $"đánh trúng {ch}choáng đối phương {Num(pr.V)} giây";
+                default: return null;
+            }
+        }
         static readonly string[] K_WHAT = { "lực đánh", "ngoại phòng", "nội phòng", "chính xác", "tốc thi triển" };
         /// <summary>Các vế trị số theo thuộc tính (SkillDef.PassiveK, BuffK): "ngoại phòng cộng thêm 70% Thể Chất"</summary>
         public static List<string> KLines(JsMap<double> k)
@@ -119,6 +135,7 @@ namespace LacKiem.Data
             if (b.NoQg == true) r.Add("phong tỏa khinh công");
             if (T(b.Slow)) r.Add($"làm chậm bước chạy {Pct(b.Slow.Value)}");
             if (T(b.AtkSlow)) r.Add(b.AtkSlow.Value > 0 ? $"giảm tốc ra đòn {Pct(b.AtkSlow.Value)}" : $"đối phương ra đòn nhanh hơn {Pct(b.AtkSlow.Value)}");
+            if (T(b.Curse)) r.Add($"mỗi giây {Pct(b.Curse.Value)} rơi vào trạng thái ngẫu nhiên (choáng, ngủ, định thân, chảy máu) {Num(b.CurseDur ?? 2)} giây");
             if (T(b.CastHurt)) r.Add($"mỗi lần tự ra đòn mất {Pct(b.CastHurt.Value)} sinh lực tối đa (không kết liễu, thủ lĩnh không bị)");
             if (T(b.DefP)) r.Add($"phòng thủ đối phương {Sign(b.DefP.Value)}{Pct(b.DefP.Value)}");
             if (T(b.AtkP)) r.Add($"lực đánh đối phương {Sign(b.AtkP.Value)}{Pct(b.AtkP.Value)}");

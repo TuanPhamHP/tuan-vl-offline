@@ -500,6 +500,7 @@ namespace LacKiem.Data
             r.LowHp = N(a.LowHp, b.LowHp, c.LowHp); r.LowDefP = N(a.LowDefP, b.LowDefP, c.LowDefP); r.LowMdefP = N(a.LowMdefP, b.LowMdefP, c.LowMdefP);
             r.HurtStun = N(a.HurtStun, b.HurtStun, c.HurtStun); r.HurtSlow = N(a.HurtSlow, b.HurtSlow, c.HurtSlow); r.HurtDown = N(a.HurtDown, b.HurtDown, c.HurtDown);
             r.HurtHeal = N(a.HurtHeal, b.HurtHeal, c.HurtHeal); r.HurtExtend = N(a.HurtExtend, b.HurtExtend, c.HurtExtend);
+            r.Curse = N(a.Curse, b.Curse, c.Curse); r.CurseDur = N(a.CurseDur, b.CurseDur, c.CurseDur);
             r.CastHurt = N(a.CastHurt, b.CastHurt, c.CastHurt); r.HurtAtkSlow = N(a.HurtAtkSlow, b.HurtAtkSlow, c.HurtAtkSlow); r.PShieldK = N(a.PShieldK, b.PShieldK, c.PShieldK);
             r.Immune = N(a.Immune, b.Immune, c.Immune); r.DpsFlat = N(a.DpsFlat, b.DpsFlat, c.DpsFlat); r.DpsHpP = N(a.DpsHpP, b.DpsHpP, c.DpsHpP);
             if (a.Wound != null) r.Wound = LerpBuff(a.Wound, b.Wound, c.Wound, v);

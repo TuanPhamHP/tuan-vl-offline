@@ -146,11 +146,10 @@ OVR = {
           'lvtab': {'Debuff.Dur': [90, 90, 90, 90, 90, 9, 60]},
           'why': 'thả một con cổ lên một mục tiêu, không lan vùng; cổ sống 90 giây ở cấp 1–5, 9 giây ở cấp 6, 60 giây ở cấp 7 (đúng script '
                  'server); mất máu mỗi lần mục tiêu ra chiêu chưa có'},
-    # Tâm Cổ: mỗi giây 1,8% → 3,5% rơi vào trạng thái phụ ngẫu nhiên kéo dài 2 giây, cổ sống 90 → 60 giây. Bản sinh thành choáng 60 giây
-    # với xác suất 30%; giữ choáng 2 giây, xác suất 30% (xấp xỉ một lần phát tác) tới khi lõi có cơ chế gieo trạng thái theo nhịp trên cổ
-    360: {'radius': 0.8, 'debuff': {'Stun': True, 'Chance': 0.3}, 'debuff_dur': 2,
-          'why': 'trạng thái phụ ngẫu nhiên chỉ kéo dài 2 giây (trước bị thành choáng 60 giây); một mục tiêu; gieo mỗi giây suốt thời gian '
-                 'cổ chưa có'},
+    # Tâm Cổ (script server): cổ sống 90 giây (cấp 1–5), 60 giây (cấp 6–7); mỗi giây xác suất 1,8%, 2,1%, 2,4%, 2,7%, 3%, 4%, 3,5% rơi
+    # vào một trạng thái ngẫu nhiên (hỗn loạn, ngủ, choáng, tê liệt, định thân, chảy máu) trong 2 giây (cấp 6: 3 giây); bộ sinh đọc
+    # state_random_curse thành Buff.Curse, CurseDur, lõi quy trạng thái về choáng, ngủ, định thân, chảy máu
+    360: {'radius': 0.8, 'lvtab': {'Debuff.Dur': [90, 90, 90, 90, 90, 60, 60]}, 'why': 'cổ bám mục tiêu 90 → 60 giây, mỗi giây 1,8% → 4% rơi vào trạng thái ngẫu nhiên 2 → 3 giây; một mục tiêu'},
     # Vạn Cổ Thực Thiên: đàn cổ bò chậm (tốc 4) tồn tại 30 giây (đạn sống 540 khung, sát thương mỗi 18 khung, vùng 16 đơn vị), ai chạm
     # mỗi giây mất máu 70% → 120% lực đánh cộng 300 → 440 điểm (script server), quy đổi 2,2 → 3,5 lần công mỗi giây, vượt trần 1,5 của lõi
     # ở mọi cấp nên đặt bằng trần. Mô hình bỏ qua vùng vì đạn có tốc độ, ra một lần độc 1 giây với xác suất 65% (của chảy máu phụ)
