@@ -30,8 +30,62 @@ namespace LacKiem.Sim
         /// <summary>Kho Thế Lực: khóa (TheLuc.HerbKey, PillKey, SeedKey) → số lượng; giữ thứ tự thêm vào</summary>
         public JsMap<double> Store;
         public List<TlLog> Log;
-        /// <summary>Id kế tiếp cho ô đất, đệ tử</summary>
+        /// <summary>Id kế tiếp cho ô đất, đệ tử, linh thú, đơn ủy thác</summary>
         public double NextId;
+        /// <summary>Linh thú viên: các con đang nuôi, số khẩu phần trong máng, Linh Phì chưa nhặt</summary>
+        public List<TlBeast> Beasts;
+        public double Trough, Dung;
+        /// <summary>Bảng ủy thác: các đơn đang treo, ngày sớm nhất có đơn mới</summary>
+        public List<TlOrder> Orders;
+        public double OrderNext;
+        /// <summary>Thời tiết hôm nay (TheLuc.WEATHERS); thương nhân du phương đang ghé (null là không) và ngày sớm nhất ghé lần sau</summary>
+        public string Weather;
+        public TlMerchant Merchant;
+        public double MerchantNext;
+    }
+
+    /// <summary>Thương nhân du phương: ngày rời đi (hết ngày đó), các món đang bày</summary>
+    public class TlMerchant
+    {
+        public double Until;
+        public List<TlOffer> Offers;
+    }
+
+    /// <summary>
+    /// Một món của thương nhân: loại (seed, beast, recipe, buy), mã, bậc tối thiểu khi thu mua, đơn giá (linh thạch), số còn lại (bán ra hay
+    /// thu vào)
+    /// </summary>
+    public class TlOffer
+    {
+        public string Kind, Item;
+        public double Min, Price, N;
+    }
+
+    /// <summary>
+    /// Một linh thú: loại (TheLuc.BEASTS), số ngày đã ăn no (đủ Grow là trưởng thành), số ngày đói liền, sản vật chưa nhặt, ngày tích tới sản
+    /// vật kế, ngày tích tới Linh Phì kế
+    /// </summary>
+    public class TlBeast
+    {
+        public double Id;
+        public string Kind;
+        public double Age, Hungry, Ready, Prog, DungProg;
+    }
+
+    /// <summary>Một đơn ủy thác: người đặt, các dòng hàng, thưởng linh thạch, uy vọng, ngày hết hạn (hết ngày đó thì bỏ)</summary>
+    public class TlOrder
+    {
+        public double Id;
+        public string From;
+        public List<TlOrderLine> Lines;
+        public double Lt, Uy, Due;
+    }
+
+    /// <summary>Một dòng hàng: loại (herb, pill, sv), mã món, bậc hay phẩm tối thiểu, số lượng</summary>
+    public class TlOrderLine
+    {
+        public string Kind, Item;
+        public double Min, N;
     }
 
     /// <summary>
@@ -46,12 +100,16 @@ namespace LacKiem.Sim
         public bool Stolen;
         public string OrderCrop;
         public double OrderGrade;
+        /// <summary>Số ngày Linh Phì còn tác dụng (cây tăng 2 ngày tuổi mỗi ngày); lệnh cho đệ tử tự bón ô đang lớn</summary>
+        public double Fert;
+        public bool OrderFert;
     }
 
     /// <summary>Mẻ đang luyện: đan phương, hỏa hầu, ngày còn lại, kết quả (quyết định lúc khai lò), phẩm, số viên, bậc chủ dược đã dùng</summary>
     public class TlBrew
     {
-        public string Recipe, Fire;
+        /// <summary>Extra là sản vật làm dẫn dược (null là không dùng)</summary>
+        public string Recipe, Fire, Extra;
         public double Days;
         public bool Ok;
         public double Qual, Out, Grade;
@@ -69,6 +127,8 @@ namespace LacKiem.Sim
         public double Root, Wit, Body, Loyal;
         public string Job, NextJob;
         public double Hurt, Trip, Paid, GiftDay;
+        /// <summary>Tiềm năng (trần của ba chỉ số), điểm luyện đã tích cho lần lên tay nghề kế của chỉ số theo việc</summary>
+        public double Pot, Exp;
     }
 
     /// <summary>Một dòng nhật ký: ngày Thế Lực, loại (dien, dan, detu, kho, the_luc), nội dung</summary>

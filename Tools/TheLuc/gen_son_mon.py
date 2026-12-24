@@ -19,6 +19,9 @@ from gen_art import OUT, S, canvas, ell, finish, glow, line, poly, shade, write_
 TW, TH, N = 120, 60, 14
 WORLD_W, WORLD_H = 1920, 1080
 ORIGIN = (960, 150)
+# Linh thú viên (a0, b0, a1, b1) và chỗ lối vào trên cạnh a0 (khớp TheLucView.PEN, PEN_GATE)
+PEN = (10.4, 4.6, 13.5, 9.6)
+PEN_GATE = 7.0
 
 PAPER = (236, 230, 214)
 INK = (58, 58, 52, 255)
@@ -301,6 +304,163 @@ def dog(frame):
     return finish(im, 'sm_cho_%d' % frame)
 
 
+def chicken(frame):
+    """Linh Kê: gà trắng đuôi ngọc bích, mào đỏ; khung 0, 1 đổi chân, gật đầu"""
+    w, h = 64 * K, 56 * K
+    im = canvas(w, h)
+    d = KDraw(ImageDraw.Draw(im))
+    white, jade = (250, 248, 240), (90, 170, 150)
+    ell(d, 32, 51, 15, 4, (40, 40, 30, 70))
+    leg = 3 if frame else -3
+    for x, s_ in ((28, 1), (36, -1)):
+        line(d, [(x, 40), (x + s_ * leg * 0.5, 50)], (220, 160, 60, 255), 2.5)
+    for i, (ang, ln) in enumerate(((-40, 18), (-60, 20), (-80, 16))):
+        a = math.radians(ang)
+        line(d, [(20, 30), (20 + math.cos(a) * -ln * 0.7, 30 + math.sin(a) * ln)], shade(jade, 1 + i * 0.08) + (255,), 5)
+    ell(d, 32, 32, 15, 11, white + (255,), INK, 1.1)
+    d.arc([S(22), S(26), S(38), S(40)], 200, 330, fill=shade(white, 0.85) + (255,), width=S(2))
+    hy = 15 + (1 if frame else 0)
+    ell(d, 44, hy + 2, 8, 8, white + (255,), INK, 1.1)
+    poly(d, [(41, hy - 5), (44, hy - 10), (46, hy - 6), (49, hy - 9), (49, hy - 3)], (220, 60, 50, 255), INK, 0.8)
+    poly(d, [(51, hy + 1), (57, hy + 3), (51, hy + 5)], (236, 180, 60, 255), INK, 0.8)
+    ell(d, 47, hy + 9, 2, 3, (220, 60, 50, 255))
+    ell(d, 46, hy + 1, 1.5, 1.6, (30, 24, 20, 255))
+    return finish(im, 'sm_ga_%d' % frame)
+
+
+def deer(frame):
+    """Bạch Lộc: hươu trắng đốm nhạt, gạc nhung; khung 0, 1 đổi chân"""
+    w, h = 96 * K, 92 * K
+    im = canvas(w, h)
+    d = KDraw(ImageDraw.Draw(im))
+    fur, spot, dark = (246, 240, 228), (226, 210, 186), (120, 100, 80)
+    ell(d, 46, 86, 28, 5, (40, 40, 30, 70))
+    leg = 4 if frame else -4
+    for x, s_ in ((30, 1), (36, -1), (58, 1), (64, -1)):
+        line(d, [(x, 60), (x + s_ * leg * 0.6, 84)], shade(fur, 0.85) + (255,), 5)
+        ell(d, x + s_ * leg * 0.6, 84, 2.8, 2, dark + (255,))
+    ell(d, 47, 54, 24, 14, fur + (255,), INK, 1.2)
+    for x, y in ((38, 50), (48, 48), (56, 53), (44, 57)):
+        ell(d, x, y, 3, 2.2, spot + (255,))
+    ell(d, 22, 50, 5, 4, fur + (255,), INK, 1)
+    poly(d, [(60, 48), (68, 36), (78, 38), (70, 56)], fur + (255,), INK, 1.1)
+    ell(d, 76, 36, 10, 8, fur + (255,), INK, 1.1)
+    poly(d, [(82, 34), (92, 39), (84, 43)], fur + (255,), INK, 1)
+    ell(d, 91, 39, 2, 1.6, (40, 30, 24, 255))
+    poly(d, [(68, 31), (60, 25), (70, 29)], fur + (255,), INK, 0.8)
+    velvet = (196, 140, 100, 255)
+    line(d, [(73, 29), (68, 16), (60, 8)], velvet, 3)
+    line(d, [(69, 19), (74, 10)], velvet, 2.4)
+    line(d, [(64, 12), (60, 16)], velvet, 2)
+    line(d, [(79, 29), (82, 16), (90, 8)], velvet, 3)
+    line(d, [(82, 18), (88, 16)], velvet, 2.4)
+    ell(d, 78, 35, 1.6, 1.8, (30, 24, 20, 255))
+    return finish(im, 'sm_huou_%d' % frame)
+
+
+def trough(full):
+    """Máng ăn gỗ đặt chéo theo trục a; full thì có cỏ Thanh Linh Thảo xanh ngọc"""
+    w, h = 140, 90
+    im = canvas(w, h)
+    d = ImageDraw.Draw(im)
+    ell(d, 70, 72, 58, 12, (40, 40, 30, 60))
+    wood = (150, 112, 78)
+    P = [(18, 46), (98, 6), (122, 18), (42, 58)]
+    poly(d, [(18, 46), (42, 58), (42, 74), (18, 62)], shade(wood, 0.8) + (255,), INK, 1)
+    poly(d, [(42, 58), (122, 18), (122, 34), (42, 74)], wood + (255,), INK, 1)
+    poly(d, P, shade(wood, 1.12) + (255,), INK, 1.2)
+    inner = [(26, 46), (98, 12), (114, 20), (42, 54)]
+    poly(d, inner, (96, 70, 50, 255))
+    if full:
+        rnd = random.Random(3)
+        for _ in range(40):
+            t = rnd.uniform(0.05, 0.95)
+            x, y = 34 + (106 - 34) * t, 50 - 34 * t
+            line(d, [(x, y), (x + rnd.uniform(-5, 5), y - rnd.uniform(6, 13))], (90 + rnd.randint(0, 40), 190, 160, 255), 2)
+    for x, y in ((24, 62), (118, 32)):
+        line(d, [(x, y), (x, y + 10)], shade(wood, 0.6) + (255,), 3)
+    return finish(im, 'sm_mang_%d' % (1 if full else 0))
+
+
+def notice_board():
+    """Bảng ủy thác: hai cột gỗ, mái nhỏ, tấm ván dán ba tờ đơn"""
+    w, h = 170, 190
+    im = canvas(w, h)
+    d = ImageDraw.Draw(im)
+    cx, by = 85, 176
+    ell(d, cx, by, 62, 12, (40, 40, 30, 60))
+    for x in (cx - 52, cx + 52):
+        poly(d, [(x - 5, by), (x + 5, by), (x + 5, by - 150), (x - 5, by - 150)], PILLAR + (255,), INK, 1.2)
+    poly(d, [(cx - 60, by - 52), (cx + 60, by - 52), (cx + 60, by - 136), (cx - 60, by - 136)], (196, 160, 112, 255), INK, 1.4)
+    for i in range(4):
+        line(d, [(cx - 58, by - 72 - i * 18), (cx + 58, by - 72 - i * 18)], (176, 140, 96, 255), 1.4)
+    poly(d, [(cx - 76, by - 136), (cx + 76, by - 136), (cx + 58, by - 162), (cx - 58, by - 162)], ROOF + (255,), INK, 1.4)
+    line(d, [(cx - 58, by - 162), (cx + 58, by - 162)], shade(ROOF, 0.5) + (255,), 3)
+    for i, (x, y, col) in enumerate(((cx - 34, by - 96, (246, 240, 224)), (cx + 2, by - 100, (240, 220, 200)), (cx + 36, by - 92, (246, 240, 224)))):
+        poly(d, [(x - 15, y - 26), (x + 15, y - 26), (x + 15, y + 26), (x - 15, y + 26)], col + (255,), INK, 0.8)
+        for k in range(4):
+            line(d, [(x - 9, y - 16 + k * 9), (x + 9, y - 16 + k * 9)], (90, 90, 80, 255), 1.2)
+        ell(d, x, y - 24, 2.5, 2.5, (180, 50, 40, 255))
+    poly(d, [(cx + 22, by - 70), (cx + 50, by - 70), (cx + 50, by - 58), (cx + 22, by - 58)], (180, 50, 40, 255))
+    return finish(im, 'sm_bang')
+
+
+def merchant():
+    """Thương nhân du phương: áo nâu, nón lá, gùi hàng to sau lưng, tấm vải bày hàng trước mặt (hũ, bao hạt, cuộn đan phương)"""
+    w, h = 170 * K // 2, 150 * K // 2
+    w, h = 170, 150
+    im = canvas(w * K, h * K)
+    d = KDraw(ImageDraw.Draw(im))
+    ell(d, 85, 134, 70, 12, (40, 40, 30, 60))
+    # Tấm vải bày hàng (hình thoi) với vài món
+    poly(d, [(40, 126), (92, 102), (146, 126), (94, 148)], (176, 70, 60, 255), INK, 1)
+    for x, y, col in ((70, 122, (220, 190, 120)), (96, 118, (110, 170, 150)), (120, 128, (200, 120, 180))):
+        ell(d, x, y, 8, 6, col + (255,), INK, 0.8)
+        ell(d, x, y - 5, 5, 3, shade(col, 0.8) + (255,))
+    poly(d, [(98, 136), (118, 132), (118, 138), (98, 142)], (240, 226, 190, 255), INK, 0.8)
+    # Người: chân, áo, gùi, đầu, nón
+    cx = 52
+    line(d, [(cx - 5, 100), (cx - 6, 118)], (60, 50, 40, 255), 4)
+    line(d, [(cx + 5, 100), (cx + 6, 118)], (60, 50, 40, 255), 4)
+    poly(d, [(cx + 10, 50), (cx + 34, 46), (cx + 36, 98), (cx + 12, 102)], (150, 112, 70, 255), INK, 1.2)
+    for i in range(4):
+        line(d, [(cx + 12, 60 + i * 10), (cx + 35, 56 + i * 10)], (120, 86, 50, 255), 1.2)
+    poly(d, [(cx - 15, 106), (cx + 15, 106), (cx + 12, 66), (cx - 12, 66)], (150, 100, 70, 255), INK, 1.2)
+    poly(d, [(cx - 12, 84), (cx + 12, 84), (cx + 12, 88), (cx - 12, 88)], (90, 60, 40, 255))
+    line(d, [(cx - 11, 70), (cx - 18, 90)], (150, 100, 70, 255), 5)
+    line(d, [(cx + 11, 70), (cx + 16, 88)], (150, 100, 70, 255), 5)
+    ell(d, cx, 54, 13, 13, (240, 214, 186, 255), INK, 1.1)
+    ell(d, cx - 5, 55, 1.6, 2, (40, 30, 24, 255))
+    ell(d, cx + 5, 55, 1.6, 2, (40, 30, 24, 255))
+    line(d, [(cx - 6, 63), (cx + 6, 63)], (60, 40, 30, 255), 1.4)
+    poly(d, [(cx - 30, 48), (cx, 26), (cx + 30, 48)], (214, 190, 130, 255), INK, 1.2)
+    for i in range(1, 4):
+        line(d, [(cx - 30 + i * 7.5, 48 - i * 5.5), (cx + 30 - i * 7.5, 48 - i * 5.5)], (180, 150, 90, 255), 1)
+    return finish(im, 'sm_thuong_nhan')
+
+
+def weather_layers():
+    """Lớp phủ thời tiết cho sân: mưa (vệt xiên mảnh, lặp được theo chiều dọc), sương (mảng trắng mờ)"""
+    rnd = random.Random(11)
+    w, h = 960, 540
+    im = canvas(w, h)
+    d = ImageDraw.Draw(im)
+    for _ in range(420):
+        x, y = rnd.uniform(0, w), rnd.uniform(0, h)
+        ln = rnd.uniform(14, 30)
+        for dy in (0, -h, h):
+            line(d, [(x, y + dy), (x - ln * 0.35, y + dy + ln)], (230, 240, 250, rnd.randint(90, 160)), rnd.uniform(0.8, 1.4))
+    a = finish(im, 'sm_mua')
+    im = Image.new('RGBA', (w * S(1), h * S(1)), (255, 255, 255, 0))
+    d = ImageDraw.Draw(im)
+    for _ in range(26):
+        x, y = rnd.uniform(-80, w + 80), rnd.uniform(60, h - 40)
+        ell(d, x, y, rnd.uniform(120, 260), rnd.uniform(30, 60), (250, 250, 246, rnd.randint(70, 130)))
+    im = im.filter(ImageFilter.GaussianBlur(S(28)))
+    b = finish(im, 'sm_suong')
+    return [a, b]
+
+
 def ground():
     """Nền: giấy, núi mờ phía xa, sân đất cỏ hình thoi, đường đá, tường thấp sau, hàng rào trước, cây, đá, ao"""
     w, h = WORLD_W, WORLD_H
@@ -373,8 +533,45 @@ def ground():
             line(d, [(x, y), (x, y - 26)], (150, 130, 90, 255), 3)
         p, q = iso(a, b), iso(a + da * (N - 0.5), b + db * (N - 0.5))
         line(d, [(p[0], p[1] - 18), (q[0], q[1] - 18)], (150, 130, 90, 255), 2)
-    # Ao nhỏ góc trái
-    px, py = iso(11.6, 7.0)
+    # Linh thú viên bên phải ruộng (khớp TheLucView.PEN): nền đất cỏ, chuồng gà ở góc sau, rào gỗ thấp, chừa lối vào phía đường đá
+    pa0, pb0, pa1, pb1 = PEN
+    poly(d, [iso(pa0, pb0), iso(pa1, pb0), iso(pa1, pb1), iso(pa0, pb1)], (190, 196, 150, 255))
+    for _ in range(90):
+        x, y = iso(rnd.uniform(pa0 + 0.2, pa1 - 0.2), rnd.uniform(pb0 + 0.2, pb1 - 0.2))
+        ell(d, x, y, rnd.uniform(4, 10), rnd.uniform(2, 4), (176, 166, 128, 200))
+    # Chuồng gà nhỏ ở góc sau
+    hx, hy = iso(pa0 + 0.7, pb0 + 0.6)
+    poly(d, [(hx - 40, hy), (hx, hy + 20), (hx + 40, hy), (hx + 40, hy - 34), (hx, hy - 14), (hx - 40, hy - 34)], (226, 210, 180, 255), INK, 1)
+    poly(d, [(hx - 50, hy - 30), (hx, hy - 8), (hx + 50, hy - 30), (hx, hy - 64)], (150, 96, 60, 255), INK, 1.2)
+    poly(d, [(hx - 8, hy + 16), (hx + 8, hy + 16), (hx + 8, hy - 2), (hx - 8, hy - 2)], (90, 60, 40, 255))
+    # Đống rơm
+    sx, sy = iso(pa1 - 0.6, pb0 + 0.7)
+    ell(d, sx, sy - 10, 30, 18, (226, 200, 120, 255), (170, 140, 70, 255), 1)
+    for _ in range(12):
+        line(d, [(sx + rnd.uniform(-22, 22), sy - rnd.uniform(4, 24)), (sx + rnd.uniform(-26, 26), sy - rnd.uniform(4, 24))], (200, 170, 90, 255), 1)
+    def fence(a0, b0, a1, b1, gap=None):
+        n = int(max(abs(a1 - a0), abs(b1 - b0)) * 2.5)
+        for i in range(n + 1):
+            t = i / n
+            a, b = a0 + (a1 - a0) * t, b0 + (b1 - b0) * t
+            if gap and gap[0] <= (b if a0 == a1 else a) <= gap[1]:
+                continue
+            x, y = iso(a, b)
+            line(d, [(x, y), (x, y - 24)], (140, 100, 64, 255), 3)
+        for k, hh in enumerate((10, 19)):
+            if gap:
+                segs = [(a0, b0, a1 if a0 != a1 else a0, gap[0] if a0 == a1 else b0), (a0 if a0 == a1 else a1, gap[1] if a0 == a1 else b0, a1, b1)]
+            else:
+                segs = [(a0, b0, a1, b1)]
+            for (u0, v0, u1, v1) in segs:
+                p, q = iso(u0, v0), iso(u1, v1)
+                line(d, [(p[0], p[1] - hh), (q[0], q[1] - hh)], (160, 118, 76, 255), 2.2)
+    fence(pa0, pb0, pa1, pb0)
+    fence(pa0, pb0, pa0, pb1, gap=(PEN_GATE - 0.45, PEN_GATE + 0.45))
+    fence(pa1, pb0, pa1, pb1)
+    fence(pa0, pb1, pa1, pb1)
+    # Ao nhỏ ở vườn sau, giữa chính điện và đan phòng
+    px, py = iso(7.0, 1.7)
     ell(d, px, py, 70, 30, (170, 200, 196, 255), (120, 150, 150, 255), 1.5)
     for _ in range(5):
         ell(d, px + rnd.uniform(-40, 40), py + rnd.uniform(-12, 12), 8, 4, (110, 150, 110, 255))
@@ -396,13 +593,13 @@ def ground():
             for _ in range(4):
                 ly = y - rnd.uniform(30, 100) * s
                 line(d, [(bx, ly), (bx + rnd.uniform(-18, 18) * s, ly - 6)], (120, 170, 120, 220), 2)
-    for (a, b, kind) in [(0.8, 4.5, 'pine'), (0.6, 7.5, 'bamboo'), (4.5, 0.7, 'pine'), (8.0, 0.6, 'maple'), (13.3, 5.5, 'pine'), (13.2, 9.8, 'maple'),
-                         (11.5, 12.8, 'bamboo'), (12.6, 8.4, 'pine')]:
+    for (a, b, kind) in [(0.8, 4.5, 'pine'), (5.6, 0.5, 'bamboo'), (4.5, 0.7, 'pine'), (8.4, 0.6, 'maple'),
+                         (11.5, 12.8, 'bamboo'), (0.6, 9.4, 'bamboo')]:
         x, y = iso(a, b)
         {'pine': pine, 'maple': maple, 'bamboo': bamboo}[kind](x, y, 1.1)
     for _ in range(14):
         a, b = rnd.uniform(0.6, N - 0.6), rnd.uniform(0.6, N - 0.6)
-        if 3 < a < 12 and 3 < b < 12:
+        if 3 < a < 12 and 3 < b < 12 or PEN[0] - 0.3 < a < PEN[2] + 0.3 and PEN[1] - 0.3 < b < PEN[3] + 0.3 or a < 2.4 and 5.4 < b < 7.4:
             continue
         x, y = iso(a, b)
         ell(d, x, y, rnd.uniform(8, 16), rnd.uniform(5, 8), STONE + (255,), shade(STONE, 0.7) + (255,), 1)
@@ -601,7 +798,8 @@ def main():
         for fr in (0, 1):
             made.append(disciple(f, fr))
     for fr in (0, 1):
-        made.append(dog(fr))
+        made += [dog(fr), chicken(fr), deer(fr)]
+    made += [trough(False), trough(True), notice_board(), merchant()] + weather_layers()
     print('đã vẽ %d tranh sơn môn' % len(made))
 
 

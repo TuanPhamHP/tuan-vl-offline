@@ -45,7 +45,7 @@ Nguyên tắc:
 
 | Có | Chưa làm |
 |---|---|
-| 4 ô đất, 3 loại cây | Lai giống, thời tiết |
+| 4 ô đất, 3 loại cây | Lai giống, thời tiết (thời tiết agent đã thêm ở mục 9) |
 | 3 đan phương, 1 lò | Đan độc, đan dị biến |
 | 2 đệ tử, 4 công việc | Đệ tử chiến đấu, đệ tử tu luyện |
 | Thế lực cấp 1 và 2 | Chiến tranh giữa các thế lực |
@@ -326,6 +326,64 @@ Agent tự quyết khi code (24/12/2026, chủ dự án bảo không hỏi; ch�
 
 Đo ngày 24/12/2026 (40 nhân vật, có sâu bệnh và chữa ngay, chưa có đệ tử nên không có lương): trồng 4 ô Thanh Linh Thảo, luyện Hồi Khí Đan văn hỏa rồi bán thì trung bình 647 linh thạch sau 30 ngày (khởi đầu 100); bán Thanh Linh Thảo thô thì 357. Khớp mục 8 (khoảng 590) và đúng hướng "luyện rồi bán lời hơn bán thô". Lên cấp 2 thì 500 linh thạch đủ sau khoảng 30 ngày, nhưng 50 uy vọng chậm hơn: ước tính mỗi ngày luyện được khoảng 0,8 uy vọng (mẻ thành +1, Thượng phẩm thêm +3) cộng 10 từ hai lần chiêu mộ, nên khoảng 45 ngày, tức 45 phút chơi (chưa đo).
 
-Chỗ trong code: `Core/Data/TheLuc.cs` (số liệu), `Core/Sim/TheLucState.cs` (khối save `theLuc`), `Core/Sim/Game.TheLuc.cs` (logic, lệnh `Tl*`), `Runtime/UI/TheLucView.cs` (khu sơn môn, lớp phủ toàn màn hình mở từ nút Thế Lực ở hàng icon trên cùng, `Hud.SonMon`), `Runtime/UI/TheLucArt.cs`, `Tools/TheLuc/gen_art.py` (cây, dược liệu, đan, lò) và `Tools/TheLuc/gen_son_mon.py` (sân, các tòa, cảnh trong, đệ tử, chó; lưới isometric khớp `TheLucView`), tranh trong `Resources/Ui/TheLuc`, test `TheLucTests`. Chụp: `-lk-tour jx100 -lk-theluc -lk-panel sm:son_mon:plot,sm:dan!,sm:kho:kho,sm:detu:detu,sm:dien` (`!` hủy mẻ đang luyện trước, `+` lên cấp 2 trước).
+### Phần thêm khi chủ dự án bảo "làm thêm kỹ hơn nữa về game play" (24/12/2026)
 
-Chưa làm: bế quan (đã bỏ), Thế Lực cấp 3 đến 5 và lò cấp 3 (khóa trong cấu hình), nhiệm vụ trao đan phương Trúc Cơ Đan, đệ tử chiến đấu, tu vi và đột phá (giao diện nối `TlAddCultivation`, `TlBreakthroughBonus` để trống), nuôi con vật ở Linh Điền (chủ dự án nhắc khi duyệt giao diện, tài liệu chưa có luật; chó ở sân sơn môn chỉ để trang trí).
+Agent tự quyết các luật dưới đây (chủ dự án bảo không hỏi, chọn hướng cày lâu hơn, không đụng hệ thống ngoài Thế Lực). Mọi số nằm trong `TheLuc.cs`. Khối save `theLuc` lên phiên bản 2; save phiên bản 1 nạp được, thiếu trường thì nhận giá trị trống.
+
+**Linh thú viên** (chủ dự án nhắc khi duyệt: "Linh điền mở ô trồng cây nuôi con vật y hệt các game dạng nông trại"). Khu rào bên phải ruộng, có chuồng gà, máng ăn, đống rơm. Số chỗ theo cấp Thế Lực: 2, 4, 6, 9, 12.
+
+| Linh thú | Giá con non | Lớn sau | Ăn mỗi ngày | Sản vật | Linh Phì |
+|---|---|---|---|---|---|
+| Linh Kê | 40 | 5 ngày | 1 Thanh Linh Thảo | 1 Linh Kê Noãn mỗi 2 ngày | 1 mỗi 4 ngày |
+| Bạch Lộc | 300 | 12 ngày | 2 Thanh Linh Thảo | 1 Lộc Nhung mỗi 6 ngày | 1 mỗi 2 ngày |
+
+- Linh thú ăn ở máng (tối đa 30 khẩu phần), người chơi bấm Đổ đầy máng để lấy Thanh Linh Thảo trong kho, bậc thấp trước. Chỉ ngày ăn no mới tính tuổi và tiến tới sản vật; trưởng thành rồi thì từ hôm sau mới bắt đầu ra sản vật.
+- Đói: máng không đủ khẩu phần thì con đó đói; đói 4 ngày liền thì bỏ chuồng, mất hẳn (cùng tinh thần "cây chết là mất hết").
+- Mỗi con giữ tối đa 3 sản vật chưa nhặt, đầy thì ngừng ra. Linh Phì chưa nhặt tối đa 10 cả viên. Nhặt bằng nút Nhặt sản vật hay Thu tất cả.
+- Bán linh thú trưởng thành được nửa giá con non; con non không bán được, chỉ thả đi.
+- Việc mới của đệ tử là **Chăn nuôi**: mỗi ngày đổ đầy máng từ kho rồi nhặt sản vật, Linh Phì về kho. Mỗi lần nhặt một con có (thể lực × 0,25)% thêm 1. Chỉ tính người có thể lực cao nhất.
+- Thứ tự ngày thêm bước 4b sau bước 4 (đệ tử làm việc): linh thú ăn ở máng, lớn, ra sản vật, xét bỏ chuồng. Sản vật ra hôm nay thì đệ tử nhặt hôm sau.
+
+**Linh Phì.** Bón vào ô đang lớn hay đã chín, 5 ngày tới cây tăng 2 ngày tuổi mỗi ngày (cả cây chín, nên lên bậc nhanh hơn). Ô còn phì thì chưa bón thêm, cây sâu bệnh phải chữa trước; ngày bệnh vẫn trừ ngày phì. Ô có lệnh mới "tự bón Linh Phì" thì đệ tử trồng trọt bón khi cây đang lớn mà hết phì. Bán được 2 linh thạch.
+
+**Dẫn dược** khi khai lò, không bắt buộc, mỗi mẻ một món: Linh Kê Noãn +10 điểm phẩm (bán 8), Lộc Nhung +8% tỷ lệ thành và +12 điểm phẩm (bán 60). Lấy luôn lúc khai lò, hủy mẻ thì mất.
+
+**Bảng ủy thác** ở góc sân trái, gần chính điện:
+
+- Tối đa 3 đơn. Còn chỗ thì cứ 2 ngày có thêm một đơn; giao xong hay từ chối cũng chờ đủ 2 ngày. Mở Thế Lực có sẵn một đơn.
+- Mỗi đơn đòi 1 món (60%), 2 món (32%) hay 3 món (8%), khác nhau. Chỉ đòi thứ Thế Lực làm ra được lúc đó: dược liệu (Trúc Cơ Quả từ cấp 2), đan của đan phương đã học, sản vật của linh thú đang nuôi. Có thể đòi bậc hay phẩm tối thiểu; hàng cao hơn mức đòi vẫn nhận, lấy bậc thấp trước.
+- Thưởng: linh thạch = giá bán gốc của hàng ở mức tối thiểu × 1,4 tới 2,0; uy vọng = 1 + giá trị ÷ 40, tối đa 8. Hạn 6 tới 12 ngày, quá hạn thì bỏ, không phạt.
+- Người đặt là tên chung chung trong thành (hiệu thuốc, tiêu cục, khách điếm...), danh sách ở `TheLuc.ORDER_FROM`, tên tạm chờ chủ dự án duyệt.
+
+**Tay nghề đệ tử.**
+
+- Mỗi đệ tử có tiềm năng = chỉ số cao nhất lúc làm ứng viên + 10 tới 30, tối đa 100; ứng viên hiện tiềm năng trước khi chiêu mộ. Phí chiêu mộ giữ công thức cũ.
+- Mỗi ngày làm việc không bị thương được 1 điểm luyện vào chỉ số của việc: trồng trọt luyện linh căn; phụ luyện luyện ngộ tính, chỉ ngày lò đang luyện; hái thuốc, chăn nuôi, canh gác luyện thể lực. Nghỉ thì không luyện.
+- Đủ 5 + chỉ số ÷ 10 điểm (làm tròn xuống) thì chỉ số +1, không vượt tiềm năng. Đổi việc thì điểm luyện về 0.
+- Save cũ chưa có tiềm năng thì lấy chỉ số cao nhất + 20.
+- Đan thưởng thêm công dụng ngoài trung thành: Tụ Linh Đan cộng 1 vào chỉ số của việc đang làm (Thượng phẩm trở lên cộng 2, không vượt tiềm năng); Trúc Cơ Đan cộng 5 tiềm năng.
+
+**Thời tiết** (mục 1 xếp vào "chưa làm" của bản đầu; agent làm thêm). Thời tiết của một ngày được định lúc sang ngày đó, hiện ở thanh trên và phủ lên sân suốt ngày, để người chơi kịp lo.
+
+| Thời tiết | Xác suất | Tác dụng trong lần xử lý ngày |
+|---|---|---|
+| Nắng ráo | 55% | Bình thường |
+| Mưa phùn | 22% | Sâu bệnh gấp đôi |
+| Nắng hạn | 13% | Cây đang lớn ở ô không có đệ tử trồng trọt chăm thì không lớn (vẫn xét sâu bệnh) |
+| Sương mù | 5% | Trộm gấp ba |
+| Linh vũ | 5% | Cây đang lớn thêm 1 ngày tuổi |
+
+**Thương nhân du phương** ghé gần cổng sơn môn lần đầu sau 6 ngày, ở 3 ngày, rồi 12 tới 20 ngày sau mới quay lại.
+
+- Mỗi lần bày tới 3 món khác nhau, chỉ món có ích lúc đó: hạt Trúc Cơ Quả, Tụ Linh Hoa (70% giá); Bạch Lộc non (80%), Linh Kê non (75%) khi còn chỗ nuôi; đan phương chưa học (Tụ Linh Đan 75%, Trúc Cơ Đan 80% từ cấp 2).
+- Thương nhân cũng thu mua với giá gấp 2,5 giá bán gốc: Tụ Linh Hoa, Thanh Linh Thảo từ bậc Lâu Năm. Hồi Khí Đan từ Trung phẩm thì thu gấp 2.
+- Mỗi món có số lượng giới hạn.
+- Save phiên bản 1 nạp vào thì thương nhân ghé sau 6 ngày và đơn ủy thác đầu có từ ngày sau.
+
+**Mở cấp 3** (12 ô, 6 đệ tử, 6 linh thú; 2.000 linh thạch, 200 uy vọng) và **lò cấp 3** (+10%, 4.000). Cấp 4, 5 vẫn khóa: sân hiện tại chỉ chứa được 3 hàng ruộng, lên nữa cần tranh sân rộng hơn.
+
+**Chấm đỏ** trên nút Thế Lực thêm các trường hợp: linh thú đói hay đầy sản vật, máng không đủ cho ngày mai, có đơn ủy thác giao được.
+
+Chỗ trong code: `Core/Data/TheLuc.cs` (số liệu), `Core/Sim/TheLucState.cs` (khối save `theLuc`), `Core/Sim/Game.TheLuc.cs` (logic, lệnh `Tl*`), `Runtime/UI/TheLucView.cs` (khu sơn môn, lớp phủ toàn màn hình mở từ nút Thế Lực ở hàng icon trên cùng, `Hud.SonMon`), `Runtime/UI/TheLucArt.cs`, `Tools/TheLuc/gen_art.py` (cây, dược liệu, đan, sản vật linh thú, lò) và `Tools/TheLuc/gen_son_mon.py` (sân, Linh thú viên, các tòa, cảnh trong, đệ tử, chó, gà, hươu, máng, bảng ủy thác, thương nhân, lớp mưa và sương; lưới isometric và `PEN` khớp `TheLucView`), tranh trong `Resources/Ui/TheLuc`, test `TheLucTests`. Chụp: `-lk-tour jx100 -lk-theluc -lk-panel sm:son_mon:plot,sm:son_mon:pen,sm:son_mon:board,sm:son_mon:beast,sm:son_mon:merchant,sm:dan!,sm:kho:kho,sm:detu:detu,sm:dien` (`!` hủy mẻ đang luyện trước, `+` lên cấp 2 trước; cảnh chụp trời mưa, đổi bằng `-lk-tlweather nang|mua|han|suong|linh_vu`).
+
+Chưa làm: bế quan (đã bỏ), Thế Lực cấp 4, 5 (khóa trong cấu hình, cần tranh sân rộng hơn), nhiệm vụ trao đan phương Trúc Cơ Đan, đệ tử chiến đấu, tu vi và đột phá (giao diện nối `TlAddCultivation`, `TlBreakthroughBonus` để trống), sâu bệnh lan sang ô bên, đệ tử chiến đấu, đệ tử tu luyện. Chó ở sân sơn môn chỉ để trang trí; linh thú thật ở Linh thú viên.

@@ -20,11 +20,11 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>Tranh cây theo giai đoạn: 0 mầm (dưới một phần ba ngày chín), 1 cây non, 2 chín</summary>
         public static Texture2D Crop(string crop, int stage) => Tex("cay_" + crop + "_" + Mathf.Clamp(stage, 0, 2));
-        /// <summary>Icon món trong kho Thế Lực theo khóa kho: dược liệu, đan, hạt</summary>
+        /// <summary>Icon món trong kho Thế Lực theo khóa kho: dược liệu, đan, hạt, sản vật linh thú</summary>
         public static Texture2D Item(string key)
         {
             if (key == null) return null;
-            if (key.StartsWith("hat_")) return Tex(key);
+            if (key.StartsWith("hat_") || key.StartsWith("sv_")) return Tex(key);
             var (id, _) = LacKiem.Data.TheLuc.Split(key);
             return LacKiem.Data.TheLuc.Crop(id) != null ? Tex("duoc_" + id) : Tex("dan_" + id);
         }

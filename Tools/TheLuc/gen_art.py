@@ -270,6 +270,44 @@ def pill_icon(rid):
     return finish(im, 'dan_' + rid)
 
 
+def good_icon(gid):
+    """Sản vật linh thú: Linh Kê Noãn (trứng trắng ánh ngọc), Lộc Nhung (nhung hươu non), Linh Phì (giỏ phân bón có mầm linh khí)"""
+    w = h = 128
+    im = canvas(w, h)
+    if gid == 'ke_noan':
+        im = glow(im, 64, 66, 44, (200, 240, 230), 110)
+        d = ImageDraw.Draw(im)
+        ell(d, 64, 108, 30, 7, (0, 0, 0, 70))
+        for i, (x, y, r) in enumerate(((50, 76, 22), (80, 80, 20), (64, 60, 24))):
+            ell(d, x, y, r * 0.82, r, (246, 244, 232, 255), outline=(150, 160, 150, 255), width=1.5)
+            ell(d, x - r * 0.3, y - r * 0.35, r * 0.25, r * 0.18, (255, 255, 255, 230))
+            for k in range(3):
+                ell(d, x + (k - 1) * r * 0.35, y + r * 0.25 - k * 3, 2.2, 1.8, (110, 190, 170, 255))
+    elif gid == 'loc_nhung':
+        im = glow(im, 64, 64, 46, (250, 200, 160), 100)
+        d = ImageDraw.Draw(im)
+        ell(d, 64, 112, 30, 6, (0, 0, 0, 70))
+        velvet, tip = (196, 132, 96, 255), (236, 196, 160, 255)
+        line(d, [(58, 110), (60, 80), (52, 54), (44, 28)], velvet, 9)
+        line(d, [(59, 82), (78, 66), (88, 44)], velvet, 8)
+        line(d, [(54, 60), (36, 52), (28, 40)], velvet, 6)
+        line(d, [(80, 64), (96, 62)], velvet, 6)
+        for x, y in ((44, 28), (88, 44), (28, 40), (96, 62)):
+            ell(d, x, y, 5, 5, tip)
+        poly(d, [(50, 106), (68, 106), (70, 116), (48, 116)], (120, 80, 50, 255), outline=(80, 50, 30, 255), width=1)
+    else:
+        im = glow(im, 64, 56, 40, (150, 230, 140), 80)
+        d = ImageDraw.Draw(im)
+        ell(d, 64, 112, 36, 7, (0, 0, 0, 70))
+        poly(d, [(28, 62), (100, 62), (92, 110), (36, 110)], (170, 130, 80, 255), outline=(110, 80, 40, 255), width=2)
+        for i in range(4):
+            line(d, [(32 + i * 2, 72 + i * 10), (96 - i * 2, 72 + i * 10)], (140, 104, 60, 255), 2)
+        ell(d, 64, 62, 36, 9, (96, 72, 52, 255), outline=(70, 50, 30, 255), width=1.5)
+        leaf(d, 60, 60, -30, 30, 7, (110, 200, 110, 255), vein=(220, 255, 220, 160))
+        leaf(d, 66, 60, 35, 26, 6, (130, 210, 120, 255))
+    return finish(im, 'sv_' + gid)
+
+
 # ---------------- Lò đan ----------------
 
 def furnace():
@@ -361,6 +399,8 @@ def main():
         made += [herb_icon(c), seed_icon(c)]
     for r in ('hoi_khi_dan', 'tu_linh_dan', 'truc_co_dan'):
         made.append(pill_icon(r))
+    for gd in ('ke_noan', 'loc_nhung', 'linh_phi'):
+        made.append(good_icon(gd))
     print('đã vẽ %d tranh vào %s' % (len(made), os.path.relpath(OUT, ROOT)))
 
 

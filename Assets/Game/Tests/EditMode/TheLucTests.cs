@@ -1,5 +1,6 @@
 // Linh Điền, Luyện Đan, Thế Lực (docs/thiet-ke/the-luc.md; Sim/Game.TheLuc.cs): mở ở cấp 10, đồng hồ ngày, nhịp nhỏ hay lớn cùng kết quả,
-// sâu bệnh, trộm, luyện đan, lương, lên cấp, lưu rồi tải giữa mẻ, dữ liệu sai, linh thạch và kho không âm.
+// sâu bệnh, trộm, luyện đan, lương, lên cấp, lưu rồi tải giữa mẻ, dữ liệu sai, linh thạch và kho không âm; Linh thú viên, Linh Phì, dẫn
+// dược, ủy thác, tay nghề đệ tử (phần agent thêm).
 using System;
 using System.Collections.Generic;
 using LacKiem.Bot;
@@ -69,8 +70,11 @@ namespace LacKiem.Tests
                 foreach (var c in new List<TlDisciple>(t.Candidates)) g.TlRecruit(c.Id);
                 if (t.Disciples.Count > 0) g.TlSetJob(t.Disciples[0].Id, "trong");
                 if (t.Disciples.Count > 1) g.TlSetJob(t.Disciples[1].Id, "hai");
-                foreach (var p in t.Plots) { g.TlSow(p.Id, "thanh_linh_thao"); g.TlSetOrder(p.Id, "thanh_linh_thao", 0); }
+                foreach (var p in t.Plots) { g.TlSow(p.Id, "thanh_linh_thao"); g.TlSetOrder(p.Id, "thanh_linh_thao", 0); g.TlSetOrderFert(p.Id, true); }
+                g.TlBuyBeast("linh_ke"); t.Store[HerbKey("thanh_linh_thao", 0)] = 40; g.TlFillTrough();
             }
+            if (t.Day % 4 == 0) { g.TlCollect(); g.TlFillTrough(); }
+            foreach (var o in new List<TlOrder>(t.Orders)) g.TlOrderDo(o.Id);
             if (t.Brew == null && g.TlBrewWhy("hoi_khi_dan", 0, "van") == null) g.TlBrewStart("hoi_khi_dan", 0, "van");
             var pill = PillKey("hoi_khi_dan", 0); if (g.TlCount(pill) > 6) g.TlSell(pill, 3);
         }
@@ -215,10 +219,13 @@ namespace LacKiem.Tests
             t.Uy = 50; StringAssert.Contains("linh thạch", g.TlLevelUpWhy());
             t.Lt = 600; Assert.IsNull(g.TlLevelUp());
             Assert.AreEqual(2, t.Lvl); Assert.AreEqual(8, t.Plots.Count); Assert.AreEqual(100, t.Lt); Assert.AreEqual(50, t.Uy, "uy vọng không bị trừ");
-            t.Uy = 1e6; t.Lt = 1e6; StringAssert.Contains("chưa mở", g.TlLevelUpWhy(), "cấp 3 trở lên khóa ở bản đầu");
-            Assert.IsNull(g.TlUpgradeFurnace()); Assert.AreEqual(2, t.Furnace);
-            StringAssert.Contains("chưa mở", g.TlUpgradeFurnace(), "lò cấp 3 mở sau");
+            t.Lt = 1e6; Assert.IsNull(g.TlUpgradeFurnace()); Assert.AreEqual(2, t.Furnace);
             Assert.AreEqual(65, g.TlOdds("hoi_khi_dan", 0, "van").rate, "lò cấp 2 +5");
+            t.Uy = 199; t.Lt = 1e6; StringAssert.Contains("200 uy vọng", g.TlLevelUpWhy(), "cấp 3 đã mở, cần 200 uy vọng");
+            t.Uy = 200; Assert.IsNull(g.TlLevelUp()); Assert.AreEqual(12, t.Plots.Count); Assert.AreEqual(6, Level(t.Lvl).Beasts);
+            t.Uy = 1e6; StringAssert.Contains("chưa mở", g.TlLevelUpWhy(), "cấp 4 trở lên còn khóa");
+            Assert.IsNull(g.TlUpgradeFurnace()); Assert.AreEqual(3, t.Furnace); Assert.AreEqual(70, g.TlOdds("hoi_khi_dan", 0, "van").rate, "lò cấp 3 +10");
+            StringAssert.Contains("cao nhất", g.TlUpgradeFurnace());
         }
 
         [Test]
@@ -293,6 +300,207 @@ namespace LacKiem.Tests
             // Khối Thế Lực không phải object thì bỏ, Game dựng lại khởi đầu
             var js = SaveFile.Serialize(g.C).Replace("\"theLuc\":{", "\"theLuc\":\"hỏng\",\"x\":{");
             var c2 = SaveFile.Parse(js, NOW); Assert.IsNotNull(c2); Assert.IsNull(c2.TheLuc);
+        }
+
+        [Test]
+        public void LinhThuAnLonRaSanVat()
+        {
+            var g = NewG(); var t = g.TL; t.Lt = 1000;
+            Assert.IsNull(g.TlBuyBeast("linh_ke")); Assert.IsNull(g.TlBuyBeast("linh_ke"));
+            StringAssert.Contains("chỉ nuôi được 2", g.TlBuyBeast("bach_loc"), "cấp 1 nuôi tối đa 2 con");
+            Assert.AreEqual(920, t.Lt);
+            StringAssert.Contains("hết", g.TlFillTrough(), "kho chưa có Thanh Linh Thảo");
+            t.Store[HerbKey("thanh_linh_thao", 1)] = 5; t.Store[HerbKey("thanh_linh_thao", 0)] = 40;
+            Assert.IsNull(g.TlFillTrough()); Assert.AreEqual(TROUGH_MAX, t.Trough);
+            Assert.AreEqual(10, g.TlCount(HerbKey("thanh_linh_thao", 0)), "đổ bậc thấp trước"); Assert.AreEqual(5, g.TlCount(HerbKey("thanh_linh_thao", 1)));
+            Days(g, 5, SECONDS_PER_DAY); var b = t.Beasts[0];
+            Assert.AreEqual(5, b.Age); Assert.AreEqual(0, b.Ready, "vừa trưởng thành, chưa ra sản vật"); Assert.AreEqual(20, t.Trough, "hai con ăn 1 mỗi ngày");
+            Days(g, 2, SECONDS_PER_DAY); Assert.AreEqual(1, b.Ready, "trưởng thành rồi cứ 2 ngày một trứng");
+            Assert.IsNull(g.TlFillTrough());
+            Days(g, 10, SECONDS_PER_DAY); Assert.AreEqual(READY_MAX, b.Ready, "chưa nhặt thì đầy 3 rồi ngừng");
+            Assert.IsTrue(g.TlAttention(), "đầy sản vật thì báo");
+            Assert.IsNull(g.TlCollect()); Assert.AreEqual(2 * READY_MAX, g.TlCount(GoodKey("ke_noan")));
+            Assert.Greater(g.TlCount(GoodKey(FERT)), 0, "có Linh Phì"); StringAssert.Contains("Chưa có", g.TlCollect(), "nhặt hai lần chỉ tính một");
+            // Hết máng: đói, ngày thứ 4 không ăn thì bỏ chuồng
+            t.Trough = 0; t.Store.Delete(HerbKey("thanh_linh_thao", 0)); t.Store.Delete(HerbKey("thanh_linh_thao", 1));
+            Days(g, 3, SECONDS_PER_DAY); Assert.AreEqual(2, t.Beasts.Count); Assert.AreEqual(3, b.Hungry); Assert.IsTrue(g.TlAttention());
+            Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(0, t.Beasts.Count, "đói 4 ngày liền thì bỏ chuồng, mất hẳn");
+        }
+
+        [Test]
+        public void ChanNuoiVaBanLinhThu()
+        {
+            var g = NewG(); var t = g.TL; t.Lt = 1e5;
+            g.TlRecruit(t.Candidates[0].Id); var d = t.Disciples[0]; g.TlSetJob(d.Id, "nuoi");
+            g.TlBuyBeast("bach_loc"); t.Store[HerbKey("thanh_linh_thao", 0)] = 300;
+            Days(g, 40, SECONDS_PER_DAY);
+            Assert.AreEqual(0, t.Beasts[0].Hungry, "đệ tử chăn nuôi đổ máng mỗi ngày");
+            Assert.GreaterOrEqual(g.TlCount(GoodKey("loc_nhung")), 4, "nhặt Lộc Nhung về kho");
+            Assert.Greater(g.TlCount(GoodKey(FERT)), 0);
+            var b = t.Beasts[0]; Assert.AreEqual(150, g.TlBeastPrice(b)); double lt = t.Lt;
+            Assert.IsNull(g.TlSellBeast(b.Id)); Assert.AreEqual(lt + 150, t.Lt); Assert.AreEqual(0, t.Beasts.Count);
+            g.TlBuyBeast("linh_ke"); Assert.AreEqual(0, g.TlBeastPrice(t.Beasts[0]), "con non không bán được, chỉ thả đi");
+        }
+
+        [Test]
+        public void BonLinhPhiCayLonGapDoi()
+        {
+            var g = NewG(); var t = g.TL; var p = t.Plots[0]; var q = t.Plots[1];
+            g.TlSow(p.Id, "truc_co_qua"); g.TlSow(q.Id, "truc_co_qua"); t.Lt = 1e5;
+            StringAssert.Contains("hết Linh Phì", g.TlFertilize(p.Id));
+            t.Store[GoodKey(FERT)] = 2; Assert.IsNull(g.TlFertilize(p.Id)); StringAssert.Contains("còn phì", g.TlFertilize(p.Id), "bón hai lần chỉ tính một");
+            Days(g, 5, SECONDS_PER_DAY, x => { foreach (var o in x.TL.Plots) if (o.State == "sick") x.TlCure(o.Id); });
+            Assert.AreEqual(0, p.Fert); Assert.Greater(p.Age, q.Age, "ô bón phì lớn nhanh hơn");
+            StringAssert.Contains("Ô trống", g.TlFertilize(t.Plots[2].Id));
+        }
+
+        [Test]
+        public void DanDuocCongTyLeVaDiemPham()
+        {
+            var g = NewG(); var t = g.TL;
+            Assert.AreEqual(68, g.TlOdds("hoi_khi_dan", 0, "van", "loc_nhung").rate, "Lộc Nhung +8%");
+            Assert.Less(g.TlOdds("hoi_khi_dan", 0, "van", "ke_noan").quals[0], g.TlOdds("hoi_khi_dan", 0, "van").quals[0], "Linh Kê Noãn +10 điểm phẩm");
+            t.Store[HerbKey("thanh_linh_thao", 0)] = 3;
+            StringAssert.Contains("hết Linh Kê Noãn", g.TlBrewWhy("hoi_khi_dan", 0, "van", "ke_noan"));
+            StringAssert.Contains("không làm dẫn dược", g.TlBrewWhy("hoi_khi_dan", 0, "van", "linh_phi"));
+            t.Store[GoodKey("ke_noan")] = 1; Assert.IsNull(g.TlBrewStart("hoi_khi_dan", 0, "van", "ke_noan"));
+            Assert.AreEqual(0, g.TlCount(GoodKey("ke_noan"))); Assert.AreEqual("ke_noan", t.Brew.Extra);
+        }
+
+        [Test]
+        public void UyThacGiaoHangTuChoiQuaHan()
+        {
+            var g = NewG(); var t = g.TL;
+            Assert.AreEqual(1, t.Orders.Count, "mở Thế Lực có sẵn một đơn");
+            foreach (var l in t.Orders[0].Lines) Assert.IsTrue(l.Kind == "herb" && l.Item != "truc_co_qua" || l.Kind == "pill" && l.Item == "hoi_khi_dan", "chỉ đòi thứ làm ra được");
+            Days(g, 6, SECONDS_PER_DAY);
+            Assert.AreEqual(ORDER_SLOTS, t.Orders.Count, "cứ 2 ngày thêm một đơn tới đủ 3");
+            var o = t.Orders[0]; StringAssert.Contains("Thiếu", g.TlOrderWhy(o.Id));
+            foreach (var l in o.Lines) t.Store[OrderKey(l.Kind, l.Item, (int)l.Min + (l.Kind == "sv" ? 0 : 1))] = l.N;
+            double lt = t.Lt, uy = t.Uy; Assert.IsTrue(g.TlAttention(), "đơn giao được thì báo");
+            Assert.IsNull(g.TlOrderDo(o.Id)); Assert.AreEqual(lt + o.Lt, t.Lt); Assert.AreEqual(uy + o.Uy, t.Uy);
+            Assert.GreaterOrEqual(o.Uy, 1); Assert.LessOrEqual(o.Uy, ORDER_UY_MAX); Assert.IsNotNull(g.TlOrderDo(o.Id), "giao hai lần chỉ tính một");
+            Assert.IsNull(g.TlOrderDecline(t.Orders[0].Id)); Assert.AreEqual(1, t.Orders.Count);
+            Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(1, t.Orders.Count, "giao, từ chối xong vẫn chờ đủ 2 ngày");
+            var last = t.Orders[0]; Days(g, last.Due - t.Day + 1, SECONDS_PER_DAY);
+            Assert.IsFalse(t.Orders.Contains(last), "quá hạn thì bỏ");
+        }
+
+        [Test]
+        public void UyThacSanVatChiKhiDangNuoi()
+        {
+            var g = NewG(); var t = g.TL; t.Lt = 1e5;
+            bool sv = false;
+            Days(g, 200, SECONDS_PER_DAY, x => { foreach (var o in new List<TlOrder>(x.TL.Orders)) { if (o.Lines.Exists(l => l.Kind == "sv")) sv = true; x.TlOrderDecline(o.Id); } });
+            Assert.IsFalse(sv, "chưa nuôi linh thú thì không có đơn đòi sản vật");
+            g.TlBuyBeast("linh_ke"); bool egg = false;
+            Days(g, 300, SECONDS_PER_DAY, x =>
+            {
+                x.TL.Trough = TROUGH_MAX;
+                foreach (var o in new List<TlOrder>(x.TL.Orders)) { if (o.Lines.Exists(l => l.Item == "ke_noan")) egg = true; x.TlOrderDecline(o.Id); }
+            });
+            Assert.IsTrue(egg, "nuôi Linh Kê thì có đơn đòi Linh Kê Noãn");
+        }
+
+        [Test]
+        public void TayNgheVaDanThuong()
+        {
+            var g = NewG(); var t = g.TL; t.Lt = 1e5;
+            var c = t.Candidates[0]; Assert.That(c.Pot, Is.InRange(Math.Max(c.Root, Math.Max(c.Wit, c.Body)) + POT_MIN, 100));
+            g.TlRecruit(c.Id); var d = t.Disciples[0]; d.Body = 40; d.Pot = 43; g.TlSetJob(d.Id, "gac");
+            Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(1, d.Exp, "ngày đầu làm canh gác được 1 điểm luyện thể lực");
+            Days(g, PracticeNeed(40) - 1, SECONDS_PER_DAY); Assert.AreEqual(41, d.Body, "đủ 5 + 40 ÷ 10 = 9 điểm thì thể lực +1");
+            Days(g, 40, SECONDS_PER_DAY); Assert.AreEqual(43, d.Body, "không vượt tiềm năng");
+            var tu = PillKey("tu_linh_dan", 2); t.Store[tu] = 1; StringAssert.Contains("chạm tiềm năng", g.TlGiftMore(d, "tu_linh_dan", 2, false));
+            var tc = PillKey("truc_co_dan", 0); t.Store[tc] = 1; Assert.IsNull(g.TlGift(d.Id, tc)); Assert.AreEqual(48, d.Pot, "Trúc Cơ Đan tiềm năng +5");
+            Days(g, 5, SECONDS_PER_DAY); double body = d.Body;
+            Assert.IsNull(g.TlGift(d.Id, tu)); Assert.AreEqual(Math.Min(d.Pot, body + 2), d.Body, "Tụ Linh Đan Thượng phẩm thể lực +2");
+            // Phụ luyện chỉ luyện ngộ tính ngày lò đang luyện
+            g.TlSetJob(d.Id, "phu"); Days(g, 1, SECONDS_PER_DAY); d.Exp = 0; Days(g, 3, SECONDS_PER_DAY); Assert.AreEqual(0, d.Exp, "lò trống thì phụ luyện không lên tay nghề");
+        }
+
+        [Test]
+        public void ThoiTietDoiNhipLonVaSauBenh()
+        {
+            double sum = 0; foreach (var w in WEATHERS) sum += w.P; Assert.AreEqual(1, sum, 1e-9, "xác suất thời tiết cộng lại bằng 1");
+            var g = NewG(); var t = g.TL; Assert.AreEqual("nang", t.Weather, "mở Thế Lực trời nắng ráo");
+            var seen = new HashSet<string>(); Days(g, 400, SECONDS_PER_DAY, x => seen.Add(x.TL.Weather));
+            Assert.AreEqual(WEATHERS.Length, seen.Count, "400 ngày gặp đủ các kiểu thời tiết");
+            // Nắng hạn: ô có đệ tử trồng trọt chăm vẫn lớn, ô khác đứng tuổi; linh vũ thêm 1 ngày tuổi
+            var h = NewG(); var u = h.TL; u.Lt = 1e5; h.TlRecruit(u.Candidates[0].Id); u.Disciples[0].Job = "trong";
+            var a = u.Plots[0]; h.TlSow(a.Id, "truc_co_qua");
+            u.Weather = "han"; u.Secs = SECONDS_PER_DAY - 0.01; h.Tick(0.05);
+            Assert.AreEqual(1, a.Age, "nắng hạn: ô có đệ tử trồng trọt chăm (ô 1 tới 4) vẫn lớn");
+            var k = NewG(); var v = k.TL; var c = v.Plots[0]; k.TlSow(c.Id, "truc_co_qua");
+            v.Weather = "han"; v.Secs = SECONDS_PER_DAY - 0.01; k.Tick(0.05); Assert.AreEqual(0, c.Age, "nắng hạn, không ai tưới thì cây đứng tuổi");
+            if (c.State == "sick") k.TlCure(c.Id);
+            v.Weather = "linh_vu"; v.Secs = SECONDS_PER_DAY - 0.01; k.Tick(0.05); Assert.AreEqual(2, c.Age, "linh vũ: 1 + 1 ngày tuổi");
+        }
+
+        [Test]
+        public void ThuongNhanDuPhuong()
+        {
+            var g = NewG(); var t = g.TL; t.Lt = 1e5;
+            Assert.IsNull(t.Merchant); StringAssert.Contains("không có", g.TlMerchantWhy(0));
+            Days(g, MERCHANT_FIRST, SECONDS_PER_DAY);
+            Assert.IsNotNull(t.Merchant, "ghé sau MERCHANT_FIRST ngày"); Assert.AreEqual(t.Day + MERCHANT_STAY, t.Merchant.Until);
+            Assert.That(t.Merchant.Offers.Count, Is.InRange(1, MERCHANT_OFFERS));
+            for (int i = 0; i < t.Merchant.Offers.Count; i++)
+            {
+                var o = t.Merchant.Offers[i]; Assert.Greater(o.Price, 0); Assert.GreaterOrEqual(o.N, 1);
+                double lt = t.Lt, n = o.N;
+                if (o.Kind == "buy")
+                {
+                    StringAssert.Contains("Kho chỉ có", g.TlMerchantWhy(i)); t.Store[TlOfferKey(o)] = n;
+                    Assert.IsNull(g.TlMerchantDeal(i, n)); Assert.AreEqual(lt + o.Price * n, t.Lt); Assert.AreEqual(0, g.TlCount(TlOfferKey(o)));
+                }
+                else { Assert.IsNull(g.TlMerchantDeal(i, 1)); Assert.AreEqual(lt - o.Price, t.Lt); }
+                Assert.IsNotNull(g.TlMerchantWhy(i, o.N + 1), "không mua bán quá số còn lại");
+            }
+            Days(g, MERCHANT_STAY, SECONDS_PER_DAY); Assert.IsNull(t.Merchant, "ở đủ ngày thì đi");
+            Assert.That(t.MerchantNext - t.Day, Is.InRange(MERCHANT_GAP_MIN, MERCHANT_GAP_MAX));
+        }
+
+        static string TlOfferKey(TlOffer o) => o.Kind == "buy" ? (Crop(o.Item) != null ? HerbKey(o.Item, (int)o.Min) : PillKey(o.Item, (int)o.Min)) : null;
+
+        [Test]
+        public void ThuongNhanMuaBanDungLoai()
+        {
+            // Thử đủ loại món qua nhiều lần ghé: hạt vào kho, linh thú vào chuồng, đan phương học được, thu mua lấy hàng trong kho
+            var g = NewG(); var t = g.TL; t.Lt = 1e6; var kinds = new HashSet<string>();
+            for (int day = 0; day < 600 && kinds.Count < 4; day++)
+            {
+                if (t.Merchant != null)
+                    for (int i = 0; i < t.Merchant.Offers.Count; i++)
+                    {
+                        var o = t.Merchant.Offers[i]; if (o.N < 1) continue;
+                        if (o.Kind == "buy") t.Store[TlOfferKey(o)] = 1;
+                        int beasts = t.Beasts.Count; bool learned = t.Recipes.Contains(o.Item); double seeds = g.TlCount(SeedKey(o.Item));
+                        if (g.TlMerchantDeal(i, 1) != null) continue;
+                        kinds.Add(o.Kind);
+                        if (o.Kind == "seed") Assert.AreEqual(seeds + 1, g.TlCount(SeedKey(o.Item)));
+                        if (o.Kind == "beast") Assert.AreEqual(beasts + 1, t.Beasts.Count);
+                        if (o.Kind == "recipe") Assert.IsTrue(!learned && t.Recipes.Contains(o.Item));
+                        if (o.Kind == "buy") Assert.AreEqual(0, g.TlCount(TlOfferKey(o)));
+                        foreach (var b in t.Beasts) b.Hungry = 0;
+                    }
+                t.Trough = TROUGH_MAX; t.Secs = SECONDS_PER_DAY - 0.01; g.Tick(0.05);
+            }
+            Assert.AreEqual(4, kinds.Count, "gặp đủ bốn loại món");
+        }
+
+        [Test]
+        public void SaveBanMotChuaCoLinhThuUyThac()
+        {
+            var g = NewG(); var t = g.TL; g.TlRecruit(t.Candidates[0].Id);
+            var js = SaveFile.Serialize(g.C);
+            var o = Newtonsoft.Json.Linq.JObject.Parse(js); var tl = (Newtonsoft.Json.Linq.JObject)o["theLuc"];
+            tl.Remove("beasts"); tl.Remove("orders"); tl.Remove("trough"); tl["v"] = 1;
+            foreach (var x in (Newtonsoft.Json.Linq.JArray)tl["disciples"]) { ((Newtonsoft.Json.Linq.JObject)x).Remove("pot"); ((Newtonsoft.Json.Linq.JObject)x).Remove("exp"); }
+            var h = new Game(SaveFile.Parse(o.ToString(), NOW), 3); h.Tick(0.05);
+            Assert.AreEqual(STATE_V, h.TL.V); Assert.IsNotNull(h.TL.Beasts); Assert.IsNotNull(h.TL.Orders);
+            var d = h.TL.Disciples[0]; Assert.AreEqual(Math.Min(100, Math.Max(d.Root, Math.Max(d.Wit, d.Body)) + 20), d.Pot, "save cũ: tiềm năng = chỉ số cao nhất + 20");
+            Assert.IsFalse(h.TL.Log.Exists(l => l.Text.Contains("không hợp lệ")), "thiếu trường của bản mới không phải dữ liệu sai");
         }
 
         [Test]

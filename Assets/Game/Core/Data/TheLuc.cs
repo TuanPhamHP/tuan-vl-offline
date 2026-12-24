@@ -32,8 +32,32 @@ namespace LacKiem.Data
     /// <summary>Cấp lò: thưởng tỷ lệ, giá nâng lên cấp này, khóa (mở sau bản đầu)</summary>
     public sealed class TlFurnaceDef { public int Lvl; public double Bonus, Price; public bool Locked; }
 
-    /// <summary>Cấp Thế Lực: số ô đất, đệ tử tối đa, phí lên cấp, uy vọng cần, khóa (cấp 3 trở lên mở sau bản đầu)</summary>
-    public sealed class TlLevelDef { public int Lvl, Plots, Disciples; public double Fee, Uy; public bool Locked; }
+    /// <summary>Cấp Thế Lực: số ô đất, đệ tử tối đa, chỗ trong Linh thú viên, phí lên cấp, uy vọng cần, khóa (cấp 4 trở lên chưa mở)</summary>
+    public sealed class TlLevelDef { public int Lvl, Plots, Disciples, Beasts; public double Fee, Uy; public bool Locked; }
+
+    /// <summary>
+    /// Linh thú nuôi ở Linh thú viên: giá con non, số ngày ăn no thì trưởng thành, khẩu phần Thanh Linh Thảo mỗi ngày, trưởng thành rồi cứ
+    /// Every ngày ăn no ra một sản vật Good, Dung ngày ra một Linh Phì
+    /// </summary>
+    public sealed class TlBeastDef { public string Id, Name, Good; public int Grow, Eat, Every, Dung; public double Price; }
+
+    /// <summary>Sản vật của linh thú: giá bán; làm dẫn dược lúc khai lò thì cộng tỷ lệ thành, điểm phẩm (cả hai bằng 0 là không làm dẫn dược)</summary>
+    public sealed class TlGoodDef { public string Id, Name; public double Price, Rate, Pts; }
+
+    /// <summary>
+    /// Một loại hàng ủy thác có thể đòi: loại (herb dược liệu, pill đan, sv sản vật), mã món, bậc hay phẩm tối thiểu cao nhất có thể đòi,
+    /// số lượng nhỏ nhất, lớn nhất
+    /// </summary>
+    public sealed class TlOrderKind { public string Kind, Item; public int MaxMin, NMin, NMax; }
+
+    /// <summary>
+    /// Thời tiết một ngày: xác suất; hệ số sâu bệnh, hệ số trộm; tuổi cây đang lớn cộng thêm; Dry là nắng hạn (ô không có đệ tử trồng trọt chăm
+    /// thì cây đang lớn không lớn hôm đó)
+    /// </summary>
+    public sealed class TlWeatherDef { public string Id, Name, Desc; public double P, PestK, TheftK, Grow; public bool Dry; }
+
+    /// <summary>Một món thương nhân du phương có thể bày: loại (seed hạt, beast linh thú non, recipe đan phương, buy thu mua), mã, hệ số giá, số lượng</summary>
+    public sealed class TlOfferKind { public string Kind, Item; public double PriceK; public int NMin, NMax, Min; }
 
     /// <summary>Công việc của đệ tử</summary>
     public sealed class TlJobDef { public string Id, Name, Desc; }
@@ -48,8 +72,8 @@ namespace LacKiem.Data
         public const double OPEN_LVL = 10, START_LT = 100;
         public const string START_SEED = "thanh_linh_thao";
         public const int START_SEEDS = 5;
-        /// <summary>Phiên bản khối dữ liệu Thế Lực trong save (the_luc.phien_ban)</summary>
-        public const double STATE_V = 1;
+        /// <summary>Phiên bản khối dữ liệu Thế Lực trong save (the_luc.phien_ban); 2 thêm Linh thú viên, Linh Phì, ủy thác, tay nghề đệ tử</summary>
+        public const double STATE_V = 2;
         /// <summary>Số ngày nhật ký giữ lại</summary>
         public const int LOG_DAYS = 30;
 
@@ -124,7 +148,7 @@ namespace LacKiem.Data
         {
             new TlFurnaceDef { Lvl = 1, Bonus = 0, Price = 0 },
             new TlFurnaceDef { Lvl = 2, Bonus = 5, Price = 800 },
-            new TlFurnaceDef { Lvl = 3, Bonus = 10, Price = 4000, Locked = true },
+            new TlFurnaceDef { Lvl = 3, Bonus = 10, Price = 4000 },
         };
         /// <summary>Hồi Khí Đan: phần nội lực tối đa hồi lại (nhân hệ số hiệu quả của phẩm)</summary>
         public const double MP_RESTORE = 0.3;
@@ -132,11 +156,11 @@ namespace LacKiem.Data
         /* ---------- Thế Lực (mục 5) ---------- */
         public static readonly TlLevelDef[] LEVELS =
         {
-            new TlLevelDef { Lvl = 1, Plots = 4, Disciples = 2, Fee = 0, Uy = 0 },
-            new TlLevelDef { Lvl = 2, Plots = 8, Disciples = 4, Fee = 500, Uy = 50 },
-            new TlLevelDef { Lvl = 3, Plots = 12, Disciples = 6, Fee = 2000, Uy = 200, Locked = true },
-            new TlLevelDef { Lvl = 4, Plots = 18, Disciples = 9, Fee = 8000, Uy = 600, Locked = true },
-            new TlLevelDef { Lvl = 5, Plots = 24, Disciples = 12, Fee = 30000, Uy = 1500, Locked = true },
+            new TlLevelDef { Lvl = 1, Plots = 4, Disciples = 2, Beasts = 2, Fee = 0, Uy = 0 },
+            new TlLevelDef { Lvl = 2, Plots = 8, Disciples = 4, Beasts = 4, Fee = 500, Uy = 50 },
+            new TlLevelDef { Lvl = 3, Plots = 12, Disciples = 6, Beasts = 6, Fee = 2000, Uy = 200 },
+            new TlLevelDef { Lvl = 4, Plots = 18, Disciples = 9, Beasts = 9, Fee = 8000, Uy = 600, Locked = true },
+            new TlLevelDef { Lvl = 5, Plots = 24, Disciples = 12, Beasts = 12, Fee = 30000, Uy = 1500, Locked = true },
         };
         public static TlLevelDef Level(double lvl) => LEVELS[Math.Max(0, Math.Min(LEVELS.Length - 1, (int)lvl - 1))];
 
@@ -161,6 +185,7 @@ namespace LacKiem.Data
         {
             new TlJobDef { Id = "trong", Name = "Trồng trọt", Desc = "Chăm 4 ô: chữa sâu, thu hoạch, gieo lại theo lệnh của ô" },
             new TlJobDef { Id = "hai", Name = "Hái thuốc", Desc = "Mỗi 3 ngày mang về Thanh Linh Thảo, có lúc kèm Tụ Linh Hoa" },
+            new TlJobDef { Id = "nuoi", Name = "Chăn nuôi", Desc = "Đổ đầy máng ăn từ kho, nhặt sản vật và Linh Phì ở Linh thú viên về kho" },
             new TlJobDef { Id = "phu", Name = "Phụ luyện đan", Desc = "Cộng tỷ lệ thành công lúc khai lò" },
             new TlJobDef { Id = "gac", Name = "Canh gác", Desc = "Giảm tỷ lệ bị trộm" },
             new TlJobDef { Id = "nghi", Name = "Nghỉ", Desc = "Bị thương thì hồi phục nhanh gấp đôi" },
@@ -171,6 +196,21 @@ namespace LacKiem.Data
         /// <summary>Trồng trọt: mỗi người chăm FARM_PLOTS ô; mỗi lần thu có (linh căn × FARM_BONUS_K)% thêm 1 sản lượng</summary>
         public const int FARM_PLOTS = 4;
         public const double FARM_BONUS_K = 0.5;
+        /// <summary>
+        /// Tay nghề (agent thêm 24/12/2026): mỗi ngày làm việc không bị thương cộng 1 điểm luyện vào chỉ số của việc; đủ PRACTICE_BASE + chỉ
+        /// số ÷ PRACTICE_DIV điểm (làm tròn xuống) thì chỉ số +1, không vượt tiềm năng
+        /// </summary>
+        public const double PRACTICE_BASE = 5, PRACTICE_DIV = 10;
+        /// <summary>Tiềm năng (trần của ba chỉ số) = chỉ số cao nhất lúc làm ứng viên + POT_MIN..POT_MAX, tối đa 100</summary>
+        public const int POT_MIN = 10, POT_MAX = 30;
+        /// <summary>Thưởng Tụ Linh Đan thêm GIFT_STAT vào chỉ số của việc đang làm (Thượng phẩm trở lên gấp đôi); Trúc Cơ Đan thêm GIFT_POT tiềm năng</summary>
+        public const double GIFT_STAT = 1, GIFT_POT = 5;
+        /// <summary>Chỉ số mà mỗi việc luyện: trồng trọt linh căn, phụ luyện ngộ tính (chỉ ngày lò đang luyện), hái thuốc, chăn nuôi, canh gác thể lực</summary>
+        public static string JobStat(string job) => job switch { "trong" => "root", "phu" => "wit", "hai" => "body", "nuoi" => "body", "gac" => "body", _ => null };
+        public static string StatName(string stat) => stat switch { "root" => "linh căn", "wit" => "ngộ tính", "body" => "thể lực", _ => "" };
+        /// <summary>Số điểm luyện cần để chỉ số v lên thêm 1</summary>
+        public static double PracticeNeed(double v) => PRACTICE_BASE + Math.Floor(v / PRACTICE_DIV);
+
         /// <summary>Hái thuốc: mỗi HERB_DAYS ngày một chuyến, HERB_MIN..HERB_MAX Thanh Linh Thảo bậc Thường, HERB_TU_P kèm 1 Tụ Linh Hoa</summary>
         public const int HERB_DAYS = 3, HERB_MIN = 2, HERB_MAX = 5;
         public const double HERB_TU_P = 0.2;
@@ -200,6 +240,102 @@ namespace LacKiem.Data
         public static readonly string[] RECRUITERS = { "jx100_19", "jx200_29", "jx300_28" };
         public static bool IsRecruiter(string npc) => npc != null && Array.IndexOf(RECRUITERS, npc) >= 0;
 
+        /* ---------- Linh thú viên, Linh Phì, dẫn dược (agent thêm 24/12/2026, chủ dự án bảo nuôi con vật như game nông trại) ---------- */
+        public static readonly TlBeastDef[] BEASTS =
+        {
+            new TlBeastDef { Id = "linh_ke", Name = "Linh Kê", Good = "ke_noan", Grow = 5, Eat = 1, Every = 2, Dung = 4, Price = 40 },
+            new TlBeastDef { Id = "bach_loc", Name = "Bạch Lộc", Good = "loc_nhung", Grow = 12, Eat = 2, Every = 6, Dung = 2, Price = 300 },
+        };
+        public static TlBeastDef Beast(string id) { if (id == null) return null; foreach (var b in BEASTS) if (b.Id == id) return b; return null; }
+        public static readonly TlGoodDef[] GOODS =
+        {
+            new TlGoodDef { Id = "ke_noan", Name = "Linh Kê Noãn", Price = 8, Rate = 0, Pts = 10 },
+            new TlGoodDef { Id = "loc_nhung", Name = "Lộc Nhung", Price = 60, Rate = 8, Pts = 12 },
+            new TlGoodDef { Id = "linh_phi", Name = "Linh Phì", Price = 2 },
+        };
+        public static TlGoodDef Good(string id) { if (id == null) return null; foreach (var g in GOODS) if (g.Id == id) return g; return null; }
+        /// <summary>Thức ăn của linh thú (mọi bậc, lấy bậc thấp trước); máng chứa tối đa TROUGH_MAX khẩu phần</summary>
+        public const string FOOD = "thanh_linh_thao";
+        public const double TROUGH_MAX = 30;
+        /// <summary>Đói quá HUNGER_LEAVE ngày liền (ngày thứ 4 không có ăn) thì linh thú bỏ chuồng, mất hẳn</summary>
+        public const int HUNGER_LEAVE = 3;
+        /// <summary>Mỗi con giữ tối đa READY_MAX sản vật chưa nhặt (đầy thì ngừng ra); Linh Phì chưa nhặt tối đa DUNG_MAX cả viên</summary>
+        public const int READY_MAX = 3, DUNG_MAX = 10;
+        /// <summary>Bán linh thú trưởng thành được BEAST_SELL_K giá con non; con non không bán được, chỉ thả đi</summary>
+        public const double BEAST_SELL_K = 0.5;
+        /// <summary>Chăn nuôi: mỗi lần nhặt sản vật một con có (thể lực × HERD_BONUS_K)% thêm 1; chỉ tính người có thể lực cao nhất</summary>
+        public const double HERD_BONUS_K = 0.25;
+        /// <summary>Bón Linh Phì: FERT_DAYS ngày tiếp theo cây tăng 2 ngày tuổi mỗi ngày (cả cây chín, để lên bậc nhanh)</summary>
+        public const string FERT = "linh_phi";
+        public const int FERT_DAYS = 5;
+        /// <summary>Khóa kho của sản vật linh thú</summary>
+        public static string GoodKey(string good) => "sv_" + good;
+
+        /* ---------- Thời tiết, thương nhân du phương (agent thêm 24/12/2026) ---------- */
+        /// <summary>Thời tiết của ngày kế được định lúc sang ngày, hiện suốt ngày đó để người chơi kịp lo; xác suất cộng lại bằng 1</summary>
+        public static readonly TlWeatherDef[] WEATHERS =
+        {
+            new TlWeatherDef { Id = "nang", Name = "Nắng ráo", Desc = "Bình thường", P = 0.55, PestK = 1, TheftK = 1 },
+            new TlWeatherDef { Id = "mua", Name = "Mưa phùn", Desc = "Ẩm ướt, sâu bệnh gấp đôi", P = 0.22, PestK = 2, TheftK = 1 },
+            new TlWeatherDef { Id = "han", Name = "Nắng hạn", Desc = "Ô không có đệ tử trồng trọt tưới thì cây đứng tuổi", P = 0.13, PestK = 1, TheftK = 1, Dry = true },
+            new TlWeatherDef { Id = "suong", Name = "Sương mù", Desc = "Trộm dễ lẻn vào, gấp ba", P = 0.05, PestK = 1, TheftK = 3 },
+            new TlWeatherDef { Id = "linh_vu", Name = "Linh vũ", Desc = "Mưa linh khí, cây đang lớn thêm 1 ngày tuổi", P = 0.05, PestK = 1, TheftK = 1, Grow = 1 },
+        };
+        public static TlWeatherDef Weather(string id) { if (id != null) foreach (var w in WEATHERS) if (w.Id == id) return w; return WEATHERS[0]; }
+
+        /// <summary>Thương nhân du phương ghé cổng sơn môn MERCHANT_STAY ngày, cách nhau MERCHANT_GAP_MIN..MAX ngày; bày MERCHANT_OFFERS món</summary>
+        public const int MERCHANT_STAY = 3, MERCHANT_GAP_MIN = 12, MERCHANT_GAP_MAX = 20, MERCHANT_OFFERS = 3, MERCHANT_FIRST = 6;
+        /// <summary>
+        /// Món có thể bày: bán hạt, linh thú non, đan phương rẻ hơn giá thường (PriceK nhân giá gốc); thu mua dược liệu từ bậc Min hay đan
+        /// giá cao (PriceK nhân giá bán gốc). Chỉ bày món có ích lúc đó (đan phương chưa học, còn chỗ nuôi...)
+        /// </summary>
+        public static readonly TlOfferKind[] OFFER_KINDS =
+        {
+            new TlOfferKind { Kind = "seed", Item = "truc_co_qua", PriceK = 0.7, NMin = 2, NMax = 4 },
+            new TlOfferKind { Kind = "seed", Item = "tu_linh_hoa", PriceK = 0.7, NMin = 4, NMax = 8 },
+            new TlOfferKind { Kind = "beast", Item = "bach_loc", PriceK = 0.8, NMin = 1, NMax = 1 },
+            new TlOfferKind { Kind = "beast", Item = "linh_ke", PriceK = 0.75, NMin = 1, NMax = 2 },
+            new TlOfferKind { Kind = "recipe", Item = "tu_linh_dan", PriceK = 0.75, NMin = 1, NMax = 1 },
+            new TlOfferKind { Kind = "recipe", Item = "truc_co_dan", PriceK = 0.8, NMin = 1, NMax = 1 },
+            new TlOfferKind { Kind = "buy", Item = "tu_linh_hoa", PriceK = 2.5, NMin = 3, NMax = 6, Min = 1 },
+            new TlOfferKind { Kind = "buy", Item = "thanh_linh_thao", PriceK = 2.5, NMin = 6, NMax = 12, Min = 1 },
+            new TlOfferKind { Kind = "buy", Item = "hoi_khi_dan", PriceK = 2, NMin = 4, NMax = 8, Min = 1 },
+        };
+
+        /* ---------- Bảng ủy thác (agent thêm 24/12/2026) ---------- */
+        /// <summary>Tối đa ORDER_SLOTS đơn; còn chỗ thì cứ ORDER_GAP ngày có thêm một đơn (giao xong hay từ chối cũng chờ); hạn ORDER_DUE_MIN..MAX ngày</summary>
+        public const int ORDER_SLOTS = 3, ORDER_GAP = 2, ORDER_DUE_MIN = 6, ORDER_DUE_MAX = 12;
+        /// <summary>Thưởng linh thạch = giá bán gốc của hàng ở bậc, phẩm tối thiểu × ORDER_PAY_MIN..MAX; uy vọng = 1 + giá trị ÷ ORDER_UY_DIV, tối đa ORDER_UY_MAX</summary>
+        public const double ORDER_PAY_MIN = 1.4, ORDER_PAY_MAX = 2.0, ORDER_UY_DIV = 40, ORDER_UY_MAX = 8;
+        /// <summary>Đơn một món 60%, hai món 32%, ba món 8%</summary>
+        public static readonly double[] ORDER_LINES_P = { 0.6, 0.92, 1 };
+        /// <summary>Hàng có thể đòi; đơn chỉ đòi thứ Thế Lực làm ra được lúc đó (đan phương đã học, Trúc Cơ Quả từ cấp 2, sản vật của linh thú đang nuôi)</summary>
+        public static readonly TlOrderKind[] ORDER_KINDS =
+        {
+            new TlOrderKind { Kind = "herb", Item = "thanh_linh_thao", MaxMin = 1, NMin = 4, NMax = 10 },
+            new TlOrderKind { Kind = "herb", Item = "tu_linh_hoa", MaxMin = 1, NMin = 2, NMax = 5 },
+            new TlOrderKind { Kind = "herb", Item = "truc_co_qua", MaxMin = 0, NMin = 1, NMax = 2 },
+            new TlOrderKind { Kind = "pill", Item = "hoi_khi_dan", MaxMin = 2, NMin = 3, NMax = 8 },
+            new TlOrderKind { Kind = "pill", Item = "tu_linh_dan", MaxMin = 1, NMin = 2, NMax = 4 },
+            new TlOrderKind { Kind = "pill", Item = "truc_co_dan", MaxMin = 0, NMin = 1, NMax = 1 },
+            new TlOrderKind { Kind = "sv", Item = "ke_noan", MaxMin = 0, NMin = 2, NMax = 6 },
+            new TlOrderKind { Kind = "sv", Item = "loc_nhung", MaxMin = 0, NMin = 1, NMax = 2 },
+        };
+        public static readonly string[] ORDER_FROM =
+        {
+            "Hiệu thuốc Hồi Xuân ở Tuyền Châu", "Tiêu cục Biện Kinh", "Khách điếm Thành Đô", "Lão hái thuốc núi Thanh Thành", "Phú hộ họ Trương",
+            "Võ quán Dương Châu", "Thầy lang làng Đạo Hương", "Quân doanh Tương Dương", "Thương đoàn Tây Vực", "Bà đỡ họ Mạc",
+        };
+        /// <summary>Khóa kho của một dòng ủy thác ở bậc, phẩm n</summary>
+        public static string OrderKey(string kind, string item, int n) => kind == "herb" ? HerbKey(item, n) : kind == "pill" ? PillKey(item, n) : GoodKey(item);
+        /// <summary>Tên hàng của một dòng ủy thác: "Thanh Linh Thảo từ Lâu Năm", "Hồi Khí Đan từ Trung phẩm", "Linh Kê Noãn"</summary>
+        public static string OrderItemName(string kind, string item, int min)
+        {
+            if (kind == "herb") { var c = Crop(item); return c == null ? item : c.Name + (min > 0 ? " từ " + GRADES[Math.Min(min, GRADES.Length - 1)].Name : ""); }
+            if (kind == "pill") { var r = Recipe(item); return r == null ? item : r.Name + (min > 0 ? " từ " + QUALS[Math.Min(min, QUALS.Length - 1)].Name : ""); }
+            var g = Good(item); return g == null ? item : g.Name;
+        }
+
         /* ---------- Kho ---------- */
         /// <summary>Khóa kho của dược liệu (loại cây, bậc 0..3), của đan (đan phương, phẩm 0..3), của hạt</summary>
         public static string HerbKey(string crop, int grade) => crop + "@" + grade;
@@ -216,6 +352,7 @@ namespace LacKiem.Data
         /// <summary>Giá bán một món trong kho (linh thạch Thế Lực, làm tròn xuống); hạt không bán được (0)</summary>
         public static double SellPrice(string key)
         {
+            if (key != null && key.StartsWith("sv_")) { var gd = Good(key.Substring(3)); return gd != null ? gd.Price : 0; }
             var (id, n) = Split(key); if (n < 0) return 0;
             var c = Crop(id); if (c != null && n < GRADES.Length) return Math.Floor(c.Price * GRADES[n].PriceK);
             var r = Recipe(id); if (r != null && n < QUALS.Length) return Math.Floor(r.Price * QUALS[n].PriceK);
@@ -226,6 +363,7 @@ namespace LacKiem.Data
         public static string ItemName(string key)
         {
             if (key != null && key.StartsWith("hat_")) { var sc = Crop(key.Substring(4)); return sc != null ? "Hạt " + sc.Name : key; }
+            if (key != null && key.StartsWith("sv_")) { var gd = Good(key.Substring(3)); return gd != null ? gd.Name : key; }
             var (id, n) = Split(key);
             var c = Crop(id); if (c != null && n >= 0 && n < GRADES.Length) return c.Name + " (" + GRADES[n].Name + ")";
             var r = Recipe(id); if (r != null && n >= 0 && n < QUALS.Length) return r.Name + " (" + QUALS[n].Name + ")";

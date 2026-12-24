@@ -494,7 +494,8 @@ namespace LacKiem.Runtime
                         g.Offer = new LacKiem.Sim.Game.TradeOffer { Bot = ob.Def.Id, ItemId = g.C.Bag[0].Id, Price = LacKiem.Sim.Game.MarketPrice(g.C.Bag[0]), Until = 1e12 };
                         g.Offer.Until = 1e12 - g.OfferLeft() + GiangHo.OFFER_S;
                     }
-                    // "sm:<cảnh>[:plot|:detu|:kho]": khu sơn môn Thế Lực (son_mon, dan, kho, detu, dien), có thể chọn sẵn ô 1, đệ tử đầu, món đầu trong kho
+                    // "sm:<cảnh>[:plot|:detu|:kho|:pen|:board|:beast]": khu sơn môn Thế Lực (son_mon, dan, kho, detu, dien), có thể chọn sẵn ô 1, đệ tử đầu,
+                    // món đầu trong kho, Linh thú viên, bảng ủy thác, thương nhân, linh thú đầu; thời tiết theo -lk-tlweather
                     // Cuối có "!" thì hủy mẻ đang luyện trước (chụp phần chọn đan phương, hỏa hầu), "+" thì lên cấp 2 (8 ô) trước
                     string pid = pn, sm = pid != null && pid.StartsWith("sm:") ? pid.Substring(3) : null;
                     if (sm != null)
@@ -507,6 +508,8 @@ namespace LacKiem.Runtime
                         {
                             if (smp[1] == "plot" && tl.Plots.Count > 0) app.Hud.SonMon.Select(plot: tl.Plots[0].Id);
                             else if (smp[1] == "detu" && tl.Disciples.Count > 0) app.Hud.SonMon.Select(disc: tl.Disciples[0].Id);
+                            else if (smp[1] == "pen" || smp[1] == "board" || smp[1] == "merchant") app.Hud.SonMon.Select(zone: smp[1]);
+                            else if (smp[1] == "beast" && tl.Beasts.Count > 0) app.Hud.SonMon.Select(beast: tl.Beasts[0].Id);
                             else if (smp[1] == "kho") { var ks = tl.Store.Keys(); ks.RemoveAll(k => k.StartsWith("hat_")); ks.Sort(string.CompareOrdinal); if (ks.Count > 0) app.Hud.SonMon.Select(key: ks[0]); }
                         }
                         yield return new WaitForSecondsRealtime(2.5f);
@@ -550,9 +553,12 @@ namespace LacKiem.Runtime
         /// <summary>Cảnh Thế Lực để chụp: cấp 12, đủ trạng thái ô đất, hai đệ tử, kho có đủ loại, một mẻ đan đang luyện, một ô đang chọn</summary>
         static void TheLucSeed(LacKiem.Sim.Game g)
         {
+            // Dựng lại từ đầu mỗi lần chụp (ô lưu 9 giữ Thế Lực của lần chụp trước)
             if (g.C.Lvl < 12) g.C.Lvl = 12;
-            g.Tick(0.05); var t = g.TL; if (t == null) return;
+            g.C.TheLuc = null; g.Tick(0.05); var t = g.TL; if (t == null) return;
             t.Lt = 640; t.Uy = 23;
+            // Qua hai ngày cho bảng ủy thác có thêm đơn, thương nhân du phương ghé (trước khi gieo, khai lò để không đổi các ô, mẻ dựng dưới đây)
+            for (int i = 0; i < 2; i++) { t.OrderNext = 0; t.MerchantNext = i == 1 ? 0 : 99; t.Secs = TheLuc.SECONDS_PER_DAY - 0.01; g.Tick(0.05); }
             string[] crops = { "thanh_linh_thao", "tu_linh_hoa", "truc_co_qua", "thanh_linh_thao" };
             for (int i = 0; i < t.Plots.Count && i < 4; i++) { g.TlSow(t.Plots[i].Id, crops[i]); g.TlSetOrder(t.Plots[i].Id, crops[i], 0); }
             t.Plots[0].State = "ripe"; t.Plots[0].Age = 9; t.Plots[1].Age = 3; t.Plots[2].Age = 1; t.Plots[3].State = "sick"; t.Plots[3].Age = 2;
@@ -562,6 +568,12 @@ namespace LacKiem.Runtime
             t.Store[TheLuc.PillKey("hoi_khi_dan", 1)] = 4; t.Store[TheLuc.PillKey("tu_linh_dan", 2)] = 1;
             g.TlBrewStart("hoi_khi_dan", 0, "van");
             g.TlTakeOut(TheLuc.PillKey("hoi_khi_dan", 1), 2);
+            // Linh thú viên: gà, hươu trưởng thành có sản vật chờ nhặt, máng còn ít, Linh Phì
+            t.Lt += 340; g.TlBuyBeast("linh_ke"); g.TlBuyBeast("bach_loc");
+            t.Beasts[0].Age = 9; t.Beasts[0].Ready = 2; t.Beasts[1].Age = 14; t.Beasts[1].Ready = 1; t.Trough = 4; t.Dung = 3;
+            t.Store[TheLuc.GoodKey("ke_noan")] = 5; t.Store[TheLuc.GoodKey("linh_phi")] = 2; t.Plots[1].Fert = 3;
+            // Trời mưa cho dễ soi (hay theo -lk-tlweather)
+            t.Weather = Arg(Environment.GetCommandLineArgs(), "-lk-tlweather") ?? "mua";
         }
 
         /// <summary>Ghép ảnh thế giới w với ảnh HUD u (nền trong suốt) rồi ghi ra file</summary>
