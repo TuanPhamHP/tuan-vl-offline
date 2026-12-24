@@ -67,9 +67,18 @@ namespace LacKiem.Runtime.UI
             base.OnOpen(g); tab = 0; page = 0; sel = -1; suitId = 0; suitLv = 1; unidLv = 0; lastId = -1; pick.Clear(); pickUnid.Clear();
             ItemArt.PearlLoaded += Redraw;
             if (DevTag != null) { DevOpen(g, DevTag); DevTag = null; }
+            if (wantId != null)
+            {
+                if (wantId == ThuongHai.DUST) tab = 2;
+                else { var p = wantId.Substring(4).Split('_'); if (int.TryParse(p[0], out var lv)) { tab = 1; unidLv = lv; unidBind = p.Length > 1; } }
+                wantId = null;
+            }
         }
         public override void OnClose() { ItemArt.PearlLoaded -= Redraw; }
         void Redraw() => Host?.Refresh();
+        static string wantId;
+        /// <summary>Mở bảng từ thẻ món trong Hành trang: viên chưa giám định thì tab Giám định đặt sẵn viên đó, Bột Trân Châu thì tab Tôi Luyện</summary>
+        public static void Want(string goodsId) => wantId = goodsId;
 
         Item ById(Game g, double id, out int slot)
         {

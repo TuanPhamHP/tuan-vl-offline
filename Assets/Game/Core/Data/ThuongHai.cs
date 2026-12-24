@@ -214,6 +214,14 @@ namespace LacKiem.Data
         }
         /// <summary>Viên chưa giám định cấp lv (món ở Char.Mats): loại khóa và không khóa (2,102,208…214 và 219…225)</summary>
         public static string Unid(int lv, bool bind) => "thc_" + lv + (bind ? "_k" : "");
+        /// <summary>Món châu xếp chồng đang có để hiện trong Hành trang: viên chưa giám định cấp 1–7 (thường rồi khóa), Bột Trân Châu</summary>
+        public static List<string> BagOwned(JsMap<double> mats)
+        {
+            var r = new List<string>(); if (mats == null) return r;
+            for (int lv = 1; lv <= 7; lv++) foreach (var b in new[] { false, true }) if (mats[Unid(lv, b)] >= 1) r.Add(Unid(lv, b));
+            if (mats[DUST] >= 1) r.Add(DUST);
+            return r;
+        }
         /// <summary>Cấp viên chưa giám định theo trọng số rơi DROP_W</summary>
         public static int DropLv(Rng rng)
         {

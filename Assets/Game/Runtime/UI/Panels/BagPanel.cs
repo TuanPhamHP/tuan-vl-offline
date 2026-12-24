@@ -214,6 +214,9 @@ namespace LacKiem.Runtime.UI
                 }), "#2d3a22", 14);
                 return GearUi.GoodsCard(g, id, w, plant);
             }
+            // Thương Hải Châu chưa giám định, Bột Trân Châu: mở bảng châu ở tab Giám định (đặt sẵn viên đó) hay Tôi Luyện
+            if (ThuongHai.Look(id) != null)
+                return GearUi.GoodsCard(g, id, w, Btn(id == ThuongHai.DUST ? "Tôi Luyện" : "Giám định", () => { PearlPanel.Want(id); Host.Open("pearl"); }, "#2d3a5a", 14));
             // Yếu quyết JX2: "Khảm" vào trang trống đầu tiên của cuốn đang mang (Game.JueInsert); chuột phải ở tab Mật tịch cũng khảm
             int jue = Jx2Books.JueOfKey(id);
             if (jue > 0)

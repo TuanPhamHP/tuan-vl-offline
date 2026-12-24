@@ -39,6 +39,8 @@ namespace LacKiem.Runtime.UI
             foreach (var id in Shops.HELD) if (g.GoodsHave(id, false) >= 1 || g.GoodsHave(id, true) >= 1) r.Add(new Slot { Goods = id });
             foreach (var id in Pouches.Owned(c.Mats)) r.Add(new Slot { Goods = id });
             foreach (var id in TheLuc.BagOwned(c.Mats)) r.Add(new Slot { Goods = id });
+            // Thương Hải Châu chưa giám định, Bột Trân Châu (châu đã giám định nằm ở Tráp của bảng châu)
+            foreach (var id in ThuongHai.BagOwned(c.Mats)) r.Add(new Slot { Goods = id });
             return r;
         }
 

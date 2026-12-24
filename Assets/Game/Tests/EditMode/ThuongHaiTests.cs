@@ -202,6 +202,9 @@ namespace LacKiem.Tests
             Assert.AreEqual(ThuongHai.Cell(ThuongHai.Of(it)), ThuongHai.CellOf(it));
             Assert.AreEqual(ThuongHai.CellUnid(3), ThuongHai.ArtCell(ThuongHai.Look(ThuongHai.Unid(3, true)).Art));
             Assert.AreEqual(-1, ThuongHai.ArtCell("jx2goods:1"));
+            // món xếp chồng hiện trong Hành trang: viên chưa giám định (thường rồi khóa), Bột Trân Châu
+            var mats = new JsMap<double>(); mats[ThuongHai.Unid(3, false)] = 2; mats[ThuongHai.Unid(3, true)] = 1; mats[ThuongHai.DUST] = 5;
+            CollectionAssert.AreEqual(new[] { "thc_3", "thc_3_k", ThuongHai.DUST }, ThuongHai.BagOwned(mats));
         }
 
         [Test]
