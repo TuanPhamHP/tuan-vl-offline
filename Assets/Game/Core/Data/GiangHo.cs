@@ -133,6 +133,15 @@ namespace LacKiem.Data
         public const string PK_JAIL_NPC = "jx200_20", PK_PILL = "tieu_kiep_tan";
         public const int PK_POTS = 3, PK_FOES_MAX = 20;
         /// <summary>
+        /// Bộ não PK của bot (chủ dự án báo 24/12/2026 bot không biết áp sát, giữ chân, né chiêu; số là ước lượng chờ thử tay). Tay nghề
+        /// (Game.PcKnack, 0..1) theo hiếu chiến, chăm cày, cấp. Né: thấy chiêu sắp trúng thì sau PK_REACT + (1 − tay nghề) × PK_REACT_K giây
+        /// mới phản xạ, né với xác suất PK_DODGE_P × tay nghề, mỗi PK_DODGE_CD giây một lần; chỉ nhìn chiêu trúng trong PK_DODGE_LOOK giây tới,
+        /// phải chạy xa hơn PK_DODGE_MAX ô mới thoát thì chịu trận. Người chơi giãn khoảng cách nhanh hơn PK_FLEE_V ô mỗi giây là đang chạy
+        /// trốn: bot ưu tiên chiêu khống chế, kéo, lướt. Chiêu lướt tầm dưới PK_DASH_MIN ô không dùng để áp sát
+        /// </summary>
+        public const double PK_REACT = 0.12, PK_REACT_K = 0.45, PK_DODGE_P = 0.85, PK_DODGE_CD = 0.8, PK_DODGE_LOOK = 1.2, PK_DODGE_MAX = 3.5;
+        public const double PK_FLEE_V = 1, PK_DASH_MIN = 3;
+        /// <summary>
         /// Đội bot đi Tàng Kiếm (vòng 7): đội TK_SIZE người; gom người quá TK_FORM_WAIT giây mà có TK_SIZE − 1 người thì vẫn vào ải; mỗi ải
         /// TK_STAGE_MIN..TK_STAGE_MAX giây; thiếu người thì rao tuyển mỗi TK_RECRUIT_MIN..TK_RECRUIT_MAX giây, tin tuyển mời người chơi được
         /// trong TK_RECRUIT_S giây; bot trong ải đặt map TK_MAP (không hiện thân ở đâu)

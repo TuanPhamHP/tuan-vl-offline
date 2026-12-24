@@ -146,45 +146,11 @@ namespace LacKiem.Sim
             if (!s.Hostile && PkField) { s.Hostile = true; s.Engaged = true; PkSync(); }
         }
 
-        /// <summary>Chọn chiêu đánh người chơi: buff bản thân khi chưa có, còn lại chiêu đánh hệ số cao nhất đã hồi; hết thì đòn thường xa nhất</summary>
-        SkillDef PcPickVs(Actor a, PcState s, double dist)
-        {
-            SkillDef best = null, basic = null; double bs = 0;
-            foreach (var sk in s.Kit)
-            {
-                if (!Tr(sk.Cd)) { if (basic == null || sk.Range > basic.Range) basic = sk; continue; }
-                if (s.Cds[sk.Id] > 0 || a.Mp < sk.Mp || sk.Kind == "dash") continue;
-                if (sk.Kind == "buff") { if (sk.Buff != null && !a.Buffs.Exists(b => b.Id == sk.Id)) return sk; continue; }
-                if (sk.Kind == "nova" && dist > sk.Radius + 1) continue;
-                double co = sk.Coef; if (sk.Beats != null) { double k = 0; foreach (var b in sk.Beats) k += b.K; co *= k; } if (Tr(sk.Ticks)) co *= sk.Ticks.Value;
-                double score = Math.Max(0.05, co) * (sk.Debuff != null && !Player.Buffs.Exists(b => b.Id == sk.Id) ? 1.4 : 1) + sk.Cd * 0.01;
-                if (score > bs) { bs = score; best = sk; }
-            }
-            return best ?? basic;
-        }
-
-        /// <summary>Bot đang đánh người chơi: đuổi theo, ra chiêu bằng FoeResolve (phát ở mốc Impact); người chơi chết, đi xa, vào chỗ cấm đánh thì thôi</summary>
-        void PcFight(Actor a, PcState s, double dt)
-        {
-            var p = Player; double dist = Dist(a.X, a.Y, p.X, p.Y);
-            if (!PkField || p.Hp <= 0 || Dead || dist > GiangHo.PK_DROP) { PkStop(a, s); return; }
-            s.Quiet = 0; a.Target = p.Id;
-            if (s.Think > 0) return;
-            var sk = PcPickVs(a, s, dist); if (sk == null) return;
-            bool nova = sk.Kind == "nova"; bool self = Skills.SelfCast(sk) && !nova;
-            double reach = self ? 1e9 : nova ? sk.Radius * 0.8 : sk.Range + p.R * 0.6;
-            if (!self && (dist > reach || !ClearLine(a.X, a.Y, p.X, p.Y, 0.05))) { PcChase(a, s, p, Math.Max(1, (nova ? sk.Radius * 0.8 : sk.Range) * 0.85), dt); return; }
-            s.SideTo = null; a.Path = new List<Pt>(); a.Dir = JsMath.Atan2(p.Y - a.Y, p.X - a.X);
-            if (Tr(sk.Cd)) s.Cds[sk.Id] = sk.Cd * (1 - a.St.Cdr);
-            a.Mp = Math.Max(0, a.Mp - sk.Mp);
-            a.State = "cast"; a.StateT = 0; a.CastDur = sk.Cast / (1 + Math.Min(Attrs.CAPS.Haste, a.St.Haste + Mod(a, ModK.Haste)));
-            s.Pend = sk; s.PendVs = true; s.PendT = p.Id; s.PendX = p.X; s.PendY = p.Y; s.CastN++; s.CastId = sk.Id;
-        }
-
         /// <summary>Thôi giao chiến: về mốc, rời Mobs</summary>
         void PkStop(Actor a, PcState s)
         {
             s.Hostile = false; s.Engaged = false; s.ByPlayer = false; s.PvpPots = 0; a.Target = 0; a.Returning = null; a.Path = new List<Pt>(); PkForget(a);
+            s.DodgeTo = null; s.Threat = null; s.RushLeft = 0; s.PrevD = 0; s.Run = 0;
         }
 
         /// <summary>Người chơi bị bot giết: thêm cừu nhân, bot cà khịa trên kênh Lân cận (có lúc khoe trên Thế giới), thôi giao chiến</summary>

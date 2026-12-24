@@ -746,5 +746,84 @@ namespace LacKiem.Tests
             int left = g.Drops.FindAll(d => d.Art == Plants.FRUIT_ART && d.Owner == null).Count;
             Assert.IsTrue(left < fruits && left >= fruits - robs.Count, "mỗi bot ôm tối đa một trái, còn " + left);
         }
+
+        /// <summary>Chạy tới khi bot đã chọn hiện thân trên map người chơi rồi đặt người chơi đứng cạnh</summary>
+        static Actor BringThis(Game g, Game.GhLive bot)
+        {
+            for (int i = 0; i < 20 * 30; i++)
+            {
+                bot.On = true; bot.S.Quit = 0; bot.Act = "luyen"; bot.Stall = false; bot.S.Map = g.Map.Def.Id; bot.ActT = 9999;
+                g.Tick(0.05); g.Events.Clear();
+                var a = g.Pcs.Find(x => g.PcBotId(x) == bot.Def.Id);
+                if (a != null) { Near(g, a); g.Player.Path = new List<Pt>(); return a; }
+            }
+            Assert.Fail("bot không hiện thân"); return null;
+        }
+
+        static void Heal(Game g, Actor a) { g.Player.Hp = g.Player.St.HpMax; a.Hp = a.St.HpMax; }
+
+        [Test]
+        public void BotPkNeVungChieu()
+        {
+            // Bộ não PK (chủ dự án báo 24/12/2026 bot không né chiêu): vùng chiêu của người chơi phủ lên bot đang đánh nhau thì bot có lúc chạy
+            // ra (xác suất, phản xạ theo tay nghề), không đứng chịu trận mọi lần
+            var g = NewGame(AT21); g.C.Sect = "vodang"; g.C.Branch = "daogia"; g.Refresh(); g.Enter(FieldFor(40) ?? FieldFor(30)); g.GhViewCap = 30;
+            var a = BringBot(g, "dosat", out _);
+            for (int i = 0; i < 20 * 10 && !g.PcHostile(a); i++) { g.Tick(0.05); g.Events.Clear(); Heal(g, a); Near(g, a); }
+            Assert.IsTrue(g.PcHostile(a), "bot Đồ sát lao vào đánh");
+            var sd = Skills.Of("vodang", "daogia")[0]; int dodged = 0, n = 16;
+            for (int k = 0; k < n; k++)
+            {
+                // Đang ra đòn thì không né được: chờ bot dứt đòn rồi mới phủ vùng
+                for (int i = 0; i < 40 && a.State == "cast"; i++) { g.Tick(0.05); g.Events.Clear(); Heal(g, a); }
+                double cx = a.X, cy = a.Y; bool left = false;
+                g.Zones.Add(new Zone { Id = 1e9 + k, X = cx, Y = cy, R = 1.3, T = 0, Dur = 2, Every = 0.5, Next = 0.1, Owner = g.Player.Id, Skill = sd, Coef = 0.01, Friendly = true });
+                for (int i = 0; i < 20 && !left; i++) { g.Tick(0.05); g.Events.Clear(); Heal(g, a); left = Math.Sqrt((a.X - cx) * (a.X - cx) + (a.Y - cy) * (a.Y - cy)) > 1.3 + a.R; }
+                if (left) dodged++;
+                // Giãn một giây giữa hai lần phủ vùng như người chơi thật (né xong phải chờ PK_DODGE_CD mới né tiếp)
+                g.Zones.Clear(); Near(g, a); for (int i = 0; i < 20; i++) { g.Tick(0.05); g.Events.Clear(); Heal(g, a); }
+            }
+            Assert.GreaterOrEqual(dodged, 6, $"bot Đồ sát né vùng chiêu {dodged}/{n} lần");
+            Assert.Less(dodged, n, "có lúc chịu trận, không né trúng mọi lần");
+        }
+
+        [Test]
+        public void BotPkLuotApSat()
+        {
+            // Người chơi giãn ra ngoài tầm đánh thì bot cận chiến có chiêu lướt, xung kích dùng nó để áp sát (trước 24/12/2026 bot bỏ hẳn chiêu lướt)
+            var g = NewGame(AT21); g.C.Lvl = 60; g.C.Sect = "vodang"; g.C.Branch = "daogia"; g.Refresh(); g.Enter(FieldFor(40) ?? FieldFor(30)); g.GhViewCap = 30;
+            if (g.Gh.Count == 0) { g.Tick(0.05); g.Events.Clear(); }
+            var dashes = new HashSet<string>();
+            bool Fit(Game.GhLive b)
+            {
+                if (b.S.Lvl < 20 || b.S.Lvl > 60 || Skills.Basic(b.Def.Sect, b.Def.Branch) is not SkillDef bs || bs.Range > 3) return false;
+                return Skills.Of(b.Def.Sect, b.Def.Branch).Exists(s => s.Kind == "dash" && s.Range >= GiangHo.PK_DASH_MIN && s.Unlock <= b.S.Lvl);
+            }
+            var bot = g.Gh.Find(Fit); Assert.IsNotNull(bot, "dàn bot phải có người cận chiến có chiêu lướt");
+            foreach (var s in Skills.Of(bot.Def.Sect, bot.Def.Branch)) if (s.Kind == "dash") dashes.Add(s.Id);
+            var a = BringThis(g, bot);
+            // Người chơi Đồ sát đánh trước (vùng chiêu phủ lên bot) để bot đánh trả
+            g.SetPkMode("dosat"); g.Tick(0.05); g.Events.Clear(); Assert.IsTrue(g.Mobs.Contains(a), "Đồ sát đánh được bot");
+            g.Zones.Add(new Zone { Id = 1e9, X = a.X, Y = a.Y, R = 2, T = 0, Dur = 1, Every = 0.25, Next = 0, Owner = g.Player.Id, Skill = Skills.Of("vodang", "daogia")[0], Coef = 0.2, Friendly = true });
+            for (int i = 0; i < 20 * 3 && !g.PcHostile(a); i++) { g.Tick(0.05); g.Events.Clear(); Heal(g, a); }
+            Assert.IsTrue(g.PcHostile(a), "bị đánh thì bot đánh trả");
+            g.Zones.Clear(); int used = 0, n0 = g.AllyCastN(a, out _);
+            for (int k = 0; k < 12 && used == 0; k++)
+            {
+                // Đặt người chơi cách bot khoảng 5 ô, đường thẳng thông
+                for (int j = 0; j < 12; j++)
+                {
+                    double an = j * 0.52, x = a.X + Math.Cos(an) * 5, y = a.Y + Math.Sin(an) * 5;
+                    var at = PathFind.NearestFree(g.Map, new Pt(x, y)); if (at == null) continue;
+                    g.Player.X = at.X; g.Player.Y = at.Y; g.Player.Path = new List<Pt>(); break;
+                }
+                for (int i = 0; i < 40 && used == 0; i++)
+                {
+                    g.Tick(0.05); g.Events.Clear(); Heal(g, a); g.Order = null;
+                    int n1 = g.AllyCastN(a, out var id); if (n1 != n0) { n0 = n1; if (id != null && dashes.Contains(id)) used++; }
+                }
+            }
+            Assert.Greater(used, 0, $"bot {bot.Def.Sect}/{bot.Def.Branch} cấp {bot.S.Lvl} dùng chiêu lướt để áp sát");
+        }
     }
 }

@@ -35,6 +35,15 @@ namespace LacKiem.Sim
             /// gây sự; vừa bị người chơi đánh; số bình đã uống trong lần giao chiến; chiêu đang niệm nhắm người chơi
             /// </summary>
             public bool Hostile, Engaged, Provoked, ByPlayer, PendVs; public int PvpPots;
+            /// <summary>
+            /// Bộ não PK (Game.GiangHo.PkAi.cs): xung kích đang lao (quãng còn lại, hướng, tốc độ); bước né đang chạy, giây còn được chạy, giây
+            /// chờ trước lần né sau; chiêu đang nhắm mình (vật nhận diện), giây phản xạ còn lại, có chịu trận không; khoảng cách tới người chơi
+            /// nhịp trước và tốc độ người chơi giãn ra
+            /// </summary>
+            public double RushLeft, Rx, Ry, RushV;
+            public Pt DodgeTo; public double DodgeT, DodgeCd;
+            public object Threat; public double React; public bool Stay;
+            public double PrevD, Run;
             /// <summary>Cướp quái: giờ (đồng hồ giang hồ) cân nhắc lần tới, giờ hết thời gian chờ sau lần cướp trước</summary>
             public double KsAt, KsCdUntil;
             /// <summary>Vòng 8: đang hôi trái cây người chơi (luật kẻ hôi trái, Game.Plant.cs); đang ra thu cây của mình</summary>
@@ -103,7 +112,8 @@ namespace LacKiem.Sim
 
         /// <summary>
         /// Nhân vật thật của bot ở cấp lv: tiềm năng dồn vào tiềm năng chính, chiêu theo cấp, đồ JX2 hợp giới tính, nhánh (đồ gieo theo bot và
-        /// cấp nên lần nào dựng cũng như nhau). kit khác null thì nhận các chiêu đánh bot dùng được (bỏ bị động, gọi thú, bẫy, tường, lướt, hồi máu)
+        /// cấp nên lần nào dựng cũng như nhau). kit khác null thì nhận các chiêu đánh bot dùng được (bỏ bị động, gọi thú, bẫy, tường, hồi máu);
+        /// chiêu lướt, xung kích chỉ dùng khi PK (PcPickVs), đánh quái thì bỏ qua (PcPick)
         /// </summary>
         Char PcChar(GhDef d, double lv, List<SkillDef> kit)
         {
@@ -118,7 +128,7 @@ namespace LacKiem.Sim
             foreach (var s in Skills.Of(sect, branch))
             {
                 if (s.Unlock > lv) continue; double sl = FoeSkillLv(s, lv); sk[s.Id] = sl;
-                if (kit == null || s.Kind == "passive" || s.Kind == "summon" || s.Kind == "heal" || s.Gather || s.Toggle || s.Trap || s.Wall.HasValue || s.Rush) continue;
+                if (kit == null || s.Kind == "passive" || s.Kind == "summon" || s.Kind == "heal" || s.Gather || s.Toggle || s.Trap || s.Wall.HasValue) continue;
                 var sd = Skills.At(s, sl);
                 if (sd.Dance) { sd = sd.CloneDef(); sd.Dance = false; if (Tr(sd.Ticks)) sd.Ticks = Math.Min(sd.Ticks.Value, 8); }
                 kit.Add(sd);
@@ -293,11 +303,13 @@ namespace LacKiem.Sim
                 else if (a.Mp < a.St.MpMax * Bots.MP_POT_AT && s.PotCd <= 0) { a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpMax * Bots.MP_POT); s.PotCd = Bots.POT_CD; }
                 if (a.State == "cast")
                 {
-                    if (s.Pend != null && a.StateT >= a.CastDur * (s.Pend.Impact ?? 0.45))
+                    // Xung kích nhắm người chơi: lao tới trong lúc ra đòn, chạm người chơi thì ra đòn ngay (như RushStep của người chơi)
+                    bool arrived = s.Pend != null && s.RushLeft > 0 && PcRushStep(a, s, dt);
+                    if (s.Pend != null && (arrived || a.StateT >= a.CastDur * (s.Pend.Impact ?? 0.45)))
                     {
-                        var q = s.Pend; s.Pend = null;
+                        var q = s.Pend; s.Pend = null; s.RushLeft = 0;
                         // Chiêu nhắm người chơi (PK) đi đường của đấu thủ lôi đài: đạn, vùng Friendly = false trúng người chơi
-                        if (s.PendVs) { s.PendVs = false; if (Player.Hp > 0) FoeResolve(a, q, s.PendX, s.PendY); } else AllyResolve(a, q, MobAlive(s.PendT), s.PendX, s.PendY);
+                        if (s.PendVs) { s.PendVs = false; if (Player.Hp > 0) FoeResolve(a, q, s.PendX, s.PendY, true); } else AllyResolve(a, q, MobAlive(s.PendT), s.PendX, s.PendY);
                     }
                     if (a.StateT < a.CastDur) continue; a.State = "idle"; a.StateT = 0; s.Think = Bots.THINK * (0.8 + GhNext() * 0.8);
                 }

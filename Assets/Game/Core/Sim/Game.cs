@@ -277,7 +277,8 @@ namespace LacKiem.Sim
             if (GhOn) GhTick(dt);
             // Thử võ công: đầy nội lực, không hồi chiêu, hình nhân tụt dưới 40% máu thì hồi đầy
             if (Testing != null) { p.Mp = p.St.MpMax; Cds = new JsMap<double>(); foreach (var m in Mobs) if (m.Def?.Id == "honhan" && m.Hp > 0 && m.Hp < m.St.HpMax * 0.4) m.Hp = m.St.HpMax; }
-            PreTick(p, dt); foreach (var a in Mobs) PreTick(a, dt); foreach (var a in Pets) PreTick(a, dt); foreach (var a in Allies) PreTick(a, dt); foreach (var a in Pcs) PreTick(a, dt);
+            // Bot giang hồ đang nằm trong Mobs (PK, Def là PkDef) đã PreTick ở vòng Mobs; tính lại là động tác, ra đòn của nó nhanh gấp đôi
+            PreTick(p, dt); foreach (var a in Mobs) PreTick(a, dt); foreach (var a in Pets) PreTick(a, dt); foreach (var a in Allies) PreTick(a, dt); foreach (var a in Pcs) if (a.Def == null) PreTick(a, dt);
             if (p.State != "dead") TickPlayer(dt);
             if (Meditating) TickMeditate(dt);
             // Duyệt theo chỉ số trên mảng chụp lúc bắt đầu: quái gọi thêm trong vòng (boss gọi sói) vẫn được duyệt như for…of của JS

@@ -318,9 +318,11 @@ namespace LacKiem.Sim
         /// <summary>
         /// Phát chiêu của đấu thủ: bản đối xứng của Resolve (chiêu của người chơi), mục tiêu là người chơi, đạn và vùng mang
         /// Friendly = false nên TickProj, TickZones tự xét trúng người chơi và Hit tự áp hiệu ứng xấu của chiêu. (tx, ty) là chỗ người
-        /// chơi đứng lúc bắt đầu niệm với chiêu vùng (né được bằng cách rời chỗ), còn đạn nhắm chỗ người chơi lúc phát.
+        /// chơi đứng lúc bắt đầu niệm với chiêu vùng (né được bằng cách rời chỗ), còn đạn nhắm chỗ người chơi lúc phát. pk: bot giang hồ đánh
+        /// người chơi (Game.GiangHo.PkAi.cs) thì chiêu lướt tới không quá tầm chiêu, xung kích đã lao trong lúc ra đòn, lướt chỉ có hiệu ứng
+        /// xấu vẫn dính, đầu sói bay theo sau, đòn đẩy lùi, kéo về tác động lên người chơi (FoeShove); đấu thủ lôi đài giữ như cũ
         /// </summary>
-        void FoeResolve(Actor m, SkillDef sd, double tx, double ty)
+        void FoeResolve(Actor m, SkillDef sd, double tx, double ty, bool pk = false)
         {
             // Chiêu kiểu cũ (phái chưa làm lại): hệ số theo tầng chiêu như Resolve
             var p = Player; double co = Skills.IsNew(sd) ? sd.Coef : Skills.SkillCoef(sd, FoeSkillLv(sd, m.Lvl));
@@ -333,12 +335,12 @@ namespace LacKiem.Sim
             switch (sd.Kind)
             {
                 case "strike":
-                    fx(m.X, m.Y, sd.Radius + 0.9); if (near(m.X, m.Y, sd.Single ? sd.Range + 0.4 : sd.Radius + 0.7)) Hit(m, p, co, sd);
+                    fx(m.X, m.Y, sd.Radius + 0.9); if (near(m.X, m.Y, sd.Single ? sd.Range + 0.4 : sd.Radius + 0.7)) { Hit(m, p, co, sd); if (pk) FoeShove(m, sd); }
                     break;
                 case "nova":
                     fx(m.X, m.Y, sd.Radius);
                     if (Tr(sd.Ticks)) Zones.Add(zone(m.X, m.Y, sd.Radius, 0, sd.Ticks.Value * sd.Every.Value, sd.Every.Value));
-                    else if (near(m.X, m.Y, sd.Radius)) Hit(m, p, co, sd);
+                    else if (near(m.X, m.Y, sd.Radius)) { Hit(m, p, co, sd); if (pk) FoeShove(m, sd); }
                     break;
                 case "bolt":
                     {
@@ -373,14 +375,27 @@ namespace LacKiem.Sim
                             Projs.Add(new Projectile { Id = nid++, X = tx, Y = ty, Vx = JsMath.Cos(a) * Skills.RAY_V, Vy = JsMath.Sin(a) * Skills.RAY_V, Left = sd.RayLen ?? 7, Owner = m.Id, Skill = sd, Coef = co, Pierce = true, Hit = new List<double>(hit), Fx = sd.Fx, Color = sd.Color, Friendly = false, R = Skills.RAY_R });
                         }
                     }
-                    else if (near(tx, ty, sd.Radius)) Hit(m, p, co, sd);
+                    else if (near(tx, ty, sd.Radius)) { Hit(m, p, co, sd); if (pk) FoeShove(m, sd); }
                     break;
                 case "dash":
                     {
-                        // Lướt tới cách người chơi 1 ô
-                        double dx = p.X - m.X, dy = p.Y - m.Y, l = JsMath.Hypot(dx, dy), k = l > 1 ? (l - 1) / l : 0, nx = m.X + dx * k, ny = m.Y + dy * k;
-                        if (!Blocked(nx, ny)) { m.X = nx; m.Y = ny; }
-                        fx(p.X, p.Y, sd.Radius); if (co > 0 && near(m.X, m.Y, sd.Radius + 1)) Hit(m, p, co, sd);
+                        // Lướt tới cách người chơi 1 ô (bot PK: không quá tầm chiêu; xung kích thì đã lao tới trong lúc ra đòn)
+                        if (!(pk && sd.Rush))
+                        {
+                            double dx = p.X - m.X, dy = p.Y - m.Y, l = JsMath.Hypot(dx, dy), go = l > 1 ? l - 1 : 0;
+                            if (pk) go = Math.Min(go, sd.Range);
+                            double k = l > 1e-6 ? go / l : 0, nx = m.X + dx * k, ny = m.Y + dy * k;
+                            if (!Blocked(nx, ny)) { m.X = nx; m.Y = ny; }
+                        }
+                        if (pk && Tr(sd.Shot))
+                        {
+                            // Đầu sói của Bôn Lang Thương: đạn bay thẳng phía trước từ chỗ tới
+                            double a = m.Dir;
+                            Projs.Add(new Projectile { Id = nid++, X = m.X, Y = m.Y, Vx = JsMath.Cos(a) * Skills.SHOT_V, Vy = JsMath.Sin(a) * Skills.SHOT_V, Left = sd.Shot.Value, Owner = m.Id, Skill = sd, Coef = co, Pierce = true, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = false, R = sd.Radius * Skills.PROJ_HIT_K });
+                            break;
+                        }
+                        fx(p.X, p.Y, sd.Radius);
+                        if ((co > 0 || (pk && sd.Debuff != null)) && near(m.X, m.Y, sd.Radius + 1)) { Hit(m, p, co, sd); if (pk) FoeShove(m, sd); }
                         break;
                     }
                 case "buff":
