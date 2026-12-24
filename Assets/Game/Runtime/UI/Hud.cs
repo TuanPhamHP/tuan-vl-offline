@@ -31,6 +31,26 @@ namespace LacKiem.Runtime
             // minimap cũng ẩn: map lôi đài chưa có hình thu nhỏ riêng
             foreach (var e in new[] { questBox, logWrap, iconGrid, mmFrame, colBox }) if (e != null) e.style.visibility = v;
         }
+        /// <summary>
+        /// Hóa thân vào đảo Tiểu Thế Giới (TheLucView): ẩn cụm chiêu, thuốc nhanh, minimap, bảng nhiệm vụ, nhật ký, hàng icon; nhãn thế giới
+        /// ngoài và hộp trọng thương mặc định không hiện (đảo có báo riêng). Giữ khung người chơi và joystick
+        /// </summary>
+        public void IslandMode(bool on)
+        {
+            Island = on; var v = on ? Visibility.Hidden : Visibility.Visible;
+            foreach (var e in new[] { questBox, logWrap, iconGrid, mmFrame, colBox, cluster, quick, trBox }) if (e != null) e.style.visibility = v;
+            if (leapBtn?.El != null) leapBtn.El.style.visibility = v;
+            if (!on) IslandPanel(false);
+            deathShown = !g0Dead; // để Death dựng lại hộp theo trạng thái mới
+        }
+        /// <summary>Đang mở bảng trong đảo: ẩn thêm khung người chơi (thanh trên của bảng thay chỗ)</summary>
+        public void IslandPanel(bool on)
+        {
+            var v = on && Island ? Visibility.Hidden : Visibility.Visible;
+            if (meBox != null) meBox.style.visibility = v;
+        }
+        public bool Island { get; private set; }
+        bool g0Dead;
         /// <summary>Mép dưới của khung người chơi (đơn vị gốc HUD), để đặt nút nhỏ ngay bên dưới</summary>
         public Rect MeRect => meBox != null ? meBox.worldBound : default;
         UIDocument doc;
@@ -222,7 +242,7 @@ namespace LacKiem.Runtime
         {
             app = a; sect = null; branch = null; branchKey = null; LogReset(); lastTrack = null;
             // Khu sơn môn Thế Lực: lớp phủ toàn màn hình nằm dưới các bảng (thêm trước PanelHost)
-            SonMon?.Hide(); SonMon = new TheLucView(a, hud);
+            SonMon?.Dispose(); SonMon = new TheLucView(a, hud);
             Panels = new PanelHost(a, hud); PanelRegistry.Register(Panels);
             // Thanh menu chữ của PanelHost nhường chỗ cho hàng icon tròn ở góc trên phải (phím tắt giữ nguyên)
             Panels.ShowMenu(false); BuildMenu();
@@ -535,9 +555,11 @@ namespace LacKiem.Runtime
         bool deathShown;
         void Death(Game g)
         {
-            if (g.Dead == deathShown) return; deathShown = g.Dead;
-            deathBox.style.display = g.Dead ? DisplayStyle.Flex : DisplayStyle.None;
-            if (!g.Dead) return;
+            // Trên đảo Tiểu Thế Giới hộp trọng thương do đảo tự hiện (Về ngay, Kệ nó)
+            bool dead = g.Dead && !Island; g0Dead = dead;
+            if (dead == deathShown) return; deathShown = dead;
+            deathBox.style.display = dead ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!dead) return;
             deathBox.Clear(); double cost = g.ReviveCost();
             deathBox.Add(Lbl("Trọng thương", 24, "#ff9a7a", true));
             deathBox.Add(Lbl(g.Dungeon != null ? $"Bại dưới tay {g.DeadBy}. Trong phó bản không mất kinh nghiệm, hồi sinh tại chỗ miễn phí." : $"Bại dưới tay {g.DeadBy}. Mất 3% kinh nghiệm đang có.", 14));
@@ -906,6 +928,8 @@ namespace LacKiem.Runtime
         void Overlay(Game g, float dt, float al)
         {
             if (root.panel == null || app.View.Cam == null) return;
+            // Máy quay đang ở đảo Tiểu Thế Giới: nhãn của map ngoài nằm ngoài khung, ẩn hết
+            if (Island) { for (int i = 0; i < tags.Count; i++) if (tags[i].El.style.display != DisplayStyle.None) tags[i].El.style.display = DisplayStyle.None; return; }
             tagN = 0;
             var p = g.Player; var pp = WorldView.PosOf(p, al);
             // Model 3D cao Hero3D.HEIGHT_UP đơn vị đứng; chấm tròn cũ thấp hơn nhiều

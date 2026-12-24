@@ -162,6 +162,23 @@ namespace LacKiem.Runtime
             graph.Evaluate(dt);
         }
 
+        /// <summary>Có clip của vai này chưa (kể cả clip mượn)</summary>
+        public bool HasRole(string role) => role != null && roleIndex.ContainsKey(role);
+
+        /// <summary>
+        /// Thêm vai còn thiếu bằng clip mượn của model khác cùng bộ xương Biped ("Bip01 …"): dân đảo Tiểu Thế Giới dùng model NPC chỉ có clip
+        /// đứng và nói nên mượn clip đi. Vai đã có, clip null hay đồ thị chưa dựng thì thôi
+        /// </summary>
+        public void AddRole(string role, AnimationClip clip)
+        {
+            if (clip == null || role == null || !graph.IsValid() || roleIndex.ContainsKey(role)) return;
+            int i = mixer.GetInputCount(); mixer.SetInputCount(i + 1);
+            var p = AnimationClipPlayable.Create(graph, clip);
+            graph.Connect(p, 0, mixer, i); mixer.SetInputWeight(i, 0);
+            inputs.Add(p); roleIndex[role] = i; roleLen[role] = clip.length;
+            System.Array.Resize(ref weights, i + 1);
+        }
+
         public void ResetMotion()
         {
             Fall(0);

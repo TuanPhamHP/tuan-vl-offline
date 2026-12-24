@@ -213,7 +213,7 @@ namespace LacKiem.Runtime
                 Hud.OnEvent(e);
                 Jx2FxView.OnEvent(e, G);
                 // Auto chỉ đánh và nhặt thì tới chỗ NPC vẫn mở bảng nói chuyện (nhiệm vụ làm bằng tay)
-                if (e is NpcEvent n && (!B.On || !G.C.Bot.AutoQuest)) Talk(n.Id);
+                if (e is NpcEvent n && (!B.On || !G.C.Bot.AutoQuest) && !(Hud.SonMon != null && Hud.SonMon.On)) Talk(n.Id);
             }
             ev.Clear();
         }
@@ -494,6 +494,25 @@ namespace LacKiem.Runtime
         void Manual(float dt)
         {
             var g = G; var kb = Keyboard.current; var mouse = Mouse.current;
+            // Hóa thân trên đảo Tiểu Thế Giới: phím mũi tên, joystick, chạm đi trên đảo; thân thật và auto không bị đụng tới
+            var isle = Hud.SonMon != null && Hud.SonMon.On ? Hud.SonMon : null;
+            if (isle != null && kb != null && !Hud.Typing)
+            {
+                int ix = (kb.rightArrowKey.isPressed ? 1 : 0) - (kb.leftArrowKey.isPressed ? 1 : 0), iy = (kb.downArrowKey.isPressed ? 1 : 0) - (kb.upArrowKey.isPressed ? 1 : 0);
+                if (ix != 0 || iy != 0) isle.Stick(ix, iy, dt);
+                if (kb.escapeKey.wasPressedThisFrame) { if (Hud.Panels != null && Hud.Panels.IsOpen) Hud.Panels.Close(); else isle.Back(); }
+                if (kb.spaceKey.wasPressedThisFrame) ToggleBot();
+            }
+            if (isle != null)
+            {
+                var ist = Hud.Stick; if (ist.sqrMagnitude > 0.04f) isle.Stick(ist.x, -ist.y, dt);
+                if (Touches(g, dt)) return;
+                if (mouse == null) return;
+                Vector2 imp = mouse.position.ReadValue(); bool iui = Hud.OverUi(imp);
+                float iw = mouse.scroll.ReadValue().y; if (!iui && Mathf.Abs(iw) > 0.01f) View.ZoomStep(iw > 0 ? -1 : 1);
+                if (mouse.leftButton.wasPressedThisFrame && !iui) isle.Tap(imp);
+                return;
+            }
             if (kb != null && !Hud.Typing)
             {
                 // Đi bằng phím mũi tên (WASD là phím tắt chiêu theo VL2)
@@ -638,6 +657,7 @@ namespace LacKiem.Runtime
 
         void Click(Vector2 mp)
         {
+            if (Hud.SonMon != null && Hud.SonMon.On) { Hud.SonMon.Tap(mp); return; }
             var g = G; stallGoal = null;
             // Chạm hoặc bấm gần đồ rơi: hiện tên món một lúc; cú chạm vẫn đi, đánh như thường
             View.Drops.Tap(g, View.ScreenToWorld(mp));

@@ -218,10 +218,19 @@ Thứ tự đã duyệt: thiết kế giao diện, tranh, chữ hiển thị tr�
 - **Chụp:** `-lk-panel sm:khi+` (Khí Phường ở Động Thiên), `sm:son_mon+` (sân có mỏ).
 - **Chờ agent thiết kế:** tranh mỏ, Khí Phường, lò rèn, icon khoáng, da lông; tên khoáng, lò, da lông.
 
+**Vòng 5 và phần nhìn (24/12/2026, chủ dự án bảo tự làm hết không dừng hỏi; thiết kế ở `docs/thiet-ke/giao-dien/tieu-the-gioi.md`).**
+
+- **Khai ngộ, thần thông** (mục 4): 12 thần thông (`TheLuc.THAN`, tên và lời dẫn của agent thiết kế), lên cảnh mới, luyện hóa Thần binh được 1 lượt; mua thêm 20.000 bản nguyên, mỗi lượt sau trong ngày thật gấp đôi (`Game.TlKhaiNgo`, `TlBuyRoll`). Chưa có thì học cấp 1 (còn ô thì tự vận), có rồi thì 1 mảnh; lên cấp tốn 1 + n ÷ 5 mảnh tới cấp 40 (`TlThanUp`); vận tối đa 4 (`TlSlot`). Tác dụng nhân trong `Chars.CalcStats` (`TheLuc.ThanBonus`); Bất Diệt là khiên `Buff.Shield` khi dưới 30% máu, 90 giây một lần (`Game.TlShield`). Save cũ được mỗi cảnh đã lên một lượt.
+- **Chọn đồ làm vật phẩm mốc:** `TlCoreUp(gear)` dùng món người chơi chọn trước, thiếu thì lấy món giá trị thấp nhất như cũ.
+- **Chữ hiển thị** theo mục 6 của tài liệu thiết kế: tên vui của 8 đan chỉ số (tên thuốc ở `Alt`), tên cây, khoáng, da lông mới, lời dẫn (`Lore`), lời cư dân, câu Khí Phường, màn mở đầu.
+- **Save:** khối `theLuc` bản 6 thêm `than`, `manh`, `slots`, `rolls`, `rollDay`, `rollBuy`, `seen`.
+- **Phần nhìn:** đảo là cảnh thế giới riêng phía Runtime (`World/TtgIsland.cs`), hóa thân đi trên đảo trong lúc thân thật vẫn đánh ở map ngoài; các bảng bên phải viết lại (`UI/TheLucView*.cs`). Chi tiết ở mục Trạng thái của tài liệu thiết kế.
+- **Test:** `KhaiNgoVaThanThong`, `SaveCuDuocLuotKhaiNgoTheoCanh`, `ChonDoLamVatPhamMoc`, `MonKhiPhuongNamTrongHangMau`.
+
 ## 10. Ràng buộc kỹ thuật cho tranh
 
 Gói dữ liệu bản web (`.data.unityweb`) đang 24,68 MiB, trần Cloudflare 25 MiB (`docs/deploy-web.md` mục 4). Tranh mới phải thay tranh Thế Lực cũ chứ không cộng thêm, hoặc đi kèm cách tách gói. Tranh Thế Lực hiện:
 - tranh cảnh 1920 × 1080 nén WebGL ASTC 8×8, trần 1024;
 - tranh người, thú, công trình tối đa 512;
 - icon 128;
-- tắt mipmap (`Tools/TheLuc/gen_art.py`, `write_meta`).
+- tắt mipmap. Tranh tạm cũ và hai script vẽ tạm đã xóa khi thay bằng tranh của agent thiết kế (24/12/2026).

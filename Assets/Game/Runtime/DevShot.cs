@@ -513,7 +513,7 @@ namespace LacKiem.Runtime
                     string pid = pn == "stall_uy" ? "stall" : pn == "market_dg" ? "market" : pn, sm = pid != null && pid.StartsWith("sm:") ? pid.Substring(3) : null;
                     if (sm != null)
                     {
-                        string smn = sm.TrimEnd('!', '+');
+                        string smn = sm.TrimEnd('!', '+', '*');
                         if (sm.Contains("!")) g.TlBrewCancel();
                         // "+": Lõi lên tới cảnh Động Thiên (16 ô ruộng, xếp gọn 6 ô mỗi hàng), đủ bản nguyên, nguyên khí, vật phẩm mốc
                         if (sm.Contains("+") && g.TL != null)
@@ -522,19 +522,32 @@ namespace LacKiem.Runtime
                             for (int gi = 0; gi < 3; gi++) { g.C.Bag.Add(LacKiem.Sim.Items.MakeItem(new LacKiem.Core.Rng(40 + gi), 8e6 + gi, g.C.Sect, 40, 2)); g.C.Bag.Add(LacKiem.Sim.Items.MakeItem(new LacKiem.Core.Rng(50 + gi), 8.1e6 + gi, g.C.Sect, 40, 3)); }
                             while (g.TL.Lvl < 16 && g.TlCoreUp() == null) { }
                         }
-                        var smp = smn.Split(':'); var tl = g.TL; app.Hud.SonMon.Show(smp[0], smp.Length > 1 && smp[1] == "hoasinh");
+                        // "*": Lõi đặt thẳng lên Vô Cực (đảo cỡ 4, 48 người) để soi cảnh và đo khung hình
+                        if (sm.Contains("*") && g.TL != null) g.TL.Lvl = 56;
+                        var smp = smn.Split(':'); var tl = g.TL;
+                        // Màn mở đầu chỉ chụp khi gọi sm:mocanh
+                        if (smp[0] != "mocanh") g.TlSeen();
+                        app.Hud.SonMon.Show(smp[0] == "mocanh" ? "son_mon" : smp[0], smp.Length > 1 && smp[1] == "hoasinh");
                         if (tl != null && smp.Length > 1)
                         {
                             if (smp[1] == "plot" && tl.Plots.Count > 0) app.Hud.SonMon.Select(plot: tl.Plots[0].Id);
                             else if (smp[1] == "detu" && tl.Disciples.Count > 0) app.Hud.SonMon.Select(disc: tl.Disciples[0].Id);
                             else if (smp[1] == "pen" || smp[1] == "board" || smp[1] == "merchant") app.Hud.SonMon.Select(zone: smp[1]);
                             else if (smp[1] == "beast" && tl.Beasts.Count > 0) app.Hud.SonMon.Select(beast: tl.Beasts[0].Id);
+                            else if (smp[1] == "mine") app.Hud.SonMon.Select(zone: "mine");
+                            else if (smp[1] == "center") app.Hud.SonMon.DevGo(36, 45.5f);
+                            else if (System.Array.IndexOf(new[] { "than", "luyen", "tiem", "sinh", "the", "ngo", "ds", "hat" }, smp[1]) >= 0)
+                            {
+                                // Thần thông: khai ngộ sẵn vài lượt để có thẻ đã học, có mảnh
+                                if (smp[1] == "than") { tl.Rolls += 24; for (int k = 0; k < 24; k++) g.TlKhaiNgo(out _, out _); }
+                                app.Hud.SonMon.SetTab(smp[1]);
+                            }
                             else if (smp[1] == "kho") { var ks = tl.Store.Keys(); ks.RemoveAll(k => k.StartsWith("hat_")); ks.Sort(string.CompareOrdinal); if (ks.Count > 0) app.Hud.SonMon.Select(key: ks[0]); }
                         }
                         // Sân chính chờ lâu hơn cho cư dân kịp rủ nhau tán gẫu
                         yield return new WaitForSecondsRealtime(smp[0] == "son_mon" ? 8f : 2.5f);
                         var smw = Read(rw); var smu = Read(ru); app.Hud.SonMon.Hide();
-                        Compose(smw, smu, stem + "_" + id + tag + "_sm-" + sm.Replace(':', '-').Replace("!", "-huy").Replace("+", "-len") + ".png"); continue;
+                        Compose(smw, smu, stem + "_" + id + tag + "_sm-" + sm.Replace(':', '-').Replace("!", "-huy").Replace("+", "-len").Replace("*", "-vocuc") + ".png"); continue;
                     }
                     // "npc:<id>": đứng cạnh NPC đó rồi mở hộp thoại (soát nút của NPC)
                     string npc = pid != null && pid.StartsWith("npc:") ? pid.Substring(4) : null;

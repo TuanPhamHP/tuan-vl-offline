@@ -11,7 +11,7 @@ namespace LacKiem.Data
     /// Một loại cây Linh Điền: ngày chín, sản lượng, giá hạt, giá bán gốc của dược liệu (nguyên khí), cấp Lõi mở cây này (mua hạt, gieo); Art là
     /// mã cây có tranh để dùng tạm khi cây mới chưa có tranh riêng
     /// </summary>
-    public sealed class TlCropDef { public string Id, Name, Art; public int Ripe, Yield; public double Seed, Price, MinLvl; }
+    public sealed class TlCropDef { public string Id, Name, Art, Alt, Lore; public int Ripe, Yield; public double Seed, Price, MinLvl; }
 
     /// <summary>Bậc dược liệu theo tuổi cây chia ngày chín: từ From lần trở lên; hệ số giá, điểm phẩm khi làm chủ dược</summary>
     public sealed class TlGradeDef { public string Name; public double From, PriceK, QualPts; }
@@ -28,7 +28,7 @@ namespace LacKiem.Data
     /// </summary>
     public sealed class TlRecipeDef
     {
-        public string Id, Name, Use, Stat, Art; public int Tier, Days, Out; public TlIngr Main; public TlIngr[] Others; public double Price, Buy, Gift, MinLvl, CucLvl, Pts, Rare;
+        public string Id, Name, Use, Stat, Art, Alt, Lore; public int Tier, Days, Out; public TlIngr Main; public TlIngr[] Others; public double Price, Buy, Gift, MinLvl, CucLvl, Pts, Rare;
     }
 
     /// <summary>Hỏa hầu: cộng vào tỷ lệ thành công, cộng điểm phẩm</summary>
@@ -59,10 +59,10 @@ namespace LacKiem.Data
     /// Sản vật của linh thú: giá bán; làm dẫn dược lúc khai lò thì cộng tỷ lệ thành, điểm phẩm (cả hai bằng 0 là không làm dẫn dược); Art là
     /// sản vật có tranh để mượn tạm
     /// </summary>
-    public sealed class TlGoodDef { public string Id, Name, Art; public double Price, Rate, Pts; }
+    public sealed class TlGoodDef { public string Id, Name, Art, Lore; public double Price, Rate, Pts; }
 
     /// <summary>Khoáng thạch ở mỏ linh khoáng: cấp Lõi mở loại khoáng này, giá bán (nguyên khí)</summary>
-    public sealed class TlOreDef { public string Id, Name; public double MinLvl, Price; }
+    public sealed class TlOreDef { public string Id, Name, Alt, Lore; public double MinLvl, Price; }
 
     /// <summary>
     /// Một lò của Khí Phường: loại khoáng dùng, cấp Lõi mở, số ngày chế, số khoáng, số da lông (món giáp; vũ khí không cần da lông mà thêm
@@ -86,6 +86,9 @@ namespace LacKiem.Data
     /// <summary>Một món khách hư không có thể bày: loại (seed hạt, beast linh thú non, recipe đan phương, buy thu mua), mã, hệ số giá, số lượng</summary>
     public sealed class TlOfferKind { public string Kind, Item; public double PriceK; public int NMin, NMax, Min; }
 
+    /// <summary>Một thần thông bị động (Khai ngộ): tên, khóa tác dụng, tác dụng mỗi cấp, chữ mô tả tác dụng, lời dẫn</summary>
+    public sealed class TlThanDef { public string Id, Name, Effect, Desc, Lore; public double Per; }
+
     /// <summary>Công việc của linh dân</summary>
     public sealed class TlJobDef { public string Id, Name, Desc; }
 
@@ -101,9 +104,10 @@ namespace LacKiem.Data
         public const int START_SEEDS = 5;
         /// <summary>
         /// Phiên bản khối dữ liệu trong save (the_luc.phien_ban); 2 thêm Linh thú viên, Linh Phì, ủy thác, tay nghề linh dân; 3 đổi thành Tiểu Thế
-        /// Giới (cấp Thế Lực 1, 2, 3 thành Lõi cấp 1, 3, 5; thưởng đơn ủy thác thành bản nguyên); 4 thêm phần đan đã dùng (Pill, Ngo, TuViDay, TuViN); 5 thêm Khí Phường (Forge, Made)
+        /// Giới (cấp Thế Lực 1, 2, 3 thành Lõi cấp 1, 3, 5; thưởng đơn ủy thác thành bản nguyên); 4 thêm phần đan đã dùng (Pill, Ngo, TuViDay, TuViN); 5 thêm Khí Phường (Forge, Made); 6 thêm Khai ngộ (Than, Manh, Slots, Rolls,
+        /// RollDay, RollBuy) và cờ đã xem màn mở đầu (Seen)
         /// </summary>
-        public const double STATE_V = 5;
+        public const double STATE_V = 6;
         /// <summary>Số ngày nhật ký giữ lại</summary>
         public const int LOG_DAYS = 30;
 
@@ -113,11 +117,11 @@ namespace LacKiem.Data
             new TlCropDef { Id = "thanh_linh_thao", Name = "Thanh Linh Thảo", Ripe = 3, Yield = 3, Seed = 5, Price = 4 },
             new TlCropDef { Id = "tu_linh_hoa", Name = "Tụ Linh Hoa", Ripe = 5, Yield = 2, Seed = 15, Price = 15 },
             new TlCropDef { Id = "truc_co_qua", Name = "Trúc Cơ Quả", Ripe = 10, Yield = 1, Seed = 60, Price = 100 },
-            // Cây mở theo cảnh (tên tạm, chờ agent thiết kế; tranh tạm mượn cây cũ qua Art)
-            new TlCropDef { Id = "huyet_sam", Name = "Huyết Sâm", Ripe = 6, Yield = 2, Seed = 40, Price = 35, MinLvl = 11, Art = "tu_linh_hoa" },
-            new TlCropDef { Id = "kim_cot_thao", Name = "Kim Cốt Thảo", Ripe = 8, Yield = 2, Seed = 80, Price = 70, MinLvl = 16, Art = "thanh_linh_thao" },
-            new TlCropDef { Id = "long_nha_qua", Name = "Long Nha Quả", Ripe = 12, Yield = 1, Seed = 200, Price = 220, MinLvl = 16, Art = "truc_co_qua" },
-            new TlCropDef { Id = "ngo_dao_qua", Name = "Ngộ Đạo Quả", Ripe = 30, Yield = 1, Seed = 3000, Price = 2500, MinLvl = 46, Art = "truc_co_qua" },
+            // Cây mở theo cảnh: tên, tên cũ ở dòng nhỏ, lời dẫn của agent thiết kế (giao-dien/tieu-the-gioi.md mục 6)
+            new TlCropDef { Id = "huyet_sam", Name = "Sâm Đỏ Mặt", Alt = "Huyết Sâm", Lore = "Củ sâm hay ngượng. Càng khen càng đỏ, càng đỏ càng đắt.", Ripe = 6, Yield = 2, Seed = 40, Price = 35, MinLvl = 11 },
+            new TlCropDef { Id = "kim_cot_thao", Name = "Cỏ Chống Gậy", Alt = "Kim Cốt Thảo", Lore = "Cỏ già lưng còng mà xương cứng hơn người hái.", Ripe = 8, Yield = 2, Seed = 80, Price = 70, MinLvl = 16 },
+            new TlCropDef { Id = "long_nha_qua", Name = "Quả Răng Sữa", Alt = "Long Nha Quả", Lore = "Hình răng rồng con. Rồng mẹ đang đi tìm.", Ripe = 12, Yield = 1, Seed = 200, Price = 220, MinLvl = 16 },
+            new TlCropDef { Id = "ngo_dao_qua", Name = "Bồ Đề Biết Tuốt", Alt = "Ngộ Đạo Quả", Lore = "Hỏi gì cũng rụng một lá. Hỏi nhiều quá thì trụi.", Ripe = 30, Yield = 1, Seed = 3000, Price = 2500, MinLvl = 46 },
         };
         public static TlCropDef Crop(string id) { if (id == null) return null; foreach (var c in CROPS) if (c.Id == id) return c; return null; }
 
@@ -150,20 +154,20 @@ namespace LacKiem.Data
         {
             new TlRecipeDef { Id = "hoi_khi_dan", Name = "Hồi Khí Đan", Tier = 1, Main = I("thanh_linh_thao", 3), Others = new TlIngr[0], Days = 1, Out = 3, Price = 8, Buy = 0, Gift = 3, Use = "mp" },
             // Tụ Linh Đan có từ đầu vì đã là đan thưởng linh dân (bảng mục 5 ghi mở ở Linh Vực); dùng cho nhân vật thì cộng hồi nội lực
-            new TlRecipeDef { Id = "tu_linh_dan", Name = "Tụ Linh Đan", Tier = 2, Main = I("tu_linh_hoa", 2), Others = new[] { I("thanh_linh_thao", 1) }, Days = 2, Out = 2, Price = 30, Buy = 200, Gift = 8, Use = "stat", Stat = "mpReg" },
+            new TlRecipeDef { Id = "tu_linh_dan", Name = "Đan Hút Sương", Alt = "Tụ Linh Đan", Lore = "Dậy từ canh tư hứng sương nén lại thành viên. Uống vào ợ ra mây, trời quang cũng có mưa lất phất trên đầu.", Tier = 2, Main = I("tu_linh_hoa", 2), Others = new[] { I("thanh_linh_thao", 1) }, Days = 2, Out = 2, Price = 30, Buy = 200, Gift = 8, Use = "stat", Stat = "mpReg" },
             new TlRecipeDef { Id = "truc_co_dan", Name = "Trúc Cơ Đan", Tier = 4, Main = I("truc_co_qua", 1), Others = new[] { I("tu_linh_hoa", 2), I("thanh_linh_thao", 2) }, Days = 5, Out = 1, Price = 300, Buy = 1500, Gift = 25 },
-            new TlRecipeDef { Id = "tu_vi_dan", Name = "Tu Vi Đan", Tier = 1, Main = I("thanh_linh_thao", 4), Others = new[] { I("tu_linh_hoa", 1) }, Days = 2, Out = 2, Price = 20, Buy = 300, Gift = 4, Use = "xp", CucLvl = 26, Art = "hoi_khi_dan" },
-            new TlRecipeDef { Id = "huyet_khi_dan", Name = "Huyết Khí Đan", Tier = 3, Main = I("huyet_sam", 2), Others = new[] { I("thanh_linh_thao", 2) }, Days = 3, Out = 2, Price = 90, Buy = 1200, Gift = 10, MinLvl = 11, Use = "stat", Stat = "hp", Art = "truc_co_dan" },
-            new TlRecipeDef { Id = "nguyen_khi_dan", Name = "Nguyên Khí Đan", Tier = 3, Main = I("tu_linh_hoa", 3), Others = new[] { I("huyet_sam", 1) }, Days = 3, Out = 2, Price = 90, Buy = 1200, Gift = 10, MinLvl = 11, Use = "stat", Stat = "mp", Art = "tu_linh_dan" },
-            new TlRecipeDef { Id = "duong_huyet_dan", Name = "Dưỡng Huyết Đan", Tier = 3, Main = I("huyet_sam", 1), Others = new[] { I("tu_linh_hoa", 2) }, Days = 3, Out = 2, Price = 80, Buy = 1000, Gift = 10, MinLvl = 11, Use = "stat", Stat = "hpReg", Art = "truc_co_dan" },
-            new TlRecipeDef { Id = "kim_cot_dan", Name = "Kim Cốt Đan", Tier = 5, Main = I("kim_cot_thao", 2), Others = new[] { I("huyet_sam", 1) }, Days = 4, Out = 2, Price = 200, Buy = 3000, Gift = 15, MinLvl = 16, Use = "stat", Stat = "pdef", Art = "hoi_khi_dan" },
-            new TlRecipeDef { Id = "ho_tam_dan", Name = "Hộ Tâm Đan", Tier = 5, Main = I("kim_cot_thao", 2), Others = new[] { I("tu_linh_hoa", 2) }, Days = 4, Out = 2, Price = 200, Buy = 3000, Gift = 15, MinLvl = 16, Use = "stat", Stat = "mdef", Art = "tu_linh_dan" },
-            new TlRecipeDef { Id = "long_luc_dan", Name = "Long Lực Đan", Tier = 6, Main = I("long_nha_qua", 1), Others = new[] { I("huyet_sam", 2) }, Days = 5, Out = 1, Price = 400, Buy = 5000, Gift = 20, MinLvl = 16, Use = "stat", Stat = "patk", Art = "truc_co_dan" },
-            new TlRecipeDef { Id = "than_niem_dan", Name = "Thần Niệm Đan", Tier = 6, Main = I("long_nha_qua", 1), Others = new[] { I("tu_linh_hoa", 3) }, Days = 5, Out = 1, Price = 400, Buy = 5000, Gift = 20, MinLvl = 16, Use = "stat", Stat = "matk", Art = "tu_linh_dan" },
+            new TlRecipeDef { Id = "tu_vi_dan", Name = "Tu Vi Đan", Lore = "Mười năm khổ luyện gói gọn trong một viên, vị như đất. Sư phụ bảo uống thế là ăn gian, rồi hỏi còn viên nào không.", Tier = 1, Main = I("thanh_linh_thao", 4), Others = new[] { I("tu_linh_hoa", 1) }, Days = 2, Out = 2, Price = 20, Buy = 300, Gift = 4, Use = "xp", CucLvl = 26 },
+            new TlRecipeDef { Id = "huyet_khi_dan", Name = "Đan Ăn Khỏe", Alt = "Huyết Khí Đan", Lore = "Uống xong đói gấp đôi. Máu dày thêm, ví mỏng đi, chủ quán cơm đầu ngõ coi ngươi như người nhà.", Tier = 3, Main = I("huyet_sam", 2), Others = new[] { I("thanh_linh_thao", 2) }, Days = 3, Out = 2, Price = 90, Buy = 1200, Gift = 10, MinLvl = 11, Use = "stat", Stat = "hp" },
+            new TlRecipeDef { Id = "nguyen_khi_dan", Name = "Đan Hít Sâu", Alt = "Nguyên Khí Đan", Lore = "Hít một hơi dài ba khắc, cả phòng thấy ngột. Nhớ thở ra, tháng trước có người quên mà bay mất dép.", Tier = 3, Main = I("tu_linh_hoa", 3), Others = new[] { I("huyet_sam", 1) }, Days = 3, Out = 2, Price = 90, Buy = 1200, Gift = 10, MinLvl = 11, Use = "stat", Stat = "mp" },
+            new TlRecipeDef { Id = "duong_huyet_dan", Name = "Đan Ngủ Ngon", Alt = "Dưỡng Huyết Đan", Lore = "Vết thương lành trong lúc ngáy. Hàng xóm không bị thương nhưng sáng ra trông mệt hơn ngươi.", Tier = 3, Main = I("huyet_sam", 1), Others = new[] { I("tu_linh_hoa", 2) }, Days = 3, Out = 2, Price = 80, Buy = 1000, Gift = 10, MinLvl = 11, Use = "stat", Stat = "hpReg" },
+            new TlRecipeDef { Id = "kim_cot_dan", Name = "Đan Gặm Đá", Alt = "Kim Cốt Đan", Lore = "Xương cứng như đá, răng cứng hay không phải cắn mới biết. Viên trong hình là của người thử trước ngươi.", Tier = 5, Main = I("kim_cot_thao", 2), Others = new[] { I("huyet_sam", 1) }, Days = 4, Out = 2, Price = 200, Buy = 3000, Gift = 15, MinLvl = 16, Use = "stat", Stat = "pdef" },
+            new TlRecipeDef { Id = "ho_tam_dan", Name = "Đan Hết Hồi Hộp", Alt = "Hộ Tâm Đan", Lore = "Tim đập đều đặn, kể cả lúc nhìn giá sửa đồ. Đừng uống trước khi tỏ tình, người ta tưởng ngươi không thật lòng.", Tier = 5, Main = I("kim_cot_thao", 2), Others = new[] { I("tu_linh_hoa", 2) }, Days = 4, Out = 2, Price = 200, Buy = 3000, Gift = 15, MinLvl = 16, Use = "stat", Stat = "mdef" },
+            new TlRecipeDef { Id = "long_luc_dan", Name = "Đan Vật Trâu", Alt = "Long Lực Đan", Lore = "Sức vật ngã một con trâu. Trâu không đồng ý thử, nên con số ghi trên nhãn là do người bán tự đoán.", Tier = 6, Main = I("long_nha_qua", 1), Others = new[] { I("huyet_sam", 2) }, Days = 5, Out = 1, Price = 400, Buy = 5000, Gift = 20, MinLvl = 16, Use = "stat", Stat = "patk" },
+            new TlRecipeDef { Id = "than_niem_dan", Name = "Đan Nhớ Dai", Alt = "Thần Niệm Đan", Lore = "Nhớ hết khẩu quyết, nhớ luôn ai nợ mình ba đồng từ năm lên bảy. Từ ngày có đan này, bạn bè ít ghé hẳn.", Tier = 6, Main = I("long_nha_qua", 1), Others = new[] { I("tu_linh_hoa", 3) }, Days = 5, Out = 1, Price = 400, Buy = 5000, Gift = 20, MinLvl = 16, Use = "stat", Stat = "matk" },
             // Ngộ Đạo Đan: chỉ thành khi mẻ đạt Cực phẩm và qua thêm Rare (5%, 2%, 1%); ra luôn ở phẩm Cực
-            new TlRecipeDef { Id = "tieu_ngo_dao_dan", Name = "Tiểu Ngộ Đạo Đan", Tier = 8, Main = I("ngo_dao_qua", 1), Others = new[] { I("long_nha_qua", 2), I("kim_cot_thao", 2) }, Days = 10, Out = 1, Price = 20000, Buy = 30000, Gift = 50, MinLvl = 46, Use = "pts", Pts = 1, Rare = 0.05, Art = "truc_co_dan" },
-            new TlRecipeDef { Id = "dai_ngo_dao_dan", Name = "Đại Ngộ Đạo Đan", Tier = 9, Main = I("ngo_dao_qua", 2), Others = new[] { I("long_nha_qua", 3), I("truc_co_qua", 3) }, Days = 15, Out = 1, Price = 60000, Buy = 80000, Gift = 80, MinLvl = 51, Use = "pts", Pts = 2, Rare = 0.02, Art = "truc_co_dan" },
-            new TlRecipeDef { Id = "thien_ngo_dao_dan", Name = "Thiên Ngộ Đạo Đan", Tier = 10, Main = I("ngo_dao_qua", 3), Others = new[] { I("long_nha_qua", 5), I("truc_co_qua", 5) }, Days = 20, Out = 1, Price = 200000, Buy = 200000, Gift = 100, MinLvl = 56, Use = "pts", Pts = 3, Rare = 0.01, Art = "truc_co_dan" },
+            new TlRecipeDef { Id = "tieu_ngo_dao_dan", Name = "Tiểu Ngộ Đạo Đan", Lore = "Nuốt vào bỗng hiểu ra nhiều điều, quên một nửa sau bữa trưa. Nửa còn lại là chuyện nhà người khác.", Tier = 8, Main = I("ngo_dao_qua", 1), Others = new[] { I("long_nha_qua", 2), I("kim_cot_thao", 2) }, Days = 10, Out = 1, Price = 20000, Buy = 30000, Gift = 50, MinLvl = 46, Use = "pts", Pts = 1, Rare = 0.05 },
+            new TlRecipeDef { Id = "dai_ngo_dao_dan", Name = "Đại Ngộ Đạo Đan", Lore = "Hiểu hết đạo trời, trừ khoản vì sao lò cứ nổ đúng lúc sắp xong. Người luyện ra nó cũng muốn biết.", Tier = 9, Main = I("ngo_dao_qua", 2), Others = new[] { I("long_nha_qua", 3), I("truc_co_qua", 3) }, Days = 15, Out = 1, Price = 60000, Buy = 80000, Gift = 80, MinLvl = 51, Use = "pts", Pts = 2, Rare = 0.02 },
+            new TlRecipeDef { Id = "thien_ngo_dao_dan", Name = "Thiên Ngộ Đạo Đan", Lore = "Trời ngộ ra trước, ngươi chỉ xin ké một viên. Uống xong nhìn đâu cũng thấy đạo, nhìn giá mẻ sau thì tỉnh lại ngay.", Tier = 10, Main = I("ngo_dao_qua", 3), Others = new[] { I("long_nha_qua", 5), I("truc_co_qua", 5) }, Days = 20, Out = 1, Price = 200000, Buy = 200000, Gift = 100, MinLvl = 56, Use = "pts", Pts = 3, Rare = 0.01 },
         };
         static TlIngr I(string crop, int n) => new TlIngr { Crop = crop, N = n };
         public static TlRecipeDef Recipe(string id) { if (id == null) return null; foreach (var r in RECIPES) if (r.Id == id) return r; return null; }
@@ -352,20 +356,21 @@ namespace LacKiem.Data
         };
 
         /// <summary>
-        /// Đảo đông vui (chủ dự án ghi ở vòng 2): cư dân chỉ để cảnh sinh động, không có trong save, không làm việc. Số người AMBIENT_BASE cộng
-        /// AMBIENT_REALM mỗi cảnh; cứ AMBIENT_KID người thì một trẻ con; mưa thì một nửa ở trong nhà
+        /// Đảo đông vui: tổng số người hiện trên đảo theo cảnh, tính cả linh dân (giao-dien/tieu-the-gioi.md mục 3); cư dân chỉ để cảnh sinh động,
+        /// không có trong save, không làm việc. Máy yếu giảm cư dân trước
         /// </summary>
-        public const int AMBIENT_BASE = 4, AMBIENT_REALM = 2, AMBIENT_KID = 3;
-        public static int Ambient(double lvl) => AMBIENT_BASE + AMBIENT_REALM * RealmIdx(lvl);
-        /// <summary>Cư dân trò chuyện: người rủ nói một câu AMBIENT_TALK, người kia đáp AMBIENT_REPLY, thay phiên; trẻ con đùa (chữ tạm, chờ agent thiết kế)</summary>
+        public static readonly int[] CROWD = { 6, 9, 14, 19, 22, 25, 28, 33, 38, 41, 45, 48 };
+        public static int Crowd(double lvl) => CROWD[RealmIdx(lvl)];
+        /// <summary>Cư dân trò chuyện: người rủ nói một câu AMBIENT_TALK, người kia đáp AMBIENT_REPLY, thay phiên; trẻ con đùa (chữ của agent thiết kế)</summary>
         public static readonly string[] AMBIENT_TALK =
         {
-            "Hôm nay Lõi sáng hơn hôm qua.", "Ruộng linh thảo sắp chín rồi.", "Nghe nói khách hư không lại ghé.", "Đảo mình rộng thêm chút nữa.",
-            "Nguyên khí ở đây thơm như cháo hành.", "Tối nay ra mép đảo ngắm sao không?", "Gà nhà bên lại đẻ trứng.", "Đan phòng khói bay cả ngày.",
-            "Mai trời mưa, khỏi phải tưới.", "Chủ nhân đi giang hồ chưa về.", "Tôi mơ thấy mình bay qua thức hải.", "Cây trúc bên điện cao thêm một đốt.",
+            "Lão câu được ba vì sao rồi!", "Con gà nhà bác lại dạy con gà nhà tôi trốn việc.", "Hôm nay Lõi sáng quá, tôi khỏi thắp đèn.",
+            "Ai vẽ cái mép đảo cong thế, tôi suýt đi thẳng.", "Khách hư không trả giá bằng một cái gật đầu, tôi lỡ bán rồi.", "Đan phòng lại nổ, cơm nhà tôi chín luôn.",
+            "Chủ nhân đi giang hồ, dặn ở nhà đừng có đông vui quá.", "Tôi đếm được bốn mươi tám người, tính cả cái bóng.", "Mây hôm nay ngồi được, hôm qua thì thủng.",
+            "Cây bồ đề trả lời tôi rồi, mà tôi quên mất câu hỏi.",
         };
-        public static readonly string[] AMBIENT_REPLY = { "Ừ, đúng thế.", "Thật à?", "Để mai tính.", "Ha ha, chuẩn luôn.", "Tôi cũng nghe vậy.", "Thôi đi làm đi." };
-        public static readonly string[] AMBIENT_KID_TALK = { "Đuổi kịp tớ đi!", "Bắt được rồi nhé!", "Tớ trốn sau kho, đừng mách.", "Con hươu nhìn tớ kìa.", "Chơi lại ván nữa!" };
+        public static readonly string[] AMBIENT_REPLY = { "Bác nói nhỏ thôi, gà nó nghe.", "Thế à, tôi tưởng mỗi nhà tôi.", "Để mai tính, mai lại để mốt.", "Chuẩn, mà chuẩn cái gì ấy nhỉ?", "Tôi biết từ hôm qua rồi, chưa dám nói.", "Thôi về, linh thảo nó tự nhổ mình bây giờ." };
+        public static readonly string[] AMBIENT_KID_TALK = { "Đuổi kịp tớ, tớ cho kẹo!", "Tớ trốn sau Kho, đừng mách nhé.", "Con nai nó thè lưỡi với tớ!", "Tớ là chủ nhân, cậu làm cục đá phát sáng.", "Rơi khỏi đảo thì có rơi xuống cơm trưa không?" };
 
         /* ---------- Linh thú viên, Linh Phì, dẫn dược (agent thêm 24/12/2026, chủ dự án bảo nuôi con vật như game nông trại) ---------- */
         public static readonly TlBeastDef[] BEASTS =
@@ -379,9 +384,9 @@ namespace LacKiem.Data
             new TlGoodDef { Id = "ke_noan", Name = "Linh Kê Noãn", Price = 8, Rate = 0, Pts = 10 },
             new TlGoodDef { Id = "loc_nhung", Name = "Lộc Nhung", Price = 60, Rate = 8, Pts = 12 },
             new TlGoodDef { Id = "linh_phi", Name = "Linh Phì", Price = 2 },
-            // Da lông cho Khí Phường (vòng 4, tên tạm, tranh mượn sản vật cũ): mỗi lần linh thú ra sản vật có HIDE_P kèm một món, vào thẳng kho
-            new TlGoodDef { Id = "linh_vu", Name = "Linh Vũ", Price = 6, Art = "ke_noan" },
-            new TlGoodDef { Id = "loc_bi", Name = "Lộc Bì", Price = 40, Art = "loc_nhung" },
+            // Da lông cho Khí Phường (tên, lời dẫn của agent thiết kế): mỗi lần linh thú ra sản vật có HIDE_P kèm một món, vào thẳng kho
+            new TlGoodDef { Id = "linh_vu", Name = "Lông Gà Biết Bay", Price = 6, Lore = "Gà thì không bay được, lông thì bay khắp sân. Ai quét người đó hiểu." },
+            new TlGoodDef { Id = "loc_bi", Name = "Áo Khoác Của Nai", Price = 40, Lore = "Nai thay áo mỗi mùa, áo cũ để lại đầu giường kèm mẩu giấy dặn đừng giặt nước nóng." },
         };
         public const double HIDE_P = 0.35;
         public static TlGoodDef Good(string id) { if (id == null) return null; foreach (var g in GOODS) if (g.Id == id) return g; return null; }
@@ -482,13 +487,13 @@ namespace LacKiem.Data
             var g = Good(item); return g == null ? item : g.Name;
         }
 
-        /* ---------- Mỏ linh khoáng, Khí Phường (tieu-the-gioi.md mục 6, 7; vòng 4, tên khoáng và lò tạm) ---------- */
+        /* ---------- Mỏ linh khoáng, Khí Phường (tieu-the-gioi.md mục 6, 7; tên khoáng của agent thiết kế, tên lò tạm) ---------- */
         public static readonly TlOreDef[] ORES =
         {
-            new TlOreDef { Id = "thanh_dong", Name = "Thanh Đồng Khoáng", MinLvl = 6, Price = 10 },
-            new TlOreDef { Id = "huyen_thiet", Name = "Huyền Thiết Khoáng", MinLvl = 11, Price = 30 },
-            new TlOreDef { Id = "tu_kim", Name = "Tử Kim Khoáng", MinLvl = 21, Price = 90 },
-            new TlOreDef { Id = "thien_than", Name = "Thiên Thần Khoáng", MinLvl = 36, Price = 300 },
+            new TlOreDef { Id = "thanh_dong", Name = "Đá Lót Chum", Alt = "Thanh Đồng Khoáng", Lore = "Hôm qua còn lót chum dưa, hôm nay lên lò rèn.", MinLvl = 6, Price = 10 },
+            new TlOreDef { Id = "huyen_thiet", Name = "Đá Cứng Đầu", Alt = "Huyền Thiết Khoáng", Lore = "Đập ba ngày không vỡ, dỗ một câu thì nứt.", MinLvl = 11, Price = 30 },
+            new TlOreDef { Id = "tu_kim", Name = "Đá Mất Ngủ", Alt = "Tử Kim Khoáng", Lore = "Sáng suốt đêm. Để cạnh giường là lỗi của ngươi.", MinLvl = 21, Price = 90 },
+            new TlOreDef { Id = "thien_than", Name = "Đá Lạc Trời", Alt = "Thiên Thần Khoáng", Lore = "Rơi từ trên cao xuống, hỏi đường về mãi chưa ai chỉ.", MinLvl = 36, Price = 300 },
         };
         public static TlOreDef Ore(string id) { if (id == null) return null; foreach (var o in ORES) if (o.Id == id) return o; return null; }
         /// <summary>Khóa kho của khoáng thạch</summary>
@@ -537,6 +542,64 @@ namespace LacKiem.Data
             for (int i = 0; i < top && shift > 0; i++) { double m = Math.Min(shift, q[i]); q[i] -= m; q[i + 1] += m; shift -= m; }
             for (int i = 0; i < q.Length; i++) q[i] /= 100;
             return (rate, q);
+        }
+
+        /* ---------- Chữ hiển thị của agent thiết kế (giao-dien/tieu-the-gioi.md mục 6) ---------- */
+        /// <summary>Lời dẫn của 12 cảnh, hiện lúc lên cảnh và ở Điện Lõi</summary>
+        public static readonly string[] REALM_LORE =
+        {
+            "Chưa có trời, chưa có đất, chưa có cả chỗ ngồi. Bù lại chưa ai phá được gì, và cũng chưa ai đòi ngươi đóng tiền chợ.",
+            "Có cỏ, có đất, có người than mỏi lưng. Ba dấu hiệu chắc chắn của một thế giới thật. Con gà đầu tiên đã kịp ăn mất nắm hạt giống đầu tiên.",
+            "Linh khí dày tới mức phơi quần áo ba ngày không khô. Linh dân bảo mặc áo ẩm tu luyện nhanh hơn, chắc để đỡ phải phơi lại.",
+            "Trong động có trời, trong trời có mây, trên mây có người đòi tăng khẩu phần. Ngươi giả vờ không nghe, tiếng vọng nhắc lại đủ bảy lần.",
+            "Đất lành chim đậu. Chim đậu xong thì ăn hạt giống, ăn xong thì rủ thêm họ hàng. Cũng may cái phúc này chia đều cho cả hàng rào.",
+            "Nói là nhỏ nhưng đủ rộng để lạc đường đi ăn cơm. Người ta vẽ bản đồ, rồi lạc luôn chỗ để bản đồ.",
+            "Không lớn, không nhỏ, vừa đúng cỡ để hàng xóm ganh tị. Mà ngươi làm gì có hàng xóm, nên linh dân phải thay phiên nhau ganh tị giúp.",
+            "Đi từ đầu này tới đầu kia mất một buổi, tới nơi thì quên định làm gì. Đi về thì nhớ ra, nên lại phải đi.",
+            "Trời màu huyền, đất màu hoàng, ví màu trống. Cổ nhân bảo trời đất vốn thế, chỉ cái ví là do ngươi tự làm.",
+            "Trống rỗng một cách sang trọng. Ai hỏi sao không có gì thì đáp là cố ý, ai hỏi nữa thì nhắm mắt làm ra vẻ đang nhập định.",
+            "Trước khi có trời đất đã có một hàng người chờ ở cửa Kho. Không ai biết họ chờ gì, nhưng không ai dám rời chỗ vì sợ mất lượt.",
+            "Không còn giới hạn nào nữa, trừ giờ đi ngủ. Bước qua cảnh này là hết đường để tiến, chỉ còn đường về ăn cơm.",
+        };
+        /// <summary>Câu báo khi Khí Phường chế thành, hỏng; màn mở đầu cho save đã có Thế Lực</summary>
+        public const string FORGE_OK = "Lò kêu keng một tiếng, thợ rèn giả vờ không ngạc nhiên.", FORGE_FAIL = "Lò ợ một cái, nguyên liệu thành kỷ niệm.",
+            OPEN_OLD = "Sơn môn cũ của ngươi đã dọn cả vào đây. Không ai làm rơi con gà nào.";
+
+        /* ---------- Khai ngộ, thần thông (tieu-the-gioi.md mục 4) ---------- */
+        /// <summary>
+        /// 12 thần thông bị động. Effect: dr giảm sát thương nhận, dmg tăng sát thương, crit chí mạng, acc chính xác, dodge né tránh, speed tốc chạy,
+        /// hpReg, mpReg hồi máu, nội lực mỗi giây theo phần tối đa, leech hút máu, thorns phản sát thương, shield khiên Bất Diệt, luck kinh nghiệm
+        /// và rơi đồ. Per là tác dụng mỗi cấp (phần, 0,002 là 0,2%)
+        /// </summary>
+        public static readonly TlThanDef[] THAN =
+        {
+            new TlThanDef { Id = "kim_cuong", Name = "Kim Cương Thể", Effect = "dr", Per = 0.002, Desc = "giảm sát thương nhận", Lore = "Đứng yên cho người ta đánh, người đánh mỏi tay trước. Nhược điểm duy nhất là đi may áo, kim của thợ gãy mất sáu cây." },
+            new TlThanDef { Id = "pha_quan", Name = "Phá Quân", Effect = "dmg", Per = 0.002, Desc = "tăng sát thương gây ra", Lore = "Một mình xông vào, cả đám xông ra. Lúc ngoảnh lại khoe với đồng đội mới nhớ mình đi một mình." },
+            new TlThanDef { Id = "hoi_tam", Name = "Hội Tâm", Effect = "crit", Per = 0.0015, Desc = "chí mạng", Lore = "Đánh trúng đúng chỗ đau nhất, hoàn toàn do tình cờ. Cứ gật gù như đã tính trước, đừng ai kể ra là lúc đó ngươi trượt chân." },
+            new TlThanDef { Id = "thien_nhan", Name = "Thiên Nhãn", Effect = "acc", Per = 0.0025, Desc = "chính xác", Lore = "Thấy rõ con muỗi đậu cách ba dặm, đếm được cả chân. Chìa khóa cầm trên tay thì vẫn tìm cả buổi." },
+            new TlThanDef { Id = "luu_van", Name = "Lưu Vân", Effect = "dodge", Per = 0.0015, Desc = "né tránh", Lore = "Đòn tới thì người hóa mây bay đi. Chủ nợ tới cũng dùng được, có điều chủ nợ thường mang theo quạt." },
+            new TlThanDef { Id = "truy_phong", Name = "Truy Phong", Effect = "speed", Per = 0.0025, Desc = "tốc chạy", Lore = "Chạy nhanh tới mức cái bóng phải xin nghỉ giữa đường. Gió đuổi theo hỏi đi đâu mà vội, ngươi cũng không biết." },
+            new TlThanDef { Id = "hoi_xuan", Name = "Hồi Xuân", Effect = "hpReg", Per = 0.0001, Desc = "hồi máu tối đa mỗi giây", Lore = "Vết thương tự lành, chỉ để lại vết sẹo làm vốn kể chuyện. Kể lần thứ mười thì con heo rừng đã thành con rồng." },
+            new TlThanDef { Id = "linh_tuyen", Name = "Linh Tuyền", Effect = "mpReg", Per = 0.0002, Desc = "hồi nội lực tối đa mỗi giây", Lore = "Trong bụng có một con suối, chảy róc rách suốt ngày đêm. Đừng nhảy mạnh, và đừng đứng cạnh người đang buồn đi giải." },
+            new TlThanDef { Id = "hap_huyet", Name = "Hấp Huyết", Effect = "leech", Per = 0.001, Desc = "hút máu theo sát thương gây ra", Lore = "Muỗi cũng tu tiên được, miễn là kiên trì và chưa bị vỗ. Môn này do một con muỗi sống ba trăm năm truyền lại." },
+            new TlThanDef { Id = "phan_chan", Name = "Phản Chấn", Effect = "thorns", Per = 0.0025, Desc = "phản lại sát thương nhận", Lore = "Đánh ta một, tự đau một chút, coi như phí dịch vụ. Có tên cướp đấm xong ngồi khóc, ngươi phải dỗ mãi mới nín." },
+            new TlThanDef { Id = "bat_diet", Name = "Bất Diệt", Effect = "shield", Per = 0.005, Desc = "khiên theo máu tối đa khi dưới 30% máu, 90 giây một lần", Lore = "Tưởng xong rồi, hóa ra mới nghỉ giữa hiệp. Thầy lang đã hai lần viết giấy báo tử, hai lần bị đòi lại tiền giấy." },
+            new TlThanDef { Id = "co_duyen", Name = "Cơ Duyên", Effect = "luck", Per = 0.0025, Desc = "kinh nghiệm và rơi đồ", Lore = "Vấp hòn đá cũng lòi ra bí kíp, ngã xuống vực thì gặp cao nhân. Hữu duyên thật, chỉ có hai đầu gối là không đồng ý." },
+        };
+        public static TlThanDef Than(string id) { if (id == null) return null; foreach (var d in THAN) if (d.Id == id) return d; return null; }
+        /// <summary>Cấp tối đa, số ô vận cùng lúc; lên cấp n → n + 1 tốn 1 + n ÷ 5 mảnh (làm tròn xuống)</summary>
+        public const int THAN_MAX = 40, THAN_SLOTS = 4;
+        public static int ThanCost(double n) => 1 + (int)Math.Floor(n / 5);
+        /// <summary>Lượt Khai ngộ mua thêm bằng bản nguyên: lượt đầu mỗi ngày thật ROLL_PRICE, mỗi lượt sau trong ngày gấp đôi</summary>
+        public const double ROLL_PRICE = 20000;
+        /// <summary>Bất Diệt: dưới SHIELD_AT máu thì khiên Per × cấp máu tối đa, giữ SHIELD_T giây, SHIELD_CD giây một lần</summary>
+        public const double SHIELD_AT = 0.3, SHIELD_CD = 90, SHIELD_T = 10;
+        /// <summary>Tổng tác dụng của khóa effect từ các thần thông đang vận (ô) của t; không có thì 0</summary>
+        public static double ThanBonus(LacKiem.Sim.TlState t, string effect)
+        {
+            if (t?.Slots == null || t.Than == null) return 0; double v = 0;
+            for (int i = 0; i < t.Slots.Count; i++) { var d = Than(t.Slots[i]); if (d != null && d.Effect == effect) v += d.Per * Math.Max(0, Math.Min(THAN_MAX, t.Than[d.Id])); }
+            return v;
         }
 
         /* ---------- Kho ---------- */
@@ -626,8 +689,8 @@ namespace LacKiem.Data
                 default: return null;
             }
         }
-        /// <summary>Phần trăm viết kiểu Việt: 0,0015 thành "0,15%"</summary>
-        public static string Pct(double v) => LacKiem.Core.Js.Num(Math.Round(v * 1000) / 10).Replace('.', ',') + "%";
+        /// <summary>Phần trăm viết kiểu Việt: 0,0015 thành "0,15%"; dưới 1% giữ hai chữ số lẻ (0,0001 thành "0,01%")</summary>
+        public static string Pct(double v) => LacKiem.Core.Js.Num(Math.Abs(v) < 0.01 ? Math.Round(v * 10000) / 100 : Math.Round(v * 1000) / 10).Replace('.', ',') + "%";
         /// <summary>Đan này dùng được trên người (nút Dùng ở Túi đồ)</summary>
         public static bool Usable(string id) { var (r, _) = BagSplit(id); return r != null && Recipe(r).Use != null;
         }

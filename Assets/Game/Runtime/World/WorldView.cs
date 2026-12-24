@@ -707,11 +707,16 @@ namespace LacKiem.Runtime
 
         static readonly int LK_PX = Shader.PropertyToID("_LkPx");
 
+        /// <summary>Điểm sim máy quay bám thay người chơi (hóa thân trên đảo Tiểu Thế Giới); null là bám người chơi</summary>
+        public Vector2? Focus;
+        /// <summary>Khung sau máy quay nhảy thẳng tới đích, không trôi</summary>
+        public void SnapCam() => camSnap = true;
+
         /* ---------- Vẽ mỗi khung ---------- */
         public void Draw(Game g, float dt, float al)
         {
             now += dt;
-            var p = g.Player; var pp = PosOf(p, al);
+            var p = g.Player; var pp = Focus ?? PosOf(p, al);
             // Máy quay bám người chơi, mượt theo thời gian
             var target = Iso.W(pp.x, pp.y, hero != null ? 0.55f : 0.35f); target.z = -10;
             float k = camSnap ? 1 : 1 - Mathf.Pow(0.0008f, dt); camSnap = false;

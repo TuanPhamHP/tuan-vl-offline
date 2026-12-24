@@ -2,7 +2,7 @@
 
 Đọc [README.md](README.md) và [hud.md](hud.md) trước. Luật và số liệu ở [../tieu-the-gioi.md](../tieu-the-gioi.md) (nằm ở nhánh code, có thể chưa có trên `main`); tài liệu này chỉ nói phần nhìn, không đổi luật.
 
-**Trạng thái (24/12/2026):** chủ dự án duyệt qua hai vòng. Hai mục còn ghi chú sửa ở vòng 2 (Khí Phường, người trên đảo) đã sửa theo ghi chú trong tài liệu này. Tranh đã vào `Assets/Game/Art/TieuTheGioi/Pack/` kèm `.meta`, chưa có code nào nạp. Chưa thử trong Unity.
+**Trạng thái (24/12/2026):** chủ dự án duyệt qua hai vòng. Agent code đã nhúng hết vào game (chủ dự án bảo làm luôn, không dừng hỏi): gói `tranh-ttg` (`Editor/BuildWeb.PackTtg`, `UI/TtgArt`, tải lần đầu khi vào đảo, có màn chờ và nút thử lại), khung bảng chung (`UI/TtgUi`), đảo chạy được (`World/TtgIsland.cs`, hóa thân, thân thật vẫn đánh), HUD trong đảo, mọi bảng của mục 4 (`UI/TheLucView*.cs`), người là model NPC JX2 mượn clip đi, thần thông và Khai ngộ (luật ở `../tieu-the-gioi.md` mục 9b). Tranh tạm cũ (`Resources/Ui/TheLuc`, `gen_art.py`, `gen_son_mon.py`) đã xóa. Chưa đo trên điện thoại thật; ảnh chụp bằng DevShot (`-lk-theluc -lk-panel sm:...`).
 
 ## 1. Quyết định của chủ dự án
 
@@ -338,6 +338,17 @@ Icon, tất cả vuông, neo giữa:
 - `cong-cu/`: `cut2.py`, `cut3.py` cắt mảnh; `xuat.py` xuất tranh, `.meta`, bảng tranh (chạy lại giữ nguyên GUID); `dao.py` dựng thử đảo; `ui2.html`, `shot2.js` dựng mockup.
 
 ## 9. Chưa chốt
+
+Agent code ghi lại cách đã làm cho từng điểm dưới (24/12/2026, chủ dự án bảo không dừng hỏi):
+
+- Điểm 1: bỏ hẳn ô "Giày" ở Khí Phường (chỉ còn Áo, Quần, Mũ, Vũ khí); chưa thêm trang sức.
+- Điểm 2: chưa sửa `Jx2Items.Pick` (sửa là đổi đồ rơi của cả game và mốc sim). Phép lọc đã tách ra `Jx2Items.Candidates` dùng chung, hàng "Có thể ra một trong các mẫu" hiện đúng các mẫu `Pick` chọn; test 200 lần món ra lò đều nằm trong hàng đó.
+- Điểm 3: Trúc Cơ Đan để ở nhóm Tu vi.
+- Điểm 4: chưa có nút giao việc nhanh.
+- Điểm 5: đảo Vô Cực 48 người chụp trong Editor được khoảng 117 khung/giây; chưa đo trên điện thoại.
+- Thiếu tranh: hình tinh thiết (ô Tinh thiết ở Khí Phường đang trống), icon thẻ Tiềm năng (đang dùng `tt_kim_cuong`), icon thẻ Thần thông (đang dùng `nut_ngo`).
+
+Ghi chú gốc của agent thiết kế:
 
 1. **Chế "Giày" ra trang sức.** `FORGE_SLOTS` có Giày, nhưng `Items.ApplyJx2` đổi mọi món ô giày thành trang sức vì JX2 không có giày. Mockup ghi thẳng là Trang sức. Chủ dự án chọn đổi tên mục này hay bỏ hẳn.
 2. **Kiếm cấp 11 tới 45 mang hình và tên của kiếm cấp 10.** `Jx2Items.Pick` bỏ mẫu có K trên 1,25, mà kiếm cấp 34, 40 trong bảng có K 1,38. Song đao và thiền trượng cũng vậy. Khí Phường sẽ cho nhân vật cấp 42 một thanh kiếm hình cấp 10, trái với ý "đúng tạo hình của cấp tương ứng". Đây là lỗi chung của đồ sinh ra, không riêng Khí Phường. Tính bằng cách chạy lại phép lọc trên `items.tsv`, chưa thử trong game.

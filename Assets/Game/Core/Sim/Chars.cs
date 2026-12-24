@@ -379,9 +379,12 @@ namespace LacKiem.Sim
             string br = string.IsNullOrEmpty(c.Branch) ? null : c.Branch;
             double T(int k) { int ai = JX2_IDX[k]; double v = a[ai]; if (double.IsNaN(v)) v = 0; return Math.Min(Jx2Combat.ATTR_CAP, Jx2Combat.START[k] + Jx2Combat.Bounce(br, c.Lvl, k) + v); }
             double str = T(0), dex = T(1), ene = T(2), vit = T(3), obs = T(4), sum5 = str + dex + ene + vit + obs;
-            double crit = Math.Min(Jx2Combat.CRIT_CAP, Jx2Combat.CRIT_BASE + Jx2Combat.CRIT_OBS * obs + p.Crit);
+            // Thần thông đang vận (Khai ngộ, tieu-the-gioi.md mục 4): không vận gì thì mọi số giữ nguyên
+            var tl = c.TheLuc; bool tt = tl?.Slots != null && tl.Slots.Count > 0;
+            double Tt(string e) => tt ? TheLuc.ThanBonus(tl, e) : 0;
+            double crit = Math.Min(Jx2Combat.CRIT_CAP, Jx2Combat.CRIT_BASE + Jx2Combat.CRIT_OBS * obs + p.Crit) + (tt ? Tt("crit") : 0);
             double haste = Math.Min(CAPS.Haste, Jx2Combat.HASTE_DEX * dex + Jx2Combat.HASTE_OBS * obs + p.Haste);
-            double speed = Math.Min(CAPS.Speed, p.Speed);
+            double speed = Math.Min(CAPS.Speed, p.Speed) + (tt ? Tt("speed") : 0);
             // Đan Tiểu Thế Giới (tieu-the-gioi.md mục 5): phần trăm vĩnh viễn nhân vào chỉ số cuối, mỗi chỉ số tối đa TheLuc.PILL_CAP
             var pill = c.TheLuc?.Pill;
             double PillK(string k) => pill == null ? 1 : 1 + Math.Min(TheLuc.PILL_CAP, Math.Max(0, pill[k]));
@@ -397,6 +400,7 @@ namespace LacKiem.Sim
             double pAdd = (ex != null && !noi ? ex[0] * str + ex[1] * dex + ex[2] * obs : str) + iAtk + p.Dmg + lin[L_PATK];
             double mAdd = (ex != null && noi ? ex[0] * ene + ex[1] * dex + ex[2] * obs : ene) + iAtk + p.Dmg + lin[L_MATK];
             double pk = (1 + p.AtkP + p.PatkP) * PillK("patk"), mk = (1 + p.AtkP + p.MatkP) * PillK("matk");
+            if (tt) { double dk = 1 + Tt("dmg"); pk *= dk; mk *= dk; }
             double pMin = Math.Floor((wPMin + pAdd) * pk), pMax = Math.Max(pMin + 1, Math.Floor((wPMax + pAdd) * pk));
             double mMin = Math.Floor((wMMin + mAdd) * mk), mMax = Math.Max(mMin + 1, Math.Floor((wMMax + mAdd) * mk));
             // Phòng: điểm phòng của trang bị (trừ điều chỉnh phòng ngự hệ phái) + phần của Gân cốt (ngoại), Nội công (nội) + dòng điểm phòng
@@ -409,19 +413,21 @@ namespace LacKiem.Sim
                 Patk = (pMin + pMax) / 2, Matk = (mMin + mMax) / 2, PatkMin = pMin, PatkMax = pMax, MatkMin = mMin, MatkMax = mMax,
                 Pdef = Math.Floor(pdef), Mdef = Math.Floor(mdef), PdefP = Math.Min(0.95, p.PdefP), MdefP = Math.Min(0.95, p.MdefP),
                 HpMax = hpMax, MpMax = mpMax,
-                DodgeR = (Jx2Combat.DODGE_LV * c.Lvl + Jx2Combat.DODGE_PT * sum5 + lin[L_DODGER] + p.DodgeR) * (1 + p.DodgeP),
-                AccR = (Jx2Combat.ACC_LV * c.Lvl + Jx2Combat.ACC_PT * sum5 + lin[L_ACCR] + p.AccR) * (1 + p.AccP),
+                DodgeR = (Jx2Combat.DODGE_LV * c.Lvl + Jx2Combat.DODGE_PT * sum5 + lin[L_DODGER] + p.DodgeR) * (1 + p.DodgeP) * (tt ? 1 + Tt("dodge") : 1),
+                AccR = (Jx2Combat.ACC_LV * c.Lvl + Jx2Combat.ACC_PT * sum5 + lin[L_ACCR] + p.AccR) * (1 + p.AccP) * (tt ? 1 + Tt("acc") : 1),
                 Crit = crit, CritD = Jx2Combat.CRIT_DMG + p.CritD, Haste = haste, Speed = 4.3 * (1 + speed),
                 Cdr = Math.Min(CAPS.Cdr, cv(C_CDR)), ResGain = Math.Min(CAPS.ResGain, cv(C_RESGAIN)),
                 CcRes = Math.Min(CAPS.CcRes, cv(C_CCRES, Attrs.RatingOf(p.CcRes, CAP[C_CCRES] ?? 0.7))),
                 DotRed = Math.Min(CAPS.DotRed, cv(C_DOTRED, Attrs.RatingOf(p.DotRed, CAP[C_DOTRED] ?? 0.5))),
                 HealIn = Math.Min(CAPS.HealIn, cv(C_HEALIN, Attrs.RatingOf(p.HealIn, CAP[C_HEALIN] ?? 0.8))), Res = res,
-                Tier2 = Math.Min(CAPS.Tier2, cv(C_TIER2)), Tier3 = Math.Min(CAPS.Tier3, cv(C_TIER3)), Drop = cv(C_DROP), LuckGold = cv(C_LUCKGOLD), Stone = cv(C_STONE), Qual = cv(C_QUAL),
+                Tier2 = Math.Min(CAPS.Tier2, cv(C_TIER2)), Tier3 = Math.Min(CAPS.Tier3, cv(C_TIER3)), Drop = cv(C_DROP) + (tt ? Tt("luck") : 0), LuckGold = cv(C_LUCKGOLD), Stone = cv(C_STONE), Qual = cv(C_QUAL),
                 // Hồi theo % mỗi 10 giây của đồ JX2: một phần mười mỗi giây
-                Leech = p.Leech, HpRegen = (1 + c.Lvl * 0.25 + hpMax * (hpReg + p.HpRegP / 10)) * PillK("hpReg"), MpRegen = (2.2 + c.Lvl * 0.09 + lin[L_MPREGEN] + p.MpRegen + mpMax * p.MpRegP / 10) * PillK("mpReg"),
-                Dr = 0, DotP = dotP, XpP = p.XpP, GoldP = p.GoldP,
+                Leech = p.Leech + (tt ? Tt("leech") : 0),
+                HpRegen = (1 + c.Lvl * 0.25 + hpMax * (hpReg + p.HpRegP / 10)) * PillK("hpReg") + (tt ? hpMax * Tt("hpReg") : 0),
+                MpRegen = (2.2 + c.Lvl * 0.09 + lin[L_MPREGEN] + p.MpRegen + mpMax * p.MpRegP / 10) * PillK("mpReg") + (tt ? mpMax * Tt("mpReg") : 0),
+                Dr = tt ? Tt("dr") : 0, DotP = dotP, XpP = p.XpP + (tt ? Tt("luck") : 0), GoldP = p.GoldP,
                 // Trần riêng của từng dòng (Attrs.CAPS chưa có các chỉ số này)
-                Thorns = Math.Min(0.5, p.Thorns), Pen = Math.Min(0.6, p.Pen), HalfDmg = Math.Min(0.5, p.HalfDmg), ManaCost = Math.Min(0.5, p.ManaCost),
+                Thorns = Math.Min(0.5, p.Thorns + (tt ? Tt("thorns") : 0)), Pen = Math.Min(0.6, p.Pen), HalfDmg = Math.Min(0.5, p.HalfDmg), ManaCost = Math.Min(0.5, p.ManaCost),
                 ManaLeech = Math.Min(0.2, p.ManaLeech), KillHp = p.KillHp, KillMp = p.KillMp, NpcP = p.NpcP, BookAdd = p.BookAdd, Pts = PtsOf(a, str, dex, ene, vit, obs),
             };
         }

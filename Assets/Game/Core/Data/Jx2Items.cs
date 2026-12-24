@@ -108,7 +108,18 @@ namespace LacKiem.Data
         /// </summary>
         public static ItemTpl Pick(string slot, double lvl, string wtype, string sex, string branch, double seed)
         {
-            if (slot == null || !bySlot.TryGetValue(slot, out var l)) return null;
+            var c = Candidates(slot, lvl, wtype, sex, branch);
+            return c.Count == 0 ? null : c[(int)(Math.Abs(seed) % c.Count)];
+        }
+
+        /// <summary>
+        /// Mọi mẫu Pick có thể trả với ô, cấp, loại vũ khí, giới tính, nhánh này (theo thứ tự Pick chọn theo seed); rỗng nếu không có. Khí Phường
+        /// hiện danh sách này trước khi chế (giao-dien/tieu-the-gioi.md mục 5)
+        /// </summary>
+        public static List<ItemTpl> Candidates(string slot, double lvl, string wtype, string sex, string branch)
+        {
+            var c = new List<ItemTpl>();
+            if (slot == null || !bySlot.TryGetValue(slot, out var l)) return c;
             int s = sex == "nu" ? 2 : 1;
             // Nền chiến đấu JX2: món mang đúng chỉ số của mẫu, nên bỏ các mẫu đặc biệt cấp yêu cầu thấp mà chỉ số cao bất thường (vũ khí sư
             // môn, hoạt động: K vượt K_DROP so với trung vị cùng ô, cùng cấp); không còn mẫu nào thì lấy cả các mẫu đó
@@ -117,11 +128,10 @@ namespace LacKiem.Data
                 double kmax = pass == 0 ? K_DROP : double.MaxValue, top = -1;
                 foreach (var t in l) if (t.K <= kmax && Fits(t, lvl, wtype, s, branch) && t.Lvl > top) top = t.Lvl;
                 if (top < 0) continue;
-                var c = new List<ItemTpl>();
                 foreach (var t in l) if (t.K <= kmax && Fits(t, lvl, wtype, s, branch) && t.Lvl >= top - WINDOW) c.Add(t);
-                return c[(int)(Math.Abs(seed) % c.Count)];
+                return c;
             }
-            return null;
+            return c;
         }
         /// <summary>Trần độ mạnh (ItemTpl.K) của mẫu được chọn cho món sinh ngẫu nhiên</summary>
         public const double K_DROP = 1.25;

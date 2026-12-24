@@ -51,6 +51,7 @@ namespace LacKiem.EditorTools
             WebTextures.ApplyAll();
             if (!Kits()) return false;
             if (!PackItems()) return false;
+            if (!PackTtg()) return false;
             if (!PackJx2()) return false;
             if (!PackCloset()) return false;
             if (!PackJx2Fx()) return false;
@@ -97,6 +98,34 @@ namespace LacKiem.EditorTools
             long n = new FileInfo(built).Length;
             Debug.Log($"[LacKiem] Gói tranh vật phẩm: {files.Length} tranh, {n / 1048576.0:0.00} MiB → {SA}/{name}");
             if (n > LIMIT) { Debug.LogError("[LacKiem] Gói tranh vật phẩm quá 25 MiB."); return false; }
+            return true;
+        }
+
+        /// <summary>
+        /// Gói tranh Tiểu Thế Giới (TtgArt.DIR, bỏ tranh dự trữ TtgArt.SPARE) thành AssetBundle riêng như gói tranh vật phẩm; TtgArt.Fetch tải
+        /// khi người chơi vào đảo lần đầu. Ghi đè WebGL (trần cỡ, ASTC) đặt sẵn trong .meta của agent thiết kế
+        /// </summary>
+        static bool PackTtg()
+        {
+            string dir = LacKiem.Runtime.UI.TtgArt.DIR.TrimEnd('/'), name = LacKiem.Runtime.UI.TtgArt.PACK;
+            var spare = new HashSet<string>(LacKiem.Runtime.UI.TtgArt.SPARE);
+            var files = Directory.GetFiles(dir, "*.png").Select(f => f.Replace('\\', '/')).Where(f => !spare.Contains(Path.GetFileNameWithoutExtension(f)))
+                .OrderBy(f => f, StringComparer.Ordinal).ToArray();
+            if (files.Length == 0) { Debug.LogError("[LacKiem] Không có tranh nào trong " + dir); return false; }
+            const string TMP = "Temp/goi-ttg";
+            if (Directory.Exists(TMP)) Directory.Delete(TMP, true);
+            Directory.CreateDirectory(TMP);
+            var man = BuildPipeline.BuildAssetBundles(TMP, new[] { new AssetBundleBuild { assetBundleName = name, assetNames = files } },
+                BuildAssetBundleOptions.ChunkBasedCompression, BuildTarget.WebGL);
+            string built = Path.Combine(TMP, name);
+            if (man == null || !File.Exists(built)) { Debug.LogError("[LacKiem] Gói tranh Tiểu Thế Giới thất bại."); return false; }
+            const string SA = "Assets/StreamingAssets";
+            Directory.CreateDirectory(SA);
+            File.Copy(built, Path.Combine(SA, name), true);
+            AssetDatabase.Refresh();
+            long n = new FileInfo(built).Length;
+            Debug.Log($"[LacKiem] Gói tranh Tiểu Thế Giới: {files.Length} tranh, {n / 1048576.0:0.00} MiB → {SA}/{name}");
+            if (n > LIMIT) { Debug.LogError("[LacKiem] Gói tranh Tiểu Thế Giới quá 25 MiB."); return false; }
             return true;
         }
 

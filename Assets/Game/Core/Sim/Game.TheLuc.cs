@@ -41,6 +41,7 @@ namespace LacKiem.Sim
                 Rng = Js.ToUint32(0x71ea + (h & 0xfffff) + Math.Floor(C.Epoch / 1000) % 1e7),
                 Plots = new List<TlPlot>(), Recipes = new List<string>(), Disciples = new List<TlDisciple>(), Candidates = new List<TlDisciple>(),
                 Store = new JsMap<double>(), Log = new List<TlLog>(), Beasts = new List<TlBeast>(), Orders = new List<TlOrder>(), Pill = new JsMap<double>(), Made = new List<Item>(),
+                Than = new JsMap<double>(), Manh = new JsMap<double>(), Slots = new List<string>(),
             };
             foreach (var r in RECIPES) if (r.Buy <= 0) t.Recipes.Add(r.Id);
             C.TheLuc = t; tlRng = null;
@@ -60,6 +61,9 @@ namespace LacKiem.Sim
             double Safe(double v, double min, double max) { if (double.IsNaN(v) || double.IsInfinity(v) || v < min || v > max) { bad++; return Math.Max(min, Math.Min(max, double.IsNaN(v) || double.IsInfinity(v) ? min : v)); } return v; }
             t.Plots ??= new List<TlPlot>(); t.Recipes ??= new List<string>(); t.Disciples ??= new List<TlDisciple>(); t.Candidates ??= new List<TlDisciple>();
             t.Store ??= new JsMap<double>(); t.Log ??= new List<TlLog>(); t.Beasts ??= new List<TlBeast>(); t.Orders ??= new List<TlOrder>(); t.Pill ??= new JsMap<double>(); t.Made ??= new List<Item>();
+            t.Than ??= new JsMap<double>(); t.Manh ??= new JsMap<double>(); t.Slots ??= new List<string>();
+            // Bản 6 (Khai ngộ): mỗi cảnh đã lên trước đó cho một lượt
+            if (!(t.V >= 6)) t.Rolls = RealmIdx(Safe(t.Lvl, 1, CORE_MAX));
             // Save phiên bản 1 (trước Linh thú viên, ủy thác, thời tiết): đơn ủy thác đầu có từ ngày sau, khách hư không ghé sau MERCHANT_FIRST ngày
             if (!(t.V >= 2)) { t.OrderNext = t.Day; t.MerchantNext = t.Day + MERCHANT_FIRST; }
             if (Weather(t.Weather).Id != t.Weather) { if (t.Weather != null) bad++; t.Weather = WEATHERS[0].Id; }
@@ -90,6 +94,11 @@ namespace LacKiem.Sim
             t.Ngo = Math.Floor(Safe(t.Ngo, 0, NGO_MAX)); t.TuViDay = Safe(t.TuViDay, 0, 1e9); t.TuViN = Math.Floor(Safe(t.TuViN, 0, TUVI_DAY));
             if (t.Forge != null && (ForgeSlotName(t.Forge.Slot) == null || !(t.Forge.Tier >= 0 && t.Forge.Tier < FORGES.Length))) { t.Forge = null; bad++; }
             if (t.Forge != null) { t.Forge.Tier = Math.Floor(t.Forge.Tier); t.Forge.Days = Safe(t.Forge.Days, 0, 1e6); t.Forge.Lvl = Math.Floor(Safe(t.Forge.Lvl, 1, 1e4)); t.Forge.Q = Math.Floor(Safe(t.Forge.Q, 0, FORGES[(int)t.Forge.Tier].Q.Length - 1)); }
+            foreach (var k in t.Than.Keys()) { var d = Than(k); double lv = d == null ? 0 : Math.Floor(Safe(t.Than[k], 0, THAN_MAX)); if (lv <= 0) t.Than.Delete(k); else t.Than[k] = lv; }
+            foreach (var k in t.Manh.Keys()) { if (Than(k) == null) { t.Manh.Delete(k); bad++; } else t.Manh[k] = Math.Floor(Safe(t.Manh[k], 0, 1e6)); }
+            var seenSlot = new HashSet<string>(); int nSlot = t.Slots.Count;
+            t.Slots.RemoveAll(x => x == null || Than(x) == null || !(t.Than[x] >= 1) || !seenSlot.Add(x)); if (t.Slots.Count > THAN_SLOTS) t.Slots.RemoveRange(THAN_SLOTS, t.Slots.Count - THAN_SLOTS); bad += nSlot - t.Slots.Count;
+            t.Rolls = Math.Floor(Safe(t.Rolls, 0, 1e6)); t.RollDay = Safe(t.RollDay, 0, 1e9); t.RollBuy = Math.Floor(Safe(t.RollBuy, 0, 60));
             int nMade = t.Made.Count; t.Made.RemoveAll(it => it == null || it.Slot == null); bad += nMade - t.Made.Count;
             t.Recipes.RemoveAll(r => Recipe(r) == null); foreach (var r in RECIPES) if (r.Buy <= 0 && !t.Recipes.Contains(r.Id)) t.Recipes.Add(r.Id);
             foreach (var p in t.Plots)
@@ -147,6 +156,7 @@ namespace LacKiem.Sim
             if (TL == null) { if (C.Lvl < OPEN_LVL) return; TlInit(); }
             if (!tlFixed) TlFix();
             if (Away || !(dt > 0)) return;
+            TlShield(dt);
             TL.Secs += dt;
             while (TL.Secs >= SECONDS_PER_DAY) { TL.Secs -= SECONDS_PER_DAY; TlDay(); }
         }
@@ -526,13 +536,13 @@ namespace LacKiem.Sim
         void TlForgeDone()
         {
             var t = TL; var f = t.Forge; t.Forge = null; string what = ForgeSlotName(f.Slot);
-            if (!f.Ok) { TlLog("khi", $"Chế {what} thất bại, mất nguyên liệu."); Log($"Khí Phường: chế {what} thất bại.", "bad"); return; }
+            if (!f.Ok) { TlLog("khi", $"Chế {what} thất bại. {FORGE_FAIL}"); Log($"Khí Phường: chế {what} thất bại. {FORGE_FAIL}", "bad"); return; }
             var it = NewItem(new Rng(Math.Floor(TlNext() * 1e9)), C.NextId++, C.Sect, f.Lvl, f.Q, f.Slot);
             double uy = FORGE_UY * (f.Q + 1); t.Uy += uy;
             string nm = Items.ItemName(it) + " (" + Items.Q_NAME[(int)it.Q] + ")";
             if (Chars.BagFree(C) > 0) { C.Bag.Add(it); TlLog("khi", $"Chế thành {nm}, đã vào túi, bản nguyên +{Js.Num(uy)}."); }
             else { t.Made.Add(it); TlLog("khi", $"Chế thành {nm}, túi đầy nên để ở Khí Phường, bản nguyên +{Js.Num(uy)}."); }
-            Log($"Khí Phường: chế thành {nm}.", "good"); Rev++;
+            Log($"Khí Phường: chế thành {nm}. {FORGE_OK}", "good"); Rev++;
         }
 
         /* ---------------- Trợ giúp ---------------- */
@@ -833,9 +843,10 @@ namespace LacKiem.Sim
         public TlMile[] TlCoreMile() => TL != null && CoreMile(TL.Lvl) ? REALMS[RealmIdx(TL.Lvl + 1)].Mile : new TlMile[0];
 
         /// <summary>Lý do Lõi chưa lên cấp được; null là được</summary>
-        public string TlCoreUpWhy()
+        public string TlCoreUpWhy(List<double> gear = null)
         {
             var w = TlWhy(); if (w != null) return w;
+            if (gear != null) foreach (var id in gear) if (C.Bag.Find(x => x != null && x.Id == id) == null) return "Món chọn làm vật phẩm mốc không còn trong túi.";
             double n = TL.Lvl; if (n >= CORE_MAX) return "Lõi thế giới đã tới cấp cao nhất.";
             if (TL.Uy < CoreBn(n)) return $"Cần {Js.Num(CoreBn(n))} bản nguyên (đang có {Js.Num(Math.Floor(TL.Uy))}).";
             if (TL.Lt < CoreNk(n)) return $"Cần {Js.Num(CoreNk(n))} nguyên khí.";
@@ -844,12 +855,12 @@ namespace LacKiem.Sim
         }
 
         /// <summary>
-        /// Lõi lên một cấp: trừ bản nguyên, nguyên khí; lên cảnh mới thì luyện hóa vật phẩm mốc (món khóa trước, trang bị giá trị thấp nhất
-        /// trước); mở thêm ô ruộng theo cảnh; nhân vật nhận 1 điểm tiềm năng
+        /// Lõi lên một cấp: trừ bản nguyên, nguyên khí; lên cảnh mới thì luyện hóa vật phẩm mốc (món khóa trước; trang bị: món chọn trong gear
+        /// trước, rồi giá trị thấp nhất) và được 1 lượt Khai ngộ; mở thêm ô ruộng theo cảnh; nhân vật nhận 1 điểm tiềm năng
         /// </summary>
-        public string TlCoreUp()
+        public string TlCoreUp(List<double> gear = null)
         {
-            var why = TlCoreUpWhy(); if (why != null) return why;
+            var why = TlCoreUpWhy(gear); if (why != null) return why;
             var t = TL; double n = t.Lvl; bool realm = CoreMile(n);
             foreach (var m in TlCoreMile())
             {
@@ -862,15 +873,17 @@ namespace LacKiem.Sim
                 }
                 else if (m.Kind == "gear")
                 {
+                    // Món người chơi chọn (đủ phẩm, cấp) dùng trước; thiếu thì lấy món giá trị thấp nhất
                     var pick = C.Bag.FindAll(it => it != null && it.Q >= m.Q && it.Lvl >= m.MinLvl);
-                    pick.Sort((a, b) => RefineValue(a).CompareTo(RefineValue(b)));
+                    pick.Sort((a, b) => (gear != null && gear.Contains(b.Id) ? 1 : 0).CompareTo(gear != null && gear.Contains(a.Id) ? 1 : 0) * 1000 + RefineValue(a).CompareTo(RefineValue(b)));
                     for (int i = 0; i < m.N && i < pick.Count; i++) C.Bag.Remove(pick[i]);
                 }
             }
             t.Uy -= CoreBn(n); t.Lt -= CoreNk(n); t.Lvl = n + 1; TlFitPlots(); TlGrantPts();
             string name = CoreName(t.Lvl);
             TlLog("the_luc", realm ? $"Lõi thế giới đột phá {Realm(t.Lvl).Name}: {Realm(t.Lvl).Plots} ô ruộng, {Realm(t.Lvl).Beasts} chỗ nuôi, {Realm(t.Lvl).Disciples} linh dân." : $"Lõi thế giới lên {name}.");
-            Log(realm ? $"Tiểu Thế Giới đột phá cảnh {Realm(t.Lvl).Name}! Nhận 1 điểm tiềm năng." : $"Lõi thế giới lên {name}, nhận 1 điểm tiềm năng.", "good");
+            if (realm) { t.Rolls++; TlLog("the_luc", "Lên cảnh mới: +1 lượt Khai ngộ."); }
+            Log(realm ? $"Tiểu Thế Giới đột phá cảnh {Realm(t.Lvl).Name}! Nhận 1 điểm tiềm năng, 1 lượt Khai ngộ." : $"Lõi thế giới lên {name}, nhận 1 điểm tiềm năng.", "good");
             Refresh(); TlTouch(); return null;
         }
 
@@ -887,7 +900,9 @@ namespace LacKiem.Sim
         {
             var why = TlRefineWhy(itemId); if (why != null) return why;
             var it = C.Bag.Find(x => x != null && x.Id == itemId); double bn = RefineValue(it);
-            C.Bag.Remove(it); TL.Uy += bn; TlLog("kho", $"Luyện hóa {Items.ItemName(it)}, bản nguyên +{Js.Num(bn)}."); Rev++; TlTouch(); return null;
+            C.Bag.Remove(it); TL.Uy += bn; TlLog("kho", $"Luyện hóa {Items.ItemName(it)}, bản nguyên +{Js.Num(bn)}.");
+            if (it.Q >= 4) { TL.Rolls++; TlLog("the_luc", "Luyện hóa Thần binh: +1 lượt Khai ngộ."); }
+            Rev++; TlTouch(); return null;
         }
 
         /// <summary>Luyện hóa mọi trang bị trong túi từ phẩm chất 0 tới maxQ; trả (số món, bản nguyên nhận)</summary>
@@ -1165,6 +1180,87 @@ namespace LacKiem.Sim
             StoreTake(key, n); TL.Lt += price * n; TlLog("kho", $"Bán {Js.Num(n)} {ItemName(key)}, được {Js.Num(price * n)} nguyên khí."); TlTouch(); return null;
         }
 
+        /* ---------------- Khai ngộ, thần thông ---------------- */
+
+        /// <summary>Đã xem màn mở đầu Tiểu Thế Giới</summary>
+        public void TlSeen() { if (TL != null && !TL.Seen) { TL.Seen = true; TlTouch(); } }
+
+        /// <summary>Giá lượt Khai ngộ mua thêm kế tiếp (bản nguyên): ROLL_PRICE × 2^(số lượt đã mua hôm nay)</summary>
+        public double TlRollPrice()
+        {
+            if (TL == null) return ROLL_PRICE; double day = Economy.DayOf(C.Epoch);
+            return ROLL_PRICE * Math.Pow(2, TL.RollDay == day ? TL.RollBuy : 0);
+        }
+
+        public string TlBuyRollWhy() { var w = TlWhy(); if (w != null) return w; double p = TlRollPrice(); return TL.Uy < p ? $"Cần {Js.Num(p)} bản nguyên." : null; }
+
+        /// <summary>Mua một lượt Khai ngộ bằng bản nguyên (giá gấp đôi mỗi lượt trong cùng ngày thật)</summary>
+        public string TlBuyRoll()
+        {
+            var w = TlBuyRollWhy(); if (w != null) return w;
+            double day = Economy.DayOf(C.Epoch), p = TlRollPrice(); if (TL.RollDay != day) { TL.RollDay = day; TL.RollBuy = 0; }
+            TL.Uy -= p; TL.RollBuy++; TL.Rolls++; TlLog("the_luc", $"Mua 1 lượt Khai ngộ, tốn {Js.Num(p)} bản nguyên."); TlTouch(); return null;
+        }
+
+        public string TlKhaiNgoWhy() { var w = TlWhy(); if (w != null) return w; return TL.Rolls < 1 ? "Hết lượt Khai ngộ. Lên cảnh mới, mua bằng bản nguyên hay luyện hóa Thần binh để có thêm." : null; }
+
+        /// <summary>
+        /// Khai ngộ một lượt: gieo đều trong 12 thần thông; chưa có thì học cấp 1 (còn ô trống thì tự vận), đã có thì được 1 mảnh. Trả mã thần
+        /// thông vừa ra qua got (null nếu không làm được)
+        /// </summary>
+        public string TlKhaiNgo(out string got, out bool learned)
+        {
+            got = null; learned = false;
+            var w = TlKhaiNgoWhy(); if (w != null) return w;
+            var d = THAN[Math.Min(THAN.Length - 1, (int)Math.Floor(TlNext() * THAN.Length))]; TL.Rolls--; got = d.Id;
+            if (!(TL.Than[d.Id] >= 1))
+            {
+                learned = true; TL.Than[d.Id] = 1; if (TL.Slots.Count < THAN_SLOTS) TL.Slots.Add(d.Id);
+                TlLog("the_luc", $"Khai ngộ: lĩnh hội {d.Name} cấp 1."); Refresh();
+            }
+            else { TL.Manh[d.Id] = TL.Manh[d.Id] + 1; TlLog("the_luc", $"Khai ngộ: được 1 mảnh {d.Name}."); }
+            TlTouch(); return null;
+        }
+
+        public string TlThanUpWhy(string id)
+        {
+            var w = TlWhy(); if (w != null) return w;
+            var d = Than(id); if (d == null) return "Không có thần thông này.";
+            double lv = TL.Than[id]; if (!(lv >= 1)) return $"Chưa lĩnh hội {d.Name}.";
+            if (lv >= THAN_MAX) return $"{d.Name} đã tới cấp {THAN_MAX}.";
+            int cost = ThanCost(lv); return TL.Manh[id] < cost ? $"Cần {cost} mảnh {d.Name}." : null;
+        }
+
+        /// <summary>Lên một cấp thần thông bằng mảnh</summary>
+        public string TlThanUp(string id)
+        {
+            var w = TlThanUpWhy(id); if (w != null) return w;
+            double lv = TL.Than[id]; int cost = ThanCost(lv); TL.Manh[id] = TL.Manh[id] - cost; if (TL.Manh[id] <= 0) TL.Manh.Delete(id);
+            TL.Than[id] = lv + 1; TlLog("the_luc", $"{Than(id).Name} lên cấp {Js.Num(lv + 1)}."); Refresh(); TlTouch(); return null;
+        }
+
+        /// <summary>Vận hay thôi vận một thần thông đã học (tối đa THAN_SLOTS cùng lúc)</summary>
+        public string TlSlot(string id, bool on)
+        {
+            var w = TlWhy(); if (w != null) return w;
+            var d = Than(id); if (d == null || !(TL.Than[id] >= 1)) return "Chưa lĩnh hội thần thông này.";
+            if (on == TL.Slots.Contains(id)) return null;
+            if (on && TL.Slots.Count >= THAN_SLOTS) return $"Chỉ vận được {THAN_SLOTS} thần thông cùng lúc; thôi vận một cái trước.";
+            if (on) TL.Slots.Add(id); else TL.Slots.Remove(id);
+            Refresh(); TlTouch(); return null;
+        }
+
+        double tlShieldCd;
+        /// <summary>Bất Diệt đang vận: dưới SHIELD_AT máu thì có khiên theo máu tối đa, SHIELD_CD giây một lần</summary>
+        void TlShield(double dt)
+        {
+            if (tlShieldCd > 0) tlShieldCd -= dt;
+            double k = ThanBonus(TL, "shield"); if (!(k > 0) || tlShieldCd > 0) return;
+            var p = Player; if (p.Hp <= 0 || p.Hp >= p.St.HpMax * SHIELD_AT) return;
+            AddBuff(p, new Buff { Id = "tt_bat_diet", Name = "Bất Diệt", T = SHIELD_T, Dur = SHIELD_T, Good = true, Shield = p.St.HpMax * k });
+            tlShieldCd = SHIELD_CD; Log("Bất Diệt: khiên hộ thân hiện lên.", "good");
+        }
+
         /* ---------------- Khí Phường ---------------- */
 
         /// <summary>Tổng điểm cống hiến của các món trong túi (id), mỗi món như bản nguyên khi luyện hóa; món không có trong túi bỏ qua</summary>
@@ -1235,6 +1331,19 @@ namespace LacKiem.Sim
             int n = 0; while (TL.Made.Count > 0 && Chars.BagFree(C) > 0) { C.Bag.Add(TL.Made[0]); TL.Made.RemoveAt(0); n++; }
             if (n == 0) return "Túi đầy.";
             TlLog("khi", $"Lấy {n} món đã chế vào túi."); TlTouch(); Rev++; return null;
+        }
+
+        /// <summary>
+        /// Các mẫu JX2 món chế ở ô slot có thể ra lúc này (cùng phép lọc với Items.ApplyJx2: cấp nhân vật, loại vũ khí nhập môn của phái, giới
+        /// tính, nhánh; vũ khí không có mẫu đúng loại thì lấy mọi loại); rỗng khi chưa nạp bảng mẫu
+        /// </summary>
+        public List<ItemTpl> TlForgeCandidates(string slot)
+        {
+            if (!Jx2Items.Loaded || slot == null) return new List<ItemTpl>();
+            string wt = slot == "weapon" ? Skills.SECTS[C.Sect].EntryWeaponTypes[0] : null;
+            var c = Jx2Items.Candidates(slot, Math.Max(1, Js.Round(C.Lvl)), wt, C.Gender, C.Branch);
+            if (c.Count == 0 && slot == "weapon") c = Jx2Items.Candidates(slot, Math.Max(1, Js.Round(C.Lvl)), null, C.Gender, C.Branch);
+            return c;
         }
 
         /// <summary>Tổng da lông trong kho (Linh Vũ, Lộc Bì)</summary>

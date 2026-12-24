@@ -56,6 +56,14 @@ namespace LacKiem.Sim
         /// <summary>Khí Phường (bản 5): lượt chế đang chạy (null là lò nguội), đồ đã chế xong mà túi đầy chờ lấy</summary>
         public TlForge Forge;
         public List<Item> Made;
+        /// <summary>
+        /// Khai ngộ (bản 6): cấp và mảnh theo mã thần thông (TheLuc.THAN), các thần thông đang vận (tối đa TheLuc.THAN_SLOTS), lượt Khai ngộ
+        /// còn, ngày thật (Economy.DayOf) và số lượt đã mua bằng bản nguyên hôm đó; đã xem màn mở đầu chưa
+        /// </summary>
+        public JsMap<double> Than, Manh;
+        public List<string> Slots;
+        public double Rolls, RollDay, RollBuy;
+        public bool Seen;
     }
 
     /// <summary>Một lượt chế ở Khí Phường: ô đồ, lò (TheLuc.FORGES), cấp món, phẩm chất, số ngày còn lại, thành hay hỏng (định lúc bắt đầu)</summary>

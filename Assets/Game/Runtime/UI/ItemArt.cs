@@ -60,6 +60,9 @@ namespace LacKiem.Runtime.UI
         /// <summary>Id tranh của món đồ: lớp nền tra theo LookKey (ô, loại vũ khí, bậc tranh)</summary>
         public static string IdOf(Item it) => it == null ? null : Items.ItemLook(it)?.Art;
 
+        /// <summary>Icon của một mẫu JX2 (Khí Phường hiện các mẫu có thể ra); chưa nạp atlas thì null</summary>
+        public static Texture2D Jx2IconOf(ItemTpl t) => t != null && atlas != null ? Jx2Icon(t.Icon) : null;
+
         /// <summary>Tranh món: món JX2 lấy icon của mẫu trong atlas (cùng một icon 36 px cho ô và thẻ); đồ lớp nền theo IdOf</summary>
         public static Texture2D Of(Item it, bool small)
         {
@@ -228,8 +231,8 @@ namespace LacKiem.Runtime.UI
             if (d != null && d.Art != null && d.Art.StartsWith("jx2book:")) return small ? BookIcon(Jx2Books.Book(int.Parse(d.Art.Substring(8)))) : BookBig(Jx2Books.Book(int.Parse(d.Art.Substring(8))));
             // Icon gốc JX2 của món chưa có tranh vẽ riêng (vật phẩm nhiệm vụ, Rương Đưa Thư; Tools/Jx2Gen/gen_goods.py)
             if (d != null && Jx2Goods.Is(d.Art)) return goodsIcons.Get(Jx2Goods.Cell(d.Art));
-            // Đan Thế Lực lấy ra túi: tranh tự vẽ (Tools/TheLuc/gen_art.py)
-            if (d != null && d.Art != null && d.Art.StartsWith("tlart:")) return LacKiem.Runtime.UI.TheLucArt.Pill(d.Art.Substring(6));
+            // Đan Tiểu Thế Giới lấy ra túi: icon dan_* trong gói tranh-ttg (tải lần đầu khi cần)
+            if (d != null && d.Art != null && d.Art.StartsWith("tlart:")) { TtgArt.Fetch(); return TtgArt.Ready ? TtgArt.Tex("dan_" + d.Art.Substring(6)) : null; }
             return d != null ? Get(d.Art, small) : null;
         }
 

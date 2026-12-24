@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using LacKiem.Bot;
 using LacKiem.Core;
 using LacKiem.Data;
@@ -309,7 +310,12 @@ namespace LacKiem.Save
                 if (!(o["pill"] is JObject pl)) o.Remove("pill");
                 else foreach (var pr in new List<JProperty>(pl.Properties())) if (!IsNum(pr.Value)) pr.Remove();
             }
-            foreach (var k in new[] { "ngo", "tuViDay", "tuViN" }) if (!Nullish(o[k]) && !IsNum(o[k])) o.Remove(k);
+            foreach (var k in new[] { "ngo", "tuViDay", "tuViN", "rolls", "rollDay", "rollBuy" }) if (!Nullish(o[k]) && !IsNum(o[k])) o.Remove(k);
+            // Khai ngộ (bản 6): cấp, mảnh dị dạng thì bỏ dòng sai; danh sách ô không phải mảng chữ thì bỏ
+            foreach (var k in new[] { "than", "manh" })
+                if (!Nullish(o[k])) { if (!(o[k] is JObject jo)) o.Remove(k); else foreach (var pr in new List<JProperty>(jo.Properties())) if (!IsNum(pr.Value)) pr.Remove(); }
+            if (!Nullish(o["slots"]) && (!(o["slots"] is JArray sa) || sa.Any(x => x.Type != JTokenType.String))) o.Remove("slots");
+            if (!Nullish(o["seen"]) && o["seen"].Type != JTokenType.Boolean) o.Remove("seen");
             // Khí Phường (bản 5): lượt chế hay danh sách đồ chờ lấy dị dạng thì bỏ riêng phần đó; món đồ đọc không ra thì bỏ món đó
             if (!Nullish(o["forge"]))
             {

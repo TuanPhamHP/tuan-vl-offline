@@ -269,8 +269,8 @@ namespace LacKiem.Tests
         [Test]
         public void DaoDongVuiTheoCanh()
         {
-            Assert.AreEqual(AMBIENT_BASE, Ambient(1)); Assert.AreEqual(AMBIENT_BASE + 11 * AMBIENT_REALM, Ambient(60));
-            for (double l = 1; l < 60; l++) Assert.LessOrEqual(Ambient(l), Ambient(l + 1), "cảnh cao không vắng hơn");
+            Assert.AreEqual(6, Crowd(1)); Assert.AreEqual(19, Crowd(16), "giữa game khoảng 20 người"); Assert.AreEqual(48, Crowd(60));
+            for (double l = 1; l < 60; l++) Assert.LessOrEqual(Crowd(l), Crowd(l + 1), "cảnh cao không vắng hơn");
             Assert.Greater(AMBIENT_TALK.Length, 5); Assert.Greater(AMBIENT_REPLY.Length, 2); Assert.Greater(AMBIENT_KID_TALK.Length, 2);
         }
 
@@ -441,7 +441,7 @@ namespace LacKiem.Tests
             t.Lvl = 11; d.Hurt = 0; Days(g, 60, SECONDS_PER_DAY);
             Assert.Greater(t.Store[OreKey("huyen_thiet")], 0); Assert.Greater(t.Store[OreKey("thanh_dong")], t.Store[OreKey("huyen_thiet")], "loại thấp dễ ra hơn");
             Assert.IsTrue(t.Log.Exists(l => l.Text.Contains("đào được")));
-            Assert.Greater(SellPrice(OreKey("tu_kim")), 0); Assert.AreEqual("Tử Kim Khoáng", ItemName(OreKey("tu_kim")));
+            Assert.Greater(SellPrice(OreKey("tu_kim")), 0); Assert.AreEqual("Đá Mất Ngủ", ItemName(OreKey("tu_kim"))); Assert.AreEqual("Tử Kim Khoáng", Ore("tu_kim").Alt);
         }
 
         [Test]
@@ -525,6 +525,75 @@ namespace LacKiem.Tests
             var u = new Game(SaveFile.Parse(o.ToString(), NOW), 3); u.Tick(0.05);
             Assert.IsNotNull(u.TL); Assert.IsNull(u.TL.Forge); Assert.AreEqual(1, u.TL.Made.Count);
             g.C.Bag.RemoveAt(0); Assert.IsNull(g.TlTakeMade()); Assert.AreEqual(0, t.Made.Count);
+        }
+
+        [Test]
+        public void KhaiNgoVaThanThong()
+        {
+            var g = NewG(); var t = g.TL; Assert.AreEqual(0, t.Rolls);
+            StringAssert.Contains("Hết lượt", g.TlKhaiNgoWhy());
+            // Mua lượt bằng bản nguyên: 20.000 rồi gấp đôi trong cùng ngày thật, sang ngày mới về giá đầu
+            t.Uy = 1e6; Assert.AreEqual(ROLL_PRICE, g.TlRollPrice()); Assert.IsNull(g.TlBuyRoll()); Assert.AreEqual(ROLL_PRICE * 2, g.TlRollPrice());
+            Assert.AreEqual(1e6 - ROLL_PRICE, t.Uy); Assert.AreEqual(1, t.Rolls);
+            g.C.Epoch += 86400e3; Assert.AreEqual(ROLL_PRICE, g.TlRollPrice());
+            // Khai ngộ: lĩnh hội cấp 1 (tự vận khi còn ô), ra lại thì được mảnh
+            t.Rolls = 300; var seen = new HashSet<string>();
+            for (int i = 0; i < 300; i++) { Assert.IsNull(g.TlKhaiNgo(out var got, out _)); seen.Add(got); }
+            Assert.AreEqual(THAN.Length, seen.Count, "300 lượt ra đủ 12 thần thông"); Assert.AreEqual(THAN_SLOTS, t.Slots.Count);
+            foreach (var d in THAN) Assert.AreEqual(1, t.Than[d.Id]);
+            double manh = 0; foreach (var d in THAN) manh += t.Manh[d.Id]; Assert.AreEqual(300 - THAN.Length, manh);
+            // Lên cấp tốn 1 + n ÷ 5 mảnh; vận tối đa 4
+            var id = THAN[0].Id; t.Manh[id] = 1000; for (int i = 1; i < THAN_MAX; i++) Assert.IsNull(g.TlThanUp(id));
+            Assert.AreEqual(THAN_MAX, t.Than[id]); int total = 0; for (int n = 1; n < THAN_MAX; n++) total += ThanCost(n); Assert.AreEqual(1000 - total, t.Manh[id]);
+            StringAssert.Contains("cấp", g.TlThanUpWhy(id));
+            var off = Array.Find(THAN, d => !t.Slots.Contains(d.Id)).Id; StringAssert.Contains("cùng lúc", g.TlSlot(off, true));
+            // Tác dụng: Kim Cương Thể cấp 40 vận thì giảm 8% sát thương nhận
+            if (!t.Slots.Contains("kim_cuong")) { g.TlSlot(t.Slots[0], false); g.TlSlot("kim_cuong", true); }
+            t.Than["kim_cuong"] = 40; g.Refresh(); Assert.AreEqual(0.08, g.Player.St.Dr, 1e-9);
+            g.TlSlot("kim_cuong", false); Assert.AreEqual(0, g.Player.St.Dr);
+            // Lên cảnh mới, luyện hóa Thần binh đều cho thêm lượt
+            double r0 = t.Rolls; g.C.Bag.Add(Sim.Items.MakeItem(new Rng(5), 9.9e6, g.C.Sect, 40, 4)); Assert.IsNull(g.TlRefine(9.9e6)); Assert.AreEqual(r0 + 1, t.Rolls);
+            t.Lvl = 5; t.Uy = 1e9; t.Lt = 1e9; g.C.Iron = 1e6; g.C.LsK = 1e4; Assert.IsNull(g.TlCoreUp()); Assert.AreEqual(r0 + 2, t.Rolls, "lên Sơ Khai được 1 lượt");
+            // Lưu rồi nạp giữ cấp, mảnh, ô
+            var h = new Game(SaveFile.Parse(SaveFile.Serialize(g.C), NOW), 3); h.Tick(0.05);
+            Assert.AreEqual(THAN_MAX, h.TL.Than[id]); CollectionAssert.AreEqual(t.Slots, h.TL.Slots);
+        }
+
+        [Test]
+        public void SaveCuDuocLuotKhaiNgoTheoCanh()
+        {
+            var g = NewG(); var o = Newtonsoft.Json.Linq.JObject.Parse(SaveFile.Serialize(g.C)); var tl = (Newtonsoft.Json.Linq.JObject)o["theLuc"];
+            tl["v"] = 5; tl["lvl"] = 23; tl.Remove("than"); tl.Remove("rolls"); tl.Remove("seen"); tl["slots"] = "x";
+            var h = new Game(SaveFile.Parse(o.ToString(), NOW), 3); h.Tick(0.05);
+            Assert.AreEqual(RealmIdx(23), h.TL.Rolls, "mỗi cảnh đã lên một lượt"); Assert.IsFalse(h.TL.Seen); Assert.AreEqual(0, h.TL.Slots.Count);
+        }
+
+        [Test]
+        public void ChonDoLamVatPhamMoc()
+        {
+            var g = NewG(40); var t = g.TL; t.Lvl = 10; t.Uy = 1e9; t.Lt = 1e9; g.C.Iron = 1e6; g.C.Mats["vo_ngan_thuy"] = 5;
+            var cheap = Sim.Items.MakeItem(new Rng(1), 9.1e6, g.C.Sect, 30, 2); var dear = Sim.Items.MakeItem(new Rng(2), 9.2e6, g.C.Sect, 60, 2);
+            g.C.Bag.Add(cheap); g.C.Bag.Add(dear);
+            Assert.IsNull(g.TlCoreUp(new List<double> { dear.Id }));
+            Assert.IsNull(g.C.Bag.Find(x => x.Id == dear.Id), "món chọn bị luyện hóa"); Assert.IsNotNull(g.C.Bag.Find(x => x.Id == cheap.Id), "món không chọn còn lại");
+        }
+
+        [Test]
+        public void MonKhiPhuongNamTrongHangMau()
+        {
+            if (!Jx2Items.LoadDefault()) Assert.Ignore("chưa có Jx2Data/items.tsv");
+            var g = NewG(42); var t = g.TL; t.Lvl = 36;
+            foreach (var (slot, _) in FORGE_SLOTS)
+            {
+                var ids = new HashSet<string>(); foreach (var c in g.TlForgeCandidates(slot)) ids.Add(c.Id);
+                Assert.Greater(ids.Count, 0, slot);
+                for (int i = 0; i < 50; i++)
+                {
+                    Stock(g, 3, 1); t.Forge = null;
+                    Assert.IsNull(g.TlForgeStart(slot, 3)); t.Forge.Ok = true; Days(g, t.Forge.Days, SECONDS_PER_DAY);
+                    var it = g.C.Bag[g.C.Bag.Count - 1]; Assert.IsTrue(ids.Contains(it.T), $"{slot}: {it.T} không có trong hàng mẫu"); g.C.Bag.Remove(it);
+                }
+            }
         }
 
         [Test]
