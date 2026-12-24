@@ -31,7 +31,9 @@ namespace LacKiem.Runtime.UI
         {
             if (key == null) return null;
             if (key.StartsWith("hat_")) return Seed(key.Substring(4));
-            if (key.StartsWith("sv_")) return Tex(key);
+            if (key.StartsWith("sv_")) { var gid = key.Substring(3); return Tex("sv_" + (LacKiem.Data.TheLuc.Good(gid)?.Art ?? gid)); }
+            // Khoáng thạch chưa có tranh: Kho vẽ viên tròn theo màu khoáng
+            if (key.StartsWith("kh_")) return null;
             var (id, _) = LacKiem.Data.TheLuc.Split(key);
             return LacKiem.Data.TheLuc.Crop(id) != null ? Tex("duoc_" + ArtId(id)) : Pill(id);
         }

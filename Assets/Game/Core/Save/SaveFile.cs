@@ -310,6 +310,22 @@ namespace LacKiem.Save
                 else foreach (var pr in new List<JProperty>(pl.Properties())) if (!IsNum(pr.Value)) pr.Remove();
             }
             foreach (var k in new[] { "ngo", "tuViDay", "tuViN" }) if (!Nullish(o[k]) && !IsNum(o[k])) o.Remove(k);
+            // Khí Phường (bản 5): lượt chế hay danh sách đồ chờ lấy dị dạng thì bỏ riêng phần đó; món đồ đọc không ra thì bỏ món đó
+            if (!Nullish(o["forge"]))
+            {
+                if (!(o["forge"] is JObject fo)) o.Remove("forge");
+                else try { Json.FromTree<TlForge>(fo); } catch (Exception) { o.Remove("forge"); }
+            }
+            if (!Nullish(o["made"]))
+            {
+                if (!(o["made"] is JArray ma)) o.Remove("made");
+                else
+                {
+                    var keep = new JArray();
+                    foreach (var t in ma) { if (!(t is JObject io)) continue; try { Json.FromTree<Item>(io); keep.Add(io); } catch (Exception) { } }
+                    o["made"] = keep;
+                }
+            }
             try { Json.FromTree<TlState>(o); } catch (Exception) { c.Remove("theLuc"); }
         }
         static bool AllNum(JArray a) { foreach (var t in a) if (!IsNum(t)) return false; return true; }

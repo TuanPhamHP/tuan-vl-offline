@@ -56,7 +56,7 @@ namespace LacKiem.Runtime.UI
         /// </summary>
         static readonly Vector2[][] AMB_SPOTS =
         {
-            new[] { new Vector2(4.0f, 2.5f), new Vector2(4.5f, 1.5f), new Vector2(5.5f, 2.6f), new Vector2(5.0f, 1.1f), new Vector2(6.0f, 3.0f), new Vector2(3.5f, 3.0f), new Vector2(4.6f, 3.1f), new Vector2(6.6f, 3.2f), new Vector2(8.8f, 3.2f), new Vector2(9.0f, 3.0f) },
+            new[] { new Vector2(4.0f, 2.5f), new Vector2(5.5f, 2.6f), new Vector2(6.0f, 3.0f), new Vector2(3.5f, 3.0f), new Vector2(4.6f, 3.1f), new Vector2(6.6f, 3.2f), new Vector2(8.8f, 3.2f), new Vector2(9.0f, 3.0f) },
             new[] { new Vector2(2.0f, 4.5f), new Vector2(2.5f, 5.5f), new Vector2(2.0f, 7.5f), new Vector2(2.5f, 7.0f) },
             new[] { new Vector2(10.0f, 4.0f), new Vector2(9.6f, 3.4f), new Vector2(10.2f, 4.4f) },
         };
@@ -66,6 +66,10 @@ namespace LacKiem.Runtime.UI
         /// <summary>Cư dân dùng tranh linh dân nhuộm nhẹ cho khác nhau (tạm, chờ tranh cư dân của agent thiết kế); id từ AMB_ID trở xuống</summary>
         static readonly Color[] AMB_TINT = { Color.white, new Color(0.88f, 0.95f, 1f), new Color(1f, 0.92f, 0.82f), new Color(0.9f, 1f, 0.88f), new Color(1f, 0.88f, 0.93f), new Color(0.94f, 0.9f, 1f) };
         const double AMB_ID = -100;
+        /// <summary>Mỏ linh khoáng (ô lưới, góc sau bãi cỏ giữa Điện Lõi và hồ); vẽ tạm bằng khối màu, chờ tranh của agent thiết kế</summary>
+        static readonly Vector2 MINE = new Vector2(4.4f, 1.3f);
+        /// <summary>Màu tạm của từng loại khoáng (viên tròn ở Kho, đá ở mỏ)</summary>
+        static readonly Dictionary<string, string> ORE_COL = new Dictionary<string, string> { ["thanh_dong"] = "#5f9e8a", ["huyen_thiet"] = "#4a5266", ["tu_kim"] = "#9a5ab8", ["thien_than"] = "#e8c46a" };
         /// <summary>Kho: mặt ba tầng kệ (khớp room_kho), ô đồ đầu ở SHELF_X, cách SHELF_DX</summary>
         static readonly float[] SHELF_Y = { 330, 520, 710 };
         const float SHELF_X = 220, SHELF_DX = 150;
@@ -82,6 +86,8 @@ namespace LacKiem.Runtime.UI
         string room = "son_mon", shownRoom; int shownRev = -1;
         double selPlot = -1, selDisc = -1, selBeast = -1; string selKey, selZone, confirm;
         string recipe = "hoi_khi_dan", fire = "van", extra; int grade;
+        /// <summary>Khí Phường: món, lò đang chọn, các món cống hiến (id trong túi)</summary>
+        string forgeSlot = "armor"; int forgeTier; readonly List<double> gifts = new List<double>();
         bool showCandidates;
 
         // Cảnh đang dựng: các hình cần sắp theo độ sâu, người đi lại, lửa, khói
@@ -197,6 +203,7 @@ namespace LacKiem.Runtime.UI
                 case "kho": RoomKho(g, t); break;
                 case "detu": RoomDetu(g, t); break;
                 case "dien": RoomDien(g, t); break;
+                case "khi": RoomKhi(g, t); break;
                 default: RoomSonMon(g, t); break;
             }
             Fit();
@@ -231,7 +238,7 @@ namespace LacKiem.Runtime.UI
 
         void TopBar(Game g, TlState t)
         {
-            string title = room switch { "dan" => "Đan phòng", "kho" => "Kho", "detu" => "Linh dân cư", "dien" => "Điện Lõi", _ => "Tiểu Thế Giới" };
+            string title = room switch { "dan" => "Đan phòng", "kho" => "Kho", "detu" => "Linh dân cư", "dien" => "Điện Lõi", "khi" => "Khí Phường", _ => "Tiểu Thế Giới" };
             top.Add(UseBold(Lbl(title, 18 + FS, INK)));
             if (t != null)
             {
@@ -303,7 +310,7 @@ namespace LacKiem.Runtime.UI
             }
             fieldCols = t.Plots.Count > 12 ? 6 : 4; fieldK = fieldCols == 6 ? FIELD_SMALL : 1; fieldRows = (t.Plots.Count + fieldCols - 1) / fieldCols;
             for (int i = 0; i < t.Plots.Count; i++) PlotSprite(t, t.Plots[i], i);
-            PenSprites(g, t); BoardSprite(t); MerchantSprite(t);
+            PenSprites(g, t); BoardSprite(t); MerchantSprite(t); MineSprite(t);
             // Linh dân, linh thú trong Linh thú viên, chó nuôi (chó chỉ để cảnh sinh động)
             var live = new HashSet<double>();
             foreach (var d in t.Disciples) { live.Add(d.Id); AddWalker(d.Id, d.Female, false, d.Name, d); }
@@ -498,6 +505,36 @@ namespace LacKiem.Runtime.UI
             labels.Add(Plate($"Bảng ủy thác · {t.Orders.Count} đơn", p.x, p.y + 10, 20, INK, selZone == "board" ? "#d8f0e4" : "#f4efe2"));
         }
 
+        /// <summary>Mỏ linh khoáng: đống đá màu theo loại khoáng đã mở (chưa mở thì xám); chạm để xem mỏ, vào Khí Phường</summary>
+        void MineSprite(TlState t)
+        {
+            var p = Iso(MINE.x, MINE.y); bool open = t.Lvl >= TL.MINE_LVL;
+            var el = new VisualElement { pickingMode = PickingMode.Position }; el.style.position = Position.Absolute; el.style.left = p.x - 90; el.style.top = p.y - 80; el.style.width = 180; el.style.height = 96;
+            float[,] rocks = { { 20, 40, 70, 50 }, { 70, 20, 80, 70 }, { 120, 46, 50, 44 }, { 40, 60, 60, 34 } };
+            var cols = new List<string>(); foreach (var o in TL.ORES) if (o.MinLvl <= t.Lvl) cols.Add(ORE_COL[o.Id]);
+            for (int i = 0; i < rocks.GetLength(0); i++)
+            {
+                var r = new VisualElement { pickingMode = PickingMode.Ignore }; r.style.position = Position.Absolute;
+                r.style.left = rocks[i, 0]; r.style.top = rocks[i, 1]; r.style.width = rocks[i, 2]; r.style.height = rocks[i, 3]; Radius(r, 18);
+                r.style.backgroundColor = C(!open ? "#8a8578" : i == 1 || cols.Count == 0 ? "#6b6355" : cols[i % cols.Count], open ? 1f : 0.7f);
+                r.style.borderBottomWidth = 4; r.style.borderBottomColor = C("#3a352c", 0.6f); el.Add(r);
+            }
+            el.AddManipulator(new Clickable(() => Pick(() => { Unselect(); selZone = "mine"; }))); SortY(el, p.y); scene.Add(el);
+            int miners = t.Disciples.FindAll(d => d.Job == "khai").Count;
+            labels.Add(Plate(open ? $"Mỏ linh khoáng · {miners} người" : $"Mỏ linh khoáng · mở ở {TL.REALMS[TL.RealmIdx(TL.MINE_LVL)].Name}", p.x, p.y + 14, 20, open ? INK : INKD, selZone == "mine" ? "#d8f0e4" : "#f4efe2"));
+        }
+
+        void MineSheet(Game g, TlState t)
+        {
+            if (t.Lvl < TL.MINE_LVL) { sheetBody.Add(Txt($"Mỏ linh khoáng và Khí Phường mở khi Lõi tới {TL.CoreName(TL.MINE_LVL)}.", 15, INK, true)); return; }
+            int miners = t.Disciples.FindAll(d => d.Job == "khai").Count;
+            sheetBody.Add(Txt($"Mỏ linh khoáng · {miners} linh dân khai khoáng", 15, INK, true));
+            var parts = new List<string>(); foreach (var o in TL.ORES) parts.Add(o.MinLvl <= t.Lvl ? $"{o.Name} {Fmt.Num(t.Store[TL.OreKey(o.Id)])}" : $"{o.Name} mở ở {TL.REALMS[TL.RealmIdx(o.MinLvl)].Name}");
+            sheetBody.Add(Txt("Trong kho: " + string.Join(" · ", parts) + $" · da lông {Fmt.Num(t.Store[TL.GoodKey("linh_vu")] + t.Store[TL.GoodKey("loc_bi")])}", 14, INK));
+            sheetBody.Add(Txt($"Giao việc Khai khoáng cho linh dân: mỗi {TL.MINE_DAYS} ngày đào {TL.MINE_MIN} tới {TL.MINE_MAX} khoáng, thể lực càng cao càng nhiều, có lúc bị thương. Linh thú ra sản vật có lúc kèm da lông.", 13, INKD));
+            var r = Row(true); r.Add(UiArt.Gold("Vào Khí Phường", () => Pick(() => { room = "khi"; Unselect(); }), 36, 13 + FS)); sheetBody.Add(r);
+        }
+
         /// <summary>Khách hư không đứng bày hàng gần cổng khi đang ghé: chạm để mua bán</summary>
         void MerchantSprite(TlState t)
         {
@@ -534,6 +571,7 @@ namespace LacKiem.Runtime.UI
                 case "phu": return Iso(HELP.x + j() * 0.6f, HELP.y + j() * 0.6f);
                 case "nuoi": return rnd.NextDouble() < 0.5 ? Iso(TROUGH.x + 0.5f + j() * 0.6f, TROUGH.y + 0.6f + j() * 0.6f) : BeastSpot();
                 case "gac": return Iso(GUARD.x + j() * 0.4f, GUARD.y + j() * 0.4f);
+                case "khai": return Iso(MINE.x + 0.6f + j() * 0.6f, MINE.y + 0.9f + j() * 0.3f);
                 default: return Iso(HOME.x + j() * 1.2f, HOME.y + j() * 0.8f);
             }
         }
@@ -585,11 +623,12 @@ namespace LacKiem.Runtime.UI
             else if (selZone == "pen") PenSheet(g, t);
             else if (selZone == "board") BoardSheet(g, t);
             else if (selZone == "merchant" && t.Merchant != null) MerchantSheet(g, t);
+            else if (selZone == "mine") MineSheet(g, t);
             else
             {
                 var wd = TL.Weather(t.Weather);
                 sheetBody.Add(Txt($"Hôm nay {wd.Name.ToLowerInvariant()}: {wd.Desc.ToLowerInvariant()}." + (t.Merchant != null ? " Khách hư không đang ghé gần cổng." : ""), 14, WeatherCol(wd.Id), true));
-                sheetBody.Add(Txt("Chạm ô ruộng để gieo, chữa, bón phì, thu hoạch; chạm Linh thú viên để nuôi linh thú; chạm bảng ủy thác để nhận đơn; chạm linh dân để giao việc; chạm Đan phòng, Kho, Linh dân cư, Điện Lõi để vào trong.", 14, INKD));
+                sheetBody.Add(Txt("Chạm ô ruộng để gieo, chữa, bón phì, thu hoạch; chạm Linh thú viên để nuôi linh thú; chạm bảng ủy thác để nhận đơn; chạm mỏ linh khoáng để vào Khí Phường; chạm linh dân để giao việc; chạm Đan phòng, Kho, Linh dân cư, Điện Lõi để vào trong.", 14, INKD));
             }
         }
 
@@ -842,6 +881,7 @@ namespace LacKiem.Runtime.UI
                 if (key == selKey) { cell.style.backgroundColor = C("#ffffff", 0.35f); Radius(cell, 14); }
                 var ic = new VisualElement { pickingMode = PickingMode.Ignore }; ic.style.position = Position.Absolute; ic.style.left = 12; ic.style.top = 8; ic.style.width = 100; ic.style.height = 100;
                 ic.style.backgroundImage = new StyleBackground(TheLucArt.Item(key)); ic.style.unityBackgroundScaleMode = ScaleMode.ScaleToFit; cell.Add(ic);
+                if (key.StartsWith("kh_") && ORE_COL.TryGetValue(key.Substring(3), out var oc)) { ic.style.left = 22; ic.style.top = 22; ic.style.width = 80; ic.style.height = 70; Radius(ic, 30); ic.style.backgroundColor = C(oc); ic.style.borderBottomWidth = 6; ic.style.borderBottomColor = C("#2a2620", 0.5f); }
                 var cnt = UseBold(Lbl("×" + Fmt.Num(t.Store[key]), 30, "#fff3d6")); cnt.style.position = Position.Absolute; cnt.style.right = 0; cnt.style.top = 0; cnt.pickingMode = PickingMode.Ignore;
                 cnt.style.unityTextOutlineColor = Color.black; cnt.style.unityTextOutlineWidth = 0.25f; cell.Add(cnt);
                 var k2 = key; cell.AddManipulator(new Clickable(() => Pick(() => selKey = k2))); world.Add(cell);
@@ -951,6 +991,72 @@ namespace LacKiem.Runtime.UI
             var rr = Row(true); bool can = g.TlRerollWhy() == null;
             var rb = Btn($"Hóa sinh lượt mới ({Fmt.Num(TL.RerollFee(t.Lvl))} nguyên khí)", () => Do(() => g.TlReroll(), "Ba linh dân mới đang thành hình."), "#3a3014", 13); if (!can) rb.style.opacity = 0.5f;
             rr.Add(rb); rr.Add(Txt("Bỏ những người đang chờ, ra ba người khác; cảnh càng cao càng tốn.", 13, INKD)); sheetBody.Add(rr);
+        }
+
+        /* ---------------- Khí Phường ---------------- */
+
+        void RoomKhi(Game g, TlState t)
+        {
+            world.Add(Pic("sm_dan_trong", 0, 0, WW, WH));
+            bool on = t.Forge != null;
+            float fx = WW / 2 - 330, fy = WH - 760;
+            if (on) { fireEl = Pic("lua_0", fx, fy, 660, 660); world.Add(fireEl); }
+            // Lò rèn tạm: lò đan nhuộm màu sắt, chờ tranh Khí Phường của agent thiết kế
+            var lo = Pic("lo", fx, fy, 660, 660); lo.style.unityBackgroundImageTintColor = new Color(0.55f, 0.6f, 0.68f); world.Add(lo);
+            if (on) { smokeEl = Pic("khoi", fx + 30, fy - 300, 600, 450); world.Add(smokeEl); }
+            world.Add(Plate(on ? $"Đang chế {TL.ForgeSlotName(t.Forge.Slot)} cấp {Fmt.Num(t.Forge.Lvl)} ở {TL.FORGES[(int)t.Forge.Tier].Name} · còn {Fmt.Num(t.Forge.Days)} ngày" : "Lò đang nguội", WW / 2, 40, 40, on ? "#8a3a10" : INK));
+            if (t.Lvl < TL.MINE_LVL) { sheetBody.Add(Txt($"Khí Phường mở khi Lõi tới {TL.CoreName(TL.MINE_LVL)}.", 15, INK, true)); return; }
+            if (t.Made.Count > 0)
+            {
+                var mr = Row(true); mr.Add(Txt($"Khí Phường đang giữ {t.Made.Count} món đã chế (túi đầy lúc xong).", 14, "#8a5a10", true));
+                mr.Add(Btn("Lấy vào túi", () => Do(() => g.TlTakeMade(), "Đã cất vào túi đồ."), "#2d3a22", 13)); sheetBody.Add(mr);
+            }
+            if (on)
+            {
+                sheetBody.Add(Txt($"Kết quả đã định lúc nhóm lò; xong sau {Fmt.Num(t.Forge.Days)} ngày thì món vào túi. Hủy thì mất nguyên liệu và món cống hiến.", 14, INKD));
+                var hr = Row(true); hr.Add(Confirm("huy_che", "Hủy lượt chế", "Bấm lần nữa: hủy, mất nguyên liệu", () => g.TlForgeCancel())); sheetBody.Add(hr);
+                return;
+            }
+            var sr = Row(true); sr.Add(Txt("Món:", 13, INKD));
+            foreach (var (k, n) in TL.FORGE_SLOTS) { var kk = k; sr.Add(Btn(n, () => Pick(() => forgeSlot = kk), forgeSlot == k ? JADE : "#2a221a", 13)); }
+            sheetBody.Add(sr);
+            var tr = Row(true); tr.Add(Txt("Lò:", 13, INKD)); string later = null;
+            for (int i = 0; i < TL.FORGES.Length; i++)
+            {
+                var f = TL.FORGES[i]; int ii = i;
+                if (f.MinLvl > t.Lvl) { later ??= $"{f.Name} mở khi Lõi tới {TL.CoreName(f.MinLvl)}."; continue; }
+                tr.Add(Btn($"{f.Name} (tới {Items.Q_NAME[f.Q.Length - 1]})", () => Pick(() => forgeTier = ii), forgeTier == i ? JADE : "#2a221a", 13));
+            }
+            sheetBody.Add(tr);
+            if (later != null) sheetBody.Add(Txt(later, 13, INKD));
+            if (forgeTier >= TL.FORGES.Length || TL.FORGES[forgeTier].MinLvl > t.Lvl) forgeTier = 0;
+            var fd = TL.FORGES[forgeTier]; var od = TL.Ore(fd.Ore); double lv = g.C.Lvl;
+            int oreN = TL.ForgeOreN(forgeTier, forgeSlot), hideN = TL.ForgeHideN(forgeTier, forgeSlot);
+            double hides = t.Store[TL.GoodKey("linh_vu")] + t.Store[TL.GoodKey("loc_bi")];
+            sheetBody.Add(Txt($"Cần {oreN} {od.Name} (có {Fmt.Num(t.Store[TL.OreKey(od.Id)])})" + (hideN > 0 ? $" · {hideN} da lông (có {Fmt.Num(hides)})" : "")
+                + $" · {Fmt.Num(TL.ForgeIron(forgeTier, lv))} tinh thiết (có {Fmt.Num(g.C.Iron)}) · {Fmt.Num(TL.ForgeLt(forgeTier, lv))} nguyên khí · {fd.Days} ngày", 14, INK));
+            // Cống hiến: tối đa FORGE_GIFTS món trong túi, giá trị cao trước
+            gifts.RemoveAll(id => g.C.Bag.Find(x => x.Id == id) == null);
+            var bag = g.C.Bag.FindAll(it => it != null); bag.Sort((x, y) => TL.RefineValue(y).CompareTo(TL.RefineValue(x)));
+            double pts = g.TlGiftPts(gifts);
+            sheetBody.Add(Txt($"Cống hiến {gifts.Count}/{TL.FORGE_GIFTS} món · {Fmt.Num(pts)} điểm (mỗi {Fmt.Num(TL.FORGE_PTS)} điểm +1% tỷ lệ thành, đủ 100% thì dời phẩm chất lên, tối đa {Fmt.Num(TL.FORGE_SHIFT_MAX)}%)", 14, "#8a5a10", true));
+            var gr = Row(true);
+            for (int i = 0; i < bag.Count && i < 12; i++)
+            {
+                var it = bag[i]; double id = it.Id; bool sel = gifts.Contains(id);
+                gr.Add(Btn($"{Items.ItemName(it)} · {Items.Q_NAME[(int)Math.Min(Items.Q_NAME.Length - 1, it.Q)]} cấp {Fmt.Num(it.Lvl)}" + (it.Plus > 0 ? $" +{Fmt.Num(it.Plus)}" : "") + $" ({Fmt.Num(TL.RefineValue(it))})",
+                    () => Pick(() => { if (gifts.Contains(id)) gifts.Remove(id); else if (gifts.Count < TL.FORGE_GIFTS) gifts.Add(id); }), sel ? JADE : "#2a221a", 12));
+            }
+            if (bag.Count == 0) gr.Add(Txt("Túi không có trang bị để cống hiến.", 13, INKD));
+            sheetBody.Add(gr);
+            var (rate, qs) = TL.ForgeOdds(forgeTier, pts);
+            var odds = new List<string>(); for (int k = 0; k < qs.Length; k++) odds.Add($"{Items.Q_NAME[k]} {Fmt.Num(Math.Round(qs[k] * 1000) / 10)}%");
+            sheetBody.Add(Txt($"Tỷ lệ thành {Fmt.Num(rate)}% · {string.Join(" · ", odds)}", 14, "#8a5a10", true));
+            var go = Row(true); var why = g.TlForgeWhy(forgeSlot, forgeTier, gifts);
+            var start = UiArt.Gold($"Chế {TL.ForgeSlotName(forgeSlot)} cấp {Fmt.Num(lv)} ({fd.Days} ngày)", () => Do(() => { var r = g.TlForgeStart(forgeSlot, forgeTier, new List<double>(gifts)); if (r == null) gifts.Clear(); return r; }, "Đã nhóm lò."), 40, 14 + FS);
+            start.SetEnabled(why == null); if (why != null) start.style.opacity = 0.45f; go.Add(start); sheetBody.Add(go);
+            if (why != null) sheetBody.Add(Txt(why, 13, RED));
+            sheetBody.Add(Txt("Đồ chế ra không khóa: bán, bày sạp, giao dịch được. Hỏng thì mất nguyên liệu và món cống hiến. Món cấp bằng cấp nhân vật lúc nhóm lò.", 12, INKD));
         }
 
         /* ---------------- Điện Lõi ---------------- */

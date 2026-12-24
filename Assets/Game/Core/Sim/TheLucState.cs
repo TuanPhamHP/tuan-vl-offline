@@ -53,6 +53,17 @@ namespace LacKiem.Sim
         /// </summary>
         public JsMap<double> Pill;
         public double Ngo, TuViDay, TuViN;
+        /// <summary>Khí Phường (bản 5): lượt chế đang chạy (null là lò nguội), đồ đã chế xong mà túi đầy chờ lấy</summary>
+        public TlForge Forge;
+        public List<Item> Made;
+    }
+
+    /// <summary>Một lượt chế ở Khí Phường: ô đồ, lò (TheLuc.FORGES), cấp món, phẩm chất, số ngày còn lại, thành hay hỏng (định lúc bắt đầu)</summary>
+    public class TlForge
+    {
+        public string Slot;
+        public double Tier, Lvl, Q, Days;
+        public bool Ok;
     }
 
     /// <summary>Thương nhân du phương: ngày rời đi (hết ngày đó), các món đang bày</summary>

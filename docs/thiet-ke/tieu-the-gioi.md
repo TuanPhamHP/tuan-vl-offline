@@ -203,6 +203,21 @@ Thứ tự đã duyệt: thiết kế giao diện, tranh, chữ hiển thị tr�
 - **Test:** `DanChiSoCongVinhVienToiTran`, `TuViDanMoiNgayMuoiVien`, `NgoDaoDanChoDiemTiemNangToiBaMuoi`, `CayVaDanPhuongMoTheoCanh`, `TuViDanCucPhamTuTieuThienVaNgoDaoChiThanhKhiCuc`.
 - **Chụp:** `-lk-panel sm:dan!+` (Đan phòng ở Động Thiên), `sm:kho+` (quầy hạt sáu cây).
 
+**Vòng 4 (24/12/2026, Khí Phường và mỏ linh khoáng; tên khoáng, lò, da lông và hình mỏ, lò rèn đều tạm).**
+
+- **Mỏ linh khoáng** mở ở Sơ Khai: đống đá ở góc sau bãi cỏ giữa Điện Lõi và hồ (vẽ tạm bằng khối màu). Việc mới Khai khoáng (`khai`, luyện thể lực): mỗi 2 ngày một chuyến, 1 tới 3 khoáng cộng thể lực ÷ 40, có lúc bị thương như hái thuốc (`Game.TlMine`). Bốn loại khoáng mở theo cảnh (`TheLuc.ORES`): Thanh Đồng (Sơ Khai), Huyền Thiết (Linh Vực), Tử Kim (Phúc Địa), Thiên Thần (Đại Thiên); loại thấp hơn một bậc dễ ra gấp đôi.
+- **Da lông:** mỗi lần linh thú ra sản vật có 35% kèm một món vào thẳng kho (`HIDE_P`): Linh Kê ra Linh Vũ, Bạch Lộc ra Lộc Bì.
+- **Khí Phường** (chạm mỏ rồi bấm Vào Khí Phường; cảnh tạm dùng phòng Đan phòng với lò nhuộm màu sắt):
+  - Chế áo, quần, mũ, vũ khí theo phái, cấp món bằng cấp nhân vật lúc nhóm lò. Hệ đồ JX2 của game không có ô giày nên bỏ giày khỏi danh sách ở mục 6.
+  - Bốn lò mở theo cảnh (`TheLuc.FORGES`), trần phẩm chất: Thanh Đồng tới Tốt, Huyền Thiết tới Hiếm, Tử Kim tới Cực phẩm, Thiên Thần thêm 1% Thần binh. Tốn 4, 6, 8, 10 khoáng của lò (vũ khí thêm 2 và không cần da lông), 1 tới 4 da lông, tinh thiết 3 × cấp × (lò + 1), nguyên khí 20 × (lò + 1) × (1 + cấp ÷ 10), 2 tới 5 ngày.
+  - Thành 60%, hỏng mất nguyên liệu. Kết quả định lúc nhóm lò, bảng tỷ lệ thành và từng phẩm chất hiện trước khi bấm (`TheLuc.ForgeOdds`).
+  - Cống hiến tối đa 5 trang bị trong túi, điểm mỗi món như bản nguyên khi luyện hóa; mỗi 100 điểm +1% tỷ lệ thành tới 100%, phần dư dời 1% từ bậc thấp nhất lên bậc kề trên, tối đa 50%; Thần binh giữ tỷ lệ gốc.
+  - Thành thì bản nguyên +5 × (phẩm + 1); món vào túi, túi đầy thì Khí Phường giữ chờ lấy (`TlState.Made`, `Game.TlTakeMade`). Đồ chế ra không khóa.
+- **Save:** khối `theLuc` lên bản 5: `forge` (lượt chế đang chạy), `made` (đồ chờ lấy). Phần này dị dạng thì chỉ bỏ phần đó, món đồ đọc không ra thì bỏ món đó.
+- **Test:** `KhaiKhoangRaKhoangTheoCanh`, `LinhThuCoLucKemDaLong`, `CongHienTangTyLeRoiPhamChat`, `CheDoKhiPhuong`, `CheDoCongHienVaTuiDay`.
+- **Chụp:** `-lk-panel sm:khi+` (Khí Phường ở Động Thiên), `sm:son_mon+` (sân có mỏ).
+- **Chờ agent thiết kế:** tranh mỏ, Khí Phường, lò rèn, icon khoáng, da lông; tên khoáng, lò, da lông.
+
 ## 10. Ràng buộc kỹ thuật cho tranh
 
 Gói dữ liệu bản web (`.data.unityweb`) đang 24,68 MiB, trần Cloudflare 25 MiB (`docs/deploy-web.md` mục 4). Tranh mới phải thay tranh Thế Lực cũ chứ không cộng thêm, hoặc đi kèm cách tách gói. Tranh Thế Lực hiện:

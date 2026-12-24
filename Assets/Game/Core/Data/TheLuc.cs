@@ -53,10 +53,23 @@ namespace LacKiem.Data
     /// Linh thú nuôi ở Linh thú viên: giá con non, số ngày ăn no thì trưởng thành, khẩu phần Thanh Linh Thảo mỗi ngày, trưởng thành rồi cứ
     /// Every ngày ăn no ra một sản vật Good, Dung ngày ra một Linh Phì
     /// </summary>
-    public sealed class TlBeastDef { public string Id, Name, Good; public int Grow, Eat, Every, Dung; public double Price; }
+    public sealed class TlBeastDef { public string Id, Name, Good, Hide; public int Grow, Eat, Every, Dung; public double Price; }
 
-    /// <summary>Sản vật của linh thú: giá bán; làm dẫn dược lúc khai lò thì cộng tỷ lệ thành, điểm phẩm (cả hai bằng 0 là không làm dẫn dược)</summary>
-    public sealed class TlGoodDef { public string Id, Name; public double Price, Rate, Pts; }
+    /// <summary>
+    /// Sản vật của linh thú: giá bán; làm dẫn dược lúc khai lò thì cộng tỷ lệ thành, điểm phẩm (cả hai bằng 0 là không làm dẫn dược); Art là
+    /// sản vật có tranh để mượn tạm
+    /// </summary>
+    public sealed class TlGoodDef { public string Id, Name, Art; public double Price, Rate, Pts; }
+
+    /// <summary>Khoáng thạch ở mỏ linh khoáng: cấp Lõi mở loại khoáng này, giá bán (nguyên khí)</summary>
+    public sealed class TlOreDef { public string Id, Name; public double MinLvl, Price; }
+
+    /// <summary>
+    /// Một lò của Khí Phường: loại khoáng dùng, cấp Lõi mở, số ngày chế, số khoáng, số da lông (món giáp; vũ khí không cần da lông mà thêm
+    /// FORGE_WEAPON_ORE khoáng), xác suất gốc từng phẩm chất theo thứ tự Thường, Tốt, Hiếm, Cực phẩm, Thần binh (phần trăm, độ dài là trần
+    /// phẩm chất của lò)
+    /// </summary>
+    public sealed class TlForgeDef { public string Ore, Name; public double MinLvl; public int Days, OreN, HideN; public double[] Q; }
 
     /// <summary>
     /// Một loại hàng ủy thác có thể đòi: loại (herb dược liệu, pill đan, sv sản vật), mã món, bậc hay phẩm tối thiểu cao nhất có thể đòi,
@@ -88,9 +101,9 @@ namespace LacKiem.Data
         public const int START_SEEDS = 5;
         /// <summary>
         /// Phiên bản khối dữ liệu trong save (the_luc.phien_ban); 2 thêm Linh thú viên, Linh Phì, ủy thác, tay nghề linh dân; 3 đổi thành Tiểu Thế
-        /// Giới (cấp Thế Lực 1, 2, 3 thành Lõi cấp 1, 3, 5; thưởng đơn ủy thác thành bản nguyên); 4 thêm phần đan đã dùng (Pill, Ngo, TuViDay, TuViN)
+        /// Giới (cấp Thế Lực 1, 2, 3 thành Lõi cấp 1, 3, 5; thưởng đơn ủy thác thành bản nguyên); 4 thêm phần đan đã dùng (Pill, Ngo, TuViDay, TuViN); 5 thêm Khí Phường (Forge, Made)
         /// </summary>
-        public const double STATE_V = 4;
+        public const double STATE_V = 5;
         /// <summary>Số ngày nhật ký giữ lại</summary>
         public const int LOG_DAYS = 30;
 
@@ -283,6 +296,7 @@ namespace LacKiem.Data
             new TlJobDef { Id = "nuoi", Name = "Chăn nuôi", Desc = "Đổ đầy máng ăn từ kho, nhặt sản vật và Linh Phì ở Linh thú viên về kho" },
             new TlJobDef { Id = "phu", Name = "Phụ luyện đan", Desc = "Cộng tỷ lệ thành công lúc khai lò" },
             new TlJobDef { Id = "gac", Name = "Canh gác", Desc = "Giảm tỷ lệ bị trộm" },
+            new TlJobDef { Id = "khai", Name = "Khai khoáng", Desc = "Mỗi 2 ngày đào khoáng thạch ở mỏ linh khoáng, thể lực càng cao càng nhiều; mở từ cảnh Sơ Khai" },
             new TlJobDef { Id = "nghi", Name = "Nghỉ", Desc = "Bị thương thì hồi phục nhanh gấp đôi" },
         };
         public static TlJobDef Job(string id) { foreach (var j in JOBS) if (j.Id == id) return j; return null; }
@@ -310,7 +324,7 @@ namespace LacKiem.Data
         public const int WISH_COIN_MIN = 10, WISH_COIN_MAX = 30, WISH_REST = 3;
 
         /// <summary>Chỉ số mà mỗi việc luyện: trồng trọt linh căn, phụ luyện ngộ tính (chỉ ngày lò đang luyện), hái thuốc, chăn nuôi, canh gác thể lực</summary>
-        public static string JobStat(string job) => job switch { "trong" => "root", "phu" => "wit", "hai" => "body", "nuoi" => "body", "gac" => "body", _ => null };
+        public static string JobStat(string job) => job switch { "trong" => "root", "phu" => "wit", "hai" => "body", "nuoi" => "body", "gac" => "body", "khai" => "body", _ => null };
         public static string StatName(string stat) => stat switch { "root" => "linh căn", "wit" => "ngộ tính", "body" => "thể lực", _ => "" };
         /// <summary>Số điểm luyện cần để chỉ số v lên thêm 1</summary>
         public static double PracticeNeed(double v) => PRACTICE_BASE + Math.Floor(v / PRACTICE_DIV);
@@ -356,8 +370,8 @@ namespace LacKiem.Data
         /* ---------- Linh thú viên, Linh Phì, dẫn dược (agent thêm 24/12/2026, chủ dự án bảo nuôi con vật như game nông trại) ---------- */
         public static readonly TlBeastDef[] BEASTS =
         {
-            new TlBeastDef { Id = "linh_ke", Name = "Linh Kê", Good = "ke_noan", Grow = 5, Eat = 1, Every = 2, Dung = 4, Price = 40 },
-            new TlBeastDef { Id = "bach_loc", Name = "Bạch Lộc", Good = "loc_nhung", Grow = 12, Eat = 2, Every = 6, Dung = 2, Price = 300 },
+            new TlBeastDef { Id = "linh_ke", Name = "Linh Kê", Good = "ke_noan", Hide = "linh_vu", Grow = 5, Eat = 1, Every = 2, Dung = 4, Price = 40 },
+            new TlBeastDef { Id = "bach_loc", Name = "Bạch Lộc", Good = "loc_nhung", Hide = "loc_bi", Grow = 12, Eat = 2, Every = 6, Dung = 2, Price = 300 },
         };
         public static TlBeastDef Beast(string id) { if (id == null) return null; foreach (var b in BEASTS) if (b.Id == id) return b; return null; }
         public static readonly TlGoodDef[] GOODS =
@@ -365,7 +379,11 @@ namespace LacKiem.Data
             new TlGoodDef { Id = "ke_noan", Name = "Linh Kê Noãn", Price = 8, Rate = 0, Pts = 10 },
             new TlGoodDef { Id = "loc_nhung", Name = "Lộc Nhung", Price = 60, Rate = 8, Pts = 12 },
             new TlGoodDef { Id = "linh_phi", Name = "Linh Phì", Price = 2 },
+            // Da lông cho Khí Phường (vòng 4, tên tạm, tranh mượn sản vật cũ): mỗi lần linh thú ra sản vật có HIDE_P kèm một món, vào thẳng kho
+            new TlGoodDef { Id = "linh_vu", Name = "Linh Vũ", Price = 6, Art = "ke_noan" },
+            new TlGoodDef { Id = "loc_bi", Name = "Lộc Bì", Price = 40, Art = "loc_nhung" },
         };
+        public const double HIDE_P = 0.35;
         public static TlGoodDef Good(string id) { if (id == null) return null; foreach (var g in GOODS) if (g.Id == id) return g; return null; }
         /// <summary>Thức ăn của linh thú (mọi bậc, lấy bậc thấp trước); máng chứa tối đa TROUGH_MAX khẩu phần</summary>
         public const string FOOD = "thanh_linh_thao";
@@ -464,6 +482,63 @@ namespace LacKiem.Data
             var g = Good(item); return g == null ? item : g.Name;
         }
 
+        /* ---------- Mỏ linh khoáng, Khí Phường (tieu-the-gioi.md mục 6, 7; vòng 4, tên khoáng và lò tạm) ---------- */
+        public static readonly TlOreDef[] ORES =
+        {
+            new TlOreDef { Id = "thanh_dong", Name = "Thanh Đồng Khoáng", MinLvl = 6, Price = 10 },
+            new TlOreDef { Id = "huyen_thiet", Name = "Huyền Thiết Khoáng", MinLvl = 11, Price = 30 },
+            new TlOreDef { Id = "tu_kim", Name = "Tử Kim Khoáng", MinLvl = 21, Price = 90 },
+            new TlOreDef { Id = "thien_than", Name = "Thiên Thần Khoáng", MinLvl = 36, Price = 300 },
+        };
+        public static TlOreDef Ore(string id) { if (id == null) return null; foreach (var o in ORES) if (o.Id == id) return o; return null; }
+        /// <summary>Khóa kho của khoáng thạch</summary>
+        public static string OreKey(string ore) => "kh_" + ore;
+        /// <summary>Mỏ linh khoáng và Khí Phường mở từ cấp Lõi MINE_LVL (cảnh Sơ Khai)</summary>
+        public const double MINE_LVL = 6;
+        /// <summary>
+        /// Khai khoáng: mỗi MINE_DAYS ngày một chuyến, MINE_MIN..MINE_MAX khoáng cộng thể lực ÷ MINE_DIV (làm tròn xuống); loại khoáng gieo trong
+        /// các loại đã mở, loại thấp hơn một bậc thì dễ ra gấp đôi; rủi ro bị thương như hái thuốc
+        /// </summary>
+        public const int MINE_DAYS = 2, MINE_MIN = 1, MINE_MAX = 3;
+        public const double MINE_DIV = 40;
+        public static readonly TlForgeDef[] FORGES =
+        {
+            new TlForgeDef { Ore = "thanh_dong", Name = "Lò Thanh Đồng", MinLvl = 6, Days = 2, OreN = 4, HideN = 1, Q = new double[] { 70, 30 } },
+            new TlForgeDef { Ore = "huyen_thiet", Name = "Lò Huyền Thiết", MinLvl = 11, Days = 3, OreN = 6, HideN = 2, Q = new double[] { 50, 35, 15 } },
+            new TlForgeDef { Ore = "tu_kim", Name = "Lò Tử Kim", MinLvl = 21, Days = 4, OreN = 8, HideN = 3, Q = new double[] { 35, 35, 22, 8 } },
+            new TlForgeDef { Ore = "thien_than", Name = "Lò Thiên Thần", MinLvl = 36, Days = 5, OreN = 10, HideN = 4, Q = new double[] { 30, 35, 24, 10, 1 } },
+        };
+        /// <summary>Món chế được: áo, quần, mũ, vũ khí theo phái (hệ đồ JX2 không có ô giày; món khác bổ sung sau)</summary>
+        public static readonly (string slot, string name)[] FORGE_SLOTS = { ("armor", "Áo"), ("pants", "Quần"), ("helm", "Mũ"), ("weapon", "Vũ khí") };
+        public static string ForgeSlotName(string slot) { foreach (var (k, n) in FORGE_SLOTS) if (k == slot) return n; return null; }
+        /// <summary>
+        /// Giá một lần chế ở lò t (0..3), cấp món L: tinh thiết FORGE_IRON × L × (t + 1), nguyên khí FORGE_LT × (t + 1) × (1 + L ÷ 10), làm tròn
+        /// lên; vũ khí thêm FORGE_WEAPON_ORE khoáng. Tỷ lệ thành gốc FORGE_RATE%
+        /// </summary>
+        public const double FORGE_IRON = 3, FORGE_LT = 20, FORGE_RATE = 60;
+        public const int FORGE_WEAPON_ORE = 2, FORGE_GIFTS = 5;
+        public static double ForgeIron(int t, double lvl) => Math.Ceiling(FORGE_IRON * Math.Max(1, lvl) * (t + 1));
+        public static double ForgeLt(int t, double lvl) => Math.Ceiling(FORGE_LT * (t + 1) * (1 + Math.Max(1, lvl) / 10));
+        public static int ForgeOreN(int t, string slot) => FORGES[t].OreN + (slot == "weapon" ? FORGE_WEAPON_ORE : 0);
+        public static int ForgeHideN(int t, string slot) => slot == "weapon" ? 0 : FORGES[t].HideN;
+        /// <summary>
+        /// Cống hiến (mục 6): mỗi FORGE_PTS điểm (điểm mỗi món như bản nguyên khi luyện hóa, RefineValue) cộng 1% tỷ lệ thành tới 100%; phần dư
+        /// dời 1% xác suất từ bậc thấp nhất lên bậc kề trên, tối đa FORGE_SHIFT_MAX%. Thần binh giữ tỷ lệ gốc, không nhận phần dời
+        /// </summary>
+        public const double FORGE_PTS = 100, FORGE_SHIFT_MAX = 50;
+        /// <summary>Bản nguyên khi chế thành một món phẩm q: FORGE_UY × (q + 1)</summary>
+        public const double FORGE_UY = 5;
+        /// <summary>Tỷ lệ thành (%) và xác suất từng phẩm chất (phần) khi chế ở lò t với pts điểm cống hiến</summary>
+        public static (double rate, double[] quals) ForgeOdds(int t, double pts)
+        {
+            var f = FORGES[t]; double bonus = Math.Floor(Math.Max(0, pts) / FORGE_PTS);
+            double rate = Math.Min(100, FORGE_RATE + bonus), shift = Math.Min(FORGE_SHIFT_MAX, bonus - (rate - FORGE_RATE));
+            var q = (double[])f.Q.Clone(); int top = q.Length - 1 - (q.Length > 4 ? 1 : 0);
+            for (int i = 0; i < top && shift > 0; i++) { double m = Math.Min(shift, q[i]); q[i] -= m; q[i + 1] += m; shift -= m; }
+            for (int i = 0; i < q.Length; i++) q[i] /= 100;
+            return (rate, q);
+        }
+
         /* ---------- Kho ---------- */
         /// <summary>Khóa kho của dược liệu (loại cây, bậc 0..3), của đan (đan phương, phẩm 0..3), của hạt</summary>
         public static string HerbKey(string crop, int grade) => crop + "@" + grade;
@@ -481,6 +556,7 @@ namespace LacKiem.Data
         public static double SellPrice(string key)
         {
             if (key != null && key.StartsWith("sv_")) { var gd = Good(key.Substring(3)); return gd != null ? gd.Price : 0; }
+            if (key != null && key.StartsWith("kh_")) { var od = Ore(key.Substring(3)); return od != null ? od.Price : 0; }
             var (id, n) = Split(key); if (n < 0) return 0;
             var c = Crop(id); if (c != null && n < GRADES.Length) return Math.Floor(c.Price * GRADES[n].PriceK);
             var r = Recipe(id); if (r != null && n < QUALS.Length) return Math.Floor(r.Price * QUALS[n].PriceK);
@@ -492,6 +568,7 @@ namespace LacKiem.Data
         {
             if (key != null && key.StartsWith("hat_")) { var sc = Crop(key.Substring(4)); return sc != null ? "Hạt " + sc.Name : key; }
             if (key != null && key.StartsWith("sv_")) { var gd = Good(key.Substring(3)); return gd != null ? gd.Name : key; }
+            if (key != null && key.StartsWith("kh_")) { var od = Ore(key.Substring(3)); return od != null ? od.Name : key; }
             var (id, n) = Split(key);
             var c = Crop(id); if (c != null && n >= 0 && n < GRADES.Length) return c.Name + " (" + GRADES[n].Name + ")";
             var r = Recipe(id); if (r != null && n >= 0 && n < QUALS.Length) return r.Name + " (" + QUALS[n].Name + ")";

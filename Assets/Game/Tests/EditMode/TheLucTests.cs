@@ -430,6 +430,104 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void KhaiKhoangRaKhoangTheoCanh()
+        {
+            var g = NewG(); var t = g.TL; t.Lt = 1e6; g.TlRecruit(t.Candidates[0].Id); var d = t.Disciples[0]; d.Body = 80; d.Loyal = LOYAL_MAX;
+            StringAssert.Contains("Sơ Khai", g.TlSetJob(d.Id, "khai"), "mỏ mở từ Sơ Khai");
+            t.Lvl = MINE_LVL; Assert.IsNull(g.TlSetJob(d.Id, "khai"));
+            Days(g, 41, SECONDS_PER_DAY);
+            Assert.AreEqual("khai", d.Job); Assert.Greater(t.Store[OreKey("thanh_dong")], 10, "40 ngày đào được nhiều Thanh Đồng Khoáng");
+            Assert.AreEqual(0, t.Store[OreKey("huyen_thiet")], "Sơ Khai chưa ra Huyền Thiết");
+            t.Lvl = 11; d.Hurt = 0; Days(g, 60, SECONDS_PER_DAY);
+            Assert.Greater(t.Store[OreKey("huyen_thiet")], 0); Assert.Greater(t.Store[OreKey("thanh_dong")], t.Store[OreKey("huyen_thiet")], "loại thấp dễ ra hơn");
+            Assert.IsTrue(t.Log.Exists(l => l.Text.Contains("đào được")));
+            Assert.Greater(SellPrice(OreKey("tu_kim")), 0); Assert.AreEqual("Tử Kim Khoáng", ItemName(OreKey("tu_kim")));
+        }
+
+        [Test]
+        public void LinhThuCoLucKemDaLong()
+        {
+            var g = NewG(); var t = g.TL; t.Lt = 1e6; g.TlBuyBeast("linh_ke"); g.TlBuyBeast("linh_ke");
+            foreach (var b in t.Beasts) b.Age = Beast(b.Kind).Grow;
+            Days(g, 60, SECONDS_PER_DAY, h => { h.TL.Trough = TROUGH_MAX; h.TlCollect(); });
+            Assert.Greater(t.Store[GoodKey("linh_vu")], 5, "60 ngày hai con gà ra có lúc kèm Linh Vũ");
+            Assert.Less(t.Store[GoodKey("linh_vu")], t.Store[GoodKey("ke_noan")], "da lông ít hơn sản vật");
+        }
+
+        [Test]
+        public void CongHienTangTyLeRoiPhamChat()
+        {
+            var (r0, q0) = ForgeOdds(2, 0); Assert.AreEqual(FORGE_RATE, r0); CollectionAssert.AreEqual(new[] { 0.35, 0.35, 0.22, 0.08 }, q0);
+            var (r1, q1) = ForgeOdds(2, 4000); Assert.AreEqual(100, r1); CollectionAssert.AreEqual(q0, q1, "4.000 điểm mới đủ tỷ lệ thành 100%");
+            var (r2, q2) = ForgeOdds(2, 9000); Assert.AreEqual(100, r2);
+            Assert.AreEqual(0, q2[0], 1e-9); Assert.AreEqual(0.55, q2[1], 1e-9); Assert.AreEqual(0.37, q2[2], 1e-9); Assert.AreEqual(0.08, q2[3], 1e-9);
+            var (_, q3) = ForgeOdds(2, 1e7); CollectionAssert.AreEqual(q2, q3, "dời tối đa 50%");
+            var (_, q4) = ForgeOdds(3, 1e7); Assert.AreEqual(0.01, q4[4], 1e-12, "Thần binh giữ tỷ lệ gốc");
+            Assert.AreEqual(2, ForgeOdds(0, 0).quals.Length - 1 + 1, "Sơ Khai tới Tốt");
+        }
+
+        /// <summary>Đủ nguyên liệu cho n lượt chế ở lò t</summary>
+        static void Stock(Game g, int tier, int n)
+        {
+            var t = g.TL; t.Lt = 1e7; g.C.Iron = 1e7;
+            t.Store[OreKey(FORGES[tier].Ore)] = 20 * n; t.Store[GoodKey("loc_bi")] = 10 * n;
+        }
+
+        [Test]
+        public void CheDoKhiPhuong()
+        {
+            var g = NewG(40); var t = g.TL; t.Lvl = 11; Stock(g, 1, 40);
+            StringAssert.Contains("Phúc Địa", g.TlForgeWhy("armor", 2), "lò Tử Kim chưa mở");
+            double iron = g.C.Iron, lt = t.Lt, ore = t.Store[OreKey("huyen_thiet")];
+            Assert.IsNull(g.TlForgeStart("weapon", 1));
+            Assert.AreEqual(iron - ForgeIron(1, 40), g.C.Iron); Assert.AreEqual(lt - ForgeLt(1, 40), t.Lt); Assert.AreEqual(ore - ForgeOreN(1, "weapon"), t.Store[OreKey("huyen_thiet")]);
+            Assert.AreEqual(10 * 40, t.Store[GoodKey("loc_bi")], "vũ khí không cần da lông");
+            StringAssert.Contains("đang chế", g.TlForgeWhy("armor", 1));
+            int ok = 0, fail = 0;
+            for (int i = 0; i < 30; i++)
+            {
+                if (t.Forge == null) Assert.IsNull(g.TlForgeStart(FORGE_SLOTS[i % FORGE_SLOTS.Length].slot, 1));
+                var f = t.Forge; int bag0 = g.C.Bag.Count; double days = f.Days; var before = new HashSet<double>(g.C.Bag.ConvertAll(x => x.Id));
+                Days(g, days, SECONDS_PER_DAY); Assert.IsNull(t.Forge, "xong đúng số ngày");
+                if (f.Ok)
+                {
+                    ok++; var it = g.C.Bag.Find(x => !before.Contains(x.Id)); Assert.AreEqual(bag0 + 1, g.C.Bag.Count);
+                    Assert.AreEqual(f.Slot, it.Slot); Assert.AreEqual(40, it.Lvl); Assert.LessOrEqual(it.Q, 2, "lò Huyền Thiết tới Hiếm"); Assert.AreEqual(f.Q, it.Q);
+                    g.C.Bag.Remove(it);
+                }
+                else { fail++; Assert.AreEqual(bag0, g.C.Bag.Count); }
+            }
+            Assert.That(ok, Is.InRange(10, 28), "thành khoảng 60%"); Assert.Greater(fail, 0);
+        }
+
+        [Test]
+        public void CheDoCongHienVaTuiDay()
+        {
+            var g = NewG(40); var t = g.TL; t.Lvl = 21; Stock(g, 2, 5);
+            for (int i = 0; i < 7; i++) g.C.Bag.Add(Sim.Items.MakeItem(new Rng(90 + i), 9e6 + i, g.C.Sect, 60, 3));
+            var ids = g.C.Bag.FindAll(x => x.Id >= 9e6).ConvertAll(x => x.Id);
+            StringAssert.Contains("tối đa", g.TlForgeWhy("armor", 2, ids.GetRange(0, 6)));
+            StringAssert.Contains("trùng", g.TlForgeWhy("armor", 2, new List<double> { ids[0], ids[0] }));
+            double pts = g.TlGiftPts(ids.GetRange(0, 5)); Assert.AreEqual(5 * 60 * REFINE_Q[3], pts, 1e-9);
+            Assert.IsNull(g.TlForgeStart("armor", 2, ids.GetRange(0, 5)));
+            Assert.AreEqual(2, g.C.Bag.FindAll(x => x.Id >= 9e6).Count, "món cống hiến bị lấy đi");
+            Assert.IsTrue(t.Forge.Ok, "12.000 điểm cống hiến: chắc thành");
+            // Túi đầy lúc xong: món để ở Khí Phường, lấy ra khi có chỗ
+            while (Chars.BagFree(g.C) > 0) g.C.Bag.Add(Sim.Items.MakeItem(new Rng(1), 9.5e6 + g.C.Bag.Count, g.C.Sect, 10, 0));
+            Days(g, FORGES[2].Days, SECONDS_PER_DAY);
+            Assert.AreEqual(1, t.Made.Count); Assert.GreaterOrEqual(t.Made[0].Q, 1, "dời 50%: không còn đồ Thường");
+            StringAssert.Contains("đầy", g.TlTakeMade());
+            // Lưu rồi nạp giữ đồ chờ lấy; phần Khí Phường dị dạng chỉ bỏ phần đó
+            var h = new Game(SaveFile.Parse(SaveFile.Serialize(g.C), NOW), 3); h.Tick(0.05);
+            Assert.AreEqual(1, h.TL.Made.Count); Assert.AreEqual(t.Made[0].Id, h.TL.Made[0].Id);
+            var o = Newtonsoft.Json.Linq.JObject.Parse(SaveFile.Serialize(g.C)); var tl = (Newtonsoft.Json.Linq.JObject)o["theLuc"];
+            tl["forge"] = "x"; ((Newtonsoft.Json.Linq.JArray)tl["made"]).Add(5);
+            var u = new Game(SaveFile.Parse(o.ToString(), NOW), 3); u.Tick(0.05);
+            Assert.IsNotNull(u.TL); Assert.IsNull(u.TL.Forge); Assert.AreEqual(1, u.TL.Made.Count);
+            g.C.Bag.RemoveAt(0); Assert.IsNull(g.TlTakeMade()); Assert.AreEqual(0, t.Made.Count);
+        }
+
+        [Test]
         public void HoiKhiDanTrongTuiVaKhiHetBinh()
         {
             var g = NewG(); var p = g.Player; var row = g.C.Pots["mp"]; for (int i = 0; i < row.Count; i++) row[i] = 0;

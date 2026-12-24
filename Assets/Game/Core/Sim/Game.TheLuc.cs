@@ -40,7 +40,7 @@ namespace LacKiem.Sim
                 V = STATE_V, Lvl = 1, Lt = START_LT, AutoBuy = true, Craft = 1, Furnace = 1, NextId = 1,
                 Rng = Js.ToUint32(0x71ea + (h & 0xfffff) + Math.Floor(C.Epoch / 1000) % 1e7),
                 Plots = new List<TlPlot>(), Recipes = new List<string>(), Disciples = new List<TlDisciple>(), Candidates = new List<TlDisciple>(),
-                Store = new JsMap<double>(), Log = new List<TlLog>(), Beasts = new List<TlBeast>(), Orders = new List<TlOrder>(), Pill = new JsMap<double>(),
+                Store = new JsMap<double>(), Log = new List<TlLog>(), Beasts = new List<TlBeast>(), Orders = new List<TlOrder>(), Pill = new JsMap<double>(), Made = new List<Item>(),
             };
             foreach (var r in RECIPES) if (r.Buy <= 0) t.Recipes.Add(r.Id);
             C.TheLuc = t; tlRng = null;
@@ -59,7 +59,7 @@ namespace LacKiem.Sim
             var t = TL; tlFixed = true; int bad = 0;
             double Safe(double v, double min, double max) { if (double.IsNaN(v) || double.IsInfinity(v) || v < min || v > max) { bad++; return Math.Max(min, Math.Min(max, double.IsNaN(v) || double.IsInfinity(v) ? min : v)); } return v; }
             t.Plots ??= new List<TlPlot>(); t.Recipes ??= new List<string>(); t.Disciples ??= new List<TlDisciple>(); t.Candidates ??= new List<TlDisciple>();
-            t.Store ??= new JsMap<double>(); t.Log ??= new List<TlLog>(); t.Beasts ??= new List<TlBeast>(); t.Orders ??= new List<TlOrder>(); t.Pill ??= new JsMap<double>();
+            t.Store ??= new JsMap<double>(); t.Log ??= new List<TlLog>(); t.Beasts ??= new List<TlBeast>(); t.Orders ??= new List<TlOrder>(); t.Pill ??= new JsMap<double>(); t.Made ??= new List<Item>();
             // Save phiên bản 1 (trước Linh thú viên, ủy thác, thời tiết): đơn ủy thác đầu có từ ngày sau, khách hư không ghé sau MERCHANT_FIRST ngày
             if (!(t.V >= 2)) { t.OrderNext = t.Day; t.MerchantNext = t.Day + MERCHANT_FIRST; }
             if (Weather(t.Weather).Id != t.Weather) { if (t.Weather != null) bad++; t.Weather = WEATHERS[0].Id; }
@@ -88,6 +88,9 @@ namespace LacKiem.Sim
             t.NextId = Math.Max(1, Safe(t.NextId, 1, 1e12));
             foreach (var k in t.Pill.Keys()) if (PillStatName(k) == k) { t.Pill.Delete(k); bad++; } else t.Pill[k] = Safe(t.Pill[k], 0, PILL_CAP);
             t.Ngo = Math.Floor(Safe(t.Ngo, 0, NGO_MAX)); t.TuViDay = Safe(t.TuViDay, 0, 1e9); t.TuViN = Math.Floor(Safe(t.TuViN, 0, TUVI_DAY));
+            if (t.Forge != null && (ForgeSlotName(t.Forge.Slot) == null || !(t.Forge.Tier >= 0 && t.Forge.Tier < FORGES.Length))) { t.Forge = null; bad++; }
+            if (t.Forge != null) { t.Forge.Tier = Math.Floor(t.Forge.Tier); t.Forge.Days = Safe(t.Forge.Days, 0, 1e6); t.Forge.Lvl = Math.Floor(Safe(t.Forge.Lvl, 1, 1e4)); t.Forge.Q = Math.Floor(Safe(t.Forge.Q, 0, FORGES[(int)t.Forge.Tier].Q.Length - 1)); }
+            int nMade = t.Made.Count; t.Made.RemoveAll(it => it == null || it.Slot == null); bad += nMade - t.Made.Count;
             t.Recipes.RemoveAll(r => Recipe(r) == null); foreach (var r in RECIPES) if (r.Buy <= 0 && !t.Recipes.Contains(r.Id)) t.Recipes.Add(r.Id);
             foreach (var p in t.Plots)
             {
@@ -211,6 +214,7 @@ namespace LacKiem.Sim
                 if (d.Job == "trong") { TlFarm(d, farmer * FARM_PLOTS); farmer++; }
                 else if (d.Job == "hai") TlHerb(d);
                 else if (d.Job == "nuoi" && (herder == null || d.Body > herder.Body)) herder = d;
+                else if (d.Job == "khai") TlMine(d);
                 TlPractice(d);
             }
             if (herder != null) TlHerd(herder);
@@ -218,6 +222,8 @@ namespace LacKiem.Sim
             TlBeasts();
             // 5. Lò đan
             if (t.Brew != null && --t.Brew.Days <= 0) TlBrewDone();
+            // 5b. Khí Phường
+            if (t.Forge != null && --t.Forge.Days <= 0) TlForgeDone();
             // 6. Ứng viên làm mới; nhật ký giữ LOG_DAYS ngày
             if (t.Day >= t.Refresh) { TlNewCandidates(); t.Refresh = t.Day + CANDIDATE_DAYS; TlLog("detu", "Linh dân cư có ba linh dân mới chờ hóa sinh."); }
             // Tâm nguyện linh dân: quá hạn thì thất vọng, người chưa có thì có lúc nảy tâm nguyện mới
@@ -332,7 +338,7 @@ namespace LacKiem.Sim
                 t.Trough -= bd.Eat; b.Hungry = 0; b.Age++;
                 if (b.Age == bd.Grow) TlLog("nuoi", $"{bd.Name} đã trưởng thành.");
                 if (b.Age <= bd.Grow) continue;
-                if (b.Ready < READY_MAX && ++b.Prog >= bd.Every) { b.Prog = 0; b.Ready++; }
+                if (b.Ready < READY_MAX && ++b.Prog >= bd.Every) { b.Prog = 0; b.Ready++; if (bd.Hide != null && TlNext() < HIDE_P) StoreAdd(GoodKey(bd.Hide), 1); }
                 if (++b.DungProg >= bd.Dung) { b.DungProg = 0; if (t.Dung < DUNG_MAX) t.Dung++; }
             }
             for (int i = t.Beasts.Count - 1; i >= 0; i--)
@@ -499,6 +505,34 @@ namespace LacKiem.Sim
                 Log($"Lò đan: mẻ {r.Name} thất bại.", "bad");
             }
             while (t.Craft < CRAFT_MAX && t.CraftExp >= EXP_NEED * t.Craft) { t.CraftExp -= EXP_NEED * t.Craft; t.Craft++; TlLog("dan", $"Nghề luyện đan lên cấp {Js.Num(t.Craft)}."); }
+        }
+
+        /// <summary>Khai khoáng: mỗi MINE_DAYS ngày một chuyến; có lúc bị thương như hái thuốc; loại khoáng thấp hơn một bậc dễ ra gấp đôi</summary>
+        void TlMine(TlDisciple d)
+        {
+            if (++d.Trip < MINE_DAYS) return;
+            d.Trip = 0;
+            if (TlNext() < Math.Max(INJURE_MIN, INJURE_BASE - d.Body / INJURE_DIV) / 100)
+            { d.Hurt = INJURE_DAYS; TlLog("detu", $"{d.Name} bị thương khi khai khoáng, nghỉ {INJURE_DAYS} ngày."); return; }
+            int k = 0; foreach (var o in ORES) if (o.MinLvl <= TL.Lvl) k++;
+            if (k == 0) return;
+            double tot = Math.Pow(2, k) - 1, roll = TlNext() * tot; int pick = k - 1;
+            for (int i = 0; i < k; i++) { roll -= Math.Pow(2, k - 1 - i); if (roll < 0) { pick = i; break; } }
+            int n = TlInt(MINE_MIN, MINE_MAX) + (int)Math.Floor(d.Body / MINE_DIV); var od = ORES[pick];
+            StoreAdd(OreKey(od.Id), n); TlLog("detu", $"{d.Name} đào được {n} {od.Name}.");
+        }
+
+        /// <summary>Lượt chế xong: thành thì sinh món (cấp, phẩm đã định), vào túi nếu còn chỗ, không thì giữ ở Khí Phường; hỏng thì mất nguyên liệu</summary>
+        void TlForgeDone()
+        {
+            var t = TL; var f = t.Forge; t.Forge = null; string what = ForgeSlotName(f.Slot);
+            if (!f.Ok) { TlLog("khi", $"Chế {what} thất bại, mất nguyên liệu."); Log($"Khí Phường: chế {what} thất bại.", "bad"); return; }
+            var it = NewItem(new Rng(Math.Floor(TlNext() * 1e9)), C.NextId++, C.Sect, f.Lvl, f.Q, f.Slot);
+            double uy = FORGE_UY * (f.Q + 1); t.Uy += uy;
+            string nm = Items.ItemName(it) + " (" + Items.Q_NAME[(int)it.Q] + ")";
+            if (Chars.BagFree(C) > 0) { C.Bag.Add(it); TlLog("khi", $"Chế thành {nm}, đã vào túi, bản nguyên +{Js.Num(uy)}."); }
+            else { t.Made.Add(it); TlLog("khi", $"Chế thành {nm}, túi đầy nên để ở Khí Phường, bản nguyên +{Js.Num(uy)}."); }
+            Log($"Khí Phường: chế thành {nm}.", "good"); Rev++;
         }
 
         /* ---------------- Trợ giúp ---------------- */
@@ -921,6 +955,7 @@ namespace LacKiem.Sim
         {
             var w = TlWhy(); if (w != null) return w;
             var d = TlDisc(id); if (d == null) return "Không có linh dân này."; if (Job(job) == null) return "Không có việc này.";
+            if (job == "khai" && TL.Lvl < MINE_LVL) return TlLockWhy("Mỏ linh khoáng", MINE_LVL);
             d.NextJob = job == d.Job ? null : job; TlTouch(); return null;
         }
 
@@ -1129,6 +1164,81 @@ namespace LacKiem.Sim
             if (!(n >= 1) || TL.Store[key] < n) return "Kho không đủ số lượng.";
             StoreTake(key, n); TL.Lt += price * n; TlLog("kho", $"Bán {Js.Num(n)} {ItemName(key)}, được {Js.Num(price * n)} nguyên khí."); TlTouch(); return null;
         }
+
+        /* ---------------- Khí Phường ---------------- */
+
+        /// <summary>Tổng điểm cống hiến của các món trong túi (id), mỗi món như bản nguyên khi luyện hóa; món không có trong túi bỏ qua</summary>
+        public double TlGiftPts(List<double> gifts)
+        {
+            double s = 0; if (gifts == null) return 0;
+            foreach (var id in gifts) { var it = C.Bag.Find(x => x.Id == id); if (it != null) s += RefineValue(it); }
+            return s;
+        }
+
+        /// <summary>Lý do chưa chế được (null là được): lò đã mở, lò nguội, đủ khoáng, da lông, tinh thiết, nguyên khí; tối đa FORGE_GIFTS món cống hiến, có trong túi, không trùng</summary>
+        public string TlForgeWhy(string slot, int tier, List<double> gifts = null)
+        {
+            var w = TlWhy(); if (w != null) return w;
+            if (TL.Lvl < MINE_LVL) return TlLockWhy("Khí Phường", MINE_LVL);
+            if (ForgeSlotName(slot) == null) return "Chọn món muốn chế.";
+            if (tier < 0 || tier >= FORGES.Length) return "Chọn lò.";
+            var f = FORGES[tier]; if (f.MinLvl > TL.Lvl) return TlLockWhy(f.Name, f.MinLvl);
+            if (TL.Forge != null) return "Khí Phường đang chế một món khác.";
+            double lv = C.Lvl; var od = Ore(f.Ore);
+            if (TL.Store[OreKey(od.Id)] < ForgeOreN(tier, slot)) return $"Thiếu {ForgeOreN(tier, slot)} {od.Name}.";
+            int hide = ForgeHideN(tier, slot); if (hide > 0 && TlHideAll() < hide) return $"Thiếu {hide} da lông (Linh Vũ, Lộc Bì).";
+            if (C.Iron < ForgeIron(tier, lv)) return $"Thiếu {Js.Num(ForgeIron(tier, lv))} tinh thiết.";
+            if (TL.Lt < ForgeLt(tier, lv)) return $"Cần {Js.Num(ForgeLt(tier, lv))} nguyên khí.";
+            if (gifts != null)
+            {
+                if (gifts.Count > FORGE_GIFTS) return $"Cống hiến tối đa {FORGE_GIFTS} món.";
+                var seen = new HashSet<double>();
+                foreach (var id in gifts) { if (!seen.Add(id)) return "Món cống hiến bị trùng."; if (C.Bag.Find(x => x.Id == id) == null) return "Món cống hiến không còn trong túi."; }
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Bắt đầu chế: lấy khoáng, da lông (Lộc Bì trước, rồi Linh Vũ), tinh thiết, nguyên khí và các món cống hiến; định luôn thành hay hỏng và
+        /// phẩm chất theo TheLuc.ForgeOdds; món ra cấp bằng cấp nhân vật lúc bắt đầu
+        /// </summary>
+        public string TlForgeStart(string slot, int tier, List<double> gifts = null)
+        {
+            var why = TlForgeWhy(slot, tier, gifts); if (why != null) return why;
+            var f = FORGES[tier]; double lv = C.Lvl, pts = TlGiftPts(gifts);
+            StoreTake(OreKey(f.Ore), ForgeOreN(tier, slot));
+            int hide = ForgeHideN(tier, slot);
+            foreach (var hk in new[] { "loc_bi", "linh_vu" }) { int take = (int)Math.Min(hide, TL.Store[GoodKey(hk)]); if (take > 0) { StoreTake(GoodKey(hk), take); hide -= take; } }
+            C.Iron -= ForgeIron(tier, lv); TL.Lt -= ForgeLt(tier, lv);
+            if (gifts != null) foreach (var id in gifts) C.Bag.RemoveAll(x => x.Id == id);
+            var (rate, q) = ForgeOdds(tier, pts);
+            bool ok = TlNext() * 100 < rate; double roll = TlNext(); int qual = 0;
+            for (int i = 0; i < q.Length; i++) { roll -= q[i]; if (roll < 0) { qual = i; break; } qual = i; }
+            TL.Forge = new TlForge { Slot = slot, Tier = tier, Lvl = lv, Q = qual, Days = f.Days, Ok = ok };
+            TlLog("khi", $"Chế {ForgeSlotName(slot)} cấp {Js.Num(lv)} ở {f.Name}" + (gifts != null && gifts.Count > 0 ? $", cống hiến {gifts.Count} món ({Js.Num(pts)} điểm)" : "") + $": {f.Days} ngày.");
+            TlTouch(); Rev++; return null;
+        }
+
+        /// <summary>Hủy lượt chế đang chạy: mất nguyên liệu và món cống hiến</summary>
+        public string TlForgeCancel()
+        {
+            var w = TlWhy(); if (w != null) return w;
+            if (TL.Forge == null) return "Khí Phường đang nguội.";
+            TlLog("khi", $"Hủy lượt chế {ForgeSlotName(TL.Forge.Slot)}, mất nguyên liệu."); TL.Forge = null; TlTouch(); return null;
+        }
+
+        /// <summary>Lấy đồ đã chế đang để ở Khí Phường vào túi (tới khi túi đầy)</summary>
+        public string TlTakeMade()
+        {
+            var w = TlWhy(); if (w != null) return w;
+            if (TL.Made.Count == 0) return "Khí Phường không giữ món nào.";
+            int n = 0; while (TL.Made.Count > 0 && Chars.BagFree(C) > 0) { C.Bag.Add(TL.Made[0]); TL.Made.RemoveAt(0); n++; }
+            if (n == 0) return "Túi đầy.";
+            TlLog("khi", $"Lấy {n} món đã chế vào túi."); TlTouch(); Rev++; return null;
+        }
+
+        /// <summary>Tổng da lông trong kho (Linh Vũ, Lộc Bì)</summary>
+        double TlHideAll() => TL.Store[GoodKey("linh_vu")] + TL.Store[GoodKey("loc_bi")];
 
         /* ---------------- Đan trong túi nhân vật ---------------- */
 
