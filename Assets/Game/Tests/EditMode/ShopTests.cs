@@ -62,6 +62,8 @@ namespace LacKiem.Tests
                 Assert.IsTrue(d.Quality >= 0 && d.Quality <= 4, $"{d.Name}: phẩm chất {d.Quality}");
                 Assert.IsTrue(names.Add(d.Name), $"{d.Name}: trùng tên món hàng khác");
             }
+            // Hai rương Năng động có tranh riêng của agent thiết kế (giao-dien/phuc-loi.md mục 6b), không còn icon rương gốc JX2
+            foreach (var id in new[] { NangDong.RUONG_TG, NangDong.RUONG_NC }) Assert.AreEqual(id, ItemLooks.GOODS_LOOKS[id].Art, id + ": tranh riêng");
             Assert.AreEqual(36, ItemLooks.GOODS_LOOKS.Count, "23 dòng của bảng mục 4, hai món đan ủy thác, ba loại hạt giống, Anh Hùng Thiếp, ba vật phẩm nhiệm vụ, Rương đưa thư, Tiêu Kiếp Tán và hai rương Năng động");
             // Hai món đan ủy thác: tên, lời dẫn, tranh của agent thiết kế; tên món trùng tên hiển thị nên thẻ không có dòng "Loại"
             var bc = ItemLooks.GOODS_LOOKS[Economy.PILL]; var dbc = ItemLooks.GOODS_LOOKS[Economy.PILL_DAI];
@@ -104,7 +106,8 @@ namespace LacKiem.Tests
             Assert.AreEqual(41, ids.Count, "28 tranh của đợt đầu, hai món đan ủy thác, ba loại hạt giống, Anh Hùng Thiếp, ba vật phẩm nhiệm vụ, Rương đưa thư, Tiêu Kiếp Tán và hai rương Năng động");
             foreach (var id in ids)
             {
-                // Vật phẩm nhiệm vụ (Bánh Ngô, Linh Phù Chỉ, Chu Sa), Rương Đưa Thư, Tiêu Kiếp Tán dùng icon gốc JX2 (atlas Jx2Data/goods-icons.png, ngoài git)
+                // Vật phẩm nhiệm vụ (Bánh Ngô, Linh Phù Chỉ, Chu Sa), Rương Đưa Thư, Tiêu Kiếp Tán dùng icon gốc JX2 (atlas Jx2Data/goods-icons.png, ngoài git);
+                // hai rương Năng động đã có tranh riêng nên phải có đủ hai tệp
                 if (Jx2Goods.Is(id)) continue;
                 Assert.IsTrue(File.Exists(Path.Combine(dir, id + ".png")), $"thiếu {id}.png");
                 Assert.IsTrue(File.Exists(Path.Combine(dir, id + "_s.png")), $"thiếu {id}_s.png");

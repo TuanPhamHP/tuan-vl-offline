@@ -48,6 +48,8 @@ namespace LacKiem.Runtime
         bool hudWalk;
         /// <summary>-lk-leap giây: khinh công hết tầm theo hướng thông thoáng nhất rồi chụp sau chừng ấy giây</summary>
         float hudLeap;
+        /// <summary>-lk-desk: chụp HUD và bảng ở chế độ máy tính (không bật cảm ứng, bảng là cửa sổ thường, không phải dạng tờ)</summary>
+        bool hudDesk;
 
         /// <summary>Đọc tham số dòng lệnh; trả về ô lưu muốn dùng (mặc định giữ nguyên)</summary>
         public static int Setup(App app, int slot)
@@ -88,12 +90,31 @@ namespace LacKiem.Runtime
                 var res = Arg(a, "-lk-res")?.Split('x');
                 if (res != null && res.Length == 2 && int.TryParse(res[0], out var rw) && int.TryParse(res[1], out var rh)) { d.hudW = rw; d.hudH = rh; }
                 if (float.TryParse(Arg(a, "-lk-dpr"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var dpr)) d.hudDpr = dpr;
-                d.hudDrops = Array.IndexOf(a, "-lk-drops") >= 0; d.hudKit = Arg(a, "-lk-kit"); d.hudWalk = Array.IndexOf(a, "-lk-walk") >= 0;
+                d.hudDrops = Array.IndexOf(a, "-lk-drops") >= 0; d.hudKit = Arg(a, "-lk-kit"); d.hudWalk = Array.IndexOf(a, "-lk-walk") >= 0; d.hudDesk = Array.IndexOf(a, "-lk-desk") >= 0;
                 if (float.TryParse(Arg(a, "-lk-leap"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var lf)) d.hudLeap = lf;
                 d.fxDir = fx; d.fxSect = Arg(a, "-lk-fxsect") ?? "vodang"; d.fxOnly = Arg(a, "-lk-fxonly"); d.fxMap = Arg(a, "-lk-fxmap") ?? "truclam";
                 if (int.TryParse(Arg(a, "-lk-fxlv"), out var lv)) d.fxLv = lv;
             }
             return slot;
+        }
+
+        /// <summary>
+        /// Dựng tiến độ Năng động để chụp đủ ba trạng thái mốc như mockup: cấp 60, hôm nay 85 điểm (mốc 20, 40 đã nhận, 70 chờ nhận, 100
+        /// là mốc kế tiếp), vài việc làm dở; tab Tuần thì tuần này 560 điểm, ba mốc đầu đã nhận, 500 chờ nhận. Mở bảng ở đúng tab con
+        /// </summary>
+        static void NdSeed(LacKiem.Sim.Game g, bool week)
+        {
+            if (g.Testing != null) g.EndTest();
+            if (g.C.Lvl < 60) g.C.Lvl = 60;
+            // Xóa tiến độ cũ của save thử (lượt chụp trước còn lưu), rồi đặt tiến độ không cộng dồn để chụp nhiều bảng liền nhau vẫn đúng 85 điểm
+            if (g.C.Mats != null) { g.C.Mats[NangDong.K_DAY] = -1; g.C.Mats[NangDong.K_WEEK] = -1; }
+            void to(string id, double v) { double n = v - g.NdProgress(id); if (n > 0) g.NdTestAdd(id, n); }
+            g.AddOnline(System.Math.Max(1, 3600 - g.OnlineToday()));
+            to(NangDong.KILL, 300); to(NangDong.THU, 5); to(NangDong.CAY, 4); to(NangDong.BOSS, 1); to(NangDong.CUONG_HOA, 3);
+            to(NangDong.NV, 1); to(NangDong.KILL_ANY, 412); to(NangDong.SUMON, 3);
+            g.NdClaim(false, 0); g.NdClaim(false, 1);
+            if (week) { g.C.Mats[NangDong.K_WPTS] = 560; for (int i = 0; i < 3; i++) g.NdClaim(true, i); }
+            LacKiem.Runtime.UI.WelfarePanel.Tab = LacKiem.Runtime.UI.WelfarePanel.TAB_ND; LacKiem.Runtime.UI.WelfarePanel.NdWeek = week;
         }
 
         /// <summary>Đọc "3,7" của -lk-kit thành các bậc tranh</summary>
@@ -217,7 +238,7 @@ namespace LacKiem.Runtime
 #if !(UNITY_WEBGL && !UNITY_EDITOR)
             Quality.Dpr = hudDpr;
 #endif
-            app.Hud.SetTouch(true); app.View.ZoomIndex = hudZoom;
+            app.Hud.SetTouch(!hudDesk); app.View.ZoomIndex = hudZoom;
             // Soi hình đồ rơi (-lk-drops): rải đồ thử quanh người chơi, hiện tên mọi món
             if (hudDrops) { g.TestDrops(); DropView.DevNames = true; }
             // Soi hàng icon trạng thái (-lk-buffs): bật Vô Ngã Tâm Pháp, uống một bình sinh lực và một bình nội lực
@@ -313,6 +334,11 @@ namespace LacKiem.Runtime
                     }
                     // "welfare" là Phúc Lợi lúc đã online 33 phút, mốc 10 phút đã nhận
                     if (pid == "welfare") { g.AddOnline(33 * 60); g.ClaimOnline(0); }
+                    // "welfare_nd", "welfare_ndw": Phúc Lợi tab Năng động (Ngày, Tuần) đủ ba trạng thái mốc (NdSeed); tab Ngày thêm "#" thì khay chọn sẵn
+                    // mốc đã nhận, "!" thì mốc chưa tới; tab Tuần thêm "+" thì mở sẵn thẻ nổi của ô rương đầu tiên. "bag_nd": nhận thêm mốc tuần 500 để túi có cả hai rương, mở Túi đồ ở thẻ rương Ngự Các
+                    string ndShot = pid.StartsWith("welfare_nd", StringComparison.Ordinal) || pid == "bag_nd" ? pid : null;
+                    if (ndShot == "bag_nd") { NdSeed(g, true); g.NdClaim(true, 3); LacKiem.Runtime.UI.BagPanel.DevGoods = NangDong.RUONG_NC; pid = "bag"; }
+                    else if (ndShot != null) { NdSeed(g, pid == "welfare_ndw"); LacKiem.Runtime.UI.WelfarePanel.DevSel = goods ? 0 : bags ? 3 : -1; LacKiem.Runtime.UI.WelfarePanel.DevTip = pick; pid = "welfare"; }
                     // "shop-npc:<id NPC>": tới đứng cạnh NPC đó (vào map của NPC), mở cửa hàng trang bị JX2; "+" thì chọn sẵn món đầu cho thấy thẻ đồ
                     // "box:<id NPC>": tới cạnh Thủ khố đó, gửi sẵn vài món và ít tiền, mở bảng Rương
                     // "talk:<id NPC>": tới cạnh NPC đó, mở hộp thoại của nó (soi model NPC và nút trong hộp thoại)
@@ -342,7 +368,7 @@ namespace LacKiem.Runtime
                     yield return new WaitForSecondsRealtime(pouchShot == "pouchall" ? 2.5f : 1.5f);
                     var w1 = Read(r1); var u1 = Read(r2); var a1 = w1.GetPixels32(); var b1 = u1.GetPixels32();
                     for (int i = 0; i < a1.Length; i++) { float k = 1 - b1[i].a / 255f; a1[i] = new Color32((byte)Mathf.Min(255, b1[i].r + a1[i].r * k), (byte)Mathf.Min(255, b1[i].g + a1[i].g * k), (byte)Mathf.Min(255, b1[i].b + a1[i].b * k), 255); }
-                    w1.SetPixels32(a1); w1.Apply(); System.IO.File.WriteAllBytes(stem + "_" + (pouchShot ?? pid) + (pick ? "2" : goods ? "3" : bags ? "4" : "") + ".png", w1.EncodeToPNG());
+                    w1.SetPixels32(a1); w1.Apply(); System.IO.File.WriteAllBytes(stem + "_" + (pouchShot ?? ndShot ?? pid) + (pick ? "2" : goods ? "3" : bags ? "4" : "") + ".png", w1.EncodeToPNG());
                     LacKiem.Runtime.UI.PouchOpen.CloseCurrent(); if (duelShot) { g.ForfeitDuel(); LacKiem.Runtime.UI.DuelHud.Close(); g.Tick(0.05); g.Events.Clear(); g.LastDuel = null; }
                     Debug.Log("[LK hud] đã chụp bảng " + pid0); Destroy(w1); Destroy(u1);
                     app.Hud.Panels?.Close(); LacKiem.Runtime.UI.BagPanel.DevPickFirst = false; LacKiem.Runtime.UI.BagPanel.DevGoods = null; LacKiem.Runtime.UI.BagPanel.DevBulk = 0; LacKiem.Runtime.UI.CharPanel.DevMount = false;
@@ -535,11 +561,7 @@ namespace LacKiem.Runtime
                     // món đầu trong kho, Linh thú viên, bảng ủy thác, thương nhân, linh thú đầu; thời tiết theo -lk-tlweather
                     // ":hoasinh" mở bảng hóa sinh ở Linh dân cư. Cuối có "!" thì hủy mẻ đang luyện trước (chụp phần chọn đan phương, hỏa hầu), "+" thì Lõi lên Động Thiên trước
                     // Phúc Lợi, tab Năng động: welfare_nd (Ngày), welfare_ndw (Tuần); dựng sẵn ít tiến độ để thấy mốc chờ nhận
-                    if (pn != null && pn.StartsWith("welfare_nd"))
-                    {
-                        LacKiem.Runtime.UI.WelfarePanel.Tab = LacKiem.Runtime.UI.WelfarePanel.TAB_ND; LacKiem.Runtime.UI.WelfarePanel.NdWeek = pn == "welfare_ndw";
-                        g.AddOnline(3600); g.NdTestAdd(LacKiem.Data.NangDong.KILL_ANY, 120); g.NdTestAdd(LacKiem.Data.NangDong.TRUY_NA); g.NdTestAdd(LacKiem.Data.NangDong.CUONG_HOA, 3);
-                    }
+                    if (pn != null && pn.StartsWith("welfare_nd")) NdSeed(g, pn == "welfare_ndw");
                     string pid = pn == "stall_uy" ? "stall" : pn == "market_dg" ? "market" : pn != null && pn.StartsWith("welfare_nd") ? "welfare" : pn, sm = pid != null && pid.StartsWith("sm:") ? pid.Substring(3) : null;
                     if (sm != null)
                     {

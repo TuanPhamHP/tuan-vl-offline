@@ -100,11 +100,11 @@ Mockup bấm được: `Art/_Example/phuc-loi/mockup/nang-dong.html`. Ảnh: `na
 | Id | Tên | Lời dẫn | Tranh |
 |---|---|---|---|
 | `ruong_the_gioi` | Rương Nhà Người Ta | Bí kíp bên trong lúc nào cũng của phái khác. Đồ nhà người ta bao giờ cũng xịn hơn, nên mang bán. | Rương nắp vòm thấp và rộng, sơn chàm, buộc dây cam, vá vải năm màu, cắm năm cờ môn phái |
-| `ruong_ngu_cac` | Rương Dưỡng Lười | Không ra thuốc ngủ thì cũng ra hạt giống. Siêng cả tuần chỉ để được Ngự Các cho phép lười. | Hộp quà bát giác cao và hẹp, ngọc trắng viền vàng, nơ đỏ, hồ lô vàng, mầm cây mọc trên miệng, một viên thuốc trắng |
+| `ruong_ngu_cac` | Hộp Mù Ngự Các | Không ra thuốc ngủ thì cũng ra hạt giống. Siêng cả tuần chỉ để được Ngự Các cho phép lười. | Hộp quà bát giác cao và hẹp, ngọc trắng viền vàng, nơ đỏ, hồ lô vàng, mầm cây mọc trên miệng, một viên thuốc trắng |
 
 Hai rương khác nhau cả dáng (thấp rộng, cao hẹp) lẫn màu (chàm, trắng vàng xanh lá), và khác Rương Đẻ Ngăn (gỗ nâu), icon Phúc Lợi (đỏ). Nhãn loại giữ "Rương".
 
-**Tên và lời dẫn trong bảng đang chờ chủ dự án chọn.** Các tên khác đã đề xuất: Rương Nhặt Hộ, Rương Lạc Phái cho `ruong_the_gioi`; Rương Hàng Tồn, Rương Vua Quên cho `ruong_ngu_cac`.
+**Chủ dự án chốt ngày 24/12/2026.** `ruong_the_gioi` giữ tên và lời dẫn đề xuất. `ruong_ngu_cac` đổi tên thành Hộp Mù Ngự Các (theo ý "blind box" của chủ dự án, thay cho tên đề xuất Rương Dưỡng Lười) và giữ lời dẫn đề xuất.
 
 ### Đầu khung
 
@@ -162,6 +162,18 @@ Chưa mở Tiểu Thế Giới thì ô nguyên khí xám, mờ, chữ "Chưa m�
 ### Tranh
 
 Một ảnh lưới GPT Flare (`goc/luoi-3.png`), khoảng 9 credit, cắt ra 512 px và `_s` 128 px. Hai rương ở `Art/_Example/items/`, `diem_luyen` và `nguyen_khi` ở `Art/_Example/phuc-loi/tranh/`; cả bốn đã chép vào `Assets/Game/Art/Items/Pack/` (chưa có `.meta`, Unity tự sinh khi mở dự án).
+
+### Khi code (24/12/2026)
+
+Agent code dựng theo mục này trong `Runtime/UI/Panels/WelfarePanel.NangDong.cs`. Huy hiệu, nút vàng, ấn son, ô quà và dải lụa dùng chung hàm với Quà Online (`Medal`, `GoldButton`, `SealOf`, `MakeCell`, `RibbonBg` trong `WelfarePanel.cs`), hình Quà Online giữ nguyên. Những chỗ phải lệch hoặc phải chọn cách làm:
+
+- **Số đo máy tính tính bằng đơn vị giao diện**, bằng px của mockup khi Cỡ giao diện là 1. Máy tính mặc định Cỡ giao diện 0,8 (chủ dự án chốt 23/12/2026), nên trên màn 1600 × 900 cửa sổ hiện khoảng 944 × 523 px, cùng tỉ lệ với Quà Online.
+- **Cửa sổ đổi cỡ khi chuyển tab.** Tab Năng động rộng 1180 đơn vị, cao 654 trên máy tính và cao 812 ở màn dọc, còn Quà Online giữ cỡ cũ. Cột tab bên trái giữ cỡ của Quà Online để không nhảy khi đổi tab.
+- **Không có gradient.** Nền khay quà, thẻ tuần và hàng màn dọc dùng màu đặc pha màu cấp (khoảng 8 đến 10%) cùng viền màu cấp. Nút Ngày, Tuần đang chọn tô vàng đặc `#d9a447`. Quầng ô rương là tranh quầng mờ tô vàng, như quầng đỏ của ô linh thạch.
+- **Chữ nhỏ nhất 12 đơn vị**, theo luật chữ của Quà Online (mockup có chỗ 11 và 11,5). Riêng chữ "Chưa mở" trên ô nguyên khí là 11 để vừa ô 46.
+- **Tên việc Linh Điền.** Dữ liệu ghi "Thu hoạch Linh Điền (Tiểu Thế Giới)". Khi chưa mở đảo, bảng bỏ phần trong ngoặc rồi gắn lý do, thành "Thu hoạch Linh Điền (chưa mở Tiểu Thế Giới)". Khi đã mở đảo thì tên giữ như dữ liệu.
+- **Thẻ nổi khi chạm ô quà** dựng ngay trong bảng vì chưa có thành phần chung. Ô thường hiện tên và số chính xác, ô rương hiện thẻ món hàng chung (`GearUi.GoodsCard`). Chạm chỗ khác thì thẻ đóng.
+- **Bản web** hạ tranh hai rương xuống 128 px như các món không bày ở cửa hàng, còn `nguyen_khi`, `diem_luyen` cũng 128 px vì chỉ hiện trong ô quà (`BuildWeb.WebTextures.MaxFor`).
 
 ## 7. Chưa chốt
 

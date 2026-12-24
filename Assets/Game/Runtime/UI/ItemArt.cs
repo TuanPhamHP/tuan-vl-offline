@@ -262,6 +262,14 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>Icon kinh nghiệm (bình ngọc lục có khói linh khí) cho ô thưởng: bản 512 px hoặc bản 128 px</summary>
         public static Texture2D KinhNghiem(bool small) => Get("kinh_nghiem", small);
+        /// <summary>
+        /// Icon bốn loại điểm thưởng của Năng động (giao-dien/phuc-loi.md mục 6b): nguyên khí (ba đồng xanh ngọc, vẽ lại cho gói tranh đồ
+        /// vì tien_nguyen_khi nằm trong gói tranh đảo tải riêng), điểm luyện, danh vọng, điểm sư môn
+        /// </summary>
+        public static Texture2D NguyenKhi(bool small) => Get("nguyen_khi", small);
+        public static Texture2D DiemLuyen(bool small) => Get("diem_luyen", small);
+        public static Texture2D DanhVong(bool small) => Get("danh_vong", small);
+        public static Texture2D SuMon(bool small) => Get("su_mon", small);
 
         static readonly Dictionary<string, Texture2D> uiCache = new Dictionary<string, Texture2D>();
         /// <summary>Mảnh giao diện tranh raster trong Resources/Ui/&lt;đường dẫn&gt; (Ui/PhucLoi/dai_lua…); thiếu thì null, bảng tự vẽ hình thay</summary>

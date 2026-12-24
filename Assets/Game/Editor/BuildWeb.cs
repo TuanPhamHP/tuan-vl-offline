@@ -570,7 +570,8 @@ namespace LacKiem.EditorTools
                 if (id == "trong_tran") return 256;
                 foreach (var pre in new[] { "npc_", "cot_co_" })
                     if (id.StartsWith(pre, StringComparison.Ordinal)) return 256;
-                foreach (var pre in new[] { "danh_vong", "su_mon", "cong_trang", "quan_hieu_", "hat_", "trai_" })
+                // Icon nguyên khí, điểm luyện của Năng động (phuc-loi.md mục 6b) chỉ hiện trong ô quà tới 60 px nên cũng 128
+                foreach (var pre in new[] { "danh_vong", "su_mon", "cong_trang", "quan_hieu_", "hat_", "trai_", "nguyen_khi", "diem_luyen" })
                     if (id.StartsWith(pre, StringComparison.Ordinal)) return SMALL_MAX;
             }
             return MAX;
