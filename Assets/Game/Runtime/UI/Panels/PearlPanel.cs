@@ -24,8 +24,19 @@ namespace LacKiem.Runtime.UI
         public override bool Bare => true;
         public override bool Dense => true;
         const float W = 600, H = 435, BW = 232, BH = 391, GAP = 6;
-        /// <summary>Hệ số phóng cửa sổ như Thủ khố: máy tính 1,3; dạng tờ 1,25</summary>
-        float K => Sheet ? 1.25f : 1.3f;
+        /// <summary>
+        /// Hệ số phóng cửa sổ như Thủ khố (máy tính 1,3; dạng tờ 1,25); hai cửa sổ rộng 832 điểm ảnh gốc nên màn hẹp (điện thoại ngang) co
+        /// theo bề ngang còn lại, không dưới 0,7
+        /// </summary>
+        float K
+        {
+            get
+            {
+                float k = Sheet ? 1.25f : 1.3f, room = Host?.RoomW ?? 0;
+                if (room > 0) k = Mathf.Clamp((room - GAP * 3) / (W + BW), 0.7f, k);
+                return k;
+            }
+        }
         float MinW => (W + BW) * K + GAP * 3;
         public override float Width => Mathf.Max(MinW, Host?.RoomW ?? 0);
         public override Vector2 SheetBox => new Vector2(Width, H * K + 40);
@@ -91,7 +102,7 @@ namespace LacKiem.Runtime.UI
         {
             var box = w.Box(x, y, wd, ht, true);
             var b = new Button(fn) { text = text };
-            UseBold(b); b.style.fontSize = Mathf.Max(9, 12 * w.K); b.style.color = C(BTN);
+            UseBold(b); b.style.fontSize = Mathf.Max(9, 12 * w.K); b.style.color = C(BTN); b.style.unityTextAlign = TextAnchor.MiddleCenter;
             b.style.unityTextOutlineColor = Color.black; b.style.unityTextOutlineWidth = 0.18f;
             Texture2D up = Jx2Win.Tex(down ? "lp_tab_1" : "lp_tab"), hi = Jx2Win.Tex("lp_tab_1");
             b.style.backgroundColor = up != null ? Color.clear : C("#1d3b5a");
@@ -405,7 +416,8 @@ namespace LacKiem.Runtime.UI
             if (cost)
             {
                 ThuongHai.QuenchCost(it, out var vang, out var dust, out var rate);
-                w.Text("Tỷ lệ thành công: " + N(rate * 100) + "%", 207, 268, 150, 20, 12, BTN);
+                // ini đặt dòng tỷ lệ ở (207, 268) rộng 150, chữ game rộng hơn chữ client nên lùi trái cho khỏi chạm khung kết quả
+                w.Text("Tỷ lệ thành công: " + N(rate * 100) + "%", 168, 268, 138, 20, 11, BTN);
                 var money = w.Text(Fmt.Money(Economy.Vang(vang)), 226, 294, 120, 20, 12, g.C.Money >= Economy.Vang(vang) ? "#ffffff" : "#ff6b6b");
                 money.enableRichText = true;
                 w.Text("Tiêu hao:", 174, 334, 60, 20, 12, BTN);
@@ -447,7 +459,7 @@ namespace LacKiem.Runtime.UI
             w.Text("Nhận " + N(total) + " Bột Trân Châu", 215, 309, 200, 20, 12, BTN, TextAnchor.MiddleCenter);
             w.Text("------------------- Chọn nhanh -------------------", 80, 325, 400, 20, 12, BTN, TextAnchor.MiddleCenter);
             float[] bx = { 0, 85, 170, 250, 335, 410, 495 };
-            for (int lv = 1; lv <= 7; lv++) { int L = lv; Btn4(w, "Lv" + lv, 15 + bx[lv - 1], 346, 80, 22, () => { QuickPick(g, L); Host.Refresh(); }); }
+            for (int lv = 1; lv <= 7; lv++) { int L = lv; Btn4(w, "Lv" + lv, 15 + bx[lv - 1], 346, 74, 22, () => { QuickPick(g, L); Host.Refresh(); }); }
             Btn4(w, "Tách nhanh", 204, 399, 90, 22, Act(() => SplitAll(g)), cells.Count > 0);
             Btn4(w, "Hủy bỏ", 332, 399, 90, 22, () => { pick.Clear(); pickUnid.Clear(); Host.Refresh(); }, cells.Count > 0);
             if (cells.Count == 0) w.Text("Chạm châu trong Tráp hay chọn nhanh theo cấp", 50, 225, 480, 20, 12, GRAY, TextAnchor.MiddleCenter);
@@ -559,7 +571,10 @@ namespace LacKiem.Runtime.UI
         /// </summary>
         public static void DevSeed(Game g, string tag)
         {
-            var c = g.C; if (c.Sect == "tanthu") { c.Sect = "vodang"; c.Branch = "daogia"; }
+            var c = g.C; DevTag = tag;
+            // dựng một lần cho cả loạt ảnh (Tráp không vượt BAG_MAX)
+            if (c.Pearls != null && c.Pearls.Has("1")) return;
+            if (c.Sect == "tanthu") { c.Sect = "vodang"; c.Branch = "daogia"; }
             c.Lvl = Math.Max(c.Lvl, 100); c.Pearls ??= new JsMap<Item>(); c.PearlBag ??= new List<Item>();
             var rng = new Rng(20261225);
             foreach (var s in ThuongHai.SuitList())
@@ -571,7 +586,7 @@ namespace LacKiem.Runtime.UI
             foreach (var lv in new[] { 3, 4, 6, 7, 5 }) { var p = Array.Find(ThuongHai.PEARLS, x => x.Lv == lv && ThuongHai.MainLive(x) && x.Cat == 1 + (lv * 3) % 20); if (p != null) c.PearlBag.Add(ThuongHai.Make(p, c.NextId++, rng, lv == 7)); }
             c.Mats[ThuongHai.Unid(3, false)] += 4; c.Mats[ThuongHai.Unid(6, false)] += 1; c.Mats[ThuongHai.Unid(2, true)] += 3;
             c.Mats[ThuongHai.DUST] += 640; c.Money += Economy.Vang(500);
-            g.Refresh(); g.Rev++; DevTag = tag;
+            g.Refresh(); g.Rev++;
         }
         static LpPearl[] DevAssign(int[] perm, int lv)
         {

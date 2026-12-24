@@ -184,6 +184,27 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void ChuHienThi()
+        {
+            // dòng của món: dòng chính trước (trị bảng chia 10), mỗi mã dòng một lần; chữ JX2 thay /v1 bằng trị
+            var it = ThuongHai.Make(Find("Nguyệt-Vọng Thư", 7), 1, new Rng(2), false);
+            var ls = ThuongHai.LinesOf(it);
+            Assert.IsTrue(ls[0].Main); Assert.AreEqual(50, ls[0].V, 1e-9); Assert.AreEqual(4, ls.FindAll(l => !l.Main).Count);
+            StringAssert.Contains("50", ThuongHai.Fill(ls[0].Desc, "50")); StringAssert.DoesNotContain("/v1", ThuongHai.Fill(ls[0].Desc, "50"));
+            // bộ: 25 bộ; dòng chung có trị; dòng riêng lưu phái chỉ hiện cho đúng nhánh, hai loại cùng chữ gộp làm một
+            Assert.AreEqual(25, ThuongHai.SuitList().Count);
+            var s7 = ThuongHai.SuitAt(1, 7); Assert.IsNotNull(s7);
+            var tt = ThuongHai.SuitTexts(s7, "jx3");
+            Assert.IsTrue(tt.Exists(t => t.HasV && !t.Route)); Assert.AreEqual(1, tt.FindAll(t => t.Route).Count); Assert.IsTrue(tt.Find(t => t.Route).Live);
+            Assert.AreEqual(0, ThuongHai.SuitTexts(s7, null).FindAll(t => t.Route).Count);
+            Assert.AreEqual(0, ThuongHai.SuitTexts(ThuongHai.SuitAt(1, 5), "jx3").FindAll(t => t.Route).Count, "bộ cấp 5 không có dòng lưu phái");
+            // tranh: ô của món châu theo loại, cấp; tranh "lp:<ô>" của viên chưa giám định
+            Assert.AreEqual(ThuongHai.Cell(ThuongHai.Of(it)), ThuongHai.CellOf(it));
+            Assert.AreEqual(ThuongHai.CellUnid(3), ThuongHai.ArtCell(ThuongHai.Look(ThuongHai.Unid(3, true)).Art));
+            Assert.AreEqual(-1, ThuongHai.ArtCell("jx2goods:1"));
+        }
+
+        [Test]
         public void AutoChau()
         {
             // sim (AutoQuest, AutoEquip): giám định rồi đeo châu vào ô trống qua lệnh công khai; auto trong game không đụng tới châu
