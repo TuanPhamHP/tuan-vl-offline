@@ -282,6 +282,16 @@ namespace LacKiem.Sim
             else if (f == "hurtatkslow") nb.HurtAtkSlow = Math.Min(cap, (nb.HurtAtkSlow ?? 0) + add);
         }
         /// <summary>
+        /// Phòng tạm theo phần phòng do tiềm năng tạo ra (BuffK "mdefof.&lt;tiềm năng&gt;", "pdefof.&lt;tiềm năng&gt;"; Kim Cang Bất Hoại: JX2
+        /// state_energy_i_defend_per_add, nội phòng cộng thêm 70% tới 250% phần nội phòng mà Nội công tạo ra, Jx2Combat.DefOf), làm tròn xuống
+        /// </summary>
+        static void DefOfK(Buff nb, string key, double v, Actor src)
+        {
+            bool m = key.StartsWith("mdefof."), pd = key.StartsWith("pdefof."); if (!m && !pd) return;
+            double d = Math.Floor(v * Jx2Combat.DefOf(PtsOf(src, key.Substring(7)))); if (!(d > 0)) return;
+            if (m) nb.Mdef = (nb.Mdef ?? 0) + d; else nb.Pdef = (nb.Pdef ?? 0) + d;
+        }
+        /// <summary>
         /// Tăng sức có trị số theo thuộc tính của người tung (SkillDef.BuffK; Kim Chung Tráo: điểm phòng ngự ngoại công bằng 25% tới 70% Gân
         /// cốt): cộng vào Buff.Dmg, Pdef, Mdef, Acc của bản sao vừa tạo, làm tròn xuống như JX2. Người tung là người, đồng đội hay đấu thủ
         /// </summary>
@@ -290,7 +300,7 @@ namespace LacKiem.Sim
             if (sd?.BuffK == null || nb == null) return;
             foreach (var kv in sd.BuffK)
             {
-                if (!Skills.SplitK(kv.Key, out int st, out int ai)) { HurtK(nb, sd.BuffK, kv.Key, kv.Value, src); continue; }
+                if (!Skills.SplitK(kv.Key, out int st, out int ai)) { HurtK(nb, sd.BuffK, kv.Key, kv.Value, src); DefOfK(nb, kv.Key, kv.Value, src); continue; }
                 double raw = kv.Value * PtsOf(src, Attrs.ATTR_IDS[ai]), v = st == Skills.K_HASTE || st == Skills.K_MAXDMG || st == Skills.K_ATKP || st == Skills.K_MPREGEN ? raw : Math.Floor(raw); if (!(v > 0)) continue;
                 switch (st)
                 {
@@ -867,6 +877,10 @@ namespace LacKiem.Sim
                 w.Dps = DotOf(src, sd, db.Wound, lv, pvk, npc); w.Tick = 0.5; nb.Wound = w;
             }
             if (!bossy) CcResist(dst, nb, sd);
+            // mất máu mỗi lần tự ra đòn theo lực đánh người tung lúc gắn (Thi Cổ 30% → 110%)
+            if (Tr(nb.CastHurtAtk)) nb.CastHurtFlat = (nb.CastHurtFlat ?? 0) + Math.Floor(nb.CastHurtAtk.Value * Atk(src, DmgOf(sd)));
+            // lưới nhốt quanh chỗ đứng lúc dính, độ bền cộng phần Sức mạnh của người đặt bẫy
+            if (nb.Root == true && Tr(nb.Cage)) { nb.CageX = dst.X; nb.CageY = dst.Y; nb.CageHp = (nb.CageHp ?? 0) + (nb.CageHpK ?? 0) * PtsOf(src, "coluc"); nb.CageT = 0; }
             AddBuff(dst, nb);
         }
         /// <summary>
@@ -1264,13 +1278,14 @@ namespace LacKiem.Sim
             else Chase(m, t.X, t.Y, rg * 0.9, dt);
         }
         /// <summary>
-        /// Người mang Buff.CastHurt tự ra đòn (Nguyệt Thực Khúc, Thi Cổ): mất phần sinh lực tối đa đó, không hạ dưới 1; thủ lĩnh bỏ qua như JX2
+        /// Người mang Buff.CastHurt tự ra đòn (Nguyệt Thực Khúc, Thi Cổ): mất phần sinh lực tối đa đó cộng phần điểm CastHurtFlat của cùng hiệu
+        /// ứng, không hạ dưới 1; thủ lĩnh bỏ qua như JX2
         /// </summary>
         void CastHurtOn(Actor m)
         {
-            if (m.Buffs.Count == 0 || m.Def?.Boss == true) return; double k = 0, src = 0;
-            foreach (var b in m.Buffs) if (b.CastHurt > k) { k = b.CastHurt.Value; src = b.Src ?? 0; }
-            if (k > 0) { double v = Math.Min(m.St.HpMax * k, m.Hp - 1); if (v > 0) ApplyDamage(m, v, false, src, true); }
+            if (m.Buffs.Count == 0 || m.Def?.Boss == true) return; double k = 0, f = 0, src = 0;
+            foreach (var b in m.Buffs) if (b.CastHurt > k) { k = b.CastHurt.Value; f = b.CastHurtFlat ?? 0; src = b.Src ?? 0; }
+            if (k > 0) { double v = Math.Min(m.St.HpMax * k + f, m.Hp - 1); if (v > 0) ApplyDamage(m, v, false, src, true); }
         }
         /// <summary>Người đang tàng hình (Buff.Stealth): quái không thấy</summary>
         static bool Hidden(Actor a) => a.Buffs.Count > 0 && a.Buffs.Exists(b => b.Stealth == true);

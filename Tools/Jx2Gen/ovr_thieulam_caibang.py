@@ -67,8 +67,11 @@ OVR = {
                 'kháng ngũ hành; trước đây thiếu, chủ dự án báo sai hiệu quả 23/12/2026); giảm tốc chạy 0, 10, 10, 20 … 50%, tốc đánh 0, 0, 10, 10, 10, 20, 20, 30% '
                 'đúng từng cấp. Tầng 2 Kim Chử Trấn Ma định thân 10 giây (chiêu con 199) gắn riêng bên cạnh hiệu ứng gốc 60 giây (SkillUp.Extra). '
                 'JX2 ghi yêu ma thuộc tính âm, game áp mọi mục tiêu (chờ chủ dự án chốt)'},
-    50: {'buff': {'MdefP': 0.6}, 'lo': {'buff': {'MdefP': 0.2}},
-         'why': '"tăng nhiều phòng thủ nội công": nội công góp vào phòng ngự +70% → 250%, quy về nội phòng (MdefP) 20% → 60% (ước lượng) thay cho phòng thủ chung 30%'},
+    # vòng 4 lô 12 theo đề xuất (chủ dự án chọn làm 24/12/2026): đúng state_energy_i_defend_per_add thay cho nội phòng 20% → 60% ước lượng
+    50: {'kind': 'buff', 'buff_dur': 180, 'buff_k': {'mdefof.noinang': 2.5}, 'lo': {'buff_k': {'mdefof.noinang': 0.7}}, 'ups': [{'buff': {'MdefP': 0.05}}],
+         'why': '"tăng nhiều phòng thủ nội công": nội phòng cộng thêm 70% → 250% phần nội phòng do Nội công tạo ra (state_energy_i_defend_per_add, '
+                'lõi nhân Jx2Combat.DefOf lúc tung chiêu); tầng 2 Khu Ma Tráo (chiêu con 200, từ cấp 5) thêm 5% tỉ lệ nội phòng '
+                '(state_magic_parmor_poi_add). Giảm bị đánh gãy chiêu 5% → 15% chưa có vì game chưa có cơ chế gãy chiêu'},
     53: {'buff': {'PShield': 10000, 'PShieldK': 10, 'CcRoot': 1.0, 'CcSlow': 1.0, 'CcKnock': 0},
          'lo': {'buff': {'PShield': 2000, 'PShieldK': 6, 'CcRoot': 0.5, 'CcSlow': 0.5, 'CcKnock': 0}},
          'ups': [{'buff': {'PShield': 15000}}],

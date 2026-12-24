@@ -460,7 +460,19 @@ namespace LacKiem.Sim
             return s;
         }
         bool HasStun(Actor a) { foreach (var b in a.Buffs) if (b.Stun == true) return true; return false; }
-        bool HasRoot(Actor a) { foreach (var b in a.Buffs) if (b.Root == true) return true; return false; }
+        /// <summary>Định thân đứng yên tại chỗ; lưới nhốt (Buff.Cage) không tính, người trong lưới vẫn đi lại trong vòng</summary>
+        bool HasRoot(Actor a) { foreach (var b in a.Buffs) if (b.Root == true && !Tr(b.Cage)) return true; return false; }
+        Buff CageOf(Actor a) { foreach (var b in a.Buffs) if (b.Root == true && Tr(b.Cage) && b.T > 0) return b; return null; }
+        /// <summary>
+        /// Người bị nhốt cố bước ra khỏi lưới: mỗi nhịp đánh (1 giây chia tốc ra đòn) trừ lực đánh của họ vào độ bền lưới; hết độ bền thì lưới
+        /// rách, người đó đi tiếp được
+        /// </summary>
+        void HitCage(Actor a, Buff b, double dt)
+        {
+            b.CageT = (b.CageT ?? 0) + dt * AtkRate(a); if (b.CageT < 1) return;
+            b.CageT -= 1; b.CageHp = (b.CageHp ?? 0) - Math.Max(a.St.Patk, a.St.Matk);
+            if (b.CageHp <= 0) { b.Root = false; b.T = 0; Rev++; }
+        }
         double SpeedOf(Actor a)
         {
             double slow = 0; foreach (var b in a.Buffs) slow = Math.Max(slow, b.Slow ?? 0);
@@ -595,6 +607,13 @@ namespace LacKiem.Sim
         {
             double dx = tx - a.X, dy = ty - a.Y, d = JsMath.Hypot(dx, dy), v = SpeedOf(a) * dt;
             if (HasRoot(a)) return false;
+            // lưới nhốt: bước nào đưa ra xa tâm lưới quá bán kính thì không đi, người đó đánh vào lưới
+            var cage = CageOf(a);
+            if (cage != null)
+            {
+                double nd = d <= v ? Dist(tx, ty, cage.CageX.Value, cage.CageY.Value) : Dist(a.X + dx / d * v, a.Y + dy / d * v, cage.CageX.Value, cage.CageY.Value);
+                if (nd > cage.Cage.Value && nd > Dist(a.X, a.Y, cage.CageX.Value, cage.CageY.Value)) { HitCage(a, cage, dt); return false; }
+            }
             if (a == Player) Walked(a);
             if (a.State != "move") { a.State = "move"; a.StateT = 0; }
             if (d > 0.02) a.Dir = JsMath.Atan2(dy, dx);

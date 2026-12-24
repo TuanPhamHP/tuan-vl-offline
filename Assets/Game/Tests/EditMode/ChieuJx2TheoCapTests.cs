@@ -438,6 +438,45 @@ namespace LacKiem.Tests
             Assert.AreEqual(Math.Min(0.6, sd.Buff.HurtAtkSlow.Value + 0.0004 * lh), b.HurtAtkSlow.Value, 1e-9);
         }
 
+        static object Call(Game g, string m, params object[] a) =>
+            typeof(Game).GetMethod(m, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(g, a);
+
+        [Test]
+        public void Vong4Lo12()
+        {
+            // Kim Cang Bất Hoại: nội phòng cộng 70% → 250% phần nội phòng do Nội công tạo ra; tầng Khu Ma Tráo thêm 5% tỉ lệ nội phòng
+            var (g, _) = Dummy("thieulam", "jx3"); var p = g.Player; g.C.Skills["jx50"] = 10; g.Refresh();
+            Assert.AreEqual("ok", g.Cast("jx50")); Run(g, 2.5); var b = p.Buffs.Find(x => x.Id == "jx50"); Assert.IsNotNull(b);
+            double ene = p.St.Pts[Array.IndexOf(Attrs.ATTR_IDS, "noinang")]; Assert.Greater(Jx2Combat.DefOf(ene), 0);
+            Assert.AreEqual(Math.Floor(2.5 * Jx2Combat.DefOf(ene)), b.Mdef.Value, 1e-9); Assert.AreEqual(180, b.Dur, 1e-9); Assert.IsNull(b.DefP);
+            Assert.AreEqual(0.05, Skills.SKILL["jx50"].Ups[0].Buff.MdefP.Value, 1e-9);
+            Assert.AreEqual(0.7, Skills.At(Skills.SKILL["jx50"], 1).BuffK["mdefof.noinang"], 1e-9);
+
+            // Thiên La Địa Võng: lưới bán kính 5 ô (cấp 1–5) rồi 3,33 ô, độ bền 12500 + 45 × Sức mạnh người đặt ở cấp 1
+            var (g2, t) = Dummy("duongmon", "jx6"); var p2 = g2.Player; var net = Skills.At(Skills.SKILL["jx404"], 1);
+            Assert.AreEqual(3.333, Skills.At(Skills.SKILL["jx404"], 6).Debuff.Cage.Value, 1e-9); Assert.AreEqual(50000, Skills.At(Skills.SKILL["jx404"], 10).Debuff.CageHp.Value, 1e-9);
+            Call(g2, "PutDebuff", p2, t, net, net.Debuff, "jx404", 1.0); var nb = t.Buffs.Find(x => x.Id == "jx404"); Assert.IsNotNull(nb);
+            double str = p2.St.Pts[Array.IndexOf(Attrs.ATTR_IDS, "coluc")];
+            Assert.AreEqual(5, nb.Cage.Value, 1e-9); Assert.AreEqual(12500 + 45 * str, nb.CageHp.Value, 1e-9); Assert.AreEqual(t.X, nb.CageX.Value, 1e-9);
+            // người trong lưới đi lại bên trong được, cố ra ngoài thì đánh vào lưới; lưới rách thì đi tiếp
+            var cage = new Buff { Id = "luoi", Name = "luoi", Good = false, Root = true, Cage = 2, CageX = p2.X, CageY = p2.Y, CageHp = 1e9, T = 12, Dur = 12 };
+            p2.Buffs.Add(cage); double x0 = p2.X, y0 = p2.Y;
+            for (int i = 0; i < 80; i++) Call(g2, "Step", p2, x0 + 6, y0, DT);
+            Assert.LessOrEqual(Math.Sqrt((p2.X - x0) * (p2.X - x0) + (p2.Y - y0) * (p2.Y - y0)), 2 + 1e-9, "không ra khỏi lưới");
+            Assert.Greater(Math.Sqrt((p2.X - x0) * (p2.X - x0) + (p2.Y - y0) * (p2.Y - y0)), 1, "đi lại trong lưới được");
+            Assert.Less(cage.CageHp.Value, 1e9, "cố ra ngoài là đánh vào lưới");
+            cage.CageHp = 1; for (int i = 0; i < 40; i++) Call(g2, "Step", p2, x0 + 6, y0, DT);
+            Assert.IsFalse(cage.Root == true, "hết độ bền thì lưới rách"); Assert.Greater(p2.X - x0, 2, "lưới rách thì đi tiếp");
+
+            // Thi Cổ: mỗi lần mục tiêu ra đòn mất phần sinh lực tối đa cộng 30% → 110% lực đánh người thả cổ (script server)
+            var (g3, m) = Dummy("ngudoc", "jx21"); var p3 = g3.Player; var gu = Skills.At(Skills.SKILL["jx358"], 7);
+            Assert.AreEqual(0.3, Skills.At(Skills.SKILL["jx358"], 1).Debuff.CastHurtAtk.Value, 1e-9); Assert.AreEqual(1.1, gu.Debuff.CastHurtAtk.Value, 1e-9);
+            Call(g3, "PutDebuff", p3, m, gu, gu.Debuff, "jx358", 1.0); var gb = m.Buffs.Find(x => x.Id == "jx358"); Assert.IsNotNull(gb);
+            Assert.AreEqual(Math.Floor(1.1 * p3.St.Matk), gb.CastHurtFlat.Value, 1e-9);
+            double hp = m.Hp; Call(g3, "CastHurtOn", m);
+            Assert.AreEqual(Math.Min(m.St.HpMax * gb.CastHurt.Value + gb.CastHurtFlat.Value, hp - 1), hp - m.Hp, 1e-6);
+        }
+
         [Test]
         public void MoTaDuChoTrongVaDongSatThuong()
         {

@@ -35,7 +35,8 @@ RAW_KX = 1.0
 
 CC_STUN = ('state_vertigo', 'state_sleep', 'state_confusion', 'state_paralysis', 'state_delude', 'state_lock')
 DOT = ('state_poison_damage', 'state_lost_life_per18', 'state_lost_life_per18_monster', 'state_bleeding', 'state_gu_poison_damage',
-       'state_blood_extract', 'state_damage_life_when_doskill', 'state_lost_p_life_per18', 'state_move_damage_life_per18')
+       'state_blood_extract', 'state_damage_life_when_doskill', 'state_damage_life_point_when_doskill', 'state_lost_p_life_per18',
+       'state_move_damage_life_per18')
 BAD = CC_STUN + DOT + ('state_fetter', 'state_slow', 'state_slow_attack', 'state_attack_speed_dec', 'state_burst_dec_rate',
                        'state_p_attack_percent_dec', 'state_m_attack_percent_dec', 'state_physical_parmor_per_dec',
                        'state_magic_parmor_per_dec', 'state_physical_parmor_per_dec_no_ignore', 'state_magic_parmor_per_dec_no_ignore',
@@ -282,6 +283,11 @@ def states(s, lv, as_bad=False):
             # mất phần sinh lực mỗi lần tự ra đòn (Buff.CastHurt: Nguyệt Thực Khúc 70 → 118 phần nghìn, Thi Cổ); trước quy về độc giả
             elif m == 'state_damage_life_when_doskill':
                 if z > 0: bad['CastHurt'] = round(max(bad.get('CastHurt', 0), z / 1000), 4)
+            # phần điểm mỗi lần tự ra đòn: script server ghi X% lực đánh người tung (Thi Cổ 30% → 110%, Buff.CastHurtAtk, lõi đổi ra điểm lúc
+            # gắn), bản client ghi Z điểm (20 → 80, Buff.CastHurtFlat)
+            elif m == 'state_damage_life_point_when_doskill':
+                if x > 0: bad['CastHurtAtk'] = round(max(bad.get('CastHurtAtk', 0), x / 100), 4)
+                if z > 0: bad['CastHurtFlat'] = max(bad.get('CastHurtFlat', 0), z)
             # phần độc cộng thêm khi mục tiêu là quái (Phong Cổ: quái nhận thêm một bản gấp đôi): Buff.DpsNpcK tính ở cuối
             elif m == 'state_lost_life_per18_monster':
                 npc_dot = (x, z)
@@ -320,7 +326,8 @@ def states(s, lv, as_bad=False):
         elif m == 'state_dodge_percent_adjust': put('Dodge', max(z, c) / 100 if (z or c) else 0.05, 0.4)
         elif m in ('state_dodge_point_increase', 'state_perfect_dodge_rate'): put('Dodge', 0.1 if z < 500 else 0.2, 0.4)
         elif m in ('state_physical_parmor_per_add', 'state_magic_parmor_per_add') and z > 0: put('DefP', min(z, 100) / 100 * 0.6, 0.6)
-        elif m == 'state_energy_i_defend_per_add' and z > 0: put('DefP', 0.3, 0.6)      # nội công góp vào phòng thủ: quy về 30%
+        # nội công góp vào phòng thủ (chỉ Kim Cang Bất Hoại): bảng chỉnh tay ghi BuffK "mdefof.noinang", lõi nhân phần nội phòng của Nội công
+        elif m == 'state_energy_i_defend_per_add': pass
         elif m == 'state_o_defence_point_add': pts('Pdef', z)
         elif m == 'state_i_defence_point_add': pts('Mdef', z)
         elif m in ('state_physical_parmor_poi_add', 'state_magic_parmor_poi_add', 'state_armor_add', 'state_vitality_add_percent'): put('DefP', 0.15, 0.6)

@@ -33,7 +33,15 @@ OVR = {
                 '(5% → 12%), khoảng 2,4 châm trúng mỗi loạt (ước lượng)'},
     # Thiên La Địa Võng: bẫy giãn cách 2 giây (skill_cast_interval 36 khung), không phải 6 giây của bẫy thường. Lưới có độ bền, phá được
     # thì thoát; lõi chưa có định thân tan theo sát thương nhận nên giữ định thân đủ 12 giây
-    404: {'cd': 2, 'why': 'lưới chụp giữ chân 12 giây; bẫy mật tịch đặt xa 5 ô, giãn cách 2 giây như JX2'},
+    # vòng 4 lô 12 theo đề xuất (chủ dự án chọn làm 24/12/2026): lưới có độ bền thay cho định thân cứng
+    404: {'cd': 2, 'debuff': {'Root': True, 'Cage': 3.333, 'CageHp': 50000, 'CageHpK': 95},
+          'lo': {'debuff': {'Root': True, 'Cage': 5, 'CageHp': 12500, 'CageHpK': 45}},
+          'lvtab': {'Debuff.Cage': [5, 5, 5, 5, 5, 3.333, 3.333, 3.333, 3.333, 3.333],
+                    'Debuff.CageHp': [12500, 18750, 25000, 31250, 37500, 12500, 21875, 31250, 40625, 50000],
+                    'Debuff.CageHpK': [45, 55, 65, 75, 85, 45, 57.5, 70, 82.5, 95]},
+          'why': 'lưới chụp 12 giây (chiêu con 416): vòng 64 vật cản bán kính 300 điểm (5 ô) ở cấp 1–5, 32 vật cản bán kính 200 (3,33 ô) '
+                 'ở cấp 6–10; người bị nhốt đi lại trong vòng, cố ra ngoài thì đánh vào lưới; độ bền damage_reserved Z + A × Sức mạnh '
+                 'người đặt (12500 + 45 → 37500 + 85, cấp 6 lại 12500 + 45 → 50000 + 95). Bẫy mật tịch đặt xa 5 ô, giãn cách 2 giây như JX2'},
 
     # ---------------- Route 31 Đường Môn Nhậm Hiệp ----------------
     # Mị ảnh Tâm Pháp (script server): không có dòng tăng lực đánh (số 25 là state_physicalwound_per_add, tốc hồi phục ngoại thương);
@@ -137,11 +145,11 @@ OVR = {
           'why': 'thả một con cổ hút máu lên một mục tiêu, không lan vùng; cổ sống 90 giây ở cấp 1–5, 60 giây ở cấp 6–7; chỉ hút khi mục tiêu '
                  'đang chảy máu và không gây chết chưa có'},
     # Thi Cổ: script server ghi 9 giây ở cấp 6 (90 ở cấp 1–5, 60 ở cấp 7), có thể là lỗi dữ liệu của JX2 nhưng giữ đúng số server. Mất máu
-    # mỗi lần mục tiêu ra chiêu (state_damage_life_when_doskill) chưa có, vẫn quy về độc liên tục
+    # mỗi lần mục tiêu ra chiêu: phần trăm (state_damage_life_when_doskill, Buff.CastHurt) và phần theo lực đánh người thả cổ 30% → 110% của script server (vòng 4 lô 12, CastHurtAtk)
     358: {'radius': 0.8, 'debuff_dur': 60, 'lo': {'debuff_dur': 90},
           'lvtab': {'Debuff.Dur': [90, 90, 90, 90, 90, 9, 60]},
           'why': 'thả một con cổ lên một mục tiêu, không lan vùng; cổ sống 90 giây ở cấp 1–5, 9 giây ở cấp 6, 60 giây ở cấp 7 (đúng script '
-                 'server); mất máu mỗi lần mục tiêu ra chiêu chưa có'},
+                 'server); mỗi lần mục tiêu ra chiêu mất 1% → 3% sinh lực tối đa cộng phần Thân pháp, Linh hoạt (trần 6%) cộng 30% → 110% lực đánh người thả cổ'},
     # Tâm Cổ (script server): cổ sống 90 giây (cấp 1–5), 60 giây (cấp 6–7); mỗi giây xác suất 1,8%, 2,1%, 2,4%, 2,7%, 3%, 4%, 3,5% rơi
     # vào một trạng thái ngẫu nhiên (hỗn loạn, ngủ, choáng, tê liệt, định thân, chảy máu) trong 2 giây (cấp 6: 3 giây); bộ sinh đọc
     # state_random_curse thành Buff.Curse, CurseDur, lõi quy trạng thái về choáng, ngủ, định thân, chảy máu

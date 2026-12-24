@@ -150,6 +150,12 @@ namespace LacKiem.Core
         public double? Pdef, Mdef, Dmg;
         public double? HpRegenP, MpRegenP, Shield;
         public bool? Stun, Root;
+        /// <summary>
+        /// Lưới nhốt (Thiên La Địa Võng, JX2 chiêu con 416: vòng 64 rồi 32 vật cản bán kính 300 rồi 200 điểm bản đồ): định thân có Cage là vòng
+        /// bán kính Cage ô quanh (CageX, CageY), người bị nhốt đi lại bên trong được, cố ra ngoài thì mỗi nhịp đánh trừ lực đánh của họ vào độ
+        /// bền CageHp (lúc gắn cộng CageHpK × Sức mạnh người đặt bẫy, JX2 damage_reserved Z + A × Sức mạnh); hết độ bền thì lưới rách
+        /// </summary>
+        public double? Cage, CageX, CageY, CageHp, CageHpK, CageT;
         /// <summary>Phong tỏa khinh công (state_block_qinggong của JX2, quyền Cái Bang): người mang không thi triển được khinh công</summary>
         public bool? NoQg;
         public double? Slow;
@@ -245,6 +251,11 @@ namespace LacKiem.Core
         /// không hạ dưới 1 sinh lực, thủ lĩnh bỏ qua
         /// </summary>
         public double? CastHurt;
+        /// <summary>
+        /// Phần điểm mỗi lần tự ra đòn, cộng sau phần CastHurt (JX2 state_damage_life_point_when_doskill): CastHurtAtk là hệ số lực đánh của người
+        /// tung theo script server (Thi Cổ 30% tới 110%), lõi đổi ra điểm cộng vào CastHurtFlat lúc gắn
+        /// </summary>
+        public double? CastHurtFlat, CastHurtAtk;
         /// <summary>Bị quái đánh trúng thì kẻ đánh giảm tốc ra đòn chừng này trong HurtDur giây (Phồn Hoa Mậu, Buff.AtkSlow lên kẻ đánh)</summary>
         public double? HurtAtkSlow;
         /// <summary>Phần triệt tiêu cộng thêm mỗi điểm Thể Chất (Vô Tướng Thần Công 6 tới 10 lần Gân cốt theo cấp); null là Skills.PSHIELD_PER_THECHAT</summary>
@@ -309,6 +320,7 @@ namespace LacKiem.Core
                 case "Immune": Immune = v; break;
                 case "DpsFlat": DpsFlat = v; break; case "DpsHpP": DpsHpP = v; break; case "DpsNpcK": DpsNpcK = v; break;
                 case "CastHurt": CastHurt = v; break; case "HurtAtkSlow": HurtAtkSlow = v; break; case "PShieldK": PShieldK = v; break;
+                case "CastHurtFlat": CastHurtFlat = v; break; case "CastHurtAtk": CastHurtAtk = v; break; case "Cage": Cage = v; break; case "CageHp": CageHp = v; break; case "CageHpK": CageHpK = v; break;
                 case "Curse": Curse = v; break; case "CurseDur": CurseDur = v; break; case "MShield": MShield = v; break;
                 case "HitHpPct": HitHpPct = v; break; case "MaxDmgP": MaxDmgP = v; break; case "AtkTrans": AtkTrans = v; break; case "RandElem": RandElem = v; break; case "YinP": YinP = v; break;
                 case "InvEvery": InvEvery = v; break; case "InvDur": InvDur = v; break; case "InvMana": InvMana = v; break;

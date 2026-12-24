@@ -130,7 +130,23 @@ namespace LacKiem.Data
                 if (kv.Value > 0 && Skills.SplitK(kv.Key, out int st, out int ai))
                     r.Add(st == Skills.K_HASTE || st == Skills.K_MAXDMG || st == Skills.K_ATKP || st == Skills.K_MPREGEN ? $"{K_WHAT[st]} cộng thêm {Js.Num(Math.Round(kv.Value * 10000) / 100).Replace('.', ',')}% mỗi điểm {Attrs.ATTRS[Attrs.ATTR_IDS[ai]].Name}"
                         : $"{K_WHAT[st]} cộng thêm {Pct(kv.Value)} {Attrs.ATTRS[Attrs.ATTR_IDS[ai]].Name}");
+                else if (kv.Value > 0) { var t = KLine(k, kv.Key, kv.Value); if (t != null) r.Add(t); }
             return r;
+        }
+        /// <summary>Vế theo tiềm năng không thuộc K_STATS: phần thêm của hiệu ứng khi bị đánh (Phồn Hoa Mậu), phòng theo phần phòng của tiềm năng (Kim Cang Bất Hoại)</summary>
+        static string KLine(JsMap<double> k, string key, double v)
+        {
+            int dot = key.IndexOf('.'); if (dot < 0) return null; string f = key.Substring(0, dot), a = key.Substring(dot + 1);
+            if (a == "cap" || !Attrs.ATTRS.TryGet(a, out var ad)) return null;
+            string per = Js.Num(Math.Round(v * 10000) / 100).Replace('.', ',') + "%", cap = k.TryGet(f + ".cap", out var c) ? $", tối đa {Pct(c)}" : "";
+            switch (f)
+            {
+                case "hurtslow": return $"kẻ đánh trúng bị làm chậm thêm {per} mỗi điểm {ad.Name}{cap}";
+                case "hurtatkslow": return $"kẻ đánh trúng giảm tốc ra đòn thêm {per} mỗi điểm {ad.Name}{cap}";
+                case "mdefof": return $"nội phòng cộng thêm {Pct(v)} phần nội phòng do {ad.Name} tạo ra";
+                case "pdefof": return $"ngoại phòng cộng thêm {Pct(v)} phần ngoại phòng do {ad.Name} tạo ra";
+                default: return null;
+            }
         }
 
         /// <summary>Các vế hiệu ứng lên kẻ địch (Debuff), kèm xác suất và thời gian</summary>
@@ -142,12 +158,13 @@ namespace LacKiem.Data
             if (b.Bleed == true) r.Add("chảy máu");
             if (b.Silence == true) r.Add("phong chiêu (chỉ đánh thường được)");
             if (T(b.HitHpPct)) r.Add($"mất {Pct(b.HitHpPct.Value)} sinh lực tối đa");
-            if (b.Root == true) r.Add("định thân");
+            if (b.Root == true && T(b.Cage)) r.Add($"nhốt trong lưới bán kính {Num(b.Cage.Value)} ô, độ bền {Num(b.CageHp ?? 0)}" + (T(b.CageHpK) ? $" cộng {Num(b.CageHpK.Value)} mỗi điểm {Attrs.ATTRS["coluc"].Name} của người đặt bẫy" : "") + ", đánh rách lưới thì thoát");
+            else if (b.Root == true) r.Add("định thân");
             if (b.NoQg == true) r.Add("phong tỏa khinh công");
             if (T(b.Slow)) r.Add($"làm chậm bước chạy {Pct(b.Slow.Value)}");
             if (T(b.AtkSlow)) r.Add(b.AtkSlow.Value > 0 ? $"giảm tốc ra đòn {Pct(b.AtkSlow.Value)}" : $"đối phương ra đòn nhanh hơn {Pct(b.AtkSlow.Value)}");
             if (T(b.Curse)) r.Add($"mỗi giây {Pct(b.Curse.Value)} rơi vào trạng thái ngẫu nhiên (choáng, ngủ, định thân, chảy máu) {Num(b.CurseDur ?? 2)} giây");
-            if (T(b.CastHurt)) r.Add($"mỗi lần tự ra đòn mất {Pct(b.CastHurt.Value)} sinh lực tối đa (không kết liễu, thủ lĩnh không bị)");
+            if (T(b.CastHurt)) r.Add($"mỗi lần tự ra đòn mất {Pct(b.CastHurt.Value)} sinh lực tối đa" + (T(b.CastHurtAtk) ? $" cộng {Pct(b.CastHurtAtk.Value)} lực đánh người tung" : "") + (T(b.CastHurtFlat) ? $" cộng {Num(b.CastHurtFlat.Value)} điểm" : "") + " (không kết liễu, thủ lĩnh không bị)");
             if (T(b.DefP)) r.Add($"phòng thủ đối phương {Sign(b.DefP.Value)}{Pct(b.DefP.Value)}");
             if (T(b.AtkP)) r.Add($"lực đánh đối phương {Sign(b.AtkP.Value)}{Pct(b.AtkP.Value)}");
             if (T(b.Dr)) r.Add(b.Dr.Value < 0 ? $"đối phương nhận thêm {Pct(b.Dr.Value)} sát thương" : $"đối phương giảm {Pct(b.Dr.Value)} sát thương nhận vào");

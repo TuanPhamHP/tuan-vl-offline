@@ -519,6 +519,7 @@ namespace LacKiem.Data
             r.MShield = N(a.MShield, b.MShield, c.MShield); r.HitHpPct = N(a.HitHpPct, b.HitHpPct, c.HitHpPct); r.MaxDmgP = N(a.MaxDmgP, b.MaxDmgP, c.MaxDmgP); r.AtkTrans = N(a.AtkTrans, b.AtkTrans, c.AtkTrans); r.RandElem = N(a.RandElem, b.RandElem, c.RandElem); r.YinP = N(a.YinP, b.YinP, c.YinP); r.InvEvery = N(a.InvEvery, b.InvEvery, c.InvEvery); r.InvDur = N(a.InvDur, b.InvDur, c.InvDur); r.InvMana = N(a.InvMana, b.InvMana, c.InvMana);
             r.Curse = N(a.Curse, b.Curse, c.Curse); r.CurseDur = N(a.CurseDur, b.CurseDur, c.CurseDur);
             r.CastHurt = N(a.CastHurt, b.CastHurt, c.CastHurt); r.HurtAtkSlow = N(a.HurtAtkSlow, b.HurtAtkSlow, c.HurtAtkSlow); r.PShieldK = N(a.PShieldK, b.PShieldK, c.PShieldK);
+            r.CastHurtFlat = N(a.CastHurtFlat, b.CastHurtFlat, c.CastHurtFlat); r.CastHurtAtk = N(a.CastHurtAtk, b.CastHurtAtk, c.CastHurtAtk); r.Cage = N(a.Cage, b.Cage, c.Cage); r.CageHp = N(a.CageHp, b.CageHp, c.CageHp); r.CageHpK = N(a.CageHpK, b.CageHpK, c.CageHpK);
             r.Immune = N(a.Immune, b.Immune, c.Immune); r.DpsFlat = N(a.DpsFlat, b.DpsFlat, c.DpsFlat); r.DpsHpP = N(a.DpsHpP, b.DpsHpP, c.DpsHpP); r.DpsNpcK = N(a.DpsNpcK, b.DpsNpcK, c.DpsNpcK);
             if (a.Wound != null) r.Wound = LerpBuff(a.Wound, b.Wound, c.Wound, v);
             r.CcStun = N(a.CcStun, b.CcStun, c.CcStun); r.CcRoot = N(a.CcRoot, b.CcRoot, c.CcRoot); r.CcKnock = N(a.CcKnock, b.CcKnock, c.CcKnock); r.CcSlow = N(a.CcSlow, b.CcSlow, c.CcSlow);

@@ -923,7 +923,8 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
         if hi.get('dispel'): f.append('Cleanse = true')
         # Phần theo thuộc tính của người tung (Kim Chung Tráo 25% tới 70% Gân cốt vào ngoại phòng): lõi cộng lúc tung chiêu
         if bk2:
-            bk1 = OVR.get(s['id'], {}).get('buff_k') or lo.get('buff_k') or bk2
+            # bảng chỉnh tay ghi số cấp 1 riêng ở 'lo' (Kim Cang Bất Hoại 70% → 250%), không có thì dùng chung số cấp cao nhất
+            bk1 = (OVR.get(s['id'], {}).get('lo') or {}).get('buff_k') or OVR.get(s['id'], {}).get('buff_k') or lo.get('buff_k') or bk2
             f.append('BuffK = ' + jsmap6({k: bk1.get(k, 0) for k in bk2})); H.append('BuffK = ' + jsmap6(bk2))
     if dmg and kind in ATTACK:
         dt = s.get('DamageType')
