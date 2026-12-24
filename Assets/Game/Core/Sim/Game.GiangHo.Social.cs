@@ -25,7 +25,7 @@ namespace LacKiem.Sim
         readonly Dictionary<string, double> frChat = new Dictionary<string, double>(); double frChatDay;
         double palTalkT = GiangHo.PAL_TALK_MIN;
         /// <summary>Lực chiến của bot theo cấp (dựng nhân vật như lúc hiện thân tốn công nên giữ lại)</summary>
-        readonly Dictionary<string, (double lvl, double pow)> ghPow = new Dictionary<string, (double, double)>();
+        readonly Dictionary<string, (double lvl, double up, double pow)> ghPow = new Dictionary<string, (double, double, double)>();
 
         /// <summary>Có chuyện với bot (tab Gần đây): ghi giờ và chuyện gì</summary>
         void GhMet(GhLive g, string why) { if (g == null) return; g.S.Met = C.Epoch; g.S.MetWhy = why; }
@@ -173,9 +173,10 @@ namespace LacKiem.Sim
         public double GhPower(GhLive g)
         {
             double lv = Math.Max(1, Math.Floor(g.S.Lvl));
-            if (ghPow.TryGetValue(g.Def.Id, out var v) && v.lvl == lv) return v.pow;
+            double up = g.S.Gear * 100 + g.S.Plus;
+            if (ghPow.TryGetValue(g.Def.Id, out var v) && v.lvl == lv && v.up == up) return v.pow;
             var c = PcChar(g.Def, lv, null); double pw = Chars.CharPower(c);
-            ghPow[g.Def.Id] = (lv, pw); return pw;
+            ghPow[g.Def.Id] = (lv, up, pw); return pw;
         }
 
         /// <summary>Điểm PK của bot: phần có sẵn theo độ hiếu chiến (cố định theo bot) cộng số lần giết người chơi đang Luyện công</summary>

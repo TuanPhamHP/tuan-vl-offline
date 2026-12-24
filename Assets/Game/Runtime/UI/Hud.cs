@@ -778,6 +778,8 @@ namespace LacKiem.Runtime
         // Tên trên đầu kiểu game kiếm hiệp trên điện thoại (chủ dự án so với VL2 ngày 18/12/2026): chữ đậm viền tối, người chơi xanh lá,
         // thanh máu xanh ngay dưới tên luôn hiện với người chơi và quái, máu dưới 30% thì vàng cam
         const string NAME_ME = "#86ff5c", BAR_OK = "#3fd23a", BAR_LOW = "#f0a020", NAME_PC = "#f6f2e8", NAME_RED = "#ff5a4a";
+        /// <summary>Tên chủ sạp ủy thác (không online): xám nhạt</summary>
+        const string NAME_OFF = "#c9c2b2";
         sealed class Tag { public VisualElement El; public Label Name; public VisualElement Bar, Fill; public string LastName; public bool Box; }
         readonly List<Tag> tags = new List<Tag>(); int tagN;
 
@@ -934,6 +936,15 @@ namespace LacKiem.Runtime
                 PutTag(w, a.Hp > 0 ? a.Name : $"{a.Name} (gục)", red ? NAME_RED : NAME_PC, Math.Max(0, a.Hp), a.St.HpMax, g.PcHostile(a) || a.Hp < a.St.HpMax, true);
                 var sg = g.PcSign(a); if (sg != null) PutSign(w, sg);
                 if (g.PcBubble(a) is string b) PutBubble(w, b, sg != null ? SIGN_H : 0);
+            }
+            // Chủ sạp ủy thác: tên xám nhạt (không online), bảng hiệu như sạp thường; chỉ người đang có model (WorldView.OffDraw chọn)
+            foreach (var a in g.Offs)
+            {
+                if (a.Look == null) continue;
+                var w = Iso.W(a.X, a.Y, app.View.HeroIs3D ? Crowd3D.Head(1f) * 0.72f : app.View.MobHeadZ(a));
+                if (Mathf.Abs(w.x - cp.x) > half || Mathf.Abs(w.y - cp.y) > halfH || !app.View.OffShown(a)) continue;
+                PutTag(w, a.Name, NAME_OFF, 1, 1, false, true);
+                var sg = g.PcSign(a); if (sg != null) PutSign(w, sg);
             }
             for (int i = bubN; i < bubs.Count; i++) if (bubs[i].El.style.display != DisplayStyle.None) bubs[i].El.style.display = DisplayStyle.None;
             for (int i = signN; i < signs.Count; i++) if (signs[i].El.style.display != DisplayStyle.None) signs[i].El.style.display = DisplayStyle.None;

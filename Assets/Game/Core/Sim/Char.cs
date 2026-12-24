@@ -72,6 +72,12 @@ namespace LacKiem.Sim
     {
         public double T, Day;
         public List<GhBot> Bots;
+        /// <summary>
+        /// Sạp ủy thác offline (trường tùy chọn, vẫn bản 23): món người chơi đã mua ở sạp nào, ngày nào (GhBot chỉ dùng Id, StallDay, Sold);
+        /// quỹ giang hồ (đồng) chưa tiêu; ngày đã cộng tiền bán cho người khác lần cuối
+        /// </summary>
+        public List<GhBot> Off;
+        public double Fund, FundDay;
     }
 
     /// <summary>PK của người chơi (giang hồ vòng 6, save bản 23): chế độ "luyen", "chien", "dosat"; điểm PK; cừu nhân (id bot đã giết người chơi)</summary>
@@ -96,6 +102,8 @@ namespace LacKiem.Sim
         /// </summary>
         public double Pal, Met, Pk;
         public string MetWhy;
+        /// <summary>Quỹ giang hồ đã nâng cho bot này (trường tùy chọn): số bậc phẩm chất đồ thêm (0..2), cấp cường hóa mọi món</summary>
+        public double Gear, Plus;
     }
 
     /// <summary>

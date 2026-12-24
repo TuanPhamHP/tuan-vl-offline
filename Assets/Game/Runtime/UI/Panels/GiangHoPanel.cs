@@ -31,6 +31,7 @@ namespace LacKiem.Runtime.UI
             var on = g.Gh.FindAll(x => x.On && (filter == 0 || filter == 1 && x.S.Map == g.Map.Def.Id || filter == 2 && x.Def.Sect == g.C.Sect || filter == 3 && x.Stall && x.S.Map == g.Map.Def.Id));
             on.Sort((a, b) => b.S.Lvl != a.S.Lvl ? b.S.Lvl.CompareTo(a.S.Lvl) : string.CompareOrdinal(a.Def.Id, b.Def.Id));
             Body.Add(Lbl($"Đang online {Fmt.Num(g.GhOnline())}/{Fmt.Num(g.Gh.Count)} người. Trên map này có {Fmt.Num(g.Pcs.Count)} người hiện quanh bạn.", 14, "#f3d27a", true));
+            if (g.Offs.Count > 0) Body.Add(Lbl($"Chợ ủy thác giữa thành: {Fmt.Num(g.Offs.Count)} sạp đang treo. Quỹ giang hồ (tiền sạp ủy thác bán được, sang ngày nâng đồ cho các cao thủ chăm cày): {Fmt.Money(g.GhFund)}.", 13, "#c9c2b2", true));
             var fr = Row(true); fr.style.marginTop = 6; fr.style.marginBottom = 4;
             for (int i = 0; i < FILTERS.Length; i++) { int k = i; fr.Add(GearUi.Toggle(FILTERS[i], filter == i, () => { filter = k; Host.Refresh(); })); }
             // Vòng 8: sang bảng Hảo hữu, Xếp hạng

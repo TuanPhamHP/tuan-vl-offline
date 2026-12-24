@@ -157,6 +157,33 @@ namespace LacKiem.Data
         /// <summary>Giá rao bán của bot: giá thương nhân thu mua (Items.SellPrice) nhân PRICE_K, rồi nhân theo máu buôn bán (tạm, vòng 4 làm giá thị trường)</summary>
         public const double PRICE_K = 150;
 
+        /// <summary>
+        /// Sạp ủy thác offline (chủ dự án 24/12/2026): dàn chủ sạp riêng, không bao giờ online, chỉ ngồi bày bán quanh quảng trường giữa
+        /// mỗi thành trong OFF_TOWNS. Mỗi thành OFF_MIN..OFF_MAX sạp (cố định theo thành) xếp lưới cách nhau OFF_STEP ô (chừa lối đủ hai
+        /// người đi qua), ô sạp và tám ô quanh phải trống, cách NPC ít nhất OFF_NPC_GAP ô, cách điểm vào thành OFF_ENTRY_GAP ô; quảng trường
+        /// là chỗ thoáng nhất trong OFF_SEEK ô quanh giữa đám NPC của thành, chưa đủ chỗ thì nới dần bán kính từ OFF_R
+        /// </summary>
+        public static readonly string[] OFF_TOWNS = { "jx100", "jx150", "jx200", "jx300", "jx350", "jx400" };
+        public const int OFF_MIN = 30, OFF_MAX = 50;
+        public const double OFF_STEP = 3, OFF_NPC_GAP = 2.5, OFF_ENTRY_GAP = 4, OFF_SEEK = 24, OFF_R = 15;
+        /// <summary>
+        /// Hàng sạp ủy thác mỗi ngày: OFF_ITEMS món đồ cấp người chơi + OFF_LVL_MIN..OFF_LVL_MAX, OFF_HIEM_P phần bậc Hiếm (còn lại Tốt);
+        /// mỗi thành mỗi ngày OFF_RARE_DAY món Cực phẩm; 1..OFF_GOODS món hàng mua bằng linh thạch ở Ngự Các (giá sạp như STALL_GOODS_LIST
+        /// nhân OFF_GOODS_K). Giá đồ như sạp bot thường nhân OFF_PRICE_K (ủy thác không mặc cả). Mỗi món có OFF_SELL_P phần bị người khác
+        /// mua mất trong ngày (Cực phẩm OFF_SELL_RARE), giờ bán cố định theo món
+        /// </summary>
+        public const int OFF_ITEMS = 5, OFF_GOODS = 3, OFF_RARE_DAY = 2;
+        public const double OFF_LVL_MIN = 2, OFF_LVL_MAX = 10, OFF_HIEM_P = 0.9, OFF_GOODS_K = 1.2, OFF_PRICE_K = 1.15, OFF_SELL_P = 0.3, OFF_SELL_RARE = 0.6;
+        /// <summary>
+        /// Quỹ giang hồ: tiền sạp ủy thác bán được (người chơi mua thì vào ngay; người khác mua thì cộng lúc sang ngày theo kỳ vọng của cả
+        /// các thành) dùng nâng đồ cho FUND_TOP bot chăm cày, hiếu chiến nhất: mỗi lần mua lên cấp rẻ nhất trong số đó, cường hóa lên n + 1
+        /// tốn FUND_PLUS_COST × (n + 1)² × cấp ÷ 10 đồng (tối đa FUND_PLUS_MAX), đổi bộ đồ lên bậc kế (Hiếm, Cực phẩm) tốn FUND_GEAR_COST
+        /// theo bậc × cấp ÷ 10. Vắng lâu thì tính tối đa OFF_DAYS_MAX ngày
+        /// </summary>
+        public const int FUND_TOP = 40, OFF_DAYS_MAX = 7, FUND_NEWS = 3;
+        public const double FUND_PLUS_COST = 20000, FUND_PLUS_MAX = 12;
+        public static readonly double[] FUND_GEAR_COST = { 3000000, 12000000 };
+
         /// <summary>Cấp tăng mỗi giờ online theo cấp hiện tại (trước khi nhân Rate và độ chăm cày)</summary>
         public static double LvlPerHour(double lvl) => lvl < 20 ? 1.6 : lvl < 40 ? 0.9 : lvl < 60 ? 0.5 : lvl < 80 ? 0.2 : lvl < 100 ? 0.08 : 0.03;
 

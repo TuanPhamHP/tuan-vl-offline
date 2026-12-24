@@ -21,18 +21,22 @@ namespace LacKiem.Sim
         /// <summary>Phần trăm giảm (đặt khi mặc cả được) cho chỗ trống {n} của câu nói; âm là không đặt</summary>
         double ghN = -1;
 
-        public GhLive GhById(string id) { if (id == null) return null; foreach (var g in Gh) if (g.Def.Id == id) return g; return null; }
+        public GhLive GhById(string id) { if (id == null) return null; if (IsOff(id)) return OffById(id); foreach (var g in Gh) if (g.Def.Id == id) return g; return null; }
 
         /// <summary>Bot đang online, đang bày sạp</summary>
         public bool StallOpen(string botId) { var g = GhById(botId); return g != null && g.On && g.Stall; }
         /// <summary>Bảng hiệu sạp của bot; null nếu không bày</summary>
         public string StallSign(string botId) { var g = GhById(botId); return g != null && g.On && g.Stall ? g.Sign : null; }
         /// <summary>Bảng hiệu sạp của một bot hiện thân (Hud vẽ trên đầu); null nếu không bày</summary>
-        public string PcSign(Actor a) => pcs.TryGetValue(a.Id, out var s) && s.G.On && s.G.Stall ? s.G.Sign : null;
-        /// <summary>Id bot giang hồ của một bot hiện thân</summary>
-        public string PcBotId(Actor a) => pcs.TryGetValue(a.Id, out var s) ? s.G.Def.Id : null;
-        /// <summary>Bot hiện thân của bot có id này trên map đang đứng; null nếu không có</summary>
-        public Actor StallActor(string botId) { foreach (var a in Pcs) if (pcs[a.Id].G.Def.Id == botId) return a; return null; }
+        public string PcSign(Actor a) => pcs.TryGetValue(a.Id, out var s) ? (s.G.On && s.G.Stall ? s.G.Sign : null) : OffSign(a);
+        /// <summary>Id bot giang hồ của một bot hiện thân (cả chủ sạp ủy thác)</summary>
+        public string PcBotId(Actor a) => pcs.TryGetValue(a.Id, out var s) ? s.G.Def.Id : OffDefOf(a)?.Id;
+        /// <summary>Bot hiện thân (hay chủ sạp ủy thác) của bot có id này trên map đang đứng; null nếu không có</summary>
+        public Actor StallActor(string botId)
+        {
+            if (IsOff(botId)) { foreach (var a in Offs) if (offOf[a.Id].Def.Id == botId) return a; return null; }
+            foreach (var a in Pcs) if (pcs[a.Id].G.Def.Id == botId) return a; return null;
+        }
         /// <summary>Bot đang bày sạp ở map người chơi đang đứng</summary>
         public List<GhLive> StallsHere() { var r = new List<GhLive>(); foreach (var g in Gh) if (g.On && g.Stall && g.S.Map == Map.Def.Id) r.Add(g); return r; }
         /// <summary>Sạp đang bày gần người chơi (trong STALL_R ô); null nếu không có</summary>
@@ -40,6 +44,7 @@ namespace LacKiem.Sim
         {
             Actor best = null; double bd = GiangHo.STALL_R;
             foreach (var a in Pcs) { if (a.Hp <= 0 || !pcs[a.Id].G.Stall) continue; double d = Dist(a.X, a.Y, Player.X, Player.Y); if (d < bd) { bd = d; best = a; } }
+            foreach (var a in Offs) { double d = Dist(a.X, a.Y, Player.X, Player.Y); if (d < bd) { bd = d; best = a; } }
             return best;
         }
 
@@ -54,8 +59,16 @@ namespace LacKiem.Sim
             double day = Economy.DayOf(C.Epoch); var s = g.S;
             if (s.StallDay != day) { s.StallDay = day; s.StallLvl = Math.Max(1, Math.Floor(s.Lvl)); s.Sold = new List<double>(); s.Bought = new List<double>(); }
             if (s.StallLvl <= 0) s.StallLvl = Math.Max(1, Math.Floor(s.Lvl));
-            if (!stalls.TryGetValue(id, out var sc) || sc.Day != day) { sc = StallMake(g, day); stalls[id] = sc; }
-            for (int i = 0; i < sc.Wares.Count; i++) { int n = 0; if (s.Sold != null) foreach (var k in s.Sold) if (k == i) n++; sc.Wares[i].Left = Math.Max(0, sc.Wares[i].N - n); }
+            bool off = IsOff(id);
+            if (!stalls.TryGetValue(id, out var sc) || sc.Day != day) { sc = off ? OffMake(g, day) : StallMake(g, day); stalls[id] = sc; }
+            for (int i = 0; i < sc.Wares.Count; i++)
+            {
+                int n = 0; if (s.Sold != null) foreach (var k in s.Sold) if (k == i) n++;
+                // Sạp ủy thác: thêm phần người khác đã mua mất tới giờ này (món đồ người chơi đã mua thì không tính lần nữa)
+                double others = off ? OffSoldToOthers(id, day, i, sc.Wares[i]) : 0;
+                double used = sc.Wares[i].It != null ? Math.Max(n, others) : n + others;
+                sc.Wares[i].Left = Math.Max(0, sc.Wares[i].N - used);
+            }
             for (int i = 0; i < sc.Buys.Count; i++) sc.Buys[i].Left = Math.Max(0, sc.Buys[i].N - (s.Bought != null && i < s.Bought.Count ? s.Bought[i] : 0));
             return sc;
         }
@@ -152,11 +165,14 @@ namespace LacKiem.Sim
         {
             if (StallBuyWhy(botId, i) != null) return false;
             var g = GhById(botId); var w = StallWares(botId)[i]; double price = StallPriceNow(botId, w);
-            C.Money -= price; g.S.Money += price; g.S.Sold.Add(i);
+            bool off = IsOff(botId);
+            C.Money -= price; g.S.Sold.Add(i); if (off) OffBought(g, i, price); else g.S.Money += price;
             string name;
             if (w.It != null) { var it = w.It; it.Id = C.NextId++; C.Bag.Add(it); name = Items.ItemName(it) + (it.Plus > 0 ? " +" + Js.Num(it.Plus) : ""); w.It = null; stalls.Remove(botId); }
             else { var key = Shops.MatKey(w.Goods, false); C.Mats[key] = C.Mats[key] + 1; name = ItemLooks.Goods(w.Goods)?.Name ?? w.Goods; }
-            Log($"Đã mua {name} ở sạp {g.Def.Name}.", "good"); Rev++; GhFr(g, GiangHo.FR_STALL); GhMet(g, "bán cho bạn ở sạp");
+            Log($"Đã mua {name} ở sạp {g.Def.Name}.", "good"); Rev++;
+            if (off) return true;
+            GhFr(g, GiangHo.FR_STALL); GhMet(g, "bán cho bạn ở sạp");
             if (GhChatK > 0 && GhNext() < 0.7) GhSay(g, "ln", "cam_on_mua", 0.5, null, true);
             return true;
         }

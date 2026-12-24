@@ -137,7 +137,7 @@ namespace LacKiem.Runtime
             int seed = (int)(DateTime.UtcNow.Ticks % 1000000000L);
             G = new Game(c, seed);
             // Giang hồ 100 người chơi ảo (Sim/Game.GiangHo.cs): chỉ bật trong game, sim và test để tắt; số bot hiện thân theo mức đồ họa
-            G.GhOn = true; G.GhViewCap = Quality.Low ? 10 : 24; G.GhChatK = GhChat;
+            G.GhOn = true; G.GhViewCap = Quality.Low ? 10 : 24; G.OffViewCap = Quality.Low ? 12 : 36; G.GhChatK = GhChat;
             B = new BotT(G);
             G.Events.Clear();
             c.Epoch = Math.Max(c.Epoch, now);

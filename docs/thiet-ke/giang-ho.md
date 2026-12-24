@@ -38,6 +38,7 @@ Mỗi vòng ra bản chạy được, chủ dự án bấm Play thử rồi góp
 | 6 | PK: chế độ, điểm PK, tên đỏ, cừu nhân, bot hiếu chiến, báo thù | Xong lõi và test (23/12/2026); cân bằng PvP chờ chủ dự án thử |
 | 7 | Đội bot đi Tàng Kiếm, tuyển người chơi; boss map; lập đội chỉ lấy bot đang online | Xong lõi và test (23/12/2026) |
 | 8 | Trồng cây, hôi trái, hảo hữu, xếp hạng | Xong lõi và test (23/12/2026); tên các bảng, câu thoại mới chờ chủ dự án duyệt cùng kho câu |
+| 8b | Sạp ủy thác offline giữa sáu thành lớn, quỹ giang hồ nâng đồ cho bot chăm cày (mục 11b) | Xong lõi và test (24/12/2026) |
 | 9 | Chat bằng AI qua Worker (sau đồng bộ save vòng 2); hồ sơ bot và xếp hạng lên D1 | |
 
 ## 3. Tầng thế giới (vòng 1)
@@ -122,12 +123,34 @@ Mỗi vòng ra bản chạy được, chủ dự án bấm Play thử rồi góp
 
 Đã dò và giải ngày 23/12/2026 (script nháp, chưa đưa vào `Tools/Jx2Gen`): cấu hình là tệp băm `02a39b43` (bản `shiina`, 159 mục `[FaceK]` với `Tip` tên TCVN3, `Text` mã gõ như `:)` `:D` `(dz)` `(bye)`, `Spr` đường dẫn tranh), tranh ở `\UImage\表情符等\*.spr`, phần lớn 20 × 20, 22 biểu cảm động (nhịp khung trong đầu tệp `.spr`, đơn vị đoán là ms). Mục 1–74 và 143, 158, 159 là biểu cảm; 75–142 là chữ số, chữ "Né", "Kháng", "Kinh nghiệm" cho tin hệ thống. Client chèn tranh bằng `<pic=K−1>`. Thiếu tranh mục 144–157 (biểu tượng danh vọng) trong pak. Cửa sổ chọn biểu cảm `ui/fb65a16c` (11 × 2 ô 20 × 20), nút mở `b表情图标_a.spr`. Bộ giải dùng lại `jxpak`, `spr`, `jxmap.tcvn3` ở `~/personal/jx2-assets/tools/map` như `gen_ui.py`.
 
+## 11b. Sạp ủy thác offline (24/12/2026)
+
+Chủ dự án đặt: bot bày bán offline ở giữa các thành, chỗ ngồi cách nhau đủ để hai nhân vật đi qua, mỗi thành khoảng 30 tới 50 bot chỉ ngồi bày bán; đồ hầu hết cấp cao bậc Hiếm trở lên và đồ mua bằng linh thạch; tiền bán được sung vào quỹ cho các bot active mạnh lên. Agent tự quyết phần còn lại (chủ dự án không hỏi lại), chỗ nào không hợp thì sửa ở đây:
+
+- **Ai bày:** một dàn chủ sạp riêng, không nằm trong 100 bot, không bao giờ online. Sáu thành lớn (Tuyền Châu, Dương Châu, Biện Kinh, Thành Đô, Tương Dương, Đại Lý phủ), mỗi thành 30 tới 50 sạp, số cố định theo thành. Tên ghép danh xưng với biệt danh hay tên game thủ viết liền, không trùng trong thành; phái, nhánh, giới tính, đồ mặc cố định theo người.
+- **Chỗ ngồi:** quảng trường là điểm thoáng nhất trong 24 ô quanh giữa đám NPC của thành (gần như giữa map). Sạp xếp lưới cách nhau 3 ô, chừa lối khoảng hai ô cho hai người đi; ô sạp và tám ô quanh phải trống, cách NPC 2,5 ô, cách cổng 3,5 ô, cách điểm vào thành 4 ô. Bot online đi bày sạp không ngồi đè lên chợ ủy thác.
+- **Hình:** chủ sạp ngồi thiền (động tác 打坐 của JX2) bằng đúng model người chơi, tên xám nhạt, bảng hiệu vàng như sạp thường. Chỉ dựng model cho người trong khung máy quay, gần người chơi trước: điện thoại tối đa 12 người, máy tính 36.
+- **Hàng mỗi ngày:** cố định theo sạp và ngày.
+  - 5 món đồ cấp người chơi + 2 tới 10: 90% bậc Hiếm, còn lại Tốt, 40% có cường hóa +1 tới +8, một nửa hợp nhánh và giới tính người chơi. Mỗi thành mỗi ngày 2 món Cực phẩm.
+  - 1 tới 3 món hàng mua bằng linh thạch ở Ngự Các (danh sách và giá như sạp bot), giá nhân 1,2.
+  - Giá đồ như sạp bot nhân 1,15. Không mặc cả, không thu mua.
+- **Người khác mua:** mỗi món có 30% bị người khác mua mất trong ngày (Cực phẩm 60%), vào giờ cố định theo món, nên tới muộn thì sạp vơi dần.
+- **Mua:** chạm chủ sạp, đứng trong 3 ô thì mở bảng Sạp hàng như sạp bot. Món đã mua ghi vào save (`GhWorld.Off`), nạp lại trong ngày vẫn đã bán. Nhắn Mật cho chủ sạp thì nhận câu tự trả lời "đang ủy thác".
+- **Quỹ giang hồ** (`GhWorld.Fund`, hiện ở bảng Giang hồ):
+  - Người chơi mua thì tiền vào quỹ ngay. Phần người khác mua thì cộng lúc sang ngày, theo kỳ vọng của cả sáu thành: số sạp × 5 món × 30% × giá một món Hiếm cấp người chơi + 6. Vắng lâu thì tính tối đa 7 ngày.
+  - Sang ngày, quỹ nâng đồ cho 40 bot chăm cày cộng hiếu chiến nhất. Mỗi lần mua lần nâng rẻ nhất trong số đó:
+    - cường hóa mọi món lên n + 1: 20.000 × (n + 1)² × cấp ÷ 10 đồng, tối đa +12;
+    - đổi cả bộ lên bậc Hiếm, rồi Cực phẩm: 3 triệu, 12 triệu × cấp ÷ 10.
+  - Đồ của bot hiện thân, lực chiến trên bảng xếp hạng theo phần đã nâng, nên bot PK mạnh dần theo thời gian.
+  - Thông báo hệ thống khi bot cường hóa từ +8 hay đổi bộ đồ, tối đa 3 tin mỗi lần sang ngày.
+  - Ước tính ở cấp 40: quỹ có khoảng 28 vàng mỗi ngày, 40 bot lên khoảng +6 sau hai tuần.
+
 ## 12. Chưa chốt
 
 - Có làm cửa sổ chọn biểu cảm như JX2 (11 × 2 ô) và cho biểu cảm động không.
 - Số món Cực phẩm bot bán mỗi ngày (đang 3) và giá đồ trên sạp (đang giá thương nhân thu mua × 150) chờ chủ dự án thử rồi chỉnh.
 - Vòng 8: trần 15 trái hôi mỗi ngày, tỉ lệ bot trồng cây (8%), ngưỡng nhận kết bạn (thân thiện 25) chờ chủ dự án thử. Hình riêng của kẻ hôi trái vô danh (khi không có bot online) vẫn chờ agent thiết kế.
-- Đợt tiếp theo (chủ dự án đặt 23/12/2026): bot bày bán ủy thác offline. Một nhóm bot chỉ ngồi bày sạp khi offline, kiếm tiền rồi chuyển hết cho các bot khác để chúng mạnh lên. Làm vậy thì sạp không còn lấy bớt bot đang luyện công, phó bản như cách tăng sạp gấp ba hiện nay (mục 6). Cần chốt: bot nào ủy thác (máu buôn bán cao, hay một nhóm riêng không bao giờ online), sạp ủy thác có trả lời tin Mật, mặc cả không, tiền chuyển cho bot nào và đổi thành gì (cấp, đồ), số sạp ủy thác mỗi thành.
+- Sạp ủy thác offline đã làm (mục 11b). Chờ chủ dự án thử: tên chủ sạp, bảng hiệu, câu tự trả lời (agent viết, chưa duyệt); số sạp, giá, phần bị người khác mua, giá nâng đồ của quỹ; có nên giảm sạp bot online (mục 6) khi đã có chợ ủy thác không.
 
 ## 13. Chỗ trong code
 
@@ -152,4 +175,5 @@ Mỗi vòng ra bản chạy được, chủ dự án bấm Play thử rồi góp
 | Bảng Giang hồ, tần suất chat | `Runtime/UI/Panels/GiangHoPanel.cs` (id "online", mở bằng nút nhanh `@online` trong `HudChat.CHIPS`); `App.GhChat` (PlayerPrefs `lk_gh_chat`) đặt `Game.GhChatK`, chỉnh ở `SettingsPanel.ViewTab` |
 | Vẽ bot hiện thân | `WorldView` (vòng `g.Pcs`, nhánh Hero3D chung với đồng đội), tên trên đầu ở `Hud.Overlay` (`NAME_PC`) |
 | Nhật ký | `HudLayout`: tab Tổng hợp, Thế giới (gồm Lân cận), Rao bán, Chiến đấu, Hệ thống; tone `tg`, `ln`, `rb`, `ht` (màu ở `Hud.TONE`) |
-| Test | `Assets/Game/Tests/EditMode/GiangHoTests.cs` |
+| Sạp ủy thác offline, quỹ giang hồ | `Core/Sim/Game.GiangHo.Offline.cs` (`Offs`, `OffCount`, `OffDef`, `OffSpots`, `OffSync`, `OffMake`, `OffSoldToOthers`, `OffNewDay`, `FundSpend`); hằng số `GiangHo.OFF_*`, `FUND_*`; tên, bảng hiệu ở `GiangHoTalk.OFF_*`; lưu `GhWorld.Off`, `Fund`, `FundDay`, `GhBot.Gear`, `Plus` (đọc ở `PcChar`); bảng Sạp hàng dùng chung qua id `uy_<thành>_<số>` (`GhById`, `StallGet`, `StallBuy`); vẽ ở `WorldView.OffDraw` (trần `Game.OffViewCap`), tên và bảng hiệu ở `Hud.Overlay` |
+| Test | `Assets/Game/Tests/EditMode/GiangHoTests.cs`, `UyThacTests.cs` |

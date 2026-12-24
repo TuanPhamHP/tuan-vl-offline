@@ -76,7 +76,7 @@ namespace LacKiem.Sim
         /// <summary>Giây còn lại tới lúc đồng đội đang gục đứng dậy (khung tổ đội hiện)</summary>
         public double AllyDownLeft(Actor a) => ally.TryGetValue(a.Id, out var s) && a.Hp <= 0 ? Math.Max(0, s.Down) : 0;
         /// <summary>Nhân vật (phái, giới tính, đồ) của một đồng đội hay bot giang hồ hiện thân, cho renderer dựng model như người chơi</summary>
-        public Char AllyChar(Actor a) => ally.TryGetValue(a.Id, out var s) ? s.C : pcs.TryGetValue(a.Id, out var q) ? q.C : null;
+        public Char AllyChar(Actor a) => ally.TryGetValue(a.Id, out var s) ? s.C : pcs.TryGetValue(a.Id, out var q) ? q.C : a.Kind == "off" ? OffChar(a) : null;
         /// <summary>Số lần ra đòn và id chiêu vừa ra của đồng đội hay bot giang hồ hiện thân (renderer so số lần để phát động tác đánh, tung chiêu)</summary>
         public int AllyCastN(Actor a, out string skill)
         {

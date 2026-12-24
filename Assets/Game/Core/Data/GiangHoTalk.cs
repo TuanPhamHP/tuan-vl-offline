@@ -220,6 +220,31 @@ namespace LacKiem.Data
             "Đồ cũ còn tốt", "Bao rẻ, bao đẹp", "Ghé xem đi đại hiệp", "Giá cả thương lượng", "Đồ nhặt được, bán lấy tiền thuốc",
         };
 
+        /// <summary>
+        /// Chủ sạp ủy thác offline (agent viết 24/12/2026, chờ duyệt cùng kho câu): tên ghép danh xưng với biệt danh, hay tên kiểu game thủ
+        /// viết liền; bảng hiệu riêng của sạp ủy thác; câu tự trả lời khi bị nhắn Mật
+        /// </summary>
+        public static readonly string[] OFF_TITLE = { "Lão", "Tiểu", "Đại", "Bà", "Chú", "Cô", "Anh", "Chị", "Thím", "Bác", "Cụ", "Nàng" };
+        public static readonly string[] OFF_NICK =
+        {
+            "Buôn Đồ Cổ", "Bán Dạo", "Giàu Nứt Vách", "Treo Sạp", "Chợ Đêm", "Tham Lời", "Nghiện Buôn", "Ngủ Quên", "Đi Vắng", "Mê Tiền", "Hét Giá",
+            "Ế Hàng", "Gánh Hàng", "Sạp Nhỏ", "Chốt Đơn", "Xả Kho", "Lời Lãi", "Bán Rong", "Tính Toán", "Keo Kiệt", "Hào Phóng", "Đếm Tiền",
+            "Mặc Cả", "Buôn Bạc", "Ôm Hàng", "Săn Đồ", "Lướt Sóng", "Chờ Giá", "Bán Lỗ", "Phát Tài",
+        };
+        public static readonly string[] OFF_GAMER =
+        {
+            "ShopDoXin", "TiemDoCo", "BanDoReVL", "HangHotGiaMem", "ShopUyThac", "ChoDenTuyenChau", "XaKhoCuoiTuan", "DoHiemGiaHoi", "BuonDoKiemCom",
+            "TreoSapDiNgu", "ShopNhaNgheo", "DaiLyDoCo", "VuaDoHiem", "ShopChinhChu", "TiemNhoGocPho", "BanXongNghi", "ThanhLyGap", "DoXinBaoTest",
+            "ShopCuaMeBe", "TiemTapHoaVL", "NguoiBanDem", "ShopKhongMacCa", "KhoDoCuaDai", "ThuongGiaVoLam",
+        };
+        public static readonly string[] OFF_SIGN =
+        {
+            "Ủy thác: đồ Hiếm giá tốt", "Chủ đi vắng, cứ chọn món", "Đồ xịn, giá niêm yết", "Hàng Ngự Các giá mềm", "Không mặc cả, bán đúng giá",
+            "Đồ cấp cao, ai cần thì lấy", "Treo sạp qua đêm", "Bán xong đi ngủ", "Xả đồ Hiếm", "Tiệm đồ cũ chính chủ", "Đồ tốt không lo ế",
+            "Hàng hiếm về mỗi sáng",
+        };
+        public static readonly string[] OFF_REPLY = { "[Tự trả lời] Đang ủy thác bày bán, đại hiệp cứ chọn món trên sạp nhé." };
+
         /// <summary>Thông báo hệ thống do bot gây ra: {name}, {lvl}, {item}, {n}</summary>
         public static readonly string[] SYS_LVL = { "Chúc mừng {name} đạt cấp {lvl}!" };
         public static readonly string[] SYS_ENH_OK = { "{name} cường hóa {item} lên +{n} thành công!" };

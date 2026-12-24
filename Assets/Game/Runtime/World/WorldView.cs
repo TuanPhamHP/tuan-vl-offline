@@ -742,6 +742,7 @@ namespace LacKiem.Runtime
             // Bot giang hồ hiện thân (người chơi ảo lạ, Sim/Game.GiangHo.Pc.cs): cùng model người chơi như đồng đội
             // Bot đang giao chiến (PK) nằm tạm trong g.Mobs và đã vẽ ở vòng quái phía trên (có khuôn quái Def), không vẽ lần nữa
             foreach (var m in g.Pcs) if (m.Def == null) Actor(m, al, PET, Color.white);
+            OffDraw(g, al);
             gone.Clear();
             foreach (var kv in actors) if (!kv.Value.Seen) gone.Add(kv.Key);
             foreach (var id in gone) { Destroy(actors[id].T.gameObject); actors.Remove(id); }
@@ -823,12 +824,15 @@ namespace LacKiem.Runtime
                 return;
             }
             // Đồng đội bot (người chơi ảo): dùng đúng model người chơi (Hero3D, model JX2 theo giới tính và đồ đang mặc), chủ dự án 22/12/2026
-            if ((a.Kind == "ally" || a.Kind == "pc") && hero != null)
+            if ((a.Kind == "ally" || a.Kind == "pc" || a.Kind == "off") && hero != null)
             {
                 var ac = app.G.AllyChar(a);
                 if (ac != null && AllyHero(a, ac) is Hero3D h)
                 {
                     av.Body.enabled = false; av.Head.enabled = false;
+                    // Chủ sạp ủy thác ngồi thiền giữ dáng (Hero3D không có chuỗi cầm khúc cho id này nên ngồi 打坐)
+                    // Không cầm binh khí khi ngồi (tay đặt trên gối, binh khí chĩa ngang ra trông lạ)
+                    if (a.Kind == "off") { h.DrawAs(a, pos, Time.unscaledDeltaTime, false, ac.Sect, null, false, null, false, OFF_SIT); return; }
                     int n = app.G.AllyCastN(a, out var sk);
                     if (!allyCast.TryGetValue(a.Id, out var seen) || seen != n) { allyCast[a.Id] = n; if (seen != 0 || n != 0) h.Cast(sk); }
                     h.DrawAs(a, pos, Time.unscaledDeltaTime, false, ac.Sect, ac.Equip?["weapon"], false, null, true);
@@ -841,6 +845,31 @@ namespace LacKiem.Runtime
             bool flash = (a.Flash ?? 0) > 0;
             var bc = flash ? Color.Lerp(body, Color.white, 0.7f) : body; if (dead) bc.a = 0.45f;
             av.Body.color = bc; av.Head.color = head;
+        }
+
+        /// <summary>Id giả của "cầm khúc" cho chủ sạp ủy thác: không có chuỗi động tác nên Hero3D ngồi thiền giữ khung cuối</summary>
+        const string OFF_SIT = "uy_thac_ngoi";
+        /// <summary>Chủ sạp ủy thác đang có model (đang được vẽ): HUD chỉ dựng tên, bảng hiệu cho người này</summary>
+        public bool OffShown(Actor a) => allyHero.ContainsKey(a.Id);
+        readonly List<(Actor a, float d)> offPick = new List<(Actor, float)>();
+        /// <summary>
+        /// Chủ sạp ủy thác (Game.Offs): chỉ dựng model cho người trong khung máy quay cộng lề, ưu tiên người đã có model rồi người gần người
+        /// chơi, tối đa g.OffViewCap người; người ra khỏi lề lớn thì bỏ model (WorldView dọn actor không vẽ)
+        /// </summary>
+        void OffDraw(Game g, float al)
+        {
+            if (g.Offs.Count == 0) return;
+            float hw = Cam.orthographicSize * Cam.aspect, hh = Cam.orthographicSize; var cp = Cam.transform.position; var pl = g.Player;
+            offPick.Clear();
+            foreach (var a in g.Offs)
+            {
+                var w = Iso.W(a.X, a.Y); bool has = allyHero.ContainsKey(a.Id); float m = has ? 3f : 1.2f;
+                if (Mathf.Abs(w.x - cp.x) > hw + m || Mathf.Abs(w.y - cp.y) > hh + m) continue;
+                float d = Mathf.Sqrt((float)((a.X - pl.X) * (a.X - pl.X) + (a.Y - pl.Y) * (a.Y - pl.Y))) - (has ? 6 : 0);
+                offPick.Add((a, d));
+            }
+            offPick.Sort((x, y) => x.d.CompareTo(y.d));
+            for (int i = 0; i < offPick.Count && i < g.OffViewCap; i++) Actor(offPick[i].a, al, PET, Color.white);
         }
 
         void Ring(Game g, double id, float al, Color col)
@@ -880,6 +909,8 @@ namespace LacKiem.Runtime
         {
             var w = ScreenToWorld(screen); Actor best = null; float bd = 1e9f;
             foreach (var a in g.Pcs) if (a.Hp > 0 && Hit(w, a.X, a.Y, SizeOf(a), out var d) && d < bd) { bd = d; best = a; }
+            // Chủ sạp ủy thác đang có model (người không vẽ thì không chạm được)
+            foreach (var a in g.Offs) if (allyHero.ContainsKey(a.Id) && Hit(w, a.X, a.Y, SizeOf(a), out var d) && d < bd) { bd = d; best = a; }
             return best;
         }
 

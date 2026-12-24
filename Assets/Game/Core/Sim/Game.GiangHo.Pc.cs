@@ -50,7 +50,7 @@ namespace LacKiem.Sim
         /// <summary>Bong bóng chat trên đầu một bot hiện thân; null khi không có</summary>
         public string PcBubble(Actor a) => pcs.TryGetValue(a.Id, out var s) && s.BubbleT > 0 ? s.Bubble : null;
         /// <summary>Hồ sơ giang hồ của một bot hiện thân (tên, phái, tính cách)</summary>
-        public GhDef PcDef(Actor a) => pcs.TryGetValue(a.Id, out var s) ? s.G.Def : null;
+        public GhDef PcDef(Actor a) => pcs.TryGetValue(a.Id, out var s) ? s.G.Def : OffDefOf(a);
 
         /// <summary>Bỏ mọi bot hiện thân (đổi map, vào lôi đài, phó bản, Thử võ công)</summary>
         void PcClear() { foreach (var a in Pcs) PkForget(a); Pcs.Clear(); pcs.Clear(); ks.Clear(); }
@@ -126,10 +126,12 @@ namespace LacKiem.Sim
             c.Skills = sk;
             var rng = new Rng(GiangHo.Mix(GiangHo.Hash(d.Id), (uint)lv));
             var wts = Chars.WeaponTypesOf(c); string gender = d.Female ? "nu" : "nam";
+            // Quỹ giang hồ (sạp ủy thác) nâng phẩm chất, cường hóa đồ cho bot chăm cày, hiếu chiến (GhBot.Gear, Plus)
+            var gs = GhById(d.Id)?.S; double q = Math.Min(3, GiangHo.PC_GEAR_Q + (gs?.Gear ?? 0)), plus = gs?.Plus ?? 0;
             foreach (var sl in Items.SLOTS)
             {
-                var it = Items.MakeItem(rng, c.NextId++, sect, lv, GiangHo.PC_GEAR_Q, sl, null, sl == "weapon" && wts.Count > 0 ? wts[0] : null);
-                Items.ApplyJx2(it, gender, branch, true); c.Equip[sl] = it;
+                var it = Items.MakeItem(rng, c.NextId++, sect, lv, q, sl, null, sl == "weapon" && wts.Count > 0 ? wts[0] : null);
+                Items.ApplyJx2(it, gender, branch, true); it.Plus = plus; c.Equip[sl] = it;
             }
             return c;
         }
@@ -150,6 +152,8 @@ namespace LacKiem.Sim
                 if (at == null) continue;
                 first ??= at; bool clash = false;
                 foreach (var a in Pcs) if (pcs[a.Id].G.Stall && Dist(a.X, a.Y, at.X, at.Y) < GiangHo.STALL_GAP) { clash = true; break; }
+                // Không ngồi đè lên chợ ủy thác
+                if (!clash) foreach (var a in Offs) if (Dist(a.X, a.Y, at.X, at.Y) < GiangHo.OFF_STEP - 0.5) { clash = true; break; }
                 if (!clash) return at;
             }
             return first;

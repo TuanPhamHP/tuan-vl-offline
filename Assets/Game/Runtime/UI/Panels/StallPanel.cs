@@ -130,9 +130,11 @@ namespace LacKiem.Runtime.UI
             col.style.borderLeftColor = col.style.borderRightColor = col.style.borderTopColor = col.style.borderBottomColor = C("#3f7f74");
             col.style.paddingLeft = col.style.paddingRight = 10; col.style.paddingTop = col.style.paddingBottom = 8;
             col.Add(LblB($"Sạp của {bot.Def.Name}", 15, "#ffd36b"));
-            col.Add(Lbl($"{Skills.SECTS[bot.Def.Sect]?.Name}, cấp {Fmt.Num(Math.Floor(bot.S.Lvl))}", 12, GearUi.DIM));
+            bool off = Game.IsOff(BotId);
+            col.Add(Lbl($"{Skills.SECTS[bot.Def.Sect]?.Name}, cấp {Fmt.Num(Math.Floor(bot.S.Lvl))}" + (off ? " · đang ủy thác (offline)" : ""), 12, GearUi.DIM));
             double disc = g.StallDiscount(BotId);
-            col.Add(disc > 0 ? Lbl($"Đã mặc cả được: bớt {Fmt.Num(Math.Round(disc * 100))}% trong một lúc.", 12, "#9ff0c4")
+            if (off) col.Add(GearUi.Dim("Sạp ủy thác bán đúng giá niêm yết, không mặc cả. Tiền bán được vào quỹ giang hồ, sang ngày nâng đồ cho các cao thủ chăm cày.", 12));
+            else col.Add(disc > 0 ? Lbl($"Đã mặc cả được: bớt {Fmt.Num(Math.Round(disc * 100))}% trong một lúc.", 12, "#9ff0c4")
                              : GearUi.Dim("Muốn bớt giá thì bấm Nhắn tin rồi gõ \"bớt đi\".", 12));
             var a = g.StallActor(BotId);
             bool near = a != null && Vector2.Distance(new Vector2((float)a.X, (float)a.Y), new Vector2((float)g.Player.X, (float)g.Player.Y)) <= GiangHo.STALL_R + 0.5f;

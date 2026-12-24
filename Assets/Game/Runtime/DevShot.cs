@@ -480,11 +480,14 @@ namespace LacKiem.Runtime
                 // -lk-gh8 cùng -lk-tour: dựng sẵn cảnh giang hồ vòng 8 (hảo hữu, người gặp gần đây, cây của bot vừa chín cạnh người chơi)
                 if (hudGh8) { Gh8Seed(g); yield return new WaitForSecondsRealtime(1.5f); }
                 if (hudTheLuc) { TheLucSeed(g); yield return new WaitForSecondsRealtime(0.5f); }
+                // -lk-goto uythac: đứng giữa chợ ủy thác (cạnh sạp gần quảng trường nhất) rồi chờ dựng model
+                if (hudGoto == "uythac" && g.Offs.Count > 0) { var oa = g.Offs[0]; g.Player.X = g.Player.Px = oa.X + 1.5; g.Player.Y = g.Player.Py = oa.Y + 1.5; yield return new WaitForSecondsRealtime(6f); }
                 // -lk-panel cùng -lk-tour: mở bảng trước khi chụp từng map, chụp xong đóng lại; nhiều bảng (a,b) thì mỗi bảng một ảnh <tệp>_<map>_<bảng>.png
                 var shots = hudPanel != null ? hudPanel.Split(',') : new string[] { null };
                 foreach (var pn in shots)
                 {
                     // Bảng sạp của bot: chọn chủ sạp đầu tiên đang hiện thân, đứng sát sạp để mua được
+                    if (pn == "stall_uy" && g.Offs.Count > 0) { var ua = g.Offs[0]; LacKiem.Runtime.UI.StallPanel.BotId = g.PcBotId(ua); g.Player.X = ua.X + 1.2; g.Player.Y = ua.Y; }
                     if (pn == "stall") { var sa = g.Pcs.Find(x => g.PcSign(x) != null); if (sa != null) { LacKiem.Runtime.UI.StallPanel.BotId = g.PcDef(sa).Id; g.Player.X = sa.X + 1.2; g.Player.Y = sa.Y; } }
                     // Cửa sổ chat: dựng sẵn một lời hỏi mua (món đầu tiên trong túi) để soi dải Bán, Không bán
                     if (pn == "chat" && g.C.Bag.Count == 0) g.C.Bag.Add(LacKiem.Sim.Items.MakeItem(new LacKiem.Core.Rng(7), 9e6, g.C.Sect, g.C.Lvl, 2));
@@ -497,7 +500,7 @@ namespace LacKiem.Runtime
                     // "sm:<cảnh>[:plot|:detu|:kho|:pen|:board|:beast]": khu sơn môn Thế Lực (son_mon, dan, kho, detu, dien), có thể chọn sẵn ô 1, đệ tử đầu,
                     // món đầu trong kho, Linh thú viên, bảng ủy thác, thương nhân, linh thú đầu; thời tiết theo -lk-tlweather
                     // Cuối có "!" thì hủy mẻ đang luyện trước (chụp phần chọn đan phương, hỏa hầu), "+" thì lên cấp 2 (8 ô) trước
-                    string pid = pn, sm = pid != null && pid.StartsWith("sm:") ? pid.Substring(3) : null;
+                    string pid = pn == "stall_uy" ? "stall" : pn, sm = pid != null && pid.StartsWith("sm:") ? pid.Substring(3) : null;
                     if (sm != null)
                     {
                         string smn = sm.TrimEnd('!', '+');

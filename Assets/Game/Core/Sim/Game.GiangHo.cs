@@ -53,7 +53,7 @@ namespace LacKiem.Sim
             if (Gh.Count == 0) GhInit();
             ghClock += dt; ghStepT += dt; if (meSayT > 0) meSayT -= dt;
             if (ghStepT >= GiangHo.TICK) { GhStep(ghStepT); ghStepT = 0; }
-            GhChatTick(dt); PalTick(dt); GhTreeTick();
+            GhChatTick(dt); PalTick(dt); GhTreeTick(); OffSync();
             for (int i = 0; i < ghQ.Count;) { if (ghQ[i].At <= ghClock) { var m = ghQ[i]; ghQ.RemoveAt(i); GhSend(m); } else i++; }
         }
 
@@ -70,7 +70,7 @@ namespace LacKiem.Sim
             // Lâu không mở game: bot vẫn lên cấp, kiếm tiền theo lịch online của từng giờ đã qua
             double gapH = Math.Min(GiangHo.CATCH_MAX_H, Math.Max(0, (C.Epoch - w.T) / 3600e3));
             if (gapH >= 1) GhCatch(w.T, gapH);
-            w.T = C.Epoch;
+            w.T = C.Epoch; OffNewDay(Economy.DayOf(C.Epoch));
             // Lúc mở game: ai đang online thì đã online sẵn (không chào hàng loạt)
             foreach (var g in Gh) { g.On = !GhAway(g, C.Epoch) && GhNext() < GiangHo.OnlineP(g.Def, C.Epoch); if (g.On) GhPickAct(g); }
         }
@@ -110,7 +110,7 @@ namespace LacKiem.Sim
         /// <summary>Qua ngày mới: vài bot bỏ game vài ngày (cố định theo bot và ngày)</summary>
         void GhNewDay(double day, double now)
         {
-            C.Gh.Day = day;
+            C.Gh.Day = day; OffNewDay(day);
             foreach (var g in Gh)
             {
                 if (GhAway(g, now) || GiangHo.DayRoll(g.Def, day, 21) >= GiangHo.QUIT_P) continue;
@@ -476,7 +476,15 @@ namespace LacKiem.Sim
             if (Gh.Count == 0 || text.Length < 2 || text[0] != '@') return false;
             var t = ChatCmd.Fold(text.Substring(1)); GhLive to = null; int best = 0;
             foreach (var g in Gh) { var fn = ChatCmd.Fold(g.Def.Name); if (fn.Length > best && (t == fn || t.StartsWith(fn + " "))) { to = g; best = fn.Length; } }
+            // Chủ sạp ủy thác ở thành này: tự trả lời rằng đang ủy thác
+            foreach (var g in offById.Values) { var fn = ChatCmd.Fold(g.Def.Name); if (fn.Length > best && (t == fn || t.StartsWith(fn + " "))) { to = g; best = fn.Length; } }
             if (to == null) { Log("Không có ai tên như vậy trong giang hồ.", "info"); return true; }
+            if (IsOff(to.Def.Id))
+            {
+                var ws = text.Substring(1).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries); int sk = to.Def.Name.Split(' ').Length;
+                Log($"Gửi {to.Def.Name}: {(ws.Length > sk ? string.Join(" ", ws, sk, ws.Length - sk) : "")}", "mat");
+                Log($"{to.Def.Name}: {GiangHoTalk.OFF_REPLY[0]}", "mat"); return true;
+            }
             // Nội dung là các chữ sau tên (tên có bao nhiêu chữ thì bỏ bấy nhiêu chữ đầu)
             var words = text.Substring(1).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             int skip = to.Def.Name.Split(' ').Length;
