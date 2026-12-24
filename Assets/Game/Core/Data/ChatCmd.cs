@@ -86,7 +86,8 @@ namespace LacKiem.Data
                 if (int.TryParse(w, out var v)) { if (v > 0 && v < 20 && n == 0) n = v; else if (TangKiem.IsTier(v) && tier == 0) tier = v; }
             r.N = n; r.Tier = tier; r.Dest = DestOf(t);
             if (t == "giup" || t == "help" || t == "lenh" || Starts(t, "giup", "huong dan")) r.Kind = "help";
-            else if (t == "ra" || Starts(t, "roi pb", "roi pho ban", "thoat pb", "thoat pho ban", "ra khoi", "roi khoi")) r.Kind = "leave";
+            else if (t == "ra" || Starts(t, "roi pb", "roi pho ban", "thoat pb", "thoat pho ban", "ra khoi", "roi khoi", "roi chien truong", "roi ct")) r.Kind = "leave";
+            else if (t == "cttl" || Starts(t, "chien truong", "vao chien truong", "tong lieu")) r.Kind = "battle";
             // Trong phó bản: sang ải kế; ải 2 chọn lời đáp Tổng quản nội viện (đánh ngay hoặc đi tìm kiếm)
             else if (t == "tiep" || Starts(t, "sang ai", "ai tiep", "qua ai", "vao ai tiep")) r.Kind = "next";
             else if (t == "danh" || Starts(t, "danh ngay", "danh luon")) r.Kind = "fight";
@@ -117,6 +118,7 @@ namespace LacKiem.Data
             "đội: xem thành viên; đi tàng kiếm [30|40|50|60]: vào phó bản Tàng Kiếm mức đó (5 người, 5 hệ phái, ai cũng đủ cấp của mức); ra: rời phó bản",
             "trong Tàng Kiếm: tiếp (sang ải kế), đánh hoặc tìm (đáp Tổng quản nội viện ở ải 2)",
             "online: xem ai đang online trong giang hồ, cấp, phái, đang ở đâu",
+            "chiến trường (cttl): vào chiến trường Tống Liêu, 3 trận mỗi ngày từ cấp 40; ra: rời trận (tính thua)",
         };
     }
 }

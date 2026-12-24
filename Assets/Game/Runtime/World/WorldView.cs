@@ -829,7 +829,7 @@ namespace LacKiem.Runtime
                 return;
             }
             // Đồng đội bot (người chơi ảo): dùng đúng model người chơi (Hero3D, model JX2 theo giới tính và đồ đang mặc), chủ dự án 22/12/2026
-            if ((a.Kind == "ally" || a.Kind == "pc" || a.Kind == "off") && hero != null)
+            if ((a.Kind == "ally" || a.Kind == "pc" || a.Kind == "off" || a.Kind == "bf") && hero != null)
             {
                 var ac = app.G.AllyChar(a);
                 if (ac != null && AllyHero(a, ac) is Hero3D h)

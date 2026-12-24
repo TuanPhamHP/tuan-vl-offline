@@ -108,6 +108,8 @@ namespace LacKiem.Bot
         void Think(double dt)
         {
             var g = G; var c = g.C; var p = g.Player; var f = Cfg; g.PickQ = f.PickQ;
+            // Chiến trường không cho auto (chủ dự án 24/12/2026): người chơi tự đánh, auto chờ tới khi hết trận
+            if (g.Bf != null) { Set("Chiến trường: tự đánh, auto tạm nghỉ"); return; }
             if (g.Dead) { OnDead(dt); return; }
             deadT = 0;
             if (g.PkJail > 0) { Set("Ngồi đại lao"); return; }

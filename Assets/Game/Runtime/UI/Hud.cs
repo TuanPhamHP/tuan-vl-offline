@@ -555,8 +555,8 @@ namespace LacKiem.Runtime
         bool deathShown;
         void Death(Game g)
         {
-            // Trên đảo Tiểu Thế Giới hộp trọng thương do đảo tự hiện (Về ngay, Kệ nó)
-            bool dead = g.Dead && !Island; g0Dead = dead;
+            // Trên đảo Tiểu Thế Giới hộp trọng thương do đảo tự hiện (Về ngay, Kệ nó); ở chiến trường tự dậy ở hậu doanh, không có nút
+            bool dead = g.Dead && !Island && g.Bf == null; g0Dead = dead;
             if (dead == deathShown) return; deathShown = dead;
             deathBox.style.display = dead ? DisplayStyle.Flex : DisplayStyle.None;
             if (!dead) return;

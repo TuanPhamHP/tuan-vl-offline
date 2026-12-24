@@ -61,6 +61,8 @@ namespace LacKiem.Sim
             /// <summary>Số lần ra đòn và chiêu vừa ra: renderer phát động tác theo đó (như CastEvent của người chơi)</summary>
             public int CastN; public string CastId;
             public SkillDef Pend; public double PendX, PendY, PendT; public double Think, PotCd, Down, Quiet; public int Slot;
+            /// <summary>Chiến trường: đang rút về hậu doanh hồi máu (Game.BfRetreat)</summary>
+            public bool Back;
         }
         readonly Dictionary<double, AllyState> ally = new Dictionary<double, AllyState>();
         // RNG riêng của tổ đội (chọn câu nói, lệch đội hình): không đụng chuỗi ngẫu nhiên của chiến đấu khi không có đội
@@ -131,7 +133,9 @@ namespace LacKiem.Sim
                 case "follow": PartyMode = "follow"; if (Allies.Count > 0) Say(AllyDef(Allies[0]), Bots.SAY["follow"]); Rev++; break;
                 case "hold": PartyMode = "hold"; if (Allies.Count > 0) Say(AllyDef(Allies[0]), Bots.SAY["hold"]); Rev++; break;
                 case "go": GoDest(it.Dest, it.Tier); break;
-                case "leave": if (Dungeon != null) LeaveDungeon("Cả đội rời phó bản."); else Log("Đang không ở trong phó bản.", "info"); break;
+                case "leave": if (Bf != null) LeaveBattle(); else if (Dungeon != null) LeaveDungeon("Cả đội rời phó bản."); else Log("Đang không ở trong phó bản.", "info"); break;
+                // Vòng 1 chiến trường: vào trận bằng lệnh chat (NPC báo danh ở Biện Kinh làm ở vòng 2)
+                case "battle": { var why = BattleWhy(); if (why != null) Log(why, "info"); else EnterBattle(); break; }
                 case "next": if (!NextStage()) Log(Dungeon == null ? "Đang không ở trong phó bản." : Dungeon.Done ? "Các ải sau chưa mở." : "Phải qua ải này đã.", "info"); break;
                 case "fight": case "search": if (!DungeonChoose(it.Kind)) Log("Chưa có ai hỏi gì cả.", "info"); break;
                 default:
@@ -235,6 +239,26 @@ namespace LacKiem.Sim
         void AddAlly(BotDef b)
         {
             var p = Player; double lv = BotLvl(b);
+            var c = BotChar(b, lv, out var kit); var st = Chars.CalcStats(c);
+            // Hình như người chơi: model JX2 theo giới tính, đồ đang mặc (Chars.LookOf), renderer dùng Hero3D như nhân vật chính
+            var look = Chars.LookOf(c);
+            var at = PathFind.NearestFree(Map, new Pt(p.X + PartyRng.Range(-1.5, 1.5), p.Y + PartyRng.Range(-1.5, 1.5))) ?? new Pt(p.X, p.Y);
+            var a = new Actor
+            {
+                Id = nid++, Kind = "ally", Name = b.Name, Lvl = lv, X = at.X, Y = at.Y, Px = at.X, Py = at.Y, Dir = p.Dir, R = 0.3,
+                Hp = st.HpMax, Mp = st.MpMax, St = st, Buffs = new List<Buff>(), State = "idle", StateT = 0, CastDur = 0, Path = new List<Pt>(), Target = 0, Look = look,
+            };
+            Allies.Add(a); ally[a.Id] = new AllyState { Def = b, C = c, Kit = kit, Slot = Allies.Count - 1 };
+            Say(b, Bots.SAY["join"]); Rev++;
+            if (Gh.Count > 0) GhJoined(b);
+        }
+
+        /// <summary>
+        /// Nhân vật thật của một bot ở cấp lv (đồng đội, bot chiến trường): phái, nhánh, chia tiềm năng theo chính phụ, chiêu cao nhất cấp đó
+        /// luyện được (kit: chiêu bot tung được), đồ cùng cấp phẩm GEAR_Q. Hạt giống cố định theo id bot và cấp
+        /// </summary>
+        Char BotChar(BotDef b, double lv, out List<SkillDef> kit)
+        {
             // Nhân vật thật: phái, nhánh, cấp, dồn tiềm năng vào tiềm năng chính, chiêu cao nhất cấp đó luyện được, đồ cùng cấp phẩm GEAR_Q
             var c = Chars.NewChar(b.Name, new NewLook { Gender = b.Female ? "nu" : "nam" }, BotConfig.DefaultBot(), C.Epoch);
             // Dưới cấp bái sư thì còn là Tân Thủ, đánh bằng chiêu Tân Thủ: chiêu phái JX2 mở từ cấp 10, trước đây đồng đội cấp thấp không có
@@ -243,7 +267,7 @@ namespace LacKiem.Sim
             string sect = newbie ? "tanthu" : b.Sect, branch = newbie ? "" : b.Branch;
             c.Sect = sect; c.Branch = branch; c.Lvl = lv;
             c.Attr = Chars.EmptyAttr(); foreach (var kv in Skills.AttrSplit(null, sect, branch, Chars.TotalPotential(lv, 0))) c.Attr[kv.Key] = kv.Value;
-            var kit = new List<SkillDef>(); var sk = new JsMap<double>();
+            kit = new List<SkillDef>(); var sk = new JsMap<double>();
             foreach (var s in Skills.Of(sect, branch))
             {
                 if (s.Unlock > lv) continue; double sl = FoeSkillLv(s, lv); sk[s.Id] = sl;
@@ -259,18 +283,7 @@ namespace LacKiem.Sim
             var rng = new Rng(0xb07 + lv * 131 + (hid & 0xffff));
             var wts = Chars.WeaponTypesOf(c);
             foreach (var sl in Items.SLOTS) c.Equip[sl] = NewItem(rng, c.NextId++, sect, lv, Bots.GEAR_Q, sl, null, sl == "weapon" && wts.Count > 0 ? wts[0] : null);
-            var st = Chars.CalcStats(c);
-            // Hình như người chơi: model JX2 theo giới tính, đồ đang mặc (Chars.LookOf), renderer dùng Hero3D như nhân vật chính
-            var look = Chars.LookOf(c);
-            var at = PathFind.NearestFree(Map, new Pt(p.X + PartyRng.Range(-1.5, 1.5), p.Y + PartyRng.Range(-1.5, 1.5))) ?? new Pt(p.X, p.Y);
-            var a = new Actor
-            {
-                Id = nid++, Kind = "ally", Name = b.Name, Lvl = lv, X = at.X, Y = at.Y, Px = at.X, Py = at.Y, Dir = p.Dir, R = 0.3,
-                Hp = st.HpMax, Mp = st.MpMax, St = st, Buffs = new List<Buff>(), State = "idle", StateT = 0, CastDur = 0, Path = new List<Pt>(), Target = 0, Look = look,
-            };
-            Allies.Add(a); ally[a.Id] = new AllyState { Def = b, C = c, Kit = kit, Slot = Allies.Count - 1 };
-            Say(b, Bots.SAY["join"]); Rev++;
-            if (Gh.Count > 0) GhJoined(b);
+            return c;
         }
 
         void RemoveAlly(Actor a) { Allies.Remove(a); ally.Remove(a.Id); for (int i = 0; i < Allies.Count; i++) ally[Allies[i].Id].Slot = i; Rev++; }
@@ -380,11 +393,16 @@ namespace LacKiem.Sim
                 var s = ally[a.Id];
                 foreach (var k in s.Cds.Keys()) { s.Cds[k] -= dt; if (s.Cds[k] <= 0) s.Cds.Delete(k); }
                 s.Think -= dt; s.PotCd -= dt; s.Quiet += dt;
-                // Gục: nằm REVIVE giây rồi đứng dậy cạnh người chơi với nửa máu
+                // Gục: nằm REVIVE giây rồi đứng dậy cạnh người chơi với nửa máu; ở chiến trường thì dậy ở hậu doanh sau ChienTruong.REVIVE giây
                 if (a.Hp <= 0)
                 {
-                    if (a.State != "dead") { a.State = "dead"; a.StateT = 0; a.Path = new List<Pt>(); a.Buffs = new List<Buff>(); s.Down = Bots.REVIVE; s.Pend = null; Say(s.Def, Bots.SAY["down"]); }
+                    if (a.State != "dead")
+                    {
+                        a.State = "dead"; a.StateT = 0; a.Path = new List<Pt>(); a.Buffs = new List<Buff>(); s.Pend = null; s.Back = false;
+                        if (Bf != null) s.Down = ChienTruong.REVIVE; else { s.Down = Bots.REVIVE; Say(s.Def, Bots.SAY["down"]); }
+                    }
                     s.Down -= dt;
+                    if (Bf != null) { if (s.Down <= 0) BfRevive(a); continue; }
                     if (s.Down <= 0 && p.Hp > 0)
                     {
                         var at = PathFind.NearestFree(Map, new Pt(p.X + 1, p.Y + 1)) ?? new Pt(p.X, p.Y);
@@ -405,8 +423,8 @@ namespace LacKiem.Sim
                     Emit(new HealEvent { X = a.X, Y = a.Y, V = h });
                 }
                 else if (a.Mp < a.St.MpMax * Bots.MP_POT_AT && s.PotCd <= 0) { a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpMax * Bots.MP_POT); s.PotCd = Bots.POT_CD; }
-                // Dịch chuyển theo khi bị bỏ quá xa (thần hành, chạy nhanh)
-                if (Dist(a.X, a.Y, p.X, p.Y) > Bots.TELEPORT && PartyMode == "follow")
+                // Dịch chuyển theo khi bị bỏ quá xa (thần hành, chạy nhanh); ở chiến trường mỗi bot tự đánh, không theo người chơi
+                if (Bf == null && Dist(a.X, a.Y, p.X, p.Y) > Bots.TELEPORT && PartyMode == "follow")
                 {
                     var at = PathFind.NearestFree(Map, new Pt(p.X + 1, p.Y - 1)) ?? new Pt(p.X, p.Y);
                     a.X = a.Px = at.X; a.Y = a.Py = at.Y; a.Path = new List<Pt>(); a.State = "idle"; s.Pend = null; continue;
@@ -416,7 +434,10 @@ namespace LacKiem.Sim
                     if (s.Pend != null && a.StateT >= a.CastDur * (s.Pend.Impact ?? 0.45)) { var q = s.Pend; s.Pend = null; AllyResolve(a, q, MobAlive(s.PendT), s.PendX, s.PendY); }
                     if (a.StateT < a.CastDur) continue; a.State = "idle"; a.StateT = 0; s.Think = Bots.THINK;
                 }
-                var t = AllyTarget(a);
+                // Chiến trường: chuẩn bị thì đứng ở hậu doanh, máu thấp thì rút về, không thấy địch thì tiến về phía hậu doanh địch
+                if (Bf != null && (Bf.Phase != "fight" || BfRetreat(a, s, dt))) { if (Bf.Phase != "fight") BfAdvance(a, true, dt); continue; }
+                var t = Bf != null ? BfTarget(a, true) : AllyTarget(a);
+                if (t == null && Bf != null) { BfAdvance(a, true, dt); continue; }
                 if (t == null)
                 {
                     if (PartyMode == "hold") { if (a.State == "move" && a.Path.Count == 0) a.State = "idle"; else if (a.Path.Count > 0) Follow(a, dt); continue; }

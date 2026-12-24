@@ -26,7 +26,8 @@ namespace LacKiem.Runtime
                 partyBox.style.maxWidth = Length.Percent(34);
                 hud.Add(partyBox);
             }
-            var al = g?.Allies;
+            // Chiến trường: 19 bot phe mình không phải tổ đội, không hiện khung thẻ (bảng điểm chiến trường làm ở vòng 4)
+            var al = g?.Bf != null ? null : g?.Allies;
             var key = new System.Text.StringBuilder();
             if (al != null) foreach (var a in al) key.Append(a.Id).Append(',');
             var k = key.ToString();

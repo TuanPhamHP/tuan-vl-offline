@@ -70,7 +70,7 @@ namespace LacKiem.Sim
         /// </summary>
         void PcSync()
         {
-            if (Duel != null || Dungeon != null || Testing != null || InArena) { if (Pcs.Count > 0) PcClear(); return; }
+            if (Duel != null || Dungeon != null || Testing != null || InArena || Bf != null) { if (Pcs.Count > 0) PcClear(); return; }
             var p = Player; string here = Map.Def.Id;
             for (int i = Pcs.Count - 1; i >= 0; i--)
             {

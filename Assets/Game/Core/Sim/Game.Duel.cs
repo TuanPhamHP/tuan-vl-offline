@@ -323,25 +323,39 @@ namespace LacKiem.Sim
         /// người chơi (Game.GiangHo.PkAi.cs) thì chiêu lướt tới không quá tầm chiêu, xung kích đã lao trong lúc ra đòn, lướt chỉ có hiệu ứng
         /// xấu vẫn dính, đầu sói bay theo sau, đòn đẩy lùi, kéo về tác động lên người chơi (FoeShove); đấu thủ lôi đài giữ như cũ
         /// </summary>
-        void FoeResolve(Actor m, SkillDef sd, double tx, double ty, bool pk = false)
+        /// <remarks>
+        /// tgt: người bị nhắm thay cho người chơi (bot chiến trường nhắm đồng đội). Ở chiến trường đòn trúng mọi người phe người chơi trong
+        /// vùng (người chơi, đồng đội), đẩy lùi chỉ tác động lên người chơi
+        /// </remarks>
+        void FoeResolve(Actor m, SkillDef sd, double tx, double ty, bool pk = false, Actor tgt = null)
         {
             // Chiêu kiểu cũ (phái chưa làm lại): hệ số theo tầng chiêu như Resolve
-            var p = Player; double co = Skills.IsNew(sd) ? sd.Coef : Skills.SkillCoef(sd, FoeSkillLv(sd, m.Lvl));
+            var p = tgt ?? Player; double co = Skills.IsNew(sd) ? sd.Coef : Skills.SkillCoef(sd, FoeSkillLv(sd, m.Lvl));
             // Đòn nhiều nhịp của Võ Tông: đấu thủ dồn cả chuỗi nhịp vào một đòn, và chưa theo luật tụ khí, chuỗi liên chiêu (làm ở đợt sau)
             if (sd.Beats != null) { double k = 0; foreach (var b in sd.Beats) k += b.K; co *= k; }
             void fx(double x, double y, double r) => Emit(new FxEvent { Fx = sd.Fx, X = x, Y = y, Dir = m.Dir, R = r, Color = sd.Color });
             bool near(double x, double y, double r) => p.Hp > 0 && JsMath.Hypot(p.X - x, p.Y - y) < r + p.R;
+            // Đánh người trong vùng: ngoài chiến trường chỉ người bị nhắm; ở chiến trường mọi người phe người chơi trong vùng
+            void strike(double x, double y, double r, double k)
+            {
+                if (Bf == null) { if (near(x, y, r)) { Hit(m, p, k, sd); if (pk) FoeShove(m, sd); } return; }
+                var pl = Player; if (pl.Hp > 0 && JsMath.Hypot(pl.X - x, pl.Y - y) < r + pl.R) { Hit(m, pl, k, sd); if (pk) FoeShove(m, sd); }
+                foreach (var o in Allies.ToArray()) if (o.Hp > 0 && JsMath.Hypot(o.X - x, o.Y - y) < r + o.R) Hit(m, o, k, sd);
+            }
             Zone zone(double x, double y, double r, double delay, double dur, double every) =>
                 new Zone { Id = nid++, X = x, Y = y, R = r, T = -delay, Dur = dur, Every = every, Next = delay > 0 ? 0 : 0.1, Owner = m.Id, Skill = sd, Coef = co, Fx = sd.Fx, Color = sd.Color, Friendly = false };
             switch (sd.Kind)
             {
                 case "strike":
-                    fx(m.X, m.Y, sd.Radius + 0.9); if (near(m.X, m.Y, sd.Single ? sd.Range + 0.4 : sd.Radius + 0.7)) { Hit(m, p, co, sd); if (pk) FoeShove(m, sd); }
+                    fx(m.X, m.Y, sd.Radius + 0.9);
+                    // Đòn đơn của bot chiến trường chỉ trúng người bị nhắm
+                    if (Bf != null && sd.Single) { if (near(m.X, m.Y, sd.Range + 0.4)) Hit(m, p, co, sd); }
+                    else strike(m.X, m.Y, sd.Single ? sd.Range + 0.4 : sd.Radius + 0.7, co);
                     break;
                 case "nova":
                     fx(m.X, m.Y, sd.Radius);
                     if (Tr(sd.Ticks)) Zones.Add(zone(m.X, m.Y, sd.Radius, 0, sd.Ticks.Value * sd.Every.Value, sd.Every.Value));
-                    else if (near(m.X, m.Y, sd.Radius)) { Hit(m, p, co, sd); if (pk) FoeShove(m, sd); }
+                    else strike(m.X, m.Y, sd.Radius, co);
                     break;
                 case "bolt":
                     {
@@ -376,7 +390,7 @@ namespace LacKiem.Sim
                             Projs.Add(new Projectile { Id = nid++, X = tx, Y = ty, Vx = JsMath.Cos(a) * Skills.RAY_V, Vy = JsMath.Sin(a) * Skills.RAY_V, Left = sd.RayLen ?? 7, Owner = m.Id, Skill = sd, Coef = co, Pierce = true, Hit = new List<double>(hit), Fx = sd.Fx, Color = sd.Color, Friendly = false, R = Skills.RAY_R });
                         }
                     }
-                    else if (near(tx, ty, sd.Radius)) { Hit(m, p, co, sd); if (pk) FoeShove(m, sd); }
+                    else strike(tx, ty, sd.Radius, co);
                     break;
                 case "dash":
                     {
@@ -396,7 +410,7 @@ namespace LacKiem.Sim
                             break;
                         }
                         fx(p.X, p.Y, sd.Radius);
-                        if ((co > 0 || (pk && sd.Debuff != null)) && near(m.X, m.Y, sd.Radius + 1)) { Hit(m, p, co, sd); if (pk) FoeShove(m, sd); }
+                        if ((co > 0 || (pk && sd.Debuff != null)) && near(m.X, m.Y, sd.Radius + 1)) { Hit(m, p, co, sd); if (pk && p == Player) FoeShove(m, sd); }
                         break;
                     }
                 case "buff":
