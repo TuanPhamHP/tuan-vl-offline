@@ -27,6 +27,8 @@ namespace LacKiem.Runtime
         int hudW = 2682, hudH = 1320; float hudDpr = 3; string hudPanel, hudTour, hudGoto; bool hudAim, hudBuffs; int hudZoom = 4;
         /// <summary>-lk-chat "câu" cùng -lk-tour: gõ câu này vào ô chat (Game.Chat) trước khi chụp từng map, để soi chat, biểu cảm, bong bóng của giang hồ</summary>
         string hudChat;
+        /// <summary>-lk-pk luyen|chien1|chien2|chien3|dosat[:điểm] cùng -lk-tour: vào phái nếu còn Tân Thủ, đổi chế độ PK (và điểm PK), đứng cạnh người chơi ảo gần nhất rồi chụp, để soi màu tên, thanh máu</summary>
+        string hudPk;
         /// <summary>-lk-gh8 cùng -lk-tour: dựng sẵn cảnh giang hồ vòng 8 trước khi chụp (Gh8Seed)</summary>
         bool hudGh8;
         /// <summary>-lk-theluc cùng -lk-tour: dựng sẵn cảnh Thế Lực (TheLucSeed) để chụp khu sơn môn sm:son_mon, sm:dan, …</summary>
@@ -78,7 +80,7 @@ namespace LacKiem.Runtime
             string fx = Arg(a, "-lk-fx"), hudShot = Arg(a, "-lk-hud");
             if (shot != null || fx != null || hudShot != null)
             {
-                var d = app.gameObject.AddComponent<DevShot>(); d.path = shot; d.auto = auto; d.map = map; d.secs = secs; d.hudOut = hudShot; d.hudPanel = Arg(a, "-lk-panel"); d.hudAim = Array.IndexOf(a, "-lk-aim") >= 0; d.hudBuffs = Array.IndexOf(a, "-lk-buffs") >= 0; d.hudTour = Arg(a, "-lk-tour"); d.hudChat = Arg(a, "-lk-chat"); d.hudGh8 = Array.IndexOf(a, "-lk-gh8") >= 0; d.hudTheLuc = Array.IndexOf(a, "-lk-theluc") >= 0; d.hudGoods = Arg(a, "-lk-goods"); d.hudGoto = Arg(a, "-lk-goto"); d.hudParty = Array.IndexOf(a, "-lk-party") >= 0; d.hudTk = Array.IndexOf(a, "-lk-tangkiem") >= 0; if (int.TryParse(Arg(a, "-lk-tkstage"), out var tks)) d.hudTkStage = tks; if (int.TryParse(Arg(a, "-lk-zoom"), out var zi)) d.hudZoom = zi;
+                var d = app.gameObject.AddComponent<DevShot>(); d.path = shot; d.auto = auto; d.map = map; d.secs = secs; d.hudOut = hudShot; d.hudPanel = Arg(a, "-lk-panel"); d.hudAim = Array.IndexOf(a, "-lk-aim") >= 0; d.hudBuffs = Array.IndexOf(a, "-lk-buffs") >= 0; d.hudTour = Arg(a, "-lk-tour"); d.hudChat = Arg(a, "-lk-chat"); d.hudGh8 = Array.IndexOf(a, "-lk-gh8") >= 0; d.hudTheLuc = Array.IndexOf(a, "-lk-theluc") >= 0; d.hudGoods = Arg(a, "-lk-goods"); d.hudPk = Arg(a, "-lk-pk"); d.hudGoto = Arg(a, "-lk-goto"); d.hudParty = Array.IndexOf(a, "-lk-party") >= 0; d.hudTk = Array.IndexOf(a, "-lk-tangkiem") >= 0; if (int.TryParse(Arg(a, "-lk-tkstage"), out var tks)) d.hudTkStage = tks; if (int.TryParse(Arg(a, "-lk-zoom"), out var zi)) d.hudZoom = zi;
                 // -lk-skill <id>: bảng Võ công mở ra chọn sẵn chiêu này (soi chi tiết chiêu, khối tầng)
                 if (Arg(a, "-lk-skill") is string skf) LacKiem.Runtime.UI.SkillsPanel.Focus(skf);
                 var res = Arg(a, "-lk-res")?.Split('x');
@@ -486,6 +488,18 @@ namespace LacKiem.Runtime
                 // -lk-gh8 cùng -lk-tour: dựng sẵn cảnh giang hồ vòng 8 (hảo hữu, người gặp gần đây, cây của bot vừa chín cạnh người chơi)
                 if (hudGh8) { Gh8Seed(g); yield return new WaitForSecondsRealtime(1.5f); }
                 if (hudTheLuc) { TheLucSeed(g); yield return new WaitForSecondsRealtime(0.5f); }
+                if (hudPk != null)
+                {
+                    var pk = hudPk.Split(':');
+                    if (g.PkNewbie) { g.C.Sect = "thuyyen"; g.C.Branch = "jx29"; g.Refresh(); }
+                    g.SetPkMode(pk[0]); if (pk.Length > 1 && double.TryParse(pk[1], out var pts)) g.C.Pk.Pts = pts;
+                    yield return new WaitForSecondsRealtime(4f);
+                    LacKiem.Core.Actor near = null; double nd = 1e9;
+                    foreach (var x in g.Pcs) { double d2 = (x.X - g.Player.X) * (x.X - g.Player.X) + (x.Y - g.Player.Y) * (x.Y - g.Player.Y); if (d2 < nd) { nd = d2; near = x; } }
+                    if (near != null) { g.Player.X = g.Player.Px = near.X + 1.5; g.Player.Y = g.Player.Py = near.Y + 1; }
+                    yield return new WaitForSecondsRealtime(1.5f);
+                    Debug.Log($"[LK tour] PK {g.PkMode}, điểm {g.PkPts}, người chơi ảo {g.Pcs.Count}: " + string.Join(", ", g.Pcs.ConvertAll(x => x.Name + " " + g.PcPkMode(x))));
+                }
                 // -lk-goto uythac: đứng giữa chợ ủy thác (cạnh sạp gần quảng trường nhất) rồi chờ dựng model
                 if (hudGoto == "uythac" && g.Offs.Count > 0) { var oa = g.Offs[0]; g.Player.X = g.Player.Px = oa.X + 1.5; g.Player.Y = g.Player.Py = oa.Y + 1.5; yield return new WaitForSecondsRealtime(6f); }
                 // -lk-panel cùng -lk-tour: mở bảng trước khi chụp từng map, chụp xong đóng lại; nhiều bảng (a,b) thì mỗi bảng một ảnh <tệp>_<map>_<bảng>.png
