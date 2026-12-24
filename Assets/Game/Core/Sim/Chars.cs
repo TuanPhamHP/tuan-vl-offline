@@ -371,7 +371,7 @@ namespace LacKiem.Sim
                     for (int k = 0; k < on; k++) foreach (var f in Jx2Attrs.SuitLive(sets[i], k)) AddAffix(c, a, p, f);
                 }
             }
-            // Tâm pháp cộng điểm sát thương theo thuộc tính (SkillDef.PassiveK): hệ số mỗi điểm theo thứ tự Jx2Combat.ATTR5, cộng ở phần công
+            // Tâm pháp có trị số theo thuộc tính (SkillDef.PassiveK): hệ số mỗi điểm theo [chỉ số Skills.K_STATS × 5 + thứ tự Jx2Combat.ATTR5]
             double[] pk5 = null;
             foreach (var kv in c.Skills)
             {
@@ -387,8 +387,8 @@ namespace LacKiem.Sim
                 if (at.PassiveK != null)
                     foreach (var e in at.PassiveK)
                     {
-                        int ai = Array.IndexOf(Attrs.ATTR_IDS, e.Key); if (ai < 0 || JX2_ATTR[ai] < 0) continue;
-                        (pk5 ??= new double[5])[JX2_ATTR[ai]] += e.Value * lv;
+                        if (!Skills.SplitK(e.Key, out int st, out int ai) || JX2_ATTR[ai] < 0) continue;
+                        (pk5 ??= new double[Skills.K_STATS.Length * 5])[st * 5 + JX2_ATTR[ai]] += e.Value * lv;
                     }
             }
             // Cộng dồn phần tuyến tính và số điểm vào từng đường tiệm cận theo bảng ATTRS
@@ -430,7 +430,8 @@ namespace LacKiem.Sim
             // điểm sát thương cộng thẳng
             double[] ex = br != null && Jx2Combat.ATK_EXTRA.TryGetValue(br, out var exv) ? exv : null;
             bool noi = Skills.DmgOf(c.Sect, c.Branch) == "noi";
-            double kDmg = pk5 == null ? 0 : pk5[0] * str + pk5[1] * dex + pk5[2] * ene + pk5[3] * vit + pk5[4] * obs;
+            double K(int st) { int o = st * 5; return pk5 == null ? 0 : pk5[o] * str + pk5[o + 1] * dex + pk5[o + 2] * ene + pk5[o + 3] * vit + pk5[o + 4] * obs; }
+            double kDmg = K(Skills.K_DMG);
             double pAdd = (ex != null && !noi ? ex[0] * str + ex[1] * dex + ex[2] * obs : str) + iAtk + p.Dmg + kDmg + lin[L_PATK];
             double mAdd = (ex != null && noi ? ex[0] * ene + ex[1] * dex + ex[2] * obs : ene) + iAtk + p.Dmg + kDmg + lin[L_MATK];
             double pk = (1 + p.AtkP + p.PatkP) * PillK("patk"), mk = (1 + p.AtkP + p.MatkP) * PillK("matk");
@@ -439,8 +440,8 @@ namespace LacKiem.Sim
             double mMin = Math.Floor((wMMin + mAdd) * mk), mMax = Math.Max(mMin + 1, Math.Floor((wMMax + mAdd) * mk));
             // Phòng: điểm phòng của trang bị (trừ điều chỉnh phòng ngự hệ phái) + phần của Gân cốt (ngoại), Nội công (nội) + dòng điểm phòng
             double[] adj = br != null && Jx2Combat.DEF_ADJ.TryGetValue(br, out var adjv) ? adjv : null;
-            double pdef = (ePdef * (1 - (adj?[0] ?? 0)) + Jx2Combat.DefOf(vit) + iDef + lin[L_PDEF] + p.Pdef) * (1 + p.DefP) * PillK("pdef");
-            double mdef = (eMdef * (1 - (adj?[1] ?? 0)) + Jx2Combat.DefOf(ene) + iDef + lin[L_MDEF] + p.Mdef) * (1 + p.DefP) * PillK("mdef");
+            double pdef = (ePdef * (1 - (adj?[0] ?? 0)) + Jx2Combat.DefOf(vit) + iDef + lin[L_PDEF] + p.Pdef + K(Skills.K_PDEF)) * (1 + p.DefP) * PillK("pdef");
+            double mdef = (eMdef * (1 - (adj?[1] ?? 0)) + Jx2Combat.DefOf(ene) + iDef + lin[L_MDEF] + p.Mdef + K(Skills.K_MDEF)) * (1 + p.DefP) * PillK("mdef");
             double mpMax = Js.Round((Jx2Combat.ManaOf(br, c.Lvl, ene) + lin[L_MP] + p.Mp) * (1 + p.MpP) * PillK("mp"));
             return new Stats
             {
@@ -448,7 +449,7 @@ namespace LacKiem.Sim
                 Pdef = Math.Floor(pdef), Mdef = Math.Floor(mdef), PdefP = Math.Min(0.95, p.PdefP), MdefP = Math.Min(0.95, p.MdefP),
                 HpMax = hpMax, MpMax = mpMax,
                 DodgeR = (Jx2Combat.DODGE_LV * c.Lvl + Jx2Combat.DODGE_PT * sum5 + lin[L_DODGER] + p.DodgeR) * (1 + p.DodgeP) * (tt ? 1 + Tt("dodge") : 1),
-                AccR = (Jx2Combat.ACC_LV * c.Lvl + Jx2Combat.ACC_PT * sum5 + lin[L_ACCR] + p.AccR) * (1 + p.AccP) * (tt ? 1 + Tt("acc") : 1),
+                AccR = (Jx2Combat.ACC_LV * c.Lvl + Jx2Combat.ACC_PT * sum5 + lin[L_ACCR] + p.AccR + K(Skills.K_ACC)) * (1 + p.AccP) * (tt ? 1 + Tt("acc") : 1),
                 Crit = crit, CritD = Jx2Combat.CRIT_DMG + p.CritD, Haste = haste, Speed = 4.3 * (1 + speed),
                 Cdr = Math.Min(CAPS.Cdr, cv(C_CDR)), ResGain = Math.Min(CAPS.ResGain, cv(C_RESGAIN)),
                 CcRes = Math.Min(CAPS.CcRes, cv(C_CCRES, Attrs.RatingOf(p.CcRes, CAP[C_CCRES] ?? 0.7))),

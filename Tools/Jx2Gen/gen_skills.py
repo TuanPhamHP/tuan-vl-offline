@@ -217,10 +217,14 @@ def passive_of(s):
     if g('state_neili_restore_per10s'): lo['mpRegen'], hi['mpRegen'] = 0.3, 1.5
     # Rà soát 22/12/2026: đọc thêm chính xác, né tránh, phòng thủ, tốc chạy, chí mạng, lực đánh theo điểm của tâm pháp JX2
     put('accP', g('state_accuracy_percent_adjust'), 0.01, 0.3)
-    put('accP', g('state_accuracy_point_increase'), 0.002, 0.3)
+    gz = lambda n: magic(s, 'state', n, ('damage_factor_z',))
+    # Điểm chính xác, điểm phòng giữ đúng số điểm JX2 (24/12/2026; trước quy ra phần trăm), phần theo thuộc tính ở passive_k
+    put('accR', gz('state_accuracy_point_increase'), 1, 2000)
     put('dodgeP', g('state_dodge_percent_adjust'), 0.01, 0.3)
     put('defP', g('state_physical_parmor_per_add') or g('state_magic_parmor_per_add'), 0.006, 0.3)
-    put('defP', g('state_o_defence_point_add') or g('state_physical_armor_add') or g('state_magic_armor_add') or g('state_armor_add') or g('state_i_defence_point_add'), 0.0002, 0.15)
+    put('pdef', gz('state_o_defence_point_add'), 1, 2000)
+    put('mdef', gz('state_i_defence_point_add'), 1, 2000)
+    put('defP', g('state_physical_armor_add') or g('state_magic_armor_add') or g('state_armor_add'), 0.0002, 0.15)
     put('speed', g('state_move_speed_percent_add'), 0.01, 0.3)
     put('crit', g('state_critical_hit_rate'), 0.01, 0.2)
     put('atkP', g('state_weapondam_percent_add'), 0.01, 0.3)
@@ -229,26 +233,27 @@ def passive_of(s):
     # Điểm sát thương cộng thẳng vào lực đánh (Cung Pháp Tổng quyết "sát thương cung tiễn tăng 10 điểm", Dương Gia Thương Pháp Tổng
     # Quyết "lực tấn công thương tăng 20 điểm"; 24/12/2026): đúng số JX2, chỉ đọc Z (phần theo thuộc tính ở passive_k)
     # Thiếu Lâm đao pháp ghi 400 tới 1000 điểm, gấp khoảng 20 lần mọi tâm pháp cùng loại (20 tới 83): chưa rõ đơn vị nên bỏ qua
-    gz = lambda n: magic(s, 'state', n, ('damage_factor_z',))
     z = gz('state_damage_point') or gz('state_weapondam_point_add')
     if z and z[1] <= DMG_POINT_MAX: put('dmg', z, 1, DMG_POINT_MAX)
     # tâm pháp không có chỉ số nào lõi có (điều kiện vũ khí, miễn khống chế, thú nuôi, cầm khúc...): để trống, không gán tác dụng giả
     return lo, hi
 
 
-# Tâm pháp cộng điểm sát thương theo thuộc tính (JX2 state_damage_point, state_weapondam_point_add có damage_factor_a..e, mô tả
-# "Hiệu quả liên quan đến Thân pháp"): a..e là % mỗi điểm thuộc tính, lõi cộng hệ số × tổng thuộc tính vào lực đánh (SkillDef.PassiveK)
-PASSIVE_K = ('state_damage_point', 'state_weapondam_point_add')
+# Tâm pháp có trị số theo thuộc tính (JX2 damage_factor_a..e, mô tả "Hiệu quả liên quan đến Thân pháp"): a..e là % mỗi điểm thuộc tính,
+# lõi cộng hệ số × tổng thuộc tính (SkillDef.PassiveK, khóa "<chỉ số>.<tiềm năng>" như BuffK): lực đánh, điểm phòng, điểm chính xác
+PASSIVE_K = {'state_damage_point': 'dmg', 'state_weapondam_point_add': 'dmg', 'state_o_defence_point_add': 'pdef', 'state_i_defence_point_add': 'mdef',
+             'state_accuracy_point_increase': 'acc'}
 
 
 def passive_k(s):
     lo, hi = {}, {}
     for x in (s.get('level_data') or {}).get('state', []):
-        if x.get('magic') not in PASSIVE_K: continue
+        f = PASSIVE_K.get(x.get('magic'))
+        if not f: continue
         for k in 'abcde':
             v = ends(x.get('damage_factor_' + k))
-            if v and v[1]: lo[J.ATTR_OF[k]], hi[J.ATTR_OF[k]] = v[0] / 100, v[1] / 100
-        if hi: break
+            if v and v[1]:
+                key = '%s.%s' % (f, J.ATTR_OF[k]); lo[key], hi[key] = lo.get(key, 0) + v[0] / 100, hi.get(key, 0) + v[1] / 100
     return lo, hi
 
 
@@ -263,6 +268,15 @@ def tl_attr_k(sid, lv):
             if v: r[J.ATTR_OF[k]] = round(v / 100, 6)
         return r or None
     return None
+
+
+# Trường điểm của Buff: số điểm thật của JX2, không nâng sàn cấp 1 như các trường phần trăm
+POINT_KEYS = ('PShield', 'Pdef', 'Mdef', 'Acc', 'Dmg')
+
+
+def jsmap6(d):
+    """JsMap hệ số mỗi điểm tiềm năng (rất nhỏ, khoảng 0,001): ghi 6 chữ số thập phân, num() chỉ giữ 3"""
+    return 'new JsMap<double> { ' + ', '.join('["%s"] = %s' % (k, repr(round(v, 6))) for k, v in d.items()) + ' }'
 
 
 def jsmap(d):
@@ -652,20 +666,25 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False):
         f.append('Buff = ' + buff_cs(b1, dur1, True))
         delta = {k: v for k, v in b2.items() if num(v) != num(b1.get(k, 0))}
         if delta or num(dur2) != num(dur1): H.append('Buff = ' + buff_cs(delta, dur2 if num(dur2) != num(dur1) else None, None))
-    if kind in ('buff', 'heal') and G.get('buff'):
-        b2 = dict(G['buff']); b1 = dict(g1.get('buff') or b2)
+    bk2 = hi.get('buff_k') if kind in ('buff', 'heal') else None
+    if kind in ('buff', 'heal') and (G.get('buff') or bk2):
+        b2 = dict(G.get('buff') or {}); b1 = dict(g1.get('buff') or b2)
         for k in list(b2):
             if k not in b1: b1[k] = b2[k]
         # cấp 1 tối thiểu 30% cấp cao nhất (dữ liệu JX2 nhiều trạng thái chỉ ghi một mốc); chiêu mật tịch có số cấp 1 chỉnh tay thì giữ đúng số đó
         if s['id'] not in BOOK_SK or 'buff' not in (OVR.get(s['id'], {}).get('lo') or {}):
             for k, v in b2.items():
-                # PShield là số điểm thật của JX2 ở cả hai mốc (2000 → 10000), không nâng sàn
-                if k != 'PShield' and isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 and (b1.get(k) or 0) < v * 0.3: b1[k] = round(v * 0.3, 3)
+                # PShield và các trường điểm (phòng, chính xác, sát thương) là số điểm thật của JX2 ở cả hai mốc, không nâng sàn
+                if k not in POINT_KEYS and isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 and (b1.get(k) or 0) < v * 0.3: b1[k] = round(v * 0.3, 3)
         dur1, dur2 = g1.get('buff_dur') or G.get('buff_dur') or 30, G.get('buff_dur') or 30
         f.append('Buff = ' + buff_cs(b1, dur1, True))
         delta = {k: v for k, v in b2.items() if num(v) != num(b1.get(k, 0))}
         if delta or num(dur2) != num(dur1): H.append('Buff = ' + buff_cs(delta, dur2 if num(dur2) != num(dur1) else None, None))
         if G.get('toggle'): f += ['Toggle = true', 'Drain = %s' % num(max(1, mpc(hi['mp'] or 1)))]
+        # Phần theo thuộc tính của người tung (Kim Chung Tráo 25% tới 70% Gân cốt vào ngoại phòng): lõi cộng lúc tung chiêu
+        if bk2:
+            bk1 = lo.get('buff_k') or bk2
+            f.append('BuffK = ' + jsmap6({k: bk1.get(k, 0) for k in bk2})); H.append('BuffK = ' + jsmap6(bk2))
     if dmg and kind in ATTACK:
         dt = s.get('DamageType')
         if dt in (0, 1): f.append('Dmg = "%s"' % ('ngoai' if dt == 0 else 'noi'))

@@ -77,16 +77,16 @@ OVR = {
           'why': 'tốc đánh 35% → 75%, chính xác 150 → 250 điểm: giữ trần 0,3 của bộ sinh nhưng cấp 1 theo tỉ lệ (trước cấp 1 bằng cấp 5)'},
     110: {'debuff_dur': 1,
           'why': 'mô tả "xác suất 30% choáng 1 giây" (trước 2 giây theo mặc định khi thiếu thời gian)'},
-    111: {'buff': {'AccP': 0.6, 'AtkP': 0.3}, 'lo': {'buff': {'AccP': 0.2, 'AtkP': 0.05}},
+    111: {'buff': {'Acc': 500, 'AtkP': 0.3}, 'lo': {'buff': {'Acc': 100, 'AtkP': 0.05}},
           'why': 'mỗi 1% sinh lực mất tăng 0,1% → 0,6% lực đánh: quy về lực đánh 5% → 30% (giả định mất nửa máu, ước lượng); '
-                 '"giảm ảnh hưởng làm chậm" không phải tốc chạy: bỏ Speed'},
+                 '"giảm ảnh hưởng làm chậm" không phải tốc chạy: bỏ Speed; chính xác giữ đúng 100 → 500 điểm (lõi có điểm chính xác từ 24/12/2026)'},
 
     # ---------------- Route 12: Cái Bang Ô Y (côn) ----------------
     114: {'passive': ({'haste': 0.1, 'dodgeP': 0.2}, {'haste': 0.3, 'dodgeP': 0.2}),
           'why': '"hồi phục ngoại thương" và "thân pháp, linh hoạt tăng ngoại công" (quy đổi chỉ số) không phải +25% lực đánh: bỏ atkP'},
     116: {'kind': 'strike', 'single': True, 'radius': 0.5, 'lo': {'coef': 1.755},
           'why': '"đánh côn liên tiếp vào kẻ địch đơn độc": một mục tiêu trong tầm 5 ô, không nổ vùng'},
-    118: {'buff': {'AccP': 0.26}, 'lo': {'buff': {'AccP': 0.05}},
+    118: {'buff': {'Acc': 130}, 'lo': {'buff': {'Acc': 25}},
           'why': '"giảm ảnh hưởng giảm tốc, làm chậm" không phải tăng tốc chạy: bỏ Speed 10%, giữ chính xác 25 → 130 điểm'},
     119: {'radius': 0.6, 'lo': {'debuff': {'AtkP': -0.1, 'Slow': 0.1, 'Dodge': 0}},
           'why': 'lên một mục tiêu; cấp 1 chậm 10%, lực đánh −10%, né chưa giảm (trước cấp 1 bằng cấp 7)'},

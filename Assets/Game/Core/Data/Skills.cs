@@ -255,6 +255,21 @@ namespace LacKiem.Data
         public static string MainOf(string sect, string branch) => Branch(sect, branch)?.Main ?? SECTS[sect].Main;
         public static JsMap<double> RatioOf(string sect, string branch) => Branch(sect, branch)?.Ratio ?? SECTS[sect].Ratio;
         public static List<string> SubOf(string sect, string branch) => Branch(sect, branch)?.Sub ?? SECTS[sect].Sub;
+        /// <summary>Chỉ số của khóa hệ số theo thuộc tính (SkillDef.PassiveK, BuffK): điểm lực đánh, phòng ngoại, phòng nội, chính xác</summary>
+        public static readonly string[] K_STATS = { "dmg", "pdef", "mdef", "acc" };
+        public const int K_DMG = 0, K_PDEF = 1, K_MDEF = 2, K_ACC = 3;
+        /// <summary>
+        /// Tách khóa "&lt;chỉ số&gt;.&lt;tiềm năng&gt;" thành chỉ số trong K_STATS và tiềm năng trong Attrs.ATTR_IDS, không cắt chuỗi (calcStats gọi
+        /// rất nhiều); khóa lạ thì false
+        /// </summary>
+        public static bool SplitK(string key, out int stat, out int attr)
+        {
+            stat = attr = -1; int dot = key?.IndexOf('.') ?? -1; if (dot <= 0) return false;
+            for (int i = 0; i < K_STATS.Length; i++) if (K_STATS[i].Length == dot && string.CompareOrdinal(key, 0, K_STATS[i], 0, dot) == 0) { stat = i; break; }
+            int n = key.Length - dot - 1;
+            for (int i = 0; i < Attrs.ATTR_IDS.Length; i++) { var a = Attrs.ATTR_IDS[i]; if (a.Length == n && string.CompareOrdinal(key, dot + 1, a, 0, n) == 0) { attr = i; break; } }
+            return stat >= 0 && attr >= 0;
+        }
         /// <summary>Vai của một tiềm năng với nhánh: 2 chính, 1 phụ, 0 không thuộc đường cộng của nhánh</summary>
         public static int AttrRole(string sect, string branch, string k)
         {
@@ -276,10 +291,16 @@ namespace LacKiem.Data
             double atk = k == (noi ? "noinang" : "coluc") ? (ex?[0] ?? 1) : k == "phanxa" ? (ex?[1] ?? 0) : k == "cambien" ? (ex?[2] ?? 0) : 0;
             if (atk > 0) parts.Add("mỗi điểm cộng " + N(atk) + " " + kind + (k == "phanxa" || k == "cambien" ? " nhờ tâm pháp của hệ" : ""));
             var hit = new List<string>();
+            string[] what = { "sát thương", "ngoại phòng", "nội phòng", "chính xác" };
             foreach (var s in Of(sect, branch))
             {
-                var top = s.Hi?.PassiveK ?? s.PassiveK;
-                if (top != null && top[k] > 0) parts.Add(s.Name + " cộng thêm " + N(top[k]) + " sát thương mỗi điểm");
+                // Tâm pháp luôn có tác dụng, tăng sức chỉ khi đang vận: cộng theo thuộc tính lúc tung chiêu
+                foreach (var (map, when) in new[] { (s.Hi?.PassiveK ?? s.PassiveK, ""), (s.Hi?.BuffK ?? s.BuffK, " khi vận") })
+                {
+                    if (map == null) continue;
+                    foreach (var kv in map)
+                        if (SplitK(kv.Key, out int st, out int ai) && Attrs.ATTR_IDS[ai] == k && kv.Value > 0) parts.Add(s.Name + when + " cộng thêm " + N(kv.Value) + " " + what[st] + " mỗi điểm");
+                }
                 var ak = s.Hi?.AttrK ?? s.AttrK; var dk = s.Hi?.DpsK ?? s.DpsK;
                 if ((ak != null && ak[k] > 0) || (dk != null && dk[k] > 0)) hit.Add(s.Name);
             }
@@ -365,7 +386,7 @@ namespace LacKiem.Data
             r.Ticks = s.Ticks.HasValue ? Math.Round(V(s.Ticks.Value, h.Ticks, top.Ticks)) : (double?)null; r.Every = N(s.Every, h.Every, top.Every);
             r.Buff = LerpBuff(s.Buff, h.Buff, top.Buff, V); r.Debuff = LerpBuff(s.Debuff, h.Debuff, top.Debuff, V);
             r.AttrK = LerpMap(s.AttrK, h.AttrK, top.AttrK, V); r.DpsK = LerpMap(s.DpsK, h.DpsK, top.DpsK, V);
-            r.PassiveK = LerpMap(s.PassiveK, h.PassiveK, top.PassiveK, V);
+            r.PassiveK = LerpMap(s.PassiveK, h.PassiveK, top.PassiveK, V); r.BuffK = LerpMap(s.BuffK, h.BuffK, top.BuffK, V);
             if (s.Passive != null)
             {
                 r.Passive = new JsMap<double>();
@@ -391,6 +412,7 @@ namespace LacKiem.Data
             var r = a.Clone(); b = b ?? new Buff(); c = c ?? new Buff();
             double? N(double? x, double? y, double? z) => x.HasValue ? v(x.Value, y, z) : (double?)null;
             r.Dur = v(a.Dur, b.Dur > 0 ? b.Dur : (double?)null, c.Dur > 0 ? c.Dur : (double?)null);
+            r.Pdef = N(a.Pdef, b.Pdef, c.Pdef); r.Mdef = N(a.Mdef, b.Mdef, c.Mdef); r.Dmg = N(a.Dmg, b.Dmg, c.Dmg);
             r.AtkP = N(a.AtkP, b.AtkP, c.AtkP); r.DefP = N(a.DefP, b.DefP, c.DefP); r.Dr = N(a.Dr, b.Dr, c.Dr); r.Haste = N(a.Haste, b.Haste, c.Haste);
             r.Crit = N(a.Crit, b.Crit, c.Crit); r.Dodge = N(a.Dodge, b.Dodge, c.Dodge); r.Speed = N(a.Speed, b.Speed, c.Speed);
             r.HpRegenP = N(a.HpRegenP, b.HpRegenP, c.HpRegenP); r.MpRegenP = N(a.MpRegenP, b.MpRegenP, c.MpRegenP); r.Shield = N(a.Shield, b.Shield, c.Shield);

@@ -1,6 +1,7 @@
 // Tiềm năng theo hệ phái (chủ dự án 24/12/2026, chien-dau-jx2.md mục Tiềm năng theo hệ phái): tiềm năng chính và phụ của 22 nhánh theo
 // lời sư phụ JX2, auto chia điểm theo tỉ lệ với trần mềm, tâm pháp cộng điểm sát thương theo thuộc tính (PassiveK), hai khúc đàn Nga My
-// theo Thân pháp, dòng mô tả riêng của nhánh trên bảng Nhân vật.
+// theo Thân pháp, dòng mô tả riêng của nhánh trên bảng Nhân vật; tăng sức có điểm phòng, chính xác, lực đánh theo thuộc tính của người
+// tung (SkillDef.BuffK: Kim Chung Tráo 70% Gân cốt).
 using System.Linq;
 using LacKiem.Bot;
 using LacKiem.Core;
@@ -75,12 +76,12 @@ namespace LacKiem.Tests
             c.Attr["phanxa"] = 300; double p2 = Chars.CalcStats(c).PatkMin;
             Assert.Greater(p1, p0, "tâm pháp không cộng công");
             // 100 Thân pháp thêm: tâm pháp nền Cung Kỵ cộng 1 mỗi điểm (ATK_EXTRA) cộng 0,2 của Cung Pháp, rồi nhân phần trăm công
-            double d = p2 - p1, k = sk.Hi.PassiveK["phanxa"];
+            double d = p2 - p1, k = sk.Hi.PassiveK["dmg.phanxa"];
             Assert.AreEqual(0.2, k, 1e-9);
             Assert.IsTrue(d >= 100 * (1 + k) - 2, $"Thân pháp phải cộng {1 + k} công mỗi điểm, đo được {d / 100}");
             // Kiếm Tôn: Nhân Kiếm Hợp Nhất theo cả Sức mạnh và Gân cốt
             var kt = Skills.SKILL["jx1887"].Hi?.PassiveK ?? Skills.SKILL["jx1887"].PassiveK;
-            Assert.AreEqual(0.5, kt["coluc"], 1e-9); Assert.AreEqual(0.5, kt["thechat"], 1e-9);
+            Assert.AreEqual(0.5, kt["dmg.coluc"], 1e-9); Assert.AreEqual(0.5, kt["dmg.thechat"], 1e-9);
         }
 
         [Test]
@@ -103,6 +104,37 @@ namespace LacKiem.Tests
             Assert.IsFalse(Skills.AttrNote("vodang", "jx15", "noinang").Contains("ngoại công"));
             // Thúy Yên Linh Nữ: Sức mạnh chỉ còn nửa phần công (tâm pháp trừ 50%)
             StringAssert.Contains("cộng 0,5 ngoại công", Skills.AttrNote("thuyyen", "jx30", "coluc"));
+            // Tăng sức theo thuộc tính: Kim Chung Tráo khi vận cộng ngoại phòng theo Gân cốt
+            StringAssert.Contains("Kim Chung Tráo khi vận cộng thêm 0,7 ngoại phòng mỗi điểm", Skills.AttrNote("thieulam", "jx2", "thechat"));
+        }
+
+        /// <summary>Game dựng sẵn ở bãi đầu với nhân vật đã vào nhánh, cấp 60, chiêu cho trước ở cấp cao nhất; tiềm năng cho trước</summary>
+        static Game Ready(string sect, string branch, string attr, double pts, params string[] skills)
+        {
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Sect = sect; c.Branch = branch; c.Lvl = 60;
+            c.Skills = new JsMap<double> { [Skills.Basic(sect, branch).Id] = 1 };
+            foreach (var id in skills) c.Skills[id] = Skills.MaxLv(Skills.SKILL[id]);
+            c.Attr = Chars.EmptyAttr(); c.Attr[attr] = pts; c.AttrPts = 0;
+            var g = new Game(c, 3); g.Refresh(); return g;
+        }
+
+        [Test]
+        public void TangSucTheoThuocTinh()
+        {
+            // Kim Chung Tráo cấp cao nhất: điểm phòng ngự ngoại công bằng 70% Gân cốt (tổng thuộc tính) của người tung, làm tròn xuống
+            var g = Ready("thieulam", "jx2", "thechat", 300, "jx26");
+            double vit = g.Player.St.Pts[System.Array.IndexOf(Attrs.ATTR_IDS, "thechat")];
+            g.Use("jx26");
+            for (int i = 0; i < 200 && !g.Player.Buffs.Exists(b => b.Id == "jx26"); i++) { g.Tick(0.05); g.Events.Clear(); }
+            var kb = g.Player.Buffs.Find(b => b.Id == "jx26"); Assert.IsNotNull(kb, "chưa có Kim Chung Tráo trên người");
+            Assert.AreEqual(System.Math.Floor(0.7 * vit), kb.Pdef ?? 0, 1e-9, "ngoại phòng của Kim Chung Tráo phải là 70% Gân cốt");
+            Assert.IsNull(kb.DefP, "không còn mức 15% gán cứng");
+            // Tâm pháp bị động: Ngọc Nữ Tâm Kinh cộng điểm ngoại phòng thẳng vào chỉ số
+            var c = Chars.SimChar("Nga", BotConfig.DefaultBot()); c.Sect = "ngami"; c.Branch = "jx8"; c.Lvl = 60; c.Skills = new JsMap<double> { ["jxb8"] = 1 };
+            double p0 = Chars.CalcStats(c).Pdef; c.Skills["jx75"] = Skills.MaxLv(Skills.SKILL["jx75"]);
+            Assert.AreEqual(p0 + Skills.SKILL["jx75"].Hi.Passive["pdef"], Chars.CalcStats(c).Pdef, 1, "Ngọc Nữ Tâm Kinh phải cộng điểm ngoại phòng");
+            // Bảng Võ công ghi được phần theo thuộc tính
+            CollectionAssert.Contains(SkillText.KLines(Skills.At(Skills.SKILL["jx26"], 10).BuffK), "ngoại phòng cộng thêm 70% Thể Chất");
         }
     }
 }

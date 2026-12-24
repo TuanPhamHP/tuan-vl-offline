@@ -133,6 +133,8 @@ namespace LacKiem.Core
         public double Dur;
         public bool Good;
         public double? AtkP, DefP, Dr, Haste, Crit, Dodge, Speed;
+        /// <summary>Điểm phòng ngự ngoại công, nội công và điểm lực đánh cộng thêm khi đang mang (số điểm JX2, trước phần trăm)</summary>
+        public double? Pdef, Mdef, Dmg;
         public double? HpRegenP, MpRegenP, Shield;
         public bool? Stun, Root;
         /// <summary>Phong tỏa khinh công (state_block_qinggong của JX2, quyền Cái Bang): người mang không thi triển được khinh công</summary>
@@ -193,7 +195,7 @@ namespace LacKiem.Core
         public double? Count, Spread, Ticks, Every, Heal, Push;
         public Buff Buff, Debuff;
         public JsMap<double> Passive, PassiveK;
-        public JsMap<double> AttrK, DpsK;
+        public JsMap<double> AttrK, DpsK, BuffK;
     }
 
     /// <summary>Một nhịp của đòn nhiều nhịp (SkillDef.Beats)</summary>
@@ -367,10 +369,16 @@ namespace LacKiem.Core
         /// </summary>
         public JsMap<double> AttrK, DpsK;
         /// <summary>
-        /// Tâm pháp cộng điểm sát thương theo thuộc tính (JX2 state_damage_point a..e, "hiệu quả liên quan đến Thân pháp"): khóa tiềm năng →
-        /// điểm lực đánh cộng thêm mỗi điểm tổng thuộc tính, vào cả ngoại công lẫn nội công như dòng điểm sát thương (Passive "dmg")
+        /// Tâm pháp có trị số theo thuộc tính (JX2 a..e của state_damage_point, state_o_defence_point_add…, "hiệu quả liên quan đến Thân
+        /// pháp"): khóa "&lt;chỉ số&gt;.&lt;tiềm năng&gt;" → điểm cộng thêm mỗi điểm tổng thuộc tính. Chỉ số: dmg (lực đánh, vào cả ngoại công lẫn
+        /// nội công như dòng điểm sát thương), pdef, mdef (điểm phòng), acc (điểm chính xác)
         /// </summary>
         public JsMap<double> PassiveK;
+        /// <summary>
+        /// Tăng sức có trị số theo thuộc tính của người tung (Kim Chung Tráo: điểm phòng ngự ngoại công bằng 25% tới 70% Gân cốt): cùng
+        /// khóa như PassiveK, lõi cộng vào Buff.Dmg, Pdef, Mdef, Acc lúc tung chiêu (Game.BuffAttr)
+        /// </summary>
+        public JsMap<double> BuffK;
         /// <summary>
         /// Đòn có các nhịp do Linh Điêu đánh (Thúy Yên Linh Nữ): các nhịp sau nhịp thứ PetFrom chỉ đánh khi Linh Điêu còn sống, và Linh Điêu
         /// lao tới cạnh mục tiêu; Điêu chết thì chỉ còn đòn tiếng tiêu

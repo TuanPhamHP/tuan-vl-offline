@@ -29,8 +29,11 @@ namespace LacKiem.Runtime.UI
         {
             ["atkP"] = "công lực", ["hpP"] = "sinh lực", ["defP"] = "phòng thủ", ["crit"] = "chí mạng", ["critD"] = "sát thương chí mạng",
             ["haste"] = "tốc đánh", ["leech"] = "hút máu", ["mpRegen"] = "hồi nội lực", ["hpRegenP"] = "hồi máu mỗi giây", ["dotP"] = "sát thương độc",
-            ["mpP"] = "nội lực tối đa",
+            ["mpP"] = "nội lực tối đa", ["accP"] = "chính xác", ["dodgeP"] = "né tránh", ["speed"] = "tốc chạy",
+            ["dmg"] = "lực đánh", ["pdef"] = "ngoại phòng", ["mdef"] = "nội phòng", ["accR"] = "chính xác",
         };
+        /// <summary>Dòng tâm pháp tính bằng điểm (JX2 ghi số điểm), không phải phần trăm</summary>
+        static readonly HashSet<string> PASSIVE_PTS = new HashSet<string> { "dmg", "pdef", "mdef", "accR" };
 
         public override void OnOpen(Game g) { scroll = null; rev = g.Rev; sig = Sig(g); }
 
@@ -309,8 +312,11 @@ namespace LacKiem.Runtime.UI
                 foreach (var kv in s.Passive)
                 {
                     string n = PASSIVE.TryGetValue(kv.Key, out var t) ? t : kv.Key;
-                    parts.Add(kv.Key == "mpRegen" ? $"{n} +{(kv.Value * pl).ToString("0.0").Replace('.', ',')}" : $"{n} +{UiB.Pct(kv.Value * pl)}");
+                    parts.Add(kv.Key == "mpRegen" ? $"{n} +{(kv.Value * pl).ToString("0.0").Replace('.', ',')}"
+                        : PASSIVE_PTS.Contains(kv.Key) ? $"{n} +{Fmt.Num(Math.Round(kv.Value * pl))} điểm" : $"{n} +{UiB.Pct(kv.Value * pl)}");
                 }
+                // Phần theo thuộc tính (Cung Pháp Tổng quyết: lực đánh cộng thêm 20% Phản Xạ)
+                parts.AddRange(SkillText.KLines(s.PassiveK));
                 if (parts.Count == 0) parts.Add("Chưa có tác dụng trong bản này.");
                 return parts;
             }
@@ -330,6 +336,7 @@ namespace LacKiem.Runtime.UI
             if (s.Heal.HasValue && s.Heal.Value > 0) parts.Add(s.Kind == "bolt" ? $"hút {UiB.Pct(s.Heal.Value)} sát thương thành máu" : $"hồi máu {UiB.Pct(s.Heal.Value * (nw ? 1 : 1 + 0.08 * (l - 1)))} công lực");
             // Hiệu quả tăng sức, hiệu ứng lên kẻ địch, tầng chiêu: đọc từ số liệu (Data/SkillText.cs)
             if (nw) parts.AddRange(SkillText.BuffLines(s.Buff));
+            if (nw) parts.AddRange(SkillText.KLines(s.BuffK));
             if (nw && s.Buff != null) parts.Add($"kéo dài {s.Buff.Dur.ToString("0.#").Replace('.', ',')} giây");
             if (nw) parts.AddRange(SkillText.DebuffLines(s.Debuff));
             if (s.PushBeats != null) parts.Add("đẩy lùi " + string.Join(" rồi ", Array.ConvertAll(s.PushBeats, x => x.ToString("0.#").Replace('.', ',') + " ô")));

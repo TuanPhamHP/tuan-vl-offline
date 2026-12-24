@@ -5,9 +5,8 @@
 
 OVR = {
     # ---------------- Route 25: Thánh Chiến (đao) ----------------
-    # Kim Lô Hộ Thể: "điểm phòng thủ ngoại công tăng 20%" (cấp 1) tới 60% (cấp 9); bản sinh gán cứng 15%
-    1055: {'buff': {'DefP': 0.6}, 'lo': {'buff': {'DefP': 0.2}},
-           'why': 'điểm phòng thủ ngoại công tăng 20% (cấp 1) tới 60% (cấp 9) theo mô tả, thay mức 15% gán cứng'},
+    # Kim Lô Hộ Thể: "điểm phòng thủ ngoại công tăng 20(b)%" (cấp 1) tới 60(b)% (cấp 9) là 20% tới 60% Gân cốt; chiêu sinh là tâm pháp
+    # bị động, bộ sinh đọc thẳng thành PassiveK pdef.thechat (24/12/2026), không còn chỉnh tay
     # Liệt Dượng Trảm: nhịp 2 nhân K theo cấp cao nhất (364/197); ở cấp 1 hai thức là 115% và 138%, tổng 3,8 chứ không phải 4,9
     1056: {'coef': 2.955, 'lo': {'coef': 1.332},
            'why': 'cấp 1 hai thức 115% + 138%: hạ hệ số nhịp đầu để tổng khớp JX2 (nhịp 2 dùng chung K của cấp cao nhất)'},
@@ -31,8 +30,8 @@ OVR = {
 
     # ---------------- Route 26: Trận Binh (bút) ----------------
     # Quang Minh Bút Pháp: chính xác +100 → +300 điểm, tốc đánh +1 → +20 điểm; đổi đòn thường thành đòn xuyên (lõi chưa có) nên bỏ +10% công gán bừa
-    1084: {'buff': {'AccP': 0.6, 'Haste': 0.2}, 'lo': {'buff': {'AccP': 0.2, 'Haste': 0.01}},
-           'why': 'chính xác +100 → +300 điểm, tốc đánh +1 → +20 điểm [ước lượng 1 điểm = 1%]; bỏ +10% công gán cho phần đổi đòn thường'},
+    1084: {'buff': {'Acc': 300, 'Haste': 0.2}, 'lo': {'buff': {'Acc': 100, 'Haste': 0.01}},
+           'why': 'chính xác +100 → +300 điểm (đúng số điểm), tốc đánh +1 → +20 điểm [ước lượng 1 điểm = 1%]; bỏ +10% công gán cho phần đổi đòn thường'},
     # Huyền Thủy Trận: "Tỷ lệ phòng ngự nội ngoại công giảm 4%" → 16%; bản sinh quy dạng điểm về 15% cố định
     1087: {'debuff': {'DefP': -0.16}, 'lo': {'debuff': {'DefP': -0.04}},
            'why': 'tỉ lệ phòng ngự giảm 4% → 16% theo mô tả, thay 15% cố định'},

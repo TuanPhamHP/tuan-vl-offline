@@ -52,8 +52,8 @@ OVR = {
     1223: {'kind': 'heal', 'cast': 1.5, 'cs': {'HealP': 0.2}, 'why': 'hồi 20% sinh lực tối đa (giải độc chưa có trong lõi)'},
     1225: {'passive': ({'accP': 0.05}, {'accP': 0.05}), 'procs': [{'Kind': 'root', 'Id': 'jx1225', 'V': 1, 'Chance': 0.05, 'Dur': 1}],
            'why': 'chính xác tăng 5%, mọi đòn đánh 5% định thân 1 giây'},
-    1226: {'buff': {'AtkP': 0.25}, 'lo': {'buff': {'AtkP': 0.05}},
-           'why': 'sát thương cộng 70 tới 350 điểm quy ra 5% tới 25% công (ước lượng); kháng làm chậm chưa có trong lõi'},
+    1226: {'buff': {'Dmg': 350}, 'lo': {'buff': {'Dmg': 70}},
+           'why': 'sát thương cộng 70 tới 350 điểm (đúng số điểm, lõi có từ 24/12/2026); kháng làm chậm chưa có trong lõi'},
     # Bách Điệp Nghênh Hương Quyết: tiếng tiêu 130–143% rồi Điêu đánh 5 lần trong vùng (58% + 26 tới 114% + 128)
     1227: {'cs': {'PetFrom': 1}, 'kind': 'blast', 'radius': 1.5, 'cast': 1.5, 'impact': 0.4,
            'beats': [(0.4, 1.2), (0.6, 1), (0.66, 1), (0.72, 1), (0.78, 1), (0.84, 1)], 'coef': 2.19, 'lo': {'coef': 0.97},

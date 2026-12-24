@@ -236,10 +236,30 @@ namespace LacKiem.Sim
             foreach (var kv in k) { int i = Array.IndexOf(Attrs.ATTR_IDS, kv.Key); if (i >= 0 && i < a.St.Pts.Length) s += kv.Value * a.St.Pts[i]; }
             return s;
         }
+        /// <summary>
+        /// Tăng sức có trị số theo thuộc tính của người tung (SkillDef.BuffK; Kim Chung Tráo: điểm phòng ngự ngoại công bằng 25% tới 70% Gân
+        /// cốt): cộng vào Buff.Dmg, Pdef, Mdef, Acc của bản sao vừa tạo, làm tròn xuống như JX2. Người tung là người, đồng đội hay đấu thủ
+        /// </summary>
+        static void BuffAttr(Buff nb, SkillDef sd, Actor src)
+        {
+            if (sd?.BuffK == null || nb == null) return;
+            foreach (var kv in sd.BuffK)
+            {
+                if (!Skills.SplitK(kv.Key, out int st, out int ai)) continue;
+                double v = Math.Floor(kv.Value * PtsOf(src, Attrs.ATTR_IDS[ai])); if (!(v > 0)) continue;
+                switch (st)
+                {
+                    case Skills.K_DMG: nb.Dmg = (nb.Dmg ?? 0) + v; break;
+                    case Skills.K_PDEF: nb.Pdef = (nb.Pdef ?? 0) + v; break;
+                    case Skills.K_MDEF: nb.Mdef = (nb.Mdef ?? 0) + v; break;
+                    default: nb.Acc = (nb.Acc ?? 0) + v; break;
+                }
+            }
+        }
         /** Loại đòn của chiêu: chiêu không ghi thì theo phái */
         string DmgOf(SkillDef sd) => sd?.Dmg ?? Skills.DmgOf(C.Sect, C.Branch);
         /** Công lực theo loại đòn (trung bình khoảng min–max), có tính bùa tăng công: hồi máu, khiên, độc theo lực đánh */
-        double Atk(Actor a, string t) => (t == "noi" ? a.St.Matk : a.St.Patk) * (1 + Mod(a, ModK.AtkP));
+        double Atk(Actor a, string t) => ((t == "noi" ? a.St.Matk : a.St.Patk) + Mod(a, ModK.Dmg)) * (1 + Mod(a, ModK.AtkP));
         /// <summary>
         /// Lực đánh một đòn (JX2, đo trong game): số nguyên gieo đều trong [min, max − 1] của ngoại công hoặc nội công, nhân bùa tăng công.
         /// Chỗ nhân thẳng Patk, Matk (trùm cuồng bạo, đấu thủ lôi đài, thú nuôi) giãn cả khoảng theo cùng tỉ lệ
@@ -250,7 +270,7 @@ namespace LacKiem.Sim
             if (!(hi > 0)) { lo = hi = avg; }
             double r = hi - lo >= 1 ? lo + Math.Floor(Rng.Next() * (hi - lo)) : lo, mid = (lo + hi) / 2;
             if (mid > 0 && Math.Abs(avg - mid) > 0.5) r *= avg / mid;
-            return Math.Floor(r * (1 + Mod(a, ModK.AtkP)));
+            return Math.Floor((r + Mod(a, ModK.Dmg)) * (1 + Mod(a, ModK.AtkP)));
         }
         /// <summary>
         /// Phần cộng thẳng vào trị số đòn của chiêu (JX2: (A..E)% mỗi điểm thuộc tính của người ra đòn, Z của chiêu, Z chỉ khi đánh NPC);
@@ -339,7 +359,7 @@ namespace LacKiem.Sim
             // đặt lên người ra đòn một lần ở nhịp đầu
             if (sd.Buff != null && sd.Kind != "buff" && sd.Kind != "heal" && q.Beat <= 1)
             {
-                var sb = sd.Buff.Clone(); sb.Id = sd.Id; sb.Name = sd.Name; sb.T = sd.Buff.Dur; sb.Color = sd.Color;
+                var sb = sd.Buff.Clone(); sb.Id = sd.Id; sb.Name = sd.Name; sb.T = sd.Buff.Dur; sb.Color = sd.Color; BuffAttr(sb, sd, p);
                 AddBuff(p, sb);
             }
             switch (sd.Kind)
@@ -485,6 +505,7 @@ namespace LacKiem.Sim
                         nb.Dr = Tr(b.Dr) ? b.Dr.Value + (nw ? 0 : 0.012 * (lv - 1)) : (double?)null;
                         // Triệt tiêu ngoại công: lượng theo cấp chiêu cộng thêm theo Thể Chất (Gân cốt của JX2)
                         if (Tr(b.PShield)) nb.PShield = b.PShield.Value + PtsOf(p, "thechat") * Skills.PSHIELD_PER_THECHAT;
+                        BuffAttr(nb, sd, p);
                         if (sd.Toggle) { nb.T = double.PositiveInfinity; nb.Drain = sd.Drain; }
                         AddBuff(p, nb);
                         break;
@@ -585,7 +606,7 @@ namespace LacKiem.Sim
             if (!(dst.Buffs.Count > 0 && dst.Buffs.Exists(b => b.NoElem == true)))
                 d *= Jx2Combat.Anti(e, dst.Def?.Elem ?? "vo") * (1 - Math.Min(Attrs.CAPS.EleRes, dst.St.Res[e]));
             // Phòng thủ (đo trong JX2): floor((V − điểm × (1 − p)) × (1 − p) × k), k = 0,85 khi người bị đánh cao cấp hơn
-            double def = (t == "noi" ? dst.St.Mdef * (1 + Mod(dst, ModK.MdefP)) : dst.St.Pdef) * (1 + Mod(dst, ModK.DefP));
+            double def = (t == "noi" ? (dst.St.Mdef + Mod(dst, ModK.Mdef)) * (1 + Mod(dst, ModK.MdefP)) : dst.St.Pdef + Mod(dst, ModK.Pdef)) * (1 + Mod(dst, ModK.DefP));
             // Phòng thủ khi máu thấp (Buff.LowHp, Phụ Kỳ Lệnh)
             if (dst.Buffs.Count > 0) def *= 1 + LowHpDef(dst, t);
             // Bỏ qua phòng ngự đối phương (dòng đồ JX2, Buff Pen của chiêu), tối đa 80%

@@ -126,7 +126,7 @@ namespace LacKiem.Sim
             if (Qi < QiMax && qiRng.Chance(Skills.QiExtraP(SkillLv(sd.Id)))) AddQi(1);
             if (sd.Buff == null || Qi <= 0) return;
             var p = Player; p.Buffs = p.Buffs.FindAll(b => b.Id != sd.Id);
-            var nb = sd.Buff.Clone(); nb.Id = sd.Id; nb.Name = sd.Name; nb.T = double.PositiveInfinity; nb.Color = sd.Color;
+            var nb = sd.Buff.Clone(); nb.Id = sd.Id; nb.Name = sd.Name; nb.T = double.PositiveInfinity; nb.Color = sd.Color; BuffAttr(nb, sd, p);
             AddBuff(p, nb);
         }
         /// <summary>Nội lực lần tụ kế tiếp theo số ô sắp tụ (Skills.QiMp)</summary>

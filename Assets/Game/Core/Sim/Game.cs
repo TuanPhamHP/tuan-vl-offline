@@ -333,7 +333,7 @@ namespace LacKiem.Sim
             }
             if (ended) a.Buffs = a.Buffs.FindAll(x => x.T > 0);
         }
-        enum ModK { AtkP, DefP, Haste, Crit, Dodge, Speed, Dr, HpRegenP, MpRegenP, Acc, MdefP, AccP, Thorns, Pen, HalfDmg, ManaCost }
+        enum ModK { AtkP, DefP, Haste, Crit, Dodge, Speed, Dr, HpRegenP, MpRegenP, Acc, MdefP, AccP, Thorns, Pen, HalfDmg, ManaCost, Pdef, Mdef, Dmg }
         double Mod(Actor a, ModK k)
         {
             double s = 0; var bs = a.Buffs;
@@ -358,6 +358,9 @@ namespace LacKiem.Sim
                     case ModK.Pen: v = b.Pen; break;
                     case ModK.HalfDmg: v = b.HalfDmg; break;
                     case ModK.ManaCost: v = b.ManaCost; break;
+                    case ModK.Pdef: v = b.Pdef; break;
+                    case ModK.Mdef: v = b.Mdef; break;
+                    case ModK.Dmg: v = b.Dmg; break;
                     default: v = b.MpRegenP; break;
                 }
                 s += v ?? 0;

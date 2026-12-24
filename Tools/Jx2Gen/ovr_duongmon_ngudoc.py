@@ -24,8 +24,9 @@ OVR = {
     1874: {'pierce': None, 'why': 'phi đao truy kích một mục tiêu (đạn đuổi), không xuyên qua nhiều kẻ địch'},
     # Sát ý: "Thọ thương giảm 70%" (state_fast_recovery) là rút ngắn động tác bị đánh, không phải hồi máu; thiếu "Ngoại kích +5→10%"
     # (state_p_attack_percent_add chỉ ghi e, m theo linh hoạt: lấy e làm mức, ước lượng)
-    1875: {'buff': {'DefP': 0.15, 'AccP': 0.4, 'AtkP': 0.1}, 'lo': {'buff': {'DefP': 0.15, 'AccP': 0.2, 'AtkP': 0.05}},
-           'why': 'bỏ hồi máu gán nhầm từ "thọ thương giảm"; thêm ngoại kích +5% → +10% (ước lượng theo hệ số e)'},
+    1875: {'buff': {'Acc': 200, 'AtkP': 0.1}, 'lo': {'buff': {'Acc': 100, 'AtkP': 0.05}},
+           'why': 'bỏ hồi máu gán nhầm từ "thọ thương giảm"; thêm ngoại kích +5% → +10% (ước lượng theo hệ số e); chính xác đúng 100 → 200 điểm; '
+                  'điểm phòng nội ngoại công 35% Linh hoạt đọc thành BuffK, bỏ mức 15% gán cứng'},
     # Hỗn Độn Đấu Phách: giải trừ trạng thái xấu, miễn khống chế, tốc chạy +30% → +100%, "giảm mạnh sát thương phải chịu" 6 giây, hồi 35
     # giây. Mô hình xếp nhầm vào tiện ích vì có damage_dispell_type; gen_skills.py hiện bỏ qua OVR với chiêu tiện ích, mục này chờ
     # người giao cho phép đổi loại (xem báo cáo). Giảm sát thương 50% là ước lượng (state_destiny_armor_point_add e=50 m=400)

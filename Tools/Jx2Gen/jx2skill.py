@@ -166,6 +166,22 @@ def attr_k(s, lv, groups, names):
     return None
 
 
+# Trạng thái tốt có trị số theo thuộc tính của người tung (JX2 a..e là % mỗi điểm: Kim Chung Tráo "điểm phòng ngự ngoại công tăng 25(b)"
+# là 25% Gân cốt): trường Buff → khóa "<trường>.<tiềm năng>" của SkillDef.BuffK, lõi cộng lúc tung chiêu
+BUFF_K = {'state_o_defence_point_add': 'pdef', 'state_i_defence_point_add': 'mdef', 'state_accuracy_point_increase': 'acc', 'state_damage_point': 'dmg'}
+
+
+def buff_k(s, lv):
+    r = {}
+    for e in magics(s, 'state'):
+        f = BUFF_K.get(e.get('magic'))
+        if not f: continue
+        for k in 'abcde':
+            v = mv(e, 'damage_factor_' + k, lv)
+            if v: r['%s.%s' % (f, ATTR_OF[k])] = round(r.get('%s.%s' % (f, ATTR_OF[k]), 0) + v / 100, 6)
+    return r or None
+
+
 def dmg_z(s, lv):
     """Trị số cộng thẳng của một nhát (JX2 damage_life Z) và phần chỉ cộng khi đánh NPC (damage_life_monster Z)"""
     a = b = 0
@@ -246,10 +262,14 @@ def states(s, lv, as_bad=False):
             continue
         if as_bad: continue
         put = lambda k, v, cap: good.__setitem__(k, round(max(good.get(k, 0), min(cap, v)), 3))
+        # Điểm phòng, điểm chính xác, điểm sát thương giữ đúng số điểm JX2 (Buff.Pdef, Mdef, Acc, Dmg; 24/12/2026); phần theo thuộc tính
+        # của người tung (a..e) đọc riêng ở buff_k, nên magic chỉ có a..e (Kim Chung Tráo) không có Z vẫn tính là đã biết
+        pts = lambda k, v: good.__setitem__(k, max(good.get(k, 0), v)) if v > 0 else None
         known = True
         if m in ('state_p_attack_percent_add', 'state_m_attack_percent_add', 'state_weapondam_percent_add', 'state_add_damage_percent', 'state_charge_attack_add') and z > 0: put('AtkP', z / 100, 0.6)
         elif m in ('state_strength_add_percent', 'state_energy_add_percent', 'state_dexterity_add_percent', 'state_observe_add_percent') and z > 0: put('AtkP', z / 100, 0.3)
-        elif m in ('state_damage_point', 'state_attack_add_spec', 'state_max_damage', 'state_maximumattack'): put('AtkP', 0.1, 0.6)
+        elif m == 'state_damage_point': pts('Dmg', z)
+        elif m in ('state_attack_add_spec', 'state_max_damage', 'state_maximumattack'): put('AtkP', 0.1, 0.6)
         elif m in ('state_convert_common_attack',): put('AtkP', 0.1, 0.6)
         elif m == 'state_attack_speed_add' and z > 0: put('Haste', z / 100, 0.5)
         elif m == 'state_burst_enhance_rate': put('Haste', max(z, c * 5) / 100 if (z or c) else 0.1, 0.5)
@@ -259,13 +279,16 @@ def states(s, lv, as_bad=False):
         elif m in ('state_dodge_point_increase', 'state_perfect_dodge_rate'): put('Dodge', 0.1 if z < 500 else 0.2, 0.4)
         elif m in ('state_physical_parmor_per_add', 'state_magic_parmor_per_add') and z > 0: put('DefP', min(z, 100) / 100 * 0.6, 0.6)
         elif m == 'state_energy_i_defend_per_add' and z > 0: put('DefP', 0.3, 0.6)      # nội công góp vào phòng thủ: quy về 30%
-        elif m in ('state_o_defence_point_add', 'state_i_defence_point_add', 'state_physical_parmor_poi_add', 'state_magic_parmor_poi_add', 'state_armor_add', 'state_vitality_add_percent'): put('DefP', 0.15, 0.6)
+        elif m == 'state_o_defence_point_add': pts('Pdef', z)
+        elif m == 'state_i_defence_point_add': pts('Mdef', z)
+        elif m in ('state_physical_parmor_poi_add', 'state_magic_parmor_poi_add', 'state_armor_add', 'state_vitality_add_percent'): put('DefP', 0.15, 0.6)
         elif m in ('state_life_per_per8f', 'state_life_restore_per8f', 'state_life_restore_per10s', 'state_fast_recovery', 'state_life_per10s_anytime', 'state_life_percent_per10s_anytime'): put('HpRegenP', 0.02, 0.05)
         elif m in ('state_neili_per_per8f', 'state_neili_restore_per10s', 'state_neili_per10s_anytime'): put('MpRegenP', 0.02, 0.05)
         elif m == 'state_reduce_damage_percent' and z > 0: put('Dr', z / 100, 0.5)
         elif m == 'state_receive_half_damage' and z > 0: put('Dr', z / 200, 0.5)
         elif m in ('state_physical_damage_absorb', 'state_magic_damage_absorb', 'state_shelter_new'): put('Shield', 1.5, 3)
-        elif m in ('state_accuracy_point_increase', 'state_attack_rate_point_add'): put('AccP', z / 500 if z else 0.2, 0.6)
+        elif m == 'state_accuracy_point_increase': pts('Acc', z)
+        elif m == 'state_attack_rate_point_add': put('AccP', z / 500 if z else 0.2, 0.6)
         elif m == 'state_accuracy_percent_adjust' and z > 0: put('AccP', z / 100, 0.6)
         elif m in ('state_physic_damage_rebound', 'state_magic_damage_rebound'): put('Thorns', z / 100 if z > 0 else 0.1, 0.8)   # phản đòn (Buff.Thorns, lõi có từ đợt 7b đồ)
         elif m in ('state_immune', 'state_life_max_percent_add'): put('Dr', 0.1, 0.5)
@@ -496,7 +519,7 @@ def model(db, s, lv):
     if trap and not bad:
         b, g, ch, rb1, rg1, nt = states(s, lv, as_bad=True)
         if b: bad, chance, dur, rb = b, ch, persist(s, lv), rb1; good = {}
-    M['bad'] = bad; M['chance'] = chance; M['bad_dur'] = dur; M['raw_bad'] = rb; M['good'] = good; M['raw_good'] = rg
+    M['bad'] = bad; M['chance'] = chance; M['bad_dur'] = dur; M['raw_bad'] = rb; M['good'] = good; M['raw_good'] = rg; M['buff_k'] = buff_k(s, lv)
     if M.get('good_dur') is None: M['good_dur'] = persist(s, lv)
     M['push'] = next((knock(x, lv) for x, _, _ in nodes if knock(x, lv)), None)
     M['pull'] = any(has_magic(x, ('damage_draw_near',), ('damage',)) for x, _, _ in nodes)
@@ -535,7 +558,7 @@ def model(db, s, lv):
         kind = 'buff'; M['good'] = {'AtkP': 0.1}; M['bad'] = {}
         note('chiêu tự thân, trạng thái xấu là hiệu ứng kèm đòn đánh của mình: quy về +10%% công [quy đổi]')
     elif bad and not good: kind = 'debuff_nova' if self_area and not (g and not g['speed'] and s.get('TargetType') != 1) else 'debuff'
-    elif good: kind = 'buff'
+    elif good or M['buff_k']: kind = 'buff'   # chỉ có trị số theo thuộc tính (Kim Lô Hộ Thể: 20% tới 60% Gân cốt) vẫn là tăng sức
     else: kind = 'utility'
     if ty == 15 and kind == 'buff': M['toggle'] = True
     M['kind'] = kind

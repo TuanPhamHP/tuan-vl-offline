@@ -19,7 +19,10 @@ namespace LacKiem.Data
         {
             var r = new List<string>(); if (b == null) return r;
             if (T(b.AtkP)) r.Add($"lực đánh {Sign(b.AtkP.Value)}{Pct(b.AtkP.Value)}");
+            if (T(b.Dmg)) r.Add($"lực đánh {Sign(b.Dmg.Value)}{Num(Math.Abs(b.Dmg.Value))} điểm");
             if (T(b.DefP)) r.Add($"phòng thủ {Sign(b.DefP.Value)}{Pct(b.DefP.Value)}");
+            if (T(b.Pdef)) r.Add($"ngoại phòng {Sign(b.Pdef.Value)}{Num(Math.Abs(b.Pdef.Value))} điểm");
+            if (T(b.Mdef)) r.Add($"nội phòng {Sign(b.Mdef.Value)}{Num(Math.Abs(b.Mdef.Value))} điểm");
             if (T(b.MdefP)) r.Add($"phòng thủ nội công {Sign(b.MdefP.Value)}{Pct(b.MdefP.Value)}");
             if (T(b.Dr)) r.Add(b.Dr.Value > 0 ? $"giảm {Pct(b.Dr.Value)} sát thương nhận vào" : $"nhận thêm {Pct(b.Dr.Value)} sát thương");
             if (T(b.Haste)) r.Add($"tốc đánh {Sign(b.Haste.Value)}{Pct(b.Haste.Value)}");
@@ -45,6 +48,16 @@ namespace LacKiem.Data
             if (T(b.HurtExtend)) r.Add($"bị đánh trúng: {Pct(b.HurtExtend.Value)} kéo dài hiệu quả");
             if (T(b.Slow)) r.Add($"bản thân đi chậm {Pct(b.Slow.Value)}");
             if (T(b.Dps)) r.Add($"gây {Pct(b.Dps.Value)} lực đánh mỗi giây");
+            return r;
+        }
+
+        static readonly string[] K_WHAT = { "lực đánh", "ngoại phòng", "nội phòng", "chính xác" };
+        /// <summary>Các vế trị số theo thuộc tính (SkillDef.PassiveK, BuffK): "ngoại phòng cộng thêm 70% Thể Chất"</summary>
+        public static List<string> KLines(JsMap<double> k)
+        {
+            var r = new List<string>(); if (k == null) return r;
+            foreach (var kv in k)
+                if (kv.Value > 0 && Skills.SplitK(kv.Key, out int st, out int ai)) r.Add($"{K_WHAT[st]} cộng thêm {Pct(kv.Value)} {Attrs.ATTRS[Attrs.ATTR_IDS[ai]].Name}");
             return r;
         }
 
