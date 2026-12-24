@@ -2,54 +2,97 @@
 # 22/12/2026 theo mô tả client JX2 (EffectDesc). gen_skills.py nạp dict OVR dưới đây đè lên bảng OVR chung: khóa là id chiêu JX2, giá trị
 # ghi đè trường của to_game ở cấp cao nhất, 'lo' là phần ghi đè riêng cấp 1, 'passive' thay phần đọc tự động của chiêu bị động,
 # 'why' là lý do (dẫn mô tả JX2). Số nào ghi "ước lượng" là quy đổi khi dữ liệu JX2 không cho số trực tiếp.
+# Đợt đối chiếu với script server JX2 (24/12/2026, chủ dự án duyệt đề xuất nhóm A): số theo cấp lấy từ timeline
+# ~/personal/jx2-skill-timeline (raw.script_magic_by_level, raw.script_attrs_by_level); chỗ nào bộ sinh đã tự đọc đúng thì bỏ chỉnh tay,
+# chỗ cần cơ chế lõi chưa có thì ghi trong 'why' hoặc chú thích, không thay bằng số khác.
+
+# Miễn dịch trạng thái xấu của người niệm, múa (state_immune 20% → 100% theo cấp; Tẩy Tủy Kinh chiêu con 520, Đả Cẩu Côn Trận 529)
+_IMM = [0.2, 0.23, 0.26, 0.3, 0.33, 0.36, 0.4, 0.43, 0.46, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+# Dịch Cân Kinh: số đạo chiến khí bằng skill_burst_time / 18 (54, 72 … 180 khung), mỗi đạo là một trạng thái 30 giây riêng nên cộng dồn
+_DAO = [3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 8, 8, 9, 9, 9, 10]
+# mỗi đạo +55 → +100 điểm nội, ngoại phòng (chiêu con 500, 502 …), ngoại công +3% từ cấp 11 (4%, 5% ở cấp 19, 20), giảm thọ thương 1%, 2%, 3%
+# ở cấp 18, 19, 20; thế đứng mang tổng của mọi đạo
+_DCK_DEF = [p * d for p, d in zip([55, 60, 65, 70, 75, 80, 85, 90, 95] + [100] * 11, _DAO)]
+_DCK_ATK = [round(a * d / 100, 4) for a, d in zip([0] * 10 + [3] * 8 + [4, 5], _DAO)]
+_DCK_DR = [round(a * d / 100, 4) for a, d in zip([0] * 17 + [1, 2, 3], _DAO)]
+
 OVR = {
     # ---------------- Route 2: Thiếu Lâm Tục Gia (đao, côn) ----------------
     21: {'passive': ({'hpRegenP': 0.001, 'dodgeP': 0.08, 'defP': 0.016}, {'hpRegenP': 0.006, 'dodgeP': 0.08, 'defP': 0.016}),
          'why': 'tâm pháp nhập môn chỉ hồi sinh lực khi ngồi thiền, hộ giáp và "tốc độ hồi phục ngoại thương" (physicalwound), không tăng lực đánh: bỏ atkP'},
     23: {'passive': ({'atkP': 0.07}, {'atkP': 0.2}), 'cs': {'Weapon': 'staff'},
          'why': 'côn pháp "nâng lực côn 7% → 20%" (weapondam_percent_add2) như đao pháp, bộ sinh không đọc biến thể _add2 nên để trống'},
-    25: {'debuff': {'Root': True, 'Chance': 0.2},
-         'why': 'mô tả "xác suất 20% định thân 1 giây" (dữ liệu 10% → 30%; Chance của lõi không nội suy theo cấp nên lấy 20%)'},
-    28: {'debuff': {'Root': True, 'Chance': 0.2},
-         'why': 'mô tả "20% định thân 1 giây" (dữ liệu 8% → 30%; Chance không nội suy theo cấp nên lấy 20%)'},
+    # 25 Phong Ma côn pháp, 28 Vô Thường côn pháp: bỏ chỉnh tay định thân cố định 20% (24/12/2026), bộ sinh đọc xác suất server theo cấp
+    # (25: 10%, 12%, 15%, 17%, 20%; 28: 8% → 20%). Tầng 2 Nhập Ma Cầu Phật (25) là đòn lấy lực đánh tối đa (state_maximumattack), tầng 2
+    # Vô Định Vô Pháp (28) thêm đánh lui khoảng 0,8 ô (damage_knockback 3): SkillUp chưa có cờ lực đánh tối đa và đẩy lùi nên K giữ 1
     29: {'push': 0.8, 'debuff': {'Stun': True}, 'debuff_dur': 0.5,
-         'why': 'xung kích "100% đẩy lui đối phương", "chặn đối phương xuất chiêu 50% → 100%": đẩy lùi 0,8 ô (mức mặc định z = 3, ước lượng) và choáng 0,5 giây làm ngắt chiêu'},
+         'why': 'xung kích "100% đẩy lui đối phương", "chặn đối phương xuất chiêu 50% → 100%": đẩy lùi 0,8 ô (mức mặc định z = 3, ước lượng) và choáng 0,5 giây làm ngắt chiêu '
+                '(giữ quy đổi, 24/12/2026). Tầng 2 Xả Thân Thành Phật +500 điểm sát thương và bỏ qua 25% → 100% phản đòn chưa làm: SkillUp chưa có Flat, chiêu chưa có trường bỏ qua phản đòn'},
     31: {'single': None, 'radius': 1.0, 'debuff': None,
          'ups': [{'name': 'Đạt Ma Quan Triều Kình', 'k': 1.25, 'debuff': {'Stun': True, 'Chance': 0.5}, 'dur': 2},
                  {'name': 'Đạt Ma Vô Lượng Kình', 'k': 1.5, 'debuff': {'Stun': True, 'Chance': 0.8}, 'dur': 2}],
          'why': '"tấn công địch trong phạm vi nhỏ 2 lần liên tục": đòn quạt trước mặt, không phải một mục tiêu. Choáng chỉ có khi lên tầng (chủ dự án '
-                '23/12/2026): tầng 2 Đạt Ma Quan Triều Kình công +25%, 50% choáng 2 giây; tầng 3 Đạt Ma Vô Lượng Kình công +50%, 80% choáng 2 giây'},
-    32: {'lo': {'ticks': 3, 'stance': {'DefP': 0.15, 'AtkP': 0.01, 'Dr': 0.01}},
-         'stance': {'DefP': 0.3, 'AtkP': 0.5, 'Dr': 0.3}, 'stance_dur': 30,
-         'why': 'mỗi giây một đạo chiến khí (cấp 1: 3 đạo, cấp 20: 10 đạo) phóng Phật tượng; mỗi đạo cộng dồn phòng ngự, +5% ngoại công, '
-                '−3% thọ thương trong 30 giây (chiêu con 500–518 khác id nên cộng dồn): quy về thế đứng 30 giây, mức cộng dồn đủ 10 đạo (ước lượng)'},
+                '23/12/2026; JX2 thức 2 có sẵn 30% choáng 2 giây, chờ chủ dự án xem lại): tầng 2 Đạt Ma Quan Triều Kình, tầng 3 Đạt Ma Vô Lượng Kình thay thức 2 '
+                'bằng thức mạnh gấp 1,25 và 1,5 (server 222% → 416% thành 278% → 520%, 333% → 624%), lõi chỉ nhân nhịp cuối; 50% và 80% choáng 2 giây'},
+    32: {'lo': {'ticks': 3, 'stance': {'Pdef': _DCK_DEF[0], 'Mdef': _DCK_DEF[0], 'AtkP': 0, 'Dr': 0}},
+         'stance': {'Pdef': _DCK_DEF[-1], 'Mdef': _DCK_DEF[-1], 'AtkP': _DCK_ATK[-1], 'Dr': _DCK_DR[-1]}, 'stance_dur': 30, 'cs': {'Hold': True},
+         'lvtab': {'Ticks': _DAO, 'FlatNpc': [3100, 3200, 3300, 3400, 3500, 3600, 3700, 3800, 3900, 4000, 4000, 4200, 4200, 4400, 4400, 4600, 4600, 4800, 4800, 5000],
+                   'Buff.Pdef': _DCK_DEF, 'Buff.Mdef': _DCK_DEF, 'Buff.AtkP': _DCK_ATK, 'Buff.Dr': _DCK_DR},
+         'why': 'đứng vận 3 → 10 giây (skill_burst_time 54 → 180 khung), mỗi giây một đạo chiến khí phóng Phật tượng; mỗi đạo là trạng thái 30 giây riêng nên cộng dồn: '
+                '+55 → +100 điểm nội, ngoại phòng mỗi đạo (trước quy ra phòng thủ 15% → 30%), ngoại công +3% → 5% mỗi đạo chỉ từ cấp 11, giảm thọ thương 1% → 3% chỉ từ cấp 18; '
+                'thế đứng 30 giây mang tổng mọi đạo, số đạo, NPC +3100 → 5000 đúng từng cấp (LvTab); giữ tay suốt lúc vận (Hold). Miễn dịch 5% mỗi đạo, làm chậm kẻ đánh chưa làm'},
 
     # ---------------- Route 3: Thiếu Lâm Thiền Tăng (trượng) ----------------
-    45: {'passive': ({'mpRegen': 0.3, 'haste': 0.05, 'dodgeP': 0.08, 'defP': 0.016}, {'mpRegen': 1.5, 'haste': 0.05, 'dodgeP': 0.08, 'defP': 0.016}),
-         'why': '"tốc độ thi triển tăng 5% (tối đa 10%)" là burst_enhance_rate, tức tốc ra chiêu chứ không phải chí mạng; "hồi phục nội thương" không tăng lực đánh: bỏ atkP'},
-    46: {'lo': {'coef': 0.7},
-         'why': 'cấp 1 chỉ 1 chưởng x=70 z=90 (hệ số 1,39), cấp 7 mới 2 chưởng: lõi dùng chung 2 nhịp cho mọi cấp nên cấp 1 mỗi nhịp 0,7 (trước chép nhầm hệ số cấp 7)'},
+    45: {'passive': ({'mpRegen': 0.3, 'haste': 0.05, 'dodgeP': 0.08, 'defP': 0.016, 'mdef': 5},
+                     {'mpRegen': 1.5, 'haste': 0.05, 'dodgeP': 0.08, 'defP': 0.016, 'mdef': 30}),
+         'why': '"tốc độ thi triển tăng 0,05% × Thân pháp (tối đa 10%)" là burst_enhance_rate, tức tốc ra chiêu chứ không phải chí mạng: PassiveK chưa có khóa tốc ra chiêu '
+                'kèm trần nên giữ 5% cố định (bằng 100 Thân pháp); điểm phòng ngự nội công +5, 7, 10 … 25, 30 theo cấp (LvTab, trước thiếu); "hồi phục nội thương" '
+                'không tăng lực đánh: bỏ atkP'},
+    46: {'cast': 1.611, 'lo': {'cast': 0.944, 'flat': 45},
+         'lvtab': {'Flat': [45, 55, 65, 75, 85, 130, 170], 'Cast': [0.944, 0.944, 0.944, 0.944, 0.944, 1.611, 1.611]},
+         'why': 'cấp 1 → 5 phát 1 chưởng 70% → 170% cộng 90 → 170 điểm, cấp 6, 7 phát 2 chưởng 120%, 160% cộng 130, 170 điểm mỗi chưởng: lõi dùng chung 2 nhịp nên cấp 1 → 5 '
+                'mỗi nhịp nửa chưởng (hệ số bộ sinh tự chia, điểm cộng thẳng 45 → 85); cấp 6, 7 thi triển 19 khung ở tốc 67% thành 29 khung (1,611 giây, đo trong server). '
+                'Ngũ hành Không, không hồi chiêu, tầng 2 La Hán Phục Hổ lấy lực đánh tối đa chưa làm (bảng chỉnh tay chưa có khóa ngũ hành, Cd 0 là đòn thường, SkillUp chưa có cờ đó)'},
     47: {'passive': ({'defP': 0.075}, {'defP': 0.175}),
-         'why': '"nội lực triệt tiêu 15% → 35% sát thương" (mana_replace_per_damage): lõi chưa có khiên nội lực, quy về phòng thủ z/200 như Vô Ngã Tâm Pháp'},
+         'why': '"nội lực triệt tiêu 15% → 35% sát thương, 1 nội lực gánh 12 sát thương" (mana_replace_per_damage, mana_replace_damage_per 120): lõi có Buff.MpGuard, MpGuardK '
+                'nhưng tâm pháp chưa có khóa đó (hay thế đứng vĩnh viễn), nên tạm quy về phòng thủ z/200 như cũ. "Tăng hiệu quả kỹ năng tích trượng" chưa rõ nghĩa'},
     49: {'radius': 0.6, 'debuff': {'NoElem': True, 'Slow': 0.5, 'AtkSlow': 0.3, 'Chance': 0.75},
          'lo': {'debuff': {'NoElem': True, 'Slow': 0, 'AtkSlow': 0, 'Chance': 0.75}},
+         'ups': [{'name': 'Kim Chử Trấn Ma', 'k': 1}],
+         'lvtab': {'Debuff.AtkSlow': [0, 0, 0.1, 0.1, 0.1, 0.2, 0.2, 0.3]},
          'why': 'pháp chú lên một đối phương, 75%: chuyển phòng ngự ngũ hành của đối phương thành không thuộc tính 60 giây (không còn tương khắc, '
-                'kháng ngũ hành; trước đây thiếu, chủ dự án báo sai hiệu quả 23/12/2026); giảm tốc chạy 0 → 50%, tốc đánh 0 → 30% theo cấp'},
+                'kháng ngũ hành; trước đây thiếu, chủ dự án báo sai hiệu quả 23/12/2026); giảm tốc chạy 0, 10, 10, 20 … 50%, tốc đánh 0, 0, 10, 10, 10, 20, 20, 30% '
+                'đúng từng cấp. Tầng 2 Kim Chử Trấn Ma định thân 10 giây (chiêu con 199) chưa làm: lõi gộp hiệu ứng tầng vào hiệu ứng gốc với một thời hạn, '
+                'đặt 10 giây thì hiệu ứng gốc 60 giây cũng còn 10 giây; tạm để tầng không thêm gì (bộ sinh chép nhầm chiêu 198 thành chậm 50% mọi cấp). '
+                'JX2 ghi yêu ma thuộc tính âm, game áp mọi mục tiêu'},
     50: {'buff': {'MdefP': 0.6}, 'lo': {'buff': {'MdefP': 0.2}},
          'why': '"tăng nhiều phòng thủ nội công": nội công góp vào phòng ngự +70% → 250%, quy về nội phòng (MdefP) 20% → 60% (ước lượng) thay cho phòng thủ chung 30%'},
-    53: {'buff': {'PShield': 10000}, 'lo': {'buff': {'PShield': 2000}},
-         'why': 'triệt tiêu 2000 → 10000 điểm sát thương ngoại công, trừ thẳng tới hết (chủ dự án 23/12/2026; trước là khiên chặn mọi sát thương theo '
-                'lực đánh), cộng thêm theo Thể Chất (Skills.PSHIELD_PER_THECHAT, ước lượng)'},
+    53: {'buff': {'PShield': 10000, 'CcRoot': 1.0, 'CcSlow': 1.0, 'CcKnock': 0},
+         'lo': {'buff': {'PShield': 2000, 'CcRoot': 0.5, 'CcSlow': 0.5, 'CcKnock': 0}},
+         'lvtab': {'Buff.CcRoot': [0.5, 0.5, 0.75, 0.75, 1.0, 1.0], 'Buff.CcSlow': [0.5, 0.5, 0.75, 0.75, 1.0, 1.0]},
+         'why': 'triệt tiêu 2000 → 10000 điểm sát thương ngoại công, trừ thẳng tới hết (chủ dự án 23/12/2026), cộng thêm theo Gân cốt (JX2 6 → 10 lần theo cấp, '
+                'lõi còn hằng số Skills.PSHIELD_PER_THECHAT); tránh định thân (fetter_immune) và giảm tốc xuất chiêu (attack_burst_dec_immune) 50%, 50%, 75%, 75%, 100%, 100%: '
+                'kháng định thân và kháng làm chậm (trước nhầm kháng đánh lui), lõi còn kẹp trần kháng 70%. Tầng 2 Vô Sắc Vô Không chưa làm (tăng sức chưa có tầng)'},
     # Thời gian ra chiêu lấy đúng số đo JX2 (Cà Sa 0,83 giây, Sư Tử Hống 0,61 giây; chủ dự án 23/12/2026 thay cho mức giảm 70%, 30% trước đó)
     52: {'impact': 0.45, 'beats': [(0.45, 0.5), (0.7, 0.5)], 'push': 1.5, 'push_beats': [1, 1.5],
-         'why': 'chủ dự án 23/12/2026: đẩy lùi hai nhịp, nhịp đầu 1 ô, nhịp sau 1,5 ô (mỗi nhịp nửa lực đánh)'},
-    57: {'lo': {'ticks': 7, 'debuff': {'DefP': -0.2, 'Slow': 0}}, 'debuff': {'DefP': -0.6, 'Slow': 0.6},
-         'why': 'niệm chú 7 giây (cấp 1) → 15 giây (cấp 20), mỗi giây một nhịp; cấp cao phòng ngự −40% và chậm 15% cộng thêm 10% mỗi giây: '
-                'cấp 20 quy về mức trần −60% phòng ngự, chậm 60% (ước lượng)'},
+         'why': 'chủ dự án 23/12/2026: đẩy lùi hai nhịp, nhịp đầu 1 ô, nhịp sau 1,5 ô (mỗi nhịp nửa lực đánh). Tầng 2 Tụ Lãm Càn Khôn chưa đủ: K 1,103 chỉ nhân nhịp '
+                'cuối (JX2 thay cả chưởng), thiếu đòn lan 220% có đẩy lùi quanh mục tiêu (chiêu con 203); ngũ hành Không chưa làm (bảng chỉnh tay chưa có khóa ngũ hành)'},
+    57: {'lo': {'ticks': 7, 'debuff': {'DefP': -0.2, 'Slow': 0}, 'stance': {'CcStun': _IMM[0], 'CcRoot': _IMM[0], 'CcKnock': _IMM[0], 'CcSlow': _IMM[0]}, 'stance_dur': 7},
+         'debuff': {'DefP': -0.6, 'Slow': 0.6},
+         'stance': {'CcStun': _IMM[-1], 'CcRoot': _IMM[-1], 'CcKnock': _IMM[-1], 'CcSlow': _IMM[-1]}, 'stance_dur': 15, 'cs': {'Hold': True},
+         'lvtab': {'Ticks': [7, 7, 7, 7, 8, 8, 8, 8, 9, 9, 9, 10, 10, 11, 11, 12, 12, 13, 14, 15],
+                   'Debuff.DefP': [-0.2, -0.25, -0.3, -0.35, -0.4, -0.44, -0.48, -0.52, -0.56] + [-0.6] * 11,
+                   'Buff.Dur': [7, 7, 7, 7, 8, 8, 8, 8, 9, 9, 9, 10, 10, 11, 11, 12, 12, 13, 14, 15],
+                   'Buff.CcStun': _IMM, 'Buff.CcRoot': _IMM, 'Buff.CcKnock': _IMM, 'Buff.CcSlow': _IMM},
+         'why': 'đứng niệm chú 7 → 15 giây (skill_burst_time 126 → 270 khung), mỗi giây một nhịp, giữ tay suốt lúc niệm (Hold); người niệm miễn dịch trạng thái xấu '
+                '20% → 100% (chiêu con 520) quy về kháng khống chế, lõi còn kẹp trần 70% và chưa dừng khi di chuyển (state_move_del_magic). Phòng ngự mục tiêu −20% ở cấp 1 '
+                'tới −40% từ cấp 5 đúng từng cấp, phần cộng dồn mỗi giây (state_state0_add 2% → 10% từ cấp 6) quy về thêm tới −20%, trần −60% (ước lượng); chậm 0 → 60% '
+                'giữ ước lượng cũ. Hồi chiêu 60 giây thay sát khí'},
 
     # ---------------- Route 4: Thiếu Lâm Võ Tông (quyền) ----------------
-    33: {'passive': ({'hpRegenP': 0.001, 'mpRegen': 0.3, 'dodgeP': 0.08, 'hpP': 0.07}, {'hpRegenP': 0.006, 'mpRegen': 1.5, 'dodgeP': 0.08, 'hpP': 0.16}),
-         'why': '"tốc độ hồi phục ngoại thương" (physicalwound_per_add) không phải lực đánh: bỏ atkP'},
+    33: {'passive': ({'hpRegenP': 0.001, 'mpRegen': 0.3, 'dodgeP': 0.08, 'hp': 350}, {'hpRegenP': 0.006, 'mpRegen': 1.5, 'dodgeP': 0.08, 'hp': 800}),
+         'why': 'sinh lực tối đa +350 → +800 điểm cộng thẳng (state_life_max_point_add, khóa tâm pháp hp; trước quy ra hpP 7% → 16%); '
+                '"tốc độ hồi phục ngoại thương" (physicalwound_per_add) không phải lực đánh: bỏ atkP'},
     # Tụ khí, chuỗi liên chiêu Võ Tông theo JX2 (chủ dự án 23/12/2026; trước đó bộ sinh bỏ cost_gas_point, FormerSkillID,
     # skill_cast_effect_time, skill_gaslimit nên cả nhánh không có tụ khí). Luật ở Sim/Game.Qi.cs
     34: {'cd': 0, 'cs': {'Gather': True},
@@ -59,21 +102,32 @@ OVR = {
     36: {'cs': {'Qi': 1, 'Link': 3, 'Chain': 1}, 'why': 'tiêu 1 ô, mở 3 giây cho Vi Đà Quyền, Văn Thù Xuất Vân Thối'},
     37: {'cs': {'Qi': 2}, 'buff': {'Dodge': 0.05, 'QiBack': 0.3}, 'lo': {'buff': {'Dodge': 0.05, 'QiBack': 0.15}},
          'why': 'tiêu 2 ô; 300 giây: đang có ô mà bị đánh thì 15% → 30% hồi 1 ô (tốn 28 nội lực)'},
-    38: {'cs': {'Qi': 2, 'Link': 2, 'Chain': 2}, 'after': [35, 36], 'why': 'tiêu 2 ô, phải vừa ra La Hán Quyền hoặc Ca Diệp Thối; mở 2 giây'},
+    # Chiêu nối Võ Tông giữ hồi chiêu 1 giây: JX2 không hồi chiêu, nhưng Cd 0 trong lõi là đòn thường (chia ATK_SPEED lúc nạp)
+    38: {'cs': {'Qi': 2, 'Link': 2, 'Chain': 2}, 'after': [35, 36],
+         'ups': [{'name': 'Vi Đà Phục Ma', 'k': 1.25, 'debuff': {'Root': True, 'Chance': 1}, 'dur': 1}],
+         'why': 'tiêu 2 ô, phải vừa ra La Hán Quyền hoặc Ca Diệp Thối; mở 2 giây. Tầng 2 Vi Đà Phục Ma thay thức 2 (chiêu 182): mô tả "lực tấn công tăng 25%, '
+                'định thân 1 giây", K 1,25 nhân nhịp cuối và định thân 1 giây chắc chắn (script server của chiêu 183 chép nguyên thức 1 nên bộ sinh ra K 0,686)'},
     39: {'cs': {'Qi': 2, 'Link': 2, 'Chain': 2}, 'after': [35, 36], 'why': 'tiêu 2 ô, phải vừa ra La Hán Quyền hoặc Ca Diệp Thối; mở 2 giây'},
-    41: {'cs': {'Qi': 2, 'Link': 2, 'Chain': 3}, 'after': [38], 'why': 'tiêu 2 ô, chỉ nối sau Vi Đà Quyền'},
+    41: {'cs': {'Qi': 2, 'Link': 2, 'Chain': 3}, 'after': [38],
+         'why': 'tiêu 2 ô, chỉ nối sau Vi Đà Quyền. Phá phòng (damage_attack_enemy_def_add 1, 2, 2, 2, 3, 3, 4% sát thương mỗi 1% tỷ lệ ngoại phòng của mục tiêu; '
+                'tầng 2, 3 cộng thêm 1%, 2%) chưa làm: lõi chưa có hệ số theo phòng ngự mục tiêu'},
     42: {'single': None, 'radius': 1.2, 'cs': {'Qi': 3, 'Link': 2, 'Chain': 3}, 'after': [38, 39],
          'why': '"đối với nhóm lớn kẻ địch, nhún người bay lên đá liên tục" (DamageRange 9): đá quạt trước mặt, không phải một mục tiêu'},
     # 43 Long Trảo Thủ: 15 giây đòn thường thành Long Trảo Thủ (chiêu 192: mỗi trảo 75% → 135% nội công, Buff.Basic), bỏ qua 45% → 75%
     # nội phòng (Buff.Pen); bỏ bản quy đổi cũ tốc đánh +50%, lực đánh +10% → 35% (chủ dự án duyệt 24/12/2026, JX2 không có dòng này)
+    # Trảo Long Trảo Thủ (đòn thường thay thế của 43): skill_burst_speed_percent −450, −600 nên mỗi trảo 4 khung (cấp 1 → 5), 3 khung (cấp 6, 7),
+    # đo trong server đúng 4 và 3 khung. JX2 không cho tốc đánh tác động; lõi còn chia thời gian ra đòn cho tốc đánh (chưa có cờ miễn)
+    192: {'cast': 0.167, 'lo': {'cast': 0.222}, 'lvtab': {'Cast': [0.222, 0.222, 0.222, 0.222, 0.222, 0.167, 0.167]},
+          'why': 'mỗi trảo 4 khung (cấp 1 → 5), 3 khung (cấp 6, 7) do tốc xuất chiêu −450%, −600% (đo trong server); trước 18 khung như đòn thường'},
 
     # ---------------- Route 11: Cái Bang Tĩnh Y (quyền) ----------------
-    103: {'passive': ({'hpRegenP': 0.001, 'dodgeP': 0.08, 'defP': 0.001}, {'hpRegenP': 0.006, 'dodgeP': 0.08, 'defP': 0.005}),
-          'why': '"tốc độ hồi phục ngoại thương" (physicalwound_per_add) không phải lực đánh: bỏ atkP'},
+    103: {'passive': ({'hpRegenP': 0.001, 'dodgeP': 0.08, 'pdef': 3, 'defP': 0.01}, {'hpRegenP': 0.006, 'dodgeP': 0.08, 'pdef': 25, 'defP': 0.01}),
+          'why': 'điểm phòng ngự ngoại công +3, 5, 7, 10 … 25 theo cấp (khóa pdef, LvTab; trước quy ra defP 0,1% → 0,5%); hộ giáp ngoại phòng +50 quy về defP 1% '
+                 'như Hỗn Nguyên Nhất Khí Công (+80 thành 1,6%); "tốc độ hồi phục ngoại thương" (physicalwound_per_add) không phải lực đánh: bỏ atkP'},
     108: {'debuff': {'Root': True, 'Chance': 0.5},
           'why': 'túm tối đa 4 kẻ địch, định thân 3 → 4 giây; giảm phòng thủ trong dữ liệu bằng 0 (mô tả không có) nên bỏ DefP −15% gán mặc định'},
-    109: {'passive': ({'haste': 0.14, 'accP': 0.18}, {'haste': 0.3, 'accP': 0.3}),
-          'why': 'tốc đánh 35% → 75%, chính xác 150 → 250 điểm: giữ trần 0,3 của bộ sinh nhưng cấp 1 theo tỉ lệ (trước cấp 1 bằng cấp 5)'},
+    # 109 Tiêu Dao Du: bỏ chỉnh tay (24/12/2026), bộ sinh đọc chính xác +150 → +250 điểm (accR; trước accP 18% → 30%), tốc đánh 35% → 75% kẹp
+    # trần tâm pháp 35% (0,163 → 0,35), giảm ảnh hưởng làm chậm 10% → 50%. Bỏ kẹp tốc đánh (75% như JX2) chờ chủ dự án quyết
     110: {'debuff_dur': 1,
           'why': 'mô tả "xác suất 30% choáng 1 giây" (trước 2 giây theo mặc định khi thiếu thời gian)'},
     111: {'buff': {'Acc': 500, 'AtkP': 0.3}, 'lo': {'buff': {'Acc': 100, 'AtkP': 0.05}},
@@ -83,16 +137,27 @@ OVR = {
     # ---------------- Route 12: Cái Bang Ô Y (côn) ----------------
     114: {'passive': ({'haste': 0.1, 'dodgeP': 0.2}, {'haste': 0.3, 'dodgeP': 0.2}),
           'why': '"hồi phục ngoại thương" và "thân pháp, linh hoạt tăng ngoại công" (quy đổi chỉ số) không phải +25% lực đánh: bỏ atkP'},
-    116: {'kind': 'strike', 'single': True, 'radius': 0.5, 'lo': {'coef': 1.755},
-          'why': '"đánh côn liên tiếp vào kẻ địch đơn độc": một mục tiêu trong tầm 5 ô, không nổ vùng'},
+    116: {'kind': 'strike', 'single': True, 'radius': 0.5,
+          'ups': [{'name': 'Bát Thảo Tầm Xà', 'k': 1.25}],
+          'lvtab': {'Coef': [0.464, 0.5217, 0.5797, 0.6377, 0.8687, 0.9855, 1.1], 'Cast': [0.834, 0.834, 0.834, 0.834, 1.459, 1.459, 1.459], 'Mp': [3, 3, 3, 3, 4, 4, 4]},
+          'why': '"đánh côn liên tiếp vào kẻ địch đơn độc": một mục tiêu trong tầm 5 ô, không nổ vùng. Số server: thức 1 80% → 110% (cấp 5 thành 2 đòn 90%), thức 2 '
+                 '80% → 160%, thi triển 12 khung (cấp 1 → 4) rồi 21 khung (cấp 5 → 7), nhân 1,25 của Ô Y (LvTab; trước cấp 1 theo bản client cập nhật). Tầng 2 '
+                 'Bát Thảo Tầm Xà mỗi thức +25% (K 1,25) và đánh lui: lõi chỉ nhân nhịp cuối, SkillUp chưa có đẩy lùi'},
     118: {'buff': {'Acc': 130}, 'lo': {'buff': {'Acc': 25}},
           'why': '"giảm ảnh hưởng giảm tốc, làm chậm" không phải tăng tốc chạy: bỏ Speed 10%, giữ chính xác 25 → 130 điểm'},
     119: {'radius': 0.6, 'lo': {'debuff': {'AtkP': -0.1, 'Slow': 0.1, 'Dodge': 0}},
           'why': 'lên một mục tiêu; cấp 1 chậm 10%, lực đánh −10%, né chưa giảm (trước cấp 1 bằng cấp 7)'},
     121: {'radius': 0.6, 'debuff': {'DefP': -0.26}, 'lo': {'debuff': {'DefP': -0.06}},
-          'why': 'giảm 6% → 26% hiệu quả phòng ngự một kẻ địch; giảm lực đánh trong dữ liệu bằng 0 nên bỏ AtkP −15% gán mặc định'},
-    124: {'stance': {'Dr': 0.5}, 'stance_dur': 10, 'lo': {'stance': {'Dr': 0.01}},
-          'why': 'trong 10 giây múa côn bản thân giảm thọ thương tới 50% (chiêu con 529, từ cấp 11): thế đứng tự thân'},
+          'lvtab': {'Debuff.DefP': [-0.06, -0.09, -0.12, -0.16, -0.19, -0.22, -0.26]},
+          'why': 'giảm 6% → 26% hiệu quả phòng ngự một kẻ địch đúng từng cấp; giảm lực đánh trong dữ liệu bằng 0 nên bỏ AtkP −15% gán mặc định. Phần theo Linh hoạt '
+                 '(0,02% → 0,03% mỗi điểm, trần 50%), xuyên hộ giáp, tầng theo cấp (tầng 2 −16% → −36%, tầng 3 thêm 5 điểm tỷ lệ phòng) chưa làm: hiệu ứng xấu chưa có '
+                 'BuffK, tầng chưa có bảng theo cấp'},
+    124: {'stance': {'Dr': 0.5, 'CcStun': _IMM[-1], 'CcRoot': _IMM[-1], 'CcKnock': _IMM[-1], 'CcSlow': _IMM[-1]}, 'stance_dur': 10, 'cs': {'Hold': True},
+          'lo': {'stance': {'Dr': 0, 'CcStun': _IMM[0], 'CcRoot': _IMM[0], 'CcKnock': _IMM[0], 'CcSlow': _IMM[0]}},
+          'lvtab': {'Buff.Dr': [0] * 10 + [0.2, 0.23, 0.26, 0.3, 0.33, 0.36, 0.4, 0.43, 0.46, 0.5],
+                    'Buff.CcStun': _IMM, 'Buff.CcRoot': _IMM, 'Buff.CcKnock': _IMM, 'Buff.CcSlow': _IMM},
+          'why': 'đứng múa côn 10 giây, giữ tay suốt lúc múa (Hold); chiêu con 529: bản thân miễn dịch trạng thái xấu 20% → 100% quy về kháng khống chế (lõi còn kẹp '
+                 'trần 70%, chưa dừng khi di chuyển), giảm thọ thương 0 tới cấp 10, 20% → 50% từ cấp 11 (LvTab). Chia sát thương đồng đội từ cấp 6 chưa làm'},
     # Thiếu Lâm đao pháp: chỉ có tác dụng khi cầm đao (chủ dự án 22/12/2026: bị động theo vũ khí đang cầm)
     22: {'cs': {'Weapon': 'saber'}, 'why': 'chỉ có tác dụng khi cầm đao'},
 }

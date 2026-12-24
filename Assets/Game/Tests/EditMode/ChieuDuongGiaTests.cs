@@ -64,18 +64,19 @@ namespace LacKiem.Tests
         [Test]
         public void PhaPhongTamBonOTuNham()
         {
-            var sd = Skills.SKILL["jx722"]; Assert.AreEqual(4, sd.Range, 1e-9);
-            var g = Test(); var p = g.Player; double a = Open(g, 5, 0); var ms = Place(g, a, 3.4);
+            // Tầm 5 ô (300 điểm JX2; đề xuất chủ dự án duyệt 24/12/2026, thay bản 4 ô chốt 23/12)
+            var sd = Skills.SKILL["jx722"]; Assert.AreEqual(5, sd.Range, 1e-9);
+            var g = Test(); var p = g.Player; double a = Open(g, 6, 0); var ms = Place(g, a, 4.4);
             double hp0 = ms[0].Hp;
-            // Nhắm điểm trống phía sau lưng: vẫn tự nhắm con trong tầm 4 ô
+            // Nhắm điểm trống phía sau lưng: vẫn tự nhắm con trong tầm 5 ô
             Assert.AreEqual("ok", g.CastAt("jx722", p.X - Math.Cos(a) * 2, p.Y - Math.Sin(a) * 2));
             Run(g, sd.Cast + 0.2);
             Assert.Less(ms[0].Hp, hp0, "phải tự nhắm kẻ địch gần nhất trong tầm");
-            // Ngoài tầm 4 ô thì không tự nhắm, đánh hụt theo hướng nhắm
-            g = Test(); p = g.Player; a = Open(g, 6, 0); ms = Place(g, a, 5.2); hp0 = ms[0].Hp;
+            // Ngoài tầm 5 ô thì không tự nhắm, đánh hụt theo hướng nhắm
+            g = Test(); p = g.Player; a = Open(g, 7, 0); ms = Place(g, a, 6.2); hp0 = ms[0].Hp;
             Assert.AreEqual("ok", g.CastAt("jx722", p.X - Math.Cos(a) * 2, p.Y - Math.Sin(a) * 2));
             Run(g, sd.Cast + 0.2);
-            Assert.AreEqual(hp0, ms[0].Hp, "ngoài tầm 4 ô không trúng");
+            Assert.AreEqual(hp0, ms[0].Hp, "ngoài tầm 5 ô không trúng");
         }
 
         [Test]

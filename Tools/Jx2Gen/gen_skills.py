@@ -910,6 +910,8 @@ def lv_tab(args, maxlv, line0):
         if a is None or k in hand or k.startswith('#'): continue
         b = hi0.get(k, a)
         ex = [r.get(k) for r in rows]
+        # cấp luôn dính hiệu ứng không ghi Chance: xác suất 1 (trước bỏ cả trường nên rơi về Chance của cấp 1; Mộng Xà Kiếm)
+        if k.endswith('.Chance'): ex = [1.0 if v is None else v for v in ex]
         if any(v is None for v in ex): continue
         # trị số đặt cứng hai đầu, không theo mốc JX2 (hồi phục tâm pháp 0,001 → 0,006): dựng ở cấp 1 đã ra số cấp cao nhất thì bỏ
         if (b >= a and ex[0] > a + max(1e-6, abs(a) * 2e-3)) or (b < a and ex[0] < a - max(1e-6, abs(a) * 2e-3)): continue

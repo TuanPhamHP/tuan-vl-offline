@@ -1,7 +1,21 @@
-# Chỉnh tay chiêu Minh Giáo (route 25 Thánh Chiến, 26 Trận Binh, 27 Huyết Nhân), rà soát 22/12/2026.
+# Chỉnh tay chiêu Minh Giáo (route 25 Thánh Chiến, 26 Trận Binh, 27 Huyết Nhân), rà soát 22/12/2026, sửa theo đối chiếu script server JX2
+# chủ dự án duyệt 24/12/2026 (nhóm E).
 # gen_skills.py nạp dict OVR dưới đây đè lên bảng OVR chung: khóa là id chiêu JX2, giá trị ghi đè trường của to_game ở cấp cao
-# nhất, 'lo' ghi đè riêng cấp 1, 'passive' là ({khóa: cấp 1}, {khóa: cấp cao nhất}) của chiêu bị động, 'why' là lý do (dẫn mô tả JX2).
-# Số ghi "ước lượng" là chỗ dữ liệu JX2 tính theo chỉ số nhân vật (hệ số a, b, c) hoặc lõi chưa có chỉ số tương ứng.
+# nhất, 'lo' ghi đè riêng cấp 1, 'passive' là ({khóa: cấp 1}, {khóa: cấp cao nhất}) của chiêu bị động, 'lvtab' là trị số từng cấp,
+# 'why' là lý do (dẫn mô tả JX2). Số ghi "quy đổi" là chỗ lõi chưa có cơ chế JX2 tương ứng.
+# Bỏ chỉnh tay (bộ sinh tự đọc script server, 24/12/2026): Sí Diệm Kích 1057 (chính xác 0,6 → 1,2 × Sức mạnh, lực đao 20 → 80 điểm;
+# trước cộng thêm 12% → 24% chính xác thành tính hai lần), Hàn Băng Tâm Pháp 1131 (bỏ +2,5% → 25% lực đánh không có gốc JX2; tốc thi
+# triển 0,02 → 0,04 vẫn là quy đổi số cố định vì lõi chưa có tốc ra đòn theo Thân pháp)
+
+# Miễn dịch trạng thái xấu lúc vận chiêu sát khí (state_immune của script server, phần trăm theo cấp 1 tới 20): kháng choáng, định thân,
+# đánh lui, giảm làm chậm cùng mức (Buff.CcStun, CcRoot, CcKnock, CcSlow; lõi kẹp ở Attrs.CAPS.CcRes)
+IMMUNE = [0.2, 0.23, 0.26, 0.3, 0.33, 0.36, 0.4, 0.43, 0.46, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+CC = ('CcStun', 'CcRoot', 'CcKnock', 'CcSlow')
+
+
+def immune(v):
+    return {k: v for k in CC}
+
 
 OVR = {
     # ---------------- Route 25: Thánh Chiến (đao) ----------------
@@ -10,28 +24,36 @@ OVR = {
     # Liệt Dượng Trảm: nhịp 2 nhân K theo cấp cao nhất (364/197); ở cấp 1 hai thức là 115% và 138%, tổng 3,8 chứ không phải 4,9
     1056: {'coef': 2.955, 'lo': {'coef': 1.332},
            'why': 'cấp 1 hai thức 115% + 138%: hạ hệ số nhịp đầu để tổng khớp JX2 (nhịp 2 dùng chung K của cấp cao nhất)'},
-    # Sí Diệm Kích: chính xác +60 → +120 điểm (hệ số a theo sức mạnh), lực đao +20 → +80 điểm; mô hình không đọc hệ số a
-    1057: {'passive': ({'accP': 0.12, 'atkP': 0.02}, {'accP': 0.24, 'atkP': 0.08}),
-           'why': 'chính xác +60 → +120 điểm (500 điểm = 100%), lực đao +20 → +80 điểm quy về công 2% → 8% [ước lượng]'},
-    # Thiên Kiếp Phần: chiêu một mục tiêu (Type 2, không đạn), bỏng mỗi giây 19% → 87% trong 5 giây; trần 0,6 của mô hình cắt mất nửa
-    1058: {'radius': 0.5, 'debuff': {'Dps': 1.305}, 'lo': {'debuff': {'Dps': 0.285}},
-           'why': 'một mục tiêu; bỏng mỗi giây 19% → 87% (× 1,5) trong 5 giây, bỏ trần 0,6'},
+    # Thiên Kiếp Phần: chiêu một mục tiêu (Type 2, không đạn), không có đòn trực tiếp, chỉ gắn bỏng mỗi giây 19% → 87% lực đánh trong
+    # 5 giây (state_lost_life_per18, số server từng cấp). Trước nhân thêm 1,5 như quy đổi độc cũ nên mạnh hơn JX2 50%
+    1058: {'radius': 0.5, 'debuff': {'Dps': 0.87}, 'lo': {'debuff': {'Dps': 0.19}},
+           'lvtab': {'Debuff.Dps': [0.19, 0.28, 0.38, 0.48, 0.57, 0.67, 0.77, 0.87]},
+           'why': 'một mục tiêu; bỏng mỗi giây đúng 19% → 87% lực đánh trong 5 giây như script server (bỏ nhân 1,5)'},
     # Chích Phong Tuyền: "Xoay nhanh tạo Hỏa Toàn Phong đánh bay kẻ thù xung quanh", 5 nhát, nhát cuối đẩy lùi
     1061: {'kind': 'nova', 'radius': 1.5, 'lo': {'coef': 1.2},
            'why': 'xoay quanh thân đánh kẻ thù xung quanh (bản sinh nổ ở điểm nhắm cách 7 ô)'},
     # Bá Hoàng Đoạn: "tấn công tất cả kẻ thù trước mặt theo đường thẳng": dung nham xuyên thấu
     1062: {'pierce': True, 'why': 'dung nham đánh mọi kẻ thù trên đường thẳng: xuyên thấu'},
-    # Bạo Sát Kình: bản thân giảm tỉ lệ phòng ngự 5% → 23% trong 5 giây (chiêu con 1081)
+    # Bạo Sát Kình: bản thân giảm tỉ lệ phòng ngự 5% → 23% trong 5 giây (chiêu con 1081). Phần giảm phòng địch cộng thêm 0,1 × Linh hoạt
+    # phần trăm chưa có (lõi chưa có hệ số tiềm năng cho hiệu ứng xấu)
     1065: {'stance': {'DefP': -0.23}, 'stance_dur': 5, 'lo': {'stance': {'DefP': -0.05}},
            'why': 'tự giảm phòng ngự 5% → 23% trong 5 giây khi ra chiêu (chiêu con 1081)'},
-    # Càn Khôn Đại Na Di (sát khí): đứng vận 5 giây, mỗi giây chém kẻ thù xung quanh, không phải nổ ở điểm nhắm
-    1066: {'kind': 'nova', 'radius': 3.07, 'lo': {'coef': 7.5, 'debuff': {'Slow': 0.2, 'Chance': 0.5}},
-           'why': 'mỗi giây gây sát thương kẻ thù xung quanh thân trong 5 giây: quanh thân, không nổ ở điểm nhắm'},
+    # Càn Khôn Đại Na Di (sát khí): đứng vận 5 giây, mỗi giây chém kẻ thù xung quanh, không phải nổ ở điểm nhắm. JX2 không có phần theo
+    # lực đánh: đánh NPC đúng 2.000 → 5.800 điểm mỗi luồng (FlatNpc bộ sinh đọc), đánh người 16% → 35% sinh lực tối đa (lõi chưa có), nên
+    # Coef 0 (trước hệ số cấp 1 chỉnh tay 7,5 thành Coef 5 giả mỗi nhịp; bỏ chỉnh tay thì bộ sinh tạm đặt 1). Bản thân miễn dịch trạng
+    # thái xấu 20% → 100% trong 5 giây
+    1066: {'kind': 'nova', 'radius': 3.07, 'coef': 0, 'raw': True, 'stance': immune(1.0), 'stance_dur': 5,
+           'lo': {'coef': 0, 'debuff': {'Slow': 0.2, 'Chance': 0.5}, 'stance': immune(0.2)},
+           'lvtab': {'Buff.' + k: IMMUNE for k in CC},
+           'why': 'mỗi giây đánh kẻ thù quanh thân trong 5 giây; quái chỉ nhận 2.000 → 5.800 điểm mỗi nhịp như JX2 (bỏ Coef 5 giả); miễn dịch trạng thái 20% → 100% khi vận'},
 
     # ---------------- Route 26: Trận Binh (bút) ----------------
-    # Quang Minh Bút Pháp: chính xác +100 → +300 điểm, tốc đánh +1 → +20 điểm; đổi đòn thường thành đòn xuyên (lõi chưa có) nên bỏ +10% công gán bừa
+    # Quang Minh Bút Pháp: đổi đòn thường thành chiêu 1118 (Buff.Basic, bộ sinh đọc), chính xác +100 → +300 điểm, tốc đánh 0,01 → 0,2 ×
+    # Thân pháp điểm. Lõi chưa có tốc đánh theo Thân pháp nên tốc đánh giữ quy đổi 1% → 20% (ứng với 100 Thân pháp), theo mốc từng cấp
+    # của script server (hệ số c 1, 3, 5, 8, 10, 12, 15, 17, 20)
     1084: {'buff': {'Acc': 300, 'Haste': 0.2}, 'lo': {'buff': {'Acc': 100, 'Haste': 0.01}},
-           'why': 'chính xác +100 → +300 điểm (đúng số điểm), tốc đánh +1 → +20 điểm [ước lượng 1 điểm = 1%]; bỏ +10% công gán cho phần đổi đòn thường'},
+           'lvtab': {'Buff.Haste': [0.01, 0.03, 0.05, 0.08, 0.1, 0.12, 0.15, 0.17, 0.2]},
+           'why': 'chính xác +100 → +300 điểm; tốc đánh theo Thân pháp quy về 1% → 20% theo mốc từng cấp của JX2 [quy đổi: lõi chưa có tốc đánh theo Thân pháp]'},
     # Huyền Thủy Trận: "Tỷ lệ phòng ngự nội ngoại công giảm 4%" → 16%; bản sinh quy dạng điểm về 15% cố định
     1087: {'debuff': {'DefP': -0.16}, 'lo': {'debuff': {'DefP': -0.04}},
            'why': 'tỉ lệ phòng ngự giảm 4% → 16% theo mô tả, thay 15% cố định'},
@@ -45,36 +67,48 @@ OVR = {
     1095: {'kind': 'buff', 'range': 0, 'radius': 0, 'buff': {'AtkP': 0.1, 'DefP': 0.1}, 'buff_dur': 300,
            'lo': {'buff': {'AtkP': 0.04, 'DefP': 0.04}},
            'why': 'mọi thuộc tính +20 → +50 điểm trong 300 giây: quy về công, phòng thủ +4% → +10% [ước lượng]'},
-    # Quang Minh Ngũ Hành Trận (sát khí): đứng bày trận 5 giây, mỗi giây đánh kẻ thù xung quanh; bản thân tăng né tránh 200 → 580 điểm
-    1096: {'kind': 'nova', 'stance': {'Dodge': 0.2}, 'stance_dur': 5, 'lo': {'coef': 7.5, 'stance': {'Dodge': 0.1}},
-           'why': 'mỗi giây đánh kẻ thù xung quanh trong 5 giây; né tránh +200 → +580 điểm cho bản thân trong lúc bày trận'},
+    # Quang Minh Ngũ Hành Trận (sát khí): đứng bày trận 5 giây, mỗi giây đánh kẻ thù xung quanh. Như Càn Khôn Đại Na Di: quái chỉ nhận
+    # 2.000 → 5.800 điểm mỗi luồng, Coef 0 (bỏ hệ số cấp 1 chỉnh tay 7,5); chiêu nối 1111 tăng né tránh 200 → 580 điểm (lõi chưa có điểm
+    # né tránh trong tăng sức nên giữ quy đổi 10% → 20%), chiêu nối 1215 miễn dịch trạng thái xấu 20% → 100% trong 5 giây
+    1096: {'kind': 'nova', 'coef': 0, 'raw': True, 'stance': dict(immune(1.0), Dodge=0.2), 'stance_dur': 5,
+           'lo': {'coef': 0, 'stance': dict(immune(0.2), Dodge=0.1)},
+           'lvtab': {'Buff.' + k: IMMUNE for k in CC},
+           'why': 'mỗi giây đánh kẻ thù quanh thân trong 5 giây; quái chỉ nhận 2.000 → 5.800 điểm mỗi nhịp như JX2 (bỏ Coef 5 giả); miễn dịch trạng thái 20% → 100%, né tránh +200 → +580 điểm quy về 10% → 20% trong lúc bày trận'},
+    # Phụ Kỳ Lệnh (mật tịch, bảng OVR chung giữ phần phòng thủ khi máu thấp): hồi chiêu, nội lực theo mốc từng cấp của script server
+    # (skill_cast_interval 2160 → 1440 khung rồi 1080 ở cấp 10; nội lực 80 → 35 rồi 25), trước nội suy thẳng 120 → 60 giây
+    1203: {'lvtab': {'Cd': [120, 115, 110, 105, 100, 95, 90, 85, 80, 60], 'Mp': [80, 74, 68, 63, 57, 51, 46, 40, 35, 25]},
+           'why': 'cờ 3 phút: máu dưới 5–25% thì phòng thủ +35–50% (script 负旗令(子).lua); hồi chiêu 120 → 80 giây rồi 60 ở cấp 10, nội lực 80 → 35 rồi 25 theo script server'},
 
     # ---------------- Route 27: Huyết Nhân (trảo) ----------------
-    # Hàn Băng Tâm Pháp: state_burst_enhance_rate là tốc độ thi triển, bản sinh đọc nhầm thành chí mạng
-    1131: {'passive': ({'atkP': 0.025, 'hpP': 0.01, 'haste': 0.02, 'hpRegenP': 0.001, 'mpRegen': 0.3},
-                       {'atkP': 0.25, 'hpP': 0.1, 'haste': 0.04, 'hpRegenP': 0.006, 'mpRegen': 1.5}),
-           'why': 'tốc độ thi triển võ công tăng (hệ số c 2 → 4, theo thân pháp): tốc đánh, không phải chí mạng'},
-    # Hủ Thương ấn: ấn lên một mục tiêu, mỗi giây 50 → 250 điểm (× 3/800) trong 5 giây; bỏ trần 0,6
+    # Hủ Thương ấn: ấn lên một mục tiêu, mỗi giây 50 → 250 điểm cộng 0,65 → 2 × Gân cốt, 1,75 → 3,5 × Thân pháp trong 5 giây. Phần theo
+    # tiềm năng bộ sinh đọc đúng JX2 (DpsK); phần cố định quy Z × 3/800 lần công vì lõi chưa có độc điểm cố định; gây ngay khi trúng vì lõi
+    # chưa có chảy máu kích ấn
     1133: {'radius': 0.5, 'debuff': {'Dps': 0.94}, 'lo': {'debuff': {'Dps': 0.188}},
-           'why': 'ấn ký lên một mục tiêu; sát thương mỗi giây z 50 → 250, bỏ trần 0,6 (kích khi chảy máu chưa có, gây thẳng)'},
+           'why': 'ấn ký lên một mục tiêu; 50 → 250 điểm mỗi giây quy ra 0,188 → 0,94 lần công [quy đổi], phần theo Gân cốt, Thân pháp đúng JX2; gây ngay (lõi chưa có chảy máu kích ấn)'},
     # Thanh Dực Bộ Pháp: khinh công nhảy tới vị trí chỉ định, không gây sát thương (bản sinh gán tạm 1,2 → 1,6)
     1134: {'coef': 0, 'why': 'khinh công thuần, nhảy tới vị trí chỉ định, không có sát thương'},
     # Hàn Băng Huyết Chướng (tiện ích): mất máu thì hồi máu; giá trị mã hóa 300 → 1000 không rõ đơn vị nên chưa quy đổi (xem báo cáo)
     # Hấp Huyết ấn: đánh trúng hồi 100 → 600 điểm sinh lực (state_npc_event_2_magic, 16 bit cao); lõi có hút máu theo phần trăm
     1136: {'passive': ({'leech': 0.02}, {'leech': 0.05}),
            'why': 'đánh trúng hồi 100 → 600 điểm sinh lực: quy về hút máu 2% → 5% sát thương [ước lượng]'},
-    # Hàn Huyết ấn: tê liệt luôn dính (p = 100%), chỉ khóa võ công mới 50% ở cấp 1; một mục tiêu
-    1137: {'radius': 0.5, 'debuff': {'Stun': True},
-           'why': 'tê liệt 3 giây luôn dính (50% chỉ là khóa võ công cấp 1); một mục tiêu'},
-    # Thích Cốt ấn: "Tăng tất cả võ công trên lực công của NPC đối địch 40%" → 100%; giảm công kẻ địch 3% → 15% mỗi đòn chưa có
-    1138: {'passive': ({'npcP': 0.4}, {'npcP': 1.0}), 'procs': [{'Kind': 'atkdown', 'Id': 'jx1138', 'V': 0.15, 'Chance': 1, 'Dur': 3}],
-           'why': 'sát thương lên NPC +40% → +100%, không áp lên đấu thủ lôi đài (chủ dự án 22/12/2026); mỗi đòn giảm công kẻ địch 15% trong 3 giây (mức cấp cao nhất, thời gian ước lượng)'},
-    # Truy Hồn ấn: ấn lên một mục tiêu; xác suất dính 50% ở cấp 1 lên 100% ở cấp 7, lõi không tăng được xác suất theo cấp nên bỏ
-    1139: {'radius': 0.5, 'debuff': {'Dps': 0.3}, 'lo': {'debuff': {'Dps': 0.12}},
-           'why': 'ấn ký một mục tiêu; xác suất 50% → 100%: Hi không mang Chance nên cấp cao nhất vẫn 50%, bỏ xác suất'},
-    # Vẫn Thương ấn: ấn ký lên một mục tiêu
-    1143: {'radius': 0.5, 'why': 'ấn ký lên một mục tiêu, không phải vùng'},
-    # Thí Cảnh Trảo: "có tỉ lệ nhất định khiến kẻ thù chịu sát thương gấp đôi" 1 giây; chủ dự án chốt 30% (22/12/2026). Lõi chỉ có một
-    # xác suất cho cả hiệu ứng xấu nên phần mất máu cũng theo 30%
+    # Hàn Huyết ấn: tê liệt, khóa võ công 3 giây, một mục tiêu; script server đặt cùng xác suất 50% (cấp 1) → 100% (cấp 6) cho cả tê liệt
+    # (mô tả client chỉ ghi ở dòng khóa võ công nên trước để luôn dính)
+    1137: {'radius': 0.5, 'debuff': {'Stun': True, 'Chance': 1}, 'lo': {'debuff': {'Stun': True, 'Chance': 0.5}},
+           'why': 'tê liệt 3 giây xác suất 50% → 100% theo cấp như script server; một mục tiêu'},
+    # Thích Cốt ấn: "Tăng tất cả võ công trên lực công của NPC đối địch 40%" → 100%; mỗi đòn giảm công kẻ địch 3% → 15% trong 90 khung
+    # (5 giây, special_state_config dòng 11). ProcLine chưa có trị số theo cấp nên V lấy mức cấp cao nhất
+    1138: {'passive': ({'npcP': 0.4}, {'npcP': 1.0}), 'procs': [{'Kind': 'atkdown', 'Id': 'jx1138', 'V': 0.15, 'Chance': 1, 'Dur': 5}],
+           'why': 'sát thương lên NPC +40% → +100%, không áp lên đấu thủ lôi đài (chủ dự án 22/12/2026); mỗi đòn giảm công kẻ địch 15% (mức cấp cao nhất, lõi chưa có V theo cấp) trong 5 giây'},
+    # Truy Hồn ấn: ấn lên một mục tiêu; xác suất dính 50% (cấp 1) → 100% (cấp 7) theo mốc server 50, 58, 66, 75, 83, 91, 100. Mất 4% → 10%
+    # sinh lực tối đa mỗi giây khi mục tiêu di chuyển vẫn quy về độc theo công (lõi chưa có)
+    1139: {'radius': 0.5, 'debuff': {'Dps': 0.3, 'Chance': 1}, 'lo': {'debuff': {'Dps': 0.12, 'Chance': 0.5}},
+           'lvtab': {'Debuff.Chance': [0.5, 0.58, 0.66, 0.75, 0.83, 0.91, 1.0]},
+           'why': 'ấn ký một mục tiêu, xác suất 50% → 100% theo cấp như script server; mất sinh lực khi di chuyển quy về độc 0,12 → 0,3 lần công [quy đổi]'},
+    # Vẫn Thương ấn: ấn ký lên một mục tiêu. JX2 gây 4% → 10% sinh lực tối đa của mục tiêu khi nó chảy máu (lõi chưa có): giữ quy đổi một
+    # đòn 100% lực đánh ở cấp 1, tăng theo cấp đúng tỉ lệ 4 → 10 của JX2 (100% → 250%)
+    1143: {'radius': 0.5, 'coef': 2.5, 'raw': True, 'lo': {'coef': 1},
+           'why': 'ấn ký lên một mục tiêu; 4% → 10% sinh lực tối đa quy về 100% → 250% lực đánh, tăng theo cấp cùng tỉ lệ JX2 [quy đổi]'},
+    # Thí Cảnh Trảo: "có tỉ lệ nhất định khiến kẻ thù chịu sát thương gấp đôi" 1 giây; chủ dự án chốt 30% (22/12/2026, giữ khi đối chiếu
+    # 24/12/2026 dù script server ghi 30 → 100). Lõi chỉ có một xác suất cho cả hiệu ứng xấu nên phần chảy máu cũng theo 30%
     1140: {'debuff': {'Dps': 0.1, 'Dr': -1, 'Chance': 0.3}, 'debuff_dur': 1, 'why': '30% chịu sát thương gấp đôi trong 1 giây'},
 }

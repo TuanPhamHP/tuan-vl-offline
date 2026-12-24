@@ -1,78 +1,165 @@
-# Bảng chỉnh tay chiêu Đường Môn (route 6 Ám Khí, route 31 Nhậm Hiệp) và Ngũ Độc (route 20 Tà Hiệp, route 21 Cổ Sư), rà soát 22/12/2026.
+# Bảng chỉnh tay chiêu Đường Môn (route 6 Ám Khí, route 31 Nhậm Hiệp) và Ngũ Độc (route 20 Tà Hiệp, route 21 Cổ Sư), rà soát 22/12/2026,
+# sửa lại 24/12/2026 theo đề xuất chủ dự án duyệt (đối chiếu từng chiêu với script server JX2, timeline jx2-skill-timeline/route-*.json).
 # gen_skills.py nạp dict OVR dưới đây đè lên bảng OVR chung: khóa là id chiêu JX2, giá trị ghi đè trường của jx2skill.to_game ở cấp cao
-# nhất ('lo' là phần riêng cấp 1, 'passive' là bị động (cấp 1, cấp cao nhất), 'why' là lý do dẫn mô tả client JX2). Số nào ghi "ước lượng"
-# là dữ liệu JX2 không cho thẳng.
+# nhất ('lo' là phần riêng cấp 1, 'passive' là bị động (cấp 1, cấp cao nhất), 'lvtab' là số từng cấp, 'why' là lý do). Số nào ghi "ước
+# lượng" là dữ liệu JX2 không cho thẳng. Chỗ lõi chưa có cơ chế (giới hạn số mục tiêu mỗi nhịp, nội lực theo phần trăm, giải trừ, độc
+# không gây chết, chảy máu, mất phần trăm sinh lực mỗi giây) thì chưa giả bằng số khác, ghi ở 'why'.
 OVR = {
     # ---------------- Route 6 Đường Môn Ám Khí ----------------
-    # Đoạt Phách Phiên: hôn mê 4–6 giây, "trong trạng thái hôn mê giảm phòng ngự 25%" (cấp 1 để trống, cấp 6 z=25)
+    # Đoạt Phách Phiên: ngủ 4–6 giây; giảm phòng ngự khi đang ngủ chỉ có từ cấp 4 (state_sleep_defence_per_reduce 0, 0, 0, 15, 20, 25),
+    # trước nội suy thẳng 0 → 25% nên cấp 2, 3 có −5%, −10%
     69: {'debuff': {'Stun': True, 'DefP': -0.25}, 'lo': {'debuff': {'Stun': True, 'DefP': 0}},
-         'why': 'hôn mê kèm giảm 25% phòng thủ khi đang hôn mê (mô tả: cấp 1 để trống, cấp 6 là 25%)'},
-    # Mãn Thiên Hoa Vũ: 9–15 châm rơi ngẫu nhiên (MisslesForm 4) quanh điểm nhắm, mỗi châm vùng 5 đơn vị (khoảng 0,67 ô), "đánh diện rộng".
-    # Mô hình chung cho mọi châm trúng một mục tiêu và bán kính chỉ 0,8 ô; ở đây trải vùng 2 ô (ước lượng theo skill_param1/2 = 6) và
-    # mỗi mục tiêu ăn khoảng một phần ba số châm (cùng quy ước "một phần ba số viên" của mô hình cho hình thế ngẫu nhiên), nên hệ số mỗi
-    # nhịp bằng một phần ba của 344% × 1,5 (cấp 1: 181%)
-    73: {'radius': 2.0, 'coef': 1.72, 'lo': {'coef': 0.905},
-         'why': 'mưa châm rơi ngẫu nhiên vùng rộng: bán kính 2 ô (ước lượng), mỗi mục tiêu ăn khoảng 1/3 số châm nên hệ số mỗi nhịp bằng 1/3 sát thương một châm'},
-    # Hấp Tinh Trận: cơ quan bay missle_life_time 110 khung (6 giây) ở cấp 1, 218 khung (12 giây) ở cấp 20; mỗi 2 giây một loạt châm
-    74: {'lo': {'ticks': 3}, 'why': 'cơ quan bay 6 giây ở cấp 1 (3 loạt châm), 12 giây ở cấp 20 (6 loạt)'},
+         'lvtab': {'Debuff.DefP': [0, 0, 0, -0.15, -0.2, -0.25]},
+         'why': 'ngủ kèm giảm phòng thủ khi đang ngủ, cấp 1–3 không có, cấp 4–6 là 15%, 20%, 25% (script server)'},
+    # Mãn Thiên Hoa Vũ: 9 châm ở cấp 1 tới 15 châm ở cấp 7 rơi ngẫu nhiên quanh điểm nhắm (MisslesForm 4), mỗi châm 181% → 313% lực đánh
+    # (script server; bản client 344%). Lõi giữ bộ 15 nhịp của cấp cao nhất cho mọi cấp, mỗi mục tiêu ăn khoảng một phần ba số châm (quy
+    # ước của mô hình cho hình thế ngẫu nhiên), nên hệ số mỗi nhịp ở cấp L bằng X% × số châm cấp L / 15 / 3 (cấp 1: 0,362; cấp 7: 1,043).
+    # Trước cấp 1 ra 0,603 mỗi nhịp, cao hơn JX2 khoảng 67%. Tầng 3 (chiêu con 303) bắn 12 → 18 châm cùng X%, nên K = 18 / 15 = 1,2
+    73: {'radius': 2.0, 'raw': True, 'coef': 1.0433, 'lo': {'coef': 0.362},
+         'lvtab': {'Coef': [0.362, 0.4511, 0.55, 0.6587, 0.7771, 0.9053, 1.0433]},
+         'ups': [{'name': 'Phi Hoa Trích Diệp', 'k': 1, 'debuff': {'Dps': 1.5}, 'dur': 6},
+                 {'name': 'Hoa Vũ Tản Lưu Tinh', 'k': 1.2, 'debuff': {'Dps': 1.5}, 'dur': 4}],
+         'why': 'mưa châm rơi ngẫu nhiên vùng rộng: bán kính 2 ô (ước lượng), mỗi mục tiêu ăn khoảng 1/3 số châm, hệ số theo số châm từng '
+                'cấp (9 → 15) và 181% → 313% của script server; tầng 3 bắn 18 châm thay 15 nên K 1,2'},
+    # Hấp Tinh Trận: cơ quan bay missle_life_time 110 khung (6 giây) ở cấp 1, 218 khung (12 giây) ở cấp 10; mỗi 2 giây một loạt châm
+    # (chiêu 521). Mỗi châm gây 5% → 12% sinh lực mục tiêu theo cấp (imme_life_percent_damage), cộng 500 → 1500 với quái. Quy đổi giữ
+    # như cũ: khoảng 2,4 châm trúng mỗi loạt, mỗi châm hệ số 1 ở mức 12% (ước lượng), nên hệ số mỗi loạt ở cấp L bằng 2,4 × phần trăm
+    # cấp L / 12 (cấp 1: 1,0) và cộng thêm với quái 2,4 × (500 → 1500) đúng từng cấp của script server
+    74: {'lo': {'ticks': 3, 'coef': 1.5},
+         'lvtab': {'Coef': [1.0, 1.0, 1.2, 1.2, 1.4, 1.4, 1.6, 1.6, 1.8, 1.8, 2.0, 2.0, 2.0, 2.0, 2.2, 2.2, 2.2, 2.2, 2.4, 2.4],
+                   'FlatNpc': [1200, 1320, 1440, 1560, 1680, 1800, 1920, 2040, 2160, 2400, 2520, 2640, 2760, 2880, 3000, 3120, 3240, 3360,
+                               3480, 3600]},
+         'why': 'cơ quan bay 6 giây ở cấp 1 (3 loạt châm), 12 giây ở cấp 10 (6 loạt); hệ số mỗi loạt theo phần trăm sinh lực của châm '
+                '(5% → 12%), khoảng 2,4 châm trúng mỗi loạt (ước lượng)'},
+    # Thiên La Địa Võng: bẫy giãn cách 2 giây (skill_cast_interval 36 khung), không phải 6 giây của bẫy thường. Lưới có độ bền, phá được
+    # thì thoát; lõi chưa có định thân tan theo sát thương nhận nên giữ định thân đủ 12 giây
+    404: {'cd': 2, 'why': 'lưới chụp giữ chân 12 giây; bẫy mật tịch đặt xa 5 ô, giãn cách 2 giây như JX2'},
 
     # ---------------- Route 31 Đường Môn Nhậm Hiệp ----------------
-    # Mị ảnh Tâm Pháp: state_life_max_point_add bằng 0 từ cấp 1 tới cấp 10 (chỉ có giá trị ở cấp 11–20, vượt MaxLevel 10), nên bỏ hpP
-    1872: {'passive': ({'atkP': 0.25, 'hpRegenP': 0.001, 'dodgeP': 0.2}, {'atkP': 0.25, 'hpRegenP': 0.006, 'dodgeP': 0.2}),
-           'why': 'bỏ +20% sinh lực: sinh lực cộng thêm chỉ có ở cấp 11–20, vượt cấp tối đa 10 của tâm pháp'},
+    # Mị ảnh Tâm Pháp (script server): không có dòng tăng lực đánh (số 25 là state_physicalwound_per_add, tốc hồi phục ngoại thương);
+    # hồi sinh lực 6 → 60 điểm mỗi 10 giây chỉ khi ngồi thiền, game chưa có nên ghi dòng chưa có tác dụng như Cung Tâm Pháp; sinh lực
+    # cộng thêm bằng 0 suốt cấp 1–10. Né lưu phái (state_perfect_dodge_rate 39, state_observe_perfdodge_add −100) quy về né 20%, ước lượng
+    1872: {'passive': ({'dodgeP': 0.2}, {'dodgeP': 0.2}),
+           'lines': [('Hạn chế vũ khí sử dụng Chủy Thủ', None, True),
+                     ('Ngồi thiền mỗi 10 giây tăng hồi phục sinh lực {0}', [6, 12, 18, 24, 30, 36, 42, 48, 54, 60], False),
+                     ('?Tăng sinh lực tối đa {0} điểm', [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], False),
+                     ('Giới hạn Sát ý tối đa {0}', [10], False),
+                     ('Chỉnh sửa phòng ngự lưu phái', None, False),
+                     ('Chỉnh sửa hiệu quả dược liệu', None, False),
+                     ('Sửa né tránh lưu phái', None, True)],
+           'why': 'bỏ +25% lực đánh (số đó là tốc hồi phục ngoại thương) và hồi sinh lực luôn bật (JX2 chỉ hồi khi ngồi thiền); né lưu phái '
+                  'quy về né 20% (ước lượng); mô tả theo đủ dòng EffectDesc, dòng chưa có cơ chế thì ghi rõ'},
     # Linh Tê Truy Mệnh: phi đao đuổi theo một mục tiêu (đạn MoveKind 3, bay chậm 16, sống 7 giây), không xuyên
     1874: {'pierce': None, 'why': 'phi đao truy kích một mục tiêu (đạn đuổi), không xuyên qua nhiều kẻ địch'},
-    # Sát ý: "Thọ thương giảm 70%" (state_fast_recovery) là rút ngắn động tác bị đánh, không phải hồi máu; thiếu "Ngoại kích +5→10%"
-    # (state_p_attack_percent_add chỉ ghi e, m theo linh hoạt: lấy e làm mức, ước lượng)
-    1875: {'buff': {'Acc': 200, 'AtkP': 0.1}, 'lo': {'buff': {'Acc': 100, 'AtkP': 0.05}},
-           'why': 'bỏ hồi máu gán nhầm từ "thọ thương giảm"; thêm ngoại kích +5% → +10% (ước lượng theo hệ số e); chính xác đúng 100 → 200 điểm; '
-                  'điểm phòng nội ngoại công 35% Linh hoạt đọc thành BuffK, bỏ mức 15% gán cứng'},
-    # Hỗn Độn Đấu Phách: giải trừ trạng thái xấu, miễn khống chế, tốc chạy +30% → +100%, "giảm mạnh sát thương phải chịu" 6 giây, hồi 35
-    # giây. Mô hình xếp nhầm vào tiện ích vì có damage_dispell_type; gen_skills.py hiện bỏ qua OVR với chiêu tiện ích, mục này chờ
-    # người giao cho phép đổi loại (xem báo cáo). Giảm sát thương 50% là ước lượng (state_destiny_armor_point_add e=50 m=400)
-    1879: {'kind': 'buff', 'buff': {'Speed': 1.0, 'Dr': 0.5}, 'buff_dur': 6, 'lo': {'buff': {'Speed': 0.3, 'Dr': 0.5}},
-           'why': 'thế thân 6 giây: tốc chạy +30% → +100%, giảm mạnh sát thương nhận (50%, ước lượng); giải trừ, miễn khống chế chưa có'},
-    # Yên Vũ Mê Li: "xoay nhanh và phóng phi đao vào mục tiêu ngẫu nhiên xung quanh", mỗi nhát (chiêu con 1821, cách 7 khung) đánh
-    # quanh thân, thi triển 3 giây; mô hình đặt thành nổ tại điểm nhắm bán kính 1,47 ô. Bán kính 4 ô là ước lượng (UseRange 600, mỗi
-    # nhát vùng 17 đơn vị khoảng 2,3 ô)
-    1882: {'kind': 'nova', 'radius': 4.0, 'coef': 3.75, 'lo': {'coef': 1.86},
-           'why': 'xoay người phóng phi đao vào kẻ địch quanh mình trong 3 giây: 6 nhịp quanh thân, bán kính 4 ô (ước lượng)'},
-    # Thiên ảnh tuyệt sát: 5 giây, mỗi nửa giây đánh 3 kẻ địch ngẫu nhiên quanh thân (đạn ngẫu nhiên, mỗi nhát vùng 11 đơn vị);
-    # bán kính 1,5 ô quá hẹp cho "sát thương kẻ địch xung quanh"; 3,5 ô là ước lượng
-    1883: {'radius': 3.5, 'why': 'đánh kẻ địch ngẫu nhiên quanh thân: bán kính 3,5 ô (ước lượng)'},
+    # Sát ý: "Thọ thương giảm 10% → 70%" (state_fast_recovery) là rút ngắn động tác bị đánh, không phải hồi máu. Ngoại kích theo Linh hoạt
+    # (state_p_attack_percent_add e 5 → 10, trần m 10 → 25 theo script server): lõi chưa có tăng sức phần trăm theo tiềm năng có trần, nên
+    # lấy mức trần làm số cố định 10% → 25% từng cấp (quy đổi theo đề xuất). Chính xác 100 → 200 điểm cộng 1 × Linh hoạt, phòng thủ nội
+    # ngoại công 35% Linh hoạt đọc thành BuffK
+    1875: {'buff': {'Acc': 200, 'AtkP': 0.25}, 'lo': {'buff': {'Acc': 100, 'AtkP': 0.1}},
+           'lvtab': {'Buff.AtkP': [0.1, 0.12, 0.15, 0.17, 0.2, 0.22, 0.25]},
+           'why': 'bỏ hồi máu gán nhầm từ "thọ thương giảm"; ngoại kích lấy mức trần theo Linh hoạt 10% → 25% từng cấp [quy đổi]; chính '
+                  'xác 100 → 200 điểm cộng 1 × Linh hoạt; phòng nội ngoại công 35% Linh hoạt'},
+    # Hỗn Độn Đấu Phách: giải trừ tới 99 trạng thái xấu lúc tung, miễn dịch mọi khống chế 6 giây (state_immune 100%), tốc chạy 30% → 100%
+    # (30, 41, 53, 65, 76, 88, 100 theo script server), giảm mạnh sát thương nhận 6 giây, hồi 35 giây. Mô hình xếp nhầm vào tiện ích vì có
+    # damage_dispell_type nên đổi loại thành tăng sức. Giảm sát thương 50% là ước lượng (state_destiny_armor_point_add e 5 → 50, m 50 →
+    # 400). Kháng choáng, định thân, đánh lui, làm chậm đặt 100% (lõi còn kẹp ở trần kháng khống chế); lõi chưa có lệnh giải trừ
+    1879: {'kind': 'buff', 'buff': {'Speed': 1.0, 'Dr': 0.5, 'CcStun': 1, 'CcRoot': 1, 'CcKnock': 1, 'CcSlow': 1}, 'buff_dur': 6,
+           'lo': {'buff': {'Speed': 0.3, 'Dr': 0.5}},
+           'lvtab': {'Buff.Speed': [0.3, 0.41, 0.53, 0.65, 0.76, 0.88, 1.0]},
+           'why': 'thế thân 6 giây: tốc chạy +30% → +100% đúng từng cấp, miễn khống chế (kháng choáng, định thân, đánh lui, làm chậm 100%), '
+                  'giảm mạnh sát thương nhận (50%, ước lượng); giải trừ trạng thái xấu lúc tung chưa có'},
+    # Yên Vũ Mê Li: "xoay nhanh và phóng phi đao vào mục tiêu ngẫu nhiên xung quanh", "mỗi nửa giây sát thương 5 kẻ địch", thi triển 3
+    # giây: 6 nhịp cách đều 0,5 giây (trước 0,39 giây) quanh thân. Hệ số 124% → 250% và 0,11 → 0,55 Sức mạnh do bộ sinh đọc đúng. Bán kính
+    # 4 ô là ước lượng (UseRange 600, mỗi nhát vùng 17 đơn vị khoảng 2,3 ô). Tốn 4% nội lực tối đa (cost_mana_percent) và giới hạn 5 kẻ
+    # địch mỗi nhịp chưa có cơ chế trong lõi
+    1882: {'kind': 'nova', 'radius': 4.0, 'impact': 0.093,
+           'beats': [(0.093, 1), (0.26, 1), (0.427, 1), (0.593, 1), (0.76, 1), (0.927, 1)],
+           'why': 'xoay người phóng phi đao vào kẻ địch quanh mình trong 3 giây: 6 nhịp cách nhau 0,5 giây quanh thân, bán kính 4 ô (ước '
+                  'lượng); tốn 4% nội lực tối đa và tối đa 5 kẻ địch mỗi nhịp chưa có'},
+    # Thiên ảnh tuyệt sát: 5 giây, mỗi nửa giây đánh 3 kẻ địch ngẫu nhiên quanh thân; bán kính 1,5 ô quá hẹp cho "sát thương kẻ địch xung
+    # quanh", 3,5 ô là ước lượng. Trong lúc thi triển, chiêu con 1830 cho bản thân miễn dịch trạng thái bất lợi 5 giây với xác suất 20% (cấp
+    # 1), 50% (cấp 10), 100% (cấp 20), nội suy thẳng giữa các mốc: quy về kháng choáng, định thân, đánh lui, làm chậm. Giới hạn 3 mục tiêu
+    # mỗi nhịp chưa có cơ chế trong lõi
+    1883: {'radius': 3.5,
+           'stance': {'CcStun': 1.0, 'CcRoot': 1.0, 'CcKnock': 1.0, 'CcSlow': 1.0}, 'stance_dur': 5,
+           'lo': {'stance': {'CcStun': 0.2, 'CcRoot': 0.2, 'CcKnock': 0.2, 'CcSlow': 0.2}},
+           'lvtab': {f: [0.2, 0.2333, 0.2667, 0.3, 0.3333, 0.3667, 0.4, 0.4333, 0.4667, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+                     for f in ('Buff.CcStun', 'Buff.CcRoot', 'Buff.CcKnock', 'Buff.CcSlow')},
+           'why': 'đánh kẻ địch ngẫu nhiên quanh thân: bán kính 3,5 ô (ước lượng); lúc thi triển tự thân kháng khống chế 20% → 100% trong 5 '
+                  'giây (chiêu con 1830); tối đa 3 mục tiêu mỗi nhịp chưa có'},
 
     # ---------------- Route 20 Ngũ Độc Tà Hiệp ----------------
-    # Ngũ Độc Đao Pháp: tốc đánh +20% → +45% (mô hình kẹp trần 30%)
-    365: {'passive': ({'haste': 0.2}, {'haste': 0.45}), 'why': 'tốc đánh +20% → +45% như JX2 (bỏ trần 30% của mô hình bị động)'},
+    # Ngũ Độc Đao Pháp: tốc đánh 20, 22, 25, 28, 31, 33, 36, 39, 42, 45% (script server; mô hình kẹp trần 35%). Mọi võ công tẩm độc 10 giây
+    # (state_quench_posion, áp cho 100% chiêu): 60 → 120 điểm cộng 0,3 → 0,5 × Thân pháp; quy theo thang Z của độc (Z × 3 / 800 lần công
+    # mỗi giây). Hiệu ứng kích hoạt (SkillDef.Procs) chưa có trị số theo cấp, chưa cộng theo tiềm năng: lấy mức cấp 1 (60 điểm, 0,225)
+    365: {'passive': ({'haste': 0.2}, {'haste': 0.45}),
+          'passive_lv': {'haste': [0.2, 0.22, 0.25, 0.28, 0.31, 0.33, 0.36, 0.39, 0.42, 0.45]},
+          'procs': [{'Kind': 'poison', 'Id': 'jx365', 'V': 0.225, 'Chance': 1, 'Dur': 10}],
+          'why': 'tốc đánh +20% → +45% đúng từng cấp JX2 (bỏ trần của mô hình bị động); mọi đòn trúng tẩm độc 10 giây, mức cấp 1 (độc theo '
+                 'cấp và phần theo Thân pháp chưa có)'},
     # Tà Độc Công: chiêu lan tỏa (state_diffuse_skill_effect, chiêu 776) gắn khói độc lên cương thi 300 giây, kẻ địch quanh nó mỗi giây
     # trúng độc. Lõi chưa có cương thi thật: quy về vùng độc quanh thân 300 giây (bán kính 2 ô, ước lượng), mỗi giây áp độc. Hồi chiêu
     # thành 300 giây theo luật vùng bám người của gen_skills (một luồng khói như một cương thi)
     376: {'kind': 'nova', 'follow': True, 'radius': 2.0, 'ticks': 300, 'every': 1, 'cast': 1.5, 'impact': 0.5, 'coef': 0,
           'debuff': {'Dps': 0.225}, 'debuff_dur': 1.5, 'lo': {'debuff': {'Dps': 0.09}},
           'why': 'khói độc trên cương thi kéo dài 300 giây: vùng độc quanh thân 300 giây, mỗi giây trúng độc (trước chỉ một lần độc 1 giây)'},
-    # Vô Thiên Ma Công (sát khí): gọi Tu La Quỷ Vương 10 giây (cấp 1) → 15 giây (cấp 20), mỗi giây chém một kẻ địch ngẫu nhiên, kẻ địch
-    # quanh nó mất máu theo % mỗi giây. Thú nuôi của lõi (Cổ trùng 25 giây, công 0,9) không giống: quy về vùng quanh thân mỗi giây như
-    # Vô Ảnh Ma Cổ 774; hệ số 2,4 mỗi nhịp lấy theo 774 (ước lượng, sát thương JX2 tính theo % sinh lực)
-    775: {'kind': 'nova', 'follow': True, 'range': 7, 'radius': 4.0, 'ticks': 15, 'every': 1, 'coef': 2.4, 'cast': 1.5, 'impact': 0.6,
-          'lo': {'ticks': 10, 'coef': 1.2},
-          'why': 'Quỷ Vương tồn tại 10 → 15 giây, mỗi giây chém kẻ địch quanh: vùng quanh thân mỗi giây (hệ số theo Vô Ảnh Ma Cổ, ước lượng)'},
+    # Vô Thiên Ma Công (sát khí): gọi Tu La Quỷ Vương 10 giây (cấp 1–10) tới 15 giây (cấp 19–20), mỗi giây chém một kẻ địch ngẫu nhiên
+    # bằng Cửu U Đoạt Mệnh Đao: phần trăm sinh lực, với quái cộng 20.000 → 40.000 (mô tả JX2 từng cấp). Thú nuôi của lõi (Cổ trùng 25 giây,
+    # công 0,9) không giống: quy về vùng quanh thân mỗi giây; hệ số 0,8 → 1,6 thay cho phần phần trăm sinh lực là ước lượng. Giới hạn một
+    # mục tiêu mỗi nhịp và mất thêm 2% → 5% sinh lực mỗi giây chưa có cơ chế trong lõi
+    775: {'kind': 'nova', 'follow': True, 'range': 7, 'radius': 4.0, 'ticks': 15, 'every': 1, 'raw': True, 'coef': 1.6, 'cast': 1.5,
+          'impact': 0.6, 'flat_npc': 40000,
+          'lo': {'ticks': 10, 'coef': 0.8, 'flat_npc': 20000},
+          'lvtab': {'Ticks': [10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15],
+                    'FlatNpc': [20000, 21000, 22000, 23000, 24000, 25000, 26000, 27000, 28000, 30000, 31000, 32000, 33000, 34000, 35000,
+                                36000, 37000, 38000, 39000, 40000]},
+          'why': 'Quỷ Vương tồn tại 10 → 15 giây đúng từng cấp, mỗi giây chém kẻ địch quanh: vùng quanh thân mỗi giây, với quái cộng 20.000 '
+                 '→ 40.000 như JX2 (hệ số theo lực đánh là ước lượng); một mục tiêu mỗi nhịp và mất sinh lực theo phần trăm chưa có'},
 
     # ---------------- Route 21 Ngũ Độc Cổ Sư ----------------
-    # Phong Cổ: mất máu mỗi giây là chắc chắn (p=100%), chỉ chảy máu kèm theo mới là "xác suất nhất định"; lõi chỉ có một Chance cho cả
-    # Buff nên bỏ Chance 0,7. Dps giữ trần 0,6 của mô hình (JX2: 0,675 → 2,07 mỗi giây, với quái gấp đôi)
-    351: {'debuff': {'Dps': 0.6}, 'debuff_dur': 2, 'why': 'độc cắn mất máu chắc chắn trong 2 giây (bỏ xác suất 70% của hiệu ứng chảy máu phụ)'},
-    # Độc Cổ, Huyết Cổ, Thi Cổ, Tâm Cổ: "Thả 1 cổ" lên một mục tiêu; mô hình cho bán kính 2,2 ô mặc định
-    354: {'radius': 0.8, 'why': 'thả một con cổ lên một mục tiêu, không lan vùng'},
-    356: {'radius': 0.8, 'why': 'thả một con cổ hút máu lên một mục tiêu, không lan vùng'},
-    358: {'radius': 0.8, 'why': 'thả một con cổ lên một mục tiêu, không lan vùng'},
+    # Phong Cổ: mất máu mỗi giây là chắc chắn (p=100%), chỉ chảy máu kèm theo mới có xác suất 70% → 100%; lõi chỉ có một Chance cho cả Buff
+    # nên bỏ Chance. Độc theo script server 30% → 60% lực đánh cộng 60 → 240 điểm, quy đổi X% × 1,5 + Z × 3 / 800: 0,675 → 1,8 lần công mỗi
+    # giây, kẹp trần 1,5 của lõi từ cấp 6. Quái nhận thêm một bản gấp đôi (state_lost_life_per18_monster) chưa có cơ chế riêng
+    351: {'debuff': {'Dps': 1.5}, 'debuff_dur': 2, 'lo': {'debuff': {'Dps': 0.675}},
+          'lvtab': {'Debuff.Dps': [0.675, 0.8625, 1.05, 1.2375, 1.425, 1.5, 1.5]},
+          'why': 'độc cắn mất máu chắc chắn trong 2 giây, tăng theo cấp 0,675 → 1,5 (bỏ xác suất 70% của hiệu ứng chảy máu phụ); với quái '
+                 'gấp ba và chảy máu chưa có'},
+    # Độc Cổ, Huyết Cổ, Thi Cổ, Tâm Cổ: "Thả 1 cổ" lên một mục tiêu; mô hình cho bán kính 2,2 ô mặc định. Cổ kéo dài 90 giây ở cấp 1–5,
+    # 60 giây ở cấp 6–7 (skill_effect_persist_time của script server; mô hình kẹp 60 giây). Cổ độc, cổ huyết không làm mục tiêu chết, Huyết
+    # Cổ chỉ hút máu khi mục tiêu đang chảy máu: lõi chưa có hai luật này
+    354: {'radius': 0.8, 'debuff_dur': 60, 'lo': {'debuff_dur': 90},
+          'lvtab': {'Debuff.Dur': [90, 90, 90, 90, 90, 60, 60]},
+          'why': 'thả một con cổ lên một mục tiêu, không lan vùng; cổ sống 90 giây ở cấp 1–5, 60 giây ở cấp 6–7; độc không gây chết chưa có'},
+    356: {'radius': 0.8, 'debuff_dur': 60, 'lo': {'debuff_dur': 90},
+          'lvtab': {'Debuff.Dur': [90, 90, 90, 90, 90, 60, 60]},
+          'why': 'thả một con cổ hút máu lên một mục tiêu, không lan vùng; cổ sống 90 giây ở cấp 1–5, 60 giây ở cấp 6–7; chỉ hút khi mục tiêu '
+                 'đang chảy máu và không gây chết chưa có'},
+    # Thi Cổ: script server ghi 9 giây ở cấp 6 (90 ở cấp 1–5, 60 ở cấp 7), có thể là lỗi dữ liệu của JX2 nhưng giữ đúng số server. Mất máu
+    # mỗi lần mục tiêu ra chiêu (state_damage_life_when_doskill) chưa có, vẫn quy về độc liên tục
+    358: {'radius': 0.8, 'debuff_dur': 60, 'lo': {'debuff_dur': 90},
+          'lvtab': {'Debuff.Dur': [90, 90, 90, 90, 90, 9, 60]},
+          'why': 'thả một con cổ lên một mục tiêu, không lan vùng; cổ sống 90 giây ở cấp 1–5, 9 giây ở cấp 6, 60 giây ở cấp 7 (đúng script '
+                 'server); mất máu mỗi lần mục tiêu ra chiêu chưa có'},
     # Tâm Cổ: mỗi giây 1,8% → 3,5% rơi vào trạng thái phụ ngẫu nhiên kéo dài 2 giây, cổ sống 90 → 60 giây. Bản sinh thành choáng 60 giây
-    # với xác suất 30%; sửa thành choáng 2 giây, xác suất 30% (xấp xỉ một lần phát tác)
+    # với xác suất 30%; giữ choáng 2 giây, xác suất 30% (xấp xỉ một lần phát tác) tới khi lõi có cơ chế gieo trạng thái theo nhịp trên cổ
     360: {'radius': 0.8, 'debuff': {'Stun': True, 'Chance': 0.3}, 'debuff_dur': 2,
-          'why': 'trạng thái phụ ngẫu nhiên chỉ kéo dài 2 giây (trước bị thành choáng 60 giây); một mục tiêu'},
+          'why': 'trạng thái phụ ngẫu nhiên chỉ kéo dài 2 giây (trước bị thành choáng 60 giây); một mục tiêu; gieo mỗi giây suốt thời gian '
+                 'cổ chưa có'},
     # Vạn Cổ Thực Thiên: đàn cổ bò chậm (tốc 4) tồn tại 30 giây (đạn sống 540 khung, sát thương mỗi 18 khung, vùng 16 đơn vị), ai chạm
-    # mỗi giây mất máu. Mô hình bỏ qua vùng vì đạn có tốc độ, ra một lần độc 1 giây với xác suất 65% (của chảy máu phụ)
-    361: {'ticks': 30, 'every': 1, 'coef': 0, 'debuff': {'Dps': 0.6}, 'debuff_dur': 1.5,
-          'why': 'đàn cổ tồn tại 30 giây, mỗi giây làm mất máu kẻ địch trong vùng (trước chỉ một lần 1 giây, xác suất 65%)'},
-    # Vô Ảnh Ma Cổ: ôn dịch mất máu kéo dài 5 giây ở cấp 1, 10 giây ở cấp 20 (chiêu con 558)
-    774: {'lo': {'debuff_dur': 5}, 'why': 'Ma Cổ bay chậm 15 giây, mỗi giây đánh một kẻ địch quanh nó: vùng 15 nhịp; ôn dịch 5 giây ở cấp 1, 10 giây ở cấp 20'},
+    # mỗi giây mất máu 70% → 120% lực đánh cộng 300 → 440 điểm (script server), quy đổi 2,2 → 3,5 lần công mỗi giây, vượt trần 1,5 của lõi
+    # ở mọi cấp nên đặt bằng trần. Mô hình bỏ qua vùng vì đạn có tốc độ, ra một lần độc 1 giây với xác suất 65% (của chảy máu phụ)
+    361: {'ticks': 30, 'every': 1, 'coef': 0, 'debuff': {'Dps': 1.5}, 'debuff_dur': 1.5,
+          'why': 'đàn cổ tồn tại 30 giây, mỗi giây làm mất máu kẻ địch trong vùng; độc mỗi giây đặt bằng trần 1,5 của lõi (JX2 quy đổi 2,2 '
+                 '→ 3,5); với quái gấp đôi và chảy máu chưa có'},
+    # Vô Ảnh Ma Cổ: Ma Cổ bay chậm 15 giây, mỗi giây đánh một kẻ địch ngẫu nhiên quanh nó: 20% → 100% lực đánh, với quái cộng 15.000 →
+    # 35.000 (script server). Bỏ hệ số chỉnh tay của bảng chung (2,4 thang cũ, nhân cả phần cộng với quái thành 24.000 → 56.000) để lấy
+    # đúng số JX2 từng cấp. Ôn dịch (chiêu con 558) 5 giây tới cấp 12 rồi tăng dần tới 10 giây ở cấp 20; mất 1% → 3% sinh lực mỗi giây
+    # và giới hạn một mục tiêu mỗi nhịp chưa có cơ chế trong lõi
+    774: {'coef': '__bo__', 'lo': {'debuff_dur': 5},
+          'lvtab': {'Coef': [0.2, 0.24, 0.28, 0.32, 0.36, 0.41, 0.45, 0.49, 0.53, 0.57, 0.62, 0.66, 0.7, 0.74, 0.78, 0.83, 0.87, 0.91, 0.95, 1.0],
+                    'FlatNpc': [15000, 16000, 17000, 18000, 19000, 20000, 21000, 22000, 23500, 25000, 26000, 27000, 28000, 29000, 30000,
+                                31000, 32000, 33000, 34000, 35000],
+                    'Debuff.Dur': [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 7, 7, 8, 8, 9, 10]},
+          'why': 'Ma Cổ bay chậm 15 giây, mỗi giây đánh kẻ địch quanh nó: vùng 15 nhịp, 20% → 100% lực đánh, với quái cộng 15.000 → 35.000 '
+                 'đúng từng cấp; ôn dịch 5 giây tới cấp 12 rồi tới 10 giây; một mục tiêu mỗi nhịp và ôn dịch theo phần trăm sinh lực chưa có'},
 }

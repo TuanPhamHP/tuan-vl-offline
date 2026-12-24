@@ -1,40 +1,73 @@
-# Chỉnh tay sau rà soát 22/12/2026: Dương Gia Thương Kỵ (route 17), Dương Gia Cung Kỵ (route 18, trừ 739, 741, 744 đã chỉnh theo chủ
-# dự án trong gen_skills.py), Côn Lôn Thiên Sư (route 23) và Côn Lôn Kiếm Tôn (route 32). gen_skills.py nạp dict OVR dưới đây đè lên bảng
+# Chỉnh tay sau rà soát 22/12/2026: Dương Gia Thương Kỵ (route 17), Dương Gia Cung Kỵ (route 18, 741 giữ bản chủ dự án trong
+# gen_skills.py), Côn Lôn Thiên Sư (route 23) và Côn Lôn Kiếm Tôn (route 32). gen_skills.py nạp dict OVR dưới đây đè lên bảng
 # OVR chung; khóa là id chiêu JX2, giá trị ghi đè trường của to_game ở cấp cao nhất, 'lo' ghi đè riêng cấp 1, 'why' là lý do dẫn mô tả
 # client JX2 (EffectDesc). Số nào không có trong dữ liệu JX2 thì ghi rõ là ước lượng.
+# Vòng 24/12/2026 (đề xuất đối chiếu JX2 chủ dự án đã duyệt): số từng cấp lấy từ script server JX2 (timeline route-*.json,
+# script_magic_by_level, script_attrs_by_level), không lấy bản client; trường nào lõi nội suy thẳng mà JX2 có mốc gãy thì ghi 'lvtab'.
+# Chiêu đổi loại so với bản sinh (xung kích thành vùng quanh thân, tường đạn thành loạt tên) thì bộ sinh không tự dựng bảng theo cấp,
+# nên 'lvtab' ghi đủ mọi trường lệch. Hệ số ghi thẳng thang JX2 ('raw': X% / 100). Khóa '__bo__' bỏ khóa cùng tên của bảng OVR chung
+SATKHI_CC = [0.2, 0.23, 0.26, 0.3, 0.33, 0.36, 0.4, 0.43, 0.46, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+# Chiêu sát khí 20 cấp của Dương Gia, Côn Lôn: phần cộng với NPC (damage_life_monster), tỉ lệ phòng ngự tự thân (parmor_poi_add)
+SATKHI_NPC = [1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 2000, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800, 2900, 3000]
+SATKHI_DEF = [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.11, 0.11, 0.12, 0.12, 0.13, 0.13, 0.14, 0.14, 0.15, 0.15]
+
+
+def _cc(v):
+    """Miễn dịch trạng thái xấu của JX2 (state_immune z%) quy về bốn loại kháng khống chế của lõi (Buff.CcStun, CcRoot, CcKnock, CcSlow)"""
+    return {'Buff.' + k: list(v) for k in ('CcStun', 'CcRoot', 'CcKnock', 'CcSlow')}
+
+
 OVR = {
     # ---------------- Route 17: Dương Gia Thương Kỵ ----------------
-    # Phá Phong Thương: "liên tục tấn công mục tiêu đơn lẻ", tầm thương 300 (5 ô); bản sinh thành vùng nổ quanh điểm nhắm
-    # Chủ dự án 23/12/2026: tầm 4 ô, tung vào điểm thì tự nhắm kẻ địch gần nhất trong tầm (Game.SingleAim)
-    722: {'kind': 'strike', 'single': True, 'radius': 0.5, 'range': 4, 'coef': 1.845, 'lo': {'coef': 0.78},
-          'why': 'mô tả "liên tục tấn công mục tiêu đơn lẻ": đâm thẳng một mục tiêu trong tầm 5 ô, không nổ vùng'},
-    # Xảo Chiến Quyết: "trong 3 giây, lực tấn công tăng 10% → 50%" (skill_effect_persist_time 3); bản sinh để 8 giây.
-    # Lùi người 96 → 288 điểm (1,6 → 4,8 ô) chưa có cơ chế lõi
-    # Chủ dự án 23/12/2026: thi triển là giật lùi 3 ô (SkillDef.Hop), tăng né và tăng mạnh công trong 3 giây. Né +30% là ước lượng
+    # Phá Phong Thương: "liên tục tấn công mục tiêu đơn lẻ", tầm thương 300 điểm (5 ô); bản sinh thành vùng nổ quanh điểm nhắm.
+    # Chủ dự án 23/12/2026: tung vào điểm thì tự nhắm kẻ địch gần nhất trong tầm (Game.SingleAim). Tầm 4 ô của ngày 23/12 đổi về 5 ô
+    # theo đề xuất đã duyệt 24/12. Server: thức 1 đâm 3 nhát (cấp 1–3) rồi 4 nhát, 38% → 82%; thức 2 (chiêu 746) 1 nhát (cấp 1–5) rồi
+    # 2 nhát, 180% → 270%; tổng mỗi lần tung 2,94 → 8,68 lần lực đánh. Lõi giữ bộ nhịp cấp cao nhất (4 + 2 nhát, nhát thức 2 K 3,29) nên
+    # hệ số mỗi nhịp từng cấp bằng tổng JX2 cấp đó chia 10,58. Thời gian ra chiêu 2 giây (cấp 1–5), 2,5 giây (cấp 6–7); nội lực 3 → 4
+    722: {'kind': 'strike', 'single': True, 'radius': 0.5, 'range': 5, 'coef': 0.82, 'raw': True, 'lo': {'coef': 0.2779},
+          'lvtab': {'Coef': [0.2779, 0.3176, 0.3573, 0.4471, 0.4877, 0.7656, 0.82], 'Cast': [2, 2, 2, 2, 2, 2.5, 2.5], 'Mp': [3, 3, 3, 3, 4, 4, 4]},
+          'why': 'đâm một mục tiêu trong tầm 5 ô (300 điểm), không nổ vùng; tổng sát thương từng cấp đúng script server (thức 1 3 → 4 nhát, thức 2 1 → 2 nhát)'},
+    # Xảo Chiến Quyết: lùi người 96 → 288 điểm (1,6 → 4,8 ô), trong 3 giây lực đánh +10% → +50% (chiêu nối 1292) và uy lực xung kích kế
+    # tiếp +10% → +50% (state_charge_attack_add, lõi chưa có nên gộp vào lực đánh). Bản sinh để 8 giây; AtkP 10, 20, 30, 40, 50% đúng
+    # đường thẳng nên không cần bảng theo cấp. Chủ dự án 23/12/2026: lùi 3 ô cố định (SkillDef.Hop). Né +30% không có trong JX2: phần bù
+    # cho chữ "tức thì tránh đòn" chủ dự án chọn 23/12 (đề xuất duyệt cho phép giữ nếu ghi rõ là phần bù)
     726: {'buff': {'AtkP': 0.5, 'Dodge': 0.3}, 'buff_dur': 3, 'lo': {'buff': {'AtkP': 0.1, 'Dodge': 0.3}}, 'cs': {'Hop': 3},
-          'why': 'lùi người 3 ô, tăng công 10% → 50% và né 30% trong 3 giây'},
-    # Thiên Hành Thương, chủ dự án 23/12/2026: vòng tròn đường kính 2,5 ô quanh người; đòn 1 bốn nhát, đòn 2 một nhát đẩy lùi 2 ô
-    # 23/12/2026 lần hai: phạm vi gấp 1,5 (1,25 → 1,875 ô bán kính)
-    727: {'radius': 1.875, 'push': 2, 'why': 'vòng quanh thân bán kính 1,875 ô (gấp 1,5 lần đường kính 2,5 ô), nhát cuối đẩy lùi 2 ô'},
-    # Ngự Mã Thuật, chủ dự án 23/12/2026: phạm vi ảnh hưởng và sát thương gấp 2,5 lần bản sinh (2,53 → 6,33 ô)
-    730: {'radius': 6.33, 'why': 'phạm vi quanh thân gấp 2,5 lần bản sinh'},
-    # Bích Nguyệt Phi Tinh Thương, chủ dự án 23/12/2026 (mô tả client: trạng thái bão kích 3 giây, tốc 2,2 lần, mỗi giây 8431 sát
-    # thương quanh thân và giảm tốc 40% trong 2 giây; hết trạng thái thì Phi Tinh Quyết 19458): vùng bám người 3 nhịp mỗi giây, chạy
-    # nhanh gấp 2,2 (thế đứng Speed 1,2), hết vùng thì ném thương (SkillDef.Throw = 19458 / 8431). Hệ số mỗi nhịp quy theo Phá Phong
-    # Thương cùng nhánh (1,845 ứng 4215 điểm): 8431 điểm ra khoảng 3,7, lấy 4; cấp 1 giữ tỉ lệ cấp 1 / cấp 7 của bản sinh (0,45)
-    # Hệ số thang JX2 (raw): bão kích 300% → 450% lực đánh mỗi nhịp (damage_life factor_x cấp 1 → 7)
-    # Chủ dự án 23/12/2026 lần hai: tốc chạy chỉ tăng 5% (cấp 1) → 25% (cấp 7); trong lúc bão kích không tung được chiêu khác (Hold)
-    731: {'kind': 'nova', 'radius': 1.47, 'ticks': 3, 'every': 1, 'cast': 0.4, 'impact': 0.5, 'coef': 4.5, 'lo': {'coef': 3.0, 'stance': {'Speed': 0.05}}, 'raw': True,
-          'stance': {'Speed': 0.25}, 'stance_dur': 3.5, 'rush': None, 'shot': None, 'cs': {'Throw': 2.31, 'Hold': True},
-          'why': 'bão kích 3 giây: mỗi giây đánh quanh thân, chạy nhanh thêm 5% → 25%, không tung được chiêu khác; hết bão kích thì ném thương Phi Tinh (2,31 lần một nhịp)'},
-    # Liên Hoàn Toàn Long Thương (sát khí): giảm tốc 0% (cấp 1–10) → 75% (cấp 20) luôn dính, chỉ phong tỏa khinh công mới có xác
-    # suất 30%; bản sinh gắn xác suất 30% vào giảm tốc. Chiêu 555 kèm theo: miễn dịch, tỉ lệ phòng ngự +1% → +15% trong 5 → 10 giây,
-    # tốc chạy còn 80% khi múa thương
-    732: {'debuff': {'Slow': 0.75}, 'debuff_dur': 3, 'stance': {'DefP': 0.15, 'Slow': 0.2}, 'stance_dur': 10,
-          'lo': {'debuff': {'Slow': 0}, 'stance': {'DefP': 0.01, 'Slow': 0.2}, 'stance_dur': 5},
-          'why': 'giảm tốc 75% luôn dính (xác suất 30% là của phong tỏa khinh công); tự thân +15% phòng ngự, chạy còn 80% khi múa thương'},
+          'why': 'lùi người 3 ô (chủ dự án chốt), lực đánh +10% → +50% trong 3 giây đúng JX2; né +30% là phần bù cho "tránh đòn", JX2 không có'},
+    # Thiên Hành Thương, chủ dự án 23/12/2026: vòng quanh người, đòn 1 bốn nhát, đòn 2 một nhát đẩy lùi 2 ô; 23/12 lần hai phạm vi gấp 1,5
+    # (1,25 → 1,875 ô bán kính). JX2: vùng 13 đơn vị (khoảng 1,73 ô), đẩy 18 đơn vị (khoảng 4,8 ô) với xác suất 40% → 100%. Sát thương đã
+    # đúng script server từng cấp (thức 1 2 → 4 nhát 140% → 200%, thức 2 280% → 400%): bộ sinh tự dựng bảng theo cấp
+    727: {'radius': 1.875, 'push': 2,
+          'why': 'vòng quanh thân bán kính 1,875 ô, nhát cuối đẩy lùi 2 ô (chủ dự án chốt, JX2 1,73 ô và 4,8 ô); sát thương từng cấp đúng script server'},
+    # Ngự Mã Thuật, chủ dự án 23/12/2026: phạm vi ảnh hưởng gấp 2,5 lần bản sinh (2,53 → 6,33 ô), lệch JX2 (19 đơn vị, khoảng 2,53 ô).
+    # Hệ số 50% → 150%, giảm tốc 25% → 80% trong 4 → 6 giây, nội lực, hồi chiêu đúng script server
+    730: {'radius': 6.33, 'why': 'phạm vi quanh thân 6,33 ô, gấp 2,5 lần JX2 (chủ dự án chốt); hệ số, giảm tốc, thời gian đúng JX2'},
+    # Bích Nguyệt Phi Tinh Thương, chủ dự án 23/12/2026: bão kích 3 giây, vùng bám người 3 nhịp mỗi giây, hết vùng thì ném thương Phi
+    # Tinh Quyết (SkillDef.Throw) vào kẻ địch gần nhất; trong lúc bão kích không tung được chiêu khác (Hold). Server: mỗi nhịp 300% → 450%
+    # lực đánh (cấp 1 → 7), giảm tốc 40% trong 2 giây; Phi Tinh Quyết (chiêu 767) 625% → 1000%, tức 2,08 → 2,22 lần một nhịp. Throw chỉ
+    # có một trị số nên lấy cấp cao nhất 1000 / 450 (cấp 1 ném mạnh hơn JX2 khoảng 7%). Tốc xung kích JX2 0,9 → 2,2 lần, chủ dự án 23/12
+    # lần hai chốt tốc chạy chỉ thêm 5% (cấp 1) → 25% (cấp 7)
+    731: {'kind': 'nova', 'radius': 1.47, 'ticks': 3, 'every': 1, 'cast': 0.4, 'impact': 0.5, 'coef': 4.5, 'raw': True,
+          'lo': {'coef': 3.0, 'stance': {'Speed': 0.05}}, 'stance': {'Speed': 0.25}, 'stance_dur': 3.5, 'rush': None, 'shot': None,
+          'cs': {'Throw': 2.222, 'Hold': True},
+          'why': 'bão kích 3 giây: mỗi giây đánh quanh thân 300% → 450%, chạy nhanh thêm 5% → 25% (chủ dự án chốt), không tung được chiêu khác; hết bão kích ném thương Phi Tinh 2,22 lần một nhịp (JX2 625% → 1000%)'},
+    # Liên Hoàn Toàn Long Thương (sát khí): bảng chung đặt vùng quanh thân 20 nhịp mỗi nửa giây (giữ). Server: mỗi nhịp 20% → 100% lực
+    # đánh, với NPC cộng 1000 → 3000; múa 5 giây (cấp 1–2) tăng dần tới 10 giây (cấp 11–20), nên số nhịp 10 → 20; giảm tốc 0 (cấp 1–10)
+    # rồi 30% → 75% trong 3 giây. Chiêu 555 kèm theo: miễn dịch trạng thái xấu 20% → 100% (quy về bốn loại kháng khống chế), tỉ lệ phòng ngự
+    # +1% → +15% trong 5 → 10 giây; khi múa chạy còn 80%. Phần 5% → 10% sinh lực tối đa và phong tỏa khinh công theo xác suất 5% → 30% (cấp
+    # 11–20) lõi chưa có cơ chế (một hiệu ứng xấu chỉ có một xác suất), chưa làm
+    732: {'coef': 1.0, 'raw': True, 'debuff': {'Slow': 0.75}, 'debuff_dur': 3, 'stance': dict({'DefP': 0.15, 'Slow': 0.2}, **{k: 1.0 for k in ('CcStun', 'CcRoot', 'CcKnock', 'CcSlow')}),
+          'stance_dur': 10,
+          'lo': {'coef': 0.2, 'ticks': 10, 'debuff': {'Slow': 0}, 'stance': dict({'DefP': 0.01, 'Slow': 0.2}, **{k: 0.2 for k in ('CcStun', 'CcRoot', 'CcKnock', 'CcSlow')}),
+                 'stance_dur': 5},
+          'lvtab': dict({'Coef': [0.2, 0.24, 0.28, 0.32, 0.36, 0.41, 0.45, 0.49, 0.53, 0.57, 0.62, 0.66, 0.7, 0.74, 0.78, 0.83, 0.87, 0.91, 0.95, 1.0],
+                         'FlatNpc': SATKHI_NPC,
+                         'Ticks': [10, 10, 12, 12, 14, 14, 16, 16, 18, 18] + [20] * 10,
+                         'Debuff.Slow': [0] * 10 + [0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75],
+                         'Buff.Dur': [5, 5, 6, 6, 7, 7, 8, 8, 9, 9] + [10] * 10,
+                         'Buff.DefP': SATKHI_DEF}, **_cc(SATKHI_CC)),
+          'why': 'múa thương 5 → 10 giây, mỗi nửa giây quét quanh thân 20% → 100% lực đánh, với NPC cộng 1000 → 3000; giảm tốc 30% → 75% từ cấp 11; tự thân miễn dịch 20% → 100%, phòng ngự +1% → +15%, chạy còn 80%'},
 
-    # ---------------- Route 18: Dương Gia Cung Kỵ (739, 741, 744 giữ bản chủ dự án) ----------------
+    # ---------------- Route 18: Dương Gia Cung Kỵ (741 giữ bản chủ dự án) ----------------
     # Hai tâm pháp theo đúng mô tả và trị số từng cấp của JX2 (chủ dự án 24/12/2026: "sai hết cả mô tả và hiệu quả từng tầng"). Số từng cấp
     # lấy từ timeline server (jx2-skill-timeline/route-18.json, factor_z), chữ theo EffectDesc của client. Bản sinh trước kẹp tốc đánh ở
     # 30% rồi co cả cấp 1 (12,9% thay cho 15%), và gán hồi sinh lực 0,1 → 0,6%, nội lực 0,3 → 1,5 không đúng nghĩa "khi ngồi thiền mỗi 10
@@ -67,16 +100,48 @@ OVR = {
     # bằng 3 mũi × 84% (9 × 0,42 = 3 × 1,26)
     735: {'coef': 1.77, 'lo': {'coef': 0.42},
           'why': 'cấp 1 chỉ 3 tiễn: hệ số mỗi nhịp cấp 1 chia đều cho 9 nhịp để tổng bằng 3 mũi'},
-    # Triền Vân Tiễn: sát thương 0 ở cấp 1–4, 120% cấp 5, 180% cấp 8 (damage_factor_x); bản sinh để 2,7 ở mọi cấp
-    738: {'coef': 2.7, 'lo': {'coef': 0},
-          'why': 'cấp 1–4 không gây sát thương (chỉ giảm tốc, giảm né), sát thương tăng dần tới 180% ở cấp 8'},
-    # Chánh Khí Tiễn: bắn một mũi tên (đạn tốc 150) mang độc 10 giây; bản sinh thành vùng nổ tại điểm nhắm. Độc mỗi giây với quái
-    # 88 → 220 điểm (tỉ lệ cấp 1 / cấp 9 = 0,4)
-    740: {'kind': 'bolt', 'radius': 0.5, 'impact': 0.632, 'debuff': {'Dps': 0.6}, 'debuff_dur': 10, 'lo': {'debuff': {'Dps': 0.24}},
-          'why': 'một mũi tên mang độc 10 giây (không phải vùng nổ); độc cấp 1 bằng 0,4 lần cấp 9 như 88 / 220'},
-    # Huyễn Thần Quyết: "Duy trì 10 phút" (skill_effect_persist_time 600); bản sinh kẹp 300 giây. Mỗi cấp một hiệu ứng kèm đòn đánh
-    # (đổi hệ, chuyển nội công, độc, làm chậm) chưa có cơ chế, giữ +10% công làm hiệu ứng thay thế
-    742: {'kind': 'buff', 'buff': {'AtkP': 0.1}, 'buff_dur': 600, 'why': 'duy trì 10 phút như mô tả; hiệu ứng kèm đòn (độc, làm chậm, đổi hệ) chưa có, giữ +10% công thay thế'},
+    # Triền Vân Tiễn (server): sát thương 0 ở cấp 1–4 rồi 120%, 140%, 160%, 180% (cấp 5–8); giảm tốc theo hai vòng 20% → 35% (cấp 1–4),
+    # 20% → 39% (cấp 5–8) trong 6 giây (cấp 1–4), 8 giây (cấp 5–8); giảm né 6% → 28%; nội lực 4 (cấp 1–4), 5 (cấp 5–8). Phần cộng theo
+    # Nội công (trần 85%) lõi chưa có, giữ số cố định
+    738: {'coef': 1.8, 'raw': True, 'lo': {'coef': 0},
+          'lvtab': {'Coef': [0, 0, 0, 0, 1.2, 1.4, 1.6, 1.8], 'Debuff.Dur': [6, 6, 6, 6, 8, 8, 8, 8],
+                    'Debuff.Slow': [0.2, 0.25, 0.3, 0.35, 0.2, 0.26, 0.32, 0.39],
+                    'Debuff.Dodge': [-0.06, -0.1, -0.13, -0.16, -0.19, -0.22, -0.25, -0.28]},
+          'why': 'cấp 1–4 không gây sát thương (chỉ giảm tốc, giảm né 6 giây), cấp 5–8 gây 120% → 180% và kéo dài 8 giây, giảm tốc theo hai vòng như JX2'},
+    # Kỳ Môn Thuẫn: giữ bản chủ dự án chốt 22/12/2026 ở bảng chung (thế đứng 10 giây, mỗi giây một loạt 10 mũi, hệ số giữ nguyên, tốc
+    # chạy 20%), lệch JX2: JX2 bắn 5 loạt cách nhau 2 giây (chiêu 960 → 964), mỗi mũi 60% → 100%, tung chiêu khác thì hủy thế đứng (lõi
+    # chưa có). Nội lực đúng server 8, 8, 9, 9, 10
+    739: {'lvtab': {'Mp': [8, 8, 9, 9, 10]},
+          'why': 'không niệm; thế đứng 10 giây đi được với tốc 20%, tăng phòng thủ, khiên chặn đòn bay, mỗi giây một loạt 10 mũi tỏa 150 độ (chủ dự án 22/12/2026, JX2 5 loạt cách 2 giây); nội lực đúng từng cấp'},
+    # Chánh Khí Tiễn: bắn một mũi tên (đạn tốc 150) mang độc 10 giây; bản sinh thành vùng nổ tại điểm nhắm. Server: mỗi giây mất 88% →
+    # 220% lực đánh với quái (22% → 66% với người chơi); độc quy đổi như bộ sinh (X% × 1,5, trần 1,5): 1,32 ở cấp 1, chạm trần từ cấp 2.
+    # Nội lực theo bậc 4 (cấp 1–3), 7 (cấp 4–6), 10 (cấp 7–9). Tầng 2 (chiêu 772) cộng thẳng 3300 sát thương chưa có (SkillUp chưa có Flat)
+    740: {'kind': 'bolt', 'radius': 0.5, 'impact': 0.632, 'debuff_dur': 10,
+          'lvtab': {'Debuff.Dps': [1.32] + [1.5] * 8, 'Mp': [4, 4, 4, 7, 7, 7, 10, 10, 10]},
+          'why': 'một mũi tên mang độc 10 giây (không phải vùng nổ); độc theo phần với quái 88% → 220% lực đánh mỗi giây quy đổi kẹp trần 1,5; nội lực theo bậc 4, 7, 10'},
+    # Huyễn Thần Quyết (server): tăng sức 10 phút, mỗi cấp một hiệu ứng riêng (cấp 1 ngũ hành ngẫu nhiên, cấp 2 sát thương âm 75%, cấp 3
+    # chuyển 50% lực đánh sang nội công, cấp 4 lực đánh +15% và tiêu hao nội lực +20%, cấp 5 đòn đánh 20% làm chậm 30% trong 2 giây, cấp 6
+    # tẩm độc 160 điểm trong 10 giây); mọi cấp 50% kháng đánh ngã (state_knockdown_immune, quy về kháng đánh lui). Lõi chỉ làm được cấp 4
+    # và kháng; các hiệu ứng kèm đòn (theo cấp, chỉ khi còn tăng sức) chưa có cơ chế. Tiêu hao nội lực +20% ghi ManaCost −0,2 (lõi kẹp
+    # phần giảm tiêu hao ở 0 nên chỉ trừ bớt phần giảm từ nơi khác)
+    742: {'kind': 'buff', 'buff': {'AtkP': 0, 'ManaCost': 0, 'CcKnock': 0.5}, 'buff_dur': 600,
+          'lvtab': {'Buff.AtkP': [0, 0, 0, 0.15, 0, 0], 'Buff.ManaCost': [0, 0, 0, -0.2, 0, 0]},
+          'why': 'duy trì 10 phút, mọi cấp kháng đánh ngã 50%; cấp 4 lực đánh +15%, tiêu hao nội lực +20%; hiệu ứng kèm đòn của cấp 1–3, 5, 6 chưa có cơ chế'},
+    # Lưu Quang Tuyệt Ảnh Tiễn (server): tổng cộng 18 → 36 tiễn (cấp 1 → 7, thêm 3 mỗi cấp), mỗi tiễn 77% → 110% lực đánh, thi triển 4
+    # giây, đạn sinh từ giây thứ nhất. Bỏ bản chủ dự án 22/12 (12 hàng × 5 mũi = 60 mũi mọi cấp) theo đề xuất đã duyệt 24/12: ba hàng ở
+    # giây 1, 2, 3, mỗi hàng 6 → 12 mũi tỏa hẹp 0,5 rad, nên tổng số mũi đúng JX2 từng cấp. Đứng gần dưới khoảng 5 ô thì dính đủ mọi mũi
+    # (18 → 36 nhát), xa hơn dính ít dần. Tầng 2, 3 (chiêu 765, 766) cộng thẳng 165, 330 mỗi mũi chưa có (SkillUp chưa có Flat)
+    744: {'beats': [(0.25, 1), (0.5, 1), (0.75, 1)], 'impact': 0.25, 'count': 6, 'spread': 0.5, 'coef': 1.1, 'raw': True, 'lo': {'coef': 0.77},
+          'lvtab': {'Coef': [0.77, 0.82, 0.88, 0.93, 0.99, 1.04, 1.1], 'Count': [6, 7, 8, 9, 10, 11, 12]},
+          'why': 'tổng cộng 18 → 36 tiễn như JX2 (ba hàng, mỗi hàng 6 → 12 mũi tỏa hẹp), mỗi tiễn 77% → 110% lực đánh'},
+    # Bá Vương Tường Phụng Tiễn (sát khí, server): phượng hoàng bay tới, tan khi chạm (missle_vanish_after_collide), trúng một lần: 35% → 75%
+    # sinh lực tối đa, với NPC cộng 15000 → 35000, đẩy lùi 18 đơn vị (4,8 ô); bỏ vùng 10 nhịp của bảng chung. Trên đường bay cứ nửa giây
+    # phóng mao tiễn (chiêu 556: 0 mũi cấp 1–5, 4 → 16 mũi cấp 6–20, mỗi mũi với NPC 1000 → 2000) chưa có cơ chế (đạn phóng đạn con).
+    # Phần trăm sinh lực lõi chưa có: hệ số lực đánh tạm 1 như bộ sinh (chiêu chỉ có % sinh lực) nhân theo % sinh lực từng cấp / 35%
+    745: {'kind': '__bo__', 'radius': '__bo__', 'ticks': '__bo__', 'every': '__bo__', 'cast': '__bo__', 'impact': '__bo__', 'push': '__bo__',
+          'coef': 2.1429, 'raw': True, 'lo': {'coef': 1.0},
+          'lvtab': {'Coef': [round(p / 35.0, 4) for p in (35, 37, 39, 41, 43, 45, 47, 49, 52, 55, 57, 59, 61, 63, 65, 67, 69, 71, 73, 75)]},
+          'why': 'phượng hoàng bay tới trúng một lần, với NPC cộng 15000 → 35000, đẩy lùi 4,8 ô; hệ số tạm 1 → 2,14 theo 35% → 75% sinh lực (lõi chưa có sát thương % sinh lực); mao tiễn trên đường bay chưa làm'},
 
     # ---------------- Route 23: Côn Lôn Thiên Sư ----------------
     # Ngự Phong Quyết: tốc chạy +40% → +100% (tối đa 100%), duy trì 5 giây; bản sinh 8 giây, trần 60%
@@ -88,28 +153,48 @@ OVR = {
     # Dương Sa Quyết: sinh lực +2000 → +12000 điểm; bản sinh kẹp trần cả hai đầu nên cấp 1 bằng cấp 6
     1025: {'passive': ({'hpP': 0.033}, {'hpP': 0.2}),
            'why': 'sinh lực +2000 → +12000 điểm: cấp 1 bằng 1/6 cấp 6'},
-    # Canh Phong Quyết: "Quanh thân tạo cuồng phong cuốn bay kẻ địch" (đạn đứng yên sinh tại người, không có MissleReferenceFrame);
-    # bản sinh thành vùng nổ ở điểm nhắm cách 7 ô
-    1026: {'kind': 'nova', 'radius': 2, 'coef': 1.5, 'push': 5, 'lo': {'coef': 1.2, 'push': 4.8},
-           'why': 'cuồng phong quanh thân đẩy lùi kẻ địch, không phải nổ tại điểm nhắm'},
-    # Vô Cực Phong Lôi Quyết (sát khí): giảm chính xác 0% (cấp 1–10) → 30% (cấp 11) → 75% (cấp 20); chiêu 1033 kèm theo: miễn
-    # dịch, tỉ lệ phòng ngự +1% → +15% trong 6 giây, "ngự kiếm phi hành tăng cực đại tốc độ di chuyển" (+50% là ước lượng)
-    1032: {'debuff': {'AccP': -0.75}, 'debuff_dur': 6, 'stance': {'DefP': 0.15, 'Speed': 0.5}, 'stance_dur': 6,
-           'lo': {'debuff': {'AccP': 0}, 'stance': {'DefP': 0.01, 'Speed': 0.5}},
-           'why': 'giảm chính xác tăng dần 0 → 75%; tự thân +15% phòng ngự và tăng tốc chạy khi ngự kiếm (+50% ước lượng)'},
+    # Canh Phong Quyết: "Quanh thân tạo cuồng phong cuốn bay kẻ địch" (đạn đứng yên sinh tại người, vùng 15 khoảng 2 ô); bản sinh thành
+    # vùng nổ ở điểm nhắm cách 7 ô. Server: 40% → 100% lực đánh (trước ghi cấp 1 theo thang cũ nên ra 80%), đánh lui 18 đơn vị (cấp 1–5),
+    # 24, 27 (cấp 6, 7) quy ra 4,8 ô rồi kẹp 5 ô
+    1026: {'kind': 'nova', 'radius': 2, 'coef': 1.0, 'raw': True, 'push': 5, 'lo': {'coef': 0.4, 'push': 4.8},
+           'lvtab': {'Push': [4.8, 4.8, 4.8, 4.8, 4.8, 5, 5]},
+           'why': 'cuồng phong quanh thân 40% → 100% lực đánh, đẩy lùi kẻ địch 4,8 → 5 ô, không phải nổ tại điểm nhắm'},
+    # Vô Cực Phong Lôi Quyết (sát khí, server): JX2 ngự kiếm bay xung kích 6 giây đánh quanh mình, bảng chung quy thành vùng quanh thân 12
+    # nhịp mỗi nửa giây (giữ). Mỗi nhịp 10% → 50% lực đánh, với NPC cộng 1000 → 3000; giảm chính xác 0 (cấp 1–10) rồi 30% → 75%. Chiêu
+    # 1033 kèm theo: miễn dịch trạng thái xấu 20% → 100% (quy về bốn loại kháng khống chế), tỉ lệ phòng ngự +1% → +15% trong 6 giây, "ngự
+    # kiếm phi hành tăng cực đại tốc độ di chuyển" (+50% là ước lượng). Phần 1% → 20% sinh lực tối đa lõi chưa có (cộng vào hệ số thì
+    # tăng cả sát thương lên quái, JX2 với NPC chỉ cộng 1000 → 3000), chưa làm
+    1032: {'coef': 0.5, 'raw': True, 'debuff': {'AccP': -0.75}, 'debuff_dur': 6,
+           'stance': dict({'DefP': 0.15, 'Speed': 0.5}, **{k: 1.0 for k in ('CcStun', 'CcRoot', 'CcKnock', 'CcSlow')}), 'stance_dur': 6,
+           'lo': {'coef': 0.1, 'debuff': {'AccP': 0}, 'stance': dict({'DefP': 0.01, 'Speed': 0.5}, **{k: 0.2 for k in ('CcStun', 'CcRoot', 'CcKnock', 'CcSlow')})},
+           'lvtab': dict({'Coef': [0.1, 0.12, 0.14, 0.16, 0.18, 0.2, 0.22, 0.24, 0.26, 0.28, 0.31, 0.33, 0.35, 0.37, 0.39, 0.41, 0.43, 0.45, 0.47, 0.5],
+                          'FlatNpc': SATKHI_NPC,
+                          'Debuff.AccP': [0] * 10 + [-0.3, -0.35, -0.4, -0.45, -0.5, -0.55, -0.6, -0.65, -0.7, -0.75],
+                          'Buff.DefP': SATKHI_DEF}, **_cc(SATKHI_CC)),
+           'why': 'phong lôi 6 giây quanh thân, mỗi nửa giây 10% → 50% lực đánh, với NPC cộng 1000 → 3000; giảm chính xác 30% → 75% từ cấp 11; tự thân miễn dịch 20% → 100%, phòng ngự +1% → +15%, tốc chạy +50% (ước lượng)'},
 
     # ---------------- Route 32: Côn Lôn Kiếm Tôn ----------------
     # Đoạn Thủy Kiếm Canh: kiếm khí chữ thập, Kiếm Tôn tạo kiếm khí ngang và Linh Kiếm (chiêu 1846) tạo kiếm khí dọc, mỗi đường mỗi
-    # nửa giây một nhát 60% → 300%; bản sinh chỉ tính kiếm khí ngang. Kẻ địch ở tâm chữ thập ăn cả hai nhát
-    1891: {'coef': 9.0, 'lo': {'coef': 1.8},
-           'why': 'kiếm khí ngang của Kiếm Tôn và kiếm khí dọc của Linh Kiếm cùng đánh mỗi nửa giây: mỗi nhịp gồm hai nhát'},
-    # Kiếm Thủ Không Minh: Linh Kiếm canh giữ 15 giây, phe ta trong vùng giảm 10% → 50% sát thương nhận (trần m của
-    # state_reduce_damage_percent), hồi chiêu 60 giây. Lõi chưa có vùng bảo hộ đồng đội nên quy về giảm sát thương cho bản thân;
-    # phần kẻ địch vào vùng giảm 30% công chưa làm
+    # nửa giây một nhát 60% → 300% cộng 0,45 → 0,70 × Sức mạnh (server); bản sinh chỉ tính kiếm khí ngang. Kẻ địch ở tâm chữ thập ăn cả
+    # hai nhát, nên mỗi nhịp gộp hai nhát: hệ số 1,2 → 6 và phần theo Sức mạnh 0,9 → 1,4
+    1891: {'coef': 6.0, 'raw': True, 'lo': {'coef': 1.2},
+           'lvtab': {'AttrK.coluc': [0.9, 0.98, 1.06, 1.14, 1.22, 1.3, 1.4]},
+           'why': 'kiếm khí ngang của Kiếm Tôn và kiếm khí dọc của Linh Kiếm cùng đánh mỗi nửa giây: mỗi nhịp gồm hai nhát, cả phần theo Sức mạnh'},
+    # Kiếm Thủ Không Minh (server): Linh Kiếm canh giữ 15 giây, phe ta trong vùng giảm 0,05 → 0,1 × Gân cốt % sát thương nhận, trần 10%,
+    # 16%, 23%, 30%, 36%, 43%, 50% (state_reduce_damage_percent hệ số b, trần m), hồi chiêu 60 giây. Lõi chưa có vùng bảo hộ đồng đội và
+    # giảm sát thương theo Gân cốt nên lấy đúng trần từng cấp cho bản thân; phần kẻ địch vào vùng giảm sát thương gây ra chưa làm
     1896: {'kind': 'buff', 'range': 0, 'radius': 0, 'cast': 1.0, 'buff': {'Dr': 0.5}, 'buff_dur': 15, 'lo': {'buff': {'Dr': 0.1}},
-           'why': 'Linh Kiếm canh giữ 15 giây: giảm 10% → 50% sát thương nhận; kẻ địch trong vùng giảm công chưa làm'},
-    # Vạn Kiếm Hóa Vũ Trận (sát khí): "mưa kiếm tấn công khu vực mục tiêu" (đạn sinh tại điểm nhắm, tầm 600), duy trì 5 giây;
-    # bản sinh thành vùng quanh thân đi theo người, 28 nhịp trong 7 giây
-    1897: {'kind': 'blast', 'follow': None, 'every': 0.18, 'coef': 6, 'lo': {'every': 0.18, 'coef': 5.009},
-           'why': 'mưa kiếm rơi xuống vùng mục tiêu trong 5 giây, không đi theo người; Linh Kiếm khổng lồ giáng cuối chưa làm'},
+           'lvtab': {'Buff.Dr': [0.1, 0.16, 0.23, 0.3, 0.36, 0.43, 0.5]},
+           'why': 'Linh Kiếm canh giữ 15 giây: giảm sát thương nhận đúng trần JX2 từng cấp 10% → 50%; vùng bảo hộ đồng đội, kẻ địch trong vùng giảm công chưa làm'},
+    # Vạn Kiếm Hóa Vũ Trận (sát khí, server): "mưa kiếm tấn công khu vực mục tiêu" (đạn sinh tại điểm nhắm), 80 kiếm rơi trong 5 giây,
+    # mỗi kiếm 1% (cấp 1–10), 2% (cấp 11–20) sinh lực tối đa cộng 0,1 → 1 × Thân pháp, với NPC cộng 1200 → 5000; không có phần theo lực
+    # đánh. Bản sinh thành vùng quanh thân đi theo người, 28 nhịp trong 7 giây; ở đây vùng tại điểm nhắm 28 nhịp trong 5 giây. Bỏ hệ số
+    # thang cũ (nhân cả FlatNpc lên 4 lần): hệ số lực đánh tạm 1 như bộ sinh (chiêu chỉ có % sinh lực; vùng hệ số 0 thì lõi không đánh),
+    # FlatNpc đúng số thô mỗi nhịp. Chiêu 1899 kèm theo: miễn dịch trạng thái xấu 20% → 100% trong 5 giây. Linh Kiếm khổng lồ giáng cuối
+    # (chiêu 1900: 21% → 40% sinh lực, NPC 5000 → 100000) chưa có cơ chế
+    1897: {'kind': 'blast', 'follow': None, 'every': 0.18, 'stance': {k: 1.0 for k in ('CcStun', 'CcRoot', 'CcKnock', 'CcSlow')}, 'stance_dur': 5,
+           'lo': {'every': 0.18, 'stance': {k: 0.2 for k in ('CcStun', 'CcRoot', 'CcKnock', 'CcSlow')}},
+           'lvtab': dict({'AttrK.phanxa': [0.1, 0.14, 0.19, 0.24, 0.28, 0.33, 0.38, 0.43, 0.47, 0.52, 0.57, 0.62, 0.66, 0.71, 0.76, 0.81, 0.85, 0.9, 0.95, 1.0]},
+                         **_cc(SATKHI_CC)),
+           'why': 'mưa kiếm rơi xuống vùng mục tiêu trong 5 giây, không đi theo người; với NPC cộng 1200 → 5000 mỗi nhịp, theo Thân pháp 0,1 → 1; tự thân miễn dịch 20% → 100%; Linh Kiếm khổng lồ giáng cuối chưa làm'},
 }

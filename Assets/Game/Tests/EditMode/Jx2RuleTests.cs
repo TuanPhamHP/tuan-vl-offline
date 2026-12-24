@@ -179,13 +179,15 @@ namespace LacKiem.Tests
         [Test]
         public void LuuQuangMuoiHaiHangTienMoiHangBaDenNamNhip()
         {
+            // Theo script server JX2 (đề xuất chủ dự án duyệt 24/12/2026, thay bản 12 hàng × 5 mũi chốt 22/12): 3 hàng, mỗi hàng 6 → 12 mũi
             var sd = Skills.SKILL["jx744"];
-            Assert.AreEqual(12, sd.Beats.Length); Assert.AreEqual(5, sd.Count); Assert.AreEqual(sd.Beats[0].At, sd.Impact);
-            // Đứng gần: mỗi hàng dính đủ 5 mũi; đứng xa gần hết tầm: mỗi hàng dính 3 mũi
-            var g = Test("duonggia", "jx18"); var t = Lone(g, 2.5);
-            Assert.AreEqual("ok", g.Cast("jx744", t)); Assert.AreEqual(60, Hits(g, t));
+            Assert.AreEqual(3, sd.Beats.Length); Assert.AreEqual(sd.Beats[0].At, sd.Impact);
+            Assert.AreEqual(6, Skills.At(sd, 1).Count.Value, 1e-9); Assert.AreEqual(12, Skills.At(sd, Skills.MaxLv(sd)).Count.Value, 1e-9);
+            // Đứng gần: mỗi hàng dính đủ số mũi của cấp; đứng xa gần hết tầm thì dính ít hơn
+            var g = Test("duonggia", "jx18"); var t = Lone(g, 2.5); int n = (int)g.SkillAt("jx744").Count.Value;
+            Assert.AreEqual("ok", g.Cast("jx744", t)); int near = Hits(g, t); Assert.AreEqual(3 * n, near);
             g = Test("duonggia", "jx18"); t = Lone(g, 6.8);
-            Assert.AreEqual("ok", g.Cast("jx744", t)); Assert.AreEqual(36, Hits(g, t));
+            Assert.AreEqual("ok", g.Cast("jx744", t)); int far = Hits(g, t); Assert.Greater(far, 0); Assert.Less(far, near);
         }
 
         [Test]
@@ -257,7 +259,8 @@ namespace LacKiem.Tests
             Assert.AreEqual("jx1167", g.Dancing);
             // Điệu vẫn múa sau 5 giây (Linh Miêu Vận dài 10 giây theo JX2, chủ dự án 23/12/2026), hình nhân trúng giảm chính xác
             Run(g, 5); Assert.AreEqual("jx1167", g.Dancing);
-            Assert.IsTrue(t.Buffs.Exists(b => b.Id == "jx1167" && b.AccP < 0), "phải giảm chính xác, không phải giảm công");
+            // JX2 giảm điểm chính xác (−30 → −150 điểm, rà soát 24/12/2026), không phải phần trăm
+            Assert.IsTrue(t.Buffs.Exists(b => b.Id == "jx1167" && b.Acc < 0), "phải giảm chính xác, không phải giảm công");
             // Múa điệu khác thì điệu cũ dừng
             g.Use("jx1169"); Idle(g); Run(g, 0.2);
             Assert.AreEqual("jx1169", g.Dancing); Assert.AreEqual(1, g.Zones.FindAll(z => z.Skill != null && z.Skill.Dance).Count);

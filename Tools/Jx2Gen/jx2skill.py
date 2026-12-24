@@ -515,6 +515,9 @@ def model(db, s, lv):
     M['attr_k'] = next((k for k in (attr_k(x, lv, ('damage',), ('damage_life',)) for x, _ in dmg_nodes) if k), None)
     zz = next(((a, b) for a, b in (dmg_z(x, lv) for x, _ in dmg_nodes) if a or b), (0, 0)); M['flat'], M['flat_npc'] = zz
     M['dps_k'] = next((k for k in (attr_k(x, lv, ('state',), DOT) for x in [s] + [y for y, _ in dmg_nodes]) if k), None)
+    # độc cổ (state_gu_poison_damage) phát mỗi 3 giây: phần theo tiềm năng chia 3 như phần Dps (states), không thì mạnh gấp 3
+    if M['dps_k'] and any(e.get('magic') == 'state_gu_poison_damage' for x in [s] + [y for y, _ in dmg_nodes] for e in magics(x, 'state')):
+        M['dps_k'] = {k: v / 3 for k, v in M['dps_k'].items()}
     # ----- Trạng thái -----
     bad = {}; good = {}; chance = None; dur = None; rb = []; rg = []
     src = [s] + [x for x, _ in dmg_nodes] + [x for x, _, _ in nodes]

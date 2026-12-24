@@ -1,5 +1,6 @@
-# Chỉnh tay chiêu Thúy Yên (route 29 Vũ Tiên, route 30 Linh Nữ) sau khi rà mô tả client JX2 ngày 22/12/2026; gen_skills.py nạp đè lên
-# bảng OVR. Hệ số quy theo X% × 1,5 + Z × 3/800 như mô hình chung.
+# Chỉnh tay chiêu Thúy Yên (route 29 Vũ Tiên, route 30 Linh Nữ) sau khi rà mô tả client JX2 ngày 22/12/2026, sửa theo đối chiếu script
+# server JX2 chủ dự án duyệt 24/12/2026 (nhóm C); gen_skills.py nạp đè lên bảng OVR. Hệ số chỉnh tay thang cũ quy theo X% × 1,5 + Z ×
+# 3/800 như mô hình chung; 'raw': True là hệ số ghi thẳng thang JX2 (X% / 100).
 #
 # Vũ Tiên: vũ đạo JX2 (Type 10) là điệu múa duy trì quanh thân tới khi dừng, mỗi giây trừ nội lực (cost_mana_per_second), mỗi lúc một
 # điệu, Đoạn Vân Quyết ngưng điệu đang múa. Lõi: SkillDef.Dance (vùng bám người, Drain nội lực mỗi giây), không niệm.
@@ -11,6 +12,15 @@
 # Quyết thì điệu dừng
 DANCE_DUR = {1167: 10, 1169: 5, 1171: 5, 1173: 5, 1176: 8}
 
+# Miễn dịch trạng thái xấu của chiêu sát khí (state_immune, chiêu con 1250 của Cửu Vỹ Hoa Tiên Quyết; phần trăm theo cấp 1 tới 20):
+# kháng choáng, định thân, đánh lui, giảm làm chậm cùng mức (Buff.CcStun, CcRoot, CcKnock, CcSlow)
+IMMUNE = [0.2, 0.23, 0.26, 0.3, 0.33, 0.36, 0.4, 0.43, 0.46, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]
+CC = ('CcStun', 'CcRoot', 'CcKnock', 'CcSlow')
+
+
+def immune(v):
+    return {k: v for k in CC}
+
 
 def dance(sid, every, drain, why):
     return {'kind': 'nova', 'ticks': int(round(DANCE_DUR[sid] / every)), 'every': every, 'follow': True, 'cast': 0.5, 'impact': None,
@@ -21,23 +31,45 @@ OVR = {
     # ---------------- Vũ Tiên ----------------
     1165: {'passive': ({'mpRegen': 0.3}, {'mpRegen': 1.5}),
            'why': 'hồi nội lực khi ngồi thiền; bỏ +25% công đọc nhầm từ dòng nội thương'},
-    1166: {'passive': ({'haste': 0.01}, {'haste': 0.05}), 'why': 'tăng tỷ lệ xuất chiêu 5%'},
-    1167: dict(dance(1167, 0.5, 1, 'vũ đạo 10 giây, mỗi nửa giây một đợt, giảm chính xác kẻ địch quanh thân, trừ 1 nội lực mỗi giây'),
-               debuff={'AccP': -0.3}, debuff_dur=5, lo={'debuff': {'AccP': -0.1}}),
+    # Khởi Vũ: state_cast_technique_rate 1% → 5% là xác suất xuất chiêu (lên tầng), không phải tốc ra chiêu; lõi chưa có khóa tâm pháp
+    # cộng xác suất lên tầng nên tạm giữ tốc ra chiêu (xem báo cáo đối chiếu 24/12/2026)
+    1166: {'passive': ({'haste': 0.01}, {'haste': 0.05}), 'why': 'tăng tỷ lệ xuất chiêu 5% [tạm đọc là tốc ra chiêu: lõi chưa có xác suất lên tầng trong tâm pháp]'},
+    # Linh Miêu Vận: giảm chính xác kẻ địch đúng 30 → 150 điểm (state_attack_rate_point_reduce, Buff.Acc điểm JX2; trước quy 10% → 30%);
+    # phần 0,15 → 0,45 × Thân pháp và phần đánh quái thêm 60% → 150% lực đánh (damage_life_monster) chưa có trong lõi
+    1167: dict(dance(1167, 0.5, 1, 'vũ đạo 10 giây, mỗi nửa giây một đợt, giảm chính xác kẻ địch quanh thân 30 → 150 điểm, trừ 1 nội lực mỗi giây'),
+               debuff={'Acc': -150}, debuff_dur=5, lo={'debuff': {'Acc': -30}}),
     1169: dance(1169, 1, 2, 'vũ đạo 5 giây, mỗi giây một đợt đánh lui, trừ 2 nội lực mỗi giây'),
     1171: dance(1171, 1, 3, 'vũ đạo 5 giây, mỗi giây một đợt giảm phòng thủ, trừ 3 nội lực mỗi giây'),
     1173: dance(1173, 1, 3, 'vũ đạo 5 giây, mỗi giây một đợt làm chậm, trừ 3 nội lực mỗi giây'),
-    1176: dance(1176, 1, 5, 'vũ đạo 8 giây, mỗi giây một đợt giảm tốc đánh, tê liệt, trừ 5 nội lực mỗi giây'),
-    1174: {'cast': 0.5, 'why': 'điệu cổ vũ không niệm'},
+    # Mộng Xà: tê liệt 40% (cấp 1) → 100% (cấp 7); bảng tự dựng ghi nhầm cấp 7 thành 40% vì cấp 7 luôn dính nên không mang xác suất
+    1176: dict(dance(1176, 1, 5, 'vũ đạo 8 giây, mỗi giây một đợt giảm tốc đánh, tê liệt 40% → 100%, trừ 5 nội lực mỗi giây'),
+               lvtab={'Debuff.Chance': [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]}),
+    # Thiên Hỏa Diễm Dương: tỉ lệ sát thương tối đa +4% → 8% (state_max_damage, mốc server 4, 4, 5, 6, 6, 7, 8) nâng mức trần của khoảng
+    # lực đánh nên quy về lực đánh +2% → 4% (một nửa); trước bộ sinh gán +10% mọi cấp. Lõi chưa có điệu cổ vũ (múa 5 giây, trừ 3 nội lực
+    # mỗi giây) nên vẫn là tăng sức tức thì
+    1174: {'cast': 0.5, 'buff': {'Dmg': 80, 'Haste': 0.4, 'AtkP': 0.04}, 'lo': {'buff': {'Dmg': 20, 'Haste': 0.1, 'AtkP': 0.02}},
+           'lvtab': {'Buff.AtkP': [0.02, 0.02, 0.025, 0.03, 0.03, 0.035, 0.04]},
+           'why': 'điệu cổ vũ không niệm; sát thương +20 → +80 điểm, tốc đánh +10% → +40%, tỉ lệ sát thương tối đa +4% → 8% quy về lực đánh +2% → 4% [quy đổi]'},
     1170: {'kind': 'buff', 'buff': {'Speed': 1.0}, 'buff_dur': 3, 'cast': 0.3, 'cs': {'Dance': True}, 'lo': {'buff': {'Speed': 0.5}},
            'why': 'ngưng mọi vũ đạo ngay rồi tăng tốc chạy 50% tới 100% trong 3 giây'},
     1175: {'coef': 0, 'why': 'nhảy tới chỗ chỉ định, không gây sát thương'},
-    1196: {'cast': 0.5, 'impact': None, 'why': 'vũ đạo trấn phái 10 giây quanh thân, không niệm'},
+    # Túy Mộng Ngâm (mật tịch, bảng OVR chung giữ phần ngủ 2 giây đã duyệt vòng 3): giãn cách đúng 60 giây (1080 khung) của JX2, trước
+    # chỉnh tay 10 giây nên gần như luôn bật
+    1194: {'cd': '__bo__', 'why': 'kẻ đánh trúng bị ngủ 2 giây, 10% mỗi cấp; hồi 5% sinh lực theo xác suất (duyệt vòng 3); giãn cách 60 giây như JX2'},
+    # Loan Phụng Cửu Thiên (sát khí): vũ đạo 10 giây quanh thân. JX2 không có phần theo lực đánh: đánh NPC đúng 2.000 → 5.800 điểm mỗi
+    # đợt (FlatNpc bộ sinh đọc), đánh người 5% → 20% sinh lực tối đa (lõi chưa có), nên Coef 0 (trước 100% lực đánh mỗi nhịp tự thêm)
+    1196: {'cast': 0.5, 'impact': None, 'coef': 0, 'raw': True,
+           'why': 'vũ đạo trấn phái 10 giây quanh thân, không niệm; quái chỉ nhận 2.000 → 5.800 điểm mỗi đợt như JX2 (bỏ 100% lực đánh tự thêm)'},
     # ---------------- Linh Nữ ----------------
-    # Lạc Hoa Quyết: tiếng tiêu 145–160%, Điêu đột kích 4 nhát (72% + 14 tới 79% + 112), nhát 5, 6 mạnh hơn (72% tới 79% + 288)
+    # Lạc Hoa Quyết (số script server): tiếng tiêu 145% mọi cấp, Điêu đột kích 4 nhát 72% + 14 → 102 + 0,36 × Linh hoạt (chiêu 1231), 2 nhát
+    # mạnh 72% + 0 → 262 + 0,72 × Linh hoạt (1232). Coef ghi thẳng 72% (trước hệ số chỉnh tay theo bản client 72% → 79% đội cả Coef lẫn
+    # Flat lên 10%), nhịp đầu K = 145 / 72. Hai nhát mạnh giữ K 1,2 thay cho phần cộng thẳng lớn hơn (lõi chưa có Flat riêng từng nhịp).
+    # Tầng Lưu Thủy Vô Tình (chiêu 1233) đổi hai nhát mạnh 72% thành 93%; lõi chỉ áp K tầng vào nhịp cuối nên dồn cả +2 × 21% vào nhịp
+    # cuối: K = (1,2 × 0,72 + 0,42) / (1,2 × 0,72) ≈ 1,49
     1219: {'cs': {'PetFrom': 1}, 'kind': 'blast', 'radius': 0.8, 'cast': 1.0, 'impact': 0.5,
-           'beats': [(0.5, 1.6), (0.72, 1), (0.78, 1), (0.83, 1), (0.89, 1), (0.94, 1.2), (0.97, 1.2)],
-           'coef': 1.605, 'lo': {'coef': 1.13}, 'why': 'một đòn tiếng tiêu rồi Linh Điêu đánh 6 nhát (4 nhát thường, 2 nhát mạnh)'},
+           'beats': [(0.5, 2.01), (0.72, 1), (0.78, 1), (0.83, 1), (0.89, 1), (0.94, 1.2), (0.97, 1.2)],
+           'coef': 0.72, 'raw': True, 'lo': {'coef': 0.72}, 'ups': [{'name': 'Lưu Thủy Vô Tình', 'k': 1.49}],
+           'why': 'một đòn tiếng tiêu 145% rồi Linh Điêu đánh 6 nhát 72% (4 nhát thường, 2 nhát mạnh) theo script server; tầng 2 hai nhát mạnh 72% → 93% dồn vào nhịp cuối'},
     # Đào Hoa Chương: Điêu thả khói độc tại chỗ 15 giây, mỗi giây độc 25 tới 150 điểm, kẻ trúng độc nhận thêm 5% tới 10% sát thương
     1220: {'cs': {'PetFrom': -1}, 'kind': 'blast', 'range': 7, 'radius': 1.73, 'cast': 1.5, 'impact': 0.63, 'ticks': 15, 'every': 1, 'coef': 0,
            'debuff': {'Dps': 0.56, 'Dr': -0.1}, 'debuff_dur': 3, 'buff': None, 'lo': {'debuff': {'Dps': 0.094, 'Dr': -0.05}},
@@ -46,9 +78,13 @@ OVR = {
     1221: {'cs': {'PetFrom': 1}, 'kind': 'blast', 'radius': 1.2, 'cast': 1.0, 'impact': 0.5, 'beats': [(0.5, 0.35), (0.72, 1)], 'coef': 7.2,
            'lo': {'coef': 4.5}, 'debuff': {'Stun': True, 'Chance': 0.65}, 'debuff_dur': 1,
            'why': 'tiếng tiêu rồi Linh Điêu ra đòn Định Phúc (chưa có cho ăn đổi đòn), 65% đánh ngã 1 giây (thời gian ước lượng)'},
-    # Tỏa Tâm Quyết: tiếng tiêu 144% rồi Điêu cắn, mất sinh lực mỗi giây 48 tới 1200 điểm trong 10 giây
-    1222: {'radius': 0.6, 'debuff': {'Dps': 1.5}, 'lo': {'debuff': {'Dps': 0.18}},
-           'why': 'Điêu cắn một mục tiêu, mất sinh lực 10 giây; 1200 điểm mỗi giây quy ra 4,5 lần đòn thường, kẹp còn 1,5 (ước lượng)'},
+    # Tỏa Tâm Quyết: tiếng tiêu 144% rồi Điêu cắn, mất sinh lực mỗi giây 48, 240, 432, 624, 816, 1008, 1200 điểm cộng 0,12 → 3,6 × Gân
+    # cốt trong 10 giây (chiêu 1236). Phần cố định quy Z × 3/800 lần công như mọi độc, bỏ trần 1,5 (trước từ cấp 3 không mạnh thêm); phần
+    # theo Gân cốt bộ sinh đọc đúng JX2. Tầng Tâm Loạn Sầu Sinh (chiêu 1237) giảm thêm 30% tốc thi triển của mục tiêu
+    1222: {'radius': 0.6, 'debuff': {'Dps': 4.5}, 'lo': {'debuff': {'Dps': 0.18}},
+           'lvtab': {'Debuff.Dps': [0.18, 0.9, 1.62, 2.34, 3.06, 3.78, 4.5]},
+           'ups': [{'name': 'Tâm Loạn Sầu Sinh', 'k': 1, 'debuff': {'AtkSlow': 0.3}}],
+           'why': 'Điêu cắn một mục tiêu, mất sinh lực 10 giây: 48 → 1200 điểm mỗi giây quy ra 0,18 → 4,5 lần công theo từng cấp, bỏ trần 1,5 [quy đổi]; tầng 2 giảm 30% tốc ra đòn'},
     1223: {'kind': 'heal', 'cast': 1.5, 'cs': {'HealP': 0.2}, 'why': 'hồi 20% sinh lực tối đa (giải độc chưa có trong lõi)'},
     1225: {'passive': ({'accP': 0.05}, {'accP': 0.05}), 'procs': [{'Kind': 'root', 'Id': 'jx1225', 'V': 1, 'Chance': 0.05, 'Dur': 1}],
            'why': 'chính xác tăng 5%, mọi đòn đánh 5% định thân 1 giây'},
@@ -58,13 +94,25 @@ OVR = {
     1227: {'cs': {'PetFrom': 1}, 'kind': 'blast', 'radius': 1.5, 'cast': 1.5, 'impact': 0.4,
            'beats': [(0.4, 1.2), (0.6, 1), (0.66, 1), (0.72, 1), (0.78, 1), (0.84, 1)], 'coef': 2.19, 'lo': {'coef': 0.97},
            'why': 'một đòn tiếng tiêu rồi Linh Điêu đánh 5 lần quanh mục tiêu (trước chỉ 2 nhịp)'},
-    1229: {'pierce': True, 'why': 'Linh Điêu lao thẳng, đánh 3 lần mọi kẻ địch trên đường (trước không xuyên)'},
-    # Cửu Vỹ Hoa Tiên Quyết (sát khí): Điêu hóa Cửu Vĩ Tiên Điêu, mỗi đòn đánh NPC 10000 tới 29000 điểm, bản thân miễn dịch 20% tới 100%
-    1230: {'cs': {'PetFrom': -1}, 'kind': 'blast', 'range': 7, 'radius': 1.5, 'cast': 1.5, 'impact': 0.3, 'beats': [(0.3, 1), (0.7, 1)], 'coef': 30,
-           'lo': {'coef': 10, 'stance': {'Dr': 0.2}}, 'stance': {'Dr': 0.7}, 'stance_dur': 5, 'buff': None,
-           'why': 'Cửu Vĩ Tiên Điêu đánh 2 đòn rất mạnh, miễn dịch lúc xuất chiêu thành giảm sát thương (trước chỉ là tăng sức giảm 10% sát thương)'},
+    # Ngọc Long Xuyên Nguyệt Quyết: tầng Tật Phong Tiêu Âm (chiêu 1248, state_fetter) định thân 2 giây, tầng Ý Loạn Tình Mê choáng 2 giây
+    # (trước hai tầng không có hiệu ứng)
+    1229: {'pierce': True,
+           'ups': [{'name': 'Tật Phong Tiêu Âm', 'k': 1, 'debuff': {'Root': True}, 'dur': 2},
+                   {'name': 'ý Loạn Tình Mê', 'k': 1, 'debuff': {'Stun': True}, 'dur': 2}],
+           'why': 'Linh Điêu lao thẳng, đánh 3 lần mọi kẻ địch trên đường (trước không xuyên); tầng 2 định thân 2 giây, tầng 3 choáng 2 giây'},
+    # Cửu Vỹ Hoa Tiên Quyết (sát khí): Điêu hóa Cửu Vĩ Tiên Điêu đánh, JX2 không có phần theo lực đánh: đánh NPC đúng 10.000 → 29.000 điểm
+    # mỗi đòn (chiêu 1276), đánh người 28% → 85% sinh lực tối đa (lõi chưa có), nên Coef 0 (trước 667% → 2000% lực đánh); bản thân miễn
+    # dịch trạng thái xấu 20% → 100% trong 6 giây (chiêu con 1250; trước quy thành giảm sát thương 20% → 70% trong 5 giây). Số đòn (2)
+    # chưa đo được trong server
+    1230: {'cs': {'PetFrom': -1}, 'kind': 'blast', 'range': 7, 'radius': 1.5, 'cast': 1.5, 'impact': 0.3, 'beats': [(0.3, 1), (0.7, 1)],
+           'coef': 0, 'raw': True, 'flat_npc': 29000, 'lo': {'coef': 0, 'flat_npc': 10000, 'stance': immune(0.2)},
+           'stance': immune(1.0), 'stance_dur': 6, 'buff': None, 'lvtab': {'Buff.' + k: IMMUNE for k in CC},
+           'why': 'Cửu Vĩ Tiên Điêu đánh 2 đòn, quái nhận 10.000 → 29.000 điểm mỗi đòn như JX2; miễn dịch trạng thái 20% → 100% trong 6 giây lúc xuất chiêu'},
     # Linh Động Quyết: bị đánh thì 25% giảm sát thương nhận và tăng tốc chạy trong 3 giây; JX2 5% → 10% cộng theo Gân cốt, tối đa 45%:
     # lấy 20% (ước lượng, ProcLine chưa theo cấp chiêu)
     1224: {'passive': ({}, {}), 'procs': [{'Kind': 'buff', 'Id': 'jx1224', 'On': 'hurt', 'Self': True, 'Chance': 0.25, 'Dur': 3, 'Buff': {'Dr': 0.2, 'Speed': 0.2}}],
            'why': 'bị đánh thì 25% giảm 20% sát thương nhận và tăng 20% tốc chạy trong 3 giây (mức 20% ước lượng)'},
+    # Phồn Hoa Mậu (mật tịch, bảng OVR chung giữ phần làm chậm, suy yếu kẻ đánh đã duyệt vòng 3): giãn cách đúng 60 giây (1080 khung) của
+    # JX2, trước chỉnh tay 10 giây nên với tăng sức 10 giây gần như duy trì liên tục
+    1253: {'cd': '__bo__', 'why': 'kẻ đánh trúng bị chậm và suy yếu 3 giây; xác suất kéo dài tăng sức thành 15 giây (duyệt vòng 3); giãn cách 60 giây như JX2'},
 }

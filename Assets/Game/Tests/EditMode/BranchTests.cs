@@ -162,9 +162,10 @@ namespace LacKiem.Tests
         {
             var c = Chars.SimChar("Tâm Pháp", BotConfig.DefaultBot()); c.Sect = "vodang"; c.Branch = "daogia"; c.Lvl = 60;
             c.Skills = new JsMap<double> { ["jxb14"] = 1 };
-            double mp0 = Chars.CalcStats(c).MpMax, k = Skills.SKILL["jx125"].Hi.Passive["mpP"];
+            // Kiếm Kinh cấp 10 theo script server JX2: nội lực tối đa +2.500 điểm và +12% (MpMax = (gốc + điểm) × (1 + phần trăm))
+            double mp0 = Chars.CalcStats(c).MpMax; var kk = Skills.At(Skills.SKILL["jx125"], 10).Passive;
             c.Skills["jx125"] = 10;
-            Assert.AreEqual(System.Math.Round(mp0 * (1 + k)), Chars.CalcStats(c).MpMax, 1, "Kiếm Kinh cấp 10 phải cộng nội lực tối đa theo bảng");
+            Assert.AreEqual(System.Math.Round((mp0 + kk["mp"]) * (1 + kk["mpP"])), Chars.CalcStats(c).MpMax, 1, "Kiếm Kinh cấp 10 phải cộng nội lực tối đa theo bảng");
             // Nhánh khác (hoặc chưa chọn nhánh) thì tâm pháp không có tác dụng (nội lực gốc đổi theo nhóm của nhánh, nên so cùng nhánh rỗng)
             c.Branch = ""; double with = Chars.CalcStats(c).MpMax; c.Skills.Delete("jx125");
             Assert.AreEqual(Chars.CalcStats(c).MpMax, with, 1e-9, "tâm pháp của nhánh không theo vẫn có tác dụng");
