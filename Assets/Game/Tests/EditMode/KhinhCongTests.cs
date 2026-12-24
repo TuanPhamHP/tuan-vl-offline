@@ -52,7 +52,8 @@ namespace LacKiem.Tests
         {
             foreach (var s in Skills.SKILLS)
             {
-                if (s.Kind != kind || !s.Max.HasValue || s.Branch == null || s.Book || s.Qi.HasValue || s.Gather || s.Sit || s.Dance || s.Hold || s.Trap || s.Horse == 2) continue;
+                // chiêu con ẩn (nhánh "_dt": hào quang, đòn kết, mũi con) không phải chiêu người chơi học
+                if (s.Kind != kind || !s.Max.HasValue || s.Branch == null || s.Branch.EndsWith("_dt") || s.Book || s.Qi.HasValue || s.Gather || s.Sit || s.Dance || s.Hold || s.Trap || s.Horse == 2) continue;
                 if (s.Beats != null || (s.Impact.HasValue && s.Impact.Value < 1) != chant) continue;
                 g.StartTest(s.Sect, s.Branch); g.Mobs.Clear(); g.Events.Clear(); return s.Id;
             }

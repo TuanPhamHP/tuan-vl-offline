@@ -143,10 +143,20 @@ namespace LacKiem.Data
             {
                 case "hurtslow": return $"kẻ đánh trúng bị làm chậm thêm {per} mỗi điểm {ad.Name}{cap}";
                 case "hurtatkslow": return $"kẻ đánh trúng giảm tốc ra đòn thêm {per} mỗi điểm {ad.Name}{cap}";
+                case "dr": return $"giảm sát thương nhận vào {per} mỗi điểm {ad.Name}{cap}";
                 case "mdefof": return $"nội phòng cộng thêm {Pct(v)} phần nội phòng do {ad.Name} tạo ra";
                 case "pdefof": return $"ngoại phòng cộng thêm {Pct(v)} phần ngoại phòng do {ad.Name} tạo ra";
                 default: return null;
             }
+        }
+
+        /// <summary>Các vế lên tổ đội: tăng sức lên đồng đội gần (SkillDef.AllyR), liên kết sinh lực (LinkP)</summary>
+        public static List<string> TeamLines(SkillDef s)
+        {
+            var r = new List<string>(); if (s == null) return r;
+            if (T(s.AllyR)) r.Add($"tăng sức lên cả đồng đội trong {Num(s.AllyR.Value)} ô");
+            if (T(s.LinkP)) r.Add($"liên kết sinh lực {Num(s.LinkDur ?? 10)} giây với đồng đội trong {Num(s.LinkR ?? 5)} ô: người mang bị đánh thì {Pct(s.LinkP.Value)} sát thương chia đều cho đồng đội gần đó");
+            return r;
         }
 
         /// <summary>Các vế hiệu ứng lên kẻ địch (Debuff), kèm xác suất và thời gian</summary>

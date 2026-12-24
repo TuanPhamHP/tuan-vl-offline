@@ -453,7 +453,7 @@ namespace LacKiem.Data
                     case "DefAdd": r.DefAdd = v; break; case "CoefNpc": r.CoefNpc = v; break; case "PushP": r.PushP = v; break;
                     case "HpCost": r.HpCost = v; break; case "RayK": r.RayK = v; break; case "Pen": r.Pen = v; break;
                     case "SubCount": r.SubCount = Math.Round(v); break; case "Stealth": r.Stealth = v; break;
-                    case "Throw": r.Throw = v; break; case "ThornsIgnore": r.ThornsIgnore = v; break;
+                    case "Throw": r.Throw = v; break; case "ThornsIgnore": r.ThornsIgnore = v; break; case "LinkP": r.LinkP = v; break;
                     default: return false;
                 }
                 return true;

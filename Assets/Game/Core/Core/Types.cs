@@ -156,6 +156,8 @@ namespace LacKiem.Core
         /// bền CageHp (lúc gắn cộng CageHpK × Sức mạnh người đặt bẫy, JX2 damage_reserved Z + A × Sức mạnh); hết độ bền thì lưới rách
         /// </summary>
         public double? Cage, CageX, CageY, CageHp, CageHpK, CageT;
+        /// <summary>Đang mang liên kết sinh lực (SkillDef.LinkP): phần sát thương chia cho đồng đội trong LinkR ô</summary>
+        public double? LinkP, LinkR;
         /// <summary>Phong tỏa khinh công (state_block_qinggong của JX2, quyền Cái Bang): người mang không thi triển được khinh công</summary>
         public bool? NoQg;
         public double? Slow;
@@ -480,6 +482,11 @@ namespace LacKiem.Core
         public JsMap<string> Flags; public double? FlagR;
         /// <summary>Tăng sức tung lên cả đồng đội trong chừng này ô (Độ Nguyên Quyết: JX2 450 điểm bản đồ, 7,5 ô)</summary>
         public double? AllyR;
+        /// <summary>
+        /// Liên kết sinh lực tổ đội (JX2 state_team_life_link, Đả Cẩu Côn Trận chiêu con 530 từ cấp 6): nhịp đầu gắn liên kết LinkDur giây lên
+        /// người tung và đồng đội trong LinkR ô; ai mang liên kết bị đánh thì LinkP phần sát thương chia đều cho đồng đội còn sống trong LinkR ô
+        /// </summary>
+        public double? LinkP, LinkR, LinkDur;
         /// <summary>Đòn của chiêu bỏ qua phần phản đòn của mục tiêu (JX2 damage_ignore_rebound_per: Xả Thân Quyết 25% → 100%)</summary>
         public double? ThornsIgnore;
         /// <summary>

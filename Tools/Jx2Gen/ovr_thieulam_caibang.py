@@ -165,12 +165,17 @@ OVR = {
           'why': 'giảm 6% → 26% hiệu quả phòng ngự một kẻ địch đúng từng cấp; giảm lực đánh trong dữ liệu bằng 0 nên bỏ AtkP −15% gán mặc định. Phần theo Linh hoạt '
                  '(0,02% → 0,03% mỗi điểm, trần 50%) bộ sinh đọc thành DebuffK; tầng 2 −16% → −36% theo cấp, tầng 3 thêm 5 điểm tỷ lệ phòng (chiêu 245, 246); '
                  'xuyên hộ giáp chưa làm (lõi chưa có hộ giáp riêng)'},
-    124: {'stance': {'Dr': 0.5, 'CcStun': _IMM[-1], 'CcRoot': _IMM[-1], 'CcKnock': _IMM[-1], 'CcSlow': _IMM[-1]}, 'stance_dur': 10, 'cs': {'Hold': True},
+    # vòng 4 lô 13 (chủ dự án chốt 24/12/2026: cả nhóm chia nhau): liên kết sinh lực chiêu con 530, z mã hóa bán kính × 65536 + phần trăm
+    # (19660820 = 300 điểm, 20%), 5 ô, 20% ở cấp 6 tới 70% ở cấp 20, 10 giây
+    124: {'stance': {'Dr': 0.5, 'CcStun': _IMM[-1], 'CcRoot': _IMM[-1], 'CcKnock': _IMM[-1], 'CcSlow': _IMM[-1]}, 'stance_dur': 10,
+          'cs': {'Hold': True, 'LinkR': 5, 'LinkDur': 10},
           'lo': {'stance': {'Dr': 0, 'CcStun': _IMM[0], 'CcRoot': _IMM[0], 'CcKnock': _IMM[0], 'CcSlow': _IMM[0]}},
           'lvtab': {'Buff.Dr': [0] * 10 + [0.2, 0.23, 0.26, 0.3, 0.33, 0.36, 0.4, 0.43, 0.46, 0.5],
-                    'Buff.CcStun': _IMM, 'Buff.CcRoot': _IMM, 'Buff.CcKnock': _IMM, 'Buff.CcSlow': _IMM},
+                    'Buff.CcStun': _IMM, 'Buff.CcRoot': _IMM, 'Buff.CcKnock': _IMM, 'Buff.CcSlow': _IMM,
+                    'LinkP': [0] * 5 + [0.2, 0.25, 0.3, 0.35, 0.4, 0.43, 0.46, 0.49, 0.52, 0.55, 0.58, 0.61, 0.64, 0.67, 0.7]},
           'why': 'đứng múa côn 10 giây, giữ tay suốt lúc múa (Hold); chiêu con 529: bản thân miễn dịch trạng thái xấu 20% → 100% quy về kháng khống chế (lõi còn kẹp '
-                 'trần 70%, chưa dừng khi di chuyển), giảm thọ thương 0 tới cấp 10, 20% → 50% từ cấp 11 (LvTab). Chia sát thương đồng đội từ cấp 6 chưa làm'},
+                 'trần 70%, chưa dừng khi di chuyển), giảm thọ thương 0 tới cấp 10, 20% → 50% từ cấp 11 (LvTab). Từ cấp 6 liên kết sinh lực 10 giây với đồng đội trong 5 ô: ai bị đánh thì '
+                 '20% → 70% sát thương chia đều cho đồng đội gần (state_team_life_link của chiêu con 530)'},
     # Thiếu Lâm đao pháp: chỉ có tác dụng khi cầm đao (chủ dự án 22/12/2026: bị động theo vũ khí đang cầm)
     22: {'cs': {'Weapon': 'saber'}, 'why': 'chỉ có tác dụng khi cầm đao'},
 }

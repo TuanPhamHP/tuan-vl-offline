@@ -205,9 +205,23 @@ OVR = {
     # Kiếm Thủ Không Minh (server): Linh Kiếm canh giữ 15 giây, phe ta trong vùng giảm 0,05 → 0,1 × Gân cốt % sát thương nhận, trần 10%,
     # 16%, 23%, 30%, 36%, 43%, 50% (state_reduce_damage_percent hệ số b, trần m), hồi chiêu 60 giây. Lõi chưa có vùng bảo hộ đồng đội và
     # giảm sát thương theo Gân cốt nên lấy đúng trần từng cấp cho bản thân; phần kẻ địch vào vùng giảm sát thương gây ra chưa làm
-    1896: {'kind': 'buff', 'range': 0, 'radius': 0, 'cast': 1.0, 'buff': {'Dr': 0.5}, 'buff_dur': 15, 'lo': {'buff': {'Dr': 0.1}},
-           'lvtab': {'Buff.Dr': [0.1, 0.16, 0.23, 0.3, 0.36, 0.43, 0.5]},
-           'why': 'Linh Kiếm canh giữ 15 giây: giảm sát thương nhận đúng trần JX2 từng cấp 10% → 50%; vùng bảo hộ đồng đội, kẻ địch trong vùng giảm công chưa làm'},
+    # vòng 4 lô 13 theo đề xuất (chủ dự án chọn làm 24/12/2026): vùng bảo hộ đạn 536 (DamageRange 15 × 16 điểm, 4 ô), Linh Kiếm dùng chiêu 1860
+    # lên đồng đội trong vùng (state_reduce_damage_percent B 0,05% → 0,1% mỗi điểm Gân cốt, trần M 10% → 50%) và 1861 lên kẻ địch trong vùng
+    # (state_p/m_attack_percent_dec B 0,05% → 0,1% mỗi điểm Gân cốt, trần 30%, 2 giây mỗi lần chạm)
+    1896: {'kind': 'buff', 'range': 0, 'radius': 0, 'cast': 1.0, 'buff_dur': 15,
+           'buff': {'Aura': 'jx1861', 'AuraEvery': 1, 'AuraR': 4}, 'lo': {'buff': {'Aura': 'jx1861', 'AuraEvery': 1, 'AuraR': 4}, 'buff_k': {'dr.thechat': 0.0005, 'dr.cap': 0.1}},
+           'buff_k': {'dr.thechat': 0.001, 'dr.cap': 0.5}, 'cs': {'AllyR': 4},
+           'lvtab': {'BuffK.dr.thechat': [0.0005, 0.0005, 0.0006, 0.0007, 0.0008, 0.0009, 0.001], 'BuffK.dr.cap': [0.1, 0.16, 0.23, 0.3, 0.36, 0.43, 0.5]},
+           'why': 'Linh Kiếm mở vùng bảo hộ 15 giây: giảm sát thương nhận 0,05% → 0,1% mỗi điểm Gân cốt người tung, trần 10% → 50% từng cấp, '
+                  'cho bản thân và đồng đội trong 4 ô lúc tung (AllyR); cứ 1 giây kẻ địch trong 4 ô quanh người giảm lực đánh 0,05% → 0,1% mỗi '
+                  'điểm Gân cốt, trần 30%, 2 giây (hào quang chiêu con 1861). Vùng đi theo người thay cho đi theo Linh Kiếm, đồng đội vào vùng '
+                  'sau lúc tung không nhận'},
+    # chiêu con của vùng bảo hộ lên kẻ địch (hào quang của Kiếm Thủ Không Minh, cấp theo chiêu chủ): giảm lực đánh 0,05% → 0,1% (cấp 7) → 0,15%
+    # (cấp 17) mỗi điểm Gân cốt người tung, trần 30%, 2 giây; không có sát thương
+    1861: {'kind': 'nova', 'radius': 4, 'coef': 0, 'raw': True, 'debuff': {'AtkP': 0}, 'debuff_dur': 2,
+           'lo': {'coef': 0, 'debuff_k': {'AtkP.thechat': -0.0005, 'AtkP.cap': 0.3}}, 'debuff_k': {'AtkP.thechat': -0.0015, 'AtkP.cap': 0.3},
+           'lvtab': {'DebuffK.AtkP.thechat': [-0.0005, -0.0005833, -0.0006667, -0.00075, -0.0008333, -0.0009167, -0.001, -0.00105, -0.0011, -0.00115, -0.0012, -0.00125, -0.0013, -0.00135, -0.0014, -0.00145, -0.0015]},
+           'why': 'kẻ địch trong vùng bảo hộ giảm lực đánh theo Gân cốt người tung, trần 30%'},
     # Vạn Kiếm Hóa Vũ Trận (sát khí, server): "mưa kiếm tấn công khu vực mục tiêu" (đạn sinh tại điểm nhắm), 80 kiếm rơi trong 5 giây,
     # mỗi kiếm 1% (cấp 1–10), 2% (cấp 11–20) sinh lực tối đa cộng 0,1 → 1 × Thân pháp, với NPC cộng 1200 → 5000; không có phần theo lực
     # đánh. Bản sinh thành vùng quanh thân đi theo người, 28 nhịp trong 7 giây; ở đây vùng tại điểm nhắm 28 nhịp trong 5 giây. Bỏ hệ số

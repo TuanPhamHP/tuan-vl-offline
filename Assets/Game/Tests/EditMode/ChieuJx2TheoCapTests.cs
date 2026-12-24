@@ -477,6 +477,43 @@ namespace LacKiem.Tests
             Assert.AreEqual(Math.Min(m.St.HpMax * gb.CastHurt.Value + gb.CastHurtFlat.Value, hp - 1), hp - m.Hp, 1e-6);
         }
 
+        /// <summary>Đồng đội bot thật (Game.AddAlly) đặt ở (x, y), máu đầy</summary>
+        static Actor Ally(Game g, double x, double y)
+        {
+            Call(g, "AddAlly", Bots.ALL[g.Allies.Count]); var a = g.Allies[g.Allies.Count - 1];
+            a.X = a.Px = x; a.Y = a.Py = y; a.Path.Clear(); a.Hp = a.St.HpMax; return a;
+        }
+
+        [Test]
+        public void Vong4Lo13()
+        {
+            // Đả Cẩu Côn Trận: từ cấp 6 liên kết sinh lực 20% → 70%, 5 ô, 10 giây
+            var dc = Skills.SKILL["jx124"]; Assert.IsFalse(Skills.At(dc, 5).LinkP > 0); Assert.AreEqual(0.2, Skills.At(dc, 6).LinkP.Value, 1e-9);
+            Assert.AreEqual(0.7, Skills.At(dc, 20).LinkP.Value, 1e-9); Assert.AreEqual(5, dc.LinkR.Value, 1e-9); Assert.AreEqual(10, dc.LinkDur.Value, 1e-9);
+            var (g, t) = Dummy("caibang", "jx12"); var p = g.Player; var a1 = Ally(g, p.X + 1, p.Y); var a2 = Ally(g, p.X, p.Y + 1);
+            p.Buffs.Add(new Buff { Id = "jx124:lienket", Name = "Liên kết sinh lực", T = 10, Dur = 10, Good = true, LinkP = 0.7, LinkR = 5 });
+            double h0 = p.Hp, h1 = a1.Hp, h2 = a2.Hp;
+            Call(g, "ApplyDamage", p, 1000.0, false, t.Id, false);
+            Assert.AreEqual(350, h1 - a1.Hp, 1e-6); Assert.AreEqual(350, h2 - a2.Hp, 1e-6); Assert.AreEqual(300, h0 - p.Hp, 1e-6, "người bị đánh nhận phần còn lại");
+            // đồng đội mang liên kết bị đánh thì người chơi và đồng đội kia gánh; đồng đội xa quá 5 ô thì không
+            a1.Buffs.Add(new Buff { Id = "jx124:lienket", Name = "Liên kết sinh lực", T = 10, Dur = 10, Good = true, LinkP = 0.5, LinkR = 5 });
+            a2.X = p.X + 8; h0 = p.Hp; h1 = a1.Hp; h2 = a2.Hp;
+            Call(g, "ApplyDamage", a1, 1000.0, false, t.Id, false);
+            Assert.AreEqual(500, h0 - p.Hp, 1e-6); Assert.AreEqual(500, h1 - a1.Hp, 1e-6); Assert.AreEqual(h2, a2.Hp, 1e-9);
+
+            // Kiếm Thủ Không Minh: giảm sát thương nhận 0,1% mỗi điểm Gân cốt (cấp 7), trần 50%, lên cả đồng đội trong 4 ô; kẻ địch quanh người giảm lực đánh
+            var (g2, m) = Dummy("conlon", "jx32"); var p2 = g2.Player; var near = Ally(g2, p2.X + 1, p2.Y); var far = Ally(g2, p2.X + 9, p2.Y);
+            g2.C.Skills["jx1896"] = 7; g2.Refresh(); Assert.AreEqual("ok", g2.Cast("jx1896")); Run(g2, 1.5);
+            double vit = p2.St.Pts[Array.IndexOf(Attrs.ATTR_IDS, "thechat")]; Assert.Greater(vit, 0);
+            var kb = p2.Buffs.Find(x => x.Id == "jx1896"); Assert.IsNotNull(kb); Assert.AreEqual(Math.Min(0.5, 0.001 * vit), kb.Dr.Value, 1e-9);
+            Assert.IsNotNull(near.Buffs.Find(x => x.Id == "jx1896")); Assert.IsNull(far.Buffs.Find(x => x.Id == "jx1896"));
+            Assert.AreEqual(0.1, Skills.At(Skills.SKILL["jx1896"], 1).LvTab["BuffK.dr.cap"][0], 1e-9);
+            // đồng đội bot rời nhóm để chúng không đánh hình nhân trong lúc đo hào quang
+            Call(g2, "RemoveAlly", near); Call(g2, "RemoveAlly", far); m.Hp = m.St.HpMax; double mh = m.Hp; Run(g2, 2.5);
+            var weak = m.Buffs.Find(x => x.Id.StartsWith("jx1861")); Assert.IsNotNull(weak, "kẻ địch trong vùng giảm lực đánh");
+            Assert.AreEqual(-Math.Min(0.3, 0.001 * vit), weak.AtkP.Value, 1e-9); Assert.AreEqual(mh, m.Hp, 1e-9, "vùng bảo hộ không gây sát thương");
+        }
+
         [Test]
         public void MoTaDuChoTrongVaDongSatThuong()
         {

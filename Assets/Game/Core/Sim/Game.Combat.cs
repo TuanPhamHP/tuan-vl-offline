@@ -270,8 +270,9 @@ namespace LacKiem.Sim
             return s;
         }
         /// <summary>
-        /// Phần theo tiềm năng của hiệu ứng khi bị đánh (BuffK "hurtslow.&lt;tiềm năng&gt;", "hurtatkslow.&lt;tiềm năng&gt;", trần "&lt;trường&gt;.cap":
-        /// Phồn Hoa Mậu làm chậm thêm 0,06% mỗi điểm Linh hoạt, trần 80%)
+        /// Phần theo tiềm năng có trần của tăng sức (BuffK "&lt;trường&gt;.&lt;tiềm năng&gt;", trần "&lt;trường&gt;.cap"): hiệu ứng khi bị đánh
+        /// "hurtslow", "hurtatkslow" (Phồn Hoa Mậu làm chậm thêm 0,06% mỗi điểm Linh hoạt, trần 80%), giảm sát thương nhận "dr" (Kiếm Thủ Không
+        /// Minh 0,05% → 0,1% mỗi điểm Gân cốt, trần 10% → 50%)
         /// </summary>
         static void HurtK(Buff nb, JsMap<double> k, string key, double v, Actor src)
         {
@@ -280,6 +281,7 @@ namespace LacKiem.Sim
             double add = v * PtsOf(src, a), cap = k.TryGet(f + ".cap", out var c) ? c : 1;
             if (f == "hurtslow") nb.HurtSlow = Math.Min(cap, (nb.HurtSlow ?? 0) + add);
             else if (f == "hurtatkslow") nb.HurtAtkSlow = Math.Min(cap, (nb.HurtAtkSlow ?? 0) + add);
+            else if (f == "dr") nb.Dr = Math.Min(cap, (nb.Dr ?? 0) + add);
         }
         /// <summary>
         /// Phòng tạm theo phần phòng do tiềm năng tạo ra (BuffK "mdefof.&lt;tiềm năng&gt;", "pdefof.&lt;tiềm năng&gt;"; Kim Cang Bất Hoại: JX2
@@ -485,6 +487,13 @@ namespace LacKiem.Sim
             {
                 var sb = sd.Buff.Clone(); sb.Id = sd.Id; sb.Name = sd.Name; sb.T = sd.Buff.Dur; sb.Color = sd.Color; BuffAttr(sb, sd, p);
                 AddBuff(p, sb);
+            }
+            // Liên kết sinh lực tổ đội (SkillDef.LinkP: Đả Cẩu Côn Trận từ cấp 6), gắn một lần ở nhịp đầu
+            if (Tr(sd.LinkP) && q.Beat <= 1)
+            {
+                double lr = sd.LinkR ?? 5, ld = sd.LinkDur ?? 10;
+                Buff Lk() => new Buff { Id = sd.Id + ":lienket", Name = "Liên kết sinh lực", T = ld, Dur = ld, Good = true, Color = sd.Color, LinkP = sd.LinkP, LinkR = lr };
+                AddBuff(p, Lk()); foreach (var al in Allies) if (al.Hp > 0 && Dist(al.X, al.Y, p.X, p.Y) <= lr) AddBuff(al, Lk());
             }
             switch (sd.Kind)
             {
@@ -933,6 +942,20 @@ namespace LacKiem.Sim
             foreach (var o in Mobs) if (o != m && o.Camp.HasValue && o.Camp == m.Camp && !Tr(o.Target) && o.Hp > 0 && Dist(o.X, o.Y, m.X, m.Y) < 2.2) o.Target = src.Id;
         }
 
+        bool linking;
+        /// <summary>Chia sát thương v của a theo liên kết sinh lực lớn nhất a đang mang; trả phần a còn phải nhận</summary>
+        double LinkShare(Actor a, double v, bool crit, double src, bool dot)
+        {
+            Buff lk = null; foreach (var b in a.Buffs) if (b.LinkP > 0 && b.T > 0 && (lk == null || b.LinkP > lk.LinkP)) lk = b;
+            if (lk == null) return v;
+            double r = lk.LinkR ?? 5; var to = new List<Actor>();
+            if (a != Player && Player.Hp > 0 && Dist(Player.X, Player.Y, a.X, a.Y) <= r) to.Add(Player);
+            foreach (var al in Allies) if (al != a && al.Hp > 0 && Dist(al.X, al.Y, a.X, a.Y) <= r) to.Add(al);
+            if (to.Count == 0) return v;
+            double share = v * Math.Min(1, lk.LinkP.Value), each = share / to.Count;
+            linking = true; try { foreach (var x in to) ApplyDamage(x, each, crit, src, dot); } finally { linking = false; }
+            return v - share;
+        }
         void ApplyDamage(Actor a, double v, bool crit, double src, bool dot)
         {
             if (a.Hp <= 0) return; var p = Player;
@@ -946,6 +969,8 @@ namespace LacKiem.Sim
             if (a.Returning == true) v *= 0.2;
             if (dot && a == p) v *= 1 - p.St.DotRed;
             if (a == p || src == p.Id) CombatT = 0;
+            // Liên kết sinh lực (Buff.LinkP): người chơi hay đồng đội đang mang liên kết bị đánh thì phần đó chia đều cho đồng đội còn sống gần đó
+            if (v > 0 && !linking && Allies.Count > 0 && (a == p || a.Kind == "ally") && a.Buffs.Count > 0) v = LinkShare(a, v, crit, src, dot);
             if (a == p || (Duel != null && a.Id == Duel.MobId)) foreach (var b in a.Buffs) if (Tr(b.Shield) && v > 0) { double k = Math.Min(b.Shield.Value, v); b.Shield -= k; v -= k; if (b.Shield <= 0) b.T = 0; }
             // Nội lực gánh sát thương (Vô Ngã Tâm Pháp, Buff.MpGuard): phần gánh trừ vào nội lực theo MpGuardK sát thương mỗi điểm
             if (a == p && v > 0 && a.Mp > 0)

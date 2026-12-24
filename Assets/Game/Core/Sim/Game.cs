@@ -402,7 +402,9 @@ namespace LacKiem.Sim
                 }
                 var s0 = Skills.SKILL[b.Aura]; if (s0 == null) continue; string own = b.Id; var ss = Skills.At(s0, SkillLv(own)); double r = b.AuraR ?? 3;
                 Emit(new FxEvent { Fx = ss.Fx, X = p.X, Y = p.Y, Dir = p.Dir, R = r, Color = b.Color, Skill = own });
-                foreach (var m in Mobs.FindAll(m => m.Hp > 0 && Dist(m.X, m.Y, p.X, p.Y) < r + m.R)) Hit(p, m, ss.Coef, ss);
+                // chiêu con chỉ mang trạng thái (vùng bảo hộ của Kiếm Thủ Không Minh: kẻ địch giảm lực đánh) gắn thẳng, không qua đòn đánh có sàn 1 sát thương
+                bool pure = !(ss.Coef > 0) && !Tr(ss.Flat) && !Tr(ss.FlatNpc) && !Tr(ss.HpPct) && ss.AttrK == null && ss.Debuff != null;
+                foreach (var m in Mobs.FindAll(m => m.Hp > 0 && Dist(m.X, m.Y, p.X, p.Y) < r + m.R)) { if (pure) PutDebuff(p, m, ss, ss.Debuff, ss.Id, 1); else Hit(p, m, ss.Coef, ss); }
                 if (Dead) return;
             }
         }
