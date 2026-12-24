@@ -319,7 +319,7 @@ Agent tự quyết khi code (24/12/2026, chủ dự án bảo không hỏi; ch�
 - Đệ tử mới chiêu mộ làm việc Nghỉ cho tới khi được giao việc. Ứng viên nam hay nữ 50/50, tên ghép họ với tên đệm và tên (`TheLuc.HO`, `TEN_NAM`, `TEN_NU`).
 - Thưởng đan không nhân hệ số phẩm: trung thành cộng theo loại đan; giao diện lấy viên phẩm thấp nhất đang có của loại đó.
 - Chỉ Hồi Khí Đan lấy ra túi được (đan khác chưa có công dụng với nhân vật). Đan đã ra túi không cất lại kho. Hồi chiêu 6 giây, dùng chung với bình nội lực; nút thuốc nhanh và auto chỉ dùng đan khi đã hết bình.
-- Chiêu mộ ở NPC Người giới thiệu bang phái của Tuyền Châu, Biện Kinh, Thành Đô (`TheLuc.RECRUITERS`; NPC JX2 này chưa có vai trò). Phải đứng cạnh NPC mới bấm Chiêu mộ được; bảng Đệ tử vẫn xem được ứng viên ở mọi nơi.
+- Chiêu mộ từng ở NPC Người giới thiệu bang phái của Tuyền Châu, Biện Kinh, Thành Đô. Từ vòng 2 của Tiểu Thế Giới (24/12/2026) linh dân hóa sinh ở Linh dân cư, không cần NPC (`docs/thiet-ke/tieu-the-gioi.md` mục 9b).
 - Nhật ký 30 ngày hiện ở Chính điện; nhật ký chung của game chỉ báo mở Thế Lực, mẻ đan xong, đệ tử bỏ đi, lên cấp Thế Lực.
 - Hạt không bán lại được. Nhổ cây, hủy mẻ, cho đệ tử rời đi phải bấm hai lần.
 - Hạt giống của bộ sinh số lấy theo tên nhân vật và giờ mở Thế Lực; chuỗi ngẫu nhiên lưu trong save nên nạp lại không đổi kết quả.

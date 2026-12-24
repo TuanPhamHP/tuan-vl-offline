@@ -13,7 +13,7 @@ namespace LacKiem.Runtime.UI
     /// Khu sơn môn Tiểu Thế Giới (docs/thiet-ke/the-luc.md; chủ dự án 24/12/2026 gửi ảnh mẫu game quản lý tông môn: nhìn isometric, nhà cửa, lò đan,
     /// ruộng ô, linh dân đi lại, thú nuôi; kho và linh dân cũng thành cảnh). Lớp phủ toàn màn hình nằm dưới các bảng, năm cảnh: sơn môn (ruộng chạm
     /// được, Linh thú viên có linh thú đi lại trong rào và máng ăn, bảng ủy thác, linh dân đi theo việc đang làm, chó nuôi đi lang thang, khói
-    /// đan phòng khi đang luyện), đan phòng (lò), kho (đồ bày trên kệ, hạt ở quầy), linh dân cư (linh dân đứng ở sân, bảng chiêu mộ), Điện Lõi
+    /// đan phòng khi đang luyện), đan phòng (lò), kho (đồ bày trên kệ, hạt ở quầy), linh dân cư (linh dân đứng ở sân, đài hóa sinh), Điện Lõi
     /// (cấp, bản nguyên, nhật ký). Thao tác ở tờ giấy dưới đáy, gọi lệnh Tl* của
     /// Game, lý do không làm được hiện ở dòng báo trên cùng. Tranh tạm vẽ bằng Tools/TheLuc/gen_son_mon.py; tọa độ lưới khớp script đó.
     /// </summary>
@@ -48,6 +48,24 @@ namespace LacKiem.Runtime.UI
         /// <summary>Linh thú viên (a0, b0 tới a1, b1, khớp PEN của gen_son_mon.py), máng ăn, bảng ủy thác, đống Linh Phì (ô lưới)</summary>
         static readonly Rect PEN = Rect.MinMaxRect(10.4f, 4.6f, 13.5f, 9.6f);
         static readonly Vector2 TROUGH = new Vector2(11.3f, 6.5f), BOARD = new Vector2(1.2f, 6.6f), DUNG = new Vector2(12.3f, 5.3f), MERCHANT = new Vector2(10.0f, 11.2f);
+        /// <summary>
+        /// Chỗ cư dân dạo (ô lưới), theo khu: 0 bãi cỏ giữa Điện Lõi và Đan phòng, 1 dải bên trái cạnh bảng ủy thác, 2 trước Đan phòng. Góc trước Kho
+        /// hẹp tới hàng rào, đứng đó thì biển tên Kho che đầu nên bỏ.
+        /// Không đứng sau mái nhà, trong ruộng (cả khi đủ 24 ô), trong Linh thú viên, sát mép dưới hồ (thân che hồ trông như đứng dưới nước) hay dưới
+        /// biển tên Đan phòng; đi thì chỉ sang khu kề (AMB_NEXT)
+        /// </summary>
+        static readonly Vector2[][] AMB_SPOTS =
+        {
+            new[] { new Vector2(4.0f, 2.5f), new Vector2(4.5f, 1.5f), new Vector2(5.5f, 2.6f), new Vector2(5.0f, 1.1f), new Vector2(6.0f, 3.0f), new Vector2(3.5f, 3.0f), new Vector2(4.6f, 3.1f), new Vector2(6.6f, 3.2f), new Vector2(8.8f, 3.2f), new Vector2(9.0f, 3.0f) },
+            new[] { new Vector2(2.0f, 4.5f), new Vector2(2.5f, 5.5f), new Vector2(2.0f, 7.5f), new Vector2(2.5f, 7.0f) },
+            new[] { new Vector2(10.0f, 4.0f), new Vector2(9.6f, 3.4f), new Vector2(10.2f, 4.4f) },
+        };
+        /// <summary>Khu ban đầu của người lớn thứ i (bãi cỏ rộng nhất nhận nhiều người nhất)</summary>
+        static readonly int[] AMB_ZONE = { 0, 1, 0, 2, 0, 0, 1 };
+        static readonly int[][] AMB_NEXT = { new[] { 1, 2 }, new[] { 0 }, new[] { 0 } };
+        /// <summary>Cư dân dùng tranh linh dân nhuộm nhẹ cho khác nhau (tạm, chờ tranh cư dân của agent thiết kế); id từ AMB_ID trở xuống</summary>
+        static readonly Color[] AMB_TINT = { Color.white, new Color(0.88f, 0.95f, 1f), new Color(1f, 0.92f, 0.82f), new Color(0.9f, 1f, 0.88f), new Color(1f, 0.88f, 0.93f), new Color(0.94f, 0.9f, 1f) };
+        const double AMB_ID = -100;
         /// <summary>Kho: mặt ba tầng kệ (khớp room_kho), ô đồ đầu ở SHELF_X, cách SHELF_DX</summary>
         static readonly float[] SHELF_Y = { 330, 520, 710 };
         const float SHELF_X = 220, SHELF_DX = 150;
@@ -76,6 +94,8 @@ namespace LacKiem.Runtime.UI
             public double Id; public VisualElement El, Sprite; public Vector2 Pos, Target; public float Wait, Step, W, H; public bool Female, Dog, Hidden; public int Frame;
             /// <summary>Việc của linh dân; Beast là loại linh thú (tranh sm_ga_, sm_huou_), null là người hay chó</summary>
             public string Job, Beast;
+            /// <summary>Cư dân (Amb, trẻ con Kid): khu đang dạo, người cùng tán gẫu (Lead là người rủ, giữ nhịp thay phiên nói), câu đang nói</summary>
+            public bool Amb, Kid, Lead, Speak; public int Zone; public Walker Mate; public float TalkT, TurnT, SayT; public string Line; public Label Bubble;
         }
         readonly Dictionary<double, Walker> walkers = new Dictionary<double, Walker>();
         readonly System.Random rnd = new System.Random(7);
@@ -110,7 +130,7 @@ namespace LacKiem.Runtime.UI
             hud.Add(root);
         }
 
-        /// <summary>Mở khu sơn môn (hay thẳng một cảnh: dan, kho, detu, dien); recruit là mở bảng ứng viên ở linh dân cư</summary>
+        /// <summary>Mở khu sơn môn (hay thẳng một cảnh: dan, kho, detu, dien); recruit là mở bảng hóa sinh ở linh dân cư</summary>
         public void Show(string r = "son_mon", bool recruit = false)
         {
             root.style.display = DisplayStyle.Flex; room = r; shownRev = -1; Unselect(); showCandidates = recruit;
@@ -161,7 +181,7 @@ namespace LacKiem.Runtime.UI
         {
             shownRev = g.TlRev; shownRoom = room; world.Clear(); top.Clear(); sheetBody.Clear();
             scene = null; labels = null; fireEl = null; smokeEl = null; dayLbl = null; dayBar = null; fogEl = null; rain.Clear();
-            foreach (var w in walkers.Values) { w.El = null; w.Sprite = null; }
+            foreach (var w in walkers.Values) { w.El = null; w.Sprite = null; w.Bubble = null; }
             var t = g.TL;
             TopBar(g, t);
             if (t == null)
@@ -268,7 +288,7 @@ namespace LacKiem.Runtime.UI
             {
                 var p = Iso(bd.a, bd.b); var r = bd.room;
                 var el = Pic(bd.art, p.x - bd.w / 2, p.y - bd.h + 20, bd.w, bd.h, true);
-                el.AddManipulator(new Clickable(() => Pick(() => { Unselect(); if (r == "cong") Say("Chiêu mộ linh dân ở Người giới thiệu bang phái tại Tuyền Châu, Biện Kinh, Thành Đô."); else room = r; })));
+                el.AddManipulator(new Clickable(() => Pick(() => { Unselect(); if (r == "cong") Say("Thông đạo dẫn về thế giới thực. Bấm Đóng để rời Tiểu Thế Giới."); else room = r; })));
                 SortY(el, p.y); scene.Add(el);
                 string status = r switch
                 {
@@ -289,6 +309,9 @@ namespace LacKiem.Runtime.UI
             foreach (var d in t.Disciples) { live.Add(d.Id); AddWalker(d.Id, d.Female, false, d.Name, d); }
             foreach (var b in t.Beasts) { live.Add(b.Id); AddBeast(b); }
             AddWalker(-1, false, true, null, null); AddWalker(-2, false, true, null, null); live.Add(-1); live.Add(-2);
+            // Cư dân, trẻ con cho đảo đông vui: mưa thì một nửa ở trong nhà, linh vũ thì thêm hai người ra hứng
+            int amb = TL.Ambient(t.Lvl); if (t.Weather == "mua") amb /= 2; else if (t.Weather == "linh_vu") amb += 2;
+            for (int i = 0; i < amb; i++) { double aid = AMB_ID - i; live.Add(aid); AddAmbient(aid, i); }
             var gone = new List<double>(); foreach (var k in walkers.Keys) if (!live.Contains(k)) gone.Add(k); foreach (var k in gone) walkers.Remove(k);
             SortScene();
             SheetSonMon(g, t);
@@ -333,6 +356,91 @@ namespace LacKiem.Runtime.UI
                 el.AddManipulator(new Clickable(() => Pick(() => { Unselect(); selDisc = id; })));
             }
             w.W = sw; w.H = sh; w.El = el; w.Sprite = spr; scene.Add(el); PlaceWalker(w);
+        }
+
+        /// <summary>Cư dân thứ i: cứ TL.AMBIENT_KID người thì một trẻ con (vẽ nhỏ, chạy nhanh); không chạm được để khỏi che ruộng; lời nói ở lớp nhãn</summary>
+        void AddAmbient(double id, int i)
+        {
+            if (!walkers.TryGetValue(id, out var w))
+            {
+                bool kid = i % TL.AMBIENT_KID == TL.AMBIENT_KID - 1;
+                w = new Walker { Id = id, Amb = true, Kid = kid, Female = i % 2 == 1, Zone = kid ? (i / TL.AMBIENT_KID % 2 == 0 ? 0 : 1) : AMB_ZONE[i % AMB_ZONE.Length] };
+                w.Pos = w.Target = Stroll(w, false); w.Wait = (float)rnd.NextDouble() * 3; walkers[id] = w;
+            }
+            float k = w.Kid ? 0.66f : 1f, sw = 72 * k, sh = 96 * k;
+            var el = new VisualElement { pickingMode = PickingMode.Ignore }; el.style.position = Position.Absolute; el.style.width = sw; el.style.height = sh + 30;
+            var spr = Pic((w.Female ? "sm_de_tu_nu_" : "sm_de_tu_nam_") + w.Frame, 0, 30, sw, sh); spr.style.unityBackgroundImageTintColor = AMB_TINT[i % AMB_TINT.Length]; el.Add(spr);
+            w.Bubble = Plate(w.Line ?? "", 0, 0, 18, INK, "#ffffff", 0.95f); w.Bubble.style.display = w.SayT > 0 ? DisplayStyle.Flex : DisplayStyle.None; labels.Add(w.Bubble);
+            w.W = sw; w.H = sh; w.El = el; w.Sprite = spr; scene.Add(el); PlaceWalker(w);
+        }
+
+        /// <summary>Chỗ dạo kế tiếp: thường ở lại khu cũ, có lúc (move) sang một khu kề</summary>
+        Vector2 Stroll(Walker w, bool move = true)
+        {
+            if (move && rnd.NextDouble() < 0.2) { var nb = AMB_NEXT[w.Zone]; w.Zone = nb[rnd.Next(nb.Length)]; }
+            var arr = AMB_SPOTS[w.Zone]; var p = arr[rnd.Next(arr.Length)];
+            return Iso(p.x + (float)(rnd.NextDouble() - 0.5) * 0.4f, p.y + (float)(rnd.NextDouble() - 0.5) * 0.4f);
+        }
+
+        void Speak(Walker w, string line, float secs)
+        {
+            w.Line = line; w.SayT = secs;
+            if (w.Bubble != null) { w.Bubble.text = line; w.Bubble.style.display = DisplayStyle.Flex; }
+        }
+        void Hush(Walker w) { w.SayT = 0; if (w.Bubble != null) w.Bubble.style.display = DisplayStyle.None; }
+
+        void EndTalk(Walker w)
+        {
+            var m = w.Mate; w.Mate = null; w.Lead = false; Hush(w); w.Target = Stroll(w); w.Wait = 0.5f;
+            if (m != null && m.Mate == w) { m.Mate = null; Hush(m); m.Target = Stroll(m); m.Wait = 1f; }
+        }
+
+        /// <summary>
+        /// Cư dân dạo từ chỗ này sang chỗ khác, đứng 1,5 tới 5 giây; người lớn có lúc rủ một người cùng khu đứng tán gẫu 5 tới 9 giây (người rủ nói,
+        /// người kia đáp, thay phiên); trẻ con đuổi nhau trong khu, có lúc hét một câu
+        /// </summary>
+        void AmbStep(Walker w, float dt)
+        {
+            w.Hidden = false;
+            if (w.SayT > 0 && (w.SayT -= dt) <= 0) Hush(w);
+            var m = w.Mate;
+            if (m != null && (m.Mate != w || !walkers.TryGetValue(m.Id, out var mm) || mm != m)) { w.Mate = m = null; w.Lead = false; Hush(w); }
+            if (m != null)
+            {
+                if (!w.Lead) return;
+                bool met = Vector2.Distance(w.Pos, w.Target) < 2 && Vector2.Distance(m.Pos, m.Target) < 2;
+                // Người kia chưa tới thì vẫn trừ dần, để không đứng chờ mãi
+                if ((w.TalkT -= met ? dt : dt * 0.3f) <= 0) { EndTalk(w); return; }
+                if (met && (w.TurnT -= dt) <= 0)
+                {
+                    w.TurnT = 1.8f + (float)rnd.NextDouble() * 0.8f; w.Speak = !w.Speak;
+                    if (w.Speak) { Speak(w, TL.AMBIENT_TALK[rnd.Next(TL.AMBIENT_TALK.Length)], w.TurnT - 0.2f); Hush(m); }
+                    else { Speak(m, TL.AMBIENT_REPLY[rnd.Next(TL.AMBIENT_REPLY.Length)], w.TurnT - 0.2f); Hush(w); }
+                }
+                return;
+            }
+            if (Vector2.Distance(w.Pos, w.Target) >= 2 || (w.Wait -= dt) > 0) return;
+            w.Wait = w.Kid ? 0.3f + (float)rnd.NextDouble() * 1.2f : 1.5f + (float)rnd.NextDouble() * 3.5f;
+            Walker o = null; int seen = 0;
+            foreach (var x in walkers.Values)
+            {
+                if (x == w || !x.Amb || x.El == null || x.Kid != w.Kid || x.Zone != w.Zone || x.Mate != null) continue;
+                if (!w.Kid && Vector2.Distance(x.Pos, w.Pos) > 360) continue;
+                if (rnd.Next(++seen) == 0) o = x;
+            }
+            if (o != null && w.Kid && rnd.NextDouble() < 0.6)
+            {
+                w.Target = o.Pos + new Vector2((float)(rnd.NextDouble() - 0.5) * 80, (float)(rnd.NextDouble() - 0.5) * 30);
+                if (rnd.NextDouble() < 0.3) Speak(w, TL.AMBIENT_KID_TALK[rnd.Next(TL.AMBIENT_KID_TALK.Length)], 1.6f);
+                return;
+            }
+            if (o != null && !w.Kid && rnd.NextDouble() < 0.4)
+            {
+                w.Mate = o; o.Mate = w; w.Lead = true; o.Lead = false; w.Speak = false; w.TurnT = 0.6f; w.TalkT = 5 + (float)rnd.NextDouble() * 4;
+                w.Target = w.Pos; o.Target = w.Pos + new Vector2(o.Pos.x < w.Pos.x ? -56 : 56, 4);
+                return;
+            }
+            w.Target = Stroll(w);
         }
 
         /// <summary>Linh thú đi trong rào: con non vẽ nhỏ hơn; trên đầu hiện sản vật chờ nhặt, chữ Đói khi máng cạn; chạm để xem, bán</summary>
@@ -405,6 +513,7 @@ namespace LacKiem.Runtime.UI
             if (w.El == null) return;
             w.El.style.left = w.Pos.x - w.W / 2; w.El.style.top = w.Pos.y - w.H - 30 + 6; SortY(w.El, w.Pos.y);
             w.El.style.display = w.Hidden ? DisplayStyle.None : DisplayStyle.Flex;
+            if (w.Bubble != null && w.SayT > 0) { w.Bubble.style.left = w.Pos.x; w.Bubble.style.top = w.Pos.y - w.H - 30; }
         }
 
         /// <summary>Chỗ đứng theo việc: trồng trọt ở ô mình chăm, phụ luyện trước đan phòng, canh gác ở cổng, nghỉ hay bị thương quanh linh dân cư; chó quanh ruộng</summary>
@@ -444,12 +553,13 @@ namespace LacKiem.Runtime.UI
                     w.Target = ph <= 0.08f ? Vector2.Lerp(home, gate, ph / 0.08f) : ph <= 0.16f ? Vector2.Lerp(gate, outside, (ph - 0.08f) / 0.08f)
                         : ph >= 0.92f ? Vector2.Lerp(gate, home, (ph - 0.92f) / 0.08f) : ph >= 0.84f ? Vector2.Lerp(outside, gate, (ph - 0.84f) / 0.08f) : outside;
                 }
+                else if (w.Amb) AmbStep(w, dt);
                 else
                 {
                     w.Hidden = false;
                     if (Vector2.Distance(w.Pos, w.Target) < 2) { if ((w.Wait -= dt) <= 0) { w.Target = Spot(t, w); w.Wait = 1 + (float)rnd.NextDouble() * 3; } }
                 }
-                var to = w.Target - w.Pos; float dist = to.magnitude, sp = w.Dog ? 110 : w.Beast == "linh_ke" ? 45 : w.Beast != null ? 55 : 80;
+                var to = w.Target - w.Pos; float dist = to.magnitude, sp = w.Dog ? 110 : w.Beast == "linh_ke" ? 45 : w.Beast != null ? 55 : w.Amb ? (w.Kid ? 125 : 55) : 80;
                 bool moving = dist > 2;
                 if (moving) w.Pos += to / dist * Mathf.Min(dist, sp * dt);
                 if (moving && (w.Step += dt) > 0.22f)
@@ -801,31 +911,34 @@ namespace LacKiem.Runtime.UI
                 world.Add(Plate(d.Name, x, 590, 30, d.Loyal < TL.LOYAL_WARN ? RED : INK, sel ? "#d8f0e4" : "#f4efe2"));
                 world.Add(Plate(tag + (d.Loyal < TL.LOYAL_WARN ? " · sắp bỏ đi" : ""), x, 940, 26, d.Hurt > 0 || d.Loyal < TL.LOYAL_WARN ? RED : INKD));
             }
-            if (n == 0) world.Add(Plate("Chưa có linh dân. Chạm bảng chiêu mộ để xem ứng viên.", 760, 760, 34));
+            if (n == 0) world.Add(Plate("Chưa có linh dân. Chạm đài hóa sinh để xem người đang chờ.", 760, 760, 34));
             var board = new VisualElement { pickingMode = PickingMode.Position }; board.style.position = Position.Absolute; board.style.left = 1480; board.style.top = 300; board.style.width = 360; board.style.height = 340;
             board.AddManipulator(new Clickable(() => Pick(() => { showCandidates = true; selDisc = -1; }))); world.Add(board);
-            world.Add(Plate("Chiêu mộ", 1660, 320, 40, "#8a3a10", "#f4efe2", 0f));
+            world.Add(Plate("Hóa sinh", 1660, 320, 40, "#8a3a10", "#f4efe2", 0f));
             for (int i = 0; i < t.Candidates.Count; i++) { var cd = t.Candidates[i]; var l = UseBold(Lbl($"{cd.Name}", 30, INK)); l.pickingMode = PickingMode.Ignore; l.style.position = Position.Absolute; l.style.left = 1510; l.style.top = 400 + i * 70; world.Add(l); }
             world.Add(Plate($"Linh dân {n}/{lv.Disciples} · lương {Fmt.Num(TL.WAGE)} nguyên khí mỗi ngày mỗi người", 760, 50, 34));
             var sd = t.Disciples.Find(x => x.Id == selDisc);
             if (sd != null) DiscSheet(g, t, sd);
             else if (showCandidates) CandidateSheet(g, t);
-            else sheetBody.Add(Txt("Chạm một linh dân để giao việc, thưởng đan; chạm bảng chiêu mộ để xem ứng viên.", 14, INKD));
+            else sheetBody.Add(Txt("Chạm một linh dân để giao việc, thưởng đan; chạm đài hóa sinh để xem người đang chờ.", 14, INKD));
         }
 
         void CandidateSheet(Game g, TlState t)
         {
-            bool near = g.TlNearRecruiter(); var rec = g.TlRecruiterHere();
-            sheetBody.Add(Txt($"Ứng viên · làm mới sau {Fmt.Num(Math.Max(0, t.Refresh - t.Day))} ngày" + (near ? "" : rec != null ? $" · lại gần {rec.Name} mới chiêu mộ được" : " · chiêu mộ ở Người giới thiệu bang phái tại Tuyền Châu, Biện Kinh, Thành Đô"), 15, near ? INK : RED, true));
-            if (!near && rec != null) { var nid = rec.Id; var gr = Row(true); gr.Add(Btn("Đi tới", () => { g.GoNpc(nid); Hide(); }, "#3a2a1a", 13)); sheetBody.Add(gr); }
-            if (t.Candidates.Count == 0) sheetBody.Add(Txt("Hết ứng viên đợt này.", 14, INKD));
+            var lv = TL.Realm(t.Lvl); bool full = t.Disciples.Count >= lv.Disciples;
+            sheetBody.Add(Txt($"Linh dân chờ hóa sinh · lượt mới tự ra sau {Fmt.Num(Math.Max(0, t.Refresh - t.Day))} ngày · chỉ số cảnh {lv.Name} từ {Fmt.Num(TL.StatMin(t.Lvl))} tới {Fmt.Num(TL.StatMax(t.Lvl))}", 15, INK, true));
+            if (full) sheetBody.Add(Txt($"Cảnh {lv.Name} có tối đa {lv.Disciples} linh dân; nâng Lõi lên cảnh sau hay cho một người rời đi mới hóa sinh thêm được.", 14, RED));
+            if (t.Candidates.Count == 0) sheetBody.Add(Txt("Lượt này không còn ai chờ.", 14, INKD));
             foreach (var d in t.Candidates)
             {
                 var r = Row(true);
-                r.Add(Txt($"{d.Name} · linh căn {Fmt.Num(d.Root)} · ngộ tính {Fmt.Num(d.Wit)} · thể lực {Fmt.Num(d.Body)} · tiềm năng {Fmt.Num(d.Pot)} · phí {Fmt.Num(TL.RecruitFee(d.Root, d.Wit, d.Body))}", 14, INK));
-                var id = d.Id; var b = Btn("Chiêu mộ", () => Do(() => g.TlRecruit(id), $"Đã chiêu mộ {d.Name}."), "#2d3a22", 13); b.SetEnabled(near); if (!near) b.style.opacity = 0.5f;
+                r.Add(Txt($"{d.Name} · linh căn {Fmt.Num(d.Root)} · ngộ tính {Fmt.Num(d.Wit)} · thể lực {Fmt.Num(d.Body)} · tiềm năng {Fmt.Num(d.Pot)} · phí {Fmt.Num(TL.RecruitFee(d.Root, d.Wit, d.Body))} nguyên khí", 14, INK));
+                var id = d.Id; var nm = d.Name; var b = Btn("Hóa sinh", () => Do(() => g.TlRecruit(id), $"{nm} đã thành hình."), "#2d3a22", 13); if (full) b.style.opacity = 0.5f;
                 r.Add(b); sheetBody.Add(r);
             }
+            var rr = Row(true); bool can = g.TlRerollWhy() == null;
+            var rb = Btn($"Hóa sinh lượt mới ({Fmt.Num(TL.RerollFee(t.Lvl))} nguyên khí)", () => Do(() => g.TlReroll(), "Ba linh dân mới đang thành hình."), "#3a3014", 13); if (!can) rb.style.opacity = 0.5f;
+            rr.Add(rb); rr.Add(Txt("Bỏ những người đang chờ, ra ba người khác; cảnh càng cao càng tốn.", 13, INKD)); sheetBody.Add(rr);
         }
 
         /* ---------------- Điện Lõi ---------------- */

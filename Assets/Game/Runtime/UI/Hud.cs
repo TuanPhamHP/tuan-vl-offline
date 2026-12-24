@@ -20,7 +20,7 @@ namespace LacKiem.Runtime
         App app;
         /// <summary>Thanh menu và các bảng (túi đồ, nhân vật…); đăng ký bảng ở PanelRegistry.</summary>
         public PanelHost Panels { get; private set; }
-        /// <summary>Khu sơn môn Thế Lực (nút Thế Lực ở hàng icon trên, NPC chiêu mộ)</summary>
+        /// <summary>Tiểu Thế Giới (nút ở hàng icon trên)</summary>
         public TheLucView SonMon { get; private set; }
         /// <summary>Gốc cây giao diện của HUD (màn phủ kín như màn mở túi gắn vào đây)</summary>
         public VisualElement Root => root;
@@ -613,12 +613,6 @@ namespace LacKiem.Runtime
                     var dtWhy = g.DuaThuWhy(npcId); var dtId = npcId;
                     if (dtWhy == null) body.Add(Btn($"Nhận thư hằng ngày ({Fmt.Num(g.DuaThuDone() + 1)}/{Fmt.Num(DuaThu.PER_DAY)})", () => { g.DuaThuTake(dtId); npcRev = -1; }, "#2d3a22"));
                     else Say(dtWhy);
-                }
-                // Chiêu mộ đệ tử Thế Lực (Data/TheLuc.RECRUITERS, docs/thiet-ke/the-luc.md)
-                if (TheLuc.IsRecruiter(npcId))
-                {
-                    if (g.TL == null) Say(g.TlWhy());
-                    else body.Add(Btn($"Chiêu mộ linh dân ({Fmt.Num(g.TL.Candidates.Count)} ứng viên)", () => { CloseNpc(); SonMon?.Show("detu", true); }, "#2d3a22"));
                 }
                 // Việc của mọi dòng (chính tuyến, cốt truyện, thế giới) mà NPC này giao: trả trước, rồi việc đang dở, rồi việc mới
                 var given = g.Given(npcId);

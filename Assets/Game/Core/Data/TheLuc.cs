@@ -207,15 +207,23 @@ namespace LacKiem.Data
         public const double REFINE_PLUS = 0.1, REFINE_STORE_K = 0.5, ORDER_BN_K = 10;
         public static double RefineValue(LacKiem.Core.Item it) => it == null ? 0 : Math.Floor(Math.Max(1, it.Lvl) * REFINE_Q[(int)Math.Max(0, Math.Min(REFINE_Q.Length - 1, it.Q))] * (1 + REFINE_PLUS * Math.Max(0, it.Plus)));
 
-        /// <summary>Bản nguyên (trước là bản nguyên): luyện thành 1 mẻ, cộng thêm khi ra Thượng phẩm, Cực phẩm; hóa sinh (chiêu mộ) một linh dân</summary>
+        /// <summary>Bản nguyên (trước là uy vọng): luyện thành 1 mẻ, cộng thêm khi ra Thượng phẩm, Cực phẩm; hóa sinh một linh dân</summary>
         public const double UY_BREW = 1, UY_THUONG = 3, UY_CUC = 10, UY_RECRUIT = 5;
 
         /// <summary>Chỉ số linh dân: linh căn, ngộ tính, thể lực ngẫu nhiên STAT_MIN..STAT_MAX; trung thành ban đầu, tối đa, mốc cảnh báo</summary>
         public const int STAT_MIN = 20, STAT_MAX = 80;
         public const double LOYAL_START = 60, LOYAL_MAX = 100, LOYAL_WARN = 20;
-        /// <summary>Ứng viên ở NPC chiêu mộ: số người, làm mới sau mỗi CANDIDATE_DAYS ngày</summary>
-        public const int CANDIDATES = 3, CANDIDATE_DAYS = 30;
-        /// <summary>Phí chiêu mộ = 20 + tổng ba chỉ số đầu ÷ 5, làm tròn xuống</summary>
+        /// <summary>
+        /// Linh dân chờ hóa sinh ở Linh dân cư (docs/thiet-ke/tieu-the-gioi.md mục 1): số người, tự ra lượt mới sau mỗi CANDIDATE_DAYS ngày;
+        /// muốn ra lượt mới sớm thì trả RerollFee nguyên khí, cảnh càng cao càng đắt. Chỉ số ba người cộng STAT_REALM mỗi cảnh (cả sàn và trần, trần
+        /// tối đa 100), nên Lõi lên cảnh thì linh dân mới khá dần
+        /// </summary>
+        public const int CANDIDATES = 3, CANDIDATE_DAYS = 30, STAT_REALM = 2;
+        public const double REROLL = 40;
+        public static double RerollFee(double lvl) => REROLL * (1 + RealmIdx(lvl));
+        public static int StatMin(double lvl) => STAT_MIN + STAT_REALM * RealmIdx(lvl);
+        public static int StatMax(double lvl) => Math.Min(100, STAT_MAX + STAT_REALM * RealmIdx(lvl));
+        /// <summary>Phí hóa sinh = 20 + tổng ba chỉ số đầu ÷ 5, làm tròn xuống</summary>
         public static double RecruitFee(double root, double wit, double body) => 20 + Math.Floor((root + wit + body) / 5);
 
         /// <summary>Lương mỗi ngày mỗi người; đủ lương WAGE_STREAK ngày liên tiếp +1 trung thành, thiếu một ngày WAGE_MISS</summary>
@@ -286,11 +294,20 @@ namespace LacKiem.Data
         };
 
         /// <summary>
-        /// NPC chiêu mộ linh dân: Người giới thiệu bang phái ở Tuyền Châu, Biện Kinh, Thành Đô (NPC JX2 chưa có vai; gắn việc ở đây để khỏi sửa
-        /// tệp sinh Jx2Maps.cs)
+        /// Đảo đông vui (chủ dự án ghi ở vòng 2): cư dân chỉ để cảnh sinh động, không có trong save, không làm việc. Số người AMBIENT_BASE cộng
+        /// AMBIENT_REALM mỗi cảnh; cứ AMBIENT_KID người thì một trẻ con; mưa thì một nửa ở trong nhà
         /// </summary>
-        public static readonly string[] RECRUITERS = { "jx100_19", "jx200_29", "jx300_28" };
-        public static bool IsRecruiter(string npc) => npc != null && Array.IndexOf(RECRUITERS, npc) >= 0;
+        public const int AMBIENT_BASE = 4, AMBIENT_REALM = 2, AMBIENT_KID = 3;
+        public static int Ambient(double lvl) => AMBIENT_BASE + AMBIENT_REALM * RealmIdx(lvl);
+        /// <summary>Cư dân trò chuyện: người rủ nói một câu AMBIENT_TALK, người kia đáp AMBIENT_REPLY, thay phiên; trẻ con đùa (chữ tạm, chờ agent thiết kế)</summary>
+        public static readonly string[] AMBIENT_TALK =
+        {
+            "Hôm nay Lõi sáng hơn hôm qua.", "Ruộng linh thảo sắp chín rồi.", "Nghe nói khách hư không lại ghé.", "Đảo mình rộng thêm chút nữa.",
+            "Nguyên khí ở đây thơm như cháo hành.", "Tối nay ra mép đảo ngắm sao không?", "Gà nhà bên lại đẻ trứng.", "Đan phòng khói bay cả ngày.",
+            "Mai trời mưa, khỏi phải tưới.", "Chủ nhân đi giang hồ chưa về.", "Tôi mơ thấy mình bay qua thức hải.", "Cây trúc bên điện cao thêm một đốt.",
+        };
+        public static readonly string[] AMBIENT_REPLY = { "Ừ, đúng thế.", "Thật à?", "Để mai tính.", "Ha ha, chuẩn luôn.", "Tôi cũng nghe vậy.", "Thôi đi làm đi." };
+        public static readonly string[] AMBIENT_KID_TALK = { "Đuổi kịp tớ đi!", "Bắt được rồi nhé!", "Tớ trốn sau kho, đừng mách.", "Con hươu nhìn tớ kìa.", "Chơi lại ván nữa!" };
 
         /* ---------- Linh thú viên, Linh Phì, dẫn dược (agent thêm 24/12/2026, chủ dự án bảo nuôi con vật như game nông trại) ---------- */
         public static readonly TlBeastDef[] BEASTS =

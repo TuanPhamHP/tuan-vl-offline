@@ -163,7 +163,7 @@ Thứ tự đã duyệt: thiết kế giao diện, tranh, chữ hiển thị tr�
 
 **Vòng 1 (24/12/2026, làm trước khi có thiết kế; giao diện là khung khu sơn môn cũ, chờ tranh đảo nổi).**
 
-- **Đổi tên:** chữ trong game theo bảng mục 1. Nút HUD là "Tiểu Thế Giới", cổng là "Thông đạo". Chiêu mộ linh dân vẫn ở NPC thành cho tới vòng 2.
+- **Đổi tên:** chữ trong game theo bảng mục 1. Nút HUD là "Tiểu Thế Giới", cổng là "Thông đạo". Chiêu mộ linh dân còn ở NPC thành tới vòng 2.
 - **Lõi thế giới:** 60 cấp, 12 cảnh (`TheLuc.REALMS`, `CoreBn`, `CoreNk`, `CoreMile`, `CoreName`); nâng ở Điện Lõi (`Game.TlCoreUp`, `TlCoreUpWhy`).
   - Vật phẩm mốc (`TlMile`: tinh thiết, linh thạch khóa, món hàng cả phần khóa, trang bị trong túi đủ phẩm chất và cấp) bị trừ lúc lên cảnh. Món khóa dùng trước, trang bị giá trị thấp nhất dùng trước.
   - Ô ruộng, chỗ nuôi, linh dân tối đa theo cảnh.
@@ -177,6 +177,17 @@ Thứ tự đã duyệt: thiết kế giao diện, tranh, chữ hiển thị tr�
 - **Ruộng quá 12 ô:** xếp 6 ô mỗi hàng, ô thu còn 62% (tạm, chờ tranh đảo rộng hơn).
 - **Test:** `TheLucTests` (`LoiTheGioiLenCapVaMocCanh`, `LuyenHoaRaBanNguyen`, `SaveThucLucChuyenSangTieuTheGioi`).
 - **Chụp:** `-lk-panel sm:dien,sm:son_mon+` (`+` là lên tới Động Thiên).
+
+**Vòng 2 (24/12/2026, vẫn chờ tranh đảo nổi; Lõi giữa đảo chờ tranh của agent thiết kế).**
+
+- **Linh dân hóa sinh:** bỏ chiêu mộ ở NPC thành. Ở Linh dân cư chạm đài "Hóa sinh" để xem ba linh dân đang chờ, đủ chỉ số và tiềm năng, bấm Hóa sinh để trả phí nguyên khí như phí chiêu mộ cũ (`Game.TlRecruit`, làm ở đâu cũng được).
+  - Hóa sinh lượt mới: bỏ ba người đang chờ, ra ba người khác, tốn 40 × (thứ tự cảnh + 1) nguyên khí (`TheLuc.RerollFee`, `Game.TlReroll`); lượt mới tự ra sau 30 ngày như cũ.
+  - Chỉ số người chờ cộng 2 mỗi cảnh ở cả sàn và trần, trần tối đa 100 (`StatMin`, `StatMax`): Hỗn Độn 20 tới 80, Động Thiên 26 tới 86, Vô Cực 42 tới 100.
+- **Đảo đông vui:** cư dân chỉ để cảnh sinh động, không lưu, không làm việc (`TheLuc.Ambient`): 4 người ở Hỗn Độn, thêm 2 mỗi cảnh, 26 người ở Vô Cực; cứ ba người thì một trẻ con. Mưa thì một nửa ở trong nhà, linh vũ thì thêm hai người.
+  - Người lớn dạo giữa ba khu trống của sân (bãi cỏ giữa Điện Lõi và Đan phòng, dải cạnh bảng ủy thác, trước Đan phòng), có lúc rủ nhau đứng tán gẫu, thay phiên nói trong bong bóng chữ; trẻ con đuổi nhau, có lúc hét một câu.
+  - Tạm dùng tranh linh dân nhuộm nhẹ, trẻ con vẽ nhỏ lại; lời nói ở `AMBIENT_TALK`, `AMBIENT_REPLY`, `AMBIENT_KID_TALK` là chữ tạm. Chờ agent thiết kế: tranh cư dân, trẻ con, thú nhỏ và lời trò chuyện.
+- **Test:** `HoaSinhLinhDanTaiLinhDanCu`, `DaoDongVuiTheoCanh`.
+- **Chụp:** `-lk-panel sm:detu:hoasinh` (bảng hóa sinh), `sm:son_mon+` (đảo cảnh Động Thiên, 10 cư dân).
 
 ## 10. Ràng buộc kỹ thuật cho tranh
 

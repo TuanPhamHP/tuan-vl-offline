@@ -241,6 +241,40 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void HoaSinhLinhDanTaiLinhDanCu()
+        {
+            var g = NewG(); var t = g.TL;
+            // Đứng đâu cũng hóa sinh được, không cần NPC trong thành
+            Assert.IsNull(g.TlRecruit(t.Candidates[0].Id)); Assert.AreEqual(1, t.Disciples.Count);
+            // Hóa sinh lượt mới: tốn nguyên khí theo cảnh, ra đủ người mới, ngày tự ra lượt mới giữ nguyên
+            double refresh = t.Refresh, fee = RerollFee(t.Lvl); Assert.AreEqual(REROLL, fee);
+            var old = new HashSet<double>(); foreach (var c in t.Candidates) old.Add(c.Id);
+            t.Lt = fee - 1; StringAssert.Contains("nguyên khí", g.TlReroll()); Assert.AreEqual(fee - 1, t.Lt, "thiếu thì không trừ");
+            t.Lt = 1000; Assert.IsNull(g.TlReroll()); Assert.AreEqual(1000 - fee, t.Lt);
+            Assert.AreEqual(CANDIDATES, t.Candidates.Count); Assert.AreEqual(refresh, t.Refresh);
+            foreach (var c in t.Candidates) Assert.IsFalse(old.Contains(c.Id), "người mới");
+            // Cảnh cao: chỉ số khá hơn, lượt mới đắt hơn
+            t.Lvl = 16; Assert.AreEqual(REROLL * 4, RerollFee(t.Lvl)); t.Lt = 1e5;
+            for (int k = 0; k < 20; k++)
+            {
+                Assert.IsNull(g.TlReroll());
+                foreach (var c in t.Candidates) foreach (var v in new[] { c.Root, c.Wit, c.Body }) Assert.That(v, Is.InRange(STAT_MIN + 3 * STAT_REALM, STAT_MAX + 3 * STAT_REALM));
+            }
+            Assert.AreEqual(100, StatMax(60), "trần chỉ số 100");
+            // Đủ người theo cảnh thì không hóa sinh thêm
+            t.Lvl = 1; t.Disciples.Add(new TlDisciple { Id = 999, Name = "A B", Job = JOB_NEW });
+            StringAssert.Contains("tối đa", g.TlRecruit(t.Candidates[0].Id));
+        }
+
+        [Test]
+        public void DaoDongVuiTheoCanh()
+        {
+            Assert.AreEqual(AMBIENT_BASE, Ambient(1)); Assert.AreEqual(AMBIENT_BASE + 11 * AMBIENT_REALM, Ambient(60));
+            for (double l = 1; l < 60; l++) Assert.LessOrEqual(Ambient(l), Ambient(l + 1), "cảnh cao không vắng hơn");
+            Assert.Greater(AMBIENT_TALK.Length, 5); Assert.Greater(AMBIENT_REPLY.Length, 2); Assert.Greater(AMBIENT_KID_TALK.Length, 2);
+        }
+
+        [Test]
         public void LuyenHoaRaBanNguyen()
         {
             var g = NewG(); var t = g.TL; var c = g.C;

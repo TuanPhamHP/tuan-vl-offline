@@ -217,7 +217,7 @@ namespace LacKiem.Sim
             // 5. Lò đan
             if (t.Brew != null && --t.Brew.Days <= 0) TlBrewDone();
             // 6. Ứng viên làm mới; nhật ký giữ LOG_DAYS ngày
-            if (t.Day >= t.Refresh) { TlNewCandidates(); t.Refresh = t.Day + CANDIDATE_DAYS; TlLog("detu", "Có ứng viên mới ở chỗ chiêu mộ."); }
+            if (t.Day >= t.Refresh) { TlNewCandidates(); t.Refresh = t.Day + CANDIDATE_DAYS; TlLog("detu", "Linh dân cư có ba linh dân mới chờ hóa sinh."); }
             // Tâm nguyện linh dân: quá hạn thì thất vọng, người chưa có thì có lúc nảy tâm nguyện mới
             foreach (var d in t.Disciples)
             {
@@ -542,13 +542,14 @@ namespace LacKiem.Sim
         void TlNewCandidates()
         {
             var t = TL; t.Candidates = new List<TlDisciple>();
+            int lo = StatMin(t.Lvl), hi = StatMax(t.Lvl);
             for (int i = 0; i < CANDIDATES; i++)
             {
                 bool f = TlNext() < 0.5;
                 t.Candidates.Add(new TlDisciple
                 {
                     Id = t.NextId++, Female = f, Name = TlPick(HO) + " " + TlPick(f ? TEN_NU : TEN_NAM),
-                    Root = TlInt(STAT_MIN, STAT_MAX), Wit = TlInt(STAT_MIN, STAT_MAX), Body = TlInt(STAT_MIN, STAT_MAX), Loyal = LOYAL_START,
+                    Root = TlInt(lo, hi), Wit = TlInt(lo, hi), Body = TlInt(lo, hi), Loyal = LOYAL_START,
                     Job = JOB_NEW, GiftDay = -1,
                 });
                 var d = t.Candidates[i]; d.Pot = Math.Min(100, Math.Max(d.Root, Math.Max(d.Wit, d.Body)) + TlInt(POT_MIN, POT_MAX));
@@ -864,21 +865,31 @@ namespace LacKiem.Sim
             StoreTake(key, n); TL.Uy += v * n; TlLog("kho", $"Luyện hóa {Js.Num(n)} {ItemName(key)}, bản nguyên +{Js.Num(v * n)}."); TlTouch(); return null;
         }
 
-        /// <summary>Chiêu mộ một ứng viên (ở NPC chiêu mộ trong thành): trả phí, +bản nguyên, vào làm việc mặc định</summary>
+        /// <summary>Hóa sinh một linh dân đang chờ ở Linh dân cư (làm ở đâu cũng được): trả phí nguyên khí, +bản nguyên, vào làm việc mặc định</summary>
         public string TlRecruit(double candidate)
         {
             var w = TlWhy(); if (w != null) return w;
-            var d = TL.Candidates.Find(x => x.Id == candidate); if (d == null) return "Ứng viên này không còn.";
+            var d = TL.Candidates.Find(x => x.Id == candidate); if (d == null) return "Linh dân này đã tan vào thức hải.";
             var lv = Realm(TL.Lvl); if (TL.Disciples.Count >= lv.Disciples) return $"Cảnh {lv.Name} có tối đa {lv.Disciples} linh dân.";
             double fee = RecruitFee(d.Root, d.Wit, d.Body); if (TL.Lt < fee) return $"Cần {Js.Num(fee)} nguyên khí.";
             TL.Lt -= fee; TL.Candidates.Remove(d); TL.Disciples.Add(d); TL.Uy += UY_RECRUIT;
-            TlLog("detu", $"Chiêu mộ {d.Name}, bản nguyên +{Js.Num(UY_RECRUIT)}."); TlTouch(); return null;
+            TlLog("detu", $"Hóa sinh {d.Name}, bản nguyên +{Js.Num(UY_RECRUIT)}."); TlTouch(); return null;
         }
 
-        /// <summary>NPC chiêu mộ (TheLuc.RECRUITERS) ở map đang đứng; null nếu map này không có</summary>
-        public NpcDef TlRecruiterHere() { foreach (var id in RECRUITERS) { var n = NpcHere(id); if (n != null) return n; } return null; }
-        /// <summary>Đang đứng cạnh NPC chiêu mộ (giao diện chỉ cho chiêu mộ ở đó)</summary>
-        public bool TlNearRecruiter() { var n = TlRecruiterHere(); return n != null && NearNpc(n.Id); }
+        /// <summary>Lý do chưa hóa sinh lượt mới được (null là được): ra ba linh dân chờ mới, tốn RerollFee nguyên khí</summary>
+        public string TlRerollWhy()
+        {
+            var w = TlWhy(); if (w != null) return w;
+            double fee = RerollFee(TL.Lvl); return TL.Lt < fee ? $"Cần {Js.Num(fee)} nguyên khí." : null;
+        }
+
+        /// <summary>Hóa sinh lượt mới: bỏ những người đang chờ, ra CANDIDATES người khác; ngày tự ra lượt mới giữ nguyên</summary>
+        public string TlReroll()
+        {
+            var w = TlRerollWhy(); if (w != null) return w;
+            double fee = RerollFee(TL.Lvl); TL.Lt -= fee; TlNewCandidates();
+            TlLog("detu", $"Hóa sinh lượt mới, tốn {Js.Num(fee)} nguyên khí."); TlTouch(); return null;
+        }
 
         /// <summary>Cho linh dân rời đi (không mất gì; ô đất giữ nguyên)</summary>
         public string TlDismiss(double id)

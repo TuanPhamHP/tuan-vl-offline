@@ -503,7 +503,7 @@ namespace LacKiem.Runtime
                     }
                     // "sm:<cảnh>[:plot|:detu|:kho|:pen|:board|:beast]": khu sơn môn Thế Lực (son_mon, dan, kho, detu, dien), có thể chọn sẵn ô 1, đệ tử đầu,
                     // món đầu trong kho, Linh thú viên, bảng ủy thác, thương nhân, linh thú đầu; thời tiết theo -lk-tlweather
-                    // Cuối có "!" thì hủy mẻ đang luyện trước (chụp phần chọn đan phương, hỏa hầu), "+" thì lên cấp 2 (8 ô) trước
+                    // ":hoasinh" mở bảng hóa sinh ở Linh dân cư. Cuối có "!" thì hủy mẻ đang luyện trước (chụp phần chọn đan phương, hỏa hầu), "+" thì Lõi lên Động Thiên trước
                     string pid = pn == "stall_uy" ? "stall" : pn == "market_dg" ? "market" : pn, sm = pid != null && pid.StartsWith("sm:") ? pid.Substring(3) : null;
                     if (sm != null)
                     {
@@ -516,7 +516,7 @@ namespace LacKiem.Runtime
                             for (int gi = 0; gi < 3; gi++) { g.C.Bag.Add(LacKiem.Sim.Items.MakeItem(new LacKiem.Core.Rng(40 + gi), 8e6 + gi, g.C.Sect, 40, 2)); g.C.Bag.Add(LacKiem.Sim.Items.MakeItem(new LacKiem.Core.Rng(50 + gi), 8.1e6 + gi, g.C.Sect, 40, 3)); }
                             while (g.TL.Lvl < 16 && g.TlCoreUp() == null) { }
                         }
-                        var smp = smn.Split(':'); var tl = g.TL; app.Hud.SonMon.Show(smp[0]);
+                        var smp = smn.Split(':'); var tl = g.TL; app.Hud.SonMon.Show(smp[0], smp.Length > 1 && smp[1] == "hoasinh");
                         if (tl != null && smp.Length > 1)
                         {
                             if (smp[1] == "plot" && tl.Plots.Count > 0) app.Hud.SonMon.Select(plot: tl.Plots[0].Id);
@@ -525,7 +525,8 @@ namespace LacKiem.Runtime
                             else if (smp[1] == "beast" && tl.Beasts.Count > 0) app.Hud.SonMon.Select(beast: tl.Beasts[0].Id);
                             else if (smp[1] == "kho") { var ks = tl.Store.Keys(); ks.RemoveAll(k => k.StartsWith("hat_")); ks.Sort(string.CompareOrdinal); if (ks.Count > 0) app.Hud.SonMon.Select(key: ks[0]); }
                         }
-                        yield return new WaitForSecondsRealtime(2.5f);
+                        // Sân chính chờ lâu hơn cho cư dân kịp rủ nhau tán gẫu
+                        yield return new WaitForSecondsRealtime(smp[0] == "son_mon" ? 8f : 2.5f);
                         var smw = Read(rw); var smu = Read(ru); app.Hud.SonMon.Hide();
                         Compose(smw, smu, stem + "_" + id + tag + "_sm-" + sm.Replace(':', '-').Replace("!", "-huy").Replace("+", "-len") + ".png"); continue;
                     }
