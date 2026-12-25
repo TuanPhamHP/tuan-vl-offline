@@ -188,6 +188,8 @@ namespace LacKiem.Sim
             // Ngựa chuyển sinh (define_reborn.lua, 30 ngày): Niên thú, Bạch Hổ, Hắc Hổ, phi kiếm, Long Mã, Cửu Vĩ Tuyết Hồ theo lần trùng sinh
             var rh = MountRules.RebirthHorse(c.Rebirth);
             if (rh != null && GainMountTimed(rh, MountRules.REBIRTH_HORSE_DAYS * 86400)) Log("Nhận thú cưỡi " + Mounts.Get(rh).Name + " (" + Js.Num(MountRules.REBIRTH_HORSE_DAYS) + " ngày).", "good");
+            // Ngoại trang chuyển sinh (define_reborn.lua g_tbRebornCoats): bộ của tầng min(n, 10) theo hướng đã chọn (Game.ChuyenSinhTrang.cs)
+            CsOnRebirth();
             Emit(new RebirthEvent { N = c.Rebirth }); Log("Trùng sinh lần " + Js.Num(c.Rebirth) + ". Về cấp " + Js.Num(Economy.REBIRTH_START) + ", có " + Js.Num(c.AttrPts) + " điểm tiềm năng; lên cấp nhận điểm theo bảng chuyển sinh " + Js.Num(Math.Min(5, c.Rebirth)) + " của JX2.", "good");
             Rev++; return true;
         }

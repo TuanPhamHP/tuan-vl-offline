@@ -328,7 +328,8 @@ namespace LacKiem.Sim
             Log("Thêu " + ThoiTrang.UlShort(u) + " cấp " + Js.Num(u.Lvl) + " lên " + Items.ItemName(it) + ".", "good");
             Refresh(); Rev++; return true;
         }
-        static void UlPut(Item it, UlDef u) { it.Affix = ThoiTrang.UlEffect(u); it.Ul = u.Idx; }
+        // Ngoại trang chuyển sinh giữ dòng gắn sẵn của nó (ChuyenSinhTrang.Base), chỉ phần uẩn linh bị thay (thoi-trang.md mục 15, vòng T6)
+        static void UlPut(Item it, UlDef u) { var a = ChuyenSinhTrang.Base(it); a.AddRange(ThoiTrang.UlEffect(u)); it.Affix = a; it.Ul = u.Idx; }
 
         /// <summary>Vì sao chưa lưu uẩn linh idx thành phối phương được; null là được (cixiuwenshi.lua _check_consume: vàng, Khắc bản theo cấp)</summary>
         public string TtUlLearnWhy(int idx)
