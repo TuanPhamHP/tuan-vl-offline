@@ -254,9 +254,22 @@ namespace LacKiem.Tests
         [Test]
         public void QuaiCoDiemNguHanhTheoServerVaLucChien()
         {
-            // npc_wuxing của server: trong các mẫu quái game có, chỉ sáu quái dã ngoại cấp 75–99 mang điểm, công 50 một hệ, thủ 0
-            var pts = World.MOBS.Values().Where(m => m.EleAtk != null || m.EleDef != null).Select(m => m.Id);
-            CollectionAssert.AreEquivalent(new[] { "jxm_154", "jxm_157", "jxm_358", "jxm_360", "jxm_1424", "jxm_1427" }, pts);
+            // npc_wuxing của server: trong các mẫu quái game có, chỉ quái dã ngoại cấp 75–99 mang điểm công, không quái nào có điểm thủ. Danh
+            // sách lấy theo dữ liệu sinh (Jx2Npcs, gen_npcs.py nối mẫu qua npc_replace_name): quái nào có điểm cũng phải là mẫu server
+            var pts = World.MOBS.Values().Where(m => m.EleAtk != null || m.EleDef != null).ToList();
+            Assert.That(pts.Count, Is.GreaterThanOrEqualTo(6));
+            foreach (var p in pts)
+            {
+                Assert.That(System.Text.RegularExpressions.Regex.IsMatch(p.Id, "^jxm_[0-9]+$"), p.Id + ": điểm ngũ hành chỉ đến từ mẫu server");
+                Assert.IsNull(p.EleDef, p.Id + ": npc_wuxing không cho quái điểm thủ");
+            }
+            CollectionAssert.IsSubsetOf(new[] { "jxm_154", "jxm_157", "jxm_358", "jxm_360", "jxm_1424", "jxm_1427" }, pts.Select(m => m.Id));
+            // Đối chiếu tay vài dòng npc_wuxing (thứ tự Kim, Mộc, Thủy, Hỏa, Thổ): Ninh Nguyệt Tiên Tử công Thủy 100, Đầu Mục của nó thêm 15 mỗi
+            // hệ còn lại, Lam Kỳ Thích Khách công Thủy 120, Giang Hồ Hỗn Hỗn công Kim và Mộc 50
+            CollectionAssert.AreEqual(new double[] { 0, 0, 100, 0, 0 }, World.MOBS["jxm_2259"].EleAtk);
+            CollectionAssert.AreEqual(new double[] { 15, 15, 100, 15, 15 }, World.MOBS["jxm_2264"].EleAtk);
+            CollectionAssert.AreEqual(new double[] { 0, 0, 120, 0, 0 }, World.MOBS["jxm_2214"].EleAtk);
+            CollectionAssert.AreEqual(new double[] { 50, 50, 0, 0, 0 }, World.MOBS["jxm_3075"].EleAtk);
             var cung = World.MOBS["jxm_360"]; CollectionAssert.AreEqual(new double[] { 0, 50, 0, 0, 0 }, cung.EleAtk); Assert.IsNull(cung.EleDef);
             // MkMob chép điểm sang Stats của quái, bản sao riêng
             var g = NewGame();

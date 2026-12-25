@@ -11,8 +11,11 @@ namespace LacKiem.Data
     /// <summary>Một NPC đặt sẵn trong bảng tìm đường của client: tên tiếng Trung (khóa NPC_BY_NAME), tọa độ ô 32 mps của map gốc</summary>
     public sealed class Jx2NpcSpot { public string Name; public int X, Y; }
 
-    /// <summary>Một loại quái trong NpcSort của map gốc: Id MobDef, cấp thấp, cấp cao, số lượng tối đa</summary>
-    public sealed class Jx2Sort { public string Mob; public int Lo, Hi, Number; }
+    /// <summary>
+    /// Một loại quái trong NpcSort của map gốc: tên gốc tiếng Trung, Id MobDef (mẫu server của map này), cấp thấp, cấp cao trong ini client
+    /// (số của trình sửa map, không dùng làm cấp), số lượng tối đa, cấp của mẫu npcs.txt server (0 là không rõ; jx2link.py lấy làm cấp bãi)
+    /// </summary>
+    public sealed class Jx2Sort { public string Src, Mob; public int Lo, Hi, Number, Lvl; }
 
     public static class Jx2Npcs
     {
@@ -105,14 +108,14 @@ namespace LacKiem.Data
             new MobDef { Id = "jxm_708", Name = "Thiên Âm Tiễn Thủ", Look = new Look { Body = "human", Model = "jx2:enemy_035_035_035d:60", Scale = 1.12 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "thuy" }, // 天阴箭手 → 天阴箭手
             new MobDef { Id = "jxm_130", Name = "Thương Cuồng", Look = new Look { Body = "beast", Model = "jx2:enemy_040_040_040c:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.2, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "thuy" }, // 枪神 → 枪狂
             new MobDef { Id = "jxm_711", Name = "Xi Hỏa giáo đồ", Look = new Look { Body = "human", Model = "jx2:enemy_034_034_034a:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.6, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "hoa" }, // 蚩火教徒 → 蚩火教徒
-            new MobDef { Id = "jxm_1978", Name = "Thiên Đình Tì Bà Tiên Tử", Look = new Look { Body = "human", Model = "jx2:enemy_077_077_077d:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 琵琶仙子 → 女琵琶仙
+            new MobDef { Id = "jxm_342", Name = "Nữ Tỳ Bà tiên", Look = new Look { Body = "human", Model = "jx2:enemy_077_077_077d:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 琵琶仙子 → 女琵琶仙
             new MobDef { Id = "jxm_341", Name = "Nữ Tiêu tiên", Look = new Look { Body = "human", Model = "jx2:enemy_077_077_077c:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 箫仙子 → 女萧仙
-            new MobDef { Id = "jxm_1975", Name = "Thiên Đình Tán Tiên Tử", Look = new Look { Body = "human", Model = "jx2:enemy_077_077_077f:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 伞仙子 → 女伞仙
-            new MobDef { Id = "jxm_1976", Name = "Thiên Đình Cầm Tiên Tử", Look = new Look { Body = "human", Model = "jx2:enemy_077_077_077e:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 琴仙子 → 女琴仙
+            new MobDef { Id = "jxm_344", Name = "Nữ tản tiên", Look = new Look { Body = "human", Model = "jx2:enemy_077_077_077f:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 伞仙子 → 女伞仙
+            new MobDef { Id = "jxm_343", Name = "Nữ cầm tiên", Look = new Look { Body = "human", Model = "jx2:enemy_077_077_077e:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 琴仙子 → 女琴仙
             new MobDef { Id = "jxm_339", Name = "Nữ Kiếm tiên", Look = new Look { Body = "human", Model = "jx2:enemy_077_077_077a:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 剑仙子 → 女剑仙
-            new MobDef { Id = "jxm_1977", Name = "Thiên Đình Tiêu Tiên Tử", Look = new Look { Body = "human", Model = "jx2:enemy_077_077_077b:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 笛仙子 → 女笛仙
-            new MobDef { Id = "jxm_2447", Name = "Thần Đàn Giáo Chúng", Look = new Look { Body = "human", Model = "jx2:enemy_328_328_328_328:60", Scale = 1.23 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 白非 → 男狐妖
-            new MobDef { Id = "jxm_2448", Name = "Thần Đàn Thuật Sĩ", Look = new Look { Body = "human", Model = "jx2:enemy_329_329_329_329:60", Scale = 1.23 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 紫嫣 → 女狐仙
+            new MobDef { Id = "jxm_340", Name = "Nữ Địch tiên", Look = new Look { Body = "human", Model = "jx2:enemy_077_077_077b:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 笛仙子 → 女笛仙
+            new MobDef { Id = "jxm_1535", Name = "Nam hồ yêu", Look = new Look { Body = "human", Model = "jx2:enemy_328_328_328_328:60", Scale = 1.23 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 白非 → 男狐妖
+            new MobDef { Id = "jxm_1536", Name = "Nữ hồ yêu", Look = new Look { Body = "human", Model = "jx2:enemy_329_329_329_329:60", Scale = 1.23 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 紫嫣 → 女狐仙
             new MobDef { Id = "jxm_24", Name = "Bò cạp", Look = new Look { Body = "beast", Model = "jx2:enemy_006_006_006a:60", Scale = 0.77 }, Hp = 1, Atk = 1, Spd = 2.6, Range = 1.2, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "moc" }, // 天蝎 → 天蝎
             new MobDef { Id = "jxm_32", Name = "Cóc", Look = new Look { Body = "beast", Model = "jx2:enemy_010_010_010a:60", Scale = 0.77 }, Hp = 1, Atk = 1, Spd = 2.6, Range = 1.2, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "thuy" }, // 毒蟾蜍 → 蟾蜍1
             new MobDef { Id = "jxm_706", Name = "Xi Hỏa Đao Khách", Look = new Look { Body = "human", Model = "jx2:enemy_034_034_034a:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "hoa" }, // 蚩火刀客 → 蚩火刀客
@@ -131,12 +134,12 @@ namespace LacKiem.Data
             new MobDef { Id = "jxm_116", Name = "Tống đao binh", Look = new Look { Body = "human", Model = "jx2:enemy_037_037b_037b:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.6, Range = 1.3, AtkCd = 1.33, Xp = 1, Aggro = 4.5, Elem = "thuy" }, // 宋刀兵 → 宋刀兵
             new MobDef { Id = "jxm_529", Name = "Tống Hà", Look = new Look { Body = "human", Model = "jx2:enemy_017_017_017e:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 2.6, Range = 1.3, AtkCd = 1.5, Xp = 1, Aggro = 0, Elem = "vo" }, // 宋河 → 宋河
             new MobDef { Id = "jxm_524", Name = "Quan binh", Look = new Look { Body = "human", Model = "jx2:enemy_037_037b_037b:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 2.6, Range = 1.3, AtkCd = 1.5, Xp = 1, Aggro = 0, Elem = "vo" }, // 官兵 → 官兵
-            new MobDef { Id = "jxm_1474", Name = "Quốc Tử Giám tuần khảo", Look = new Look { Body = "human", Model = "jx2:enemy_098_098c_098c:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "thuy" }, // 密探 → 密探
+            new MobDef { Id = "jxm_398", Name = "Mật thám", Look = new Look { Body = "human", Model = "jx2:enemy_098_098c_098c:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "thuy" }, // 密探 → 密探
             new MobDef { Id = "jxm_50", Name = "Sơn tặc", Look = new Look { Body = "human", Model = "jx2:enemy_017_017_017e:60", Scale = 1.04 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "tho" }, // 山贼 → 山贼
             new MobDef { Id = "jxm_530", Name = "Lý Quỷ", Look = new Look { Body = "human", Model = "jx2:enemy_019_019_019b:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 2.6, Range = 1.3, AtkCd = 1.5, Xp = 1, Aggro = 0, Elem = "vo" }, // 李鬼 → 李鬼
             new MobDef { Id = "jxm_80", Name = "Võ Tòng", Look = new Look { Body = "human", Model = "jx2:enemy_027_027_027a:70", Scale = 1.65 }, Hp = 12, Atk = 1.5, Spd = 2.84, Range = 1.3, AtkCd = 1.1, Xp = 14, Aggro = 6, Elem = "vo", Boss = true }, // 武松 → 武松
             new MobDef { Id = "jxm_69", Name = "Đãng Đao Khách", Look = new Look { Body = "human", Model = "jx2:enemy_022_022_022c:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "tho" }, // 荡刀客 → 荡刀客
-            new MobDef { Id = "jxm_2455", Name = "Mộc Tử Cương", Look = new Look { Body = "human", Model = "jx2:enemy_087_087_087b:60", Scale = 1.3 }, Hp = 12, Atk = 1.5, Spd = 3.4, Range = 1.3, AtkCd = 1.1, Xp = 14, Aggro = 6, Elem = "vo", Boss = true }, // 高逑 → 高逑
+            new MobDef { Id = "jxm_528", Name = "Cao Cầu", Look = new Look { Body = "human", Model = "jx2:enemy_087_087_087b:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 2.44, Range = 1.3, AtkCd = 1.5, Xp = 1, Aggro = 0, Elem = "vo" }, // 高逑 → 高逑
             new MobDef { Id = "jxm_61", Name = "Minh Thâu", Look = new Look { Body = "beast", Model = "jx2:enemy_020_020_020b:60", Scale = 0.69 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.2, AtkCd = 1.9, Xp = 1, Aggro = 0, Elem = "vo" }, // 小偷 → 冥偷
             new MobDef { Id = "jxm_333", Name = "Sói nâu", Look = new Look { Body = "beast", Model = "jx2:enemy_074_074_074c:80", Scale = 0.65 }, Hp = 12, Atk = 1.5, Spd = 2.84, Range = 1.2, AtkCd = 1.1, Xp = 14, Aggro = 0, Elem = "tho", Boss = true }, // 幼狼王 → 小苍狼
             new MobDef { Id = "jxm_63", Name = "ám Tặc", Look = new Look { Body = "beast", Model = "jx2:enemy_020_020_020d:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.2, AtkCd = 1.83, Xp = 1, Aggro = 0, Elem = "vo" }, // 飞贼 → 暗贼
@@ -175,7 +178,7 @@ namespace LacKiem.Data
             new MobDef { Id = "jxm_177", Name = "Oán Quỷ", Look = new Look { Body = "beast", Model = "jx2:enemy_056_056_056b:60", Scale = 0.85 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.2, AtkCd = 1.33, Xp = 1, Aggro = 4.5, Elem = "vo", Dmg = "noi" }, // 怨鬼 → 怨鬼
             new MobDef { Id = "jxm_178", Name = "ác Quỷ", Look = new Look { Body = "beast", Model = "jx2:enemy_056_056_056c:60", Scale = 0.85 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.2, AtkCd = 1.67, Xp = 1, Aggro = 4.5, Elem = "vo", Dmg = "noi" }, // 恶鬼 → 恶鬼
             new MobDef { Id = "jxm_352", Name = "Lam Phi trảo quỷ", Look = new Look { Body = "beast", Model = "jx2:enemy_079_079_079f:60", Scale = 0.77 }, Hp = 1, Atk = 1, Spd = 2.6, Range = 1.2, AtkCd = 1.29, Xp = 1, Aggro = 4.5, Elem = "vo", Dmg = "noi" }, // 蓝飞爪鬼 → 蓝飞爪鬼
-            new MobDef { Id = "jxm_1626", Name = "Nga My phật gia cao thủ 1 ", Look = new Look { Body = "beast", Model = "jx2:enemy_095_095_095a:60", Scale = 1.8 }, Hp = 12, Atk = 1.5, Spd = 3.16, Range = 1.2, AtkCd = 1.1, Xp = 14, Aggro = 6, Elem = "vo", Boss = true }, // 鬼将军 → 鬼将军
+            new MobDef { Id = "jxm_393", Name = "Quỷ Tướng Quân", Look = new Look { Body = "beast", Model = "jx2:enemy_095_095_095a:60", Scale = 1.8 }, Hp = 12, Atk = 1.5, Spd = 2.84, Range = 1.2, AtkCd = 1.1, Xp = 14, Aggro = 6, Elem = "vo", Boss = true }, // 鬼将军 → 鬼将军
             new MobDef { Id = "jxm_533", Name = "Tín sứ", Look = new Look { Body = "beast", Model = "jx2:enemy_024_024_024b:60", Scale = 0.69 }, Hp = 1, Atk = 1, Spd = 3, Range = 1.2, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 信使 → 信使
             new MobDef { Id = "jxm_131", Name = "Đao Tuyệt", Look = new Look { Body = "human", Model = "jx2:enemy_041_041_041a:60", Scale = 1.19 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo", Dmg = "noi" }, // 刀绝 → 刀绝
             new MobDef { Id = "jxm_129", Name = "Kiếm Cuồng", Look = new Look { Body = "beast", Model = "jx2:enemy_040_040_040b:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.2, AtkCd = 1.21, Xp = 1, Aggro = 4.5, Elem = "thuy" }, // 剑狂 → 剑狂
@@ -189,11 +192,13 @@ namespace LacKiem.Data
             new MobDef { Id = "jxm_85", Name = "Tà Tăng", Look = new Look { Body = "human", Model = "jx2:enemy_028_028_028c:60", Scale = 1.23 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "kim", Dmg = "noi" }, // 邪僧 → 邪僧
             new MobDef { Id = "jxm_134", Name = "Đao Sát", Look = new Look { Body = "human", Model = "jx2:enemy_042_042_042a:60", Scale = 1.12 }, Hp = 1, Atk = 1, Spd = 2.6, Range = 1.3, AtkCd = 1.46, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 刀侠 → 刀煞
             new MobDef { Id = "jxm_64", Name = "Kiếm Khách", Look = new Look { Body = "beast", Model = "jx2:enemy_021_021_021a:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.6, Range = 1.2, AtkCd = 1.5, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 剑客 → 剑客
-            new MobDef { Id = "jxm_xd288d63b", Name = "Thụ quái", Look = new Look { Body = "human", Model = "jx2:enemy_058_058_058a:60", Scale = 1.19 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 树怪 → 树怪1 (gần nghĩa)
+            new MobDef { Id = "jxm_182", Name = "Thụ Quái", Look = new Look { Body = "human", Model = "jx2:enemy_058_058_058a:60", Scale = 1.19 }, Hp = 1, Atk = 1, Spd = 2.6, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "moc", Dmg = "noi" }, // 树怪 → 树怪1
+            new MobDef { Id = "jxm_2667", Name = "ZM_shuguai", Look = new Look { Body = "human", Model = "jx2:enemy_058_058_058a:60", Scale = 1.19 }, Hp = 1.6, Atk = 1.15, Spd = 2.6, Range = 1.3, AtkCd = 1.1, Xp = 1.6, Aggro = 4.5, Elem = "moc" }, // 树怪 → 树怪1
             new MobDef { Id = "jxm_161", Name = "Trùng Quái", Look = new Look { Body = "human", Model = "jx2:enemy_051_051_051a:60", Scale = 1.31 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "moc" }, // 虫怪 → 虫怪1
             new MobDef { Id = "jxm_391", Name = "Tà Tiên Nhân", Look = new Look { Body = "beast", Model = "jx2:enemy_093_093_093a:60", Scale = 1.5 }, Hp = 12, Atk = 1.5, Spd = 2.84, Range = 1.2, AtkCd = 1.1, Xp = 14, Aggro = 6, Elem = "vo", Boss = true }, // 吴越老祖 → 邪仙人
             new MobDef { Id = "jxm_170", Name = "Hỏa kỳ lân", Look = new Look { Body = "beast", Model = "jx2:enemy_054_054_054a:60", Scale = 0.92 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.2, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "hoa", Dmg = "noi" }, // 火麒麟 → 火麒麟1
-            new MobDef { Id = "jxm_xe5058d5d", Name = "Thạch nhân", Look = new Look { Body = "human", Model = "jx2:enemy_052_052_052a:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 石人 → 石人1 (gần nghĩa)
+            new MobDef { Id = "jxm_164", Name = "Thạch Nhân", Look = new Look { Body = "human", Model = "jx2:enemy_052_052_052a:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.6, Range = 1.3, AtkCd = 1.21, Xp = 1, Aggro = 4.5, Elem = "tho" }, // 石人 → 石人1
+            new MobDef { Id = "jxm_2668", Name = "ZM_shiren", Look = new Look { Body = "human", Model = "jx2:enemy_052_052_052a:60", Scale = 1.08 }, Hp = 1.6, Atk = 1.15, Spd = 2.6, Range = 1.3, AtkCd = 1.1, Xp = 1.6, Aggro = 4.5, Elem = "tho" }, // 石人 → 石人1
             new MobDef { Id = "jxm_162", Name = "Trùng Quái", Look = new Look { Body = "human", Model = "jx2:enemy_051_051_051b:60", Scale = 1.31 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "moc" }, // 虫怪王 → 虫怪2
             new MobDef { Id = "jxm_156", Name = "Yêu Hồ", Look = new Look { Body = "beast", Model = "jx2:enemy_049_049_049b:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.2, AtkCd = 1.33, Xp = 1, Aggro = 4.5, Elem = "hoa", Dmg = "noi" }, // 灵狐 → 妖狐2
             new MobDef { Id = "jxm_158", Name = "Tuyết Quái", Look = new Look { Body = "beast", Model = "jx2:enemy_050_050_050a:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.6, Range = 1.2, AtkCd = 1.1, Xp = 1, Aggro = 0, Elem = "thuy", Dmg = "noi" }, // 雪怪 → 雪怪1
@@ -223,7 +228,7 @@ namespace LacKiem.Data
             new MobDef { Id = "jxm_104", Name = "Phiên Di Đao Khách", Look = new Look { Body = "human", Model = "jx2:enemy_034_034_034a:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.6, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 乌蒙勇士 → 番夷刀客
             new MobDef { Id = "jxm_106", Name = "Phiên Di Tiêu Thủ", Look = new Look { Body = "human", Model = "jx2:enemy_034_034_034c:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.6, Range = 1.3, AtkCd = 1.9, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 乌蒙族人 → 番夷镖手
             new MobDef { Id = "jxm_404", Name = "Miêu tộc thiếu nữ", Look = new Look { Body = "human", Model = "jx2:enemy_104_104_104a:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.83, Xp = 1, Aggro = 0, Elem = "vo" }, // 乌蒙部少女 → 苗族小姑娘1
-            new MobDef { Id = "jxm_176", Name = "ác Quỷ", Look = new Look { Body = "beast", Model = "jx2:enemy_068_068_068a:40", Scale = 0.85 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.2, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 血骷髅 → 厉鬼
+            new MobDef { Id = "jxm_203", Name = "Huyết Cô Lâu", Look = new Look { Body = "beast", Model = "jx2:enemy_068_068_068a:60", Scale = 1.08 }, Hp = 1.6, Atk = 1.15, Spd = 2.6, Range = 1.2, AtkCd = 1.5, Xp = 1.6, Aggro = 4.5, Elem = "vo" }, // 血骷髅 → 血骷髅
             new MobDef { Id = "jxm_1108", Name = "Xi Hỏa sứ giả", Look = new Look { Body = "human", Model = "jx2:enemy_172_172_172a:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "kim", Dmg = "noi" }, // 蚩火使者 → 蚩火使者
             new MobDef { Id = "jxm_1123", Name = "Dã Mao Tượng", Look = new Look { Body = "beast", Model = "jx2:enemy_167_167_167a:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.2, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "tho" }, // 野毛象 → 野毛象
             new MobDef { Id = "jxm_1122", Name = "Hắc Tinh Tinh", Look = new Look { Body = "human", Model = "jx2:enemy_012_012_012a:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "moc" }, // 黑猩猩 → 黑猩猩
@@ -256,29 +261,29 @@ namespace LacKiem.Data
             new MobDef { Id = "jxm_1115", Name = "Miêu Lĩnh Phu nhân", Look = new Look { Body = "human", Model = "jx2:enemy_177_177_177a:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "thuy" }, // 苗岭夫人 → 苗岭夫人
             new MobDef { Id = "jxm_1114", Name = "Miêu Lĩnh Hộ ấn", Look = new Look { Body = "beast", Model = "jx2:enemy_166_166b_166a:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.2, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "hoa", Dmg = "noi" }, // 苗岭护印 → 苗岭护印
             new MobDef { Id = "jxm_1116", Name = "Miêu Lĩnh Thổ ty", Look = new Look { Body = "beast", Model = "jx2:enemy_166_166a_166b:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.2, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "tho", Dmg = "noi" }, // 苗岭土司 → 苗岭土司
-            new MobDef { Id = "jxm_x97304f07", Name = "Mật thám Thiên Âm giáo", Look = new Look { Body = "human", Model = "jx2:enemy_098_098c_098c:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 天阴教密探 → 密探 (gần nghĩa)
-            new MobDef { Id = "jxm_xc6067f55", Name = "Đầu mục mật thám Thiên Âm", Look = new Look { Body = "human", Model = "jx2:enemy_098_098c_098c:60", Scale = 1.4 }, Hp = 12, Atk = 1.5, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 14, Aggro = 6, Elem = "vo", Boss = true }, // 天阴教密探头目 → 密探 (gần nghĩa)
-            new MobDef { Id = "jxm_x34b8e846", Name = "Sát thủ Thiên Âm giáo", Look = new Look { Body = "beast", Model = "jx2:enemy_036_036_036a:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.2, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 天阴教杀手 → 天阴杀手 (gần nghĩa)
-            new MobDef { Id = "jxm_x851cebf9", Name = "Đầu mục sát thủ Thiên Âm", Look = new Look { Body = "beast", Model = "jx2:enemy_036_036_036a:60", Scale = 1.4 }, Hp = 12, Atk = 1.5, Spd = 2.84, Range = 1.2, AtkCd = 1.12, Xp = 14, Aggro = 6, Elem = "vo", Boss = true }, // 天阴教杀手头目 → 天阴杀手 (gần nghĩa)
-            new MobDef { Id = "jxm_x86fe49e1", Name = "Côn đồ giang hồ", Look = new Look { Body = "human", Model = "jx2:enemy_017_017_017a:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 江湖混混 → 混混 (gần nghĩa)
-            new MobDef { Id = "jxm_x0e56c731", Name = "Đầu mục côn đồ giang hồ", Look = new Look { Body = "human", Model = "jx2:enemy_017_017_017a:60", Scale = 1.3 }, Hp = 12, Atk = 1.5, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 14, Aggro = 6, Elem = "vo", Boss = true }, // 江湖混混头目 → 混混 (gần nghĩa)
-            new MobDef { Id = "jxm_x5f7bf59c", Name = "Cự viên Thục Sơn", Look = new Look { Body = "human", Model = "jx2:enemy_012_012_012a:60", Scale = 0.77 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 蜀山巨猿 → 巨猿 (gần nghĩa)
-            new MobDef { Id = "jxm_xe2bcbe7a", Name = "Đầu mục cự viên Thục Sơn", Look = new Look { Body = "human", Model = "jx2:enemy_012_012_012a:60", Scale = 1 }, Hp = 12, Atk = 1.5, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 14, Aggro = 6, Elem = "vo", Boss = true }, // 蜀山巨猿头目 → 巨猿 (gần nghĩa)
-            new MobDef { Id = "jxm_xe5eeab16", Name = "Ngưng Nguyệt tiên tử", Look = new Look { Body = "human", Model = "jx2:enemy_061_061_061a:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 凝月仙子 → 仙女1 (gần nghĩa)
-            new MobDef { Id = "jxm_x21f8cf52", Name = "Đầu mục Ngưng Nguyệt tiên tử", Look = new Look { Body = "human", Model = "jx2:enemy_061_061_061a:60", Scale = 1.4 }, Hp = 12, Atk = 1.5, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 14, Aggro = 6, Elem = "vo", Boss = true }, // 凝月仙子头目 → 仙女1 (gần nghĩa)
-            new MobDef { Id = "jxm_x33aa31e1", Name = "Ngưng Nguyệt sứ", Look = new Look { Body = "human", Model = "jx2:enemy_029_029_029a:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 凝月使 → 红袍使者1 (gần nghĩa)
-            new MobDef { Id = "jxm_x3168218a", Name = "Đầu mục Ngưng Nguyệt sứ", Look = new Look { Body = "human", Model = "jx2:enemy_029_029_029a:60", Scale = 1.4 }, Hp = 12, Atk = 1.5, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 14, Aggro = 6, Elem = "vo", Boss = true }, // 凝月使头目 → 红袍使者1 (gần nghĩa)
-            new MobDef { Id = "jxm_xdf2499e8", Name = "Thích khách Thiên Âm", Look = new Look { Body = "beast", Model = "jx2:enemy_024_024_024a:60", Scale = 0.77 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.2, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 天阴刺客 → 刺客1 (gần nghĩa)
-            new MobDef { Id = "jxm_x97b7794e", Name = "Đầu mục thích khách Thiên Âm", Look = new Look { Body = "beast", Model = "jx2:enemy_024_024_024a:60", Scale = 1 }, Hp = 12, Atk = 1.5, Spd = 2.84, Range = 1.2, AtkCd = 1.12, Xp = 14, Aggro = 6, Elem = "vo", Boss = true }, // 天阴刺客头目 → 刺客1 (gần nghĩa)
-            new MobDef { Id = "jxm_xd4170200", Name = "Hồ tinh", Look = new Look { Body = "beast", Model = "jx2:enemy_049_049_049a:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.2, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 狐精 → 妖狐1 (gần nghĩa)
-            new MobDef { Id = "jxm_x1683fb30", Name = "Đầu mục hồ tinh", Look = new Look { Body = "beast", Model = "jx2:enemy_049_049_049a:60", Scale = 1.4 }, Hp = 12, Atk = 1.5, Spd = 2.84, Range = 1.2, AtkCd = 1.12, Xp = 14, Aggro = 6, Elem = "vo", Boss = true }, // 狐精头目 → 妖狐1 (gần nghĩa)
-            new MobDef { Id = "jxm_xd1d23275", Name = "Thạch tinh", Look = new Look { Body = "human", Model = "jx2:enemy_052_052_052a:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 石精 → 石人1 (gần nghĩa)
-            new MobDef { Id = "jxm_xa8ee998a", Name = "Đầu mục thạch tinh", Look = new Look { Body = "human", Model = "jx2:enemy_052_052_052a:60", Scale = 1.4 }, Hp = 12, Atk = 1.5, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 14, Aggro = 6, Elem = "vo", Boss = true }, // 石精头目 → 石人1 (gần nghĩa)
-            new MobDef { Id = "jxm_2533", Name = "Nhật Nguyệt giáo đồ trắng", Look = new Look { Body = "human", Model = "jx2:u5bbadb8a:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.32, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 白旗刺客 → 白旗刺客
-            new MobDef { Id = "jxm_2532", Name = "Nhật Nguyệt giáo đồ đỏ", Look = new Look { Body = "human", Model = "jx2:u67735bf6:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.32, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 红旗刺客 → 红旗刺客
-            new MobDef { Id = "jxm_2530", Name = "Nhật Nguyệt giáo đồ xanh", Look = new Look { Body = "human", Model = "jx2:u832849c1:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.32, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 蓝旗刺客 → 蓝旗刺客
-            new MobDef { Id = "jxm_2531", Name = "Nhật Nguyệt giáo đồ vàng", Look = new Look { Body = "human", Model = "jx2:u02b4c52d:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.32, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 黄旗刺客 → 黄旗刺客
-            new MobDef { Id = "jxm_2534", Name = "Nhật Nguyệt giáo đồ đen", Look = new Look { Body = "human", Model = "jx2:u637a5e07:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.32, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 黑旗刺客 → 黑旗刺客
+            new MobDef { Id = "jxm_3078", Name = "Thiên Âm Giáo Mật thám", Look = new Look { Body = "beast", Model = "jx2:enemy_020_020_020b:60", Scale = 0.69 }, Hp = 1, Atk = 1, Spd = 3, Range = 1.2, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo", EleAtk = new double[] { 0, 50, 0, 0, 50 } }, // 天阴教密探 → 冥偷
+            new MobDef { Id = "jxm_3082", Name = "Thiên Âm Giáo Mật thám Đầu Mục", Look = new Look { Body = "beast", Model = "jx2:enemy_020_020_020b:60", Scale = 0.9 }, Hp = 12, Atk = 1.5, Spd = 3, Range = 1.2, AtkCd = 1.1, Xp = 14, Aggro = 6, Elem = "vo", Boss = true, EleAtk = new double[] { 0, 100, 0, 0, 100 } }, // 天阴教密探头目 → 冥偷
+            new MobDef { Id = "jxm_3077", Name = "Sát thủ Thiên Âm Giáo", Look = new Look { Body = "human", Model = "jx2:enemy_303_303_303_303:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo", EleAtk = new double[] { 0, 0, 50, 50, 0 } }, // 天阴教杀手 → 一品堂暗杀使
+            new MobDef { Id = "jxm_3081", Name = "Sát thủ Thiên Âm Giáo Đầu Mục", Look = new Look { Body = "human", Model = "jx2:enemy_303_303_303_303:60", Scale = 1.3 }, Hp = 12, Atk = 1.5, Spd = 3, Range = 1.3, AtkCd = 1.1, Xp = 14, Aggro = 6, Elem = "vo", Boss = true, EleAtk = new double[] { 0, 0, 100, 100, 0 } }, // 天阴教杀手头目 → 一品堂暗杀使
+            new MobDef { Id = "jxm_3075", Name = "Giang Hồ Hỗn Hỗn", Look = new Look { Body = "human", Model = "jx2:enemy_105_105_105a:75", Scale = 1.23 }, Hp = 1, Atk = 1, Spd = 3, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo", EleAtk = new double[] { 50, 50, 0, 0, 0 } }, // 江湖混混 → 顶级杀手80
+            new MobDef { Id = "jxm_3079", Name = "Giang Hồ Hỗn Hỗn Đầu Mục", Look = new Look { Body = "human", Model = "jx2:enemy_105_105_105a:75", Scale = 1.6 }, Hp = 12, Atk = 1.5, Spd = 3, Range = 1.3, AtkCd = 1.1, Xp = 14, Aggro = 6, Elem = "vo", Boss = true, EleAtk = new double[] { 100, 100, 0, 0, 0 } }, // 江湖混混头目 → 顶级杀手80
+            new MobDef { Id = "jxm_3076", Name = "Thục Sơn Vượn to", Look = new Look { Body = "human", Model = "jx2:enemy_441_441_441_441:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo", EleAtk = new double[] { 0, 0, 50, 0, 50 } }, // 蜀山巨猿 → 雪猿
+            new MobDef { Id = "jxm_3080", Name = "Thục Sơn Vượn to Đầu Mục", Look = new Look { Body = "human", Model = "jx2:enemy_441_441_441_441:60", Scale = 1.3 }, Hp = 12, Atk = 1.5, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 14, Aggro = 6, Elem = "vo", Boss = true, EleAtk = new double[] { 0, 0, 100, 0, 100 } }, // 蜀山巨猿头目 → 雪猿
+            new MobDef { Id = "jxm_2259", Name = "Ninh Nguyệt Tiên Tử", Look = new Look { Body = "human", Model = "jx2:enemy_077_077_077a:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 3.48, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "thuy", Dmg = "noi", EleAtk = new double[] { 0, 0, 100, 0, 0 } }, // 凝月仙子 → 女剑仙
+            new MobDef { Id = "jxm_2264", Name = "Ninh Nguyệt Tiên Tử Đầu Mục", Look = new Look { Body = "human", Model = "jx2:enemy_077_077_077a:60", Scale = 1.4 }, Hp = 12, Atk = 1.5, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 14, Aggro = 6, Elem = "thuy", Boss = true, EleAtk = new double[] { 15, 15, 100, 15, 15 } }, // 凝月仙子头目 → 女剑仙
+            new MobDef { Id = "jxm_2260", Name = "Ninh Nguyệt Sứ", Look = new Look { Body = "human", Model = "jx2:enemy_076_076_076a:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.48, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "moc", EleAtk = new double[] { 0, 100, 0, 0, 0 } }, // 凝月使 → 女剑客
+            new MobDef { Id = "jxm_2265", Name = "Ninh Nguyệt Sử Đầu Mục", Look = new Look { Body = "human", Model = "jx2:enemy_076_076_076a:60", Scale = 1.3 }, Hp = 12, Atk = 1.5, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 14, Aggro = 6, Elem = "moc", Boss = true, EleAtk = new double[] { 15, 100, 15, 15, 15 } }, // 凝月使头目 → 女剑客
+            new MobDef { Id = "jxm_2261", Name = "Thiên Âm Thích Khách", Look = new Look { Body = "beast", Model = "jx2:enemy_024_024_024b:60", Scale = 0.77 }, Hp = 1, Atk = 1, Spd = 3.48, Range = 1.2, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "kim", EleAtk = new double[] { 100, 0, 0, 0, 0 } }, // 天阴刺客 → 刺客2
+            new MobDef { Id = "jxm_2266", Name = "Thiên Âm Thích Khách Đầu Mục", Look = new Look { Body = "beast", Model = "jx2:enemy_024_024_024b:60", Scale = 1 }, Hp = 12, Atk = 1.5, Spd = 3.16, Range = 1.2, AtkCd = 1.1, Xp = 14, Aggro = 6, Elem = "kim", Boss = true, EleAtk = new double[] { 100, 15, 15, 15, 15 } }, // 天阴刺客头目 → 刺客2
+            new MobDef { Id = "jxm_2263", Name = "Hồ Tinh", Look = new Look { Body = "beast", Model = "jx2:enemy_003_003_003a:60", Scale = 0.77 }, Hp = 1, Atk = 1, Spd = 3.48, Range = 1.2, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "hoa", Dmg = "noi", EleAtk = new double[] { 0, 0, 0, 100, 0 } }, // 狐精 → 狐狸
+            new MobDef { Id = "jxm_2268", Name = "Hồ Tinh Đầu Mục", Look = new Look { Body = "beast", Model = "jx2:enemy_003_003_003a:60", Scale = 1 }, Hp = 12, Atk = 1.5, Spd = 3.16, Range = 1.2, AtkCd = 1.1, Xp = 14, Aggro = 6, Elem = "hoa", Boss = true, EleAtk = new double[] { 15, 15, 15, 100, 15 } }, // 狐精头目 → 狐狸
+            new MobDef { Id = "jxm_2262", Name = "Thạch Tinh", Look = new Look { Body = "human", Model = "jx2:enemy_052_052_052a:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 3.32, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "tho", EleAtk = new double[] { 0, 0, 0, 0, 100 } }, // 石精 → 石人1
+            new MobDef { Id = "jxm_2267", Name = "Thạch Tinh Đầu Mục", Look = new Look { Body = "human", Model = "jx2:enemy_052_052_052a:60", Scale = 1.4 }, Hp = 12, Atk = 1.5, Spd = 2.84, Range = 1.3, AtkCd = 1.1, Xp = 14, Aggro = 6, Elem = "tho", Boss = true, EleAtk = new double[] { 15, 15, 15, 15, 100 } }, // 石精头目 → 石人1
+            new MobDef { Id = "jxm_2217", Name = "Thích Khách Bạch Kỳ", Look = new Look { Body = "human", Model = "jx2:u5bbadb8a:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "moc", EleAtk = new double[] { 0, 120, 0, 0, 0 } }, // 白旗刺客 → 白旗刺客
+            new MobDef { Id = "jxm_2216", Name = "Thích Khách Hồng Kỳ", Look = new Look { Body = "human", Model = "jx2:u67735bf6:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "hoa", EleAtk = new double[] { 0, 0, 0, 120, 0 } }, // 红旗刺客 → 红旗刺客
+            new MobDef { Id = "jxm_2214", Name = "Lam Kỳ Thích Khách", Look = new Look { Body = "human", Model = "jx2:u832849c1:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "thuy", EleAtk = new double[] { 0, 0, 120, 0, 0 } }, // 蓝旗刺客 → 蓝旗刺客
+            new MobDef { Id = "jxm_2215", Name = "Thích Khách Hoàng Kỳ", Look = new Look { Body = "human", Model = "jx2:u02b4c52d:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "kim", EleAtk = new double[] { 120, 0, 0, 0, 0 } }, // 黄旗刺客 → 黄旗刺客
+            new MobDef { Id = "jxm_2218", Name = "Thích Khách Hắc Kỳ", Look = new Look { Body = "human", Model = "jx2:u637a5e07:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "tho", EleAtk = new double[] { 0, 0, 0, 0, 120 } }, // 黑旗刺客 → 黑旗刺客
             new MobDef { Id = "jxm_1419", Name = "Tây Bắc Tráng Hán", Look = new Look { Body = "human", Model = "jx2:enemy_301_301_301_301:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.17, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 西北壮汉 → 西北壮汉
             new MobDef { Id = "jxm_1420", Name = "Tây Bắc Yên Hán", Look = new Look { Body = "human", Model = "jx2:enemy_300_300_300_300:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.17, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 西北烟汉 → 西北烟汉
             new MobDef { Id = "jxm_1423", Name = "Nhất Phẩm Đường ám Sáy Sứ", Look = new Look { Body = "human", Model = "jx2:enemy_303_303_303_303:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 一品堂暗杀使 → 一品堂暗杀使
@@ -300,8 +305,8 @@ namespace LacKiem.Data
             new MobDef { Id = "jxm_154", Name = "Phi Thiên", Look = new Look { Body = "beast", Model = "jx2:enemy_048_048_048c:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.2, AtkCd = 1.5, Xp = 1, Aggro = 4.5, Elem = "vo", EleAtk = new double[] { 0, 0, 0, 50, 0 } }, // 裂岩螭龙 → 飞天3
             new MobDef { Id = "jxm_157", Name = "Yêu Hồ", Look = new Look { Body = "beast", Model = "jx2:enemy_049_049_049c:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.2, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo", EleAtk = new double[] { 0, 0, 0, 50, 0 } }, // 赤炼火狐 → 妖狐3
             new MobDef { Id = "jxm_360", Name = "Cung tượng", Look = new Look { Body = "human", Model = "jx2:enemy_083_083_083c:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.25, Xp = 1, Aggro = 4.5, Elem = "vo", EleAtk = new double[] { 0, 50, 0, 0, 0 } }, // 持弓兵马俑 → 持弓兵马俑
-            new MobDef { Id = "jxm_xbd29ef63", Name = "Binh mã dũng tay không", Look = new Look { Body = "human", Model = "jx2:enemy_037_037b_037b:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 空手兵马佣 → 宋刀兵 (gần nghĩa)
-            new MobDef { Id = "jxm_x865d542d", Name = "Binh mã dũng cầm kiếm", Look = new Look { Body = "human", Model = "jx2:enemy_037_037b_037b:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 持剑兵马佣 → 宋刀兵 (gần nghĩa)
+            new MobDef { Id = "jxm_361", Name = "Đồng tượng", Look = new Look { Body = "human", Model = "jx2:enemy_083_083_083d:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.25, Xp = 1, Aggro = 4.5, Elem = "vo", EleAtk = new double[] { 0, 0, 0, 0, 50 } }, // 空手兵马佣 → 空手兵马俑
+            new MobDef { Id = "jxm_359", Name = "Kiếm tượng", Look = new Look { Body = "human", Model = "jx2:enemy_083_083_083b:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.25, Xp = 1, Aggro = 4.5, Elem = "vo", EleAtk = new double[] { 50, 0, 0, 0, 0 } }, // 持剑兵马佣 → 持剑兵马俑
             new MobDef { Id = "jxm_358", Name = "Thương tượng", Look = new Look { Body = "human", Model = "jx2:enemy_083_083_083a:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.25, Xp = 1, Aggro = 4.5, Elem = "vo", EleAtk = new double[] { 50, 0, 0, 0, 0 } }, // 持戈兵马俑 → 持戈兵马俑
             new MobDef { Id = "jxm_112", Name = "Thuật sĩ ngoại tộc", Look = new Look { Body = "beast", Model = "jx2:enemy_036_036_036a:60", Scale = 1.12 }, Hp = 1, Atk = 1, Spd = 2.6, Range = 1.2, AtkCd = 1.5, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 外族术士 → 外族术士
             new MobDef { Id = "jxm_111", Name = "Sát thủ ngoại tộc", Look = new Look { Body = "beast", Model = "jx2:enemy_036_036_036a:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.2, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "thuy", Dmg = "noi" }, // 外族杀手 → 外族杀手
@@ -318,34 +323,34 @@ namespace LacKiem.Data
             new MobDef { Id = "jxm_1481", Name = "Thủ vệ Khoáng trường", Look = new Look { Body = "human", Model = "jx2:enemy_175_175_175a:60", Scale = 1.3 }, Hp = 12, Atk = 1.5, Spd = 3.64, Range = 1.3, AtkCd = 1.1, Xp = 14, Aggro = 6, Elem = "vo", Boss = true }, // 矿山守卫 → 矿山守卫
             new MobDef { Id = "jxm_1482", Name = "Thủ vệ kho lương", Look = new Look { Body = "human", Model = "jx2:enemy_175_175_175a:60", Scale = 1.3 }, Hp = 12, Atk = 1.5, Spd = 3.64, Range = 1.3, AtkCd = 1.1, Xp = 14, Aggro = 6, Elem = "vo", Boss = true }, // 粮仓守卫 → 粮仓守卫
             new MobDef { Id = "jxm_1480", Name = "Thủ vệ trại ngựa", Look = new Look { Body = "human", Model = "jx2:enemy_175_175_175a:60", Scale = 1.3 }, Hp = 12, Atk = 1.5, Spd = 3.64, Range = 1.3, AtkCd = 1.1, Xp = 14, Aggro = 6, Elem = "vo", Boss = true }, // 马厩守卫 → 马厩守卫
-            new MobDef { Id = "jxm_x02e2a986", Name = "Tăng nhân Bạch Linh Tự", Look = new Look { Body = "human", Model = "jx2:passby_024_024d_024d:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 白灵寺僧人 → 少林僧人 (gần nghĩa)
-            new MobDef { Id = "jxm_x6a49cd57", Name = "Phản quân hoàng tộc", Look = new Look { Body = "human", Model = "jx2:enemy_039_039_039a:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 皇族叛军 → 叛军卫兵 (gần nghĩa)
-            new MobDef { Id = "jxm_x28b4ddff", Name = "Tướng lĩnh hoàng tộc", Look = new Look { Body = "beast", Model = "jx2:enemy_038_038_038a:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.2, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 皇族将领 → 西夏将领1 (gần nghĩa)
-            new MobDef { Id = "jxm_x8b7d2c76", Name = "Giáo chúng Thần Đàn", Look = new Look { Body = "human", Model = "jx2:enemy_034_034_034a:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 辰坛教众 → 蚩火教徒 (gần nghĩa)
-            new MobDef { Id = "jxm_x8d80a2c6", Name = "Thuật sĩ Thần Đàn", Look = new Look { Body = "beast", Model = "jx2:enemy_036_036_036a:60", Scale = 1.12 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.2, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 辰坛术士 → 外族术士 (gần nghĩa)
-            new MobDef { Id = "jxm_x71386260", Name = "Trường mao tượng", Look = new Look { Body = "beast", Model = "jx2:enemy_167_167_167a:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.2, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 长毛象 → 野毛象 (gần nghĩa)
-            new MobDef { Id = "jxm_xef7da72f", Name = "Tống binh ma hóa", Look = new Look { Body = "human", Model = "jx2:enemy_037_037b_037b:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 魔化宋兵 → 宋刀兵 (gần nghĩa)
-            new MobDef { Id = "jxm_x858f51ce", Name = "Liêu binh ma hóa", Look = new Look { Body = "human", Model = "jx2:enemy_038_038b_038b:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 魔化辽兵 → 金刀兵 (gần nghĩa)
-            new MobDef { Id = "jxm_x92a5775e", Name = "Bộ tộc phản loạn", Look = new Look { Body = "human", Model = "jx2:enemy_035_035b_035b:80", Scale = 1.38 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 叛乱部族 → 鹰戈部落武师 (gần nghĩa)
-            new MobDef { Id = "jxm_x4b732516", Name = "Giáo chúng Nguyệt Đàn", Look = new Look { Body = "human", Model = "jx2:enemy_034_034_034a:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 月坛教众 → 蚩火教徒 (gần nghĩa)
-            new MobDef { Id = "jxm_x4d8eaba6", Name = "Thuật sĩ Nguyệt Đàn", Look = new Look { Body = "beast", Model = "jx2:enemy_036_036_036a:60", Scale = 1.12 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.2, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 月坛术士 → 外族术士 (gần nghĩa)
-            new MobDef { Id = "jxm_x1016055a", Name = "Thương ưng", Look = new Look { Body = "human", Model = "jx2:enemy_ying_ying_ying:30", Scale = 1.23 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 苍鹰 → 大鹰 (gần nghĩa)
-            new MobDef { Id = "jxm_x67d21660", Name = "Dã nhân", Look = new Look { Body = "human", Model = "jx2:enemy_012_012_012a:60", Scale = 0.77 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 野人 → 巨猿 (gần nghĩa)
-            new MobDef { Id = "jxm_xcbb0d945", Name = "Mao ngưu cao nguyên", Look = new Look { Body = "beast", Model = "jx2:enemy_165_165_165a:60", Scale = 1.15 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.2, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 高原牦牛 → 野牦牛 (gần nghĩa)
-            new MobDef { Id = "jxm_x30d1662b", Name = "Phản quân vệ thú", Look = new Look { Body = "human", Model = "jx2:enemy_039_039_039a:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 卫戍叛军 → 叛军卫兵 (gần nghĩa)
-            new MobDef { Id = "jxm_xd92f7f92", Name = "Thủ lĩnh vệ thú", Look = new Look { Body = "human", Model = "jx2:enemy_017_017_017e:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 卫戍首领 → 西夏将领2 (gần nghĩa)
-            new MobDef { Id = "jxm_x9d01044b", Name = "Giáo chúng Tinh Đàn", Look = new Look { Body = "human", Model = "jx2:enemy_034_034_034a:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 星坛教众 → 蚩火教徒 (gần nghĩa)
-            new MobDef { Id = "jxm_x9bfc8afb", Name = "Thuật sĩ Tinh Đàn", Look = new Look { Body = "beast", Model = "jx2:enemy_036_036_036a:60", Scale = 1.12 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.2, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 星坛术士 → 外族术士 (gần nghĩa)
-            new MobDef { Id = "jxm_x0fc6351b", Name = "Phản quân chất tử", Look = new Look { Body = "human", Model = "jx2:enemy_039_039_039a:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 质子叛军 → 叛军卫兵 (gần nghĩa)
-            new MobDef { Id = "jxm_x4d3b25b3", Name = "Tướng lĩnh chất tử", Look = new Look { Body = "beast", Model = "jx2:enemy_038_038_038a:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.2, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 质子将领 → 西夏将领1 (gần nghĩa)
-            new MobDef { Id = "jxm_x30f2edee", Name = "Sơn tặc trên vách", Look = new Look { Body = "human", Model = "jx2:enemy_017_017_017e:60", Scale = 1.04 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 崖上山贼 → 山贼 (gần nghĩa)
-            new MobDef { Id = "jxm_x635c2c80", Name = "Hộ pháp Nhật Đàn", Look = new Look { Body = "human", Model = "jx2:passby_044_044_044a:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 日坛护法 → 明教护法 (gần nghĩa)
-            new MobDef { Id = "jxm_x3c438bf9", Name = "Hộ pháp Tinh Đàn", Look = new Look { Body = "human", Model = "jx2:passby_044_044_044a:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 星坛护法 → 明教护法 (gần nghĩa)
-            new MobDef { Id = "jxm_xea31aaa4", Name = "Hộ pháp Nguyệt Đàn", Look = new Look { Body = "human", Model = "jx2:passby_044_044_044a:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 月坛护法 → 明教护法 (gần nghĩa)
-            new MobDef { Id = "jxm_xf0e1521b", Name = "Tiểu nhân giang hồ", Look = new Look { Body = "beast", Model = "jx2:enemy_020_020_020d:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.2, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 江湖宵小 → 暗贼 (gần nghĩa)
-            new MobDef { Id = "jxm_x5f6e5a93", Name = "Ác đồ lưu vong", Look = new Look { Body = "human", Model = "jx2:enemy_017_017_017e:60", Scale = 1.04 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 流亡恶徒 → 山贼 (gần nghĩa)
-            new MobDef { Id = "jxm_xaa8d90c3", Name = "Môn nhân Hoa Tông", Look = new Look { Body = "human", Model = "jx2:passby_031_031d_031d:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 花宗门人 → 武当门人 (gần nghĩa)
-            new MobDef { Id = "jxm_x2a3fa3c4", Name = "Hộ pháp Thần Đàn", Look = new Look { Body = "human", Model = "jx2:passby_044_044_044a:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 辰坛护法 → 明教护法 (gần nghĩa)
+            new MobDef { Id = "jxm_2449", Name = "Bạch Linh Tự Tăng Nhân", Look = new Look { Body = "human", Model = "jx2:enemy_328_328_328_328:60", Scale = 1.23 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 白灵寺僧人 → 男狐妖
+            new MobDef { Id = "jxm_2450", Name = "Hoàng Tộc Phản Quân", Look = new Look { Body = "human", Model = "jx2:enemy_169_169_169b:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 皇族叛军 → 龙象法僧
+            new MobDef { Id = "jxm_2451", Name = "Hoàng Tộc Tướng Lĩnh", Look = new Look { Body = "human", Model = "jx2:enemy_060_060_060a:80", Scale = 1.38 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 皇族将领 → 猴盾
+            new MobDef { Id = "jxm_2447", Name = "Thần Đàn Giáo Chúng", Look = new Look { Body = "human", Model = "jx2:enemy_328_328_328_328:60", Scale = 1.23 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 辰坛教众 → 男狐妖
+            new MobDef { Id = "jxm_2448", Name = "Thần Đàn Thuật Sĩ", Look = new Look { Body = "human", Model = "jx2:enemy_329_329_329_329:60", Scale = 1.23 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 辰坛术士 → 女狐仙
+            new MobDef { Id = "jxm_2452", Name = "Trường Mao Tượng", Look = new Look { Body = "beast", Model = "jx2:enemy_167_167_167a:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.2, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 长毛象 → 野毛象
+            new MobDef { Id = "jxm_2665", Name = "ZM_mohuasongbing", Look = new Look { Body = "human", Model = "jx2:enemy_037_037a_037a:60", Scale = 1 }, Hp = 1.6, Atk = 1.15, Spd = 2.6, Range = 1.3, AtkCd = 1.1, Xp = 1.6, Aggro = 4.5, Elem = "hoa" }, // 魔化宋兵 → 宋枪兵
+            new MobDef { Id = "jxm_2666", Name = "ZM_mohualiaobing", Look = new Look { Body = "human", Model = "jx2:enemy_038_038b_038b:60", Scale = 1.08 }, Hp = 1.6, Atk = 1.15, Spd = 2.6, Range = 1.3, AtkCd = 1.1, Xp = 1.6, Aggro = 4.5, Elem = "tho" }, // 魔化辽兵 → 金刀兵
+            new MobDef { Id = "jxm_2440", Name = "Bộ tộc phản loạn", Look = new Look { Body = "human", Model = "jx2:enemy_305_305_305_305:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 叛乱部族 → 西夏勇士
+            new MobDef { Id = "jxm_2436", Name = "Nguyệt Đàn Giáo Chúng", Look = new Look { Body = "human", Model = "jx2:enemy_172_172_172b:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 月坛教众 → 蚩火护法
+            new MobDef { Id = "jxm_2437", Name = "Nguyệt Đàn Thuật Sĩ", Look = new Look { Body = "human", Model = "jx2:enemy_172_172_172c:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 月坛术士 → 蚩火大护法
+            new MobDef { Id = "jxm_2438", Name = "Thương Ưng", Look = new Look { Body = "human", Model = "jx2:enemy_014_014_014a:60", Scale = 0.77 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 苍鹰 → 突鹰
+            new MobDef { Id = "jxm_2435", Name = "Dã nhân", Look = new Look { Body = "human", Model = "jx2:enemy_441_441_441_441:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 野人 → 雪猿
+            new MobDef { Id = "jxm_2439", Name = "Mao ngưu cao nguyên", Look = new Look { Body = "beast", Model = "jx2:enemy_165_165_165a:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.2, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 高原牦牛 → 苗岭野牦牛
+            new MobDef { Id = "jxm_2443", Name = "Vệ Thú Phản Quân", Look = new Look { Body = "human", Model = "jx2:enemy_305_305_305b_305:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 卫戍叛军 → 西夏武士
+            new MobDef { Id = "jxm_2444", Name = "Vệ Thú Thủ Lĩnh", Look = new Look { Body = "beast", Model = "jx2:enemy_021_021_021a:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.2, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 卫戍首领 → 剑客
+            new MobDef { Id = "jxm_2441", Name = "Tinh Đàn Giáo Chúng", Look = new Look { Body = "human", Model = "jx2:enemy_320_320_320_320:70", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 星坛教众 → 五行使金
+            new MobDef { Id = "jxm_2442", Name = "Tinh Đàn Thuật Sĩ", Look = new Look { Body = "human", Model = "jx2:enemy_030_030_030b:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 星坛术士 → 明月使关卡
+            new MobDef { Id = "jxm_2445", Name = "Chất Tử Phản Quân", Look = new Look { Body = "human", Model = "jx2:enemy_030_030_030a:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 质子叛军 → 明教右护法
+            new MobDef { Id = "jxm_2446", Name = "Chất Tử Tướng Lĩnh", Look = new Look { Body = "human", Model = "jx2:enemy_030_030_030b:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 质子将领 → 黑袍使者1
+            new MobDef { Id = "jxm_2508", Name = "Nhai Thượng Sơn Tặc", Look = new Look { Body = "human", Model = "jx2:enemy_017_017_017e:60", Scale = 1.04 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 崖上山贼 → 山贼
+            new MobDef { Id = "jxm_2502", Name = "Nhật đàn hộ pháp", Look = new Look { Body = "human", Model = "jx2:u67735bf6:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 日坛护法 → 红旗刺客
+            new MobDef { Id = "jxm_2504", Name = "Tinh Đàn Hộ Pháp", Look = new Look { Body = "human", Model = "jx2:u832849c1:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 星坛护法 → 蓝旗刺客
+            new MobDef { Id = "jxm_2503", Name = "Nguyệt Đàn Hộ Pháp", Look = new Look { Body = "human", Model = "jx2:u637a5e07:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 月坛护法 → 黑旗刺客
+            new MobDef { Id = "jxm_2507", Name = "Giang Hồ Tiêu Tiểu", Look = new Look { Body = "human", Model = "jx2:enemy_019_019_019b:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 江湖宵小 → 北绿林山大王
+            new MobDef { Id = "jxm_2506", Name = "Lưu Vong ác Đồ", Look = new Look { Body = "human", Model = "jx2:enemy_017_017_017e:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 流亡恶徒 → 北绿林山贼
+            new MobDef { Id = "jxm_2509", Name = "Hoa Tông Môn Nhân", Look = new Look { Body = "human", Model = "jx2:enemy_131_131_131b:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 花宗门人 → 驭毒阴姬
+            new MobDef { Id = "jxm_2505", Name = "Thần Đàn Hộ Pháp", Look = new Look { Body = "human", Model = "jx2:u5bbadb8a:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 辰坛护法 → 白旗刺客
             new MobDef { Id = "jxm_xce9637c5", Name = "Hộ liên nhân Thiên Âm", Look = new Look { Body = "beast", Model = "jx2:enemy_036_036_036a:60", Scale = 1.08 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.2, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 天阴护莲人 → 天阴杀手 (gần nghĩa)
             new MobDef { Id = "jxm_x2da9431b", Name = "Đỗ quyên", Look = new Look { Body = "human", Model = "jx2:enemy_ying_ying_ying:10", Scale = 0.62 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 杜鹃 → 小鹰 (gần nghĩa)
             new MobDef { Id = "jxm_xa7cb9d0f", Name = "Thánh đồ kim thân", Look = new Look { Body = "human", Model = "jx2:passby_044_044_044a:60", Scale = 1 }, Hp = 1, Atk = 1, Spd = 2.84, Range = 1.3, AtkCd = 1.12, Xp = 1, Aggro = 4.5, Elem = "vo" }, // 金身圣徒 → 明教护法 (gần nghĩa)
@@ -424,7 +429,6 @@ namespace LacKiem.Data
             ["夺宝人"] = "jxm_1430",
             ["腐尸"] = "jxm_146",
             ["行尸"] = "jxm_147",
-            ["密探"] = "jxm_1474",
             ["回风寨杂兵"] = "jxm_1477",
             ["回风寨精英"] = "jxm_1478",
             ["回风寨队长"] = "jxm_1479",
@@ -435,6 +439,8 @@ namespace LacKiem.Data
             ["回风寨统领"] = "jxm_1484",
             ["大黄蜂"] = "jxm_15",
             ["玉蜂"] = "jxm_15",
+            ["白非"] = "jxm_1535",
+            ["紫嫣"] = "jxm_1536",
             ["裂岩螭龙"] = "jxm_154",
             ["灵狐"] = "jxm_156",
             ["赤炼火狐"] = "jxm_157",
@@ -443,43 +449,83 @@ namespace LacKiem.Data
             ["冰怪"] = "jxm_160",
             ["虫怪"] = "jxm_161",
             ["虫怪王"] = "jxm_162",
-            ["鬼将军"] = "jxm_1626",
+            ["石人"] = "jxm_164",
             ["狐狸"] = "jxm_17",
             ["火麒麟"] = "jxm_170",
             ["玉麒麟"] = "jxm_171",
             ["东海水族"] = "jxm_173",
             ["东海水族士兵"] = "jxm_174",
-            ["血骷髅"] = "jxm_176",
             ["怨鬼"] = "jxm_177",
             ["恶鬼"] = "jxm_178",
             ["银狐"] = "jxm_18",
             ["幽魂"] = "jxm_180",
+            ["树怪"] = "jxm_182",
             ["机关木人"] = "jxm_185",
             ["机关铜人"] = "jxm_186",
             ["天兵"] = "jxm_187",
             ["饿狼"] = "jxm_19",
             ["冰心女"] = "jxm_191",
-            ["伞仙子"] = "jxm_1975",
-            ["琴仙子"] = "jxm_1976",
-            ["笛仙子"] = "jxm_1977",
-            ["琵琶仙子"] = "jxm_1978",
+            ["血骷髅"] = "jxm_203",
             ["兔子"] = "jxm_208",
             ["毒蜘蛛"] = "jxm_21",
             ["蜘蛛"] = "jxm_21",
             ["野猪"] = "jxm_210",
+            ["蓝旗刺客"] = "jxm_2214",
+            ["黄旗刺客"] = "jxm_2215",
+            ["红旗刺客"] = "jxm_2216",
+            ["白旗刺客"] = "jxm_2217",
+            ["黑旗刺客"] = "jxm_2218",
+            ["凝月仙子"] = "jxm_2259",
+            ["凝月使"] = "jxm_2260",
+            ["天阴刺客"] = "jxm_2261",
+            ["石精"] = "jxm_2262",
+            ["狐精"] = "jxm_2263",
+            ["凝月仙子头目"] = "jxm_2264",
+            ["凝月使头目"] = "jxm_2265",
+            ["天阴刺客头目"] = "jxm_2266",
+            ["石精头目"] = "jxm_2267",
+            ["狐精头目"] = "jxm_2268",
             ["天蝎"] = "jxm_24",
-            ["白非"] = "jxm_2447",
-            ["紫嫣"] = "jxm_2448",
-            ["高逑"] = "jxm_2455",
-            ["蓝旗刺客"] = "jxm_2530",
-            ["黄旗刺客"] = "jxm_2531",
-            ["红旗刺客"] = "jxm_2532",
-            ["白旗刺客"] = "jxm_2533",
-            ["黑旗刺客"] = "jxm_2534",
+            ["野人"] = "jxm_2435",
+            ["月坛教众"] = "jxm_2436",
+            ["月坛术士"] = "jxm_2437",
+            ["苍鹰"] = "jxm_2438",
+            ["高原牦牛"] = "jxm_2439",
+            ["叛乱部族"] = "jxm_2440",
+            ["星坛教众"] = "jxm_2441",
+            ["星坛术士"] = "jxm_2442",
+            ["卫戍叛军"] = "jxm_2443",
+            ["卫戍首领"] = "jxm_2444",
+            ["质子叛军"] = "jxm_2445",
+            ["质子将领"] = "jxm_2446",
+            ["辰坛教众"] = "jxm_2447",
+            ["辰坛术士"] = "jxm_2448",
+            ["白灵寺僧人"] = "jxm_2449",
+            ["皇族叛军"] = "jxm_2450",
+            ["皇族将领"] = "jxm_2451",
+            ["长毛象"] = "jxm_2452",
+            ["日坛护法"] = "jxm_2502",
+            ["月坛护法"] = "jxm_2503",
+            ["星坛护法"] = "jxm_2504",
+            ["辰坛护法"] = "jxm_2505",
+            ["流亡恶徒"] = "jxm_2506",
+            ["江湖宵小"] = "jxm_2507",
+            ["崖上山贼"] = "jxm_2508",
+            ["花宗门人"] = "jxm_2509",
             ["铁甲虫"] = "jxm_26",
+            ["魔化宋兵"] = "jxm_2665",
+            ["魔化辽兵"] = "jxm_2666",
             ["金甲虫"] = "jxm_27",
             ["老虎"] = "jxm_28",
             ["灰熊"] = "jxm_30",
+            ["江湖混混"] = "jxm_3075",
+            ["蜀山巨猿"] = "jxm_3076",
+            ["天阴教杀手"] = "jxm_3077",
+            ["天阴教密探"] = "jxm_3078",
+            ["江湖混混头目"] = "jxm_3079",
+            ["蜀山巨猿头目"] = "jxm_3080",
+            ["天阴教杀手头目"] = "jxm_3081",
+            ["天阴教密探头目"] = "jxm_3082",
             ["毒蟾蜍"] = "jxm_32",
             ["野兔"] = "jxm_328",
             ["灰兔"] = "jxm_329",
@@ -492,7 +538,11 @@ namespace LacKiem.Data
             ["女剑客"] = "jxm_336",
             ["女剑豪"] = "jxm_338",
             ["剑仙子"] = "jxm_339",
+            ["笛仙子"] = "jxm_340",
             ["箫仙子"] = "jxm_341",
+            ["琵琶仙子"] = "jxm_342",
+            ["琴仙子"] = "jxm_343",
+            ["伞仙子"] = "jxm_344",
             ["马猴"] = "jxm_345",
             ["苍猿"] = "jxm_346",
             ["小红刀鬼"] = "jxm_347",
@@ -503,7 +553,9 @@ namespace LacKiem.Data
             ["冤魂"] = "jxm_354",
             ["孽魂"] = "jxm_355",
             ["持戈兵马俑"] = "jxm_358",
+            ["持剑兵马佣"] = "jxm_359",
             ["持弓兵马俑"] = "jxm_360",
+            ["空手兵马佣"] = "jxm_361",
             ["幻武刀者"] = "jxm_362",
             ["幻武剑者"] = "jxm_363",
             ["幻武枪者"] = "jxm_364",
@@ -519,10 +571,12 @@ namespace LacKiem.Data
             ["海鳄"] = "jxm_39",
             ["吴越老祖"] = "jxm_391",
             ["夜叉鸦"] = "jxm_392",
+            ["鬼将军"] = "jxm_393",
             ["木人"] = "jxm_394",
             ["铜人"] = "jxm_395",
             ["恶吏"] = "jxm_396",
             ["捕快"] = "jxm_397",
+            ["密探"] = "jxm_398",
             ["剑魂"] = "jxm_399",
             ["乌蒙部少女"] = "jxm_404",
             ["荒漠刀客"] = "jxm_406",
@@ -541,6 +595,7 @@ namespace LacKiem.Data
             ["官差"] = "jxm_523",
             ["官兵"] = "jxm_524",
             ["王伦"] = "jxm_525",
+            ["高逑"] = "jxm_528",
             ["宋河"] = "jxm_529",
             ["李鬼"] = "jxm_530",
             ["夏无离"] = "jxm_531",
@@ -578,209 +633,159 @@ namespace LacKiem.Data
             ["明月使"] = "jxm_91",
             ["明教奸细"] = "jxm_94",
             ["明教叛徒"] = "jxm_95",
-            ["白灵寺僧人"] = "jxm_x02e2a986",
-            ["江湖混混头目"] = "jxm_x0e56c731",
-            ["质子叛军"] = "jxm_x0fc6351b",
-            ["苍鹰"] = "jxm_x1016055a",
-            ["狐精头目"] = "jxm_x1683fb30",
-            ["凝月仙子头目"] = "jxm_x21f8cf52",
-            ["皇族将领"] = "jxm_x28b4ddff",
-            ["辰坛护法"] = "jxm_x2a3fa3c4",
             ["杜鹃"] = "jxm_x2da9431b",
-            ["卫戍叛军"] = "jxm_x30d1662b",
-            ["崖上山贼"] = "jxm_x30f2edee",
-            ["凝月使头目"] = "jxm_x3168218a",
-            ["凝月使"] = "jxm_x33aa31e1",
-            ["天阴教杀手"] = "jxm_x34b8e846",
-            ["星坛护法"] = "jxm_x3c438bf9",
             ["铁头机关兽"] = "jxm_x47b7e250",
-            ["月坛教众"] = "jxm_x4b732516",
-            ["质子将领"] = "jxm_x4d3b25b3",
-            ["月坛术士"] = "jxm_x4d8eaba6",
-            ["流亡恶徒"] = "jxm_x5f6e5a93",
-            ["蜀山巨猿"] = "jxm_x5f7bf59c",
-            ["日坛护法"] = "jxm_x635c2c80",
-            ["野人"] = "jxm_x67d21660",
-            ["皇族叛军"] = "jxm_x6a49cd57",
-            ["长毛象"] = "jxm_x71386260",
-            ["天阴教杀手头目"] = "jxm_x851cebf9",
-            ["魔化辽兵"] = "jxm_x858f51ce",
-            ["持剑兵马佣"] = "jxm_x865d542d",
-            ["江湖混混"] = "jxm_x86fe49e1",
-            ["辰坛教众"] = "jxm_x8b7d2c76",
-            ["辰坛术士"] = "jxm_x8d80a2c6",
-            ["叛乱部族"] = "jxm_x92a5775e",
-            ["天阴教密探"] = "jxm_x97304f07",
-            ["天阴刺客头目"] = "jxm_x97b7794e",
-            ["星坛术士"] = "jxm_x9bfc8afb",
-            ["星坛教众"] = "jxm_x9d01044b",
             ["金身圣徒"] = "jxm_xa7cb9d0f",
-            ["石精头目"] = "jxm_xa8ee998a",
-            ["花宗门人"] = "jxm_xaa8d90c3",
-            ["空手兵马佣"] = "jxm_xbd29ef63",
-            ["天阴教密探头目"] = "jxm_xc6067f55",
-            ["高原牦牛"] = "jxm_xcbb0d945",
             ["天阴护莲人"] = "jxm_xce9637c5",
-            ["石精"] = "jxm_xd1d23275",
-            ["树怪"] = "jxm_xd288d63b",
-            ["狐精"] = "jxm_xd4170200",
-            ["卫戍首领"] = "jxm_xd92f7f92",
             ["千年树人"] = "jxm_xd9bed232",
-            ["天阴刺客"] = "jxm_xdf2499e8",
-            ["蜀山巨猿头目"] = "jxm_xe2bcbe7a",
-            ["石人"] = "jxm_xe5058d5d",
-            ["凝月仙子"] = "jxm_xe5eeab16",
-            ["月坛护法"] = "jxm_xea31aaa4",
-            ["魔化宋兵"] = "jxm_xef7da72f",
             ["血蝠"] = "jxm_xf074a875",
-            ["江湖宵小"] = "jxm_xf0e1521b",
         };
 
-        /// <summary>Quái của từng map gốc (id map JX2) theo NpcSort, giữ thứ tự trong tệp ini</summary>
+        /// <summary>Quái của từng map gốc (id map JX2) theo NpcSort, giữ thứ tự trong tệp ini; mẫu và cấp theo server (Tools/Jx2Gen/gen_npcs.py)</summary>
         public static readonly Dictionary<int, Jx2Sort[]> SORTS = new Dictionary<int, Jx2Sort[]>
         {
-            [101] = new[] { new Jx2Sort { Mob = "jxm_187", Lo = 1, Hi = 5, Number = 40 }, new Jx2Sort { Mob = "jxm_39", Lo = 8, Hi = 10, Number = 50 } },
-            [102] = new[] { new Jx2Sort { Mob = "jxm_16", Lo = 1, Hi = 5, Number = 80 }, new Jx2Sort { Mob = "jxm_27", Lo = 8, Hi = 10, Number = 90 } },
-            [103] = new[] { new Jx2Sort { Mob = "jxm_173", Lo = 1, Hi = 5, Number = 120 }, new Jx2Sort { Mob = "jxm_174", Lo = 8, Hi = 10, Number = 115 } },
-            [104] = new[] { new Jx2Sort { Mob = "jxm_103", Lo = 1, Hi = 5, Number = 40 }, new Jx2Sort { Mob = "jxm_102", Lo = 8, Hi = 10, Number = 50 } },
-            [105] = new[] { new Jx2Sort { Mob = "jxm_328", Lo = 1, Hi = 5, Number = 55 }, new Jx2Sort { Mob = "jxm_329", Lo = 8, Hi = 10, Number = 70 }, new Jx2Sort { Mob = "jxm_330", Lo = 8, Hi = 10, Number = 1 }, new Jx2Sort { Mob = "jxm_48", Lo = 20, Hi = 20, Number = 55 }, new Jx2Sort { Mob = "jxm_210", Lo = 20, Hi = 20, Number = 50 } },
-            [106] = new[] { new Jx2Sort { Mob = "jxm_17", Lo = 1, Hi = 5, Number = 80 }, new Jx2Sort { Mob = "jxm_56", Lo = 8, Hi = 10, Number = 70 }, new Jx2Sort { Mob = "jxm_41", Lo = 8, Hi = 10, Number = 40 } },
-            [107] = new[] { new Jx2Sort { Mob = "jxm_346", Lo = 1, Hi = 5, Number = 100 }, new Jx2Sort { Mob = "jxm_18", Lo = 8, Hi = 10, Number = 105 } },
-            [108] = new[] { new Jx2Sort { Mob = "jxm_46", Lo = 1, Hi = 5, Number = 60 }, new Jx2Sort { Mob = "jxm_26", Lo = 8, Hi = 10, Number = 50 }, new Jx2Sort { Mob = "jxm_331", Lo = 8, Hi = 10, Number = 35 }, new Jx2Sort { Mob = "jxm_332", Lo = 20, Hi = 20, Number = 30 } },
-            [109] = new[] { new Jx2Sort { Mob = "jxm_100", Lo = 1, Hi = 5, Number = 280 } },
-            [110] = new[] { new Jx2Sort { Mob = "jxm_712", Lo = 1, Hi = 5, Number = 280 } },
-            [111] = new[] { new Jx2Sort { Mob = "jxm_707", Lo = 1, Hi = 5, Number = 110 }, new Jx2Sort { Mob = "jxm_708", Lo = 8, Hi = 10, Number = 80 }, new Jx2Sort { Mob = "jxm_709", Lo = 8, Hi = 10, Number = 1 } },
-            [112] = new[] { new Jx2Sort { Mob = "jxm_130", Lo = 1, Hi = 5, Number = 200 } },
-            [113] = new[] { new Jx2Sort { Mob = "jxm_711", Lo = 1, Hi = 5, Number = 120 } },
-            [114] = new[] { new Jx2Sort { Mob = "jxm_1978", Lo = 1, Hi = 5, Number = 90 }, new Jx2Sort { Mob = "jxm_341", Lo = 8, Hi = 10, Number = 70 } },
-            [115] = new[] { new Jx2Sort { Mob = "jxm_1975", Lo = 1, Hi = 5, Number = 80 }, new Jx2Sort { Mob = "jxm_1976", Lo = 8, Hi = 10, Number = 80 } },
-            [116] = new[] { new Jx2Sort { Mob = "jxm_1977", Lo = 1, Hi = 5, Number = 35 }, new Jx2Sort { Mob = "jxm_339", Lo = 8, Hi = 10, Number = 50 } },
-            [117] = new[] { new Jx2Sort { Mob = "jxm_187", Lo = 1, Hi = 5, Number = 40 }, new Jx2Sort { Mob = "jxm_39", Lo = 8, Hi = 10, Number = 50 } },
-            [118] = new[] { new Jx2Sort { Mob = "jxm_2447", Lo = 15, Hi = 15, Number = 150 }, new Jx2Sort { Mob = "jxm_2448", Lo = 20, Hi = 20, Number = 150 } },
-            [151] = new[] { new Jx2Sort { Mob = "jxm_32", Lo = 1, Hi = 5, Number = 50 }, new Jx2Sort { Mob = "jxm_38", Lo = 8, Hi = 10, Number = 60 }, new Jx2Sort { Mob = "jxm_24", Lo = 8, Hi = 10, Number = 50 }, new Jx2Sort { Mob = "jxm_706", Lo = 20, Hi = 20, Number = 40 } },
-            [201] = new[] { new Jx2Sort { Mob = "jxm_328", Lo = 15, Hi = 15, Number = 80 }, new Jx2Sort { Mob = "jxm_329", Lo = 20, Hi = 20, Number = 120 }, new Jx2Sort { Mob = "jxm_330", Lo = 20, Hi = 20, Number = 1 }, new Jx2Sort { Mob = "jxm_46", Lo = 20, Hi = 20, Number = 50 }, new Jx2Sort { Mob = "jxm_48", Lo = 20, Hi = 20, Number = 50 }, new Jx2Sort { Mob = "jxm_500", Lo = 20, Hi = 20, Number = 0 }, new Jx2Sort { Mob = "jxm_517", Lo = 20, Hi = 20, Number = 0 } },
-            [202] = new[] { new Jx2Sort { Mob = "jxm_210", Lo = 12, Hi = 12, Number = 110 }, new Jx2Sort { Mob = "jxm_15", Lo = 15, Hi = 15, Number = 60 }, new Jx2Sort { Mob = "jxm_26", Lo = 18, Hi = 18, Number = 80 }, new Jx2Sort { Mob = "jxm_46", Lo = 20, Hi = 20, Number = 40 }, new Jx2Sort { Mob = "jxm_396", Lo = 30, Hi = 30, Number = 20 } },
-            [203] = new[] { new Jx2Sort { Mob = "jxm_328", Lo = 15, Hi = 15, Number = 45 }, new Jx2Sort { Mob = "jxm_329", Lo = 20, Hi = 20, Number = 80 }, new Jx2Sort { Mob = "jxm_330", Lo = 20, Hi = 20, Number = 1 }, new Jx2Sort { Mob = "jxm_46", Lo = 20, Hi = 20, Number = 40 }, new Jx2Sort { Mob = "jxm_48", Lo = 20, Hi = 20, Number = 40 }, new Jx2Sort { Mob = "jxm_500", Lo = 20, Hi = 20, Number = 0 }, new Jx2Sort { Mob = "jxm_517", Lo = 20, Hi = 20, Number = 0 } },
-            [204] = new[] { new Jx2Sort { Mob = "jxm_28", Lo = 20, Hi = 20, Number = 150 }, new Jx2Sort { Mob = "jxm_378", Lo = 40, Hi = 40, Number = 1 }, new Jx2Sort { Mob = "jxm_210", Lo = 40, Hi = 40, Number = 300 } },
-            [205] = new[] { new Jx2Sort { Mob = "jxm_328", Lo = 15, Hi = 15, Number = 85 }, new Jx2Sort { Mob = "jxm_329", Lo = 20, Hi = 20, Number = 110 }, new Jx2Sort { Mob = "jxm_330", Lo = 20, Hi = 20, Number = 1 }, new Jx2Sort { Mob = "jxm_46", Lo = 20, Hi = 20, Number = 60 }, new Jx2Sort { Mob = "jxm_48", Lo = 20, Hi = 20, Number = 55 }, new Jx2Sort { Mob = "jxm_500", Lo = 20, Hi = 20, Number = 0 }, new Jx2Sort { Mob = "jxm_331", Lo = 20, Hi = 20, Number = 35 } },
-            [207] = new[] { new Jx2Sort { Mob = "jxm_19", Lo = 30, Hi = 30, Number = 140 }, new Jx2Sort { Mob = "jxm_28", Lo = 30, Hi = 30, Number = 70 }, new Jx2Sort { Mob = "jxm_378", Lo = 40, Hi = 40, Number = 1 }, new Jx2Sort { Mob = "jxm_367", Lo = 40, Hi = 40, Number = 15 }, new Jx2Sort { Mob = "jxm_83", Lo = 40, Hi = 40, Number = 0 }, new Jx2Sort { Mob = "jxm_366", Lo = 40, Hi = 40, Number = 10 } },
-            [208] = new[] { new Jx2Sort { Mob = "jxm_116", Lo = 40, Hi = 40, Number = 20 }, new Jx2Sort { Mob = "jxm_115", Lo = 40, Hi = 40, Number = 10 }, new Jx2Sort { Mob = "jxm_50", Lo = 30, Hi = 30, Number = 100 }, new Jx2Sort { Mob = "jxm_69", Lo = 40, Hi = 40, Number = 50 }, new Jx2Sort { Mob = "jxm_80", Lo = 60, Hi = 60, Number = 0 }, new Jx2Sort { Mob = "jxm_1474", Lo = 60, Hi = 60, Number = 10 }, new Jx2Sort { Mob = "jxm_524", Lo = 60, Hi = 60, Number = 5 }, new Jx2Sort { Mob = "jxm_2455", Lo = 60, Hi = 60, Number = 1 }, new Jx2Sort { Mob = "jxm_529", Lo = 60, Hi = 60, Number = 1 }, new Jx2Sort { Mob = "jxm_530", Lo = 60, Hi = 60, Number = 1 } },
-            [209] = new[] { new Jx2Sort { Mob = "jxm_61", Lo = 15, Hi = 15, Number = 120 }, new Jx2Sort { Mob = "jxm_63", Lo = 20, Hi = 20, Number = 120 }, new Jx2Sort { Mob = "jxm_332", Lo = 20, Hi = 20, Number = 80 }, new Jx2Sort { Mob = "jxm_331", Lo = 20, Hi = 20, Number = 100 }, new Jx2Sort { Mob = "jxm_333", Lo = 20, Hi = 20, Number = 1 } },
-            [210] = new[] { new Jx2Sort { Mob = "jxm_396", Lo = 1, Hi = 10, Number = 50 }, new Jx2Sort { Mob = "jxm_397", Lo = 10, Hi = 20, Number = 90 } },
-            [211] = new[] { new Jx2Sort { Mob = "jxm_396", Lo = 1, Hi = 10, Number = 25 }, new Jx2Sort { Mob = "jxm_381", Lo = 20, Hi = 30, Number = 110 }, new Jx2Sort { Mob = "jxm_385", Lo = 20, Hi = 30, Number = 115 } },
-            [212] = new[] { new Jx2Sort { Mob = "jxm_171", Lo = 1, Hi = 10, Number = 0 }, new Jx2Sort { Mob = "jxm_132", Lo = 10, Hi = 20, Number = 70 }, new Jx2Sort { Mob = "jxm_35", Lo = 20, Hi = 30, Number = 50 } },
-            [213] = new[] { new Jx2Sort { Mob = "jxm_394", Lo = 1, Hi = 10, Number = 165 }, new Jx2Sort { Mob = "jxm_185", Lo = 10, Hi = 20, Number = 12 } },
-            [214] = new[] { new Jx2Sort { Mob = "jxm_395", Lo = 1, Hi = 10, Number = 68 }, new Jx2Sort { Mob = "jxm_186", Lo = 10, Hi = 20, Number = 12 } },
-            [215] = new[] { new Jx2Sort { Mob = "jxm_57", Lo = 15, Hi = 15, Number = 115 }, new Jx2Sort { Mob = "jxm_127", Lo = 20, Hi = 20, Number = 100 }, new Jx2Sort { Mob = "jxm_59", Lo = 20, Hi = 20, Number = 20 }, new Jx2Sort { Mob = "jxm_368", Lo = 20, Hi = 20, Number = 0 } },
-            [216] = new[] { new Jx2Sort { Mob = "jxm_19", Lo = 1, Hi = 10, Number = 110 }, new Jx2Sort { Mob = "jxm_21", Lo = 10, Hi = 20, Number = 111 }, new Jx2Sort { Mob = "jxm_42", Lo = 20, Hi = 30, Number = 32 } },
-            [217] = new[] { new Jx2Sort { Mob = "jxm_61", Lo = 10, Hi = 20, Number = 50 }, new Jx2Sort { Mob = "jxm_63", Lo = 10, Hi = 20, Number = 150 }, new Jx2Sort { Mob = "jxm_515", Lo = 10, Hi = 20, Number = 100 }, new Jx2Sort { Mob = "jxm_525", Lo = 10, Hi = 20, Number = 1 }, new Jx2Sort { Mob = "jxm_523", Lo = 10, Hi = 20, Number = 4 } },
-            [218] = new[] { new Jx2Sort { Mob = "jxm_210", Lo = 10, Hi = 20, Number = 10 } },
-            [219] = new[] { new Jx2Sort { Mob = "jxm_331", Lo = 1, Hi = 10, Number = 600 }, new Jx2Sort { Mob = "jxm_332", Lo = 10, Hi = 20, Number = 400 }, new Jx2Sort { Mob = "jxm_210", Lo = 10, Hi = 20, Number = 200 } },
-            [301] = new[] { new Jx2Sort { Mob = "jxm_328", Lo = 1, Hi = 10, Number = 160 }, new Jx2Sort { Mob = "jxm_329", Lo = 10, Hi = 15, Number = 100 }, new Jx2Sort { Mob = "jxm_330", Lo = 10, Hi = 15, Number = 1 }, new Jx2Sort { Mob = "jxm_46", Lo = 10, Hi = 15, Number = 40 }, new Jx2Sort { Mob = "jxm_48", Lo = 15, Hi = 20, Number = 40 }, new Jx2Sort { Mob = "jxm_210", Lo = 15, Hi = 20, Number = 80 }, new Jx2Sort { Mob = "jxm_335", Lo = 15, Hi = 20, Number = 1 } },
-            [302] = new[] { new Jx2Sort { Mob = "jxm_44", Lo = 30, Hi = 40, Number = 150 }, new Jx2Sort { Mob = "jxm_126", Lo = 40, Hi = 50, Number = 40 }, new Jx2Sort { Mob = "jxm_392", Lo = 50, Hi = 60, Number = 0 } },
-            [303] = new[] { new Jx2Sort { Mob = "jxm_345", Lo = 20, Hi = 20, Number = 120 }, new Jx2Sort { Mob = "jxm_336", Lo = 25, Hi = 25, Number = 60 }, new Jx2Sort { Mob = "jxm_26", Lo = 25, Hi = 25, Number = 200 }, new Jx2Sort { Mob = "jxm_15", Lo = 25, Hi = 25, Number = 80 } },
-            [304] = new[] { new Jx2Sort { Mob = "jxm_328", Lo = 1, Hi = 1, Number = 180 }, new Jx2Sort { Mob = "jxm_329", Lo = 5, Hi = 5, Number = 110 }, new Jx2Sort { Mob = "jxm_330", Lo = 10, Hi = 10, Number = 1 }, new Jx2Sort { Mob = "jxm_46", Lo = 12, Hi = 12, Number = 40 }, new Jx2Sort { Mob = "jxm_48", Lo = 18, Hi = 18, Number = 40 }, new Jx2Sort { Mob = "jxm_332", Lo = 18, Hi = 18, Number = 50 }, new Jx2Sort { Mob = "jxm_331", Lo = 18, Hi = 18, Number = 25 }, new Jx2Sort { Mob = "jxm_333", Lo = 18, Hi = 18, Number = 1 }, new Jx2Sort { Mob = "jxm_522", Lo = 18, Hi = 18, Number = 1 } },
-            [305] = new[] { new Jx2Sort { Mob = "jxm_78", Lo = 15, Hi = 15, Number = 120 }, new Jx2Sort { Mob = "jxm_42", Lo = 20, Hi = 20, Number = 85 }, new Jx2Sort { Mob = "jxm_331", Lo = 20, Hi = 20, Number = 150 }, new Jx2Sort { Mob = "jxm_332", Lo = 20, Hi = 20, Number = 150 }, new Jx2Sort { Mob = "jxm_333", Lo = 20, Hi = 20, Number = 1 } },
-            [306] = new[] { new Jx2Sort { Mob = "jxm_44", Lo = 25, Hi = 30, Number = 20 }, new Jx2Sort { Mob = "jxm_146", Lo = 25, Hi = 30, Number = 90 }, new Jx2Sort { Mob = "jxm_147", Lo = 30, Hi = 35, Number = 65 }, new Jx2Sort { Mob = "jxm_180", Lo = 40, Hi = 45, Number = 30 } },
-            [307] = new[] { new Jx2Sort { Mob = "jxm_347", Lo = 50, Hi = 50, Number = 70 }, new Jx2Sort { Mob = "jxm_348", Lo = 50, Hi = 50, Number = 80 }, new Jx2Sort { Mob = "jxm_352", Lo = 60, Hi = 60, Number = 55 }, new Jx2Sort { Mob = "jxm_177", Lo = 40, Hi = 40, Number = 55 }, new Jx2Sort { Mob = "jxm_178", Lo = 50, Hi = 50, Number = 50 }, new Jx2Sort { Mob = "jxm_1626", Lo = 50, Hi = 50, Number = 0 } },
-            [308] = new[] { new Jx2Sort { Mob = "jxm_328", Lo = 10, Hi = 15, Number = 140 }, new Jx2Sort { Mob = "jxm_329", Lo = 15, Hi = 20, Number = 110 }, new Jx2Sort { Mob = "jxm_330", Lo = 15, Hi = 20, Number = 1 }, new Jx2Sort { Mob = "jxm_46", Lo = 15, Hi = 20, Number = 40 }, new Jx2Sort { Mob = "jxm_48", Lo = 20, Hi = 30, Number = 40 } },
-            [309] = new[] { new Jx2Sort { Mob = "jxm_131", Lo = 40, Hi = 40, Number = 70 }, new Jx2Sort { Mob = "jxm_129", Lo = 35, Hi = 35, Number = 70 }, new Jx2Sort { Mob = "jxm_533", Lo = 35, Hi = 35, Number = 1 } },
-            [310] = new[] { new Jx2Sort { Mob = "jxm_116", Lo = 40, Hi = 40, Number = 60 }, new Jx2Sort { Mob = "jxm_115", Lo = 40, Hi = 40, Number = 40 }, new Jx2Sort { Mob = "jxm_334", Lo = 12, Hi = 12, Number = 40 }, new Jx2Sort { Mob = "jxm_67", Lo = 30, Hi = 30, Number = 25 }, new Jx2Sort { Mob = "jxm_406", Lo = 40, Hi = 40, Number = 5 } },
-            [311] = new[] { new Jx2Sort { Mob = "jxm_121", Lo = 12, Hi = 12, Number = 60 }, new Jx2Sort { Mob = "jxm_120", Lo = 20, Hi = 25, Number = 70 }, new Jx2Sort { Mob = "jxm_122", Lo = 25, Hi = 30, Number = 50 }, new Jx2Sort { Mob = "jxm_85", Lo = 35, Hi = 40, Number = 80 }, new Jx2Sort { Mob = "jxm_728", Lo = 35, Hi = 40, Number = 3 } },
-            [312] = new[] { new Jx2Sort { Mob = "jxm_64", Lo = 20, Hi = 20, Number = 200 }, new Jx2Sort { Mob = "jxm_134", Lo = 30, Hi = 30, Number = 120 }, new Jx2Sort { Mob = "jxm_210", Lo = 30, Hi = 30, Number = 400 }, new Jx2Sort { Mob = "jxm_335", Lo = 30, Hi = 30, Number = 1 }, new Jx2Sort { Mob = "jxm_59", Lo = 30, Hi = 30, Number = 1 } },
-            [313] = new[] { new Jx2Sort { Mob = "jxm_161", Lo = 1, Hi = 10, Number = 155 }, new Jx2Sort { Mob = "jxm_xd288d63b", Lo = 10, Hi = 20, Number = 35 } },
-            [314] = new[] { new Jx2Sort { Mob = "jxm_162", Lo = 1, Hi = 10, Number = 120 }, new Jx2Sort { Mob = "jxm_xe5058d5d", Lo = 10, Hi = 20, Number = 96 }, new Jx2Sort { Mob = "jxm_170", Lo = 10, Hi = 20, Number = 24 }, new Jx2Sort { Mob = "jxm_391", Lo = 10, Hi = 20, Number = 1 } },
-            [315] = new[] { new Jx2Sort { Mob = "jxm_158", Lo = 1, Hi = 10, Number = 130 }, new Jx2Sort { Mob = "jxm_156", Lo = 10, Hi = 20, Number = 50 } },
-            [316] = new[] { new Jx2Sort { Mob = "jxm_160", Lo = 1, Hi = 10, Number = 150 }, new Jx2Sort { Mob = "jxm_191", Lo = 10, Hi = 20, Number = 55 } },
-            [317] = new[] { new Jx2Sort { Mob = "jxm_336", Lo = 1, Hi = 10, Number = 165 }, new Jx2Sort { Mob = "jxm_79", Lo = 10, Hi = 20, Number = 60 } },
-            [318] = new[] { new Jx2Sort { Mob = "jxm_74", Lo = 1, Hi = 10, Number = 156 }, new Jx2Sort { Mob = "jxm_73", Lo = 10, Hi = 20, Number = 111 } },
-            [319] = new[] { new Jx2Sort { Mob = "jxm_140", Lo = 1, Hi = 10, Number = 140 }, new Jx2Sort { Mob = "jxm_141", Lo = 10, Hi = 20, Number = 100 } },
-            [320] = new[] { new Jx2Sort { Mob = "jxm_353", Lo = 1, Hi = 10, Number = 155 }, new Jx2Sort { Mob = "jxm_354", Lo = 10, Hi = 20, Number = 105 }, new Jx2Sort { Mob = "jxm_355", Lo = 10, Hi = 20, Number = 0 } },
-            [321] = new[] { new Jx2Sort { Mob = "jxm_362", Lo = 1, Hi = 10, Number = 200 }, new Jx2Sort { Mob = "jxm_363", Lo = 10, Hi = 20, Number = 100 }, new Jx2Sort { Mob = "jxm_364", Lo = 10, Hi = 20, Number = 1 } },
-            [322] = new[] { new Jx2Sort { Mob = "jxm_59", Lo = 1, Hi = 10, Number = 280 }, new Jx2Sort { Mob = "jxm_373", Lo = 10, Hi = 20, Number = 1 } },
-            [323] = new[] { new Jx2Sort { Mob = "jxm_30", Lo = 1, Hi = 10, Number = 240 }, new Jx2Sort { Mob = "jxm_388", Lo = 10, Hi = 20, Number = 1 } },
-            [324] = new[] { new Jx2Sort { Mob = "jxm_44", Lo = 1, Hi = 10, Number = 100 }, new Jx2Sort { Mob = "jxm_71", Lo = 10, Hi = 20, Number = 200 }, new Jx2Sort { Mob = "jxm_135", Lo = 10, Hi = 20, Number = 50 }, new Jx2Sort { Mob = "jxm_720", Lo = 10, Hi = 20, Number = 1 } },
-            [325] = new[] { new Jx2Sort { Mob = "jxm_338", Lo = 1, Hi = 10, Number = 365 }, new Jx2Sort { Mob = "jxm_399", Lo = 10, Hi = 20, Number = 25 } },
-            [326] = new[] { new Jx2Sort { Mob = "jxm_513", Lo = 1, Hi = 10, Number = 160 }, new Jx2Sort { Mob = "jxm_514", Lo = 10, Hi = 15, Number = 100 } },
-            [327] = new[] { new Jx2Sort { Mob = "jxm_404", Lo = 1, Hi = 10, Number = 100 }, new Jx2Sort { Mob = "jxm_106", Lo = 10, Hi = 15, Number = 100 }, new Jx2Sort { Mob = "jxm_104", Lo = 10, Hi = 15, Number = 100 } },
-            [328] = new[] { new Jx2Sort { Mob = "jxm_347", Lo = 1, Hi = 10, Number = 260 }, new Jx2Sort { Mob = "jxm_348", Lo = 10, Hi = 20, Number = 250 } },
-            [329] = new[] { new Jx2Sort { Mob = "jxm_176", Lo = 15, Hi = 15, Number = 400 } },
-            [330] = new[] { new Jx2Sort { Mob = "jxm_210", Lo = 10, Hi = 20, Number = 10 } },
-            [331] = new[] { new Jx2Sort { Mob = "jxm_210", Lo = 10, Hi = 20, Number = 10 } },
-            [401] = new[] { new Jx2Sort { Mob = "jxm_706", Lo = 1, Hi = 10, Number = 160 }, new Jx2Sort { Mob = "jxm_1108", Lo = 10, Hi = 20, Number = 110 } },
-            [402] = new[] { new Jx2Sort { Mob = "jxm_1122", Lo = 1, Hi = 10, Number = 180 }, new Jx2Sort { Mob = "jxm_1123", Lo = 10, Hi = 20, Number = 120 } },
-            [403] = new[] { new Jx2Sort { Mob = "jxm_1124", Lo = 1, Hi = 10, Number = 130 }, new Jx2Sort { Mob = "jxm_1125", Lo = 10, Hi = 20, Number = 70 } },
-            [404] = new[] { new Jx2Sort { Mob = "jxm_15", Lo = 1, Hi = 10, Number = 170 }, new Jx2Sort { Mob = "jxm_1099", Lo = 10, Hi = 20, Number = 200 } },
-            [405] = new[] { new Jx2Sort { Mob = "jxm_1105", Lo = 1, Hi = 10, Number = 200 }, new Jx2Sort { Mob = "jxm_1106", Lo = 10, Hi = 20, Number = 120 } },
-            [406] = new[] { new Jx2Sort { Mob = "jxm_1107", Lo = 1, Hi = 10, Number = 180 }, new Jx2Sort { Mob = "jxm_706", Lo = 10, Hi = 20, Number = 100 } },
-            [407] = new[] { new Jx2Sort { Mob = "jxm_1100", Lo = 1, Hi = 10, Number = 120 }, new Jx2Sort { Mob = "jxm_1102", Lo = 10, Hi = 20, Number = 90 } },
-            [408] = new[] { new Jx2Sort { Mob = "jxm_1113", Lo = 1, Hi = 10, Number = 140 }, new Jx2Sort { Mob = "jxm_1112", Lo = 10, Hi = 20, Number = 1100 } },
-            [409] = new[] { new Jx2Sort { Mob = "jxm_1131", Lo = 1, Hi = 10, Number = 220 }, new Jx2Sort { Mob = "jxm_1132", Lo = 10, Hi = 20, Number = 220 } },
-            [410] = new[] { new Jx2Sort { Mob = "jxm_1127", Lo = 1, Hi = 10, Number = 300 }, new Jx2Sort { Mob = "jxm_1128", Lo = 10, Hi = 20, Number = 350 } },
-            [411] = new[] { new Jx2Sort { Mob = "jxm_1129", Lo = 1, Hi = 10, Number = 350 }, new Jx2Sort { Mob = "jxm_1130", Lo = 10, Hi = 20, Number = 260 } },
-            [412] = new[] { new Jx2Sort { Mob = "jxm_1119", Lo = 1, Hi = 10, Number = 180 }, new Jx2Sort { Mob = "jxm_1120", Lo = 10, Hi = 20, Number = 140 } },
-            [413] = new[] { new Jx2Sort { Mob = "jxm_1120", Lo = 1, Hi = 10, Number = 120 }, new Jx2Sort { Mob = "jxm_1121", Lo = 10, Hi = 20, Number = 120 } },
-            [414] = new[] { new Jx2Sort { Mob = "jxm_1117", Lo = 1, Hi = 10, Number = 120 }, new Jx2Sort { Mob = "jxm_1118", Lo = 10, Hi = 20, Number = 75 } },
-            [416] = new[] { new Jx2Sort { Mob = "jxm_1108", Lo = 1, Hi = 10, Number = 140 }, new Jx2Sort { Mob = "jxm_xf074a875", Lo = 10, Hi = 20, Number = 110 } },
-            [417] = new[] { new Jx2Sort { Mob = "jxm_1110", Lo = 1, Hi = 10, Number = 140 }, new Jx2Sort { Mob = "jxm_1111", Lo = 10, Hi = 20, Number = 110 } },
-            [418] = new[] { new Jx2Sort { Mob = "jxm_1102", Lo = 1, Hi = 10, Number = 300 }, new Jx2Sort { Mob = "jxm_21", Lo = 10, Hi = 20, Number = 220 } },
-            [419] = new[] { new Jx2Sort { Mob = "jxm_1103", Lo = 1, Hi = 10, Number = 150 }, new Jx2Sort { Mob = "jxm_1104", Lo = 10, Hi = 20, Number = 100 } },
-            [420] = new[] { new Jx2Sort { Mob = "jxm_1114", Lo = 1, Hi = 10, Number = 310 }, new Jx2Sort { Mob = "jxm_1115", Lo = 10, Hi = 20, Number = 100 } },
-            [421] = new[] { new Jx2Sort { Mob = "jxm_1116", Lo = 1, Hi = 10, Number = 150 }, new Jx2Sort { Mob = "jxm_1115", Lo = 10, Hi = 20, Number = 220 } },
-            [425] = new[] { new Jx2Sort { Mob = "jxm_x86fe49e1", Lo = 12, Hi = 12, Number = 81 }, new Jx2Sort { Mob = "jxm_x5f7bf59c", Lo = 15, Hi = 15, Number = 93 }, new Jx2Sort { Mob = "jxm_x34b8e846", Lo = 15, Hi = 15, Number = 90 }, new Jx2Sort { Mob = "jxm_x97304f07", Lo = 15, Hi = 15, Number = 89 }, new Jx2Sort { Mob = "jxm_x0e56c731", Lo = 15, Hi = 15, Number = 2 }, new Jx2Sort { Mob = "jxm_xe2bcbe7a", Lo = 15, Hi = 15, Number = 2 }, new Jx2Sort { Mob = "jxm_x851cebf9", Lo = 15, Hi = 15, Number = 2 }, new Jx2Sort { Mob = "jxm_xc6067f55", Lo = 15, Hi = 15, Number = 2 } },
-            [428] = new[] { new Jx2Sort { Mob = "jxm_xe5eeab16", Lo = 12, Hi = 12, Number = 80 }, new Jx2Sort { Mob = "jxm_x33aa31e1", Lo = 15, Hi = 15, Number = 85 }, new Jx2Sort { Mob = "jxm_xdf2499e8", Lo = 15, Hi = 15, Number = 76 }, new Jx2Sort { Mob = "jxm_xd1d23275", Lo = 15, Hi = 15, Number = 72 }, new Jx2Sort { Mob = "jxm_xd4170200", Lo = 15, Hi = 15, Number = 83 }, new Jx2Sort { Mob = "jxm_x21f8cf52", Lo = 15, Hi = 15, Number = 2 }, new Jx2Sort { Mob = "jxm_x3168218a", Lo = 15, Hi = 15, Number = 2 }, new Jx2Sort { Mob = "jxm_x97b7794e", Lo = 15, Hi = 15, Number = 2 }, new Jx2Sort { Mob = "jxm_xa8ee998a", Lo = 15, Hi = 15, Number = 2 }, new Jx2Sort { Mob = "jxm_x1683fb30", Lo = 15, Hi = 15, Number = 2 } },
-            [429] = new[] { new Jx2Sort { Mob = "jxm_2530", Lo = 12, Hi = 12, Number = 36 }, new Jx2Sort { Mob = "jxm_2531", Lo = 15, Hi = 15, Number = 20 }, new Jx2Sort { Mob = "jxm_2532", Lo = 15, Hi = 15, Number = 51 }, new Jx2Sort { Mob = "jxm_2534", Lo = 15, Hi = 15, Number = 20 }, new Jx2Sort { Mob = "jxm_2533", Lo = 15, Hi = 15, Number = 20 } },
-            [501] = new[] { new Jx2Sort { Mob = "jxm_1419", Lo = 15, Hi = 15, Number = 120 }, new Jx2Sort { Mob = "jxm_1420", Lo = 20, Hi = 20, Number = 100 } },
-            [503] = new[] { new Jx2Sort { Mob = "jxm_1423", Lo = 15, Hi = 15, Number = 210 }, new Jx2Sort { Mob = "jxm_1424", Lo = 20, Hi = 20, Number = 140 } },
-            [504] = new[] { new Jx2Sort { Mob = "jxm_86", Lo = 15, Hi = 15, Number = 110 }, new Jx2Sort { Mob = "jxm_89", Lo = 20, Hi = 20, Number = 110 } },
-            [505] = new[] { new Jx2Sort { Mob = "jxm_1425", Lo = 15, Hi = 15, Number = 120 }, new Jx2Sort { Mob = "jxm_1426", Lo = 20, Hi = 20, Number = 75 } },
-            [506] = new[] { new Jx2Sort { Mob = "jxm_1429", Lo = 15, Hi = 15, Number = 210 }, new Jx2Sort { Mob = "jxm_1430", Lo = 20, Hi = 20, Number = 190 } },
-            [507] = new[] { new Jx2Sort { Mob = "jxm_1421", Lo = 15, Hi = 15, Number = 110 }, new Jx2Sort { Mob = "jxm_1422", Lo = 20, Hi = 20, Number = 100 } },
-            [508] = new[] { new Jx2Sort { Mob = "jxm_94", Lo = 15, Hi = 15, Number = 120 }, new Jx2Sort { Mob = "jxm_95", Lo = 20, Hi = 20, Number = 125 } },
-            [510] = new[] { new Jx2Sort { Mob = "jxm_1427", Lo = 15, Hi = 15, Number = 95 }, new Jx2Sort { Mob = "jxm_xd9bed232", Lo = 20, Hi = 20, Number = 95 } },
-            [511] = new[] { new Jx2Sort { Mob = "jxm_90", Lo = 15, Hi = 15, Number = 125 }, new Jx2Sort { Mob = "jxm_91", Lo = 20, Hi = 20, Number = 110 } },
-            [512] = new[] { new Jx2Sort { Mob = "jxm_157", Lo = 15, Hi = 15, Number = 125 }, new Jx2Sort { Mob = "jxm_154", Lo = 20, Hi = 20, Number = 110 } },
-            [513] = new[] { new Jx2Sort { Mob = "jxm_xbd29ef63", Lo = 15, Hi = 15, Number = 110 }, new Jx2Sort { Mob = "jxm_360", Lo = 20, Hi = 20, Number = 110 } },
-            [514] = new[] { new Jx2Sort { Mob = "jxm_x865d542d", Lo = 15, Hi = 15, Number = 90 }, new Jx2Sort { Mob = "jxm_358", Lo = 20, Hi = 20, Number = 100 } },
-            [600] = new[] { new Jx2Sort { Mob = "jxm_108", Lo = 50, Hi = 50, Number = 60 }, new Jx2Sort { Mob = "jxm_110", Lo = 50, Hi = 50, Number = 40 }, new Jx2Sort { Mob = "jxm_111", Lo = 60, Hi = 60, Number = 15 }, new Jx2Sort { Mob = "jxm_112", Lo = 70, Hi = 70, Number = 0 } },
-            [601] = new[] { new Jx2Sort { Mob = "jxm_108", Lo = 50, Hi = 50, Number = 60 }, new Jx2Sort { Mob = "jxm_110", Lo = 50, Hi = 50, Number = 50 }, new Jx2Sort { Mob = "jxm_120", Lo = 50, Hi = 50, Number = 15 }, new Jx2Sort { Mob = "jxm_121", Lo = 50, Hi = 50, Number = 10 } },
-            [602] = new[] { new Jx2Sort { Mob = "jxm_108", Lo = 50, Hi = 50, Number = 60 }, new Jx2Sort { Mob = "jxm_110", Lo = 50, Hi = 50, Number = 50 }, new Jx2Sort { Mob = "jxm_120", Lo = 50, Hi = 50, Number = 15 }, new Jx2Sort { Mob = "jxm_121", Lo = 50, Hi = 50, Number = 10 } },
-            [604] = new[] { new Jx2Sort { Mob = "jxm_116", Lo = 40, Hi = 40, Number = 70 }, new Jx2Sort { Mob = "jxm_115", Lo = 40, Hi = 40, Number = 60 }, new Jx2Sort { Mob = "jxm_118", Lo = 40, Hi = 40, Number = 45 }, new Jx2Sort { Mob = "jxm_531", Lo = 40, Hi = 40, Number = 1 } },
-            [605] = new[] { new Jx2Sort { Mob = "jxm_208", Lo = 1, Hi = 10, Number = 50 }, new Jx2Sort { Mob = "jxm_210", Lo = 10, Hi = 20, Number = 50 } },
-            [606] = new[] { new Jx2Sort { Mob = "jxm_208", Lo = 1, Hi = 10, Number = 50 }, new Jx2Sort { Mob = "jxm_210", Lo = 10, Hi = 20, Number = 50 } },
-            [607] = new[] { new Jx2Sort { Mob = "jxm_208", Lo = 1, Hi = 10, Number = 50 }, new Jx2Sort { Mob = "jxm_210", Lo = 10, Hi = 20, Number = 50 } },
-            [889] = new[] { new Jx2Sort { Mob = "jxm_1480", Lo = 15, Hi = 15, Number = 1 }, new Jx2Sort { Mob = "jxm_1481", Lo = 20, Hi = 20, Number = 1 }, new Jx2Sort { Mob = "jxm_1482", Lo = 20, Hi = 20, Number = 1 }, new Jx2Sort { Mob = "jxm_1483", Lo = 20, Hi = 20, Number = 1 }, new Jx2Sort { Mob = "jxm_1484", Lo = 20, Hi = 20, Number = 1 }, new Jx2Sort { Mob = "jxm_1479", Lo = 20, Hi = 20, Number = 5 }, new Jx2Sort { Mob = "jxm_1478", Lo = 20, Hi = 20, Number = 27 }, new Jx2Sort { Mob = "jxm_1477", Lo = 20, Hi = 20, Number = 300 } },
-            [6000] = new[] { new Jx2Sort { Mob = "jxm_x8b7d2c76", Lo = 12, Hi = 12, Number = 40 }, new Jx2Sort { Mob = "jxm_x8d80a2c6", Lo = 12, Hi = 12, Number = 40 }, new Jx2Sort { Mob = "jxm_x02e2a986", Lo = 15, Hi = 15, Number = 55 }, new Jx2Sort { Mob = "jxm_x6a49cd57", Lo = 15, Hi = 15, Number = 60 }, new Jx2Sort { Mob = "jxm_x28b4ddff", Lo = 15, Hi = 15, Number = 59 }, new Jx2Sort { Mob = "jxm_x71386260", Lo = 15, Hi = 15, Number = 56 } },
-            [6014] = new[] { new Jx2Sort { Mob = "jxm_187", Lo = 1, Hi = 5, Number = 40 }, new Jx2Sort { Mob = "jxm_39", Lo = 8, Hi = 10, Number = 50 } },
-            [6015] = new[] { new Jx2Sort { Mob = "jxm_2530", Lo = 12, Hi = 12, Number = 36 }, new Jx2Sort { Mob = "jxm_2531", Lo = 15, Hi = 15, Number = 20 }, new Jx2Sort { Mob = "jxm_2532", Lo = 15, Hi = 15, Number = 51 }, new Jx2Sort { Mob = "jxm_2534", Lo = 15, Hi = 15, Number = 20 }, new Jx2Sort { Mob = "jxm_2533", Lo = 15, Hi = 15, Number = 20 } },
-            [6017] = new[] { new Jx2Sort { Mob = "jxm_2530", Lo = 12, Hi = 12, Number = 36 }, new Jx2Sort { Mob = "jxm_2531", Lo = 15, Hi = 15, Number = 20 }, new Jx2Sort { Mob = "jxm_2532", Lo = 15, Hi = 15, Number = 51 }, new Jx2Sort { Mob = "jxm_2534", Lo = 15, Hi = 15, Number = 20 }, new Jx2Sort { Mob = "jxm_2533", Lo = 15, Hi = 15, Number = 20 } },
-            [6018] = new[] { new Jx2Sort { Mob = "jxm_2530", Lo = 12, Hi = 12, Number = 36 }, new Jx2Sort { Mob = "jxm_2531", Lo = 15, Hi = 15, Number = 20 }, new Jx2Sort { Mob = "jxm_2532", Lo = 15, Hi = 15, Number = 51 }, new Jx2Sort { Mob = "jxm_2534", Lo = 15, Hi = 15, Number = 20 }, new Jx2Sort { Mob = "jxm_2533", Lo = 15, Hi = 15, Number = 20 } },
-            [6021] = new[] { new Jx2Sort { Mob = "jxm_1131", Lo = 1, Hi = 10, Number = 220 }, new Jx2Sort { Mob = "jxm_1132", Lo = 10, Hi = 20, Number = 220 } },
-            [6022] = new[] { new Jx2Sort { Mob = "jxm_1127", Lo = 1, Hi = 10, Number = 300 }, new Jx2Sort { Mob = "jxm_1128", Lo = 10, Hi = 20, Number = 350 } },
-            [6023] = new[] { new Jx2Sort { Mob = "jxm_1129", Lo = 1, Hi = 10, Number = 350 }, new Jx2Sort { Mob = "jxm_1130", Lo = 10, Hi = 20, Number = 260 } },
-            [6026] = new[] { new Jx2Sort { Mob = "jxm_xe5058d5d", Lo = 5, Hi = 5, Number = 50 }, new Jx2Sort { Mob = "jxm_x858f51ce", Lo = 5, Hi = 5, Number = 50 }, new Jx2Sort { Mob = "jxm_xd288d63b", Lo = 5, Hi = 5, Number = 50 }, new Jx2Sort { Mob = "jxm_xef7da72f", Lo = 5, Hi = 5, Number = 50 } },
-            [6100] = new[] { new Jx2Sort { Mob = "jxm_x4b732516", Lo = 12, Hi = 12, Number = 40 }, new Jx2Sort { Mob = "jxm_x4d8eaba6", Lo = 12, Hi = 12, Number = 40 }, new Jx2Sort { Mob = "jxm_x67d21660", Lo = 15, Hi = 15, Number = 40 }, new Jx2Sort { Mob = "jxm_x1016055a", Lo = 15, Hi = 15, Number = 40 }, new Jx2Sort { Mob = "jxm_xcbb0d945", Lo = 15, Hi = 15, Number = 40 }, new Jx2Sort { Mob = "jxm_x92a5775e", Lo = 15, Hi = 15, Number = 40 } },
-            [6200] = new[] { new Jx2Sort { Mob = "jxm_x9d01044b", Lo = 12, Hi = 12, Number = 40 }, new Jx2Sort { Mob = "jxm_x9bfc8afb", Lo = 12, Hi = 12, Number = 40 }, new Jx2Sort { Mob = "jxm_x30d1662b", Lo = 15, Hi = 15, Number = 40 }, new Jx2Sort { Mob = "jxm_xd92f7f92", Lo = 15, Hi = 15, Number = 40 }, new Jx2Sort { Mob = "jxm_x0fc6351b", Lo = 15, Hi = 15, Number = 40 }, new Jx2Sort { Mob = "jxm_x4d3b25b3", Lo = 15, Hi = 15, Number = 40 } },
-            [6300] = new[] { new Jx2Sort { Mob = "jxm_x635c2c80", Lo = 12, Hi = 12, Number = 20 }, new Jx2Sort { Mob = "jxm_xea31aaa4", Lo = 12, Hi = 12, Number = 20 }, new Jx2Sort { Mob = "jxm_x3c438bf9", Lo = 15, Hi = 15, Number = 20 }, new Jx2Sort { Mob = "jxm_x2a3fa3c4", Lo = 15, Hi = 15, Number = 20 }, new Jx2Sort { Mob = "jxm_x5f6e5a93", Lo = 15, Hi = 15, Number = 30 }, new Jx2Sort { Mob = "jxm_xf0e1521b", Lo = 15, Hi = 15, Number = 30 }, new Jx2Sort { Mob = "jxm_x30f2edee", Lo = 15, Hi = 15, Number = 30 }, new Jx2Sort { Mob = "jxm_xaa8d90c3", Lo = 15, Hi = 15, Number = 30 } },
-            [8899] = new[] { new Jx2Sort { Mob = "jxm_xe5eeab16", Lo = 12, Hi = 12, Number = 80 }, new Jx2Sort { Mob = "jxm_x33aa31e1", Lo = 15, Hi = 15, Number = 85 }, new Jx2Sort { Mob = "jxm_xdf2499e8", Lo = 15, Hi = 15, Number = 76 }, new Jx2Sort { Mob = "jxm_xd1d23275", Lo = 15, Hi = 15, Number = 72 }, new Jx2Sort { Mob = "jxm_xd4170200", Lo = 15, Hi = 15, Number = 83 }, new Jx2Sort { Mob = "jxm_x21f8cf52", Lo = 15, Hi = 15, Number = 2 }, new Jx2Sort { Mob = "jxm_x3168218a", Lo = 15, Hi = 15, Number = 2 }, new Jx2Sort { Mob = "jxm_x97b7794e", Lo = 15, Hi = 15, Number = 2 }, new Jx2Sort { Mob = "jxm_xa8ee998a", Lo = 15, Hi = 15, Number = 2 }, new Jx2Sort { Mob = "jxm_x1683fb30", Lo = 15, Hi = 15, Number = 2 } },
-            [8901] = new[] { new Jx2Sort { Mob = "jxm_xce9637c5", Lo = 12, Hi = 12, Number = 34 }, new Jx2Sort { Mob = "jxm_x47b7e250", Lo = 15, Hi = 15, Number = 35 }, new Jx2Sort { Mob = "jxm_x2da9431b", Lo = 15, Hi = 15, Number = 33 }, new Jx2Sort { Mob = "jxm_xa7cb9d0f", Lo = 15, Hi = 15, Number = 31 } },
-            [8902] = new[] { new Jx2Sort { Mob = "jxm_347", Lo = 1, Hi = 10, Number = 260 }, new Jx2Sort { Mob = "jxm_348", Lo = 10, Hi = 20, Number = 250 } },
-            [8903] = new[] { new Jx2Sort { Mob = "jxm_131", Lo = 40, Hi = 40, Number = 70 }, new Jx2Sort { Mob = "jxm_129", Lo = 35, Hi = 35, Number = 70 }, new Jx2Sort { Mob = "jxm_533", Lo = 35, Hi = 35, Number = 1 } },
-            [8904] = new[] { new Jx2Sort { Mob = "jxm_61", Lo = 10, Hi = 20, Number = 50 }, new Jx2Sort { Mob = "jxm_63", Lo = 10, Hi = 20, Number = 150 }, new Jx2Sort { Mob = "jxm_515", Lo = 10, Hi = 20, Number = 100 }, new Jx2Sort { Mob = "jxm_525", Lo = 10, Hi = 20, Number = 1 }, new Jx2Sort { Mob = "jxm_523", Lo = 10, Hi = 20, Number = 4 } },
-            [8912] = new[] { new Jx2Sort { Mob = "jxm_187", Lo = 1, Hi = 5, Number = 40 }, new Jx2Sort { Mob = "jxm_39", Lo = 8, Hi = 10, Number = 50 } },
-            [8916] = new[] { new Jx2Sort { Mob = "jxm_116", Lo = 40, Hi = 40, Number = 70 }, new Jx2Sort { Mob = "jxm_115", Lo = 40, Hi = 40, Number = 60 }, new Jx2Sort { Mob = "jxm_118", Lo = 40, Hi = 40, Number = 45 }, new Jx2Sort { Mob = "jxm_531", Lo = 40, Hi = 40, Number = 1 } },
-            [8921] = new[] { new Jx2Sort { Mob = "jxm_108", Lo = 50, Hi = 50, Number = 60 }, new Jx2Sort { Mob = "jxm_110", Lo = 50, Hi = 50, Number = 50 }, new Jx2Sort { Mob = "jxm_120", Lo = 50, Hi = 50, Number = 15 }, new Jx2Sort { Mob = "jxm_121", Lo = 50, Hi = 50, Number = 10 } },
-            [8922] = new[] { new Jx2Sort { Mob = "jxm_108", Lo = 50, Hi = 50, Number = 60 }, new Jx2Sort { Mob = "jxm_110", Lo = 50, Hi = 50, Number = 40 }, new Jx2Sort { Mob = "jxm_111", Lo = 60, Hi = 60, Number = 15 }, new Jx2Sort { Mob = "jxm_112", Lo = 70, Hi = 70, Number = 0 } },
-            [8923] = new[] { new Jx2Sort { Mob = "jxm_108", Lo = 50, Hi = 50, Number = 60 }, new Jx2Sort { Mob = "jxm_110", Lo = 50, Hi = 50, Number = 50 }, new Jx2Sort { Mob = "jxm_120", Lo = 50, Hi = 50, Number = 15 }, new Jx2Sort { Mob = "jxm_121", Lo = 50, Hi = 50, Number = 10 } },
-            [8924] = new[] { new Jx2Sort { Mob = "jxm_xe5eeab16", Lo = 12, Hi = 12, Number = 80 }, new Jx2Sort { Mob = "jxm_x33aa31e1", Lo = 15, Hi = 15, Number = 85 }, new Jx2Sort { Mob = "jxm_xdf2499e8", Lo = 15, Hi = 15, Number = 76 }, new Jx2Sort { Mob = "jxm_xd1d23275", Lo = 15, Hi = 15, Number = 72 }, new Jx2Sort { Mob = "jxm_xd4170200", Lo = 15, Hi = 15, Number = 83 }, new Jx2Sort { Mob = "jxm_x21f8cf52", Lo = 15, Hi = 15, Number = 2 }, new Jx2Sort { Mob = "jxm_x3168218a", Lo = 15, Hi = 15, Number = 2 }, new Jx2Sort { Mob = "jxm_x97b7794e", Lo = 15, Hi = 15, Number = 2 }, new Jx2Sort { Mob = "jxm_xa8ee998a", Lo = 15, Hi = 15, Number = 2 }, new Jx2Sort { Mob = "jxm_x1683fb30", Lo = 15, Hi = 15, Number = 2 } },
-            [8925] = new[] { new Jx2Sort { Mob = "jxm_208", Lo = 1, Hi = 10, Number = 50 }, new Jx2Sort { Mob = "jxm_210", Lo = 10, Hi = 20, Number = 50 } },
-            [8929] = new[] { new Jx2Sort { Mob = "jxm_116", Lo = 40, Hi = 40, Number = 70 }, new Jx2Sort { Mob = "jxm_115", Lo = 40, Hi = 40, Number = 60 }, new Jx2Sort { Mob = "jxm_118", Lo = 40, Hi = 40, Number = 45 }, new Jx2Sort { Mob = "jxm_531", Lo = 40, Hi = 40, Number = 1 } },
-            [8930] = new[] { new Jx2Sort { Mob = "jxm_108", Lo = 50, Hi = 50, Number = 60 }, new Jx2Sort { Mob = "jxm_110", Lo = 50, Hi = 50, Number = 50 }, new Jx2Sort { Mob = "jxm_120", Lo = 50, Hi = 50, Number = 15 }, new Jx2Sort { Mob = "jxm_121", Lo = 50, Hi = 50, Number = 10 } },
-            [8931] = new[] { new Jx2Sort { Mob = "jxm_108", Lo = 50, Hi = 50, Number = 60 }, new Jx2Sort { Mob = "jxm_110", Lo = 50, Hi = 50, Number = 40 }, new Jx2Sort { Mob = "jxm_111", Lo = 60, Hi = 60, Number = 15 }, new Jx2Sort { Mob = "jxm_112", Lo = 70, Hi = 70, Number = 0 } },
-            [8932] = new[] { new Jx2Sort { Mob = "jxm_108", Lo = 50, Hi = 50, Number = 60 }, new Jx2Sort { Mob = "jxm_110", Lo = 50, Hi = 50, Number = 50 }, new Jx2Sort { Mob = "jxm_120", Lo = 50, Hi = 50, Number = 15 }, new Jx2Sort { Mob = "jxm_121", Lo = 50, Hi = 50, Number = 10 } },
-            [8933] = new[] { new Jx2Sort { Mob = "jxm_xe5eeab16", Lo = 12, Hi = 12, Number = 80 }, new Jx2Sort { Mob = "jxm_x33aa31e1", Lo = 15, Hi = 15, Number = 85 }, new Jx2Sort { Mob = "jxm_xdf2499e8", Lo = 15, Hi = 15, Number = 76 }, new Jx2Sort { Mob = "jxm_xd1d23275", Lo = 15, Hi = 15, Number = 72 }, new Jx2Sort { Mob = "jxm_xd4170200", Lo = 15, Hi = 15, Number = 83 }, new Jx2Sort { Mob = "jxm_x21f8cf52", Lo = 15, Hi = 15, Number = 2 }, new Jx2Sort { Mob = "jxm_x3168218a", Lo = 15, Hi = 15, Number = 2 }, new Jx2Sort { Mob = "jxm_x97b7794e", Lo = 15, Hi = 15, Number = 2 }, new Jx2Sort { Mob = "jxm_xa8ee998a", Lo = 15, Hi = 15, Number = 2 }, new Jx2Sort { Mob = "jxm_x1683fb30", Lo = 15, Hi = 15, Number = 2 } },
-            [8934] = new[] { new Jx2Sort { Mob = "jxm_208", Lo = 1, Hi = 10, Number = 50 }, new Jx2Sort { Mob = "jxm_210", Lo = 10, Hi = 20, Number = 50 } },
-            [8936] = new[] { new Jx2Sort { Mob = "jxm_32", Lo = 1, Hi = 5, Number = 50 }, new Jx2Sort { Mob = "jxm_38", Lo = 8, Hi = 10, Number = 60 }, new Jx2Sort { Mob = "jxm_24", Lo = 8, Hi = 10, Number = 50 }, new Jx2Sort { Mob = "jxm_706", Lo = 20, Hi = 20, Number = 40 } },
+            [101] = new[] { new Jx2Sort { Src = "天兵", Mob = "jxm_187", Lo = 1, Hi = 5, Number = 40, Lvl = 96 }, new Jx2Sort { Src = "海鳄", Mob = "jxm_39", Lo = 8, Hi = 10, Number = 50, Lvl = 92 } },
+            [102] = new[] { new Jx2Sort { Src = "毒蜂", Mob = "jxm_16", Lo = 1, Hi = 5, Number = 80, Lvl = 64 }, new Jx2Sort { Src = "金甲虫", Mob = "jxm_27", Lo = 8, Hi = 10, Number = 90, Lvl = 68 } },
+            [103] = new[] { new Jx2Sort { Src = "东海水族", Mob = "jxm_173", Lo = 1, Hi = 5, Number = 120, Lvl = 40 }, new Jx2Sort { Src = "东海水族士兵", Mob = "jxm_174", Lo = 8, Hi = 10, Number = 115, Lvl = 42 } },
+            [104] = new[] { new Jx2Sort { Src = "倭国浪人", Mob = "jxm_103", Lo = 1, Hi = 5, Number = 40, Lvl = 62 }, new Jx2Sort { Src = "倭国海盗", Mob = "jxm_102", Lo = 8, Hi = 10, Number = 50, Lvl = 66 } },
+            [105] = new[] { new Jx2Sort { Src = "野兔", Mob = "jxm_328", Lo = 1, Hi = 5, Number = 55, Lvl = 2 }, new Jx2Sort { Src = "灰兔", Mob = "jxm_329", Lo = 8, Hi = 10, Number = 70, Lvl = 5 }, new Jx2Sort { Src = "月亮兔", Mob = "jxm_330", Lo = 8, Hi = 10, Number = 1, Lvl = 10 }, new Jx2Sort { Src = "无赖", Mob = "jxm_48", Lo = 20, Hi = 20, Number = 55, Lvl = 9 }, new Jx2Sort { Src = "野猪", Mob = "jxm_210", Lo = 20, Hi = 20, Number = 50, Lvl = 20 } },
+            [106] = new[] { new Jx2Sort { Src = "狐狸", Mob = "jxm_17", Lo = 1, Hi = 5, Number = 80, Lvl = 20 }, new Jx2Sort { Src = "草寇", Mob = "jxm_56", Lo = 8, Hi = 10, Number = 70, Lvl = 26 }, new Jx2Sort { Src = "白雕", Mob = "jxm_41", Lo = 8, Hi = 10, Number = 40, Lvl = 30 } },
+            [107] = new[] { new Jx2Sort { Src = "苍猿", Mob = "jxm_346", Lo = 1, Hi = 5, Number = 100, Lvl = 40 }, new Jx2Sort { Src = "银狐", Mob = "jxm_18", Lo = 8, Hi = 10, Number = 105, Lvl = 41 } },
+            [108] = new[] { new Jx2Sort { Src = "流氓", Mob = "jxm_46", Lo = 1, Hi = 5, Number = 60, Lvl = 8 }, new Jx2Sort { Src = "铁甲虫", Mob = "jxm_26", Lo = 8, Hi = 10, Number = 50, Lvl = 10 }, new Jx2Sort { Src = "小土狼", Mob = "jxm_331", Lo = 8, Hi = 10, Number = 35, Lvl = 10 }, new Jx2Sort { Src = "小青狼", Mob = "jxm_332", Lo = 20, Hi = 20, Number = 30, Lvl = 12 } },
+            [109] = new[] { new Jx2Sort { Src = "倭国刀客", Mob = "jxm_100", Lo = 1, Hi = 5, Number = 280, Lvl = 75 } },
+            [110] = new[] { new Jx2Sort { Src = "蚩火教高手", Mob = "jxm_712", Lo = 1, Hi = 5, Number = 280, Lvl = 80 } },
+            [111] = new[] { new Jx2Sort { Src = "天阴武士", Mob = "jxm_707", Lo = 1, Hi = 5, Number = 110, Lvl = 36 }, new Jx2Sort { Src = "天阴箭手", Mob = "jxm_708", Lo = 8, Hi = 10, Number = 80, Lvl = 32 }, new Jx2Sort { Src = "天阴杀手", Mob = "jxm_709", Lo = 8, Hi = 10, Number = 1, Lvl = 0 } },
+            [112] = new[] { new Jx2Sort { Src = "枪神", Mob = "jxm_130", Lo = 1, Hi = 5, Number = 200, Lvl = 40 } },
+            [113] = new[] { new Jx2Sort { Src = "蚩火教徒", Mob = "jxm_711", Lo = 1, Hi = 5, Number = 120, Lvl = 44 } },
+            [114] = new[] { new Jx2Sort { Src = "琵琶仙子", Mob = "jxm_342", Lo = 1, Hi = 5, Number = 90, Lvl = 82 }, new Jx2Sort { Src = "箫仙子", Mob = "jxm_341", Lo = 8, Hi = 10, Number = 70, Lvl = 78 } },
+            [115] = new[] { new Jx2Sort { Src = "伞仙子", Mob = "jxm_344", Lo = 1, Hi = 5, Number = 80, Lvl = 84 }, new Jx2Sort { Src = "琴仙子", Mob = "jxm_343", Lo = 8, Hi = 10, Number = 80, Lvl = 85 } },
+            [116] = new[] { new Jx2Sort { Src = "笛仙子", Mob = "jxm_340", Lo = 1, Hi = 5, Number = 35, Lvl = 86 }, new Jx2Sort { Src = "剑仙子", Mob = "jxm_339", Lo = 8, Hi = 10, Number = 50, Lvl = 88 } },
+            [117] = new[] { new Jx2Sort { Src = "天兵", Mob = "jxm_187", Lo = 1, Hi = 5, Number = 40, Lvl = 96 }, new Jx2Sort { Src = "海鳄", Mob = "jxm_39", Lo = 8, Hi = 10, Number = 50, Lvl = 92 } },
+            [118] = new[] { new Jx2Sort { Src = "白非", Mob = "jxm_1535", Lo = 15, Hi = 15, Number = 150, Lvl = 90 }, new Jx2Sort { Src = "紫嫣", Mob = "jxm_1536", Lo = 20, Hi = 20, Number = 150, Lvl = 94 } },
+            [151] = new[] { new Jx2Sort { Src = "毒蟾蜍", Mob = "jxm_32", Lo = 1, Hi = 5, Number = 50, Lvl = 35 }, new Jx2Sort { Src = "食人鳄", Mob = "jxm_38", Lo = 8, Hi = 10, Number = 60, Lvl = 33 }, new Jx2Sort { Src = "天蝎", Mob = "jxm_24", Lo = 8, Hi = 10, Number = 50, Lvl = 37 }, new Jx2Sort { Src = "蚩火刀客", Mob = "jxm_706", Lo = 20, Hi = 20, Number = 40, Lvl = 40 } },
+            [201] = new[] { new Jx2Sort { Src = "野兔", Mob = "jxm_328", Lo = 15, Hi = 15, Number = 80, Lvl = 2 }, new Jx2Sort { Src = "灰兔", Mob = "jxm_329", Lo = 20, Hi = 20, Number = 120, Lvl = 5 }, new Jx2Sort { Src = "月亮兔", Mob = "jxm_330", Lo = 20, Hi = 20, Number = 1, Lvl = 10 }, new Jx2Sort { Src = "流氓", Mob = "jxm_46", Lo = 20, Hi = 20, Number = 50, Lvl = 8 }, new Jx2Sort { Src = "无赖", Mob = "jxm_48", Lo = 20, Hi = 20, Number = 50, Lvl = 9 }, new Jx2Sort { Src = "箱子", Mob = "jxm_500", Lo = 20, Hi = 20, Number = 0, Lvl = 0 }, new Jx2Sort { Src = "草药", Mob = "jxm_517", Lo = 20, Hi = 20, Number = 0, Lvl = 1 } },
+            [202] = new[] { new Jx2Sort { Src = "野猪", Mob = "jxm_210", Lo = 12, Hi = 12, Number = 110, Lvl = 20 }, new Jx2Sort { Src = "大黄蜂", Mob = "jxm_15", Lo = 15, Hi = 15, Number = 60, Lvl = 7 }, new Jx2Sort { Src = "铁甲虫", Mob = "jxm_26", Lo = 18, Hi = 18, Number = 80, Lvl = 10 }, new Jx2Sort { Src = "流氓", Mob = "jxm_46", Lo = 20, Hi = 20, Number = 40, Lvl = 8 }, new Jx2Sort { Src = "恶吏", Mob = "jxm_396", Lo = 30, Hi = 30, Number = 20, Lvl = 34 } },
+            [203] = new[] { new Jx2Sort { Src = "野兔", Mob = "jxm_328", Lo = 15, Hi = 15, Number = 45, Lvl = 2 }, new Jx2Sort { Src = "灰兔", Mob = "jxm_329", Lo = 20, Hi = 20, Number = 80, Lvl = 5 }, new Jx2Sort { Src = "月亮兔", Mob = "jxm_330", Lo = 20, Hi = 20, Number = 1, Lvl = 10 }, new Jx2Sort { Src = "流氓", Mob = "jxm_46", Lo = 20, Hi = 20, Number = 40, Lvl = 8 }, new Jx2Sort { Src = "无赖", Mob = "jxm_48", Lo = 20, Hi = 20, Number = 40, Lvl = 9 }, new Jx2Sort { Src = "箱子", Mob = "jxm_500", Lo = 20, Hi = 20, Number = 0, Lvl = 0 }, new Jx2Sort { Src = "草药", Mob = "jxm_517", Lo = 20, Hi = 20, Number = 0, Lvl = 1 } },
+            [204] = new[] { new Jx2Sort { Src = "老虎", Mob = "jxm_28", Lo = 20, Hi = 20, Number = 150, Lvl = 24 }, new Jx2Sort { Src = "黄虎王", Mob = "jxm_378", Lo = 40, Hi = 40, Number = 1, Lvl = 45 }, new Jx2Sort { Src = "野猪", Mob = "jxm_210", Lo = 40, Hi = 40, Number = 300, Lvl = 20 } },
+            [205] = new[] { new Jx2Sort { Src = "野兔", Mob = "jxm_328", Lo = 15, Hi = 15, Number = 85, Lvl = 2 }, new Jx2Sort { Src = "灰兔", Mob = "jxm_329", Lo = 20, Hi = 20, Number = 110, Lvl = 5 }, new Jx2Sort { Src = "月亮兔", Mob = "jxm_330", Lo = 20, Hi = 20, Number = 1, Lvl = 10 }, new Jx2Sort { Src = "流氓", Mob = "jxm_46", Lo = 20, Hi = 20, Number = 60, Lvl = 8 }, new Jx2Sort { Src = "无赖", Mob = "jxm_48", Lo = 20, Hi = 20, Number = 55, Lvl = 9 }, new Jx2Sort { Src = "箱子", Mob = "jxm_500", Lo = 20, Hi = 20, Number = 0, Lvl = 0 }, new Jx2Sort { Src = "小土狼", Mob = "jxm_331", Lo = 20, Hi = 20, Number = 35, Lvl = 10 } },
+            [207] = new[] { new Jx2Sort { Src = "饿狼", Mob = "jxm_19", Lo = 30, Hi = 30, Number = 140, Lvl = 30 }, new Jx2Sort { Src = "老虎", Mob = "jxm_28", Lo = 30, Hi = 30, Number = 70, Lvl = 24 }, new Jx2Sort { Src = "黄虎王", Mob = "jxm_378", Lo = 40, Hi = 40, Number = 1, Lvl = 45 }, new Jx2Sort { Src = "持叉猎户", Mob = "jxm_367", Lo = 40, Hi = 40, Number = 15, Lvl = 47 }, new Jx2Sort { Src = "鲁智深", Mob = "jxm_83", Lo = 40, Hi = 40, Number = 0, Lvl = 60 }, new Jx2Sort { Src = "持弓猎户", Mob = "jxm_366", Lo = 40, Hi = 40, Number = 10, Lvl = 41 } },
+            [208] = new[] { new Jx2Sort { Src = "宋刀兵", Mob = "jxm_116", Lo = 40, Hi = 40, Number = 20, Lvl = 44 }, new Jx2Sort { Src = "宋军死士", Mob = "jxm_115", Lo = 40, Hi = 40, Number = 10, Lvl = 45 }, new Jx2Sort { Src = "山贼", Mob = "jxm_50", Lo = 30, Hi = 30, Number = 100, Lvl = 35 }, new Jx2Sort { Src = "荡刀客", Mob = "jxm_69", Lo = 40, Hi = 40, Number = 50, Lvl = 47 }, new Jx2Sort { Src = "武松", Mob = "jxm_80", Lo = 60, Hi = 60, Number = 0, Lvl = 60 }, new Jx2Sort { Src = "密探", Mob = "jxm_398", Lo = 60, Hi = 60, Number = 10, Lvl = 46 }, new Jx2Sort { Src = "官兵", Mob = "jxm_524", Lo = 60, Hi = 60, Number = 5, Lvl = 30 }, new Jx2Sort { Src = "高逑", Mob = "jxm_528", Lo = 60, Hi = 60, Number = 1, Lvl = 40 }, new Jx2Sort { Src = "宋河", Mob = "jxm_529", Lo = 60, Hi = 60, Number = 1, Lvl = 40 }, new Jx2Sort { Src = "李鬼", Mob = "jxm_530", Lo = 60, Hi = 60, Number = 1, Lvl = 40 } },
+            [209] = new[] { new Jx2Sort { Src = "小偷", Mob = "jxm_61", Lo = 15, Hi = 15, Number = 120, Lvl = 18 }, new Jx2Sort { Src = "飞贼", Mob = "jxm_63", Lo = 20, Hi = 20, Number = 120, Lvl = 22 }, new Jx2Sort { Src = "小青狼", Mob = "jxm_332", Lo = 20, Hi = 20, Number = 80, Lvl = 12 }, new Jx2Sort { Src = "小土狼", Mob = "jxm_331", Lo = 20, Hi = 20, Number = 100, Lvl = 10 }, new Jx2Sort { Src = "幼狼王", Mob = "jxm_333", Lo = 20, Hi = 20, Number = 1, Lvl = 25 } },
+            [210] = new[] { new Jx2Sort { Src = "恶吏", Mob = "jxm_396", Lo = 1, Hi = 10, Number = 50, Lvl = 34 }, new Jx2Sort { Src = "捕快", Mob = "jxm_397", Lo = 10, Hi = 20, Number = 90, Lvl = 43 } },
+            [211] = new[] { new Jx2Sort { Src = "恶吏", Mob = "jxm_396", Lo = 1, Hi = 10, Number = 25, Lvl = 34 }, new Jx2Sort { Src = "矮汉", Mob = "jxm_381", Lo = 20, Hi = 30, Number = 110, Lvl = 30 }, new Jx2Sort { Src = "泼妇河东狮", Mob = "jxm_385", Lo = 20, Hi = 30, Number = 115, Lvl = 34 } },
+            [212] = new[] { new Jx2Sort { Src = "玉麒麟", Mob = "jxm_171", Lo = 1, Hi = 10, Number = 0, Lvl = 50 }, new Jx2Sort { Src = "刀王", Mob = "jxm_132", Lo = 10, Hi = 20, Number = 70, Lvl = 39 }, new Jx2Sort { Src = "吸血蝙蝠", Mob = "jxm_35", Lo = 20, Hi = 30, Number = 50, Lvl = 36 } },
+            [213] = new[] { new Jx2Sort { Src = "木人", Mob = "jxm_394", Lo = 1, Hi = 10, Number = 165, Lvl = 33 }, new Jx2Sort { Src = "机关木人", Mob = "jxm_185", Lo = 10, Hi = 20, Number = 12, Lvl = 46 } },
+            [214] = new[] { new Jx2Sort { Src = "铜人", Mob = "jxm_395", Lo = 1, Hi = 10, Number = 68, Lvl = 38 }, new Jx2Sort { Src = "机关铜人", Mob = "jxm_186", Lo = 10, Hi = 20, Number = 12, Lvl = 51 } },
+            [215] = new[] { new Jx2Sort { Src = "莽寇", Mob = "jxm_57", Lo = 15, Hi = 15, Number = 115, Lvl = 55 }, new Jx2Sort { Src = "黑风剑客", Mob = "jxm_127", Lo = 20, Hi = 20, Number = 100, Lvl = 56 }, new Jx2Sort { Src = "山寨小头目", Mob = "jxm_59", Lo = 20, Hi = 20, Number = 20, Lvl = 59 }, new Jx2Sort { Src = "李逵", Mob = "jxm_368", Lo = 20, Hi = 20, Number = 0, Lvl = 70 } },
+            [216] = new[] { new Jx2Sort { Src = "饿狼", Mob = "jxm_19", Lo = 1, Hi = 10, Number = 110, Lvl = 30 }, new Jx2Sort { Src = "蜘蛛", Mob = "jxm_21", Lo = 10, Hi = 20, Number = 111, Lvl = 32 }, new Jx2Sort { Src = "眼镜蛇", Mob = "jxm_42", Lo = 20, Hi = 30, Number = 32, Lvl = 37 } },
+            [217] = new[] { new Jx2Sort { Src = "梁山眼线", Mob = "jxm_61", Lo = 10, Hi = 20, Number = 50, Lvl = 18 }, new Jx2Sort { Src = "梁山暗贼", Mob = "jxm_63", Lo = 10, Hi = 20, Number = 150, Lvl = 22 }, new Jx2Sort { Src = "梁山路匪", Mob = "jxm_515", Lo = 10, Hi = 20, Number = 100, Lvl = 25 }, new Jx2Sort { Src = "王伦", Mob = "jxm_525", Lo = 10, Hi = 20, Number = 1, Lvl = 40 }, new Jx2Sort { Src = "官差", Mob = "jxm_523", Lo = 10, Hi = 20, Number = 4, Lvl = 30 } },
+            [218] = new[] { new Jx2Sort { Src = "野猪", Mob = "jxm_210", Lo = 10, Hi = 20, Number = 10, Lvl = 20 } },
+            [219] = new[] { new Jx2Sort { Src = "小土狼", Mob = "jxm_331", Lo = 1, Hi = 10, Number = 600, Lvl = 10 }, new Jx2Sort { Src = "小青狼", Mob = "jxm_332", Lo = 10, Hi = 20, Number = 400, Lvl = 12 }, new Jx2Sort { Src = "野猪", Mob = "jxm_210", Lo = 10, Hi = 20, Number = 200, Lvl = 20 } },
+            [301] = new[] { new Jx2Sort { Src = "野兔", Mob = "jxm_328", Lo = 1, Hi = 10, Number = 160, Lvl = 2 }, new Jx2Sort { Src = "灰兔", Mob = "jxm_329", Lo = 10, Hi = 15, Number = 100, Lvl = 5 }, new Jx2Sort { Src = "月亮兔", Mob = "jxm_330", Lo = 10, Hi = 15, Number = 1, Lvl = 10 }, new Jx2Sort { Src = "流氓", Mob = "jxm_46", Lo = 10, Hi = 15, Number = 40, Lvl = 8 }, new Jx2Sort { Src = "无赖", Mob = "jxm_48", Lo = 15, Hi = 20, Number = 40, Lvl = 9 }, new Jx2Sort { Src = "野猪", Mob = "jxm_210", Lo = 15, Hi = 20, Number = 80, Lvl = 20 }, new Jx2Sort { Src = "野猪王", Mob = "jxm_335", Lo = 15, Hi = 20, Number = 1, Lvl = 35 } },
+            [302] = new[] { new Jx2Sort { Src = "黑鸦", Mob = "jxm_44", Lo = 30, Hi = 40, Number = 150, Lvl = 31 }, new Jx2Sort { Src = "剑邪", Mob = "jxm_126", Lo = 40, Hi = 50, Number = 40, Lvl = 50 }, new Jx2Sort { Src = "夜叉鸦", Mob = "jxm_392", Lo = 50, Hi = 60, Number = 0, Lvl = 70 } },
+            [303] = new[] { new Jx2Sort { Src = "马猴", Mob = "jxm_345", Lo = 20, Hi = 20, Number = 120, Lvl = 18 }, new Jx2Sort { Src = "女剑客", Mob = "jxm_336", Lo = 25, Hi = 25, Number = 60, Lvl = 25 }, new Jx2Sort { Src = "铁甲虫", Mob = "jxm_26", Lo = 25, Hi = 25, Number = 200, Lvl = 10 }, new Jx2Sort { Src = "大黄蜂", Mob = "jxm_15", Lo = 25, Hi = 25, Number = 80, Lvl = 7 } },
+            [304] = new[] { new Jx2Sort { Src = "野兔", Mob = "jxm_328", Lo = 1, Hi = 1, Number = 180, Lvl = 2 }, new Jx2Sort { Src = "灰兔", Mob = "jxm_329", Lo = 5, Hi = 5, Number = 110, Lvl = 5 }, new Jx2Sort { Src = "月亮兔", Mob = "jxm_330", Lo = 10, Hi = 10, Number = 1, Lvl = 10 }, new Jx2Sort { Src = "流氓", Mob = "jxm_46", Lo = 12, Hi = 12, Number = 40, Lvl = 8 }, new Jx2Sort { Src = "无赖", Mob = "jxm_48", Lo = 18, Hi = 18, Number = 40, Lvl = 9 }, new Jx2Sort { Src = "小青狼", Mob = "jxm_332", Lo = 18, Hi = 18, Number = 50, Lvl = 12 }, new Jx2Sort { Src = "小土狼", Mob = "jxm_331", Lo = 18, Hi = 18, Number = 25, Lvl = 10 }, new Jx2Sort { Src = "幼狼王", Mob = "jxm_333", Lo = 18, Hi = 18, Number = 1, Lvl = 25 }, new Jx2Sort { Src = "被符咒定住的腐尸", Mob = "jxm_522", Lo = 18, Hi = 18, Number = 1, Lvl = 0 } },
+            [305] = new[] { new Jx2Sort { Src = "百日箭", Mob = "jxm_78", Lo = 15, Hi = 15, Number = 120, Lvl = 15 }, new Jx2Sort { Src = "眼镜蛇", Mob = "jxm_42", Lo = 20, Hi = 20, Number = 85, Lvl = 37 }, new Jx2Sort { Src = "小土狼", Mob = "jxm_331", Lo = 20, Hi = 20, Number = 150, Lvl = 10 }, new Jx2Sort { Src = "小青狼", Mob = "jxm_332", Lo = 20, Hi = 20, Number = 150, Lvl = 12 }, new Jx2Sort { Src = "幼狼王", Mob = "jxm_333", Lo = 20, Hi = 20, Number = 1, Lvl = 25 } },
+            [306] = new[] { new Jx2Sort { Src = "黑鸦", Mob = "jxm_44", Lo = 25, Hi = 30, Number = 20, Lvl = 31 }, new Jx2Sort { Src = "腐尸", Mob = "jxm_146", Lo = 25, Hi = 30, Number = 90, Lvl = 25 }, new Jx2Sort { Src = "行尸", Mob = "jxm_147", Lo = 30, Hi = 35, Number = 65, Lvl = 28 }, new Jx2Sort { Src = "幽魂", Mob = "jxm_180", Lo = 40, Hi = 45, Number = 30, Lvl = 34 } },
+            [307] = new[] { new Jx2Sort { Src = "小红刀鬼", Mob = "jxm_347", Lo = 50, Hi = 50, Number = 70, Lvl = 53 }, new Jx2Sort { Src = "小红叉鬼", Mob = "jxm_348", Lo = 50, Hi = 50, Number = 80, Lvl = 54 }, new Jx2Sort { Src = "蓝飞爪鬼", Mob = "jxm_352", Lo = 60, Hi = 60, Number = 55, Lvl = 64 }, new Jx2Sort { Src = "怨鬼", Mob = "jxm_177", Lo = 40, Hi = 40, Number = 55, Lvl = 66 }, new Jx2Sort { Src = "恶鬼", Mob = "jxm_178", Lo = 50, Hi = 50, Number = 50, Lvl = 68 }, new Jx2Sort { Src = "鬼将军", Mob = "jxm_393", Lo = 50, Hi = 50, Number = 0, Lvl = 70 } },
+            [308] = new[] { new Jx2Sort { Src = "野兔", Mob = "jxm_328", Lo = 10, Hi = 15, Number = 140, Lvl = 2 }, new Jx2Sort { Src = "灰兔", Mob = "jxm_329", Lo = 15, Hi = 20, Number = 110, Lvl = 5 }, new Jx2Sort { Src = "月亮兔", Mob = "jxm_330", Lo = 15, Hi = 20, Number = 1, Lvl = 10 }, new Jx2Sort { Src = "流氓", Mob = "jxm_46", Lo = 15, Hi = 20, Number = 40, Lvl = 8 }, new Jx2Sort { Src = "无赖", Mob = "jxm_48", Lo = 20, Hi = 30, Number = 40, Lvl = 9 } },
+            [309] = new[] { new Jx2Sort { Src = "刀绝", Mob = "jxm_131", Lo = 40, Hi = 40, Number = 70, Lvl = 37 }, new Jx2Sort { Src = "剑狂", Mob = "jxm_129", Lo = 35, Hi = 35, Number = 70, Lvl = 38 }, new Jx2Sort { Src = "信使", Mob = "jxm_533", Lo = 35, Hi = 35, Number = 1, Lvl = 40 } },
+            [310] = new[] { new Jx2Sort { Src = "宋刀兵", Mob = "jxm_116", Lo = 40, Hi = 40, Number = 60, Lvl = 44 }, new Jx2Sort { Src = "宋军死士", Mob = "jxm_115", Lo = 40, Hi = 40, Number = 40, Lvl = 45 }, new Jx2Sort { Src = "小野猪", Mob = "jxm_334", Lo = 12, Hi = 12, Number = 40, Lvl = 14 }, new Jx2Sort { Src = "刀客", Mob = "jxm_67", Lo = 30, Hi = 30, Number = 25, Lvl = 39 }, new Jx2Sort { Src = "荒漠刀客", Mob = "jxm_406", Lo = 40, Hi = 40, Number = 5, Lvl = 49 } },
+            [311] = new[] { new Jx2Sort { Src = "辽刀兵", Mob = "jxm_121", Lo = 12, Hi = 12, Number = 60, Lvl = 43 }, new Jx2Sort { Src = "辽枪兵", Mob = "jxm_120", Lo = 20, Hi = 25, Number = 70, Lvl = 46 }, new Jx2Sort { Src = "辽箭兵", Mob = "jxm_122", Lo = 25, Hi = 30, Number = 50, Lvl = 42 }, new Jx2Sort { Src = "邪僧", Mob = "jxm_85", Lo = 35, Hi = 40, Number = 80, Lvl = 45 }, new Jx2Sort { Src = "西夏咒师", Mob = "jxm_728", Lo = 35, Hi = 40, Number = 3, Lvl = 45 } },
+            [312] = new[] { new Jx2Sort { Src = "剑客", Mob = "jxm_64", Lo = 20, Hi = 20, Number = 200, Lvl = 20 }, new Jx2Sort { Src = "刀侠", Mob = "jxm_134", Lo = 30, Hi = 30, Number = 120, Lvl = 22 }, new Jx2Sort { Src = "野猪", Mob = "jxm_210", Lo = 30, Hi = 30, Number = 400, Lvl = 20 }, new Jx2Sort { Src = "野猪王", Mob = "jxm_335", Lo = 30, Hi = 30, Number = 1, Lvl = 35 }, new Jx2Sort { Src = "流寇", Mob = "jxm_59", Lo = 30, Hi = 30, Number = 1, Lvl = 59 } },
+            [313] = new[] { new Jx2Sort { Src = "虫怪", Mob = "jxm_161", Lo = 1, Hi = 10, Number = 155, Lvl = 55 }, new Jx2Sort { Src = "树怪", Mob = "jxm_182", Lo = 10, Hi = 20, Number = 35, Lvl = 50 } },
+            [314] = new[] { new Jx2Sort { Src = "虫怪王", Mob = "jxm_162", Lo = 1, Hi = 10, Number = 120, Lvl = 61 }, new Jx2Sort { Src = "石人", Mob = "jxm_164", Lo = 10, Hi = 20, Number = 96, Lvl = 69 }, new Jx2Sort { Src = "火麒麟", Mob = "jxm_170", Lo = 10, Hi = 20, Number = 24, Lvl = 70 }, new Jx2Sort { Src = "吴越老祖", Mob = "jxm_391", Lo = 10, Hi = 20, Number = 1, Lvl = 90 } },
+            [315] = new[] { new Jx2Sort { Src = "雪怪", Mob = "jxm_158", Lo = 1, Hi = 10, Number = 130, Lvl = 29 }, new Jx2Sort { Src = "灵狐", Mob = "jxm_156", Lo = 10, Hi = 20, Number = 50, Lvl = 35 } },
+            [316] = new[] { new Jx2Sort { Src = "冰怪", Mob = "jxm_160", Lo = 1, Hi = 10, Number = 150, Lvl = 46 }, new Jx2Sort { Src = "冰心女", Mob = "jxm_191", Lo = 10, Hi = 20, Number = 55, Lvl = 69 } },
+            [317] = new[] { new Jx2Sort { Src = "女剑客", Mob = "jxm_336", Lo = 1, Hi = 10, Number = 165, Lvl = 25 }, new Jx2Sort { Src = "千里镖", Mob = "jxm_79", Lo = 10, Hi = 20, Number = 60, Lvl = 38 } },
+            [318] = new[] { new Jx2Sort { Src = "地杀", Mob = "jxm_74", Lo = 1, Hi = 10, Number = 156, Lvl = 40 }, new Jx2Sort { Src = "天杀", Mob = "jxm_73", Lo = 10, Hi = 20, Number = 111, Lvl = 45 } },
+            [319] = new[] { new Jx2Sort { Src = "骷髅刀手", Mob = "jxm_140", Lo = 1, Hi = 10, Number = 140, Lvl = 44 }, new Jx2Sort { Src = "骷髅枪手", Mob = "jxm_141", Lo = 10, Hi = 20, Number = 100, Lvl = 44 } },
+            [320] = new[] { new Jx2Sort { Src = "游魂", Mob = "jxm_353", Lo = 1, Hi = 10, Number = 155, Lvl = 45 }, new Jx2Sort { Src = "冤魂", Mob = "jxm_354", Lo = 10, Hi = 20, Number = 105, Lvl = 47 }, new Jx2Sort { Src = "孽魂", Mob = "jxm_355", Lo = 10, Hi = 20, Number = 0, Lvl = 0 } },
+            [321] = new[] { new Jx2Sort { Src = "幻武刀者", Mob = "jxm_362", Lo = 1, Hi = 10, Number = 200, Lvl = 40 }, new Jx2Sort { Src = "幻武剑者", Mob = "jxm_363", Lo = 10, Hi = 20, Number = 100, Lvl = 49 }, new Jx2Sort { Src = "幻武枪者", Mob = "jxm_364", Lo = 10, Hi = 20, Number = 1, Lvl = 0 } },
+            [322] = new[] { new Jx2Sort { Src = "流寇", Mob = "jxm_59", Lo = 1, Hi = 10, Number = 280, Lvl = 59 }, new Jx2Sort { Src = "山贼头目", Mob = "jxm_373", Lo = 10, Hi = 20, Number = 1, Lvl = 0 } },
+            [323] = new[] { new Jx2Sort { Src = "灰熊", Mob = "jxm_30", Lo = 1, Hi = 10, Number = 240, Lvl = 56 }, new Jx2Sort { Src = "王小波", Mob = "jxm_388", Lo = 10, Hi = 20, Number = 1, Lvl = 60 } },
+            [324] = new[] { new Jx2Sort { Src = "黑鸦", Mob = "jxm_44", Lo = 1, Hi = 10, Number = 100, Lvl = 31 }, new Jx2Sort { Src = "名枪客", Mob = "jxm_71", Lo = 10, Hi = 20, Number = 200, Lvl = 36 }, new Jx2Sort { Src = "剑煞", Mob = "jxm_135", Lo = 10, Hi = 20, Number = 50, Lvl = 36 }, new Jx2Sort { Src = "九尾银狐", Mob = "jxm_720", Lo = 10, Hi = 20, Number = 1, Lvl = 30 } },
+            [325] = new[] { new Jx2Sort { Src = "女剑豪", Mob = "jxm_338", Lo = 1, Hi = 10, Number = 365, Lvl = 42 }, new Jx2Sort { Src = "剑魂", Mob = "jxm_399", Lo = 10, Hi = 20, Number = 25, Lvl = 58 } },
+            [326] = new[] { new Jx2Sort { Src = "暮雪剑客", Mob = "jxm_513", Lo = 1, Hi = 10, Number = 160, Lvl = 25 }, new Jx2Sort { Src = "暮雪枪客", Mob = "jxm_514", Lo = 10, Hi = 15, Number = 100, Lvl = 28 } },
+            [327] = new[] { new Jx2Sort { Src = "乌蒙部少女", Mob = "jxm_404", Lo = 1, Hi = 10, Number = 100, Lvl = 22 }, new Jx2Sort { Src = "乌蒙族人", Mob = "jxm_106", Lo = 10, Hi = 15, Number = 100, Lvl = 25 }, new Jx2Sort { Src = "乌蒙勇士", Mob = "jxm_104", Lo = 10, Hi = 15, Number = 100, Lvl = 28 } },
+            [328] = new[] { new Jx2Sort { Src = "小红刀鬼", Mob = "jxm_347", Lo = 1, Hi = 10, Number = 260, Lvl = 53 }, new Jx2Sort { Src = "小红叉鬼", Mob = "jxm_348", Lo = 10, Hi = 20, Number = 250, Lvl = 54 } },
+            [329] = new[] { new Jx2Sort { Src = "血骷髅", Mob = "jxm_203", Lo = 15, Hi = 15, Number = 400, Lvl = 20 } },
+            [330] = new[] { new Jx2Sort { Src = "野猪", Mob = "jxm_210", Lo = 10, Hi = 20, Number = 10, Lvl = 20 } },
+            [331] = new[] { new Jx2Sort { Src = "野猪", Mob = "jxm_210", Lo = 10, Hi = 20, Number = 10, Lvl = 20 } },
+            [401] = new[] { new Jx2Sort { Src = "蚩火刀客", Mob = "jxm_706", Lo = 1, Hi = 10, Number = 160, Lvl = 40 }, new Jx2Sort { Src = "蚩火使者", Mob = "jxm_1108", Lo = 10, Hi = 20, Number = 110, Lvl = 50 } },
+            [402] = new[] { new Jx2Sort { Src = "黑猩猩", Mob = "jxm_1122", Lo = 1, Hi = 10, Number = 180, Lvl = 59 }, new Jx2Sort { Src = "野毛象", Mob = "jxm_1123", Lo = 10, Hi = 20, Number = 120, Lvl = 60 } },
+            [403] = new[] { new Jx2Sort { Src = "叛军巡逻", Mob = "jxm_1124", Lo = 1, Hi = 10, Number = 130, Lvl = 62 }, new Jx2Sort { Src = "叛军卫士", Mob = "jxm_1125", Lo = 10, Hi = 20, Number = 70, Lvl = 63 } },
+            [404] = new[] { new Jx2Sort { Src = "玉蜂", Mob = "jxm_15", Lo = 1, Hi = 10, Number = 170, Lvl = 7 }, new Jx2Sort { Src = "毒甲虫", Mob = "jxm_1099", Lo = 10, Hi = 20, Number = 200, Lvl = 16 } },
+            [405] = new[] { new Jx2Sort { Src = "蚩火黑教徒", Mob = "jxm_1105", Lo = 1, Hi = 10, Number = 200, Lvl = 52 }, new Jx2Sort { Src = "蚩火白教徒", Mob = "jxm_1106", Lo = 10, Hi = 20, Number = 120, Lvl = 52 } },
+            [406] = new[] { new Jx2Sort { Src = "蚩火赤教徒", Mob = "jxm_1107", Lo = 1, Hi = 10, Number = 180, Lvl = 53 }, new Jx2Sort { Src = "蚩火刀客", Mob = "jxm_706", Lo = 10, Hi = 20, Number = 100, Lvl = 40 } },
+            [407] = new[] { new Jx2Sort { Src = "毒蜈蚣", Mob = "jxm_1100", Lo = 1, Hi = 10, Number = 120, Lvl = 50 }, new Jx2Sort { Src = "毒蚊", Mob = "jxm_1102", Lo = 10, Hi = 20, Number = 90, Lvl = 18 } },
+            [408] = new[] { new Jx2Sort { Src = "苗岭野牦牛", Mob = "jxm_1113", Lo = 1, Hi = 10, Number = 140, Lvl = 38 }, new Jx2Sort { Src = "苗岭巡寨", Mob = "jxm_1112", Lo = 10, Hi = 20, Number = 1100, Lvl = 32 } },
+            [409] = new[] { new Jx2Sort { Src = "持刀护卫", Mob = "jxm_1131", Lo = 1, Hi = 10, Number = 220, Lvl = 62 }, new Jx2Sort { Src = "持矛护卫", Mob = "jxm_1132", Lo = 10, Hi = 20, Number = 220, Lvl = 62 } },
+            [410] = new[] { new Jx2Sort { Src = "千寻武僧", Mob = "jxm_1127", Lo = 1, Hi = 10, Number = 300, Lvl = 62 }, new Jx2Sort { Src = "千寻法僧", Mob = "jxm_1128", Lo = 10, Hi = 20, Number = 350, Lvl = 63 } },
+            [411] = new[] { new Jx2Sort { Src = "摩尼僧", Mob = "jxm_1129", Lo = 1, Hi = 10, Number = 350, Lvl = 85 }, new Jx2Sort { Src = "陀罗尼僧", Mob = "jxm_1130", Lo = 10, Hi = 20, Number = 260, Lvl = 85 } },
+            [412] = new[] { new Jx2Sort { Src = "傀儡毒人", Mob = "jxm_1119", Lo = 1, Hi = 10, Number = 180, Lvl = 58 }, new Jx2Sort { Src = "蚩火长老", Mob = "jxm_1120", Lo = 10, Hi = 20, Number = 140, Lvl = 58 } },
+            [413] = new[] { new Jx2Sort { Src = "蚩火长老", Mob = "jxm_1120", Lo = 1, Hi = 10, Number = 120, Lvl = 58 }, new Jx2Sort { Src = "蚩火坛主", Mob = "jxm_1121", Lo = 10, Hi = 20, Number = 120, Lvl = 61 } },
+            [414] = new[] { new Jx2Sort { Src = "白头雕", Mob = "jxm_1117", Lo = 1, Hi = 10, Number = 120, Lvl = 55 }, new Jx2Sort { Src = "子夜虎", Mob = "jxm_1118", Lo = 10, Hi = 20, Number = 75, Lvl = 55 } },
+            [416] = new[] { new Jx2Sort { Src = "蚩火使者", Mob = "jxm_1108", Lo = 1, Hi = 10, Number = 140, Lvl = 50 }, new Jx2Sort { Src = "血蝠", Mob = "jxm_xf074a875", Lo = 10, Hi = 20, Number = 110, Lvl = 0 } },
+            [417] = new[] { new Jx2Sort { Src = "蚩火护法", Mob = "jxm_1110", Lo = 1, Hi = 10, Number = 140, Lvl = 55 }, new Jx2Sort { Src = "夜啼血鸦", Mob = "jxm_1111", Lo = 10, Hi = 20, Number = 110, Lvl = 68 } },
+            [418] = new[] { new Jx2Sort { Src = "毒蚊", Mob = "jxm_1102", Lo = 1, Hi = 10, Number = 300, Lvl = 18 }, new Jx2Sort { Src = "毒蜘蛛", Mob = "jxm_21", Lo = 10, Hi = 20, Number = 220, Lvl = 32 } },
+            [419] = new[] { new Jx2Sort { Src = "剧毒食人草", Mob = "jxm_1103", Lo = 1, Hi = 10, Number = 150, Lvl = 51 }, new Jx2Sort { Src = "巨毒蜥", Mob = "jxm_1104", Lo = 10, Hi = 20, Number = 100, Lvl = 36 } },
+            [420] = new[] { new Jx2Sort { Src = "苗岭护印", Mob = "jxm_1114", Lo = 1, Hi = 10, Number = 310, Lvl = 53 }, new Jx2Sort { Src = "苗岭夫人", Mob = "jxm_1115", Lo = 10, Hi = 20, Number = 100, Lvl = 48 } },
+            [421] = new[] { new Jx2Sort { Src = "苗岭土司", Mob = "jxm_1116", Lo = 1, Hi = 10, Number = 150, Lvl = 54 }, new Jx2Sort { Src = "苗岭夫人", Mob = "jxm_1115", Lo = 10, Hi = 20, Number = 220, Lvl = 48 } },
+            [425] = new[] { new Jx2Sort { Src = "江湖混混", Mob = "jxm_3075", Lo = 12, Hi = 12, Number = 81, Lvl = 85 }, new Jx2Sort { Src = "蜀山巨猿", Mob = "jxm_3076", Lo = 15, Hi = 15, Number = 93, Lvl = 95 }, new Jx2Sort { Src = "天阴教杀手", Mob = "jxm_3077", Lo = 15, Hi = 15, Number = 90, Lvl = 90 }, new Jx2Sort { Src = "天阴教密探", Mob = "jxm_3078", Lo = 15, Hi = 15, Number = 89, Lvl = 90 }, new Jx2Sort { Src = "江湖混混头目", Mob = "jxm_3079", Lo = 15, Hi = 15, Number = 2, Lvl = 85 }, new Jx2Sort { Src = "蜀山巨猿头目", Mob = "jxm_3080", Lo = 15, Hi = 15, Number = 2, Lvl = 95 }, new Jx2Sort { Src = "天阴教杀手头目", Mob = "jxm_3081", Lo = 15, Hi = 15, Number = 2, Lvl = 90 }, new Jx2Sort { Src = "天阴教密探头目", Mob = "jxm_3082", Lo = 15, Hi = 15, Number = 2, Lvl = 90 } },
+            [428] = new[] { new Jx2Sort { Src = "凝月仙子", Mob = "jxm_2259", Lo = 12, Hi = 12, Number = 80, Lvl = 95 }, new Jx2Sort { Src = "凝月使", Mob = "jxm_2260", Lo = 15, Hi = 15, Number = 85, Lvl = 95 }, new Jx2Sort { Src = "天阴刺客", Mob = "jxm_2261", Lo = 15, Hi = 15, Number = 76, Lvl = 95 }, new Jx2Sort { Src = "石精", Mob = "jxm_2262", Lo = 15, Hi = 15, Number = 72, Lvl = 95 }, new Jx2Sort { Src = "狐精", Mob = "jxm_2263", Lo = 15, Hi = 15, Number = 83, Lvl = 95 }, new Jx2Sort { Src = "凝月仙子头目", Mob = "jxm_2264", Lo = 15, Hi = 15, Number = 2, Lvl = 85 }, new Jx2Sort { Src = "凝月使头目", Mob = "jxm_2265", Lo = 15, Hi = 15, Number = 2, Lvl = 85 }, new Jx2Sort { Src = "天阴刺客头目", Mob = "jxm_2266", Lo = 15, Hi = 15, Number = 2, Lvl = 85 }, new Jx2Sort { Src = "石精头目", Mob = "jxm_2267", Lo = 15, Hi = 15, Number = 2, Lvl = 85 }, new Jx2Sort { Src = "狐精头目", Mob = "jxm_2268", Lo = 15, Hi = 15, Number = 2, Lvl = 85 } },
+            [429] = new[] { new Jx2Sort { Src = "蓝旗刺客", Mob = "jxm_2214", Lo = 12, Hi = 12, Number = 36, Lvl = 85 }, new Jx2Sort { Src = "黄旗刺客", Mob = "jxm_2215", Lo = 15, Hi = 15, Number = 20, Lvl = 85 }, new Jx2Sort { Src = "红旗刺客", Mob = "jxm_2216", Lo = 15, Hi = 15, Number = 51, Lvl = 85 }, new Jx2Sort { Src = "黑旗刺客", Mob = "jxm_2218", Lo = 15, Hi = 15, Number = 20, Lvl = 85 }, new Jx2Sort { Src = "白旗刺客", Mob = "jxm_2217", Lo = 15, Hi = 15, Number = 20, Lvl = 85 } },
+            [501] = new[] { new Jx2Sort { Src = "西北壮汉", Mob = "jxm_1419", Lo = 15, Hi = 15, Number = 120, Lvl = 66 }, new Jx2Sort { Src = "西北烟汉", Mob = "jxm_1420", Lo = 20, Hi = 20, Number = 100, Lvl = 69 } },
+            [503] = new[] { new Jx2Sort { Src = "一品堂暗杀使", Mob = "jxm_1423", Lo = 15, Hi = 15, Number = 210, Lvl = 70 }, new Jx2Sort { Src = "盗墓人", Mob = "jxm_1424", Lo = 20, Hi = 20, Number = 140, Lvl = 90 } },
+            [504] = new[] { new Jx2Sort { Src = "波斯妖姬", Mob = "jxm_86", Lo = 15, Hi = 15, Number = 110, Lvl = 65 }, new Jx2Sort { Src = "西域悍妇", Mob = "jxm_89", Lo = 20, Hi = 20, Number = 110, Lvl = 65 } },
+            [505] = new[] { new Jx2Sort { Src = "西夏武士", Mob = "jxm_1425", Lo = 15, Hi = 15, Number = 120, Lvl = 75 }, new Jx2Sort { Src = "西夏勇士", Mob = "jxm_1426", Lo = 20, Hi = 20, Number = 75, Lvl = 75 } },
+            [506] = new[] { new Jx2Sort { Src = "沙漠行者", Mob = "jxm_1429", Lo = 15, Hi = 15, Number = 210, Lvl = 90 }, new Jx2Sort { Src = "夺宝人", Mob = "jxm_1430", Lo = 20, Hi = 20, Number = 190, Lvl = 93 } },
+            [507] = new[] { new Jx2Sort { Src = "一品堂密使", Mob = "jxm_1421", Lo = 15, Hi = 15, Number = 110, Lvl = 65 }, new Jx2Sort { Src = "关外高手", Mob = "jxm_1422", Lo = 20, Hi = 20, Number = 100, Lvl = 67 } },
+            [508] = new[] { new Jx2Sort { Src = "明教奸细", Mob = "jxm_94", Lo = 15, Hi = 15, Number = 120, Lvl = 69 }, new Jx2Sort { Src = "明教叛徒", Mob = "jxm_95", Lo = 20, Hi = 20, Number = 125, Lvl = 69 } },
+            [510] = new[] { new Jx2Sort { Src = "药人", Mob = "jxm_1427", Lo = 15, Hi = 15, Number = 95, Lvl = 85 }, new Jx2Sort { Src = "千年树人", Mob = "jxm_xd9bed232", Lo = 20, Hi = 20, Number = 95, Lvl = 0 } },
+            [511] = new[] { new Jx2Sort { Src = "暗日使", Mob = "jxm_90", Lo = 15, Hi = 15, Number = 125, Lvl = 68 }, new Jx2Sort { Src = "明月使", Mob = "jxm_91", Lo = 20, Hi = 20, Number = 110, Lvl = 68 } },
+            [512] = new[] { new Jx2Sort { Src = "赤炼火狐", Mob = "jxm_157", Lo = 15, Hi = 15, Number = 125, Lvl = 96 }, new Jx2Sort { Src = "裂岩螭龙", Mob = "jxm_154", Lo = 20, Hi = 20, Number = 110, Lvl = 99 } },
+            [513] = new[] { new Jx2Sort { Src = "空手兵马佣", Mob = "jxm_361", Lo = 15, Hi = 15, Number = 110, Lvl = 76 }, new Jx2Sort { Src = "持弓兵马俑", Mob = "jxm_360", Lo = 20, Hi = 20, Number = 110, Lvl = 75 } },
+            [514] = new[] { new Jx2Sort { Src = "持剑兵马佣", Mob = "jxm_359", Lo = 15, Hi = 15, Number = 90, Lvl = 80 }, new Jx2Sort { Src = "持戈兵马俑", Mob = "jxm_358", Lo = 20, Hi = 20, Number = 100, Lvl = 80 } },
+            [600] = new[] { new Jx2Sort { Src = "异族武士", Mob = "jxm_108", Lo = 50, Hi = 50, Number = 60, Lvl = 62 }, new Jx2Sort { Src = "异族箭手", Mob = "jxm_110", Lo = 50, Hi = 50, Number = 40, Lvl = 60 }, new Jx2Sort { Src = "外族杀手", Mob = "jxm_111", Lo = 60, Hi = 60, Number = 15, Lvl = 64 }, new Jx2Sort { Src = "外族术士", Mob = "jxm_112", Lo = 70, Hi = 70, Number = 0, Lvl = 20 } },
+            [601] = new[] { new Jx2Sort { Src = "异族武士", Mob = "jxm_108", Lo = 50, Hi = 50, Number = 60, Lvl = 62 }, new Jx2Sort { Src = "异族箭手", Mob = "jxm_110", Lo = 50, Hi = 50, Number = 50, Lvl = 60 }, new Jx2Sort { Src = "辽枪兵", Mob = "jxm_120", Lo = 50, Hi = 50, Number = 15, Lvl = 46 }, new Jx2Sort { Src = "辽刀兵", Mob = "jxm_121", Lo = 50, Hi = 50, Number = 10, Lvl = 43 } },
+            [602] = new[] { new Jx2Sort { Src = "异族武士", Mob = "jxm_108", Lo = 50, Hi = 50, Number = 60, Lvl = 62 }, new Jx2Sort { Src = "异族箭手", Mob = "jxm_110", Lo = 50, Hi = 50, Number = 50, Lvl = 60 }, new Jx2Sort { Src = "辽枪兵", Mob = "jxm_120", Lo = 50, Hi = 50, Number = 15, Lvl = 46 }, new Jx2Sort { Src = "辽刀兵", Mob = "jxm_121", Lo = 50, Hi = 50, Number = 10, Lvl = 43 } },
+            [604] = new[] { new Jx2Sort { Src = "宋刀兵", Mob = "jxm_116", Lo = 40, Hi = 40, Number = 70, Lvl = 44 }, new Jx2Sort { Src = "宋军死士", Mob = "jxm_115", Lo = 40, Hi = 40, Number = 60, Lvl = 45 }, new Jx2Sort { Src = "宋弩兵", Mob = "jxm_118", Lo = 40, Hi = 40, Number = 45, Lvl = 43 }, new Jx2Sort { Src = "夏无离", Mob = "jxm_531", Lo = 40, Hi = 40, Number = 1, Lvl = 45 } },
+            [605] = new[] { new Jx2Sort { Src = "兔子", Mob = "jxm_208", Lo = 1, Hi = 10, Number = 50, Lvl = 1 }, new Jx2Sort { Src = "野猪", Mob = "jxm_210", Lo = 10, Hi = 20, Number = 50, Lvl = 20 } },
+            [606] = new[] { new Jx2Sort { Src = "兔子", Mob = "jxm_208", Lo = 1, Hi = 10, Number = 50, Lvl = 1 }, new Jx2Sort { Src = "野猪", Mob = "jxm_210", Lo = 10, Hi = 20, Number = 50, Lvl = 20 } },
+            [607] = new[] { new Jx2Sort { Src = "兔子", Mob = "jxm_208", Lo = 1, Hi = 10, Number = 50, Lvl = 1 }, new Jx2Sort { Src = "野猪", Mob = "jxm_210", Lo = 10, Hi = 20, Number = 50, Lvl = 20 } },
+            [889] = new[] { new Jx2Sort { Src = "马厩守卫", Mob = "jxm_1480", Lo = 15, Hi = 15, Number = 1, Lvl = 0 }, new Jx2Sort { Src = "矿山守卫", Mob = "jxm_1481", Lo = 20, Hi = 20, Number = 1, Lvl = 0 }, new Jx2Sort { Src = "粮仓守卫", Mob = "jxm_1482", Lo = 20, Hi = 20, Number = 1, Lvl = 0 }, new Jx2Sort { Src = "伐木场守卫", Mob = "jxm_1483", Lo = 20, Hi = 20, Number = 1, Lvl = 0 }, new Jx2Sort { Src = "回风寨统领", Mob = "jxm_1484", Lo = 20, Hi = 20, Number = 1, Lvl = 0 }, new Jx2Sort { Src = "回风寨队长", Mob = "jxm_1479", Lo = 20, Hi = 20, Number = 5, Lvl = 0 }, new Jx2Sort { Src = "回风寨精英", Mob = "jxm_1478", Lo = 20, Hi = 20, Number = 27, Lvl = 0 }, new Jx2Sort { Src = "回风寨杂兵", Mob = "jxm_1477", Lo = 20, Hi = 20, Number = 300, Lvl = 88 } },
+            [6000] = new[] { new Jx2Sort { Src = "辰坛教众", Mob = "jxm_2447", Lo = 12, Hi = 12, Number = 40, Lvl = 85 }, new Jx2Sort { Src = "辰坛术士", Mob = "jxm_2448", Lo = 12, Hi = 12, Number = 40, Lvl = 85 }, new Jx2Sort { Src = "白灵寺僧人", Mob = "jxm_2449", Lo = 15, Hi = 15, Number = 55, Lvl = 85 }, new Jx2Sort { Src = "皇族叛军", Mob = "jxm_2450", Lo = 15, Hi = 15, Number = 60, Lvl = 85 }, new Jx2Sort { Src = "皇族将领", Mob = "jxm_2451", Lo = 15, Hi = 15, Number = 59, Lvl = 85 }, new Jx2Sort { Src = "长毛象", Mob = "jxm_2452", Lo = 15, Hi = 15, Number = 56, Lvl = 85 } },
+            [6014] = new[] { new Jx2Sort { Src = "天兵", Mob = "jxm_187", Lo = 1, Hi = 5, Number = 40, Lvl = 96 }, new Jx2Sort { Src = "海鳄", Mob = "jxm_39", Lo = 8, Hi = 10, Number = 50, Lvl = 92 } },
+            [6015] = new[] { new Jx2Sort { Src = "蓝旗刺客", Mob = "jxm_2214", Lo = 12, Hi = 12, Number = 36, Lvl = 85 }, new Jx2Sort { Src = "黄旗刺客", Mob = "jxm_2215", Lo = 15, Hi = 15, Number = 20, Lvl = 85 }, new Jx2Sort { Src = "红旗刺客", Mob = "jxm_2216", Lo = 15, Hi = 15, Number = 51, Lvl = 85 }, new Jx2Sort { Src = "黑旗刺客", Mob = "jxm_2218", Lo = 15, Hi = 15, Number = 20, Lvl = 85 }, new Jx2Sort { Src = "白旗刺客", Mob = "jxm_2217", Lo = 15, Hi = 15, Number = 20, Lvl = 85 } },
+            [6017] = new[] { new Jx2Sort { Src = "蓝旗刺客", Mob = "jxm_2214", Lo = 12, Hi = 12, Number = 36, Lvl = 85 }, new Jx2Sort { Src = "黄旗刺客", Mob = "jxm_2215", Lo = 15, Hi = 15, Number = 20, Lvl = 85 }, new Jx2Sort { Src = "红旗刺客", Mob = "jxm_2216", Lo = 15, Hi = 15, Number = 51, Lvl = 85 }, new Jx2Sort { Src = "黑旗刺客", Mob = "jxm_2218", Lo = 15, Hi = 15, Number = 20, Lvl = 85 }, new Jx2Sort { Src = "白旗刺客", Mob = "jxm_2217", Lo = 15, Hi = 15, Number = 20, Lvl = 85 } },
+            [6018] = new[] { new Jx2Sort { Src = "蓝旗刺客", Mob = "jxm_2214", Lo = 12, Hi = 12, Number = 36, Lvl = 85 }, new Jx2Sort { Src = "黄旗刺客", Mob = "jxm_2215", Lo = 15, Hi = 15, Number = 20, Lvl = 85 }, new Jx2Sort { Src = "红旗刺客", Mob = "jxm_2216", Lo = 15, Hi = 15, Number = 51, Lvl = 85 }, new Jx2Sort { Src = "黑旗刺客", Mob = "jxm_2218", Lo = 15, Hi = 15, Number = 20, Lvl = 85 }, new Jx2Sort { Src = "白旗刺客", Mob = "jxm_2217", Lo = 15, Hi = 15, Number = 20, Lvl = 85 } },
+            [6021] = new[] { new Jx2Sort { Src = "持刀护卫", Mob = "jxm_1131", Lo = 1, Hi = 10, Number = 220, Lvl = 62 }, new Jx2Sort { Src = "持矛护卫", Mob = "jxm_1132", Lo = 10, Hi = 20, Number = 220, Lvl = 62 } },
+            [6022] = new[] { new Jx2Sort { Src = "千寻武僧", Mob = "jxm_1127", Lo = 1, Hi = 10, Number = 300, Lvl = 62 }, new Jx2Sort { Src = "千寻法僧", Mob = "jxm_1128", Lo = 10, Hi = 20, Number = 350, Lvl = 63 } },
+            [6023] = new[] { new Jx2Sort { Src = "摩尼僧", Mob = "jxm_1129", Lo = 1, Hi = 10, Number = 350, Lvl = 85 }, new Jx2Sort { Src = "陀罗尼僧", Mob = "jxm_1130", Lo = 10, Hi = 20, Number = 260, Lvl = 85 } },
+            [6026] = new[] { new Jx2Sort { Src = "石人", Mob = "jxm_2668", Lo = 5, Hi = 5, Number = 50, Lvl = 87 }, new Jx2Sort { Src = "魔化辽兵", Mob = "jxm_2666", Lo = 5, Hi = 5, Number = 50, Lvl = 87 }, new Jx2Sort { Src = "树怪", Mob = "jxm_2667", Lo = 5, Hi = 5, Number = 50, Lvl = 87 }, new Jx2Sort { Src = "魔化宋兵", Mob = "jxm_2665", Lo = 5, Hi = 5, Number = 50, Lvl = 87 } },
+            [6100] = new[] { new Jx2Sort { Src = "月坛教众", Mob = "jxm_2436", Lo = 12, Hi = 12, Number = 40, Lvl = 85 }, new Jx2Sort { Src = "月坛术士", Mob = "jxm_2437", Lo = 12, Hi = 12, Number = 40, Lvl = 85 }, new Jx2Sort { Src = "野人", Mob = "jxm_2435", Lo = 15, Hi = 15, Number = 40, Lvl = 85 }, new Jx2Sort { Src = "苍鹰", Mob = "jxm_2438", Lo = 15, Hi = 15, Number = 40, Lvl = 85 }, new Jx2Sort { Src = "高原牦牛", Mob = "jxm_2439", Lo = 15, Hi = 15, Number = 40, Lvl = 85 }, new Jx2Sort { Src = "叛乱部族", Mob = "jxm_2440", Lo = 15, Hi = 15, Number = 40, Lvl = 85 } },
+            [6200] = new[] { new Jx2Sort { Src = "星坛教众", Mob = "jxm_2441", Lo = 12, Hi = 12, Number = 40, Lvl = 85 }, new Jx2Sort { Src = "星坛术士", Mob = "jxm_2442", Lo = 12, Hi = 12, Number = 40, Lvl = 85 }, new Jx2Sort { Src = "卫戍叛军", Mob = "jxm_2443", Lo = 15, Hi = 15, Number = 40, Lvl = 85 }, new Jx2Sort { Src = "卫戍首领", Mob = "jxm_2444", Lo = 15, Hi = 15, Number = 40, Lvl = 85 }, new Jx2Sort { Src = "质子叛军", Mob = "jxm_2445", Lo = 15, Hi = 15, Number = 40, Lvl = 85 }, new Jx2Sort { Src = "质子将领", Mob = "jxm_2446", Lo = 15, Hi = 15, Number = 40, Lvl = 85 } },
+            [6300] = new[] { new Jx2Sort { Src = "日坛护法", Mob = "jxm_2502", Lo = 12, Hi = 12, Number = 20, Lvl = 85 }, new Jx2Sort { Src = "月坛护法", Mob = "jxm_2503", Lo = 12, Hi = 12, Number = 20, Lvl = 85 }, new Jx2Sort { Src = "星坛护法", Mob = "jxm_2504", Lo = 15, Hi = 15, Number = 20, Lvl = 85 }, new Jx2Sort { Src = "辰坛护法", Mob = "jxm_2505", Lo = 15, Hi = 15, Number = 20, Lvl = 85 }, new Jx2Sort { Src = "流亡恶徒", Mob = "jxm_2506", Lo = 15, Hi = 15, Number = 30, Lvl = 85 }, new Jx2Sort { Src = "江湖宵小", Mob = "jxm_2507", Lo = 15, Hi = 15, Number = 30, Lvl = 85 }, new Jx2Sort { Src = "崖上山贼", Mob = "jxm_2508", Lo = 15, Hi = 15, Number = 30, Lvl = 85 }, new Jx2Sort { Src = "花宗门人", Mob = "jxm_2509", Lo = 15, Hi = 15, Number = 30, Lvl = 85 } },
+            [8899] = new[] { new Jx2Sort { Src = "凝月仙子", Mob = "jxm_2259", Lo = 12, Hi = 12, Number = 80, Lvl = 95 }, new Jx2Sort { Src = "凝月使", Mob = "jxm_2260", Lo = 15, Hi = 15, Number = 85, Lvl = 95 }, new Jx2Sort { Src = "天阴刺客", Mob = "jxm_2261", Lo = 15, Hi = 15, Number = 76, Lvl = 95 }, new Jx2Sort { Src = "石精", Mob = "jxm_2262", Lo = 15, Hi = 15, Number = 72, Lvl = 95 }, new Jx2Sort { Src = "狐精", Mob = "jxm_2263", Lo = 15, Hi = 15, Number = 83, Lvl = 95 }, new Jx2Sort { Src = "凝月仙子头目", Mob = "jxm_2264", Lo = 15, Hi = 15, Number = 2, Lvl = 85 }, new Jx2Sort { Src = "凝月使头目", Mob = "jxm_2265", Lo = 15, Hi = 15, Number = 2, Lvl = 85 }, new Jx2Sort { Src = "天阴刺客头目", Mob = "jxm_2266", Lo = 15, Hi = 15, Number = 2, Lvl = 85 }, new Jx2Sort { Src = "石精头目", Mob = "jxm_2267", Lo = 15, Hi = 15, Number = 2, Lvl = 85 }, new Jx2Sort { Src = "狐精头目", Mob = "jxm_2268", Lo = 15, Hi = 15, Number = 2, Lvl = 85 } },
+            [8901] = new[] { new Jx2Sort { Src = "天阴护莲人", Mob = "jxm_xce9637c5", Lo = 12, Hi = 12, Number = 34, Lvl = 0 }, new Jx2Sort { Src = "铁头机关兽", Mob = "jxm_x47b7e250", Lo = 15, Hi = 15, Number = 35, Lvl = 0 }, new Jx2Sort { Src = "杜鹃", Mob = "jxm_x2da9431b", Lo = 15, Hi = 15, Number = 33, Lvl = 0 }, new Jx2Sort { Src = "金身圣徒", Mob = "jxm_xa7cb9d0f", Lo = 15, Hi = 15, Number = 31, Lvl = 0 } },
+            [8902] = new[] { new Jx2Sort { Src = "小红刀鬼", Mob = "jxm_347", Lo = 1, Hi = 10, Number = 260, Lvl = 53 }, new Jx2Sort { Src = "小红叉鬼", Mob = "jxm_348", Lo = 10, Hi = 20, Number = 250, Lvl = 54 } },
+            [8903] = new[] { new Jx2Sort { Src = "刀绝", Mob = "jxm_131", Lo = 40, Hi = 40, Number = 70, Lvl = 37 }, new Jx2Sort { Src = "剑狂", Mob = "jxm_129", Lo = 35, Hi = 35, Number = 70, Lvl = 38 }, new Jx2Sort { Src = "信使", Mob = "jxm_533", Lo = 35, Hi = 35, Number = 1, Lvl = 40 } },
+            [8904] = new[] { new Jx2Sort { Src = "梁山眼线", Mob = "jxm_61", Lo = 10, Hi = 20, Number = 50, Lvl = 18 }, new Jx2Sort { Src = "梁山暗贼", Mob = "jxm_63", Lo = 10, Hi = 20, Number = 150, Lvl = 22 }, new Jx2Sort { Src = "梁山路匪", Mob = "jxm_515", Lo = 10, Hi = 20, Number = 100, Lvl = 25 }, new Jx2Sort { Src = "王伦", Mob = "jxm_525", Lo = 10, Hi = 20, Number = 1, Lvl = 40 }, new Jx2Sort { Src = "官差", Mob = "jxm_523", Lo = 10, Hi = 20, Number = 4, Lvl = 30 } },
+            [8912] = new[] { new Jx2Sort { Src = "天兵", Mob = "jxm_187", Lo = 1, Hi = 5, Number = 40, Lvl = 96 }, new Jx2Sort { Src = "海鳄", Mob = "jxm_39", Lo = 8, Hi = 10, Number = 50, Lvl = 92 } },
+            [8916] = new[] { new Jx2Sort { Src = "宋刀兵", Mob = "jxm_116", Lo = 40, Hi = 40, Number = 70, Lvl = 44 }, new Jx2Sort { Src = "宋军死士", Mob = "jxm_115", Lo = 40, Hi = 40, Number = 60, Lvl = 45 }, new Jx2Sort { Src = "宋弩兵", Mob = "jxm_118", Lo = 40, Hi = 40, Number = 45, Lvl = 43 }, new Jx2Sort { Src = "夏无离", Mob = "jxm_531", Lo = 40, Hi = 40, Number = 1, Lvl = 45 } },
+            [8921] = new[] { new Jx2Sort { Src = "异族武士", Mob = "jxm_108", Lo = 50, Hi = 50, Number = 60, Lvl = 62 }, new Jx2Sort { Src = "异族箭手", Mob = "jxm_110", Lo = 50, Hi = 50, Number = 50, Lvl = 60 }, new Jx2Sort { Src = "辽枪兵", Mob = "jxm_120", Lo = 50, Hi = 50, Number = 15, Lvl = 46 }, new Jx2Sort { Src = "辽刀兵", Mob = "jxm_121", Lo = 50, Hi = 50, Number = 10, Lvl = 43 } },
+            [8922] = new[] { new Jx2Sort { Src = "异族武士", Mob = "jxm_108", Lo = 50, Hi = 50, Number = 60, Lvl = 62 }, new Jx2Sort { Src = "异族箭手", Mob = "jxm_110", Lo = 50, Hi = 50, Number = 40, Lvl = 60 }, new Jx2Sort { Src = "外族杀手", Mob = "jxm_111", Lo = 60, Hi = 60, Number = 15, Lvl = 64 }, new Jx2Sort { Src = "外族术士", Mob = "jxm_112", Lo = 70, Hi = 70, Number = 0, Lvl = 20 } },
+            [8923] = new[] { new Jx2Sort { Src = "异族武士", Mob = "jxm_108", Lo = 50, Hi = 50, Number = 60, Lvl = 62 }, new Jx2Sort { Src = "异族箭手", Mob = "jxm_110", Lo = 50, Hi = 50, Number = 50, Lvl = 60 }, new Jx2Sort { Src = "辽枪兵", Mob = "jxm_120", Lo = 50, Hi = 50, Number = 15, Lvl = 46 }, new Jx2Sort { Src = "辽刀兵", Mob = "jxm_121", Lo = 50, Hi = 50, Number = 10, Lvl = 43 } },
+            [8924] = new[] { new Jx2Sort { Src = "凝月仙子", Mob = "jxm_2259", Lo = 12, Hi = 12, Number = 80, Lvl = 95 }, new Jx2Sort { Src = "凝月使", Mob = "jxm_2260", Lo = 15, Hi = 15, Number = 85, Lvl = 95 }, new Jx2Sort { Src = "天阴刺客", Mob = "jxm_2261", Lo = 15, Hi = 15, Number = 76, Lvl = 95 }, new Jx2Sort { Src = "石精", Mob = "jxm_2262", Lo = 15, Hi = 15, Number = 72, Lvl = 95 }, new Jx2Sort { Src = "狐精", Mob = "jxm_2263", Lo = 15, Hi = 15, Number = 83, Lvl = 95 }, new Jx2Sort { Src = "凝月仙子头目", Mob = "jxm_2264", Lo = 15, Hi = 15, Number = 2, Lvl = 85 }, new Jx2Sort { Src = "凝月使头目", Mob = "jxm_2265", Lo = 15, Hi = 15, Number = 2, Lvl = 85 }, new Jx2Sort { Src = "天阴刺客头目", Mob = "jxm_2266", Lo = 15, Hi = 15, Number = 2, Lvl = 85 }, new Jx2Sort { Src = "石精头目", Mob = "jxm_2267", Lo = 15, Hi = 15, Number = 2, Lvl = 85 }, new Jx2Sort { Src = "狐精头目", Mob = "jxm_2268", Lo = 15, Hi = 15, Number = 2, Lvl = 85 } },
+            [8925] = new[] { new Jx2Sort { Src = "兔子", Mob = "jxm_208", Lo = 1, Hi = 10, Number = 50, Lvl = 1 }, new Jx2Sort { Src = "野猪", Mob = "jxm_210", Lo = 10, Hi = 20, Number = 50, Lvl = 20 } },
+            [8929] = new[] { new Jx2Sort { Src = "宋刀兵", Mob = "jxm_116", Lo = 40, Hi = 40, Number = 70, Lvl = 44 }, new Jx2Sort { Src = "宋军死士", Mob = "jxm_115", Lo = 40, Hi = 40, Number = 60, Lvl = 45 }, new Jx2Sort { Src = "宋弩兵", Mob = "jxm_118", Lo = 40, Hi = 40, Number = 45, Lvl = 43 }, new Jx2Sort { Src = "夏无离", Mob = "jxm_531", Lo = 40, Hi = 40, Number = 1, Lvl = 45 } },
+            [8930] = new[] { new Jx2Sort { Src = "异族武士", Mob = "jxm_108", Lo = 50, Hi = 50, Number = 60, Lvl = 62 }, new Jx2Sort { Src = "异族箭手", Mob = "jxm_110", Lo = 50, Hi = 50, Number = 50, Lvl = 60 }, new Jx2Sort { Src = "辽枪兵", Mob = "jxm_120", Lo = 50, Hi = 50, Number = 15, Lvl = 46 }, new Jx2Sort { Src = "辽刀兵", Mob = "jxm_121", Lo = 50, Hi = 50, Number = 10, Lvl = 43 } },
+            [8931] = new[] { new Jx2Sort { Src = "异族武士", Mob = "jxm_108", Lo = 50, Hi = 50, Number = 60, Lvl = 62 }, new Jx2Sort { Src = "异族箭手", Mob = "jxm_110", Lo = 50, Hi = 50, Number = 40, Lvl = 60 }, new Jx2Sort { Src = "外族杀手", Mob = "jxm_111", Lo = 60, Hi = 60, Number = 15, Lvl = 64 }, new Jx2Sort { Src = "外族术士", Mob = "jxm_112", Lo = 70, Hi = 70, Number = 0, Lvl = 20 } },
+            [8932] = new[] { new Jx2Sort { Src = "异族武士", Mob = "jxm_108", Lo = 50, Hi = 50, Number = 60, Lvl = 62 }, new Jx2Sort { Src = "异族箭手", Mob = "jxm_110", Lo = 50, Hi = 50, Number = 50, Lvl = 60 }, new Jx2Sort { Src = "辽枪兵", Mob = "jxm_120", Lo = 50, Hi = 50, Number = 15, Lvl = 46 }, new Jx2Sort { Src = "辽刀兵", Mob = "jxm_121", Lo = 50, Hi = 50, Number = 10, Lvl = 43 } },
+            [8933] = new[] { new Jx2Sort { Src = "凝月仙子", Mob = "jxm_2259", Lo = 12, Hi = 12, Number = 80, Lvl = 95 }, new Jx2Sort { Src = "凝月使", Mob = "jxm_2260", Lo = 15, Hi = 15, Number = 85, Lvl = 95 }, new Jx2Sort { Src = "天阴刺客", Mob = "jxm_2261", Lo = 15, Hi = 15, Number = 76, Lvl = 95 }, new Jx2Sort { Src = "石精", Mob = "jxm_2262", Lo = 15, Hi = 15, Number = 72, Lvl = 95 }, new Jx2Sort { Src = "狐精", Mob = "jxm_2263", Lo = 15, Hi = 15, Number = 83, Lvl = 95 }, new Jx2Sort { Src = "凝月仙子头目", Mob = "jxm_2264", Lo = 15, Hi = 15, Number = 2, Lvl = 85 }, new Jx2Sort { Src = "凝月使头目", Mob = "jxm_2265", Lo = 15, Hi = 15, Number = 2, Lvl = 85 }, new Jx2Sort { Src = "天阴刺客头目", Mob = "jxm_2266", Lo = 15, Hi = 15, Number = 2, Lvl = 85 }, new Jx2Sort { Src = "石精头目", Mob = "jxm_2267", Lo = 15, Hi = 15, Number = 2, Lvl = 85 }, new Jx2Sort { Src = "狐精头目", Mob = "jxm_2268", Lo = 15, Hi = 15, Number = 2, Lvl = 85 } },
+            [8934] = new[] { new Jx2Sort { Src = "兔子", Mob = "jxm_208", Lo = 1, Hi = 10, Number = 50, Lvl = 1 }, new Jx2Sort { Src = "野猪", Mob = "jxm_210", Lo = 10, Hi = 20, Number = 50, Lvl = 20 } },
+            [8936] = new[] { new Jx2Sort { Src = "毒蟾蜍", Mob = "jxm_32", Lo = 1, Hi = 5, Number = 50, Lvl = 35 }, new Jx2Sort { Src = "食人鳄", Mob = "jxm_38", Lo = 8, Hi = 10, Number = 60, Lvl = 33 }, new Jx2Sort { Src = "天蝎", Mob = "jxm_24", Lo = 8, Hi = 10, Number = 50, Lvl = 37 }, new Jx2Sort { Src = "蚩火刀客", Mob = "jxm_706", Lo = 20, Hi = 20, Number = 40, Lvl = 40 } },
         };
 
         /// <summary>NPC thành theo tên tiếng Trung: tên Việt, model, vai đoán theo tên</summary>

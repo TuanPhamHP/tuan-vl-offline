@@ -169,6 +169,8 @@ namespace LacKiem.Sim
             StarterKit();
             SectWeaponFix();
             ToJx2Books();
+            // Truy nã, việc sư môn nhắm quái đã bỏ khỏi dữ liệu thì hủy để nhận lại (Game.Quest.cs)
+            DropStaleMobTasks();
             Enter(c.Map, World.MAP[c.Map]?.Town == true ? null : new Pt(c.X, c.Y));
             // Ngựa thưởng của phái mà save chưa có (save trước bản 16, hoặc vừa lên cấp lúc chạy bù): cấp lặng lẽ, không ghi nhật ký
             GrantMounts(false);

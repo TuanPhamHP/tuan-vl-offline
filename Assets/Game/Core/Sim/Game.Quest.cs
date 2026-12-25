@@ -310,6 +310,32 @@ namespace LacKiem.Sim
             Log("Nhận truy nã: " + Js.Num(c.Bounty.Need) + " " + World.MOBS[cp.Mob].Name + ".", "quest"); Rev++; return true;
         }
         public BountyReward BountyReward() { double l = C.Lvl; return new BountyReward { Xp = Js.Round(World.MobXp(l) * 22), Money = 40 + l * 26, Iron = 3 + Math.Floor(l / 5), LsK = Economy.STONE_BOUNTY }; }
+        /// <summary>
+        /// Lúc nạp save: truy nã, việc sư môn (hạ quái, thu vật phẩm) mà quái không còn trong dữ liệu hay không còn bãi ở map của việc thì hủy,
+        /// để nhận việc mới thay vì kẹt mãi. Quái JX2 sinh lại theo mẫu server ngày 25/12/2026 (docs/thiet-ke/quai-map-jx2.md): id jxm_x… và
+        /// mẫu sự kiện bị thay, Thiên Môn trận, Thế Ngoại Đào Viên bỏ bãi. Hủy kiểu này không mất lượt trong ngày, không mất chuỗi sư môn;
+        /// việc còn bãi thì giữ dù cấp bãi đổi.
+        /// </summary>
+        void DropStaleMobTasks()
+        {
+            var c = C;
+            if (c.Bounty != null && c.Bounty.On && !MobCampAt(c.Bounty.Map, c.Bounty.Mob))
+            {
+                c.Bounty.On = false; c.Bounty.N = 0;
+                Log("Quái truy nã cũ không còn ở bãi nào, lệnh truy nã đã hủy. Gặp Bổ đầu nhận lệnh mới.", "quest");
+            }
+            var t = c.Sumon?.Task;
+            if (t != null && t.On && (t.Kind == "kill" || t.Kind == "collect") && !MobCampAt(t.Map, t.Mob))
+            {
+                t.On = false;
+                Log("Việc sư môn cũ không còn quái để làm, đã hủy mà không mất chuỗi. Gặp sứ giả môn phái nhận việc mới.", "quest");
+            }
+        }
+        static bool MobCampAt(string map, string mob)
+        {
+            if (string.IsNullOrEmpty(map) || string.IsNullOrEmpty(mob) || World.MOBS[mob] == null) return false;
+            var m = World.MAP[map]; return m != null && m.Camps != null && m.Camps.Exists(x => x.Mob == mob);
+        }
         public bool TurnInBounty()
         {
             var c = C; if (!c.Bounty.On || c.Bounty.N < c.Bounty.Need || !Near("bounty")) return false;

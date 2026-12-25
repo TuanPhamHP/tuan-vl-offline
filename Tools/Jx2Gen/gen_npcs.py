@@ -7,7 +7,9 @@
 #
 # Nguồn (chỉ đọc như dữ liệu):
 #   \maps\<p>.ini [NpcSortN] Name, Level "a,b", Number    quái của map (tên mẫu tiếng Trung)
-#   shiina 346017f3 (name → temp)                         tên mẫu tiếng Trung → kiểu hiển thị (NpcResType)
+#   shiina 346017f3 (name → temp)                         \settings\npc\npc_replace_name_old.txt: tên NpcSort → temp tiếng Trung
+#   shiina a3cdd0c6 (name → temp)                         \settings\npc\npc_replace_name_new.txt (TCVN3, cùng thứ tự dòng): temp là tên
+#                                                         mẫu npcs.txt server. Hai bảng này là cách server nối tên quái của map sang mẫu
 #   64d8690e (人物显示类型) và c8f8f9d8 (Npc显示类型)      kiểu hiển thị → thư mục, độ cao tên, tỉ lệ model %, mesh, mtl, ani
 #   e18b7ce5 ([map] Ncn, Npos)                            NPC đặt sẵn từng map theo bảng tìm đường, tọa độ ô 32 mps
 #   catalog/rules/npc/npcs.json                           mẫu NPC phía server (tên Việt, cấp, hạng boss, AI, tốc chạy, ngũ hành)
@@ -15,8 +17,10 @@
 # Đặt quái vào bãi và NPC vào thành là việc của Tools/Jx2Gen/jx2world.py link (đọc các bảng ở đây, sinh Jx2Maps.cs).
 #
 # Quy ước Id cố định (agent map tham chiếu): quái "jxm_<số dòng mẫu trong npcs.txt server>" (cột row của npcs.json); tên không nối được
-# sang mẫu server thì "jxm_x<crc32 tên GBK, 8 hex>". Một tên ứng nhiều mẫu thì lấy mẫu chiến đấu (kind 0), hạng hợp với số lượng
-# (bãi đông lấy hạng 0, bãi một hai con lấy hạng cao), rồi cấp gần cấp giữa của các bãi nhất.
+# sang mẫu server thì "jxm_x<crc32 tên GBK, 8 hex>". Mẫu của một tên NpcSort lấy theo bảng đổi tên của server (server_template, gỡ trùng
+# theo từng map, nên một tên có thể ứng hai mẫu ở hai map: SORTS ghi mẫu theo map, MOB_BY_NAME là mẫu của đa số map). Tên không có trong
+# bảng đổi tên thì đoán như cũ: mẫu chiến đấu (kind 0) cùng kiểu hiển thị, hạng hợp với số lượng (bãi đông lấy hạng 0, bãi một hai con lấy
+# hạng cao), rồi cấp gần cấp của map nhất. Jx2Sort.Lvl là cấp của mẫu server (cột level), jx2link.py lấy làm cấp bãi.
 # Look.Model của model JX2: "jx2:<khóa model>:<tỉ lệ %>" (tỉ lệ là cột 缩放比例, nhân vật chính 60). Look.Scale = độ cao tên / 130
 # (độ cao tên của nhân vật chính), kẹp 0,5 đến 1,8: dùng cho bán kính va chạm và hình dự phòng khi máy chưa nhập model.
 import sys, os, json, re, zlib, base64, statistics, struct
@@ -24,6 +28,7 @@ import sys, os, json, re, zlib, base64, statistics, struct
 JX = os.path.expanduser('~/personal/jx2-assets')
 sys.path.insert(0, os.path.join(JX, 'tools/map'))
 import jxpak  # noqa: E402
+from jxmap import tcvn3  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT_CS = os.path.join(ROOT, 'Assets/Game/Core/Data/Jx2Npcs.cs')
@@ -76,6 +81,58 @@ def wuxing(s):
     return tuple(x if any(x) else None for x in v)
 BY_RES = {}
 for s in SERVER: BY_RES.setdefault(s.get('res_type'), []).append(s)
+BY_NAME = {}
+for s in SERVER:
+    if s.get('name'): BY_NAME.setdefault(s['name'].strip(), []).append(s)
+
+# Bảng đổi tên NPC của server: dòng i của npc_replace_name_old.txt (tên NpcSort, temp tiếng Trung) ứng dòng i của _new.txt (tên hiện, tên
+# mẫu npcs.txt, mã TCVN3). Một tên có thể có vài dòng (野猪 có 小野猪 ở dòng 76 và 野猪 ở dòng 459; 石人, 树怪 có thêm bản ZM_ cho Chân Ma
+# Thiên Môn Trận), gỡ ở server_template.
+def rows_of(fid):
+    return [l.rstrip(b'\r').split(b'\t') for l in raw_id(fid).split(b'\n')]
+REPL = {}
+for i, (a, b) in enumerate(zip(rows_of('346017f3'), rows_of('a3cdd0c6'))):
+    if i == 0 or len(a) < 2 or len(b) < 2: continue
+    REPL.setdefault(a[0].decode('gb18030', 'replace').strip(), []).append((i, a[1].decode('gb18030', 'replace').strip(), tcvn3(b[1]).strip()))
+# Cùng tiền tố với jx2link.SKIP_SORT: rương, dược thảo, mỏ, gỗ không phải quái, không tính vào cấp của map
+SKIP_SORT = ('箱子', '草药', '宝箱', '矿', '木材', '采集')
+
+def srv_cands(n):
+    """Tên đã sửa chữ và mọi cặp (dòng bảng đổi tên, temp tiếng Trung, mẫu npcs.txt) của một tên NpcSort.
+    Map 513, 514 viết nhầm 兵马佣 cho 兵马俑 (tượng binh mã): sửa chữ trước khi tra"""
+    k = n.replace('佣', '俑')
+    out = []
+    for i, ct, vt in REPL.get(k, []):
+        rows = [s for s in BY_NAME.get(vt, []) if s.get('kind') == 0 and s.get('level')] or BY_NAME.get(vt, [])
+        out += [(i, ct, s) for s in rows]
+    return k, out
+
+def srv_level(s):
+    """Cấp mẫu server dùng cho bãi: cột level; mẫu sự kiện (cấp 1 trở xuống mà hạng từ 1, như Hồi Phong trại) coi là không rõ (0)"""
+    if not s: return 0
+    lv = s.get('level') or 0
+    return 0 if lv <= 1 and (s.get('boss') or 0) >= 1 else lv
+
+def server_template(n, ctx):
+    """Mẫu npcs.txt mà server dùng cho tên NpcSort n trên một map có cấp giữa ctx (None là không rõ); None khi bảng đổi tên không có.
+    Nhiều dòng bảng đổi tên: dòng đồng nhất (temp trùng tên) trước, không có thì dòng có mẫu cấp gần ctx, không có ctx thì dòng sau cùng.
+    Nhiều dòng npcs.txt cùng tên mẫu: dòng có res_type trùng temp tiếng Trung, rồi dòng có cấp gần ctx, rồi dòng đầu."""
+    k, cs = srv_cands(n)
+    if not cs: return None
+    reps = sorted({c[0] for c in cs})
+    pool = cs
+    if len(reps) > 1:
+        ident = [c for c in cs if c[1] == k]
+        if ident: pool = ident
+        elif ctx:
+            best = min(cs, key=lambda c: (abs(srv_level(c[2]) - ctx), -c[0]))[0]
+            pool = [c for c in cs if c[0] == best]
+        else: pool = [c for c in cs if c[0] == reps[-1]]
+    if len({c[2]['row'] for c in pool}) > 1:
+        same = [c for c in pool if c[2].get('res_type') == c[1]]
+        if len({c[2]['row'] for c in same}) == 1: pool = same
+        elif ctx: pool = [min(pool, key=lambda c: abs(srv_level(c[2]) - ctx))]
+    return pool[0][2]
 
 # ---------- quái của mọi map ----------
 maplist = {}
@@ -244,21 +301,23 @@ def pick_template(cands, target, rare):
         return (0 if (t >= 1) == (want == 1) else 1, abs((s.get('level') or target) - target), s['row'])
     return min(fight, key=score)
 
-MOBS = []; MOB_BY_NAME = {}; MOB_INFO = {}
-for n in sorted(OCC, key=lambda x: (min(o[0] for o in OCC[x]), x)):
-    occ = OCC[n]
-    mids = [(o[1] + o[2]) / 2 for o in occ]; target = statistics.median(mids)
-    rare = max(o[3] for o in occ) <= 2
-    temp = TEMP.get(n, n)
-    cands = BY_RES.get(temp, []) + ([] if temp == n else BY_RES.get(n, []))
-    s = pick_template(cands, target, rare)
-    mid = 'jxm_%d' % s['row'] if s else 'jxm_x' + gbk_crc(n)
-    MOB_BY_NAME[n] = mid
-    if mid in MOB_INFO: continue
+# Cấp giữa của từng map: trung vị cấp mẫu server của các tên chỉ ứng đúng một mẫu (dùng để gỡ trùng theo map)
+CTX = {}
+for mp, rows in SORTS.items():
+    sure = []
+    for n, lo, hi, cnt in rows:
+        if cnt <= 0 or n.startswith(SKIP_SORT): continue
+        k, cs_ = srv_cands(n)
+        if len({c[2]['row'] for c in cs_}) == 1 and srv_level(cs_[0][2]): sure.append(srv_level(cs_[0][2]))
+    CTX[mp] = sorted(sure)[len(sure) // 2] if sure else None
+PICK = {(o[0], n): server_template(n, CTX.get(o[0])) for n, occ in OCC.items() for o in occ}   # (map, tên) → mẫu server hoặc None
+
+def mob_def(mid, s, n, temp, rare, occ):
+    """MobDef của mẫu s (None là chưa nối được mẫu server) cho tên NpcSort n; occ là các lần xuất hiện (map, lo, hi, number) ứng mẫu này"""
     dn, guess = disp_of(s.get('res_type') if s else None, temp, n)
     model, scale = look_model(dn)
     # Tên mẫu server đôi khi có số thứ tự ở cuối (Thiên Binh1): bỏ số
-    name = re.sub(r'\s*\d+$', '', (s['name'] if s else None) or '') or MOB_VI.get(n) or n
+    name = re.sub(r'\s*\d+$', '', ((s['name'] if s else None) or '').strip()) or MOB_VI.get(n) or n
     tier = (s.get('boss') or 0) if s else (1 if rare else 0)
     boss = rare and tier >= 1 or (not s and rare)
     ms = (s.get('move_speed') or 8) if s else 8
@@ -285,6 +344,30 @@ for n in sorted(OCC, key=lambda x: (min(o[0] for o in OCC[x]), x)):
     MOBS.append(st)
     if model:
         k = model.split(':')[1]; MODELS[k]['first'] = min(MODELS[k]['first'], min(o[0] for o in occ)); MODELS[k]['kind'] = 'mob'
+
+MOBS = []; MOB_BY_NAME = {}; MOB_INFO = {}; SORT_ID = {}
+for n in sorted(OCC, key=lambda x: (min(o[0] for o in OCC[x]), x)):
+    occ_all = OCC[n]
+    temp = TEMP.get(n, n)
+    guess_s = None
+    if any(PICK[(o[0], n)] is None for o in occ_all):
+        # Tên không có trong bảng đổi tên: đoán mẫu cùng kiểu hiển thị, cấp đích là cấp giữa của các map (map không rõ thì cấp giữa NpcSort)
+        ctxs = [CTX[o[0]] for o in occ_all if CTX.get(o[0])]
+        target = statistics.median(ctxs) if ctxs else statistics.median([(o[1] + o[2]) / 2 for o in occ_all])
+        cands = BY_RES.get(temp, []) + ([] if temp == n else BY_RES.get(n, []))
+        guess_s = pick_template(cands, target, max(o[3] for o in occ_all) <= 2)
+    by_id = {}
+    for o in occ_all:
+        s = PICK[(o[0], n)] or guess_s
+        i = 'jxm_%d' % s['row'] if s else 'jxm_x' + gbk_crc(n)
+        SORT_ID[(o[0], n)] = i
+        by_id.setdefault(i, (s, []))[1].append(o)
+    # Bảng chung theo tên: mẫu của đa số map (bằng nhau thì map nhỏ nhất)
+    MOB_BY_NAME[n] = max(by_id, key=lambda i: (len(by_id[i][1]), -min(o[0] for o in by_id[i][1])))
+    for mid, (s, occ) in by_id.items():
+        if mid in MOB_INFO: continue
+        rare = max(o[3] for o in occ) <= 2
+        mob_def(mid, s, n, temp, rare, occ)
 
 # ---------- NPC thành ----------
 TOWN = {}; cur = None
@@ -389,8 +472,11 @@ L = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/gen
      '    public sealed class Jx2NpcKind { public string Name; public string Model; public double Scale; public string Role; public bool Female; }', '',
      '    /// <summary>Một NPC đặt sẵn trong bảng tìm đường của client: tên tiếng Trung (khóa NPC_BY_NAME), tọa độ ô 32 mps của map gốc</summary>',
      '    public sealed class Jx2NpcSpot { public string Name; public int X, Y; }', '',
-     '    /// <summary>Một loại quái trong NpcSort của map gốc: Id MobDef, cấp thấp, cấp cao, số lượng tối đa</summary>',
-     '    public sealed class Jx2Sort { public string Mob; public int Lo, Hi, Number; }', '',
+     '    /// <summary>',
+     '    /// Một loại quái trong NpcSort của map gốc: tên gốc tiếng Trung, Id MobDef (mẫu server của map này), cấp thấp, cấp cao trong ini client',
+     '    /// (số của trình sửa map, không dùng làm cấp), số lượng tối đa, cấp của mẫu npcs.txt server (0 là không rõ; jx2link.py lấy làm cấp bãi)',
+     '    /// </summary>',
+     '    public sealed class Jx2Sort { public string Src, Mob; public int Lo, Hi, Number, Lvl; }', '',
      '    public static class Jx2Npcs', '    {',
      '        /// <summary>Tiền tố Look.Model của model JX2: "jx2:&lt;khóa model&gt;:&lt;tỉ lệ %&gt;" (tỉ lệ của nhân vật chính là 60)</summary>',
      '        public const string MODEL = "jx2:";', '']
@@ -415,10 +501,11 @@ L += ['        };', '',
       '        public static readonly Dictionary<string, string> MOB_BY_NAME = new Dictionary<string, string>', '        {']
 for n in sorted(MOB_BY_NAME, key=lambda x: (MOB_BY_NAME[x], x)): L.append('            [%s] = %s,' % (cs(n), cs(MOB_BY_NAME[n])))
 L += ['        };', '',
-      '        /// <summary>Quái của từng map gốc (id map JX2) theo NpcSort, giữ thứ tự trong tệp ini</summary>',
+      '        /// <summary>Quái của từng map gốc (id map JX2) theo NpcSort, giữ thứ tự trong tệp ini; mẫu và cấp theo server (Tools/Jx2Gen/gen_npcs.py)</summary>',
       '        public static readonly Dictionary<int, Jx2Sort[]> SORTS = new Dictionary<int, Jx2Sort[]>', '        {']
 for mid in sorted(SORTS):
-    L.append('            [%d] = new[] { %s },' % (mid, ', '.join('new Jx2Sort { Mob = %s, Lo = %d, Hi = %d, Number = %d }' % (cs(MOB_BY_NAME[n]), lo, hi, c) for n, lo, hi, c in SORTS[mid])))
+    L.append('            [%d] = new[] { %s },' % (mid, ', '.join('new Jx2Sort { Src = %s, Mob = %s, Lo = %d, Hi = %d, Number = %d, Lvl = %d }' % (
+        cs(n), cs(SORT_ID[(mid, n)]), lo, hi, c, srv_level(PICK[(mid, n)])) for n, lo, hi, c in SORTS[mid])))
 L += ['        };', '',
       '        /// <summary>NPC thành theo tên tiếng Trung: tên Việt, model, vai đoán theo tên</summary>',
       '        public static readonly Dictionary<string, Jx2NpcKind> NPC_BY_NAME = new Dictionary<string, Jx2NpcKind>', '        {']

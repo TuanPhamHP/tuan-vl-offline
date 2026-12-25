@@ -16,6 +16,10 @@ GROUP_CITY = {'江南区': 100, '中原一区': 200, '中原二区': 300, '西�
 SECT_MAPS = {'少林', '武当', '峨嵋', '丐帮', '唐门', '五毒教', '天波杨府', '明教', '翠烟', '昆仑'}
 SKIP_SORT = ('箱子', '草药', '宝箱', '矿', '木材', '采集')
 PLACEHOLDER = {(1, 5), (8, 10), (1, 10), (10, 20), (20, 30), (10, 15), (5, 5)}
+# Map không có quái dã ngoại trên server JX2 (chủ dự án chốt 25/12/2026, docs/thiet-ke/quai-map-jx2.md): Thiên Môn trận 605–607 là chiến
+# trường (606 là map của newresourcebattle), NpcSort chỉ có thỏ, heo đặt thử; Thế Ngoại Đào Viên 8901 có bốn tên quái không có trong bảng
+# đổi tên lẫn npcs.txt của server. Các map này giữ lưới, cổng nhưng không có bãi, và mang Kind 'phu' như bí cảnh, chiến trường
+NO_MOBS = {605, 606, 607, 8901}
 # Vùng Tây Bắc: mọi map đều chép cùng một mẫu (15,15), (20,20) dù là vùng cấp cao của game gốc
 PLACEHOLDER_GROUP = {'西北区': {(15, 15), (20, 20)}}
 # Sàn cấp của map không rõ cấp theo vùng (vùng Tây Nam của game gốc gần như toàn số mẫu)
@@ -141,10 +145,11 @@ def vi_name(s):
 
 
 class NpcTables:
-    """Bảng của agent NPC trong Jx2Npcs.cs (đọc như văn bản, không sửa): tên quái gốc -> Id, quái boss, NPC đặt sẵn từng map, loại NPC"""
+    """Bảng của agent NPC trong Jx2Npcs.cs (đọc như văn bản, không sửa): tên quái gốc -> Id, quái boss, NPC đặt sẵn từng map, loại NPC,
+    và mẫu, cấp server của từng loại NpcSort theo map (SORTS: (map, tên gốc) -> (Id, cấp mẫu npcs.txt, 0 là không rõ))"""
 
     def __init__(s):
-        s.mob, s.boss, s.town, s.kind = {}, set(), {}, {}
+        s.mob, s.boss, s.town, s.kind, s.sort = {}, set(), {}, {}, {}
         f = os.path.join(CORE, 'Jx2Npcs.cs')
         if not os.path.exists(f):
             return
@@ -158,6 +163,9 @@ class NpcTables:
                 return ''
             return src[i:src.index('\n        };', i)]
         s.mob = dict(re.findall(r'\["([^"]+)"\]\s*=\s*"([^"]+)"', block('MOB_BY_NAME')))
+        for mid, body in re.findall(r'\[(\d+)\] = new\[\] \{(.*?)\},\n', block('Dictionary<int, Jx2Sort[]> SORTS')):
+            for src_, mob, lv in re.findall(r'Src = "([^"]*)", Mob = "([^"]+)", Lo = \d+, Hi = \d+, Number = \d+, Lvl = (\d+)', body):
+                s.sort[(int(mid), src_)] = (mob, int(lv))
         for line in block('List<MobDef> MOBS').split('\n'):
             m = re.search(r'Id = "([^"]+)"', line)
             if m and 'Boss = true' in line:
@@ -210,6 +218,9 @@ class Map:
         s.short = norm_name(last)
         s.kind = 'thanh' if s.id in W.CITIES else ('phu' if batch_of(d['group']) == 3 else ('phai' if last in SECT_MAPS else
                  ('dong' if re.search('洞|层|塔|密室|迷宫|墓|秘', last) else 'ngoai')))
+        # Map server không có quái dã ngoại (chiến trường, map sự kiện) xếp như bí cảnh: không có bãi thường, quái do sự kiện gọi ra
+        if s.id in NO_MOBS:
+            s.kind = 'phu'
 
     def free(s, x, y):
         i, j = int(x), int(y)
@@ -410,26 +421,41 @@ def cmd_link(a):
             m.hub = GROUP_CITY.get(m.d['group'], 100) if GROUP_CITY.get(m.d['group'], 100) in maps else min(c for c in W.CITIES if c in maps)
 
     # ----- 5. cấp quái -----
+    # Nguồn chuẩn là cấp của mẫu npcs.txt phía server: gen_npcs.py nối tên NpcSort sang mẫu qua npc_replace_name của server và ghi cấp mẫu
+    # vào Jx2Npcs.SORTS (Jx2Sort.Lvl). Loại nào của map chưa rõ cấp (mẫu thiếu cấp, mẫu sự kiện cấp 1) lấy trung vị cấp server các loại khác
+    # cùng map. Level trong NpcSort của ini client chỉ là số của trình sửa map ((1,5), (8,10), (12,15)…, chỉ khớp mẫu server ở 16/212 dòng),
+    # nên chỉ dùng khi cả map không nối được mẫu nào, kèm lan cấp từ map kề và sàn theo vùng như cũ. Map trong NO_MOBS không có bãi.
     have = existing_mobs()
-    print('bảng của agent NPC: %d tên quái, %d boss, %d map có NPC đặt sẵn, %d loại NPC' % (len(NT.mob), len(NT.boss), len(NT.town), len(NT.kind)))
+    print('bảng của agent NPC: %d tên quái, %d boss, %d map có NPC đặt sẵn, %d loại NPC, %d loại NpcSort có mẫu theo map' % (
+        len(NT.mob), len(NT.boss), len(NT.town), len(NT.kind), len(NT.sort)))
     lvl = {}
     raw = {}
     for m in maps.values():
         if m.town:
             continue
-        ss = [x for x in m.d['sorts'] if x['num'] > 0 and not x['name'].startswith(SKIP_SORT)]
+        ss = [dict(x) for x in m.d['sorts'] if x['num'] > 0 and not x['name'].startswith(SKIP_SORT)]
+        if m.id in NO_MOBS:
+            ss = []
         raw[m.id] = ss
         if not ss:
             continue
-        zl = (m.d.get('zone') or {}).get('lvl') or 0
+        for x in ss:
+            mob, lv = NT.sort.get((m.id, x['name']), (None, 0))
+            x['mob'] = mob or resolve_mob(x['name'], NT, have)
+            x['lv'] = lv or None
+        known = sorted(x['lv'] for x in ss if x['lv'])
+        if known:
+            mid_lv = known[len(known) // 2]
+            for x in ss:
+                if not x['lv']:
+                    x['lv'] = mid_lv
+            lvl[m.id] = ('server', None)
+            continue
         # Cấp trong NpcSort của nhiều map chỉ là số mẫu của trình sửa map ((1,5), (8,10), (1,10), (10,20)…): coi là thiếu cấp
         placeholder = all((x['lo'], x['hi']) in PLACEHOLDER for x in ss) or \
             all((x['lo'], x['hi']) in PLACEHOLDER_GROUP.get(m.d['group'], ()) for x in ss)
         if not placeholder:
             lvl[m.id] = ('sort', None)
-        elif zl:
-            # khu luyện công của server thường cao hơn cấp quái thật chừng 10 tới 20 (so ở các map có cả hai)
-            lvl[m.id] = ('zone', max(1, zl - 10))
         elif m.kind == 'phai':
             lvl[m.id] = ('fix', 15)
         else:
@@ -437,9 +463,11 @@ def cmd_link(a):
     # map không rõ cấp: cấp cao nhất của map ngoài (không tính thành, đất môn phái) nối với nó, hang cộng 4; không thấp hơn sàn của vùng
     def base_of(mid):
         k, v = lvl.get(mid, (None, None))
+        if k == 'server':
+            return min(x['lv'] for x in raw[mid])
         if k == 'sort':
             return min(x['lo'] for x in raw[mid])
-        return v if k in ('zone', 'fix') else None
+        return v if k == 'fix' else None
     # lan theo lớp: mỗi lớp chỉ đọc cấp của các lớp trước, nên hai hang nối nhau không đẩy cấp nhau lên mãi
     for _ in range(10):
         layer = {}
@@ -463,23 +491,27 @@ def cmd_link(a):
             continue
         ss = raw[m.id]
         k, base = lvl[m.id]
-        # cấp từng loại: theo bảng gốc, hoặc dồn về cấp của khu (base .. base+8) theo thứ tự cấp gốc
+        # cấp từng loại: mẫu server thì đúng cấp mẫu (JX2 mỗi mẫu một cấp); không thì theo bảng gốc, hoặc dồn về cấp của khu (base .. base+8)
+        # theo thứ tự cấp gốc
         lo_all = min(x['lo'] for x in ss); hi_all = max(x['hi'] for x in ss)
         sorts = []
         for x in ss:
-            if k == 'sort':
+            if k == 'server':
+                lo = hi = x['lv']
+            elif k == 'sort':
                 lo, hi = x['lo'], x['hi']
             else:
                 f0 = (x['lo'] - lo_all) / max(1, hi_all - lo_all)
                 f1 = (x['hi'] - lo_all) / max(1, hi_all - lo_all)
                 lo, hi = base + round(f0 * 8), base + round(f1 * 8)
             lo, hi = max(1, min(lo, 125)), max(1, min(max(hi, lo), 125))
-            sorts.append({'name': x['name'], 'lo': lo, 'hi': hi, 'num': x['num'], 'mob': resolve_mob(x['name'], NT, have)})
+            sorts.append({'name': x['name'], 'lo': lo, 'hi': hi, 'num': x['num'], 'mob': x['mob']})
             report['mobs'][x['name']] = sorts[-1]['mob']
-        # quái boss (MobDef.Boss của agent NPC) không vào bãi: một con mỗi map, đứng ở chỗ xa điểm vào nhất
+        # quái boss (MobDef.Boss của agent NPC) không vào bãi: một con mỗi map, đứng ở chỗ xa điểm vào nhất. Cấp boss là cấp mẫu server của
+        # chính boss đó (Đầu Mục Ngưng Nguyệt Cung cấp 85 dù quái thường cấp 95); map không nối được mẫu thì boss cao hơn bãi cao nhất 2 cấp
         bosses = [x for x in sorts if x['mob'] in NT.boss]
         sorts = [x for x in sorts if x['mob'] not in NT.boss]
-        m.boss = (bosses[0]['mob'], bosses[0]['hi']) if bosses else None
+        m.boss = (bosses[0]['mob'], bosses[0]['hi'], k == 'server') if bosses else None
         if not sorts:
             m.camps = []
             continue
@@ -592,7 +624,8 @@ def cmd_link(a):
 
 
 def camp_spots(m, want, rnd):
-    """Tâm bãi: ô có vòng bán kính 4 (rồi 3, 2) trống hết, cách nhau, xa điểm vào và cổng; ưu tiên điểm luyện công của game gốc"""
+    """Tâm bãi: ô có vòng bán kính 4 (rồi 3, 2) trống hết, cách nhau, xa điểm vào và cổng; ưu tiên gần điểm nhiệm vụ sát thủ của server
+    (zone.pts, bảng killer_pos: chỗ mục tiêu nhiệm vụ đứng giữa vùng quái), vì server không cho toạ độ bãi quái thật"""
     n, g = m.n, m.g
     # bảng tổng tiền tố số ô chặn
     S = [0] * ((n + 1) * (n + 1))
@@ -762,7 +795,8 @@ def tangkiem(maps, npcs):
 
 def write_cs(maps, npcs, town_lvl, batch):
     L = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/jx2world.py link --batch %d (quy đổi tọa độ ở đầu jx2world.py).' % batch,
-         '// Nguồn: map gốc của client JX2 offline (region, bảng tìm đường, bảng NPC, điểm vào, khu luyện công của server).',
+         '// Nguồn: map gốc của client JX2 offline (region, bảng tìm đường, bảng NPC, điểm vào, điểm nhiệm vụ sát thủ của server làm gợi ý chỗ đặt bãi);',
+         '// mẫu và cấp quái theo npcs.txt của server qua npc_replace_name (Jx2Npcs.SORTS, Tools/Jx2Gen/gen_npcs.py).',
          'using System;', 'using System.Collections.Generic;', 'using LacKiem.Core;', '', 'namespace LacKiem.Data', '{',
          '    /// <summary>Cổng chuyển map của map JX2: đứng trong bán kính R quanh (X, Y) thì sang map To tại (Tx, Ty)</summary>',
          '    public sealed class Jx2Portal { public double X, Y, R; public string To; public double Tx, Ty; }', '',
@@ -833,7 +867,7 @@ def write_cs(maps, npcs, town_lvl, batch):
             desc = '%s%s, quái cấp %d đến %d.' % (kind_vi, where, lo, hi)
             camps = 'new List<CampDef> { %s }' % ', '.join('new CampDef { Mob = "%s", Lvl = %d }' % (c[2], c[0]) for c in m.camps)
         theme = 'town' if m.town else ('grave' if m.kind == 'dong' else 'bamboo')
-        boss = (', Boss = new MapBoss { Mob = "%s", Lvl = %d, Respawn = 180 }' % (m.boss[0], max(m.boss[1], hi + 2))) if m.boss and m.bosspt else ''
+        boss = (', Boss = new MapBoss { Mob = "%s", Lvl = %d, Respawn = 180 }' % (m.boss[0], m.boss[1] if m.boss[2] else max(m.boss[1], hi + 2))) if m.boss and m.bosspt else ''
         defs.append('            new MapDef { Id = "jx%d", Name = %s, Desc = %s, Min = %d, Max = %d, Size = %d, Seed = %d, Theme = "%s", %sKind = "%s", Hub = "jx%d", Camps = %s%s },' % (
             m.id, cs_str(name), cs_str(desc), lo, hi, m.n, m.id, theme, 'Town = true, ' if m.town else '', m.kind, m.hub, camps, boss))
     L += ['        };', '',

@@ -176,7 +176,9 @@ class Tables:
         for r in read_tab(os.path.join(SRV, '070dd4e5.txt'), skip=2):
             if len(r) >= 4 and num(r[0]) is not None and num(r[2]) is not None:
                 self.enter.setdefault(num(r[0]), (num(r[2]), num(r[3])))
-        # Khu luyện công theo cấp (server f3ef335b.txt, a13ccbe0.txt): cấp gợi ý của map và các điểm đứng đánh
+        # Điểm nhiệm vụ sát thủ theo cấp (server f3ef335b.txt là settings/task/killer/killer_pos.txt, a13ccbe0.txt là killer_top_pos.txt):
+        # cấp của nhiệm vụ và chỗ mục tiêu đứng. Không phải cấp quái của map (thường cao hơn cấp mẫu quái 10 tới 20); jx2link.py chỉ lấy các
+        # điểm làm gợi ý chỗ đặt bãi
         self.zone = collections.defaultdict(lambda: {'lvl': 0, 'pts': []})
         for fn in ('f3ef335b.txt', 'a13ccbe0.txt'):
             for r in read_tab(os.path.join(SRV, fn), skip=2):

@@ -197,8 +197,9 @@ Quyết định **[Đ]** (theo yêu cầu bám sát JX2 server):
 - **[S]** Trùng luyện tắt trên server VN: mục 204 trong hộp thoại Lưu Thi Anh bị chú thích (`npc_liushiying.lua:11`), và nguyên liệu Thiên Hà Thủy Ngân, Điếu Văn Khắc Bản không có nguồn. Game cũng không làm.
 - Tách Văn Sức cấp 1–2 có bảng (`equip_recycle.txt` dòng 11, `equip_recycle_enhance.txt`: trả Lưu Kim theo cấp cường hóa, +1 được 1 viên, +10 được 20, +15 được 95, từ +13 trả thêm Thiên Văn Thạch). Chưa rõ NPC nào mở bảng này trên server VN, nên chưa làm.
 
-### Phát hiện: cấp quái của tám map đang sai (chưa sửa)
+### Phát hiện: cấp quái của tám map đang sai (đã sửa 25/12/2026)
 
+- Đã sửa ở bộ sinh theo mẫu npcs.txt của server, cách làm và các quyết định ở `docs/thiet-ke/quai-map-jx2.md`. Quái của Võ Lâm Minh, Ngưng Nguyệt Cung nay nối được mẫu server và mang điểm ngũ hành của vòng E2. Hai mục dưới là ghi chép lúc phát hiện.
 - Bộ sinh map (`Tools/Jx2Gen/jx2link.py` bước 5) lấy cấp quái theo `Level` trong NpcSort của tệp ini client. Có tám map đang ghi cấp 12–15: Võ Lâm Minh jx425, Ngưng Nguyệt Cung jx428, Sương Phong Nhai jx429, Thiên Long Tự jx6000, Quỳnh Kết jx6100, Hưng Khánh jx6200, Thất Lạc Nhai jx6300, Thế Ngoại Đào Viên jx8901. Với 425 và 428, mẫu server (`npcs.txt`) ghi quái Thục Sơn cấp 85–95. Sáu map còn lại chưa đối chiếu.
 - Chưa sửa, vì sửa ở bộ sinh sẽ đổi cả bãi luyện công của vùng Tây Nam và mốc sim. Việc này thuộc phần dựng thế giới, cần chủ dự án quyết. Khi sửa xong, quái 425, 428 nối được sang mẫu server sẽ tự nhận điểm ngũ hành của vòng E2.
 
