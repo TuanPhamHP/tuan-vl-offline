@@ -3,6 +3,7 @@
 #          giá server, Charm 0). Chỉ dáng 1, 3 và chỉ món có mẫu ngoại trang trong Jx2Data/items.tsv (đã lọc mảnh riêng ở gen_items.py)
 #   ULS:   phối phương uẩn linh (settings/item/collect/coat_enchants.txt): nhóm, món 148/149/150, cấp món, phần, dòng thuộc tính
 #          item_attribute và cấp dòng, giá đính kèm khi lấy ngoại trang ra khỏi tủ (PopCostVMoney, PopCostItem_0..2)
+#   UL_SHOPS, UL_EX: tiệm đổi uẩn linh, vật liệu uẩn linh của server (settings/item/equip_shop/*.txt) và mã đổi của hàng
 # Chạy sau gen_items.py: python3 -I Tools/Jx2Gen/gen_thoitrang.py [thư mục jx2-assets]
 import sys, os
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/personal/jx2-assets')
@@ -78,8 +79,74 @@ for c in rows(os.path.join(SRV, 'settings', 'item', 'collect', 'coat_enchants.tx
 def q(s): return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
 
 
+# Tiệm đổi của server có hàng uẩn linh hay vật liệu uẩn linh (docs/thiet-ke/thoi-trang.md mục 8): equip_shop.txt (hàng của tiệm),
+# equip_shop_goods.txt (món đổi được, mã đổi), equip_shop_exchange.txt (món trả, tiền, danh vọng, khóa). Mỗi tiệm: id, loại (tb Tụ Bảo
+# cấp 1–3 bằng Cổ Linh Thạch, Cổ Linh Ngọc; th Thiên Huyễn Khắc Bản; tinh Tinh Hoa Uẩn Linh cấp 4–6; dv tiệm danh vọng; vl vật liệu),
+# tên, bộ lọc hàng (None là mọi món uẩn linh 148/149/150; tập mã JX2 là chỉ những vật liệu đó; 'both' là uẩn linh cùng vật liệu UL_MAT)
+UL_MAT = {'2,1,30368', '2,1,30369', '2,1,30373', '2,1,30406', '2,1,30407', '2,1,30408', '2,1,30666', '2,1,30667', '2,1,30668'}
+SHOPS = [
+    (3004, 'tb', 'Đổi Uẩn Linh đầu quán cấp 1', None), (3005, 'tb', 'Đổi Uẩn Linh y phục cấp 1', None), (3006, 'tb', 'Đổi Uẩn Linh hạ y cấp 1', None),
+    (3007, 'tb', 'Đổi Uẩn Linh đầu quán cấp 2', None), (3008, 'tb', 'Đổi Uẩn Linh y phục cấp 2', None), (3009, 'tb', 'Đổi Uẩn Linh hạ y cấp 2', None),
+    (3010, 'tb', 'Đổi Uẩn Linh đầu quán cấp 3', None), (3011, 'tb', 'Đổi Uẩn Linh y phục cấp 3', None), (3012, 'tb', 'Đổi Uẩn Linh hạ y cấp 3', None),
+    (3013, 'th', 'Thiên Huyễn cấp 1 đổi Uẩn Linh đầu khôi', None), (3014, 'th', 'Thiên Huyễn cấp 1 đổi Uẩn Linh y', None), (3015, 'th', 'Thiên Huyễn cấp 1 đổi Uẩn Linh hạ y', None),
+    (3016, 'th', 'Thiên Huyễn cấp 2 đổi Uẩn Linh đầu khôi', None), (3017, 'th', 'Thiên Huyễn cấp 2 đổi Uẩn Linh y', None), (3018, 'th', 'Thiên Huyễn cấp 2 đổi Uẩn Linh hạ y', None),
+    (3019, 'th', 'Thiên Huyễn cấp 3 đổi Uẩn Linh đầu khôi', None), (3020, 'th', 'Thiên Huyễn cấp 3 đổi Uẩn Linh y', None), (3021, 'th', 'Thiên Huyễn cấp 3 đổi Uẩn Linh hạ y', None),
+    (3040, 'tinh', 'Tiệm Uẩn Linh Cấp 4', None), (3041, 'tinh', 'Tiệm Uẩn Linh Cấp 5', None), (3042, 'tinh', 'Tiệm Uẩn Linh Cấp 6', None),
+    (3074, 'dv', 'Cửa hàng danh vọng Thiên Hành Tiêu Cục', 'both'), (3075, 'dv', 'Cửa hàng danh vọng Lục Phiến Môn', 'both'),
+    (3076, 'dv', 'Cửa hàng danh vọng Tụ Bảo Trai', 'both'),
+    (3001, 'vl', 'Tiệm tạp hóa Cổ Linh Thạch', {'2,1,30373'}), (3029, 'vl', 'Cửa hàng Huân Chương Anh Hùng', {'2,1,30373'}),
+    (3026, 'vl', 'Cửa hàng Ma Tinh Tạp Hóa', {'2,1,30406', '2,1,30407'}),
+]
+ES = os.path.join(SRV, 'settings', 'item', 'equip_shop')
+
+
+def tab(f):
+    """Bảng tab của server theo hàng tiêu đề: chỉ đọc cột số (chữ TCVN3, GBK không cần)"""
+    ls = open(os.path.join(ES, f), 'rb').read().replace(b'\r\n', b'\n').split(b'\n')
+    h = [x.decode('latin1').strip() for x in ls[0].split(b'\t')]
+    return [dict(zip(h, [x.decode('latin1').strip() for x in ln.split(b'\t')])) for ln in ls[1:] if ln.strip()]
+
+
+shop_rows = {r['ID']: r for r in tab('equip_shop.txt')}
+goods_rows = {r['ID']: r for r in tab('equip_shop_goods.txt')}
+ex_rows = {r['ID']: r for r in tab('equip_shop_exchange.txt')}
+ul_t = {u[2] for u in uls}
+ul_shops = []; used_ex = []
+for sid, kind, name, only in SHOPS:
+    sr = shop_rows[str(sid)]; wares = []
+    for k in sorted((k for k in sr if k.startswith('Good_')), key=lambda k: int(k[5:])):
+        gid = sr[k]
+        if not gid or gid not in goods_rows: continue
+        gr = goods_rows[gid]; a = gr['AwrdItem'].split(';')
+        if len(a) < 3: continue
+        jx = '%s,%s,%s' % (a[0], a[1], a[2])
+        is_ul = a[0] == '0' and a[1] in ('148', '149', '150') and '%s_%s' % (a[1], a[2]) in ul_t
+        if only is None or (only == 'both' and is_ul):
+            if not is_ul: continue
+            t = '%s_%s' % (a[1], a[2])
+        else:
+            if jx not in (UL_MAT if only == 'both' else only): continue
+            t = jx
+        ex = int(gr['ExchangeMode'].split(';')[0])
+        wares.append((t, ex)); used_ex.append(ex)
+    ul_shops.append((sid, kind, name, wares))
+ul_ex = []
+for ex in sorted(set(used_ex)):
+    r = ex_rows[str(ex)]; items = []
+    for k in ('CostItem_0', 'CostItem_1', 'CostItem_2', 'CostItem_3', 'CostItem_4'):
+        p = r.get(k, '').split(';')
+        if len(p) >= 4 and p[0] and p[3]: items.append(('%s,%s,%s' % (p[0], p[1], p[2]), num(p[3])))
+    money = 0
+    for k in ('CostVMoney_0', 'CostVMoney_1', 'CostVMoney_2'):
+        p = r.get(k, '').split(';')
+        if len(p) >= 2 and p[0] == '1': money += num(p[1])
+    lim = r.get('LimitTaskValue_0', '').split(';')
+    pop, pmin = (num(lim[0]), num(lim[1])) if len(lim) >= 2 and lim[0] else (0, 0)
+    ul_ex.append((ex, items, money, pop, pmin, num(r.get('BangdingFlag')) == 1, max(1, num(r.get('BatchNum'), 1))))
+
+
 L = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/gen_thoitrang.py (docs/thiet-ke/thoi-trang.md mục 6, 8).',
-     '// Nguồn: settings/item/collect/coat.txt, coat_enchants.txt của server JX2; giá, Not4Sale, Charm của bảng client 79fa6d30 (update_c, settings).',
+     '// Nguồn: settings/item/collect/coat.txt, coat_enchants.txt, equip_shop/*.txt của server JX2; giá, Not4Sale, Charm của bảng client 79fa6d30 (update_c, settings).',
      'namespace LacKiem.Data', '{', '    public static partial class ThoiTrang', '    {',
      '        /// <summary>Món tủ áo dáng 1, 3 có mẫu ngoại trang: idx, dáng, nhóm, mã mẫu, giá Điểm Tiếu Y 1 Tuần, 1 Tháng, Vĩnh cửu (−1 là không bán), giá lấy ra (vàng), Charm</summary>',
      '        public static readonly CoatDef[] COATS =', '        {']
@@ -91,7 +158,18 @@ L += ['        };', '',
 for (idx, group, tid, name, lv, part, aid, alv, money, items) in uls:
     its = 'null' if not items else 'new[] { ' + ', '.join('(%s, %d)' % (q(i), n) for i, n in items) + ' }'
     L.append('            new UlDef(%d, %s, %s, %s, %d, %s, %s, %d, %d, %s),' % (idx, q(group), q(tid), q(name), lv, q(part), q(aid), alv, money, its))
+L += ['        };', '',
+      '        /// <summary>Tiệm đổi của server có uẩn linh hay vật liệu uẩn linh: id equip_shop, loại (tb, th, tinh, dv, vl), tên, mã hàng (uẩn linh "148_1", vật liệu "2,1,30373"), mã đổi của từng hàng</summary>',
+      '        public static readonly UlShopDef[] UL_SHOPS =', '        {']
+for (sid, kind, name, wares) in ul_shops:
+    L.append('            new UlShopDef(%d, %s, %s, new[] { %s }, new[] { %s }),' % (sid, q(kind), q(name), ', '.join(q(t) for t, _ in wares), ', '.join(str(e) for _, e in wares)))
+L += ['        };', '',
+      '        /// <summary>Mã đổi equip_shop_exchange: món trả (mã JX2, số), tiền (đồng JX2), danh vọng cần (task, mốc), món nhận bị khóa, số đổi tối đa một lần</summary>',
+      '        public static readonly UlExDef[] UL_EX =', '        {']
+for (ex, items, money, pop, pmin, bind, batch) in ul_ex:
+    its = 'new (string, int)[0]' if not items else 'new[] { ' + ', '.join('(%s, %d)' % (q(i), n) for i, n in items) + ' }'
+    L.append('            new UlExDef(%d, %s, %d, %d, %d, %s, %d),' % (ex, its, money, pop, pmin, 'true' if bind else 'false', batch))
 L += ['        };', '    }', '}', '']
 out = os.path.join(REPO, 'Assets', 'Game', 'Core', 'Data', 'ThoiTrangData.cs')
 open(out, 'w', encoding='utf-8').write('\n'.join(L))
-print('tủ áo: %d món dáng 1, 3 (bỏ %d món không có mẫu) %s; uẩn linh: %d phối phương' % (len(coats), miss, src_n, len(uls)))
+print('tủ áo: %d món dáng 1, 3 (bỏ %d món không có mẫu) %s; uẩn linh: %d phối phương; %d tiệm (%d hàng), %d mã đổi' % (len(coats), miss, src_n, len(uls), len(ul_shops), sum(len(w) for *_, w in ul_shops), len(ul_ex)))

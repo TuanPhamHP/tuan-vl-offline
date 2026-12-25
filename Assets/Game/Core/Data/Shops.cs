@@ -351,7 +351,7 @@ namespace LacKiem.Data
             if (id == TrangBiBoCt.TTTT || id == TrangBiBoCt.DINH_HON || id == TrangBiBoCt.XU || id == TrangBiBoCt.THIEN_QUAI) return "Nguyên liệu nâng đồ chiến trường ở Học trò Thợ rèn Lưu (Tương Dương).";
             if (id == TrangBiBoCt.PHI_YEN) return "Chế Thiên Quái Thạch ở Học trò Thợ rèn Lưu, nâng đồ Nguyên Soái. Tách đồ Tàng Kiếm ở Thợ rèn Lưu để có.";
             if (id == TrangBiBoCt.TINH_HOA) return "Đổi vũ khí Hỏa Phụng ở Hỏa Phụng Tử (Tuyền Châu).";
-            if (id == TrangBiBo.CO_LINH) return "Dùng: mở cửa hàng đổi sư môn bộ 4 (300 viên, vũ khí 375), bộ 5 (600 viên, vũ khí 725).";
+            if (id == TrangBiBo.CO_LINH) return "Dùng: mở cửa hàng đổi sư môn bộ 4 (300 viên, vũ khí 375), bộ 5 (600 viên, vũ khí 725). Đổi uẩn linh cấp 1 (40 viên), Khắc bản (30 viên) ở thẻ Uẩn Linh của Tủ áo.";
             if (id == TrangBiBo.THAI_NHAT) return "Nâng trang bị chiến trường Lôi Hổ lên Hỏa Phụng.";
             if (id == TrangBiBo.MA_TINH) return "Đổi sư môn bộ 4, bộ 5 ở Sứ giả môn phái: bộ 4 mỗi món 120 viên (vũ khí 200), bộ 5 mỗi món 180 viên (vũ khí 300), kèm vàng.";
             if (Mounts.Get(id) != null) return "Mua xong vào ô thú cưỡi, mở bảng Nhân vật để lên ngựa.";

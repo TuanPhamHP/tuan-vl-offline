@@ -33,6 +33,30 @@ namespace LacKiem.Data
         }
     }
 
+    /// <summary>
+    /// Một tiệm đổi của server có hàng uẩn linh hay vật liệu uẩn linh (equip_shop.txt, sinh ở ThoiTrangData.UL_SHOPS): id equip_shop, loại (tb Tụ
+    /// Bảo cấp 1–3, th Thiên Huyễn, tinh Tinh Hoa cấp 4–6, dv tiệm danh vọng, vl vật liệu), tên, mã hàng (uẩn linh "148_1", vật liệu mã JX2
+    /// "2,1,30373") và mã đổi equip_shop_exchange của từng hàng
+    /// </summary>
+    public sealed class UlShopDef
+    {
+        public readonly int Id; public readonly string Kind, Name; public readonly string[] Wares; public readonly int[] Ex;
+        public UlShopDef(int id, string kind, string name, string[] wares, int[] ex) { Id = id; Kind = kind; Name = name; Wares = wares; Ex = ex; }
+    }
+
+    /// <summary>
+    /// Một mã đổi (equip_shop_exchange.txt): món trả (mã JX2 g,d,p và số), tiền (đồng JX2), danh vọng cần (task danh vọng, mốc; 0 là không
+    /// cần), món nhận bị khóa (BangdingFlag), số đổi tối đa một lần (BatchNum)
+    /// </summary>
+    public sealed class UlExDef
+    {
+        public readonly int Id, Batch; public readonly (string Jx, int N)[] Items; public readonly double Money, Pop, PopMin; public readonly bool Bind;
+        public UlExDef(int id, (string, int)[] items, double money, double pop, double popMin, bool bind, int batch)
+        {
+            Id = id; Items = items; Money = money; Pop = pop; PopMin = popMin; Bind = bind; Batch = batch;
+        }
+    }
+
     public static partial class ThoiTrang
     {
         /// <summary>Ba ô ngoại trang (JX2 ô 6, 7, 8): nón, áo, quần. Ngoài Items.SLOTS để đồ rơi, quà, auto không sinh ra ngoại trang</summary>
@@ -96,9 +120,10 @@ namespace LacKiem.Data
         public static string KeyUlN(int idx) => "uln_" + idx;
         /// <summary>
         /// Nguồn Vé Tiếu Y [Đ] (server phát qua thẻ VIP, hộp đền bù, sự kiện, Tỷ võ mà game chưa có): Rương Vàng Boss thế giới mỗi ngày và Túi cao
-        /// thủ Boss sư môn, mỗi lần gieo một lần: (xác suất Đồng, xác suất Bạc); Vé Vàng chưa có nguồn
+        /// thủ Boss sư môn, mỗi lần gieo một lần: (xác suất Đồng, Bạc, Vàng). Vé Vàng chỉ ở Túi cao thủ, bằng xác suất Bạc nhân 245/1000 theo
+        /// "Sư môn phong thưởng bảo rương" của Đại Hội Tỷ Võ (biwudahui/tournament/item/item_box.lua tFactionBox_Free: Vàng 245, Bạc 1000)
         /// </summary>
-        public static readonly (double Dong, double Bac) VE_WB = (0.30, 0.05), VE_BSM = (0.20, 0.03);
+        public static readonly (double Dong, double Bac, double Vang) VE_WB = (0.30, 0.05, 0), VE_BSM = (0.20, 0.03, 0.03 * 245 / 1000);
         /// <summary>Ba phối phương Sơ chiến tự học khi nhận tủ (get_qianbian_box: SetPlayerCollectionData(2, 1..3, 1))</summary>
         public static readonly int[] UL_FREE = { 1, 2, 3 };
 
@@ -142,6 +167,57 @@ namespace LacKiem.Data
             [HL_TS] = new GoodsLook { Name = "Rương trang sức (hôn lễ)", Kind = "Rương", Desc = "Rương của Thẩm Điện Điện, chứa nón tân hôn (hạn 7 ngày).", Art = "jx2goods:6", Quality = 2 },
         };
         public static GoodsLook Look(string id) => id != null && LOOKS.TryGetValue(id, out var l) ? l : null;
+
+        /* ---------- Vật liệu uẩn linh (tài liệu mục 8) ---------- */
+        /// <summary>
+        /// Cổ Linh Ngọc 2/1/30369, Khắc bản 2/1/30373, Thiên Huyễn Khắc Bản cấp 1–3 2/1/30406–30408, Tinh Hoa Uẩn Linh cấp 4–6 2/1/30666–30668
+        /// (other.txt): món hàng xếp chồng trong c.Mats, không bán ở Ngự Các; nút Mở ở Túi đồ mở thẻ Uẩn Linh của Tủ áo (server: dùng Cổ Linh
+        /// Ngọc, Thiên Huyễn Khắc Bản, Tinh Hoa thì mở tiệm đổi tương ứng)
+        /// </summary>
+        public const string CO_LINH_NGOC = "co_linh_ngoc", KHAC_BAN = "khac_ban", TH_KB1 = "thien_huyen_kb1", TH_KB2 = "thien_huyen_kb2", TH_KB3 = "thien_huyen_kb3",
+            TINH_HOA4 = "tinh_hoa_ul4", TINH_HOA5 = "tinh_hoa_ul5", TINH_HOA6 = "tinh_hoa_ul6";
+        public static readonly string[] UL_MATS = { CO_LINH_NGOC, KHAC_BAN, TH_KB1, TH_KB2, TH_KB3, TINH_HOA4, TINH_HOA5, TINH_HOA6 };
+        public static bool IsUlMat(string id) => id != null && Array.IndexOf(UL_MATS, id) >= 0;
+        /// <summary>Tên, loại, lời dẫn (other.txt của server) và icon (atlas goods-icons ô 107–114, Tools/Jx2Gen/gen_goods.py) của vật liệu uẩn linh</summary>
+        static readonly bool MatLooks = AddMatLooks();
+        static bool AddMatLooks()
+        {
+            LOOKS[CO_LINH_NGOC] = new GoodsLook { Name = "Cổ Linh Ngọc", Kind = "Thần bí", Desc = "Có thể đổi nhiều loại đạo cụ hiếm.", Art = "jx2goods:107", Quality = 3 };
+            LOOKS[KHAC_BAN] = new GoodsLook { Name = "Khắc bản", Kind = "Nguyên liệu", Desc = "Nguyên liệu chế tạo đạo cụ Uẩn Linh cao cấp.", Art = "jx2goods:108", Quality = 2 };
+            for (int i = 1; i <= 3; i++)
+                LOOKS[i == 1 ? TH_KB1 : i == 2 ? TH_KB2 : TH_KB3] = new GoodsLook { Name = "Thiên Huyễn Khắc Bản cấp " + i, Kind = "Khắc bản", Desc = "Đổi bộ vị thuộc tính Uẩn Linh cấp " + i + ".", Art = "jx2goods:" + (108 + i), Quality = i < 3 ? 2 : 3 };
+            for (int i = 4; i <= 6; i++)
+                LOOKS[TinhHoa(i)] = new GoodsLook { Name = "Tinh Hoa Uẩn Linh Cấp " + i, Kind = "Nguyên liệu", Desc = "Thu thập đủ 16 cái, sẽ đổi được 1 Uẩn Linh Cấp " + i + ".", Art = "jx2goods:" + (108 + i), Quality = 3 };
+            return true;
+        }
+        /// <summary>Tinh Hoa Uẩn Linh cấp lvl (4–6); cấp khác null</summary>
+        public static string TinhHoa(int lvl) => lvl == 4 ? TINH_HOA4 : lvl == 5 ? TINH_HOA5 : lvl == 6 ? TINH_HOA6 : null;
+        /// <summary>Món hàng của game ứng với mã JX2 "g,d,p" của bảng đổi, bảng phối phương; null là game chưa có món đó</summary>
+        public static string GoodsOfJx(string jx)
+        {
+            switch (jx)
+            {
+                case "2,1,30368": return TrangBiBo.CO_LINH;
+                case "2,1,30369": return CO_LINH_NGOC;
+                case "2,1,30373": return KHAC_BAN;
+                case "2,1,30406": return TH_KB1;
+                case "2,1,30407": return TH_KB2;
+                case "2,1,30408": return TH_KB3;
+                case "2,1,30666": return TINH_HOA4;
+                case "2,1,30667": return TINH_HOA5;
+                case "2,1,30668": return TINH_HOA6;
+                case "2,1,30499": return VanSuc.HUAN_CHUONG;
+                case "2,1,30497": return TrangBiBo.MA_TINH;
+                case "2,95,2084": return VanSuc.HAO_HIEP;
+            }
+            return null;
+        }
+        /// <summary>
+        /// Tên ba danh vọng của tiệm 3074–3076 (task 3327–3329, settings/pop/pop_data.txt) và khóa c.Mats của chúng. Game chưa có ba danh vọng
+        /// này (nhiệm vụ ngày, tuần ở map 6300), nên khóa luôn 0 và hàng của ba tiệm còn khóa: chờ hệ danh vọng [Đ]
+        /// </summary>
+        public static string PopName(double task) => task == 3327 ? "Thiên Hành Tiêu Cục" : task == 3328 ? "Lục Phiến Môn" : task == 3329 ? "Tụ Bảo Trai" : "danh vọng";
+        public static string KeyPop(double task) => "dv_" + Js.Num(task);
         /// <summary>Dòng công dụng ở thẻ món hàng (Shops.UseLine)</summary>
         public static string UseLine(string id)
         {
@@ -150,6 +226,12 @@ namespace LacKiem.Data
             if (VipIdx(id) != null) return "Dùng: lưu ba món nón, áo, quần của bộ vào Tủ áo, vĩnh viễn.";
             if (id == KHIEM_VU) return "Dùng: nhận bộ ngoại trang Khiêm Vũ theo dáng người, hạn " + Js.Num(KHIEM_VU_DAYS) + " ngày.";
             if (id == HL_Y || id == HL_TS) return "Dùng: nhận " + (id == HL_Y ? "lễ phục" : "mão") + " tân hôn theo dáng người, hạn " + Js.Num(HL_DAYS) + " ngày.";
+            if (id == CO_LINH_NGOC) return "Đổi uẩn linh cấp 2 (10 viên), cấp 3 (50 viên) cùng Khắc bản ở thẻ Uẩn Linh của Tủ áo.";
+            if (id == KHAC_BAN) return "Lưu uẩn linh cấp 2 trở lên thành phối phương; cùng Cổ Linh Ngọc đổi uẩn linh cấp 2, 3.";
+            int th = id == TH_KB1 ? 1 : id == TH_KB2 ? 2 : id == TH_KB3 ? 3 : 0;
+            if (th > 0) return "Đổi 1 uẩn linh cấp " + th + " (nón, áo hay quần) ở thẻ Uẩn Linh của Tủ áo.";
+            int lv = id == TINH_HOA4 ? 4 : id == TINH_HOA5 ? 5 : id == TINH_HOA6 ? 6 : 0;
+            if (lv > 0) return "16 viên đổi 1 uẩn linh cấp " + lv + "; đính kèm phối phương cấp " + lv + " khi lấy ngoại trang ra khỏi tủ.";
             return null;
         }
         /// <summary>Giá xu ở Ngự Các (ib.txt); 0 là không bán</summary>
@@ -187,20 +269,26 @@ namespace LacKiem.Data
         public const double SECT_WARE_VANG = 1;
 
         /* ---------- Tra bảng tủ áo, uẩn linh ---------- */
-        static Dictionary<string, CoatDef> coatByT; static Dictionary<long, CoatDef> coatByIdx; static Dictionary<int, UlDef> ulByIdx;
+        static Dictionary<string, CoatDef> coatByT; static Dictionary<long, CoatDef> coatByIdx; static Dictionary<int, UlDef> ulByIdx; static Dictionary<string, UlDef> ulByT;
+        static Dictionary<int, UlShopDef> shopById; static Dictionary<int, UlExDef> exById;
         static void Index()
         {
             if (coatByT != null) return;
-            var a = new Dictionary<string, CoatDef>(); var b = new Dictionary<long, CoatDef>(); var u = new Dictionary<int, UlDef>();
+            var a = new Dictionary<string, CoatDef>(); var b = new Dictionary<long, CoatDef>(); var u = new Dictionary<int, UlDef>(); var ut = new Dictionary<string, UlDef>();
+            var sh = new Dictionary<int, UlShopDef>(); var ex = new Dictionary<int, UlExDef>();
             foreach (var x in COATS) { a[x.T] = x; b[x.Idx * 10L + x.Body] = x; }
-            foreach (var x in ULS) u[x.Idx] = x;
-            coatByT = a; coatByIdx = b; ulByIdx = u;
+            foreach (var x in ULS) { u[x.Idx] = x; if (!ut.ContainsKey(x.T)) ut[x.T] = x; }
+            foreach (var x in UL_SHOPS) sh[x.Id] = x;
+            foreach (var x in UL_EX) ex[x.Id] = x;
+            ulByIdx = u; ulByT = ut; shopById = sh; exById = ex; coatByIdx = b; coatByT = a;
         }
         /// <summary>Dòng tủ áo của mẫu ngoại trang t; null là món không thu vào tủ được</summary>
         public static CoatDef CoatOfT(string t) { Index(); return t != null && coatByT.TryGetValue(t, out var x) ? x : null; }
         /// <summary>Dòng tủ áo idx của dáng body (1, 3)</summary>
         public static CoatDef Coat(int idx, int body) { Index(); return coatByIdx.TryGetValue(idx * 10L + body, out var x) ? x : null; }
         public static UlDef Ul(int idx) { Index(); return ulByIdx.TryGetValue(idx, out var x) ? x : null; }
+        public static UlShopDef UlShop(int id) { Index(); return shopById.TryGetValue(id, out var x) ? x : null; }
+        public static UlExDef UlEx(int id) { Index(); return exById.TryGetValue(id, out var x) ? x : null; }
         /// <summary>Dáng người của nhân vật (JX2 GetBody): nam tiêu chuẩn 1, nữ gợi cảm 3</summary>
         public static int BodyOf(Char c) => c?.Gender == "nu" ? 3 : 1;
 
@@ -220,23 +308,47 @@ namespace LacKiem.Data
         /// <summary>Tên ngắn của nhóm (phần trước dấu hai chấm của GroupName: "Liệt nham")</summary>
         public static string UlShort(UlDef u) { var g = u?.Group ?? ""; int i = g.IndexOf(':'); var s = (i > 0 ? g.Substring(0, i) : g).Trim(); return s.Length > 0 ? char.ToUpperInvariant(s[0]) + s.Substring(1) : s; }
         /// <summary>
-        /// Tiệm "Đổi Uẩn Linh ngoại trang cấp 1" (equip_shop 3006, mở khi dùng Cổ Linh Thạch như tiệm 3001 [Đ]): 17 uẩn linh quần cấp 1, mỗi món
-        /// UL1_CL Cổ Linh Thạch (đổi 30026), hạn 720 giờ của bảng bỏ vì uẩn linh nằm trong ngăn tủ áo. Tiệm cấp 2, 3 (3009, 3012: 10 và 50 Cổ
-        /// Linh Ngọc cộng Khắc bản) chờ nguồn hai món đó
+        /// Tiệm đổi uẩn linh theo bảng server (ThoiTrangData.UL_SHOPS, tài liệu mục 8): Tụ Bảo 3004–3012 (cấp 1 40 Cổ Linh Thạch; cấp 2 10 Cổ
+        /// Linh Ngọc + 10 Khắc bản; cấp 3 50 + 50; menu equip_shop_talk.lua của Hắc Tổng Quản, Nhậm Doanh Doanh ở Phượng Tường), Thiên Huyễn
+        /// 3013–3021 (1 Thiên Huyễn Khắc Bản cùng cấp), Tinh Hoa 3040–3042 (16 Tinh Hoa cùng cấp, cấp 4–6), tiệm danh vọng 3074–3076 (cấp 7,
+        /// Tinh Hoa; khóa vì game chưa có ba danh vọng đó), tiệm vật liệu 3001, 3029, 3026 (Khắc bản bằng Cổ Linh Thạch hay Huân chương anh hùng,
+        /// Thiên Huyễn Khắc Bản bằng Ma Tinh). Hạn 720 giờ của món uẩn linh bỏ vì uẩn linh nằm trong ngăn tủ áo [Đ]. Đặt ở thẻ Uẩn Linh của
+        /// Tủ áo, không cần đứng gần NPC [Đ] (server mở bằng menu NPC hay bằng cách dùng vật liệu ở bất cứ đâu)
         /// </summary>
-        public static readonly string[] UL_SHOP1 = { "150_1", "150_2", "150_3", "150_4", "150_5", "150_6", "150_7", "150_8", "150_9", "150_10", "150_11", "150_12", "150_13", "150_14", "150_15", "150_16", "150_17" };
+        public static readonly string[] UL_KINDS = { "tb", "th", "tinh", "dv", "vl" };
+        /// <summary>Phối phương của hàng t của tiệm (null là hàng vật liệu "g,d,p")</summary>
+        public static UlDef UlOfWare(string t) => t == null || t.IndexOf(',') >= 0 ? null : UlOfT(t);
+        /// <summary>Cấp của tiệm (cấp uẩn linh đầu tiên của tiệm; tiệm chỉ có vật liệu là 0)</summary>
+        public static int UlShopLvl(UlShopDef s) { if (s != null) foreach (var t in s.Wares) { var u = UlOfWare(t); if (u != null) return u.Lvl; } return 0; }
+        /// <summary>Ô ngoại trang của tiệm (mọi hàng uẩn linh cùng phần); tiệm lẫn phần hay chỉ vật liệu là null</summary>
+        public static string UlShopSlot(UlShopDef s)
+        {
+            string r = null; if (s == null) return null;
+            foreach (var t in s.Wares) { var u = UlOfWare(t); if (u == null) continue; if (r == null) r = u.Slot; else if (r != u.Slot) return null; }
+            return r;
+        }
+        /// <summary>Giá cũ của tiệm cấp 1 (đổi 30026: 40 Cổ Linh Thạch), giữ cho chữ và test</summary>
         public const double UL1_CL = 40;
         /// <summary>Phối phương có mã món t (148/149/150_particular)</summary>
-        public static UlDef UlOfT(string t) { foreach (var u in ULS) if (u.T == t) return u; return null; }
+        public static UlDef UlOfT(string t) { Index(); return t != null && ulByT.TryGetValue(t, out var u) ? u : null; }
         /// <summary>
-        /// Giá lưu uẩn linh thành phối phương trong tủ (cixiuwenshi.lua t_collect_consume) theo cấp món: vàng JX2 và số Khắc bản 2/1/30373.
-        /// Cấp 8 không có trong bảng: lấy như cấp 7 [Đ]
+        /// Giá lưu uẩn linh thành phối phương trong tủ (cixiuwenshi.lua t_collect_consume) theo cấp món: vàng JX2 và số Khắc bản 2/1/30373
+        /// (cấp 1 10 vàng; cấp 2 20 vàng 2 Khắc bản; cấp 3 40, 4; cấp 4 5, 10; cấp 5 100, 20; cấp 6 900, 40; cấp 7 1.000, 50). Cấp 8 không có
+        /// trong bảng: lấy như cấp 7 [Đ]
         /// </summary>
         public static (double Vang, int KhacBan) UlLearnCost(int lvl) => lvl <= 1 ? (10, 0) : lvl == 2 ? (20, 2) : lvl == 3 ? (40, 4) : lvl == 4 ? (5, 10) : lvl == 5 ? (100, 20) : lvl == 6 ? (900, 40) : (1000, 50);
         /// <summary>Uẩn linh cấp 7 trở lên khảm thẳng lên ngoại trang hạn trên 60 ngày (hay vĩnh viễn) thì hạn còn 60 ngày</summary>
         public const int UL_LONG_LVL = 7; public const double UL_LONG_DAYS = 60;
-        /// <summary>Mã món đính kèm của bảng coat_enchants sang món hàng của game (Huân chương anh hùng đã có); món chưa có thì null</summary>
-        public static string UlCostGoods(string jx) => jx == "2,1,30499" ? VanSuc.HUAN_CHUONG : null;
+        /// <summary>Mã món đính kèm của bảng coat_enchants sang món hàng của game (Huân chương anh hùng, Tinh Hoa Uẩn Linh); món chưa có thì null</summary>
+        public static string UlCostGoods(string jx) => GoodsOfJx(jx);
+        /// <summary>
+        /// Tách uẩn linh (equip_recycle.txt dòng 27–35, giao diện EquipRecycle ở mục "Trang bị tách" của Chủ tiệm vũ khí): uẩn linh cấp 4, 5, 6
+        /// ra 1 Tinh Hoa Uẩn Linh cùng cấp, không khóa, không tốn tiền; cấp khác không tách được (null). Bảng xét theo particular: cấp 4 nón,
+        /// quần 53–68, áo 53–69; cấp 5 nón, quần 69–84, áo 70–86; cấp 6 nón, quần 85–100, áo 87–103, đúng các phối phương cấp 4–6
+        /// </summary>
+        public static string SplitGoods(UlDef u) => u == null ? null : TinhHoa(u.Lvl);
+        /// <summary>Server không có cách gỡ uẩn linh khỏi ngoại trang: thêu uẩn linh mới thì đè uẩn linh cũ (common_enhance_embroidery, engine)</summary>
+        public const bool UL_REMOVE = false;
 
         /* ---------- Mị lực (tài liệu mục 7) ---------- */
         /// <summary>Chín cấp điểm quyến rũ (ui/9a1382f9.txt, cẩm nang VNG 15/07/2016): điểm, tên nam, tên nữ</summary>

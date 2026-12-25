@@ -198,6 +198,16 @@ GOODS += [
     # 2/95/1510 ô 106 (other.txt, vô địch 4 giây ở ải 5)
     ('hoang_hoa_luu_kim', r'\image\item\other\ormeta_005a0.spr', 'Hoang Hỏa Lưu Kim'),
     ('ngung_bang_quyet', r'\image\item\other\天晶髓玉a0.spr', 'Ngưng Băng Quyết'),
+    # Uẩn Linh (Data/ThoiTrang.UL_MATS, docs/thiet-ke/thoi-trang.md mục 8), ô 107 tới 114: Cổ Linh Ngọc 2/1/30369, Khắc bản 2/1/30373,
+    # Thiên Huyễn Khắc Bản cấp 1-3 2/1/30406-30408, Tinh Hoa Uẩn Linh cấp 4-6 2/1/30666-30668 (other.txt 1729, 1733, 1766-1768, 2024-2026)
+    ('co_linh_ngoc', r'\image\item\other\古灵玉a0.spr', 'Cổ Linh Ngọc'),
+    ('khac_ban', r'\image\item\wenshi\幻变刻板a0.spr', 'Khắc bản'),
+    ('thien_huyen_kb1', r'\image\item\wenshi\1级花纹刻版a0.spr', 'Thiên Huyễn Khắc Bản cấp 1'),
+    ('thien_huyen_kb2', r'\image\item\wenshi\2级花纹刻版a0.spr', 'Thiên Huyễn Khắc Bản cấp 2'),
+    ('thien_huyen_kb3', r'\image\item\wenshi\3级花纹刻版a0.spr', 'Thiên Huyễn Khắc Bản cấp 3'),
+    ('tinh_hoa_ul4', r'\image\item\wuxing\element_5a0.spr', 'Tinh Hoa Uẩn Linh Cấp 4'),
+    ('tinh_hoa_ul5', r'\image\item\wuxing\element_3a0.spr', 'Tinh Hoa Uẩn Linh Cấp 5'),
+    ('tinh_hoa_ul6', r'\image\item\wuxing\element_1a0.spr', 'Tinh Hoa Uẩn Linh Cấp 6'),
 ]
 
 

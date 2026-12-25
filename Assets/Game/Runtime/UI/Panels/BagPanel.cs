@@ -238,6 +238,9 @@ namespace LacKiem.Runtime.UI
             // Tủ áo Thiên Biến Tiếu (docs/thiet-ke/thoi-trang.md mục 6): "Mở" bảng Tủ áo, không mất tủ
             if (id == ThoiTrang.BOX)
                 return GearUi.GoodsCard(g, id, w, Btn("Mở", () => Host.Open(ThoiTrang.PANEL), "#2d3a22", 14));
+            // Vật liệu uẩn linh (Cổ Linh Ngọc, Khắc bản, Thiên Huyễn Khắc Bản, Tinh Hoa Uẩn Linh): "Mở" thẻ Uẩn Linh của Tủ áo ở tiệm dùng vật liệu đó
+            if (ThoiTrang.IsUlMat(id))
+                return GearUi.GoodsCard(g, id, w, Btn("Mở", () => { var sl = TuAoPanel.SecOf(id); TuAoPanel.Want = TuAoPanel.T_UL; TuAoPanel.WantSec = sl.Sec; TuAoPanel.WantLv = sl.Lv; Host.Open(ThoiTrang.PANEL); }, "#2d3a22", 14));
             // Khắc bản Linh Hoạt, Hoàn Mỹ (Văn Sức vòng E1): "Dùng" mở bảng Văn Sức ở thẻ Mở khắc bản, chọn sẵn khắc bản này để chọn bộ, hệ, từng dòng
             if (VanSuc.Choosable(VanSuc.PlateOf(id)))
                 return GearUi.GoodsCard(g, id, w, Btn("Dùng", () => { VanSucPanel.Want(id); Host.Open(VanSuc.PANEL); }, "#2d3a22", 14));
