@@ -426,6 +426,7 @@ namespace LacKiem.Runtime
             var r = g.LeapTo(at.x, at.y);
             if (r == "lock") Hud.Toast("Đang bị khống chế, không thi triển được khinh công.");
             else if (r == "far") Hud.Toast("Vướng vật cản, không nhảy được.");
+            else if (r == "stamina") Hud.Toast("Thể lực không đủ, không thi triển được khinh công.");
         }
 
         /// <summary>Người chơi tự di chuyển lúc đang niệm ấn thì ngắt niệm (vẫn mất nội lực và tính hồi chiêu); đòn thường không ngắt</summary>

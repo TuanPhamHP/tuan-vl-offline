@@ -48,6 +48,14 @@ namespace LacKiem.Data
         {
             ["jx26"] = (32, 200), ["jx1875"] = (10, 70), ["jx106"] = (15, 45), ["jx1063"] = (5, 35), ["jx1885"] = (30, 30),
         };
+        /// <summary>
+        /// Thể lực (体力, engine SO2GameSvrD; chủ dự án chốt làm 25/12/2026): gốc tối đa STAMINA_BASE (hằng số ở bốn hàm dựng nhân vật, không
+        /// theo cấp, phái), tối đa = gốc × (100 + %)/100 + điểm; hồi tự nhiên ngoài trận STAMINA_REGEN điểm mỗi giây (1 điểm mỗi 2 giây),
+        /// trong trận STAMINA_REGEN_FIGHT (1 điểm mỗi 6 giây; STAMINA_FIGHT_T giây sau đòn cuối còn tính là trong trận); khinh công tốn
+        /// QG_STAMINA khi không ở kiểu Luyện công (skills.txt chiêu 20 cost_stamina_point_pk, PKFlag khác 0), thiếu thì không thi triển được;
+        /// Bánh Ngô (usable.txt 1/1/1, state_stamina_restore_per8f 2 mỗi nửa giây) hồi FOOD_STAMINA điểm mỗi giây trong FOOD_T giây
+        /// </summary>
+        public const double STAMINA_BASE = 100, STAMINA_REGEN = 0.5, STAMINA_REGEN_FIGHT = 1.0 / 6, STAMINA_FIGHT_T = 6, QG_STAMINA = 5, FOOD_STAMINA = 4, FOOD_T = 5;
         static HashSet<string> retrusive;
         /// <summary>Chiêu id có thể làm người trúng đòn thọ thương: cột Retrusive của skills.txt (ThuongHai.RETRUSIVE_SKILLS), đòn thường Tân Thủ tt1</summary>
         public static bool Retrusive(string id)

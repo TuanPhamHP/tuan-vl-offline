@@ -265,7 +265,7 @@ namespace LacKiem.Tests
             Assert.AreEqual(1.35, ThuongHai.BuffTimeK(Skills.SKILL["jx34"], st), 1e-9); Assert.AreEqual(1, ThuongHai.BuffTimeK(Skills.SKILL["jx50"], st), 1e-9);
             // tấn công phạm vi chỉ với chiêu Type 0 (đòn thường biến thể của nhánh Đạo Thuật)
             Assert.IsTrue(ThuongHai.Spatters("jx175")); Assert.IsFalse(ThuongHai.Spatters("jx34"));
-            // xuyên giáp khi đánh trúng (kích hoạt cả khi PK) có tác dụng; giảm thời gian trúng thương 30% (thọ thương, Game.Hurt); thể lực chưa
+            // xuyên giáp khi đánh trúng (kích hoạt cả khi PK) có tác dụng; giảm thời gian trúng thương 30% (thọ thương, Game.Hurt); thể lực (Game.Stamina.cs)
             Assert.IsTrue(ThuongHai.MainLive(ByMain(57, 7)));
             Assert.AreEqual(0.30, Wear(42, s => s.FastRec), 1e-9); Assert.AreEqual(Jx2Combat.HURT_FRAMES, g.Player.St.Recover, 1e-9);
             // chiêu có cột Retrusive: Xả Thân Quyết (jx29), đòn thường Tân Thủ; Thất Bảo Chiếu Pháp (hỗ trợ) thì không
@@ -277,7 +277,7 @@ namespace LacKiem.Tests
             double tot = 0; foreach (var x in ThuongHai.CARD_PAID) tot += x; foreach (var x in ThuongHai.CARD_PAID_GOODS) tot += x.Pct; Assert.AreEqual(100, tot, 1e-6);
             // đồ thường: Điểm Bạo Kích cũng vào xác suất bạo kích như engine
             Assert.IsTrue(Jx2Attrs.MagicKey("state_critical_point_increase", out var ck, out _)); Assert.AreEqual("crit", ck);
-            foreach (var a in new[] { 16 }) { var p = ByMain(a, 7); if (p != null) Assert.IsFalse(ThuongHai.MainLive(p), "dòng " + a); }
+            Assert.IsTrue(ThuongHai.MainLive(ByMain(16, 7)), "thể lực (dòng 16) có tác dụng");
         }
 
         [Test]
@@ -313,6 +313,33 @@ namespace LacKiem.Tests
             Assert.IsTrue(Jx2Npcs.MOBS.FindAll(x => x.Recover == 17).Count > 200);
             // quái luyện công thường không có (Binh sĩ Hồi Phong trại là quái của phó bản, có)
             Assert.IsTrue(Jx2Npcs.MOBS.FindAll(x => x.AntiCrit > 0 || x.VoCu > 0).Count <= 12);
+        }
+
+        [Test]
+        public void TheLucJx2()
+        {
+            var g = Ready();
+            // gốc 100; châu Thể lực + (dòng 16) cấp 7: +40
+            Assert.AreEqual(Jx2Combat.STAMINA_BASE, g.StaminaMax, 1e-9); Assert.AreEqual(100, g.StaminaNow, 1e-9);
+            var it = ThuongHai.Make(Array.Find(ThuongHai.PEARLS, p => p.Main == 16 && p.Lv == 7), g.C.NextId++, new Rng(1), false);
+            it.Affix.RemoveAll(a => a.J != "m16"); g.C.PearlBag.Add(it); Assert.IsTrue(g.EquipPearl(it.Id, 1));
+            Assert.AreEqual(140, g.StaminaMax, 1e-9);
+            // kiểu Luyện công: khinh công không tốn; kiểu khác tốn 5, thiếu thì không thi triển được
+            g.C.Stamina = 3; Assert.AreEqual("ok", g.CanLeap());
+            g.C.Pk.Mode = "chien1"; Assert.AreEqual("stamina", g.CanLeap());
+            g.C.Stamina = 50; Assert.AreEqual("ok", g.CanLeap());
+            // hồi ngoài trận 1 điểm mỗi 2 giây
+            g.CombatT = 99; for (int i = 0; i < 40; i++) g.Tick(0.05); g.Events.Clear();
+            Assert.AreEqual(51, g.StaminaNow, 0.05);
+            // Bánh Ngô: 2 điểm mỗi nửa giây trong 5 giây
+            g.C.Mats["banh_ngo"] = 1; Assert.IsTrue(g.UseGoods("banh_ngo")); Assert.AreEqual(0, g.C.Mats["banh_ngo"], 1e-9);
+            for (int i = 0; i < 120; i++) g.Tick(0.05); g.Events.Clear();
+            Assert.AreEqual(51 + 20 + 3, g.StaminaNow, 0.3);
+            // save bản 25 giữ thể lực; bản 24 chưa có thì đầy; trị dị dạng coi là đầy
+            var c2 = SaveFile.Parse(SaveFile.Serialize(g.C), g.C.Epoch); Assert.AreEqual(g.C.Stamina.Value, c2.Stamina.Value, 1e-9);
+            var j = (Newtonsoft.Json.Linq.JObject)Json.ParseTree(SaveFile.Serialize(g.C)); j["v"] = 24.0;
+            Assert.IsNull(SaveFile.Parse(Json.Stringify(j), g.C.Epoch).Stamina);
+            j["v"] = 25.0; j["stamina"] = "x"; Assert.IsNull(SaveFile.Parse(Json.Stringify(j), g.C.Epoch).Stamina);
         }
 
         [Test]

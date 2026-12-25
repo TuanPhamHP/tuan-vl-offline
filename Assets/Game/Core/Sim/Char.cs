@@ -225,6 +225,8 @@ namespace LacKiem.Sim
         /// <summary>Thương Hải Châu (save bản 24, Data/ThuongHai.cs): 7 ô châu khóa "1" … "7", Tráp tối đa ThuongHai.BAG_MAX món</summary>
         public JsMap<Item> Pearls;
         public List<Item> PearlBag;
+        /// <summary>Thể lực đang có (save bản 25, Game.Stamina.cs); null là đầy (Stats.StaminaMax)</summary>
+        public double? Stamina;
         public double BoxPages;
         public double BoxMoney;
         public string Map;

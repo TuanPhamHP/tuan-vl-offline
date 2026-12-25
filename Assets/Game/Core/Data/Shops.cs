@@ -234,7 +234,7 @@ namespace LacKiem.Data
         public static string MatKey(string id, bool locked) => (locked ? LOCK_KEY : FREE_KEY)[id] ?? (locked ? LOCK : "") + (MAT_ALIAS[id] ?? id);
 
         /// <summary>Món dùng được bằng nút "Dùng" trong Túi đồ (Game.UseGoods): hiện chỉ hai món đan ủy thác</summary>
-        public static bool Usable(string id) => id == Economy.PILL || id == KimXa.BAG || id == Economy.PILL_DAI || id == BAG_EXT_ITEM || id == DuaThu.CHEST || id == GiangHo.PK_PILL || id == NangDong.RUONG_TG || id == NangDong.RUONG_NC || Jx2Books.Usable(id) || TheLuc.Usable(id)
+        public static bool Usable(string id) => id == "banh_ngo" || id == Economy.PILL || id == KimXa.BAG || id == Economy.PILL_DAI || id == BAG_EXT_ITEM || id == DuaThu.CHEST || id == GiangHo.PK_PILL || id == NangDong.RUONG_TG || id == NangDong.RUONG_NC || Jx2Books.Usable(id) || TheLuc.Usable(id)
             // Khắc bản Văn Sức mở ra món; Lưu Kim, Thiên Văn Thạch dùng ở Lưu Thi Anh nên không có nút Dùng
             || VanSuc.PlateOf(id) != null;
         /// <summary>
@@ -257,6 +257,7 @@ namespace LacKiem.Data
             if (id == Economy.PILL) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game.";
             if (id == Economy.PILL_DAI) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game, kinh nghiệm trong thời gian đó nhân " + Js.Num(Economy.OFFLINE_DAI_XP).Replace('.', ',') + ".";
             if (id == "loi_luan_hoi") return "Dùng khi trùng sinh.";
+            if (id == "banh_ngo") return "Vật phẩm nhiệm vụ, cũng ăn được: hồi " + Js.Num(Jx2Combat.FOOD_STAMINA * Jx2Combat.FOOD_T) + " thể lực trong " + Js.Num(Jx2Combat.FOOD_T) + " giây.";
             if (System.Array.IndexOf(NGU_CAC_QUEST, id) >= 0) return "Vật phẩm nhiệm vụ: mang tới người cần khi làm nhiệm vụ.";
             if (id == DuaThu.CHEST) return "Dùng: mở ra ngẫu nhiên 10 linh thạch, Bạch Câu Hoàn, hạt Bồ Đề Bình Dân hoặc 10% kinh nghiệm một cấp; hiếm khi 100 linh thạch.";
             if (id == GiangHo.PK_PILL) return "Dùng: giảm 1 điểm PK.";

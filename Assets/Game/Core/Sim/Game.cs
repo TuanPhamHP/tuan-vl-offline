@@ -223,7 +223,7 @@ namespace LacKiem.Sim
             Leech = s.Leech, HpRegen = s.HpRegen, MpRegen = s.MpRegen, Dr = s.Dr, DotP = s.DotP, XpP = s.XpP, GoldP = s.GoldP,
             Thorns = s.Thorns, Pen = s.Pen, HalfDmg = s.HalfDmg, ManaCost = s.ManaCost, ManaLeech = s.ManaLeech, KillHp = s.KillHp, KillMp = s.KillMp, NpcP = s.NpcP, IgnHalf = s.IgnHalf,
             CritDef = s.CritDef, CritDRes = s.CritDRes, PhaDich = s.PhaDich, VoCu = s.VoCu, AtkBuffT = s.AtkBuffT, DefBuffT = s.DefBuffT, IgnIgnDef = s.IgnIgnDef, Spatter = s.Spatter,
-            Recover = s.Recover, FastRec = s.FastRec,
+            Recover = s.Recover, FastRec = s.FastRec, StaminaMax = s.StaminaMax,
         };
         static Look CloneLook(Look l) => new Look
         {
@@ -298,7 +298,7 @@ namespace LacKiem.Sim
         /* ---------------- Vòng lặp ---------------- */
         public void Tick(double dt)
         {
-            var c = C; var p = Player; c.Clock += dt; c.Stat.Time += dt; CombatT += dt;
+            var c = C; var p = Player; c.Clock += dt; c.Stat.Time += dt; CombatT += dt; StaminaTick(dt);
             c.Epoch += dt * 1000; double day = Economy.DayOf(c.Epoch); if (day != c.Daily.Day) { c.Daily.Day = day; c.Daily.Deaths = 0; c.Daily.Tk = 0; } if (day != Sumon.Day) SumonDay();
             StoneRushTick(); TlTick(dt);
             if (Cds.Count > 0) foreach (var k in Cds.Keys()) { Cds[k] -= dt; if (Cds[k] <= 0) Cds.Delete(k); }

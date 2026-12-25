@@ -184,6 +184,7 @@ namespace LacKiem.Data
             ["state_attack_buff_time"] = new[] { ("atkBuffT", 1.0, true) }, ["state_defence_buff_time"] = new[] { ("defBuffT", 1.0, true) },
             ["state_ignore_ignore_defence"] = new[] { ("ignIgnDef", 1.0, true) }, ["state_spatter"] = new[] { ("spatter", 1.0, true) },
             ["state_fast_recovery"] = new[] { ("fastRec", 1.0, true) },
+            ["state_stamina_max_point_add"] = new[] { ("staminaPt", 1.0, false) }, ["state_stamina_max_percent_add"] = new[] { ("staminaP", 1.0, true) },
             // điểm công ngũ hành như Văn Sức (VanSuc.ELE_KEY; Chars.CalcStats cộng vào Stats.EleAtk)
             ["state_element_metal_attack_point_add"] = new[] { ("ea_kim", 1.0, false) }, ["state_element_wood_attack_point_add"] = new[] { ("ea_moc", 1.0, false) },
             ["state_element_water_attack_point_add"] = new[] { ("ea_thuy", 1.0, false) }, ["state_element_fire_attack_point_add"] = new[] { ("ea_hoa", 1.0, false) },

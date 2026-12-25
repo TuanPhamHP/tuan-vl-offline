@@ -36,6 +36,8 @@ namespace LacKiem.Runtime
 
         PBar hp, mp;
         VisualElement xpTrack, xpFill, sectTag, sectSeal, portraitFrame, buffRow;
+        /// <summary>Thanh thể lực (xanh lục như JX2) mảnh dưới vạch kinh nghiệm</summary>
+        VisualElement staTrack, staFill; double staV = -1, staM = -1;
         /// <summary>Nút chế độ PK cạnh thẻ phái (chủ dự án 24/12/2026 không tìm thấy nút PK trong hàng lệnh nhanh): icon theo chế độ, tên chế độ bên dưới</summary>
         VisualElement pkBtn, pkRing; HudIcon pkArt; Label pkTxt; string pkShown;
         double xpV = -1, xpM = -1;
@@ -78,6 +80,11 @@ namespace LacKiem.Runtime
             xpFill = El(); xpFill.style.height = Length.Percent(100); xpFill.style.width = 0;
             xpFill.style.backgroundImage = new StyleBackground(GradX("#c88a2a", "#ffe08a")); xpFill.style.unityBackgroundScaleMode = ScaleMode.StretchToFill;
             xpTrack.Add(xpFill); meBox.Add(xpTrack);
+            staTrack = El(); staTrack.style.position = Position.Absolute; staTrack.style.backgroundColor = C("#2a1a12"); staTrack.style.overflow = Overflow.Hidden;
+            staTrack.tooltip = "Thể lực";
+            staFill = El(); staFill.style.height = Length.Percent(100); staFill.style.width = 0;
+            staFill.style.backgroundImage = new StyleBackground(GradX("#2f8a3a", "#9ff07a")); staFill.style.unityBackgroundScaleMode = ScaleMode.StretchToFill;
+            staTrack.Add(staFill); meBox.Add(staTrack);
 
             // Thẻ phái: ấn trong ô tròn đầu trái (tạm là icon chiêu trấn phái), tên phái trên thân nâu
             sectTag = Pic("the_phai"); sectTag.style.position = Position.Absolute;
@@ -145,6 +152,7 @@ namespace LacKiem.Runtime
                 b.Tag.style.paddingLeft = 12 * k; b.Txt.style.paddingLeft = 40 * k; b.Txt.style.paddingRight = 18 * k;
             }
             At(xpTrack, 196, 130, 250, 5); Round(xpTrack, 3 * k);
+            At(staTrack, 196, 137, 250, 4); Round(staTrack, 2 * k);
             At(sectTag, 180, 142, 250, 87);
             At(sectSeal, 10, 9, 68, 68); Round(sectSeal, 34 * k);
             meSect.style.left = 96 * k; meSect.style.top = 22 * k; meSect.style.height = 44 * k; meSect.style.fontSize = Mathf.Round(Mathf.Min(Fs(22), 44 * k * 0.62f));
@@ -201,6 +209,8 @@ namespace LacKiem.Runtime
             UpdatePk(g);
             double xv = c.Lvl >= World.LEVEL_MAX ? 1 : c.Xp, xm = c.Lvl >= World.LEVEL_MAX ? 1 : World.XpNeed(c.Lvl, c.Rebirth);
             if (xv != xpV || xm != xpM) { xpV = xv; xpM = xm; xpFill.style.width = Length.Percent(Mathf.Clamp01((float)(xv / Math.Max(1, xm))) * 100); }
+            double sv = Math.Floor(g.StaminaNow), sm = g.StaminaMax;
+            if (sv != staV || sm != staM) { staV = sv; staM = sm; staFill.style.width = Length.Percent(Mathf.Clamp01((float)(sv / Math.Max(1, sm))) * 100); staTrack.tooltip = "Thể lực " + Js.Num(sv) + "/" + Js.Num(sm); }
             int n = 0;
             foreach (var b in p.Buffs)
             {

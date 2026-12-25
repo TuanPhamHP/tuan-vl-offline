@@ -113,6 +113,7 @@ namespace LacKiem.Sim
             bool locked = m[lk] >= 1;
             if (locked) m[lk] = m[lk] - 1; else m[fk] = m[fk] - 1;
             if (BookUsable(id)) { BookUse(id); Rev++; return true; }
+            if (id == "banh_ngo") { EatFood(); Rev++; return true; }
             if (id == DuaThu.CHEST) { DuaThuChest(); Rev++; return true; }
             if (id == GiangHo.PK_PILL) { PkPill(); Rev++; return true; }
             if (id == NangDong.RUONG_TG) { NdOpenTg(); Rev++; return true; }

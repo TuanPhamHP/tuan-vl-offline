@@ -22,7 +22,7 @@ namespace LacKiem.Sim
 
         /// <summary>
         /// Thi triển khinh công được không (chủ dự án 23/12/2026: chỉ bị khóa bởi tê liệt, phong, và khi không thi triển được chiêu):
-        /// 'ok' | 'cd' (đang giãn cách) | 'lock' (choáng, ngủ, loạn, tê liệt: Buff.Stun; trói: Buff.Root; phong tỏa khinh công: Buff.NoQg) |
+        /// 'stamina' (không ở kiểu Luyện công mà thể lực dưới Jx2Combat.QG_STAMINA) | 'ok' | 'cd' (đang giãn cách) | 'lock' (choáng, ngủ, loạn, tê liệt: Buff.Stun; trói: Buff.Root; phong tỏa khinh công: Buff.NoQg) |
         /// 'busy' (chết, đang thần hành, đang nhảy, đang giữ tay chiêu bão kích SkillDef.Hold). Đo trong JX2: lệnh lúc đang bay hay trong
         /// giãn cách bị bỏ, không xếp hàng
         /// </summary>
@@ -32,6 +32,7 @@ namespace LacKiem.Sim
             if (Dead || p.State == "dead" || Channel != null || Leap != null || Holding) return "busy";
             foreach (var b in p.Buffs) if (b.Stun == true || b.Root == true || b.NoQg == true) return "lock";
             if (Tr(Cds[Skills.QG_ID])) return "cd";
+            if (QgStamina() > 0 && StaminaNow < QgStamina()) return "stamina";
             return "ok";
         }
 
@@ -73,6 +74,7 @@ namespace LacKiem.Sim
                 Dur = move + (wall ? Skills.QG_STIFF_WALL : go < Skills.QG_SHORT ? Skills.QG_STIFF_SHORT : Skills.QG_STIFF),
             };
             p.State = "leap"; p.StateT = 0;
+            SpendStamina(QgStamina());
             Emit(new LeapEvent { X = p.X, Y = p.Y, Tx = Leap.X1, Ty = Leap.Y1 });
             return "ok";
         }
