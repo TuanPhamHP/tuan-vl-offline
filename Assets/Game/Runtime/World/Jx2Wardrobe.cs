@@ -16,7 +16,16 @@ namespace LacKiem.Runtime
         {
             public string Name;
             public Mesh Mesh;
+            /// <summary>Texture chính (lớp đầu có texture của mtl), dùng cho mọi submesh không có texture riêng</summary>
             public Texture2D Tex;
+            /// <summary>
+            /// Texture theo submesh (docs/thiet-ke/thoi-trang.md mục 15, vòng T2): lưới JX2 có nhiều tập mặt, mỗi tập một lớp của mtl (mũ
+            /// ngoại trang thường là tập 0 mặt người, tập 1 mũ). Rỗng hay phần tử null thì submesh đó lấy Tex. Tủ nhập trước vòng T2 không có
+            /// mảng này và lưới chỉ một submesh, vẽ như cũ
+            /// </summary>
+            public Texture2D[] Texs;
+            /// <summary>Texture của submesh k</summary>
+            public Texture2D TexAt(int k) => Texs != null && k >= 0 && k < Texs.Length && Texs[k] != null ? Texs[k] : Tex;
         }
 
         /// <summary>Vũ khí cầm tay: lưới và texture tay trái, tay phải (thiếu tay nào thì để null)</summary>

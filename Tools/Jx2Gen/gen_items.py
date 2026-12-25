@@ -111,6 +111,86 @@ for c in srv_rows(os.path.join(VS_SRV, 'settings', 'item', 'armory.txt'))[1:]:
          'drop_name': vs_cap(c[22]), 'tier': int(c[24] or 1), 'durability': 100, 'price': 0, 'set_id': 0}
     rows.append({'r': r, 'slot': VS_SLOT[det], 'id': '%d_%d' % (det, par), 'branch': '', 'pw': 0})
 
+# Bộ đọc mảnh người chơi đủ (thời trang đợt 2, docs/thiet-ke/thoi-trang.md mục 15, vòng T1). catalog/player_parts.tsv của tools/catalog.py
+# thiếu khoảng một phần tư mảnh vì ba lỗi: chỉ đọc bản bảng bộ phận đứng đầu (shiina; mỗi dáng, mỗi phần còn bản update_c và settings với
+# tên riêng), chỉ đọc lớp *MAP_DIFFUSE của mtl (bỏ mtl ô tên trống, mtl chỉ có *MAP_OPACITY), băm sai đường dẫn chữ Hán. Ở đây đọc hợp ba
+# bản (tên trùng thì lấy bản shiina rồi update_c rồi settings, như bảng cũ), đọc mọi lớp mtl theo cấu trúc LTAM, băm GBK bằng jxpak.
+# Mỗi mảnh: (thư mục động tác, ô, tên, lưới, texture chính, [texture từng lớp mtl theo thứ tự tập mặt, '' là lớp thiếu])
+import glob, re, struct  # noqa: E402
+PART_BODY = {'标准男': 'MA_STD', '魁梧男': 'MA_SUP', '性感女': 'FM_SEX', '娇小女': 'FM_EFF'}
+PART_NAME = {'头部': 'head', '躯干': 'body', '下身': 'leg'}
+_packs = Packs()
+
+
+def _mtl_layers(d):
+    """Danh sách lớp của mtl LTAM, mỗi lớp là các cặp (ô tên, đường dẫn texture). Cấu trúc: 'LTAM', u32, u32 số lớp; mỗi lớp 4 màu
+    vec4, 3 u32, u32 số map, mỗi map u32 + ô tên 20 byte + đường dẫn 256 byte + u32; cuối tệp ff ff ff ff (3.358/3.364 mtl của bảng
+    bộ phận đọc khớp tới đúng 4 byte cuối). Tệp có khối trạng thái chen giữa (6 mtl, số map đọc ra 202) thì dò ô tên '*MAP_*' hay ô đệm
+    0xcc/0xcd, mỗi chỗ tìm được là một lớp"""
+    if d[:4] == b'LTAM':
+        n = struct.unpack_from('<I', d, 8)[0]; o = 12; out = []
+        try:
+            for _ in range(min(n, 16)):
+                o += 76; cnt = struct.unpack_from('<I', d, o)[0]; o += 4
+                if cnt > 8: raise ValueError
+                maps = []
+                for _k in range(cnt):
+                    o += 4
+                    maps.append((d[o:o + 20].split(b'\0')[0], d[o + 20:o + 276].split(b'\0')[0])); o += 280
+                out.append(maps)
+            if o <= len(d): return out
+        except (struct.error, ValueError):
+            pass
+    hits = []
+    for m in re.finditer(rb'\*MAP_[A-Z]+', d): hits.append((m.start(), m.group(), d[m.start() + 20:m.start() + 276].split(b'\0')[0]))
+    for m in re.finditer(rb'[\x00\xcc\xcd][\xcc\xcd]{19}(?=[^\xcc\xcd\x00])', d): hits.append((m.start(), b'', d[m.start() + 20:m.start() + 276].split(b'\0')[0]))
+    return [[(k, v)] for _, k, v in sorted(hits)]
+
+
+def _layer_tex(maps):
+    """Texture của một lớp: map *MAP_DIFFUSE hay ô tên trống trước, rồi *MAP_OPACITY (ngoại trang công thành, vũ khí 5v5), rồi map
+    khác; tìm tệp ở thư mục Texture, thư mục player, thư mục tex hay đúng đường dẫn ghi trong mtl"""
+    def rank(m):
+        k = m[0].split(b'\xcc')[0].split(b'\xcd')[0]
+        return 0 if k in (b'*MAP_DIFFUSE', b'') else 1 if k == b'*MAP_OPACITY' else 2
+    for name, path in sorted(maps, key=rank):
+        p = path.decode('gb18030', 'ignore').replace('/', '\\')
+        if not re.search(r'(?i)\.(tga|dds|bmp|png|jpg)$', p): continue
+        nm = p.split('\\')[-1]
+        for c in ('\\image\\player\\Texture\\' + nm, '\\image\\player\\' + nm, '\\image\\player\\tex\\' + nm, '\\image\\player\\' + p.lstrip('\\')):
+            if _packs.find(c) is not None: return c
+    return ''
+
+
+def all_parts():
+    tabs = []
+    for pk in ('shiina', 'update_c', 'settings'):
+        for f in sorted(glob.glob(os.path.join(ROOT, 'raw', pk, '*.txt'))):
+            with open(f, 'rb') as fh: hd = fh.readline().decode('gb18030', 'ignore')
+            if not hd.startswith('装备显示类型\t模型\t贴图'): continue
+            t = [l.split('\t') for l in open(f, 'rb').read().decode('gb18030', 'ignore').split('\r\n')[1:] if l]
+            if not t: continue
+            body = PART_BODY.get(t[0][0][:3]); slot = next((v for k, v in PART_NAME.items() if k in t[0][0]), None)
+            if body and slot: tabs.append((body, slot, t))
+    out = {}; mtl_cache = {}
+    for body, slot, t in tabs:
+        for i, r in enumerate(t):
+            if len(r) < 3 or not r[1] or not r[0] or r[0] in out: continue
+            mesh = '\\image\\player\\' + r[1]
+            if _packs.find(mesh) is None: continue
+            mk = r[2].lower()
+            if mk not in mtl_cache:
+                d = _packs.read('\\image\\player\\' + r[2]) if r[2] else None
+                mtl_cache[mk] = [_layer_tex(L) for L in _mtl_layers(d)] if d else []
+            texs = mtl_cache[mk]
+            main = next((x for x in texs if x), '')
+            if not main: continue
+            out[r[0]] = [body, slot, str(i), r[0], mesh, main, texs]
+    return out
+
+
+PARTS_ALL = all_parts()
+
 # Ngoại trang (docs/thiet-ke/thoi-trang.md): detail 108 nón, 109 áo, 110 quần của bảng rời server cap.txt, cloth.txt, shoe.txt (mới hơn
 # bảng json của client), nối sau Văn Sức để số ô icon của món cũ không đổi, xếp cuối bảng mẫu. Chỉ dáng 1, 3 và chỉ món có đủ lưới,
 # texture riêng trong player_parts (không mượn mảnh: hai món khác tên không được trông giống hệt nhau). Không phòng thủ, không dòng, không
@@ -124,15 +204,20 @@ tt_parts = {}
 for ln in open(os.path.join(ROOT, 'catalog/player_parts.tsv'), encoding='utf-8'):
     c = ln.rstrip('\n').split('\t')
     if len(c) >= 6: tt_parts.setdefault(c[3], c)
-tt_seen = set(); tt_skip = 0
-for det, slot in sorted(TT_SLOT.items()):
+tt_seen = set(); tt_skip = 0; tt_new = 0
+# Hai lượt (vòng T1 của đợt 2): lượt 0 là các món có mảnh trong player_parts như đợt 1, lượt 1 là các món chỉ bộ đọc mảnh đủ (PARTS_ALL) tìm
+# được mảnh; món lượt 1 nối sau để số ô icon của món cũ không đổi
+for tt_pass in (0, 1):
+  for det, slot in sorted(TT_SLOT.items()):
     for c in srv_rows(os.path.join(VS_SRV, 'settings', 'item', TT_FILE[det] + '.txt'))[1:]:
         if len(c) < 27 or c[2].strip() != str(det) or not c[3].strip().isdigit(): continue
         par = int(c[3]); body = int(c[16]) if c[16].strip().isdigit() else 0
         if body not in BODY_DIR or (det, par) in tt_seen: continue
-        show = clean(c[21]); p = tt_parts.get(show)
-        if not p or p[0] != BODY_DIR[body] or p[1] != TT_PART[slot]: tt_skip += 1; continue
-        tt_seen.add((det, par))
+        show = clean(c[21]); p = (tt_parts if tt_pass == 0 else PARTS_ALL).get(show)
+        if not p or p[0] != BODY_DIR[body] or p[1] != TT_PART[slot]:
+            if tt_pass == 1: tt_skip += 1
+            continue
+        tt_seen.add((det, par)); tt_new += tt_pass
         # vài dòng ghi ngược cột icon nhỏ và lớn
         ic, il = clean(c[18]), clean(c[19])
         if ic.endswith('a0.spr') and il.endswith('a1.spr'): ic = il
@@ -141,8 +226,8 @@ for det, slot in sorted(TT_SLOT.items()):
         r = {'name': vs_cap(c[0]), 'detail': det, 'particular': par, 'icon_small': ic, 'req_level': int(c[14]) if c[14].strip().isdigit() else 1,
              'req_sex': int(c[15]) if c[15].strip().isdigit() else 0, 'req_body': body, 'desc': vs_cap(c[20]), 'drop_name': vs_cap(c[22]),
              'tier': 1, 'durability': int(c[7]) if c[7].strip().isdigit() and int(c[7]) > 0 else 10, 'price': 0, 'set_id': 0, 'show_type': show}
-        rows.append({'r': r, 'slot': slot, 'id': '%d_%d' % (det, par), 'branch': '', 'pw': 0, 'rsect': rsect})
-print('ngoại trang: %d món dáng 1, 3 có mảnh riêng, bỏ %d món thiếu mảnh' % (len(tt_seen), tt_skip))
+        rows.append({'r': r, 'slot': slot, 'id': '%d_%d' % (det, par), 'branch': '', 'pw': 0, 'rsect': rsect, 'tn': tt_pass})
+print('ngoại trang: %d món dáng 1, 3 có mảnh riêng (%d món chỉ bộ đọc mảnh đủ tìm được), bỏ %d món thiếu mảnh' % (len(tt_seen), tt_new, tt_skip))
 
 # Hệ số mạnh yếu: sức mạnh gốc chia trung vị của các món cùng ô (vũ khí: mọi loại) có cấp yêu cầu trong khoảng ±5
 by_slot = {}
@@ -166,9 +251,26 @@ for x in rows:
     if data:
         try: im = Spr(data).image(0, full=True).convert('RGBA')
         except Exception: im = None
+    # Ngoại trang không có icon trong pak nào (75 món của đợt 2): icon chụp từ chính mảnh trong Editor (LacKiem/JX2/Chụp icon ngoại trang,
+    # ghi vào catalog/tt-icons/<id>.png của jx2-assets), chưa chụp thì icon chung theo phần ở dưới
+    if im is None and x['slot'].startswith('tt_'):
+        cap = os.path.join(ROOT, 'catalog', 'tt-icons', x['id'] + '.png')
+        if os.path.exists(cap): im = Image.open(cap).convert('RGBA'); p = cap
     if im is None: miss += 1; x['icon'] = -1; icons[p] = -1; continue
     if im.size != (ICON, ICON): im = im.resize((ICON, ICON), Image.LANCZOS)
     icons[p] = len(tiles); x['icon'] = len(tiles); tiles.append(im)
+# Icon chung theo phần cho ngoại trang chưa có icon: bản xám, mờ của icon món đầu tiên cùng ô (nón, áo, quần), ô atlas riêng mỗi ô
+tt_icon_need = [x for x in rows if x['icon'] < 0 and x['slot'].startswith('tt_')]
+tt_generic = {}
+for x in tt_icon_need:
+    sl = x['slot']
+    if sl not in tt_generic:
+        src = next((y for y in rows if y['slot'] == sl and y['icon'] >= 0), None)
+        if src is None: continue
+        g = tiles[src['icon']].convert('LA').convert('RGBA')
+        g.putalpha(g.getchannel('A').point(lambda a: a * 3 // 5))
+        tt_generic[sl] = len(tiles); tiles.append(g)
+    x['icon'] = tt_generic[sl]; miss -= 1
 rows = [x for x in rows if x['icon'] >= 0]
 n_rows = math.ceil(len(tiles) / ICON_COLS)
 atlas = Image.new('RGBA', (ICON_COLS * ICON, n_rows * ICON))
@@ -205,7 +307,8 @@ def own_look(x):
     r = x['r']; show = clean(r.get('show_type'))
     if x['slot'] == 'weapon': return show if show in weapons else ''
     if x['slot'] not in PART_SLOT: return ''
-    p = parts.get(show)
+    # ngoại trang: bộ đọc mảnh đủ (vòng T1 của đợt 2); đồ thường giữ player_parts như cũ
+    p = (PARTS_ALL.get(show) or parts.get(show)) if x['slot'].startswith('tt_') else parts.get(show)
     return show if p and p[0] == BODY_DIR.get(body_of(x)) and p[1] == PART_SLOT[x['slot']] else ''
 
 
@@ -344,18 +447,30 @@ print('bộ đồ: %d bộ có từ 2 ô và có dòng thưởng' % n_suit)
 
 # Tủ đồ: mảnh mặc định (bộ phận số 0 của mỗi dáng, mỗi ô: khi ô trống) rồi mọi mảnh mà cột look dùng
 with open(os.path.join(OUT, 'wardrobe.tsv'), 'w', encoding='utf-8') as fh:
-    fh.write('# Sinh bởi Tools/Jx2Gen/gen_items.py. part: dáng ô tên lưới texture (dòng đầu mỗi dáng, ô là mảnh mặc định);'
-             ' coat: như part, mảnh ngoại trang; weapon: tên lưới-trái mtl-trái lưới-phải mtl-phải\n')
+    fh.write('# Sinh bởi Tools/Jx2Gen/gen_items.py. part: dáng ô tên lưới texture [texture từng lớp mtl] (dòng đầu mỗi dáng, ô là mảnh mặc'
+             ' định); coat: như part, mảnh ngoại trang; weapon: tên lưới-trái mtl-trái lưới-phải mtl-phải\n')
     done = set()
+
+    def layers(c):
+        # cột texture từng lớp mtl theo thứ tự tập mặt (vòng T2): chỉ ghi khi mảnh có từ hai lớp và cùng lưới với bộ đọc mảnh đủ
+        a = PARTS_ALL.get(c[3])
+        return [';'.join(a[6])] if a and a[4].lower() == c[4].lower() and len(a[6]) > 1 else []
     for c in sorted(parts.values(), key=lambda c: (c[0], c[1], int(c[2]))):
-        if c[0] in BODY_DIR.values() and c[2] == '0' and c[3] not in done: done.add(c[3]); fh.write('\t'.join(['part'] + c[:2] + c[3:6]) + '\n')
+        if c[0] in BODY_DIR.values() and c[2] == '0' and c[3] not in done: done.add(c[3]); fh.write('\t'.join(['part'] + c[:2] + c[3:6] + layers(c)) + '\n')
     for x in rows:
         lk = x['look']
         if not lk or lk in done: continue
         done.add(lk)
         if x['slot'] == 'weapon': fh.write('\t'.join(['weapon', lk] + list(weapons[lk])) + '\n')
         # mảnh ngoại trang (chưa có ở đồ thường) ghi loại coat: Jx2HeroImport dựng tủ mảnh riêng Jx2Wardrobe_<dáng>_tt
-        else: c = parts[lk]; fh.write('\t'.join(['coat' if x['slot'].startswith('tt_') else 'part'] + c[:2] + c[3:6]) + '\n')
+        else:
+            c = (PARTS_ALL.get(lk) or parts[lk]) if x['slot'].startswith('tt_') else parts[lk]
+            fh.write('\t'.join(['coat' if x['slot'].startswith('tt_') else 'part'] + c[:2] + c[3:6] + layers(c)) + '\n')
+# Ngoại trang đang dùng icon chung (chưa có icon trong pak, chưa chụp): Editor đọc danh sách này để chụp icon từ mảnh
+with open(os.path.join(OUT, 'tt-icon-need.tsv'), 'w', encoding='utf-8') as fh:
+    fh.write('# Sinh bởi Tools/Jx2Gen/gen_items.py: id dáng ô tên-mảnh (ngoại trang chưa có icon; chụp ghi vào catalog/tt-icons/<id>.png)\n')
+    for x in tt_icon_need:
+        if x['look']: fh.write('\t'.join([x['id'], BODY_DIR.get(body_of(x), ''), PART_SLOT[x['slot']], x['look']]) + '\n')
 cnt = {}
 for x in rows: cnt[x['slot']] = cnt.get(x['slot'], 0) + 1
 own = sum(1 for x in rows if x['own']); borrow = sum(1 for x in rows if x['look'] and not x['own'])

@@ -444,6 +444,12 @@ namespace LacKiem.Runtime
             return true;
         }
 
+        /// <summary>
+        /// Vật liệu đã dựng của mỗi renderer mảnh JX2 (đầu, thân, chân), theo thứ tự submesh: mảnh nhiều tập mặt (vòng T2 của thời trang)
+        /// cần một vật liệu cho mỗi submesh; vật liệu thêm là bản sao vật liệu đầu, giữ lại để đổi đồ không phải dựng lại
+        /// </summary>
+        readonly Dictionary<SkinnedMeshRenderer, List<Material>> wearMats = new Dictionary<SkinnedMeshRenderer, List<Material>>();
+
         void Wear(string renderer, Jx2Wardrobe.Piece pc)
         {
             if (pc == null || pc.Mesh == null) return;
@@ -451,7 +457,23 @@ namespace LacKiem.Runtime
             {
                 if (smr.gameObject.name != renderer) continue;
                 smr.sharedMesh = pc.Mesh;
-                if (pc.Tex != null) foreach (var m in smr.sharedMaterials) if (m != null) m.SetTexture("_BaseMap", pc.Tex);
+                if (!wearMats.TryGetValue(smr, out var pool)) wearMats[smr] = pool = new List<Material>(smr.sharedMaterials);
+                pool.RemoveAll(m => m == null);
+                if (pool.Count == 0) continue;
+                int n = Math.Max(1, pc.Mesh.subMeshCount);
+                while (pool.Count < n)
+                {
+                    var m = new Material(pool[0]) { name = pool[0].name + " " + pool.Count };
+                    mats.Add(m); owned.Add(m); pool.Add(m);
+                }
+                var use = new Material[n];
+                for (int k = 0; k < n; k++)
+                {
+                    use[k] = pool[k];
+                    var t = pc.TexAt(k);
+                    if (t != null) use[k].SetTexture("_BaseMap", t);
+                }
+                smr.sharedMaterials = use;
             }
         }
 

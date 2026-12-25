@@ -338,8 +338,10 @@ namespace LacKiem.EditorTools
         /// <summary>
         /// Lưới skin theo thứ tự xương chung boneOrder. Xương trong game là bản cứng (không tỉ lệ) của xương gốc, nên bindpose của từng
         /// lưới = S(1/u)·F·Offset·D·S(u) với D = ma trận gốc đầy đủ nhân nghịch đảo bản cứng (phần tỉ lệ cố định của xương), F quay nửa vòng.
+        /// split: mỗi tập mặt (subset, một lớp của mtl) thành một submesh (mảnh tủ đồ, thời trang vòng T2: mũ có tập mặt người và tập mũ,
+        /// Humanoid3D.Wear gán texture từng lớp); không thì gộp một submesh như prefab thân
         /// </summary>
-        static Mesh BuildMesh(string name, KMesh m)
+        static Mesh BuildMesh(string name, KMesh m, bool split = false)
         {
             int nv = m.Pos.Length;
             var mesh = new Mesh { name = name };
@@ -383,7 +385,22 @@ namespace LacKiem.EditorTools
             // Lưới gốc cuốn mặt ngược chiều Unity
             var tri = (int[])m.Tri.Clone();
             for (int i = 0; i + 2 < tri.Length; i += 3) { int t = tri[i + 1]; tri[i + 1] = tri[i + 2]; tri[i + 2] = t; }
-            mesh.triangles = tri;
+            int subs = split ? Math.Max(1, m.Subsets) : 1;
+            if (subs == 1) mesh.triangles = tri;
+            else
+            {
+                var lists = new List<int>[subs];
+                for (int s = 0; s < subs; s++) lists[s] = new List<int>();
+                for (int f = 0; f * 3 + 2 < tri.Length; f++)
+                {
+                    int s = f < m.Subset.Length ? Mathf.Clamp(m.Subset[f], 0, subs - 1) : 0;
+                    lists[s].Add(tri[f * 3]); lists[s].Add(tri[f * 3 + 1]); lists[s].Add(tri[f * 3 + 2]);
+                }
+                // Tập rỗng ở cuối bỏ cho đỡ vật liệu thừa; tập rỗng ở giữa giữ để chỉ số submesh khớp lớp mtl
+                while (subs > 1 && lists[subs - 1].Count == 0) subs--;
+                mesh.subMeshCount = subs;
+                for (int s = 0; s < subs; s++) mesh.SetTriangles(lists[s], s, false);
+            }
             if (m.Normal != null) mesh.normals = ns; else mesh.RecalculateNormals();
             mesh.boneWeights = bw; mesh.bindposes = poses;
             mesh.RecalculateBounds();
@@ -445,13 +462,21 @@ namespace LacKiem.EditorTools
                         byte[] d = store.Read(c[4]);
                         if (d == null) { Debug.LogWarning("[JX2] Thiếu lưới " + c[4]); continue; }
                         string mn = Path.GetFileNameWithoutExtension(c[4].Replace('\\', '/')).ToLowerInvariant();
-                        mesh = BuildMesh(mn, Jx2.Jx2.Mesh(d));
+                        mesh = BuildMesh(mn, Jx2.Jx2.Mesh(d), true);
                         Save(mesh, outDir + "do/" + mn + ".mesh.asset");
                         meshCache[key] = mesh;
                     }
                     var tex = ImportTex(store, c[5], outDir);
                     if (tex == null) continue;
-                    list.Add(new Jx2Wardrobe.Piece { Name = c[3], Mesh = mesh, Tex = tex });
+                    // Cột 7 (vòng T2): texture từng lớp mtl theo thứ tự tập mặt, cách nhau ';', ô trống là lớp thiếu texture (lấy texture chính)
+                    Texture2D[] texs = null;
+                    if (c.Length > 6 && c[6].Length > 0)
+                    {
+                        var ls = c[6].Split(';');
+                        texs = new Texture2D[Math.Min(ls.Length, Math.Max(1, mesh.subMeshCount))];
+                        for (int k = 0; k < texs.Length; k++) texs[k] = ls[k].Length > 0 ? (string.Equals(ls[k], c[5], StringComparison.OrdinalIgnoreCase) ? tex : ImportTex(store, ls[k], outDir)) : null;
+                    }
+                    list.Add(new Jx2Wardrobe.Piece { Name = c[3], Mesh = mesh, Tex = tex, Texs = texs });
                 }
                 catch (Exception e) { Debug.LogWarning($"[JX2] Bỏ mảnh {c[1]} {c[3]}: {e.Message}"); }
             }
