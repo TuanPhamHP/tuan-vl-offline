@@ -338,6 +338,8 @@ namespace LacKiem.Sim
             // Đánh người trong vùng: ngoài chiến trường chỉ người bị nhắm; ở chiến trường mọi người phe người chơi trong vùng
             void strike(double x, double y, double r, double k)
             {
+                // Boss thế giới: đòn vùng trúng mọi người phe đánh boss trong vùng (Sim/Game.WorldBoss.cs)
+                if (Wb != null && IsWb(m)) { WbStrike(m, sd, x, y, r, k); return; }
                 if (Bf == null) { if (near(x, y, r)) { Hit(m, p, k, sd); if (pk) FoeShove(m, sd); } return; }
                 var pl = Player; if (pl.Hp > 0 && JsMath.Hypot(pl.X - x, pl.Y - y) < r + pl.R) { Hit(m, pl, k, sd); if (pk) FoeShove(m, sd); }
                 foreach (var o in Allies.ToArray()) if (o.Hp > 0 && JsMath.Hypot(o.X - x, o.Y - y) < r + o.R) Hit(m, o, k, sd);
@@ -349,7 +351,7 @@ namespace LacKiem.Sim
                 case "strike":
                     fx(m.X, m.Y, sd.Radius + 0.9);
                     // Đòn đơn của bot chiến trường chỉ trúng người bị nhắm
-                    if (Bf != null && sd.Single) { if (near(m.X, m.Y, sd.Range + 0.4)) Hit(m, p, co, sd); }
+                    if ((Bf != null || (Wb != null && IsWb(m))) && sd.Single) { if (near(m.X, m.Y, sd.Range + 0.4)) Hit(m, p, co, sd); }
                     else strike(m.X, m.Y, sd.Single ? sd.Range + 0.4 : sd.Radius + 0.7, co);
                     break;
                 case "nova":

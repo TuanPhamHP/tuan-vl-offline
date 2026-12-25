@@ -689,7 +689,7 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Quái đứng làm vật trong ải (kiếm, kiếm đài): đồng đội và auto không đánh</summary>
-        public bool IsProp(Actor m) => Dungeon != null && Dungeon.Props.Contains(m.Id);
+        public bool IsProp(Actor m) => (Dungeon != null && Dungeon.Props.Contains(m.Id)) || (Wb != null && WbIsBox(m));
 
         /* ---------- Bảo rương ngẫu nhiên ---------- */
         /// <summary>Rương vỡ: quay một hiệu ứng, áp cho người đánh rương đầu tiên (tiền, kinh nghiệm vào người chơi)</summary>

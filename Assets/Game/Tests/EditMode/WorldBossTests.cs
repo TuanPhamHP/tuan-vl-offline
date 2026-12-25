@@ -154,7 +154,7 @@ namespace LacKiem.Tests
             Assert.AreSame(WorldBoss.BOSSES[bi], w.Boss); Assert.AreEqual(pi, w.PosIdx);
             Assert.AreEqual(w.Boss.Pos[pi * 2], w.X); Assert.AreEqual(w.Boss.Pos[pi * 2 + 1], w.Y);
             Assert.AreEqual(At(2026, 12, 25, 14, 50), w.End);
-            CollectionAssert.Contains(news, WorldBoss.SayAppear(w.Boss)); CollectionAssert.Contains(news, w.Boss.Info);
+            CollectionAssert.Contains(news, WorldBoss.SayAppear(w.Boss, w.Sect)); CollectionAssert.Contains(news, w.Boss.Info);
             Assert.AreEqual(20 * 60, g.WbLeft, 1);
             // Hết 20 phút: chạy thoát, ghi đợt đã xong
             g.C.Epoch = w.End - 10; var esc = Step(g);
@@ -190,6 +190,8 @@ namespace LacKiem.Tests
         {
             var g = NewGame(At(2026, 12, 25, 14, 29, 59));
             Assert.IsTrue(g.TestBoost("vodang")); g.Events.Clear();
+            // Boss đánh trả bằng chiêu phái (vòng B3b): người thử mang vô địch để test về sổ, máu, đổi map không phụ thuộc chuyện gục
+            g.Player.Buffs.Add(new Buff { Id = "thu_vo_dich", Name = "Thử", T = 1e6, Dur = 1e6, Inv = true, Good = true });
             boss = WorldBoss.BOSSES[WorldBoss.Pick(2026122514).Boss];
             g.Enter(boss.Map); g.Events.Clear();
             for (int i = 0; i < 30; i++) Step(g);
@@ -248,14 +250,15 @@ namespace LacKiem.Tests
         public void HaBossKhongKinhNghiem()
         {
             var g = OnBossMap(out var boss); var m = g.WbBody(); Assert.IsNotNull(m);
-            Near(g, m, 1.2); m.Hp = 1; double xp = g.C.Xp; int drops = g.Drops.Count;
+            Near(g, m, 1.2); m.Hp = 1; double tvt = g.C.Mats[VanSuc.THIEN_VAN]; int drops = g.Drops.Count;
             g.Attack(m.Id); var news = new List<string>();
             for (int i = 0; i < 400 && g.Wb.Status == "live"; i++) news.AddRange(Step(g));
             var w = g.Wb;
             Assert.AreEqual("dead", w.Status, "đòn cuối hạ boss");
             Assert.AreEqual(g.C.Name, w.Killer); Assert.AreEqual(Game.WB_TEAM, w.KillerTeam);
             CollectionAssert.Contains(news, WorldBoss.SayKilled(boss, g.C.Name));
-            Assert.AreEqual(xp, g.C.Xp, "không kinh nghiệm khi giết"); Assert.AreEqual(drops, g.Drops.Count, "không rơi đồ");
+            // Không kinh nghiệm, không rơi đồ của quái (KillMob); đội ra đòn cuối nhận thưởng hạ boss (vòng B4) thay vào đó
+            Assert.AreEqual(tvt + 1, g.C.Mats[VanSuc.THIEN_VAN], "thưởng hạ boss"); Assert.AreEqual(drops, g.Drops.Count, "không rơi đồ");
             Assert.AreEqual(w.Key, g.C.Mats[Game.WB_DONE]); Assert.AreEqual(0, g.WbLeft);
             Run(g, 2); Assert.IsNull(g.WbBody(), "xác boss biến mất");
             // Gán máu 0 trực tiếp (không qua đòn): vẫn kết đợt

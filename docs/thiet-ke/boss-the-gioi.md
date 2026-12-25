@@ -84,22 +84,33 @@ Ngoài ra hộp và rương còn cho mảnh lệnh bài bang khi bang vinh dự 
 - Thưởng ba lớp như server **[C]**. Món game chưa có được nhập theo dữ liệu JX2 với tên, tranh và lời dẫn gốc như các món JX2 khác; món chưa có công dụng thì vẫn nhận và bán được **[C]**.
 - Auto đang bật và người chơi đủ điều kiện thì tự tới đánh và mở hộp **[C]**. Lúc vắng mặt (chạy bù) chỉ có tin báo, không có thưởng **[C]**.
 - Sự kiện chỉ chạy khi App bật cờ `Game.WbOn`, nên sim và test mặc định không có boss thế giới và mốc sim giữ nguyên từng byte **[C]**.
+- Boss không chỉ trâu máu đứng cho đánh mà dùng chiêu của một phái **[C]** (chủ dự án yêu cầu 25/12/2026). Mỗi đợt bốc một trong 10 phái chơi được (`Skills.JOINABLE`) theo hạt giống năm-tháng-ngày-giờ của đợt, và boss chỉ dùng chiêu tấn công của phái đó, bỏ chiêu hỗ trợ, tăng sức, hồi máu, mọi chiêu ở cấp cao nhất đạt được ở cấp 90.
+- Khởi đầu bị động như server, chưa ai đánh thì boss không tự lao vào **[C]**. Bị đánh rồi thì boss phản đòn chủ động, chọn mục tiêu theo sổ sát thương, đuổi theo, dùng chiêu lan khi nhiều người đứng gần và xoay vòng chiêu theo hồi chiêu như người chơi **[C]**.
+- Sát thương chiêu tính theo đúng đường của game cho người dùng chiêu phái, lấy chỉ số boss cấp 90 làm nền; không làm boss yếu đi, cân số cuối cùng ở vòng B8 **[C]**. Hiệu ứng và động tác chiêu theo đúng phái, boss vẫn mang model boss **[C]**. Tin hệ thống lúc boss ra ghi thêm phái của đợt **[C]**.
 
 ## 3. Chỗ agent code tự quyết [Đ]
 
 - Hạt giống chọn boss và chỗ ra đi qua `Rng` của game thay cho `random` của engine, nên cùng một giờ có thể ra boss khác với server thật; điều quan trọng là tất định.
 - Chỗ ra đổi từ ô thế giới sang ô sim bằng `jx2world.cell_sim` rồi kéo về ô đi được gần nhất đi tới được từ điểm vào của map (`Tools/Jx2Gen/gen_worldboss.py`). Cả hai mươi chỗ đều rơi đúng ô gốc hoặc lệch dưới một ô.
-- Look theo quy ước của `gen_npcs.py` cho boss: Scale 1,8, tốc chạy 3 ô mỗi giây, mỗi đòn 1,1 giây, tầm đánh 1,3. Boss chỉ đánh thường; ba chiêu 701, 635, 1660 của server chưa ánh xạ sang chiêu game.
+- Look theo quy ước của `gen_npcs.py` cho boss: Scale 1,8, tốc chạy 3 ô mỗi giây, mỗi đòn 1,1 giây, tầm đánh 1,3. Ba chiêu 701, 635, 1660 của server không dùng, thay bằng chiêu phái của đợt.
 - Boss không bị kéo về chỗ cũ khi người chơi dắt đi xa, vì quái về chỗ hồi 25% máu mỗi giây và sẽ xóa công cả trận.
 - Boss chỉ có thân trên map khi người chơi đứng ở map đó. Người chơi rời map rồi quay lại trong đợt thì boss giữ nguyên máu đã mất. Mở lại game giữa đợt thì boss đầy máu nếu đợt chưa xong; đợt đã hạ hay đã chạy thoát thì ghi ở `c.Mats` nên không ra lại.
 - Sổ sát thương ghi theo từng người đánh (id) và gộp theo đội. Đội của người chơi gồm người chơi, đồng đội bot và thú gọi ra; mỗi người chơi ảo giang hồ là một đội riêng.
 - Mảnh Mật Tịch của server dùng món `manh_mat_tich` sẵn có của game. Tu Chân Yếu Quyết, Tiểu Nhân sâm, Đại Nhân sâm, Lưu Kim, Thiên Văn Thạch cũng dùng món sẵn có.
-- Mười một món mới (Huyền Viêm Thiết, Viêm Linh Ti, Da Ma Lang, Da Địa Long, Tiên Âm Thạch, Đồng Tế Chi Nguyện, Vẩy Kỳ Lân, Cổ Kim Thạch, Lăng Ba Vi Bộ, Mật Tịch Tiêu Dao, Mật Tịch Tiêu Dao Tàn Quyển) nằm ở `WorldBoss.GOODS`, không ở `ItemLooks.GOODS_LOOKS`, vì bảng đó có luật tên 2 tới 4 chữ cho món Ngự Các. Phẩm chất và giá bán là số tạm, chốt ở vòng B5.
-- Kinh nghiệm của server (8, 4 và 10 triệu) theo thang JX2; cách quy sang thang kinh nghiệm của game chốt ở vòng B4.
+- Mười một món mới (Huyền Viêm Thiết, Viêm Linh Ti, Da Ma Lang, Da Địa Long, Tiên Âm Thạch, Đồng Tế Chi Nguyện, Vẩy Kỳ Lân, Cổ Kim Thạch, Lăng Ba Vi Bộ, Mật Tịch Tiêu Dao, Mật Tịch Tiêu Dao Tàn Quyển) nằm ở `WorldBoss.GOODS`, không ở `ItemLooks.GOODS_LOOKS`, vì bảng đó có luật tên 2 tới 4 chữ cho món Ngự Các. Phẩm chất chốt ở vòng B5 là 1 cho năm nguyên liệu Linh Đồ, 2 cho Đồng Tế Chi Nguyện, 3 cho Vẩy Kỳ Lân, Lăng Ba Vi Bộ và Tàn Quyển, 4 cho Cổ Kim Thạch và Mật Tịch Tiêu Dao.
+- Kinh nghiệm của server (8, 4 và 10 triệu) quy sang game theo cùng phần trăm một cấp. JX2 cần 745.740.509 kinh nghiệm để lên khỏi cấp 90 chưa chuyển sinh (`settings/uplevel.txt`), nên hạ boss là 1,07%, hộp nhỏ 0,54%, rương vàng 1,34% số cần để lên cấp hiện tại của người chơi (`WorldBoss.Xp`). Ở cấp 90 game, hạ boss cho 55.101 kinh nghiệm.
 - Hạn dùng của Thiên Văn Thạch ở thưởng hạ boss (tham số hạn của script) bỏ qua.
 - Phá Địch 100, Vô Cụ 200 và 150 điểm thủ mỗi hệ lấy theo `tzwj_boss.lua`, script khởi tạo mà cột InitScript của cả bốn mẫu trỏ tới. Server còn tệp `world_boss.lua` (Phá Địch, Vô Cụ 2000, công mỗi hệ 900) nhưng không dòng nào của `npcs.txt` dùng tệp đó, nên không lấy. Chống bạo kích 50 và chống bạo thương 100 lấy từ cột của `npcs.txt`; hai cột bạo kích, bạo thương để trống.
 - Lúc người chơi ở lôi đài, phó bản, chiến trường hay đang Thử võ công thì boss cũng không có thân, giống lúc vắng mặt.
 - Boss không bị kéo về chỗ cũ bằng cách cho mốc nhà đi theo thân và bỏ cờ về chỗ mỗi nhịp, không sửa luật về chỗ chung của quái.
+- Bộ chiêu gộp chiêu tấn công của mọi nhánh trong phái, không bốc một nhánh, vì nhánh hỗ trợ (Phật Gia, Linh Nữ, Trận Binh, Cung Kỵ) gần như không có chiêu đánh. Chiêu tấn công là đòn đánh, đòn quanh thân, đạn, nổ vùng hay lướt đánh có hệ số sát thương hoặc hiệu ứng xấu; tụ khí, trận bật tắt, tường, bẫy, khúc đàn, điệu múa, thế đứng mang tăng sức bị bỏ (`WorldBoss.IsAttack`). Nga Mi chỉ có Ngọc Nữ Kiếm Pháp ngoài hai đòn thường, Thúy Yên có sáu chiêu, các phái khác từ mười một tới hai mươi sáu chiêu.
+- Bộ não dùng lại phần có sẵn thay vì viết mới. Chiêu phát qua `FoeResolve` của đấu thủ lôi đài, cấp chiêu theo `FoeSkillLv`, điểm chiêu theo `PvpDmg` và `Ctrl` của người chơi ảo PK, thời gian ra đòn theo `CastDur`, đuổi theo bằng `Chase`. Phần chọn chiêu (`WbPick`) là bản gọn của `PcPickVs`, tất định, cộng điểm cho chiêu lan theo số người đứng trong vùng. Mục tiêu là người gây nhiều sát thương nhất trong 30 ô, mục tiêu hiện tại được cộng 20%, xét lại mỗi giây. Giữa hai chiêu boss ngập ngừng 0,3 giây như đấu thủ lôi đài; chiêu hồi từ 10 giây thì báo trong nhật ký.
+- Đòn vùng của boss trúng người chơi, đồng đội bot, người chơi ảo giang hồ và thú gọi ra đứng trong vùng; đạn và vùng chiêu của boss cũng trúng đồng đội và người chơi ảo. Chiêu không ghi loại sát thương lấy loại của nhánh, để không theo phái của người chơi.
+- Đo ngày 25/12/2026 với nhân vật thử cấp 90 (Võ Đang, 38.800 sinh lực, chưa có đồ) đứng một mình: boss đợt 14 giờ 30 dùng chiêu Cái Bang, mỗi đòn chừng 25.000, người chơi gục sau hai đòn trong 2,6 giây; đòn của người chơi vào boss chỉ 1 điểm vì phòng thủ 2000. Boss đúng là việc của cả giang hồ; cân ở vòng B8.
+- Hộp nhỏ rải trong vuông ±i/3 ô sim quanh xác. Model Đại Chiến Bảo Hạp và Rương Vàng của server chưa nhập (lưới tĩnh), tạm dùng bảo rương Tàng Kiếm và rương kim cương đã có model. Hộp là quái làm vật, không nhận đòn, auto và đồng đội không đánh.
+- Mở hộp không cần ô túi vì món vào `c.Mats`; điều kiện học kỹ năng cấp 55 không xét (game không có mốc này). Mỗi đợt một hộp nhỏ, thay cho cờ đợt chiều và đợt tối của server. Rương vàng chỉ hủy khi người chơi gục hay vắng mặt như `wb_player_death.lua`, bị đánh lúc kênh không hủy.
+- Thưởng hạ boss chỉ người chơi nhận, khi người ra đòn cuối thuộc đội người chơi (người chơi, đồng đội bot, thú gọi ra); đồng đội là bot nên không có kho đồ.
+- Chỉ món mới của boss thế giới bán được cho tiệm (nút Bán ở Túi đồ, bán ở mọi nơi như trang bị, món khóa bán trước); món Ngự Các và món có công dụng không bán. Giá mỗi món (Đồng) là 8 tới 18 cho nguyên liệu Linh Đồ, 300 cho Đồng Tế Chi Nguyện, 3000 cho Vẩy Kỳ Lân, 5000 cho Lăng Ba Vi Bộ và Tàn Quyển, 20.000 cho Cổ Kim Thạch, 30.000 cho Mật Tịch Tiêu Dao. Mốc so là quái cấp 90 rơi chừng 190 Đồng mỗi lần và đồ cấp 90 bán 200 tới 4000 Đồng.
 
 ## 4. Lộ trình
 
@@ -109,8 +120,9 @@ Ngoài ra hộp và rương còn cho mảnh lệnh bài bang khi bang vinh dự 
 | B1 | Dữ liệu ở `Core/Data/WorldBoss.cs` (bốn mẫu boss, lịch, bảng thưởng, món mới), chỗ ra ở `Core/Data/WorldBossGen.cs` do `Tools/Jx2Gen/gen_worldboss.py` sinh, icon món mới ở ô 31 tới 41 của atlas `Jx2Data/goods-icons.png`, test dữ liệu | xong |
 | B2 | Lịch và trạng thái sự kiện trong `Sim/Game.WorldBoss.cs`, cờ `WbOn` do App bật, cờ đợt ở `c.Mats`, tin hệ thống khi boss xuất hiện, chạy thoát, bị hạ | xong |
 | B3 | Boss có thân trên map, AI phản công bị động, sổ sát thương theo người và đội, boss chết hay chạy thoát, người chơi thần hành tới đánh như thường | xong |
-| B4 | Boss chết thì thưởng đội ra đòn cuối, 50 hộp nhỏ, rương vàng kênh 15 giây, cờ theo đợt và theo ngày | chưa |
-| B5 | Bảng thưởng chạy thật, nút bán món hàng, chốt giá bán và phẩm chất món mới | chưa |
+| B3b | Boss dùng chiêu tấn công một phái bốc theo đợt, phản đòn chủ động khi bị đánh (chủ dự án yêu cầu 25/12/2026) | xong |
+| B4 | Boss chết thì thưởng đội ra đòn cuối, 50 hộp nhỏ, rương vàng kênh 15 giây, cờ theo đợt và theo ngày | xong |
+| B5 | Bảng thưởng chạy thật, nút bán món hàng, chốt giá bán và phẩm chất món mới, quy đổi kinh nghiệm | xong |
 | B6 | Người chơi ảo giang hồ đủ cấp kéo tới map boss, hiện thân đánh, nói chuyện, lấy hộp, tranh rương; người chơi vắng thì tin kết quả | chưa |
 | B7 | HUD (tin, đồng hồ 20 phút, thanh máu boss, dấu đã tham gia) và auto tự tới đánh, tự mở hộp | chưa |
 | B8 | Test thời gian hạ boss theo số người, cân số người tới để boss chết gần hết 20 phút | chưa |
@@ -120,7 +132,8 @@ Ngoài ra hộp và rương còn cho mảnh lệnh bài bang khi bang vinh dự 
 | Phần | Chỗ |
 |---|---|
 | Dữ liệu | `Assets/Game/Core/Data/WorldBoss.cs`, `WorldBossGen.cs` (tệp sinh) |
-| Luật | `Assets/Game/Core/Sim/Game.WorldBoss.cs`; móc vào `Game.Tick` (Game.cs) và `ApplyDamage` (Game.Combat.cs, ghi sổ sát thương và kết đợt khi boss gục) |
+| Luật | `Assets/Game/Core/Sim/Game.WorldBoss.cs`; móc vào `Game.Tick` (Game.cs), `TickMob` (bộ não `WbBrain`), `ApplyDamage` (sổ sát thương, kết đợt, hộp không nhận đòn), `TickProj` và `TickZones` (đạn, vùng của boss trúng đồng đội và người chơi ảo) ở Game.Combat.cs, `FoeResolve` ở Game.Duel.cs (đòn vùng của boss), `IsProp` ở Game.Dungeon.cs (hộp là quái làm vật) |
 | Bật sự kiện | `Runtime/App.cs` đặt `G.WbOn = true` cạnh `GhOn` |
-| Món mới | `WorldBoss.GOODS`, `ItemLooks.Goods` tra thêm bảng này, `Runtime/UI/Panels/Jx2Bag.cs` hiện ô trong Túi đồ |
-| Test | `Assets/Game/Tests/EditMode/WorldBossTests.cs` |
+| Món mới | `WorldBoss.GOODS`, `ItemLooks.Goods` tra thêm bảng này, `Runtime/UI/Panels/Jx2Bag.cs` hiện ô trong Túi đồ, `Runtime/UI/Panels/BagPanel.cs` nút Bán, Bán hết (`Game.SellGoods`) |
+| Hộp, rương | `Game.WbOpenWhy`, `WbOpen`, `WbNearBox` (giao diện và auto dùng ở vòng B7) |
+| Test | `Assets/Game/Tests/EditMode/WorldBossTests.cs` (B1–B3), `WorldBossFightTests.cs` (B3b–B5) |

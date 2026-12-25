@@ -229,6 +229,19 @@ namespace LacKiem.Runtime.UI
             // Khắc bản Linh Hoạt, Hoàn Mỹ (Văn Sức vòng E1): "Dùng" mở bảng Văn Sức ở thẻ Mở khắc bản, chọn sẵn khắc bản này để chọn bộ, hệ, từng dòng
             if (VanSuc.Choosable(VanSuc.PlateOf(id)))
                 return GearUi.GoodsCard(g, id, w, Btn("Dùng", () => { VanSucPanel.Want(id); Host.Open(VanSuc.PANEL); }, "#2d3a22", 14));
+            // Món thưởng boss thế giới chưa có công dụng (Data/WorldBoss.GOODS): bán cho tiệm một món hay cả chồng (Game.SellGoods)
+            if (WorldBoss.GOODS[id] != null)
+            {
+                double have = g.GoodsHave(id, false) + g.GoodsHave(id, true);
+                Button Sell(double n, string label) => Btn(label, Act(() =>
+                {
+                    double v = g.SellGoodsValue(id, n); string why = g.SellGoodsWhy(id, n);
+                    if (why != null || !g.SellGoods(id, n)) { Fail(why ?? "Chưa bán được lúc này."); return; }
+                    Note = $"Đã bán, được {Fmt.Money(v)}.";
+                }), "#3a3222", 14);
+                return have >= 2 ? GearUi.GoodsCard(g, id, w, Sell(1, $"Bán ({Fmt.Money(g.SellGoodsValue(id, 1))})"), Sell(have, "Bán hết"))
+                    : GearUi.GoodsCard(g, id, w, Sell(1, $"Bán ({Fmt.Money(g.SellGoodsValue(id, 1))})"));
+            }
             if (Shops.Usable(id))
                 use = Btn("Dùng", Act(() =>
                 {

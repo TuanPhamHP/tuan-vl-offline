@@ -52,8 +52,29 @@ namespace LacKiem.Data
         public const double BOX_LIFE = 30 * 60, BIG_LIFE = 30 * 60;
         /// <summary>Rương Vàng: kênh 15 giây (ProgressSlot(15 * 18)), bị định thân 16 giây; chết hay bị ngắt thì hủy</summary>
         public const double BIG_CHANNEL = 15;
-        /// <summary>Kinh nghiệm theo số JX2 (hạ boss, hộp nhỏ, rương vàng); quy đổi sang thang kinh nghiệm của game chốt ở vòng B4</summary>
+        /// <summary>Kinh nghiệm theo số JX2 (hạ boss, hộp nhỏ, rương vàng), quy đổi sang thang game bằng Xp</summary>
         public const double JX2_KILL_XP = 8000000, JX2_SMALL_XP = 4000000, JX2_BIG_XP = 10000000;
+        /// <summary>Kinh nghiệm lên cấp 90 chưa chuyển sinh của JX2 (settings/uplevel.txt dòng 90)</summary>
+        public const double JX2_NEED_90 = 745740509;
+        /// <summary>
+        /// Quy đổi kinh nghiệm JX2 sang thang game [Đ]: cùng phần trăm một cấp, lấy cấp 90 của JX2 (cấp boss) làm mốc, áp lên số cần để lên cấp
+        /// hiện tại của người chơi. Hạ boss 8 triệu là 1,07% một cấp, hộp nhỏ 0,54%, rương vàng 1,34%
+        /// </summary>
+        public static double Xp(double jx2, double lvl, double rebirth) => Js.Round(jx2 / JX2_NEED_90 * World.XpNeed(lvl, rebirth));
+        /// <summary>Khóa c.Mats: khóa đợt đã mở Đại Chiến Bảo Hạp (mỗi đợt một hộp), ngày đã mở Rương Vàng (mỗi ngày một rương)</summary>
+        public const string K_BOX = "wb_hop", K_BIG = "wb_ruong";
+        /// <summary>Đứng trong chừng này ô mới mở được hộp, rương</summary>
+        public const double OPEN_R = 2.5;
+        /// <summary>
+        /// Hộp nhỏ thứ i (1…50) rải trong vuông ±i ô 32 đơn vị thế giới quanh xác (wb_boss_death.lua); một ô thế giới chừng một phần ba ô sim
+        /// (jx2world.cell_sim) nên bán kính ô sim là i × BOX_SPREAD
+        /// </summary>
+        public const double BOX_SPREAD = 1.0 / 3;
+        /// <summary>Hộp nhỏ, rương vàng là quái làm vật (đứng yên, không đánh, luôn đầy máu, auto và đồng đội không đánh) như kiếm của Tàng Kiếm.
+        /// Model Đại Chiến Bảo Hạp (青铜宝箱) và Rương Vàng (世界BOSS宝箱) của server chưa nhập (lưới tĩnh), tạm dùng bảo rương Tàng Kiếm và
+        /// rương kim cương đã có model [Đ]</summary>
+        public static readonly MobDef BOX_MOB = new MobDef { Id = "wb_hop", Name = "Đại Chiến Bảo Hạp", Look = new Look { Body = "beast", Model = Jx2Npcs.TK_RUONG, Scale = 0.7 }, Hp = 1, Atk = 0, Spd = 0, Range = 1, AtkCd = 99, Xp = 0, Aggro = 0, Elem = "vo" };
+        public static readonly MobDef BIG_MOB = new MobDef { Id = "wb_ruong", Name = "Rương Vàng Đại Chiến", Look = new Look { Body = "beast", Model = "jx2:passby_dc_zuanshi_box_zuanshi_box_baoxiang:135", Scale = 1.2 }, Hp = 1, Atk = 0, Spd = 0, Range = 1, AtkCd = 99, Xp = 0, Aggro = 0, Elem = "vo" };
         /// <summary>Thưởng hạ boss cho mọi người trong đội ra đòn cuối (wb_KillAward): 1 Thiên Văn Thạch, 20 Mảnh Mật Tịch</summary>
         public static readonly WbAward[] KILL =
         {
@@ -122,6 +143,11 @@ namespace LacKiem.Data
 
         /* ---------- Tin hệ thống (câu của server, sửa cho xuôi) ---------- */
         public static string SayAppear(WbBoss b) => $"Theo tình báo, {b.Name} hiện đang xuất hiện ở bản đồ {b.MapName}, các hiệp sĩ hãy đến đó xem thử.";
+        /// <summary>Tin boss ra kèm phái võ công của đợt (chủ dự án 25/12/2026: boss dùng chiêu một phái bốc theo đợt)</summary>
+        public static string SayAppear(WbBoss b, string sect) => SayAppear(b) + $" Lần này {b.Name} dùng võ công {SectName(sect)}.";
+        public static string SectName(string sect) => Skills.SECTS[sect]?.Name ?? sect;
+        /// <summary>Tin thưởng báo toàn server (câu của gf_EventGiveRandAward)</summary>
+        public static string SayLucky(string who, string from, string item, double n) => $"Chúc mừng người chơi {who} trong {from} nhận được {item}*{Js.Num(n)}";
         public static string SayEscape(WbBoss b) => $"Sau một hồi chiến đấu kịch liệt, {b.Name} ở {b.MapName} đã chạy thoát!";
         public static string SayKilled(WbBoss b, string killer) => $"Sau một hồi chiến đấu kịch liệt, cuối cùng {b.Name} đã bị {killer} tiêu diệt thành công.";
 
@@ -168,6 +194,28 @@ namespace LacKiem.Data
             int p = (int)r.Int(0, BOSSES[b].PosCount - 1);
             return (b, p);
         }
+        /// <summary>
+        /// Phái võ công của đợt (chủ dự án 25/12/2026): bốc một trong Skills.JOINABLE (10 phái chơi được) bằng lượt rút thứ ba của cùng hạt
+        /// giống, sau lượt chọn boss và chỗ ra của Pick, nên phần boss, chỗ ra giữ nguyên
+        /// </summary>
+        public static string SectOf(double seed)
+        {
+            var r = new Rng(seed); int b = (int)r.Int(0, BOSSES.Length - 1); r.Int(0, BOSSES[b].PosCount - 1);
+            return Skills.JOINABLE[(int)r.Int(0, Skills.JOINABLE.Length - 1)];
+        }
+        /// <summary>
+        /// Chiêu tấn công boss được dùng: chiêu chủ động có sát thương hay hiệu ứng xấu (đánh thường, đánh quanh thân, đạn, nổ vùng, lướt
+        /// đánh); bỏ chiêu hỗ trợ, tăng sức, hồi máu, triệu hồi, bị động, tụ khí, trận bật tắt, tường, bẫy, khúc đàn, điệu múa, thế đứng mang
+        /// tăng sức. Cấp boss là WorldBoss.LVL nên chiêu mở trên cấp 90 không có
+        /// </summary>
+        public static bool IsAttack(SkillDef s)
+        {
+            if (s == null || s.Book || s.Gather || s.Toggle || s.Trap || s.Sit || s.Dance || s.DanceBuff || s.Wall.HasValue || s.Heal.HasValue || s.Buff != null) return false;
+            if (s.Kind != "strike" && s.Kind != "nova" && s.Kind != "bolt" && s.Kind != "blast" && s.Kind != "dash") return false;
+            if (s.Unlock > LVL) return false;
+            return s.Coef > 0 || s.Debuff != null;
+        }
+
         /// <summary>Ngày dương lịch của số ngày tính từ 1/1/1970 (thuật toán civil_from_days của Howard Hinnant)</summary>
         public static (int Y, int M, int D) Civil(long z)
         {
@@ -193,19 +241,23 @@ namespace LacKiem.Data
             ["da_ma_lang"] = new GoodsLook { Name = "Da Ma Lang", Kind = "Nguyên liệu", Desc = "Da trên người của Ma Lang, có thể dùng để chế tạo trang bị Linh Đồ.", Art = "jx2goods:33", Quality = 1 },
             ["da_dia_long"] = new GoodsLook { Name = "Da Địa Long", Kind = "Nguyên liệu", Desc = "Da trên người của Địa Long, có thể dùng để chế tạo trang bị Linh Đồ.", Art = "jx2goods:34", Quality = 1 },
             ["tien_am_thach"] = new GoodsLook { Name = "Tiên Âm Thạch", Kind = "Nguyên liệu", Desc = "Đá có âm thanh của tiên cảnh, có thể dùng để chế tạo trang bị Linh Đồ.", Art = "jx2goods:35", Quality = 1 },
-            ["dong_te_chi_nguyen"] = new GoodsLook { Name = "Đồng Tế Chi Nguyện", Kind = "Vật phẩm", Desc = "Trên đó ghi chép ước nguyện tốt đẹp của thành viên bang hội và Chu Công Tề.", Art = "jx2goods:36", Quality = 1 },
+            ["dong_te_chi_nguyen"] = new GoodsLook { Name = "Đồng Tế Chi Nguyện", Kind = "Vật phẩm", Desc = "Trên đó ghi chép ước nguyện tốt đẹp của thành viên bang hội và Chu Công Tề.", Art = "jx2goods:36", Quality = 2 },
             ["vay_ky_lan"] = new GoodsLook { Name = "Vẩy Kỳ Lân", Kind = "Nguyên liệu", Desc = "Vẩy Hỏa Kỳ Lân, tài nguyên đúc hiếm có.", Art = "jx2goods:37", Quality = 3 },
             ["co_kim_thach"] = new GoodsLook { Name = "Cổ Kim Thạch", Kind = "Nguyên liệu", Desc = "Kim Thạch được phủ vàng rất đẹp, có thể nâng lượng lớn cấp độ cho Văn Sức.", Art = "jx2goods:38", Quality = 4 },
             ["lang_ba_vi_bo"] = new GoodsLook { Name = "Lăng Ba Vi Bộ", Kind = "Mật tịch", Desc = "Ghi lại tuyệt kỹ Lăng Ba Vi Bộ.", Art = "jx2goods:39", Quality = 3 },
             ["mat_tich_tieu_dao"] = new GoodsLook { Name = "Mật Tịch Tiêu Dao", Kind = "Mật tịch", Desc = "Mật tịch võ học ghi chép tuyệt học trấn phái của Phái Tiêu Dao: Lăng Ba Vi Bộ; thoát khỏi vòng vây của vạn quân như đi giữa đồng vắng.", Art = "jx2goods:40", Quality = 4 },
             ["tieu_dao_tan_quyen"] = new GoodsLook { Name = "Mật Tịch Tiêu Dao Tàn Quyển", Kind = "Mật tịch", Desc = "Tàn quyển Mật tịch võ học ghi chép tuyệt học trấn phái của Phái Tiêu Dao; có thể giảm sát thương của bản thân.", Art = "jx2goods:41", Quality = 3 },
         };
-        /// <summary>Giá bán cho tiệm (Đồng) của món mới [Đ: server để giá 0 hoặc 10; số tạm, chốt ở vòng B5 khi làm nút Bán món hàng]</summary>
+        /// <summary>
+        /// Giá bán mỗi món cho tiệm (Đồng) [Đ: server để giá 0, mật tịch 10]. Mốc: quái cấp 90 rơi chừng 190 Đồng mỗi lần, đồ cấp 90 bán 200 tới
+        /// 4000 Đồng. Nguyên liệu rơi theo xấp 20 tới 50 nên mỗi món rẻ; món hiếm (Vẩy Kỳ Lân 7% rương vàng, mật tịch, Cổ Kim Thạch 0,1%) bán
+        /// được nhiều hơn một lần hạ boss thường
+        /// </summary>
         public static readonly JsMap<double> SELL = new JsMap<double>
         {
-            ["huyen_viem_thiet"] = 60, ["viem_linh_ti"] = 60, ["da_ma_lang"] = 60, ["da_dia_long"] = 60, ["tien_am_thach"] = 60,
-            ["dong_te_chi_nguyen"] = 150, ["vay_ky_lan"] = 2000, ["co_kim_thach"] = 5000,
-            ["lang_ba_vi_bo"] = 1500, ["mat_tich_tieu_dao"] = 8000, ["tieu_dao_tan_quyen"] = 1500,
+            ["huyen_viem_thiet"] = 12, ["viem_linh_ti"] = 8, ["da_ma_lang"] = 8, ["da_dia_long"] = 8, ["tien_am_thach"] = 18,
+            ["dong_te_chi_nguyen"] = 300, ["vay_ky_lan"] = 3000, ["co_kim_thach"] = 20000,
+            ["lang_ba_vi_bo"] = 5000, ["mat_tich_tieu_dao"] = 30000, ["tieu_dao_tan_quyen"] = 5000,
         };
         /// <summary>Thẻ của món mới; món khác trả null (ItemLooks.Goods tra tiếp)</summary>
         public static GoodsLook Look(string id) => id == null ? null : GOODS[id];

@@ -1045,6 +1045,8 @@ namespace LacKiem.Sim
         void ApplyDamage(Actor a, double v, bool crit, double src, bool dot)
         {
             if (a.Hp <= 0) return; var p = Player;
+            // Hộp, rương quanh xác boss thế giới là vật, không nhận đòn
+            if (Wb != null && WbIsBox(a)) return;
             // Linh Điêu không bị đánh (chủ dự án 24/12/2026 theo bản 2009); đang vô địch (Buff.Inv) thì không nhận sát thương
             if (a.Kind == "pet" && a.Name == Skills.PET_NAME) return;
             if (a.Buffs.Count > 0 && a.Buffs.Exists(b => b.Inv == true)) return;
@@ -1346,6 +1348,8 @@ namespace LacKiem.Sim
             m.AtkCd -= dt * AtkRate(m);
             // Đấu thủ lôi đài có bộ não riêng: tung chiêu như người chơi (Game.Duel.cs)
             if (Duel != null && m.Id == Duel.MobId) { FoeTick(m, dt); return; }
+            // Boss thế giới đã bị đánh: đánh bằng chiêu một phái như người chơi (Sim/Game.WorldBoss.cs); chưa ai đánh thì đứng như quái bị động
+            if (Wb != null && IsWb(m) && WbBrain(m, dt)) return;
             var home = m.Home;
             if (m.Returning == true)
             {
@@ -1571,6 +1575,8 @@ namespace LacKiem.Sim
                         for (int i = 0; !hit && i < pets.Count; i++) hit = ProjTry(q, pets[i]);
                         // Chiến trường: đạn của bot phe địch trúng cả đồng đội của người chơi
                         if (Bf != null) { var al = Allies; for (int i = 0; !hit && i < al.Count; i++) hit = ProjTry(q, al[i]); }
+                        // Đạn của boss thế giới trúng cả đồng đội và người chơi ảo giang hồ
+                        else if (Wb != null && WbOwns(q.Owner)) { var al = Allies; for (int i = 0; !hit && i < al.Count; i++) hit = ProjTry(q, al[i]); var pc = Pcs; for (int i = 0; !hit && i < pc.Count; i++) hit = ProjTry(q, pc[i]); }
                     }
                     // Xét trúng trước rồi mới bay tiếp, để quái đứng sát vách vẫn ăn đòn
                     q.X += q.Vx * dt / sub; q.Y += q.Vy * dt / sub; q.Left -= JsMath.Hypot(q.Vx, q.Vy) * dt / sub;
@@ -1613,6 +1619,8 @@ namespace LacKiem.Sim
                 {
                     var pets = Pets; ZoneTry(z, o, p); for (int i = 0; i < pets.Count; i++) ZoneTry(z, o, pets[i]);
                     if (Bf != null) { var al = Allies; for (int i = 0; i < al.Count; i++) ZoneTry(z, o, al[i]); }
+                    // Vùng chiêu của boss thế giới trúng cả đồng đội và người chơi ảo giang hồ
+                    else if (Wb != null && WbOwns(z.Owner)) { var al = Allies; for (int i = 0; i < al.Count; i++) ZoneTry(z, o, al[i]); var pc = Pcs; for (int i = 0; i < pc.Count; i++) ZoneTry(z, o, pc[i]); }
                 }
             }
             // Vùng bám người có đòn kết (Bích Nguyệt Phi Tinh Thương): hết hạn thì ném thương; vùng có đòn kết tại chỗ (Vạn Kiếm Hóa Vũ Trận)
