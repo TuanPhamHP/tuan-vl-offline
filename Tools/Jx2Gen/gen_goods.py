@@ -208,6 +208,17 @@ GOODS += [
     ('tinh_hoa_ul4', r'\image\item\wuxing\element_5a0.spr', 'Tinh Hoa Uẩn Linh Cấp 4'),
     ('tinh_hoa_ul5', r'\image\item\wuxing\element_3a0.spr', 'Tinh Hoa Uẩn Linh Cấp 5'),
     ('tinh_hoa_ul6', r'\image\item\wuxing\element_1a0.spr', 'Tinh Hoa Uẩn Linh Cấp 6'),
+    # Chuỗi Hỏa Phụng (Data/HoaPhung.cs), ô 115 tới 124: món nhiệm vụ 2/0/30073 tới 30082 (quest.txt dòng 1559 tới 1568 của server)
+    ('han_tinh_thiet', r'\image\item\other\meta_005a0.spr', 'Hàn Tinh Thiết'),
+    ('thien_ma_ta_tinh', r'\image\item\other\coll_027a0.spr', 'Thiên Ma Tà Tinh'),
+    ('huyet_hon', r'\image\item\other\orsilk_012a0.spr', 'Huyết Hồn'),
+    ('hoa_diem_thach', r'\image\item\other\coll_084a0.spr', 'Hỏa Diệm Thạch'),
+    ('ma_kiem_tinh_phach', r'\image\item\other\coll_037a0.spr', 'Ma Kiếm Tinh Phách'),
+    ('phong_linh_chau', r'\image\item\other\Viet_珍珠_80.spr', 'Phong Linh Châu'),
+    ('hoa_linh_chau', r'\image\item\other\玄黄宝丹a0.spr', 'Hỏa Linh Châu'),
+    ('loi_linh_chau', r'\image\item\other\coll_039a0.spr', 'Lôi Linh Châu'),
+    ('dien_linh_chau', r'\image\item\other\蓝田玉a0.spr', 'Điện Linh Châu'),
+    ('hoang_hoa_chi_tam', r'\image\item\other\orsilk_008a0.spr', 'Hoang Hỏa Chi Tâm'),
 ]
 
 

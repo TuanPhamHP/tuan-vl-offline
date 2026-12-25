@@ -164,8 +164,8 @@ namespace LacKiem.Tests
         {
             var g = Bf(); var c = g.C;
             void Near(string id) { var n = World.Npc(id); Assert.IsNotNull(n, id); g.Enter(n.Map, new Pt(n.X, n.Y)); g.Player.X = n.X; g.Player.Y = n.Y + 1; g.Events.Clear(); }
-            // Bảng: 37 dòng giá, cặp Tướng Quân → Thương Ưng theo server
-            Assert.AreEqual(37, TrangBiBoCtGen.COSTS.Length);
+            // Bảng: 40 dòng giá (39b, 40 từ khi có chuỗi Hỏa Phụng), cặp Tướng Quân → Thương Ưng theo server
+            Assert.AreEqual(40, TrangBiBoCtGen.COSTS.Length);
             // 35, 36 có hai cách trả: Huân chương anh hùng hay Lôi Hổ Tinh Phách (thưởng Vạn Kiếm Trũng)
             var two = TrangBiBoCt.PairsOf("103_30033").FindAll(p => p.Recipe == "35"); Assert.AreEqual(2, two.Count);
             Assert.IsTrue(two.Exists(p => TrangBiBoCt.CostOf(p).Mats.Contains(TrangBiBoCt.LHTP)) && two.Exists(p => TrangBiBoCt.CostOf(p).Mats.Contains(VanSuc.HUAN_CHUONG))); Assert.IsTrue(TrangBiBoCt.PairsOf("100_2241").Exists(p => p.Recipe == "17" && p.To == "100_30033"));

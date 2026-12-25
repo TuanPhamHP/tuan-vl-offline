@@ -292,6 +292,8 @@ namespace LacKiem.Data
             || id == TrangBiBo.CO_LINH
             // Nguyên liệu chiến trường dùng được: túi Thiên Thạch Tinh Thạch, Bạch Kim Hồng Bao, Hoàng Kim Đại Ngân Phiếu
             || id == TrangBiBoCt.TUI_TTTT || id == TrangBiBoCt.BKHB_TRONG || id == TrangBiBoCt.BKHB || id == TrangBiBoCt.NGAN_PHIEU || id == TrangBiBoCt.CUU_THIEN
+            // Hoang Hỏa Lưu Kim: ở Vạn Linh Đài gọi boss Hoang Hỏa Lưu Kim (Chân thân) (Game.HpSummon)
+            || id == ThaiNhatThap.HHLJ
             // Túi tùy thân của bảy boss sư môn mở ra một dòng thưởng
             || BossSuMon.OfBag(id) != null
             // Bàn Long Bích đổi 35 vàng (giới hạn lần mỗi ngày theo cấp); hộp vũ khí chưa giám định, Tẩy Tủy Đơn chọn ở Túi đồ (BagPanel)

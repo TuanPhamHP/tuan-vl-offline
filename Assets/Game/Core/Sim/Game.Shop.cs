@@ -135,6 +135,7 @@ namespace LacKiem.Sim
             if (id == Shops.BAG_EXT_ITEM && C.Mats[Chars.K_BAG_EXT] >= 1) return "Hành trang đã mở trang mở rộng thứ hai.";
             if (BookUsable(id)) return BookUseWhy(id);
             if (id == GiangHo.PK_PILL) return PkPillWhy();
+            if (id == ThaiNhatThap.HHLJ) return HpSummonWhy();
             if (id == KimXa.BAG && Chars.BagFull(C)) return "Hành trang đã đầy, chừa một ô để nhận món Kim Xà.";
             // Khắc bản Linh Hoạt, Hoàn Mỹ không mở ngẫu nhiên: chọn ở bảng Văn Sức (VsOpenPlate), Túi đồ mở bảng thay cho UseGoods
             if (VanSuc.Choosable(VanSuc.PlateOf(id))) return VS_PICK_HINT;
@@ -161,6 +162,8 @@ namespace LacKiem.Sim
             if (TheLuc.BagSplit(id).recipe != null) return TlUse(id);
             // Cổ Linh Thạch: dùng là mở cửa hàng đổi (item/gulinshi.lua), không mất viên nào; giao diện mở bảng khi nhận NpcEvent CL_SHOP
             if (id == TrangBiBo.CO_LINH) { Emit(new NpcEvent { Id = TrangBiBo.CL_SHOP }); return true; }
+            // Hoang Hỏa Lưu Kim gọi boss ở Vạn Linh Đài; HpSummon tự trừ món
+            if (id == ThaiNhatThap.HHLJ) return HpSummon();
             var m = C.Mats; string lk = Shops.MatKey(id, true), fk = Shops.MatKey(id, false);
             bool locked = m[lk] >= 1;
             if (locked) m[lk] = m[lk] - 1; else m[fk] = m[fk] - 1;

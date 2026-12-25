@@ -604,6 +604,27 @@ if os.path.exists(DHC_GEN):
         fh.write('# kiểu hiển thị server\tLook.Model\ttỉ lệ dáng\tkiểu hiển thị dùng\tđoán gần nghĩa\n')
         for r in dh_rows: fh.write('\t'.join(r) + '\n')
 
+# Chuỗi Hỏa Phụng (gen_hoaphung.py): model các mẫu NPC của chuỗi (HoaPhungGen.RES: Đông Trấn mộ Tướng quân, Đệ Tử Côn Lôn, Hỏa Long Đỉnh, Yêu Hồ,
+# thạch trụ); ghi Tools/Jx2Gen/hp_models.tsv như dhc_models.tsv. Thứ tự chạy: gen_hoaphung.py, gen_npcs.py, gen_hoaphung.py, rồi jx2world.py link
+HP_GEN = os.path.join(ROOT, 'Assets/Game/Core/Data/HoaPhungGen.cs')
+HP_TSV = os.path.join(ROOT, 'Tools/Jx2Gen/hp_models.tsv')
+if os.path.exists(HP_GEN):
+    hp_rows = []
+    hp_src = open(HP_GEN, encoding='utf8').read()
+    hp_res = set(re.findall(r'Res = "([^"]+)"', hp_src))
+    mr = re.search(r'RES = \{([^}]*)\}', hp_src)
+    if mr:
+        hp_res |= set(re.findall(r'"([^"]+)"', mr.group(1)))
+    for res in sorted(hp_res):
+        dn, guess = disp_of(res, npc=True)
+        m, hk = look_model(dn) if dn else (None, 1.0)
+        if m:
+            k = m.split(':')[1]; MODELS[k]['first'] = min(MODELS[k]['first'], 514); MODELS[k]['kind'] = MODELS[k]['kind'] or 'npc'
+        hp_rows.append((res, m or '', num(hk), dn or '', '1' if guess else '0'))
+    with open(HP_TSV, 'w', encoding='utf8') as fh:
+        fh.write('# kiểu hiển thị server\tLook.Model\ttỉ lệ dáng\tkiểu hiển thị dùng\tđoán gần nghĩa\n')
+        for r in hp_rows: fh.write('\t'.join(r) + '\n')
+
 L = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/gen_npcs.py (nguồn và quy ước ghi ở đầu script đó).',
      '// Quái và NPC gốc của client JX2 offline; số liệu chiến đấu là hệ số nhân đường cong quái sẵn có của game (World.MobHp, MobAtk, MobXp).',
      'using System.Collections.Generic;', 'using LacKiem.Core;', '', 'namespace LacKiem.Data', '{',

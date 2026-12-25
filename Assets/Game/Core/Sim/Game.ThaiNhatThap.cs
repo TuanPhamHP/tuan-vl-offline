@@ -271,6 +271,8 @@ namespace LacKiem.Sim
         void TntBossDown(DungeonState d)
         {
             var v = d.Tnt; if (v.OutroWait >= 0) return;
+            // Chuỗi Hỏa Phụng bước 268: hạ Hoang Hỏa Lưu Kim bản Anh Hùng (kill_trigger.lua kill_fenghuoliujin_call_back)
+            if (d.Stage == 5) HpTntBoss(v.Mode);
             foreach (var id in new List<double>(v.Adds)) TntRemove(d, id);
             Zones.RemoveAll(z => !z.Friendly);
             d.BossUp = false; v.OutroWait = ThaiNhatThap.OUTRO_T[d.Stage];

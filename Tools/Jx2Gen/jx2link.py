@@ -22,6 +22,9 @@ PLACEHOLDER = {(1, 5), (8, 10), (1, 10), (10, 20), (20, 30), (10, 15), (5, 5)}
 NO_MOBS = {605, 606, 607, 8901}
 # Map là phó bản dù không có quái thường (đáng lẽ thành phố yên tĩnh theo luật chung): id → thành gần (chỗ ra). 427 Địa Huyền Cung (gen_dhc.py)
 DUNGEON_MAPS = {427: 500}
+# Map tĩnh của server dùng chung địa hình với một map đã có (catalog gộp đường dẫn nên geo chỉ có map kia): id → (map gốc, tên, thành gần).
+# 8011 Vạn Linh Đài (gen_hoaphung.py) chung địa hình 华山之巅 với 6067 Hoa Sơn Điện; không có cổng, vào qua Yêu Hồ ở Côn Lôn, ra qua Hỏa Phụng Tử
+ALIAS_MAPS = {8011: (6067, 'Vạn Linh Đài', 509)}
 # Vùng Tây Bắc: mọi map đều chép cùng một mẫu (15,15), (20,20) dù là vùng cấp cao của game gốc
 PLACEHOLDER_GROUP = {'西北区': {(15, 15), (20, 20)}}
 # Sàn cấp của map không rõ cấp theo vùng (vùng Tây Nam của game gốc gần như toàn số mẫu)
@@ -279,6 +282,9 @@ def cmd_link(a):
             print('  chưa có hình, bỏ qua:', d['id'], d['name'])
             continue
         maps[d['id']] = Map(d)
+    for aid, (src, name, _) in ALIAS_MAPS.items():
+        if src in maps:
+            maps[aid] = Map(dict(maps[src].d, id=aid, name=name, traps=[]))
     print('%d map trong đợt %d' % (len(maps), a.batch))
     NT = NpcTables()
     C = W.Catalog()
@@ -421,6 +427,8 @@ def cmd_link(a):
             m.hub = m.id
         elif m.id in DUNGEON_MAPS:
             m.hub = DUNGEON_MAPS[m.id]
+        elif m.id in ALIAS_MAPS:
+            m.hub = ALIAS_MAPS[m.id][2]
         elif m.id in hop:
             m.hub = hop[m.id][1]
         else:
@@ -882,6 +890,20 @@ def tangkiem(maps, npcs):
             if p is not None:
                 npcs.append({'id': 'jx%d_tnt_%s' % (mid, key), 'name': vi, 'zh': zh, 'role': 'tnt', 'map': mid, 'x': p[0], 'y': p[1],
                              'model': tn_model.get(kind), 'scale': 1.0, 'female': key == 'mgy'})
+    # Chuỗi Hỏa Phụng (gen_hoaphung.py, Data/HoaPhung.cs): ba Đệ Tử Côn Lôn (329, 328, 512; autoexec.lua dòng 1332 tới 1356), Hỏa Long Đỉnh (329),
+    # Yêu Hồ và năm thạch trụ ở Côn Lôn (autoexec.lua dòng 1022 tới 1027), Hỏa Phụng Tử ở Vạn Linh Đài (server_start.lua dòng 14, 15). Model theo
+    # hp_models.tsv; Hỏa Phụng Tử dùng model của bản ở Tuyền Châu
+    import gen_hoaphung
+    for nid, vi, role, mid, X, Y, tpl in gen_hoaphung.NPCS:
+        m = maps.get(mid)
+        if m is None: continue
+        geo = W.Geo(m.d['pw'], m.d['ph'])
+        used = {(int(q['x']), int(q['y'])) for q in npcs if q['map'] == mid}
+        p = free_spot(m, W.cell_sim(geo, m.d['rect'], X, Y), used)
+        if p is None: continue
+        md, sc = (hpt_model, 1.0) if role == 'hoaphungvld' else gen_hoaphung.model_of(tpl)
+        npcs.append({'id': nid, 'name': vi, 'zh': gen_hoaphung.catalog().get(tpl, {}).get('res_type') or tpl, 'role': role, 'map': mid, 'x': p[0], 'y': p[1],
+                     'model': md, 'scale': sc, 'female': False})
     L = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/jx2world.py link --batch 3 (Tools/Jx2Gen/jx2link.py, hàm tangkiem).',
          '// Điểm quái các ải Tàng Kiếm Sơn Trang từ settings/藏剑山庄/spawner/cangjian_spawner.txt của server JX2, đổi ra ô sim của map ải.',
          'namespace LacKiem.Data', '{',
@@ -985,7 +1007,7 @@ def write_cs(maps, npcs, town_lvl, batch):
         xy = ', '.join('%.1f, %.1f' % (c[3], c[4]) for c in m.camps)
         src = ', '.join(cs_str(c[1]) for c in m.camps)
         L.append('            ["jx%d"] = new Jx2Map { Id = "jx%d", Jx = %d, N = %d, Ppu = %d, OffY = %r, EntryX = %.1f, EntryY = %.1f, Region = %s, Batch = %d,' % (
-            m.id, m.id, m.id, m.n, W.PPU, m.d['offy'], m.entry[0], m.entry[1], cs_str(m.d['group']), batch_of(m.d['group'])))
+            m.id, m.id, ALIAS_MAPS[m.id][0] if m.id in ALIAS_MAPS else m.id, m.n, W.PPU, m.d['offy'], m.entry[0], m.entry[1], cs_str(m.d['group']), batch_of(m.d['group'])))
         L.append('                Portals = new Jx2Portal[] { %s },' % ps)
         bp = (', BossX = %.1f, BossY = %.1f' % m.bosspt) if m.boss and m.bosspt else ''
         L.append('                CampXY = new double[] { %s }, CampSrc = new string[] { %s }%s },' % (xy, src, bp))

@@ -18,6 +18,8 @@ namespace LacKiem.Sim
         bool CtAtNpc(string recipe, string npcId) =>
             npcId == TrangBiBo.UP_NPC ? TrangBiBoCt.AT_HTL.Contains(recipe)
             : npcId == TrangBiBoCt.HPT_NPC ? TrangBiBoCt.AT_HPT.Contains(recipe)
+            : npcId == HoaPhung.HLD ? TrangBiBoCt.AT_HLD.Contains(recipe)
+            : npcId == HoaPhung.VLD_HPT ? TrangBiBoCt.AT_VLD.Contains(recipe)
             : ChienTruong.CampOfNpc(npcId) != null && TrangBiBoCt.AT_BAODANH.Contains(recipe);
         bool IsWorn(Item it) { foreach (var kv in C.Equip) if (kv.Value == it) return true; return false; }
         double CtHave(string id) => id == TrangBiBoCt.DIEM ? C.MeritSpend : GoodsAll(id);
@@ -66,6 +68,7 @@ namespace LacKiem.Sim
             if (worn ? !IsWorn(it) : !c.Bag.Contains(it)) return worn ? "Phải đang mặc món này mới nâng được." : "Món phải nằm trong hành trang.";
             if (cost.NeedPlus > 0 && tp.Slot != "ring" && it.Plus < cost.NeedPlus) return "Món phải cường hóa +" + Js.Num(cost.NeedPlus) + " trở lên.";
             if (p.Recipe == "28" && (c.Merit < TrangBiBoCt.R28_MERIT || Chars.RankOf(c) < 6)) return "Cần quân hàm Nguyên Soái và " + Js.Num(TrangBiBoCt.R28_MERIT) + " công trạng.";
+            var hw = HpCtWhy(p.Recipe); if (hw != null) return hw;
             if (c.Money < TrangBiBo.Money(cost.Vang)) return "Cần " + Js.Num(cost.Vang) + " vàng (" + Economy.Money(TrangBiBo.Money(cost.Vang)) + ").";
             foreach (var (id, n) in TrangBiBoCt.Mats(cost)) if (CtHave(id) < n) return "Cần " + Js.Num(n) + " " + CtMatName(id) + ".";
             return null;
@@ -106,6 +109,7 @@ namespace LacKiem.Sim
             if (worn) { Refresh(); Player.Look = Chars.LookOf(c); }
             Emit(new LootEvent { Kind = "item", Text = Items.ItemName(ni), Q = ni.Q });
             Log((World.Npc(npcId)?.Name ?? "Thợ rèn") + " nâng " + Items.ItemName(it) + " thành " + Items.ItemName(ni) + ".", "good");
+            HpCtDone(p.Recipe);
             Rev++; return ni;
         }
 

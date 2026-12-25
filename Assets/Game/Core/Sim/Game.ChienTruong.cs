@@ -155,6 +155,7 @@ namespace LacKiem.Sim
             if (byMe)
             {
                 b.MyKills++; Emit(new KillEvent { Mob = "bf", Name = a.Name, X = a.X, Y = a.Y, Xp = 0, Lvl = a.Lvl });
+                HpBattleKill();
                 b.Act = Math.Min(ChienTruong.ACT_MAX, b.Act + Math.Floor(ChienTruong.ACT_KILL * ChienTruong.ActK(C.Branch)));
                 BfGain(pt);
             }

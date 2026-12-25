@@ -389,6 +389,17 @@ namespace LacKiem.Data
             // Thái Nhất Tháp (Data/ThaiNhatThap.cs): Hoang Hỏa Lưu Kim 2/0/30072 (quest.txt), Ngưng Băng Quyết 2/95/1510 (other.txt), ô 105, 106
             [ThaiNhatThap.HHLJ] = new GoodsLook { Name = "Hoang Hỏa Lưu Kim", Kind = "Thần bí", Desc = "Trong Vạn Linh Đài sử dụng đạo cụ Hoang Hỏa Lưu Kim có thể triệu hồi Boss Hoang Hỏa Lưu Kim (Chân thân).", Art = "jx2goods:105", Quality = 4 },
             [ThaiNhatThap.NBQ] = new GoodsLook { Name = "Ngưng Băng Quyết", Kind = "Thần bí", Desc = "Tinh phách của hàn băng ngàn năm, có thể chống đỡ Hoang Hỏa Chi Cầu của Hoang Hỏa Lưu Kim trong Thái Nhất Tháp, chỉ được dùng trong Thái Nhất Tháp.", Art = "jx2goods:106", Quality = 3 },
+            // Chuỗi Hỏa Phụng (Data/HoaPhung.cs): món nhiệm vụ 2/0/30073 tới 30082 (quest.txt dòng 1559 tới 1568), ô 115 tới 124
+            [HoaPhung.HTT] = new GoodsLook { Name = "Hàn Tinh Thiết", Kind = "Nhiệm vụ", Desc = "Bảo vật mang theo trên người của Lâm Xung.", Art = "jx2goods:115", Quality = 3 },
+            [HoaPhung.TMTT] = new GoodsLook { Name = "Thiên Ma Tà Tinh", Kind = "Nhiệm vụ", Desc = "Bảo vật mang theo trên người của Địa Huyền Cung Chủ.", Art = "jx2goods:116", Quality = 3 },
+            [HoaPhung.HUYET_HON] = new GoodsLook { Name = "Huyết Hồn", Kind = "Nhiệm vụ", Desc = "Máu của Huyết Cô Lâu.", Art = "jx2goods:117", Quality = 2 },
+            [HoaPhung.HDT] = new GoodsLook { Name = "Hỏa Diệm Thạch", Kind = "Nhiệm vụ", Desc = "Nguyên liệu để châm Hỏa Long Đỉnh.", Art = "jx2goods:118", Quality = 3 },
+            [HoaPhung.MKTP] = new GoodsLook { Name = "Ma Kiếm Tinh Phách", Kind = "Nhiệm vụ", Desc = "Hồn phách của Ma Kiếm Nô.", Art = "jx2goods:119", Quality = 3 },
+            [HoaPhung.CHAU[0]] = new GoodsLook { Name = "Phong Linh Châu", Kind = "Nhiệm vụ", Desc = "Bảo vật của Boss thế giới mang theo.", Art = "jx2goods:120", Quality = 3 },
+            [HoaPhung.CHAU[1]] = new GoodsLook { Name = "Hỏa Linh Châu", Kind = "Nhiệm vụ", Desc = "Bảo vật của Boss thế giới mang theo.", Art = "jx2goods:121", Quality = 3 },
+            [HoaPhung.CHAU[2]] = new GoodsLook { Name = "Lôi Linh Châu", Kind = "Nhiệm vụ", Desc = "Bảo vật của Boss thế giới mang theo.", Art = "jx2goods:122", Quality = 3 },
+            [HoaPhung.CHAU[3]] = new GoodsLook { Name = "Điện Linh Châu", Kind = "Nhiệm vụ", Desc = "Bảo vật của Boss thế giới mang theo.", Art = "jx2goods:123", Quality = 3 },
+            [HoaPhung.HHCT] = new GoodsLook { Name = "Hoang Hỏa Chi Tâm", Kind = "Nhiệm vụ", Desc = "Bảo vật của Hoang Hỏa Lưu Kim (Chân thân) mang theo.", Art = "jx2goods:124", Quality = 4 },
         };
         /// <summary>Món hàng thời trang (Data/ThoiTrang.LOOKS: tủ áo, Vé Tiếu Y, gói ngoại trang) ghép vào GOODS_LOOKS ngay sau khi dựng bảng</summary>
         internal static readonly bool TtLooks = AddLooks(ThoiTrang.LOOKS);

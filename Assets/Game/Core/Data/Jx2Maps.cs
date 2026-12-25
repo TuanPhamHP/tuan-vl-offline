@@ -732,6 +732,9 @@ namespace LacKiem.Data
             ["jx7119"] = new Jx2Map { Id = "jx7119", Jx = 7119, N = 509, Ppu = 96, OffY = 165.33333333333334, EntryX = 247.5, EntryY = 248.5, Region = "三国势力", Batch = 3,
                 Portals = new Jx2Portal[] {  },
                 CampXY = new double[] {  }, CampSrc = new string[] {  } },
+            ["jx8011"] = new Jx2Map { Id = "jx8011", Jx = 6067, N = 98, Ppu = 96, OffY = 42.666666666666664, EntryX = 64.5, EntryY = 51.5, Region = "世界地图", Batch = 3,
+                Portals = new Jx2Portal[] {  },
+                CampXY = new double[] {  }, CampSrc = new string[] {  } },
             ["jx8013"] = new Jx2Map { Id = "jx8013", Jx = 8013, N = 312, Ppu = 96, OffY = 96.0, EntryX = 153.5, EntryY = 155.5, Region = "世界地图", Batch = 3,
                 Portals = new Jx2Portal[] {  },
                 CampXY = new double[] {  }, CampSrc = new string[] {  } },
@@ -976,6 +979,7 @@ namespace LacKiem.Data
             new MapDef { Id = "jx7111", Name = "Thất Lạc Nhai Mật Cốc", Desc = "Bí cảnh vùng biên cương, không có quái thường.", Min = 1, Max = 125, Size = 322, Seed = 7111, Theme = "bamboo", Kind = "phu", Hub = "jx400", Camps = new List<CampDef>() },
             new MapDef { Id = "jx7112", Name = "Thiên Âm Phân Đà Sảnh Bắc", Desc = "Bí cảnh vùng biên cương, không có quái thường.", Min = 1, Max = 125, Size = 146, Seed = 7112, Theme = "bamboo", Kind = "phu", Hub = "jx400", Camps = new List<CampDef>() },
             new MapDef { Id = "jx7119", Name = "Chướng Khí Sơn Cốc", Desc = "Bí cảnh vùng biên cương, không có quái thường.", Min = 1, Max = 125, Size = 509, Seed = 7119, Theme = "bamboo", Kind = "phu", Hub = "jx400", Camps = new List<CampDef>() },
+            new MapDef { Id = "jx8011", Name = "Vạn Linh Đài", Desc = "Bí cảnh, không có quái thường.", Min = 1, Max = 125, Size = 98, Seed = 8011, Theme = "bamboo", Kind = "phu", Hub = "jx509", Camps = new List<CampDef>() },
             new MapDef { Id = "jx8013", Name = "Trụy Long Sơn", Desc = "Bí cảnh, không có quái thường.", Min = 1, Max = 125, Size = 312, Seed = 8013, Theme = "bamboo", Kind = "phu", Hub = "jx100", Camps = new List<CampDef>() },
             new MapDef { Id = "jx8020", Name = "Thiên Âm Giáo Hắc Phong Đường", Desc = "Bí cảnh, không có quái thường.", Min = 1, Max = 125, Size = 312, Seed = 8020, Theme = "bamboo", Kind = "phu", Hub = "jx350", Camps = new List<CampDef>() },
             new MapDef { Id = "jx8901", Name = "Thế Ngoại Đào Viên", Desc = "Bí cảnh vùng phương Bắc, không có quái thường.", Min = 1, Max = 125, Size = 408, Seed = 8901, Theme = "bamboo", Kind = "phu", Hub = "jx200", Camps = new List<CampDef>() },
@@ -1325,6 +1329,17 @@ namespace LacKiem.Data
             new NpcDef { Id = "jx200_tnt_mgy", Name = "Tiên Phong Mộc Quế Anh", Role = "tnt", Map = "jx200", X = 302.5, Y = 310.5, Look = new Look { Body = "human", Female = true, Model = "jx2:passby_480_480_480_480:60", Scale = 1 } }, // 先锋穆桂英
             new NpcDef { Id = "jx100_tnt_yzb", Name = "Tiên Phong Dương Tôn Bảo", Role = "tnt", Map = "jx100", X = 96.5, Y = 113.5, Look = new Look { Body = "human", Model = "jx2:passby_479_479_479_479:60", Scale = 1 } }, // 先锋杨宗保
             new NpcDef { Id = "jx100_tnt_mgy", Name = "Tiên Phong Mộc Quế Anh", Role = "tnt", Map = "jx100", X = 96.5, Y = 109.5, Look = new Look { Body = "human", Female = true, Model = "jx2:passby_480_480_480_480:60", Scale = 1 } }, // 先锋穆桂英
+            new NpcDef { Id = "jx329_dtcl", Name = "Đệ Tử Côn Lôn", Role = "detuconlon", Map = "jx329", X = 142.5, Y = 156.5, Look = new Look { Body = "human", Model = "jx2:passby_180_180_180_180:60", Scale = 1 } }, // 昆仑男弟子
+            new NpcDef { Id = "jx328_dtcl", Name = "Đệ Tử Côn Lôn", Role = "detuconlon", Map = "jx328", X = 73.5, Y = 111.5, Look = new Look { Body = "human", Model = "jx2:passby_180_180_180_180:60", Scale = 1 } }, // 昆仑男弟子
+            new NpcDef { Id = "jx512_dtcl", Name = "Đệ Tử Côn Lôn", Role = "detuconlon", Map = "jx512", X = 281.5, Y = 128.5, Look = new Look { Body = "human", Model = "jx2:passby_180_180_180_180:60", Scale = 1 } }, // 昆仑男弟子
+            new NpcDef { Id = "jx329_hld", Name = "Hỏa Long Đỉnh", Role = "hoalongdinh", Map = "jx329", X = 153.5, Y = 152.5, Look = new Look { Body = "human", Model = "jx2:passby_200_202_202_200:40", Scale = 1 } }, // 盛世火炬台
+            new NpcDef { Id = "jx509_yeuho", Name = "Yêu Hồ", Role = "yeuho", Map = "jx509", X = 108.5, Y = 56.5, Look = new Look { Body = "human", Model = "jx2:enemy_049_049_049c:60", Scale = 1.08 } }, // 妖狐3
+            new NpcDef { Id = "jx509_tru1", Name = "Thiên Nguyên Pháp Trận Thạch Trụ", Role = null, Map = "jx509", X = 103.5, Y = 54.5, Look = new Look { Body = "human", Model = "jx2:passby_244_244_244_244:40", Scale = 1.8 } }, // 天元法阵石柱
+            new NpcDef { Id = "jx509_tru2", Name = "Thiên Nguyên Pháp Trận Thạch Trụ", Role = null, Map = "jx509", X = 107.5, Y = 51.5, Look = new Look { Body = "human", Model = "jx2:passby_244_244_244_244:40", Scale = 1.8 } }, // 天元法阵石柱
+            new NpcDef { Id = "jx509_tru3", Name = "Thiên Nguyên Pháp Trận Thạch Trụ", Role = null, Map = "jx509", X = 113.5, Y = 56.5, Look = new Look { Body = "human", Model = "jx2:passby_244_244_244_244:40", Scale = 1.8 } }, // 天元法阵石柱
+            new NpcDef { Id = "jx509_tru4", Name = "Thiên Nguyên Pháp Trận Thạch Trụ", Role = null, Map = "jx509", X = 112.5, Y = 60.5, Look = new Look { Body = "human", Model = "jx2:passby_244_244_244_244:40", Scale = 1.8 } }, // 天元法阵石柱
+            new NpcDef { Id = "jx509_tru5", Name = "Thiên Nguyên Pháp Trận Thạch Trụ", Role = null, Map = "jx509", X = 106.5, Y = 60.5, Look = new Look { Body = "human", Model = "jx2:passby_244_244_244_244:40", Scale = 1.8 } }, // 天元法阵石柱
+            new NpcDef { Id = "jx8011_hpt", Name = "Hỏa Phụng Tử", Role = "hoaphungvld", Map = "jx8011", X = 35.5, Y = 54.5, Look = new Look { Body = "human", Model = "jx2:passby_088_088_088a:60", Scale = 1 } }, // 昆仑副掌门新
         };
     }
 }

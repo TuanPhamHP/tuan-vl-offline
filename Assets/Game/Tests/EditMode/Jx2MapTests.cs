@@ -68,8 +68,8 @@ namespace LacKiem.Tests
             var seen = new System.Collections.Generic.HashSet<(string, int, int)>();
             foreach (var n in Jx2Maps.NPCS)
             {
-                // Sư phụ lưu phái (ghép sách trấn phái, Data/TranPhai.cs) đứng ở đất môn phái
-                Assert.That(World.IsTown(n.Map) || n.Role == TranPhai.ROLE, n.Id + ": đứng trong thành");
+                // Sư phụ lưu phái (ghép sách trấn phái, Data/TranPhai.cs) đứng ở đất môn phái; NPC chuỗi Hỏa Phụng đứng ở hang, Vạn Linh Đài như server
+                Assert.That(World.IsTown(n.Map) || n.Role == TranPhai.ROLE || HoaPhung.Wild(n.Role), n.Id + ": đứng trong thành");
                 Assert.That(seen.Add((n.Map, (int)n.X, (int)n.Y)), n.Id + ": trùng ô với NPC khác");
                 var m = Game.GetMap(n.Map);
                 Assert.That(Free(m, n.X, n.Y), n.Id + ": đứng trên ô đi được");

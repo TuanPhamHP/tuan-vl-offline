@@ -362,7 +362,7 @@ namespace LacKiem.Sim
             { var mobs = Mobs; for (int i = 0; i < mobs.Count; i++) TickMob(mobs[i], dt); }
             TickLinhDieu(dt); TickVolley(dt);
             TickAllies(dt); TickPcs(dt);
-            TickDungeon(dt); TickBattle(dt);
+            TickDungeon(dt); TickBattle(dt); TickHp(dt);
             { var pets = Pets; for (int i = 0; i < pets.Count; i++) TickPet(pets[i], dt); }
             TickProj(dt); TickZones(dt); TickDrops(dt); TickQuest(dt);
             if (Mobs.Exists(m => m.State == "dead" && m.StateT > 1.1)) Mobs = Mobs.FindAll(m => !(m.State == "dead" && m.StateT > 1.1));

@@ -213,7 +213,7 @@ namespace LacKiem.Sim
             C.Mats[WB_DONE] = Math.Max(C.Mats[WB_DONE], w.Key);
             WbNews(WorldBoss.SayKilled(w.Boss, w.Killer));
             // Thưởng hạ boss cho cả đội người ra đòn cuối (wb_KillAward qua gf_TeamOperateEX): đội người chơi thì người chơi nhận
-            if (team == WB_TEAM && !Away) WbKillAward();
+            if (team == WB_TEAM && !Away) { WbKillAward(); HpWorldBoss(w.Boss.Id); }
             w.DeadX = a?.X ?? w.X; w.DeadY = a?.Y ?? w.Y; w.BoxEnd = w.Start + (t + WorldBoss.BOX_LIFE) * 1000;
             if (pending) w.BoxPending = true; else WbMakeBoxes(w.DeadX, w.DeadY);
             WbCrowdKilled(w);

@@ -493,6 +493,8 @@ namespace LacKiem.Runtime
             if (dun != null && dun.Id == ThaiNhatThap.ID) { rows.Add((TntTrackTitle(dun), TntTrackText(g, dun), dun.Done, null)); dun = null; }
             if (dun != null && dun.Id == LuongSon.ID) { rows.Add((LsTrackTitle(dun), LsTrackText(g, dun), dun.Done, null)); dun = null; }
             if (dun != null && dun.Id == DiaHuyenCung.ID) { rows.Add((DhcTrackTitle(dun), DhcTrackText(g, dun), dun.Done, null)); dun = null; }
+            // Chuỗi Hỏa Phụng (HudHoaPhung.cs): bước đang làm
+            { var ht = HpTrackTitle(g); if (ht != null) rows.Add((ht, HpTrackText(g), g.HpMet(), null)); }
             if (dun != null)
             {
                 var left = $"{(int)dun.Left / 60}:{(int)dun.Left % 60:00}"; string dt;
@@ -821,6 +823,19 @@ namespace LacKiem.Runtime
                 }
                 // Hỏa Phụng Tử: nâng Lôi Hổ đang mặc lên Hỏa Phụng, nâng vũ khí Hỏa Phụng; đổi vũ khí ở nút cửa hàng
                 if (npcId == TrangBiBoCt.HPT_NPC && CtUpBox(true) == 0) Say("Mặc trang bị Lôi Hổ +7 (trang sức không cần) để nâng lên Hỏa Phụng; tỉ lệ 10%, trang sức 5%, trượt thì món giữ nguyên và được 1 Hỏa Phụng Tinh Hoa.");
+                // Chuỗi Hỏa Phụng (HudHoaPhung.cs): nhận, trả việc ở Hỏa Phụng Tử, Đệ Tử Côn Lôn, Yêu Hồ; vào Vạn Linh Đài ở Yêu Hồ
+                if (n.Role == HoaPhung.R_HPT || n.Role == HoaPhung.R_DTCL || n.Role == HoaPhung.R_YH) HpChainBox(g, n.Role, Say, Why);
+                if (n.Role == HoaPhung.R_YH) HpYhBox(g, Say, Why);
+                // Hỏa Long Đỉnh: nâng vũ khí Hỏa Phụng cấp 1 đang mặc lên cấp 2 (công thức 39b, cửa hàng 3052)
+                if (n.Role == HoaPhung.R_HLD) { Say(HoaPhung.SAY_HLD); if (CtUpBox(true) == 0) Say("Chưa mặc vũ khí Hỏa Phụng cấp 1 nào nâng được ở đây."); }
+                // Hỏa Phụng Tử ở Vạn Linh Đài: thăng cấp vũ khí (39, 40) sau khi xong chuỗi, rời Vạn Linh Đài
+                if (n.Role == HoaPhung.R_VLD)
+                {
+                    Say(HoaPhung.SAY_VLD);
+                    if (!g.HpFinished) Say("Hoàn thành chuỗi nhiệm vụ Hỏa Phụng mới thăng cấp vũ khí ở đây được.");
+                    else if (CtUpBox(true) == 0) Say("Mặc vũ khí Hỏa Phụng cấp 1 hay cấp 2 từ +7 trở lên để thăng cấp.");
+                    sh.Choice("Rời khỏi Vạn Linh Đài", () => { CloseNpc(); g.LeaveVld(); }, icon: "vao");
+                }
                 // Thợ rèn: Giám định phù cấp 7 cho Kích hoạt vũ khí cấp 76 (cửa hàng 11 của server, 0,85 vàng một tấm; Game.PhuBuy)
                 if (n.Role == "smith")
                 {

@@ -2,8 +2,8 @@
 # vòng 5 phần 3) từ hai bảng đã trích ở ~/personal/jx2-combat-formula/research/trang-bi-bo/res-chientruong/:
 #   ct_up_costs.tsv  giá theo công thức và nhóm ô (nguyên liệu, vàng, tỉ lệ, cường hóa cần, cường hóa ra)
 #   ct_up_pairs.tsv  cặp món gốc → món ra (mã game "chi tiết_đặc thù", phe, lưu phái của món ra)
-# Chỉ lấy cặp có cả hai món trong Jx2Data/items.tsv (game chỉ có dáng 1, 3) và dòng giá mà mọi nguyên liệu đều có trong game; bỏ 39b (Hàn Tinh
-# Thiết, Thiên Ma Tà Tinh), 40 (Hoang Hỏa Chi Tâm). Cách trả bằng Lôi Hổ Tinh Phách của 35, 36 có từ khi có Vạn Kiếm Trũng.
+# Chỉ lấy cặp có cả hai món trong Jx2Data/items.tsv (game chỉ có dáng 1, 3) và dòng giá mà mọi nguyên liệu đều có trong game. Cách trả bằng Lôi Hổ
+# Tinh Phách của 35, 36 có từ khi có Vạn Kiếm Trũng; 39b (Hàn Tinh Thiết, Thiên Ma Tà Tinh), 40 (Hoang Hỏa Chi Tâm) từ khi có chuỗi Hỏa Phụng.
 # Chạy: python3 -I Tools/Jx2Gen/gen_ctup.py
 import csv
 import os
@@ -18,8 +18,9 @@ MAT = {
     '2,1,30130': 'phi_yen_thach', '2,0,1084': 'thien_quai_thach', '2,1,1067': 'dinh_hon_tttt', '2,1,30229': 'bk_hong_bao',
     '2,1,30230': 'vat_pham_xu', '2,1,30499': 'huan_chuong_anh_hung', '2,1,1006': 'cuu_thien_vo_cuc_don', '2,1,30769': 'hoa_phung_linh',
     '2,1,30687': 'thai_nhat_lenh', '2,1,30770': 'hoa_phung_tinh_hoa', 'task707': 'diem_tich_luy', '2,1,30614': 'loi_ho_tinh_phach',
+    '2,0,30073': 'han_tinh_thiet', '2,0,30074': 'thien_ma_ta_tinh', '2,0,30082': 'hoang_hoa_chi_tam',
 }
-KEEP = {'8', '9', '17', '18', '19', '25', '26', '27', '28', '29', '30', '35', '36', '37', '38', '39'}
+KEEP = {'8', '9', '17', '18', '19', '25', '26', '27', '28', '29', '30', '35', '36', '37', '38', '39', '39b', '40'}
 
 
 def rows(name):

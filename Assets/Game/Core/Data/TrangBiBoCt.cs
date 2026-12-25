@@ -33,21 +33,24 @@ namespace LacKiem.Data
         /* ---------- Nơi làm ---------- */
         /// <summary>
         /// Hỏa Phụng Tử ở Tuyền Châu (huofengtask/server_start.lua: mẫu Côn Lôn Tân Phó Chưởng Môn, map 100 (1451, 2821)): nâng Lôi Hổ lên Hỏa Phụng
-        /// (37, 38), đổi vũ khí Hỏa Phụng sơ cấp bằng Hỏa Phụng Tinh Hoa (8, 9); nâng vũ khí sơ lên trung (39) server làm ở Hỏa Phụng Tử Vạn Linh Đài
-        /// sau chuỗi nhiệm vụ Hỏa Phụng mà game chưa có, ở đây làm cùng chỗ [Đ]
+        /// (37, 38), đổi vũ khí Hỏa Phụng sơ cấp bằng Hỏa Phụng Tinh Hoa (8, 9). Nâng vũ khí Hỏa Phụng sơ lên trung làm ở Hỏa Long Đỉnh (39b, khi làm
+        /// bước 264 của chuỗi Hỏa Phụng) hay Hỏa Phụng Tử Vạn Linh Đài (39), trung lên cao ở Hỏa Phụng Tử Vạn Linh Đài (40); hai công thức ở Vạn Linh Đài
+        /// cần xong chuỗi (Data/HoaPhung.cs)
         /// </summary>
         public const string HPT_NPC = "jx100_hpt";
         /// <summary>Công thức làm ở Học trò Thợ rèn Lưu (món trong hành trang, món ra không khóa, upgrade_npc.lua)</summary>
         public static readonly HashSet<string> AT_HTL = new HashSet<string> { "17", "18", "19", "25", "26", "27", "28", "29", "30" };
         /// <summary>Công thức làm ở Hỏa Phụng Tử (equip_shop: món gốc phải đang mặc, món ra khóa)</summary>
-        public static readonly HashSet<string> AT_HPT = new HashSet<string> { "37", "38", "39" };
+        public static readonly HashSet<string> AT_HPT = new HashSet<string> { "37", "38" };
+        /// <summary>Công thức làm ở Hỏa Long Đỉnh (cửa hàng 3052) và Hỏa Phụng Tử Vạn Linh Đài (3054, 3053); equip_shop như AT_HPT</summary>
+        public static readonly HashSet<string> AT_HLD = new HashSet<string> { "39b" }, AT_VLD = new HashSet<string> { "39", "40" };
         /// <summary>
         /// Nâng Thương Ưng +14 lên Lôi Hổ (35, 36) ở cửa hàng 3038, server mở qua Người Phát Thưởng Liên Server (chiến trường liên server game không có);
         /// ở đây làm ở NPC báo danh phe mình [Đ]. Món gốc phải đang mặc, món ra khóa
         /// </summary>
         public static readonly HashSet<string> AT_BAODANH = new HashSet<string> { "35", "36" };
         /// <summary>Công thức của cửa hàng equip_shop: món gốc phải đang mặc, món ra khóa (equip_shop.lua dòng 220 tới 229, 365, 393)</summary>
-        public static bool Worn(string recipe) => AT_HPT.Contains(recipe) || AT_BAODANH.Contains(recipe);
+        public static bool Worn(string recipe) => AT_HPT.Contains(recipe) || AT_HLD.Contains(recipe) || AT_VLD.Contains(recipe) || AT_BAODANH.Contains(recipe);
 
         /* ---------- Luật riêng ---------- */
         /// <summary>Thưởng tỉ lệ theo cường hóa món gốc ở công thức 25, 26 (tb_percent_plus: +10, 11 thêm 1; +12, 13 thêm 3; +14, 15 thêm 6; từ +16 server lỗi, tính như +15 [Đ])</summary>
