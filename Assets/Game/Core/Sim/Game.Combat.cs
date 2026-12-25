@@ -773,7 +773,7 @@ namespace LacKiem.Sim
                 foreach (var s in seals)
                 {
                     var w = s.Wound.Clone(); w.T = w.Dur; AddBuff(a, w);
-                    // ấn phát đòn theo phần sinh lực tối đa (Vẫn Thương ấn), boss nhận Skills.BOSS_HPP phần
+                    // ấn phát đòn theo phần sinh lực tối đa (Vẫn Thương ấn); boss nhận Skills.BOSS_HPP phần (0: không tác dụng lên boss)
                     if (w.HitHpPct > 0 && a.Hp > 0) ApplyDamage(a, a.St.HpMax * w.HitHpPct.Value * (a.Def?.Boss == true ? Skills.BOSS_HPP : 1), false, w.Src ?? 0, false);
                 }
             }

@@ -140,10 +140,12 @@ namespace LacKiem.Data
         /// <summary>Nhịp tỏa hào quang của trận kỳ (Phụ Kỳ Lệnh): JX2 cờ Phụ Kỳ duy trì 2 giây, phát lại liên tục</summary>
         public const double FLAG_EVERY = 2;
         /// <summary>
-        /// Boss nhận chừng này phần của độc theo phần sinh lực tối đa (Buff.DpsHpP; quy đổi như làm chậm còn 40% trên boss): Vô ảnh Ma Cổ 3% mỗi
-        /// giây lên boss gấp 3,2 sinh lực thì chỉ còn 1,2%
+        /// Boss nhận chừng này phần của mọi sát thương theo phần sinh lực tối đa (độc Buff.DpsHpP, ấn Buff.HitHpPct): 0, chủ dự án chốt 25/12/2026
+        /// "chiêu độc hoặc tất cả các chiêu theo phần trăm máu chỉ tác dụng với người chơi và quái thường". Boss là quái có MobDef.Boss (boss map,
+        /// boss phó bản, boss nhiệm vụ, boss thế giới); quái tinh anh tính là quái thường. Trước đó là 0,4 (quy đổi như làm chậm còn 40%), Vô Thiên
+        /// Ma Công lên boss thế giới 75 triệu sinh lực thì một Ngũ Độc gây chừng 430.000 mỗi giây
         /// </summary>
-        public const double BOSS_HPP = 0.4;
+        public const double BOSS_HPP = 0;
         /// <summary>Tầm đặt bẫy quanh người: TRAP_NEAR, trừ chiêu có tầm riêng lớn hơn (bẫy mật tịch, TRAP_BOOK)</summary>
         public static double TrapReach(SkillDef s) => Math.Max(TRAP_NEAR, s.Range);
         /// <summary>

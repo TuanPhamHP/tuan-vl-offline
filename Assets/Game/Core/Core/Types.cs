@@ -264,7 +264,7 @@ namespace LacKiem.Core
         /// <summary>
         /// Độc mỗi giây ngoài phần theo lực đánh (Dps): DpsFlat là số điểm cố định (JX2 Z của state_lost_life_per18: Tỏa Tâm Quyết 1200 điểm),
         /// Game.Hit cộng vào Dps lúc gắn; DpsHpP là phần sinh lực tối đa của người mang mất mỗi giây (state_lost_p_life_per18: Vô ảnh Ma Cổ 1%
-        /// tới 3%), tính ở mỗi nhịp độc, boss nhận Skills.BOSS_HPP phần
+        /// tới 3%), tính ở mỗi nhịp độc; boss nhận Skills.BOSS_HPP phần (0: chỉ người chơi và quái thường mất máu theo phần trăm)
         /// </summary>
         public double? DpsFlat, DpsHpP;
         /// <summary>
@@ -320,7 +320,7 @@ namespace LacKiem.Core
         public double? Curse, CurseDur, CurseT;
         /// <summary>Tàng hình (Tàn Ảnh Quyết): quái không thấy người mang, đang nhắm thì mất dấu</summary>
         public bool? Stealth;
-        /// <summary>Đòn theo phần sinh lực tối đa khi ấn phát (Buff.Wound của Vẫn Thương ấn: 4% → 10% cộng phần Gân cốt), boss nhận Skills.BOSS_HPP phần</summary>
+        /// <summary>Đòn theo phần sinh lực tối đa khi ấn phát (Buff.Wound của Vẫn Thương ấn: 4% → 10% cộng phần Gân cốt); boss nhận Skills.BOSS_HPP phần (0)</summary>
         public double? HitHpPct;
         /// <summary>Tỉ lệ sát thương tối đa (JX2 state_max_damage: Thiên Hỏa Diễm Dương 4% → 8%): đầu trên của khoảng lực đánh tăng chừng này phần</summary>
         public double? MaxDmgP;

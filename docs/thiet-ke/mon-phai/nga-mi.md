@@ -151,7 +151,7 @@ Kiếm, nội công, đánh xa. 15 chiêu như VL2: 13 chủ động, 2 bị đ�
 
 - VL2 lưu ý Yếu Quyết của Tịnh Dạ Tư và Dương Quan Tam Điệp chỉ có tác dụng khi khúc bị ngắt, mà có Phúc Thủy rồi thì khúc tấu lại không bị ngắt. Chủ dự án đổi Yếu Quyết của Tịnh Dạ Tư thành giảm phòng thủ khi chiêu gây được hiệu ứng; Dương Quan Tam Điệp giữ như VL2. Yếu Quyết bắt buộc theo VL2: Phúc Thủy và Mê Tâm.
 - Phần Cầm Chử Hạc Quyết: VL2 là chiêu ngoại công; đổi sang nội công theo chủ dự án, giữ việc mất độ bền đàn. Auto chỉ dùng khi đàn còn trên 30% độ bền.
-- Nguyệt Thực Khúc: sát thương theo phần trăm sinh lực của chính kẻ địch nên với boss chỉ còn một phần năm, để không xuyên mọi thang máu.
+- Nguyệt Thực Khúc: sát thương theo phần trăm sinh lực của chính kẻ địch nên không tác dụng lên boss (`Buff.CastHurt`, thủ lĩnh bỏ qua như JX2; chủ dự án chốt 25/12/2026 mọi sát thương theo phần trăm sinh lực chỉ lên người chơi và quái thường), để không xuyên mọi thang máu.
 
 **Auto:**
 

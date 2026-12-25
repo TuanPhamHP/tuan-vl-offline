@@ -86,6 +86,8 @@ Ngoài ra hộp và rương còn cho mảnh lệnh bài bang khi bang vinh dự 
 - Sự kiện chỉ chạy khi App bật cờ `Game.WbOn`, nên sim và test mặc định không có boss thế giới và mốc sim giữ nguyên từng byte **[C]**.
 - Boss không chỉ trâu máu đứng cho đánh mà dùng chiêu của một phái **[C]** (chủ dự án yêu cầu 25/12/2026). Mỗi đợt bốc một trong 10 phái chơi được (`Skills.JOINABLE`) theo hạt giống năm-tháng-ngày-giờ của đợt, và boss chỉ dùng chiêu tấn công của phái đó, bỏ chiêu hỗ trợ, tăng sức, hồi máu, mọi chiêu ở cấp cao nhất đạt được ở cấp 90.
 - Khởi đầu bị động như server, chưa ai đánh thì boss không tự lao vào **[C]**. Bị đánh rồi thì boss phản đòn chủ động, chọn mục tiêu theo sổ sát thương, đuổi theo, dùng chiêu lan khi nhiều người đứng gần và xoay vòng chiêu theo hồi chiêu như người chơi **[C]**.
+- Mọi sát thương theo phần trăm sinh lực tối đa (độc `Buff.DpsHpP` như Vô Thiên Ma Công, đòn ấn `Buff.HitHpPct`) không có tác dụng lên mọi loại boss, kể cả boss thế giới; chỉ người chơi và quái thường nhận **[C]** (nguyên văn "chiêu độc hoặc tất cả các chiêu theo phần trăm máu chỉ tác dụng với người chơi và quái thường"). `Skills.BOSS_HPP` từ 0,4 thành 0; quái tinh anh tính là quái thường **[Đ]**. Luật chung ghi ở `chien-dau-jx2.md`.
+- Cân boss thế giới giữ đúng chỉ số server và thêm đám đông ảo (vòng B6): người chơi ảo đang online cấp từ 79 góp sát thương không cần hiện thân, mỗi đợt gieo 60 tới 80 người theo hạt giống **[C]**.
 - Sát thương chiêu tính theo đúng đường của game cho người dùng chiêu phái, lấy chỉ số boss cấp 90 làm nền; không làm boss yếu đi, cân số cuối cùng ở vòng B8 **[C]**. Hiệu ứng và động tác chiêu theo đúng phái, boss vẫn mang model boss **[C]**. Tin hệ thống lúc boss ra ghi thêm phái của đợt **[C]**.
 
 ## 3. Chỗ agent code tự quyết [Đ]
@@ -123,6 +125,8 @@ Ngoài ra hộp và rương còn cho mảnh lệnh bài bang khi bang vinh dự 
 | B3b | Boss dùng chiêu tấn công một phái bốc theo đợt, phản đòn chủ động khi bị đánh (chủ dự án yêu cầu 25/12/2026) | xong |
 | B4 | Boss chết thì thưởng đội ra đòn cuối, 50 hộp nhỏ, rương vàng kênh 15 giây, cờ theo đợt và theo ngày | xong |
 | B5 | Bảng thưởng chạy thật, nút bán món hàng, chốt giá bán và phẩm chất món mới, quy đổi kinh nghiệm | xong |
+| M | Đo sát thương mỗi giây, thời gian sống, số người cần (mục 6) | xong |
+| H | Sát thương theo phần trăm sinh lực tối đa không lên boss (`Skills.BOSS_HPP` = 0) | xong |
 | B6 | Người chơi ảo giang hồ đủ cấp kéo tới map boss, hiện thân đánh, nói chuyện, lấy hộp, tranh rương; người chơi vắng thì tin kết quả | chưa |
 | B7 | HUD (tin, đồng hồ 20 phút, thanh máu boss, dấu đã tham gia) và auto tự tới đánh, tự mở hộp | chưa |
 | B8 | Test thời gian hạ boss theo số người, cân số người tới để boss chết gần hết 20 phút | chưa |
@@ -137,3 +141,24 @@ Ngoài ra hộp và rương còn cho mảnh lệnh bài bang khi bang vinh dự 
 | Món mới | `WorldBoss.GOODS`, `ItemLooks.Goods` tra thêm bảng này, `Runtime/UI/Panels/Jx2Bag.cs` hiện ô trong Túi đồ, `Runtime/UI/Panels/BagPanel.cs` nút Bán, Bán hết (`Game.SellGoods`) |
 | Hộp, rương | `Game.WbOpenWhy`, `WbOpen`, `WbNearBox` (giao diện và auto dùng ở vòng B7) |
 | Test | `Assets/Game/Tests/EditMode/WorldBossTests.cs` (B1–B3), `WorldBossFightTests.cs` (B3b–B5) |
+
+## 6. Số đo vòng M (25/12/2026, trước luật phần trăm máu)
+
+Nhân vật cấp 90 bật auto chỉ đánh và nhặt, đứng cạnh boss, mỗi lượt 60 giây. Đồ tốt là cấp 90 Cực phẩm +7 (mức `EnhanceTo` mặc định của auto), đồ đỉnh là cấp 90 Thần binh +10, đồ trung bình là cấp 80 Hiếm +3; chưa tính Kim Xà, Văn Sức, Thương Hải Châu.
+
+| Phái, nhánh | Sát thương mỗi giây vào boss (đồ tốt) |
+|---|---|
+| Cái Bang Tĩnh Y | 2.252 |
+| Thiếu Lâm Võ Tông | 2.206 |
+| Dương Gia Thương Kỵ | 1.928 |
+| Côn Lôn Thiên Sư | 1.501 |
+| Đường Môn Ám Khí | 1.407 |
+| Minh Giáo Thánh Chiến | 1.312 |
+| Võ Đang Đạo Gia | 1.307 |
+| Thúy Yên Vũ Tiên | 1.158 |
+| Nga Mi Phật Gia | 717 |
+| Ngũ Độc Tà Hiệp | 429.408 (độc phần trăm máu, nay bằng 0 với boss) |
+
+Trung vị chín phái là 1.454 với đồ tốt, 1.522 với đồ đỉnh, 1.303 với đồ trung bình; đồ gần như không đổi kết quả vì phòng thủ 2000 điểm, 65% chỉ để lại (V − 700) × 0,35 của mỗi đòn, rồi Vô Cụ 200 nhân 0,8, chống bạo kích 50 xóa gần hết bạo kích. Người chơi ảo và đồng đội bot cấp 85 tới 95 đánh 160 tới 2.000, trung bình chừng 800 mỗi giây. Hạ 75 triệu trong 20 phút cần 62.500 mỗi giây, tức chừng 77 người cỡ trên (1 người chơi, 7 đồng đội, khoảng 69 người chơi ảo). Với 24 người hiện thân trên máy tính là 48 phút, 10 người trên điện thoại là 83 phút, nên chủ dự án chọn thêm đám đông ảo không cần hiện thân.
+
+Thời gian sống (đồ tốt, auto, thuốc đủ): boss dùng chiêu Ngũ Độc hạ 6 trong 10 phái trong 17 tới 37 giây khi đứng một mình; boss Cái Bang, Nga Mi, Minh Giáo gần như không hạ được người có auto uống thuốc trong 3 phút (đòn boss trung bình 2.500 tới 17.000). Số thô ở thư mục nháp của phiên làm boss thế giới.

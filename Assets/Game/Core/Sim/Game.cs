@@ -386,7 +386,7 @@ namespace LacKiem.Sim
         }
         /// <summary>
         /// Lượng máu một nhịp độc nửa giây của Buff b trên a: Dps (đã gồm phần theo lực đánh, tiềm năng, điểm cố định) cộng phần sinh lực tối đa
-        /// (DpsHpP, boss nhận Skills.BOSS_HPP phần); Huyết Cổ (NeedBleed) chỉ trừ khi a đang chảy máu, Truy Hồn ấn (MoveOnly) chỉ khi a đang
+        /// (DpsHpP; boss nhận Skills.BOSS_HPP phần, bằng 0 nên chỉ người chơi và quái thường mất máu theo phần trăm); Huyết Cổ (NeedBleed) chỉ trừ khi a đang chảy máu, Truy Hồn ấn (MoveOnly) chỉ khi a đang
         /// di chuyển, độc cổ (NoKill) không hạ sinh lực dưới 1
         /// </summary>
         static double DotTick(Actor a, Buff b)
