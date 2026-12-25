@@ -55,6 +55,24 @@ namespace LacKiem.Data
         public const string THAI_NHAT = "thai_nhat_lenh";
         public const double TN_P1 = 0.05, TN_P2 = 0.05, TN_HERO_P1 = 0.15;
 
+        /* ---------- Nguyên liệu nâng đồ chiến trường (vòng 5 phần 2) ---------- */
+        /// <summary>Thiên Cang Lệnh (2,95,204, chồng 10), Thiên Môn Kim Lệnh (2,1,30370, chồng 10), Hỏa Phụng Linh (2,1,30769, chồng 999)</summary>
+        public const string CANG = "thien_cang_lenh", KIM = "thien_mon_kim_lenh", HPL = "hoa_phung_linh";
+        /// <summary>
+        /// Thiên Cang Lệnh, Thiên Môn Kim Lệnh từ Rương Vàng Boss thế giới (mỗi người một rương mỗi ngày), theo bảng Boss Năm Mới 2015 đánh một mình
+        /// (online_activites/201502/year_boss.lua dòng 3 tới 67, đã tắt): một lần rút, 8% ra Thiên Cang Lệnh, 30% ra Thiên Môn Kim Lệnh (phần còn
+        /// lại của bảng là túi Thiên Kiêu Lệnh, ngựa, không thêm). Server phát ở Lương Sơn, Địa Huyền Cung mà game chưa có; chủ dự án 25/12/2026 chọn
+        /// </summary>
+        public const double CANG_P = 0.08, KIM_P = 0.30;
+        /// <summary>
+        /// Hỏa Phụng Linh mỗi tuần theo hạng phe (chủ dự án 25/12/2026 chọn thay Bang Hội Vinh Danh: hạng 1 được 3, hạng 2 tới 10 được 1, khóa như
+        /// Rương Hỏa Phụng). Hạng quy theo chỗ quân hàm của server (battlefield_callback.lua: hạng 1 là Nguyên soái, 2 tới 9 Tướng quân, 10 trở đi
+        /// Tiên phong) [Đ]: Nguyên soái 3, Tướng quân 1. Nhận ở NPC báo danh, mỗi tuần (thứ Hai tới Chủ nhật, giờ Việt Nam) một lần
+        /// </summary>
+        public static double HplOf(int rank) => rank >= 6 ? 3 : rank == 5 ? 1 : 0;
+        /// <summary>Khóa c.Mats: tuần (NangDong.WeekOf) đã nhận Hỏa Phụng Linh</summary>
+        public const string K_HPL_WEEK = "hpl_tuan";
+
         /* ---------- Hoàng Kim Đại Hồng Bao (vòng 5) ---------- */
         /// <summary>
         /// Bản trống 2,1,538 (Ngự Các trang Thái Hoa 20 Xu, ib.txt dòng 147) và bản đầy 2,1,539. Dùng bản trống: trả HB_VANG vàng, được một bản

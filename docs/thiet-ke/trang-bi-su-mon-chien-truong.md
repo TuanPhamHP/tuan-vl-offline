@@ -156,6 +156,10 @@ Bộ: bậc 1–11 dùng chung cho mọi lưu phái (Đô Thống: độ bền t
   - **Nữ Oa Tinh Thạch:** chủ dự án chọn giá server 1.000 xu (2.000 linh thạch); Ngự Các của game đã tính giá theo `NGU_CAC_XU` nên giá đúng là 2.000 từ trước, chỉ sửa bảng trong `kinh-te.md`.
   - Sư môn bộ 4, 5 nhận từ bất cứ đường nào (Ma Tinh, Cổ Linh Thạch, nâng) đều không giao dịch được, như cột giao dịch 2 của bảng đồ server. Ma Tinh đổi sang tranh lớn `coll_027a0`.
   - Hai lệnh nguồn dùng RNG riêng (`Game.TbbRng`), nên chuỗi lật bài, chiến đấu không đổi; auto chưa tới Kiếm Đãng nên sim không đổi.
+- **Vòng 5 (25/12/2026), phần 2, nguồn nguyên liệu chiến trường** (chủ dự án chọn "Boss thế giới + hạng chiến trường"):
+  - **Thiên Cang Lệnh** (2,95,204 ô 61), **Thiên Môn Kim Lệnh** (2,1,30370 ô 62): Rương Vàng Boss thế giới (mỗi người một rương mỗi ngày, `Game.TbbBossRoll` gọi trong `WbBigAward`) rút một lần theo bảng Boss Năm Mới 2015 đánh một mình (`online_activites/201502/year_boss.lua`, đã tắt): 8% Thiên Cang Lệnh, 30% Thiên Môn Kim Lệnh; phần túi Thiên Kiêu Lệnh, ngựa của bảng đó không thêm. Server phát ở Lương Sơn, Địa Huyền Cung, Vạn Kiếm Trũng mà game chưa có.
+  - **Hỏa Phụng Linh** (2,1,30769 ô 63): thay Bang Hội Vinh Danh (bang hạng 1 được 3 Rương Hỏa Phụng mỗi tuần, hạng 2 tới 10 được 1, mỗi rương 1 Hỏa Phụng Linh khóa). Phe chỉ có người chơi nên hạng quy theo chỗ quân hàm của server [Đ]: Nguyên Soái (hạng 1) 3, Tướng Quân (hạng 2 tới 9) 1. Nhận ở NPC báo danh phe mình, mỗi tuần một lần (`Game.HplClaim`).
+  - Chuỗi nâng đồ chiến trường (Thương Ưng, Lôi Hổ, Hỏa Phụng; Ngự Long, Chiêu Thánh, Đại Nguyên Soái) và nguyên liệu còn lại (Thiên Thạch Tinh Thạch, Cửu Thiên Vô Cực Đơn, Bạch Kim Hồng Bao) làm ở phần sau, khi đã trích đủ bảng cặp món từ script server.
 
 ## 5. Chưa làm, chờ sau
 

@@ -147,6 +147,23 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void CangKimVaHoaPhungLinh()
+        {
+            // Rương Vàng Boss thế giới: một lần rút, 8% Thiên Cang Lệnh, 30% Thiên Môn Kim Lệnh
+            var g = Bf(); var c = g.C;
+            for (int i = 0; i < 2000; i++) g.TbbBossRoll("thử");
+            Assert.That(c.Mats[TrangBiBo.CANG], Is.InRange(110, 210)); Assert.That(c.Mats[TrangBiBo.KIM], Is.InRange(520, 680));
+            // Hỏa Phụng Linh tuần ở NPC báo danh phe mình: Nguyên Soái 3, Tướng Quân 1, khóa, mỗi tuần một lần
+            Assert.AreEqual(3, TrangBiBo.HplOf(6), 1e-9); Assert.AreEqual(1, TrangBiBo.HplOf(5), 1e-9); Assert.AreEqual(0, TrangBiBo.HplOf(4), 1e-9);
+            var n = World.Npc(ChienTruong.SIGNUP_TONG); g.Enter(n.Map, new Pt(n.X, n.Y)); g.Player.X = n.X; g.Player.Y = n.Y + 1; g.Events.Clear();
+            c.Merit = Points.RANK_MARKS[3]; StringAssert.Contains("Tướng Quân", g.HplWhy(ChienTruong.SIGNUP_TONG));
+            c.Merit = Points.RANK_MARKS[5]; Assert.IsTrue(g.HplClaim(ChienTruong.SIGNUP_TONG));
+            Assert.AreEqual(3, c.Mats[Shops.MatKey(TrangBiBo.HPL, true)], 1e-9); StringAssert.Contains("Tuần này", g.HplWhy(ChienTruong.SIGNUP_TONG));
+            c.Epoch += 7 * 86400e3; Assert.IsNull(g.HplWhy(ChienTruong.SIGNUP_TONG));
+            Assert.IsNotNull(g.HplWhy(ChienTruong.SIGNUP_LIEU));
+        }
+
+        [Test]
         public void YeuCauMac()
         {
             var g = Vd(); var c = g.C;

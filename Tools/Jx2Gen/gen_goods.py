@@ -137,6 +137,10 @@ GOODS += [
     # (TrangBiBo.THAI_NHAT, lá trả phí Kiếm Đãng theo bảng Thái Nhất Tháp)
     ('co_linh_thach', r'\image\item\other\古灵石a0.spr', 'Cổ Linh Thạch'),
     ('thai_nhat_lenh', r'\image\item\other\太一令a0.spr', 'Thái Nhất Lệnh'),
+    # Vòng 5 phần 2 (nâng đồ chiến trường): Thiên Cang Lệnh 2/95/204 ô 61, Thiên Môn Kim Lệnh 2/1/30370 ô 62, Hỏa Phụng Linh 2/1/30769 ô 63
+    ('thien_cang_lenh', r'\image\item\other\天罡令a0.spr', 'Thiên Cang Lệnh'),
+    ('thien_mon_kim_lenh', r'\image\item\other\地玄金令a0.spr', 'Thiên Môn Kim Lệnh'),
+    ('hoa_phung_linh', r'\image\item\other\火狐尾a0.spr', 'Hỏa Phụng Linh'),
 ]
 
 

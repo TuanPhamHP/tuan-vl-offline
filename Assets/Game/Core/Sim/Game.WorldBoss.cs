@@ -609,6 +609,8 @@ namespace LacKiem.Sim
             double xp = WbXp(WorldBoss.JX2_BIG_XP); Log(WorldBoss.BIG_MOB.Name + ": được " + Js.Num(xp) + " kinh nghiệm.", "good");
             WbGive(WorldBoss.BIG_FIXED, WorldBoss.BIG_MOB.Name);
             WbGive(WorldBoss.Roll(WorldBoss.BIG, WbRng.Next()), WorldBoss.BIG_MOB.Name);
+            // Thiên Cang Lệnh, Thiên Môn Kim Lệnh theo bảng Boss Năm Mới (Game.TrangBiBo.cs, docs/thiet-ke/trang-bi-su-mon-chien-truong.md vòng 5)
+            TbbBossRoll(WorldBoss.BIG_MOB.Name);
         }
 
         /// <summary>Số món id đang có (phần tự do cộng phần khóa)</summary>

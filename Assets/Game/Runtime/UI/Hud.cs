@@ -670,6 +670,12 @@ namespace LacKiem.Runtime
                         Say($"Hôm nay còn {g.BattleTurns()}/{ChienTruong.DAILY} trận. Quân hàm {Points.RANKS[Chars.RankOf(c) - 1]}, điểm tích lũy {Fmt.Num(c.MeritSpend)}.");
                         var why = g.SignUpWhy(npcId);
                         if (why != null) Say(why); else body.Add(Btn("Báo danh vào trận", () => { CloseNpc(); g.SignUp(bid); }, "#2d3a22"));
+                        // Hỏa Phụng Linh mỗi tuần theo quân hàm (Nguyên Soái 3, Tướng Quân 1)
+                        if (TrangBiBo.HplOf(Chars.RankOf(c)) > 0)
+                        {
+                            var hw = g.HplWhy(npcId);
+                            if (hw == null) body.Add(Btn($"Nhận {Fmt.Num(TrangBiBo.HplOf(Chars.RankOf(c)))} Hỏa Phụng Linh tuần này", () => g.HplClaim(bid), "#2d3a22")); else Say(hw);
+                        }
                     }
                 }
                 // Học trò Thợ rèn Lưu (Tương Dương): nâng trang bị sư môn bộ 3 trong hành trang lên bộ 4 (Game.SumonUp)

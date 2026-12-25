@@ -290,6 +290,11 @@ namespace LacKiem.Data
             // Cổ Linh Thạch (2/1/30368), Thái Nhất Lệnh (2/1/30687), ô 59, 60: tên, loại, lời dẫn của other.txt (bỏ câu "nhấn chuột phải sử dụng")
             [TrangBiBo.CO_LINH] = new GoodsLook { Name = "Cổ Linh Thạch", Kind = "Thần bí", Desc = "Có thể đổi nhiều loại đạo cụ.", Art = "jx2goods:59", Quality = 3 },
             [TrangBiBo.THAI_NHAT] = new GoodsLook { Name = "Thái Nhất Lệnh", Kind = "Thần bí", Desc = "Lệnh bài do Thái Nhất Huyền Thiết chế tạo, là tài liệu tất yếu để nâng cấp trang bị quý hiếm.", Art = "jx2goods:60", Quality = 3 },
+            // Thiên Cang Lệnh (2/95/204), Thiên Môn Kim Lệnh (2/1/30370), Hỏa Phụng Linh (2/1/30769), ô 61 tới 63: tên, loại, lời dẫn của other.txt,
+            // bỏ câu chỉ chỗ đổi game chưa có (Đới Tông Lương Sơn) và câu "nhấn chuột phải"
+            [TrangBiBo.CANG] = new GoodsLook { Name = "Thiên Cang Lệnh", Kind = "Thần bí", Desc = "Lệnh bài tượng trưng sự uy nghiêm, dùng nâng cấp trang bị chiến trường.", Art = "jx2goods:61", Quality = 3 },
+            [TrangBiBo.KIM] = new GoodsLook { Name = "Thiên Môn Kim Lệnh", Kind = "Thần bí", Desc = "Có thể đổi trang bị, đạo cụ quý hiếm trên giang hồ.", Art = "jx2goods:62", Quality = 3 },
+            [TrangBiBo.HPL] = new GoodsLook { Name = "Hỏa Phụng Linh", Kind = "Thần bí", Desc = "Lông vũ trên thân của Hỏa Phụng, có xác suất nâng cấp trang bị Lôi Hổ thành trang bị Hỏa Phụng.", Art = "jx2goods:63", Quality = 4 },
             [TrangBiBo.HB_DAY] = new GoodsLook { Name = "Hoàng Kim Đại Hồng Bao", Kind = "Hỉ sự", Desc = "Hoàng Kim Đại Hồng Bao, trong có chứa 999 vàng.", Art = "jx2goods:58", Quality = 3 },
         };
 
