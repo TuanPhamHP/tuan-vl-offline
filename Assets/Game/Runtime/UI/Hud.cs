@@ -858,7 +858,12 @@ namespace LacKiem.Runtime
         const string BAR_OK = "#3fd23a", BAR_LOW = "#f0a020", NAME_PC = "#f6f2e8", NAME_RED = "#ff5a4a";
         /// <summary>Tên chủ sạp ủy thác (không online): xám nhạt</summary>
         const string NAME_OFF = "#c9c2b2";
-        sealed class Tag { public VisualElement El; public Label Name; public VisualElement Bar, Fill; public string LastName; public bool Box; }
+        sealed class Tag { public VisualElement El; public Label Name; public VisualElement Bar, Fill; public string LastName; }
+        /// <summary>
+        /// Cỡ chữ nhãn tên trên đầu (người chơi, bot, NPC, quái): cỡ chữ HUD 13 nhân FONT_K, bớt 2 trên máy tính, 1 trên màn cảm ứng
+        /// (chủ dự án 25/12/2026)
+        /// </summary>
+        static float TagFont => Mathf.Round(13 * FONT_K) - (Quality.Touch ? 1 : 2);
         readonly List<Tag> tags = new List<Tag>(); int tagN;
 
         sealed class Floater { public Label L; public Vector3 W; public float T; }
@@ -887,6 +892,7 @@ namespace LacKiem.Runtime
                 var t = new Tag { El = new VisualElement { pickingMode = PickingMode.Ignore } };
                 Abs(t.El, 0, 0); t.El.style.width = 160; t.El.style.alignItems = Align.Center;
                 t.Name = Lbl("", 13, "#f0e6d0", true); t.Name.style.unityTextAlign = TextAnchor.MiddleCenter; t.Name.style.whiteSpace = WhiteSpace.NoWrap;
+                t.Name.style.fontSize = TagFont;
                 t.Name.style.unityTextOutlineWidth = 0.22f;
                 t.Bar = new VisualElement { pickingMode = PickingMode.Ignore }; t.Bar.style.width = 66; t.Bar.style.height = 6; t.Bar.style.backgroundColor = C("#000000", 0.7f); t.Bar.style.marginTop = 2;
                 t.Bar.style.borderLeftWidth = t.Bar.style.borderRightWidth = t.Bar.style.borderTopWidth = t.Bar.style.borderBottomWidth = 1;
@@ -904,16 +910,10 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>barCol khác null thì thanh máu tô màu đó (chế độ PK), không đổi sang vàng cam khi máu thấp</summary>
-        void PutTag(Vector3 world, string name, string col, double hp, double max, bool bar, bool box = false, string barCol = null)
+        /// <summary>Nhãn tên trên đầu: chữ viền tối, không hộp nền (chủ dự án 25/12/2026 bỏ nền tối của tên bot giang hồ); thanh máu nếu bar</summary>
+        void PutTag(Vector3 world, string name, string col, double hp, double max, bool bar, string barCol = null)
         {
             var t = GetTag();
-            // Tên bot giang hồ có nền tối bo góc để phân biệt với NPC, quái (chủ dự án 23/12/2026)
-            if (t.Box != box)
-            {
-                t.Box = box; t.Name.style.backgroundColor = box ? C("#0a0705", 0.62f) : Color.clear;
-                t.Name.style.paddingLeft = t.Name.style.paddingRight = box ? 6 : 0; t.Name.style.paddingTop = t.Name.style.paddingBottom = box ? 1 : 0;
-                t.Name.style.borderTopLeftRadius = t.Name.style.borderTopRightRadius = t.Name.style.borderBottomLeftRadius = t.Name.style.borderBottomRightRadius = box ? 4 : 0;
-            }
             if (t.LastName != name) { t.Name.text = name; t.LastName = name; }
             t.Name.style.color = C(col);
             t.Bar.style.display = bar ? DisplayStyle.Flex : DisplayStyle.None;
@@ -994,13 +994,19 @@ namespace LacKiem.Runtime
         void Overlay(Game g, float dt, float al)
         {
             if (root.panel == null || app.View.Cam == null) return;
-            // Máy quay đang ở đảo Tiểu Thế Giới: nhãn của map ngoài nằm ngoài khung, ẩn hết
-            if (Island) { for (int i = 0; i < tags.Count; i++) if (tags[i].El.style.display != DisplayStyle.None) tags[i].El.style.display = DisplayStyle.None; return; }
+            // Máy quay đang ở đảo Tiểu Thế Giới: nhãn tên, bảng hiệu sạp, bong bóng chat của map ngoài nằm ngoài khung, ẩn hết
+            if (Island)
+            {
+                for (int i = 0; i < tags.Count; i++) if (tags[i].El.style.display != DisplayStyle.None) tags[i].El.style.display = DisplayStyle.None;
+                for (int i = 0; i < signs.Count; i++) if (signs[i].El.style.display != DisplayStyle.None) signs[i].El.style.display = DisplayStyle.None;
+                for (int i = 0; i < bubs.Count; i++) if (bubs[i].El.style.display != DisplayStyle.None) bubs[i].El.style.display = DisplayStyle.None;
+                return;
+            }
             tagN = 0;
             var p = g.Player; var pp = WorldView.PosOf(p, al);
             // Model 3D cao Hero3D.HEIGHT_UP đơn vị đứng; chấm tròn cũ thấp hơn nhiều
             float headZ = app.View != null && app.View.HeroIs3D ? Crowd3D.Head(1f) + (g.Riding ? Hero3D.RIDE_HEAD * Hero3D.HEIGHT_UP * Iso.UP : 0) : 0.9f * WorldView.SizeOf(p) + 0.08f;
-            PutTag(Iso.W(pp.x, pp.y, headZ), p.Name, PkPanel.Col(g.PkMode, g.PkNewbie), p.Hp, p.St.HpMax, true, false, PkBar(g.PkMode, g.PkNewbie, g.PkPts));
+            PutTag(Iso.W(pp.x, pp.y, headZ), p.Name, PkPanel.Col(g.PkMode, g.PkNewbie), p.Hp, p.St.HpMax, true, PkBar(g.PkMode, g.PkNewbie, g.PkPts));
             bubN = 0; signN = 0;
             if (g.MyStallOn) PutSign(Iso.W(pp.x, pp.y, headZ), g.MyStallSign);
             if (g.MeBubble is string mb) PutBubble(Iso.W(pp.x, pp.y, headZ), mb, g.MyStallOn ? SIGN_H : 0);
@@ -1017,7 +1023,7 @@ namespace LacKiem.Runtime
                 var ap = WorldView.PosOf(a, al); var w = Iso.W(ap.x, ap.y, app.View.HeroIs3D ? Crowd3D.Head(1f) : app.View.MobHeadZ(a));
                 if (Mathf.Abs(w.x - cp.x) > half || Mathf.Abs(w.y - cp.y) > halfH) continue;
                 string pm = g.PcPkMode(a); bool nb = g.PcNewbie(a); string bc = PkBar(pm, nb, g.PcPkPts(a));
-                PutTag(w, a.Hp > 0 ? a.Name : $"{a.Name} (gục)", PkPanel.Col(pm, nb), Math.Max(0, a.Hp), a.St.HpMax, g.PcHostile(a) || a.Hp < a.St.HpMax || bc != null, true, bc);
+                PutTag(w, a.Hp > 0 ? a.Name : $"{a.Name} (gục)", PkPanel.Col(pm, nb), Math.Max(0, a.Hp), a.St.HpMax, g.PcHostile(a) || a.Hp < a.St.HpMax || bc != null, bc);
                 var sg = g.PcSign(a); if (sg != null) PutSign(w, sg);
                 if (g.PcBubble(a) is string b) PutBubble(w, b, sg != null ? SIGN_H : 0);
             }
@@ -1027,7 +1033,7 @@ namespace LacKiem.Runtime
                 if (a.Look == null) continue;
                 var w = Iso.W(a.X, a.Y, app.View.HeroIs3D ? Crowd3D.Head(1f) * 0.72f : app.View.MobHeadZ(a));
                 if (Mathf.Abs(w.x - cp.x) > half || Mathf.Abs(w.y - cp.y) > halfH || !app.View.OffShown(a)) continue;
-                PutTag(w, a.Name, NAME_OFF, 1, 1, false, true);
+                PutTag(w, a.Name, NAME_OFF, 1, 1, false);
                 var sg = g.PcSign(a); if (sg != null) PutSign(w, sg);
             }
             for (int i = bubN; i < bubs.Count; i++) if (bubs[i].El.style.display != DisplayStyle.None) bubs[i].El.style.display = DisplayStyle.None;
