@@ -72,6 +72,71 @@
           + (lkLog.length ? '\n\nConsole gần nhất:\n' + lkLog.join('\n') : '');
         document.getElementById('loi-n').textContent = navigator.userAgent + ' · ' + innerWidth + '×' + innerHeight + ' · dpr ' + window.lkDpr;
       }
+
+      // Tệp data tách phần (docs/deploy-web.md mục 4): Cloudflare không nhận tệp quá 25 MiB, nên BuildWeb.SplitData giải nén tệp data,
+      // cắt thành các phần không quá 20 MiB, nén Brotli lại từng phần thành Build/<tên>.data.<n>.unityweb và ghi danh sách vào lkParts.
+      // Loader của Unity vẫn tải dataUrl như cũ; fetch dưới đây trả về các phần nối lại thành một luồng đã giải nén (Content-Length là
+      // tổng cỡ thật để thanh tải chạy đúng), Unity tự lưu đệm bản ghép (Data Caching). Máy chủ gửi Content-Encoding: br (Cloudflare đọc
+      // _headers) thì trình duyệt tự giải nén từng phần; không gửi (python http.server khi thử cục bộ) thì giải nén bằng Brotli.js của Unity.
+      var lkParts = null; // BuildWeb.SplitData thay dòng này, đừng sửa
+      if (lkParts) (function () {
+        var goc = window.fetch.bind(window), dich = new URL(lkParts.url, location.href).href, boGiai = null;
+        function hong(m) { console.error('[LacKiem] ' + m); return new Error(m); }
+        // Bộ giải nén Brotli bằng JS (Brotli.js của Unity, cùng bộ loader dùng khi Decompression Fallback), chỉ nạp khi cần
+        function brotli() {
+          return boGiai || (boGiai = goc(lkParts.br).then(function (r) {
+            if (!r.ok) throw hong('Không tải được ' + lkParts.br + ' (HTTP ' + r.status + ')');
+            return r.text();
+          }).then(function (s) { return new Function(s + '\nreturn require("decompress.js");')(); }));
+        }
+        // Một phần: Response khi trình duyệt đã giải nén (đọc dần), Uint8Array khi phải tự giải nén
+        function phan(p) {
+          return goc(p[0], { credentials: 'same-origin' }).then(function (r) {
+            if (!r.ok) throw hong('Không tải được ' + p[0] + ' (HTTP ' + r.status + ')');
+            if (/br/.test(r.headers.get('Content-Encoding') || '')) return r;
+            return r.arrayBuffer().then(function (b) {
+              var u = new Uint8Array(b);
+              if (u.length === p[1]) return u;
+              return brotli().then(function (giai) {
+                var o = giai(u);
+                if (!o || o.length !== p[1]) throw hong('Giải nén hỏng ' + p[0] + ': ' + (o ? o.length : 0) + ' byte, cần ' + p[1]);
+                return o;
+              });
+            });
+          });
+        }
+        window.fetch = function (input, init) {
+          var u = typeof input === 'string' ? input : input && input.url;
+          if (!u || new URL(u, location.href).href !== dich) return goc(input, init);
+          var tong = 0, cac = lkParts.parts.map(function (p) { tong += p[1]; var x = phan(p); x.catch(function () {}); return x; });
+          var dau = { 'Content-Type': 'application/octet-stream', 'Content-Length': String(tong) };
+          if (typeof ReadableStream === 'undefined')
+            return Promise.all(cac.map(function (x) { return x.then(function (v) { return v instanceof Uint8Array ? v : v.arrayBuffer(); }); }))
+              .then(function (bs) { return new Response(new Blob(bs), { status: 200, headers: dau }); });
+          // Tải song song, đọc lần lượt; đếm byte từng phần để báo rõ khi máy chủ trả tệp sai
+          var i = 0, rd = null, n = 0;
+          var body = new ReadableStream({
+            pull: function (ctl) {
+              function tiep() {
+                if (rd) return rd.read().then(function (x) {
+                  if (!x.done) { n += x.value.length; ctl.enqueue(x.value); return; }
+                  rd = null;
+                  if (n !== lkParts.parts[i - 1][1]) throw hong(lkParts.parts[i - 1][0] + ' có ' + n + ' byte sau giải nén, cần ' + lkParts.parts[i - 1][1]);
+                  return tiep();
+                });
+                if (i >= cac.length) { ctl.close(); return; }
+                return cac[i++].then(function (v) {
+                  n = 0;
+                  if (v instanceof Uint8Array) { ctl.enqueue(v); return; }
+                  rd = v.body.getReader(); return tiep();
+                });
+              }
+              return tiep();
+            }
+          });
+          return Promise.resolve(new Response(body, { status: 200, headers: dau }));
+        };
+      })();
     </script>
     <script src="Build/{{{ LOADER_FILENAME }}}"></script>
     <script>

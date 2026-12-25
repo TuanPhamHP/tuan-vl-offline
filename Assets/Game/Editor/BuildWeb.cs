@@ -69,6 +69,7 @@ namespace LacKiem.EditorTools
 
             if (!CopyJxMaps()) return false;
             CopyJx2Items();
+            if (!SplitData()) return false;
             WriteHeaders();
             return Report(sum);
         }
@@ -480,7 +481,99 @@ namespace LacKiem.EditorTools
             return "application/octet-stream";
         }
 
-        /// <summary>In cỡ từng tệp trong Build/web/Build; tệp quá 25 MiB thì báo lỗi (Cloudflare không nhận)</summary>
+        /// <summary>Cỡ tối đa mỗi phần của tệp data trước khi nén lại (SplitData). Brotli không làm phần nén lớn hơn bản gốc quá vài byte,
+        /// nên mỗi phần nén luôn dưới LIMIT với lề rộng, dù tranh, model trong Resources còn tăng tới đâu.</summary>
+        const long PART = 20L * 1024 * 1024;
+        const string DATA_EXT = ".data.unityweb";
+        /// <summary>Dòng trong index.html của template mà SplitData thay bằng danh sách phần</summary>
+        const string PARTS_MARK = "var lkParts = null;";
+
+        /// <summary>
+        /// Tách tệp data cho vừa trần 25 MiB mỗi tệp (docs/deploy-web.md mục 4). Tranh, model trong Resources nằm chung một tệp
+        /// resources.assets bên trong tệp data, nên Progressive Asset Loading của Unity không chia nhỏ được. Tệp data nén lớn hơn PART thì
+        /// giải nén bằng brotli đi kèm Unity, cắt thành các phần bằng nhau không quá PART, nén Brotli lại từng phần (song song, chất lượng 11)
+        /// thành Build/&lt;tên&gt;.data.&lt;n&gt;.unityweb, giải nén thử để so từng byte, xóa tệp gốc, chép Brotli.js của Unity thành
+        /// Build/brotli.js (giải nén khi máy chủ không gửi Content-Encoding, như lúc thử cục bộ), rồi ghi danh sách phần vào dòng lkParts
+        /// của index.html. Template trả các phần nối lại khi loader tải dataUrl, nên loader, Data Caching, thanh tải chạy như tệp liền.
+        /// </summary>
+        static bool SplitData()
+        {
+            string dir = Path.Combine(OUT, "Build");
+            var found = Directory.GetFiles(dir, "*" + DATA_EXT);
+            if (found.Length == 0) { Debug.LogWarning("[LacKiem] Không có tệp *" + DATA_EXT + " (nén khác Brotli?), không tách tệp data."); return true; }
+            if (found.Length > 1) { Debug.LogError("[LacKiem] Có nhiều tệp *" + DATA_EXT + " trong " + dir); return false; }
+            string data = found[0], name = Path.GetFileName(data), stem = name.Substring(0, name.Length - DATA_EXT.Length);
+            long size = new FileInfo(data).Length;
+            if (size <= PART) { Debug.Log($"[LacKiem] Tệp data {size / 1048576.0:0.00} MiB, không cần tách."); return true; }
+            string tools = Path.Combine(BuildPipeline.GetPlaybackEngineDirectory(BuildTarget.WebGL, BuildOptions.None), "BuildTools");
+            bool win = Application.platform == RuntimePlatform.WindowsEditor;
+            string bro = Path.Combine(tools, "Brotli", win ? "win_x86_64" : Application.platform == RuntimePlatform.OSXEditor ? "macos" : "linux_x86_64", win ? "brotli.exe" : "brotli");
+            string js = Path.Combine(tools, "UnityLoader", "Brotli.js");
+            if (!File.Exists(bro) || !File.Exists(js)) { Debug.LogError("[LacKiem] Không thấy brotli hoặc Brotli.js của Unity trong " + tools + ", không tách được tệp data."); return false; }
+            string html = Path.Combine(OUT, "index.html"), page = File.ReadAllText(html);
+            int mark = page.IndexOf(PARTS_MARK, StringComparison.Ordinal);
+            if (mark < 0 || page.IndexOf(PARTS_MARK, mark + 1, StringComparison.Ordinal) >= 0 || !page.Contains("\"Build/" + name + "\""))
+            { Debug.LogError("[LacKiem] index.html phải có đúng một dòng \"" + PARTS_MARK + "\" và dataUrl Build/" + name + " (template Assets/WebGLTemplates/LacKiem)."); return false; }
+
+            const string TMP = "Temp/tach-data";
+            if (Directory.Exists(TMP)) Directory.Delete(TMP, true);
+            Directory.CreateDirectory(TMP);
+            string raw = Path.Combine(TMP, "data");
+            if (!Brotli(bro, "--decompress", data, raw)) return false;
+            byte[] all = File.ReadAllBytes(raw);
+            int n = (int)((all.Length + PART - 1) / PART), step = (all.Length + n - 1) / n;
+            var outs = new string[n]; var lens = new int[n]; var procs = new System.Diagnostics.Process[n];
+            for (int k = 0; k < n; k++)
+            {
+                lens[k] = Math.Min(step, all.Length - k * step);
+                string seg = Path.Combine(TMP, "phan" + k);
+                using (var f = File.Create(seg)) f.Write(all, k * step, lens[k]);
+                outs[k] = Path.Combine(dir, $"{stem}.data.{k + 1}.unityweb");
+                procs[k] = StartBrotli(bro, $"--quality 11 --force --input \"{seg}\" --output \"{outs[k]}\"");
+            }
+            bool ok = true;
+            for (int k = 0; k < n; k++)
+            {
+                procs[k].WaitForExit();
+                if (procs[k].ExitCode != 0) { Debug.LogError($"[LacKiem] brotli nén phần {k + 1} lỗi, mã {procs[k].ExitCode}."); ok = false; }
+                procs[k].Dispose();
+            }
+            if (!ok) return false;
+            // Giải nén thử từng phần, so từng byte với tệp data gốc
+            for (int k = 0; k < n; k++)
+            {
+                string back = Path.Combine(TMP, "thu" + k);
+                if (!Brotli(bro, "--decompress", outs[k], back)) return false;
+                var b = File.ReadAllBytes(back);
+                bool same = b.Length == lens[k];
+                for (int i = 0; same && i < b.Length; i++) same = b[i] == all[k * step + i];
+                if (!same) { Debug.LogError($"[LacKiem] Phần {k + 1} của tệp data giải nén ra không khớp bản gốc."); return false; }
+            }
+            File.Delete(data);
+            File.Copy(js, Path.Combine(dir, "brotli.js"), true);
+            var sb = new StringBuilder("var lkParts = {\"url\":\"Build/").Append(name).Append("\",\"br\":\"Build/brotli.js\",\"parts\":[");
+            for (int k = 0; k < n; k++) sb.Append(k > 0 ? "," : "").Append("[\"Build/").Append(Path.GetFileName(outs[k])).Append("\",").Append(lens[k]).Append(']');
+            sb.Append("]};");
+            File.WriteAllText(html, page.Replace(PARTS_MARK, sb.ToString()), new UTF8Encoding(false));
+            Directory.Delete(TMP, true);
+            Debug.Log($"[LacKiem] Tách tệp data: {size / 1048576.0:0.00} MiB nén ({all.Length / 1048576.0:0.00} MiB gốc) thành {n} phần "
+                + string.Join(", ", outs.Select(o => $"{new FileInfo(o).Length / 1048576.0:0.00} MiB")) + $" (mỗi phần tối đa {PART / 1048576} MiB trước khi nén).");
+            return true;
+        }
+
+        static System.Diagnostics.Process StartBrotli(string exe, string args) =>
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, args) { UseShellExecute = false, CreateNoWindow = true });
+
+        static bool Brotli(string exe, string mode, string input, string output)
+        {
+            using var p = StartBrotli(exe, $"{mode} --force --input \"{input}\" --output \"{output}\"");
+            p.WaitForExit();
+            if (p.ExitCode == 0) return true;
+            Debug.LogError($"[LacKiem] brotli {mode} {input} lỗi, mã {p.ExitCode}.");
+            return false;
+        }
+
+        /// <summary>In cỡ từng tệp trong Build/web/Build; tệp nào của bản web (kể cả StreamingAssets) quá 25 MiB thì báo lỗi (Cloudflare không nhận)</summary>
         static bool Report(BuildSummary sum)
         {
             var dir = Path.Combine(OUT, "Build"); bool ok = true; long total = 0;
@@ -492,6 +585,16 @@ namespace LacKiem.EditorTools
                 sb.Append($"  {n / 1048576.0,8:0.00} MiB  {Path.GetFileName(f)}{(big ? "  ← QUÁ 25 MiB" : "")}\n");
             }
             sb.Append($"  Tổng {total / 1048576.0:0.00} MiB");
+            // Các tệp còn lại (StreamingAssets: gói tranh, động tác, model NPC, map JX2, bảng đồ…) cũng phải dưới trần
+            long top = 0; string topName = "";
+            foreach (var f in Directory.GetFiles(OUT, "*", SearchOption.AllDirectories))
+            {
+                if (Path.GetDirectoryName(Path.GetFullPath(f)) == Path.GetFullPath(dir)) continue;
+                long n = new FileInfo(f).Length;
+                if (n > LIMIT) { ok = false; sb.Append($"\n  {n / 1048576.0,8:0.00} MiB  {Path.GetRelativePath(OUT, f)}  ← QUÁ 25 MiB"); }
+                if (n > top) { top = n; topName = Path.GetRelativePath(OUT, f); }
+            }
+            sb.Append($"\n  Tệp lớn nhất ngoài Build/: {top / 1048576.0:0.00} MiB {topName}");
             if (ok) Debug.Log(sb.ToString());
             else Debug.LogError(sb + "\nCó tệp quá 25 MiB, Cloudflare Pages/Workers không nhận. Xem docs/deploy-web.md mục Tệp quá 25 MiB.");
             return ok;
