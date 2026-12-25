@@ -24,7 +24,7 @@ namespace LacKiem.Data
         /// <summary>Bốn trụ phong ấn (Ưng, Long, Phượng, Hổ; tọa độ thô, ô chặn): chỉ để vẽ cảnh phá ấn đầu mỗi ải</summary>
         public static readonly double[] SEALS = { 60.33, 54.67, 60.33, 71.33, 77, 71.33, 77.33, 54.33 };
         /// <summary>Hắc Tổng Quản ở Phượng Tường (1699, 3059) và chỗ ra khi rời phó bản (1706, 3060)</summary>
-        public static readonly double[] HTQ = { 115.5, 155.5 }, EXIT = { 118.5, 153.5 };
+        public static readonly double[] HTQ = { 113.5, 157.5 }, EXIT = { 113.5, 151.5 };
         /// <summary>Mẫu NPC theo khóa (cột tên mẫu của npcs.txt, bản Thường)</summary>
         public static readonly Dictionary<string, YvMob> MOBS = new Dictionary<string, YvMob>
         {

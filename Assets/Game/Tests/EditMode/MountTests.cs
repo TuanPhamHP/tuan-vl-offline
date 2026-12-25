@@ -37,7 +37,8 @@ namespace LacKiem.Tests
                 Assert.IsFalse(m.Model.Contains("龙舟") || m.Model.StartsWith("花轿") || m.Model.StartsWith("火炬装"), m.Id);
                 Assert.IsFalse(string.IsNullOrEmpty(m.Name), m.Id); Assert.AreEqual(10, m.Lvl, m.Id + " cấp yêu cầu theo bản rời");
                 Assert.IsTrue(m.Tier >= 1 && m.Tier <= 10 && m.Dur > 0 && m.SpeedP >= 0 && m.SpeedP <= 1.4 + 1e-9, m.Id);
-                Assert.IsTrue(m.Draw.StartsWith("马"), m.Id + " kiểu vẽ phải là ngựa đã nhập");
+                // Vẽ bằng bộ ngựa: ngựa 马xx, thú khung ngựa (A1) theo đúng kiểu của nó, thú đặc biệt khác theo ngựa gần nhất khi bộ của Kind chưa có
+                Assert.IsTrue(m.Draw.StartsWith("马") || (m.Draw == m.Model && m.Kind == "" && m.AniPath == ""), m.Id + " kiểu vẽ phải là ngựa đã nhập");
                 Assert.AreEqual(m.Special, !m.Model.StartsWith("马"), m.Id);
                 if (m.NoSkill) Assert.IsFalse(m.War, m.Id + " chiến mã Dương Môn vẫn ra chiêu được");
                 foreach (var b in m.Base) Assert.IsTrue(Mounts.SplitLine(b, out _, out _), m.Id + " dòng " + b);
@@ -67,6 +68,49 @@ namespace LacKiem.Tests
             Assert.IsNotNull(Mounts.UseWhy(s, "thieulam", 50), "phái khác cưỡi ngựa Dương Gia"); Assert.IsNotNull(Mounts.UseWhy(s, "duonggia", 9), "chưa đủ cấp");
             Assert.IsNull(Mounts.UseWhy(s, "duonggia", 10));
             var rc = new Char { Sect = "thieulam", Lvl = 60 }; Assert.IsNotNull(Mounts.UseWhy(kl, rc), "Kỳ Lân chưa chuyển sinh"); rc.Rebirth = 1; Assert.IsNull(Mounts.UseWhy(kl, rc));
+        }
+
+        [Test]
+        public void BangClientGhepBaNhanh()
+        {
+            // Bảng 0f0d83de ghép shiina → update_c → settings (docs/thiet-ke/thu-cuoi.md mục 12.1): shiina thiếu Mao Ngưu, Hổ, Lân Sư, Hoa sen
+            var bh = Mounts.Get("ma30009"); Assert.AreEqual("hu1", bh.AniPath); Assert.AreEqual("hu1", bh.Kind); Assert.IsTrue(bh.HideWeapon, "Bạch Hổ chuyển sinh ẩn vũ khí");
+            Assert.AreEqual("hu1", Mounts.Get("ma30011").Kind);
+            var mn = Mounts.Get("ma30006"); Assert.AreEqual("maoniu", mn.Kind); Assert.AreEqual(50, mn.Height); Assert.IsTrue(mn.HideWeapon);
+            Assert.AreEqual("NianShou", Mounts.Get("ma30044").Kind, "Lân Sư"); Assert.AreEqual("lianhuazuo", Mounts.Get("ma30051").Kind, "Hoa sen");
+            // shiina để trống HideWeapon, Height thì lấy update_c: Chiến Tượng, Ngọc Kỳ Lân, phi kiếm đời đầu
+            var cv = Mounts.Get("ma30033"); Assert.AreEqual("xiang", cv.Kind); Assert.AreEqual(100, cv.Height); Assert.IsTrue(cv.HideWeapon);
+            Assert.IsTrue(Mounts.Get("ma10107").HideWeapon, "Thiếu Dương Thất Tinh Kiếm");
+            // Diều Bay ẩn người cưỡi; cưỡi đôi chỉ có ở bảng update_c (ngựa chuẩn được, thú đặc biệt phần lớn không)
+            Assert.IsTrue(Mounts.Get("ma30053").HideNpc); Assert.AreEqual(2, Mounts.ALL.Count(m => m.HideNpc));
+            Assert.IsTrue(Mounts.Get("ma1").DoubleRide); Assert.IsFalse(Mounts.Get("ma30001").DoubleRide);
+            // Thú khung ngựa không AniPath (Ngựa vằn, Bạch Hiểu…, chiến mã Nữ Chân, Liêu, Tây Hạ): vẽ bằng bộ ngựa đúng kiểu
+            var a1 = Mounts.ALL.Where(m => m.Special && m.Kind == "" && m.Draw == m.Model).Select(m => m.Id).ToList();
+            Assert.AreEqual(15, a1.Count, string.Join(",", a1)); Assert.Contains("ma166", a1); Assert.Contains("ma141", a1); Assert.Contains("ma30212", a1);
+            // Long Mã 1–6 không có tài nguyên trong source: vẽ bằng ngựa gần nhất, không Kind, icon dự phòng
+            foreach (var id in new[] { "ma276", "ma277", "ma278", "ma279", "ma280", "ma281" })
+            { var lm = Mounts.Get(id); Assert.AreEqual("", lm.Kind, id); Assert.IsTrue(lm.Draw.StartsWith("马"), id); Assert.IsNull(lm.Icon, id); }
+            // Thú có lưới riêng mang Kind (thư mục động tác); 马20 Phù Dực vẽ bằng bộ ngựa
+            Assert.AreEqual(317, Mounts.ALL.Count(m => m.Kind != ""), "thú có bộ riêng"); Assert.AreEqual(74, Mounts.ALL.Where(m => m.Kind != "").Select(m => m.Kind).Distinct().Count());
+            Assert.AreEqual("马20", Mounts.Get("ma39").Draw); Assert.AreEqual("", Mounts.Get("ma39").Kind);
+            // Hiệp Dực 21 mượn icon của Hiệp Dực 50
+            Assert.IsNotNull(Mounts.Get("ma21").Icon); Assert.AreEqual(Mounts.Get("ma50").Icon, Mounts.Get("ma21").Icon);
+            Assert.AreEqual(414, Mounts.ALL.Count(m => m.Icon != null), "chỉ Long Mã 1–6 thiếu icon");
+        }
+
+        [Test]
+        public void YeuQuyetNguMaThuatTangTocLenNgua()
+        {
+            if (!Jx2Books.LoadDefault()) Assert.Ignore("chưa có Jx2Data/books.tsv, jue.tsv");
+            // Yếu quyết 322 Ngự-Dương Gia Ngự Mã Thuật: state_mounting_speed_add 200 nhân dòng hỗ trợ phòng ngự của mật tịch (mục 12.3)
+            var j = Jx2Books.Jue(322); Assert.IsNotNull(j); Assert.AreEqual("state_mounting_speed_add", j.Fx[0].Magic); Assert.IsTrue(Game.JueLive(j.Fx[0]));
+            var g = Test("duonggia", "jx17"); double v0 = g.MountSpeedAdd(); Assert.AreEqual(400, v0, 1e-9);
+            var b = g.GainBook(21); Assert.IsTrue(g.BookEquip(b.Id), "mang Trấn Quân Mật tịch"); b.Pg = 4; b.S[3] = 50;
+            g.GainJue(322); Assert.IsTrue(g.JueInsert(322), g.JueWhy(322));
+            double add = System.Math.Truncate(200 * g.JueS(4) / 100); Assert.Greater(add, 0);
+            Assert.AreEqual(v0 + add, g.MountSpeedAdd(), 1e-9); Assert.AreEqual(add, g.JueMountSpeed, 1e-9);
+            Assert.AreEqual(System.Math.Max(1, System.Math.Floor(MountRules.MOUNT_FRAMES / (100 + v0 + add))) / Jx2Combat.FPS, g.MountTime(), 1e-9);
+            g.BookOff(); Assert.AreEqual(v0, g.MountSpeedAdd(), 1e-9, "cất sách thì mất tác dụng");
         }
 
         [Test]

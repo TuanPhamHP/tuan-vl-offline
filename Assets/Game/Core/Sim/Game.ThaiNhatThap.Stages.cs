@@ -684,14 +684,11 @@ namespace LacKiem.Sim
         /// <summary>Quái đang mang vòng sáng 1336 (mẫu server có chiêu này ở cấp 12)</summary>
         readonly HashSet<double> auraMobs = new HashSet<double>();
         double auraT;
-        /// <summary>
-        /// Đánh dấu m mang vòng sáng 1336 cấp lv (NPC光环持续.lua): mọi cấp miễn khống chế, miễn đẩy lùi; cấp lan chiêu con theo bảng
-        /// state_diffuse_skill_effect (NpcAura.SUB): cấp 12 tỏa Boss tiêu phòng (boss削防.lua) ở đây, các cấp khác do phó bản dùng tự xử
-        /// </summary>
-        void NpcAuraOn(Actor m, int lv = NpcAura.BOSS_LV)
+        /// <summary>Đánh dấu m mang vòng sáng 1336: miễn khống chế, miễn đẩy lùi, tỏa Boss tiêu phòng (NPC光环持续.lua, boss削防.lua)</summary>
+        void NpcAuraOn(Actor m)
         {
             AddBuff(m, new Buff { Id = "npc_aura", Name = "Vòng sáng duy trì", Good = true, Immune = 1 });
-            if (lv == NpcAura.BOSS_LV) auraMobs.Add(m.Id);
+            auraMobs.Add(m.Id);
         }
         /// <summary>
         /// Mỗi nửa giây: người chơi, đồng đội đứng trong NpcAura.R ô quanh quái mang vòng sáng (thuộc phó bản mine) bị Boss tiêu phòng 1425: mất

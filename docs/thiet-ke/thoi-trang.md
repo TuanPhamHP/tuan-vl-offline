@@ -129,9 +129,9 @@ Bảng tra nguồn đầy đủ (đường dẫn từng dòng) ở `~/personal/l
 | Vật liệu | Nguồn server còn chạy | Nguồn đã tắt, sự kiện | Game |
 |---|---|---|---|
 | Cổ Linh Thạch 2/1/30368 | không có (chỉ GM) | Thông Thiên Huyễn Cảnh lá miễn phí (switch 4 tắt), gtask 83, Thiên Tầm Tháp 2016, sự kiện VNG | Lá miễn phí Kim Rương Vạn Kiếm Trũng (chủ dự án chốt 25/12/2026, `TrangBiBo.ClChance`) |
-| Cổ Linh Ngọc 2/1/30369 | không có | gtask 84 "Vượt Thông Thiên Huyễn Cảnh 4 lần" (tuần, 12 triệu kinh nghiệm + 2 Cổ Linh Ngọc), Thiên Tầm Tháp 2016, sự kiện | **[Đ]** Nhiệm vụ tuần thứ năm ở Hắc Tổng Quản theo gtask 84: thông quan Vạn Kiếm Trũng 4 lần trong tuần, trả được 12 triệu kinh nghiệm JX2 và 2 Cổ Linh Ngọc không khóa (`VanKiemTrungCards.TASKS`, `docs/thiet-ke/van-kiem-trung.md` mục 4) |
+| Cổ Linh Ngọc 2/1/30369 | không có | gtask 84 "Vượt Thông Thiên Huyễn Cảnh 4 lần" (tuần, 12 triệu kinh nghiệm + 2 Cổ Linh Ngọc), Thiên Tầm Tháp 2016, sự kiện | Chờ vòng sau (nhiệm vụ tuần ở Hắc Tổng Quản, mục 14) |
 | Khắc bản 2/1/30373 | tiệm 3029 (1 Huân chương anh hùng), tiệm 3001 (30 Cổ Linh Thạch) | Thông Thiên Huyễn Cảnh nhóm tạp vật, Lương Sơn rương IB (chú thích), Olympic 2016 | Hai tiệm đổi ở mục Vật liệu |
-| Thiên Huyễn Khắc Bản cấp 1, 2 | tiệm 3026 (Ma Tinh + vàng) | Rương Lương Sơn `box.lua` tClause4 (cấp 1, 0,5%): không chạy, vì `tMission:dropBox` chỉ gắn `box.lua` khi nIB = 0 mà mọi lời gọi như vậy đã bị chú thích, chỉ còn Rương Hảo Hán (`box_ib.lua`); 3v3, Olympic, sự kiện | Tiệm 3026 ở mục Vật liệu (Ma Tinh từ thưởng 7 lượt Tàng Kiếm) |
+| Thiên Huyễn Khắc Bản cấp 1, 2 | tiệm 3026 (Ma Tinh + vàng); cấp 1 ở rương thường Lương Sơn 0,5% | 3v3, Olympic, sự kiện | Tiệm 3026 ở mục Vật liệu (Ma Tinh từ thưởng 7 lượt Tàng Kiếm); Lương Sơn chờ |
 | Thiên Huyễn Khắc Bản cấp 3 | không có | sự kiện | Chờ |
 | Tinh Hoa Uẩn Linh cấp 4–6 | tiệm danh vọng 3074–3076, tách uẩn linh cùng cấp, thưởng mùa 3v3 (Tinh Hoa 6), thẻ VIP | cdkey 2017, sự kiện | Tách (mục Ngăn, gần Chủ tiệm vũ khí); tiệm danh vọng chờ ba danh vọng; 3v3, thẻ VIP chờ |
 | Huân chương anh hùng 2/1/30499 | chiến trường, Vạn Kiếm Trũng, Lương Sơn, Địa Huyền Cung, Thái Nhất Tháp, Thiên Môn Trận… | | Đã có (chiến trường, Vạn Kiếm Trũng, Kiếm Đãng) |
@@ -161,7 +161,7 @@ Bảng tra nguồn đầy đủ (đường dẫn từng dòng) ở `~/personal/l
 - **Bảng Nhân vật**: khối "Ngoại trang" ba ô (nón, áo, quần) giống khối Văn Sức (`CharPanel.VsBlock`), có nút "Hiển thị ngoại trang" (ấn icon, bật tắt), dòng Mị lực (điểm và tên cấp theo giới tính), nút mở Tủ áo. Chọn ô thì mở thẻ đồ có nút "Tháo ra" như ô thường. Bản điện thoại đặt khối ở cột thuộc tính.
 - **Thẻ đồ** của ngoại trang: dòng loại "Ngoại trang · Nón", dòng "Không có thuộc tính" khi chưa gắn uẩn linh, dòng uẩn linh (tên nhóm, cấp, các hiệu ứng), hạn dùng, yêu cầu (cấp, giới, phái), "Đã khóa".
 - **Bảng Tủ áo** (`TuAoPanel`, id `tuao`) năm thẻ: Bán (danh sách món đúng dáng theo nhóm, lọc theo phần, ba nút giá theo hạn, chọn món thì thẻ đồ xem trước), Đã có (món đã lưu, chọn phối phương uẩn linh cho từng phần, nút Lấy ra), Thu thập (ngoại trang trong túi, nút Thu vào), Thú cưỡi (ngựa đang có, mị lực), Uẩn Linh. Thẻ Uẩn Linh có dải vật liệu đang có và sáu mục: Ngăn (uẩn linh đang giữ với nút Khảm lên phần đang mặc, Lưu phối phương, Phân giải ra Tinh Hoa cho cấp 4–6; phối phương đã lưu), Tụ Bảo (cấp 1–3), Thiên Huyễn (cấp 1–3), Tinh Hoa (cấp 4–6), Danh vọng (khóa), Vật liệu (Khắc bản, Thiên Huyễn Khắc Bản); bộ lọc phần Nón, Áo, Quần dùng chung, chọn cấp bằng thẻ nhỏ. Vật liệu trong Túi đồ có nút Mở vào đúng mục. Trên cùng là Điểm Tiếu Y và Mị lực (điểm, tên cấp, mốc cấp sau). DevShot `char_tt`, `char_tt+`, `bag_tt`; bảng Tủ áo chụp bằng `-lk-panel tuao`.
-- Nút theo `nut-kiem-hiep` (ấn icon qua `UiIcons`, nút lớn `UiArt.Gold`). Nút của thẻ Uẩn Linh dùng nhãn khớp ấn sẵn có (Đổi, Khảm, Lưu, Phân giải, Xác nhận; nút Mở ở Túi đồ), vật liệu dùng icon client, nên Uẩn Linh không cần tranh hay ấn mới của agent thiết kế.
+- Nút theo `nut-kiem-hiep` (ấn icon qua `UiIcons`, nút lớn `UiArt.Gold`).
 
 ## 12. Ảnh hưởng tới save và sim
 
@@ -183,14 +183,13 @@ Bảng tra nguồn đầy đủ (đường dẫn từng dòng) ở `~/personal/l
 | V7c | Nguồn Cổ Linh Ngọc (nhiệm vụ tuần ở Hắc Tổng Quản theo gtask 84) |
 | V8 | Chuyển sinh tặng bộ có dòng: chưa làm (mục 14) |
 
-Trạng thái ngày 26/12/2026: V1 (1c53cd3), V2 và V3 (8f689c5), V4 tới V6 (60af339), V7 (fe2d62d), V7b (14dcfe8), V7c (58fbf6d) đã push. Sim 7 giờ của cả 8 phái giống từng dòng trước và sau V4–V7c (bái sư có tặng ngoại trang; uẩn linh chỉ cộng chỉ số khi người chơi tự khảm, auto không mặc ngoại trang).
+Trạng thái ngày 26/12/2026: V1 (1c53cd3), V2 và V3 (8f689c5), V4 tới V6 (60af339), V7 (fe2d62d) đã push. Sim 7 giờ của cả 8 phái giống từng dòng trước và sau V4–V7 (bái sư có tặng ngoại trang).
 
 ## 14. Chưa chốt
 
-- Cổ Linh Ngọc chỉ có 2 viên mỗi tuần (uẩn linh cấp 2 cần 10, cấp 3 cần 50): đúng một nguồn còn ghi trong bảng server, chậm theo hướng giữ độ khó; Thiên Tầm Tháp (sự kiện 2016, nguồn Cổ Linh Ngọc chính khi đó) chưa có.
 - Ba danh vọng Thiên Hành Tiêu Cục, Lục Phiến Môn, Tụ Bảo Trai (map 6300, nhiệm vụ dẫn nhập, ba nhiệm vụ ngày, nhiệm vụ tuần mỗi phe): chưa có, nên Tinh Hoa mua bằng vàng và uẩn linh cấp 7 còn khóa; khi làm thì ghi danh vọng vào `c.Mats["dv_<task>"]` là tiệm tự mở.
 - Uẩn linh cấp 8 (tiệm Long Môn không vào được trên server, chuyển sinh 9–10 của KSG): chưa có nguồn.
-- Thiên Huyễn Khắc Bản cấp 3 (chỉ sự kiện), 3v3 và thẻ VIP (Tinh Hoa 6): chờ các hệ đó. Rương Lương Sơn có Thiên Huyễn Khắc Bản cấp 1 trong bảng nhưng rương đó không rơi trên server (phiên e7 tra lại 26/12/2026), nên Lương Sơn của game không ra món này.
+- Thiên Huyễn Khắc Bản cấp 3 (chỉ sự kiện), Lương Sơn (rương thường ra Thiên Huyễn Khắc Bản cấp 1 0,5%), 3v3 và thẻ VIP (Tinh Hoa 6): chờ các hệ đó.
 - Cổ Linh Thạch thêm theo gtask 83 (Thông Thiên Huyễn Cảnh 1 lần mỗi ngày, 4 viên) không làm vì nguồn Cổ Linh Thạch đã do chủ dự án chốt.
 - Bộ ngoại trang chuyển sinh (V8): cần quyết trùng sinh lần n của game ứng với chuyển sinh mấy của JX2 và cách chọn hướng Long Tử, Hổ Tử, Phụng Tử, Ưng Tử; dữ liệu đã có ở `translife_head.lua` (`tb_translife_cloth*`, mỗi món ghi cấp dòng và mã dòng, quy đổi như uẩn linh ở mục 9).
 - Hàng ngoại trang của Hà Hài (Thúy Yên), rương lễ phục chủ hôn 2/1/553, nội dung chính xác hai rương hôn lễ.

@@ -174,13 +174,11 @@ namespace LacKiem.Sim
 
         /// <summary>
         /// Lập đội n bot: ưu tiên phái chưa có trong đội (tính cả phái người chơi), cấp gần người chơi nhất; đi phó bản thì chỉ lấy bot đủ
-        /// cấp vào (Tàng Kiếm: cấp của mức tier, 0 là mức mặc định theo cấp người chơi; Địa Huyền Cung thêm trần cấp 99). Đội đang có thì bổ sung cho tới n bot
+        /// cấp vào (Tàng Kiếm: cấp của mức tier, 0 là mức mặc định theo cấp người chơi). Đội đang có thì bổ sung cho tới n bot
         /// </summary>
         public int FormParty(int n, string dest = null, int tier = 0)
         {
-            double need = dest == "tangkiem" ? (tier > 0 ? tier : TangKiem.DefaultTier(C.Lvl)) : dest == YenVan.ROLE ? (tier >= YenVan.HERO_LVL ? YenVan.HERO_LVL : YenVan.NORMAL_LVL) : dest == VanKiemTrung.ROLE ? VanKiemTrungCards.ENTER_LVL : dest == ThaiNhatThap.ROLE ? ThaiNhatThap.ENTER_LVL : dest == LuongSon.ROLE ? LuongSon.ENTER_LVL : dest == DiaHuyenCung.ROLE ? DiaHuyenCung.LVL_MIN : 1; int added = 0;
-            // Địa Huyền Cung còn trần cấp (80 tới 99)
-            double cap = dest == DiaHuyenCung.ROLE ? DiaHuyenCung.LVL_MAX : double.MaxValue;
+            double need = dest == "tangkiem" ? (tier > 0 ? tier : TangKiem.DefaultTier(C.Lvl)) : dest == YenVan.ROLE ? (tier >= YenVan.HERO_LVL ? YenVan.HERO_LVL : YenVan.NORMAL_LVL) : dest == VanKiemTrung.ROLE ? VanKiemTrungCards.ENTER_LVL : dest == ThaiNhatThap.ROLE ? ThaiNhatThap.ENTER_LVL : dest == LuongSon.ROLE ? LuongSon.ENTER_LVL : 1; int added = 0;
             var have = new HashSet<string> { C.Sect };
             foreach (var a in Allies) have.Add(AllyDef(a).Sect);
             while (Allies.Count < n && Allies.Count < Bots.PARTY_MAX - 1)
@@ -189,7 +187,7 @@ namespace LacKiem.Sim
                 // Giang hồ bật thì chỉ rủ được người đang online, rảnh (Game.GiangHo.Party.cs)
                 foreach (var b in PartyPool())
                 {
-                    if (InParty(b)) continue; double lv = BotLvl(b); if (lv < need || lv > cap) continue;
+                    if (InParty(b)) continue; double lv = BotLvl(b); if (lv < need) continue;
                     double sc = Math.Abs(lv - C.Lvl) + (have.Contains(b.Sect) ? 1000 : 0);
                     if (sc < bs) { bs = sc; best = b; }
                 }

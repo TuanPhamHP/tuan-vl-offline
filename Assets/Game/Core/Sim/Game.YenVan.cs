@@ -38,9 +38,9 @@ namespace LacKiem.Sim
         public bool InYenVan => Dungeon != null && Dungeon.Id == YenVan.ID;
 
         /// <summary>Map của ải đang đứng: Kiếm Đãng cả năm ải chung một map (mẫu 8013), Tàng Kiếm mỗi ải một map</summary>
-        static string DunMap(DungeonState d) => d.Id == YenVan.ID ? YenVanGen.MAP : d.Id == VanKiemTrung.ID ? VanKiemTrungGen.MAP : d.Id == ThaiNhatThap.ID ? ThaiNhatThapGen.MAP : d.Id == LuongSon.ID ? LuongSonGen.MAP : d.Id == DiaHuyenCung.ID ? DiaHuyenCungGen.MAP : TangKiemGen.MAP[d.Stage];
+        static string DunMap(DungeonState d) => d.Id == YenVan.ID ? YenVanGen.MAP : d.Id == VanKiemTrung.ID ? VanKiemTrungGen.MAP : d.Id == ThaiNhatThap.ID ? ThaiNhatThapGen.MAP : d.Id == LuongSon.ID ? LuongSonGen.MAP : TangKiemGen.MAP[d.Stage];
         /// <summary>Ải cuối của phó bản (Kiếm Đãng: ải 5, Sao chép là ải riêng; Tàng Kiếm: ải cuối đang mở)</summary>
-        static int DunLast(DungeonState d) => d.Id == YenVan.ID ? (d.Yv != null && d.Yv.Copy ? YenVan.COPY_STAGE : YenVan.LAST) : d.Id == VanKiemTrung.ID ? VanKiemTrungCards.STAGES : d.Id == ThaiNhatThap.ID || d.Id == LuongSon.ID ? 6 : d.Id == DiaHuyenCung.ID ? DiaHuyenCung.ST_XX : TangKiem.LAST_STAGE;
+        static int DunLast(DungeonState d) => d.Id == YenVan.ID ? (d.Yv != null && d.Yv.Copy ? YenVan.COPY_STAGE : YenVan.LAST) : d.Id == VanKiemTrung.ID ? VanKiemTrungCards.STAGES : d.Id == ThaiNhatThap.ID || d.Id == LuongSon.ID ? 6 : TangKiem.LAST_STAGE;
 
         /* ---------------- Vòng A3: vào phó bản ---------------- */
 
@@ -141,7 +141,7 @@ namespace LacKiem.Sim
                 st.HpMax = Math.Round(t.Hp * YenVan.HP_K); st.PatkMin = st.MatkMin = t.AtkMin; st.PatkMax = st.MatkMax = t.AtkMax; st.Patk = st.Matk = (t.AtkMin + t.AtkMax) / 2;
                 st.Pdef = st.Mdef = t.Def; st.PdefP = st.MdefP = t.DefP / 100; st.DodgeR = t.Dodge; st.AccR = t.Acc; m.Hp = st.HpMax;
                 // Vòng sáng 1336 của mẫu (Game.ThaiNhatThap.Stages.cs NpcAuraOn): miễn khống chế, Boss tiêu phòng quanh mình
-                if (t.Aura > 0) NpcAuraOn(m, t.Aura);
+                if (t.Aura > 0) NpcAuraOn(m);
             }
             d.Mine.Add(m.Id); return m;
         }

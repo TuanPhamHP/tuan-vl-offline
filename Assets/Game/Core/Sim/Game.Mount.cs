@@ -52,10 +52,13 @@ namespace LacKiem.Sim
         public double MountTotal { get; private set; }
         /// <summary>Đang lên ngựa (đứng yên chờ thanh tiến độ)</summary>
         public bool Mounting => MountLeft > 0;
-        /// <summary>Tốc lên ngựa cộng thêm (state_mounting_speed_add): tâm pháp Dương Gia; kinh mạch, Kim Xà chưa có</summary>
+        /// <summary>
+        /// Tốc lên ngựa cộng thêm (state_mounting_speed_add): tâm pháp Dương Gia 720, 733 và yếu quyết đang khảm (322 Ngự-Dương Gia Ngự Mã
+        /// Thuật, Game.Jue.cs); kinh mạch, Kim Xà chưa có
+        /// </summary>
         public double MountSpeedAdd()
         {
-            double v = 0;
+            double v = jueMount;
             foreach (var id in MountRules.MOUNT_SPEED_SKILLS)
             {
                 double lv = C.Skills[id]; var sd = Skills.SKILL[id]; if (!(lv > 0) || sd == null || !Skills.InUse(sd, C.Sect, C.Branch)) continue;

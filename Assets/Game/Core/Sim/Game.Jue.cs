@@ -24,6 +24,10 @@ namespace LacKiem.Sim
         readonly List<JueProc> jueProcs = new List<JueProc>();
         /// <summary>Xác suất tên xuyên thấu của mọi đòn bắn (Cung Pháp quyết của Dương Gia Cung Kỵ, state_pierce_attack)</summary>
         double juePierce;
+        /// <summary>Tốc lên ngựa cộng thêm từ yếu quyết (322 Ngự-Dương Gia Ngự Mã Thuật, state_mounting_speed_add 200 nhân dòng hỗ trợ; Game.MountSpeedAdd)</summary>
+        double jueMount;
+        /// <summary>Tốc lên ngựa cộng thêm từ yếu quyết đang khảm (docs/thiet-ke/thu-cuoi.md mục 12.3)</summary>
+        public double JueMountSpeed => jueMount;
 
         /// <summary>
         /// Quy đổi điểm sát thương JX2 sang phần công lực của game (ước lượng: nhân vật JX2 cấp 60 đánh khoảng 3.000–6.000 mỗi đòn): "Hỗ trợ
@@ -88,6 +92,7 @@ namespace LacKiem.Sim
             "state_accuracy_percent_adjust", "state_life_max_percent_add", "state_receive_half_damage", "state_pierce_attack",
             "state_fetter_immune", "state_vertigo_immune", "state_confusion_immune", "state_sleep_immune", "state_knockdown_immune",
             "state_knockback_immune", "state_immune", "state_p_attack_percent_add", "state_m_attack_percent_add",
+            "state_mounting_speed_add",
         };
 
         /// <summary>Hiệu ứng này có cơ chế trong lõi không (giao diện hiện mờ hiệu ứng chưa có tác dụng)</summary>
@@ -117,7 +122,7 @@ namespace LacKiem.Sim
         /// </summary>
         void BuildJue()
         {
-            jueMods.Clear(); jueProcs.Clear(); juePierce = 0;
+            jueMods.Clear(); jueProcs.Clear(); juePierce = 0; jueMount = 0;
             // Dòng bộ Thương Hải Châu riêng của lưu phái (Game.ThuongHai.cs) chỉnh chiêu như yếu quyết, có cả khi không mang sách
             PearlMods();
             var b = BookWorn; if (b == null || !Jx2Books.Loaded || b.Jue == null) return;
@@ -173,6 +178,7 @@ namespace LacKiem.Sim
                             case "state_accuracy_percent_adjust": st.AccR *= 1 + v / 100.0; break;
                             case "state_life_max_percent_add": st.HpMax *= 1 + v / 100.0; break;
                             case "state_receive_half_damage": st.HalfDmg = Math.Min(0.5, st.HalfDmg + v / 100.0); break;
+                            case "state_mounting_speed_add": jueMount += v; break;
                             default: if (e.Magic.EndsWith("_immune")) st.CcRes = Math.Min(Attrs.CAPS.CcRes, st.CcRes + v / 100.0); break;
                         }
                         continue;

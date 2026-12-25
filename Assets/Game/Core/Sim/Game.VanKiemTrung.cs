@@ -646,7 +646,7 @@ namespace LacKiem.Sim
             var t = VanKiemTrungCards.TASKS[i];
             return VktTaskN(i) < t.Times ? $"Mới xong {Js.Num(VktTaskN(i))}/{Js.Num(t.Times)} lần." : null;
         }
-        /// <summary>Trả nhiệm vụ i (gtask_prize.txt): kinh nghiệm quy theo cấp như Boss thế giới, vàng, Huân chương anh hùng, Cổ Linh Ngọc không khóa</summary>
+        /// <summary>Trả nhiệm vụ i (gtask_prize.txt): kinh nghiệm quy theo cấp như Boss thế giới, vàng, Huân chương anh hùng không khóa</summary>
         public bool VktTaskClaim(int i)
         {
             var why = VktTaskClaimWhy(i); if (why != null) { Log(why, "bad"); return false; }
@@ -654,9 +654,8 @@ namespace LacKiem.Sim
             C.Mats[VktTk(i, "giu")] = 0; C.Mats[VktTk(i, "n")] = 0; C.Mats[VktTk(i, "ky")] = VktPeriod(i);
             double xp = WorldBoss.Xp(t.Xp, C.Lvl, C.Rebirth); GainXp(xp);
             if (t.Gold > 0) C.Money += TrangBiBo.Money(t.Gold);
-            string hc = VanSuc.HUAN_CHUONG; if (t.Medal > 0) C.Mats[hc] = Math.Max(0, C.Mats[hc]) + t.Medal;
-            string ng = ThoiTrang.CO_LINH_NGOC; if (t.Ngoc > 0) C.Mats[ng] = Math.Max(0, C.Mats[ng]) + t.Ngoc;
-            Log($"Trả nhiệm vụ {t.Task}: {Js.Num(xp)} kinh nghiệm{(t.Gold > 0 ? ", " + Js.Num(t.Gold) + " vàng" : "")}{(t.Medal > 0 ? ", " + Js.Num(t.Medal) + " Huân chương anh hùng" : "")}{(t.Ngoc > 0 ? ", " + Js.Num(t.Ngoc) + " Cổ Linh Ngọc" : "")}.", "good");
+            string hc = VanSuc.HUAN_CHUONG; C.Mats[hc] = Math.Max(0, C.Mats[hc]) + t.Medal;
+            Log($"Trả nhiệm vụ {t.Task}: {Js.Num(xp)} kinh nghiệm{(t.Gold > 0 ? ", " + Js.Num(t.Gold) + " vàng" : "")}, {Js.Num(t.Medal)} Huân chương anh hùng.", "good");
             Rev++; return true;
         }
 
