@@ -171,3 +171,110 @@ Nút	nut_uong	128	128	0.5, 0.5	100	6×6	7.6	Uống
 Nút	nut_tui	128	128	0.5, 0.5	100	6×6	7.6	Lấy ra túi
 Nút	nut_cong	128	128	0.5, 0.5	100	6×6	7.6	Về
 HUD	tieu_the_gioi	128	128	0.5, 0.5	100	6×6	7.6	nút Tiểu Thế Giới ở HUD
+Linh thú	linhthu_chuot	239	256	0.5, 0.02	100	8×8	15.0	chân dung Chuột Tha Lộc
+Linh thú	linhthu_chuot_dung	136	152	0.5, 0.0263	166.4	8×8	5.0	đứng
+Linh thú	linhthu_chuot_di_0	136	152	0.5, 0.0263	166.4	8×8	5.0	đi, khung 1
+Linh thú	linhthu_chuot_di_1	136	152	0.5, 0.0263	166.4	8×8	5.0	đi, khung 2
+Linh thú	linhthu_chuot_lam	136	152	0.5, 0.0263	166.4	8×8	5.0	làm việc, nắm tay trống
+Linh thú	linhthu_chuot_tay	14	17	-1.71, -2.71	166.4	8×8	0.1	bàn tay đè lên đồ nghề, neo trùng khung làm việc
+Linh thú	linhthu_chuot_luoi	133	102	0.5, 0.12	166.4	8×8	3.5	lười biếng, nằm ngủ
+Linh thú	linhthu_trau	198	256	0.5, 0.02	100	8×8	12.5	chân dung Trâu Vác Mây
+Linh thú	linhthu_trau_dung	160	200	0.5, 0.02	166.4	8×8	7.8	đứng
+Linh thú	linhthu_trau_di_0	160	200	0.5, 0.02	166.4	8×8	7.8	đi, khung 1
+Linh thú	linhthu_trau_di_1	160	200	0.5, 0.02	166.4	8×8	7.8	đi, khung 2
+Linh thú	linhthu_trau_lam	160	200	0.5, 0.02	166.4	8×8	7.8	làm việc, nắm tay trống
+Linh thú	linhthu_trau_tay	20	22	-1.65, -2.32	166.4	8×8	0.1	bàn tay đè lên đồ nghề, neo trùng khung làm việc
+Linh thú	linhthu_trau_luoi	204	116	0.5, 0.12	166.4	8×8	6.1	lười biếng, nằm ngủ
+Linh thú	linhthu_meo	214	256	0.5, 0.02	100	8×8	13.5	chân dung Mèo Canh Nửa Buổi
+Linh thú	linhthu_meo_dung	128	176	0.5, 0.0227	166.4	8×8	5.5	đứng
+Linh thú	linhthu_meo_di_0	128	176	0.5, 0.0227	166.4	8×8	5.5	đi, khung 1
+Linh thú	linhthu_meo_di_1	128	176	0.5, 0.0227	166.4	8×8	5.5	đi, khung 2
+Linh thú	linhthu_meo_lam	128	176	0.5, 0.0227	166.4	8×8	5.5	làm việc, nắm tay trống
+Linh thú	linhthu_meo_tay	20	20	-1.4, -2.8	166.4	8×8	0.1	bàn tay đè lên đồ nghề, neo trùng khung làm việc
+Linh thú	linhthu_meo_luoi	132	133	0.5, 0.12	166.4	8×8	4.5	lười biếng, nằm ngủ
+Linh thú	linhthu_rong	181	256	0.5, 0.02	100	8×8	11.5	chân dung Rồng Thổi Bếp
+Linh thú	linhthu_rong_dung	192	208	0.5, 0.0192	166.4	8×8	9.8	đứng
+Linh thú	linhthu_rong_di_0	192	208	0.5, 0.0192	166.4	8×8	9.8	đang bay, một khung
+Linh thú	linhthu_rong_lam	192	208	0.5, 0.0192	166.4	8×8	9.8	làm việc, nắm tay trống
+Linh thú	linhthu_rong_tay	23	25	-1.74, -3.04	166.4	8×8	0.2	bàn tay đè lên đồ nghề, neo trùng khung làm việc
+Linh thú	linhthu_rong_luoi	160	143	0.5, 0.12	166.4	8×8	5.6	lười biếng, nằm ngủ
+Linh thú	linhthu_ho	256	207	0.5, 0.02	100	8×8	13.0	chân dung Hổ Mọc Cánh
+Linh thú	linhthu_ho_dung	192	184	0.5, 0.0217	166.4	8×8	8.6	đứng
+Linh thú	linhthu_ho_di_0	192	184	0.5, 0.0217	166.4	8×8	8.6	đi, khung 1
+Linh thú	linhthu_ho_di_1	192	184	0.5, 0.0217	166.4	8×8	8.6	đi, khung 2
+Linh thú	linhthu_ho_lam	192	184	0.5, 0.0217	166.4	8×8	8.6	làm việc, nắm tay trống
+Linh thú	linhthu_ho_tay	22	23	-1.27, -2.78	166.4	8×8	0.1	bàn tay đè lên đồ nghề, neo trùng khung làm việc
+Linh thú	linhthu_ho_luoi	190	97	0.5, 0.12	166.4	8×8	4.9	lười biếng, nằm ngủ
+Linh thú	linhthu_gau	164	256	0.5, 0.02	100	8×8	10.5	chân dung Gấu Ôm Đá
+Linh thú	linhthu_gau_dung	152	216	0.5, 0.0185	166.4	8×8	8.0	đứng
+Linh thú	linhthu_gau_di_0	152	216	0.5, 0.0185	166.4	8×8	8.0	đi, khung 1
+Linh thú	linhthu_gau_di_1	152	216	0.5, 0.0185	166.4	8×8	8.0	đi, khung 2
+Linh thú	linhthu_gau_lam	152	216	0.5, 0.0185	166.4	8×8	8.0	làm việc, nắm tay trống
+Linh thú	linhthu_gau_tay	27	27	-0.296, -1.19	166.4	8×8	0.2	bàn tay đè lên đồ nghề, neo trùng khung làm việc
+Linh thú	linhthu_gau_luoi	209	143	0.5, 0.12	166.4	8×8	7.6	lười biếng, nằm ngủ
+Linh thú	linhthu_soi	176	256	0.5, 0.02	100	8×8	11.0	chân dung Sói Ru Gà
+Linh thú	linhthu_soi_dung	168	200	0.5, 0.02	166.4	8×8	8.2	đứng
+Linh thú	linhthu_soi_di_0	168	200	0.5, 0.02	166.4	8×8	8.2	đi, khung 1
+Linh thú	linhthu_soi_di_1	168	200	0.5, 0.02	166.4	8×8	8.2	đi, khung 2
+Linh thú	linhthu_soi_lam	168	200	0.5, 0.02	166.4	8×8	8.2	làm việc, nắm tay trống
+Linh thú	linhthu_soi_tay	21	23	-2.1, -2.87	166.4	8×8	0.1	bàn tay đè lên đồ nghề, neo trùng khung làm việc
+Linh thú	linhthu_soi_luoi	154	138	0.5, 0.12	166.4	8×8	5.6	lười biếng, nằm ngủ
+Linh thú	linhthu_cao	198	256	0.5, 0.02	100	8×8	12.5	chân dung Cáo Đếm Đuôi
+Linh thú	linhthu_cao_dung	152	200	0.5, 0.02	166.4	8×8	7.4	đứng
+Linh thú	linhthu_cao_di_0	152	200	0.5, 0.02	166.4	8×8	7.4	đi, khung 1
+Linh thú	linhthu_cao_di_1	152	200	0.5, 0.02	166.4	8×8	7.4	đi, khung 2
+Linh thú	linhthu_cao_lam	152	200	0.5, 0.02	166.4	8×8	7.4	làm việc, nắm tay trống
+Linh thú	linhthu_cao_tay	17	20	-2.88, -3.55	166.4	8×8	0.1	bàn tay đè lên đồ nghề, neo trùng khung làm việc
+Linh thú	linhthu_cao_luoi	159	153	0.5, 0.12	166.4	8×8	6.2	lười biếng, nằm ngủ
+Linh thú	linhthu_rua	251	256	0.5, 0.02	100	8×8	16.0	chân dung Rùa Cõng Vườn
+Linh thú	linhthu_rua_dung	160	168	0.5, 0.0238	166.4	8×8	6.6	đứng
+Linh thú	linhthu_rua_di_0	160	168	0.5, 0.0238	166.4	8×8	6.6	đi, khung 1
+Linh thú	linhthu_rua_di_1	160	168	0.5, 0.0238	166.4	8×8	6.6	đi, khung 2
+Linh thú	linhthu_rua_lam	160	168	0.5, 0.0238	166.4	8×8	6.6	làm việc, nắm tay trống
+Linh thú	linhthu_rua_tay	32	31	-1.12, -1	166.4	8×8	0.2	bàn tay đè lên đồ nghề, neo trùng khung làm việc
+Linh thú	linhthu_rua_luoi	138	139	0.5, 0.12	166.4	8×8	5.1	lười biếng, nằm ngủ
+Linh thú	linhthu_coc	249	256	0.5, 0.02	100	8×8	16.0	chân dung Cóc Ngậm Tiền
+Linh thú	linhthu_coc_dung	168	136	0.5, 0.0294	166.4	8×8	5.6	đứng
+Linh thú	linhthu_coc_di_0	168	136	0.5, 0.0294	166.4	8×8	5.6	đi, khung 1
+Linh thú	linhthu_coc_di_1	168	136	0.5, 0.0294	166.4	8×8	5.6	đi, khung 2
+Linh thú	linhthu_coc_lam	168	136	0.5, 0.0294	166.4	8×8	5.6	làm việc, nắm tay trống
+Linh thú	linhthu_coc_tay	30	30	0.867, -0.9	166.4	8×8	0.2	bàn tay đè lên đồ nghề, neo trùng khung làm việc
+Linh thú	linhthu_coc_luoi	166	78	0.5, 0.12	166.4	8×8	3.3	lười biếng, nằm ngủ
+Đồ nghề	do_trong	60	144	0.5, 0.28	209.45	8×8	2.2	cuốc; neo ở chỗ tay nắm
+Đồ nghề	do_hai	86	144	0.5, 0.28	209.45	8×8	3.1	liềm; neo ở chỗ tay nắm
+Đồ nghề	do_nuoi	48	144	0.5, 0.28	209.45	8×8	1.7	gáo thóc; neo ở chỗ tay nắm
+Đồ nghề	do_phu	96	144	0.5, 0.28	209.45	8×8	3.4	quạt lò; neo ở chỗ tay nắm
+Đồ nghề	do_gac	86	144	0.4, 0.28	209.45	8×8	3.1	đèn lồng; neo ở chỗ tay nắm
+Đồ nghề	do_khai	114	144	0.5, 0.28	209.45	8×8	4.2	cuốc chim; neo ở chỗ tay nắm
+Kỹ năng	kn_trong_5	128	128	0.5, 0.5	100	6×6	7.6	Trồng trọt, cấp 5
+Kỹ năng	kn_trong_10	128	128	0.5, 0.5	100	6×6	7.6	Trồng trọt, cấp 10
+Kỹ năng	kn_trong_15	128	128	0.5, 0.5	100	6×6	7.6	Trồng trọt, cấp 15
+Kỹ năng	kn_trong_20	128	128	0.5, 0.5	100	6×6	7.6	Trồng trọt, cấp 20
+Kỹ năng	kn_hai_5	128	128	0.5, 0.5	100	6×6	7.6	Hái thuốc, cấp 5
+Kỹ năng	kn_hai_10	128	128	0.5, 0.5	100	6×6	7.6	Hái thuốc, cấp 10
+Kỹ năng	kn_hai_15	128	128	0.5, 0.5	100	6×6	7.6	Hái thuốc, cấp 15
+Kỹ năng	kn_hai_20	128	128	0.5, 0.5	100	6×6	7.6	Hái thuốc, cấp 20
+Kỹ năng	kn_nuoi_5	128	128	0.5, 0.5	100	6×6	7.6	Chăn nuôi, cấp 5
+Kỹ năng	kn_nuoi_10	128	128	0.5, 0.5	100	6×6	7.6	Chăn nuôi, cấp 10
+Kỹ năng	kn_nuoi_15	128	128	0.5, 0.5	100	6×6	7.6	Chăn nuôi, cấp 15
+Kỹ năng	kn_nuoi_20	128	128	0.5, 0.5	100	6×6	7.6	Chăn nuôi, cấp 20
+Kỹ năng	kn_phu_5	128	128	0.5, 0.5	100	6×6	7.6	Phụ luyện đan, cấp 5
+Kỹ năng	kn_phu_10	128	128	0.5, 0.5	100	6×6	7.6	Phụ luyện đan, cấp 10
+Kỹ năng	kn_phu_15	128	128	0.5, 0.5	100	6×6	7.6	Phụ luyện đan, cấp 15
+Kỹ năng	kn_phu_20	128	128	0.5, 0.5	100	6×6	7.6	Phụ luyện đan, cấp 20
+Kỹ năng	kn_gac_5	128	128	0.5, 0.5	100	6×6	7.6	Canh gác, cấp 5
+Kỹ năng	kn_gac_10	128	128	0.5, 0.5	100	6×6	7.6	Canh gác, cấp 10
+Kỹ năng	kn_gac_15	128	128	0.5, 0.5	100	6×6	7.6	Canh gác, cấp 15
+Kỹ năng	kn_gac_20	128	128	0.5, 0.5	100	6×6	7.6	Canh gác, cấp 20
+Kỹ năng	kn_khai_5	128	128	0.5, 0.5	100	6×6	7.6	Khai khoáng, cấp 5
+Kỹ năng	kn_khai_10	128	128	0.5, 0.5	100	6×6	7.6	Khai khoáng, cấp 10
+Kỹ năng	kn_khai_15	128	128	0.5, 0.5	100	6×6	7.6	Khai khoáng, cấp 15
+Kỹ năng	kn_khai_20	128	128	0.5, 0.5	100	6×6	7.6	Khai khoáng, cấp 20
+Nút	huy_hieu_cap	128	128	0.5, 0.5	100	6×6	7.6	khung số cấp, chữ số do code viết
+Nút	an_luoi	128	128	0.5, 0.5	100	6×6	7.6	ấn lười biếng
+Nút	nut_cho_an	128	128	0.5, 0.5	100	6×6	7.6	Cho ăn
+Nút	nut_tu_cho_an	128	128	0.5, 0.5	100	6×6	7.6	Tự cho ăn
+Linh thú	zzz	96	64	0.1, 0.1	236.31	8×8	1.5	bóng ngủ, code cho bay lên và mờ dần
+Linh thú	may_len_cap	256	212	0.5, 0.5	170.67	8×8	13.5	mây lành lên cấp, code phóng to và mờ dần
+Tòa	toa_to_linh_thu	512	508	0.5, 0.252	64	8×8	64.0	Tổ Linh Thú, thay toa_linh_dan_cu; chiếm 8 ô
+Cảnh trong	trong_to_linh_thu	816	1020	0.5, 0.5	100	8×8	204.0	Tổ Linh Thú, thay trong_linh_dan_cu
