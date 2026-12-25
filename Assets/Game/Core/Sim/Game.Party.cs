@@ -157,6 +157,13 @@ namespace LacKiem.Sim
                 if (why == null) { if (Allies.Count > 0) Say(AllyDef(Allies[0]), "Lên đường! Tàng Kiếm Sơn Trang thẳng tiến."); EnterTangKiem(tier); return; }
                 if (Allies.Count > 0) Say(AllyDef(Allies[0]), why); else Log(why, "bad");
             }
+            // Kiếm Đãng Yến Vân (Game.YenVan.cs): đứng cạnh Lạc Phi ở Thành Đô thì vào bản Thường
+            if (dest == YenVan.ROLE)
+            {
+                var why = YenVanWhy(YenVan.NORMAL);
+                if (why == null) { if (Allies.Count > 0) Say(AllyDef(Allies[0]), "Trụy Long Sơn, xuất phát!"); EnterYenVan(YenVan.NORMAL); return; }
+                if (Allies.Count > 0) Say(AllyDef(Allies[0]), why); else Log(why, "bad");
+            }
         }
 
         /// <summary>
@@ -165,7 +172,7 @@ namespace LacKiem.Sim
         /// </summary>
         public int FormParty(int n, string dest = null, int tier = 0)
         {
-            double need = dest == "tangkiem" ? (tier > 0 ? tier : TangKiem.DefaultTier(C.Lvl)) : 1; int added = 0;
+            double need = dest == "tangkiem" ? (tier > 0 ? tier : TangKiem.DefaultTier(C.Lvl)) : dest == YenVan.ROLE ? (tier >= YenVan.HERO_LVL ? YenVan.HERO_LVL : YenVan.NORMAL_LVL) : 1; int added = 0;
             var have = new HashSet<string> { C.Sect };
             foreach (var a in Allies) have.Add(AllyDef(a).Sect);
             while (Allies.Count < n && Allies.Count < Bots.PARTY_MAX - 1)

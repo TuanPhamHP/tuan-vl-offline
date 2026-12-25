@@ -351,3 +351,42 @@ enemy_172_172_172c	\image\enemy\172\172.mesh	\image\enemy\172\172c.Ani	\image\en
 enemy_320_320_320_320	\image\enemy\320\320.mesh	\image\enemy\320\320.Ani	\image\enemy\320\320.Mtl	\image\enemy\320\Texture\mon_tex320a1.tga	6200	mob	五行使金
 enemy_327_327_327_327	\image\enemy\327\327.mesh	\image\enemy\327\327.Ani	\image\enemy\327\327.Mtl	\image\enemy\327\Texture\mon_tex327 .TGA	6200	npc	李元旭
 enemy_131_131_131b	\image\enemy\131\131.mesh	\image\enemy\131\131a.Ani	\image\enemy\131\131b.Mtl	\image\enemy\131\Texture\mon_tex131b.Tga	6300	mob	驭毒阴姬
+enemy_448_448_448_448	\image\enemy\448\448.mesh	\image\enemy\448\448.Ani	\image\enemy\448\448.Mtl	\image\enemy\448\Texture\m2_wz_bd_texxianyu01.tga;\image\enemy\448\Texture\m1_wz_bd_texxianyu01.tga	8013	npc	醉半仙风一帆
+enemy_451_451_451_451	\image\enemy\451\451.mesh	\image\enemy\451\451.Ani	\image\enemy\451\451.Mtl	\image\enemy\451\Texture\m2_le_tex200903.tga;\image\enemy\451\Texture\m2_hd_tex200903.tga;\image\enemy\451\Texture\m2_hd_tex200903.tga;\image\enemy\451\Texture\m2_bd_tex200903.TGA;\image\enemy\451\Texture\m2_bd_tex200903.TGA	8013	npc	红印教众3
+item_drop_drop_mod025_drop_mod025_drop	\image\item\drop\drop_mod025.Mesh	\image\item\drop\drop.Ani	\image\item\drop\drop_mod025.Mtl	\image\item\drop\Texture\drop_mod025.Tga	8013	npc	外院总管腰牌
+passby_155_155_155d	\image\passby\155\155.mesh	\image\passby\155\155a.Ani	\image\passby\155\155d.Mtl	\image\passby\155\Texture\npc_155d.tga	8013	npc	玫瑰花蓝
+passby_155_155_155f	\image\passby\155\155.mesh	\image\passby\155\155a.Ani	\image\passby\155\155f.Mtl		8013	npc	玫瑰花红
+passby_155_155_155g	\image\passby\155\155.mesh	\image\passby\155\155a.Ani	\image\passby\155\155g.Mtl		8013	npc	玫瑰花黄
+passby_373_373_373_373	\image\passby\373\373.mesh	\image\passby\373\373.Ani	\image\passby\373\373.Mtl	\image\passby\373\Texture\f1_mp_tex008a.tga	8013	npc	唐门首席娇小女
+passby_409_409_409_409	\image\passby\409\409.mesh	\image\passby\409\409.Ani	\image\passby\409\409.Mtl	\image\passby\409\Texture\天阴教机关1.tga	8013	npc	黑棺
+passby_443_443_443_443	\image\passby\443\443.mesh	\image\passby\443\443.Ani	\image\passby\443\443.Mtl	\image\passby\443\Texture\m1_mp_tex002a.tga	8013	npc	少林武僧首座
+passby_444_444_444_444	\image\passby\444\444.mesh	\image\passby\444\444.Ani	\image\passby\444\444.Mtl	\image\passby\444\Texture\m1_mp_tex002a.tga	8013	npc	少林禅僧首座
+passby_445_445_445_445	\image\passby\445\445.mesh	\image\passby\445\445.Ani	\image\passby\445\445.Mtl	\image\passby\445\Texture\m1_mp_tex002a.tga	8013	npc	少林俗家首座
+passby_446_446_446_446	\image\passby\446\446.mesh	\image\passby\446\446.Ani	\image\passby\446\446.Mtl	\image\passby\446\Texture\m2_mp_tex004a.tga	8013	npc	武当道家首座
+passby_447_447_447_447	\image\passby\447\447.mesh	\image\passby\447\447.Ani	\image\passby\447\447.Mtl	\image\passby\447\Texture\m2_mp_tex004a.tga	8013	npc	武当俗家首座
+passby_448_448_448_448	\image\passby\448\448.mesh	\image\passby\448\448.Ani	\image\passby\448\448.Mtl	\image\passby\448\Texture\m2_mp_tex008a.tga	8013	npc	唐门首座
+passby_449_449_449_449	\image\passby\449\449.mesh	\image\passby\449\449.Ani	\image\passby\449\449.Mtl	\image\passby\449\Texture\m2_mp_tex006a.tga	8013	npc	丐帮净衣首座
+passby_450_450_450_450	\image\passby\450\450.mesh	\image\passby\450\450.Ani	\image\passby\450\450.Mtl	\image\passby\450\Texture\m2_mp_tex006a.tga	8013	npc	丐帮污衣首座
+passby_453_453_453_453	\image\passby\453\453.mesh	\image\passby\453\453.Ani	\image\passby\453\453.Mtl	\image\passby\453\Texture\f1_mp_tex002a.tga	8013	npc	峨嵋佛家首座
+passby_454_454_454_454	\image\passby\454\454.mesh	\image\passby\454\454.Ani	\image\passby\454\454.Mtl	\image\passby\454\Texture\f1_mp_tex002a.tga	8013	npc	峨嵋俗家首座
+passby_455_455_455_455	\image\passby\455\455.mesh	\image\passby\455\455.Ani	\image\passby\455\455.Mtl	\image\passby\455\Texture\f1_mp_tex018a.tga	8013	npc	五毒蛊师首座
+passby_456_456_456_456	\image\passby\456\456.mesh	\image\passby\456\456.Ani	\image\passby\456\456.Mtl	\image\passby\456\Texture\f1_mp_tex018a.tga	8013	npc	五毒邪侠首座
+passby_457_457_457_457	\image\passby\457\457.mesh	\image\passby\457\457.Ani	\image\passby\457\457.Mtl	\image\passby\457\Texture\m2_mp_tex010a.tga	8013	npc	明教血人首座
+passby_458_458_458_458	\image\passby\458\458.mesh	\image\passby\458\458.Ani	\image\passby\458\458.Mtl	\image\passby\458\Texture\m2_mp_tex010a.tga	8013	npc	明教阵兵首座
+passby_459_459_459_459	\image\passby\459\459.mesh	\image\passby\459\459.Ani	\image\passby\459\459.Mtl	\image\passby\459\Texture\m2_mp_tex010a.tga	8013	npc	明教圣战首座
+passby_460_460_460_460	\image\passby\460\460.mesh	\image\passby\460\460.Ani	\image\passby\460\460.Mtl	\image\passby\460\Texture\m1_mp_tex016a.Tga	8013	npc	昆仑天师首座
+passby_462_462_462_462	\image\passby\462\462.mesh	\image\passby\462\462.Ani	\image\passby\462\462.Mtl	\image\passby\462\Texture\f1_mp_tex012a.Tga	8013	npc	翠烟舞仙首座
+passby_481_481_481_481	\image\passby\481\481.mesh	\image\passby\481\481.Ani	\image\passby\481\481.Mtl	\image\passby\481\Texture\f2_TY_huanghuo_cloth.tga;\image\passby\481\Texture\f2_TY_huanghuo_head.tga;\image\passby\481\Texture\f2_TY_huanghuo_shoe.tga	8013	npc	菁菁姑娘
+passby_484_484_484_484	\image\passby\484\484.mesh	\image\passby\484\484.Ani	\image\passby\484\484.Mtl	\image\passby\484\Texture\m2_mp_tex008a.tga	8013	npc	唐门任侠首座
+passby_485_485_485_485	\image\passby\485\485.mesh	\image\passby\485\485.Ani	\image\passby\485\485.Mtl	\image\passby\485\Texture\m1_mp_tex016a.Tga	8013	npc	昆仑剑尊首座
+passby_486_486_486_486	\image\passby\486\486.mesh	\image\passby\486\486.Ani	\image\passby\486\486.Mtl	\image\passby\486\Texture\m2_mp_tex014a.tga	8013	npc	杨门枪骑首座
+passby_487_487_487_487	\image\passby\487\487.mesh	\image\passby\487\487.Ani	\image\passby\487\487.Mtl	\image\passby\487\Texture\f1_mp_tex014a.tga	8013	npc	杨门弓骑首座
+passby_516_516_516_516	\image\passby\516\516.mesh	\image\passby\516\516.Ani	\image\passby\516\516.Mtl		8013	npc	火神祝融
+passby_517_517_517_517	\image\passby\517\517.mesh	\image\passby\517\517.Ani	\image\passby\517\517.Mtl	\image\passby\517\Texture\501.tga	8013	npc	瞬神夜莺
+passby_518_518_518_518	\image\passby\518\518.mesh	\image\passby\518\518.Ani	\image\passby\518\518.Mtl	\image\passby\518\Texture\502.tga;\image\passby\518\Texture\502a.tga	8013	npc	寂灭尊者苏依依
+passby_519_519_519_519	\image\passby\519\519.mesh	\image\passby\519\519.Ani	\image\passby\519\519.Mtl		8013	npc	苏慧娴
+passby_520_520_520_520	\image\passby\520\520.mesh	\image\passby\520\520.Ani	\image\passby\520\520.Mtl		8013	npc	方旌
+passby_521_521_521_521	\image\passby\521\521.mesh	\image\passby\521\521.Ani	\image\passby\521\521.Mtl	\image\passby\521\Texture\508.tga	8013	npc	绯流琥
+passby_522_522_522_522	\image\passby\522\522.mesh	\image\passby\522\522.Ani	\image\passby\522\522.Mtl	\image\passby\522\Texture\509.tga	8013	npc	黑蚁
+passby_523_523_523_523	\image\passby\523\523.mesh	\image\passby\523\523.Ani	\image\passby\523\523.Mtl	\image\passby\523\Texture\505b.tga	8013	npc	无量明王沙罗
+passby_524_524_524_524	\image\passby\524\524.mesh	\image\passby\524\524.Ani	\image\passby\524\524.Mtl	\image\passby\524\Texture\518.tga;\image\passby\524\Texture\518.tga;\image\passby\524\Texture\518a.tga	8013	npc	燕云红印教主

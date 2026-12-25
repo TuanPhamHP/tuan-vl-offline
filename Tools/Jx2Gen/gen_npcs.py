@@ -508,6 +508,26 @@ for const, dn in PETS.items():
     k = m.split(':')[1]; MODELS[k]['first'] = min(MODELS[k]['first'], 100); MODELS[k]['kind'] = MODELS[k]['kind'] or 'pet'
     PET_LOOK[const] = (m, dn)
 
+# ---------- Kiếm Đãng Yến Vân ----------
+# Vòng A5 (docs/thiet-ke/kiem-dang-yen-van.md): model các mẫu NPC của phó bản (cột Res của Assets/Game/Core/Data/YenVanGen.cs, do gen_yenvan.py
+# sinh) vào danh sách nhập, gói của map 8013 Trụy Long Sơn nếu chưa map nào dùng; ghi Tools/Jx2Gen/yenvan_models.tsv (kiểu hiển thị server →
+# Look.Model, tỉ lệ dáng, kiểu hiển thị dùng, có đoán gần nghĩa không) để gen_yenvan.py chạy lại gắn model. Không đổi Jx2Npcs.cs.
+# Thứ tự chạy: gen_yenvan.py, gen_npcs.py, gen_yenvan.py. Kiểu hiển thị là người tàng hình (隐形人…) thì thay theo YV_SUB [Đ]
+YV_GEN = os.path.join(ROOT, 'Assets/Game/Core/Data/YenVanGen.cs')
+YV_TSV = os.path.join(ROOT, 'Tools/Jx2Gen/yenvan_models.tsv')
+YV_SUB = {'隐形人7': '金剑50', '隐形人阿亮2': None}   # Bát Vân Kiếm dùng kiếm của Tàng Kiếm; Hỏa Thần Chi Ảnh là đống lửa, vẽ bằng hiệu ứng
+if os.path.exists(YV_GEN):
+    yv_rows = []
+    for res in sorted(set(re.findall(r'Res = "([^"]+)"', open(YV_GEN, encoding='utf8').read()))):
+        dn, guess = (YV_SUB[res], True) if res in YV_SUB else disp_of(res, npc=True)
+        m, hk = look_model(dn) if dn else (None, 1.0)
+        if m:
+            k = m.split(':')[1]; MODELS[k]['first'] = min(MODELS[k]['first'], 8013); MODELS[k]['kind'] = MODELS[k]['kind'] or 'npc'
+        yv_rows.append((res, m or '', num(hk), dn or '', '1' if guess else '0'))
+    with open(YV_TSV, 'w', encoding='utf8') as fh:
+        fh.write('# kiểu hiển thị server\tLook.Model\ttỉ lệ dáng\tkiểu hiển thị dùng\tđoán gần nghĩa\n')
+        for r in yv_rows: fh.write('\t'.join(r) + '\n')
+
 L = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/gen_npcs.py (nguồn và quy ước ghi ở đầu script đó).',
      '// Quái và NPC gốc của client JX2 offline; số liệu chiến đấu là hệ số nhân đường cong quái sẵn có của game (World.MobHp, MobAtk, MobXp).',
      'using System.Collections.Generic;', 'using LacKiem.Core;', '', 'namespace LacKiem.Data', '{',

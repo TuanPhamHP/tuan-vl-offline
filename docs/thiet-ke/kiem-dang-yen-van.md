@@ -81,31 +81,21 @@ Mọi boss cấp 90, không có tệp rơi đồ; thưởng chỉ qua lật bài
 ## 3. Quyết định cho game
 
 - Mở cả bản Thường và Anh Hùng ở Yến Vân Hoa Thánh Lạc Phi, Thành Đô (map 300, tọa độ server), dùng phần script server đang bị chú thích. Chế độ Sao chép làm sau cùng **[C]**.
-- Điều kiện Chuyển Sinh 7 cấp 90 như server (TransLevel từ 790) **[C]**, chờ chủ dự án xem lại vì game chưa có đường tới mức đó (mục 4). Bỏ tinh lực vì game chưa có tinh lực; thể lực `Char.Stamina` của phiên Thương Hải Châu là thứ khác, không dùng **[C]**.
+- Điều kiện vào theo bản Trung lúc ra mắt 2013: bản Thường cấp 95, bản Anh Hùng cấp 100, không đòi chuyển sinh hay trùng sinh, mọi người trong đội kể cả đồng đội bot đều phải đủ cấp **[C]** (chọn ngày 25/12/2026 sau khi xem mục 4). Bỏ tinh lực vì game chưa có tinh lực; thể lực `Char.Stamina` của phiên Thương Hải Châu là thứ khác, không dùng **[C]**.
 - 5 lượt mỗi ngày tính chung mọi chế độ **[C]**. Đội 4 tới 8 người, ít nhất 4 lưu phái khác nhau, tính theo nhánh JX2 của từng thành viên, kể cả đồng đội bot **[C]**.
 - Lật bài làm như bản Trung (mục 5) **[C]**. Lá trả phí dùng lại lệnh, dữ liệu Thiên Kiêu Lệnh của phiên Thương Hải Châu (`Game.PearlCardPaid`, `PearlCardPaidWhy`, `TklHave`, `PaidLeft`, `ThuongHai.CARD_PAID`, `PAID_MAX` 8), tổng quát điều kiện `Dungeon.Done` của Tàng Kiếm sang Kiếm Đãng thay vì viết bản thứ hai **[C]**.
 - Danh vọng Chiết Xung Xã tách riêng như danh vọng 6 của server, +4 mỗi ải boss, +10 chế độ Sao chép. Người chơi cũ giữ nguyên mức tiệm đã mở (lấy từ `c.Fame` một lần, lưu ở `c.Mats`), không tăng `SAVE_V` (hiện 25) **[C]** (người điều phối chọn theo server, chủ dự án chưa phản đối).
 - Tiệm Chiết Xung Xã đổi giá sang Thái Nhất Đồng Quyển, Thiết Quyển như equip_shop 3079; phụ liệu game đã có thì giữ, chưa có thì thay bằng linh thạch khóa, ghi [Đ] từng món **[C]**. Thái Nhất quyển lấy từ lật bài như bảng CustomAward **[C]**.
 - Máu và kịch bản boss giữ như server; chỗ chưa rõ nghĩa trạng thái thì đặt theo phán đoán và ghi [Đ] **[C]**. Kinh nghiệm qua ải quy theo phần trăm một cấp như boss thế giới **[C]**.
 
-## 4. Điều kiện Chuyển Sinh 7 cấp 90 trong game (chờ chủ dự án)
+## 4. Điều kiện cấp
 
-Agent code kiểm ngày 25/12/2026. Game có trùng sinh (`Char.Rebirth`, `Game.Rebirth`), nhưng khác chuyển sinh JX2 ở mấy chỗ:
-
-- Trùng sinh đòi cấp 125 (`Economy.REBIRTH_LEVEL`), về lại cấp 10; lần thứ n tốn 2 × n² vàng, 10 × (n − 1) linh thạch và n Lõi Luân Hồi. Số lần không có trần, nhưng bảng tiềm năng chỉ có cột Phục Sinh 1 tới 5 (`Attrs`, trùng sinh n dùng cột min(n, 5)).
-- Lõi Luân Hồi chỉ rơi từ boss cấp 100 trở lên, mà boss map cao nhất của thế giới JX2 trong game là cấp 90, nên chỉ có hai nguồn là Ngự Các (2000 linh thạch một lõi, giá còn chờ duyệt) và mốc cảnh giới Thế Lực.
-- Tới Chuyển Sinh 7 cấp 90 cần 28 lõi (56.000 linh thạch), 280 vàng, 210 linh thạch, và tổng kinh nghiệm gấp chừng 109 lần đoạn từ cấp 1 tới 60 (đoạn đó auto mất chừng 56 giờ); một vòng cấp 10 tới 125 sau trùng sinh đã gấp 14 lần đoạn 1 tới 60.
-
-Vì vậy theo điều kiện server, gần như không người chơi nào vào được phó bản, và vòng A3 chờ chủ dự án chọn trước khi làm. Ba hướng để chủ dự án chọn:
-
-1. Giữ đúng server (Chuyển Sinh 7 cấp 90), phó bản là nội dung rất muộn.
-2. Quy theo bản Trung lúc ra mắt (Thường cấp 95, Anh Hùng cấp 100, không đòi chuyển sinh), hợp với trần cấp 125 của game.
-3. Quy TransLevel sang thang game, ví dụ đòi trùng sinh 1 và cấp 90 (từng trùng sinh là đã qua cấp 125 một lần).
+Server VN đòi Chuyển Sinh 7 cấp 90 (TransLevel từ 790). Agent code kiểm ngày 25/12/2026 thấy game chưa có đường tới mức đó: trùng sinh của game đòi cấp 125 rồi về cấp 10, bảng tiềm năng chỉ có cột Phục Sinh 1 tới 5, Lõi Luân Hồi chỉ rơi từ boss cấp 100 trở lên mà boss map JX2 cao nhất là cấp 90, và tới Chuyển Sinh 7 cấp 90 cần kinh nghiệm gấp chừng 109 lần đoạn cấp 1 tới 60. Chủ dự án chọn điều kiện của bản Trung lúc ra mắt (Thường cấp 95, Anh Hùng cấp 100, không đòi chuyển sinh) **[C]**.
 
 ## 5. Lật bài
 
 - Mỗi lần qua ải (1 tới 5), mỗi người trong ải lật được một lá miễn phí, đúng như chuyên đề xoyo và giao diện server (8 lá miễn phí cho tối đa 8 người) **[S][W]**. "Không giới hạn" của bản Thường nghĩa là không có trần số lá miễn phí theo ngày hay tuần, không phải lật mãi: mỗi ải qua một lần cho mỗi người một lá, nên tối đa 5 lượt × 5 ải = 25 lá miễn phí mỗi ngày, không thành thưởng vô hạn **[Đ]**.
-- Bản Anh Hùng mỗi boss mỗi người chỉ có 10 lá miễn phí mỗi tuần (tổng 50 lá cho năm boss), tuần bắt đầu 0 giờ thứ Hai theo GMT+7 **[Đ]**. Chuyên đề xoyo ghi theo tuần, hỏi đáp 52pk ghi theo ngày (câu hỏi lại hỏi về tuần) và đoạn mã bị chú thích của server cũng đếm theo ngày; khi mâu thuẫn thì theo chuyên đề chính thức xoyo như người điều phối dặn. Hết 10 lá thì qua ải vẫn có kinh nghiệm, danh vọng và lá trả phí, không có lá miễn phí.
+- Bản Anh Hùng mỗi boss mỗi người chỉ có 10 lá miễn phí mỗi ngày theo GMT+7 (`Economy.DayOf`), như hỏi đáp 52pk và đoạn mã bị chú thích của server **[C]** (chủ dự án chọn ngày 25/12/2026, không theo tuần như chuyên đề xoyo). Hết 10 lá thì qua ải vẫn có kinh nghiệm, danh vọng và lá trả phí, không có lá miễn phí.
 - Lá trả phí mỗi lần mở giao diện có 8 lá, mỗi lá 2 Thiên Kiêu Lệnh, rút JD_IB1 (Thường) hay YXJD_IB1 (Anh Hùng); hai bảng giống nhau trừ một dòng (Túi Đá Quý cấp 3 ở Thường, Đá quý cấp 4 ở Anh Hùng) **[S]**.
 - Món trong bảng game chưa có thì lá đó báo tên, không nhận gì, như cách phiên Thương Hải Châu đã làm cho lá Tàng Kiếm (`ThuongHai.CARD_FREE_GOODS`) **[Đ]**; danh sách món còn thiếu chốt ở vòng A12, A14.
 
@@ -114,7 +104,12 @@ Vì vậy theo điều kiện server, gần như không người chơi nào vào
 - Tọa độ server (map 8013 Trụy Long Sơn và map 300 Thành Đô) đổi sang ô sim bằng `jx2world.cell_sim` rồi kéo về ô đi được gần nhất (`Tools/Jx2Gen/gen_yenvan.py`, sinh `Core/Data/YenVanGen.cs`), như boss thế giới.
 - Phó bản dùng lại khung `DungeonState` của Tàng Kiếm với `Id` "yenvan" (vòng A2); phần riêng của Kiếm Đãng nằm ở `YvState` (`DungeonState.Yv`) và các hàm `Game.YenVan*.cs`, để Tàng Kiếm chạy y như cũ. Chỗ rẽ nhánh theo `Id` là map của ải (`DunMap`), ải cuối (`DunLast`), nhịp mỗi nhịp (`TickDungeon`), đích của auto (`DungeonGoal`), phần Tàng Kiếm của HUD và auto (`TkAuto`, `TkNear`).
 - Chỉ số boss, quái gọi đọc từ `npcs.json` của bộ giải nén (cùng nguồn với `gen_npcs.py`), kèm điểm Phá Địch, Vô Cụ, thủ ngũ hành từ script khởi tạo (`tzwj_boss.lua` cho bản Anh Hùng, `tzwj_fm.lua` cho bản Thường và Sao chép).
-- Mười sáu model cần cho vòng A5 chưa có trong danh sách nhập `Tools/Jx2Gen/npc_models.tsv` (do `gen_npcs.py` sinh): passby 516, 517, 518, 519, 520, 522, 523, 524, 481, 373, 409, 155, 443 và enemy 448, 451, 452. Năm model đã có là Lạc Phi (passby 430), Người thần bí (506), Thác Bạt Hoằng (492), Tư Mã Minh Phong (491), Quạ Đen (enemy 016). Lăng Uyển Thu, Kim Bài không có mẫu trong catalog.
+
+- Vào phó bản (vòng A3): người chơi đứng cạnh Lạc Phi (`YenVan.NPCS`, ghép vào `World.NPCS` như NPC Văn Sức) chọn bản Thường hay Anh Hùng; nút "Gọi đội đủ lưu phái" và lệnh chat "pt đi yến vân" lập đội bot đủ cấp, ưu tiên phái chưa có. Lưu phái tính theo phái cộng nhánh của từng người (`Game.YvRoutes`). Lượt ngày lưu ở `c.Mats["yv_ngay"]`, `c.Mats["yv_luot"]`, không tăng `SAVE_V`. Lưu game trong phó bản thì lần sau đứng ở Thành Đô.
+- Nhịp ải (vòng A4): người chơi là đội trưởng; đứng trong 4 ô quanh NPC dẫn đường thì mở ải (auto chờ 3 giây rồi tự mở). Bẫy chặn khu đẩy người đứng trong 1,2 ô quanh đoạn bẫy về giữa khu. Khu chết là vòng 8 ô quanh chỗ hồi sinh.
+- Gục trong lúc chiến đấu thì hai nút hồi sinh đều đưa về khu chết, không về thành; gục lúc chuẩn bị hay lật bài thì đứng dậy ngay ở khu ải. Đồng đội bot gục thì nằm 30 giây rồi dậy cạnh người chơi như ở bãi, không trả lệnh quay lại trận; người chơi đứng ở khu chết thì đồng đội dậy ở đó cũng không tính là còn trong trận. Auto không tự trả Thiên Kiêu Lệnh để quay lại trận.
+- Ở vòng A4 boss đánh như quái thường với chỉ số server (máu, công, phòng thủ, né, chính xác, bạo kích, Phá Địch, Vô Cụ, ngũ hành); ải 3 đánh lần lượt Tô Tuệ Nhàn, Phương Thắng, Tô Y Y. Kịch bản chiêu từng ải làm ở vòng A6 tới A10, thưởng qua ải ở A11, lật bài ở A12; lúc này qua ải chỉ có thời gian lật bài rồi sang ải kế.
+- Model (vòng A5) lấy theo kiểu hiển thị (res_type) của mẫu server: `gen_npcs.py` đọc cột Res của `YenVanGen.cs`, thêm 39 model vào `Tools/Jx2Gen/npc_models.tsv` (gói của map 8013 nếu chưa map nào dùng) và ghi `Tools/Jx2Gen/yenvan_models.tsv`, rồi `gen_yenvan.py` chạy lại gắn model vào từng mẫu; `Jx2Npcs.cs` không đổi. Lăng Uyển Thu dùng model thủ tọa Thúy Yên (passby 462, đúng kiểu hiển thị của mẫu server), Kim Bài dùng model lệnh bài rơi (mẫu "Lệnh bài tổng quản ngoại viện"). Bát Vân Kiếm của server là người tàng hình nên dùng model kiếm của Tàng Kiếm; Hỏa Thần Chi Ảnh (đống lửa, người tàng hình) để vẽ bằng hiệu ứng ở vòng A6. Người là thân "human", vật, quạ, kiến là "beast"; boss to gấp 1,3 tỉ lệ dáng của client, kẹp 1,8.
 
 ## 7. Lộ trình
 
@@ -123,9 +118,9 @@ Vì vậy theo điều kiện server, gần như không người chơi nào vào
 | A0 | Tài liệu này | xong |
 | A1 | Dữ liệu `Core/Data/YenVan.cs` (hằng số, kinh nghiệm, hệ số lưu phái, danh vọng, ải, boss) và `YenVanGen.cs` sinh bởi `Tools/Jx2Gen/gen_yenvan.py` (khu, NPC, bẫy, khu chết, Lạc Phi, chỉ số mẫu boss) | xong |
 | A2 | Tách khung phó bản khỏi phần gắn cứng Tàng Kiếm (`DunMap`, `DunLast`, `YvState`); Tàng Kiếm chạy y như cũ | xong |
-| A3 | Vào phó bản ở Lạc Phi (điều kiện, lượt ngày, đội bot, lưu phái) | chờ chủ dự án chọn điều kiện chuyển sinh (mục 4) |
-| A4 | Nhịp ải: chuẩn bị 5 phút, đánh 5 phút, thua đánh lại, khu chết, quay lại trận tốn 2 Thiên Kiêu Lệnh, giới hạn 60 phút | chưa |
-| A5 | Model boss, NPC (cần thêm dòng vào danh sách nhập model) | chưa |
+| A3 | Vào phó bản ở Lạc Phi (điều kiện, lượt ngày, đội bot, lưu phái) | xong |
+| A4 | Nhịp ải: chuẩn bị 5 phút, đánh 5 phút, thua đánh lại, khu chết, quay lại trận tốn 2 Thiên Kiêu Lệnh, giới hạn 60 phút; HUD, bảng theo dõi, auto mở ải | xong |
+| A5 | Model boss, NPC, quái gọi, vật (danh sách nhập model) | xong |
 | A6 | Ải 1 Chúc Dung | chưa |
 | A7 | Ải 2 Dạ Oanh | chưa |
 | A8 | Ải 3 Thiên Thủ | chưa |
@@ -144,5 +139,9 @@ Vì vậy theo điều kiện server, gần như không người chơi nào vào
 | Phần | Chỗ |
 |---|---|
 | Dữ liệu | `Assets/Game/Core/Data/YenVan.cs`, `YenVanGen.cs` (tệp sinh bởi `Tools/Jx2Gen/gen_yenvan.py`) |
-| Khung phó bản | `Assets/Game/Core/Sim/Game.Dungeon.cs` (`DungeonState`, `DunMap`, `DunLast`), phần Kiếm Đãng ở `Assets/Game/Core/Sim/Game.YenVan.cs` (`YvState`, `TickYv`) |
+| Khung phó bản | `Assets/Game/Core/Sim/Game.Dungeon.cs` (`DungeonState`), phần Kiếm Đãng ở `Assets/Game/Core/Sim/Game.YenVan.cs` (`YvState`, `YenVanWhy`, `EnterYenVan`, `YvOpen`, `YvBack`, `TickYv`, `DunMap`, `DunLast`); hồi sinh ở khu chết móc ở `Game.Revive` (Game.Commands.cs), lưu game ở map 8013 về Thành Đô ở `Game` (Game.cs) |
+| Lạc Phi, lệnh chat | `YenVan.NPCS` ghép vào `World.NPCS` (World.cs); "pt đi yến vân" ở `ChatCmd.DEST` và `Game.GoDest`, `FormParty` (Game.Party.cs) |
+| Giao diện | `Assets/Game/Runtime/UI/HudYenVan.cs` (hộp chuẩn bị, khu chết, qua ải; dòng bảng theo dõi), móc ở `HudDungeon.DungeonFrame`, `Hud.Tracker`, hộp thoại NPC và nhãn tên ở `Hud.cs` |
+| Auto | `Assets/Game/Core/Bot/Bot.YenVan.cs` (`YvThink`, gọi ở `ThinkSimple`) |
+| Model | `Tools/Jx2Gen/gen_npcs.py` (khối Kiếm Đãng Yến Vân), `Tools/Jx2Gen/yenvan_models.tsv`; thứ tự chạy `gen_yenvan.py`, `gen_npcs.py`, `gen_yenvan.py` |
 | Test | `Assets/Game/Tests/EditMode/YenVanTests.cs` |

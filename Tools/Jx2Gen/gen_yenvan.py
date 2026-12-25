@@ -3,8 +3,9 @@
 #    (head.lua: tNpcPos, tPlayerPos, tTrapResetPos, tTrapPoints, tDeathPos; mission.lua: entryPos, exitPos; global/autoexec.lua: AddJDYYNpc),
 #    đổi ra ô sim bằng jx2world.cell_sim; chỗ đứng kéo về ô đi được gần nhất đi tới được từ điểm vào, bẫy giữ nguyên;
 #  - chỉ số các mẫu NPC của phó bản (dòng 3165 tới 3225 của settings/npcs.txt, bản giải ở catalog/rules/npc/npcs.json), cộng bạo kích,
-#    Phá Địch, Vô Cụ của script khởi tạo, công thủ ngũ hành của npc_wuxing.txt và thọ thương, cùng luật với gen_npcs.py.
-# Chạy: python3 -I Tools/Jx2Gen/gen_yenvan.py
+#    Phá Địch, Vô Cụ của script khởi tạo, công thủ ngũ hành của npc_wuxing.txt và thọ thương, cùng luật với gen_npcs.py;
+#  - model của từng mẫu (Look.Model, tỉ lệ dáng) đọc từ Tools/Jx2Gen/yenvan_models.tsv do gen_npcs.py ghi (vòng A5).
+# Chạy: python3 -I Tools/Jx2Gen/gen_yenvan.py; khi thêm mẫu mới thì chạy gen_npcs.py rồi chạy lại script này để gắn model
 import json
 import os
 import re
@@ -46,7 +47,8 @@ TRAP = {                        # tTrapPoints: mỗi bẫy là một đoạn th�
 }
 
 # ---------- Chỉ số mẫu NPC (cùng luật gen_npcs.py) ----------
-ROWS = range(3165, 3226)
+ROWS = [1185] + list(range(3165, 3226)) + [3242]    # 1185 Kim Bài (tstage05.lua), 3242 Hỏa Thần Chi Ảnh (tstage01.lua)
+MODELS_TSV = os.path.join(W.ROOT, 'Tools', 'Jx2Gen', 'yenvan_models.tsv')
 WX_COLS = (('Công-Kim', 'Công-Mộc', 'Công-Thủy', 'Công-Hỏa', 'Công-Thổ'), ('Phòng-Kim', 'Phòng-Mộc', 'Phòng-Thủy', 'Phòng-Hỏa', 'Phòng-Thổ'))
 INIT_KEYS = {'state_critical_point_increase': 'CritPt', 'state_critical_damage_increase': 'CritDmg', 'state_def_critical_point_increase': 'AntiCrit',
              'state_def_critical_damage_increase': 'AntiCritD', 'state_destiny_attack_point_add': 'PhaDich', 'state_destiny_armor_point_add': 'VoCu'}
@@ -127,6 +129,13 @@ def main():
     tspot = lambda p: reach_spot(tm, tdist, W.cell_sim(tgeo, td['rect'], p[0], p[1]))  # noqa: E731
 
     srv = {s['row']: s for s in json.load(open(os.path.join(JX, 'catalog/rules/npc/npcs.json')))['npcs']}
+    models = {}
+    if os.path.exists(MODELS_TSV):
+        for ln in open(MODELS_TSV, encoding='utf8'):
+            if ln.startswith('#') or not ln.strip():
+                continue
+            c = ln.rstrip('\n').split('\t')
+            models[c[0]] = (c[1], float(c[2] or 1))
     wx = {r['Tên mô phỏng']: r for r in json.load(open(os.path.join(JX, 'catalog/rules/npc/npc_wuxing.json')))['rows']}
 
     P = lambda p: '{ %s, %s }' % (num(p[0]), num(p[1]))  # noqa: E731
@@ -147,6 +156,8 @@ def main():
            '        public string Key, Res, Init; public int Row, Kind, Boss, AtkSeries, DefSeries;',
            '        public double Hp, AtkMin, AtkMax, Def, DefP, Dodge, Acc, CritPt, CritDmg, AntiCrit, AntiCritD, PhaDich, VoCu, Spd, Recover, FastRec;',
            '        public double[] EleAtk, EleDef;',
+           '        /// <summary>Look.Model của kiểu hiển thị (null khi chưa có model) và tỉ lệ dáng theo độ cao tên của client (Tools/Jx2Gen/yenvan_models.tsv)</summary>',
+           '        public string Model; public double Hk = 1;',
            '    }', '',
            '    public static class YenVanGen', '    {',
            '        /// <summary>Map của phó bản (mẫu 8013) và thành có Lạc Phi (map 300)</summary>',
@@ -201,6 +212,11 @@ def main():
             if st[k] and any(st[k]):
                 f.append('%s = new double[] { %s }' % (k, ', '.join(num(x) for x in st[k])))
         f.append('Init = "%s"' % (s.get('init_script') or '').split('\\')[-1])
+        md = models.get(s.get('res_type') or '')
+        if md and md[0]:
+            f.append('Model = "%s"' % md[0])
+            if md[1] != 1:
+                f.append('Hk = %s' % num(md[1]))
         out.append('            ["%s"] = new YvMob { %s },' % (s['name'], ', '.join(f)))
     out += ['        };', '    }', '}', '']
     open(OUT, 'w', encoding='utf8').write('\n'.join(out))

@@ -166,7 +166,7 @@ namespace LacKiem.Data
             // Lôi Đài Chủ (docs/thiet-ke/giao-dien/loi-dai.md mục 1, 2): góc đông bắc Quảng trường Ảnh Ảo, áo nửa đỏ son nửa lam sẫm.
             // Chưa có model riêng, dùng thân NPC chung nhuộm màu
             new NpcDef { Id = Arena.NPC, Name = ArenaText.NPC_TITLE + " " + ArenaText.NPC_NAME, Role = Arena.ROLE, X = 28, Y = 41, Look = new Look { Body = "human", C1 = "#b8362a", C2 = "#27407c", C3 = "#e8c56a", Hat = "official", Hair = "#2a2420", Beard = true }, Hint = ArenaText.MENU },
-        }, WorldV2.NPCS), Join(Jx2NpcsOnce(), VanSuc.NPCS)));  // VanSuc.NPCS: hai NPC Văn Sức của Võ Lâm Minh (đứng ở Đại Lý phủ)
+        }, WorldV2.NPCS), Join(Join(Jx2NpcsOnce(), VanSuc.NPCS), YenVan.NPCS)));  // VanSuc.NPCS: hai NPC Văn Sức của Võ Lâm Minh (đứng ở Đại Lý phủ); YenVan.NPCS: Lạc Phi ở Thành Đô
 
         /// <summary>
         /// NPC gốc JX2 của mọi map (Jx2Maps.NPCS, sinh từ Jx2Npcs.TOWN và NPC_BY_NAME; jx2link.py đã đặt mỗi NPC một ô). Phòng dữ liệu sinh lại

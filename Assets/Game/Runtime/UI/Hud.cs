@@ -474,6 +474,8 @@ namespace LacKiem.Runtime
             var c = g.C; rows.Clear();
             // Phó bản đang vượt (Tàng Kiếm): dòng đầu bảng, đếm Gia đinh, máu boss, giờ còn lại
             var dun = g.Dungeon;
+            // Kiếm Đãng Yến Vân: dòng riêng (HudYenVan.cs), không dùng chữ của Tàng Kiếm
+            if (dun != null && dun.Id == YenVan.ID) { rows.Add((YvTrackTitle(g, dun), YvTrackText(g, dun), dun.Done, null)); dun = null; }
             if (dun != null)
             {
                 var left = $"{(int)dun.Left / 60}:{(int)dun.Left % 60:00}"; string dt;
@@ -687,6 +689,28 @@ namespace LacKiem.Runtime
                     case Folk.ROLE:
                         Say(Folk.NPC_SAY);
                         body.Add(UiArt.Gold("Chơi trò dân gian", () => { CloseNpc(); Panels?.Open(Folk.ROLE); }, 32, 14));
+                        break;
+                    // Kiếm Đãng Yến Vân (docs/thiet-ke/kiem-dang-yen-van.md vòng A3): Yến Vân Hoa Thánh Lạc Phi ở Thành Đô
+                    case YenVan.ROLE:
+                        Say(YenVan.NPC_SAY);
+                        Say($"Hôm nay đã vào {Fmt.Num(g.YenVanToday)}/{YenVan.DAY_MAX} lần. Đội hiện có {Fmt.Num(g.Allies.Count + 1)} người, {Fmt.Num(g.YvRoutes())} lưu phái.");
+                        body.Add(UiArt.Gold(g.Allies.Count == 0 ? "Gọi đội đủ lưu phái" : "Bổ sung đội đủ lưu phái", () => g.FormParty(Bots.PARTY_MAX - 1, YenVan.ROLE, c.Lvl >= YenVan.HERO_LVL ? (int)YenVan.HERO_LVL : 0), 30, 13));
+                        {
+                            var modes = new VisualElement(); modes.style.flexDirection = FlexDirection.Row; modes.style.flexWrap = Wrap.Wrap; modes.style.marginTop = 4;
+                            foreach (int md in new[] { YenVan.NORMAL, YenVan.HERO })
+                            {
+                                int mode = md;
+                                var mb = UiArt.Gold($"Bản {YenVan.ModeName(mode)} (cấp {Fmt.Num(YenVan.LvlOf(mode))})", () =>
+                                {
+                                    var why = g.YenVanWhy(mode);
+                                    if (why != null) { Toast(why); return; }
+                                    CloseNpc(); g.EnterYenVan(mode);
+                                }, 32, 14);
+                                mb.SetEnabled(c.Lvl >= YenVan.LvlOf(mode)); modes.Add(mb);
+                            }
+                            body.Add(modes);
+                        }
+                        Say(YenVan.COND_SAY);
                         break;
                     case TangKiem.ROLE:
                         Say(TangKiem.NPC_SAY);
@@ -1047,6 +1071,8 @@ namespace LacKiem.Runtime
                 bool boss = m.Def?.Boss == true, focus = g.Order != null && g.Order.Target == m.Id || app.View.Hover == m.Id;
                 // Hộp, rương quanh xác boss thế giới là vật: chỉ tên, không cấp, không thanh máu
                 if (g.WbIsBox(m)) { PutTag(w, m.Name, m.Def == WorldBoss.BIG_MOB ? "#ffd75a" : "#f4efe2", 1, 1, false); continue; }
+                // NPC phe ta, vật trong Kiếm Đãng Yến Vân: chỉ tên
+                if (g.YvIsNpc(m)) { PutTag(w, m.Name, "#9ff0c4", 1, 1, false); continue; }
                 PutTag(w, $"{m.Name} {Fmt.Num(m.Lvl)}", boss ? "#ffcf3d" : m.Elite == true ? "#ffb070" : focus ? "#fff2c0" : "#f4efe2", m.Hp, m.St.HpMax, true);
             }
             // NPC của map đang đứng; dấu ?, ! chỉ tính lại khi state đổi (g.Rev) hoặc sang map khác

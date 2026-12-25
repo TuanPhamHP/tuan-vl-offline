@@ -19,8 +19,9 @@ namespace LacKiem.Data
         public static readonly Dictionary<string, string[]> DEST = new Dictionary<string, string[]>
         {
             ["tangkiem"] = new[] { "tang kiem son trang", "tang kiem", "tangkiem", "tk", "tkst" },
+            ["yenvan"] = new[] { "kiem dang yen van", "kiem dang", "yen van", "yenvan", "kdyv" },
         };
-        public static readonly Dictionary<string, string> DEST_NAME = new Dictionary<string, string> { ["tangkiem"] = "Tàng Kiếm Sơn Trang" };
+        public static readonly Dictionary<string, string> DEST_NAME = new Dictionary<string, string> { ["tangkiem"] = "Tàng Kiếm Sơn Trang", ["yenvan"] = "Kiếm Đãng Yến Vân" };
 
         /// <summary>Cách gọi thêm của phái (ngoài tên phái đã bỏ dấu)</summary>
         static readonly Dictionary<string, string[]> SECT_ALIAS = new Dictionary<string, string[]>

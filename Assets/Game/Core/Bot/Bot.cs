@@ -239,6 +239,8 @@ namespace LacKiem.Bot
             // đích của ải (quái gần nhất, trùm khi đã ra) thay vì đứng ở chỗ bật
             if (g.Dungeon != null)
             {
+                // Kiếm Đãng Yến Vân: mở ải, khu chết, chờ sang ải (Bot.YenVan.cs)
+                if (g.InYenVan && YvThink(dt)) return;
                 if (g.Dungeon.Ask != null || g.CanNextStage)
                 {
                     if ((dunWait += dt) >= BotConfig.DUNGEON_WAIT) { dunWait = 0; if (g.Dungeon.Ask != null) g.DungeonChoose("search"); else g.NextStage(); }

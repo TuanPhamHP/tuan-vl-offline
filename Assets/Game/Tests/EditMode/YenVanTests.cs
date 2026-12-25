@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using LacKiem.Bot;
 using LacKiem.Core;
 using LacKiem.Data;
+using LacKiem.Save;
 using LacKiem.Sim;
 using NUnit.Framework;
 
@@ -72,18 +73,18 @@ namespace LacKiem.Tests
             Assert.Greater(YenVan.Xp(YenVan.XP_NORMAL[1], 90, 0), 0);
             Assert.AreEqual("Sơ xuất mao lư", YenVan.FameName(0)); Assert.AreEqual("Bộc lộ tài năng", YenVan.FameName(2000));
             Assert.AreEqual("Vạn người ngưỡng mộ", YenVan.FameName(40000));
-            Assert.AreEqual(790, YenVan.TransLevel(7, 90));
+            Assert.AreEqual(95, YenVan.LvlOf(YenVan.NORMAL)); Assert.AreEqual(100, YenVan.LvlOf(YenVan.HERO));
             // Lá miễn phí Anh Hùng: châu cộng món khác đủ 100%
             double sum = 0; foreach (var x in ThuongHai.CARD_FREE_HERO) sum += x; foreach (var x in YenVan.CARD_FREE_HERO_GOODS) sum += x.Pct;
             Assert.AreEqual(100, sum, 1e-6);
         }
 
         [Test]
-        public void TuanBatDauThuHai()
+        public void LaMienPhiAnhHungTheoNgay()
         {
-            // 28/12/2026 là thứ Hai: 23 giờ 59 Chủ nhật 27/12 thuộc tuần trước, 0 giờ thứ Hai sang tuần mới, cả tuần tới Chủ nhật 3/1 cùng tuần
-            double sun = YenVan.WeekOf(At(2026, 12, 27, 23, 59)), mon = YenVan.WeekOf(At(2026, 12, 28, 0, 0)), nextSun = YenVan.WeekOf(At(2027, 1, 3, 23, 59));
-            Assert.AreEqual(sun + 1, mon); Assert.AreEqual(mon, nextSun); Assert.AreEqual(mon + 1, YenVan.WeekOf(At(2027, 1, 4, 0, 0)));
+            // Chủ dự án chốt 25/12/2026: Anh Hùng 10 lá miễn phí mỗi boss mỗi người mỗi ngày GMT+7 (Economy.DayOf), không theo tuần
+            Assert.AreEqual(10, YenVan.HERO_FREE_DAY);
+            Assert.AreEqual(Economy.DayOf(At(2026, 12, 27, 23, 59)) + 1, Economy.DayOf(At(2026, 12, 28, 0, 0)));
         }
 
         /* ---------------- A2: khung phó bản chung ---------------- */
@@ -122,6 +123,213 @@ namespace LacKiem.Tests
         {
             var g = InYenVan(); string back = g.Dungeon.Back; g.Dungeon.Yv.MissionLeft = 0.08; Step(g, 3);
             Assert.IsNull(g.Dungeon); Assert.AreEqual(back, g.Map.Def.Id, "về chỗ cũ");
+        }
+
+        /* ---------------- A3: vào phó bản ---------------- */
+
+        /// <summary>Nhân vật Võ Đang cấp lvl đứng cạnh Lạc Phi ở Thành Đô; allies: số đồng đội bot (chọn khác phái, đủ cấp bản Thường)</summary>
+        static Game AtLacPhi(double lvl = 95, int allies = 3)
+        {
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g = new Game(c, 3);
+            Assert.IsTrue(g.TestBoost("vodang")); c.Lvl = lvl; c.Stat.Time = 3600 * 1000; g.Refresh();
+            g.Enter(YenVanGen.TOWN, new Pt(YenVanGen.LAC_PHI[0] + 1, YenVanGen.LAC_PHI[1]));
+            if (allies > 0) g.FormParty(allies, YenVan.ROLE);
+            g.Events.Clear(); return g;
+        }
+
+        [Test]
+        public void LacPhiOThanhDo()
+        {
+            var n = World.Npc(YenVan.NPC_ID); Assert.IsNotNull(n);
+            Assert.AreEqual(YenVanGen.TOWN, n.Map); Assert.AreEqual(YenVan.ROLE, n.Role);
+            Assert.AreSame(n, World.NpcOfRole(YenVanGen.TOWN, YenVan.ROLE));
+        }
+
+        [Test]
+        public void DieuKienVao()
+        {
+            var g = AtLacPhi(95, 0);
+            StringAssert.Contains("tổ đội", g.YenVanWhy(YenVan.NORMAL));
+            g.FormParty(3, YenVan.ROLE);
+            Assert.AreEqual(4, g.Allies.Count + 1); Assert.GreaterOrEqual(g.YvRoutes(), YenVan.ROUTE_MIN, "đồng đội khác phái");
+            foreach (var a in g.Allies) Assert.GreaterOrEqual(a.Lvl, YenVan.NORMAL_LVL);
+            Assert.IsNull(g.YenVanWhy(YenVan.NORMAL));
+            StringAssert.Contains("cấp 100", g.YenVanWhy(YenVan.HERO), "Anh Hùng cần cấp 100");
+            // Đứng xa Lạc Phi thì không vào được
+            g.Player.X = g.Player.Px = YenVanGen.LAC_PHI[0] + 20; StringAssert.Contains("Lạc Phi", g.YenVanWhy(YenVan.NORMAL));
+            g.Player.X = g.Player.Px = YenVanGen.LAC_PHI[0] + 1;
+            // Đủ 5 lượt trong ngày thì thôi
+            g.C.Mats[YenVan.K_DAY] = Economy.DayOf(g.C.Epoch); g.C.Mats[YenVan.K_N] = YenVan.DAY_MAX;
+            StringAssert.Contains("5 lần", g.YenVanWhy(YenVan.NORMAL));
+            // Cấp người chơi dưới 95
+            g.C.Mats[YenVan.K_N] = 0; g.C.Lvl = 94; StringAssert.Contains("cấp 95", g.YenVanWhy(YenVan.NORMAL));
+        }
+
+        [Test]
+        public void LuuPhaiTinhTheoNhanh()
+        {
+            var g = AtLacPhi(95, 0); Assert.AreEqual(1, g.YvRoutes());
+            g.FormParty(3, YenVan.ROLE); int r = g.YvRoutes(); Assert.AreEqual(4, r);
+            // Bot cùng phái khác nhánh vẫn là lưu phái khác; cùng nhánh thì không
+            var keys = new HashSet<string>(); keys.Add(g.C.Sect + "/" + g.C.Branch); foreach (var a in g.Allies) { var b = g.AllyDef(a); keys.Add(b.Sect + "/" + b.Branch); }
+            Assert.AreEqual(keys.Count, r);
+        }
+
+        /// <summary>Vào bản Thường với đội 4 người, trả game đang ở bước chuẩn bị ải 1</summary>
+        static Game Entered(int mode = YenVan.NORMAL)
+        {
+            var g = AtLacPhi(mode == YenVan.HERO ? 100 : 95); Assert.IsTrue(g.EnterYenVan(mode), g.YenVanWhy(mode)); g.Events.Clear(); return g;
+        }
+
+        [Test]
+        public void VaoPhoBan()
+        {
+            var g = Entered();
+            Assert.IsTrue(g.InYenVan); Assert.AreEqual(YenVanGen.MAP, g.Map.Def.Id); Assert.AreEqual(1, g.Dungeon.Stage);
+            Assert.AreEqual("prep", g.Dungeon.Yv.Phase); Assert.AreEqual(1, g.YenVanToday); Assert.AreEqual(3, g.Allies.Count, "cả đội vào");
+            var guide = g.Mobs.Find(m => m.Id == g.Dungeon.Yv.GuideId); Assert.IsNotNull(guide); Assert.AreEqual("Thanh Diên", guide.Name);
+            Assert.IsTrue(g.IsProp(guide) && g.YvIsNpc(guide), "NPC dẫn đường là vật, không đánh");
+            Assert.IsNotNull(g.Mobs.Find(m => m.Id == g.Dungeon.Yv.JjgId), "Thanh Thanh Cô Nương ở khu chết");
+            // Lưu game trong phó bản: lần sau đứng ở Thành Đô
+            var c2 = SaveFile.Parse(SaveFile.Serialize(g.C), g.C.Epoch); var g2 = new Game(c2, 4);
+            Assert.AreEqual(YenVanGen.TOWN, g2.Map.Def.Id);
+        }
+
+        /* ---------------- A4: nhịp ải ---------------- */
+
+        /// <summary>Người chơi gục (như Game.ApplyDamage khi hết máu)</summary>
+        static void Die(Game g) { g.Player.Hp = 0; g.Player.State = "dead"; g.Player.StateT = 0; }
+        static void NearGuide(Game g) { var gd = g.Mobs.Find(m => m.Id == g.Dungeon.Yv.GuideId); g.Player.X = g.Player.Px = gd.X + 1; g.Player.Y = g.Player.Py = gd.Y; g.Player.Path.Clear(); }
+
+        [Test]
+        public void ChuanBiQuaGioThiDongPhoBan()
+        {
+            var g = Entered(); g.Dungeon.Yv.PhaseLeft = 0.08; Step(g, 3);
+            Assert.IsNull(g.Dungeon); Assert.AreEqual(YenVanGen.TOWN, g.Map.Def.Id, "về Thành Đô");
+        }
+
+        [Test]
+        public void MoAiVaQuaAi()
+        {
+            var g = Entered(); var p = g.Player;
+            p.X = p.Px = p.X + 15; StringAssert.Contains("Đứng gần", g.YvOpenWhy());
+            NearGuide(g); Assert.IsNull(g.YvOpenWhy()); Assert.IsTrue(g.YvOpen());
+            var y = g.Dungeon.Yv; Assert.AreEqual("fight", y.Phase); Assert.AreEqual(1, y.Bosses.Count);
+            var boss = g.Mobs.Find(m => m.Id == y.Bosses[0]);
+            Assert.AreEqual("Hỏa Thần Chúc Dung", boss.Name); Assert.AreEqual(6000000, boss.St.HpMax, "máu bản Thường như server");
+            boss.Hp = 0; Step(g, 2);
+            Assert.AreEqual("flip", y.Phase); Assert.IsTrue(g.Dungeon.Done, "Done cho lá trả phí lúc lật bài");
+            y.PhaseLeft = 0.05; Step(g, 2);
+            Assert.AreEqual(2, g.Dungeon.Stage); Assert.AreEqual("prep", y.Phase); Assert.IsFalse(g.Dungeon.Done);
+            Assert.AreEqual("Đường Lộng Nguyệt", g.Mobs.Find(m => m.Id == y.GuideId).Name);
+        }
+
+        [Test]
+        public void ThuaThiDanhLaiKhongMatLuot()
+        {
+            var g = Entered(); NearGuide(g); g.YvOpen(); var y = g.Dungeon.Yv; double boss = y.Bosses[0];
+            y.PhaseLeft = 0.05; Step(g, 2);
+            Assert.AreEqual("prep", y.Phase); Assert.AreEqual(1, g.Dungeon.Stage); Assert.AreEqual(1, y.Fails);
+            Assert.IsNull(g.Mobs.Find(m => m.Id == boss && m.Hp > 0), "boss bị dọn");
+            Assert.AreEqual(1, g.YenVanToday, "không mất lượt");
+        }
+
+        [Test]
+        public void AiBaDanhLanLuot()
+        {
+            var g = Entered();
+            g.Dungeon.Yv.PhaseLeft = 0; g.Dungeon.Stage = 2; // nhảy tới ải 3 qua hai lần qua ải
+            Assert.IsNotNull(g.Dungeon);
+            var y = g.Dungeon.Yv; y.Phase = "flip"; y.PhaseLeft = 0.05; Step(g, 2);
+            Assert.AreEqual(3, g.Dungeon.Stage); NearGuide(g); Assert.IsTrue(g.YvOpen());
+            foreach (var name in new[] { "Tô Tuệ Nhàn", "Phương Thắng", "Niết Bàn Tôn Giả Tô Y Y" })
+            {
+                Assert.AreEqual(1, y.Bosses.Count); var b = g.Mobs.Find(m => m.Id == y.Bosses[0]); Assert.AreEqual(name, b.Name);
+                b.Hp = 0; Step(g, 2);
+            }
+            Assert.AreEqual("flip", y.Phase);
+        }
+
+        [Test]
+        public void GucThiVeKhuChetQuayLaiTonLenh()
+        {
+            var g = Entered(); NearGuide(g); g.YvOpen(); var y = g.Dungeon.Yv;
+            Die(g); Step(g, 2); Assert.IsTrue(g.Dead);
+            g.Revive(false); Assert.IsFalse(g.Dead); Assert.IsTrue(g.InYenVan, "về thành cũng là hồi sinh ở khu chết");
+            Assert.IsTrue(y.InDeath); Assert.IsTrue(g.YvAtDeath);
+            var j = g.Mobs.Find(m => m.Id == y.JjgId); g.Player.X = g.Player.Px = j.X + 1; g.Player.Y = g.Player.Py = j.Y;
+            StringAssert.Contains("không đủ", g.YvBackWhy());
+            g.C.Mats[ThuongHai.TKL] = 3; Assert.IsTrue(g.YvBack());
+            Assert.AreEqual(1, g.C.Mats[ThuongHai.TKL]); Assert.IsFalse(y.InDeath); Assert.IsFalse(g.YvAtDeath);
+            Assert.AreEqual(g.Player.St.HpMax, g.Player.Hp);
+        }
+
+        [Test]
+        public void CaDoiGucLaThua()
+        {
+            var g = Entered(); NearGuide(g); g.YvOpen(); var y = g.Dungeon.Yv;
+            foreach (var a in g.Allies) a.Hp = 0;
+            Die(g); Step(g, 3);
+            Assert.AreEqual("prep", y.Phase); Assert.AreEqual(1, y.Fails);
+            Assert.IsFalse(g.Dead, "thua thì cả đội đứng dậy ở khu ải");
+            foreach (var a in g.Allies) Assert.Greater(a.Hp, 0);
+        }
+
+        [Test]
+        public void BayChanKhuDayVeGiua()
+        {
+            var g = Entered(); NearGuide(g); g.YvOpen();
+            var tr = YenVanGen.TRAP[1]; var p = g.Player; p.X = p.Px = (tr[0] + tr[2]) / 2; p.Y = p.Py = (tr[1] + tr[3]) / 2; Step(g, 1);
+            var rs = YenVanGen.TRAP_RESET[1]; Assert.Less(Math.Sqrt((p.X - rs[0]) * (p.X - rs[0]) + (p.Y - rs[1]) * (p.Y - rs[1])), 2.5, "bị đẩy về giữa khu");
+        }
+
+        [Test]
+        public void QuaAiCuoiThiVeThanh()
+        {
+            var g = Entered(); var y = g.Dungeon.Yv; g.Dungeon.Stage = 5; NearGuide(g);
+            y.Phase = "prep"; Assert.IsTrue(g.YvOpen());
+            var b = g.Mobs.Find(m => m.Id == y.Bosses[0]); Assert.AreEqual("Hồng Ấn Giáo Chủ", b.Name); Assert.AreEqual(17000000, b.St.HpMax);
+            b.Hp = 0; Step(g, 2); Assert.AreEqual("flip", y.Phase); Assert.AreEqual(YenVan.FLIP_T_LAST, y.PhaseLeft, 0.2);
+            y.PhaseLeft = 0.05; Step(g, 2); Assert.IsNull(g.Dungeon); Assert.AreEqual(YenVanGen.TOWN, g.Map.Def.Id);
+        }
+
+        [Test]
+        public void AnhHungMauServer()
+        {
+            var g = Entered(YenVan.HERO); NearGuide(g); g.YvOpen();
+            var b = g.Mobs.Find(m => m.Id == g.Dungeon.Yv.Bosses[0]); Assert.AreEqual(30148800, b.St.HpMax); Assert.AreEqual(3500, b.St.PatkMin);
+        }
+
+        [Test]
+        public void AutoMoAiKhiDungGanDanDuong()
+        {
+            var g = Entered(); NearGuide(g); g.C.Bot.AutoQuest = false;
+            var bot = new LacKiem.Bot.Bot(g); bot.Start(); g.Events.Clear();
+            for (int i = 0; i < 200 && g.Dungeon.Yv.Phase == "prep"; i++) { g.Tick(DT); bot.Tick(DT); g.Events.Clear(); }
+            Assert.AreEqual("fight", g.Dungeon.Yv.Phase, "auto mở ải sau vài giây");
+        }
+
+        /* ---------------- A5: model ---------------- */
+
+        [Test]
+        public void ModelCuaBossVaNpc()
+        {
+            // Boss mọi độ khó, NPC dẫn đường, Thanh Thanh Cô Nương, Lạc Phi đều có model client (Tools/Jx2Gen/yenvan_models.tsv)
+            var keys = new HashSet<string> { "jjg" }; foreach (var st in YenVan.BOSSES) foreach (var k in st) keys.Add(k); foreach (var gd in YenVan.GUIDE) if (gd != "") keys.Add(gd);
+            foreach (var k in keys)
+                foreach (int mode in new[] { YenVan.NORMAL, YenVan.HERO })
+                {
+                    var t = YenVanGen.MOBS[YenVan.MobKey(k, mode)];
+                    StringAssert.StartsWith("jx2:", t.Model, $"{k} {mode}");
+                }
+            // Quái gọi, vật bấm của các ải sau cũng có model: hộ tống, quạ, kiến, Hắc Quan, hoa, Kim Bài, Bát Vân Kiếm (dùng kiếm Tàng Kiếm)
+            foreach (var k in new[] { "Hộ Tống Hắc Dầu Thiên Âm Giáo", "Quạ Đen Thị Huyết", "Kiến Đen", "Hắc Quan", "Hoa Thánh-Hoa Hồng Đỏ", "Lệnh bài tổng quản ngoại viện", "Bát Vân Kiếm" })
+                StringAssert.StartsWith("jx2:", YenVanGen.MOBS[k].Model, k);
+            StringAssert.StartsWith("jx2:", World.Npc(YenVan.NPC_ID).Look.Model);
+            var g = Entered(); NearGuide(g); g.YvOpen();
+            var b = g.Mobs.Find(m => m.Id == g.Dungeon.Yv.Bosses[0]);
+            Assert.AreEqual(YenVanGen.MOBS[YenVan.MobKey("zr", YenVan.NORMAL)].Model, b.Look.Model);
+            Assert.LessOrEqual(b.Look.Scale ?? 1, 1.8);
         }
     }
 }

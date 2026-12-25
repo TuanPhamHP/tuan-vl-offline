@@ -158,6 +158,8 @@ namespace LacKiem.Sim
             if (c.Map == Arena.MAP) c.Map = World.HOME;
             // Phó bản không lưu: thoát game giữa ải thì lần sau vào lại ở thành
             if (TangKiemGen.MAP.ContainsValue(c.Map)) c.Map = World.HOME;
+            // Kiếm Đãng Yến Vân không lưu: thoát game trong phó bản thì lần sau đứng ở Thành Đô (map 8013 chỉ vào qua Lạc Phi)
+            if (c.Map == YenVanGen.MAP) c.Map = YenVanGen.TOWN;
             // Chiến trường không lưu: thoát game giữa trận thì lần sau đứng ở thành gần chiến trường (trận đó tính thua, đã mất lượt)
             if (c.Map == ChienTruong.MAP) c.Map = World.HubOf(ChienTruong.MAP);
             // Save đứng ở map của thế giới cũ (World.JX2_ONLY đóng các map đó): về thành JX2 có bãi hợp cấp, đứng ở điểm vào của thành

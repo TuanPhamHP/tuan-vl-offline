@@ -22,12 +22,13 @@ namespace LacKiem.Data
         /// <summary>Đội 4 tới 8 người, từ 4 lưu phái (nhánh) khác nhau; ai cũng đã vào lưu phái (chủ dự án chốt, tính cả đồng đội bot)</summary>
         public const int PARTY_MIN = 4, PARTY_MAX = 8, ROUTE_MIN = 4;
         /// <summary>
-        /// Server đòi gf_GetTransLevel() ≥ 790, tức Chuyển Sinh 7 cấp 90 (số lần chuyển sinh × 100 + cấp). Chủ dự án chốt giữ như server nhưng
-        /// game chưa có đường tới mức đó (tài liệu mục 4); vòng A3 chờ chủ dự án chọn trước khi dùng
+        /// Cấp vào: bản Thường từ cấp 95, Anh Hùng từ cấp 100, không đòi chuyển sinh hay trùng sinh, như bản Trung lúc ra mắt 2013 (chủ dự án
+        /// chốt 25/12/2026; server VN đòi Chuyển Sinh 7 cấp 90, game chưa có đường tới mức đó); mọi người trong đội, kể cả đồng đội bot
         /// </summary>
-        public const double TRANS_MIN = 790;
-        /// <summary>TransLevel của nhân vật game theo cách server tính: số lần trùng sinh × 100 + cấp</summary>
-        public static double TransLevel(double rebirth, double lvl) => rebirth * 100 + lvl;
+        public const double NORMAL_LVL = 95, HERO_LVL = 100;
+        public static double LvlOf(int mode) => mode == HERO ? HERO_LVL : NORMAL_LVL;
+        /// <summary>Vai của Yến Vân Hoa Thánh Lạc Phi (NpcDef.Role) và id NPC ở Thành Đô</summary>
+        public const string ROLE = "yenvan", NPC_ID = "jx300_yenvan";
         /// <summary>Khóa c.Mats: ngày (Economy.DayOf) và số lượt đã vào trong ngày đó</summary>
         public const string K_DAY = "yv_ngay", K_N = "yv_luot";
 
@@ -42,6 +43,19 @@ namespace LacKiem.Data
         public const int LAST = 5, COPY_STAGE = 6;
         /// <summary>Tên ải (mission.lua), chỉ số 1 tới 6</summary>
         public static readonly string[] STAGE_NAME = { "", "Nghiệp Hỏa Phần Thiên", "Xuất Thần Nhập Quỷ", "Thiên Thủ", "Thiên Vũ", "Hồng Liên Thất Sát", "Hình thức Sao chép" };
+
+        /// <summary>Đứng trong chừng này ô mới nói chuyện được với NPC dẫn đường, Thanh Thanh Cô Nương; khu chết là vòng chừng này ô quanh chỗ hồi sinh</summary>
+        public const double NEAR = 4, DEATH_R = 8;
+
+        /* ---------- Lạc Phi ở Thành Đô (luofei_npc.lua) ---------- */
+        /// <summary>Lời chào và điều kiện của Lạc Phi (lời chào của server; điều kiện theo luật của game, chủ dự án chốt 25/12/2026)</summary>
+        public const string NPC_SAY = "Đến Trụy Long Sơn cùng Thiên Âm Giáo quyết chiến sinh tử, mong các vị chiến đấu hết mình!";
+        public const string COND_SAY = "Phải tổ đội vào, đội 4 tới 8 người, trong đội phải có 4 lưu phái trở lên, ai cũng đã vào lưu phái. Bản Thường cần cấp 95, bản Anh Hùng cần cấp 100, mọi người trong đội đều phải đủ. Đội có 5, 6, 7 lưu phái thì kinh nghiệm gấp 1,2, 1,4, 1,6 lần, đủ 8 lưu phái thì gấp đôi. Mỗi người mỗi ngày vào được 5 lần, tính chung bản Thường, Anh Hùng và hình thức Sao chép.";
+        /// <summary>Yến Vân Hoa Thánh Lạc Phi ở Thành Đô (global/autoexec.lua AddJDYYNpc), ghép vào World.NPCS như NPC Văn Sức; model 洛飞 của client</summary>
+        public static readonly List<NpcDef> NPCS = new List<NpcDef>
+        {
+            new NpcDef { Id = NPC_ID, Name = "Yến Vân Hoa Thánh Lạc Phi", Role = ROLE, Map = YenVanGen.TOWN, X = YenVanGen.LAC_PHI[0], Y = YenVanGen.LAC_PHI[1], Look = new Look { Body = "human", Female = true, Model = "jx2:passby_430_430_430_430:60", Scale = 1 }, Hint = NAME },
+        };
 
         /* ---------- NPC (head.lua tNpcs, tNpcs_NORMAL, tNpcs_CHEAT) ---------- */
         /// <summary>Khóa nhân vật của tNpcPos (YenVanGen.NPC) → tên hiển thị</summary>
@@ -100,13 +114,11 @@ namespace LacKiem.Data
         /* ---------- Lật bài (docs/thiet-ke/kiem-dang-yen-van.md mục 5) ---------- */
         /// <summary>
         /// Mỗi ải qua được, mỗi người lật một lá miễn phí. Bản Thường không có trần (tối đa 5 lượt × 5 ải mỗi ngày); bản Anh Hùng mỗi boss mỗi
-        /// người 10 lá mỗi tuần (chuyên đề xoyo 2013, [Đ] khi hỏi đáp 52pk ghi theo ngày), tuần bắt đầu 0 giờ thứ Hai GMT+7
+        /// người 10 lá mỗi ngày theo GMT+7 (Economy.DayOf), như hỏi đáp 52pk (chủ dự án chốt 25/12/2026, không theo tuần như chuyên đề xoyo)
         /// </summary>
-        public const int HERO_FREE_WEEK = 10;
-        /// <summary>Khóa c.Mats: tuần (WeekOf) của bộ đếm lá miễn phí Anh Hùng, số lá đã lật của boss ải i ("yv_la_anh_hung_&lt;i&gt;")</summary>
-        public const string K_HERO_WEEK = "yv_la_tuan", K_HERO_FLIP = "yv_la_anh_hung_";
-        /// <summary>Số thứ tự tuần (thứ Hai là ngày đầu) của mốc giờ thật epochMs theo GMT+7; ngày 0 của Economy.DayOf (1/1/1970) là thứ Năm</summary>
-        public static double WeekOf(double epochMs) => Math.Floor((Economy.DayOf(epochMs) + 3) / 7);
+        public const int HERO_FREE_DAY = 10;
+        /// <summary>Khóa c.Mats: ngày (Economy.DayOf) của bộ đếm lá miễn phí Anh Hùng, số lá đã lật của boss ải i ("yv_la_anh_hung_&lt;i&gt;")</summary>
+        public const string K_HERO_DAY = "yv_la_ngay", K_HERO_FLIP = "yv_la_anh_hung_";
         /// <summary>
         /// Món khác của lá miễn phí Anh Hùng YXJD_free1 (tên JX2, món game, số lượng, phần trăm; cộng ThuongHai.CARD_FREE_HERO đủ 100%). Món
         /// game chưa có (Id null) thì lá chỉ báo tên như lá Tàng Kiếm của phiên Thương Hải Châu; chốt ở vòng A12, A14
