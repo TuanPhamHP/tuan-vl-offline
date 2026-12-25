@@ -79,6 +79,33 @@ def wuxing(s):
     if not r: return None, None
     v = [[float(r.get(c) or 0) for c in cols] for cols in WX_COLS]
     return tuple(x if any(x) else None for x in v)
+# Bạo kích, Phá Địch, Vô Cụ của mẫu server (docs/thiet-ke/thuong-hai-chau.md mục 7): cột Bạo kích, Bạo thương, Chống bạo kích, Chống bạo
+# thương của npcs.txt (trị thật, engine SO2GameSvrD đặt thẳng vào ô thuộc tính) cộng các dòng NPC_INIT của script khởi tạo (cột InitScript,
+# settings/static_script/npc/init/*.lua của source server: Phá Địch, Vô Cụ chỉ có ở đây)
+SRV = os.path.expanduser('~/personal/jx2offline_tuan/extract/server')
+CRIT_COLS = (('CritPt', 'crit'), ('CritDmg', 'crit_damage'), ('AntiCrit', 'anti_crit'), ('AntiCritD', 'anti_crit_damage'))
+INIT_KEYS = {'state_critical_point_increase': 'CritPt', 'state_critical_damage_increase': 'CritDmg', 'state_def_critical_point_increase': 'AntiCrit',
+             'state_def_critical_damage_increase': 'AntiCritD', 'state_destiny_attack_point_add': 'PhaDich', 'state_destiny_armor_point_add': 'VoCu'}
+INIT_CACHE = {}
+def npc_init(path):
+    """Các dòng NPC_INIT của script khởi tạo (bỏ phần chú thích --), cộng theo loại hiệu ứng; {} nếu không có tệp"""
+    if not path: return {}
+    if path in INIT_CACHE: return INIT_CACHE[path]
+    f = os.path.join(SRV, path.replace('\\', '/').lstrip('/'))
+    out = {}
+    if os.path.exists(f):
+        for ln in open(f, encoding='gbk', errors='replace'):
+            m = re.search(r'\{\s*"(state_[a-z_]+)"\s*,\s*(-?\d+)', ln.split('--')[0])
+            if m: out[m.group(1)] = out.get(m.group(1), 0) + int(m.group(2))
+    INIT_CACHE[path] = out
+    return out
+def crit_stats(s):
+    r = {k: 0.0 for k in ('CritPt', 'CritDmg', 'AntiCrit', 'AntiCritD', 'PhaDich', 'VoCu')}
+    if not s: return r
+    for k, c in CRIT_COLS: r[k] += float(s.get(c) or 0)
+    for mg, v in npc_init(s.get('init_script')).items():
+        if mg in INIT_KEYS: r[INIT_KEYS[mg]] += v
+    return r
 BY_RES = {}
 for s in SERVER: BY_RES.setdefault(s.get('res_type'), []).append(s)
 BY_NAME = {}
@@ -340,6 +367,7 @@ def mob_def(mid, s, n, temp, rare, occ):
               Aggro=0 if ai in (2, 4) else (6 if boss else 4.5), Elem=ELEM.get(ser, 'vo'),
               Dmg='noi' if hi(ma) > hi(pa) else None, Boss=boss)
     st['EleAtk'], st['EleDef'] = wuxing(s)
+    st.update(crit_stats(s))
     MOB_INFO[mid] = dict(st=st, src=n, temp=temp, disp=dn, guess=guess, row=s['row'] if s else None, lvl=s.get('level') if s else None)
     MOBS.append(st)
     if model:
@@ -494,6 +522,8 @@ for st in MOBS:
     if st['Boss']: f.append('Boss = true')
     for k in ('EleAtk', 'EleDef'):
         if st[k]: f.append('%s = new double[] { %s }' % (k, ', '.join(num(x) for x in st[k])))
+    for k in ('CritPt', 'CritDmg', 'AntiCrit', 'AntiCritD', 'PhaDich', 'VoCu'):
+        if st[k]: f.append('%s = %s' % (k, num(st[k])))
     note = '%s → %s%s' % (inf['src'], inf['disp'] or 'không có model', ' (gần nghĩa)' if inf['guess'] else '')
     L.append('            new MobDef { %s }, // %s' % (', '.join(f), note))
 L += ['        };', '',

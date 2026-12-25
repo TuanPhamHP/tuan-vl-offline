@@ -298,6 +298,17 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void QuaiBaoKichPhaDichTheoServer()
+        {
+            // Nghiệt Hồn (npcs.txt dòng 355, InitScript myty_boss.lua): bạo kích 200, bạo thương 300, chống 6000/6000, Phá Địch 100, Vô Cụ 200
+            var m = Jx2Npcs.MOBS.Find(x => x.Id == "jxm_355"); Assert.IsNotNull(m);
+            Assert.AreEqual(200, m.CritPt, 1e-9); Assert.AreEqual(300, m.CritDmg, 1e-9); Assert.AreEqual(6000, m.AntiCrit, 1e-9);
+            Assert.AreEqual(100, m.PhaDich, 1e-9); Assert.AreEqual(200, m.VoCu, 1e-9);
+            // quái luyện công thường không có (Binh sĩ Hồi Phong trại là quái của phó bản, có)
+            Assert.IsTrue(Jx2Npcs.MOBS.FindAll(x => x.AntiCrit > 0 || x.VoCu > 0).Count <= 12);
+        }
+
+        [Test]
         public void AutoChau()
         {
             // sim (AutoQuest, AutoEquip): giám định rồi đeo châu vào ô trống qua lệnh công khai; auto trong game không đụng tới châu

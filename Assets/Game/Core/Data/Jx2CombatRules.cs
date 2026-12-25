@@ -19,6 +19,8 @@ namespace LacKiem.Data
         public const double MOB_HIT_MIN = 0.5;
         /// <summary>Bạo kích: gốc 5%, mỗi điểm Linh hoạt 0,1%, trần 50%; sát thương bạo kích × 1,1</summary>
         public const double CRIT_BASE = 0.05, CRIT_OBS = 0.001, CRIT_CAP = 0.5, CRIT_DMG = 1.1;
+        /// <summary>Phần thêm của đòn bạo kích kẹp 300% (engine SO2GameSvrD): hệ số đòn bạo kích của quái tối đa 4</summary>
+        public const double CRIT_DMG_MAX = 4;
         /// <summary>
         /// Phá Địch, Vô Cụ (engine SO2GameSvrD, gblvar_cfg.ini dòng 31–37): sát thương nhân (1000 + Phá Địch người đánh − Vô Cụ người bị
         /// đánh) phần nghìn, kẹp [600, 1150] (người với người và với quái cùng mức): mỗi điểm chênh 0,1%, tăng tối đa 15%, giảm tối đa 40%

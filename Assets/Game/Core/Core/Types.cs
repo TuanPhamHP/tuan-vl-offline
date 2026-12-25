@@ -833,6 +833,11 @@ namespace LacKiem.Core
         public double? PdefK, MdefK;
         /// <summary>Điểm công, thủ ngũ hành theo hệ (thứ tự Attrs.ELEMS) của mẫu server JX2 (npc_wuxing); null là không có điểm</summary>
         public double[] EleAtk, EleDef;
+        /// <summary>
+        /// Bạo kích, bạo thương, chống bạo kích, chống bạo thương (cột npcs.txt, điểm; mỗi điểm 1%) và Phá Địch, Vô Cụ (NPC_INIT của script
+        /// khởi tạo) của mẫu server JX2 (Tools/Jx2Gen/gen_npcs.py); Game cộng vào Stats của quái
+        /// </summary>
+        public double CritPt, CritDmg, AntiCrit, AntiCritD, PhaDich, VoCu;
     }
 
     public class CampDef
