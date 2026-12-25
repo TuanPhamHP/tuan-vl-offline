@@ -267,7 +267,7 @@ namespace LacKiem.Sim
         {
             var d = Duel; var p = Player; if (d.Wait > 0 || d.Over != null) return;
             if (d.Cds == null) d.Cds = new JsMap<double>();
-            foreach (var k in d.Cds.Keys()) { d.Cds[k] -= dt; if (d.Cds[k] <= 0) d.Cds.Delete(k); }
+            CdTick(d.Cds, CastHold(m), dt);
             d.KiteCd -= dt; d.FoePotCd -= dt;
             // Uống bình sinh lực như người chơi: cùng bậc bình người chơi mang, cùng số bình tối đa, cùng thời gian hồi bình
             if (d.FoePotT >= 0 && d.FoePots < Arena.POTS && d.FoePotCd <= 0 && m.Hp < m.St.HpMax * Arena.POT_AT)
@@ -311,7 +311,7 @@ namespace LacKiem.Sim
             m.Path = new List<Pt>(); m.Dir = JsMath.Atan2(p.Y - m.Y, p.X - m.X);
             // Tốc đánh và giảm hồi chiêu tính như người chơi (chỉ số của đấu thủ chép từ người chơi)
             if (Tr(sk.Cd)) d.Cds[sk.Id] = sk.Cd * (1 - m.St.Cdr);
-            m.State = "cast"; m.StateT = 0; m.CastDur = CastDur(m, sk); m.Tele = 0;
+            m.State = "cast"; m.StateT = 0; m.CastDur = CastDur(m, sk); m.Tele = 0; m.CastId = sk.Id;
             d.Pend = sk; d.PendX = p.X; d.PendY = p.Y;
             if (Tr(sk.Cd)) Log(m.Name + " tung " + sk.Name + ".", "bad");
         }

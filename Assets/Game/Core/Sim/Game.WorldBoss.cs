@@ -335,7 +335,7 @@ namespace LacKiem.Sim
         bool WbBrain(Actor m, double dt)
         {
             var w = Wb; if (w == null || w.Kit == null || w.Kit.Count == 0) return false;
-            if (w.Cds.Count > 0) foreach (var k in w.Cds.Keys()) { w.Cds[k] -= dt; if (w.Cds[k] <= 0) w.Cds.Delete(k); }
+            CdTick(w.Cds, CastHold(m), dt);
             if (m.State == "cast")
             {
                 var q = w.Pend;
@@ -371,7 +371,7 @@ namespace LacKiem.Sim
             if (m.State == "move") m.State = "idle";
             m.Path = new List<Pt>(); m.Dir = JsMath.Atan2(t.Y - m.Y, t.X - m.X);
             if (Tr(sk.Cd)) w.Cds[sk.Id] = sk.Cd * (1 - m.St.Cdr);
-            m.State = "cast"; m.StateT = 0; m.CastDur = CastDur(m, sk); m.Tele = 0;
+            m.State = "cast"; m.StateT = 0; m.CastDur = CastDur(m, sk); m.Tele = 0; m.CastId = sk.Id;
             w.Pend = sk; w.PendX = t.X; w.PendY = t.Y; w.PendTgt = t.Id;
             if (sk.Cd >= 10) Log(m.Name + " tung " + sk.Name + ".", "bad");
             return true;

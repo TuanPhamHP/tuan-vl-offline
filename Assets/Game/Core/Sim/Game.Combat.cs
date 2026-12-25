@@ -1471,7 +1471,7 @@ namespace LacKiem.Sim
                 m.Path = new List<Pt>();
                 m.Dir = JsMath.Atan2(t.Y - m.Y, t.X - m.X);
                 // Tốc đánh theo cấp của quái (Data/MobScale, Stats.Haste đặt ở MkMob)
-                if (m.AtkCd <= 0) { m.AtkCd = d.AtkCd * Rng.Range(0.9, 1.15) / (1 + Math.Max(0, m.St.Haste)); m.State = "cast"; m.StateT = 0; m.CastDur = 0.55; m.Tele = 1; CastHurtOn(m); }
+                if (m.AtkCd <= 0) { m.AtkCd = d.AtkCd * Rng.Range(0.9, 1.15) / (1 + Math.Max(0, m.St.Haste)); m.State = "cast"; m.StateT = 0; m.CastDur = 0.55; m.Tele = 1; m.CastId = null; CastHurtOn(m); }
             }
             else Chase(m, t.X, t.Y, rg * 0.9, dt);
         }
@@ -1504,7 +1504,7 @@ namespace LacKiem.Sim
         void BossSpecial(Actor m, Actor t)
         {
             var k = m.Def.Special;
-            m.State = "cast"; m.StateT = 0; m.CastDur = 0.9; m.Tele = 0;
+            m.State = "cast"; m.StateT = 0; m.CastDur = 0.9; m.Tele = 0; m.CastId = null;
             if (k == "slam") Z(m, m.X + JsMath.Cos(m.Dir) * 1.2, m.Y + JsMath.Sin(m.Dir) * 1.2, 2.8, 1.1, 2.3, "quake", "#ff8a4a");
             if (k == "summon")
             {

@@ -808,17 +808,23 @@ namespace LacKiem.Tests
             for (int i = 0; i < 20 * 3 && !g.PcHostile(a); i++) { g.Tick(0.05); g.Events.Clear(); Heal(g, a); }
             Assert.IsTrue(g.PcHostile(a), "bị đánh thì bot đánh trả");
             g.Zones.Clear(); int used = 0, n0 = g.AllyCastN(a, out _);
-            for (int k = 0; k < 12 && used == 0; k++)
+            // Đặt người chơi cách bot khoảng 5 ô, đường thẳng thông; giữ khoảng đó tới khi bot ra đòn mới, vì bot đang dở động tác hay đang
+            // nghĩ (PcState.Think, sau mỗi đòn) thì đi bộ áp sát, chỉ chọn chiêu lướt khi tới lượt quyết định mà người chơi còn ở xa (luật
+            // giãn cách xuất chiêu 25/12/2026 đổi nhịp ra đòn của bot, nên đặt một lần mỗi 2 giây không còn trúng lúc bot quyết định)
+            void Place()
             {
-                // Đặt người chơi cách bot khoảng 5 ô, đường thẳng thông
                 for (int j = 0; j < 12; j++)
                 {
                     double an = j * 0.52, x = a.X + Math.Cos(an) * 5, y = a.Y + Math.Sin(an) * 5;
-                    var at = PathFind.NearestFree(g.Map, new Pt(x, y)); if (at == null) continue;
+                    var at = PathFind.NearestFree(g.Map, new Pt(x, y)); if (at == null || !PathFind.ClearLine(g.Map, new Pt(a.X, a.Y), at, 0.05)) continue;
                     g.Player.X = at.X; g.Player.Y = at.Y; g.Player.Path = new List<Pt>(); break;
                 }
+            }
+            for (int k = 0; k < 12 && used == 0; k++)
+            {
                 for (int i = 0; i < 40 && used == 0; i++)
                 {
+                    if (a.State != "cast") Place();
                     g.Tick(0.05); g.Events.Clear(); Heal(g, a); g.Order = null;
                     int n1 = g.AllyCastN(a, out var id); if (n1 != n0) { n0 = n1; if (id != null && dashes.Contains(id)) used++; }
                 }

@@ -947,6 +947,8 @@ namespace LacKiem.Core
         /// <summary>'idle' | 'move' | 'cast' | 'dead'</summary>
         public string State;
         public double StateT, CastDur;
+        /// <summary>Chiêu actor đang ra đòn (đồng đội, bot, đấu thủ, boss thế giới): hồi chiêu của nó đứng yên tới khi dứt động tác (Game.CdTick)</summary>
+        public string CastId;
         public List<Pt> Path;
         public double Target;
         public Look Look;

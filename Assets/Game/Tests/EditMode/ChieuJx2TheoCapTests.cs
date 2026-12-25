@@ -692,6 +692,56 @@ namespace LacKiem.Tests
             Assert.AreEqual("Liên tiếp bắn 7 tiễn, lực tấn công mỗi tiễn 99% lực đánh", SkillText.Jx2Lines(ds, 7, null)[2]);
         }
 
+        /// <summary>Một lần đo ở bảng tốc Tích Dương Kiếm Khí: niệm tới lúc phóng, cả động tác, chu kỳ tung lặp; đòn thường; giây</summary>
+        struct TocDo { public double Burst, Haste, Niem, DongTac, ChuKy, DonThuong; }
+        static TocDo DoTichDuong(double burstAdd, double hasteAdd)
+        {
+            var (g, t) = Dummy("vodang", "daogia"); var p = g.Player; t.X = p.X + 4; t.Y = p.Y;
+            if (burstAdd > 0) p.Buffs.Add(new Buff { Id = "thu_burst", Name = "Thử tốc xuất chiêu", T = 999, Dur = 999, Good = true, Burst = burstAdd });
+            if (hasteAdd > 0) p.Buffs.Add(new Buff { Id = "thu_haste", Name = "Thử tốc đánh", T = 999, Dur = 999, Good = true, Haste = hasteAdd });
+            var r = new TocDo { Burst = p.St.Burst + burstAdd, Haste = p.St.Haste + hasteAdd };
+            // Tích Dương: đếm nhịp tới khi luồng kiếm khí bay ra (hết niệm) và tới khi dứt động tác
+            g.Projs.Clear(); Assert.AreEqual("ok", g.Cast("jx136", t)); int n = 0, fired = -1;
+            while (p.State == "cast" && n < 400) { g.Tick(DT); g.Events.Clear(); n++; if (fired < 0 && g.Projs.Exists(x => x.Skill?.Id == "jx136")) fired = n; }
+            r.Niem = fired * DT; r.DongTac = n * DT;
+            // Đòn thường của nhánh (còn ở chế độ thử: hình nhân không đánh trả, không có thọ thương cắt đòn)
+            Run(g, 1); t.X = p.X + 1; t.Y = p.Y; p.Dir = 0; Assert.AreEqual("ok", g.Cast(g.BasicId, t)); n = 0;
+            while (p.State == "cast" && n < 400) { g.Tick(DT); g.Events.Clear(); n++; }
+            r.DonThuong = n * DT;
+            // Chu kỳ tung lặp với hồi chiêu thật (bỏ chế độ thử để hồi chiêu không bị xóa mỗi nhịp; hình nhân đứng ngoài tầm đánh của nó):
+            // lần tung sau sớm nhất cách lần trước bao lâu
+            g.Testing = null; Run(g, 2); t.X = p.X + 4; t.Y = p.Y; p.Mp = p.St.MpMax; t.Hp = t.St.HpMax; Assert.AreEqual("ok", g.Cast("jx136", t)); n = 0;
+            while (n < 400) { g.Tick(DT); g.Events.Clear(); n++; p.Mp = p.St.MpMax; if (p.State != "cast" && g.Cast("jx136", t) == "ok") break; }
+            r.ChuKy = n * DT;
+            return r;
+        }
+
+        [Test]
+        public void TocXuatChieuVaTocDanhTichDuongKiemKhi()
+        {
+            // Chủ dự án 25/12/2026: tốc xuất chiêu tăng thì động tác chiêu nhanh hơn, niệm ngắn hơn; tốc đánh tăng thì chỉ đòn thường nhanh hơn.
+            // Renderer nén clip vào đúng Actor.CastDur và mốc niệm (Hero3D, HudCast), nên đo CastDur của sim là đo tốc động tác
+            var sd = Skills.SKILL["jx136"]; double cast = sd.Cast, imp = sd.Impact.Value, cd = sd.Cd;
+            var goc = DoTichDuong(0, 0); var xc = DoTichDuong(0.3, 0); var dt = DoTichDuong(0, 0.5); var ca = DoTichDuong(0.3, 0.5);
+            TestContext.Out.WriteLine($"Tích Dương Kiếm Khí: ra chiêu {cast} giây, phóng ở {imp * 100:0.#}%, hồi {cd} giây");
+            TestContext.Out.WriteLine("| Mức | Tốc xuất chiêu | Tốc đánh | Niệm tới lúc phóng | Cả động tác | Chu kỳ tung lặp | Đòn thường |");
+            foreach (var (nm, x) in new[] { ("Gốc", goc), ("+30% tốc xuất chiêu", xc), ("+50% tốc đánh", dt), ("Cả hai", ca) })
+                TestContext.Out.WriteLine($"| {nm} | {x.Burst * 100:0.#}% | {x.Haste * 100:0.#}% | {x.Niem:0.00} | {x.DongTac:0.00} | {x.ChuKy:0.00} | {x.DonThuong:0.00} |");
+            double k(TocDo x) => 1 + Math.Min(Attrs.CAPS.Haste, x.Burst);
+            double h(TocDo x) => 1 + Math.Min(Attrs.CAPS.Haste, x.Haste);
+            foreach (var x in new[] { goc, xc, dt, ca })
+            {
+                // một nhịp sai số vì sim đi từng 0,05 giây
+                Assert.AreEqual(cast / k(x), x.DongTac, DT + 1e-9, "động tác chiêu = ra chiêu / (1 + tốc xuất chiêu)");
+                Assert.AreEqual(cast * imp / k(x), x.Niem, DT + 1e-9, "niệm tới lúc phóng theo tốc xuất chiêu");
+                Assert.AreEqual(cast / k(x) + cd, x.ChuKy, 2 * DT + 1e-9, "tung lặp = động tác + giãn cách xuất chiêu");
+                Assert.AreEqual(Skills.Basic("vodang", "daogia").Cast / h(x), x.DonThuong, DT + 1e-9, "đòn thường = thời gian đòn / (1 + tốc đánh)");
+            }
+            Assert.Less(xc.DongTac, goc.DongTac - 0.3, "tốc xuất chiêu rút ngắn chiêu"); Assert.AreEqual(goc.DonThuong, xc.DonThuong, 1e-9, "tốc xuất chiêu không đổi đòn thường");
+            Assert.Less(dt.DonThuong, goc.DonThuong - 0.2, "tốc đánh rút ngắn đòn thường"); Assert.AreEqual(goc.DongTac, dt.DongTac, 1e-9, "tốc đánh không đổi chiêu");
+            Assert.AreEqual(goc.Niem, dt.Niem, 1e-9, "tốc đánh không rút ngắn niệm");
+        }
+
         [Test]
         public void GianCachXuatChieuTinhTuLucDutDongTac()
         {

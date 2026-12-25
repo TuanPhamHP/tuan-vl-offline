@@ -307,7 +307,7 @@ namespace LacKiem.Sim
             foreach (var a in bfFoes.ToArray())
             {
                 var s = ally[a.Id];
-                foreach (var k in s.Cds.Keys()) { s.Cds[k] -= dt; if (s.Cds[k] <= 0) s.Cds.Delete(k); }
+                CdTick(s.Cds, CastHold(a), dt);
                 s.Think -= dt; s.PotCd -= dt;
                 if (a.Hp <= 0) { s.Down -= dt; if (s.Down <= 0) BfRevive(a); continue; }
                 TickBuffs(a, dt); if (a.Hp <= 0) continue;
@@ -337,7 +337,7 @@ namespace LacKiem.Sim
                 a.Path = new List<Pt>(); a.Dir = JsMath.Atan2(t.Y - a.Y, t.X - a.X);
                 if (Tr(sk.Cd)) s.Cds[sk.Id] = sk.Cd * (1 - a.St.Cdr);
                 a.Mp = Math.Max(0, a.Mp - sk.Mp);
-                a.State = "cast"; a.StateT = 0; a.CastDur = CastDur(a, sk);
+                a.State = "cast"; a.StateT = 0; a.CastDur = CastDur(a, sk); a.CastId = sk.Id;
                 s.Pend = sk; s.PendT = t.Id; s.PendX = t.X; s.PendY = t.Y; s.CastN++; s.CastId = sk.Id;
             }
         }

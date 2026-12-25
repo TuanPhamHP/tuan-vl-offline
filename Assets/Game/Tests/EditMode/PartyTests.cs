@@ -67,6 +67,44 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void BotGianCachXuatChieuTinhTuLucDutDongTac()
+        {
+            // Chủ dự án 25/12/2026: giãn cách xuất chiêu tính từ lúc dứt động tác cho mọi nhân vật, cả bot tổ đội: trong lúc bot ra đòn chiêu
+            // có hồi chiêu thì hồi chiêu của chiêu đó đứng yên, dứt động tác mới trôi
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g = new Game(c, 5);
+            c.Stat.Time = 3600 * 30; g.StartTest("thieulam"); g.Events.Clear();
+            g.Chat("pt");
+            var t = g.Mobs.Find(m => m.Def.Id == "honhan"); g.Mobs.RemoveAll(m => m != t);
+            t.X = g.Player.X + 3; t.Y = g.Player.Y; t.Path.Clear();
+            g.Player.Buffs.Add(new Buff { Id = "test", Name = "test", T = 999, Dur = 999, Stun = true });
+            g.Attack(t.Id);
+            var F = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var ally = (System.Collections.IDictionary)typeof(Game).GetField("ally", F).GetValue(g);
+            JsMap<double> CdsOf(Actor a) { var s = ally[a.Id]; return (JsMap<double>)s.GetType().GetField("Cds").GetValue(s); }
+            int held = 0, ran = 0;
+            var last = new Dictionary<double, (string Id, double Cd)>(); var done = new Dictionary<double, (string Id, double Cd)>();
+            for (int i = 0; i < 600; i++)
+            {
+                g.Tick(0.05); g.Events.Clear();
+                foreach (var a in g.Allies)
+                {
+                    if (!ally.Contains(a.Id)) continue;
+                    var cds = CdsOf(a); string id = a.State == "cast" ? a.CastId : null; double cd = id != null ? cds[id] : 0;
+                    // chiêu vừa dứt động tác ở nhịp trước: nhịp này hồi chiêu đã trôi
+                    if (done.TryGetValue(a.Id, out var f)) { if (cds[f.Id] < f.Cd - 1e-9) ran++; done.Remove(a.Id); }
+                    if (last.TryGetValue(a.Id, out var o) && o.Id != null && o.Cd > 0)
+                    {
+                        // vẫn đang ra đòn đúng chiêu đó: hồi chiêu không đổi
+                        if (id == o.Id && a.StateT > 0.05) { Assert.AreEqual(o.Cd, cd, 1e-9, a.Name + " đang ra đòn " + id); held++; }
+                        else if (id != o.Id) done[a.Id] = (o.Id, cds[o.Id]);
+                    }
+                    last[a.Id] = (id, cd);
+                }
+            }
+            Assert.Greater(held, 10, "có bot ra đòn chiêu có hồi chiêu"); Assert.Greater(ran, 0, "dứt động tác thì hồi chiêu trôi");
+        }
+
+        [Test]
         public void BotCapThapLaTanThuVanDanhQuai()
         {
             // Chủ dự án 23/12/2026: lập đội lúc cấp 8 thì bot đứng im (chiêu phái JX2 mở từ cấp 10, bot cấp thấp không có chiêu nào)

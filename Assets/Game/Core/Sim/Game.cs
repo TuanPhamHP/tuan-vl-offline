@@ -305,6 +305,19 @@ namespace LacKiem.Sim
             else if (!first) Log("Hết giờ vàng linh thạch.", "info");
         }
 
+        /// <summary>
+        /// Trừ hồi chiêu một nhịp, trừ chiêu hold đang ra đòn: giãn cách xuất chiêu tính từ lúc dứt động tác hoặc bị ngắt, hủy (chủ dự án
+        /// 25/12/2026, mọi nhân vật dùng chiêu: người chơi, đồng đội, bot giang hồ, đấu thủ lôi đài, chiến trường, boss thế giới). Đặc chiêu
+        /// của trùm thường vốn chỉ trừ khi không ra đòn (TickMob)
+        /// </summary>
+        static void CdTick(JsMap<double> cds, string hold, double dt)
+        {
+            if (cds == null || cds.Count == 0) return;
+            foreach (var k in cds.Keys()) { if (k == hold) continue; cds[k] -= dt; if (cds[k] <= 0) cds.Delete(k); }
+        }
+        /// <summary>Chiêu a đang ra đòn (Actor.CastId) khi a ở trạng thái ra đòn, để CdTick giữ yên hồi chiêu của nó</summary>
+        static string CastHold(Actor a) => a.State == "cast" ? a.CastId : null;
+
         /* ---------------- Vòng lặp ---------------- */
         public void Tick(double dt)
         {
@@ -312,8 +325,7 @@ namespace LacKiem.Sim
             c.Epoch += dt * 1000; double day = Economy.DayOf(c.Epoch); if (day != c.Daily.Day) { c.Daily.Day = day; c.Daily.Deaths = 0; c.Daily.Tk = 0; } if (day != Sumon.Day) SumonDay();
             StoneRushTick(); TlTick(dt);
             // Giãn cách xuất chiêu tính từ lúc dứt động tác hoặc bị ngắt, hủy (chủ dự án 25/12/2026): chiêu đang ra đòn chưa trừ hồi chiêu
-            string casting = p.State == "cast" && pend != null ? pend.Sd.Id : null;
-            if (Cds.Count > 0) foreach (var k in Cds.Keys()) { if (k == casting) continue; Cds[k] -= dt; if (Cds[k] <= 0) Cds.Delete(k); }
+            CdTick(Cds, p.State == "cast" && pend != null ? pend.Sd.Id : null, dt);
             HpCd = Math.Max(0, HpCd - dt); MpCd = Math.Max(0, MpCd - dt); TickQi(dt);
             if (Duel != null) TickDuel(dt);
             if (c.Plants != null && c.Plants.Count > 0) TickPlants();

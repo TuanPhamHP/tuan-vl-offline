@@ -110,7 +110,7 @@ namespace LacKiem.Sim
             s.SideTo = null; a.Path = new List<Pt>(); a.Dir = JsMath.Atan2(p.Y - a.Y, p.X - a.X);
             if (Tr(sk.Cd)) s.Cds[sk.Id] = sk.Cd * (1 - a.St.Cdr);
             a.Mp = Math.Max(0, a.Mp - sk.Mp);
-            a.State = "cast"; a.StateT = 0; a.CastDur = CastDur(a, sk);
+            a.State = "cast"; a.StateT = 0; a.CastDur = CastDur(a, sk); a.CastId = sk.Id;
             double tx = p.X, ty = p.Y;
             if (sk.Kind == "blast")
             {
