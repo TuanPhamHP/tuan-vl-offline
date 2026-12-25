@@ -265,8 +265,11 @@ namespace LacKiem.Tests
             Assert.AreEqual(1.35, ThuongHai.BuffTimeK(Skills.SKILL["jx34"], st), 1e-9); Assert.AreEqual(1, ThuongHai.BuffTimeK(Skills.SKILL["jx50"], st), 1e-9);
             // tấn công phạm vi chỉ với chiêu Type 0 (đòn thường biến thể của nhánh Đạo Thuật)
             Assert.IsTrue(ThuongHai.Spatters("jx175")); Assert.IsFalse(ThuongHai.Spatters("jx34"));
-            // xuyên giáp khi đánh trúng (kích hoạt cả khi PK) có tác dụng; thể lực, giảm thời gian trúng thương chưa: viên có dòng chính đó không ra khi giám định
+            // xuyên giáp khi đánh trúng (kích hoạt cả khi PK) có tác dụng; giảm thời gian trúng thương 30% (thọ thương, Game.Hurt); thể lực chưa
             Assert.IsTrue(ThuongHai.MainLive(ByMain(57, 7)));
+            Assert.AreEqual(0.30, Wear(42, s => s.FastRec), 1e-9); Assert.AreEqual(Jx2Combat.HURT_FRAMES, g.Player.St.Recover, 1e-9);
+            // chiêu có cột Retrusive: Xả Thân Quyết (jx29), đòn thường Tân Thủ; Thất Bảo Chiếu Pháp (hỗ trợ) thì không
+            Assert.IsTrue(Jx2Combat.Retrusive("jx29")); Assert.IsTrue(Jx2Combat.Retrusive("tt1")); Assert.IsFalse(Jx2Combat.Retrusive("jx34"));
             // lật bài miễn phí bản Thường (CustomAward JD_free1): viên cấp 1, 2, 3 ra 10%, 8%, 4%; còn lại là món khác
             var rr = new Rng(5); var cnt = new int[4]; for (int i = 0; i < 100000; i++) cnt[ThuongHai.CardLv(ThuongHai.CARD_FREE, rr)]++;
             Assert.AreEqual(78000, cnt[0], 600); Assert.AreEqual(10000, cnt[1], 400); Assert.AreEqual(8000, cnt[2], 400); Assert.AreEqual(4000, cnt[3], 300);
@@ -274,7 +277,7 @@ namespace LacKiem.Tests
             double tot = 0; foreach (var x in ThuongHai.CARD_PAID) tot += x; foreach (var x in ThuongHai.CARD_PAID_GOODS) tot += x.Pct; Assert.AreEqual(100, tot, 1e-6);
             // đồ thường: Điểm Bạo Kích cũng vào xác suất bạo kích như engine
             Assert.IsTrue(Jx2Attrs.MagicKey("state_critical_point_increase", out var ck, out _)); Assert.AreEqual("crit", ck);
-            foreach (var a in new[] { 16, 42 }) { var p = ByMain(a, 7); if (p != null) Assert.IsFalse(ThuongHai.MainLive(p), "dòng " + a); }
+            foreach (var a in new[] { 16 }) { var p = ByMain(a, 7); if (p != null) Assert.IsFalse(ThuongHai.MainLive(p), "dòng " + a); }
         }
 
         [Test]
@@ -304,6 +307,10 @@ namespace LacKiem.Tests
             var m = Jx2Npcs.MOBS.Find(x => x.Id == "jxm_355"); Assert.IsNotNull(m);
             Assert.AreEqual(200, m.CritPt, 1e-9); Assert.AreEqual(300, m.CritDmg, 1e-9); Assert.AreEqual(6000, m.AntiCrit, 1e-9);
             Assert.AreEqual(100, m.PhaDich, 1e-9); Assert.AreEqual(200, m.VoCu, 1e-9);
+            // BOSS Bị động miễn dịch (chiêu 635 cấp 20): giảm thời gian trúng thương 100%, không thọ thương
+            Assert.AreEqual(100, m.FastRec, 1e-9);
+            // thời gian thọ thương gốc theo cột recover_time của mẫu (Phỉ cung thủ 17 khung)
+            Assert.IsTrue(Jx2Npcs.MOBS.FindAll(x => x.Recover == 17).Count > 200);
             // quái luyện công thường không có (Binh sĩ Hồi Phong trại là quái của phó bản, có)
             Assert.IsTrue(Jx2Npcs.MOBS.FindAll(x => x.AntiCrit > 0 || x.VoCu > 0).Count <= 12);
         }

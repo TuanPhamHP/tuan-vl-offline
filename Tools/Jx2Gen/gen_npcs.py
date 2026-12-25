@@ -99,6 +99,21 @@ def npc_init(path):
             if m: out[m.group(1)] = out.get(m.group(1), 0) + int(m.group(2))
     INIT_CACHE[path] = out
     return out
+# Thọ thương của quái (engine SO2GameSvrD DoHurt): thời gian gốc là cột recover_time của mẫu (khung, 18 khung một giây; trống là 17 như mẫu
+# người), giảm thời gian trúng thương theo chiêu bị động của quái (cột skill1..4 của npcs.txt): 635 BOSS Bị động miễn dịch 50 → 100,
+# 619 NPC Giảm giật lùi 5 → 100, 860 Kỳ Môn Độn (Tử) 100 (trị thật, cấp 1 → cấp tối đa của skills.txt)
+FAST_REC = {635: (50, 100, 20), 619: (5, 100, 20), 860: (100, 100, 1)}
+def hurt_stats(s):
+    rec = s.get('recover_time') if s else None
+    fr = 0.0
+    for i in (1, 2, 3, 4):
+        sk = s.get('skill%d' % i) if s else None
+        try: sk = int(sk)
+        except (TypeError, ValueError): continue
+        if sk not in FAST_REC: continue
+        lo, hi, mx = FAST_REC[sk]; lv = int(s.get('skill%d_level' % i) or 1)
+        fr = max(fr, lo + (hi - lo) * (min(mx, lv) - 1) / max(1, mx - 1))
+    return {'Recover': 17.0 if rec is None else float(rec), 'FastRec': round(fr, 2)}
 def crit_stats(s):
     r = {k: 0.0 for k in ('CritPt', 'CritDmg', 'AntiCrit', 'AntiCritD', 'PhaDich', 'VoCu')}
     if not s: return r
@@ -367,7 +382,7 @@ def mob_def(mid, s, n, temp, rare, occ):
               Aggro=0 if ai in (2, 4) else (6 if boss else 4.5), Elem=ELEM.get(ser, 'vo'),
               Dmg='noi' if hi(ma) > hi(pa) else None, Boss=boss)
     st['EleAtk'], st['EleDef'] = wuxing(s)
-    st.update(crit_stats(s))
+    st.update(crit_stats(s)); st.update(hurt_stats(s))
     MOB_INFO[mid] = dict(st=st, src=n, temp=temp, disp=dn, guess=guess, row=s['row'] if s else None, lvl=s.get('level') if s else None)
     MOBS.append(st)
     if model:
@@ -522,8 +537,9 @@ for st in MOBS:
     if st['Boss']: f.append('Boss = true')
     for k in ('EleAtk', 'EleDef'):
         if st[k]: f.append('%s = new double[] { %s }' % (k, ', '.join(num(x) for x in st[k])))
-    for k in ('CritPt', 'CritDmg', 'AntiCrit', 'AntiCritD', 'PhaDich', 'VoCu'):
+    for k in ('CritPt', 'CritDmg', 'AntiCrit', 'AntiCritD', 'PhaDich', 'VoCu', 'FastRec'):
         if st[k]: f.append('%s = %s' % (k, num(st[k])))
+    if st['Recover'] != 17: f.append('Recover = %s' % num(st['Recover']))
     note = '%s → %s%s' % (inf['src'], inf['disp'] or 'không có model', ' (gần nghĩa)' if inf['guess'] else '')
     L.append('            new MobDef { %s }, // %s' % (', '.join(f), note))
 L += ['        };', '',

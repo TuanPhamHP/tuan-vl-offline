@@ -223,6 +223,7 @@ namespace LacKiem.Sim
             Leech = s.Leech, HpRegen = s.HpRegen, MpRegen = s.MpRegen, Dr = s.Dr, DotP = s.DotP, XpP = s.XpP, GoldP = s.GoldP,
             Thorns = s.Thorns, Pen = s.Pen, HalfDmg = s.HalfDmg, ManaCost = s.ManaCost, ManaLeech = s.ManaLeech, KillHp = s.KillHp, KillMp = s.KillMp, NpcP = s.NpcP, IgnHalf = s.IgnHalf,
             CritDef = s.CritDef, CritDRes = s.CritDRes, PhaDich = s.PhaDich, VoCu = s.VoCu, AtkBuffT = s.AtkBuffT, DefBuffT = s.DefBuffT, IgnIgnDef = s.IgnIgnDef, Spatter = s.Spatter,
+            Recover = s.Recover, FastRec = s.FastRec,
         };
         static Look CloneLook(Look l) => new Look
         {
@@ -256,7 +257,7 @@ namespace LacKiem.Sim
                 // Bạo kích theo mẫu server (MobDef.CritPt…, mỗi điểm 1%), Phá Địch, Vô Cụ của script khởi tạo
                 DodgeR = ms.Dodge, AccR = ms.Acc * (boss ? 1.5 : 1), Crit = Jx2Combat.CRIT_BASE + def.CritPt / 100,
                 CritD = Math.Min(Jx2Combat.CRIT_DMG_MAX, Jx2Combat.CRIT_DMG + def.CritDmg / 100), CritDef = def.AntiCrit / 100, CritDRes = def.AntiCritD / 100,
-                PhaDich = def.PhaDich, VoCu = def.VoCu, Haste = kSpd - 1, Speed = def.Spd, Cdr = 0, ResGain = 0,
+                PhaDich = def.PhaDich, VoCu = def.VoCu, Recover = def.Recover, FastRec = def.FastRec / 100, Haste = kSpd - 1, Speed = def.Spd, Cdr = 0, ResGain = 0,
                 CcRes = 0, DotRed = 0, HealIn = 0, Res = res, Tier2 = 0, Tier3 = 0, Drop = 0, LuckGold = 0, Stone = 0, Qual = 0,
                 Leech = 0, HpRegen = 0, MpRegen = 0, Dr = 0, DotP = 0, XpP = 0, GoldP = 0,
                 // Điểm công, thủ ngũ hành của mẫu server (docs/thiet-ke/van-suc.md mục 3): Game.Hit tính cùng điểm Văn Sức của người chơi

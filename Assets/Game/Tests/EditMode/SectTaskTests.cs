@@ -284,15 +284,16 @@ namespace LacKiem.Tests
             // Auto nhận việc ngay khi đang ở thành, làm xen với nhiệm vụ, về trả ở sứ giả; tắt công tắc thì không đụng tới. Phái mặc định:
             // từ khi auto cộng tiềm năng theo chính, phụ của nhánh (24/12/2026), Đường Môn (Thân pháp chính) với hạt 42 đánh chậm, bị bãi Phỉ
             // cung thủ giữ chân ở bước "Bó tên tẩm độc" quá 3 giờ, không phải lỗi của luồng sư môn. Từ khi đòn thường của Võ Tông thành Thất Bảo
-            // Quyền Pháp đơn mục tiêu như JX2 (24/12/2026) Thiếu Lâm cũng chậm ở bãi đó, nên thử bằng Dương Gia (nhánh nhanh nhất trong sim)
+            // Quyền Pháp đơn mục tiêu như JX2 (24/12/2026) Thiếu Lâm cũng chậm ở bãi đó, nên thử bằng Dương Gia (nhánh nhanh nhất trong sim).
+            // Từ khi có thọ thương theo server (25/12/2026: trúng đòn có lúc khựng, chiêu đang niệm bị ngắt) auto chậm hơn (hạt 42 cần 4,01 giờ): cho 5 giờ
             var g = Joined(42, "duonggia", 10); var b = new LacKiem.Bot.Bot(g); b.Start(); int stuck = 0;
-            for (int i = 0; i < 72000 * 3 && g.Sumon.Done < 3; i++)
+            for (int i = 0; i < 72000 * 5 && g.Sumon.Done < 3; i++)
             {
                 g.Tick(0.05); b.Tick(0.05);
                 foreach (var e in g.Events) { b.OnEvent(e); if (e is LogEvent l && l.Text.StartsWith("Bị kẹt", StringComparison.Ordinal)) stuck++; }
                 g.Events.Clear();
             }
-            Assert.GreaterOrEqual(g.Sumon.Done, 3, "auto chạy 3 giờ mà chưa trả đủ 3 việc sư môn (đang: " + b.Status + ")");
+            Assert.GreaterOrEqual(g.Sumon.Done, 3, "auto chạy 5 giờ mà chưa trả đủ 3 việc sư môn (đang: " + b.Status + ")");
             Assert.AreEqual(0, stuck, "auto bị kẹt khi làm việc sư môn");
             var g2 = Joined(42, "duongmon", 10); g2.C.Bot.SectJobs = false; var b2 = new LacKiem.Bot.Bot(g2); b2.Start();
             for (int i = 0; i < 72000 / 2; i++) { g2.Tick(0.05); b2.Tick(0.05); foreach (var e in g2.Events) b2.OnEvent(e); g2.Events.Clear(); }

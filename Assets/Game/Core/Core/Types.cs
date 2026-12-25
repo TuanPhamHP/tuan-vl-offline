@@ -131,6 +131,8 @@ namespace LacKiem.Core
         /// tấn công phạm vi
         /// </summary>
         public double CritDef, CritDRes, PhaDich, VoCu, AtkBuffT, DefBuffT, IgnIgnDef, Spatter;
+        /// <summary>Thọ thương (Game.Hurt): thời gian gốc (khung) và phần giảm thời gian trúng thương (state_fast_recovery, phần)</summary>
+        public double Recover, FastRec;
         /// <summary>Hỗ trợ mật tịch (dòng đồ JX2 state_add_book_attribute_value): điểm cộng vào mọi dòng hỗ trợ của cuốn đang mang khi tính yếu quyết</summary>
         public double BookAdd;
         /// <summary>Điểm tiềm năng thật theo thứ tự Attrs.ATTR_IDS (đã cộng tiềm năng trên đồ): chiêu theo tiềm năng (SkillDef.AttrK) đọc</summary>
@@ -838,6 +840,8 @@ namespace LacKiem.Core
         /// khởi tạo) của mẫu server JX2 (Tools/Jx2Gen/gen_npcs.py); Game cộng vào Stats của quái
         /// </summary>
         public double CritPt, CritDmg, AntiCrit, AntiCritD, PhaDich, VoCu;
+        /// <summary>Thọ thương: thời gian gốc (khung, cột recover_time của mẫu; mặc định 17 như Jx2Combat.HURT_FRAMES) và giảm thời gian trúng thương (%, chiêu bị động 635…)</summary>
+        public double Recover = 17, FastRec;
     }
 
     public class CampDef

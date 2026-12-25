@@ -2,6 +2,7 @@
 // offline ở ~/personal/jx2-combat-formula/README.md mục 0. Số liệu theo bảng (nhóm sinh lực, phần tự cộng hệ phái, thang quái, ngũ hành)
 // nằm ở tệp sinh Jx2Combat.cs (Tools/Jx2Gen/gen_combat.py).
 using System;
+using System.Collections.Generic;
 
 namespace LacKiem.Data
 {
@@ -28,6 +29,32 @@ namespace LacKiem.Data
         public const double DESTINY_LO = 600, DESTINY_HI = 1150;
         /// <summary>Tấn công phạm vi (state_spatter): vùng sát thương nới thêm 2 ô mỗi phía quanh mục tiêu</summary>
         public const double SPATTER_R = 2;
+        /// <summary>
+        /// Thọ thương (engine SO2GameSvrD, docs/thiet-ke/thuong-hai-chau.md mục 7): đòn của chiêu có cột Retrusive có HURT_P xác suất (cộng
+        /// phần tăng của chiêu) làm người bị đánh khựng; thời gian = gốc × (100 + trì hoãn của chiêu − giảm thời gian trúng thương)/100 khung,
+        /// gốc của người chơi HURT_FRAMES (mẫu npcs.txt dòng 9–12), 18 khung một giây
+        /// </summary>
+        public const double HURT_P = 0.25, HURT_FRAMES = 17, FPS = 18;
+        /// <summary>Chiêu tăng xác suất và thời gian thọ thương của đòn (script chiêu: damage_retrusive_rate_add %, damage_recovery_delay % cấp 1 → cấp tối đa)</summary>
+        public static readonly Dictionary<string, (double Rate, double Lo, double Hi, int Max)> HURT_SKILL = new Dictionary<string, (double, double, double, int)>
+        {
+            ["jx29"] = (100, 30, 80, 6), ["jx170"] = (100, 50, 100, 6), ["jx1038"] = (100, 20, 50, 7),
+        };
+        /// <summary>
+        /// Chiêu giảm thời gian trúng thương của người chơi (state_fast_recovery trong script chiêu, trị thật %, cấp 1 → cấp tối đa): tăng sức
+        /// (Kim Chung Tráo, Sát Ý) có tác dụng khi đang mang, tâm pháp (Thiên Cân Hạp, Khí Hóa Du Long, Côn Hư Kiếm Quyết) khi đã học
+        /// </summary>
+        public static readonly Dictionary<string, (double Lo, double Hi)> FAST_REC_SKILL = new Dictionary<string, (double, double)>
+        {
+            ["jx26"] = (32, 200), ["jx1875"] = (10, 70), ["jx106"] = (15, 45), ["jx1063"] = (5, 35), ["jx1885"] = (30, 30),
+        };
+        static HashSet<string> retrusive;
+        /// <summary>Chiêu id có thể làm người trúng đòn thọ thương: cột Retrusive của skills.txt (ThuongHai.RETRUSIVE_SKILLS), đòn thường Tân Thủ tt1</summary>
+        public static bool Retrusive(string id)
+        {
+            if (retrusive == null) { var h = new HashSet<string> { "tt1" }; foreach (var x in ThuongHai.RETRUSIVE_SKILLS) h.Add("jx" + x); retrusive = h; }
+            return id != null && retrusive.Contains(id);
+        }
         /// <summary>Tốc đánh: Thân pháp 0,17, Linh hoạt 0,12 mỗi điểm trên nền tốc đánh thường 71 (đo)</summary>
         public const double HASTE_DEX = 0.17 / 71, HASTE_OBS = 0.12 / 71;
         /// <summary>Hệ số sát thương khi mục tiêu cao cấp hơn người đánh (đo ở mục tiêu cao hơn 64–69 cấp; chênh nhỏ chưa đo, đang giả định)</summary>

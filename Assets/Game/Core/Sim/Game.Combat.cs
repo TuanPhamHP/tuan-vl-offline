@@ -871,6 +871,7 @@ namespace LacKiem.Sim
             // Chiêu đánh mục tiêu cao cấp hơn: phần sát thương chỉ có hiệu lực theo xác suất chênh cấp của JX2 (đòn vẫn trúng, không trừ máu)
             if (sd != null && src.Kind != "mob" && dst.Lvl > src.Lvl && !lvRng.Chance(Math.Max(0, 1 - Jx2Combat.LVL_PROB * (dst.Lvl - src.Lvl)))) d = 0;
             ApplyDamage(dst, d, crit, src.Id, false);
+            if (d > 0 && dst.Hp > 0) Hurt(src, dst, sd);
             // Đang tấu cầm khúc mà trúng đòn: Skills.SONG_BREAK xác suất gãy khúc (luật JX2; RNG riêng songRng)
             if (dst == Player && d > 0 && Playing != null && songRng.Chance(Skills.SONG_BREAK)) { Log("Trúng đòn, khúc đàn bị ngắt.", "info"); StopSong(); }
             // Phản đòn: trả lại phần sát thương vừa nhận cho người đánh (không phản lại phản đòn: ApplyDamage không gọi Hit)
@@ -917,6 +918,48 @@ namespace LacKiem.Sim
         }
         /// <summary>Đối thủ của người chơi mà hiệu ứng kích hoạt gieo lên được: quái (cả đấu thủ lôi đài), bot giang hồ, người ở chiến trường</summary>
         static bool ProcFoe(Actor a) => a.Kind == "mob" || a.Kind == "pc" || a.Kind == "bf";
+        /// <summary>Id tăng sức xấu của thọ thương (chặn hành động như choáng, không qua kháng khống chế)</summary>
+        public const string HURT_ID = "hurt";
+        /// <summary>RNG riêng của thọ thương (tạo lúc cần lần đầu theo đồng hồ nhân vật, tất định trong sim), không lệch chuỗi chiến đấu</summary>
+        Rng hurtRng => hurtRngV ??= new Rng(Js.ToInt32(C.Clock * 1000) ^ 0x3c6ef372);
+        Rng hurtRngV;
+        /// <summary>
+        /// Thọ thương (engine SO2GameSvrD DoHurt, chủ dự án chốt làm theo server 25/12/2026): đòn của chiêu có cột Retrusive (đòn thường, chiêu
+        /// trong Jx2Combat.Retrusive; quái đánh gần không có chiêu) có Jx2Combat.HURT_P xác suất (cộng phần tăng của chiêu) làm người bị đánh
+        /// khựng gốc × (1 + trì hoãn của chiêu − giảm thời gian trúng thương) khung: không đi, không ra chiêu, chiêu đang niệm của người chơi bị
+        /// ngắt. Đang thọ thương, hay người chơi đang ở pha sau của chiêu (đòn đã ra), thì không. RNG riêng hurtRng
+        /// </summary>
+        void Hurt(Actor src, Actor dst, SkillDef sd)
+        {
+            if (!(dst.St.Recover > 0) || dst.Kind == "beast") return;
+            if (sd != null ? !Jx2Combat.Retrusive(sd.Id) : src.Kind != "mob" || src.Def?.Proj != null) return;
+            double rate = 0, delay = 0;
+            if (sd != null && Jx2Combat.HURT_SKILL.TryGetValue(sd.Id, out var hs))
+            {
+                int lv = src == Player ? Math.Max(1, (int)C.Skills[sd.Id]) : 1;
+                rate = hs.Rate / 100; delay = (hs.Lo + (hs.Hi - hs.Lo) * (Math.Min(hs.Max, lv) - 1) / Math.Max(1, hs.Max - 1)) / 100;
+            }
+            double k = 1 + delay - dst.St.FastRec - SkillFastRec(dst); if (k <= 0) return;
+            for (int i = 0; i < dst.Buffs.Count; i++) if (dst.Buffs[i].Id == HURT_ID) return;
+            if (dst == Player && Player.State == "cast" && pend != null && pend.Fired) return;
+            if (!hurtRng.Chance(Math.Min(1, Jx2Combat.HURT_P + rate))) return;
+            double t = dst.St.Recover * k / Jx2Combat.FPS;
+            if (dst == Player && Player.State == "cast") { pend = null; Player.State = "idle"; Player.StateT = 0; }
+            AddBuff(dst, new Buff { Id = HURT_ID, Name = "Thọ thương", T = t, Dur = t, Stun = true, Good = false, Src = src.Id });
+        }
+        /// <summary>Giảm thời gian trúng thương từ chiêu của người chơi (Jx2Combat.FAST_REC_SKILL): tăng sức đang mang, tâm pháp đã học</summary>
+        double SkillFastRec(Actor a)
+        {
+            if (a != Player) return 0;
+            double s = 0;
+            foreach (var kv in Jx2Combat.FAST_REC_SKILL)
+            {
+                double lv = C.Skills[kv.Key]; var sd = Skills.SKILL[kv.Key]; if (!(lv > 0) || sd == null) continue;
+                bool on = sd.Kind == "passive" ? Skills.InUse(sd, C.Sect, C.Branch) : a.Buffs.Exists(b => b.Id == kv.Key);
+                double mx = sd.Max ?? 1; if (on) s += (kv.Value.Lo + (kv.Value.Hi - kv.Value.Lo) * (Math.Min(mx, lv) - 1) / Math.Max(1, mx - 1)) / 100;
+            }
+            return s;
+        }
         /// <summary>Đang đánh lan của tấn công phạm vi (đòn lan không lan tiếp)</summary>
         bool spattering;
         /// <summary>

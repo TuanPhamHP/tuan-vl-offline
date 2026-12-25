@@ -174,14 +174,17 @@ for c in rows:
 # của người thi triển cộng vào thời gian, engine SO2GameSvrD); Type 0 là chiêu được tấn công phạm vi (state_spatter chỉ chạy với Type 0) ----
 sk_lines = open(os.path.join(SERVER, 'settings', 'skill', 'skills.txt'), 'rb').read().split(b'\n')
 sk_head = sk_lines[0].rstrip(b'\r').decode('ascii', 'replace').split('\t')
-K_ID, K_ROUTE, K_TYPE, K_STYLE = (sk_head.index(h) for h in ('ID', 'Route', 'Type', 'Style1'))
-assist_atk, assist_def, spatter = [], [], []
+K_ID, K_ROUTE, K_TYPE, K_STYLE, K_RETR = (sk_head.index(h) for h in ('ID', 'Route', 'Type', 'Style1', 'Retrusive'))
+assist_atk, assist_def, spatter, retrusive = [], [], [], []
 for ln in sk_lines[1:]:
     c = ln.rstrip(b'\r').split(b'\t')
-    if len(c) <= max(K_ID, K_ROUTE, K_TYPE, K_STYLE) or num(c[K_ID].decode('ascii', 'replace')) is None: continue
+    if len(c) <= max(K_ID, K_ROUTE, K_TYPE, K_STYLE, K_RETR) or num(c[K_ID].decode('ascii', 'replace')) is None: continue
     route = num(c[K_ROUTE].decode('ascii', 'replace'))
+    sid = int(num(c[K_ID].decode('ascii')))
+    # cột Retrusive (thọ thương khi trúng đòn): chiêu có lưu phái và đòn thường 1–17
+    if c[K_RETR].strip() not in (b'', b'0') and ((route and route > 0) or sid <= 17): retrusive.append(sid)
     if not route or route <= 0: continue
-    sid, ty, st = int(num(c[K_ID].decode('ascii'))), c[K_TYPE].strip(), c[K_STYLE].strip()
+    ty, st = c[K_TYPE].strip(), c[K_STYLE].strip()
     if st == b'8': assist_atk.append(sid)
     elif st == b'10': assist_def.append(sid)
     if ty == b'0': spatter.append(sid)
@@ -233,11 +236,13 @@ out.append('        /// <summary>Mã chiêu JX2 (chiêu game "jx" + mã) có lư
 out.append('        public static readonly int[] ASSIST_ATK = { %s };' % ', '.join(str(x) for x in sorted(assist_atk)))
 out.append('        public static readonly int[] ASSIST_DEF = { %s };' % ', '.join(str(x) for x in sorted(assist_def)))
 out.append('        public static readonly int[] SPATTER_SKILLS = { %s };' % ', '.join(str(x) for x in sorted(spatter)))
+out.append('        /// <summary>Mã chiêu JX2 có cột Retrusive khác 0 của skills.txt (chiêu có lưu phái và đòn thường 1–17): trúng đòn có thể thọ thương (Game.Hurt)</summary>')
+out.append('        public static readonly int[] RETRUSIVE_SKILLS = { %s };' % ', '.join(str(x) for x in sorted(retrusive)))
 out += ['    }', '}', '']
 open(OUT, 'w', encoding='utf-8').write('\n'.join(out))
-print('châu %d (Vạn Tượng %d), dòng %d, nhóm %d, giám định %d, tôi luyện %d lần, bộ %d dòng (%d bộ), chiêu hỗ trợ %d + %d, phạm vi %d' % (
+print('châu %d (Vạn Tượng %d), dòng %d, nhóm %d, giám định %d, tôi luyện %d lần, bộ %d dòng (%d bộ), chiêu hỗ trợ %d + %d, phạm vi %d, thọ thương %d' % (
     len(pearls), sum(1 for p in pearls if p['wild']), len(attrs), len(groups), len(ident), nq, len(suits), len({s['id'] for s in suits}),
-    len(assist_atk), len(assist_def), len(spatter)))
+    len(assist_atk), len(assist_def), len(spatter), len(retrusive)))
 
 
 # ---------------- atlas icon (Jx2Data/pearl-icons.png) ----------------
