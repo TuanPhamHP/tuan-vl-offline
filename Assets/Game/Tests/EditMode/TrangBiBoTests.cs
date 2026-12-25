@@ -96,6 +96,57 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void HongBaoVaNangBoBaLenBon()
+        {
+            // Hoàng Kim Đại Hồng Bao: bản trống ở Ngự Các 20 xu (40 linh thạch); dùng thì trả 999 vàng thành bản đầy, dùng bản đầy lấy lại vàng
+            Assert.IsTrue(System.Array.IndexOf(Shops.NGU_CAC_GOODS, TrangBiBo.HB_TRONG) >= 0); Assert.AreEqual(40, Shops.LsTOf(TrangBiBo.HB_TRONG), 1e-9);
+            var g = Vd(); var c = g.C; double hb = TrangBiBo.Money(TrangBiBo.HB_VANG);
+            c.Mats[TrangBiBo.HB_TRONG] = 1; c.Money = hb - 1; StringAssert.Contains("nạp", g.UseGoodsWhy(TrangBiBo.HB_TRONG));
+            c.Money = hb; Assert.IsTrue(g.UseGoods(TrangBiBo.HB_TRONG)); Assert.AreEqual(0, c.Money, 1e-6); Assert.AreEqual(1, c.Mats[TrangBiBo.HB_DAY], 1e-9);
+            Assert.IsTrue(g.UseGoods(TrangBiBo.HB_DAY)); Assert.AreEqual(hb, c.Money, 1e-6);
+            // Bảng cặp món của server: 278 cặp, Võ Đang đạo gia áo, kiếm bộ 3 → bộ 4
+            Assert.AreEqual("100_1431", TrangBiBo.Up34("100_1421")); Assert.AreEqual("2_1431", TrangBiBo.Up34("2_1421")); Assert.IsNull(TrangBiBo.Up34("100_1431"));
+            // Học trò Thợ rèn Lưu đứng ở Tương Dương; áo bộ 3 +7 với 4 Nữ Oa, 12 hồng bao, 1.200 vàng thành áo bộ 4 +0, không giao dịch được
+            var n = World.Npc(TrangBiBo.UP_NPC); Assert.IsNotNull(n); Assert.AreEqual("Học trò Thợ rèn Lưu", n.Name);
+            g.Enter(n.Map, new Pt(n.X, n.Y)); g.Player.X = n.X; g.Player.Y = n.Y + 1; g.Events.Clear();
+            var ao = Items.FromTpl(Jx2Items.Get("100_1421"), c.NextId++, c.Sect); c.Bag.Add(ao); ao.Plus = 6;
+            c.Money = TrangBiBo.Money(TrangBiBo.UP_VANG); c.Mats[TrangBiBo.HB_DAY] = 12; c.Mats[Jx2Books.K_NU_OA] = 4;
+            StringAssert.Contains("+7", g.SumonUpWhy(ao)); ao.Plus = 7;
+            var ni = g.SumonUp(ao); Assert.IsNotNull(ni, g.SumonUpWhy(ao));
+            Assert.AreEqual("100_1431", ni.T); Assert.AreEqual(0, ni.Plus, 1e-9); Assert.AreEqual(true, ni.Bind); Assert.IsFalse(c.Bag.Contains(ao));
+            Assert.AreEqual(0, c.Money, 1e-6); Assert.AreEqual(0, c.Mats[TrangBiBo.HB_DAY], 1e-9); Assert.AreEqual(0, g.NuOaHave(), 1e-9);
+            // Ngọc bội không cần cường hóa: 1 Nữ Oa, 15 hồng bao
+            var nb = Items.FromTpl(Jx2Items.Get("102_1421"), c.NextId++, c.Sect); c.Bag.Add(nb);
+            c.Money = TrangBiBo.Money(TrangBiBo.UP_VANG); c.Mats[TrangBiBo.HB_DAY] = 14; c.Mats[Jx2Books.K_NU_OA] = 1;
+            StringAssert.Contains("15 Hoàng Kim", g.SumonUpWhy(nb)); c.Mats[TrangBiBo.HB_DAY] = 15; Assert.AreEqual("102_1431", g.SumonUp(nb)?.T);
+        }
+
+        [Test]
+        public void CoLinhThachVaThaiNhatLenh()
+        {
+            // Bảng nhóm đại tệ của Vạn Kiếm Trũng: trọng số đủ 10.000, tỉ lệ 90% của 30/40/50%
+            Assert.AreEqual(10000, TrangBiBo.CL_W.Sum(), 1e-9); Assert.AreEqual(0.27, TrangBiBo.ClChance(1), 1e-9); Assert.AreEqual(0.45, TrangBiBo.ClChance(5), 1e-9);
+            var g = Vd(); var c = g.C;
+            // Lá miễn phí: Cổ Linh Thạch khóa, mỗi ngày tối đa 30 viên
+            double got = 0; for (int i = 0; i < 200; i++) got += g.ClCard(3);
+            Assert.AreEqual(30, got, 1e-9); Assert.AreEqual(30, c.Mats[Shops.MatKey(TrangBiBo.CO_LINH, true)], 1e-9); Assert.AreEqual(0, g.ClCard(3), 1e-9);
+            c.Epoch += 86400e3; Assert.Greater(Enumerable.Range(0, 50).Sum(i => g.ClCard(1)), 0);
+            // Lá trả phí: Thái Nhất Lệnh 5% ra 1, 5% ra 2 (trung bình 0,15 mỗi lá); bản Anh Hùng chỉ ra 1
+            double tn = 0; for (int i = 0; i < 2000; i++) tn += g.TnCard(false, false);
+            Assert.That(tn, Is.InRange(200, 400)); Assert.AreEqual(tn, c.Mats[TrangBiBo.THAI_NHAT], 1e-9);
+            for (int i = 0; i < 200; i++) Assert.LessOrEqual(g.TnCard(true, true), 1);
+            // Dùng Cổ Linh Thạch là mở cửa hàng đổi, không mất viên; đổi áo bộ 4 300 viên, món không giao dịch được
+            Assert.IsTrue(Shops.Usable(TrangBiBo.CO_LINH)); g.Events.Clear();
+            double have = g.CoLinhHave();
+            Assert.IsTrue(g.UseGoods(TrangBiBo.CO_LINH)); Assert.IsTrue(g.Events.Exists(e => e is NpcEvent n && n.Id == TrangBiBo.CL_SHOP)); Assert.AreEqual(have, g.CoLinhHave(), 1e-9);
+            var s = g.ShopOf(TrangBiBo.CL_SHOP); var w = System.Array.Find(s.Wares, x => x.T == "100_1431"); Assert.IsNotNull(w); Assert.AreEqual(0, w.Price, 1e-9);
+            Assert.AreEqual(375, TrangBiBo.ClOf(Jx2Items.Get("2_1431")), 1e-9); Assert.AreEqual(600, TrangBiBo.ClOf(Jx2Items.Get("100_1441")), 1e-9);
+            StringAssert.Contains("300 Cổ Linh Thạch", g.BuyWareWhy(TrangBiBo.CL_SHOP, w.T));
+            c.Mats[TrangBiBo.CO_LINH] = 300 - c.Mats[Shops.MatKey(TrangBiBo.CO_LINH, true)]; var it = g.BuyWare(TrangBiBo.CL_SHOP, w.T); Assert.IsNotNull(it, g.BuyWareWhy(TrangBiBo.CL_SHOP, w.T));
+            Assert.AreEqual(true, it.Bind); Assert.AreEqual(0, g.CoLinhHave(), 1e-9);
+        }
+
+        [Test]
         public void YeuCauMac()
         {
             var g = Vd(); var c = g.C;

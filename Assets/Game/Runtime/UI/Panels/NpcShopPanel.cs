@@ -16,9 +16,9 @@ namespace LacKiem.Runtime.UI
     public sealed class NpcShopPanel : GearPanelBase
     {
         public override string Id => "shop-npc";
-        public override string Title => sectShop ? "Cửa hàng sư môn" : award ? "Đổi thưởng chiến trường" : World.Npc(NpcId)?.Name ?? "Cửa hàng";
+        public override string Title => sectShop ? "Cửa hàng sư môn" : award ? "Đổi thưởng chiến trường" : clShop ? "Đổi bằng Cổ Linh Thạch" : World.Npc(NpcId)?.Name ?? "Cửa hàng";
         /// <summary>Đang mở cửa hàng sư môn ở Sứ giả môn phái, bàn đổi thưởng chiến trường (Game.ShopOf); đặt lúc mở bảng</summary>
-        bool sectShop, award;
+        bool sectShop, award, clShop;
         public override bool InMenu => false;
         public override float Width => 900;
 
@@ -31,7 +31,7 @@ namespace LacKiem.Runtime.UI
         public static bool DevPickFirst;
         public override void OnOpen(Game g)
         {
-            base.OnOpen(g); sel = null; preview = null; previewT = null; var sid = g.ShopOf(NpcId)?.Id; sectShop = sid?.StartsWith("sect:") == true; award = sid?.StartsWith("ct:") == true;
+            base.OnOpen(g); sel = null; preview = null; previewT = null; var sid = g.ShopOf(NpcId)?.Id; sectShop = sid?.StartsWith("sect:") == true; award = sid?.StartsWith("ct:") == true; clShop = sid?.StartsWith("cl:") == true;
             if (DevPickFirst) { var s = g.ShopOf(NpcId); sel = s != null ? Array.Find(s.Wares, w => Jx2Items.Get(w.T) != null)?.T : null; }
         }
 
@@ -45,13 +45,19 @@ namespace LacKiem.Runtime.UI
                 var r = Lbl($"Phe {Points.SideName(c.Side)}, quân hàm {Points.RANKS[Chars.RankOf(c) - 1]}. Điểm tích lũy {Fmt.Num(c.MeritSpend)}, Nữ Oa Tinh Thạch {Fmt.Num(g.NuOaHave())}, Huân chương anh hùng {Fmt.Num(g.HcHave())}.", 13, "#efe6d4");
                 r.style.marginBottom = 4; r.style.whiteSpace = WhiteSpace.Normal; Body.Add(r);
             }
+            else if (clShop)
+            {
+                // Cửa hàng đổi bằng Cổ Linh Thạch (mở khi dùng Cổ Linh Thạch): số viên đang có
+                var r = Lbl($"Cổ Linh Thạch {Fmt.Num(g.CoLinhHave())} (lá miễn phí qua ải Kiếm Đãng Yến Vân). Đổi sư môn bộ 4, bộ 5 của hệ phái.", 13, "#efe6d4");
+                r.style.marginBottom = 4; r.style.whiteSpace = WhiteSpace.Normal; Body.Add(r);
+            }
             else if (sectShop)
             {
                 // Cửa hàng sư môn: Ma Tinh đang có (đổi bộ 4, 5)
                 var r = Lbl($"Ma Tinh {Fmt.Num(g.MaTinhHave())} (nhận ở Sứ giả Tàng Kiếm khi vượt đủ 7 lượt trong ngày), đổi sư môn bộ 4, bộ 5.", 13, "#efe6d4");
                 r.style.marginBottom = 4; r.style.whiteSpace = WhiteSpace.Normal; Body.Add(r);
             }
-            if (NpcId != ChienTruong.AWARD_NPC && !g.NearNpc(NpcId))
+            if (NpcId != ChienTruong.AWARD_NPC && NpcId != TrangBiBo.CL_SHOP && !g.NearNpc(NpcId))
             {
                 var r = Row(true); r.style.marginBottom = 6;
                 r.Add(Lbl($"Đang đứng xa {World.Npc(NpcId)?.Name}, lại gần mới mua được.", 14, GearUi.RED));
@@ -112,9 +118,12 @@ namespace LacKiem.Runtime.UI
             // Sư môn bộ 4, 5: Ma Tinh cần đổi (TrangBiBo)
             double mt = sectShop ? TrangBiBo.MaTinhOf(t) : 0;
             if (mt > 0) info.Add(Lbl($"Đổi cần {Fmt.Num(mt)} Ma Tinh", 12, g.MaTinhHave() >= mt ? GearUi.DIM : GearUi.RED));
-            bool swap = award || mt > 0;
+            double cl = clShop ? TrangBiBo.ClOf(t) : 0;
+            if (cl > 0) info.Add(Lbl($"Đổi cần {Fmt.Num(cl)} Cổ Linh Thạch", 12, g.CoLinhHave() >= cl ? GearUi.DIM : GearUi.RED));
+            bool swap = award || mt > 0 || cl > 0;
             r.Add(info);
-            var price = Lbl(Fmt.Money(w.Price) + "  ", 13, c.Money >= w.Price ? "#ffe6a8" : GearUi.RED); price.style.flexShrink = 0; r.Add(price);
+            // Món đổi không tốn tiền (cửa hàng Cổ Linh Thạch) thì không in giá
+            if (w.Price > 0) { var price = Lbl(Fmt.Money(w.Price) + "  ", 13, c.Money >= w.Price ? "#ffe6a8" : GearUi.RED); price.style.flexShrink = 0; r.Add(price); }
             string tid = t.Id;
             var buy = Btn(swap ? "Đổi" : "Mua", Act(() =>
             {

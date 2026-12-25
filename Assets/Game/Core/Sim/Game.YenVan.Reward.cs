@@ -110,6 +110,8 @@ namespace LacKiem.Sim
             ThuongHai.Card(f.Hero ? ThuongHai.CARD_FREE_HERO : ThuongHai.CARD_FREE, goods, YvCardRng, out int lv, out int gi);
             f.Free[slot] = CardGive(lv, gi >= 0 ? goods[gi] : default, true); f.FreeWho[slot] = C.Name; f.FreeSlot = slot;
             if (f.Hero) YvHeroUse(f.Stage);
+            // Cổ Linh Thạch theo bảng lá miễn phí Vạn Kiếm Trũng (Game.TrangBiBo.cs, docs/thiet-ke/trang-bi-su-mon-chien-truong.md vòng 5)
+            ClCard(f.Stage);
             // Lá của đồng đội: mỗi người một ô trống ngẫu nhiên, món theo cùng bảng
             foreach (var a in Allies)
             {
@@ -136,8 +138,12 @@ namespace LacKiem.Sim
         public bool YvPaidCard(int slot)
         {
             var why = YvPaidWhy(slot); if (why != null) { Log(why, "bad"); return false; }
+            bool bind = C.Mats[Shops.LOCK + ThuongHai.TKL] >= 1;
             if (!PearlCardPaid()) return false;
-            Dungeon.Yv.Flip.Paid[slot] = lastCard; Rev++; return true;
+            Dungeon.Yv.Flip.Paid[slot] = lastCard;
+            // Thái Nhất Lệnh theo bảng lá trả phí Thái Nhất Tháp (Game.TrangBiBo.cs)
+            TnCard(Dungeon.Yv.Mode == YenVan.HERO, bind);
+            Rev++; return true;
         }
 
         /// <summary>Ô lá miễn phí auto chọn (ô trống đầu tiên); −1 khi không lật được</summary>

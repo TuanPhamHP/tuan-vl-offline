@@ -137,6 +137,7 @@ namespace LacKiem.Sim
             if (VanSuc.Choosable(VanSuc.PlateOf(id))) return VS_PICK_HINT;
             if (VanSuc.PlateOf(id) != null && Chars.BagFull(C)) return "Hành trang đã đầy, chừa một ô để nhận Văn Sức.";
             if (id == YenVan.CHEST_IB || id == YenVan.CHEST) return YvChestWhy(id);
+            if (id == TrangBiBo.HB_TRONG && C.Money < TrangBiBo.Money(TrangBiBo.HB_VANG)) return "Cần " + Economy.Money(TrangBiBo.Money(TrangBiBo.HB_VANG)) + " để nạp vào bao.";
             return null;
         }
 
@@ -149,6 +150,8 @@ namespace LacKiem.Sim
         {
             if (UseGoodsWhy(id) != null) return false;
             if (TheLuc.BagSplit(id).recipe != null) return TlUse(id);
+            // Cổ Linh Thạch: dùng là mở cửa hàng đổi (item/gulinshi.lua), không mất viên nào; giao diện mở bảng khi nhận NpcEvent CL_SHOP
+            if (id == TrangBiBo.CO_LINH) { Emit(new NpcEvent { Id = TrangBiBo.CL_SHOP }); return true; }
             var m = C.Mats; string lk = Shops.MatKey(id, true), fk = Shops.MatKey(id, false);
             bool locked = m[lk] >= 1;
             if (locked) m[lk] = m[lk] - 1; else m[fk] = m[fk] - 1;
@@ -160,6 +163,13 @@ namespace LacKiem.Sim
             if (id == NangDong.RUONG_NC) { NdOpenNc(); Rev++; return true; }
             if (id == KimXa.BAG) { KxOpenBag(locked); Rev++; return true; }
             if (id == YenVan.CHEST_IB || id == YenVan.CHEST) { YvChestOpen(id, locked); Rev++; return true; }
+            // Hoàng Kim Đại Hồng Bao (dalijin_empty.lua, dalijin.lua): bản trống trả 999 vàng thành bản đầy không khóa; bản đầy trả lại 999 vàng
+            if (id == TrangBiBo.HB_TRONG)
+            {
+                C.Money -= TrangBiBo.Money(TrangBiBo.HB_VANG); m[TrangBiBo.HB_DAY] = Math.Max(0, m[TrangBiBo.HB_DAY]) + 1;
+                Log("Đã nạp " + Economy.Money(TrangBiBo.Money(TrangBiBo.HB_VANG)) + " vào Hoàng Kim Đại Hồng Bao.", "good"); Rev++; return true;
+            }
+            if (id == TrangBiBo.HB_DAY) { C.Money += TrangBiBo.Money(TrangBiBo.HB_VANG); Log("Mở Hoàng Kim Đại Hồng Bao: nhận " + Economy.Money(TrangBiBo.Money(TrangBiBo.HB_VANG)) + ".", "good"); Rev++; return true; }
             var vsPlate = VanSuc.PlateOf(id); if (vsPlate != null) { VsOpenRandom(vsPlate, locked); Rev++; return true; }
             if (id == Shops.BAG_EXT_ITEM) { m[Chars.K_BAG_EXT] = 1; Log("Đã mở trang hành trang mở rộng thứ hai: hành trang có " + Js.Num(Chars.BagCap(C)) + " ô.", "good"); Rev++; return true; }
             string pool = id == Economy.PILL_DAI ? Economy.OFFLINE_DAI_S : Economy.OFFLINE_S;
@@ -222,6 +232,7 @@ namespace LacKiem.Sim
         public NpcShop ShopOf(string npcId)
         {
             if (npcId == ChienTruong.AWARD_NPC) return BfAwardShop();
+            if (npcId == TrangBiBo.CL_SHOP) return ClShop();
             var camp = ChienTruong.CampOfNpc(npcId); if (camp != null) return camp == C.Side ? BfAwardShop() : null;
             var own = Jx2Shops.Of(npcId); if (own != null) return own;
             return SectTasks.IsEnvoy(World.Npc(npcId)) && C.Sect != "tanthu" ? SectShopFull() : null;
@@ -235,7 +246,7 @@ namespace LacKiem.Sim
             var s = ShopOf(npcId); if (s == null) return "NPC này không bán trang bị.";
             var w = Array.Find(s.Wares, x => x.T == t); var tp = Jx2Items.Get(t);
             if (w == null || tp == null) return "Cửa hàng không bày món này.";
-            if (npcId != ChienTruong.AWARD_NPC && !NearNpc(npcId)) return "Phải đứng gần " + (World.Npc(npcId)?.Name ?? "chủ tiệm") + ".";
+            if (npcId != ChienTruong.AWARD_NPC && npcId != TrangBiBo.CL_SHOP && !NearNpc(npcId)) return "Phải đứng gần " + (World.Npc(npcId)?.Name ?? "chủ tiệm") + ".";
             if (w.Sumon > (C.Sumon?.Pts ?? 0)) return "Cần " + Js.Num(w.Sumon) + " điểm sư môn mới mua được.";
             if (Chars.BagFull(C)) return "Túi đồ đã đầy.";
             var a = s.Id.StartsWith("ct:") ? ChienTruong.AwardOf(tp) : null;
@@ -250,12 +261,15 @@ namespace LacKiem.Sim
             if (a != null && HcHave() < a.Hc) return "Cần " + Js.Num(a.Hc) + " Huân chương anh hùng.";
             double mt = s.Id.StartsWith("sect:") ? TrangBiBo.MaTinhOf(tp) : 0;
             if (MaTinhHave() < mt) return "Cần " + Js.Num(mt) + " Ma Tinh.";
+            double cl = s.Id.StartsWith("cl:") ? TrangBiBo.ClOf(tp) : 0;
+            if (GoodsAll(TrangBiBo.CO_LINH) < cl) return "Cần " + Js.Num(cl) + " Cổ Linh Thạch.";
             return null;
         }
         /// <summary>Số Nữ Oa Tinh Thạch, Huân chương anh hùng, Ma Tinh trong hành trang, cả khóa lẫn không khóa (GoodsAll)</summary>
         public double NuOaHave() => GoodsAll(Jx2Books.K_NU_OA);
         public double HcHave() => GoodsAll(VanSuc.HUAN_CHUONG);
         public double MaTinhHave() => GoodsAll(TrangBiBo.MA_TINH);
+        public double CoLinhHave() => GoodsAll(TrangBiBo.CO_LINH);
         /// <summary>Trừ n món hàng id, bản khóa trước (gọi sau khi đã xét đủ)</summary>
         void TakeGoods(string id, double n)
         {
@@ -297,6 +311,22 @@ namespace LacKiem.Sim
                             w.Add(new ShopWare(t.Id, TrangBiBo.Money(TrangBiBo.VangOf(t))));
             smShopKey = key; return smShop = new NpcShop { Id = bs.Id, Name = bs.Name, Wares = w.ToArray() };
         }
+        NpcShop clShop; string clShopKey;
+        /// <summary>
+        /// Cửa hàng đổi bằng Cổ Linh Thạch (mở khi dùng Cổ Linh Thạch, item/gulinshi.lua → equip_shop 3, 6): sư môn bộ 4, bộ 5 của nhánh người chơi,
+        /// hợp giới tính, giá Cổ Linh Thạch theo TrangBiBo.ClOf, không tốn tiền. Null khi chưa có nhánh
+        /// </summary>
+        NpcShop ClShop()
+        {
+            var c = C; if (!Jx2Items.Loaded || string.IsNullOrEmpty(c.Branch)) return null;
+            int sex = c.Gender == "nu" ? 2 : 1, body = sex == 2 ? 3 : 1; string key = c.Branch + sex;
+            if (clShop != null && clShopKey == key) return clShop;
+            var w = new List<ShopWare>();
+            foreach (var tier in new[] { 4.0, 5.0 })
+                foreach (var t in Jx2Items.ALL)
+                    if (t.Line == "sm" && t.LTier == tier && t.Branch == c.Branch && (t.Sex == 0 || t.Sex == sex) && (t.Body == 0 || t.Body == body)) w.Add(new ShopWare(t.Id, 0));
+            clShopKey = key; return clShop = new NpcShop { Id = "cl:" + c.Branch, Name = "Đổi bằng Cổ Linh Thạch", Wares = w.ToArray() };
+        }
         /// <summary>Mua món t (mã mẫu JX2) ở cửa hàng của NPC: trừ tiền, món trắng phẩm Thường vào túi (Items.FromTpl); trả món đã mua hoặc null</summary>
         public Item BuyWare(string npcId, string t)
         {
@@ -315,8 +345,12 @@ namespace LacKiem.Sim
             }
             double mt = s.Id.StartsWith("sect:") ? TrangBiBo.MaTinhOf(tp) : 0;
             if (mt > 0) { TakeGoods(TrangBiBo.MA_TINH, mt); cost.Add(Js.Num(mt) + " Ma Tinh"); }
+            double cl = s.Id.StartsWith("cl:") ? TrangBiBo.ClOf(tp) : 0;
+            if (cl > 0) { TakeGoods(TrangBiBo.CO_LINH, cl); cost[0] = Js.Num(cl) + " Cổ Linh Thạch"; }
             var it = Items.FromTpl(tp, c.NextId++, c.Sect); c.Bag.Add(it);
-            if (a != null || mt > 0) Log("Đổi " + it.Name + ": " + string.Join(", ", cost) + ".", "good");
+            // Sư môn bộ 4, 5 không giao dịch được (cột giao dịch 2 của bảng đồ server)
+            if (tp.Line == "sm" && tp.LTier >= 4) it.Bind = true;
+            if (a != null || mt > 0 || cl > 0) Log("Đổi " + it.Name + ": " + string.Join(", ", cost) + ".", "good");
             else Log("Mua " + it.Name + ", " + Economy.Money(w.Price) + ".", "good");
             Rev++; return it;
         }

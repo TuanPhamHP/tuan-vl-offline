@@ -1296,6 +1296,7 @@ namespace LacKiem.Data
             new NpcDef { Id = "jx100_tk", Name = "Sứ giả Tàng Kiếm", Role = "tangkiem", Map = "jx100", X = 236.5, Y = 192.5, Look = new Look { Body = "human", Model = "jx2:passby_010_010_010f:60", Scale = 1 } }, // 藏剑使者
             new NpcDef { Id = "jx350_tk", Name = "Sứ giả Tàng Kiếm", Role = "tangkiem", Map = "jx350", X = 99.5, Y = 150.5, Look = new Look { Body = "human", Model = "jx2:passby_010_010_010f:60", Scale = 1 } }, // 藏剑使者
             new NpcDef { Id = "jx150_tk", Name = "Sứ giả Tàng Kiếm", Role = "tangkiem", Map = "jx150", X = 140.5, Y = 91.5, Look = new Look { Body = "human", Model = "jx2:passby_010_010_010f:60", Scale = 1 } }, // 藏剑使者
+            new NpcDef { Id = "jx350_htl", Name = "Học trò Thợ rèn Lưu", Role = "hoctroluu", Map = "jx350", X = 129.5, Y = 170.5, Look = new Look { Body = "human", Model = "jx2:passby_072_072_072a:60", Scale = 1 } }, // 刘铁匠弟子
         };
     }
 }

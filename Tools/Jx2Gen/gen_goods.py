@@ -128,8 +128,15 @@ GOODS += [
     ('thiet_tinh_cap_1', r'\image\item\other\ormeta_001a0.spr', 'Thiết Tinh cấp 1'),
     ('thiet_tinh_cap_3', r'\image\item\other\meta_003a0.spr', 'Thiết Tinh cấp 3'),
     # Trang bị theo bộ (docs/thiet-ke/trang-bi-su-mon-chien-truong.md vòng 4): Ma Tinh 2/1/30497 ô 56 (TrangBiBo.MA_TINH), thưởng 7 lượt Tàng
-    # Kiếm, đổi sư môn bộ 4, 5; tranh lớn coll_027a1 theo other.txt, nhỏ hơn ô nên phóng lên
-    ('ma_tinh', r'\image\item\other\coll_027a1.spr', 'Ma Tinh', True),
+    # Kiếm, đổi sư môn bộ 4, 5; tranh lớn coll_027a0 theo cột "Hiện hình lớn" của other.txt (cột trước là tranh nhỏ a1)
+    ('ma_tinh', r'\image\item\other\coll_027a0.spr', 'Ma Tinh'),
+    # Hoàng Kim Đại Hồng Bao (vòng 5): bản trống 2/1/538 ô 57, bản đầy 999 vàng 2/1/539 ô 58 (TrangBiBo.HB_TRONG, HB_DAY); nâng sư môn bộ 3 lên 4
+    ('hk_hong_bao_trong', r'\image\item\other\高级空红包a0.spr', 'Hoàng Kim Đại Hồng Bao (trống)'),
+    ('hk_dai_hong_bao', r'\image\item\other\高级红包a0.spr', 'Hoàng Kim Đại Hồng Bao'),
+    # Cổ Linh Thạch 2/1/30368 ô 59 (TrangBiBo.CO_LINH, lá miễn phí Kiếm Đãng theo bảng Vạn Kiếm Trũng), Thái Nhất Lệnh 2/1/30687 ô 60
+    # (TrangBiBo.THAI_NHAT, lá trả phí Kiếm Đãng theo bảng Thái Nhất Tháp)
+    ('co_linh_thach', r'\image\item\other\古灵石a0.spr', 'Cổ Linh Thạch'),
+    ('thai_nhat_lenh', r'\image\item\other\太一令a0.spr', 'Thái Nhất Lệnh'),
 ]
 
 

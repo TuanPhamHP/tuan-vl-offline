@@ -116,6 +116,8 @@ namespace LacKiem.Data
             VanSuc.LUU_KIM, VanSuc.THIEN_VAN,
             // Thiên Kiêu Lệnh: lật lá trả phí sau mỗi ải (docs/thiet-ke/thuong-hai-chau.md mục 8)
             ThuongHai.TKL,
+            // Hoàng Kim Đại Hồng Bao (trống): Ngự Các JX2 trang Thái Hoa, nạp 999 vàng thành bản đầy (docs/thiet-ke/trang-bi-su-mon-chien-truong.md vòng 5)
+            TrangBiBo.HB_TRONG,
         };
         /// <summary>
         /// Vật phẩm nhiệm vụ JX2 làm từ kỹ năng sống (Bánh Ngô, Linh Phù Chỉ, Chu Sa…): game chưa có kỹ năng sống nên bán ở Ngự Các khóa giá
@@ -130,6 +132,8 @@ namespace LacKiem.Data
             ["ma15"] = 200, ["ma49"] = 200, ["ma50"] = 200, ["ma34"] = 200, ["ma16"] = 150, ["ma19"] = 150, ["ma20"] = 150,
             // Sứ giả Tàng Kiếm bán 1 Anh Hùng Thiếp lấy 20 Vật phẩm Xu (TKH:3539-3547)
             [TangKiem.TICKET] = 20,
+            // Hoàng Kim Đại Hồng Bao (trống) 20 xu (ib.txt dòng 147)
+            [TrangBiBo.HB_TRONG] = 20,
             // Túi Trang Bị Kim Xà: 150 xu (tin VNG 6376, 6/2013)
             [KimXa.BAG] = KimXa.BAG_XU,
             // Lưu Kim 80 xu, Thiên Văn Thạch 50 xu (tin VNG hỗ trợ nguyên liệu cường hóa Văn Sức, 2018)
@@ -240,7 +244,11 @@ namespace LacKiem.Data
             // Khắc bản Văn Sức mở ra món; Lưu Kim, Thiên Văn Thạch dùng ở Lưu Thi Anh nên không có nút Dùng
             || VanSuc.PlateOf(id) != null
             // Bảo rương Kiếm Đãng của hình thức Sao chép mở ra một lá (Game.YenVan.Copy.cs)
-            || id == YenVan.CHEST_IB || id == YenVan.CHEST;
+            || id == YenVan.CHEST_IB || id == YenVan.CHEST
+            // Hoàng Kim Đại Hồng Bao: bản trống nạp vàng, bản đầy lấy lại vàng
+            || id == TrangBiBo.HB_TRONG || id == TrangBiBo.HB_DAY
+            // Cổ Linh Thạch: dùng là mở cửa hàng đổi sư môn bộ 4, 5
+            || id == TrangBiBo.CO_LINH;
         /// <summary>
         /// Món mở trang hành trang mở rộng thứ hai (vật phẩm 2/1/31527 "Mở rộng hành trang" của JX2: "Dùng xong sẽ mở trang hành trang mở rộng
         /// thứ hai"); tên, lời dẫn, tranh của agent thiết kế (Túi Không Đáy Lắm). Bán ở Ngự Các mục Thông Thiên cạnh món mở rộng rương
@@ -278,6 +286,10 @@ namespace LacKiem.Data
             if (id == Jx2Books.K_SAM_DAI) return "Dùng: " + Js.Num(Jx2Books.SAM_SEC / 3600) + " giờ tọa thiền luyện mật tịch nhanh gấp 4.";
             if (id == Jx2Books.K_NU_OA) return "Tháo một yếu quyết khỏi phụ lục mật tịch, yếu quyết về hành trang.";
             if (id == Jx2Books.K_VO_NGAN) return "Xóa một yếu quyết khỏi phụ lục mật tịch.";
+            if (id == TrangBiBo.HB_TRONG) return "Dùng: nạp " + Js.Num(TrangBiBo.HB_VANG) + " vàng (" + Economy.Money(TrangBiBo.Money(TrangBiBo.HB_VANG)) + ") thành Hoàng Kim Đại Hồng Bao.";
+            if (id == TrangBiBo.HB_DAY) return "Nâng sư môn bộ 3 lên bộ 4 ở Học trò Thợ rèn Lưu (Tương Dương). Dùng: lấy lại " + Js.Num(TrangBiBo.HB_VANG) + " vàng.";
+            if (id == TrangBiBo.CO_LINH) return "Dùng: mở cửa hàng đổi sư môn bộ 4 (300 viên, vũ khí 375), bộ 5 (600 viên, vũ khí 725).";
+            if (id == TrangBiBo.THAI_NHAT) return "Nâng trang bị chiến trường Lôi Hổ lên Hỏa Phụng.";
             if (id == TrangBiBo.MA_TINH) return "Đổi sư môn bộ 4, bộ 5 ở Sứ giả môn phái: bộ 4 mỗi món 120 viên (vũ khí 200), bộ 5 mỗi món 180 viên (vũ khí 300), kèm vàng.";
             if (Mounts.Get(id) != null) return "Mua xong vào ô thú cưỡi, mở bảng Nhân vật để lên ngựa.";
             string tail = inShop ? "; mua trước thì cất trong hành trang." : ".";

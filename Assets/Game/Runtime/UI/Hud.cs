@@ -609,7 +609,7 @@ namespace LacKiem.Runtime
             // Xa phu không có việc nhiệm vụ gì thì mở thẳng bảng Thần hành (bản đồ)
             var g = app.G; var n = World.Npc(id);
             // Bàn đổi thưởng chiến trường tạm (không có NPC trên bản đồ): mở thẳng bảng đổi
-            if (id == ChienTruong.AWARD_NPC) { CloseNpc(); NpcShopPanel.NpcId = id; Panels?.Open("shop-npc"); return; }
+            if (id == ChienTruong.AWARD_NPC || id == TrangBiBo.CL_SHOP) { CloseNpc(); NpcShopPanel.NpcId = id; Panels?.Open("shop-npc"); return; }
             if (n != null && n.Role == "xaphu" && g.NearNpc(id) && !g.TalkWaiting(id) && g.Offers(id).Count == 0 && g.Given(id).Count == 0) { CloseNpc(); Panels?.Open("map"); return; }
             npcId = id; npcSay = null; npcRev = -1; sectDrop = false; sectPage = 0; npcBox.style.display = DisplayStyle.Flex; RenderNpc();
         }
@@ -671,6 +671,19 @@ namespace LacKiem.Runtime
                         var why = g.SignUpWhy(npcId);
                         if (why != null) Say(why); else body.Add(Btn("Báo danh vào trận", () => { CloseNpc(); g.SignUp(bid); }, "#2d3a22"));
                     }
+                }
+                // Học trò Thợ rèn Lưu (Tương Dương): nâng trang bị sư môn bộ 3 trong hành trang lên bộ 4 (Game.SumonUp)
+                if (npcId == TrangBiBo.UP_NPC)
+                {
+                    Say($"Nón, áo, quần sư môn bộ 3 cường hóa +{Fmt.Num(TrangBiBo.UP_PLUS)} trở lên cần 4 Nữ Oa Tinh Thạch, 12 Hoàng Kim Đại Hồng Bao; ngọc bội cần 1 Nữ Oa, 15 hồng bao; vũ khí +{Fmt.Num(TrangBiBo.UP_PLUS)} cần 1 Nữ Oa, 20 hồng bao. Mỗi lần thêm {Fmt.Num(TrangBiBo.UP_VANG)} vàng, chắc chắn thành công, món bộ 4 bắt đầu từ +0.");
+                    int shown = 0;
+                    foreach (var it in new System.Collections.Generic.List<Item>(c.Bag))
+                    {
+                        if (TrangBiBo.Up34(it.T) == null) continue; shown++; var item = it; var why = g.SumonUpWhy(it);
+                        body.Add(Btn("Nâng " + Items.ItemName(it) + (it.Plus > 0 ? " +" + Fmt.Num(it.Plus) : ""), () => { if (g.SumonUp(item) == null) { npcSay = g.SumonUpWhy(item); npcRev = -1; } }, why == null ? "#2d3a22" : "#3a2a1a"));
+                        if (why != null) Say(why);
+                    }
+                    if (shown == 0) Say("Trong hành trang chưa có trang bị sư môn bộ 3 nào nâng được.");
                 }
                 // Cửa hàng trang bị JX2 của NPC (Data/Jx2Shops): vũ khí, y phục, trang sức; Sứ giả môn phái bán đồ sư môn của phái; NPC báo danh đổi thưởng chiến trường
                 var shop = g.ShopOf(npcId);

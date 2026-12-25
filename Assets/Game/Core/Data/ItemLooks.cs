@@ -284,6 +284,13 @@ namespace LacKiem.Data
             [VanKiemTrungCards.TT3] = new GoodsLook { Name = "Thiết Tinh cấp 3", Kind = "Nguyên liệu", Desc = "Thiết Tinh cấp 3, có thể dưỡng thành trang bị cung cấp số lượng lớn kinh nghiệm.", Art = "jx2goods:55", Quality = 3 },
             // Ma Tinh (2/1/30497), ô 56: tên, loại, lời dẫn của other.txt; thưởng 7 lượt Tàng Kiếm, đổi sư môn bộ 4, 5 (TrangBiBo)
             [TrangBiBo.MA_TINH] = new GoodsLook { Name = "Ma Tinh", Kind = "Thần bí", Desc = "Ma khí ngưng kết thành tinh thể, vô cùng quý hiếm.", Art = "jx2goods:56", Quality = 2 },
+            // Hoàng Kim Đại Hồng Bao (2/1/538 trống, 2/1/539 đầy), ô 57, 58: lời dẫn, loại của other.txt; bản đầy other.txt gọi "Đại hồng bao hoàng kim",
+            // ở đây dùng tên trong lời dẫn và lời NPC nâng sư môn [Đ]
+            [TrangBiBo.HB_TRONG] = new GoodsLook { Name = "Hoàng Kim Đại Hồng Bao (trống)", Kind = "Hỉ sự", Desc = "Hoàng Kim Đại Hồng Bao, hiện đang trống. Có thể chứa 999 vàng.", Art = "jx2goods:57", Quality = 2 },
+            // Cổ Linh Thạch (2/1/30368), Thái Nhất Lệnh (2/1/30687), ô 59, 60: tên, loại, lời dẫn của other.txt (bỏ câu "nhấn chuột phải sử dụng")
+            [TrangBiBo.CO_LINH] = new GoodsLook { Name = "Cổ Linh Thạch", Kind = "Thần bí", Desc = "Có thể đổi nhiều loại đạo cụ.", Art = "jx2goods:59", Quality = 3 },
+            [TrangBiBo.THAI_NHAT] = new GoodsLook { Name = "Thái Nhất Lệnh", Kind = "Thần bí", Desc = "Lệnh bài do Thái Nhất Huyền Thiết chế tạo, là tài liệu tất yếu để nâng cấp trang bị quý hiếm.", Art = "jx2goods:60", Quality = 3 },
+            [TrangBiBo.HB_DAY] = new GoodsLook { Name = "Hoàng Kim Đại Hồng Bao", Kind = "Hỉ sự", Desc = "Hoàng Kim Đại Hồng Bao, trong có chứa 999 vàng.", Art = "jx2goods:58", Quality = 3 },
         };
 
         /// <summary>
@@ -303,7 +310,7 @@ namespace LacKiem.Data
         public static string MatTichArt(int tier) => tier >= 0 && tier < MAT_TICH_LOOKS.Length ? MAT_TICH_LOOKS[tier].Art : null;
 
         /// <summary>Món của GOODS_LOOKS giữ nguyên tên dài của JX2 (hai rương Sao chép Kiếm Đãng Yến Vân), ShopTests miễn luật tên 2 đến 4 chữ</summary>
-        public static readonly string[] JX2_LONG_NAME = { "bao_ruong_kd_ib", "bao_ruong_kd" };
+        public static readonly string[] JX2_LONG_NAME = { "bao_ruong_kd_ib", "bao_ruong_kd", TrangBiBo.HB_TRONG, TrangBiBo.HB_DAY };
 
         /// <summary>Dữ liệu hiển thị của một món hàng theo id tranh: tra GOODS_LOOKS rồi tới bìa mật tịch; không có thì null</summary>
         static readonly System.Collections.Generic.Dictionary<string, GoodsLook> horseLooks = new System.Collections.Generic.Dictionary<string, GoodsLook>();

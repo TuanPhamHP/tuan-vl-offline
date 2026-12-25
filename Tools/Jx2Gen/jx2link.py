@@ -753,6 +753,16 @@ def tangkiem(maps, npcs):
         k = sum(1 for q in npcs if q['map'] == mid)
         npcs.append({'id': 'jx%d_tk' % mid, 'name': 'Sứ giả Tàng Kiếm', 'zh': '藏剑使者', 'role': 'tangkiem', 'map': mid, 'x': p[0], 'y': p[1],
                      'model': model, 'scale': 1.0, 'female': False})
+    # Học trò Thợ rèn Lưu (autoexec.lua AddLiuTudi: mẫu Thiếu niên trong thôn 村中少年, Tương Dương 350 (1410, 2925), cạnh Sứ giả Tàng Kiếm):
+    # nâng trang bị sư môn bộ 3 lên bộ 4 (docs/thiet-ke/trang-bi-su-mon-chien-truong.md vòng 5)
+    m = maps.get(350)
+    if m is not None:
+        geo = W.Geo(m.d['pw'], m.d['ph'])
+        used = {(int(q['x']), int(q['y'])) for q in npcs if q['map'] == 350}
+        p = free_spot(m, W.cell_sim(geo, m.d['rect'], 1410, 2925), used)
+        if p is not None:
+            npcs.append({'id': 'jx350_htl', 'name': 'Học trò Thợ rèn Lưu', 'zh': '刘铁匠弟子', 'role': 'hoctroluu', 'map': 350, 'x': p[0], 'y': p[1],
+                         'model': 'jx2:passby_072_072_072a:60', 'scale': 1.0, 'female': False})
     L = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/jx2world.py link --batch 3 (Tools/Jx2Gen/jx2link.py, hàm tangkiem).',
          '// Điểm quái các ải Tàng Kiếm Sơn Trang từ settings/藏剑山庄/spawner/cangjian_spawner.txt của server JX2, đổi ra ô sim của map ải.',
          'namespace LacKiem.Data', '{',

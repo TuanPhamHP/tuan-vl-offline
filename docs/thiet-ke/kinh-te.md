@@ -141,7 +141,7 @@ Giá ở ảnh mẫu chủ dự án gửi tính bằng "xu"; quy đổi **1 xu =
 | Tiểu Nhân Sâm | 40 | 400 | ảnh mẫu |
 | Đại Nhân Sâm | 120 | 1.200 | ảnh mẫu |
 | Vô Ngấn Thủy | 400 | 4.000 | ảnh mẫu |
-| Nữ Oa Tinh Thạch | 1.600 | không bán | ảnh mẫu |
+| Nữ Oa Tinh Thạch | 2.000 | không bán | Ngự Các JX2 1.000 xu (ib.txt dòng 56; chủ dự án chọn giá server 25/12/2026, thay 1.600 của ảnh mẫu) |
 | Lõi Tái Thiết | không bán | 8.000 | ảnh mẫu (đan tẩy điểm 400 xu) |
 | Đá cường hóa bậc cao | không bán | 600 | ảnh mẫu (đá tinh luyện 30 xu) |
 | Bùa nhân đôi kinh nghiệm 1 giờ | không bán | 240 | **đề xuất, chờ duyệt** (24 linh thạch) |
