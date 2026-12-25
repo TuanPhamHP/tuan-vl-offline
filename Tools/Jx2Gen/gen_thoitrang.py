@@ -19,14 +19,16 @@ tpl = {}
 for ln in open(os.path.join(REPO, 'Jx2Data', 'items.tsv'), encoding='utf-8'):
     c = ln.rstrip('\n').split('\t')
     if len(c) > 6 and c[1].startswith('tt_'): tpl[c[0]] = c
-client = {}
+client = {}; client_grp = {}
 for pk in ('update_c', 'settings', 'shiina'):
     f = os.path.join(ROOT, 'raw', pk, '79fa6d30.txt')
     if not os.path.exists(f): continue
+    grp = ''
     for c in rows(f)[1:]:
         if len(c) < 10 or not c[0].strip().isdigit(): continue
+        if c[2].strip(): grp = c[2].strip()
         k = (int(c[0]), c[1].strip())
-        if k not in client and c[5].strip() and c[5].strip() != '1;1;1': client[k] = c
+        if k not in client and c[5].strip() and c[5].strip() != '1;1;1': client[k] = c; client_grp[k] = grp
 
 
 def num(s, d=0):
@@ -59,6 +61,22 @@ for c in rows(os.path.join(SRV, 'settings', 'item', 'collect', 'coat.txt'))[1:]:
     charm = num(cl[9]) if cl is not None and len(cl) > 9 else 0
     coats.append((idx, int(body), group, tid, sp, pop, charm))
     src_n[('client' if cl is not None else 'server') + ('' if max(sp) > 0 else ' (không bán)')] = src_n.get(('client' if cl is not None else 'server') + ('' if max(sp) > 0 else ' (không bán)'), 0) + 1
+
+# Thời trang đợt 2 (docs/thiet-ke/thoi-trang.md mục 15) [Đ]: idx chỉ có ở bảng client update_c/79fa6d30 (467–568 và vài idx lẻ): món chỉ
+# thu thập (giá 9.999, Not4Sale 1, Charm 50–200), server không bán nhưng thu vào tủ thì cộng Mị lực như client
+seen = set((x[0], x[1]) for x in coats); n_client = 0
+for (idx, body), cl in sorted(client.items()):
+    if body not in ('1', '3') or (idx, int(body)) in seen: continue
+    g = cl[3].strip().split(';')
+    if len(g) < 3: continue
+    tid = '%s_%s' % (g[1], g[2])
+    if tid not in tpl: miss += 1; continue
+    sp = [num(x, -1) for x in cl[5].strip().split(';')] + [-1, -1, -1]
+    sp = [x if 0 < x < 9999 else -1 for x in sp[:3]]
+    if num(cl[8]) == 1: sp = [-1, -1, -1]
+    coats.append((idx, int(body), client_grp.get((idx, body), ''), tid, sp, num(cl[6], 10), num(cl[9]) if len(cl) > 9 else 0))
+    n_client += 1
+print('tủ áo: %d món chỉ có ở bảng client' % n_client)
 
 uls = []; group = ''
 for c in rows(os.path.join(SRV, 'settings', 'item', 'collect', 'coat_enchants.txt'))[1:]:
