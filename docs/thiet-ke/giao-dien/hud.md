@@ -31,6 +31,7 @@ Tranh ở `Art/_Example/hud/icon/`: `<tên>.png` 512 px và `<tên>_s.png` 128 p
 | `nhan_vat` | Nhân Vật | hiệp khách áo lam viền vàng cầm kiếm | thay sẵn |
 | `vo_cong` | Võ Công | bí kíp mở trang vàng, kiếm đặt ngang | thay sẵn |
 | `nhiem_vu` | Nhiệm Vụ | cuộn giấy đầu vàng, dải lụa và dấu niêm đỏ | thay sẵn |
+| `the_gioi` | Thế Giới (thay nút Nhiệm Vụ) | hỗn thiên nghi vàng ôm quả cầu ngọc có núi sông, chân sơn mài đỏ | mới 25/12/2026, ở `Art/_Example/the-gioi/icon/`, cần nhập vào Assets; bảng ở [the-gioi.md](the-gioi.md) |
 | `ban_do` | Bản Đồ | cuộn bản đồ mở nửa, núi sông và đường chấm đỏ | thay sẵn |
 | `cai_dat` | Cài Đặt | pháp luân đồng vàng tám nan, ngọc xanh ở trục | thay sẵn |
 | `auto` | Auto | hai kiếm chuôi vàng bắt chéo trên xoáy linh quang | thay sẵn |
@@ -97,7 +98,7 @@ Kích thước tính trên tờ 1920 × 886 của mockup; game co theo tỉ lệ
 
 **Cột menu dọc bên trái**
 - Khung dọc rộng 104, nền tối `rgba(28,18,12,.86)`, viền vàng `#c99a3e` dày 2, bo 14.
-- Từ trên xuống: **Nhiệm Vụ, Nhân Vật, Võ Công, Cài Đặt**, mỗi nút cao 108 (đế 64, icon 68, tên cỡ 18). Đáy cột là mũi tên vàng gập cột lại (thu còn mũi tên).
+- Từ trên xuống: **Thế Giới, Nhân Vật, Võ Công, Cài Đặt** (Thế Giới thay Nhiệm Vụ từ 25/12/2026), mỗi nút cao 108 (đế 64, icon 68, tên cỡ 18). Đáy cột là mũi tên vàng gập cột lại (thu còn mũi tên).
 - Bảng theo dõi nhiệm vụ đứng ngay bên phải cột (cách 12), nền tối mờ dần sang phải, vạch vàng bên trái; tiêu đề vàng `#ffd75a` cỡ 17, dòng bước cỡ 15, số tiến độ xanh ngọc `#7ff0c8`. Các tab Nhiệm vụ, Truy nã hiện có giữ ở đầu bảng này.
 
 **Dưới phải: cụm chiêu**

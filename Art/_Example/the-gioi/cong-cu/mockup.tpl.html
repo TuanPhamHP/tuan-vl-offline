@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bảng Thế Giới, bản nháp</title>
+<meta name="claude:search" content="Bản nháp bấm được của bảng Thế Giới trong game kiếm hiệp: tab Nhiệm vụ và Hoạt động, ba khung hình máy tính, điện thoại ngang, điện thoại dọc. Nền tối, viền vàng.">
+<style>
+/*FONT*/
+:root{--gold:#ffd35a;--gold2:#c9953a;--ng:#ff5a5a;--ok:#6fe0a0;--tx1:#f6ead0;--tx2:#c3ced3;--tx3:#93a3ab;--tx4:#6f7e85;--line:#1d2a30;--d:'Oswald','Arial Narrow',sans-serif;--b:'Be Vietnam Pro','Segoe UI',sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#141d17;color:var(--tx2);font-family:var(--b);overflow-x:hidden}
+h1{font:600 30px/1.1 var(--d);color:#f6e7bf;margin:26px 20px 6px}h2{font:500 21px var(--d);color:#f6e7bf;margin:30px 20px 8px}
+p.nt{font-size:14.5px;line-height:1.55;margin:0 20px 12px;max-width:74ch}
+.sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 20px 12px;font-size:14px}
+.sw button{font:500 15px var(--d);min-height:44px;padding:0 16px;background:#0d191d;color:var(--tx2);border:1px solid #3a525b;cursor:pointer}.sw button.on{background:#d9a447;color:#2a1a05;border-color:#f0c566}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid #7fdcff;outline-offset:1px}
+.box{padding:0 20px}
+.stage{position:relative;display:grid;place-items:center;background:linear-gradient(#0a120ecc,#0a120ecc),var(--san) center/cover;overflow:hidden}
+.desk{width:1600px;height:900px}.land{width:1055px;height:487px}.port{width:487px;height:1055px}
+.pn{position:relative;background:linear-gradient(180deg,#0b1519,#05090b);border:1px solid #2b4048;display:flex;flex-direction:column;overflow:hidden;--fs:14.5px;--cell:52px}
+.desk .pn{width:1180px;height:692px}.land .pn{width:800px;height:430px;--fs:13px;--cell:40px}.port .pn{width:470px;height:900px;--fs:13.5px;--cell:44px}
+.crn{position:absolute;width:36px;height:36px;border:2px solid var(--gold2);pointer-events:none;z-index:3}
+.crn.a{left:5px;top:5px;border-right:0;border-bottom:0}.crn.c{left:5px;bottom:5px;border-right:0;border-top:0}.crn.e{right:5px;bottom:5px;border-left:0;border-top:0}
+.land .crn,.port .crn{width:18px;height:18px}
+button{font:inherit;color:inherit}
+/* đầu bảng: tên bảng, hai tab lớn, nút đóng */
+.hd{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;height:62px;border-bottom:1px solid #22343b;background:linear-gradient(180deg,#0f1d22,#0a1418)}
+.hd h3{margin:0 0 0 26px;align-self:center;font:500 25px var(--d);letter-spacing:.05em;color:#f6e7bf}
+.mt{display:flex}.mt button{all:unset;box-sizing:border-box;cursor:pointer;position:relative;min-width:190px;text-align:center;font:500 20px/62px var(--d);color:var(--tx3);padding:0 20px}
+.mt button.on{color:#fff6d8;background:linear-gradient(0deg,#ffd35a3d,transparent)}
+.mt button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--gold)}
+.x{justify-self:end;align-self:center;margin-right:16px;width:34px;height:34px;border:1px solid #3a525b;display:grid;place-items:center;background:#0b1519}
+.land .hd{height:42px}.land .hd h3{font-size:18px;margin-left:16px}.land .mt button{font-size:16px;line-height:42px;min-width:128px}.land .x{width:30px;height:30px;margin-right:10px}
+.port .hd{height:auto;grid-template-columns:1fr auto}.port .hd h3{font-size:19px;margin-left:16px;line-height:42px}.port .x{grid-column:2;grid-row:1;width:30px;height:30px;margin-right:10px}.port .mt{grid-column:1/3;grid-row:2;border-top:1px solid #22343b}.port .mt button{flex:1;font-size:17px;line-height:46px}
+.dot::before{content:"";position:absolute;right:8px;top:8px;width:9px;height:9px;border-radius:50%;background:var(--ng);z-index:2}
+.in{flex:1;min-height:0;display:flex}.port .in{flex-direction:column}
+/* tab con */
+.tabs{flex:none;width:176px;padding:14px 12px;display:flex;flex-direction:column;gap:9px;border-right:1px solid var(--line)}
+.land .tabs{width:112px;padding:8px}.port .tabs{width:auto;flex-direction:row;padding:10px 10px 0;border:0;gap:6px}
+.tab{all:unset;box-sizing:border-box;cursor:pointer;min-height:50px;padding:0 10px;display:flex;align-items:center;justify-content:center;position:relative;background:#0d191d;border:1px solid #2c4048;color:var(--tx2);font:500 17px/1.1 var(--d);text-align:center}
+.land .tab{min-height:42px;font-size:14.5px;padding:0 4px}.port .tab{min-height:42px;flex:1;font-size:15.5px;padding:0 4px}
+.tab.on{color:#fff6d8;background:linear-gradient(90deg,#ffd35a38,#ffd35a0d);border-color:var(--gold2)}
+.tab.on::after{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;background:var(--gold)}
+.bd{flex:1;min-height:0;display:flex}.port .bd{flex-direction:column}
+/* danh sách việc */
+.ls{flex:none;width:340px;padding:14px 12px;overflow-y:auto;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;scrollbar-color:#3a525b transparent}
+.land .ls{width:236px;padding:8px;gap:4px}.port .ls{width:auto;max-height:318px;border:0;border-bottom:1px solid var(--line);padding:10px;gap:5px}
+.gr{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:500 15px var(--d);color:#e8c46a;padding:6px 2px 1px;flex:none}.gr small{font:400 12.5px var(--b);color:var(--tx3);white-space:nowrap}.gr.ok{color:var(--ok)}
+.land .gr{font-size:13.5px;padding-top:2px}
+.it{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:grid;grid-template-columns:1fr auto;gap:1px 8px;padding:8px 10px;background:#0c161a;border:1px solid #1d2c32;font-size:12.5px;color:var(--tx3);line-height:1.35}
+.it b{font:500 16px/1.25 var(--d);color:var(--tx1)}.it em{font-style:normal;align-self:center;grid-row:1/3;grid-column:2;color:var(--gold);font:500 14px var(--d)}
+.it.ok em,.it.ok span{color:var(--ok)}.it.lk{opacity:.55}
+.it.on{border-color:var(--gold2);background:linear-gradient(90deg,#ffd35a26,#0c161a)}
+.land .it{padding:5px 8px;font-size:12px}.land .it b{font-size:14.5px}.port .it{padding:6px 10px}
+.dn{all:unset;cursor:pointer;flex:none;margin-top:auto;padding:9px 4px 3px;font-size:13px;color:var(--tx3);text-decoration:underline;text-underline-offset:3px}
+/* chi tiết */
+.dt{flex:1;min-height:0;display:flex;flex-direction:column}
+.sc{flex:1;min-height:0;overflow-y:auto;padding:20px 24px 10px;scrollbar-width:thin;scrollbar-color:#3a525b transparent;font-size:var(--fs);line-height:1.55}
+.land .sc{padding:10px 14px 6px}.port .sc{padding:14px 14px 8px}
+.sc h4{margin:0;font:500 26px/1.2 var(--d);color:#ffe6a8}.land .sc h4,.port .sc h4{font-size:20px}
+.gv{color:var(--tx3);font-size:.9em;margin:2px 0 10px}.land .gv{margin-bottom:5px}
+.qt{margin:0 0 14px;padding:0 0 0 14px;border-left:2px solid var(--gold2);color:#e6dccb}.land .qt{margin-bottom:7px;padding-left:10px}
+.st{display:grid;grid-template-columns:20px 1fr auto;gap:2px 8px;padding:5px 0;color:var(--tx3);align-items:center}.st i{width:9px;height:9px;rotate:45deg;border:1px solid var(--tx4);justify-self:center}
+.st.cur{color:var(--tx1)}.st.cur i{background:var(--gold);border-color:var(--gold)}.st.ok{color:#7f9a85}.st.ok i{background:var(--ok);border-color:var(--ok)}
+.st b{font:500 15px var(--d);color:var(--gold)}.pb{grid-column:2/4;height:6px;background:#0a1013;border:1px solid #2a3e45}.pb u{display:block;height:100%;background:linear-gradient(90deg,#a06c1c,var(--gold))}
+.land .st{padding:2px 0}
+.sb{font:500 15px var(--d);color:#e8c46a;margin:14px 0 6px}.land .sb{margin:6px 0 3px;font-size:13.5px}
+.cs{display:flex;flex-wrap:wrap;gap:8px}.c{width:calc(var(--cell) + 18px);text-align:center;font-size:12px;line-height:1.2;color:var(--tx3)}.c div{position:relative;width:var(--cell);height:var(--cell);margin:0 auto 3px;border:1px solid var(--k,#4f7c9c);background:#0d171b;display:grid;place-items:center}
+.c img{width:86%;height:86%;object-fit:contain}.c b{position:absolute;right:2px;bottom:-1px;font:600 13.5px var(--d);color:#fff;-webkit-text-stroke:3px #000;paint-order:stroke}
+/* chân: lời nhắc và nút */
+.ft{flex:none;display:flex;align-items:center;gap:14px;padding:10px 24px 14px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.4}.ft span{flex:1}.ft .bad{color:#ff9a8a}.ft .good{color:var(--ok)}
+.land .ft{padding:6px 14px 9px;font-size:12.5px}.port .ft{padding:9px 14px 14px}
+.bt{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:186px;height:50px;text-align:center;font:500 18px/50px var(--d);color:#3a2306;position:relative;isolation:isolate}
+.bt::before{content:"";position:absolute;inset:0;z-index:-1;border:0 solid transparent;border-image:var(--nut) 0 80 0 80 fill/0 27px}
+.bt.off{color:var(--tx2);cursor:default}.bt.off::before{filter:grayscale(1) brightness(.3)}
+.land .bt{width:136px;height:40px;font-size:16px;line-height:40px}.port .bt{width:160px;height:46px;line-height:46px;font-size:17px}
+/* hoạt động */
+.ac{flex:1;min-height:0;display:flex;flex-direction:column}
+.bn{flex:none;position:relative;height:196px;background:var(--im) center var(--py)/cover;overflow:hidden}
+.bn::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#070d10 0,#070d1066 45%,transparent 75%)}
+.bn h4{position:absolute;left:24px;bottom:12px;z-index:2;margin:0;font:600 34px/1.1 var(--d);color:#fff3cf;text-shadow:0 2px 6px #000}
+.bn .pl{position:absolute;right:24px;bottom:16px;z-index:2;font:500 16px/30px var(--d);padding:0 14px;background:#0a1215;border:1px solid var(--tx4);color:var(--tx2)}.pl.go{border-color:var(--ok)!important;color:var(--ok)!important}
+.bn img{position:absolute;z-index:1;bottom:-14%;height:118%}.bn img.l{left:52%}.bn img.r{right:2%}.bn img.m{left:69%;height:84%;bottom:0}
+.land .bn{height:62px}.land .bn h4{font-size:22px;left:14px;bottom:7px}.land .bn .pl{right:12px;bottom:7px;font-size:13.5px;line-height:25px;padding:0 10px}
+.port .bn{height:168px}.port .bn h4{font-size:26px;left:14px}.port .bn .pl{right:12px;bottom:13px;font-size:14px;line-height:27px;padding:0 10px}
+.port .bn img.l{left:30%;bottom:18%;height:96%}.port .bn img.r{bottom:18%;height:96%}.port .bn img.m{display:none}.land .bn img.l{left:44%}.land .bn img.m{left:60%}.land .bn img.r{right:18%}.tab.dot::before{right:-4px;top:-4px}
+.jk{margin:0 0 12px;color:#e6dccb;line-height:1.6}.land .jk{margin-bottom:6px;line-height:1.5}
+.ro{display:grid;grid-template-columns:118px 1fr;gap:12px;padding:7px 0;border-top:1px solid var(--line)}.ro>b{font:500 15px/1.5 var(--d);color:#e8c46a}.ro small{display:block;font-size:.9em;color:var(--tx3)}
+.land .ro{grid-template-columns:82px 1fr;padding:4px 0}.land .ro>b{font-size:13.5px}.port .ro{grid-template-columns:92px 1fr}
+.ch{display:flex;gap:8px;flex-wrap:wrap}.ch button{all:unset;box-sizing:border-box;cursor:pointer;min-width:58px;height:36px;font:500 16px/34px var(--d);text-align:center;border:1px solid #3a525b;background:#0c161a}.ch button.on{background:#d9a447;color:#2a1a05;border-color:#f0c566}.ch button.no{opacity:.45}
+.land .ch button{height:32px;line-height:30px;font-size:15px}
+.em{margin:auto;text-align:center;padding:30px;max-width:44ch;font-size:15px;line-height:1.6}.em b{display:block;font:500 22px var(--d);color:#ffe6a8;margin-bottom:6px}.em img{width:110px;opacity:.75}.land .em{font-size:13.5px;padding:8px}.land .em img{width:76px}
+/* hoạt động: hai cột, bên phải là quà bằng hình */
+.co{display:grid;grid-template-columns:1fr 344px;gap:26px;align-items:start}.land .co{grid-template-columns:1fr 238px;gap:14px}.port .co{grid-template-columns:1fr;gap:0}
+.gs{border:1px solid #2c4048;background:#0a1317;padding:10px 14px 12px}.land .gs{padding:4px 7px 7px}.port .gs{margin-top:6px}
+.gs h5{margin:8px 0 6px;font:500 15px/1.25 var(--d);color:#e8c46a;display:flex;justify-content:space-between;gap:8px;align-items:baseline}.gs h5:first-child{margin-top:0}.gs h5 small{font:400 12px var(--b);color:var(--tx3)}
+.land .gs h5{font-size:13px;margin:4px 0 3px}.land .gs h5 small{font-size:11.5px}
+.gg{display:grid;grid-template-columns:repeat(auto-fill,46px);gap:7px}.land .gg{grid-template-columns:repeat(6,33px);gap:4px}
+.g{all:unset;box-sizing:border-box;cursor:pointer;position:relative;aspect-ratio:1;border:1px solid var(--k);background:radial-gradient(circle,color-mix(in srgb,var(--k) 22%,#0d171b),#0d171b 75%);display:grid;place-items:center}
+.g.hi{border-width:2px}.g img{width:88%;height:88%;object-fit:contain}.g b{position:absolute;right:2px;bottom:-1px;font:600 13px var(--d);color:#fff;-webkit-text-stroke:3px #000;paint-order:stroke}.g.on{box-shadow:0 0 0 2px #fff6cf}
+.desk .bn{height:162px}
+.port .co>div:first-child{display:contents}.port .co .jk{order:0}.port .co .ro{order:3}.port .co .jk+.ro{order:1}.port .co .gs{order:2;margin:0 0 8px}
+.tip{position:absolute;z-index:9;left:24px;right:auto;bottom:84px;max-width:340px;background:#0b1519;border:1px solid var(--k);padding:9px 13px;font-size:13px;line-height:1.45;color:var(--tx2);box-shadow:0 6px 18px #000}.tip b{display:block;font:500 17px var(--d);color:var(--k)}
+.land .tip{left:126px;bottom:62px}.desk .tip{left:200px}.port .tip{bottom:84px;left:14px}
+</style></head><body>
+<h1>Bảng Thế Giới, bản nháp</h1>
+<p class="nt">Bấm tab, việc và nút trong từng khung để xem. Tiến độ và số thưởng là ví dụ; giờ mở, điều kiện, số lượt lấy từ code đang có. Chạm ô quà để xem tên món.</p>
+<div class="sw" id="sw"><span>Tình huống ở tab Hoạt động:</span></div>
+<div id="app"></div>
+<script>
+{const I=/*IMG*/;
+document.documentElement.style.setProperty('--nut',`url(${I.nut})`);document.documentElement.style.setProperty('--san',`url(${I.san})`);
+const K={xp:['Kinh nghiệm','#2f6a49'],lsk:['LT khóa','#4f7c9c'],ls:['Linh thạch','#9c3f36'],hp:['Bổ Máu','#7a3b3b'],sm:['Sư môn','#6f6a8f'],ct:['Công trạng','#8a7a3c'],mt:['Mảnh Mật Tịch','#6b4a9c'],rg:['Trang bị','#3d6aa8'],ah:['Anh Hùng Thiếp','#8a7a3c']};
+const TEN=/*TEN*/;
+/* id: [tên, phẩm, câu mô tả] */
+const N={xp:['Kinh nghiệm',1,'Đau một lần, khôn một ít.'],lsk:['Linh thạch khóa',1,'Linh thạch đã bị Linh Phường đóng đai. Vẫn quý, chỉ là không chịu theo ai khác.'],mmt:['Bí Kíp Gói Xôi',1,'Một trang bí kíp bị xé ra gói xôi. Vết mỡ che mất đúng chiêu cuối.'],tvt:['Thiên Văn Thạch',3,'Đá thạch phát ra ánh sáng thần bí, là nguyên liệu để hỗ trợ cường hóa Văn Sức.'],lk:['Lưu Kim',2,'Một loại thuộc Kim thần kỳ, có thể dùng để cường hóa Văn Sức.'],hvt:['Huyền Viêm Thiết',1,'Thiết thạch sở hữu đặc tính, có thể dùng để chế tạo trang bị Linh Đồ.'],vlt:['Viêm Linh Ti',1,'Sợi tơ có chứa linh tính, có thể dùng để chế tạo trang bị Linh Đồ.'],dml:['Da Ma Lang',1,'Da trên người của Ma Lang, có thể dùng để chế tạo trang bị Linh Đồ.'],ddl:['Da Địa Long',1,'Da trên người của Địa Long, có thể dùng để chế tạo trang bị Linh Đồ.'],tat:['Tiên Âm Thạch',1,'Đá có âm thanh của tiên cảnh, có thể dùng để chế tạo trang bị Linh Đồ.'],dtc:['Đồng Tế Chi Nguyện',2,'Trên đó ghi chép ước nguyện tốt đẹp của thành viên bang hội và Chu Công Tề.'],vkl:['Vẩy Kỳ Lân',3,'Vẩy Hỏa Kỳ Lân, tài nguyên đúc hiếm có.'],ckt:['Cổ Kim Thạch',4,'Kim Thạch được phủ vàng rất đẹp, có thể nâng lượng lớn cấp độ cho Văn Sức.'],lbv:['Lăng Ba Vi Bộ',3,'Ghi lại tuyệt kỹ Lăng Ba Vi Bộ.'],mtt:['Mật Tịch Tiêu Dao',4,'Mật tịch võ học ghi chép tuyệt học trấn phái của Phái Tiêu Dao.'],tdt:['Mật Tịch Tiêu Dao Tàn Quyển',3,'Tàn quyển Mật tịch võ học của Phái Tiêu Dao.'],tc:['Tu Chân Yếu Quyết',1,'Tâm đắc của tiền bối chép tay. Chữ xấu tới mức đọc hết một cuốn đã là một lần tu luyện.'],tns:['Tiểu Nhân Sâm',1,'Sâm non còn ngái ngủ. Ăn vào luyện công nhanh gấp đôi, nó thì ngủ tiếp trong bụng bạn.'],dns:['Đại Nhân Sâm',2,'Sâm già ngồi thiền trăm năm, tự thấy mình đắc đạo. Ăn vào luyện nhanh gấp bốn, kèm cảm giác bị phán xét.'],ah:['Anh Hùng Thiếp',2,'Thư Tàng Kiếm sơn trang mời quần hùng thiên hạ. Chữ ký trang chủ thì rõ ràng là gia đinh ký hộ.'],cong:['Công trạng',2,'Tích đủ thì lên quân hàm.'],dtl:['Điểm tích lũy chiến trường',2,'Bằng chứng bạn từng có mặt ngoài mặt trận. Gom đủ thì đổi áo giáp, để lần sau có mặt lâu hơn.']};
+const QC=['#b9b5cf','#53e08c','#4fb2ff','#bc72ff','#ffb347'];
+const gift=G=>`<div class="gs">${G.map(([h,n,L])=>`<h5>${h}<small>${n}</small></h5><div class="gg">${L.map(([k,c,q,w])=>{const d=N[k]||[TEN[k],q,''];return`<button class="g ${d[1]>2?'hi':''}" style="--k:${QC[d[1]]}" aria-label="${d[0]}" data-g="${d[0]}|${w||d[2]}|${QC[d[1]]}"><img src="${I[k]}" alt="">${c>1?`<b>${c}</b>`:''}</button>`}).join('')}</div>`).join('')}</div>`;
+const GI={boss:()=>[['Đội ra đòn cuối','nhận hết',[['tvt',1],['mmt',20],['xp']]],['Đại Chiến Bảo Hạp','trúng một món',[['mtt'],['lk'],['dtc'],['dns'],['tns'],['tc'],['mmt'],['hvt',30],['vlt',50],['dml',50],['ddl',50],['tat',20]]],['Rương Vàng','40 Gói Xôi và một món',[['mmt',40],['ckt'],['mtt'],['vkl'],['lbv'],['tdt'],['dtc',5],['dns'],['tns',2],['tc',3]]]],
+ tk:l=>[['Qua mỗi ải','nhận hết',[['xp'],['armor'+l,1,2,'Một món ngẫu nhiên đúng phái, cấp theo mức.']]],['Đồ quý của trùm','hiếm, theo ải',[['pants'+l,1,3,'Trùm ải 1 Sơn Môn.'],['armor'+l,1,3,'Trùm ải 2 Đại Viện.'],['ring'+l,1,3,'Trùm ải 3 và ải 5.'],['helm'+l,1,3,'Trùm ải 4 Liên Hoàn Sào.']]],['Đủ 7 lượt trong ngày','nhận ở Sứ giả',[['xp'],['lsk',20],['ah']]]],
+ ct:()=>[['Hết trận','thua cũng có, ít hơn',[['dtl'],['cong'],['xp']]],['Đổi bằng điểm tích lũy','cần đủ quân hàm',[['ct1',1,2,'Trang bị bậc Đô Thống.'],['ct2',1,3,'Trang bị bậc Tiên Phong.'],['ct3',1,3,'Trang bị bậc Tướng Quân.'],['ct4',1,4,'Trang bị bậc Nguyên Soái.']]]]};
+const Q={
+ main:[
+  {g:'Tân thủ Tuyền Châu',n:'7/7 hồi',ok:1},
+  {g:'Ba bức thư của Triệu Diên Niên',n:'6/16 hồi'},
+  {t:'Người Liêu bí ẩn',s:'Đang làm · Khấu Chuẩn',e:'0/1',gv:'Khấu Chuẩn giao ở Biện Kinh · cấp 17',q:'Kẻ lạ mặt tên Tiêu Hàn, người Liêu, giam Bách Thảo Ông ở bãi Thiết Giáp làng Hạnh Hoa. Thiếu hiệp hạ hắn, cứu ông lão về.',st:[['Hạ Tiêu Hàn ở Hạnh Hoa thôn',0,1]],r:{xp:'165.574',lsk:1,hp:10},ft:['Đang làm bước 1/1.','']},
+  {t:'Bùa trấn trạch',s:'Nhận được · cấp 18',e:'Mới',gv:'Chu Bân Cử giao ở Tuyền Châu · cấp 18',q:'Nhà Chung Phóng mấy đêm nay có chuyện lạ, ta phải vẽ bùa trấn trạch. Thiếu hiệp kiếm giúp lông lợn rừng làm bút, Linh Phù Chỉ và Chu Sa thì Ngự Các có bán.',st:[['Thu Lông lợn rừng',0,10],['Đưa 5 Linh Phù Chỉ cho Chu Bân Cử',0,0],['Đưa 3 Chu Sa cho Chu Bân Cử',0,0]],nw:1,r:{xp:'171.200',lsk:1,hp:10},ft:['Gặp Chu Bân Cử ở Tuyền Châu để nhận.','']},
+  {t:'Mật thư Thiên Âm',s:'Mở sau Người Liêu bí ẩn',e:'Khóa',lk:1,gv:'Khấu Chuẩn giao ở Biện Kinh · cấp 17',q:'Mật thư này phải tới tay Triệu Diên Niên ngay. Thiếu hiệp đi một mình, đừng để ai biết.',st:[],r:{xp:'160.000',lsk:1,hp:10},ft:['Xong Người Liêu bí ẩn thì mở.','bad'],off:1}],
+ side:[],
+ day:[
+  {t:'Truy nã',s:'Đủ số, về trả',e:'1/50',ok:1,gv:'Bộ đầu ở các thành',q:'Bộ đầu ngồi uống trà, giang hồ đi bắt giặc hộ. Mỗi ngày ngài rộng lượng cho bắt hộ tới năm mươi lần, cứ năm lần lại có một lệnh lớn cho đỡ buồn tay.',st:[['Hạ Muỗi độc',24,24]],r:{xp:'9.400',ls:1},ft:['Đủ số rồi, về gặp Bộ đầu nhận thưởng.','good']},
+  {t:'Việc sư môn',s:'Chưa nhận',e:'0/20',gv:'Sứ giả môn phái ở các thành',q:'Sư phụ dạy võ một ngày, sai vặt hai mươi lần. Hỏi thì người bảo sai vặt cũng là một môn võ, tầng cao nhất là làm mà không hỏi.',st:[['Vòng này: việc liên tiếp',0,10]],r:{xp:'20.000',sm:10},ft:['Gặp Sứ giả môn phái ở Tuyền Châu để nhận việc.','']},
+  {t:'Đưa thư cho Dã Tẩu',s:'Chưa nhận',e:'0/10',gv:'Dã Tẩu ở Tuyền Châu, Biện Kinh, Thành Đô',q:'Dã Tẩu viết thư nhiều hơn nói. Cả giang hồ đều thắc mắc sao lão không nuôi bồ câu, mà ai hỏi thì bị giao thêm một phong.',st:[['Thư đã đưa hôm nay',0,10]],r:{xp:'8.200'},ft:['Gặp Dã Tẩu ở Tuyền Châu để nhận thư.','']}]};
+const A={
+ boss:{t:'Boss thế giới',im:'may',jk:'Mỗi ngày hai bận, một vị cao thủ rảnh việc ra đứng giữa map cho cả giang hồ đánh hội đồng hai mươi phút. Hắn hiền lắm, không ai đụng thì không đụng ai, khổ nỗi lần nào cũng có người đụng. Nhớ chém ít nhất một nhát: không góp công thì chỉ được đứng xem người khác mở hộp.',
+  ro:m=>[['Đợt này',m=='wait'?'Chưa biết ai ra. Hắn cũng đang trốn.<small>Tên boss và map hiện khi đợt bắt đầu.</small>':'Đào Hoa Đảo Chủ Hoàng Long · Đào Hoa đảo · võ công Cái Bang<small>Chủ hòn đảo đẹp nhất giang hồ. Khách tới ngắm hoa thì tiếp, khách tới ghẹo tiên nữ thì tiễn bằng chưởng.</small>'],['Giờ ra','14:30 và 21:30 mỗi ngày<small>Đứng 20 phút, hết giờ là hắn chạy, chạy rất nhanh.</small>'],['Điều kiện','Cấp 79 trở lên, đã vào phái']],
+  s:{open:['Đang ra · còn 18:46','Hoàng Long đang ở Đào Hoa đảo, 25 người đang đánh.','good'],wait:['Đợt sau 21:30','Còn 3:12:08 nữa mới tới giờ.',''],low:['Đang ra · còn 18:46','Cần cấp 79, đang cấp 20. Hoàng Long hứa sẽ đợi.','bad']}},
+ tk:{t:'Tàng Kiếm Sơn Trang',im:'san',jk:'Trang chủ mất kiếm báu, nhìn ai cũng ra kẻ trộm, nên khách tới nhà được đón bằng chó canh. Rủ đủ năm người năm phái, đánh từ chó giữ cổng lên tới trưởng lão trong gác. Lượt đầu miễn phí, từ lượt hai phải nộp thiếp: đến ăn đòn mà vẫn phải mua vé.',
+  ro:(m,l)=>[['Mức',`<div class="ch">${[30,40,50,60].map(x=>`<button data-l="${x}" class="${l==x?'on ':''}${m=='low'&&x>30?'no':''}">${x}</button>`).join('')}</div><small>${{30:'Chó canh vẫn còn vẫy đuôi.',40:'Gia đinh vừa ăn sáng xong, đang sung.',50:'Tổng quản hôm nay bực sẵn.',60:'Vào thì vào, đừng nói là ta rủ.'}[l]}</small>`],['Đường đi','Sơn Môn, Đại Viện, Hậu Hoa Viên, Liên Hoàn Sào, Tàng Kiếm Các<small>Mỗi ải khoảng 30 phút. Đi qua vườn thì đừng giẫm hoa, tiểu thư nhớ dai.</small>'],['Điều kiện',`Đội từ 5 người, đủ 5 hệ phái, ai cũng từ cấp ${l}`],['Hôm nay',m=='wait'?'Đã vào 7/7 lượt':'Đã vào 1/7 lượt<small>Lượt sau nộp 1 Anh Hùng Thiếp, Ngự Các có bán.</small>']],
+  s:{open:['Còn 6 lượt','Sứ giả Tàng Kiếm đứng ở Tuyền Châu.',''],wait:['Hết lượt','Hôm nay đủ 7 lượt rồi, để chó canh nghỉ ngơi.',''],low:['Cần cấp 30','Cần cấp 30, đang cấp 20.','bad']}},
+ ct:{t:'Chiến trường Tống Liêu',im:'thuong',jk:'Bên mình hai mươi người, bên kia hai mươi lăm. Quân sư gọi đó là lấy ít địch nhiều, phòng tuyển quân gọi đó là hết người. Gục thì nằm mười giây rồi dậy đánh tiếp, không mất gì ngoài sĩ diện. Bỏ về giữa trận bị tính thua, và mười chín người kia sẽ nhớ mặt.',
+  ro:m=>[['Một trận','20 phút: 1 phút chuẩn bị, 19 phút giao chiến<small>Phe nhiều điểm hơn thắng. Trong trận auto xin nghỉ phép, phải tự tay đánh.</small>'],['Phe của bạn',m=='low'?'Chưa chọn':'Tống<small>Chọn một lần ở Lôi Đài, không đổi được. Bên kia cũng nghĩ mình là phe chính nghĩa.</small>'],['Điều kiện','Cấp 40 trở lên, đã vào phái, đã chọn phe'],['Hôm nay',m=='wait'?'Đã đánh 3/3 trận':'Đã đánh 0/3 trận<small>Kinh nghiệm chỉ tính trận đầu trong ngày.</small>']],
+  s:{open:['Còn 3 trận','Báo danh ở Biện Kinh.',''],wait:['Hết trận','Hôm nay đánh đủ 3 trận rồi, để hai nước còn thở.',''],low:['Cần cấp 40','Cần cấp 40, đang cấp 20.','bad']}}};
+const T={q:[['main','Chính tuyến'],['side','Phụ tuyến'],['day','Hằng ngày']],a:[['boss','Boss thế giới'],['tk','Tàng Kiếm'],['ct','Chiến trường']]};
+let M='open';const S={};
+const cell=(k,n)=>`<div class="c" style="--k:${K[k][1]}"><div><img src="${I[k]}" alt=""><b>${n}</b></div>${K[k][0]}</div>`;
+const step=(s,i,nw)=>{const ok=s[2]&&s[1]>=s[2],c=!ok&&!i&&!nw;return`<div class="st ${ok?'ok':c?'cur':''}"><i></i><span>${s[0]}</span><b>${s[2]>1?s[1]+'/'+s[2]:''}</b>${c&&s[2]>1?`<div class="pb"><u style="width:${s[1]/s[2]*100}%"></u></div>`:''}</div>`};
+function quest(s){const L=Q[s.q];
+ if(!L.length)return`<div class="em"><img src="${I.nv}" alt=""><b>Hôm nay không ai nhờ gì</b>Bà con tự tìm được gà lạc, tự đòi được nợ. Giang hồ yên bình đến đáng ngờ. Có việc mới thì tên người nhờ sẽ hiện ở đây.</div>`;
+ const c=L[s.i[s.q]];
+ return`<div class="ls">${L.map((x,i)=>x.g?`<div class="gr ${x.ok?'ok':''}">${x.g}<small>${x.n}</small></div>`:`<button class="it ${x.ok?'ok ':''}${x.lk?'lk ':''}${c==x?'on':''}" data-i="${i}"><b>${x.t}</b><span>${x.s}</span><em>${x.e}</em></button>`).join('')}${s.q=='main'?'<button class="dn">Xem việc đã xong (13)</button>':''}</div>
+ <div class="dt"><div class="sc"><h4>${c.t}</h4><div class="gv">${c.gv}</div><p class="qt">${c.q}</p>${c.st.map((x,i)=>step(x,i,c.nw)).join('')}<div class="sb">Phần thưởng</div><div class="cs">${Object.entries(c.r).map(([k,n])=>cell(k,n)).join('')}</div></div><div class="ft"><span class="${c.ft[1]}">${c.ft[0]}</span><button class="bt ${c.off?'off':''}">Tới nơi</button></div></div>`}
+function act(s){const a=A[s.a],z=a.s[M];const off=M!='open';
+ return`<div class="ac"><div class="bn" style="--im:url(${I[a.im]});--py:${{boss:14,tk:38,ct:8}[s.a]}%"><h4>${a.t}</h4><div class="pl ${M=='open'?'go':''}">${z[0]}</div></div><div class="sc"><div class="co"><div><p class="jk">${a.jk}</p>${a.ro(M,s.l).map(r=>`<div class="ro"><b>${r[0]}</b><div>${r[1]}</div></div>`).join('')}</div>${gift(GI[s.a](s.l))}</div></div><div class="ft"><span class="${z[2]}">${z[1]}</span><button class="bt ${off?'off':''}">Tới nơi</button></div></div>`}
+function draw(id){const e=document.getElementById(id),s=S[id],k=s.t=='q'?s.q:s.a;const dot=x=>x=='day'||(x=='boss'&&M=='open');
+ const sc=e.querySelector('.ls')?.scrollTop||0;
+ e.innerHTML=`<div class="pn"><i class="crn a"></i><i class="crn c"></i><i class="crn e"></i><div class="hd"><h3>Thế Giới</h3><div class="mt"><button data-t="q" class="${s.t=='q'?'on ':''}dot">Nhiệm vụ</button><button data-t="a" class="${s.t=='a'?'on ':''}${M=='open'?'dot':''}">Hoạt động</button></div><div class="x">✕</div></div><div class="in"><div class="tabs">${T[s.t].map(x=>`<button class="tab ${k==x[0]?'on ':''}${dot(x[0])?'dot':''}" data-k="${x[0]}">${x[1]}</button>`).join('')}</div><div class="bd">${s.t=='q'?quest(s):act(s)}</div></div></div>`;
+ const l=e.querySelector('.ls');if(l)l.scrollTop=sc;
+ const on=(q,f)=>e.querySelectorAll(q).forEach(x=>x.onclick=()=>{f(x.dataset);draw(id)});
+ on('[data-t]',d=>s.t=d.t);on('[data-k]',d=>s[s.t]=d.k);on('[data-i]',d=>s.i[s.q]=+d.i);on('[data-l]',d=>s.l=+d.l);
+ e.querySelectorAll('.g').forEach(x=>x.onclick=()=>{const was=x.classList.contains('on');e.querySelector('.tip')?.remove();e.querySelectorAll('.g.on').forEach(y=>y.classList.remove('on'));if(was)return;x.classList.add('on');const[a,b,c]=x.dataset.g.split('|');e.querySelector('.pn').insertAdjacentHTML('beforeend',`<div class="tip" style="--k:${c}"><b>${a}</b>${b}</div>`)})}
+const V=[['desk','Máy tính',1600],['land','Điện thoại cầm ngang',1055],['port','Điện thoại cầm dọc',487]];
+document.getElementById('app').innerHTML=V.map(v=>`<h2>${v[1]}</h2><div class="box"><div class="stage ${v[0]}" id="${v[0]}"></div></div>`).join('');
+V.forEach((v,i)=>{S[v[0]]={t:i==1?'a':'q',q:'main',a:'boss',l:30,i:{main:2,day:0}};draw(v[0])});
+const fit=()=>V.forEach(v=>document.getElementById(v[0]).style.zoom=Math.min(1,(document.documentElement.clientWidth-40)/v[2]));fit();addEventListener('resize',fit);
+const sw=document.getElementById('sw');[['open','Đang mở'],['wait','Chờ đợt sau, hết lượt'],['low','Chưa đủ cấp']].forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.className=k==M?'on':'';b.onclick=()=>{M=k;sw.querySelectorAll('button').forEach(x=>x.className=x==b?'on':'');V.forEach(v=>draw(v[0]))};sw.append(b)});
+window.mock={S,draw,set:m=>{M=m}}}
+</script></body></html>
