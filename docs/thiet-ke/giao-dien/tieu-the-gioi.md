@@ -111,7 +111,7 @@ Máy yếu giảm cư dân trước, không giảm linh thú. Cứ ba cư dân c
 
 | Mockup | Màn | Ghi chú |
 |---|---|---|
-| `plot.jpg` | Ô ruộng | Thu, Bón, Nhổ; chọn cây gieo lại; chọn bậc chờ; người trồng. Cây chưa mở thì mờ. Chủ dự án đổi ngày 25/12/2026: chạm vào hạt chỉ chọn và hiện thông tin của hạt (ngày chín, sản lượng, số hạt còn hay giá mua, lời dẫn, cảnh mở), phải bấm nút icon `nut_gieo` "Gieo hạt" (ô trống) hay "Gieo lại" (ô đang có cây) mới gieo hay đặt lệnh, vì người chơi hay chạm qua lại để đọc |
+| `plot.jpg` | Ô ruộng | Thu, Bón, Nhổ; chọn cây gieo lại; chọn bậc chờ; người trồng. Cây chưa mở thì mờ. Chủ dự án đổi ngày 25/12/2026: chạm vào hạt chỉ chọn và hiện thông tin của hạt (ngày chín, sản lượng, số hạt còn hay giá mua, lời dẫn, cảnh mở), phải bấm nút icon `nut_gieo` "Gieo hạt" (ô trống) hay "Gieo lại" (ô đang có cây) mới gieo hay đặt lệnh, vì người chơi hay chạm qua lại để đọc. Ô "Đợi tới bậc" cũng vậy: chạm chỉ chọn và hiện bậc đó thu khi cây đủ bao nhiêu ngày tuổi, giá gấp mấy lần; bấm nút icon `nut_thu` "Hẹn thu" mới đặt lệnh |
 | `mo.jpg` | Mỏ | Khoáng chờ nhặt, bốn loại khoáng, người đào |
 | `nang.jpg` | Điện Lõi, Nâng Lõi | `loi_<cảnh>` đặt trên bệ của `trong_dien_loi`. Thiếu bản nguyên thì nút sáng là Luyện |
 | `luyen.jpg` | Luyện hóa | Phần vàng trên thanh là số sẽ nhận. Từ Cực phẩm trở lên hỏi lại một lần. Hình đồ lấy từ `ItemArt.Of` |

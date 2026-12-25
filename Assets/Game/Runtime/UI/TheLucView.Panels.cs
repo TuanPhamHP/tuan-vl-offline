@@ -24,6 +24,8 @@ namespace LacKiem.Runtime.UI
         double candSel = -1;
         /// <summary>Hạt đang chọn ở bảng ô ruộng (chạm chỉ chọn để đọc, nút Gieo hạt mới gieo) và ô của lựa chọn đó</summary>
         string sowSel; double sowPlot = -1;
+        /// <summary>Bậc chờ đang chọn ở bảng ô ruộng (chạm chỉ chọn để đọc, nút Hẹn thu mới đặt lệnh) và ô của lựa chọn đó</summary>
+        int gradeSel = -1; double gradePlot = -1;
 
         static bool IsWide(string r) => r == "dien" || r == "dan" || r == "kho" || r == "detu" || r == "khi" || r == "mocanh";
         static string PicOf(string r) => r switch { "dien" => "trong_dien_loi", "dan" => "trong_dan_phong", "kho" => "trong_kho", "detu" => "trong_to_linh_thu", "khi" => "trong_khi_phuong", _ => null };
@@ -198,14 +200,27 @@ namespace LacKiem.Runtime.UI
                 sr.Add(IconBtn("nut_gieo", "Gieo lại", () => Do(() => g.TlSetOrder(id, sc.Id, (int)p.OrderGrade), $"Linh thú sẽ gieo lại {sc.Name}."), Say, main: p.OrderCrop != sc.Id,
                     lockWhy: sLock ?? (p.OrderCrop == sc.Id ? $"Đã hẹn gieo lại {sc.Name}." : null), full: $"Thu xong, linh thú gieo lại {sc.Name}"));
             b1.Add(sr); body.Add(b1);
+            // Bậc chờ: chạm ô chỉ chọn để đọc, bấm nút Hẹn thu mới đặt lệnh (chủ dự án 25/12/2026)
+            if (gradePlot != id || gradeSel < 0 || gradeSel >= TL.GRADES.Length) { gradePlot = id; gradeSel = (int)p.OrderGrade; }
             var b2 = Block(); b2.Add(Txt("Đợi tới bậc", 20, TITLE, true)); var gr2 = Row(true); gr2.style.marginTop = 8;
             string ord = p.OrderCrop ?? p.Crop ?? "thanh_linh_thao";
             for (int k = 0; k < TL.GRADES.Length; k++)
             {
-                int kk = k; var cell = Cell(TtgArt.Tex("duoc_" + ord), k, new[] { "", "II", "III", "IV" }[k], 84, p.OrderGrade == k);
-                cell.RegisterCallback<ClickEvent>(_ => Do(() => g.TlSetOrder(id, p.OrderCrop, kk), $"Thu khi đạt {TL.GRADES[kk].Name}.")); gr2.Add(cell);
+                int kk = k; var cell = Cell(TtgArt.Tex("duoc_" + ord), k, new[] { "", "II", "III", "IV" }[k], 84, gradeSel == k);
+                cell.RegisterCallback<ClickEvent>(_ => Pick(() => gradeSel = kk)); gr2.Add(cell);
             }
-            b2.Add(gr2); body.Add(b2);
+            b2.Add(gr2);
+            var gd = TL.GRADES[gradeSel]; var oc2 = TL.Crop(ord);
+            var gq = Row(); gq.style.marginTop = 10; gq.style.alignItems = Align.Center; gq.style.justifyContent = Justify.SpaceBetween;
+            var gi = new VisualElement(); gi.style.flexShrink = 1; gi.style.marginRight = 10;
+            gi.Add(Txt(gd.Name, 20, TEXT, true));
+            if (oc2 != null) gi.Add(Txt(gradeSel == 0 ? $"Thu ngay khi {oc2.Name} chín, sau {Fmt.Num(oc2.Ripe)} ngày, bán giá gốc."
+                : $"Thu khi {oc2.Name} đủ {Fmt.Num(Math.Ceiling(gd.From * oc2.Ripe))} ngày tuổi, bán giá gấp {gd.PriceK.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',')} lần bậc Thường.", 18, DIM));
+            gi.Add(Txt($"Linh thú đang hẹn thu ở bậc {TL.GRADES[(int)p.OrderGrade].Name}.", 17, DIM));
+            gq.Add(gi);
+            gq.Add(IconBtn("nut_thu", "Hẹn thu", () => Do(() => g.TlSetOrder(id, p.OrderCrop, gradeSel), $"Thu khi đạt {gd.Name}."), Say, main: gradeSel != (int)p.OrderGrade,
+                lockWhy: gradeSel == (int)p.OrderGrade ? $"Đã hẹn thu ở bậc {gd.Name}." : null, full: $"Linh thú đợi cây tới bậc {gd.Name} mới thu"));
+            b2.Add(gq); body.Add(b2);
             // Người trồng ô này
             var farmer = g.TlFarmerOf(idx);
             var fr = Row(); fr.style.marginTop = 6;
