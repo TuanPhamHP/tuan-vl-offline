@@ -157,11 +157,28 @@ def server_points():
     return pts
 
 
+_NPC_ROWS = None
+
+
+def npc_skills(row):
+    """Bốn chiêu (id, cấp, tỉ lệ) của dòng row của settings/npcs.txt (cột 26 tới 37; catalog chỉ ghi hai chiêu đầu)"""
+    global _NPC_ROWS
+    if _NPC_ROWS is None:
+        _NPC_ROWS = open(os.path.join(SRV, 'settings', 'npcs.txt'), 'rb').read().split(b'\n')
+    c = _NPC_ROWS[row - 1].split(b'\t') if 0 < row <= len(_NPC_ROWS) else []
+    out = []
+    for i in range(4):
+        v = [c[25 + i * 3 + k].strip() if 25 + i * 3 + k < len(c) else b'' for k in range(3)]
+        if v[0].isdigit():
+            out.append((int(v[0]), int(v[1]) if v[1].isdigit() else 1, int(v[2]) if v[2].isdigit() else 0))
+    return out
+
+
 def aura_of(s):
-    """Cấp chiêu 1336 (NPC vòng sáng duy trì) ở chiêu 1 hay chiêu 2 của mẫu npcs.txt; 0 là không có"""
-    for k in ('skill1', 'skill2'):
-        if int(s.get(k) or 0) == 1336:
-            return int(s.get(k + '_level') or 1)
+    """Cấp chiêu 1336 (NPC vòng sáng duy trì) trong bốn chiêu của mẫu ở npcs.txt (dòng = row của catalog + 1); 0 là không có"""
+    for sid, lv, _ in npc_skills(s['row'] + 1):
+        if sid == 1336:
+            return lv
     return 0
 
 

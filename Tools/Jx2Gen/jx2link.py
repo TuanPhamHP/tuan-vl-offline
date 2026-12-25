@@ -832,6 +832,23 @@ def tangkiem(maps, npcs):
         for ln in open(tn_tsv, encoding='utf8'):
             c = ln.rstrip('\n').split('\t')
             if len(c) > 1 and c[1]: tn_model[c[0]] = c[1]
+    # Thần Hành Thái Bảo Đới Tông ở Tuyền Châu, Biện Kinh, Thành Đô (autoexec.lua dòng 1877 tới 1888): lối vào Lương Sơn (Data/LuongSon.cs)
+    ls_model = None
+    ls_tsv = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ls_models.tsv')
+    if os.path.exists(ls_tsv):
+        for ln in open(ls_tsv, encoding='utf8'):
+            c = ln.rstrip('\n').split('\t')
+            if c[0] == '神行太保戴宗' and len(c) > 1 and c[1]: ls_model = c[1]
+    import gen_liangshan
+    for mid, (at, _) in gen_liangshan.TOWNS.items():
+        m = maps.get(mid)
+        if m is None: continue
+        geo = W.Geo(m.d['pw'], m.d['ph'])
+        used = {(int(q['x']), int(q['y'])) for q in npcs if q['map'] == mid}
+        p = free_spot(m, W.cell_sim(geo, m.d['rect'], at[0], at[1]), used)
+        if p is not None:
+            npcs.append({'id': 'jx%d_ls' % mid, 'name': 'Thần Hành Thái Bảo Đới Tông', 'zh': '神行太保戴宗', 'role': 'ls', 'map': mid, 'x': p[0], 'y': p[1],
+                         'model': ls_model, 'scale': 1.0, 'female': False})
     import gen_taiyi
     for mid, (yzb, mgy, _) in gen_taiyi.TOWNS.items():
         m = maps.get(mid)

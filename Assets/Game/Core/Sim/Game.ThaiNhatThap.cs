@@ -446,7 +446,7 @@ namespace LacKiem.Sim
             if (yin) TklPay(1);
             var t = TntTable(v.Mode, d.Stage, yin ? "yin" : "tong");
             TntRemove(d, id);
-            TntGive(TntRoll(t), m.Name, 0);
+            TntGive(TntRoll(t), m.Name);
             Rev++; return true;
         }
         /// <summary>Vì sao chưa lật được lá (paid: lá trả phí); null là được: đã mở Kim Rương, còn lá miễn phí, hay chưa đủ 8 lá trả phí và đủ 1 Thiên Kiêu Lệnh</summary>
@@ -465,36 +465,12 @@ namespace LacKiem.Sim
             var why = TntFlipWhy(paid); if (why != null) { Log(why, "bad"); return false; }
             var d = Dungeon; var v = d.Tnt;
             if (paid) { TklPay(1); v.PaidUsed++; } else v.FreeLeft--;
-            TntGive(TntRoll(TntTable(v.Mode, d.Stage, paid ? "ib" : "free")), paid ? "Lá trả phí" : "Lá miễn phí", 0);
+            TntGive(TntRoll(TntTable(v.Mode, d.Stage, paid ? "ib" : "free")), paid ? "Lá trả phí" : "Lá miễn phí");
             Rev++; return true;
         }
 
-        TntCard TntRoll(string table)
-        {
-            var t = ThaiNhatThapCardsGen.TABLES[table]; double sum = 0; foreach (var c in t) sum += c.W;
-            double x = TntRng.Next() * sum;
-            foreach (var c in t) { if (x < c.W) return c; x -= c.W; }
-            return t[t.Length - 1];
-        }
-        /// <summary>Trao một dòng thưởng: món hàng của game, món đồ items.tsv, rút tiếp trong nhóm con, hay báo tên khi game chưa có món đó</summary>
-        void TntGive(TntCard c, string from, int depth)
-        {
-            if (c.Sub != null && depth < 3) { TntGive(TntRoll(c.Sub), from, depth + 1); return; }
-            if (c.Tpl != null && Jx2Items.Get(c.Tpl) != null)
-            {
-                var it = Items.FromTpl(Jx2Items.Get(c.Tpl), C.NextId++, C.Sect); if (c.Bind) it.Bind = true; C.Bag.Add(it);
-                Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q }); Log($"{from}: nhận được {Items.ItemName(it)}.", "good");
-            }
-            else if (c.Id != null)
-            {
-                var k = Shops.MatKey(c.Id, c.Bind); C.Mats[k] = Math.Max(0, C.Mats[k]) + c.N;
-                var look = ItemLooks.Goods(c.Id); string nm = look?.Name ?? c.Name;
-                Emit(new LootEvent { Kind = "item", Text = nm, N = c.N, Q = look?.Quality ?? 2 });
-                Log($"{from}: nhận được {Js.Num(c.N)} {nm}{(c.Bind ? " (khóa)" : "")}.", "good");
-            }
-            else Log($"{from}: {c.Name} ×{Js.Num(c.N)} (món này game chưa có).", "info");
-            if (c.Global) Log($"Người chơi {C.Name} vượt ải {ThaiNhatThap.NAME} nhận được {c.Name}!", "ht");
-        }
+        DunCard TntRoll(string table) => DunRoll(ThaiNhatThapCardsGen.TABLES[table], TntRng);
+        void TntGive(DunCard c, string from) => DunGive(c, from, ThaiNhatThap.NAME, ThaiNhatThapCardsGen.TABLES, TntRng);
 
         /* ---------------- Ngưng Băng Quyết (ải 5) ---------------- */
 

@@ -173,6 +173,7 @@ namespace LacKiem.Sim
             if (c.Map == VanKiemTrungGen.MAP) c.Map = VanKiemTrungGen.TOWN;
             // Thái Nhất Tháp cũng vậy: lần sau đứng ở thành gần của map 6075 (MapDef.Hub)
             if (c.Map == ThaiNhatThapGen.MAP) c.Map = World.HubOf(ThaiNhatThapGen.MAP);
+            if (c.Map == LuongSonGen.MAP) c.Map = World.HubOf(LuongSonGen.MAP);
             // Chiến trường không lưu: thoát game giữa trận thì lần sau đứng ở thành gần chiến trường (trận đó tính thua, đã mất lượt)
             if (c.Map == ChienTruong.MAP) c.Map = World.HubOf(ChienTruong.MAP);
             // Save đứng ở map của thế giới cũ (World.JX2_ONLY đóng các map đó): về thành JX2 có bãi hợp cấp, đứng ở điểm vào của thành

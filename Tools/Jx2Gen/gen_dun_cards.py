@@ -1,0 +1,179 @@
+# Sinh bảng thưởng (rương, lá bài, nhóm con, nhiệm vụ ngày) của các phó bản chuỗi Hỏa Phụng từ bảng đã trích ở ~/personal/jx2-combat-formula/research/
+# (CustomAward kiểu 2 của server: pak_settings_s/12f480c7.txt, d8af9141.txt; bảng Lua của script phó bản). Mỗi dòng là một DunCard (Data/DunCard.cs):
+# món hàng của game (Id, c.Mats), mẫu đồ items.tsv (Tpl), mẫu Kim Xà (Kx), thú cưỡi có hạn (Mount), tiền (Money, đồng JX2) hay nhóm con (Sub);
+# không có gì là game chưa có món đó.
+#   python3 -I Tools/Jx2Gen/gen_dun_cards.py tnt   → Assets/Game/Core/Data/ThaiNhatThapCardsGen.cs (research/thai-nhat-thap/tnt_rewards.tsv)
+#   python3 -I Tools/Jx2Gen/gen_dun_cards.py ls    → Assets/Game/Core/Data/LuongSonCardsGen.cs (research/luong-son/ls_rewards.tsv)
+# Cột "game đã có" của bảng là gợi ý của người trích (id, hằng C# như VanSuc.HUAN_CHUONG, "thú cưỡi ma209", "trang bị 153_1"); script giải hằng C#
+# bằng cách đọc Assets/Game/Core/Data/*.cs, hằng không tìm thấy thì dừng.
+import csv
+import glob
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import jx2world as W  # noqa: E402
+
+RES = os.path.expanduser('~/personal/jx2-combat-formula/research')
+DATA = os.path.join(W.ROOT, 'Assets', 'Game', 'Core', 'Data')
+
+
+def cs(s):
+    return '"%s"' % s.replace('\\', '\\\\').replace('"', '\\"')
+
+
+def num(x):
+    x = float(x)
+    return str(int(x)) if x == int(x) else repr(x)
+
+
+_CONST = None
+
+
+def const(name):
+    """Giá trị chuỗi của hằng C# "Lớp.TÊN" hay "TÊN" trong Assets/Game/Core/Data"""
+    global _CONST
+    if _CONST is None:
+        _CONST = {}
+        for f in glob.glob(os.path.join(DATA, '*.cs')):
+            src = open(f, encoding='utf8').read()
+            cur = None
+            for ln in src.split('\n'):
+                mc = re.search(r'\bclass\s+(\w+)', ln)
+                if mc:
+                    cur = mc.group(1)
+                for m in re.finditer(r'\b([A-Z][A-Z0-9_]*)\s*=\s*"([a-z0-9_]+)"', ln):
+                    _CONST.setdefault(m.group(1), set()).add(m.group(2))
+                    if cur:
+                        _CONST['%s.%s' % (cur, m.group(1))] = {m.group(2)}
+    v = _CONST.get(name)
+    if not v or len(v) != 1:
+        return None
+    return next(iter(v))
+
+
+def resolve(hint, g, d, p):
+    """Gợi ý "game đã có" của bảng → dict trường của DunCard"""
+    h = (hint or '').strip()
+    m = re.match(r'có: items\.tsv (\d+_\d+)', h)
+    if m:
+        return {'Tpl': m.group(1)}
+    m = re.match(r'có \(trang bị (\d+_\d+)\)', h)
+    if m:
+        return {'Kx': m.group(1)} if m.group(1).startswith(('153_', '154_')) else {'Tpl': m.group(1)}
+    m = re.match(r'có \(thú cưỡi (ma\d+)\)', h)
+    if m:
+        return {'Mount': m.group(1)}
+    m = re.match(r'có: ([a-z0-9_]+)', h)
+    if m:
+        return {'Id': m.group(1)}
+    m = re.match(r'có \((.*)\)', h)
+    if m:
+        toks = m.group(1).split()
+        for t in toks:
+            if re.fullmatch(r'[a-z0-9_]+', t) and '_' in t:
+                return {'Id': t}
+        for t in toks:
+            v = const(t)
+            if v:
+                return {'Id': v}
+        sys.exit('không giải được gợi ý %r (%s,%s,%s)' % (h, g, d, p))
+    return {}
+
+
+def card(name, g, d, p, n, w, bind, hours, glob_, extra):
+    f = ['Name = %s' % cs(name), 'G = %d' % g, 'D = %d' % d, 'P = %d' % p, 'N = %s' % num(n), 'W = %s' % num(w)]
+    if hours: f.append('Hours = %s' % num(hours))
+    if bind: f.append('Bind = true')
+    if glob_: f.append('Global = true')
+    for k in ('Id', 'Tpl', 'Kx', 'Mount', 'Sub'):
+        if extra.get(k): f.append('%s = %s' % (k, cs(extra[k])))
+    if extra.get('Money'): f.append('Money = %s' % num(extra['Money']))
+    return 'new DunCard { %s }' % ', '.join(f)
+
+
+def parse_tnt():
+    rows = list(csv.DictReader(open(os.path.join(RES, 'thai-nhat-thap', 'tnt_rewards.tsv'), encoding='utf8'), delimiter='\t'))
+    xp = {'thuong': [0] * 7, 'anh_hung': [0] * 7}
+    tables = {}
+    for r in rows:
+        src, grp = r['nguon'], r['nhom']
+        if src.startswith('Kinh nghiệm'):
+            xp[r['che_do']][int(r['ai'])] = float(r['so_luong'])
+            continue
+        if not (src.startswith('Rương') or src.startswith('Kim Rương') or src.startswith('nhóm con')):
+            continue
+        have = r['game_da_co'] or ''
+        g = int(r['g'] or 0); d = int(r['d'] or 0); p = int(r['p'] or 0)
+        if have.startswith('xem nhóm con '):
+            ex = {'Sub': have[len('xem nhóm con '):].strip()}
+        elif re.match(r'chưa: dáng [24]', have):
+            ex = {'Tpl': '%d_%d' % (d, p - 1)}   # Linh Đồ dáng 2, 4: quy về dáng 1, 3 (mẫu liền trước) [Đ]
+        else:
+            ex = resolve(have, g, d, p)
+        name = re.sub(r'\s*\(nhóm \d+ [a-z0-9_]+\)$', '', r['ten']).strip()
+        tables.setdefault(grp, []).append(card(name, g, d, p, float(r['so_luong'] or 1), float(r['trong_so'] or 0), r['khoa'] == 'khóa',
+                                               float(r['han_gio'] or 0), r['bao_toan_server'] == 'có', ex))
+    extra = ['        /// <summary>Kinh nghiệm JX2 qua ải 1 tới 6 (chỉ số 0 trống), bản Thường và bản Anh Hùng (TYT_EXP_AWARD)</summary>',
+             '        public static readonly double[] XP_NORMAL = { %s }, XP_HERO = { %s };' % (', '.join(num(x) for x in xp['thuong']), ', '.join(num(x) for x in xp['anh_hung']))]
+    return 'ThaiNhatThapCardsGen', 'Thưởng Thái Nhất Tháp: kinh nghiệm qua ải, Rương Đồng, Rương Bạc, lá miễn phí, lá trả phí của Kim Rương, nhóm con Linh Đồ và đá quý.', \
+        'research/thai-nhat-thap/tnt_rewards.tsv', tables, extra
+
+
+def parse_ls():
+    lines = [ln for ln in open(os.path.join(RES, 'luong-son', 'ls_rewards.tsv'), encoding='utf8') if not ln.startswith('#')]
+    rows = list(csv.DictReader(lines, delimiter='\t'))
+    tables = {}
+    for r in rows:
+        src = r['nguon']
+        m = re.search(r'nhóm \d+ (LS_\w+)', r['nguon_tep'] or '')
+        if m:
+            key = m.group(1)
+        else:
+            md = re.match(r'Nhiệm vụ ngày (\d)', src)
+            if not md:
+                continue
+            key = 'LS_daily%s' % md.group(1)
+        g = int(r['g'] or 0) if (r['g'] or '').isdigit() else 0
+        d = int(r['d'] or 0) if (r['d'] or '').isdigit() else 0
+        p = int(r['p'] or 0) if (r['p'] or '').isdigit() else 0
+        have = r['game_da_co'] or ''; name = r['ten'].strip()
+        ex = {}
+        mm = re.match(r'MA_GiveMoney\((\d+)\)', name)
+        if mm:
+            ex = {'Money': float(mm.group(1))}; name = 'Tiền'
+        elif have.startswith('có'):
+            ex = resolve(have, g, d, p)
+        hours = re.match(r'([\d.]+)\s*giờ', r['han'] or '')
+        tables.setdefault(key, []).append(card(name, g, d, p, float(r['so_luong'] or 1) if not ex.get('Money') else 1, float(r['trong_so'] or 0),
+                                               r['khoa'] in ('khóa', 'có'), float(hours.group(1)) if hours else 0, r['bao_toan_server'] in ('có', '1'), ex))
+    return 'LuongSonCardsGen', 'Thưởng Lương Sơn: Rương Đồng 1 tới 6, Rương Bạc, Rương Hảo Hán A tới E, lá miễn phí và lá trả phí của Kim Rương 1, 2, nhiệm vụ ngày.', \
+        'research/luong-son/ls_rewards.tsv', tables, []
+
+
+def main():
+    which = sys.argv[1] if len(sys.argv) > 1 else 'tnt'
+    cls, desc, src, tables, extra = {'tnt': parse_tnt, 'ls': parse_ls}[which]()
+    out = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/gen_dun_cards.py %s (bảng trích %s).' % (which, src),
+           '// ' + desc,
+           'using System.Collections.Generic;', '',
+           'namespace LacKiem.Data', '{',
+           '    public static class %s' % cls, '    {'] + extra + [
+           '        /// <summary>Bảng theo khóa nhóm thưởng của server và nhóm con</summary>',
+           '        public static readonly Dictionary<string, DunCard[]> TABLES = new Dictionary<string, DunCard[]>', '        {']
+    for k, lst in tables.items():
+        out.append('            [%s] = new[]' % cs(k))
+        out.append('            {')
+        for c in lst:
+            out.append('                %s,' % c)
+        out.append('            },')
+    out += ['        };', '    }', '}', '']
+    path = os.path.join(DATA, cls + '.cs')
+    open(path, 'w', encoding='utf8').write('\n'.join(out))
+    print('bảng', len(tables), ':', ', '.join('%s %d' % (k, len(v)) for k, v in tables.items()))
+    print('đã ghi', os.path.relpath(path, W.ROOT))
+
+
+if __name__ == '__main__':
+    main()

@@ -38,9 +38,9 @@ namespace LacKiem.Sim
         public bool InYenVan => Dungeon != null && Dungeon.Id == YenVan.ID;
 
         /// <summary>Map của ải đang đứng: Kiếm Đãng cả năm ải chung một map (mẫu 8013), Tàng Kiếm mỗi ải một map</summary>
-        static string DunMap(DungeonState d) => d.Id == YenVan.ID ? YenVanGen.MAP : d.Id == VanKiemTrung.ID ? VanKiemTrungGen.MAP : d.Id == ThaiNhatThap.ID ? ThaiNhatThapGen.MAP : TangKiemGen.MAP[d.Stage];
+        static string DunMap(DungeonState d) => d.Id == YenVan.ID ? YenVanGen.MAP : d.Id == VanKiemTrung.ID ? VanKiemTrungGen.MAP : d.Id == ThaiNhatThap.ID ? ThaiNhatThapGen.MAP : d.Id == LuongSon.ID ? LuongSonGen.MAP : TangKiemGen.MAP[d.Stage];
         /// <summary>Ải cuối của phó bản (Kiếm Đãng: ải 5, Sao chép là ải riêng; Tàng Kiếm: ải cuối đang mở)</summary>
-        static int DunLast(DungeonState d) => d.Id == YenVan.ID ? (d.Yv != null && d.Yv.Copy ? YenVan.COPY_STAGE : YenVan.LAST) : d.Id == VanKiemTrung.ID ? VanKiemTrungCards.STAGES : d.Id == ThaiNhatThap.ID ? 6 : TangKiem.LAST_STAGE;
+        static int DunLast(DungeonState d) => d.Id == YenVan.ID ? (d.Yv != null && d.Yv.Copy ? YenVan.COPY_STAGE : YenVan.LAST) : d.Id == VanKiemTrung.ID ? VanKiemTrungCards.STAGES : d.Id == ThaiNhatThap.ID || d.Id == LuongSon.ID ? 6 : TangKiem.LAST_STAGE;
 
         /* ---------------- Vòng A3: vào phó bản ---------------- */
 

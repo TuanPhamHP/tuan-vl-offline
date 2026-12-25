@@ -12,7 +12,7 @@ Nguồn server ở `~/personal/jx2offline_tuan/extract/server/script/missions/ta
 |---|---|
 | `Core/Data/ThaiNhatThap.cs` | Điều kiện vào, nhịp, mốc và số của từng ải, lời thoại |
 | `Core/Data/ThaiNhatThapGen.cs` | Tọa độ server, bảy cụm bẫy ải 6, chỉ số 41 mẫu NPC; sinh bởi `python3 -I Tools/Jx2Gen/gen_taiyi.py` |
-| `Core/Data/ThaiNhatThapCardsGen.cs` | 24 bảng rương, lá bài, nhóm con và kinh nghiệm qua ải; sinh bởi `python3 -I Tools/Jx2Gen/gen_tnt_cards.py` |
+| `Core/Data/ThaiNhatThapCardsGen.cs` | 24 bảng rương, lá bài, nhóm con và kinh nghiệm qua ải; sinh bởi `python3 -I Tools/Jx2Gen/gen_dun_cards.py tnt` |
 | `Core/Data/NpcAura.cs` | Số của vòng sáng Boss tiêu phòng |
 | `Core/Sim/Game.ThaiNhatThap.cs` | Vào phó bản, ba pha mỗi ải, khu chết, rương, lật bài, Ngưng Băng Quyết |
 | `Core/Sim/Game.ThaiNhatThap.Stages.cs` | Kịch bản sáu ải, vòng sáng Boss tiêu phòng |
@@ -90,7 +90,7 @@ Boss gục là qua ải, khu kết thúc có Kim Rương.
 
 ## 4. Vòng sáng Boss tiêu phòng
 
-28 mẫu của Thái Nhất Tháp và 29 mẫu của Kiếm Đãng mang chiêu 1336 "NPC vòng sáng duy trì" cấp 12 ở cột chiêu 2 của `npcs.txt`. Vòng sáng cho quái miễn trạng thái khống chế, miễn đẩy lùi, và tỏa chiêu 1425 "Boss tiêu phòng": người chơi đứng gần mất 600 điểm phòng thủ ngoại, 600 điểm phòng thủ nội và 50% né. Tầm tỏa do engine quyết định nên game lấy 6 ô sim [chưa chắc]. Trói do kịch bản của script vẫn trói được boss, như lệnh `CastState` của server.
+28 mẫu của Thái Nhất Tháp và 49 mẫu của Kiếm Đãng mang chiêu 1336 "NPC vòng sáng duy trì" cấp 12 trong bốn cột chiêu của `npcs.txt`. Vòng sáng cho quái miễn trạng thái khống chế, miễn đẩy lùi, và tỏa chiêu 1425 "Boss tiêu phòng": người chơi đứng gần mất 600 điểm phòng thủ ngoại, 600 điểm phòng thủ nội và 50% né. Tầm tỏa do engine quyết định nên game lấy 6 ô sim [chưa chắc]. Trói do kịch bản của script vẫn trói được boss, như lệnh `CastState` của server.
 
 ## 5. Thưởng
 

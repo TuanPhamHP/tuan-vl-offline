@@ -178,7 +178,7 @@ namespace LacKiem.Sim
         /// </summary>
         public int FormParty(int n, string dest = null, int tier = 0)
         {
-            double need = dest == "tangkiem" ? (tier > 0 ? tier : TangKiem.DefaultTier(C.Lvl)) : dest == YenVan.ROLE ? (tier >= YenVan.HERO_LVL ? YenVan.HERO_LVL : YenVan.NORMAL_LVL) : dest == VanKiemTrung.ROLE ? VanKiemTrungCards.ENTER_LVL : dest == ThaiNhatThap.ROLE ? ThaiNhatThap.ENTER_LVL : 1; int added = 0;
+            double need = dest == "tangkiem" ? (tier > 0 ? tier : TangKiem.DefaultTier(C.Lvl)) : dest == YenVan.ROLE ? (tier >= YenVan.HERO_LVL ? YenVan.HERO_LVL : YenVan.NORMAL_LVL) : dest == VanKiemTrung.ROLE ? VanKiemTrungCards.ENTER_LVL : dest == ThaiNhatThap.ROLE ? ThaiNhatThap.ENTER_LVL : dest == LuongSon.ROLE ? LuongSon.ENTER_LVL : 1; int added = 0;
             var have = new HashSet<string> { C.Sect };
             foreach (var a in Allies) have.Add(AllyDef(a).Sect);
             while (Allies.Count < n && Allies.Count < Bots.PARTY_MAX - 1)
