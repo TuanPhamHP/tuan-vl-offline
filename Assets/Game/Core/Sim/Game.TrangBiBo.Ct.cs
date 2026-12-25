@@ -107,6 +107,35 @@ namespace LacKiem.Sim
             Rev++; return ni;
         }
 
+        /* ---------- Cửu Thiên Vô Cực Đơn ---------- */
+        /// <summary>Vì sao chưa dùng được Cửu Thiên Vô Cực Đơn; null là dùng được (một lần mỗi nhân vật, phải đã chọn phe, chưa đủ cả bốn mốc)</summary>
+        public string CuuThienWhy()
+        {
+            var c = C;
+            if (c.Mats[TrangBiBoCt.K_CT_USED] >= 1) return "Bạn đã dùng Cửu Thiên Vô Cực Đơn.";
+            if (string.IsNullOrEmpty(c.Side)) return "Chọn phe Tống hay Liêu ở người báo danh chiến trường trước (đơn cho công trạng Đô Thống của phe).";
+            if (c.Lvl >= TrangBiBoCt.CT_CAP && c.Fame >= TrangBiBoCt.CT_DANH_VONG && (c.Sumon?.Pts ?? 0) >= TrangBiBoCt.CT_SU_MON && c.Merit >= TrangBiBoCt.CT_CONG_TRANG)
+                return "Bạn đã là cao thủ võ lâm, không cần dùng đơn này.";
+            return null;
+        }
+        /// <summary>Dùng Cửu Thiên Vô Cực Đơn (UseGoods đã trừ viên): cấp, danh vọng, điểm sư môn, công trạng nâng lên mốc nếu đang thấp hơn</summary>
+        void CuuThienUse()
+        {
+            var c = C; c.Mats[TrangBiBoCt.K_CT_USED] = 1;
+            while (c.Lvl < TrangBiBoCt.CT_CAP && c.Lvl < World.LEVEL_MAX)
+            {
+                c.Lvl++; c.AttrPts += Attrs.PotAt(c.Lvl, c.Rebirth); c.SkillPts++;
+                Emit(new LevelEvent { Lvl = c.Lvl });
+                foreach (var s in MySkills) if (s.Unlock == c.Lvl) Log("Có thể học " + s.Name + ".", "good");
+            }
+            if (c.Lvl >= TrangBiBoCt.CT_CAP) c.Xp = Math.Min(c.Xp, World.XpNeed(c.Lvl, c.Rebirth) - 1);
+            c.Fame = Math.Max(c.Fame, TrangBiBoCt.CT_DANH_VONG);
+            if (c.Sumon != null && c.Sumon.Pts < TrangBiBoCt.CT_SU_MON) { c.Sumon.Spend += TrangBiBoCt.CT_SU_MON - c.Sumon.Pts; c.Sumon.Pts = TrangBiBoCt.CT_SU_MON; }
+            c.Merit = Math.Max(c.Merit, TrangBiBoCt.CT_CONG_TRANG);
+            Refresh(); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax; GrantMounts(true); if (c.Quests.Count > 0) QuestLevel();
+            Log("Dùng Cửu Thiên Vô Cực Đơn: cấp " + Js.Num(c.Lvl) + ", danh vọng " + Js.Num(c.Fame) + ", điểm sư môn " + Js.Num(c.Sumon?.Pts ?? 0) + ", công trạng " + Js.Num(c.Merit) + ".", "good");
+        }
+
         /* ---------- Vũ khí Hỏa Phụng đổi bằng Hỏa Phụng Tinh Hoa (8, 9) ---------- */
         NpcShop hpShop; string hpShopKey;
         /// <summary>Cửa hàng Hỏa Phụng Tử: vũ khí Hỏa Phụng sơ cấp Tướng, Soái của lưu phái và phe người chơi, đổi bằng Hỏa Phụng Tinh Hoa, Thái Nhất Lệnh</summary>

@@ -124,6 +124,8 @@ namespace LacKiem.Runtime.UI
             scroll.Add(mid);
             /* ---- Văn Sức: hàng năm ô và điểm công, thủ năm hệ (docs/thiet-ke/van-suc.md mục 6) ---- */
             var vsb = VsBlock(g, VsMode.Desk); vsb.style.marginTop = 6; scroll.Add(vsb);
+            /* ---- Bộ đồ đang mặc (sư môn, chiến trường…): bộ nào, mấy món, bật mấy dòng ---- */
+            var sb = SuitBlock(g, true); if (sb != null) { sb.style.marginTop = 6; scroll.Add(sb); }
 
             /* ---- Phái, cấp, vũ khí dùng được ---- */
             var info = Row(true); info.style.justifyContent = Justify.SpaceBetween; info.style.marginTop = 8;
@@ -280,7 +282,7 @@ namespace LacKiem.Runtime.UI
             var eq = EquipBlock(g, sd, tone);
             if (tall) { eq.style.width = StyleKeyword.Auto; eq.style.height = S_TEQ; eq.style.marginBottom = 8; }
             root.Add(eq);
-            if (tall) { var vsb = VsBlock(g, VsMode.Wide); vsb.style.marginBottom = 8; root.Add(vsb); }
+            if (tall) { var vsb = VsBlock(g, VsMode.Wide); vsb.style.marginBottom = 8; root.Add(vsb); var sb = SuitBlock(g, false); if (sb != null) { sb.style.marginBottom = 8; root.Add(sb); } }
             var low = root;
             if (tall) { low = Row(); low.style.flexGrow = 1; low.style.flexShrink = 1; low.style.minHeight = 0; low.style.alignItems = Align.Stretch; root.Add(low); }
             if (sel == MountUi.SLOT)
@@ -816,6 +818,35 @@ namespace LacKiem.Runtime.UI
         /// Khối Văn Sức: đầu khối (số món đang mặc, bộ đang bật, chú thích công đỏ thủ xanh), hàng năm ô (chạm ô đang mặc thì mở thẻ đồ kèm
         /// Tháo ra như ô trang bị; ô trống thì nhắc nguồn nhận), hàng điểm công, thủ năm hệ đọc từ Stats.EleAtk, EleDef (null là 0)
         /// </summary>
+        /// <summary>
+        /// Khối bộ đồ đang mặc (docs/thiet-ke/trang-bi-su-mon-chien-truong.md): mỗi bộ JX2 (Jx2Attrs.SuitOf) một dòng tên bộ, số món đang có hiệu lực
+        /// trên số ô và số dòng thưởng đã bật (Jx2Attrs.SuitOn, như thẻ đồ); không mặc bộ nào thì null
+        /// </summary>
+        VisualElement SuitBlock(Game g, bool desk)
+        {
+            var c = g.C; var cnt = new Dictionary<SuitDef, int>(); var order = new List<SuitDef>();
+            foreach (var kv in c.Equip)
+            {
+                var it = kv.Value; if (it?.T == null || !Chars.IsActive(c, it)) continue;
+                var d = Jx2Attrs.SuitOf(Jx2Items.Get(it.T)); if (d == null) continue;
+                if (!cnt.ContainsKey(d)) { cnt[d] = 0; order.Add(d); }
+                cnt[d]++;
+            }
+            if (order.Count == 0) return null;
+            int fs = desk ? 12 : 11;
+            var blk = GearUi.El(); blk.style.flexShrink = 0;
+            GearUi.Bg(blk, Theme.BG1, 0.9f); GearUi.Bd(blk, Theme.Col(Theme.LINE)); Radius(blk, 3);
+            blk.style.paddingLeft = blk.style.paddingRight = desk ? 8 : 6; blk.style.paddingTop = blk.style.paddingBottom = desk ? 6 : 4;
+            blk.Add(Lbl("Bộ đồ", fs + 1, Theme.Cur.Ac, true));
+            foreach (var d in order)
+            {
+                int on = Jx2Attrs.SuitOn(d, cnt[d]);
+                var l = Lbl($"{d.Name} ({Fmt.Num(cnt[d])}/{Fmt.Num(d.Slots)}): bật {Fmt.Num(on)}/{Fmt.Num(d.Lines.Count)} dòng thưởng", fs, on > 0 ? Theme.SETC : Theme.TX3);
+                l.style.whiteSpace = WhiteSpace.Normal; blk.Add(l);
+            }
+            return blk;
+        }
+
         VisualElement VsBlock(Game g, VsMode mode)
         {
             var c = g.C; var st = g.Player.St; bool desk = mode == VsMode.Desk, col = mode == VsMode.Col;

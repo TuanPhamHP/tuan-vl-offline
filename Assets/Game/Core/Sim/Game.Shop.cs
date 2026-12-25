@@ -138,6 +138,7 @@ namespace LacKiem.Sim
             if (VanSuc.PlateOf(id) != null && Chars.BagFull(C)) return "Hành trang đã đầy, chừa một ô để nhận Văn Sức.";
             if (id == YenVan.CHEST_IB || id == YenVan.CHEST) return YvChestWhy(id);
             if (id == TrangBiBo.HB_TRONG && C.Money < TrangBiBo.Money(TrangBiBo.HB_VANG)) return "Cần " + Economy.Money(TrangBiBo.Money(TrangBiBo.HB_VANG)) + " để nạp vào bao.";
+            if (id == TrangBiBoCt.CUU_THIEN) return CuuThienWhy();
             if (id == TrangBiBoCt.BKHB_TRONG && C.Money < TrangBiBo.Money(TrangBiBoCt.BKHB_VANG)) return "Cần " + Economy.Money(TrangBiBo.Money(TrangBiBoCt.BKHB_VANG)) + " để nạp vào bao.";
             return null;
         }
@@ -179,6 +180,7 @@ namespace LacKiem.Sim
                 Log("Đã nạp " + Economy.Money(TrangBiBo.Money(TrangBiBoCt.BKHB_VANG)) + " vào Bạch Kim Hồng Bao.", "good"); Rev++; return true;
             }
             if (id == TrangBiBoCt.BKHB) { C.Money += TrangBiBo.Money(TrangBiBoCt.BKHB_VANG); Log("Mở Bạch Kim Hồng Bao: nhận " + Economy.Money(TrangBiBo.Money(TrangBiBoCt.BKHB_VANG)) + ".", "good"); Rev++; return true; }
+            if (id == TrangBiBoCt.CUU_THIEN) { CuuThienUse(); Rev++; return true; }
             if (id == TrangBiBoCt.NGAN_PHIEU) { m[TrangBiBoCt.XU] = Math.Max(0, m[TrangBiBoCt.XU]) + TrangBiBoCt.NGAN_PHIEU_XU; Log("Đổi Hoàng Kim Đại Ngân Phiếu: nhận " + Js.Num(TrangBiBoCt.NGAN_PHIEU_XU) + " Vật phẩm Xu.", "good"); Rev++; return true; }
             if (id == TrangBiBo.HB_DAY) { C.Money += TrangBiBo.Money(TrangBiBo.HB_VANG); Log("Mở Hoàng Kim Đại Hồng Bao: nhận " + Economy.Money(TrangBiBo.Money(TrangBiBo.HB_VANG)) + ".", "good"); Rev++; return true; }
             var vsPlate = VanSuc.PlateOf(id); if (vsPlate != null) { VsOpenRandom(vsPlate, locked); Rev++; return true; }

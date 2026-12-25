@@ -206,6 +206,18 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void CuuThienVoCucDon()
+        {
+            // Dùng một lần mỗi nhân vật: lên cấp 73, danh vọng 3.000, điểm sư môn 4.000, công trạng 50.000 nếu đang thấp hơn (jiutianwujidan.lua)
+            var g = Bf(); var c = g.C; c.Lvl = 40; c.Fame = 100; c.Sumon.Pts = 500; c.Merit = 0; c.Mats[TrangBiBoCt.CUU_THIEN] = 2;
+            c.Side = null; StringAssert.Contains("phe", g.UseGoodsWhy(TrangBiBoCt.CUU_THIEN)); c.Side = Points.SIDE_TONG;
+            double pts = c.AttrPts; Assert.IsTrue(g.UseGoods(TrangBiBoCt.CUU_THIEN));
+            Assert.AreEqual(73, c.Lvl, 1e-9); Assert.AreEqual(3000, c.Fame, 1e-9); Assert.AreEqual(4000, c.Sumon.Pts, 1e-9); Assert.AreEqual(50000, c.Merit, 1e-9);
+            Assert.Greater(c.AttrPts, pts); Assert.AreEqual(3, Chars.RankOf(c));
+            StringAssert.Contains("đã dùng", g.UseGoodsWhy(TrangBiBoCt.CUU_THIEN)); Assert.AreEqual(1, c.Mats[TrangBiBoCt.CUU_THIEN], 1e-9);
+        }
+
+        [Test]
         public void YeuCauMac()
         {
             var g = Vd(); var c = g.C;

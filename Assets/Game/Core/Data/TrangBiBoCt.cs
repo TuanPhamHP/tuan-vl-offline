@@ -19,6 +19,12 @@ namespace LacKiem.Data
             THIEN_QUAI = "thien_quai_thach", TINH_HOA = "hoa_phung_tinh_hoa";
         /// <summary>Khóa giả trong bảng giá cho điểm tích lũy chiến trường (Char.MeritSpend, task 707 của server)</summary>
         public const string DIEM = "diem_tich_luy";
+        /// <summary>
+        /// Cửu Thiên Vô Cực Đơn dùng một lần mỗi nhân vật (item_billing/jiutianwujidan.lua, task 1540): cấp dưới 73 thì lên 73, danh vọng, điểm sư
+        /// môn, công trạng (phe đang chọn) nâng lên ít nhất CT_DANH_VONG, CT_SU_MON, CT_CONG_TRANG; đã đủ cả bốn thì không cho dùng
+        /// </summary>
+        public const double CT_CAP = 73, CT_DANH_VONG = 3000, CT_SU_MON = 4000, CT_CONG_TRANG = 50000;
+        public const string K_CT_USED = "cuu_thien_da_dung";
         /// <summary>Túi Thiên Thạch Tinh Thạch mở ra TUI_TTTT_N viên; Bạch Kim Hồng Bao chứa BKHB_VANG vàng; Ngân phiếu đổi NGAN_PHIEU_XU Vật phẩm Xu</summary>
         public const double TUI_TTTT_N = 8, BKHB_VANG = 4000, NGAN_PHIEU_XU = 1000;
 
