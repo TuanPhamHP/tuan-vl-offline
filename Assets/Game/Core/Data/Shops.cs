@@ -112,6 +112,8 @@ namespace LacKiem.Data
             KimXa.BAG,
             // Văn Sức: nguyên liệu cường hóa, VNG bán ở Ngự Các mục Kỳ Trân Các (docs/thiet-ke/van-suc.md mục 5)
             VanSuc.LUU_KIM, VanSuc.THIEN_VAN,
+            // Thiên Kiêu Lệnh: lật lá trả phí sau mỗi ải (docs/thiet-ke/thuong-hai-chau.md mục 8)
+            ThuongHai.TKL,
         };
         /// <summary>
         /// Vật phẩm nhiệm vụ JX2 làm từ kỹ năng sống (Bánh Ngô, Linh Phù Chỉ, Chu Sa…): game chưa có kỹ năng sống nên bán ở Ngự Các khóa giá
@@ -130,6 +132,8 @@ namespace LacKiem.Data
             [KimXa.BAG] = KimXa.BAG_XU,
             // Lưu Kim 80 xu, Thiên Văn Thạch 50 xu (tin VNG hỗ trợ nguyên liệu cường hóa Văn Sức, 2018)
             [VanSuc.LUU_KIM] = VanSuc.LUU_KIM_XU, [VanSuc.THIEN_VAN] = VanSuc.THIEN_VAN_XU,
+            // Thiên Kiêu Lệnh: Ngự Các VN bán Bao Nhỏ 10 lệnh 200 xu, Bao Lớn 50 lệnh 1000 xu (item_billing/packed_ib_item.lua), game bán lẻ từng lệnh
+            [ThuongHai.TKL] = ThuongHai.TKL_XU,
         };
         /// <summary>
         /// Các mục của Ngự Các theo thứ tự số mục của JX2 (catalog/rules/ngu_cac.tsv, cột ten_muc: 1 Lạc Viên … 8 Tình Duyên, 12 Thái Hoa), cộng
@@ -262,6 +266,7 @@ namespace LacKiem.Data
             if (id == "mo_rong_ruong") return "Mở thêm trang rương ở Thủ khố.";
             if (id == BAG_EXT_ITEM) return "Dùng: mở trang hành trang mở rộng thứ hai, thêm " + Js.Num(30) + " ô.";
             if (id == TangKiem.TICKET) return "Vào Tàng Kiếm Sơn Trang từ lượt thứ hai trong ngày: mỗi lượt nộp một thiếp.";
+            if (id == ThuongHai.TKL) return "Lật thêm lá sau mỗi ải Tàng Kiếm (đã mở Thương Hải Châu): " + Js.Num(ThuongHai.TKL_COST) + " lệnh một lá, tối đa " + ThuongHai.PAID_MAX + " lá mỗi ải.";
             if (id != null && id.StartsWith("lenh_bai_", System.StringComparison.Ordinal)) return "Đổi yếu quyết ở Hành Cước Thương Nhân (Biện Kinh, Tương Dương, Thành Đô, từ " + Js.Num(HanhCuoc.HOUR) + " giờ): " + Js.Num(HanhCuoc.CARDS) + " tấm và " + Economy.Money(HanhCuoc.COST) + " một cuốn.";
             if (id == Jx2Books.K_TU_CHAN) return "Dùng: tu vi +" + Js.Num(Jx2Books.TU_CHAN) + " để tọa thiền luyện mật tịch.";
             if (id == Jx2Books.K_SAM_TIEU) return "Dùng: " + Js.Num(Jx2Books.SAM_SEC / 3600) + " giờ tọa thiền luyện mật tịch nhanh gấp 2.";

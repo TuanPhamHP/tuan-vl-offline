@@ -94,11 +94,43 @@ namespace LacKiem.Data
         /// <summary>Bột Trân Châu (2,102,215), món ở Char.Mats</summary>
         public const string DUST = "bot_tran_chau";
         /// <summary>
-        /// Nguồn [Đ, JX2 lật bài phó bản Kiếm Đãng Yên Vân, bảng nằm trong engine]: mỗi ải Tàng Kiếm qua được, người chơi đủ điều kiện có CARD_P
-        /// xác suất lật ra một viên chưa giám định; trùm từ BOSS_LV bị hạ có BOSS_P. Cấp viên theo DROP_W (cấp 4/5/6/7 theo thứ tự của Bách
-        /// Bảo Rương server KSG 1,5 / 0,75 / 0,25 / 0,07)
+        /// Lật bài phó bản Kiếm Đãng Yên Vân (bảng CustomAward của server, pak_settings_s/12f480c7.txt, nhóm ở d8af9141.txt; phiên Văn Sức tìm
+        /// ra): phần trăm ra viên chưa giám định cấp 1, 2, 3… của một lá. Lá miễn phí bản Thường (JD_free1) và Anh Hùng (YXJD_free1) cho viên
+        /// khóa; lá trả phí 2 Thiên Kiêu Lệnh (JD_IB1, YXJD_IB1, hai bản như nhau) cho viên không khóa. Phần còn lại của lá là món khác
         /// </summary>
-        public const double CARD_P = 0.5, BOSS_P = 0.25, BOSS_LV = 100;
+        public static readonly double[] CARD_FREE = { 10, 8, 4 }, CARD_FREE_HERO = { 22, 10, 5, 0.5 }, CARD_PAID = { 15, 15, 31.489, 5, 2.2, 0.2, 0.08 };
+        /// <summary>
+        /// Phần món khác của lá trả phí JD_IB1 (tên JX2, món game, số lượng, phần trăm; cộng với CARD_PAID đủ 100%): món game chưa có (Id null)
+        /// thì lá đó chỉ báo tên, không nhận gì
+        /// </summary>
+        public static readonly (string Name, string Id, double N, double Pct)[] CARD_PAID_GOODS =
+        {
+            ("Đại Bạch Câu hoàn", Economy.PILL_DAI, 1, 6), ("Bạch Câu Tiên đơn", null, 1, 2), ("Đại Nhân sâm", "dai_nhan_sam", 1, 3),
+            ("Huy chương anh hùng", null, 1, 5), ("Huy chương anh hùng", null, 2, 2), ("Thái Nhất Thiết Quyển", null, 1, 2), ("Túi Đá Quý Cấp 3", null, 1, 2),
+            ("Lưu Kim", VanSuc.LUU_KIM, 1, 5), ("Thiên Văn Thạch", VanSuc.THIEN_VAN, 1, 4), ("Cổ Kim Thạch", null, 1, 0.03), ("Điểm Tinh Ngọc-Nhỏ", null, 1, 0.001),
+        };
+        /// <summary>
+        /// Thiên Kiêu Lệnh (2,97,236, món ở Char.Mats; khóa có tiền tố Shops.LOCK): lật lá trả phí tốn TKL_COST lệnh một lá, mỗi lần lật có
+        /// PAID_MAX lá trả phí (Kiếm Đãng head.lua tCostItem {2, 97, 236, 2}, JDYY_MakeRequireTable 8 mục), mỗi lá cần 1 ô túi; giá Ngự Các
+        /// TKL_XU xu một lệnh
+        /// </summary>
+        public const string TKL = "thien_kieu_lenh";
+        public const double TKL_COST = 2, TKL_XU = 20;
+        public const int PAID_MAX = 8;
+        /// <summary>Một lá trả phí: cấp viên chưa giám định (lv &gt; 0), hoặc thứ tự món khác trong CARD_PAID_GOODS (goods ≥ 0)</summary>
+        public static void PaidCard(Rng rng, out int lv, out int goods)
+        {
+            double x = rng.Next() * 100; lv = 0; goods = -1;
+            for (int i = 0; i < CARD_PAID.Length; i++) { x -= CARD_PAID[i]; if (x < 0) { lv = i + 1; return; } }
+            for (int i = 0; i < CARD_PAID_GOODS.Length; i++) { x -= CARD_PAID_GOODS[i].Pct; if (x < 0) { goods = i; return; } }
+            goods = CARD_PAID_GOODS.Length - 1;
+        }
+        /// <summary>
+        /// Nguồn [Đ]: game chưa có Kiếm Đãng Yên Vân nên mỗi ải Tàng Kiếm qua được, người chơi đủ điều kiện lật một lá miễn phí bản Thường
+        /// (CARD_FREE). Trùm từ BOSS_LV bị hạ có BOSS_P ra một viên không khóa, cấp theo DROP_W (nguồn riêng của game; cấp 4/5/6/7 theo thứ tự
+        /// của Bách Bảo Rương server KSG 1,5 / 0,75 / 0,25 / 0,07)
+        /// </summary>
+        public const double BOSS_P = 0.25, BOSS_LV = 100;
         public static readonly double[] DROP_W = { 12, 6, 3, 1.5, 0.75, 0.25, 0.07 };
         /// <summary>Tên 20 loại theo chữ Hán trong tên tranh (cột Phân loại của left_pearl.txt)</summary>
         public static readonly string[] CAT_NAME = { "", "Nhật", "Nguyệt", "Tinh", "Thần", "Thiên", "Địa", "Sơn", "Hải", "Phong", "Vụ", "Xuân", "Hạ", "Thu", "Đông", "Thủy", "Thạch", "Vân", "Vũ", "Tuyết", "Sương" };
@@ -264,6 +296,13 @@ namespace LacKiem.Data
             for (int lv = 1; lv <= 7; lv++) foreach (var b in new[] { false, true }) if (mats[Unid(lv, b)] >= 1) r.Add(Unid(lv, b));
             if (mats[DUST] >= 1) r.Add(DUST);
             return r;
+        }
+        /// <summary>Cấp viên chưa giám định của một lá lật bài theo bảng phần trăm pct (CARD_FREE…); 0 là lá ra món khác</summary>
+        public static int CardLv(double[] pct, Rng rng)
+        {
+            double x = rng.Next() * 100;
+            for (int i = 0; i < pct.Length; i++) { x -= pct[i]; if (x < 0) return i + 1; }
+            return 0;
         }
         /// <summary>Cấp viên chưa giám định theo trọng số rơi DROP_W</summary>
         public static int DropLv(Rng rng)

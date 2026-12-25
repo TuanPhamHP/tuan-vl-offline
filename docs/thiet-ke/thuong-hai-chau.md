@@ -70,13 +70,24 @@ Ký hiệu: **[S]** đọc thẳng từ source server JX2 offline (`~/personal/j
   - **Giảm thời gian trúng thương** (`state_fast_recovery`): engine trừ thẳng số khung thọ thương (trị 10 tới 70 khung, chữ ghi % nhưng không nhân). Thọ thương chỉ xảy ra khi chiêu có `damage_recovery_delay` hay `imme_recovery_delay` (25% cộng các phần tăng); game chưa có động tác thọ thương trong sim.
 - Cộng chỉ số bằng một dòng gọi `ThuongHai.Affixes` trong `CalcStats`, ngay sau khối thưởng bộ đồ JX2; châu chỉ có tác dụng khi tính năng mở và đã vào phái.
 
-## 8. Nguồn châu [Đ]
+## 8. Nguồn châu [S][Đ]
 
-JX2 Việt Nam cho châu qua phó bản Kiếm Đãng Yên Vân (NPC Hoa Thánh Lạc Phi), lật bài mỗi ải ra viên chưa giám định cấp 1–7; bảng lật bài nằm trong engine nên không có tỉ lệ **[S][V]**. Game chưa có phó bản đó, dùng phó bản gần nhất là Tàng Kiếm:
+JX2 Việt Nam cho châu qua phó bản Kiếm Đãng Yên Vân (NPC Hoa Thánh Lạc Phi): qua mỗi ải được lật bài. Bảng lật bài là CustomAward của server (`pak_settings_s/12f480c7.txt` dòng thưởng, `d8af9141.txt` nhóm; bản UTF-8 ở `jx2-assets/catalog/rules/tables/srv/`; phiên Văn Sức tìm ra 25/12/2026, trước đó tài liệu này ghi nhầm là bảng nằm trong engine) **[S]**:
 
-- Qua mỗi ải Tàng Kiếm, mỗi người chơi đủ điều kiện mở tính năng được lật một lá: `ThuongHai.CARD_P` xác suất ra một viên chưa giám định (không khóa).
-- Trùm (Boss) cấp từ 100 bị người chơi đủ điều kiện hạ: `ThuongHai.BOSS_P` xác suất ra một viên.
-- Cấp viên theo trọng số `ThuongHai.DROP_W` (cấp 1 nhiều nhất, cấp 7 hiếm nhất; tỉ lệ cấp 4/5/6/7 theo đúng thứ tự của Bách Bảo Rương server KSG 1,5 / 0,75 / 0,25 / 0,07).
+| Lá | Nhóm | Viên chưa giám định cấp 1 / 2 / 3 / 4 / 5 / 6 / 7 (%) | Khóa |
+| --- | --- | --- | --- |
+| Miễn phí, bản Thường | JD_free1 (251) | 10 / 8 / 4 | khóa |
+| Miễn phí, bản Anh Hùng | YXJD_free1 (259) | 22 / 10 / 5 / 0,5 | khóa |
+| Trả phí 2 Thiên Kiêu Lệnh, cả hai bản | JD_IB1 (252), YXJD_IB1 (260) | 15 / 15 / 31,489 / 5 / 2,2 / 0,2 / 0,08 | không |
+
+Phần còn lại của mỗi lá là món khác (Tu Chân Yếu Quyết, Tứ Linh Quy Nguyên Đơn…). Số ở `ThuongHai.CARD_FREE`, `CARD_FREE_HERO`, `CARD_PAID`.
+
+Game chưa có phó bản đó (phiên Văn Sức sẽ làm bản Thường và Anh Hùng sau boss thế giới), tạm dùng Tàng Kiếm **[Đ]**:
+
+- Qua mỗi ải Tàng Kiếm, mỗi người chơi đủ điều kiện mở tính năng lật một lá miễn phí bản Thường (`CARD_FREE`, viên khóa).
+- **Lá trả phí bằng Thiên Kiêu Lệnh** (chủ dự án bảo bổ sung 25/12/2026; luật từ script Kiếm Đãng, phiên Văn Sức đọc) **[S]**: trong lúc chờ sang ải, hộp cuối ải có nút "Lật bài" (`Game.PearlCardPaid`). Mỗi lá tốn 2 Thiên Kiêu Lệnh (`head.lua` dòng 536 `tCostItem = {2, 97, 236, 2}`), mỗi ải tối đa 8 lá (`JDYY_MakeRequireTable` dựng 8 mục), mỗi lá cần 1 ô túi; thiếu lệnh thì báo "Thiên Kiêu Lệnh mang theo trên người không đủ!". Lá quay bảng JD_IB1: viên chưa giám định cấp 1–7 (`CARD_PAID`) hoặc món khác (`CARD_PAID_GOODS`: Đại Bạch Câu Hoàn 6%, Đại Nhân Sâm 3%, Lưu Kim 5%, Thiên Văn Thạch 4%; món game chưa có như Huy chương anh hùng, Bạch Câu Tiên đơn, Thái Nhất Thiết Quyển, Túi Đá Quý Cấp 3, Cổ Kim Thạch, Điểm Tinh Ngọc thì lá chỉ báo tên, không nhận gì). Lệnh khóa dùng trước; đã dùng lệnh khóa thì món ra cũng khóa **[Đ]**.
+- **Thiên Kiêu Lệnh** (2,97,236, chồng 999, `ThuongHai.TKL`; tên, lời dẫn, tranh `天骄令a0.spr` của JX2, ô 30 atlas món hàng): Ngự Các VN bán Bao Thiên Kiêu Lệnh Nhỏ 2,95,2086 (10 lệnh, 200 xu) và Bao Lớn 2,95,2087 (50 lệnh, 1000 xu) ở mục Lạc Viên (`item_billing/packed_ib_item.lua`); game bán lẻ từng lệnh cùng giá 20 xu (`TKL_XU`, 40 linh thạch), Ngự Các khóa bán lệnh khóa. JX2 còn dùng lệnh để quay lại trận (2 lệnh) và mở chế độ Sao chép (10 lệnh) của Kiếm Đãng; phần đó làm cùng Kiếm Đãng.
+- Trùm (Boss) cấp từ 100 bị người chơi đủ điều kiện hạ: `ThuongHai.BOSS_P` xác suất ra một viên không khóa (nguồn riêng của game), cấp theo trọng số `ThuongHai.DROP_W` (cấp 1 nhiều nhất, cấp 7 hiếm nhất; tỉ lệ cấp 4/5/6/7 theo đúng thứ tự của Bách Bảo Rương server KSG 1,5 / 0,75 / 0,25 / 0,07).
 
 Hiện bản đồ mới tới cấp 61 nên tính năng chờ chương 2; luật, dữ liệu và giao diện đã đủ. Sim 64 giờ không đổi (nhân vật chưa tới cấp 100); RNG riêng `LpRng` nên khi mở cũng không lệch chuỗi ngẫu nhiên của chiến đấu.
 

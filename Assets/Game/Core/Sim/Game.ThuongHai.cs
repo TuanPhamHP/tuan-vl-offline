@@ -1,5 +1,6 @@
 // Thương Hải Châu (docs/thiet-ke/thuong-hai-chau.md): lệnh công khai giám định, đeo, tháo, tôi luyện, tách và hai nguồn châu (lật bài qua
 // ải Tàng Kiếm, trùm từ cấp ThuongHai.BOSS_LV). Dữ liệu và luật ở Data/ThuongHai.cs; giao diện và auto chỉ gọi các lệnh này.
+using System;
 using System.Collections.Generic;
 using LacKiem.Core;
 using LacKiem.Data;
@@ -154,25 +155,60 @@ namespace LacKiem.Sim
             }
         }
 
-        /// <summary>Nhận một viên chưa giám định (lật bài, trùm): cấp theo ThuongHai.DROP_W, không khóa</summary>
-        void PearlGain(string from)
+        /// <summary>Nhận một viên chưa giám định cấp lv (lật bài, trùm), khóa hay không</summary>
+        void PearlGain(string from, int lv, bool bind)
         {
-            int lv = ThuongHai.DropLv(LpRng); var id = ThuongHai.Unid(lv, false);
+            var id = ThuongHai.Unid(lv, bind);
             C.Mats[id] += 1;
             Emit(new LootEvent { Kind = "item", Text = ItemLooks.Goods(id).Name, Q = ThuongHai.Look(id).Quality });
             Log(from + ": nhận " + ItemLooks.Goods(id).Name + ".", "good"); Rev++;
         }
-        /// <summary>Qua một ải Tàng Kiếm: người chơi đủ điều kiện có ThuongHai.CARD_P xác suất lật ra một viên chưa giám định</summary>
+        /// <summary>Qua một ải Tàng Kiếm: người chơi đủ điều kiện lật một lá miễn phí bản Thường (ThuongHai.CARD_FREE), ra viên chưa giám định khóa</summary>
         void PearlCard()
         {
             if (!ThuongHai.Open(C)) return;
-            if (LpRng.Chance(ThuongHai.CARD_P)) PearlGain("Lật bài");
+            int lv = ThuongHai.CardLv(ThuongHai.CARD_FREE, LpRng); if (lv > 0) PearlGain("Lật bài", lv, true);
+        }
+        /// <summary>Thiên Kiêu Lệnh đang có (thường và khóa)</summary>
+        public double TklHave() => C.Mats[ThuongHai.TKL] + C.Mats[Shops.LOCK + ThuongHai.TKL];
+        DungeonState paidD; int paidStage, paidN;
+        /// <summary>Lá trả phí còn lật được ở ải vừa qua (ThuongHai.PAID_MAX mỗi ải)</summary>
+        public int PaidLeft => Dungeon == null || !Dungeon.Done ? 0 : paidD == Dungeon && paidStage == Dungeon.Stage ? Math.Max(0, ThuongHai.PAID_MAX - paidN) : ThuongHai.PAID_MAX;
+        /// <summary>Lý do chưa lật được lá trả phí (null là lật được), chữ theo JX2</summary>
+        public string PearlCardPaidWhy()
+        {
+            if (Dungeon == null || !Dungeon.Done) return "Chỉ lật bài được sau khi qua ải.";
+            if (!ThuongHai.Open(C)) return ThuongHai.Why(C) ?? "Chưa mở Thương Hải Châu.";
+            if (PaidLeft <= 0) return "Ải này đã lật hết " + ThuongHai.PAID_MAX + " lá.";
+            if (TklHave() < ThuongHai.TKL_COST) return "Thiên Kiêu Lệnh mang theo trên người không đủ!";
+            if (Chars.BagFull(C)) return "Hành trang không đủ chỗ.";
+            return null;
+        }
+        /// <summary>
+        /// Lật một lá trả phí (bảng JD_IB1): tốn ThuongHai.TKL_COST Thiên Kiêu Lệnh, lệnh khóa dùng trước, đã dùng lệnh khóa thì món ra cũng
+        /// khóa; ra viên chưa giám định cấp 1–7 hoặc món khác (ThuongHai.CARD_PAID_GOODS)
+        /// </summary>
+        public bool PearlCardPaid()
+        {
+            var why = PearlCardPaidWhy(); if (why != null) { Log(why, "bad"); return false; }
+            if (paidD != Dungeon || paidStage != Dungeon.Stage) { paidD = Dungeon; paidStage = Dungeon.Stage; paidN = 0; }
+            paidN++;
+            var m = C.Mats; string lk = Shops.LOCK + ThuongHai.TKL; bool bind = false;
+            for (int i = 0; i < ThuongHai.TKL_COST; i++) { if (m[lk] >= 1) { m[lk] = m[lk] - 1; bind = true; } else m[ThuongHai.TKL] = m[ThuongHai.TKL] - 1; }
+            ThuongHai.PaidCard(LpRng, out int lv, out int gi);
+            if (lv > 0) { PearlGain("Lật bài", lv, bind); return true; }
+            var g = ThuongHai.CARD_PAID_GOODS[gi];
+            if (g.Id == null) { Log("Lật bài: ra " + g.Name + " (game chưa có món này).", "info"); Rev++; return true; }
+            string key = Shops.MatKey(g.Id, bind); m[key] = m[key] + g.N;
+            Emit(new LootEvent { Kind = "item", Text = ItemLooks.Goods(g.Id).Name, Q = 2 });
+            Log("Lật bài: nhận " + (g.N > 1 ? Js.Num(g.N) + " " : "") + ItemLooks.Goods(g.Id).Name + ".", "good"); Rev++;
+            return true;
         }
         /// <summary>Hạ trùm từ cấp ThuongHai.BOSS_LV: người chơi đủ điều kiện có ThuongHai.BOSS_P xác suất nhận một viên chưa giám định</summary>
         void PearlBoss(Actor m)
         {
             if (m?.Def?.Boss != true || m.Lvl < ThuongHai.BOSS_LV || !ThuongHai.Open(C)) return;
-            if (LpRng.Chance(ThuongHai.BOSS_P)) PearlGain(m.Name);
+            if (LpRng.Chance(ThuongHai.BOSS_P)) PearlGain(m.Name, ThuongHai.DropLv(LpRng), false);
         }
     }
 }

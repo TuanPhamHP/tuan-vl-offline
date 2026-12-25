@@ -259,6 +259,7 @@ namespace LacKiem.Data
             ["kb_hm4_boi"] = new GoodsLook { Name = "Khắc Bản Hoàn Mỹ Cấp 4 (Ngọc Bội)", Kind = "Khắc bản", Desc = "Khắc bản ngọc bội được đúc kết từ tinh hoa Văn Sức, hoa văn rất tinh tế (Chuột phải dùng nhận 1 Văn Sức Hoàn Mỹ Cấp 4 với thuộc tính tự chọn).", Art = "jx2goods:27", Quality = 3 },
             [VanSuc.LUU_KIM] = new GoodsLook { Name = "Lưu Kim", Kind = "Nguyên liệu", Desc = "Một loại thuộc Kim thần kỳ, có thể dùng để cường hóa Văn Sức.", Art = "jx2goods:28", Quality = 2 },
             [VanSuc.THIEN_VAN] = new GoodsLook { Name = "Thiên Văn Thạch", Kind = "Nguyên liệu", Desc = "Đá thạch phát ra ánh sáng thần bí, là nguyên liệu để hỗ trợ cường hóa Văn Sức.", Art = "jx2goods:29", Quality = 3 },
+            [ThuongHai.TKL] = new GoodsLook { Name = "Thiên Kiêu Lệnh", Kind = "Lệnh bài", Desc = "Lệnh bài con cưng của trời, dùng để nhận thêm cơ hội lật thẻ và sử dụng dịch vụ tăng giá trị. (Cửa hàng có bán)", Art = "jx2goods:30", Quality = 3 },
         };
 
         /// <summary>

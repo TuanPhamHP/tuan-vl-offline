@@ -267,9 +267,34 @@ namespace LacKiem.Tests
             Assert.IsTrue(ThuongHai.Spatters("jx175")); Assert.IsFalse(ThuongHai.Spatters("jx34"));
             // xuyên giáp khi đánh trúng (kích hoạt cả khi PK) có tác dụng; thể lực, giảm thời gian trúng thương chưa: viên có dòng chính đó không ra khi giám định
             Assert.IsTrue(ThuongHai.MainLive(ByMain(57, 7)));
+            // lật bài miễn phí bản Thường (CustomAward JD_free1): viên cấp 1, 2, 3 ra 10%, 8%, 4%; còn lại là món khác
+            var rr = new Rng(5); var cnt = new int[4]; for (int i = 0; i < 100000; i++) cnt[ThuongHai.CardLv(ThuongHai.CARD_FREE, rr)]++;
+            Assert.AreEqual(78000, cnt[0], 600); Assert.AreEqual(10000, cnt[1], 400); Assert.AreEqual(8000, cnt[2], 400); Assert.AreEqual(4000, cnt[3], 300);
+            // lá trả phí JD_IB1: châu cộng món khác đủ 100%
+            double tot = 0; foreach (var x in ThuongHai.CARD_PAID) tot += x; foreach (var x in ThuongHai.CARD_PAID_GOODS) tot += x.Pct; Assert.AreEqual(100, tot, 1e-6);
             // đồ thường: Điểm Bạo Kích cũng vào xác suất bạo kích như engine
             Assert.IsTrue(Jx2Attrs.MagicKey("state_critical_point_increase", out var ck, out _)); Assert.AreEqual("crit", ck);
             foreach (var a in new[] { 16, 42 }) { var p = ByMain(a, 7); if (p != null) Assert.IsFalse(ThuongHai.MainLive(p), "dòng " + a); }
+        }
+
+        [Test]
+        public void LatBaiThienKieuLenh()
+        {
+            var g = Ready();
+            StringAssert.Contains("qua ải", g.PearlCardPaidWhy());
+            g.Dungeon = new DungeonState { Stage = 1, Done = true };
+            StringAssert.Contains("Thiên Kiêu Lệnh", g.PearlCardPaidWhy(), "chưa có lệnh");
+            // 1 lệnh khóa dùng trước: lá này ra món khóa; mỗi ải tối đa 8 lá, mỗi lá 2 lệnh
+            g.C.Mats[Shops.LOCK + ThuongHai.TKL] = 1; g.C.Mats[ThuongHai.TKL] = 20;
+            Assert.IsTrue(g.PearlCardPaid()); Assert.AreEqual(0, g.C.Mats[Shops.LOCK + ThuongHai.TKL], 1e-9); Assert.AreEqual(19, g.C.Mats[ThuongHai.TKL], 1e-9);
+            Assert.AreEqual(ThuongHai.PAID_MAX - 1, g.PaidLeft);
+            for (int i = 1; i < ThuongHai.PAID_MAX; i++) Assert.IsTrue(g.PearlCardPaid());
+            Assert.AreEqual(19 - 2 * (ThuongHai.PAID_MAX - 1), g.C.Mats[ThuongHai.TKL], 1e-9);
+            StringAssert.Contains("lật hết", g.PearlCardPaidWhy());
+            // ải sau lật lại được
+            g.Dungeon.Stage = 2; Assert.AreEqual(ThuongHai.PAID_MAX, g.PaidLeft); Assert.IsNull(g.PearlCardPaidWhy());
+            // Ngự Các bán 20 xu một lệnh (40 linh thạch)
+            Assert.AreEqual(40, Shops.LsTOf(ThuongHai.TKL), 1e-9);
         }
 
         [Test]

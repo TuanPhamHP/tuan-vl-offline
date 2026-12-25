@@ -55,6 +55,8 @@ GOODS = [
     ('kb_hm4_boi', r'\image\item\other\4级佩纹饰刻板a0.spr', 'Khắc Bản Hoàn Mỹ Cấp 4 (Ngọc Bội)'),
     ('luu_kim', r'\image\item\other\炎黄铁魂a0.spr', 'Lưu Kim'),
     ('thien_van_thach', r'\image\item\stone\灵魄石紫7a0.spr', 'Thiên Văn Thạch'),
+    # Thương Hải Châu (docs/thiet-ke/thuong-hai-chau.md mục 8): Thiên Kiêu Lệnh 2/97/236, lật lá trả phí
+    ('thien_kieu_lenh', r'\image\item\other\天骄令a0.spr', 'Thiên Kiêu Lệnh'),
 ]
 
 
