@@ -83,5 +83,23 @@ def main():
     print('đã ghi %d icon: %s' % (len(GOODS), os.path.relpath(OUT, REPO)))
 
 
+# Boss thế giới (docs/thiet-ke/boss-the-gioi.md vòng B1): món thưởng của hộp nhỏ, rương vàng game chưa có, ô 31 trở đi (ô 30 là Thiên Kiêu
+# Lệnh ở cuối GOODS). Tranh lớn theo cột "Hiện hình lớn trên giao diện" của other.txt, plate_item.txt, book.txt server. Thêm món mới của
+# game thì thêm vào cuối khối này (cuối danh sách ô), đừng chen vào GOODS phía trên kẻo lệch ô ghi trong WorldBoss.GOODS
+GOODS += [
+    ('huyen_viem_thiet', r'\image\item\other\玄炎铁a0.spr', 'Huyền Viêm Thiết'),
+    ('viem_linh_ti', r'\image\item\other\炎灵丝a0.spr', 'Viêm Linh Ti'),
+    ('da_ma_lang', r'\image\item\other\魔狼皮a0.spr', 'Da Ma Lang'),
+    ('da_dia_long', r'\image\item\other\地龙皮a0.spr', 'Da Địa Long'),
+    ('tien_am_thach', r'\image\item\other\仙音石a0.spr', 'Tiên Âm Thạch'),
+    ('dong_te_chi_nguyen', r'\image\item\other\助威者资格证书a0.spr', 'Đồng Tế Chi Nguyện'),
+    ('vay_ky_lan', r'\image\item\other\鳞片a0.spr', 'Vẩy Kỳ Lân'),
+    ('co_kim_thach', r'\image\item\wenshi\古金石a0.spr', 'Cổ Kim Thạch'),
+    ('lang_ba_vi_bo', r'\image\item\book\book_058a0.spr', 'Lăng Ba Vi Bộ'),
+    ('mat_tich_tieu_dao', r'\image\item\book\逍遥秘籍a0.spr', 'Mật Tịch Tiêu Dao'),
+    ('tieu_dao_tan_quyen', r'\image\item\book\逍遥秘籍残卷a0.spr', 'Mật Tịch Tiêu Dao Tàn Quyển'),
+]
+
+
 if __name__ == '__main__':
     main()

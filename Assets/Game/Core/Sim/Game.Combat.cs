@@ -1084,6 +1084,8 @@ namespace LacKiem.Sim
             if (Bf != null && a != p && src != p.Id) pcSide = true;
             if (v > 0 && !pcSide) Emit(new DmgEvent { X = a.X, Y = a.Y, V = Js.Round(v), Crit = crit, ToPlayer = a.Kind != "mob" && a.Kind != "bf", Dot = dot, Id = a.Id });
             if (Pcs.Count > 0 && a.Kind == "mob" && v > 0) KsNote(a, v, src);
+            // Boss thế giới (Sim/Game.WorldBoss.cs): sổ sát thương theo người đánh, gộp theo đội
+            if (Wb != null && v > 0 && IsWb(a)) WbNote(a, v, src);
             // Người chơi (hay đồng đội) đánh bot giang hồ: bot vào giao chiến và đánh lại (PK)
             if (Pcs.Count > 0 && a.Kind == "pc" && v > 0 && (src == p.Id || PartyMember(src) != null)) PkHurt(a, src);
             if (a.Kind == "mob" && !Tr(a.Target)) { var s = Actor(src); if (s != null) Aggro(a, s); }
@@ -1111,6 +1113,8 @@ namespace LacKiem.Sim
             else if (Bf != null && (a.Kind == "bf" || a.Kind == "ally")) BfDown(a, src);
             else if (a.Kind == "mob")
             {
+                // Boss thế giới: không kinh nghiệm, không rơi đồ, kết đợt ở Sim/Game.WorldBoss.cs (kể cả khi bot giang hồ ra đòn cuối)
+                if (IsWb(a)) { WbDie(a, src); return; }
                 // Quái do bot giang hồ hạ: người chơi không được gì
                 if (Pcs.Count > 0) { KsDone(a, src); if (PcOf(src) != null) { PcKillMob(a); return; } }
                 KillMob(a);

@@ -306,6 +306,8 @@ namespace LacKiem.Sim
             if (c.Plants != null && c.Plants.Count > 0) TickPlants();
             if (Robbers.Count > 0 || robDue.Count > 0) TickRobbers(dt);
             if (GhOn) GhTick(dt);
+            // Boss thế giới (Sim/Game.WorldBoss.cs): chỉ khi App bật, sim và test không có
+            if (WbOn) TickWb(dt);
             // Thử võ công: đầy nội lực, không hồi chiêu, hình nhân tụt dưới 40% máu thì hồi đầy
             if (Testing != null) { p.Mp = p.St.MpMax; Cds = new JsMap<double>(); foreach (var m in Mobs) if (m.Def?.Id == "honhan" && m.Hp > 0 && m.Hp < m.St.HpMax * 0.4) m.Hp = m.St.HpMax; }
             // Bot giang hồ đang nằm trong Mobs (PK, Def là PkDef) đã PreTick ở vòng Mobs; tính lại là động tác, ra đòn của nó nhanh gấp đôi

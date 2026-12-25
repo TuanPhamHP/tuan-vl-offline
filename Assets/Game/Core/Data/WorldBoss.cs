@@ -1,0 +1,229 @@
+// Boss thế giới (世界BOSS) theo script server JX2 script/function/world_boss/ (docs/thiet-ke/boss-the-gioi.md; chủ dự án chốt 25/12/2026).
+// Mỗi ngày hai đợt 14 giờ 30 và 21 giờ 30 theo giờ thật GMT+7 (server chỉ thứ Bảy, Chủ nhật); mỗi đợt chọn một trong bốn boss, một trong
+// năm chỗ ra (WorldBossGen.cs) theo hạt giống năm-tháng-ngày-giờ. Chỉ số boss giữ đúng npcs.txt (cấp 90, 75 triệu sinh lực, phản công bị
+// động). Thưởng ba lớp như server: đội ra đòn cuối, 50 Đại Chiến Bảo Hạp, một Rương Vàng Đại Chiến. Luật chạy ở Sim/Game.WorldBoss.cs.
+using System;
+using System.Collections.Generic;
+using LacKiem.Core;
+
+namespace LacKiem.Data
+{
+    /// <summary>Một boss thế giới: id, tên, map, lời dẫn của server (WB_WORLD_BOSS_INFO), mẫu quái, năm chỗ ra (x, y ô sim)</summary>
+    public sealed class WbBoss
+    {
+        public string Id, Name, Map, MapName, Info;
+        public MobDef Mob;
+        public double[] Pos;
+        public int PosCount => Pos == null ? 0 : Pos.Length / 2;
+    }
+
+    /// <summary>Một dòng thưởng: món hàng (id của game), số lượng, món khóa, trọng số trong bảng, báo toàn server khi trúng</summary>
+    public sealed class WbAward
+    {
+        public string Goods; public double N, W; public bool Locked, News;
+    }
+
+    public static class WorldBoss
+    {
+        /* ---------- Lịch ---------- */
+        /// <summary>Giờ ra mỗi ngày (phút tính từ 0 giờ GMT+7): 14 giờ 30 và 21 giờ 30 (chủ dự án chốt 25/12/2026)</summary>
+        public static readonly int[] SLOT_MIN = { 14 * 60 + 30, 21 * 60 + 30 };
+        /// <summary>Boss sống 20 phút rồi chạy thoát (wb_head.lua: SetNpcLifeTime(npcIndex, 20 * 60))</summary>
+        public const double LIFE = 20 * 60;
+
+        /* ---------- Chỉ số (npcs.txt dòng WorldBoss_HL…MW, InitScript tzwj_boss.lua) ---------- */
+        public const double LVL = 90, HP = 75000000, ATK_MIN = 2000, ATK_MAX = 4000;
+        /// <summary>Phòng thủ ngoại, nội 2000 điểm, 65%; né tránh 120; chính xác 9000</summary>
+        public const double DEF = 2000, DEF_P = 0.65, DODGE = 120, ACC = 9000;
+        /// <summary>
+        /// InitScript của bốn mẫu là tzwj_boss.lua (cột InitScript của npcs.txt): +100 điểm công thiên mệnh (Phá Địch), +200 điểm thủ thiên mệnh
+        /// (Vô Cụ), +150 điểm thủ mỗi hệ ngũ hành, không có điểm công ngũ hành. Tệp world_boss.lua (Phá Địch, Vô Cụ 2000, công ngũ hành 900)
+        /// có trong server nhưng không dòng nào của npcs.txt dùng
+        /// </summary>
+        public const double PHA_DICH = 100, VO_CU = 200, ELE_DEF = 150;
+        /// <summary>Cột Bạo kích, Bạo thương trống; Chống bạo kích 50, Chống bạo thương 100 (trị thật như MobDef.AntiCrit, AntiCritD)</summary>
+        public const double ANTI_CRIT = 50, ANTI_CRIT_D = 100;
+
+        /* ---------- Thưởng (wb_head.lua, wb_boss_death.lua) ---------- */
+        /// <summary>Mở hộp, rương: chuyển sinh/cấp từ 79, đã vào phái (gf_CheckBaseCondition(79)), đã gây sát thương lên boss</summary>
+        public const double OPEN_LVL = 79;
+        /// <summary>Số Đại Chiến Bảo Hạp rải quanh xác boss (bán kính tăng dần 1…50 ô thế giới), hộp và rương sống 30 phút</summary>
+        public const int BOX_N = 50;
+        public const double BOX_LIFE = 30 * 60, BIG_LIFE = 30 * 60;
+        /// <summary>Rương Vàng: kênh 15 giây (ProgressSlot(15 * 18)), bị định thân 16 giây; chết hay bị ngắt thì hủy</summary>
+        public const double BIG_CHANNEL = 15;
+        /// <summary>Kinh nghiệm theo số JX2 (hạ boss, hộp nhỏ, rương vàng); quy đổi sang thang kinh nghiệm của game chốt ở vòng B4</summary>
+        public const double JX2_KILL_XP = 8000000, JX2_SMALL_XP = 4000000, JX2_BIG_XP = 10000000;
+        /// <summary>Thưởng hạ boss cho mọi người trong đội ra đòn cuối (wb_KillAward): 1 Thiên Văn Thạch, 20 Mảnh Mật Tịch</summary>
+        public static readonly WbAward[] KILL =
+        {
+            new WbAward { Goods = VanSuc.THIEN_VAN, N = 1, News = true },
+            new WbAward { Goods = MANH_MAT_TICH, N = 20, News = true },
+        };
+        /// <summary>Đại Chiến Bảo Hạp (wb_SmallBoxAward): một món theo trọng số, tổng 100.000</summary>
+        public static readonly WbAward[] SMALL =
+        {
+            new WbAward { Goods = MANH_MAT_TICH, N = 1, Locked = true, W = 20000 },
+            new WbAward { Goods = VanSuc.LUU_KIM, N = 1, Locked = true, W = 5000, News = true },
+            // Script ghi tên "Da Địa Long" cho 2/1/30672 và "Da Ma Lang" cho 2/1/30673; tên đúng theo other.txt
+            new WbAward { Goods = "da_ma_lang", N = 50, W = 7000 },
+            new WbAward { Goods = "da_dia_long", N = 50, W = 7000 },
+            new WbAward { Goods = "viem_linh_ti", N = 50, W = 7000 },
+            new WbAward { Goods = "huyen_viem_thiet", N = 30, W = 7000 },
+            new WbAward { Goods = "tien_am_thach", N = 20, W = 7000 },
+            new WbAward { Goods = "dong_te_chi_nguyen", N = 1, W = 5000 },
+            new WbAward { Goods = Jx2Books.K_SAM_DAI, N = 1, Locked = true, W = 4999 },
+            new WbAward { Goods = Jx2Books.K_SAM_TIEU, N = 1, Locked = true, W = 10000 },
+            new WbAward { Goods = Jx2Books.K_TU_CHAN, N = 1, Locked = true, W = 20000 },
+            new WbAward { Goods = "mat_tich_tieu_dao", N = 1, W = 1, News = true },
+        };
+        /// <summary>Rương Vàng Đại Chiến (wb_BigBoxAward): luôn có 40 Mảnh Mật Tịch, cộng một món theo trọng số, tổng 1000</summary>
+        public static readonly WbAward BIG_FIXED = new WbAward { Goods = MANH_MAT_TICH, N = 40, News = true };
+        public static readonly WbAward[] BIG =
+        {
+            new WbAward { Goods = "lang_ba_vi_bo", N = 1, W = 140 },
+            new WbAward { Goods = "tieu_dao_tan_quyen", N = 1, W = 150 },
+            new WbAward { Goods = Jx2Books.K_TU_CHAN, N = 3, W = 409 },
+            new WbAward { Goods = "vay_ky_lan", N = 1, W = 70, News = true },
+            new WbAward { Goods = "dong_te_chi_nguyen", N = 5, W = 20 },
+            new WbAward { Goods = Jx2Books.K_SAM_DAI, N = 1, W = 100 },
+            new WbAward { Goods = Jx2Books.K_SAM_TIEU, N = 2, W = 100 },
+            new WbAward { Goods = "co_kim_thach", N = 1, W = 1 },
+            new WbAward { Goods = "mat_tich_tieu_dao", N = 1, W = 10, News = true },
+        };
+        /// <summary>Mảnh Mật Tịch của server (2/1/30669) là món "manh_mat_tich" sẵn có của game</summary>
+        public const string MANH_MAT_TICH = "manh_mat_tich";
+
+        /* ---------- Bốn boss (wb_define.lua) ---------- */
+        static MobDef Mob(string id, string name, string model) => new MobDef
+        {
+            // Look theo quy ước gen_npcs.py: tỉ lệ % cột 缩放比例 (140), Scale = độ cao tên 320 / 130 nhân 1,3 của boss, kẹp 1,8; tốc chạy gốc 10
+            // đổi 2,2 + 0,08 × 10; khung đòn 18 đổi 0,75 giây, kẹp 1,1; AI 2 (phản công bị động) nên Aggro 0; kinh nghiệm 1 của server thành 0.
+            // Hp, Atk là hệ số của MkMob, bị thay bằng số tuyệt đối của server lúc dựng (Game.WbSpawn)
+            Id = id, Name = name, Look = new Look { Body = "human", Model = model, Scale = 1.8 }, Hp = 1, Atk = 1, Spd = 3, Range = 1.3, AtkCd = 1.1,
+            Xp = 0, Aggro = 0, Elem = "vo", Boss = true, EleDef = new[] { ELE_DEF, ELE_DEF, ELE_DEF, ELE_DEF, ELE_DEF },
+            AntiCrit = ANTI_CRIT, AntiCritD = ANTI_CRIT_D, PhaDich = PHA_DICH, VoCu = VO_CU,
+        };
+        public static readonly WbBoss[] BOSSES =
+        {
+            new WbBoss { Id = "wb_hl", Name = "Đào Hoa Đảo Chủ Hoàng Long", Map = "jx102", MapName = "Đào Hoa đảo", Pos = WorldBossGen.POS[0],
+                Mob = Mob("wb_hl", "Đào Hoa Đảo Chủ Hoàng Long", "jx2:passby_514_514_514_514:140"),
+                Info = "Gần đây có rất nhiều hiệp sĩ xông vào Đào Hoa Đảo-Thanh Âm Động, liên tục hãm hại Tiên Tử trong động. Đào Hoa Đảo Chủ Hoàng Long biết được nên nổi giận, quyết định đích thân đánh bại những kẻ xâm phạm để bảo vệ Đào Hoa Đảo." },
+            new WbBoss { Id = "wb_clbz", Name = "Tây Vực Thương Lang Bá Vương", Map = "jx508", MapName = "Quang Minh đỉnh", Pos = WorldBossGen.POS[1],
+                Mob = Mob("wb_clbz", "Tây Vực Thương Lang Bá Vương", "jx2:passby_492_492_492_492:140"),
+                Info = "Thương Lang Bá Vương hoành hành Tây Vực, luôn thừa cơ cướp bóc những người dân trong thôn hoặc đi ngang qua đó." },
+            new WbBoss { Id = "wb_tj", Name = "Ngọc Sơn Chi Linh Thiên Cửu", Map = "jx401", MapName = "Điểm Thương sơn", Pos = WorldBossGen.POS[2],
+                Mob = Mob("wb_tj", "Ngọc Sơn Chi Linh Thiên Cửu", "jx2:passby_533_533_533_533:140"),
+                Info = "Sau khi đứa con thứ hai Già Lâu La bị sát hại, thần trí của Thiên Cửu bị bấn loạn, từng là Hộ Sơn Thần Điều nhưng nay đã biến thành hình dạng con người, quanh quẩn ở Điểm Thương Sơn và điên cuồng tấn công mọi sinh linh." },
+            new WbBoss { Id = "wb_mw", Name = "U Trạch Chi Ảnh Minh Võ", Map = "jx151", MapName = "Vân Mộng Trạch", Pos = WorldBossGen.POS[3],
+                Mob = Mob("wb_mw", "U Trạch Chi Ảnh Minh Võ", "jx2:passby_491_491_491_491:140"),
+                Info = "Minh Võ là một võ lâm cao thủ ẩn cư, kỹ năng thích sát thần bí, cao siêu và năng lực giám định chính xác bảo thạch. Lần hiện thân này mục đích là để tìm thần khí gây ảnh hưởng cực lớn cho võ lâm." },
+        };
+
+        /* ---------- Tin hệ thống (câu của server, sửa cho xuôi) ---------- */
+        public static string SayAppear(WbBoss b) => $"Theo tình báo, {b.Name} hiện đang xuất hiện ở bản đồ {b.MapName}, các hiệp sĩ hãy đến đó xem thử.";
+        public static string SayEscape(WbBoss b) => $"Sau một hồi chiến đấu kịch liệt, {b.Name} ở {b.MapName} đã chạy thoát!";
+        public static string SayKilled(WbBoss b, string killer) => $"Sau một hồi chiến đấu kịch liệt, cuối cùng {b.Name} đã bị {killer} tiêu diệt thành công.";
+
+        /* ---------- Lịch theo giờ thật ---------- */
+        const double DAY_MS = 86400e3, TZ_MS = Economy.TZ_OFFSET_H * 3600e3;
+
+        /// <summary>Đợt đang chạy lúc epochMs (0 hoặc 1 theo SLOT_MIN), −1 nếu ngoài cả hai khung 20 phút; start là mốc bắt đầu (ms UTC)</summary>
+        public static int SlotAt(double epochMs, out double start)
+        {
+            double day = Economy.DayOf(epochMs);
+            for (int i = 0; i < SLOT_MIN.Length; i++)
+            {
+                double s = SlotStart(day, i);
+                if (epochMs >= s && epochMs < s + LIFE * 1000) { start = s; return i; }
+            }
+            start = double.NaN; return -1;
+        }
+        /// <summary>Mốc bắt đầu (ms UTC) của đợt i trong ngày day (Economy.DayOf)</summary>
+        public static double SlotStart(double day, int i) => day * DAY_MS - TZ_MS + SLOT_MIN[i] * 60e3;
+        /// <summary>Khóa duy nhất của một đợt (ngày × 2 + đợt), lưu ở c.Mats để biết đợt đã xong hay đã nhận hộp</summary>
+        public static double SlotKey(double day, int i) => day * SLOT_MIN.Length + i;
+        /// <summary>Đợt kế tiếp từ epochMs (mốc bắt đầu, ms UTC), kể cả đợt đang chạy</summary>
+        public static double NextStart(double epochMs)
+        {
+            double day = Economy.DayOf(epochMs);
+            for (int k = 0; k < 2; k++)
+                for (int i = 0; i < SLOT_MIN.Length; i++) { double s = SlotStart(day + k, i); if (epochMs < s + LIFE * 1000) return s; }
+            return SlotStart(day + 2, 0);
+        }
+
+        /// <summary>Hạt giống của đợt bắt đầu lúc startMs: năm-tháng-ngày-giờ theo GMT+7 như date("%Y%m%d%H") của Relay</summary>
+        public static double Seed(double startMs)
+        {
+            double local = startMs + TZ_MS; long days = (long)Math.Floor(local / DAY_MS);
+            int hour = (int)(Math.Floor(local / 3600e3) % 24 + 24) % 24;
+            var (y, m, d) = Civil(days);
+            return y * 1000000.0 + m * 10000 + d * 100 + hour;
+        }
+        /// <summary>Boss (chỉ số trong BOSSES) và chỗ ra (0..4) của hạt giống: random(4) rồi random(5) như wb_RelayCallCreateBoss, bằng Rng của game</summary>
+        public static (int Boss, int Pos) Pick(double seed)
+        {
+            var r = new Rng(seed);
+            int b = (int)r.Int(0, BOSSES.Length - 1);
+            int p = (int)r.Int(0, BOSSES[b].PosCount - 1);
+            return (b, p);
+        }
+        /// <summary>Ngày dương lịch của số ngày tính từ 1/1/1970 (thuật toán civil_from_days của Howard Hinnant)</summary>
+        public static (int Y, int M, int D) Civil(long z)
+        {
+            z += 719468;
+            long era = (z >= 0 ? z : z - 146096) / 146097, doe = z - era * 146097;
+            long yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365, y = yoe + era * 400;
+            long doy = doe - (365 * yoe + yoe / 4 - yoe / 100), mp = (5 * doy + 2) / 153;
+            long d = doy - (153 * mp + 2) / 5 + 1, m = mp < 10 ? mp + 3 : mp - 9;
+            return ((int)(y + (m <= 2 ? 1 : 0)), (int)m, (int)d);
+        }
+        public static WbBoss Of(string id) { foreach (var b in BOSSES) if (b.Id == id) return b; return null; }
+
+        /* ---------- Món thưởng mới (game chưa có) ---------- */
+        /// <summary>
+        /// Món JX2 chưa có trong game: tên, lời dẫn lấy nguyên cột "Thuyết minh" của other.txt, plate_item.txt, book.txt server (thêm dấu chấm
+        /// cuối), tranh là icon gốc trong atlas Jx2Goods (ô 31 trở đi, Tools/Jx2Gen/gen_goods.py). Chưa có công dụng: nhận, cất, bán được.
+        /// Không nằm trong ItemLooks.GOODS_LOOKS (bảng món Ngự Các có luật tên 2 đến 4 chữ); ItemLooks.Goods tra thêm bảng này
+        /// </summary>
+        public static readonly JsMap<GoodsLook> GOODS = new JsMap<GoodsLook>
+        {
+            ["huyen_viem_thiet"] = new GoodsLook { Name = "Huyền Viêm Thiết", Kind = "Nguyên liệu", Desc = "Thiết thạch sở hữu đặc tính, có thể dùng để chế tạo trang bị Linh Đồ.", Art = "jx2goods:31", Quality = 1 },
+            ["viem_linh_ti"] = new GoodsLook { Name = "Viêm Linh Ti", Kind = "Nguyên liệu", Desc = "Sợi tơ có chứa linh tính, có thể dùng để chế tạo trang bị Linh Đồ.", Art = "jx2goods:32", Quality = 1 },
+            ["da_ma_lang"] = new GoodsLook { Name = "Da Ma Lang", Kind = "Nguyên liệu", Desc = "Da trên người của Ma Lang, có thể dùng để chế tạo trang bị Linh Đồ.", Art = "jx2goods:33", Quality = 1 },
+            ["da_dia_long"] = new GoodsLook { Name = "Da Địa Long", Kind = "Nguyên liệu", Desc = "Da trên người của Địa Long, có thể dùng để chế tạo trang bị Linh Đồ.", Art = "jx2goods:34", Quality = 1 },
+            ["tien_am_thach"] = new GoodsLook { Name = "Tiên Âm Thạch", Kind = "Nguyên liệu", Desc = "Đá có âm thanh của tiên cảnh, có thể dùng để chế tạo trang bị Linh Đồ.", Art = "jx2goods:35", Quality = 1 },
+            ["dong_te_chi_nguyen"] = new GoodsLook { Name = "Đồng Tế Chi Nguyện", Kind = "Vật phẩm", Desc = "Trên đó ghi chép ước nguyện tốt đẹp của thành viên bang hội và Chu Công Tề.", Art = "jx2goods:36", Quality = 1 },
+            ["vay_ky_lan"] = new GoodsLook { Name = "Vẩy Kỳ Lân", Kind = "Nguyên liệu", Desc = "Vẩy Hỏa Kỳ Lân, tài nguyên đúc hiếm có.", Art = "jx2goods:37", Quality = 3 },
+            ["co_kim_thach"] = new GoodsLook { Name = "Cổ Kim Thạch", Kind = "Nguyên liệu", Desc = "Kim Thạch được phủ vàng rất đẹp, có thể nâng lượng lớn cấp độ cho Văn Sức.", Art = "jx2goods:38", Quality = 4 },
+            ["lang_ba_vi_bo"] = new GoodsLook { Name = "Lăng Ba Vi Bộ", Kind = "Mật tịch", Desc = "Ghi lại tuyệt kỹ Lăng Ba Vi Bộ.", Art = "jx2goods:39", Quality = 3 },
+            ["mat_tich_tieu_dao"] = new GoodsLook { Name = "Mật Tịch Tiêu Dao", Kind = "Mật tịch", Desc = "Mật tịch võ học ghi chép tuyệt học trấn phái của Phái Tiêu Dao: Lăng Ba Vi Bộ; thoát khỏi vòng vây của vạn quân như đi giữa đồng vắng.", Art = "jx2goods:40", Quality = 4 },
+            ["tieu_dao_tan_quyen"] = new GoodsLook { Name = "Mật Tịch Tiêu Dao Tàn Quyển", Kind = "Mật tịch", Desc = "Tàn quyển Mật tịch võ học ghi chép tuyệt học trấn phái của Phái Tiêu Dao; có thể giảm sát thương của bản thân.", Art = "jx2goods:41", Quality = 3 },
+        };
+        /// <summary>Giá bán cho tiệm (Đồng) của món mới [Đ: server để giá 0 hoặc 10; số tạm, chốt ở vòng B5 khi làm nút Bán món hàng]</summary>
+        public static readonly JsMap<double> SELL = new JsMap<double>
+        {
+            ["huyen_viem_thiet"] = 60, ["viem_linh_ti"] = 60, ["da_ma_lang"] = 60, ["da_dia_long"] = 60, ["tien_am_thach"] = 60,
+            ["dong_te_chi_nguyen"] = 150, ["vay_ky_lan"] = 2000, ["co_kim_thach"] = 5000,
+            ["lang_ba_vi_bo"] = 1500, ["mat_tich_tieu_dao"] = 8000, ["tieu_dao_tan_quyen"] = 1500,
+        };
+        /// <summary>Thẻ của món mới; món khác trả null (ItemLooks.Goods tra tiếp)</summary>
+        public static GoodsLook Look(string id) => id == null ? null : GOODS[id];
+        /// <summary>Món mới đang có trong c.Mats (phần tự do hay phần khóa), để Túi đồ hiện ô</summary>
+        public static List<string> BagOwned(JsMap<double> mats)
+        {
+            var r = new List<string>(); if (mats == null) return r;
+            foreach (var kv in GOODS) if (mats[Shops.MatKey(kv.Key, false)] >= 1 || mats[Shops.MatKey(kv.Key, true)] >= 1) r.Add(kv.Key);
+            return r;
+        }
+        /// <summary>Tổng trọng số của một bảng thưởng</summary>
+        public static double SumW(WbAward[] t) { double s = 0; foreach (var a in t) s += a.W; return s; }
+        /// <summary>Rút một dòng theo trọng số, r trong [0, 1)</summary>
+        public static WbAward Roll(WbAward[] t, double r)
+        {
+            double x = r * SumW(t);
+            foreach (var a in t) { x -= a.W; if (x < 0) return a; }
+            return t[t.Length - 1];
+        }
+    }
+}

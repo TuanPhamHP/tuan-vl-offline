@@ -41,6 +41,8 @@ namespace LacKiem.Runtime.UI
             foreach (var id in TheLuc.BagOwned(c.Mats)) r.Add(new Slot { Goods = id });
             // Thương Hải Châu chưa giám định, Bột Trân Châu (châu đã giám định nằm ở Tráp của bảng châu)
             foreach (var id in ThuongHai.BagOwned(c.Mats)) r.Add(new Slot { Goods = id });
+            // Món thưởng boss thế giới game chưa có công dụng (Data/WorldBoss.GOODS)
+            foreach (var id in WorldBoss.BagOwned(c.Mats)) r.Add(new Slot { Goods = id });
             return r;
         }
 
