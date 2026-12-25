@@ -76,6 +76,7 @@ Chủ dự án chốt đổi cả tên dược phẩm sang kiểu hài hước n
 
 ## 7. Hướng đi đã biết
 
+- Giao diện quầy dược phẩm, cửa hàng sư môn, tạp hóa ở bản Unity: [npc.md](npc.md) mục 3.7 (25/12/2026, chờ duyệt).
 - Phẩm cấp dược phẩm dùng thang riêng `POT_GRADE`, không dùng tên "Thần binh" (kinh-te.md mục 3.1). Màu bậc 0 đến 4 dùng chung token `--q0..q4`, Tiên phẩm dùng `--q5` #ff7a45.
 - Ô hàng trong cửa hàng dùng component ô và thẻ đồ chung ở README.md mục 4, để món bày bán và món trong túi trông giống nhau.
 

@@ -10,7 +10,8 @@ Chốt với chủ dự án ngày 16/12/2026. Thư mục này là nguồn chuẩ
 | [hieu-ung-vo-dang.md](hieu-ung-vo-dang.md) | Hiệu ứng 20 chiêu Võ Đang Đạo Gia, texture, chữ trên đầu | Chốt 18/12, Tục Gia làm sau |
 | [duoc-pham-cua-hang.md](duoc-pham-cua-hang.md) | Dược phẩm, vật phẩm tiêu hao, cách bày bán ở cửa hàng | Dược phẩm chốt và đã code 16/12 (hình, tên, 12 tranh); cửa hàng chưa thiết kế |
 | [nhan-vat.md](nhan-vat.md) | Nhân vật chibi người nam, nữ: thân, mặt, tóc, áo theo bậc, binh khí sát tay, NPC, quái hình người, màn tạo nhân vật | Chốt hệ thống và C0 16/12, chưa code |
-| [npc.md](npc.md) | Ngoại hình NPC, bảng NPC, hội thoại | Ghi hiện trạng, chưa thiết kế |
+| [npc.md](npc.md) | Ngoại hình NPC, hội thoại NPC dạng bottom sheet, ba cửa hàng trong tấm, lửa chạy quanh khung (mục 3) | Bố cục hội thoại đã ưng 25/12; cửa hàng, hiệu ứng chờ duyệt; ngoại hình mới ghi hiện trạng |
+| [loi-thoai-npc.md](loi-thoai-npc.md) | Lời thoại NPC, lời rao cửa hàng, lời nhiệm vụ | Viết lại 25/12, chờ duyệt |
 | [thanh-tri.md](thanh-tri.md) | Lạc Hà Trấn mới kiểu đô thị cao tầng Việt (không nước, gần như không cây): bố cục 72 × 72, vị trí NPC, công trình, tranh concept | Chốt 16/12, chưa code |
 | [phuc-loi.md](phuc-loi.md) | Bảng Phúc Lợi (Quà Online): tab, dải mốc, thẻ theo cấp, trạng thái nhận, icon linh thạch khóa xanh trắng và thường đỏ, icon HUD; tab Năng động (mục 6b): khay quà, thẻ tuần, hai rương | Quà Online chốt 19/12, đã code; Năng động chốt bố cục 24/12, chưa code |
 | [diem-va-tui.md](diem-va-tui.md) | Danh vọng, điểm sư môn, công trạng (tên bậc, icon, quân hiệu Tống và Liêu), 10 túi Yếu Quyết và Mật Tịch, cuộn Yếu Quyết ghép icon, icon Tục Gia, ba loại hạt giống và cây 4 giai đoạn, màn mở túi | Chốt hình 20/12, chưa code |
