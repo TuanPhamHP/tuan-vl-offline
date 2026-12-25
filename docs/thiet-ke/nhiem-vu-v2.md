@@ -271,16 +271,18 @@ Chủ dự án duyệt ngày 19/12/2026. Đây là loại nhiệm vụ lặp l�
 | Hằng | Giá trị | Ý nghĩa |
 | --- | --- | --- |
 | `SUMON_DAILY`, `SUMON_ROUND` | 20, 10 | Số việc trả được mỗi ngày, số việc liên tiếp của một vòng |
-| `SUMON_XP` | 0,04 | Kinh nghiệm mỗi việc, tính theo phần của `World.XpNeed(cấp)` lúc trả |
+| `SUMON_XP` | 0,04 | Kinh nghiệm mỗi việc tới cấp 60, tính theo phần của `World.XpNeed(cấp)` lúc trả |
+| `SUMON_XP_MIN` | 20.000 | Kinh nghiệm tối thiểu mỗi việc tới cấp 60 |
+| `SUMON_HIGH_LVL`, `SUMON_XP_HIGH`, `SUMON_XP_LVL` | 60; 0,03; 500 | Trên cấp 60, mỗi việc được 3% một cấp cộng 500 × cấp |
 | `SUMON_MONEY`, `SUMON_MONEY_LVL` | 30, 20 | Tiền mỗi việc bằng 30 cộng 20 nhân cấp, đơn vị Đồng |
 | `SUMON_PTS` | 10 | Điểm sư môn mỗi việc |
-| `SUMON_ROUND_XP`, `SUMON_ROUND_PTS` | 3, 50 | Việc khép vòng nhận gấp ba kinh nghiệm và thêm 50 điểm |
+| `SUMON_ROUND_XP`, `SUMON_ROUND_PTS`, `SUMON_ROUND_LST` | 3, 50, 1 | Việc khép vòng nhận gấp ba kinh nghiệm, thêm 50 điểm và 1 linh thạch |
 | `SUMON_TALK_P`, `SUMON_COLLECT_P` | 0,2 và 0,35 | Tỉ lệ gieo việc đưa thư và việc thu vật phẩm, phần còn lại là hạ quái |
 | `SUMON_KILL_MIN`, `SUMON_KILL_MAX` | 12, 18 | Số quái phải hạ |
 | `SUMON_COLLECT_MIN`, `SUMON_COLLECT_MAX`, `SUMON_DROP` | 5, 8, 0,5 | Số vật phải thu và tỉ lệ rơi mỗi con |
 | `SUMON_OVER`, `SUMON_BELOW` | 1, 8 | Khoảng cấp bãi hợp sức so với cấp nhân vật |
 
-Một ngày làm đủ 20 việc thì nhận khoảng 96% kinh nghiệm của một cấp (18 việc thường và 2 việc khép vòng) cùng 300 điểm sư môn. Đây là nguồn kinh nghiệm mới, nên việc đo lại nhịp độ và chỉnh `XP_MUL` ở mục 5 của `the-gioi-v2.md` phải tính cả nó.
+Chủ dự án đổi kinh nghiệm ngày 25/12/2026: tới cấp 60 giữ 4% một cấp nhưng không dưới 20.000, trên cấp 60 là 3% một cấp cộng 500 × cấp, việc khép vòng vẫn gấp ba và thêm 1 linh thạch. Một ngày làm đủ 20 việc (18 việc thường và 2 việc khép vòng) thì nhận 24 lần thưởng một việc, tới cấp 60 là khoảng 96% kinh nghiệm của một cấp, cùng 300 điểm sư môn và 2 linh thạch. Sim 64 giờ Dương Gia sau khi đổi: cấp 20 lúc 5,83 giờ thay vì 10,51 giờ, cấp 40 lúc 45,6 giờ thay vì 56,5 giờ. Đây là nguồn kinh nghiệm mới, nên việc đo lại nhịp độ và chỉnh `XP_MUL` ở mục 5 của `the-gioi-v2.md` phải tính cả nó.
 
 ### 6.3 Lời thoại và vật phẩm
 

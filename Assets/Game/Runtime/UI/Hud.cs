@@ -760,9 +760,12 @@ namespace LacKiem.Runtime
                                 body.Add(Btn("Đầu thú, vào đại lao", () => { if (!g.PkSurrender()) Toast(g.PkSurrenderWhy() ?? "Chưa đầu thú được."); npcRev = -1; }, "#5a2a1a"));
                             }
                         }
-                        if (!c.Bounty.On) body.Add(Btn("Nhận truy nã", () => g.AcceptBounty(), "#3a2a1a"));
+                        // Mỗi ngày tối đa Economy.BOUNTY_DAY lần; lần bội của BOUNTY_BIG phải hạ nhiều quái hơn, thưởng thêm bạc
+                        Say($"Hôm nay đã trả {Fmt.Num(g.BountyToday())}/{Fmt.Num(Economy.BOUNTY_DAY)} lần truy nã. Cứ {Fmt.Num(Economy.BOUNTY_BIG)} lần thì có một lệnh lớn, hạ nhiều quái hơn và thưởng thêm bạc.");
+                        if (!c.Bounty.On) { if (g.BountyWhy() != null) Say(g.BountyWhy()); else body.Add(Btn("Nhận truy nã", () => { if (!g.AcceptBounty()) Toast("Chưa có lệnh truy nã nào hợp sức ngươi."); }, "#3a2a1a")); }
                         else if (c.Bounty.N >= c.Bounty.Need) body.Add(Btn("Trả truy nã", () => g.TurnInBounty(), "#2d3a22"));
                         else Say($"Đang truy nã {World.MOBS[c.Bounty.Mob]?.Name}: {Fmt.Num(c.Bounty.N)}/{Fmt.Num(c.Bounty.Need)}.");
+                        if (c.Bounty.On) { var br = g.BountyReward(); Say($"Thưởng: {Fmt.Num(br.Xp)} kinh nghiệm, {Fmt.Money(br.Money)}, {Fmt.Num(br.Iron)} tinh thiết, {Fmt.Num(br.LsK)} linh thạch khóa."); }
                         break;
                 }
             }
@@ -806,7 +809,7 @@ namespace LacKiem.Runtime
             else
             {
                 say(g.SectTaskSay());
-                var r = g.SectTaskReward(); string rw = $"{Fmt.Num(r.Xp)} kinh nghiệm, {Fmt.Money(r.Money)}, {Fmt.Num(r.Pts)} điểm sư môn" + (r.Round ? " (đã gồm thưởng khép vòng)" : "");
+                var r = g.SectTaskReward(); string rw = $"{Fmt.Num(r.Xp)} kinh nghiệm, {Fmt.Money(r.Money)}, {Fmt.Num(r.Pts)} điểm sư môn" + (r.LsT > 0 ? $", {Fmt.Num(r.LsT)} linh thạch" : "") + (r.Round ? " (đã gồm thưởng khép vòng)" : "");
                 if (g.SectTaskReady) body.Add(Btn("Trả việc sư môn", () => g.TurnInSectTask(), "#2d3a22"));
                 else say($"Đang làm: {g.SectTaskLabel()}" + (t.Need > 1 ? $", {Fmt.Num(t.N)}/{Fmt.Num(t.Need)}." : "."));
                 say("Thưởng: " + rw + ".");

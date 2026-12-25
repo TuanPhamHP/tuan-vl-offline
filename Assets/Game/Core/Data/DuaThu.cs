@@ -1,6 +1,7 @@
 // Đưa thư hằng ngày (chủ dự án chốt 23/12/2026, docs/thiet-ke/nhiem-vu-jx2.md mục 5): Dã Tẩu ở Tuyền Châu, Biện Kinh, Thành Đô nhờ đưa
 // thư cho một người ngẫu nhiên trong các thành, mỗi ngày (GMT+7) tối đa PER_DAY lần. Mỗi lần: XP_K kinh nghiệm một cấp và MONEY_K lần tiền
-// truy nã; trên cấp HIGH_LVL thì XP_K_HIGH và LST_HIGH linh thạch. Lần thứ PER_DAY tặng Rương đưa thư, mở ra một dòng của CHEST_TABLE.
+// truy nã; trên cấp HIGH_LVL thì XP_K_HIGH và LST_HIGH linh thạch thay tiền truy nã. Cấp nào cũng thêm BAC_LVL bạc × cấp (chủ dự án
+// 25/12/2026). Lần thứ PER_DAY tặng Rương đưa thư, mở ra một dòng của CHEST_TABLE.
 // Luật ở Sim/Game.DuaThu.cs; tiến độ nằm trong c.Mats (không đổi hình dạng save).
 using LacKiem.Core;
 
@@ -15,7 +16,7 @@ namespace LacKiem.Data
 
     public static class DuaThu
     {
-        public const double PER_DAY = 10, XP_K = 0.02, MONEY_K = 3, HIGH_LVL = 60, XP_K_HIGH = 0.01, LST_HIGH = 1;
+        public const double PER_DAY = 10, XP_K = 0.02, MONEY_K = 3, HIGH_LVL = 60, XP_K_HIGH = 0.01, LST_HIGH = 1, BAC_LVL = 1;
         /// <summary>Mở sau việc Đưa thư của chuỗi Tân thủ (cấp 10)</summary>
         public const string AFTER = "tt7";
         /// <summary>Dã Tẩu ở Tuyền Châu, Biện Kinh, Thành Đô</summary>
@@ -48,8 +49,8 @@ namespace LacKiem.Data
         public const string K_DAY = "dua_thu_ngay", K_N = "dua_thu_lan", K_TO = "dua_thu_toi";
 
         public static bool IsGiver(string npc) => System.Array.IndexOf(GIVERS, npc) >= 0;
-        /// <summary>Tiền mỗi lần đưa thư (đồng): MONEY_K lần tiền truy nã cùng cấp (40 + 26 × cấp)</summary>
-        public static double Money(double lvl) => MONEY_K * (40 + lvl * 26);
+        /// <summary>Tiền mỗi lần đưa thư (đồng): MONEY_K lần tiền truy nã cùng cấp (40 + 26 × cấp), trên cấp HIGH_LVL thì không có; cộng BAC_LVL bạc × cấp</summary>
+        public static double Money(double lvl) => (lvl > HIGH_LVL ? 0 : MONEY_K * (40 + lvl * 26)) + Economy.Bac(BAC_LVL * lvl);
         /// <summary>Gieo một dòng của rương theo trọng số</summary>
         public static int Roll(Rng rng)
         {

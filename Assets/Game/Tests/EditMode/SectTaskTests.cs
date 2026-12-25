@@ -110,7 +110,7 @@ namespace LacKiem.Tests
             Assert.IsFalse(g.TurnInSectTask(), "trả được việc khi không đứng cạnh sứ giả");
             GoEnvoy(g); Assert.AreEqual("?", g.NpcMark("sugia"), "sứ giả chưa hiện dấu trả việc");
             double lv = c.Lvl, xp = c.Xp, money = c.Money; var r = g.SectTaskReward(); double rev = g.Rev;
-            Assert.AreEqual(Js.Round(World.XpNeed(lv) * Economy.SUMON_XP), r.Xp, "kinh nghiệm thưởng");
+            Assert.AreEqual(Economy.SumonXp(lv, c.Rebirth, false), r.Xp, "kinh nghiệm thưởng");
             Assert.AreEqual(Economy.SUMON_MONEY + Economy.SUMON_MONEY_LVL * lv, r.Money, "tiền thưởng");
             Assert.IsTrue(g.TurnInSectTask(), "không trả được việc đã đủ số");
             Assert.IsTrue(c.Money == money + r.Money && g.Sumon.Pts == Economy.SUMON_PTS && (c.Lvl > lv || c.Xp == xp + r.Xp), "thưởng chưa vào nhân vật");
@@ -160,15 +160,28 @@ namespace LacKiem.Tests
             for (int i = 1; i <= (int)Economy.SUMON_ROUND; i++)
             {
                 Assert.IsTrue(g.AcceptSectTask()); g.SectTaskNow.N = g.SectTaskNow.Need;
-                var r = g.SectTaskReward(); double pts = s.Pts, lv = c.Lvl; bool last = i == (int)Economy.SUMON_ROUND;
+                var r = g.SectTaskReward(); double pts = s.Pts, lv = c.Lvl, lst = c.LsT; bool last = i == (int)Economy.SUMON_ROUND;
                 Assert.AreEqual(last, r.Round, "việc thứ " + i);
-                Assert.AreEqual(Js.Round(World.XpNeed(lv) * Economy.SUMON_XP * (last ? Economy.SUMON_ROUND_XP : 1)), r.Xp, "kinh nghiệm việc thứ " + i);
+                Assert.AreEqual(Economy.SumonXp(lv, c.Rebirth, last), r.Xp, "kinh nghiệm việc thứ " + i);
                 Assert.IsTrue(g.TurnInSectTask());
+                Assert.AreEqual(lst + (last ? Economy.SUMON_ROUND_LST : 0), c.LsT, "khép vòng thêm 1 linh thạch, việc thứ " + i);
                 Assert.AreEqual(pts + Economy.SUMON_PTS + (last ? Economy.SUMON_ROUND_PTS : 0), s.Pts, "điểm sư môn việc thứ " + i);
                 Assert.AreEqual(last ? 0 : i, s.Streak, "chuỗi sau việc thứ " + i);
             }
             Assert.IsTrue(s.Rounds == 1 && s.Done == Economy.SUMON_ROUND && s.Today == Economy.SUMON_ROUND, "số vòng, số việc");
             Assert.AreEqual(Economy.SUMON_ROUND * Economy.SUMON_PTS + Economy.SUMON_ROUND_PTS, s.Pts, "tổng điểm sau một vòng");
+        }
+
+        [Test]
+        public void KinhNghiemSuMonTheoCap()
+        {
+            // Tới cấp 60: 4% một cấp, không dưới 20.000; trên cấp 60: 3% một cấp cộng 500 × cấp (chủ dự án 25/12/2026)
+            Assert.AreEqual(20000, Economy.SumonXp(10, 0, false), "4% của 41.265 dưới mức tối thiểu");
+            Assert.AreEqual(60000, Economy.SumonXp(10, 0, true), "việc khép vòng gấp 3");
+            Assert.AreEqual(Js.Round(World.XpNeed(40) * 0.04), Economy.SumonXp(40, 0, false));
+            Assert.AreEqual(Js.Round(World.XpNeed(60) * 0.04), Economy.SumonXp(60, 0, false), "cấp 60 vẫn tính 4%");
+            Assert.AreEqual(Js.Round(World.XpNeed(61) * 0.03 + 500 * 61), Economy.SumonXp(61, 0, false));
+            Assert.AreEqual(Js.Round((World.XpNeed(100) * 0.03 + 500 * 100) * 3), Economy.SumonXp(100, 0, true));
         }
 
         [Test]

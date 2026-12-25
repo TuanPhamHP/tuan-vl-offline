@@ -175,7 +175,7 @@ namespace LacKiem.Runtime.UI
                 if (ready) card.Add(Lbl($"Đã xong, về gặp {Quests.NpcName(w?.Npc)}{Where(w?.Npc)} để trả. Sứ giả môn phái ở thành nào cũng nhận.", 13, UiB.Good));
                 else if (t.Need > 1) { card.Add(Lbl($"Tiến độ: {Fmt.Num(t.N)}/{Fmt.Num(t.Need)}", 13, UiB.Gold, true)); card.Add(Meter((float)(t.N / Math.Max(1, t.Need)), "#d9a441", 220, 5)); }
                 var r = g.SectTaskReward();
-                card.Add(UiB.Note($"Thưởng: {Fmt.Num(r.Xp)} kinh nghiệm, {Fmt.Money(r.Money)}, {Fmt.Num(r.Pts)} điểm sư môn" + (r.Round ? ", đã gồm thưởng khép vòng." : "."), 12));
+                card.Add(UiB.Note($"Thưởng: {Fmt.Num(r.Xp)} kinh nghiệm, {Fmt.Money(r.Money)}, {Fmt.Num(r.Pts)} điểm sư môn" + (r.LsT > 0 ? $", {Fmt.Num(r.LsT)} linh thạch" : "") + (r.Round ? ", đã gồm thưởng khép vòng." : "."), 12));
             }
             else card.Add(Lbl(left > 0 ? $"Gặp {Quests.NpcName(w?.Npc)}{Where(w?.Npc)} để nhận việc." : "Hôm nay đã làm đủ việc sư môn, mai quay lại.", 13, left > 0 ? "#ffe6a8" : UiB.Dim));
             card.Add(UiB.Note($"Vòng này: {Fmt.Num(s.Streak)}/{Fmt.Num(Economy.SUMON_ROUND)} việc liên tiếp. Hôm nay còn {Fmt.Num(left)}/{Fmt.Num(Economy.SUMON_DAILY)} việc. Điểm sư môn: {Fmt.Num(s.Pts)}. Đã xong {Fmt.Num(s.Done)} việc, {Fmt.Num(s.Rounds)} vòng.", 12));

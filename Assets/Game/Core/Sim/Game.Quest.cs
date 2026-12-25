@@ -278,9 +278,24 @@ namespace LacKiem.Sim
             }
             Log("Đợt " + Js.Num(st.N + 1) + "/" + Js.Num(s.Need) + ": " + def.Name + " kéo tới.", "quest");
         }
+        /// <summary>Số lần truy nã đã trả hôm nay (ngày GMT+7 theo đồng hồ nhân vật; đã qua ngày mà chưa đếm thì 0)</summary>
+        public double BountyToday() { var m = C.Mats; return m == null || m[Economy.K_BOUNTY_DAY] != Economy.DayOf(C.Epoch) ? 0 : Math.Max(0, m[Economy.K_BOUNTY_N]); }
+        /// <summary>Lý do chưa nhận được truy nã mới (đang có lệnh, đủ số lần hôm nay); null là nhận được khi đứng cạnh Bổ đầu</summary>
+        public string BountyWhy() => C.Bounty.On ? "Đang có một lệnh truy nã chưa trả." : BountyToday() >= Economy.BOUNTY_DAY ? $"Hôm nay đã trả đủ {Js.Num(Economy.BOUNTY_DAY)} lần truy nã, mai quay lại." : null;
+        /// <summary>Thứ tự trong ngày của lệnh truy nã đang nhận (1 là lần đầu); lệnh nhận trước khi có giới hạn ngày thì 0</summary>
+        public double BountyNth() => C.Mats == null ? 0 : Math.Max(0, C.Mats[Economy.K_BOUNTY_NTH]);
+        /// <summary>Lần thứ a trong ngày là lần lớn: bội của Economy.BOUNTY_BIG</summary>
+        public static bool BountyBig(double a) => a > 0 && a % Economy.BOUNTY_BIG == 0;
+        /// <summary>Qua ngày thì số lần đã trả về 0</summary>
+        void BountyDay()
+        {
+            var c = C; if (c.Mats == null) c.Mats = new JsMap<double>(); var m = c.Mats; double day = Economy.DayOf(c.Epoch);
+            if (m[Economy.K_BOUNTY_DAY] != day) { m[Economy.K_BOUNTY_DAY] = day; m.Delete(Economy.K_BOUNTY_N); }
+        }
+
         public bool AcceptBounty()
         {
-            var c = C; if (c.Bounty.On || !Near("bounty")) return false;
+            var c = C; if (c.Bounty.On || !Near("bounty") || BountyWhy() != null) return false;
             // Truy nã lấy bãi quanh thành đang nhận (map có Hub là thành này): map cuối cùng trong danh sách mà cấp đã đủ Min;
             // chưa đủ cấp map nào thì map đầu của thành. Thành không có map ngoài nào thì lấy map của Lạc Hà Trấn.
             var around = World.WildOf(Map.Def.Id).FindAll(x => x.Camps != null && x.Camps.Count > 0);
@@ -305,10 +320,25 @@ namespace LacKiem.Sim
             var cs = m.Camps.FindAll(x => x.Lvl <= c.Lvl + 1 && x.Lvl >= c.Lvl - 6);
             var cp = Rng.Pick(cs.Count > 0 ? cs : new List<CampDef> { m.Camps[c.Lvl < m.Camps[0].Lvl ? 0 : m.Camps.Count - 1] });
             // c.bounty = { ...c.bounty, on: true, map, mob, need, n: 0 }: sửa tại chỗ, cùng giá trị
-            c.Bounty.On = true; c.Bounty.Map = m.Id; c.Bounty.Mob = cp.Mob; c.Bounty.Need = Rng.Int(20, 30); c.Bounty.N = 0;
-            Log("Nhận truy nã: " + Js.Num(c.Bounty.Need) + " " + World.MOBS[cp.Mob].Name + ".", "quest"); Rev++; return true;
+            // Lần thứ a trong ngày: bội của BOUNTY_BIG thì phải hạ BOUNTY_BIG_KILL × a con (lần 50 là 1.000 con)
+            BountyDay(); double a = BountyToday() + 1; c.Mats[Economy.K_BOUNTY_NTH] = a;
+            c.Bounty.On = true; c.Bounty.Map = m.Id; c.Bounty.Mob = cp.Mob; c.Bounty.N = 0;
+            c.Bounty.Need = BountyBig(a) ? Economy.BOUNTY_BIG_KILL * a : Rng.Int(Economy.BOUNTY_KILL_MIN, Economy.BOUNTY_KILL_MAX);
+            Log($"Nhận truy nã lần {Js.Num(a)}/{Js.Num(Economy.BOUNTY_DAY)} hôm nay: {Js.Num(c.Bounty.Need)} {World.MOBS[cp.Mob].Name}.", "quest"); Rev++; return true;
         }
-        public BountyReward BountyReward() { double l = C.Lvl; return new BountyReward { Xp = Js.Round(World.MobXp(l) * 22), Money = 40 + l * 26, Iron = 3 + Math.Floor(l / 5), LsK = Economy.STONE_BOUNTY }; }
+        /// <summary>
+        /// Thưởng nếu trả lệnh đang nhận lúc này: kinh nghiệm bằng số con phải hạ nhân kinh nghiệm một con quái cùng cấp nhân vật; lần lớn
+        /// (bội của BOUNTY_BIG) thêm BOUNTY_BIG_BAC bạc × thứ tự lần
+        /// </summary>
+        public BountyReward BountyReward()
+        {
+            double l = C.Lvl, a = BountyNth();
+            return new BountyReward
+            {
+                Xp = Js.Round(World.MobXp(l) * C.Bounty.Need), Money = 40 + l * 26 + (BountyBig(a) ? Economy.Bac(Economy.BOUNTY_BIG_BAC * a) : 0),
+                Iron = 3 + Math.Floor(l / 5), LsK = Economy.STONE_BOUNTY,
+            };
+        }
         /// <summary>
         /// Lúc nạp save: truy nã, việc sư môn (hạ quái, thu vật phẩm) mà quái không còn trong dữ liệu hay không còn bãi ở map của việc thì hủy,
         /// để nhận việc mới thay vì kẹt mãi. Quái JX2 sinh lại theo mẫu server ngày 25/12/2026 (docs/thiet-ke/quai-map-jx2.md): id jxm_x… và
@@ -339,6 +369,7 @@ namespace LacKiem.Sim
         {
             var c = C; if (!c.Bounty.On || c.Bounty.N < c.Bounty.Need || !Near("bounty")) return false;
             var r = BountyReward(); c.Bounty.On = false; c.Bounty.Done = c.Bounty.Done + 1; c.Money += r.Money; c.Iron += r.Iron; c.LsK += r.LsK;
+            BountyDay(); c.Mats[Economy.K_BOUNTY_N] = BountyToday() + 1; c.Mats.Delete(Economy.K_BOUNTY_NTH);
             Log("Nhận thưởng truy nã: " + Js.Num(r.Xp) + " kinh nghiệm, " + Economy.Money(r.Money) + ", " + Js.Num(r.Iron) + " tinh thiết, " + Js.Num(r.LsK) + " linh thạch khóa.", "quest");
             GainXp(r.Xp); NdAdd(NangDong.TRUY_NA); Emit(new QuestEvent()); Rev++; return true;
         }

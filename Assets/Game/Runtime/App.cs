@@ -320,6 +320,8 @@ namespace LacKiem.Runtime
 
         /* ---------- Điều khiển ---------- */
         public void ToggleBot() { if (B.On) B.Stop(); else B.Start(); }
+        /// <summary>Nút Bắt đầu, Dừng ở tab Truy nã của bảng theo dõi: tự làm truy nã (Bot.StartHunt); không bắt đầu được thì báo lý do</summary>
+        public void ToggleHunt() { if (B.Hunt) B.StopHunt("Dừng truy nã."); else { var why = B.StartHunt(); if (why != null) Hud.Toast(why); } }
 
         public void Pot(string k)
         {
@@ -460,7 +462,7 @@ namespace LacKiem.Runtime
         /// <summary>Nút "Tới nơi" của bảng theo dõi: thần hành nếu khác map, rồi tới NPC, vật nhiệm vụ hoặc bãi quái của bước đang làm</summary>
         public void GoQuest(string id)
         {
-            var g = G; var q = Quests.QUEST[id]; if (q == null || g.Dead) return; B.Yield(6);
+            var g = G; var q = Quests.QUEST[id]; if (q == null || g.Dead) return; B.Moved(6);
             // Nơi cần tới do lõi tính (Game.QuestWhere): NPC đứng ở thành nào thì Thần hành tới thành đó
             var s = g.Qstep(id); var w = g.QuestWhere(id); if (w == null) return;
             string npc = w.Npc ?? "", map = w.Map;
@@ -475,7 +477,7 @@ namespace LacKiem.Runtime
         /// <summary>Tới một NPC ở bất kỳ thành nào (người nhận thư hằng ngày): khác map thì Thần hành tới thành đó trước, bấm lần nữa để đi tiếp</summary>
         public void GoNpcAt(string npc)
         {
-            var g = G; var n = World.Npc(npc); if (n == null || g.Dead) return; B.Yield(6);
+            var g = G; var n = World.Npc(npc); if (n == null || g.Dead) return; B.Moved(6);
             if (g.Map.Def.Id != n.Map) { g.Travel(n.Map); return; }
             if (g.NearNpc(npc)) Talk(npc); else g.GoNpc(npc);
         }
@@ -486,7 +488,7 @@ namespace LacKiem.Runtime
         /// </summary>
         public void GoSectTask()
         {
-            var g = G; if (g.Dead) return; var w = g.SectTaskWhere(); if (w == null) return; B.Yield(6);
+            var g = G; if (g.Dead) return; var w = g.SectTaskWhere(); if (w == null) return; B.Moved(6);
             if (g.Map.Def.Id != w.Map) { g.Travel(w.Map); return; }
             if (!string.IsNullOrEmpty(w.Npc)) { if (g.NearNpc(w.Npc)) Talk(w.Npc); else g.GoNpc(w.Npc); return; }
             var t = g.SectTaskNow; if (t == null) return;
@@ -521,7 +523,7 @@ namespace LacKiem.Runtime
                 // Đi bằng phím mũi tên (WASD là phím tắt chiêu theo VL2)
                 int sx = (kb.rightArrowKey.isPressed ? 1 : 0) - (kb.leftArrowKey.isPressed ? 1 : 0);
                 int sy = (kb.downArrowKey.isPressed ? 1 : 0) - (kb.upArrowKey.isPressed ? 1 : 0);
-                if (sx != 0 || sy != 0) { B.Yield(); Interrupt(); g.Nudge(sx + sy, sy - sx); }
+                if (sx != 0 || sy != 0) { B.Moved(); Interrupt(); g.Nudge(sx + sy, sy - sx); }
                 // Phím tắt chiêu: đang mở bảng chọn chiêu và trỏ vào một chiêu thì gán phím, không thì nạp hoặc dùng chiêu
                 for (int i = 0; i < HOTKEYS.Length; i++)
                 {
@@ -547,7 +549,7 @@ namespace LacKiem.Runtime
             }
             // Joystick ảo (màn cảm ứng) đi như WASD: sx sang phải, sy xuống dưới màn hình
             var st = Hud.Stick;
-            if (st.sqrMagnitude > 0.04f) { float sx = st.x, sy = -st.y; B.Yield(); Interrupt(); g.Nudge(sx + sy, sy - sx); }
+            if (st.sqrMagnitude > 0.04f) { float sx = st.x, sy = -st.y; B.Moved(); Interrupt(); g.Nudge(sx + sy, sy - sx); }
             // Vừa có chạm thì bỏ chuột: trình duyệt điện thoại giả lập sự kiện chuột sau mỗi lần chạm
             if (Touches(g, dt)) { View.Hover = 0; View.Drops.HoverId = 0; return; }
             if (mouse == null) return;
@@ -565,7 +567,7 @@ namespace LacKiem.Runtime
             else if (hold != null && (holdT += dt) > 0.22f)
             {
                 // Giữ chuột trên đất: đi theo con trỏ
-                holdT = 0.1f; var w = View.ScreenToSim(mp); B.Yield(); g.MoveTo(w.x, w.y);
+                holdT = 0.1f; var w = View.ScreenToSim(mp); B.Moved(); g.MoveTo(w.x, w.y);
             }
         }
 
@@ -620,7 +622,7 @@ namespace LacKiem.Runtime
             else if (!pinching && aId == holdFinger && hold != null && (holdT += dt) > 0.22f)
             {
                 // Giữ ngón trên đất: đi theo ngón như giữ chuột
-                holdT = 0.1f; var w = View.ScreenToSim(a); B.Yield(); g.MoveTo(w.x, w.y);
+                holdT = 0.1f; var w = View.ScreenToSim(a); B.Moved(); g.MoveTo(w.x, w.y);
             }
             return Time.unscaledTime - lastTouch < TOUCH_QUIET;
         }
@@ -682,7 +684,7 @@ namespace LacKiem.Runtime
                 if (g.NearNpc(n.Id)) Talk(n.Id); else g.GoNpc(n.Id);
                 return;
             }
-            var w = View.ScreenToSim(mp); B.Yield(); Interrupt();
+            var w = View.ScreenToSim(mp); B.Moved(); Interrupt();
             if (g.MoveTo(w.x, w.y)) View.Mark(w);
             hold = mp; holdT = 0;
         }

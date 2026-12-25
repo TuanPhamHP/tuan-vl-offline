@@ -29,7 +29,9 @@ namespace LacKiem.Runtime
         /// <summary>NPC đứng trong tầm này (ô) thì hiện nút nói chuyện nhanh cạnh cụm chiêu, khỏi phải chạm vào NPC (chủ dự án 19/12/2026)</summary>
         const double TALK_R = 3.5;
         HudIcon portraitArt, tgtArt, questFoldArt, autoArt;
-        Label lvlTxt, meSect, mmName, mmXY, questTitle, bountyTxt, infoTxt, qHpN, qMpN, qAutoN;
+        Label lvlTxt, meSect, mmName, mmXY, questTitle, bountyTxt, infoTxt, qHpN, qMpN, qAutoN, bountyDay;
+        /// <summary>Tab Truy nã: hàng số lần hôm nay và nút Bắt đầu, Dừng tự làm truy nã (Bot.Hunt)</summary>
+        VisualElement bountyRow; Button bountyBtn;
         readonly List<Label> keyLabels = new List<Label>();
         readonly List<VisualElement> questTabs = new List<VisualElement>(), logTabs = new List<VisualElement>();
 
@@ -182,6 +184,10 @@ namespace LacKiem.Runtime
             questBody = El(); questBody.style.overflow = Overflow.Hidden;
             track = El(); questBody.Add(track);
             bountyTxt = Ui.UseBold(Lbl("", 14, "#fff3d6")); questBody.Add(bountyTxt);
+            bountyRow = El(); bountyRow.style.flexDirection = FlexDirection.Row; bountyRow.style.alignItems = Align.Center; bountyRow.style.marginTop = 4;
+            bountyDay = Lbl("", 12, "#b8a98a"); bountyDay.style.flexGrow = 1; bountyDay.style.whiteSpace = WhiteSpace.NoWrap; bountyRow.Add(bountyDay);
+            bountyBtn = UiArt.Gold("Bắt đầu", () => app?.ToggleHunt(), 24, 12); bountyRow.Add(bountyBtn);
+            questBody.Add(bountyRow);
             questBox.Add(questBody); hud.Add(questBox);
             QuestShow();
 
@@ -714,7 +720,7 @@ namespace LacKiem.Runtime
             questBody.style.display = questOpen ? DisplayStyle.Flex : DisplayStyle.None;
             questFoldArt.Kind = questOpen ? "up" : "down";
             track.style.display = questTab == 0 ? DisplayStyle.Flex : DisplayStyle.None;
-            bountyTxt.style.display = questTab == 1 ? DisplayStyle.Flex : DisplayStyle.None;
+            bountyTxt.style.display = bountyRow.style.display = questTab == 1 ? DisplayStyle.Flex : DisplayStyle.None;
             for (int i = 0; i < questTabs.Count; i++)
             {
                 var l = questTabs[i].Q<Label>(); if (l != null) l.style.color = i == questTab ? C("#ffd75a") : C("#b8a98a");
@@ -848,6 +854,8 @@ namespace LacKiem.Runtime
                 var bo = c.Bounty;
                 SetText(bountyTxt, !bo.On ? "Chưa nhận truy nã."
                     : bo.N >= bo.Need ? $"Đủ số truy nã {World.MOBS[bo.Mob]?.Name}, về trấn trả." : $"{World.MOBS[bo.Mob]?.Name}: {Fmt.Num(bo.N)}/{Fmt.Num(bo.Need)}");
+                SetText(bountyDay, $"Hôm nay đã trả {Fmt.Num(g.BountyToday())}/{Fmt.Num(Economy.BOUNTY_DAY)} lần");
+                string hl = bot.Hunt ? "Dừng" : "Bắt đầu"; if (bountyBtn.text != hl) bountyBtn.text = hl;
             }
         }
 

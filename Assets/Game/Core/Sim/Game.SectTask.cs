@@ -11,7 +11,7 @@ namespace LacKiem.Sim
     /// <summary>Thưởng của việc sư môn đang làm nếu trả lúc này; Round là việc khép vòng (kinh nghiệm và điểm đã gồm phần thưởng vòng)</summary>
     public class SectTaskReward
     {
-        public double Xp, Money, Pts;
+        public double Xp, Money, Pts, LsT;
         public bool Round;
     }
 
@@ -113,7 +113,7 @@ namespace LacKiem.Sim
         public SectTaskReward SectTaskReward()
         {
             var c = C; bool round = Sumon.Streak + 1 >= Economy.SUMON_ROUND;
-            return new SectTaskReward { Xp = Economy.SumonXp(c.Lvl, c.Rebirth, round), Money = Economy.SumonMoney(c.Lvl), Pts = Economy.SumonPts(round), Round = round };
+            return new SectTaskReward { Xp = Economy.SumonXp(c.Lvl, c.Rebirth, round), Money = Economy.SumonMoney(c.Lvl), Pts = Economy.SumonPts(round), LsT = round ? Economy.SUMON_ROUND_LST : 0, Round = round };
         }
         /// <summary>Trả việc sư môn đã đủ số ở sứ giả môn phái của bất kỳ thành nào</summary>
         public bool TurnInSectTask()
@@ -121,9 +121,9 @@ namespace LacKiem.Sim
             var c = C; var s = Sumon; var t = s.Task; if (Dead || !SectTaskReady || !NearEnvoy()) return false;
             SumonDay(); var r = SectTaskReward();
             t.On = false; s.Today++; s.Done++; s.Streak = r.Round ? 0 : s.Streak + 1; if (r.Round) s.Rounds++;
-            c.Money += r.Money; GainSumon(r.Pts); if (r.Round) GainFame(Economy.SUMON_ROUND_FAME);
+            c.Money += r.Money; c.LsT += r.LsT; GainSumon(r.Pts); if (r.Round) GainFame(Economy.SUMON_ROUND_FAME);
             Log("Trả việc sư môn: " + Js.Num(r.Xp) + " kinh nghiệm, " + Economy.Money(r.Money) + ", " + Js.Num(r.Pts) + " điểm sư môn."
-                + (r.Round ? " Khép một vòng " + Js.Num(Economy.SUMON_ROUND) + " việc, sư môn thưởng thêm, được " + Js.Num(Economy.SUMON_ROUND_FAME) + " danh vọng." : ""), "quest");
+                + (r.Round ? " Khép một vòng " + Js.Num(Economy.SUMON_ROUND) + " việc, sư môn thưởng thêm, được " + Js.Num(Economy.SUMON_ROUND_FAME) + " danh vọng và " + Js.Num(r.LsT) + " linh thạch." : ""), "quest");
             GainXp(r.Xp); SumonBookEvent(); NdAdd(NangDong.SUMON); Emit(new QuestEvent()); Rev++; return true;
         }
         /// <summary>Bỏ việc sư môn đang làm (ở đâu cũng bỏ được): chuỗi việc của vòng về 0, lượt trong ngày không mất</summary>

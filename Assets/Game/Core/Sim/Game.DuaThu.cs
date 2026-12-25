@@ -61,7 +61,7 @@ namespace LacKiem.Sim
             DuaThuDay(); var c = C; var m = c.Mats; m[DuaThu.K_TO] = 0; m[DuaThu.K_N] = m[DuaThu.K_N] + 1; double n = m[DuaThu.K_N];
             bool high = c.Lvl > DuaThu.HIGH_LVL;
             double xp = c.Lvl >= World.LEVEL_MAX ? 0 : Js.Round(World.XpNeed(c.Lvl, c.Rebirth) * (high ? DuaThu.XP_K_HIGH : DuaThu.XP_K));
-            double money = high ? 0 : Js.Round(DuaThu.Money(c.Lvl)), lst = high ? DuaThu.LST_HIGH : 0;
+            double money = Js.Round(DuaThu.Money(c.Lvl)), lst = high ? DuaThu.LST_HIGH : 0;
             c.Money += money; c.LsT += lst;
             string say = "Thư của Dã Tẩu à? Đa tạ thiếu hiệp đã cất công mang tới.";
             Log(Quests.NpcName(npc) + ": \"" + say + "\"", "quest");

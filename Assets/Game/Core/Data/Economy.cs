@@ -101,8 +101,13 @@ namespace LacKiem.Data
         public const double SUMON_DAILY = 20, SUMON_ROUND = 10;
         /// <summary>Thưởng mỗi việc: phần kinh nghiệm của một cấp (World.XpNeed), tiền gốc cộng tiền theo cấp, điểm sư môn</summary>
         public const double SUMON_XP = 0.04, SUMON_MONEY = 30, SUMON_MONEY_LVL = 20, SUMON_PTS = 10;
-        /// <summary>Việc khép vòng (việc thứ SUMON_ROUND liên tiếp): kinh nghiệm nhân lên và điểm sư môn cộng thêm</summary>
-        public const double SUMON_ROUND_XP = 3, SUMON_ROUND_PTS = 50;
+        /// <summary>
+        /// Kinh nghiệm theo cấp (chủ dự án 25/12/2026): tới cấp SUMON_HIGH_LVL là SUMON_XP một cấp, không dưới SUMON_XP_MIN; trên cấp đó là
+        /// SUMON_XP_HIGH một cấp cộng SUMON_XP_LVL × cấp
+        /// </summary>
+        public const double SUMON_XP_MIN = 20000, SUMON_HIGH_LVL = 60, SUMON_XP_HIGH = 0.03, SUMON_XP_LVL = 500;
+        /// <summary>Việc khép vòng (việc thứ SUMON_ROUND liên tiếp): kinh nghiệm nhân lên, điểm sư môn và linh thạch cộng thêm</summary>
+        public const double SUMON_ROUND_XP = 3, SUMON_ROUND_PTS = 50, SUMON_ROUND_LST = 1;
         /// <summary>Danh vọng khi khép một vòng việc sư môn (ngân sách danh vọng mỗi ngày, diem-va-tui.md mục 2.4)</summary>
         public const double SUMON_ROUND_FAME = 10;
         /// <summary>Tỉ lệ gieo loại việc: đưa thư, thu vật phẩm; phần còn lại là hạ quái</summary>
@@ -111,7 +116,12 @@ namespace LacKiem.Data
         public const double SUMON_KILL_MIN = 12, SUMON_KILL_MAX = 18, SUMON_COLLECT_MIN = 5, SUMON_COLLECT_MAX = 8, SUMON_DROP = 0.5;
         /// <summary>Bãi hợp cấp: không cao hơn nhân vật quá SUMON_OVER cấp, không thấp hơn quá SUMON_BELOW cấp</summary>
         public const double SUMON_OVER = 1, SUMON_BELOW = 8;
-        public static double SumonXp(double lvl, double rebirth, bool round) => Js.Round(World.XpNeed(lvl, rebirth) * SUMON_XP * (round ? SUMON_ROUND_XP : 1));
+        public static double SumonXp(double lvl, double rebirth, bool round)
+        {
+            double need = World.XpNeed(lvl, rebirth);
+            double xp = lvl > SUMON_HIGH_LVL ? need * SUMON_XP_HIGH + SUMON_XP_LVL * lvl : Math.Max(SUMON_XP_MIN, need * SUMON_XP);
+            return Js.Round(xp * (round ? SUMON_ROUND_XP : 1));
+        }
         public static double SumonMoney(double lvl) => SUMON_MONEY + SUMON_MONEY_LVL * lvl;
         public static double SumonPts(bool round) => SUMON_PTS + (round ? SUMON_ROUND_PTS : 0);
 
@@ -191,6 +201,14 @@ namespace LacKiem.Data
         public static double StoneRushK(double epochMs) => StoneRushAt(epochMs) >= 0 ? STONE_RUSH_K : 1;
         /// <summary>Linh thạch khóa thưởng khi trả truy nã, trả nhiệm vụ chính</summary>
         public const double STONE_BOUNTY = 1;
+        /// <summary>
+        /// Truy nã (chủ dự án 25/12/2026): mỗi ngày (GMT+7) trả tối đa BOUNTY_DAY lần. Lần thứ a là bội của BOUNTY_BIG thì phải hạ
+        /// BOUNTY_BIG_KILL × a con và trả thêm BOUNTY_BIG_BAC × a bạc; lần khác hạ BOUNTY_KILL_MIN tới BOUNTY_KILL_MAX con. Kinh nghiệm
+        /// bằng số con phải hạ nhân kinh nghiệm một con quái cùng cấp nhân vật (World.MobXp)
+        /// </summary>
+        public const double BOUNTY_DAY = 50, BOUNTY_BIG = 5, BOUNTY_BIG_KILL = 20, BOUNTY_BIG_BAC = 22, BOUNTY_KILL_MIN = 20, BOUNTY_KILL_MAX = 30;
+        /// <summary>Khóa trong c.Mats (không đổi hình dạng save): ngày GMT+7 của bộ đếm, số lần đã trả hôm đó, thứ tự trong ngày của truy nã đang nhận</summary>
+        public const string K_BOUNTY_DAY = "truy_na_ngay", K_BOUNTY_N = "truy_na_lan", K_BOUNTY_NTH = "truy_na_thu";
         public static double StoneQuest(double questIdx) => 2 + Math.Floor(questIdx / 3);
         /// <summary>Lõi Luân Hồi chỉ rơi từ boss từ cấp này trở lên</summary>
         public static readonly CoreDropDef CORE_DROP = new CoreDropDef { MinBossLvl = 100, Rate = 0.03 };
