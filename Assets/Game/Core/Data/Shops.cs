@@ -278,6 +278,7 @@ namespace LacKiem.Data
             if (id == Jx2Books.K_SAM_DAI) return "Dùng: " + Js.Num(Jx2Books.SAM_SEC / 3600) + " giờ tọa thiền luyện mật tịch nhanh gấp 4.";
             if (id == Jx2Books.K_NU_OA) return "Tháo một yếu quyết khỏi phụ lục mật tịch, yếu quyết về hành trang.";
             if (id == Jx2Books.K_VO_NGAN) return "Xóa một yếu quyết khỏi phụ lục mật tịch.";
+            if (id == TrangBiBo.MA_TINH) return "Đổi sư môn bộ 4, bộ 5 ở Sứ giả môn phái: bộ 4 mỗi món 120 viên (vũ khí 200), bộ 5 mỗi món 180 viên (vũ khí 300), kèm vàng.";
             if (Mounts.Get(id) != null) return "Mua xong vào ô thú cưỡi, mở bảng Nhân vật để lên ngựa.";
             string tail = inShop ? "; mua trước thì cất trong hành trang." : ".";
             return (IsMatTich(id) ? "Dùng trong hệ thống Mật Tịch, sẽ mở ở bản sau" : "Công dụng sẽ mở ở bản sau") + tail;

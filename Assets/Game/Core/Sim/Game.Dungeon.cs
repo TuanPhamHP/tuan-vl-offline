@@ -750,7 +750,9 @@ namespace LacKiem.Sim
             C.Daily.Tk = TangKiem.SEVEN_DONE;
             double xp = Js.Round(World.MobXp(TangKiem.DefaultTier(C.Lvl)) * TangKiem.SEVEN_XP); GainXp(xp);
             C.LsK += TangKiem.SEVEN_LSK; var k = Shops.MatKey(TangKiem.TICKET, true); C.Mats[k] = Math.Max(0, C.Mats[k]) + TangKiem.SEVEN_TICKET;
-            Log($"Thưởng vượt Tàng Kiếm 7 lượt: {Js.Num(xp)} kinh nghiệm, {Js.Num(TangKiem.SEVEN_LSK)} linh thạch khóa, {Js.Num(TangKiem.SEVEN_TICKET)} Anh Hùng Thiếp.", "good");
+            // 10 Ma Tinh không khóa như server (TrangBiBo.SEVEN_MA_TINH), đổi sư môn bộ 4, 5 ở Sứ giả môn phái
+            C.Mats[TrangBiBo.MA_TINH] = Math.Max(0, C.Mats[TrangBiBo.MA_TINH]) + TrangBiBo.SEVEN_MA_TINH;
+            Log($"Thưởng vượt Tàng Kiếm 7 lượt: {Js.Num(xp)} kinh nghiệm, {Js.Num(TangKiem.SEVEN_LSK)} linh thạch khóa, {Js.Num(TangKiem.SEVEN_TICKET)} Anh Hùng Thiếp, {Js.Num(TrangBiBo.SEVEN_MA_TINH)} Ma Tinh.", "good");
             Rev++; return true;
         }
 

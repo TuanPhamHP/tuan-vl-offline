@@ -107,15 +107,18 @@ namespace LacKiem.Data
         /// Đổi trang bị chiến trường ở NPC báo danh (newbattles/battleaward.lua tEquipInfo, BTA_CheckCondition): mỗi món cần quân hàm (bậc server),
         /// điểm tích lũy, vàng và Nữ Oa Tinh Thạch, đúng phe; bậc theo cột ltier của items.tsv (Đô Thống, Tiên Phong, Tướng Quân, Nguyên Soái)
         /// </summary>
-        public sealed class AwardTier { public double LTier, Rank, Pts, Vang, NuOa; }
+        public sealed class AwardTier { public double LTier, Rank, Pts, Vang, NuOa, Hc; public string Branch; }
         public static readonly AwardTier[] AWARD =
         {
             new AwardTier { LTier = 1, Rank = 3, Pts = 15000, Vang = 500, NuOa = 1 },
             new AwardTier { LTier = 2, Rank = 4, Pts = 30000, Vang = 1300, NuOa = 4 },
             new AwardTier { LTier = 3, Rank = 5, Pts = 60000, Vang = 2500, NuOa = 10 },
             new AwardTier { LTier = 4, Rank = 6, Pts = 100000, Vang = 4000, NuOa = 20 },
+            // Lôi Hổ Dũng Sĩ (bậc 11, nhánh DũngSĩ): cửa hàng 3029 mở bằng Huân chương anh hùng (item_yx_shop.lua), mỗi món 180 Huân chương và
+            // 4.444 vàng (equip_shop_exchange 30881, VMoney 1;44440000), không cần quân hàm để đổi; mặc cần 120.000 công trạng [Đ: bày ở bàn đổi thưởng]
+            new AwardTier { LTier = 11, Branch = "DũngSĩ", Vang = 4444, Hc = 180 },
         };
-        public static AwardTier AwardOf(double ltier) => Array.Find(AWARD, a => a.LTier == ltier);
+        public static AwardTier AwardOf(ItemTpl t) => t == null ? null : Array.Find(AWARD, a => a.LTier == t.LTier && (a.Branch == null || a.Branch == t.LBranch));
         /// <summary>Giá vàng JX2 quy sang Đồng như cửa hàng NPC (Pay(vàng × 10.000) đồng JX2, đồng JX2 × HanhCuoc.JX)</summary>
         public static double AwardMoney(AwardTier a) => a.Vang * 10000 * HanhCuoc.JX;
         /// <summary>Mã "NPC" của bàn đổi thưởng mở bằng lệnh chat (không cần đứng gần ai); ở NPC báo danh cũng đổi được</summary>

@@ -41,8 +41,14 @@ namespace LacKiem.Runtime.UI
             if (shop == null) { Body.Add(GearUi.Dim("NPC này không bán trang bị.", 13)); return; }
             if (award)
             {
-                // Bàn đổi thưởng chiến trường: phe, quân hàm, điểm tích lũy, Nữ Oa đang có (battleaward.lua xét đủ bốn thứ cùng vàng)
-                var r = Lbl($"Phe {Points.SideName(c.Side)}, quân hàm {Points.RANKS[Chars.RankOf(c) - 1]}. Điểm tích lũy {Fmt.Num(c.MeritSpend)}, Nữ Oa Tinh Thạch {Fmt.Num(g.NuOaHave())}.", 13, "#efe6d4");
+                // Bàn đổi thưởng chiến trường: phe, quân hàm, điểm tích lũy, Nữ Oa, Huân chương đang có (battleaward.lua, cửa hàng 3029)
+                var r = Lbl($"Phe {Points.SideName(c.Side)}, quân hàm {Points.RANKS[Chars.RankOf(c) - 1]}. Điểm tích lũy {Fmt.Num(c.MeritSpend)}, Nữ Oa Tinh Thạch {Fmt.Num(g.NuOaHave())}, Huân chương anh hùng {Fmt.Num(g.HcHave())}.", 13, "#efe6d4");
+                r.style.marginBottom = 4; r.style.whiteSpace = WhiteSpace.Normal; Body.Add(r);
+            }
+            else if (sectShop)
+            {
+                // Cửa hàng sư môn: Ma Tinh đang có (đổi bộ 4, 5)
+                var r = Lbl($"Ma Tinh {Fmt.Num(g.MaTinhHave())} (nhận ở Sứ giả Tàng Kiếm khi vượt đủ 7 lượt trong ngày), đổi sư môn bộ 4, bộ 5.", 13, "#efe6d4");
                 r.style.marginBottom = 4; r.style.whiteSpace = WhiteSpace.Normal; Body.Add(r);
             }
             if (NpcId != ChienTruong.AWARD_NPC && !g.NearNpc(NpcId))
@@ -91,21 +97,30 @@ namespace LacKiem.Runtime.UI
             info.Add(Lbl($"{kind} · cần cấp {Fmt.Num(t.Lvl)}" + (why != null && !why.StartsWith("Cần đạt") ? " · " + why : ""), 12, why != null ? GearUi.RED : GearUi.DIM));
             // Đồ sư môn: điểm sư môn tích lũy cần để mua (điều kiện, không trừ điểm)
             if (w.Sumon > 0) info.Add(Lbl($"Mua cần {Fmt.Num(w.Sumon)} điểm sư môn", 12, (c.Sumon?.Pts ?? 0) >= w.Sumon ? GearUi.DIM : GearUi.RED));
-            // Đổi thưởng chiến trường: quân hàm, điểm tích lũy, Nữ Oa Tinh Thạch của bậc
-            var aw = award ? ChienTruong.AwardOf(t.LTier) : null;
+            // Đổi thưởng chiến trường: quân hàm, điểm tích lũy, Nữ Oa Tinh Thạch, Huân chương anh hùng của bậc
+            var aw = award ? ChienTruong.AwardOf(t) : null;
             if (aw != null)
             {
-                bool ok = Chars.RankOf(c) >= aw.Rank && c.MeritSpend >= aw.Pts && g.NuOaHave() >= aw.NuOa;
-                info.Add(Lbl($"Cần {Points.RANKS[(int)aw.Rank - 1]}, {Fmt.Num(aw.Pts)} điểm tích lũy, {Fmt.Num(aw.NuOa)} Nữ Oa Tinh Thạch", 12, ok ? GearUi.DIM : GearUi.RED));
+                bool ok = Chars.RankOf(c) >= aw.Rank && c.MeritSpend >= aw.Pts && g.NuOaHave() >= aw.NuOa && g.HcHave() >= aw.Hc;
+                var need = new System.Collections.Generic.List<string>();
+                if (aw.Rank > 0) need.Add(Points.RANKS[(int)aw.Rank - 1]);
+                if (aw.Pts > 0) need.Add(Fmt.Num(aw.Pts) + " điểm tích lũy");
+                if (aw.NuOa > 0) need.Add(Fmt.Num(aw.NuOa) + " Nữ Oa Tinh Thạch");
+                if (aw.Hc > 0) need.Add(Fmt.Num(aw.Hc) + " Huân chương anh hùng");
+                info.Add(Lbl("Cần " + string.Join(", ", need), 12, ok ? GearUi.DIM : GearUi.RED));
             }
+            // Sư môn bộ 4, 5: Ma Tinh cần đổi (TrangBiBo)
+            double mt = sectShop ? TrangBiBo.MaTinhOf(t) : 0;
+            if (mt > 0) info.Add(Lbl($"Đổi cần {Fmt.Num(mt)} Ma Tinh", 12, g.MaTinhHave() >= mt ? GearUi.DIM : GearUi.RED));
+            bool swap = award || mt > 0;
             r.Add(info);
             var price = Lbl(Fmt.Money(w.Price) + "  ", 13, c.Money >= w.Price ? "#ffe6a8" : GearUi.RED); price.style.flexShrink = 0; r.Add(price);
             string tid = t.Id;
-            var buy = Btn(award ? "Đổi" : "Mua", Act(() =>
+            var buy = Btn(swap ? "Đổi" : "Mua", Act(() =>
             {
                 var why2 = g.BuyWareWhy(NpcId, tid);
                 var it = why2 == null ? g.BuyWare(NpcId, tid) : null;
-                if (it == null) Fail(why2 ?? "Không mua được."); else Note = (award ? "Đã đổi " : "Đã mua ") + Items.ItemName(it) + ", cất vào túi đồ.";
+                if (it == null) Fail(why2 ?? "Không mua được."); else Note = (swap ? "Đã đổi " : "Đã mua ") + Items.ItemName(it) + ", cất vào túi đồ.";
             }), "#2d3a22", 12);
             buy.style.flexShrink = 0; r.Add(buy);
             r.RegisterCallback<ClickEvent>(e => { if (e.target == buy) return; sel = sel == tid ? null : tid; Host.Refresh(); });

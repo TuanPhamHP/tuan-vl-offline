@@ -216,42 +216,57 @@ namespace LacKiem.Sim
         /* ---------- Cửa hàng trang bị của NPC thành JX2 (Data/Jx2Shops, đợt 2 của phần đồ) ---------- */
         /// <summary>
         /// Cửa hàng của NPC: Sứ giả môn phái bán đồ sư môn của phái người chơi (Jx2Shops.SectShop; server bán ở NPC trong bản đồ phái mà game
-        /// chưa nạp, docs/thiet-ke/trang-bi-su-mon-chien-truong.md mục 2.3), NPC thành bán theo Jx2Shops.Of; null là NPC không bán trang bị
+        /// chưa nạp, docs/thiet-ke/trang-bi-su-mon-chien-truong.md mục 2.3) cùng bộ 4, bộ 5 đổi bằng Ma Tinh; NPC báo danh chiến trường đổi
+        /// thưởng chiến trường; NPC thành bán theo Jx2Shops.Of; null là NPC không bán trang bị
         /// </summary>
         public NpcShop ShopOf(string npcId)
         {
             if (npcId == ChienTruong.AWARD_NPC) return BfAwardShop();
             var camp = ChienTruong.CampOfNpc(npcId); if (camp != null) return camp == C.Side ? BfAwardShop() : null;
             var own = Jx2Shops.Of(npcId); if (own != null) return own;
-            return SectTasks.IsEnvoy(World.Npc(npcId)) && C.Sect != "tanthu" ? Jx2Shops.SectShop(C.Sect) : null;
+            return SectTasks.IsEnvoy(World.Npc(npcId)) && C.Sect != "tanthu" ? SectShopFull() : null;
         }
-        /// <summary>Vì sao chưa mua được món t ở cửa hàng của NPC npcId; null là mua được. Đồ sư môn cần đủ điểm sư môn tích lũy (không trừ điểm)</summary>
+        /// <summary>
+        /// Vì sao chưa mua được món t ở cửa hàng của NPC npcId; null là mua được. Đồ sư môn cần đủ điểm sư môn tích lũy (không trừ điểm); bộ 4, 5
+        /// cần Ma Tinh; đổi thưởng chiến trường cần quân hàm, điểm tích lũy, Nữ Oa Tinh Thạch hay Huân chương anh hùng theo ChienTruong.AWARD
+        /// </summary>
         public string BuyWareWhy(string npcId, string t)
         {
             var s = ShopOf(npcId); if (s == null) return "NPC này không bán trang bị.";
             var w = Array.Find(s.Wares, x => x.T == t); var tp = Jx2Items.Get(t);
             if (w == null || tp == null) return "Cửa hàng không bày món này.";
-            bool award = s.Id.StartsWith("ct:");
             if (npcId != ChienTruong.AWARD_NPC && !NearNpc(npcId)) return "Phải đứng gần " + (World.Npc(npcId)?.Name ?? "chủ tiệm") + ".";
             if (w.Sumon > (C.Sumon?.Pts ?? 0)) return "Cần " + Js.Num(w.Sumon) + " điểm sư môn mới mua được.";
             if (Chars.BagFull(C)) return "Túi đồ đã đầy.";
-            var a = award ? ChienTruong.AwardOf(tp.LTier) : null;
+            var a = s.Id.StartsWith("ct:") ? ChienTruong.AwardOf(tp) : null;
             if (a != null)
             {
                 if (Bf != null) return "Đang trong trận, rời chiến trường rồi mới đổi thưởng.";
-                if (Chars.RankOf(C) < a.Rank) return "Quân hàm còn thấp, cần " + Points.RANKS[(int)a.Rank - 1] + " trở lên.";
+                if (a.Rank > 0 && Chars.RankOf(C) < a.Rank) return "Quân hàm còn thấp, cần " + Points.RANKS[(int)a.Rank - 1] + " trở lên.";
                 if (C.MeritSpend < a.Pts) return "Cần " + Js.Num(a.Pts) + " điểm tích lũy chiến trường.";
             }
             if (C.Money < w.Price) return "Không đủ tiền.";
             if (a != null && NuOaHave() < a.NuOa) return "Cần " + Js.Num(a.NuOa) + " Nữ Oa Tinh Thạch.";
+            if (a != null && HcHave() < a.Hc) return "Cần " + Js.Num(a.Hc) + " Huân chương anh hùng.";
+            double mt = s.Id.StartsWith("sect:") ? TrangBiBo.MaTinhOf(tp) : 0;
+            if (MaTinhHave() < mt) return "Cần " + Js.Num(mt) + " Ma Tinh.";
             return null;
         }
-        /// <summary>Số Nữ Oa Tinh Thạch trong hành trang, cả khóa lẫn không khóa</summary>
-        public double NuOaHave() => GoodsHave(Jx2Books.K_NU_OA, true) + GoodsHave(Jx2Books.K_NU_OA, false);
-        NpcShop bfShop; string bfShopKey;
+        /// <summary>Số Nữ Oa Tinh Thạch, Huân chương anh hùng, Ma Tinh trong hành trang, cả khóa lẫn không khóa (GoodsAll)</summary>
+        public double NuOaHave() => GoodsAll(Jx2Books.K_NU_OA);
+        public double HcHave() => GoodsAll(VanSuc.HUAN_CHUONG);
+        public double MaTinhHave() => GoodsAll(TrangBiBo.MA_TINH);
+        /// <summary>Trừ n món hàng id, bản khóa trước (gọi sau khi đã xét đủ)</summary>
+        void TakeGoods(string id, double n)
+        {
+            var m = C.Mats; string lk = Shops.MatKey(id, true), fk = Shops.MatKey(id, false);
+            double fromK = Math.Min(n, Math.Max(0, m[lk])); m[lk] = m[lk] - fromK; m[fk] = m[fk] - (n - fromK);
+        }
+        NpcShop bfShop, smShop; string bfShopKey, smShopKey;
         /// <summary>
-        /// Bàn đổi thưởng chiến trường của phe người chơi (newbattles/battleaward.lua): trang bị Đô Thống, Tiên Phong, Tướng Quân, Nguyên Soái
-        /// hợp giới tính, giá vàng theo ChienTruong.AWARD; quân hàm, điểm tích lũy, Nữ Oa xét ở BuyWareWhy. Null khi chưa chọn phe
+        /// Bàn đổi thưởng chiến trường của phe người chơi: trang bị Đô Thống, Tiên Phong, Tướng Quân, Nguyên Soái (newbattles/battleaward.lua)
+        /// và Lôi Hổ Dũng Sĩ (cửa hàng Huân chương 3029) hợp giới tính, giá vàng theo ChienTruong.AWARD; quân hàm, điểm tích lũy, Nữ Oa, Huân
+        /// chương xét ở BuyWareWhy. Null khi chưa chọn phe
         /// </summary>
         NpcShop BfAwardShop()
         {
@@ -261,9 +276,26 @@ namespace LacKiem.Sim
             var w = new List<ShopWare>();
             foreach (var a in ChienTruong.AWARD)
                 foreach (var t in Jx2Items.ALL)
-                    if (t.Line == "ct" && t.LTier == a.LTier && t.Side == c.Side && (t.Sex == 0 || t.Sex == sex) && (t.Body == 0 || t.Body == body))
+                    if (t.Line == "ct" && t.LTier == a.LTier && (a.Branch == null || t.LBranch == a.Branch) && t.Side == c.Side && (t.Sex == 0 || t.Sex == sex) && (t.Body == 0 || t.Body == body))
                         w.Add(new ShopWare(t.Id, ChienTruong.AwardMoney(a)));
             bfShopKey = key; return bfShop = new NpcShop { Id = "ct:" + c.Side, Name = "Đổi thưởng chiến trường", Wares = w.ToArray() };
+        }
+        /// <summary>
+        /// Cửa hàng sư môn ở Sứ giả: ba bậc của phái (Jx2Shops.SectShop) cùng bộ 4, bộ 5 của nhánh người chơi, hợp giới tính, đổi bằng Ma Tinh
+        /// cộng vàng (TrangBiBo; server mở bằng Ma Tinh ở mọi nơi, ở đây bày cùng cửa hàng sư môn [Đ]); không cần điểm sư môn để đổi
+        /// </summary>
+        NpcShop SectShopFull()
+        {
+            var c = C; var bs = Jx2Shops.SectShop(c.Sect); if (bs == null) return null;
+            int sex = c.Gender == "nu" ? 2 : 1, body = sex == 2 ? 3 : 1; string key = c.Sect + "/" + c.Branch + sex;
+            if (smShop != null && smShopKey == key) return smShop;
+            var w = new List<ShopWare>(bs.Wares);
+            if (Jx2Items.Loaded && !string.IsNullOrEmpty(c.Branch))
+                foreach (var tier in new[] { 4.0, 5.0 })
+                    foreach (var t in Jx2Items.ALL)
+                        if (t.Line == "sm" && t.LTier == tier && t.Branch == c.Branch && (t.Sex == 0 || t.Sex == sex) && (t.Body == 0 || t.Body == body) && !w.Exists(x => x.T == t.Id))
+                            w.Add(new ShopWare(t.Id, TrangBiBo.Money(TrangBiBo.VangOf(t))));
+            smShopKey = key; return smShop = new NpcShop { Id = bs.Id, Name = bs.Name, Wares = w.ToArray() };
         }
         /// <summary>Mua món t (mã mẫu JX2) ở cửa hàng của NPC: trừ tiền, món trắng phẩm Thường vào túi (Items.FromTpl); trả món đã mua hoặc null</summary>
         public Item BuyWare(string npcId, string t)
@@ -271,16 +303,20 @@ namespace LacKiem.Sim
             if (BuyWareWhy(npcId, t) != null) return null;
             var c = C; var s = ShopOf(npcId); var w = Array.Find(s.Wares, x => x.T == t); var tp = Jx2Items.Get(t);
             c.Money -= w.Price;
-            var a = s.Id.StartsWith("ct:") ? ChienTruong.AwardOf(tp.LTier) : null;
+            var cost = new List<string> { Economy.Money(w.Price) };
+            var a = s.Id.StartsWith("ct:") ? ChienTruong.AwardOf(tp) : null;
             if (a != null)
             {
-                // Đổi thưởng chiến trường: trừ điểm tích lũy, Nữ Oa Tinh Thạch (khóa trước) như BTA_CheckCondition
-                c.MeritSpend -= a.Pts;
-                string lk = Shops.MatKey(Jx2Books.K_NU_OA, true), fk = Shops.MatKey(Jx2Books.K_NU_OA, false);
-                double need = a.NuOa, fromK = Math.Min(need, c.Mats[lk]); c.Mats[lk] = c.Mats[lk] - fromK; c.Mats[fk] = c.Mats[fk] - (need - fromK);
+                // Đổi thưởng chiến trường: trừ điểm tích lũy, Nữ Oa Tinh Thạch, Huân chương anh hùng (bản khóa trước) như BTA_CheckCondition, cửa hàng 3029
+                c.MeritSpend -= a.Pts; TakeGoods(Jx2Books.K_NU_OA, a.NuOa); TakeGoods(VanSuc.HUAN_CHUONG, a.Hc);
+                if (a.Pts > 0) cost.Insert(0, Js.Num(a.Pts) + " điểm tích lũy");
+                if (a.NuOa > 0) cost.Add(Js.Num(a.NuOa) + " Nữ Oa Tinh Thạch");
+                if (a.Hc > 0) cost.Add(Js.Num(a.Hc) + " Huân chương anh hùng");
             }
+            double mt = s.Id.StartsWith("sect:") ? TrangBiBo.MaTinhOf(tp) : 0;
+            if (mt > 0) { TakeGoods(TrangBiBo.MA_TINH, mt); cost.Add(Js.Num(mt) + " Ma Tinh"); }
             var it = Items.FromTpl(tp, c.NextId++, c.Sect); c.Bag.Add(it);
-            if (a != null) Log("Đổi " + it.Name + ": " + Js.Num(a.Pts) + " điểm tích lũy, " + Economy.Money(w.Price) + ", " + Js.Num(a.NuOa) + " Nữ Oa Tinh Thạch.", "good");
+            if (a != null || mt > 0) Log("Đổi " + it.Name + ": " + string.Join(", ", cost) + ".", "good");
             else Log("Mua " + it.Name + ", " + Economy.Money(w.Price) + ".", "good");
             Rev++; return it;
         }

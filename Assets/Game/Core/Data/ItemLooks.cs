@@ -282,6 +282,8 @@ namespace LacKiem.Data
             // Thiết Tinh cấp 1, cấp 3 (2/1/30533, 2/1/30535), ô 54, 55: tên, lời dẫn của other.txt; công dụng (thức ăn dưỡng thành Kim Xà) chưa có trong game
             [VanKiemTrungCards.TT1] = new GoodsLook { Name = "Thiết Tinh cấp 1", Kind = "Nguyên liệu", Desc = "Thiết Tinh cấp 1, có thể dưỡng thành trang bị cung cấp số lượng nhỏ kinh nghiệm.", Art = "jx2goods:54", Quality = 1 },
             [VanKiemTrungCards.TT3] = new GoodsLook { Name = "Thiết Tinh cấp 3", Kind = "Nguyên liệu", Desc = "Thiết Tinh cấp 3, có thể dưỡng thành trang bị cung cấp số lượng lớn kinh nghiệm.", Art = "jx2goods:55", Quality = 3 },
+            // Ma Tinh (2/1/30497), ô 56: tên, loại, lời dẫn của other.txt; thưởng 7 lượt Tàng Kiếm, đổi sư môn bộ 4, 5 (TrangBiBo)
+            [TrangBiBo.MA_TINH] = new GoodsLook { Name = "Ma Tinh", Kind = "Thần bí", Desc = "Ma khí ngưng kết thành tinh thể, vô cùng quý hiếm.", Art = "jx2goods:56", Quality = 2 },
         };
 
         /// <summary>

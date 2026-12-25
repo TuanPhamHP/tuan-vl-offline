@@ -74,6 +74,28 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void BoBonNamBangMaTinh()
+        {
+            // Giá server: bộ 4 món thường 120 Ma Tinh + 20 vàng, vũ khí 200 + 30; bộ 5 180 + 30, vũ khí 300 + 40
+            var ao4 = Jx2Items.Get("100_1431"); var ao5 = Jx2Items.Get("100_1441");
+            Assert.AreEqual(120, TrangBiBo.MaTinhOf(ao4), 1e-9); Assert.AreEqual(20, TrangBiBo.VangOf(ao4), 1e-9);
+            Assert.AreEqual(180, TrangBiBo.MaTinhOf(ao5), 1e-9); Assert.AreEqual(0, TrangBiBo.MaTinhOf(Jx2Items.Get("100_1401")), 1e-9);
+            Assert.IsNotNull(ItemLooks.Goods(TrangBiBo.MA_TINH), "Ma Tinh thiếu thẻ");
+            var g = Vd(); var c = g.C; var envoy = "jx100_23";
+            // Thưởng 7 lượt Tàng Kiếm cho 10 Ma Tinh, mỗi ngày một lần
+            c.Daily.Tk = TangKiem.DAILY_MAX; Assert.IsTrue(g.ClaimSeven()); Assert.AreEqual(10, g.MaTinhHave(), 1e-9); Assert.IsFalse(g.ClaimSeven());
+            // Sứ giả bày bộ 4, bộ 5 của nhánh, hợp giới tính; đổi cần đủ Ma Tinh và vàng, không cần điểm sư môn
+            var s = g.ShopOf(envoy); var w4 = System.Array.Find(s.Wares, w => w.T == "100_1431");
+            Assert.IsNotNull(w4); Assert.AreEqual(TrangBiBo.Money(20), w4.Price, 1e-6); Assert.AreEqual(0, w4.Sumon, 1e-9);
+            Assert.IsTrue(System.Array.Exists(s.Wares, w => w.T == "100_1441")); Assert.IsFalse(System.Array.Exists(s.Wares, w => Jx2Items.Get(w.T)?.LTier >= 4 && Jx2Items.Get(w.T).Branch != "daogia"));
+            var n = World.Npc(envoy); g.Enter(n.Map, new Pt(n.X, n.Y)); g.Player.X = n.X; g.Player.Y = n.Y + 1; g.Events.Clear();
+            c.Money = w4.Price; c.Sumon.Pts = 0; StringAssert.Contains("Ma Tinh", g.BuyWareWhy(envoy, w4.T));
+            c.Mats[TrangBiBo.MA_TINH] = 120; var it = g.BuyWare(envoy, w4.T); Assert.IsNotNull(it, g.BuyWareWhy(envoy, w4.T));
+            Assert.AreEqual(0, g.MaTinhHave(), 1e-9); Assert.AreEqual(0, c.Money, 1e-9);
+            c.Lvl = 90; StringAssert.Contains("10000 điểm sư môn", Chars.EquipWhy(c, it));
+        }
+
+        [Test]
         public void YeuCauMac()
         {
             var g = Vd(); var c = g.C;
@@ -137,7 +159,8 @@ namespace LacKiem.Tests
             var g = Bf(); var c = g.C; string npc = ChienTruong.AWARD_NPC;
             var s = g.ShopOf(npc); Assert.IsNotNull(s);
             // Mỗi giới tính: Đô Thống 3 món, Tiên Phong 2, Tướng Quân 6, Nguyên Soái 7, chỉ đồ phe mình
-            Assert.AreEqual(18, s.Wares.Length); Assert.IsTrue(s.Wares.All(w => Jx2Items.Get(w.T).Side == Points.SIDE_TONG));
+            // cùng 5 món Lôi Hổ Dũng Sĩ của cửa hàng Huân chương 3029
+            Assert.AreEqual(23, s.Wares.Length); Assert.IsTrue(s.Wares.All(w => Jx2Items.Get(w.T).Side == Points.SIDE_TONG));
             var dt = s.Wares.First(w => Jx2Items.Get(w.T).LTier == 1); Assert.AreEqual(500 * 10000 * HanhCuoc.JX, dt.Price, 1e-6);
             StringAssert.Contains("Quân hàm", g.BuyWareWhy(npc, dt.T));
             c.Merit = 50000; StringAssert.Contains("điểm tích lũy", g.BuyWareWhy(npc, dt.T));
@@ -149,6 +172,11 @@ namespace LacKiem.Tests
             Assert.IsNull(Chars.EquipWhy(c, it), "đồ Đô Thống vừa đổi phải mặc được");
             // Tiên Phong cần quân hàm Tiên Phong (80.000 công trạng)
             var tp = s.Wares.First(w => Jx2Items.Get(w.T).LTier == 2); StringAssert.Contains("Tiên Phong", g.BuyWareWhy(npc, tp.T));
+            // Lôi Hổ Dũng Sĩ: 180 Huân chương anh hùng và 4.444 vàng, không xét quân hàm; mặc cần 120.000 công trạng
+            var ls = s.Wares.First(w => Jx2Items.Get(w.T).LBranch == "DũngSĩ"); Assert.AreEqual(4444 * 10000 * HanhCuoc.JX, ls.Price, 1e-6);
+            c.Merit = 0; c.Money = ls.Price; StringAssert.Contains("Huân chương", g.BuyWareWhy(npc, ls.T));
+            c.Mats[VanSuc.HUAN_CHUONG] = 180; var li = g.BuyWare(npc, ls.T); Assert.IsNotNull(li, g.BuyWareWhy(npc, ls.T));
+            Assert.AreEqual(0, g.HcHave(), 1e-9); StringAssert.Contains("công trạng", Chars.EquipWhy(c, li));
         }
 
         [Test]

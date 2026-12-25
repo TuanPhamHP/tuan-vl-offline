@@ -127,6 +127,9 @@ GOODS += [
     # Thiết Tinh cấp 1 2/1/30533, cấp 3 2/1/30535 (ô 54, 55; lật bài Kiếm Đãng, Vạn Kiếm Trũng, rương đồng; VanKiemTrungCards.TT1, TT3)
     ('thiet_tinh_cap_1', r'\image\item\other\ormeta_001a0.spr', 'Thiết Tinh cấp 1'),
     ('thiet_tinh_cap_3', r'\image\item\other\meta_003a0.spr', 'Thiết Tinh cấp 3'),
+    # Trang bị theo bộ (docs/thiet-ke/trang-bi-su-mon-chien-truong.md vòng 4): Ma Tinh 2/1/30497 ô 56 (TrangBiBo.MA_TINH), thưởng 7 lượt Tàng
+    # Kiếm, đổi sư môn bộ 4, 5; tranh lớn coll_027a1 theo other.txt, nhỏ hơn ô nên phóng lên
+    ('ma_tinh', r'\image\item\other\coll_027a1.spr', 'Ma Tinh', True),
 ]
 
 

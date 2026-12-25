@@ -56,10 +56,10 @@ Chỉ số: bộ 1–2 thiên về sinh lực, điểm tiềm năng; bộ 3 thê
 |---|---|---|
 | Vào hệ phái | tặng nguyên bộ 1: nón, áo, quần, vũ khí (`faction_master_main.lua` `join_route_main`) [S] | **[Đ] làm**: thay vũ khí bái sư hiện tại bằng bộ 1 của nhánh, đúng dáng |
 | Cửa hàng phái, 3 bậc | NPC bán đồ của phái (Tổ Văn Đạt, Yên Như, Diệp Tử Hinh, Đường Thiên Hải, Dương Bài Phong…), trả bằng **tiền**, điểm là điều kiện [S] | **[Đ] làm** ở Sứ giả môn phái (game chưa nạp bản đồ phái): đủ hàng và giá của `buysell.txt` + `goods.txt` |
-| Rương Boss sư môn | nón bộ 3 0,3%, ngọc bội 1 bộ 3 0,5%, quần bộ 2 1,6% mỗi rương, mỗi ngày nhặt 1 [S] | vòng sau (game chưa có Boss sư môn); tới lúc đó bộ 3 chỉ đủ 4/6 ô |
+| Rương Boss sư môn | nón bộ 3 0,3%, ngọc bội 1 bộ 3 0,5%, quần bộ 2 1,6% mỗi rương, mỗi ngày nhặt 1 [S] | chờ (gọi boss cần Võ Lâm bí lệnh của hệ thống sư đồ, game chưa có); tới lúc đó bộ 3 chỉ đủ 4/6 ô |
 | Kỹ năng sống | áo, vũ khí bộ 1–3 theo công thức may, rèn [S] | **[Đ]** game chưa có kỹ năng sống: cửa hàng bán thẳng áo, vũ khí bộ 3 với giá của công thức (600 và 1000 vàng), như cách vật phẩm nhiệm vụ làm từ kỹ năng sống được bán ở Ngự Các khóa |
-| Nâng bộ 3 → 4 | Đệ tử thợ rèn Lưu: món bộ 3 +7 + 4 Nữ Oa + 12 Hoàng Kim Đại Hồng Bao + 1100 vàng (ngọc bội: 1 + 15, không cần +7; vũ khí: 1 + 20), 100%, ra +0 [S; menu server đang comment, VNG có] | vòng sau, cần nguyên liệu Hoàng Kim Đại Hồng Bao |
-| Bộ 4, 5 đổi | Tụ Bảo Thương Nhân: bộ 4 300 Cổ Linh Thạch (vũ khí 375), bộ 5 600 (725), hoặc Ma Tinh + tiền [S] | vòng sau, cần nguồn Cổ Linh Thạch |
+| Nâng bộ 3 → 4 | Đệ tử thợ rèn Lưu: món bộ 3 +7 + 4 Nữ Oa + 12 Hoàng Kim Đại Hồng Bao + 1100 vàng (ngọc bội: 1 + 15, không cần +7; vũ khí: 1 + 20), 100%, ra +0 [S; menu server đang comment, VNG có] | không làm (menu server bị chú thích) |
+| Bộ 4, 5 đổi | Tụ Bảo Thương Nhân: bộ 4 300 Cổ Linh Thạch (vũ khí 375), bộ 5 600 (725); hoặc Ma Tinh + vàng: bộ 4 120 + 20 (vũ khí 200 + 30), bộ 5 180 + 30 (vũ khí 300 + 40) [S] | **[Đ] làm** bản Ma Tinh (vòng 4): Ma Tinh có từ thưởng 7 lượt Tàng Kiếm; bản Cổ Linh Thạch không làm vì server không phát Cổ Linh Thạch |
 | Sư Môn Mật Thất | 81 ải, vé 1 lệnh bài, tín vật đổi bộ 4, 5 [S; server tắt `do return end`] | không làm (server tắt) |
 
 Cửa hàng phái [S] (giá vàng, 1 vàng = 10.000 đồng):
@@ -117,7 +117,7 @@ Bộ: bậc 1–11 dùng chung cho mọi lưu phái (Đô Thống: độ bền t
 | **1. Nền** | Bộ sinh gắn dòng (sư môn bộ 1–5, chiến trường bậc), yêu cầu mặc (điểm sư môn, quân hàm, phe, công trạng) vào `items.tsv`; bỏ đồ hai dòng khỏi đồ rơi ngẫu nhiên và chợ bot; `EquipWhy`; trị số theo server cho đồ hai dòng; dòng bộ kích hoạt khi đánh trúng có tác dụng; dòng bộ chưa có loại hiệu ứng (tốc di chuyển, xác suất xuất chiêu) quy cho bộ | có (đồ rơi đổi) |
 | **2. Sư môn** | ~~Bộ 1 khi vào hệ phái~~ (đã làm cùng vòng 1); ~~cửa hàng phái 3 bậc ở Sứ giả môn phái (giá, điều kiện theo server); thẻ đồ ghi điều kiện~~; khối bộ đồ ở bảng Nhân vật (chưa làm, thẻ đồ đã có khối bộ) | có (bộ 1 lúc bái sư) |
 | **3. Chiến trường** | ~~Điểm, công trạng, điểm tích lũy theo công thức server khi xong trận; quân hàm theo mốc server; đổi Đô Thống, Tiên Phong, Tướng Quân, Nguyên Soái~~ (bàn đổi tạm gọi bằng lệnh chat, chuyển sang NPC báo danh khi chiến trường có NPC đó) | ít (auto không vào chiến trường) |
-| **4. Nâng bậc, bậc cao** | Nguyên liệu (Hoàng Kim Đại Hồng Bao, Thiên Cang Lệnh, Thiên Môn Kim Lệnh, Cổ Linh Thạch, Huân chương anh hùng, Cửu Thiên Vô Cực Đơn, Phi Yên Thạch, Thái Nhất Lệnh, Hỏa Phụng Linh) và nguồn của chúng; nâng bộ 3 → 4, đổi bộ 4/5; chuỗi nâng chiến trường; Hỏa Phụng trở lên (cấp 690/790 quy sang trùng sinh); Boss sư môn | tùy |
+| **4. Nâng bậc, bậc cao** | ~~Đổi bộ 4/5 bằng Ma Tinh (nguồn duy nhất còn chạy), Ma Tinh từ thưởng 7 lượt Tàng Kiếm; Lôi Hổ Dũng Sĩ bằng Huân chương anh hùng~~. Còn lại chờ hệ thống khác (mục Tiến độ vòng 4): chuỗi nâng chiến trường, Hỏa Phụng trở lên, Boss sư môn | không (auto không đổi đồ) |
 
 ### Tiến độ
 
@@ -142,6 +142,12 @@ Bộ: bậc 1–11 dùng chung cho mọi lưu phái (Đô Thống: độ bền t
   - Một trận thắng đủ tích cực cho khoảng 700 điểm tích lũy và 2.100 công trạng, trận thua khoảng 250 và 740. Lên Đô Thống và đổi món Đô Thống đầu tiên mất khoảng 8 ngày nếu thắng cả ba trận mỗi ngày, khoảng 3 tuần nếu thua hết.
   - Auto không vào chiến trường nên sim không đổi.
   - Thắng trận được 1 Huân chương anh hùng không khóa, hòa hay thua không có (`sign_up_npc.lua` `tYinXiongXunZhang`; món do phiên Kiếm Đãng nhập, tiệm Chiết Xung Xã và đồ Lôi Hổ dùng). Quân Công Chương (thua k, thắng k + 1) chưa có trong game.
+- **Vòng 4 (25/12/2026):** đọc nguồn từng nguyên liệu trong source server (ghi chú `research/trang-bi-bo/res-nguyenlieu.md`; một nguồn tính là còn chạy khi NPC được tạo, menu không bị chú thích, sự kiện còn bật trong `online_activites.txt`). Chỉ làm đường còn chạy:
+  - **Ma Tinh** (2,1,30497, `TrangBiBo.MA_TINH`, ô 56 của atlas món hàng, thẻ theo `other.txt`): nguồn còn chạy duy nhất là thưởng tham gia 7 lượt ở Sứ giả Tàng Kiếm, 10 viên mỗi ngày (`task_head.lua` dòng 3549 tới 3570). Game đã có lệnh nhận thưởng 7 lượt (`Game.ClaimSeven`), nay thêm 10 Ma Tinh không khóa; các phần khác của thưởng đó giữ như cũ.
+  - **Sư môn bộ 4, bộ 5:** server chỉ còn đường đổi bằng Ma Tinh (`item_mojing.lua` mở cửa hàng đổi 3, 6; `equip_shop_exchange.txt` dòng 343 tới 346): bộ 4 món thường 120 Ma Tinh + 20 vàng, vũ khí 200 + 30; bộ 5 180 + 30, vũ khí 300 + 40. Bày cùng cửa hàng sư môn ở Sứ giả môn phái, theo nhánh và giới tính người chơi [Đ: server mở bằng Ma Tinh ở mọi nơi]; đổi không cần điểm sư môn, mặc cần 10.000 (bộ 4), 12.000 (bộ 5). Một bộ 4 đủ sáu món cần 800 Ma Tinh, tức 80 ngày vượt đủ 7 lượt Tàng Kiếm.
+  - **Lôi Hổ Dũng Sĩ:** cửa hàng 3029 mở bằng chính Huân chương anh hùng (`item_yx_shop.lua`), mỗi món 180 Huân chương và 4.444 vàng, không xét quân hàm; mặc cần 120.000 công trạng và đúng phe. Bày ở bàn đổi thưởng chiến trường (NPC báo danh, lệnh "ctdoi") [Đ]. Huân chương có từ trận thắng (1 mỗi trận) và lật bài Kiếm Đãng.
+  - **Không làm vì server không có đường nhận:** Cổ Linh Thạch chỉ GM cho (nên đổi bộ 4, 5 ở Tụ Bảo Thương Nhân và loại Cổ Linh Thạch + Mảnh Tinh Ngấn không dùng được); nâng bộ 3 lên 4 và chế tạo bộ 4 Hoàng Kim bị chú thích trong menu; Thái Nhất Lệnh trọng số 0 (Hỏa Phụng không nâng được); Thanh Long, Uy Hổ, Chu Tước, Thần Ưng không NPC nào mở.
+  - **Chờ hệ thống khác của game:** chuỗi nâng Thương Ưng, Ngự Long, Chiêu Thánh, Đại Nguyên Soái, Lôi Hổ Tướng, Soái cần Thiên Cang Lệnh, Thiên Môn Kim Lệnh (Lương Sơn, Địa Huyền Cung, Vạn Kiếm Trũng), Cửu Thiên Vô Cực Đơn (Ngự Các 3.000 Xu), Thiên Thạch Tinh Thạch (tách đồ +11 trở lên), Hồng Bao (nạp vàng vào bao trống); Hỏa Phụng Linh cần bang hội; Boss sư môn gọi bằng Võ Lâm bí lệnh (đổi bằng Bổng lộc của hệ thống sư đồ), rương chỉ mở thứ 6 tới chủ nhật sau khi báo danh. Có các phó bản, hệ thống đó thì nối tiếp theo ghi chú nghiên cứu.
 
 ## 5. Chưa làm, chờ sau
 
