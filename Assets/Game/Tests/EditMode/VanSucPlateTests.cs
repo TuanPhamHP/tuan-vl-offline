@@ -29,12 +29,12 @@ namespace LacKiem.Tests
             // g_tItem_NB: 5 Linh Hoạt cấp 2, 5 Hoàn Mỹ cấp 3, 5 Hoàn Mỹ cấp 4 cho chọn; 10 Khắc Bản Vỡ (g_tItem) mở ngẫu nhiên
             Assert.AreEqual(15, VanSuc.PLATES.Count(VanSuc.Choosable));
             foreach (var p in VanSuc.PLATES) Assert.AreEqual(p.Kind != "vo", VanSuc.Choosable(p), VanSuc.PlateId(p));
-            // Dòng 2 của script theo ô, bỏ kèm độc sát (15), cổ độc (16), vô cụ (20), phá địch (21); hai dòng kích hoạt của áo (23, 24) có tác
-            // dụng từ vòng F3
+            // Dòng 2 của script theo ô, bỏ kèm độc sát (15), cổ độc (16); hai dòng kích hoạt của áo (23, 24) có tác dụng từ vòng F3, vô cụ (20),
+            // phá địch (21) của trang sức từ khi game có điểm Phá Địch, Vô Cụ
             var dau = Range(1, 14).Concat(new[] { 17, 18, 19 }).ToArray();
             var ao = Range(1, 14).Concat(new[] { 17, 18, 23, 24 }).ToArray();
             var quan = Range(1, 14).Concat(new[] { 17, 18, 22 }).ToArray();
-            var nhan = Range(1, 14).Concat(new[] { 17, 18 }).ToArray();
+            var nhan = Range(1, 14).Concat(new[] { 17, 18, 20, 21 }).ToArray();
             foreach (var lvl in new[] { "lh2", "hm3", "hm4" })
             {
                 CollectionAssert.AreEqual(dau, Nos(Plate("kb_" + lvl + "_dau"), 2), lvl + " đầu");

@@ -56,8 +56,8 @@ namespace LacKiem.Tests
             // Hai dòng có tác dụng ở cấp món 1–4 nên rút được, chọn được ở khắc bản áo
             for (int tier = 1; tier <= 4; tier++) { Assert.IsTrue(VanSuc.Live(VanSuc.LineAt(2, 23), tier)); Assert.IsTrue(VanSuc.Live(VanSuc.LineAt(2, 24), tier)); }
             CollectionAssert.IsSubsetOf(new[] { 23, 24 }, VanSuc.PlateChoices(VanSuc.PlateOf("kb_hm4_ao"), 2).Select(l => l.No));
-            // Bốn dòng kèm độc sát, cổ độc, vô cụ, phá địch vẫn chưa có tác dụng
-            foreach (var no in new[] { 15, 16, 20, 21 }) Assert.IsFalse(VanSuc.Live(VanSuc.LineAt(2, no), 1), "dòng 2." + no);
+            // Hai dòng kèm độc sát, cổ độc vẫn chưa có tác dụng (vô cụ, phá địch có từ khi game có điểm Phá Địch, Vô Cụ)
+            foreach (var no in new[] { 15, 16 }) Assert.IsFalse(VanSuc.Live(VanSuc.LineAt(2, no), 1), "dòng 2." + no);
         }
 
         [Test]

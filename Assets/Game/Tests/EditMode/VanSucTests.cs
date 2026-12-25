@@ -72,9 +72,10 @@ namespace LacKiem.Tests
             CollectionAssert.AreEqual(new[] { 0, 0, 25, 0 }, VanSuc.LineAt(2, 22).W, "giảm thọ thương chỉ ở quần");
             CollectionAssert.AreEqual(new[] { 0, 0, 0, 25 }, VanSuc.LineAt(2, 21).W, "phá địch chỉ ở trang sức");
             CollectionAssert.AreEqual(new[] { "810", "1174", "14410", "14857" }, VanSuc.LineAt(1, 1).Attr);
-            // Dòng game chưa có hiệu ứng nào thì không rút: độc sát kích hoạt, vô cụ, phá địch; hai dòng kích hoạt khi bị đánh, khi đánh có từ vòng F
-            foreach (var no in new[] { 15, 16, 20, 21 }) Assert.IsFalse(VanSuc.Live(VanSuc.LineAt(2, no), 1), "dòng 2." + no);
-            foreach (var no in new[] { 1, 6, 11, 12, 17, 18, 19, 22, 23, 24 }) Assert.IsTrue(VanSuc.Live(VanSuc.LineAt(2, no), 1), "dòng 2." + no);
+            // Dòng game chưa có hiệu ứng nào thì không rút: kèm độc sát, kèm cổ độc; hai dòng kích hoạt khi bị đánh, khi đánh có từ vòng F, vô cụ,
+            // phá địch từ khi game có điểm Phá Địch, Vô Cụ
+            foreach (var no in new[] { 15, 16 }) Assert.IsFalse(VanSuc.Live(VanSuc.LineAt(2, no), 1), "dòng 2." + no);
+            foreach (var no in new[] { 1, 6, 11, 12, 17, 18, 19, 20, 21, 22, 23, 24 }) Assert.IsTrue(VanSuc.Live(VanSuc.LineAt(2, no), 1), "dòng 2." + no);
             // Rút nhiều lần: dòng 2 "tất cả thuộc tính" chỉ ra trên mũ
             int muAll = 0;
             foreach (var id in new[] { "116_11", "113_11", "114_11", "115_11", "117_11" })
@@ -83,7 +84,7 @@ namespace LacKiem.Tests
                     var it = VanSuc.Make(P(id), 1, s + 1, new Rng(s * 13 + 5));
                     bool all = it.Affix.Any(a => a.K == "allPot5");
                     if (id == "116_11") { if (all) muAll++; } else Assert.IsFalse(all, id + " ra dòng tất cả thuộc tính");
-                    Assert.IsFalse(it.Affix.Any(a => VanSuc.LineOf(a.J)?.Zone == 2 && new[] { 15, 16, 20, 21 }.Contains(VanSuc.LineOf(a.J).No)), "rút phải dòng chưa có tác dụng");
+                    Assert.IsFalse(it.Affix.Any(a => VanSuc.LineOf(a.J)?.Zone == 2 && new[] { 15, 16 }.Contains(VanSuc.LineOf(a.J).No)), "rút phải dòng chưa có tác dụng");
                 }
             Assert.Greater(muAll, 0, "mũ có lúc ra dòng tất cả thuộc tính");
         }
@@ -129,8 +130,9 @@ namespace LacKiem.Tests
             // Sát thương 789 "150;50" Vô Hạ (cấp dòng 3): (150 + 100)/10 = 25; tỉ lệ nội ngoại công 790 "15;5" Vỡ: 1,5% mỗi loại
             Assert.AreEqual(25, V(VanSuc.MakeWith(P("113_11"), 2, 1, 0, 11), "dmg"));
             var pm = VanSuc.MakeWith(P("113_11"), 0, 1, 0, 12); Assert.AreEqual(0.015, V(pm, "patkP"), 1e-9); Assert.AreEqual(0.015, V(pm, "matkP"), 1e-9);
-            // Vô cụ, phá địch: game chưa có nên không có hiệu ứng nào
-            Assert.AreEqual(0, VanSuc.Effects("14126", 1).Count); Assert.AreEqual(0, VanSuc.Effects("795", 1).Count);
+            // Vô cụ 14126 "200;100", phá địch 795 "100;70" cấp dòng 1: điểm engine 20 và 10
+            var vc = VanSuc.Effects("14126", 1); Assert.AreEqual(1, vc.Count); Assert.AreEqual("voCu", vc[0].K); Assert.AreEqual(20, vc[0].V);
+            var pd = VanSuc.Effects("795", 1); Assert.AreEqual(1, pd.Count); Assert.AreEqual("phaDich", pd[0].K); Assert.AreEqual(10, pd[0].V);
         }
 
         [Test]
@@ -163,7 +165,7 @@ namespace LacKiem.Tests
         public void ThuongBoChiKhiDuNamMon()
         {
             var g = NewGame(); var c = g.C;
-            // Long Văn cấp 4 (32340): công 10%, công mọi hệ 10, phá địch 50 (chưa có trong game)
+            // Long Văn cấp 4 (32340): công 10%, công mọi hệ 10, phá địch 50
             var ids = new[] { "116_26", "113_27", "114_28", "115_29", "117_30" };
             var its = ids.Select(id => Bare(c, id)).ToList();
             for (int i = 0; i < 4; i++) c.Equip[VanSuc.SLOTS[i]] = its[i];
@@ -174,21 +176,23 @@ namespace LacKiem.Tests
             CollectionAssert.AreEqual(new double[] { 10, 10, 10, 10, 10 }, s5.EleAtk, "đủ năm món: công mọi hệ +10");
             Assert.Greater(s5.Patk, s4.Patk, "công +10%"); Assert.Greater(s5.Matk, s4.Matk);
             var lv = VanSuc.SuitLive(32340);
-            CollectionAssert.AreEqual(new[] { "patkP", "matkP", "ea_all" }, lv.Select(a => a.K), "phá địch chưa có nên bỏ");
-            CollectionAssert.AreEqual(new[] { 0.1, 0.1, 10 }, lv.Select(a => a.V));
+            CollectionAssert.AreEqual(new[] { "patkP", "matkP", "ea_all", "phaDich" }, lv.Select(a => a.K));
+            CollectionAssert.AreEqual(new[] { 0.1, 0.1, 10, 50 }, lv.Select(a => a.V));
+            Assert.AreEqual(s4.PhaDich + 50, s5.PhaDich, "đủ năm món: Phá Địch +50");
             // Điểm thủ theo hệ của từng món cấp 4 (+0 là 40): Kim (mũ), Mộc (áo), Thủy (quần), Hỏa, Thổ (trang sức)
             CollectionAssert.AreEqual(new double[] { 40, 40, 40, 40, 40 }, s5.EleDef);
             // Một món của bộ khác (Phượng Văn 32341) thì không bật
             c.Equip[VanSuc.TSUC2] = Bare(c, "117_35");
             CollectionAssert.AreEqual(new double[] { 0, 0, 0, 0, 0 }, Chars.CalcStats(c).EleAtk, "khác bộ không bật");
-            // Đủ năm món Phượng Văn cấp 4: sinh lực 20%, thủ mọi hệ 10, vô cụ 60 (chưa có)
+            // Đủ năm món Phượng Văn cấp 4: sinh lực 20%, thủ mọi hệ 10, vô cụ 60
             var fv = new[] { "116_31", "113_32", "114_33", "115_34", "117_35" };
             for (int i = 0; i < 4; i++) c.Equip[VanSuc.SLOTS[i]] = Bare(c, fv[i]);
             c.Equip.Delete(VanSuc.TSUC2); var f4 = Chars.CalcStats(c);
             c.Equip[VanSuc.TSUC2] = Bare(c, fv[4]); var f5 = Chars.CalcStats(c);
             Assert.Greater(f5.HpMax, f4.HpMax, "sinh lực +20%");
             CollectionAssert.AreEqual(new double[] { 50, 50, 50, 50, 50 }, f5.EleDef, "thủ mọi hệ +10 trên điểm thủ 40 của từng hệ");
-            var fl = VanSuc.SuitLive(32341); CollectionAssert.AreEqual(new[] { "hpP", "ed_all" }, fl.Select(a => a.K)); CollectionAssert.AreEqual(new[] { 0.2, 10 }, fl.Select(a => a.V));
+            Assert.AreEqual(f4.VoCu + 60, f5.VoCu, "đủ năm món: Vô Cụ +60");
+            var fl = VanSuc.SuitLive(32341); CollectionAssert.AreEqual(new[] { "hpP", "ed_all", "voCu" }, fl.Select(a => a.K)); CollectionAssert.AreEqual(new[] { 0.2, 10, 60 }, fl.Select(a => a.V));
             // Món cấp 1–3 không có bộ: đủ năm món cũng không thưởng
             var l1 = new[] { "116_11", "113_12", "114_13", "115_14", "117_15" };
             for (int i = 0; i < 5; i++) c.Equip[VanSuc.SLOTS[i]] = Bare(c, l1[i]);

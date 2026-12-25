@@ -59,10 +59,10 @@ namespace LacKiem.Tests
             Assert.AreEqual(3, lv.Count);
             Assert.AreEqual(("Ngoại công +10,0%, Nội công +10,0%", true), lv[0]);
             Assert.AreEqual(("Công ngũ hành +10", true), lv[1]);
-            Assert.AreEqual(("Điểm Phá Địch 50", false), lv[2]);
+            Assert.AreEqual(("Điểm Phá Địch +50", true), lv[2]);
             var pv = VanSuc.SuitTexts(VanSuc.Suit(32341));
             Assert.AreEqual(("Thủ ngũ hành +10", true), pv[1]);
-            Assert.AreEqual(("Điểm vô cụ 60", false), pv[2]);
+            Assert.AreEqual(("Điểm Vô Cụ +60", true), pv[2]);
             foreach (var s in VanSuc.SUITS) foreach (var (txt, _) in VanSuc.SuitTexts(s)) Assert.IsFalse(txt.Contains("/") || txt.Contains("_"), s.Name + ": " + txt);
         }
 

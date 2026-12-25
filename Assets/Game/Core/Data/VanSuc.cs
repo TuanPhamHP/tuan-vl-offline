@@ -236,10 +236,12 @@ namespace LacKiem.Data
             ["state_element_metal_defend_point_add"] = ("ed_kim", 1), ["state_element_wood_defend_point_add"] = ("ed_moc", 1),
             ["state_element_water_defend_point_add"] = ("ed_thuy", 1), ["state_element_fire_defend_point_add"] = ("ed_hoa", 1),
             ["state_element_earth_defend_point_add"] = ("ed_tho", 1), ["state_element_all_defend_point_add"] = ("ed_all", 1),
+            // Phá Địch, Vô Cụ (dòng 2.21, 2.20 và thưởng bộ): điểm engine, Game.Hit áp công thức (Jx2Attrs.CURVE phaDich, voCu)
+            ["state_destiny_attack_point_add"] = ("phaDich", 1), ["state_destiny_armor_point_add"] = ("voCu", 1),
         };
         /// <summary>
         /// Khóa chỉ số game và hệ số của một hiệu ứng: chỉ hiệu ứng phát sinh khi mặc (điều kiện 0), ALIAS rồi Jx2Attrs.MagicKey (khóa phải có
-        /// trong Jx2Attrs.CURVE). false là hiệu ứng game chưa có (phá địch, vô cụ, độc sát kích hoạt khi đánh trúng) hoặc hiệu ứng kích hoạt
+        /// trong Jx2Attrs.CURVE). false là hiệu ứng game chưa có (độc sát kích hoạt khi đánh trúng) hoặc hiệu ứng kích hoạt
         /// (state_..._2_magic, Effects dựng riêng theo TRIGS)
         /// </summary>
         static bool KeyOf(VsEff e, out string key, out double m)
