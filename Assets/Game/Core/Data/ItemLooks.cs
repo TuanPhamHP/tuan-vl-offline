@@ -381,6 +381,9 @@ namespace LacKiem.Data
             [WeaponKf.PHU] = new GoodsLook { Name = "Giám định phù cấp 7", Kind = "Phù Chỉ", Desc = "Có thể giám định trang bị và vũ khí cấp 7 trở xuống.", Art = "jx2goods:91", Quality = 2 },
             [WeaponKf.BAN_LONG] = new GoodsLook { Name = "Bàn Long bích", Kind = "Thần bí", Desc = "Trên có khắc hoa văn hình Rồng. Nhấp chuột phải để đổi 35 tiền Vàng.", Art = "jx2goods:92", Quality = 3 },
             [WeaponKf.TAY_TUY] = new GoodsLook { Name = "Tẩy Tủy đơn", Kind = "Dược phẩm", Desc = "Giúp hồi phục gân cốt, phân phối lại 5 điểm tiềm năng tùy ý.", Art = "jx2goods:93", Quality = 3 },
+            // Tinh lực (Data/TinhLuc.cs): Tinh Lực Hoàn 2/1/30555 ô 102, Tiểu Tinh Lực Hoàn 2/1/30556 ô 103 (other.txt 1913, 1914)
+            [TinhLuc.HOAN] = new GoodsLook { Name = "Tinh Lực Hoàn", Kind = "Thần bí", Desc = "Sau khi sử dụng sẽ khôi phục 100 điểm Tinh Lực của nhân vật, không thể vượt quá giới hạn.", Art = "jx2goods:102", Quality = 3 },
+            [TinhLuc.TIEU_HOAN] = new GoodsLook { Name = "Tiểu Tinh Lực Hoàn", Kind = "Thần bí", Desc = "Sau khi sử dụng sẽ khôi phục 20 điểm Tinh Lực của nhân vật, không thể vượt quá giới hạn.", Art = "jx2goods:103", Quality = 2 },
         };
         /// <summary>Món hàng thời trang (Data/ThoiTrang.LOOKS: tủ áo, Vé Tiếu Y, gói ngoại trang) ghép vào GOODS_LOOKS ngay sau khi dựng bảng</summary>
         internal static readonly bool TtLooks = AddLooks(ThoiTrang.LOOKS);

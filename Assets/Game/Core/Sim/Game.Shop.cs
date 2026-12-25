@@ -144,6 +144,7 @@ namespace LacKiem.Sim
             if (id == TrangBiBoCt.CUU_THIEN) return CuuThienWhy();
             if (BossSuMon.OfBag(id) != null) return BsmBagWhy(id);
             if (id == WeaponKf.BAN_LONG) return BanLongWhy();
+            if (TinhLuc.Gain(id) > 0) return TinhLucPillWhy(id);
             if (id == TrangBiBoCt.BKHB_TRONG && C.Money < TrangBiBo.Money(TrangBiBoCt.BKHB_VANG)) return "Cần " + Economy.Money(TrangBiBo.Money(TrangBiBoCt.BKHB_VANG)) + " để nạp vào bao.";
             return null;
         }
@@ -190,6 +191,7 @@ namespace LacKiem.Sim
             // Túi tùy thân của boss sư môn (*_baoguo.lua): một dòng thưởng (Sim/Game.BossSuMon.cs)
             if (BossSuMon.OfBag(id) != null) { BsmBagOpen(id); Rev++; return true; }
             if (id == WeaponKf.BAN_LONG) { BanLongUse(); Rev++; return true; }
+            if (TinhLuc.Gain(id) > 0) { TinhLucAdd(TinhLuc.Gain(id)); Rev++; return true; }
             if (id == TrangBiBoCt.NGAN_PHIEU) { m[TrangBiBoCt.XU] = Math.Max(0, m[TrangBiBoCt.XU]) + TrangBiBoCt.NGAN_PHIEU_XU; Log("Đổi Hoàng Kim Đại Ngân Phiếu: nhận " + Js.Num(TrangBiBoCt.NGAN_PHIEU_XU) + " Vật phẩm Xu.", "good"); Rev++; return true; }
             if (id == TrangBiBo.HB_DAY) { C.Money += TrangBiBo.Money(TrangBiBo.HB_VANG); Log("Mở Hoàng Kim Đại Hồng Bao: nhận " + Economy.Money(TrangBiBo.Money(TrangBiBo.HB_VANG)) + ".", "good"); Rev++; return true; }
             var vsPlate = VanSuc.PlateOf(id); if (vsPlate != null) { VsOpenRandom(vsPlate, locked); Rev++; return true; }

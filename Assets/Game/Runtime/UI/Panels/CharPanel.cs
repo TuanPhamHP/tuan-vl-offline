@@ -162,6 +162,11 @@ namespace LacKiem.Runtime.UI
             foreach (var id in PT_IDS) pts.Add(PointRow(g, id, false));
             scroll.Add(pts);
             if (ptSel != null) scroll.Add(TierTable(g, ptSel, false));
+            /* ---- Tinh lực (Data/TinhLuc.cs): vé vào phó bản, mỗi 10 phút hồi 1 điểm ---- */
+            double tlMax = g.TinhLucMax, tlNext = g.TinhLucNext;
+            scroll.Add(GearUi.SecHead("Tinh Lực", tlMax > 0 ? Fmt.Num(g.TinhLucNow) + " / " + Fmt.Num(tlMax) : "chưa có"));
+            scroll.Add(UiB.Note(tlMax <= 0 ? "Cấp " + Fmt.Num(TinhLuc.LVL_MIN) + " trở lên mới có Tinh Lực, dùng làm vé vào phó bản."
+                : "Mỗi 10 phút hồi phục 1 điểm Tinh Lực, kể cả lúc rời game" + (tlNext > 0 ? $"; điểm kế sau {Fmt.Dur(tlNext)}" : "; đang đầy") + ". Vạn Kiếm Trũng tốn 15, Thái Nhất Tháp, Lương Sơn, Địa Huyền Cung tốn 20 mỗi lượt.", 12));
             /* ---- Hành trình ---- */
             scroll.Add(GearUi.SecHead("Hành trình"));
             var hg = Grid2();

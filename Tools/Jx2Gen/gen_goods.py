@@ -189,6 +189,9 @@ GOODS += [
     ('tt_vip_tuong_kien_hoan', r'\image\item\other\藏剑衣宝箱(d).spr', 'Ngoại trang VIP Tương Kiến Hoan'),
     ('tt_vip_thieu_nien_du', r'\image\item\other\藏剑裤宝箱(d).spr', 'Ngoại trang VIP Thiếu Niên Du'),
     ('tt_khiem_vu_bao', r'\image\item\other\coll_038a0.spr', 'Khiêm Vũ Ngoại Trang Bao'),
+    # Tinh lực (Data/TinhLuc.cs), ô 102, 103: Tinh Lực Hoàn 2/1/30555, Tiểu Tinh Lực Hoàn 2/1/30556 (other.txt 1913, 1914)
+    ('tinh_luc_hoan', r'\image\item\usable\heal_030a0.spr', 'Tinh Lực Hoàn'),
+    ('tieu_tinh_luc_hoan', r'\image\item\usable\heal_031a0.spr', 'Tiểu Tinh Lực Hoàn'),
 ]
 
 

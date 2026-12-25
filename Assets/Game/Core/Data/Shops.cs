@@ -126,6 +126,8 @@ namespace LacKiem.Data
             WeaponKf.BAN_LONG, WeaponKf.TAY_TUY,
             // Ngoại trang (docs/thiet-ke/thoi-trang.md mục 5): ba gói VIP và Khiêm Vũ Ngoại Trang Bao ở Kỳ Trân Các, hai rương hôn lễ ở Tình Duyên
             ThoiTrang.VIP_AH, ThoiTrang.VIP_TKH, ThoiTrang.VIP_TND, ThoiTrang.KHIEM_VU, ThoiTrang.HL_Y, ThoiTrang.HL_TS,
+            // Tinh Lực Hoàn, Tiểu Tinh Lực Hoàn: Ngự Các JX2 mục Bảo Đường (Data/TinhLuc.cs)
+            TinhLuc.HOAN, TinhLuc.TIEU_HOAN,
         };
         /// <summary>
         /// Vật phẩm nhiệm vụ JX2 làm từ kỹ năng sống (Bánh Ngô, Linh Phù Chỉ, Chu Sa…): game chưa có kỹ năng sống nên bán ở Ngự Các khóa giá
@@ -148,6 +150,8 @@ namespace LacKiem.Data
             [TrangBiBoCt.TUI_TTTT] = 1800, [TrangBiBoCt.CUU_THIEN] = 3000, [TrangBiBoCt.BKHB_TRONG] = 80, [TrangBiBoCt.DINH_HON] = 2000, [TrangBiBoCt.NGAN_PHIEU] = 1000,
             // Bàn Long Bích 35 xu (ib.txt dòng 25); Tẩy Tủy Đơn server không bán, 140 xu bằng giá 4 Bàn Long Bích (chủ dự án chốt 25/12/2026 [Đ])
             [WeaponKf.BAN_LONG] = 35, [WeaponKf.TAY_TUY] = 140,
+            // Tinh Lực Hoàn 100 xu, Tiểu Tinh Lực Hoàn 20 xu (ib.txt dòng 48, 49)
+            [TinhLuc.HOAN] = 100, [TinhLuc.TIEU_HOAN] = 20,
             // Túi Trang Bị Kim Xà: 150 xu (tin VNG 6376, 6/2013)
             [KimXa.BAG] = KimXa.BAG_XU,
             // Lưu Kim 80 xu, Thiên Văn Thạch 50 xu (tin VNG hỗ trợ nguyên liệu cường hóa Văn Sức, 2018)
@@ -291,7 +295,9 @@ namespace LacKiem.Data
             // Túi tùy thân của bảy boss sư môn mở ra một dòng thưởng
             || BossSuMon.OfBag(id) != null
             // Bàn Long Bích đổi 35 vàng (giới hạn lần mỗi ngày theo cấp); hộp vũ khí chưa giám định, Tẩy Tủy Đơn chọn ở Túi đồ (BagPanel)
-            || id == WeaponKf.BAN_LONG;
+            || id == WeaponKf.BAN_LONG
+            // Thuốc tinh lực (Data/TinhLuc.cs)
+            || id == TinhLuc.HOAN || id == TinhLuc.TIEU_HOAN;
         /// <summary>
         /// Món mở trang hành trang mở rộng thứ hai (vật phẩm 2/1/31527 "Mở rộng hành trang" của JX2: "Dùng xong sẽ mở trang hành trang mở rộng
         /// thứ hai"); tên, lời dẫn, tranh của agent thiết kế (Túi Không Đáy Lắm). Bán ở Ngự Các mục Thông Thiên cạnh món mở rộng rương
@@ -338,6 +344,7 @@ namespace LacKiem.Data
             if (id == TrangBiBoCt.CUU_THIEN) return "Dùng (một lần mỗi nhân vật): lên cấp " + Js.Num(TrangBiBoCt.CT_CAP) + ", " + Js.Num(TrangBiBoCt.CT_DANH_VONG) + " danh vọng, " + Js.Num(TrangBiBoCt.CT_SU_MON) + " điểm sư môn, " + Js.Num(TrangBiBoCt.CT_CONG_TRANG) + " công trạng (Đô Thống). Cũng là nguyên liệu nâng Lôi Hổ Nguyên Soái.";
             if (BossSuMon.OfBag(id) != null) return "Dùng (đã vào lưu phái): mở ra một món, 30% là mật tịch trung cấp của phái boss; còn lại vũ khí cấp 76 của lưu phái mình kèm kinh nghiệm, đồ sư môn bộ 2, 3, tàn quyển trấn phái hay Sổ tay chế tạo vũ khí.";
             if (id == WeaponKf.BAN_LONG) return "Dùng: đổi " + Js.Num(WeaponKf.BL_VANG) + " vàng. Mỗi ngày dùng được số lần theo cấp (tới cấp 75 có giới hạn, từ cấp 76 không giới hạn). Cũng trả thay Kích hoạt vũ khí cấp 76.";
+            if (TinhLuc.Gain(id) > 0) return "Dùng: hồi " + Js.Num(TinhLuc.Gain(id)) + " điểm Tinh Lực, không vượt trần (Tinh Lực là vé vào phó bản, mỗi 10 phút tự hồi 1 điểm).";
             if (id == WeaponKf.TAY_TUY) return "Dùng: trả 5 điểm đã cộng của một tiềm năng gốc để cộng lại. Cũng trả thay Kích hoạt cao cấp vũ khí cấp 76.";
             if (WeaponKf.Box(id) != null) return "Kích hoạt ở Túi đồ: ba mức thường, kỹ, cao cấp; mức kỹ, cao cấp ra nhiều dòng hơn nhưng có thể làm hỏng vũ khí.";
             if (id == WeaponKf.THIEN_THACH || id == WeaponKf.PHU) return "Vật liệu Kích hoạt vũ khí cấp 76 chưa giám định.";
