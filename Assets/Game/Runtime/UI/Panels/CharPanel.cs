@@ -419,7 +419,7 @@ namespace LacKiem.Runtime.UI
                 p.Label = "Công trạng"; p.Art = side ? Points.RankArt(c.Side, t) : "cong_trang"; p.Off = !side;
                 p.Bar = c.Side == Points.SIDE_TONG ? SIDE_TONG : c.Side == Points.SIDE_LIEU ? SIDE_LIEU : Theme.TX4;
                 p.Tier = side ? Points.RANKS[t] : "Chưa chọn phe"; p.Num = side ? Fmt.Num(c.Merit) : "—";
-                if (side) { p.Sub = "tiêu được " + Fmt.Num(c.MeritSpend); p.SubCol = Theme.OK; p.Badge = Points.SideName(c.Side); p.BadgeCol = p.Bar; }
+                if (side) { p.Sub = "tích lũy " + Fmt.Num(c.MeritSpend); p.SubCol = Theme.OK; p.Badge = Points.SideName(c.Side); p.BadgeCol = p.Bar; }
             }
             return p;
         }
@@ -489,7 +489,7 @@ namespace LacKiem.Runtime.UI
                 bool side = !string.IsNullOrEmpty(c.Side); string sd = side ? c.Side : Points.SIDE_TONG;
                 n = Points.RANKS.Length; cur = side ? (Points.RANK_MARKS != null ? Points.TierAt(Points.RANK_MARKS, c.Merit) : 0) : -1;
                 name = i => Points.RANKS[i]; at = i => Points.RANK_MARKS != null ? Fmt.Num(Points.RANK_MARKS[i]) : "";
-                art = i => Points.RankArt(sd, i); note = side ? "Tiêu được " + Fmt.Num(c.MeritSpend) : "Chưa chọn phe.";
+                art = i => Points.RankArt(sd, i); note = side ? "Điểm tích lũy chiến trường " + Fmt.Num(c.MeritSpend) : "Chưa chọn phe.";
             }
             if (note != null) { var nl = Lbl(note, compact ? 10 : 11, Theme.TX3); nl.style.marginBottom = 2; box.Add(nl); }
             for (int i = 0; i < n; i++)

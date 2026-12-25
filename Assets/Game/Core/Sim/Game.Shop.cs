@@ -179,6 +179,7 @@ namespace LacKiem.Sim
         /// </summary>
         public NpcShop ShopOf(string npcId)
         {
+            if (npcId == ChienTruong.AWARD_NPC) return BfAwardShop();
             var own = Jx2Shops.Of(npcId); if (own != null) return own;
             return SectTasks.IsEnvoy(World.Npc(npcId)) && C.Sect != "tanthu" ? Jx2Shops.SectShop(C.Sect) : null;
         }
@@ -188,20 +189,57 @@ namespace LacKiem.Sim
             var s = ShopOf(npcId); if (s == null) return "NPC này không bán trang bị.";
             var w = Array.Find(s.Wares, x => x.T == t); var tp = Jx2Items.Get(t);
             if (w == null || tp == null) return "Cửa hàng không bày món này.";
-            if (!NearNpc(npcId)) return "Phải đứng gần " + (World.Npc(npcId)?.Name ?? "chủ tiệm") + ".";
+            bool award = s.Id.StartsWith("ct:");
+            if (!award && !NearNpc(npcId)) return "Phải đứng gần " + (World.Npc(npcId)?.Name ?? "chủ tiệm") + ".";
             if (w.Sumon > (C.Sumon?.Pts ?? 0)) return "Cần " + Js.Num(w.Sumon) + " điểm sư môn mới mua được.";
             if (Chars.BagFull(C)) return "Túi đồ đã đầy.";
+            var a = award ? ChienTruong.AwardOf(tp.LTier) : null;
+            if (a != null)
+            {
+                if (Bf != null) return "Đang trong trận, rời chiến trường rồi mới đổi thưởng.";
+                if (Chars.RankOf(C) < a.Rank) return "Quân hàm còn thấp, cần " + Points.RANKS[(int)a.Rank - 1] + " trở lên.";
+                if (C.MeritSpend < a.Pts) return "Cần " + Js.Num(a.Pts) + " điểm tích lũy chiến trường.";
+            }
             if (C.Money < w.Price) return "Không đủ tiền.";
+            if (a != null && NuOaHave() < a.NuOa) return "Cần " + Js.Num(a.NuOa) + " Nữ Oa Tinh Thạch.";
             return null;
+        }
+        /// <summary>Số Nữ Oa Tinh Thạch trong hành trang, cả khóa lẫn không khóa</summary>
+        public double NuOaHave() => GoodsHave(Jx2Books.K_NU_OA, true) + GoodsHave(Jx2Books.K_NU_OA, false);
+        NpcShop bfShop; string bfShopKey;
+        /// <summary>
+        /// Bàn đổi thưởng chiến trường của phe người chơi (newbattles/battleaward.lua): trang bị Đô Thống, Tiên Phong, Tướng Quân, Nguyên Soái
+        /// hợp giới tính, giá vàng theo ChienTruong.AWARD; quân hàm, điểm tích lũy, Nữ Oa xét ở BuyWareWhy. Null khi chưa chọn phe
+        /// </summary>
+        NpcShop BfAwardShop()
+        {
+            var c = C; if (string.IsNullOrEmpty(c.Side) || !Jx2Items.Loaded) return null;
+            int sex = c.Gender == "nu" ? 2 : 1, body = sex == 2 ? 3 : 1; string key = c.Side + sex;
+            if (bfShop != null && bfShopKey == key) return bfShop;
+            var w = new List<ShopWare>();
+            foreach (var a in ChienTruong.AWARD)
+                foreach (var t in Jx2Items.ALL)
+                    if (t.Line == "ct" && t.LTier == a.LTier && t.Side == c.Side && (t.Sex == 0 || t.Sex == sex) && (t.Body == 0 || t.Body == body))
+                        w.Add(new ShopWare(t.Id, ChienTruong.AwardMoney(a)));
+            bfShopKey = key; return bfShop = new NpcShop { Id = "ct:" + c.Side, Name = "Đổi thưởng chiến trường", Wares = w.ToArray() };
         }
         /// <summary>Mua món t (mã mẫu JX2) ở cửa hàng của NPC: trừ tiền, món trắng phẩm Thường vào túi (Items.FromTpl); trả món đã mua hoặc null</summary>
         public Item BuyWare(string npcId, string t)
         {
             if (BuyWareWhy(npcId, t) != null) return null;
-            var c = C; var w = Array.Find(ShopOf(npcId).Wares, x => x.T == t);
+            var c = C; var s = ShopOf(npcId); var w = Array.Find(s.Wares, x => x.T == t); var tp = Jx2Items.Get(t);
             c.Money -= w.Price;
-            var it = Items.FromTpl(Jx2Items.Get(t), c.NextId++, c.Sect); c.Bag.Add(it);
-            Log("Mua " + it.Name + ", " + Economy.Money(w.Price) + ".", "good");
+            var a = s.Id.StartsWith("ct:") ? ChienTruong.AwardOf(tp.LTier) : null;
+            if (a != null)
+            {
+                // Đổi thưởng chiến trường: trừ điểm tích lũy, Nữ Oa Tinh Thạch (khóa trước) như BTA_CheckCondition
+                c.MeritSpend -= a.Pts;
+                string lk = Shops.MatKey(Jx2Books.K_NU_OA, true), fk = Shops.MatKey(Jx2Books.K_NU_OA, false);
+                double need = a.NuOa, fromK = Math.Min(need, c.Mats[lk]); c.Mats[lk] = c.Mats[lk] - fromK; c.Mats[fk] = c.Mats[fk] - (need - fromK);
+            }
+            var it = Items.FromTpl(tp, c.NextId++, c.Sect); c.Bag.Add(it);
+            if (a != null) Log("Đổi " + it.Name + ": " + Js.Num(a.Pts) + " điểm tích lũy, " + Economy.Money(w.Price) + ", " + Js.Num(a.NuOa) + " Nữ Oa Tinh Thạch.", "good");
+            else Log("Mua " + it.Name + ", " + Economy.Money(w.Price) + ".", "good");
             Rev++; return it;
         }
     }

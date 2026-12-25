@@ -608,6 +608,8 @@ namespace LacKiem.Runtime
         {
             // Xa phu không có việc nhiệm vụ gì thì mở thẳng bảng Thần hành (bản đồ)
             var g = app.G; var n = World.Npc(id);
+            // Bàn đổi thưởng chiến trường tạm (không có NPC trên bản đồ): mở thẳng bảng đổi
+            if (id == ChienTruong.AWARD_NPC) { CloseNpc(); NpcShopPanel.NpcId = id; Panels?.Open("shop-npc"); return; }
             if (n != null && n.Role == "xaphu" && g.NearNpc(id) && !g.TalkWaiting(id) && g.Offers(id).Count == 0 && g.Given(id).Count == 0) { CloseNpc(); Panels?.Open("map"); return; }
             npcId = id; npcSay = null; npcRev = -1; sectDrop = false; sectPage = 0; npcBox.style.display = DisplayStyle.Flex; RenderNpc();
         }

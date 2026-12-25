@@ -95,6 +95,7 @@ Chủ dự án duyệt ngày 24/12/2026 trên trang duyệt. Các mục dưới 
 - **Auto:** không cho auto trong chiến trường; người chơi tự đánh.
 - **Hệ số đòn giữa người với người:** ngày 24/12/2026 chủ dự án đổi từ 10% thành 1 (`ChienTruong.PVP_DMG`, tách khỏi hệ số PK giang hồ nhưng cùng mức), vì phòng thủ hai bên đã giảm sát thương; độc cũng theo hệ số này. Chỗ ghi 10% ở mục 5 và ở dòng đầu mục này là số cũ.
 - **Hiệu năng:** vẽ đầy đủ người gần, người xa giản lược; nhân vật có thể không nét lắm nhưng **hiệu ứng chiêu bắt buộc đủ** (không cắt hiệu ứng để giữ khung hình).
+- **Quân hàm, điểm và thưởng theo server (chủ dự án 25/12/2026, thay "công trạng chia 10" và mốc quân hàm 500 … 40.000):** mốc 15.000, 50.000, 80.000, 120.000, 250.000 và tên Binh Sĩ, Hiệu Úy, Đô Thống, Tiên Phong, Tướng Quân, Nguyên Soái; điểm mỗi mạng theo quân hàm người bị hạ cộng liên trảm; thưởng cuối trận theo `BT_EndBattle` không chia; điểm tích lũy chiến trường (`Char.MeritSpend`) chỉ có từ trận và tiêu khi đổi trang bị chiến trường. Làm ở vòng 3 của `docs/thiet-ke/trang-bi-su-mon-chien-truong.md` (mục 3.2 và Tiến độ); kinh nghiệm giữ mức đã duyệt (khoảng 30 phút luyện công, chỉ trận đầu mỗi ngày).
 
 ## 10. Tiến độ
 

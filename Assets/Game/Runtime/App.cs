@@ -215,7 +215,8 @@ namespace LacKiem.Runtime
                 Hud.OnEvent(e);
                 Jx2FxView.OnEvent(e, G);
                 // Auto chỉ đánh và nhặt thì tới chỗ NPC vẫn mở bảng nói chuyện (nhiệm vụ làm bằng tay)
-                if (e is NpcEvent n && (!B.On || !G.C.Bot.AutoQuest) && !(Hud.SonMon != null && Hud.SonMon.On)) Talk(n.Id);
+                // Bàn đổi thưởng chiến trường (lệnh chat "ctdoi") là người chơi tự gọi nên luôn mở
+                if (e is NpcEvent n && (n.Id == ChienTruong.AWARD_NPC || ((!B.On || !G.C.Bot.AutoQuest) && !(Hud.SonMon != null && Hud.SonMon.On)))) Talk(n.Id);
             }
             ev.Clear();
         }

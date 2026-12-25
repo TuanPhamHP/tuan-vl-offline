@@ -54,7 +54,7 @@ namespace LacKiem.Tests
             Assert.IsNull(g.Duel, "trận không kết thúc sau 100 giây"); var r = g.LastDuel;
             var fs = ArenaText.FIGHTERS[r.Sect]; Assert.IsTrue(fs.Any(f => f.Name == r.Name && f.Nick == r.Nick) && r.Line >= 0 && r.Line < ArenaText.RESULT[r.Why].Length, "tên đấu thủ hoặc lời kết quả sai");
             Assert.IsTrue(r != null && !r.Win && (r.Why == "ko" || r.Why == "time") && r.Counted && r.Merit == Arena.LOSE_MERIT && r.Fame == -Arena.LOSE_FAME);
-            Assert.IsTrue(c.Fame == 298 && c.Merit == 3 && c.MeritSpend == 3 && g.DuelLeft() == Arena.DAY_FIGHTS - 1);
+            Assert.IsTrue(c.Fame == 298 && c.Merit == 3 && c.MeritSpend == 0 && g.DuelLeft() == Arena.DAY_FIGHTS - 1, "lôi đài chỉ cho công trạng, điểm tích lũy chiến trường chỉ có từ trận");
             Assert.IsTrue(!g.Dead && g.Player.Hp == g.Player.St.HpMax && c.Stat.Deaths == deaths && c.Xp == xp, "thua lôi đài không được tính là chết");
             Assert.IsFalse(g.Mobs.Exists(m => m.Def.Id.StartsWith("dauthu_")), "đấu thủ phải rời đài");
             // Hết trận vẫn đứng trên đài, thách tiếp được ngay; Rời đài thì về đúng chỗ cũ trong thành
@@ -165,10 +165,10 @@ namespace LacKiem.Tests
         [Test]
         public void ThangQuanHamVaDanhVongKhongAm()
         {
-            var g = Ready(); var c = g.C; c.Merit = 495; c.MeritSpend = 100; c.Fame = 201;
+            var g = Ready(); var c = g.C; c.Merit = 14995; c.MeritSpend = 100; c.Fame = 201;
             Assert.IsTrue(g.StartDuel(1)); var mob = g.Mobs.Find(m => m.Id == g.Duel.MobId); mob.Hp = 1; Run(g, 70);
             for (int i = 0; i < 600 && g.Duel != null; i++) { mob.Buffs.Clear(); mob.Hp = System.Math.Min(mob.Hp, 1); g.Player.Hp = g.Player.St.HpMax; g.Attack(mob.Id); g.Tick(0.05); g.Events.Clear(); }
-            Assert.AreEqual("Hiệu Úy", g.LastDuel.Rank); Assert.IsTrue(c.Merit == 515 && c.MeritSpend == 120);
+            Assert.AreEqual("Hiệu Úy", g.LastDuel.Rank); Assert.IsTrue(c.Merit == 15015 && c.MeritSpend == 100);
             c.Fame = 1; c.Lvl = 30; Assert.IsNotNull(g.DuelWhy());
             // Danh vọng không xuống dưới 0
             c.Fame = 200; g.StartDuel(0); c.Fame = 1; g.ForfeitDuel(); Run(g, 5); Assert.AreEqual(0, c.Fame);

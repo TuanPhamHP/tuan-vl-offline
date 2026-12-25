@@ -96,10 +96,14 @@ namespace LacKiem.Data
             ["ngudoc"] = new[] { "Tạp Dịch Nuôi Cổ", "Ngoại Đàn Đệ Tử", "Nội Đàn Đệ Tử", "Cổ Sư", "Hộ Pháp", "Trưởng Lão", "Đại Trưởng Lão" },
         };
 
-        /// <summary>Quân hàm 6 bậc, chung tên cho hai phe; quân hiệu là tranh quan_hieu_&lt;phe&gt;_&lt;bậc 1..6&gt;</summary>
-        public static readonly string[] RANKS = { "Binh Sĩ", "Hiệu Úy", "Thống Lĩnh", "Phó Tướng", "Đại Tướng", "Nguyên Soái" };
-        /// <summary>Mốc công trạng tích lũy của quân hàm (chủ dự án duyệt 20/12/2026): lôi đài mức Ngang sức khoảng 200 điểm mỗi ngày</summary>
-        public static readonly double[] RANK_MARKS = { 0, 500, 2000, 6000, 15000, 40000 };
+        /// <summary>Quân hàm 6 bậc theo server JX2 (newbattles/head.lua), chung tên cho hai phe; quân hiệu là tranh quan_hieu_&lt;phe&gt;_&lt;bậc 1..6&gt;</summary>
+        public static readonly string[] RANKS = { "Binh Sĩ", "Hiệu Úy", "Đô Thống", "Tiên Phong", "Tướng Quân", "Nguyên Soái" };
+        /// <summary>
+        /// Mốc công trạng tích lũy của quân hàm theo server JX2 (battlefield_callback.lua CalcBattleRank; chủ dự án 25/12/2026: theo server, thay
+        /// mốc 500 … 40.000 duyệt ngày 20/12/2026). Server còn giới hạn mỗi phe 1 Nguyên soái, 8 Tướng quân, 10 Tiên phong theo hạng công trạng
+        /// tuần; phe ở đây chỉ có người chơi nên chỉ giữ mốc, chưa làm suy giảm tuần (docs/thiet-ke/trang-bi-su-mon-chien-truong.md mục 3.2)
+        /// </summary>
+        public static readonly double[] RANK_MARKS = { 0, 15000, 50000, 80000, 120000, 250000 };
 
         public const string SIDE_TONG = "tong", SIDE_LIEU = "lieu";
         public static string SideName(string side) => side == SIDE_TONG ? "Tống" : side == SIDE_LIEU ? "Liêu" : "";

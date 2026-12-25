@@ -251,7 +251,10 @@ namespace LacKiem.Sim
         public SectWork Sumon;
         /// <summary>Danh vọng (save bản 13): một số chung, chỉ tăng; điều kiện học kỹ năng và tham gia hoạt động</summary>
         public double Fame;
-        /// <summary>Công trạng tích lũy (chỉ tăng, xét quân hàm) và công trạng tiêu được (đổi đồ chiến trường)</summary>
+        /// <summary>
+        /// Công trạng tích lũy (xét quân hàm; bị hạ trong chiến trường thì trừ chút ít như server) và điểm tích lũy chiến trường (task 707 của
+        /// server: chỉ có từ trận chiến trường, tiêu khi đổi trang bị chiến trường)
+        /// </summary>
         public double Merit, MeritSpend;
         /// <summary>Phe chiến trường: "" chưa chọn, "tong", "lieu" (Points.SIDE_*)</summary>
         public string Side;

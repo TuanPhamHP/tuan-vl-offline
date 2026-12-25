@@ -137,6 +137,12 @@ namespace LacKiem.Sim
                 case "leave": if (Bf != null) LeaveBattle(); else if (Dungeon != null) LeaveDungeon("Cả đội rời phó bản."); else Log("Đang không ở trong phó bản.", "info"); break;
                 // Vòng 1 chiến trường: vào trận bằng lệnh chat (NPC báo danh ở Biện Kinh làm ở vòng 2)
                 case "battle": { var why = BattleWhy(); if (why != null) Log(why, "info"); else EnterBattle(); break; }
+                // Bàn đổi thưởng tạm: giao diện mở bảng đổi khi nhận NpcEvent mang mã ChienTruong.AWARD_NPC
+                case "bfaward":
+                    if (string.IsNullOrEmpty(C.Side)) Log("Chưa chọn phe Tống hay Liêu, chọn phe ở lôi đài trước.", "info");
+                    else if (Bf != null) Log("Đang trong trận, rời chiến trường rồi mới đổi thưởng.", "info");
+                    else Emit(new NpcEvent { Id = ChienTruong.AWARD_NPC });
+                    break;
                 case "next": if (!NextStage()) Log(Dungeon == null ? "Đang không ở trong phó bản." : Dungeon.Done ? "Các ải sau chưa mở." : "Phải qua ải này đã.", "info"); break;
                 case "fight": case "search": if (!DungeonChoose(it.Kind)) Log("Chưa có ai hỏi gì cả.", "info"); break;
                 default:

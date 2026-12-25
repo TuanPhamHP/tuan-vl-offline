@@ -2,7 +2,9 @@
 // chính, phe người chơi 20 người (người chơi và 19 bot đồng đội Kind "ally"), phe địch 25 bot (Kind "bf", nằm trong Mobs để chiêu của phe
 // ta trúng, phát chiêu bằng FoeResolve nên đạn, vùng của chúng trúng người chơi và đồng đội). Bot lấy từ 100 người chơi ảo giang hồ.
 // Mỗi phe đứng ở lối ra hậu doanh của mình, quanh đó là vùng hòa bình; chết thì chờ ChienTruong.REVIVE giây rồi dậy ở đó, không mất gì.
-// Vòng này tính tạm điểm phe bằng số mạng hạ được; lính, tướng, bảng điểm JX2, thưởng làm ở các vòng sau. Trận không lưu.
+// Điểm theo server (docs/thiet-ke/trang-bi-su-mon-chien-truong.md mục 3.2): hạ người phe địch được điểm theo quân hàm người bị hạ cộng
+// liên trảm, cộng vào điểm công cộng của phe; điểm cá nhân của người chơi cộng cùng lúc vào công trạng và điểm tích lũy; hết giờ phe nhiều
+// điểm công cộng hơn thắng, thưởng theo BT_EndBattle (ChienTruong.Award). Lính, tướng, bảng điểm trên HUD làm ở các vòng sau. Trận không lưu.
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -19,8 +21,14 @@ namespace LacKiem.Sim
             public string Side, Foe;
             /// <summary>"ready" (chuẩn bị, chưa ai đánh được ai), "fight" (giao chiến); T là giây đã qua của giai đoạn</summary>
             public string Phase = "ready"; public double T;
-            /// <summary>Số mạng phe ta và phe địch đã hạ (điểm phe tạm của vòng 1), số mạng người chơi hạ và số lần người chơi chết</summary>
+            /// <summary>Số mạng phe ta và phe địch đã hạ, số mạng người chơi hạ và số lần người chơi chết</summary>
             public int Mine, Theirs, MyKills, MyDeaths;
+            /// <summary>Điểm công cộng phe ta và phe địch (BT_AddMissionPoint): mỗi mạng hạ được cộng điểm theo quân hàm người bị hạ và liên trảm</summary>
+            public double PubMine, PubTheirs;
+            /// <summary>Điểm trận của người chơi (trần ChienTruong.PT_CAP) và hệ số tích cực (phần trăm)</summary>
+            public double Pts, Act = ChienTruong.ACT_START;
+            /// <summary>Số mạng hạ liên tục chưa gục của từng người trong trận (theo Actor.Id), tính điểm liên trảm</summary>
+            public readonly Dictionary<double, int> Series = new Dictionary<double, int>();
             /// <summary>Giây còn lại tới lúc người chơi dậy ở hậu doanh</summary>
             public double Down;
             /// <summary>Map và chỗ đứng trước khi vào trận, hết trận trả về đó</summary>
@@ -106,13 +114,46 @@ namespace LacKiem.Sim
         /// <summary>Người trong trận (người chơi, đồng đội, bot địch): đòn giữa hai người nhân hệ số PK như giang hồ</summary>
         static bool BfPerson(Actor a) => a != null && (a.Kind == "player" || a.Kind == "ally" || a.Kind == "bf");
 
-        /// <summary>Một người vừa gục trong trận: cộng mạng cho phe kia; người chơi hạ thì ghi vào số mạng của người chơi</summary>
+        /// <summary>
+        /// Một người vừa gục trong trận (playerdeath.lua OnDeath): cộng mạng cho phe kia; người hạ được điểm theo quân hàm người bị hạ
+        /// (ChienTruong.KILL_PT) cộng liên trảm (nửa số mạng hạ liên tục), điểm đó vào điểm công cộng phe người hạ. Người chơi hạ thì điểm cá
+        /// nhân, tích cực tăng; người chơi gục thì tích cực tăng, bị người phe địch hạ thì mất ⌈điểm của mình / 3⌉
+        /// </summary>
         void BfDown(Actor a, double src)
         {
-            if (a.Kind == "bf") { Bf.Mine++; a.State = "dead"; a.StateT = 0; a.Buffs = new List<Buff>(); a.Path = new List<Pt>(); ally[a.Id].Down = ChienTruong.REVIVE; ally[a.Id].Pend = null; }
-            else Bf.Theirs++;
-            if (src == Player.Id && a.Kind == "bf") { Bf.MyKills++; Emit(new KillEvent { Mob = "bf", Name = a.Name, X = a.X, Y = a.Y, Xp = 0, Lvl = a.Lvl }); }
+            var b = Bf; bool foe = a.Kind == "bf";
+            if (foe) { b.Mine++; a.State = "dead"; a.StateT = 0; a.Buffs = new List<Buff>(); a.Path = new List<Pt>(); ally[a.Id].Down = ChienTruong.REVIVE; ally[a.Id].Pend = null; }
+            else b.Theirs++;
+            bool me = a == Player; int rank = me ? Chars.RankOf(C) : 1; double kp = ChienTruong.KILL_PT[rank - 1];
+            if (me) b.Act = Math.Min(ChienTruong.ACT_MAX, b.Act + Math.Floor(ChienTruong.ACT_DEATH * ChienTruong.ActK(C.Branch)));
+            b.Series[a.Id] = 0;
+            // Người hạ phải là người phe kia đang trong trận (đòn của quái, vùng vô chủ thì không ai được điểm)
+            double sid = src; bool byMe = sid == Player.Id && foe;
+            bool byFoe = !foe && bfFoes.Exists(x => x.Id == sid), byAlly = foe && Allies.Exists(x => x.Id == sid);
+            if (!byMe && !byFoe && !byAlly) { Rev++; return; }
+            int n = b.Series.TryGetValue(sid, out var s0) ? s0 + 1 : 1; b.Series[sid] = n;
+            double pt = kp + Math.Floor(n / 2.0);
+            if (foe) b.PubMine += pt; else b.PubTheirs += pt;
+            if (byMe)
+            {
+                b.MyKills++; Emit(new KillEvent { Mob = "bf", Name = a.Name, X = a.X, Y = a.Y, Xp = 0, Lvl = a.Lvl });
+                b.Act = Math.Min(ChienTruong.ACT_MAX, b.Act + Math.Floor(ChienTruong.ACT_KILL * ChienTruong.ActK(C.Branch)));
+                BfGain(pt);
+            }
+            if (me && byFoe) BfLose(Math.Ceiling(kp / 3));
             Rev++;
+        }
+        /// <summary>Điểm cá nhân của người chơi (BT_AddPersonalPoint): không vượt trần điểm trận; cộng cùng lúc điểm trận, công trạng, điểm tích lũy</summary>
+        void BfGain(double n)
+        {
+            var c = C; n = Math.Min(n, ChienTruong.PT_CAP - Bf.Pts); if (!(n > 0)) return;
+            Bf.Pts += n; c.Merit += n; c.MeritSpend += n; Rev++;
+        }
+        /// <summary>Bị hạ (BT_DecPersonalPoint): trừ điểm trận (không đủ thì trừ hết phần đang có), điểm tích lũy cùng số đó, công trạng một phần ba</summary>
+        void BfLose(double n)
+        {
+            var c = C; if (Bf.Pts < n) n = Bf.Pts; if (!(n > 0)) return;
+            Bf.Pts -= n; c.MeritSpend = Math.Max(0, c.MeritSpend - n); c.Merit = Math.Max(0, c.Merit - Math.Ceiling(n / 3)); Rev++;
         }
 
         /// <summary>Hồi sinh một người ở vùng hòa bình phe mình, đầy máu và nội lực</summary>
@@ -128,7 +169,7 @@ namespace LacKiem.Sim
             if (Bf == null) return;
             if (Map.Def.Id != ChienTruong.MAP) { BfClear(); return; }
             var p = Player; Bf.T += dt;
-            if (Bf.Phase == "ready" && Bf.T >= ChienTruong.READY) { Bf.Phase = "fight"; Bf.T = 0; Log("Khai chiến! Phe nhiều mạng hạ hơn khi hết giờ thì thắng.", "good"); Rev++; }
+            if (Bf.Phase == "ready" && Bf.T >= ChienTruong.READY) { Bf.Phase = "fight"; Bf.T = 0; Log("Khai chiến! Hết giờ phe nhiều điểm hơn thì thắng.", "good"); Rev++; }
             else if (Bf.Phase == "fight" && Bf.T >= ChienTruong.FIGHT) { EndBattle(); return; }
             // Người chơi gục: chờ REVIVE giây rồi dậy ở hậu doanh, không mất gì
             if (Dead) { Bf.Down -= dt; if (Bf.Down <= 0) { BfRevive(p); Rev++; } }
@@ -136,12 +177,22 @@ namespace LacKiem.Sim
             TickBfFoes(dt);
         }
 
-        /// <summary>Hết giờ: phe nhiều mạng hạ hơn thắng; về lại map trước khi vào trận</summary>
+        /// <summary>
+        /// Hết giờ: phe nhiều điểm công cộng hơn thắng (bằng nhau thì hòa); thưởng theo BT_EndBattle (ChienTruong.Award): điểm tích lũy, công
+        /// trạng; kinh nghiệm chỉ trận đầu mỗi ngày. Về lại map trước khi vào trận
+        /// </summary>
         void EndBattle()
         {
-            var b = Bf; string res = b.Mine > b.Theirs ? "thắng" : b.Mine < b.Theirs ? "thua" : "hòa";
-            Log($"Chiến trường kết thúc: phe {Points.SideName(b.Side)} {res} ({b.Mine} mạng hạ được, {b.Theirs} mạng mất). Bạn hạ {b.MyKills}, gục {b.MyDeaths}.", res == "thua" ? "bad" : "good");
+            var b = Bf; var c = C; int r = b.PubMine > b.PubTheirs ? 1 : b.PubMine < b.PubTheirs ? -1 : 0; string res = r > 0 ? "thắng" : r < 0 ? "thua" : "hòa";
+            Log($"Chiến trường kết thúc: phe {Points.SideName(b.Side)} {res}, {Js.Num(b.PubMine)} điểm so với {Js.Num(b.PubTheirs)}. Bạn hạ {b.MyKills}, gục {b.MyDeaths}, được {Js.Num(b.Pts)} điểm trận.", r < 0 ? "bad" : "good");
+            var aw = ChienTruong.Award(r, b.Act, b.PubMine, ChienTruong.ALLY_N + 1, ChienTruong.FOE_N, b.Pts, Chars.RankOf(c));
+            c.MeritSpend += aw.Pts; c.Merit += aw.Merit;
+            double day = Economy.DayOf(c.Epoch), xp = 0;
+            if (c.Mats[ChienTruong.K_XP] != day) { c.Mats[ChienTruong.K_XP] = day; xp = Js.Round(aw.Xp * World.XpNeed(c.Lvl, c.Rebirth)); }
+            Log($"Thưởng chiến trường: {Js.Num(aw.Pts)} điểm tích lũy, {Js.Num(aw.Merit)} công trạng" + (xp > 0 ? $", {Js.Num(xp)} kinh nghiệm" : "") + $" (tích cực {Js.Num(Math.Min(ChienTruong.ACT_MAX, b.Act))}%).", "good");
             BfClear(); Enter(b.BackMap, b.BackAt); if (Dead) { Player.State = "idle"; Player.Hp = Player.St.HpMax; }
+            if (xp > 0) GainXp(xp);
+            Rev++;
         }
 
         /// <summary>Rời trận trước khi hết giờ (lệnh "ra", đổi map): trận tính thua, không thưởng</summary>

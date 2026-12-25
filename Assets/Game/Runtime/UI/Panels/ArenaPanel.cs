@@ -141,7 +141,7 @@ namespace LacKiem.Runtime.UI
                 var rc = GearUi.El(); rc.style.flexGrow = 1; rc.style.minWidth = 0;
                 rc.Add(Lbl(Points.RANKS[rank], 17, NAME, true)); var bd = Badge(c.Side); bd.style.alignSelf = Align.FlexStart; rc.Add(bd); rh.Add(rc); rk.Add(rh);
                 var l1 = Lbl($"Công trạng tích lũy {Fmt.Num(c.Merit)}", 12, Theme.TX1); l1.style.marginTop = 6; rk.Add(l1);
-                rk.Add(Lbl($"Công trạng tiêu được {Fmt.Num(c.MeritSpend)}", 12, Theme.OK));
+                rk.Add(Lbl($"Điểm tích lũy chiến trường {Fmt.Num(c.MeritSpend)}", 12, Theme.OK));
                 if (max) rk.Add(Lbl(ArenaText.TOP_RANK, 12, NAME));
                 else
                 {

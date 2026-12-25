@@ -88,6 +88,8 @@ namespace LacKiem.Data
             r.N = n; r.Tier = tier; r.Dest = DestOf(t);
             if (t == "giup" || t == "help" || t == "lenh" || Starts(t, "giup", "huong dan")) r.Kind = "help";
             else if (t == "ra" || Starts(t, "roi pb", "roi pho ban", "thoat pb", "thoat pho ban", "ra khoi", "roi khoi", "roi chien truong", "roi ct")) r.Kind = "leave";
+            // Bàn đổi thưởng chiến trường tạm (chưa có NPC báo danh ở Biện Kinh): đổi trang bị Đô Thống … Nguyên Soái bằng điểm tích lũy
+            else if (t == "ctdoi" || Starts(t, "doi thuong chien truong", "doi do chien truong", "doi trang bi chien truong")) r.Kind = "bfaward";
             else if (t == "cttl" || Starts(t, "chien truong", "vao chien truong", "tong lieu")) r.Kind = "battle";
             // Trong phó bản: sang ải kế; ải 2 chọn lời đáp Tổng quản nội viện (đánh ngay hoặc đi tìm kiếm)
             else if (t == "tiep" || Starts(t, "sang ai", "ai tiep", "qua ai", "vao ai tiep")) r.Kind = "next";
@@ -120,6 +122,7 @@ namespace LacKiem.Data
             "trong Tàng Kiếm: tiếp (sang ải kế), đánh hoặc tìm (đáp Tổng quản nội viện ở ải 2)",
             "online: xem ai đang online trong giang hồ, cấp, phái, đang ở đâu",
             "chiến trường (cttl): vào chiến trường Tống Liêu, 3 trận mỗi ngày từ cấp 40; ra: rời trận (tính thua)",
+            "đổi thưởng chiến trường (ctdoi): đổi trang bị Đô Thống, Tiên Phong, Tướng Quân, Nguyên Soái bằng điểm tích lũy, vàng, Nữ Oa Tinh Thạch",
         };
     }
 }

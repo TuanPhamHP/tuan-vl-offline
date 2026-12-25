@@ -116,7 +116,7 @@ Bộ: bậc 1–11 dùng chung cho mọi lưu phái (Đô Thống: độ bền t
 |---|---|---|
 | **1. Nền** | Bộ sinh gắn dòng (sư môn bộ 1–5, chiến trường bậc), yêu cầu mặc (điểm sư môn, quân hàm, phe, công trạng) vào `items.tsv`; bỏ đồ hai dòng khỏi đồ rơi ngẫu nhiên và chợ bot; `EquipWhy`; trị số theo server cho đồ hai dòng; dòng bộ kích hoạt khi đánh trúng có tác dụng; dòng bộ chưa có loại hiệu ứng (tốc di chuyển, xác suất xuất chiêu) quy cho bộ | có (đồ rơi đổi) |
 | **2. Sư môn** | ~~Bộ 1 khi vào hệ phái~~ (đã làm cùng vòng 1); ~~cửa hàng phái 3 bậc ở Sứ giả môn phái (giá, điều kiện theo server); thẻ đồ ghi điều kiện~~; khối bộ đồ ở bảng Nhân vật (chưa làm, thẻ đồ đã có khối bộ) | có (bộ 1 lúc bái sư) |
-| **3. Chiến trường** | Điểm, công trạng, điểm tích lũy theo công thức server khi xong trận; quân hàm theo mốc server; đổi Đô Thống, Tiên Phong, Tướng Quân, Nguyên Soái ở NPC báo danh | ít (auto không vào chiến trường) |
+| **3. Chiến trường** | ~~Điểm, công trạng, điểm tích lũy theo công thức server khi xong trận; quân hàm theo mốc server; đổi Đô Thống, Tiên Phong, Tướng Quân, Nguyên Soái~~ (bàn đổi tạm gọi bằng lệnh chat, chuyển sang NPC báo danh khi chiến trường có NPC đó) | ít (auto không vào chiến trường) |
 | **4. Nâng bậc, bậc cao** | Nguyên liệu (Hoàng Kim Đại Hồng Bao, Thiên Cang Lệnh, Thiên Môn Kim Lệnh, Cổ Linh Thạch, Huân chương anh hùng, Cửu Thiên Vô Cực Đơn, Phi Yên Thạch, Thái Nhất Lệnh, Hỏa Phụng Linh) và nguồn của chúng; nâng bộ 3 → 4, đổi bộ 4/5; chuỗi nâng chiến trường; Hỏa Phụng trở lên (cấp 690/790 quy sang trùng sinh); Boss sư môn | tùy |
 
 ### Tiến độ
@@ -134,6 +134,13 @@ Bộ: bậc 1–11 dùng chung cho mọi lưu phái (Đô Thống: độ bền t
   - Sứ giả môn phái bán cửa hàng của phái người chơi (`Game.ShopOf`, `Jx2Shops.SectShop`); điểm sư môn là điều kiện mua, không bị trừ (`BuyWareWhy`). Tân Thủ không có cửa hàng này.
   - Bảng cửa hàng ghi "Mua cần N điểm sư môn", đỏ khi chưa đủ; thẻ đồ bộ ghi dòng, bộ hoặc phe và điều kiện mặc (`Chars.LineReq`).
   - Auto không mua ở cửa hàng NPC nên sim không đổi.
+- **Vòng 3 (25/12/2026):** chủ dự án chọn theo server cho quân hàm, công trạng và cho phiên này làm luôn thưởng trận.
+  - Quân hàm theo mốc và tên server (`Points.RANK_MARKS`, `RANKS`), thay bản duyệt 20/12/2026. Lôi đài, cây phe vẫn cho công trạng như cũ nhưng không cho điểm tích lũy nữa; `Char.MeritSpend` giờ là điểm tích lũy chiến trường (task 707 của server).
+  - Trong trận (`Game.BfDown`): hạ một người phe địch được `ChienTruong.KILL_PT` theo quân hàm người bị hạ (bot coi là Binh sĩ) cộng ⌊số mạng liên tục / 2⌋, điểm đó vào điểm công cộng phe người hạ. Điểm cá nhân của người chơi cộng cùng lúc vào điểm trận (trần 1.000), công trạng, điểm tích lũy. Bị bot địch hạ thì mất ⌈điểm của mình / 3⌉ điểm trận và điểm tích lũy, một phần ba số đó công trạng. Tích cực bắt đầu 20, mỗi mạng hạ thêm 20, mỗi lần gục thêm 10, trần 100 (Nga My Phật Gia nhân 2, Ngũ Độc Tà Hiệp nhân 1,5).
+  - Hết giờ phe nhiều điểm công cộng hơn thắng (trước là nhiều mạng hơn). Thưởng theo `BT_EndBattle` (`ChienTruong.Award`): cân bằng 45/40 cho phe 20 người đấu 25; điểm tích lũy bằng điểm thắng thua (600/400/200 × tích cực × cân bằng) cộng phần điểm công cộng, không cho điểm trận vượt 1.000; công trạng gấp 3 phần đó. Kinh nghiệm [Đ] giữ mức đã duyệt cho chiến trường (35%, 30%, 25% một cấp khi thắng, hòa, thua ở tích cực 100, nhân cân bằng và hệ số quân hàm 1 tới 3), chỉ trận đầu mỗi ngày, vì kinh nghiệm server tính theo bình phương cấp với bảng JX2 nên không quy đổi được.
+  - Đổi trang bị (`Game.BfAwardShop`, lệnh chat "đổi thưởng chiến trường" hay "ctdoi" mở bảng cửa hàng): 18 món phe mình hợp giới tính; mỗi món cần quân hàm, điểm tích lũy, vàng (quy sang Đồng như cửa hàng NPC) và Nữ Oa Tinh Thạch theo bảng mục 3.2; điểm tích lũy và Nữ Oa bị trừ, khóa trước.
+  - Một trận thắng đủ tích cực cho khoảng 700 điểm tích lũy và 2.100 công trạng, trận thua khoảng 250 và 740. Lên Đô Thống và đổi món Đô Thống đầu tiên mất khoảng 8 ngày nếu thắng cả ba trận mỗi ngày, khoảng 3 tuần nếu thua hết.
+  - Auto không vào chiến trường nên sim không đổi.
 
 ## 5. Chưa làm, chờ sau
 

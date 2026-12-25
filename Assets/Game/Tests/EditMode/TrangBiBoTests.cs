@@ -1,5 +1,7 @@
 // Trang bị theo bộ dòng Sư môn và dòng Chiến trường (docs/thiet-ke/trang-bi-su-mon-chien-truong.md): đánh dấu dòng, không rơi ngẫu nhiên,
-// trị dòng đúng bảng server, yêu cầu mặc (điểm sư môn, phe, quân hàm, công trạng).
+// trị dòng đúng bảng server, yêu cầu mặc (điểm sư môn, phe, quân hàm, công trạng), cửa hàng sư môn, điểm và thưởng chiến trường, đổi thưởng.
+using System.Linq;
+using System.Reflection;
 using LacKiem.Bot;
 using LacKiem.Core;
 using LacKiem.Data;
@@ -83,6 +85,69 @@ namespace LacKiem.Tests
             c.Side = Points.SIDE_LIEU; StringAssert.Contains("Tống", Chars.EquipWhy(c, dt));
             c.Side = Points.SIDE_TONG; c.Merit = 0; StringAssert.Contains("quân hàm", Chars.EquipWhy(c, dt));
             c.Merit = Points.RANK_MARKS[2]; Assert.AreEqual(3, Chars.RankOf(c)); Assert.IsNull(Chars.EquipWhy(c, dt));
+        }
+
+        [TearDown] public void Legacy() => World.JX2_ONLY = false;
+        /// <summary>Cấp 80 Võ Đang Đạo Gia phe Tống ở Biện Kinh, thế giới JX2 (như ChienTruongTests.Ready)</summary>
+        static Game Bf()
+        {
+            World.JX2_ONLY = true;
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Lvl = 80; c.Sect = "vodang"; c.Branch = "daogia"; c.Side = Points.SIDE_TONG;
+            c.Skills = new JsMap<double> { [Skills.Basic("vodang", "daogia").Id] = 1 };
+            var g = new Game(c, 11); g.Enter(World.HubOf(ChienTruong.MAP)); g.Refresh(); return g;
+        }
+
+        [Test]
+        public void QuanHamVaThuongTranTheoServer()
+        {
+            Assert.AreEqual(new[] { 0.0, 15000, 50000, 80000, 120000, 250000 }, Points.RANK_MARKS);
+            Assert.AreEqual("Đô Thống", Points.RANKS[2]); Assert.AreEqual("Tướng Quân", Points.RANKS[4]);
+            // Thắng, tích cực 100, phe 20 người đấu 25, điểm công cộng phe 400: cân bằng 45/40; công cộng ⌊⌊20 × 1⌋ × 1,125⌋ = 22,
+            // thắng ⌊600 × 1,125⌋ = 675; điểm tích lũy 697, công trạng 3 × 697
+            var a = ChienTruong.Award(1, 100, 400, 20, 25, 0, 1);
+            Assert.AreEqual(22, a.Public, 1e-9); Assert.AreEqual(675, a.Result, 1e-9); Assert.AreEqual(697, a.Pts, 1e-9); Assert.AreEqual(2091, a.Merit, 1e-9);
+            Assert.AreEqual(0.35 * 1.125, a.Xp, 1e-9);
+            // Thua, chỉ có tích cực đầu trận 20: ⌊⌊200 × 0,2⌋ × 1,125⌋ = 45; điểm trận đã 900 thì điểm tích lũy chỉ còn 100, công trạng không bị trần đó
+            var b = ChienTruong.Award(-1, 20, 0, 20, 25, 0, 1); Assert.AreEqual(45, b.Pts, 1e-9); Assert.AreEqual(135, b.Merit, 1e-9);
+            var d = ChienTruong.Award(1, 100, 400, 20, 25, 900, 6); Assert.AreEqual(100, d.Pts, 1e-9); Assert.AreEqual(2091, d.Merit, 1e-9); Assert.AreEqual(0.35 * 1.125 * 3, d.Xp, 1e-9);
+        }
+
+        [Test]
+        public void DiemTrongTran()
+        {
+            var g = Bf(); var c = g.C; Assert.IsTrue(g.EnterBattle());
+            var down = typeof(Game).GetMethod("BfDown", BindingFlags.NonPublic | BindingFlags.Instance);
+            var foes = g.Mobs.Where(m => m.Kind == "bf").ToList(); double me = g.Player.Id;
+            // Hạ hai bot (Binh sĩ, 1 điểm): mạng thứ hai có thêm ⌊2/2⌋ điểm liên trảm; điểm cá nhân vào điểm trận, công trạng, điểm tích lũy
+            down.Invoke(g, new object[] { foes[0], me }); down.Invoke(g, new object[] { foes[1], me });
+            Assert.AreEqual(3, g.Bf.Pts, 1e-9); Assert.AreEqual(3, c.MeritSpend, 1e-9); Assert.AreEqual(3, c.Merit, 1e-9); Assert.AreEqual(3, g.Bf.PubMine, 1e-9);
+            Assert.AreEqual(60, g.Bf.Act, 1e-9);
+            // Bị bot địch hạ: Binh sĩ mất ⌈1/3⌉ điểm trận và điểm tích lũy, công trạng ⌈1/3⌉; tích cực thêm 10; liên trảm về 0
+            down.Invoke(g, new object[] { g.Player, (double)foes[2].Id });
+            Assert.AreEqual(2, g.Bf.Pts, 1e-9); Assert.AreEqual(2, c.MeritSpend, 1e-9); Assert.AreEqual(2, c.Merit, 1e-9); Assert.AreEqual(70, g.Bf.Act, 1e-9);
+            Assert.AreEqual(1, g.Bf.PubTheirs, 1e-9);
+            down.Invoke(g, new object[] { foes[3], me }); Assert.AreEqual(3, g.Bf.Pts, 1e-9);
+            Assert.AreEqual("bfaward", ChatCmd.Parse("ctdoi", null).Kind); Assert.AreEqual("bfaward", ChatCmd.Parse("đổi thưởng chiến trường", null).Kind);
+        }
+
+        [Test]
+        public void DoiThuongChienTruong()
+        {
+            var g = Bf(); var c = g.C; string npc = ChienTruong.AWARD_NPC;
+            var s = g.ShopOf(npc); Assert.IsNotNull(s);
+            // Mỗi giới tính: Đô Thống 3 món, Tiên Phong 2, Tướng Quân 6, Nguyên Soái 7, chỉ đồ phe mình
+            Assert.AreEqual(18, s.Wares.Length); Assert.IsTrue(s.Wares.All(w => Jx2Items.Get(w.T).Side == Points.SIDE_TONG));
+            var dt = s.Wares.First(w => Jx2Items.Get(w.T).LTier == 1); Assert.AreEqual(500 * 10000 * HanhCuoc.JX, dt.Price, 1e-6);
+            StringAssert.Contains("Quân hàm", g.BuyWareWhy(npc, dt.T));
+            c.Merit = 50000; StringAssert.Contains("điểm tích lũy", g.BuyWareWhy(npc, dt.T));
+            c.MeritSpend = 15000; c.Money = dt.Price - 1; Assert.AreEqual("Không đủ tiền.", g.BuyWareWhy(npc, dt.T));
+            c.Money = dt.Price; StringAssert.Contains("Nữ Oa", g.BuyWareWhy(npc, dt.T));
+            c.Mats[Shops.MatKey(Jx2Books.K_NU_OA, true)] = 1;
+            var it = g.BuyWare(npc, dt.T); Assert.IsNotNull(it, g.BuyWareWhy(npc, dt.T));
+            Assert.AreEqual(0, c.MeritSpend, 1e-9); Assert.AreEqual(0, c.Money, 1e-9); Assert.AreEqual(0, g.NuOaHave(), 1e-9); Assert.AreEqual(50000, c.Merit, 1e-9);
+            Assert.IsNull(Chars.EquipWhy(c, it), "đồ Đô Thống vừa đổi phải mặc được");
+            // Tiên Phong cần quân hàm Tiên Phong (80.000 công trạng)
+            var tp = s.Wares.First(w => Jx2Items.Get(w.T).LTier == 2); StringAssert.Contains("Tiên Phong", g.BuyWareWhy(npc, tp.T));
         }
     }
 }

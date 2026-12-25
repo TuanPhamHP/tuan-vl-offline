@@ -408,8 +408,8 @@ namespace LacKiem.Sim
             SumonCard();
             Rev++;
         }
-        /// <summary>Cộng công trạng: tích lũy và tiêu được cùng tăng (nguồn đầu tiên là lôi đài, chưa nối)</summary>
-        void GainMerit(double n) { if (!(n > 0)) return; C.Merit += n; C.MeritSpend += n; Rev++; }
+        /// <summary>Cộng công trạng tích lũy (lôi đài, cây phe). Điểm tích lũy chiến trường (MeritSpend) chỉ có từ trận chiến trường như server</summary>
+        void GainMerit(double n) { if (!(n > 0)) return; C.Merit += n; Rev++; }
         public bool CanLearn(string id)
         {
             var sd = Skills.SKILL[id]; if (sd == null) return false; if (Skills.IsNew(sd)) return LearnWhy(id) == null;

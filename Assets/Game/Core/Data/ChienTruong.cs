@@ -1,6 +1,7 @@
 // Chiến trường Tống Liêu, trận chính Nhạn Môn Quan (docs/thiet-ke/chien-truong.md, chủ dự án duyệt 24/12/2026). Số gốc lấy từ script
 // server JX2 (script/newbattles/mainbattle, bản đồ 884 "Nhạn Môn Rực Lửa"), thu về trận 20 phút, phe người chơi 20 người (người chơi và
 // 19 bot), phe địch 25 bot, 3 trận mỗi ngày tự mở.
+using System;
 using LacKiem.Core;
 
 namespace LacKiem.Data
@@ -43,6 +44,75 @@ namespace LacKiem.Data
         public static readonly Pt CAMP_TONG = new Pt(219.5, 319.5), CAMP_LIEU = new Pt(325.5, 225.5);
         /// <summary>Thôn giữa (Thủ lĩnh thổ dân (1756, 3519) trong script): bot không thấy địch thì tiến qua đây</summary>
         public static readonly Pt MID = new Pt(223.5, 215.5);
+
+        /* ---------- Điểm và thưởng (docs/thiet-ke/trang-bi-su-mon-chien-truong.md mục 3.2; chủ dự án 25/12/2026: theo server, không chia 10) ---------- */
+        /// <summary>
+        /// Điểm cá nhân khi hạ một người phe địch, theo quân hàm người bị hạ 1…6 (mainbattle_head.lua tKillPlayerPoint, battlepoint_head.lua
+        /// tBPEven); bot chưa có quân hàm tính như Binh sĩ (playerdeath.lua: quân hàm 0 coi là 1). Mỗi điểm cá nhân cộng cùng lúc vào điểm trận,
+        /// công trạng và điểm tích lũy (functions.lua BT_AddPersonalPoint); bị hạ thì mất ⌈điểm của mình / 3⌉ điểm trận, điểm tích lũy và một
+        /// phần ba số đó công trạng (BT_DecPersonalPoint)
+        /// </summary>
+        public static readonly double[] KILL_PT = { 1, 2, 3, 6, 10, 15 };
+        /// <summary>Trần điểm cá nhân mỗi trận (mainbattle/mission/mission_head.lua POINT_LIMITED)</summary>
+        public const double PT_CAP = 1000;
+        /// <summary>Điểm thắng, hòa, thua cuối trận (mission_head.lua WINNER_BONUS, DRAW_BONUS, LOSER_BONUS)</summary>
+        public const double WIN_PT = 600, DRAW_PT = 400, LOSE_PT = 200;
+        /// <summary>
+        /// Hệ số tích cực (phần trăm, trần 100): vào trận 20 (head.lua ACTIVITY_ADJUSTOR), hạ một người phe địch thêm 20, bị hạ thêm 10
+        /// (battleactivity_head.lua tBAEven BA_MAIN_KILL_PLAYER, BA_MAIN_DEATH)
+        /// </summary>
+        public const double ACT_START = 20, ACT_KILL = 20, ACT_DEATH = 10, ACT_MAX = 100;
+        /// <summary>Hệ số tích cực theo hệ phái (tBAFactionAdjustment): Nga My Phật Gia (route 8) nhân 2, Ngũ Độc Tà Hiệp (route 20) nhân 1,5</summary>
+        public static double ActK(string branch) => branch == "jx8" ? 2 : branch == "jx20" ? 1.5 : 1;
+        /// <summary>Hệ số cân bằng: tổng người hai phe chia hai lần người phe mình, tối đa 3 (functions.lua BT_EndBattle)</summary>
+        public const double BAL_MAX = 3;
+        /// <summary>Công trạng cuối trận gấp MERIT_K lần điểm thắng thua cộng điểm công cộng, phần đó tối đa PT_CAP (BT_EndBattle, hệ số VNG mặc định 0)</summary>
+        public const double MERIT_K = 3;
+        /// <summary>Kinh nghiệm cuối trận nhân theo quân hàm 1…6 (BT_EndBattle tExpX)</summary>
+        public static readonly double[] XP_RANK = { 1, 1, 1.5, 2, 2, 3 };
+        /// <summary>
+        /// Kinh nghiệm cuối trận, phần của một cấp (World.XpNeed) khi tích cực 100, cân bằng 1, quân hàm Binh sĩ [Đ]: server tính theo bình
+        /// phương cấp với bảng kinh nghiệm JX2 (cấp 70 được hơn hai cấp, cấp 90 được 4,6% một cấp) nên không quy đổi thẳng được; giữ mức chủ dự án
+        /// duyệt 24/12/2026 (khoảng 30 phút luyện công) với tỉ lệ thắng, hòa, thua 35 : 30 : 25 của EXP_AWARD_WIN, DRAW, LOSE. Chỉ trận đầu mỗi ngày
+        /// </summary>
+        public const double XP_WIN = 0.35, XP_DRAW = 0.30, XP_LOSE = 0.25;
+        /// <summary>Khóa c.Mats: ngày (Economy.DayOf) đã nhận kinh nghiệm chiến trường</summary>
+        public const string K_XP = "ct_kn";
+
+        /// <summary>Thưởng cuối trận của một người (BT_EndBattle)</summary>
+        public sealed class EndAward { public double Result, Public, Pts, Merit, Xp; }
+        /// <summary>
+        /// Tính thưởng cuối trận theo BT_EndBattle: điểm công cộng phe chia đều số người, nhân tích cực rồi nhân cân bằng; điểm thắng thua nhân
+        /// tích cực rồi nhân cân bằng; điểm tích lũy là tổng hai phần, không cho điểm trận vượt PT_CAP; công trạng MERIT_K × min(PT_CAP, tổng);
+        /// kinh nghiệm (phần của một cấp) theo kết quả × tích cực × cân bằng × hệ số quân hàm. res: 1 thắng, 0 hòa, −1 thua
+        /// </summary>
+        public static EndAward Award(int res, double act, double pubSide, int mineN, int foeN, double pts, int rank)
+        {
+            double a = Math.Min(ACT_MAX, act) / 100, x = Math.Min(BAL_MAX, (mineN + foeN) / (2.0 * mineN));
+            double pub = Math.Floor(Math.Floor(Math.Floor(pubSide / mineN) * a) * x);
+            double result = Math.Floor(Math.Floor((res > 0 ? WIN_PT : res < 0 ? LOSE_PT : DRAW_PT) * a) * x);
+            double sum = result + pub, got = Math.Max(0, Math.Min(sum, PT_CAP - pts));
+            double xp = (res > 0 ? XP_WIN : res < 0 ? XP_LOSE : XP_DRAW) * a * x * XP_RANK[Math.Max(0, Math.Min(XP_RANK.Length, rank) - 1)];
+            return new EndAward { Result = result, Public = pub, Pts = got, Merit = MERIT_K * Math.Min(PT_CAP, sum), Xp = xp };
+        }
+
+        /// <summary>
+        /// Đổi trang bị chiến trường ở NPC báo danh (newbattles/battleaward.lua tEquipInfo, BTA_CheckCondition): mỗi món cần quân hàm (bậc server),
+        /// điểm tích lũy, vàng và Nữ Oa Tinh Thạch, đúng phe; bậc theo cột ltier của items.tsv (Đô Thống, Tiên Phong, Tướng Quân, Nguyên Soái)
+        /// </summary>
+        public sealed class AwardTier { public double LTier, Rank, Pts, Vang, NuOa; }
+        public static readonly AwardTier[] AWARD =
+        {
+            new AwardTier { LTier = 1, Rank = 3, Pts = 15000, Vang = 500, NuOa = 1 },
+            new AwardTier { LTier = 2, Rank = 4, Pts = 30000, Vang = 1300, NuOa = 4 },
+            new AwardTier { LTier = 3, Rank = 5, Pts = 60000, Vang = 2500, NuOa = 10 },
+            new AwardTier { LTier = 4, Rank = 6, Pts = 100000, Vang = 4000, NuOa = 20 },
+        };
+        public static AwardTier AwardOf(double ltier) => Array.Find(AWARD, a => a.LTier == ltier);
+        /// <summary>Giá vàng JX2 quy sang Đồng như cửa hàng NPC (Pay(vàng × 10.000) đồng JX2, đồng JX2 × HanhCuoc.JX)</summary>
+        public static double AwardMoney(AwardTier a) => a.Vang * 10000 * HanhCuoc.JX;
+        /// <summary>Mã "NPC" của bàn đổi thưởng tạm, mở bằng lệnh chat cho tới khi có NPC báo danh ở Biện Kinh (chiến trường vòng 2)</summary>
+        public const string AWARD_NPC = "ct_doi";
 
         public static Pt CampOf(string side) => side == Points.SIDE_LIEU ? CAMP_LIEU : CAMP_TONG;
         public static string Other(string side) => side == Points.SIDE_LIEU ? Points.SIDE_TONG : Points.SIDE_LIEU;
