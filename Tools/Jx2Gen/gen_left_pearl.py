@@ -170,6 +170,22 @@ for c in rows:
             lines.append((m, a, b, int(alv), r[I_D].strip() if I_D < len(r) else '', route))
     suits.append(dict(id=int(num(c[0])), name=c[1].strip(), perm=perm, lv=lv, lines=lines))
 
+# ---- chiêu theo cột của settings/skill/skills.txt (chiêu có lưu phái): Style1 8 hỗ trợ tấn công, 10 hỗ trợ phòng thủ (dòng kéo dài hỗ trợ
+# của người thi triển cộng vào thời gian, engine SO2GameSvrD); Type 0 là chiêu được tấn công phạm vi (state_spatter chỉ chạy với Type 0) ----
+sk_lines = open(os.path.join(SERVER, 'settings', 'skill', 'skills.txt'), 'rb').read().split(b'\n')
+sk_head = sk_lines[0].rstrip(b'\r').decode('ascii', 'replace').split('\t')
+K_ID, K_ROUTE, K_TYPE, K_STYLE = (sk_head.index(h) for h in ('ID', 'Route', 'Type', 'Style1'))
+assist_atk, assist_def, spatter = [], [], []
+for ln in sk_lines[1:]:
+    c = ln.rstrip(b'\r').split(b'\t')
+    if len(c) <= max(K_ID, K_ROUTE, K_TYPE, K_STYLE) or num(c[K_ID].decode('ascii', 'replace')) is None: continue
+    route = num(c[K_ROUTE].decode('ascii', 'replace'))
+    if not route or route <= 0: continue
+    sid, ty, st = int(num(c[K_ID].decode('ascii'))), c[K_TYPE].strip(), c[K_STYLE].strip()
+    if st == b'8': assist_atk.append(sid)
+    elif st == b'10': assist_def.append(sid)
+    if ty == b'0': spatter.append(sid)
+
 out = ['// TỆP SINH, đừng sửa tay: python3 -I Tools/Jx2Gen/gen_left_pearl.py (bảng server JX2 left_pearl, item_attribute). Trị số thô, gấp 10 lần',
        '// số hiện; luật đổi sang chỉ số game ở ThuongHai.cs (docs/thiet-ke/thuong-hai-chau.md)',
        'namespace LacKiem.Data', '{', '    public static partial class ThuongHai', '    {']
@@ -213,10 +229,15 @@ for s in suits:
     lines = ', '.join('new LpSuitLine(%s, %s, %s, %d, %s%s)' % (q(m), fmt(a), fmt(b), lv, q(d), ', %d' % rt if rt else '') for m, a, b, lv, d, rt in s['lines'])
     out.append('            new LpSuit(%d, %s, new[] { %s }, %d, new[] { %s }),' % (s['id'], q(s['name']), ', '.join(str(x) for x in s['perm']), s['lv'], lines))
 out.append('        };')
+out.append('        /// <summary>Mã chiêu JX2 (chiêu game "jx" + mã) có lưu phái theo skills.txt: Style1 8 là hỗ trợ tấn công, 10 là hỗ trợ phòng thủ, Type 0 là chiêu được tấn công phạm vi</summary>')
+out.append('        public static readonly int[] ASSIST_ATK = { %s };' % ', '.join(str(x) for x in sorted(assist_atk)))
+out.append('        public static readonly int[] ASSIST_DEF = { %s };' % ', '.join(str(x) for x in sorted(assist_def)))
+out.append('        public static readonly int[] SPATTER_SKILLS = { %s };' % ', '.join(str(x) for x in sorted(spatter)))
 out += ['    }', '}', '']
 open(OUT, 'w', encoding='utf-8').write('\n'.join(out))
-print('châu %d (Vạn Tượng %d), dòng %d, nhóm %d, giám định %d, tôi luyện %d lần, bộ %d dòng (%d bộ)' % (
-    len(pearls), sum(1 for p in pearls if p['wild']), len(attrs), len(groups), len(ident), nq, len(suits), len({s['id'] for s in suits})))
+print('châu %d (Vạn Tượng %d), dòng %d, nhóm %d, giám định %d, tôi luyện %d lần, bộ %d dòng (%d bộ), chiêu hỗ trợ %d + %d, phạm vi %d' % (
+    len(pearls), sum(1 for p in pearls if p['wild']), len(attrs), len(groups), len(ident), nq, len(suits), len({s['id'] for s in suits}),
+    len(assist_atk), len(assist_def), len(spatter)))
 
 
 # ---------------- atlas icon (Jx2Data/pearl-icons.png) ----------------

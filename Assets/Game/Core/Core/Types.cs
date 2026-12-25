@@ -124,6 +124,13 @@ namespace LacKiem.Core
         public double NpcP;
         /// <summary>Bỏ qua giảm thọ thương (JX2 state_ignore_enemy_half_damage, Thương Hải Châu): phần trừ vào xác suất giảm nửa sát thương của người bị đánh</summary>
         public double IgnHalf;
+        /// <summary>
+        /// Dòng JX2 theo công thức engine SO2GameSvrD (Thương Hải Châu, docs/thiet-ke/thuong-hai-chau.md mục 7): phòng thủ bạo kích trừ vào
+        /// xác suất bạo kích của người đánh, giảm sát thương bạo kích trừ vào phần cộng thêm của đòn bạo kích (phần); Phá Địch, Vô Cụ (điểm);
+        /// kéo dài hỗ trợ tấn công, phòng thủ của chiêu mình thi triển (phần); xác suất miễn dịch phá phòng; phần sát thương giữ lại mỗi ô của
+        /// tấn công phạm vi
+        /// </summary>
+        public double CritDef, CritDRes, PhaDich, VoCu, AtkBuffT, DefBuffT, IgnIgnDef, Spatter;
         /// <summary>Hỗ trợ mật tịch (dòng đồ JX2 state_add_book_attribute_value): điểm cộng vào mọi dòng hỗ trợ của cuốn đang mang khi tính yếu quyết</summary>
         public double BookAdd;
         /// <summary>Điểm tiềm năng thật theo thứ tự Attrs.ATTR_IDS (đã cộng tiềm năng trên đồ): chiêu theo tiềm năng (SkillDef.AttrK) đọc</summary>

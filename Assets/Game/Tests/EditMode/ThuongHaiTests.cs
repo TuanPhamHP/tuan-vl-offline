@@ -237,6 +237,39 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void DongTheoEngine()
+        {
+            LpPearl ByMain(int attr, int lv) { foreach (var p in ThuongHai.PEARLS) if (p.Main == attr && p.Lv == lv) return p; return null; }
+            var g = Ready();
+            double Wear(int attr, Func<Stats, double> f)
+            {
+                double v0 = f(g.Player.St);
+                var it = ThuongHai.Make(ByMain(attr, 7), g.C.NextId++, new Rng(1), false); it.Affix.RemoveAll(a => a.J != "m" + attr);
+                g.C.PearlBag.Add(it); Assert.IsTrue(g.EquipPearl(it.Id, 1)); double dv = f(g.Player.St) - v0;
+                Assert.IsTrue(g.UnequipPearl(1)); return dv;
+            }
+            // cấp 7, trị bảng chia 10: điểm bạo kích 10 vào xác suất bạo kích, phòng thủ bạo kích 30, bạo kích cộng thêm 70 (điểm phần trăm)
+            Assert.AreEqual(0.10, Wear(30, s => s.Crit), 1e-9);
+            Assert.AreEqual(0.30, Wear(28, s => s.CritDef), 1e-9);
+            Assert.AreEqual(0.70, Wear(53, s => s.CritD), 1e-9);
+            // Vô Cụ, Phá Địch 100 điểm; kéo dài hỗ trợ tấn công 35%
+            Assert.AreEqual(100, Wear(35, s => s.VoCu), 1e-9); Assert.AreEqual(100, Wear(36, s => s.PhaDich), 1e-9);
+            Assert.AreEqual(0.35, Wear(31, s => s.AtkBuffT), 1e-9);
+            // dòng phụ: miễn dịch phá phòng 1%, giảm sát thương bạo kích 10, tấn công phạm vi 1% mỗi ô (mỗi lần tôi luyện trúng +1%)
+            var ig = ThuongHai.Sub(ThuongHai.Attr(90), 0); Assert.AreEqual("ignIgnDef", ig[0].K); Assert.AreEqual(0.01, ig[0].V, 1e-9);
+            var cr = ThuongHai.Sub(ThuongHai.Attr(102), 0); Assert.AreEqual("critDRes", cr[0].K); Assert.AreEqual(0.10, cr[0].V, 1e-9);
+            var sp = ThuongHai.Sub(ThuongHai.Attr(64), 2); Assert.AreEqual("spatter", sp[0].K); Assert.AreEqual(0.03, sp[0].V, 1e-9);
+            // kiểu hỗ trợ theo Style1: Thất Bảo Chiếu Pháp (jx34) hỗ trợ tấn công, Kim Cang Bất Hoại (jx50) hỗ trợ phòng thủ
+            Assert.AreEqual(8, ThuongHai.AssistOf("jx34")); Assert.AreEqual(10, ThuongHai.AssistOf("jx50")); Assert.AreEqual(0, ThuongHai.AssistOf("jx1"));
+            var st = new Stats { AtkBuffT = 0.35 };
+            Assert.AreEqual(1.35, ThuongHai.BuffTimeK(Skills.SKILL["jx34"], st), 1e-9); Assert.AreEqual(1, ThuongHai.BuffTimeK(Skills.SKILL["jx50"], st), 1e-9);
+            // tấn công phạm vi chỉ với chiêu Type 0 (đòn thường biến thể của nhánh Đạo Thuật)
+            Assert.IsTrue(ThuongHai.Spatters("jx175")); Assert.IsFalse(ThuongHai.Spatters("jx34"));
+            // thể lực, giảm thời gian trúng thương, xuyên giáp (kích hoạt) chưa có tác dụng: viên có dòng chính đó không ra khi giám định
+            foreach (var a in new[] { 16, 42, 57 }) { var p = ByMain(a, 7); if (p != null) Assert.IsFalse(ThuongHai.MainLive(p), "dòng " + a); }
+        }
+
+        [Test]
         public void AutoChau()
         {
             // sim (AutoQuest, AutoEquip): giám định rồi đeo châu vào ô trống qua lệnh công khai; auto trong game không đụng tới châu

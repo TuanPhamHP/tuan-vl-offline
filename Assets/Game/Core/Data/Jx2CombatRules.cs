@@ -19,6 +19,13 @@ namespace LacKiem.Data
         public const double MOB_HIT_MIN = 0.5;
         /// <summary>Bạo kích: gốc 5%, mỗi điểm Linh hoạt 0,1%, trần 50%; sát thương bạo kích × 1,1</summary>
         public const double CRIT_BASE = 0.05, CRIT_OBS = 0.001, CRIT_CAP = 0.5, CRIT_DMG = 1.1;
+        /// <summary>
+        /// Phá Địch, Vô Cụ (engine SO2GameSvrD, gblvar_cfg.ini dòng 31–37): sát thương nhân (1000 + Phá Địch người đánh − Vô Cụ người bị
+        /// đánh) phần nghìn, kẹp [600, 1150] (người với người và với quái cùng mức): mỗi điểm chênh 0,1%, tăng tối đa 15%, giảm tối đa 40%
+        /// </summary>
+        public const double DESTINY_LO = 600, DESTINY_HI = 1150;
+        /// <summary>Tấn công phạm vi (state_spatter): vùng sát thương nới thêm 2 ô mỗi phía quanh mục tiêu</summary>
+        public const double SPATTER_R = 2;
         /// <summary>Tốc đánh: Thân pháp 0,17, Linh hoạt 0,12 mỗi điểm trên nền tốc đánh thường 71 (đo)</summary>
         public const double HASTE_DEX = 0.17 / 71, HASTE_OBS = 0.12 / 71;
         /// <summary>Hệ số sát thương khi mục tiêu cao cấp hơn người đánh (đo ở mục tiêu cao hơn 64–69 cấp; chênh nhỏ chưa đo, đang giả định)</summary>

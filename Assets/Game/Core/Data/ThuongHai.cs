@@ -143,6 +143,14 @@ namespace LacKiem.Data
             ["state_move_speed_percent_add"] = new[] { ("speed", 1.0, true) },
             ["state_cast_technique_rate"] = new[] { ("tierP", 1.0, true) },
             ["state_ignore_enemy_half_damage"] = new[] { ("ignHalf", 1.0, true) },
+            // Bạo kích theo engine (SO2GameSvrD): Điểm Bạo Kích cộng thẳng vào xác suất bạo kích (mỗi điểm 1%, Jx2Attrs.MAGIC của đồ thường đang
+            // quy sang sát thương chí mạng), phòng thủ bạo kích trừ vào xác suất đó; bạo kích cộng thêm cộng vào phần thêm của đòn bạo kích
+            // (10% gốc), giảm sát thương bạo kích trừ vào phần đó
+            ["state_critical_point_increase"] = new[] { ("crit", 1.0, true) }, ["state_def_critical_point_increase"] = new[] { ("critDef", 1.0, true) },
+            ["state_critical_damage_increase"] = new[] { ("critD", 1.0, true) }, ["state_def_critical_damage_increase"] = new[] { ("critDRes", 1.0, true) },
+            ["state_destiny_attack_point_add"] = new[] { ("phaDich", 1.0, false) }, ["state_destiny_armor_point_add"] = new[] { ("voCu", 1.0, false) },
+            ["state_attack_buff_time"] = new[] { ("atkBuffT", 1.0, true) }, ["state_defence_buff_time"] = new[] { ("defBuffT", 1.0, true) },
+            ["state_ignore_ignore_defence"] = new[] { ("ignIgnDef", 1.0, true) }, ["state_spatter"] = new[] { ("spatter", 1.0, true) },
             // điểm công ngũ hành như Văn Sức (VanSuc.ELE_KEY; Chars.CalcStats cộng vào Stats.EleAtk)
             ["state_element_metal_attack_point_add"] = new[] { ("ea_kim", 1.0, false) }, ["state_element_wood_attack_point_add"] = new[] { ("ea_moc", 1.0, false) },
             ["state_element_water_attack_point_add"] = new[] { ("ea_thuy", 1.0, false) }, ["state_element_fire_attack_point_add"] = new[] { ("ea_hoa", 1.0, false) },
@@ -160,14 +168,14 @@ namespace LacKiem.Data
         public const string PROC_K = "lpp_";
         /// <summary>
         /// Dòng kích hoạt khi đánh trúng (kiểu sự kiện 5) theo loại hiệu ứng: điểm ngoại phòng, nội phòng (Buff.Pdef, Mdef âm), tỷ lệ ngoại
-        /// phòng, nội phòng (Buff.PdefR, MdefR âm, phần trăm), xuyên hộ giáp (Buff.ArmorDec, chỉ có tác dụng ở đòn giữa người với người), độc
-        /// sát (điểm mỗi giây)
+        /// phòng, nội phòng (Buff.PdefR, MdefR âm, phần trăm), độc sát (điểm mỗi giây). Xuyên giáp (state_armor_dec) chưa có tác dụng: hộ giáp
+        /// chỉ trừ ở đòn giữa người với người, mà hiệu ứng kích hoạt không gieo ở đòn đó (Game.Hit)
         /// </summary>
         static readonly Dictionary<string, (string K, double M, bool Pct)[]> PROC = new Dictionary<string, (string, double, bool)[]>
         {
             ["state_physical_def_point_dec"] = new[] { (PROC_K + "pdef", 1.0, false) }, ["state_neili_defence_point_dec"] = new[] { (PROC_K + "mdef", 1.0, false) },
             ["state_physical_parmor_per_dec"] = new[] { (PROC_K + "pdefR", 1.0, true) }, ["state_magic_parmor_per_dec"] = new[] { (PROC_K + "mdefR", 1.0, true) },
-            ["state_armor_dec"] = new[] { (PROC_K + "armor", 1.0, false) }, ["state_poison_damage"] = new[] { (PROC_K + "poison", 1.0, false) },
+            ["state_poison_damage"] = new[] { (PROC_K + "poison", 1.0, false) },
         };
         static readonly (string K, double M, bool Pct)[] NONE = new (string, double, bool)[0];
         /// <summary>Loại hiệu ứng sang các khóa chỉ số game (ALIAS rồi Jx2Attrs.MagicKey, cùng đường với dòng đồ JX2); rỗng nếu game chưa có</summary>
@@ -336,6 +344,33 @@ namespace LacKiem.Data
             foreach (var l in s.Lines) if (OnRoute(l, branch)) r.AddRange(Val(KeysOf(l.Magic), l.A + (l.Lv - 1) * l.B, "b" + s.Id, l.Lv));
             return r;
         }
+        /// <summary>Kiểu hỗ trợ của chiêu id theo cột Style1 của skills.txt: 8 hỗ trợ tấn công, 10 hỗ trợ phòng thủ, 0 chiêu khác</summary>
+        public static int AssistOf(string id)
+        {
+            if (assist == null)
+            {
+                var m = new Dictionary<string, int>();
+                foreach (var x in ASSIST_ATK) m["jx" + x] = 8;
+                foreach (var x in ASSIST_DEF) m["jx" + x] = 10;
+                assist = m;
+            }
+            return id != null && assist.TryGetValue(id, out var k) ? k : 0;
+        }
+        static Dictionary<string, int> assist;
+        /// <summary>Chiêu id được tấn công phạm vi (cột Type 0 của skills.txt: đòn thường biến thể Thất Bảo, Thái Ất, Thông Tý, Quang Minh)</summary>
+        public static bool Spatters(string id)
+        {
+            if (spatter == null) { var h = new HashSet<string>(); foreach (var x in SPATTER_SKILLS) h.Add("jx" + x); spatter = h; }
+            return id != null && spatter.Contains(id);
+        }
+        static HashSet<string> spatter;
+        /// <summary>Hệ số thời gian tăng sức của chiêu sd do người thi triển st tung (engine: thời gian gốc × (100 + phần kéo dài theo Style1)/100)</summary>
+        public static double BuffTimeK(SkillDef sd, Stats st)
+        {
+            if (sd == null || st == null) return 1;
+            int k = AssistOf(sd.Id);
+            return k == 8 ? 1 + st.AtkBuffT : k == 10 ? 1 + st.DefBuffT : 1;
+        }
         /// <summary>Hai loại dòng bộ riêng của lưu phái có cơ chế: giảm chờ một chiêu (khung, 18 khung một giây), tăng sát thương một chiêu (%)</summary>
         public const string SPEC_CD = "state_skill_cast_interval_dec_spec_6", SPEC_DMG = "state_attack_add_spec";
         /// <summary>
@@ -415,7 +450,6 @@ namespace LacKiem.Data
                     case "mdef": b.Name = "Giảm nội phòng"; b.Mdef = -kv.Value.V; break;
                     case "pdefR": b.Name = "Giảm ngoại phòng"; b.PdefR = -kv.Value.V; break;
                     case "mdefR": b.Name = "Giảm nội phòng"; b.MdefR = -kv.Value.V; break;
-                    case "armor": b.Name = "Xuyên giáp"; b.ArmorDec = kv.Value.V; break;
                     case "poison": b.Name = "Độc sát"; b.Dps = kv.Value.V; b.Tick = 0.5; b.Color = "#7ad35a"; break;
                     default: continue;
                 }

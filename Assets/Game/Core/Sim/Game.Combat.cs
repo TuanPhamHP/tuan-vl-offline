@@ -511,7 +511,7 @@ namespace LacKiem.Sim
             // đặt lên người ra đòn một lần ở nhịp đầu
             if (sd.Buff != null && sd.Kind != "buff" && sd.Kind != "heal" && q.Beat <= 1)
             {
-                var sb = sd.Buff.Clone(); sb.Id = sd.Id; sb.Name = sd.Name; sb.T = sd.Buff.Dur; sb.Color = sd.Color; BuffAttr(sb, sd, p);
+                var sb = sd.Buff.Clone(); sb.Id = sd.Id; sb.Name = sd.Name; sb.T = sd.Buff.Dur * ThuongHai.BuffTimeK(sd, p.St); sb.Color = sd.Color; BuffAttr(sb, sd, p);
                 AddBuff(p, sb);
             }
             // Liên kết sinh lực tổ đội (SkillDef.LinkP: Đả Cẩu Côn Trận từ cấp 6), gắn một lần ở nhịp đầu
@@ -668,7 +668,8 @@ namespace LacKiem.Sim
                         // Chiêu chỉ để ngưng điệu (Đoạn Thủy Tâm Pháp ngắt cầm khúc) không có tăng sức kèm theo
                         if (b == null) break;
                         var nb = b.Clone();
-                        nb.Id = sd.Id; nb.Name = sd.Name; nb.T = b.Dur * lk(0.03); nb.Color = sd.Color;
+                        // kéo dài hỗ trợ tấn công, phòng thủ của người thi triển theo kiểu chiêu (Style1 của skills.txt), cả tăng sức tung lên đồng đội
+                        nb.Id = sd.Id; nb.Name = sd.Name; nb.T = b.Dur * lk(0.03) * ThuongHai.BuffTimeK(sd, p.St); nb.Color = sd.Color;
                         // Trên lôi đài khiên nhỏ theo cùng hệ số với sát thương đối kháng (Arena.PVP_DMG)
                         nb.Shield = Tr(b.Shield) ? b.Shield.Value * Atk(p, DmgOf(sd)) * lk(0.1) * (Duel != null ? Arena.PVP_DMG : 1) : (double?)null;
                         nb.Dr = Tr(b.Dr) ? b.Dr.Value + (nw ? 0 : 0.012 * (lv - 1)) : (double?)null;
@@ -798,12 +799,17 @@ namespace LacKiem.Sim
             double trans = 0, yin = 0;
             if (src.Buffs.Count > 0)
                 foreach (var b in src.Buffs) { if (b.YinP > yin) yin = b.YinP.Value; if (b.RandElem > 0 && elemRng.Chance(Math.Min(1, b.RandElem.Value))) e = Attrs.ELEMS[(int)elemRng.Int(0, Attrs.ELEMS.Length - 1)]; if (b.AtkTrans > trans) trans = b.AtkTrans.Value; }
-            bool crit = Rng.Chance(Math.Min(Jx2Combat.CRIT_CAP, src.St.Crit + Mod(src, ModK.Crit)));
+            // Bạo kích: phòng thủ bạo kích của người bị đánh trừ thẳng vào xác suất (engine SO2GameSvrD, mỗi điểm 1%)
+            bool crit = Rng.Chance(Math.Min(Jx2Combat.CRIT_CAP, src.St.Crit + Mod(src, ModK.Crit) - dst.St.CritDef));
             // Trị số một đòn: lực đánh gieo trong [min, max − 1] × hệ số của nhịp (X% của chiêu) + phần theo thuộc tính, cộng thẳng của chiêu
             // Hệ số cộng thêm khi đánh quái (SkillDef.CoefNpc), cùng tỉ lệ nhịp với Coef của chiêu
             if (Tr(sd?.CoefNpc) && sd.Coef > 0 && dst.Kind == "mob" && (Duel == null || dst.Id != Duel.MobId)) coef += coef * sd.CoefNpc.Value / sd.Coef;
             double d = (sd?.MaxAtk == true ? AtkTop(src, t) : AtkRoll(src, t)) * coef + HitFlat(src, dst, sd);
-            if (crit) d = Math.Floor(d * src.St.CritD);
+            // Đòn bạo kích nhân CritD; giảm sát thương bạo kích của người bị đánh trừ vào phần cộng thêm, không dưới 0
+            if (crit) d = Math.Floor(d * (dst.St.CritDRes > 0 ? 1 + Math.Max(0, src.St.CritD - 1 - dst.St.CritDRes) : src.St.CritD));
+            // Phá Địch, Vô Cụ (engine, ngay sau bước bạo kích): × (1000 + Phá Địch − Vô Cụ) phần nghìn, kẹp Jx2Combat.DESTINY_LO–HI, ít nhất 1
+            if (src.St.PhaDich > 0 || dst.St.VoCu > 0)
+                d = Math.Max(1, Math.Floor(d * Math.Max(Jx2Combat.DESTINY_LO, Math.Min(Jx2Combat.DESTINY_HI, 1000 + src.St.PhaDich - dst.St.VoCu)) / 1000));
             // Đòn xung kích kế tiếp (Buff.ChargeP): đòn đầu tiên của chiêu xung kích mạnh thêm, rồi phần này mất
             if (sd?.Charge == true && src.Buffs.Count > 0) foreach (var b in src.Buffs) if (b.ChargeP > 0) { d *= 1 + b.ChargeP.Value; b.ChargeP = null; Rev++; break; }
             // Ngũ hành tương khắc (bảng JX2), rồi trừ kháng hệ của người bị đánh. Phá ngũ hành phòng ngự (Phá Ma Chú, Buff.NoElem): người bị
@@ -829,14 +835,17 @@ namespace LacKiem.Sim
             // Phòng thủ khi máu thấp (Buff.LowHp, Phụ Kỳ Lệnh)
             if (dst.Buffs.Count > 0) def *= 1 + LowHpDef(dst, t);
             // Bỏ qua phòng ngự đối phương (dòng đồ JX2, Buff Pen của chiêu), tối đa 80%
-            double pen = src.St.Pen + Mod(src, ModK.Pen) + (sd?.Pen ?? 0); if (pen > 0) def *= 1 - Math.Min(0.8, pen);
+            double pen = src.St.Pen + Mod(src, ModK.Pen) + (sd?.Pen ?? 0);
+            // Miễn dịch phá phòng (state_ignore_ignore_defence): người bị đánh gieo riêng, trúng thì đòn này không bỏ qua phòng ngự
+            if (pen > 0 && dst.St.IgnIgnDef > 0 && attrRng.Chance(Math.Min(1, dst.St.IgnIgnDef))) pen = 0;
+            if (pen > 0) def *= 1 - Math.Min(0.8, pen);
             // tỉ lệ phòng của tăng sức (Buff.PdefR, MdefR: Xảo Chiến Quyết tầng 2 +100%) cộng vào tỉ lệ phòng của nhân vật, chung trần 95%
             double pR = dst.St.PdefP + Mod(dst, ModK.PdefR), mR = dst.St.MdefP + Mod(dst, ModK.MdefR);
             double dp = Math.Min(0.95, t == "noi" ? mR : trans > 0 ? pR * (1 - trans) + mR * trans : pR);
             // Phá phòng (SkillDef.DefAdd): sát thương nhân thêm theo số phần trăm tỷ lệ phòng của mục tiêu
             if (Tr(sd?.DefAdd)) d *= 1 + sd.DefAdd.Value * dp * 100;
             // Đòn bỏ qua toàn bộ phòng thủ (SkillDef.Pen từ 1): không trừ điểm phòng, không giảm theo tỷ lệ phòng
-            if (sd?.Pen >= 1) { def = 0; dp = 0; }
+            if (sd?.Pen >= 1 && pen > 0) { def = 0; dp = 0; }
             d = Math.Floor((d - def * (1 - dp)) * (1 - dp) * (dst.Lvl > src.Lvl ? Jx2Combat.LVL_K : 1));
             d = Math.Max(1, d);
             // Sát thương theo % sinh lực tối đa của mục tiêu chỉ khi đánh người (SkillDef.HpPct; quái nhận FlatNpc như JX2)
@@ -899,6 +908,26 @@ namespace LacKiem.Sim
                 if (src == Player && dst.Kind == "mob") JueHit(dst, t, "hit", sd?.Id);
                 else if (dst == Player && src.Kind == "mob") JueHit(src, t, "hurt", null);
             }
+            if (src == Player && src.St.Spatter > 0 && !spattering && sd != null && ThuongHai.Spatters(sd.Id)) Spatter(src, dst, coef, sd);
+        }
+        /// <summary>Đang đánh lan của tấn công phạm vi (đòn lan không lan tiếp)</summary>
+        bool spattering;
+        /// <summary>
+        /// Tấn công phạm vi (state_spatter, engine SO2GameSvrD): chiêu Type 0 của người có x (Stats.Spatter) nới vùng sát thương thêm
+        /// Jx2Combat.SPATTER_R ô quanh mục tiêu; kẻ địch cách mục tiêu d ô (Manhattan, ít nhất 1) nhận 1 − d × (1 − x) phần sát thương của đòn
+        /// (x là phần giữ lại mỗi ô, không phải xác suất; không gieo RNG)
+        /// </summary>
+        void Spatter(Actor src, Actor dst, double coef, SkillDef sd)
+        {
+            double x = Math.Min(1, src.St.Spatter); spattering = true;
+            foreach (var m in Mobs.ToArray())
+            {
+                if (m == dst || m.Hp <= 0) continue;
+                double dd = Math.Abs(m.X - dst.X) + Math.Abs(m.Y - dst.Y); if (dd > Jx2Combat.SPATTER_R + m.R) continue;
+                double k = 1 - Math.Max(1, Math.Round(dd)) * (1 - x);
+                if (k > 0) Hit(src, m, coef * k, sd);
+            }
+            spattering = false;
         }
         /// <summary>
         /// Gắn hiệu ứng xấu db của chiêu sd từ src lên dst với Id id: boss miễn choáng, định thân, ngủ, làm chậm còn 40%; độc mỗi giây tính theo
