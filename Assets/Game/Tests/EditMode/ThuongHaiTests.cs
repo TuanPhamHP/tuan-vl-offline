@@ -265,8 +265,11 @@ namespace LacKiem.Tests
             Assert.AreEqual(1.35, ThuongHai.BuffTimeK(Skills.SKILL["jx34"], st), 1e-9); Assert.AreEqual(1, ThuongHai.BuffTimeK(Skills.SKILL["jx50"], st), 1e-9);
             // tấn công phạm vi chỉ với chiêu Type 0 (đòn thường biến thể của nhánh Đạo Thuật)
             Assert.IsTrue(ThuongHai.Spatters("jx175")); Assert.IsFalse(ThuongHai.Spatters("jx34"));
-            // thể lực, giảm thời gian trúng thương, xuyên giáp (kích hoạt) chưa có tác dụng: viên có dòng chính đó không ra khi giám định
-            foreach (var a in new[] { 16, 42, 57 }) { var p = ByMain(a, 7); if (p != null) Assert.IsFalse(ThuongHai.MainLive(p), "dòng " + a); }
+            // xuyên giáp khi đánh trúng (kích hoạt cả khi PK) có tác dụng; thể lực, giảm thời gian trúng thương chưa: viên có dòng chính đó không ra khi giám định
+            Assert.IsTrue(ThuongHai.MainLive(ByMain(57, 7)));
+            // đồ thường: Điểm Bạo Kích cũng vào xác suất bạo kích như engine
+            Assert.IsTrue(Jx2Attrs.MagicKey("state_critical_point_increase", out var ck, out _)); Assert.AreEqual("crit", ck);
+            foreach (var a in new[] { 16, 42 }) { var p = ByMain(a, 7); if (p != null) Assert.IsFalse(ThuongHai.MainLive(p), "dòng " + a); }
         }
 
         [Test]

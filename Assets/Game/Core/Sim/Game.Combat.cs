@@ -894,11 +894,12 @@ namespace LacKiem.Sim
             // Hiệu ứng xấu thứ hai có xác suất riêng (SkillDef.Debuff2: ngủ của Tĩnh Dạ Tư, chảy máu của Phong Cổ), gieo mỗi lần trúng bằng ccRng
             if (sd?.Debuff2 != null && dst.Hp > 0 && (!Tr(sd.Debuff2.Chance) ? sd.Debuff2.Chance == null : ccRng.Chance(Math.Min(1, sd.Debuff2.Chance.Value))))
                 PutDebuff(src, dst, sd, sd.Debuff2, sd.Id + "+", pvk);
-            // Hiệu ứng kích hoạt (dòng đồ, chiêu khai báo Procs): người chơi đánh trúng quái, hoặc quái đánh trúng người chơi; không trong trận lôi đài
-            if ((procs.Count > 0 || (Player.Buffs.Count > 0 && Player.Buffs.Exists(b => b.Procs != null))) && !pvp)
+            // Hiệu ứng kích hoạt (dòng đồ, châu, chiêu khai báo Procs): người chơi đánh trúng đối thủ, hoặc đối thủ đánh trúng người chơi; đối
+            // thủ là quái, đấu thủ lôi đài, bot giang hồ khi PK, người phe địch ở chiến trường (chủ dự án chốt 25/12/2026: kích hoạt cả khi PK)
+            if (procs.Count > 0 || (Player.Buffs.Count > 0 && Player.Buffs.Exists(b => b.Procs != null)))
             {
-                if (src == Player && dst.Kind == "mob") GearProcs(dst, t, "hit");
-                else if (dst == Player && src.Kind == "mob") GearProcs(src, t, "hurt");
+                if (src == Player && ProcFoe(dst)) GearProcs(dst, t, "hit");
+                else if (dst == Player && ProcFoe(src)) GearProcs(src, t, "hurt");
             }
             // Buff có hiệu ứng khi bị đánh (Túy Mộng Ngâm, Phồn Hoa Mậu): người chơi bị quái đánh trúng
             if (dst == Player && src.Kind == "mob" && !pvp && dst.Buffs.Count > 0) BuffHurt(src, t);
@@ -910,6 +911,8 @@ namespace LacKiem.Sim
             }
             if (src == Player && src.St.Spatter > 0 && !spattering && sd != null && ThuongHai.Spatters(sd.Id)) Spatter(src, dst, coef, sd);
         }
+        /// <summary>Đối thủ của người chơi mà hiệu ứng kích hoạt gieo lên được: quái (cả đấu thủ lôi đài), bot giang hồ, người ở chiến trường</summary>
+        static bool ProcFoe(Actor a) => a.Kind == "mob" || a.Kind == "pc" || a.Kind == "bf";
         /// <summary>Đang đánh lan của tấn công phạm vi (đòn lan không lan tiếp)</summary>
         bool spattering;
         /// <summary>

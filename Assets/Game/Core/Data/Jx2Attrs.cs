@@ -172,7 +172,9 @@ namespace LacKiem.Data
             // tốc thi triển (chiêu) tách khỏi tốc đánh (đòn thường), chủ dự án chốt 24/12/2026
             ["state_burst_enhance_rate"] = ("burst", 1), ["state_attack_speed_add"] = ("haste", 1),
             ["state_accuracy_point_increase"] = ("accR", 1), ["state_dodge_point_increase"] = ("dodgeR", 1),
-            ["state_max_damage"] = ("crit", 1), ["state_critical_hit_rate"] = ("crit", 1), ["state_critical_point_increase"] = ("critD", 1),
+            // Điểm Bạo Kích cộng vào xác suất bạo kích như engine SO2GameSvrD (mỗi điểm 1%; trước quy sang sát thương chí mạng, chủ dự án chốt
+            // sửa theo server 25/12/2026)
+            ["state_max_damage"] = ("crit", 1), ["state_critical_hit_rate"] = ("crit", 1), ["state_critical_point_increase"] = ("crit", 1),
             ["state_element_metal_defend_point_add"] = ("res_kim", 1), ["state_element_wood_defend_point_add"] = ("res_moc", 1),
             ["state_element_water_defend_point_add"] = ("res_thuy", 1), ["state_element_fire_defend_point_add"] = ("res_hoa", 1),
             ["state_element_earth_defend_point_add"] = ("res_tho", 1), ["state_element_all_defend_point_add"] = ("res", 1),

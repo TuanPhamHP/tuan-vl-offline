@@ -168,14 +168,14 @@ namespace LacKiem.Data
         public const string PROC_K = "lpp_";
         /// <summary>
         /// Dòng kích hoạt khi đánh trúng (kiểu sự kiện 5) theo loại hiệu ứng: điểm ngoại phòng, nội phòng (Buff.Pdef, Mdef âm), tỷ lệ ngoại
-        /// phòng, nội phòng (Buff.PdefR, MdefR âm, phần trăm), độc sát (điểm mỗi giây). Xuyên giáp (state_armor_dec) chưa có tác dụng: hộ giáp
-        /// chỉ trừ ở đòn giữa người với người, mà hiệu ứng kích hoạt không gieo ở đòn đó (Game.Hit)
+        /// phòng, nội phòng (Buff.PdefR, MdefR âm, phần trăm), xuyên hộ giáp (Buff.ArmorDec; hộ giáp chỉ trừ ở đòn giữa người với người),
+        /// độc sát (điểm mỗi giây)
         /// </summary>
         static readonly Dictionary<string, (string K, double M, bool Pct)[]> PROC = new Dictionary<string, (string, double, bool)[]>
         {
             ["state_physical_def_point_dec"] = new[] { (PROC_K + "pdef", 1.0, false) }, ["state_neili_defence_point_dec"] = new[] { (PROC_K + "mdef", 1.0, false) },
             ["state_physical_parmor_per_dec"] = new[] { (PROC_K + "pdefR", 1.0, true) }, ["state_magic_parmor_per_dec"] = new[] { (PROC_K + "mdefR", 1.0, true) },
-            ["state_poison_damage"] = new[] { (PROC_K + "poison", 1.0, false) },
+            ["state_armor_dec"] = new[] { (PROC_K + "armor", 1.0, false) }, ["state_poison_damage"] = new[] { (PROC_K + "poison", 1.0, false) },
         };
         static readonly (string K, double M, bool Pct)[] NONE = new (string, double, bool)[0];
         /// <summary>Loại hiệu ứng sang các khóa chỉ số game (ALIAS rồi Jx2Attrs.MagicKey, cùng đường với dòng đồ JX2); rỗng nếu game chưa có</summary>
@@ -450,6 +450,7 @@ namespace LacKiem.Data
                     case "mdef": b.Name = "Giảm nội phòng"; b.Mdef = -kv.Value.V; break;
                     case "pdefR": b.Name = "Giảm ngoại phòng"; b.PdefR = -kv.Value.V; break;
                     case "mdefR": b.Name = "Giảm nội phòng"; b.MdefR = -kv.Value.V; break;
+                    case "armor": b.Name = "Xuyên giáp"; b.ArmorDec = kv.Value.V; break;
                     case "poison": b.Name = "Độc sát"; b.Dps = kv.Value.V; b.Tick = 0.5; b.Color = "#7ad35a"; break;
                     default: continue;
                 }
