@@ -30,19 +30,38 @@ namespace LacKiem.Runtime.UI
         const float BACK_IN = 3;
         static readonly Color BACK = new Color(0.02f, 0.05f, 0.055f, 1);
 
-        public Jx2Win(string frame, float w, float h, float k)
+        public Jx2Win(string frame, float w, float h, float k) : this(frame, w, h, k, 0, 0, 0) { }
+
+        /// <summary>
+        /// Khung kéo cao (Hành trang thêm hàng ô cho cao bằng bảng Nhân vật, chủ dự án 25/12/2026): tranh cắt ở splitY, dải
+        /// [splitY, splitY + stripH) lặp thêm extra lần rồi tới phần còn lại của tranh, nên khung cao h + extra × stripH (điểm ảnh gốc)
+        /// mà mép, góc, ô không méo. extra 0 là khung nguyên tranh
+        /// </summary>
+        public Jx2Win(string frame, float w, float h, float k, float splitY, float stripH, int extra)
         {
-            K = k;
+            K = k; float th = h + Math.Max(0, extra) * stripH;
             Root = new VisualElement { pickingMode = PickingMode.Position };
-            Root.style.width = w * k; Root.style.height = h * k; Root.style.flexShrink = 0; Root.style.position = Position.Relative;
+            Root.style.width = w * k; Root.style.height = th * k; Root.style.flexShrink = 0; Root.style.position = Position.Relative;
             var t = Tex(frame);
             if (t == null) { Root.style.backgroundColor = new Color(0.07f, 0.13f, 0.14f, 0.96f); return; }
             var back = new VisualElement { pickingMode = PickingMode.Ignore };
             back.style.backgroundColor = BACK; Ui.Radius(back, 4 * k);
-            Place(back, BACK_IN, BACK_IN, w - BACK_IN * 2, h - BACK_IN * 2);
+            Place(back, BACK_IN, BACK_IN, w - BACK_IN * 2, th - BACK_IN * 2);
+            if (extra <= 0) { Piece(t, w, h, 0, 0, h); return; }
+            Piece(t, w, h, 0, 0, splitY);
+            for (int i = 0; i < extra; i++) Piece(t, w, h, splitY, splitY + i * stripH, stripH);
+            Piece(t, w, h, splitY, splitY + extra * stripH, h - splitY);
+        }
+
+        /// <summary>Một dải cao dh của tranh khung (tranh trải đủ w × h như khung gốc) lấy từ dòng srcY, đặt ở dòng dstY; ngoài dải thì cắt</summary>
+        void Piece(Texture2D t, float w, float h, float srcY, float dstY, float dh)
+        {
+            var clip = new VisualElement { pickingMode = PickingMode.Ignore }; clip.style.overflow = Overflow.Hidden;
+            Place(clip, 0, dstY, w, dh);
             var art = new VisualElement { pickingMode = PickingMode.Ignore };
             art.style.backgroundImage = new StyleBackground(t); art.style.unityBackgroundScaleMode = ScaleMode.StretchToFill;
-            Place(art, 0, 0, w, h);
+            art.style.position = Position.Absolute; art.style.left = 0; art.style.top = -srcY * K; art.style.width = w * K; art.style.height = h * K;
+            clip.Add(art);
         }
 
         VisualElement Place(VisualElement e, float x, float y, float w, float h)
@@ -71,20 +90,35 @@ namespace LacKiem.Runtime.UI
         /// <summary>Nút tranh ba khung (thường, nhấn _1, rê chuột _2), cỡ theo tranh; on false thì mờ và không bấm được</summary>
         public Button Btn(string name, float x, float y, string tip, Action fn, bool on = true)
         {
-            Texture2D up = Tex(name), down = Tex(name + "_1") ?? up, over = Tex(name + "_2") ?? up;
+            var b = Art(name, tip, fn, on, out var up);
+            return (Button)Place(b, x, y, up != null ? up.width : 23, up != null ? up.height : 26);
+        }
+
+        /// <summary>Nút tranh JX2 đứng riêng, không đặt vào cửa sổ, cỡ tranh nhân k (nút đóng của thẻ đồ dạng modal)</summary>
+        public static Button ArtBtn(string name, string tip, Action fn, float k, bool on = true)
+        {
+            var b = Art(name, tip, fn, on, out var up);
+            b.style.width = (up != null ? up.width : 23) * k; b.style.height = (up != null ? up.height : 26) * k; b.style.flexShrink = 0;
+            return b;
+        }
+
+        /// <summary>Nút tranh: tranh thường, _1 khi nhấn, _2 khi rê chuột; on false thì mờ và không bấm được</summary>
+        static Button Art(string name, string tip, Action fn, bool on, out Texture2D up)
+        {
+            up = Tex(name); Texture2D up0 = up, down = Tex(name + "_1") ?? up, over = Tex(name + "_2") ?? up;
             var b = new Button(fn) { text = "", tooltip = tip };
             b.style.backgroundColor = Color.clear;
             b.style.borderLeftWidth = b.style.borderRightWidth = b.style.borderTopWidth = b.style.borderBottomWidth = 0;
             b.style.paddingLeft = b.style.paddingRight = b.style.paddingTop = b.style.paddingBottom = 0;
             b.style.marginLeft = b.style.marginRight = b.style.marginTop = b.style.marginBottom = 0;
             void Show(Texture2D t) { if (t != null) b.style.backgroundImage = new StyleBackground(t); }
-            Show(up); b.style.unityBackgroundScaleMode = ScaleMode.StretchToFill;
+            Show(up0); b.style.unityBackgroundScaleMode = ScaleMode.StretchToFill;
             b.RegisterCallback<PointerEnterEvent>(_ => { if (b.enabledSelf) Show(over); });
-            b.RegisterCallback<PointerLeaveEvent>(_ => Show(up));
+            b.RegisterCallback<PointerLeaveEvent>(_ => Show(up0));
             b.RegisterCallback<PointerDownEvent>(_ => { if (b.enabledSelf) Show(down); }, TrickleDown.TrickleDown);
             b.RegisterCallback<PointerUpEvent>(_ => Show(over), TrickleDown.TrickleDown);
             b.SetEnabled(on); if (!on) b.style.opacity = 0.4f;
-            return (Button)Place(b, x, y, up != null ? up.width : 23, up != null ? up.height : 26);
+            return b;
         }
 
         /// <summary>

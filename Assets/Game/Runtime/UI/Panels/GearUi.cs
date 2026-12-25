@@ -59,6 +59,22 @@ namespace LacKiem.Runtime.UI
         /// <summary>Phần tử trống không bắt chuột</summary>
         public static VisualElement El() => new VisualElement { pickingMode = PickingMode.Ignore };
 
+        /// <summary>
+        /// Khung modal nổi (thẻ đồ hiện khi bấm một món, chủ dự án 25/12/2026): nền tối viền ngọc như khung Hành trang JX2, đầu khung có
+        /// tên và nút đóng (x) tranh JX2. Nội dung thêm vào khung, sau hàng đầu
+        /// </summary>
+        public static VisualElement Modal(string title, Action close, float w)
+        {
+            var box = El(); box.pickingMode = PickingMode.Position; box.style.width = w; box.style.flexShrink = 0;
+            box.style.backgroundColor = new Color(0.04f, 0.08f, 0.09f, 0.98f); Bd(box, C("#3f6e6a")); Radius(box, 4);
+            Pad(box, 8, 6);
+            var head = Row(); head.style.alignItems = Align.Center; head.style.marginBottom = 6; head.style.flexShrink = 0;
+            var t = Lbl(title, 14, Jx2Win.TITLE, true); t.style.flexGrow = 1; t.style.flexShrink = 1; t.style.whiteSpace = WhiteSpace.NoWrap; head.Add(t);
+            head.Add(Jx2Win.ArtBtn("btn_close", "Đóng", close, 1.1f));
+            box.Add(head);
+            return box;
+        }
+
         /// <summary>Chữ nhỏ viết hoa giãn chữ (tên phẩm chất, "ĐỒ MỚI", "LỰC CHIẾN")</summary>
         public static Label Cap(string t, string col, int size = 11, float spacing = 2.5f)
         {

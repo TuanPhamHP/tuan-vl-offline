@@ -39,11 +39,15 @@ namespace LacKiem.Runtime.UI
         public const float TOUCH_BTN = 40; const int MIN_FONT = 13; const float CLOSE = 40;
         /// <summary>Cỡ nút đóng và chiều cao tab của bảng dày đặc (GamePanel.Dense)</summary>
         const float CLOSE_DENSE = 32;
+        /// <summary>Lề deck khi bảng đặt sát lề (GamePanel.Edges): khung gần sát mép màn, đè lên HUD</summary>
+        public const float EDGE_PAD = 8;
         VisualElement sheetBar;
 
         sealed class Slot
         {
             public VisualElement Frame, Body, Corners, Bar;
+            /// <summary>Lớp nổi ngoài mép khung (GamePanel.Aside)</summary>
+            public VisualElement Aside;
             public Label Title;
             public Button Close;
             public GamePanel P;
@@ -75,6 +79,15 @@ namespace LacKiem.Runtime.UI
             {
                 float w = Sheet ? (zoom > 0 ? fitW / zoom : 0) : layer.resolvedStyle.width;
                 return float.IsNaN(w) || w <= 0 ? 0 : w - (Sheet ? SHEET_PAD : SIDE_PAD);
+            }
+        }
+        /// <summary>Chiều cao dành cho khung bảng sát lề (máy tính: lớp bảng trừ lề EDGE_PAD hai đầu); 0 khi chưa đo được hay đang ở tờ</summary>
+        public float RoomH
+        {
+            get
+            {
+                if (Sheet) return 0; float h = layer.resolvedStyle.height;
+                return float.IsNaN(h) || h <= 0 ? 0 : h - EDGE_PAD * 2;
             }
         }
         /// <summary>Màn đang dọc (cao hơn rộng rõ rệt): bảng dạng tờ xếp các khối theo chiều đứng. Đổi hướng lúc đang mở thì dựng lại bảng</summary>
@@ -166,6 +179,10 @@ namespace LacKiem.Runtime.UI
             sv.style.flexGrow = 1; sv.style.flexShrink = 1; FixScroll(sv);
             s.Body = sv;
             f.Add(s.Body);
+            // Lớp nổi ngoài mép khung: không bắt chuột, chỉ nội dung bảng đặt vào mới bắt
+            s.Aside = new VisualElement { pickingMode = PickingMode.Ignore };
+            s.Aside.style.position = Position.Absolute; s.Aside.style.top = 0; s.Aside.style.bottom = 0;
+            f.Add(s.Aside);
             s.Frame = f;
             return s;
         }
@@ -211,6 +228,7 @@ namespace LacKiem.Runtime.UI
             Show(main, p);
             if (again) { p.OnOpen(app.G); Draw(main, app.G); }
             SyncSide();
+            Layout();
             Highlight();
         }
 
@@ -218,7 +236,27 @@ namespace LacKiem.Runtime.UI
         {
             if (!IsOpen) return;
             Hide(side); Hide(main); Hide(sheet);
+            Layout();
             Highlight();
+        }
+
+        /// <summary>
+        /// Xếp deck: bảng sát lề (GamePanel.Edges) thì lề nhỏ, hai bảng đẩy ra hai mép (một bảng thì về mép của nó: bảng có bảng kèm
+        /// đứng trước là bảng bên phải), deck lên trên cùng lớp HUD để khung đè lên HUD; bảng thường căn giữa, chừa HUD trên dưới như cũ
+        /// </summary>
+        void Layout()
+        {
+            var p = main.P;
+            if (p != null && p.Edges)
+            {
+                deck.style.paddingLeft = deck.style.paddingRight = deck.style.paddingTop = deck.style.paddingBottom = EDGE_PAD;
+                deck.style.justifyContent = side.P != null ? Justify.SpaceBetween : p.CompanionFirst ? Justify.FlexEnd : Justify.FlexStart;
+                deck.BringToFront();
+                return;
+            }
+            deck.style.paddingLeft = deck.style.paddingRight = 16;
+            deck.style.paddingTop = 110; deck.style.paddingBottom = 150;
+            deck.style.justifyContent = Justify.Center;
         }
 
         /* ---------- Tờ ---------- */
@@ -345,6 +383,11 @@ namespace LacKiem.Runtime.UI
                 s.Frame.style.width = p.Width;
                 s.Frame.style.flexShrink = p.MinWidth > 0 ? 1 : 0;
                 if (p.MinWidth > 0) s.Frame.style.minWidth = p.MinWidth; else s.Frame.style.minWidth = StyleKeyword.Auto;
+                // Lớp nổi bên phải khung, hay bên trái khi bảng đứng sát lề phải
+                s.Aside.style.left = p.AsideLeft ? StyleKeyword.Auto : Length.Percent(100);
+                s.Aside.style.right = p.AsideLeft ? Length.Percent(100) : StyleKeyword.Auto;
+                s.Aside.style.marginLeft = p.AsideLeft ? 0 : 6; s.Aside.style.marginRight = p.AsideLeft ? 6 : 0;
+                s.Aside.style.alignItems = p.AsideLeft ? Align.FlexEnd : Align.FlexStart;
             }
             s.Frame.style.display = DisplayStyle.Flex;
             Draw(s, g);
@@ -374,16 +417,24 @@ namespace LacKiem.Runtime.UI
         void Draw(Slot s, Game g)
         {
             Paint(s, s.P, g);
+            s.Aside?.Clear(); s.P.AttachAside(s == sheet ? null : s.Aside);
             s.Body.Clear(); s.P.Render(g); s.Rev = g.Rev;
             if (s == sheet) { SheetSize(s); if (!s.P.Dense) Touchify(s.Body); }
-            // Bề rộng bảng đổi theo trạng thái (Túi đồ mở cửa sổ Mở rộng): khung theo kịp, không thì nội dung tràn khỏi khung và mép màn
-            else if (s.Frame.style.width.value.value != s.P.Width) s.Frame.style.width = s.P.Width;
+            else
+            {
+                // Bề rộng bảng đổi theo trạng thái (Túi đồ mở cửa sổ Mở rộng): khung theo kịp, không thì nội dung tràn khỏi khung và mép màn
+                if (s.Frame.style.width.value.value != s.P.Width) s.Frame.style.width = s.P.Width;
+                // Chiều cao cố định của bảng sát lề đổi theo chiều cao màn
+                float fh = s.P.FrameH;
+                if (fh > 0) { if (s.Frame.style.height.value.value != fh) s.Frame.style.height = fh; }
+                else if (s.Frame.style.height.keyword != StyleKeyword.Auto) s.Frame.style.height = StyleKeyword.Auto;
+            }
         }
 
         void Hide(Slot s)
         {
             if (s.P == null) return;
-            s.P.OnClose(); s.P = null; s.Painted = null; s.Body.Clear(); s.Frame.style.display = DisplayStyle.None;
+            s.P.OnClose(); s.P = null; s.Painted = null; s.Body.Clear(); s.Aside?.Clear(); s.Frame.style.display = DisplayStyle.None;
             if (s == sheet) { sheetRoot.style.display = DisplayStyle.None; tabA = tabB = null; sheetTabs.Clear(); }
         }
 
@@ -445,11 +496,12 @@ namespace LacKiem.Runtime.UI
             if (cp != null && known && p.Width + cp.Width + SIDE_PAD > w) { want = null; cp = null; }
             if (want == side.P?.Id) return;
             Hide(side);
-            if (want == null) { Highlight(); return; }
+            if (want == null) { Layout(); Highlight(); return; }
             if (cp == null || cp == p) return;
             side.Frame.RemoveFromHierarchy();
             if (p.CompanionFirst) deck.Insert(0, side.Frame); else deck.Add(side.Frame);
             Show(side, cp);
+            Layout();
             Highlight();
         }
 

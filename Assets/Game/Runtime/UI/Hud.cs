@@ -842,7 +842,8 @@ namespace LacKiem.Runtime
 
         void Show(string a, string b) { banner.text = a; bannerSub.text = b; bannerBox.style.display = DisplayStyle.Flex; bannerT = 2.2f; }
 
-        public void Toast(string t) { toast.text = t; toast.style.display = DisplayStyle.Flex; toastT = 2.2f; }
+        // Lên trên cùng: bảng sát lề đưa lớp bảng lên trên HUD (PanelHost.Layout), lời nhắc vẫn phải nổi trên bảng
+        public void Toast(string t) { toast.text = t; toast.style.display = DisplayStyle.Flex; toastT = 2.2f; toast.BringToFront(); }
 
         static readonly Dictionary<string, string> TONE = new Dictionary<string, string>
         { ["good"] = "#8fe89a", ["bad"] = "#ff8a7a", ["info"] = "#e8dcc8", ["bot"] = "#9fd0ff", ["quest"] = "#ffd977", ["chat"] = "#9ff0c4", ["chat-me"] = "#ffffff",

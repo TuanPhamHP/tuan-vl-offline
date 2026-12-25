@@ -42,6 +42,15 @@ namespace LacKiem.Runtime.UI
         /// nút đóng (Host.Close).
         /// </summary>
         public virtual bool Bare => false;
+        /// <summary>
+        /// Máy tính: khung đặt sát lề màn hình và đè lên HUD (chủ dự án 25/12/2026: Nhân vật sát lề trái, Túi đồ sát lề phải); mở kèm
+        /// bảng Companion thì bảng kia sát lề bên kia
+        /// </summary>
+        public virtual bool Edges => false;
+        /// <summary>Máy tính: chiều cao khung cố định (đơn vị panel) để hai bảng đặt cạnh nhau cao bằng nhau; 0 là theo nội dung</summary>
+        public virtual float FrameH => 0;
+        /// <summary>Lớp nổi (Aside) nằm bên trái khung; mặc định bên phải</summary>
+        public virtual bool AsideLeft => false;
 
         protected App App;
         protected PanelHost Host;
@@ -53,7 +62,14 @@ namespace LacKiem.Runtime.UI
         /// <summary>Tờ đang ở màn dọc: bảng xếp các khối theo chiều đứng</summary>
         protected bool Tall => Host != null && Host.Tall;
 
+        /// <summary>
+        /// Máy tính: lớp nổi ngay ngoài mép khung (bên phải, hay bên trái khi AsideLeft), cao bằng khung, xóa trước mỗi lần dựng; bảng đặt
+        /// vào đây bảng chỉ số bật bên cạnh, thẻ đồ dạng modal. null khi bảng mở trong tờ
+        /// </summary>
+        protected VisualElement Aside;
+
         internal void Attach(App app, PanelHost host, VisualElement body) { App = app; Host = host; Body = body; }
+        internal void AttachAside(VisualElement aside) { Aside = aside; }
 
         /// <summary>Gọi mỗi lần mở bảng, sau đó gọi Render.</summary>
         public virtual void OnOpen(Game g) { }

@@ -16,6 +16,9 @@ namespace LacKiem.Runtime.UI
     /// mới) kèm nút Mặc, Bán, Phân giải; bình thuốc, món hàng thì thẻ có nút Uống, Dùng, Khảm. Ô Tách và Bày bán của JX2 thành hai ấn
     /// Phân giải hàng loạt và Bán hàng loạt (BulkBar): chạm để chọn nhiều món (phủ tối, dấu tích) rồi làm một lần. Màn hình đủ rộng thì
     /// bảng Nhân vật mở kèm bên trái (PanelHost.SyncSide).
+    /// Máy tính (chủ dự án 25/12/2026): Túi đồ sát lề phải, Nhân vật sát lề trái, đè lên HUD; cửa sổ Hành trang kéo thêm hàng ô cho cao
+    /// bằng bảng Nhân vật (PairH, cỡ ô giữ nguyên); không còn cột thẻ mở sẵn, bấm một món thì thẻ hiện thành modal bên trái túi
+    /// (AsideCard) có nút đóng (x). Dạng tờ giữ cột thẻ như cũ.
     /// </summary>
     public sealed class BagPanel : GearPanelBase
     {
@@ -28,18 +31,24 @@ namespace LacKiem.Runtime.UI
         public override bool SheetFill => true;
         public override bool Dense => true;
         public override bool Bare => true;
-        /// <summary>Hệ số phóng cửa sổ JX2: máy tính 1,3; dạng tờ (đơn vị tờ 0,8 px CSS) 1,25</summary>
-        float K => Sheet ? 1.25f : 1.3f;
+        public override bool Edges => true;
+        public override bool AsideLeft => true;
+        public override float FrameH => PairH(Host);
+        /// <summary>Hệ số phóng cửa sổ JX2 trên máy tính</summary>
+        public const float DESK_K = 1.3f;
+        /// <summary>Hệ số phóng cửa sổ JX2: máy tính DESK_K; dạng tờ (đơn vị tờ 0,8 px CSS) 1,25</summary>
+        float K => Sheet ? 1.25f : DESK_K;
+        /// <summary>Số hàng ô của cửa sổ Hành trang: máy tính kéo cao vừa màn (Jx2Bag.Rows), dạng tờ giữ 6 hàng</summary>
+        int Rows => Sheet || Host == null ? Jx2Bag.ROWS : DeskRows(Host);
+        static int DeskRows(PanelHost host) => Jx2Bag.Rows(host.RoomH - 2, DESK_K);
+        /// <summary>Chiều cao chung của Túi đồ và Nhân vật trên máy tính (đơn vị panel): cửa sổ Hành trang kéo cao vừa màn; 0 khi ở tờ</summary>
+        public static float PairH(PanelHost host) => host == null || host.Sheet ? 0 : Jx2Bag.Height(DeskRows(host)) * DESK_K + 2;
         const float GAP = 6;
-        /// <summary>
-        /// Cột thẻ bên phải: máy tính luôn có, dạng tờ chỉ khi đang xem một món hoặc đang chọn hàng loạt. Máy tính đang mở cửa sổ Mở rộng
-        /// thì cột hẹp một thẻ (Narrow) để Hành trang, Mở rộng, cột thẻ và bảng Nhân vật kèm vừa màn 1600 đơn vị (chủ dự án 23/12/2026:
-        /// cột thẻ từng tràn khỏi mép phải)
-        /// </summary>
-        float SideW => Sheet ? (Viewing || bulk != 0 ? S_CARD + 16 : 0) : Narrow ? S_CARD + 16 : CMP_W + 16;
+        /// <summary>Cột thẻ bên phải (chỉ dạng tờ): hiện khi đang xem một món hoặc đang chọn hàng loạt; máy tính dùng modal (AsideCard)</summary>
+        float SideW => Sheet && (Viewing || bulk != 0) ? S_CARD + 16 : 0;
         /// <summary>Cột thẻ một cột cuộn (thẻ đồ mới trên, đang mặc dưới, nút ghim đáy) thay vì hai thẻ cạnh nhau</summary>
         bool Narrow => Sheet || Jx2Bag.ExtOpen;
-        public override float Width => (Jx2Bag.W + (Jx2Bag.ExtOpen ? Jx2Bag.EXT_W : 0)) * K + SideW + GAP * 3;
+        public override float Width => (Jx2Bag.W + (Jx2Bag.ExtOpen ? Jx2Bag.EXT_W : 0)) * K + SideW + (Sheet ? GAP * 3 : Jx2Bag.ExtOpen ? GAP : 0);
         public override UnityEngine.Vector2 SheetBox => new UnityEngine.Vector2(Width, Jx2Bag.H * K + 8);
         /// <summary>Đang xem thẻ của một món đồ, một bình thuốc hoặc một món hàng: cột thẻ hiện ra (dạng tờ)</summary>
         bool Viewing => sel != null || potSel != null || goodsSel != null;
@@ -289,11 +298,55 @@ namespace LacKiem.Runtime.UI
                 new Jx2Bag.Tool { Icon = "phan_giai_nhanh", X = 102, Tip = "Phân giải hàng loạt: chạm các món để chọn rồi phân giải một lần", Fn = () => Bulk(bulk == 2 ? 0 : 2), On = c.Bag.Count > 0 },
                 new Jx2Bag.Tool { Icon = "ban_nhanh", X = 132, Tip = "Bán hàng loạt: chạm các món để chọn rồi bán một lần", Fn = () => Bulk(bulk == 1 ? 0 : 1), On = c.Bag.Count > 0 },
             };
-            var main = Jx2Bag.Main(g, K, slots, (s, size) => SlotCell(g, s, size), tools, Host.Close);
+            int rows = Rows;
+            var main = Jx2Bag.Main(g, K, slots, (s, size) => SlotCell(g, s, size), tools, Host.Close, rows);
             row.Add(main.Root);
-            if (Jx2Bag.ExtOpen) { var ext = Jx2Bag.Ext(g, K, slots, (s, size) => SlotCell(g, s, size), Host.Refresh); ext.Root.style.marginLeft = GAP; row.Add(ext.Root); }
+            if (Jx2Bag.ExtOpen) { var ext = Jx2Bag.Ext(g, K, slots, (s, size) => SlotCell(g, s, size), Host.Refresh, Jx2Bag.COLS * rows); ext.Root.style.marginLeft = GAP; row.Add(ext.Root); }
             if (SideW > 0) row.Add(Side(g, SideW, Jx2Bag.H * K));
             Body.Add(row);
+            if (!Sheet && Aside != null) AsideCard(g);
+        }
+
+        void Unsel() { sel = null; potSel = null; goodsSel = null; Msg = null; Note = null; Host.Refresh(); }
+
+        /// <summary>
+        /// Máy tính: thẻ dạng modal bên trái cửa sổ Hành trang, ngang hàng nút trên của túi, có nút đóng (x): trang bị thì hai thẻ so sánh
+        /// (đang mặc, đồ mới kèm nút Mặc, Bán, Phân giải), bình thuốc, món hàng thì thẻ kèm nút Uống, Dùng, Khảm…; đang chọn hàng loạt thì
+        /// khung chọn hàng loạt. Dòng báo của thao tác nằm cuối khung; không còn khung nào thì báo bằng lời nhắc giữa màn
+        /// </summary>
+        void AsideCard(Game g)
+        {
+            VisualElement box = null; float top = 34 * K, maxH = FrameH - top - 60;
+            if (bulk != 0)
+            {
+                box = GearUi.Modal(bulk == 1 ? "Bán hàng loạt" : "Phân giải hàng loạt", () => Bulk(0), S_CARD + 40);
+                var bl = Lbl(BulkLine(g), 13, Theme.TX2); bl.style.whiteSpace = WhiteSpace.Normal; box.Add(bl);
+                var bar = BulkBar(g, 36); bar.style.justifyContent = Justify.FlexStart; bar.style.marginTop = 6; box.Add(bar);
+                var tip = Lbl("Chạm các trang bị trong hành trang để chọn hoặc bỏ chọn; món đã chọn phủ tối và có dấu tích. Chọn hết bỏ qua món mạnh hơn đồ đang mặc (tam giác xanh) và món đã cường hóa.", 12, Theme.TX3);
+                tip.style.whiteSpace = WhiteSpace.Normal; tip.style.marginTop = 8; box.Add(tip);
+            }
+            else if (sel != null)
+            {
+                box = GearUi.Modal("So với đồ đang mặc", Unsel, CMP_W + 20);
+                var sc = GearUi.ScrollMax(maxH); box.Add(sc); Detail(g, sc, sel);
+            }
+            else if (potSel != null || goodsSel != null)
+            {
+                box = GearUi.Modal(potSel != null ? "Dược phẩm" : "Vật phẩm", Unsel, S_CARD + 20);
+                var sc = GearUi.ScrollMax(maxH); box.Add(sc);
+                sc.Add(potSel != null ? PotCard(g, S_CARD) : GoodsCard(g, S_CARD));
+            }
+            string m = Msg ?? Note;
+            if (box == null)
+            {
+                if (!string.IsNullOrEmpty(m)) { App?.Hud?.Toast(m); Msg = null; Note = null; }
+                return;
+            }
+            if (!string.IsNullOrEmpty(m))
+            {
+                var ml = Lbl(m, 13, Msg != null ? Theme.NG : Theme.OK); ml.style.whiteSpace = WhiteSpace.Normal; ml.style.marginTop = 6; ml.style.flexShrink = 0; box.Add(ml);
+            }
+            box.style.marginTop = top; Aside.Add(box);
         }
 
         /// <summary>Ô của một Slot hành trang: trang bị (chọn để xem thẻ, hoặc chọn hàng loạt), dược phẩm, món hàng (chuột phải lên yếu quyết là khảm)</summary>
