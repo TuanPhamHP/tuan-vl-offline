@@ -83,6 +83,28 @@ namespace LacKiem.Runtime.UI
                 var off = Btn("Cất sách", () => { g.BookOff(); Host.Refresh(); }, "#3a2a1a", 13); off.style.marginTop = 8; off.style.alignSelf = Align.FlexStart; box.Add(off);
             }
 
+            /* ----- Ô mật tịch phụ: sách trấn phái 0,112 (Data/TranPhai.cs) ----- */
+            var pb = g.BookPhuWorn; var pd = pb == null ? null : Jx2Books.Book(pb.N);
+            var phu = UiB.Card(); left.Add(phu);
+            if (pd == null)
+            {
+                phu.Add(Lbl("Ô mật tịch phụ đang trống", 15, "#e8c46a", true));
+                phu.Add(UiB.Note("Mang Mật tịch trấn phái ở đây: mỗi thành cộng một cấp cho chiêu trấn phái từ cấp " + Fmt.Num(TranPhai.ULT_LEARN) + " trở đi. Sách ghép từ tàn quyển ở sư phụ lưu phái.", 12));
+            }
+            else
+            {
+                var pt = Row(); pt.style.alignItems = Align.Center; phu.Add(pt);
+                var pi = Img(ItemArt.BookBig(pd), Sheet ? 64 : 76); pi.style.marginRight = 10; pt.Add(pi);
+                var pc = new VisualElement { pickingMode = PickingMode.Ignore }; pc.style.flexShrink = 1; pt.Add(pc);
+                pc.Add(Lbl(pd.Name, 16, "#ffe6a8", true));
+                pc.Add(UiB.Note("Mật tịch trấn phái (ô phụ), cấp đeo " + Fmt.Num(pd.Lvl), 12));
+                pc.Add(Lbl("Cấp " + Fmt.Num(pb.Lvl) + " / " + Jx2Books.MAX_LV + ", lĩnh hội " + Fmt.Num(pb.Thanh) + " / " + Jx2Books.THANH_MAX + " thành", 13, pb.Thanh > 0 ? UiB.Good : UiB.Dim));
+                var usk = pd.Skills.Length > 0 ? "jx" + pd.Skills[0] : null; double tb = usk != null ? g.TranBonus(usk) : 0;
+                phu.Add(UiB.Note(pd.SkillName != null ? $"Chiêu trấn phái {pd.SkillName}: " + (tb > 0 ? $"cộng {Fmt.Num(tb)} cấp." : c.Skills[usk ?? ""] >= 1 ? "chưa lĩnh hội thành nào." : "chưa học chiêu này.") : "", 12, tb > 0 ? UiB.Good : UiB.Dim));
+                if (b != null) phu.Add(UiB.Note("Tọa thiền luyện cuốn ở ô chính; cất cuốn ô chính thì tọa thiền luyện sách trấn phái.", 11));
+                var poff = Btn("Cất sách", () => { g.BookPhuOff(); Host.Refresh(); }, "#3a2a1a", 13); poff.style.marginTop = 8; poff.style.alignSelf = Align.FlexStart; phu.Add(poff);
+            }
+
             /* ----- Tu vi, tọa thiền ----- */
             var tv = UiB.Card(); left.Add(tv);
             tuViLbl = Lbl("", 14, "#f6ead0", true); tv.Add(tuViLbl);
@@ -172,7 +194,7 @@ namespace LacKiem.Runtime.UI
             if (c.Books != null)
                 foreach (var x in c.Books)
                 {
-                    if (x.Id == c.BookOn) continue; var xd = Jx2Books.Book(x.N); if (xd == null) continue; other++;
+                    if (x.Id == c.BookOn || x.Id == c.BookPhu) continue; var xd = Jx2Books.Book(x.N); if (xd == null) continue; other++;
                     var row = Row(); row.style.alignItems = Align.Center; row.style.marginTop = 6;
                     var ic = Img(ItemArt.BookIcon(xd), 36); ic.style.marginRight = 8; row.Add(ic);
                     var col = new VisualElement { pickingMode = PickingMode.Ignore }; col.style.flexShrink = 1; col.style.flexGrow = 1; row.Add(col);

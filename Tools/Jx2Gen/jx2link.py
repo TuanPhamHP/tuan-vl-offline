@@ -785,6 +785,29 @@ def tangkiem(maps, npcs):
         if p is not None:
             npcs.append({'id': 'jx150_dsvl', 'name': 'Đặc sứ Võ Lâm', 'zh': '武林盟主特使', 'role': 'dacsuvolam', 'map': 150, 'x': p[0], 'y': p[1],
                          'model': ds_model, 'scale': 1.0, 'female': False})
+    # Mười bốn sư phụ lưu phái ở bảy map phái (Data/TranPhai.cs: ghép tàn quyển thành sách trấn phái), chỗ đứng theo Jx2Npcs.TOWN, tên Việt theo
+    # geo; model theo NPC_BY_NAME, bốn người bảng TEMP không có mẫu thì dùng mẫu chức vị của phái (Jx2Npcs.SP_*)
+    NTb = NpcTables()
+    sp_over = {}
+    for zh, const in (('唐天嘯', 'SP_DUONGMON'), ('代剑洲', 'SP_VODANG'), ('吴言', 'SP_NGUDOC'), ('柳新竹', 'SP_NGUDOC')):
+        mm = re.search(const + r' = "([^"]+)"', npc_cs); sp_over[zh] = mm.group(1) if mm else None
+    SU_PHU = [(204, '玄悲', 2, 'Huyền Bi'), (204, '玄苦', 4, 'Huyền Khổ'), (204, '玄晦', 3, 'Huyền Hối'), (305, '唐天嘯', 6, 'Đường Thiên Tiếu'),
+              (303, '慧心师太', 8, 'Tuệ Tâm sư thái'), (303, '慧音师太', 9, 'Huệ Âm sư thái'), (209, '马靖生', 11, 'Mã Tịnh Sinh'),
+              (209, '宋元安', 12, 'Tống Nguyên An'), (312, '俞振生', 14, 'Du Chấn Sinh'), (312, '代剑洲', 15, 'Đại Kiếm Châu'),
+              (219, '杨宗保', 17, 'Dương Tông Bảo'), (219, '穆桂英', 18, 'Mộc Quế Anh'), (407, '吴言', 20, 'Ngô Ngôn'), (407, '柳新竹', 21, 'Liễu Tân Trúc')]
+    for mid, zh, route, vi in SU_PHU:
+        m = maps.get(mid)
+        spot = next(((x, y) for n, x, y in NTb.town.get(mid, []) if n == zh), None)
+        if m is None or spot is None:
+            continue
+        geo = W.Geo(m.d['pw'], m.d['ph'])
+        used = {(int(q['x']), int(q['y'])) for q in npcs if q['map'] == mid}
+        p = free_spot(m, W.cell_sim(geo, m.d['rect'], spot[0], spot[1]), used)
+        if p is None:
+            continue
+        kd = NTb.kind.get(zh, {})
+        npcs.append({'id': 'jx%d_sp%d' % (mid, route), 'name': vi, 'zh': zh, 'role': 'suphu', 'map': mid, 'x': p[0], 'y': p[1],
+                     'model': sp_over.get(zh) or kd.get('model'), 'scale': kd.get('scale', 1.0), 'female': kd.get('female', False) or '师太' in zh})
     L = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/jx2world.py link --batch 3 (Tools/Jx2Gen/jx2link.py, hàm tangkiem).',
          '// Điểm quái các ải Tàng Kiếm Sơn Trang từ settings/藏剑山庄/spawner/cangjian_spawner.txt của server JX2, đổi ra ô sim của map ải.',
          'namespace LacKiem.Data', '{',

@@ -257,6 +257,12 @@ namespace LacKiem.Runtime.UI
                 acts.Add(UiB.Note($"Chiêu mật tịch{(bk != null ? " của " + bk.Name : "")}: mang cuốn đã lĩnh hội từ 1 thành thì có, cấp chiêu bằng số thành (tối đa {Fmt.Num(max)}).  ", 12, UiB.Dim));
             }
             else if (lv >= max) acts.Add(Lbl("Đã luyện tới cấp cao nhất  ", 14, UiB.Gold, true));
+            // Chiêu trấn phái từ cấp 10: lên nhờ thành của sách trấn phái ở ô mật tịch phụ (Data/TranPhai.cs)
+            else if (nw && TranPhai.IsTranSkill(s.Id) && lv >= TranPhai.ULT_LEARN)
+            {
+                double tb = g.TranBonus(s.Id);
+                acts.Add(UiB.Note(TranPhai.SAY_LEARN + (tb > 0 ? $" Sách trấn phái đang cộng {Fmt.Num(tb)} cấp." : " Mang sách trấn phái ở ô mật tịch phụ, mỗi thành cộng một cấp.") + "  ", 12, tb > 0 ? UiB.Good : UiB.Dim));
+            }
             else if (nw)
             {
                 var why = g.LearnWhy(s.Id); var k = g.LearnCost(s.Id); bool ok = why == null;

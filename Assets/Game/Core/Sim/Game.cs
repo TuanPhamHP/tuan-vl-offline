@@ -173,6 +173,8 @@ namespace LacKiem.Sim
             ToJx2Items();
             ToJx2Base();
             ToJx2Pot();
+            // Chiêu trấn phái học quá cấp 10 (trước sách trấn phái) về cấp 10, trả lại kinh nghiệm, tiền (Sim/Game.TranPhai.cs)
+            UltCap();
             StarterKit();
             SectWeaponFix();
             ToJx2Books();

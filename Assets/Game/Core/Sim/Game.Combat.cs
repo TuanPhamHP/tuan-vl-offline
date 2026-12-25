@@ -9,7 +9,7 @@ namespace LacKiem.Sim
     public partial class Game
     {
         /* ---------------- Võ công ---------------- */
-        public double SkillLv(string id) => C.Skills[id];
+        public double SkillLv(string id) => C.Skills[id] + TranBonus(id);
         /// <summary>
         /// 'ok' | 'cd' | 'mp' | 'lock' | 'qi' (thiếu ô tụ khí) | 'chain' (chưa tới tầng, cửa sổ nối chiêu chưa mở hoặc đã hết) |
         /// 'horse' (chiêu chỉ đánh khi cưỡi mà không có ngựa cưỡi được; có ngựa thì ra đòn tự lên ngựa, xem HorseFor)

@@ -106,6 +106,15 @@ namespace LacKiem.Data
         /// <summary>Look.Model của BSM_DACSU (职能武林盟主1): thú nuôi, NPC, quái riêng của phó bản</summary>
         public const string BSM_DACSU = "jx2:passby_063_063_063a:60";
 
+        /// <summary>Look.Model của SP_DUONGMON (唐门副门主): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string SP_DUONGMON = "jx2:passby_025_025a_025b:60";
+
+        /// <summary>Look.Model của SP_VODANG (武当护法): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string SP_VODANG = "jx2:passby_031_031c_031c:60";
+
+        /// <summary>Look.Model của SP_NGUDOC (五毒护法): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string SP_NGUDOC = "jx2:passby_026_026c_026c:60";
+
         /// <summary>MobDef của mọi quái có trong NpcSort của các map gốc (World.MOBS nối thêm). Id "jxm_&lt;dòng mẫu server&gt;"</summary>
         public static readonly List<MobDef> MOBS = new List<MobDef>
         {

@@ -112,10 +112,17 @@ Nguồn vật liệu:
 
 Bốn vật liệu lấy ô 90 tới 93 của atlas, mười hai hộp lấy ô 78 tới 89.
 
-## 7. Chưa xong
+## 7. Sách trấn phái và ghép tàn quyển
 
-- Tàn quyển trấn phái (2,1,916 tới 957) đã có thẻ món và rơi đúng tỉ lệ. Chủ dự án chốt làm đúng server ở vòng sau:
-  - thêm ô mật tịch phụ và 14 sách trấn phái 0,112,101 tới 114;
-  - chiêu trấn phái tự học tới cấp 10, cấp 11 tới 20 đến từ thành của sách; save cũ đã học quá cấp 10 thì hạ về 10 và trả điểm;
-  - đặt 14 sư phụ lưu phái đúng chỗ ở bảy map phái để ghép tàn quyển (đủ ba trang chắc ra sách; thiếu trang thì chỉ có cơ hội, vẫn mất trang).
+Chủ dự án chốt ngày 25/12/2026 làm đúng server. Code ở `Core/Data/TranPhai.cs` và `Core/Sim/Game.TranPhai.cs`; mười bốn sách nhập vào `Jx2Data/books.tsv` (nhóm `tran`) bằng `Tools/Jx2Gen/gen_books.py`.
+
+- **Sách 0,112,101 tới 114**, theo `book.txt` dòng 67 tới 85: cấp đeo 85, không có dòng hỗ trợ hay trang phụ lục, luyện tới cấp 99 thì đủ 10 thành. Route để trống ở book.txt nên gán theo sư phụ ghép sách.
+- **Ô mật tịch phụ** (`Char.BookPhu`): sách trấn phái mang ở đây, sách khác ở ô chính, mang được cả hai cùng lúc. Mỗi thành cộng một cấp cho chiêu trấn phái của sách (`Game.TranBonus` trong `SkillLv`), chỉ khi chiêu đã học và không vượt cấp 20. Tọa thiền luyện cuốn ở ô chính; ô chính trống thì luyện sách ở ô phụ, theo thứ tự ô 11 rồi ô 9 của hàm tọa thiền trong engine.
+- **Chiêu trấn phái** là chiêu ở cột chiêu của mười bốn sách, không dựa vào cờ `Ult`, vì Vạn Tướng Thần Công là chiêu tăng sức. Chiêu này học ở sư phụ tối đa cấp 10; cấp 11 tới 20 chỉ đến từ sách. Save cũ đã học quá cấp 10 thì lúc nạp được hạ về 10 và trả lại kinh nghiệm, tiền của các cấp vượt (`Game.UltCap`).
+- **Mười bốn sư phụ** đứng ở bảy map phái theo bảng NPC đặt sẵn của client: Huyền Bi, Huyền Khổ, Huyền Hối, Đường Thiên Tiếu, Tuệ Tâm sư thái, Huệ Âm sư thái, Mã Tịnh Sinh, Tống Nguyên An, Du Chấn Sinh, Đại Kiếm Châu, Dương Tông Bảo, Mộc Quế Anh, Ngô Ngôn, Liễu Tân Trúc. Bảng mẫu hiển thị của client không có mẫu cho Đường Thiên Tiếu, Đại Kiếm Châu, Ngô Ngôn, Liễu Tân Trúc, nên bốn người này mang mẫu chức vị của phái mình (唐门副门主, 武当护法, 五毒护法) [Đ].
+- **Ghép** (`confirm_change_book`): chỉ nhận đệ tử đúng lưu phái. Mỗi loại trang có mặt mất một tờ. Đủ thượng, trung, hạ thì chắc ra sách; thiếu trang thì tỉ lệ như sau: thượng và trung 5%, thượng và hạ 50%, trung và hạ 60%, chỉ thượng 1%, chỉ trung 3%, chỉ hạ 40%. Thất bại vẫn mất trang; sách ra không khóa.
+
+## 8. Chưa xong
+
 - Auto chưa tự đi đánh boss sư môn.
+- Sư môn Mật thất (đổi tín vật lấy tàn quyển) chưa có trong game.

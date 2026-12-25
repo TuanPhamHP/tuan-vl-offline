@@ -33,12 +33,14 @@ namespace LacKiem.Sim
             return null;
         }
 
-        /// <summary>Mang cuốn uid vào ô Mật tịch (thay cuốn đang mang); đang tọa thiền thì đứng dậy</summary>
+        /// <summary>Mang cuốn uid vào ô Mật tịch (thay cuốn đang mang), sách trấn phái vào ô phụ; đang tọa thiền thì đứng dậy</summary>
         public bool BookEquip(double uid)
         {
             var b = BookById(uid); if (BookWhy(b) != null) return false;
-            StopMeditate(null); C.BookOn = b.Id; Refresh();
-            Log("Đã mang " + Jx2Books.Book(b.N).Name + " vào ô Mật tịch.", "good"); Rev++; return true;
+            // Sách trấn phái 0,112 mang ở ô mật tịch phụ, sách khác ở ô chính (correct_player_greate_skill.lua: ô 9, ô 11)
+            bool tran = IsTran(Jx2Books.Book(b.N));
+            StopMeditate(null); if (tran) C.BookPhu = b.Id; else C.BookOn = b.Id; Refresh();
+            Log("Đã mang " + Jx2Books.Book(b.N).Name + (tran ? " vào ô mật tịch phụ." : " vào ô Mật tịch."), "good"); Rev++; return true;
         }
         /// <summary>Cất cuốn đang mang về hành trang</summary>
         public void BookOff() { if (!(C.BookOn > 0)) return; StopMeditate(null); C.BookOn = 0; Refresh(); Rev++; }
@@ -145,7 +147,7 @@ namespace LacKiem.Sim
         /// <summary>Vì sao chưa tọa thiền được; null là được</summary>
         public string MeditateWhy()
         {
-            var b = BookWorn; var d = b == null ? null : Jx2Books.Book(b.N);
+            var b = BookTrain; var d = b == null ? null : Jx2Books.Book(b.N);
             if (d == null) return "Chưa mang mật tịch.";
             if (Dead) return "Đang trọng thương.";
             if (C.BotOn) return "Đang bật auto.";
@@ -164,7 +166,7 @@ namespace LacKiem.Sim
             if (!on) { StopMeditate(null); return true; }
             if (MeditateWhy() != null) return false;
             var p = Player; Order = null; Queued = null; NpcGoal = null; trapGo = null; Gathering = false; p.Path = new List<Pt>();
-            Meditating = true; medT = 0; Log("Bắt đầu tọa thiền luyện " + Jx2Books.Book(BookWorn.N).Name + ".", "info"); Rev++; return true;
+            Meditating = true; medT = 0; Log("Bắt đầu tọa thiền luyện " + Jx2Books.Book(BookTrain.N).Name + ".", "info"); Rev++; return true;
         }
         void StopMeditate(string why)
         {
@@ -180,7 +182,7 @@ namespace LacKiem.Sim
         {
             var p = Player; var c = C;
             if (p.Path.Count > 0 || Order != null || p.State == "cast" || Channel != null || trapGo != null || c.BotOn || Dead) { StopMeditate(null); return; }
-            var b = BookWorn; var d = b == null ? null : Jx2Books.Book(b.N); if (d == null) { StopMeditate(null); return; }
+            var b = BookTrain; var d = b == null ? null : Jx2Books.Book(b.N); if (d == null) { StopMeditate(null); return; }
             double mul = MeditateMul; medT += dt;
             if (c.SamDai > 0) c.SamDai = Math.Max(0, c.SamDai - dt); else if (c.SamTieu > 0) c.SamTieu = Math.Max(0, c.SamTieu - dt);
             double spp = Jx2Books.SecPerPoint(mul);

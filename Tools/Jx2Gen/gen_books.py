@@ -1,6 +1,7 @@
 # Sinh dữ liệu Mật Tịch và Yếu Quyết JX2 cho game (docs/thiet-ke/jx2-yeu-quyet-mat-tich.md, trang duyệt "Duyệt Mật Tịch JX2").
 # Chạy: python3 -I Tools/Jx2Gen/gen_books.py
-#   Jx2Data/books.tsv     180 cuốn có bốn dòng hỗ trợ (bỏ võ công đặc biệt không có dòng hỗ trợ và 27 cuốn mở rộng 0/112)
+#   Jx2Data/books.tsv     180 cuốn có bốn dòng hỗ trợ (bỏ võ công đặc biệt không có dòng hỗ trợ) cộng 14 sách trấn phái 0/112/101-114 (bỏ 13 cuốn
+#                         mở rộng 0/112 còn lại)
 #   Jx2Data/jue.tsv       394 yếu quyết (bỏ 21 bản trùng không nguồn nào phát), kèm từng hiệu ứng của AddendaAttribute
 #   Jx2Data/mt-icons.png  atlas icon nhỏ 36×36: bìa sách rồi cuộn yếu quyết (đã gộp hình trùng), cột "icon" là số ô
 #   Jx2Data/mt-big.png    atlas bìa lớn 120×120 cho tab Mật tịch, cột "big" của books.tsv là số ô
@@ -68,6 +69,25 @@ for r in tsv(os.path.join(CAT, 'rules/mat_tich.tsv')):
                   r['ngoai_cong_cot9'], r['noi_cong_cot11'], r['ho_tro_cong_cot13'], r['ho_tro_phong_cot15'],
                   r['phu_luc_cot16'], r['phu_luc_cot17'], r['pham_chat_cot25'], skills or '-', ic, bg, ','.join(str(x) for x in pts), skname])
 
+# Sách trấn phái 0/112/101-114 (docs/thiet-ke/boss-su-mon.md mục 7): đeo ở ô mật tịch phụ, mỗi thành cộng một cấp chiêu trấn phái ở cột chiêu;
+# không có dòng hỗ trợ, trang phụ lục. Route để trống ở book.txt nên lấy theo sư phụ lưu phái ghép sách (confirm_change_book). Thêm sau sách
+# 0/107 để ô icon của các cuốn cũ giữ nguyên
+TRAN_ROUTE = {101: 2, 102: 4, 103: 3, 104: 6, 105: 8, 106: 9, 107: 11, 108: 12, 109: 14, 110: 15, 111: 17, 112: 18, 113: 20, 114: 21}
+for r in tsv(os.path.join(CAT, 'rules/mat_tich.tsv')):
+    g, d, p = r['ma'].split('/')
+    if d != '112' or int(p) not in TRAN_ROUTE: continue
+    n = int(p)
+    if n not in PTS: miss_pts.append(r['ma']); continue
+    skills = ','.join(re.findall(r'(\d+):', r['chieu_mat_tich'] or ''))
+    key = '0-112-%d' % n
+    ic = tile(os.path.join(HINH, 'mat_tich', 'book_%s.png' % key), ICON, small, small_ix)
+    bg = tile(os.path.join(HINH, 'mat_tich', 'lon', 'book_%s.png' % key), BIG, big, big_ix)
+    skname = clean((r['chieu_mat_tich'] or '').split(';')[0].split(':', 1)[-1]) or '-'
+    z = lambda k: (r[k] or '0').strip() or '0'  # noqa: E731
+    books.append([n, clean(r['ten']), 'tran', TRAN_ROUTE[n], r['cap_yeu_cau'] or '85',
+                  z('ngoai_cong_cot8'), z('noi_cong_cot10'), z('ho_tro_cong_cot12'), z('ho_tro_phong_cot14'),
+                  z('ngoai_cong_cot9'), z('noi_cong_cot11'), z('ho_tro_cong_cot13'), z('ho_tro_phong_cot15'),
+                  z('phu_luc_cot16'), z('phu_luc_cot17'), z('pham_chat_cot25'), skills or '-', ic, bg, ','.join(str(x) for x in PTS[n][:98]), skname])
 # Chiêu game sinh từ JX2 (Core/Data/SkillsJx2.cs, id "jx<số>") và tên chiêu JX2 theo hệ phái (catalog/rules/skills/<route>.json):
 # hiệu ứng yếu quyết gắn vào chiêu con (đạn, nhịp phụ như "Vô Ngã Tâm Pháp (chiêu)", "Truy Tâm Tiễn (Tử)") mà game gộp vào chiêu cha
 # thì ghi id chiêu cha vào cột chiêu gốc, để lõi áp hiệu ứng lên đúng chiêu của game

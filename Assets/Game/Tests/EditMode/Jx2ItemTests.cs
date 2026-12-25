@@ -129,6 +129,8 @@ namespace LacKiem.Tests
             Assert.Greater(old.Count, 5); Assert.IsTrue(old.All(x => x.T == null));
             double money = c.Money, worth = old.Sum(x => Items.SellPrice(x));
             Assert.IsTrue(Jx2Items.LoadDefault());
+            // TestBoost cho chiêu trấn phái cấp tối đa; lúc nạp, cấp vượt 10 được hạ và trả tiền (Game.UltCap), để ngoài phép so tiền thu mua
+            foreach (var m in TranPhai.MASTERS) if (c.Skills[m.Skill] > TranPhai.ULT_LEARN) c.Skills[m.Skill] = TranPhai.ULT_LEARN;
             var g = new Game(c, 3);
             Assert.AreEqual(0, c.Bag.Count, "túi còn đồ cũ"); Assert.IsTrue(c.Equip.Values().All(x => x == null || x.T != null), "còn mặc đồ cũ");
             // Đã vào phái mà không còn vũ khí: sư môn gửi một vũ khí JX2 của nhánh (Game.SectWeaponFix, luật vũ khí 24/12/2026)

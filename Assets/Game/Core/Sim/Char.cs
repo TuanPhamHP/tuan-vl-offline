@@ -269,6 +269,8 @@ namespace LacKiem.Sim
         /// <summary>Mật tịch đang sở hữu (save bản 20) và cuốn đang mang ở ô Mật tịch (Book.Id, 0 là ô trống)</summary>
         public List<Book> Books;
         public double BookOn;
+        /// <summary>Sách trấn phái 0,112 đang mang ở ô mật tịch phụ (Book.Id, 0 là ô trống; Data/TranPhai.cs)</summary>
+        public double BookPhu;
         /// <summary>Tu vi (điểm để luyện mật tịch) và số giây đang mở game đã tích chưa đủ một lần cộng (Jx2Books.TUVI_STEP)</summary>
         public double TuVi, TuViT;
         /// <summary>Số giây tọa thiền còn hưởng hệ số của Tiểu Nhân sâm (×2) và Đại Nhân sâm (×4)</summary>

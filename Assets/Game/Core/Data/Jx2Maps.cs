@@ -1299,6 +1299,20 @@ namespace LacKiem.Data
             new NpcDef { Id = "jx350_htl", Name = "Học trò Thợ rèn Lưu", Role = "hoctroluu", Map = "jx350", X = 129.5, Y = 170.5, Look = new Look { Body = "human", Model = "jx2:passby_072_072_072a:60", Scale = 1 } }, // 刘铁匠弟子
             new NpcDef { Id = "jx100_hpt", Name = "Hỏa Phụng Tử", Role = "hoaphungtu", Map = "jx100", X = 113.5, Y = 116.5, Look = new Look { Body = "human", Model = "jx2:passby_088_088_088a:60", Scale = 1 } }, // 火凤子
             new NpcDef { Id = "jx150_dsvl", Name = "Đặc sứ Võ Lâm", Role = "dacsuvolam", Map = "jx150", X = 144.5, Y = 122.5, Look = new Look { Body = "human", Model = "jx2:passby_063_063_063a:60", Scale = 1 } }, // 武林盟主特使
+            new NpcDef { Id = "jx204_sp2", Name = "Huyền Bi", Role = "suphu", Map = "jx204", X = 239.5, Y = 165.5, Look = new Look { Body = "human", Model = "jx2:passby_024_024d_024d:60", Scale = 1 } }, // 玄悲
+            new NpcDef { Id = "jx204_sp4", Name = "Huyền Khổ", Role = "suphu", Map = "jx204", X = 179.5, Y = 165.5, Look = new Look { Body = "human", Model = "jx2:passby_024_024d_024d:60", Scale = 1 } }, // 玄苦
+            new NpcDef { Id = "jx204_sp3", Name = "Huyền Hối", Role = "suphu", Map = "jx204", X = 240.5, Y = 185.5, Look = new Look { Body = "human", Model = "jx2:passby_024_024a_024a:60", Scale = 1 } }, // 玄晦
+            new NpcDef { Id = "jx305_sp6", Name = "Đường Thiên Tiếu", Role = "suphu", Map = "jx305", X = 93.5, Y = 105.5, Look = new Look { Body = "human", Model = "jx2:passby_025_025a_025b:60", Scale = 1 } }, // 唐天嘯
+            new NpcDef { Id = "jx303_sp8", Name = "Tuệ Tâm sư thái", Role = "suphu", Map = "jx303", X = 170.5, Y = 183.5, Look = new Look { Body = "human", Female = true, Model = "jx2:passby_027_027b_027b:60", Scale = 1 } }, // 慧心师太
+            new NpcDef { Id = "jx303_sp9", Name = "Huệ Âm sư thái", Role = "suphu", Map = "jx303", X = 124.5, Y = 183.5, Look = new Look { Body = "human", Female = true, Model = "jx2:passby_027_027c_027c:60", Scale = 1 } }, // 慧音师太
+            new NpcDef { Id = "jx209_sp11", Name = "Mã Tịnh Sinh", Role = "suphu", Map = "jx209", X = 101.5, Y = 129.5, Look = new Look { Body = "human", Model = "jx2:passby_029_029c_029c:60", Scale = 1 } }, // 马靖生
+            new NpcDef { Id = "jx209_sp12", Name = "Tống Nguyên An", Role = "suphu", Map = "jx209", X = 128.5, Y = 134.5, Look = new Look { Body = "human", Model = "jx2:passby_029_029c_029d:60", Scale = 1 } }, // 宋元安
+            new NpcDef { Id = "jx312_sp14", Name = "Du Chấn Sinh", Role = "suphu", Map = "jx312", X = 220.5, Y = 173.5, Look = new Look { Body = "human", Model = "jx2:passby_031_031b_031b:60", Scale = 1 } }, // 俞振生
+            new NpcDef { Id = "jx312_sp15", Name = "Đại Kiếm Châu", Role = "suphu", Map = "jx312", X = 282.5, Y = 177.5, Look = new Look { Body = "human", Model = "jx2:passby_031_031c_031c:60", Scale = 1 } }, // 代剑洲
+            new NpcDef { Id = "jx219_sp17", Name = "Dương Tông Bảo", Role = "suphu", Map = "jx219", X = 323.5, Y = 285.5, Look = new Look { Body = "human", Model = "jx2:passby_152_152_152b:60", Scale = 1.08 } }, // 杨宗保
+            new NpcDef { Id = "jx219_sp18", Name = "Mộc Quế Anh", Role = "suphu", Map = "jx219", X = 329.5, Y = 344.5, Look = new Look { Body = "human", Model = "jx2:passby_153_153_153b:60", Scale = 1.08 } }, // 穆桂英
+            new NpcDef { Id = "jx407_sp20", Name = "Ngô Ngôn", Role = "suphu", Map = "jx407", X = 132.5, Y = 141.5, Look = new Look { Body = "human", Model = "jx2:passby_026_026c_026c:60", Scale = 1 } }, // 吴言
+            new NpcDef { Id = "jx407_sp21", Name = "Liễu Tân Trúc", Role = "suphu", Map = "jx407", X = 153.5, Y = 155.5, Look = new Look { Body = "human", Model = "jx2:passby_026_026c_026c:60", Scale = 1 } }, // 柳新竹
         };
     }
 }

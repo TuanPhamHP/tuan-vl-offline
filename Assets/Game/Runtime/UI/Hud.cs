@@ -735,6 +735,26 @@ namespace LacKiem.Runtime
                     }
                     Say($"Giám định phù cấp 7 ({each} một tấm) cùng Thiên thạch dùng để Kích hoạt vũ khí cấp 76 chưa giám định. Đang có {Fmt.Num(c.Mats[WeaponKf.PHU] + c.Mats[Shops.MatKey(WeaponKf.PHU, true)])} tấm.");
                 }
+                // Sư phụ lưu phái (đất môn phái): ghép tàn quyển thượng, trung, hạ thành Mật tịch trấn phái (Game.TranGhep, Data/TranPhai.cs)
+                var tm = TranPhai.Master(npcId);
+                if (tm != null)
+                {
+                    var mid = npcId; var gw = g.TranGhepWhy(mid);
+                    if (gw == TranPhai.SAY_NOT_MINE) Say(gw);
+                    else
+                    {
+                        var pages = new System.Collections.Generic.List<string>();
+                        for (int pi = 0; pi < 3; pi++) { var tk = BossSuMon.TanKey(tm.Route, pi); pages.Add(ItemLooks.Goods(tk).Name + " " + Fmt.Num(g.TanHave(tm.Route, pi))); }
+                        Say(TranPhai.SAY_INTRO);
+                        Say("Đang có " + string.Join(", ", pages) + ". " + TranPhai.SAY_FULL);
+                        if (gw == null)
+                        {
+                            Say($"Ghép lúc này ra {Jx2Books.Book(tm.Book)?.Name} với tỉ lệ {Fmt.Num(g.TranGhepChance(mid))}%; thất bại thì mất các trang đã đưa.");
+                            body.Add(Btn("Đưa các trang sách cho sư phụ", () => { g.TranGhep(mid); npcRev = -1; }, "#2d3a22"));
+                        }
+                        else Say(gw);
+                    }
+                }
                 // Đặc sứ Võ Lâm (Dương Châu): báo danh thí luyện boss sư môn (Game.BsmSign), giới thiệu bảy cao thủ, chỗ ra, giờ ra, cách nhận thưởng
                 if (npcId == BossSuMon.NPC)
                 {

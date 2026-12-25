@@ -437,6 +437,8 @@ namespace LacKiem.Sim
             // Chiêu mật tịch: có theo số thành của cuốn đang mang, không học ở sư phụ (Game.SyncBookSkills)
             if (sd.Book) return "book";
             if (lv >= Skills.MaxLv(sd)) return "max";
+            // Chiêu trấn phái: từ cấp TranPhai.ULT_LEARN chỉ lên nhờ thành của sách trấn phái ở ô phụ (Game.TranBonus)
+            if (TranPhai.IsTranSkill(id) && lv >= TranPhai.ULT_LEARN) return "tran";
             if (sd.Sect != c.Sect || sd.Branch != c.Branch) return "branch";
             if (c.Lvl < Skills.NeedLvl(sd, lv + 1)) return "lvl";
             if (lv == 0 && Testing == null && !ReqOk(sd)) return "req";

@@ -506,7 +506,10 @@ PETS = {'PET_LINHDIEU': '七彩貂', 'TK_SUGIA': '王安石', 'TK_CHO': '看门�
         'BSM_THANHTHU': '青书', 'BSM_HUYENCHAN': '玄真', 'BSM_DUONGDIENDUC': '杨延德', 'BSM_TUEMINH': '慧明', 'BSM_DUONGHY': '唐喜',
         'BSM_HOANGCHINHNHAT': '黄正一', 'BSM_COMAC': '古墨', 'BSM_TUI': '高手的包裹', 'HPT_NPC': '昆仑副掌门新',
         # Đặc sứ Võ Lâm ở Dương Châu (báo danh boss sư môn, autoexec.lua: mẫu Võ Lâm Minh Chủ1)
-        'BSM_DACSU': '职能武林盟主1'}
+        'BSM_DACSU': '职能武林盟主1',
+        # Sư phụ lưu phái ghép sách trấn phái (Data/TranPhai.cs): bảng TEMP của client không có mẫu hiển thị cho Đường Thiên Tiếu, Đại Kiếm Châu,
+        # Ngô Ngôn, Liễu Tân Trúc (disp_of rơi về 江湖豪杰), nên dùng mẫu chức vị của đúng phái như các sư phụ khác (Du Chấn Sinh mang 031b 武当副掌门) [Đ]
+        'SP_DUONGMON': '唐门副门主', 'SP_VODANG': '武当护法', 'SP_NGUDOC': '五毒护法'}
 PET_LOOK = {}
 for const, dn in PETS.items():
     m, _ = look_model(dn)
