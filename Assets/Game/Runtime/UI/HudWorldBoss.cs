@@ -24,7 +24,10 @@ namespace LacKiem.Runtime
         {
             var w = g?.Wb; bool bigLeft = false;
             bool onMap = w != null && g.Map.Def.Id == w.Boss.Map;
-            bool show = w != null && g.Testing == null && g.Duel == null && g.Dungeon == null && g.Bf == null
+            // Tạm tới khi có thiết kế mới (chủ dự án 25/12/2026: khung vướng, không ẩn được): chỉ hiện cho người đủ điều kiện tham gia (cấp
+            // WorldBoss.OPEN_LVL, đã vào phái) hay đang đứng ở map boss, và ẩn khi đang mở một bảng; tin boss ra vẫn có ở kênh Hệ thống
+            bool can = !(g?.C.Lvl < WorldBoss.OPEN_LVL || g?.C.Sect == "tanthu");
+            bool show = w != null && g.Testing == null && g.Duel == null && g.Dungeon == null && g.Bf == null && (can || onMap) && Panels?.IsOpen != true
                 && (w.Status == "live" || (w.Status == "dead" && onMap && (g.WbBoxesLeft(out bigLeft) > 0 || bigLeft)));
             if (wbBox == null)
             {
