@@ -74,16 +74,18 @@ Chủ dự án đề ra khung và duyệt số ở trang "Duyệt Năng động 
 | Trả truy nã ở Bộ đầu | 1 lần | 15 | `TurnInBounty` |
 | Thu hoạch cây trồng | 4 cây | 15 | `Harvest` |
 | Vào Tàng Kiếm Sơn Trang | 1 lượt | 15 | `EnterTangKiem` |
-| Hạ trùm | 1 con | 15 | `KillMob` |
-| Xong bước nhiệm vụ (chính tuyến, cốt truyện, thế giới) | 2 bước | 15 | `Advance` |
+| Thăm Tiểu Thế Giới (thay hạ trùm) | 1 lần | 15 | `TlVisit` khi hóa thân vào đảo |
+| Chat một lần (thay xong bước nhiệm vụ) | 1 câu | 15 | `Chat`, cả nhắn riêng và lệnh tổ đội |
 | Đánh Lôi đài | 1 trận | 15 | `StartDuel` |
-| Cường hóa trang bị (thành hay hỏng đều tính) | 3 lần | 10 | `Enhance` |
+| Phân giải trang bị (thay cường hóa) | 3 món | 10 | `Dismantle`, auto phân giải cũng tính |
 | Thu hoạch Linh Điền ở Tiểu Thế Giới | 1 lần | 10 | `TlHarvest` |
 | Mua ở sạp hay Chợ giang hồ | 1 món | 10 | `StallBuy` |
 | Bán cho bot thu mua | 1 món | 10 | `StallSell` |
 | Diệt quái, cấp nào cũng được (thay việc trả giá ở Đấu giá) | 500 con | 10 | `KillMob` |
 
-**Mốc ngày.** Kinh nghiệm nhân với cấp lúc nhận; nguyên khí vào ví Tiểu Thế Giới, chưa mở thì bỏ qua; điểm luyện là quỹ tu vi luyện mật tịch.
+Chủ dự án đổi ba việc ngày 25/12/2026: thăm Tiểu Thế Giới thay hạ trùm, chat một lần thay xong bước nhiệm vụ, phân giải trang bị thay cường hóa. Điểm từng việc giữ như cũ nên cả ngày vẫn 200 điểm. Bộ đếm của ba việc cũ trong save bị xóa khi qua ngày (`NangDong.OLD_TASKS`). Auto không chat và không vào đảo, nên chỉ người chơi tự làm hai việc đó.
+
+**Mốc ngày.** Kinh nghiệm nhân với cấp lúc nhận nhưng không dưới 50.000 ở mọi mốc có kinh nghiệm (`NdGift.XpMin`, chủ dự án thêm ngày 25/12/2026); nguyên khí vào ví Tiểu Thế Giới, chưa mở thì bỏ qua; điểm luyện là quỹ tu vi luyện mật tịch.
 
 | Mốc | Kinh nghiệm | LT khóa | Linh thạch | Nguyên khí | Danh vọng | Sư môn | Điểm luyện |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -93,7 +95,7 @@ Chủ dự án đề ra khung và duyệt số ở trang "Duyệt Năng động 
 | 100 | 1.200 × cấp | 30 | 2 | 80 | 3 | 2 | 0 |
 | 200 | 0 | 100 | 3 | 180 | 3 | 3 | 300 |
 
-**Mốc tuần.**
+**Mốc tuần.** Kinh nghiệm cũng nhân với cấp, không dưới 75.000 ở mọi mốc.
 
 | Mốc | Kinh nghiệm | LT khóa | Linh thạch | Nguyên khí | Danh vọng | Sư môn | Rương |
 | --- | --- | --- | --- | --- | --- | --- | --- |

@@ -13,10 +13,13 @@ namespace LacKiem.Data
         public bool NeedSect;
     }
 
-    /// <summary>Thưởng một mốc: điểm cần, kinh nghiệm theo cấp, linh thạch khóa, linh thạch, nguyên khí, danh vọng, điểm sư môn, điểm luyện (tu vi mật tịch), hai loại rương</summary>
+    /// <summary>
+    /// Thưởng một mốc: điểm cần, kinh nghiệm theo cấp và kinh nghiệm tối thiểu, linh thạch khóa, linh thạch, nguyên khí, danh vọng, điểm
+    /// sư môn, điểm luyện (tu vi mật tịch), hai loại rương
+    /// </summary>
     public sealed class NdGift
     {
-        public double At, XpPerLvl, LsK, LsT, Nk, Fame, Sumon, TuVi, RuongTg, RuongNc;
+        public double At, XpPerLvl, XpMin, LsK, LsT, Nk, Fame, Sumon, TuVi, RuongTg, RuongNc;
     }
 
     public static class NangDong
@@ -32,12 +35,17 @@ namespace LacKiem.Data
         public const int LOCKED = 0, READY = 1, CLAIMED = 2;
 
         public const string ONLINE = "online", KILL = "quai", SUMON = "su_mon", THU = "dua_thu", TRUY_NA = "truy_na", CAY = "thu_hoach",
-            TANG_KIEM = "tang_kiem", BOSS = "trum", NV = "nhiem_vu", LOI_DAI = "loi_dai", CUONG_HOA = "cuong_hoa", LINH_DIEN = "linh_dien",
+            TANG_KIEM = "tang_kiem", TTG = "tham_ttg", CHAT = "chat", LOI_DAI = "loi_dai", PHAN_GIAI = "phan_giai", LINH_DIEN = "linh_dien",
             MUA = "mua_sap", BAN = "ban_bot", KILL_ANY = "quai_moi";
+        /// <summary>Id việc đã bỏ (chủ dự án 25/12/2026: hạ trùm, xong bước nhiệm vụ, cường hóa): qua ngày thì xóa bộ đếm cũ khỏi c.Mats</summary>
+        public static readonly string[] OLD_TASKS = { "trum", "nhiem_vu", "cuong_hoa" };
         /// <summary>Việc hạ quái hợp cấp: quái không thấp hơn cấp nhân vật quá chừng này cấp. Việc diệt quái kia thì cấp nào cũng được</summary>
         public const double KILL_GAP = 10;
 
-        /// <summary>15 việc mỗi ngày, tổng 200 điểm (chủ dự án duyệt; bỏ "trả giá ở Đấu giá", thay bằng diệt 500 quái cấp nào cũng được)</summary>
+        /// <summary>
+        /// 15 việc mỗi ngày, tổng 200 điểm (chủ dự án duyệt; bỏ "trả giá ở Đấu giá", thay bằng diệt 500 quái cấp nào cũng được; ngày
+        /// 25/12/2026 thay hạ trùm bằng thăm Tiểu Thế Giới, xong bước nhiệm vụ bằng chat một lần, cường hóa bằng phân giải)
+        /// </summary>
         public static readonly NdTask[] TASKS =
         {
             new NdTask { Id = ONLINE, Name = "Online trong ngày (phút)", Need = 60, Pts = 15 },
@@ -47,35 +55,38 @@ namespace LacKiem.Data
             new NdTask { Id = TRUY_NA, Name = "Trả truy nã ở Bộ đầu", Need = 1, Pts = 15 },
             new NdTask { Id = CAY, Name = "Thu hoạch cây trồng", Need = 4, Pts = 15 },
             new NdTask { Id = TANG_KIEM, Name = "Vào Tàng Kiếm Sơn Trang", Need = 1, Pts = 15 },
-            new NdTask { Id = BOSS, Name = "Hạ trùm", Need = 1, Pts = 15 },
-            new NdTask { Id = NV, Name = "Xong bước nhiệm vụ", Need = 2, Pts = 15 },
+            new NdTask { Id = TTG, Name = "Thăm Tiểu Thế Giới", Need = 1, Pts = 15 },
+            new NdTask { Id = CHAT, Name = "Chat một lần", Need = 1, Pts = 15 },
             new NdTask { Id = LOI_DAI, Name = "Đánh Lôi đài", Need = 1, Pts = 15 },
-            new NdTask { Id = CUONG_HOA, Name = "Cường hóa trang bị", Need = 3, Pts = 10 },
+            new NdTask { Id = PHAN_GIAI, Name = "Phân giải trang bị", Need = 3, Pts = 10 },
             new NdTask { Id = LINH_DIEN, Name = "Thu hoạch Linh Điền (Tiểu Thế Giới)", Need = 1, Pts = 10 },
             new NdTask { Id = MUA, Name = "Mua ở sạp hay Chợ giang hồ", Need = 1, Pts = 10 },
             new NdTask { Id = BAN, Name = "Bán cho bot thu mua", Need = 1, Pts = 10 },
             new NdTask { Id = KILL_ANY, Name = "Diệt quái (cấp nào cũng được)", Need = 500, Pts = 10 },
         };
 
+        /// <summary>Kinh nghiệm tối thiểu mỗi mốc có kinh nghiệm (chủ dự án 25/12/2026): mốc ngày, mốc tuần; hệ số × cấp thấp hơn thì lấy số này</summary>
+        public const double DAY_XP_MIN = 50000, WEEK_XP_MIN = 75000;
+
         /// <summary>Năm mốc ngày: bốn mốc đề xuất cộng danh vọng, sư môn chủ dự án thêm, và mốc 200 điểm chủ dự án thêm (không kinh nghiệm, có điểm luyện)</summary>
         public static readonly NdGift[] DAY =
         {
-            new NdGift { At = 20, XpPerLvl = 300, LsK = 10, Nk = 20, Fame = 1, Sumon = 1 },
-            new NdGift { At = 40, XpPerLvl = 500, LsK = 15, Nk = 30, Fame = 2, Sumon = 1 },
-            new NdGift { At = 70, XpPerLvl = 800, LsK = 20, LsT = 1, Nk = 50, Fame = 2, Sumon = 1 },
-            new NdGift { At = 100, XpPerLvl = 1200, LsK = 30, LsT = 2, Nk = 80, Fame = 3, Sumon = 2 },
+            new NdGift { At = 20, XpPerLvl = 300, XpMin = DAY_XP_MIN, LsK = 10, Nk = 20, Fame = 1, Sumon = 1 },
+            new NdGift { At = 40, XpPerLvl = 500, XpMin = DAY_XP_MIN, LsK = 15, Nk = 30, Fame = 2, Sumon = 1 },
+            new NdGift { At = 70, XpPerLvl = 800, XpMin = DAY_XP_MIN, LsK = 20, LsT = 1, Nk = 50, Fame = 2, Sumon = 1 },
+            new NdGift { At = 100, XpPerLvl = 1200, XpMin = DAY_XP_MIN, LsK = 30, LsT = 2, Nk = 80, Fame = 3, Sumon = 2 },
             new NdGift { At = 200, LsK = 100, LsT = 3, Nk = 180, Fame = 3, Sumon = 3, TuVi = 300 },
         };
 
         /// <summary>Sáu mốc tuần; Rương Thế Giới ở mốc 300 và 700, Rương Ngự Các 1, 1, 3 ở mốc 500, 700, 1.400</summary>
         public static readonly NdGift[] WEEK =
         {
-            new NdGift { At = 100, XpPerLvl = 1000, LsK = 30, Nk = 50, Fame = 3, Sumon = 3 },
-            new NdGift { At = 200, XpPerLvl = 1500, LsK = 40, Nk = 80, Fame = 3, Sumon = 3 },
-            new NdGift { At = 300, XpPerLvl = 2000, LsK = 50, LsT = 2, Nk = 120, Fame = 3, Sumon = 3, RuongTg = 1 },
-            new NdGift { At = 500, XpPerLvl = 3000, LsK = 80, LsT = 3, Nk = 200, Fame = 4, Sumon = 4, RuongNc = 1 },
-            new NdGift { At = 700, XpPerLvl = 4000, LsK = 100, LsT = 5, Nk = 300, Fame = 5, Sumon = 5, RuongTg = 1, RuongNc = 1 },
-            new NdGift { At = 1400, XpPerLvl = 6000, LsK = 200, LsT = 10, Nk = 500, Fame = 6, Sumon = 6, RuongNc = 3 },
+            new NdGift { At = 100, XpPerLvl = 1000, XpMin = WEEK_XP_MIN, LsK = 30, Nk = 50, Fame = 3, Sumon = 3 },
+            new NdGift { At = 200, XpPerLvl = 1500, XpMin = WEEK_XP_MIN, LsK = 40, Nk = 80, Fame = 3, Sumon = 3 },
+            new NdGift { At = 300, XpPerLvl = 2000, XpMin = WEEK_XP_MIN, LsK = 50, LsT = 2, Nk = 120, Fame = 3, Sumon = 3, RuongTg = 1 },
+            new NdGift { At = 500, XpPerLvl = 3000, XpMin = WEEK_XP_MIN, LsK = 80, LsT = 3, Nk = 200, Fame = 4, Sumon = 4, RuongNc = 1 },
+            new NdGift { At = 700, XpPerLvl = 4000, XpMin = WEEK_XP_MIN, LsK = 100, LsT = 5, Nk = 300, Fame = 5, Sumon = 5, RuongTg = 1, RuongNc = 1 },
+            new NdGift { At = 1400, XpPerLvl = 6000, XpMin = WEEK_XP_MIN, LsK = 200, LsT = 10, Nk = 500, Fame = 6, Sumon = 6, RuongNc = 3 },
         };
 
         /// <summary>Id hai rương (món hàng trong c.Mats, bản khóa khi nhận từ mốc)</summary>

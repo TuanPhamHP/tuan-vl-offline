@@ -170,7 +170,6 @@ namespace LacKiem.Sim
             if (!string.IsNullOrEmpty(s.Say) && s.Kind != "talk") Log(s.Say, "quest");
             st.Step++; st.N = 0; SkipDone(id);
             if (st.Step >= q.Steps.Count) Log("Xong việc \"" + q.Name + "\", về gặp " + Quests.NpcName(Quests.ToOf(q)) + ".", "quest");
-            NdAdd(NangDong.NV);
             SyncQuest(); Emit(new QuestEvent()); Rev++;
         }
         static QuestStep StepAt(QuestDef q, double i) => i >= 0 && i < q.Steps.Count && i == Math.Floor(i) ? q.Steps[(int)i] : null;

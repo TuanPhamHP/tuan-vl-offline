@@ -1,7 +1,9 @@
 // Phúc Lợi, mục Năng động (docs/thiet-ke/phuc-loi.md mục 4): bảng việc và mốc đúng số chủ dự án duyệt, đếm việc, điểm ngày và tuần,
 // nhận một lần, qua ngày, qua thứ Hai, mở cấp 10, hai rương.
+using System.Collections.Generic;
 using System.Linq;
 using LacKiem.Bot;
+using LacKiem.Core;
 using LacKiem.Data;
 using LacKiem.Sim;
 using NUnit.Framework;
@@ -29,6 +31,13 @@ namespace LacKiem.Tests
             Assert.IsTrue(ts.All(t => t.Pts >= 10 && t.Pts <= 15), "mỗi việc 10 tới 15 điểm");
             Assert.AreEqual(ts.Length, ts.Select(t => t.Id).Distinct().Count());
             Assert.AreEqual(500, NangDong.Task(NangDong.KILL_ANY).Need, "diệt 500 quái cấp nào cũng được (thay việc trả giá đấu giá)");
+            // 25/12/2026: thăm Tiểu Thế Giới thay hạ trùm, chat một lần thay xong bước nhiệm vụ, phân giải thay cường hóa
+            Assert.IsTrue(NangDong.Task(NangDong.TTG).Need == 1 && NangDong.Task(NangDong.TTG).Pts == 15, "thăm Tiểu Thế Giới");
+            Assert.IsTrue(NangDong.Task(NangDong.CHAT).Need == 1 && NangDong.Task(NangDong.CHAT).Pts == 15, "chat một lần");
+            Assert.IsTrue(NangDong.Task(NangDong.PHAN_GIAI).Need == 3 && NangDong.Task(NangDong.PHAN_GIAI).Pts == 10, "phân giải trang bị");
+            Assert.IsTrue(NangDong.OLD_TASKS.All(id => NangDong.Task(id) == null), "việc đã bỏ không còn trong bảng");
+            CollectionAssert.AreEqual(new double[] { 50000, 50000, 50000, 50000, 0 }, NangDong.DAY.Select(d => d.XpMin).ToArray(), "kinh nghiệm tối thiểu mốc ngày");
+            Assert.IsTrue(NangDong.WEEK.All(d => d.XpMin == 75000), "kinh nghiệm tối thiểu mốc tuần");
             CollectionAssert.AreEqual(new double[] { 20, 40, 70, 100, 200 }, NangDong.DAY.Select(d => d.At).ToArray());
             CollectionAssert.AreEqual(new double[] { 1, 2, 2, 3, 3 }, NangDong.DAY.Select(d => d.Fame).ToArray(), "danh vọng mốc ngày");
             CollectionAssert.AreEqual(new double[] { 1, 1, 1, 2, 3 }, NangDong.DAY.Select(d => d.Sumon).ToArray(), "sư môn mốc ngày");
@@ -56,7 +65,7 @@ namespace LacKiem.Tests
             g.NdTestAdd(NangDong.SUMON); Assert.AreEqual(30, g.NdPoints(), "việc đã xong không cộng thêm");
             // Mốc 20 chờ nhận: nhận được một lần, đúng thưởng
             Assert.AreEqual(NangDong.READY, g.NdState(false, 0)); Assert.AreEqual(1, g.NdReady());
-            Assert.AreEqual(300 * 20, g.NdXp(NangDong.DAY[0]), "kinh nghiệm 300 × cấp");
+            Assert.AreEqual(50000, g.NdXp(NangDong.DAY[0]), "300 × cấp 20 dưới mức tối thiểu 50.000");
             double fame = c.Fame; Assert.IsTrue(g.NdClaim(false, 0));
             Assert.AreEqual(10, c.LsK); Assert.AreEqual(fame + 1, c.Fame);
             Assert.AreEqual(NangDong.CLAIMED, g.NdState(false, 0)); Assert.IsFalse(g.NdClaim(false, 0), "nhận lần hai");
@@ -88,6 +97,37 @@ namespace LacKiem.Tests
             Assert.IsTrue(g.UseGoods(NangDong.RUONG_TG));
             var got = Pouches.Owned(c.Mats).Where(id => Pouches.POUCH[id].Locked).ToList();
             Assert.AreEqual(1, got.Count); Assert.LessOrEqual(Pouches.POUCH[got[0]].Quality, 3); Assert.AreEqual(owned0 + 1, Pouches.Owned(c.Mats).Count);
+        }
+
+        [Test]
+        public void KinhNghiemToiThieuCuaMoc()
+        {
+            var g = NewGame();
+            Assert.AreEqual(50000, g.NdXp(NangDong.DAY[3]), "1.200 × cấp 20 = 24.000, lấy mức tối thiểu ngày");
+            Assert.AreEqual(0, g.NdXp(NangDong.DAY[4]), "mốc 200 điểm không có kinh nghiệm");
+            Assert.AreEqual(75000, g.NdXp(NangDong.WEEK[0]), "1.000 × cấp 20 = 20.000, lấy mức tối thiểu tuần");
+            Assert.AreEqual(120000, g.NdXp(NangDong.WEEK[5]), "6.000 × cấp 20 trên mức tối thiểu thì giữ cách tính");
+            g.C.Lvl = 60;
+            Assert.AreEqual(72000, g.NdXp(NangDong.DAY[3]), "1.200 × cấp 60");
+            Assert.AreEqual(75000, g.NdXp(NangDong.WEEK[0]), "1.000 × cấp 60 = 60.000 vẫn dưới mức tối thiểu tuần");
+        }
+
+        [Test]
+        public void ChatPhanGiaiThamTieuTheGioi()
+        {
+            var g = NewGame(); var c = g.C;
+            g.Chat("  "); Assert.AreEqual(0, g.NdProgress(NangDong.CHAT), "câu rỗng không tính");
+            g.Chat("chào giang hồ"); Assert.AreEqual(1, g.NdProgress(NangDong.CHAT)); Assert.AreEqual(15, g.NdPoints());
+            c.Bag.Clear();
+            for (int i = 0; i < 3; i++) c.Bag.Add(new Item { Id = 900 + i, Slot = "ring", Lvl = 20, Q = 0, Name = "Thử", Affix = new List<Affix>(), Dur = 100, DurMax = 100 });
+            Assert.IsTrue(g.Dismantle(c.Bag[0])); Assert.AreEqual(1, g.NdProgress(NangDong.PHAN_GIAI)); Assert.AreEqual(15, g.NdPoints());
+            Assert.IsTrue(g.Dismantle(c.Bag[0])); Assert.IsTrue(g.Dismantle(c.Bag[0])); Assert.AreEqual(25, g.NdPoints(), "phân giải đủ 3 món");
+            g.Tick(0.05); Assert.IsNotNull(g.TL, "Tiểu Thế Giới mở từ cấp 10 ở nhịp kế tiếp");
+            g.TlVisit(); Assert.AreEqual(40, g.NdPoints(), "thăm Tiểu Thế Giới");
+            // Bộ đếm của việc đã bỏ trong save cũ bị xóa khi qua ngày
+            c.Mats[NangDong.K_TASK + "trum"] = 1;
+            c.Epoch = DayStart(WED + 1) + 60e3; g.Chat("hôm sau");
+            Assert.AreEqual(0, c.Mats[NangDong.K_TASK + "trum"]); Assert.IsFalse(c.Mats.Has(NangDong.K_TASK + "trum"));
         }
 
         [Test]

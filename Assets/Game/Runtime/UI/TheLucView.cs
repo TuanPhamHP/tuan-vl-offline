@@ -119,6 +119,7 @@ namespace LacKiem.Runtime.UI
             app.Hud.IslandMode(true);
             SpawnHero(g);
             BuildButtons();
+            g.TlVisit();
             if (!g.TL.Seen) { g.TlSeen(); Open("mocanh"); }
             if (pending != null) { Open(pending); pending = null; }
         }

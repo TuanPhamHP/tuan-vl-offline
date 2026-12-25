@@ -1125,7 +1125,7 @@ namespace LacKiem.Sim
         void KillMob(Actor m)
         {
             var c = C; var d = m.Def; bool boss = d.Boss == true; m.State = "dead"; m.StateT = 0; m.Buffs = new List<Buff>(); m.Path = new List<Pt>();
-            c.Stat.Kills++; if (boss) c.Stat.Bosses++; NdKill(m, boss);
+            c.Stat.Kills++; if (boss) c.Stat.Bosses++; NdKill(m);
             double over = c.Lvl - m.Lvl, f = over > 5 ? Math.Max(0.08, 1 - (over - 5) * 0.11) : 1;
             bool elite = m.Elite == true;
             double xp = Js.Round(World.MobXp(m.Lvl) * d.Xp * (elite ? 4 : 1) * f * (1 + Player.St.XpP)); GainXp(xp);

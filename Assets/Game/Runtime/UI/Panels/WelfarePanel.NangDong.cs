@@ -455,7 +455,7 @@ namespace LacKiem.Runtime.UI
         /// </summary>
         static string NdTaskName(Game g, NdTask t, out bool off)
         {
-            string why = t.NeedSect && !g.NdCan(t) ? "cần vào phái" : t.Id == NangDong.LINH_DIEN && g.TL == null ? "chưa mở Tiểu Thế Giới" : null;
+            string why = t.NeedSect && !g.NdCan(t) ? "cần vào phái" : (t.Id == NangDong.LINH_DIEN || t.Id == NangDong.TTG) && g.TL == null ? "chưa mở Tiểu Thế Giới" : null;
             off = why != null;
             if (why == null) return t.Name;
             string nm = t.Name; int p = nm.LastIndexOf(" (", System.StringComparison.Ordinal);

@@ -246,8 +246,8 @@ namespace LacKiem.Runtime
             if (g.C.Mats != null) { g.C.Mats[NangDong.K_DAY] = -1; g.C.Mats[NangDong.K_WEEK] = -1; }
             void to(string id, double v) { double n = v - g.NdProgress(id); if (n > 0) g.NdTestAdd(id, n); }
             g.AddOnline(System.Math.Max(1, 3600 - g.OnlineToday()));
-            to(NangDong.KILL, 300); to(NangDong.THU, 5); to(NangDong.CAY, 4); to(NangDong.BOSS, 1); to(NangDong.CUONG_HOA, 3);
-            to(NangDong.NV, 1); to(NangDong.KILL_ANY, 412); to(NangDong.SUMON, 3);
+            to(NangDong.KILL, 300); to(NangDong.THU, 5); to(NangDong.CAY, 4); to(NangDong.TTG, 1); to(NangDong.PHAN_GIAI, 3);
+            to(NangDong.KILL_ANY, 412); to(NangDong.SUMON, 3);
             g.NdClaim(false, 0); g.NdClaim(false, 1);
             if (week) { g.C.Mats[NangDong.K_WPTS] = 560; for (int i = 0; i < 3; i++) g.NdClaim(true, i); }
             LacKiem.Runtime.UI.WelfarePanel.Tab = LacKiem.Runtime.UI.WelfarePanel.TAB_ND; LacKiem.Runtime.UI.WelfarePanel.NdWeek = week;

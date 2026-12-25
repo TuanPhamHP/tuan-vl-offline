@@ -26,6 +26,7 @@ namespace LacKiem.Sim
             {
                 m[NangDong.K_DAY] = day; m.Delete(NangDong.K_DPTS); m.Delete(NangDong.K_DCLAIM);
                 foreach (var t in NangDong.TASKS) m.Delete(NangDong.K_TASK + t.Id);
+                foreach (var id in NangDong.OLD_TASKS) m.Delete(NangDong.K_TASK + id);
                 Rev++;
             }
             double wk = NangDong.WeekOf(day);
@@ -65,13 +66,12 @@ namespace LacKiem.Sim
             Rev++;
         }
 
-        /// <summary>Quái do người chơi (hay đồng đội) hạ: việc diệt quái cấp nào cũng được, và việc hạ quái hợp cấp nếu quái không quá thấp cấp; trùm thì thêm việc hạ trùm</summary>
-        void NdKill(Actor m, bool boss)
+        /// <summary>Quái do người chơi (hay đồng đội) hạ: việc diệt quái cấp nào cũng được, và việc hạ quái hợp cấp nếu quái không quá thấp cấp</summary>
+        void NdKill(Actor m)
         {
             if (!NdOpen) return;
             NdAdd(NangDong.KILL_ANY);
             if (m.Lvl >= C.Lvl - NangDong.KILL_GAP) NdAdd(NangDong.KILL);
-            if (boss) NdAdd(NangDong.BOSS);
         }
 
         /// <summary>Danh sách mốc ngày hay mốc tuần</summary>
@@ -96,8 +96,8 @@ namespace LacKiem.Sim
             return n;
         }
 
-        /// <summary>Kinh nghiệm mốc này cho nếu nhận lúc này (hệ số nhân cấp; cấp tối đa thì 0)</summary>
-        public double NdXp(NdGift gift) => C.Lvl >= World.LEVEL_MAX ? 0 : gift.XpPerLvl * C.Lvl;
+        /// <summary>Kinh nghiệm mốc này cho nếu nhận lúc này: hệ số nhân cấp, không dưới mức tối thiểu của mốc; mốc không có kinh nghiệm, cấp tối đa thì 0</summary>
+        public double NdXp(NdGift gift) => C.Lvl >= World.LEVEL_MAX || !(gift.XpPerLvl > 0) ? 0 : Math.Max(gift.XpMin, gift.XpPerLvl * C.Lvl);
 
         /// <summary>
         /// Nhận thưởng mốc i: mỗi mốc một lần mỗi ngày (mốc ngày) hay mỗi tuần (mốc tuần), chỉ khi đủ điểm. Nguyên khí vào ví Tiểu Thế Giới

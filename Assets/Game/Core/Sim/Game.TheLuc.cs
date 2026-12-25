@@ -1184,6 +1184,8 @@ namespace LacKiem.Sim
 
         /// <summary>Đã xem màn mở đầu Tiểu Thế Giới</summary>
         public void TlSeen() { if (TL != null && !TL.Seen) { TL.Seen = true; TlTouch(); } }
+        /// <summary>Hóa thân vào đảo (TheLucView gọi mỗi lần vào): việc Năng động "Thăm Tiểu Thế Giới"</summary>
+        public void TlVisit() { if (TL != null) NdAdd(NangDong.TTG); }
 
         /// <summary>Giá lượt Khai ngộ mua thêm kế tiếp (bản nguyên): ROLL_PRICE × 2^(số lượt đã mua hôm nay)</summary>
         public double TlRollPrice()

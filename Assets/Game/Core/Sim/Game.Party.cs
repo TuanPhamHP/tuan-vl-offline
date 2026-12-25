@@ -117,6 +117,7 @@ namespace LacKiem.Sim
         public void Chat(string text)
         {
             text = (text ?? "").Trim(); if (text.Length == 0) return;
+            NdAdd(NangDong.CHAT);
             // Giang hồ: "@tên nội dung" là nhắn riêng cho người chơi ảo (Game.GiangHo.cs)
             if (GhOn && GhWhisper(text)) return;
             Log(C.Name + ": " + text, "chat-me");
