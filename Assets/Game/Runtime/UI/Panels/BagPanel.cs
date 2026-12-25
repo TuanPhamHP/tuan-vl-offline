@@ -137,7 +137,7 @@ namespace LacKiem.Runtime.UI
         void PickAll(Game g)
         {
             var c = g.C;
-            foreach (var it in c.Bag) if (it.Plus <= 0 && !KimXa.Is(it) && !VanSuc.Is(it) && !IsBetter(c, it)) picked.Add(it);
+            foreach (var it in c.Bag) if (it.Plus <= 0 && !KimXa.Is(it) && !VanSuc.Is(it) && !ThoiTrang.Is(it) && !IsBetter(c, it)) picked.Add(it);
         }
 
         /// <summary>Bán hoặc phân giải mọi món đang chọn bằng lệnh Game.Sell, Game.Dismantle từng món</summary>

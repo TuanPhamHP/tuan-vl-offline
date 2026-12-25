@@ -29,7 +29,9 @@ namespace LacKiem.Sim
             // Ba ô Kim Xà (Data/KimXa.SLOTS)
             ["cape"] = "Áo choàng", ["badge"] = "Huy chương", ["foot"] = "Giày",
             // Năm ô Văn Sức (Data/VanSuc.SLOTS): hai ô trang sức cùng tên
-            ["vs_mu"] = "Văn Sức Quán", ["vs_ao"] = "Văn Sức Y", ["vs_quan"] = "Văn Sức Trang", ["vs_tsuc"] = "Văn Sức Giới Chỉ", ["vs_tsuc2"] = "Văn Sức Giới Chỉ" };
+            ["vs_mu"] = "Văn Sức Quán", ["vs_ao"] = "Văn Sức Y", ["vs_quan"] = "Văn Sức Trang", ["vs_tsuc"] = "Văn Sức Giới Chỉ", ["vs_tsuc2"] = "Văn Sức Giới Chỉ",
+            // Ba ô ngoại trang (Data/ThoiTrang.SLOTS)
+            ["tt_mu"] = "Ngoại trang nón", ["tt_ao"] = "Ngoại trang áo", ["tt_quan"] = "Ngoại trang quần" };
         /// <summary>Ô trang sức thứ hai: món Slot "ring" mặc vào ô ring hoặc ô này (EquipSlot)</summary>
         public const string RING2 = "pendant";
         public static readonly string[] Q_NAME = { "Thường", "Tốt", "Hiếm", "Cực phẩm", "Thần binh" };
@@ -261,8 +263,8 @@ namespace LacKiem.Sim
         public const double PLUS_DROP = 12;
 
         public static double SellPrice(Item i) => Js.Round((4 + i.Lvl * 2.2) * SELL_Q[(int)i.Q]);
-        /// <summary>Phân giải được không: Kim Xà không phân giải (JX2 dùng món thừa làm thức ăn dưỡng thành, docs/thiet-ke/kim-xa.md), Văn Sức cũng không (van-suc.md mục 1)</summary>
-        public static bool CanDismantle(Item i) => !KimXa.Is(i) && !VanSuc.Is(i);
+        /// <summary>Phân giải được không: Kim Xà không phân giải (JX2 dùng món thừa làm thức ăn dưỡng thành, docs/thiet-ke/kim-xa.md), Văn Sức cũng không (van-suc.md mục 1), ngoại trang cũng không (thoi-trang.md mục 2)</summary>
+        public static bool CanDismantle(Item i) => !KimXa.Is(i) && !VanSuc.Is(i) && !ThoiTrang.Is(i);
         public static double IronYield(Item i) => Math.Max(1, Js.Round((1 + i.Lvl / 12) * IRON_Q[(int)i.Q]));
         public static EnhanceCostDef EnhanceCost(Item i) => new EnhanceCostDef
         {

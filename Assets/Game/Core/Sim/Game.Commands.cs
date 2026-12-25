@@ -451,8 +451,8 @@ namespace LacKiem.Sim
             // Trang sức vào một trong hai ô trang sức (Items.EquipSlot)
             string s = Items.EquipSlot(c.Equip, it);
             c.Bag.RemoveAt(i); var old = c.Equip[s]; if (old != null) c.Bag.Add(old); c.Equip[s] = it;
-            // Kim Xà khóa khi mặc (JX2)
-            if (KimXa.Is(it)) it.Bind = true;
+            // Kim Xà khóa khi mặc (JX2); ngoại trang luôn khóa (docs/thiet-ke/thoi-trang.md mục 2)
+            if (KimXa.Is(it) || ThoiTrang.Is(it)) it.Bind = true;
             Refresh(); Player.Look = Chars.LookOf(c);
         }
         /// <summary>s: Slot</summary>
@@ -464,15 +464,15 @@ namespace LacKiem.Sim
             bool broken = it.Dur <= 0; c.Money -= k; it.Dur = it.DurMax; if (broken) Refresh(); Rev++; return true;
         }
         public double RepairAll() { double n = 0; foreach (var it in C.Equip.Values()) if (it != null && Tr(Items.RepairCost(it)) && Repair(it)) n++; return n; }
-        /** Bán ở mọi nơi (chủ dự án 23/12/2026: bán hàng loạt ngay trong Túi đồ); bot vẫn chỉ bán khi tới chỗ thương nhân */
-        public bool Sell(Item it) { int i = C.Bag.IndexOf(it); if (i < 0) return false; C.Bag.RemoveAt(i); C.Money += Items.SellPrice(it); Rev++; return true; }
+        /** Bán ở mọi nơi (chủ dự án 23/12/2026: bán hàng loạt ngay trong Túi đồ); bot vẫn chỉ bán khi tới chỗ thương nhân. Ngoại trang không bán được (thoi-trang.md mục 2) */
+        public bool Sell(Item it) { int i = C.Bag.IndexOf(it); if (i < 0 || ThoiTrang.Is(it)) return false; C.Bag.RemoveAt(i); C.Money += Items.SellPrice(it); Rev++; return true; }
         /** Phân giải làm được ở mọi nơi để bot không phải chạy về quá nhiều */
         public bool Dismantle(Item it) { int i = C.Bag.IndexOf(it); if (i < 0 || !Items.CanDismantle(it)) return false; C.Bag.RemoveAt(i); C.Iron += Items.IronYield(it); NdAdd(NangDong.PHAN_GIAI); Rev++; return true; }
         /// <summary>'ok' | 'fail' | 'no'</summary>
         public string Enhance(Item it)
         {
             // Kim Xà cường hóa bằng bảng riêng ở vòng sau (docs/thiet-ke/kim-xa.md mục 5); Văn Sức cường hóa ở Lưu Thi Anh (van-suc.md mục 4)
-            var c = C; if (!Near("smith") || it.Plus >= Items.PLUS_MAX || KimXa.Is(it) || VanSuc.Is(it)) return "no"; var e = Items.EnhanceCost(it); if (c.Money < e.Money || c.Iron < e.Iron) return "no";
+            var c = C; if (!Near("smith") || it.Plus >= Items.PLUS_MAX || KimXa.Is(it) || VanSuc.Is(it) || ThoiTrang.Is(it)) return "no"; var e = Items.EnhanceCost(it); if (c.Money < e.Money || c.Iron < e.Iron) return "no";
             c.Money -= e.Money; c.Iron -= e.Iron; bool ok = Rng.Chance(e.Rate); if (ok) it.Plus++; else if (it.Plus + 1 >= Items.PLUS_DROP) it.Plus--;
             Emit(new EnhanceEvent { Ok = ok, Plus = it.Plus }); Log(ok ? Items.ItemName(it) + " lên +" + Js.Num(it.Plus) + "." : "Cường hóa " + Items.ItemName(it) + " thất bại, còn +" + Js.Num(it.Plus) + ".", ok ? "good" : "bad");
             if (GhOn) GhReact(ok ? "enh_ok" : "enh_fail", Items.ItemName(it), it.Plus);

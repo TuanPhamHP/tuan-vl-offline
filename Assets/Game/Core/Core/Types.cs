@@ -76,6 +76,8 @@ namespace LacKiem.Core
         public List<Affix> Hide;
         /// <summary>Món đã khóa: không bày sạp, bot không hỏi mua, không rơi khi chết vì PK; bán cho thương nhân vẫn được. Kim Xà khóa khi mặc</summary>
         public bool? Bind;
+        /// <summary>Hạn dùng (ngoại trang, docs/thiet-ke/thoi-trang.md mục 4): mốc hết hạn theo đồng hồ giờ thật Char.Epoch (ms); null là vĩnh viễn</summary>
+        public double? Exp;
     }
 
     public class Stats
@@ -795,6 +797,11 @@ namespace LacKiem.Core
         public double? Ring;
         /// <summary>Mảnh hình JX2 của món đang mặc ở từng ô (ItemTpl.Look); null là ô trống hoặc món không có hình</summary>
         public string HelmLook, ArmorLook, PantsLook, WeaponLook;
+        /// <summary>
+        /// Mảnh của đồ thật ở ô nón, áo, quần khi ngoại trang đang đè (Chars.LookOf, docs/thiet-ke/thoi-trang.md mục 3): renderer lùi về mảnh này
+        /// khi tủ mảnh ngoại trang chưa có mảnh *Look; null là không có ngoại trang đè ô đó
+        /// </summary>
+        public string HelmBase, ArmorBase, PantsBase;
         /// <summary>Tay cầm vũ khí (ItemTpl.Hand): 0 tay phải, 1 tay trái, 2 hai tay</summary>
         public double Hand;
     }

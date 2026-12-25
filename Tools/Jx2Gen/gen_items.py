@@ -39,7 +39,7 @@ def clean(s):
 
 # Dáng người → thư mục động tác trong catalog/player_parts.tsv; ô của game → ô bộ phận
 BODY_DIR = {1: 'MA_STD', 3: 'FM_SEX'}
-PART_SLOT = {'helm': 'head', 'armor': 'body', 'pants': 'leg'}
+PART_SLOT = {'helm': 'head', 'armor': 'body', 'pants': 'leg', 'tt_mu': 'head', 'tt_ao': 'body', 'tt_quan': 'leg'}
 # Bảng lưới vũ khí cầm tay của client (Weapon, lưới và mtl tay trái, tay phải), tên tệp là mã băm đường dẫn settings
 WEAPON_TABLE = '7595bfee'
 
@@ -110,6 +110,39 @@ for c in srv_rows(os.path.join(VS_SRV, 'settings', 'item', 'armory.txt'))[1:]:
     r = {'name': vs_cap(c[0]), 'detail': det, 'particular': par, 'icon_small': clean(c[18]), 'req_level': VS_LVL, 'desc': vs_cap(c[20]),
          'drop_name': vs_cap(c[22]), 'tier': int(c[24] or 1), 'durability': 100, 'price': 0, 'set_id': 0}
     rows.append({'r': r, 'slot': VS_SLOT[det], 'id': '%d_%d' % (det, par), 'branch': '', 'pw': 0})
+
+# Ngoại trang (docs/thiet-ke/thoi-trang.md): detail 108 nón, 109 áo, 110 quần của bảng rời server cap.txt, cloth.txt, shoe.txt (mới hơn
+# bảng json của client), nối sau Văn Sức để số ô icon của món cũ không đổi, xếp cuối bảng mẫu. Chỉ dáng 1, 3 và chỉ món có đủ lưới,
+# texture riêng trong player_parts (không mượn mảnh: hai món khác tên không được trông giống hệt nhau). Không phòng thủ, không dòng, không
+# bộ (cột "Số trang bị" của ngoại trang không có dòng nào trong suit_attribute). Cột rsect: môn phái yêu cầu (số phái JX2 → id phái của
+# game; "notanthu" là món "Tân thủ không thể dùng")
+TT_SLOT = {108: 'tt_mu', 109: 'tt_ao', 110: 'tt_quan'}
+TT_FILE = {108: 'cap', 109: 'cloth', 110: 'shoe'}
+TT_PART = {'tt_mu': 'head', 'tt_ao': 'body', 'tt_quan': 'leg'}
+TT_SECT = {1: 'thieulam', 2: 'vodang', 3: 'ngami', 4: 'caibang', 5: 'duongmon', 6: 'duonggia', 7: 'ngudoc', 8: 'conlon', 9: 'minhgiao', 10: 'thuyyen'}
+tt_parts = {}
+for ln in open(os.path.join(ROOT, 'catalog/player_parts.tsv'), encoding='utf-8'):
+    c = ln.rstrip('\n').split('\t')
+    if len(c) >= 6: tt_parts.setdefault(c[3], c)
+tt_seen = set(); tt_skip = 0
+for det, slot in sorted(TT_SLOT.items()):
+    for c in srv_rows(os.path.join(VS_SRV, 'settings', 'item', TT_FILE[det] + '.txt'))[1:]:
+        if len(c) < 27 or c[2].strip() != str(det) or not c[3].strip().isdigit(): continue
+        par = int(c[3]); body = int(c[16]) if c[16].strip().isdigit() else 0
+        if body not in BODY_DIR or (det, par) in tt_seen: continue
+        show = clean(c[21]); p = tt_parts.get(show)
+        if not p or p[0] != BODY_DIR[body] or p[1] != TT_PART[slot]: tt_skip += 1; continue
+        tt_seen.add((det, par))
+        # vài dòng ghi ngược cột icon nhỏ và lớn
+        ic, il = clean(c[18]), clean(c[19])
+        if ic.endswith('a0.spr') and il.endswith('a1.spr'): ic = il
+        fac = clean(c[17])
+        rsect = TT_SECT.get(int(fac), '') if fac.isdigit() else ('notanthu' if fac else '')
+        r = {'name': vs_cap(c[0]), 'detail': det, 'particular': par, 'icon_small': ic, 'req_level': int(c[14]) if c[14].strip().isdigit() else 1,
+             'req_sex': int(c[15]) if c[15].strip().isdigit() else 0, 'req_body': body, 'desc': vs_cap(c[20]), 'drop_name': vs_cap(c[22]),
+             'tier': 1, 'durability': int(c[7]) if c[7].strip().isdigit() and int(c[7]) > 0 else 10, 'price': 0, 'set_id': 0, 'show_type': show}
+        rows.append({'r': r, 'slot': slot, 'id': '%d_%d' % (det, par), 'branch': '', 'pw': 0, 'rsect': rsect})
+print('ngoại trang: %d món dáng 1, 3 có mảnh riêng, bỏ %d món thiếu mảnh' % (len(tt_seen), tt_skip))
 
 # Hệ số mạnh yếu: sức mạnh gốc chia trung vị của các món cùng ô (vũ khí: mọi loại) có cấp yêu cầu trong khoảng ±5
 by_slot = {}
@@ -263,9 +296,9 @@ load_setgear()
 # dòng trang bị theo bộ (sm sư môn, ct chiến trường), bậc, nhánh (Tướng, Soái…), phe (tong, lieu), điểm sư môn, quân hàm (server 3–7),
 # công trạng để mặc; món khác để trống
 COLS = ['id', 'slot', 'wtype', 'name', 'lvl', 'sex', 'body', 'branch', 'tier', 'dur', 'price', 'k', 'icon', 'show', 'set', 'drop', 'desc',
-        'look', 'hand', 'fixed', 'pmin', 'pmax', 'mmin', 'mmax', 'pdef', 'mdef', 'line', 'ltier', 'lbranch', 'side', 'rsumon', 'rrank', 'rmerit']
-# Văn Sức xếp cuối bảng (thứ tự các mẫu cũ giữ nguyên)
-rows.sort(key=lambda x: (x['slot'].startswith('vs_'), x['slot'], x['r']['req_level'], x['id']))
+        'look', 'hand', 'fixed', 'pmin', 'pmax', 'mmin', 'mmax', 'pdef', 'mdef', 'line', 'ltier', 'lbranch', 'side', 'rsumon', 'rrank', 'rmerit', 'rsect']
+# Văn Sức rồi ngoại trang xếp cuối bảng (thứ tự các mẫu cũ giữ nguyên)
+rows.sort(key=lambda x: (x['slot'].startswith('tt_'), x['slot'].startswith('vs_'), x['slot'], x['r']['req_level'], x['id']))
 with open(os.path.join(OUT, 'items.tsv'), 'w', encoding='utf-8') as fh:
     fh.write('# Sinh bởi Tools/Jx2Gen/gen_items.py, đừng sửa tay. Cột: ' + ' '.join(COLS) + '\n')
     for x in rows:
@@ -277,7 +310,8 @@ with open(os.path.join(OUT, 'items.tsv'), 'w', encoding='utf-8') as fh:
         pd, md, df = r.get('phys_damage') or [0, 0], r.get('magic_damage') or [0, 0], r.get('defence_phys_magic') or [0, 0]
         v += list(pd) + list(md) + list(df) if x['slot'] == 'weapon' or x['slot'] in ('helm', 'armor', 'pants', 'cape', 'badge', 'foot') else [0] * 6
         sg = SETGEAR.get(x['id'])
-        v += list(sg) if sg and not x['slot'].startswith('vs_') and x['slot'] not in ('cape', 'badge', 'foot') else ['', 0, '', '', 0, 0, 0]
+        v += list(sg) if sg and not x['slot'].startswith(('vs_', 'tt_')) and x['slot'] not in ('cape', 'badge', 'foot') else ['', 0, '', '', 0, 0, 0]
+        v.append(x.get('rsect', ''))
         fh.write('\t'.join(str(a) for a in v) + '\n')
 # Bộ đồ (đợt 8, trang duyệt "Duyệt bộ đồ JX2"): số trang bị của mẫu → tên bộ, dòng thưởng (mã:cấp, suit_attribute) và số ô khác nhau
 # mà các mẫu của bộ chiếm (vũ khí, mão, áo, hạ y; trang sức tính tối đa 2 ô). Chỉ bộ có từ 2 ô và có dòng thưởng
@@ -308,7 +342,7 @@ print('bộ đồ: %d bộ có từ 2 ô và có dòng thưởng' % n_suit)
 # Tủ đồ: mảnh mặc định (bộ phận số 0 của mỗi dáng, mỗi ô: khi ô trống) rồi mọi mảnh mà cột look dùng
 with open(os.path.join(OUT, 'wardrobe.tsv'), 'w', encoding='utf-8') as fh:
     fh.write('# Sinh bởi Tools/Jx2Gen/gen_items.py. part: dáng ô tên lưới texture (dòng đầu mỗi dáng, ô là mảnh mặc định);'
-             ' weapon: tên lưới-trái mtl-trái lưới-phải mtl-phải\n')
+             ' coat: như part, mảnh ngoại trang; weapon: tên lưới-trái mtl-trái lưới-phải mtl-phải\n')
     done = set()
     for c in sorted(parts.values(), key=lambda c: (c[0], c[1], int(c[2]))):
         if c[0] in BODY_DIR.values() and c[2] == '0' and c[3] not in done: done.add(c[3]); fh.write('\t'.join(['part'] + c[:2] + c[3:6]) + '\n')
@@ -317,7 +351,8 @@ with open(os.path.join(OUT, 'wardrobe.tsv'), 'w', encoding='utf-8') as fh:
         if not lk or lk in done: continue
         done.add(lk)
         if x['slot'] == 'weapon': fh.write('\t'.join(['weapon', lk] + list(weapons[lk])) + '\n')
-        else: c = parts[lk]; fh.write('\t'.join(['part'] + c[:2] + c[3:6]) + '\n')
+        # mảnh ngoại trang (chưa có ở đồ thường) ghi loại coat: Jx2HeroImport dựng tủ mảnh riêng Jx2Wardrobe_<dáng>_tt
+        else: c = parts[lk]; fh.write('\t'.join(['coat' if x['slot'].startswith('tt_') else 'part'] + c[:2] + c[3:6]) + '\n')
 cnt = {}
 for x in rows: cnt[x['slot']] = cnt.get(x['slot'], 0) + 1
 own = sum(1 for x in rows if x['own']); borrow = sum(1 for x in rows if x['look'] and not x['own'])

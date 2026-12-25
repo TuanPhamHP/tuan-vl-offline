@@ -110,9 +110,12 @@ namespace LacKiem.Sim
         /// Renderer 3D thì áo quần theo đồ đang mặc (model = ao&lt;bậc áo&gt;, mặc cùng đồ thì giống nhau), xem look3d trong gfx/puppet.ts.
         /// Giới tính, tóc theo lựa chọn lúc tạo; kiểu vũ khí và màu linh mạch theo phái.
         /// </summary>
-        public static Look LookOf(Char c) => LookOf(c.Sect, c.Gender, c.HairStyle, c.HairColor, c.Species, c.Equip);
-        /// <summary>lookOf với Pick&lt;Char, 'sect' | 'gender' | 'hairStyle' | 'hairColor'&gt; &amp; { species?, equip? }</summary>
-        public static Look LookOf(string sect, string gender, double hairStyle, string hairColor, string species = null, JsMap<Item> e = null)
+        public static Look LookOf(Char c) => LookOf(c.Sect, c.Gender, c.HairStyle, c.HairColor, c.Species, c.Equip, !ThoiTrang.Hidden(c));
+        /// <summary>
+        /// lookOf với Pick&lt;Char, 'sect' | 'gender' | 'hairStyle' | 'hairColor'&gt; &amp; { species?, equip? }. coat: ngoại trang ở ô tt_mu, tt_ao,
+        /// tt_quan đè mảnh hình nón, áo, quần của đồ thật (nút "Hiển thị ngoại trang" đang bật; docs/thiet-ke/thoi-trang.md mục 3)
+        /// </summary>
+        public static Look LookOf(string sect, string gender, double hairStyle, string hairColor, string species = null, JsMap<Item> e = null, bool coat = true)
         {
             var sd = Skills.SECTS[sect]; bool female = gender == "nu";
             Gear gear = null;
@@ -130,6 +133,13 @@ namespace LacKiem.Sim
                     else if (s == "armor") gear.ArmorLook = tp.Look; else if (s == "pants") gear.PantsLook = tp.Look; else if (s == "helm") gear.HelmLook = tp.Look;
                 }
                 if (e["pendant"] != null) gear.Pendant = e["pendant"].Q; if (e["ring"] != null) gear.Ring = e["ring"].Q;
+                // Ngoại trang đè từng ô độc lập; mảnh đồ thật giữ ở *Base để renderer lùi về khi tủ mảnh ngoại trang thiếu mảnh
+                if (coat)
+                {
+                    var tm = Jx2Items.Get(e[ThoiTrang.MU]?.T)?.Look; if (tm != null) { gear.HelmBase = gear.HelmLook ?? ""; gear.HelmLook = tm; }
+                    var ta = Jx2Items.Get(e[ThoiTrang.AO]?.T)?.Look; if (ta != null) { gear.ArmorBase = gear.ArmorLook ?? ""; gear.ArmorLook = ta; }
+                    var tq = Jx2Items.Get(e[ThoiTrang.QUAN]?.T)?.Look; if (tq != null) { gear.PantsBase = gear.PantsLook ?? ""; gear.PantsLook = tq; }
+                }
             }
             double t = gear?.Armor?[0] ?? 0;
             // Binh khí vẽ theo loại của món đang cầm (the-gioi.md mục 9.4); chưa cầm hoặc loại chưa có hình thì theo phái
@@ -233,6 +243,8 @@ namespace LacKiem.Sim
             bool nu = c.Gender == "nu";
             if (t.Sex == 1 && nu) return "Chỉ nam mặc được.";
             if (t.Sex == 2 && !nu) return "Chỉ nữ mặc được.";
+            // Ngoại trang: môn phái yêu cầu của mẫu (docs/thiet-ke/thoi-trang.md mục 2)
+            if (ThoiTrang.IsSlot(t.Slot)) return ThoiTrang.SectWhy(c, t);
             if (t.Branch != null && t.Branch != c.Branch)
             {
                 var b = Skills.BRANCHES.Find(x => x.Id == t.Branch);

@@ -808,7 +808,7 @@ namespace LacKiem.Runtime.UI
         {
             double now = Chars.CharPower(c); var r = new List<Item>();
             // Kim Xà không tính là đồ thừa: món thừa dùng làm thức ăn dưỡng thành (docs/thiet-ke/kim-xa.md); Văn Sức cũng không (van-suc.md)
-            foreach (var it in c.Bag) if (it.Q <= q && !KimXa.Is(it) && !VanSuc.Is(it) && Chars.PowerWith(c, it) <= now) r.Add(it);
+            foreach (var it in c.Bag) if (it.Q <= q && !KimXa.Is(it) && !VanSuc.Is(it) && !ThoiTrang.Is(it) && Chars.PowerWith(c, it) <= now) r.Add(it);
             return r;
         }
     }

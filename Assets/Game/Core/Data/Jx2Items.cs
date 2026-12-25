@@ -45,6 +45,8 @@ namespace LacKiem.Data
         /// </summary>
         public string Line, LBranch, Side;
         public double LTier, ReqSumon, ReqRank, ReqMerit;
+        /// <summary>Ngoại trang (docs/thiet-ke/thoi-trang.md mục 2): id phái game yêu cầu, ThoiTrang.NOT_TANTHU là "Tân thủ không thể dùng"; null là không yêu cầu</summary>
+        public string RSect;
     }
 
     public static class Jx2Items
@@ -85,6 +87,7 @@ namespace LacKiem.Data
                     t.Line = f[26]; t.LTier = N(27); t.LBranch = f[28].Length > 0 ? f[28] : null; t.Side = f[29].Length > 0 ? f[29] : null;
                     t.ReqSumon = N(30); t.ReqRank = N(31); t.ReqMerit = N(32);
                 }
+                if (f.Length > 33 && f[33].Length > 0) t.RSect = f[33];
                 ALL.Add(t); BY_ID[t.Id] = t;
                 if (!bySlot.TryGetValue(t.Slot, out var l)) bySlot[t.Slot] = l = new List<ItemTpl>();
                 l.Add(t);

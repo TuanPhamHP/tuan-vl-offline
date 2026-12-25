@@ -330,8 +330,8 @@ namespace LacKiem.Bot
                 double now = Chars.CharPower(c); Item best = null; double bp = now + 1;
                 foreach (var it in c.Bag)
                 {
-                    // So ở cùng mức cường hóa để không bỏ phí món tốt hơn mà chưa +
-                    if (!Chars.CanEquip(c, it)) continue;
+                    // So ở cùng mức cường hóa để không bỏ phí món tốt hơn mà chưa +; auto không mặc ngoại trang (thoi-trang.md mục 2)
+                    if (ThoiTrang.Is(it) || !Chars.CanEquip(c, it)) continue;
                     double w = Chars.PowerWith(c, it); if (w > bp) { bp = w; best = it; }
                 }
                 if (best != null) { g.Equip(best); g.Log("Mặc " + Items.ItemName(best) + " (" + Items.Q_NAME[(int)best.Q] + "), lực chiến " + Js.Num(now) + " lên " + Js.Num(Chars.CharPower(c)) + ".", "bot"); return; }
@@ -646,7 +646,7 @@ namespace LacKiem.Bot
             town = World.TownWith(here, "doctor");
             if (q.HaveH <= f.PotMin && c.Money >= q.PrH * 8) return "hết " + Economy.POTS["hp"][q.Th].Name;
             if (q.HaveM <= 0 && f.MpAt > 0 && c.Money >= q.PrM * 12) return "hết " + Economy.POTS["mp"][q.Tm].Name;
-            town = World.TownWith(here, "merchant"); if (Chars.BagFree(c) <= 1 && c.Bag.Exists(i => i.Q <= f.SellQ && !KimXa.Is(i) && !VanSuc.Is(i))) return "đầy túi";
+            town = World.TownWith(here, "merchant"); if (Chars.BagFree(c) <= 1 && c.Bag.Exists(i => i.Q <= f.SellQ && !KimXa.Is(i) && !VanSuc.Is(i) && !ThoiTrang.Is(i))) return "đầy túi";
             town = World.TownWith(here, "smith"); if (f.RepairAt > 0 && c.Equip.Values().Exists(i => i != null && i.Dur < i.DurMax * f.RepairAt && Items.RepairCost(i) <= c.Money)) return "sửa đồ";
             var tq = TownQuest(); if (tq != null) { town = tq.Map; return tq.Label.Substring(0, 1).ToLowerInvariant() + tq.Label.Substring(1); }
             // Việc sư môn: đủ số thì về trả ngay; đưa thư và nhận việc mới thì chờ lúc không còn bước nhiệm vụ nào làm được ngoài bãi
@@ -673,7 +673,7 @@ namespace LacKiem.Bot
                 if (!c.Bounty.On && g.BountyWhy() == null && QuestGoal() == null) { at("bounty", "Nhận truy nã", () => g.AcceptBounty()); return; }
             }
             // Kim Xà không bán theo phẩm chất: món thừa là thức ăn dưỡng thành (docs/thiet-ke/kim-xa.md)
-            var junk = c.Bag.FindAll(i => i.Q <= f.SellQ && !KimXa.Is(i) && !VanSuc.Is(i));
+            var junk = c.Bag.FindAll(i => i.Q <= f.SellQ && !KimXa.Is(i) && !VanSuc.Is(i) && !ThoiTrang.Is(i));
             if (junk.Count > 0)
             {
                 at("merchant", "Bán đồ thừa", () => { double s = 0; double g0 = c.Money; foreach (var i in junk) { g.Sell(i); s++; } Sess.Money += c.Money - g0; g.Log("Bán " + Js.Num(s) + " món, được " + Economy.Money(c.Money - g0) + ".", "bot"); });

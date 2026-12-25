@@ -477,7 +477,7 @@ namespace LacKiem.Data
         public static List<string> RangeTexts(Item it)
         {
             var res = new List<string>(); var list = it?.Affix; if (list == null) return res;
-            bool jx2 = Loaded && !KimXa.Is(it) && !ThuongHai.Is(it) && !VanSuc.Is(it);
+            bool jx2 = Loaded && !KimXa.Is(it) && !ThuongHai.Is(it) && !VanSuc.Is(it) && !ThoiTrang.Is(it);
             var t = jx2 ? Jx2Items.Get(it.T) : null;
             // Cùng cách gộp dòng chữ của Lines: các hiệu ứng liền nhau cùng mã dòng, cùng cấp là một dòng
             for (int i = 0; i < list.Count;)
