@@ -247,7 +247,23 @@ Thứ tự đã duyệt: thiết kế giao diện, tranh, chữ hiển thị tr�
 - **Bảng Linh dân cư:** ô mỗi người ghi cấp và chăm chỉ, chữ "Lười" khi về 0. Thẻ chi tiết ghi cấp, kinh nghiệm, chăm chỉ, có hàng Cho ăn (món có trong Kho kèm số chăm chỉ) và công tắc Tự ăn.
 - **Save:** khối `theLuc` lên bản 7: `lvl`, `lvExp` của từng linh dân, `autoFeed`.
 - **Test:** `LuongChamChiKhongBoDi`, `LuoiBiengChoAnTuChoAnLenCap`, `SaveCuCoCapVaTuChoAn`.
-- **Vòng sau:** 24 kỹ năng bị động theo việc, mở ở cấp 5, 10, 15, 20, theo bảng trong `giao-dien/prompt-linh-thu.md`.
+- **Kỹ năng bị động (vòng 2, cùng ngày):**
+  - 24 kỹ năng, mỗi việc 4 kỹ năng mở ở cấp 5, 10, 15, 20 (`TheLuc.PERKS`, số liệu ở các hằng `PERK_*`, kiểm bằng `Game.TlPerk`).
+  - Chỉ có tác dụng khi linh dân đang làm đúng việc đó; đổi việc thì dùng bộ của việc mới.
+  - Trồng trọt chăm thêm ô theo từng người; kỹ năng canh gác và phụ luyện tính theo bất kỳ người nào đang làm việc đó; kỹ năng chăn nuôi theo người chăn nuôi được chọn trong ngày.
+  - Lên cấp mốc thì nhật ký báo kỹ năng vừa mở. Thẻ linh dân có khối Kỹ năng: đã mở thì sáng, chưa mở thì mờ kèm cấp mở.
+  - Tên kỹ năng là tên tạm theo công dụng, chờ agent thiết kế đặt tên vui.
+
+| Việc | Cấp 5 | Cấp 10 | Cấp 15 | Cấp 20 |
+|---|---|---|---|---|
+| Trồng trọt | Chăm thêm 1 ô | Ô mình chăm 20% mỗi ngày lớn thêm 1 ngày | Chăm thêm 1 ô nữa | Mỗi lần thu chắc chắn thêm 1 |
+| Hái thuốc | Bị thương ít đi một nửa | Chuyến 2 ngày thay vì 3 | Tụ Linh Hoa gấp đôi | 10% thêm 1 Huyết Sâm |
+| Chăn nuôi | Mỗi con 20% một ngày không tốn khẩu phần | Thêm 20% cơ hội nhặt thêm 1 sản vật | Da lông gấp rưỡi | Thú non lớn 2 ngày tuổi mỗi ngày |
+| Phụ luyện đan | Tỉ lệ thành +2% | Mẻ khai lò ngắn 1 ngày (ít nhất 1) | Tỉ lệ thành +3% nữa | Mẻ thành 20% thêm 1 viên |
+| Canh gác | Trộm −25% | Sâu bệnh −20% | Trộm −25% nữa | Hết trộm |
+| Khai khoáng | Bị thương ít đi một nửa | Ngày nào cũng một chuyến | Thêm 1 khoáng mỗi chuyến | 10% kèm 1 khoáng loại cao nhất đã mở |
+
+- **Test kỹ năng:** `KyNangBiDongTheoViecVaCap`.
 - **Chờ agent thiết kế:** chủ dự án định đổi Linh dân thành **Linh thú** (huyễn thú tiên thú), prompt ở `giao-dien/prompt-linh-thu.md`. Tên vật nuôi trong Linh thú viên phải đổi để khỏi trùng.
 
 ## 10. Ràng buộc kỹ thuật cho tranh

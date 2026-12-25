@@ -230,6 +230,38 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void KyNangBiDongTheoViecVaCap()
+        {
+            Assert.AreEqual(24, PERKS.Length, "6 việc × 4 mốc");
+            foreach (var j in new[] { "trong", "hai", "nuoi", "phu", "gac", "khai" })
+                CollectionAssert.AreEqual(new[] { 5, 10, 15, 20 }, PerksOf(j).ConvertAll(x => x.Lvl), "mốc của việc " + j);
+            Assert.AreEqual(0, PerksOf("nghi").Count);
+            var g = NewG(); var t = g.TL; t.Lt = 1e6; t.AutoFeed = false; g.TlRecruit(t.Candidates[0].Id); var d = t.Disciples[0];
+            // Chỉ có tác dụng khi làm đúng việc và đủ cấp
+            d.Job = "hai"; d.Lvl = 9; Assert.IsTrue(Game.TlPerk(d, "hai5")); Assert.IsFalse(Game.TlPerk(d, "hai10"));
+            d.Job = "khai"; Assert.IsFalse(Game.TlPerk(d, "hai5"), "đổi việc thì mất kỹ năng của việc cũ");
+            // Hái nhanh: mỗi 2 ngày một chuyến
+            d.Job = "hai"; d.Lvl = 10; d.Loyal = LOYAL_MAX; d.Trip = 0; d.Hurt = 0;
+            Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(1, d.Trip);
+            Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(0, d.Trip, "chuyến thứ hai ở ngày 2");
+            // Đào nhanh: ngày nào cũng một chuyến
+            d.Job = "khai"; d.Hurt = 0; d.Trip = 0; d.Loyal = LOYAL_MAX;
+            Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(0, d.Trip);
+            // Thú mau lớn: Linh Kê non lớn 2 ngày tuổi mỗi ngày, tới tuổi trưởng thành thì dừng
+            d.Job = "nuoi"; d.Lvl = 20; d.Hurt = 0; d.Loyal = LOYAL_MAX; Assert.IsNull(g.TlBuyBeast("linh_ke")); t.Trough = TROUGH_MAX;
+            Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(2, t.Beasts[0].Age);
+            Days(g, 2, SECONDS_PER_DAY); Assert.AreEqual(Beast("linh_ke").Grow, t.Beasts[0].Age);
+            // Phụ lò +2%, +3%: cộng vào thưởng phụ luyện
+            d.Job = "phu"; d.Lvl = 4; double b0 = g.TlHelpBonus(); d.Lvl = 15;
+            Assert.AreEqual(b0 + PERK_HELP_5 + PERK_HELP_15, g.TlHelpBonus());
+            d.Loyal = 0; Assert.AreEqual(0, g.TlHelpBonus(), "lười biếng thì không phụ lò");
+            // Lên cấp 5 thì báo kỹ năng vừa mở
+            d.Job = "gac"; d.Loyal = LOYAL_MAX; d.Lvl = 4; d.LvExp = LvNeed(4) - 1;
+            Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(5, d.Lvl);
+            Assert.IsTrue(t.Log.Exists(l => l.Text.Contains("mở kỹ năng " + Perk("gac5").Name)), "báo kỹ năng mở ở cấp 5");
+        }
+
+        [Test]
         public void SaveCuCoCapVaTuChoAn()
         {
             var g = NewG(); var t = g.TL; t.Lt = 1e6; g.TlRecruit(t.Candidates[0].Id);

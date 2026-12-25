@@ -400,6 +400,21 @@ namespace LacKiem.Runtime.UI
                     lockWhy: jid == "khai" && t.Lvl < TL.MINE_LVL ? $"Mỏ linh khoáng mở khi Lõi tới {TL.CoreName(TL.MINE_LVL)}." : null));
             }
             b.Add(jr); body.Add(b);
+            // Kỹ năng bị động của việc đang giao (việc mới nếu vừa đổi): đã mở thì sáng, chưa mở thì mờ kèm cấp mở
+            var pj = sd.NextJob ?? sd.Job; var perks = TL.PerksOf(pj);
+            if (perks.Count > 0)
+            {
+                var kb = Block(); kb.Add(Txt($"Kỹ năng {TL.Job(pj)?.Name.ToLowerInvariant()}", 20, TITLE, true));
+                foreach (var pk in perks)
+                {
+                    bool open = sd.Lvl >= pk.Lvl;
+                    var kr = Row(); kr.style.marginTop = 4;
+                    kr.Add(Txt($"Cấp {pk.Lvl}  ", 18, open ? GOOD : DIM, true));
+                    kr.Add(Txt($"{pk.Name}: {pk.Desc}", 18, open ? TEXT : DIM));
+                    kb.Add(kr);
+                }
+                body.Add(kb);
+            }
             if (sd.Wish != null)
             {
                 var wb = Block(); wb.Add(Txt("Tâm nguyện", 20, TITLE, true)); wb.Add(Txt(Game.TlWishText(sd) + $" (còn {Fmt.Num(Math.Max(0, sd.WishDue - t.Day))} ngày)", 19));

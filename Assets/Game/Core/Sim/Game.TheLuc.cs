@@ -193,7 +193,16 @@ namespace LacKiem.Sim
             // trồng trọt chăm thì cây đang lớn đứng tuổi
             var wd = Weather(t.Weather);
             double guard = 0; int tended = 0;
-            foreach (var d in t.Disciples) { if (!TlActive(d)) continue; if (d.Job == "gac") guard = Math.Max(guard, d.Body); if (d.Job == "trong") tended += FARM_PLOTS; }
+            // Ô của từng người trồng trọt theo thứ tự vào đảo; kỹ năng Thêm 1 ô cho người đó chăm nhiều ô hơn
+            var farm = new List<(TlDisciple d, int from, int n)>();
+            foreach (var d in t.Disciples)
+            {
+                if (!TlActive(d)) continue; if (d.Job == "gac") guard = Math.Max(guard, d.Body);
+                if (d.Job == "trong") { int n = FarmPlots(d); farm.Add((d, tended, n)); tended += n; }
+            }
+            // Canh gác: kỹ năng của bất kỳ người canh nào đang làm việc
+            double theftK = TlAnyPerk("gac20") ? 0 : (TlAnyPerk("gac5") ? PERK_THEFT_K : 1) * (TlAnyPerk("gac15") ? PERK_THEFT_K : 1);
+            double pestK = TlAnyPerk("gac10") ? PERK_PEST_K : 1;
             for (int i = 0; i < t.Plots.Count; i++)
             {
                 var p = t.Plots[i]; var c = Crop(p.Crop);
@@ -202,8 +211,10 @@ namespace LacKiem.Sim
                 if (p.State == "grow")
                 {
                     p.Age += wd.Dry && i >= tended ? 0 : grow + wd.Grow;
+                    // Cây lớn nhanh: ô của người trồng có kỹ năng này có lúc lớn thêm 1 ngày
+                    if (!(wd.Dry && i >= tended) && TlPerk(FarmerAt(farm, i), "trong10") && TlNext() < PERK_GROW_P) p.Age += 1;
                     if (p.Age >= c.Ripe) p.State = "ripe";
-                    else if (TlNext() < PEST_P * wd.PestK) { p.State = "sick"; p.Sick = 0; TlLog("dien", $"Ô {i + 1}: {c.Name} bị sâu bệnh."); }
+                    else if (TlNext() < PEST_P * wd.PestK * pestK) { p.State = "sick"; p.Sick = 0; TlLog("dien", $"Ô {i + 1}: {c.Name} bị sâu bệnh."); }
                 }
                 else if (p.State == "sick")
                 {
@@ -213,19 +224,19 @@ namespace LacKiem.Sim
                 else if (p.State == "ripe")
                 {
                     p.Age += grow;
-                    if (!p.Stolen && c.Yield > 1 && GradeOf(p.Age, c.Ripe) >= THEFT_GRADE && TlNext() < THEFT_P * wd.TheftK * (1 - guard / 100))
+                    if (!p.Stolen && c.Yield > 1 && GradeOf(p.Age, c.Ripe) >= THEFT_GRADE && TlNext() < THEFT_P * wd.TheftK * (1 - guard / 100) * theftK)
                     { p.Stolen = true; TlLog("dien", $"Ô {i + 1}: trộm lẻn vào hái mất nửa {c.Name}."); }
                 }
             }
             // 4. Linh dân làm việc (người đang bị thương, nghỉ phép, lười biếng thì nghỉ), luyện tay nghề, mất chăm chỉ, lên cấp; chăn nuôi chỉ
             // tính người có thể lực cao nhất
-            int farmer = 0; TlDisciple herder = null;
+            TlDisciple herder = null;
             foreach (var d in t.Disciples)
             {
                 if (d.Hurt > 0) continue;
                 if (d.Rest > 0) { d.Rest--; continue; }
                 if (d.Loyal <= 0) continue;
-                if (d.Job == "trong") { TlFarm(d, farmer * FARM_PLOTS); farmer++; }
+                if (d.Job == "trong") { foreach (var f in farm) if (f.d == d) { TlFarm(d, f.from, f.n); break; } }
                 else if (d.Job == "hai") TlHerb(d);
                 else if (d.Job == "nuoi" && (herder == null || d.Body > herder.Body)) herder = d;
                 else if (d.Job == "khai") TlMine(d);
@@ -233,8 +244,8 @@ namespace LacKiem.Sim
                 if (d.Job != "nghi") { d.Loyal = Math.Max(0, d.Loyal - DILIGENT_WORK); TlLevel(d); }
             }
             if (herder != null) TlHerd(herder);
-            // 4b. Linh thú ăn ở máng, lớn, ra sản vật; đói quá lâu thì bỏ chuồng
-            TlBeasts();
+            // 4b. Linh thú ăn ở máng, lớn, ra sản vật (kỹ năng của người chăn nuôi); đói quá lâu thì bỏ chuồng
+            TlBeasts(herder);
             // 5. Lò đan
             if (t.Brew != null && --t.Brew.Days <= 0) TlBrewDone();
             // 5b. Khí Phường
@@ -271,11 +282,11 @@ namespace LacKiem.Sim
             TlTouch();
         }
 
-        /// <summary>Linh dân trồng trọt chăm các ô từ from: chữa sâu, thu khi đạt bậc của lệnh (có cơ hội thêm 1), gieo lại theo lệnh của ô</summary>
-        void TlFarm(TlDisciple d, int from)
+        /// <summary>Linh dân trồng trọt chăm n ô từ from: chữa sâu, thu khi đạt bậc của lệnh (có cơ hội thêm 1), gieo lại theo lệnh của ô</summary>
+        void TlFarm(TlDisciple d, int from, int n0)
         {
             var t = TL;
-            for (int i = from; i < Math.Min(t.Plots.Count, from + FARM_PLOTS); i++)
+            for (int i = from; i < Math.Min(t.Plots.Count, from + n0); i++)
             {
                 var p = t.Plots[i];
                 if (p.State == "sick") { p.State = "grow"; p.Sick = 0; TlLog("dien", $"Ô {i + 1}: {d.Name} chữa sâu bệnh."); }
@@ -284,7 +295,7 @@ namespace LacKiem.Sim
                     var c = Crop(p.Crop);
                     if (GradeOf(p.Age, c.Ripe) >= p.OrderGrade)
                     {
-                        int g = GradeOf(p.Age, c.Ripe), n = TlReap(p, d.Root * FARM_BONUS_K / 100 + LvBonus(d.Lvl));
+                        int g = GradeOf(p.Age, c.Ripe), n = TlReap(p, d.Root * FARM_BONUS_K / 100 + LvBonus(d.Lvl), TlPerk(d, "trong20") ? 1 : 0);
                         TlLog("dien", $"Ô {i + 1}: {d.Name} thu {n} {c.Name} ({GRADES[g].Name}).");
                     }
                 }
@@ -301,20 +312,21 @@ namespace LacKiem.Sim
         /// <summary>Hái thuốc: mỗi HERB_DAYS ngày một chuyến; có lúc bị thương (nghỉ INJURE_DAYS ngày, chuyến đó không có gì)</summary>
         void TlHerb(TlDisciple d)
         {
-            if (++d.Trip < HERB_DAYS) return;
+            if (++d.Trip < (TlPerk(d, "hai10") ? PERK_HERB_DAYS : HERB_DAYS)) return;
             d.Trip = 0;
-            if (TlNext() < Math.Max(INJURE_MIN, INJURE_BASE - d.Body / INJURE_DIV) / 100)
+            if (TlNext() < Math.Max(INJURE_MIN, INJURE_BASE - d.Body / INJURE_DIV) / 100 * (TlPerk(d, "hai5") ? PERK_HURT_K : 1))
             { d.Hurt = INJURE_DAYS; TlLog("detu", $"{d.Name} bị thương khi hái thuốc, nghỉ {INJURE_DAYS} ngày."); return; }
             int n = TlInt(HERB_MIN, HERB_MAX) + (TlNext() < LvBonus(d.Lvl) ? 1 : 0); StoreAdd(HerbKey("thanh_linh_thao", 0), n);
-            bool tu = TlNext() < HERB_TU_P; if (tu) StoreAdd(HerbKey("tu_linh_hoa", 0), 1);
-            TlLog("detu", $"{d.Name} hái về {n} Thanh Linh Thảo" + (tu ? " và 1 Tụ Linh Hoa." : "."));
+            bool tu = TlNext() < HERB_TU_P * (TlPerk(d, "hai15") ? 2 : 1); if (tu) StoreAdd(HerbKey("tu_linh_hoa", 0), 1);
+            bool sam = TlPerk(d, "hai20") && TlNext() < PERK_SAM_P; if (sam) StoreAdd(HerbKey("huyet_sam", 0), 1);
+            TlLog("detu", $"{d.Name} hái về {n} Thanh Linh Thảo" + (tu ? ", 1 Tụ Linh Hoa" : "") + (sam ? ", 1 Huyết Sâm" : "") + ".");
         }
 
         /// <summary>Chăn nuôi: đổ đầy máng từ kho, nhặt sản vật (mỗi con có cơ hội thêm 1 theo thể lực) và Linh Phì về kho</summary>
         void TlHerd(TlDisciple d)
         {
             var t = TL; if (t.Beasts.Count == 0) return;
-            double fed = TlFill(), got = TlGather(d.Body * HERD_BONUS_K / 100 + LvBonus(d.Lvl));
+            double fed = TlFill(), got = TlGather(d.Body * HERD_BONUS_K / 100 + LvBonus(d.Lvl) + (TlPerk(d, "nuoi10") ? PERK_GATHER_P : 0));
             if (fed > 0 || got > 0) TlLog("nuoi", $"{d.Name}" + (fed > 0 ? $" đổ {Js.Num(fed)} khẩu phần vào máng" : "") + (fed > 0 && got > 0 ? "," : "") + (got > 0 ? $" nhặt {Js.Num(got)} sản vật" : "") + ".");
             if (t.Trough < TlEatPerDay()) TlLog("nuoi", $"Kho hết {Crop(FOOD).Name}, máng ăn sắp cạn.");
         }
@@ -348,18 +360,24 @@ namespace LacKiem.Sim
             return n;
         }
 
-        /// <summary>Linh thú ăn theo thứ tự vào chuồng: đủ khẩu phần thì no, lớn thêm, trưởng thành rồi thì tích tới sản vật, Linh Phì; thiếu thì đói</summary>
-        void TlBeasts()
+        /// <summary>
+        /// Linh thú ăn theo thứ tự vào chuồng: đủ khẩu phần thì no, lớn thêm, trưởng thành rồi thì tích tới sản vật, Linh Phì; thiếu thì đói.
+        /// herder là người chăn nuôi hôm nay (null là không có): kỹ năng Tiết kiệm khẩu phần, Nhiều da lông, Thú mau lớn
+        /// </summary>
+        void TlBeasts(TlDisciple herder)
         {
-            var t = TL;
+            var t = TL; bool save = TlPerk(herder, "nuoi5"), hides = TlPerk(herder, "nuoi15"), fast = TlPerk(herder, "nuoi20");
             foreach (var b in t.Beasts)
             {
                 var bd = Beast(b.Kind);
-                if (t.Trough < bd.Eat) { b.Hungry++; if (b.Hungry == 1) TlLog("nuoi", $"{bd.Name} đói vì máng ăn đã cạn."); continue; }
-                t.Trough -= bd.Eat; b.Hungry = 0; b.Age++;
+                bool free = save && TlNext() < PERK_FREE_EAT_P;
+                if (!free && t.Trough < bd.Eat) { b.Hungry++; if (b.Hungry == 1) TlLog("nuoi", $"{bd.Name} đói vì máng ăn đã cạn."); continue; }
+                if (!free) t.Trough -= bd.Eat;
+                b.Hungry = 0; b.Age++;
+                if (fast && b.Age < bd.Grow) b.Age++;
                 if (b.Age == bd.Grow) TlLog("nuoi", $"{bd.Name} đã trưởng thành.");
                 if (b.Age <= bd.Grow) continue;
-                if (b.Ready < READY_MAX && ++b.Prog >= bd.Every) { b.Prog = 0; b.Ready++; if (bd.Hide != null && TlNext() < HIDE_P) StoreAdd(GoodKey(bd.Hide), 1); }
+                if (b.Ready < READY_MAX && ++b.Prog >= bd.Every) { b.Prog = 0; b.Ready++; if (bd.Hide != null && TlNext() < HIDE_P * (hides ? PERK_HIDE_K : 1)) StoreAdd(GoodKey(bd.Hide), 1); }
                 if (++b.DungProg >= bd.Dung) { b.DungProg = 0; if (t.Dung < DUNG_MAX) t.Dung++; }
             }
             for (int i = t.Beasts.Count - 1; i >= 0; i--)
@@ -390,9 +408,21 @@ namespace LacKiem.Sim
         {
             if (d.Lvl >= LV_MAX || ++d.LvExp < LvNeed(d.Lvl)) return;
             d.LvExp = 0; d.Lvl++;
-            TlLog("detu", $"{d.Name} lên cấp {Js.Num(d.Lvl)}" + (d.Lvl >= LV_MAX ? " (tối đa)." : "."));
-            Log($"Tiểu Thế Giới: linh dân {d.Name} lên cấp {Js.Num(d.Lvl)}.", "good");
+            // Mốc 5, 10, 15, 20: báo kỹ năng vừa mở của việc đang làm
+            TlPerkDef pk = null; foreach (var p in PERKS) if (p.Job == d.Job && p.Lvl == d.Lvl) pk = p;
+            string more = pk != null ? $", mở kỹ năng {pk.Name} ({pk.Desc.ToLowerInvariant()})" : "";
+            TlLog("detu", $"{d.Name} lên cấp {Js.Num(d.Lvl)}" + (d.Lvl >= LV_MAX ? " (tối đa)" : "") + more + ".");
+            Log($"Tiểu Thế Giới: linh dân {d.Name} lên cấp {Js.Num(d.Lvl)}{more}.", "good");
         }
+
+        /// <summary>Linh dân có kỹ năng bị động id: đang làm đúng việc của kỹ năng và đủ cấp (d null thì không)</summary>
+        public static bool TlPerk(TlDisciple d, string id) { var p = Perk(id); return d != null && p != null && d.Job == p.Job && d.Lvl >= p.Lvl; }
+        /// <summary>Có linh dân đang làm việc được (không bị thương, nghỉ phép, lười biếng) mang kỹ năng id</summary>
+        bool TlAnyPerk(string id) { if (TL == null) return false; foreach (var d in TL.Disciples) if (TlActive(d) && TlPerk(d, id)) return true; return false; }
+        /// <summary>Số ô một người trồng trọt chăm: FARM_PLOTS, thêm 1 ở mỗi kỹ năng Thêm 1 ô</summary>
+        static int FarmPlots(TlDisciple d) => FARM_PLOTS + (TlPerk(d, "trong5") ? 1 : 0) + (TlPerk(d, "trong15") ? 1 : 0);
+        /// <summary>Người trồng trọt chăm ô i hôm nay; null nếu ô không ai chăm</summary>
+        static TlDisciple FarmerAt(List<(TlDisciple d, int from, int n)> farm, int i) { foreach (var f in farm) if (i >= f.from && i < f.from + f.n) return f.d; return null; }
 
         /// <summary>Món ăn giá bán thấp nhất đang có trong kho (cây bậc thấp trước); null là kho hết đồ ăn</summary>
         string TlCheapFood()
@@ -542,6 +572,8 @@ namespace LacKiem.Sim
             var t = TL; var b = t.Brew; var r = Recipe(b.Recipe); t.Brew = null;
             if (b.Ok)
             {
+                // Thêm 1 viên: người phụ luyện có kỹ năng này lúc mẻ thành
+                if (TlAnyPerk("phu20") && TlNext() < PERK_PILL_P) b.Out++;
                 int q = (int)b.Qual; StoreAdd(PillKey(r.Id, q), b.Out);
                 double uy = UY_BREW + (q == 2 ? UY_THUONG : q >= 3 ? UY_CUC : 0); t.Uy += uy; t.CraftExp += EXP_PER_TIER * r.Tier;
                 TlLog("dan", $"Mẻ {r.Name} thành: {Js.Num(b.Out)} viên {QUALS[q].Name}, bản nguyên +{Js.Num(uy)}.");
@@ -559,16 +591,19 @@ namespace LacKiem.Sim
         /// <summary>Khai khoáng: mỗi MINE_DAYS ngày một chuyến; có lúc bị thương như hái thuốc; loại khoáng thấp hơn một bậc dễ ra gấp đôi</summary>
         void TlMine(TlDisciple d)
         {
-            if (++d.Trip < MINE_DAYS) return;
+            if (++d.Trip < (TlPerk(d, "khai10") ? PERK_MINE_DAYS : MINE_DAYS)) return;
             d.Trip = 0;
-            if (TlNext() < Math.Max(INJURE_MIN, INJURE_BASE - d.Body / INJURE_DIV) / 100)
+            if (TlNext() < Math.Max(INJURE_MIN, INJURE_BASE - d.Body / INJURE_DIV) / 100 * (TlPerk(d, "khai5") ? PERK_HURT_K : 1))
             { d.Hurt = INJURE_DAYS; TlLog("detu", $"{d.Name} bị thương khi khai khoáng, nghỉ {INJURE_DAYS} ngày."); return; }
             int k = 0; foreach (var o in ORES) if (o.MinLvl <= TL.Lvl) k++;
             if (k == 0) return;
             double tot = Math.Pow(2, k) - 1, roll = TlNext() * tot; int pick = k - 1;
             for (int i = 0; i < k; i++) { roll -= Math.Pow(2, k - 1 - i); if (roll < 0) { pick = i; break; } }
-            int n = TlInt(MINE_MIN, MINE_MAX) + (int)Math.Floor(d.Body / MINE_DIV) + (TlNext() < LvBonus(d.Lvl) ? 1 : 0); var od = ORES[pick];
-            StoreAdd(OreKey(od.Id), n); TlLog("detu", $"{d.Name} đào được {n} {od.Name}.");
+            int n = TlInt(MINE_MIN, MINE_MAX) + (int)Math.Floor(d.Body / MINE_DIV) + (TlNext() < LvBonus(d.Lvl) ? 1 : 0) + (TlPerk(d, "khai15") ? 1 : 0); var od = ORES[pick];
+            StoreAdd(OreKey(od.Id), n);
+            // Khoáng quý: có lúc kèm 1 khoáng loại cao nhất đã mở
+            var top = ORES[k - 1]; bool rare = TlPerk(d, "khai20") && TlNext() < PERK_ORE_P; if (rare) StoreAdd(OreKey(top.Id), 1);
+            TlLog("detu", $"{d.Name} đào được {n} {od.Name}" + (rare ? $" và 1 {top.Name}." : "."));
         }
 
         /// <summary>Lượt chế xong: thành thì sinh món (cấp, phẩm đã định), vào túi nếu còn chỗ, không thì giữ ở Khí Phường; hỏng thì mất nguyên liệu</summary>
@@ -599,10 +634,10 @@ namespace LacKiem.Sim
         double TlHerbAll(string crop) { double n = 0; for (int g = 0; g < GRADES.Length; g++) n += TL.Store[HerbKey(crop, g)]; return n; }
 
         static void TlClear(TlPlot p) { p.State = "empty"; p.Crop = null; p.Age = 0; p.Sick = 0; p.Stolen = false; }
-        /// <summary>Thu một ô chín vào kho theo bậc tuổi; extraP là cơ hội thêm 1 sản lượng; trả số dược liệu</summary>
-        int TlReap(TlPlot p, double extraP)
+        /// <summary>Thu một ô chín vào kho theo bậc tuổi; extraP là cơ hội thêm 1 sản lượng, plus là phần thêm chắc chắn; trả số dược liệu</summary>
+        int TlReap(TlPlot p, double extraP, int plus = 0)
         {
-            var c = Crop(p.Crop); int g = GradeOf(p.Age, c.Ripe), n = p.Stolen ? AfterTheft(c.Yield) : c.Yield;
+            var c = Crop(p.Crop); int g = GradeOf(p.Age, c.Ripe), n = (p.Stolen ? AfterTheft(c.Yield) : c.Yield) + plus;
             if (extraP > 0 && TlNext() < extraP) n++;
             StoreAdd(HerbKey(c.Id, g), n); TlClear(p); return n;
         }
@@ -749,12 +784,12 @@ namespace LacKiem.Sim
 
         /* ---------------- Lệnh Luyện Đan ---------------- */
 
-        /// <summary>Thưởng phụ luyện: ngộ tính ÷ 20 (làm tròn xuống) của người phụ luyện giỏi nhất không bị thương</summary>
+        /// <summary>Thưởng phụ luyện: ngộ tính ÷ 20 (làm tròn xuống) của người phụ luyện giỏi nhất đang làm việc, cộng kỹ năng Phụ lò +2%, +3%</summary>
         public double TlHelpBonus()
         {
             if (TL == null) return 0; double best = 0;
             foreach (var d in TL.Disciples) if (d.Job == "phu" && TlActive(d)) best = Math.Max(best, Math.Floor(d.Wit / HELP_DIV));
-            return best;
+            return best + (TlAnyPerk("phu5") ? PERK_HELP_5 : 0) + (TlAnyPerk("phu15") ? PERK_HELP_15 : 0);
         }
 
         /// <summary>Tỷ lệ thành công (%) và xác suất từng phẩm (Hạ, Trung, Thượng, Cực) của một mẻ nếu khai lò lúc này</summary>
@@ -815,8 +850,10 @@ namespace LacKiem.Sim
             double pts = Math.Floor(TlNext() * QUAL_ROLL) + 1 + QUAL_PER_LVL * TL.Craft + f.Pts + GRADES[grade].QualPts + (ex?.Pts ?? 0);
             int qual = TlQualCap(r, QualOf(pts));
             if (r.Rare > 0) { ok = qual == QUALS.Length - 1 && TlNext() < r.Rare; qual = QUALS.Length - 1; }
-            TL.Brew = new TlBrew { Recipe = r.Id, Fire = f.Id, Extra = ex?.Id, Days = r.Days, Ok = ok, Qual = qual, Out = r.Out, Grade = grade };
-            TlLog("dan", $"Khai lò {r.Name}, {f.Name}, chủ dược {GRADES[grade].Name}" + (ex != null ? $", dẫn dược {ex.Name}" : "") + $": {r.Days} ngày."); TlTouch();
+            // Mẻ ngắn 1 ngày: có người phụ luyện mang kỹ năng này lúc khai lò
+            int days = Math.Max(1, r.Days - (TlAnyPerk("phu10") ? 1 : 0));
+            TL.Brew = new TlBrew { Recipe = r.Id, Fire = f.Id, Extra = ex?.Id, Days = days, Ok = ok, Qual = qual, Out = r.Out, Grade = grade };
+            TlLog("dan", $"Khai lò {r.Name}, {f.Name}, chủ dược {GRADES[grade].Name}" + (ex != null ? $", dẫn dược {ex.Name}" : "") + $": {days} ngày."); TlTouch();
             return null;
         }
 

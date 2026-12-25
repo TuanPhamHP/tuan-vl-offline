@@ -91,6 +91,8 @@ namespace LacKiem.Data
 
     /// <summary>Công việc của linh dân</summary>
     public sealed class TlJobDef { public string Id, Name, Desc; }
+    /// <summary>Kỹ năng bị động của linh dân: id, việc, tên (tạm, theo công dụng), công dụng, cấp mở</summary>
+    public sealed class TlPerkDef { public string Id, Job, Name, Desc; public int Lvl; }
 
     public static class TheLuc
     {
@@ -306,6 +308,48 @@ namespace LacKiem.Data
         public const double LV_MAX = 20, LV_EXP_K = 10, LV_BONUS = 0.03;
         public static double LvNeed(double lvl) => LV_EXP_K * lvl;
         public static double LvBonus(double lvl) => LV_BONUS * Math.Max(0, lvl - 1);
+        /// <summary>
+        /// Kỹ năng bị động (chủ dự án duyệt khung 4 mốc ngày 25/12/2026): mỗi việc bốn kỹ năng mở ở cấp 5, 10, 15, 20; chỉ có tác dụng khi
+        /// linh dân đang làm đúng việc đó, đổi việc thì dùng bộ của việc mới. Tên là tên tạm theo công dụng, agent thiết kế đặt tên vui sau
+        /// (giao-dien/prompt-linh-thu.md). Số liệu ở các hằng PERK_*
+        /// </summary>
+        public static readonly TlPerkDef[] PERKS =
+        {
+            new TlPerkDef { Id = "trong5", Job = "trong", Lvl = 5, Name = "Thêm 1 ô", Desc = "Chăm thêm 1 ô ruộng" },
+            new TlPerkDef { Id = "trong10", Job = "trong", Lvl = 10, Name = "Cây lớn nhanh", Desc = "Mỗi ngày ô mình chăm có 20% lớn thêm 1 ngày tuổi" },
+            new TlPerkDef { Id = "trong15", Job = "trong", Lvl = 15, Name = "Thêm 1 ô nữa", Desc = "Chăm thêm 1 ô ruộng nữa" },
+            new TlPerkDef { Id = "trong20", Job = "trong", Lvl = 20, Name = "Thu thêm 1", Desc = "Mỗi lần thu hoạch chắc chắn thêm 1" },
+            new TlPerkDef { Id = "hai5", Job = "hai", Lvl = 5, Name = "Hái cẩn thận", Desc = "Tỉ lệ bị thương khi hái thuốc giảm một nửa" },
+            new TlPerkDef { Id = "hai10", Job = "hai", Lvl = 10, Name = "Hái nhanh", Desc = "Mỗi 2 ngày một chuyến thay vì 3" },
+            new TlPerkDef { Id = "hai15", Job = "hai", Lvl = 15, Name = "Tìm Tụ Linh Hoa", Desc = "Tỉ lệ mang về Tụ Linh Hoa gấp đôi" },
+            new TlPerkDef { Id = "hai20", Job = "hai", Lvl = 20, Name = "Tìm Huyết Sâm", Desc = "Mỗi chuyến 10% mang về thêm 1 Huyết Sâm" },
+            new TlPerkDef { Id = "nuoi5", Job = "nuoi", Lvl = 5, Name = "Tiết kiệm khẩu phần", Desc = "Mỗi ngày mỗi con 20% không tốn khẩu phần" },
+            new TlPerkDef { Id = "nuoi10", Job = "nuoi", Lvl = 10, Name = "Nhặt thêm sản vật", Desc = "Mỗi con thêm 20% cơ hội nhặt thêm 1 sản vật" },
+            new TlPerkDef { Id = "nuoi15", Job = "nuoi", Lvl = 15, Name = "Nhiều da lông", Desc = "Tỉ lệ ra da lông gấp rưỡi" },
+            new TlPerkDef { Id = "nuoi20", Job = "nuoi", Lvl = 20, Name = "Thú mau lớn", Desc = "Thú non lớn 2 ngày tuổi mỗi ngày" },
+            new TlPerkDef { Id = "phu5", Job = "phu", Lvl = 5, Name = "Phụ lò +2%", Desc = "Tỉ lệ thành công của mẻ đan +2%" },
+            new TlPerkDef { Id = "phu10", Job = "phu", Lvl = 10, Name = "Mẻ ngắn 1 ngày", Desc = "Mẻ đan khai lò lúc có người này ngắn đi 1 ngày (ít nhất 1 ngày)" },
+            new TlPerkDef { Id = "phu15", Job = "phu", Lvl = 15, Name = "Phụ lò +3%", Desc = "Tỉ lệ thành công của mẻ đan +3% nữa" },
+            new TlPerkDef { Id = "phu20", Job = "phu", Lvl = 20, Name = "Thêm 1 viên", Desc = "Mẻ đan thành có 20% ra thêm 1 viên" },
+            new TlPerkDef { Id = "gac5", Job = "gac", Lvl = 5, Name = "Bớt trộm", Desc = "Tỉ lệ bị trộm giảm 25%" },
+            new TlPerkDef { Id = "gac10", Job = "gac", Lvl = 10, Name = "Bớt sâu bệnh", Desc = "Tỉ lệ ruộng bị sâu bệnh giảm 20%" },
+            new TlPerkDef { Id = "gac15", Job = "gac", Lvl = 15, Name = "Bớt trộm nữa", Desc = "Tỉ lệ bị trộm giảm thêm 25%" },
+            new TlPerkDef { Id = "gac20", Job = "gac", Lvl = 20, Name = "Hết trộm", Desc = "Trộm không vào được ruộng" },
+            new TlPerkDef { Id = "khai5", Job = "khai", Lvl = 5, Name = "Đào cẩn thận", Desc = "Tỉ lệ bị thương khi khai khoáng giảm một nửa" },
+            new TlPerkDef { Id = "khai10", Job = "khai", Lvl = 10, Name = "Đào nhanh", Desc = "Mỗi ngày một chuyến thay vì 2" },
+            new TlPerkDef { Id = "khai15", Job = "khai", Lvl = 15, Name = "Thêm 1 khoáng", Desc = "Mỗi chuyến thêm 1 khoáng" },
+            new TlPerkDef { Id = "khai20", Job = "khai", Lvl = 20, Name = "Khoáng quý", Desc = "Mỗi chuyến 10% kèm 1 khoáng loại cao nhất đã mở" },
+        };
+        public static TlPerkDef Perk(string id) { foreach (var p in PERKS) if (p.Id == id) return p; return null; }
+        /// <summary>Bốn kỹ năng của một việc theo cấp mở; việc Nghỉ không có</summary>
+        public static List<TlPerkDef> PerksOf(string job) { var r = new List<TlPerkDef>(); foreach (var p in PERKS) if (p.Job == job) r.Add(p); return r; }
+        /// <summary>
+        /// Số liệu kỹ năng: cơ hội lớn thêm 1 ngày; hệ số tỉ lệ bị thương; chuyến hái, chuyến đào rút ngắn; cơ hội Huyết Sâm; cơ hội không tốn
+        /// khẩu phần; cơ hội nhặt thêm; hệ số da lông; điểm thành công phụ lò; cơ hội thêm viên; hệ số trộm, sâu bệnh; cơ hội khoáng quý
+        /// </summary>
+        public const double PERK_GROW_P = 0.2, PERK_HURT_K = 0.5, PERK_SAM_P = 0.1, PERK_FREE_EAT_P = 0.2, PERK_GATHER_P = 0.2, PERK_HIDE_K = 1.5,
+            PERK_HELP_5 = 2, PERK_HELP_15 = 3, PERK_PILL_P = 0.2, PERK_THEFT_K = 0.75, PERK_PEST_K = 0.8, PERK_ORE_P = 0.1;
+        public const int PERK_HERB_DAYS = 2, PERK_MINE_DAYS = 1;
         /// <summary>
         /// Linh dân chờ hóa sinh ở Linh dân cư (docs/thiet-ke/tieu-the-gioi.md mục 1): số người, tự ra lượt mới sau mỗi CANDIDATE_DAYS ngày;
         /// muốn ra lượt mới sớm thì trả RerollFee nguyên khí, cảnh càng cao càng đắt. Chỉ số ba người cộng STAT_REALM mỗi cảnh (cả sàn và trần, trần
