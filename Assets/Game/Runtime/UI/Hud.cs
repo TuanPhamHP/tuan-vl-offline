@@ -477,6 +477,7 @@ namespace LacKiem.Runtime
             // Kiếm Đãng Yến Vân: dòng riêng (HudYenVan.cs), không dùng chữ của Tàng Kiếm
             if (dun != null && dun.Id == YenVan.ID) { rows.Add((YvTrackTitle(g, dun), YvTrackText(g, dun), dun.Done, null)); dun = null; }
             if (dun != null && dun.Id == VanKiemTrung.ID) { rows.Add((VktTrackTitle(dun), VktTrackText(g, dun), dun.Done, null)); dun = null; }
+            if (dun != null && dun.Id == ThaiNhatThap.ID) { rows.Add((TntTrackTitle(dun), TntTrackText(g, dun), dun.Done, null)); dun = null; }
             if (dun != null)
             {
                 var left = $"{(int)dun.Left / 60}:{(int)dun.Left % 60:00}"; string dt;
@@ -846,6 +847,8 @@ namespace LacKiem.Runtime
                         }
                         Say(YenVan.COND_SAY);
                         break;
+                    // Thái Nhất Tháp (docs/thiet-ke/thai-nhat-thap.md, HudThaiNhatThap.cs): Tiên Phong ở bốn thành
+                    case ThaiNhatThap.ROLE: TntNpcBox(g, n, body, Say); break;
                     // Vạn Kiếm Trũng (docs/thiet-ke/van-kiem-trung.md): Hắc Tổng Quản Nhật Nguyệt Thần Giáo ở Phượng Tường
                     case VanKiemTrung.ROLE:
                         Say(VanKiemTrung.SAY_HTQ);

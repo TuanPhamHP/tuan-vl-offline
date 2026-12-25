@@ -50,11 +50,10 @@ namespace LacKiem.Data
         /* ---------- Thái Nhất Lệnh (vòng 5) ---------- */
         /// <summary>
         /// Thái Nhất Lệnh (2,1,30687): server phát ở Rương Bạc và lá trả phí Kim Rương của Thái Nhất Tháp (missions/taiyi/box/boxes.lua; nhóm
-        /// TY_yin, TY_IB1, TY_IB2: mỗi lá 5% ra 1, 5% ra 2; bản Anh Hùng YXTY: 15% ra 1). Chủ dự án 25/12/2026 chọn gắn vào lá trả phí Kiếm Đãng
-        /// Yến Vân (cũng tốn Thiên Kiêu Lệnh) cho tới khi có Thái Nhất Tháp. Dùng nâng Lôi Hổ +7 lên Hỏa Phụng
+        /// TY_yin, TY_IB1, TY_IB2: mỗi lá 5% ra 1, 5% ra 2; bản Anh Hùng YXTY: 15% ra 1, Kim Rương ải 6 25%). Từ khi có Thái Nhất Tháp (Sim/
+        /// Game.ThaiNhatThap.cs) chỉ ra ở đó; nguồn tạm ở lá trả phí Kiếm Đãng đã bỏ (chủ dự án chốt 25/12/2026). Dùng nâng Lôi Hổ +7 lên Hỏa Phụng
         /// </summary>
         public const string THAI_NHAT = "thai_nhat_lenh";
-        public const double TN_P1 = 0.05, TN_P2 = 0.05, TN_HERO_P1 = 0.15;
 
         /* ---------- Nguyên liệu nâng đồ chiến trường (vòng 5 phần 2) ---------- */
         /// <summary>Thiên Cang Lệnh (2,95,204, chồng 10), Thiên Môn Kim Lệnh (2,1,30370, chồng 10), Hỏa Phụng Linh (2,1,30769, chồng 999)</summary>

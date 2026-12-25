@@ -705,7 +705,7 @@ namespace LacKiem.Data
             ["jx6074"] = new Jx2Map { Id = "jx6074", Jx = 6074, N = 424, Ppu = 96, OffY = 144.0, EntryX = 212.5, EntryY = 213.5, Region = "世界地图", Batch = 3,
                 Portals = new Jx2Portal[] {  },
                 CampXY = new double[] {  }, CampSrc = new string[] {  } },
-            ["jx6075"] = new Jx2Map { Id = "jx6075", Jx = 6075, N = 493, Ppu = 96, OffY = 202.66666666666666, EntryX = 155.5, EntryY = 135.5, Region = "世界地图", Batch = 3,
+            ["jx6075"] = new Jx2Map { Id = "jx6075", Jx = 6075, N = 493, Ppu = 96, OffY = 202.66666666666666, EntryX = 266.5, EntryY = 201.5, Region = "世界地图", Batch = 3,
                 Portals = new Jx2Portal[] {  },
                 CampXY = new double[] {  }, CampSrc = new string[] {  } },
             ["jx6076"] = new Jx2Map { Id = "jx6076", Jx = 6076, N = 152, Ppu = 96, OffY = 64.0, EntryX = 53.5, EntryY = 72.5, Region = "世界地图", Batch = 3,
@@ -1314,6 +1314,14 @@ namespace LacKiem.Data
             new NpcDef { Id = "jx407_sp20", Name = "Ngô Ngôn", Role = "suphu", Map = "jx407", X = 132.5, Y = 141.5, Look = new Look { Body = "human", Model = "jx2:passby_026_026c_026c:60", Scale = 1 } }, // 吴言
             new NpcDef { Id = "jx407_sp21", Name = "Liễu Tân Trúc", Role = "suphu", Map = "jx407", X = 153.5, Y = 155.5, Look = new Look { Body = "human", Model = "jx2:passby_026_026c_026c:60", Scale = 1 } }, // 柳新竹
             new NpcDef { Id = "jx500_vkt", Name = "Hắc Tổng Quản", Role = "vkt", Map = "jx500", X = 113.5, Y = 157.5, Look = new Look { Body = "human", Model = "jx2:passby_010_010h_010h:60", Scale = 1 } }, // 神教黑总管
+            new NpcDef { Id = "jx350_tnt_yzb", Name = "Tiên Phong Dương Tôn Bảo", Role = "tnt", Map = "jx350", X = 104.5, Y = 147.5, Look = new Look { Body = "human", Model = "jx2:passby_479_479_479_479:60", Scale = 1 } }, // 先锋杨宗保
+            new NpcDef { Id = "jx350_tnt_mgy", Name = "Tiên Phong Mộc Quế Anh", Role = "tnt", Map = "jx350", X = 107.5, Y = 146.5, Look = new Look { Body = "human", Female = true, Model = "jx2:passby_480_480_480_480:60", Scale = 1 } }, // 先锋穆桂英
+            new NpcDef { Id = "jx300_tnt_yzb", Name = "Tiên Phong Dương Tôn Bảo", Role = "tnt", Map = "jx300", X = 163.5, Y = 162.5, Look = new Look { Body = "human", Model = "jx2:passby_479_479_479_479:60", Scale = 1 } }, // 先锋杨宗保
+            new NpcDef { Id = "jx300_tnt_mgy", Name = "Tiên Phong Mộc Quế Anh", Role = "tnt", Map = "jx300", X = 162.5, Y = 165.5, Look = new Look { Body = "human", Female = true, Model = "jx2:passby_480_480_480_480:60", Scale = 1 } }, // 先锋穆桂英
+            new NpcDef { Id = "jx200_tnt_yzb", Name = "Tiên Phong Dương Tôn Bảo", Role = "tnt", Map = "jx200", X = 303.5, Y = 306.5, Look = new Look { Body = "human", Model = "jx2:passby_479_479_479_479:60", Scale = 1 } }, // 先锋杨宗保
+            new NpcDef { Id = "jx200_tnt_mgy", Name = "Tiên Phong Mộc Quế Anh", Role = "tnt", Map = "jx200", X = 302.5, Y = 310.5, Look = new Look { Body = "human", Female = true, Model = "jx2:passby_480_480_480_480:60", Scale = 1 } }, // 先锋穆桂英
+            new NpcDef { Id = "jx100_tnt_yzb", Name = "Tiên Phong Dương Tôn Bảo", Role = "tnt", Map = "jx100", X = 96.5, Y = 113.5, Look = new Look { Body = "human", Model = "jx2:passby_479_479_479_479:60", Scale = 1 } }, // 先锋杨宗保
+            new NpcDef { Id = "jx100_tnt_mgy", Name = "Tiên Phong Mộc Quế Anh", Role = "tnt", Map = "jx100", X = 96.5, Y = 109.5, Look = new Look { Body = "human", Female = true, Model = "jx2:passby_480_480_480_480:60", Scale = 1 } }, // 先锋穆桂英
         };
     }
 }

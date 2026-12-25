@@ -386,6 +386,9 @@ namespace LacKiem.Data
             [TinhLuc.TIEU_HOAN] = new GoodsLook { Name = "Tiểu Tinh Lực Hoàn", Kind = "Thần bí", Desc = "Sau khi sử dụng sẽ khôi phục 20 điểm Tinh Lực của nhân vật, không thể vượt quá giới hạn.", Art = "jx2goods:103", Quality = 2 },
             // Lôi Hổ Tinh Phách 2/1/30614 ô 104 (other.txt 1972): Rương Bạc, lá trả phí Vạn Kiếm Trũng; nâng Thương Ưng lên Lôi Hổ (công thức 35, 36 cách 2)
             [TrangBiBoCt.LHTP] = new GoodsLook { Name = "Lôi Hổ Tinh Phách", Kind = "Thần bí", Desc = "Lôi Hổ Tứ Linh Thần Thú có thể lấy ra tinh hoa.", Art = "jx2goods:104", Quality = 4 },
+            // Thái Nhất Tháp (Data/ThaiNhatThap.cs): Hoang Hỏa Lưu Kim 2/0/30072 (quest.txt), Ngưng Băng Quyết 2/95/1510 (other.txt), ô 105, 106
+            [ThaiNhatThap.HHLJ] = new GoodsLook { Name = "Hoang Hỏa Lưu Kim", Kind = "Thần bí", Desc = "Trong Vạn Linh Đài sử dụng đạo cụ Hoang Hỏa Lưu Kim có thể triệu hồi Boss Hoang Hỏa Lưu Kim (Chân thân).", Art = "jx2goods:105", Quality = 4 },
+            [ThaiNhatThap.NBQ] = new GoodsLook { Name = "Ngưng Băng Quyết", Kind = "Thần bí", Desc = "Tinh phách của hàn băng ngàn năm, có thể chống đỡ Hoang Hỏa Chi Cầu của Hoang Hỏa Lưu Kim trong Thái Nhất Tháp, chỉ được dùng trong Thái Nhất Tháp.", Art = "jx2goods:106", Quality = 3 },
         };
         /// <summary>Món hàng thời trang (Data/ThoiTrang.LOOKS: tủ áo, Vé Tiếu Y, gói ngoại trang) ghép vào GOODS_LOOKS ngay sau khi dựng bảng</summary>
         internal static readonly bool TtLooks = AddLooks(ThoiTrang.LOOKS);
@@ -408,7 +411,7 @@ namespace LacKiem.Data
         public static string MatTichArt(int tier) => tier >= 0 && tier < MAT_TICH_LOOKS.Length ? MAT_TICH_LOOKS[tier].Art : null;
 
         /// <summary>Món của GOODS_LOOKS giữ nguyên tên dài của JX2 (hai rương Sao chép Kiếm Đãng Yến Vân), ShopTests miễn luật tên 2 đến 4 chữ</summary>
-        public static readonly string[] JX2_LONG_NAME = { "bao_ruong_kd_ib", "bao_ruong_kd", TrangBiBo.HB_TRONG, TrangBiBo.HB_DAY, TrangBiBoCt.TUI_TTTT, TrangBiBoCt.CUU_THIEN, TrangBiBoCt.BKHB_TRONG, TrangBiBoCt.DINH_HON, TrangBiBoCt.NGAN_PHIEU,
+        public static readonly string[] JX2_LONG_NAME = { ThaiNhatThap.NBQ, "bao_ruong_kd_ib", "bao_ruong_kd", TrangBiBo.HB_TRONG, TrangBiBo.HB_DAY, TrangBiBoCt.TUI_TTTT, TrangBiBoCt.CUU_THIEN, TrangBiBoCt.BKHB_TRONG, TrangBiBoCt.DINH_HON, TrangBiBoCt.NGAN_PHIEU,
             // Túi tùy thân của bảy boss sư môn, tàn quyển trấn phái, Sổ tay chế tạo vũ khí: tên, lời dẫn nguyên của other.txt, quest.txt
             "tui_thanh_thu", "tui_huyen_chan", "tui_duong_dien_duc", "tui_duong_hy", "tui_hoang_chinh_nhat", "tui_co_mac", "tui_tue_minh", BossSuMon.SO_TAY,
             // Hộp vũ khí cấp 76 chưa giám định, Thiên thạch (lời dẫn dài), Giám định phù cấp 7: tên, lời dẫn nguyên của JX2

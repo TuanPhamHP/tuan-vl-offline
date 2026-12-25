@@ -30,6 +30,7 @@ namespace LacKiem.Runtime
             // Kiếm Đãng Yến Vân có hộp riêng (HudYenVan.cs), phần dưới là của Tàng Kiếm
             if (d != null && d.Id == YenVan.ID) { YvFrame(g, d); return; }
             if (d != null && d.Id == VanKiemTrung.ID) { VktFrame(g, d); return; }
+            if (d != null && d.Id == ThaiNhatThap.ID) { TntFrame(g, d); return; }
             if (d != null && d.Ask == "noiquan") key = "ask";
             else if (d != null && d.Done) key = "done" + d.Stage + ":" + (int)d.Left;
             else if (d != null && d.Stage == 5 && (near = g.TkNear(out kind)) >= 0) key = $"s5:{kind}:{near}:{d.Placed}:{d.Rule}:{d.PullOrder.Count}";

@@ -194,6 +194,10 @@ GOODS += [
     ('tieu_tinh_luc_hoan', r'\image\item\usable\heal_031a0.spr', 'Tiểu Tinh Lực Hoàn'),
     # Lôi Hổ Tinh Phách 2/1/30614 ô 104 (other.txt 1972; Vạn Kiếm Trũng, công thức nâng 35, 36)
     ('loi_ho_tinh_phach', r'\image\item\other\雷虎精魄a0.spr', 'Lôi Hổ Tinh Phách'),
+    # Thái Nhất Tháp (Data/ThaiNhatThap.cs): Hoang Hỏa Lưu Kim 2/0/30072 ô 105 (quest.txt, gọi boss chân thân ở Vạn Linh Đài), Ngưng Băng Quyết
+    # 2/95/1510 ô 106 (other.txt, vô địch 4 giây ở ải 5)
+    ('hoang_hoa_luu_kim', r'\image\item\other\ormeta_005a0.spr', 'Hoang Hỏa Lưu Kim'),
+    ('ngung_bang_quyet', r'\image\item\other\天晶髓玉a0.spr', 'Ngưng Băng Quyết'),
 ]
 
 

@@ -136,11 +136,8 @@ namespace LacKiem.Sim
         public bool YvPaidCard(int slot)
         {
             var why = YvPaidWhy(slot); if (why != null) { Log(why, "bad"); return false; }
-            bool bind = C.Mats[Shops.LOCK + ThuongHai.TKL] >= 1;
             if (!PearlCardPaid()) return false;
             Dungeon.Yv.Flip.Paid[slot] = lastCard;
-            // Thái Nhất Lệnh theo bảng lá trả phí Thái Nhất Tháp (Game.TrangBiBo.cs)
-            TnCard(Dungeon.Yv.Mode == YenVan.HERO, bind);
             Rev++; return true;
         }
 

@@ -232,7 +232,7 @@ enemy_044_044_044a	\image\enemy\044\044.mesh	\image\enemy\044\044a.Ani	\image\en
 enemy_044_044_044b	\image\enemy\044\044.mesh	\image\enemy\044\044b.Ani	\image\enemy\044\044b.Mtl	\image\enemy\044\Texture\mon_tex044b.tga	319	mob	骷髅枪手
 enemy_080_080a_080a	\image\enemy\080\080a.mesh	\image\enemy\080\080a.Ani	\image\enemy\080\080a.Mtl	\image\enemy\080\Texture\mon_tex080a.tga	320	mob	游魂
 enemy_080_080b_080b	\image\enemy\080\080b.mesh	\image\enemy\080\080b.Ani	\image\enemy\080\080b.Mtl	\image\enemy\080\Texture\mon_tex080b.tga	320	mob	冤魂
-enemy_080_080c_080c	\image\enemy\080\080c.mesh	\image\enemy\080\080c.Ani	\image\enemy\080\080c.Mtl	\image\enemy\080\Texture\mon_tex080c.tga	320	mob	孽魂
+enemy_080_080c_080c	\image\enemy\080\080c.mesh	\image\enemy\080\080c.Ani	\image\enemy\080\080c.Mtl	\image\enemy\080\Texture\mon_tex080c.tga	320	mob	孽魂,冷香菱
 enemy_083_083_083e	\image\enemy\083\083.mesh	\image\enemy\083\083e.Ani	\image\enemy\083\083e.Mtl	\image\enemy\083\Texture\mon_tex083b.tga	321	mob	幻武刀者
 enemy_083_083_083g	\image\enemy\083\083.mesh	\image\enemy\083\083g.Ani	\image\enemy\083\083g.Mtl	\image\enemy\083\Texture\mon_tex083b.tga	321	mob	幻武枪者
 enemy_083_083f_083f	\image\enemy\083\083f.mesh	\image\enemy\083\083f.Ani	\image\enemy\083\083f.Mtl	\image\enemy\083\Texture\mon_tex083b.tga	321	mob	幻武剑者
@@ -364,6 +364,26 @@ enemy_182_182_182_182	\image\enemy\182\182.mesh	\image\enemy\182\182.Ani	\image\
 enemy_renyinyin_renyinyin_renyinyin_renyinyin	\image\enemy\renyinyin\renyinyin.mesh	\image\enemy\renyinyin\renyinyin.Ani	\image\enemy\renyinyin\renyinyin.Mtl	\image\enemy\renyinyin\Texture\f2_wz_bd_modyuandan02.tga	6020	npc	任盈盈
 passby_398_398_398_398	\image\passby\398\398.mesh	\image\passby\398\398.Ani	\image\passby\398\398.Mtl	\image\passby\398\Texture\f2_mp_tex012a.tga	6020	npc	翠烟首席性感女
 passby_429_429_429_429	\image\passby\429\429.Mesh	\image\passby\429\429.Ani	\image\passby\429\429.Mtl		6020	npc	红印教主
+enemy_090_090_090_090a	\image\enemy\090\090.mesh	\image\enemy\090\090a.Ani	\image\enemy\090\090.Mtl	\image\enemy\090\Texture\mon_tex090a.tga;\image\enemy\090\Texture\mon_tex090a.tga	6075	npc	魅魔
+passby_464_464_464_464	\image\passby\464\464.mesh	\image\passby\464\464.Ani	\image\passby\464\464.Mtl	\image\passby\464\Texture\TY_yuxiuluo.tga	6075	npc	玉修罗箫奕
+passby_465_465_465_465	\image\passby\465\465.mesh	\image\passby\465\465.Ani	\image\passby\465\465.Mtl	\image\passby\465\Texture\TY_yuxiuluo.tga	6075	npc	修罗碎影
+passby_466_466_466_466	\image\passby\466\466.mesh	\image\passby\466\466.Ani	\image\passby\466\466.Mtl	\image\passby\466\Texture\TY_jiulongtunyun2.tga	6075	npc	惊雷九龙吞云兽
+passby_467_467_467_467	\image\passby\467\467.mesh	\image\passby\467\467.Ani	\image\passby\467\467.Mtl	\image\passby\467\Texture\TY_jiulongtunyun2.tga	6075	npc	业火九龙吞云兽
+passby_468_468_468_468	\image\passby\468\468.mesh	\image\passby\468\468.Ani	\image\passby\468\468.Mtl	\image\passby\468\Texture\TY_jiulongtunyun1.tga	6075	npc	吞云小兽
+passby_469_469_469_469	\image\passby\469\469.mesh	\image\passby\469\469.Ani	\image\passby\469\469.Mtl		6075	npc	避雷针
+passby_470_470_470_470	\image\passby\470\470.mesh	\image\passby\470\470.Ani	\image\passby\470\470.Mtl	\image\passby\470\Texture\m1_TY_yangzhong_cloth.tga;\image\passby\470\Texture\m1_TY_yangzhong_head.tga;\image\passby\470\Texture\m1_TY_yangzhong_shoe.tga	6075	npc	太一杨宗保
+passby_471_471_471_471	\image\passby\471\471.mesh	\image\passby\471\471.Ani	\image\passby\471\471.Mtl	\image\passby\471\Texture\f1_TY_yangzhong_head.tga;\image\passby\471\Texture\f1_TY_yangzhong_cloth.tga;\image\passby\471\Texture\f1_TY_yangzhong_shoe.tga	6075	npc	太一穆桂英
+passby_472_472_472_472	\image\passby\472\472.mesh	\image\passby\472\472.Ani	\image\passby\472\472.Mtl	\image\passby\472\Texture\TY_bixie_yu2.tga	6075	npc	神兽辟邪
+passby_473_473_473_473	\image\passby\473\473.mesh	\image\passby\473\473.Ani	\image\passby\473\473.Mtl		6075	npc	黑蘑菇
+passby_474_474_474_474	\image\passby\474\474.mesh	\image\passby\474\474.Ani	\image\passby\474\474.Mtl		6075	npc	绿蘑菇
+passby_475_475_475_475	\image\passby\475\475.mesh	\image\passby\475\475.Ani	\image\passby\475\475.Mtl		6075	npc	红蘑菇
+passby_476_476_476_476	\image\passby\476\476.mesh	\image\passby\476\476.Ani	\image\passby\476\476.Mtl		6075	npc	蓝蘑菇
+passby_477_477_477_477	\image\passby\477\477.mesh	\image\passby\477\477.Ani	\image\passby\477\477.Mtl	\image\passby\477\Texture\TY_huanghuo.tga	6075	npc	荒火鎏金
+passby_478_478_478_478	\image\passby\478\478.mesh	\image\passby\478\478.Ani	\image\passby\478\478.Mtl	\image\passby\478\Texture\TY_yelv.tga	6075	npc	耶律飞鸿
+passby_479_479_479_479	\image\passby\479\479.mesh	\image\passby\479\479.Ani	\image\passby\479\479.Mtl	\image\passby\479\Texture\m1_TY_yangzhong_cloth.tga;\image\passby\479\Texture\m1_TY_yangzhong_head.tga;\image\passby\479\Texture\m1_TY_yangzhong_shoe.tga	6075	npc	太一伴随杨宗保
+passby_480_480_480_480	\image\passby\480\480.mesh	\image\passby\480\480.Ani	\image\passby\480\480.Mtl	\image\passby\480\Texture\f1_TY_yangzhong_head.tga;\image\passby\480\Texture\f1_TY_yangzhong_cloth.tga;\image\passby\480\Texture\f1_TY_yangzhong_shoe.tga	6075	npc	太一伴随穆桂英
+passby_481_481_481_481	\image\passby\481\481.mesh	\image\passby\481\481.Ani	\image\passby\481\481.Mtl	\image\passby\481\Texture\f2_TY_huanghuo_cloth.tga;\image\passby\481\Texture\f2_TY_huanghuo_head.tga;\image\passby\481\Texture\f2_TY_huanghuo_shoe.tga	6075	npc	菁菁姑娘
+passby_482_482_482_482	\image\passby\482\482.mesh	\image\passby\482\482.Ani	\image\passby\482\482.Mtl	\image\passby\482\Texture\TY_huanghuoliujin_dao.tga	6075	npc	荒火鎏金刀
 enemy_014_014_014a	\image\enemy\014\014.mesh	\image\enemy\014\014a.Ani	\image\enemy\014\014a.Mtl	\image\enemy\014\Texture\mon_tex014a.tga;\image\enemy\014\Texture\mon_tex014a.tga	6100	mob	突鹰
 enemy_172_172_172c	\image\enemy\172\172.mesh	\image\enemy\172\172c.Ani	\image\enemy\172\172c.Mtl	\image\enemy\172\Texture\mon_tex172c.TGA	6100	mob	蚩火大护法
 enemy_320_320_320_320	\image\enemy\320\320.mesh	\image\enemy\320\320.Ani	\image\enemy\320\320.Mtl	\image\enemy\320\Texture\mon_tex320a1.tga	6200	mob	五行使金
@@ -394,7 +414,6 @@ passby_458_458_458_458	\image\passby\458\458.mesh	\image\passby\458\458.Ani	\ima
 passby_459_459_459_459	\image\passby\459\459.mesh	\image\passby\459\459.Ani	\image\passby\459\459.Mtl	\image\passby\459\Texture\m2_mp_tex010a.tga	8013	npc	明教圣战首座
 passby_460_460_460_460	\image\passby\460\460.mesh	\image\passby\460\460.Ani	\image\passby\460\460.Mtl	\image\passby\460\Texture\m1_mp_tex016a.Tga	8013	npc	昆仑天师首座
 passby_462_462_462_462	\image\passby\462\462.mesh	\image\passby\462\462.Ani	\image\passby\462\462.Mtl	\image\passby\462\Texture\f1_mp_tex012a.Tga	8013	npc	翠烟舞仙首座
-passby_481_481_481_481	\image\passby\481\481.mesh	\image\passby\481\481.Ani	\image\passby\481\481.Mtl	\image\passby\481\Texture\f2_TY_huanghuo_cloth.tga;\image\passby\481\Texture\f2_TY_huanghuo_head.tga;\image\passby\481\Texture\f2_TY_huanghuo_shoe.tga	8013	npc	菁菁姑娘
 passby_484_484_484_484	\image\passby\484\484.mesh	\image\passby\484\484.Ani	\image\passby\484\484.Mtl	\image\passby\484\Texture\m2_mp_tex008a.tga	8013	npc	唐门任侠首座
 passby_485_485_485_485	\image\passby\485\485.mesh	\image\passby\485\485.Ani	\image\passby\485\485.Mtl	\image\passby\485\Texture\m1_mp_tex016a.Tga	8013	npc	昆仑剑尊首座
 passby_486_486_486_486	\image\passby\486\486.mesh	\image\passby\486\486.Ani	\image\passby\486\486.Mtl	\image\passby\486\Texture\m2_mp_tex014a.tga	8013	npc	杨门枪骑首座

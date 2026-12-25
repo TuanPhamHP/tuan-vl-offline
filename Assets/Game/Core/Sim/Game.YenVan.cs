@@ -38,9 +38,9 @@ namespace LacKiem.Sim
         public bool InYenVan => Dungeon != null && Dungeon.Id == YenVan.ID;
 
         /// <summary>Map của ải đang đứng: Kiếm Đãng cả năm ải chung một map (mẫu 8013), Tàng Kiếm mỗi ải một map</summary>
-        static string DunMap(DungeonState d) => d.Id == YenVan.ID ? YenVanGen.MAP : d.Id == VanKiemTrung.ID ? VanKiemTrungGen.MAP : TangKiemGen.MAP[d.Stage];
+        static string DunMap(DungeonState d) => d.Id == YenVan.ID ? YenVanGen.MAP : d.Id == VanKiemTrung.ID ? VanKiemTrungGen.MAP : d.Id == ThaiNhatThap.ID ? ThaiNhatThapGen.MAP : TangKiemGen.MAP[d.Stage];
         /// <summary>Ải cuối của phó bản (Kiếm Đãng: ải 5, Sao chép là ải riêng; Tàng Kiếm: ải cuối đang mở)</summary>
-        static int DunLast(DungeonState d) => d.Id == YenVan.ID ? (d.Yv != null && d.Yv.Copy ? YenVan.COPY_STAGE : YenVan.LAST) : d.Id == VanKiemTrung.ID ? VanKiemTrungCards.STAGES : TangKiem.LAST_STAGE;
+        static int DunLast(DungeonState d) => d.Id == YenVan.ID ? (d.Yv != null && d.Yv.Copy ? YenVan.COPY_STAGE : YenVan.LAST) : d.Id == VanKiemTrung.ID ? VanKiemTrungCards.STAGES : d.Id == ThaiNhatThap.ID ? 6 : TangKiem.LAST_STAGE;
 
         /* ---------------- Vòng A3: vào phó bản ---------------- */
 
@@ -140,6 +140,8 @@ namespace LacKiem.Sim
             {
                 st.HpMax = Math.Round(t.Hp * YenVan.HP_K); st.PatkMin = st.MatkMin = t.AtkMin; st.PatkMax = st.MatkMax = t.AtkMax; st.Patk = st.Matk = (t.AtkMin + t.AtkMax) / 2;
                 st.Pdef = st.Mdef = t.Def; st.PdefP = st.MdefP = t.DefP / 100; st.DodgeR = t.Dodge; st.AccR = t.Acc; m.Hp = st.HpMax;
+                // Vòng sáng 1336 của mẫu (Game.ThaiNhatThap.Stages.cs NpcAuraOn): miễn khống chế, Boss tiêu phòng quanh mình
+                if (t.Aura > 0) NpcAuraOn(m);
             }
             d.Mine.Add(m.Id); return m;
         }
@@ -291,6 +293,8 @@ namespace LacKiem.Sim
                 if (!Dead && !y.InDeath && YvOnTrap(tr, Player)) { YvPlace(Player, rs, false); Log("Không được rời khu ải khi đang chiến đấu.", "bad"); }
                 foreach (var a in Allies) if (a.Hp > 0 && YvOnTrap(tr, a)) YvPlace(a, rs, false);
             }
+            // Vòng sáng Boss tiêu phòng của mẫu mang chiêu 1336 (chủ dự án chốt 25/12/2026 làm đúng server)
+            BossAura(d.Mine, dt);
             // Kịch bản boss theo mốc giây, mốc máu (Game.YenVan.Script.cs)
             YvScriptTick(d, dt); if (Dungeon != d || y.Phase != "fight") return;
             YvGodTick();

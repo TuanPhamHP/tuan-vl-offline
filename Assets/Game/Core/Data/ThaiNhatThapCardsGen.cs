@@ -1,0 +1,312 @@
+// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/gen_tnt_cards.py (bảng trích research/thai-nhat-thap/tnt_rewards.tsv).
+// Thưởng Thái Nhất Tháp: kinh nghiệm qua ải, Rương Đồng, Rương Bạc, lá miễn phí, lá trả phí của Kim Rương, nhóm con Linh Đồ và đá quý.
+using System.Collections.Generic;
+
+namespace LacKiem.Data
+{
+    /// <summary>
+    /// Một dòng thưởng: tên server, vật phẩm g, d, p, số lượng, trọng số (trên tổng của bảng), khóa, hạn dùng (giờ), báo toàn server; Id là món
+    /// hàng của game, Tpl là mẫu đồ items.tsv, Sub là nhóm con (rút tiếp trong bảng đó); cả ba null là game chưa có món này
+    /// </summary>
+    public sealed class TntCard { public string Name; public int G, D, P; public double N, W, Hours; public bool Bind, Global; public string Id, Tpl, Sub; }
+
+    public static class ThaiNhatThapCardsGen
+    {
+        /// <summary>Kinh nghiệm JX2 qua ải 1 tới 6 (chỉ số 0 trống), bản Thường và bản Anh Hùng (TYT_EXP_AWARD)</summary>
+        public static readonly double[] XP_NORMAL = { 0, 2000000, 2200000, 3000000, 3300000, 3600000, 4000000 }, XP_HERO = { 0, 6000000, 7000000, 9000000, 9000000, 10000000, 12000000 };
+        /// <summary>Bảng theo khóa CustomAward của server (TY_tong1…, YXTY_…) và nhóm con (lingtu_tou…, gem_lv1_normal…)</summary>
+        public static readonly Dictionary<string, TntCard[]> TABLES = new Dictionary<string, TntCard[]>
+        {
+            ["TY_tong1"] = new[]
+            {
+                new TntCard { Name = "Mảnh Tu Chân Yếu Quyết", G = 2, D = 1, P = 30315, N = 1, W = 300000, Bind = true },
+                new TntCard { Name = "Thiết Tinh cấp 1", G = 2, D = 1, P = 30533, N = 1, W = 300000, Bind = true, Id = "thiet_tinh_cap_1" },
+                new TntCard { Name = "Thiết Tinh cấp 2", G = 2, D = 1, P = 30534, N = 1, W = 150000, Bind = true, Id = "thiet_tinh_cap_2" },
+                new TntCard { Name = "Thiết Tinh cấp 3", G = 2, D = 1, P = 30535, N = 1, W = 100000, Bind = true, Id = "thiet_tinh_cap_3" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 1, W = 150000, Id = "huan_chuong_anh_hung" },
+            },
+            ["TY_tong2"] = new[]
+            {
+                new TntCard { Name = "Tứ Linh Quy Nguyên Đơn", G = 2, D = 1, P = 30352, N = 1, W = 50000, Bind = true },
+                new TntCard { Name = "Bồi Nguyên Đơn", G = 2, D = 1, P = 30351, N = 1, W = 50000, Bind = true },
+                new TntCard { Name = "Mảnh Tu Chân Yếu Quyết", G = 2, D = 1, P = 30315, N = 1, W = 100000, Bind = true },
+                new TntCard { Name = "Thiết Tinh cấp 1", G = 2, D = 1, P = 30533, N = 1, W = 200000, Bind = true, Id = "thiet_tinh_cap_1" },
+                new TntCard { Name = "Thiết Tinh cấp 2", G = 2, D = 1, P = 30534, N = 1, W = 150000, Bind = true, Id = "thiet_tinh_cap_2" },
+                new TntCard { Name = "Thiết Tinh cấp 3", G = 2, D = 1, P = 30535, N = 1, W = 140000, Bind = true, Id = "thiet_tinh_cap_3" },
+                new TntCard { Name = "Viêm Linh Ti", G = 2, D = 1, P = 30671, N = 5, W = 40000, Id = "viem_linh_ti" },
+                new TntCard { Name = "Da Ma Lang", G = 2, D = 1, P = 30672, N = 5, W = 30000, Id = "da_ma_lang" },
+                new TntCard { Name = "Da Địa Long", G = 2, D = 1, P = 30673, N = 5, W = 30000, Id = "da_dia_long" },
+                new TntCard { Name = "Huyền Viêm Thiết", G = 2, D = 1, P = 30670, N = 5, W = 10000, Id = "huyen_viem_thiet" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 1, W = 200000, Id = "huan_chuong_anh_hung" },
+            },
+            ["TY_tong3"] = new[]
+            {
+                new TntCard { Name = "Tứ Linh Quy Nguyên Đơn", G = 2, D = 1, P = 30352, N = 1, W = 50000, Bind = true },
+                new TntCard { Name = "Bồi Nguyên Đơn", G = 2, D = 1, P = 30351, N = 1, W = 50000, Bind = true },
+                new TntCard { Name = "Mảnh Tu Chân Yếu Quyết", G = 2, D = 1, P = 30315, N = 1, W = 100000, Bind = true },
+                new TntCard { Name = "Thiết Tinh cấp 1", G = 2, D = 1, P = 30533, N = 1, W = 200000, Bind = true, Id = "thiet_tinh_cap_1" },
+                new TntCard { Name = "Thiết Tinh cấp 2", G = 2, D = 1, P = 30534, N = 1, W = 150000, Bind = true, Id = "thiet_tinh_cap_2" },
+                new TntCard { Name = "Thiết Tinh cấp 3", G = 2, D = 1, P = 30535, N = 1, W = 140000, Bind = true, Id = "thiet_tinh_cap_3" },
+                new TntCard { Name = "Viêm Linh Ti", G = 2, D = 1, P = 30671, N = 5, W = 50000, Id = "viem_linh_ti" },
+                new TntCard { Name = "Da Ma Lang", G = 2, D = 1, P = 30672, N = 5, W = 20000, Id = "da_ma_lang" },
+                new TntCard { Name = "Da Địa Long", G = 2, D = 1, P = 30673, N = 5, W = 20000, Id = "da_dia_long" },
+                new TntCard { Name = "Huyền Viêm Thiết", G = 2, D = 1, P = 30670, N = 5, W = 10000, Id = "huyen_viem_thiet" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 1, W = 210000, Id = "huan_chuong_anh_hung" },
+            },
+            ["TY_yin"] = new[]
+            {
+                new TntCard { Name = "Bạch Câu Hoàn", G = 2, D = 1, P = 270, N = 1, W = 50000, Hours = 168, Id = "bach_cau_hoan" },
+                new TntCard { Name = "Đại Bạch Câu hoàn", G = 2, D = 1, P = 1007, N = 1, W = 50000, Hours = 168, Id = "dai_bach_cau_hoan" },
+                new TntCard { Name = "Bạch Câu Tiên đơn", G = 2, D = 1, P = 1008, N = 1, W = 60000, Hours = 168 },
+                new TntCard { Name = "Đại Nhân sâm", G = 2, D = 0, P = 553, N = 1, W = 50000, Hours = 168, Id = "dai_nhan_sam" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 1, W = 200000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 2, W = 70000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 4, W = 8000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 10, W = 2000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Thái Nhất Lệnh", G = 2, D = 1, P = 30687, N = 1, W = 50000, Global = true, Id = "thai_nhat_lenh" },
+                new TntCard { Name = "Thái Nhất Lệnh", G = 2, D = 1, P = 30687, N = 2, W = 50000, Global = true, Id = "thai_nhat_lenh" },
+                new TntCard { Name = "Viêm Linh Ti", G = 2, D = 1, P = 30671, N = 50, W = 100000, Id = "viem_linh_ti" },
+                new TntCard { Name = "Da Ma Lang", G = 2, D = 1, P = 30672, N = 50, W = 100000, Id = "da_ma_lang" },
+                new TntCard { Name = "Da Địa Long", G = 2, D = 1, P = 30673, N = 50, W = 100000, Id = "da_dia_long" },
+                new TntCard { Name = "Huyền Viêm Thiết", G = 2, D = 1, P = 30670, N = 30, W = 70000, Id = "huyen_viem_thiet" },
+                new TntCard { Name = "Nón Linh Đồ (Thể hình ngẫu nhiên)", G = 0, D = 0, P = 0, N = 1, W = 10000, Sub = "lingtu_tou" },
+                new TntCard { Name = "áo Linh Đồ (Thể hình ngẫu nhiên)", G = 0, D = 0, P = 0, N = 1, W = 10000, Sub = "lingtu_yi" },
+                new TntCard { Name = "Quần Linh Đồ (Thể hình ngẫu nhiên)", G = 0, D = 0, P = 0, N = 1, W = 10000, Sub = "lingtu_ku" },
+                new TntCard { Name = "Linh Đồ Giới (ngẫu nhiên)", G = 0, D = 102, P = 30221, N = 1, W = 5000, Global = true, Tpl = "102_30221" },
+                new TntCard { Name = "Linh Đồ Giới (ngẫu nhiên)", G = 0, D = 102, P = 30222, N = 1, W = 5000, Global = true, Tpl = "102_30222" },
+            },
+            ["TY_free1"] = new[]
+            {
+                new TntCard { Name = "Tu Chân Yếu Quyết", G = 2, D = 0, P = 554, N = 1, W = 50000, Hours = 168, Bind = true, Id = "tu_chan_yeu_quyet" },
+                new TntCard { Name = "Thiên Lý Truyền Âm Phù Chỉ", G = 2, D = 1, P = 3508, N = 1, W = 30000, Bind = true },
+                new TntCard { Name = "Tứ Linh Quy Nguyên Đơn", G = 2, D = 1, P = 30352, N = 1, W = 40000, Hours = 168, Bind = true },
+                new TntCard { Name = "Bồi Nguyên Đơn", G = 2, D = 1, P = 30351, N = 1, W = 40000, Hours = 168, Bind = true },
+                new TntCard { Name = "Băng Tinh Thạch", G = 2, D = 1, P = 30554, N = 1, W = 40000, Bind = true },
+                new TntCard { Name = "Bạch Câu Hoàn", G = 2, D = 1, P = 270, N = 1, W = 40000, Hours = 168, Bind = true, Id = "bach_cau_hoan" },
+                new TntCard { Name = "Tẩy Tâm Thạch Khoáng", G = 2, D = 1, P = 30536, N = 1, W = 50000 },
+                new TntCard { Name = "Luyện Lô Thiết Khoáng", G = 2, D = 1, P = 30537, N = 1, W = 60000 },
+                new TntCard { Name = "Huyền Viêm Thiết", G = 2, D = 1, P = 30670, N = 5, W = 40000, Id = "huyen_viem_thiet" },
+                new TntCard { Name = "Thiết Tinh cấp 1", G = 2, D = 1, P = 30533, N = 1, W = 80000, Bind = true, Id = "thiet_tinh_cap_1" },
+                new TntCard { Name = "Thiết Tinh cấp 2", G = 2, D = 1, P = 30534, N = 1, W = 80000, Bind = true, Id = "thiet_tinh_cap_2" },
+                new TntCard { Name = "Thiết Tinh cấp 3", G = 2, D = 1, P = 30535, N = 1, W = 100000, Bind = true, Id = "thiet_tinh_cap_3" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 1, W = 130000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 2, W = 20000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 4, W = 8000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 10, W = 2000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Viêm Linh Ti", G = 2, D = 1, P = 30671, N = 5, W = 60000, Id = "viem_linh_ti" },
+                new TntCard { Name = "Da Ma Lang", G = 2, D = 1, P = 30672, N = 5, W = 50000, Id = "da_ma_lang" },
+                new TntCard { Name = "Da Địa Long", G = 2, D = 1, P = 30673, N = 5, W = 50000, Id = "da_dia_long" },
+                new TntCard { Name = "Nhóm đầu Linh Đồ (Ngẫu nhiên)", G = 0, D = 0, P = 0, N = 1, W = 10000, Sub = "lingtu_tou" },
+                new TntCard { Name = "Nhóm áo Linh Đồ (Ngẫu nhiên)", G = 0, D = 0, P = 0, N = 1, W = 10000, Sub = "lingtu_yi" },
+                new TntCard { Name = "Nhóm Quần Linh Đồ (tương ứng)", G = 0, D = 0, P = 0, N = 1, W = 10000, Sub = "lingtu_ku" },
+            },
+            ["TY_IB1"] = new[]
+            {
+                new TntCard { Name = "Bạch Câu Hoàn", G = 2, D = 1, P = 270, N = 1, W = 50000, Hours = 168, Id = "bach_cau_hoan" },
+                new TntCard { Name = "Đại Bạch Câu hoàn", G = 2, D = 1, P = 1007, N = 1, W = 50000, Hours = 168, Id = "dai_bach_cau_hoan" },
+                new TntCard { Name = "Bạch Câu Tiên đơn", G = 2, D = 1, P = 1008, N = 1, W = 60000, Hours = 168 },
+                new TntCard { Name = "Đại Nhân sâm", G = 2, D = 0, P = 553, N = 1, W = 50000, Hours = 168, Id = "dai_nhan_sam" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 1, W = 200000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 2, W = 70000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 4, W = 8000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 10, W = 2000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Thái Nhất Lệnh", G = 2, D = 1, P = 30687, N = 1, W = 50000, Global = true, Id = "thai_nhat_lenh" },
+                new TntCard { Name = "Thái Nhất Lệnh", G = 2, D = 1, P = 30687, N = 2, W = 50000, Global = true, Id = "thai_nhat_lenh" },
+                new TntCard { Name = "Viêm Linh Ti", G = 2, D = 1, P = 30671, N = 50, W = 100000, Id = "viem_linh_ti" },
+                new TntCard { Name = "Da Ma Lang", G = 2, D = 1, P = 30672, N = 50, W = 100000, Id = "da_ma_lang" },
+                new TntCard { Name = "Da Địa Long", G = 2, D = 1, P = 30673, N = 50, W = 100000, Id = "da_dia_long" },
+                new TntCard { Name = "Huyền Viêm Thiết", G = 2, D = 1, P = 30670, N = 30, W = 70000, Id = "huyen_viem_thiet" },
+                new TntCard { Name = "Nón Linh Đồ (Thể hình ngẫu nhiên)", G = 0, D = 0, P = 0, N = 1, W = 10000, Sub = "lingtu_tou" },
+                new TntCard { Name = "áo Linh Đồ (Thể hình ngẫu nhiên)", G = 0, D = 0, P = 0, N = 1, W = 10000, Sub = "lingtu_yi" },
+                new TntCard { Name = "Quần Linh Đồ (Thể hình ngẫu nhiên)", G = 0, D = 0, P = 0, N = 1, W = 10000, Sub = "lingtu_ku" },
+                new TntCard { Name = "Linh Đồ Giới (ngẫu nhiên)", G = 0, D = 102, P = 30221, N = 1, W = 5000, Global = true, Tpl = "102_30221" },
+                new TntCard { Name = "Linh Đồ Giới (ngẫu nhiên)", G = 0, D = 102, P = 30222, N = 1, W = 5000, Global = true, Tpl = "102_30222" },
+            },
+            ["TY_free2"] = new[]
+            {
+                new TntCard { Name = "Tu Chân Yếu Quyết", G = 2, D = 0, P = 554, N = 1, W = 50000, Hours = 168, Bind = true, Id = "tu_chan_yeu_quyet" },
+                new TntCard { Name = "Thiên Lý Truyền Âm Phù Chỉ", G = 2, D = 1, P = 3508, N = 1, W = 30000, Bind = true },
+                new TntCard { Name = "Tứ Linh Quy Nguyên Đơn", G = 2, D = 1, P = 30352, N = 1, W = 40000, Hours = 168, Bind = true },
+                new TntCard { Name = "Bồi Nguyên Đơn", G = 2, D = 1, P = 30351, N = 1, W = 40000, Hours = 168, Bind = true },
+                new TntCard { Name = "Băng Tinh Thạch", G = 2, D = 1, P = 30554, N = 1, W = 40000, Bind = true },
+                new TntCard { Name = "Bạch Câu Hoàn", G = 2, D = 1, P = 270, N = 1, W = 40000, Hours = 168, Bind = true, Id = "bach_cau_hoan" },
+                new TntCard { Name = "Tẩy Tâm Thạch Khoáng", G = 2, D = 1, P = 30536, N = 1, W = 50000 },
+                new TntCard { Name = "Luyện Lô Thiết Khoáng", G = 2, D = 1, P = 30537, N = 1, W = 60000 },
+                new TntCard { Name = "Huyền Viêm Thiết", G = 2, D = 1, P = 30670, N = 10, W = 40000, Id = "huyen_viem_thiet" },
+                new TntCard { Name = "Thiết Tinh cấp 1", G = 2, D = 1, P = 30533, N = 1, W = 80000, Bind = true, Id = "thiet_tinh_cap_1" },
+                new TntCard { Name = "Thiết Tinh cấp 2", G = 2, D = 1, P = 30534, N = 1, W = 80000, Bind = true, Id = "thiet_tinh_cap_2" },
+                new TntCard { Name = "Thiết Tinh cấp 3", G = 2, D = 1, P = 30535, N = 1, W = 100000, Bind = true, Id = "thiet_tinh_cap_3" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 1, W = 130000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 2, W = 20000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 4, W = 8000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 10, W = 2000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Viêm Linh Ti", G = 2, D = 1, P = 30671, N = 5, W = 60000, Id = "viem_linh_ti" },
+                new TntCard { Name = "Da Ma Lang", G = 2, D = 1, P = 30672, N = 5, W = 50000, Id = "da_ma_lang" },
+                new TntCard { Name = "Da Địa Long", G = 2, D = 1, P = 30673, N = 5, W = 50000, Id = "da_dia_long" },
+                new TntCard { Name = "Nhóm Nón Linh Đồ (tương ứng)", G = 0, D = 0, P = 0, N = 1, W = 10000, Sub = "lingtu_tou" },
+                new TntCard { Name = "Nhóm áo Linh Đồ (tương ứng)", G = 0, D = 0, P = 0, N = 1, W = 10000, Sub = "lingtu_yi" },
+                new TntCard { Name = "Nhóm Quần Linh Đồ (tương ứng)", G = 0, D = 0, P = 0, N = 1, W = 10000, Sub = "lingtu_ku" },
+            },
+            ["TY_IB2"] = new[]
+            {
+                new TntCard { Name = "Bạch Câu Hoàn", G = 2, D = 1, P = 270, N = 1, W = 50000, Hours = 168, Id = "bach_cau_hoan" },
+                new TntCard { Name = "Đại Bạch Câu hoàn", G = 2, D = 1, P = 1007, N = 1, W = 50000, Hours = 168, Id = "dai_bach_cau_hoan" },
+                new TntCard { Name = "Bạch Câu Tiên đơn", G = 2, D = 1, P = 1008, N = 1, W = 60000, Hours = 168 },
+                new TntCard { Name = "Đại Nhân sâm", G = 2, D = 0, P = 553, N = 1, W = 50000, Hours = 168, Id = "dai_nhan_sam" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 1, W = 200000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 2, W = 70000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 4, W = 8000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 10, W = 2000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Thái Nhất Lệnh", G = 2, D = 1, P = 30687, N = 1, W = 50000, Global = true, Id = "thai_nhat_lenh" },
+                new TntCard { Name = "Thái Nhất Lệnh", G = 2, D = 1, P = 30687, N = 2, W = 50000, Global = true, Id = "thai_nhat_lenh" },
+                new TntCard { Name = "Viêm Linh Ti", G = 2, D = 1, P = 30671, N = 50, W = 100000, Id = "viem_linh_ti" },
+                new TntCard { Name = "Da Ma Lang", G = 2, D = 1, P = 30672, N = 50, W = 100000, Id = "da_ma_lang" },
+                new TntCard { Name = "Da Địa Long", G = 2, D = 1, P = 30673, N = 50, W = 100000, Id = "da_dia_long" },
+                new TntCard { Name = "Huyền Viêm Thiết", G = 2, D = 1, P = 30670, N = 30, W = 70000, Id = "huyen_viem_thiet" },
+                new TntCard { Name = "Nón Linh Đồ (Thể hình ngẫu nhiên)", G = 0, D = 0, P = 0, N = 1, W = 10000, Sub = "lingtu_tou" },
+                new TntCard { Name = "áo Linh Đồ (Thể hình ngẫu nhiên)", G = 0, D = 0, P = 0, N = 1, W = 10000, Sub = "lingtu_yi" },
+                new TntCard { Name = "Quần Linh Đồ (Thể hình ngẫu nhiên)", G = 0, D = 0, P = 0, N = 1, W = 10000, Sub = "lingtu_ku" },
+                new TntCard { Name = "Linh Đồ Giới (ngẫu nhiên)", G = 0, D = 102, P = 30221, N = 1, W = 5000, Global = true, Tpl = "102_30221" },
+                new TntCard { Name = "Linh Đồ Giới (ngẫu nhiên)", G = 0, D = 102, P = 30222, N = 1, W = 5000, Global = true, Tpl = "102_30222" },
+            },
+            ["YXTY_tong1"] = new[]
+            {
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 1, W = 800000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Đá quý cấp 1", G = 0, D = 0, P = 0, N = 1, W = 200000, Sub = "gem_lv1_normal" },
+            },
+            ["YXTY_tong2"] = new[]
+            {
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 1, W = 650000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Đá quý cấp 1", G = 0, D = 0, P = 0, N = 1, W = 300000, Sub = "gem_lv1_normal" },
+                new TntCard { Name = "Đá quý cấp 2", G = 0, D = 0, P = 0, N = 1, W = 50000, Sub = "gem_lv2_normal" },
+            },
+            ["YXTY_tong3"] = new[]
+            {
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 1, W = 550000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Đá quý cấp 1", G = 0, D = 0, P = 0, N = 1, W = 400000, Sub = "gem_lv1_normal" },
+                new TntCard { Name = "Đá quý cấp 2", G = 0, D = 0, P = 0, N = 1, W = 40000, Sub = "gem_lv2_normal" },
+                new TntCard { Name = "Đá quý cấp 3", G = 0, D = 0, P = 0, N = 1, W = 10000, Sub = "gem_lv3_normal" },
+            },
+            ["YXTY_yin"] = new[]
+            {
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 1, W = 250000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 2, W = 100000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 3, W = 50000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Thái Nhất Lệnh", G = 2, D = 1, P = 30687, N = 1, W = 150000, Global = true, Id = "thai_nhat_lenh" },
+                new TntCard { Name = "Lưu Li Kim", G = 2, D = 1, P = 30684, N = 1, W = 20000 },
+                new TntCard { Name = "Đá quý cấp 1", G = 0, D = 0, P = 0, N = 1, W = 329000, Sub = "gem_lv1_normal" },
+                new TntCard { Name = "Đá quý cấp 2", G = 0, D = 0, P = 0, N = 1, W = 80000, Sub = "gem_lv2_normal" },
+                new TntCard { Name = "Đá quý cấp 3", G = 0, D = 0, P = 0, N = 1, W = 20000, Sub = "gem_lv3_normal" },
+                new TntCard { Name = "Đá quý cấp 4", G = 0, D = 0, P = 0, N = 1, W = 1000, Global = true, Sub = "gem_lv4_normal" },
+            },
+            ["YXTY_jin1_free"] = new[]
+            {
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 1, W = 350000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 2, W = 100000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 3, W = 40000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 4, W = 10000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Đá quý cấp 1", G = 0, D = 0, P = 0, N = 1, W = 400000, Sub = "gem_lv1_normal" },
+                new TntCard { Name = "Đá quý cấp 2", G = 0, D = 0, P = 0, N = 1, W = 100000, Sub = "gem_lv2_normal" },
+            },
+            ["YXTY_jin1_IB"] = new[]
+            {
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 1, W = 230000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 2, W = 100000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 3, W = 50000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Thái Nhất Lệnh", G = 2, D = 1, P = 30687, N = 1, W = 150000, Global = true, Id = "thai_nhat_lenh" },
+                new TntCard { Name = "Lưu Li Kim", G = 2, D = 1, P = 30684, N = 1, W = 20000 },
+                new TntCard { Name = "Đá quý cấp 1", G = 0, D = 0, P = 0, N = 1, W = 349000, Sub = "gem_lv1_normal" },
+                new TntCard { Name = "Đá quý cấp 2", G = 0, D = 0, P = 0, N = 1, W = 80000, Sub = "gem_lv2_normal" },
+                new TntCard { Name = "Đá quý cấp 3", G = 0, D = 0, P = 0, N = 1, W = 15000, Sub = "gem_lv3_normal" },
+                new TntCard { Name = "Đá quý cấp 4", G = 0, D = 0, P = 0, N = 1, W = 5000, Global = true, Sub = "gem_lv4_normal" },
+                new TntCard { Name = "Đá quý cấp 5", G = 0, D = 0, P = 0, N = 1, W = 1000, Global = true, Sub = "gem_lv5_normal" },
+            },
+            ["YXTY_jin2_free"] = new[]
+            {
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 1, W = 350000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 2, W = 100000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 3, W = 50000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Đá quý cấp 1", G = 0, D = 0, P = 0, N = 1, W = 400000, Sub = "gem_lv1_normal" },
+                new TntCard { Name = "Đá quý cấp 2", G = 0, D = 0, P = 0, N = 1, W = 90000, Sub = "gem_lv2_normal" },
+                new TntCard { Name = "Đá quý cấp 3", G = 0, D = 0, P = 0, N = 1, W = 10000, Sub = "gem_lv3_normal" },
+            },
+            ["YXTY_jin2_IB"] = new[]
+            {
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 1, W = 180000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 2, W = 100000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Huân chương anh hùng", G = 2, D = 1, P = 30499, N = 3, W = 50000, Id = "huan_chuong_anh_hung" },
+                new TntCard { Name = "Thái Nhất Lệnh", G = 2, D = 1, P = 30687, N = 1, W = 250000, Global = true, Id = "thai_nhat_lenh" },
+                new TntCard { Name = "Lưu Li Kim", G = 2, D = 1, P = 30684, N = 1, W = 20000 },
+                new TntCard { Name = "Đá quý cấp 1", G = 0, D = 0, P = 0, N = 1, W = 299000, Sub = "gem_lv1_normal" },
+                new TntCard { Name = "Đá quý cấp 2", G = 0, D = 0, P = 0, N = 1, W = 80000, Sub = "gem_lv2_normal" },
+                new TntCard { Name = "Đá quý cấp 3", G = 0, D = 0, P = 0, N = 1, W = 15000, Sub = "gem_lv3_normal" },
+                new TntCard { Name = "Đá quý cấp 4", G = 0, D = 0, P = 0, N = 1, W = 5000, Global = true, Sub = "gem_lv4_normal" },
+                new TntCard { Name = "Đá quý cấp 5", G = 0, D = 0, P = 0, N = 1, W = 1000, Global = true, Sub = "gem_lv5_normal" },
+            },
+            ["gem_lv1_normal"] = new[]
+            {
+                new TntCard { Name = "HuyếtTríchThạch Lv1", G = 2, D = 22, P = 101, N = 1, W = 250000 },
+                new TntCard { Name = "NguyệtBạchThạch Lv1", G = 2, D = 22, P = 201, N = 1, W = 250000 },
+                new TntCard { Name = "Hổ Phách Thạch Cấp 1", G = 2, D = 22, P = 301, N = 1, W = 250000 },
+                new TntCard { Name = "Hắc Diệu Thạch Cấp 1", G = 2, D = 22, P = 401, N = 1, W = 250000 },
+            },
+            ["gem_lv2_normal"] = new[]
+            {
+                new TntCard { Name = "HuyếtTríchThạch Lv2", G = 2, D = 22, P = 102, N = 1, W = 250000 },
+                new TntCard { Name = "NguyệtBạchThạch Lv2", G = 2, D = 22, P = 202, N = 1, W = 250000 },
+                new TntCard { Name = "Hổ Phách Thạch Cấp 2", G = 2, D = 22, P = 302, N = 1, W = 250000 },
+                new TntCard { Name = "Hắc Diệu Thạch Cấp 2", G = 2, D = 22, P = 402, N = 1, W = 250000 },
+            },
+            ["gem_lv3_normal"] = new[]
+            {
+                new TntCard { Name = "HuyếtTríchThạch Lv3", G = 2, D = 22, P = 103, N = 1, W = 250000 },
+                new TntCard { Name = "NguyệtBạchThạch Lv3", G = 2, D = 22, P = 203, N = 1, W = 250000 },
+                new TntCard { Name = "Hổ Phách Thạch Cấp 3", G = 2, D = 22, P = 303, N = 1, W = 250000 },
+                new TntCard { Name = "Hắc Diệu Thạch Cấp 3", G = 2, D = 22, P = 403, N = 1, W = 250000 },
+            },
+            ["gem_lv4_normal"] = new[]
+            {
+                new TntCard { Name = "HuyếtTríchThạch Lv4", G = 2, D = 22, P = 104, N = 1, W = 250000 },
+                new TntCard { Name = "NguyệtBạchThạch Lv4", G = 2, D = 22, P = 204, N = 1, W = 250000 },
+                new TntCard { Name = "Hổ Phách Thạch Cấp 4", G = 2, D = 22, P = 304, N = 1, W = 250000 },
+                new TntCard { Name = "Hắc Diệu Thạch Cấp 4", G = 2, D = 22, P = 404, N = 1, W = 250000 },
+            },
+            ["gem_lv5_normal"] = new[]
+            {
+                new TntCard { Name = "HuyếtTríchThạch Lv5", G = 2, D = 22, P = 105, N = 1, W = 250000 },
+                new TntCard { Name = "NguyệtBạchThạch Lv5", G = 2, D = 22, P = 205, N = 1, W = 250000 },
+                new TntCard { Name = "Hổ Phách Thạch Cấp 5", G = 2, D = 22, P = 305, N = 1, W = 250000 },
+                new TntCard { Name = "Hắc Diệu Thạch Cấp 5", G = 2, D = 22, P = 405, N = 1, W = 250000 },
+            },
+            ["lingtu_tou"] = new[]
+            {
+                new TntCard { Name = "Linh Đồ Mão", G = 0, D = 103, P = 30235, N = 1, W = 250000, Tpl = "103_30235" },
+                new TntCard { Name = "Linh Đồ Mão", G = 0, D = 103, P = 30236, N = 1, W = 250000, Tpl = "103_30235" },
+                new TntCard { Name = "Linh Đồ Mão", G = 0, D = 103, P = 30237, N = 1, W = 250000, Tpl = "103_30237" },
+                new TntCard { Name = "Linh Đồ Mão", G = 0, D = 103, P = 30238, N = 1, W = 250000, Tpl = "103_30237" },
+            },
+            ["lingtu_yi"] = new[]
+            {
+                new TntCard { Name = "Linh Đồ Y", G = 0, D = 100, P = 30235, N = 1, W = 250000, Tpl = "100_30235" },
+                new TntCard { Name = "Linh Đồ Y", G = 0, D = 100, P = 30236, N = 1, W = 250000, Tpl = "100_30235" },
+                new TntCard { Name = "Linh Đồ Y", G = 0, D = 100, P = 30237, N = 1, W = 250000, Tpl = "100_30237" },
+                new TntCard { Name = "Linh Đồ Y", G = 0, D = 100, P = 30238, N = 1, W = 250000, Tpl = "100_30237" },
+            },
+            ["lingtu_ku"] = new[]
+            {
+                new TntCard { Name = "Linh Đồ Trang (thương)", G = 0, D = 101, P = 30235, N = 1, W = 83333, Tpl = "101_30235" },
+                new TntCard { Name = "Linh Đồ Trang (thương)", G = 0, D = 101, P = 30236, N = 1, W = 83333, Tpl = "101_30235" },
+                new TntCard { Name = "Linh Đồ Trang (thương)", G = 0, D = 101, P = 30237, N = 1, W = 83333, Tpl = "101_30237" },
+                new TntCard { Name = "Linh Đồ Trang (thương)", G = 0, D = 101, P = 30238, N = 1, W = 83333, Tpl = "101_30237" },
+                new TntCard { Name = "Linh Đồ Trang (ngoại)", G = 0, D = 101, P = 30239, N = 1, W = 83333, Tpl = "101_30239" },
+                new TntCard { Name = "Linh Đồ Trang (ngoại)", G = 0, D = 101, P = 30240, N = 1, W = 83333, Tpl = "101_30239" },
+                new TntCard { Name = "Linh Đồ Trang (ngoại)", G = 0, D = 101, P = 30241, N = 1, W = 83333, Tpl = "101_30241" },
+                new TntCard { Name = "Linh Đồ Trang (ngoại)", G = 0, D = 101, P = 30242, N = 1, W = 83333, Tpl = "101_30241" },
+                new TntCard { Name = "Linh Đồ Trang (nội)", G = 0, D = 101, P = 30243, N = 1, W = 83334, Tpl = "101_30243" },
+                new TntCard { Name = "Linh Đồ Trang (nội)", G = 0, D = 101, P = 30244, N = 1, W = 83334, Tpl = "101_30243" },
+                new TntCard { Name = "Linh Đồ Trang (nội)", G = 0, D = 101, P = 30245, N = 1, W = 83334, Tpl = "101_30245" },
+                new TntCard { Name = "Linh Đồ Trang (nội)", G = 0, D = 101, P = 30246, N = 1, W = 83334, Tpl = "101_30245" },
+            },
+        };
+    }
+}

@@ -824,6 +824,25 @@ def tangkiem(maps, npcs):
         if p is not None:
             npcs.append({'id': 'jx500_vkt', 'name': 'Hắc Tổng Quản', 'zh': '神教黑总管', 'role': 'vkt', 'map': 500, 'x': p[0], 'y': p[1],
                          'model': vk_model, 'scale': 1.0, 'female': False})
+    # Tiên Phong Dương Tôn Bảo (bản Thường) và Mộc Quế Anh (bản Anh Hùng) ở bốn thành (autoexec.lua dòng 2774 tới 2795; mẫu TYT_XianfengYZB,
+    # TYT_XianfengMGY): lối vào Thái Nhất Tháp (Data/ThaiNhatThap.cs). Model theo kiểu hiển thị của mẫu (tnt_models.tsv)
+    tn_model = {}
+    tn_tsv = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tnt_models.tsv')
+    if os.path.exists(tn_tsv):
+        for ln in open(tn_tsv, encoding='utf8'):
+            c = ln.rstrip('\n').split('\t')
+            if len(c) > 1 and c[1]: tn_model[c[0]] = c[1]
+    import gen_taiyi
+    for mid, (yzb, mgy, _) in gen_taiyi.TOWNS.items():
+        m = maps.get(mid)
+        if m is None: continue
+        geo = W.Geo(m.d['pw'], m.d['ph'])
+        for key, (vi, zh, kind), at in (('yzb', ('Tiên Phong Dương Tôn Bảo', '先锋杨宗保', '太一伴随杨宗保'), yzb), ('mgy', ('Tiên Phong Mộc Quế Anh', '先锋穆桂英', '太一伴随穆桂英'), mgy)):
+            used = {(int(q['x']), int(q['y'])) for q in npcs if q['map'] == mid}
+            p = free_spot(m, W.cell_sim(geo, m.d['rect'], at[0], at[1]), used)
+            if p is not None:
+                npcs.append({'id': 'jx%d_tnt_%s' % (mid, key), 'name': vi, 'zh': zh, 'role': 'tnt', 'map': mid, 'x': p[0], 'y': p[1],
+                             'model': tn_model.get(kind), 'scale': 1.0, 'female': key == 'mgy'})
     L = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/jx2world.py link --batch 3 (Tools/Jx2Gen/jx2link.py, hàm tangkiem).',
          '// Điểm quái các ải Tàng Kiếm Sơn Trang từ settings/藏剑山庄/spawner/cangjian_spawner.txt của server JX2, đổi ra ô sim của map ải.',
          'namespace LacKiem.Data', '{',

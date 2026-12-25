@@ -157,6 +157,14 @@ def server_points():
     return pts
 
 
+def aura_of(s):
+    """Cấp chiêu 1336 (NPC vòng sáng duy trì) ở chiêu 1 hay chiêu 2 của mẫu npcs.txt; 0 là không có"""
+    for k in ('skill1', 'skill2'):
+        if int(s.get(k) or 0) == 1336:
+            return int(s.get(k + '_level') or 1)
+    return 0
+
+
 def geo_of(mid):
     d = W.jload(os.path.join(W.WORK, 'geo', '%d.json' % mid))
     return d, L.Map(d), W.Geo(d['pw'], d['ph'])
@@ -207,6 +215,10 @@ def main():
            '        public double[] EleAtk, EleDef;',
            '        /// <summary>Look.Model của kiểu hiển thị (null khi chưa có model) và tỉ lệ dáng theo độ cao tên của client (Tools/Jx2Gen/yenvan_models.tsv)</summary>',
            '        public string Model; public double Hk = 1;',
+           '        /// <summary>Thủ nội công (điểm, %%) của mẫu; chỉ ThaiNhatThapGen ghi (ải 3 có hai boss miễn nhiễm chéo), Kiếm Đãng, Vạn Kiếm Trũng dùng thủ ngoại</summary>',
+           '        public double MDef, MDefP;',
+           '        /// <summary>Cấp vòng sáng 1336 "NPC vòng sáng duy trì" của mẫu (chiêu 2 của npcs.txt; cấp 12 tỏa Boss tiêu phòng 1425), 0 là không có</summary>',
+           '        public int Aura;',
            '    }', '',
            '    public static class YenVanGen', '    {',
            '        /// <summary>Map của phó bản (mẫu 8013) và thành có Lạc Phi (map 300)</summary>',
@@ -274,6 +286,9 @@ def main():
             if st[k] and any(st[k]):
                 f.append('%s = new double[] { %s }' % (k, ', '.join(num(x) for x in st[k])))
         f.append('Init = "%s"' % (s.get('init_script') or '').split('\\')[-1])
+        aura = aura_of(s)
+        if aura:
+            f.append('Aura = %d' % aura)
         md = models.get(s.get('res_type') or '')
         if md and md[0]:
             f.append('Model = "%s"' % md[0])

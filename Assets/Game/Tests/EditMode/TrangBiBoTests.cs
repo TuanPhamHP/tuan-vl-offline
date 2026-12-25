@@ -131,10 +131,6 @@ namespace LacKiem.Tests
             double got = 0; for (int i = 0; i < 200; i++) got += g.ClCard(3);
             Assert.AreEqual(30, got, 1e-9); Assert.AreEqual(30, c.Mats[Shops.MatKey(TrangBiBo.CO_LINH, true)], 1e-9); Assert.AreEqual(0, g.ClCard(3), 1e-9);
             c.Epoch += 86400e3; Assert.Greater(Enumerable.Range(0, 50).Sum(i => g.ClCard(1)), 0);
-            // Lá trả phí: Thái Nhất Lệnh 5% ra 1, 5% ra 2 (trung bình 0,15 mỗi lá); bản Anh Hùng chỉ ra 1
-            double tn = 0; for (int i = 0; i < 2000; i++) tn += g.TnCard(false, false);
-            Assert.That(tn, Is.InRange(200, 400)); Assert.AreEqual(tn, c.Mats[TrangBiBo.THAI_NHAT], 1e-9);
-            for (int i = 0; i < 200; i++) Assert.LessOrEqual(g.TnCard(true, true), 1);
             // Dùng Cổ Linh Thạch là mở cửa hàng đổi, không mất viên; đổi áo bộ 4 300 viên, món không giao dịch được
             Assert.IsTrue(Shops.Usable(TrangBiBo.CO_LINH)); g.Events.Clear();
             double have = g.CoLinhHave();

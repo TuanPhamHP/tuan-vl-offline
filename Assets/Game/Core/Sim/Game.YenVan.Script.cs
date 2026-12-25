@@ -146,6 +146,7 @@ namespace LacKiem.Sim
             st.HpMax = Math.Round(t.Hp * YenVan.HP_K); st.PatkMin = st.MatkMin = t.AtkMin; st.PatkMax = st.MatkMax = t.AtkMax; st.Patk = st.Matk = (t.AtkMin + t.AtkMax) / 2;
             st.Pdef = st.Mdef = t.Def; st.PdefP = st.MdefP = t.DefP / 100; st.DodgeR = t.Dodge; st.AccR = t.Acc; m.Hp = st.HpMax;
             if (walker) st.Speed = YenVanScript.HSY_SPD;
+            if (t.Aura > 0) NpcAuraOn(m);
             d.Mine.Add(m.Id); return m;
         }
 

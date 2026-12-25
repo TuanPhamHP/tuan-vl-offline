@@ -378,7 +378,8 @@ def keep_court(g, n, pts, margin):
 # mẫu bị chặn (đa số), mọi ô game có điểm server (người chơi, NPC, boss, quái, vật luật) mà chính ô server trống thì mở, rồi giữ mảng lớn nhất
 # cùng mọi mảng có điểm server (server dịch chuyển người chơi giữa các khu Kiếm Đãng, khu chết, điểm vào nên các khu đó có thể không nối nhau)
 # 6020 Vạn Kiếm Trũng (gen_vkt.py): mật thất là gian tách rời sân, lưới chung bỏ mất
-SERVER_GRID = {8013, 901, 902, 903, 904, 905, 6020}
+# 6075 Thái Nhất Tháp (gen_taiyi.py): khu vào, khu chết và sáu sân là tám mảng tách rời, server dời người bằng SetPos
+SERVER_GRID = {8013, 901, 902, 903, 904, 905, 6020, 6075}
 
 
 def server_points(mid):
@@ -389,6 +390,9 @@ def server_points(mid):
     if mid == 6020:
         import gen_vkt
         return gen_vkt.server_points()
+    if mid == 6075:
+        import gen_taiyi
+        return gen_taiyi.server_points()
     import jx2link
     st = next((k for k, v in jx2link.TK_STAGE_MAP.items() if v == mid), None)
     return jx2link.tk_points(st) if st is not None else []

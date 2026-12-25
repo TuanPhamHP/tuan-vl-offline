@@ -28,14 +28,6 @@ namespace LacKiem.Sim
             var k = Shops.MatKey(TrangBiBo.CO_LINH, true); c.Mats[k] = System.Math.Max(0, c.Mats[k]) + n;
             Log("Lật bài: thêm " + Js.Num(n) + " Cổ Linh Thạch.", "good"); Rev++; return n;
         }
-        /// <summary>Lá trả phí qua ải Kiếm Đãng: thêm Thái Nhất Lệnh theo bảng Thái Nhất Tháp (bản Thường 5% ra 1, 5% ra 2; Anh Hùng 15% ra 1); khóa khi lá trả bằng lệnh khóa</summary>
-        public double TnCard(bool hero, bool bind)
-        {
-            double r = TbbRng.Next(), n = hero ? (r < TrangBiBo.TN_HERO_P1 ? 1 : 0) : r < TrangBiBo.TN_P1 ? 1 : r < TrangBiBo.TN_P1 + TrangBiBo.TN_P2 ? 2 : 0;
-            if (n <= 0) return 0;
-            var k = Shops.MatKey(TrangBiBo.THAI_NHAT, bind); C.Mats[k] = System.Math.Max(0, C.Mats[k]) + n;
-            Log("Lật bài: thêm " + Js.Num(n) + " Thái Nhất Lệnh.", "good"); Rev++; return n;
-        }
 
         /// <summary>Rương Vàng Boss thế giới (mỗi người một rương mỗi ngày): một lần rút theo bảng Boss Năm Mới, ra Thiên Cang Lệnh hoặc Thiên Môn Kim Lệnh</summary>
         public void TbbBossRoll(string from)
