@@ -16,6 +16,11 @@ namespace LacKiem.Data
         public static readonly (double Lv, double K)[] SPD = { (8, 1), (18, 1.25), (30, 1.4) };
         /// <summary>Trùm chỉ nhận phần này của mức tăng (như MOB_HARD cũ), vì trùm đã nhân sẵn BOSS_HP, BOSS_ATK; tinh anh nhận đủ</summary>
         public const double BOSS = 0.5;
+        /// <summary>
+        /// Phần tăng chung nhân sau bảng theo cấp (chủ dự án 25/12/2026: "quái vẫn quá yếu", máu thêm 30%, tốc đánh 10%, sát thương 10%):
+        /// mọi cấp, cả tinh anh và trùm nhận đủ
+        /// </summary>
+        public const double HP_ALL = 1.3, ATK_ALL = 1.1, SPD_ALL = 1.1;
         /// <summary>Điểm công ngũ hành một hệ của quái dã ngoại JX2 cấp 75–99 (npc_wuxing: Cung tượng, Dược Nhân, Yêu Hồ…), mốc để lực chiến tính điểm thủ ngũ hành</summary>
         public const double ELE_REF = 50;
 

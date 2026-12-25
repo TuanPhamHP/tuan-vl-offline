@@ -250,7 +250,8 @@ namespace LacKiem.Sim
             // Trùm: tỉ lệ trùm JX2 thay cho hệ số trùm cũ của MobDef (Hp 12, Atk 1,5 theo đường cong cũ), không nhân chồng
             var ms = Jx2Combat.MobAt(lvl); bool boss = def.Boss == true;
             // Độ cứng theo cấp (chủ dự án 25/12/2026): máu, lực tay, tốc đánh; tốc đánh giữ trong Stats.Haste của quái (TickMob chia nhịp đòn)
-            double kHp = scale ? MobScale.K(MobScale.HP, lvl, boss) : 1, kAtk = scale ? MobScale.K(MobScale.ATK, lvl, boss) : 1, kSpd = scale ? MobScale.K(MobScale.SPD, lvl, boss) : 1;
+            double kHp = scale ? MobScale.K(MobScale.HP, lvl, boss) * MobScale.HP_ALL : 1, kAtk = scale ? MobScale.K(MobScale.ATK, lvl, boss) * MobScale.ATK_ALL : 1;
+            double kSpd = scale ? MobScale.K(MobScale.SPD, lvl, boss) * MobScale.SPD_ALL : 1;
             double hp = ms.Hp * (boss ? Jx2Combat.BOSS_HP : def.Hp) * (elite ? Jx2Combat.ELITE_HP : 1) * kHp;
             double ak = (boss ? Jx2Combat.BOSS_ATK : def.Atk) * (elite ? Jx2Combat.ELITE_ATK : 1) * kAtk, aMin = Math.Max(1, Math.Round(ms.AtkMin * ak)), aMax = Math.Max(aMin + 1, Math.Round(ms.AtkMax * ak));
             double r = Math.Min(0.3, Attrs.BaseRes(lvl));

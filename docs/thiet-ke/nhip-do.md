@@ -88,6 +88,23 @@ Sim 64 giờ ngày 25/12/2026 (HEAD 306c9a8, 10 phái), trước và sau khi th�
 
 Kẹt 0, hỏng đồ 0 ở cả hai lần. Nga Mi và Côn Lôn bỏ qua nhiệm vụ k9 (Cửu Đầu Kim Phụng) sau khi chết. Thiếu Lâm chậm nhất vì hạ quái chậm, máu quái tăng đánh vào nó nhiều nhất. Chỉnh độ cứng thì sửa các mốc trong `MobScale.cs` rồi chạy lại sim.
 
+Cũng ngày 25/12/2026, sau khi thử chơi, chủ dự án thấy quái vẫn quá yếu và yêu cầu thêm 30% máu, 10% tốc đánh, 10% sát thương. Phần này là ba hệ số chung `MobScale.HP_ALL`, `ATK_ALL`, `SPD_ALL` (1,3, 1,1, 1,1), nhân sau bảng theo cấp ở mọi cấp; tinh anh và trùm nhận đủ, quái Tàng Kiếm vẫn không nhân. Sim 64 giờ (HEAD 0ec9653, đã có luật giãn cách xuất chiêu tính từ lúc dứt động tác), trước và sau:
+
+| Phái | Cấp sau 64 giờ | Cấp 30 (giờ) | Cấp 40 (giờ) | Chết |
+|---|---|---|---|---|
+| Thiếu Lâm | 32 → 32 | 31,05 → 34,43 | chưa → chưa | 2 → 3 |
+| Võ Đang | 40 → 35 | 22,87 → 34,40 | 61,22 → chưa | 9 → 20 |
+| Nga Mi | 33 → 28 | 41,09 → chưa | chưa → chưa | 1 → 15 |
+| Đường Môn | 37 → 35 | 39,57 → 37,65 | chưa → chưa | 0 → 0 |
+| Ngũ Độc | 43 → 42 | 19,39 → 20,52 | 48,53 → 52,91 | 0 → 0 |
+| Cái Bang | 44 → 42 | 17,54 → 18,20 | 47,67 → 54,46 | 1 → 13 |
+| Dương Gia | 43 → 42 | 19,64 → 20,64 | 50,28 → 56,41 | 0 → 0 |
+| Côn Lôn | 37 → 38 | 21,36 → 21,87 | chưa → chưa | 34 → 86 |
+| Minh Giáo | 41 → 40 | 22,49 → 23,92 | 58,18 → 62,13 | 0 → 0 |
+| Thúy Yên | 44 → 39 | 21,24 → 23,13 | 50,25 → chưa | 9 → 23 |
+
+Kẹt 0 ở cả hai lần. Sau khi tăng, Thúy Yên hỏng 1 món đồ vì auto không về thành sửa đồ. Côn Lôn chết 86 lần và hết tiền (164 đồng), Võ Đang chết 20 lần, Thúy Yên 23 lần, Nga Mi 15 lần, Cái Bang 13 lần, đều vượt hoặc gần ngưỡng báo hỏng 25 lần. Côn Lôn đã chết nhiều từ trước đợt này (46 lần trên HEAD e59de51).
+
 ## 7. Đo bằng sim
 
 Chạy `dotnet run -c Release --project Tools/Sim -- 64` (bản web chạy mỗi phái khoảng 1 phút; sim headless của Unity chưa dựng): dòng thứ nhất in giờ tới mỗi mốc 10 cấp, dòng `chính tuyến` in giờ xong từng hồi. `dotnet run -c Release --project Tools/Sim -- 7` chỉ để soi nhanh lỗi kẹt, không còn đo được cả chương.
