@@ -326,6 +326,10 @@ namespace LacKiem.Runtime
             body.Hanfu?.Sync(a.Look, sect);
             body.Gear?.Sync(a.Look);
             body.SyncOutfit(a.Look);
+            // Thú cưỡi đặc biệt (bảng 0f0d83de): HideWeapon ẩn vũ khí cầm tay, HideNpc ẩn cả người (Diều Bay); chỉ khi đang có hình con thú
+            var md = ride && horse != null ? Mounts.Get(mountId) : null;
+            body.HideArms(md != null && (md.HideWeapon || md.HideNpc));
+            body.HideBody(md != null && md.HideNpc && rideDir != null);
             snap = false;
         }
     }

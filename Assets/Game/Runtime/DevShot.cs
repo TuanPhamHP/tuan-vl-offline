@@ -63,10 +63,9 @@ namespace LacKiem.Runtime
         string hudYv;
         /// <summary>
         /// -lk-mount id,id,... cùng -lk-hud: soi thú cưỡi (docs/thiet-ke/thu-cuoi.md mục 12): vào Thử võ công, lần lượt cưỡi từng con, chụp lúc
-        /// đứng và lúc chạy ở góc máy game (thế giới cộng HUD), ảnh &lt;tệp -lk-hud bỏ đuôi&gt;_&lt;id&gt;_dung.png, _chay.png
+        /// đứng và lúc chạy ở góc máy game (thế giới cộng HUD) với cả hai dáng người, ảnh &lt;tệp -lk-hud bỏ đuôi&gt;_&lt;id&gt;_&lt;nam|nu&gt;_dung.png, _chay.png
         /// </summary>
         string hudMount;
-
 
         /// <summary>Đọc tham số dòng lệnh; trả về ô lưu muốn dùng (mặc định giữ nguyên)</summary>
         public static int Setup(App app, int slot)
@@ -1145,25 +1144,34 @@ namespace LacKiem.Runtime
                 pl.X = pl.Px = bx + 0.5; pl.Y = pl.Py = by + 0.5; pl.Path.Clear();
             }
             double sx = g.Player.X, sy = g.Player.Y;
+            // Hai dáng người: nhân vật đang có rồi dáng kia (đổi Gender, dựng lại người chơi)
+            for (int pass = 0; pass < 2; pass++)
+            {
+            if (pass == 1) { g.C.Gender = g.C.Gender == "nu" ? "nam" : "nu"; app.View.RebuildHero(); yield return new WaitForSecondsRealtime(1.5f); }
+            string sex = g.C.Gender == "nu" ? "nu" : "nam";
             foreach (var id in hudMount.Split(','))
             {
                 var d = Mounts.Get(id.Trim()); if (d == null) { Debug.Log("[LK mount] không có thú cưỡi " + id); continue; }
+                // Điều kiện cưỡi theo script (Kỳ Lân, hổ chuyển sinh cần đã chuyển sinh; Chiến Tượng cần Nguyên Soái): đặt cho đủ để soi hình
+                if (d.Need == "rebirth" && !(g.C.Rebirth >= 1)) g.C.Rebirth = 1;
+                if (d.Need == "nguyensoai") g.C.Merit = Math.Max(g.C.Merit, 1e7);
                 if (g.Riding) g.Dismount();
                 g.GainMountTimed(d.Id, 0); g.UseMount(d.Id);
                 if (!g.MountUp()) Debug.Log("[LK mount] không lên được " + d.Id + ": " + g.MountUpWhy());
                 float t0 = Time.realtimeSinceStartup;
                 while (!g.Riding && Time.realtimeSinceStartup - t0 < 8) yield return null;
                 yield return new WaitForSecondsRealtime(2.5f);
-                var w = Read(rw); var u = Read(ru); Compose(w, u, stem + "_" + d.Id + "_dung.png");
+                var w = Read(rw); var u = Read(ru); Compose(w, u, stem + "_" + d.Id + "_" + sex + "_dung.png");
                 var pl = g.Player; var to = LacKiem.Sim.PathFind.NearestFree(g.Map, new LacKiem.Core.Pt(pl.X + 10, pl.Y - 10));
                 if (to != null) g.MoveTo(to.X, to.Y);
                 yield return new WaitForSecondsRealtime(0.9f);
-                w = Read(rw); u = Read(ru); Compose(w, u, stem + "_" + d.Id + "_chay.png");
+                w = Read(rw); u = Read(ru); Compose(w, u, stem + "_" + d.Id + "_" + sex + "_chay.png");
                 Debug.Log($"[LK mount] {d.Id} {d.Name} kiểu {d.Model} Kind '{d.Kind}' cưỡi {g.Riding}, đầu cao thêm {Hero3D.RIDE_HEAD:0.00}");
                 t0 = Time.realtimeSinceStartup;
                 while (pl.Path.Count > 0 && Time.realtimeSinceStartup - t0 < 6) yield return null;
                 pl.X = pl.Px = sx; pl.Y = pl.Py = sy; pl.Path.Clear();
                 yield return new WaitForSecondsRealtime(0.3f);
+            }
             }
             cam.targetTexture = null; app.Hud.RenderTo(null);
 #if UNITY_EDITOR

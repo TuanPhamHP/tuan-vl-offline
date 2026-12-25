@@ -495,6 +495,27 @@ namespace LacKiem.Runtime
         /// <summary>Dáng JX2 của bộ đồ đang mặc (HeroKit.Jx2Body: nam_std, nu_sex); kit khác thì null</summary>
         public string Jx2BodyKey => ttBody;
         /// <summary>
+        /// Ẩn, hiện vũ khí cầm tay bằng cách tắt renderer (thú cưỡi đặc biệt có HideWeapon của bảng 0f0d83de; docs/thiet-ke/thu-cuoi.md mục
+        /// 12.1), không đổi đồ đang mặc; gọi mỗi khung sau SyncOutfit
+        /// </summary>
+        public void HideArms(bool hide)
+        {
+            foreach (var mf in new[] { armL, armR })
+            {
+                if (mf == null) continue;
+                var r = mf.GetComponent<MeshRenderer>(); if (r != null && r.enabled == hide) r.enabled = !hide;
+            }
+        }
+        Renderer[] bodyRs; bool bodyHidden;
+        /// <summary>Ẩn, hiện cả người (thú cưỡi có HideNpc: Diều Bay); con thú cưỡi nằm ngoài lưới người nên vẫn hiện</summary>
+        public void HideBody(bool hide)
+        {
+            if (hide == bodyHidden || model == null) return;
+            bodyHidden = hide;
+            if (hide || bodyRs == null) bodyRs = model.GetComponentsInChildren<Renderer>(true);
+            foreach (var r in bodyRs) if (r != null) r.enabled = !hide;
+        }
+        /// <summary>
         /// Thêm clip vào đồ thị đang chạy, vai roles[i] (vai đã có thì bỏ): động tác người cưỡi theo thú cưỡi đặc biệt (Jx2MountSet.Rider,
         /// docs/thiet-ke/thu-cuoi.md mục 12) chỉ có sau khi gói của kiểu thú tải xong. Trả số clip đã thêm
         /// </summary>

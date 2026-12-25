@@ -190,9 +190,10 @@ namespace LacKiem.EditorTools
             {
                 if (!table.TryGetValue(model, out var row)) continue;
                 byte[] mtl = store.Read(DIR + row.Mtl);
-                var tn = mtl != null ? Jx2.Jx2.MtlTextures(mtl) : new List<string>();
+                // Texture theo vật liệu (tập mặt) của LTAM; không đọc được cấu trúc thì danh sách lớp như bộ nhập ngựa
+                var tn = mtl != null ? Jx2.Jx2.MtlMaterials(mtl) ?? Jx2.Jx2.MtlTextures(mtl) : new List<string>();
                 mtlOf[model] = tn;
-                foreach (var t in tn) { string tp = TexPath(t); if (!File.Exists(tp) && CopyTex(store, t) != null) copied++; }
+                foreach (var t in tn) { if (t == null) continue; string tp = TexPath(t); if (!File.Exists(tp) && CopyTex(store, t) != null) copied++; }
             }
             if (copied > 0) AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
 
@@ -249,9 +250,10 @@ namespace LacKiem.EditorTools
 
                     var tn = mtlOf.TryGetValue(model, out var l) ? l : new List<string>();
                     var texs = new Texture2D[Math.Max(1, mesh.subMeshCount)];
+                    string firstT = tn.FirstOrDefault(x => x != null);
                     for (int i = 0; i < texs.Length; i++)
                     {
-                        string t = i < tn.Count ? tn[i] : tn.Count > 0 ? tn[0] : null;
+                        string t = i < tn.Count && tn[i] != null ? tn[i] : firstT;
                         texs[i] = t != null ? AssetDatabase.LoadAssetAtPath<Texture2D>(TexPath(t)) : null;
                     }
                     if (texs.All(x => x == null)) Debug.LogWarning($"[JX2] {kind}: {model} thiếu texture ({row.Mtl})");

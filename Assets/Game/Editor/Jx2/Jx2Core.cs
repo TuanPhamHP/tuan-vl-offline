@@ -267,6 +267,36 @@ namespace LacKiem.Jx2
             return r;
         }
 
+        /// <summary>
+        /// Texture màu của từng vật liệu trong mtl theo cấu trúc LTAM (đầu tệp "LTAM", u32, u32 số vật liệu; mỗi vật liệu 80 byte đầu, số map ở
+        /// +76; mỗi map u32, ô tên 20 byte, đường dẫn 256 byte, u32): vật liệu thứ i ứng với tập mặt i của lưới. Mỗi vật liệu lấy lớp
+        /// *MAP_DIFFUSE, không có thì lớp ô tên trống, rồi *MAP_OPACITY (Hồ Ly: hai vật liệu chỉ có OPACITY mang texture thân, một vật liệu
+        /// DIFFUSE mang texture đuôi); vật liệu không có map nào là null. Không đúng cấu trúc thì null (bên gọi dùng MtlTextures)
+        /// </summary>
+        public static List<string> MtlMaterials(byte[] d)
+        {
+            if (d == null || d.Length < 12 || d[0] != 'L' || d[1] != 'T' || d[2] != 'A' || d[3] != 'M') return null;
+            int n = BitConverter.ToInt32(d, 8), o = 12;
+            if (n <= 0 || n > 64) return null;
+            var r = new List<string>();
+            for (int i = 0; i < n; i++)
+            {
+                if (o + 80 > d.Length) return null;
+                int cnt = BitConverter.ToInt32(d, o + 76); o += 80;
+                if (cnt < 0 || cnt > 16 || o + 284L * cnt > d.Length) return null;
+                string dif = null, blank = null, opa = null;
+                for (int k = 0; k < cnt; k++, o += 284)
+                {
+                    string name = Str(d, o + 4, 20), path = Str(d, o + 24, 256);
+                    if (!IsTex(path)) continue;
+                    string f = FileOf(path);
+                    if (name == "*MAP_DIFFUSE") dif ??= f; else if (name.Length == 0 || d[o + 4] == 0) blank ??= f; else if (name == "*MAP_OPACITY") opa ??= f;
+                }
+                r.Add(dif ?? blank ?? opa);
+            }
+            return r;
+        }
+
         /// <summary>Tên tệp texture của từng lớp tên key (ví dụ "*MAP_DIFFUSE") trong mtl: đường dẫn ở +20 tính từ đầu tên lớp</summary>
         static List<string> MtlLayer(byte[] d, string key)
         {
