@@ -78,6 +78,8 @@ namespace LacKiem.Core
         public bool? Bind;
         /// <summary>Hạn dùng (ngoại trang, docs/thiet-ke/thoi-trang.md mục 4): mốc hết hạn theo đồng hồ giờ thật Char.Epoch (ms); null là vĩnh viễn</summary>
         public double? Exp;
+        /// <summary>Uẩn linh đang thêu trên ngoại trang (idx phối phương ThoiTrang.ULS, docs/thiet-ke/thoi-trang.md mục 8); hiệu ứng nằm ở Affix; null là chưa thêu</summary>
+        public double? Ul;
     }
 
     public class Stats

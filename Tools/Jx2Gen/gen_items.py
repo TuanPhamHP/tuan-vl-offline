@@ -240,6 +240,9 @@ lim = json.load(open(os.path.join(IT, 'attr_appear_limit.json'), encoding='utf-8
 L_ID, L_ONLY, L_ONLYP, L_NOT, L_NOTP, L_SRC, L_GRP = lim['columns']
 limits = {str(r.get(L_ID)): r for r in lim['rows']}
 used = set(i for x in rows for i, _ in x['fixed'])
+# Dòng thuộc tính của phối phương uẩn linh (docs/thiet-ke/thoi-trang.md mục 8; collect/coat_enchants.txt cột AttributeIndex), để Jx2Attrs quy đổi
+for c in srv_rows(os.path.join(VS_SRV, 'settings', 'item', 'collect', 'coat_enchants.txt'))[1:]:
+    if len(c) > 6 and c[0].strip().isdigit() and c[6].strip().isdigit(): used.add(c[6].strip())
 # Dòng thưởng của các bộ mà bảng mẫu có món (bảng bộ đồ ở dưới đọc lại các mã này)
 _sets = set(str(x['r'].get('set_id') or 0) for x in rows)
 for _r in json.load(open(os.path.join(IT, 'suit_attribute.json'), encoding='utf-8'))['rows']:

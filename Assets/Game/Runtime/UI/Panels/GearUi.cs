@@ -313,6 +313,9 @@ namespace LacKiem.Runtime.UI
             {
                 box.Add(Line("Ngoại trang", ThoiTrang.PartName(it.Slot) + " · " + ThoiTrang.ExpText(it, c.Epoch), null, it.Exp != null ? Theme.TX2 : Theme.SETC));
                 if (it.Affix == null || it.Affix.Count == 0) { var l = Lbl("Không có thuộc tính, chỉ đổi hình nón, áo, quần.", 13, Theme.TX3); l.style.whiteSpace = WhiteSpace.Normal; box.Add(l); }
+                // Uẩn linh đang thêu (tài liệu mục 8): nhóm, cấp; hiệu ứng in ở phần dòng thuộc tính bên dưới
+                var ul = it.Ul != null ? ThoiTrang.Ul((int)it.Ul.Value) : null;
+                if (ul != null) box.Add(Line("Uẩn linh", ThoiTrang.UlShort(ul) + " cấp " + Fmt.Num(ul.Lvl), null, Theme.AFF));
             }
             // Văn Sức: cấp món, hệ, phẩm chất, cường hóa; điểm thủ đúng hệ theo cấp cường hóa hiện tại (VanSuc.Fastness)
             if (vs != null)

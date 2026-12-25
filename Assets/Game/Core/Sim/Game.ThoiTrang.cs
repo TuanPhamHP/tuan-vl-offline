@@ -208,15 +208,98 @@ namespace LacKiem.Sim
             if (c.Money < TtPopCost(idx)) return "Không đủ tiền (cần " + Economy.Money(TtPopCost(idx)) + ").";
             return null;
         }
-        /// <summary>Lấy món idx ra khỏi tủ: trả PopPrice, nhận một bản hạn 30 ngày, khóa; món trong tủ vẫn còn (lấy ra không giới hạn lần)</summary>
-        public Item TtPop(int idx)
+        /// <summary>
+        /// Lấy món idx ra khỏi tủ: trả PopPrice, nhận một bản hạn 30 ngày, khóa; món trong tủ vẫn còn (lấy ra không giới hạn lần). ul khác 0 là
+        /// đính kèm phối phương ul đã lưu (trả thêm PopCost của phối phương: tiền, Huân chương anh hùng)
+        /// </summary>
+        public Item TtPop(int idx, int ul = 0)
         {
-            if (TtPopWhy(idx) != null) return null;
-            var c = C; var x = ThoiTrang.Coat(idx, ThoiTrang.BodyOf(c)); double k = TtPopCost(idx);
+            if (TtPopWhy(idx) != null || (ul != 0 && TtPopUlWhy(idx, ul) != null)) return null;
+            var c = C; var x = ThoiTrang.Coat(idx, ThoiTrang.BodyOf(c)); double k = TtPopCost(idx); var u = ul != 0 ? ThoiTrang.Ul(ul) : null;
+            if (u != null) { k += TrangBiBo.Money(u.Money / 10000); if (u.Items != null) foreach (var (id, n) in u.Items) TakeGoods(ThoiTrang.UlCostGoods(id), n); }
             c.Money -= k;
             var it = TtGive(x.T, c.Epoch + ThoiTrang.POP_DAYS * ThoiTrang.DAY_MS, false);
-            Log("Lấy ra khỏi Tủ áo: " + Items.ItemName(it) + " (hạn " + Js.Num(ThoiTrang.POP_DAYS) + " ngày), hết " + Economy.Money(k) + ".", "good");
+            if (u != null) UlPut(it, u);
+            Log("Lấy ra khỏi Tủ áo: " + Items.ItemName(it) + (u != null ? " thêu " + ThoiTrang.UlShort(u) + " cấp " + Js.Num(u.Lvl) : "") + " (hạn " + Js.Num(ThoiTrang.POP_DAYS) + " ngày), hết " + Economy.Money(k) + ".", "good");
             return it;
+        }
+
+        /* ---------- Uẩn Linh (tài liệu mục 8) ---------- */
+        /// <summary>Số uẩn linh idx đang giữ trong ngăn Uẩn Linh của tủ áo</summary>
+        public double TtUlHave(int idx) => Math.Max(0, C.Mats?[ThoiTrang.KeyUlN(idx)] ?? 0);
+        /// <summary>Đã lưu phối phương idx trong tủ (đính kèm được khi lấy ngoại trang ra)</summary>
+        public bool TtUlLearned(int idx) => C.Mats != null && C.Mats[ThoiTrang.KeyUl(idx)] >= 1;
+
+        /// <summary>Vì sao chưa đổi được uẩn linh mã t ở tiệm cấp 1; null là được</summary>
+        public string TtUlBuyWhy(string t)
+        {
+            var u = ThoiTrang.UlOfT(t); if (u == null || Array.IndexOf(ThoiTrang.UL_SHOP1, t) < 0) return "Tiệm không bày uẩn linh này.";
+            if (!ThoiTrang.UlLive(u)) return "Uẩn linh này chưa có tác dụng.";
+            if (CoLinhHave() < ThoiTrang.UL1_CL) return "Cần " + Js.Num(ThoiTrang.UL1_CL) + " Cổ Linh Thạch.";
+            return null;
+        }
+        /// <summary>Đổi uẩn linh mã t ở tiệm cấp 1: trừ Cổ Linh Thạch (bản khóa trước), uẩn linh vào ngăn Uẩn Linh của tủ áo</summary>
+        public bool TtUlBuy(string t)
+        {
+            if (TtUlBuyWhy(t) != null) return false;
+            var u = ThoiTrang.UlOfT(t); TakeGoods(TrangBiBo.CO_LINH, ThoiTrang.UL1_CL);
+            C.Mats[ThoiTrang.KeyUlN(u.Idx)] = TtUlHave(u.Idx) + 1;
+            Log("Đổi " + u.Name + " (" + ThoiTrang.UlShort(u) + " cấp " + Js.Num(u.Lvl) + "), hết " + Js.Num(ThoiTrang.UL1_CL) + " Cổ Linh Thạch.", "good"); Rev++; return true;
+        }
+
+        /// <summary>Vì sao chưa thêu uẩn linh idx (đang giữ) lên ngoại trang it (trong túi hay đang mặc) được; null là được</summary>
+        public string TtUlAttachWhy(Item it, int idx)
+        {
+            var c = C; var u = ThoiTrang.Ul(idx);
+            if (it == null || !ThoiTrang.Is(it) || (!c.Bag.Contains(it) && c.Equip[it.Slot] != it)) return "Chỉ thêu được lên ngoại trang của mình.";
+            if (u == null || TtUlHave(idx) < 1) return "Không có uẩn linh này.";
+            if (u.Slot != it.Slot) return "Uẩn linh " + ThoiTrang.PartName(u.Slot).ToLowerInvariant() + " chỉ thêu lên ngoại trang " + ThoiTrang.PartName(u.Slot).ToLowerInvariant() + ".";
+            if (!ThoiTrang.UlLive(u)) return "Uẩn linh này chưa có tác dụng.";
+            return null;
+        }
+        /// <summary>
+        /// Thêu uẩn linh idx lên ngoại trang it (common_enhance_embroidery, 100%): thay uẩn linh cũ, hết một uẩn linh trong ngăn; cấp 7 trở lên
+        /// mà món hạn trên 60 ngày thì hạn còn 60 ngày. Chỉ số đổi theo hiệu ứng (CalcStats đọc Affix của món)
+        /// </summary>
+        public bool TtUlAttach(Item it, int idx)
+        {
+            if (TtUlAttachWhy(it, idx) != null) return false;
+            var c = C; var u = ThoiTrang.Ul(idx);
+            c.Mats[ThoiTrang.KeyUlN(idx)] = TtUlHave(idx) - 1;
+            UlPut(it, u);
+            if (u.Lvl >= ThoiTrang.UL_LONG_LVL) { double cap = c.Epoch + ThoiTrang.UL_LONG_DAYS * ThoiTrang.DAY_MS; if (it.Exp == null || it.Exp.Value > cap) it.Exp = cap; }
+            Log("Thêu " + ThoiTrang.UlShort(u) + " cấp " + Js.Num(u.Lvl) + " lên " + Items.ItemName(it) + ".", "good");
+            Refresh(); Rev++; return true;
+        }
+        static void UlPut(Item it, UlDef u) { it.Affix = ThoiTrang.UlEffect(u); it.Ul = u.Idx; }
+
+        /// <summary>Vì sao chưa lưu uẩn linh idx thành phối phương được; null là được (cấp 2 trở lên cần Khắc bản, game chưa có nguồn)</summary>
+        public string TtUlLearnWhy(int idx)
+        {
+            var u = ThoiTrang.Ul(idx); if (u == null || TtUlHave(idx) < 1) return "Không có uẩn linh này.";
+            if (TtUlLearned(idx)) return "Đã lưu phối phương này.";
+            var k = ThoiTrang.UlLearnCost(u.Lvl);
+            if (k.KhacBan > 0) return "Cần " + Js.Num(k.KhacBan) + " Khắc bản (chưa có nguồn).";
+            if (C.Money < TrangBiBo.Money(k.Vang)) return "Cần " + Economy.Money(TrangBiBo.Money(k.Vang)) + ".";
+            return null;
+        }
+        /// <summary>Lưu uẩn linh idx thành phối phương trong tủ: trả vàng, hết một uẩn linh; từ đó lấy ngoại trang ra là đính kèm được</summary>
+        public bool TtUlLearn(int idx)
+        {
+            if (TtUlLearnWhy(idx) != null) return false;
+            var u = ThoiTrang.Ul(idx); double m = TrangBiBo.Money(ThoiTrang.UlLearnCost(u.Lvl).Vang);
+            C.Money -= m; C.Mats[ThoiTrang.KeyUlN(idx)] = TtUlHave(idx) - 1; C.Mats[ThoiTrang.KeyUl(idx)] = 1;
+            Log("Lưu phối phương " + ThoiTrang.UlShort(u) + " cấp " + Js.Num(u.Lvl) + " vào Tủ áo, hết " + Economy.Money(m) + ".", "good"); Rev++; return true;
+        }
+        /// <summary>Vì sao chưa đính kèm phối phương ul khi lấy món idx ra được (đã lưu, đúng phần, đủ PopCost tiền và món); null là được</summary>
+        public string TtPopUlWhy(int idx, int ul)
+        {
+            var x = ThoiTrang.Coat(idx, ThoiTrang.BodyOf(C)); var u = ThoiTrang.Ul(ul); var t = Jx2Items.Get(x?.T);
+            if (u == null || !TtUlLearned(ul)) return "Chưa lưu phối phương này.";
+            if (t == null || u.Slot != t.Slot) return "Phối phương không hợp phần của món.";
+            if (C.Money < TtPopCost(idx) + TrangBiBo.Money(u.Money / 10000)) return "Không đủ tiền.";
+            if (u.Items != null) foreach (var (id, n) in u.Items) { var g = ThoiTrang.UlCostGoods(id); if (g == null) return "Cần món đính kèm game chưa có."; if (GoodsAll(g) < n) return "Cần " + Js.Num(n) + " " + ItemLooks.Goods(g).Name + "."; }
+            return null;
         }
 
         /// <summary>Vì sao chưa thu món it (trong túi) vào tủ được; null là được</summary>

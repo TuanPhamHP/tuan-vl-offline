@@ -184,6 +184,32 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void UanLinhQuyDoiVaThem()
+        {
+            // Quy đổi (tài liệu mục 9): trị bảng chia 10 nhân FIXED_K 0,6; Liệt Nham cấp 1 (dòng 264 cấp 2, +15) ra +9 Sức mạnh, Sơ chiến +1
+            var ln = ThoiTrang.UlOfT("150_1"); Assert.AreEqual("tt_quan", ln.Slot); Assert.AreEqual(1, ln.Lvl);
+            var e = ThoiTrang.UlEffect(ln); Assert.AreEqual(1, e.Count); Assert.AreEqual("coluc", e[0].K); Assert.AreEqual(9, e[0].V);
+            var sc = ThoiTrang.UlEffect(ThoiTrang.Ul(1)); Assert.AreEqual("allPot5", sc[0].K); Assert.AreEqual(1, sc[0].V);
+            var g = NewGame(); var c = g.C; c.Money = 1e9;
+            var q = ThoiTrang.Make(c, Tpl(ThoiTrang.QUAN)); c.Bag.Add(q); g.Equip(q);
+            double pot0 = Chars.CalcStats(c).Pot[System.Array.IndexOf(Attrs.ATTR_IDS, "coluc")];
+            Assert.IsNotNull(g.TtUlBuyWhy("150_1"), "thiếu Cổ Linh Thạch");
+            c.Mats[Shops.MatKey(TrangBiBo.CO_LINH, true)] = 80;
+            Assert.IsTrue(g.TtUlBuy("150_1")); Assert.IsTrue(g.TtUlBuy("150_1")); Assert.AreEqual(2, g.TtUlHave(ln.Idx)); Assert.AreEqual(0, g.CoLinhHave());
+            Assert.IsNotNull(g.TtUlAttachWhy(c.Equip[ThoiTrang.AO] ?? ThoiTrang.Make(c, Tpl(ThoiTrang.AO)), ln.Idx), "uẩn linh quần không thêu lên áo");
+            Assert.IsTrue(g.TtUlAttach(q, ln.Idx)); Assert.AreEqual(ln.Idx, q.Ul); Assert.AreEqual(1, g.TtUlHave(ln.Idx));
+            Assert.AreEqual(pot0 + 9, Chars.CalcStats(c).Pot[System.Array.IndexOf(Attrs.ATTR_IDS, "coluc")], 1e-9, "uẩn linh cộng tiềm năng như dòng đồ");
+            // Lưu phối phương cấp 1: 10 vàng; lấy ngoại trang ra khỏi tủ kèm phối phương
+            double m0 = c.Money; Assert.IsTrue(g.TtUlLearn(ln.Idx)); Assert.AreEqual(m0 - TrangBiBo.Money(10), c.Money, 1e-6); Assert.IsTrue(g.TtUlLearned(ln.Idx));
+            var x = ThoiTrang.COATS.First(k => k.Body == 1 && Jx2Items.Get(k.T)?.Slot == ThoiTrang.QUAN); c.Mats[ThoiTrang.KeyCoat(x.Idx)] = 1;
+            var p = g.TtPop(x.Idx, ln.Idx); Assert.IsNotNull(p); Assert.AreEqual(ln.Idx, p.Ul); Assert.AreEqual(9, p.Affix[0].V);
+            // Lưu, nạp lại giữ uẩn linh
+            var d = SaveFile.Parse(SaveFile.Serialize(c), c.Epoch); Assert.AreEqual(ln.Idx, d.Equip[ThoiTrang.QUAN].Ul); Assert.AreEqual(9, d.Equip[ThoiTrang.QUAN].Affix[0].V);
+            // Uẩn linh cấp 2 trở lên cần Khắc bản để lưu phối phương (chưa có nguồn)
+            var l2 = ThoiTrang.ULS.First(u => u.Lvl == 2); c.Mats[ThoiTrang.KeyUlN(l2.Idx)] = 1; StringAssert.Contains("Khắc bản", g.TtUlLearnWhy(l2.Idx));
+        }
+
+        [Test]
         public void LuuVaNapLai()
         {
             var g = NewGame(); var c = g.C;

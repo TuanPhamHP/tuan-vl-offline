@@ -204,6 +204,40 @@ namespace LacKiem.Data
         /// <summary>Dáng người của nhân vật (JX2 GetBody): nam tiêu chuẩn 1, nữ gợi cảm 3</summary>
         public static int BodyOf(Char c) => c?.Gender == "nu" ? 3 : 1;
 
+        /* ---------- Uẩn Linh (tài liệu mục 8, 9) ---------- */
+        /// <summary>
+        /// Hiệu ứng của phối phương u theo khóa chỉ số của game: dòng item_attribute u.Attr cấp u.ALv qua Jx2Attrs.Line (khóa theo MAGIC, loại theo
+        /// CURVE), trị bảng chia 10 như đồ JX2 khác rồi nhân FIXED_K như dòng cố định của đồ thường (tài liệu mục 9: bản gốc quá mạnh với thang
+        /// tiềm năng của game). Hiệu ứng game chưa có (dòng kích hoạt khi đánh, bị đánh) thì bỏ; rỗng là uẩn linh chưa có tác dụng
+        /// </summary>
+        public static List<Affix> UlEffect(UlDef u)
+        {
+            if (u == null || !Jx2Attrs.Loaded) return new List<Affix>();
+            return Jx2Attrs.Line(Jx2Attrs.Get(u.Attr), u.ALv, 0.5, 1, Jx2Attrs.FIXED_K, true);
+        }
+        /// <summary>Phối phương có tác dụng trong game (bày ở tiệm, cho gắn)</summary>
+        public static bool UlLive(UlDef u) => UlEffect(u).Count > 0;
+        /// <summary>Tên ngắn của nhóm (phần trước dấu hai chấm của GroupName: "Liệt nham")</summary>
+        public static string UlShort(UlDef u) { var g = u?.Group ?? ""; int i = g.IndexOf(':'); var s = (i > 0 ? g.Substring(0, i) : g).Trim(); return s.Length > 0 ? char.ToUpperInvariant(s[0]) + s.Substring(1) : s; }
+        /// <summary>
+        /// Tiệm "Đổi Uẩn Linh ngoại trang cấp 1" (equip_shop 3006, mở khi dùng Cổ Linh Thạch như tiệm 3001 [Đ]): 17 uẩn linh quần cấp 1, mỗi món
+        /// UL1_CL Cổ Linh Thạch (đổi 30026), hạn 720 giờ của bảng bỏ vì uẩn linh nằm trong ngăn tủ áo. Tiệm cấp 2, 3 (3009, 3012: 10 và 50 Cổ
+        /// Linh Ngọc cộng Khắc bản) chờ nguồn hai món đó
+        /// </summary>
+        public static readonly string[] UL_SHOP1 = { "150_1", "150_2", "150_3", "150_4", "150_5", "150_6", "150_7", "150_8", "150_9", "150_10", "150_11", "150_12", "150_13", "150_14", "150_15", "150_16", "150_17" };
+        public const double UL1_CL = 40;
+        /// <summary>Phối phương có mã món t (148/149/150_particular)</summary>
+        public static UlDef UlOfT(string t) { foreach (var u in ULS) if (u.T == t) return u; return null; }
+        /// <summary>
+        /// Giá lưu uẩn linh thành phối phương trong tủ (cixiuwenshi.lua t_collect_consume) theo cấp món: vàng JX2 và số Khắc bản 2/1/30373.
+        /// Cấp 8 không có trong bảng: lấy như cấp 7 [Đ]
+        /// </summary>
+        public static (double Vang, int KhacBan) UlLearnCost(int lvl) => lvl <= 1 ? (10, 0) : lvl == 2 ? (20, 2) : lvl == 3 ? (40, 4) : lvl == 4 ? (5, 10) : lvl == 5 ? (100, 20) : lvl == 6 ? (900, 40) : (1000, 50);
+        /// <summary>Uẩn linh cấp 7 trở lên khảm thẳng lên ngoại trang hạn trên 60 ngày (hay vĩnh viễn) thì hạn còn 60 ngày</summary>
+        public const int UL_LONG_LVL = 7; public const double UL_LONG_DAYS = 60;
+        /// <summary>Mã món đính kèm của bảng coat_enchants sang món hàng của game (Huân chương anh hùng đã có); món chưa có thì null</summary>
+        public static string UlCostGoods(string jx) => jx == "2,1,30499" ? VanSuc.HUAN_CHUONG : null;
+
         /* ---------- Mị lực (tài liệu mục 7) ---------- */
         /// <summary>Chín cấp điểm quyến rũ (ui/9a1382f9.txt, cẩm nang VNG 15/07/2016): điểm, tên nam, tên nữ</summary>
         public static readonly (double Pts, string Nam, string Nu)[] CHARM_LV =
