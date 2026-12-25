@@ -232,10 +232,38 @@ with open(os.path.join(OUT, 'attrs.tsv'), 'w', encoding='utf-8') as fh:
                             + [r.get(A_PROB) or 0] + [r.get(c) or 0 for c in A_DUR]) + '\n')
         n_attr += 1
 
+# Trang bị theo bộ (docs/thiet-ke/trang-bi-su-mon-chien-truong.md): dòng sư môn (bộ 1–5) và dòng chiến trường (bậc theo thứ tự nâng của
+# server), yêu cầu mặc của script gắn vào món (điểm sư môn shengwangxianzhi*.lua; quân hàm battle_equipment_item.lua, công trạng
+# battle_equipment_jungong.lua; phe theo id Tống/Liêu). Lấy từ bảng trích của source server ở
+# ~/personal/jx2-combat-formula/research/trang-bi-bo (res-sumon/sumon_items.tsv, res-chientruong/ct_items.tsv)
+RES = os.path.expanduser('~/personal/jx2-combat-formula/research/trang-bi-bo')
+SETGEAR = {}
+def load_setgear():
+    import csv
+    sm = list(csv.reader(open(os.path.join(RES, 'res-sumon', 'sumon_items.tsv'), encoding='utf-8'), delimiter='\t'))
+    ix = {k: i for i, k in enumerate(sm[0])}
+    for r in sm[1:]:
+        bo = r[ix['bo']].split(' ')[0]
+        if not bo.isdigit() or '(' in r[ix['bo']]: continue
+        g, d, p = r[ix['id']].split(',')
+        SETGEAR['%s_%s' % (d, p)] = ('sm', int(bo), '', '', int(r[ix['rep']] or 0), 0, 0)
+    ct = [l.rstrip('\n').split('\t') for l in open(os.path.join(RES, 'res-chientruong', 'ct_items.tsv'), encoding='utf-8') if not l.startswith('#')]
+    ix = {k: i for i, k in enumerate(ct[0])}
+    for r in ct[1:]:
+        tn = r[ix['tier_no']]
+        if not tn.isdigit() or int(tn) == 0: continue
+        side = {'Tống': 'tong', 'Liêu': 'lieu'}.get(r[ix['side']], '')
+        rank = r[ix['wear_rank_req']].split(' ')[0]; merit = r[ix['wear_congtrang_req']].split(' ')[0]
+        SETGEAR['%s_%s' % (r[ix['d']], r[ix['p']])] = ('ct', int(tn), r[ix['branch']].replace(' ', ''), side,
+                                                      0, int(rank) if rank.isdigit() else 0, int(merit) if merit.isdigit() else 0)
+load_setgear()
+
 # pmin pmax mmin mmax: sát thương ngoại công, nội công gốc của vũ khí (phys_damage, magic_damage); pdef mdef: ngoại phòng, nội phòng
-# gốc của mão, áo, hạ y (defence_phys_magic); chủ dự án 23/12/2026: đồ mang đúng chỉ số JX2
+# gốc của mão, áo, hạ y (defence_phys_magic); chủ dự án 23/12/2026: đồ mang đúng chỉ số JX2. line ltier lbranch side rsumon rrank rmerit:
+# dòng trang bị theo bộ (sm sư môn, ct chiến trường), bậc, nhánh (Tướng, Soái…), phe (tong, lieu), điểm sư môn, quân hàm (server 3–7),
+# công trạng để mặc; món khác để trống
 COLS = ['id', 'slot', 'wtype', 'name', 'lvl', 'sex', 'body', 'branch', 'tier', 'dur', 'price', 'k', 'icon', 'show', 'set', 'drop', 'desc',
-        'look', 'hand', 'fixed', 'pmin', 'pmax', 'mmin', 'mmax', 'pdef', 'mdef']
+        'look', 'hand', 'fixed', 'pmin', 'pmax', 'mmin', 'mmax', 'pdef', 'mdef', 'line', 'ltier', 'lbranch', 'side', 'rsumon', 'rrank', 'rmerit']
 # Văn Sức xếp cuối bảng (thứ tự các mẫu cũ giữ nguyên)
 rows.sort(key=lambda x: (x['slot'].startswith('vs_'), x['slot'], x['r']['req_level'], x['id']))
 with open(os.path.join(OUT, 'items.tsv'), 'w', encoding='utf-8') as fh:
@@ -248,6 +276,8 @@ with open(os.path.join(OUT, 'items.tsv'), 'w', encoding='utf-8') as fh:
              r.get('hand') or 0 if x['slot'] == 'weapon' else 0, ','.join('%s:%d' % f for f in x['fixed'])]
         pd, md, df = r.get('phys_damage') or [0, 0], r.get('magic_damage') or [0, 0], r.get('defence_phys_magic') or [0, 0]
         v += list(pd) + list(md) + list(df) if x['slot'] == 'weapon' or x['slot'] in ('helm', 'armor', 'pants', 'cape', 'badge', 'foot') else [0] * 6
+        sg = SETGEAR.get(x['id'])
+        v += list(sg) if sg and not x['slot'].startswith('vs_') and x['slot'] not in ('cape', 'badge', 'foot') else ['', 0, '', '', 0, 0, 0]
         fh.write('\t'.join(str(a) for a in v) + '\n')
 # Bộ đồ (đợt 8, trang duyệt "Duyệt bộ đồ JX2"): số trang bị của mẫu → tên bộ, dòng thưởng (mã:cấp, suit_attribute) và số ô khác nhau
 # mà các mẫu của bộ chiếm (vũ khí, mão, áo, hạ y; trang sức tính tối đa 2 ô). Chỉ bộ có từ 2 ô và có dòng thưởng

@@ -202,7 +202,8 @@ namespace LacKiem.Sim
             double spent = 0; foreach (var kv in c.Skills) spent += Skills.SKILL[kv.Key]?.Sect == "tanthu" ? kv.Value : 0;
             c.Sect = id; c.Branch = branch; c.Skills = new JsMap<double> { [Skills.Basic(id, branch).Id] = 1 }; c.SkillPts += Math.Max(0, spent - 1); c.Hotbar = Chars.NewHotbar(); LearnGather(); ResetQi();
             c.Attr = Chars.EmptyAttr(); c.AttrPts = Chars.TotalPotential(c.Lvl, c.Rebirth) + TlAttrBonus();
-            GiveSectWeapon(Rng, wpnRng);
+            // Nút thử (test) tự mặc bộ đồ thử cùng cấp nên giữ vũ khí bái sư như cũ, không tặng bộ sư môn 1
+            if (test || !GiveSectSet()) GiveSectWeapon(Rng, wpnRng);
             foreach (var qid in c.Quests.Keys()) if (Qstep(qid)?.Kind == "sect") Advance(qid);
             // Phái có ngựa thưởng (Dương Gia): nhận ngựa và lên ngựa luôn, vì chiêu của phái chỉ đánh được khi cưỡi
             GrantMounts(true); if (Mounts.LadderOf(id) != null) MountUp();
@@ -230,6 +231,31 @@ namespace LacKiem.Sim
             else c.Bag.Add(it);
             Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q });
         }
+        /// <summary>
+        /// Vào hệ phái được tặng nguyên bộ sư môn 1 của hệ phái, đúng giới tính, dáng (server faction_master_main.lua join_route_main →
+        /// Add_Faction_Equipment: nón, áo, quần, vũ khí; docs/thiet-ke/trang-bi-su-mon-chien-truong.md mục 2.3). Món mặc được mà ô đang trống
+        /// (vũ khí: tay không hay vũ khí không hợp phái) thì mặc luôn, còn lại vào hành trang (áo cần 200 điểm sư môn nên thường vào hành
+        /// trang); hành trang đầy thì món đó thôi. False khi nhánh không có dữ liệu bộ 1 (người gọi trao vũ khí như cũ). Không gọi RNG
+        /// </summary>
+        bool GiveSectSet()
+        {
+            var c = C; if (!Jx2Items.Loaded || string.IsNullOrEmpty(c.Branch)) return false;
+            int sex = c.Gender == "nu" ? 2 : 1, body = sex == 2 ? 3 : 1; bool any = false; string wt = BranchWeapon;
+            var set = new List<ItemTpl>();
+            foreach (var t in Jx2Items.ALL)
+                if (t.Line == "sm" && t.LTier == 1 && t.Branch == c.Branch && (t.Sex == 0 || t.Sex == sex) && (t.Body == 0 || t.Body == body)
+                    && !set.Exists(x => x.Slot == t.Slot) && (t.Slot != "weapon" || wt == null || t.WType == wt)) set.Add(t);
+            foreach (var t in set)
+            {
+                var it = Items.FromTpl(t, c.NextId++, c.Sect); var cur = c.Equip[t.Slot];
+                bool wear = Chars.CanEquip(c, it) && (cur == null || (t.Slot == "weapon" && !Chars.WeaponFits(c, cur)));
+                if (wear) { if (cur != null && !Chars.BagFull(c)) c.Bag.Add(cur); c.Equip[t.Slot] = it; }
+                else if (!Chars.BagFull(c)) c.Bag.Add(it); else continue;
+                any = true; Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q });
+            }
+            if (any) Log("Sư phụ trao bộ " + (Jx2Attrs.SuitOf(set[0])?.Name ?? "sư môn") + " của hệ phái (" + set.Count + " món).", "good");
+            return any;
+        }
         /**
          * Chọn nhánh miễn phí khi đã ở phái có nhánh mà nhánh còn trống (save cũ của phái đã làm lại theo nhánh).
          * Làm được ở bất cứ đâu; học đòn thường của nhánh. Đổi nhánh khi đã có nhánh thì làm sau (gặp sứ giả, tốn bạc).
@@ -238,7 +264,7 @@ namespace LacKiem.Sim
         {
             var c = C; if (Dead || !Skills.NeedBranch(c.Sect, c.Branch) || Skills.Branch(c.Sect, branch) == null) return false;
             c.Branch = branch; var b = Skills.Basic(c.Sect, branch); if (!Tr(c.Skills[b.Id])) c.Skills[b.Id] = 1; c.Hotbar = Chars.NewHotbar(); LearnGather(); ResetQi();
-            if (!Chars.WeaponFits(c, c.Equip["weapon"])) GiveSectWeapon(Rng, wpnRng);
+            if (!GiveSectSet() && !Chars.WeaponFits(c, c.Equip["weapon"])) GiveSectWeapon(Rng, wpnRng);
             Player.Look = Chars.LookOf(c); Order = null; Queued = null; Cds = new JsMap<double>(); Refresh();
             Emit(new SectEvent { Id = c.Sect }); Log("Theo nhánh " + Skills.Branch(c.Sect, branch).Name + " của " + Skills.SECTS[c.Sect].Name + ".", "good");
             return true;

@@ -1277,6 +1277,17 @@ namespace LacKiem.Sim
                 Jx2Attrs.AddProcs(it.Affix, procs);
                 if (it.T != null) Jx2Attrs.AddProcs(Jx2Attrs.FixedLive(Jx2Items.Get(it.T)), procs);
             }
+            // Dòng thưởng bộ đang bật loại kích hoạt khi đánh trúng (bộ sư môn 3–5…): đếm ô của cùng bộ như Chars.CalcStats
+            if (Jx2Attrs.SUITS.Count > 0)
+            {
+                var cnt = new Dictionary<SuitDef, int>();
+                foreach (var kv in c.Equip)
+                {
+                    var it = kv.Value; if (it?.T == null || !Chars.IsActive(c, it)) continue;
+                    var d = Jx2Attrs.SuitOf(Jx2Items.Get(it.T)); if (d != null) cnt[d] = cnt.TryGetValue(d, out var n0) ? n0 + 1 : 1;
+                }
+                foreach (var kv in cnt) { int on = Jx2Attrs.SuitOn(kv.Key, kv.Value); for (int k = 0; k < on; k++) Jx2Attrs.AddProcs(Jx2Attrs.SuitLive(kv.Key, k), procs); }
+            }
             // Thương Hải Châu: dòng kích hoạt khi đánh trúng của 7 ô châu
             ThuongHai.Procs(c, procs);
             foreach (var kv in c.Skills)

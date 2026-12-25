@@ -115,9 +115,20 @@ Bộ: bậc 1–11 dùng chung cho mọi lưu phái (Đô Thống: độ bền t
 | Vòng | Nội dung | Ảnh hưởng sim |
 |---|---|---|
 | **1. Nền** | Bộ sinh gắn dòng (sư môn bộ 1–5, chiến trường bậc), yêu cầu mặc (điểm sư môn, quân hàm, phe, công trạng) vào `items.tsv`; bỏ đồ hai dòng khỏi đồ rơi ngẫu nhiên và chợ bot; `EquipWhy`; trị số theo server cho đồ hai dòng; dòng bộ kích hoạt khi đánh trúng có tác dụng; dòng bộ chưa có loại hiệu ứng (tốc di chuyển, xác suất xuất chiêu) quy cho bộ | có (đồ rơi đổi) |
-| **2. Sư môn** | Bộ 1 khi vào hệ phái; cửa hàng phái 3 bậc ở Sứ giả môn phái (giá, điều kiện theo server); thẻ đồ ghi điều kiện; khối bộ đồ ở bảng Nhân vật | có (bộ 1 lúc bái sư) |
+| **2. Sư môn** | ~~Bộ 1 khi vào hệ phái~~ (đã làm cùng vòng 1); cửa hàng phái 3 bậc ở Sứ giả môn phái (giá, điều kiện theo server); thẻ đồ ghi điều kiện; khối bộ đồ ở bảng Nhân vật | có (bộ 1 lúc bái sư) |
 | **3. Chiến trường** | Điểm, công trạng, điểm tích lũy theo công thức server khi xong trận; quân hàm theo mốc server; đổi Đô Thống, Tiên Phong, Tướng Quân, Nguyên Soái ở NPC báo danh | ít (auto không vào chiến trường) |
 | **4. Nâng bậc, bậc cao** | Nguyên liệu (Hoàng Kim Đại Hồng Bao, Thiên Cang Lệnh, Thiên Môn Kim Lệnh, Cổ Linh Thạch, Huân chương anh hùng, Cửu Thiên Vô Cực Đơn, Phi Yên Thạch, Thái Nhất Lệnh, Hỏa Phụng Linh) và nguồn của chúng; nâng bộ 3 → 4, đổi bộ 4/5; chuỗi nâng chiến trường; Hỏa Phụng trở lên (cấp 690/790 quy sang trùng sinh); Boss sư môn | tùy |
+
+### Tiến độ
+
+- **Vòng 1 (25/12/2026):**
+  - `gen_items.py` thêm 7 cột cuối của `items.tsv`: `line`, `ltier`, `lbranch`, `side`, `rsumon`, `rrank`, `rmerit`, lấy từ bảng trích server. Có 1.049 món sư môn bộ 1–5 và đồ chiến trường bậc 1–15.
+  - Đồ hai dòng không rơi ngẫu nhiên (`Jx2Items.Fits`), nên cũng không ra ở chợ bot và Khí Phường.
+  - Dòng cố định, dòng bộ lấy đúng trị bảng (`Jx2Attrs.Line(useRaw)`).
+  - Yêu cầu mặc `Chars.LineWhy`; quân hàm theo số của server qua `Chars.RankOf`.
+  - Dòng bộ kích hoạt khi đánh trúng có tác dụng (`Game.BuildProcs`).
+  - Vào hệ phái được tặng bộ sư môn 1 (`Game.GiveSectSet`; nút thử vẫn trao vũ khí như cũ).
+  - Sim 64 giờ: lên cấp 20 nhanh hơn khoảng 1 giờ ở 6 phái. Võ Đang chết 27 lần (trước 0), Côn Lôn 46 (trước 13), vì tới sớm các bãi cấp 37–39. Chủ dự án chọn giữ đúng server.
 
 ## 5. Chưa làm, chờ sau
 

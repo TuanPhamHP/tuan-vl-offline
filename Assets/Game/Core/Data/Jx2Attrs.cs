@@ -134,16 +134,19 @@ namespace LacKiem.Data
         /// <summary>Số ô cần mặc để bật dòng thưởng thứ k (đếm từ 1)</summary>
         public static int SuitNeed(SuitDef d, int k) { for (int n = 2; n <= d.Slots; n++) if (SuitOn(d, n) >= k) return n; return d.Slots; }
 
-        /// <summary>Hiệu ứng có tác dụng của dòng thưởng thứ i của bộ (quy đổi ở cấp đồ thấp nhất của bộ, nhân SET_K)</summary>
+        /// <summary>
+        /// Hiệu ứng có tác dụng của dòng thưởng thứ i của bộ (quy đổi ở cấp đồ thấp nhất của bộ, nhân SET_K). Bộ của trang bị theo bộ (sư
+        /// môn, chiến trường: món có ItemTpl.Line) lấy đúng trị bảng server, không nhân SET_K (docs/thiet-ke/trang-bi-su-mon-chien-truong.md mục 1)
+        /// </summary>
         public static Affix[] SuitLive(SuitDef d, int i)
         {
             if (d.Live == null)
             {
-                double lvl = double.MaxValue;
-                foreach (var t in Jx2Items.ALL) if (t.Set != 0 && Js.Num(t.Set) == d.Id && t.Lvl < lvl) lvl = t.Lvl;
+                double lvl = double.MaxValue; bool raw = false;
+                foreach (var t in Jx2Items.ALL) if (t.Set != 0 && Js.Num(t.Set) == d.Id) { if (t.Lvl < lvl) lvl = t.Lvl; raw |= t.Line != null; }
                 if (lvl == double.MaxValue) lvl = 1;
                 d.Live = new Affix[d.Lines.Count][];
-                for (int k = 0; k < d.Lines.Count; k++) d.Live[k] = Line(d.Lines[k].Row, d.Lines[k].Lv, 0.5, lvl, SET_K).ToArray();
+                for (int k = 0; k < d.Lines.Count; k++) d.Live[k] = Line(d.Lines[k].Row, d.Lines[k].Lv, 0.5, lvl, raw ? 1 : SET_K, raw).ToArray();
             }
             return d.Live[i];
         }
@@ -320,7 +323,7 @@ namespace LacKiem.Data
         /// Các hiệu ứng có tác dụng của dòng JX2 r cấp n, lăn roll trong [0, 1], trên món cấp lvl: mỗi hiệu ứng một Affix cùng mã dòng J,
         /// cấp L, số thứ tự I. Hiệu ứng chưa có tác dụng thì bỏ (thẻ đồ vẫn in theo lời gốc)
         /// </summary>
-        public static List<Affix> Line(AttrRow r, int n, double roll, double lvl, double k = 1)
+        public static List<Affix> Line(AttrRow r, int n, double roll, double lvl, double k = 1, bool useRaw = false)
         {
             var res = new List<Affix>();
             if (r == null) return res;
@@ -328,10 +331,12 @@ namespace LacKiem.Data
             {
                 var key = KeyAt(r, i); if (key == null || !CURVE.TryGetValue(key, out var d)) continue;
                 double top = RawMax(r, CapLevel(lvl), i); if (!(top > 0)) continue;
-                double raw = RawMin(r, n, i) + (RawMax(r, n, i) - RawMin(r, n, i)) * Math.Max(0, Math.Min(1, roll));
+                double rv = RawMin(r, n, i) + (RawMax(r, n, i) - RawMin(r, n, i)) * Math.Max(0, Math.Min(1, roll));
                 double mk = MAGIC.TryGetValue(r.Magics[i], out var mm) ? mm.M : 1;
-                // Khóa Raw (thể lực, thọ thương): đúng trị bảng chia RAW_DIV như engine, khóa phần trăm chia thêm 100
-                double v = d.Raw ? raw / RAW_DIV / (d.Pct ? 100 : 1) * mk * k : d.Max(lvl) * mk * raw / top * k;
+                // Khóa Raw (thể lực, thọ thương) hay món trang bị theo bộ (raw): đúng trị bảng chia RAW_DIV như engine, khóa phần trăm chia thêm
+                // 100; dòng kích hoạt khi đánh trúng giữ cách quy riêng của nó
+                bool asRaw = d.Raw || (useRaw && !key.StartsWith("proc_", StringComparison.Ordinal));
+                double v = asRaw ? rv / RAW_DIV / (d.Pct ? 100 : 1) * mk * k : d.Max(lvl) * mk * rv / top * k;
                 // Kích hoạt khi trúng: làm chậm lấy phần từ bảng gốc (500 là 50%), choáng, định thân lấy số giây của cấp
                 if (key == "proc_slow" || key == "proc_atkslow") v = Math.Max(0.1, Math.Min(0.6, RawMax(r, n, i) / 1000));
                 else if (key == "proc_stun" || key == "proc_root") v = DurAt(r, n);
@@ -352,7 +357,8 @@ namespace LacKiem.Data
                 {
                     var kv = pair.Split(':'); var r = Get(kv[0]); if (r == null) continue;
                     int n = kv.Length > 1 && int.TryParse(kv[1], out var x) ? Math.Max(1, Math.Min(7, x)) : 1;
-                    l.Add(new FixedLine { Row = r, Lv = n, Live = Line(r, n, 0.5, t.Lvl, FIXED_K).ToArray() });
+                    // Trang bị theo bộ (ItemTpl.Line) lấy đúng trị bảng server, không nhân FIXED_K
+                    l.Add(new FixedLine { Row = r, Lv = n, Live = Line(r, n, 0.5, t.Lvl, t.Line != null ? 1 : FIXED_K, t.Line != null).ToArray() });
                 }
             var live = new List<Affix>(); foreach (var f in l) live.AddRange(f.Live);
             t.FixedLive = live.ToArray();

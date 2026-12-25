@@ -238,6 +238,27 @@ namespace LacKiem.Sim
                 var b = Skills.BRANCHES.Find(x => x.Id == t.Branch);
                 return "Chỉ " + (b != null ? Skills.SECTS[b.Sect].Name + " " + b.Name : "hệ phái khác") + " dùng được.";
             }
+            return LineWhy(c, t);
+        }
+        /// <summary>Quân hàm của nhân vật theo số của server JX2 (1 Binh sĩ, 2 Hiệu úy, 3 Đô thống, 4 Tiên phong, 5 Tướng quân, 6 Nguyên soái)</summary>
+        public static int RankOf(Char c) => 1 + Points.TierAt(Points.RANK_MARKS, c?.Merit ?? 0);
+        /// <summary>
+        /// Yêu cầu mặc trang bị theo bộ (docs/thiet-ke/trang-bi-su-mon-chien-truong.md; script của món trên server): sư môn cần đủ điểm sư môn
+        /// tích lũy; chiến trường cần đúng phe và quân hàm (số 7 "Nguyên soái vĩnh viễn" của server tính như Nguyên soái), hoặc công trạng
+        /// (món có cả hai thì một trong hai). Null là đủ
+        /// </summary>
+        public static string LineWhy(Char c, ItemTpl t)
+        {
+            if (t?.Line == null) return null;
+            if (t.ReqSumon > 0 && (c.Sumon?.Pts ?? 0) < t.ReqSumon) return "Cần " + Js.Num(t.ReqSumon) + " điểm sư môn.";
+            if (t.Line != "ct") return null;
+            if (t.Side != null && c.Side != t.Side) return "Chỉ phe " + Points.SideName(t.Side) + " mặc được.";
+            int need = (int)Math.Min(6, t.ReqRank);
+            bool rankOk = need <= 0 || RankOf(c) >= need, meritOk = t.ReqMerit <= 0 || c.Merit >= t.ReqMerit;
+            string rank = need > 0 ? "quân hàm " + Points.RANKS[Math.Min(Points.RANKS.Length, need) - 1] : null, merit = Js.Num(t.ReqMerit) + " công trạng";
+            if (need > 0 && t.ReqMerit > 0) return rankOk || meritOk ? null : "Cần " + rank + " hoặc " + merit + ".";
+            if (!rankOk) return "Cần " + rank + ".";
+            if (!meritOk) return "Cần " + merit + ".";
             return null;
         }
         /// <summary>Lý do món đang mặc không có hiệu lực (InactiveWhy): hỏng (độ bền 0), sai loại vũ khí</summary>

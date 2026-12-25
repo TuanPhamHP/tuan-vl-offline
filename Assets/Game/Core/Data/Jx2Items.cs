@@ -37,6 +37,14 @@ namespace LacKiem.Data
         public string Fixed;
         /// <summary>Dòng cố định đã quy đổi và phần có tác dụng (Jx2Attrs tính lần đầu cần, giữ lại)</summary>
         internal List<FixedLine> FixedLines; internal Affix[] FixedLive;
+        /// <summary>
+        /// Trang bị theo bộ (docs/thiet-ke/trang-bi-su-mon-chien-truong.md): dòng "sm" sư môn hay "ct" chiến trường (null là món thường), bậc
+        /// (sư môn bộ 1–5, chiến trường theo thứ tự nâng của server), nhánh chiến trường (Tướng, Soái, Đô Thống…), phe (tong, lieu), yêu
+        /// cầu mặc của script: điểm sư môn tích lũy, quân hàm (số của server: 3 Đô thống … 6 Nguyên soái, 7 Nguyên soái vĩnh viễn),
+        /// công trạng (có cả hai thì một trong hai). Đồ hai dòng không rơi ngẫu nhiên, dòng lấy trị đúng bảng server
+        /// </summary>
+        public string Line, LBranch, Side;
+        public double LTier, ReqSumon, ReqRank, ReqMerit;
     }
 
     public static class Jx2Items
@@ -72,6 +80,11 @@ namespace LacKiem.Data
                     Look = f.Length > 17 && f[17].Length > 0 ? f[17] : null, Hand = f.Length > 18 ? N(18) : 0, Fixed = f.Length > 19 ? f[19] : null,
                 };
                 if (f.Length > 25) { t.PMin = N(20); t.PMax = N(21); t.MMin = N(22); t.MMax = N(23); t.PDef = N(24); t.MDef = N(25); }
+                if (f.Length > 32 && f[26].Length > 0)
+                {
+                    t.Line = f[26]; t.LTier = N(27); t.LBranch = f[28].Length > 0 ? f[28] : null; t.Side = f[29].Length > 0 ? f[29] : null;
+                    t.ReqSumon = N(30); t.ReqRank = N(31); t.ReqMerit = N(32);
+                }
                 ALL.Add(t); BY_ID[t.Id] = t;
                 if (!bySlot.TryGetValue(t.Slot, out var l)) bySlot[t.Slot] = l = new List<ItemTpl>();
                 l.Add(t);
@@ -122,7 +135,8 @@ namespace LacKiem.Data
             if (slot == null || !bySlot.TryGetValue(slot, out var l)) return c;
             int s = sex == "nu" ? 2 : 1;
             // Nền chiến đấu JX2: món mang đúng chỉ số của mẫu, nên bỏ các mẫu đặc biệt cấp yêu cầu thấp mà chỉ số cao bất thường (vũ khí sư
-            // môn, hoạt động: K vượt K_DROP so với trung vị cùng ô, cùng cấp); không còn mẫu nào thì lấy cả các mẫu đó
+            // môn, hoạt động: K vượt K_DROP so với trung vị cùng ô, cùng cấp); không còn mẫu nào thì lấy cả các mẫu đó. Trang bị theo bộ (sư
+            // môn, chiến trường) không bao giờ rơi ngẫu nhiên, chỉ có qua nguồn riêng (server)
             for (int pass = 0; pass < 2; pass++)
             {
                 double kmax = pass == 0 ? K_DROP : double.MaxValue, top = -1;
@@ -138,6 +152,6 @@ namespace LacKiem.Data
         /// <summary>Độ rộng nhóm cấp khi chọn mẫu: món ra là mẫu có cấp yêu cầu trong khoảng [cao nhất − WINDOW, cao nhất]</summary>
         public const double WINDOW = 5;
         static bool Fits(ItemTpl t, double lvl, string wtype, int sex, string branch) =>
-            t.Lvl <= Math.Max(1, lvl) && (wtype == null || t.WType == wtype) && (t.Sex == 0 || t.Sex == sex) && (t.Branch == null || t.Branch == branch);
+            t.Line == null && t.Lvl <= Math.Max(1, lvl) && (wtype == null || t.WType == wtype) && (t.Sex == 0 || t.Sex == sex) && (t.Branch == null || t.Branch == branch);
     }
 }
