@@ -192,11 +192,11 @@ namespace LacKiem.Runtime.UI
         static List<Entry> Ngay(Game g)
         {
             var c = g.C; var b = c.Bounty; var r = new List<Entry>();
-            var e = new Entry { Key = "bounty", Name = "Truy nã", Right = $"{Fmt.Num(g.BountyToday())}/{Fmt.Num(Economy.BOUNTY_DAY)}", RightCol = GOLD };
+            var e = new Entry { Key = "bounty", Name = "Truy nã", Right = Fmt.Num(g.BountyToday()), RightCol = GOLD };
             if (c.Lvl < BOUNTY_OPEN) { e.Sub = "Cấp " + Fmt.Num(BOUNTY_OPEN) + " hẵng tới"; e.Dim = true; }
             else if (b.On && b.N >= b.Need) { e.Sub = "Đủ số, về trả"; e.SubCol = Theme.OK; e.Doing = true; }
             else if (b.On) { e.Sub = "Đang lùng " + (World.MOBS[b.Mob]?.Name ?? ""); e.Doing = true; }
-            else e.Sub = g.BountyToday() >= Economy.BOUNTY_DAY ? DONE_DAY : "Chưa nhận";
+            else e.Sub = "Chưa nhận";
             r.Add(e);
 
             var sm = g.Sumon; var t = g.SectTaskNow;
@@ -349,7 +349,7 @@ namespace LacKiem.Runtime.UI
             var t = new Det
             {
                 Title = "Truy nã", Giver = "Bộ đầu ở các thành",
-                Quote = $"Bộ đầu ngồi uống trà, giang hồ đi bắt giặc hộ. Mỗi ngày ngài rộng lượng cho bắt hộ tới {Fmt.Num(Economy.BOUNTY_DAY)} lần, cứ {Fmt.Num(Economy.BOUNTY_BIG)} lần lại có một lệnh lớn cho đỡ buồn tay.",
+                Quote = $"Bộ đầu ngồi uống trà, giang hồ đi bắt giặc hộ. Cứ {Fmt.Num(Economy.BOUNTY_BIG)} lần lại có một lệnh lớn cho đỡ buồn tay.",
             };
             if (on) t.Steps.Add(($"Hạ {Fmt.Num(b.Need)} {mob.Name} ở {MapName(b.Map)}", ok ? 2 : 1, $"{Fmt.Num(b.N)}/{Fmt.Num(b.Need)}"));
             // Thưởng nếu trả lệnh đang nhận; chưa nhận thì số kinh nghiệm chưa biết (theo số con của lệnh) nên ô không ghi số
@@ -357,7 +357,7 @@ namespace LacKiem.Runtime.UI
             t.Gifts.Add(XpGift(on ? r.Xp : 0));
             if (r.LsK > 0) t.Gifts.Add(GiftOf(ItemArt.LinhThachKhoa, "LT khóa", r.LsK, BD_LSK));
             t.Extra = Extra(r.Money, r.Iron);
-            t.Info = $"Hôm nay bắt hộ {Fmt.Num(g.BountyToday())}/{Fmt.Num(Economy.BOUNTY_DAY)} lần. Tính cả đời là {Fmt.Num(b.Done)} lần, Bộ đầu vẫn chưa nhớ tên bạn.";
+            t.Info = $"Hôm nay bắt hộ {Fmt.Num(g.BountyToday())} lần. Tính cả đời là {Fmt.Num(b.Done)} lần, Bộ đầu vẫn chưa nhớ tên bạn.";
             var f = t.Foot; Action go = () => App.GoBounty();
             if (c.Lvl < BOUNTY_OPEN) { f.Status = $"Cần cấp {Fmt.Num(BOUNTY_OPEN)}. Giờ mà đi bắt giặc thì giặc bắt lại."; f.Tone = 2; }
             else if (ok) { f.Status = $"Đủ số rồi, về gặp {npcName} nhận thưởng."; f.Tone = 1; f.CanGo = npc != null && !g.Dead; f.Go = go; }
@@ -365,10 +365,8 @@ namespace LacKiem.Runtime.UI
             {
                 // Đang săn: Tới nơi đưa tới map và bãi quái của lệnh (App.GoBounty)
                 double nth = g.BountyNth(); if (nth <= 0) nth = g.BountyToday() + 1;
-                f.Status = $"Đang bắt giặc hộ lần {Fmt.Num(nth)}/{Fmt.Num(Economy.BOUNTY_DAY)} hôm nay."; f.CanGo = !g.Dead; f.Go = go;
+                f.Status = $"Đang bắt giặc hộ lần {Fmt.Num(nth)} hôm nay."; f.CanGo = !g.Dead; f.Go = go;
             }
-            // Hết lượt hôm nay (lý do của Game.BountyWhy) xét theo điều kiện, câu riêng của bảng; chữ của lõi ở chỗ khác giữ nguyên
-            else if (g.BountyToday() >= Economy.BOUNTY_DAY) { f.Status = $"Hôm nay bắt đủ {Fmt.Num(Economy.BOUNTY_DAY)} lần rồi, giặc cũng cần nghỉ. Mai quay lại."; f.Tone = 3; }
             else { f.Status = $"{npcName} đang uống trà{(npc != null ? " ở " + MapName(npc.Map) : "")}, tới lấy lệnh truy nã."; f.CanGo = npc != null && !g.Dead; f.Go = go; }
             return t;
         }

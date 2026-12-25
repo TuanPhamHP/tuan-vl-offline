@@ -56,7 +56,7 @@ namespace LacKiem.Bot
         bool Simple => (!Cfg.AutoQuest && !Hunt) || G.Dungeon != null;
         /// <summary>
         /// Tự làm truy nã (nút Bắt đầu ở tab Truy nã của bảng theo dõi, chủ dự án 25/12/2026): về thành gặp Bổ đầu nhận và trả lệnh, đi tới
-        /// bãi quái truy nã, chỉ đánh quái đó; đủ Economy.BOUNTY_DAY lần trong ngày, người chơi tự di chuyển, hay chết liên tiếp thì dừng
+        /// bãi quái truy nã, chỉ đánh quái đó (không giới hạn số lần mỗi ngày); người chơi tự di chuyển, hay chết liên tiếp thì dừng
         /// hẳn auto. Không lưu: tải lại game là tắt. Không mặc, bán, phân giải đồ, không làm nhiệm vụ khác
         /// </summary>
         public bool Hunt { get; private set; }

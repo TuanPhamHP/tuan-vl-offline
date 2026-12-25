@@ -280,13 +280,13 @@ namespace LacKiem.Sim
         }
         /// <summary>Số lần truy nã đã trả hôm nay (ngày GMT+7 theo đồng hồ nhân vật; đã qua ngày mà chưa đếm thì 0)</summary>
         public double BountyToday() { var m = C.Mats; return m == null || m[Economy.K_BOUNTY_DAY] != Economy.DayOf(C.Epoch) ? 0 : Math.Max(0, m[Economy.K_BOUNTY_N]); }
-        /// <summary>Lý do chưa nhận được truy nã mới (đang có lệnh, đủ số lần hôm nay); null là nhận được khi đứng cạnh Bổ đầu</summary>
-        public string BountyWhy() => C.Bounty.On ? "Đang có một lệnh truy nã chưa trả." : BountyToday() >= Economy.BOUNTY_DAY ? $"Hôm nay đã trả đủ {Js.Num(Economy.BOUNTY_DAY)} lần truy nã, mai quay lại." : null;
+        /// <summary>Lý do chưa nhận được truy nã mới (đang có lệnh); null là nhận được khi đứng cạnh Bổ đầu. Không giới hạn số lần mỗi ngày (26/12/2026)</summary>
+        public string BountyWhy() => C.Bounty.On ? "Đang có một lệnh truy nã chưa trả." : null;
         /// <summary>Thứ tự trong ngày của lệnh truy nã đang nhận (1 là lần đầu); lệnh nhận trước khi có giới hạn ngày thì 0</summary>
         public double BountyNth() => C.Mats == null ? 0 : Math.Max(0, C.Mats[Economy.K_BOUNTY_NTH]);
         /// <summary>Lần thứ a trong ngày là lần lớn: bội của Economy.BOUNTY_BIG</summary>
         public static bool BountyBig(double a) => a > 0 && a % Economy.BOUNTY_BIG == 0;
-        /// <summary>Qua ngày thì số lần đã trả về 0</summary>
+        /// <summary>Qua ngày thì số lần đã trả về 0; lệnh đang nhận không bị hủy, trả sau nửa đêm thì tính là lần của ngày mới (TurnInBounty)</summary>
         void BountyDay()
         {
             var c = C; if (c.Mats == null) c.Mats = new JsMap<double>(); var m = c.Mats; double day = Economy.DayOf(c.Epoch);
@@ -324,7 +324,7 @@ namespace LacKiem.Sim
             BountyDay(); double a = BountyToday() + 1; c.Mats[Economy.K_BOUNTY_NTH] = a;
             c.Bounty.On = true; c.Bounty.Map = m.Id; c.Bounty.Mob = cp.Mob; c.Bounty.N = 0;
             c.Bounty.Need = BountyBig(a) ? Economy.BOUNTY_BIG_KILL * a : Rng.Int(Economy.BOUNTY_KILL_MIN, Economy.BOUNTY_KILL_MAX);
-            Log($"Nhận truy nã lần {Js.Num(a)}/{Js.Num(Economy.BOUNTY_DAY)} hôm nay: {Js.Num(c.Bounty.Need)} {World.MOBS[cp.Mob].Name}.", "quest"); Rev++; return true;
+            Log($"Nhận truy nã lần {Js.Num(a)} hôm nay: {Js.Num(c.Bounty.Need)} {World.MOBS[cp.Mob].Name}.", "quest"); Rev++; return true;
         }
         /// <summary>
         /// Thưởng nếu trả lệnh đang nhận lúc này: kinh nghiệm bằng số con phải hạ nhân kinh nghiệm một con quái cùng cấp nhân vật; lần lớn

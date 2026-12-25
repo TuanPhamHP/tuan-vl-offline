@@ -850,7 +850,7 @@ namespace LacKiem.Runtime
                 var bo = c.Bounty;
                 SetText(bountyTxt, !bo.On ? "Chưa nhận truy nã."
                     : bo.N >= bo.Need ? $"Đủ số truy nã {World.MOBS[bo.Mob]?.Name}, về trấn trả." : $"{World.MOBS[bo.Mob]?.Name}: {Fmt.Num(bo.N)}/{Fmt.Num(bo.Need)}");
-                SetText(bountyDay, $"Hôm nay đã trả {Fmt.Num(g.BountyToday())}/{Fmt.Num(Economy.BOUNTY_DAY)} lần");
+                SetText(bountyDay, $"Hôm nay đã trả {Fmt.Num(g.BountyToday())} lần");
                 string hl = bot.Hunt ? "Dừng" : "Bắt đầu"; if (bountyBtn.text != hl) bountyBtn.text = hl;
             }
         }

@@ -1,6 +1,6 @@
-// Truy nã (chủ dự án 25/12/2026, Economy.BOUNTY_*): mỗi ngày trả tối đa 50 lần, lần bội của 5 phải hạ 20 × số lần con và thêm
-// 22 bạc × số lần, kinh nghiệm bằng số con phải hạ nhân kinh nghiệm một con quái cùng cấp; auto tự làm truy nã (Bot.Hunt), dừng khi
-// người chơi tự đi hay đã đủ lượt trong ngày.
+// Truy nã (chủ dự án 25/12/2026, Economy.BOUNTY_*): không giới hạn số lần mỗi ngày (26/12/2026), bộ đếm về 0 lúc 00:00 và lệnh dở qua
+// nửa đêm tính cho ngày mới; lần bội của 5 phải hạ 20 × số lần con và thêm 22 bạc × số lần, kinh nghiệm bằng số con phải hạ nhân kinh
+// nghiệm một con quái cùng cấp; auto tự làm truy nã (Bot.Hunt), dừng khi người chơi tự đi.
 using System;
 using LacKiem.Bot;
 using LacKiem.Core;
@@ -27,11 +27,12 @@ namespace LacKiem.Tests
         static double NextMidnight(Game g) => (Economy.DayOf(g.C.Epoch) + 1) * 86400e3 - Economy.TZ_OFFSET_H * 3600e3;
 
         [Test]
-        public void NamMuoiLanMoiNgayVaLenhLon()
+        public void KhongGioiHanLanMoiNgayVaLenhLon()
         {
             var g = NewGame(); var c = g.C;
             Assert.AreEqual(Economy.Vang(1) + Economy.Bac(76), Economy.Bac(22 * 50), "lần 50 thêm 1.100 bạc, tức 1 vàng 76 bạc");
-            for (int a = 1; a <= Economy.BOUNTY_DAY; a++)
+            // Không giới hạn số lần mỗi ngày (chủ dự án 26/12/2026): quá lần 50 vẫn nhận được, lần lớn vẫn theo bội của 5
+            for (int a = 1; a <= 55; a++)
             {
                 AtBounty(g); Assert.IsTrue(g.AcceptBounty(), "lần " + a); Assert.AreEqual(a, g.BountyNth());
                 var b = c.Bounty;
@@ -43,13 +44,27 @@ namespace LacKiem.Tests
                 double m0 = c.Money; Assert.IsTrue(g.TurnInBounty()); Assert.AreEqual(m0 + r.Money, c.Money);
                 Assert.AreEqual(a, g.BountyToday()); Assert.AreEqual(0, g.BountyNth(), "trả xong thì xóa thứ tự");
             }
-            AtBounty(g); Assert.IsFalse(g.AcceptBounty(), "lần thứ 51 trong ngày");
-            StringAssert.Contains("đủ 50", g.BountyWhy());
             // Qua 00:00 giờ Việt Nam: đếm lại từ lần 1
             double mid = NextMidnight(g);
-            c.Epoch = mid - 1000; Assert.AreEqual(50, g.BountyToday(), "23:59:59 vẫn là hôm nay");
+            c.Epoch = mid - 1000; Assert.AreEqual(55, g.BountyToday(), "23:59:59 vẫn là hôm nay");
             c.Epoch = mid + 1000; Assert.AreEqual(0, g.BountyToday()); Assert.IsNull(g.BountyWhy());
-            Assert.IsTrue(g.AcceptBounty()); Assert.AreEqual(1, g.BountyNth());
+            AtBounty(g); Assert.IsTrue(g.AcceptBounty()); Assert.AreEqual(1, g.BountyNth());
+        }
+
+        [Test]
+        public void LenhDoQuaNuaDemTinhChoNgayMoi()
+        {
+            // Lệnh lần 37 của ngày n mà 00:02 ngày n+1 mới xong: không bị hủy, trả thì tính là lần 1 của ngày n+1 (chủ dự án 26/12/2026)
+            var g = NewGame(); var c = g.C;
+            c.Mats[Economy.K_BOUNTY_DAY] = Economy.DayOf(c.Epoch); c.Mats[Economy.K_BOUNTY_N] = 36;
+            AtBounty(g); Assert.IsTrue(g.AcceptBounty()); Assert.AreEqual(37, g.BountyNth());
+            c.Epoch = NextMidnight(g) + 2 * 60e3;
+            for (int i = 0; i < 20; i++) { g.Tick(0.05); g.Events.Clear(); }
+            Assert.IsTrue(c.Bounty.On, "qua nửa đêm mà lệnh đang làm bị hủy");
+            Assert.AreEqual(0, g.BountyToday(), "qua nửa đêm bộ đếm về 0");
+            c.Bounty.N = c.Bounty.Need; AtBounty(g); Assert.IsTrue(g.TurnInBounty());
+            Assert.AreEqual(1, g.BountyToday(), "trả sau nửa đêm tính là lần 1 của ngày mới");
+            AtBounty(g); Assert.IsTrue(g.AcceptBounty()); Assert.AreEqual(2, g.BountyNth());
         }
 
         [Test]
@@ -81,9 +96,9 @@ namespace LacKiem.Tests
             Assert.IsTrue(b.Hunt, "auto tự dừng truy nã giữa chừng"); Assert.LessOrEqual(stuck, 1, "auto bị kẹt khi làm truy nã");
             // Người chơi tự di chuyển: dừng hẳn, không chỉ nhường tay lái
             b.Moved(); Assert.IsFalse(b.Hunt); Assert.IsFalse(b.On);
-            // Đã đủ 50 lần hôm nay thì không bắt đầu được
-            c.Bounty.On = false; c.Mats[Economy.K_BOUNTY_DAY] = Economy.DayOf(c.Epoch); c.Mats[Economy.K_BOUNTY_N] = Economy.BOUNTY_DAY;
-            StringAssert.Contains("đủ 50", b.StartHunt()); Assert.IsFalse(b.On);
+            // Không giới hạn số lần mỗi ngày (26/12/2026): đã trả 60 lần hôm nay vẫn bắt đầu được
+            c.Bounty.On = false; c.Mats[Economy.K_BOUNTY_DAY] = Economy.DayOf(c.Epoch); c.Mats[Economy.K_BOUNTY_N] = 60;
+            Assert.IsNull(b.StartHunt()); Assert.IsTrue(b.On && b.Hunt);
         }
     }
 }

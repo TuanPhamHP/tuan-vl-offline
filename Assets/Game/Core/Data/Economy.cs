@@ -206,11 +206,12 @@ namespace LacKiem.Data
         /// <summary>Linh thạch khóa thưởng khi trả truy nã, trả nhiệm vụ chính</summary>
         public const double STONE_BOUNTY = 1;
         /// <summary>
-        /// Truy nã (chủ dự án 25/12/2026): mỗi ngày (GMT+7) trả tối đa BOUNTY_DAY lần. Lần thứ a là bội của BOUNTY_BIG thì phải hạ
+        /// Truy nã (chủ dự án 25/12/2026; 26/12/2026 bỏ giới hạn số lần mỗi ngày): bộ đếm lần trong ngày (GMT+7) về 0 lúc 00:00, lệnh đang làm
+        /// dở qua nửa đêm vẫn giữ và trả sau nửa đêm thì tính là lần của ngày mới. Lần thứ a là bội của BOUNTY_BIG thì phải hạ
         /// BOUNTY_BIG_KILL × a con và trả thêm BOUNTY_BIG_BAC × a bạc; lần khác hạ BOUNTY_KILL_MIN tới BOUNTY_KILL_MAX con. Kinh nghiệm
         /// bằng số con phải hạ nhân kinh nghiệm một con quái cùng cấp nhân vật (World.MobXp)
         /// </summary>
-        public const double BOUNTY_DAY = 50, BOUNTY_BIG = 5, BOUNTY_BIG_KILL = 20, BOUNTY_BIG_BAC = 22, BOUNTY_KILL_MIN = 20, BOUNTY_KILL_MAX = 30;
+        public const double BOUNTY_BIG = 5, BOUNTY_BIG_KILL = 20, BOUNTY_BIG_BAC = 22, BOUNTY_KILL_MIN = 20, BOUNTY_KILL_MAX = 30;
         /// <summary>Khóa trong c.Mats (không đổi hình dạng save): ngày GMT+7 của bộ đếm, số lần đã trả hôm đó, thứ tự trong ngày của truy nã đang nhận</summary>
         public const string K_BOUNTY_DAY = "truy_na_ngay", K_BOUNTY_N = "truy_na_lan", K_BOUNTY_NTH = "truy_na_thu";
         public static double StoneQuest(double questIdx) => 2 + Math.Floor(questIdx / 3);
