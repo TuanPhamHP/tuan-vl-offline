@@ -167,6 +167,7 @@ namespace LacKiem.Sim
             if (!Dead || Bf != null) return; var c = C; double cost = ReviveCost();
             // Kiếm Đãng Yến Vân: gục trong trận thì hồi sinh ở khu chết (Game.YenVan.cs), không về thành
             if (InYenVan) { YvRevive(); return; }
+            if (InVkt) { VktRevive(); return; }
             if (here && c.Money >= cost) { c.Money -= cost; var p = Player; p.State = "idle"; p.Hp = p.St.HpMax * 0.6; p.Mp = p.St.MpMax * 0.6; Rev++; return; }
             // Về thành gần nhất của map đang đứng (MapDef.Hub); đang ở thành thì hồi sinh ngay tại thành đó
             Player.Hp = 0; Enter(World.HubOf(Map.Def.Id)); Player.Hp = Player.St.HpMax;

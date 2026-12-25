@@ -91,12 +91,20 @@ namespace LacKiem.Data
         public static readonly double MAP_SIDE_K = Math.Sqrt(6) * 2;
         /// <summary>Số bãi quái mỗi map ngoài nhân hệ số này: lượng quái gấp 3 (18/12/2026).</summary>
         public const int CAMP_MULT = 3;
-        /// <summary>Số quái mỗi bãi (chủ dự án 19/12/2026: thêm 1 con, trước là 5)</summary>
-        public const int CAMP_SIZE = 6;
+        /// <summary>Số quái mỗi bãi (chủ dự án 25/12/2026: gấp 1,5 làm tròn xuống để luyện công nhanh, trước là 6; 19/12/2026 từ 5 lên 6)</summary>
+        public const int CAMP_SIZE = 9;
         /// <summary>Bán kính một bãi quái, ô (19/12/2026: quái đứng tản ra, bãi rộng gấp đôi, trước là 3,4)</summary>
         public const double CAMP_R = 6.8;
         /// <summary>Quái đuổi xa chỗ sinh tới chừng này ô thì bỏ về (19/12/2026: gấp đôi, trước là 12 và 15 cho boss)</summary>
         public const double LEASH = 24, LEASH_BOSS = 30;
+        /// <summary>
+        /// Quái bãi (có Camp) đuổi xa gấp đôi LEASH và phát hiện người chơi xa gấp AGGRO_K lần MobDef.Aggro (chủ dự án 25/12/2026: luyện công
+        /// nhanh hơn; bản gấp 3 làm Côn Lôn, Thúy Yên bị vây chết hàng trăm lần trong sim 64 giờ). Boss map, quái phó bản, nhiệm vụ, canh giữ
+        /// giữ tầm cũ.
+        /// </summary>
+        public const double CAMP_LEASH = LEASH * 2, AGGRO_K = 2;
+        /// <summary>Quái bãi chết thì sau ngẫu nhiên trong khoảng này (giây) sinh lại (chủ dự án 25/12/2026: nhanh gấp 1,5, trước là 11 tới 18)</summary>
+        public const double RESPAWN_MIN = 11 / 1.5, RESPAWN_MAX = 18 / 1.5;
 
         public static readonly JsMap<MapDef> MAP = MapIndex();
         static JsMap<MapDef> MapIndex()

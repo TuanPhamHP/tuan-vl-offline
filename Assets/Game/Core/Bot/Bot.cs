@@ -764,14 +764,21 @@ namespace LacKiem.Bot
         /* ---------- Ngoài bãi ---------- */
         // Bot giang hồ nằm trong Mobs (người chơi được đánh) nhưng chưa giao chiến thì không tính là đang đánh mình
         List<Actor> Attackers() { var g = G; var p = g.Player; return g.Mobs.FindAll(m => m.Hp > 0 && m.Target != 0 && m.Returning != true && !g.IsProp(m) && g.PkAutoOk(m) && Dist(m.X, m.Y, p.X, p.Y) < 10); }
+        /// <summary>
+        /// Bị đánh liên tục quá chừng này giây (bãi 9 con, quái hồi nhanh gấp 1,5, phát hiện xa gấp đôi: chủ dự án 25/12/2026) mà máu còn
+        /// trên BUSY_HP thì vẫn đi làm việc ở chỗ khác (về trấn, đổi bãi, tới bãi hay vật nhiệm vụ); không thì auto đánh mãi một bãi
+        /// </summary>
+        const double BUSY_LEAVE = 12, BUSY_HP = 0.5; double busyT = 0;
         void DoField(double dt)
         {
             var g = G; var c = g.C; var p = g.Player; var f = Cfg; var go = Simple ? Stay() : GoalOf(); var at = Attackers();
             if (CheckStuck(dt)) return;
             if (f.Dodge && Dodge()) return;
-            // Về thành hoặc đổi bãi khi đã rảnh tay (chỉ khi auto được làm việc ngoài đánh quái)
+            busyT = at.Count == 0 ? 0 : busyT + dt;
+            bool push = !Simple && busyT > BUSY_LEAVE && p.Hp > p.St.HpMax * BUSY_HP && !at.Exists(m => m.Def.Boss == true);
+            // Về thành hoặc đổi bãi khi đã rảnh tay (chỉ khi auto được làm việc ngoài đánh quái), hoặc khi bị đánh không dứt (push)
             // Trong trận lôi đài không về thành, không đổi bãi: rời đài là thua
-            if (!Simple && g.Duel == null && (at.Count == 0 || (Chars.PotTotal(c, "hp") == 0 && p.Hp < p.St.HpMax * 0.35)))
+            if (!Simple && g.Duel == null && (at.Count == 0 || push || (Chars.PotTotal(c, "hp") == 0 && p.Hp < p.St.HpMax * 0.35)))
             {
                 var why = WhyTown(out var town); if (why != "") { if (why != townWhy) g.Log("Về trấn: " + why + ".", "bot"); townWhy = why; Set("Về trấn: " + why); g.Travel(town ?? World.HubOf(g.Map.Def.Id)); return; }
                 townWhy = "";
@@ -787,11 +794,41 @@ namespace LacKiem.Bot
             }
             else resting = false;
             if (Flee(go, at)) return;
+            // Bị đánh không dứt ở chỗ không phải bãi, vật nhiệm vụ: đi tiếp tới đó (quái đuổi theo thì đánh ở đó); không thì một giây sau xét lại
+            if (push && g.Duel == null && FarFromGoal(go, at)) { Roam(go); return; }
+            if (push) busyT = BUSY_LEAVE - 1;
+            if (HoldObj(go)) return;
             var t = PickTarget(go, at);
             if (t != null && t.Id != chaseId) { chaseId = t.Id; chaseT = 0; }
             else if (t != null && t.Target == 0) { chaseT += dt; if (chaseT > 14) { mobBan[t.Id] = g.C.Clock + 30; g.Stop(); return; } }
             if (t != null) { Set("Đánh " + t.Name + " cấp " + Js.Num(t.Lvl)); roamCamp = -1; if (!CheckNoDamage(t, dt)) Fight(t, at); return; }
             Roam(go);
+        }
+
+        /// <summary>Đích của auto ở map này mà chưa tới: vật nhiệm vụ còn xa, hoặc quái nhiệm vụ không có trong số đang đánh mình và bãi của nó còn xa</summary>
+        bool FarFromGoal(Goal go, List<Actor> at)
+        {
+            var g = G; var p = g.Player; if (go.Map != g.Map.Def.Id) return false;
+            if (go.Pt != null) return Dist(go.Pt.X, go.Pt.Y, p.X, p.Y) > 1.2;
+            if (string.IsNullOrEmpty(go.Mob) || at.Exists(m => m.Def.Id == go.Mob)) return false;
+            // Boss nhiệm vụ đã ra mà hang còn xa: Roam đi thẳng tới hang
+            if (go.Boss) { var b = g.Map.Def.Boss; return b != null && b.Mob == go.Mob && g.Map.Boss != null && g.BossReadyIn(b.Mob) <= 0 && Dist(g.Map.Boss.X, g.Map.Boss.Y, p.X, p.Y) > 14; }
+            bool has = false;
+            foreach (var cp in g.Map.Camps) { if (cp.Mob != go.Mob) continue; has = true; if (Dist(cp.X, cp.Y, p.X, p.Y) < cp.R + 3) return false; }
+            return has;
+        }
+
+        /// <summary>
+        /// Đứng sát vật điều tra, tới nơi (đứng yên 1 giây là xong, Game.TickQuest) mà máu còn trên BUSY_HP: đứng yên cho xong, quái đang
+        /// đánh thì chịu đòn. Bãi quái hồi nhanh (25/12/2026) thì auto cứ đuổi theo cung thủ ra khỏi vòng 1,5 ô, mãi không xong bước
+        /// </summary>
+        bool HoldObj(Goal go)
+        {
+            var g = G; var p = g.Player; if (go.Pt == null || go.Map != g.Map.Def.Id || p.Hp < p.St.HpMax * BUSY_HP) return false;
+            var o = g.Qobjs.Find(x => x.Quest == go.Quest && (x.Kind == "interact" || x.Kind == "reach") && Dist(x.X, x.Y, p.X, p.Y) < 1.4);
+            if (o == null) return false;
+            if (g.Order != null || p.Path.Count > 0) g.Stop();
+            Set(go.Label); return true;
         }
 
         /// <summary>Lỡ chạm boss chưa đủ sức đánh thì chạy khỏi lãnh địa của nó</summary>
@@ -868,8 +905,12 @@ namespace LacKiem.Bot
             if (Hunt && !string.IsNullOrEmpty(go.Mob) && m.Def.Id == go.Mob) return true;
             if (m.Elite == true && m.Lvl > G.C.Lvl + 1 - Caution) return false;
             if (!string.IsNullOrEmpty(go.Mob) && !go.Boss && m.Def.Id != go.Mob) return false;
+            // Quái thấp hơn quá GREY_LVL cấp (cùng ngưỡng quái thôi phát hiện xa ở Game.TickMob) không tự đi đánh, trừ quái nhiệm vụ:
+            // bãi đông, hồi nhanh (25/12/2026) thì auto đi ngang bãi Heo rừng cấp 1 tới hang boss cứ đánh mãi không tới
+            if (G.C.Lvl - m.Lvl > GREY_LVL && m.Def.Id != go.Mob) return false;
             return m.Lvl <= MaxLvl() + (!string.IsNullOrEmpty(go.Mob) ? 1 : 0);
         }
+        const double GREY_LVL = 8;
         Actor PickTarget(Goal go, List<Actor> at)
         {
             var g = G; var p = g.Player; var f = Cfg; var cur = g.Order != null ? g.Mobs.Find(m => m.Id == g.Order.Target && m.Hp > 0 && m.Returning != true) : null;

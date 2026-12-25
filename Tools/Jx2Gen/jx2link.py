@@ -808,6 +808,22 @@ def tangkiem(maps, npcs):
         kd = NTb.kind.get(zh, {})
         npcs.append({'id': 'jx%d_sp%d' % (mid, route), 'name': vi, 'zh': zh, 'role': 'suphu', 'map': mid, 'x': p[0], 'y': p[1],
                      'model': sp_over.get(zh) or kd.get('model'), 'scale': kd.get('scale', 1.0), 'female': kd.get('female', False) or '师太' in zh})
+    # Hắc Tổng Quản Nhật Nguyệt Thần Giáo (autoexec.lua new_task_npc_create2: mẫu Thần giáo Hắc Tổng Quản, Phượng Tường 500 (1699, 3059)): lối vào
+    # Vạn Kiếm Trũng (Data/VanKiemTrung.cs). Model theo kiểu hiển thị 管家 của mẫu (vkt_models.tsv)
+    vk_model = None
+    vk_tsv = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vkt_models.tsv')
+    if os.path.exists(vk_tsv):
+        for ln in open(vk_tsv, encoding='utf8'):
+            c = ln.rstrip('\n').split('\t')
+            if c[0] == '管家' and len(c) > 1 and c[1]: vk_model = c[1]
+    m = maps.get(500)
+    if m is not None:
+        geo = W.Geo(m.d['pw'], m.d['ph'])
+        used = {(int(q['x']), int(q['y'])) for q in npcs if q['map'] == 500}
+        p = free_spot(m, W.cell_sim(geo, m.d['rect'], 1699, 3059), used)
+        if p is not None:
+            npcs.append({'id': 'jx500_vkt', 'name': 'Hắc Tổng Quản', 'zh': '神教黑总管', 'role': 'vkt', 'map': 500, 'x': p[0], 'y': p[1],
+                         'model': vk_model, 'scale': 1.0, 'female': False})
     L = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/jx2world.py link --batch 3 (Tools/Jx2Gen/jx2link.py, hàm tangkiem).',
          '// Điểm quái các ải Tàng Kiếm Sơn Trang từ settings/藏剑山庄/spawner/cangjian_spawner.txt của server JX2, đổi ra ô sim của map ải.',
          'namespace LacKiem.Data', '{',

@@ -168,8 +168,11 @@ namespace LacKiem.Tests
         {
             var g = Bf(); var c = g.C;
             void Near(string id) { var n = World.Npc(id); Assert.IsNotNull(n, id); g.Enter(n.Map, new Pt(n.X, n.Y)); g.Player.X = n.X; g.Player.Y = n.Y + 1; g.Events.Clear(); }
-            // Bảng: 33 dòng giá, cặp Tướng Quân → Thương Ưng theo server
-            Assert.AreEqual(33, TrangBiBoCtGen.COSTS.Length); Assert.IsTrue(TrangBiBoCt.PairsOf("100_2241").Exists(p => p.Recipe == "17" && p.To == "100_30033"));
+            // Bảng: 37 dòng giá, cặp Tướng Quân → Thương Ưng theo server
+            Assert.AreEqual(37, TrangBiBoCtGen.COSTS.Length);
+            // 35, 36 có hai cách trả: Huân chương anh hùng hay Lôi Hổ Tinh Phách (thưởng Vạn Kiếm Trũng)
+            var two = TrangBiBoCt.PairsOf("103_30033").FindAll(p => p.Recipe == "35"); Assert.AreEqual(2, two.Count);
+            Assert.IsTrue(two.Exists(p => TrangBiBoCt.CostOf(p).Mats.Contains(TrangBiBoCt.LHTP)) && two.Exists(p => TrangBiBoCt.CostOf(p).Mats.Contains(VanSuc.HUAN_CHUONG))); Assert.IsTrue(TrangBiBoCt.PairsOf("100_2241").Exists(p => p.Recipe == "17" && p.To == "100_30033"));
             // 17 ở Học trò Thợ rèn Lưu: chiến bào Tướng Quân +7 trong hành trang, 13 Thiên Cang, 13 Thiên Môn, 3 Nữ Oa, 60 Thiên Thạch Tinh Thạch, 6.000 vàng
             Near(TrangBiBo.UP_NPC);
             var tq = Items.FromTpl(Jx2Items.Get("100_2241"), c.NextId++, c.Sect); c.Bag.Add(tq); tq.Plus = 7;

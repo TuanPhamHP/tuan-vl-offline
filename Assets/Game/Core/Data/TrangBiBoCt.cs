@@ -17,6 +17,8 @@ namespace LacKiem.Data
         public const string TTTT = "thien_thach_tinh_thach", TUI_TTTT = "tui_tttt", CUU_THIEN = "cuu_thien_vo_cuc_don", BKHB_TRONG = "bk_hong_bao_trong",
             BKHB = "bk_hong_bao", DINH_HON = "dinh_hon_tttt", NGAN_PHIEU = "hk_ngan_phieu", XU = "vat_pham_xu", PHI_YEN = "phi_yen_thach",
             THIEN_QUAI = "thien_quai_thach", TINH_HOA = "hoa_phung_tinh_hoa";
+        /// <summary>Lôi Hổ Tinh Phách 2,1,30614: rơi ở Rương Bạc, lá trả phí Vạn Kiếm Trũng (VanKiemTrungCards), cách trả thứ hai của công thức 35, 36</summary>
+        public const string LHTP = "loi_ho_tinh_phach";
         /// <summary>Khóa giả trong bảng giá cho điểm tích lũy chiến trường (Char.MeritSpend, task 707 của server)</summary>
         public const string DIEM = "diem_tich_luy";
         /// <summary>

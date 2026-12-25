@@ -26,16 +26,18 @@ namespace LacKiem.Sim
         public static string CtMatName(string id) => id == TrangBiBoCt.DIEM ? "điểm tích lũy chiến trường" : ItemLooks.Goods(id)?.Name ?? id;
 
         /// <summary>Cặp nâng của món it ở NPC npcId (công thức làm ở đó; Hỏa Phụng theo lưu phái người chơi); null nếu không nâng được ở đó</summary>
-        public CtUpPair CtPairOf(Item it, string npcId)
+        public CtUpPair CtPairOf(Item it, string npcId) { var l = CtPairsOf(it, npcId); return l.Count > 0 ? l[0] : null; }
+        /// <summary>Mọi cặp nâng được món it ở NPC npcId (công thức 35, 36 có hai cách trả: Huân chương anh hùng hay Lôi Hổ Tinh Phách)</summary>
+        public List<CtUpPair> CtPairsOf(Item it, string npcId)
         {
-            if (it?.T == null) return null;
+            var r = new List<CtUpPair>(); if (it?.T == null) return r;
             foreach (var p in TrangBiBoCt.PairsOf(it.T))
             {
                 if (!CtAtNpc(p.Recipe, npcId) || TrangBiBoCt.CostOf(p) == null) continue;
                 if (!string.IsNullOrEmpty(p.Route) && TrangBiBoCt.BranchOfRoute(p.Route) != C.Branch) continue;
-                return p;
+                r.Add(p);
             }
-            return null;
+            return r;
         }
         /// <summary>Tỉ lệ thành công (phần trăm) của cặp p với món it: tỉ lệ bảng, cộng thưởng cường hóa và công trạng ở 25, 26</summary>
         public double CtRate(CtUpPair p, Item it)
@@ -55,9 +57,9 @@ namespace LacKiem.Sim
             return string.Join(", ", parts) + need + (r < 100 ? ", thành công " + Js.Num(r) + "%" : "");
         }
         /// <summary>Vì sao chưa nâng được món it ở NPC npcId; null là nâng được</summary>
-        public string CtUpWhy(Item it, string npcId)
+        public string CtUpWhy(Item it, string npcId, CtUpPair pick = null)
         {
-            var c = C; var p = CtPairOf(it, npcId); if (p == null) return "Món này không nâng được ở đây.";
+            var c = C; var p = pick ?? CtPairOf(it, npcId); if (p == null || !CtPairsOf(it, npcId).Contains(p)) return "Món này không nâng được ở đây.";
             var cost = TrangBiBoCt.CostOf(p); var tp = Jx2Items.Get(it.T);
             if (!NearNpc(npcId)) return "Phải đứng gần " + (World.Npc(npcId)?.Name ?? "người nâng đồ") + ".";
             bool worn = TrangBiBoCt.Worn(p.Recipe);
@@ -73,10 +75,10 @@ namespace LacKiem.Sim
         /// thức của cửa hàng). Trượt: 25, 26, 28 mất một nguyên liệu (TrangBiBoCt.FailLoss), 37, 38 mất hết nguyên liệu và được 1 Hỏa Phụng Tinh Hoa,
         /// món gốc giữ nguyên. Trả món ra, hoặc null khi trượt hay không nâng được
         /// </summary>
-        public Item CtUp(Item it, string npcId)
+        public Item CtUp(Item it, string npcId, CtUpPair pick = null)
         {
-            if (CtUpWhy(it, npcId) != null) return null;
-            var c = C; var p = CtPairOf(it, npcId); var cost = TrangBiBoCt.CostOf(p); var to = Jx2Items.Get(p.To);
+            if (CtUpWhy(it, npcId, pick) != null) return null;
+            var c = C; var p = pick ?? CtPairOf(it, npcId); var cost = TrangBiBoCt.CostOf(p); var to = Jx2Items.Get(p.To);
             double rate = CtRate(p, it); c.Money -= TrangBiBo.Money(cost.Vang);
             if (rate < 100 && TbbRng.Next() * 100 >= rate)
             {

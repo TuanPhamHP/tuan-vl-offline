@@ -537,6 +537,22 @@ if os.path.exists(YV_GEN):
         fh.write('# kiểu hiển thị server\tLook.Model\ttỉ lệ dáng\tkiểu hiển thị dùng\tđoán gần nghĩa\n')
         for r in yv_rows: fh.write('\t'.join(r) + '\n')
 
+# Vạn Kiếm Trũng (gen_vkt.py): model các mẫu NPC của phó bản (cột Res của Assets/Game/Core/Data/VanKiemTrungGen.cs) vào danh sách nhập, gói
+# của map 6020 nếu chưa map nào dùng; ghi Tools/Jx2Gen/vkt_models.tsv như yenvan_models.tsv. Thứ tự chạy: gen_vkt.py, gen_npcs.py, gen_vkt.py
+VKT_GEN = os.path.join(ROOT, 'Assets/Game/Core/Data/VanKiemTrungGen.cs')
+VKT_TSV = os.path.join(ROOT, 'Tools/Jx2Gen/vkt_models.tsv')
+if os.path.exists(VKT_GEN):
+    vk_rows = []
+    for res in sorted(set(re.findall(r'Res = "([^"]+)"', open(VKT_GEN, encoding='utf8').read()))):
+        dn, guess = disp_of(res, npc=True)
+        m, hk = look_model(dn) if dn else (None, 1.0)
+        if m:
+            k = m.split(':')[1]; MODELS[k]['first'] = min(MODELS[k]['first'], 6020); MODELS[k]['kind'] = MODELS[k]['kind'] or 'npc'
+        vk_rows.append((res, m or '', num(hk), dn or '', '1' if guess else '0'))
+    with open(VKT_TSV, 'w', encoding='utf8') as fh:
+        fh.write('# kiểu hiển thị server\tLook.Model\ttỉ lệ dáng\tkiểu hiển thị dùng\tđoán gần nghĩa\n')
+        for r in vk_rows: fh.write('\t'.join(r) + '\n')
+
 L = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/gen_npcs.py (nguồn và quy ước ghi ở đầu script đó).',
      '// Quái và NPC gốc của client JX2 offline; số liệu chiến đấu là hệ số nhân đường cong quái sẵn có của game (World.MobHp, MobAtk, MobXp).',
      'using System.Collections.Generic;', 'using LacKiem.Core;', '', 'namespace LacKiem.Data', '{',

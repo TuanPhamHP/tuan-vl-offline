@@ -476,6 +476,7 @@ namespace LacKiem.Runtime
             var dun = g.Dungeon;
             // Kiếm Đãng Yến Vân: dòng riêng (HudYenVan.cs), không dùng chữ của Tàng Kiếm
             if (dun != null && dun.Id == YenVan.ID) { rows.Add((YvTrackTitle(g, dun), YvTrackText(g, dun), dun.Done, null)); dun = null; }
+            if (dun != null && dun.Id == VanKiemTrung.ID) { rows.Add((VktTrackTitle(dun), VktTrackText(g, dun), dun.Done, null)); dun = null; }
             if (dun != null)
             {
                 var left = $"{(int)dun.Left / 60}:{(int)dun.Left % 60:00}"; string dt;
@@ -631,9 +632,13 @@ namespace LacKiem.Runtime
                 int n = 0;
                 foreach (var it in list)
                 {
-                    var p = g.CtPairOf(it, nid); if (p == null) continue; n++; var item = it; var why = g.CtUpWhy(it, nid); var to = Jx2Items.Get(p.To);
-                    body.Add(Btn("Nâng " + Items.ItemName(it) + (it.Plus > 0 ? " +" + Fmt.Num(it.Plus) : "") + " thành " + (to?.Name ?? p.To), () => { if (g.CtUp(item, nid) == null) { npcSay = g.CtUpWhy(item, nid) ?? npcSay; npcRev = -1; } }, why == null ? "#2d3a22" : "#3a2a1a"));
-                    Say("Cần " + g.CtCostText(p, it) + "." + (why != null ? " " + why : ""));
+                    // Công thức 35, 36 có hai cách trả: mỗi cách một nút
+                    foreach (var p in g.CtPairsOf(it, nid))
+                    {
+                        n++; var item = it; var pp = p; var why = g.CtUpWhy(it, nid, pp); var to = Jx2Items.Get(p.To);
+                        body.Add(Btn("Nâng " + Items.ItemName(it) + (it.Plus > 0 ? " +" + Fmt.Num(it.Plus) : "") + " thành " + (to?.Name ?? p.To), () => { if (g.CtUp(item, nid, pp) == null) { npcSay = g.CtUpWhy(item, nid, pp) ?? npcSay; npcRev = -1; } }, why == null ? "#2d3a22" : "#3a2a1a"));
+                        Say("Cần " + g.CtCostText(p, it) + "." + (why != null ? " " + why : ""));
+                    }
                 }
                 return n;
             }
@@ -840,6 +845,37 @@ namespace LacKiem.Runtime
                             body.Add(modes);
                         }
                         Say(YenVan.COND_SAY);
+                        break;
+                    // Vạn Kiếm Trũng (docs/thiet-ke/van-kiem-trung.md): Hắc Tổng Quản Nhật Nguyệt Thần Giáo ở Phượng Tường
+                    case VanKiemTrung.ROLE:
+                        Say(VanKiemTrung.SAY_HTQ);
+                        Say($"Đội hiện có {Fmt.Num(g.Allies.Count + 1)} người, {Fmt.Num(g.VktRoutes())} lưu phái; cần từ 5 người thuộc 5 lưu phái, ai cũng từ cấp {Fmt.Num(VanKiemTrungCards.ENTER_LVL)}. Tinh lực {Fmt.Num(g.TinhLucNow)}/{Fmt.Num(g.TinhLucMax)}, Thiên Kiêu Lệnh {Fmt.Num(g.TklHave())}.");
+                        body.Add(UiArt.Gold(g.Allies.Count == 0 ? "Gọi đội đủ lưu phái" : "Bổ sung đội đủ lưu phái", () => g.FormParty(Bots.PARTY_MAX - 1, VanKiemTrung.ROLE), 30, 13));
+                        {
+                            var modes = new VisualElement(); modes.style.flexDirection = FlexDirection.Row; modes.style.flexWrap = Wrap.Wrap; modes.style.marginTop = 4;
+                            foreach (int md in new[] { VanKiemTrung.NORMAL, VanKiemTrung.THIEN_KIEU })
+                            {
+                                int mode = md;
+                                string cost = mode == VanKiemTrung.THIEN_KIEU ? $"{Fmt.Num(VanKiemTrungCards.ENTER_TKL)} Thiên Kiêu Lệnh" : $"{Fmt.Num(VanKiemTrungCards.ENTER_ENERGY)} Tinh Lực";
+                                var mb = UiArt.Gold($"Vượt ải {VanKiemTrung.ModeName(mode)} ({cost})", () =>
+                                {
+                                    var why = g.VktWhy(mode);
+                                    if (why != null) { Toast(why); return; }
+                                    CloseNpc(); g.EnterVkt(mode);
+                                }, 32, 14);
+                                mb.SetEnabled(c.Lvl >= VanKiemTrungCards.ENTER_LVL); modes.Add(mb);
+                            }
+                            body.Add(modes);
+                        }
+                        // Nhiệm vụ ngày, tuần (gtask 85-88): nhận rồi mới đếm; đủ số lần thì trả ở đây
+                        for (int ti = 0; ti < VanKiemTrungCards.TASKS.Length; ti++)
+                        {
+                            int i = ti; var t = VanKiemTrungCards.TASKS[i];
+                            if (g.VktTaskDone(i)) { Say($"{t.Task}: đã trả {(VanKiemTrungCards.TaskWeekly(i) ? "tuần này" : "hôm nay")}."); continue; }
+                            if (!g.VktTaskHeld(i)) { if (g.VktTaskWhy(i) == null) body.Add(UiArt.Gold("Nhận: " + t.Task, () => g.VktTaskTake(i), 30, 13)); continue; }
+                            if (g.VktTaskClaimWhy(i) == null) body.Add(UiArt.Gold("Trả: " + t.Task, () => g.VktTaskClaim(i), 30, 13));
+                            else Say($"{t.Task}: {Fmt.Num(g.VktTaskN(i))}/{Fmt.Num(t.Times)} lần.");
+                        }
                         break;
                     case TangKiem.ROLE:
                         Say(TangKiem.NPC_SAY);

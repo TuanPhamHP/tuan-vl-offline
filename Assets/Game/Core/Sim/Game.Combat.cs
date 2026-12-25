@@ -1199,7 +1199,7 @@ namespace LacKiem.Sim
             if (pl.Hp > 0 && pl.St.KillHp > 0) HealPlayer(pl.St.KillHp);
             if (pl.Hp > 0 && pl.St.KillMp > 0) pl.Mp = Math.Min(pl.St.MpMax, pl.Mp + pl.St.KillMp);
             Emit(new KillEvent { Mob = d.Id, Name = m.Name, Boss = boss, X = m.X, Y = m.Y, Xp = xp, Lvl = m.Lvl });
-            if (m.Camp.HasValue) respawn.Add(new RespawnAt { Camp = m.Camp.Value, At = c.Clock + Rng.Range(11, 18) });
+            if (m.Camp.HasValue) respawn.Add(new RespawnAt { Camp = m.Camp.Value, At = c.Clock + Rng.Range(World.RESPAWN_MIN, World.RESPAWN_MAX) });
             if (boss) { bossId = 0; c.BossAt[d.Id] = c.Clock + (Map.Def.Boss?.Respawn ?? 200); Log("Đã hạ " + m.Name + ".", "good"); if (GhOn) GhReact("boss", m.Name); }
             // Thương Hải Châu: trùm từ cấp ThuongHai.BOSS_LV có thể cho viên chưa giám định (RNG riêng, chỉ khi người chơi đủ điều kiện)
             if (boss) PearlBoss(m);
@@ -1418,7 +1418,10 @@ namespace LacKiem.Sim
             if (Duel != null && Duel.Wait > 0 && m.Id == Duel.MobId) return;
             if (m.State == "dead") return;
             var p = Player; var d = m.Def; double dp = Dist(m.X, m.Y, p.X, p.Y);
-            if (!Tr(m.Target) && m.Returning != true && dp > 17) return; // xa quá thì đứng yên cho nhẹ máy
+            // Quái bãi phát hiện xa gấp World.AGGRO_K (chủ dự án 25/12/2026)
+            double seeK = m.Camp.HasValue ? World.AGGRO_K : 1;
+            // Xa quá thì đứng yên cho nhẹ máy; quái bãi có tầm phát hiện vượt 17 ô thì thức tới tầm đó
+            if (!Tr(m.Target) && m.Returning != true && dp > Math.Max(17, d.Aggro * seeK + 2)) return;
             TickBuffs(m, dt); if (m.Hp <= 0) return;
             if (HasStun(m)) { if (m.State != "idle") { m.State = "idle"; m.StateT = 0; } return; }
             m.AtkCd -= dt * AtkRate(m);
@@ -1445,7 +1448,7 @@ namespace LacKiem.Sim
             if (t != null && (t.Hp <= 0 || t.Kind == "mob" || Hidden(t))) { t = null; m.Target = 0; }
             if (t == null)
             {
-                double reach = d.Aggro * (p.Lvl - m.Lvl > 8 ? 0.4 : 1) + (m.Elite == true ? 1 : 0);
+                double reach = d.Aggro * seeK * (p.Lvl - m.Lvl > 8 ? 0.4 : 1) + (m.Elite == true ? 1 : 0);
                 var spot = Allies.Count > 0 ? MobSpot(m, reach) : !Dead && !Hidden(p) && dp < reach && ClearLine(m.X, m.Y, p.X, p.Y, 0.05) ? p : null;
                 if (spot != null) { Aggro(m, spot); t = spot; }
                 else
@@ -1455,7 +1458,7 @@ namespace LacKiem.Sim
                     return;
                 }
             }
-            if (Dist(m.X, m.Y, home.X, home.Y) > (d.Boss == true ? World.LEASH_BOSS : World.LEASH)) { m.Returning = true; m.Target = 0; m.Path = new List<Pt>(); m.StateT = 0; return; }
+            if (Dist(m.X, m.Y, home.X, home.Y) > (d.Boss == true ? World.LEASH_BOSS : m.Camp.HasValue ? World.CAMP_LEASH : World.LEASH)) { m.Returning = true; m.Target = 0; m.Path = new List<Pt>(); m.StateT = 0; return; }
             // Giãn bầy
             foreach (var o in Mobs)
                 if (o != m && o.Hp > 0 && Tr(o.Target))
