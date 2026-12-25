@@ -240,7 +240,7 @@ namespace LacKiem.Sim
 
         /// <summary>Số món hàng id trong hành trang (khóa lẫn không khóa) của vật liệu uẩn linh, Cổ Linh Thạch, Huân chương anh hùng, Ma Tinh</summary>
         public double TtMatHave(string id) => id == null ? 0 : GoodsAll(id);
-        /// <summary>Danh vọng task của ba tiệm danh vọng 3074–3076 (game chưa có, luôn 0: ThoiTrang.KeyPop)</summary>
+        /// <summary>Danh vọng task của ba tiệm danh vọng 3074–3076 (danh vọng ba phe, Game.DanhVong.cs, ghi ở c.Mats[ThoiTrang.KeyPop])</summary>
         public double TtFame(double task) => Math.Max(0, C.Mats?[ThoiTrang.KeyPop(task)] ?? 0);
 
         /// <summary>
@@ -255,7 +255,7 @@ namespace LacKiem.Sim
             if (u == null && ThoiTrang.GoodsOfJx(t) == null) return "Tiệm không bày món này.";
             if (u != null && !ThoiTrang.UlLive(u)) return "Uẩn linh này chưa có tác dụng.";
             if (n < 1 || n > (u != null ? 1 : x.Batch)) return "Mỗi lần đổi tối đa " + Js.Num(u != null ? 1 : x.Batch) + " món.";
-            if (x.Pop > 0 && TtFame(x.Pop) < x.PopMin) return "Cần danh vọng " + ThoiTrang.PopName(x.Pop) + " từ " + Js.Num(x.PopMin) + " (game chưa có danh vọng này).";
+            if (x.Pop > 0 && TtFame(x.Pop) < x.PopMin) return "Cần danh vọng " + ThoiTrang.PopName(x.Pop) + " từ " + Js.Num(x.PopMin) + ", đang có " + Js.Num(Math.Floor(TtFame(x.Pop))) + ".";
             foreach (var (jx, k) in x.Items)
             {
                 var g = ThoiTrang.GoodsOfJx(jx); if (g == null) return "Cần món đổi game chưa có.";

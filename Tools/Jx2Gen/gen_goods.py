@@ -219,6 +219,14 @@ GOODS += [
     ('loi_linh_chau', r'\image\item\other\coll_039a0.spr', 'Lôi Linh Châu'),
     ('dien_linh_chau', r'\image\item\other\蓝田玉a0.spr', 'Điện Linh Châu'),
     ('hoang_hoa_chi_tam', r'\image\item\other\orsilk_008a0.spr', 'Hoang Hỏa Chi Tâm'),
+    # Danh vọng ba phe (Data/DanhVong.cs, docs/thiet-ke/danh-vong.md mục 2.4), ô 125 tới 129: Lệnh Kỳ Tiêu Cục 2/1/31052, Lệnh Bài Lục Phiến Môn
+    # 31053, Độn Kiếm Tiêu Sư 31055, Mật Thư Lục Phiến Môn 31056, Hàng hóa bị mất 31057 (other.txt); Tín Vật Tụ Bảo Trai 31054 dùng chung ô 70
+    # vì cùng tranh 黄金虎纹收集卡 với Hoàng Kim Đại Ngân Phiếu
+    ('lenh_ky_tieu_cuc', r'\image\item\other\五行令旗a0.spr', 'Lệnh Kỳ Tiêu Cục'),
+    ('lenh_bai_luc_phien', r'\image\item\other\北绿林令a0.spr', 'Lệnh Bài Lục Phiến Môn'),
+    ('don_kiem_tieu_su', r'\image\item\other\桃木剑a0.spr', 'Độn Kiếm Tiêu Sư'),
+    ('mat_thu_luc_phien', r'\image\item\other\金玉页80.spr', 'Mật Thư Lục Phiến Môn'),
+    ('hang_hoa_bi_mat', r'\image\item\other\橙色华丽包裹a0.spr', 'Hàng hóa bị mất'),
 ]
 
 

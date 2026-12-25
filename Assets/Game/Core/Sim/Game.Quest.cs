@@ -37,6 +37,8 @@ namespace LacKiem.Sim
         {
             // Người giao, NPC, map của việc phải vào được ở thế giới đang chạy (World.QuestOpen): thế giới JX2 tắt việc của thế giới cũ
             var q = id != null ? Quests.QUEST[id] : null; var c = C; if (q == null || !World.QuestOpen(q) || c.Quests[id] != null || IsDone(id) || c.Lvl < q.Lvl) return false;
+            // Nhiệm vụ danh vọng ba phe: việc lặp ngày, tuần, cần mở danh vọng (Game.DanhVong.cs)
+            if (DanhVong.Is(q)) return DvCanAccept(q);
             if (!string.IsNullOrEmpty(q.After) && !IsDone(q.After)) return false;
             return q.Line != "main" || NextMain() == q;
         }
@@ -113,6 +115,7 @@ namespace LacKiem.Sim
         public bool TurnIn(string id)
         {
             var q = Quests.QUEST[id]; var c = C; if (q == null || !QuestReady(id) || !NearNpc(Quests.ToOf(q))) return false;
+            if (DanhVong.Is(q)) return DvTurnIn(q);
             int mi = Quests.MAIN.IndexOf(q); double st0 = mi >= 0 ? Economy.StoneQuest(mi) : 1;
             int pt = Economy.PotDropTier(q.Lvl, false); c.Quests.Delete(id); c.Qdone.Add(id); c.Money += q.Gold; c.LsK += st0; c.Iron += q.Iron ?? 0; c.Pots["hp"][pt] += q.Pots ?? 0;
             Log("Hoàn thành \"" + q.Name + "\": " + Js.Num(q.Xp) + " kinh nghiệm, " + Economy.Money(q.Gold) + ", " + Js.Num(st0) + " linh thạch khóa, " + Js.Num(q.Iron ?? 0) + " tinh thiết, " + Js.Num(q.Pots ?? 0) + " " + Economy.POTS["hp"][pt].Name + ", " + Js.Num(q.Fame) + " danh vọng.", "quest");

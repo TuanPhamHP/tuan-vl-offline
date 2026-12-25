@@ -281,7 +281,7 @@ namespace LacKiem.Data
         public static string MatKey(string id, bool locked) => (locked ? LOCK_KEY : FREE_KEY)[id] ?? (locked ? LOCK : "") + (MAT_ALIAS[id] ?? id);
 
         /// <summary>Món dùng được bằng nút "Dùng" trong Túi đồ (Game.UseGoods): hiện chỉ hai món đan ủy thác</summary>
-        public static bool Usable(string id) => ThoiTrang.IsGoods(id) || id == "banh_ngo" || id == Economy.PILL || id == KimXa.BAG || id == Economy.PILL_DAI || id == BAG_EXT_ITEM || id == DuaThu.CHEST || id == GiangHo.PK_PILL || id == NangDong.RUONG_TG || id == NangDong.RUONG_NC || Jx2Books.Usable(id) || TheLuc.Usable(id)
+        public static bool Usable(string id) => ThoiTrang.IsGoods(id) || DanhVong.IsGoods(id) || id == "banh_ngo" || id == Economy.PILL || id == KimXa.BAG || id == Economy.PILL_DAI || id == BAG_EXT_ITEM || id == DuaThu.CHEST || id == GiangHo.PK_PILL || id == NangDong.RUONG_TG || id == NangDong.RUONG_NC || Jx2Books.Usable(id) || TheLuc.Usable(id)
             // Khắc bản Văn Sức mở ra món; Lưu Kim, Thiên Văn Thạch dùng ở Lưu Thi Anh nên không có nút Dùng
             || VanSuc.PlateOf(id) != null
             // Bảo rương Kiếm Đãng của hình thức Sao chép mở ra một lá (Game.YenVan.Copy.cs)
@@ -315,7 +315,7 @@ namespace LacKiem.Data
         /// </summary>
         public static string UseLine(string id, bool inShop)
         {
-            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id) ?? ThoiTrang.UseLine(id); if (pouch != null) return pouch;
+            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id) ?? ThoiTrang.UseLine(id) ?? DanhVong.UseLine(id); if (pouch != null) return pouch;
             string hours = Js.Num(Economy.OFFLINE_PILL_SECONDS / 3600);
             if (id == Economy.PILL) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game.";
             if (id == Economy.PILL_DAI) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game, kinh nghiệm trong thời gian đó nhân " + Js.Num(Economy.OFFLINE_DAI_XP).Replace('.', ',') + ".";

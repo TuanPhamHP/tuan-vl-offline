@@ -403,6 +403,8 @@ namespace LacKiem.Data
         };
         /// <summary>Món hàng thời trang (Data/ThoiTrang.LOOKS: tủ áo, Vé Tiếu Y, gói ngoại trang) ghép vào GOODS_LOOKS ngay sau khi dựng bảng</summary>
         internal static readonly bool TtLooks = AddLooks(ThoiTrang.LOOKS);
+        /// <summary>Vật phẩm danh vọng ba phe (Data/DanhVong.LOOKS)</summary>
+        internal static readonly bool DvLooks = AddLooks(DanhVong.LOOKS);
         static bool AddLooks(System.Collections.Generic.Dictionary<string, GoodsLook> d) { foreach (var kv in d) GOODS_LOOKS[kv.Key] = kv.Value; return true; }
 
         /// <summary>

@@ -89,7 +89,8 @@ namespace LacKiem.Sim
             double roll = rng.Next();
             if (towns.Count > 0 && (cands.Count == 0 || roll < Economy.SUMON_TALK_P))
             {
-                var town = rng.Pick(towns); var npc = rng.Pick(World.NpcsOf(town.Id));
+                // NPC danh vọng ba phe không nhận thư sư môn (thêm sau, để chuỗi ngẫu nhiên của sim giữ như trước)
+                var town = rng.Pick(towns); var pool = World.NpcsOf(town.Id); if (town.Id == DanhVong.NPC_MAP) pool = pool.FindAll(x => !DanhVong.IsNpc(x.Id)); var npc = rng.Pick(pool);
                 t.Kind = "talk"; t.Map = town.Id; t.Npc = npc.Id; t.Mob = ""; t.Item = ""; t.Need = 1;
             }
             else if (cands.Count > 0)

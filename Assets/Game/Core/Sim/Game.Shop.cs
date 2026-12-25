@@ -125,6 +125,8 @@ namespace LacKiem.Sim
         {
             // Thời trang: tủ áo, Vé Tiếu Y, gói ngoại trang Ngự Các (Game.ThoiTrang.cs)
             if (ThoiTrang.IsGoods(id)) return TtUseWhy(id);
+            // Vật phẩm danh vọng ba phe (Game.DanhVong.cs)
+            if (DanhVong.IsGoods(id)) return DvUseWhy(id);
             if (TheLuc.BagSplit(id).recipe != null) return TlUseWhy(id);
             var look = id == null ? null : ItemLooks.GOODS_LOOKS[id];
             if (look == null) return "Không có món này.";
@@ -159,6 +161,7 @@ namespace LacKiem.Sim
         {
             if (UseGoodsWhy(id) != null) return false;
             if (ThoiTrang.IsGoods(id)) return TtUse(id);
+            if (DanhVong.IsGoods(id)) return DvUse(id);
             if (TheLuc.BagSplit(id).recipe != null) return TlUse(id);
             // Cổ Linh Thạch: dùng là mở cửa hàng đổi (item/gulinshi.lua), không mất viên nào; giao diện mở bảng khi nhận NpcEvent CL_SHOP
             if (id == TrangBiBo.CO_LINH) { Emit(new NpcEvent { Id = TrangBiBo.CL_SHOP }); return true; }

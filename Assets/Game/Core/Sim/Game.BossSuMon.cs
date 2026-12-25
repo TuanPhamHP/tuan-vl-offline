@@ -386,6 +386,8 @@ namespace LacKiem.Sim
             BsmAward(l.Boss, false);
             // Vé Tiếu Y (docs/thiet-ke/thoi-trang.md mục 6, [Đ]): Đồng 20%, Bạc 3%
             TtVeRoll(l.Boss.ChestName, ThoiTrang.VE_BSM);
+            // Vật phẩm danh vọng +10 (docs/thiet-ke/danh-vong.md mục 2.4, [Đ])
+            DvBsmRoll(l.Boss.ChestName);
             Log("Người chơi " + C.Name + " đánh bại " + l.Boss.Name + ", nhận được Túi tùy thân.", "ht");
             Rev++; return true;
         }

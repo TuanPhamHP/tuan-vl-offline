@@ -228,8 +228,8 @@ namespace LacKiem.Data
             return null;
         }
         /// <summary>
-        /// Tên ba danh vọng của tiệm 3074–3076 (task 3327–3329, settings/pop/pop_data.txt) và khóa c.Mats của chúng. Game chưa có ba danh vọng
-        /// này (nhiệm vụ ngày, tuần ở map 6300), nên khóa luôn 0 và hàng của ba tiệm còn khóa: chờ hệ danh vọng [Đ]
+        /// Tên ba danh vọng của tiệm 3074–3076 (task 3327–3329, settings/pop/pop_data.txt) và khóa c.Mats của chúng. Danh vọng ghi ở khóa này
+        /// do Game.DanhVong.cs (docs/thiet-ke/danh-vong.md), nên hàng của ba tiệm mở theo danh vọng phe
         /// </summary>
         public static string PopName(double task) => task == 3327 ? "Thiên Hành Tiêu Cục" : task == 3328 ? "Lục Phiến Môn" : task == 3329 ? "Tụ Bảo Trai" : "danh vọng";
         public static string KeyPop(double task) => "dv_" + Js.Num(task);

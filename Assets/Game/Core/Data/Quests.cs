@@ -226,6 +226,13 @@ namespace LacKiem.Data
                 if (q.Giver != null) { if (!BY_GIVER.TryGetValue(q.Giver, out var l)) BY_GIVER[q.Giver] = l = new List<QuestDef>(); l.Add(q); }
                 if (q.Line == "arc" && !ARCS.Contains(ArcOf(q))) ARCS.Add(ArcOf(q));
             }
+            // Nhiệm vụ danh vọng ba phe (Data/DanhVong.cs, docs/thiet-ke/danh-vong.md): chỉ vào bảng tra và người giao, không vào QUESTS (thưởng,
+            // điều kiện nhận, trả ở Sim/Game.DanhVong.cs)
+            foreach (var q in DanhVong.QUESTS)
+            {
+                QUEST[q.Id] = q;
+                if (!BY_GIVER.TryGetValue(q.Giver, out var l)) BY_GIVER[q.Giver] = l = new List<QuestDef>(); l.Add(q);
+            }
         }
 
         /// <summary>Thêm một nhiệm vụ ngoài chính tuyến lúc chạy (test, công cụ soi); game không gọi. Trùng id thì không thêm.</summary>
@@ -256,7 +263,7 @@ namespace LacKiem.Data
         /// <summary>Thứ tự hiển thị và ưu tiên của dòng: chính tuyến, cốt truyện, thế giới, rồi các dòng khác</summary>
         public static int LineRank(string line) => line == "main" ? 0 : line == "arc" ? 1 : line == "world" ? 2 : 3;
         public static string LineName(string line) =>
-            line == "main" ? "Chính tuyến" : line == "arc" ? "Cốt truyện" : line == "world" ? "Thế giới" : line == "sect" ? "Môn phái" : line == "side" ? "Phụ tuyến" : line == "daily" ? "Hằng ngày" : "Nhiệm vụ";
+            line == "main" ? "Chính tuyến" : line == "arc" ? "Cốt truyện" : line == "world" ? "Thế giới" : line == "sect" ? "Môn phái" : line == "side" ? "Phụ tuyến" : line == "daily" ? "Hằng ngày" : line == DanhVong.LINE ? "Danh vọng" : "Nhiệm vụ";
         /// <summary>Tên chuỗi của một nhiệm vụ cốt truyện; chưa đặt thì gom vào "Chuyện giang hồ"</summary>
         public static string ArcOf(QuestDef q) => string.IsNullOrEmpty(q?.Arc) ? "Chuyện giang hồ" : q.Arc;
 
