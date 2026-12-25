@@ -154,7 +154,7 @@ namespace LacKiem.Runtime
             if (animator == null) Debug.LogWarning($"[LacKiem] Model của {who} không có Animator, chỉ đứng yên.");
             else if (!animator.isHuman) Debug.LogWarning($"[LacKiem] Model của {who} chưa nhập dạng Humanoid (Rig → Humanoid), chỉ đứng yên.");
             else { footIk = kit.FootIK; (extraNames, extraClips) = Jx2Anims.GetWithDance(kit.Jx2Body); BuildGraph(kit.Clips); }
-            wardrobe = Jx2Closet.Get(kit.Jx2Body) ?? kit.Wardrobe; ttBody = kit.Jx2Body; wardrobeTt = null;
+            wardrobe = Jx2Closet.Get(kit.Jx2Body) ?? kit.Wardrobe; ttBody = kit.Jx2Body; ttDau = ttThan = null;
             return true;
         }
 
@@ -367,15 +367,15 @@ namespace LacKiem.Runtime
         static string Short(string n) { int k = n.LastIndexOf('|'); return k >= 0 ? n.Substring(k + 1) : n; }
 
         Jx2Wardrobe wardrobe;
-        /// <summary>Tủ mảnh ngoại trang của dáng (Jx2Closet.GetTt, tải lúc lần đầu mặc ngoại trang); null khi chưa có</summary>
-        Jx2Wardrobe wardrobeTt; string ttBody;
+        /// <summary>Hai tủ mảnh ngoại trang của dáng, nón và áo quần (Jx2Closet.GetTt, mỗi tủ tải lúc lần đầu mặc ngoại trang phần đó); null khi chưa có</summary>
+        Jx2Wardrobe ttDau, ttThan; string ttBody;
         /// <summary>
         /// Mảnh cho một ô: tên look tìm ở tủ đồ thường rồi tủ ngoại trang; không có mà ô đang có ngoại trang đè (bas khác null) thì lùi về mảnh
         /// đồ thật bas (rỗng là mảnh gốc), không thì mảnh gốc như cũ (docs/thiet-ke/thoi-trang.md mục 3)
         /// </summary>
         Jx2Wardrobe.Piece Pick(Jx2Wardrobe.Piece[] list, string look, string bas)
         {
-            var p = wardrobe.Get(look) ?? wardrobeTt?.Get(look);
+            var p = wardrobe.Get(look) ?? ttDau?.Get(look) ?? ttThan?.Get(look);
             if (p != null) return p;
             return wardrobe.Find(list, bas != null ? (bas.Length > 0 ? bas : null) : look);
         }
@@ -396,11 +396,19 @@ namespace LacKiem.Runtime
         {
             if (wardrobe == null || model == null) return;
             var g = l?.Gear;
-            // Đang mặc ngoại trang mà chưa có tủ mảnh ngoại trang: hỏi Jx2Closet (gói tải lúc cần); có tủ thì mặc lại
-            if (wardrobeTt == null && ttBody != null && g != null && (g.HelmBase != null || g.ArmorBase != null || g.PantsBase != null))
+            // Đang mặc ngoại trang mà chưa có tủ mảnh ngoại trang phần đó: hỏi Jx2Closet (gói tải lúc cần); có tủ thì mặc lại
+            if (ttBody != null && g != null)
             {
-                var w = Jx2Closet.GetTt(ttBody);
-                if (w != null) { wardrobeTt = w; outfitLook = null; outfitKey = null; }
+                if (ttDau == null && g.HelmBase != null)
+                {
+                    var w = Jx2Closet.GetTt(ttBody, Jx2Closet.TT_DAU);
+                    if (w != null) { ttDau = w; outfitLook = null; outfitKey = null; }
+                }
+                if (ttThan == null && (g.ArmorBase != null || g.PantsBase != null))
+                {
+                    var w = Jx2Closet.GetTt(ttBody, Jx2Closet.TT_THAN);
+                    if (w != null) { ttThan = w; outfitLook = null; outfitKey = null; }
+                }
             }
             if (ReferenceEquals(l, outfitLook)) return;
             outfitLook = l;

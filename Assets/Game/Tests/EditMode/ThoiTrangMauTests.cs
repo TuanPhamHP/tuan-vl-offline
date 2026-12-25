@@ -38,7 +38,7 @@ namespace LacKiem.Tests
             foreach (var kv in want) Assert.GreaterOrEqual(tt.Count(t => t.Slot == kv.Key.Item1 && t.Body == kv.Key.Item2), kv.Value, kv.Key.ToString());
             // Tên chỉ có ở bảng bộ phận update_c, mtl ô tên trống (Bạch Kim Khôi): đợt 1 bỏ sót
             Assert.AreEqual("标准男白金盔", Jx2Items.Get("108_30013")?.Look);
-            // Không có icon ở pak nào (Kim Lũ Quán): vẫn có ô icon (icon chung theo phần hay icon chụp từ mảnh)
+            // Không có icon ở pak nào (Kim Lũ Quán): vẫn có ô icon (icon vẽ từ chính mảnh bằng Tools/Jx2Gen/tt_icon.py, không vẽ được thì icon chung theo ô)
             Assert.GreaterOrEqual(Jx2Items.Get("108_829")?.Icon ?? -1, 0);
             // Bốn món dáng 3 không có lưới ở pak nào: không mượn mảnh dáng khác
             foreach (var id in new[] { "108_1289", "108_1349", "109_1349", "110_1349" }) Assert.IsNull(Jx2Items.Get(id), id);

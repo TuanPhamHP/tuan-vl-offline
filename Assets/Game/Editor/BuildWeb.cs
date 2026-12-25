@@ -166,9 +166,10 @@ namespace LacKiem.EditorTools
         }
 
         /// <summary>
-        /// Gói tủ mảnh ngoại trang (Jx2Closet.PackTt, docs/thiet-ke/thoi-trang.md mục 10): mỗi dáng một gói jx2-tt-&lt;dáng&gt; chứa tủ
-        /// Jx2Wardrobe_&lt;dáng&gt;_tt kéo theo lưới, texture ở thư mục tt/ của dáng (khoảng 400 lưới, 300 texture mỗi dáng; hai dáng gộp thì
-        /// quá trần 25 MiB). Game tải gói của dáng người chơi lúc lần đầu mặc ngoại trang
+        /// Gói tủ mảnh ngoại trang (Jx2Closet.PackTt, docs/thiet-ke/thoi-trang.md mục 10, 15): mỗi dáng hai gói jx2-tt-&lt;dáng&gt;-dau (nón)
+        /// và jx2-tt-&lt;dáng&gt;-than (áo, quần), mỗi gói một tủ Jx2Wardrobe_&lt;dáng&gt;_tt_&lt;phần&gt; kéo theo lưới, texture ở thư mục tt/ của
+        /// dáng (đợt 2: khoảng 1.630 món hai dáng, đủ lớp vật liệu; một gói mỗi dáng thì quá trần 25 MiB). Game tải gói của dáng người chơi, phần
+        /// đang mặc, lúc lần đầu cần. Gói một tủ mỗi dáng của đợt 1 (jx2-tt-&lt;dáng&gt;) xóa khỏi StreamingAssets
         /// </summary>
         static bool PackCoat()
         {
@@ -176,9 +177,14 @@ namespace LacKiem.EditorTools
             var builds = new List<AssetBundleBuild>();
             foreach (var b in LacKiem.Runtime.Jx2Anims.BODIES)
             {
-                string name = LacKiem.Runtime.Jx2Closet.PackTt(b), a = LacKiem.Runtime.Jx2Closet.AssetTtOf(b);
-                if (File.Exists(a)) builds.Add(new AssetBundleBuild { assetBundleName = name, assetNames = new[] { a } });
-                else { Debug.Log("[LacKiem] Không có tủ mảnh ngoại trang " + b + ", bỏ qua gói."); if (File.Exists(Path.Combine(SA, name))) File.Delete(Path.Combine(SA, name)); }
+                string old = Path.Combine(SA, LacKiem.Runtime.Jx2Closet.PACK_TT + b);
+                if (File.Exists(old)) File.Delete(old);
+                foreach (var part in LacKiem.Runtime.Jx2Closet.TT_PARTS)
+                {
+                    string name = LacKiem.Runtime.Jx2Closet.PackTt(b, part), a = LacKiem.Runtime.Jx2Closet.AssetTtOf(b, part);
+                    if (File.Exists(a)) builds.Add(new AssetBundleBuild { assetBundleName = name, assetNames = new[] { a } });
+                    else { Debug.Log("[LacKiem] Không có tủ mảnh ngoại trang " + b + " " + part + ", bỏ qua gói."); if (File.Exists(Path.Combine(SA, name))) File.Delete(Path.Combine(SA, name)); }
+                }
             }
             if (builds.Count == 0) return true;
             if (Directory.Exists(TMP)) Directory.Delete(TMP, true);

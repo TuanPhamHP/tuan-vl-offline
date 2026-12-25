@@ -241,8 +241,10 @@ for slot, xs in by_slot.items():
         x['k'] = round(max(K_MIN, min(K_MAX, x['pw'] / med)), 3)
 
 # Atlas icon
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tt_icon  # noqa: E402
 packs = Packs()
-icons = {}; tiles = []; miss = 0
+icons = {}; tiles = []; miss = 0; tt_drawn = 0
 for x in rows:
     p = x['r']['icon_small']
     if p in icons: x['icon'] = icons[p]; continue
@@ -251,11 +253,12 @@ for x in rows:
     if data:
         try: im = Spr(data).image(0, full=True).convert('RGBA')
         except Exception: im = None
-    # Ngoại trang không có icon trong pak nào (75 món của đợt 2): icon chụp từ chính mảnh trong Editor (LacKiem/JX2/Chụp icon ngoại trang,
-    # ghi vào catalog/tt-icons/<id>.png của jx2-assets), chưa chụp thì icon chung theo phần ở dưới
-    if im is None and x['slot'].startswith('tt_'):
-        cap = os.path.join(ROOT, 'catalog', 'tt-icons', x['id'] + '.png')
-        if os.path.exists(cap): im = Image.open(cap).convert('RGBA'); p = cap
+    # Ngoại trang không có icon trong pak nào (75 món của đợt 2): vẽ icon từ chính mảnh (tt_icon.py), không vẽ được thì icon chung theo
+    # phần ở dưới
+    if im is None and x['slot'].startswith('tt_') and PARTS_ALL.get(x['r']['show_type']):
+        a = PARTS_ALL[x['r']['show_type']]
+        im = tt_icon.icon(packs, a[4], a[6] if len(a[6]) > 1 else [a[5]], head=x['slot'] == 'tt_mu', size=ICON)
+        if im is not None: p = 've:' + x['r']['show_type']; tt_drawn += 1
     if im is None: miss += 1; x['icon'] = -1; icons[p] = -1; continue
     if im.size != (ICON, ICON): im = im.resize((ICON, ICON), Image.LANCZOS)
     icons[p] = len(tiles); x['icon'] = len(tiles); tiles.append(im)
@@ -346,6 +349,18 @@ used = set(i for x in rows for i, _ in x['fixed'])
 # Dòng thuộc tính của phối phương uẩn linh (docs/thiet-ke/thoi-trang.md mục 8; collect/coat_enchants.txt cột AttributeIndex), để Jx2Attrs quy đổi
 for c in srv_rows(os.path.join(VS_SRV, 'settings', 'item', 'collect', 'coat_enchants.txt'))[1:]:
     if len(c) > 6 and c[0].strip().isdigit() and c[6].strip().isdigit(): used.add(c[6].strip())
+# Dòng của bộ ngoại trang chuyển sinh (thời trang đợt 2, vòng T6; ksgvn/define/define_reborn.lua g_tbRebornCoats, cặp cấp dòng, mã dòng sau
+# năm số đầu của mỗi món; sinh bảng ở Tools/Jx2Gen/gen_cstrang.py) và của ba uẩn linh kèm tầng 9, 10 (item_inhesion_attr 148/149/150 133–144)
+_rb = open(os.path.join(VS_SRV, 'script', 'ksgvn', 'define', 'define_reborn.lua'), 'rb').read().decode('latin-1')
+_rb = _rb[_rb.index('g_tbRebornCoats = {'):]
+for _it in re.findall(r'\{ *0, *1(?:08|09|10), *\d+, *\d+, *\d+, *([-\d, ]+?) *\}', _rb):
+    _v = [int(x) for x in _it.split(',') if x.strip()]
+    for _i in range(0, len(_v) - 1, 2):
+        if _v[_i] > 0 and _v[_i + 1] > 0: used.add(str(_v[_i + 1]))
+for c in srv_rows(os.path.join(VS_SRV, 'settings', 'item', 'item_inhesion_attr.txt'))[1:]:
+    if len(c) > 8 and c[1].strip() in ('148', '149', '150') and c[2].strip().isdigit() and 133 <= int(c[2]) <= 144:
+        for k in (3, 5, 7):
+            if c[k].strip().isdigit(): used.add(c[k].strip())
 # Dòng thưởng của các bộ mà bảng mẫu có món (bảng bộ đồ ở dưới đọc lại các mã này)
 _sets = set(str(x['r'].get('set_id') or 0) for x in rows)
 for _r in json.load(open(os.path.join(IT, 'suit_attribute.json'), encoding='utf-8'))['rows']:
@@ -466,11 +481,7 @@ with open(os.path.join(OUT, 'wardrobe.tsv'), 'w', encoding='utf-8') as fh:
         else:
             c = (PARTS_ALL.get(lk) or parts[lk]) if x['slot'].startswith('tt_') else parts[lk]
             fh.write('\t'.join(['coat' if x['slot'].startswith('tt_') else 'part'] + c[:2] + c[3:6] + layers(c)) + '\n')
-# Ngoại trang đang dùng icon chung (chưa có icon trong pak, chưa chụp): Editor đọc danh sách này để chụp icon từ mảnh
-with open(os.path.join(OUT, 'tt-icon-need.tsv'), 'w', encoding='utf-8') as fh:
-    fh.write('# Sinh bởi Tools/Jx2Gen/gen_items.py: id dáng ô tên-mảnh (ngoại trang chưa có icon; chụp ghi vào catalog/tt-icons/<id>.png)\n')
-    for x in tt_icon_need:
-        if x['look']: fh.write('\t'.join([x['id'], BODY_DIR.get(body_of(x), ''), PART_SLOT[x['slot']], x['look']]) + '\n')
+print('icon ngoại trang vẽ từ mảnh: %d, icon chung theo phần: %d' % (tt_drawn, len(tt_icon_need)))
 cnt = {}
 for x in rows: cnt[x['slot']] = cnt.get(x['slot'], 0) + 1
 own = sum(1 for x in rows if x['own']); borrow = sum(1 for x in rows if x['look'] and not x['own'])

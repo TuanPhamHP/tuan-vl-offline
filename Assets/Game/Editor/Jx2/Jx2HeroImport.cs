@@ -136,8 +136,8 @@ namespace LacKiem.EditorTools
         }
 
         /// <summary>
-        /// Dựng tủ mảnh ngoại trang (docs/thiet-ke/thoi-trang.md mục 10): dòng coat của Jx2Data/wardrobe.tsv, mỗi dáng một tủ
-        /// Jx2Closet.AssetTtOf ở thư mục tt/ của dáng (lưới, texture riêng để gói jx2-thoi-trang đứng một mình). Cần đã chạy "Nhập nhân vật
+        /// Dựng tủ mảnh ngoại trang (docs/thiet-ke/thoi-trang.md mục 10, 15): dòng coat của Jx2Data/wardrobe.tsv, mỗi dáng hai tủ
+        /// Jx2Closet.AssetTtOf(dáng, phần) ở thư mục tt/ của dáng (lưới, texture riêng để gói ngoại trang đứng một mình). Cần đã chạy "Nhập nhân vật
         /// nam" một lần. Chạy nền được: -executeMethod LacKiem.EditorTools.Jx2HeroImport.ImportCoat -quit
         /// </summary>
         [MenuItem("LacKiem/JX2/Nhập tủ ngoại trang")]
@@ -434,7 +434,7 @@ namespace LacKiem.EditorTools
         static Jx2Wardrobe BuildWardrobe(Jx2Store store, bool coat = false)
         {
             // coat: tủ mảnh ngoại trang (dòng coat, không vũ khí, không mảnh gốc), lưới và texture ở thư mục tt/ của dáng
-            string kind = coat ? "coat" : "part", outDir = coat ? OUT + "tt/" : OUT, asset = coat ? Jx2Closet.AssetTtOf(BODY) : WARDROBE_ASSET;
+            string kind = coat ? "coat" : "part", outDir = coat ? OUT + "tt/" : OUT, asset = coat ? null : WARDROBE_ASSET;
             string tsv = Path.Combine(Directory.GetCurrentDirectory(), "Jx2Data", "wardrobe.tsv");
             if (!File.Exists(tsv)) { Debug.LogWarning("[JX2] Thiếu " + tsv + " (chạy python3 -I Tools/Jx2Gen/gen_items.py), nhân vật chưa đổi được đồ"); return null; }
             var lists = new Dictionary<string, List<Jx2Wardrobe.Piece>> { { "head", new List<Jx2Wardrobe.Piece>() }, { "body", new List<Jx2Wardrobe.Piece>() }, { "leg", new List<Jx2Wardrobe.Piece>() } };
@@ -480,12 +480,32 @@ namespace LacKiem.EditorTools
                 }
                 catch (Exception e) { Debug.LogWarning($"[JX2] Bỏ mảnh {c[1]} {c[3]}: {e.Message}"); }
             }
+            if (coat)
+            {
+                // Tủ ngoại trang chia hai (thoi-trang.md mục 15, vòng T3): nón ở TT_DAU, áo và quần ở TT_THAN, mỗi tủ một gói web dưới 25 MiB;
+                // tủ gộp một gói của đợt 1 bỏ đi
+                string old = OUT + "tt/Jx2Wardrobe_" + BODY + "_tt.asset";
+                if (File.Exists(old)) AssetDatabase.DeleteAsset(old);
+                var empty = new List<Jx2Wardrobe.Piece>();
+                Jx2Wardrobe last = null;
+                foreach (var part in Jx2Closet.TT_PARTS)
+                {
+                    bool dau = part == Jx2Closet.TT_DAU;
+                    last = SaveWardrobe(Jx2Closet.AssetTtOf(BODY, part), dau ? lists["head"] : empty, dau ? empty : lists["body"], dau ? empty : lists["leg"], new List<Jx2Wardrobe.Arm>(), "ngoại trang " + part);
+                }
+                return last;
+            }
+            return SaveWardrobe(asset, lists["head"], lists["body"], lists["leg"], arms, "đồ");
+        }
+
+        static Jx2Wardrobe SaveWardrobe(string asset, List<Jx2Wardrobe.Piece> head, List<Jx2Wardrobe.Piece> body, List<Jx2Wardrobe.Piece> leg, List<Jx2Wardrobe.Arm> arms, string what)
+        {
             var wd = AssetDatabase.LoadAssetAtPath<Jx2Wardrobe>(asset);
             bool fresh = wd == null;
             if (fresh) wd = ScriptableObject.CreateInstance<Jx2Wardrobe>();
-            wd.Head = lists["head"].ToArray(); wd.Body = lists["body"].ToArray(); wd.Leg = lists["leg"].ToArray(); wd.Weapons = arms.ToArray();
+            wd.Head = head.ToArray(); wd.Body = body.ToArray(); wd.Leg = leg.ToArray(); wd.Weapons = arms.ToArray();
             if (fresh) AssetDatabase.CreateAsset(wd, asset); else EditorUtility.SetDirty(wd);
-            Debug.Log($"[JX2] Tủ {(coat ? "ngoại trang" : "đồ")} {BODY}: đầu {wd.Head.Length}, thân {wd.Body.Length}, chân {wd.Leg.Length}, vũ khí {wd.Weapons.Length}");
+            Debug.Log($"[JX2] Tủ {what} {BODY}: đầu {wd.Head.Length}, thân {wd.Body.Length}, chân {wd.Leg.Length}, vũ khí {wd.Weapons.Length}");
             return wd;
         }
 
