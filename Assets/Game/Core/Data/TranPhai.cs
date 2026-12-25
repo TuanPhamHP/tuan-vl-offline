@@ -63,8 +63,8 @@ namespace LacKiem.Data
         public const string SAY_MENU = "Ta nhận được một quyển Mật tịch trấn phái";
         public const string SAY_NOT_MINE = "Ngươi không phải là đệ tử của ta, Mật tịch trấn phái sao có thể giao cho ngươi chứ?";
         public const string SAY_NO_PAGE = "Ngươi chưa từng nhận trang mật tịch nào sao lại bảo là đã có nó?";
-        public const string SAY_INTRO = "Thật không ngờ thông qua luyện thức ngươi lại có thể nhận được Mật tịch trấn phái, thật xứng đáng là đồ đệ của bổn môn. Ta sẽ giúp ngươi đóng lại thành một quyển hoàn chỉnh nhưng thành công hay không còn xem ngươi có may mắn không nữa.";
-        public const string SAY_FULL = "Nếu như ngươi có đủ 3 tập Thượng_Trung_Hạ, ta nhất định sẽ đóng lại thành một quyển hoàn chỉnh cho ngươi.";
+        public const string SAY_INTRO = "Luyện thức mà ra được Mật tịch trấn phái, sư phụ ghen tị thật đấy. Để ta đóng lại thành quyển, thành hay không còn xem vận may và hồ dán.";
+        public const string SAY_FULL = "Đủ 3 tập Thượng, Trung, Hạ thì ta đóng thành một quyển hoàn chỉnh. Thiếu tập nào thì đọc như chuyện mất trang cuối.";
         public const string SAY_OK = "Ngươi thật là may mắn, đây là quyển Mật tịch trấn phái hoàn chỉnh!";
         public const string SAY_FAIL = "Báo lỗi, đổi Mật tịch trấn phái thất bại!";
         public const string SAY_LEARN = "Võ công này có 20 cấp. Từ cấp 10 trở đi phải lĩnh hội Mật tịch trấn phái của bổn môn, mới có thể học được.";

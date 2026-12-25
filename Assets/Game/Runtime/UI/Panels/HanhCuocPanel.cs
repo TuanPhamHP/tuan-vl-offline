@@ -20,8 +20,8 @@ namespace LacKiem.Runtime.UI
         public override float Width => 760;
 
         /// <summary>Lời mở đầu và lời lúc chưa tới giờ buôn bán (script JX2)</summary>
-        public const string SAY = "Gần đây võ lâm loan tin bí kiếp tuyệt học của các môn phái đột nhiên biến mất một cách kỳ lạ. Nghe nói Minh Chủ Kim Sơn sợ rơi vào tay kẻ xấu, nên muốn đổi bí kiếp phải có Lệnh bài sư môn; lão phu được giao trọng trách giúp đỡ các hiệp khách.";
-        public const string SAY_EARLY = "Đừng hỏi ta sao cứ bôn ba khắp nơi! Tuy ta không phải người xuất gia nhưng lúc nào cũng tiêu diêu tự tại, kẻ phàm phu tục tử sao có thể hiểu được?";
+        public const string SAY = "Bí kiếp các phái bỗng dưng biến mất, Minh Chủ Kim Sơn sợ rơi vào tay kẻ xấu nên giao cho lão phu. Muốn đổi thì đưa Lệnh bài sư môn, đừng hỏi vì sao lão phu có.";
+        public const string SAY_EARLY = "Đừng hỏi sao ta cứ bôn ba khắp nơi! Người ta gọi là tiêu diêu tự tại, chủ nợ gọi là bỏ trốn.";
 
         /// <summary>Hệ phái chọn ở cách đổi thứ hai; các cuốn vừa nhận (hiện ở cuối bảng)</summary>
         static int route;

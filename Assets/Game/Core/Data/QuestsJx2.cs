@@ -43,158 +43,158 @@ namespace LacKiem.Data
         public static readonly List<QuestDef> QUESTS = new List<QuestDef>
         {
             TanThu("tt1", null, "Thăm hỏi", 1,
-                "Mới tới Tuyền Châu thì phải biết chỗ mua sắm. Lão tặng thiếu hiệp cuốn Giang Hồ Chỉ Nam, cứ theo đó mà chào các chủ tiệm trong thành.",
-                "Biết chỗ mua sắm rồi thì ra ngoài thành rèn luyện được. Chút quà này thiếu hiệp cầm lấy.", new List<QuestStep>
+                "Mới tới Tuyền Châu thì phải biết chỗ tiêu tiền. Lão tặng cuốn Giang Hồ Chỉ Nam, cứ theo đó mà chào các chủ tiệm trong thành. Chào thôi, khỏi mua cũng được.",
+                "Biết chỗ mua sắm rồi thì ra ngoài thành kiếm tiền được. Chút quà này cầm lấy, lão mua ở đúng mấy tiệm đó.", new List<QuestStep>
             {
-                Talk("jx100_01", "Binh khí trong tiệm đều rèn kỹ. Lên cấp thì ghé lại xem món mới."),
-                Talk("jx100_04", "Áo vải bền, mặc lâu không rách. Thiếu hiệp cần thì cứ ghé."),
-                Talk("jx100_05", "Y phục nữ ở đây may theo kiểu Giang Nam, giang hồ ai cũng khen."),
-                Talk("jx100_06", "Nhẫn, dây chuyền, ngọc bội đủ cả. Đeo vào thêm sức, thêm may."),
-                Talk("jx100_02", "Mất máu thì uống thuốc, đừng cố. Tiệm ta lúc nào cũng có sẵn."),
-                Talk("jx100_03", "Lặt vặt gì cũng có. Túi đầy thì mang đồ thừa tới đây bán."),
+                Talk("jx100_01", "Binh khí tiệm ta rèn kỹ, chém đậu hũ ngọt lắm. Lên cấp thì ghé xem món mới."),
+                Talk("jx100_04", "Áo vải bền, mặc lâu không rách. Ta mặc cái này từ hồi còn tóc."),
+                Talk("jx100_05", "Y phục nữ may kiểu Giang Nam, giang hồ ai cũng khen. Chồng họ thì khen nhỏ hơn."),
+                Talk("jx100_06", "Nhẫn, dây chuyền, ngọc bội đủ cả. Đeo hết một lượt thì đi đường kêu như gánh hàng rong."),
+                Talk("jx100_02", "Mất máu thì uống thuốc, đừng cố. Người cố nhất đang nằm phòng trong."),
+                Talk("jx100_03", "Lặt vặt gì cũng có. Túi đầy thì mang đồ thừa tới đây, ta giả vờ chê rồi mua."),
             }, 1),
             TanThu("tt2", "tt1", "Cách chiến đấu", 1,
-                "Muốn đi xa thì phải biết đánh. Thiếu hiệp hỏi chuyện Vệ binh, Võ sư, Thủ khố, rồi ra Tây Tuyền Châu bắt vài con thỏ hoang thử tay.",
-                "Ra tay được rồi đấy. Đường còn dài, cứ từ từ mà đi.", new List<QuestStep>
+                "Muốn đi xa thì phải biết đánh. Hỏi chuyện Vệ binh, Võ sư, Thủ khố rồi ra Tây Tuyền Châu thử tay với thỏ hoang. Thỏ thôi, nhưng đừng khinh.",
+                "Ra tay được rồi đấy. Đám thỏ chắc đang họp nhau bàn về thiếu hiệp.", new List<QuestStep>
             {
-                Talk("jx100_31", "Ra cổng tây là Tây Tuyền Châu, cổng bắc là Bắc Tuyền Châu. Thỏ hoang ngoài đó hiền, hợp cho người mới tập."),
-                Talk("jx100_27", "Thấy quái thì ra tay trước, máu xuống nửa thì uống thuốc. Bấm Space là tự đánh, tự nhặt đồ."),
-                Talk("jx100_08", "Đồ chưa dùng tới thì gửi ở rương của ta, đi xa không lo đầy túi."),
-                Kill("jx105", "jxm_328", 15, "Thỏ hoang chạy tán loạn. Tay đã quen kiếm hơn một chút."),
-                Level(6, "jx105", "Đã lên cấp 6, đủ sức đi xa hơn."),
+                Talk("jx100_31", "Cổng tây là Tây Tuyền Châu, cổng bắc là Bắc Tuyền Châu. Ta đứng đây mười năm, chỉ biết hai đường đó."),
+                Talk("jx100_27", "Thấy quái thì ra tay trước, máu xuống nửa thì uống thuốc. Bấm Space là tự đánh, tự nhặt đồ, ta mà có phím đó thì đỡ khổ."),
+                Talk("jx100_08", "Đồ chưa dùng tới thì gửi ở rương của ta. Ta không mở ra xem đâu, chỉ lắc nghe thử."),
+                Kill("jx105", "jxm_328", 15, "Thỏ hoang chạy tán loạn, có con quay lại lườm. Tay đã quen kiếm hơn một chút."),
+                Level(6, "jx105", "Đã lên cấp 6, đủ sức đi xa hơn và chạy nhanh hơn."),
             }),
             TanThu("tt3", "tt2", "Giao lưu", 3,
-                "Đi giang hồ phải có bạn. Thiếu hiệp ghé tửu lâu và tiêu cục làm quen, nghe họ kể chuyện ngoài thành.",
-                "Đường bắc yên rồi, tửu lâu lại đông khách. Thiếu hiệp bắt đầu có chút tiếng tăm rồi đấy.", new List<QuestStep>
+                "Đi giang hồ phải có bạn, ít nhất để có người khiêng về. Ghé tửu lâu và tiêu cục làm quen, nghe họ kể chuyện ngoài thành.",
+                "Đường bắc yên rồi, tửu lâu lại đông khách. Thiếu hiệp bắt đầu có tiếng tăm, chủ yếu là do ông chủ quán hay kể quá.", new List<QuestStep>
             {
-                Talk("jx100_39", "Tin giang hồ đều qua tửu lâu. Dạo này bọn lưu manh ở Bắc Tuyền Châu chặn đường khách tới quán ta."),
-                Talk("jx100_34", "Tiêu cục cần người có gan. Dẹp được bọn lưu manh thì ta nhớ mặt thiếu hiệp."),
-                Kill("jx108", "jxm_46", 20, "Bọn lưu manh bỏ chạy về phía rừng, đường bắc thông rồi."),
+                Talk("jx100_39", "Tin giang hồ đều qua tửu lâu, rượu vào là tin ra. Dạo này bọn lưu manh ở Bắc Tuyền Châu chặn đường khách tới quán ta."),
+                Talk("jx100_34", "Tiêu cục cần người có gan, tiền công thì bàn sau. Dẹp được bọn lưu manh thì ta nhớ mặt thiếu hiệp."),
+                Kill("jx108", "jxm_46", 20, "Bọn lưu manh bỏ chạy về phía rừng, rơi lại bảy chiếc dép. Đường bắc thông rồi."),
             }, 1),
             TanThu("tt4", "tt3", "Kiến thức môn phái", 5,
-                "Trước khi bái sư nên biết các phái ra sao. Bách Hiểu Sinh biết hết chuyện thiên hạ, hỏi hắn rồi gặp Sứ giả môn phái.",
-                "Biết người biết ta. Giờ chỉ còn luyện cho đủ sức.", new List<QuestStep>
+                "Bái sư như lấy vợ gả chồng, phải hỏi trước. Bách Hiểu Sinh biết hết chuyện thiên hạ, hỏi hắn rồi gặp Sứ giả môn phái.",
+                "Biết người biết ta rồi. Giờ chỉ còn luyện cho đủ sức, phần đó lão không biết hộ được.", new List<QuestStep>
             {
-                Talk("jx100_40", "Mỗi phái một đường võ, có phái đánh gần, có phái đánh xa, có phái chữa thương. Tới cấp 10 thì gặp Sứ giả môn phái mà chọn."),
-                Talk("jx100_23", "Tới cấp 10 thiếu hiệp quay lại, ta đưa tới phái mình chọn."),
-                Kill("jx105", "jxm_328", 30, "Thỏ trắng ở Tây Tuyền Châu đã thưa hẳn. Tay kiếm vững hơn nhiều rồi."),
-                Level(9, "jx105", "Đã lên cấp 9."),
+                Talk("jx100_40", "Có phái đánh gần, có phái đánh xa, có phái chữa thương cho hai phái kia. Tới cấp 10 thì gặp Sứ giả môn phái mà chọn."),
+                Talk("jx100_23", "Tới cấp 10 quay lại, ta đưa tới phái mình chọn. Chọn kỹ nhé, đồng phục không đổi trả."),
+                Kill("jx105", "jxm_328", 30, "Thỏ trắng ở Tây Tuyền Châu thưa hẳn, cà rốt năm nay chắc được mùa."),
+                Level(9, "jx105", "Đã lên cấp 9. Thỏ gặp là chào trước."),
             }),
             TanThu("tt5", "tt4", "Câu chuyện năm xưa", 7,
-                "Năm xưa lão cũng từng cầm kiếm. Thỏ xám phá ruộng ở Tây Tuyền Châu, sói xám kéo về Bắc Tuyền Châu, thiếu hiệp dẹp chúng rồi về đây nghe lão kể chuyện.",
-                "Năm ấy lão đi khắp giang hồ, giờ chỉ còn cái chân đau. Thiếu hiệp đủ sức rồi, đi tìm sư môn đi.", new List<QuestStep>
+                "Năm xưa lão cũng từng cầm kiếm. Dẹp thỏ xám phá ruộng ở Tây Tuyền Châu, sói xám ở Bắc Tuyền Châu, rồi về nghe lão kể. Chuyện dài đấy, mang theo nước.",
+                "Năm ấy lão đi khắp giang hồ, giờ chỉ còn cái chân đau báo mưa rất chuẩn. Thiếu hiệp đủ sức rồi, đi tìm sư môn đi.", new List<QuestStep>
             {
-                Kill("jx105", "jxm_329", 20, "Thỏ xám nhanh hơn thỏ trắng nhiều, đánh trúng được là đã khá."),
-                Kill("jx108", "jxm_331", 20, "Bắc Tuyền Châu yên ắng trở lại."),
-                Level(10, "jx108", "Đã lên cấp 10, đủ tuổi bái sư."),
+                Kill("jx105", "jxm_329", 20, "Thỏ xám nhanh hơn thỏ trắng nhiều, đánh trúng được là đã khá. Nó cũng công nhận thế."),
+                Kill("jx108", "jxm_331", 20, "Bắc Tuyền Châu yên ắng trở lại, chỉ còn tiếng gió và tiếng bụng đói."),
+                Level(10, "jx108", "Đã lên cấp 10, đủ tuổi bái sư, đủ tuổi bị sư phụ mắng."),
             }, 2),
             TanThu("tt6", "tt5", "Chọn đường", 7,
-                "Muốn đi xa phải có sư môn. Luyện tới cấp 10 rồi gặp Sứ giả môn phái trong thành mà bái sư một nơi hợp với mình.",
-                "Có sư môn rồi thì đường giang hồ bớt cô độc. Bộ đầu trong thành treo truy nã, sứ giả môn phái có việc sư môn mỗi ngày, cứ thế mà luyện.", new List<QuestStep>
+                "Muốn đi xa phải có sư môn chống lưng. Luyện tới cấp 10 rồi gặp Sứ giả môn phái trong thành mà bái sư, chọn phái nào cơm ngon ấy.",
+                "Có sư môn thì bớt cô độc, thêm người sai vặt. Bộ đầu có truy nã, sứ giả môn phái có việc sư môn mỗi ngày, cứ thế mà luyện.", new List<QuestStep>
             {
                 new QuestStep { Kind = "sect", Need = 1 },
             }),
             TanThu("tt7", "tt6", "Đưa thư", 10,
-                "Lão có phong thư gửi Triệu Diên Niên ở Biện Kinh. Lão ấy mê bánh ngô của tửu lâu Tuyền Châu, thiếu hiệp mua một cái ở Ngự Các mang theo làm quà. Xa phu trong thành chở thiếu hiệp tới Biện Kinh.",
-                "Dã Tẩu vẫn khỏe chứ? Lão phu đang cần người tin được. Có mấy bức thư phải đưa đi gấp, thiếu hiệp giúp lão phu.", new List<QuestStep>
+                "Lão có thư gửi Triệu Diên Niên ở Biện Kinh. Lão ấy mê bánh ngô Tuyền Châu, mua một cái ở Ngự Các mang theo, không có bánh là lão ấy giả vờ không quen. Xa phu chở thiếu hiệp đi.",
+                "Dã Tẩu vẫn khỏe chứ? Vẫn kể chuyện năm xưa à? Tội thiếu hiệp. Lão phu có mấy bức thư phải đưa đi gấp, giúp lão phu một tay.", new List<QuestStep>
             {
-                Give(TRIEU, "banh_ngo", 1, "Bánh ngô Tuyền Châu! Lâu lắm mới được ăn lại. Thư của Dã Tẩu đây à, để lão phu đọc."),
+                Give(TRIEU, "banh_ngo", 1, "Bánh ngô Tuyền Châu! Lâu lắm mới được ăn lại. Thư à, để đó, lão phu ăn xong đã."),
             }, 1).With(TRIEU),
 
             // Arc 1: Triệu Diên Niên giao thư (nhận ở Biện Kinh, trả ở người nhận thư)
             Thu("b1", "tt7", TRIEU, VUONG, "Thư gửi Vương Nghiệp Vĩ", 10,
-                "Vương Nghiệp Vĩ ở Tuyền Châu buôn ngọc, nghe nói gần đây gặp chuyện. Thiếu hiệp đưa thư này cho hắn, nhân tiện xem có giúp được gì.",
-                "Thư của Triệu đại nhân? Đúng lúc lắm, ta đang rối như tơ vò.", new List<QuestStep>()),
+                "Vương Nghiệp Vĩ ở Tuyền Châu buôn ngọc, nghe nói gần đây gặp chuyện. Đưa thư này cho hắn, xem có giúp được gì. Hắn khóc thì cứ để hắn khóc, khóc xong sẽ trả công.",
+                "Thư của Triệu đại nhân? Đúng lúc lắm, ta đang rối như tơ vò, mà tơ thì ta cũng mất luôn rồi.", new List<QuestStep>()),
             Thu("b2", "tt7", TRIEU, KHAU, "Thư gửi Khấu Chuẩn", 10,
-                "Khấu Chuẩn đại nhân ở ngay Biện Kinh. Thư này nói về bọn gian tế phương bắc, thiếu hiệp đưa tận tay, đừng để ai thấy.",
-                "Gian tế Liêu cài vào tận kinh thành rồi sao... Ta đang thiếu người tin được, thiếu hiệp giúp ta một tay.", new List<QuestStep>()),
+                "Khấu Chuẩn đại nhân ở ngay Biện Kinh. Thư nói về gian tế phương bắc, đưa tận tay, đừng để ai thấy. Đi rón rén quá thì cả phố lại thấy, nên cứ đi bình thường.",
+                "Gian tế Liêu cài vào tận kinh thành rồi sao... Hèn gì ông bán bánh cứ hỏi ta kho lương ở đâu. Thiếu hiệp giúp ta một tay.", new List<QuestStep>()),
 
             // Nhánh 1C: Vương Nghiệp Vĩ ở Tuyền Châu (vụ trộm ngọc, bắt cóc)
             Thu("v1", "b1", VUONG, null, "Ngọc bị trộm", 10,
-                "Lô ngọc chở từ Đông Hải bị cướp ở Bắc Tuyền Châu. Bọn Thiết Giáp đập vỡ ngọc rồi giấu mảnh trong người, thiếu hiệp thu lại giúp ta 20 mảnh.",
-                "Ngọc vỡ cũng còn mài lại được. Nhưng kẻ đứng sau vụ cướp thì vẫn nhởn nhơ.", new List<QuestStep>
+                "Lô ngọc từ Đông Hải bị cướp ở Bắc Tuyền Châu. Bọn Thiết Giáp đập vỡ rồi giấu mảnh trong người, đi đứng kêu lạo xạo. Thu lại giúp ta 20 mảnh.",
+                "Ngọc vỡ mài lại vẫn bán được, gọi là ngọc cổ. Nhưng kẻ đứng sau vụ cướp thì vẫn nhởn nhơ.", new List<QuestStep>
             {
-                Collect("jx108", "jxm_26", "Ngọc khí vỡ", 20, 0.5, "Đủ 20 mảnh ngọc vỡ, mảnh nào cũng còn dấu ấn của Vương gia."),
+                Collect("jx108", "jxm_26", "Ngọc khí vỡ", 20, 0.5, "Đủ 20 mảnh ngọc vỡ, mảnh nào cũng còn dấu ấn của Vương gia và dấu răng của bọn cướp."),
             }),
             Thu("v2", "v1", VUONG, null, "Kẻ chủ mưu", 11,
-                "Bọn cướp khai kẻ cầm đầu tên Diêu Lập Thành, hay lảng vảng quanh bãi Thiết Giáp phía bắc. Thiếu hiệp hạ hắn, lấy lại sổ sách.",
-                "Sổ sách ghi rõ cả, có kẻ trong thành bán tin cho hắn. Hạ Kiệt bên kia cũng đang khổ vì bọn này, thiếu hiệp ghé xem.", new List<QuestStep>
+                "Kẻ cầm đầu tên Diêu Lập Thành, hay lảng vảng quanh bãi Thiết Giáp phía bắc. Hạ hắn, lấy lại sổ sách. Hắn cướp rất tệ nhưng ghi sổ rất kỹ.",
+                "Sổ ghi rõ cả, kể cả tiền trà nước cho kẻ bán tin trong thành. Hạ Kiệt bên kia cũng đang khổ vì bọn này, ghé xem giúp.", new List<QuestStep>
             {
-                Boss("jx108", "jxm_26", "Diêu Lập Thành", "Diêu Lập Thành gục xuống, trong áo rơi ra cuốn sổ ghi các chuyến hàng."),
+                Boss("jx108", "jxm_26", "Diêu Lập Thành", "Diêu Lập Thành gục xuống, trong áo rơi ra cuốn sổ. Trang cuối ghi: \"Mai nghỉ\"."),
             }, 1),
             Thu("v3", "v2", HA_KIET, null, "Nỗi khổ của Hạ Kiệt", 16,
-                "Bọn lưu manh, côn đồ chặn đường hái thuốc, mẹ già ta ốm mà không có thuốc. Thiếu hiệp dẹp bọn chúng, tiện lấy ít lông Thanh Lang làm thuốc dẫn.",
-                "Mẹ ta uống thuốc đã đỡ nhiều. Ơn này Hạ Kiệt ghi nhớ.", new List<QuestStep>
+                "Lưu manh, côn đồ chặn đường hái thuốc của mẹ già ta. Dẹp giúp bọn chúng, tiện lấy ít lông Thanh Lang làm thuốc dẫn. Ta đã xin sói, sói bảo không.",
+                "Mẹ ta uống thuốc đã đỡ, vừa dậy đã mắng ta gầy. Ơn này Hạ Kiệt ghi nhớ.", new List<QuestStep>
             {
-                Kill("jx108", "jxm_46", 10, "Bọn lưu manh ở Bắc Tuyền Châu chạy mất dép."),
-                Kill("jx105", "jxm_48", 10, "Côn đồ ở Tây Tuyền Châu không dám ra chặn đường nữa."),
-                Collect("jx108", "jxm_332", "Lông Thanh Lang", 10, 0.4, "Đủ lông Thanh Lang làm thuốc dẫn."),
+                Kill("jx108", "jxm_46", 10, "Bọn lưu manh ở Bắc Tuyền Châu chạy mất dép, dép thứ tám."),
+                Kill("jx105", "jxm_48", 10, "Côn đồ Tây Tuyền Châu không dám chặn đường nữa, có đứa còn chỉ đường giúp."),
+                Collect("jx108", "jxm_332", "Lông Thanh Lang", 10, 0.4, "Đủ lông Thanh Lang làm thuốc dẫn. Có con sói đang rất lạnh."),
             }),
             Thu("v4", "v3", CHU_BAN, null, "Bùa trấn trạch", 18,
-                "Nhà Chung Phóng mấy đêm nay có chuyện lạ, ta phải vẽ bùa trấn trạch. Thiếu hiệp kiếm giúp lông lợn rừng làm bút, Linh Phù Chỉ và Chu Sa thì Ngự Các có bán.",
-                "Bùa vẽ xong rồi. Nhưng ta e chuyện nhà Chung Phóng không phải do ma quỷ.", new List<QuestStep>
+                "Nhà Chung Phóng mấy đêm nay có chuyện lạ, ta phải vẽ bùa. Kiếm giúp lông lợn rừng làm bút; Linh Phù Chỉ và Chu Sa thì Ngự Các có bán. Bùa ta linh lắm, trừ hôm mưa.",
+                "Bùa vẽ xong rồi, đẹp tới mức ma cũng muốn xin. Nhưng ta e chuyện nhà Chung Phóng không phải do ma quỷ.", new List<QuestStep>
             {
-                Collect("jx105", "jxm_210", "Lông lợn rừng", 10, 0.4, "Lông lợn rừng cứng, làm bút vẽ bùa là hợp."),
-                Give(CHU_BAN, "linh_phu_chi", 5, "Giấy tốt đấy."),
-                Give(CHU_BAN, "chu_sa", 3, "Chu sa đỏ tươi, bùa này linh lắm."),
+                Collect("jx105", "jxm_210", "Lông lợn rừng", 10, 0.4, "Lông lợn rừng cứng, làm bút vẽ bùa là hợp, chải đầu thì không."),
+                Give(CHU_BAN, "linh_phu_chi", 5, "Giấy tốt đấy, ta suýt lấy gói xôi."),
+                Give(CHU_BAN, "chu_sa", 3, "Chu sa đỏ tươi, bùa này linh lắm. Đừng dây ra áo, giặt không đi."),
             }),
             Thu("v5", "v4", CHUNG, null, "Cứu Chung phu nhân", 20,
-                "Vợ ta bị bắt cóc rồi! Kẻ bắt là Chương Vĩ Cương, tay chân của đám cướp ngọc, đang trốn ở bãi côn đồ Tây Tuyền Châu. Xin thiếu hiệp cứu nàng.",
-                "Phu nhân về rồi! Đại ân của thiếu hiệp, Chung gia xin khắc cốt ghi tâm.", new List<QuestStep>
+                "Vợ ta bị bắt cóc rồi! Kẻ bắt là Chương Vĩ Cương, trốn ở bãi côn đồ Tây Tuyền Châu. Xin thiếu hiệp cứu nàng, ta ba ngày nay tự nấu cơm, cháy cả ba.",
+                "Phu nhân về rồi! Đại ân này Chung gia khắc cốt ghi tâm, cái bếp cũng xin cảm tạ.", new List<QuestStep>
             {
-                Boss("jx105", "jxm_48", "Chương Vĩ Cương", "Chương Vĩ Cương ngã gục. Chung phu nhân được cởi trói, run rẩy theo thiếu hiệp về thành."),
+                Boss("jx105", "jxm_48", "Chương Vĩ Cương", "Chương Vĩ Cương ngã gục. Chung phu nhân tự cởi nốt nút dây, bảo mắng hắn hai ngày mệt quá, rồi theo thiếu hiệp về thành."),
             }, 2),
 
             // Nhánh 1B: Khấu Chuẩn ở Biện Kinh (gian tế Liêu, Thiên Âm Giáo) → Trường Ca Môn ở Dương Châu
             Thu("k1", "b2", KHAU, null, "Bách Thảo Ông mất tích", 12,
-                "Bách Thảo Ông hái thuốc ở Hạnh Hoa thôn đã ba ngày không về, ta e có người Liêu nhúng tay. Thiếu hiệp dọn đường vào rừng, lấy tổ ong vàng làm thuốc dò dấu vết.",
-                "Theo mùi tổ ong thì dấu chân dẫn vào bãi Thiết Giáp. Có kẻ lạ mặt nói giọng phương bắc lảng vảng ở đó.", new List<QuestStep>
+                "Bách Thảo Ông hái thuốc ở Hạnh Hoa thôn ba ngày chưa về, ta e người Liêu nhúng tay. Dọn đường vào rừng, lấy tổ ong vàng dò dấu vết. Lấy tổ thôi, ong thì xin để lại.",
+                "Theo mùi tổ ong thì dấu chân dẫn vào bãi Thiết Giáp. Có kẻ lạ mặt giọng phương bắc ở đó, mua rau mà không biết trả giá.", new List<QuestStep>
             {
-                Kill("jx202", "jxm_210", 15, "Heo rừng chặn lối mòn đã dẹp xong."),
-                Collect("jx202", "jxm_15", "Tổ ong vàng", 5, 0.4, "Đủ tổ ong, mùi mật dẫn về phía bắc làng."),
+                Kill("jx202", "jxm_210", 15, "Heo rừng chặn lối mòn đã dẹp xong, con cuối đi rất miễn cưỡng."),
+                Collect("jx202", "jxm_15", "Tổ ong vàng", 5, 0.4, "Đủ tổ ong, mùi mật dẫn về phía bắc làng, ong cũng theo về phía bắc làng."),
             }),
             Thu("k2", "k1", KHAU, null, "Người Liêu bí ẩn", 17,
-                "Kẻ lạ mặt tên Tiêu Hàn, người Liêu, giam Bách Thảo Ông ở bãi Thiết Giáp làng Hạnh Hoa. Thiếu hiệp hạ hắn, cứu ông lão về.",
-                "Trong người Tiêu Hàn có mật thư của Thiên Âm Giáo. Bọn Liêu cài người vào tận Trung Nguyên rồi.", new List<QuestStep>
+                "Kẻ lạ mặt tên Tiêu Hàn, người Liêu, giam Bách Thảo Ông ở bãi Thiết Giáp làng Hạnh Hoa. Hạ hắn, cứu ông lão về, thuốc ho của ta còn nằm trong gùi ông ấy.",
+                "Trong người Tiêu Hàn có mật thư của Thiên Âm Giáo, ngoài đề chữ \"Mật\" to tướng. Bọn Liêu cài người vào tận Trung Nguyên rồi.", new List<QuestStep>
             {
-                Boss("jx202", "jxm_26", "Tiêu Hàn", "Tiêu Hàn gục xuống. Bách Thảo Ông được cởi trói, trong áo Tiêu Hàn rơi ra một phong mật thư."),
+                Boss("jx202", "jxm_26", "Tiêu Hàn", "Tiêu Hàn gục xuống, trong áo rơi ra một phong mật thư. Bách Thảo Ông được cởi trói, câu đầu tiên là hỏi cái gùi."),
             }, 1),
             Thu("k3", "k2", KHAU, TRIEU, "Mật thư Thiên Âm", 17,
-                "Mật thư này phải tới tay Triệu Diên Niên ngay. Thiếu hiệp đi một mình, đừng để ai biết.",
-                "Thiên Âm Giáo muốn khuấy loạn Trung Nguyên. Lão phu phải báo gấp cho người của Trường Ca Môn.", new List<QuestStep>()),
+                "Mật thư này phải tới tay Triệu Diên Niên ngay. Đi một mình, đừng để ai biết. Ta cũng coi như chưa biết.",
+                "Thiên Âm Giáo muốn khuấy loạn Trung Nguyên. Lão phu phải báo gấp cho Trường Ca Môn, tới mức bỏ dở cả bánh ngô.", new List<QuestStep>()),
             Thu("k4", "k3", TRIEU, HA_HAU, "Thư khẩn tới Dương Châu", 17,
-                "Hạ Hầu Cầm ở Dương Châu là người của Trường Ca Môn. Thiếu hiệp mang thư khẩn này tới, sự thái khẩn cấp lắm.",
-                "Triệu đại nhân gửi thư khẩn? Ta biết rồi. Nhưng Trường Ca Môn không giao việc cho người chưa thử qua.", new List<QuestStep>()),
+                "Hạ Hầu Cầm ở Dương Châu là người của Trường Ca Môn. Mang thư khẩn này tới, khẩn lắm, lão phu viết ngoáy tới mức tự đọc không ra.",
+                "Triệu đại nhân gửi thư khẩn? Ta đọc ra được nửa, nửa kia đoán. Nhưng Trường Ca Môn không giao việc cho người chưa thử qua.", new List<QuestStep>()),
             Thu("k5", "k4", HA_HAU, null, "Thử thách Trường Ca Môn", 18,
-                "Hồ Ly ở Long Tuyền Thôn hay mê hoặc người qua đường. Thiếu hiệp diệt 20 con, ta sẽ tin thiếu hiệp.",
-                "Gan dạ, ra tay dứt khoát. Từ nay thiếu hiệp là người của Trường Ca Môn, ta giao thư cho các liên lạc khác qua thiếu hiệp.", new List<QuestStep>
+                "Hồ Ly ở Long Tuyền Thôn hay mê hoặc người qua đường, người của ta đi ba người thì về hai rưỡi. Thiếu hiệp diệt 20 con, ta sẽ tin.",
+                "Gan dạ, dứt khoát, về còn nguyên. Từ nay thiếu hiệp là người của Trường Ca Môn, thư từ các liên lạc ta giao qua thiếu hiệp.", new List<QuestStep>
             {
-                Kill("jx106", "jxm_17", 20, "Long Tuyền Thôn yên ắng, không còn tiếng hồ ly kêu đêm."),
+                Kill("jx106", "jxm_17", 20, "Long Tuyền Thôn yên ắng, không còn tiếng hồ ly kêu đêm. Mấy ông trong thôn có vẻ hơi tiếc."),
             }, 1),
             Thu("k6", "k5", HA_HAU, null, "Hổ cốt cho Võ Đang", 21,
-                "Tử Hạc Chân Nhân ở Võ Đang cần hổ cốt luyện thuốc cho đệ tử bị thương vì Thiên Âm Giáo. Hổ ở chân núi Thiếu Lâm nhiều, thiếu hiệp lấy giúp 10 bộ.",
-                "Hổ cốt đã gửi lên Võ Đang. Chân Nhân nhắn lại: Thiên Âm Giáo có người ở Mộ Tuyết sơn trang.", new List<QuestStep>
+                "Tử Hạc Chân Nhân ở Võ Đang cần hổ cốt luyện thuốc cho đệ tử bị thương. Hổ ở chân núi Thiếu Lâm nhiều, lấy giúp 10 bộ. Hổ thì không tự nguyện đâu.",
+                "Hổ cốt đã gửi lên Võ Đang. Chân Nhân khen đủ xương, rồi nhắn: Thiên Âm Giáo có người ở Mộ Tuyết sơn trang.", new List<QuestStep>
             {
-                Collect("jx204", "jxm_28", "Hổ cốt", 10, 0.4, "Đủ 10 bộ hổ cốt."),
+                Collect("jx204", "jxm_28", "Hổ cốt", 10, 0.4, "Đủ 10 bộ hổ cốt. Gùi nặng quá, giờ đến lượt lưng thiếu hiệp cần thuốc."),
             }),
             Thu("k7", "k6", HA_HAU, null, "Mộ Tuyết sơn trang", 25,
-                "Mộ Tuyết sơn trang đóng cửa với người lạ, kiếm khách gác cổng mang lệnh bài. Thiếu hiệp đoạt lấy lệnh bài, dọn bọn thương khách canh trong trang.",
-                "Có lệnh bài rồi, đường vào sơn trang đã mở. Gia đinh trong trang khai chủ nhân thường lui tới Thất Tinh động.", new List<QuestStep>
+                "Mộ Tuyết sơn trang không tiếp người lạ, kiếm khách gác cổng giữ lệnh bài. Đoạt lấy lệnh bài, dọn bọn thương khách canh trong trang. Gõ cửa lịch sự ta thử rồi, sưng tay.",
+                "Có lệnh bài rồi, đường vào sơn trang đã mở. Gia đinh khai chủ nhân thường lui tới Thất Tinh động, còn khai luôn cả giờ ngủ trưa.", new List<QuestStep>
             {
-                Collect("jx326", "jxm_513", "Lệnh bài Mộ Tuyết", 1, 0.1, "Lấy được lệnh bài của Mộ Tuyết sơn trang."),
-                Kill("jx326", "jxm_514", 15, "Bọn thương khách canh trang đã dọn xong."),
+                Collect("jx326", "jxm_513", "Lệnh bài Mộ Tuyết", 1, 0.1, "Lấy được lệnh bài của Mộ Tuyết sơn trang, mặt sau khắc: \"Mất không cấp lại\"."),
+                Kill("jx326", "jxm_514", 15, "Bọn thương khách canh trang đã dọn xong, sạch hơn cả quét sân."),
             }),
             Thu("k8", "k7", HA_HAU, null, "Cửu Vĩ Ngân Hồ", 28,
-                "Ở Thất Tinh động có ả Cửu Vĩ Ngân Hồ, người của Thiên Âm Giáo, chuyên dụ người vào động. Thiếu hiệp hạ ả, xem ả giấu gì.",
-                "Cửu Vĩ Ngân Hồ chết rồi, nhưng thư của ả gửi cho Cửu Đầu Kim Phụng ở Mộ Tuyết sơn trang.", new List<QuestStep>
+                "Ở Thất Tinh động có ả Cửu Vĩ Ngân Hồ của Thiên Âm Giáo, chuyên dụ người vào động. Hạ ả, xem ả giấu gì. Chín cái đuôi thì giấu được nhiều lắm.",
+                "Cửu Vĩ Ngân Hồ chết rồi, nhưng thư của ả gửi Cửu Đầu Kim Phụng ở Mộ Tuyết sơn trang. Một bên chín đuôi, một bên chín đầu, hợp nhau thật.", new List<QuestStep>
             {
-                Boss("jx324", "jxm_135", "Cửu Vĩ Ngân Hồ", "Cửu Vĩ Ngân Hồ ngã xuống, để lại một phong thư niêm sáp đỏ."),
+                Boss("jx324", "jxm_135", "Cửu Vĩ Ngân Hồ", "Cửu Vĩ Ngân Hồ ngã xuống, để lại một phong thư niêm sáp đỏ, thơm hơn mức cần thiết."),
             }, 1),
             Thu("k9", "k8", HA_HAU, null, "Cửu Đầu Kim Phụng", 30,
-                "Cửu Đầu Kim Phụng là kẻ cầm đầu ở Mộ Tuyết sơn trang. Hạ hắn thì mạng lưới của Thiên Âm Giáo ở Giang Nam tan nát.",
-                "Thư trong người Kim Phụng gửi cho Thác Bạt Kỳ ở Kiếm Môn quan, Tây Hạ cũng nhúng tay. Thiếu hiệp nghỉ ngơi, luyện thêm rồi lên đường.", new List<QuestStep>
+                "Cửu Đầu Kim Phụng cầm đầu ở Mộ Tuyết sơn trang. Hạ hắn thì mạng lưới của Thiên Âm Giáo ở Giang Nam tan nát. Yên tâm, ta hỏi kỹ rồi, hắn chỉ có một cái đầu.",
+                "Thư trong người Kim Phụng gửi Thác Bạt Kỳ ở Kiếm Môn quan, Tây Hạ cũng nhúng tay. Bọn này viết thư nhiều hơn đánh nhau. Nghỉ ngơi, luyện thêm rồi lên đường.", new List<QuestStep>
             {
-                Boss("jx326", "jxm_514", "Cửu Đầu Kim Phụng", "Cửu Đầu Kim Phụng gục ngã. Trong áo hắn có thư gửi Thác Bạt Kỳ ở Kiếm Môn quan."),
+                Boss("jx326", "jxm_514", "Cửu Đầu Kim Phụng", "Cửu Đầu Kim Phụng gục ngã, kiểm lại đúng một đầu. Trong áo hắn có thư gửi Thác Bạt Kỳ ở Kiếm Môn quan."),
             }, 2),
         };
 

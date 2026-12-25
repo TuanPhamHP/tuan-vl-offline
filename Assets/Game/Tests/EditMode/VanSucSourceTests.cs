@@ -357,7 +357,7 @@ namespace LacKiem.Tests
             // Khuôn NPC JX2 (Jx2Npcs.NPC_BY_NAME) mang tên và vai của game
             Assert.AreEqual("Thiên Công Xảo Thủ Lưu Thi Anh", Jx2Npcs.NPC_BY_NAME["天工巧手刘诗英"].Name); Assert.AreEqual(VanSuc.ROLE, Jx2Npcs.NPC_BY_NAME["天工巧手刘诗英"].Role);
             Assert.AreEqual("Võ Lâm Minh trưởng lão Bách Hiểu Sinh", Jx2Npcs.NPC_BY_NAME["武林盟长老百晓生"].Name); Assert.AreEqual(VanSuc.GUIDE_ROLE, Jx2Npcs.NPC_BY_NAME["武林盟长老百晓生"].Role);
-            StringAssert.StartsWith("Nguyên liệu Văn Sức gồm Chỉ Vàng", VanSuc.NPC_SAY);
+            StringAssert.StartsWith("Văn Sức làm từ Chỉ Vàng", VanSuc.NPC_SAY);
             // Đi bộ tới được từ điểm vào thành
             var g = NewGame(); g.Enter(VanSuc.NPC_MAP); g.Events.Clear();
             foreach (var x in new[] { n, b })

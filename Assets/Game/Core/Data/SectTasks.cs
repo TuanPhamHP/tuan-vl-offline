@@ -23,47 +23,47 @@ namespace LacKiem.Data
         {
             ["thieulam"] = new SectLines
             {
-                Kill = "Phương trượng dặn: ác nghiệp không dứt thì chuông chùa khó yên. {mob} đang quấy {map}, ngươi xuống núi hàng phục {n} tên.",
-                Collect = "Tàng Kinh Các cần vật chứng để ghi sổ công đức. Mang về {n} {item} lấy từ {mob} ở {map}.",
-                Talk = "Có phong thư của Giới Luật Viện gửi {npc} ở {map}. Thư niêm sáp linh quang, đừng mở dọc đường.",
-                Done = "A di đà Phật. Việc đã tròn, sổ công đức ghi thêm một dòng.",
+                Kill = "Phương trượng tụng kinh mà {mob} ở {map} gõ mõ lệch nhịp. Ngươi xuống núi hàng phục {n} tên, nhẹ tay nhưng dứt khoát.",
+                Collect = "Tàng Kinh Các cần vật chứng ghi sổ công đức. Mang về {n} {item} lấy từ {mob} ở {map}, đừng mang cả con.",
+                Talk = "Thư của Giới Luật Viện gửi {npc} ở {map}. Đừng mở, lần trước có chú tiểu mở ra, giờ vẫn đang quét sân.",
+                Done = "A di đà Phật. Sổ công đức ghi thêm một dòng, bữa tối thêm một miếng đậu phụ.",
             },
             ["vodang"] = new SectLines
             {
-                Kill = "Chân nhân nói: thuận thế mà làm. Thế ở {map} đang nghiêng vì {mob}, ngươi tới đó dẹp {n} tên cho cân lại.",
-                Collect = "Lò đan của Tử Tiêu Cung đang thiếu vị dẫn. Lấy {n} {item} từ {mob} ở {map} mang về.",
-                Talk = "Thư của chưởng môn gửi {npc} ở {map}. Đi nhẹ, nói ít, đưa tận tay.",
-                Done = "Việc xong mà tâm không động, khá lắm. Sư môn ghi công cho ngươi.",
+                Kill = "Thế ở {map} đang nghiêng vì {mob}. Ngươi tới dẹp {n} tên cho cân, đừng dẹp quá tay kẻo nghiêng sang bên kia.",
+                Collect = "Lò đan Tử Tiêu Cung thiếu vị dẫn. Lấy {n} {item} từ {mob} ở {map} về, nhanh kẻo sư thúc bỏ tạm củ gừng.",
+                Talk = "Thư chưởng môn gửi {npc} ở {map}. Đi nhẹ, nói ít, và đừng dừng lại đánh Thái Cực giữa đường.",
+                Done = "Việc xong mà tâm không động, khá lắm. Ta thì động rồi, vì đợi lâu quá.",
             },
             ["ngami"] = new SectLines
             {
-                Kill = "Sư thái có lệnh: dân quanh {map} kêu khổ vì {mob}. Kiếm Nga Mi không ra khỏi vỏ thì thôi, đã ra thì hạ đủ {n} tên.",
-                Collect = "Dược phòng trên Kim Đỉnh cần {n} {item}. {mob} ở {map} có thứ đó, ngươi đi lấy về.",
-                Talk = "Thư tay của sư thái gửi {npc} ở {map}. Giữ cho khô, mực pha linh thạch gặp nước là nhòe.",
-                Done = "Làm gọn, không ồn ào. Sư thái sẽ biết tên ngươi.",
+                Kill = "Dân {map} kêu khổ vì {mob}. Kiếm Nga Mi đã ra khỏi vỏ thì hạ đủ {n} tên, chứ rút ra cất vào mãi mòn vỏ.",
+                Collect = "Dược phòng Kim Đỉnh cần {n} {item}. {mob} ở {map} có sẵn, chúng không cho thì ngươi thuyết phục bằng kiếm.",
+                Talk = "Thư tay của sư thái gửi {npc} ở {map}. Giữ cho khô, sư thái viết lại lần nữa là cả núi phải nín thở.",
+                Done = "Làm gọn, không ồn ào. Sư thái gật đầu một cái, năm nay mới gật hai lần.",
             },
             ["duongmon"] = new SectLines
             {
-                Kill = "Đường gia bảo ra giá rồi: {n} đầu {mob} ở {map}. Ám khí bắn đi là phải có tiếng báo về.",
-                Collect = "Xưởng cơ quan cần vật liệu thử trận. Mang về {n} {item}, lấy từ {mob} ở {map}, đừng làm trầy.",
-                Talk = "Bản vẽ cơ quan gửi {npc} ở {map}. Ống thư có khóa, bẻ sai nấc là cháy, cứ đưa nguyên ống.",
-                Done = "Đủ số, đúng hẹn. Đường Môn không thiếu công ai một phân.",
+                Kill = "Đường gia bảo ra giá: {n} đầu {mob} ở {map}. Phi đao nhớ nhặt về, xưởng đang tính tiền từng cái.",
+                Collect = "Xưởng cơ quan cần vật liệu. Mang về {n} {item} từ {mob} ở {map}, đừng làm trầy, thợ xưởng khóc đấy.",
+                Talk = "Bản vẽ cơ quan gửi {npc} ở {map}. Ống thư có khóa, bẻ sai nấc là cháy. Lông mày ta mất vì thế.",
+                Done = "Đủ số, đúng hẹn. Đường Môn không thiếu công ai một phân, chỉ thiếu ngón tay của vài thợ.",
             },
             ["ngudoc"] = new SectLines
             {
-                Kill = "Giáo chủ muốn thử cổ mới. {mob} ở {map} hợp làm mồi, ngươi hạ {n} tên rồi về kể lại chúng ngã ra sao.",
-                Collect = "Vạc luyện độc đang đói. Kiếm {n} {item} từ {mob} ở {map}, tươi thì tốt hơn.",
-                Talk = "Lọ thuốc giải gửi {npc} ở {map}. Đừng ngửi, đừng lắc, đưa xong thì rửa tay.",
-                Done = "Vạc sôi rồi đấy. Công của ngươi, giáo chủ nhớ.",
+                Kill = "Giáo chủ có cổ mới muốn thử. {mob} ở {map} hợp làm mồi, hạ {n} tên rồi về kể chúng ngã kiểu gì, giáo chủ thích nghe.",
+                Collect = "Vạc luyện độc đang đói, réo cả đêm. Kiếm {n} {item} từ {mob} ở {map}, tươi thì nó chịu im.",
+                Talk = "Lọ thuốc giải gửi {npc} ở {map}. Đừng ngửi, đừng lắc, đừng hỏi giải cho cái gì.",
+                Done = "Vạc sôi rồi, nghe như nó khen ngươi. Mà nó khen ai thì người đó nên rửa tay.",
             },
         };
         /// <summary>Lời chung cho phái chưa có lời riêng (phái mở sau này)</summary>
         public static readonly SectLines COMMON = new SectLines
         {
-            Kill = "Sư môn có lệnh: {mob} đang quấy {map}, ngươi tới đó hạ {n} tên.",
-            Collect = "Sư môn cần {n} {item}, lấy từ {mob} ở {map}.",
-            Talk = "Có phong thư của sư môn gửi {npc} ở {map}, ngươi mang tới tận tay.",
-            Done = "Việc đã xong, sư môn ghi công cho ngươi.",
+            Kill = "Sư môn có lệnh: {mob} đang quấy {map}, ngươi tới hạ {n} tên. Sư huynh ngươi định đi, nhưng tự nhiên đau bụng.",
+            Collect = "Sư môn cần {n} {item}, lấy từ {mob} ở {map}. Để làm gì thì ta cũng chưa được nghe.",
+            Talk = "Thư của sư môn gửi {npc} ở {map}, đưa tận tay. Bồ câu nhà ta xin nghỉ phép rồi.",
+            Done = "Việc đã xong, sư môn ghi công. Mực hơi nhạt, nhưng ghi thật.",
         };
         public static SectLines LinesOf(string sect) => (sect != null ? LINES[sect] : null) ?? COMMON;
 
@@ -71,7 +71,7 @@ namespace LacKiem.Data
         static SectTasks() { foreach (var sd in SkillsJx2.SECTS) if (LINES[sd.Id] == null) LINES[sd.Id] = COMMON; }
 
         /// <summary>Lời người nhận thư đáp lại</summary>
-        public const string TALK_REPLY = "Thư của quý phái, ta nhận rồi. Về thưa lại rằng mọi việc vẫn như đã hẹn.";
+        public const string TALK_REPLY = "Thư của quý phái, ta nhận rồi. Về thưa lại mọi việc vẫn như đã hẹn, và chữ chưởng môn vẫn khó đọc như cũ.";
 
         /// <summary>Tên vật phẩm theo từ trong tên quái (viết thường); xét lần lượt, từ nào khớp trước thì lấy</summary>
         static readonly (string key, string item)[] BY_NAME =

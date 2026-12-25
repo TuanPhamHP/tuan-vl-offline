@@ -308,6 +308,13 @@ Vòng V1 (khung tấm, nội dung, thao tác) và V2 (lời thoại, tranh web) 
 - Đang mở tấm mà tới gần NPC (bấm Đi tới, hay tự đi) thì nội dung dựng lại ngay, không chờ dữ liệu đổi.
 - Máy tính: nói chuyện với NPC khi đang mở bảng lớn thì đóng bảng đó, vì bảng lớn nằm trên tấm (mục 3.3) và tấm phủ màn tối lên cả màn.
 - Thanh cuộn nổi trên lề phải của tấm, không chiếm chỗ của nội dung, để hiện hay ẩn không làm chữ xuống dòng khác đi.
+- Toast giữ kiểu cũ (chữ viền tối, không nền, cách đáy lớp HUD 250), chỉ chuyển lên lớp trên cùng. Khi tấm mở, chữ toast nằm đè lên dòng chữ của tấm nên khó đọc; có thêm nền cho toast hay dời chỗ thì chủ dự án quyết (ảnh `talk_jx350_18#` trong DevShot).
+
+**Vòng V2: lời thoại, tranh web**
+
+- Câu ở [loi-thoai-npc.md](loi-thoai-npc.md) mục 3, 4, 5 đã thay đúng chỗ ghi ở cột đầu (Hud, hằng số trong `Core/Data`, `HanhCuocPanel`, `SmithPanel`, `SectTasks`, `QuestsJx2`), giữ chỗ `{ }`, tên nhiệm vụ, chữ trên nút, số liệu. Không thiếu câu nào.
+- Lời rao mục 2 nằm ở `Core/Data/NpcTalk.cs` (`SU_MON`, `DUOC_PHAM`, `TAP_HOA`, chọn câu bằng `NpcTalk.Pick` với số ngẫu nhiên của giao diện). Cửa hàng trong tấm (Phần 4) chưa làm nên câu theo tình huống chưa dùng; riêng chủ tiệm tạp hóa hiện một câu mở của `TAP_HOA` làm lời chào trong tấm như mẫu `taphoa0`, chọn lại mỗi lần mở, không lặp câu vừa hiện.
+- `PhucLoi/nut_vang.png` lên 512 trên bản web (`BuildWeb.MaxFor` và mục WebGL của `.meta`): bản web nặng thêm khoảng 35 KB (ASTC 6×6, 512 × 199 thay 256 × 100).
 
 ## 4. Chưa chốt
 

@@ -66,9 +66,9 @@ namespace LacKiem.Data
         public const double GUIDE_LUU_KIM = 3;
 
         /// <summary>Lời Lưu Thi Anh (npc_liushiying.lua, lsy_tIntro[1] "Văn Sức là gì"), chép nguyên chữ Việt của script</summary>
-        public const string NPC_SAY = "Nguyên liệu Văn Sức gồm Chỉ Vàng, Ngân Ti, Ngọc Thạch, Mã Não, sử dụng kỹ thuật cũ Đông Phương để rập hình vào trang bị, có sức mạnh ngũ hành, không chỉ tăng thuộc tính chiến đấu của người mang, mà còn tăng phòng ngự ngũ hành.";
+        public const string NPC_SAY = "Văn Sức làm từ Chỉ Vàng, Ngân Ti, Ngọc Thạch, Mã Não, rập vào trang bị thì tăng chiến đấu lẫn phòng ngự ngũ hành. Kim đâm vào tay ta bảy lần mới ra một món, nên đừng trả giá.";
         /// <summary>Lời Bách Hiểu Sinh (chữ của game: script chuỗi chỉ dẫn 414–429 của server không có trong bản offline)</summary>
-        public const string GUIDE_SAY = "Võ Lâm Minh đang tìm người luyện Văn Sức. Thiếu hiệp đủ cấp 90 thì lão gửi năm khắc bản và ít Lưu Kim, mang tới Thiên Công Xảo Thủ Lưu Thi Anh mà học cách cường hóa.";
+        public const string GUIDE_SAY = "Võ Lâm Minh tìm người luyện Văn Sức. Đủ cấp 90 thì lão gửi năm khắc bản và ít Lưu Kim, mang tới Lưu Thi Anh mà học. Lão học rồi, thêu ra con vịt.";
 
         /// <summary>
         /// Hai NPC, model và tên theo Jx2Npcs.NPC_BY_NAME (天工巧手刘诗英, 武林盟长老百晓生); chỗ đứng là ô trống, thoáng, đi tới được từ điểm

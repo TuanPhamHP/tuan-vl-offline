@@ -684,6 +684,8 @@ namespace LacKiem.EditorTools
             // Normal map của thân và tóc nhân vật: ở góc máy quay isometric nhân vật chỉ cao vài chục tới hơn trăm điểm ảnh, 512 là đủ.
             // Hạ từ 1024 để gói web còn chỗ cho tranh trang bị bậc 1–7 (19/12/2026)
             if (path.StartsWith("Assets/Game/Art/Characters/Quaternius/", StringComparison.Ordinal) && path.EndsWith("_Normal.png", StringComparison.Ordinal)) return 512;
+            // Nút vàng mây cuộn rộng 320 đơn vị ở hàng việc của tấm hội thoại NPC (npc.md mục 3.2): 256 thì mờ trên màn dpr 3 nên 512
+            if (path == PHUC_LOI_UI + "nut_vang.png") return 512;
             if (path.StartsWith(PHUC_LOI_UI, StringComparison.Ordinal)) return PHUC_LOI_MAX;
             // Mảnh vàng của HUD (docs/thiet-ke/giao-dien/hud.md mục 2): khung, viền, đế hiện không quá khoảng 250 px trên điện thoại nên 256;
             // mây góc và thẻ phái hiện rộng hơn nên 512

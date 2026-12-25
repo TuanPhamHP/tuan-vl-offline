@@ -19,7 +19,7 @@ namespace LacKiem.Runtime.UI
         public override void Render(Game g)
         {
             var c = g.C;
-            Body.Add(GearUi.Say("Từ +2 trở đi có thể hỏng, hỏng thì chỉ mất tiền và tinh thiết. Từ +12 trở đi hỏng là tụt một bậc, đừng trách búa của ta."));
+            Body.Add(GearUi.Say("Từ +2 trở đi có thể hỏng, chỉ mất tiền và tinh thiết. Từ +12 hỏng là tụt một bậc. Búa của ta không có lỗi, ta hỏi nó rồi."));
             NearOr(g, "smith", "thoren", "Thợ rèn");
             Body.Add(GearUi.Purse(g, false, true));
             var scroll = GearUi.ScrollMax(540);

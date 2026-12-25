@@ -241,12 +241,12 @@ namespace LacKiem.Data
         public const string SAY_APPEAR = "Cao thủ của các đại phái hiện đang tập trung bên ngoài, vị bằng hữu nào đã báo danh mau nhanh chóng đến đó!";
         public static string SayKilled(string who, BsmBoss b) => "Người chơi " + who + " đánh bại " + b.Name + ", nhận được Túi tùy thân.";
         public const string SAY_GONE = "Các vị cao thủ võ lâm đã rời khỏi các môn phái.";
-        public const string SAY_INTRO = "Võ lâm giang hồ đại loạn, các đại môn phái đang chọn trong bổn môn một cao thủ có tố chất phi phàm để truyền thụ tuyệt học và thần binh của bổn môn. Các đại môn phái nhờ ta tiến cử người ưu tú nhất của các môn phái, thiếu hiệp muốn tìm hiểu không?";
-        public const string SAY_INFO = "Giang hồ đại loạn kể từ khi Bộ Phi Yên đoạt Sinh Thần Cương. Các đại môn phái đang chiêu mộ anh hào kiệt xuất để truyền thụ tuyệt thế võ công và chế tạo thần khí.";
-        public const string SAY_PRIZE = "Mỗi ngày lúc 10:00 và 22:00 các vị cao thủ sẽ xuất hiện bên ngoài các môn phái. Trước tiên hãy đến chỗ ta báo danh để ta xem năng lực của ngươi thế nào. Nếu như đánh bại các vị cao thủ chứng minh được năng lực của mình, thì các ngươi sẽ nhận được túi bảo bối, trong đó có mật tịch võ học và vật phẩm bí truyền của sư môn.";
+        public const string SAY_INTRO = "Các đại môn phái đang chọn cao thủ để truyền tuyệt học và thần binh, nhờ ta tiến cử. Ta tiến cử chính mình ba lần, họ bảo tìm người khác. Thiếu hiệp nghe thử không?";
+        public const string SAY_INFO = "Từ khi Bộ Phi Yên đoạt Sinh Thần Cương, giang hồ loạn hết cả lên. Các phái vội chiêu mộ anh hào, truyền võ công, chế thần khí, và khóa cửa kho kỹ hơn.";
+        public const string SAY_PRIZE = "Mỗi ngày lúc 10:00 và 22:00, các vị cao thủ ra đứng ngoài môn phái chờ người tới đánh. Báo danh ở chỗ ta trước. Thắng thì nhận túi bảo bối có mật tịch và vật phẩm sư môn, thua thì nhận lời khuyên.";
         public const string SAY_SIGNED = "Ngươi chuẩn bị khiêu chiến với các bậc cao thủ chứng minh thực lực của mình. Mỗi ngày lúc 10:00 và 22:00 các vị cao thủ sẽ xuất hiện bên ngoài các môn phái. Cố lên!";
-        public const string WHY_LVL = "Xem ngươi tư chất cũng không tệ, nhưng kinh nghiệm giang hồ còn non quá, đến cấp 75 quay lại tìm ta!";
-        public const string WHY_SKILL = "Võ học của bổn môn ngươi hãy luyện cho tinh thông rồi hãy đến tìm ta.";
+        public const string WHY_LVL = "Tư chất không tệ, nhưng còn non quá. Đến cấp 75 quay lại, ta vẫn ngồi đây, ghế này ta mua rồi.";
+        public const string WHY_SKILL = "Võ học bổn môn chưa tinh thông đã đòi gặp cao thủ. Về luyện đi, múa trước gương cũng tính.";
         public const string WHY_LATE = "Mỗi ngày từ 0:00 tới 20:00 có thể đến đây báo danh. Hiện đã quá thời gian, nếu ngươi vẫn chưa báo danh thì lần sau quay lại nhé!";
         public const string WHY_NO_SIGN = "Bạn vẫn chưa báo danh tham gia cao thủ thử luyện, túi quà này không thể nhận.";
         public const string WHY_NO_ROUTE = "Bạn vẫn chưa bái sư học võ, túi quà này không thể nhận!";

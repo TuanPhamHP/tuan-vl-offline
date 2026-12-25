@@ -55,7 +55,7 @@ namespace LacKiem.Data
 
         /* ---------- Lạc Phi ở Thành Đô (luofei_npc.lua) ---------- */
         /// <summary>Lời chào và điều kiện của Lạc Phi (lời chào của server; điều kiện theo luật của game, chủ dự án chốt 25/12/2026)</summary>
-        public const string NPC_SAY = "Đến Trụy Long Sơn cùng Thiên Âm Giáo quyết chiến sinh tử, mong các vị chiến đấu hết mình!";
+        public const string NPC_SAY = "Lên Trụy Long Sơn cùng Thiên Âm Giáo quyết chiến sinh tử! Phần sinh nhờ các vị, phần tử để bên kia lo.";
         public const string COND_SAY = "Phải tổ đội vào, đội 4 tới 8 người, trong đội phải có 4 lưu phái trở lên, ai cũng đã vào lưu phái. Bản Thường cần cấp 95, bản Anh Hùng cần cấp 100, mọi người trong đội đều phải đủ. Đội có 5, 6, 7 lưu phái thì kinh nghiệm gấp 1,2, 1,4, 1,6 lần, đủ 8 lưu phái thì gấp đôi. Mỗi người mỗi ngày vào được 5 lần, tính chung bản Thường, Anh Hùng và hình thức Sao chép.";
         /// <summary>Yến Vân Hoa Thánh Lạc Phi ở Thành Đô (global/autoexec.lua AddJDYYNpc), ghép vào World.NPCS như NPC Văn Sức; model 洛飞 của client</summary>
         public static readonly List<NpcDef> NPCS = new List<NpcDef>

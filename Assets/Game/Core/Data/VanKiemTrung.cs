@@ -96,7 +96,7 @@ namespace LacKiem.Data
         public const string CHEST_TONG = "vkt_ruong_dong", CHEST_YIN = "vkt_ruong_bac", CHEST_KIM = "vkt_kim_ruong";
 
         /* ---------- Lời (mission.lua, jt_npc.lua, wrx_npc.lua) ---------- */
-        public const string SAY_HTQ = "Lối vào ải Vạn Kiếm Trũng. Số lưu phái trong tổ đội càng nhiều giải thưởng càng tốt.";
+        public const string SAY_HTQ = "Lối vào ải Vạn Kiếm Trũng. Tổ đội càng nhiều lưu phái thì thưởng càng tốt, cãi nhau cũng càng vui.";
         public const string SAY_OPEN = "Đội trưởng đối thoại Giang Biệt Hạc mở ải.";
         public const string SAY_ST2 = "Giết nhanh, đừng để chúng gọi Hỏa Viêm Thạch Nhân!";
         public const string SAY_TRIO = "Trảm!";

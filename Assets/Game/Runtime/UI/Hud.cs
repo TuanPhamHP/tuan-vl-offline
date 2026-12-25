@@ -624,6 +624,10 @@ namespace LacKiem.Runtime
         float npcPxK = 1; Vector4 npcIns;
         bool npcNear, npcWasNear, panelWas; float npcFarT;
         NpcPortrait.State faceShown = NpcPortrait.State.None; string faceIcon;
+        /// <summary>Lời chào của chủ tiệm tạp hóa (lời rao lúc mở của NpcTalk.TAP_HOA, mẫu taphoa0): chọn một lần mỗi lần mở tấm, không lặp câu vừa hiện</summary>
+        string npcRao; int raoLast = -1;
+        /// <summary>Ngẫu nhiên của giao diện (không đụng bộ ngẫu nhiên của sim)</summary>
+        static readonly System.Random uiRng = new System.Random();
 
         /// <summary>Bảng NPC đang mở (nhân vật chính 3D chuyển sang động tác nói chuyện)</summary>
         public bool NpcOpen => npcId != null;
@@ -649,6 +653,7 @@ namespace LacKiem.Runtime
             if (!keep)
             {
                 npcWasNear = npcNear; npcFarT = 0; faceShown = NpcPortrait.State.None; faceIcon = null;
+                npcRao = n?.Role == "merchant" ? NpcTalk.TAP_HOA.Open[raoLast = NpcTalk.Pick(NpcTalk.TAP_HOA.Open.Length, raoLast, uiRng.NextDouble())] : null;
                 if (npcFace == null) npcFace = NpcPortrait.Create(transform);
                 npcFace.Begin(n);
             }
@@ -730,7 +735,7 @@ namespace LacKiem.Runtime
             }
             if (!g.NearNpc(npcId))
             {
-                var id = npcId; sh.Task("Đứng xa quá, lại gần để nói chuyện.").Gold("Đi tới", () => g.GoNpc(id));
+                var id = npcId; sh.Task("Đứng xa thế, gào khản cổ mất. Lại gần đây mà nói.").Gold("Đi tới", () => g.GoNpc(id));
             }
             else
             {
@@ -766,7 +771,7 @@ namespace LacKiem.Runtime
                 {
                     var bid = npcId;
                     if (string.IsNullOrEmpty(c.Side))
-                        sh.Task($"Muốn ra trận Nhạn Môn Quan thì phải đứng về một phe. Đã gia nhập phe {Points.SideName(camp)} thì không đổi được nữa.")
+                        sh.Task($"Muốn ra trận Nhạn Môn Quan thì phải đứng về một phe. Đã gia nhập phe {Points.SideName(camp)} thì không đổi được nữa, có đứng giữa cũng bị cả hai bên đánh.")
                             .Gold("Gia nhập phe " + Points.SideName(camp), () => g.JoinSideAt(bid));
                     else if (c.Side != camp) Why(g.SignUpWhy(npcId));
                     else
@@ -795,7 +800,7 @@ namespace LacKiem.Runtime
                         sh.Choice("Nâng " + Items.ItemName(it) + (it.Plus > 0 ? " +" + Fmt.Num(it.Plus) : ""), () => { if (g.SumonUp(item) == null) { npcSay = g.SumonUpWhy(item); npcBad = true; npcRev = -1; } },
                             why: why, pic: ItemArt.Of(it, true), q: it.Q);
                     }
-                    if (shown == 0) Say("Trong hành trang chưa có trang bị sư môn bộ 3 nào nâng được.");
+                    if (shown == 0) Say("Trong hành trang chưa có trang bị sư môn bộ 3 nào nâng được. Cháu nhìn kỹ hai lần rồi.");
                     // Nâng đồ chiến trường (Tướng Quân, Nguyên Soái…) trong hành trang, chế Thiên Quái Thạch từ Phi Yên Thạch
                     if (CtUpBox(false) == 0) Say("Đồ Tướng Quân, Nguyên Soái chiến trường trong hành trang cũng nâng được ở đây.");
                     Say($"Chế Thiên Quái Thạch: 3 Phi Yên Thạch và {Fmt.Num(TrangBiBoCt.TQ_VANG)} vàng chắc chắn được; 1 Phi Yên Thạch và {Fmt.Num(TrangBiBoCt.TQ_VANG)} vàng được 30%. Đang có {Fmt.Num(c.Mats[TrangBiBoCt.PHI_YEN])} Phi Yên Thạch.");
@@ -874,8 +879,8 @@ namespace LacKiem.Runtime
                 switch (n.Role)
                 {
                     case "sect":
-                        if (c.Sect != "tanthu") Say($"Đã là đệ tử {Skills.SECTS[c.Sect]?.Name}.");
-                        else if (c.Lvl < Skills.SECT_JOIN_LVL) Say($"Tới cấp {Fmt.Num(Skills.SECT_JOIN_LVL)} mới bái sư được.");
+                        if (c.Sect != "tanthu") Say($"Đã là đệ tử {Skills.SECTS[c.Sect]?.Name}. Trốn học cũng vẫn là đệ tử {Skills.SECTS[c.Sect]?.Name}.");
+                        else if (c.Lvl < Skills.SECT_JOIN_LVL) Say($"Tới cấp {Fmt.Num(Skills.SECT_JOIN_LVL)} mới bái sư được. Sư phụ nào cũng ngại dạy lại từ đầu.");
                         // Danh sách hệ phái chia trang SECT_PAGE mục (lưới hai cột ba hàng), nút trang trước, trang sau bằng icon JX2 (chủ dự án
                         // 24/12/2026: hơn 20 nhánh nhét một lúc thì không đọc được gì)
                         var opts = new List<(string label, Action act)>();
@@ -896,10 +901,10 @@ namespace LacKiem.Runtime
                     case HanhCuoc.ROLE:
                         Say(g.HourNow >= HanhCuoc.HOUR ? HanhCuocPanel.SAY : HanhCuocPanel.SAY_EARLY);
                         if (HanhCuoc.MAPS.Contains(g.Map.Def.Id)) sh.Svc("Đổi bí kiếp", () => { CloseNpc(); Panels?.Open(HanhCuoc.ROLE); });
-                        else Say("Lão phu chỉ đổi bí kiếp ở Biện Kinh, Tương Dương, Thành Đô.");
+                        else Say("Lão phu chỉ đổi bí kiếp ở Biện Kinh, Tương Dương, Thành Đô. Ở đây lão phu đang nghỉ mát.");
                         break;
                     case HanhCuoc.SHOP_ROLE:
-                        Say("Yếu quyết của bổn môn, đệ tử cần thì cứ chọn.");
+                        Say("Yếu quyết bổn môn đây, cứ chọn. Đọc không hiểu là đúng rồi, ta cũng vậy.");
                         sh.Svc("Mua yếu quyết", () => { CloseNpc(); Panels?.Open(HanhCuoc.SHOP_ROLE); });
                         break;
                     case Folk.ROLE:
@@ -956,7 +961,7 @@ namespace LacKiem.Runtime
                     case TangKiem.ROLE:
                         Say(TangKiem.NPC_SAY);
                         Say($"Hôm nay đã vượt ải {Fmt.Num(g.TangKiemToday)}/{TangKiem.DAILY_MAX} lượt. Lượt đầu miễn phí, từ lượt thứ hai mỗi lượt nộp một Anh Hùng Thiếp (đang có {Fmt.Num(g.TicketCount())}, bán ở Ngự Các).");
-                        sh.Task(g.Allies.Count == 0 ? "Đi một mình thì không qua nổi cổng sơn trang đâu. Gõ \"pt\" ở ô chat, hoặc bấm nút dưới để gọi đồng đạo." : null)
+                        sh.Task(g.Allies.Count == 0 ? "Đi một mình thì cổng sơn trang cười cho. Gõ \"pt\" ở ô chat, hoặc bấm nút dưới để gọi đồng đạo." : null)
                             .Gold(g.Allies.Count == 0 ? "Gọi đội đủ hệ phái" : "Đổi đội đủ hệ phái", () => g.Chat("pt"));
                         if (g.CanClaimSeven) sh.Task(null).Gold("Nhận thưởng vượt ải 7 lượt", () => g.ClaimSeven());
                         // Bốn mức: mức cao hơn cấp người chơi thì mờ; bấm mức chưa đủ điều kiện thì báo lý do
@@ -994,10 +999,11 @@ namespace LacKiem.Runtime
                         sh.Svc("Mua thuốc", () => { CloseNpc(); Panels?.Open("shop-doctor"); });
                         break;
                     case "merchant":
+                        Say(npcRao);
                         sh.Svc("Bán đồ", () => { CloseNpc(); Panels?.Open("shop-merchant"); });
                         break;
                     case "box":
-                        Say(c.Lvl < BoxRules.LVL ? $"Tới cấp {Fmt.Num(BoxRules.LVL)} mới thuê được rương." : $"Rương đang chứa {Fmt.Num(c.Box.Count)}/{Fmt.Num(g.BoxCap)} món, tiền gửi {Fmt.Money(c.BoxMoney)}.");
+                        Say(c.Lvl < BoxRules.LVL ? $"Tới cấp {Fmt.Num(BoxRules.LVL)} mới thuê được rương. Giờ có gì đâu mà gửi." : $"Rương đang chứa {Fmt.Num(c.Box.Count)}/{Fmt.Num(g.BoxCap)} món, tiền gửi {Fmt.Money(c.BoxMoney)}.");
                         sh.Svc("Mở rương", () => { CloseNpc(); Panels?.Open("box"); });
                         break;
                     case "smith":
@@ -1007,15 +1013,15 @@ namespace LacKiem.Runtime
                         sh.Svc("Sửa hết đồ đang mặc", () => g.RepairAll());
                         break;
                     case "xaphu":
-                        Say("Muốn đi đâu, cứ nói với lão một tiếng.");
+                        Say("Muốn đi đâu cứ nói. Ngựa nhớ đường, lão chỉ ngồi cho oai.");
                         sh.Svc("Thần hành, xem bản đồ", () => { CloseNpc(); Panels?.Open("map"); });
                         break;
                     case "bounty":
                         // Bộ đầu Biện Kinh nhận người mang điểm PK đầu thú (luật PK JX2, GiangHo.PK_JAIL_NPC)
                         if (n.Id == GiangHo.PK_JAIL_NPC && g.GhOn && (g.PkPts >= 1 || g.PkJail > 0))
                         {
-                            if (g.PkJail > 0) Say($"Ngồi yên đó. Còn {Fmt.Num(System.Math.Ceiling(g.PkJail / 60))} phút nữa mới mãn hạn đại lao.");
-                            else sh.Task($"Ngươi mang {Fmt.Num(System.Math.Floor(g.PkPts))} điểm PK. Đầu thú thì vào đại lao ngồi {Fmt.Num(System.Math.Ceiling(g.PkPts) * GiangHo.PK_JAIL_S / 60)} phút, mãn hạn thì tội được xóa.")
+                            if (g.PkJail > 0) Say($"Ngồi yên đó. Còn {Fmt.Num(System.Math.Ceiling(g.PkJail / 60))} phút nữa mới mãn hạn. Cơm trưa có rau, tối cũng rau đó.");
+                            else sh.Task($"Ngươi mang {Fmt.Num(System.Math.Floor(g.PkPts))} điểm PK. Đầu thú thì ngồi đại lao {Fmt.Num(System.Math.Ceiling(g.PkPts) * GiangHo.PK_JAIL_S / 60)} phút, ra là sạch tội. Chiếu nằm tự mang.")
                                 .Gold("Đầu thú, vào đại lao", () => { if (!g.PkSurrender()) Toast(g.PkSurrenderWhy() ?? "Chưa đầu thú được."); npcRev = -1; });
                         }
                         // Không giới hạn số lần mỗi ngày (26/12/2026); lần bội của BOUNTY_BIG phải hạ nhiều quái hơn, thưởng thêm bạc
@@ -1065,13 +1071,13 @@ namespace LacKiem.Runtime
         void SectTaskBox(Game g)
         {
             var sh = npcSheet;
-            if (!g.SectTaskOpen) { sh.Info("Việc sư môn chỉ giao cho đệ tử đã nhập môn. Thiếu hiệp tới cấp 10 thì bái sư ở sứ giả môn phái trước đã."); return; }
+            if (!g.SectTaskOpen) { sh.Info("Việc sư môn chỉ giao cho đệ tử đã nhập môn. Tới cấp 10 thì bái sư đi, người ngoài mà sai vặt thì ta phải trả công."); return; }
             var s = g.Sumon; var t = g.SectTaskNow; double left = g.SectTaskLeft;
             if (t == null)
             {
                 sectDrop = false;
-                if (left > 0) sh.Task("Sư môn đang cần người. Nhận việc thì làm cho trọn, bỏ dở là chuỗi công của vòng tính lại từ đầu.").Gold("Nhận việc sư môn", () => g.AcceptSectTask());
-                else sh.Info("Hôm nay ngươi đã làm đủ việc cho sư môn. Nghỉ đi, mai quay lại.");
+                if (left > 0) sh.Task("Sư môn đang cần người. Nhận thì làm cho trọn, bỏ dở là chuỗi công của vòng tính lại từ đầu, còn ta tính lại lòng tin.").Gold("Nhận việc sư môn", () => g.AcceptSectTask());
+                else sh.Info("Hôm nay làm hết việc của cả môn phái rồi, sư huynh sư đệ ngồi chơi cả lũ. Nghỉ đi, mai quay lại.");
             }
             else
             {

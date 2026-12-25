@@ -10,7 +10,7 @@ namespace LacKiem.Data
     {
         /// <summary>Vai NPC Sứ giả Tàng Kiếm (5 thành, Tools/Jx2Gen/jx2link.py) và lời giới thiệu</summary>
         public const string ROLE = "tangkiem", NAME = "Tàng Kiếm Sơn Trang";
-        public const string NPC_SAY = "Tàng Kiếm Sơn Trang bảy ải, ải nào cũng có cao thủ canh giữ. Đội từ năm người, đủ năm hệ phái thì chọn mức: Tàng Kiếm 30, 40, 50 hay 60, ai trong đội cũng phải đủ cấp của mức.";
+        public const string NPC_SAY = "Tàng Kiếm Sơn Trang bảy ải, ải nào cũng có cao thủ canh. Đội từ năm người, đủ năm hệ phái, ai cũng đủ cấp của mức 30, 40, 50 hay 60. Trang có tên Tàng Kiếm mà ai vào cũng thấy kiếm chĩa ra.";
         /// <summary>Điều kiện vào (TKH GS_EnterCheck): tối thiểu số người, số hệ phái khác nhau (không tính Tân Thủ)</summary>
         public const int MIN_PARTY = 5, MIN_SECTS = 5;
         /// <summary>

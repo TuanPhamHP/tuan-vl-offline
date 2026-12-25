@@ -13,7 +13,7 @@ namespace LacKiem.Data
     public static class ArenaText
     {
         public const string NPC_NAME = "Trình Bất Thiên", NPC_TITLE = "Lôi Đài Chủ", MENU = "Lôi Đài", PANEL = "Lôi Đài Tỉ Thí";
-        public const string NPC_LORE = "Ký tên làm chứng hòa ước Thiền Uyên, từ đó mặc áo hai màu cho khỏi ai bảo thiên vị. Tên \"Bất Thiên\" là tự đặt, để nhắc chính mình.";
+        public const string NPC_LORE = "Ký tên làm chứng hòa ước Thiền Uyên, từ đó mặc áo hai màu cho khỏi ai bảo thiên vị. Tên \"Bất Thiên\" tự đặt để nhắc mình, thợ giặt thì nhắc chuyện khác.";
 
         /* ---- Thoại của NPC theo trạng thái (mục 2) ---- */
         public const string HI_NONE = "Hòa ước ký rồi, đao kiếm cất kho. Muốn lập công thì lên đài mà đánh, đánh xong ai về nhà nấy.";

@@ -11,7 +11,7 @@ namespace LacKiem.Data
         /// <summary>Vai NPC (NpcDef.Role) và tên NPC đứng ở mọi thành (Tools/Jx2Gen/jx2link.py MIN_ROLES dựng cạnh điểm vào)</summary>
         public const string ROLE = "dangian", NPC_NAME = "Trò chơi dân gian";
         /// <summary>Lời NPC khi bắt chuyện</summary>
-        public const string NPC_SAY = "Giang hồ mệt mỏi thì ghé lão chơi vài ván dân gian cho vui. Có gan thì đặt chút Linh Thạch, thắng lão trả gấp đôi.";
+        public const string NPC_SAY = "Giang hồ mệt mỏi thì ghé lão chơi vài ván dân gian. Đặt chút Linh Thạch, thắng lão trả gấp đôi, thua thì lão an ủi miễn phí.";
 
         public static readonly List<FolkGame> GAMES = new List<FolkGame>
         {
