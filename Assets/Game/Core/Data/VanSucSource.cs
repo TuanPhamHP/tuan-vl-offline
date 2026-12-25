@@ -366,13 +366,14 @@ namespace LacKiem.Data
 
         /// <summary>
         /// Nguồn nhận phụ liệu trong game (vòng A14b, theo bảng CustomAward của server): Huân chương anh hùng ở lá miễn phí JD_free1, YXJD_free1
-        /// và lá trả phí JD_IB1, YXJD_IB1; Thiết Tinh cấp 2 ở lá miễn phí. Lá miễn phí Tàng Kiếm dùng bảng JD_free1 nên cũng ra hai món này. Các
-        /// phụ liệu khác chỉ có ở hệ thống game chưa có (tài liệu kiem-dang-yen-van.md vòng A14b)
+        /// và lá trả phí JD_IB1, YXJD_IB1, cộng 1 cái mỗi trận chiến trường thắng (Game.ChienTruong.cs theo sign_up_npc.lua), đổi được Lôi Hổ
+        /// Dũng Sĩ ở bàn đổi thưởng chiến trường; Thiết Tinh cấp 2 ở lá miễn phí. Tàng Kiếm không lật bài (theo server). Các phụ liệu khác chỉ có
+        /// ở hệ thống game chưa có (tài liệu kiem-dang-yen-van.md vòng A14b)
         /// </summary>
         static readonly Dictionary<string, string> SIDE_FROM = new Dictionary<string, string>
         {
-            [HUAN_CHUONG] = "Rơi từ lá miễn phí, lá trả phí khi lật bài ở Kiếm Đãng Yến Vân, Tàng Kiếm.",
-            [THIET_TINH_2] = "Rơi từ lá miễn phí khi lật bài ở Kiếm Đãng Yến Vân, Tàng Kiếm.",
+            [HUAN_CHUONG] = "Rơi từ lá miễn phí, lá trả phí khi lật bài ở Kiếm Đãng Yến Vân; thắng một trận chiến trường được 1 cái. Còn đổi được Lôi Hổ Dũng Sĩ ở bàn đổi thưởng chiến trường.",
+            [THIET_TINH_2] = "Rơi từ lá miễn phí khi lật bài ở Kiếm Đãng Yến Vân.",
         };
         static readonly string[] LINE_NAME = { "Vỡ Cấp 1", "Vỡ Cấp 2", "Linh Hoạt Cấp 2" };
         /// <summary>Dòng công dụng của một phụ liệu: những khắc bản đổi bằng nó (theo SHOP_SIDE) và nơi nhận</summary>
