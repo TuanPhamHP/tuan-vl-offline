@@ -47,6 +47,11 @@ namespace LacKiem.Data
             ("Thông quan Vạn Kiếm Trũng (ngày)", 1, 5000000, 0, 2), ("Lật bài thu phí (ngày)", 1, 8000000, 30, 3),
             ("Thông quan Vạn Kiếm Trũng (tuần)", 7, 9000000, 0, 4), ("Lật bài thu phí (tuần)", 15, 50000000, 0, 8),
         };
+        /// <summary>Nhiệm vụ i tính theo tuần (2, 3) hay theo ngày (0, 1); đếm lá trả phí (1, 3) hay lần hạ Ma Kiếm Nô (0, 2)</summary>
+        public static bool TaskWeekly(int i) => i >= 2;
+        public static bool TaskFlip(int i) => i % 2 == 1;
+        /// <summary>Cấp nhận nhiệm vụ (gtask_condition.txt:85)</summary>
+        public const double TASK_LVL = 70;
 
         static VktCard C(string name, int g, int d, int p, double n, double w, bool bind, double days, bool global, string id, string kx)
             => new VktCard { Name = name, G = g, D = d, P = p, N = n, W = w, Bind = bind, Days = days, Global = global, Id = id, Kx = kx };
@@ -97,9 +102,9 @@ namespace LacKiem.Data
             C("Huân chương anh hùng", 2, 1, 30499, 2, 500, true, 0, false, VanSuc.HUAN_CHUONG, null),
             C("Huân chương anh hùng", 2, 1, 30499, 4, 100, true, 0, false, VanSuc.HUAN_CHUONG, null),
             C("Huân chương anh hùng", 2, 1, 30499, 10, 123, true, 0, false, VanSuc.HUAN_CHUONG, null),
-            C("Lôi Hổ Tinh Phách", 2, 1, 30614, 1, 300, false, 0, true, null, null),
-            C("Lôi Hổ Tinh Phách", 2, 1, 30614, 2, 200, false, 0, true, null, null),
-            C("Lôi Hổ Tinh Phách", 2, 1, 30614, 4, 50, false, 0, true, null, null),
+            C("Lôi Hổ Tinh Phách", 2, 1, 30614, 1, 300, false, 0, true, TrangBiBoCt.LHTP, null),
+            C("Lôi Hổ Tinh Phách", 2, 1, 30614, 2, 200, false, 0, true, TrangBiBoCt.LHTP, null),
+            C("Lôi Hổ Tinh Phách", 2, 1, 30614, 4, 50, false, 0, true, TrangBiBoCt.LHTP, null),
             C("Giày Vải Thô", 0, 154, 1, 1, 400, false, 0, false, null, "154_1"),
             C("Tinh Trí Bố Hài", 0, 154, 2, 1, 400, false, 0, false, null, null),
             C("Bố Chế Cao Đồng Ngoa", 0, 154, 3, 1, 306, false, 0, false, null, null),
@@ -112,12 +117,12 @@ namespace LacKiem.Data
             C("Mảnh Thiên Môn", 2, 1, 30410, 2, 500, false, 0, false, null, null),
             C("Mảnh Thiên Môn", 2, 1, 30410, 4, 200, false, 0, false, null, null),
             C("Mảnh Thiên Môn", 2, 1, 30410, 20, 50, false, 0, false, null, null),
-            C("Thiên Môn Kim Lệnh", 2, 1, 30370, 1, 10, false, 0, false, null, null),
+            C("Thiên Môn Kim Lệnh", 2, 1, 30370, 1, 10, false, 0, false, TrangBiBo.KIM, null),
             C("Trường Hài Du Hiệp", 0, 154, 26, 1, 30, false, 0, true, null, null),
             C("Chiến Hài Thiết Huyết", 0, 154, 27, 1, 30, false, 0, true, null, null),
             C("Đạo Hài Vân Du", 0, 154, 28, 1, 30, false, 0, true, null, null),
-            C("Hoàng Kim Đại Hồng Bao (trống)", 2, 1, 538, 1, 500, false, 0, false, null, null),
-            C("Bạch Kim Đại Hồng Bao (không)", 2, 1, 30228, 1, 65, false, 0, false, null, null),
+            C("Hoàng Kim Đại Hồng Bao (trống)", 2, 1, 538, 1, 500, false, 0, false, TrangBiBo.HB_TRONG, null),
+            C("Bạch Kim Đại Hồng Bao (không)", 2, 1, 30228, 1, 65, false, 0, false, TrangBiBoCt.BKHB_TRONG, null),
         };
 
         /// <summary>Rương Bạc ải 1 tới 3 bản Thường (npc/box_yin.lua tAward), tổng trọng số 100000</summary>
@@ -134,9 +139,9 @@ namespace LacKiem.Data
             C("Huân chương anh hùng", 2, 1, 30499, 2, 5000, true, 0, false, VanSuc.HUAN_CHUONG, null),
             C("Huân chương anh hùng", 2, 1, 30499, 4, 1000, true, 0, false, VanSuc.HUAN_CHUONG, null),
             C("Huân chương anh hùng", 2, 1, 30499, 10, 1230, true, 0, false, VanSuc.HUAN_CHUONG, null),
-            C("Lôi Hổ Tinh Phách", 2, 1, 30614, 1, 3000, false, 0, true, null, null),
-            C("Lôi Hổ Tinh Phách", 2, 1, 30614, 2, 2000, false, 0, true, null, null),
-            C("Lôi Hổ Tinh Phách", 2, 1, 30614, 4, 500, false, 0, true, null, null),
+            C("Lôi Hổ Tinh Phách", 2, 1, 30614, 1, 3000, false, 0, true, TrangBiBoCt.LHTP, null),
+            C("Lôi Hổ Tinh Phách", 2, 1, 30614, 2, 2000, false, 0, true, TrangBiBoCt.LHTP, null),
+            C("Lôi Hổ Tinh Phách", 2, 1, 30614, 4, 500, false, 0, true, TrangBiBoCt.LHTP, null),
             C("Giày Vải Thô", 0, 154, 1, 1, 4000, false, 0, false, null, "154_1"),
             C("Tinh Trí Bố Hài", 0, 154, 2, 1, 4000, false, 0, false, null, null),
             C("Bố Chế Cao Đồng Ngoa", 0, 154, 3, 1, 3060, false, 0, false, null, null),
@@ -149,12 +154,12 @@ namespace LacKiem.Data
             C("Mảnh Thiên Môn", 2, 1, 30410, 2, 5000, false, 0, false, null, null),
             C("Mảnh Thiên Môn", 2, 1, 30410, 4, 2000, false, 0, false, null, null),
             C("Mảnh Thiên Môn", 2, 1, 30410, 20, 500, false, 0, false, null, null),
-            C("Thiên Môn Kim Lệnh", 2, 1, 30370, 1, 100, false, 0, true, null, null),
+            C("Thiên Môn Kim Lệnh", 2, 1, 30370, 1, 100, false, 0, true, TrangBiBo.KIM, null),
             C("Trường Hài Du Hiệp", 0, 154, 26, 1, 300, false, 0, true, null, null),
             C("Chiến Hài Thiết Huyết", 0, 154, 27, 1, 300, false, 0, true, null, null),
             C("Đạo Hài Vân Du", 0, 154, 28, 1, 300, false, 0, true, null, null),
-            C("Hoàng Kim Đại Hồng Bao (trống)", 2, 1, 538, 1, 5000, false, 15, false, null, null),
-            C("Bạch Kim Đại Hồng Bao (không)", 2, 1, 30228, 1, 650, false, 15, false, null, null),
+            C("Hoàng Kim Đại Hồng Bao (trống)", 2, 1, 538, 1, 5000, false, 15, false, TrangBiBo.HB_TRONG, null),
+            C("Bạch Kim Đại Hồng Bao (không)", 2, 1, 30228, 1, 650, false, 15, false, TrangBiBoCt.BKHB_TRONG, null),
         };
 
         /// <summary>Rương Đồng theo ải 1, 2, 3 (npc/box_tong.lua tClause1..3), mỗi bảng tổng trọng số 100; TONG[0] để trống cho chỉ số theo ải</summary>

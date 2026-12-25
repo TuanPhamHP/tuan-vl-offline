@@ -192,6 +192,8 @@ GOODS += [
     # Tinh lực (Data/TinhLuc.cs), ô 102, 103: Tinh Lực Hoàn 2/1/30555, Tiểu Tinh Lực Hoàn 2/1/30556 (other.txt 1913, 1914)
     ('tinh_luc_hoan', r'\image\item\usable\heal_030a0.spr', 'Tinh Lực Hoàn'),
     ('tieu_tinh_luc_hoan', r'\image\item\usable\heal_031a0.spr', 'Tiểu Tinh Lực Hoàn'),
+    # Lôi Hổ Tinh Phách 2/1/30614 ô 104 (other.txt 1972; Vạn Kiếm Trũng, công thức nâng 35, 36)
+    ('loi_ho_tinh_phach', r'\image\item\other\雷虎精魄a0.spr', 'Lôi Hổ Tinh Phách'),
 ]
 
 

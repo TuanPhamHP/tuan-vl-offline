@@ -57,9 +57,9 @@ namespace LacKiem.Tests
             }
             // Cùng vật phẩm g, d, p thì cùng id game
             foreach (var grp in all.GroupBy(x => (x.G, x.D, x.P))) Assert.AreEqual(1, grp.Select(x => x.Id ?? "").Distinct().Count(), grp.First().Name);
-            // Món game đã có: Tu Chân Yếu Quyết, Bạch Câu Hoàn, Đại Bạch Câu hoàn, Đại Nhân sâm, Huân chương, ba Thiết Tinh; giày Kim Xà 1 sao
+            // Món game đã có: Tu Chân Yếu Quyết, Bạch Câu Hoàn, Đại Bạch Câu hoàn, Đại Nhân sâm, Huân chương, ba Thiết Tinh, Lôi Hổ Tinh Phách, Thiên Môn Kim Lệnh, hai Đại Hồng Bao trống; giày Kim Xà 1 sao
             var ids = all.Where(x => x.Id != null).Select(x => x.Id).Distinct().ToArray();
-            CollectionAssert.AreEquivalent(new[] { Jx2Books.K_TU_CHAN, Economy.PILL, Economy.PILL_DAI, Jx2Books.K_SAM_DAI, VanSuc.HUAN_CHUONG, VanKiemTrungCards.TT1, VanSuc.THIET_TINH_2, VanKiemTrungCards.TT3 }, ids);
+            CollectionAssert.AreEquivalent(new[] { Jx2Books.K_TU_CHAN, Economy.PILL, Economy.PILL_DAI, Jx2Books.K_SAM_DAI, VanSuc.HUAN_CHUONG, VanKiemTrungCards.TT1, VanSuc.THIET_TINH_2, VanKiemTrungCards.TT3, TrangBiBoCt.LHTP, TrangBiBo.KIM, TrangBiBo.HB_TRONG, TrangBiBoCt.BKHB_TRONG }, ids);
         }
 
         [Test]

@@ -384,6 +384,8 @@ namespace LacKiem.Data
             // Tinh lực (Data/TinhLuc.cs): Tinh Lực Hoàn 2/1/30555 ô 102, Tiểu Tinh Lực Hoàn 2/1/30556 ô 103 (other.txt 1913, 1914)
             [TinhLuc.HOAN] = new GoodsLook { Name = "Tinh Lực Hoàn", Kind = "Thần bí", Desc = "Sau khi sử dụng sẽ khôi phục 100 điểm Tinh Lực của nhân vật, không thể vượt quá giới hạn.", Art = "jx2goods:102", Quality = 3 },
             [TinhLuc.TIEU_HOAN] = new GoodsLook { Name = "Tiểu Tinh Lực Hoàn", Kind = "Thần bí", Desc = "Sau khi sử dụng sẽ khôi phục 20 điểm Tinh Lực của nhân vật, không thể vượt quá giới hạn.", Art = "jx2goods:103", Quality = 2 },
+            // Lôi Hổ Tinh Phách 2/1/30614 ô 104 (other.txt 1972): Rương Bạc, lá trả phí Vạn Kiếm Trũng; nâng Thương Ưng lên Lôi Hổ (công thức 35, 36 cách 2)
+            [TrangBiBoCt.LHTP] = new GoodsLook { Name = "Lôi Hổ Tinh Phách", Kind = "Thần bí", Desc = "Lôi Hổ Tứ Linh Thần Thú có thể lấy ra tinh hoa.", Art = "jx2goods:104", Quality = 4 },
         };
         /// <summary>Món hàng thời trang (Data/ThoiTrang.LOOKS: tủ áo, Vé Tiếu Y, gói ngoại trang) ghép vào GOODS_LOOKS ngay sau khi dựng bảng</summary>
         internal static readonly bool TtLooks = AddLooks(ThoiTrang.LOOKS);

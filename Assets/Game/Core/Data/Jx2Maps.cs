@@ -681,7 +681,7 @@ namespace LacKiem.Data
             ["jx6019"] = new Jx2Map { Id = "jx6019", Jx = 6019, N = 333, Ppu = 96, OffY = 96.0, EntryX = 173.5, EntryY = 155.5, Region = "西北区", Batch = 2,
                 Portals = new Jx2Portal[] {  },
                 CampXY = new double[] {  }, CampSrc = new string[] {  } },
-            ["jx6020"] = new Jx2Map { Id = "jx6020", Jx = 6020, N = 141, Ppu = 96, OffY = 64.0, EntryX = 68.5, EntryY = 65.5, Region = "世界地图", Batch = 3,
+            ["jx6020"] = new Jx2Map { Id = "jx6020", Jx = 6020, N = 141, Ppu = 96, OffY = 64.0, EntryX = 69.5, EntryY = 65.5, Region = "世界地图", Batch = 3,
                 Portals = new Jx2Portal[] {  },
                 CampXY = new double[] {  }, CampSrc = new string[] {  } },
             ["jx6024"] = new Jx2Map { Id = "jx6024", Jx = 6024, N = 296, Ppu = 96, OffY = 133.33333333333334, EntryX = 153.5, EntryY = 152.5, Region = "中原二区", Batch = 2,
@@ -1313,6 +1313,7 @@ namespace LacKiem.Data
             new NpcDef { Id = "jx219_sp18", Name = "Mộc Quế Anh", Role = "suphu", Map = "jx219", X = 329.5, Y = 344.5, Look = new Look { Body = "human", Model = "jx2:passby_153_153_153b:60", Scale = 1.08 } }, // 穆桂英
             new NpcDef { Id = "jx407_sp20", Name = "Ngô Ngôn", Role = "suphu", Map = "jx407", X = 132.5, Y = 141.5, Look = new Look { Body = "human", Model = "jx2:passby_026_026c_026c:60", Scale = 1 } }, // 吴言
             new NpcDef { Id = "jx407_sp21", Name = "Liễu Tân Trúc", Role = "suphu", Map = "jx407", X = 153.5, Y = 155.5, Look = new Look { Body = "human", Model = "jx2:passby_026_026c_026c:60", Scale = 1 } }, // 柳新竹
+            new NpcDef { Id = "jx500_vkt", Name = "Hắc Tổng Quản", Role = "vkt", Map = "jx500", X = 113.5, Y = 157.5, Look = new Look { Body = "human", Model = "jx2:passby_010_010h_010h:60", Scale = 1 } }, // 神教黑总管
         };
     }
 }
