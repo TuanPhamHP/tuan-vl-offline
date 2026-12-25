@@ -79,7 +79,7 @@ namespace LacKiem.Runtime.UI
             var st = sel != null ? Jx2Items.Get(sel) : null;
             if (st != null)
             {
-                if (previewT != sel) { preview = Items.FromTpl(st, 0, c.Sect); previewT = sel; }
+                if (previewT != sel) { preview = ThoiTrang.IsSlot(st.Slot) ? ThoiTrang.Preview(st) : Items.FromTpl(st, 0, c.Sect); previewT = sel; }
                 var cur = c.Equip[Items.EquipSlot(c.Equip, preview)];
                 cols.Add(GearUi.Card(g, preview, "Hàng bày bán", false, cur != null, cur, null, 300));
             }

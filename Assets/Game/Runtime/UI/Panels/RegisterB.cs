@@ -28,6 +28,8 @@ namespace LacKiem.Runtime.UI
             h.Add(new MyStallPanel()); h.Add(new TradePanel());
             // PK: chế độ, cừu nhân, người quanh đây (vòng 6)
             h.Add(new PkPanel());
+            // Thời trang: Tủ áo Thiên Biến Tiếu (mở từ món tủ áo trong hành trang, khối Ngoại trang ở bảng Nhân vật)
+            h.Add(new TuAoPanel());
             // Hảo hữu, cừu nhân, gần đây; xếp hạng (vòng 8)
             h.Add(new FriendsPanel()); h.Add(new RankPanel());
             // Cửa sổ chat lớn: chạm khung chat trên HUD là mở (chủ dự án 23/12/2026)

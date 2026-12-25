@@ -384,6 +384,8 @@ namespace LacKiem.Sim
             var t = BsmChestOf(actorId, out var l); Stop();
             t.Taken = true; C.Mats[BossSuMon.K_CHEST] = Economy.DayOf(C.Epoch); BsmTickChests(l);
             BsmAward(l.Boss, false);
+            // Vé Tiếu Y (docs/thiet-ke/thoi-trang.md mục 6, [Đ]): Đồng 20%, Bạc 3%
+            TtVeRoll(l.Boss.ChestName, ThoiTrang.VE_BSM);
             Log("Người chơi " + C.Name + " đánh bại " + l.Boss.Name + ", nhận được Túi tùy thân.", "ht");
             Rev++; return true;
         }

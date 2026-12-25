@@ -142,6 +142,8 @@ namespace LacKiem.Runtime
             // hồ, chỉ bật trong game
             G.WbOn = true;
             G.BsmOn = true;
+            // Thời trang: phát Tủ áo Thiên Biến Tiếu lần đầu như lúc đăng nhập của server (sim, test không có)
+            G.TtLogin();
             B = new BotT(G);
             G.Events.Clear();
             c.Epoch = Math.Max(c.Epoch, now);

@@ -100,6 +100,90 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void HetHanThiMat()
+        {
+            var g = NewGame(); var c = g.C; var base0 = Chars.LookOf(c).Gear.ArmorLook;
+            var a = ThoiTrang.Make(c, Tpl(ThoiTrang.AO), c.Epoch + 2000); c.Bag.Add(a); g.Equip(a);
+            var m = ThoiTrang.Make(c, Tpl(ThoiTrang.MU), c.Epoch + 2000); c.Bag.Add(m);
+            var q = ThoiTrang.Make(c, Tpl(ThoiTrang.QUAN)); c.Bag.Add(q);
+            StringAssert.Contains("còn", ThoiTrang.ExpText(m, c.Epoch)); Assert.AreEqual("vĩnh viễn", ThoiTrang.ExpText(q, c.Epoch));
+            for (int i = 0; i < 300; i++) g.Tick(0.05);
+            Assert.IsNull(c.Equip[ThoiTrang.AO], "ngoại trang đang mặc hết hạn thì mất");
+            Assert.IsFalse(c.Bag.Contains(m), "ngoại trang trong túi hết hạn thì mất");
+            Assert.IsTrue(c.Bag.Contains(q), "món vĩnh viễn còn");
+            Assert.AreEqual(base0, g.Player.Look.Gear.ArmorLook, "hết hạn thì về hình đồ thật"); Assert.IsNull(g.Player.Look.Gear.ArmorBase);
+        }
+
+        [Test]
+        public void QuaBaiSuMacThangKhongChiemTui()
+        {
+            var g = NewGame(); var c = g.C; c.Sect = "vodang"; int bag = c.Bag.Count; double nid = c.NextId;
+            typeof(Game).GetMethod("TtSectGift", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(g, new object[] { "vodang" });
+            Assert.AreEqual("109_74", c.Equip[ThoiTrang.AO]?.T); Assert.AreEqual("108_74", c.Equip[ThoiTrang.MU]?.T);
+            Assert.IsNull(c.Equip[ThoiTrang.AO].Exp, "quà bái sư vĩnh viễn"); Assert.AreEqual(bag, c.Bag.Count); Assert.AreEqual(nid, c.NextId);
+            Assert.IsNull(ThoiTrang.SectGift("ngami", 1), "Nga Mi không có bản dáng nam");
+            Assert.IsNotNull(ThoiTrang.SectGift("ngami", 3));
+        }
+
+        [Test]
+        public void TuAoMuaLayRaThuVao()
+        {
+            var g = NewGame(); var c = g.C; c.Money = 1e9;
+            Assert.IsTrue(g.TtLogin()); Assert.IsFalse(g.TtLogin(), "chỉ phát một lần");
+            Assert.AreEqual(1, g.GoodsHave(ThoiTrang.BOX, true)); Assert.AreEqual(1, c.Mats[ThoiTrang.KeyUl(1)], "học sẵn Sơ chiến");
+            // Vé Tiếu Y: Vàng 1.000, Bạc 100, Đồng 10
+            c.Mats[Shops.MatKey(ThoiTrang.VE_VANG, false)] = 3; c.Mats[Shops.MatKey(ThoiTrang.VE_DONG, true)] = 1;
+            Assert.IsTrue(g.UseGoods(ThoiTrang.VE_VANG)); Assert.IsTrue(g.UseGoods(ThoiTrang.VE_VANG)); Assert.IsTrue(g.UseGoods(ThoiTrang.VE_VANG)); Assert.IsTrue(g.UseGoods(ThoiTrang.VE_DONG));
+            Assert.AreEqual(3010, g.TtPoints);
+            var x = ThoiTrang.COATS.First(k => k.Body == 1 && k.Sell[0] > 0 && k.Sell[2] > 0 && k.Charm > 0);
+            // 1 Tuần: hạn 7 ngày, không lưu
+            var w = g.TtBuy(x.Idx, 0); Assert.IsNotNull(w); Assert.AreEqual(c.Epoch + 7 * ThoiTrang.DAY_MS, w.Exp.Value, 1); Assert.IsFalse(g.TtOwned(x.Idx));
+            Assert.AreEqual(3010 - x.Sell[0], g.TtPoints);
+            Assert.IsNotNull(g.TtStoreWhy(w), "món có hạn không lưu được");
+            double charm0 = g.TtCharm;
+            // Vĩnh cửu: lưu vào tủ, nhận bản 30 ngày
+            var v = g.TtBuy(x.Idx, 2); Assert.IsNotNull(v); Assert.IsTrue(g.TtOwned(x.Idx)); Assert.AreEqual(c.Epoch + 30 * ThoiTrang.DAY_MS, v.Exp.Value, 1);
+            Assert.AreEqual(charm0 + x.Charm, g.TtCharm, "món lưu trong tủ cộng mị lực");
+            Assert.IsNotNull(g.TtBuyWhy(x.Idx, 2), "đã lưu thì không mua vĩnh cửu lần nữa");
+            // Lấy ra không giới hạn lần, mỗi lần trả PopPrice vàng, hạn 30 ngày
+            double money = c.Money; var p1 = g.TtPop(x.Idx); var p2 = g.TtPop(x.Idx);
+            Assert.IsNotNull(p1); Assert.IsNotNull(p2); Assert.AreEqual(money - 2 * TrangBiBo.Money(x.Pop), c.Money, 1e-6); Assert.AreEqual(true, p1.Bind);
+            // Thu vào: món vĩnh viễn có trong bảng tủ áo
+            var y = ThoiTrang.COATS.First(k => k.Body == 1 && k.Idx != x.Idx && !g.TtOwned(k.Idx));
+            var it = ThoiTrang.Make(c, Jx2Items.Get(y.T)); c.Bag.Add(it);
+            Assert.IsTrue(g.TtStore(it)); Assert.IsTrue(g.TtOwned(y.Idx)); Assert.IsFalse(c.Bag.Contains(it));
+            Assert.IsNotNull(g.TtStoreWhy(ThoiTrang.Make(c, Jx2Items.Get(y.T))), "đã thu rồi");
+        }
+
+        [Test]
+        public void NguCacVaTiemPhai()
+        {
+            Assert.AreEqual(1200, Shops.LsTOf(ThoiTrang.VIP_AH)); Assert.AreEqual(400, Shops.LsTOf(ThoiTrang.KHIEM_VU)); Assert.AreEqual(200, Shops.LsTOf(ThoiTrang.HL_Y));
+            Assert.AreEqual("Kỳ Trân Các", Shops.NguCacTab(ThoiTrang.VIP_TKH)); Assert.AreEqual("Tình Duyên", Shops.NguCacTab(ThoiTrang.HL_TS));
+            foreach (var id in ThoiTrang.GOODS) { Assert.IsNotNull(ItemLooks.Goods(id), id); Assert.IsTrue(Shops.Usable(id), id); Assert.IsTrue(Shops.HELD.Contains(id), id); }
+            Assert.IsFalse(Shops.NGU_CAC_GOODS.Contains(ThoiTrang.BOX), "tủ áo không bán"); Assert.IsFalse(Shops.NGU_CAC_GOODS.Contains(ThoiTrang.VE_VANG), "vé không bán ở Ngự Các");
+            var g = NewGame(); var c = g.C;
+            // Gói VIP: lưu ba món của bộ vào tủ
+            c.Mats[Shops.MatKey(ThoiTrang.VIP_AH, false)] = 1; Assert.IsTrue(g.UseGoods(ThoiTrang.VIP_AH));
+            foreach (var i in ThoiTrang.VipIdx(ThoiTrang.VIP_AH)) if (ThoiTrang.Coat(i, 1) != null) Assert.IsTrue(g.TtOwned(i), "idx " + i);
+            // Khiêm Vũ: món dáng 1 hạn 30 ngày
+            c.Mats[Shops.MatKey(ThoiTrang.KHIEM_VU, true)] = 1; Assert.IsTrue(g.UseGoods(ThoiTrang.KHIEM_VU));
+            var kv = c.Bag.Last(ThoiTrang.Is); Assert.AreEqual("109_505", kv.T); Assert.AreEqual(c.Epoch + 30 * ThoiTrang.DAY_MS, kv.Exp.Value, 1);
+            // NPC phái mới: Mai Bất Dung (Côn Lôn), Phương Thất Phật (Minh Giáo) bày nón, áo phái giá 1 vàng
+            var s = g.ShopOf("jx509_yq"); Assert.IsNotNull(s); CollectionAssert.AreEquivalent(new[] { "108_530", "109_530" }, s.Wares.Select(x => x.T));
+            Assert.AreEqual(TrangBiBo.Money(1), s.Wares[0].Price);
+        }
+
+        [Test]
+        public void MiLucChinCap()
+        {
+            Assert.AreEqual(9, ThoiTrang.CHARM_LV.Length);
+            Assert.AreEqual(0, ThoiTrang.CharmLevel(4999)); Assert.AreEqual(1, ThoiTrang.CharmLevel(5000)); Assert.AreEqual(8, ThoiTrang.CharmLevel(305000));
+            Assert.AreEqual("Yểu Điệu Thục Nữ", ThoiTrang.CharmName(1, true)); Assert.AreEqual("Duy Ngã Độc Tôn", ThoiTrang.CharmName(8, false));
+            Assert.Greater(ThoiTrang.COATS.Where(x => x.Body == 1).Sum(x => x.Charm), 10000, "Charm theo bảng client");
+        }
+
+        [Test]
         public void LuuVaNapLai()
         {
             var g = NewGame(); var c = g.C;

@@ -207,6 +207,8 @@ namespace LacKiem.Sim
             c.Attr = Chars.EmptyAttr(); c.AttrPts = Chars.TotalPotential(c.Lvl, c.Rebirth) + TlAttrBonus();
             // Nút thử (test) tự mặc bộ đồ thử cùng cấp nên giữ vũ khí bái sư như cũ, không tặng bộ sư môn 1
             if (test || !GiveSectSet()) GiveSectWeapon(Rng, wpnRng);
+            // Ngoại trang phái (faction_main_*.lua): mặc thẳng vào ô ngoại trang còn trống, không chiếm túi, id riêng (sim không đổi)
+            if (!test) TtSectGift(id);
             foreach (var qid in c.Quests.Keys()) if (Qstep(qid)?.Kind == "sect") Advance(qid);
             // Phái có ngựa tặng (Dương Gia, server phát Chiến mã sơ cấp lúc nhập hệ phái): nhận ngựa và ngồi sẵn trên ngựa, vì chiêu của
             // phái chỉ đánh được khi cưỡi

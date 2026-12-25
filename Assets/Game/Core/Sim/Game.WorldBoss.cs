@@ -611,6 +611,8 @@ namespace LacKiem.Sim
             WbGive(WorldBoss.Roll(WorldBoss.BIG, WbRng.Next()), WorldBoss.BIG_MOB.Name);
             // Thiên Cang Lệnh, Thiên Môn Kim Lệnh theo bảng Boss Năm Mới (Game.TrangBiBo.cs, docs/thiet-ke/trang-bi-su-mon-chien-truong.md vòng 5)
             TbbBossRoll(WorldBoss.BIG_MOB.Name);
+            // Vé Tiếu Y (docs/thiet-ke/thoi-trang.md mục 6, [Đ]): Đồng 30%, Bạc 5%
+            TtVeRoll(WorldBoss.BIG_MOB.Name, ThoiTrang.VE_WB);
         }
 
         /// <summary>Số món id đang có (phần tự do cộng phần khóa)</summary>

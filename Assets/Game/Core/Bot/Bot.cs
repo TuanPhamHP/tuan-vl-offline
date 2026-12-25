@@ -697,7 +697,8 @@ namespace LacKiem.Bot
             if (needH || needM) { at("doctor", "Mua thuốc", () => { if (needH) g.BuyPot("hp", wantH, q.Th); if (f.MpAt > 0) g.BuyPot("mp", Math.Max(0, wantM), q.Tm); }); return; }
             if (f.EnhanceTo > 0)
             {
-                var list = c.Equip.Values().FindAll(i => i != null && i.Plus < f.EnhanceTo);
+                // Ngoại trang không cường hóa (docs/thiet-ke/thoi-trang.md mục 2)
+                var list = c.Equip.Values().FindAll(i => i != null && i.Plus < f.EnhanceTo && !ThoiTrang.Is(i));
                 Js.Sort(list, (a, b) => { double d = a.Plus - b.Plus; return d != 0 && !double.IsNaN(d) ? d : (a.Slot == "weapon" ? -1 : 1); });
                 var it = list.Find(i => { var e = Items.EnhanceCost(i); return c.Iron >= e.Iron && c.Money - e.Money > pr * 25; });
                 if (it != null) { at("smith", "Cường hóa " + Items.ItemName(it), () => g.Enhance(it)); return; }

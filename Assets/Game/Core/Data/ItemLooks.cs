@@ -382,6 +382,9 @@ namespace LacKiem.Data
             [WeaponKf.BAN_LONG] = new GoodsLook { Name = "Bàn Long bích", Kind = "Thần bí", Desc = "Trên có khắc hoa văn hình Rồng. Nhấp chuột phải để đổi 35 tiền Vàng.", Art = "jx2goods:92", Quality = 3 },
             [WeaponKf.TAY_TUY] = new GoodsLook { Name = "Tẩy Tủy đơn", Kind = "Dược phẩm", Desc = "Giúp hồi phục gân cốt, phân phối lại 5 điểm tiềm năng tùy ý.", Art = "jx2goods:93", Quality = 3 },
         };
+        /// <summary>Món hàng thời trang (Data/ThoiTrang.LOOKS: tủ áo, Vé Tiếu Y, gói ngoại trang) ghép vào GOODS_LOOKS ngay sau khi dựng bảng</summary>
+        internal static readonly bool TtLooks = AddLooks(ThoiTrang.LOOKS);
+        static bool AddLooks(System.Collections.Generic.Dictionary<string, GoodsLook> d) { foreach (var kv in d) GOODS_LOOKS[kv.Key] = kv.Value; return true; }
 
         /// <summary>
         /// Bìa mật tịch theo bậc (mục 4 của vat-pham-linh-thach.md, bậc ở mục 2 của mat-tich.md): chỉ số là bậc 0..4, tranh mat_tich_&lt;bậc&gt;.

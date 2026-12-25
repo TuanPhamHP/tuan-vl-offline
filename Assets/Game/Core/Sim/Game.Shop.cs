@@ -123,6 +123,8 @@ namespace LacKiem.Sim
         /// <summary>Vì sao chưa dùng được món này; null là dùng được. Hiện chỉ hai món đan ủy thác dùng được bằng tay</summary>
         public string UseGoodsWhy(string id)
         {
+            // Thời trang: tủ áo, Vé Tiếu Y, gói ngoại trang Ngự Các (Game.ThoiTrang.cs)
+            if (ThoiTrang.IsGoods(id)) return TtUseWhy(id);
             if (TheLuc.BagSplit(id).recipe != null) return TlUseWhy(id);
             var look = id == null ? null : ItemLooks.GOODS_LOOKS[id];
             if (look == null) return "Không có món này.";
@@ -154,6 +156,7 @@ namespace LacKiem.Sim
         public bool UseGoods(string id)
         {
             if (UseGoodsWhy(id) != null) return false;
+            if (ThoiTrang.IsGoods(id)) return TtUse(id);
             if (TheLuc.BagSplit(id).recipe != null) return TlUse(id);
             // Cổ Linh Thạch: dùng là mở cửa hàng đổi (item/gulinshi.lua), không mất viên nào; giao diện mở bảng khi nhận NpcEvent CL_SHOP
             if (id == TrangBiBo.CO_LINH) { Emit(new NpcEvent { Id = TrangBiBo.CL_SHOP }); return true; }
@@ -254,6 +257,8 @@ namespace LacKiem.Sim
             if (npcId == TrangBiBo.CL_SHOP) return ClShop();
             if (npcId == TrangBiBoCt.HPT_NPC) return HpShop();
             var camp = ChienTruong.CampOfNpc(npcId); if (camp != null) return camp == C.Side ? BfAwardShop() : null;
+            // Ngoại trang phái ở NPC phái mới (Data/ThoiTrang.SectWares)
+            var tts = TtShopOf(npcId); if (tts != null) return tts;
             var own = Jx2Shops.Of(npcId); if (own != null) return own;
             return SectTasks.IsEnvoy(World.Npc(npcId)) && C.Sect != "tanthu" ? SectShopFull() : null;
         }
@@ -372,7 +377,8 @@ namespace LacKiem.Sim
             if (cl > 0) { TakeGoods(TrangBiBo.CO_LINH, cl); cost[0] = Js.Num(cl) + " Cổ Linh Thạch"; }
             var hp = s.Id.StartsWith("hp:") ? HpPair(t) : null;
             if (hp != null) { cost.Clear(); foreach (var (id, n) in TrangBiBoCt.Mats(TrangBiBoCt.CostOf(hp))) { CtTake(id, n); cost.Add(Js.Num(n) + " " + CtMatName(id)); } }
-            var it = Items.FromTpl(tp, c.NextId++, c.Sect); c.Bag.Add(it);
+            // Ngoại trang: món riêng (Data/ThoiTrang.Make), vĩnh viễn, khóa
+            var it = ThoiTrang.IsSlot(tp.Slot) ? ThoiTrang.Make(c, tp) : Items.FromTpl(tp, c.NextId++, c.Sect); c.Bag.Add(it);
             // Sư môn bộ 4, 5 không giao dịch được (cột giao dịch 2 của bảng đồ server)
             if (tp.Line == "sm" && tp.LTier >= 4) it.Bind = true;
             // Vũ khí Hỏa Phụng đổi ở cửa hàng equip_shop: món ra khóa

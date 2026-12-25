@@ -28,7 +28,9 @@ namespace LacKiem.Runtime.UI
             int n = 0; foreach (var k in ThoiTrang.SLOTS) if (c.Equip[k] != null) n++;
             var hd = Row(); hd.style.flexShrink = 0; hd.style.marginBottom = desk ? 5 : 3;
             hd.Add(Lbl("Ngoại trang", fs + 1, Theme.Cur.Ac, true));
-            var il = Lbl($"{n}/{ThoiTrang.SLOTS.Length}" + (n > 0 && !g.TtShown ? " · đang ẩn" : ""), fs - 1, Theme.TX3); il.style.marginLeft = 5; il.style.flexGrow = 1;
+            // Mị lực (tài liệu mục 7): điểm và tên cấp theo giới tính
+            double charm = g.TtCharm; string cn = ThoiTrang.CharmName(ThoiTrang.CharmLevel(charm), c.Gender == "nu");
+            var il = Lbl($"{n}/{ThoiTrang.SLOTS.Length}" + (n > 0 && !g.TtShown ? " · đang ẩn" : "") + $" · mị lực {Fmt.Num(charm)} {cn}", fs - 1, Theme.TX3); il.style.marginLeft = 5; il.style.flexGrow = 1;
             il.style.flexShrink = 1; il.style.minWidth = 0; il.style.whiteSpace = WhiteSpace.NoWrap; il.style.overflow = Overflow.Hidden; hd.Add(il);
             blk.Add(hd);
 
@@ -54,6 +56,17 @@ namespace LacKiem.Runtime.UI
             Radius(tg, 4); tg.style.flexShrink = 0;
             if (on) { GearUi.Bg(tg, Theme.BG3, 0.95f); GearUi.Bd(tg, Theme.Col(Theme.Cur.Ac, 0.8f)); } else GearUi.Bg(tg, Theme.BG0, 0.7f);
             cells.Add(tg);
+            // Tủ áo Thiên Biến Tiếu: mở bảng; không còn tủ trong hành trang thì nhận lại (thay Lưu Tư Anh ở Dương Châu)
+            bool box = g.TtBoxAgainWhy() != null && g.GoodsHave(ThoiTrang.BOX, true) + g.GoodsHave(ThoiTrang.BOX, false) >= 1;
+            var ta = UiIcons.Tile("tui", col ? "" : box ? "Tủ áo" : "Nhận tủ áo", () =>
+            {
+                Msg = null; Note = null;
+                if (box) { Host.Open(ThoiTrang.PANEL); return; }
+                if (!g.TtBoxAgain()) Msg = g.TtBoxAgainWhy(); else Note = "Đã nhận lại Tủ áo Thiên Biến Tiếu.";
+                Host.Refresh();
+            }, desk ? 34 : col ? 22 : 28, box ? "Mở Tủ áo Thiên Biến Tiếu" : "Nhận lại Tủ áo Thiên Biến Tiếu");
+            Radius(ta, 4); ta.style.flexShrink = 0; GearUi.Bg(ta, Theme.BG0, 0.7f);
+            cells.Add(ta);
             blk.Add(cells);
             return blk;
         }

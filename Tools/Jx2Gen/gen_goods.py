@@ -178,6 +178,17 @@ GOODS += [
     ('giam_dinh_phu_7', r'\image\item\other\fu_002a0.spr', 'Giám định phù cấp 7'),
     ('ban_long_bich', r'\image\item\other\磐龙璧a0.spr', 'Bàn Long bích'),
     ('tay_tuy_don', r'\image\item\usable\rich_001a0.spr', 'Tẩy Tủy đơn'),
+    # Thời trang (Data/ThoiTrang.cs, docs/thiet-ke/thoi-trang.md mục 10), ô 94 tới 101: Tủ áo Thiên Biến Tiếu 2/1/30494, Vé Tiếu Y Vàng, Bạc,
+    # Đồng 2/1/30491-30493, ba gói VIP ngoại trang 2/1/30557-30559, Khiêm Vũ Ngoại Trang Bao 2/1/3384 (other.txt của server); hai rương hôn
+    # lễ 2/1/551, 552 dùng chung ô 6 (cùng tranh secr_001a0)
+    ('tu_ao_tbt', r'\image\item\other\豪华衣柜a0.spr', 'Tủ áo Thiên Biến Tiếu'),
+    ('ve_tieu_y_vang', r'\image\item\other\江湖对冲基金黄金版a0.spr', 'Vé Tiếu Y Vàng'),
+    ('ve_tieu_y_bac', r'\image\item\other\江湖对冲基金白银版a0.spr', 'Vé Tiếu Y Bạc'),
+    ('ve_tieu_y_dong', r'\image\item\other\江湖对冲基金白金版a0.spr', 'Vé Tiếu Y Đồng'),
+    ('tt_vip_am_hon_kim', r'\image\item\other\藏剑头宝箱(d).spr', 'Ngoại trang VIP Ảm Hồn Kim'),
+    ('tt_vip_tuong_kien_hoan', r'\image\item\other\藏剑衣宝箱(d).spr', 'Ngoại trang VIP Tương Kiến Hoan'),
+    ('tt_vip_thieu_nien_du', r'\image\item\other\藏剑裤宝箱(d).spr', 'Ngoại trang VIP Thiếu Niên Du'),
+    ('tt_khiem_vu_bao', r'\image\item\other\coll_038a0.spr', 'Khiêm Vũ Ngoại Trang Bao'),
 ]
 
 
