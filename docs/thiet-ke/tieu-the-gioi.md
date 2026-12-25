@@ -277,7 +277,14 @@ Thứ tự đã duyệt: thiết kế giao diện, tranh, chữ hiển thị tr�
   - Bảng Tổ Linh Thú theo mockup: danh sách cả đàn 4 cột (con lười, sắp lười đứng trước), thẻ một con (dải chân dung, Cả đàn, kỹ năng, Cho ăn, Thưởng đan, Tâm nguyện, con đứng ở tranh bên trái kèm bong bóng), Hóa sinh. Công tắc Tự cho ăn ở hàng thẻ.
   - **Save** khối `theLuc` lên bản 8, có trường `kind`. Linh dân cũ giữ chỉ số, việc, cấp, chăm chỉ; loài theo id; tên người đổi sang tên của loài một lần (chủ dự án chọn), nhật ký báo "Linh khí trên đảo dày quá…".
   - **Test:** `LinhThuLoaiTenVaCongTheoLoai`, `SaveCuLinhDanThanhLinhThu`, `TranhLinhThuCoDuTrongPack`.
-  - **Vòng sau:** linh thú trên đảo là tranh (đứng, đi, làm việc ghép đồ nghề, lười, lên cấp, bong bóng); xóa tranh `nguoi_*`, tòa cũ, model linh dân; build web báo dung lượng.
+- **Linh thú trên đảo (vòng 2 của bản thiết kế, 25/12/2026):** vẽ bằng tranh theo mục 8 của `giao-dien/linh-thu.md` (`TheLucView.People.cs`: `BeastBuild`, `BeastFrame`, bảng điểm nắm tay `GRIP`), không còn model người.
+  - Đi bốn khung `di_0`, `dung`, `di_1`, `dung`, mỗi khung 0,15 giây; cóc nhảy 8 px, rồng giữ `di_0` nhấp nhô. Đi sang trái thì lật gương cả cụm.
+  - Đứng ở chỗ làm thì ghép `lam`, đồ nghề `do_<việc>` xoay giữa hai góc 0,8 giây một nhịp, bàn tay `tay` đè lên.
+  - Con lười nằm `luoi` ngay chỗ làm, `zzz` bay lên 20 px và mờ dần.
+  - Lên cấp có mây lành sau lưng rồi trước mặt, nói câu lên cấp (mở kỹ năng thì câu kỹ năng); được cho ăn thì nói câu no bụng; lúc làm thỉnh thoảng nói câu theo việc. Trên đầu không còn icon việc.
+  - Chụp kiểm: DevShot `-lk-theluc -lk-linhthu` dựng đàn 12 con đủ 10 loài ở Lõi Vô Cực, rùa lười và trâu vừa lên cấp ở ruộng giữa đảo.
+  - Chữ của bảng Tiểu Thế Giới: `TtgUi.Txt` đổi khoảng trắng đầu chữ thành lề trái, vì `WhiteSpace.Normal` nuốt mất nó (trước đó "12/12" dính "1 con lười", tên dính loài).
+  - **Vòng sau:** xóa tranh `nguoi_*`, tòa cũ, model linh dân; build web báo dung lượng.
 
 ## 10. Ràng buộc kỹ thuật cho tranh
 

@@ -479,7 +479,7 @@ namespace LacKiem.Runtime.UI
             var info = new VisualElement(); info.style.flexGrow = 1; info.style.flexShrink = 1; info.style.marginLeft = 14;
             var nr = Row(true); nr.style.alignItems = Align.FlexEnd; nr.Add(Title(sd.Name, 26));
             nr.Add(Txt("  " + (kd?.Name ?? ""), 19, HOT, true));
-            if (kd != null) nr.Add(Txt($"  hợp {TL.Job(kd.Job)?.Name ?? kd.Job}: +{Fmt.Num(TL.FIT_OUT * 100)}% sản lượng, kinh nghiệm ×{Fmt.Num(TL.FIT_EXP)}" + (Game.TlFit(sd) ? " (đang hưởng)" : ""), 17, Game.TlFit(sd) ? GOOD : DIM));
+            if (kd != null) nr.Add(Txt($"  hợp {TL.Job(kd.Job)?.Name ?? kd.Job}: +{Fmt.Num(TL.FIT_OUT * 100)}% sản lượng, kinh nghiệm ×{TL.FIT_EXP.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',')}" + (Game.TlFit(sd) ? " (đang hưởng)" : ""), 17, Game.TlFit(sd) ? GOOD : DIM));
             info.Add(nr);
             if (kd != null) { var lo = Txt(kd.Lore, 17, DIM); lo.style.marginTop = 2; info.Add(lo); }
             var lr = Row(); lr.style.alignItems = Align.Center; lr.style.marginTop = 6; var ll = Txt($"Cấp {Fmt.Num(sd.Lvl)}", 19, TEXT, true); ll.style.width = 110; lr.Add(ll);
@@ -591,7 +591,7 @@ namespace LacKiem.Runtime.UI
                     var r = Row(); r.style.alignSelf = Align.Stretch; r.style.marginTop = 4; var l = Txt(nm, 17); l.style.width = 84; r.Add(l);
                     var bar = Bar(v, 100, 0, null, 12); r.Add(bar); var vl = Txt(Fmt.Num(v), 18, TEXT, true); vl.style.marginLeft = 8; vl.style.width = 32; r.Add(vl); card.Add(r);
                 }
-                var pt = Row(); pt.style.marginTop = 8; pt.Add(Txt("Tiềm năng ", 19, TEXT, true)); pt.Add(Txt(Fmt.Num(d.Pot), 20, TITLE, true)); card.Add(pt);
+                var pt = Row(); pt.style.marginTop = 8; pt.Add(Txt("Tiềm năng", 19, TEXT, true)); pt.Add(Txt(" " + Fmt.Num(d.Pot), 20, TITLE, true)); card.Add(pt);
                 card.Add(Txt($"phí {Fmt.Num(TL.RecruitFee(d.Root, d.Wit, d.Body))} nguyên khí", 17, DIM));
                 card.RegisterCallback<ClickEvent>(_ => Pick(() => candSel = id));
                 row.Add(card);

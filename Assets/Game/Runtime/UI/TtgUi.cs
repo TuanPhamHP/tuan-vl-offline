@@ -18,10 +18,14 @@ namespace LacKiem.Runtime.UI
 
         public static Color C(string h, float a = 1) => Ui.C(h, a);
 
-        /// <summary>Chữ thường (không nhỏ hơn FS_MIN)</summary>
+        /// <summary>Chữ thường (không nhỏ hơn FS_MIN); khoảng trắng đầu chữ thành lề trái, vì WhiteSpace.Normal nuốt mất nó</summary>
         public static Label Txt(string t, int size = 18, string col = TEXT, bool bold = false)
         {
-            var l = Ui.Lbl(t, Math.Max(FS_MIN, size), col, bold); l.style.whiteSpace = WhiteSpace.Normal; return l;
+            int sp = 0; while (t != null && sp < t.Length && t[sp] == ' ') sp++;
+            size = Math.Max(FS_MIN, size);
+            var l = Ui.Lbl(sp > 0 ? t.Substring(sp) : t, size, col, bold); l.style.whiteSpace = WhiteSpace.Normal;
+            if (sp > 0) l.style.marginLeft = sp * size * 0.3f;
+            return l;
         }
         public static Label Title(string t, int size = 24) => Txt(t, size, TITLE, true);
 

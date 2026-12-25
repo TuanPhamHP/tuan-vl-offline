@@ -969,6 +969,23 @@ namespace LacKiem.Runtime
             if (t.Disciples.Count > 0) { var d0 = t.Disciples[0]; d0.Wish = "dan"; d0.WishItem = "tu_linh_dan"; d0.WishDue = t.Day + 4; }
             // Trời mưa cho dễ soi (hay theo -lk-tlweather)
             t.Weather = Arg(Environment.GetCommandLineArgs(), "-lk-tlweather") ?? "mua";
+            // -lk-linhthu: đàn 12 linh thú đủ 10 loài (giao-dien/linh-thu.md) ở Lõi Vô Cực, mỗi con làm việc hợp loài, cấp khác nhau; rùa (trồng trọt)
+            // lười, chuột sắp lười, trâu (trồng trọt) vừa lên cấp (mây lành giữ yên cho ảnh chụp, TheLucView.DevLevel), để ruộng giữa đảo có đủ cảnh; ba luồng Hóa sinh mới
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-lk-linhthu") >= 0)
+            {
+                t.Lvl = 56; t.Disciples.Clear(); var taken = new System.Collections.Generic.HashSet<string>();
+                for (int i = 0; i < 12; i++)
+                {
+                    var k = TheLuc.KINDS[i % TheLuc.KINDS.Length]; double id = 9000 + i; string name = TheLuc.NameOf(k.Id, id, taken); taken.Add(name);
+                    t.Disciples.Add(new LacKiem.Sim.TlDisciple
+                    {
+                        Id = id, Kind = k.Id, Name = name, Job = i == 11 ? "nghi" : k.Job, Root = 40 + i * 4, Wit = 70 - i * 3, Body = 35 + i * 5, Pot = 95,
+                        Loyal = i == 8 ? 0 : i == 0 ? 15 : 45 + i * 5, Lvl = 1 + (i * 7) % 20, GiftDay = -1,
+                    });
+                }
+                LacKiem.Runtime.UI.TheLucView.DevLevel = t.Disciples[1].Id;
+                t.Lt += TheLuc.RerollFee(t.Lvl); g.TlReroll();
+            }
         }
 
         /// <summary>Ghép ảnh thế giới w với ảnh HUD u (nền trong suốt) rồi ghi ra file</summary>
