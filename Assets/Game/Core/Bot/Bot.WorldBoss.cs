@@ -12,7 +12,7 @@ namespace LacKiem.Bot
         /// <summary>Map đang đứng trước khi đi đánh boss thế giới (chế độ chỉ đánh và nhặt quay lại đó); null là không cần quay lại</summary>
         string wbReturn;
         /// <summary>Khóa đợt auto thôi đi, khóa đợt đang theo, số lần chết trong đợt; đã tới map boss; vừa gục ở map boss (hồi sinh ở thành không tính là tự rời)</summary>
-        double wbQuit = -1, wbKey = -1; int wbDeaths; bool wbArrived, wbRevive;
+        double wbQuit = -1, wbKey = -1, wbBoxWait; int wbDeaths; bool wbArrived, wbRevive;
         /// <summary>Chết chừng này lần trong một đợt thì auto thôi đánh đợt đó</summary>
         const int WB_DEATHS = 3;
         /// <summary>Cách thân boss quá chừng này ô thì đi bộ tới trước khi đánh</summary>
@@ -63,7 +63,11 @@ namespace LacKiem.Bot
             // Boss đã gục: mở hộp nhỏ gần trước, rồi kênh rương vàng, rồi hộp nhỏ xa hơn
             if (here != w.Boss.Map) return WbBack();
             if (w.Chan != null) { Set("Đang mở " + WorldBoss.BIG_MOB.Name); return true; }
-            var want = g.WbWant(); if (want == null) return WbBack();
+            var want = g.WbWant();
+            // Boss gục giữa lúc duyệt Mobs thì hộp rải ở nhịp kế (Game.WbFinish): chờ một nhịp, đừng vội quay về
+            if (want == null && w.Boxes.Count == 0 && g.WbJoined && (wbBoxWait += dt) < 2) { Set("Boss thế giới: chờ hộp rơi"); return true; }
+            wbBoxWait = 0;
+            if (want == null) return WbBack();
             string name = want.Big ? WorldBoss.BIG_MOB.Name : WorldBoss.BOX_MOB.Name;
             if (want.ActorId != 0 && Dist(want.X, want.Y, p.X, p.Y) <= WorldBoss.OPEN_R * 0.9) { Set("Mở " + name); g.WbOpen(want.ActorId); return true; }
             if (CheckStuck(dt)) return true;

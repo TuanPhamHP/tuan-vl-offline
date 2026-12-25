@@ -394,7 +394,7 @@ namespace LacKiem.Sim
         void PcKillMob(Actor m)
         {
             m.State = "dead"; m.StateT = 0; m.Buffs = new List<Buff>(); m.Path = new List<Pt>();
-            if (m.Camp.HasValue) respawn.Add(new RespawnAt { Camp = m.Camp.Value, At = C.Clock + Rng.Range(11, 18) });
+            if (m.Camp.HasValue) respawn.Add(new RespawnAt { Camp = m.Camp.Value, At = C.Clock + Rng.Range(World.RESPAWN_MIN, World.RESPAWN_MAX) });
             if (m.Def.Boss == true) { bossId = 0; C.BossAt[m.Def.Id] = C.Clock + (Map.Def.Boss?.Respawn ?? 200); }
         }
 

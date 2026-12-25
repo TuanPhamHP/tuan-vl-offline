@@ -66,9 +66,13 @@ namespace LacKiem.Tests
             Assert.IsTrue(g.TestBoost("ngudoc", "jx20")); c.Lvl = 90; g.Refresh(); g.Events.Clear();
             p.Buffs.Add(new Buff { Id = "thu_an", Name = "Ẩn", T = 1e6, Dur = 1e6, Stealth = true, Good = true });
             norm.X = p.X + 1; norm.Y = p.Y; boss.X = p.X - 1; boss.Y = p.Y; norm.Path.Clear(); boss.Path.Clear();
+            // Chiêu mỗi nhịp chỉ trúng 1 mục tiêu (MaxHit 1): dọn quái khác khỏi vòng 4 ô và cho hai con nhiều máu để cả hai đều kịp dính độc,
+            // không phụ thuộc chuỗi ngẫu nhiên (bãi đông hơn từ 25/12/2026 thì quái bãi giành lượt trúng, quái thường chết sau 2 đòn)
+            foreach (var m in g.Mobs) if (m != norm && m != boss && Math.Abs(m.X - p.X) < 8 && Math.Abs(m.Y - p.Y) < 8) { m.X = m.Px = p.X + 40; m.Home = new Pt(m.X, m.Y); }
+            foreach (var m in new[] { norm, boss }) { m.St.HpMax = 1e9; m.Hp = 1e9; }
             Assert.AreEqual("ok", g.CanCast("jx775"), "tung được Vô Thiên Ma Công"); g.Use("jx775");
             Buff On(Actor m) => m.Buffs.Find(b => b.DpsHpP > 0);
-            for (int i = 0; i < 60 && (On(norm) == null || On(boss) == null); i++) Run(g, DT);
+            for (int i = 0; i < 400 && (On(norm) == null || On(boss) == null); i++) Run(g, DT);
             var bn = On(norm); var bb = On(boss);
             string Show(Actor m) => m.Name + " hp " + m.Hp + "/" + m.St.HpMax + " d=" + Math.Round(Math.Sqrt((m.X - p.X) * (m.X - p.X) + (m.Y - p.Y) * (m.Y - p.Y)), 2) + " buffs " + string.Join(",", m.Buffs.ConvertAll(b => b.Id + ":" + b.DpsHpP));
             Assert.IsNotNull(bn, "quái thường dính độc: " + Show(norm) + " zones " + g.Zones.Count); Assert.IsNotNull(bb, "boss dính độc: " + Show(boss));
