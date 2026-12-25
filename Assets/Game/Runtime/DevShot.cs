@@ -156,7 +156,13 @@ namespace LacKiem.Runtime
                 var l = LacKiem.Data.Jx2Items.ALL.FindAll(t => t.Slot == s && t.Body == body && t.RSect == null && t.Lvl <= 1 && (t.Sex == 0 || t.Sex == sex));
                 return l.Count > skip ? l[skip] : l.Count > 0 ? l[0] : null;
             }
-            foreach (var sl in ThoiTrang.SLOTS) { var t = Tpl(sl, 3); if (t != null) { var it = ThoiTrang.Make(c, t); c.Equip[sl] = it; } }
+            // -lk-tt id,id,id: mặc đúng các mẫu này thay cho mẫu thứ tư mỗi ô (soi mảnh nhiều lớp vật liệu, thoi-trang.md mục 15 vòng T3)
+            var want = (Arg(Environment.GetCommandLineArgs(), "-lk-tt") ?? "").Split(',');
+            foreach (var sl in ThoiTrang.SLOTS)
+            {
+                var t = Array.Find(want, w => LacKiem.Data.Jx2Items.Get(w)?.Slot == sl) is string wid ? LacKiem.Data.Jx2Items.Get(wid) : Tpl(sl, 3);
+                if (t != null) { var it = ThoiTrang.Make(c, t); c.Equip[sl] = it; }
+            }
             g.Player.Look = LacKiem.Sim.Chars.LookOf(c); g.Refresh();
             if (shot == "bag_tt")
             {
