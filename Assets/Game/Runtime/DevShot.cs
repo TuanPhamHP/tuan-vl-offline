@@ -547,6 +547,15 @@ namespace LacKiem.Runtime
                     if (shotTag != null) pid = KxSeed(g, shotTag, pick);
                     // Thời trang (TtSeed): "char_tt", "char_tt+" mặc ba ngoại trang; "bag_tt" Túi đồ có ngoại trang hạn 7 ngày ở ô đầu
                     if (pid == "char_tt" || pid == "bag_tt") { shotTag = pid; pid = TtSeed(g, shotTag, pick); }
+                    // "tuao": bảng Tủ áo có 3.000 Điểm Tiếu Y, sáu món đã lưu, vài uẩn linh; "+" mở thẻ Uẩn Linh
+                    if (pid == "tuao")
+                    {
+                        var tc = g.C; g.TtLogin(); tc.Mats[ThoiTrang.K_PTS] = 3000; int body = ThoiTrang.BodyOf(tc), n = 0;
+                        foreach (var x in ThoiTrang.COATS) if (x.Body == body && x.ForSale && n < 6) { tc.Mats[ThoiTrang.KeyCoat(x.Idx)] = 1; n++; }
+                        var ul = ThoiTrang.UlOfT("150_1"); if (ul != null) tc.Mats[ThoiTrang.KeyUlN(ul.Idx)] = 2;
+                        tc.Mats[Shops.MatKey(TrangBiBo.CO_LINH, true)] = 120; g.Rev++;
+                        LacKiem.Runtime.UI.TuAoPanel.Want = pick ? LacKiem.Runtime.UI.TuAoPanel.T_UL : LacKiem.Runtime.UI.TuAoPanel.T_BAN;
+                    }
                     // Văn Sức (vòng D, E1, F, VsSeed): "char_vs", "char_vs+", "bag_vs", "vansuc", "vansuc+", "vansuc_pc", "shop_cxx", "vansuc_kb", "vansuc_kb+",
                     // "vansuc_kb4", "vansuc_cut", "vansuc_cut+", "vansuc_cxx", "vansuc_cxx+", "vansuc_tach"; "vansuc", "vansuc_pc", "shop_cxx", "vansuc_cut",
                     // "vansuc_cxx" đứng cạnh Lưu Thi Anh (mở khắc bản ở đâu cũng được), "vansuc_tach" đứng cạnh Chủ tiệm vũ khí của Đại Lý phủ

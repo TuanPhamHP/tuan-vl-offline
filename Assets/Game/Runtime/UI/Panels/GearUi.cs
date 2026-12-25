@@ -447,7 +447,7 @@ namespace LacKiem.Runtime.UI
             string dcol = it.Dur <= 0 ? Theme.NG : it.Dur < it.DurMax * 0.2 ? Theme.BON : Theme.TX3;
             var dl = Lbl($"Độ bền {Fmt.Num(it.Dur)}/{Fmt.Num(it.DurMax)}", 11, dcol); dl.style.flexShrink = 0; dl.style.marginRight = 6; foot.Add(dl);
             foot.Add(Bar((float)(it.DurMax > 0 ? it.Dur / it.DurMax : 0), it.Dur <= 0 ? Theme.Col(Theme.NG) : Theme.Col(tone.Ac, 0.75f), 3));
-            if (!compact) { var sl = Lbl("Bán " + Fmt.Money(Items.SellPrice(it)), 11, Theme.BON); sl.style.flexShrink = 0; sl.style.marginLeft = 6; foot.Add(sl); }
+            if (!compact && !ThoiTrang.Is(it)) { var sl = Lbl("Bán " + Fmt.Money(Items.SellPrice(it)), 11, Theme.BON); sl.style.flexShrink = 0; sl.style.marginLeft = 6; foot.Add(sl); }
             box.Add(foot);
 
             if (acts != null && acts.Length > 0)

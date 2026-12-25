@@ -488,7 +488,9 @@ namespace LacKiem.Runtime.UI
                 g.Equip(it);
                 if (c.Bag.Contains(it)) Fail(Chars.EquipWhy(c, it) is string ew && ew.StartsWith("Không thể đeo") ? ew : "Không mặc được món này. " + (Chars.EquipWhy(c, it) ?? "")); else { sel = null; Note = "Đã mặc " + Items.ItemName(it) + "."; }
             })));
-            Add(GearUi.BtnSub("Bán", Act(() =>
+            // Ngoại trang không bán (docs/thiet-ke/thoi-trang.md mục 2): món vĩnh viễn thì thu vào Tủ áo
+            if (ThoiTrang.Is(it)) { if (g.TtStoreWhy(it) == null) Add(GearUi.BtnSub("Thu vào tủ áo", Act(() => { if (g.TtStore(it)) { sel = null; Note = "Đã thu vào Tủ áo Thiên Biến Tiếu."; } else Fail(g.TtStoreWhy(it) ?? "Chưa thu được."); }))); }
+            else Add(GearUi.BtnSub("Bán", Act(() =>
                 {
                     double p = Items.SellPrice(it);
                     if (g.Sell(it)) { sel = null; Note = $"Đã bán, được {Fmt.Money(p)}."; } else Fail("Không bán được món này.");
@@ -536,7 +538,9 @@ namespace LacKiem.Runtime.UI
                 g.Equip(it);
                 if (c.Bag.Contains(it)) Fail(Chars.EquipWhy(c, it) is string ew && ew.StartsWith("Không thể đeo") ? ew : "Không mặc được món này. " + (Chars.EquipWhy(c, it) ?? "")); else { sel = null; Note = "Đã mặc " + Items.ItemName(it) + "."; }
             })));
-            acts.Add(GearUi.BtnSub("Bán", Act(() =>
+            // Ngoại trang không bán: món vĩnh viễn thì thu vào Tủ áo
+            if (ThoiTrang.Is(it)) { if (g.TtStoreWhy(it) == null) acts.Add(GearUi.BtnSub("Thu vào tủ áo", Act(() => { if (g.TtStore(it)) { sel = null; Note = "Đã thu vào Tủ áo Thiên Biến Tiếu."; } else Fail(g.TtStoreWhy(it) ?? "Chưa thu được."); }))); }
+            else acts.Add(GearUi.BtnSub("Bán", Act(() =>
                 {
                     double p = Items.SellPrice(it);
                     if (g.Sell(it)) { sel = null; Note = $"Đã bán, được {Fmt.Money(p)}."; } else Fail("Không bán được món này.");

@@ -37,8 +37,8 @@ namespace LacKiem.Runtime.UI
             double charm = g.TtCharm; int lv = ThoiTrang.CharmLevel(charm);
             var hd = Row(true); hd.style.marginBottom = 6;
             hd.Add(Lbl($"Điểm Tiếu Y {Fmt.Num(g.TtPoints)}", 15, "#ffe6a8", true));
-            var ch = Lbl($"   Mị lực {Fmt.Num(charm)} · {ThoiTrang.CharmName(lv, nu)}" + (lv + 1 < ThoiTrang.CHARM_LV.Length ? $" (cấp sau {Fmt.Num(ThoiTrang.CHARM_LV[lv + 1].Pts)})" : ""), 13, "#f2c0e0");
-            hd.Add(ch);
+            var ch = Lbl($"Mị lực {Fmt.Num(charm)} · {ThoiTrang.CharmName(lv, nu)}" + (lv + 1 < ThoiTrang.CHARM_LV.Length ? $" (cấp sau {Fmt.Num(ThoiTrang.CHARM_LV[lv + 1].Pts)})" : ""), 13, "#f2c0e0");
+            ch.style.marginLeft = 14; hd.Add(ch);
             Body.Add(hd);
             var tabs = Row(); tabs.style.marginBottom = 4;
             for (int i = 0; i < TABS.Length; i++) { int k = i; tabs.Add(GearUi.Tab(TABS[i], tab == i, () => { tab = k; sel = null; Msg = null; Note = null; Host.Refresh(); })); }

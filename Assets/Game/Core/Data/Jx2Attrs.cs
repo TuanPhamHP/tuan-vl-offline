@@ -565,7 +565,20 @@ namespace LacKiem.Data
         {
             Affix At(int i) { if (live != null) foreach (var a in live) if ((int)(a.I ?? 0) == i) return a; return null; }
             var a0 = At(0);
-            if (a0 != null && Array.IndexOf(Attrs.ATTR_IDS, a0.K) >= 0) return OwnText(a0);
+            if (a0 != null && Array.IndexOf(Attrs.ATTR_IDS, a0.K) >= 0)
+            {
+                // Dòng hai tiềm năng (uẩn linh Thần Lực, Cuồng Nhận…; dòng 694–705): ghi đủ mọi hiệu ứng có tác dụng, không chỉ hiệu ứng đầu
+                if (live.Count < 2) return OwnText(a0);
+                var parts = new List<string>();
+                for (int i = 0; i < 3; i++)
+                {
+                    var a = At(i); if (a == null) continue;
+                    if (Array.IndexOf(Attrs.ATTR_IDS, a.K) >= 0) { parts.Add(OwnText(a)); continue; }
+                    CURVE.TryGetValue(a.K, out var d); bool pct = d?.Pct ?? false;
+                    parts.Add((d?.Name ?? a.K) + " +" + Num(a.V, pct) + (pct ? "%" : ""));
+                }
+                return string.Join(", ", parts);
+            }
             string s = (r.Desc ?? r.Magic).Replace("<enter>", " ");
             if (s.IndexOf("/1", StringComparison.Ordinal) < 0 && s.IndexOf("/t", StringComparison.Ordinal) < 0 && a0 != null) return OwnText(a0);
             for (int i = 0; i < 3; i++)
