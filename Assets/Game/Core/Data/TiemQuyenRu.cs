@@ -1,0 +1,42 @@
+// Tiệm quyến rũ (equip_shop 3080, thời trang đợt 2 vòng T5, docs/thiet-ke/thoi-trang.md mục 15): server mở bằng nút trong tủ áo (hàm c2s 88 →
+// show_equip_shop(3080)); mỗi hàng đòi tổng Mị lực tới mốc (task 3461) và trừ "điểm quyến rũ dùng được" (task 3463). Bảng hàng sinh ở
+// TiemQuyenRuGen.cs (Tools/Jx2Gen/gen_tqr.py); tệp này là luật.
+using System;
+using Char = LacKiem.Sim.Char;
+
+namespace LacKiem.Data
+{
+    public static partial class TiemQuyenRu
+    {
+        /// <summary>
+        /// Điểm quyến rũ dùng được: task 3463 do engine cộng, script server chỉ đọc. Game [Đ]: điểm đã cộng ở K_DUNG, mốc tổng Mị lực đã cộng ở
+        /// K_MOC; tổng Mị lực vượt mốc thì phần vượt thành điểm dùng được (Mị lực giảm vì ngựa hết hạn rồi tăng lại không cộng hai lần)
+        /// </summary>
+        public const string K_DUNG = "mi_luc_dung", K_MOC = "mi_luc_moc";
+        /// <summary>Điểm dùng được hiện có (chỉ đọc; phần chưa cộng tính thẳng từ tổng Mị lực)</summary>
+        public static double Usable(Char c)
+        {
+            if (c?.Mats == null) return 0;
+            return Math.Max(0, c.Mats[K_DUNG]) + Math.Max(0, ThoiTrang.Charm(c) - Math.Max(0, c.Mats[K_MOC]));
+        }
+
+        /// <summary>Loại hàng: hộp ngoại trang (mở ngay khi đổi [Đ]), thú cưỡi, trang sức đeo hông hay túi trang sức (chờ hệ trang sức)</summary>
+        public const string K_BOX = "hop", K_MOUNT = "ngua", K_ORN = "trang_suc";
+        public static string Kind(string jx)
+        {
+            if (jx == null) return null;
+            if (jx.StartsWith("0,105,", StringComparison.Ordinal)) return K_MOUNT;
+            if (jx.StartsWith("0,119,", StringComparison.Ordinal) || jx.StartsWith("0,120,", StringComparison.Ordinal) || jx.StartsWith("0,121,", StringComparison.Ordinal)) return K_ORN;
+            foreach (var b in BOXES) if (b.Box == jx) return K_BOX;
+            return K_ORN;   // túi trang sức 2/1/315xx
+        }
+        /// <summary>Id thú cưỡi của game ứng với món 0,105,p (Mounts: "ma" + p)</summary>
+        public static string MountOf(string jx) => jx != null && jx.StartsWith("0,105,", StringComparison.Ordinal) ? "ma" + jx.Substring(6) : null;
+        /// <summary>Hàng hợp giới tính, dáng của người chơi (−1 là mọi)</summary>
+        public static bool Fits((int Id, string Name, string Jx, int Sex, int Body, double Limit, double Cost, string Extra) w, Char c)
+        {
+            int body = ThoiTrang.BodyOf(c), sex = body == 3 ? 2 : 1;
+            return (w.Sex < 0 || w.Sex == sex) && (w.Body < 0 || w.Body == body);
+        }
+    }
+}

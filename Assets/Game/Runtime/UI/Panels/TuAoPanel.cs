@@ -13,15 +13,15 @@ namespace LacKiem.Runtime.UI
     /// hạn), Đã có (món đã lưu, lấy ra hạn 30 ngày), Thu thập (thu ngoại trang vĩnh viễn trong túi vào tủ), Thú cưỡi (ngựa đang có, mị lực).
     /// Trên cùng là Điểm Tiếu Y và Mị lực. Chọn một món thì thẻ đồ xem trước ở bên phải. Mở từ món tủ áo trong Túi đồ
     /// </summary>
-    public sealed class TuAoPanel : GearPanelBase
+    public sealed partial class TuAoPanel : GearPanelBase
     {
         public override string Id => ThoiTrang.PANEL;
         public override string Title => "Tủ áo Thiên Biến Tiếu";
         public override bool InMenu => false;
         public override float Width => 940;
 
-        public const int T_BAN = 0, T_CO = 1, T_THU = 2, T_NGUA = 3, T_UL = 4;
-        static readonly string[] TABS = { "Bán", "Đã có", "Thu thập", "Thú cưỡi", "Uẩn Linh" };
+        public const int T_BAN = 0, T_CO = 1, T_THU = 2, T_NGUA = 3, T_UL = 4, T_QR = 5;
+        static readonly string[] TABS = { "Bán", "Đã có", "Thu thập", "Thú cưỡi", "Uẩn Linh", "Quyến rũ" };
         /// <summary>Phối phương đã lưu chọn đính kèm khi lấy ra, theo ô ngoại trang (thẻ Đã có); 0 là không đính kèm</summary>
         readonly Dictionary<string, int> ulPick = new Dictionary<string, int>();
         static readonly string[] PARTS = { "Tất cả", "Nón", "Áo", "Quần" };
@@ -63,7 +63,7 @@ namespace LacKiem.Runtime.UI
             var tabs = Row(); tabs.style.marginBottom = 4;
             for (int i = 0; i < TABS.Length; i++) { int k = i; tabs.Add(GearUi.Tab(TABS[i], tab == i, () => { tab = k; sel = null; Msg = null; Note = null; Host.Refresh(); })); }
             Body.Add(tabs);
-            if (tab != T_NGUA)
+            if (tab != T_NGUA && tab != T_QR)
             {
                 var pr = Row(); pr.style.marginBottom = 4;
                 for (int i = 0; i < PARTS.Length; i++) { int k = i; pr.Add(GearUi.Tab(PARTS[i], part == i, () => { part = k; Host.Refresh(); })); }
@@ -76,6 +76,7 @@ namespace LacKiem.Runtime.UI
             int n = 0;
             if (tab == T_CO) UlChips(g, list);
             if (tab == T_UL) UlTab(g, list);
+            else if (tab == T_QR) QrTab(g, list);
             else if (tab == T_BAN || tab == T_CO)
             {
                 string grp = null;
