@@ -1,0 +1,103 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>Hội thoại NPC dạng bottom sheet</title>
+<style>/*FONT*/
+*{box-sizing:border-box;margin:0;padding:0}
+/* Mọi số đo là đơn vị tờ của PanelHost: 1 đơn vị = 0,8 điểm ảnh CSS */
+body{background:#0c0907;font:600 15px/1.36 Oswald;color:#efe6d4}
+.man{position:relative;overflow:hidden;background:#140f0c}
+.canh{position:absolute;inset:0;background-size:cover;background-position:50% 0}
+.phu{position:absolute;inset:0;background:#000;opacity:.45}
+.tam{position:absolute;bottom:0;display:flex;flex-direction:column;background:#17100c;box-shadow:0 0 0 1px #0006}
+.pc .tam{border-left:1px solid #c9a24a99;border-right:1px solid #c9a24a99}
+.mep{position:absolute;left:-6px;right:-6px;top:-22px;height:40px;border:0 solid transparent;border-width:0 43px;border-image:var(--mep) 0 130 fill/0 43px stretch;z-index:2}
+.quai{position:absolute;left:50%;top:-19px;width:92px;height:33px;margin-left:-46px;background:var(--quai) 0 0/100% 100%;z-index:3}
+.dau{position:relative;height:66px;flex:none;display:flex;align-items:center;padding:14px 14px 0 142px}
+.chan{position:absolute;left:44px;top:-34px;width:92px;height:85px;z-index:4}
+.chan i{position:absolute;left:17px;top:13px;width:60px;height:60px;border-radius:50%;background:#2a1c14 center/cover}
+.chan b{position:absolute;inset:0;background:var(--khung) center/100% 100%}
+.ten{font-size:22px;font-weight:700;color:#ffe6a8;white-space:nowrap}
+.vai{font-size:14px;color:#bfb4a0;margin-left:12px;padding-top:5px;white-space:nowrap}
+.dong{position:absolute;right:6px;top:12px;width:56px;height:56px;display:grid;place-items:center}
+.dong i{width:42px;height:42px;background-size:contain}
+.pc .dong{width:auto;right:14px;display:flex;align-items:center;background:#241a14;border:1px solid #c9a24ab3;border-radius:14px;height:32px;padding:0 14px 0 30px;top:22px;font-size:14px;font-weight:700}
+.pc .dong i{position:absolute;left:-8px;width:36px;height:36px}
+.than{overflow:hidden;padding:0 14px 8px;position:relative;display:flex;flex-direction:column;gap:6px;flex:0 1 auto;min-height:0}
+.than>*{flex:none}
+.viec{display:flex;align-items:center;gap:14px;min-height:80px;padding:7px 10px 7px 20px;border:14px solid transparent;border-width:0;position:relative}
+.viec::before,.mon::before{content:'';position:absolute;inset:0;border:14px solid transparent;border-image:var(--hang) 46 fill/14px stretch;z-index:0}
+.viec>*,.mon>*{position:relative}
+.viec p{flex:1;font-size:15px}
+.nuts{flex:none;width:320px;display:flex;flex-direction:column;gap:4px}
+.nut{height:64px;border:0 solid transparent;border-width:0 22px;border-image:var(--nut) 0 80 fill/0 22px stretch;display:flex;align-items:center;justify-content:center;text-align:center;color:#4a2a0c;font-weight:700;font-size:15px;line-height:1.22;position:relative;padding:1px 24px 0 32px}
+.nut s{position:absolute;left:-10px;top:12px;width:40px;height:40px;background-size:contain}
+.tin{font-size:14px;color:#cfc3ae;padding:1px 20px}
+.do{color:#ff8a7a}
+.luoi{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mon{position:relative;min-height:60px;display:flex;align-items:center;gap:10px;padding:6px 14px 6px 16px}
+.mon .o{width:44px;height:44px;flex:none;border:1px solid var(--q,#b9b5cf);background:#0b0807 center/88% no-repeat;border-radius:4px}
+.mon .an{width:40px;height:40px;flex:none;background-size:contain;margin:0 2px}
+.mon b{display:block;font-weight:700;font-size:15px;line-height:1.25;color:#f6ead0}
+.mon small{display:block;font-size:13px;line-height:1.3;color:#bfb4a0}
+.mon .mt{width:28px;height:28px;margin-left:auto;flex:none;background-size:contain}
+.trang{display:flex;align-items:center;justify-content:center;gap:18px;height:56px;font-weight:700;font-size:16px}
+.trang i{width:56px;height:56px;background:center/40px no-repeat}
+.trang .tat{opacity:.3}
+.dv{flex:none;display:flex;justify-content:center;gap:6px;border-top:1px solid #c9a24a66;background:#0f0a08;padding:6px 14px 4px}
+.o1{flex:0 1 124px;min-width:88px;min-height:84px;display:flex;flex-direction:column;align-items:center;font-size:13px;line-height:1.25;text-align:center;color:#f6ead0}
+.o1 i{width:46px;height:46px;background-size:contain;margin-bottom:3px}
+.cuon{position:absolute;right:5px;width:5px;border-radius:3px;background:#c9a24ab3}
+.day{flex:none;background:#0f0a08}
+.pc .nuts{width:360px}.pc .viec p{font-size:16px}.pc .tin{font-size:15px}.pc .mon b{font-size:16px}.pc .mon small{font-size:14px}.pc .o1{font-size:14px}
+.doc .viec{flex-direction:column;align-items:stretch;gap:4px;padding:10px 14px 6px}.doc .nuts{width:auto}.doc .luoi{grid-template-columns:1fr}
+.doc .dv{flex-wrap:wrap}.doc .viec p{flex:none}
+.hep .nuts{width:304px}.hep .o1{flex-basis:112px}
+/* bảng đo (&do=1) */
+.do1{position:absolute;outline:1px dashed #7ff0c8;z-index:9;pointer-events:none}.do1 u{position:absolute;white-space:nowrap;text-decoration:none;color:#04140e;background:#7ff0c8;font:600 11px/15px Oswald;padding:0 4px}
+</style><body><script>
+const I=/*IMG*/,R=document.documentElement.style;for(const[k,v]of Object.entries({mep:'mep_tam',quai:'quai_keo',hang:'nen_hang',nut:'nut_vang',khung:'khung_chan_dung'}))R.setProperty('--'+k,`url(${I[v]})`);
+const bg=k=>`style="background-image:url(${I[k]})"`;
+const nut=(t,ic)=>`<div class="nut"><s ${bg('i_'+ic)}></s>${t}</div>`;
+const viec=(p,...n)=>`<div class="viec"><p>${p}</p><div class="nuts">${n.map(x=>nut(...x)).join('')}</div></div>`;
+const tin=(t,d)=>`<div class="tin ${d?'do':''}">${t}</div>`;
+const mon=(b,s,o)=>`<div class="mon">${o.an?`<i class="an" ${bg('i_'+o.an)}></i>`:`<i class="o" style="--q:${o.q};background-image:url(${I[o.o]})"></i>`}<div><b>${b}</b>${s?`<small>${s}</small>`:''}</div>${o.mt?`<i class="mt" ${bg('i_'+o.mt)}></i>`:''}</div>`;
+const luoi=(...a)=>`<div class="luoi">${a.join('')}</div>`;
+const o1=(t,ic)=>`<div class="o1"><i ${bg('i_'+ic)}></i>${t}</div>`;
+const TK='Tốn 1 Nữ Oa Tinh Thạch và 1 Hoàng Kim Đại Hồng Bao.',PY='Tốn 1 Nữ Oa Tinh Thạch.';
+const MAU={
+sugia:{ten:'Sứ giả môn phái',vai:'Bái sư, việc sư môn',than:
+ viec('Sư môn đang cần người. Nhận việc thì làm cho trọn, bỏ dở là chuỗi công của vòng tính lại từ đầu.',['Nhận việc sư môn','nhan'])+
+ tin('Vòng này: 8/10 việc liên tiếp. Hôm nay còn 2/20 việc. Điểm sư môn: 576.')+tin('Đã là đệ tử Dương Gia.'),
+ dv:o1('Chiến mã Dương Môn','len_ngua')+o1('Cửa hàng sư môn','mua')},
+nhieuviec:{ten:'Triệu Diên Niên',vai:'',than:
+ viec('Dã Tẩu vẫn khỏe chứ? Lão phu đang cần người tin được. Có mấy bức thư phải đưa đi gấp, thiếu hiệp giúp lão phu.',['Trả việc: [Cốt truyện] Đưa thư','tra'])+
+ viec('Vương Nghiệp Vĩ ở Tuyền Châu buôn ngọc, nghe nói gần đây gặp chuyện. Thiếu hiệp đưa thư này cho hắn, nhân tiện xem có giúp được gì.',['Nhận việc: [Cốt truyện] Thư gửi Vương Nghiệp Vĩ (cấp 10)','nhan'])+
+ viec('Khấu Chuẩn đại nhân ở ngay Biện Kinh. Thư này nói về bọn gian tế phương bắc, thiếu hiệp đưa tận tay, đừng để ai thấy.',['Nhận việc: [Cốt truyện] Thư gửi Khấu Chuẩn (cấp 10)','nhan'])+
+ viec('Lô ngọc chở từ Đông Hải bị cướp ở Bắc Tuyền Châu. Bọn Thiết Giáp đập vỡ ngọc rồi giấu mảnh trong người, thiếu hiệp thu lại giúp ta 20 mảnh.',['Nhận việc: [Cốt truyện] Ngọc bị trộm (cấp 10)','nhan'])+
+ tin('Đang làm: Kẻ chủ mưu.')},
+thoren:{ten:'Thợ rèn Lưu',vai:'Cường hóa, phân giải',than:luoi(
+ mon('Tách Kiếm Đỡ Tốn Dầu lấy 10 Phi Yên Thạch',TK,{o:'t7_sword',q:'#ffc94d',mt:'phan_giai'}),
+ mon('Tách Giáp Bị Trả Giá lấy 10 Phi Yên Thạch',TK,{o:'t7_armor',q:'#bc72ff',mt:'phan_giai'}),
+ mon('Tách Mũ Sáng Dạ lấy 19 Phi Yên Thạch',TK,{o:'t7_helm',q:'#bc72ff',mt:'phan_giai'}),
+ mon('Tách Quần Khỏi Thắp Đèn lấy 10 Phi Yên Thạch',TK,{o:'t7_pants',q:'#4fb2ff',mt:'phan_giai'}),
+ mon('Tách Nhẫn Thất Linh lấy 10 Phi Yên Thạch',TK,{o:'t7_ring',q:'#4fb2ff',mt:'phan_giai'}),
+ mon('Tách Đao Gọi Món lấy 7 Phi Yên Thạch',PY,{o:'t7_saber',q:'#53e08c',mt:'phan_giai'}),
+ mon('Mua 1 Giám định phù cấp 7 (85 bạc)','',{o:'giay_giam_dinh',q:'#4fb2ff',mt:'mua'}),
+ mon('Mua 10 Giám định phù cấp 7 (8 vàng 50 bạc)','',{o:'giay_giam_dinh',q:'#4fb2ff',mt:'mua'}))+
+ tin('Giám định phù cấp 7 (85 bạc một tấm) cùng Thiên thạch dùng để Kích hoạt vũ khí cấp 76 chưa giám định. Đang có 0 tấm.'),cuon:1,
+ dv:o1('Mua hàng','mua')+o1('Sửa, cường hóa, phân giải','ren')+o1('Tách Văn Sức','phan_giai')+o1('Sửa hết đồ đang mặc','sua')},
+baisu:{ten:'Sứ giả môn phái',vai:'Bái sư, việc sư môn',than:
+ tin('Việc sư môn chỉ giao cho đệ tử đã nhập môn. Thiếu hiệp tới cấp 10 thì bái sư ở sứ giả môn phái trước đã.')+luoi(
+ ...[['Thiếu Lâm','Võ Tông','Bao Tay, nội công, cận chiến'],['Thiếu Lâm','Tục Gia','Đao hoặc Côn, ngoại công, đánh xa'],['Thiếu Lâm','Thiền Tăng','Thiền Trượng, nội công, đánh xa'],['Võ Đang','Đạo Gia','Kiếm, nội công, đánh xa'],['Võ Đang','Tục Gia','Bút, ngoại công, cận chiến'],['Nga Mi','Phật Gia','Kiếm, nội công, đánh xa']].map(([p,n,v])=>mon(`Bái sư ${p}, nhánh ${n} (${v})`,'',{an:'bai_su'})))+
+ `<div class="trang"><i class="tat" ${bg('i_truoc')}></i>Trang 1/4<i ${bg('i_sau')}></i></div>`}};
+// Cỡ màn: rộng, cao (đơn vị tờ), lề hai bên màn đen của trình duyệt, đáy chừa thanh vuốt
+const MAN={ngang:{w:1195,h:550,den:77.5,day:26,max:.76},nho:{w:834,h:469,den:0,day:8,max:.76,cls:'hep'},doc:{w:550,h:1040,den:0,day:26,max:.7,cls:'doc'},pc:{w:2000,h:1125,den:0,day:8,max:.6,rong:1040,cls:'pc'}};
+const q=new URLSearchParams(location.search),M=MAN[q.get('man')||'ngang'],D=MAU[q.get('mau')||'sugia'],W=M.w-2*M.den,pc=M.cls=='pc';
+document.body.innerHTML=`<div class="man ${M.cls||''}" style="width:${M.w}px;height:${M.h}px"><div style="position:absolute;overflow:hidden;left:${M.den}px;right:${M.den}px;top:0;bottom:0"><div class="canh" style="background-image:url(${I.canh})"></div><div class="phu"></div>
+<div class="tam" style="max-height:${M.h*M.max}px;${M.rong?`width:${M.rong}px;left:${(W-M.rong)/2}px`:'left:0;right:0'}"><div class="mep"></div><div class="quai"></div>
+<div class="dau"><div class="chan"><i ${bg('npc')}></i><b></b></div><span class="ten">${D.ten}</span><span class="vai">${D.vai}</span><div class="dong"><i ${bg('i_dong')}></i>${pc?'Đóng [Esc]':''}</div></div>
+<div class="than">${D.than}</div>${D.dv?`<div class="dv">${D.dv}</div>`:''}<div class="day" style="height:${M.day}px"></div></div></div></div>`;
+const th=document.querySelector('.than'),k=th.clientHeight/th.scrollHeight;if(k<.995)th.insertAdjacentHTML('afterend',`<div class="cuon" style="top:${th.offsetTop}px;height:${th.clientHeight*k}px"></div>`);
+if(q.get('do')){const V=(e,t,y,x)=>{const b=e.getBoundingClientRect();document.body.insertAdjacentHTML('beforeend',`<div class="do1" style="left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px"><u style="${y};${x}">${t} ${Math.round(b.width)}×${Math.round(b.height)}</u></div>`)},$=c=>document.querySelector(c);
+V($('.mep'),'mép trên','top:-15px','left:200px');V($('.quai'),'quai kéo','top:-15px','left:0');V($('.chan'),'chân dung','top:-15px','left:0');V($('.dau'),'phần đầu','bottom:0','left:480px');V($('.dong'),'đóng, vùng chạm','top:4px','right:58px');
+V($('.viec'),'hàng việc','top:0','left:20px');V($('.nut'),'nút chính, vùng chạm','bottom:0','right:0');V($('.tin'),'dòng tin','top:0','right:20px');V($('.dv'),'dải dịch vụ (đứng yên)','top:0','left:20px');V($('.o1'),'ô dịch vụ','top:0','right:100%');V($('.day'),'chừa thanh vuốt','top:4px','left:20px')}
+document.title=JSON.stringify({tam:document.querySelector('.tam').offsetHeight,than:th.clientHeight,noidung:th.scrollHeight});
+</script></html>
