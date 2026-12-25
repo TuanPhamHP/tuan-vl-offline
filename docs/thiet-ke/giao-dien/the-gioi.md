@@ -73,7 +73,14 @@ Tranh đầu phủ kín bề ngang, tối dần xuống đáy; tên hoạt độ
 | Giờ ra | {14:30} và {21:30} mỗi ngày | Đứng {20} phút, hết giờ là hắn chạy, chạy rất nhanh. |
 | Điều kiện | Cấp {79} trở lên, đã vào phái | |
 
-Lời dẫn đã viết cho Hoàng Long: "Chủ hòn đảo đẹp nhất giang hồ. Khách tới ngắm hoa thì tiếp, khách tới ghẹo tiên nữ thì tiễn bằng chưởng." Các boss khác tạm dùng `WbBoss.Info`.
+Lời dẫn boss (ba câu sau viết ngày 25/12/2026, chờ duyệt cùng mục 8):
+
+| Boss | Lời dẫn |
+|---|---|
+| Đào Hoa Đảo Chủ Hoàng Long | Chủ hòn đảo đẹp nhất giang hồ. Khách tới ngắm hoa thì tiếp, khách tới ghẹo tiên nữ thì tiễn bằng chưởng. |
+| Tây Vực Thương Lang Bá Vương | Cướp khắp Tây Vực, từ thương đoàn tới nồi cháo của dân. Tự phong Bá Vương, tới giờ chưa ai dám hỏi ai phong. |
+| Ngọc Sơn Chi Linh Thiên Cửu | Vốn là thần điều giữ núi, nay hóa thành người mà tính vẫn là chim. Gặp ai cũng mổ, gọi đó là chào hỏi. |
+| U Trạch Chi Ảnh Minh Võ | Cao thủ ẩn cư, giỏi ám sát, giỏi cả xem ngọc. Ẩn kỹ tới mức phải ra giữa đầm đứng cho người ta tìm. |
 
 | Tình huống | Nhãn | Câu tình trạng |
 |---|---|---|
@@ -107,7 +114,7 @@ Nút mức chỉ đổi điều kiện và tranh đồ đang xem; chọn mức t
 | Dòng | Chữ | Dòng nhỏ |
 |---|---|---|
 | Một trận | {20} phút: {1} phút chuẩn bị, {19} phút giao chiến | Phe nhiều điểm hơn thắng. Trong trận auto xin nghỉ phép, phải tự tay đánh. |
-| Phe của bạn | {Tống} hoặc "Chưa chọn" | Chọn một lần ở Lôi Đài, không đổi được. Bên kia cũng nghĩ mình là phe chính nghĩa. |
+| Phe của bạn | {Tống} hoặc "Chưa chọn" | Chọn một lần, ở Lôi Đài hoặc chỗ báo danh Biện Kinh, không đổi được. Bên kia cũng nghĩ mình là phe chính nghĩa. |
 | Điều kiện | Cấp {40} trở lên, đã vào phái, đã chọn phe | |
 | Hôm nay | Đã đánh {0}/{3} trận | Kinh nghiệm chỉ tính trận đầu trong ngày. |
 
@@ -181,73 +188,85 @@ Nguồn: Figma AI (GPT Flare) ngày 25/12/2026, hai ảnh `goc/tranh-dau.png` v�
 ## 8. Chưa chốt
 
 - **Chỗ báo danh chiến trường** (đã quyết 25/12/2026): chủ dự án chọn thêm NPC báo danh ở Biện Kinh. Phiên chiến trường đã thêm Triệu Diên Niên nhận phe Tống, Tiêu Viễn Lâu nhận phe Liêu (`ChienTruong.SignupOf`), nên nút "Tới nơi" của tab Chiến trường đưa tới NPC phe mình, không cần nút tạm "Vào trận".
-- Lời dẫn hài cho ba boss còn lại, và tranh riêng từng boss.
+- Tranh riêng từng boss.
 - Việc thế giới JX2 chưa có dữ liệu nên Phụ tuyến đang trống.
 - Trang bị Tướng Quân và Nguyên Soái của JX2 dùng chung một icon, hai ô nhìn giống nhau, chỉ khác viền.
-- Dòng nhỏ "Chọn một lần ở Lôi Đài, không đổi được." của dòng Phe của bạn: phe giờ chọn được cả ở NPC báo danh (`Game.JoinSideAt`), câu có thể cần sửa.
 - Tranh tiền (Đồng) và tinh thiết chưa có (cùng mục Chưa chốt của `tranh-trang-bi.md`), nên phần thưởng tiền và tinh thiết của tab Nhiệm vụ đang ghi bằng một dòng chữ dưới hàng ô quà.
 
 ### Câu agent code viết tạm
 
-Chủ dự án chốt 25/12/2026: giữ tạm trong code, nhờ agent thiết kế viết lại theo giọng game (prompt ở [prompt-the-gioi-cau-chu.md](prompt-the-gioi-cau-chu.md)). Chữ trong `{ }` là số hay tên đọc từ dữ liệu, giữ nguyên. Câu đánh dấu "(chữ cũ)" là câu của bảng Nhiệm vụ cũ hay của lõi game, đang dùng lại.
+Agent thiết kế viết lại ngày 25/12/2026, **chờ chủ dự án duyệt**. Chữ trong `{ }` là số hay tên đọc từ dữ liệu. Phần nghiêng trong ngoặc là chỗ dùng, không phải chữ hiện ra. "giữ" là không đổi. Câu nào của lõi (`BountyWhy`, `WbAutoWhy`, `BattleWhy`) thì chỉ thay ở bảng này, chữ ở chỗ khác giữ nguyên.
 
 **Danh sách việc, dòng phụ và chữ bên phải** (`QuestsPanel.NhiemVu.cs`)
 
-| Câu | Chỗ dùng | Ý nghĩa | Ví dụ |
-|---|---|---|---|
-| Xong, về trả · {người} | dòng phụ, việc cốt truyện | đã xong mọi bước, chờ về trả; chữ phải "Xong" màu xanh | Xong, về trả · Triệu Diên Niên |
-| Mở ở cấp {N} | dòng phụ, việc chưa mở | chưa đủ cấp nhận; chữ phải "Khóa" | Mở ở cấp 18 |
-| Đang làm · {quái} | dòng phụ Truy nã | đang có lệnh, chưa đủ số | Đang làm · Cá sấu |
-| Đang làm | dòng phụ Việc sư môn | đang có việc, chưa đủ số | |
-| Hết lượt | dòng phụ ba việc hằng ngày | hôm nay đã làm đủ số lần | |
-| Mở ở cấp {5} | dòng phụ Truy nã, mờ | chưa tới cấp mở truy nã | Mở ở cấp 5 |
-| Cần vào phái | dòng phụ Việc sư môn, mờ | chưa bái sư | |
-| Đang cầm thư | dòng phụ Đưa thư | đang mang thư đi đưa | |
-| Chưa mở | dòng phụ Đưa thư, mờ | chưa xong việc Đưa thư của chuỗi Tân thủ | |
-| {tên chuỗi}, chữ phải "Xong" | danh sách việc đã xong | việc đã trả | Ba bức thư của Triệu Diên Niên · Xong |
-| Thế giới / Nhận được ở các thành: {n} việc (chữ cũ) | đầu mục Phụ tuyến | nhóm việc ở các thành | Nhận được ở các thành: 3 việc |
-| Việc khác (chữ cũ) | đầu mục Phụ tuyến | việc dòng khác đang làm | |
-| Còn {n} việc cấp thấp hơn, gặp người trong thành để nhận. (chữ cũ) | cuối nhóm Thế giới | quá 8 việc nhận được | Còn 4 việc cấp thấp hơn… |
+| Câu đang dùng | Câu chốt |
+|---|---|
+| Xong, về trả · {người}<br>*(việc cốt truyện đã xong các bước)* | {người} đang ngóng |
+| Mở ở cấp {N}<br>*(việc cốt truyện chưa đủ cấp)* | Cấp {N} hẵng tới |
+| Đang làm · {quái}<br>*(Truy nã)* | Đang lùng {quái} |
+| Đang làm<br>*(Việc sư môn)* | Đang chạy việc |
+| Hết lượt<br>*(ba việc hằng ngày)* | Đủ rồi, mai tiếp |
+| Mở ở cấp {5}<br>*(Truy nã)* | Cấp {5} hẵng tới |
+| Cần vào phái<br>*(Việc sư môn)* | Chưa có sư phụ |
+| Đang cầm thư<br>*(Đưa thư)* | Thư còn trong ngực áo |
+| Chưa mở<br>*(Đưa thư)* | Dã Tẩu chưa tin bạn |
+| {tên chuỗi}, chữ phải "Xong"<br>*(danh sách việc đã xong)* | giữ |
+| Thế giới / Nhận được ở các thành: {n} việc<br>*(đầu mục Phụ tuyến, chữ cũ)* | Thế giới / {n} việc chờ ở các thành |
+| Việc khác<br>*(đầu mục Phụ tuyến, chữ cũ)* | Việc linh tinh |
+| Còn {n} việc cấp thấp hơn, gặp người trong thành để nhận.<br>*(cuối nhóm Thế giới, chữ cũ)* | Còn {n} việc cấp thấp hơn, dạo một vòng trong thành là có người nhờ. |
+
+Tên quái quá dài thì cắt bằng dấu ba chấm; tên đầy đủ có ở phần chi tiết.
 
 **Chi tiết một việc**
 
-| Câu | Chỗ dùng | Ý nghĩa | Ví dụ |
-|---|---|---|---|
-| Sứ giả môn phái ở các thành · {phái} | dòng người giao, Việc sư môn | ai giao việc | Sứ giả môn phái ở các thành · Võ Đang |
-| Dã Tẩu ở {các thành} | dòng người giao, Đưa thư | Dã Tẩu đứng ở những thành nào | Dã Tẩu ở Tuyền Châu, Biện Kinh, Thành Đô |
-| Hạ {n} {quái} ở {map} | bước của Truy nã, tiến độ bên phải | lệnh đang nhận | Hạ 24 Cá sấu ở Hải ngoại cô đảo · 24/24 |
-| Đưa thư cho {người} ở {thành} | bước của Đưa thư | lá thư đang cầm | Đưa thư cho Khấu Chuẩn ở Biện Kinh |
-| Kèm theo {tiền} và {n} tinh thiết. | dưới hàng ô quà | tiền, tinh thiết chưa có tranh | Kèm theo 3 bạc 228 đồng và 14 tinh thiết. |
-| Trang bị | chữ dưới ô món trang bị thưởng; thẻ nổi ghi phẩm chất | việc thưởng một món trang bị | Trang bị · Tốt |
-| Hôm nay đã trả {0}/{50} lần. Đã xong {n} lần. | dòng phụ Truy nã | số lần hôm nay và tổng | Hôm nay đã trả 3/50 lần. Đã xong 120 lần. |
-| …, việc này khép vòng | thêm vào dòng phụ sư môn (chữ cũ) | việc thứ 10 liên tiếp có thưởng khép vòng | Vòng này: 9/10 việc liên tiếp, việc này khép vòng. … |
-| Đủ {10} lá thư hôm nay thì nhận thêm {Rương Đưa Thư}. | dòng phụ Đưa thư | rương chỉ có ở lá thứ 10, ô rương đứng cạnh ô thưởng mỗi lá | |
+| Câu đang dùng | Câu chốt |
+|---|---|
+| Sứ giả môn phái ở các thành · {phái}<br>*(người giao, Việc sư môn)* | giữ |
+| Dã Tẩu ở {các thành}<br>*(người giao, Đưa thư)* | giữ |
+| Hạ {n} {quái} ở {map}<br>*(bước của Truy nã)* | giữ |
+| Đưa thư cho {người} ở {thành}<br>*(bước của Đưa thư)* | giữ |
+| Kèm theo {tiền} và {n} tinh thiết.<br>*(dưới hàng ô quà)* | Dúi thêm {tiền} và {n} tinh thiết. |
+| Kèm theo {tiền}.<br>*(dưới hàng ô quà, không có tinh thiết)* | Dúi thêm {tiền}. |
+| Kèm theo {n} tinh thiết.<br>*(dưới hàng ô quà, không có tiền)* | Dúi thêm {n} tinh thiết. |
+| Trang bị<br>*(dưới ô trang bị thưởng)* | giữ |
+| Hôm nay đã trả {0}/{50} lần. Đã xong {n} lần.<br>*(dòng phụ Truy nã)* | Hôm nay bắt hộ {0}/{50} lần. Tính cả đời là {n} lần, Bộ đầu vẫn chưa nhớ tên bạn. |
+| , việc này khép vòng<br>*(thêm vào dòng phụ sư môn, chữ cũ)* | , xong việc này là trọn vòng |
+| Đủ {10} lá thư hôm nay thì nhận thêm {Rương Đưa Thư}.<br>*(dòng phụ Đưa thư)* | Đưa đủ {10} lá trong ngày, Dã Tẩu tặng thêm {Rương Đưa Thư}. |
 
 **Câu tình trạng ở chân bảng, tab Nhiệm vụ**
 
-| Câu | Ý nghĩa | Giọng |
-|---|---|---|
-| Mở sau {việc}. | việc đứng trước chưa trả | đỏ, nút xám |
-| Việc này đã xong. | đang xem việc đã xong | xám, nút xám |
-| Đang làm lần {n}/{50} hôm nay. | đang săn quái truy nã | thường |
-| Nhận truy nã ở chỗ {Bộ đầu} ở {thành}. (chữ cũ thêm thành) | chưa nhận lệnh | thường |
-| Đang làm việc thứ {n}/{20} hôm nay. | đang làm việc sư môn | thường |
-| Đang cầm thư gửi {người} ở {thành}. | đang đưa thư | thường |
-| Gặp Dã Tẩu ở {thành} để nhận thư. | chưa nhận thư | thường |
-
-Các câu còn lại của chân bảng tab Nhiệm vụ là chữ cũ của bảng Nhiệm vụ hay của lõi: "Đã xong, về gặp {người} ở {thành} để trả.", "Gặp {người} ở {thành} để nhận.", "Mở khi đạt cấp {N}.", "Truy nã mở ở cấp 5.", lý do hết lượt truy nã của `Game.BountyWhy`, câu sư môn của bảng cũ, "Hôm nay đã đưa đủ {10} lá thư, mai quay lại.", "Làm xong việc "Đưa thư" của Dã Tẩu đã.".
+| Câu đang dùng | Câu chốt |
+|---|---|
+| Mở sau {việc}.<br>*(đỏ)* | Phải xong việc {việc} trước đã. |
+| Việc này đã xong.<br>*(xám)* | Việc này xong rồi, giờ chỉ còn để kể lại. |
+| Đang làm lần {n}/{50} hôm nay.<br>*(thường, Truy nã)* | Đang bắt giặc hộ lần {n}/{50} hôm nay. |
+| Nhận truy nã ở chỗ {Bộ đầu} ở {thành}.<br>*(thường)* | {Bộ đầu} đang uống trà ở {thành}, tới lấy lệnh truy nã. |
+| Đang làm việc thứ {n}/{20} hôm nay.<br>*(thường, Việc sư môn)* | Đang chạy việc vặt thứ {n}/{20} hôm nay. |
+| Đang cầm thư gửi {người} ở {thành}.<br>*(thường)* | {người} ở {thành} đang chờ thư. Đừng bóc ra xem. |
+| Gặp Dã Tẩu ở {thành} để nhận thư.<br>*(thường)* | Dã Tẩu ở {thành} vừa viết xong một phong, tới lấy đi. |
+| Đã xong, về gặp {người} ở {thành} để trả.<br>*(xanh, việc nhiệm vụ, chữ cũ)* | Xong rồi, {người} đang ngóng ở {thành}. Về trả thôi. |
+| Gặp {người} ở {thành} để nhận.<br>*(thường, việc nhiệm vụ, chữ cũ)* | {người} ở {thành} đang tìm người nhờ việc. |
+| Mở khi đạt cấp {N}.<br>*(đỏ, việc nhiệm vụ, chữ cũ)* | Cần cấp {N}. Việc vẫn đợi, cứ luyện thong thả. |
+| Truy nã mở ở cấp {5}.<br>*(đỏ, chữ cũ)* | Cần cấp {5}. Giờ mà đi bắt giặc thì giặc bắt lại. |
+| Hôm nay đã trả đủ {50} lần truy nã, mai quay lại.<br>*(xám, chữ của `Game.BountyWhy`)* | Hôm nay bắt đủ {50} lần rồi, giặc cũng cần nghỉ. Mai quay lại. |
+| Đã xong, về gặp {sứ giả} ở {thành} để trả. Sứ giả môn phái ở thành nào cũng nhận.<br>*(xanh, Việc sư môn, chữ cũ)* | Xong rồi, về trả {sứ giả} ở {thành}. Sứ giả môn phái thành nào cũng nhận. |
+| Gặp {sứ giả} ở {thành} để nhận việc.<br>*(thường, Việc sư môn, chữ cũ)* | {sứ giả} ở {thành} đang tìm người sai vặt. |
+| Bái sư nhập môn rồi mới nhận được việc sư môn ở sứ giả môn phái của mỗi thành.<br>*(đỏ, Việc sư môn, chữ cũ)* | Chưa vào phái nào. Bái sư đã, rồi mới có người sai vặt. |
+| Hôm nay đã làm đủ việc sư môn, mai quay lại.<br>*(xám, chữ cũ)* | Hôm nay sư phụ hết việc để sai rồi, mai quay lại. |
+| Hôm nay đã đưa đủ {10} lá thư, mai quay lại.<br>*(xám)* | Hôm nay đưa đủ {10} lá rồi, Dã Tẩu đang mỏi tay. Mai quay lại. |
+| Làm xong việc "Đưa thư" của Dã Tẩu đã.<br>*(đỏ)* | Phải xong việc "Đưa thư" của chuỗi Tân thủ trước, Dã Tẩu mới dám giao thư. |
 
 **Tab Hoạt động** (`QuestsPanel.HoatDong.cs`)
 
-| Câu | Chỗ dùng | Ý nghĩa | Ví dụ |
-|---|---|---|---|
-| Còn hộp chưa mở quanh chỗ {boss} gục ở {map}. | câu tình trạng Boss, xanh | boss đã gục, người chơi còn hộp nhỏ hay rương vàng mở được | Còn hộp chưa mở quanh chỗ Đào Hoa Đảo Chủ Hoàng Long gục ở Đào Hoa đảo. |
-| Cần cấp {79}, đang cấp {20}. | câu tình trạng Boss, đỏ | thiếu cấp khi boss chưa ra (bỏ vế "{boss} hứa sẽ đợi" vì chưa biết boss) | |
-| Cấp {79} trở lên đã gia nhập môn phái mới tham gia được. (chữ cũ) | câu tình trạng Boss, đỏ | đủ cấp mà chưa vào phái | |
-| Phải bái sư nhập môn mới vào chiến trường. (chữ cũ) | câu tình trạng Chiến trường, đỏ | đủ cấp mà chưa vào phái | |
-| Qua mỗi ải; Đồ quý của {trùm} | dòng đầu thẻ đồ khi chạm ô trang bị Tàng Kiếm | món của nhóm nào, đồ quý của trùm ải nào | Đồ quý của Tổng quản ngoại viện; Đồ quý của Đại tiểu thư, Trưởng lão Tàng Kiếm Các (nhẫn rơi ở hai ải) |
-| Đổi bằng điểm tích lũy | dòng đầu thẻ đồ khi chạm ô trang bị chiến trường | món ở bàn đổi thưởng | |
-| Công trạng; Linh thạch khóa | tên trên thẻ nổi khi chạm ô | tên đầy đủ của ô không phải món hàng | |
+| Câu đang dùng | Câu chốt |
+|---|---|
+| Còn hộp chưa mở quanh chỗ {boss} gục ở {map}.<br>*(câu tình trạng Boss, xanh)* | {boss} gục ở {map} rồi, hộp vẫn còn đó. Tới mở đi! |
+| Cần cấp {79}, đang cấp {20}.<br>*(câu tình trạng Boss khi boss chưa ra, đỏ)* | Cần cấp {79}, đang cấp {20}. Boss chưa ra, cứ luyện dần. |
+| Cấp {79} trở lên đã gia nhập môn phái mới tham gia được.<br>*(câu tình trạng Boss, đủ cấp mà chưa vào phái, đỏ, chữ cũ)* | Đủ cấp {79} rồi, chỉ thiếu môn phái. Bái sư xong hãy tới. |
+| Phải bái sư nhập môn mới vào chiến trường.<br>*(câu tình trạng Chiến trường, đỏ, chữ cũ)* | Chưa vào phái. Bái sư đã, quân doanh không nhận người tự học. |
+| Qua mỗi ải; Đồ quý của {trùm}<br>*(dòng đầu thẻ đồ Tàng Kiếm)* | giữ |
+| Đổi bằng điểm tích lũy<br>*(dòng đầu thẻ đồ chiến trường)* | giữ |
+| Công trạng; Linh thạch khóa<br>*(tên trên thẻ nổi)* | giữ |
 
 ## 9. Khi code (vòng 1, 2; 25/12/2026)
 
