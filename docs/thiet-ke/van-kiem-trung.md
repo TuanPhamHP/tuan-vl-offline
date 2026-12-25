@@ -93,7 +93,7 @@ Món ra mang id hàng của game khi game đã có món đó: Tu Chân Yếu Quy
 
 ## 4. Nhiệm vụ ngày, tuần
 
-Nhận và trả ở Hắc Tổng Quản, từ cấp 70 (`ttd_wjz_task.lua`, gtask 85 tới 88):
+Nhận và trả ở Hắc Tổng Quản, từ cấp 70 (`ttd_wjz_task.lua`, gtask 85 tới 88, thêm gtask 84):
 
 | Nhiệm vụ | Đếm khi | Thưởng |
 |---|---|---|
@@ -101,6 +101,9 @@ Nhận và trả ở Hắc Tổng Quản, từ cấp 70 (`ttd_wjz_task.lua`, gta
 | Ngày, lật lá trả phí 1 lần | lật được một lá trả phí | 8.000.000 kinh nghiệm JX2, 30 vàng, 3 Huân chương |
 | Tuần, thông quan 7 lần | như trên | 9.000.000 kinh nghiệm JX2, 4 Huân chương |
 | Tuần, lật lá trả phí 15 lần | như trên | 50.000.000 kinh nghiệm JX2, 8 Huân chương |
+| Tuần, thông quan 4 lần **[Đ]** | hạ Ma Kiếm Nô | 12.000.000 kinh nghiệm JX2, 2 Cổ Linh Ngọc |
+
+Dòng cuối là gtask 84 "Vượt Thông Thiên Huyễn Cảnh 4 lần" của Nhậm Doanh Doanh (gtask_prize 30141, 30145). Thông Thiên Huyễn Cảnh là phó bản anh em của Vạn Kiếm Trũng mà game chưa có, và server không còn nguồn Cổ Linh Ngọc thường trực nào khác (Thông Thiên Huyễn Cảnh tắt ở switch 4, Thiên Tầm Tháp là sự kiện 2016), nên agent Uẩn Linh chuyển nhiệm vụ này sang Hắc Tổng Quản và đếm lần thông quan Vạn Kiếm Trũng (26/12/2026, phiên e7 đồng ý). Cổ Linh Ngọc dùng đổi uẩn linh cấp 2, 3 (`docs/thiet-ke/thoi-trang.md` mục 8, 8a). Loại nhiệm vụ (ngày hay tuần, đếm lá trả phí hay lần thông quan) ghi ở cờ riêng của từng dòng `VanKiemTrungCards.TASKS`. gtask 83 (Thông Thiên Huyễn Cảnh 1 lần mỗi ngày, 4 Cổ Linh Thạch) không chuyển vì nguồn Cổ Linh Thạch đã do chủ dự án chốt.
 
 Chỉ đếm khi đang giữ nhiệm vụ. Như `everyday_do.lua`, `weekly_do.lua`, kỳ mới chỉ mở lại nhiệm vụ đã trả; nhiệm vụ đang giữ qua ngày hay tuần thì giữ nguyên tiến độ. Huân chương nhận được không khóa. Trạng thái lưu ở `c.Mats["vkt_nv<i>_giu"]`, `"vkt_nv<i>_n"`, `"vkt_nv<i>_ky"`, nên không đổi `SAVE_V`.
 

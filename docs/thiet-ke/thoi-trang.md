@@ -129,9 +129,9 @@ Bảng tra nguồn đầy đủ (đường dẫn từng dòng) ở `~/personal/l
 | Vật liệu | Nguồn server còn chạy | Nguồn đã tắt, sự kiện | Game |
 |---|---|---|---|
 | Cổ Linh Thạch 2/1/30368 | không có (chỉ GM) | Thông Thiên Huyễn Cảnh lá miễn phí (switch 4 tắt), gtask 83, Thiên Tầm Tháp 2016, sự kiện VNG | Lá miễn phí Kim Rương Vạn Kiếm Trũng (chủ dự án chốt 25/12/2026, `TrangBiBo.ClChance`) |
-| Cổ Linh Ngọc 2/1/30369 | không có | gtask 84 "Vượt Thông Thiên Huyễn Cảnh 4 lần" (tuần, 12 triệu kinh nghiệm + 2 Cổ Linh Ngọc), Thiên Tầm Tháp 2016, sự kiện | Chờ vòng sau (nhiệm vụ tuần ở Hắc Tổng Quản, mục 14) |
+| Cổ Linh Ngọc 2/1/30369 | không có | gtask 84 "Vượt Thông Thiên Huyễn Cảnh 4 lần" (tuần, 12 triệu kinh nghiệm + 2 Cổ Linh Ngọc), Thiên Tầm Tháp 2016, sự kiện | **[Đ]** Nhiệm vụ tuần thứ năm ở Hắc Tổng Quản theo gtask 84: thông quan Vạn Kiếm Trũng 4 lần trong tuần, trả được 12 triệu kinh nghiệm JX2 và 2 Cổ Linh Ngọc không khóa (`VanKiemTrungCards.TASKS`, `docs/thiet-ke/van-kiem-trung.md` mục 4) |
 | Khắc bản 2/1/30373 | tiệm 3029 (1 Huân chương anh hùng), tiệm 3001 (30 Cổ Linh Thạch) | Thông Thiên Huyễn Cảnh nhóm tạp vật, Lương Sơn rương IB (chú thích), Olympic 2016 | Hai tiệm đổi ở mục Vật liệu |
-| Thiên Huyễn Khắc Bản cấp 1, 2 | tiệm 3026 (Ma Tinh + vàng); cấp 1 ở rương thường Lương Sơn 0,5% | 3v3, Olympic, sự kiện | Tiệm 3026 ở mục Vật liệu (Ma Tinh từ thưởng 7 lượt Tàng Kiếm); Lương Sơn chờ |
+| Thiên Huyễn Khắc Bản cấp 1, 2 | tiệm 3026 (Ma Tinh + vàng) | Rương Lương Sơn `box.lua` tClause4 (cấp 1, 0,5%): không chạy, vì `tMission:dropBox` chỉ gắn `box.lua` khi nIB = 0 mà mọi lời gọi như vậy đã bị chú thích, chỉ còn Rương Hảo Hán (`box_ib.lua`); 3v3, Olympic, sự kiện | Tiệm 3026 ở mục Vật liệu (Ma Tinh từ thưởng 7 lượt Tàng Kiếm) |
 | Thiên Huyễn Khắc Bản cấp 3 | không có | sự kiện | Chờ |
 | Tinh Hoa Uẩn Linh cấp 4–6 | tiệm danh vọng 3074–3076, tách uẩn linh cùng cấp, thưởng mùa 3v3 (Tinh Hoa 6), thẻ VIP | cdkey 2017, sự kiện | Tách (mục Ngăn, gần Chủ tiệm vũ khí); tiệm danh vọng chờ ba danh vọng; 3v3, thẻ VIP chờ |
 | Huân chương anh hùng 2/1/30499 | chiến trường, Vạn Kiếm Trũng, Lương Sơn, Địa Huyền Cung, Thái Nhất Tháp, Thiên Môn Trận… | | Đã có (chiến trường, Vạn Kiếm Trũng, Kiếm Đãng) |
@@ -187,9 +187,10 @@ Trạng thái ngày 26/12/2026: V1 (1c53cd3), V2 và V3 (8f689c5), V4 tới V6 (
 
 ## 14. Chưa chốt
 
+- Cổ Linh Ngọc chỉ có 2 viên mỗi tuần (uẩn linh cấp 2 cần 10, cấp 3 cần 50): đúng một nguồn còn ghi trong bảng server, chậm theo hướng giữ độ khó; Thiên Tầm Tháp (sự kiện 2016, nguồn Cổ Linh Ngọc chính khi đó) chưa có.
 - Ba danh vọng Thiên Hành Tiêu Cục, Lục Phiến Môn, Tụ Bảo Trai (map 6300, nhiệm vụ dẫn nhập, ba nhiệm vụ ngày, nhiệm vụ tuần mỗi phe): chưa có, nên Tinh Hoa mua bằng vàng và uẩn linh cấp 7 còn khóa; khi làm thì ghi danh vọng vào `c.Mats["dv_<task>"]` là tiệm tự mở.
 - Uẩn linh cấp 8 (tiệm Long Môn không vào được trên server, chuyển sinh 9–10 của KSG): chưa có nguồn.
-- Thiên Huyễn Khắc Bản cấp 3 (chỉ sự kiện), Lương Sơn (rương thường ra Thiên Huyễn Khắc Bản cấp 1 0,5%), 3v3 và thẻ VIP (Tinh Hoa 6): chờ các hệ đó.
+- Thiên Huyễn Khắc Bản cấp 3 (chỉ sự kiện), 3v3 và thẻ VIP (Tinh Hoa 6): chờ các hệ đó. Rương Lương Sơn có Thiên Huyễn Khắc Bản cấp 1 trong bảng nhưng rương đó không rơi trên server (phiên e7 tra lại 26/12/2026), nên Lương Sơn của game không ra món này.
 - Cổ Linh Thạch thêm theo gtask 83 (Thông Thiên Huyễn Cảnh 1 lần mỗi ngày, 4 viên) không làm vì nguồn Cổ Linh Thạch đã do chủ dự án chốt.
 - Bộ ngoại trang chuyển sinh (V8): cần quyết trùng sinh lần n của game ứng với chuyển sinh mấy của JX2 và cách chọn hướng Long Tử, Hổ Tử, Phụng Tử, Ưng Tử; dữ liệu đã có ở `translife_head.lua` (`tb_translife_cloth*`, mỗi món ghi cấp dòng và mã dòng, quy đổi như uẩn linh ở mục 9).
 - Hàng ngoại trang của Hà Hài (Thúy Yên), rương lễ phục chủ hôn 2/1/553, nội dung chính xác hai rương hôn lễ.
