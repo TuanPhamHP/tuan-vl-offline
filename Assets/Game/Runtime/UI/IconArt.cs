@@ -15,8 +15,8 @@ namespace LacKiem.Runtime.UI
         /// <summary>Kiểu hình của HudIcon sang tên tệp icon HUD</summary>
         static readonly Dictionary<string, string> HUD = new Dictionary<string, string>
         {
-            ["bag"] = "tui_do", ["char"] = "nhan_vat", ["skills"] = "vo_cong", ["quests"] = "nhiem_vu",
-            ["map"] = "ban_do", ["settings"] = "cai_dat", ["lock"] = "khoa", ["auto"] = "auto", ["gift"] = "phuc_loi", ["arena"] = "loi_dai", ["shop"] = "linh_phuong", ["market"] = "cho", ["theluc"] = "tieu_the_gioi", ["pk_luyen"] = "pk_luyen", ["pk_chien"] = "pk_chien", ["pk_dosat"] = "pk_dosat", ["attack"] = "danh_thuong", ["world"] = "the_gioi",
+            ["bag"] = "tui_do", ["char"] = "nhan_vat", ["skills"] = "vo_cong", ["quests"] = "the_gioi",
+            ["map"] = "ban_do", ["settings"] = "cai_dat", ["lock"] = "khoa", ["auto"] = "auto", ["gift"] = "phuc_loi", ["arena"] = "loi_dai", ["shop"] = "linh_phuong", ["market"] = "cho", ["theluc"] = "tieu_the_gioi", ["pk_luyen"] = "pk_luyen", ["pk_chien"] = "pk_chien", ["pk_dosat"] = "pk_dosat", ["attack"] = "danh_thuong",
         };
 
         public static Texture2D Hud(string kind) => kind != null && HUD.TryGetValue(kind, out var f) ? Load("Icons/Hud/" + f) : null;

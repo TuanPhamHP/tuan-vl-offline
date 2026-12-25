@@ -208,6 +208,19 @@ namespace LacKiem.Runtime.UI
         static bool HdDot(Game g) => BossDot(g) || TkDot(g);
         static bool HdSubDot(Game g, int i) => i == H_BOSS ? BossDot(g) : i == H_TK && TkDot(g);
 
+        static double hudSec = -1; static double hudRev = -1; static bool hudDot;
+        /// <summary>
+        /// Chấm đỏ trên nút HUD Thế Giới (mục 6): có tab con nào đang có chấm. HUD hỏi 10 lần mỗi giây nên tính lại khi g.Rev đổi hay sang giây
+        /// mới của đồng hồ nhân vật (boss ra, hết giờ theo đồng hồ)
+        /// </summary>
+        public static bool HudDot(Game g)
+        {
+            double sec = Math.Floor(g.C.Epoch / 1000);
+            if (sec == hudSec && g.Rev == hudRev) return hudDot;
+            hudSec = sec; hudRev = g.Rev; hudDot = NvDot(g) || HdDot(g);
+            return hudDot;
+        }
+
         /// <summary>Đồng hồ đếm ngược: m:ss, từ một giờ thì h:mm:ss; chữ số đều cột (Ui.Mono)</summary>
         static string Clock(double secs)
         {
@@ -264,7 +277,10 @@ namespace LacKiem.Runtime.UI
             return r;
         }
 
-        /// <summary>Quà boss (WorldBoss.KILL, SMALL, BIG_FIXED, BIG): nhóm "trúng một món" xếp món quý trước (phẩm chất cao, rồi trọng số thấp)</summary>
+        /// <summary>
+        /// Quà boss (WorldBoss.KILL, SMALL, BIG_FIXED, BIG, cộng lượt rút Thiên Cang Lệnh, Thiên Môn Kim Lệnh của Rương Vàng): nhóm "trúng một món"
+        /// xếp món quý trước (phẩm chất cao, rồi trọng số thấp). TheGioiQuaTests duyệt đúng các bảng này
+        /// </summary>
         static List<GiftGroup> BossGifts(Game g)
         {
             var r = new List<GiftGroup>();
@@ -276,7 +292,11 @@ namespace LacKiem.Runtime.UI
             r.Add(small);
             var big = new GiftGroup { Title = "Rương Vàng", Note = $"{Fmt.Num(WorldBoss.BIG_FIXED.N)} Gói Xôi và một món" };
             big.Gifts.Add(GoodsGift(WorldBoss.BIG_FIXED.Goods, WorldBoss.BIG_FIXED.N));
-            foreach (var a in Precious(WorldBoss.BIG)) big.Gifts.Add(GoodsGift(a.Goods, a.N));
+            // Một món của rương (WorldBoss.BIG, trọng số trên tổng) cộng lượt rút thêm Thiên Cang Lệnh, Thiên Môn Kim Lệnh (Game.TbbBossRoll,
+            // TrangBiBo.CANG_P, KIM_P), xếp chung: món quý trước
+            var mix = new List<WbAward>(WorldBoss.BIG); double sum = 0; foreach (var a in WorldBoss.BIG) sum += a.W;
+            mix.Add(new WbAward { Goods = TrangBiBo.CANG, N = 1, W = TrangBiBo.CANG_P * sum }); mix.Add(new WbAward { Goods = TrangBiBo.KIM, N = 1, W = TrangBiBo.KIM_P * sum });
+            foreach (var a in Precious(mix.ToArray())) big.Gifts.Add(GoodsGift(a.Goods, a.N));
             r.Add(big);
             return r;
         }

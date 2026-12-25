@@ -485,6 +485,24 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>
+        /// "Tới nơi" của truy nã (bảng Thế Giới, giao-dien/the-gioi.md mục 5): chưa nhận lệnh hay đã đủ số thì tới Bộ đầu thành gần nhất; đang
+        /// săn thì Thần hành tới map của lệnh, bấm lần nữa để chạy tới bãi quái của lệnh
+        /// </summary>
+        public void GoBounty()
+        {
+            var g = G; if (g.Dead) return; var b = g.C.Bounty;
+            if (b == null || !b.On || b.N >= b.Need)
+            {
+                var n = World.NpcOfRole(World.TownWith(g.Map.Def.Id, "bounty"), "bounty");
+                if (n != null) GoNpcAt(n.Id);
+                return;
+            }
+            B.Moved(6);
+            if (g.Map.Def.Id != b.Map) { g.Travel(b.Map); return; }
+            foreach (var cp in g.Map.Camps) if (cp.Mob == b.Mob) { g.MoveTo(cp.X, cp.Y); return; }
+        }
+
+        /// <summary>
         /// "Tới nơi" của việc sư môn (Game.SectTaskWhere): chưa nhận hoặc đã đủ số thì tới sứ giả môn phái gần nhất, đưa thư thì tới người
         /// nhận ở thành của họ, hạ quái và thu vật phẩm thì tới bãi quái. Khác map thì Thần hành trước, bấm lần nữa để đi tiếp.
         /// </summary>

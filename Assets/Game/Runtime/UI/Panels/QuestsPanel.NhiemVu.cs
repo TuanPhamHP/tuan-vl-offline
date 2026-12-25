@@ -257,7 +257,7 @@ namespace LacKiem.Runtime.UI
             var box = GearUi.El(); box.style.flexGrow = 1; box.style.justifyContent = Justify.Center; box.style.alignItems = Align.Center; box.style.paddingLeft = box.style.paddingRight = d.Pad * 2;
             box.style.paddingBottom = d.Pad * 2;
             float s = sheet ? 70 : 104;
-            var ic = new Image { image = IconArt.Hud("world"), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore }; ic.style.width = ic.style.height = s; box.Add(ic);
+            var ic = new Image { image = IconArt.Hud("quests"), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore }; ic.style.width = ic.style.height = s; box.Add(ic);
             var t = Lbl("Hôm nay không ai nhờ gì", d.FEmpty, "#f3cf7a", true); t.style.marginTop = 10; t.style.unityTextAlign = TextAnchor.MiddleCenter; box.Add(t);
             var p = Lbl("Bà con tự tìm được gà lạc, tự đòi được nợ. Giang hồ yên bình đến đáng ngờ. Có việc mới thì tên người nhờ sẽ hiện ở đây.", d.FText + 1, Theme.TX2);
             p.style.marginTop = 6; p.style.maxWidth = sheet ? 380 : 470; p.style.unityTextAlign = TextAnchor.UpperCenter; box.Add(p);
@@ -358,18 +358,18 @@ namespace LacKiem.Runtime.UI
             if (r.LsK > 0) t.Gifts.Add(GiftOf(ItemArt.LinhThachKhoa, "LT khóa", r.LsK, BD_LSK));
             t.Extra = Extra(r.Money, r.Iron);
             t.Info = $"Hôm nay bắt hộ {Fmt.Num(g.BountyToday())}/{Fmt.Num(Economy.BOUNTY_DAY)} lần. Tính cả đời là {Fmt.Num(b.Done)} lần, Bộ đầu vẫn chưa nhớ tên bạn.";
-            var f = t.Foot; Action toNpc = npc != null ? () => App.GoNpcAt(npc.Id) : (Action)null;
+            var f = t.Foot; Action go = () => App.GoBounty();
             if (c.Lvl < BOUNTY_OPEN) { f.Status = $"Cần cấp {Fmt.Num(BOUNTY_OPEN)}. Giờ mà đi bắt giặc thì giặc bắt lại."; f.Tone = 2; }
-            else if (ok) { f.Status = $"Đủ số rồi, về gặp {npcName} nhận thưởng."; f.Tone = 1; f.CanGo = !g.Dead; f.Go = toNpc; }
+            else if (ok) { f.Status = $"Đủ số rồi, về gặp {npcName} nhận thưởng."; f.Tone = 1; f.CanGo = npc != null && !g.Dead; f.Go = go; }
             else if (on)
             {
-                // Tới bãi quái của lệnh truy nã: App chưa có lệnh này, vòng 3 viết thêm (the-gioi.md mục 5)
+                // Đang săn: Tới nơi đưa tới map và bãi quái của lệnh (App.GoBounty)
                 double nth = g.BountyNth(); if (nth <= 0) nth = g.BountyToday() + 1;
-                f.Status = $"Đang bắt giặc hộ lần {Fmt.Num(nth)}/{Fmt.Num(Economy.BOUNTY_DAY)} hôm nay.";
+                f.Status = $"Đang bắt giặc hộ lần {Fmt.Num(nth)}/{Fmt.Num(Economy.BOUNTY_DAY)} hôm nay."; f.CanGo = !g.Dead; f.Go = go;
             }
             // Hết lượt hôm nay (lý do của Game.BountyWhy) xét theo điều kiện, câu riêng của bảng; chữ của lõi ở chỗ khác giữ nguyên
             else if (g.BountyToday() >= Economy.BOUNTY_DAY) { f.Status = $"Hôm nay bắt đủ {Fmt.Num(Economy.BOUNTY_DAY)} lần rồi, giặc cũng cần nghỉ. Mai quay lại."; f.Tone = 3; }
-            else { f.Status = $"{npcName} đang uống trà{(npc != null ? " ở " + MapName(npc.Map) : "")}, tới lấy lệnh truy nã."; f.CanGo = !g.Dead; f.Go = toNpc; }
+            else { f.Status = $"{npcName} đang uống trà{(npc != null ? " ở " + MapName(npc.Map) : "")}, tới lấy lệnh truy nã."; f.CanGo = npc != null && !g.Dead; f.Go = go; }
             return t;
         }
 

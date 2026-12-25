@@ -46,7 +46,7 @@ namespace LacKiem.Runtime
         {
             ("theluc", "Tiểu Thế Giới", "theluc", false), ("welfare", "Phúc Lợi", "gift", false), ("arena", ArenaText.MENU, "arena", false), ("shop-linh", "Ngự Các", "shop", false),
             ("market", "Chợ", "market", false), ("bag", "Túi Đồ", "bag", false), ("map", "Bản Đồ", "map", false),
-            ("quests", "Nhiệm Vụ", "quests", true), ("char", "Nhân Vật", "char", true), ("skills", "Võ Công", "skills", true), ("settings", "Cài Đặt", "settings", true),
+            ("quests", "Thế Giới", "quests", true), ("char", "Nhân Vật", "char", true), ("skills", "Võ Công", "skills", true), ("settings", "Cài Đặt", "settings", true),
         };
         const int TOP_N = 7;
         VisualElement colBox, colFold, mmFrame, cloudL, cloudR, logLine, logHead, autoGlow, questHead;
@@ -750,6 +750,8 @@ namespace LacKiem.Runtime
             MenuDot("arena", g.Duel == null && c.Lvl >= Arena.MIN_LVL && c.Fame >= Arena.MIN_FAME && g.DuelLeft() > 0);
             // Chợ: tin đấu giá chưa xem (bị vượt giá, phiên đã chốt) hay hòm đấu giá còn món (Game.AucAttention)
             MenuDot("market", g.AucAttention);
+            // Thế Giới (giao-dien/the-gioi.md mục 6): có tab con đang có chấm (việc chờ trả, boss đang ra mà đủ điều kiện, còn hộp, quà 7 lượt Tàng Kiếm)
+            MenuDot("quests", QuestsPanel.HudDot(g));
             if (g.Rev != dotRev)
             {
                 dotRev = g.Rev; bool any = false;

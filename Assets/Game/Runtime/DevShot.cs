@@ -577,6 +577,8 @@ namespace LacKiem.Runtime
                     }
                     if (pid == "shop-linh") { g.C.LsK = 99999; g.C.LsT = 9999; LacKiem.Runtime.UI.ShopPanel.DevTab = pick ? 1 : 0; LacKiem.Runtime.UI.ShopPanel.DevCart = pick; LacKiem.Runtime.UI.ShopPanel.DevLast = bags; }
                     if (!duelShot && !plantShot && pid != "talk") app.Hud.Panels?.Open(pid);
+                    // Bảng Thế Giới "thegioi_go_<việc>": bấm Tới nơi như người chơi rồi chụp chỗ nhân vật tới (TheGioiGo)
+                    if (shotTag != null && shotTag.StartsWith("thegioi_go_", StringComparison.Ordinal)) yield return TheGioiGo(g);
                     if (pouchShot != null) { yield return new WaitForSecondsRealtime(0.5f); LacKiem.Runtime.UI.PouchOpen.Show(app.Hud.Root, g, pouchShot == "pouch1" ? "tui_yq_daogia_4" : "tui_yq_daogia_3", pouchShot == "pouchall"); }
                     yield return new WaitForSecondsRealtime(pouchShot == "pouchall" ? 2.5f : 1.5f);
                     var w1 = Read(r1); var u1 = Read(r2); var a1 = w1.GetPixels32(); var b1 = u1.GetPixels32();
@@ -912,6 +914,22 @@ namespace LacKiem.Runtime
             run.T = at; for (int i = 0; i < ph.Steps.Length; i++) if (ph.Steps[i].At >= 0 && ph.Steps[i].At < at) run.Fired.Add(i);
             yield return new WaitForSecondsRealtime(wait);
             Debug.Log($"[LK yv] {mode}: ải {d.Stage}, pha {y.Phase}, giây {run?.T:0.0}, quái {g.Mobs.FindAll(m => m.Hp > 0 && !g.IsProp(m)).Count}, vùng {g.Zones.Count}");
+        }
+
+        /// <summary>
+        /// Bảng Thế Giới: bấm "Tới nơi" (QuestsPanel.DevPress) tối đa ba lần, lần đầu có thể là Thần hành sang map khác, lần sau đi bộ tới NPC hay
+        /// bãi quái; sau mỗi lần chờ dựng map và đi hết đường, ghi chỗ đứng (QuestsPanel.DevWhere) vào log
+        /// </summary>
+        IEnumerator TheGioiGo(LacKiem.Sim.Game g)
+        {
+            yield return new WaitForSecondsRealtime(1f);
+            for (int i = 0; i < 3; i++)
+            {
+                Debug.Log("[LK thegioi] bấm Tới nơi lần " + (i + 1) + ": " + LacKiem.Runtime.UI.QuestsPanel.DevPress(g));
+                float w0 = Time.realtimeSinceStartup; yield return new WaitForSecondsRealtime(3f);
+                while ((Jx2MapView.Busy || (g.Player.Path != null && g.Player.Path.Count > 0)) && Time.realtimeSinceStartup - w0 < 45) yield return null;
+                Debug.Log("[LK thegioi] " + LacKiem.Runtime.UI.QuestsPanel.DevWhere(g));
+            }
         }
 
         IEnumerator WbSeed(LacKiem.Sim.Game g, string mode)

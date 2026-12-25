@@ -114,7 +114,7 @@ namespace LacKiem.Runtime.UI
 
         public override void Render(Game g)
         {
-            var c = g.C; Theme.Use(c.Sect); var tone = Theme.Of(c.Sect);
+            var c = g.C; Theme.Use(c.Sect); var tone = Theme.Of(c.Sect); live = this;
             sheet = Sheet; tall = sheet && Tall; d = !sheet ? D_DESK : tall ? D_PORT : D_LAND;
             // Giữ vị trí cuộn khi dựng lại cùng tab con; đổi tab thì về đầu
             int at = Tab * 3 + SubOf[Tab];
@@ -372,10 +372,46 @@ namespace LacKiem.Runtime.UI
         /// (boss20, tk20, ct20) đặt nhân vật cấp 20 (cảnh boss khác nâng tạm lên 90 nếu dưới cấp 79), cảnh Hoạt động sau đó trả lại cấp cũ. Cảnh Hoạt động tạm bỏ trạng thái Thử võ công lúc
         /// bảng mở (để không vướng "đang bận") và trả lại khi đóng bảng, để App không lưu nhân vật thử vào ô 9 của DevShot. Cảnh nhân vật mới:
         /// moi (cấp 1, Tân Thủ, đang làm việc Tân thủ đầu tiên, tab Chính tuyến), moingay (Hằng ngày), moict (Chiến trường); ngaydai (Hằng ngày,
-        /// đang săn truy nã con quái có tên dài nhất, soi dòng phụ cắt bằng dấu ba chấm). Các cảnh này để cuối danh sách. Chỉ để chụp.
+        /// đang săn truy nã con quái có tên dài nhất, soi dòng phụ cắt bằng dấu ba chấm). Các cảnh này để cuối danh sách. Cảnh bấm thử Tới nơi:
+        /// go_bounty (truy nã đang săn), go_bountyok (đủ số), go_sect, go_letter, go_boss, go_tk, go_ct (DevShot bấm bằng DevPress). Chỉ để chụp.
         /// </summary>
         static double devLvl;
         static LacKiem.Sim.Char devTesting;
+        /// <summary>Bảng vừa dựng (DevPress bấm nút của bảng này)</summary>
+        static QuestsPanel live;
+
+        /// <summary>Chân bảng của việc hay hoạt động đang chọn (như lần dựng gần nhất)</summary>
+        Foot CurFoot(Game g)
+        {
+            if (Tab == T_HD) { var st = HdState(g, Mathf.Clamp(SubOf[T_HD], 0, 2)); return new Foot { Status = st.Status, Tone = st.Tone, CanGo = st.CanGo && !g.Dead, Go = st.Go }; }
+            string key = SelOf[SubOf[T_NV]]; return key != null ? Detail(g, key)?.Foot : null;
+        }
+
+        /// <summary>
+        /// DevShot ("thegioi_go_&lt;việc&gt;"): bấm "Tới nơi" của việc hay hoạt động đang chọn như người chơi (đóng bảng rồi đi); bấm lại được khi
+        /// bảng đã đóng (lần đầu Thần hành, lần sau đi bộ tới nơi). Trả câu tình trạng lúc bấm, hay lý do nút xám, để ghi log
+        /// </summary>
+        public static string DevPress(Game g)
+        {
+            var p = live; if (p == null || p.App == null) return "chưa dựng bảng";
+            // Luôn đóng bảng (trả lại Thử võ công nếu DevSeed tạm bỏ), để App không lưu nhân vật thử vào ô 9 khi bảng mở lâu; xét nút lúc tạm bỏ
+            // Thử võ công như người chơi thường (không thì Boss, Chiến trường báo "đang bận"), xét xong trả lại ngay
+            p.Host?.Close();
+            var keep = g.Testing; g.Testing = null; Foot f;
+            try { f = p.CurFoot(g); } finally { g.Testing = keep; }
+            if (f == null) return "không có việc đang chọn";
+            if (!f.CanGo || f.Go == null) return "nút xám: " + f.Status;
+            f.Go(); return "bấm: " + f.Status;
+        }
+
+        /// <summary>DevShot: chỗ nhân vật đang đứng (map, ô), NPC và bãi quái gần nhất, để so với đích của nút Tới nơi</summary>
+        public static string DevWhere(Game g)
+        {
+            var p = g.Player; string npc = "không có", camp = "không có"; double nd = 0, cd = 0, bn = 1e9, bc = 1e9;
+            foreach (var n in World.NpcsOf(g.Map.Def.Id)) { double dd = Math.Sqrt((n.X - p.X) * (n.X - p.X) + (n.Y - p.Y) * (n.Y - p.Y)); if (dd < bn) { bn = nd = dd; npc = n.Name; } }
+            if (g.Map.Camps != null) foreach (var cp in g.Map.Camps) { double dd = Math.Sqrt((cp.X - p.X) * (cp.X - p.X) + (cp.Y - p.Y) * (cp.Y - p.Y)); if (dd < bc) { bc = cd = dd; camp = World.MOBS[cp.Mob]?.Name ?? cp.Mob; } }
+            return $"đứng ở {g.Map.Def.Id} ({g.Map.Def.Name}) ô {p.X:0.0},{p.Y:0.0}; NPC gần nhất {npc} cách {nd:0.0}; bãi gần nhất {camp} cách {cd:0.0}; còn {p.Path?.Count ?? 0} bước";
+        }
 
         public override void OnClose()
         {
@@ -403,6 +439,18 @@ namespace LacKiem.Runtime.UI
                 if (Quests.QUEST[QuestsJx2.FIRST] != null) c.Quests[QuestsJx2.FIRST] = new QState { Step = 0, N = 0 };
                 k = k == "moingay" ? "ngay" : k == "moict" ? "ct" : "chinh";
             }
+            // Bấm thử Tới nơi (DevShot "thegioi_go_<việc>"): ba việc hằng ngày (truy nã đang săn, truy nã đủ số, sư môn, đưa thư) và ba hoạt động
+            string go = k.StartsWith("go_", StringComparison.Ordinal) ? k.Substring(3) : null;
+            if (go != null)
+            {
+                // Đi thật tới bãi quái, NPC: trả cấp cũ, đầy máu, bất tử như cảnh boss của DevShot (WbSeed) để không gục dọc đường
+                if (devLvl > 0) { c.Lvl = devLvl; devLvl = 0; }
+                var pl = g.Player; if (pl.State == "dead") pl.State = "idle"; pl.Hp = pl.St.HpMax;
+                if (!pl.Buffs.Exists(x => x.Id == "shot_vo_dich")) pl.Buffs.Add(new Buff { Id = "shot_vo_dich", Name = "Chụp", T = 1e6, Dur = 1e6, Inv = true, Good = true });
+                if (go == "bounty") c.Bounty.N = 3;
+                if (go == "bounty" || go == "bountyok" || go == "sect" || go == "letter") { SelOf[S_NGAY] = go == "bountyok" ? "bounty" : go; k = "ngay"; }
+                else k = go;
+            }
             if (k == "ngaydai")
             {
                 // Truy nã đang săn con quái có tên dài nhất trong các bãi
@@ -422,7 +470,7 @@ namespace LacKiem.Runtime.UI
             Tab = hd ? T_HD : T_NV;
             SubOf[T_NV] = k == "phu" ? S_PHU : k == "ngay" ? S_NGAY : S_CHINH;
             SubOf[T_HD] = k.StartsWith("tk", StringComparison.Ordinal) ? H_TK : k == "ct" ? H_CT : H_BOSS;
-            SelOf[S_CHINH] = SelOf[S_PHU] = SelOf[S_NGAY] = null;
+            if (go == null) SelOf[S_CHINH] = SelOf[S_PHU] = SelOf[S_NGAY] = null;
             if (hd)
             {
                 if (g.Testing != null) { devTesting = g.Testing; g.Testing = null; }
