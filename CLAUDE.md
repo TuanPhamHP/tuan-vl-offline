@@ -47,6 +47,7 @@ Máy từng đơ vì hết RAM và swap khi nhiều phiên cùng chạy Unity, s
   for p in $(pgrep -f 'MSBuild\.dll .*nodemode:1'); do tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -qx "CLAUDE_CODE_SESSION_ID=$CLAUDE_CODE_SESSION_ID" && echo $p; done
   ```
 - Trước khi mở Unity hay máy ảo JX offline: đếm Unity (`pgrep -fc "^$HOME/Unity/Hub/Editor/6000.7.0f1/Editor/Unity"`) và máy ảo (`virsh -c qemu:///system list --state-running`); đã có 2 tiến trình loại này đang chạy thì hỏi chủ dự án và chờ.
+- Một bản build web (`Tools/WebBuild/unity-bw.sh … -buildTarget WebGL`, gồm cả bước link wasm) tính bằng 2 tiến trình loại trên, vì riêng nó đã dùng tới khoảng 13 GB (chủ dự án chốt 25/12/2026). Khi đang có bản build web (`pgrep -f 'BuildWeb\.Build|-buildTarget WebGL'` có kết quả) thì không mở thêm Unity (kể cả DevShot), máy ảo hay Chrome headless (`drive.mjs`, `bench.mjs`), và mọi `dotnet build`, `dotnet test`, sim chờ bản build web xong mới chạy. Ngược lại, chỉ bắt đầu build web khi không còn Unity, máy ảo nào khác đang chạy.
 - Khi swap đã đầy hay RAM trống dưới khoảng 4 GB: chạy build, test, sim, Unity lần lượt, không song song.
 
 ## Lệnh
