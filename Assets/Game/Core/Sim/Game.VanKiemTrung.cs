@@ -549,13 +549,16 @@ namespace LacKiem.Sim
             if (v.PaidUsed >= VanKiemTrungCards.CARDS) return "Đã lật hết 8 lá trả phí.";
             return TklHave() < VanKiemTrungCards.PAID_TKL ? "Thiên Kiêu Lệnh mang theo trên người không đủ!" : null;
         }
-        /// <summary>Lật một lá: miễn phí theo VanKiemTrungCards.FREE, trả phí theo PAID (1 Thiên Kiêu Lệnh)</summary>
+        /// <summary>
+        /// Lật một lá: trả phí theo PAID (1 Thiên Kiêu Lệnh); miễn phí theo FREE, hay Cổ Linh Thạch theo nhóm đại tệ của bảng gốc (chủ dự án chốt
+        /// 25/12/2026 chuyển từ Kiếm Đãng sang đây; TrangBiBo.ClChance ải 4, trần 30 viên mỗi ngày, trúng thì thay món tạp vật)
+        /// </summary>
         public bool VktFlip(bool paid)
         {
             var why = VktFlipWhy(paid); if (why != null) { Log(why, "bad"); return false; }
             var v = Dungeon.Vkt;
             if (paid) { TklPay(VanKiemTrungCards.PAID_TKL); v.PaidUsed++; VktTaskAdd(true); } else v.FreeLeft--;
-            VktGive(VktRoll(paid ? VanKiemTrungCards.PAID : VanKiemTrungCards.FREE), paid ? "Lá trả phí" : "Lá miễn phí");
+            if (paid || ClCard(VanKiemTrungCards.CARD_STAGE) <= 0) VktGive(VktRoll(paid ? VanKiemTrungCards.PAID : VanKiemTrungCards.FREE), paid ? "Lá trả phí" : "Lá miễn phí");
             Rev++; return true;
         }
 

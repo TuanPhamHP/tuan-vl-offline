@@ -219,6 +219,22 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void LaMienPhiRaCoLinhThach()
+        {
+            // Nhóm đại tệ của bảng gốc: 45% lá miễn phí ra Cổ Linh Thạch khóa thay món tạp vật, trần 30 viên mỗi ngày
+            var g = Entered(); var c = g.C; g.Dungeon.Stage = 4; var v = g.Dungeon.Vkt; v.Phase = "end"; v.KimOpened = true;
+            string k = Shops.MatKey(TrangBiBo.CO_LINH, true); int cl = 0, other = 0;
+            for (int i = 0; i < 60; i++)
+            {
+                v.FreeLeft = 1; c.Bag.Clear(); double before = Math.Max(0, c.Mats[k]);
+                Assert.IsTrue(g.VktFlip(false), g.VktFlipWhy(false));
+                if (c.Mats[k] > before) cl++; else other++;
+            }
+            Assert.AreEqual(TrangBiBo.CL_DAY_MAX, c.Mats[k], 1e-9, "đủ 30 viên trong ngày");
+            Assert.Greater(cl, 0); Assert.Greater(other, 0, "đủ trần thì lá ra món tạp vật");
+        }
+
+        [Test]
         public void NhiemVuNgayTuan()
         {
             var g = AtHtq(); var c = g.C;

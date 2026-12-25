@@ -25,12 +25,13 @@ namespace LacKiem.Data
         /// <summary>
         /// Cổ Linh Thạch (2,1,30368, other.txt: "Có thể đổi nhiều loại đạo cụ"; dùng thì mở cửa hàng đổi, item/gulinshi.lua → equip_shop_talk.lua).
         /// Bản offline không phát (chỉ GM); chủ dự án 25/12/2026 chọn nguồn theo thiết kế gốc của lá miễn phí Vạn Kiếm Trũng
-        /// (cangjianshanzhuang/mission_award.lua dòng 46 tới 150, đã chú thích), gắn vào lá miễn phí Kiếm Đãng Yến Vân cho tới khi có Vạn Kiếm Trũng
+        /// (cangjianshanzhuang/mission_award.lua dòng 46 tới 150, đã chú thích); từ khi có Vạn Kiếm Trũng (chủ dự án chốt 25/12/2026) ra ở lá miễn
+        /// phí Kim Rương của phó bản đó, không còn ở Kiếm Đãng Yến Vân
         /// </summary>
         public const string CO_LINH = "co_linh_thach";
         /// <summary>
-        /// Phần trăm lá miễn phí vào nhóm Cổ Linh Thạch theo ải: 10% lá vào nhóm đồ của Vạn Kiếm Trũng, phần còn lại ải 1 30%, ải 2 40%, ải 3, 4 50%
-        /// (ải 5 của Kiếm Đãng tính như ải 4 [Đ]); nên tỉ lệ ra Cổ Linh Thạch là 90% của các số đó
+        /// Phần trăm lá miễn phí vào nhóm Cổ Linh Thạch theo ải: 10% lá vào nhóm đồ của Vạn Kiếm Trũng, phần còn lại ải 1 30%, ải 2 40%, ải 3, 4 50%;
+        /// nên tỉ lệ ra Cổ Linh Thạch là 90% của các số đó (lá miễn phí chỉ có ở ải 4: 45%)
         /// </summary>
         public static double ClChance(double stage) => 0.9 * (stage <= 1 ? 0.3 : stage <= 2 ? 0.4 : 0.5);
         /// <summary>Số viên mỗi lần trúng và trọng số trên 10.000 (mission_award.lua; trung bình 6,37 viên); mỗi ngày tối đa CL_DAY_MAX viên (n_max_daibi_perday)</summary>

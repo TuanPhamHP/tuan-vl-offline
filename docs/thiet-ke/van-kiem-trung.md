@@ -85,6 +85,8 @@ Server để đồng hồ 8 phút chạy tiếp trong 25 giây thoại kết, n�
 
 **Kim Rương sau ải 4.** Đội trưởng mở thì cả đội lật bài. Mỗi người có một lá miễn phí, thêm tối đa 8 lá trả phí, mỗi lá 1 Thiên Kiêu Lệnh. Chưa mở Kim Rương thì không rời ải qua Nhậm Doanh Doanh được. Sau ải 4 còn 5 phút trước khi cả đội được đưa về.
 
+**Cổ Linh Thạch** ra ở lá miễn phí theo nhóm "đại tệ" của bảng gốc (`mission_award.lua` dòng 46 tới 70, server đã chú thích). Chủ dự án chốt ngày 25/12/2026 chuyển nguồn này từ lá miễn phí Kiếm Đãng sang đây. Lá miễn phí ải 4 có 45% (90% × 50%) ra Cổ Linh Thạch khóa, 1 tới 40 viên theo trọng số gốc (trung bình 6,37), tối đa 30 viên mỗi ngày (`n_max_daibi_perday`); trúng thì lá ra Cổ Linh Thạch thay cho món tạp vật, đã đủ 30 viên trong ngày thì lá ra món tạp vật như thường (`Game.ClCard`).
+
 Món ra mang id hàng của game khi game đã có món đó: Tu Chân Yếu Quyết, Bạch Câu Hoàn, Đại Bạch Câu Hoàn, Đại Nhân Sâm, Huân chương anh hùng, ba cấp Thiết Tinh, Lôi Hổ Tinh Phách, Thiên Môn Kim Lệnh, hai Đại Hồng Bao trống, giày Kim Xà 1 sao. Món chưa có thì nhật ký ghi tên và "món này game chưa có", không cho gì; danh sách ở mục 5.
 
 **Lôi Hổ Tinh Phách** (2,1,30614, `TrangBiBoCt.LHTP`, ô 104 của atlas món hàng, icon `雷虎精魄a0.spr`) là nguồn duy nhất của cách trả thứ hai cho công thức 35, 36 ở NPC báo danh chiến trường. Thương Ưng +14 lên Lôi Hổ Tướng tốn 200 Lôi Hổ Tinh Phách, 10 Thiên Cang Lệnh, 15 Thiên Môn Kim Lệnh; lên Lôi Hổ Soái tốn 300, 15, 20. Hộp nâng đồ hiện một nút cho mỗi cách trả (`Game.CtPairsOf`).
@@ -122,7 +124,7 @@ Chưa làm vì phụ thuộc hệ thống khác:
 - Mảnh Lệnh Bài Bang Hội 20% mỗi ải (Bang Hội Vinh Danh chưa có).
 - Năm Hộp Quà Sự Kiện mỗi ải của mô-đun ksgvn (chưa xác nhận server có nạp).
 
-Server tắt nên không làm: lá bài ở ải 1 tới 3, Rương Tinh Lực, nhóm Cổ Linh Thạch của lá miễn phí, nhóm sư môn bộ 4, 5 và Uẩn Linh của lá miễn phí, thưởng cố định `_t_fix_award_stage`, bản Khiêu chiến cùng tiệm 3069.
+Server tắt nên không làm: lá bài ở ải 1 tới 3, Rương Tinh Lực, nhóm sư môn bộ 4, 5 và Uẩn Linh của lá miễn phí, thưởng cố định `_t_fix_award_stage`, bản Khiêu chiến cùng tiệm 3069.
 
 ## 6. Model
 

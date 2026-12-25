@@ -110,8 +110,6 @@ namespace LacKiem.Sim
             ThuongHai.Card(f.Hero ? ThuongHai.CARD_FREE_HERO : ThuongHai.CARD_FREE, goods, YvCardRng, out int lv, out int gi);
             f.Free[slot] = CardGive(lv, gi >= 0 ? goods[gi] : default, true); f.FreeWho[slot] = C.Name; f.FreeSlot = slot;
             if (f.Hero) YvHeroUse(f.Stage);
-            // Cổ Linh Thạch theo bảng lá miễn phí Vạn Kiếm Trũng (Game.TrangBiBo.cs, docs/thiet-ke/trang-bi-su-mon-chien-truong.md vòng 5)
-            ClCard(f.Stage);
             // Lá của đồng đội: mỗi người một ô trống ngẫu nhiên, món theo cùng bảng
             foreach (var a in Allies)
             {

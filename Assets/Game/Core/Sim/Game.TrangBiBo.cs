@@ -13,8 +13,8 @@ namespace LacKiem.Sim
         Rng tbbRng;
 
         /// <summary>
-        /// Lá miễn phí qua ải Kiếm Đãng: thêm Cổ Linh Thạch theo nhóm đại tệ của Vạn Kiếm Trũng (TrangBiBo.ClChance, CL_N, CL_W), trần CL_DAY_MAX
-        /// viên mỗi ngày; viên khóa như món của lá miễn phí. Trả số viên nhận được
+        /// Lá miễn phí Kim Rương Vạn Kiếm Trũng: Cổ Linh Thạch theo nhóm đại tệ của bảng gốc (TrangBiBo.ClChance, CL_N, CL_W), trần CL_DAY_MAX
+        /// viên mỗi ngày; viên khóa như món của lá miễn phí. Trả số viên nhận được, 0 thì lá ra món tạp vật như thường
         /// </summary>
         public double ClCard(double stage)
         {
