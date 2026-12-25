@@ -114,6 +114,8 @@ namespace LacKiem.Sim
         double bossId = 0;
         /** RNG riêng cho mòn đồ, để thêm độ bền không làm lệch chuỗi ngẫu nhiên của các đòn đánh */
         readonly Rng wearRng;
+        /// <summary>Đồng hồ (C.Clock) lần cuối xét mòn vũ khí; mỗi Economy.WEAPON_WEAR_GAP giây xét nhiều nhất một lần</summary>
+        double wpnWearAt = -1e9;
         /// <summary>RNG riêng của mòn ngựa (Game.MountWear.cs), không lệch chuỗi ngẫu nhiên của chiến đấu, mòn đồ</summary>
         readonly Rng horseRng;
         /** Gieo kháng khống chế (CcResist, Knock): RNG riêng để không lệch chuỗi chiến đấu; chỉ gieo khi mục tiêu có kháng */

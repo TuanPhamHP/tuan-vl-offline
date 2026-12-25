@@ -153,10 +153,14 @@ namespace LacKiem.Data
         /// <summary>
         /// Giá sửa đầy một món hỏng hoàn toàn: (base + cấp × perLvl) × hệ số phẩm chất × (1 + cấp cường hóa × plus).
         /// Sửa khi mới hỏng một phần thì rẻ hơn nhiều vì giá tăng theo bình phương phần đã hỏng.
-        /// Mòn: mỗi đòn đánh trúng, vũ khí có weaponWear cơ hội mất 1 độ bền; mỗi đòn bị trúng, một món giáp hoặc trang sức có armorWear cơ hội.
-        /// Độ mòn mỗi đòn chia 2,5 từ khi quái cứng gấp 2,5 (MOB_HARD trong world.ts): trận dài hơn, số đòn nhiều hơn, mòn mỗi giờ giữ như cũ
+        /// Mòn: vũ khí xét mòn nhiều nhất một lần mỗi WEAPON_WEAR_GAP giây có đòn trúng, mỗi lần weaponWear cơ hội mất 1 độ bền; mỗi đòn bị
+        /// trúng, một món giáp hoặc trang sức có armorWear cơ hội. Vũ khí trước mòn theo từng mục tiêu trúng (0,006 mỗi đòn), chiêu đánh lan trúng
+        /// cả bãi nên 140 độ bền cạn sau 3–5 giờ luyện công. Chủ dự án 26/12/2026: 100 độ bền phải chịu được 8 giờ đánh không nghỉ, rồi nâng
+        /// khoảng xét mòn lên 3 giây; với weaponWear = 1/288 thì 100 độ bền chịu khoảng 24 giờ đánh liên tục
         /// </summary>
-        public static readonly RepairDef REPAIR = new RepairDef { Base = 800, PerLvl = 240, QMul = new double[] { 1, 1.5, 2.5, 4, 6 }, Plus = 0.1, WeaponWear = 0.006, ArmorWear = 0.012 };
+        public static readonly RepairDef REPAIR = new RepairDef { Base = 800, PerLvl = 240, QMul = new double[] { 1, 1.5, 2.5, 4, 6 }, Plus = 0.1, WeaponWear = 1.0 / 288, ArmorWear = 0.012 };
+        /// <summary>Khoảng giây tối thiểu giữa hai lần xét mòn vũ khí, dù trong đó trúng bao nhiêu mục tiêu</summary>
+        public const double WEAPON_WEAR_GAP = 3;
 
         /* ---------- Lên cấp chiêu kiểu mới (vo-cong.md mục 6, Cấp chiêu) ---------- */
         /// <summary>

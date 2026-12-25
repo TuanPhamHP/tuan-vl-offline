@@ -69,6 +69,32 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void VuKhiChiu8GioLuyenCong()
+        {
+            // Chủ dự án 26/12/2026: 100 độ bền vũ khí phải chịu được 8 giờ luyện công không nghỉ. Mòn tính theo từng mục tiêu trúng thì chiêu
+            // đánh lan vào bãi quái hợp cấp (nhiều đòn mỗi con, nhiều con mỗi đòn) cạn 140 độ bền sau 3–5 giờ; giờ vũ khí xét mòn nhiều nhất
+            // một lần mỗi Economy.WEAPON_WEAR_GAP giây. Quái quanh bãi cho máu rất lớn để auto đánh lan liên tục suốt một giờ
+            var c = Player(); var g = new Game(c, 7);
+            Assert.IsTrue(g.TestBoost("thieulam"));
+            Assert.IsTrue(g.Travel("truclam")); for (int i = 0; i < 200 && g.Map.Def.Id != "truclam"; i++) { g.Tick(0.05); g.Events.Clear(); }
+            var cp = g.Map.Camps[0]; g.MoveTo(cp.X, cp.Y);
+            for (int i = 0; i < 20 * 120 && Math.Sqrt((g.Player.X - cp.X) * (g.Player.X - cp.X) + (g.Player.Y - cp.Y) * (g.Player.Y - cp.Y)) > 3; i++) { g.Tick(0.05); g.Events.Clear(); }
+            foreach (var m in g.Mobs) if (Math.Abs(m.X - cp.X) < 15 && Math.Abs(m.Y - cp.Y) < 15) { m.St.HpMax = 1e9; m.Hp = 1e9; }
+            var wp = c.Equip["weapon"]; Assert.IsNotNull(wp, "chưa cầm vũ khí"); wp.DurMax = 100; wp.Dur = 100;
+            var b = new LacKiem.Bot.Bot(g); b.Start(); int hits = 0;
+            for (int i = 0; i < 20 * 3600; i++)
+            {
+                g.Tick(0.05); b.Tick(0.05);
+                foreach (var e in g.Events) { b.OnEvent(e); if (e is DmgEvent d && !d.ToPlayer && d.Dot != true) hits++; }
+                g.Events.Clear(); g.Player.Hp = g.Player.St.HpMax;
+            }
+            double lost = 100 - wp.Dur;
+            // Đánh dày hơn hai lượt trúng mỗi giây thì luật cũ (0,006 mỗi lượt) mất trên 43 độ bền mỗi giờ
+            Assert.Greater(hits, 7200, "một giờ auto mà đánh trúng quá ít, test không đo được mòn (đang: " + b.Status + ")");
+            Assert.LessOrEqual(lost, 100 / 8.0, $"một giờ mòn {lost} độ bền ({hits} lượt trúng, luật cũ khoảng {hits * 0.006:0})");
+        }
+
+        [Test]
         public void SaveCuNhanAutoChiDanh()
         {
             // Save ghi trước khi có công tắc: nạp lên thì auto không làm nhiệm vụ

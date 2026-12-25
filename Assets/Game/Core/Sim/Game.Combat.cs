@@ -892,7 +892,8 @@ namespace LacKiem.Sim
             if (thorns > 0 && d > 0 && src != dst && src.Hp > 0) ApplyDamage(src, d * Math.Min(0.8, thorns), false, dst.Id, false);
             // Trong trận lôi đài đồ không mòn (và không gọi wearRng, để chuỗi mòn đồ ngoài trận không đổi)
             if (Duel != null) { }
-            else if (src == Player) Wear("weapon", Economy.REPAIR.WeaponWear);
+            // Vũ khí xét mòn nhiều nhất một lần mỗi Economy.WEAPON_WEAR_GAP giây (chủ dự án 26/12/2026: 3 giây, 100 độ bền chịu quá 8 giờ luyện công)
+            else if (src == Player) { if (C.Clock - wpnWearAt >= Economy.WEAPON_WEAR_GAP) { wpnWearAt = C.Clock; Wear("weapon", Economy.REPAIR.WeaponWear); } }
             else if (dst == Player) { Wear(wearRng.Pick(WORN), Economy.REPAIR.ArmorWear); MountHit(); }
             if (src == Player)
             {
