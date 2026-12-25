@@ -61,7 +61,10 @@ namespace LacKiem.Runtime
             var sh = Resources.Load<Shader>("LacKiemNature") ?? Shader.Find("LacKiem/Nature");
             if (sh == null) { Debug.LogWarning("[LacKiem] Thiếu shader LacKiemNature, cây đá giữ chấm tròn."); return null; }
             var k = Resources.Load<NatureKit>(NatureKit.PATH);
+#if !UNITY_WEBGL || UNITY_EDITOR
+            // Bản web cố ý không mang NatureKit (BuildWeb.WebTam chuyển tạm ra khỏi Resources lúc build; map JX2 không dùng cây cỏ 3D)
             if (k == null) Debug.LogWarning("[LacKiem] Chưa có NatureKit (menu LacKiem/Cây cỏ 3D/Dựng lại NatureKit), chỉ trúc là 3D.");
+#endif
             return new NatureView(k, sh);
         }
 

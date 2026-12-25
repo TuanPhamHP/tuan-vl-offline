@@ -60,10 +60,17 @@ namespace LacKiem.EditorTools
 
             // Xóa bản cũ: tên tệp là mã băm, không xóa thì tệp cũ bị đẩy lên cùng
             if (Directory.Exists(OUT)) Directory.Delete(OUT, true);
-            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            // Tài nguyên thế giới cũ bản web không dùng: chuyển tạm ra khỏi Resources trong lúc BuildPlayer, trả về dù build lỗi (WebTam)
+            if (!WebTam.Move()) return false;
+            BuildReport report;
+            try
             {
-                scenes = scenes, locationPathName = OUT, target = BuildTarget.WebGL, targetGroup = BuildTargetGroup.WebGL, options = BuildOptions.None,
-            });
+                report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = scenes, locationPathName = OUT, target = BuildTarget.WebGL, targetGroup = BuildTargetGroup.WebGL, options = BuildOptions.None,
+                });
+            }
+            finally { WebTam.Restore("build xong"); }
             var sum = report.summary;
             if (sum.result != BuildResult.Succeeded) { Debug.LogError($"[LacKiem] Build WebGL thất bại: {sum.result}, {sum.totalErrors} lỗi."); return false; }
 
@@ -356,30 +363,27 @@ namespace LacKiem.EditorTools
         }
 
         /// <summary>
-        /// Dựng các kit trong Resources (cây cỏ, thú, nhân vật, NPC) đồng bộ trước khi build. Các importer tự dựng kit qua
+        /// Dựng các kit trong Resources mà bản web dùng (thú, nhân vật, NPC) đồng bộ trước khi build. Các importer tự dựng kit qua
         /// EditorApplication.delayCall; Unity chạy nền với -quit chạy -executeMethod trước khi delayCall kịp chạy, nên bản build
-        /// có thể thiếu kit hoặc mang kit cũ. In số mục trong mỗi kit; thiếu NatureKit hay HeroKit thì dừng build.
+        /// có thể thiếu kit hoặc mang kit cũ. In số mục trong mỗi kit; thiếu HeroKit hay ActorKit thì dừng build. NatureKit và bộ thử
+        /// Elf (HeroKit_Thu_*) không dựng ở đây: bản web không mang chúng (WebTam), dựng lại bằng menu LacKiem/Cây cỏ 3D và TrialKitImport.
         /// </summary>
         public static bool Kits()
         {
-            int nature = NatureImport.BuildNow();
             int beasts = AnimalImport.BuildNow();
             int hero = CharacterImport.BuildNow();
             var actors = ActorKitImport.BuildNow();
-            int trial = TrialKitImport.BuildNow();
-            Debug.Log($"[LacKiem] Bộ model thử nghiệm: {trial} bộ có thân" + (trial == 0 ? " (máy này không có thư mục Quaternius/Races, nhân vật dùng model cũ)." : "."));
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             // Kiểm qua đúng đường Resources mà runtime nạp
-            var nk = Resources.Load<LacKiem.Runtime.NatureKit>(LacKiem.Runtime.NatureKit.PATH);
             var bk = Resources.Load<LacKiem.Runtime.BeastKit>(LacKiem.Runtime.BeastKit.PATH);
             var hk = Resources.Load<LacKiem.Runtime.HeroKit>(LacKiem.Runtime.HeroKit.PATH);
-            Debug.Log($"[LacKiem] Kit trong Resources: NatureKit {nature} model (Resources.Load {(nk != null ? nk.Models.Length + " model" : "THIẾU")}), "
-                + $"BeastKit {beasts} thú (Resources.Load {(bk != null ? bk.Animals.Length + " thú" : "THIẾU")}), "
+            Debug.Log($"[LacKiem] Kit trong Resources: BeastKit {beasts} thú (Resources.Load {(bk != null ? bk.Animals.Length + " thú" : "THIẾU")}), "
                 + $"HeroKit {(hero < 0 ? "THIẾU thân" : hero + " clip")} (Resources.Load {(hk != null && hk.Body != null ? "có" : "THIẾU")}), "
                 + string.Join(", ", actors.Select(a => $"{a.Name} {(a.Clips < 0 ? "THIẾU thân" : a.Clips + " clip")}")));
-            bool ok = nature > 0 && nk != null && nk.Models.Length > 0 && hero >= 0 && hk != null && hk.Body != null;
-            if (!ok) Debug.LogError("[LacKiem] Thiếu NatureKit hoặc HeroKit trong Resources, dừng build (cây cỏ, nhân vật sẽ không có trong bản web).");
+            // ActorKit dựng NPC không có model JX2, hình nhân gỗ của Thử võ công, đấu thủ Lôi đài, kẻ hôi trái (Crowd3D)
+            bool ok = hero >= 0 && hk != null && hk.Body != null && actors.All(a => a.Clips >= 0);
+            if (!ok) Debug.LogError("[LacKiem] Thiếu HeroKit hoặc ActorKit trong Resources, dừng build (nhân vật, NPC sẽ không có trong bản web).");
             if (beasts == 0) Debug.LogWarning("[LacKiem] BeastKit trống, quái thú sẽ là chấm tròn.");
             return ok;
         }
@@ -717,5 +721,117 @@ namespace LacKiem.EditorTools
             finally { AssetDatabase.StopAssetEditing(); }
             Debug.Log($"[LacKiem] Ghi đè texture WebGL (tối đa {MAX}, {FORMAT}): {n} texture mới đặt.");
         }
+    }
+
+    /// <summary>
+    /// Tài nguyên thế giới cũ nằm trong Resources mà bản web không dùng (docs/deploy-web.md mục 4). Resources nào cũng vào tệp data dù
+    /// có ai nạp hay không, nên BuildWeb chuyển tạm các mục này sang <see cref="DIR"/> (ngoài mọi Resources) ngay trước BuildPlayer rồi trả
+    /// về trong finally, bằng AssetDatabase.MoveAsset để giữ guid và .meta. Ghi dấu <see cref="MARK"/> trước khi chuyển; Unity bị giết giữa
+    /// build thì lần mở Editor sau ([InitializeOnLoad], qua delayCall) và đầu mỗi lần BuildWeb tự trả mọi mục còn ở DIR về chỗ cũ.
+    /// Bản sao LacKiem-b còn được unity-bw.sh rsync lại Assets từ bản chính mỗi lần chạy.
+    /// </summary>
+    [InitializeOnLoad]
+    public static class WebTam
+    {
+        /// <summary>Thư mục tạm, ngoài mọi Resources</summary>
+        public const string DIR = "Assets/_WebTam";
+        /// <summary>Dấu "đang tạm chuyển" (trong Library, không vào git): danh sách đường dẫn gốc đã chuyển</summary>
+        const string MARK = "Library/LacKiemWebTam.txt";
+        const string NATURE = "Assets/Game/Art/Nature/Resources/Nature/", CHARS = "Assets/Game/Art/Characters/Resources/Characters/";
+        const string GROUND = "Assets/Game/Art/Ground/Resources/Ground/", NATURE2D = "Assets/Game/Art/Nature2D/Resources/";
+
+        /// <summary>
+        /// Mục bị loại khỏi bản web và lý do. Bản web chỉ có thế giới JX2 (World.JX2_ONLY): map JX2, thành JX2 và lôi đài đều dựng "bare"
+        /// (WorldView.Build), không có cây cỏ 3D, cây cỏ 2D hay nền ve_*. Town2D giữ lại vì Tiểu Thế Giới (TtgIsland.BuildDeco) dựng nhà,
+        /// cây cảnh bằng TownView; nền thanh_* giữ cho lôi đài và Tiểu Thế Giới.
+        /// </summary>
+        static List<string> Items()
+        {
+            var r = new List<string>
+            {
+                // Model cây cỏ 3D: Nature/MegaKit, Ultimate, Terrain nằm ngoài Resources, chỉ vào build qua kit này
+                NATURE + "NatureKit.asset",
+                // Bộ thử Elf: Hero3D.KitFor chọn HeroKit_Jx2 trước (Jx2On mặc định bật, không có nút tắt), bản web không tới được
+                CHARS + "HeroKit_Thu_Nam.asset", CHARS + "HeroKit_Thu_Nu.asset",
+                // Cây cỏ 2D của map ngoài cũ (Flora2D) và cây "cay" của thành cũ (TownView.Tree)
+                NATURE2D + "Nature2D",
+            };
+            // Nền vẽ tay của map ngoài cũ (GroundTable.L)
+            if (Directory.Exists(GROUND)) r.AddRange(Directory.GetFiles(GROUND, "ve_*.png").Select(f => f.Replace('\\', '/')).OrderBy(f => f, StringComparer.Ordinal));
+            return r.Where(p => File.Exists(p) || Directory.Exists(p)).ToList();
+        }
+
+        /// <summary>Chỗ cũ của một mục đang ở DIR, suy từ tên (không cần dấu); null khi không nhận ra</summary>
+        static string SrcOf(string name)
+        {
+            if (name == "NatureKit.asset") return NATURE + name;
+            if (name.StartsWith("HeroKit_Thu_", StringComparison.Ordinal) && name.EndsWith(".asset", StringComparison.Ordinal)) return CHARS + name;
+            if (name == "Nature2D") return NATURE2D + name;
+            if (name.StartsWith("ve_", StringComparison.Ordinal) && name.EndsWith(".png", StringComparison.Ordinal)) return GROUND + name;
+            return null;
+        }
+
+        static WebTam()
+        {
+            // Chỉ kiểm tệp (lúc nạp miền, AssetDatabase có thể chưa sẵn sàng); việc chuyển về để delayCall và đầu BuildWeb làm
+            bool mark = File.Exists(MARK), dir = Directory.Exists(DIR);
+            if (!mark && !dir || BuildPipeline.isBuildingPlayer) return;
+            if (!dir) { File.Delete(MARK); Debug.Log("[LacKiem] WebTam: bỏ dấu tạm chuyển cũ, thư mục " + DIR + " không còn (Assets đã được khôi phục)."); return; }
+            Debug.LogWarning("[LacKiem] WebTam: còn mục tạm chuyển ở " + DIR + " (lần build web trước bị ngắt), sẽ trả về Resources.");
+            EditorApplication.delayCall += () => { if (!BuildPipeline.isBuildingPlayer) Restore("lần build web trước bị ngắt"); };
+        }
+
+        /// <summary>Chuyển mọi mục ra DIR; lỗi giữa chừng thì trả về hết rồi báo false</summary>
+        public static bool Move()
+        {
+            Restore("trước khi tạm chuyển");
+            var items = Items();
+            if (items.Count == 0) { Debug.Log("[LacKiem] WebTam: không có mục nào cần tạm chuyển."); return true; }
+            Directory.CreateDirectory(Path.GetDirectoryName(MARK));
+            File.WriteAllText(MARK, "# Mục BuildWeb đang tạm chuyển sang " + DIR + " (" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + ")\n" + string.Join("\n", items) + "\n");
+            if (!AssetDatabase.IsValidFolder(DIR)) AssetDatabase.CreateFolder("Assets", DIR.Substring("Assets/".Length));
+            foreach (var src in items)
+            {
+                string err = AssetDatabase.MoveAsset(src, DIR + "/" + Path.GetFileName(src));
+                if (!string.IsNullOrEmpty(err))
+                {
+                    Debug.LogError("[LacKiem] WebTam: không chuyển được " + src + ": " + err);
+                    Restore("chuyển lỗi");
+                    return false;
+                }
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[LacKiem] WebTam: tạm chuyển {items.Count} mục ra khỏi Resources cho bản web: NatureKit, HeroKit_Thu_Nam, HeroKit_Thu_Nu, "
+                + $"thư mục Nature2D, {items.Count(p => Path.GetFileName(p).StartsWith("ve_", StringComparison.Ordinal))} tấm nền ve_*.");
+            return true;
+        }
+
+        /// <summary>Trả mọi mục còn ở DIR về chỗ cũ, xóa DIR và dấu; gọi được nhiều lần (không có gì thì thôi)</summary>
+        public static void Restore(string why)
+        {
+            bool mark = File.Exists(MARK), dir = AssetDatabase.IsValidFolder(DIR) || Directory.Exists(DIR);
+            if (!mark && !dir) return;
+            int n = 0, bad = 0;
+            if (Directory.Exists(DIR))
+            {
+                foreach (var e in Directory.GetFileSystemEntries(DIR).Where(e => !e.EndsWith(".meta", StringComparison.Ordinal)).OrderBy(e => e, StringComparer.Ordinal))
+                {
+                    string name = Path.GetFileName(e), from = DIR + "/" + name, to = SrcOf(name);
+                    if (to == null) { Debug.LogError("[LacKiem] WebTam: không biết chỗ cũ của " + from + ", để nguyên, chuyển tay."); bad++; continue; }
+                    if (File.Exists(to) || Directory.Exists(to)) { Debug.LogError("[LacKiem] WebTam: " + to + " đã có, không trả " + from + " đè lên; xem tay."); bad++; continue; }
+                    string err = AssetDatabase.MoveAsset(from, to);
+                    if (string.IsNullOrEmpty(err)) n++;
+                    else { Debug.LogError("[LacKiem] WebTam: không trả được " + from + " về " + to + ": " + err); bad++; }
+                }
+                if (bad == 0) AssetDatabase.DeleteAsset(DIR);
+            }
+            if (bad == 0 && File.Exists(MARK)) File.Delete(MARK);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            if (n > 0 || bad > 0) Debug.Log($"[LacKiem] WebTam ({why}): trả {n} mục về Resources" + (bad > 0 ? $", {bad} mục lỗi còn ở {DIR}" : "") + ".");
+        }
+
+        [MenuItem("LacKiem/Build/Trả tài nguyên tạm chuyển của bản web")]
+        static void RestoreMenu() => Restore("menu");
     }
 }
