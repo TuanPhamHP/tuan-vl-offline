@@ -24,8 +24,8 @@ namespace LacKiem.Sim
         /// <summary>Độ bền tối đa và đang có của con id</summary>
         public double MountDurMax(string id) => Mounts.Get(id)?.Dur ?? 0;
         public double MountDur(string id) { var t = MountTagOf(id); double mx = MountDurMax(id); return t?.Dur is double d ? Math.Max(0, Math.Min(mx, d)) : mx; }
-        /// <summary>Ngựa hết độ bền (quá mệt): không lên được tới khi cho ăn</summary>
-        public bool MountTired(string id) => MountDurMax(id) > 0 && MountDur(id) <= 0;
+        /// <summary>Ngựa quá mệt (độ bền ≤ 10% theo luật engine, MountRules.Tired): tự xuống ngựa, dòng ngựa thôi tác dụng, không lên được tới khi cho ăn</summary>
+        public bool MountTired(string id) => MountRules.Tired(MountDur(id), MountDurMax(id));
         /// <summary>Phần tốc chạy của dòng script gắn thêm trên con id (Mã Bài 3,403: +100%)</summary>
         public double MountExtraSpeed(string id)
         {
@@ -87,6 +87,8 @@ namespace LacKiem.Sim
         void MountWearTick(double dt)
         {
             if (C.Riding && Player.State == "move" && Duel == null && horseRng.Chance(MountRules.WEAR_MOVE * dt)) MountWear(1);
+            // Đoạn kiểm mỗi khung của engine: đang cưỡi con đã mệt (save cũ, ngựa đổi sang con mệt) thì xuống
+            if (C.Riding && MountTired(C.Mount)) TiredDismount();
             mountExpT -= dt; if (mountExpT > 0) return; mountExpT = 1;
             if (C.MountInfo == null || C.MountInfo.Count == 0) return;
             foreach (var id in C.MountInfo.Keys())
@@ -105,13 +107,50 @@ namespace LacKiem.Sim
         }
         /// <summary>Bị đánh trúng khi cưỡi: MountRules.WEAR_HIT xác suất mất 1 độ bền ngựa (gọi ở Game.Combat cạnh mòn giáp)</summary>
         void MountHit() { if (C.Riding && horseRng.Chance(MountRules.WEAR_HIT)) MountWear(1); }
-        /// <summary>Trừ n độ bền con đang cưỡi; về 0 thì tự xuống ngựa (chuỗi engine LOC_MSG_HORSE_IS_TOO_TIRED)</summary>
+        /// <summary>Trừ n độ bền con đang cưỡi; còn ≤ 10% thì tự xuống ngựa (luật engine, MountRules.Tired; chuỗi LOC_MSG_HORSE_IS_TOO_TIRED)</summary>
         void MountWear(double n)
         {
             var id = C.Mount; double mx = MountDurMax(id); if (!(mx > 0)) return;
             double cur = MountDur(id) - n; TagFor(id).Dur = Math.Max(0, cur);
-            if (cur <= 0) { ForceDismount(); Log("Ngựa bạn quá mệt rồi, cần phải nghỉ ngơi mới có thể đi tiếp! Cho ngựa ăn ở Thợ rèn.", "bad"); }
+            if (MountRules.Tired(cur, mx)) TiredDismount();
             else if (cur == Math.Floor(mx * 0.2)) Rev++;
+        }
+        /// <summary>Ngựa mệt: xuống ngựa không xét thể lực, báo một lần</summary>
+        void TiredDismount()
+        {
+            if (!C.Riding && !Mounting) return;
+            ForceDismount(); Log("Ngựa bạn quá mệt rồi, cần phải nghỉ ngơi mới có thể đi tiếp! Cho ngựa ăn ở Thợ rèn.", "bad"); Rev++;
+        }
+
+        /* ---------- Chiến Tượng Nguyên Soái (bản VN, docs/thiet-ke/thu-cuoi.md mục 12.3) ---------- */
+
+        /// <summary>
+        /// Vì sao chưa đổi được Chiến Tượng ở NPC báo danh npcId; null là đổi được. Cần đứng gần NPC báo danh phe mình, ngoài trận, đủ
+        /// điều kiện cưỡi (quân hàm Nguyên Soái, 250.000 công trạng), 200.000 điểm tích lũy chiến trường, 4.800 linh thạch; đã có bản vĩnh
+        /// viễn thì thôi
+        /// </summary>
+        public string ChienTuongWhy(string npcId)
+        {
+            string camp = ChienTruong.CampOfNpc(npcId); if (camp == null) return "Người này không đổi Chiến Tượng.";
+            if (!NearNpc(npcId)) return "Phải đứng gần " + (World.Npc(npcId)?.Name ?? "người báo danh") + ".";
+            if (C.Side != camp) return "Chỉ đổi cho người phe " + Points.SideName(camp) + ".";
+            if (Bf != null) return "Đang trong trận, rời chiến trường rồi mới đổi.";
+            var d = Mounts.Get(MountRules.CHIEN_TUONG); if (d == null) return "Không có Chiến Tượng.";
+            if (HasMount(d.Id) && MountExpire(d.Id) == null) return "Đã có " + d.Name + ".";
+            var why = Mounts.UseWhy(d, C); if (why != null) return why;
+            if (C.MeritSpend < MountRules.CT_PTS) return "Cần " + Js.Num(MountRules.CT_PTS) + " điểm tích lũy chiến trường, đang có " + Js.Num(Math.Floor(C.MeritSpend)) + ".";
+            if (C.LsT < MountRules.CtLsT) return "Cần " + Js.Num(MountRules.CtLsT) + " linh thạch, đang có " + Js.Num(Math.Floor(C.LsT)) + ".";
+            return null;
+        }
+        /// <summary>Đổi Chiến Tượng: trừ điểm tích lũy, linh thạch, nhận con 90 ngày (đang có bản có hạn thì kéo hạn tới mốc xa hơn)</summary>
+        public bool BuyChienTuong(string npcId)
+        {
+            if (ChienTuongWhy(npcId) != null) return false;
+            var d = Mounts.Get(MountRules.CHIEN_TUONG);
+            C.MeritSpend -= MountRules.CT_PTS; C.LsT -= MountRules.CtLsT;
+            GainMountTimed(d.Id, MountRules.CT_DAYS * 86400);
+            Log("Đổi " + d.Name + " (" + Js.Num(MountRules.CT_DAYS) + " ngày), hết " + Js.Num(MountRules.CT_PTS) + " điểm tích lũy, " + Js.Num(MountRules.CtLsT) + " linh thạch.", "good");
+            Rev++; return true;
         }
     }
 }

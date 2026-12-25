@@ -61,6 +61,12 @@ namespace LacKiem.Runtime
         /// Tượng (ải 5). Ảnh đặt tên &lt;tệp&gt;_&lt;map&gt;_yv-&lt;cảnh&gt;.png
         /// </summary>
         string hudYv;
+        /// <summary>
+        /// -lk-mount id,id,... cùng -lk-hud: soi thú cưỡi (docs/thiet-ke/thu-cuoi.md mục 12): vào Thử võ công, lần lượt cưỡi từng con, chụp lúc
+        /// đứng và lúc chạy ở góc máy game (thế giới cộng HUD), ảnh &lt;tệp -lk-hud bỏ đuôi&gt;_&lt;id&gt;_dung.png, _chay.png
+        /// </summary>
+        string hudMount;
+
 
         /// <summary>Đọc tham số dòng lệnh; trả về ô lưu muốn dùng (mặc định giữ nguyên)</summary>
         public static int Setup(App app, int slot)
@@ -105,6 +111,7 @@ namespace LacKiem.Runtime
                 d.hudDrops = Array.IndexOf(a, "-lk-drops") >= 0; d.hudKit = Arg(a, "-lk-kit"); d.hudWalk = Array.IndexOf(a, "-lk-walk") >= 0; d.hudDesk = Array.IndexOf(a, "-lk-desk") >= 0;
                 if (float.TryParse(Arg(a, "-lk-leap"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var lf)) d.hudLeap = lf;
                 d.hudYv = Arg(a, "-lk-yv");
+                d.hudMount = Arg(a, "-lk-mount");
                 d.fxDir = fx; d.fxSect = Arg(a, "-lk-fxsect") ?? "vodang"; d.fxOnly = Arg(a, "-lk-fxonly"); d.fxMap = Arg(a, "-lk-fxmap") ?? "truclam";
                 if (int.TryParse(Arg(a, "-lk-fxlv"), out var lv)) d.fxLv = lv;
             }
@@ -443,6 +450,7 @@ namespace LacKiem.Runtime
             Quality.Dpr = hudDpr;
 #endif
             app.Hud.SetTouch(!hudDesk); app.View.ZoomIndex = hudZoom;
+            if (hudMount != null) { yield return MountShots(app); yield break; }
             // Soi hình đồ rơi (-lk-drops): rải đồ thử quanh người chơi, hiện tên mọi món
             if (hudDrops) { g.TestDrops(); DropView.DevNames = true; }
             // Soi hàng icon trạng thái (-lk-buffs): bật Vô Ngã Tâm Pháp, uống một bình sinh lực và một bình nội lực
@@ -1097,6 +1105,54 @@ namespace LacKiem.Runtime
                 // Đủ ô ruộng của cảnh Vô Cực như khi lên cảnh thật (ô mới trống, soi nút Gieo hạt bằng sm:son_mon:plot5)
                 while (t.Plots.Count < TheLuc.Realm(t.Lvl).Plots) t.Plots.Add(new LacKiem.Sim.TlPlot { Id = t.NextId++, State = "empty" });
             }
+        }
+
+        /// <summary>Soi thú cưỡi (-lk-mount): mỗi con chụp đứng và chạy, rồi thoát</summary>
+        IEnumerator MountShots(App app)
+        {
+            var g = app.G; var cam = app.View.Cam;
+            var rw = new RenderTexture(hudW, hudH, 24); var ru = new RenderTexture(hudW, hudH, 24);
+            cam.targetTexture = rw; app.Hud.RenderTo(ru);
+            string stem = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(hudOut) ?? "", System.IO.Path.GetFileNameWithoutExtension(hudOut));
+            // Đứng giữa khoảng trống rộng để nhà, cây không che
+            {
+                var pl = g.Player; int n = (int)g.Map.N, cx = (int)pl.X, cy = (int)pl.Y, bx = cx, by = cy, br = -1;
+                for (int y = Math.Max(0, cy - 30); y < Math.Min(n, cy + 30); y += 2)
+                    for (int x = Math.Max(0, cx - 30); x < Math.Min(n, cx + 30); x += 2)
+                    {
+                        int r = 0; while (r < 8 && !LacKiem.Sim.PathFind.Blocked(g.Map, x + 0.5 + r, y + 0.5) && !LacKiem.Sim.PathFind.Blocked(g.Map, x + 0.5 - r, y + 0.5)
+                            && !LacKiem.Sim.PathFind.Blocked(g.Map, x + 0.5, y + 0.5 + r) && !LacKiem.Sim.PathFind.Blocked(g.Map, x + 0.5, y + 0.5 - r)) r++;
+                        if (r > br) { br = r; bx = x; by = y; }
+                    }
+                pl.X = pl.Px = bx + 0.5; pl.Y = pl.Py = by + 0.5; pl.Path.Clear();
+            }
+            double sx = g.Player.X, sy = g.Player.Y;
+            foreach (var id in hudMount.Split(','))
+            {
+                var d = Mounts.Get(id.Trim()); if (d == null) { Debug.Log("[LK mount] không có thú cưỡi " + id); continue; }
+                if (g.Riding) g.Dismount();
+                g.GainMountTimed(d.Id, 0); g.UseMount(d.Id);
+                if (!g.MountUp()) Debug.Log("[LK mount] không lên được " + d.Id + ": " + g.MountUpWhy());
+                float t0 = Time.realtimeSinceStartup;
+                while (!g.Riding && Time.realtimeSinceStartup - t0 < 8) yield return null;
+                yield return new WaitForSecondsRealtime(2.5f);
+                var w = Read(rw); var u = Read(ru); Compose(w, u, stem + "_" + d.Id + "_dung.png");
+                var pl = g.Player; var to = LacKiem.Sim.PathFind.NearestFree(g.Map, new LacKiem.Core.Pt(pl.X + 10, pl.Y - 10));
+                if (to != null) g.MoveTo(to.X, to.Y);
+                yield return new WaitForSecondsRealtime(0.9f);
+                w = Read(rw); u = Read(ru); Compose(w, u, stem + "_" + d.Id + "_chay.png");
+                Debug.Log($"[LK mount] {d.Id} {d.Name} kiểu {d.Model} Kind '{d.Kind}' cưỡi {g.Riding}, đầu cao thêm {Hero3D.RIDE_HEAD:0.00}");
+                t0 = Time.realtimeSinceStartup;
+                while (pl.Path.Count > 0 && Time.realtimeSinceStartup - t0 < 6) yield return null;
+                pl.X = pl.Px = sx; pl.Y = pl.Py = sy; pl.Path.Clear();
+                yield return new WaitForSecondsRealtime(0.3f);
+            }
+            cam.targetTexture = null; app.Hud.RenderTo(null);
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.Exit(0);
+#else
+            Application.Quit();
+#endif
         }
 
         /// <summary>Ghép ảnh thế giới w với ảnh HUD u (nền trong suốt) rồi ghi ra file</summary>

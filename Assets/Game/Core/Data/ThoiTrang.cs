@@ -380,13 +380,16 @@ namespace LacKiem.Data
         public static string CharmName(int lv, bool nu) => nu ? CHARM_LV[lv].Nu : CHARM_LV[lv].Nam;
         /// <summary>Mị lực của một thú cưỡi đã có (bảng collect/horse.txt, MountDef.Charm của phần Thú cưỡi, docs/thiet-ke/thu-cuoi.md)</summary>
         public static double MountCharm(string id) => Mounts.Get(id)?.Charm ?? 0;
-        /// <summary>Tổng mị lực: món ngoại trang đã lưu trong tủ (Charm theo dáng người chơi) cộng thú cưỡi đang có</summary>
+        /// <summary>
+        /// Tổng mị lực: món ngoại trang đã lưu trong tủ (Charm theo dáng người chơi) cộng thú cưỡi vĩnh viễn đang có (như client: chỉ món vĩnh
+        /// viễn cất vào Chuồng ngựa mới tính; ngựa có hạn như ngựa chuyển sinh, Chiến Tượng 90 ngày không cộng; docs/thiet-ke/thu-cuoi.md mục 12.3)
+        /// </summary>
         public static double Charm(Char c)
         {
             if (c?.Mats == null) return 0;
             Index(); int body = BodyOf(c); double s = 0;
             foreach (var x in COATS) if (x.Body == body && x.Charm > 0 && c.Mats[KeyCoat(x.Idx)] >= 1) s += x.Charm;
-            if (c.Mounts != null) foreach (var id in c.Mounts) s += MountCharm(id);
+            if (c.Mounts != null) foreach (var id in c.Mounts) if (c.MountInfo?[id]?.Exp == null) s += MountCharm(id);
             return s;
         }
 

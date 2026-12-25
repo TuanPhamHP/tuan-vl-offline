@@ -22,6 +22,23 @@ namespace LacKiem.Data
         /// chuyển trên lưng ngựa: 0,2% mỗi giây. Chiến mã sơ cấp 50 độ bền chạy liên tục khoảng 7 giờ
         /// </summary>
         public const double WEAR_HIT = 160 / 100000.0, WEAR_MOVE = 200 / 100000.0;
+        /// <summary>
+        /// Ngựa còn độ bền × 100 / tối đa ≤ 10 (phép chia số nguyên của engine) thì tự xuống ngựa và dòng ngựa thôi tác dụng, không lên lại
+        /// được tới khi cho ăn (SO2GameSvrD: sau mỗi lần xét mòn gửi lệnh 0x10, đoạn kiểm mỗi khung 0x5be4a2–0x5be528 tắt trạng thái cưỡi
+        /// rồi gỡ thuộc tính ngựa; docs/thiet-ke/thu-cuoi.md mục 12.4)
+        /// </summary>
+        public const double TIRED_PCT = 10;
+        /// <summary>Ngựa mệt theo luật engine: độ bền cur trên tối đa max còn ≤ TIRED_PCT phần trăm (phần nguyên)</summary>
+        public static bool Tired(double cur, double max) => max > 0 && System.Math.Floor(System.Math.Max(0, cur) * 100 / max) <= TIRED_PCT;
+        /// <summary>
+        /// Chiến Tượng Nguyên Soái (0/105/30033) theo bản VN: NPC Dạ Thảo (online/viet_event/200908/yecao/npc_yecao.lua 940–975) đổi 200.000
+        /// điểm tích lũy chiến trường cộng 2.400 xu vật phẩm, hạn 90 ngày; game bày ở NPC báo danh chiến trường, xu quy linh thạch như Ngự Các
+        /// (× 2), đổi cũng xét điều kiện cưỡi của zhanxiang.lua (quân hàm Nguyên Soái, 250.000 công trạng) để không đổi về con không cưỡi được [Đ]
+        /// </summary>
+        public const string CHIEN_TUONG = "ma30033";
+        public const double CT_PTS = 200000, CT_XU = 2400, CT_DAYS = 90;
+        /// <summary>Giá linh thạch của Chiến Tượng (xu × 2 như Shops.LsTOf)</summary>
+        public static double CtLsT => CT_XU * 2;
         /// <summary>Ngựa nhận khi chuyển sinh (ksgvn/define/define_reborn.lua): lần 1–3 Niên thú, 4–5 Bạch Hổ, 6 Hắc Hổ, 7 Thiếu Dương Thất Tinh
         /// Kiếm, 8 Văn Sử Thất Quân Kiếm, 9 Long Mã, 10 Cửu Vĩ Tuyết Hồ; mỗi con 30 ngày. Trùng sinh của game ứng với chuyển sinh [Đ]</summary>
         public static readonly string[] REBIRTH_HORSE = { "ma33", "ma33", "ma33", "ma30009", "ma30009", "ma30011", "ma10107", "ma10108", "ma30056", "ma163" };
@@ -140,11 +157,14 @@ namespace LacKiem.Data
         /// <summary>Bản cũ theo phái, cấp (giao diện cửa hàng chưa có nhân vật)</summary>
         public static string UseWhy(MountDef d, string sect, double lvl) => UseWhy(d, new Char { Sect = sect, Lvl = lvl });
 
-        /// <summary>Con nhân vật c đang cưỡi được tính chỉ số (đang cưỡi, có con đó, cưỡi được); null là đi bộ</summary>
+        /// <summary>Con nhân vật c đang cưỡi được tính chỉ số (đang cưỡi, có con đó, cưỡi được, chưa mệt tới ngưỡng 10%); null là đi bộ</summary>
         public static MountDef RideOf(Char c)
         {
             if (c == null || !c.Riding || c.Mounts == null || !c.Mounts.Contains(c.Mount)) return null;
-            var d = Get(c.Mount); return d != null && UseWhy(d, c) == null ? d : null;
+            var d = Get(c.Mount); if (d == null || UseWhy(d, c) != null) return null;
+            // Engine gỡ thuộc tính ngựa khi độ bền còn ≤ 10% (MountRules.Tired)
+            double cur = c.MountInfo?[d.Id]?.Dur ?? d.Dur;
+            return MountRules.Tired(System.Math.Min(cur, d.Dur), d.Dur) ? null : d;
         }
 
         /// <summary>Tốc chạy cộng thêm khi cưỡi con d theo dòng gốc (phần); giao diện thẻ ngựa, cửa hàng đọc</summary>

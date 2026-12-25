@@ -790,6 +790,14 @@ namespace LacKiem.Runtime
                             var hw = g.HplWhy(npcId);
                             if (hw == null) sh.Task(null).Gold($"Nhận {Fmt.Num(TrangBiBo.HplOf(Chars.RankOf(c)))} Hỏa Phụng Linh tuần này", () => g.HplClaim(bid)); else Why(hw);
                         }
+                        // Chiến Tượng Nguyên Soái 90 ngày (bản VN, NPC Dạ Thảo; Game.ChienTuongWhy, docs/thiet-ke/thu-cuoi.md mục 12.3): hiện khi đã là
+                        // Nguyên Soái hay đã gần đủ điểm tích lũy
+                        if (Chars.RankOf(c) >= Mounts.NEED_RANK || c.MeritSpend >= MountRules.CT_PTS / 2)
+                        {
+                            var cw = g.ChienTuongWhy(npcId);
+                            var ct = sh.Task($"Chiến Tượng Nguyên Soái {Fmt.Num(MountRules.CT_DAYS)} ngày: {Fmt.Num(MountRules.CT_PTS)} điểm tích lũy và {Fmt.Num(MountRules.CtLsT)} linh thạch; cưỡi cần quân hàm Nguyên Soái, {Fmt.Num(Mounts.NEED_MERIT)} công trạng.");
+                            if (cw == null) ct.Gold("Đổi Chiến Tượng", () => g.BuyChienTuong(bid)); else Why(cw);
+                        }
                     }
                 }
                 // Học trò Thợ rèn Lưu (Tương Dương): nâng trang bị sư môn bộ 3 trong hành trang lên bộ 4 (Game.SumonUp)

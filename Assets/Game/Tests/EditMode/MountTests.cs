@@ -350,18 +350,68 @@ namespace LacKiem.Tests
             c.Money = Mounts.Get("ma39").Feed; Assert.IsFalse(g.FeedMount("ma39"), "cho ăn xa Thợ rèn");
             var n = World.NPCS.Find(x => x.Role == "smith" && x.Map != null && World.MAP[x.Map] != null); g.Enter(n.Map, new Pt(n.X, n.Y)); g.Player.X = n.X; g.Player.Y = n.Y + 1;
             Assert.IsTrue(g.FeedMount("ma39")); Assert.AreEqual(0, c.Money); Assert.AreEqual(g.MountDurMax("ma39"), g.MountDur("ma39")); Assert.IsFalse(g.MountTired("ma39"));
-            // Mòn khi cưỡi, đi bộ không mòn; mòn hết thì xuống ngựa
-            c.MountInfo["ma39"].Dur = 1; RideUp(g); double d0 = g.MountDur("ma39");
+            // Mòn khi cưỡi, đi bộ không mòn; còn ≤ 10% độ bền thì tự xuống ngựa (luật engine, mục 12.4)
+            // Phép chia số nguyên của engine: còn dưới 11% (độ bền × 100 / tối đa ≤ 10) là mệt; bắt đầu ở mức thấp nhất chưa mệt
+            double mx39 = g.MountDurMax("ma39"), start = System.Math.Ceiling(mx39 * 11 / 100), edge = start - 1;
+            Assert.IsFalse(MountRules.Tired(start, mx39)); Assert.IsTrue(MountRules.Tired(edge, mx39));
+            c.MountInfo["ma39"].Dur = start; RideUp(g); double d0 = g.MountDur("ma39");
             for (int i = 0; i < 20000 && g.Riding; i++) { g.Nudge(i % 2 == 0 ? 1 : -1, 0); g.Tick(DT); g.Events.Clear(); }
-            Assert.IsFalse(g.Riding, "ngựa hết độ bền mà vẫn cưỡi"); Assert.AreEqual(0, g.MountDur("ma39"));
+            Assert.IsFalse(g.Riding, "ngựa mệt tới 10% mà vẫn cưỡi"); Assert.AreEqual(edge, g.MountDur("ma39"));
             // Lưu, nạp lại giữ hạn, độ bền, dòng thêm; dị dạng thì bỏ phần sai
             var js = SaveFile.Serialize(c); StringAssert.Contains("\"mountInfo\":{\"ma39\":{", js);
-            var d = SaveFile.Parse(js, NOW); Assert.AreEqual(0, d.MountInfo["ma39"].Dur); CollectionAssert.AreEqual(new[] { "403:3" }, d.MountInfo["ma39"].Lines);
+            var d = SaveFile.Parse(js, NOW); Assert.AreEqual(edge, d.MountInfo["ma39"].Dur); CollectionAssert.AreEqual(new[] { "403:3" }, d.MountInfo["ma39"].Lines);
             Assert.AreEqual(js, SaveFile.Serialize(d));
             var bad = JObject.Parse(js); bad["mountInfo"]["ma39"]["dur"] = "x"; bad["mountInfo"]["ma39"]["lines"] = new JArray("999:1", 5, "403:3"); bad["mountInfo"]["khong_co"] = new JObject { ["dur"] = 1 };
             var e = SaveFile.Parse(bad.ToString(Newtonsoft.Json.Formatting.None), NOW);
             Assert.IsNotNull(e); Assert.IsNull(e.MountInfo["ma39"].Dur); CollectionAssert.AreEqual(new[] { "403:3" }, e.MountInfo["ma39"].Lines); Assert.IsNull(e.MountInfo["khong_co"]);
             bad["mountInfo"] = "sai"; var f = SaveFile.Parse(bad.ToString(Newtonsoft.Json.Formatting.None), NOW); Assert.IsNotNull(f); Assert.IsNull(f.MountInfo);
+        }
+
+        [Test]
+        public void TuXuongNguaMuoiPhanTram()
+        {
+            // Luật engine (SO2GameSvrD 0x5be4a2): độ bền × 100 / tối đa ≤ 10 thì xuống ngựa, dòng ngựa thôi tác dụng, không lên được
+            Assert.IsTrue(MountRules.Tired(5, 50)); Assert.IsFalse(MountRules.Tired(6, 50)); Assert.IsTrue(MountRules.Tired(10, 105), "phép chia số nguyên");
+            Assert.IsTrue(MountRules.Tired(11, 105)); Assert.IsFalse(MountRules.Tired(12, 105)); Assert.IsFalse(MountRules.Tired(1, 0));
+            // Nguyên Soái cao cấp (chiến mã Dương Môn, sinh lực +1.000 khi cưỡi)
+            var c = Chars.SimChar("Ngựa", BotConfig.DefaultBot()); var g = new Game(c, 3); Assert.IsTrue(g.TestBoost("duonggia", "jx17"));
+            Assert.IsTrue(g.GainMountTimed("ma51", 0)); Assert.IsTrue(g.UseMount("ma51"), g.MountWhy("ma51")); if (!g.Riding) RideUp(g);
+            Assert.IsTrue(g.Riding); Assert.AreEqual("ma51", c.Mount);
+            var ns = Mounts.Get("ma51"); double hpR = g.Player.St.HpMax;
+            // Save cũ đang cưỡi con đã mệt: lần xét kế tiếp (mỗi giây) thì xuống, dòng sinh lực +1.000 thôi tác dụng
+            if (c.MountInfo == null) c.MountInfo = new JsMap<MountTag>();
+            c.MountInfo["ma51"] = new MountTag { Dur = System.Math.Floor(ns.Dur * 0.1) };
+            Assert.IsNull(Mounts.RideOf(c), "ngựa mệt không tính dòng ngựa"); Assert.IsTrue(g.MountTired("ma51"));
+            Run(g, 1.1); Assert.IsFalse(g.Riding, "ngựa ≤ 10% phải tự xuống"); Assert.Less(g.Player.St.HpMax, hpR, "mất sinh lực của dòng ngựa");
+            StringAssert.Contains("quá mệt", g.MountUpWhy()); Assert.IsFalse(g.MountUp());
+            c.MountInfo["ma51"].Dur = System.Math.Ceiling(ns.Dur * 11 / 100); Assert.IsNull(g.MountUpWhy(), "quá ngưỡng thì lên lại được");
+        }
+
+        [Test]
+        public void DoiChienTuongNguyenSoai()
+        {
+            // Bản VN (NPC Dạ Thảo): 200.000 điểm tích lũy chiến trường + 2.400 xu (4.800 linh thạch), 90 ngày; cưỡi cần Nguyên Soái, 250.000 công trạng
+            var c = Chars.SimChar("Tượng", BotConfig.DefaultBot()); var g = new Game(c, 3); Assert.IsTrue(g.TestBoost("thieulam", "jx2"));
+            c.Side = Points.SIDE_TONG; string npc = ChienTruong.SignupOf(c.Side); var n = World.Npc(npc); Assert.IsNotNull(n, "NPC báo danh");
+            g.Enter(n.Map, new Pt(n.X, n.Y)); g.Player.X = n.X; g.Player.Y = n.Y + 1;
+            c.MeritSpend = MountRules.CT_PTS; c.LsT = MountRules.CtLsT;
+            StringAssert.Contains("Nguyên Soái", g.ChienTuongWhy(npc), "chưa đủ quân hàm thì không đổi");
+            c.Merit = 1e7; Assert.GreaterOrEqual(Chars.RankOf(c), Mounts.NEED_RANK, "công trạng lớn thì lên Nguyên Soái");
+            Assert.IsNull(g.ChienTuongWhy(npc), g.ChienTuongWhy(npc));
+            Assert.IsNotNull(g.ChienTuongWhy(ChienTruong.SignupOf(Points.SIDE_LIEU)), "NPC phe kia không đổi");
+            Assert.IsTrue(g.BuyChienTuong(npc)); Assert.AreEqual(0, c.MeritSpend); Assert.AreEqual(0, c.LsT);
+            Assert.IsTrue(g.HasMount(MountRules.CHIEN_TUONG)); Assert.AreEqual(c.Epoch + 90 * 86400000.0, g.MountExpire(MountRules.CHIEN_TUONG).Value, 1e-3);
+            StringAssert.Contains("điểm tích lũy", g.ChienTuongWhy(npc), "hết điểm thì không đổi tiếp");
+        }
+
+        [Test]
+        public void MiLucChiNguaVinhVien()
+        {
+            // Mị lực thú cưỡi (collect/horse.txt Charm) chỉ tính con vĩnh viễn, như client: ngựa có hạn không cộng (mục 12.3)
+            var c = Chars.SimChar("Mị", BotConfig.DefaultBot()); var g = new Game(c, 3); Assert.IsTrue(g.TestBoost("thieulam", "jx2"));
+            double m0 = g.TtCharm; Assert.Greater(Mounts.Get("ma15").Charm, 0); Assert.Greater(Mounts.Get("ma9").Charm, 0);
+            Assert.IsTrue(g.GainMountTimed("ma15", 0)); Assert.AreEqual(m0 + Mounts.Get("ma15").Charm, g.TtCharm, 1e-9, "Phiêu Vũ vĩnh viễn cộng mị lực");
+            Assert.IsTrue(g.GainMountTimed("ma9", 30 * 86400)); Assert.AreEqual(m0 + Mounts.Get("ma15").Charm, g.TtCharm, 1e-9, "Xích Thố 30 ngày không cộng");
         }
 
         [Test]
