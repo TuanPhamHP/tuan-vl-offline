@@ -4,6 +4,7 @@
 # không có gì là game chưa có món đó.
 #   python3 -I Tools/Jx2Gen/gen_dun_cards.py tnt   → Assets/Game/Core/Data/ThaiNhatThapCardsGen.cs (research/thai-nhat-thap/tnt_rewards.tsv)
 #   python3 -I Tools/Jx2Gen/gen_dun_cards.py ls    → Assets/Game/Core/Data/LuongSonCardsGen.cs (research/luong-son/ls_rewards.tsv)
+#   python3 -I Tools/Jx2Gen/gen_dun_cards.py dhc   → Assets/Game/Core/Data/DiaHuyenCungCardsGen.cs (research/dia-huyen-cung/dhc_rewards.tsv)
 # Cột "game đã có" của bảng là gợi ý của người trích (id, hằng C# như VanSuc.HUAN_CHUONG, "thú cưỡi ma209", "trang bị 153_1"); script giải hằng C#
 # bằng cách đọc Assets/Game/Core/Data/*.cs, hằng không tìm thấy thì dừng.
 import csv
@@ -29,6 +30,15 @@ def num(x):
 
 
 _CONST = None
+_KX = None
+
+
+def kx_piece(t):
+    """Mẫu t (d_p) có phải mẫu Kim Xà của game không (KimXaData.cs)"""
+    global _KX
+    if _KX is None:
+        _KX = set(re.findall(r'new KxPiece\("(\d+_\d+)"', open(os.path.join(DATA, 'KimXaData.cs'), encoding='utf8').read()))
+    return t in _KX
 
 
 def const(name):
@@ -61,7 +71,7 @@ def resolve(hint, g, d, p):
         return {'Tpl': m.group(1)}
     m = re.match(r'có \(trang bị (\d+_\d+)\)', h)
     if m:
-        return {'Kx': m.group(1)} if m.group(1).startswith(('153_', '154_')) else {'Tpl': m.group(1)}
+        return {'Kx': m.group(1)} if kx_piece(m.group(1)) else {'Tpl': m.group(1)}
     m = re.match(r'có \(thú cưỡi (ma\d+)\)', h)
     if m:
         return {'Mount': m.group(1)}
@@ -152,9 +162,42 @@ def parse_ls():
         'research/luong-son/ls_rewards.tsv', tables, []
 
 
+def parse_dhc():
+    lines = [ln for ln in open(os.path.join(RES, 'dia-huyen-cung', 'dhc_rewards.tsv'), encoding='utf8') if not ln.startswith('#')]
+    rows = list(csv.DictReader(lines, delimiter='\t'))
+    tables = {}
+    for r in rows:
+        src = r['nguon']
+        m = re.match(r'Rương Đồng (\d)', src); key = 'DHC_tong' + m.group(1) if m else None
+        if not key and src.startswith('Rương Bạc'): key = 'DHC_yin'
+        m = re.match(r'Kim Rương (\d), lá (miễn|trả)', src)
+        if m: key = 'DHC_jin_%s%s' % ('free' if m.group(2) == 'miễn' else 'IB', m.group(1))
+        for i, nm in enumerate(('Tinh Anh Bảo Rương', 'Ngũ Kỳ Bảo Rương', 'Tam Đường Bảo Rương', 'Ngưng Nguyệt Bảo Rương')):
+            if src.startswith(nm): key = 'DHC_mat%d' % (i + 1)
+        m = re.match(r'Nhiệm vụ ngày (\d)', src)
+        if m: key = 'DHC_daily' + m.group(1)
+        if not key:
+            continue
+        g = int(r['g']) if (r['g'] or '').isdigit() else 0
+        d = int(r['d']) if (r['d'] or '').isdigit() else 0
+        p = int(r['p']) if (r['p'] or '').isdigit() else 0
+        have = r['game_da_co'] or ''; name = r['ten'].strip(); ex = {}
+        mm = re.match(r'MA_GiveMoney\((\d+)\)', name)
+        if mm:
+            ex = {'Money': float(mm.group(1))}; name = 'Tiền'
+        elif have.startswith('có'):
+            ex = resolve(have, g, d, p)
+        hours = re.match(r'([\d.]+)\s*giờ', r['han'] or ''); days = re.match(r'([\d.]+)\s*ngày', r['han'] or '')
+        h = float(hours.group(1)) if hours else float(days.group(1)) * 24 if days else 0
+        tables.setdefault(key, []).append(card(name, g, d, p, float(r['so_luong'] or 1) if not ex.get('Money') else 1, float(r['trong_so'] or 0),
+                                               r['khoa'] in ('khóa', 'có'), h, r['bao_toan_server'] in ('có', '1'), ex))
+    return 'DiaHuyenCungCardsGen', 'Thưởng Địa Huyền Cung: Rương Đồng, Rương Bạc, Kim Rương 1, 2, bốn bậc Thiên Âm Mật Rương, nhiệm vụ ngày.', \
+        'research/dia-huyen-cung/dhc_rewards.tsv', tables, []
+
+
 def main():
     which = sys.argv[1] if len(sys.argv) > 1 else 'tnt'
-    cls, desc, src, tables, extra = {'tnt': parse_tnt, 'ls': parse_ls}[which]()
+    cls, desc, src, tables, extra = {'tnt': parse_tnt, 'ls': parse_ls, 'dhc': parse_dhc}[which]()
     out = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/gen_dun_cards.py %s (bảng trích %s).' % (which, src),
            '// ' + desc,
            'using System.Collections.Generic;', '',

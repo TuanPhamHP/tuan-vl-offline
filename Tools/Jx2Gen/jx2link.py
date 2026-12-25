@@ -20,6 +20,8 @@ PLACEHOLDER = {(1, 5), (8, 10), (1, 10), (10, 20), (20, 30), (10, 15), (5, 5)}
 # trường (606 là map của newresourcebattle), NpcSort chỉ có thỏ, heo đặt thử; Thế Ngoại Đào Viên 8901 có bốn tên quái không có trong bảng
 # đổi tên lẫn npcs.txt của server. Các map này giữ lưới, cổng nhưng không có bãi, và mang Kind 'phu' như bí cảnh, chiến trường
 NO_MOBS = {605, 606, 607, 8901}
+# Map là phó bản dù không có quái thường (đáng lẽ thành phố yên tĩnh theo luật chung): id → thành gần (chỗ ra). 427 Địa Huyền Cung (gen_dhc.py)
+DUNGEON_MAPS = {427: 500}
 # Vùng Tây Bắc: mọi map đều chép cùng một mẫu (15,15), (20,20) dù là vùng cấp cao của game gốc
 PLACEHOLDER_GROUP = {'西北区': {(15, 15), (20, 20)}}
 # Sàn cấp của map không rõ cấp theo vùng (vùng Tây Nam của game gốc gần như toàn số mẫu)
@@ -221,6 +223,8 @@ class Map:
         # Map server không có quái dã ngoại (chiến trường, map sự kiện) xếp như bí cảnh: không có bãi thường, quái do sự kiện gọi ra
         if s.id in NO_MOBS:
             s.kind = 'phu'
+        if s.id in DUNGEON_MAPS:
+            s.town = False; s.kind = 'phu'
 
     def free(s, x, y):
         i, j = int(x), int(y)
@@ -415,6 +419,8 @@ def cmd_link(a):
     for m in maps.values():
         if m.town:
             m.hub = m.id
+        elif m.id in DUNGEON_MAPS:
+            m.hub = DUNGEON_MAPS[m.id]
         elif m.id in hop:
             m.hub = hop[m.id][1]
         else:
@@ -839,6 +845,22 @@ def tangkiem(maps, npcs):
         for ln in open(ls_tsv, encoding='utf8'):
             c = ln.rstrip('\n').split('\t')
             if c[0] == '神行太保戴宗' and len(c) > 1 and c[1]: ls_model = c[1]
+    # Côn Lôn Phái Vân Hi Hòa ở Phượng Tường (autoexec.lua dòng 2729 tới 2732, mẫu KLyunxihe): lối vào Địa Huyền Cung (Data/DiaHuyenCung.cs)
+    dh_model = None
+    dh_tsv = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dhc_models.tsv')
+    if os.path.exists(dh_tsv):
+        for ln in open(dh_tsv, encoding='utf8'):
+            c = ln.rstrip('\n').split('\t')
+            if c[0] == '昆仑首席标准男' and len(c) > 1 and c[1]: dh_model = c[1]
+    m = maps.get(500)
+    if m is not None:
+        import gen_dhc
+        geo = W.Geo(m.d['pw'], m.d['ph'])
+        used = {(int(q['x']), int(q['y'])) for q in npcs if q['map'] == 500}
+        p = free_spot(m, W.cell_sim(geo, m.d['rect'], gen_dhc.NPC_IN[0], gen_dhc.NPC_IN[1]), used)
+        if p is not None:
+            npcs.append({'id': 'jx500_dhc', 'name': 'Côn Lôn Phái Vân Hi Hòa', 'zh': '昆仑派云熙和', 'role': 'dhc', 'map': 500, 'x': p[0], 'y': p[1],
+                         'model': dh_model, 'scale': 1.0, 'female': False})
     import gen_liangshan
     for mid, (at, _) in gen_liangshan.TOWNS.items():
         m = maps.get(mid)

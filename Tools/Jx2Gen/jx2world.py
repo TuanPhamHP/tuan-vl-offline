@@ -379,7 +379,11 @@ def keep_court(g, n, pts, margin):
 # cùng mọi mảng có điểm server (server dịch chuyển người chơi giữa các khu Kiếm Đãng, khu chết, điểm vào nên các khu đó có thể không nối nhau)
 # 6020 Vạn Kiếm Trũng (gen_vkt.py): mật thất là gian tách rời sân, lưới chung bỏ mất
 # 6075 Thái Nhất Tháp (gen_taiyi.py): khu vào, khu chết và sáu sân là tám mảng tách rời, server dời người bằng SetPos
-SERVER_GRID = {8013, 901, 902, 903, 904, 905, 6020, 6075}
+# 427 Địa Huyền Cung (gen_dhc.py): lưới chung chỉ giữ mảng lớn nhất, mảng đó không chứa điểm nào của phó bản
+SERVER_GRID = {8013, 901, 902, 903, 904, 905, 6020, 6075, 427}
+# Map dựng lưới với ngưỡng 3 (như SERVER_GRID) nhưng chỉ giữ mảng lớn nhất: Phượng Tường 500 với ngưỡng 2 tách khu đông (có Côn Lôn Phái Vân Hi Hòa,
+# cửa vào Địa Huyền Cung) khỏi thành, với ngưỡng 3 cả thành nối thành một mảng
+NEED3 = {500}
 
 
 def server_points(mid):
@@ -393,6 +397,9 @@ def server_points(mid):
     if mid == 6075:
         import gen_taiyi
         return gen_taiyi.server_points()
+    if mid == 427:
+        import gen_dhc
+        return gen_dhc.server_points()
     import jx2link
     st = next((k for k, v in jx2link.TK_STAGE_MAP.items() if v == mid), None)
     return jx2link.tk_points(st) if st is not None else []
@@ -582,7 +589,7 @@ def geo_one(C, T, TS, mid):
         nb += len(r['bios'])
     geo = Geo(nx * 512, ny * 512)
     n = geo.n
-    raw = walk_grid(geo, blk, W, H, 3 if mid in SERVER_GRID else 2)
+    raw = walk_grid(geo, blk, W, H, 3 if mid in SERVER_GRID or mid in NEED3 else 2)
     if mid in SERVER_GRID:
         pts = []
         for X, Y in server_points(mid):

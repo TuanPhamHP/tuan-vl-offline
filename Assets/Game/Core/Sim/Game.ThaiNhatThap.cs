@@ -129,7 +129,7 @@ namespace LacKiem.Sim
             st.HpMax = Math.Max(1, t.Hp); st.PatkMin = st.MatkMin = t.AtkMin; st.PatkMax = st.MatkMax = t.AtkMax; st.Patk = st.Matk = (t.AtkMin + t.AtkMax) / 2;
             st.Pdef = t.Def; st.PdefP = Math.Min(0.99, t.DefP / 100); st.Mdef = t.MDef; st.MdefP = Math.Min(0.99, t.MDefP / 100); st.DodgeR = t.Dodge; st.AccR = t.Acc; m.Hp = st.HpMax;
             // Vòng sáng 1336 (NPC光环持续.lua): miễn trạng thái khống chế, miễn đẩy lùi; tỏa Boss tiêu phòng quanh mình (Game.BossAura)
-            if (t.Aura > 0) NpcAuraOn(m);
+            if (t.Aura > 0) NpcAuraOn(m, t.Aura);
             d.Mine.Add(m.Id); return m;
         }
         /// <summary>NPC phe ta, vật (Tiên Phong, Thanh Thanh, rương, Cột Thu Lôi, nấm): không nhận đòn, không ai đánh</summary>

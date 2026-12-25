@@ -588,6 +588,22 @@ if os.path.exists(LS_GEN):
         fh.write('# kiểu hiển thị server\tLook.Model\ttỉ lệ dáng\tkiểu hiển thị dùng\tđoán gần nghĩa\n')
         for r in ls_rows: fh.write('\t'.join(r) + '\n')
 
+# Địa Huyền Cung (gen_dhc.py): model các mẫu NPC của phó bản (cột Res của Assets/Game/Core/Data/DiaHuyenCungGen.cs), gói của map 427; ghi
+# Tools/Jx2Gen/dhc_models.tsv như vkt_models.tsv. Thứ tự chạy: gen_dhc.py, gen_npcs.py, gen_dhc.py, rồi jx2world.py link (Vân Hi Hòa lấy model ở đây)
+DHC_GEN = os.path.join(ROOT, 'Assets/Game/Core/Data/DiaHuyenCungGen.cs')
+DHC_TSV = os.path.join(ROOT, 'Tools/Jx2Gen/dhc_models.tsv')
+if os.path.exists(DHC_GEN):
+    dh_rows = []
+    for res in sorted(set(re.findall(r'Res = "([^"]+)"', open(DHC_GEN, encoding='utf8').read()))):
+        dn, guess = disp_of(res, npc=True)
+        m, hk = look_model(dn) if dn else (None, 1.0)
+        if m:
+            k = m.split(':')[1]; MODELS[k]['first'] = min(MODELS[k]['first'], 427); MODELS[k]['kind'] = MODELS[k]['kind'] or 'npc'
+        dh_rows.append((res, m or '', num(hk), dn or '', '1' if guess else '0'))
+    with open(DHC_TSV, 'w', encoding='utf8') as fh:
+        fh.write('# kiểu hiển thị server\tLook.Model\ttỉ lệ dáng\tkiểu hiển thị dùng\tđoán gần nghĩa\n')
+        for r in dh_rows: fh.write('\t'.join(r) + '\n')
+
 L = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/gen_npcs.py (nguồn và quy ước ghi ở đầu script đó).',
      '// Quái và NPC gốc của client JX2 offline; số liệu chiến đấu là hệ số nhân đường cong quái sẵn có của game (World.MobHp, MobAtk, MobXp).',
      'using System.Collections.Generic;', 'using LacKiem.Core;', '', 'namespace LacKiem.Data', '{',
