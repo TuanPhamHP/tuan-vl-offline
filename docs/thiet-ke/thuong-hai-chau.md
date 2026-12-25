@@ -119,5 +119,5 @@ Luật điểm tiềm năng do phiên `lackiem-84` làm (tài liệu `van-suc.md
 
 - Loại `state_skill_adjust` của dòng bộ lưu phái (bảng chỉnh chiêu nằm trong engine), châu Vạn Tượng (bản client mới), cấp 8.
 - Khóa Tỏa Hồn, mở khóa rương; giao dịch châu với bot giang hồ.
-- Thể lực: Lăng Ba Vi Bộ, kỹ năng sống, chat, hỏi đáp Bách Hiểu Sinh tốn thể lực (game chưa có); dòng thể lực trên đồ JX2 thường, Kim Xà. Thọ thương: dòng `state_retrusive_rate_add`, dòng giảm thời gian trúng thương trên đồ JX2 thường.
+- Thể lực: Lăng Ba Vi Bộ, kỹ năng sống, chat, hỏi đáp Bách Hiểu Sinh tốn thể lực (game chưa có); dòng thể lực trên đồ JX2 thường. Kim Xà đã dùng chung khóa thể lực, kéo dài hỗ trợ, tấn công phạm vi (`KimXa.ALIAS`); dòng Phá Địch, Vô Cụ của Văn Sức chờ phiên Văn Sức bật (khóa `phaDich`, `voCu` đã có trong `Jx2Attrs.CURVE`). Thọ thương: dòng `state_retrusive_rate_add`, dòng giảm thời gian trúng thương trên đồ JX2 thường.
 - `NPC_INIT` của các boss `myty` còn cộng 150 điểm công ngũ hành mỗi hệ; điểm ngũ hành của quái thuộc phần Văn Sức (`npc_wuxing`), chưa đọc từ script khởi tạo.

@@ -263,6 +263,10 @@ namespace LacKiem.Tests
             Assert.AreEqual(8, ThuongHai.AssistOf("jx34")); Assert.AreEqual(10, ThuongHai.AssistOf("jx50")); Assert.AreEqual(0, ThuongHai.AssistOf("jx1"));
             var st = new Stats { AtkBuffT = 0.35 };
             Assert.AreEqual(1.35, ThuongHai.BuffTimeK(Skills.SKILL["jx34"], st), 1e-9); Assert.AreEqual(1, ThuongHai.BuffTimeK(Skills.SKILL["jx50"], st), 1e-9);
+            // Kim Xà dùng cùng khóa theo engine: thể lực tối đa, tấn công phạm vi
+            var kst = System.Linq.Enumerable.First(KimXa.LINES, l => l.Magic == "state_stamina_max_point_add");
+            Assert.IsTrue(KimXa.Live(kst)); Assert.AreEqual("staminaPt", KimXa.Effect(kst, 1).K);
+            Assert.IsTrue(KimXa.Live(System.Linq.Enumerable.First(KimXa.LINES, l => l.Magic == "state_spatter")));
             // tấn công phạm vi chỉ với chiêu Type 0 (đòn thường biến thể của nhánh Đạo Thuật)
             Assert.IsTrue(ThuongHai.Spatters("jx175")); Assert.IsFalse(ThuongHai.Spatters("jx34"));
             // xuyên giáp khi đánh trúng (kích hoạt cả khi PK) có tác dụng; giảm thời gian trúng thương 30% (thọ thương, Game.Hurt); thể lực (Game.Stamina.cs)

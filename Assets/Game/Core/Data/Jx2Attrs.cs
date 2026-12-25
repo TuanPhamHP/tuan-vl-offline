@@ -280,6 +280,14 @@ namespace LacKiem.Data
             ["proc_defdown"] = D("Giảm phòng thủ đối phương", true, l => 0.03 + l * 0.001), ["proc_atkdown"] = D("Giảm sức chiến đấu đối phương", true, l => 0.03 + l * 0.001),
             // Dòng riêng của game giữ lại (chủ dự án: bỏ Tiền rơi, giữ Hút máu, Tốc chạy)
             ["leech"] = D("Hút máu", true, l => 0.01 + l * 0.0003), ["speed"] = D("Tốc độ chạy", true, l => 0.04 + l * 0.0008),
+            // Khóa theo công thức engine SO2GameSvrD (docs/thiet-ke/thuong-hai-chau.md mục 7) cho dòng Thương Hải Châu, Kim Xà, Văn Sức: chỉ
+            // để biết tên và là phần hay điểm; MAGIC của đồ thường chưa trỏ tới các khóa này nên đường cong không dùng
+            ["staminaPt"] = D("Thể lực tối đa", false, l => 0), ["staminaP"] = D("Thể lực tối đa", true, l => 0),
+            ["atkBuffT"] = D("Hỗ trợ tấn công kéo dài", true, l => 0), ["defBuffT"] = D("Hỗ trợ phòng thủ kéo dài", true, l => 0),
+            ["spatter"] = D("Tấn công phạm vi", true, l => 0), ["fastRec"] = D("Giảm thời gian trúng thương", true, l => 0),
+            ["phaDich"] = D("Điểm Phá Địch", false, l => 0), ["voCu"] = D("Điểm Vô Cụ", false, l => 0),
+            ["critDef"] = D("Phòng thủ bạo kích", true, l => 0), ["critDRes"] = D("Giảm sát thương bạo kích", true, l => 0),
+            ["ignHalf"] = D("Bỏ qua giảm thọ thương", true, l => 0), ["ignIgnDef"] = D("Xác suất miễn dịch phá phòng", true, l => 0),
         };
         /// <summary>Năm tiềm năng ghép với thuộc tính gốc JX2 (dòng Tất cả thuộc tính cộng vào đây)</summary>
         public static readonly string[] POT5 = { "coluc", "noinang", "thechat", "phanxa", "cambien" };
