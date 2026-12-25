@@ -1,0 +1,153 @@
+# Thời trang (ngoại trang JX2): ba ô ngoại trang, Tủ áo Thiên Biến Tiếu, Mị lực, Uẩn Linh
+
+Chủ dự án giao ngày 25/12/2026: làm đầy đủ tính năng Thời trang theo các bước nghiên cứu nguồn, tự viết tài liệu, so với hệ thống hiện tại và chỉnh điểm tiềm năng cho phù hợp, bám sát JX2 server gốc, tìm tài nguyên hình trong source offline, lên kế hoạch rồi code theo vòng; không hỏi chủ dự án, không build web, không deploy. Tài liệu này do agent tự viết và tự quyết. Chỗ tự quyết đánh dấu **[Đ]** để chủ dự án xem lại; khi phải chọn thì chọn theo server, rồi theo hướng cày lâu hơn (không hạ độ khó).
+
+Ký hiệu nguồn: **[S]** bảng hay script của server JX2 offline (`~/personal/jx2offline_tuan/extract/server/`); **[K]** dữ liệu client (`~/personal/jx2-assets/raw`, `catalog/`); **[V]** cẩm nang, tin tức VNG; **[T]** chuyên đề Trung Quốc (52pk, xoyo); **[G]** code game hiện tại; **[Đ]** tự quyết. Bản nghiên cứu gốc có đường dẫn từng dòng ở `~/personal/lackiem-scratch-backup/thoitrang-thucuoi/thoi-trang/` (`thoi-trang-jx2.md`, `game-hien-tai.md`, các tệp tsv đã giải mã, thư mục `dec/`).
+
+Về tên gọi, tài liệu cũ của game đã dùng chữ "bậc ngoại trang" cho `gearTier` (hình đồ thật trên nhân vật 3D, `giao-dien/nhan-vat-3d.md`). Vì vậy trong code tính năng mới mang tiền tố `tt_` (thời trang) và lớp `ThoiTrang`, còn chữ trên giao diện giữ "Ngoại trang" như bản VNG **[Đ]**.
+
+## 1. Ngoại trang trong JX2
+
+- JX2 chia đồ mặc thành hai lớp. Nội trang mang chỉ số, ngoại trang quyết định hình. Tài liệu 52pk 2007 viết "内装表现装备数字属性，外装体现服饰外貌", VNG dịch thành "Hệ thống phục trang": hai bộ hệ thống, sáu món, ba món quyết định chỉ số và ba món quyết định ngoại hình **[T][V]**. Lời hướng dẫn trong client ghi "Ngoại trang: Dùng trang bị bên ngoài cho nhân vật, trang bị không mang thuộc tính" **[K]** (`raw/ui/7706d032.txt:16`).
+- Món ngoại trang là genre 0, detail **108 nón, 109 áo, 110 quần** **[S]** (`settings/static_script/lib/item_define.lua:37-40`). Detail 111 "外套套装" có định nghĩa nhưng không có món nào. Ô mặc là ô số 6, 7, 8 (`EQUIP_POS_COAT_CAP`, `COAT_CLOTH`, `COAT_TROUSERS` trong `script/thuong/constants.lua:55-57`), nằm ở trang `PageUnderwear` của bảng nhân vật client **[S][K]**.
+- JX2 không có ngoại trang vũ khí và không có áo choàng thời trang **[S]**. Áo choàng, huy chương, giày (detail 152–154) là Kim Xà, game đã làm (`kim-xa.md`). Trang sức đeo hông (detail 119–121, điểm Phong Hoa) là hệ riêng nằm chung trong tủ áo; game chưa có hệ này nên bỏ ở bản này **[Đ]**.
+- Bảng món `settings/item/cap.txt`, `cloth.txt`, `shoe.txt` có 1.130 nón, 1.226 áo, 920 quần **[S]**. Mỗi bộ thường có bốn particular liền nhau, mỗi dáng người một món: dáng 1 nam tiêu chuẩn, 2 nam khôi ngô, 3 nữ gợi cảm, 4 kiều nữ. Cột phòng thủ và dòng thuộc tính trống ở mọi dòng. Cột "Số trang bị" có số 1–11 ở 456 món phái, nhưng `suit_attribute.txt` không có dòng nào cho các số này, tức không có thưởng bộ **[S]**.
+- Cấp yêu cầu là 1 ở 2.968 món; lễ phục cưới, Tân Nguyên, Triều Hoa cần cấp 10, 11, 13, 15. 200 món ngoại trang phái có cột môn phái yêu cầu (1 Thiếu Lâm … 10 Thúy Yên), 8 món ghi "Tân thủ không thể dùng" **[S]**.
+- Cờ giao dịch của 2.738 món là 2 (chỉ bán tiệm), 3.279 món không vứt được, giá 0. Độ bền ghi 360 hay 10–9.000, nhưng `abrade_rate.ini` chỉ mòn ô vũ khí, đầu, thân, đai, chân nên ngoại trang không mòn **[S]**.
+- Không có nhuộm màu ở bất kỳ script, bảng hay giao diện nào **[S][T]**. Màu khác là món khác, ví dụ Linh Lung Trang có bản đỏ, vàng, hồng, tím, lam, lục.
+- Hình của ngoại trang dùng cùng bảng mảnh người chơi với đồ thường: cột show_type (ví dụ `标准男头部001`) trỏ tới lưới `.mesh` và texture `.tga` trong `\image\player\` **[K]**. Icon ở `\image\item\cap|cloth|shoe\…a1.spr` (36 px) và `a0.spr` (lớn).
+- Bảng nhân vật client có ô `CheckButton` "Hiển thị ngoại trang" **[K]** (`ui/3c652479.txt:604-615`). Trạng thái do client gửi, engine lưu; mặc định không ghi trong nguồn.
+
+## 2. Ô, món và luật trong game
+
+- **Ba ô mới** `tt_mu` (Ngoại trang nón), `tt_ao` (Ngoại trang áo), `tt_quan` (Ngoại trang quần) trong `c.Equip`, nằm ngoài `Items.SLOTS` như Kim Xà và Văn Sức, nên đồ rơi ngẫu nhiên, quà, auto không bao giờ sinh ra ngoại trang **[G]**. Thêm khóa vào `Char.Equip` không đổi hình dạng save.
+- **Mẫu món** nằm trong `Jx2Data/items.tsv`, sinh bởi `Tools/Jx2Gen/gen_items.py` từ ba bảng client `cap.json`, `cloth.json`, `shoe.json`, nối sau Văn Sức để số ô icon của món cũ không đổi. Chỉ lấy món dáng 1 và dáng 3 (hai dáng game đã dựng, `Jx2Anims.BODIES`) và chỉ món có đủ lưới, texture riêng trong `catalog/player_parts.tsv`; món thiếu mảnh bị loại, không mượn mảnh của món khác như đồ thường **[Đ]**. Ngoại trang mang mảnh của chính nó, mượn mảnh sẽ làm hai món khác tên trông giống hệt nhau.
+- **Yêu cầu mặc** (`Chars.EquipWhy`): cấp theo mẫu, giới tính theo mẫu, môn phái theo cột môn phái yêu cầu (cột mới `rsect` của bảng mẫu, đổi số phái JX2 sang id phái của game), món "Tân thủ không thể dùng" cần đã bái sư **[S]**. Dáng người không phải xét vì bảng đã lọc theo dáng.
+- **Món không có chỉ số**: không phòng thủ, không dòng, không bộ, không cường hóa, không mòn (ô `tt_*` không nằm trong danh sách mòn `Game.WORN`), không sửa. Độ bền lưu bằng độ bền gốc của mẫu để `Chars.IsActive` coi là còn hiệu lực **[G]**.
+- **Không bán, không phân giải, không rơi khi chết vì PK, auto không mặc, không bày sạp** **[S]**. Hàm chung `ThoiTrang.Is(it)` được thêm vào mọi chỗ đang lọc `KimXa.Is`, `VanSuc.Is` (bán hàng loạt, phân giải, auto bán, cường hóa thợ rèn, khoảng trị dòng, lực chiến). `Game.Sell` từ chối món ngoại trang. Món ngoại trang luôn bị khóa (`Item.Bind = true`) như đồ lấy từ tủ áo của server.
+- **Id món**: ngoại trang lấy id riêng `ThoiTrang.ID0 + c.Mats["tt_nid"]`, không lấy `c.NextId` **[Đ]**. Lý do là id món là hạt giống RNG của dòng thuộc tính đồ thường (`Jx2Attrs.Roll`), nên phát ngoại trang lúc bái sư mà lấy `NextId` sẽ làm lệch dòng của mọi món rơi sau đó và đổi kết quả sim.
+
+## 3. Hiển thị trên người
+
+- `Chars.LookOf(c)` sau vòng ô thật ghi đè `Gear.HelmLook`, `ArmorLook`, `PantsLook` bằng `ItemTpl.Look` của món ở `tt_mu`, `tt_ao`, `tt_quan` khi nút "Hiển thị ngoại trang" đang bật. Ba ô độc lập: ô nào có ngoại trang thì đè mảnh đó, ô không có giữ mảnh của đồ thật **[Đ]**. Bậc và phẩm của đồ thật (`Gear.Helm`, `Armor`, `Pants`, `Model`) giữ nguyên.
+- Cờ ẩn hiện là `c.Mats["tt_an"]` (1 là đang ẩn), mặc định bật hiển thị **[Đ]** vì server không ghi mặc định. Lệnh `Game.TtShow(bool)` đổi cờ, gán lại `Player.Look` và tăng `Rev`.
+- `Gear` thêm ba chuỗi `HelmBase`, `ArmorBase`, `PantsBase` giữ mảnh của đồ thật. `Humanoid3D.SyncOutfit` tìm mảnh ngoại trang trước; tủ mảnh chưa nạp hay thiếu mảnh đó thì lùi về mảnh đồ thật thay vì mảnh gốc 000. `Jx2Wardrobe` thêm hàm `Has(list, name)` **[G]**.
+- Mảnh ngoại trang nằm ở tủ mảnh riêng `Jx2Wardrobe_<dáng>_tt.asset`, đóng thành gói riêng `jx2-thoi-trang` (mục 10). `Jx2Closet` tra tủ mảnh đồ thường trước rồi tới tủ ngoại trang.
+- NPC, quái và người chơi ảo không mặc ngoại trang ở bản này **[Đ]**: người chơi ảo, đồng đội dựng look một lần từ `BotChar`, sim và mốc không đổi.
+
+## 4. Hạn dùng
+
+- JX2 đặt hạn bằng `SetItemExpireTime(món, giây)` lúc tạo, hoặc theo cột giờ của bảng thưởng **[S]**. Hạn gặp trong nguồn: 7 ngày (tủ áo "1 Tuần", rương hôn lễ), 14 ngày (cột TimeLimit của gói VIP Ngự Các, áp cho gói chứ không cho món), 15 ngày (Vé Tiếu Y từ thẻ VIP), 30 ngày (tủ áo "1 Tháng", mọi món lấy ra khỏi tủ áo, cửa hàng đổi 720 giờ, Khiêm Vũ bao), 60 ngày (gói tân thủ, uẩn linh cấp 7 khảm thẳng), vĩnh viễn (bái sư, chuyển sinh, tủ áo "Vĩnh cửu").
+- **[G]** `Item.Exp` kiểu `double?` là mốc hết hạn theo đồng hồ giờ thật `c.Epoch` (ms). Null là vĩnh viễn và không ghi ra JSON, nên save cũ không đổi. Món hết hạn thì mất như server: `Game.TtTick` mỗi giây game xét ô `tt_*` và túi, món quá hạn bị xóa, ghi nhật ký, gán lại `Player.Look`. Chạy bù thời gian vắng mặt cũng đi qua `Tick` nên hết hạn đúng lúc.
+- Món có hạn không lưu vào tủ áo được ("Vật phẩm này không phải là vật phẩm vĩnh cửu, không thể lưu trữ", `ui/b22321f7.txt:298`) **[K]**.
+- Thẻ đồ ghi "Hạn dùng còn N ngày (giờ)" hoặc "Vĩnh viễn".
+
+## 5. Nguồn nhận
+
+| Nguồn | Server | Game |
+|---|---|---|
+| Bái sư | `script/task/faction/faction_main_*.lua` trao áo và nón phái theo dáng: Thiếu Lâm 73 (dáng 1), 77; Võ Đang 74, 78, 82, 86; Cái Bang 75, 79, 83, 87; Đường Môn 76, 80, 84, 88; Nga Mi 81 (dáng 3), 85; Dương Gia 105–108; Ngũ Độc áo 125–128, nón 123–126 **[S]** | `JoinSect` mặc thẳng vào `tt_ao`, `tt_mu` khi ô đang trống, đầy thì vào túi; vĩnh viễn, khóa. Mặc thẳng là **[Đ]** để không chiếm ô túi của auto (sim không đổi). Côn Lôn, Minh Giáo, Thúy Yên không có quà bái sư trong script |
+| NPC phái mới | buysell 112, 116, 120 của Mai Bất Dung (Côn Lôn), Phương Thất Phật (Minh Giáo), Hà Hài (Thúy Yên): nón, áo phái 530–537, giá 10.000 đồng **[S]** | Ba NPC đã có ở game (vai `yqshop`); thêm hàng ngoại trang phái vào cửa hàng của họ, 1 vàng, vĩnh viễn |
+| Ngự Các, Kỳ Trân Các | Gói VIP 2/1/30557–30559 (Âm Hồn Kim, Tương Kiến Hoan, Thiếu Niên Du) 600 xu, dùng thì lưu thẳng ba món vào tủ áo vĩnh viễn (`item_collection_coat.lua`, idx 145–153); Khiêm Vũ Ngoại Trang Bao 2/1/3384 200 xu, ra ba món theo dáng hạn 30 ngày (`xianyuwaizhuang.lua`) **[S]** | Bán ở Ngự Các theo quy đổi xu × 2 linh thạch như mọi món (`Shops.LsTOf`): gói VIP 1.200, Khiêm Vũ 400; bản khóa gấp `LSK_RATE` |
+| Ngự Các, Tình Duyên | Rương y phục hôn lễ 2/1/552, rương trang sức 551, lễ phục chủ hôn 553, 100 xu, hạn 7 ngày **[S]** | Bán 200 linh thạch, ra món hôn lễ dáng của người chơi, hạn 7 ngày |
+| Tủ áo Thiên Biến Tiếu | Mua bằng Điểm Tiếu Y ba mức (mục 6) | Như server |
+| Chuyển sinh | `script/online/chuyen_sinh/translife_head.lua`: mỗi lần chuyển sinh trao bộ ba món có dòng theo hướng Long Tử, Hổ Tử, Phụng Tử, Ưng Tử, xóa bộ lần trước **[S]** | Vòng V8, nếu kịp (mục 12) |
+| Cửa hàng đổi 3001, 3071, 3074–3076 | Cổ Linh Thạch, Phong Hoa, danh vọng ba thế lực **[S]** | Không làm: 3071 đã tắt trên server ("chuyển vào Thiên Biến Hạp"), 3001 và 3074–3076 không có script nào mở |
+| Sự kiện theo ngày | Giáng sinh, Tết, Thất tịch, công thành, 3v3, tân thủ 60 ngày | Không làm (sự kiện đã qua) |
+
+## 6. Tủ áo Thiên Biến Tiếu
+
+- **Món mở tủ**: Tủ áo Thiên Biến Tiếu 2/1/30494 (`script/item/item_yunling_box.lua`), dùng là mở giao diện `Collection` khi công tắc `SYS_SWITCH_QIANBIAN_BOX` (số 8) bật; server VN bật (`script/system_switch_config.lua`) **[S]**. Server tự phát tủ một lần khi đăng nhập (`show_yunling_box_login_message` trong `global/playerloginin.lua`) và NPC Lưu Tư Anh ở Dương Châu (map 150, (1668, 3225), `autoexec.lua:2455`) phát lại khi lỡ mất. Nhận tủ thì tự học ba uẩn linh "Sơ chiến" (idx 1–3).
+- **[G]** Tủ là món hàng `tu_ao_tbt` (một ô túi, khóa). `App` gọi `Game.TtLogin()` một lần sau khi nạp save: chưa có tủ và chưa nhận lần nào (cờ `c.Mats["tt_box"]`) thì phát tủ. Sim và test không gọi, nên túi của auto không đổi **[Đ]**. Dùng tủ là mở bảng Tủ áo. NPC Lưu Tư Anh chưa thêm ở bản này vì bảng NPC sinh từ `jx2link.py`; phát lại tủ đặt ở nút "Nhận lại Tủ áo" trong bảng Nhân vật khi không còn tủ **[Đ]**.
+- **Bảng món** `settings/item/collect/coat.txt` có 463 món (1.816 dòng, bốn dáng), bản client `raw/settings/79fa6d30.txt` có 313 món cùng ItemIndex **[S][K]**. Cột: ItemIndex, BodyType, GroupName, GDP, SellType, SellPrices (ba giá 1 Tuần, 1 Tháng, Vĩnh cửu), PopPrice, GiftPrice, Not4Sale, Charm.
+- **Giá**: server ghi "1;1;1" ở 1.324 dòng, tức số giữ chỗ; client ghi 300/900/2.700, 200/600/1.800, 100/300/900, 1.500/4.500/13.500 và 9.999 là không bán (Tiền Long, Hỏa Phụng… chỉ thu thập), khớp cẩm nang VNG "thuê 1 tuần 100 điểm, 1 tháng 300, vĩnh viễn 900" **[K][V]**. **[Đ]** Món có ở client lấy giá, Not4Sale và Charm của client; 150 món chỉ có ở server (idx 341–464, giá "1400;5600;999999" và "3000;9000;999999") lấy giá server, mức Vĩnh cửu 999.999 coi là không bán vĩnh viễn, Charm 0 vì server để trống.
+- **Mua** (trang Bán): chọn một trong ba hạn, trừ Điểm Tiếu Y, nhận món đúng dáng của người chơi vào túi, hạn 7 ngày, 30 ngày hay vĩnh viễn. Mua Vĩnh cửu thì món còn tự lưu vào tủ (cẩm nang 05/05/2016: mua vĩnh cửu nhận ngoại trang 30 ngày và được lưu vào tủ) **[V]**: game làm theo cẩm nang, nhận bản 30 ngày và lưu vào tủ.
+- **Lấy ra** (trang Đã có): món đã lưu lấy ra không giới hạn số lần, mỗi lần một bản hạn 30 ngày, khóa (`_about` của `item_yunling_box.lua`) **[S]**. PopPrice của bảng (4 hay 10) là giá lấy ra; cẩm nang VNG ghi "lấy lại từ Tủ Áo Nhỏ mỗi lần 4 vàng" **[V]**, nên game thu PopPrice vàng mỗi lần lấy **[Đ]**.
+- **Thu vào** (trang Thu thập): đem món vĩnh viễn trong túi vào tủ, món biến mất khỏi túi và tủ đánh dấu đã có; món có hạn bị từ chối.
+- **Lưu**: đã có của món idx ghi ở `c.Mats["ta_<idx>"] = 1`; Điểm Tiếu Y ở `c.Mats["tieu_y"]`. Không đổi hình dạng save.
+- **Thú cưỡi trong tủ**: game giữ mô hình danh sách `Char.Mounts`, ngựa không thành món trong túi. Trang Thú cưỡi của tủ liệt kê ngựa đang có qua `Mounts.Get`, chỉ để xem và tính Mị lực; cất, lấy ngựa do phần Thú cưỡi (`docs/thiet-ke/thu-cuoi.md`) làm **[Đ]**.
+- **Vé Tiếu Y** Vàng, Bạc, Đồng 2/1/30491–30493 đổi 1.000, 100, 10 Điểm Tiếu Y (`item_yunling_qianbianquan.lua`) **[S]**. Server không bán vé ở Ngự Các; nguồn là thẻ VIP Bạch Kim (hạn 15 ngày), hộp đền bù, sự kiện thu thẻ, hộp Tỷ võ đại hội, đua top server. Game chưa có các hệ đó. **[Đ]** Nối vé vào hai hệ sẵn có có tính chất "thưởng đợt" gần nhất: Rương Vàng Boss thế giới mỗi ngày (Vé Tiếu Y Đồng 30%, Bạc 5%) và Túi cao thủ của Boss sư môn (Vé Đồng 20%, Bạc 3%), gieo bằng RNG riêng của rương. Vé Vàng chưa có nguồn. Nghĩa là tủ áo là nội dung cày lâu: một món vĩnh viễn giá 2.700 điểm cần vài tháng điểm danh boss.
+
+## 7. Mị lực (điểm quyến rũ)
+
+- "Điểm quyến rũ để đánh giá vẻ ngoài, không liên quan đến lực chiến"; chỉ món vĩnh viễn đã thu vào tủ áo mới cộng; ba nguồn ngoại trang, thú cưỡi, trang sức **[K]** (`ui/9a1382f9.txt:326`).
+- Chín cấp theo tổng điểm (client, cẩm nang VNG 15/07/2016) **[K][V]**:
+
+| Điểm | Nam | Nữ |
+|---|---|---|
+| 0 | Tổng Giác Thiếu Niên | Đậu Khấu Niên Hoa |
+| 5.000 | Phiên Phiên Quân Tử | Yểu Điệu Thục Nữ |
+| 15.000 | Hạc Lập Kê Quần | Doanh Doanh Thu Thủy |
+| 30.000 | Ngọc Thụ Lâm Phong | Lưu Phong Hồi Tuyết |
+| 55.000 | Mạo Thắng Phan An | Trầm Ngư Lạc Nhạn |
+| 95.000 | Tuyệt Thế Phong Lưu | Khuynh Quốc Khuynh Thành |
+| 150.000 | Túy Ngọc Đồi Sơn | Quốc Sắc Thiên Hương |
+| 220.000 | Di Thế Độc Lập | Di Thế Độc Lập |
+| 305.000 | Duy Ngã Độc Tôn | Duy Ngã Độc Tôn |
+
+- Charm của ngoại trang lấy theo client (5–200 mỗi món; tổng dáng 1 là 17.910, dáng 3 là 18.090) **[K]**; server để trống cột này **[Đ]**. Charm của ngựa lấy từ `MountDef.Charm` khi phần Thú cưỡi thêm trường đó (bảng `collect/horse.txt`, 15–2.500); chưa có thì 0.
+- Mị lực chỉ hiện ở bảng Nhân vật và Tủ áo, không cộng chỉ số **[S]**. Tiệm quyến rũ (equip_shop 3080) cần "điểm dùng được" (task 3463) và bán hộp ngoại trang, ngựa, trang sức game chưa có; **[Đ]** không làm ở bản này. Bảng xếp hạng tháng cũng không làm (game chơi một mình).
+
+## 8. Uẩn Linh
+
+- Món uẩn linh genre 0 detail **148 (nón), 149 (áo), 150 (quần)**, 154/161/156 món ở `settings/item/cixiu.txt`, script `\script\item\cixiuwenshi.lua` **[S]**. Bảng phối phương `settings/item/collect/coat_enchants.txt` có 399 dòng, 26 nhóm, cấp món 1–8, mỗi nhóm bản nón, áo hay quần; mỗi dòng trỏ một dòng thuộc tính `item_attribute` (cột AttributeIndex, AttributeLevel).
+- **Gắn**: giao diện `CommonEnhanceItem` theo `common_enhance_embroidery.txt` cho một món 148/149/150 lên một món 108/109/110 cùng phần, tỉ lệ 100% **[S]**. Mỗi món ngoại trang mang một uẩn linh, gắn mới thì thay **[Đ]**. Uẩn linh cấp 7 trở lên khảm thẳng lên ngoại trang hạn trên 60 ngày (hay vĩnh viễn) thì hạn còn 60 ngày **[S][V]**.
+- **Lưu vào tủ** (phối phương): đem món uẩn linh vào tủ áo, tốn vàng và Khắc bản (2/1/30373) theo cấp món: cấp 1 10 vàng; cấp 2 20 vàng và 2 Khắc bản; cấp 3 40 và 4; cấp 4 5 và 10; cấp 5 100 và 20; cấp 6 900 và 40; cấp 7 1.000 và 50 (`t_collect_consume` của `cixiuwenshi.lua`) **[S]**. Đã lưu thì mỗi lần lấy ngoại trang ra khỏi tủ đính kèm được uẩn linh đó, trả PopCost của dòng (cấp 4–6: Huân chương anh hùng 2/1/30499 và Tinh Hoa Uẩn Linh cùng cấp; cấp 7–8: 100 vàng và 5 Huân chương) **[S]**. Lưu ở `c.Mats["ul_<idx>"] = 1`. Nhận tủ thì có sẵn ba phối phương Sơ chiến (Tất cả thuộc tính +1).
+- **Nguồn**: cửa hàng đổi 3006, 3009, 3012 "Đổi Uẩn Linh ngoại trang cấp 1/2/3": cấp 1 tốn 40 Cổ Linh Thạch; cấp 2 tốn 10 Cổ Linh Ngọc và 10 Khắc bản; cấp 3 tốn 50 Cổ Linh Ngọc và 50 Khắc bản; hạn 720 giờ **[S]**. Game đã có Cổ Linh Thạch (`TrangBiBo.CO_LINH`, lá Kiếm Đãng; phiên lackiem-e7 dùng cho Vạn Kiếm Trũng, chỉ đọc chung món). Cổ Linh Ngọc (2/1/30369) và Khắc bản chưa có nguồn trong game. **[Đ]** Mở tiệm cấp 1 bằng Cổ Linh Thạch như server, mở ở Lưu Tư Anh hay ở nút trong Tủ áo; tiệm cấp 2, 3 bày hàng nhưng chờ nguồn Cổ Linh Ngọc, Khắc bản (ghi chờ ở mục 13). Cấp 4–8 đến từ danh vọng Phong Vân Tế Hội, Thất Lạc Nhai, chuyển sinh 9–10, game chưa có.
+- **Các nhóm** (trị đã chia 10, theo cấp món 1…8) **[S]**:
+  - Năm nhóm một tiềm năng (Liệt Nham Sức mạnh, Phá Không Nội công, Toái Kiếm Gân cốt, Tật Phong Thân pháp, Tấn Vũ Linh hoạt): +15, 30, 50, 60, 75, 95, 115, 150; cấp 7, 8 thêm Bạo phòng 10, 15.
+  - Mười nhóm hai tiềm năng (Thần Lực, Cuồng Nhận, Lăng Nhuệ, Hải Tâm, Hải Vận, Linh Viên…): +10, 18, 30, 36, 45, 54, 75, 98 mỗi tiềm năng; cấp 7, 8 thêm Giảm thương bạo kích 30, 45.
+  - Vô Lượng (quần) Sinh lực 5/10/15 %, từ cấp 4 thêm Gân cốt; Mục Minh (quần) Nội lực %; Ứng Tập (nón) Chính xác 100…840; Linh Tâm (nón) Né tránh 30…600; Nộ Ngâm (áo) Công kích 3/7/11 %; Xuyên Vân (áo) cấp 4–8 Sát thương +110…500.
+  - Lang Tiêu, Lạc Nhật, Chỉ Chiến và Xuyên Vân cấp 1–3 là dòng kích hoạt khi đánh hay khi bị đánh (`npc_event_2_magic`, `be_attacked_2_magic`); game chưa có kiểu kích hoạt này cho đồ (Jx2Attrs chỉ nhận điều kiện 0, 2, 5) nên không bày **[Đ]**.
+  - Sơ chiến: Tất cả thuộc tính +1.
+
+## 9. So thang tiềm năng và quy đổi chỉ số
+
+- **Tiềm năng từ cấp** theo `uplevel.txt` (`Attrs.PotAt`, vòng A của Văn Sức): tổng điểm tự phân ở cấp 30 là 120, cấp 60 là 333, cấp 90 là 636, cấp 99 là 744; mỗi tiềm năng tự phân tối đa 350 (450–650 sau Phục Sinh), tổng mỗi thuộc tính trần 999 **[G]**.
+- **Đồ thường** quy dòng tiềm năng JX2 sang thang của game qua `Jx2Attrs.Line`: trị bằng `CURVE[k].Max(cấp đồ) × trị gốc / trị trần của dòng`. Dòng Sức mạnh trần ở đồ cấp 60 là +32, cấp 90 là +47; dòng cố định nhân thêm `FIXED_K` 0,6. Kim Xà, Văn Sức, đồ sư môn và chiến trường lấy đúng trị bảng chia 10 (dòng "raw"): Văn Sức cấp 1 Hoàn Mỹ +33 mỗi tiềm năng **[G]**.
+- **Uẩn linh lấy đúng trị bảng như Văn Sức thì quá mạnh với game**: ba món cấp 3 cùng nhóm Liệt Nham cho +150 Sức mạnh, bằng 24% tổng tiềm năng của cấp 90 và 43% trần tự phân, trong khi đó là cấp mua được bằng Cổ Linh Thạch; ba món cấp 8 cho +450, vượt trần tự phân. Món ngoại trang lại không chiếm ô đồ nào (cộng thêm trên sáu ô thường).
+- **Quyết định [Đ]**: uẩn linh đi qua `Jx2Attrs.Line(dòng, cấp dòng, 0,5, cấp đồ, FIXED_K, raw)`: khóa chỉ số theo `Jx2Attrs.MAGIC`, tên và loại phần trăm hay điểm theo `CURVE`, trị gốc chia 10 như đồ JX2 khác rồi nhân `FIXED_K` 0,6 như dòng cố định của đồ thường. Không thêm hằng số mới. Kết quả: Liệt Nham cấp 1/2/3 cho +9/18/30 mỗi món (ba món cấp 3 +90, tức 14% tổng tiềm năng cấp 90, ngang hai dòng tiềm năng tốt của đồ cấp 90); cấp 8 +90 mỗi món. Vô Lượng cấp 1–3 Sinh lực +3/6/9 %; Linh Tâm cấp 1–3 Né tránh +18/42/60; Nộ Ngâm Công kích +1,8/4,2/6,6 %. Sơ chiến (Tất cả thuộc tính +1) nhân 0,6 rồi làm tròn ra +1.
+- Kết luận về thang tiềm năng: không phải chỉnh `Attrs`, trần tự phân hay đường cong của đồ thường. Uẩn linh cộng vào phần "từ đồ", không chặn bởi trần tự phân 350 nhưng vẫn kẹp trần 999 mỗi thuộc tính (`Jx2Combat.ATTR_CAP`). Mức 0,6 làm uẩn linh yếu hơn bản gốc, đúng hướng giữ độ khó; uẩn linh cấp 4 trở lên chưa có nguồn nên mức trần thực tế ở bản này là cấp 3.
+- Ngoại trang chuyển sinh (vòng V8) có dòng gắn sẵn cấp 1–7 theo `translife_head.lua`; cùng quy đổi như trên.
+- `CalcStats` không phải sửa: nó duyệt mọi khóa của `c.Equip`, nên `Affix` trên món ngoại trang tự được cộng. Món không gắn uẩn linh có `Affix` rỗng, nên nhân vật không mặc gì hay chỉ mặc ngoại trang trơn có chỉ số giống hệt trước, sim không đổi.
+
+## 10. Tài nguyên
+
+- **Icon**: cột `icon_small` (a1) của ba bảng vào atlas `item-icons.png` như đồ thường (khoảng 1.000 icon mới, atlas dài thêm khoảng 18 hàng). Icon món hàng (Tủ áo, Vé Tiếu Y, gói VIP, Khiêm Vũ, rương hôn lễ, uẩn linh, Khắc bản, Cổ Linh Ngọc) lấy tranh lớn a0 của client vào atlas `goods-icons.png` (`gen_goods.py`) từ ô 78 trở đi (ô 0–77 đã dùng ở HEAD 042f052; agent Thú cưỡi cũng lấy ô nên kiểm lại ngay trước khi commit). Icon uẩn linh: `\image\item\wenshi\emb_cap|cloth|shoe<n>a0.spr`.
+- **Mảnh hình**: `gen_items.py` ghi dòng `part` của mảnh ngoại trang vào `Jx2Data/wardrobe.tsv` với loại riêng `coat` (cột đầu), để `Jx2HeroImport.BuildWardrobe` dựng tủ mảnh thứ hai `Jx2Wardrobe_<dáng>_tt.asset` ở `Assets/Game/Art/Jx2/<dáng>/tt/`. Ước lượng khoảng 742 mảnh mới (648 lưới, 500–580 texture) cho hai dáng, 6–8 MiB mỗi dáng sau nén LZ4.
+- **Gói**: `BuildWeb.PackCloset` đóng thêm gói `jx2-thoi-trang` gồm hai tủ mảnh ngoại trang, vì `jx2-tu-do` (5,16 MiB) gộp vào sẽ lên gần 20 MiB và `jx2-dong-tac` đã 20 MiB, sát trần 25 MiB mỗi tệp. Gói vượt trần thì tách mỗi dáng một gói. `Jx2Closet.Load` tải gói sau gói tủ đồ thường; thiếu gói thì ngoại trang lùi về hình đồ thật (mục 3).
+- Không có tranh vẽ tay cho món ngoại trang: thẻ đồ dùng icon gốc JX2 như mọi đồ JX2. Nếu cần khung, nút hay icon giao diện riêng (nút Hiển thị ngoại trang, ấn Tủ áo) mà bộ `UiIcons` chưa có thì viết prompt cho agent thiết kế ở `giao-dien/prompt-thoi-trang.md`.
+
+## 11. Giao diện
+
+- **Bảng Nhân vật**: khối "Ngoại trang" ba ô (nón, áo, quần) giống khối Văn Sức (`CharPanel.VsBlock`), có nút "Hiển thị ngoại trang" (ấn icon, bật tắt), dòng Mị lực (điểm và tên cấp theo giới tính), nút mở Tủ áo. Chọn ô thì mở thẻ đồ có nút "Tháo ra" như ô thường. Bản điện thoại đặt khối ở cột thuộc tính.
+- **Thẻ đồ** của ngoại trang: dòng loại "Ngoại trang · Nón", dòng "Không có thuộc tính" khi chưa gắn uẩn linh, dòng uẩn linh (tên nhóm, cấp, các hiệu ứng), hạn dùng, yêu cầu (cấp, giới, phái), "Đã khóa".
+- **Bảng Tủ áo** (`TuAoPanel`) bốn thẻ như client: Bán (lưới món đúng dáng theo nhóm, chọn món thì xem trước trên chân dung 3D, ba nút giá theo hạn), Đã có (món đã lưu, nút Lấy ra kèm chọn uẩn linh đã lưu), Thu thập (món vĩnh viễn trong túi, nút Thu vào; uẩn linh trong túi, nút Lưu phối phương), Thú cưỡi (ngựa đang có). Trên cùng là Điểm Tiếu Y và Mị lực.
+- Nút theo `nut-kiem-hiep` (ấn icon qua `UiIcons`, nút lớn `UiArt.Gold`).
+
+## 12. Ảnh hưởng tới save và sim
+
+- Save: ba khóa ô mới trong `c.Equip`; trường `Item.Exp` (`double?`) và `Item.Coat` (uẩn linh đang gắn, chuỗi idx, null ở món khác) không ghi ra khi null; cờ và bộ đếm trong `c.Mats` (`tt_an`, `tt_nid`, `tt_box`, `tieu_y`, `ta_<idx>`, `ul_<idx>`). **Không tăng `SAVE_V`** (đang 25), theo tiền lệ ô quần, Kim Xà, Văn Sức. Test lưu, nạp lại và ghi lần hai giống hệt như `KimXaTests.LuuVaNapLai`.
+- Sim: món ngoại trang không có chỉ số, auto không mặc, không mua; quà bái sư mặc thẳng vào ô trống và lấy id riêng, nên kết quả sim không đổi ở V1–V6. Uẩn linh và bộ chuyển sinh chỉ cộng chỉ số khi người chơi tự gắn; sim không gắn. Chạy sim 7 giờ ở vòng đụng `CalcStats` để xác nhận.
+
+## 13. Lộ trình
+
+| Vòng | Nội dung |
+|---|---|
+| V1 | Dữ liệu và ô: `gen_items.py` thêm mẫu 108/109/110 dáng 1, 3 có mảnh riêng (cột `rsect`), `Data/ThoiTrang.cs` (ô, `Is`, id riêng), `Items.SLOT_NAME`, `EquipWhy`, lệnh mặc, gỡ; loại khỏi bán, phân giải, auto, cường hóa; `LookOf` đè hình, cờ ẩn hiện; test |
+| V2 | Hình: `wardrobe.tsv` loại `coat`, `Jx2HeroImport` dựng tủ mảnh `_tt`, `Jx2Closet` tra hai tủ, `SyncOutfit` lùi về mảnh đồ thật, `BuildWeb` gói `jx2-thoi-trang`; nhập mảnh bằng Unity (theo luật RAM) |
+| V3 | Giao diện: khối Ngoại trang ở bảng Nhân vật, nút Hiển thị ngoại trang, thẻ đồ, DevShot `char_tt` |
+| V4 | Hạn dùng (`Item.Exp`, `TtTick`) và nguồn nhận: bái sư, NPC phái mới, Ngự Các (gói VIP, Khiêm Vũ, rương hôn lễ) |
+| V5 | Tủ áo Thiên Biến Tiếu: bảng `coat.txt` sinh `Data/ThoiTrangData.cs` (`gen_thoitrang.py`), món tủ, Điểm Tiếu Y, Vé Tiếu Y và nguồn vé, mua ba hạn, lấy ra, thu vào, bảng Tủ áo |
+| V6 | Mị lực: điểm từ món đã lưu và ngựa, chín cấp, dòng ở bảng Nhân vật và Tủ áo |
+| V7 | Uẩn Linh: món 148/149/150, gắn lên ngoại trang, lưu phối phương, đính kèm khi lấy ra, tiệm đổi cấp 1 bằng Cổ Linh Thạch |
+| V8 | Chuyển sinh tặng bộ có dòng (nếu kịp; game có trùng sinh nhưng chưa có hướng Long, Hổ, Phụng, Ưng) |
+
+## 14. Chưa chốt
+
+- Nguồn Cổ Linh Ngọc, Khắc bản (uẩn linh cấp 2, 3, lưu phối phương cấp 2 trở lên) và uẩn linh cấp 4–8 (Tinh Hoa Uẩn Linh, danh vọng Phong Vân Tế Hội): game chưa có hệ tương ứng.
+- Nguồn Vé Tiếu Y Vàng; tỉ lệ vé ở Rương Vàng Boss thế giới và Túi cao thủ là **[Đ]**.
+- NPC Lưu Tư Anh ở Dương Châu (cần thêm vào `jx2link.py` và sinh lại bảng NPC).
+- Trang sức đeo hông (detail 119–121), điểm Phong Hoa, Tiệm quyến rũ 3080, bảng xếp hạng Mị lực.
+- Hướng chuyển sinh (Long Tử, Hổ Tử, Phụng Tử, Ưng Tử) cho bộ ngoại trang chuyển sinh.
+- Người chơi ảo, đồng đội mặc ngoại trang cho đẹp (gieo theo id, không đổi chỉ số).
