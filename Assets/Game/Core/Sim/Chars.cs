@@ -280,7 +280,7 @@ namespace LacKiem.Sim
             // Bạo phòng, giảm sát thương bạo kích, Phá Địch, Vô Cụ, kéo dài hỗ trợ, miễn dịch phá phòng, tấn công phạm vi (Thương Hải Châu)
             public double CritDef, CritDRes, PhaDich, VoCu, AtkBuffT, DefBuffT, IgnIgnDef, Spatter;
             // Giảm thời gian trúng thương (phần, Thương Hải Châu); thể lực tối đa cộng thêm (điểm, phần)
-            public double FastRec, StaminaPt, StaminaP;
+            public double FastRec, StaminaPt, StaminaP, RetrRate;
             // Hỗ trợ mật tịch (điểm cộng vào dòng hỗ trợ, đợt MT2)
             public double BookAdd;
             public double ResOf(string e) => Res + (e == "kim" ? ResKim : e == "moc" ? ResMoc : e == "thuy" ? ResThuy : e == "hoa" ? ResHoa : e == "tho" ? ResTho : 0);
@@ -335,6 +335,7 @@ namespace LacKiem.Sim
                     case "fastRec": FastRec += v; break;
                     case "staminaPt": StaminaPt += v; break;
                     case "staminaP": StaminaP += v; break;
+                    case "retrRate": RetrRate += v; break;
                     case "atkP": AtkP += v; break;
                     case "hpP": HpP += v; break;
                     case "defP": DefP += v; break;
@@ -540,7 +541,7 @@ namespace LacKiem.Sim
                 Thorns = Math.Min(0.5, p.Thorns + (tt ? Tt("thorns") : 0)), Pen = Math.Min(0.6, p.Pen), HalfDmg = Math.Min(0.5, p.HalfDmg), ManaCost = Math.Min(0.5, p.ManaCost),
                 ManaLeech = Math.Min(0.2, p.ManaLeech), KillHp = p.KillHp, KillMp = p.KillMp, NpcP = p.NpcP, IgnHalf = p.IgnHalf, BookAdd = p.BookAdd,
                 CritDef = p.CritDef, CritDRes = p.CritDRes, PhaDich = p.PhaDich, VoCu = p.VoCu, AtkBuffT = p.AtkBuffT, DefBuffT = p.DefBuffT,
-                IgnIgnDef = p.IgnIgnDef, Spatter = p.Spatter, Recover = Jx2Combat.HURT_FRAMES, FastRec = p.FastRec,
+                IgnIgnDef = p.IgnIgnDef, Spatter = p.Spatter, Recover = Jx2Combat.HURT_FRAMES, FastRec = p.FastRec, RetrRate = p.RetrRate,
                 StaminaMax = Jx2Combat.STAMINA_BASE * (1 + p.StaminaP) + p.StaminaPt, Pts = PtsOf(a, str, dex, ene, vit, obs),
                 EleAtk = eleAtk, EleDef = eleDef,
             };

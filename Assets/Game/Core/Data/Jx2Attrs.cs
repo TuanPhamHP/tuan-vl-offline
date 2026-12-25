@@ -194,6 +194,9 @@ namespace LacKiem.Data
             ["state_add_life_immd"] = ("killHp", 1), ["state_add_neili_immd"] = ("killMp", 1),
             // Mật Tịch (đợt MT2): cộng điểm vào dòng hỗ trợ của cuốn đang mang
             ["state_add_book_attribute_value"] = ("bookAdd", 1),
+            // Thể lực, thọ thương theo engine SO2GameSvrD (chủ dự án chốt mở trên đồ thường 25/12/2026): trị đúng bảng (khóa Raw của CURVE)
+            ["state_stamina_max_point_add"] = ("staminaPt", 1), ["state_stamina_max_percent_add"] = ("staminaP", 1),
+            ["state_fast_recovery"] = ("fastRec", 1), ["state_retrusive_rate_add"] = ("retrRate", 1),
         };
         /// <summary>Khóa chỉ số của game và hệ số của một loại hiệu ứng JX2 (MAGIC); false là loại chưa có tác dụng</summary>
         public static bool MagicKey(string magic, out string key, out double m)
@@ -237,8 +240,12 @@ namespace LacKiem.Data
         public static string KeyOf(AttrRow r) => KeyAt(r, 0);
 
         /// <summary>Một khóa chỉ số game: tên hiển thị (dòng riêng của game, tiềm năng), có phải phần trăm, trần theo cấp đồ</summary>
-        public sealed class KeyDef { public string Name; public bool Pct; public Func<double, double> Max; }
+        /// <summary>Khóa chỉ số của dòng: tên, phần hay điểm, trần theo cấp đồ; Raw là lấy đúng trị bảng server chia RAW_DIV (không theo trần)</summary>
+        public sealed class KeyDef { public string Name; public bool Pct; public Func<double, double> Max; public bool Raw; }
         static KeyDef D(string name, bool pct, Func<double, double> max) => new KeyDef { Name = name, Pct = pct, Max = max };
+        static KeyDef R(string name, bool pct) => new KeyDef { Name = name, Pct = pct, Max = l => 0, Raw = true };
+        /// <summary>Engine chia trị dòng trong item_attribute.txt cho 10 (khóa Raw)</summary>
+        public const double RAW_DIV = 10;
         /// <summary>
         /// Trị số lớn nhất của một dòng ở cấp đồ l (dòng cấp trần, lăn tối đa). Khóa đã có trong game giữ đúng trần cũ của Items.AFFIX;
         /// khóa mới đặt theo cỡ chỉ số gốc của đồ cùng cấp. Phần trăm ghi dạng phần (0,05 là 5%)
@@ -282,9 +289,10 @@ namespace LacKiem.Data
             ["leech"] = D("Hút máu", true, l => 0.01 + l * 0.0003), ["speed"] = D("Tốc độ chạy", true, l => 0.04 + l * 0.0008),
             // Khóa theo công thức engine SO2GameSvrD (docs/thiet-ke/thuong-hai-chau.md mục 7) cho dòng Thương Hải Châu, Kim Xà, Văn Sức: chỉ
             // để biết tên và là phần hay điểm; MAGIC của đồ thường chưa trỏ tới các khóa này nên đường cong không dùng
-            ["staminaPt"] = D("Thể lực tối đa", false, l => 0), ["staminaP"] = D("Thể lực tối đa", true, l => 0),
+            ["staminaPt"] = R("Thể lực tối đa", false), ["staminaP"] = R("Thể lực tối đa", true),
+            ["retrRate"] = R("Đánh ngã đối phương", true), ["fastRec"] = R("Giảm thời gian trúng thương", true),
             ["atkBuffT"] = D("Hỗ trợ tấn công kéo dài", true, l => 0), ["defBuffT"] = D("Hỗ trợ phòng thủ kéo dài", true, l => 0),
-            ["spatter"] = D("Tấn công phạm vi", true, l => 0), ["fastRec"] = D("Giảm thời gian trúng thương", true, l => 0),
+            ["spatter"] = D("Tấn công phạm vi", true, l => 0),
             ["phaDich"] = D("Điểm Phá Địch", false, l => 0), ["voCu"] = D("Điểm Vô Cụ", false, l => 0),
             ["critDef"] = D("Phòng thủ bạo kích", true, l => 0), ["critDRes"] = D("Giảm sát thương bạo kích", true, l => 0),
             ["ignHalf"] = D("Bỏ qua giảm thọ thương", true, l => 0), ["ignIgnDef"] = D("Xác suất miễn dịch phá phòng", true, l => 0),
@@ -321,7 +329,9 @@ namespace LacKiem.Data
                 var key = KeyAt(r, i); if (key == null || !CURVE.TryGetValue(key, out var d)) continue;
                 double top = RawMax(r, CapLevel(lvl), i); if (!(top > 0)) continue;
                 double raw = RawMin(r, n, i) + (RawMax(r, n, i) - RawMin(r, n, i)) * Math.Max(0, Math.Min(1, roll));
-                double v = d.Max(lvl) * (MAGIC.TryGetValue(r.Magics[i], out var mm) ? mm.M : 1) * raw / top * k;
+                double mk = MAGIC.TryGetValue(r.Magics[i], out var mm) ? mm.M : 1;
+                // Khóa Raw (thể lực, thọ thương): đúng trị bảng chia RAW_DIV như engine, khóa phần trăm chia thêm 100
+                double v = d.Raw ? raw / RAW_DIV / (d.Pct ? 100 : 1) * mk * k : d.Max(lvl) * mk * raw / top * k;
                 // Kích hoạt khi trúng: làm chậm lấy phần từ bảng gốc (500 là 50%), choáng, định thân lấy số giây của cấp
                 if (key == "proc_slow" || key == "proc_atkslow") v = Math.Max(0.1, Math.Min(0.6, RawMax(r, n, i) / 1000));
                 else if (key == "proc_stun" || key == "proc_root") v = DurAt(r, n);

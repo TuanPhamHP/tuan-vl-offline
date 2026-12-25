@@ -68,13 +68,12 @@ namespace LacKiem.Data
 
         /// <summary>
         /// Loại hiệu ứng riêng của Kim Xà quy sang khóa chỉ số của game, xét trước Jx2Attrs.MAGIC (chủ dự án 25/12/2026: điểm tổng lực công
-        /// kích ngoại công, nội công tính vào Sát thương). Chỉ áp cho Kim Xà để dòng cùng loại trên đồ thường không đổi. Thể lực tối đa, kéo
-        /// dài hỗ trợ tấn công, phòng thủ, tấn công phạm vi theo công thức engine (docs/thiet-ke/thuong-hai-chau.md mục 7)
+        /// kích ngoại công, nội công tính vào Sát thương). Chỉ áp cho Kim Xà để dòng cùng loại trên đồ thường không đổi. Kéo dài hỗ trợ tấn
+        /// công, phòng thủ, tấn công phạm vi theo công thức engine (docs/thiet-ke/thuong-hai-chau.md mục 7); thể lực đi qua Jx2Attrs.MAGIC chung
         /// </summary>
         static readonly Dictionary<string, (string K, double M)> ALIAS = new Dictionary<string, (string, double)>
         {
             ["state_p_attack_point_add"] = ("dmg", 1), ["state_m_attack_point_add"] = ("dmg", 1),
-            ["state_stamina_max_point_add"] = ("staminaPt", 1), ["state_stamina_max_percent_add"] = ("staminaP", 1),
             ["state_attack_buff_time"] = ("atkBuffT", 1), ["state_defence_buff_time"] = ("defBuffT", 1), ["state_spatter"] = ("spatter", 1),
         };
         static bool KeyOf(string magic, out string key, out double m)

@@ -263,6 +263,11 @@ namespace LacKiem.Tests
             Assert.AreEqual(8, ThuongHai.AssistOf("jx34")); Assert.AreEqual(10, ThuongHai.AssistOf("jx50")); Assert.AreEqual(0, ThuongHai.AssistOf("jx1"));
             var st = new Stats { AtkBuffT = 0.35 };
             Assert.AreEqual(1.35, ThuongHai.BuffTimeK(Skills.SKILL["jx34"], st), 1e-9); Assert.AreEqual(1, ThuongHai.BuffTimeK(Skills.SKILL["jx50"], st), 1e-9);
+            // đồ JX2 thường (chủ dự án mở 25/12/2026): thể lực +10 (dòng 1), thời gian thọ thương −10% (dòng 89), đánh ngã đối phương 2% (dòng 118), đúng trị bảng chia 10
+            Assert.IsTrue(Jx2Attrs.Loaded);
+            var ls1 = Jx2Attrs.Line(Jx2Attrs.Get("1"), 1, 1, 60); Assert.AreEqual("staminaPt", ls1[0].K); Assert.AreEqual(10, ls1[0].V, 1e-9);
+            var ls89 = Jx2Attrs.Line(Jx2Attrs.Get("89"), 1, 1, 60); Assert.AreEqual("fastRec", ls89[0].K); Assert.AreEqual(0.10, ls89[0].V, 1e-9);
+            var ls118 = Jx2Attrs.Line(Jx2Attrs.Get("118"), 1, 1, 60); Assert.AreEqual("retrRate", ls118[0].K); Assert.AreEqual(0.02, ls118[0].V, 1e-9);
             // Kim Xà dùng cùng khóa theo engine: thể lực tối đa, tấn công phạm vi
             var kst = System.Linq.Enumerable.First(KimXa.LINES, l => l.Magic == "state_stamina_max_point_add");
             Assert.IsTrue(KimXa.Live(kst)); Assert.AreEqual("staminaPt", KimXa.Effect(kst, 1).K);

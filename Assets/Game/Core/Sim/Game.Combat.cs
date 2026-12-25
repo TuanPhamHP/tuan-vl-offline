@@ -925,7 +925,8 @@ namespace LacKiem.Sim
         Rng hurtRngV;
         /// <summary>
         /// Thọ thương (engine SO2GameSvrD DoHurt, chủ dự án chốt làm theo server 25/12/2026): đòn của chiêu có cột Retrusive (đòn thường, chiêu
-        /// trong Jx2Combat.Retrusive; quái đánh gần không có chiêu) có Jx2Combat.HURT_P xác suất (cộng phần tăng của chiêu) làm người bị đánh
+        /// trong Jx2Combat.Retrusive; quái đánh gần không có chiêu) có Jx2Combat.HURT_P xác suất (cộng phần tăng của chiêu và Stats.RetrRate
+        /// của người đánh) làm người bị đánh
         /// khựng gốc × (1 + trì hoãn của chiêu − giảm thời gian trúng thương) khung: không đi, không ra chiêu, chiêu đang niệm của người chơi bị
         /// ngắt. Đang thọ thương, hay người chơi đang ở pha sau của chiêu (đòn đã ra), thì không. RNG riêng hurtRng
         /// </summary>
@@ -942,7 +943,7 @@ namespace LacKiem.Sim
             double k = 1 + delay - dst.St.FastRec - SkillFastRec(dst); if (k <= 0) return;
             for (int i = 0; i < dst.Buffs.Count; i++) if (dst.Buffs[i].Id == HURT_ID) return;
             if (dst == Player && Player.State == "cast" && pend != null && pend.Fired) return;
-            if (!hurtRng.Chance(Math.Min(1, Jx2Combat.HURT_P + rate))) return;
+            if (!hurtRng.Chance(Math.Min(1, Jx2Combat.HURT_P + rate + src.St.RetrRate))) return;
             double t = dst.St.Recover * k / Jx2Combat.FPS;
             if (dst == Player && Player.State == "cast") { pend = null; Player.State = "idle"; Player.StateT = 0; }
             AddBuff(dst, new Buff { Id = HURT_ID, Name = "Thọ thương", T = t, Dur = t, Stun = true, Good = false, Src = src.Id });

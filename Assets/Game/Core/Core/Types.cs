@@ -131,8 +131,11 @@ namespace LacKiem.Core
         /// tấn công phạm vi
         /// </summary>
         public double CritDef, CritDRes, PhaDich, VoCu, AtkBuffT, DefBuffT, IgnIgnDef, Spatter;
-        /// <summary>Thọ thương (Game.Hurt): thời gian gốc (khung) và phần giảm thời gian trúng thương (state_fast_recovery, phần)</summary>
-        public double Recover, FastRec;
+        /// <summary>
+        /// Thọ thương (Game.Hurt): thời gian gốc (khung), phần giảm thời gian trúng thương (state_fast_recovery), phần tăng xác suất làm
+        /// người bị đánh thọ thương (state_retrusive_rate_add "Đánh ngã đối phương")
+        /// </summary>
+        public double Recover, FastRec, RetrRate;
         /// <summary>Thể lực tối đa (Jx2Combat.STAMINA_BASE × (1 + phần) + điểm; Char.Stamina là thể lực đang có)</summary>
         public double StaminaMax;
         /// <summary>Hỗ trợ mật tịch (dòng đồ JX2 state_add_book_attribute_value): điểm cộng vào mọi dòng hỗ trợ của cuốn đang mang khi tính yếu quyết</summary>

@@ -64,8 +64,8 @@ namespace LacKiem.Tests
                     {
                         seen.Add(a.K);
                         Assert.IsTrue(a.V != 0 && a.L >= 1 && a.L <= Jx2Attrs.CapLevel(t.Lvl), a.K + " cấp " + a.L);
-                        // Choáng, định thân, làm chậm lấy số từ bảng gốc (giây, phần), không theo đường cong
-                        if (!a.K.StartsWith("proc_")) Assert.LessOrEqual(System.Math.Abs(a.V), Jx2Attrs.CURVE[a.K].Max(t.Lvl) * 1.0001, a.K + " vượt trần của game");
+                        // Choáng, định thân, làm chậm lấy số từ bảng gốc (giây, phần), không theo đường cong; khóa Raw (thể lực, thọ thương) cũng vậy
+                        if (!a.K.StartsWith("proc_") && !Jx2Attrs.CURVE[a.K].Raw) Assert.LessOrEqual(System.Math.Abs(a.V), Jx2Attrs.CURVE[a.K].Max(t.Lvl) * 1.0001, a.K + " vượt trần của game");
                         Assert.AreNotEqual("goldP", a.K, "Tiền rơi đã bỏ");
                         if (a.K == "allPot8") Assert.GreaterOrEqual(q, 3, "(Cao) Tất cả thuộc tính chỉ từ Cực phẩm");
                     }

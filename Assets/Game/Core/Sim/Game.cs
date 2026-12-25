@@ -225,7 +225,7 @@ namespace LacKiem.Sim
             Leech = s.Leech, HpRegen = s.HpRegen, MpRegen = s.MpRegen, Dr = s.Dr, DotP = s.DotP, XpP = s.XpP, GoldP = s.GoldP,
             Thorns = s.Thorns, Pen = s.Pen, HalfDmg = s.HalfDmg, ManaCost = s.ManaCost, ManaLeech = s.ManaLeech, KillHp = s.KillHp, KillMp = s.KillMp, NpcP = s.NpcP, IgnHalf = s.IgnHalf,
             CritDef = s.CritDef, CritDRes = s.CritDRes, PhaDich = s.PhaDich, VoCu = s.VoCu, AtkBuffT = s.AtkBuffT, DefBuffT = s.DefBuffT, IgnIgnDef = s.IgnIgnDef, Spatter = s.Spatter,
-            Recover = s.Recover, FastRec = s.FastRec, StaminaMax = s.StaminaMax,
+            Recover = s.Recover, FastRec = s.FastRec, RetrRate = s.RetrRate, StaminaMax = s.StaminaMax,
         };
         static Look CloneLook(Look l) => new Look
         {
