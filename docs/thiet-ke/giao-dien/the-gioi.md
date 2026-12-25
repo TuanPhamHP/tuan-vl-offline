@@ -180,7 +180,90 @@ Nguồn: Figma AI (GPT Flare) ngày 25/12/2026, hai ảnh `goc/tranh-dau.png` v�
 
 ## 8. Chưa chốt
 
-- **Chỗ báo danh chiến trường.** Bản trên `main` ngày 25/12/2026 chỉ vào trận bằng lệnh chat, chưa có NPC ở Biện Kinh. Chủ dự án và agent code quyết NPC; chưa có thì nút tạm ghi "Vào trận" và gọi thẳng lệnh vào.
+- **Chỗ báo danh chiến trường** (đã quyết 25/12/2026): chủ dự án chọn thêm NPC báo danh ở Biện Kinh. Phiên chiến trường đã thêm Triệu Diên Niên nhận phe Tống, Tiêu Viễn Lâu nhận phe Liêu (`ChienTruong.SignupOf`), nên nút "Tới nơi" của tab Chiến trường đưa tới NPC phe mình, không cần nút tạm "Vào trận".
 - Lời dẫn hài cho ba boss còn lại, và tranh riêng từng boss.
 - Việc thế giới JX2 chưa có dữ liệu nên Phụ tuyến đang trống.
 - Trang bị Tướng Quân và Nguyên Soái của JX2 dùng chung một icon, hai ô nhìn giống nhau, chỉ khác viền.
+- Dòng nhỏ "Chọn một lần ở Lôi Đài, không đổi được." của dòng Phe của bạn: phe giờ chọn được cả ở NPC báo danh (`Game.JoinSideAt`), câu có thể cần sửa.
+- Tranh tiền (Đồng) và tinh thiết chưa có (cùng mục Chưa chốt của `tranh-trang-bi.md`), nên phần thưởng tiền và tinh thiết của tab Nhiệm vụ đang ghi bằng một dòng chữ dưới hàng ô quà.
+
+### Câu agent code viết tạm
+
+Chủ dự án chốt 25/12/2026: giữ tạm trong code, nhờ agent thiết kế viết lại theo giọng game (prompt ở [prompt-the-gioi-cau-chu.md](prompt-the-gioi-cau-chu.md)). Chữ trong `{ }` là số hay tên đọc từ dữ liệu, giữ nguyên. Câu đánh dấu "(chữ cũ)" là câu của bảng Nhiệm vụ cũ hay của lõi game, đang dùng lại.
+
+**Danh sách việc, dòng phụ và chữ bên phải** (`QuestsPanel.NhiemVu.cs`)
+
+| Câu | Chỗ dùng | Ý nghĩa | Ví dụ |
+|---|---|---|---|
+| Xong, về trả · {người} | dòng phụ, việc cốt truyện | đã xong mọi bước, chờ về trả; chữ phải "Xong" màu xanh | Xong, về trả · Triệu Diên Niên |
+| Mở ở cấp {N} | dòng phụ, việc chưa mở | chưa đủ cấp nhận; chữ phải "Khóa" | Mở ở cấp 18 |
+| Đang làm · {quái} | dòng phụ Truy nã | đang có lệnh, chưa đủ số | Đang làm · Cá sấu |
+| Đang làm | dòng phụ Việc sư môn | đang có việc, chưa đủ số | |
+| Hết lượt | dòng phụ ba việc hằng ngày | hôm nay đã làm đủ số lần | |
+| Mở ở cấp {5} | dòng phụ Truy nã, mờ | chưa tới cấp mở truy nã | Mở ở cấp 5 |
+| Cần vào phái | dòng phụ Việc sư môn, mờ | chưa bái sư | |
+| Đang cầm thư | dòng phụ Đưa thư | đang mang thư đi đưa | |
+| Chưa mở | dòng phụ Đưa thư, mờ | chưa xong việc Đưa thư của chuỗi Tân thủ | |
+| {tên chuỗi}, chữ phải "Xong" | danh sách việc đã xong | việc đã trả | Ba bức thư của Triệu Diên Niên · Xong |
+| Thế giới / Nhận được ở các thành: {n} việc (chữ cũ) | đầu mục Phụ tuyến | nhóm việc ở các thành | Nhận được ở các thành: 3 việc |
+| Việc khác (chữ cũ) | đầu mục Phụ tuyến | việc dòng khác đang làm | |
+| Còn {n} việc cấp thấp hơn, gặp người trong thành để nhận. (chữ cũ) | cuối nhóm Thế giới | quá 8 việc nhận được | Còn 4 việc cấp thấp hơn… |
+
+**Chi tiết một việc**
+
+| Câu | Chỗ dùng | Ý nghĩa | Ví dụ |
+|---|---|---|---|
+| Sứ giả môn phái ở các thành · {phái} | dòng người giao, Việc sư môn | ai giao việc | Sứ giả môn phái ở các thành · Võ Đang |
+| Dã Tẩu ở {các thành} | dòng người giao, Đưa thư | Dã Tẩu đứng ở những thành nào | Dã Tẩu ở Tuyền Châu, Biện Kinh, Thành Đô |
+| Hạ {n} {quái} ở {map} | bước của Truy nã, tiến độ bên phải | lệnh đang nhận | Hạ 24 Cá sấu ở Hải ngoại cô đảo · 24/24 |
+| Đưa thư cho {người} ở {thành} | bước của Đưa thư | lá thư đang cầm | Đưa thư cho Khấu Chuẩn ở Biện Kinh |
+| Kèm theo {tiền} và {n} tinh thiết. | dưới hàng ô quà | tiền, tinh thiết chưa có tranh | Kèm theo 3 bạc 228 đồng và 14 tinh thiết. |
+| Trang bị | chữ dưới ô món trang bị thưởng; thẻ nổi ghi phẩm chất | việc thưởng một món trang bị | Trang bị · Tốt |
+| Hôm nay đã trả {0}/{50} lần. Đã xong {n} lần. | dòng phụ Truy nã | số lần hôm nay và tổng | Hôm nay đã trả 3/50 lần. Đã xong 120 lần. |
+| …, việc này khép vòng | thêm vào dòng phụ sư môn (chữ cũ) | việc thứ 10 liên tiếp có thưởng khép vòng | Vòng này: 9/10 việc liên tiếp, việc này khép vòng. … |
+| Đủ {10} lá thư hôm nay thì nhận thêm {Rương Đưa Thư}. | dòng phụ Đưa thư | rương chỉ có ở lá thứ 10, ô rương đứng cạnh ô thưởng mỗi lá | |
+
+**Câu tình trạng ở chân bảng, tab Nhiệm vụ**
+
+| Câu | Ý nghĩa | Giọng |
+|---|---|---|
+| Mở sau {việc}. | việc đứng trước chưa trả | đỏ, nút xám |
+| Việc này đã xong. | đang xem việc đã xong | xám, nút xám |
+| Đang làm lần {n}/{50} hôm nay. | đang săn quái truy nã | thường |
+| Nhận truy nã ở chỗ {Bộ đầu} ở {thành}. (chữ cũ thêm thành) | chưa nhận lệnh | thường |
+| Đang làm việc thứ {n}/{20} hôm nay. | đang làm việc sư môn | thường |
+| Đang cầm thư gửi {người} ở {thành}. | đang đưa thư | thường |
+| Gặp Dã Tẩu ở {thành} để nhận thư. | chưa nhận thư | thường |
+
+Các câu còn lại của chân bảng tab Nhiệm vụ là chữ cũ của bảng Nhiệm vụ hay của lõi: "Đã xong, về gặp {người} ở {thành} để trả.", "Gặp {người} ở {thành} để nhận.", "Mở khi đạt cấp {N}.", "Truy nã mở ở cấp 5.", lý do hết lượt truy nã của `Game.BountyWhy`, câu sư môn của bảng cũ, "Hôm nay đã đưa đủ {10} lá thư, mai quay lại.", "Làm xong việc "Đưa thư" của Dã Tẩu đã.".
+
+**Tab Hoạt động** (`QuestsPanel.HoatDong.cs`)
+
+| Câu | Chỗ dùng | Ý nghĩa | Ví dụ |
+|---|---|---|---|
+| Còn hộp chưa mở quanh chỗ {boss} gục ở {map}. | câu tình trạng Boss, xanh | boss đã gục, người chơi còn hộp nhỏ hay rương vàng mở được | Còn hộp chưa mở quanh chỗ Đào Hoa Đảo Chủ Hoàng Long gục ở Đào Hoa đảo. |
+| Cần cấp {79}, đang cấp {20}. | câu tình trạng Boss, đỏ | thiếu cấp khi boss chưa ra (bỏ vế "{boss} hứa sẽ đợi" vì chưa biết boss) | |
+| Cấp {79} trở lên đã gia nhập môn phái mới tham gia được. (chữ cũ) | câu tình trạng Boss, đỏ | đủ cấp mà chưa vào phái | |
+| Phải bái sư nhập môn mới vào chiến trường. (chữ cũ) | câu tình trạng Chiến trường, đỏ | đủ cấp mà chưa vào phái | |
+| Qua mỗi ải; Đồ quý của {trùm} | dòng đầu thẻ đồ khi chạm ô trang bị Tàng Kiếm | món của nhóm nào, đồ quý của trùm ải nào | Đồ quý của Tổng quản ngoại viện; Đồ quý của Đại tiểu thư, Trưởng lão Tàng Kiếm Các (nhẫn rơi ở hai ải) |
+| Đổi bằng điểm tích lũy | dòng đầu thẻ đồ khi chạm ô trang bị chiến trường | món ở bàn đổi thưởng | |
+| Công trạng; Linh thạch khóa | tên trên thẻ nổi khi chạm ô | tên đầy đủ của ô không phải món hàng | |
+
+## 9. Khi code (vòng 1, 2; 25/12/2026)
+
+Agent code dựng theo tài liệu này trong `Runtime/UI/Panels/QuestsPanel.cs` (khung, chân bảng, ô quà, thẻ nổi), `QuestsPanel.NhiemVu.cs`, `QuestsPanel.HoatDong.cs`; ô quà và nút vàng dùng chung với Phúc Lợi qua `GiftUi.cs`. Những chỗ phải lệch hay phải chọn cách làm:
+
+- **Bảng tự vẽ khung** (`GamePanel.Bare`) để hai tab lớn nằm trên thanh tiêu đề ở cả ba cỡ màn. Khung giữ kiểu bảng theo token (nền `--bg0`, viền và bốn góc màu nhấn của phái); tab, tab con, ô đang chọn dùng vàng cố định. Nút đóng là icon tròn sẵn có của game (`UiIcons`), không phải ô vuông ×.
+- **Số đo máy tính tính bằng đơn vị giao diện** như Phúc Lợi: Cỡ giao diện mặc định 0,8 nên trên màn 1600 × 900 bảng hiện khoảng 944 × 554 px. Game dùng Oswald SemiBold (hẹp hơn Be Vietnam Pro của mockup) nên cỡ chữ lấy theo số đo trên mockup chứ không theo số CSS: lời, bước 16, tên việc 16, chữ phụ 13 ở máy tính; điện thoại 12 tới 15 đơn vị tờ.
+- **Tiền và tinh thiết** chưa có tranh nên ghi bằng chữ dưới hàng ô quà (mục 8). Món trang bị thưởng của việc hiện tranh lớp nền đúng ô và bậc, viền màu phẩm chất, chữ dưới ô "Trang bị", thẻ nổi ghi phẩm chất.
+- **"1 món thì không ghi số"** áp cho mọi ô, kể cả LT khóa 1 (mockup có ghi 1).
+- **Lời dẫn Truy nã** ghi số 50 và 5 đọc từ dữ liệu (`Economy.BOUNTY_DAY`, `BOUNTY_BIG`) thay chữ "năm mươi", "năm" của mockup. Lời dẫn Việc sư môn giữ nguyên chữ "hai mươi lần" (tài liệu không đặt `{ }`).
+- **Việc kế tiếp chưa mở** chỉ hiện một việc mỗi chuỗi: việc nối sau việc đang làm, không có thì nối sau việc nhận được.
+- **Đưa thư**: ô Rương Đưa Thư đứng cạnh ô thưởng mỗi lá, dòng phụ nói rõ rương chỉ có khi đủ 10 lá.
+- **Câu tình trạng màu**: đỏ khi thiếu điều kiện (cấp, phái, việc trước); chưa tới giờ, hết lượt, hết trận thì xám kèm nút xám. Nhãn trên tranh xám cả khi boss đang ra mà người chơi thiếu cấp.
+- **Nút Tới nơi** (mục 5): việc nhiệm vụ, sư môn như bảng cũ; Đưa thư tới người nhận hay Dã Tẩu ở thành gần nhất (`App.GoNpcAt`); Truy nã lúc chưa nhận hay đủ số tới Bộ đầu thành gần nhất, lúc đang săn thì nút xám chờ lệnh tới bãi quái (vòng 3); Boss `g.Travel` tới map boss; Tàng Kiếm tới Sứ giả Tàng Kiếm thành gần nhất (hết lượt mà chưa nhận quà 7 lượt vẫn cho tới để nhận); Chiến trường tới NPC báo danh phe mình (chưa chọn phe thì NPC phe Tống, chọn phe ở đó).
+- **Boss thế giới**: tên boss trong câu tình trạng là tên đầy đủ của dữ liệu ("Đào Hoa Đảo Chủ Hoàng Long"), dữ liệu không có tên ngắn. Số người đang đánh (`Game.WbCrowdHere`) đúng cả khi người chơi đứng map khác vì đám đông ảo chạy theo từng giây đồng hồ dù người chơi ở đâu (`Game.WbCrowdTick`), nên giữ vế đó; đám đông 0 người thì bỏ vế. Boss đã gục mà còn hộp mở được có câu riêng (mục 8). Đồng hồ nhãn và câu tình trạng cập nhật mỗi giây theo đồng hồ nhân vật, không dựng lại bảng.
+- **Quà bằng hình** đọc từ bảng thưởng trong code: Boss `WorldBoss.KILL`, `SMALL`, `BIG_FIXED`, `BIG` (nhóm trúng một món xếp phẩm chất cao trước, cùng phẩm thì hiếm trước); Tàng Kiếm `TangKiem.STAGE_XP`, `RUONG_Q`, `BOSS_GOOD_SLOT`, `SEVEN_*` và 10 Ma Tinh (`TrangBiBo.SEVEN_MA_TINH`, bảng mục 4 chưa ghi); Chiến trường `ChienTruong.Award` (điểm tích lũy, công trạng, kinh nghiệm) cộng Huân chương anh hùng khi thắng (`HC_WIN`), và mọi bậc `ChienTruong.AWARD`, kể cả Lôi Hổ Dũng Sĩ đổi bằng Huân chương anh hùng. Ô của hoạt động không có chữ dưới ô như mockup; số kinh nghiệm, điểm không ghi.
+- **Trang bị chiến trường đổi ra là đồ phẩm Thường** (`Game.BuyWare` dùng `Items.FromTpl`), nên ô viền màu phẩm Thường, khác viền tím, vàng của mockup.
+- **Chạm ô**: món hàng mở thẻ món chung (`GearUi.GoodsCard`, không nút); trang bị mở thẻ đồ xem trước của một món mẫu (không vào túi); ô khác hiện tên, số chính xác, ô Điểm tích lũy kèm lời dẫn mục 4. Điện thoại hạ tranh trong thẻ một nửa như Phúc Lợi.
+- **Tranh đầu** giữ 1024 px trên bản web (chủ dự án 25/12/2026); icon HUD và icon Điểm tích lũy 128.
