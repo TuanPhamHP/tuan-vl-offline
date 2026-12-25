@@ -4,14 +4,16 @@
 
 **Trạng thái (24/12/2026):** chủ dự án duyệt qua hai vòng. Agent code đã nhúng hết vào game (chủ dự án bảo làm luôn, không dừng hỏi): gói `tranh-ttg` (`Editor/BuildWeb.PackTtg`, `UI/TtgArt`, tải lần đầu khi vào đảo, có màn chờ và nút thử lại), khung bảng chung (`UI/TtgUi`), đảo chạy được (`World/TtgIsland.cs`, hóa thân, thân thật vẫn đánh), HUD trong đảo, mọi bảng của mục 4 (`UI/TheLucView*.cs`), người là model NPC JX2 mượn clip đi, thiên tượng trên đảo (mưa, linh vũ, sương mù), thần thông và Khai ngộ (luật ở `../tieu-the-gioi.md` mục 9b). Tranh tạm cũ (`Resources/Ui/TheLuc`, `gen_art.py`, `gen_son_mon.py`) đã xóa. Bản web build ngày 24/12/2026: gói `tranh-ttg` 2,80 MiB (ngoài tệp data), tệp data chính 24,20 MiB (trước 24,68 MiB, bớt 0,48 MiB). Chưa đo trên điện thoại thật; ảnh chụp bằng DevShot (`-lk-theluc -lk-panel sm:...`).
 
+**Linh thú thay Linh dân (25/12/2026):** mọi thứ về linh thú (loài, tên, kỹ năng, câu thoại, bảng, tranh) ở [linh-thu.md](linh-thu.md). Tài liệu này đã đổi tên gọi theo; code trên nhánh hiện tại vẫn là linh dân cho tới khi agent code làm xong.
+
 ## 1. Quyết định của chủ dự án
 
 | Việc | Chốt |
 |---|---|
 | Đảo | Là map chạy được, rộng ngang thành Tuyền Châu (72 × 72 ô), đất nới dần 4 cỡ |
 | Vào đảo | Hóa thân vào đảo; thân thật ở lại chỗ cũ, auto vẫn đánh; máu cạn thì hiện báo |
-| Người trên đảo | Dùng model NPC đang có trong game; tranh người đã vẽ dùng ở thẻ và bảng |
-| Đông vui | Khoảng 6 người lúc đầu, 20 giữa game, 48 cuối game, tính cả linh dân |
+| Người trên đảo | Cư dân dùng model NPC đang có trong game; linh thú là tranh `linhthu_*` (25/12/2026) |
+| Đông vui | Khoảng 6 người lúc đầu, 20 giữa game, 48 cuối game, tính cả linh thú |
 | Lõi | 12 hình riêng cho 12 cảnh |
 | Bảng | Tất cả nằm bên phải, không dùng tờ dưới đáy |
 | Nút | Dùng hình, rất ít chữ |
@@ -46,7 +48,7 @@ Hư Không Môn đứng trên mỏm đất riêng (5–15, 60–69,5) có cầu 
 |---|---|---|---|
 | Điện Lõi | 36, 36 | 10,5 | đầu |
 | Đan phòng | 21,5, 35,5 | 6,6 | đầu |
-| Linh dân cư | 20,5, 49,8 | 8 | đầu |
+| Tổ Linh Thú | 20,5, 49,8 | 8 | đầu |
 | Kho | 50, 19,5 | 7 | đầu |
 | Bảng ủy thác | 50,3, 27,8 | 4,4 | đầu |
 | Hư Không Môn | 9,5, 65 | 7 | đầu |
@@ -55,7 +57,7 @@ Hư Không Môn đứng trên mỏm đất riêng (5–15, 60–69,5) có cầu 
 
 - **Lõi:** đặt `loi_<cảnh>` giữa Điện Lõi, thấp hơn tâm 26 px.
 - **Ruộng:** 24 ô, mỗi ô 3 × 3 ô nền (`o_ruong`), 6 cột × 4 hàng, bắt đầu từ (31,5, 47,8), bước 4 × 3,9; thêm 1,2 sau cột thứ ba và 0,8 sau hàng thứ hai làm lối đi. Mở dần từ góc gần Điện Lõi. Mỗi ô cắm 9 cây.
-- **Linh thú viên:** vùng 48,3–55,5 × 31,3–42,6; từ cỡ 3 rộng tới 64,5. Rào bằng `hang_rao_a`, `hang_rao_b`.
+- **Linh súc viên:** vùng 48,3–55,5 × 31,3–42,6; từ cỡ 3 rộng tới 64,5. Rào bằng `hang_rao_a`, `hang_rao_b`.
 - **Khách hư không:** thuyền ở mép trái (5,5, 75,5), dùng mảnh `thuyen` của thành.
 - **Nhà dân, sạp, đình, tháp, tửu lâu, cây, đèn, nền cỏ và đá:** dùng lại tranh thành vẽ tay (`thanh-ve-tay.md`). Vị trí mẫu nằm trong `cong-cu/dao.py`, biến `H1`.
 - **Mép đảo:** mảnh `vach_*` xếp chồng khít nhau dọc mép nam, từ sau ra trước. Lớp sau cùng tranh, to 1,25 lần, tối 50%.
@@ -64,37 +66,33 @@ Hư Không Môn đứng trên mỏm đất riêng (5–15, 60–69,5) có cầu 
 
 **Hành vi.** Chạy bằng joystick như ngoài thành. Chạm một tòa trên cảnh hay trên bản đồ nhỏ thì tự chạy tới. Đứng gần một tòa thì nút tròn lớn đổi thành hình và tên việc của tòa đó. Không có quái, không có cụm chiêu.
 
-**HUD trong đảo** (`chay.jpg`): giữ chân dung, máu, nội lực; dưới đó là nguyên khí và bản nguyên. Bên trái tối đa ba thông báo có hình (ô chín, khoáng chờ nhặt, ngày còn lại của lò), chạm để tự chạy tới. Bên phải có bản đồ nhỏ, ngày, thiên tượng, ba nút Kho, Linh dân, Về; góc dưới có Thu hết, Tự chạy và nút việc.
+**HUD trong đảo** (`chay.jpg`): giữ chân dung, máu, nội lực; dưới đó là nguyên khí và bản nguyên. Bên trái tối đa ba thông báo có hình (ô chín, khoáng chờ nhặt, ngày còn lại của lò), chạm để tự chạy tới. Bên phải có bản đồ nhỏ, ngày, thiên tượng, ba nút Kho, Linh thú, Về; góc dưới có Thu hết, Tự chạy và nút việc.
 
 **Báo từ thân thật:** thân thật dưới 30% máu thì viền chân dung nháy đỏ và hiện dòng "Thân ngoài sắp gục". Thân thật chết thì hiện hộp có hai nút: Về ngay, Kệ nó.
 
 ## 3. Người và thú
 
-**Trên đảo dùng model NPC có sẵn** (`Jx2NpcKit`). Chọn theo tên gốc trong `Tools/Jx2Gen/npc_models.tsv`; chưa soi model trong Unity, nên agent code chụp lại một lượt, con nào không hợp thì đổi con khác cùng vai:
+**Linh thú** là tranh `linhthu_*`, tối đa 12 con, cách ghép khung và đồ nghề ở [linh-thu.md](linh-thu.md) mục 8.
+
+**Cư dân dùng model NPC có sẵn** (`Jx2NpcKit`). Chọn theo tên gốc trong `Tools/Jx2Gen/npc_models.tsv`; chưa soi model trong Unity, nên agent code chụp lại một lượt, con nào không hợp thì đổi con khác cùng vai:
 
 | Vai | Khóa model |
 |---|---|
-| Linh dân nam | `passby_071_071_071a`, `passby_072_072_072a`, `passby_093_093_093a`, `passby_102_102_102a` |
-| Linh dân nữ | `passby_074_074_074a`, `passby_015_015_015c`, `passby_017_017d_017d`, `passby_017_017d_017f` |
-| Riêng cho việc | Khai khoáng `passby_114_114_114a`; Chăn nuôi `passby_054_054_054a`; Phụ luyện đan `passby_018_018_018a`; Canh gác `passby_032_032_032a` (chỉ linh dân nam, nữ giữ model của mình) |
 | Cư dân | `passby_011_011_011e` (ông lão), `passby_065_065_065a` (thư sinh), `passby_076_076_076a` (gánh hàng), `passby_080_080_080a` (câu cá), `passby_016_016_016a`, `passby_079_079_079a` |
 | Trẻ con | `passby_018_018_018a`, `passby_018_018_018c`, `passby_019_019_019a` |
 | Khách hư không | `passby_108_108_108a`, `passby_171_171_171a` |
 
 Không có model thì dùng hình người cũ của `Crowd3D`, không dùng tranh tạm.
 
-**Tranh `nguoi_*`** dùng ở thẻ hóa sinh, danh sách linh dân, ô người đào mỏ, ô người trồng. Chọn tranh theo giới tính trước rồi theo id linh dân, giữ cố định cho người đó; việc đang làm hiện bằng hình nút nhỏ ở góc, không đổi tranh theo việc.
+**Tranh `nguoi_*`** không còn chỗ dùng sau khi linh dân thành linh thú; agent code xóa cùng lúc chuyển code.
 
-- Nam: `trong`, `nuoi`, `mo`, `gac`, `nho`, `lao`.
-- Nữ: `hai`, `phu`, `o`, `ganh`.
-
-**Số người hiện** (tính cả linh dân làm việc):
+**Số người hiện** (tính cả linh thú):
 
 | Cảnh | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Tổng | 6 | 9 | 14 | 19 | 22 | 25 | 28 | 33 | 38 | 41 | 45 | 48 |
 
-Máy yếu giảm cư dân trước, không giảm linh dân. Cứ ba cư dân có một trẻ con. Người đang làm việc có hình việc trên đầu; tên chỉ hiện khi chạm hoặc khi có tâm nguyện.
+Máy yếu giảm cư dân trước, không giảm linh thú. Cứ ba cư dân có một trẻ con. Linh thú cầm đồ nghề nên không cần hình việc trên đầu; tên chỉ hiện khi chạm hoặc khi có tâm nguyện.
 
 **Thú** là tranh `thu_*`, 2 khung, lật gương khi đổi hướng. Linh Kê, Bạch Lộc ở trong chuồng; mèo, chó, thỏ, hạc chạy chơi ngoài đảo (4 con ở cỡ 1, 7 ở cỡ 2, 12 từ cỡ 3).
 
@@ -121,7 +119,9 @@ Máy yếu giảm cư dân trước, không giảm linh dân. Cứ ba cư dân c
 | `than.jpg`, `ngo.jpg` | Thần thông, Khai ngộ | Bốn ô đang vận ở trên; đủ mảnh thì viền sáng. Khai ngộ: trái là học mới, phải là ra mảnh |
 | `dan.jpg` | Đan phòng | Bốn nhóm: Tu vi, Sinh lực, Thể chất, Ngộ đạo. Mỗi đan có thanh trần |
 | `kho.jpg` | Kho | Uống, Lấy, Luyện, Bán ở thẻ món đang chọn |
-| `dancu.jpg` | Linh dân cư | Ba người chờ, đủ chỉ số; Lại (lượt mới), Giữ |
+| `linhthu-ds.jpg`, `linhthu-the.jpg`, `linhthu-luoi.jpg` | Tổ Linh Thú, thẻ Linh thú | Cả đàn 12 con; thẻ một con; lúc lười. Chi tiết ở [linh-thu.md](linh-thu.md) mục 7 |
+| `linhthu-hoasinh.jpg` | Tổ Linh Thú, thẻ Hóa sinh | Ba ứng viên, đủ chỉ số; Lại (lượt mới), Giữ. Thay `dancu.jpg` |
+| `linhthu-dao.jpg` | Linh thú trên đảo | Tòa mới, linh thú làm việc, ngủ, lên cấp |
 | `khi.jpg` | Khí Phường | Mục 5 |
 | `mocanh.jpg` | Mở lần đầu | Hiện một lần ở cấp 10 |
 
@@ -145,11 +145,11 @@ Tên đã duyệt. Lời dẫn hiện ở dòng nhỏ dưới tên trong thẻ; 
 | --- | --- | --- | --- |
 | `canh_01` | Hỗn Độn | `loi_01` | Chưa có trời, chưa có đất, chưa có cả chỗ ngồi. Bù lại chưa ai phá được gì, và cũng chưa ai đòi ngươi đóng tiền chợ. |
 | `canh_02` | Sơ Khai | `loi_02` | Có cỏ, có đất, có người than mỏi lưng. Ba dấu hiệu chắc chắn của một thế giới thật. Con gà đầu tiên đã kịp ăn mất nắm hạt giống đầu tiên. |
-| `canh_03` | Linh Vực | `loi_03` | Linh khí dày tới mức phơi quần áo ba ngày không khô. Linh dân bảo mặc áo ẩm tu luyện nhanh hơn, chắc để đỡ phải phơi lại. |
+| `canh_03` | Linh Vực | `loi_03` | Linh khí dày tới mức phơi quần áo ba ngày không khô. Linh thú bảo lông ẩm tu luyện nhanh hơn, chắc để đỡ phải tắm. |
 | `canh_04` | Động Thiên | `loi_04` | Trong động có trời, trong trời có mây, trên mây có người đòi tăng khẩu phần. Ngươi giả vờ không nghe, tiếng vọng nhắc lại đủ bảy lần. |
 | `canh_05` | Phúc Địa | `loi_05` | Đất lành chim đậu. Chim đậu xong thì ăn hạt giống, ăn xong thì rủ thêm họ hàng. Cũng may cái phúc này chia đều cho cả hàng rào. |
 | `canh_06` | Tiểu Thiên | `loi_06` | Nói là nhỏ nhưng đủ rộng để lạc đường đi ăn cơm. Người ta vẽ bản đồ, rồi lạc luôn chỗ để bản đồ. |
-| `canh_07` | Trung Thiên | `loi_07` | Không lớn, không nhỏ, vừa đúng cỡ để hàng xóm ganh tị. Mà ngươi làm gì có hàng xóm, nên linh dân phải thay phiên nhau ganh tị giúp. |
+| `canh_07` | Trung Thiên | `loi_07` | Không lớn, không nhỏ, vừa đúng cỡ để hàng xóm ganh tị. Mà ngươi làm gì có hàng xóm, nên linh thú phải thay phiên nhau ganh tị giúp. |
 | `canh_08` | Đại Thiên | `loi_08` | Đi từ đầu này tới đầu kia mất một buổi, tới nơi thì quên định làm gì. Đi về thì nhớ ra, nên lại phải đi. |
 | `canh_09` | Huyền Hoàng | `loi_09` | Trời màu huyền, đất màu hoàng, ví màu trống. Cổ nhân bảo trời đất vốn thế, chỉ cái ví là do ngươi tự làm. |
 | `canh_10` | Thái Hư | `loi_10` | Trống rỗng một cách sang trọng. Ai hỏi sao không có gì thì đáp là cố ý, ai hỏi nữa thì nhắm mắt làm ra vẻ đang nhập định. |
@@ -228,7 +228,7 @@ Màn mở đầu cho save đã có Thế Lực: "Sơn môn cũ của ngươi đ�
 
 ## 7. Tranh
 
-Thư mục `Assets/Game/Art/TieuTheGioi/Pack/`, 171 tệp, cộng một icon HUD. `.meta` đã đặt: Sprite một ảnh, tắt mipmap, điểm neo, PPU, trần cỡ và nén cho WebGL (ASTC 8×8; icon 128 dùng 6×6). Bảng đủ từng tệp: `Art/_Example/tieu-the-gioi/bang-tranh.tsv`.
+Thư mục `Assets/Game/Art/TieuTheGioi/Pack/`, 171 tệp của đợt đầu cộng 107 tệp linh thú (25/12/2026, liệt kê ở [linh-thu.md](linh-thu.md) mục 8), cộng một icon HUD. `.meta` đã đặt: Sprite một ảnh, tắt mipmap, điểm neo, PPU, trần cỡ và nén cho WebGL (ASTC 8×8; icon 128 dùng 6×6). Bảng đủ từng tệp: `Art/_Example/tieu-the-gioi/bang-tranh.tsv`.
 
 Điểm neo tính theo tỉ lệ từ góc dưới trái. PPU đặt sao cho tranh vào map 64 px mỗi ô là đúng cỡ, không cần chỉnh scale.
 
@@ -239,6 +239,7 @@ Thư mục `Assets/Game/Art/TieuTheGioi/Pack/`, 171 tệp, cộng một icon HUD
 | Tòa | `toa_khi_phuong` | 498 × 512 | 0.5, 0.243 | 71.14 | 63.0 | Khí Phường; chiếm 7 ô |
 | Tòa | `toa_kho` | 512 × 461 | 0.5, 0.278 | 73.14 | 58.0 | Kho; chiếm 7 ô |
 | Tòa | `toa_mo` | 512 × 507 | 0.5, 0.252 | 64 | 64.0 | Mỏ linh khoáng; chiếm 8 ô |
+| Tòa | `toa_to_linh_thu` | 512 × 508 | 0.5, 0.252 | 64 | 64.0 | Tổ Linh Thú; chiếm 8 ô, thay tòa dưới |
 | Tòa | `toa_linh_dan_cu` | 512 × 423 | 0.5, 0.303 | 64 | 53.0 | Linh dân cư; chiếm 8 ô |
 | Tòa | `toa_uy_thac` | 483 × 512 | 0.5, 0.236 | 109.77 | 61.0 | bảng ủy thác; chiếm 4.4 ô |
 | Tòa | `toa_cong` | 512 × 505 | 0.5, 0.253 | 73.14 | 64.0 | Hư Không Môn; chiếm 7 ô |
@@ -258,6 +259,7 @@ Thư mục `Assets/Game/Art/TieuTheGioi/Pack/`, 171 tệp, cộng một icon HUD
 | Cảnh trong | `trong_dan_phong` | 816 × 1020 | 0.5, 0.5 | 100 | 204.0 | Đan phòng |
 | Cảnh trong | `trong_khi_phuong` | 816 × 1020 | 0.5, 0.5 | 100 | 204.0 | Khí Phường |
 | Cảnh trong | `trong_kho` | 816 × 1020 | 0.5, 0.5 | 100 | 204.0 | Kho |
+| Cảnh trong | `trong_to_linh_thu` | 816 × 1020 | 0.5, 0.5 | 100 | 204.0 | Tổ Linh Thú, thay cảnh dưới |
 | Cảnh trong | `trong_linh_dan_cu` | 816 × 1020 | 0.5, 0.5 | 100 | 204.0 | Linh dân cư |
 | Đảo | `vach_trai` | 407 × 345 | 0.5, 0.74 | 76 | 35.1 | vách mép tây nam |
 | Đảo | `vach_phai` | 398 × 346 | 0.5, 0.74 | 76 | 34.4 | vách mép đông nam |
@@ -339,6 +341,8 @@ Icon, tất cả vuông, neo giữa:
 
 ## 9. Chưa chốt
 
+Các điểm chờ chốt của linh thú ở [linh-thu.md](linh-thu.md) mục 9.
+
 Agent code ghi lại cách đã làm cho từng điểm dưới (24/12/2026, chủ dự án bảo không dừng hỏi):
 
 - Điểm 1: bỏ hẳn ô "Giày" ở Khí Phường (chỉ còn Áo, Quần, Mũ, Vũ khí); chưa thêm trang sức.
@@ -353,5 +357,5 @@ Ghi chú gốc của agent thiết kế:
 1. **Chế "Giày" ra trang sức.** `FORGE_SLOTS` có Giày, nhưng `Items.ApplyJx2` đổi mọi món ô giày thành trang sức vì JX2 không có giày. Mockup ghi thẳng là Trang sức. Chủ dự án chọn đổi tên mục này hay bỏ hẳn.
 2. **Kiếm cấp 11 tới 45 mang hình và tên của kiếm cấp 10.** `Jx2Items.Pick` bỏ mẫu có K trên 1,25, mà kiếm cấp 34, 40 trong bảng có K 1,38. Song đao và thiền trượng cũng vậy. Khí Phường sẽ cho nhân vật cấp 42 một thanh kiếm hình cấp 10, trái với ý "đúng tạo hình của cấp tương ứng". Đây là lỗi chung của đồ sinh ra, không riêng Khí Phường. Tính bằng cách chạy lại phép lọc trên `items.tsv`, chưa thử trong game.
 3. Trúc Cơ Đan không thuộc bốn nhóm đan. Hiện để ở nhóm Tu vi, ghi "bán hoặc giao ủy thác".
-4. Cuối game 12 linh dân cho 24 ô ruộng: danh sách có cần nút giao việc nhanh không.
+4. Cuối game 12 linh thú cho 24 ô ruộng: danh sách có cần nút giao việc nhanh không.
 5. FPS với 48 người 3D trên đảo chưa đo.

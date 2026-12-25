@@ -35,12 +35,17 @@ Thiết kế giao diện, tranh và chữ hiển thị nằm trong thư mục `d
 
 Máy từng đơ vì hết RAM và swap khi nhiều phiên cùng chạy Unity, sim, máy ảo JX offline. Mọi phiên phải tuân thủ:
 
+- Mọi lệnh `dotnet` có build (`dotnet build`, `dotnet test`, `dotnet run`, `dotnet publish`) phải chạy với node reuse tắt. Biến `MSBUILDDISABLENODEREUSE=1` đã được đặt cho mọi phiên Claude Code trong `~/.claude/settings.json`, nên trước lệnh dotnet đầu tiên của phiên hãy chạy `echo $MSBUILDDISABLENODEREUSE` và phải thấy `1`. Nếu không thấy thì viết `MSBUILDDISABLENODEREUSE=1` ở đầu mọi lệnh có dotnet và báo chủ dự án. Lý do: ngày 24/12/2026, mỗi lần build để lại 11 MSBuild worker node sống thêm 15 phút. Hai phiên build liên tục đã tích lại khoảng 100 node, chiếm 9 đến 10 GB RAM, làm đầy swap, và kernel phải giết VS Code.
+- Không chạy `dotnet build-server shutdown`, vì lệnh này tắt node MSBuild và máy chủ biên dịch của mọi phiên trên máy, kể cả phiên đang build dở. Khi node reuse đã tắt thì node tự thoát sau mỗi lần build, còn VBCSCompiler tự thoát sau một thời gian rảnh.
 - Xong mỗi việc thì dọn mọi tiến trình ngầm mình đã mở để trả RAM và swap, gồm:
-  - máy chủ biên dịch của dotnet: `dotnet build-server shutdown` (VBCSCompiler, MSBuild server sống tiếp sau mỗi lần build, test);
   - sim (`dotnet run --project Tools/Sim`, `npm run sim`) và mọi simulator, lệnh chạy nền (`run_in_background`) còn treo;
   - Unity chạy batch (`Tools/WebBuild/unity-bw.sh`, DevShot), Chrome headless (`drive.mjs`, `bench.mjs`), `wrangler dev`, `workerd`, máy chủ tĩnh thử bản web;
   - worktree tạm (`git worktree remove`, `git worktree prune`).
-- Kiểm trước khi báo xong: `free -g` và `ps -eo pid,rss,etime,args --sort=-rss | head`. Chỉ dọn tiến trình của mình; tiến trình của phiên khác, trình duyệt của chủ dự án, máy ảo Claude Cowork thì để nguyên.
+- Kiểm trước khi báo xong bằng `free -g`, `ps -eo pid,rss,etime,args --sort=-rss | head`, và lệnh dưới đây. Lệnh này liệt kê các MSBuild node còn sống của chính phiên mình, và kết quả phải rỗng; còn PID nào thì `kill` đúng các PID đó. Chỉ dọn tiến trình của mình. Tiến trình của phiên khác, trình duyệt của chủ dự án và máy ảo Claude Cowork thì để nguyên.
+
+  ```bash
+  for p in $(pgrep -f 'MSBuild\.dll .*nodemode:1'); do tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -qx "CLAUDE_CODE_SESSION_ID=$CLAUDE_CODE_SESSION_ID" && echo $p; done
+  ```
 - Trước khi mở Unity hay máy ảo JX offline: đếm Unity (`pgrep -fc "^$HOME/Unity/Hub/Editor/6000.7.0f1/Editor/Unity"`) và máy ảo (`virsh -c qemu:///system list --state-running`); đã có 2 tiến trình loại này đang chạy thì hỏi chủ dự án và chờ.
 - Khi swap đã đầy hay RAM trống dưới khoảng 4 GB: chạy build, test, sim, Unity lần lượt, không song song.
 
