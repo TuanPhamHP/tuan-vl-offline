@@ -161,7 +161,7 @@ Bảng tra nguồn đầy đủ (đường dẫn từng dòng) ở `~/personal/l
 - **Bảng Nhân vật**: khối "Ngoại trang" ba ô (nón, áo, quần) giống khối Văn Sức (`CharPanel.VsBlock`), có nút "Hiển thị ngoại trang" (ấn icon, bật tắt), dòng Mị lực (điểm và tên cấp theo giới tính), nút mở Tủ áo. Chọn ô thì mở thẻ đồ có nút "Tháo ra" như ô thường. Bản điện thoại đặt khối ở cột thuộc tính.
 - **Thẻ đồ** của ngoại trang: dòng loại "Ngoại trang · Nón", dòng "Không có thuộc tính" khi chưa gắn uẩn linh, dòng uẩn linh (tên nhóm, cấp, các hiệu ứng), hạn dùng, yêu cầu (cấp, giới, phái), "Đã khóa".
 - **Bảng Tủ áo** (`TuAoPanel`, id `tuao`) năm thẻ: Bán (danh sách món đúng dáng theo nhóm, lọc theo phần, ba nút giá theo hạn, chọn món thì thẻ đồ xem trước), Đã có (món đã lưu, chọn phối phương uẩn linh cho từng phần, nút Lấy ra), Thu thập (ngoại trang trong túi, nút Thu vào), Thú cưỡi (ngựa đang có, mị lực), Uẩn Linh. Thẻ Uẩn Linh có dải vật liệu đang có và sáu mục: Ngăn (uẩn linh đang giữ với nút Khảm lên phần đang mặc, Lưu phối phương, Phân giải ra Tinh Hoa cho cấp 4–6; phối phương đã lưu), Tụ Bảo (cấp 1–3), Thiên Huyễn (cấp 1–3), Tinh Hoa (cấp 4–6), Danh vọng (khóa), Vật liệu (Khắc bản, Thiên Huyễn Khắc Bản); bộ lọc phần Nón, Áo, Quần dùng chung, chọn cấp bằng thẻ nhỏ. Vật liệu trong Túi đồ có nút Mở vào đúng mục. Trên cùng là Điểm Tiếu Y và Mị lực (điểm, tên cấp, mốc cấp sau). DevShot `char_tt`, `char_tt+`, `bag_tt`; bảng Tủ áo chụp bằng `-lk-panel tuao`.
-- Nút theo `nut-kiem-hiep` (ấn icon qua `UiIcons`, nút lớn `UiArt.Gold`).
+- Nút theo `nut-kiem-hiep` (ấn icon qua `UiIcons`, nút lớn `UiArt.Gold`). Nút của thẻ Uẩn Linh dùng nhãn khớp ấn sẵn có (Đổi, Khảm, Lưu, Phân giải, Xác nhận; nút Mở ở Túi đồ), vật liệu dùng icon client, nên Uẩn Linh không cần tranh hay ấn mới của agent thiết kế.
 
 ## 12. Ảnh hưởng tới save và sim
 
@@ -183,7 +183,7 @@ Bảng tra nguồn đầy đủ (đường dẫn từng dòng) ở `~/personal/l
 | V7c | Nguồn Cổ Linh Ngọc (nhiệm vụ tuần ở Hắc Tổng Quản theo gtask 84) |
 | V8 | Chuyển sinh tặng bộ có dòng: chưa làm (mục 14) |
 
-Trạng thái ngày 26/12/2026: V1 (1c53cd3), V2 và V3 (8f689c5), V4 tới V6 (60af339), V7 (fe2d62d) đã push. Sim 7 giờ của cả 8 phái giống từng dòng trước và sau V4–V7 (bái sư có tặng ngoại trang).
+Trạng thái ngày 26/12/2026: V1 (1c53cd3), V2 và V3 (8f689c5), V4 tới V6 (60af339), V7 (fe2d62d), V7b (14dcfe8), V7c (58fbf6d) đã push. Sim 7 giờ của cả 8 phái giống từng dòng trước và sau V4–V7c (bái sư có tặng ngoại trang; uẩn linh chỉ cộng chỉ số khi người chơi tự khảm, auto không mặc ngoại trang).
 
 ## 14. Chưa chốt
 
