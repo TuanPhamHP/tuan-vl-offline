@@ -2,7 +2,7 @@
 
 Chủ dự án giao ngày 25/12/2026: phát triển đầy đủ Thú cưỡi, nghiên cứu nguồn, tự viết tài liệu thiết kế, so với hệ thống đang có, chỉnh chỉ số và điểm tiềm năng cho phù hợp, bám sát nguyên tác JX2 server, tìm tài nguyên hình và động tác trong source offline, lên kế hoạch rồi code, không hỏi lại. Chỗ phải quyết thì agent chọn theo thông tin sát server nhất và đánh dấu **[Đ]** để chủ dự án xem lại. Tài liệu đi cùng tài liệu Thời trang ([thoi-trang.md](thoi-trang.md)), vì Tủ áo, Chuồng ngựa và mị lực là phần chung của hai mảng.
 
-Ký hiệu nguồn: **[S]** đọc thẳng từ bảng, script hay mã máy chủ JX2 offline (`~/personal/jx2offline_tuan/extract/server/`, client ở `extract/client-pak/`), **[W]** trang web 52pk, 17173, VNG (số web lệch nhau giữa các năm, server là chuẩn), **[Đ]** suy ra hoặc tự quyết. Bản nghiên cứu đầy đủ, có đường dẫn từng số, ở `~/personal/lackiem-scratch-backup/thoitrang-thucuoi/thu-cuoi/thu-cuoi-jx2.md` cùng bảng ghép `horses.tsv` (441 dòng) và các công cụ đọc bảng.
+Ký hiệu nguồn: **[S]** đọc thẳng từ bảng, script hay mã máy chủ JX2 offline (`~/personal/jx2offline_tuan/extract/server/`, client ở `extract/client-pak/`), **[W]** trang web 52pk, 17173, VNG (số web lệch nhau giữa các năm, server là chuẩn), **[Đ]** suy ra hoặc tự quyết. Bản nghiên cứu đầy đủ, có đường dẫn từng số, ở `~/personal/lackiem-scratch-backup/thoitrang-thucuoi/thu-cuoi/thu-cuoi-jx2.md` cùng bảng ghép `horses.tsv` (441 dòng) và các công cụ đọc bảng. Đợt 2 (bản đầy đủ: hình riêng cho thú đặc biệt, các luật engine còn thiếu) ở mục 12, nghiên cứu ở `~/personal/lackiem-scratch-backup/thoitrang-thucuoi/thu-cuoi-2/`.
 
 ## 1. Thú cưỡi trong JX2
 
@@ -143,11 +143,11 @@ Các dòng đi qua `Jx2Attrs.MAGIC` vào `Chars.CalcStats` như dòng đồ, v�
 
 ## 10. Chưa chốt, chờ
 
-- Hình thật của thú đặc biệt: cần bộ nhập theo từng khung xương `AniPath` (Kỳ Lân, hổ, phi kiếm…), động tác `骑马空手站立/奔跑/行走/死亡.ani` của từng thư mục, `Height` nâng người cưỡi. Chưa làm vòng này.
-- Nguồn Mã Bài, Thái Hư Huyễn Cảnh (Bát Quái bài – Chấn), kinh mạch, dòng Kim Xà 13252, Linh Thú, Chuồng ngựa (agent Thời trang), cưỡi đôi.
+- Hình thật của thú đặc biệt: làm ở đợt 2 (mục 12).
+- Nguồn Mã Bài, Thái Hư Huyễn Cảnh (Bát Quái bài – Chấn), kinh mạch, dòng Kim Xà 13252, Linh Thú, cưỡi đôi, nâng bản Đẹp, roi ngựa: chờ, lý do ở mục 12.6.
 - Đánh ngã làm rớt ngựa: chờ game có hiệu ứng đánh ngã.
-- Công thức mòn thật của engine (hàm dùng bảng `abrade_rate.ini`) và ý nghĩa cột 28.
-- Dòng ngựa có tác dụng cả khi đi bộ hay không (mục 2.3).
+- Công thức mòn của engine đã đọc ở đợt 2 (mục 12.4); ý nghĩa cột 28 đã khớp với hàm phí cho ngựa ăn.
+- Dòng ngựa có tác dụng cả khi đi bộ hay không (mục 2.3): đợt 2 đọc được engine gỡ thuộc tính ngựa khi tự xuống ngựa (mục 12.4), củng cố cách hiểu "chỉ khi cưỡi".
 
 ## 11. Khi code
 
@@ -161,3 +161,70 @@ Các dòng đi qua `Jx2Attrs.MAGIC` vào `Chars.CalcStats` như dòng đồ, v�
 - **D6 hạn, độ bền**: `Game.MountWear.cs`: `Char.MountInfo` (`MountTag`: `Exp`, `Dur`, `Lines`), `GainMountTimed`, hết hạn thì mất, mòn khi cưỡi (mục 3.3), hết độ bền tự xuống ngựa, cho ngựa ăn ở Thợ rèn (`FeedMount`, `FeedAll` chạy cùng `RepairAll`), auto về Thợ rèn khi ngựa dưới `RepairAt`. `SaveFile.FixMounts` sửa `mountInfo` dị dạng; không tăng `SAVE_V`.
 - **D7 giao diện**: thanh "Thú cưỡi" ở thanh vận chiêu (`HudCast`), phím H lên, xuống ngựa (`App.RideKey`), nút "Thôi lên ngựa" và lý do từ chối ở bảng Nhân vật, thẻ ngựa ghi tốc chạy, dòng khi cưỡi, độ bền, hạn dùng, luật ngự kiếm, chiến mã; quầy trả bằng tiền in Vàng, Bạc, Đồng; ẩn vũ khí khi cưỡi thú đặc biệt có `HideWeapon`; ngựa vẽ bằng `MountDef.Draw`, bộ nhập ngựa nhập theo `Draw`.
 - **Sim** (64 giờ, so với HEAD trước vòng này cùng `Jx2Data`): chín phái không có ngựa ra giống từng byte; Dương Gia chậm hơn vì mất Chiến mã cao cấp tặng ở cấp 30 và Chiến mã sơ cấp không cộng tốc chạy theo server (số ở commit).
+
+## 12. Đợt 2: bản đầy đủ (26/12/2026)
+
+Chủ dự án giao lúc 23:30 ngày 25/12/2026: phát triển bản đầy đủ của Thú cưỡi, thu thập càng nhiều mẫu càng tốt từ model trong source offline, bám sát JX2 server, không hỏi tới khoảng 06:30 ngày 26/12; điểm phải quyết thì chọn sát server và ghi **[Đ]**. Không build web, không deploy trong đợt này. Nghiên cứu ở `~/personal/lackiem-scratch-backup/thoitrang-thucuoi/thu-cuoi-2/`: `nghien-cuu.md` (bản đầy đủ có đường dẫn từng số), `tai-nguyen.tsv` (441 món: kiểu hiển thị, AniPath, lưới, khung xương, mtl, texture, số động tác thú và người cưỡi theo bốn dáng, ước cỡ), `kieu.tsv` (82 kiểu theo thư mục động tác), `scan.json` (xương từng lưới, từng động tác) và `tools/` (`k3d.py` đọc mesh, ani, mtl bằng Python; `scan_mounts.py` sinh hai bảng; `ani_census.py`, `ani_pose.py`, `bundle_plan.py` chia gói, `abrade_map.py`).
+
+### 12.1 Bảng client và cách engine dựng thú cưỡi
+
+- Bảng hiển thị thú cưỡi theo dáng `\settings\npcres\<dáng>主角坐骑.txt` (标准男 `8f4c8471`, 魁梧男 `a6333dd2`, 性感女 `caec90f1`, 娇小女 `db9b054f`) giống hệt nhau trừ 4 trang phục rước đuốc, nên thú cưỡi không theo dáng **[S]**. Bảng thú đặc biệt `\settings\npcres\特殊坐骑动作路径表.txt` là `0f0d83de` **[S]**.
+- Client có ba nhánh bảng **[S]**: `shiina` (gói riêng của bản offline, cùng md5 `horse.txt` với server; 227 dòng, cột cuối `HasSlot`), `update_c` (gói VN, 220 dòng, cột cuối `DoubleRide`), `settings` (199 dòng). shiina thiếu 11 kiểu mà `horse.txt` vẫn dùng (牦牛, 牦牛2, 牦牛3, 虎1, 虎2, 虎3, 舞狮, 青莲花, 白莲花, 红莲花, 紫莲花), update_c thiếu 18 kiểu mới (龙马1–6, 九尾狐NEW…). Đợt 1 chỉ đọc shiina nên 34 thú (Mao Ngưu, Bạch, Hoàng, Hắc Hổ kể cả ngựa chuyển sinh 30009, 30011, Lân Sư, Hoa sen và các bản Bảo Bảo, Đẹp) mất `AniPath`, `HideWeapon`.
+- **[Đ]** Ghép theo thứ tự shiina → update_c → settings; dòng shiina để trống `HideWeapon` hoặc `Height` thì lấy của update_c (40 kiểu khác nhau ở hai cột này, shiina trống là mất dữ liệu khi đổi tên, không phải chủ ý). Bộ nhập ngựa của Unity đọc bảng hiển thị cùng thứ tự.
+- Đường dẫn động tác **[S]**: ngựa chuẩn `\image\player\RD_HORSE\<tên>.ani`, người cưỡi `\image\player\<dáng>\<tên>.ani`; thú đặc biệt `\image\player<AniPath>\<tên>.ani`, người cưỡi `\image\player\<dáng><AniPath>\<tên>.ani` (dáng `MA_STD` là `nam_std` của game, `FM_SEX` là `nu_sex`).
+- **[Đ]** `Height` (0, 40, 50, 100) là độ nâng thanh tên, máu, không phải độ nâng người cưỡi: tệp người cưỡi đã mang độ cao chỗ ngồi (hông `Bip01 Pelvis` ở khung đầu cao 158,6 trên ngựa chuẩn, 178,6 trên Kỳ Lân, 338,7 trên Chiến Tượng, 185,0 trên phi kiếm). Game đặt thanh tên theo xương đầu người cưỡi khi có, không thì theo `Height`.
+- Tệp động tác của nhóm cũ (`qilin`, `hu`, `hu1`, `lu`, `xiang`, `tuzi`, `NianShou`…) gộp cả xương thú lẫn 46 xương `Bip01` của người; nhóm mới tách riêng. Không tệp người cưỡi nào trùng tên xương thú (1.045 tệp đã soát), nên nướng lọc theo cây xương của lưới là đủ. Một số lưới thú cũng đặt tên `Bip01 …` (hạc, xe, Niên thú, Tuần Lộc) nên không được gộp thú và người vào một cây xương **[S]**.
+- Mtl có ba kiểu ghi texture **[S]**: `*MAP_DIFFUSE` (222 thú), `*MAP_OPACITY` chứa texture màu (121 thú), ô tên lớp để trống (71 thú; đường dẫn vẫn ở +20). Bộ đọc đợt 1 chỉ tìm `*MAP_DIFFUSE` nên 15 kiểu ngựa không có texture và **26 ngựa vẽ trắng** (Hiệp Dực 21/50, Bạch Nghĩa 40/49, Nguyên Soái cao cấp 51/52, Hổ Vằn 103, Vua Thú Vằn Trắng 104, bốn Thiên Lý Truy Phong 107–110, Thanh Sương, Kim Huy, Lưu Quang 111–119 và năm bản Đẹp). Hai texture nén UCL NRV2B (`xianhe3.tga`, `xianhe4.tga`).
+
+### 12.2 Tài nguyên theo nhóm (420 thú game giữ)
+
+| Nhóm | Số thú | Mô tả | Cách làm |
+|---|---|---|---|
+| A0 ngựa `马xx` | 75 | khung Biped ngựa 43 xương, động tác `RD_HORSE` (68 tên) | đã nhập ở đợt 1; sửa bộ đọc mtl cho 26 ngựa vẽ trắng |
+| A1 khung ngựa, không AniPath | 15 | Ngựa vằn 斑马, Bạch Hiểu, Thanh Hiểu, Phất Hiểu, Phá Hiểu 白晓/清晓/拂晓/破晓 (mỗi kiểu 2), Nữ Chân, Liêu Quốc, Tây Hạ chiến mã (mỗi kiểu 2) | đường ống ngựa: bộ nhập nhận kiểu không bắt đầu bằng 马 khi lưới có khung ngựa; `Draw = Model` |
+| A2 `马20` (`zuoji-zs01`) | 7 | khung ngựa thêm `Bone_HL`, `Bone_HR`: Phù Dực, Độc Giác Thú, Chiếu Dạ Ngọc Sư Tử… | cho phép xương thừa (treo vào cha, giữ tư thế gốc) |
+| B khung riêng, người cưỡi dùng động tác ngựa | 12 | Niên thú, Lân Sư (`NianShou`), Tuần Lộc (`Shengdanlu`, khung ngựa), Kim Ngưu (`niu`) | lưới cùng 28 động tác thú; người cưỡi dùng clip chuẩn đã có |
+| C khung riêng, thú và người theo AniPath | 305 | 67 thư mục: phi kiếm (52), hổ báo (30), Kỳ Lân (16), Mao Ngưu, thỏ, nghê (12 mỗi kiểu), mèo (26), trâu Tân Sửu (14), Long Mã kỳ thú (12), hổ VIP, Hồ Ly, hạc, sen, lừa, alpaca, gấu, xe, diều… | bộ nhập mới theo AniPath |
+| D thiếu hẳn | 6 | Long Mã 1–6 (`ma276`–`ma281`) | không có lưới, mtl, texture, ani, icon trong source (đã dò `\image\player\`, `\image\player\longma0n\`, `\image\npc\`) |
+
+Số động tác theo kiểu (rút từ `kieu.tsv`): nhóm cũ có 25–29 động tác thú (đứng, đi, chạy, đánh theo vũ khí, chết…), nhóm mới chỉ 3–6 động tác tay không (`骑马空手站立`, `骑马空手行走`, `骑马空手奔跑`, `骑马被击`, `骑马死亡`). Bảng `b531ab8c` (基础动作 → 马下/马上) không có 击倒, 击退, 闪避 trên lưng thú khi tay không **[S]**. Cỡ ước sau nhập **[Đ]**: khoảng 60 MiB nếu lấy đủ tên động tác, khoảng 50 MiB nếu mỗi kiểu chỉ 5 động tác tay không; lưới và texture khoảng 29 MiB; clip người cưỡi theo AniPath của hai dáng khoảng 22 MiB.
+
+### 12.3 Các điểm chốt đợt 2
+
+- **[Đ]** Ghép bảng client shiina → update_c → settings; `HideWeapon`, `Height` lấy update_c khi shiina trống (mục 12.1).
+- **[Đ]** `Height` là độ nâng thanh tên, không phải độ nâng người cưỡi.
+- **[Đ]** Long Mã 1–6 không có tài nguyên: giữ vẽ bằng ngựa gần nhất theo bậc, icon dự phòng. Hiệp Dực 21 (cột icon trống) mượn icon của Hiệp Dực 50 (`zhuanshenghorse2a0.spr`).
+- **[Đ]** Giữ số mòn ngựa của game (0,2% mỗi giây di chuyển, 0,16% mỗi đòn trúng; engine gắt hơn 1,6–4 lần, mục 12.4) cho tới khi có lại người cho ngựa ăn rẻ, nhưng thêm luật engine: **độ bền ≤ 10% độ bền tối đa thì tự xuống ngựa và dòng ngựa thôi tác dụng**, không lên lại được tới khi cho ăn quá 10%.
+- **[Đ]** Chưa có hiệu ứng đánh ngã thì không rớt ngựa; khi có thì thương, cung Dương Gia ở lại trên ngựa (`骑马枪击倒`, `骑马弓击倒`), phái khác bị hạ ngựa.
+- **[Đ]** Chiến Tượng Nguyên Soái (30033) theo bản VN (NPC Dạ Thảo, `online/viet_event/200908/yecao/npc_yecao.lua:940–975`): hạn 90 ngày, giá 200.000 tích lũy chiến trường cộng 2.400 xu (quy đổi linh thạch như Ngự Các), điều kiện cưỡi giữ như server (quân hàm Nguyên Soái, 250.000 công trạng); bày ở quầy đổi chiến trường đang có (Quân nhu quan). Không cần Hòa Thị Bích (bản Trung).
+- **[Đ]** Chuồng ngựa và mị lực: chỉ ngựa vĩnh viễn đã có mới tính mị lực, như client (ngựa có hạn không cộng). Sửa sau khi phần Uẩn Linh xong tệp `ThoiTrang.cs`.
+- **[S]** Yếu quyết 322 "Ngự-Dương Gia Ngự Mã Thuật" (Âm Thế thấp, chiêu 723, `state_mounting_speed_add` 200, nhân theo dòng hỗ trợ của mật tịch) có tác dụng trong `Game.MountSpeedAdd`; đợt 1 chỉ cộng tâm pháp 720, 733 nên yếu quyết này chưa có tác dụng.
+- Gói tài nguyên web **[Đ]**: thú đặc biệt ra các gói riêng `jx2-thu-cuoi-<n>` mỗi gói ≤ 20 MiB (trần Cloudflare 25 MiB), tải gói của kiểu thú lúc lần đầu cưỡi; bắt đầu với 5 động tác tay không mỗi kiểu, nhóm cũ lấy thêm động tác theo vũ khí khi còn chỗ.
+
+### 12.4 Luật engine đọc thêm
+
+- Hàm mòn `0x768666(list, kiểu)` của SO2GameSvrD **[S]** (kiểu 0 đánh, 1 bị đánh, 2 đổi region): món chi tiết 105 chỉ mòn khi đang cưỡi; `r = tỉ lệ(kiểu, ô)`, `random() % r == 0` thì trừ 1 độ bền, tức xác suất 1/r mỗi lần (ngựa 1/160 mỗi đòn trúng, 1/200 mỗi lần qua region 512 × 512 điểm ảnh). Quy ra game: Phiêu Vũ khoảng 0,64% độ bền mỗi giây, ngựa không tăng tốc khoảng 0,32%; game đang lấy 0,2% mỗi giây và 0,16% mỗi đòn (giữ, mục 12.3).
+- Sau mỗi lần xét ngựa, nếu `độ bền × 100 / tối đa ≤ 10` thì gửi lệnh 0x10 cho người cưỡi; đoạn kiểm mỗi khung `0x5be4a2–0x5be528` cùng ngưỡng 10% tắt trạng thái cưỡi rồi gỡ thuộc tính ngựa **[S số, Đ nghĩa]**. Game: `MountRules.TIRED_DUR` = 0,1.
+- Phí cho ngựa ăn `GetFeedHorsePrice` (0xe41e06): `P − P × độ bền / tối đa` với `P` là trường giá của món, khớp cột 28 và cách game đang tính **[S]**.
+
+### 12.5 Lộ trình M0–M8
+
+| Vòng | Nội dung | Unity |
+|---|---|---|
+| M0 | Tài liệu này | không |
+| M1 | `gen_horses.py` ghép bảng; `Draw = Model` cho 22 thú khung ngựa (A1, A2); trường `Kind` (thư mục động tác), `HideNpc`, `DoubleRide`; icon Hiệp Dực 21; yếu quyết 322 vào `MountSpeedAdd` | không |
+| M2 | Bộ đọc: `Jx2.MtlTextures` nhận `*MAP_OPACITY` và ô tên trống; `ImportTex` gọi `Jx2.Unpack`; `Jx2HorseImport.Table` đọc shiina, update_c, settings, nhận kiểu khung ngựa không mang chữ 马; cho phép xương thừa | không |
+| M3 | Nhập lại ngựa: 26 ngựa có texture, 马20 có hình, 15 ngựa A1 có hình riêng | có |
+| M4 | `Jx2MountImport` (mỗi kiểu một cây xương từ lưới như `Jx2NpcImport`, clip thú lọc theo xương), `Jx2MountSet`, `BuildWeb.PackJx2Mounts` (gói ≤ 20 MiB), tải gói theo Kind lúc cần, `HorseRig` dựng theo Kind | không |
+| M5 | Nhập gói 0 (phi kiếm, hổ báo, Kỳ Lân…), đo cỡ thật, DevShot | có |
+| M6 | Clip người cưỡi theo AniPath cho hai dáng (bắt đầu 5 động tác tay không), ẩn vũ khí theo bảng ghép, thanh tên theo xương đầu | có |
+| M7 | Các gói còn lại | có |
+| M8 | Luật: tự xuống ngựa ở 10% độ bền (sim 64 giờ trước, sau); Chiến Tượng; mị lực Chuồng ngựa | không |
+
+### 12.6 Để sau
+
+- **Mã Bài** (2/1/371, `script/item/mapai.lua`): nguồn trong server chỉ là sự kiện VN đã qua (`online_activites/2010_04`, `online/viet_event/200911`), không bảng rơi nào có món này **[S]**. API `GainMountTimed` đã sẵn.
+- **Thái Hư Huyễn Cảnh, Bát Quái bài – Chấn** (2/1/474): đổi 1 bài lấy Xích Thố, Trảo Hoàng Phi Điện, Hốt Lôi Bác khóa, không hạn, tối đa 5 lần mỗi ngày (`太虚幻境/award.lua:411–460`) **[S]**; chờ có phó bản Thái Hư 8 ải.
+- **Nâng bản Đẹp** bằng 1.000 mảnh (`collect/horse_upgrade.txt`, 153 cặp): SO2GameSvrD không có thao tác nâng, không script server nào đọc bảng, không script nào phát món 30100–30275 **[S]**.
+- **Cưỡi đôi** (`INTERACTIVE_SHARE_RIDE`, cột `DoubleRide`): cần người thứ hai; ứng viên là đồng đội bot hoặc phu thê.
+- **Kinh mạch** (huyệt Thần Quyết, dòng 201 tốc lên ngựa 100–200), **Kim Xà 13252** (dòng ẩn của Giày Kim Xà 3 sao), **roi ngựa** (không có món nào trong server lẫn client).
