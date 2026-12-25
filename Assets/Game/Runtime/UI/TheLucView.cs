@@ -309,6 +309,9 @@ namespace LacKiem.Runtime.UI
                 if (t.Lvl < z.Lvl) continue;
                 Tag(z.Name, TtgIsland.W(z.A + z.F * 0.5f, z.B + z.F * 0.5f) + new Vector3(0, 0.15f, 0), 19, TITLE, "#0d0b24");
             }
+            // Linh thú viên là khu rào gỗ, không phải tòa: nhãn giữa khu rào như tên các tòa (chủ dự án 25/12/2026)
+            var pen = TtgIsland.Pen(TtgIsland.RingOf(t.Lvl));
+            Tag("Linh thú viên", TtgIsland.W(pen.center.x, pen.center.y) + new Vector3(0, 0.15f, 0), 19, TITLE, "#0d0b24");
             for (int i = 0; i < t.Plots.Count && i < 24; i++)
             {
                 var p = t.Plots[i]; if (p.State != "ripe" && p.State != "sick") continue; var at = TtgIsland.PlotAt(i);
