@@ -53,6 +53,25 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void CuaHangSuMon()
+        {
+            // Võ Đang: ba bậc (78, 79, 80); bộ 2 cần 150 điểm sư môn để mua; bậc Tuyệt thế bán áo, vũ khí bộ 3 với giá công thức, cần 4000
+            var s = Jx2Shops.SectShop("vodang"); Assert.IsNotNull(s);
+            Assert.IsTrue(System.Array.Exists(s.Wares, w => Jx2Items.Get(w.T)?.Line == "sm" && Jx2Items.Get(w.T).LTier == 2 && w.Sumon == 150));
+            var ao3 = System.Array.Find(s.Wares, w => Jx2Items.Get(w.T)?.LTier == 3 && Jx2Items.Get(w.T).Slot == "armor");
+            Assert.IsNotNull(ao3); Assert.AreEqual(4000, ao3.Sumon, 1e-9);
+            StringAssert.StartsWith("Dòng sư môn, bộ 3, cần 4000 điểm sư môn", Chars.LineReq(Jx2Items.Get(ao3.T)));
+            // Sứ giả môn phái mở cửa hàng sư môn của phái người chơi; mua cần đủ điểm sư môn tích lũy, không trừ điểm
+            var g = Vd(); var c = g.C; var envoy = "jx100_23";
+            Assert.AreEqual("sect:vodang", g.ShopOf(envoy)?.Id);
+            var b2 = System.Array.Find(s.Wares, w => w.Sumon == 150);
+            var n = World.Npc(envoy); g.Enter(n.Map, new Pt(n.X, n.Y)); g.Player.X = n.X; g.Player.Y = n.Y + 1; g.Events.Clear();
+            c.Sumon.Pts = 0; StringAssert.Contains("điểm sư môn", g.BuyWareWhy(envoy, b2.T) ?? "mua được");
+            c.Sumon.Pts = 150; c.Money = b2.Price; var it = g.BuyWare(envoy, b2.T);
+            Assert.IsNotNull(it, g.BuyWareWhy(envoy, b2.T)); Assert.AreEqual(150, c.Sumon.Pts, 1e-9, "điểm sư môn là điều kiện, không bị trừ");
+        }
+
+        [Test]
         public void YeuCauMac()
         {
             var g = Vd(); var c = g.C;

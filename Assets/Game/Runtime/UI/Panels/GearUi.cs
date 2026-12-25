@@ -356,6 +356,7 @@ namespace LacKiem.Runtime.UI
                     string req = (jx.Sex == 1 ? "nam" : jx.Sex == 2 ? "nữ" : "") + (b != null ? (jx.Sex != 0 ? ", " : "") + Skills.SECTS[b.Sect].Name + " " + b.Name : "");
                     var l = Lbl("Dành cho " + req, 13, Theme.TX3); l.style.marginTop = 2; box.Add(l);
                 }
+                if (ew == null && Chars.LineReq(jx) is string lr) { var l = Lbl(lr, 13, Theme.TX3); l.style.marginTop = 2; l.style.whiteSpace = WhiteSpace.Normal; box.Add(l); }
             }
             else if (why != null) box.Add(Lbl(why == Chars.WHY_BROKEN ? "✕ Đã hỏng" : "✕ Sai loại vũ khí", 12, Theme.NG));
 

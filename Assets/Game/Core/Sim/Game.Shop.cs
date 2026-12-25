@@ -173,13 +173,23 @@ namespace LacKiem.Sim
         }
 
         /* ---------- Cửa hàng trang bị của NPC thành JX2 (Data/Jx2Shops, đợt 2 của phần đồ) ---------- */
-        /// <summary>Vì sao chưa mua được món t ở cửa hàng của NPC npcId; null là mua được</summary>
+        /// <summary>
+        /// Cửa hàng của NPC: Sứ giả môn phái bán đồ sư môn của phái người chơi (Jx2Shops.SectShop; server bán ở NPC trong bản đồ phái mà game
+        /// chưa nạp, docs/thiet-ke/trang-bi-su-mon-chien-truong.md mục 2.3), NPC thành bán theo Jx2Shops.Of; null là NPC không bán trang bị
+        /// </summary>
+        public NpcShop ShopOf(string npcId)
+        {
+            var own = Jx2Shops.Of(npcId); if (own != null) return own;
+            return SectTasks.IsEnvoy(World.Npc(npcId)) && C.Sect != "tanthu" ? Jx2Shops.SectShop(C.Sect) : null;
+        }
+        /// <summary>Vì sao chưa mua được món t ở cửa hàng của NPC npcId; null là mua được. Đồ sư môn cần đủ điểm sư môn tích lũy (không trừ điểm)</summary>
         public string BuyWareWhy(string npcId, string t)
         {
-            var s = Jx2Shops.Of(npcId); if (s == null) return "NPC này không bán trang bị.";
+            var s = ShopOf(npcId); if (s == null) return "NPC này không bán trang bị.";
             var w = Array.Find(s.Wares, x => x.T == t); var tp = Jx2Items.Get(t);
             if (w == null || tp == null) return "Cửa hàng không bày món này.";
             if (!NearNpc(npcId)) return "Phải đứng gần " + (World.Npc(npcId)?.Name ?? "chủ tiệm") + ".";
+            if (w.Sumon > (C.Sumon?.Pts ?? 0)) return "Cần " + Js.Num(w.Sumon) + " điểm sư môn mới mua được.";
             if (Chars.BagFull(C)) return "Túi đồ đã đầy.";
             if (C.Money < w.Price) return "Không đủ tiền.";
             return null;
@@ -188,7 +198,7 @@ namespace LacKiem.Sim
         public Item BuyWare(string npcId, string t)
         {
             if (BuyWareWhy(npcId, t) != null) return null;
-            var c = C; var w = Array.Find(Jx2Shops.Of(npcId).Wares, x => x.T == t);
+            var c = C; var w = Array.Find(ShopOf(npcId).Wares, x => x.T == t);
             c.Money -= w.Price;
             var it = Items.FromTpl(Jx2Items.Get(t), c.NextId++, c.Sect); c.Bag.Add(it);
             Log("Mua " + it.Name + ", " + Economy.Money(w.Price) + ".", "good");

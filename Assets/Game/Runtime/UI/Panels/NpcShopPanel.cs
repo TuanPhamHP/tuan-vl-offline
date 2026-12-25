@@ -16,7 +16,9 @@ namespace LacKiem.Runtime.UI
     public sealed class NpcShopPanel : GearPanelBase
     {
         public override string Id => "shop-npc";
-        public override string Title => World.Npc(NpcId)?.Name ?? "Cửa hàng";
+        public override string Title => sectShop ? "Cửa hàng sư môn" : World.Npc(NpcId)?.Name ?? "Cửa hàng";
+        /// <summary>Đang mở cửa hàng sư môn ở Sứ giả môn phái (Game.ShopOf); đặt lúc mở bảng</summary>
+        bool sectShop;
         public override bool InMenu => false;
         public override float Width => 900;
 
@@ -29,13 +31,13 @@ namespace LacKiem.Runtime.UI
         public static bool DevPickFirst;
         public override void OnOpen(Game g)
         {
-            base.OnOpen(g); sel = null; preview = null; previewT = null;
-            if (DevPickFirst) { var s = Jx2Shops.Of(NpcId); sel = s != null ? Array.Find(s.Wares, w => Jx2Items.Get(w.T) != null)?.T : null; }
+            base.OnOpen(g); sel = null; preview = null; previewT = null; sectShop = g.ShopOf(NpcId)?.Id?.StartsWith("sect:") == true;
+            if (DevPickFirst) { var s = g.ShopOf(NpcId); sel = s != null ? Array.Find(s.Wares, w => Jx2Items.Get(w.T) != null)?.T : null; }
         }
 
         public override void Render(Game g)
         {
-            var c = g.C; var shop = Jx2Shops.Of(NpcId);
+            var c = g.C; var shop = g.ShopOf(NpcId);
             if (shop == null) { Body.Add(GearUi.Dim("NPC này không bán trang bị.", 13)); return; }
             if (!g.NearNpc(NpcId))
             {
@@ -81,6 +83,8 @@ namespace LacKiem.Runtime.UI
             string why = Chars.EquipWhy(c, new Item { T = t.Id });
             string kind = t.Slot == "weapon" && t.WType != null ? Equipment.WEAPON_TYPES[t.WType]?.Name ?? "Vũ khí" : Items.SLOT_NAME[t.Slot];
             info.Add(Lbl($"{kind} · cần cấp {Fmt.Num(t.Lvl)}" + (why != null && !why.StartsWith("Cần đạt") ? " · " + why : ""), 12, why != null ? GearUi.RED : GearUi.DIM));
+            // Đồ sư môn: điểm sư môn tích lũy cần để mua (điều kiện, không trừ điểm)
+            if (w.Sumon > 0) info.Add(Lbl($"Mua cần {Fmt.Num(w.Sumon)} điểm sư môn", 12, (c.Sumon?.Pts ?? 0) >= w.Sumon ? GearUi.DIM : GearUi.RED));
             r.Add(info);
             var price = Lbl(Fmt.Money(w.Price) + "  ", 13, c.Money >= w.Price ? "#ffe6a8" : GearUi.RED); price.style.flexShrink = 0; r.Add(price);
             string tid = t.Id;

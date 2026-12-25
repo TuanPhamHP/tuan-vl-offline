@@ -261,6 +261,16 @@ namespace LacKiem.Sim
             if (!meritOk) return "Cần " + merit + ".";
             return null;
         }
+        /// <summary>Dòng điều kiện của trang bị theo bộ cho thẻ đồ khi đã mặc được: dòng, bộ hoặc phe, điều kiện mặc; null nếu không phải đồ bộ</summary>
+        public static string LineReq(ItemTpl t)
+        {
+            if (t?.Line == null) return null;
+            if (t.Line != "ct") return "Dòng sư môn, bộ " + Js.Num(t.LTier) + (t.ReqSumon > 0 ? ", cần " + Js.Num(t.ReqSumon) + " điểm sư môn tích lũy." : ".");
+            int need = (int)Math.Min(6, t.ReqRank);
+            string rank = need > 0 ? "quân hàm " + Points.RANKS[Math.Min(Points.RANKS.Length, need) - 1] : null, merit = t.ReqMerit > 0 ? Js.Num(t.ReqMerit) + " công trạng" : null;
+            string req = rank != null && merit != null ? rank + " hoặc " + merit : rank ?? merit;
+            return "Dòng chiến trường" + (t.Side != null ? ", phe " + Points.SideName(t.Side) : "") + (req != null ? ", cần " + req + "." : ".");
+        }
         /// <summary>Lý do món đang mặc không có hiệu lực (InactiveWhy): hỏng (độ bền 0), sai loại vũ khí</summary>
         public const string WHY_BROKEN = "broken", WHY_WEAPON = "weapon";
         /// <summary>

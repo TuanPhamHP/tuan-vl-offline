@@ -652,9 +652,9 @@ namespace LacKiem.Runtime
                 }
                 // Nhiệm vụ sư môn: sứ giả môn phái ở mỗi thành, và Sứ giả Tịch Phong sau khi đã nhập môn
                 if (SectTasks.IsEnvoy(n) && (n.Role == SectTasks.ROLE || g.SectTaskOpen)) SectTaskBox(g, body, Say);
-                // Cửa hàng trang bị JX2 của NPC (Data/Jx2Shops): vũ khí, y phục, trang sức
-                var shop = Jx2Shops.Of(npcId);
-                if (shop != null && Jx2Items.Loaded) { var sid = npcId; body.Add(Btn("Mua hàng", () => { CloseNpc(); NpcShopPanel.NpcId = sid; Panels?.Open("shop-npc"); }, "#2d3a22")); }
+                // Cửa hàng trang bị JX2 của NPC (Data/Jx2Shops): vũ khí, y phục, trang sức; Sứ giả môn phái bán đồ sư môn của phái
+                var shop = g.ShopOf(npcId);
+                if (shop != null && Jx2Items.Loaded) { var sid = npcId; body.Add(Btn(shop.Id.StartsWith("sect:") ? "Cửa hàng sư môn" : "Mua hàng", () => { CloseNpc(); NpcShopPanel.NpcId = sid; Panels?.Open("shop-npc"); }, "#2d3a22")); }
                 switch (n.Role)
                 {
                     case "sect":
