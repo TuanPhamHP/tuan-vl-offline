@@ -227,6 +227,29 @@ Thứ tự đã duyệt: thiết kế giao diện, tranh, chữ hiển thị tr�
 - **Phần nhìn:** đảo là cảnh thế giới riêng phía Runtime (`World/TtgIsland.cs`), hóa thân đi trên đảo trong lúc thân thật vẫn đánh ở map ngoài; các bảng bên phải viết lại (`UI/TheLucView*.cs`). Chi tiết ở mục Trạng thái của tài liệu thiết kế.
 - **Test:** `KhaiNgoVaThanThong`, `SaveCuDuocLuotKhaiNgoTheoCanh`, `ChonDoLamVatPhamMoc`, `MonKhiPhuongNamTrongHangMau`.
 
+**Linh dân: chăm chỉ, lười biếng, cấp (chủ dự án chốt 25/12/2026, vòng 1).**
+
+- **Không bao giờ bỏ đi.** Trước đây trung thành về 0 là linh dân rời đảo; thiếu nguyên khí trả lương vài phút chơi là mất người.
+- **Chăm chỉ** 0 tới 100 thay trung thành (trường `Loyal` của save giữ tên).
+  - Mỗi ngày làm việc trừ 2 (`TheLuc.DILIGENT_WORK`); việc Nghỉ không trừ.
+  - Thiếu lương trừ 5, đủ lương 5 ngày liền cộng 1 như cũ.
+  - Về 0 thì **lười biếng**: ở lại nhưng không làm việc, không luyện tay nghề, không lên cấp, không tính vào canh gác, phụ luyện.
+  - Lúc thành lười biếng thì nhật ký đảo và nhật ký chính đều báo.
+- **Hồi chăm chỉ** bằng ba cách:
+  - Cho ăn món trong Kho (`TheLuc.FEED`, `Game.TlFeed`): Thanh Linh Thảo 5, Tụ Linh Hoa 12, Huyết Sâm 20, Kim Cốt Thảo 25, Trúc Cơ Quả 30, Long Nha Quả 40, Linh Kê Noãn 15, Lộc Nhung 40.
+  - Thưởng đan như cũ.
+  - Đáp ứng tâm nguyện như cũ.
+- **Tự cho ăn** (`TlState.AutoFeed`, mặc định bật, save cũ cũng bật): mỗi ngày con nào dưới 50 thì ăn một món giá bán thấp nhất trong Kho.
+- **Cấp** 1 tới 20 (`LV_MAX`).
+  - Mỗi ngày làm việc +1 kinh nghiệm; cấp n lên n + 1 cần 10 × n ngày, tới cấp 20 khoảng 1.900 ngày, tức khoảng 32 giờ chơi.
+  - Mỗi cấp trên 1 thêm 3% cơ hội ra thêm 1 khi thu hoạch, hái thuốc, đào khoáng, nhặt sản vật (`LvBonus`).
+  - Lên cấp báo ở nhật ký chính.
+- **Bảng Linh dân cư:** ô mỗi người ghi cấp và chăm chỉ, chữ "Lười" khi về 0. Thẻ chi tiết ghi cấp, kinh nghiệm, chăm chỉ, có hàng Cho ăn (món có trong Kho kèm số chăm chỉ) và công tắc Tự ăn.
+- **Save:** khối `theLuc` lên bản 7: `lvl`, `lvExp` của từng linh dân, `autoFeed`.
+- **Test:** `LuongChamChiKhongBoDi`, `LuoiBiengChoAnTuChoAnLenCap`, `SaveCuCoCapVaTuChoAn`.
+- **Vòng sau:** 24 kỹ năng bị động theo việc, mở ở cấp 5, 10, 15, 20, theo bảng trong `giao-dien/prompt-linh-thu.md`.
+- **Chờ agent thiết kế:** chủ dự án định đổi Linh dân thành **Linh thú** (huyễn thú tiên thú), prompt ở `giao-dien/prompt-linh-thu.md`. Tên vật nuôi trong Linh thú viên phải đổi để khỏi trùng.
+
 ## 10. Ràng buộc kỹ thuật cho tranh
 
 Gói dữ liệu bản web (`.data.unityweb`) đang 24,68 MiB, trần Cloudflare 25 MiB (`docs/deploy-web.md` mục 4). Tranh mới phải thay tranh Thế Lực cũ chứ không cộng thêm, hoặc đi kèm cách tách gói. Tranh Thế Lực hiện:

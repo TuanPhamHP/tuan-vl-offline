@@ -21,7 +21,7 @@ namespace LacKiem.Data
 
     /// <summary>
     /// Đan phương: cấp đan, chủ dược (bậc của chủ dược quyết định điểm phẩm), nguyên liệu phụ, số ngày luyện, số viên một mẻ, giá bán gốc,
-    /// giá mua đan phương (0 là có sẵn), bản nguyên và trung thành khi dùng làm thưởng cho linh dân.
+    /// giá mua đan phương (0 là có sẵn), bản nguyên và chăm chỉ khi dùng làm thưởng cho linh dân.
     /// Phần Tiểu Thế Giới (tieu-the-gioi.md mục 5): cấp Lõi mở đan phương (mua, luyện); cấp Lõi từ đó mẻ mới ra được Cực phẩm (0 là luôn được);
     /// công dụng với nhân vật (Use: mp hồi nội lực, stat cộng vĩnh viễn phần trăm chỉ số Stat, xp kinh nghiệm, pts điểm tiềm năng; null là chưa
     /// có); Pts điểm tiềm năng mỗi viên; Rare khác 0 là đan chỉ thành khi mẻ đạt Cực phẩm và qua thêm xác suất này; Art như của cây
@@ -107,7 +107,7 @@ namespace LacKiem.Data
         /// Giới (cấp Thế Lực 1, 2, 3 thành Lõi cấp 1, 3, 5; thưởng đơn ủy thác thành bản nguyên); 4 thêm phần đan đã dùng (Pill, Ngo, TuViDay, TuViN); 5 thêm Khí Phường (Forge, Made); 6 thêm Khai ngộ (Than, Manh, Slots, Rolls,
         /// RollDay, RollBuy) và cờ đã xem màn mở đầu (Seen)
         /// </summary>
-        public const double STATE_V = 6;
+        public const double STATE_V = 7;
         /// <summary>Số ngày nhật ký giữ lại</summary>
         public const int LOG_DAYS = 30;
 
@@ -271,9 +271,41 @@ namespace LacKiem.Data
         /// <summary>Bản nguyên (trước là uy vọng): luyện thành 1 mẻ, cộng thêm khi ra Thượng phẩm, Cực phẩm; hóa sinh một linh dân</summary>
         public const double UY_BREW = 1, UY_THUONG = 3, UY_CUC = 10, UY_RECRUIT = 5;
 
-        /// <summary>Chỉ số linh dân: linh căn, ngộ tính, thể lực ngẫu nhiên STAT_MIN..STAT_MAX; trung thành ban đầu, tối đa, mốc cảnh báo</summary>
+        /// <summary>
+        /// Chỉ số linh dân: linh căn, ngộ tính, thể lực ngẫu nhiên STAT_MIN..STAT_MAX; chăm chỉ ban đầu, tối đa, mốc cảnh báo. Chăm chỉ thay
+        /// trung thành từ 25/12/2026 (tên LOYAL và trường Loyal của save giữ nguyên)
+        /// </summary>
         public const int STAT_MIN = 20, STAT_MAX = 80;
         public const double LOYAL_START = 60, LOYAL_MAX = 100, LOYAL_WARN = 20;
+        /// <summary>
+        /// Chăm chỉ (chủ dự án 25/12/2026): linh dân không bao giờ bỏ đi; mỗi ngày làm việc trừ DILIGENT_WORK, thiếu lương trừ WAGE_MISS; về 0
+        /// thì lười biếng (ở lại nhưng không làm việc, không luyện tay nghề, không lên cấp). Cho ăn (FEED), thưởng đan, đáp ứng tâm nguyện
+        /// thì hồi. Tự cho ăn (TlState.AutoFeed): mỗi ngày con nào dưới AUTO_FEED_AT thì ăn một món giá bán thấp nhất trong Kho
+        /// </summary>
+        public const double DILIGENT_WORK = 2, AUTO_FEED_AT = 50;
+        /// <summary>Món ăn của linh dân và chăm chỉ hồi mỗi món: cây (mọi bậc, khóa HerbKey) hay sản vật (Good, khóa GoodKey)</summary>
+        public static readonly (string Id, bool Good, double Val)[] FEED =
+        {
+            ("thanh_linh_thao", false, 5), ("tu_linh_hoa", false, 12), ("huyet_sam", false, 20), ("kim_cot_thao", false, 25),
+            ("truc_co_qua", false, 30), ("long_nha_qua", false, 40), ("ke_noan", true, 15), ("loc_nhung", true, 40),
+        };
+        /// <summary>Chăm chỉ một món trong kho hồi khi cho ăn; 0 là không ăn được</summary>
+        public static double FeedVal(string key)
+        {
+            if (key == null) return 0;
+            if (key.StartsWith("sv_")) { string id = key.Substring(3); foreach (var f in FEED) if (f.Good && f.Id == id) return f.Val; return 0; }
+            var (cid, n) = Split(key); if (n < 0) return 0;
+            foreach (var f in FEED) if (!f.Good && f.Id == cid) return f.Val;
+            return 0;
+        }
+        /// <summary>
+        /// Cấp linh dân (chủ dự án 25/12/2026): 1 tới LV_MAX; mỗi ngày làm việc +1 kinh nghiệm, cấp n lên n + 1 cần LV_EXP_K × n; mỗi cấp
+        /// trên 1 thêm LV_BONUS cơ hội ra thêm 1 khi thu hoạch, hái thuốc, đào khoáng, nhặt sản vật. Kỹ năng bị động mở ở cấp 5, 10, 15, 20
+        /// làm ở vòng sau
+        /// </summary>
+        public const double LV_MAX = 20, LV_EXP_K = 10, LV_BONUS = 0.03;
+        public static double LvNeed(double lvl) => LV_EXP_K * lvl;
+        public static double LvBonus(double lvl) => LV_BONUS * Math.Max(0, lvl - 1);
         /// <summary>
         /// Linh dân chờ hóa sinh ở Linh dân cư (docs/thiet-ke/tieu-the-gioi.md mục 1): số người, tự ra lượt mới sau mỗi CANDIDATE_DAYS ngày;
         /// muốn ra lượt mới sớm thì trả RerollFee nguyên khí, cảnh càng cao càng đắt. Chỉ số ba người cộng STAT_REALM mỗi cảnh (cả sàn và trần, trần
@@ -287,7 +319,7 @@ namespace LacKiem.Data
         /// <summary>Phí hóa sinh = 20 + tổng ba chỉ số đầu ÷ 5, làm tròn xuống</summary>
         public static double RecruitFee(double root, double wit, double body) => 20 + Math.Floor((root + wit + body) / 5);
 
-        /// <summary>Lương mỗi ngày mỗi người; đủ lương WAGE_STREAK ngày liên tiếp +1 trung thành, thiếu một ngày WAGE_MISS</summary>
+        /// <summary>Lương mỗi ngày mỗi người; đủ lương WAGE_STREAK ngày liên tiếp +1 chăm chỉ, thiếu một ngày −WAGE_MISS</summary>
         public const double WAGE = 2, WAGE_UP = 1, WAGE_MISS = 5;
         public const int WAGE_STREAK = 5;
         /// <summary>Mỗi linh dân nhận một viên đan thưởng mỗi GIFT_DAYS ngày</summary>
@@ -320,7 +352,7 @@ namespace LacKiem.Data
         public const double GIFT_STAT = 1, GIFT_POT = 5;
         /// <summary>
         /// Tâm nguyện linh dân (agent thêm 24/12/2026): mỗi ngày linh dân chưa có tâm nguyện có WISH_P cơ hội nảy một, cách lần trước ít nhất
-        /// WISH_GAP ngày; hạn WISH_DAYS ngày. Đáp ứng thì trung thành +WISH_LOYAL; từ chối −WISH_DECLINE; để quá hạn −WISH_EXPIRE
+        /// WISH_GAP ngày; hạn WISH_DAYS ngày. Đáp ứng thì chăm chỉ +WISH_LOYAL; từ chối −WISH_DECLINE; để quá hạn −WISH_EXPIRE
         /// </summary>
         public const double WISH_P = 0.04, WISH_LOYAL = 10, WISH_DECLINE = 3, WISH_EXPIRE = 6;
         public const int WISH_GAP = 10, WISH_DAYS = 5;

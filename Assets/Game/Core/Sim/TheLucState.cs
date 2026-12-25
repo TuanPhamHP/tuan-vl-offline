@@ -18,6 +18,8 @@ namespace LacKiem.Sim
         /// <summary>Số điểm tiềm năng Lõi đã cộng cho nhân vật (mỗi cấp Lõi 1 điểm): tẩy điểm, trùng sinh trả lại đúng số này</summary>
         public double Pts;
         public bool AutoBuy;
+        /// <summary>Tự cho linh dân dưới TheLuc.AUTO_FEED_AT chăm chỉ ăn một món trong kho mỗi ngày (bản 7, mặc định bật)</summary>
+        public bool AutoFeed;
         /// <summary>Ngày Thế Lực đã qua và số giây chơi đã tích chưa đủ một ngày</summary>
         public double Day, Secs;
         /// <summary>Trạng thái bộ sinh số riêng của ba hệ thống (mulberry32)</summary>
@@ -146,7 +148,7 @@ namespace LacKiem.Sim
     }
 
     /// <summary>
-    /// Một đệ tử (hay ứng viên): linh căn, ngộ tính, thể lực, trung thành; việc đang làm và việc mới (đổi có hiệu lực từ ngày sau); số ngày
+    /// Một đệ tử (hay ứng viên): linh căn, ngộ tính, thể lực, chăm chỉ (trường Loyal, trước là trung thành); việc đang làm và việc mới (đổi có hiệu lực từ ngày sau); số ngày
     /// còn bị thương; ngày đã đi của chuyến hái thuốc; số ngày đủ lương liên tiếp; ngày nhận đan thưởng gần nhất (−1 là chưa nhận)
     /// </summary>
     public class TlDisciple
@@ -155,6 +157,8 @@ namespace LacKiem.Sim
         public string Name;
         public bool Female;
         public double Root, Wit, Body, Loyal;
+        /// <summary>Cấp (1 tới TheLuc.LV_MAX) và kinh nghiệm đã tích cho cấp kế (bản 7)</summary>
+        public double Lvl, LvExp;
         public string Job, NextJob;
         public double Hurt, Trip, Paid, GiftDay;
         /// <summary>Tiềm năng (trần của ba chỉ số), điểm luyện đã tích cho lần lên tay nghề kế của chỉ số theo việc</summary>

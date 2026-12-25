@@ -380,12 +380,17 @@ namespace LacKiem.Runtime.UI
                 c.Add(Pic(PortraitOf(d), 70, 96));
                 var ic = JobIcon(d.Job); if (ic != null) { var j = Pic(ic, 34, 34); j.style.position = Position.Absolute; j.style.right = 6; j.style.top = 6; c.Add(j); }
                 if (d.Wish != null) { var w = Txt("!", 22, "#ffd860", true); w.style.position = Position.Absolute; w.style.left = 10; w.style.top = 4; c.Add(w); }
-                c.Add(Txt(d.Name, 17, TEXT, true)); c.RegisterCallback<ClickEvent>(_ => Pick(() => selDisc = id)); list.Add(c);
+                // Lười biếng thấy ngay trên ô, không phải bấm vào từng người (chủ dự án 25/12/2026)
+                if (d.Loyal <= 0) { var lz = Txt("Lười", 17, BAD, true); lz.style.position = Position.Absolute; lz.style.left = 8; lz.style.top = 74; c.Add(lz); }
+                c.Add(Txt(d.Name, 17, TEXT, true));
+                c.Add(Txt($"Cấp {Fmt.Num(d.Lvl)} · chăm {Fmt.Num(d.Loyal)}", 15, d.Loyal < TL.LOYAL_WARN ? BAD : DIM));
+                c.RegisterCallback<ClickEvent>(_ => Pick(() => selDisc = id)); list.Add(c);
             }
             body.Add(list);
             var sd = TlDiscOf(t, selDisc); if (sd == null) return;
             var b = Block();
-            var hr = Row(); hr.Add(Title(sd.Name, 24)); hr.Add(Txt($"  trung thành {Fmt.Num(sd.Loyal)}/{Fmt.Num(TL.LOYAL_MAX)}" + (sd.Hurt > 0 ? $" · bị thương {Fmt.Num(sd.Hurt)} ngày" : "") + (sd.Rest > 0 ? $" · nghỉ phép {Fmt.Num(sd.Rest)} ngày" : ""), 18, sd.Loyal < TL.LOYAL_WARN ? BAD : DIM)); b.Add(hr);
+            string lv = sd.Lvl >= TL.LV_MAX ? $"cấp {Fmt.Num(sd.Lvl)} (tối đa)" : $"cấp {Fmt.Num(sd.Lvl)} ({Fmt.Num(sd.LvExp)}/{Fmt.Num(TL.LvNeed(sd.Lvl))} ngày)";
+            var hr = Row(); hr.Add(Title(sd.Name, 24)); hr.Add(Txt($"  {lv} · chăm chỉ {Fmt.Num(sd.Loyal)}/{Fmt.Num(TL.LOYAL_MAX)}" + (sd.Loyal <= 0 ? " · lười biếng" : "") + (sd.Hurt > 0 ? $" · bị thương {Fmt.Num(sd.Hurt)} ngày" : "") + (sd.Rest > 0 ? $" · nghỉ phép {Fmt.Num(sd.Rest)} ngày" : ""), 18, sd.Loyal < TL.LOYAL_WARN ? BAD : DIM)); b.Add(hr);
             b.Add(Txt($"Linh căn {Fmt.Num(sd.Root)} · ngộ tính {Fmt.Num(sd.Wit)} · thể lực {Fmt.Num(sd.Body)} · tiềm năng {Fmt.Num(sd.Pot)}", 19));
             var jr = Row(true); jr.style.marginTop = 8;
             foreach (var j in TL.JOBS)
@@ -403,6 +408,24 @@ namespace LacKiem.Runtime.UI
                 wr.Add(Confirm("tu" + sd.Id, "nut_nho", "Từ chối", "Bấm lần nữa: từ chối tâm nguyện", () => g.TlWishDecline(sd.Id)));
                 wb.Add(wr); body.Add(wb);
             }
+            // Cho ăn: mỗi món ăn được có trong kho một ô (cây lấy bậc thấp nhất), ghi chăm chỉ hồi; công tắc tự cho ăn khi dưới AUTO_FEED_AT
+            var fb = Block(); var fh = Row(); fh.style.justifyContent = Justify.SpaceBetween; fh.style.alignItems = Align.Center;
+            fh.Add(Txt("Cho ăn", 20, TITLE, true));
+            fh.Add(IconBtn("nut_uong", t.AutoFeed ? "Tự ăn: bật" : "Tự ăn: tắt", () => Do(() => { g.TlSetAutoFeed(!t.AutoFeed); return null; }, t.AutoFeed ? "Đã tắt tự cho ăn." : "Đã bật tự cho ăn."), Say, main: t.AutoFeed,
+                full: $"Tự cho ăn: linh dân dưới {Fmt.Num(TL.AUTO_FEED_AT)} chăm chỉ mỗi ngày tự ăn một món rẻ nhất trong kho"));
+            fb.Add(fh);
+            var fr = Row(true); fr.style.marginTop = 6;
+            foreach (var f in TL.FEED)
+            {
+                string key = null;
+                if (f.Good) { if (g.TlCount(TL.GoodKey(f.Id)) >= 1) key = TL.GoodKey(f.Id); }
+                else for (int q = 0; q < TL.GRADES.Length && key == null; q++) if (g.TlCount(TL.HerbKey(f.Id, q)) >= 1) key = TL.HerbKey(f.Id, q);
+                if (key == null) continue; var fk = key;
+                var cell = Cell(ArtOf(key), f.Good ? -1 : TL.Split(key).lvl, $"+{Fmt.Num(f.Val)}", 84);
+                cell.RegisterCallback<ClickEvent>(_ => Do(() => g.TlFeed(sd.Id, fk), $"Đã cho {sd.Name} ăn {TL.ItemName(fk)}.")); fr.Add(cell);
+            }
+            if (fr.childCount == 0) fr.Add(Txt("Kho chưa có đồ ăn: Thanh Linh Thảo, Tụ Linh Hoa, Linh Kê Noãn, Lộc Nhung…", 18, DIM));
+            fb.Add(fr); body.Add(fb);
             var gb = Block(); gb.Add(Txt("Thưởng đan", 20, TITLE, true)); var gr = Row(true); gr.style.marginTop = 6;
             foreach (var r in TL.RECIPES)
             {

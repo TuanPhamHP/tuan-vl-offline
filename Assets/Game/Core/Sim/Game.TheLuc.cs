@@ -37,7 +37,7 @@ namespace LacKiem.Sim
             int h = 0; unchecked { foreach (var ch in C.Name ?? "") h = h * 31 + ch; }
             var t = new TlState
             {
-                V = STATE_V, Lvl = 1, Lt = START_LT, AutoBuy = true, Craft = 1, Furnace = 1, NextId = 1,
+                V = STATE_V, Lvl = 1, Lt = START_LT, AutoBuy = true, AutoFeed = true, Craft = 1, Furnace = 1, NextId = 1,
                 Rng = Js.ToUint32(0x71ea + (h & 0xfffff) + Math.Floor(C.Epoch / 1000) % 1e7),
                 Plots = new List<TlPlot>(), Recipes = new List<string>(), Disciples = new List<TlDisciple>(), Candidates = new List<TlDisciple>(),
                 Store = new JsMap<double>(), Log = new List<TlLog>(), Beasts = new List<TlBeast>(), Orders = new List<TlOrder>(), Pill = new JsMap<double>(), Made = new List<Item>(),
@@ -85,6 +85,8 @@ namespace LacKiem.Sim
                 double old = Math.Floor(Safe(t.Lvl, 1, 3)); t.Lvl = old <= 1 ? 1 : old == 2 ? 3 : 5;
                 if (t.Orders != null) foreach (var o in t.Orders) if (o != null) o.Uy *= ORDER_BN_K;
             }
+            // Bản 7: chăm chỉ thay trung thành, linh dân có cấp (FixD), tự cho ăn mặc định bật
+            if (!(t.V >= 7)) t.AutoFeed = true;
             if (!(t.V >= STATE_V)) t.V = STATE_V;
             t.Lvl = Math.Floor(Safe(t.Lvl, 1, CORE_MAX)); t.Uy = Safe(t.Uy, 0, 1e15); t.Lt = Safe(t.Lt, 0, 1e15); t.Pts = Math.Floor(Safe(t.Pts, 0, CORE_MAX));
             t.Day = Math.Floor(Safe(t.Day, 0, 1e9)); t.Secs = Safe(t.Secs, 0, SECONDS_PER_DAY); t.Refresh = Safe(t.Refresh, 0, 1e9);
@@ -129,6 +131,7 @@ namespace LacKiem.Sim
                     if (!(d.Pot > 0)) d.Pot = Math.Min(100, top + (POT_MIN + POT_MAX) / 2);
                     d.Pot = Math.Max(top, Safe(d.Pot, 1, 100)); d.Exp = Safe(d.Exp, 0, 1e6);
                     d.Rest = Math.Floor(Safe(d.Rest, 0, WISH_REST)); d.WishLast = Safe(d.WishLast, 0, 1e9); d.WishDue = Safe(d.WishDue, 0, 1e9); d.WishN = Safe(d.WishN, 0, 1e6);
+                    d.Lvl = Math.Floor(Safe(d.Lvl, 1, LV_MAX)); d.LvExp = Safe(d.LvExp, 0, 1e6);
                     if (d.Wish != null && !TlWishOk(d)) { d.Wish = null; d.WishItem = null; bad++; }
                 }
             }
@@ -164,27 +167,26 @@ namespace LacKiem.Sim
         /* ---------------- Một ngày (mục 2.1) ---------------- */
 
         /// <summary>
-        /// Xử lý trọn một ngày theo thứ tự bắt buộc: việc mới có hiệu lực; 1 lương, trung thành, rời đi; 2 hồi phục; 3 cây lớn, sâu bệnh, trộm;
-        /// 4 linh dân làm việc; 5 lò đan; 6 nhật ký (cắt dòng cũ), ứng viên làm mới mỗi 30 ngày
+        /// Xử lý trọn một ngày theo thứ tự bắt buộc: việc mới có hiệu lực; 1 lương, chăm chỉ, tự cho ăn (linh dân không bao giờ bỏ đi); 2 hồi
+        /// phục; 3 cây lớn, sâu bệnh, trộm; 4 linh dân làm việc (người lười biếng nghỉ), lên cấp; 5 lò đan; 6 nhật ký (cắt dòng cũ), ứng viên
+        /// làm mới mỗi 30 ngày
         /// </summary>
         void TlDay()
         {
             var t = TL; t.Day++;
             foreach (var d in t.Disciples) if (d.NextJob != null) { d.Job = d.NextJob; d.NextJob = null; d.Exp = 0; }
+            // Chăm chỉ đầu ngày, để cuối ngày báo người vừa thành lười biếng
+            var lazy0 = new List<bool>(t.Disciples.Count); foreach (var d in t.Disciples) lazy0.Add(d.Loyal <= 0);
             // 1. Lương theo thứ tự gia nhập, không trả một phần
             foreach (var d in t.Disciples)
             {
                 double before = d.Loyal;
                 if (t.Lt >= WAGE) { t.Lt -= WAGE; d.Paid++; if (d.Paid >= WAGE_STREAK) { d.Loyal = Math.Min(LOYAL_MAX, d.Loyal + WAGE_UP); d.Paid = 0; } }
-                else { d.Loyal = Math.Max(0, d.Loyal - WAGE_MISS); d.Paid = 0; TlLog("detu", $"Không đủ nguyên khí trả lương cho {d.Name}, trung thành còn {Js.Num(d.Loyal)}."); }
-                if (before >= LOYAL_WARN && d.Loyal < LOYAL_WARN && d.Loyal > 0) TlLog("detu", $"{d.Name} bất mãn, trung thành chỉ còn {Js.Num(d.Loyal)}.");
+                else { d.Loyal = Math.Max(0, d.Loyal - WAGE_MISS); d.Paid = 0; TlLog("detu", $"Không đủ nguyên khí trả lương cho {d.Name}, chăm chỉ còn {Js.Num(d.Loyal)}."); }
+                if (before >= LOYAL_WARN && d.Loyal < LOYAL_WARN && d.Loyal > 0) TlLog("detu", $"{d.Name} uể oải, chăm chỉ chỉ còn {Js.Num(d.Loyal)}.");
             }
-            for (int i = t.Disciples.Count - 1; i >= 0; i--)
-            {
-                var d = t.Disciples[i]; if (d.Loyal > 0) continue;
-                t.Disciples.RemoveAt(i); TlLog("detu", $"{d.Name} đã bỏ Tiểu Thế Giới ra đi.");
-                Log($"Linh dân {d.Name} bỏ Tiểu Thế Giới ra đi vì trung thành về 0.", "bad");
-            }
+            // Tự cho ăn: con nào dưới AUTO_FEED_AT thì ăn một món rẻ nhất trong kho
+            if (t.AutoFeed) foreach (var d in t.Disciples) if (d.Loyal < AUTO_FEED_AT) TlEat(d, TlCheapFood());
             // 2. Hồi phục: đang nghỉ thì nhanh gấp đôi
             foreach (var d in t.Disciples) if (d.Hurt > 0) d.Hurt = Math.Max(0, d.Hurt - (d.Job == "nghi" ? 2 : 1));
             // 3. Cây lớn thêm một ngày theo thời tiết, sâu bệnh, trộm (canh gác: người có thể lực cao nhất). Nắng hạn: ô không có linh dân
@@ -215,17 +217,20 @@ namespace LacKiem.Sim
                     { p.Stolen = true; TlLog("dien", $"Ô {i + 1}: trộm lẻn vào hái mất nửa {c.Name}."); }
                 }
             }
-            // 4. Linh dân làm việc (người đang bị thương nghỉ), luyện tay nghề; chăn nuôi chỉ tính người có thể lực cao nhất
+            // 4. Linh dân làm việc (người đang bị thương, nghỉ phép, lười biếng thì nghỉ), luyện tay nghề, mất chăm chỉ, lên cấp; chăn nuôi chỉ
+            // tính người có thể lực cao nhất
             int farmer = 0; TlDisciple herder = null;
             foreach (var d in t.Disciples)
             {
                 if (d.Hurt > 0) continue;
                 if (d.Rest > 0) { d.Rest--; continue; }
+                if (d.Loyal <= 0) continue;
                 if (d.Job == "trong") { TlFarm(d, farmer * FARM_PLOTS); farmer++; }
                 else if (d.Job == "hai") TlHerb(d);
                 else if (d.Job == "nuoi" && (herder == null || d.Body > herder.Body)) herder = d;
                 else if (d.Job == "khai") TlMine(d);
                 TlPractice(d);
+                if (d.Job != "nghi") { d.Loyal = Math.Max(0, d.Loyal - DILIGENT_WORK); TlLevel(d); }
             }
             if (herder != null) TlHerd(herder);
             // 4b. Linh thú ăn ở máng, lớn, ra sản vật; đói quá lâu thì bỏ chuồng
@@ -241,10 +246,16 @@ namespace LacKiem.Sim
             {
                 if (d.Wish != null && t.Day > d.WishDue)
                 {
-                    d.Loyal = Math.Max(0, d.Loyal - WISH_EXPIRE); TlLog("detu", $"{d.Name} thất vọng vì tâm nguyện không ai đoái hoài, trung thành −{Js.Num(WISH_EXPIRE)}.");
+                    d.Loyal = Math.Max(0, d.Loyal - WISH_EXPIRE); TlLog("detu", $"{d.Name} thất vọng vì tâm nguyện không ai đoái hoài, chăm chỉ −{Js.Num(WISH_EXPIRE)}.");
                     d.Wish = null; d.WishItem = null; d.WishLast = t.Day;
                 }
                 else if (d.Wish == null && t.Day - d.WishLast >= WISH_GAP && TlNext() < WISH_P) TlNewWish(d);
+            }
+            for (int i = 0; i < t.Disciples.Count && i < lazy0.Count; i++)
+            {
+                var d = t.Disciples[i]; if (lazy0[i] || d.Loyal > 0) continue;
+                TlLog("detu", $"{d.Name} lười biếng, nằm ườn không chịu làm việc. Cho ăn hay thưởng đan để chăm chỉ lại.");
+                Log($"Tiểu Thế Giới: linh dân {d.Name} lười biếng, không chịu làm việc. Cho ăn hay thưởng đan để chăm chỉ lại.", "bad");
             }
             // Ủy thác: đơn quá hạn thì bỏ, còn chỗ thì cứ ORDER_GAP ngày thêm một đơn
             for (int i = t.Orders.Count - 1; i >= 0; i--) if (t.Day > t.Orders[i].Due) { TlLog("the_luc", $"Đơn ủy thác của {t.Orders[i].From} đã quá hạn."); t.Orders.RemoveAt(i); }
@@ -273,7 +284,7 @@ namespace LacKiem.Sim
                     var c = Crop(p.Crop);
                     if (GradeOf(p.Age, c.Ripe) >= p.OrderGrade)
                     {
-                        int g = GradeOf(p.Age, c.Ripe), n = TlReap(p, d.Root * FARM_BONUS_K / 100);
+                        int g = GradeOf(p.Age, c.Ripe), n = TlReap(p, d.Root * FARM_BONUS_K / 100 + LvBonus(d.Lvl));
                         TlLog("dien", $"Ô {i + 1}: {d.Name} thu {n} {c.Name} ({GRADES[g].Name}).");
                     }
                 }
@@ -294,7 +305,7 @@ namespace LacKiem.Sim
             d.Trip = 0;
             if (TlNext() < Math.Max(INJURE_MIN, INJURE_BASE - d.Body / INJURE_DIV) / 100)
             { d.Hurt = INJURE_DAYS; TlLog("detu", $"{d.Name} bị thương khi hái thuốc, nghỉ {INJURE_DAYS} ngày."); return; }
-            int n = TlInt(HERB_MIN, HERB_MAX); StoreAdd(HerbKey("thanh_linh_thao", 0), n);
+            int n = TlInt(HERB_MIN, HERB_MAX) + (TlNext() < LvBonus(d.Lvl) ? 1 : 0); StoreAdd(HerbKey("thanh_linh_thao", 0), n);
             bool tu = TlNext() < HERB_TU_P; if (tu) StoreAdd(HerbKey("tu_linh_hoa", 0), 1);
             TlLog("detu", $"{d.Name} hái về {n} Thanh Linh Thảo" + (tu ? " và 1 Tụ Linh Hoa." : "."));
         }
@@ -303,7 +314,7 @@ namespace LacKiem.Sim
         void TlHerd(TlDisciple d)
         {
             var t = TL; if (t.Beasts.Count == 0) return;
-            double fed = TlFill(), got = TlGather(d.Body * HERD_BONUS_K / 100);
+            double fed = TlFill(), got = TlGather(d.Body * HERD_BONUS_K / 100 + LvBonus(d.Lvl));
             if (fed > 0 || got > 0) TlLog("nuoi", $"{d.Name}" + (fed > 0 ? $" đổ {Js.Num(fed)} khẩu phần vào máng" : "") + (fed > 0 && got > 0 ? "," : "") + (got > 0 ? $" nhặt {Js.Num(got)} sản vật" : "") + ".");
             if (t.Trough < TlEatPerDay()) TlLog("nuoi", $"Kho hết {Crop(FOOD).Name}, máng ăn sắp cạn.");
         }
@@ -371,8 +382,36 @@ namespace LacKiem.Sim
         public static double TlStat(TlDisciple d, string st) => st == "root" ? d.Root : st == "wit" ? d.Wit : st == "body" ? d.Body : 0;
         static void TlSetStat(TlDisciple d, string st, double v) { v = Math.Min(100, v); if (st == "root") d.Root = v; else if (st == "wit") d.Wit = v; else if (st == "body") d.Body = v; }
 
-        /// <summary>Linh dân đang làm việc được: không bị thương, không nghỉ phép</summary>
-        static bool TlActive(TlDisciple d) => d.Hurt <= 0 && d.Rest <= 0;
+        /// <summary>Linh dân đang làm việc được: không bị thương, không nghỉ phép, không lười biếng (chăm chỉ còn trên 0)</summary>
+        static bool TlActive(TlDisciple d) => d.Hurt <= 0 && d.Rest <= 0 && d.Loyal > 0;
+
+        /// <summary>Một ngày làm việc: +1 kinh nghiệm; đủ LvNeed thì lên cấp (tối đa LV_MAX)</summary>
+        void TlLevel(TlDisciple d)
+        {
+            if (d.Lvl >= LV_MAX || ++d.LvExp < LvNeed(d.Lvl)) return;
+            d.LvExp = 0; d.Lvl++;
+            TlLog("detu", $"{d.Name} lên cấp {Js.Num(d.Lvl)}" + (d.Lvl >= LV_MAX ? " (tối đa)." : "."));
+            Log($"Tiểu Thế Giới: linh dân {d.Name} lên cấp {Js.Num(d.Lvl)}.", "good");
+        }
+
+        /// <summary>Món ăn giá bán thấp nhất đang có trong kho (cây bậc thấp trước); null là kho hết đồ ăn</summary>
+        string TlCheapFood()
+        {
+            string best = null; double bp = double.MaxValue;
+            foreach (var f in FEED)
+            {
+                if (f.Good) { string k = GoodKey(f.Id); if (TL.Store[k] >= 1 && SellPrice(k) < bp) { bp = SellPrice(k); best = k; } continue; }
+                for (int g = 0; g < GRADES.Length; g++) { string k = HerbKey(f.Id, g); if (TL.Store[k] >= 1 && SellPrice(k) < bp) { bp = SellPrice(k); best = k; } }
+            }
+            return best;
+        }
+
+        /// <summary>Ăn một món key trong kho: trừ kho, cộng chăm chỉ theo FeedVal (tối đa LOYAL_MAX); false nếu không ăn được</summary>
+        bool TlEat(TlDisciple d, string key)
+        {
+            double v = FeedVal(key); if (!(v > 0) || TL.Store[key] < 1 || d.Loyal >= LOYAL_MAX) return false;
+            StoreTake(key, 1); d.Loyal = Math.Min(LOYAL_MAX, d.Loyal + v); return true;
+        }
 
         /// <summary>Tâm nguyện hợp lệ: đan phương có thật, việc có thật, số tiền dương</summary>
         static bool TlWishOk(TlDisciple d) => d.Wish switch
@@ -528,7 +567,7 @@ namespace LacKiem.Sim
             if (k == 0) return;
             double tot = Math.Pow(2, k) - 1, roll = TlNext() * tot; int pick = k - 1;
             for (int i = 0; i < k; i++) { roll -= Math.Pow(2, k - 1 - i); if (roll < 0) { pick = i; break; } }
-            int n = TlInt(MINE_MIN, MINE_MAX) + (int)Math.Floor(d.Body / MINE_DIV); var od = ORES[pick];
+            int n = TlInt(MINE_MIN, MINE_MAX) + (int)Math.Floor(d.Body / MINE_DIV) + (TlNext() < LvBonus(d.Lvl) ? 1 : 0); var od = ORES[pick];
             StoreAdd(OreKey(od.Id), n); TlLog("detu", $"{d.Name} đào được {n} {od.Name}.");
         }
 
@@ -596,7 +635,7 @@ namespace LacKiem.Sim
                 t.Candidates.Add(new TlDisciple
                 {
                     Id = t.NextId++, Female = f, Name = TlPick(HO) + " " + TlPick(f ? TEN_NU : TEN_NAM),
-                    Root = TlInt(lo, hi), Wit = TlInt(lo, hi), Body = TlInt(lo, hi), Loyal = LOYAL_START,
+                    Root = TlInt(lo, hi), Wit = TlInt(lo, hi), Body = TlInt(lo, hi), Loyal = LOYAL_START, Lvl = 1,
                     Job = JOB_NEW, GiftDay = -1,
                 });
                 var d = t.Candidates[i]; d.Pot = Math.Min(100, Math.Max(d.Root, Math.Max(d.Wit, d.Body)) + TlInt(POT_MIN, POT_MAX));
@@ -607,7 +646,7 @@ namespace LacKiem.Sim
 
         /// <summary>
         /// Có việc cần người chơi ở Tiểu Thế Giới (chấm đỏ trên nút HUD): ô chín, ô sâu bệnh, lò trống mà đủ nguyên liệu Hồi Khí Đan, linh dân sắp
-        /// bỏ đi vì trung thành thấp, linh thú đói hay đầy sản vật, máng không đủ cho ngày mai, đơn ủy thác giao được
+        /// lười biếng hay chăm chỉ thấp, linh thú đói hay đầy sản vật, máng không đủ cho ngày mai, đơn ủy thác giao được
         /// </summary>
         public bool TlAttention()
         {
@@ -676,6 +715,8 @@ namespace LacKiem.Sim
 
         /// <summary>Công tắc cho linh dân tự mua hạt khi hết</summary>
         public void TlSetAutoBuy(bool on) { if (TL == null || TL.AutoBuy == on) return; TL.AutoBuy = on; TlTouch(); }
+        /// <summary>Bật, tắt tự cho linh dân ăn khi chăm chỉ dưới AUTO_FEED_AT</summary>
+        public void TlSetAutoFeed(bool on) { if (TL == null || TL.AutoFeed == on) return; TL.AutoFeed = on; TlTouch(); }
 
         /// <summary>Bón Linh Phì cho ô đang lớn hay đã chín: FERT_DAYS ngày tới cây tăng 2 ngày tuổi mỗi ngày; ô còn phì thì chưa bón thêm được</summary>
         public string TlFertilize(double plot)
@@ -984,7 +1025,7 @@ namespace LacKiem.Sim
             return null;
         }
 
-        /// <summary>Đáp ứng tâm nguyện: đưa viên đan phẩm thấp nhất, đưa tiền, cho nghỉ phép, đổi việc (từ ngày sau); trung thành +WISH_LOYAL</summary>
+        /// <summary>Đáp ứng tâm nguyện: đưa viên đan phẩm thấp nhất, đưa tiền, cho nghỉ phép, đổi việc (từ ngày sau); chăm chỉ +WISH_LOYAL</summary>
         public string TlWishDo(double id)
         {
             var why = TlWishWhy(id); if (why != null) return why;
@@ -994,16 +1035,35 @@ namespace LacKiem.Sim
             else if (d.Wish == "nghi") d.Rest = WISH_REST;
             else if (d.Wish == "viec") d.NextJob = d.WishItem == d.Job ? null : d.WishItem;
             d.Loyal = Math.Min(LOYAL_MAX, d.Loyal + WISH_LOYAL); d.Wish = null; d.WishItem = null; d.WishLast = TL.Day;
-            TlLog("detu", $"Toại nguyện {d.Name} ({text}), trung thành +{Js.Num(WISH_LOYAL)}."); TlTouch(); return null;
+            TlLog("detu", $"Toại nguyện {d.Name} ({text}), chăm chỉ +{Js.Num(WISH_LOYAL)}."); TlTouch(); return null;
         }
 
-        /// <summary>Từ chối tâm nguyện: trung thành −WISH_DECLINE</summary>
+        /// <summary>Từ chối tâm nguyện: chăm chỉ −WISH_DECLINE</summary>
         public string TlWishDecline(double id)
         {
             var w = TlWhy(); if (w != null) return w;
             var d = TlDisc(id); if (d == null || d.Wish == null) return "Không có tâm nguyện nào.";
             d.Loyal = Math.Max(0, d.Loyal - WISH_DECLINE); d.Wish = null; d.WishItem = null; d.WishLast = TL.Day;
-            TlLog("detu", $"Từ chối tâm nguyện của {d.Name}, trung thành −{Js.Num(WISH_DECLINE)}."); TlTouch(); return null;
+            TlLog("detu", $"Từ chối tâm nguyện của {d.Name}, chăm chỉ −{Js.Num(WISH_DECLINE)}."); TlTouch(); return null;
+        }
+
+        /// <summary>Lý do chưa cho linh dân này ăn món key trong kho được; null là được</summary>
+        public string TlFeedWhy(double id, string key)
+        {
+            var w = TlWhy(); if (w != null) return w;
+            var d = TlDisc(id); if (d == null) return "Không có linh dân này.";
+            if (!(FeedVal(key) > 0)) return "Món này không ăn được.";
+            if (TL.Store[key] < 1) return "Kho không còn món này.";
+            if (d.Loyal >= LOYAL_MAX) return $"{d.Name} đang no, chăm chỉ đã đầy.";
+            return null;
+        }
+
+        /// <summary>Cho linh dân ăn một món trong kho: chăm chỉ cộng theo món (FeedVal), tối đa LOYAL_MAX; người đang lười biếng làm việc lại từ ngày sau</summary>
+        public string TlFeed(double id, string key)
+        {
+            var why = TlFeedWhy(id, key); if (why != null) return why;
+            var d = TlDisc(id); bool lazy = d.Loyal <= 0; TlEat(d, key);
+            TlLog("detu", $"Cho {d.Name} ăn {ItemName(key)}, chăm chỉ +{Js.Num(FeedVal(key))}" + (lazy ? ", hết lười rồi." : ".")); TlTouch(); return null;
         }
 
         /// <summary>Lý do chưa thưởng đan cho linh dân này được; null là được</summary>
@@ -1017,18 +1077,18 @@ namespace LacKiem.Sim
             return null;
         }
 
-        /// <summary>Thưởng một viên đan trong kho cho linh dân: cộng trung thành theo loại đan, tối đa 100</summary>
+        /// <summary>Thưởng một viên đan trong kho cho linh dân: cộng chăm chỉ theo loại đan, tối đa 100</summary>
         public string TlGift(double id, string key)
         {
             var why = TlGiftWhy(id, key); if (why != null) return why;
             var d = TlDisc(id); var (rid, q) = Split(key); var r = Recipe(rid);
             StoreTake(key, 1); d.Loyal = Math.Min(LOYAL_MAX, d.Loyal + r.Gift); d.GiftDay = TL.Day;
             string more = TlGiftMore(d, rid, q, true);
-            TlLog("detu", $"Thưởng {d.Name} một viên {r.Name}, trung thành +{Js.Num(r.Gift)}{more}."); TlTouch(); return null;
+            TlLog("detu", $"Thưởng {d.Name} một viên {r.Name}, chăm chỉ +{Js.Num(r.Gift)}{more}."); TlTouch(); return null;
         }
 
         /// <summary>
-        /// Phần thêm của đan thưởng ngoài trung thành: Tụ Linh Đan cộng chỉ số của việc đang làm (Thượng phẩm trở lên gấp đôi, không vượt tiềm
+        /// Phần thêm của đan thưởng ngoài chăm chỉ: Tụ Linh Đan cộng chỉ số của việc đang làm (Thượng phẩm trở lên gấp đôi, không vượt tiềm
         /// năng), Trúc Cơ Đan cộng tiềm năng; apply false thì chỉ trả dòng mô tả cho giao diện
         /// </summary>
         public string TlGiftMore(TlDisciple d, string recipe, int q, bool apply)
