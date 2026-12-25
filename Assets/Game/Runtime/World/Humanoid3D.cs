@@ -492,6 +492,32 @@ namespace LacKiem.Runtime
         public const string JX = "jx:";
         string[] extraNames; AnimationClip[] extraClips;
 
+        /// <summary>Dáng JX2 của bộ đồ đang mặc (HeroKit.Jx2Body: nam_std, nu_sex); kit khác thì null</summary>
+        public string Jx2BodyKey => ttBody;
+        /// <summary>
+        /// Thêm clip vào đồ thị đang chạy, vai roles[i] (vai đã có thì bỏ): động tác người cưỡi theo thú cưỡi đặc biệt (Jx2MountSet.Rider,
+        /// docs/thiet-ke/thu-cuoi.md mục 12) chỉ có sau khi gói của kiểu thú tải xong. Trả số clip đã thêm
+        /// </summary>
+        public int AddRoles(string[] roles, AnimationClip[] clips)
+        {
+            if (!graph.IsValid() || roles == null || clips == null) return 0;
+            int n0 = inputs.Count, add = 0;
+            for (int i = 0; i < roles.Length && i < clips.Length; i++) if (clips[i] != null && roles[i] != null && !roleIndex.ContainsKey(roles[i])) add++;
+            if (add == 0) return 0;
+            mixer.SetInputCount(n0 + add);
+            var w = new float[n0 + add]; System.Array.Copy(weights, w, Mathf.Min(weights.Length, w.Length)); weights = w;
+            int k = n0;
+            for (int i = 0; i < roles.Length && i < clips.Length; i++)
+            {
+                if (clips[i] == null || roles[i] == null || roleIndex.ContainsKey(roles[i])) continue;
+                var p = AnimationClipPlayable.Create(graph, clips[i]);
+                p.SetApplyFootIK(footIk);
+                graph.Connect(p, 0, mixer, k); mixer.SetInputWeight(k, 0);
+                inputs.Add(p); roleIndex[roles[i]] = k; roleLen[roles[i]] = clips[i].length; k++;
+            }
+            return add;
+        }
+
         void BuildGraph(AnimationClip[] clips)
         {
             var byName = new Dictionary<string, AnimationClip>();

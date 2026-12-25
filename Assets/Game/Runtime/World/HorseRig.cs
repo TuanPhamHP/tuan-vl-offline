@@ -26,11 +26,11 @@ namespace LacKiem.Runtime
         int cur = -1;
         float hold, owed;
 
-        /// <summary>Có động tác ngựa tên này không (tên gốc JX2, không tiền tố)</summary>
         /// <summary>Tên động tác ngựa đang phát (soi lỗi)</summary>
         public string CurName;
         string[] names;
-        public bool Has(string name) => name != null && index.ContainsKey(name);
+        /// <summary>Có động tác ngựa tên này không (tên gốc JX2, không tiền tố; thú cưỡi đặc biệt nhóm mới nhận cả bản tay không cùng hành động)</summary>
+        public bool Has(string name) => name != null && (index.ContainsKey(name) || (Bare(name) is string b && index.ContainsKey(b)));
         public float Len(string name) => name != null && index.TryGetValue(name, out var i) ? (float)inputs[i].GetAnimationClip().length : 0;
 
         /// <summary>Dựng con ngựa kiểu hiển thị model dưới body; thiếu bộ ngựa, kiểu, shader thì trả null (người vẫn cưỡi ngựa vô hình)</summary>
@@ -41,23 +41,42 @@ namespace LacKiem.Runtime
             // Kiểu chưa nhập (lưới khác khung, thiếu texture) thì lấy kiểu đầu có prefab
             if (k < 0 || k >= set.Prefabs.Length || set.Prefabs[k] == null) { k = -1; for (int i = 0; i < set.Prefabs.Length; i++) if (set.Prefabs[i] != null) { k = i; break; } }
             if (k < 0) return null;
-            var shader = Resources.Load<Shader>("LacKiemToon") ?? Shader.Find("LacKiem/Toon");
-            if (shader == null) return null;
-            var r = new HorseRig();
-            var go = Object.Instantiate(set.Prefabs[k], body.transform, false);
-            go.name = "ngua " + model;
-            // Cùng chỗ, cùng hướng, cùng cỡ với lưới người (Humanoid3D đặt lưới người lùi xuống cho chân chạm đất)
-            go.transform.localPosition = body.Model.localPosition; go.transform.localRotation = body.Model.localRotation; go.transform.localScale = body.Model.localScale;
-            r.Go = go;
             var tex = k < set.Tex.Length ? set.Tex[k] : null;
             // Kiểu chưa đọc được texture (mtl khác định dạng): mượn texture của kiểu khác cùng lưới
             if (tex == null) for (int i = 0; i < set.Prefabs.Length && i < set.Tex.Length; i++) if (set.Prefabs[i] == set.Prefabs[k] && set.Tex[i] != null) { tex = set.Tex[i]; break; }
+            return Make(body, set.Prefabs[k], new[] { tex }, set.Names, set.Clips, "ngua " + model);
+        }
+
+        /// <summary>
+        /// Dựng thú cưỡi đặc biệt (Jx2MountSet, docs/thiet-ke/thu-cuoi.md mục 12) dưới body: khung xương riêng của lưới, texture theo
+        /// submesh, clip con thú của kiểu. Cùng gốc tọa độ JX2 với người cưỡi như ngựa chuẩn
+        /// </summary>
+        public static HorseRig Create(Humanoid3D body, Jx2MountSet.Model m)
+        {
+            if (body == null || m == null || m.Prefab == null || body.Model == null) return null;
+            return Make(body, m.Prefab, m.Tex, m.Names, m.Clips, "thu cuoi " + m.Name);
+        }
+
+        /// <summary>Dựng con thú từ prefab: vật liệu toon theo submesh (texture thứ i, thiếu thì texture đầu), đồ thị động tác từ names, clips</summary>
+        static HorseRig Make(Humanoid3D body, GameObject prefab, Texture2D[] texs, string[] names, AnimationClip[] clips, string label)
+        {
+            var shader = Resources.Load<Shader>("LacKiemToon") ?? Shader.Find("LacKiem/Toon");
+            if (shader == null) return null;
+            var r = new HorseRig();
+            var go = Object.Instantiate(prefab, body.transform, false);
+            go.name = label;
+            // Cùng chỗ, cùng hướng, cùng cỡ với lưới người (Humanoid3D đặt lưới người lùi xuống cho chân chạm đất)
+            go.transform.localPosition = body.Model.localPosition; go.transform.localRotation = body.Model.localRotation; go.transform.localScale = body.Model.localScale;
+            r.Go = go;
+            Texture2D first = null;
+            if (texs != null) foreach (var t in texs) if (t != null) { first = t; break; }
             foreach (var smr in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 var mats = new Material[Mathf.Max(1, smr.sharedMesh != null ? smr.sharedMesh.subMeshCount : 1)];
                 for (int i = 0; i < mats.Length; i++)
                 {
                     var m = new Material(shader) { name = "toon ngựa" }; Quality.Toon(m);
+                    var tex = texs != null && i < texs.Length && texs[i] != null ? texs[i] : first;
                     if (tex != null) m.SetTexture("_BaseMap", tex);
                     m.SetColor("_BaseColor", Color.white);
                     // Bờm, đuôi là dải lưới mỏng vẽ sợi bằng alpha của texture: cắt theo alpha, vẽ cả hai mặt
@@ -70,24 +89,24 @@ namespace LacKiem.Runtime
                 smr.updateWhenOffscreen = true;
             }
             var an = go.GetComponentInChildren<Animator>();
-            if (an != null && set.Clips.Length > 0) r.BuildGraph(an, set);
+            if (an != null && names != null && clips != null && clips.Length > 0) r.BuildGraph(an, names, clips);
             return r;
         }
 
-        void BuildGraph(Animator an, Jx2HorseSet set)
+        void BuildGraph(Animator an, string[] names, AnimationClip[] clips)
         {
             an.runtimeAnimatorController = null; an.applyRootMotion = false; an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             graph = PlayableGraph.Create("ngua");
             graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
             var output = AnimationPlayableOutput.Create(graph, "ngua", an);
-            int n = Mathf.Min(set.Names.Length, set.Clips.Length); names = set.Names;
+            int n = Mathf.Min(names.Length, clips.Length); this.names = names;
             mixer = AnimationMixerPlayable.Create(graph, n);
             for (int i = 0; i < n; i++)
             {
-                if (set.Clips[i] == null || index.ContainsKey(set.Names[i])) { inputs.Add(AnimationClipPlayable.Create(graph, new AnimationClip())); continue; }
-                var p = AnimationClipPlayable.Create(graph, set.Clips[i]);
+                if (clips[i] == null || index.ContainsKey(names[i])) { inputs.Add(AnimationClipPlayable.Create(graph, new AnimationClip())); continue; }
+                var p = AnimationClipPlayable.Create(graph, clips[i]);
                 graph.Connect(p, 0, mixer, i); mixer.SetInputWeight(i, 0);
-                inputs.Add(p); index[set.Names[i]] = i;
+                inputs.Add(p); index[names[i]] = i;
             }
             weights = new float[n];
             output.SetSourcePlayable(mixer);
@@ -111,7 +130,7 @@ namespace LacKiem.Runtime
         public void Animate(float dt, string name, string fallback, float rate, bool restart)
         {
             if (!graph.IsValid() || Go == null || !Go.activeSelf) return;
-            if (!index.TryGetValue(name ?? "", out int k) && !index.TryGetValue(fallback ?? "", out k)) { if (index.Count == 0) return; k = cur >= 0 ? cur : 0; }
+            if (!index.TryGetValue(name ?? "", out int k) && !index.TryGetValue(Bare(name) ?? "", out k) && !index.TryGetValue(fallback ?? "", out k)) { if (index.Count == 0) return; k = cur >= 0 ? cur : 0; }
             if (restart || (k != cur && weights[k] < 0.01f)) { inputs[k].SetTime(0); inputs[k].SetDone(false); }
             cur = k; CurName = names != null && k < names.Length ? names[k] : null;
             inputs[k].SetSpeed(rate);
@@ -121,6 +140,20 @@ namespace LacKiem.Runtime
             for (int i = 0; i < weights.Length; i++) mixer.SetInputWeight(i, weights[i] / sum);
             if (hold > 0) { hold -= dt; owed += dt; graph.Evaluate(0); }
             else { graph.Evaluate(dt + owed); owed = 0; }
+        }
+
+        /// <summary>Loại vũ khí trong tên động tác cưỡi (骑马枪奔跑, 双持匕首骑马站立): thú cưỡi đặc biệt nhóm mới chỉ có bản tay không</summary>
+        static readonly string[] ARMS = { "双手类法师", "单手类", "双手类", "双刀", "枪", "弓", "琴" };
+        /// <summary>Tên động tác tay không cùng hành động (骑马枪奔跑 → 骑马空手奔跑, 骑马被击 → 骑马空手被击); không đổi được thì null</summary>
+        public static string Bare(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return null;
+            const string R = "骑马", D = "双持匕首骑马";
+            if (name.StartsWith(D, System.StringComparison.Ordinal)) return R + "空手" + name.Substring(D.Length);
+            if (!name.StartsWith(R, System.StringComparison.Ordinal)) return null;
+            string rest = name.Substring(R.Length);
+            foreach (var a in ARMS) if (rest.StartsWith(a, System.StringComparison.Ordinal)) return R + "空手" + rest.Substring(a.Length);
+            return rest == "被击" ? R + "空手被击" : rest == "死亡" ? R + "空手死亡" : null;
         }
 
         public void Destroy()

@@ -58,6 +58,7 @@ namespace LacKiem.EditorTools
             if (!PackJx2Fx()) return false;
             if (!PackJxMaps()) return false;
             if (!PackJx2Npc()) return false;
+            if (!PackJx2Mounts()) return false;
 
             // Xóa bản cũ: tên tệp là mã băm, không xóa thì tệp cũ bị đẩy lên cùng
             if (Directory.Exists(OUT)) Directory.Delete(OUT, true);
@@ -367,6 +368,49 @@ namespace LacKiem.EditorTools
         /// Gói hiệu ứng chiêu gốc JX2 (Jx2FxImport): mỗi thư mục Assets/Game/Art/Jx2/fx/b&lt;n&gt; một AssetBundle jx2-fx-&lt;n&gt; trong
         /// StreamingAssets, Jx2FxView tải gói nào chiêu cần. Atlas, lưới dùng chung bị chép vào từng gói dùng nó. Máy chưa nhập thì bỏ qua.
         /// </summary>
+        /// <summary>
+        /// Gói thú cưỡi đặc biệt (Jx2MountImport, docs/thiet-ke/thu-cuoi.md mục 12): mỗi kiểu thú một AssetBundle Jx2Mounts.PackOf(kiểu)
+        /// trong StreamingAssets chứa Jx2MountSet của kiểu đó (kéo theo prefab, lưới, texture, clip con thú và clip người cưỡi hai dáng),
+        /// Hero3D tải gói của con đang cưỡi lúc cần. Mỗi gói phải ≤ MOUNT_LIMIT (20 MiB, chừa xa trần 25 MiB của Cloudflare). Máy chưa nhập
+        /// thì bỏ qua. Chỉ đóng gói (đo cỡ): -executeMethod LacKiem.EditorTools.BuildWeb.PackJx2MountsOnly
+        /// </summary>
+        public static void PackJx2MountsOnly() { PackJx2Mounts(); }
+        const long MOUNT_LIMIT = 20L << 20;
+
+        static bool PackJx2Mounts()
+        {
+            string pre = LacKiem.Runtime.Jx2Mounts.PACK, dir = LacKiem.Runtime.Jx2Mounts.DIR;
+            const string SA = "Assets/StreamingAssets";
+            if (Directory.Exists(SA)) foreach (var f in Directory.GetFiles(SA, pre + "*")) File.Delete(f);
+            if (!Directory.Exists(dir)) { Debug.Log("[LacKiem] Không có thú cưỡi đặc biệt JX2, bỏ qua gói."); return true; }
+            var builds = new List<AssetBundleBuild>();
+            foreach (var kind in LacKiem.Data.Mounts.ALL.Select(m => m.Kind).Where(k => !string.IsNullOrEmpty(k)).Distinct())
+            {
+                string a = LacKiem.Runtime.Jx2Mounts.AssetOf(kind);
+                if (File.Exists(a)) builds.Add(new AssetBundleBuild { assetBundleName = LacKiem.Runtime.Jx2Mounts.PackOf(kind), assetNames = new[] { a } });
+            }
+            if (builds.Count == 0) return true;
+            const string TMP = "Temp/goi-thu-cuoi";
+            if (Directory.Exists(TMP)) Directory.Delete(TMP, true);
+            Directory.CreateDirectory(TMP);
+            var man = BuildPipeline.BuildAssetBundles(TMP, builds.ToArray(), BuildAssetBundleOptions.ChunkBasedCompression, BuildTarget.WebGL);
+            if (man == null) { Debug.LogError("[LacKiem] Gói thú cưỡi đặc biệt thất bại."); return false; }
+            Directory.CreateDirectory(SA);
+            long total = 0, max = 0; string big = null; var sizes = new StringBuilder();
+            foreach (var b in builds)
+            {
+                string built = Path.Combine(TMP, b.assetBundleName);
+                if (!File.Exists(built)) { Debug.LogError("[LacKiem] Thiếu gói " + b.assetBundleName); return false; }
+                File.Copy(built, Path.Combine(SA, b.assetBundleName), true);
+                long n = new FileInfo(built).Length; total += n; if (n > max) { max = n; big = b.assetBundleName; }
+                sizes.Append($"\n  {n / 1048576.0,6:0.00} MiB  {b.assetBundleName}");
+            }
+            AssetDatabase.Refresh();
+            Debug.Log($"[LacKiem] Gói thú cưỡi đặc biệt: {builds.Count} gói, tổng {total / 1048576.0:0.00} MiB, gói lớn nhất {max / 1048576.0:0.00} MiB ({big})" + sizes);
+            if (max > MOUNT_LIMIT) { Debug.LogError("[LacKiem] Có gói thú cưỡi đặc biệt quá 20 MiB (" + big + ")."); return false; }
+            return true;
+        }
+
         /// <summary>Chỉ đóng gói hiệu ứng (đo cỡ, không build web): -executeMethod LacKiem.EditorTools.BuildWeb.PackJx2FxOnly</summary>
         public static void PackJx2FxOnly() { PackJx2Fx(); }
 

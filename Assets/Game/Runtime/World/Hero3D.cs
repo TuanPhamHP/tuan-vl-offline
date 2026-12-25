@@ -20,8 +20,14 @@ namespace LacKiem.Runtime
     {
         /// <summary>Chiều cao người trên màn hình, tính bằng đơn vị đứng của sim (1 đơn vị đứng = 0,6875 đơn vị Unity, do-hoa-2-5d.md mục 1)</summary>
         public const float HEIGHT_UP = 1.7f;
-        /// <summary>Đang cưỡi ngựa thì đầu cao thêm chừng này lần chiều cao người (tên, thanh máu trên đầu nâng theo; ước theo ảnh soi)</summary>
-        public const float RIDE_HEAD = 0.3f;
+        /// <summary>Đang cưỡi ngựa chuẩn thì đầu cao thêm chừng này lần chiều cao người (tên, thanh máu trên đầu nâng theo; ước theo ảnh soi)</summary>
+        public const float RIDE_HEAD_STD = 0.3f;
+        /// <summary>
+        /// Đầu người chơi cao thêm khi cưỡi, theo lần chiều cao người: ngựa chuẩn RIDE_HEAD_STD, thú cưỡi đặc biệt cộng độ chênh chỗ ngồi
+        /// của động tác người cưỡi so với ngựa chuẩn (Jx2MountSet.Rider.Lift: Kỳ Lân cao hơn khoảng 20 cm, Chiến Tượng khoảng 180 cm;
+        /// docs/thiet-ke/thu-cuoi.md mục 12.1, thanh tên theo đầu người cưỡi chứ không theo cột Height). Hud đọc mỗi khung
+        /// </summary>
+        public static float RIDE_HEAD { get; private set; } = RIDE_HEAD_STD;
         /// <summary>
         /// Bảng động tác: vai trò → tên clip, thử lần lượt từ trái sang (tên clip không kèm tiền tố "Armature|").
         /// Clip Quaternius Universal Animation Library; thêm clip Mixamo thì ghi tên tệp của nó vào đầu danh sách.
@@ -165,17 +171,52 @@ namespace LacKiem.Runtime
         /// <summary>Mỗi kiểu ngựa dựng một lần rồi giữ (vật liệu đã nối vào Humanoid3D), đổi ngựa chỉ bật tắt</summary>
         readonly Dictionary<string, HorseRig> horses = new Dictionary<string, HorseRig>();
         HorseRig horse;
+        /// <summary>Kiểu thú cưỡi đặc biệt đã nạp động tác người cưỡi vào Humanoid3D (AddRoles chỉ một lần mỗi kiểu)</summary>
+        readonly HashSet<string> riderKinds = new HashSet<string>();
+        /// <summary>Thư mục động tác người cưỡi của con đang hiện (HeroMotion.RideDir); null là động tác cưỡi ngựa chuẩn</summary>
+        string rideDir;
 
-        /// <summary>Hiện con ngựa kiểu model (null: xuống ngựa). Thiếu bộ ngựa JX2 thì không có hình ngựa</summary>
-        void SyncHorse(string model)
+        /// <summary>
+        /// Hiện thú cưỡi d (null: xuống ngựa). Thú có bộ riêng (MountDef.Kind, Jx2Mounts; docs/thiet-ke/thu-cuoi.md mục 12) dựng từ bộ đó kèm
+        /// động tác người cưỡi theo kiểu thú; trong lúc gói đang tải, hoặc khi không có bộ, vẽ bằng bộ ngựa theo MountDef.Draw như ngựa thường.
+        /// Thiếu cả bộ ngựa JX2 thì không có hình ngựa
+        /// </summary>
+        void SyncHorse(MountDef d)
         {
-            HorseRig want = null;
-            if (model != null && !horses.TryGetValue(model, out want))
+            HorseRig want = null; string dir = null; float lift = 0;
+            if (d != null)
             {
-                var set = Jx2Anims.Horse();
-                want = set != null ? HorseRig.Create(body, set, model) : null;
-                if (set != null) horses[model] = want;
+                bool done = false;
+                if (!string.IsNullOrEmpty(d.Kind))
+                {
+                    var ms = Jx2Mounts.Get(d.Kind, out _);
+                    var mm = ms?.Find(d.Model);
+                    if (mm != null)
+                    {
+                        string key = "k:" + d.Kind + "/" + d.Model;
+                        if (!horses.TryGetValue(key, out want)) { want = HorseRig.Create(body, mm); horses[key] = want; }
+                        done = want != null;
+                        var rider = done ? ms.RiderOf(body.Jx2BodyKey) : null;
+                        if (rider != null)
+                        {
+                            dir = d.Kind + "/"; lift = rider.Lift;
+                            if (riderKinds.Add(d.Kind))
+                            {
+                                var roles = new string[rider.Names.Length];
+                                for (int i = 0; i < roles.Length; i++) roles[i] = Humanoid3D.JX + dir + rider.Names[i];
+                                body.AddRoles(roles, rider.Clips);
+                            }
+                        }
+                    }
+                }
+                if (!done && d.Draw != null && !horses.TryGetValue(d.Draw, out want))
+                {
+                    var set = Jx2Anims.Horse();
+                    want = set != null ? HorseRig.Create(body, set, d.Draw) : null;
+                    if (set != null) horses[d.Draw] = want;
+                }
             }
+            rideDir = dir; RIDE_HEAD = RIDE_HEAD_STD + Mathf.Clamp(lift, -0.25f, 3f);
             if (want == horse) return;
             horse?.Show(false); horse = want; horse?.Show(true);
         }
@@ -209,9 +250,9 @@ namespace LacKiem.Runtime
             // Cầm khúc ngồi tấu (Game.Playing) và vũ đạo (Game.Dancing; vùng của cầm khúc cũng mang Dance nên chỉ lấy khi không tấu)
             string song = g.Playing;
             int leap = LeapPhase(g, a, pos, out float lk);
-            // Thú cưỡi đặc biệt ẩn vũ khí khi cưỡi (bảng 0f0d83de HideWeapon); ngựa vẽ bằng kiểu ngựa đã nhập (MountDef.Draw)
+            // Thú cưỡi đặc biệt ẩn vũ khí khi cưỡi (bảng 0f0d83de HideWeapon); thú có bộ riêng vẽ theo Kind, còn lại theo MountDef.Draw
             var mount = g.Riding ? g.CurMount : null; var wpn = mount?.HideWeapon == true ? null : g.C.Equip?["weapon"];
-            DrawAs(a, pos, dt, talking, g.C.Sect, wpn, g.Riding, g.CurMount?.Draw, g.CombatT < 4, song, song == null ? g.Dancing : null, leap, lk, g.Leap);
+            DrawAs(a, pos, dt, talking, g.C.Sect, wpn, g.Riding, g.CurMount?.Id, g.CombatT < 4, song, song == null ? g.Dancing : null, leap, lk, g.Leap);
         }
 
         /// <summary>Nhấc người lên giữa cú khinh công: phần chiều cao người ở giữa quãng bay (ước lượng, soi hình rồi chỉnh)</summary>
@@ -230,10 +271,10 @@ namespace LacKiem.Runtime
 
         /// <summary>
         /// Như Draw nhưng phái, vũ khí, ngựa truyền vào: dùng cho cả đồng đội bot (người chơi ảo dùng đúng model người chơi, chủ dự án
-        /// 22/12/2026), không đọc nhân vật chính. playing, dancing: cầm khúc đang tấu, điệu đang múa (HeroMotion.In); leap, leapK: pha khinh
-        /// công, phần quãng đã bay (LeapPhase) và cú nhảy đang chạy
+        /// 22/12/2026), không đọc nhân vật chính. mountId: id thú cưỡi (MountDef.Id) khi ride; playing, dancing: cầm khúc đang tấu, điệu
+        /// đang múa (HeroMotion.In); leap, leapK: pha khinh công, phần quãng đã bay (LeapPhase) và cú nhảy đang chạy
         /// </summary>
-        public void DrawAs(Actor a, Vector2 pos, float dt, bool talking, string sectId, Item weapon, bool ride, string mountModel, bool combat, string playing = null, string dancing = null, int leap = 0, float leapK = 0, Game.LeapRun leapRun = null)
+        public void DrawAs(Actor a, Vector2 pos, float dt, bool talking, string sectId, Item weapon, bool ride, string mountId, bool combat, string playing = null, string dancing = null, int leap = 0, float leapK = 0, Game.LeapRun leapRun = null)
         {
             DrawnFor += dt;
             float target = Iso.Yaw(a.Dir);
@@ -260,8 +301,9 @@ namespace LacKiem.Runtime
             body.SetFlash(flash);
 
             // Thú cưỡi: đang cưỡi thì dựng (lần đầu) và hiện con ngựa của ô thú cưỡi, xuống ngựa thì ẩn
-            SyncHorse(ride ? mountModel : null);
+            SyncHorse(ride ? Mounts.Get(mountId) : null);
             motion.HorseHas = ride && horse != null ? horse.Has : null;
+            motion.RideDir = ride && horse != null ? rideDir : null;
             var s = new HeroMotion.In
             {
                 Dead = a.State == "dead" || a.Hp <= 0, Casting = a.State == "cast", Moving = a.State == "move",
@@ -277,6 +319,8 @@ namespace LacKiem.Runtime
             if (horse != null && ride)
             {
                 string hn = motion.Clip != null && motion.Clip.StartsWith(Humanoid3D.JX, StringComparison.Ordinal) ? motion.Clip.Substring(Humanoid3D.JX.Length) : null;
+                // Động tác người cưỡi theo kiểu thú mang thư mục ("qilin/骑马空手奔跑"); con thú phát động tác cùng tên không kèm thư mục
+                int sl = hn != null ? hn.IndexOf('/') : -1; if (sl >= 0) hn = hn.Substring(sl + 1);
                 horse.Animate(dt, hn, s.Dead ? "骑马死亡" : s.Moving ? "骑马空手奔跑" : "骑马空手站立", motion.Rate, motion.Restart);
             }
             body.Hanfu?.Sync(a.Look, sect);
@@ -443,10 +487,17 @@ namespace LacKiem.Runtime
         /// Người cưỡi có clip và ngựa cũng có clip cùng tên: động tác cưỡi của JX2 tính sẵn độ cao yên theo dáng ngựa, nên hai bên phải
         /// phát cùng một động tác; lệch nhau (người phát chiêu, ngựa đứng) thì người lơ lửng trên lưng hoặc ngựa chồm không người
         /// </summary>
-        bool HR(string n) => Has(P + n) && (HorseHas == null || HorseHas(n));
+        bool HR(string n) => Has(RN(n)) && (HorseHas == null || HorseHas(n));
+        /// <summary>
+        /// Thư mục động tác người cưỡi theo thú cưỡi đặc biệt (Jx2MountSet.Rider, vai "jx:qilin/骑马空手奔跑"; docs/thiet-ke/thu-cuoi.md mục
+        /// 12): động tác người cưỡi của kiểu thú mang độ cao chỗ ngồi riêng (Kỳ Lân 178,6, Chiến Tượng 338,7 so với 158,6 của ngựa), nên khi
+        /// có thì chỉ dùng thư mục này; null là động tác cưỡi ngựa chuẩn (Hero3D gán khi đang cưỡi)
+        /// </summary>
+        public string RideDir;
+        string RN(string n) => RideDir != null ? P + RideDir + n : P + n;
         string WR(string role)
         {
-            if (role == "chet") return HR("骑马死亡") ? P + "骑马死亡" : role;
+            if (role == "chet") return HR("骑马死亡") ? RN("骑马死亡") : HR("骑马空手死亡") ? RN("骑马空手死亡") : role;
             string act = role switch
             {
                 "dung" or "noi" or "nhat" or "tu_khi" or "niem" or "thu_chieu" => "站立", "thu_the" => "战斗站立", "di" => "行走", "chay" or "chay_nhanh" => "奔跑",
@@ -454,10 +505,11 @@ namespace LacKiem.Runtime
             };
             if (act == null) return role;
             string st = weapon != null && RSET.TryGetValue(weapon, out var v) ? v : "空手";
-            if (HR("骑马" + st + act)) return P + "骑马" + st + act;
-            if (act == "战斗站立" || act == "站立") return HR("骑马" + st + "站立") ? P + "骑马" + st + "站立" : HR("骑马空手站立") ? P + "骑马空手站立" : role;
-            if (HR("骑马枪" + act)) return P + "骑马枪" + act;
-            return HR("骑马空手" + act) ? P + "骑马空手" + act : HR("骑马空手站立") ? P + "骑马空手站立" : role;
+            if (HR("骑马" + st + act)) return RN("骑马" + st + act);
+            if (act == "战斗站立" || act == "站立") return HR("骑马" + st + "站立") ? RN("骑马" + st + "站立") : HR("骑马空手站立") ? RN("骑马空手站立") : role;
+            if (HR("骑马枪" + act)) return RN("骑马枪" + act);
+            if (act == "行走" && !HR("骑马空手行走") && HR("骑马空手奔跑")) return RN("骑马空手奔跑");
+            return HR("骑马空手" + act) ? RN("骑马空手" + act) : HR("骑马空手站立") ? RN("骑马空手站立") : role;
         }
         const string P = Humanoid3D.JX;
         string weapon;
@@ -521,8 +573,8 @@ namespace LacKiem.Runtime
                 {
                     // Xung kích: động tác lao tới cho tới mốc tới nơi, rồi động tác đòn theo sau (Bôn Lang Thương: 冲锋1 rồi 杨家奔狼枪)
                     var fn = JxAniFollow?.Invoke(id);
-                    if (fn != null && ti > 0.05f && ti < dur - 0.05f) foreach (var f in fn) if (HR(f)) { Shot(P + n, ti, true); next = P + f; nextDur = dur - ti; nextImpact = -1; return true; }
-                    return Shot(P + n, dur, true, ti);
+                    if (fn != null && ti > 0.05f && ti < dur - 0.05f) foreach (var f in fn) if (HR(f)) { Shot(RN(n), ti, true); next = RN(f); nextDur = dur - ti; nextImpact = -1; return true; }
+                    return Shot(RN(n), dur, true, ti);
                 }
                 return false;
             }
