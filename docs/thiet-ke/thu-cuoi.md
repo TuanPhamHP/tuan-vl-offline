@@ -1,0 +1,154 @@
+# Thú cưỡi (坐骑) theo JX2 server
+
+Chủ dự án giao ngày 25/12/2026: phát triển đầy đủ Thú cưỡi, nghiên cứu nguồn, tự viết tài liệu thiết kế, so với hệ thống đang có, chỉnh chỉ số và điểm tiềm năng cho phù hợp, bám sát nguyên tác JX2 server, tìm tài nguyên hình và động tác trong source offline, lên kế hoạch rồi code, không hỏi lại. Chỗ phải quyết thì agent chọn theo thông tin sát server nhất và đánh dấu **[Đ]** để chủ dự án xem lại. Tài liệu đi cùng tài liệu Thời trang ([thoi-trang.md](thoi-trang.md)), vì Tủ áo, Chuồng ngựa và mị lực là phần chung của hai mảng.
+
+Ký hiệu nguồn: **[S]** đọc thẳng từ bảng, script hay mã máy chủ JX2 offline (`~/personal/jx2offline_tuan/extract/server/`, client ở `extract/client-pak/`), **[W]** trang web 52pk, 17173, VNG (số web lệch nhau giữa các năm, server là chuẩn), **[Đ]** suy ra hoặc tự quyết. Bản nghiên cứu đầy đủ, có đường dẫn từng số, ở `~/personal/lackiem-scratch-backup/thoitrang-thucuoi/thu-cuoi/thu-cuoi-jx2.md` cùng bảng ghép `horses.tsv` (441 dòng) và các công cụ đọc bảng.
+
+## 1. Thú cưỡi trong JX2
+
+- Thú cưỡi là một món trang bị genre 0, detail 105, mặc ở ô trang bị số 10 **[S]** (`settings/item/horse.txt`). Có món trong ô thì bấm "Lên ngựa" (chuỗi client `LOC_RIDE_HORSE`); món không tự lên khi mặc.
+- Không có kinh nghiệm hay cấp nuôi kiểu thú cưng **[S]**. Mỗi con có một **bậc ngựa** cố định 1 tới 10 (cột "Cấp", cột 24), độ bền (cột 7, 50 tới 25.000; Linh Thú gọi là độ mệt mỏi), hạn dùng theo món nếu script phát ngựa đặt hạn (`SetItemExpireTime`). Không cường hóa (bảng `enhance/*` không có detail 105) **[S]**.
+- Bảng server có hai bản **[S]**: bản pak `pak_settings_s/9e653f86.txt` (414 dòng, mà `catalog/rules/items/horse.json` và bản game trước đây đọc) và bản rời `settings/item/horse.txt` (441 dòng, trùng md5 với bản client mới nhất `client-pak/shiina/9e653f86.txt`). Bản rời đặt **cấp yêu cầu 10 cho mọi thú cưỡi**, giá 0, nặng 0; bản pak còn số cũ (Dương Môn 10/30/60/75, Bạch Mã 60, Vạn Lý Yên Vân Tráo 80, Linh Thú trưởng thành 110, ngựa thường cấp 1). Chốt: **dùng bản rời** (bản VN đang chạy khớp client mới nhất).
+- Phân loại 441 dòng **[S]**: 81 ngựa kiểu hiển thị `马xx`, 12 thuyền rồng (đua thuyền, môn phái yêu cầu 20, cộng Thuyền Rồng Trên Cạn), một kiệu hoa, 8 trang phục rước đuốc, còn lại 339 thú cưỡi đặc biệt: Kỳ Lân, Cổ Dương Thú, Mao Ngưu, Hổ, Báo, Chiến Tượng, Thỏ, Xe Tuần Lộc, Niên Thú, Lân Sư, Lạc Đà, Hồ Ly ba tới chín đuôi, Hoa sen, Chiến xa Tần, Diều, Dê, Long Mã, Gấu, Thần Lộc, Tiên Hạc, Toan Nghê, Sói, Lừa, Xe tuyết, Mèo, 40 phi kiếm "Ngự Kiếm", và các bản "(Đẹp)", "(Hoa Lệ)" (30100–30275).
+- Game lấy **420 món**: 81 ngựa và 339 thú đặc biệt. Bỏ thuyền rồng, kiệu, trang phục rước đuốc **[Đ: đồ sự kiện, cần hệ đua thuyền, rước dâu, rước đuốc mà game không có]**.
+
+## 2. Chỉ số của thú cưỡi
+
+### 2.1 Thuộc tính gốc
+
+Mỗi con có 0 tới 3 dòng gốc ở `settings/item/item_inhesion_attr.txt` (bản rời, 11.992 dòng), định nghĩa ở `item_attribute.txt` **[S]**. Trị cấp L bằng a + (L − 1) × b, trên đồ chia 10 (đã kiểm: dòng 486 cấp 2 ghi "Tăng sinh lực 4000 điểm" = (10000 + 30000)/10).
+
+| Mã | Hiệu ứng | a;b | Trị trên ngựa |
+|---|---|---|---|
+| 101 | `state_move_speed_percent_add` | 100;100 | L2 20%, L3 30%, L4 40%, L6 60% |
+| 403 | `state_move_speed_percent_add` | 800;100 | L3 100%, L5 120%, L7 140% |
+| 404 | `state_move_speed_percent_add` | 100;50 | L6 35% |
+| 577 | `state_accuracy_point_increase` | 100;150 | L7 chính xác +100 |
+| 486 | `state_life_max_point_add` | 10000;30000 | L1 sinh lực +1.000 |
+| 306 | `state_accuracy_point_increase` | 1500;100 | L1 chính xác +150 (dòng script gắn cho Lưu Vân Kỳ Lân) |
+
+Tốc chạy theo nhóm (đầy đủ từng con ở `horses.tsv`) **[S]**: Xích, Hoàng, Hắc, Bạch Ký và Chiến mã cao cấp Dương Môn +20%; Tướng quân chiến mã, Bạch Mã, Lưu Vân Kỳ Lân, Ngựa vằn, bốn ngựa quý bản Dương Môn +30%; Chiến Mã Nguyên Soái cao cấp (51, 52) +35% cùng chính xác +100 và sinh lực +1.000; Tông mã, Nguyên soái chiến mã +40%; Xích Thố, Trảo Hoàng Phi Điện, Hốt Lôi Bác, Bộ Cảnh, Thích Tuyết Ô Truy +60%; Phiêu Vũ, Bôn Tiêu, Siêu Quang, Đằng Vụ, Vạn Lý Yên Vân Tráo, Thiên Lý Truy Phong +100%; Bạch Nghĩa, Hiệp Dực bản Ngự Các, ngựa bậc 7, bậc 9 thường, gần hết thú đặc biệt, Kỳ Lân +120%; mọi bản "(Đẹp)" +140%. Mười sáu con không có dòng gốc (Chiến mã sơ cấp Dương Môn, Tuyệt Địa, Việt Ảnh, Du Huy, Hiệp Dực 21, Phù Dực, Bạch Nghĩa 40, Tuần Lộc, Thần Lộc 10119 và 10121, 276–281): chúng chỉ có tốc chạy khi script phát ngựa gắn thêm dòng.
+
+Script phát ngựa gắn tối đa ba dòng ma pháp: `AddItem(g, d, p, n, khóa, cấp1, mã1, cấp2, mã2, cấp3, mã3)`, −1 là không đặt **[S]**. Ví dụ Mã Bài gắn `3,403` (+100%) cho Phù Dực và Vạn Lý Yên Vân Tráo. Dòng 101 không có tỉ lệ gieo (cột tỉ lệ 1–7 trống), nên ngựa chỉ có dòng gốc cộng dòng script đặt, không gieo dòng ngẫu nhiên **[Đ]**.
+
+### 2.2 Tốc chạy khi cưỡi
+
+Hàm tính lại tốc chạy của engine (`0x60a824` trong SO2GameSvrD) **[S]**: với người chơi, `chạy = Run × (100 + %tốc + x − %chậm) / 100`, tối thiểu 1, trong đó `Run = 14` (`settings/player/player_setting.ini [Main]`). Mục `[Horse]` của cùng tệp (`NormalSpeed=22`) không được engine đọc: bảng chuỗi của SO2GameSvrD có mọi khóa khác của tệp nhưng không có `NormalSpeed` **[S]**. Vậy cưỡi ngựa không có tốc gốc riêng, tốc của ngựa là một phần trăm cộng chung với phần trăm tốc chạy khác. Engine không có trần cố định cho phần trăm này.
+
+Game đổi theo đúng cách đó: tốc chạy của nhân vật là `4,3 × (1 + phần trăm tốc)` ô mỗi giây (`Chars.CalcStats`), phần trăm từ đồ, chiêu, Thần thông kẹp ở `Attrs.CAPS.Speed` = 60%. Khi cưỡi, **phần trăm của ngựa cộng vào sau trần** **[Đ: engine không có trần; trần 60% của game giữ cho phần từ đồ, chiêu để không phá nhịp đã đo]**. Bỏ bảng tốc theo bậc cũ `MountRules.SpeedOf` (0,3 tới 0,55 nhân thêm), vì nó sai cả số lẫn cách cộng. Ví dụ đi bộ 4,3 ô/s; Xích Ký 5,16; Phiêu Vũ 8,6; Kỳ Lân 9,46; bản Đẹp 10,32. Giảm tốc (làm chậm) vẫn nhân vào sau cùng như cũ.
+
+### 2.3 Dòng khác của ngựa và thang tiềm năng
+
+Dòng gốc khác tốc chạy (chính xác, sinh lực) và dòng script gắn thêm chỉ có tác dụng **khi đang cưỡi** **[Đ]**. Lý do: nếu dòng của ô ngựa tác dụng cả khi đi bộ thì dòng tốc chạy cũng vậy và việc cưỡi vô nghĩa; mã máy chủ chưa truy tới hàm gắn thuộc tính ô 10 (đã dò bảng `abrade_rate.ini` và hàm đổi trạng thái cưỡi `0x5bade0`, chưa ra chỗ gắn dòng). Nếu sau này đọc được engine cho thấy khác thì theo engine và sửa đoạn này.
+
+Các dòng đi qua `Jx2Attrs.MAGIC` vào `Chars.CalcStats` như dòng đồ, với trị đúng bảng server chia 10 (`Jx2Attrs.RAW_DIV`, cùng cách của trang bị theo bộ): sinh lực +1.000 vào `hp`, chính xác +100 vào `accR`. So với thang của game: nhân vật cấp 60 có khoảng 6.000 tới 9.000 sinh lực (`Jx2Combat.LifeOf`, cùng thang JX2), chính xác gốc khoảng `ACC_LV × cấp + ACC_PT × tổng năm tiềm năng`, nên +1.000 sinh lực và +100 chính xác là cỡ một món đồ cùng tầm, không cần hệ số riêng. **Không con nào cộng điểm tiềm năng ở dòng gốc** **[S]**; dòng script ngẫu nhiên của Lưu Vân Kỳ Lân có "Tất cả thuộc tính" (329) nhưng chỉ ở script sự kiện, game không phát. Kết luận: giữ nguyên thang tiềm năng và trần của game, không thêm hằng số mới; ngựa chỉ đổi tốc chạy và vài dòng điểm khi cưỡi.
+
+### 2.4 Kỹ năng gắn với ngựa (Dương Gia)
+
+- **Ngự Mã Thuật** (723, bị động, cấp 1–8, `horse_limit 2`) **[S]**: `state_horse_armor_add` 5, 7, 9, 11, 13, 15, 17, 20 điểm cộng `state_horse_armor_add_lvl_enhance` 80 tới 500 (chia 100) nhân bậc ngựa, và chính xác +5%. Mô tả: "Cần phải cưỡi ngựa mới tăng phòng ngự". Web 52pk 2008 ghi "20 + 8 × cấp ngựa" cho bản cũ **[W]**, khớp hình dạng. Game: khi cưỡi, cộng vào hộ giáp ngoại, nội công (`Stats.PArmor`, `MArmor`, cùng loại `state_physical_armor_add` của tâm pháp nền 50, 80) [Đ: engine gọi là "horse armor"], và cả chính xác 5% chỉ khi cưỡi (chiêu `horse_limit 2`) [Đ].
+- **Dương Gia Thương Tâm Pháp** (720) và **Cung Tâm Pháp** (733): `state_mounting_speed_add` 100, 130, 160, 200, 230, 260, 300, 330, 360, 400 ở cấp 1–10 **[S]** (timeline server `jx2-skill-timeline/route-17.json`, `route-18.json`). Dòng "Tăng tốc độ lên ngựa" của 733 đang ghi nhưng tắt (`LineOn` false); vòng D4 bật lên.
+- Kinh mạch dòng 201 (100–200, "Tốc độ cộng thêm khi cưỡi ngựa") và dòng Kim Xà 13252 cũng cộng tốc lên ngựa **[S]**; game chưa có kinh mạch và Kim Xà của game chưa có nhóm dòng 981/992/1003, nên chờ.
+- Engine còn `AttackRateAddWhenOnHorse`, `AttackRateAddByHorseLevelEnhance`, `HorseMoveSpeedEnhance` nhưng không script nào trong bản này dùng **[S]**.
+
+## 3. Luật cưỡi
+
+### 3.1 Lên, xuống ngựa
+
+- Hàm đổi trạng thái cưỡi `0x5bade0` **[S]**: thời gian `9000 / (100 + state_mounting_speed_add)` khung ở 18 khung/giây, tối thiểu 1 khung; tức **5 giây** khi không có cộng thêm, 2,5 giây với Tâm Pháp cấp 1, 1 giây ở cấp 10. Nhánh không có ngựa đích (xuống ngựa) mất 1 khung. Game: **lên ngựa mất 9000/(100 + v) khung, xuống ngựa tức thì** [Đ: chiều nào mất 5 giây suy từ tên "Tốc độ lên ngựa"]. Có thanh tiến độ "Thú cưỡi" (`LOC_G_PROGRESS_DESC_6`).
+- Trong lúc lên ngựa: di chuyển, ra chiêu, khinh công, bị khống chế (choáng, định thân, ngủ, loạn) thì hủy; bị đánh thường và thọ thương không hủy [Đ]. Lệnh "Lên ngựa" lần nữa trong lúc đang lên thì hủy.
+- Kiểm trước khi lên **[S số, Đ nghĩa]** (engine so phần trăm với 10% và 20%): thể lực dưới 10% thể lực tối đa thì không lên, không xuống được ("Bạn đã quá mệt, không thể lên xuống ngựa!"); độ bền ngựa bằng 0 thì không lên ("Ngựa bạn quá mệt rồi, cần phải nghỉ ngơi mới có thể đi tiếp!"). Đang tọa thiền thì không lên ("Không thể lên ngựa khi đang tọa thiền!").
+- Không có động tác lên, xuống ngựa riêng trong 1.684 động tác người chơi **[S]**, nên trong 5 giây nhân vật đứng yên, thanh tiến độ chạy.
+
+### 3.2 Chiêu khi cưỡi
+
+- Chiêu `Horse = 1` (233 chiêu) không thi triển được khi đang cưỡi: "Đang cưỡi ngựa không thể thi triển" (`LOC_G_Skills_42`) **[S]**. Chiêu `Horse = 2` (21 chiêu Dương Gia) chỉ thi triển trên ngựa: "Cần phải tấn công trên ngựa" (`Skills_43`), và đòi **chiến mã Dương Môn** (món có môn phái yêu cầu 6): "Bạn cần phải cưỡi chiến mã đặc thù để sử dụng võ công này!" (`SkillList_3`; đo ở `jx2-skill-timeline`: ngựa thường bị từ chối). Phần lớn chiêu (`Horse = 0`) và đòn thường đánh được trên lưng ngựa.
+- Máy chủ **từ chối kèm thông báo**, không tự lên, xuống ngựa. Game bỏ `HorseFor` (tự lên, xuống ngựa trong lệnh ra đòn); `CanCast` trả `"horse"` (cần lên ngựa, hoặc cần chiến mã Dương Môn) hay `"foot"` (cần xuống ngựa), nhật ký in đúng chuỗi của engine.
+- Không khinh công khi cưỡi: "Đang cưỡi ngựa, không thể sử dụng khinh công!" (`RIDE_1`) **[S]**; trước đây game tự xuống ngựa rồi nhảy, nay từ chối (`CanLeap` trả `"horse"`).
+- Không tọa thiền khi cưỡi: "Đang cưỡi ngựa, không thể tọa thiền. Xin hãy xuống ngựa trước!" (`RIDE_2`) **[S]**.
+- Không thu thập trên ngựa (`NPC_GATHER_3`) **[S]**; game chưa có kỹ năng sống thu thập. Thu cây (Trồng cây) không phải thu thập của JX2 nên vẫn thu được trên ngựa [Đ].
+- **Thú cưỡi chạy script `yujian.lua`** (195 món: phi kiếm, hổ, báo, Long Mã, Hồ Ly…; danh sách `g_tInfo` của script) **[S]**: `OnEquip` gọi `LimitSkill(20)` (khóa khinh công, chiêu 20 là khinh công trong `skills.txt`) và mô tả món ghi "(Dạng thú cưỡi đặc biệt, khi cưỡi không thể dùng kỹ năng)"; xoyo 2010: "所有职业在使用御剑时，均无法使用技能" **[W]**. Game: khi cưỡi các món này thì không ra chiêu, không đánh thường, không khinh công. Chỉ áp cho đúng các món script này gắn; thú đặc biệt khác (Kỳ Lân, Chiến Tượng…) theo luật ngựa thường.
+- **Điều kiện mặc theo script** **[S]**: `silingmount.lua` (Linh Thú trưởng thành, gồm 4 Kỳ Lân bán ở Ngự Các) đòi nhân vật đã chuyển sinh ("Nhân vật đã chuyển sinh mới có thể sử dụng"); game coi trùng sinh là chuyển sinh [Đ], nên cần `c.Rebirth ≥ 1`. `zhanxiang.lua` (Chiến Tượng) đòi quân hàm Nguyên Soái và 250.000 công trạng (game có `Chars.RankOf`, `c.Merit`).
+- **Rớt ngựa**: chỉ có ở hiệu ứng đánh ngã (击倒) **[W]** (52pk 2013: "战定回避击倒概率", "打下马"). Dữ liệu chiêu JX2 đã nhập của game không có hiệu ứng đánh ngã (chỉ có dòng kháng `state_knockdown_immune` quy về kháng khống chế), nên **không rớt ngựa** [Đ]; khi game thêm đánh ngã thì nó hạ người khỏi ngựa.
+- Map cấm cưỡi: engine chỉ có lệnh script `ForbidRiding`, dùng ở Tỉ võ đại hội cho người không phải Dương Môn **[S]**; game chưa có Tỉ võ đại hội nên không cấm theo map.
+
+### 3.3 Mòn, hạn dùng
+
+- Mòn: `settings/item/abrade_rate.ini` **[S]** `[Defend] Horse=160` (mòn khi bị đánh), `[Move] Horse=200` (mòn khi di chuyển), `[Attack] Horse=0`; engine đọc mười một ô (Weapon, Head, Body, Cloth, Foot, Ring1, Ring2, Horse, GreatBook, Outfoot, Book) vào ba bảng ở `+0x538` (đã dò bộ nạp `0x7776bf`), chưa tìm ra hàm dùng bảng. Game quy về thang mòn đồ đang có [Đ]: trọng số 100 ứng với `Economy.REPAIR.WeaponWear` (0,6% mất 1 độ bền mỗi lần), nên khi cưỡi mỗi đòn trúng người mất 1 độ bền ngựa với xác suất 0,96%, mỗi giây di chuyển 1,2%. RNG riêng `horseRng`. Ngựa 50 độ bền chạy liên tục khoảng 70 phút, ngựa 2.500 độ bền khoảng 58 giờ.
+- Độ bền về 0 thì tự xuống ngựa, không lên được tới khi hồi. Hồi bằng **cho ngựa ăn**: script `汴京马贩.lua` (Feed, `GetFeedHorsePrice`, `FeedHorse`) **[S]**, bản VN đã tắt NPC này ("Bọn Mã tặc hoành hành..."). Game chuyển việc cho ngựa ăn sang **Thợ rèn**, cùng lượt "Sửa đồ" [Đ], giá theo cột 28 của bảng (1.000 tới 200.000 đồng JX2, ×10,24 sang Đồng như `Jx2Shops`) nhân phần độ bền đã mất [Đ: cột 28 suy là giá cho ăn].
+- Hạn dùng theo `c.Epoch` (giờ thật, chạy theo nhịp sim) **[S]**: ngựa Ngự Các không có `TimeLimit` nên vĩnh viễn; ngựa chuyển sinh, Mã Bài 30 ngày. Hết hạn thì mất con đó (đang cưỡi thì xuống), nhật ký báo.
+- Ngựa không thành món trong túi như server (game không có ô túi cho ngựa): giữ mô hình danh sách `Char.Mounts`, thêm bảng `Char.MountInfo` theo id (hạn, độ bền, dòng script gắn thêm) [Đ]. Không giao dịch, không bày bán ngựa đã có (như server: "坐骑使用过程中不可对其进行交易、摆摊、丢弃" **[W]**).
+
+## 4. Nguồn nhận
+
+| Nguồn | Server | Game |
+|---|---|---|
+| Ngự Các mục 7 Bách Thú (`settings/item/ib.txt`) | Kim, Thủy, Ngọc, Hỏa Kỳ Lân 400 xu; Bạch Mã, Phiêu Vũ, Bạch Nghĩa 49, Hiệp Dực 50 200 xu; Bôn Tiêu, Siêu Quang, Đằng Vụ 150 xu; không có `TimeLimit` nên vĩnh viễn **[S]** | Đã có 7 con theo giá xu × 2 linh thạch; thêm 4 Kỳ Lân 800 linh thạch (Ngự Các khóa theo `LSK_RATE`). Kỳ Lân cần đã trùng sinh mới cưỡi được |
+| Nhập hệ phái Dương Môn | Dương Tông Bảo (Thương Kỵ, route 17), Mục Quế Anh (Cung Kỵ, route 18) gọi `AddItem(0,105,10,1)` lúc nhập (`天波杨府/npc/杨宗保.lua:295`, `穆桂英.lua:313`) **[S]** | Chiến mã sơ cấp (ma10) phát lúc bái sư Dương Gia (mọi nhánh), lên ngựa luôn. Bỏ bảng tặng theo cấp `LADDER` (10/22/23/24 ở cấp 10/30/60/75), vì server không có. Save cũ giữ ngựa đã nhận |
+| Dương Bài Phong, cửa hàng 51 (Thiên Ba Dương Phủ) | Chiến mã sơ cấp 10 lượng, Chiến mã cao cấp 10 vàng, Tướng quân chiến mã 500 vàng (`goods.txt` 1085, 1370, 1373) **[S]** | Game chưa có map Thiên Ba Dương Phủ; quầy "Chiến mã Dương Môn" bày ở Sứ giả môn phái [Đ], giá theo `Jx2Shops` (× 10,24 sang Đồng: 10.240 Đồng, 1.024.000 Đồng, 51.200.000 Đồng), chỉ đệ tử Dương Gia mua được |
+| Nguyên soái chiến mã (24), Lưu Vân Kỳ Lân (38), Nguyên Soái cao cấp (51, 52) | Không script nào phát 24; 38 qua sự kiện; 51, 52 qua gói nạp **[S][W]** | Không có nguồn |
+| Mã Bài (`script/item/mapai.lua`) | Chọn 1 trong 6: Đằng Vụ, Siêu Quang, Bôn Tiêu, Phiêu Vũ, Phù Dực (`3,403`), Vạn Lý Yên Vân Tráo (`3,403`); hạn bằng hạn Mã Bài hoặc 30 ngày **[S]**; Mã Bài chỉ đến từ sự kiện, quà nạp | Có lệnh `UseMaBai` và API cấp ngựa có hạn, chờ nguồn Mã Bài (game chưa có sự kiện phát) |
+| Thái Hư Huyễn Cảnh (`太虚幻境/award.lua` 411–460) | 1 Bát Quái bài – Chấn đổi ngựa cấp 70 (40% Xích Thố, 40% Trảo Hoàng Phi Điện, 20% Hốt Lôi Bác), tối đa 5 lần mỗi ngày **[S]** | Chờ: game chưa có phó bản Thái Hư và Bát Quái bài |
+| Chuyển sinh (`ksgvn/define/define_reborn.lua`) | Lần 1–3 Niên thú (33), 4–5 Bạch Hổ (30009), 6 Hắc Hổ (30011), 7 Thiếu Dương Thất Tinh Kiếm (10107), 8 Văn Sử Thất Quân Kiếm (10108), 9 Long Mã (30056), 10 Cửu Vĩ Tuyết Hồ (163); mỗi con 30 ngày **[S]** | Trùng sinh của game ứng với chuyển sinh [Đ]: mỗi lần trùng sinh nhận con theo bảng, hạn 30 ngày |
+| Linh Thú (`online_activites/silingmount/`) | Ấp trứng ra 16 Linh Thú 30 ngày; nguồn trứng đã bị chú thích tắt **[S]** | Không làm |
+| Kim Văn Hổ Phù, sự kiện VNG, thẻ vàng, xếp hạng mị lực | Nhiều nguồn có hạn 7–90 ngày **[S]**, bản VN còn mở cái nào không rõ | Không làm |
+
+## 5. Chuồng ngựa và mị lực
+
+- `settings/item/collect/horse.txt` **[S]** (343 dòng): nhóm, G;D;P, giá bán, mục, vị trí, động tác, **Charm** (mị lực 15 tới 2.500). `collect/horse_upgrade.txt`: 153 cặp ngựa thường → bản Đẹp, mỗi lần 1.000 mảnh. Luật client (`raw/script/e6aa9c0a.txt`): cất vào thì món biến mất, lấy ra không giới hạn lần, mỗi lần lấy có hạn 30 ngày và bị khóa; mị lực thú cưỡi là một phần điểm quyến rũ.
+- Phần này do agent Thời trang làm chung với Tủ áo ([thoi-trang.md](thoi-trang.md)). Mảng Thú cưỡi chỉ cấp dữ liệu (`MountDef.Charm`, `MountDef.Group`) và API công khai đọc được: `Game.MountList`, `Game.MountExpire(id)`, `Game.MountDur(id)`, `Game.MountDurMax(id)`, `Mounts.Get(id)`, `Game.GainMountTimed(id, giây)` để Chuồng ngựa phát lại con đã cất.
+
+## 6. So với game trước vòng này
+
+| Phần | Game trước | Server | Sửa |
+|---|---|---|---|
+| Danh sách | 81 ngựa từ bản pak | 441 món | 420 món (D1) |
+| Cấp yêu cầu | Bản pak | Bản rời: 10 mọi con | Theo bản rời (D1) |
+| Tốc chạy | `SpeedOf` theo bậc 0,3–0,55, nhân sau trần | Dòng gốc từng con, cộng vào phần trăm tốc chạy | Theo dòng gốc, cộng sau trần (D2) |
+| Dòng khác | Không | Chính xác, sinh lực trên vài con | Có, khi cưỡi (D2) |
+| Lên ngựa | Tức thì | 5 giây, giảm theo tốc lên ngựa; xuống tức thì | D3 |
+| Luật chiêu | `HorseFor` tự lên, xuống ngựa | Từ chối kèm thông báo; Horse 2 đòi chiến mã Dương Môn | D3 |
+| Khinh công, tọa thiền | Khinh công tự xuống ngựa | Từ chối khi cưỡi | D3 |
+| Thú đặc biệt | Không | Ngự kiếm không ra chiêu, không khinh công | D1, D3 |
+| Dương Gia | `LADDER` tặng 4 con theo cấp | Ngựa 10 khi nhập; 22, 23 mua ở Dương Bài Phong | D4 |
+| Ngự Mã Thuật, Tâm Pháp | 723 chỉ chính xác 5%; 720, 733 thiếu tốc lên ngựa | Phòng ngự theo bậc ngựa khi cưỡi; tốc lên ngựa 100–400 | D4 |
+| Ngự Các | 7 ngựa | 11 (thêm 4 Kỳ Lân) | D5 |
+| Hạn dùng, độ bền | Không | Có | D6 |
+| Mị lực | Không | Có | D1 (dữ liệu), Thời trang |
+| Hình | 38 kiểu `马xx`, 5 icon | 221 kiểu thú đặc biệt, 101 icon | D7 |
+| Chữ | "Mua ngựa ở Thương nhân trong thành" | Thương nhân đã thôi bán | D7 |
+
+## 7. Tài nguyên
+
+- **Model ngựa** **[S]**: bảng hiển thị `settings/npcres/<dáng>主角坐骑.txt` (4 dáng, 227 kiểu) `show_type → mesh, mtl` trong `\image\player\`; ngựa `马xx` dùng chung khung Biped ngựa (`RD_HORSE_001.mesh`). Game đã nhập bằng `Editor/Jx2/Jx2HorseImport.cs` → `Assets/Game/Art/Jx2/horse/` (không lên git): 11 lưới, 23 texture, 38 kiểu hiển thị, 64 clip ngựa, đi chung gói `jx2-dong-tac`.
+- **Thú đặc biệt** **[S]**: bảng `特殊坐骑动作路径表.txt` (client `client-pak/shiina/0f0d83de.txt`, 226 kiểu) cho `AniPath` (thư mục động tác riêng: `\qilin`, `\hu1`, `\hu`, `\yujian`, `\tuzi`, `\shizi`, `\xiang`, `\maoniu`, `\lu`, `\jiuweihu`, `\dujiaoshou`, `\mao`, `\wolf`, `\xianhe`, `\luotuo`, `\NianShou`…), `HideNpc`, `HideWeapon` (1 ở gần hết thú đặc biệt), `Height` (50 hoặc 100: nâng người cưỡi), `DoubleRide`. Khung xương mỗi thư mục khác khung ngựa chuẩn, nên bộ nhập hiện tại bỏ qua. D1 đưa `AniPath`, `Height`, `HideWeapon` vào `MountDef`; chưa nhập được con nào thì vẽ bằng ngựa gần nhất (`MountDef.Draw`, chọn theo bậc) và ẩn vũ khí theo `HideWeapon` [Đ], ghi chờ ở mục 10.
+- **Động tác người cưỡi** **[S]**: `骑马<vũ khí><hành động>` theo dáng (46 tên; chỉ thương, cung có đánh, đỡ, bị đánh, ngã trên ngựa). Game đã phát theo vũ khí (`HeroMotion.Ride`, `JX2_ANI_HORSE`).
+- **Icon** **[S]**: `\image\item\horse\*a0.spr` (120×120) và `a1.spr` (36×36), 101 tệp a0 có tên trong `jx2-assets/catalog/rules/tables/names.tsv`. Game đổi khóa icon sang mã băm tên tệp (`h<8 số hex>`) để hết trùng khóa (`xxxxxxxa0` của bốn màu Thiên Lý Truy Phong), bung bằng `jx2-assets/tools/map/spr.py` vào `Art/Icons/Resources/Icons/Mounts/`.
+
+## 8. Ảnh hưởng save và sim
+
+- Save: không tăng `SAVE_V` (đang 25, do phiên khác giữ). `Char.MountInfo` là trường mới, null khi không có gì; `SaveFile.FixMounts` sửa dị dạng mỗi lần nạp và bỏ dòng của id lạ. Ngựa thiếu dòng trong `MountInfo` coi là vĩnh viễn, đầy độ bền. Id ngựa cũ (81 con) giữ nguyên `ma<particular>`. Ngựa Dương Gia đã nhận theo `LADDER` cũ (22, 23, 24) giữ lại [Đ].
+- Sim: năm phái của sim (`JOINABLE`) không có ngựa, nên mốc không đổi; sim tất định nên phải ra cùng byte trước và sau. Dương Gia chịu luật mới nặng nhất (5 giây lên ngựa, ngựa thường không đánh được chiêu Horse 2), đo bằng `dotnet run -c Release --project Tools/Sim -- 7 duonggia`.
+
+## 9. Lộ trình
+
+| Vòng | Nội dung |
+|---|---|
+| D1 | `gen_horses.py` đọc bản rời (`horse.txt`, `item_inhesion_attr.txt`, `item_attribute.txt`, `collect/horse.txt`, `0f0d83de.txt`, `yujian.lua`); `MountDef` thêm `SpeedP`, `Lines`, `Dur`, `Feed`, `Charm`, `Group`, `War` (chiến mã Dương Môn), `Special`, `NoSkill`, `Need` (điều kiện mặc), `AniPath`, `Height`, `HideWeapon`, `Draw`; 420 món; icon theo mã băm |
+| D2 | Tốc chạy theo dòng gốc cộng sau trần; dòng khác vào `CalcStats` khi cưỡi; bỏ `SpeedOf` |
+| D3 | Lên ngựa 9000/(100 + v) khung có hủy; luật chiêu Horse 1, 2 từ chối kèm thông báo, chiến mã Dương Môn; khinh công, tọa thiền; ngự kiếm; thể lực; bot |
+| D4 | Dương Gia: bỏ `LADDER`, ngựa 10 lúc bái sư, quầy chiến mã Dương Môn; Ngự Mã Thuật; tốc lên ngựa của 720, 733 |
+| D5 | Ngự Các thêm 4 Kỳ Lân; ngựa trùng sinh; Mã Bài (lệnh, chờ nguồn); điều kiện chuyển sinh, Nguyên Soái |
+| D6 | `MountInfo`: hạn dùng, độ bền, mòn, cho ngựa ăn ở Thợ rèn |
+| D7 | Icon 101 tranh, thanh tiến độ lên ngựa, phím tắt, chữ ở bảng Nhân vật, vẽ thú đặc biệt bằng ngựa gần nhất, ẩn vũ khí |
+
+## 10. Chưa chốt, chờ
+
+- Hình thật của thú đặc biệt: cần bộ nhập theo từng khung xương `AniPath` (Kỳ Lân, hổ, phi kiếm…), động tác `骑马空手站立/奔跑/行走/死亡.ani` của từng thư mục, `Height` nâng người cưỡi. Chưa làm vòng này.
+- Nguồn Mã Bài, Thái Hư Huyễn Cảnh (Bát Quái bài – Chấn), kinh mạch, dòng Kim Xà 13252, Linh Thú, Chuồng ngựa (agent Thời trang), cưỡi đôi.
+- Đánh ngã làm rớt ngựa: chờ game có hiệu ứng đánh ngã.
+- Công thức mòn thật của engine (hàm dùng bảng `abrade_rate.ini`) và ý nghĩa cột 28.
+- Dòng ngựa có tác dụng cả khi đi bộ hay không (mục 2.3).
+
+## 11. Khi code
+
+(cập nhật theo từng vòng)
