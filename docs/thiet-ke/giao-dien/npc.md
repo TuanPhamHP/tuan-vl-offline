@@ -16,7 +16,7 @@
 
 ## 3. Hội thoại NPC dạng bottom sheet
 
-Thiết kế ngày 25/12/2026, **chờ chủ dự án duyệt**. Thay hộp nổi giữa màn (`npcBox` trong `Runtime/UI/Hud.cs`) cho mọi NPC. Chỉ đổi khung và cách bày: chữ trên nút, câu thoại, điều kiện, số liệu vẫn do code sinh như cũ.
+Thiết kế ngày 25/12/2026, **chờ chủ dự án duyệt**. Thay hộp nổi giữa màn (`npcBox` trong `Runtime/UI/Hud.cs`) cho mọi NPC. Chữ trên nút, điều kiện, số liệu vẫn do code sinh như cũ. Câu thoại viết lại cho hài ở [loi-thoai-npc.md](loi-thoai-npc.md). Chủ dự án đã xem đợt 1 và ưng bố cục; cửa hàng (mục 3.7), hiệu ứng khung (mục 3.8) và lời thoại mới bổ sung theo góp ý cùng ngày.
 
 Mẫu ở `Art/_Example/npc/mockup/`:
 
@@ -30,6 +30,9 @@ Mẫu ở `Art/_Example/npc/mockup/`:
 | `nho-*.jpg` | Hai mẫu nặng nhất trên màn 1334 × 750 (16:9 nhỏ) |
 | `doc-nhieuviec.jpg` | Cầm dọc |
 | `pc-sugia.jpg`, `pc-thoren.jpg` | Máy tính 1600 × 900 |
+| `*-sumon.jpg`, `*-thuoc.jpg`, `*-taphoa.jpg` | Ba cửa hàng ở bốn cỡ màn |
+| `ngang-*-hieu-ung.jpg` | Một khung hình của lửa và lóe sáng |
+| `hoi-thoai-npc.html` | **Mẫu chạy được**: mở bằng trình duyệt, đổi cảnh, màn, hiệu ứng; bấm mua, vuốt đóng |
 
 Trong mẫu có ba thứ giữ chỗ: chân dung cắt từ ảnh chụp game; tên đồ ở thợ rèn là đồ lớp nền; bốn việc của Triệu Diên Niên lấy câu có thật nhưng ghép lại để thử trường hợp nặng. HUD phía sau trên mẫu máy tính, màn nhỏ và màn dọc là ảnh điện thoại phóng lên, không phải bố cục HUD thật.
 
@@ -88,7 +91,7 @@ Từ dưới lên: cảnh, HUD, màn tối và tấm NPC, bảng lớn, hộp x�
 - Lớp mới `npcLayer` nằm trong `root`, đặt sau `hud`, nên che mọi phần HUD kể cả cụm chiêu và joystick. Hiện toast và băng chữ nằm trong `hud`, phải chuyển lên lớp trên cùng.
 - **Màn tối** đen 45%, nhạt hơn 55% của bảng lớn để còn theo dõi máu và quái.
 - Chạm vùng tối: đóng tấm và nuốt luôn lần chạm đó. Nút HUD phía sau không nhận, nhân vật không đi, không đánh. Mở tấm thì nhả joystick (`StickUp`). Phím chiêu, WASD trên máy tính vẫn chạy.
-- Mở bảng lớn từ tấm hay bằng phím tắt: tấm đóng. Đóng bảng không mở lại tấm.
+- Ba cửa hàng ở mục 3.7 mở ngay trong tấm. Mở bảng lớn khác từ tấm hay bằng phím tắt: tấm đóng, đóng bảng không mở lại tấm.
 
 ### 3.4. Chuyển động và cách đóng
 
@@ -116,13 +119,14 @@ Từ dưới lên: cảnh, HUD, màn tối và tấm NPC, bảng lớn, hộp x�
 
 ### 3.6. Tranh và icon
 
-Bản dùng trong game ở `Assets/Game/Art/Ui/Resources/Ui/Npc/`, nạp bằng `ItemArt.UiPiece("Npc/<tên>")`. Bản mẫu và ảnh gốc ở `Art/_Example/npc/ui/`, `goc/`; cắt bằng `cong-cu/cat.py`.
+Bản dùng trong game ở `Assets/Game/Art/Ui/Resources/Ui/Npc/`, nạp bằng `ItemArt.UiPiece("Npc/<tên>")`. Bản mẫu và ảnh gốc ở `Art/_Example/npc/ui/`, `goc/`; cắt bằng `cong-cu/cat.py`; `hieu_ung` vẽ bằng `cong-cu/hieu-ung.py`.
 
 | Tệp | Cỡ px | Cạnh không giãn (trái, phải, trên, dưới) | Cỡ hiện (đơn vị) |
 |---|---|---|---|
 | `mep_tam.png` | 292 × 123 | 130, 130, 0, 0 | cao 40, đầu mây 43, `unitySliceScale` 0,33 |
 | `quai_keo.png` | 466 × 168 | không cắt | 92 × 33 |
 | `nen_hang.png` | 124 × 124 | 46, 46, 46, 46 | góc 14, `unitySliceScale` 0,304 |
+| `hieu_ung.png` | 512 × 192 | không cắt, bốn loại hình ở mục 3.8 | theo mục 3.8 |
 | `PhucLoi/nut_vang.png` (có sẵn) | 593 × 231 | 80, 80, 0, 0 | cao 64 |
 | `Hud/khung_chan_dung.png` (có sẵn) | | không cắt | 92 × 85 |
 
@@ -140,16 +144,78 @@ Icon dùng bộ ấn có sẵn, **không vẽ thêm**. Vài chữ nút chưa có
 | gia nhập | `theo` |
 | bổ sung đội | `goi` |
 
-### 3.7. Prompt cho agent code
+### 3.7. Cửa hàng trong tấm
+
+Cửa hàng sư môn, dược phẩm, tạp hóa không mở bảng riêng nữa. Bấm nút dịch vụ thì **tấm cao lên thành quầy hàng**, vẫn là NPC đó đứng bán. Các quầy trang bị NPC khác và quầy đổi thưởng (`NpcShopPanel`) dùng chung bố cục của cửa hàng sư môn.
+
+**Khung chung**
+
+| | Điện thoại ngang | Màn hẹp dưới 900 | Cầm dọc | Máy tính |
+|---|---|---|---|---|
+| Cao | 92% màn | 92% | 86% | 560 cố định |
+| Rộng | như tấm | như tấm | như tấm | 1180 |
+| Thẻ chi tiết | phải, rộng 316 | phải, rộng 262 | dưới quầy, rộng hết | phải, rộng 316 |
+
+- Phần đầu: tên, lời rao 14 `#f1dfb0` ngay dưới tên (cầm dọc 13, tối đa hai dòng, bỏ vai trò), túi tiền bên phải, ấn `truoc` quay lại hội thoại, ấn `dong` đóng cả tấm. Esc cũng quay lại hội thoại trước, bấm lần nữa mới đóng.
+- Quầy bên trái cuộn dọc, tab và nút bán hết đứng yên. Mở quầy thì chọn sẵn món đầu tiên.
+- Thẻ chi tiết nền `nen_hang`: tranh 88 (hẹp 68, dọc 72), tên 19 màu phẩm chất, các dòng số liệu, lời dẫn, nút `UiArt.Gold` ở đáy thẻ. Nội dung lấy từ thẻ đang có (`GearUi.Card`, `PotCard`), dài thì cuộn trong thẻ, nút luôn thấy.
+- Không mua được thì nút mờ 55%, lý do đỏ trong thẻ, chạm vẫn báo lý do. Mua hay bán xong: vẽ lại quầy, giữ món đang chọn và vị trí cuộn; lời rao đổi theo `loi-thoai-npc.md` mục 2.
+
+**Cửa hàng sư môn**
+
+- Vai trò cạnh tên thay bằng "Điểm sư môn {n}". Quầy đổi Ma Tinh thì là "Ma Tinh {n}", dòng hướng dẫn cũ đưa xuống đầu quầy.
+- Ba tab cao 44 theo `Jx2Shops.SectShop`: Giang hồ tân thủ, Võ lâm cao thủ, Tuyệt thế cao thủ. Cửa hàng chỉ có một quầy thì bỏ hàng tab. Mở thì đứng ở tab cao nhất đã đủ điểm.
+- Thẻ hàng cao tối thiểu 84, ba cột (màn hẹp và cầm dọc hai cột): tranh 56, tên 14 đậm tối đa hai dòng, giá 12,5 `#ffe6a8` (thiếu tiền thì `#ff8a7a`), điều kiện (chưa đủ thì `#ff8a7a`). Món đang chọn viền vàng `#e8c46a`, nền `#32170f`.
+
+**Dược phẩm**
+
+- Hai kệ: Thuốc sinh lực, Thuốc nội lực, mỗi kệ sáu bình theo phẩm. Bình 84 (hẹp 66, dọc 70) đứng trên ván kệ đỏ `#5e1a14` viền vàng; giá in trên ván, vạch dưới giá là màu phẩm.
+- Thẻ chi tiết thêm hàng chọn số 1, 5, 10 (ô 44 × 40), nút ghi "Mua {n}". Số đã chọn giữ nguyên khi đổi bình.
+
+**Tạp hóa**
+
+- Hiện trong code tiệm này **chỉ mua lại đồ của người chơi**, nên mẫu là quầy bán đồ. Hàng bán ra của "Tạp Hóa Lạc Hà" (kinh-te.md) chưa có dữ liệu, chưa thiết kế.
+- Lưới ô 62, giá bán 12 dưới ô. Chấm đồng xu ở góc là món sẽ đi theo nút bán hết; tam giác xanh là món mạnh hơn đồ đang mặc. Hai dấu này đọc từ đúng luật `MerchantPanel` đang dùng, không thêm luật mới.
+- Hàng dưới: bốn nút lọc phẩm (Thường, Tốt, Hiếm, Cực phẩm trở xuống) và nút vàng "Bán {n} món, được {tiền}". Đổi lọc thì chấm đồng xu đổi ngay, thấy trước món nào sẽ mất.
+
+Trong mẫu, tên và tranh món ở quầy sư môn và túi đồ là đồ lớp nền giữ chỗ, vì dữ liệu JX2 không nằm trong repo. Giá, điều kiện điểm, tên và số của thuốc lấy từ code; giá bán đồ trong túi là số ví dụ.
+
+### 3.8. Hiệu ứng khung
+
+Chuyển động thật, vẽ mỗi khung hình. Mẫu chạy được ở `hoi-thoai-npc.html`; phần `// Hiệu ứng khung` trong `cong-cu/mockup.tpl.html` là bản tham chiếu, chép công thức sang C#.
+
+**Lửa chạy quanh khung.** Mỗi đầu lửa là một dải ngọn lửa bám viền, đậm ở đầu, nhỏ dần về đuôi, chạy vòng khép kín theo chiều kim đồng hồ.
+
+| Khung | Số đầu | Tốc độ (đơn vị/giây) | Dài đuôi | Cách nhau | Ngọn cao nhất |
+|---|---|---|---|---|---|
+| Tấm | 2, đối nhau | 430 | 300 | 10 | 30 |
+| Hàng việc đầu tiên | 1 | 330 | 200 | 8 | 21 |
+| Thẻ chi tiết ở cửa hàng | 1 | 300 | 190 | 8 | 21 |
+
+- Ngọn lửa luôn bốc lên trời, ngả ngược chiều chạy, hơi hắt ra ngoài khung. Cao thấp, nghiêng, khung hình của từng ngọn lấy theo số thứ tự trên viền, nên không đều như răng lược. Cạnh đáy còn 60% chiều cao để không che chữ dịch vụ.
+- Đầu lửa có một quầng cam. Tàn lửa sinh mỗi 55 ms, bay lên 26 đến 72 đơn vị mỗi giây, sống 0,6 đến 1 giây.
+- Tối đa hai khung có lửa cùng lúc: tấm, cộng hàng việc đầu tiên hoặc thẻ chi tiết. NPC không có việc thì chỉ tấm có lửa.
+
+**Lóe sáng.**
+
+- Vệt sáng chạy theo viền, nhanh gấp 1,5 lần lửa; đi qua góc nào thì góc đó lóe sao 0,45 giây.
+- Vệt chéo quét qua mặt nút vàng, 3,4 giây một lượt, quét trong 1,3 giây, trắng 40%, nằm dưới chữ.
+- Mở tấm: viên ngọc ở quai kéo lóe sau 0,2 giây. Mua hay bán xong: nút lóe và bắn 26 tàn lửa trong 0,8 giây.
+
+**Tranh** `hieu_ung.png` 512 × 192, trộn alpha thường (UI Toolkit không cộng sáng). Hàng trên: tám khung ngọn lửa 64 × 128, chân lửa ở đáy ô, chạy 15 khung mỗi giây. Hàng dưới, từ y = 128: sao 64 × 64 ở x 0, quầng 64 × 64 ở x 64, vệt sáng 128 × 64 ở x 128, tàn lửa 64 × 64 ở x 256.
+
+**Giới hạn.** Mọi vị trí là hàm của thời gian, không giữ danh sách hạt, không cấp phát mỗi khung. Khoảng 170 hình một khung, một tranh, một lượt vẽ. Mức đồ họa Thấp: bỏ lửa, giữ lóe sáng. Dừng khi tab ẩn hay tấm đóng. Cài đặt thêm một nút tắt "Hiệu ứng khung". Lớp hiệu ứng không nhận chạm.
+
+### 3.9. Prompt cho agent code
 
 Bản để dán ở `Art/_Example/npc/prompt-agent-code.md`, nội dung như sau.
 
-> Thay hộp thoại NPC bằng tấm trượt từ đáy (bottom sheet) theo thiết kế chủ dự án đã duyệt. Lập kế hoạch ngắn, chờ duyệt rồi mới code.
+> Thay hộp thoại NPC bằng tấm trượt từ đáy (bottom sheet), đưa cửa hàng sư môn, dược phẩm, tạp hóa vào trong tấm, thêm lửa chạy quanh khung và thay lời thoại, theo thiết kế chủ dự án đã duyệt. Lập kế hoạch ngắn, chờ duyệt rồi mới code.
 >
 > **Chuẩn bị**
 >
 > 1. Merge `main` (đã có PR thiết kế hội thoại NPC) vào nhánh đang làm, rồi `git lfs pull`. Chạy `chmod -R u+w Assets/Game/Art/Ui/Resources/Ui/Npc`, vì tệp chỉ đọc làm Unity treo khi nhập.
-> 2. Đọc `docs/thiet-ke/giao-dien/npc.md` mục 3 (mọi số đo, màu, thời lượng) và xem ảnh trong `Art/_Example/npc/mockup/`, bắt đầu từ `giai-phau.jpg`.
+> 2. Đọc `docs/thiet-ke/giao-dien/npc.md` mục 3 (mọi số đo, màu, thời lượng), `loi-thoai-npc.md`, và xem ảnh trong `Art/_Example/npc/mockup/`, bắt đầu từ `giai-phau.jpg`. Mở `hoi-thoai-npc.html` trong trình duyệt để xem hiệu ứng chạy thật.
 > 3. Tên hàm dưới đây lấy từ `main` ngày 25/12/2026. Nhánh local mới hơn thì theo nhánh local.
 >
 > **Phần 1: khung tấm** (tệp mới `Runtime/UI/NpcSheet.cs`)
@@ -162,7 +228,7 @@ Bản để dán ở `Art/_Example/npc/prompt-agent-code.md`, nội dung như sa
 >
 > **Phần 2: nội dung** (`RenderNpc`, `SectTaskBox`, `SectPager`)
 >
-> - Giữ nguyên mọi điều kiện, câu, lệnh. Chỉ thay `Btn`, `UiArt.Gold`, `Say` bằng bốn hàm bày: hàng việc (lời kèm nút), hàng lựa chọn (tranh, chữ, giá, lý do, thao tác), ô dịch vụ, dòng tin. Phân mức theo mục 3.2.
+> - Giữ nguyên mọi điều kiện, lệnh, chữ trên nút. Chỉ thay `Btn`, `UiArt.Gold`, `Say` bằng bốn hàm bày: hàng việc (lời kèm nút), hàng lựa chọn (tranh, chữ, giá, lý do, thao tác), ô dịch vụ, dòng tin. Phân mức theo mục 3.2.
 > - Câu `Say` đứng ngay trước hay sau một nút và nói về nút đó thì đưa vào cùng hàng. Việc trả đứng trước việc nhận.
 > - `UiArt.Gold` hiện không xuống dòng; thêm tham số cho chữ hai dòng, không đổi các chỗ đang gọi.
 > - `SECT_PAGE` thành 6. Thêm luật icon ở mục 3.6 vào cuối `UiIcons.RULES`.
@@ -174,27 +240,47 @@ Bản để dán ở `Art/_Example/npc/prompt-agent-code.md`, nội dung như sa
 > - Chạm vùng tối phải nuốt sự kiện. Kiểm rằng `App` không nhận thành lệnh đi hay đánh. Mở tấm thì gọi `StickUp()`.
 > - Esc giữ thứ tự hiện có trong `App.cs`.
 >
-> **Phần 4: tranh trên bản web**
+> **Phần 4: cửa hàng trong tấm** (mục 3.7)
 >
-> - `nut_vang.png` đang bị hạ còn 256 px, nút rộng 320 đơn vị trên màn dpr 3 sẽ mờ. Nâng lên 512 ở cả hai nơi: `BuildWeb.MaxFor` và mục WebGL trong tệp `.meta`, vì `Apply` bỏ qua tệp đã ghi đè cỡ nhỏ hơn. Ba tranh `Ui/Npc/` đã để sẵn 512 trong `.meta`. Báo dung lượng web tăng thêm.
+> - Tấm có hai trạng thái: hội thoại và quầy hàng. Chuyển phần dựng nội dung của `NpcShopPanel`, `DoctorPanel`, `MerchantPanel` sang bố cục mới; giữ nguyên mọi lệnh mua, bán, đổi, điều kiện, luật lọc và luật "mạnh hơn đồ mặc" đang có.
+> - Nơi khác đang mở ba bảng này (phím tắt, auto, `DevShot` với `shop-npc:<id>`, `shop-doctor`, `shop-merchant`) vẫn phải chạy: mở tấm ở thẳng trạng thái quầy hàng, không có NPC thì ẩn nút quay lại.
+> - `GearUi.Card` và `PotCard` dùng lại phần dòng số liệu, bỏ khung ngoài vì thẻ đã có khung.
+>
+> **Phần 5: hiệu ứng khung** (tệp mới `Runtime/UI/FrameFx.cs`, mục 3.8)
+>
+> - Một `VisualElement` phủ lên tấm, thò ra ngoài 56 đơn vị, `pickingMode = Ignore`, vẽ bằng `generateVisualContent`: một `MeshGenerationContext.Allocate` cho mọi hình, tranh `Ui/Npc/hieu_ung`. Cấp mảng đỉnh một lần. `MarkDirtyRepaint` bằng `schedule.Execute(...).Every(16)` như `PouchOpen.cs`.
+> - Chép công thức `vien`, `lua`, `sang` từ `mockup.tpl.html`. Ngẫu nhiên lấy từ hàm băm theo số thứ tự, không gọi bộ ngẫu nhiên của sim.
+> - Lửa của hàng việc cắt theo vùng cuộn. Vệt quét nút vàng nằm trong nút, dưới chữ.
+> - Mức đồ họa Thấp bỏ lửa; thêm nút tắt trong Cài đặt; dừng khi tấm đóng hay tab ẩn.
+>
+> **Phần 6: lời thoại**
+>
+> - Thay câu theo từng bảng trong `loi-thoai-npc.md`. Giữ chỗ `{ }`, tên nhiệm vụ, chữ trên nút, số liệu. Lời rao cửa hàng để ở `Core/Data/NpcTalk.cs`.
+>
+> **Phần 7: tranh trên bản web**
+>
+> - `nut_vang.png` đang bị hạ còn 256 px, nút rộng 320 đơn vị trên màn dpr 3 sẽ mờ. Nâng lên 512 ở cả hai nơi: `BuildWeb.MaxFor` và mục WebGL trong tệp `.meta`, vì `Apply` bỏ qua tệp đã ghi đè cỡ nhỏ hơn. Bốn tranh `Ui/Npc/` đã để sẵn 512 trong `.meta`. Báo dung lượng web tăng thêm.
 >
 > **Kiểm tra**
 >
-> - Test EditMode hiện có phải xanh. Không đụng `Core/`, không đổi save.
+> - Test EditMode hiện có phải xanh. Test nào so nguyên câu cũ thì đổi theo câu mới. Trong `Core/` chỉ đổi chữ và thêm `NpcTalk.cs`, không đổi logic, không đổi save.
 > - `FxShotRun` với `-lk-panel talk:jx100_23,talk:jx200_27,talk:jx350_18,talk:jx350_htl` (Sứ giả môn phái, Triệu Diên Niên, Thợ rèn Lưu, Học trò Thợ rèn Lưu), kèm `-lk-hud <tệp.png>`, ở bốn cỡ:
 >   - Điện thoại ngang `-lk-res 2868x1320 -lk-dpr 3`.
 >   - Màn nhỏ `-lk-res 1334x750 -lk-dpr 2`.
 >   - Cầm dọc `-lk-res 1320x2496 -lk-dpr 3`.
 >   - Máy tính `-lk-desk -lk-res 1600x900 -lk-dpr 1`.
+> - Chụp thêm ba cửa hàng ở bốn cỡ: `shop-npc:<id cửa hàng sư môn>`, `shop-doctor`, `shop-merchant`.
+> - Đo FPS lúc mở tấm có lửa và lúc tắt hiệu ứng, cả máy tính lẫn bản web trên điện thoại. Tụt quá 5% thì giảm số ngọn lửa trước, rồi báo lại.
 > - Chụp thêm nhân vật chưa nhập môn cấp 10 ở `talk:jx100_23` để soi trang bái sư. DevShot chưa có cảnh này thì thêm.
 > - Soi: tấm che hết cụm chiêu và joystick; thanh HP còn thấy; chữ nút không quá hai dòng, không đè mây vàng; toast nổi trên tấm; nút cuối cuộn tới được, không nằm dưới thanh vuốt.
 > - Thử tay: vuốt đóng, chạm vùng tối (nhân vật đứng yên), nhận việc liên tiếp (tấm không nhấp nháy, không nhảy cuộn), bị quái đánh khi đang mở.
 >
-> **Báo lại**: ảnh bốn cỡ, chỗ nào phải lệch thiết kế và vì sao, rồi ghi vào `npc.md` thành mục 3.8 "Khi code". Đừng tự đổi câu thoại hay chữ nút.
+> **Báo lại**: ảnh bốn cỡ, chỗ nào phải lệch thiết kế và vì sao, rồi ghi vào `npc.md` thành mục 3.10 "Khi code". Đừng tự viết thêm hay sửa câu thoại, chữ nút; thiếu câu nào thì ghi vào mục 4.
 
 ## 4. Chưa chốt
 
 1. NPC chibi người hay muông thú (theo quyết định ở nhan-vat.md mục 2).
-2. Mục 3 chờ duyệt. Hai điểm cũ đã có đề xuất trong đó: màu nhấn của hội thoại dùng đỏ, vàng sơn mài cố định, không đổi theo phái (mục 3.1); chân dung có, chụp từ model NPC (mục 3.1).
+2. Mục 3: bố cục hội thoại đã ưng; cửa hàng (3.7), hiệu ứng (3.8), lời thoại mới chờ duyệt. Hai điểm cũ đã có đề xuất trong đó: màu nhấn của hội thoại dùng đỏ, vàng sơn mài cố định, không đổi theo phái (mục 3.1); chân dung có, chụp từ model NPC (mục 3.1).
 3. Góc máy và ánh sáng khi chụp chân dung NPC: chưa thử trong Unity, agent code chụp vài NPC (người, bé, người đội nón) cho chủ dự án xem.
 4. `Role`, `Hint` của nhiều NPC đang trống (Triệu Diên Niên, Học trò Thợ rèn Lưu), nên phần đầu chỉ có tên. Có viết thêm vai trò không thì chủ dự án quyết.
+5. Hàng bán ra của Tạp Hóa Lạc Hà: chờ dữ liệu, rồi thêm tab "Mua" cạnh "Bán đồ" theo thẻ hàng của mục 3.7.
