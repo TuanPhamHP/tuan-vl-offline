@@ -36,7 +36,7 @@ namespace LacKiem.Sim
             var st = m.St;
             st.HpMax = Math.Max(1, t.Hp); st.PatkMin = st.MatkMin = t.AtkMin; st.PatkMax = st.MatkMax = t.AtkMax; st.Patk = st.Matk = (t.AtkMin + t.AtkMax) / 2;
             st.Pdef = t.Def; st.PdefP = Math.Min(0.99, t.DefP / 100); st.Mdef = t.MDef; st.MdefP = Math.Min(0.99, t.MDefP / 100); st.DodgeR = t.Dodge; st.AccR = t.Acc; m.Hp = st.HpMax;
-            if (t.Aura > 0) NpcAuraOn(m);
+            if (t.Aura > 0) NpcAuraOn(m, t.Aura);
             d.Mine.Add(m.Id); return m;
         }
 

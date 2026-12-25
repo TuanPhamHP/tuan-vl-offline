@@ -492,6 +492,7 @@ namespace LacKiem.Runtime
             if (dun != null && dun.Id == VanKiemTrung.ID) { rows.Add((VktTrackTitle(dun), VktTrackText(g, dun), dun.Done, null)); dun = null; }
             if (dun != null && dun.Id == ThaiNhatThap.ID) { rows.Add((TntTrackTitle(dun), TntTrackText(g, dun), dun.Done, null)); dun = null; }
             if (dun != null && dun.Id == LuongSon.ID) { rows.Add((LsTrackTitle(dun), LsTrackText(g, dun), dun.Done, null)); dun = null; }
+            if (dun != null && dun.Id == DiaHuyenCung.ID) { rows.Add((DhcTrackTitle(dun), DhcTrackText(g, dun), dun.Done, null)); dun = null; }
             if (dun != null)
             {
                 var left = $"{(int)dun.Left / 60}:{(int)dun.Left % 60:00}"; string dt;
@@ -932,6 +933,8 @@ namespace LacKiem.Runtime
                     case ThaiNhatThap.ROLE: TntNpcBox(g, n, body, Say); break;
                     // Lương Sơn (docs/thiet-ke/luong-son.md, HudLuongSon.cs): Thần Hành Thái Bảo Đới Tông ở ba thành
                     case LuongSon.ROLE: LsNpcBox(g, n, body, Say); break;
+                    // Địa Huyền Cung (docs/thiet-ke/dia-huyen-cung.md, HudDiaHuyenCung.cs): Côn Lôn Phái Vân Hi Hòa ở Phượng Tường
+                    case DiaHuyenCung.ROLE: DhcNpcBox(g, n, body, Say); break;
                     // Vạn Kiếm Trũng (docs/thiet-ke/van-kiem-trung.md): Hắc Tổng Quản Nhật Nguyệt Thần Giáo ở Phượng Tường
                     case VanKiemTrung.ROLE:
                         Say(VanKiemTrung.SAY_HTQ);

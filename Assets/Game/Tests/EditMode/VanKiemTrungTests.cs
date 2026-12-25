@@ -239,12 +239,12 @@ namespace LacKiem.Tests
         {
             var g = AtHtq(); var c = g.C;
             Assert.IsNotNull(g.VktTaskClaimWhy(0), "chưa nhận");
-            for (int i = 0; i < 4; i++) Assert.IsTrue(g.VktTaskTake(i), g.VktTaskWhy(i));
+            for (int i = 0; i < VanKiemTrungCards.TASKS.Length; i++) Assert.IsTrue(g.VktTaskTake(i), g.VktTaskWhy(i));
             StringAssert.Contains("Đang làm", g.VktTaskWhy(0));
             // Đếm như server: hạ Ma Kiếm Nô cho hai nhiệm vụ thông quan, lá trả phí cho hai nhiệm vụ lật bài
             Assert.IsTrue(g.EnterVkt(VanKiemTrung.NORMAL)); g.Dungeon.Stage = 4; var v = Open(g);
             v.T = VanKiemTrung.ST4_FIGHT; Step(g); Mob(g, v.BossId).Hp = 0; Step(g, 2);
-            Assert.AreEqual(1, g.VktTaskN(0)); Assert.AreEqual(1, g.VktTaskN(2)); Assert.AreEqual(0, g.VktTaskN(1));
+            Assert.AreEqual(1, g.VktTaskN(0)); Assert.AreEqual(1, g.VktTaskN(2)); Assert.AreEqual(0, g.VktTaskN(1)); Assert.AreEqual(1, g.VktTaskN(4), "nhiệm vụ Cổ Linh Ngọc đếm lần thông quan");
             v.EndWait = 0.04; Step(g, 2); Near(g, Mob(g, v.KimId)); g.VktChest(v.KimId);
             c.Mats[ThuongHai.TKL] = 2; Assert.IsTrue(g.VktFlip(true)); Assert.IsTrue(g.VktFlip(false));
             Assert.AreEqual(1, g.VktTaskN(1), "lá miễn phí không đếm"); Assert.AreEqual(1, g.VktTaskN(3));
@@ -255,7 +255,12 @@ namespace LacKiem.Tests
             Assert.IsTrue(g.VktTaskClaim(0)); Assert.IsTrue(g.VktTaskClaim(1));
             Assert.AreEqual(Math.Max(0, hc) + 5, c.Mats[VanSuc.HUAN_CHUONG], 1e-9, "2 + 3 Huân chương anh hùng");
             Assert.AreEqual(money + TrangBiBo.Money(30), c.Money, 1e-6, "30 vàng");
-            StringAssert.Contains("1/7", g.VktTaskClaimWhy(2)); StringAssert.Contains("1/15", g.VktTaskClaimWhy(3));
+            StringAssert.Contains("1/7", g.VktTaskClaimWhy(2)); StringAssert.Contains("1/15", g.VktTaskClaimWhy(3)); StringAssert.Contains("1/4", g.VktTaskClaimWhy(4));
+            // [Đ] gtask 84 (Thông Thiên Huyễn Cảnh 4 lần mỗi tuần) đếm lần thông quan Vạn Kiếm Trũng: đủ 4 lần thì trả được 2 Cổ Linh Ngọc không khóa
+            Assert.IsTrue(VanKiemTrungCards.TaskWeekly(4)); Assert.IsFalse(VanKiemTrungCards.TaskFlip(4)); Assert.AreEqual(2, VanKiemTrungCards.TASKS[4].Ngoc);
+            c.Mats["vkt_nv4_n"] = 4; double hc4 = c.Mats[VanSuc.HUAN_CHUONG];
+            Assert.IsTrue(g.VktTaskClaim(4)); Assert.AreEqual(2, g.GoodsHave(ThoiTrang.CO_LINH_NGOC, false)); Assert.AreEqual(hc4, c.Mats[VanSuc.HUAN_CHUONG], 1e-9, "không có Huân chương");
+            StringAssert.Contains("Tuần này", g.VktTaskWhy(4));
             StringAssert.Contains("Hôm nay", g.VktTaskWhy(0));
             // Ngày mới nhận lại được; nhiệm vụ đang giữ qua ngày vẫn giữ tiến độ
             c.Epoch += 86400e3; Assert.IsNull(g.VktTaskWhy(0)); Assert.AreEqual(1, g.VktTaskN(2));

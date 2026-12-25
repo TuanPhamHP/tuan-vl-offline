@@ -41,15 +41,22 @@ namespace LacKiem.Data
         public static readonly double[] ROUTE_XP_ADD = { 0, 0, 0, 0, 0.2, 0.4, 0.6, 1 };
         /// <summary>Vào phó bản (jt_npc.lua): cấp 70, đã vào lưu phái, đội từ 5 lưu phái; bản thường mỗi người 15 tinh lực, bản Thiên Kiêu đội trưởng 3 Thiên Kiêu Lệnh</summary>
         public const double ENTER_LVL = 70, ENTER_ROUTES = 5, ENTER_ENERGY = 15, ENTER_TKL = 3;
-        /// <summary>Nhiệm vụ ngày, tuần ở NPC vào phó bản: (việc, số lần, kinh nghiệm, vàng, Huân chương anh hùng)</summary>
-        public static readonly (string Task, int Times, double Xp, double Gold, double Medal)[] TASKS =
+        /// <summary>
+        /// Nhiệm vụ ngày, tuần ở NPC vào phó bản: (việc, số lần, kinh nghiệm, vàng, Huân chương anh hùng, tính theo tuần, đếm lá trả phí thay vì
+        /// lần hạ Ma Kiếm Nô, Cổ Linh Ngọc). Bốn dòng đầu là gtask 85 tới 88. Dòng thứ năm [Đ] là gtask 84 "Vượt Thông Thiên Huyễn Cảnh 4 lần"
+        /// (nhiệm vụ tuần của Nhậm Doanh Doanh, gtask_prize 30141 và 30145: 12 triệu kinh nghiệm, 2 Cổ Linh Ngọc): Thông Thiên Huyễn Cảnh là phó
+        /// bản anh em của Vạn Kiếm Trũng (cùng khung mission, cùng cặp NPC ở Phượng Tường) mà game chưa có, server không còn nguồn Cổ Linh Ngọc
+        /// thường trực nào khác, nên nhiệm vụ này đếm lần thông quan Vạn Kiếm Trũng (docs/thiet-ke/thoi-trang.md mục 8a)
+        /// </summary>
+        public static readonly (string Task, int Times, double Xp, double Gold, double Medal, bool Weekly, bool Flip, double Ngoc)[] TASKS =
         {
-            ("Thông quan Vạn Kiếm Trũng (ngày)", 1, 5000000, 0, 2), ("Lật bài thu phí (ngày)", 1, 8000000, 30, 3),
-            ("Thông quan Vạn Kiếm Trũng (tuần)", 7, 9000000, 0, 4), ("Lật bài thu phí (tuần)", 15, 50000000, 0, 8),
+            ("Thông quan Vạn Kiếm Trũng (ngày)", 1, 5000000, 0, 2, false, false, 0), ("Lật bài thu phí (ngày)", 1, 8000000, 30, 3, false, true, 0),
+            ("Thông quan Vạn Kiếm Trũng (tuần)", 7, 9000000, 0, 4, true, false, 0), ("Lật bài thu phí (tuần)", 15, 50000000, 0, 8, true, true, 0),
+            ("Thông quan 4 lần, Cổ Linh Ngọc (tuần)", 4, 12000000, 0, 0, true, false, 2),
         };
-        /// <summary>Nhiệm vụ i tính theo tuần (2, 3) hay theo ngày (0, 1); đếm lá trả phí (1, 3) hay lần hạ Ma Kiếm Nô (0, 2)</summary>
-        public static bool TaskWeekly(int i) => i >= 2;
-        public static bool TaskFlip(int i) => i % 2 == 1;
+        /// <summary>Nhiệm vụ i tính theo tuần hay theo ngày; đếm lá trả phí hay lần hạ Ma Kiếm Nô</summary>
+        public static bool TaskWeekly(int i) => TASKS[i].Weekly;
+        public static bool TaskFlip(int i) => TASKS[i].Flip;
         /// <summary>Cấp nhận nhiệm vụ (gtask_condition.txt:85)</summary>
         public const double TASK_LVL = 70;
 
