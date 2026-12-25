@@ -100,14 +100,22 @@ namespace LacKiem.Data
         /// </summary>
         public static readonly double[] CARD_FREE = { 10, 8, 4 }, CARD_FREE_HERO = { 22, 10, 5, 0.5 }, CARD_PAID = { 15, 15, 31.489, 5, 2.2, 0.2, 0.08 };
         /// <summary>
-        /// Phần món khác của lá trả phí JD_IB1 (tên JX2, món game, số lượng, phần trăm; cộng với CARD_PAID đủ 100%): món game chưa có (Id null)
-        /// thì lá đó chỉ báo tên, không nhận gì
+        /// Phần món khác của lá miễn phí JD_free1 và lá trả phí JD_IB1 (tên JX2, món game, số lượng, phần trăm; cộng với CARD_FREE, CARD_PAID
+        /// đủ 100%): món game chưa có (Id null) thì lá đó chỉ báo tên, không nhận gì. Món của lá miễn phí đều khóa như bảng
         /// </summary>
+        public static readonly (string Name, string Id, double N, double Pct)[] CARD_FREE_GOODS =
+        {
+            ("Tu Chân Yếu Quyết", Jx2Books.K_TU_CHAN, 1, 2), ("Tứ Linh Quy Nguyên Đơn", null, 1, 2), ("Bồi Nguyên Đơn", null, 1, 2),
+            ("Thiên Môn Hồng Dược", null, 5, 8), ("Thiên Môn Lam Dược", null, 5, 8), ("Bạch Câu Hoàn", Economy.PILL, 1, 3),
+            ("Tẩy Tâm Thạch Khoáng", null, 1, 4), ("Luyện Lô Thiết Khoáng", null, 1, 4), ("Thiết Tinh Cấp 1", null, 1, 4), ("Thiết Tinh Cấp 2", null, 1, 2),
+            ("Thiết Tinh Cấp 3", null, 1, 6), ("Huy chương anh hùng", null, 1, 12), ("Huy chương anh hùng", null, 2, 6), ("Thái Nhất Đồng Quyển", null, 1, 11),
+            ("Đồng Tế Chi Nguyện", "dong_te_chi_nguyen", 1, 4),
+        };
         public static readonly (string Name, string Id, double N, double Pct)[] CARD_PAID_GOODS =
         {
             ("Đại Bạch Câu hoàn", Economy.PILL_DAI, 1, 6), ("Bạch Câu Tiên đơn", null, 1, 2), ("Đại Nhân sâm", "dai_nhan_sam", 1, 3),
             ("Huy chương anh hùng", null, 1, 5), ("Huy chương anh hùng", null, 2, 2), ("Thái Nhất Thiết Quyển", null, 1, 2), ("Túi Đá Quý Cấp 3", null, 1, 2),
-            ("Lưu Kim", VanSuc.LUU_KIM, 1, 5), ("Thiên Văn Thạch", VanSuc.THIEN_VAN, 1, 4), ("Cổ Kim Thạch", null, 1, 0.03), ("Điểm Tinh Ngọc-Nhỏ", null, 1, 0.001),
+            ("Lưu Kim", VanSuc.LUU_KIM, 1, 5), ("Thiên Văn Thạch", VanSuc.THIEN_VAN, 1, 4), ("Cổ Kim Thạch", "co_kim_thach", 1, 0.03), ("Điểm Tinh Ngọc-Nhỏ", null, 1, 0.001),
         };
         /// <summary>
         /// Thiên Kiêu Lệnh (2,97,236, món ở Char.Mats; khóa có tiền tố Shops.LOCK): lật lá trả phí tốn TKL_COST lệnh một lá, mỗi lần lật có
@@ -117,13 +125,16 @@ namespace LacKiem.Data
         public const string TKL = "thien_kieu_lenh";
         public const double TKL_COST = 2, TKL_XU = 20;
         public const int PAID_MAX = 8;
-        /// <summary>Một lá trả phí: cấp viên chưa giám định (lv &gt; 0), hoặc thứ tự món khác trong CARD_PAID_GOODS (goods ≥ 0)</summary>
-        public static void PaidCard(Rng rng, out int lv, out int goods)
+        /// <summary>
+        /// Một lá theo bảng (châu pearls, món khác goods: CARD_FREE và CARD_FREE_GOODS, CARD_PAID và CARD_PAID_GOODS): cấp viên chưa giám
+        /// định (lv &gt; 0), hoặc thứ tự món khác (goods ≥ 0); gieo rng một lần
+        /// </summary>
+        public static void Card(double[] pearls, (string Name, string Id, double N, double Pct)[] goods, Rng rng, out int lv, out int gi)
         {
-            double x = rng.Next() * 100; lv = 0; goods = -1;
-            for (int i = 0; i < CARD_PAID.Length; i++) { x -= CARD_PAID[i]; if (x < 0) { lv = i + 1; return; } }
-            for (int i = 0; i < CARD_PAID_GOODS.Length; i++) { x -= CARD_PAID_GOODS[i].Pct; if (x < 0) { goods = i; return; } }
-            goods = CARD_PAID_GOODS.Length - 1;
+            double x = rng.Next() * 100; lv = 0; gi = -1;
+            for (int i = 0; i < pearls.Length; i++) { x -= pearls[i]; if (x < 0) { lv = i + 1; return; } }
+            for (int i = 0; i < goods.Length; i++) { x -= goods[i].Pct; if (x < 0) { gi = i; return; } }
+            gi = goods.Length - 1;
         }
         /// <summary>
         /// Nguồn [Đ]: game chưa có Kiếm Đãng Yên Vân nên mỗi ải Tàng Kiếm qua được, người chơi đủ điều kiện lật một lá miễn phí bản Thường
@@ -298,13 +309,6 @@ namespace LacKiem.Data
             for (int lv = 1; lv <= 7; lv++) foreach (var b in new[] { false, true }) if (mats[Unid(lv, b)] >= 1) r.Add(Unid(lv, b));
             if (mats[DUST] >= 1) r.Add(DUST);
             return r;
-        }
-        /// <summary>Cấp viên chưa giám định của một lá lật bài theo bảng phần trăm pct (CARD_FREE…); 0 là lá ra món khác</summary>
-        public static int CardLv(double[] pct, Rng rng)
-        {
-            double x = rng.Next() * 100;
-            for (int i = 0; i < pct.Length; i++) { x -= pct[i]; if (x < 0) return i + 1; }
-            return 0;
         }
         /// <summary>Cấp viên chưa giám định theo trọng số rơi DROP_W</summary>
         public static int DropLv(Rng rng)

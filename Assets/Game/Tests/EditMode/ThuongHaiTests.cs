@@ -271,10 +271,14 @@ namespace LacKiem.Tests
             // chiêu có cột Retrusive: Xả Thân Quyết (jx29), đòn thường Tân Thủ; Thất Bảo Chiếu Pháp (hỗ trợ) thì không
             Assert.IsTrue(Jx2Combat.Retrusive("jx29")); Assert.IsTrue(Jx2Combat.Retrusive("tt1")); Assert.IsFalse(Jx2Combat.Retrusive("jx34"));
             // lật bài miễn phí bản Thường (CustomAward JD_free1): viên cấp 1, 2, 3 ra 10%, 8%, 4%; còn lại là món khác
-            var rr = new Rng(5); var cnt = new int[4]; for (int i = 0; i < 100000; i++) cnt[ThuongHai.CardLv(ThuongHai.CARD_FREE, rr)]++;
+            var rr = new Rng(5); var cnt = new int[4]; for (int i = 0; i < 100000; i++) { ThuongHai.Card(ThuongHai.CARD_FREE, ThuongHai.CARD_FREE_GOODS, rr, out int cl, out _); cnt[cl]++; }
             Assert.AreEqual(78000, cnt[0], 600); Assert.AreEqual(10000, cnt[1], 400); Assert.AreEqual(8000, cnt[2], 400); Assert.AreEqual(4000, cnt[3], 300);
             // lá trả phí JD_IB1: châu cộng món khác đủ 100%
             double tot = 0; foreach (var x in ThuongHai.CARD_PAID) tot += x; foreach (var x in ThuongHai.CARD_PAID_GOODS) tot += x.Pct; Assert.AreEqual(100, tot, 1e-6);
+            tot = 0; foreach (var x in ThuongHai.CARD_FREE) tot += x; foreach (var x in ThuongHai.CARD_FREE_GOODS) tot += x.Pct; Assert.AreEqual(100, tot, 1e-6);
+            // món game đã có của hai bảng đều có thẻ món (Cổ Kim Thạch, Đồng Tế Chi Nguyện của boss thế giới)
+            foreach (var x in ThuongHai.CARD_FREE_GOODS) if (x.Id != null) Assert.IsNotNull(ItemLooks.Goods(x.Id), x.Name);
+            foreach (var x in ThuongHai.CARD_PAID_GOODS) if (x.Id != null) Assert.IsNotNull(ItemLooks.Goods(x.Id), x.Name);
             // đồ thường: Điểm Bạo Kích cũng vào xác suất bạo kích như engine
             Assert.IsTrue(Jx2Attrs.MagicKey("state_critical_point_increase", out var ck, out _)); Assert.AreEqual("crit", ck);
             Assert.IsTrue(ThuongHai.MainLive(ByMain(16, 7)), "thể lực (dòng 16) có tác dụng");
