@@ -12,7 +12,8 @@ namespace LacKiem.Runtime
     /// <summary>
     /// Kiếm Đãng Yến Vân trên HUD (vòng A4, docs/thiet-ke/kiem-dang-yen-van.md): hộp chọn nửa trên màn hình (dùng chung hộp của Tàng Kiếm,
     /// HudDungeon.cs) lúc chuẩn bị (nút Mở ải khi đứng gần NPC dẫn đường), lúc đứng ở khu chết (nút Quay lại trận, 2 Thiên Kiêu Lệnh), lúc qua ải
-    /// (giây tới ải kế); lúc đang chiến đấu thì ẩn hộp, dòng bảng theo dõi ghi máu boss và giờ còn lại. Chỉ đọc state, bấm nút là gọi lệnh của Game
+    /// (giây tới ải kế); lúc đang chiến đấu thì chỉ hiện hộp khi có vật bấm cần thiết ở gần (Hắc Quan, Bát Vân Kiếm, Kim Bài, hoa hồng: vòng
+    /// A6 tới A10) hay đang nối Hắc Quan, dòng bảng theo dõi ghi máu boss và giờ còn lại. Chỉ đọc state, bấm nút là gọi lệnh của Game
     /// </summary>
     public sealed partial class Hud
     {
@@ -22,13 +23,24 @@ namespace LacKiem.Runtime
         {
             var y = d.Yv; if (y == null) { dunBox.style.display = DisplayStyle.None; dunKey = null; return; }
             bool death = y.Phase == "fight" && y.InDeath && !g.Dead;
-            bool show = y.Phase == "prep" || y.Phase == "flip" || death;
+            // Vật bấm cần thiết ở gần (YvWantProp chọn theo thứ tự Kim Bài, Hắc Quan, kiếm, hoa)
+            var prop = y.Phase == "fight" && !death ? g.YvWantProp() : null; bool chan = y.Phase == "fight" && g.YvChanneling;
+            if (prop != null && g.YvUseWhy(prop.Id) != null) prop = null;
+            bool show = y.Phase == "prep" || y.Phase == "flip" || death || prop != null || chan;
             string openWhy = y.Phase == "prep" ? g.YvOpenWhy() : null, backWhy = death ? g.YvBackWhy() : null;
-            string key = show ? $"yv:{y.Phase}:{d.Stage}:{(int)Math.Ceiling(y.PhaseLeft)}:{openWhy == null}:{backWhy == null}:{g.TklHave()}" : null;
+            string key = show ? (prop != null || chan ? $"yv:vat:{prop?.Id}:{chan}" : $"yv:{y.Phase}:{d.Stage}:{(int)Math.Ceiling(y.PhaseLeft)}:{openWhy == null}:{backWhy == null}:{g.TklHave()}") : null;
             if (key == dunKey) return; dunKey = key;
             dunBox.style.display = key == null ? DisplayStyle.None : DisplayStyle.Flex;
             if (key == null) return;
             dunBox.Clear();
+            if (prop != null || chan)
+            {
+                // Hộp nhỏ giữa trận: một nút bấm vật, hay dòng đang nối Hắc Quan
+                if (chan) { dunBox.Add(Lbl("Đang nối Hắc Quan, đứng yên…", 15, "#9ad0ff", true)); return; }
+                var pid = prop.Id; var prow = new VisualElement(); prow.style.flexDirection = FlexDirection.Row; prow.style.justifyContent = Justify.Center;
+                prow.Add(UiArt.Gold(g.YvPropKind(pid) == "hacquan" ? "Nối Hắc Quan" : $"Lấy {prop.Name}", () => g.YvUse(pid), 32, 14));
+                dunBox.Add(prow); return;
+            }
             dunBox.Add(Lbl($"{YenVan.NAME} · bản {YenVan.ModeName(y.Mode, y.Copy)} · ải {d.Stage} {YenVan.STAGE_NAME[d.Stage]}", 18, "#ffe6a8", true));
             string txt;
             var row = new VisualElement(); row.style.flexDirection = FlexDirection.Row; row.style.flexWrap = Wrap.Wrap; row.style.justifyContent = Justify.Center; row.style.marginTop = 8;

@@ -92,6 +92,25 @@ namespace LacKiem.Data
             [5] = new double[] { 222.67, 175.67, 230.67, 186.33, 226.67, 185.67, 225.33, 174.33 },
             [6] = new double[] { 222.67, 175.67, 230.67, 186.33, 226.67, 185.67, 225.33, 174.33 },
         };
+        /// <summary>Điểm cố định của kịch bản từng ải (khóa "&lt;ải&gt;:&lt;bảng&gt;", từng cặp x, y ô sim kéo về ô đi được, đi thẳng tới được từ giữa khu ải): BZH Bất Tri Hỏa, YHCS chỗ ra
+        /// Hộ Tống Hắc Dầu, CENTER chỗ Chúc Dung đứng khi Dục Hỏa Trùng Sinh; HG Hắc Quan, CH Thương Hỏa, HY Quạ Đen (ải 2) hay Kiến Đen (ải 3);
+        /// BYJ Bát Vân Kiếm; FOL hoa hồng, JP Kim Bài, XM bản sao thủ tọa (ải 5)</summary>
+        public static readonly Dictionary<string, double[]> POINTS = new Dictionary<string, double[]>
+        {
+            ["1:BZH"] = new double[] { 57.5, 101.5, 83.5, 107.5, 83.5, 107.5, 88.5, 110.5, 87.5, 109.5, 94.5, 116.5, 75.5, 99.5, 73.5, 98.5, 82.5, 105.5, 83.5, 107.5, 83.5, 107.5 },
+            ["1:YHCS"] = new double[] { 57.5, 101.5, 83.5, 107.5, 95.5, 131.5, 95.5, 131.5, 94.5, 116.5, 82.5, 105.5, 71.5, 96.5, 58.5, 100.5 },
+            ["2:HG"] = new double[] { 80.5, 158.5, 88.5, 167.5, 94.5, 169.5, 97.5, 170.5, 114.5, 172.5, 80.5, 158.5, 97.5, 170.5, 72.5, 153.5 },
+            ["2:CH"] = new double[] { 94.5, 169.5, 97.5, 170.5, 94.5, 169.5, 80.5, 158.5, 80.5, 158.5 },
+            ["2:HY"] = new double[] { 94.5, 169.5, 97.5, 170.5, 94.5, 169.5, 80.5, 158.5, 80.5, 158.5, 97.5, 170.5, 72.5, 153.5, 94.5, 169.5, 97.5, 170.5 },
+            ["3:HY"] = new double[] { 147.5, 137.5, 146.5, 146.5, 157.5, 151.5, 147.5, 161.5, 161.5, 163.5, 164.5, 176.5, 149.5, 175.5, 154.5, 188.5, 157.5, 181.5 },
+            ["4:BYJ"] = new double[] { 194.5, 172.5, 200.5, 171.5, 201.5, 162.5, 192.5, 155.5, 185.5, 157.5, 196.5, 153.5, 207.5, 165.5, 204.5, 173.5 },
+            ["5:FOL"] = new double[] { 231.5, 208.5, 236.5, 204.5, 241.5, 218.5, 237.5, 208.5, 241.5, 204.5, 241.5, 211.5, 240.5, 205.5, 244.5, 214.5 },
+            ["5:JP"] = new double[] { 226.5, 196.5, 233.5, 203.5, 229.5, 209.5, 236.5, 202.5, 241.5, 203.5, 251.5, 204.5, 252.5, 211.5, 250.5, 197.5 },
+            ["5:XM"] = new double[] { 226.5, 196.5, 233.5, 203.5, 229.5, 209.5, 236.5, 202.5, 241.5, 203.5, 251.5, 204.5, 252.5, 211.5, 250.5, 197.5, 224.5, 202.5, 252.5, 210.5, 254.5, 202.5, 232.5, 211.5, 230.5, 187.5, 230.5, 187.5, 224.5, 202.5 },
+            ["1:CENTER"] = new double[] { 83.5, 107.5 },
+        };
+        /// <summary>Mẫu của 15 bản sao thủ tọa Tâm Ma Huyễn Tượng theo thứ tự POINTS["5:XM"] (tstage05.lua tNpcList_XM)</summary>
+        public static readonly string[] XM_MOB = { "Thiếu Lâm Võ Tăng Thủ Tọa", "Thiếu Lâm Thiền Tăng Thủ Tọa", "Thiếu Lâm Tục Gia Thủ Tọa", "Võ Đang Đạo Gia Thủ Tọa", "Võ Đang Tục Gia Thủ Tọa", "Đường Môn Thủ Tọa", "Cái Bang Tịnh Y Thủ Tọa", "Cái Bang Ô Y Thủ Tọa", "Nga My Tục Gia Thủ Tọa", "Ngũ Độc Cổ Sư Thủ Tọa", "Minh Giáo Huyết Nhân Thủ Tọa", "Minh Giáo Trận Binh Thủ Tọa", "Minh Giáo Thánh Chiến Thủ Tọa", "Côn Lôn Thiên Sư Thủ Tọa", "Thúy Yên Vũ Tiên Thủ Tọa" };
         /// <summary>Mẫu NPC theo khóa (cột tên mẫu của npcs.txt)</summary>
         public static readonly Dictionary<string, YvMob> MOBS = new Dictionary<string, YvMob>
         {

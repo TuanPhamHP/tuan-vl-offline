@@ -242,10 +242,16 @@ namespace LacKiem.Tests
             Assert.IsNotNull(g.Dungeon);
             var y = g.Dungeon.Yv; y.Phase = "flip"; y.PhaseLeft = 0.05; Step(g, 2);
             Assert.AreEqual(3, g.Dungeon.Stage); NearGuide(g); Assert.IsTrue(g.YvOpen());
-            foreach (var name in new[] { "Tô Tuệ Nhàn", "Phương Thắng", "Niết Bàn Tôn Giả Tô Y Y" })
+            // Vòng A8: Phương Thắng, Tô Y Y đứng làm NPC tới lượt; bốn pha Tô Tuệ Nhàn, Phương Thắng, cả hai sống lại, Tô Y Y
+            Assert.IsNotNull(g.Mobs.Find(m => m.Name == "Phương Thắng" && g.YvIsNpc(m)), "Phương Thắng đứng chờ");
+            Assert.IsNotNull(g.Mobs.Find(m => m.Name == "Niết Bàn Tôn Giả Tô Y Y" && g.YvIsNpc(m)), "Tô Y Y đứng chờ");
+            foreach (var names in new[] { new[] { "Tô Tuệ Nhàn" }, new[] { "Phương Thắng" }, new[] { "Tô Tuệ Nhàn", "Phương Thắng" }, new[] { "Niết Bàn Tôn Giả Tô Y Y" } })
             {
-                Assert.AreEqual(1, y.Bosses.Count); var b = g.Mobs.Find(m => m.Id == y.Bosses[0]); Assert.AreEqual(name, b.Name);
-                b.Hp = 0; Step(g, 2);
+                Assert.AreEqual(names.Length, y.Bosses.Count, string.Join(", ", names));
+                var bs = y.Bosses.ConvertAll(id => g.Mobs.Find(m => m.Id == id));
+                foreach (var nm in names) Assert.IsNotNull(bs.Find(b => b.Name == nm), nm);
+                foreach (var b in bs) b.Hp = 0;
+                Step(g, 2);
             }
             Assert.AreEqual("flip", y.Phase);
         }

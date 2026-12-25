@@ -2,8 +2,8 @@
 // DungeonState.Id = YenVan.ID; Tàng Kiếm chạy y như cũ. Vòng A3: vào phó bản ở Yến Vân Hoa Thánh Lạc Phi (Thành Đô), điều kiện đội, lượt
 // ngày. Vòng A4: nhịp ải như script server, chuẩn bị (đội trưởng nói với NPC dẫn đường để mở ải, quá 5 phút thì đóng phó bản), chiến đấu
 // (5 phút, bẫy chặn hai đầu khu, thua thì về bước chuẩn bị của chính ải đó), qua ải (thời gian lật bài rồi tự sang ải kế); gục thì hồi sinh
-// ở khu chết, quay lại trận tốn 2 Thiên Kiêu Lệnh; cả phó bản tối đa 60 phút. Kịch bản chiêu từng boss (A6 tới A10), thưởng (A11), lật bài
-// (A12) làm sau: lúc này boss đánh như quái thường với chỉ số server.
+// ở khu chết, quay lại trận tốn 2 Thiên Kiêu Lệnh; cả phó bản tối đa 60 phút. Vòng A6 tới A10: kịch bản chiêu từng boss chạy bằng bộ chạy
+// chung ở Game.YenVan.Script.cs (pha, mốc giây, mốc máu theo Data/YenVanScript.cs). Thưởng (A11), lật bài (A12) làm sau.
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -14,8 +14,8 @@ namespace LacKiem.Sim
     /// <summary>
     /// Phần riêng của Kiếm Đãng Yến Vân trong DungeonState: độ khó (YenVan.NORMAL, HERO), chế độ Sao chép, giây còn lại của cả phó bản
     /// (YenVan.MISSION), pha của ải ("prep" chuẩn bị, "fight" chiến đấu, "flip" qua ải và lật bài) và giây còn lại của pha, số lưu phái của
-    /// đội lúc vào (hệ số kinh nghiệm); NPC dẫn đường, Thanh Thanh Cô Nương (quái làm vật), boss đang sống và thứ tự boss kế tiếp của ải
-    /// (ải 3 đánh lần lượt); người chơi đang ở khu chết sau khi gục trong trận; số lần thua của ải đang đánh
+    /// đội lúc vào (hệ số kinh nghiệm); NPC dẫn đường, Thanh Thanh Cô Nương (quái làm vật), boss đang sống và pha kế tiếp của kịch bản ải
+    /// (NextBoss: chỉ số pha trong YenVanScript.STAGES); người chơi đang ở khu chết sau khi gục trong trận; số lần thua của ải đang đánh
     /// </summary>
     public sealed class YvState
     {
@@ -25,6 +25,8 @@ namespace LacKiem.Sim
         public int Routes;
         public double GuideId, JjgId; public readonly List<double> Bosses = new List<double>(); public int NextBoss;
         public bool InDeath; public int Fails;
+        /// <summary>Kịch bản boss của trận đang đánh (Game.YenVan.Script.cs); null ngoài lúc chiến đấu</summary>
+        public YvRun Run;
     }
 
     public partial class Game
@@ -133,7 +135,7 @@ namespace LacKiem.Sim
             var m = MkMob(YvDef(key, npc), WorldBoss.LVL, p.X, p.Y, false, false); var st = m.St;
             if (t.Kind == 0)
             {
-                st.HpMax = t.Hp; st.PatkMin = st.MatkMin = t.AtkMin; st.PatkMax = st.MatkMax = t.AtkMax; st.Patk = st.Matk = (t.AtkMin + t.AtkMax) / 2;
+                st.HpMax = Math.Round(t.Hp * YenVan.HP_K); st.PatkMin = st.MatkMin = t.AtkMin; st.PatkMax = st.MatkMax = t.AtkMax; st.Patk = st.Matk = (t.AtkMin + t.AtkMax) / 2;
                 st.Pdef = st.Mdef = t.Def; st.PdefP = st.MdefP = t.DefP / 100; st.DodgeR = t.Dodge; st.AccR = t.Acc; m.Hp = st.HpMax;
             }
             d.Mine.Add(m.Id); return m;
@@ -163,7 +165,7 @@ namespace LacKiem.Sim
         void YvPrep(DungeonState d, int st)
         {
             var y = d.Yv; d.Stage = st; d.Done = false; d.BossUp = false; d.BossId = 0;
-            YvClearMobs(d);
+            YvRunEnd(d); YvClearMobs(d);
             y.Phase = "prep"; y.PhaseLeft = YenVan.PREP; y.NextBoss = 0;
             string g = YenVan.GUIDE[st]; var gp = YenVanGen.NPC.TryGetValue(g + ":0" + st + "_1", out var q) ? q : YenVanGen.ZONE[st - 1];
             y.GuideId = YvProp(d, g, gp).Id;
@@ -208,21 +210,11 @@ namespace LacKiem.Sim
         {
             var why = YvOpenWhy(); if (why != null) { Log(why, "bad"); return false; }
             var d = Dungeon; var y = d.Yv;
-            y.Phase = "fight"; y.PhaseLeft = YenVan.FIGHT; y.NextBoss = 0;
+            y.Phase = "fight"; y.PhaseLeft = YenVan.FIGHT; y.NextBoss = 0; y.Run = new YvRun();
             Log($"Bạn: Mở ải {d.Stage}.", "chat-me");
-            YvNextBoss(d);
+            YvNextPhase(d);
             Log($"Ải {d.Stage} {YenVan.STAGE_NAME[d.Stage]} bắt đầu, {Js.Num(YenVan.FIGHT / 60)} phút để vượt ải.", "quest");
             Emit(new QuestEvent()); Rev++; return true;
-        }
-
-        /// <summary>Dựng boss kế tiếp của ải (ải 3 lần lượt Tô Tuệ Nhàn, Phương Thắng, Tô Y Y; kịch bản ba pha làm ở vòng A8); false khi đã hết boss</summary>
-        bool YvNextBoss(DungeonState d)
-        {
-            var y = d.Yv; var list = YenVan.BOSSES[d.Stage]; if (y.NextBoss >= list.Length) return false;
-            var npc = list[y.NextBoss++]; string ph = (y.Copy ? "06" : "0" + d.Stage) + "_2_2";
-            var at = YenVanGen.NPC.TryGetValue(npc + ":" + ph, out var q) ? q : YenVanGen.TRAP_RESET[d.Stage];
-            var b = YvSpawn(d, npc, at); y.Bosses.Add(b.Id); d.BossUp = true; d.BossId = b.Id;
-            return true;
         }
 
         /// <summary>Người chơi đang đứng ở khu chết (vòng YenVan.DEATH_R ô quanh chỗ hồi sinh)</summary>
@@ -292,9 +284,11 @@ namespace LacKiem.Sim
                 if (!Dead && !y.InDeath && YvOnTrap(tr, Player)) { YvPlace(Player, rs, false); Log("Không được rời khu ải khi đang chiến đấu.", "bad"); }
                 foreach (var a in Allies) if (a.Hp > 0 && YvOnTrap(tr, a)) YvPlace(a, rs, false);
             }
-            // Boss gục: ải có nhiều boss (ải 3) thì boss kế tiếp ra; hết boss thì qua ải
+            // Kịch bản boss theo mốc giây, mốc máu (Game.YenVan.Script.cs)
+            YvScriptTick(d, dt); if (Dungeon != d || y.Phase != "fight") return;
+            // Hạ hết boss của pha: sang pha kế (ải 3 có bốn pha); hết pha thì qua ải
             y.Bosses.RemoveAll(id => MobAlive(id) == null);
-            if (y.Bosses.Count == 0 && !YvNextBoss(d)) { YvClear(d); return; }
+            if (y.Bosses.Count == 0 && !YvNextPhase(d)) { YvClear(d); return; }
             if (y.Bosses.Count > 0 && (MobAlive(d.BossId) == null)) d.BossId = y.Bosses[0];
             // Thua: hết 5 phút, hay cả đội đã gục hoặc đứng ở khu chết
             // Đồng đội dậy cạnh người chơi sau Bots.REVIVE giây (như ở bãi; bot không trả lệnh quay lại trận [Đ]), đứng ở khu chết thì không tính
@@ -321,6 +315,7 @@ namespace LacKiem.Sim
         void YvClear(DungeonState d)
         {
             var y = d.Yv; d.Done = true; d.BossUp = false; d.BossId = 0;
+            YvRunEnd(d);
             foreach (var m in Mobs) if (m.Hp > 0 && d.Mine.Contains(m.Id) && !d.Props.Contains(m.Id)) { m.Hp = 0; m.State = "dead"; m.StateT = 0; }
             y.Phase = "flip"; y.PhaseLeft = d.Stage >= DunLast(d) ? YenVan.FLIP_T_LAST : YenVan.FLIP_T; y.Fails = 0;
             Log($"Vượt ải {d.Stage} {YenVan.STAGE_NAME[d.Stage]} thành công!", "good");
@@ -336,12 +331,13 @@ namespace LacKiem.Sim
             YvPrep(d, d.Stage);
         }
 
-        /// <summary>Đích của auto: bước chuẩn bị là NPC dẫn đường, chiến đấu là boss gần nhất, ở khu chết hay qua ải thì null (đứng yên)</summary>
+        /// <summary>Đích của auto: bước chuẩn bị là NPC dẫn đường, chiến đấu là Hộ Tống gần boss nhất khi có (Dục Hỏa Trùng Sinh) rồi boss gần nhất, ở khu chết hay qua ải thì null (đứng yên)</summary>
         Pt YvGoal(DungeonState d)
         {
             var y = d.Yv; if (y == null) return null;
             if (y.Phase == "prep") { var g = MobAlive(y.GuideId); return g == null ? null : new Pt(g.X, g.Y); }
             if (y.Phase != "fight" || y.InDeath) return null;
+            if (y.Run != null && y.Run.Escorts.ContainsKey(d.BossId)) { var e = MobAlive(d.BossId); if (e != null) return new Pt(e.X, e.Y); }
             Actor best = null; double bd = double.MaxValue;
             foreach (var id in y.Bosses) { var b = MobAlive(id); if (b == null) continue; double q = Dist(b.X, b.Y, Player.X, Player.Y); if (q < bd) { bd = q; best = b; } }
             return best == null ? null : new Pt(best.X, best.Y);

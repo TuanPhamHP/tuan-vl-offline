@@ -10,10 +10,13 @@ import json
 import os
 import re
 import sys
+import unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jx2world as W  # noqa: E402
 import jx2link as L  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.expanduser('~/personal/jx2-assets'), 'tools/map'))
+from jxmap import tcvn3  # noqa: E402
 
 OUT = os.path.join(W.ROOT, 'Assets', 'Game', 'Core', 'Data', 'YenVanGen.cs')
 JX = os.path.expanduser('~/personal/jx2-assets')
@@ -36,6 +39,34 @@ NPC = {                         # tNpcPos: khóa nhân vật (head.lua tNpcs) v�
 }
 # Người thần bí đi qua năm điểm trước khi biến mất (tstage01.lua, cảnh mở ải 1)
 SMR_PATH = [(1565, 3277), (1573, 3291), (1576, 3301), (1581, 3306), (1585, 3304)]  # g_NpcAI:setWayPoint
+# Điểm cố định của kịch bản từng ải (stage/tstage0x.lua, MkDataTable của pha chiến đấu): khóa "<ải>:<bảng>"
+STAGE_DIR = os.path.expanduser('~/personal/jx2offline_tuan/extract/server/script/missions/jiandangyanyun/stage')
+POINT_TABLES = {1: {'tPoints_BZH': 'BZH', 'tPoints_YHCS': 'YHCS'}, 2: {'tPoints_HG': 'HG', 'tPoints_CH': 'CH', 'tPoints_HY': 'HY'},
+                3: {'tPoints_HY': 'HY'}, 4: {'tPoints_BYJ': 'BYJ'}, 5: {'tPoints_Followers': 'FOL', 'tPoint_JP': 'JP', 'tNpcList_XM': 'XM'}}
+EXTRA_POINTS = {'1:CENTER': [(1588, 3336)]}      # tstage01.lua YuHuoChongSheng: SetNpcPos(nZrIdx, 1588, 3336)
+
+
+def stage_points():
+    """Bảng điểm của từng ải và tên mẫu của bảng bản sao thủ tọa (ải 5); đọc thẳng script server (GBK lẫn TCVN3, chỉ cần số và chữ không dấu)"""
+    out, xm = {}, []
+    for st, tabs in POINT_TABLES.items():
+        f = os.path.join(STAGE_DIR, 'tstage%02d.lua' % st)
+        t = re.sub(r'--[^\n]*', '', open(f, 'rb').read().decode('latin1'))
+        for name, key in tabs.items():
+            m = re.search(r'self\.%s\s*=\s*\{' % name, t)
+            if not m:
+                sys.exit('thiếu bảng %s ở ải %d' % (name, st))
+            i, depth = m.end(), 1
+            while depth:
+                depth += {'{': 1, '}': -1}.get(t[i], 0); i += 1
+            body = t[m.end():i - 1]
+            out['%d:%s' % (st, key)] = [(int(a), int(b)) for a, b in re.findall(r'\{\s*(\d{4})\s*,\s*(\d{4})\s*\}', body)]
+            if key == 'XM':
+                xm = [unicodedata.normalize('NFC', tcvn3(n.encode('latin1'))) for n in re.findall(r'\{\s*"([^"]+)"\s*,', body)]
+    out.update(EXTRA_POINTS)
+    return out, xm
+
+
 TRAP_RESET = {1: (1587, 3336), 2: (1562, 3430), 3: (1629, 3530), 4: (1689, 3589), 5: (1705, 3713), 6: (1705, 3713)}
 TRAP = {                        # tTrapPoints: mỗi bẫy là một đoạn thẳng chặn lối ra vào khu
     1: [((1565, 3399), (1576, 3385)), ((1570, 3281), (1574, 3309)), ((1582, 3301), (1565, 3285))],
@@ -106,6 +137,30 @@ def reach_spot(m, dist, at):
         for j in range(cy - r, cy + r + 1):
             for i in (range(cx - r, cx + r + 1) if j in (cy - r, cy + r) else (cx - r, cx + r)):
                 if not m.free(i, j) or (dist is not None and dist[j * m.n + i] < 0):
+                    continue
+                d = (i + .5 - at[0]) ** 2 + (j + .5 - at[1]) ** 2
+                if bd is None or d < bd:
+                    bd, best = d, (i + .5, j + .5)
+    return best
+
+
+def arena_spot(m, dist, at, home):
+    """
+    Ô đi được gần (x, y) nhất mà từ chỗ giữa khu ải (home, dist là BFS từ đó) đi tới thẳng đường: quãng đi không quá 1,5 lần đường chim bay
+    cộng 8 ô. Lưới sim của map 8013 chặn phần giữa các khu ải (bệ đá), nên điểm server nằm trên bệ kéo ra mép bệ phía khu ải, không kéo sang
+    phía bên kia bệ hay ra ngoài bẫy chặn
+    """
+    cx, cy = int(at[0]), int(at[1])
+    best, bd = None, None
+    for r in range(0, 60):
+        if best is not None and (r - 1.5) ** 2 > bd:
+            break
+        for j in range(cy - r, cy + r + 1):
+            for i in (range(cx - r, cx + r + 1) if j in (cy - r, cy + r) else (cx - r, cx + r)):
+                if i < 0 or j < 0 or i >= m.n or j >= m.n or not m.free(i, j):
+                    continue
+                k = dist[j * m.n + i]
+                if k < 0 or k > 1.5 * ((i + .5 - home[0]) ** 2 + (j + .5 - home[1]) ** 2) ** .5 + 8:
                     continue
                 d = (i + .5 - at[0]) ** 2 + (j + .5 - at[1]) ** 2
                 if bd is None or d < bd:
@@ -191,7 +246,27 @@ def main():
             pa, pb = raw(a), raw(b)
             vals += [num(round(pa[0], 2)), num(round(pa[1], 2)), num(round(pb[0], 2)), num(round(pb[1], 2))]
         out.append('            [%d] = new double[] { %s },' % (st, ', '.join(vals)))
+    pts, xm = stage_points()
     out += ['        };',
+            '        /// <summary>Điểm cố định của kịch bản từng ải (khóa "&lt;ải&gt;:&lt;bảng&gt;", từng cặp x, y ô sim kéo về ô đi được, đi thẳng tới được từ giữa khu ải): BZH Bất Tri Hỏa, YHCS chỗ ra',
+            '        /// Hộ Tống Hắc Dầu, CENTER chỗ Chúc Dung đứng khi Dục Hỏa Trùng Sinh; HG Hắc Quan, CH Thương Hỏa, HY Quạ Đen (ải 2) hay Kiến Đen (ải 3);',
+            '        /// BYJ Bát Vân Kiếm; FOL hoa hồng, JP Kim Bài, XM bản sao thủ tọa (ải 5)</summary>',
+            '        public static readonly Dictionary<string, double[]> POINTS = new Dictionary<string, double[]>', '        {']
+    homes = {}
+    for k, lst in pts.items():
+        st = int(k.split(':')[0])
+        if st not in homes:
+            h = spot(TRAP_RESET[st])
+            homes[st] = (h, L.bfs_dist(m, int(h[0]), int(h[1])))
+        h, hd = homes[st]
+        fix = lambda p: arena_spot(m, hd, raw(p), h) or spot(p)  # noqa: E731
+        out.append('            ["%s"] = new double[] { %s },' % (k, ', '.join('%s, %s' % (num(q[0]), num(q[1])) for q in (fix(p) for p in lst))))
+    miss = [n for n in xm if n not in {srv[r]['name'] for r in ROWS if r in srv}]
+    if miss:
+        sys.exit('tên bản sao không có trong mẫu: %s' % miss)
+    out += ['        };',
+            '        /// <summary>Mẫu của 15 bản sao thủ tọa Tâm Ma Huyễn Tượng theo thứ tự POINTS["5:XM"] (tstage05.lua tNpcList_XM)</summary>',
+            '        public static readonly string[] XM_MOB = { %s };' % ', '.join('"%s"' % n for n in xm),
             '        /// <summary>Mẫu NPC theo khóa (cột tên mẫu của npcs.txt)</summary>',
             '        public static readonly Dictionary<string, YvMob> MOBS = new Dictionary<string, YvMob>', '        {']
     for r in ROWS:

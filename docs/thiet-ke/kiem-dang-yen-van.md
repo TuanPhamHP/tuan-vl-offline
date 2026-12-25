@@ -59,7 +59,7 @@ Boss Anh Hùng dùng chiêu cấp 20, boss Thường cấp 10.
 | 5 | Hồng Liên Thất Sát | Hồng Ấn Giáo Chủ 45.000.000 / 17.000.000 / 7.000.000 | Hoa Thánh Lạc Phi |
 | 6 | Sao chép | Năm boss Sao chép cùng lúc | Lạc Phi |
 
-Mọi boss cấp 90, không có tệp rơi đồ; thưởng chỉ qua lật bài. Boss Anh Hùng công 3500 tới 4500 (Sa La 2500 tới 3500), né 3000, chính xác 8000, bạo kích 150, bạo thương 180; boss Thường công 1000 tới 3000, né 500, chính xác 6000. Kịch bản từng ải (vòng chiêu theo giây, quái gọi, vật bấm) ghi ở mục 6 khi làm tới vòng A6 tới A10; bản giải mã ở thư mục nháp của phiên làm phó bản này.
+Mọi boss cấp 90, không có tệp rơi đồ; thưởng chỉ qua lật bài. Boss Anh Hùng công 3500 tới 4500 (Sa La 2500 tới 3500), né 3000, chính xác 8000, bạo kích 150, bạo thương 180; boss Thường công 1000 tới 3000, né 500, chính xác 6000. Kịch bản từng ải ở mục 2.5.
 
 ### 2.4 Thưởng **[S]**
 
@@ -77,6 +77,20 @@ Mọi boss cấp 90, không có tệp rơi đồ; thưởng chỉ qua lật bài
 - Sao chép (chỉ bản Thường, đội trưởng trả 10 Thiên Kiêu Lệnh ở bước chuẩn bị ải 1) cho +10 danh vọng; đội trưởng 5 Bảo rương IB và 5 Bảo rương thường, thành viên 5 Bảo rương thường; không lật bài.
 - Lật bài: giao diện có 8 lá miễn phí (mã 0 tới 7, mỗi thành viên lật một lá) và 8 lá trả phí (mã 8 tới 15, mỗi lá 2 Thiên Kiêu Lệnh). Lá miễn phí rút bảng JD_free1 (Thường) hay YXJD_free1 (Anh Hùng), lá trả phí rút JD_IB1 hay YXJD_IB1. Script bản VN không giới hạn số lá miễn phí mỗi ngày; đoạn giới hạn cũ (Anh Hùng 10 lá mỗi boss mỗi ngày, Thường 40) nằm trong phần bị chú thích của `JDYY_RollCardCallBack`.
 - Tiệm Chiết Xung Xã (equip_shop 3079) bán khắc bản Văn Sức theo mốc danh vọng 0, 2000, 6000, 12000, 20000, 40000, giá bằng Thái Nhất Đồng Quyển, Thái Nhất Thiết Quyển cộng phụ liệu. Thái Nhất Đồng Quyển có trong lá miễn phí (11% Thường, 8% Anh Hùng), Thiết Quyển trong lá trả phí (2%).
+
+### 2.5 Kịch bản từng ải **[S]**
+
+Mốc giây theo `MkOnceProcedure` của `script/missions/jiandangyanyun/stage/tstage0x.lua`, số theo script chiêu `script/skill/外传新增/剑荡燕云/*.lua`; bản Thường dùng chiêu cấp 10, bản Anh Hùng cấp 20, số ghi theo thứ tự Thường rồi Anh Hùng. Sát thương là điểm cộng thẳng (damage_factor_z), không có phần theo lực đánh.
+
+Ải 1 có vòng 120 giây. Giây 5 và 20 Chúc Dung tung Hỏa Quyền (1785) vào tối đa 4 người, 20.000 / 60.000 kèm đánh ngã. Giây 10 và 25 boss tung Đại Viêm Giới (1787) quanh mình, 6.000 / 20.000 mỗi 6 khung trong 72 khung, cùng lúc Bất Tri Hỏa (1786) đánh dấu 3 trong 11 điểm cố định rồi 54 khung sau nổ (1788) 30.000 / 400.000. Giây 30 là Dục Hỏa Trùng Sinh, boss về giữa khu, định thân và vô địch, 3 Hộ Tống Hắc Dầu ra ở 3 trong 8 điểm rồi đi về boss. Hộ Tống tới trong 5 ô thế giới thì biến mất và boss hồi 5% / 15% sinh lực tối đa, trên đường đi cứ 8 giây tung Dương Viêm (1783) 20.000 / 60.000. Hết Hộ Tống thì vòng chạy lại, từ giây 240 của trận thì không còn Dục Hỏa. Lời gọi Hỏa Thần Chi Ảnh trong server đã bị chú thích bỏ nên game không dùng.
+
+Ải 2 có vòng 60 giây. Lôi Hống (2105) ở giây 3, 13, 38, 43 nhắm tối đa 8 người, 5.000 / 10.000; người trúng mang dấu 10 giây và đòn kế tiếp của Dạ Oanh làm mất thêm 25% / 40% sinh lực tối đa (2119). Không Thiền ở giây 5, 18, 28, boss biến đi sau 2 giây và gọi 9 Quạ Đen Thị Huyết sống 20 giây, 3 giây sau hiện cạnh một người ngẫu nhiên, trói người đó 3 giây và làm mất 35% / 50% sinh lực tối đa. Giây 48 mỗi người còn trong trận được một Hắc Quan sống 15 giây, 8 người dính Thương Hỏa (2107) bị phong chiêu 5 phút, lửa cháy 6 giây ở chỗ họ và ở 5 điểm cố định, 2.000 / 20.000 mỗi giây kèm chậm 50%. Nối một Hắc Quan thì gỡ Thương Hỏa, quan đã có người nối thì bị khóa.
+
+Ải 3 có ba người nối nhau bằng cái chết của boss. Tô Tuệ Nhàn bị định thân 5 phút và đánh trước với vòng 10 giây gồm Độc Diễm (1792) ở giây 3, kéo mọi người về sát nàng, 8.000 / 20.000 mỗi giây trong 3 giây, và Yên Vũ Mê Ly (1793, 1791) ở giây 6, đánh dấu 3 người 2 giây rồi đánh 7.000 / 15.000 mỗi giây trong 3 giây. Phương Thắng và Tô Y Y đứng làm NPC trò chuyện. Hạ nàng thì Phương Thắng vào trận với Thập Tự Tường (1789) ở giây 5, Tử Quang (2110) của 5 Kiến Đen ở giây 7, 10.000 / 20.000, và Băng Hoàn (1790, 2109) cũng ở giây 7, đánh dấu mọi người 3 giây rồi nổ 10.000 / 20.000 kèm choáng 3 giây. Hạ hắn thì cả hai sống lại cùng đánh, Độc Diễm và Thập Tự Tường ở giây 3, còn lại ở giây 7. Hạ đủ cả hai thì Tô Y Y vào trận và tung Tiêu Diệt lên mọi người trong trận, mất 2% / 3,3% sinh lực tối đa mỗi giây, 5 giây sau và cứ 15 giây một lần tăng thêm 1%.
+
+Ải 4 có vòng 48 giây. Giây 5 Sa La tung Lục Đạo Luân Hồi lên 5 người, họ mang trạng thái lan chiêu 1801 trong 10 giây, 10.000 / 30.000 kèm chậm 30% / 60% cho người đứng gần. Giây 10 là Huyết Trì Địa Ngục (2121, 2122) 4 lần ở chỗ một người, 10.000. Giây 20 và 45 là Thiên Ma Hàng Phục (2120) quanh boss, báo trước bằng 2123, 600.000 / 900.000. Giây 30 boss niệm, giây 35 tung Thiên Vũ Bảo Luân lên tối đa 8 người, năm biến thể (1796 tới 1800) giảm thuộc tính, lực đánh, tốc đánh, chính xác, bạo kích; tối đa 4 Bát Vân Kiếm hiện ra để gỡ.
+
+Ải 5 có vòng 62 giây. Giây 5 Hồng Ấn tung Tử Vong Tuyên Cáo (2117), mọi người mất 10% / 20% sinh lực tối đa mỗi giây trong 6 giây. 6 giây sau là Xử Quyết (2124), đạn sống 18 khung, tan khi chạm người đầu tiên, làm mất 150% sinh lực tối đa; cùng lúc mỗi người được một Kim Bài sống 7 giây, cầm thì vô địch 10 giây. 5 giây sau 6 hoa hồng hiện ra sống 6 giây, hoa Đỏ, Lam tăng sát thương ngoại công, nội công 100% / 250%, hoa Vàng tăng 1.000 / 2.500 điểm sát thương, đều trong 10 giây. Giây 24 là Kim Ô Phổ Chiếu (2116) 8 lần cách 3 giây, 10.000. Giây 48 là Tâm Ma Huyễn Tượng, 8 trong 15 bản sao thủ tọa các phái hiện ra sống 15 giây.
 
 ## 3. Quyết định cho game
 
@@ -108,8 +122,26 @@ Server VN đòi Chuyển Sinh 7 cấp 90 (TransLevel từ 790). Agent code kiể
 - Vào phó bản (vòng A3): người chơi đứng cạnh Lạc Phi (`YenVan.NPCS`, ghép vào `World.NPCS` như NPC Văn Sức) chọn bản Thường hay Anh Hùng; nút "Gọi đội đủ lưu phái" và lệnh chat "pt đi yến vân" lập đội bot đủ cấp, ưu tiên phái chưa có. Lưu phái tính theo phái cộng nhánh của từng người (`Game.YvRoutes`). Lượt ngày lưu ở `c.Mats["yv_ngay"]`, `c.Mats["yv_luot"]`, không tăng `SAVE_V`. Lưu game trong phó bản thì lần sau đứng ở Thành Đô.
 - Nhịp ải (vòng A4): người chơi là đội trưởng; đứng trong 4 ô quanh NPC dẫn đường thì mở ải (auto chờ 3 giây rồi tự mở). Bẫy chặn khu đẩy người đứng trong 1,2 ô quanh đoạn bẫy về giữa khu. Khu chết là vòng 8 ô quanh chỗ hồi sinh.
 - Gục trong lúc chiến đấu thì hai nút hồi sinh đều đưa về khu chết, không về thành; gục lúc chuẩn bị hay lật bài thì đứng dậy ngay ở khu ải. Đồng đội bot gục thì nằm 30 giây rồi dậy cạnh người chơi như ở bãi, không trả lệnh quay lại trận; người chơi đứng ở khu chết thì đồng đội dậy ở đó cũng không tính là còn trong trận. Auto không tự trả Thiên Kiêu Lệnh để quay lại trận.
-- Ở vòng A4 boss đánh như quái thường với chỉ số server (máu, công, phòng thủ, né, chính xác, bạo kích, Phá Địch, Vô Cụ, ngũ hành); ải 3 đánh lần lượt Tô Tuệ Nhàn, Phương Thắng, Tô Y Y. Kịch bản chiêu từng ải làm ở vòng A6 tới A10, thưởng qua ải ở A11, lật bài ở A12; lúc này qua ải chỉ có thời gian lật bài rồi sang ải kế.
+- Boss mang chỉ số server (máu, công, phòng thủ, né, chính xác, bạo kích, Phá Địch, Vô Cụ, ngũ hành) và đánh thường như quái, chiêu riêng chạy theo kịch bản. Thưởng qua ải làm ở A11, lật bài ở A12; lúc này qua ải chỉ có thời gian lật bài rồi sang ải kế.
 - Model (vòng A5) lấy theo kiểu hiển thị (res_type) của mẫu server: `gen_npcs.py` đọc cột Res của `YenVanGen.cs`, thêm 39 model vào `Tools/Jx2Gen/npc_models.tsv` (gói của map 8013 nếu chưa map nào dùng) và ghi `Tools/Jx2Gen/yenvan_models.tsv`, rồi `gen_yenvan.py` chạy lại gắn model vào từng mẫu; `Jx2Npcs.cs` không đổi. Lăng Uyển Thu dùng model thủ tọa Thúy Yên (passby 462, đúng kiểu hiển thị của mẫu server), Kim Bài dùng model lệnh bài rơi (mẫu "Lệnh bài tổng quản ngoại viện"). Bát Vân Kiếm của server là người tàng hình nên dùng model kiếm của Tàng Kiếm; Hỏa Thần Chi Ảnh (đống lửa, người tàng hình) để vẽ bằng hiệu ứng ở vòng A6. Người là thân "human", vật, quạ, kiến là "beast"; boss to gấp 1,3 tỉ lệ dáng của client, kẹp 1,8.
+
+Vòng A6 tới A10 (kịch bản năm ải):
+
+- Bộ chạy chung `Game.YenVan.Script.cs` đọc `YenVanScript.STAGES`, mỗi ải một hay nhiều pha, mỗi pha có boss, độ dài vòng, các bước và hành động mở pha. Bước theo mốc giây chạy lại mỗi vòng, bước theo mốc máu chạy một lần mỗi trận; hạ hết boss của pha thì sang pha kế, hết pha thì qua ải. Năm ải server chỉ dùng mốc giây và cái chết của boss nên chưa ải nào có bước theo mốc máu, phần này có test riêng.
+- Sát thương server là điểm cộng thẳng mà đòn quái của game không cộng điểm thẳng, nên mỗi chiêu quy ra hệ số trên lực đánh trung bình của người tung; trị số gieo quanh đúng con số server rồi qua phòng thủ, né, bạo kích, ngũ hành của game.
+- Không chiêu boss nào có sẵn trong game, nên mọi chiêu dựng bằng cơ chế sẵn có. Đạn bay tới người (Hỏa Quyền, Lôi Hống, Kim Ô) vẽ thành vùng báo trước 1 giây ở chỗ người bị nhắm, auto và đồng đội né được; vùng nổ chậm (Bất Tri Hỏa, Yên Vũ, Thập Tự Tường, Băng Hoàn, Thiên Ma, Huyết Trì) báo trước đúng thời gian đánh dấu của server. Bán kính quy theo một ô thế giới chừng một phần ba ô sim. Vùng chiêu boss trúng cả đồng đội.
+- Đòn theo phần trăm sinh lực (Không Thiền, Xử Quyết) đi qua bước trừ máu chung nên khiên và nội lực gánh sát thương vẫn đỡ bớt; vô địch thì không mất.
+- Không Thiền không đưa boss ra khỏi map mà cho boss ẩn, vô địch, đứng choáng 3 giây rồi hiện lại.
+- Hộ Tống của Dục Hỏa đi theo đường đi được, tốc độ chỉnh để tới boss sau quãng chim bay chia 1 ô mỗi giây (server tốc 3 so với boss 20); điểm ra trùng chỗ boss thì bỏ. Đội và auto đánh Hộ Tống gần boss nhất.
+- Lưới sim của map 8013 chặn phần giữa mỗi khu ải (bệ đá rộng mà server vẫn cho đứng và đặt điểm lên đó), nên `gen_yenvan.py` kéo mỗi điểm kịch bản về ô gần nhất mà từ giữa khu ải đi thẳng tới được, không sang phía bên kia bệ hay ra ngoài bẫy. Điểm trên bệ dồn về mép bệ, có khi trùng nhau (hai Hắc Quan cùng chỗ, Bất Tri Hỏa nổ ở chỗ boss).
+- Nối Hắc Quan là đứng yên 1,5 giây (DoWait của server); quan đã có người nhận thì người khác không nối được. Bát Vân Kiếm bấm được nhiều lần tới khi hết giờ.
+- Thiên Vũ Bảo Luân quy về một trạng thái 300 giây giảm lực đánh 30% / 80% và chậm 20%. Hoa Đỏ, Lam quy về tăng lực đánh chung, hoa Vàng quy ra 50% / 125%. Thập Tự Tường (damage_reserved 60.000 trong 15 giây) quy ra 4.000 / 8.000 mỗi giây.
+- Lục Đạo Luân Hồi đánh người đứng trong 3,7 ô quanh người mang dấu cứ 3 giây một lần (đạn 1801 sống 54 khung), lần đầu sau 3 giây để kịp tản ra.
+- Xử Quyết đánh sau 3 giây kể từ lúc Kim Bài hiện, trúng người gần boss nhất trong 6 ô, để người chơi kịp tới cầm Kim Bài. Kim Ô Phổ Chiếu mỗi lần nhắm một người.
+- Đồng đội bot biết việc cơ bản của bản Thường. Đứng trong vùng chiêu boss đang báo hay đang cháy thì ra khỏi vùng, Xử Quyết sắp đánh thì tới Kim Bài còn trống, mang Thương Hỏa thì tới nối Hắc Quan còn trống, mang Bảo Luân thì tới Bát Vân Kiếm, mang dấu Lục Đạo thì đứng xa đồng đội. Lúc đánh đồng đội không dịch chuyển về người chơi; người chơi ở khu chết thì đồng đội tự đánh boss.
+- Auto của người chơi làm cùng các việc đó theo thứ tự đang nối Hắc Quan, cầm Kim Bài, né vùng, tản khi mang dấu Lục Đạo, tới Hắc Quan hay kiếm, nhặt hoa trong 10 ô. HUD hiện nút bấm vật khi đứng đủ gần.
+- Qua ải hay thua thì mọi trạng thái của kịch bản trên cả đội và vùng chiêu của boss đều bỏ.
+- Sinh lực boss và quái gọi nhân `YenVan.HP_K`, mặc định 1 là đúng server; số đo ở mục 9.
 
 ## 7. Lộ trình
 
@@ -121,27 +153,47 @@ Server VN đòi Chuyển Sinh 7 cấp 90 (TransLevel từ 790). Agent code kiể
 | A3 | Vào phó bản ở Lạc Phi (điều kiện, lượt ngày, đội bot, lưu phái) | xong |
 | A4 | Nhịp ải: chuẩn bị 5 phút, đánh 5 phút, thua đánh lại, khu chết, quay lại trận tốn 2 Thiên Kiêu Lệnh, giới hạn 60 phút; HUD, bảng theo dõi, auto mở ải | xong |
 | A5 | Model boss, NPC, quái gọi, vật (danh sách nhập model) | xong |
-| A6 | Ải 1 Chúc Dung | chưa |
-| A7 | Ải 2 Dạ Oanh | chưa |
-| A8 | Ải 3 Thiên Thủ | chưa |
-| A9 | Ải 4 Sa La | chưa |
-| A10 | Ải 5 Hồng Ấn | chưa |
+| A6 | Ải 1 Chúc Dung, bộ chạy kịch bản chung | xong |
+| A7 | Ải 2 Dạ Oanh | xong |
+| A8 | Ải 3 Thiên Thủ | xong |
+| A9 | Ải 4 Sa La | xong |
+| A10 | Ải 5 Hồng Ấn | xong |
 | A11 | Thưởng qua ải (kinh nghiệm, danh vọng, tin ải 5) | chưa |
 | A12 | Lật bài (lá miễn phí, lá trả phí chung với Thương Hải Châu, trần tuần Anh Hùng) | chưa |
 | A13 | Giao diện lật bài 8 lá | chưa |
 | A14 | Thái Nhất quyển, tiệm Chiết Xung Xã đổi giá, danh vọng tách riêng | chưa |
 | A15 | Bản Anh Hùng đầy đủ và chế độ Sao chép | chưa |
-| A16, A17 | Auto và đồng đội theo cơ chế từng ải | chưa |
-| A18 | Test đội 8 bot qua bản Thường, cân số, chụp soi | chưa |
+| A16, A17 | Auto và đồng đội theo cơ chế từng ải | phần cơ bản làm cùng A6 tới A10 |
+| A18 | Test đội 8 bot qua bản Thường, cân số, chụp soi | đã đo ở mục 9, chờ chốt hệ số máu |
 
 ## 8. Chỗ trong code
 
 | Phần | Chỗ |
 |---|---|
-| Dữ liệu | `Assets/Game/Core/Data/YenVan.cs`, `YenVanGen.cs` (tệp sinh bởi `Tools/Jx2Gen/gen_yenvan.py`) |
+| Dữ liệu | `Assets/Game/Core/Data/YenVan.cs`, `YenVanGen.cs` (tệp sinh bởi `Tools/Jx2Gen/gen_yenvan.py`, gồm bảng điểm kịch bản `POINTS` và mẫu bản sao `XM_MOB`), kịch bản `YenVanScript.cs` |
+| Kịch bản boss | `Assets/Game/Core/Sim/Game.YenVan.Script.cs` (`YvRun`, `YvNextPhase`, `YvScriptTick`, `YvAct`, vật bấm `YvUse`, `YvWantProp`, đồng đội `YvAllyAssist`, `YvAllyHold`); móc ở `TickYv`, `YvOpen` (Game.YenVan.cs), `ApplyDamage` và `TickZones` (Game.Combat.cs), `TickAllies` và `AllyTarget` (Game.Party.cs) |
 | Khung phó bản | `Assets/Game/Core/Sim/Game.Dungeon.cs` (`DungeonState`), phần Kiếm Đãng ở `Assets/Game/Core/Sim/Game.YenVan.cs` (`YvState`, `YenVanWhy`, `EnterYenVan`, `YvOpen`, `YvBack`, `TickYv`, `DunMap`, `DunLast`); hồi sinh ở khu chết móc ở `Game.Revive` (Game.Commands.cs), lưu game ở map 8013 về Thành Đô ở `Game` (Game.cs) |
 | Lạc Phi, lệnh chat | `YenVan.NPCS` ghép vào `World.NPCS` (World.cs); "pt đi yến vân" ở `ChatCmd.DEST` và `Game.GoDest`, `FormParty` (Game.Party.cs) |
 | Giao diện | `Assets/Game/Runtime/UI/HudYenVan.cs` (hộp chuẩn bị, khu chết, qua ải; dòng bảng theo dõi), móc ở `HudDungeon.DungeonFrame`, `Hud.Tracker`, hộp thoại NPC và nhãn tên ở `Hud.cs` |
 | Auto | `Assets/Game/Core/Bot/Bot.YenVan.cs` (`YvThink`, gọi ở `ThinkSimple`) |
+| Chụp soi | `Assets/Game/Runtime/DevShot.cs`, tham số `-lk-yv duchoa,kimbai,tamma` cùng `-lk-tour jx300@230.5:240.5,…` |
 | Model | `Tools/Jx2Gen/gen_npcs.py` (khối Kiếm Đãng Yến Vân), `Tools/Jx2Gen/yenvan_models.tsv`; thứ tự chạy `gen_yenvan.py`, `gen_npcs.py`, `gen_yenvan.py` |
-| Test | `Assets/Game/Tests/EditMode/YenVanTests.cs` |
+| Test | `Assets/Game/Tests/EditMode/YenVanTests.cs`, `YenVanScriptTests.cs` |
+
+## 9. Đo bản Thường (vòng A6 tới A10)
+
+Người chơi bật auto cùng 7 đồng đội bot, 8 lưu phái, đồ phẩm 3 cường hóa 7 theo cấp, chạy cả phó bản 60 phút. Số là giây chiến đấu của ải lúc qua, kèm số lần người chơi gục và số lần đồng đội gục trong ải đó.
+
+| Người chơi | Hệ số máu | Ải 1 | Ải 2 | Ải 3 | Ải 4 | Ải 5 |
+|---|---|---|---|---|---|---|
+| Võ Đang cấp 95 | 1 (server) | thua cả 11 lần trong 60 phút, boss thấp nhất 58% | | | | |
+| Võ Đang cấp 100 | 1 (server) | thua, boss thấp nhất 67% | | | | |
+| Võ Đang cấp 95 | 0,5 | 282 giây, 0 / 7 | 174, 0 / 17 | 155, 0 / 4 | thua 9 lần, boss thấp nhất 14% | |
+| Võ Đang cấp 95 | 0,35 | 155, 0 / 2 | 124, 0 / 7 | 141, 0 / 5 | 298, 1 / 5 | 250, 0 / 2 |
+| Võ Đang cấp 95 | 0,25 | 133, 0 / 2 | 89, 0 / 5 | 100, 0 / 2 | 146, 0 / 3 | 186, 0 / 1 |
+| Cái Bang cấp 95 | 0,3 | 131, 0 / 1 | 77, 0 / 5 | 103, 0 / 3 | 192, 1 / 1 | 196, 0 / 1 |
+| Thiếu Lâm cấp 95 | 0,3 | 131, 0 / 2 | 112, 1 / 9 | 104, 0 / 4 | thua 1 lần rồi 204, 1 / 12 | 192, 0 / 1 |
+| Nga Mi cấp 95 | 0,3 | 253, 0 / 13 | 121, 0 / 7 | 122, 0 / 4 | 214, 0 / 4 | 226, 0 / 1 |
+| Võ Đang cấp 100 | 0,3 | 145, 0 / 6 | 104, 0 / 10 | 102, 0 / 2 | 281, 1 / 7 | 228, 0 / 0 |
+
+Cả đội gây chừng 11 tới 26 nghìn sát thương mỗi giây lên boss, nên với số máu server (Chúc Dung bản Thường 6 triệu, Sa La 13 triệu, Hồng Ấn 17 triệu) không ải nào qua được trong 5 phút, kể cả khi bỏ hết Dục Hỏa. Kịch bản, vật bấm, đồng đội và auto chạy đủ năm ải khi hạ hệ số máu; ải 4 là ải nặng nhất vì Sa La nhiều máu nhất so với nhịp 48 giây và Bảo Luân giảm lực đánh. Hệ số chừng 0,3 thì đội 8 người cấp 95 qua cả năm ải trong 18 tới 24 phút. Bản Anh Hùng với hệ số 0,3 thì cả đội cấp 100 bị đánh gục ngay ải 1 (Bất Tri Hỏa 400 nghìn, Hỏa Quyền 60 nghìn), đúng tinh thần bản khó của server. Chờ chủ dự án chốt giữ số server hay hạ hệ số máu cho bản Thường.

@@ -44,6 +44,12 @@ namespace LacKiem.Data
         /// <summary>Tên ải (mission.lua), chỉ số 1 tới 6</summary>
         public static readonly string[] STAGE_NAME = { "", "Nghiệp Hỏa Phần Thiên", "Xuất Thần Nhập Quỷ", "Thiên Thủ", "Thiên Vũ", "Hồng Liên Thất Sát", "Hình thức Sao chép" };
 
+        /// <summary>
+        /// Hệ số sinh lực của boss và quái gọi trong phó bản (vòng A6 tới A10): 1 là đúng số server (chủ dự án chốt). Đo đội người chơi + 7 bot
+        /// cấp 95 thì sát thương cả đội lên boss chừng 15 nghìn mỗi giây, nên bản Thường với số server không qua được ải nào trong 5 phút
+        /// (docs/thiet-ke/kiem-dang-yen-van.md mục 9); chờ chủ dự án chốt có hạ hay không. Để static cho công cụ đo đổi được
+        /// </summary>
+        public static double HP_K = 1;
         /// <summary>Đứng trong chừng này ô mới nói chuyện được với NPC dẫn đường, Thanh Thanh Cô Nương; khu chết là vòng chừng này ô quanh chỗ hồi sinh</summary>
         public const double NEAR = 4, DEATH_R = 8;
 

@@ -1094,6 +1094,8 @@ namespace LacKiem.Sim
             // Linh Điêu không bị đánh (chủ dự án 24/12/2026 theo bản 2009); đang vô địch (Buff.Inv) thì không nhận sát thương
             if (a.Kind == "pet" && a.Name == Skills.PET_NAME) return;
             if (a.Buffs.Count > 0 && a.Buffs.Exists(b => b.Inv == true)) return;
+            // Kiếm Đãng Yến Vân: dấu Lôi Hống làm đòn kế tiếp của Dạ Oanh mất thêm phần sinh lực tối đa (Game.YenVan.Script.cs)
+            if (!dot && v > 0 && a.Buffs.Count > 0 && Dungeon?.Yv?.Run != null) v += YvMarkHit(a, src);
             // Lôi đài đang đếm ngược: chưa ai đánh được ai
             if (Duel != null && Duel.Wait > 0 && (a == p || a.Id == Duel.MobId)) return;
             // Chiến trường: lúc chuẩn bị chưa ai đánh được ai, đứng trong vùng hòa bình (hậu doanh) thì không bị đánh
@@ -1665,6 +1667,8 @@ namespace LacKiem.Sim
                     if (Bf != null) { var al = Allies; for (int i = 0; i < al.Count; i++) ZoneTry(z, o, al[i]); }
                     // Vùng chiêu của boss thế giới trúng cả đồng đội và người chơi ảo giang hồ
                     else if (Wb != null && WbOwns(z.Owner)) { var al = Allies; for (int i = 0; i < al.Count; i++) ZoneTry(z, o, al[i]); var pc = Pcs; for (int i = 0; i < pc.Count; i++) ZoneTry(z, o, pc[i]); }
+                    // Vùng chiêu boss Kiếm Đãng Yến Vân trúng cả đồng đội (Game.YenVan.Script.cs)
+                    else if (Dungeon?.Yv != null) { var al = Allies; for (int i = 0; i < al.Count; i++) ZoneTry(z, o, al[i]); }
                 }
             }
             // Vùng bám người có đòn kết (Bích Nguyệt Phi Tinh Thương): hết hạn thì ném thương; vùng có đòn kết tại chỗ (Vạn Kiếm Hóa Vũ Trận)

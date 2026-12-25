@@ -327,7 +327,8 @@ namespace LacKiem.Sim
             if (best != null) return best;
             if (Order != null) { var t = MobAlive(Order.Target); if (t != null && !IsProp(t) && Dist(t.X, t.Y, p.X, p.Y) < Bots.ASSIST_R) return t; }
             var dg = Dungeon;
-            if (dg != null && dg.BossUp) { var b = MobAlive(dg.BossId); if (b != null && AllyFoe(b) && Dist(b.X, b.Y, p.X, p.Y) < Bots.ASSIST_R + 4) return b; }
+            // Kiếm Đãng Yến Vân: khu ải có bẫy chặn, đồng đội đánh boss (Hộ Tống lúc Dục Hỏa) dù người chơi ở xa, ở khu chết
+            if (dg != null && dg.BossUp) { var b = MobAlive(dg.BossId); if (b != null && AllyFoe(b) && (Dist(b.X, b.Y, p.X, p.Y) < Bots.ASSIST_R + 4 || dg.Yv != null)) return b; }
             foreach (var m in Mobs)
             {
                 if (!AllyFoe(m)) continue;
@@ -432,7 +433,8 @@ namespace LacKiem.Sim
                 }
                 else if (a.Mp < a.St.MpMax * Bots.MP_POT_AT && s.PotCd <= 0) { a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpMax * Bots.MP_POT); s.PotCd = Bots.POT_CD; }
                 // Dịch chuyển theo khi bị bỏ quá xa (thần hành, chạy nhanh); ở chiến trường mỗi bot tự đánh, không theo người chơi
-                if (Bf == null && Dist(a.X, a.Y, p.X, p.Y) > Bots.TELEPORT && PartyMode == "follow")
+                // Kiếm Đãng Yến Vân: khu ải có bẫy chặn, lúc đánh đồng đội không dịch chuyển về người chơi (đi lấy vật bấm, người chơi ở khu chết)
+                if (Bf == null && Dist(a.X, a.Y, p.X, p.Y) > Bots.TELEPORT && PartyMode == "follow" && !YvArena)
                 {
                     var at = PathFind.NearestFree(Map, new Pt(p.X + 1, p.Y - 1)) ?? new Pt(p.X, p.Y);
                     a.X = a.Px = at.X; a.Y = a.Py = at.Y; a.Path = new List<Pt>(); a.State = "idle"; s.Pend = null; continue;
@@ -442,12 +444,15 @@ namespace LacKiem.Sim
                     if (s.Pend != null && a.StateT >= a.CastDur * (s.Pend.Impact ?? 0.45)) { var q = s.Pend; s.Pend = null; AllyResolve(a, q, MobAlive(s.PendT), s.PendX, s.PendY); }
                     if (a.StateT < a.CastDur) continue; a.State = "idle"; a.StateT = 0; s.Think = Bots.THINK;
                 }
+                // Kiếm Đãng Yến Vân: né vùng chết người, tới vật bấm (Hắc Quan, Kim Bài, Bát Vân Kiếm) trước khi đánh (Game.YenVan.Script.cs)
+                if (Dungeon?.Yv?.Run != null && YvAllyHold(a, dt)) continue;
                 // Chiến trường: chuẩn bị thì đứng ở hậu doanh, máu thấp thì rút về, không thấy địch thì tiến về phía hậu doanh địch
                 if (Bf != null && (Bf.Phase != "fight" || BfRetreat(a, s, dt))) { if (Bf.Phase != "fight") BfAdvance(a, true, dt); continue; }
                 var t = Bf != null ? BfTarget(a, true) : AllyTarget(a);
                 if (t == null && Bf != null) { BfAdvance(a, true, dt); continue; }
                 if (t == null)
                 {
+                    if (YvAllyAlone) { if (a.State == "move") a.State = "idle"; continue; }
                     if (PartyMode == "hold") { if (a.State == "move" && a.Path.Count == 0) a.State = "idle"; else if (a.Path.Count > 0) Follow(a, dt); continue; }
                     // Đi theo: đứng thành vòng quanh người chơi theo chỗ trong đội
                     double ang = s.Slot * 0.9 + 2.2, fx = p.X + JsMath.Cos(ang) * Bots.FOLLOW_NEAR, fy = p.Y + JsMath.Sin(ang) * Bots.FOLLOW_NEAR;

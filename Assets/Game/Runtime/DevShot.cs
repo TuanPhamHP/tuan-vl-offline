@@ -55,6 +55,12 @@ namespace LacKiem.Runtime
         /// đang đứng (WbSeed). Ảnh đặt tên &lt;tệp&gt;_&lt;map&gt;_wb-&lt;cảnh&gt;.png
         /// </summary>
         string hudWb;
+        /// <summary>
+        /// -lk-yv duchoa,kimbai,tamma cùng -lk-tour (mỗi mục tour một cảnh, mục tour là Thành Đô cạnh Lạc Phi, ví dụ jx300@230.5:240.5): vào Kiếm
+        /// Đãng Yến Vân bản Thường với 7 đồng đội, mở ải rồi nhảy kịch bản tới lúc Dục Hỏa Trùng Sinh (ải 1), Kim Bài và Xử Quyết hay Tâm Ma Huyễn
+        /// Tượng (ải 5). Ảnh đặt tên &lt;tệp&gt;_&lt;map&gt;_yv-&lt;cảnh&gt;.png
+        /// </summary>
+        string hudYv;
 
         /// <summary>Đọc tham số dòng lệnh; trả về ô lưu muốn dùng (mặc định giữ nguyên)</summary>
         public static int Setup(App app, int slot)
@@ -98,6 +104,7 @@ namespace LacKiem.Runtime
                 if (float.TryParse(Arg(a, "-lk-dpr"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var dpr)) d.hudDpr = dpr;
                 d.hudDrops = Array.IndexOf(a, "-lk-drops") >= 0; d.hudKit = Arg(a, "-lk-kit"); d.hudWalk = Array.IndexOf(a, "-lk-walk") >= 0; d.hudDesk = Array.IndexOf(a, "-lk-desk") >= 0;
                 if (float.TryParse(Arg(a, "-lk-leap"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var lf)) d.hudLeap = lf;
+                d.hudYv = Arg(a, "-lk-yv");
                 d.fxDir = fx; d.fxSect = Arg(a, "-lk-fxsect") ?? "vodang"; d.fxOnly = Arg(a, "-lk-fxonly"); d.fxMap = Arg(a, "-lk-fxmap") ?? "truclam";
                 if (int.TryParse(Arg(a, "-lk-fxlv"), out var lv)) d.fxLv = lv;
             }
@@ -670,7 +677,7 @@ namespace LacKiem.Runtime
             var rw = new RenderTexture(hudW, hudH, 24); var ru = new RenderTexture(hudW, hudH, 24);
             cam.targetTexture = rw; app.Hud.RenderTo(ru);
             string stem = hudOut.EndsWith(".png") ? hudOut.Substring(0, hudOut.Length - 4) : hudOut;
-            int wbI = 0;
+            int wbI = 0, yvI = 0;
             foreach (var item in hudTour.Split(','))
             {
                 var parts = item.Split('@'); string id = parts[0], tag = parts.Length > 1 ? "_" + parts[1].Replace(':', '-') : "";
@@ -712,6 +719,8 @@ namespace LacKiem.Runtime
                 if (hudTheLuc) { TheLucSeed(g); yield return new WaitForSecondsRealtime(0.5f); }
                 // -lk-wb live,dead cùng -lk-tour: cảnh boss thế giới (mỗi mục tour một cảnh theo thứ tự)
                 if (hudWb != null) { var wbs = hudWb.Split(','); string wm = wbs[Math.Min(wbI++, wbs.Length - 1)]; tag += "_wb-" + wm; yield return WbSeed(g, wm); }
+                // -lk-yv duchoa,kimbai,tamma cùng -lk-tour: cảnh Kiếm Đãng Yến Vân (mỗi mục tour một cảnh theo thứ tự)
+                if (hudYv != null) { var yvs = hudYv.Split(','); string ym = yvs[Math.Min(yvI++, yvs.Length - 1)]; tag += "_yv-" + ym; yield return YvSeed(g, ym); }
                 if (hudBf && BfEnter(g))
                 {
                     // Chờ renderer nhận sự kiện đổi map và dựng xong nền chiến trường rồi mới chạy nhanh sim (chạy nhanh xóa sự kiện mỗi nhịp)
@@ -835,6 +844,41 @@ namespace LacKiem.Runtime
         /// gần nhất có boss ở map đang đứng; đứng cạnh boss và đánh, chờ đám đông hiện thân (trần 10 trên điện thoại, 24 trên máy tính). "dead":
         /// hạ boss rồi đứng cạnh bảo rương gần nhất. Không ghi save (ô 9)
         /// </summary>
+        /// <summary>
+        /// Cảnh Kiếm Đãng Yến Vân (-lk-yv): người chơi đứng cạnh Lạc Phi, cấp 95, vô địch để chụp; lập đội 8 người, vào bản Thường, sang ải của
+        /// cảnh, mở ải, đứng cạnh boss rồi nhảy giây của vòng kịch bản tới trước bước cần chụp và chờ cảnh diễn ra
+        /// </summary>
+        IEnumerator YvSeed(LacKiem.Sim.Game g, string mode)
+        {
+            var c = g.C;
+            if (c.Lvl < YenVan.NORMAL_LVL || c.Sect == "tanthu") { g.TestBoost("caibang"); c.Lvl = YenVan.NORMAL_LVL; g.Refresh(); }
+            c.Mats[YenVan.K_DAY] = 0; c.Mats[YenVan.K_N] = 0;
+            // Lập đội 7 bot (giang hồ bật thì chỉ rủ được bot đang online nên tắt tạm), bot giang hồ chưa tới cấp thì nâng cấp hiển thị để vào được
+            c.Stat.Time = Math.Max(c.Stat.Time, 3600 * 1000);
+            if (g.Allies.Count < 7) { bool gh = g.GhOn; g.GhOn = false; g.FormParty(7); g.GhOn = gh; }
+            foreach (var a in g.Allies) if (a.Lvl < YenVan.NORMAL_LVL) a.Lvl = YenVan.NORMAL_LVL;
+            Debug.Log($"[LK yv] đội {g.Allies.Count + 1} người, lưu phái {g.YvRoutes()}");
+            if (!g.EnterYenVan(YenVan.NORMAL)) { Debug.Log("[LK yv] không vào được: " + g.YenVanWhy(YenVan.NORMAL)); yield break; }
+            yield return new WaitForSecondsRealtime(1f);
+            { float w0 = Time.realtimeSinceStartup; while (Jx2MapView.Busy && Time.realtimeSinceStartup - w0 < 15) yield return null; }
+            int st = mode == "duchoa" ? 1 : 5; double at = mode == "duchoa" ? 29.9 : mode == "kimbai" ? 4.9 : 47.9; float wait = mode == "duchoa" ? 6f : mode == "kimbai" ? 7.6f : 3f;
+            var d = g.Dungeon; var y = d.Yv;
+            if (st > 1) { d.Stage = st - 1; y.Phase = "flip"; y.PhaseLeft = 0.05; yield return new WaitForSecondsRealtime(0.5f); }
+            var gd = g.Mobs.Find(m => m.Id == y.GuideId);
+            if (gd != null) { g.Player.X = g.Player.Px = gd.X + 1; g.Player.Y = g.Player.Py = gd.Y; g.Player.Path.Clear(); }
+            if (!g.YvOpen()) { Debug.Log("[LK yv] không mở được ải: " + g.YvOpenWhy()); yield break; }
+            g.Player.Buffs.Add(new LacKiem.Core.Buff { Id = "shot_vo_dich", Name = "Chụp", T = 1e6, Dur = 1e6, Inv = true, Good = true });
+            var b = g.Mobs.Find(m => m.Id == y.Bosses[0]);
+            g.Player.X = g.Player.Px = b.X + 3; g.Player.Y = g.Player.Py = b.Y + 2; g.Player.Path.Clear();
+            foreach (var a in g.Allies) { a.X = a.Px = b.X + 2 + (a.Id % 3); a.Y = a.Py = b.Y + 1 + (a.Id % 2); }
+            yield return new WaitForSecondsRealtime(2f);
+            { float w0 = Time.realtimeSinceStartup; while (Jx2MapView.Busy && Time.realtimeSinceStartup - w0 < 15) yield return null; }
+            var run = y.Run; var ph = YenVanScript.STAGES[d.Stage][run.Phase];
+            run.T = at; for (int i = 0; i < ph.Steps.Length; i++) if (ph.Steps[i].At >= 0 && ph.Steps[i].At < at) run.Fired.Add(i);
+            yield return new WaitForSecondsRealtime(wait);
+            Debug.Log($"[LK yv] {mode}: ải {d.Stage}, pha {y.Phase}, giây {run?.T:0.0}, quái {g.Mobs.FindAll(m => m.Hp > 0 && !g.IsProp(m)).Count}, vùng {g.Zones.Count}");
+        }
+
         IEnumerator WbSeed(LacKiem.Sim.Game g, string mode)
         {
             var c = g.C;
