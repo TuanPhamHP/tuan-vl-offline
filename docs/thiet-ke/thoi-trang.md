@@ -201,3 +201,51 @@ Trạng thái ngày 26/12/2026: V1 (1c53cd3), V2 và V3 (8f689c5), V4 tới V6 (
 - Trang sức đeo hông (detail 119–121), điểm Phong Hoa, Tiệm quyến rũ 3080, bảng xếp hạng Mị lực.
 - Hướng chuyển sinh (Long Tử, Hổ Tử, Phụng Tử, Ưng Tử) cho bộ ngoại trang chuyển sinh.
 - Người chơi ảo, đồng đội mặc ngoại trang cho đẹp (gieo theo id, không đổi chỉ số).
+
+## 15. Đợt 2: bản đầy đủ (26/12/2026)
+
+Chủ dự án giao lúc 23:30 ngày 25/12/2026: phát triển bản đầy đủ, thu thập càng nhiều mẫu càng tốt từ model trong source offline, bám sát JX2 server; không hỏi tới khoảng 06:30 ngày 26/12/2026, điểm phải quyết thì chọn sát server và ghi **[Đ]**; không build web, không deploy. Bản nghiên cứu có đường dẫn từng dòng ở `~/personal/lackiem-scratch-backup/thoitrang-thucuoi/thoi-trang-2/`: `nghien-cuu.md` (mẫu thêm, lớp vật liệu, cỡ gói, chuyển sinh, trang sức, Tiệm quyến rũ, rương hôn lễ, các tiệm đổi), `mau-them.tsv` (3.276 mẫu 108/109/110 của server với trạng thái, nguồn, icon), `chuyen-sinh.tsv` (bộ ngoại trang chuyển sinh theo tầng, hướng, dáng), `trang-suc.tsv` (1.263 trang sức đeo hông), thư mục `scripts/`. Ghi chép làm việc của agent ở thư mục `code/` cùng chỗ.
+
+### 15.1 Kết quả nghiên cứu chính
+
+- **Mẫu còn thiếu**: đợt 1 lọc mảnh qua `catalog/player_parts.tsv`, bảng này thiếu khoảng một phần tư mảnh vì ba lỗi của `tools/catalog.py`: chỉ đọc một bản bảng bộ phận (`shiina`, bỏ nhánh `update_c`), chỉ đọc lớp `*MAP_DIFFUSE` của mtl (bỏ mtl ô tên trống và mtl chỉ có `*MAP_OPACITY`), băm sai đường dẫn chữ Hán. Sửa ba lỗi thì dáng 1 thêm được 244 món (67 nón, 103 áo, 74 quần), dáng 3 thêm 210 (62, 75, 73), tổng **454**; 4 món dáng 3 không có lưới ở pak nào (Tam Sinh Trâm, bộ Thương Ương). 75 trong 454 món không có icon trong pak nào **[K]**.
+- **Lớp vật liệu**: lưới JX2 có nhiều tập mặt (subset), mỗi tập một lớp của mtl. Đợt 1 gộp mọi tập thành một submesh với một texture, nên 470 trong 1.180 món đang có vẽ sai lớp; mũ nặng nhất vì lớp đầu của mtl là mặt người (ví dụ `m1_hd_091`: tập 0 là mặt 210 mặt tam giác, tập 1 là mũ 576 mặt, game vẽ cả hai bằng texture mặt) **[K]**.
+- **Tủ áo**: bảng client `update_c/79fa6d30` có 568 idx, hơn bảng server `collect/coat.txt` 105 idx (467–568 và vài idx lẻ), toàn món chỉ thu thập (giá 9.999, Not4Sale 1, Charm 50–200) **[K]**.
+- **Cỡ gói**: thêm đủ 454 món và đủ lớp vật liệu thì mỗi dáng khoảng 27–33 MiB, quá trần 25 MiB một tệp của bản web, phải chia gói **[Đ]** (ước lượng, chưa đo).
+- **Chuyển sinh** (bản KSG mới `ksgvn/define/define_reborn.lua`, `ksgvn/libs/lib_reborn.lua`): 10 tầng (1–5 Chuyển Sinh, 6–10 Phục Sinh 1–5), hướng Long Tử 1, Hổ Tử 2, Ưng Tử 3, Phụng Tử 4; mỗi tầng phát bộ `g_tbRebornCoats[tầng][hướng]` vĩnh viễn, khóa, xóa mọi bộ chuyển sinh cũ; tầng 9, 10 áo không dòng mà kèm ba uẩn linh 148/149/150 (`g_tbRebornCixiuCfg`); đổi hướng tốn tầng × 100 Xu (`ChangeRoute`); nhận lại ấn và ngoại trang tốn 100 × tầng vàng (`ReceiveCoatAndSeal`) **[S]**.
+- **Trang sức đeo hông** (detail 119 đầu-vai, 120 lưng-eo, 121 chân; "cánh" của VNG): không có lưới người, hình là hiệu ứng `.3e` gắn vào xương theo bảng client `shiina/4a4cb0bb.txt` (`SoltName`, `Trans` 9 số, `EffectName`); tủ áo `collect/ornament.txt` 828 dòng, Charm tổng 177.050 mỗi dáng; mua bằng điểm Phong Hoa theo cẩm nang VNG; texture sprite thô 109,7 MiB **[S][K][V]**.
+
+### 15.2 Các điểm đã chốt [Đ] (sát server)
+
+1. Thêm 454 mẫu dáng 1, 3 còn thiếu bằng bộ đọc mảnh mới của `gen_items.py` (hợp ba bản bảng bộ phận, đọc mọi lớp mtl theo vị trí, băm đường dẫn GBK đúng). Không mượn mảnh dáng khác cho 4 món thiếu lưới. 75 món thiếu icon vẫn thêm: icon chụp từ chính mảnh lúc nhập trong Editor, chưa chụp thì icon chung theo phần.
+2. Không thêm dáng 2, 4 ở đợt này (cần bộ động tác, tủ đồ thường, bước chọn dáng và trường dáng trong save; số món ghi sẵn trong `mau-them.tsv`).
+3. Tủ áo lấy thêm 105 idx chỉ thu thập của bảng client `update_c/79fa6d30` (không bán, thu vào tủ thì cộng Mị lực như client).
+4. Sửa lỗi lưới nhiều vật liệu: lưới tách submesh theo tập mặt, `Jx2Wardrobe.Piece` mang mảng texture theo tập, `Humanoid3D.Wear` gán một vật liệu cho mỗi submesh; `wardrobe.tsv` ghi thêm cột texture các lớp.
+5. Chia gói `jx2-tt-<dáng>` mỗi dáng thành hai: `jx2-tt-<dáng>-dau` (nón) và `jx2-tt-<dáng>-than` (áo, quần), mỗi gói dưới 25 MiB; `Jx2Closet.GetTt` tải cả hai.
+6. Nguồn theo server: Hà Hài (Thúy Yên, buysell 120) bán 108/109 532–533; Mai Bất Dung (buysell 112) chỉ bán 530–531; rương y phục hôn lễ 552 ra áo theo phái, rương trang sức 551 ra mũ theo phái, phái 8–10 bị từ chối như script server; thêm rương lễ phục chủ hôn 553; các túi ngoại trang của `ib_present_box.lua` dùng làm phần thưởng ở chỗ nối hợp server.
+7. Tiệm quyến rũ (equip_shop 3080) đặt trong Tủ áo (server mở bằng nút client c2s 88): 37 hàng mở theo tổng Mị lực (task 3461), trừ "điểm dùng được" (task 3463), điểm dùng được cộng theo phần tổng Mị lực tăng thêm.
+8. Bộ ngoại trang chuyển sinh theo bản KSG: lần trùng sinh n của game ứng với tầng min(n, 10) như ngựa chuyển sinh; thêm bước chọn hướng Long Tử, Hổ Tử, Ưng Tử, Phụng Tử lưu ở `c.Mats` (không tăng `SAVE_V`); mỗi tầng phát bộ vĩnh viễn, khóa, xóa bộ cũ; dòng đi qua `Jx2Attrs.Line` với `FIXED_K` như uẩn linh, dòng chưa có tác dụng thì không bày; đổi hướng tốn tầng × 100 Xu (quy đổi linh thạch như Ngự Các), nhận lại tốn 100 × tầng vàng. Tầng 9, 10 kèm ba uẩn linh, làm cùng agent Uẩn Linh.
+9. Thử áo trên chân dung trong Tủ áo bằng look tạm qua `Portrait3D`.
+10. Trang sức đeo hông: ngăn trang sức trong Tủ áo, Mị lực, mua bằng điểm Phong Hoa; nguồn điểm Phong Hoa theo server (Phong Hoa Quyển, quà tân thủ…; sự kiện tháng ghi chờ). Thứ tự 9 số `Trans` (tỉ lệ, xoay, dời) là suy đoán, kiểm bằng DevShot. Texture sprite hạ cỡ, đóng gói riêng dưới 25 MiB mỗi gói. Làm sau cùng.
+11. Không làm: tiệm Phong Hoa 3071 (server tắt), thú theo (server không có món), tiệm 3074–3076 (chờ hệ danh vọng ba thế lực). Tiệm 3001 (Cổ Linh Thạch) làm nếu còn thời gian.
+
+### 15.3 Lộ trình
+
+| Vòng | Nội dung | Unity |
+|---|---|---|
+| T1 | `gen_items.py` tự dò mảnh (ba bản bảng bộ phận, mọi lớp mtl, băm GBK), +454 mẫu, cột texture các lớp trong `wardrobe.tsv`, icon tạm theo phần; `gen_thoitrang.py` +105 idx | Không |
+| T2 | Đa vật liệu ở bộ nhập (`BuildMesh` tách submesh theo tập), `Jx2Wardrobe.Piece.Texs`, `Humanoid3D.Wear` gán vật liệu theo submesh | Không (nhập lại ở T3) |
+| T3 | Chia gói `jx2-tt-<dáng>-dau`, `-than` (`BuildWeb.PackCoat`, `Jx2Closet.GetTt`), chạy ImportCoat hai dáng, chụp icon từ mảnh, DevShot mũ và vài bộ đủ ba món | Có |
+| T4 | Nguồn theo server: Hà Hài, Mai Bất Dung, rương hôn lễ theo phái, rương chủ hôn, túi ngoại trang | Không |
+| T5 | Tiệm quyến rũ 3080 ở Tủ áo | Không |
+| T6 | Chuyển sinh: chọn hướng, bộ ngoại trang tầng min(n, 10), xóa bộ cũ, dòng qua `Jx2Attrs.Line`, nhận lại, đổi hướng | Không |
+| T7 | Chuyển sinh tầng 9, 10: ba uẩn linh (cùng agent Uẩn Linh) | Không |
+| T8 | Thử áo trên chân dung ở Tủ áo | Không (DevShot nên có) |
+| T9–T11 | Trang sức đeo hông: dữ liệu, ô, ngăn tủ áo, giá Phong Hoa, Mị lực (T9); nhập `.3e`, hạ sheet, gói riêng (T10, Unity); gắn xương theo `SoltName`, `Trans`, hiện trên người và chân dung (T11) | T10 có |
+| T12 | Tùy chọn: tiệm 3001 Cổ Linh Thạch | Không |
+
+Mỗi vòng có test ở `Tools/Tests`. Vòng đụng `CalcStats` hay luật trùng sinh chạy sim 64 giờ trước và sau (sim không chạm cấp 125 nên mốc phải giữ nguyên), vòng khác chạy sim 7 giờ xác nhận giống từng dòng.
+
+### 15.4 Trạng thái
+
+Cập nhật sau mỗi vòng.
