@@ -13,7 +13,10 @@ namespace LacKiem.Runtime.UI
     /// Dùng của khắc bản Linh Hoạt, Hoàn Mỹ ở Túi đồ (Want). Thẻ thứ ba Mở khắc bản (vòng E1) không cần đứng gần NPC: danh sách khắc bản
     /// đang có, các bước như script server (bộ nếu cấp 4, ngũ hành, dòng 1, dòng 2 trang 9 dòng, dòng 3, tóm tắt có thẻ đồ của món sẽ nhận),
     /// mỗi bước có Trở lại, Rời khỏi; Xác nhận gọi Game.VsOpenPlate. Thẻ thứ tư Chế khắc bản (vòng E3, phải đứng gần NPC): bốn Văn Sức Hoàn
-    /// Mỹ cấp 2 cùng ô trong hành trang ra một Khắc Bản Hoàn Mỹ cấp 3 (Game.VsCut). Hai thẻ đầu:
+    /// Mỹ cấp 2 cùng ô trong hành trang ra một Khắc Bản Hoàn Mỹ cấp 3 (Game.VsCut). Thẻ thứ năm Chiết Xung Xã (vòng F1, phải đứng gần NPC):
+    /// tiệm danh vọng equip_shop 3079 mua bằng linh thạch khóa (Game.BuyGoods), đầu thẻ ghi mức danh vọng như lời Hoa Thánh Lạc Phi. Thẻ thứ
+    /// sáu Tách Văn Sức (vòng F2, phải đứng gần Chủ tiệm vũ khí, mở từ hộp thoại thợ rèn): Văn Sức cấp 1, 2 trong hành trang, phần hoàn trả
+    /// theo cấp cường hóa, nút Tách trang bị bấm hai lần (Game.VsRecycle). Hai thẻ đầu:
     /// Cường hóa (cấp hiện tại và cấp kế, điểm thủ đúng hệ, Lưu Kim, Thiên Văn Thạch, tỉ lệ, hỏng thì ra sao, công tắc dùng đá) và Nâng
     /// phẩm chất (nguyên liệu hợp lệ trong hành trang chọn tối đa ba món, tỉ lệ, nguyên liệu mất dù thành hay hỏng). Trái là danh sách Văn
     /// Sức (đang mặc trước, rồi trong hành trang), giữa là thẻ đồ của món đang chọn, phải là phần việc của thẻ với nút chính ghim ở đáy.
@@ -40,9 +43,9 @@ namespace LacKiem.Runtime.UI
         const float D_LIST = 280, D_CARD = 270, D_H = 540;
         /// <summary>Thẻ Mở khắc bản ở máy tính: cột danh sách khắc bản, cột thẻ hẹp hơn để cột chọn đủ rộng</summary>
         const float D_KLIST = 240, D_KCARD = 250;
-        const string TAB_CH = "Cường hóa", TAB_PC = "Nâng phẩm chất", TAB_KB = "Mở khắc bản", TAB_CUT = "Chế khắc bản";
-        /// <summary>Thẻ Mở khắc bản (vòng E1), thẻ Chế khắc bản (vòng E3)</summary>
-        public const int T_KB = 2, T_CUT = 3;
+        const string TAB_CH = "Cường hóa", TAB_PC = "Nâng phẩm chất", TAB_KB = "Mở khắc bản", TAB_CUT = "Chế khắc bản", TAB_SHOP = "Chiết Xung Xã", TAB_TACH = "Tách Văn Sức";
+        /// <summary>Thẻ Mở khắc bản (vòng E1), Chế khắc bản (vòng E3), Chiết Xung Xã (vòng F1), Tách Văn Sức (vòng F2)</summary>
+        public const int T_KB = 2, T_CUT = 3, T_SHOP = 4, T_TACH = 5;
         /// <summary>
         /// Các bước của thẻ Mở khắc bản theo armory_box_nb.lua, armory_box_nb_lv4.lua: hộp xác nhận "[Cấp N][+0][Hoàn Mỹ]", chọn bộ (chỉ cấp 4),
         /// ngũ hành, dòng 1, 2, 3, bảng tóm tắt Xác nhận
@@ -57,7 +60,14 @@ namespace LacKiem.Runtime.UI
         public static string DevPlate;
         public static VsPick DevPick;
         public static int DevStep = -1, DevPage;
+        /// <summary>Chỉ để chụp soi (DevShot "vansuc_cxx", "vansuc+"): món chọn sẵn và số lượng ở thẻ Chiết Xung Xã; tắt sẵn công tắc Thiên Văn Thạch</summary>
+        public static string DevShop;
+        public static int DevQty;
+        public static bool DevNoStone;
         static string want;
+        static int wantTab = -1;
+        /// <summary>Lần mở bảng tới vào thẳng thẻ t (T_SHOP từ nút Chiết Xung Xã của Lưu Thi Anh, T_TACH từ nút Tách Văn Sức của thợ rèn)</summary>
+        public static void WantTab(int t) => wantTab = t;
         /// <summary>Lần mở bảng tới vào thẳng thẻ Mở khắc bản, chọn sẵn khắc bản plateId (nút Dùng của khắc bản Linh Hoạt, Hoàn Mỹ ở Túi đồ)</summary>
         public static void Want(string plateId) => want = plateId;
 
@@ -76,6 +86,15 @@ namespace LacKiem.Runtime.UI
         /// <summary>Thẻ Chế khắc bản: món đầu và các nguyên liệu cùng ô đã chọn (tối đa VsCut.Stuff)</summary>
         Item cutMain;
         readonly List<Item> cutMats = new List<Item>();
+        /// <summary>Thẻ Chiết Xung Xã: id món đang chọn, số lượng đặt mua</summary>
+        string shopSel;
+        int shopQty = 1;
+        /// <summary>Thẻ Tách Văn Sức: món đang chọn, đã bấm lần đầu (bấm lần nữa mới tách, NeedCfm của server)</summary>
+        Item tachSel;
+        bool tachArmed;
+        /// <summary>Thẻ Cường hóa: đã bấm lần đầu ở cấp hỏng là mất món mà không đủ đá (Game.VsRisky); loại đá của cấp đang xem lần dựng trước</summary>
+        bool riskArmed;
+        int stoneNeedSeen = -1;
 
         int F(int s) => Sheet ? s : s + 1;
 
@@ -89,9 +108,17 @@ namespace LacKiem.Runtime.UI
             else if (tab == T_KB && DevPlate != null) { plate = DevPlate; pick = DevPick?.Clone() ?? new VsPick(); step = DevStep >= 0 ? DevStep : K_INTRO; page = DevPage; }
             cutMain = null; cutMats.Clear();
             if (tab == T_CUT && DevSel != null) { cutMain = DevSel; foreach (var x in g.VsCutMats(cutMain)) { if (cutMats.Count >= DevMats) break; cutMats.Add(x); } }
+            if (wantTab >= 0) { tab = wantTab; wantTab = -1; }
+            shopSel = DevShop; shopQty = DevQty > 0 ? DevQty : 1; tachSel = tab == T_TACH ? DevSel : null; tachArmed = false; riskArmed = false; stoneNeedSeen = -1;
         }
 
-        static string[] plateIds;
+        static string[] plateIds, shopIds;
+        /// <summary>Id các món của tiệm Chiết Xung Xã theo thứ tự bày</summary>
+        static string[] ShopIds()
+        {
+            if (shopIds == null) { var r = new List<string>(); foreach (var d in Shops.Of(VanSuc.SHOP).Goods) r.Add(d.Id); shopIds = r.ToArray(); }
+            return shopIds;
+        }
         /// <summary>Id món hàng của các khắc bản cho chọn (Linh Hoạt, Hoàn Mỹ), theo thứ tự PLATES</summary>
         static string[] PlateIds()
         {
@@ -108,6 +135,10 @@ namespace LacKiem.Runtime.UI
             foreach (var it in c.Bag) if (VanSuc.Is(it)) s += it.Id * 0.13 + it.Plus * 5 + it.Q * 13 + (it.Bind == true ? 3 : 0);
             var ids = PlateIds();
             for (int i = 0; i < ids.Length; i++) s += (i + 1) * (g.GoodsHave(ids[i], true) * 19 + g.GoodsHave(ids[i], false) * 23);
+            // Thẻ Chiết Xung Xã: linh thạch khóa, danh vọng, số khắc bản của tiệm; thẻ Tách: đứng gần thợ rèn
+            s += c.LsK * 13 + c.Fame * 0.71 + (g.Near(VanSuc.RECYCLE_ROLE) ? 2003 : 0);
+            var gs = ShopIds();
+            for (int i = 0; i < gs.Length; i++) s += (i + 3) * (g.GoodsHave(gs[i], true) * 29 + g.GoodsHave(gs[i], false) * 31);
             return s;
         }
 
@@ -150,23 +181,31 @@ namespace LacKiem.Runtime.UI
             bool tall = Sheet && Tall;
 
             /* ---- Thẻ, nguyên liệu đang có ---- */
-            var top = Row(); top.style.flexShrink = 0; top.style.marginBottom = 4;
+            // Sáu thẻ: hàng thẻ xuống dòng khi tờ hẹp (màn dọc), ô nguyên liệu ở máy tính và màn ngang nằm cuối hàng thẻ
+            var top = Row(true); top.style.flexShrink = 0; top.style.marginBottom = 4; top.style.alignItems = Align.Center;
             top.Add(GearUi.Tab(TAB_CH, tab == 0, () => SetTab(0))); top.Add(GearUi.Tab(TAB_PC, tab == 1, () => SetTab(1)));
             top.Add(GearUi.Tab(TAB_KB, tab == T_KB, () => SetTab(T_KB))); top.Add(GearUi.Tab(TAB_CUT, tab == T_CUT, () => SetTab(T_CUT)));
+            top.Add(GearUi.Tab(TAB_SHOP, tab == T_SHOP, () => SetTab(T_SHOP))); top.Add(GearUi.Tab(TAB_TACH, tab == T_TACH, () => SetTab(T_TACH)));
             var sp = GearUi.El(); sp.style.flexGrow = 1; top.Add(sp);
             if (!tall && tab < T_KB) { top.Add(Chip(g, VanSuc.LUU_KIM)); top.Add(Chip(g, VanSuc.THIEN_VAN)); }
+            if (!tall && tab == T_SHOP) top.Add(CoinChip(g));
             Body.Add(top);
             // Mở khắc bản ở bất cứ đâu (server): không cần Lưu Kim, Thiên Văn Thạch hay đứng gần Lưu Thi Anh
             if (tab == T_KB) { RenderPlates(g, tall); return; }
+            // Tách Văn Sức ở Chủ tiệm vũ khí (server: mục "Trang bị tách" của 武器店老板.lua), không phải ở Lưu Thi Anh
+            if (tab == T_TACH) { RenderTach(g, tall); return; }
             if (tall && tab < T_KB) { var ch = Row(true); ch.style.flexShrink = 0; ch.style.marginBottom = 4; ch.Add(Chip(g, VanSuc.LUU_KIM)); ch.Add(Chip(g, VanSuc.THIEN_VAN)); Body.Add(ch); }
+            if (tall && tab == T_SHOP) { var ch = Row(true); ch.style.flexShrink = 0; ch.style.marginBottom = 4; ch.Add(CoinChip(g)); Body.Add(ch); }
             if (!g.Near(VanSuc.ROLE))
             {
                 var r = Row(true); r.style.flexShrink = 0; r.style.marginBottom = 4;
-                r.Add(Lbl("Đang đứng xa Thiên Công Xảo Thủ Lưu Thi Anh (Đại Lý phủ), lại gần mới " + (tab == T_CUT ? "chế khắc bản" : "cường hóa, nâng phẩm chất") + " được.", F(12), Theme.NG));
+                string act = tab == T_CUT ? "chế khắc bản" : tab == T_SHOP ? "mua ở Chiết Xung Xã" : "cường hóa, nâng phẩm chất";
+                r.Add(Lbl("Đang đứng xa Thiên Công Xảo Thủ Lưu Thi Anh (Đại Lý phủ), lại gần mới " + act + " được.", F(12), Theme.NG));
                 if (g.Map?.Def?.Id == VanSuc.NPC_MAP) r.Add(GearUi.BtnSub("Đi tới", () => g.GoNpc(VanSuc.NPC), F(12)));
                 Body.Add(r);
             }
             if (tab == T_CUT) { RenderCut(g, tall); return; }
+            if (tab == T_SHOP) { RenderShop(g, tall); return; }
 
             if (own.Count == 0)
             {
@@ -180,7 +219,7 @@ namespace LacKiem.Runtime.UI
             if (tall) RenderTall(g, own, cands); else RenderWide(g, own, cands);
         }
 
-        void SetTab(int t) { if (tab == t) return; tab = t; mats.Clear(); Msg = null; Note = null; Host.Refresh(); }
+        void SetTab(int t) { if (tab == t) return; tab = t; mats.Clear(); tachArmed = false; riskArmed = false; Msg = null; Note = null; Host.Refresh(); }
 
         /// <summary>Máy tính và tờ màn ngang: ba cột danh sách, thẻ đồ, phần việc</summary>
         void RenderWide(Game g, List<Item> own, List<Item> cands)
@@ -257,7 +296,7 @@ namespace LacKiem.Runtime.UI
                 if (worn && !wornHead) { sv.Add(ListHead("Đang mặc")); wornHead = true; }
                 if (!worn && !bagHead) { sv.Add(ListHead("Trong hành trang")); bagHead = true; }
                 var x = it;
-                var row = ItemRow(g, it, it == sel, false, () => { if (sel == x) return; sel = x; mats.Clear(); Msg = null; Note = null; Host.Refresh(); });
+                var row = ItemRow(g, it, it == sel, false, () => { if (sel == x) return; sel = x; mats.Clear(); riskArmed = false; Msg = null; Note = null; Host.Refresh(); });
                 if (it == sel) selRow = row;
                 sv.Add(row);
             }
@@ -342,8 +381,7 @@ namespace LacKiem.Runtime.UI
         {
             string To(int lv, bool keep) => !keep ? "mất món" : lv >= plus ? "giữ +" + Fmt.Num(plus) : lv == 0 ? "về +0" : "lùi về +" + Fmt.Num(lv);
             if (e.Rate >= 100) return "Chắc chắn thành công.";
-            if (e.StoneNeed == 1) return "Hỏng thì " + To(e.FailStoneLv, e.FailStoneKeep) + " (đã có Thiên Văn Thạch).";
-            if (e.StoneNeed == 2 && e.Stone > 0)
+            if (e.StoneNeed != 0 && e.Stone > 0)
                 return "Hỏng không đá thì " + To(e.FailLv, e.FailKeep) + "; có Thiên Văn Thạch thì " + To(e.FailStoneLv, e.FailStoneKeep) + "."
                     + (useStone ? " Lần này dùng đá." : " Lần này không dùng đá.");
             return "Hỏng thì " + To(e.FailLv, e.FailKeep) + ".";
@@ -362,16 +400,20 @@ namespace LacKiem.Runtime.UI
                 return box;
             }
             double lk = g.VsHave(VanSuc.LUU_KIM), tv = g.VsHave(VanSuc.THIEN_VAN);
+            // Tới cấp nên có đá (+11…+15, hỏng không đá là mất món) thì bật sẵn công tắc Thiên Văn Thạch một lần
+            if (e.StoneNeed != stoneNeedSeen) { if (e.StoneNeed == 1 && !DevNoStone) stone = true; stoneNeedSeen = e.StoneNeed; riskArmed = false; }
             bool useStone = Game.VsStoneUsed(e, stone);
             box.Add(Step("+" + Fmt.Num(it.Plus), Theme.TX1, "+" + Fmt.Num(e.Lv), Theme.OK));
             box.Add(KV("Kháng hệ", VanSuc.FastText(p, it.Plus) + "  →  +" + Fmt.Num(VanSuc.Fastness(p, e.Lv)), Theme.AFF));
             box.Add(KV("Tỉ lệ thành công", Fmt.Num(e.Rate) + "%", RateCol(e.Rate)));
             box.Add(KV("Lưu Kim", "cần " + Fmt.Num(e.LuuKim) + ", đang có " + Fmt.Num(lk), lk >= e.LuuKim ? Theme.TX1 : Theme.NG));
             string ts = e.StoneNeed == 0 || e.Stone <= 0 ? "không cần"
-                : (e.StoneNeed == 1 ? "bắt buộc " : "tùy chọn ") + Fmt.Num(e.Stone) + ", đang có " + Fmt.Num(tv);
-            box.Add(KV("Thiên Văn Thạch", ts, (e.StoneNeed == 1 || useStone) && tv < e.Stone ? Theme.NG : e.StoneNeed == 0 ? Theme.TX3 : Theme.TX1));
+                : (e.StoneNeed == 1 ? "nên thêm " : "tùy chọn ") + Fmt.Num(e.Stone) + ", đang có " + Fmt.Num(tv);
+            box.Add(KV("Thiên Văn Thạch", ts, useStone && tv < e.Stone ? Theme.NG : e.StoneNeed == 0 ? Theme.TX3 : Theme.TX1));
             box.Add(Note2(FailText(e, it.Plus, useStone), e.Rate >= 100 ? Theme.OK : Theme.TX2));
-            if (e.StoneNeed == 2 && e.Stone > 0)
+            // Server cho cường hóa +11…+15 khi chưa đủ đá, hỏi lại vì hỏng là mất Văn Sức (NeedConfirm, LOC_IE2_AL_CONFIRM_INFO)
+            if (Game.VsRisky(e, stone)) box.Add(Note2("Không dùng Thiên Văn Thạch: hỏng thì Văn Sức biến mất. Bấm " + TAB_CH + " hai lần để xác nhận.", Theme.NG));
+            if (e.StoneNeed != 0 && e.Stone > 0)
             {
                 var tg = stone ? GearUi.BtnMain("Dùng Thiên Văn Thạch: bật", StoneToggle(), F(12)) : GearUi.BtnSub("Dùng Thiên Văn Thạch: tắt", StoneToggle(), F(12));
                 tg.style.marginTop = 6; tg.style.marginLeft = tg.style.marginRight = 0; tg.style.flexShrink = 0; box.Add(tg);
@@ -380,7 +422,7 @@ namespace LacKiem.Runtime.UI
             return box;
         }
 
-        System.Action StoneToggle() => () => { stone = !stone; Msg = null; Note = null; Host.Refresh(); };
+        System.Action StoneToggle() => () => { stone = !stone; riskArmed = false; Msg = null; Note = null; Host.Refresh(); };
 
         /// <summary>Thẻ Nâng phẩm chất: phẩm chất hiện tại và kế, tỉ lệ theo số nguyên liệu, danh sách nguyên liệu hợp lệ chọn tối đa ba món</summary>
         VisualElement QualityInfo(Game g, Item it, List<Item> cands)
@@ -438,7 +480,8 @@ namespace LacKiem.Runtime.UI
                 var w = Lbl(why, F(11), Theme.NG); w.style.flexShrink = 0; w.style.marginTop = 6; w.style.whiteSpace = WhiteSpace.Normal; col.Add(w);
             }
             if (done) return;
-            var b = tab == 0 ? GearUi.BtnMain(TAB_CH, Act(() => DoEnhance(g, it)), F(13)) : GearUi.BtnMain(TAB_PC, Act(() => DoQuality(g, it)), F(13));
+            string chLbl = tab == 0 && riskArmed && Game.VsRisky(Game.VsNextEnhance(it), stone) ? "Bấm lần nữa: cường hóa không đá" : TAB_CH;
+            var b = tab == 0 ? GearUi.BtnMain(chLbl, Act(() => DoEnhance(g, it)), F(13)) : GearUi.BtnMain(TAB_PC, Act(() => DoQuality(g, it)), F(13));
             b.style.height = Sheet ? S_ACT : S_ACT + 4; b.style.flexShrink = 0; b.style.marginTop = 6; b.style.marginLeft = b.style.marginRight = 0;
             GearUi.Disable(b, why == null);
             col.Add(b);
@@ -446,10 +489,15 @@ namespace LacKiem.Runtime.UI
 
         void DoEnhance(Game g, Item it)
         {
-            string name = Items.ItemName(it); bool used = Game.VsStoneUsed(Game.VsNextEnhance(it), stone);
+            var e = Game.VsNextEnhance(it);
+            // Cấp hỏng là mất món mà không dùng đá: lần bấm đầu chỉ hỏi lại (lời LOC_IE2_AL_CONFIRM_INFO), lần thứ hai mới cường hóa
+            if (Game.VsRisky(e, stone) && !riskArmed && g.VsEnhanceWhy(it, stone) == null) { riskArmed = true; Msg = Game.VS_RISK_ASK; return; }
+            riskArmed = false;
+            string name = Items.ItemName(it); bool used = Game.VsStoneUsed(e, stone);
             var r = g.VsEnhance(it, stone);
             if (r == "no") Fail(g.VsEnhanceWhy(it, stone) ?? "Không cường hóa được món này.");
             else if (r == "ok") Note = "Cường hóa thành công: " + name + " lên +" + Fmt.Num(it.Plus) + ".";
+            else if (!g.C.Bag.Contains(it) && !Worn(g, it)) { Msg = "Cường hóa thất bại khi không đủ Thiên Văn Thạch: " + name + " biến mất."; sel = null; }
             else Msg = "Cường hóa thất bại" + (used ? ", Thiên Văn Thạch giữ được +" : ", " + name + " còn +") + Fmt.Num(it.Plus) + ".";
         }
 
@@ -876,6 +924,289 @@ namespace LacKiem.Runtime.UI
             if (r == "ok") Note = "Chế tạo thành công: nhận được " + Fmt.Num(cut.Count) + " " + (ItemLooks.Goods(pid)?.Name ?? pid) + (bind ? " (khóa)" : "") + ", mở ở thẻ " + TAB_KB + ".";
             else Msg = "Chế khắc bản thất bại, mất " + Fmt.Num(cutMats.Count) + " món nguyên liệu.";
             cutMain = null; cutMats.Clear();
+        }
+
+        /* ---------- Thẻ Chiết Xung Xã (vòng F1, equip_shop 3079) ---------- */
+
+        /// <summary>Ô linh thạch khóa đang có (tiền của tiệm Chiết Xung Xã)</summary>
+        VisualElement CoinChip(Game g)
+        {
+            var e = Row(); e.style.flexShrink = 0; GearUi.Bg(e, Theme.BG2); GearUi.Bd(e, Theme.Col(Theme.LINE)); Radius(e, 2);
+            e.style.paddingLeft = 3; e.style.paddingRight = 7; e.style.paddingTop = e.style.paddingBottom = 2; e.style.marginLeft = 6;
+            var tex = ItemArt.Coin("lsK");
+            if (tex != null) { var im = new Image { image = tex, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore }; im.style.width = im.style.height = F(18); im.style.marginRight = 4; im.style.flexShrink = 0; e.Add(im); }
+            var nl = Lbl("Linh thạch khóa", F(11), Theme.TX3); nl.style.marginRight = 5; e.Add(nl);
+            e.Add(Lbl(Fmt.Num(g.C.LsK), F(12), "#7fc8d8", true));
+            return e;
+        }
+
+        /// <summary>Chữ mốc mở hàng của món d: "Danh vọng 2.000 (Bộc lộ tài năng)"; món không cần danh vọng ghi mức đầu</summary>
+        static string FameText(ShopGood d) => d.Fame > 0 ? "Danh vọng " + Fmt.Num(d.Fame) + " (" + VanSuc.FameTierName(d.Fame) + ")" : "Không cần danh vọng";
+
+        /// <summary>Thẻ Chiết Xung Xã: danh sách 15 khắc bản theo ô, thẻ món hàng đang chọn, phần mua (mức danh vọng, giá, số lượng) với nút Mua ở đáy</summary>
+        void RenderShop(Game g, bool tall)
+        {
+            var shop = Shops.Of(VanSuc.SHOP); var goods = new List<ShopGood>(shop.Goods);
+            if (shopSel == null || !goods.Exists(x => x.Id == shopSel)) shopSel = goods[0].Id;
+            var d = goods.Find(x => x.Id == shopSel);
+            if (tall)
+            {
+                var lc = GearUi.El(); lc.style.height = S_TLIST; lc.style.flexShrink = 0; lc.style.marginBottom = 6;
+                lc.Add(ShopList(g, goods, 0)); Body.Add(lc);
+                var sv = Scroll(); sv.verticalScroller.style.width = 4; sv.style.minHeight = 0;
+                sv.Add(ShopInfo(g, shop, d));
+                var gap = GearUi.El(); gap.style.height = 8; sv.Add(gap);
+                var cw = GearUi.El(); cw.style.alignItems = Align.Center; cw.Add(CutCard(g, d.Id, 300)); sv.Add(cw);
+                Body.Add(sv);
+                AddShopFoot(g, Body, shop, d);
+                return;
+            }
+            var row = Row(); row.style.alignItems = Align.Stretch; row.style.flexGrow = 1; row.style.flexShrink = 1; row.style.minHeight = 0;
+            float lw = Sheet ? S_LIST : D_KLIST, cwd = Sheet ? S_CARD : D_KCARD;
+            var lcw = GearUi.El(); lcw.style.width = lw; lcw.style.flexShrink = 0; lcw.style.minHeight = 0;
+            lcw.Add(ShopList(g, goods, Sheet ? 0 : D_H)); row.Add(lcw);
+            var cc = GearUi.El(); cc.style.width = cwd + 8; cc.style.flexShrink = 0; cc.style.marginLeft = 8; cc.style.minHeight = 0;
+            var cs = Sheet ? Scroll() : GearUi.ScrollMax(D_H); cs.verticalScroller.style.width = 4;
+            cs.Add(CutCard(g, d.Id, cwd)); cc.Add(cs); row.Add(cc);
+            var ac = GearUi.El(); ac.style.flexGrow = 1; ac.style.flexShrink = 1; ac.style.flexBasis = 0; ac.style.minWidth = 0; ac.style.marginLeft = 8; ac.style.minHeight = 0;
+            var asv = Sheet ? Scroll() : GearUi.ScrollMax(D_H - 60); asv.verticalScroller.style.width = 4;
+            asv.Add(ShopInfo(g, shop, d)); ac.Add(asv);
+            AddShopFoot(g, ac, shop, d);
+            row.Add(ac);
+            Body.Add(row);
+        }
+
+        /// <summary>Danh sách hàng gom theo ô (tiêu đề "Đầu", "Áo"… kèm mốc mở hàng); chạm một món để chọn</summary>
+        ScrollView ShopList(Game g, List<ShopGood> goods, float maxH)
+        {
+            var sv = maxH > 0 ? GearUi.ScrollMax(maxH) : Scroll(); sv.verticalScroller.style.width = 4;
+            string last = null;
+            foreach (var d in goods)
+            {
+                string tb = VanSuc.ShopTab(d.Id);
+                if (tb != last) { sv.Add(ListHead(tb + (d.Fame > 0 ? " · danh vọng " + Fmt.Num(d.Fame) : ""))); last = tb; }
+                var x = d.Id;
+                sv.Add(GoodsRow(g, d, d.Id == shopSel, () => { if (shopSel == x) return; shopSel = x; shopQty = 1; Msg = null; Note = null; Host.Refresh(); }));
+            }
+            return sv;
+        }
+
+        /// <summary>Một dòng hàng: icon trong viền màu phẩm chất của thẻ, tên, dòng phụ giá và số đang có, hoặc mốc danh vọng (đỏ) khi chưa mở bán</summary>
+        Button GoodsRow(Game g, ShopGood d, bool on, System.Action click)
+        {
+            var look = ItemLooks.Goods(d.Id); int q = look?.Quality ?? 1; string qh = Theme.QHex(q); float ic = Sheet ? 34 : 38;
+            bool lockd = VanSuc.FameLocked(g.C.Fame, d);
+            var b = new Button(click) { text = "" };
+            b.style.flexDirection = FlexDirection.Row; b.style.alignItems = Align.Center; b.style.flexShrink = 0;
+            b.style.marginLeft = b.style.marginRight = b.style.marginTop = 0; b.style.marginBottom = 3;
+            b.style.paddingLeft = b.style.paddingRight = 4; b.style.paddingTop = b.style.paddingBottom = 3;
+            b.style.backgroundColor = Theme.Mix(on ? Theme.BG3 : Theme.BG2, qh, on ? 0.16f : 0.05f);
+            GearUi.Bd(b, on ? Theme.Col(Theme.Cur.Ac) : Theme.Col(Theme.LINE), on ? 2 : 1); Radius(b, 3);
+            var box = GearUi.El(); box.style.width = box.style.height = ic; box.style.flexShrink = 0; box.style.marginRight = 6;
+            box.style.backgroundColor = Theme.Mix(Theme.BG2, qh, 0.12f); GearUi.Bd(box, Theme.QCol(q, 0.75f)); Radius(box, 2);
+            var art = GearUi.GoodsArt(d.Id, true, 2); if (art != null) box.Add(art);
+            if (lockd) box.style.opacity = 0.55f;
+            b.Add(box);
+            var tx = GearUi.El(); tx.style.flexGrow = 1; tx.style.flexShrink = 1; tx.style.minWidth = 0;
+            var nm = Lbl(look?.Name ?? d.Id, F(12), qh, true); nm.style.whiteSpace = WhiteSpace.NoWrap; nm.style.overflow = Overflow.Hidden; tx.Add(nm);
+            double have = g.VsHave(d.Id);
+            string sub = lockd ? FameText(d) : "Giá " + Fmt.Num(d.Price ?? 0) + (have > 0 ? " · đang có " + Fmt.Num(have) : "");
+            var sl = Lbl(sub, F(10), lockd ? Theme.NG : Theme.TX3); sl.style.whiteSpace = WhiteSpace.NoWrap; sl.style.overflow = Overflow.Hidden; tx.Add(sl);
+            b.Add(tx);
+            return b;
+        }
+
+        /// <summary>Phần mua: mức danh vọng Chiết Xung Xã đang có và mốc kế, mốc mở hàng, giá, số đang có, chọn số lượng, tổng tiền</summary>
+        VisualElement ShopInfo(Game g, ShopDef shop, ShopGood d)
+        {
+            var box = GearUi.El(); var c = g.C; var look = ItemLooks.Goods(d.Id);
+            box.Add(Head2("Danh vọng Chiết Xung Xã"));
+            double fame = System.Math.Floor(c.Fame), next = VanSuc.FameNext(c.Fame);
+            box.Add(KV("Hiện có", Fmt.Num(fame) + " (" + VanSuc.FameTierName(c.Fame) + ")", Theme.BON));
+            box.Add(KV("Mức kế", double.IsNaN(next) ? "đã ở mức cao nhất" : Fmt.Num(next) + " (" + VanSuc.FameTierName(next) + ")"));
+            var h = Head2(look?.Name ?? d.Id); h.style.marginTop = 8; box.Add(h);
+            bool lockd = VanSuc.FameLocked(c.Fame, d);
+            box.Add(KV("Mở bán", FameText(d), lockd ? Theme.NG : Theme.OK));
+            box.Add(KV("Giá", Fmt.Num(d.Price ?? 0) + " " + shop.CurName));
+            double free = g.GoodsHave(d.Id, false), lk = g.GoodsHave(d.Id, true);
+            box.Add(KV("Đang có", Fmt.Num(free + lk) + (lk > 0 ? " (khóa " + Fmt.Num(lk) + ")" : "")));
+            if (!lockd)
+            {
+                // Chọn số lượng: −, số, + (tối đa Shops.BUY_MAX như bảng cửa hàng)
+                var r = Row(); r.style.flexShrink = 0; r.style.marginTop = 4; r.style.marginBottom = 4; r.style.alignItems = Align.Center;
+                var kl = Lbl("Số lượng", F(12), Theme.TX3); kl.style.width = Sheet ? 104 : 118; kl.style.flexShrink = 0; r.Add(kl);
+                float bh = Sheet ? 26 : 30;
+                var mn = GearUi.BtnSub("−", () => { shopQty = Mathf.Max(1, shopQty - 1); Msg = null; Note = null; Host.Refresh(); }, F(13)); mn.style.width = mn.style.height = bh; mn.style.marginLeft = 0; GearUi.Disable(mn, shopQty > 1); r.Add(mn);
+                var nv = Lbl(Fmt.Num(shopQty), F(14), Theme.TX1, true); nv.style.minWidth = 34; nv.style.unityTextAlign = TextAnchor.MiddleCenter; r.Add(nv);
+                var pl = GearUi.BtnSub("+", () => { shopQty = Mathf.Min((int)Shops.BUY_MAX, shopQty + 1); Msg = null; Note = null; Host.Refresh(); }, F(13)); pl.style.width = pl.style.height = bh; GearUi.Disable(pl, shopQty < Shops.BUY_MAX); r.Add(pl);
+                box.Add(r);
+                double total = shopQty * (d.Price ?? 0);
+                box.Add(KV("Tổng", Fmt.Num(total) + " " + shop.CurName + ", đang có " + Fmt.Num(g.ShopBalance(shop.Id)), total > g.ShopBalance(shop.Id) ? Theme.NG : Theme.TX1));
+            }
+            box.Add(Note2("Món mua ở Chiết Xung Xã bị khóa. Khắc Bản Vỡ mở bằng nút Dùng trong Túi đồ, Khắc Bản Linh Hoạt mở ở thẻ " + TAB_KB + "."));
+            box.Add(Note2("Server bán bằng Thái Nhất Đồng Quyển, Thiết Quyển của Kiếm Đãng Yến Vân và mở hàng theo danh vọng Chiết Xung Xã; game chưa có hai loại quyển nên bán bằng linh thạch khóa, danh vọng là danh vọng giang hồ."));
+            return box;
+        }
+
+        List<KeyValuePair<string, double>> ShopCart(ShopGood d) => new List<KeyValuePair<string, double>> { new KeyValuePair<string, double>(d.Id, shopQty) };
+
+        /// <summary>Đáy cột mua: kết quả lần mua trước, lý do chưa mua được (đỏ), nút Mua</summary>
+        void AddShopFoot(Game g, VisualElement col, ShopDef shop, ShopGood d)
+        {
+            string why = g.BuyGoodsWhy(shop.Id, ShopCart(d));
+            if (!string.IsNullOrEmpty(Msg) || !string.IsNullOrEmpty(Note))
+            {
+                var m = Lbl(Msg ?? Note, F(12), Msg != null ? Theme.NG : Theme.OK, true); m.style.flexShrink = 0; m.style.marginTop = 6; m.style.whiteSpace = WhiteSpace.Normal; col.Add(m);
+            }
+            else if (why != null && g.Near(VanSuc.ROLE))
+            {
+                var w = Lbl(why, F(11), Theme.NG); w.style.flexShrink = 0; w.style.marginTop = 6; w.style.whiteSpace = WhiteSpace.Normal; col.Add(w);
+            }
+            var b = GearUi.BtnMain("Mua", Act(() => DoBuy(g, shop, d)), F(13));
+            b.style.height = Sheet ? S_ACT : S_ACT + 4; b.style.flexShrink = 0; b.style.marginTop = 6; b.style.marginLeft = b.style.marginRight = 0;
+            GearUi.Disable(b, why == null);
+            col.Add(b);
+        }
+
+        void DoBuy(Game g, ShopDef shop, ShopGood d)
+        {
+            var cart = ShopCart(d); string why = g.BuyGoodsWhy(shop.Id, cart);
+            if (why != null) { Fail(why); return; }
+            if (!g.BuyGoods(shop.Id, cart)) { Fail("Chưa mua được lúc này."); return; }
+            Note = "Đã mua " + Fmt.Num(shopQty) + " " + (ItemLooks.Goods(d.Id)?.Name ?? d.Id) + ", hết " + Fmt.Num(shopQty * (d.Price ?? 0)) + " " + shop.CurName + ". Món mua ra bị khóa.";
+            shopQty = 1;
+        }
+
+        /* ---------- Thẻ Tách Văn Sức (vòng F2, equip_recycle.txt nhóm "Hoa văn") ---------- */
+
+        /// <summary>Văn Sức cấp 1, 2 trong hành trang (tách được), theo thứ tự túi</summary>
+        static List<Item> TachOwned(Game g)
+        {
+            var r = new List<Item>(); foreach (var it in g.C.Bag) if (VanSuc.RecycleOk(it)) r.Add(it);
+            return r;
+        }
+
+        /// <summary>Thẻ Tách Văn Sức: nhắc đứng gần Chủ tiệm vũ khí, danh sách Văn Sức cấp 1, 2 trong hành trang, thẻ đồ, phần hoàn trả với nút Tách trang bị</summary>
+        void RenderTach(Game g, bool tall)
+        {
+            if (!g.Near(VanSuc.RECYCLE_ROLE))
+            {
+                var r = Row(true); r.style.flexShrink = 0; r.style.marginBottom = 4;
+                r.Add(Lbl("Đang đứng xa Chủ tiệm vũ khí, lại gần mới tách Văn Sức được.", F(12), Theme.NG));
+                var sm = World.NpcOfRole(g.Map?.Def?.Id, VanSuc.RECYCLE_ROLE);
+                if (sm != null) { var id = sm.Id; r.Add(GearUi.BtnSub("Đi tới", () => g.GoNpc(id), F(12))); }
+                Body.Add(r);
+            }
+            var all = TachOwned(g);
+            if (tachSel != null && !all.Contains(tachSel)) { tachSel = null; tachArmed = false; }
+            if (tachSel == null && all.Count > 0) tachSel = all[0];
+            if (all.Count == 0)
+            {
+                if (!string.IsNullOrEmpty(Msg) || !string.IsNullOrEmpty(Note))
+                {
+                    var m = Lbl(Msg ?? Note, F(12), Msg != null ? Theme.NG : Theme.OK, true); m.style.flexShrink = 0; m.style.marginBottom = 6; m.style.whiteSpace = WhiteSpace.Normal; Body.Add(m);
+                }
+                var e = GearUi.El(); GearUi.Bg(e, Theme.BG1, 0.8f); GearUi.Bd(e, Theme.Col(Theme.LINE)); Radius(e, 3); e.style.paddingLeft = e.style.paddingRight = 18;
+                e.style.paddingTop = e.style.paddingBottom = 24; e.style.flexShrink = 0;
+                var l = Lbl("Chưa có Văn Sức cấp 1, cấp 2 nào trong hành trang. Món đang mặc thì tháo ra trước; Văn Sức từ cấp 3 không tách được.", F(13), Theme.TX3);
+                l.style.unityTextAlign = TextAnchor.MiddleCenter; l.style.whiteSpace = WhiteSpace.Normal; e.Add(l); Body.Add(e);
+                return;
+            }
+            if (tall)
+            {
+                var lc = GearUi.El(); lc.style.height = S_TLIST; lc.style.flexShrink = 0; lc.style.marginBottom = 6;
+                lc.Add(TachList(g, all, 0)); Body.Add(lc);
+                var sv = Scroll(); sv.verticalScroller.style.width = 4; sv.style.minHeight = 0;
+                sv.Add(TachInfo(g, tachSel));
+                var gap = GearUi.El(); gap.style.height = 8; sv.Add(gap);
+                var cw = GearUi.El(); cw.style.alignItems = Align.Center; cw.Add(ItemCard(g, tachSel, 300)); sv.Add(cw);
+                Body.Add(sv);
+                AddTachFoot(g, Body);
+                return;
+            }
+            var row = Row(); row.style.alignItems = Align.Stretch; row.style.flexGrow = 1; row.style.flexShrink = 1; row.style.minHeight = 0;
+            float lw = Sheet ? S_LIST : D_LIST, cwd = Sheet ? S_CARD : D_CARD;
+            var lcw = GearUi.El(); lcw.style.width = lw; lcw.style.flexShrink = 0; lcw.style.minHeight = 0;
+            lcw.Add(TachList(g, all, Sheet ? 0 : D_H)); row.Add(lcw);
+            var cc = GearUi.El(); cc.style.width = cwd + 8; cc.style.flexShrink = 0; cc.style.marginLeft = 8; cc.style.minHeight = 0;
+            var cs = Sheet ? Scroll() : GearUi.ScrollMax(D_H); cs.verticalScroller.style.width = 4;
+            cs.Add(ItemCard(g, tachSel, cwd)); cc.Add(cs); row.Add(cc);
+            var ac = GearUi.El(); ac.style.flexGrow = 1; ac.style.flexShrink = 1; ac.style.flexBasis = 0; ac.style.minWidth = 0; ac.style.marginLeft = 8; ac.style.minHeight = 0;
+            var asv = Sheet ? Scroll() : GearUi.ScrollMax(D_H - 60); asv.verticalScroller.style.width = 4;
+            asv.Add(TachInfo(g, tachSel)); ac.Add(asv);
+            AddTachFoot(g, ac);
+            row.Add(ac);
+            Body.Add(row);
+        }
+
+        ScrollView TachList(Game g, List<Item> all, float maxH)
+        {
+            var sv = maxH > 0 ? GearUi.ScrollMax(maxH) : Scroll(); sv.verticalScroller.style.width = 4;
+            sv.Add(ListHead("Văn Sức cấp 1, 2 trong hành trang (" + Fmt.Num(all.Count) + ")"));
+            foreach (var it in all) { var x = it; sv.Add(ItemRow(g, it, it == tachSel, false, () => { if (tachSel == x) return; tachSel = x; tachArmed = false; Msg = null; Note = null; Host.Refresh(); })); }
+            return sv;
+        }
+
+        /// <summary>Thẻ đồ của món it (tranh nhỏ lại ở dạng tờ)</summary>
+        VisualElement ItemCard(Game g, Item it, float w)
+        {
+            if (it == null) return GearUi.El();
+            GearUi.ArtScale = Sheet ? 0.4f : 1;
+            try { return GearUi.Card(g, it, "Trong hành trang", false, false, null, null, w); }
+            finally { GearUi.ArtScale = 1; }
+        }
+
+        /// <summary>Chữ phần hoàn trả của lần tách ở cấp cường hóa plus</summary>
+        static string BackText(double plus)
+        {
+            var b = VanSuc.RecycleBack(plus); string s = "";
+            if (b.LuuKim > 0) s += Fmt.Num(b.LuuKim) + " " + (ItemLooks.Goods(VanSuc.LUU_KIM)?.Name ?? "Lưu Kim");
+            if (b.ThienVan > 0) s += (s.Length > 0 ? ", " : "") + Fmt.Num(b.ThienVan) + " " + (ItemLooks.Goods(VanSuc.THIEN_VAN)?.Name ?? "Thiên Văn Thạch");
+            return s.Length > 0 ? s + " (khóa)" : "không có gì";
+        }
+
+        /// <summary>Phần tách: cấp cường hóa, sản vật tách trang bị theo bảng hoàn trả, lời nhắc món bị tiêu hủy, bảng hoàn trả rút gọn</summary>
+        VisualElement TachInfo(Game g, Item it)
+        {
+            var box = GearUi.El();
+            box.Add(Head2(VanSuc.RECYCLE_TITLE + " " + Items.ItemName(it)));
+            box.Add(KV("Cấp cường hóa", "+" + Fmt.Num(it.Plus)));
+            box.Add(KV("Sản vật tách", BackText(it.Plus), VanSuc.RecycleBack(it.Plus).LuuKim > 0 ? Theme.AFF : Theme.TX3));
+            box.Add(Note2("Trang bị này sẽ bị tiêu hủy, mọi dòng thuộc tính và cấp cường hóa mất theo. Không tốn tiền.", Theme.BON));
+            if (it.Plus <= 0) box.Add(Note2("Văn Sức +0 tách ra không nhận được gì.", Theme.NG));
+            var h = Lbl("Hoàn trả theo cấp cường hóa", F(11), Theme.Cur.Ac, true); h.style.marginTop = 8; h.style.marginBottom = 3; h.style.flexShrink = 0; box.Add(h);
+            foreach (int k in new[] { 1, 4, 7, 10, 12, 13, 15 }) box.Add(KV("+" + Fmt.Num(k), BackText(k), k == (int)it.Plus ? Theme.BON : Theme.TX2));
+            return box;
+        }
+
+        /// <summary>Đáy cột tách: kết quả, lý do chưa tách được (đỏ), nút Tách trang bị (bấm lần đầu hỏi lại, lần thứ hai mới tách)</summary>
+        void AddTachFoot(Game g, VisualElement col)
+        {
+            var it = tachSel; string why = g.VsRecycleWhy(it);
+            if (!string.IsNullOrEmpty(Msg) || !string.IsNullOrEmpty(Note))
+            {
+                var m = Lbl(Msg ?? Note, F(12), Msg != null ? Theme.NG : Theme.OK, true); m.style.flexShrink = 0; m.style.marginTop = 6; m.style.whiteSpace = WhiteSpace.Normal; col.Add(m);
+            }
+            else if (why != null && g.Near(VanSuc.RECYCLE_ROLE))
+            {
+                var w = Lbl(why, F(11), Theme.NG); w.style.flexShrink = 0; w.style.marginTop = 6; w.style.whiteSpace = WhiteSpace.Normal; col.Add(w);
+            }
+            var b = GearUi.BtnMain(tachArmed ? "Bấm lần nữa: tách" : VanSuc.RECYCLE_TITLE, Act(() => DoTach(g)), F(13));
+            b.style.height = Sheet ? S_ACT : S_ACT + 4; b.style.flexShrink = 0; b.style.marginTop = 6; b.style.marginLeft = b.style.marginRight = 0;
+            GearUi.Disable(b, why == null);
+            col.Add(b);
+        }
+
+        void DoTach(Game g)
+        {
+            var it = tachSel; if (it == null) return;
+            string why = g.VsRecycleWhy(it); if (why != null) { tachArmed = false; Fail(why); return; }
+            // NeedCfm của server: lần bấm đầu hiện lời hỏi lại (LOC_EQUIP_RECYCLE_MSG), lần thứ hai mới tách
+            if (VanSuc.RECYCLE.Confirm && !tachArmed) { tachArmed = true; Msg = string.Format(VanSuc.RECYCLE_ASK, "[" + Items.ItemName(it) + "]"); return; }
+            tachArmed = false; string name = Items.ItemName(it), back = BackText(it.Plus); bool any = VanSuc.RecycleBack(it.Plus).LuuKim > 0;
+            if (!g.VsRecycle(it)) { Fail(g.VsRecycleWhy(it) ?? "Chưa tách được món này."); return; }
+            Note = "[" + name + "] đã bị tách" + (any ? ", nhận được " + back + "." : ", không nhận được gì.");
+            tachSel = null;
         }
     }
 }

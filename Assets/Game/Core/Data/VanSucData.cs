@@ -1,5 +1,6 @@
 // Sinh bởi Tools/Jx2Gen/gen_vansuc.py, đừng sửa tay. Nguồn: bảng armory, item_attribute, suit_attribute, armory_level, armory_quality,
-// cut_block_level và script armory_head.lua của server JX2 offline (docs/thiet-ke/van-suc.md).
+// cut_block_level, equip_recycle, equip_recycle_enhance, special_state_config và script armory_head.lua của server JX2 offline
+// (docs/thiet-ke/van-suc.md).
 using System.Collections.Generic;
 
 namespace LacKiem.Data
@@ -442,7 +443,8 @@ namespace LacKiem.Data
         };
         /// <summary>
         /// Cường hóa (armory_level.txt), chỉ số là cấp cường hóa +0…+15: tỉ lệ thành công (%), số Lưu Kim, số Thiên Văn Thạch, đá (0 không cần,
-        /// 1 bắt buộc, 2 tùy chọn), kháng hệ của món theo cấp món 1–6, hỏng không đá (cấp về, giữ món), hỏng có đá (cấp về, giữ món)
+        /// 1 nên có, 2 tùy chọn), kháng hệ của món theo cấp món 1–6, hỏng không đá (cấp về, giữ món), hỏng có đá (cấp về, giữ món), phải
+        /// xác nhận khi không dùng đủ đá (NeedConfirm)
         /// </summary>
         public static readonly VsEnhance[] ENHANCE =
         {
@@ -457,11 +459,11 @@ namespace LacKiem.Data
             new VsEnhance(8, 35, 3, 1, 2, new double[] { 58, 68, 78, 88, 106, 116 }, 0, true, 7, true),
             new VsEnhance(9, 35, 3, 1, 2, new double[] { 64, 74, 84, 94, 113, 123 }, 0, true, 8, true),
             new VsEnhance(10, 20, 5, 1, 2, new double[] { 70, 80, 90, 100, 120, 130 }, 0, true, 9, true),
-            new VsEnhance(11, 20, 5, 1, 1, new double[] { 76, 86, 96, 106, 127, 138 }, 0, false, 10, true),
-            new VsEnhance(12, 15, 5, 2, 1, new double[] { 82, 92, 102, 112, 134, 146 }, 0, false, 11, true),
-            new VsEnhance(13, 15, 5, 3, 1, new double[] { 88, 98, 108, 118, 141, 154 }, 0, false, 12, true),
-            new VsEnhance(14, 10, 5, 4, 1, new double[] { 94, 104, 114, 124, 148, 162 }, 0, false, 13, true),
-            new VsEnhance(15, 5, 5, 5, 1, new double[] { 100, 110, 120, 130, 155, 170 }, 0, false, 14, true),
+            new VsEnhance(11, 20, 5, 1, 1, new double[] { 76, 86, 96, 106, 127, 138 }, 0, false, 10, true, true),
+            new VsEnhance(12, 15, 5, 2, 1, new double[] { 82, 92, 102, 112, 134, 146 }, 0, false, 11, true, true),
+            new VsEnhance(13, 15, 5, 3, 1, new double[] { 88, 98, 108, 118, 141, 154 }, 0, false, 12, true, true),
+            new VsEnhance(14, 10, 5, 4, 1, new double[] { 94, 104, 114, 124, 148, 162 }, 0, false, 13, true, true),
+            new VsEnhance(15, 5, 5, 5, 1, new double[] { 100, 110, 120, 130, 155, 170 }, 0, false, 14, true, true),
         };
         /// <summary>Phẩm chất 0–3 (armory_quality.txt): xác suất cộng thêm mỗi món góp khi nâng phẩm chất (%), cấp dòng cộng thêm</summary>
         public static readonly double[] QUALITY_PROB = { 34, 34, 34, 34 };
@@ -509,6 +511,43 @@ namespace LacKiem.Data
             new VsCut(115, 1, 3, 0, 34, 31264, 1),
             new VsCut(116, 1, 3, 0, 34, 31261, 1),
             new VsCut(117, 1, 3, 0, 34, 31265, 1),
+        };
+        /// <summary>Tách Văn Sức (equip_recycle.txt nhóm "Hoa văn"): khoảng detail, khoảng particular (cấp món 1–2), phải xác nhận hai lần</summary>
+        public static readonly VsRecycle RECYCLE = new VsRecycle(113, 117, 11, 20, true);
+        /// <summary>Hoàn trả khi tách theo cấp cường hóa +0…+15 (equip_recycle_enhance.txt): số Lưu Kim, số Thiên Văn Thạch, đều khóa</summary>
+        public static readonly VsBack[] RECYCLE_BACK =
+        {
+            new VsBack(0, 0, 0),
+            new VsBack(1, 1, 0),
+            new VsBack(2, 1, 0),
+            new VsBack(3, 1, 0),
+            new VsBack(4, 2, 0),
+            new VsBack(5, 3, 0),
+            new VsBack(6, 4, 0),
+            new VsBack(7, 6, 0),
+            new VsBack(8, 9, 0),
+            new VsBack(9, 10, 0),
+            new VsBack(10, 20, 0),
+            new VsBack(11, 30, 0),
+            new VsBack(12, 40, 0),
+            new VsBack(13, 50, 10),
+            new VsBack(14, 65, 20),
+            new VsBack(15, 95, 50),
+        };
+        /// <summary>
+        /// Dòng kích hoạt theo mã dòng (special_state_config.txt): số dòng trạng thái, khi nào kích ("hurt" bị đánh trúng, "hit" đánh
+        /// trúng), hiệu ứng, trị (điểm), xác suất (%), thời gian (khung), giãn cách (khung)
+        /// </summary>
+        public static readonly Dictionary<string, VsTrig> TRIGS = new Dictionary<string, VsTrig>
+        {
+            ["14127"] = new VsTrig(35, "hurt", "state_element_all_defend_point_add", 36, 20, 90, 360),
+            ["14128"] = new VsTrig(69, "hurt", "state_element_all_defend_point_add", 39, 20, 90, 360),
+            ["14129"] = new VsTrig(36, "hit", "state_element_all_attack_point_add", 48, 20, 90, 450),
+            ["14130"] = new VsTrig(70, "hit", "state_element_all_attack_point_add", 52, 20, 90, 450),
+            ["14441"] = new VsTrig(72, "hurt", "state_element_all_defend_point_add", 42, 20, 90, 360),
+            ["14442"] = new VsTrig(73, "hit", "state_element_all_attack_point_add", 65, 20, 90, 450),
+            ["14888"] = new VsTrig(120, "hurt", "state_element_all_defend_point_add", 57, 20, 90, 360),
+            ["14889"] = new VsTrig(121, "hit", "state_element_all_attack_point_add", 80, 20, 90, 450),
         };
     }
 }

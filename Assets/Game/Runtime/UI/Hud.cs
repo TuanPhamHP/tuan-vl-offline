@@ -716,7 +716,8 @@ namespace LacKiem.Runtime
                     // Văn Sức (docs/thiet-ke/van-suc.md vòng C): Thiên Công Xảo Thủ Lưu Thi Anh mở tiệm Chiết Xung Xã và bảng cường hóa, nâng phẩm chất
                     case VanSuc.ROLE:
                         Say(VanSuc.NPC_SAY);
-                        body.Add(UiArt.Gold("Chiết Xung Xã", () => { CloseNpc(); ShopPanel.Only = VanSuc.SHOP; Panels?.Open("shop-linh"); }, 32, 14));
+                        // Tiệm Chiết Xung Xã là thẻ riêng của bảng Văn Sức (vòng F1); quầy vẫn trong Shops.ALL
+                        body.Add(UiArt.Gold("Chiết Xung Xã", () => { CloseNpc(); VanSucPanel.WantTab(VanSucPanel.T_SHOP); Panels?.Open(VanSuc.PANEL); }, 32, 14));
                         // Bảng Văn Sức (VanSucPanel, vòng D): thẻ Cường hóa gọi g.VsEnhance, thẻ Nâng phẩm chất gọi g.VsQuality
                         body.Add(UiArt.Gold("Cường hóa, nâng phẩm chất", () => { CloseNpc(); Panels?.Open(VanSuc.PANEL); }, 32, 14));
                         break;
@@ -740,6 +741,8 @@ namespace LacKiem.Runtime
                         break;
                     case "smith":
                         body.Add(Btn("Sửa, cường hóa, phân giải", () => { CloseNpc(); Panels?.Open("shop-smith"); }, "#3a2a3a"));
+                        // Tách Văn Sức cấp 1, 2 (vòng F2; server: mục "Trang bị tách" của Chủ tiệm vũ khí), hiện khi hành trang có Văn Sức
+                        if (c.Bag.Exists(VanSuc.Is)) body.Add(Btn("Tách Văn Sức", () => { CloseNpc(); VanSucPanel.WantTab(VanSucPanel.T_TACH); Panels?.Open(VanSuc.PANEL); }, "#3a2a3a"));
                         body.Add(Btn("Sửa hết đồ đang mặc", () => g.RepairAll(), "#3a2a1a"));
                         break;
                     case "xaphu":

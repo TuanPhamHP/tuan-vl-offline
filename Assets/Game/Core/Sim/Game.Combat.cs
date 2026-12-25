@@ -822,8 +822,9 @@ namespace LacKiem.Sim
                 d *= ef;
             }
             // Điểm công, thủ ngũ hành (Văn Sức, docs/thiet-ke/van-suc.md mục 3, công thức VNG): Z = tổng mỗi hệ max(0, công người đánh − thủ
-            // người bị đánh), sát thương nhân 1 + 0,5·Z/(Z + 100) (Z = 70 ra +20,59%); người không có điểm (quái) coi là 0
-            if (src.St.EleAtk != null) d *= VanSuc.EleMul(src.St.EleAtk, dst.St.EleDef);
+            // người bị đánh), sát thương nhân 1 + 0,5·Z/(Z + 100) (Z = 70 ra +20,59%); người không có điểm (quái) coi là 0. Người chơi cộng
+            // trạng thái kích hoạt 2.23, 2.24 của Văn Sức đang có (VsEleAtk, VsEleDef, Game.VanSuc.cs)
+            if (src.St.EleAtk != null) d *= VanSuc.EleMul(VsEleAtk(src), VsEleDef(dst));
             // Phòng thủ (đo trong JX2): floor((V − điểm × (1 − p)) × (1 − p) × k), k = 0,85 khi người bị đánh cao cấp hơn
             double def = (t == "noi" ? (dst.St.Mdef + Mod(dst, ModK.Mdef)) * (1 + Mod(dst, ModK.MdefP)) : dst.St.Pdef + Mod(dst, ModK.Pdef)) * (1 + Mod(dst, ModK.DefP));
             // phần ngoại công chuyển sang nội công: điểm phòng, tỷ lệ phòng pha theo tỉ lệ chuyển
@@ -901,6 +902,9 @@ namespace LacKiem.Sim
                 if (src == Player && ProcFoe(dst)) GearProcs(dst, t, "hit");
                 else if (dst == Player && ProcFoe(src)) GearProcs(src, t, "hurt");
             }
+            // Dòng kích hoạt của Văn Sức (2.23 bị đánh trúng, 2.24 đánh trúng; special_state_config, RNG riêng): cùng luật đối thủ với dòng đồ
+            // (ProcFoe), kích cả khi PK
+            if (src == Player || dst == Player) VsTrigHit(src, dst);
             // Buff có hiệu ứng khi bị đánh (Túy Mộng Ngâm, Phồn Hoa Mậu): người chơi bị quái đánh trúng
             if (dst == Player && src.Kind == "mob" && !pvp && dst.Buffs.Count > 0) BuffHurt(src, t);
             // Hiệu ứng của yếu quyết đang khảm: chiêu đó đánh trúng quái, hoặc bị quái đánh trúng

@@ -214,21 +214,41 @@ namespace LacKiem.Tests
         }
 
         [Test]
-        public void CuongHoa11ThieuDaKhongCho()
+        public void CuongHoa11KhongDuDaHongLaMatMon()
         {
+            // Vòng F5: armory_level ghi NeedConfirm 1 và Fail_1_Item 0 ở +11…+15, LOC_IE2_AL_CONFIRM_INFO hỏi lại khi chưa đủ Thiên Văn Thạch,
+            // cẩm nang VNG ghi hỏng ở các cấp đó mà không dùng đá là mất Văn Sức. Đá là tùy chọn, không bắt buộc
+            for (int lv = 0; lv <= VanSuc.PlusMax; lv++) Assert.AreEqual(lv >= 11, VanSuc.ENHANCE[lv].Confirm, "+" + lv);
+            Assert.IsTrue(Game.VsRisky(VanSuc.ENHANCE[11], false)); Assert.IsFalse(Game.VsRisky(VanSuc.ENHANCE[11], true), "dùng đá thì hỏng giữ cấp");
+            Assert.IsFalse(Game.VsRisky(VanSuc.ENHANCE[10], false), "+10 hỏng không đá về +0, không mất món");
             var g = NewGame(); var c = g.C; Stand(g, VanSuc.NPC);
             var it = VanSuc.MakeWith(P("114_12"), 2, c.NextId++); it.Plus = 10; c.Bag.Add(it); Give(c, VanSuc.LUU_KIM, 5);
-            var why = g.VsEnhanceWhy(it, false); StringAssert.Contains("bắt buộc thêm 1 Thiên Văn Thạch", why);
-            Assert.AreEqual("no", g.VsEnhance(it, true)); Assert.AreEqual(10, it.Plus); Assert.AreEqual(5, g.VsHave(VanSuc.LUU_KIM), "không cho thì không trừ");
-            // Có đá thì bắt buộc dùng (kể cả khi không chọn), hỏng thì giữ +10
+            // Chọn dùng đá mà không có đá thì báo; không chọn thì cho cường hóa
+            StringAssert.Contains("Cần 1 Thiên Văn Thạch", g.VsEnhanceWhy(it, true)); Assert.AreEqual("no", g.VsEnhance(it, true));
+            Assert.AreEqual(10, it.Plus); Assert.AreEqual(5, g.VsHave(VanSuc.LUU_KIM), "không cho thì không trừ");
+            Assert.IsNull(g.VsEnhanceWhy(it, false));
+            // Có đá mà chọn dùng thì hỏng giữ +10, đá bị trừ
             Give(c, VanSuc.THIEN_VAN, 1);
-            Assert.IsNull(g.VsEnhanceWhy(it, false)); var r = g.VsEnhance(it, false);
+            var r = g.VsEnhance(it, true);
             Assert.AreEqual(0, g.VsHave(VanSuc.THIEN_VAN)); Assert.AreEqual(0, g.VsHave(VanSuc.LUU_KIM));
-            Assert.AreEqual(r == "ok" ? 11 : 10, it.Plus);
-            // +15 là trần
+            Assert.AreEqual(r == "ok" ? 11 : 10, it.Plus); Assert.IsTrue(c.Bag.Contains(it));
+            // Không dùng đá: thành công lên +11, hỏng thì món biến mất (cả khi đang mặc)
+            bool lost = false;
+            for (int i = 0; i < 300 && !lost; i++)
+            {
+                var x = VanSuc.MakeWith(P("113_12"), 2, c.NextId++); x.Plus = 10; c.Bag.Add(x); g.Equip(x); Give(c, VanSuc.LUU_KIM, 5);
+                Assert.IsTrue(c.Equip[VanSuc.AO] == x);
+                var rx = g.VsEnhance(x, false);
+                if (rx == "ok") { Assert.AreEqual(11, x.Plus); continue; }
+                Assert.AreEqual("fail", rx); lost = true;
+                Assert.IsNull(c.Equip[VanSuc.AO], "món đang mặc mất khỏi ô"); Assert.IsFalse(c.Bag.Contains(x));
+                Assert.IsTrue(g.Events.Exists(e => e is LogEvent l && l.Text.Contains("biến mất")));
+            }
+            Assert.IsTrue(lost, "phải gặp lần hỏng khi lên +11 không đá");
+            // +15 là trần; +12 dùng đá cần 2 đá
             it.Plus = 15; StringAssert.Contains("+15", g.VsEnhanceWhy(it, true));
-            // +12 cần 2 đá
             it.Plus = 11; Give(c, VanSuc.LUU_KIM, 5); Give(c, VanSuc.THIEN_VAN, 1); StringAssert.Contains("2 Thiên Văn Thạch", g.VsEnhanceWhy(it, true));
+            Assert.IsNull(g.VsEnhanceWhy(it, false), "không dùng đá vẫn cường hóa được");
         }
 
         [Test]

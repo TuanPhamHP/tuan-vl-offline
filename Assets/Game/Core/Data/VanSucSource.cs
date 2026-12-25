@@ -2,7 +2,8 @@
 // c.Mats (thẻ ở ItemLooks.GOODS_LOOKS, icon gốc JX2 ở atlas món hàng do Tools/Jx2Gen/gen_goods.py sinh); tiệm danh vọng Chiết Xung Xã là
 // một quầy của Shops.ALL; hai NPC của Võ Lâm Minh đứng ở Đại Lý phủ. Vòng E1: khắc bản Linh Hoạt, Hoàn Mỹ mở có chọn bộ, hệ, từng dòng như
 // server (VsPick, PlateChoices, PickWhy, MakePicked); Khắc Bản Vỡ vẫn mở ngẫu nhiên. Vòng E3: chế Khắc Bản Hoàn Mỹ cấp 3 từ bốn Văn Sức
-// Hoàn Mỹ cấp 2 cùng ô (CUTS, CutOk, CutRate). Lệnh ở Sim/Game.VanSuc.cs.
+// Hoàn Mỹ cấp 2 cùng ô (CUTS, CutOk, CutRate). Vòng F1: mức danh vọng Chiết Xung Xã (FameTier, FameLocked) cho thẻ Chiết Xung Xã của
+// bảng Văn Sức. Vòng F2: tách Văn Sức cấp 1, 2 ở Chủ tiệm vũ khí (RecycleOk, RecycleBack). Lệnh ở Sim/Game.VanSuc.cs.
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -69,8 +70,13 @@ namespace LacKiem.Data
         /// <summary>Thứ tự ô ở tiệm Chiết Xung Xã và mốc danh vọng mở hàng của từng ô (equip_shop_exchange 32455–32469, LimitTaskValue 3330)</summary>
         public static readonly int[] SHOP_DETAIL = { 116, 113, 114, 115, 117 };
         public static readonly double[] SHOP_FAME = { 0, 2000, 6000, 12000, 20000 };
-        /// <summary>Tên mức danh vọng Chiết Xung Xã của từng mốc (cột LimitDesc của server)</summary>
-        public static readonly string[] FAME_NAME = { "Sơ xuất mao lư", "Bộc lộ tài năng", "Danh tiếng thước khởi", "Công danh lớn lao", "Cựu phụ thịnh danh" };
+        /// <summary>
+        /// Mức danh vọng Chiết Xung Xã (danh vọng số 6 của server; mốc ở settings/pop/pop_level.txt, tên theo lời "Xem danh vọng Chiết Xung Xã"
+        /// của Hoa Thánh Lạc Phi, luofei_npc.lua Talk_5): mức i từ FAME_TIERS[i] tới dưới mốc kế. Bảng đổi của tiệm ghi mức 12.000 là "Công
+        /// danh lớn lao", game theo lời NPC. Game dùng danh vọng chung c.Fame vì chưa có nguồn danh vọng riêng của Chiết Xung Xã
+        /// </summary>
+        public static readonly double[] FAME_TIERS = { 0, 2000, 6000, 12000, 20000, 40000 };
+        public static readonly string[] FAME_TIER_NAME = { "Sơ xuất mao lư", "Bộc lộ tài năng", "Danh tiếng thước khởi", "Công danh hiển hách", "Cựu phụ thịnh danh", "Vạn người ngưỡng mộ" };
         /// <summary>Tab của tiệm theo ô, cùng thứ tự SHOP_DETAIL</summary>
         public static readonly string[] SHOP_TABS = { "Đầu", "Áo", "Quần", "Nhẫn", "Ngọc Bội" };
 
@@ -275,14 +281,47 @@ namespace LacKiem.Data
             var p = PlateOf(id); int i = p == null ? -1 : Array.IndexOf(SHOP_DETAIL, p.Detail);
             return i >= 0 ? SHOP_TABS[i] : "";
         }
-        /// <summary>Tên mức danh vọng của mốc fame (FAME_NAME); mốc lạ trả null</summary>
-        public static string FameName(double fame) { int i = Array.IndexOf(SHOP_FAME, fame); return i >= 0 ? FAME_NAME[i] : null; }
+        /// <summary>Tên mức danh vọng của mốc mở hàng fame (một trong SHOP_FAME); mốc lạ trả null</summary>
+        public static string FameName(double fame) => Array.IndexOf(SHOP_FAME, fame) >= 0 ? FameTierName(fame) : null;
+        /// <summary>Mức danh vọng Chiết Xung Xã (chỉ số trong FAME_TIERS) của danh vọng fame; dưới 2.000 hay không phải số là mức 0</summary>
+        public static int FameTier(double fame)
+        {
+            int k = 0; for (int i = 1; i < FAME_TIERS.Length; i++) if (fame >= FAME_TIERS[i]) k = i;
+            return k;
+        }
+        /// <summary>Tên mức danh vọng của danh vọng fame</summary>
+        public static string FameTierName(double fame) => FAME_TIER_NAME[FameTier(fame)];
+        /// <summary>Mốc của mức kế tiếp; NaN khi đã ở mức cao nhất (Vạn người ngưỡng mộ)</summary>
+        public static double FameNext(double fame) { int k = FameTier(fame); return k + 1 < FAME_TIERS.Length ? FAME_TIERS[k + 1] : double.NaN; }
+        /// <summary>Món d của tiệm chưa mở bán với danh vọng fame (ShopGood.Fame là mốc mở hàng; 0 là không cần)</summary>
+        public static bool FameLocked(double fame, ShopGood d) => d != null && d.Fame > 0 && !(fame >= d.Fame);
+
+        /* ---------- Tách Văn Sức (vòng F2, equip_recycle.txt, equip_recycle_enhance.txt) ---------- */
+
+        /// <summary>
+        /// Vai NPC mở bảng tách: server mở giao diện EquipRecycle ở mục "Trang bị tách" của Chủ tiệm vũ khí (武器店老板.lua) bảy thành; game gộp
+        /// Chủ tiệm vũ khí và thợ rèn vào vai "smith"
+        /// </summary>
+        public const string RECYCLE_ROLE = "smith";
+        /// <summary>Tên thao tác (nút, tiêu đề của giao diện 装备拆解) và lời hỏi lại của server (LOC_EQUIP_RECYCLE_MSG)</summary>
+        public const string RECYCLE_TITLE = "Tách trang bị";
+        public const string RECYCLE_ASK = "Trang bị này sẽ bị tiêu hủy, đồng ý tách {0} không?";
+        /// <summary>Particular của món (phần sau dấu gạch dưới của mã mẫu "116_11"); 0 nếu không đọc được</summary>
+        static int Particular(VsPiece p) { int k = p?.Id?.IndexOf('_') ?? -1; return k > 0 && int.TryParse(p.Id.Substring(k + 1), out int x) ? x : 0; }
+        /// <summary>Món tách được: Văn Sức có detail, particular trong khoảng của nhóm "Hoa văn" (cấp món 1, 2, mọi phẩm chất)</summary>
+        public static bool RecycleOk(Item it)
+        {
+            var p = Piece(it?.T); if (p == null) return false; int part = Particular(p);
+            return p.Detail >= RECYCLE.DetailLo && p.Detail <= RECYCLE.DetailHi && part >= RECYCLE.PLo && part <= RECYCLE.PHi;
+        }
+        /// <summary>Phần hoàn trả khi tách món ở cấp cường hóa plus (RECYCLE_BACK, kẹp trong +0…+15)</summary>
+        public static VsBack RecycleBack(double plus) => RECYCLE_BACK[(int)Math.Max(0, Math.Min(RECYCLE_BACK.Length - 1, Math.Floor(plus)))];
 
         /// <summary>Dòng công dụng của món hàng Văn Sức (Shops.UseLine); null nếu không phải món của hệ này</summary>
         public static string UseLine(string id)
         {
             if (id == LUU_KIM) return "Nguyên liệu cường hóa Văn Sức ở Thiên Công Xảo Thủ Lưu Thi Anh (Đại Lý phủ): mỗi lần tốn 1 tới 5 viên, viên khóa dùng trước.";
-            if (id == THIEN_VAN) return "Thêm khi cường hóa Văn Sức ở Lưu Thi Anh: hỏng thì giữ cấp cường hóa; từ +11 bắt buộc có đá.";
+            if (id == THIEN_VAN) return "Thêm khi cường hóa Văn Sức ở Lưu Thi Anh: hỏng thì giữ cấp cường hóa; từ +11 không đủ đá mà hỏng thì mất món.";
             var p = PlateOf(id); if (p == null) return null;
             string part = PART_NAME.TryGetValue(p.Detail, out var s) ? s : "";
             string head = "Dùng: nhận 1 Văn Sức " + Q_NAME[Math.Max(0, Math.Min(Q_NAME.Length - 1, p.Q))] + " cấp " + p.Lvl + " (" + part + ")";

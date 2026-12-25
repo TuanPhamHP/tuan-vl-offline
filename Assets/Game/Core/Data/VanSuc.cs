@@ -2,6 +2,7 @@
 // chất, cường hóa +0…+15 tăng điểm thủ đúng hệ của món, bộ năm món. Bảng số ở VanSucData.cs (sinh bởi Tools/Jx2Gen/gen_vansuc.py từ bảng rời
 // và script của server); tệp này là kiểu dữ liệu, ô, cách rút dòng, quy đổi hiệu ứng sang khóa chỉ số của game và điểm công, thủ ngũ hành
 // (Chars.VanSucStats cộng vào Stats.EleAtk, EleDef; Game.Hit áp công thức VNG). Vòng B chưa có nguồn nhận, NPC, giao diện (vòng C, D).
+// Vòng F2: kiểu của bảng tách Văn Sức (VsRecycle, VsBack). Vòng F3: dòng kích hoạt 2.23, 2.24 (VsTrig, TRIG_KEY) theo special_state_config.
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -60,18 +61,63 @@ namespace LacKiem.Data
     }
 
     /// <summary>
-    /// Một cấp cường hóa (armory_level.txt): cấp đạt tới, tỉ lệ thành công (%), số Lưu Kim, số Thiên Văn Thạch, đá (0 không cần, 1 bắt buộc,
-    /// 2 tùy chọn), điểm thủ đúng hệ của món theo cấp món 1–6 (Fastness), hỏng không đá về cấp FailLv (FailKeep: còn món), hỏng có đá về FailStoneLv
+    /// Một cấp cường hóa (armory_level.txt): cấp đạt tới, tỉ lệ thành công (%), số Lưu Kim, số Thiên Văn Thạch, đá (0 không cần, 1 nên có ở
+    /// +11…+15, 2 tùy chọn ở +4…+10), điểm thủ đúng hệ của món theo cấp món 1–6 (Fastness), hỏng không đá về cấp FailLv (FailKeep: còn món),
+    /// hỏng có đá về FailStoneLv. Confirm (cột NeedConfirm, vòng F5): cường hóa không dùng đủ đá thì phải xác nhận, vì hỏng là mất món
+    /// (LOC_IE2_AL_CONFIRM_INFO)
     /// </summary>
     public sealed class VsEnhance
     {
         public readonly int Lv, Rate, LuuKim, Stone, StoneNeed, FailLv, FailStoneLv;
         public readonly double[] Fast;
-        public readonly bool FailKeep, FailStoneKeep;
-        public VsEnhance(int lv, int rate, int luuKim, int stone, int stoneNeed, double[] fast, int failLv, bool failKeep, int failStoneLv, bool failStoneKeep)
+        public readonly bool FailKeep, FailStoneKeep, Confirm;
+        public VsEnhance(int lv, int rate, int luuKim, int stone, int stoneNeed, double[] fast, int failLv, bool failKeep, int failStoneLv, bool failStoneKeep, bool confirm = false)
         {
             Lv = lv; Rate = rate; LuuKim = luuKim; Stone = stone; StoneNeed = stoneNeed; Fast = fast; FailLv = failLv; FailKeep = failKeep; FailStoneLv = failStoneLv; FailStoneKeep = failStoneKeep;
+            Confirm = confirm;
         }
+    }
+
+    /// <summary>
+    /// Nhóm tách Văn Sức của bảng tách trang bị (equip_recycle.txt nhóm 11 "Hoa văn", vòng F2): món genre 0 có detail trong [DetailLo,
+    /// DetailHi] và particular trong [PLo, PHi] (Văn Sức cấp 1, 2 mọi phẩm chất); Confirm (NeedCfm) là phải xác nhận hai lần
+    /// </summary>
+    public sealed class VsRecycle
+    {
+        public readonly int DetailLo, DetailHi, PLo, PHi;
+        public readonly bool Confirm;
+        public VsRecycle(int detailLo, int detailHi, int pLo, int pHi, bool confirm) { DetailLo = detailLo; DetailHi = detailHi; PLo = pLo; PHi = pHi; Confirm = confirm; }
+    }
+
+    /// <summary>Hoàn trả khi tách Văn Sức ở cấp cường hóa Plus (equip_recycle_enhance.txt EnhanceType 2): số Lưu Kim, số Thiên Văn Thạch, đều khóa</summary>
+    public readonly struct VsBack
+    {
+        public readonly int Plus, LuuKim, ThienVan;
+        public VsBack(int plus, int luuKim, int thienVan) { Plus = plus; LuuKim = luuKim; ThienVan = thienVan; }
+    }
+
+    /// <summary>
+    /// Dòng kích hoạt của Văn Sức (vòng F3): mã dòng 2.23, 2.24 trỏ tới một dòng của special_state_config.txt. State là số dòng, On là lúc
+    /// kích ("hurt" bị quái đánh trúng, "hit" đánh trúng quái), Magic là hiệu ứng (điểm thủ hay công mọi hệ), V là trị (điểm engine, bằng
+    /// điểm của game vì trị của item_attribute đã gấp 10 lần), Prob là xác suất (%) mỗi lần, Time là thời gian, Cd là giãn cách (khung, 18
+    /// khung một giây)
+    /// </summary>
+    public sealed class VsTrig
+    {
+        public readonly int State;
+        public readonly string On, Magic;
+        public readonly double V, Prob, Time, Cd;
+        public VsTrig(int state, string on, string magic, double v, double prob, double time, double cd) { State = state; On = on; Magic = magic; V = v; Prob = prob; Time = time; Cd = cd; }
+        /// <summary>Xác suất mỗi lần (phần)</summary>
+        public double Chance => Prob / 100;
+        /// <summary>Thời gian hiệu quả và giãn cách (giây)</summary>
+        public double Dur => Time / VanSuc.FPS;
+        public double CdS => Cd / VanSuc.FPS;
+        /// <summary>Điểm công mọi hệ (true) hay thủ mọi hệ</summary>
+        public bool Atk => Magic == "state_element_all_attack_point_add";
+        string buffId;
+        /// <summary>Id tăng sức hiển thị trên người chơi khi dòng kích (tiền tố "vs:" và số dòng trạng thái)</summary>
+        public string BuffId => buffId ??= "vs:" + State;
     }
 
     /// <summary>
@@ -125,6 +171,15 @@ namespace LacKiem.Data
         public static readonly string[] Q_NAME = { "Vỡ", "Phổ Thông", "Vô Hạ", "Hoàn Mỹ" };
         /// <summary>Công thức VNG: sát thương nhân 1 + ELE_K·Z/(Z + ELE_C), Z là tổng phần công vượt thủ của năm hệ (Z = 70 ra +20,59%; trần 50%)</summary>
         public const double ELE_K = 0.5, ELE_C = 100;
+        /// <summary>Khung mỗi giây của bảng server (thời gian, giãn cách của dòng kích hoạt)</summary>
+        public const double FPS = 18;
+        /// <summary>
+        /// Khóa Affix của dòng kích hoạt (vòng F3): V là trị (điểm), J là mã dòng tra TRIGS. CalcStats bỏ qua khóa này (Pct.Add không biết nó),
+        /// Game.Hit gieo theo TRIGS lúc đánh trúng, bị đánh trúng
+        /// </summary>
+        public const string TRIG_KEY = "vs_trig";
+        /// <summary>Dòng kích hoạt của mã dòng id; null nếu không phải</summary>
+        public static VsTrig TrigOf(string id) => id != null && TRIGS.TryGetValue(id, out var t) ? t : null;
 
         static Dictionary<string, VsPiece> byId;
         public static VsPiece Piece(string t)
@@ -184,7 +239,8 @@ namespace LacKiem.Data
         };
         /// <summary>
         /// Khóa chỉ số game và hệ số của một hiệu ứng: chỉ hiệu ứng phát sinh khi mặc (điều kiện 0), ALIAS rồi Jx2Attrs.MagicKey (khóa phải có
-        /// trong Jx2Attrs.CURVE). false là hiệu ứng game chưa có (phá địch, vô cụ, kích hoạt khi bị đánh, độc sát kích hoạt khi đánh trúng)
+        /// trong Jx2Attrs.CURVE). false là hiệu ứng game chưa có (phá địch, vô cụ, độc sát kích hoạt khi đánh trúng) hoặc hiệu ứng kích hoạt
+        /// (state_..._2_magic, Effects dựng riêng theo TRIGS)
         /// </summary>
         static bool KeyOf(VsEff e, out string key, out double m)
         {
@@ -197,14 +253,17 @@ namespace LacKiem.Data
         /// <summary>
         /// Các hiệu ứng có tác dụng của mã dòng id ở cấp dòng n: mỗi hiệu ứng một Affix cùng mã dòng J, cấp L, số thứ tự I (như Jx2Attrs.Line).
         /// Trị (a + (n − 1)·b) / 10 nhân hệ số; khóa phần trăm của CURVE ghi dạng phần (chia thêm 100, làm tròn 4 chữ số), khóa điểm làm tròn
-        /// như Math.round của JS (Js.Round, như KimXa.Effect). Hiệu ứng game chưa có thì bỏ
+        /// như Math.round của JS (Js.Round, như KimXa.Effect). Hiệu ứng kích hoạt (mã dòng có trong TRIGS, vòng F3) ra một Affix khóa TRIG_KEY
+        /// mang trị của dòng trạng thái (không theo cấp dòng). Hiệu ứng game chưa có thì bỏ
         /// </summary>
         public static List<Affix> Effects(string id, int n)
         {
             var res = new List<Affix>();
             if (id == null || !ATTRS.TryGetValue(id, out var a)) return res;
+            var tg = TrigOf(id);
             for (int i = 0; i < a.Effs.Length; i++)
             {
+                if (tg != null && IsTrigEff(a.Effs[i])) { res.Add(new Affix { K = TRIG_KEY, V = tg.V, J = id, L = n, I = i > 0 ? i : (double?)null }); continue; }
                 if (!KeyOf(a.Effs[i], out var key, out var m)) continue;
                 double v = (a.Effs[i].A + (n - 1) * a.Effs[i].B) / RAW_DIV * m;
                 v = !ELE_KEY.ContainsKey(key) && Jx2Attrs.CURVE[key].Pct ? Math.Round(v / 100, 4) : Js.Round(v);
@@ -212,10 +271,16 @@ namespace LacKiem.Data
             }
             return res;
         }
-        /// <summary>Dòng có ít nhất một hiệu ứng game đã có ở bậc cấp món tier (dòng không còn hiệu ứng nào thì không được rút)</summary>
+        /// <summary>Hiệu ứng kích hoạt (state_be_attacked_2_magic, state_npc_event_2_magic) của mã dòng có trong TRIGS</summary>
+        static bool IsTrigEff(VsEff e) => e.Magic != null && e.Magic.EndsWith("_2_magic", StringComparison.Ordinal);
+        /// <summary>
+        /// Dòng có ít nhất một hiệu ứng game đã có ở bậc cấp món tier (dòng không còn hiệu ứng nào thì không được rút). Dòng kích hoạt có trong
+        /// TRIGS (2.23, 2.24 từ vòng F3) tính là có hiệu ứng
+        /// </summary>
         public static bool Live(VsLine l, int tier)
         {
             if (l == null || tier < 1 || tier > l.Attr.Length || !ATTRS.TryGetValue(l.Attr[tier - 1], out var a)) return false;
+            if (TrigOf(l.Attr[tier - 1]) != null) return true;
             foreach (var e in a.Effs) if (KeyOf(e, out _, out _)) return true;
             return false;
         }

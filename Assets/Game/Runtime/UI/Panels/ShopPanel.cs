@@ -88,7 +88,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Quầy hiện ở tab: quầy NPC đang mở (Only), hoặc mọi quầy không thuộc NPC</summary>
         static bool Shows(ShopDef s) => Only != null ? s.Id == Only : s.Npc == null;
         /// <summary>Món chưa mở bán vì danh vọng chưa tới mốc (ShopGood.Fame)</summary>
-        static bool FameLocked(Game g, ShopGood d) => d.Fame > 0 && !(g.C.Fame >= d.Fame);
+        static bool FameLocked(Game g, ShopGood d) => VanSuc.FameLocked(g.C.Fame, d);
 
         /// <summary>Dấu của những thứ bảng đang hiện: số dư hai loại linh thạch, số món đang có, phái (màu nhấn)</summary>
         static double Sig(Game g)

@@ -72,9 +72,9 @@ namespace LacKiem.Tests
             CollectionAssert.AreEqual(new[] { 0, 0, 25, 0 }, VanSuc.LineAt(2, 22).W, "giảm thọ thương chỉ ở quần");
             CollectionAssert.AreEqual(new[] { 0, 0, 0, 25 }, VanSuc.LineAt(2, 21).W, "phá địch chỉ ở trang sức");
             CollectionAssert.AreEqual(new[] { "810", "1174", "14410", "14857" }, VanSuc.LineAt(1, 1).Attr);
-            // Dòng game chưa có hiệu ứng nào thì không rút: độc sát kích hoạt, vô cụ, phá địch, hai dòng kích hoạt khi bị đánh, khi đánh
-            foreach (var no in new[] { 15, 16, 20, 21, 23, 24 }) Assert.IsFalse(VanSuc.Live(VanSuc.LineAt(2, no), 1), "dòng 2." + no);
-            foreach (var no in new[] { 1, 6, 11, 12, 17, 18, 19, 22 }) Assert.IsTrue(VanSuc.Live(VanSuc.LineAt(2, no), 1), "dòng 2." + no);
+            // Dòng game chưa có hiệu ứng nào thì không rút: độc sát kích hoạt, vô cụ, phá địch; hai dòng kích hoạt khi bị đánh, khi đánh có từ vòng F
+            foreach (var no in new[] { 15, 16, 20, 21 }) Assert.IsFalse(VanSuc.Live(VanSuc.LineAt(2, no), 1), "dòng 2." + no);
+            foreach (var no in new[] { 1, 6, 11, 12, 17, 18, 19, 22, 23, 24 }) Assert.IsTrue(VanSuc.Live(VanSuc.LineAt(2, no), 1), "dòng 2." + no);
             // Rút nhiều lần: dòng 2 "tất cả thuộc tính" chỉ ra trên mũ
             int muAll = 0;
             foreach (var id in new[] { "116_11", "113_11", "114_11", "115_11", "117_11" })
@@ -83,7 +83,7 @@ namespace LacKiem.Tests
                     var it = VanSuc.Make(P(id), 1, s + 1, new Rng(s * 13 + 5));
                     bool all = it.Affix.Any(a => a.K == "allPot5");
                     if (id == "116_11") { if (all) muAll++; } else Assert.IsFalse(all, id + " ra dòng tất cả thuộc tính");
-                    Assert.IsFalse(it.Affix.Any(a => VanSuc.LineOf(a.J)?.Zone == 2 && new[] { 15, 16, 20, 21, 23, 24 }.Contains(VanSuc.LineOf(a.J).No)), "rút phải dòng chưa có tác dụng");
+                    Assert.IsFalse(it.Affix.Any(a => VanSuc.LineOf(a.J)?.Zone == 2 && new[] { 15, 16, 20, 21 }.Contains(VanSuc.LineOf(a.J).No)), "rút phải dòng chưa có tác dụng");
                 }
             Assert.Greater(muAll, 0, "mũ có lúc ra dòng tất cả thuộc tính");
         }

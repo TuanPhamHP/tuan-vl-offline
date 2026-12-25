@@ -39,7 +39,7 @@ namespace LacKiem.Sim
                 if (d.Price == null) return look.Name + " chưa bán.";
                 if (double.IsNaN(n) || n < 1 || n > Shops.BUY_MAX || n != Math.Floor(n)) return "Số lượng không hợp lệ.";
                 // Tiệm danh vọng (Chiết Xung Xã): mở hàng theo mốc danh vọng của món
-                if (d.Fame > 0 && !(C.Fame >= d.Fame))
+                if (VanSuc.FameLocked(C.Fame, d))
                 {
                     string tier = VanSuc.FameName(d.Fame);
                     return look.Name + " mở bán khi danh vọng đạt " + Js.Num(d.Fame) + (tier != null ? " (" + tier + ")" : "") + ", đang có " + Js.Num(Math.Floor(C.Fame)) + ".";

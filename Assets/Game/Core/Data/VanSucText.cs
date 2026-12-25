@@ -1,6 +1,7 @@
 // Chữ hiển thị của Văn Sức (vòng D, docs/thiet-ke/van-suc.md mục 6): thẻ đồ và bảng Văn Sức của Lưu Thi Anh đọc ở đây. Mỗi dòng của món in
 // theo tên chỉ số của game (Jx2Attrs.CURVE), điểm công, thủ ngũ hành in theo ELE_NAME và cộng ròng theo hệ trước khi in, nên không lộ khóa
 // ea_, ed_ và dòng "tăng công một hệ, giảm công hệ khác" đọc ra đúng phần ròng. Dòng thưởng bộ chưa có hiệu ứng trong game in số gốc JX2.
+// Dòng kích hoạt (vòng F3) in lúc kích, xác suất, trị, thời gian, giãn cách theo special_state_config.
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -26,6 +27,16 @@ namespace LacKiem.Data
         {
             Jx2Attrs.CURVE.TryGetValue(a.K ?? "", out var d);
             return (d?.Name ?? a.K) + " " + Signed(a.V, d?.Pct ?? false);
+        }
+
+        /// <summary>
+        /// Chữ của dòng kích hoạt (Affix khóa TRIG_KEY, mã dòng J): "Bị đánh trúng có 20% tăng thủ ngũ hành +36 trong 5 giây, giãn cách 20 giây"
+        /// </summary>
+        public static string TrigText(Affix a)
+        {
+            var t = TrigOf(a?.J); if (t == null) return "";
+            return (t.On == "hurt" ? "Bị đánh trúng" : "Đánh trúng") + " có " + Js.Num(t.Prob) + "% tăng " + (t.Atk ? "công" : "thủ") + " ngũ hành +" + Grp(Js.Round(a.V))
+                + " trong " + Js.Num(Js.Round(t.Dur * 10) / 10) + " giây, giãn cách " + Js.Num(Js.Round(t.CdS * 10) / 10) + " giây";
         }
 
         /// <summary>
@@ -71,7 +82,7 @@ namespace LacKiem.Data
                     else if (def == null) { def = new double[Attrs.ELEMS.Length]; atDef = parts.Count; parts.Add(null); }
                     AddEle(atk, def, a);
                 }
-                else parts.Add(OwnText(a));
+                else parts.Add(a.K == TRIG_KEY ? TrigText(a) : OwnText(a));
             }
             if (atAtk >= 0) parts[atAtk] = EleText(atk, true);
             if (atDef >= 0) parts[atDef] = EleText(def, false);

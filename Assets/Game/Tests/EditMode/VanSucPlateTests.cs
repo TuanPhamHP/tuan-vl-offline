@@ -29,9 +29,10 @@ namespace LacKiem.Tests
             // g_tItem_NB: 5 Linh Hoạt cấp 2, 5 Hoàn Mỹ cấp 3, 5 Hoàn Mỹ cấp 4 cho chọn; 10 Khắc Bản Vỡ (g_tItem) mở ngẫu nhiên
             Assert.AreEqual(15, VanSuc.PLATES.Count(VanSuc.Choosable));
             foreach (var p in VanSuc.PLATES) Assert.AreEqual(p.Kind != "vo", VanSuc.Choosable(p), VanSuc.PlateId(p));
-            // Dòng 2 của script theo ô, bỏ kèm độc sát (15), cổ độc (16), vô cụ (20), phá địch (21), hai dòng kích hoạt khi bị đánh (23, 24)
+            // Dòng 2 của script theo ô, bỏ kèm độc sát (15), cổ độc (16), vô cụ (20), phá địch (21); hai dòng kích hoạt của áo (23, 24) có tác
+            // dụng từ vòng F3
             var dau = Range(1, 14).Concat(new[] { 17, 18, 19 }).ToArray();
-            var ao = Range(1, 14).Concat(new[] { 17, 18 }).ToArray();
+            var ao = Range(1, 14).Concat(new[] { 17, 18, 23, 24 }).ToArray();
             var quan = Range(1, 14).Concat(new[] { 17, 18, 22 }).ToArray();
             var nhan = Range(1, 14).Concat(new[] { 17, 18 }).ToArray();
             foreach (var lvl in new[] { "lh2", "hm3", "hm4" })
@@ -44,7 +45,7 @@ namespace LacKiem.Tests
                 CollectionAssert.AreEqual(Range(1, 9), Nos(Plate("kb_" + lvl + "_ao"), 1), "dòng 1 chín lựa chọn");
                 CollectionAssert.AreEqual(new[] { 1 }, Nos(Plate("kb_" + lvl + "_ao"), 3), "dòng 3 một lựa chọn");
             }
-            Assert.AreEqual(2, VanSuc.PlateHidden(Plate("kb_lh2_dau"), 2)); Assert.AreEqual(4, VanSuc.PlateHidden(Plate("kb_hm3_ao"), 2));
+            Assert.AreEqual(2, VanSuc.PlateHidden(Plate("kb_lh2_dau"), 2)); Assert.AreEqual(2, VanSuc.PlateHidden(Plate("kb_hm3_ao"), 2));
             Assert.AreEqual(0, VanSuc.PlateHidden(Plate("kb_hm4_ao"), 1));
             // Bộ chỉ ở cấp 4: 1 Long Văn (32340), 2 Phượng Văn (32341)
             var hm4 = Plate("kb_hm4_quan");
