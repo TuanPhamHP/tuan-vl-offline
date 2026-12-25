@@ -3,6 +3,7 @@ using LacKiem.Sim;
 using UnityEngine;
 using UnityEngine.UIElements;
 using static LacKiem.Runtime.UI.Ui;
+using static LacKiem.Runtime.UI.GiftUi;
 
 namespace LacKiem.Runtime.UI
 {

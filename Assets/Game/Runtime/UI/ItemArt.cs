@@ -304,6 +304,8 @@ namespace LacKiem.Runtime.UI
         public static Texture2D DiemLuyen(bool small) => Get("diem_luyen", small);
         public static Texture2D DanhVong(bool small) => Get("danh_vong", small);
         public static Texture2D SuMon(bool small) => Get("su_mon", small);
+        /// <summary>Icon điểm tích lũy chiến trường (chồng quân bài đồng) cho ô quà của bảng Thế Giới (giao-dien/the-gioi.md mục 4)</summary>
+        public static Texture2D DiemTichLuy(bool small) => Get("diem_tich_luy", small);
 
         static readonly Dictionary<string, Texture2D> uiCache = new Dictionary<string, Texture2D>();
         /// <summary>Mảnh giao diện tranh raster trong Resources/Ui/&lt;đường dẫn&gt; (Ui/PhucLoi/dai_lua…); thiếu thì null, bảng tự vẽ hình thay</summary>

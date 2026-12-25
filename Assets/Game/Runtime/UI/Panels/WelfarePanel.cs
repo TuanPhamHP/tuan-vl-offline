@@ -3,6 +3,7 @@ using LacKiem.Sim;
 using UnityEngine;
 using UnityEngine.UIElements;
 using static LacKiem.Runtime.UI.Ui;
+using static LacKiem.Runtime.UI.GiftUi;
 
 namespace LacKiem.Runtime.UI
 {
@@ -14,7 +15,7 @@ namespace LacKiem.Runtime.UI
     /// Chỉ đọc state và gọi Game.ClaimOnline, ClaimOnlineAll. Bảng không dựng lại theo g.Rev: Render dựng khung một lần, Frame so
     /// trạng thái rồi chỉ gán lại chữ, màu, độ mờ khi có thay đổi; quầng đập và ấn đóng cũng chạy trong Frame, không cấp phát.
     /// Huy hiệu, nút vàng, ấn son, ô quà, dải lụa dựng bằng hàm chung (Medal, GoldButton, SealOf, MakeCell, RibbonBg) để tab Năng động
-    /// (WelfarePanel.NangDong.cs) dùng lại cùng hình.
+    /// (WelfarePanel.NangDong.cs) dùng lại cùng hình; ô quà, nút vàng, cắt 9 mảnh ở GiftUi để bảng Thế Giới dùng chung.
     /// </summary>
     public sealed partial class WelfarePanel : GearPanelBase
     {
@@ -38,17 +39,13 @@ namespace LacKiem.Runtime.UI
         const string GOLD = Theme.BON, GOLD2 = "#c9953a", OFF = "#5a5a5a", WAIT = "#3a3a3a", SEAL_RED = "#d7261b", NEXT = "#7fdcff";
         /// <summary>Viền ô quà theo loại: kinh nghiệm, linh thạch khóa, linh thạch, hạt giống</summary>
         const string BD_XP = "#2f6a49", BD_LSK = "#4f7c9c", BD_LST = "#9c3f36", BD_SEED = "#8a7a3c";
-        /// <summary>Cỡ gốc của tranh 9-slice và phần giữ nguyên (px của tranh gốc): dải lụa giãn dọc, nút vàng giãn ngang</summary>
-        const float RIB_SRC_W = 215, RIB_SRC_H = 544, RIB_TOP = 70, RIB_BOT = 90, BTN_SRC_W = 593, BTN_SRC_H = 231, BTN_SIDE = 80;
+        /// <summary>Cỡ gốc của tranh 9-slice dải lụa và phần giữ nguyên (px của tranh gốc), giãn dọc; nút vàng ở GiftUi</summary>
+        const float RIB_SRC_W = 215, RIB_SRC_H = 544, RIB_TOP = 70, RIB_BOT = 90;
         /// <summary>Chu kỳ đập (giây): huy hiệu chờ nhận, huy hiệu mốc kế tiếp, nút nhận; thời gian ấn son đóng xuống</summary>
         const float T_READY = 1.2f, T_NEXT = 1.6f, T_BTN = 1.4f, T_STAMP = 0.15f;
 
         /// <summary>Huy hiệu mốc: quầng đập phía sau, tranh huy hiệu, số to và đơn vị nhỏ</summary>
         sealed class MedalEl { public VisualElement Root; public Image Art, Glow; public Label Num, Unit; }
-        /// <summary>Nút vàng ở chân thẻ: quầng đập, nền tranh cắt 9 mảnh, chữ; ô tối "Đã nhận" thay nút khi đã nhận</summary>
-        sealed class GoldBtn { public VisualElement Foot, Bg, Done; public Image Glow; public Button Btn; public Label Text, DoneText; public bool Art; }
-        /// <summary>Một ô quà: cột ngoài (ô và chữ dưới ô), khung ô, tranh, số lượng, chữ dưới ô</summary>
-        sealed class CellEl { public VisualElement Root, Frame, Icon; public Label Num, Cap; }
 
         /// <summary>Các phần tử của một mốc mà Frame cập nhật</summary>
         sealed class Card
@@ -66,8 +63,6 @@ namespace LacKiem.Runtime.UI
 
         float U(float x) => x * k;
         int F(float x) => Mathf.RoundToInt(x * k);
-
-        static Texture2D Piece(string name) => ItemArt.UiPiece("PhucLoi/" + name);
 
         public override void Render(Game g)
         {
@@ -240,23 +235,6 @@ namespace LacKiem.Runtime.UI
 
         /* =================== Thẻ một mốc =================== */
 
-        /// <summary>Đặt tranh nền cắt 9 mảnh cho một phần tử. Số cắt tính theo cỡ texture đang có (bản web hạ texture, Unity có thể đổi cỡ về lũy thừa 2), viền hiện đúng tỉ lệ với cạnh không giãn</summary>
-        static void Slice(VisualElement e, Texture2D tex, float srcW, float srcH, float top, float bottom, float side, float shownCross)
-        {
-            e.style.backgroundImage = new StyleBackground(tex);
-            if (side > 0)
-            {
-                // Giãn ngang: cạnh không giãn là chiều cao
-                int px = Mathf.Max(1, Mathf.RoundToInt(side / srcW * tex.width));
-                e.style.unitySliceLeft = px; e.style.unitySliceRight = px; e.style.unitySliceScale = side * (shownCross / srcH) / px;
-            }
-            else
-            {
-                int pt = Mathf.Max(1, Mathf.RoundToInt(top / srcH * tex.height)), pb = Mathf.Max(1, Mathf.RoundToInt(bottom / srcH * tex.height));
-                e.style.unitySliceTop = pt; e.style.unitySliceBottom = pb; e.style.unitySliceScale = top * (shownCross / srcW) / pt;
-            }
-        }
-
         VisualElement BuildCard(int i)
         {
             var cd = cards[i]; var gift = Welfare.ONLINE[i]; string tc = TIER_COL[Mathf.Min(i, TIER_COL.Length - 1)];
@@ -324,31 +302,7 @@ namespace LacKiem.Runtime.UI
         /// Nút vàng cao bh: tranh nút vàng cắt 9 mảnh theo chiều ngang, chữ và màu theo trạng thái (PaintBtn); quầng vàng đập phía sau khi
         /// chờ nhận; ô tối có dấu tích thay nút khi đã nhận. Foot là khung ngoài để đặt vào thẻ
         /// </summary>
-        GoldBtn GoldButton(System.Action click, float bh, int textSize, int doneSize)
-        {
-            var gb = new GoldBtn();
-            var foot = GearUi.El(); foot.style.height = bh; foot.style.flexShrink = 0; gb.Foot = foot;
-            gb.Glow = new Image { image = ItemArt.Glow, scaleMode = ScaleMode.StretchToFill, tintColor = Theme.Col(GOLD), pickingMode = PickingMode.Ignore };
-            Abs(gb.Glow, -U(4), -U(10), -U(4), -U(10)); gb.Glow.style.display = DisplayStyle.None; foot.Add(gb.Glow);
-            var b = new Button(click) { text = "" };
-            Abs(b, 0, 0, 0, 0); b.style.flexDirection = FlexDirection.Row; b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center; b.style.backgroundColor = Color.clear;
-            b.style.marginLeft = b.style.marginRight = b.style.marginTop = b.style.marginBottom = 0;
-            b.style.paddingLeft = b.style.paddingRight = b.style.paddingTop = b.style.paddingBottom = 0;
-            b.style.borderLeftWidth = b.style.borderRightWidth = b.style.borderTopWidth = b.style.borderBottomWidth = 0;
-            gb.Bg = GearUi.El(); Abs(gb.Bg, 0, 0, 0, 0);
-            var btnTex = Piece("nut_vang");
-            gb.Art = btnTex != null;
-            if (gb.Art) Slice(gb.Bg, btnTex, BTN_SRC_W, BTN_SRC_H, 0, 0, BTN_SIDE, bh);
-            else { Radius(gb.Bg, U(3)); GearUi.Bd(gb.Bg, Theme.Col(GOLD2)); }
-            b.Add(gb.Bg);
-            gb.Text = Lbl("", textSize, Theme.TX2, true); gb.Text.style.whiteSpace = WhiteSpace.NoWrap; gb.Text.style.letterSpacing = 0.5f; gb.Text.style.unityTextAlign = TextAnchor.MiddleCenter; b.Add(gb.Text);
-            gb.Btn = b; foot.Add(b);
-            gb.Done = Row(); Abs(gb.Done, 0, 0, 0, 0); gb.Done.style.justifyContent = Justify.Center; gb.Done.style.backgroundColor = Theme.Col("#0a1215"); GearUi.Bd(gb.Done, Theme.Col("#22343b"));
-            var check = new HudIcon("check"); check.style.width = check.style.height = U(13); check.style.marginRight = U(5); check.Paint(Theme.Col(Theme.OK), Theme.Col(Theme.OK)); gb.Done.Add(check);
-            gb.DoneText = Lbl("", doneSize, "#8fa59b"); gb.DoneText.style.whiteSpace = WhiteSpace.NoWrap; gb.Done.Add(gb.DoneText);
-            gb.Done.style.display = DisplayStyle.None; foot.Add(gb.Done);
-            return gb;
-        }
+        GoldBtn GoldButton(System.Action click, float bh, int textSize, int doneSize) => GiftUi.GoldButton(click, bh, textSize, doneSize, k);
 
         /// <summary>Tô nút theo trạng thái: vàng sáng có quầng khi chờ nhận, phủ xám tối khi còn chờ; đã nhận thì thay bằng ô tối</summary>
         static void PaintBtn(GoldBtn b, bool can, bool done)
@@ -370,14 +324,6 @@ namespace LacKiem.Runtime.UI
             if (u >= 1) stamp = -1;
         }
 
-        /// <summary>Số lượng trên ô quà: dấu chấm hàng nghìn; từ một triệu trở lên rút gọn kiểu "1,2 tr"</summary>
-        static string Short(double v)
-        {
-            if (v < 1e6) return Fmt.Num(v);
-            double m = System.Math.Floor(v / 1e5) / 10;
-            return m.ToString(m >= 100 || m == System.Math.Floor(m) ? "0" : "0.0", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') + " tr";
-        }
-
         /// <summary>Quầng đỏ mờ trong ô linh thạch (không khóa)</summary>
         static readonly Color GLOW_LST = new Color(1, 0.35f, 0.27f, 0.45f);
 
@@ -392,28 +338,8 @@ namespace LacKiem.Runtime.UI
         /// Một ô quà cỡ s: ô vuông nền tối viền theo loại (dày bw), quầng mờ bên trong nếu có, tranh ở giữa, số lượng góc dưới phải chữ
         /// Oswald Bold viền đen, tên loại dưới ô. Thiếu tranh thì vẽ hình tạm theo kind hoặc ô màu
         /// </summary>
-        CellEl MakeCell(Texture2D tex, string kind, string amount, string name, string bd, Color? glow, float bw, float s, int numSize, int capSize)
-        {
-            var ce = new CellEl();
-            var cell = GearUi.El(); cell.style.alignItems = Align.Center; cell.style.marginLeft = cell.style.marginRight = U(2); cell.style.flexShrink = 0; cell.style.width = s;
-            var frame = GearUi.El(); frame.style.width = frame.style.height = s; GearUi.Bg(frame, "#0d171b"); GearUi.Bd(frame, Theme.Col(bd), bw);
-            if (glow != null) { var gl = new Image { image = ItemArt.Glow, scaleMode = ScaleMode.StretchToFill, tintColor = glow.Value, pickingMode = PickingMode.Ignore }; Abs(gl, 0, 0, 0, 0); frame.Add(gl); }
-            var inner = GearUi.El(); Abs(inner, 2, 2, 2, 2); GearUi.Bd(inner, new Color(1, 1, 1, 0.05f)); frame.Add(inner);
-            VisualElement icon;
-            if (tex != null) icon = new Image { image = tex, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
-            else if (kind != null) { var h = new HudIcon(kind); h.Paint(Theme.Col(Theme.OK), Theme.Col(Theme.BG0)); icon = h; }
-            else { icon = GearUi.El(); icon.style.backgroundColor = Theme.Col(bd); }
-            Abs(icon, U(3), U(3), U(3), U(3)); frame.Add(icon);
-            var num = Lbl(amount, numSize, "#ffffff", true); num.style.whiteSpace = WhiteSpace.NoWrap; num.style.unityTextAlign = TextAnchor.LowerRight; Abs(num, null, null, U(2), -U(1));
-            num.style.unityTextOutlineWidth = 0.25f; num.style.unityTextOutlineColor = Color.black;
-            num.style.textShadow = new TextShadow { offset = new Vector2(0, 1), blurRadius = 1.5f, color = Color.black };
-            frame.Add(num);
-            cell.Add(frame);
-            var cap = Lbl(name, capSize, Theme.TX4); cap.style.unityTextAlign = TextAnchor.UpperCenter; cap.style.marginTop = U(1); cap.style.width = s + U(4);
-            cell.Add(cap);
-            ce.Root = cell; ce.Frame = frame; ce.Icon = icon; ce.Num = num; ce.Cap = cap;
-            return ce;
-        }
+        CellEl MakeCell(Texture2D tex, string kind, string amount, string name, string bd, Color? glow, float bw, float s, int numSize, int capSize) =>
+            GiftUi.MakeCell(tex, kind, amount, name, bd, glow, bw, s, numSize, capSize, k);
 
         /// <summary>Bấm "Nhận thưởng": tắt nút ngay để không bấm hai lần; nhận được thì ấn son đóng xuống</summary>
         void Claim(int i)
