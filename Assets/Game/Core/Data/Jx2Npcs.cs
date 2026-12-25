@@ -76,6 +76,33 @@ namespace LacKiem.Data
         /// <summary>Look.Model của TK_RUONG (战场宝箱): thú nuôi, NPC, quái riêng của phó bản</summary>
         public const string TK_RUONG = "jx2:enemy_113_113_113a:70";
 
+        /// <summary>Look.Model của BSM_THANHTHU (青书): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string BSM_THANHTHU = "jx2:enemy_194_194_194a:60";
+
+        /// <summary>Look.Model của BSM_HUYENCHAN (玄真): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string BSM_HUYENCHAN = "jx2:enemy_193_191_191a:60";
+
+        /// <summary>Look.Model của BSM_DUONGDIENDUC (杨延德): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string BSM_DUONGDIENDUC = "jx2:enemy_205_205a_205aa:60";
+
+        /// <summary>Look.Model của BSM_TUEMINH (慧明): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string BSM_TUEMINH = "jx2:enemy_204_204_204a:60";
+
+        /// <summary>Look.Model của BSM_DUONGHY (唐喜): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string BSM_DUONGHY = "jx2:enemy_197_197_197a:60";
+
+        /// <summary>Look.Model của BSM_HOANGCHINHNHAT (黄正一): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string BSM_HOANGCHINHNHAT = "jx2:enemy_200_200_200a:60";
+
+        /// <summary>Look.Model của BSM_COMAC (古墨): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string BSM_COMAC = "jx2:enemy_209_209_209a:60";
+
+        /// <summary>Look.Model của BSM_TUI (高手的包裹): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string BSM_TUI = "jx2:enemy_114_114_114a:60";
+
+        /// <summary>Look.Model của HPT_NPC (昆仑副掌门新): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string HPT_NPC = "jx2:passby_088_088_088a:60";
+
         /// <summary>MobDef của mọi quái có trong NpcSort của các map gốc (World.MOBS nối thêm). Id "jxm_&lt;dòng mẫu server&gt;"</summary>
         public static readonly List<MobDef> MOBS = new List<MobDef>
         {

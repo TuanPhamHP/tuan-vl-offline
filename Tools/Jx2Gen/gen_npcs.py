@@ -500,7 +500,11 @@ PETS = {'PET_LINHDIEU': '七彩貂', 'TK_SUGIA': '王安石', 'TK_CHO': '看门�
         # Ải 4 (Đệ tử, Đại trang chủ), ải 5 (Trưởng lão Tàng Kiếm Các, kiếm đài, năm Bảo vệ ngũ hành), bảo rương các ải
         # (剑台 kiếm đài là lưới tĩnh không xương, bộ nhập NPC chưa nhận nên không lấy)
         'TK_DETU': '高级山庄弟子50', 'TK_TRANGCHU': '大庄主50', 'TK_TRUONGLAO': '藏剑阁总管50',
-        'TK_KIM': '金剑50', 'TK_MOC': '木剑50', 'TK_THUY': '水剑50', 'TK_HOA': '火剑50', 'TK_THO': '土剑50', 'TK_RUONG': '战场宝箱'}
+        'TK_KIM': '金剑50', 'TK_MOC': '木剑50', 'TK_THUY': '水剑50', 'TK_HOA': '火剑50', 'TK_THO': '土剑50', 'TK_RUONG': '战场宝箱',
+        # Boss sư môn (script/task/faction_boss, docs/thiet-ke/trang-bi-su-mon-chien-truong.md vòng 5): Thanh Thư, Huyền Chân, Dương Diên Đức,
+        # Tuệ Minh, Đường Hỷ, Hoàng Chính Nhất, Cổ Mặc và Túi cao thủ; Hỏa Phụng Tử ở Tuyền Châu (mẫu Côn Lôn Tân Phó Chưởng Môn)
+        'BSM_THANHTHU': '青书', 'BSM_HUYENCHAN': '玄真', 'BSM_DUONGDIENDUC': '杨延德', 'BSM_TUEMINH': '慧明', 'BSM_DUONGHY': '唐喜',
+        'BSM_HOANGCHINHNHAT': '黄正一', 'BSM_COMAC': '古墨', 'BSM_TUI': '高手的包裹', 'HPT_NPC': '昆仑副掌门新'}
 PET_LOOK = {}
 for const, dn in PETS.items():
     m, _ = look_model(dn)
