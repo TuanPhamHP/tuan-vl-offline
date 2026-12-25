@@ -1,90 +1,73 @@
+using System.Collections.Generic;
+using LacKiem.Core;
 using LacKiem.Data;
 using LacKiem.Sim;
-using UnityEngine.UIElements;
-using static LacKiem.Runtime.UI.Ui;
 
 namespace LacKiem.Runtime.UI
 {
     /// <summary>
-    /// Dược sư (p_doctor của panels.ts; hình theo duoc-pham-cua-hang.md mục 3): lưới hai hàng thuốc sinh lực, nội lực, sáu cột phẩm cấp,
-    /// mỗi ô là ô dược phẩm có tranh, giá và nút mua ở dưới; chạm ô thì thẻ dược phẩm hiện bên phải (tờ điện thoại: xuống dưới).
-    /// Mua theo số lượng 1/5/10.
+    /// Dược sư (p_doctor của panels.ts; duoc-pham-cua-hang.md mục 3): quầy thuốc trong tấm hội thoại NPC (npc.md mục 3.7). Hai kệ thuốc
+    /// sinh lực, nội lực, mỗi kệ sáu bình theo phẩm cấp đứng trên ván kệ có giá; chạm bình thì thẻ chi tiết (dòng số liệu của thẻ dược phẩm)
+    /// hiện bên phải (cầm dọc: dưới quầy), chọn số 1, 5, 10 rồi Mua. Số đã chọn giữ nguyên khi đổi bình.
     /// </summary>
-    public sealed class DoctorPanel : GearPanelBase
+    public sealed class DoctorPanel : SheetShop
     {
         public override string Id => "shop-doctor";
-        public override string Title => "Dược sư Tố Vân";
-        public override bool InMenu => false;
-        public override float Width => 880;
+        public override string Role => "doctor";
+        public override string Title(Game g, NpcDef n) => n?.Name ?? "Dược sư Tố Vân";
+        public override ShopTalk Talk(Game g) => NpcTalk.DUOC_PHAM;
 
-        const float CELL = 72, COL_W = 86, CARD_W = 272;
+        static readonly int[] NS = { 1, 5, 10 };
         int buyN = 1;
+        /// <summary>Bình đang chọn: "hp" hay "mp" cộng phẩm cấp (mở quầy là chọn sẵn bình đầu)</summary>
         string psel;
 
-        public override void Render(Game g)
+        public override void Open(Game g) { base.Open(g); psel = "hp0"; }
+
+        public override void Render(Game g, NpcSheet s)
         {
-            Body.Add(GearUi.Say("Đi xa nhớ mang đủ thuốc. Ta không muốn khâu cùng một vết thương hai lần."));
-            NearOr(g, "doctor", "duocsu", "Dược sư");
-            Body.Add(GearUi.Purse(g, false, false));
-
-            var nr = Row(true); nr.style.marginTop = 2;
-            nr.Add(Lbl("Mỗi lần mua  ", 13, GearUi.DIM));
-            foreach (var n in new[] { 1, 5, 10 }) { int k = n; nr.Add(GearUi.Toggle(Fmt.Num(n), buyN == n, () => { buyN = k; Host.Refresh(); })); }
-            Body.Add(nr);
-
-            var scroll = GearUi.ScrollMax(560);
-            var cols = Row(true); cols.style.alignItems = Align.FlexStart;
-            var left = GearUi.El(); left.style.width = COL_W * Economy.POT_TIERS + 4; left.style.marginRight = 12;
+            var c = g.C;
+            Far(s, g.Near("doctor"), "Đang đứng xa Dược sư, lại gần mới giao dịch được.", () => g.GoNpc("duocsu"));
             foreach (var k in new[] { "hp", "mp" })
             {
-                left.Add(Head(k == "hp" ? "Thuốc sinh lực" : "Thuốc nội lực"));
-                var row = Row(); row.style.alignItems = Align.FlexStart;
-                for (int t = 0; t < Economy.POT_TIERS; t++) row.Add(PotCol(g, k, t));
-                left.Add(row);
+                var cells = new List<(UnityEngine.Texture2D, int, string, bool, System.Action)>();
+                for (int t = 0; t < Economy.POT_TIERS; t++)
+                {
+                    string id = k + t; var d = Economy.POTS[k][t];
+                    cells.Add((ItemArt.Pot(k, t, false) ?? ItemArt.Pot(k, t, true), t, Fmt.Money(d.Price), psel == id, () => Pick(() => psel = id)));
+                }
+                s.Shelf(k == "hp" ? "Thuốc sinh lực" : "Thuốc nội lực", cells);
             }
-            left.Add(GearUi.Dim("Phím 1, 2 tự chọn bình nhỏ nhất đủ bù lượng đã mất. Auto mua phẩm cấp hợp với lượng sinh lực, nội lực hiện tại."));
-            cols.Add(left);
+            var tip = Ui.Lbl("Phím 1, 2 tự chọn bình nhỏ nhất đủ bù lượng đã mất. Auto mua phẩm cấp hợp với lượng sinh lực, nội lực hiện tại.", 12, GearUi.DIM);
+            tip.style.marginTop = 4; tip.style.paddingLeft = 4; s.ShopList.Add(tip);
 
-            var right = GearUi.El(); right.style.width = CARD_W; right.style.marginTop = 8;
-            if (psel != null)
-            {
-                string k = psel.Substring(0, 2); int t = psel[2] - '0';
-                right.Add(GearUi.PotCard(g, k, t, CARD_W, BuyBtn(g, k, t)));
-            }
-            else { var h = Lbl("Chạm một bình để xem tác dụng và lời dẫn.", 13, Theme.TX3); h.style.marginTop = 30; right.Add(h); }
-            cols.Add(right);
-            scroll.Add(cols);
-            Body.Add(scroll);
-            AddMsg();
-        }
-
-        /// <summary>Một cột của lưới: ô dược phẩm (chạm để xem thẻ), giá, nút mua</summary>
-        VisualElement PotCol(Game g, string k, int t)
-        {
-            var d = Economy.POTS[k][t]; string id = k + t;
-            var col = GearUi.El(); col.style.width = COL_W; col.style.alignItems = Align.Center; col.style.marginBottom = 6;
-            var cell = GearUi.PotCell(g, k, t, psel == id, () => { psel = psel == id ? null : id; Msg = null; Note = null; Host.Refresh(); }, CELL);
-            cell.style.marginRight = 0;
-            col.Add(cell);
-            bool can = g.C.Money >= d.Price;
-            var price = Lbl(Fmt.Money(d.Price), 12, can ? "#ffe6a8" : GearUi.RED, true); price.style.unityTextAlign = UnityEngine.TextAnchor.MiddleCenter; col.Add(price);
-            var b = BuyBtn(g, k, t); b.style.width = COL_W - 6; b.style.marginLeft = b.style.marginRight = 0; b.style.paddingLeft = b.style.paddingRight = 2;
-            col.Add(b);
-            return col;
-        }
-
-        Button BuyBtn(Game g, string k, int t)
-        {
-            bool can = g.C.Money >= Economy.POTS[k][t].Price;
-            return GearUi.Disable(Btn(can ? $"Mua {Fmt.Num(buyN)}" : "Thiếu tiền", Act(() => Buy(g, k, t)), "#2d3a22", 12), can);
+            // Thẻ chi tiết của bình đang chọn: dòng số liệu của thẻ dược phẩm, chọn số, nút Mua (thiếu tiền thì mờ, chạm vẫn báo)
+            if (psel == null) { Msgs(s); return; }
+            string pk = psel.Substring(0, 2); int pt = psel[2] - '0'; var pd = Economy.POTS[pk][pt];
+            s.CardHead(ItemArt.Pot(pk, pt, false) ?? ItemArt.Pot(pk, pt, true), pt, pd.Name, Economy.POT_GRADE[pt]);
+            GearUi.PotBody(g, pk, pt, s.CardLines, true);
+            s.CardQty("Mỗi lần mua", NS, buyN, n => { buyN = n; Refresh?.Invoke(); });
+            bool can = c.Money >= pd.Price;
+            if (!can && Msg != "Không đủ tiền.") s.CardText("Không đủ tiền.", "#ff8a7a", 13, true);
+            s.CardGold($"Mua {Fmt.Num(buyN)}", Act(() => Buy(g, pk, pt)), can, "mua");
+            Msgs(s);
         }
 
         void Buy(Game g, string k, int t)
         {
             var d = Economy.POTS[k][t];
             double n = g.BuyPot(k, buyN, t);
-            if (n <= 0) Fail(!g.Near("doctor") ? "Phải đứng gần Dược sư mới mua được." : "Không đủ tiền.");
-            else Note = $"Đã mua {Fmt.Num(n)} bình {d.Name}, hết {Fmt.Money(n * d.Price)}." + (n < buyN ? " Hết tiền nên không mua đủ." : "");
+            if (n <= 0)
+            {
+                bool far = !g.Near("doctor");
+                Fail(far ? "Phải đứng gần Dược sư mới mua được." : "Không đủ tiền.");
+                if (!far) Say?.Invoke(NpcTalk.DUOC_PHAM.NoMoney);
+            }
+            else
+            {
+                Note = $"Đã mua {Fmt.Num(n)} bình {d.Name}, hết {Fmt.Money(n * d.Price)}." + (n < buyN ? " Hết tiền nên không mua đủ." : "");
+                Say?.Invoke(NpcTalk.DUOC_PHAM.Done);
+            }
         }
     }
 }

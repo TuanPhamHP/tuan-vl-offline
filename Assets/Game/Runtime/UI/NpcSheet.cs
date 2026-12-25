@@ -13,7 +13,7 @@ namespace LacKiem.Runtime.UI
     /// Lớp này chỉ bày: nội dung (điều kiện, lệnh, chữ nút) do Hud.RenderNpc dựng qua bốn hàm bày Task, Choice, Svc, Info. Chuyển
     /// động chạy theo giờ thật (Time.unscaledTime), không theo nhịp sim. Không giữ state game (quy tắc 3).
     /// </summary>
-    public sealed class NpcSheet
+    public sealed partial class NpcSheet
     {
         /* ---------- Số đo (đơn vị tờ, npc.md mục 3.1 tới 3.5) ---------- */
         /// <summary>Rộng tối đa khi cầm ngang (căn giữa), rộng cố định trên máy tính</summary>
@@ -55,7 +55,7 @@ namespace LacKiem.Runtime.UI
 
         public enum Mode { Ngang, Doc, Pc }
 
-        readonly VisualElement layer, scaled, dim, sheet, edge, grip, face, faceImg, head, svc, bottom, block;
+        readonly VisualElement layer, scaled, dim, sheet, edge, grip, face, faceImg, head, svc, bottom, block, titleBox, nameRow;
         readonly Label name, role;
         readonly Button close;
         readonly ScrollView scroll;
@@ -96,11 +96,13 @@ namespace LacKiem.Runtime.UI
         Tween slide, fade, grow;
         float offY, dimA, curH, floorH, natLast = -1, openAt = -10;
         bool measured, dragging, locked, svcOn;
+        /// <summary>Tới lúc này (giờ thật) tấm được thấp xuống theo nội dung: vừa từ quầy hàng quay lại hội thoại</summary>
+        float shrinkUntil = -10;
         int dragPtr = -1; float dragY0, dragT0, dragD;
         Vector2 scrollKeep; bool keepScroll;
 
         // Bố cục lần trước (chỉ ghi style khi đổi)
-        float lastZ = -1, lastW = -1, lastH = -1, lastIns = -1; bool lastTouch;
+        float lastZ = -1, lastW = -1, lastH = -1, lastIns = -1; bool lastTouch, lastShop;
         float sheetW, sheetX, maxH, bottomH, padL, padR, rootW, rootH;
 
         public NpcSheet(VisualElement layer)
@@ -138,7 +140,11 @@ namespace LacKiem.Runtime.UI
             name = Lbl("", 22, "#ffe6a8", true); name.style.whiteSpace = WhiteSpace.NoWrap; name.style.flexShrink = 0;
             role = Lbl("", 14, "#bfb4a0"); role.style.marginLeft = 12; role.style.paddingTop = 5; role.style.flexShrink = 1;
             role.style.whiteSpace = WhiteSpace.NoWrap; role.style.overflow = Overflow.Hidden; role.style.textOverflow = TextOverflow.Ellipsis;
-            head.Add(name); head.Add(role);
+            // Khối chữ: dòng tên, vai trò; ở quầy hàng thêm lời rao bên dưới (NpcSheet.Shop.cs)
+            titleBox = new VisualElement { pickingMode = PickingMode.Ignore }; titleBox.style.flexGrow = 1; titleBox.style.flexShrink = 1; titleBox.style.minWidth = 0;
+            nameRow = new VisualElement { pickingMode = PickingMode.Ignore }; nameRow.style.flexDirection = FlexDirection.Row; nameRow.style.alignItems = Align.Center;
+            nameRow.style.minWidth = 0; nameRow.style.overflow = Overflow.Hidden;
+            nameRow.Add(name); nameRow.Add(role); titleBox.Add(nameRow); head.Add(titleBox);
             close = new Button(Dismiss) { name = "npc-close", text = "" };
             Plain(close); Press(close); head.Add(close);
             sheet.Add(head);
@@ -183,6 +189,8 @@ namespace LacKiem.Runtime.UI
             svc.style.backgroundColor = BG2; svc.style.borderTopWidth = 1; svc.style.borderTopColor = LINE;
             svc.style.paddingTop = 6; svc.style.paddingBottom = 4;
             sheet.Add(svc);
+            // Quầy hàng (cửa hàng trong tấm, npc.md mục 3.7): phần đầu thêm lời rao, túi tiền, nút quay lại; thân là quầy và thẻ chi tiết
+            BuildShop();
             bottom = new VisualElement { name = "npc-bottom", pickingMode = PickingMode.Ignore };
             bottom.style.flexShrink = 0; bottom.style.backgroundColor = BG2;
             sheet.Add(bottom);
@@ -244,12 +252,12 @@ namespace LacKiem.Runtime.UI
             float z = Mathf.Max(0.05f, Quality.Dpr * pxK) * PanelHost.SHEET_PX;
             float insKey = ins.x + ins.y * 7 + ins.z * 13 + ins.w * 31;
             bool touch = Quality.Touch;
-            if (Mathf.Abs(z - lastZ) < 1e-4f && Mathf.Abs(root.x - lastW) < 0.5f && Mathf.Abs(root.y - lastH) < 0.5f && Mathf.Abs(insKey - lastIns) < 0.01f && touch == lastTouch) return;
-            lastZ = z; lastW = root.x; lastH = root.y; lastIns = insKey; lastTouch = touch;
+            if (Mathf.Abs(z - lastZ) < 1e-4f && Mathf.Abs(root.x - lastW) < 0.5f && Mathf.Abs(root.y - lastH) < 0.5f && Mathf.Abs(insKey - lastIns) < 0.01f && touch == lastTouch && shop == lastShop) return;
+            lastZ = z; lastW = root.x; lastH = root.y; lastIns = insKey; lastTouch = touch; lastShop = shop;
             rootW = root.x / z; rootH = root.y / z;
             scaled.style.width = rootW; scaled.style.height = rootH; scaled.style.scale = new Scale(new Vector3(z, z, 1));
             var kind = rootH > rootW * 1.15f ? Mode.Doc : touch ? Mode.Ngang : Mode.Pc;
-            sheetW = kind == Mode.Doc ? rootW : Mathf.Min(rootW, kind == Mode.Pc ? PC_W : MAX_W);
+            sheetW = kind == Mode.Doc ? rootW : Mathf.Min(rootW, kind == Mode.Pc ? (shop ? SHOP_W_PC : PC_W) : MAX_W);
             sheetX = (rootW - sheetW) * 0.5f;
             bool narrow = sheetW < NARROW;
             maxH = rootH * (kind == Mode.Doc ? MAX_H_DOC : kind == Mode.Pc ? MAX_H_PC : MAX_H_NGANG);
@@ -266,10 +274,11 @@ namespace LacKiem.Runtime.UI
             var cc = scroll.contentContainer; cc.style.paddingLeft = padL; cc.style.paddingRight = padR;
             svc.style.paddingLeft = padL; svc.style.paddingRight = padR;
             bottom.style.height = bottomH;
-            CloseStyle(pc);
             bool relaid = kind != Kind || narrow != Narrow;
             Kind = kind; Narrow = narrow;
-            if (floorH > maxH) { floorH = maxH; SetH(maxH); }
+            CloseStyle(pc);
+            ShopLayout(kind, narrow);
+            if (!shop && floorH > maxH) { floorH = maxH; SetH(maxH); }
             natLast = -1;
             if (relaid && Visible) Relaid?.Invoke();
         }
@@ -355,18 +364,28 @@ namespace LacKiem.Runtime.UI
                 if (done && state == St.Opening) state = St.Open;
             }
             if (keepScroll) { keepScroll = false; scroll.scrollOffset = scrollKeep; }
+            ShopFrame();
         }
 
         /// <summary>Chiều cao tự nhiên = đầu + nội dung + dải dịch vụ + đáy, kẹp ở trần; lần đầu đặt thẳng rồi trượt lên, sau đó chỉ cao thêm</summary>
         void Measure()
         {
-            var cc = scroll.contentContainer;
-            float body = cc.layout.height, sv = svcOn ? svc.layout.height : 0;
-            if (float.IsNaN(body) || float.IsNaN(sv) || body <= 0) return;
-            float nat = HEAD_H + body + sv + bottomH;
-            if (Mathf.Abs(nat - natLast) < 0.5f && measured) return;
-            natLast = nat;
-            float want = Mathf.Min(maxH, nat);
+            float want;
+            if (shop)
+            {
+                // Quầy hàng cao cố định theo màn (mục 3.7): 92% (dọc 86%), máy tính 560
+                if (float.IsNaN(sheet.layout.width) || sheet.layout.width <= 0) return;
+                want = ShopH;
+            }
+            else
+            {
+                var cc = scroll.contentContainer;
+                float body = cc.layout.height, sv = svcOn ? svc.layout.height : 0;
+                if (float.IsNaN(body) || float.IsNaN(sv) || body <= 0) return;
+                want = Mathf.Min(maxH, HEAD_H + body + sv + bottomH);
+            }
+            if (Mathf.Abs(want - natLast) < 0.5f && measured) return;
+            natLast = want;
             if (!measured)
             {
                 measured = true;
@@ -374,7 +393,7 @@ namespace LacKiem.Runtime.UI
                 if (state == St.Opening) { offY = floorH + EDGE_RISE + FACE_RISE + 8; slide.Start(offY, 0, OPEN_MS, 1); sheet.style.translate = new Translate(0, offY); }
                 return;
             }
-            if (want > floorH + 0.5f) { grow.Start(curH, want, GROW_MS, 1); floorH = want; }
+            if (want > floorH + 0.5f || shop || Time.unscaledTime < shrinkUntil) { grow.Start(curH, want, GROW_MS, 1); floorH = want; }
         }
 
         /* ---------- Vuốt xuống để đóng ---------- */
@@ -385,7 +404,7 @@ namespace LacKiem.Runtime.UI
             h.RegisterCallback<PointerDownEvent>(e =>
             {
                 if (state != St.Open && state != St.Opening) return;
-                if (e.target is VisualElement t && close.Contains(t)) return;
+                if (e.target is VisualElement t && (close.Contains(t) || back.Contains(t))) return;
                 dragging = true; dragPtr = e.pointerId; dragY0 = e.position.y; dragT0 = Time.unscaledTime; dragD = 0;
                 slide.On = false; h.CapturePointer(e.pointerId); e.StopPropagation();
             });

@@ -2,14 +2,12 @@ namespace LacKiem.Runtime.UI
 {
     public static partial class PanelRegistry
     {
-        /// <summary>Nhóm A: Túi đồ, Nhân vật (trên thanh menu); Dược sư, Thương nhân, Thợ rèn (mở từ bảng NPC); cửa hàng linh thạch (icon Linh Phường trên HUD); Phúc Lợi (icon Phúc Lợi trên HUD).</summary>
+        /// <summary>Nhóm A: Túi đồ, Nhân vật (trên thanh menu); Thợ rèn (mở từ bảng NPC); cửa hàng linh thạch (icon Linh Phường trên HUD); Phúc Lợi (icon Phúc Lợi trên HUD).</summary>
         static partial void RegisterA(PanelHost h)
         {
             h.Add(new BagPanel());
             h.Add(new CharPanel());
-            h.Add(new DoctorPanel());
-            h.Add(new MerchantPanel());
-            h.Add(new NpcShopPanel());
+            // Dược sư, Thương nhân, cửa hàng trang bị NPC là quầy hàng trong tấm hội thoại NPC (NpcSheet.Shop.cs): Hud nhận lời mở qua PanelHost.Redirect
             h.Add(new BoxPanel());
             // Thương Hải Châu (mở từ nút trong bảng Nhân vật như btnLeftPearl của JX2)
             h.Add(new PearlPanel());

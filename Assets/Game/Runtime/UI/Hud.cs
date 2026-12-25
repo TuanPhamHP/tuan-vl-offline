@@ -217,8 +217,10 @@ namespace LacKiem.Runtime
             deathBox = Box(18, "#1a0c0a", 0.92f); Center(deathBox, 420); deathBox.style.display = DisplayStyle.None; deathBox.pickingMode = PickingMode.Position; hud.Add(deathBox);
             // Tấm hội thoại NPC trượt từ đáy (NpcSheet.cs), lớp riêng sau HUD
             npcSheet = new NpcSheet(npcLayer);
-            npcSheet.Dismissed += () => { npcId = null; npcFace?.Stop(); };
-            npcSheet.Relaid += () => npcRev = -1;
+            npcSheet.Dismissed += () => { npcId = null; npcFace?.Stop(); shopView = null; };
+            npcSheet.Relaid += () => { npcRev = -1; shopRev = -1; };
+            npcSheet.Back += ShopBack;
+            foreach (var v in new SheetShop[] { shopNpc, shopDoc, shopMer }) { v.Refresh = RenderShop; v.Say = ShopSay; }
             // Chọn nhánh miễn phí (save cũ của phái đã chia nhánh)
             branchBox = Box(18, "#0c1418", 0.94f); Center(branchBox, 560); branchBox.style.display = DisplayStyle.None; branchBox.pickingMode = PickingMode.Position; hud.Add(branchBox);
             // Joystick ảo cho màn cảm ứng (ẩn khi không phải .touch)
@@ -248,6 +250,14 @@ namespace LacKiem.Runtime
             // Khu sơn môn Thế Lực: lớp phủ toàn màn hình nằm dưới các bảng (thêm trước PanelHost)
             SonMon?.Dispose(); SonMon = new TheLucView(a, hud);
             Panels = new PanelHost(a, hud); PanelRegistry.Register(Panels);
+            // Ba cửa hàng (Thương nhân, Dược sư, cửa hàng trang bị NPC) mở thành quầy hàng trong tấm hội thoại (npc.md mục 3.7): mọi lời mở
+            // bảng cũ (nút, phím tắt, DevShot) đi qua đây
+            Panels.Redirect = (id, toggle) =>
+            {
+                if (ShopOf(id) == null) return false;
+                if (toggle && shopView?.Id == id && npcSheet.Shown) DismissNpc(); else OpenShop(id);
+                return true;
+            };
             // Thanh menu chữ của PanelHost nhường chỗ cho hàng icon tròn ở góc trên phải (phím tắt giữ nguyên)
             Panels.ShowMenu(false); BuildMenu();
         }
@@ -391,7 +401,8 @@ namespace LacKiem.Runtime
             Tracker(g);
             Death(g);
             BranchPrompt(g);
-            if (npcId != null && npcRev != g.Rev) RenderNpc();
+            if (shopView != null && npcSheet.InShop) { if (shopRev != g.Rev) RenderShop(); }
+            else if (npcId != null && npcRev != g.Rev) RenderNpc();
             PotArt(c, "hp", qHp, ref potHpT); PotArt(c, "mp", qMp, ref potMpT);
         }
 
@@ -643,8 +654,11 @@ namespace LacKiem.Runtime
             // Bàn đổi thưởng chiến trường tạm (không có NPC trên bản đồ): mở thẳng bảng đổi
             if (id == ChienTruong.AWARD_NPC || id == TrangBiBo.CL_SHOP) { CloseNpc(); NpcShopPanel.NpcId = id; Panels?.Open("shop-npc"); return; }
             if (n != null && n.Role == "xaphu" && g.NearNpc(id) && !g.TalkWaiting(id) && g.Offers(id).Count == 0 && g.Given(id).Count == 0) { CloseNpc(); Panels?.Open("map"); return; }
-            // Đang mở đúng NPC này (tới gần sau khi bấm Đi tới): không chạy lại hiệu ứng, giữ chiều cao tấm
+            // Đang mở đúng NPC này (tới gần sau khi bấm Đi tới): không chạy lại hiệu ứng, giữ chiều cao tấm; đang ở quầy hàng của NPC đó
+            // thì ở lại quầy, chỉ dựng lại
             bool keep = npcId == id && npcSheet.Shown;
+            if (keep && shopView != null && npcSheet.InShop) { shopRev = -1; return; }
+            shopView = null; npcSheet.ShowShop(false, false);
             // Bảng lớn nằm trên tấm (npc.md mục 3.3): nói chuyện với NPC thì đóng bảng đang mở
             if (Panels != null && Panels.IsOpen) Panels.Close();
             panelWas = false;
@@ -663,9 +677,86 @@ namespace LacKiem.Runtime
             RenderNpc();
         }
         /// <summary>Đóng ngay, không hiệu ứng (mở bảng lớn từ tấm, đổi map, trọng thương)</summary>
-        public void CloseNpc() { npcId = null; npcSheet?.Hide(); npcFace?.Stop(); }
-        /// <summary>Người chơi đóng (Esc): tấm trượt xuống, màn tối tan</summary>
-        public void DismissNpc() { if (npcId == null) return; npcSheet.Dismiss(); }
+        public void CloseNpc() { npcId = null; shopView = null; npcSheet?.Hide(); npcSheet?.ShowShop(false, false); npcFace?.Stop(); }
+        /// <summary>Người chơi đóng (Esc): tấm trượt xuống, màn tối tan; đang ở quầy hàng có hội thoại thì Esc quay lại hội thoại trước</summary>
+        public void DismissNpc()
+        {
+            if (npcId == null && shopView == null) return;
+            if (shopView != null && npcSheet.CanBack) { ShopBack(); return; }
+            npcSheet.Dismiss();
+        }
+
+        /* ---------- Quầy hàng trong tấm (NpcSheet.Shop.cs, npc.md mục 3.7) ---------- */
+        readonly NpcShopPanel shopNpc = new NpcShopPanel();
+        readonly DoctorPanel shopDoc = new DoctorPanel();
+        readonly MerchantPanel shopMer = new MerchantPanel();
+        /// <summary>Quầy đang mở trong tấm (null là đang ở hội thoại hay tấm đóng); g.Rev lúc dựng quầy lần trước</summary>
+        SheetShop shopView; double shopRev = -1;
+        /// <summary>Lời rao lúc mở quầy, câu theo tình huống đang thay lời rao và lúc hết (giờ thật), câu mở vừa hiện (không lặp)</summary>
+        string raoBase, raoSay; float raoUntil; int raoShop = -1;
+
+        SheetShop ShopOf(string id) => id == shopNpc.Id ? shopNpc : id == shopDoc.Id ? (SheetShop)shopDoc : id == shopMer.Id ? shopMer : null;
+
+        /// <summary>
+        /// Mở quầy hàng id trong tấm. NPC đứng bán: cửa hàng trang bị theo NpcShopPanel.NpcId; Dược sư, Thương nhân là NPC đang nói chuyện nếu
+        /// đúng vai, không thì NPC vai đó trong map. Đang ở tấm hội thoại của NPC thì tấm cao lên thành quầy tại chỗ; không có NPC thì ẩn nút
+        /// quay lại
+        /// </summary>
+        public void OpenShop(string id)
+        {
+            var g = app.G; var v = ShopOf(id); if (v == null || g == null) return;
+            string nid = v.Role == null ? NpcShopPanel.NpcId : npcId != null && World.Npc(npcId)?.Role == v.Role ? npcId : World.NpcOfRole(g.Map.Def.Id, v.Role)?.Id;
+            var n = nid != null ? World.Npc(nid) : null; if (n != null && n.Map != g.Map.Def.Id) n = null;
+            if (Panels != null && Panels.IsOpen) Panels.Close();
+            panelWas = false;
+            bool inPlace = npcSheet.Shown && npcId != null && n != null && npcId == n.Id;
+            shopView = v; v.Open(g); shopRev = -1;
+            var talk = v.Talk(g); raoSay = null;
+            raoBase = talk != null ? talk.Open[raoShop = NpcTalk.Pick(talk.Open.Length, raoShop, uiRng.NextDouble())] : null;
+            StickUp();
+            npcSheet.Fit(rootSize, npcPxK, npcIns);
+            if (!inPlace)
+            {
+                npcId = n?.Id; npcSay = null; npcBad = false; npcRev = -1;
+                npcSheet.Open(v.Title(g, n), v.Hint(g) ?? n?.Hint, false);
+                npcNear = n != null && g.NearNpc(n.Id); npcWasNear = npcNear; npcFarT = 0; faceShown = NpcPortrait.State.None; faceIcon = null;
+                if (npcFace == null) npcFace = NpcPortrait.Create(transform);
+                npcFace.Begin(n);
+            }
+            npcSheet.ShowShop(true, n != null);
+            // Tấm mở rồi mới vẽ chữ (Open đặt tên, vai trò kiểu hội thoại)
+            RenderShop();
+        }
+
+        /// <summary>Dựng lại quầy: phần đầu (tên, vai trò, lời rao, túi tiền), quầy, thẻ chi tiết</summary>
+        void RenderShop()
+        {
+            var g = app.G; var v = shopView; if (v == null || g == null) return;
+            shopRev = g.Rev;
+            var n = npcId != null ? World.Npc(npcId) : null;
+            npcSheet.ShopHead(v.Title(g, n), v.Hint(g) ?? n?.Hint, raoSay ?? raoBase, Fmt.Money(g.C.Money));
+            npcSheet.ShopIcon = v.Icon;
+            bool keepCard = !v.SelChanged; v.SelChanged = false;
+            npcSheet.ShopBegin(keepCard);
+            v.Render(g, npcSheet);
+        }
+
+        /// <summary>Câu theo tình huống (mua xong, thiếu tiền…) thay lời rao trong NpcTalk.SAY_S giây rồi trở lại</summary>
+        void ShopSay(string t)
+        {
+            if (string.IsNullOrEmpty(t)) return;
+            raoSay = t; raoUntil = Time.unscaledTime + (float)NpcTalk.SAY_S; npcSheet.SetRao(t);
+        }
+
+        /// <summary>Quay lại hội thoại của NPC đứng bán (nút quay lại, Esc); không có NPC thì đóng tấm</summary>
+        void ShopBack()
+        {
+            if (npcId == null) { npcSheet.Dismiss(); return; }
+            var n = World.Npc(npcId);
+            shopView = null; npcSheet.ShowShop(false, false);
+            npcSheet.Open(n?.Name ?? npcId, n?.Hint, true);
+            npcRev = -1; RenderNpc();
+        }
 
         /// <summary>
         /// Mỗi khung: hiệu ứng của tấm, chân dung, tự đóng (mở bảng lớn, trọng thương, đã đứng gần rồi đi xa quá NpcSheet.FAR_S giây).
@@ -681,6 +772,8 @@ namespace LacKiem.Runtime
                 {
                     npcSheet.Fit(rootSize, npcPxK, npcIns);
                     npcSheet.Frame();
+                    if (raoSay != null && Time.unscaledTime > raoUntil) { raoSay = null; npcSheet.SetRao(raoBase); }
+                    if (npcId == null && shopView != null) FaceShow();
                     if (npcId != null)
                     {
                         npcFace?.Tick(); FaceShow();
@@ -700,7 +793,7 @@ namespace LacKiem.Runtime
         {
             var st = npcFace != null ? npcFace.Now : NpcPortrait.State.Missing;
             bool ready = st == NpcPortrait.State.Ready;
-            string ic = ready ? null : npcSheet.FirstIcon ?? UiIcons.FALLBACK;
+            string ic = ready ? null : (shopView != null ? npcSheet.ShopIcon : npcSheet.FirstIcon) ?? UiIcons.FALLBACK;
             if (st == faceShown && ic == faceIcon) return;
             faceShown = st; faceIcon = ic;
             npcSheet.ShowFace(ready ? npcFace.Rt : null, ic);
@@ -899,7 +992,7 @@ namespace LacKiem.Runtime
                 }
                 // Cửa hàng trang bị JX2 của NPC (Data/Jx2Shops): vũ khí, y phục, trang sức; Sứ giả môn phái bán đồ sư môn của phái; NPC báo danh đổi thưởng chiến trường
                 var shop = g.ShopOf(npcId);
-                if (shop != null && Jx2Items.Loaded) { var sid = npcId; sh.Svc(shop.Id.StartsWith("sect:") ? "Cửa hàng sư môn" : shop.Id.StartsWith("ct:") ? "Đổi thưởng chiến trường" : shop.Id.StartsWith("hp:") ? "Đổi vũ khí Hỏa Phụng" : "Mua hàng", () => { CloseNpc(); NpcShopPanel.NpcId = sid; Panels?.Open("shop-npc"); }); }
+                if (shop != null && Jx2Items.Loaded) { var sid = npcId; sh.Svc(shop.Id.StartsWith("sect:") ? "Cửa hàng sư môn" : shop.Id.StartsWith("ct:") ? "Đổi thưởng chiến trường" : shop.Id.StartsWith("hp:") ? "Đổi vũ khí Hỏa Phụng" : "Mua hàng", () => { NpcShopPanel.NpcId = sid; OpenShop("shop-npc"); }); }
                 switch (n.Role)
                 {
                     case "sect":
@@ -961,6 +1054,9 @@ namespace LacKiem.Runtime
                     // Vạn Kiếm Trũng (docs/thiet-ke/van-kiem-trung.md): Hắc Tổng Quản Nhật Nguyệt Thần Giáo ở Phượng Tường
                     case VanKiemTrung.ROLE:
                         Say(VanKiemTrung.SAY_HTQ);
+                        // Tiệm Tụ Bảo (đổi uẩn linh 3004–3012, menu equip_shop_talk.lua của Hắc Tổng Quản; docs/thiet-ke/thoi-trang.md mục 8): mở
+                        // thẻ Uẩn Linh của Tủ áo ở mục Tụ Bảo
+                        sh.Svc("Tụ Bảo", () => { CloseNpc(); TuAoPanel.Want = TuAoPanel.T_UL; TuAoPanel.WantSec = TuAoPanel.S_TB; TuAoPanel.WantLv = -1; Panels?.Open(ThoiTrang.PANEL); }, "doi");
                         sh.Task($"Đội hiện có {Fmt.Num(g.Allies.Count + 1)} người, {Fmt.Num(g.VktRoutes())} lưu phái; cần từ 5 người thuộc 5 lưu phái, ai cũng từ cấp {Fmt.Num(VanKiemTrungCards.ENTER_LVL)}. Tinh lực {Fmt.Num(g.TinhLucNow)}/{Fmt.Num(g.TinhLucMax)}, Thiên Kiêu Lệnh {Fmt.Num(g.TklHave())}.")
                             .Gold(g.Allies.Count == 0 ? "Gọi đội đủ lưu phái" : "Bổ sung đội đủ lưu phái", () => g.FormParty(Bots.PARTY_MAX - 1, VanKiemTrung.ROLE));
                         foreach (int md in new[] { VanKiemTrung.NORMAL, VanKiemTrung.THIEN_KIEU })
@@ -1022,11 +1118,11 @@ namespace LacKiem.Runtime
                         break;
                     case "doctor":
                         Say($"Đang có {Fmt.Num(Chars.PotTotal(c, "hp"))} bình sinh lực, {Fmt.Num(Chars.PotTotal(c, "mp"))} bình nội lực.");
-                        sh.Svc("Mua thuốc", () => { CloseNpc(); Panels?.Open("shop-doctor"); });
+                        sh.Svc("Mua thuốc", () => OpenShop("shop-doctor"));
                         break;
                     case "merchant":
                         Say(npcRao);
-                        sh.Svc("Bán đồ", () => { CloseNpc(); Panels?.Open("shop-merchant"); });
+                        sh.Svc("Bán đồ", () => OpenShop("shop-merchant"));
                         break;
                     case "box":
                         Say(c.Lvl < BoxRules.LVL ? $"Tới cấp {Fmt.Num(BoxRules.LVL)} mới thuê được rương. Giờ có gì đâu mà gửi." : $"Rương đang chứa {Fmt.Num(c.Box.Count)}/{Fmt.Num(g.BoxCap)} món, tiền gửi {Fmt.Money(c.BoxMoney)}.");

@@ -211,11 +211,19 @@ namespace LacKiem.Runtime.UI
         /// <summary>Bấm nút hoặc phím của bảng đang hiện (chính hay kèm) thì đóng cả hai; trong tờ, bảng ở tab khác thì chuyển tab</summary>
         public void Toggle(string id)
         {
+            if (Redirect != null && Redirect(id, true)) return;
             if (Sheet ? sheet.P?.Id == id : main.P?.Id == id || side.P?.Id == id) Close(); else Open(id);
         }
 
+        /// <summary>
+        /// Chuyển lời mở bảng sang nơi khác: trả true là đã lo (bảng id không mở ở đây). Hud dùng cho ba cửa hàng mở thành quầy hàng trong tấm
+        /// hội thoại NPC (shop-npc, shop-doctor, shop-merchant; npc.md mục 3.7); toggle là lời mở từ Toggle (bấm lần nữa thì đóng)
+        /// </summary>
+        public Func<string, bool, bool> Redirect;
+
         public void Open(string id)
         {
+            if (Redirect != null && Redirect(id, false)) return;
             var p = panels.Find(x => x.Id == id);
             if (p == null || app.G == null) return;
             Fit();

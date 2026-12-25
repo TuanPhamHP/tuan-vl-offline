@@ -213,6 +213,8 @@ namespace LacKiem.Runtime.UI
         /* =================== Thẻ đồ =================== */
 
         static readonly (string, string)[] BASE = { ("atk", "Công lực"), ("def", "Phòng thủ"), ("hp", "Sinh lực") };
+        /// <summary>Đang dựng dòng số liệu cho thẻ chi tiết của tấm NPC (CardBody, PotBody với wide): Line đổi sang kiểu nhãn trái, số phải</summary>
+        static bool wideLines;
 
         /// <summary>
         /// Tam giác lên (xanh, mạnh hơn) hoặc xuống (đỏ) vẽ bằng Painter2D: font Oswald của game không có ký tự ▲ ▼ ⚠, hiện thành ô vuông
@@ -241,6 +243,20 @@ namespace LacKiem.Runtime.UI
         static VisualElement Line(string k, string v, double? d = null, string vcol = Theme.TX1)
         {
             var r = Row(); r.style.marginBottom = 2;
+            if (wideLines)
+            {
+                // Thẻ chi tiết ở quầy hàng của tấm NPC (npc.md mục 3.7): nhãn trái, giá trị dồn phải, chữ 14
+                r.style.alignItems = Align.FlexStart;
+                var wk = Lbl(k, 14, Theme.TX3); wk.style.flexGrow = 1; wk.style.flexShrink = 0; wk.style.marginRight = 10; r.Add(wk);
+                var wv = Lbl(v, 14, vcol); wv.style.flexShrink = 1; wv.style.unityTextAlign = TextAnchor.UpperRight; r.Add(wv);
+                if (d != null && d.Value != 0)
+                {
+                    bool up1 = d.Value > 0; string col1 = up1 ? Theme.OK : Theme.NG;
+                    var t1 = Tri(up1, 9, Theme.Col(col1)); t1.style.alignSelf = Align.Center; t1.style.marginLeft = 6; t1.style.marginRight = 3; r.Add(t1);
+                    var dl1 = Lbl(up1 ? $"+{Fmt.Num(d.Value)}" : Fmt.Num(d.Value), 13, col1, true); dl1.style.flexShrink = 0; r.Add(dl1);
+                }
+                return r;
+            }
             var kl = Lbl(k, 13, Theme.TX3); kl.style.width = 84; kl.style.flexShrink = 0; r.Add(kl);
             var vl = Lbl(v, 13, vcol, true); vl.style.flexGrow = 1; vl.style.flexShrink = 1; r.Add(vl);
             if (d != null && d.Value != 0)
@@ -303,6 +319,31 @@ namespace LacKiem.Runtime.UI
             var qn = Cap(vs != null ? VanSuc.QName(it.Q) : Items.Q_NAME[Mathf.Clamp((int)it.Q, 0, Items.Q_NAME.Length - 1)], qh, 10, 3); qn.style.marginTop = 2; plate.Add(qn);
             box.Add(plate);
 
+            CardBody(g, it, box, compact, hasCmp, cmp, power);
+
+            if (acts != null && acts.Length > 0)
+            {
+                var r = Row(); r.style.marginTop = 9; r.style.marginLeft = r.style.marginRight = -3;
+                foreach (var a in acts) if (a != null) { a.style.flexGrow = 1; a.style.flexBasis = 0; r.Add(a); }
+                box.Add(r);
+            }
+            return outer;
+        }
+
+        /// <summary>
+        /// Phần dòng số liệu của thẻ đồ (mục 3 tới 10 của Card): loại, chỉ số gốc so với cmp, lực chiến, điều kiện, dòng thuộc tính, thưởng bộ,
+        /// lời dẫn, độ bền và giá bán; thêm vào box. Tấm hội thoại NPC dùng lại cho thẻ chi tiết ở quầy hàng (wide: nhãn trái, số phải, chữ 14)
+        /// </summary>
+        public static void CardBody(Game g, Item it, VisualElement box, bool compact, bool hasCmp, Item cmp, double? power, bool wide = false)
+        {
+            bool w0 = wideLines; wideLines = wide;
+            try { CardLines(g, it, box, compact, hasCmp, cmp, power); } finally { wideLines = w0; }
+        }
+
+        static void CardLines(Game g, Item it, VisualElement box, bool compact, bool hasCmp, Item cmp, double? power)
+        {
+            var c = g.C; var tone = Theme.Cur; string why = Chars.InactiveWhy(c, it); var look = Items.ItemLook(it);
+            var jx = Jx2Items.Get(it.T); var vs = VanSuc.Piece(it.T);
             // 3, 4. Loại, chỉ số gốc
             box.Add(Line("Loại", jx != null ? $"{TypeName(it)} · cần cấp {Fmt.Num(jx.Lvl)}" : $"{TypeName(it)} · cấp {Fmt.Num(it.Lvl)}"));
             // Kim Xà: số sao và cấp dưỡng thành (vòng 1 luôn là cấp 1, docs/thiet-ke/kim-xa.md)
@@ -449,14 +490,6 @@ namespace LacKiem.Runtime.UI
             foot.Add(Bar((float)(it.DurMax > 0 ? it.Dur / it.DurMax : 0), it.Dur <= 0 ? Theme.Col(Theme.NG) : Theme.Col(tone.Ac, 0.75f), 3));
             if (!compact && !ThoiTrang.Is(it)) { var sl = Lbl("Bán " + Fmt.Money(Items.SellPrice(it)), 11, Theme.BON); sl.style.flexShrink = 0; sl.style.marginLeft = 6; foot.Add(sl); }
             box.Add(foot);
-
-            if (acts != null && acts.Length > 0)
-            {
-                var r = Row(); r.style.marginTop = 9; r.style.marginLeft = r.style.marginRight = -3;
-                foreach (var a in acts) if (a != null) { a.style.flexGrow = 1; a.style.flexBasis = 0; r.Add(a); }
-                box.Add(r);
-            }
-            return outer;
         }
 
         /* =================== Ô đồ =================== */
@@ -591,9 +624,6 @@ namespace LacKiem.Runtime.UI
         public static VisualElement PotCard(Game g, string k, int t, float width, params VisualElement[] acts)
         {
             var d = Economy.POTS[k][t]; var tone = Theme.Cur; string qh = Theme.QHex(t);
-            var have = g.C.Pots[k]; double n = have != null && t < have.Count ? have[t] : 0;
-            string unit = k == "hp" ? "sinh lực" : "nội lực";
-            string Amt(double v) => d.Pct == true ? $"{Pc(v)} {unit} tối đa" : $"{Fmt.Num(v)} {unit}";
 
             var outer = El(); outer.style.width = width; outer.style.flexShrink = 0; Bd(outer, Theme.QCol(t, 0.14f), 3); Radius(outer, 5);
             var box = El(); Bg(box, Theme.BG0, 0.97f); Bd(box, Theme.QCol(t, 0.6f)); Radius(box, 3); Pad(box, 11, 9);
@@ -615,6 +645,33 @@ namespace LacKiem.Runtime.UI
             var qn = Cap(Economy.POT_GRADE[t], qh, 10, 3); qn.style.marginTop = 2; plate.Add(qn);
             box.Add(plate);
 
+            PotBody(g, k, t, box);
+
+            if (acts != null && acts.Length > 0)
+            {
+                var r = Row(); r.style.marginTop = 9; r.style.marginLeft = r.style.marginRight = -3;
+                foreach (var a in acts) if (a != null) { a.style.flexGrow = 1; a.style.flexBasis = 0; r.Add(a); }
+                box.Add(r);
+            }
+            return outer;
+        }
+
+        /// <summary>
+        /// Phần dòng số liệu của thẻ dược phẩm: loại, hồi ngay, hồi dần, uống lại, tác dụng thêm, lời dẫn, số bình đang có và giá; thêm vào box.
+        /// Tấm hội thoại NPC dùng lại cho thẻ chi tiết ở quầy thuốc (wide: nhãn trái, số phải, chữ 14)
+        /// </summary>
+        public static void PotBody(Game g, string k, int t, VisualElement box, bool wide = false)
+        {
+            bool w0 = wideLines; wideLines = wide;
+            try { PotRows(g, k, t, box); } finally { wideLines = w0; }
+        }
+
+        static void PotRows(Game g, string k, int t, VisualElement box)
+        {
+            var d = Economy.POTS[k][t];
+            var have = g.C.Pots[k]; double n = have != null && t < have.Count ? have[t] : 0;
+            string unit = k == "hp" ? "sinh lực" : "nội lực";
+            string Amt(double v) => d.Pct == true ? $"{Pc(v)} {unit} tối đa" : $"{Fmt.Num(v)} {unit}";
             // Tác dụng
             box.Add(Line("Loại", k == "hp" ? "Thuốc sinh lực" : "Thuốc nội lực"));
             box.Add(Line("Hồi ngay", Amt(d.Now)));
@@ -637,14 +694,6 @@ namespace LacKiem.Runtime.UI
             foot.Add(Lbl($"Đang có {Fmt.Num(n)}", 12, n > 0 ? Theme.TX2 : Theme.TX4));
             foot.Add(Lbl("Giá " + Fmt.Money(d.Price), 12, Theme.BON, true));
             box.Add(foot);
-
-            if (acts != null && acts.Length > 0)
-            {
-                var r = Row(); r.style.marginTop = 9; r.style.marginLeft = r.style.marginRight = -3;
-                foreach (var a in acts) if (a != null) { a.style.flexGrow = 1; a.style.flexBasis = 0; r.Add(a); }
-                box.Add(r);
-            }
-            return outer;
         }
 
         /* =================== Món hàng cửa hàng linh thạch (Túi đồ, cửa hàng) =================== */

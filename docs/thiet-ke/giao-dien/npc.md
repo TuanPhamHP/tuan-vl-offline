@@ -310,6 +310,14 @@ Vòng V1 (khung tấm, nội dung, thao tác) và V2 (lời thoại, tranh web) 
 - Thanh cuộn nổi trên lề phải của tấm, không chiếm chỗ của nội dung, để hiện hay ẩn không làm chữ xuống dòng khác đi.
 - Toast giữ kiểu cũ (chữ viền tối, không nền, cách đáy lớp HUD 250), chỉ chuyển lên lớp trên cùng. Khi tấm mở, chữ toast nằm đè lên dòng chữ của tấm nên khó đọc; có thêm nền cho toast hay dời chỗ thì chủ dự án quyết (ảnh `talk_jx350_18#` trong DevShot).
 
+**Vòng V3: cửa hàng trong tấm (Phần 4)**
+
+- `Runtime/UI/NpcSheet.Shop.cs`: chế độ quầy hàng của tấm (số đo mục 3.7 ở đầu tệp) và lớp nền `SheetShop`. `NpcShopPanel`, `DoctorPanel`, `MerchantPanel` không còn là bảng lớn: chúng là quầy con của `SheetShop`, giữ nguyên lệnh mua, bán, điều kiện, luật lọc, luật "mạnh hơn đồ mặc". Mọi lời mở ba bảng cũ (nút trong tấm, phím tắt, DevShot `shop-npc:<id>`, `shop-doctor`, `shop-merchant`, dùng Cổ Linh Thạch, bàn đổi thưởng chiến trường) đi qua `PanelHost.Redirect` sang `Hud.OpenShop`: đang ở tấm của đúng NPC thì tấm cao lên thành quầy tại chỗ, không thì mở thẳng quầy; không có NPC trong map thì ẩn nút quay lại. Esc ở quầy có hội thoại thì quay lại hội thoại, bấm lần nữa mới đóng.
+- Thẻ chi tiết dùng lại phần dòng số liệu của thẻ đồ và thẻ dược phẩm (`GearUi.CardBody`, `GearUi.PotBody`, kiểu dòng nhãn trái, số phải chữ 14), bỏ khung ngoài.
+- Lời rao lấy từ `NpcTalk.cs`: chọn ngẫu nhiên lúc mở quầy, không lặp câu vừa hiện; câu theo tình huống (mua bán xong, thiếu tiền, thiếu điểm sư môn hay Ma Tinh, chọn món chưa mặc được, túi không còn gì bán, chọn món mạnh hơn đồ đang mặc) thay lời rao 4 giây rồi trở lại.
+- Hội thoại Hắc Tổng Quản (Vạn Kiếm Trũng) có thêm ô dịch vụ "Tụ Bảo" mở thẻ Uẩn Linh của Tủ áo ở đúng mục Tụ Bảo (`TuAoPanel.WantSec`).
+- Lệch thiết kế: cửa hàng sư môn có thêm tab thứ tư "Bộ 4, bộ 5" cho các món đổi Ma Tinh (quầy đổi Ma Tinh của mục 3.7, vai trò cạnh tên đổi thành "Ma Tinh {n}"); tên tab lấy từ dòng hướng dẫn cũ, chờ chủ dự án duyệt (mục 4). Các quầy trang bị NPC khác, bàn đổi thưởng, cửa hàng Cổ Linh Thạch chưa có lời rao nên dòng dưới tên để trống. Nút lọc của tiệm tạp hóa ghi tên phẩm như mẫu (Thường, Tốt, Hiếm, Cực phẩm), bỏ chữ "trở xuống" của bảng cũ; dòng "Bán hết đồ từ phẩm" ẩn ở màn hẹp và cầm dọc. Nút Mua thiếu tiền ghi "Mua {n}" mờ đi kèm lý do đỏ thay cho nút "Thiếu tiền" của bảng cũ. Dòng phụ dưới tên trong thẻ: hàng bày bán ghi loại và phẩm ("Kiếm, phẩm Thường"), món trong túi ghi phẩm và cấp ("Tốt, cấp 60").
+
 **Vòng V2: lời thoại, tranh web**
 
 - Câu ở [loi-thoai-npc.md](loi-thoai-npc.md) mục 3, 4, 5 đã thay đúng chỗ ghi ở cột đầu (Hud, hằng số trong `Core/Data`, `HanhCuocPanel`, `SmithPanel`, `SectTasks`, `QuestsJx2`), giữ chỗ `{ }`, tên nhiệm vụ, chữ trên nút, số liệu. Không thiếu câu nào.
@@ -323,3 +331,5 @@ Vòng V1 (khung tấm, nội dung, thao tác) và V2 (lời thoại, tranh web) 
 3. Góc máy và ánh sáng khi chụp chân dung NPC: chưa thử trong Unity, agent code chụp vài NPC (người, bé, người đội nón) cho chủ dự án xem.
 4. `Role`, `Hint` của nhiều NPC đang trống (Triệu Diên Niên, Học trò Thợ rèn Lưu), nên phần đầu chỉ có tên. Có viết thêm vai trò không thì chủ dự án quyết.
 5. Hàng bán ra của Tạp Hóa Lạc Hà: chờ dữ liệu, rồi thêm tab "Mua" cạnh "Bán đồ" theo thẻ hàng của mục 3.7.
+6. Tên tab thứ tư của cửa hàng sư môn (món bộ 4, bộ 5 đổi Ma Tinh): code tạm ghi "Bộ 4, bộ 5" (mục 3.10, vòng V3).
+7. Lời rao cho các quầy trang bị NPC thường (Chủ tiệm vũ khí, y phục, trang sức), bàn đổi thưởng chiến trường, cửa hàng Cổ Linh Thạch, quầy Hỏa Phụng Tử: chưa có câu, dòng dưới tên đang để trống.

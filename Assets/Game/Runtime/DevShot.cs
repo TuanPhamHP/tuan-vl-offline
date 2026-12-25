@@ -637,6 +637,23 @@ namespace LacKiem.Runtime
                         }
                         else { LacKiem.Runtime.UI.NpcShopPanel.NpcId = nid; LacKiem.Runtime.UI.NpcShopPanel.DevPickFirst = pick; pid = "shop-npc"; }
                     }
+                    // "shop-doctor", "shop-merchant": tới cạnh Dược sư, Thương nhân (map đang đứng, không có thì thành nhà) rồi mở quầy hàng trong tấm
+                    // hội thoại; Thương nhân thì túi có đồ thử để bày
+                    if (pid == "shop-doctor" || pid == "shop-merchant")
+                    {
+                        string role = pid == "shop-doctor" ? "doctor" : "merchant";
+                        var rn = LacKiem.Data.World.NpcOfRole(g.Map.Def.Id, role) ?? LacKiem.Data.World.NpcOfRole(LacKiem.Data.World.HOME, role);
+                        if (rn != null && g.Map.Def.Id != rn.Map)
+                        {
+                            g.Enter(rn.Map, new LacKiem.Core.Pt(rn.X, rn.Y + 1)); float w0 = Time.realtimeSinceStartup; yield return new WaitForSecondsRealtime(0.5f);
+                            while (Jx2MapView.Busy && Time.realtimeSinceStartup - w0 < 20) yield return null;
+                            yield return new WaitForSecondsRealtime(1.5f);
+                        }
+                        if (rn != null) { g.Player.X = rn.X; g.Player.Y = rn.Y + 1; }
+                        if (pid == "shop-merchant" && g.C.Bag.Count < 8) g.TestKit();
+                        // Dược sư: mở hội thoại trước rồi mới mở quầy, soi đường tấm cao lên thành quầy ngay trong tấm
+                        if (pid == "shop-doctor" && rn != null) { app.Talk(rn.Id); yield return new WaitForSecondsRealtime(0.8f); }
+                    }
                     if (pid == "shop-linh") { g.C.LsK = 99999; g.C.LsT = 9999; LacKiem.Runtime.UI.ShopPanel.DevTab = pick ? 1 : 0; LacKiem.Runtime.UI.ShopPanel.DevCart = pick; LacKiem.Runtime.UI.ShopPanel.DevLast = bags; }
                     if (!duelShot && !plantShot && pid != "talk") app.Hud.Panels?.Open(pid);
                     // Bảng Thế Giới "thegioi_go_<việc>": bấm Tới nơi như người chơi rồi chụp chỗ nhân vật tới (TheGioiGo)
@@ -646,7 +663,8 @@ namespace LacKiem.Runtime
                     var w1 = Read(r1); var u1 = Read(r2); var a1 = w1.GetPixels32(); var b1 = u1.GetPixels32();
                     for (int i = 0; i < a1.Length; i++) { float k = 1 - b1[i].a / 255f; a1[i] = new Color32((byte)Mathf.Min(255, b1[i].r + a1[i].r * k), (byte)Mathf.Min(255, b1[i].g + a1[i].g * k), (byte)Mathf.Min(255, b1[i].b + a1[i].b * k), 255); }
                     w1.SetPixels32(a1); w1.Apply(); System.IO.File.WriteAllBytes(stem + "_" + (pouchShot ?? ndShot ?? shotTag ?? pid) + (pick ? "2" : goods ? "3" : bags ? "4" : "") + ".png", w1.EncodeToPNG());
-                    if (talkShot) app.Hud.CloseNpc();
+                    // Tấm hội thoại, quầy hàng trong tấm: đóng sau mỗi ảnh
+                    app.Hud.CloseNpc();
                     if (tsLvl > 0) { g.C.Sect = tsSect; g.C.Branch = tsBranch; g.C.Lvl = tsLvl; tsLvl = 0; g.Refresh(); g.Rev++; }
                     LacKiem.Runtime.UI.PouchOpen.CloseCurrent(); if (duelShot) { g.ForfeitDuel(); LacKiem.Runtime.UI.DuelHud.Close(); g.Tick(0.05); g.Events.Clear(); g.LastDuel = null; }
                     Debug.Log("[LK hud] đã chụp bảng " + pid0); Destroy(w1); Destroy(u1);
