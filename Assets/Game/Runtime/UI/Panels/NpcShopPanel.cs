@@ -120,7 +120,10 @@ namespace LacKiem.Runtime.UI
             if (mt > 0) info.Add(Lbl($"Đổi cần {Fmt.Num(mt)} Ma Tinh", 12, g.MaTinhHave() >= mt ? GearUi.DIM : GearUi.RED));
             double cl = clShop ? TrangBiBo.ClOf(t) : 0;
             if (cl > 0) info.Add(Lbl($"Đổi cần {Fmt.Num(cl)} Cổ Linh Thạch", 12, g.CoLinhHave() >= cl ? GearUi.DIM : GearUi.RED));
-            bool swap = award || mt > 0 || cl > 0;
+            // Vũ khí Hỏa Phụng ở Hỏa Phụng Tử: Hỏa Phụng Tinh Hoa, Thái Nhất Lệnh
+            var hpCost = g.HpCostText(t.Id);
+            if (hpCost != null) info.Add(Lbl("Đổi cần " + hpCost, 12, GearUi.DIM));
+            bool swap = award || mt > 0 || cl > 0 || hpCost != null;
             r.Add(info);
             // Món đổi không tốn tiền (cửa hàng Cổ Linh Thạch) thì không in giá
             if (w.Price > 0) { var price = Lbl(Fmt.Money(w.Price) + "  ", 13, c.Money >= w.Price ? "#ffe6a8" : GearUi.RED); price.style.flexShrink = 0; r.Add(price); }

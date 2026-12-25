@@ -623,6 +623,20 @@ namespace LacKiem.Runtime
             npcBox.Add(Lbl(n.Hint ?? "", 13, "#bfb4a0"));
             var body = new VisualElement(); body.style.marginTop = 8; npcBox.Add(body);
             void Say(string t) { if (string.IsNullOrEmpty(t)) return; var l = Lbl(t, 14, "#efe6d4"); l.style.marginTop = 6; l.style.marginBottom = 4; body.Add(l); }
+            // Nâng đồ chiến trường ở NPC này (Game.CtUp): món trong hành trang hay món đang mặc; trả số món nâng được bày ra
+            int CtUpBox(bool worn)
+            {
+                var nid = npcId; var list = new System.Collections.Generic.List<Item>();
+                if (worn) { foreach (var kv in c.Equip) if (kv.Value != null) list.Add(kv.Value); } else list.AddRange(c.Bag);
+                int n = 0;
+                foreach (var it in list)
+                {
+                    var p = g.CtPairOf(it, nid); if (p == null) continue; n++; var item = it; var why = g.CtUpWhy(it, nid); var to = Jx2Items.Get(p.To);
+                    body.Add(Btn("Nâng " + Items.ItemName(it) + (it.Plus > 0 ? " +" + Fmt.Num(it.Plus) : "") + " thành " + (to?.Name ?? p.To), () => { if (g.CtUp(item, nid) == null) { npcSay = g.CtUpWhy(item, nid) ?? npcSay; npcRev = -1; } }, why == null ? "#2d3a22" : "#3a2a1a"));
+                    Say("Cần " + g.CtCostText(p, it) + "." + (why != null ? " " + why : ""));
+                }
+                return n;
+            }
             if (!g.NearNpc(npcId))
             {
                 Say("Đứng xa quá, lại gần để nói chuyện.");
@@ -670,6 +684,8 @@ namespace LacKiem.Runtime
                         Say($"Hôm nay còn {g.BattleTurns()}/{ChienTruong.DAILY} trận. Quân hàm {Points.RANKS[Chars.RankOf(c) - 1]}, điểm tích lũy {Fmt.Num(c.MeritSpend)}.");
                         var why = g.SignUpWhy(npcId);
                         if (why != null) Say(why); else body.Add(Btn("Báo danh vào trận", () => { CloseNpc(); g.SignUp(bid); }, "#2d3a22"));
+                        // Nâng Thương Ưng +14 đang mặc lên Lôi Hổ (cửa hàng 3038 của server)
+                        CtUpBox(true);
                         // Hỏa Phụng Linh mỗi tuần theo quân hàm (Nguyên Soái 3, Tướng Quân 1)
                         if (TrangBiBo.HplOf(Chars.RankOf(c)) > 0)
                         {
@@ -690,10 +706,27 @@ namespace LacKiem.Runtime
                         if (why != null) Say(why);
                     }
                     if (shown == 0) Say("Trong hành trang chưa có trang bị sư môn bộ 3 nào nâng được.");
+                    // Nâng đồ chiến trường (Tướng Quân, Nguyên Soái…) trong hành trang, chế Thiên Quái Thạch từ Phi Yên Thạch
+                    if (CtUpBox(false) == 0) Say("Đồ Tướng Quân, Nguyên Soái chiến trường trong hành trang cũng nâng được ở đây.");
+                    Say($"Chế Thiên Quái Thạch: 3 Phi Yên Thạch và {Fmt.Num(TrangBiBoCt.TQ_VANG)} vàng chắc chắn được; 1 Phi Yên Thạch và {Fmt.Num(TrangBiBoCt.TQ_VANG)} vàng được 30%. Đang có {Fmt.Num(c.Mats[TrangBiBoCt.PHI_YEN])} Phi Yên Thạch.");
+                    body.Add(Btn("Chế Thiên Quái Thạch (3 Phi Yên)", () => { if (!g.TqMake(true)) { npcSay = g.TqWhy(true); npcRev = -1; } }, g.TqWhy(true) == null ? "#2d3a22" : "#3a2a1a"));
+                    body.Add(Btn("Thử chế (1 Phi Yên, 30%)", () => { if (g.TqWhy(false) != null) { npcSay = g.TqWhy(false); npcRev = -1; } else g.TqMake(false); }, g.TqWhy(false) == null ? "#2d3a22" : "#3a2a1a"));
                 }
+                // Thợ rèn Lưu: tách đồ Tàng Kiếm, vũ khí Bộ Phi Yên lấy Phi Yên Thạch (Game.PhiYen)
+                if (npcId == Game.SMITH_LUU)
+                {
+                    foreach (var it in new System.Collections.Generic.List<Item>(c.Bag))
+                    {
+                        double py = TrangBiBoCt.PhiYenOf(it.T); if (py <= 0) continue; var item = it; var why = g.PhiYenWhy(it);
+                        body.Add(Btn($"Tách {Items.ItemName(it)} lấy {Fmt.Num(py)} Phi Yên Thạch", () => { if (g.PhiYen(item) <= 0) { npcSay = g.PhiYenWhy(item); npcRev = -1; } }, why == null ? "#2d3a22" : "#3a2a1a"));
+                        Say("Tốn 1 Nữ Oa Tinh Thạch" + (TrangBiBoCt.PhiYenNeedHb(it.T) ? " và 1 Hoàng Kim Đại Hồng Bao." : ".") + (why != null ? " " + why : ""));
+                    }
+                }
+                // Hỏa Phụng Tử: nâng Lôi Hổ đang mặc lên Hỏa Phụng, nâng vũ khí Hỏa Phụng; đổi vũ khí ở nút cửa hàng
+                if (npcId == TrangBiBoCt.HPT_NPC && CtUpBox(true) == 0) Say("Mặc trang bị Lôi Hổ +7 (trang sức không cần) để nâng lên Hỏa Phụng; tỉ lệ 10%, trang sức 5%, trượt thì món giữ nguyên và được 1 Hỏa Phụng Tinh Hoa.");
                 // Cửa hàng trang bị JX2 của NPC (Data/Jx2Shops): vũ khí, y phục, trang sức; Sứ giả môn phái bán đồ sư môn của phái; NPC báo danh đổi thưởng chiến trường
                 var shop = g.ShopOf(npcId);
-                if (shop != null && Jx2Items.Loaded) { var sid = npcId; body.Add(Btn(shop.Id.StartsWith("sect:") ? "Cửa hàng sư môn" : shop.Id.StartsWith("ct:") ? "Đổi thưởng chiến trường" : "Mua hàng", () => { CloseNpc(); NpcShopPanel.NpcId = sid; Panels?.Open("shop-npc"); }, "#2d3a22")); }
+                if (shop != null && Jx2Items.Loaded) { var sid = npcId; body.Add(Btn(shop.Id.StartsWith("sect:") ? "Cửa hàng sư môn" : shop.Id.StartsWith("ct:") ? "Đổi thưởng chiến trường" : shop.Id.StartsWith("hp:") ? "Đổi vũ khí Hỏa Phụng" : "Mua hàng", () => { CloseNpc(); NpcShopPanel.NpcId = sid; Panels?.Open("shop-npc"); }, "#2d3a22")); }
                 switch (n.Role)
                 {
                     case "sect":

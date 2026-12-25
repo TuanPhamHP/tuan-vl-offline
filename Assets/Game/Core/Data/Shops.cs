@@ -118,6 +118,8 @@ namespace LacKiem.Data
             ThuongHai.TKL,
             // Hoàng Kim Đại Hồng Bao (trống): Ngự Các JX2 trang Thái Hoa, nạp 999 vàng thành bản đầy (docs/thiet-ke/trang-bi-su-mon-chien-truong.md vòng 5)
             TrangBiBo.HB_TRONG,
+            // Nguyên liệu nâng đồ chiến trường bán ở Ngự Các JX2 (docs/thiet-ke/trang-bi-su-mon-chien-truong.md vòng 5 phần 3)
+            TrangBiBoCt.TUI_TTTT, TrangBiBoCt.CUU_THIEN, TrangBiBoCt.BKHB_TRONG, TrangBiBoCt.DINH_HON, TrangBiBoCt.NGAN_PHIEU,
         };
         /// <summary>
         /// Vật phẩm nhiệm vụ JX2 làm từ kỹ năng sống (Bánh Ngô, Linh Phù Chỉ, Chu Sa…): game chưa có kỹ năng sống nên bán ở Ngự Các khóa giá
@@ -134,6 +136,9 @@ namespace LacKiem.Data
             [TangKiem.TICKET] = 20,
             // Hoàng Kim Đại Hồng Bao (trống) 20 xu (ib.txt dòng 147)
             [TrangBiBo.HB_TRONG] = 20,
+            // Túi Thiên Thạch Tinh Thạch 1.800 xu (8 viên), Cửu Thiên Vô Cực Đơn 3.000, Bạch Kim Hồng Bao trống 80, Định Hồn Thiên Thạch Thần Thạch 2.000,
+            // Hoàng Kim Đại Ngân Phiếu 1.000 (ib.txt)
+            [TrangBiBoCt.TUI_TTTT] = 1800, [TrangBiBoCt.CUU_THIEN] = 3000, [TrangBiBoCt.BKHB_TRONG] = 80, [TrangBiBoCt.DINH_HON] = 2000, [TrangBiBoCt.NGAN_PHIEU] = 1000,
             // Túi Trang Bị Kim Xà: 150 xu (tin VNG 6376, 6/2013)
             [KimXa.BAG] = KimXa.BAG_XU,
             // Lưu Kim 80 xu, Thiên Văn Thạch 50 xu (tin VNG hỗ trợ nguyên liệu cường hóa Văn Sức, 2018)
@@ -248,7 +253,9 @@ namespace LacKiem.Data
             // Hoàng Kim Đại Hồng Bao: bản trống nạp vàng, bản đầy lấy lại vàng
             || id == TrangBiBo.HB_TRONG || id == TrangBiBo.HB_DAY
             // Cổ Linh Thạch: dùng là mở cửa hàng đổi sư môn bộ 4, 5
-            || id == TrangBiBo.CO_LINH;
+            || id == TrangBiBo.CO_LINH
+            // Nguyên liệu chiến trường dùng được: túi Thiên Thạch Tinh Thạch, Bạch Kim Hồng Bao, Hoàng Kim Đại Ngân Phiếu
+            || id == TrangBiBoCt.TUI_TTTT || id == TrangBiBoCt.BKHB_TRONG || id == TrangBiBoCt.BKHB || id == TrangBiBoCt.NGAN_PHIEU;
         /// <summary>
         /// Món mở trang hành trang mở rộng thứ hai (vật phẩm 2/1/31527 "Mở rộng hành trang" của JX2: "Dùng xong sẽ mở trang hành trang mở rộng
         /// thứ hai"); tên, lời dẫn, tranh của agent thiết kế (Túi Không Đáy Lắm). Bán ở Ngự Các mục Thông Thiên cạnh món mở rộng rương
@@ -288,6 +295,13 @@ namespace LacKiem.Data
             if (id == Jx2Books.K_VO_NGAN) return "Xóa một yếu quyết khỏi phụ lục mật tịch.";
             if (id == TrangBiBo.HB_TRONG) return "Dùng: nạp " + Js.Num(TrangBiBo.HB_VANG) + " vàng (" + Economy.Money(TrangBiBo.Money(TrangBiBo.HB_VANG)) + ") thành Hoàng Kim Đại Hồng Bao.";
             if (id == TrangBiBo.HB_DAY) return "Nâng sư môn bộ 3 lên bộ 4 ở Học trò Thợ rèn Lưu (Tương Dương). Dùng: lấy lại " + Js.Num(TrangBiBo.HB_VANG) + " vàng.";
+            if (id == TrangBiBoCt.TUI_TTTT) return "Dùng: mở ra " + Js.Num(TrangBiBoCt.TUI_TTTT_N) + " Thiên Thạch Tinh Thạch.";
+            if (id == TrangBiBoCt.BKHB_TRONG) return "Dùng: nạp " + Js.Num(TrangBiBoCt.BKHB_VANG) + " vàng thành Bạch Kim Hồng Bao.";
+            if (id == TrangBiBoCt.BKHB) return "Nâng đồ Nguyên Soái chiến trường ở Học trò Thợ rèn Lưu. Dùng: lấy lại " + Js.Num(TrangBiBoCt.BKHB_VANG) + " vàng.";
+            if (id == TrangBiBoCt.NGAN_PHIEU) return "Dùng: đổi " + Js.Num(TrangBiBoCt.NGAN_PHIEU_XU) + " Vật phẩm Xu.";
+            if (id == TrangBiBoCt.TTTT || id == TrangBiBoCt.DINH_HON || id == TrangBiBoCt.XU || id == TrangBiBoCt.THIEN_QUAI || id == TrangBiBoCt.CUU_THIEN) return "Nguyên liệu nâng đồ chiến trường ở Học trò Thợ rèn Lưu (Tương Dương).";
+            if (id == TrangBiBoCt.PHI_YEN) return "Chế Thiên Quái Thạch ở Học trò Thợ rèn Lưu, nâng đồ Nguyên Soái. Tách đồ Tàng Kiếm ở Thợ rèn Lưu để có.";
+            if (id == TrangBiBoCt.TINH_HOA) return "Đổi vũ khí Hỏa Phụng ở Hỏa Phụng Tử (Tuyền Châu).";
             if (id == TrangBiBo.CO_LINH) return "Dùng: mở cửa hàng đổi sư môn bộ 4 (300 viên, vũ khí 375), bộ 5 (600 viên, vũ khí 725).";
             if (id == TrangBiBo.THAI_NHAT) return "Nâng trang bị chiến trường Lôi Hổ lên Hỏa Phụng.";
             if (id == TrangBiBo.MA_TINH) return "Đổi sư môn bộ 4, bộ 5 ở Sứ giả môn phái: bộ 4 mỗi món 120 viên (vũ khí 200), bộ 5 mỗi món 180 viên (vũ khí 300), kèm vàng.";

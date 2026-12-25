@@ -138,6 +138,7 @@ namespace LacKiem.Sim
             if (VanSuc.PlateOf(id) != null && Chars.BagFull(C)) return "Hành trang đã đầy, chừa một ô để nhận Văn Sức.";
             if (id == YenVan.CHEST_IB || id == YenVan.CHEST) return YvChestWhy(id);
             if (id == TrangBiBo.HB_TRONG && C.Money < TrangBiBo.Money(TrangBiBo.HB_VANG)) return "Cần " + Economy.Money(TrangBiBo.Money(TrangBiBo.HB_VANG)) + " để nạp vào bao.";
+            if (id == TrangBiBoCt.BKHB_TRONG && C.Money < TrangBiBo.Money(TrangBiBoCt.BKHB_VANG)) return "Cần " + Economy.Money(TrangBiBo.Money(TrangBiBoCt.BKHB_VANG)) + " để nạp vào bao.";
             return null;
         }
 
@@ -169,6 +170,16 @@ namespace LacKiem.Sim
                 C.Money -= TrangBiBo.Money(TrangBiBo.HB_VANG); m[TrangBiBo.HB_DAY] = Math.Max(0, m[TrangBiBo.HB_DAY]) + 1;
                 Log("Đã nạp " + Economy.Money(TrangBiBo.Money(TrangBiBo.HB_VANG)) + " vào Hoàng Kim Đại Hồng Bao.", "good"); Rev++; return true;
             }
+            // Nguyên liệu nâng đồ chiến trường (Data/TrangBiBoCt.cs): Túi Thiên Thạch Tinh Thạch ra 8 viên, Bạch Kim Hồng Bao nạp, mở 4.000 vàng,
+            // Hoàng Kim Đại Ngân Phiếu đổi 1.000 Vật phẩm Xu
+            if (id == TrangBiBoCt.TUI_TTTT) { m[TrangBiBoCt.TTTT] = Math.Max(0, m[TrangBiBoCt.TTTT]) + TrangBiBoCt.TUI_TTTT_N; Log("Mở túi: nhận " + Js.Num(TrangBiBoCt.TUI_TTTT_N) + " Thiên Thạch Tinh Thạch.", "good"); Rev++; return true; }
+            if (id == TrangBiBoCt.BKHB_TRONG)
+            {
+                C.Money -= TrangBiBo.Money(TrangBiBoCt.BKHB_VANG); m[TrangBiBoCt.BKHB] = Math.Max(0, m[TrangBiBoCt.BKHB]) + 1;
+                Log("Đã nạp " + Economy.Money(TrangBiBo.Money(TrangBiBoCt.BKHB_VANG)) + " vào Bạch Kim Hồng Bao.", "good"); Rev++; return true;
+            }
+            if (id == TrangBiBoCt.BKHB) { C.Money += TrangBiBo.Money(TrangBiBoCt.BKHB_VANG); Log("Mở Bạch Kim Hồng Bao: nhận " + Economy.Money(TrangBiBo.Money(TrangBiBoCt.BKHB_VANG)) + ".", "good"); Rev++; return true; }
+            if (id == TrangBiBoCt.NGAN_PHIEU) { m[TrangBiBoCt.XU] = Math.Max(0, m[TrangBiBoCt.XU]) + TrangBiBoCt.NGAN_PHIEU_XU; Log("Đổi Hoàng Kim Đại Ngân Phiếu: nhận " + Js.Num(TrangBiBoCt.NGAN_PHIEU_XU) + " Vật phẩm Xu.", "good"); Rev++; return true; }
             if (id == TrangBiBo.HB_DAY) { C.Money += TrangBiBo.Money(TrangBiBo.HB_VANG); Log("Mở Hoàng Kim Đại Hồng Bao: nhận " + Economy.Money(TrangBiBo.Money(TrangBiBo.HB_VANG)) + ".", "good"); Rev++; return true; }
             var vsPlate = VanSuc.PlateOf(id); if (vsPlate != null) { VsOpenRandom(vsPlate, locked); Rev++; return true; }
             if (id == Shops.BAG_EXT_ITEM) { m[Chars.K_BAG_EXT] = 1; Log("Đã mở trang hành trang mở rộng thứ hai: hành trang có " + Js.Num(Chars.BagCap(C)) + " ô.", "good"); Rev++; return true; }
@@ -233,6 +244,7 @@ namespace LacKiem.Sim
         {
             if (npcId == ChienTruong.AWARD_NPC) return BfAwardShop();
             if (npcId == TrangBiBo.CL_SHOP) return ClShop();
+            if (npcId == TrangBiBoCt.HPT_NPC) return HpShop();
             var camp = ChienTruong.CampOfNpc(npcId); if (camp != null) return camp == C.Side ? BfAwardShop() : null;
             var own = Jx2Shops.Of(npcId); if (own != null) return own;
             return SectTasks.IsEnvoy(World.Npc(npcId)) && C.Sect != "tanthu" ? SectShopFull() : null;
@@ -263,6 +275,9 @@ namespace LacKiem.Sim
             if (MaTinhHave() < mt) return "Cần " + Js.Num(mt) + " Ma Tinh.";
             double cl = s.Id.StartsWith("cl:") ? TrangBiBo.ClOf(tp) : 0;
             if (GoodsAll(TrangBiBo.CO_LINH) < cl) return "Cần " + Js.Num(cl) + " Cổ Linh Thạch.";
+            // Vũ khí Hỏa Phụng ở Hỏa Phụng Tử: Hỏa Phụng Tinh Hoa, Thái Nhất Lệnh theo công thức 8, 9
+            var hp = s.Id.StartsWith("hp:") ? HpPair(t) : null;
+            if (hp != null) foreach (var (id, n) in TrangBiBoCt.Mats(TrangBiBoCt.CostOf(hp))) if (CtHave(id) < n) return "Cần " + Js.Num(n) + " " + CtMatName(id) + ".";
             return null;
         }
         /// <summary>Số Nữ Oa Tinh Thạch, Huân chương anh hùng, Ma Tinh trong hành trang, cả khóa lẫn không khóa (GoodsAll)</summary>
@@ -347,10 +362,14 @@ namespace LacKiem.Sim
             if (mt > 0) { TakeGoods(TrangBiBo.MA_TINH, mt); cost.Add(Js.Num(mt) + " Ma Tinh"); }
             double cl = s.Id.StartsWith("cl:") ? TrangBiBo.ClOf(tp) : 0;
             if (cl > 0) { TakeGoods(TrangBiBo.CO_LINH, cl); cost[0] = Js.Num(cl) + " Cổ Linh Thạch"; }
+            var hp = s.Id.StartsWith("hp:") ? HpPair(t) : null;
+            if (hp != null) { cost.Clear(); foreach (var (id, n) in TrangBiBoCt.Mats(TrangBiBoCt.CostOf(hp))) { CtTake(id, n); cost.Add(Js.Num(n) + " " + CtMatName(id)); } }
             var it = Items.FromTpl(tp, c.NextId++, c.Sect); c.Bag.Add(it);
             // Sư môn bộ 4, 5 không giao dịch được (cột giao dịch 2 của bảng đồ server)
             if (tp.Line == "sm" && tp.LTier >= 4) it.Bind = true;
-            if (a != null || mt > 0 || cl > 0) Log("Đổi " + it.Name + ": " + string.Join(", ", cost) + ".", "good");
+            // Vũ khí Hỏa Phụng đổi ở cửa hàng equip_shop: món ra khóa
+            if (hp != null) it.Bind = true;
+            if (a != null || mt > 0 || cl > 0 || hp != null) Log("Đổi " + it.Name + ": " + string.Join(", ", cost) + ".", "good");
             else Log("Mua " + it.Name + ", " + Economy.Money(w.Price) + ".", "good");
             Rev++; return it;
         }

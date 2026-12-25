@@ -141,6 +141,20 @@ GOODS += [
     ('thien_cang_lenh', r'\image\item\other\天罡令a0.spr', 'Thiên Cang Lệnh'),
     ('thien_mon_kim_lenh', r'\image\item\other\地玄金令a0.spr', 'Thiên Môn Kim Lệnh'),
     ('hoa_phung_linh', r'\image\item\other\火狐尾a0.spr', 'Hỏa Phụng Linh'),
+    # Vòng 5 phần 3, nguyên liệu nâng đồ chiến trường (Data/TrangBiBoCt.cs), ô 64 tới 74: Thiên Thạch Tinh Thạch 2/1/1009, Túi 2/1/3356,
+    # Cửu Thiên Vô Cực Đơn 2/1/1006, Bạch Kim Hồng Bao trống 2/1/30228, đầy 2/1/30229, Định Hồn Thiên Thạch Thần Thạch 2/1/1067, Hoàng Kim Đại
+    # Ngân Phiếu 2/1/30490, Vật phẩm Xu 2/1/30230, Phi Yên Thạch 2/1/30130, Thiên Quái Thạch 2/0/1084 (quest.txt), Hỏa Phụng Tinh Hoa 2/1/30770
+    ('thien_thach_tinh_thach', r'\image\item\other\陨铁精石a0.spr', 'Thiên Thạch Tinh Thạch'),
+    ('tui_tttt', r'\image\item\other\小包陨铁精石(d).spr', 'Túi Thiên Thạch Tinh Thạch'),
+    ('cuu_thien_vo_cuc_don', r'\image\item\other\九天无极丹a0.spr', 'Cửu Thiên Vô Cực Đơn'),
+    ('bk_hong_bao_trong', r'\image\item\other\白金红包_空.spr', 'Bạch Kim Đại Hồng Bao (trống)'),
+    ('bk_hong_bao', r'\image\item\other\白金大红包.spr', 'Bạch Kim Hồng Bao'),
+    ('dinh_hon_tttt', r'\image\item\other\定魂陨铁神石a0.spr', 'Định Hồn Thiên Thạch Thần Thạch'),
+    ('hk_ngan_phieu', r'\image\item\other\黄金虎纹收集卡.spr', 'Hoàng Kim Đại Ngân Phiếu'),
+    ('vat_pham_xu', r'\image\item\other\金币.spr', 'Vật phẩm Xu'),
+    ('phi_yen_thach', r'\image\item\other\非烟石_80.spr', 'Phi Yên Thạch'),
+    ('thien_quai_thach', r'\image\item\other\tianguashia0.spr', 'Thiên Quái Thạch'),
+    ('hoa_phung_tinh_hoa', r'\image\item\other\大力火种.spr', 'Hỏa Phụng Tinh Hoa'),
 ]
 
 

@@ -164,6 +164,48 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void NangDoChienTruong()
+        {
+            var g = Bf(); var c = g.C;
+            void Near(string id) { var n = World.Npc(id); Assert.IsNotNull(n, id); g.Enter(n.Map, new Pt(n.X, n.Y)); g.Player.X = n.X; g.Player.Y = n.Y + 1; g.Events.Clear(); }
+            // Bảng: 33 dòng giá, cặp Tướng Quân → Thương Ưng theo server
+            Assert.AreEqual(33, TrangBiBoCtGen.COSTS.Length); Assert.IsTrue(TrangBiBoCt.PairsOf("100_2241").Exists(p => p.Recipe == "17" && p.To == "100_30033"));
+            // 17 ở Học trò Thợ rèn Lưu: chiến bào Tướng Quân +7 trong hành trang, 13 Thiên Cang, 13 Thiên Môn, 3 Nữ Oa, 60 Thiên Thạch Tinh Thạch, 6.000 vàng
+            Near(TrangBiBo.UP_NPC);
+            var tq = Items.FromTpl(Jx2Items.Get("100_2241"), c.NextId++, c.Sect); c.Bag.Add(tq); tq.Plus = 7;
+            c.Mats[TrangBiBo.CANG] = 13; c.Mats[TrangBiBo.KIM] = 13; c.Mats[Jx2Books.K_NU_OA] = 3; c.Mats[TrangBiBoCt.TTTT] = 59; c.Money = TrangBiBo.Money(6000);
+            StringAssert.Contains("Thiên Thạch Tinh Thạch", g.CtUpWhy(tq, TrangBiBo.UP_NPC)); c.Mats[TrangBiBoCt.TTTT] = 60;
+            var tu = g.CtUp(tq, TrangBiBo.UP_NPC); Assert.IsNotNull(tu, g.CtUpWhy(tq, TrangBiBo.UP_NPC));
+            Assert.AreEqual("100_30033", tu.T); Assert.AreEqual(0, tu.Plus, 1e-9); Assert.AreNotEqual(true, tu.Bind); Assert.IsTrue(c.Bag.Contains(tu)); Assert.AreEqual(0, c.Money, 1e-6);
+            // 25: tỉ lệ nón 2% cộng thưởng cường hóa +12 (3) và công trạng 900 nghìn (7)
+            var ns = Items.FromTpl(Jx2Items.Get("103_2251"), c.NextId++, c.Sect); ns.Plus = 12; c.Bag.Add(ns); c.Merit = 900000;
+            var p25 = g.CtPairOf(ns, TrangBiBo.UP_NPC); Assert.AreEqual("25", p25.Recipe); Assert.AreEqual(12, g.CtRate(p25, ns), 1e-9);
+            // 37 ở Hỏa Phụng Tử: Lôi Hổ Tướng khôi +7 đang mặc, theo lưu phái người chơi (Võ Đang Đạo gia); trượt giữ món và được Hỏa Phụng Tinh Hoa
+            Near(TrangBiBoCt.HPT_NPC);
+            var lh = Items.FromTpl(Jx2Items.Get("103_30215"), c.NextId++, c.Sect); lh.Plus = 7; c.Equip["helm"] = lh;
+            Assert.AreEqual("103_30333", g.CtPairOf(lh, TrangBiBoCt.HPT_NPC)?.To);
+            c.Mats[TrangBiBo.HPL] = 100; c.Mats[TrangBiBo.CANG] = 200; c.Mats[TrangBiBo.KIM] = 400; c.Mats[TrangBiBo.THAI_NHAT] = 4000;
+            Item hp = null; int fails = 0;
+            for (int i = 0; i < 100 && hp == null; i++) { hp = g.CtUp(c.Equip["helm"], TrangBiBoCt.HPT_NPC); if (hp == null) fails++; }
+            Assert.IsNotNull(hp); Assert.AreEqual("103_30333", hp.T); Assert.AreEqual(true, hp.Bind); Assert.AreSame(hp, c.Equip["helm"]);
+            Assert.AreEqual(fails, c.Mats[TrangBiBoCt.TINH_HOA], 1e-9); Assert.AreEqual(100 - fails - 1, c.Mats[TrangBiBo.HPL], 1e-9);
+            // Vũ khí Hỏa Phụng sơ cấp Tướng của Đạo gia phe Tống: 40 Hỏa Phụng Tinh Hoa, 200 Thái Nhất Lệnh, món khóa
+            var s = g.ShopOf(TrangBiBoCt.HPT_NPC); Assert.IsTrue(System.Array.Exists(s.Wares, w => w.T == "2_30296"));
+            c.Mats[TrangBiBoCt.TINH_HOA] = 40; var wpn = g.BuyWare(TrangBiBoCt.HPT_NPC, "2_30296"); Assert.IsNotNull(wpn, g.BuyWareWhy(TrangBiBoCt.HPT_NPC, "2_30296"));
+            Assert.AreEqual(true, wpn.Bind); Assert.AreEqual(0, c.Mats[TrangBiBoCt.TINH_HOA], 1e-9);
+            // Thợ rèn Lưu tách đồ Tàng Kiếm: 10 Phi Yên Thạch, tốn 1 Nữ Oa và 1 Hoàng Kim Đại Hồng Bao; chế Thiên Quái Thạch 3 Phi Yên chắc chắn
+            Near(Game.SMITH_LUU);
+            var tk = Items.FromTpl(Jx2Items.Get("103_95"), c.NextId++, c.Sect); c.Bag.Add(tk); c.Mats[Jx2Books.K_NU_OA] = 1; c.Mats[TrangBiBo.HB_DAY] = 1;
+            Assert.AreEqual(10, g.PhiYen(tk), 1e-9); Assert.AreEqual(10, c.Mats[TrangBiBoCt.PHI_YEN], 1e-9);
+            Near(TrangBiBo.UP_NPC); c.Money = TrangBiBo.Money(100);
+            Assert.IsTrue(g.TqMake(true)); Assert.AreEqual(1, c.Mats[TrangBiBoCt.THIEN_QUAI], 1e-9); Assert.AreEqual(7, c.Mats[TrangBiBoCt.PHI_YEN], 1e-9);
+            // Nguyên liệu dùng trong hành trang
+            c.Mats[TrangBiBoCt.TUI_TTTT] = 1; double t0 = c.Mats[TrangBiBoCt.TTTT]; Assert.IsTrue(g.UseGoods(TrangBiBoCt.TUI_TTTT)); Assert.AreEqual(t0 + 8, c.Mats[TrangBiBoCt.TTTT], 1e-9);
+            c.Mats[TrangBiBoCt.NGAN_PHIEU] = 1; Assert.IsTrue(g.UseGoods(TrangBiBoCt.NGAN_PHIEU)); Assert.AreEqual(1000, c.Mats[TrangBiBoCt.XU], 1e-9);
+            c.Mats[TrangBiBoCt.BKHB_TRONG] = 1; c.Money = TrangBiBo.Money(4000); Assert.IsTrue(g.UseGoods(TrangBiBoCt.BKHB_TRONG)); Assert.AreEqual(1, c.Mats[TrangBiBoCt.BKHB], 1e-9);
+        }
+
+        [Test]
         public void YeuCauMac()
         {
             var g = Vd(); var c = g.C;

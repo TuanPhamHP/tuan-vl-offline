@@ -763,6 +763,16 @@ def tangkiem(maps, npcs):
         if p is not None:
             npcs.append({'id': 'jx350_htl', 'name': 'Học trò Thợ rèn Lưu', 'zh': '刘铁匠弟子', 'role': 'hoctroluu', 'map': 350, 'x': p[0], 'y': p[1],
                          'model': 'jx2:passby_072_072_072a:60', 'scale': 1.0, 'female': False})
+    # Hỏa Phụng Tử (huofengtask/server_start.lua: mẫu Côn Lôn Tân Phó Chưởng Môn 昆仑副掌门新, Tuyền Châu 100 (1451, 2821)): nâng Lôi Hổ lên Hỏa
+    # Phụng, vũ khí Hỏa Phụng (vòng 5 phần 3). Model của mẫu chưa nhập nên mượn Côn Lôn Thiên Sư Thủ Tọa (昆仑天师首座) đã có [Đ]
+    m = maps.get(100)
+    if m is not None:
+        geo = W.Geo(m.d['pw'], m.d['ph'])
+        used = {(int(q['x']), int(q['y'])) for q in npcs if q['map'] == 100}
+        p = free_spot(m, W.cell_sim(geo, m.d['rect'], 1451, 2821), used)
+        if p is not None:
+            npcs.append({'id': 'jx100_hpt', 'name': 'Hỏa Phụng Tử', 'zh': '火凤子', 'role': 'hoaphungtu', 'map': 100, 'x': p[0], 'y': p[1],
+                         'model': 'jx2:passby_460_460_460_460:60', 'scale': 1.0, 'female': False})
     L = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/jx2world.py link --batch 3 (Tools/Jx2Gen/jx2link.py, hàm tangkiem).',
          '// Điểm quái các ải Tàng Kiếm Sơn Trang từ settings/藏剑山庄/spawner/cangjian_spawner.txt của server JX2, đổi ra ô sim của map ải.',
          'namespace LacKiem.Data', '{',

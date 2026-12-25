@@ -295,6 +295,19 @@ namespace LacKiem.Data
             [TrangBiBo.CANG] = new GoodsLook { Name = "Thiên Cang Lệnh", Kind = "Thần bí", Desc = "Lệnh bài tượng trưng sự uy nghiêm, dùng nâng cấp trang bị chiến trường.", Art = "jx2goods:61", Quality = 3 },
             [TrangBiBo.KIM] = new GoodsLook { Name = "Thiên Môn Kim Lệnh", Kind = "Thần bí", Desc = "Có thể đổi trang bị, đạo cụ quý hiếm trên giang hồ.", Art = "jx2goods:62", Quality = 3 },
             [TrangBiBo.HPL] = new GoodsLook { Name = "Hỏa Phụng Linh", Kind = "Thần bí", Desc = "Lông vũ trên thân của Hỏa Phụng, có xác suất nâng cấp trang bị Lôi Hổ thành trang bị Hỏa Phụng.", Art = "jx2goods:63", Quality = 4 },
+            // Nguyên liệu nâng đồ chiến trường (vòng 5 phần 3), ô 64 tới 74: tên, loại, lời dẫn của other.txt, quest.txt; bỏ phần tác dụng game chưa có
+            // (Cửu Thiên Vô Cực Đơn lên cấp 73, Định Hồn giữ cường hóa) và câu "chuột phải"; Bạch Kim bản trống ghi "(trống)" như Hoàng Kim [Đ]
+            [TrangBiBoCt.TTTT] = new GoodsLook { Name = "Thiên Thạch Tinh Thạch", Kind = "Thần bí", Desc = "Công Thâu Ban dùng liệt hỏa luyện thành tinh thạch, nguyên liệu để đúc thần khí.", Art = "jx2goods:64", Quality = 2 },
+            [TrangBiBoCt.TUI_TTTT] = new GoodsLook { Name = "Túi Thiên Thạch Tinh Thạch", Kind = "Thần bí", Desc = "Một bao Thiên Thạch Tinh Thạch, mở ra được 8 viên.", Art = "jx2goods:65", Quality = 2 },
+            [TrangBiBoCt.CUU_THIEN] = new GoodsLook { Name = "Cửu Thiên Vô Cực Đơn", Kind = "Thần bí", Desc = "Thần dược, đạt được võ học tuyệt thế trong nháy mắt.", Art = "jx2goods:66", Quality = 4 },
+            [TrangBiBoCt.BKHB_TRONG] = new GoodsLook { Name = "Bạch Kim Đại Hồng Bao (trống)", Kind = "Thần bí", Desc = "Dùng để chứa 4000 vàng.", Art = "jx2goods:67", Quality = 2 },
+            [TrangBiBoCt.BKHB] = new GoodsLook { Name = "Bạch Kim Hồng Bao", Kind = "Thần bí", Desc = "Có chứa 4000 vàng bên trong.", Art = "jx2goods:68", Quality = 3 },
+            [TrangBiBoCt.DINH_HON] = new GoodsLook { Name = "Định Hồn Thiên Thạch Thần Thạch", Kind = "Thần bí", Desc = "Tinh hoa Thiên Thạch được rèn bởi Mạc Binh.", Art = "jx2goods:69", Quality = 3 },
+            [TrangBiBoCt.NGAN_PHIEU] = new GoodsLook { Name = "Hoàng Kim Đại Ngân Phiếu", Kind = "Thần bí", Desc = "Hoàng Kim Đại Ngân Phiếu có thể đổi 1000 xu.", Art = "jx2goods:70", Quality = 3 },
+            [TrangBiBoCt.XU] = new GoodsLook { Name = "Vật phẩm Xu", Kind = "Thần bí", Desc = "Loại tiền tệ thông hành đặc thù của Võ Lâm Truyền Kỳ 2.", Art = "jx2goods:71", Quality = 2 },
+            [TrangBiBoCt.PHI_YEN] = new GoodsLook { Name = "Phi Yên Thạch", Kind = "Thần bí", Desc = "Viên đá được rút ra từ vũ khí bộ Phi Yên.", Art = "jx2goods:72", Quality = 3 },
+            [TrangBiBoCt.THIEN_QUAI] = new GoodsLook { Name = "Thiên Quái Thạch", Kind = "Thần bí", Desc = "Vật phẩm cực kỳ quý, có thể dùng để thăng cấp trang bị Tướng Quân, Nguyên Soái.", Art = "jx2goods:73", Quality = 3 },
+            [TrangBiBoCt.TINH_HOA] = new GoodsLook { Name = "Hỏa Phụng Tinh Hoa", Kind = "Thần bí", Desc = "Tinh hoa do phượng hoàng sau khi tự thiêu để lại, có thể dùng để đổi vũ khí Hỏa Phụng.", Art = "jx2goods:74", Quality = 4 },
             [TrangBiBo.HB_DAY] = new GoodsLook { Name = "Hoàng Kim Đại Hồng Bao", Kind = "Hỉ sự", Desc = "Hoàng Kim Đại Hồng Bao, trong có chứa 999 vàng.", Art = "jx2goods:58", Quality = 3 },
         };
 
@@ -315,7 +328,7 @@ namespace LacKiem.Data
         public static string MatTichArt(int tier) => tier >= 0 && tier < MAT_TICH_LOOKS.Length ? MAT_TICH_LOOKS[tier].Art : null;
 
         /// <summary>Món của GOODS_LOOKS giữ nguyên tên dài của JX2 (hai rương Sao chép Kiếm Đãng Yến Vân), ShopTests miễn luật tên 2 đến 4 chữ</summary>
-        public static readonly string[] JX2_LONG_NAME = { "bao_ruong_kd_ib", "bao_ruong_kd", TrangBiBo.HB_TRONG, TrangBiBo.HB_DAY };
+        public static readonly string[] JX2_LONG_NAME = { "bao_ruong_kd_ib", "bao_ruong_kd", TrangBiBo.HB_TRONG, TrangBiBo.HB_DAY, TrangBiBoCt.TUI_TTTT, TrangBiBoCt.CUU_THIEN, TrangBiBoCt.BKHB_TRONG, TrangBiBoCt.DINH_HON, TrangBiBoCt.NGAN_PHIEU };
 
         /// <summary>Dữ liệu hiển thị của một món hàng theo id tranh: tra GOODS_LOOKS rồi tới bìa mật tịch; không có thì null</summary>
         static readonly System.Collections.Generic.Dictionary<string, GoodsLook> horseLooks = new System.Collections.Generic.Dictionary<string, GoodsLook>();

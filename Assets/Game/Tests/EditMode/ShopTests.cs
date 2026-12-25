@@ -70,7 +70,7 @@ namespace LacKiem.Tests
             }
             // Hai rương Năng động có tranh riêng của agent thiết kế (giao-dien/phuc-loi.md mục 6b), không còn icon rương gốc JX2
             foreach (var id in new[] { NangDong.RUONG_TG, NangDong.RUONG_NC }) Assert.AreEqual(id, ItemLooks.GOODS_LOOKS[id].Art, id + ": tranh riêng");
-            Assert.AreEqual(87, ItemLooks.GOODS_LOOKS.Count, "23 dòng của bảng mục 4, hai món đan ủy thác, ba loại hạt giống, Anh Hùng Thiếp, ba vật phẩm nhiệm vụ, Rương đưa thư, Tiêu Kiếp Tán, Túi Kim Xà, hai rương Năng động, 25 khắc bản Văn Sức, Lưu Kim, Thiên Văn Thạch, Thiên Kiêu Lệnh, hai Thái Nhất quyển, tám phụ liệu Chiết Xung Xã, hai rương Sao chép Kiếm Đãng, Thiết Tinh cấp 1 và cấp 3, Ma Tinh, hai Hoàng Kim Đại Hồng Bao, Cổ Linh Thạch, Thái Nhất Lệnh, Thiên Cang Lệnh, Thiên Môn Kim Lệnh, Hỏa Phụng Linh");
+            Assert.AreEqual(98, ItemLooks.GOODS_LOOKS.Count, "23 dòng của bảng mục 4, hai món đan ủy thác, ba loại hạt giống, Anh Hùng Thiếp, ba vật phẩm nhiệm vụ, Rương đưa thư, Tiêu Kiếp Tán, Túi Kim Xà, hai rương Năng động, 25 khắc bản Văn Sức, Lưu Kim, Thiên Văn Thạch, Thiên Kiêu Lệnh, hai Thái Nhất quyển, tám phụ liệu Chiết Xung Xã, hai rương Sao chép Kiếm Đãng, Thiết Tinh cấp 1 và cấp 3, Ma Tinh, hai Hoàng Kim Đại Hồng Bao, Cổ Linh Thạch, Thái Nhất Lệnh, Thiên Cang Lệnh, Thiên Môn Kim Lệnh, Hỏa Phụng Linh, 11 nguyên liệu nâng đồ chiến trường");
             // Hai món đan ủy thác: tên, lời dẫn, tranh của agent thiết kế; tên món trùng tên hiển thị nên thẻ không có dòng "Loại"
             var bc = ItemLooks.GOODS_LOOKS[Economy.PILL]; var dbc = ItemLooks.GOODS_LOOKS[Economy.PILL_DAI];
             Assert.IsTrue(bc.Name == "Bạch Câu Hoàn" && bc.Kind == bc.Name && bc.Quality == 2 && !bc.NoGrade, "Bạch Câu Hoàn");
@@ -109,7 +109,7 @@ namespace LacKiem.Tests
             var ids = new List<string>();
             foreach (var kv in ItemLooks.GOODS_LOOKS) ids.Add(kv.Value.Art);
             foreach (var m in ItemLooks.MAT_TICH_LOOKS) ids.Add(m.Art);
-            Assert.AreEqual(92, ids.Count, "28 tranh của đợt đầu, hai món đan ủy thác, ba loại hạt giống, Anh Hùng Thiếp, ba vật phẩm nhiệm vụ, Rương đưa thư, Tiêu Kiếp Tán, hai rương Năng động, Túi Kim Xà, 27 món Văn Sức, Thiên Kiêu Lệnh, hai Thái Nhất quyển, tám phụ liệu Chiết Xung Xã, hai rương Sao chép Kiếm Đãng, Thiết Tinh cấp 1 và cấp 3, Ma Tinh, hai Hoàng Kim Đại Hồng Bao, Cổ Linh Thạch, Thái Nhất Lệnh, Thiên Cang Lệnh, Thiên Môn Kim Lệnh, Hỏa Phụng Linh (icon gốc JX2)");
+            Assert.AreEqual(103, ids.Count, "28 tranh của đợt đầu, hai món đan ủy thác, ba loại hạt giống, Anh Hùng Thiếp, ba vật phẩm nhiệm vụ, Rương đưa thư, Tiêu Kiếp Tán, hai rương Năng động, Túi Kim Xà, 27 món Văn Sức, Thiên Kiêu Lệnh, hai Thái Nhất quyển, tám phụ liệu Chiết Xung Xã, hai rương Sao chép Kiếm Đãng, Thiết Tinh cấp 1 và cấp 3, Ma Tinh, hai Hoàng Kim Đại Hồng Bao, Cổ Linh Thạch, Thái Nhất Lệnh, Thiên Cang Lệnh, Thiên Môn Kim Lệnh, Hỏa Phụng Linh, 11 nguyên liệu nâng đồ chiến trường (icon gốc JX2)");
             foreach (var id in ids)
             {
                 // Vật phẩm nhiệm vụ (Bánh Ngô, Linh Phù Chỉ, Chu Sa), Rương Đưa Thư, Tiêu Kiếp Tán dùng icon gốc JX2 (atlas Jx2Data/goods-icons.png, ngoài git);
@@ -178,6 +178,8 @@ namespace LacKiem.Tests
                 (ThuongHai.TKL, 40),
                 // Hoàng Kim Đại Hồng Bao (trống): 20 xu (ib.txt dòng 147) × 2
                 (TrangBiBo.HB_TRONG, 40),
+                // Nguyên liệu nâng đồ chiến trường: Túi Thiên Thạch Tinh Thạch 1.800 xu, Cửu Thiên 3.000, Bạch Kim Hồng Bao trống 80, Định Hồn 2.000, Ngân Phiếu 1.000 (× 2)
+                (TrangBiBoCt.TUI_TTTT, 3600), (TrangBiBoCt.CUU_THIEN, 6000), (TrangBiBoCt.BKHB_TRONG, 160), (TrangBiBoCt.DINH_HON, 4000), (TrangBiBoCt.NGAN_PHIEU, 2000),
             };
             foreach (var (id, price) in lsT)
             {
@@ -310,7 +312,7 @@ namespace LacKiem.Tests
             Assert.AreEqual("Công dụng sẽ mở ở bản sau.", Shops.UseLine("bua_x2_kn", false));
             Assert.IsTrue(Shops.Usable(Economy.PILL) && Shops.Usable(Economy.PILL_DAI) && !Shops.Usable("loi_luan_hoi") && Shops.Usable("tu_chan_yeu_quyet") && Shops.Usable("dai_nhan_sam") && !Shops.Usable("nu_oa_tinh_thach"));
             // Danh sách món cho Túi đồ: món đang bán trừ ngựa, rồi món của hai quầy cũ (người đã mua vẫn thấy); không lặp, đan ủy thác đứng đầu
-            Assert.AreEqual(85, Shops.HELD.Length, "21 món của tài liệu thiết kế, hai món đan, ba loại hạt giống, Anh Hùng Thiếp, ba vật phẩm nhiệm vụ, Rương đưa thư, Tiêu Kiếp Tán, Túi Kim Xà, hai rương Năng động, 25 khắc bản Văn Sức, Lưu Kim, Thiên Văn Thạch, Thiên Kiêu Lệnh, hai Thái Nhất quyển, tám phụ liệu Chiết Xung Xã, hai rương Sao chép Kiếm Đãng, Thiết Tinh cấp 1 và cấp 3, Ma Tinh, hai Hoàng Kim Đại Hồng Bao, Cổ Linh Thạch, Thái Nhất Lệnh, Thiên Cang Lệnh, Thiên Môn Kim Lệnh, Hỏa Phụng Linh");
+            Assert.AreEqual(96, Shops.HELD.Length, "21 món của tài liệu thiết kế, hai món đan, ba loại hạt giống, Anh Hùng Thiếp, ba vật phẩm nhiệm vụ, Rương đưa thư, Tiêu Kiếp Tán, Túi Kim Xà, hai rương Năng động, 25 khắc bản Văn Sức, Lưu Kim, Thiên Văn Thạch, Thiên Kiêu Lệnh, hai Thái Nhất quyển, tám phụ liệu Chiết Xung Xã, hai rương Sao chép Kiếm Đãng, Thiết Tinh cấp 1 và cấp 3, Ma Tinh, hai Hoàng Kim Đại Hồng Bao, Cổ Linh Thạch, Thái Nhất Lệnh, Thiên Cang Lệnh, Thiên Môn Kim Lệnh, Hỏa Phụng Linh, 11 nguyên liệu nâng đồ chiến trường");
             Assert.AreEqual("Dùng: giảm 1 điểm PK.", Shops.UseLine(GiangHo.PK_PILL, true)); Assert.IsTrue(Shops.Usable(GiangHo.PK_PILL));
             // Giá in bằng tiền của game (2 vàng JX2 là 200 bạc), cùng cách in với bảng Hành Cước
             Assert.AreEqual("Đổi yếu quyết ở Hành Cước Thương Nhân (Biện Kinh, Tương Dương, Thành Đô, từ 18 giờ): 2 tấm và 200 bạc một cuốn.", Shops.UseLine("lenh_bai_vodang", false));
