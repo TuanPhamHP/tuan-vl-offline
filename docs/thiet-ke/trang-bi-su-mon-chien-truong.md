@@ -1,0 +1,128 @@
+# Trang bị theo bộ: dòng Sư môn và dòng Chiến trường
+
+Chủ dự án giao ngày 25/12/2026: làm đầy đủ hai dòng trang bị theo bộ của JX2, dòng **Sư môn** (师门装备) và dòng **Chiến trường Tống Liêu** (宋辽战场装备). Phân vân thì theo JX2 server nguyên bản.
+
+## 0. Nguồn và cách đọc
+
+- **[S] Source server offline** `~/personal/jx2offline_tuan/extract/server`: bảng đồ `settings/item/*.txt`, bộ `suit_attribute.txt`, dòng `item_attribute.txt`, `item_inhesion_attr.txt`, cửa hàng `settings/buysell.txt` + `goods.txt`, script sư môn, chiến trường, thợ rèn. Kết quả trích (bảng TSV đã giải trị, luật kèm tệp:dòng, script trích) lưu ở `~/personal/jx2-combat-formula/research/trang-bi-bo/` (`res-sumon/`, `res-chientruong/`).
+- **[V] Tài liệu chủ dự án** `~/Downloads/mock/files/lackiem/12-trang-bi-su-mon-chien-truong.md` (bản VNG mới, đối chiếu CN).
+- **[W] Tra web** (`res-web/` trong cùng thư mục nghiên cứu): bù chỗ server không có.
+- **[Đ] Quyết định** khi đưa vào game.
+
+Bản server là bản Shiina 2022 có sửa tới 11/2024, cũ hơn bản VNG: không có Thiên Dực, không có công thức 100% "Kim + Cang" 2021–2026, không có sư môn mới 2019 (chỉ có bảng đổi Ẩm Huyết → Sát Tinh).
+
+**Sửa một chỗ của tài liệu [V]:** câu "không có mặc 2/4 món kích hoạt thuộc tính" không đúng. Server có bảng bộ cho cả hai dòng (`suit_attribute.txt`), tooltip VNG cũng ghi "(k/7)", "(k/8)" món [W]. Số món cần để bật từng dòng bộ nằm trong engine, không có trong bảng hay script; game giữ luật đã chốt (`Jx2Attrs.SuitOn`: từ 2 món, số dòng bật tỉ lệ với số món, đủ bộ bật hết).
+
+## 1. Luật chung
+
+- **Thang bậc [S][V]:** mỗi dòng là một thang, bậc sau mua hoặc nâng từ bậc trước. Sức mạnh đến từ dòng cố định của từng món cộng dòng thưởng bộ. Từ Hỏa Phụng (chiến trường) và bộ 3 (sư môn), dòng thưởng bộ có dòng riêng của hệ phái: đây chính là "dòng ẩn hỗ trợ hệ phái" mà VNG nói tới, không có bảng dòng ẩn riêng.
+- **Trị số theo server [Đ]:** đồ hai dòng này lấy đúng trị của bảng chia 10 như engine (dòng cố định và dòng bộ), không qua đường cong của đồ ngẫu nhiên (`FIXED_K`, `SET_K` 0,6). Cùng cách với Kim Xà, Văn Sức, Thương Hải Châu. Lý do: điểm tiềm năng của game đã theo JX2 (3 + ⌊cấp/10⌋ điểm mỗi cấp, trần 350, tổng 999; `van-suc.md` mục 7), nên dòng "Nội công +20" của bộ 4 phải ra đúng +20 thay vì số theo đường cong (bộ 1 "Nội công +10" theo đường cong chỉ ra khoảng +4). Đồ rơi ngẫu nhiên giữ đường cong như cũ.
+- **Không rơi ngẫu nhiên [S]:** đồ hai dòng không rơi từ quái, không có ở chợ, sạp, đấu giá của bot giang hồ; chỉ có qua đúng nguồn của mục 2.3 và 3.4.
+- **Mất khi nâng [S][V]:** nâng bậc thường ra +0 (vài công thức ra +6, +7 hay giữ cường hóa, ghi ở từng công thức); món ra mất khảm và Định Hồn (game chưa có hai thứ này).
+- **Món mua bằng điểm, đổi bằng điểm không khóa giao dịch** theo bảng đồ (cột "Đã khóa" của server) — game chưa áp khóa giao dịch đồ JX2, để sau.
+
+## 2. Dòng Sư môn
+
+### 2.1 Năm bộ [S]
+
+Server có **5 bộ, không có bộ 6** (tài liệu VNG ghi bộ 6 theo bản CN). Mỗi hệ phái, mỗi dáng có đồ riêng; 2.178 món cho 22 hệ phái. Mã món: particular = mã lưu phái × 100 + (bộ − 1) × 10 + dáng (Nga My dáng − 2; hệ phái mới, Nhậm Hiệp, Kiếm Tôn đánh số khác). Game đã có 1.089 món (dáng 1, 3) trong `Jx2Data/items.tsv` kèm dòng và bộ.
+
+| Bộ | Ví dụ (Thiếu Lâm Tục gia / Võ Đang Đạo gia) | Ô | Cấp | Điểm sư môn để mặc (`CanEquip`) | Dòng bộ |
+|---|---|---|---|---|---|
+| 1 | Hành Giả / Thanh Tu | nón, áo, quần, vũ khí | 10 | áo 200 | 3 |
+| 2 | Hỗn Nguyên / Nhập Quan | thêm 1 ngọc bội | 50 | áo, quần 500 | 4 |
+| 3 | Phục Ma Kim Cang / Tứ Tượng | nón, áo, quần, ngọc bội 1, 2, vũ khí | 75–78 | nón, áo, ngọc bội 1, vũ khí 4000 | 5 |
+| 4 | Bát Bộ Thiên Long / Chưởng Kinh Thanh Quang | 6 ô | 79 (client 80) | mọi ô 10000 | 5 |
+| 5 | Đạt Ma Thủ Tọa Đế Thích / Thượng Thanh Thần Không | 6 ô | 79 (client 80) | mọi ô 12000 | 5 |
+
+Ngưỡng lấy từ script gắn vào cột "File gốc" của món (`script/online/shimenrenwu/item/shengwangxianzhi1..6.lua`: 200, 500, 4000, 9000 (không món nào dùng), 10000, 12000), kiểm điểm cống hiến sư môn tích lũy (task 336). Game dùng `Char.Sumon.Pts` (điểm tích lũy, không giảm khi tiêu).
+
+Chỉ số: bộ 1–2 thiên về sinh lực, điểm tiềm năng; bộ 3 thêm dòng kích hoạt khi đánh trúng (giảm tiềm năng địch, làm chậm); bộ 4–5 có tốc xuất chiêu 18–20%, chí mạng 10–15%. Bảng đủ ở `res-sumon/sumon_items.tsv`, `sumon_suits.tsv`.
+
+### 2.2 Điểm sư môn [S] so với game
+
+| | Server | Game hiện tại |
+|---|---|---|
+| Mỗi việc | sơ cấp 6, trung cấp 8, cao cấp 10 (cột TaskContribute) | 10, khép vòng 10 việc thêm 50 (`Economy.SUMON_*`) |
+| Trần mỗi ngày | 500 (sơ, trung cấp), 1000 (cao cấp), mọi cấp | chưa có |
+| Lệnh bài sư môn | thưởng 1 lệnh bài mỗi khi tích thêm 50 điểm, không trừ điểm | đã như vậy (`HanhCuoc.CARD_PTS`) |
+| Danh hiệu | mua bằng vật phẩm, server không mở | 7 bậc theo điểm tích lũy (`Points.SUMON_TITLES`) |
+
+**[Đ]** Giữ cách tính điểm của game (đã chốt ở `nhiem-vu-v2.md`); thêm trần ngày theo server (1000 điểm) ở vòng sư môn nếu sim cho thấy auto vượt. Điểm sư môn là **điều kiện mua và mặc, không phải giá** [S: mua bộ 3 cần 4000, mặc bộ 3 cũng cần 4000; nếu trừ thì mua xong không mặc được].
+
+### 2.3 Cách có đồ
+
+| Nguồn | Server | Game |
+|---|---|---|
+| Vào hệ phái | tặng nguyên bộ 1: nón, áo, quần, vũ khí (`faction_master_main.lua` `join_route_main`) [S] | **[Đ] làm**: thay vũ khí bái sư hiện tại bằng bộ 1 của nhánh, đúng dáng |
+| Cửa hàng phái, 3 bậc | NPC bán đồ của phái (Tổ Văn Đạt, Yên Như, Diệp Tử Hinh, Đường Thiên Hải, Dương Bài Phong…), trả bằng **tiền**, điểm là điều kiện [S] | **[Đ] làm** ở Sứ giả môn phái (game chưa nạp bản đồ phái): đủ hàng và giá của `buysell.txt` + `goods.txt` |
+| Rương Boss sư môn | nón bộ 3 0,3%, ngọc bội 1 bộ 3 0,5%, quần bộ 2 1,6% mỗi rương, mỗi ngày nhặt 1 [S] | vòng sau (game chưa có Boss sư môn); tới lúc đó bộ 3 chỉ đủ 4/6 ô |
+| Kỹ năng sống | áo, vũ khí bộ 1–3 theo công thức may, rèn [S] | **[Đ]** game chưa có kỹ năng sống: cửa hàng bán thẳng áo, vũ khí bộ 3 với giá của công thức (600 và 1000 vàng), như cách vật phẩm nhiệm vụ làm từ kỹ năng sống được bán ở Ngự Các khóa |
+| Nâng bộ 3 → 4 | Đệ tử thợ rèn Lưu: món bộ 3 +7 + 4 Nữ Oa + 12 Hoàng Kim Đại Hồng Bao + 1100 vàng (ngọc bội: 1 + 15, không cần +7; vũ khí: 1 + 20), 100%, ra +0 [S; menu server đang comment, VNG có] | vòng sau, cần nguyên liệu Hoàng Kim Đại Hồng Bao |
+| Bộ 4, 5 đổi | Tụ Bảo Thương Nhân: bộ 4 300 Cổ Linh Thạch (vũ khí 375), bộ 5 600 (725), hoặc Ma Tinh + tiền [S] | vòng sau, cần nguồn Cổ Linh Thạch |
+| Sư Môn Mật Thất | 81 ải, vé 1 lệnh bài, tín vật đổi bộ 4, 5 [S; server tắt `do return end`] | không làm (server tắt) |
+
+Cửa hàng phái [S] (giá vàng, 1 vàng = 10.000 đồng):
+
+| Bậc | Hàng | Giá | Điểm sư môn cần |
+|---|---|---|---|
+| Giang hồ tân thủ | bộ 1: vũ khí 5, quần 7, nón 10, áo 0,4 | — | 0 (hệ phái mới 60) |
+| Võ lâm cao thủ | bộ 2 đủ 5 ô | 9 mỗi món | 150 |
+| Tuyệt thế cao thủ | bộ 3: quần 500, ngọc bội 2 800; áo 600, vũ khí 1000 [Đ thay công thức]; hệ phái mới bán đủ bộ 3 | 1200 mỗi món (hệ mới) | 4000 (hệ mới 1000) |
+
+## 3. Dòng Chiến trường
+
+### 3.1 Các bậc có trong server [S]
+
+| # | Bậc | Nhánh, số món | Cấp | Yêu cầu mặc (script) |
+|---|---|---|---|---|
+| 1 | Đô Thống | khôi, bào, phục (3) | 75 | quân hàm ≥ Đô thống, đúng phe |
+| 2 | Tiên Phong | hiệu kỳ, hiệu phù (2) | 77 | quân hàm ≥ Tiên phong, đúng phe |
+| 3 | Tướng Quân | khôi, bào, phục, lệnh bài, cờ lệnh, lệnh phù (6) | 80 | quân hàm ≥ Tướng quân, đúng phe |
+| 4 | Nguyên Soái | 7 (thêm soái kỳ) | 80 | quân hàm Nguyên soái, đúng phe |
+| 5–9 | Ngự Long/Thiệu Thánh NS, Ngự Long/Chiêu Thánh NS, Thiên Chi TQ, Đại Tống/Đại Liêu NS, Ngự Long TQ | 6 / 7 | 80 | như bậc gốc |
+| 10 | Thương Ưng: Đô Thống, Tiên Phong, Tướng, Soái | 3 / 2 / 6 / 7 | 75–80 | như bậc gốc |
+| 11 | Lôi Hổ: Dũng Sĩ, Tướng, Soái | 5 / 6 / 7 | 75–80 | Dũng Sĩ: công trạng ≥ 120.000; Tướng, Soái: script đã comment, mặc tự do |
+| 12 | Hỏa Phụng | Tướng 6 + vũ khí, Soái 7 + vũ khí (Sơ, Trung, Cao), theo 22 lưu phái | 690 | mặc tự do (script comment); thẻ đồ ghi "Tướng quân hoặc 2.000.000 / Nguyên soái hoặc 6.000.000" |
+| 13–16 | Thanh Long, Uy Hổ, Chu Tước, Thần Ưng | như Hỏa Phụng | 790 | như Hỏa Phụng; server không có đường nhận |
+| — | Kim Xà Tướng/NS (áo choàng, huy chương, chiến hài) | 3 | 99 | quân hàm |
+
+Không có Thiên Dực, Huyền Vũ, Hãn Vũ. Bậc 1–4 không có vũ khí; từ Hỏa Phụng có vũ khí theo lưu phái. Cấp 690 là "Phục sinh 1 cấp 90", 790 là "Phục sinh 2 cấp 90" (`gf_GetTransLevel` = số lượt × 100 + cấp).
+
+Bộ: bậc 1–11 dùng chung cho mọi lưu phái (Đô Thống: độ bền tự hồi + tránh trạng thái phụ; Lôi Hổ Soái: sinh lực 8000, giảm thời gian thọ thương 75%, giảm thọ thương 25%, kháng tất cả 100); từ Hỏa Phụng mỗi lưu phái một bộ riêng, 5 dòng, gồm 2–3 dòng riêng hệ phái (dòng công theo kiểu sát thương, từ Thanh Long thêm Phá Địch, dòng chỉnh chiêu kiểu "+30% sát thương ba chiêu"). Đồ Soái có dòng hào quang cho đồng đội (`state_diffuse_skill_effect`). Bảng đủ ở `res-chientruong/ct_items.tsv`, `ct_suits.tsv`, `ct_hidden.tsv`.
+
+### 3.2 Công trạng, quân hàm, điểm tích lũy [S]
+
+- **Biến:** công trạng (task 701, dấu theo phe), quân hàm (704), điểm tích lũy chiến trường tiêu được (707). Game đã có `Char.Merit`, `MeritSpend`, `Side`.
+- **Quân hàm [S]:** mỗi phe xếp hạng công trạng tuần, lấp 1 Nguyên soái (≥ 250.000), 8 Tướng quân (≥ 120.000), 10 Tiên phong (≥ 80.000); ngoài 19 người đó thì Đô thống ≥ 50.000, Hiệu úy ≥ 15.000. Có "quân hàm vĩnh viễn" theo số lần từng giữ. Suy giảm 1/8 mỗi tuần trên 80.000 [V] không có trong script (do engine), không kiểm được.
+- **[Đ] Game:** quân hàm theo mốc công trạng của server (bỏ phần lấp theo hạng vì phe chỉ có người chơi và bot): Hiệu úy 15.000, Đô thống 50.000, Tiên phong 80.000, Tướng quân 120.000, Nguyên soái 250.000; tên theo server. Thay mốc cũ của game (500 … 40.000, chủ dự án duyệt 20/12/2026 khi công trạng chỉ có từ lôi đài). Chưa làm suy giảm tuần.
+- **Điểm mỗi trận [S]** (`newbattles/functions.lua`, `battlepoint_head.lua`): mỗi điểm cá nhân trong trận cộng cùng lúc vào điểm trận, công trạng và điểm tích lũy: giết lính 1, Hiệu úy 2, Đô thống 3, Tiên phong NPC 15, Tướng quân NPC 20, Nguyên soái NPC 30, cứu nạn dân 2; giết người theo quân hàm 1/2/3/6/10/15. Bị giết trừ ⌈điểm/3⌉ công trạng. Cuối trận: điểm thắng/hòa/thua 600/400/200 × hệ số; **thưởng công trạng = 3 × min(1000, điểm trận + điểm thắng thua)**, điểm tích lũy cùng phần đó (trần 1000). Quân Công Chương nhân công trạng ×2/5/10/14. Mỗi trận 0–5 Huân chương anh hùng.
+- **Đổi đồ bằng điểm [S]** (NPC báo danh, `newbattles/battleaward.lua`), mỗi món, cần quân hàm và đúng phe:
+
+| Bộ | Quân hàm | Điểm tích lũy | Vàng | Nữ Oa Tinh Thạch |
+|---|---|---|---|---|
+| Đô Thống | ≥ Đô thống | 15.000 | 500 | 1 |
+| Tiên Phong | ≥ Tiên phong | 30.000 | 1.300 | 4 |
+| Tướng Quân | ≥ Tướng quân | 60.000 | 2.500 | 10 |
+| Nguyên Soái | Nguyên soái | 100.000 | 4.000 | 20 |
+
+### 3.3 Nâng bậc [S]
+
+Đệ tử thợ rèn Lưu (Tương Dương) và Hỏa Phụng Tử (Tuyền Châu); chi tiết 53 công thức ở `res-chientruong/ct_upgrades.tsv` (còn dùng hay đã comment trên server). Các công thức còn dùng: Tướng Quân / Thiên Chi / Ngự Long +13 → Thương Ưng TQ (100%, Cang + Kim); NS → Ngự Long/Thiệu Thánh → Chiêu Thánh (tỉ lệ) → Đại NS (100%); Đại NS +13 → Thương Ưng NS, → Lôi Hổ NS (200 Huân chương anh hùng + 16 Cửu Thiên + 120.000 điểm); Hỏa Phụng từ Lôi Hổ +7 (1 Hỏa Phụng Linh + 2 Cang + 4 Kim + 40 Thái Nhất, 10% nón áo quần, 5% trang sức, thất bại trả lại món + 1 Tinh Hoa); đổi phe đồ. Các nguyên liệu này game chưa có.
+
+## 4. Kế hoạch
+
+| Vòng | Nội dung | Ảnh hưởng sim |
+|---|---|---|
+| **1. Nền** | Bộ sinh gắn dòng (sư môn bộ 1–5, chiến trường bậc), yêu cầu mặc (điểm sư môn, quân hàm, phe, công trạng) vào `items.tsv`; bỏ đồ hai dòng khỏi đồ rơi ngẫu nhiên và chợ bot; `EquipWhy`; trị số theo server cho đồ hai dòng; dòng bộ kích hoạt khi đánh trúng có tác dụng; dòng bộ chưa có loại hiệu ứng (tốc di chuyển, xác suất xuất chiêu) quy cho bộ | có (đồ rơi đổi) |
+| **2. Sư môn** | Bộ 1 khi vào hệ phái; cửa hàng phái 3 bậc ở Sứ giả môn phái (giá, điều kiện theo server); thẻ đồ ghi điều kiện; khối bộ đồ ở bảng Nhân vật | có (bộ 1 lúc bái sư) |
+| **3. Chiến trường** | Điểm, công trạng, điểm tích lũy theo công thức server khi xong trận; quân hàm theo mốc server; đổi Đô Thống, Tiên Phong, Tướng Quân, Nguyên Soái ở NPC báo danh | ít (auto không vào chiến trường) |
+| **4. Nâng bậc, bậc cao** | Nguyên liệu (Hoàng Kim Đại Hồng Bao, Thiên Cang Lệnh, Thiên Môn Kim Lệnh, Cổ Linh Thạch, Huân chương anh hùng, Cửu Thiên Vô Cực Đơn, Phi Yên Thạch, Thái Nhất Lệnh, Hỏa Phụng Linh) và nguồn của chúng; nâng bộ 3 → 4, đổi bộ 4/5; chuỗi nâng chiến trường; Hỏa Phụng trở lên (cấp 690/790 quy sang trùng sinh); Boss sư môn | tùy |
+
+## 5. Chưa làm, chờ sau
+
+- Số món bật từng dòng bộ theo engine (không đọc được); giữ `SuitOn`.
+- Suy giảm công trạng tuần; quân hàm lấp theo hạng; quân hàm vĩnh viễn; tiến cử.
+- Khảm đá, Định Hồn; khóa giao dịch đồ JX2.
+- Sư Môn Mật Thất (server tắt); sư môn mới 2019 (server không có nhiệm vụ).
+- Thiên Dực và các công thức VNG 2021–2026 (server không có).
