@@ -87,7 +87,8 @@ namespace LacKiem.Sim
                 {
                     if (Pcs.Count >= GhViewCap) return;
                     if (pass == 0 && stalls >= stallCap) break;
-                    if (!g.On || g.S.Map != here || g.Stall != (pass == 0) || GhInParty(g)) continue;
+                    // Người của đám đông boss thế giới do WbCrowdSync dựng quanh boss (Game.WorldBoss.Crowd.cs)
+                    if (!g.On || g.S.Map != here || g.Stall != (pass == 0) || GhInParty(g) || WbHolds(g)) continue;
                     bool has = false; foreach (var s in pcs.Values) if (s.G == g) { has = true; break; }
                     if (!has) { PcSpawn(g); if (pass == 0) stalls++; }
                 }
@@ -97,7 +98,8 @@ namespace LacKiem.Sim
         void PcSpawn(GhLive g, Pt fixedAt = null)
         {
             var d = g.Def; double lv = Math.Max(1, Math.Floor(g.S.Lvl));
-            var at = fixedAt ?? (g.Stall ? StallSpot(d) : PcSpot(lv, out _, out _)); if (at == null) return;
+            // Người của đám đông boss thế giới hiện thân quanh boss (Game.WorldBoss.Crowd.cs)
+            var at = fixedAt ?? WbSpotFor(g) ?? (g.Stall ? StallSpot(d) : PcSpot(lv, out _, out _)); if (at == null) return;
             double ax = at.X, ay = at.Y; if (!g.Stall) PcSpot(lv, out ax, out ay, at);
             var kit = new List<SkillDef>(); var c = PcChar(d, lv, kit);
             var st = Chars.CalcStats(c);
@@ -225,6 +227,8 @@ namespace LacKiem.Sim
         /// <summary>Quái bot này đánh: con đang đánh nó, con nó đang đánh dở, rồi con gần mốc chưa ai đánh; bot hiếu chiến, cay cú có lúc cướp quái người chơi đang đánh</summary>
         Actor PcTarget(Actor a, PcState s)
         {
+            // Người của đám đông boss thế giới chỉ đánh boss thế giới
+            var wbt = WbPcTarget(s); if (wbt != null) { a.Target = wbt.Id; return wbt; }
             // Boss map ra mà đủ cấp, trong tầm thì kéo tới đánh (tranh boss với người chơi như người thật)
             var boss = PcBoss(a); if (boss != null) { a.Target = boss.Id; return boss; }
             Actor cur = Tr(a.Target) ? MobAlive(a.Target) : null;
@@ -322,6 +326,8 @@ namespace LacKiem.Sim
                     if (ghClock >= pkHintAt) { pkHintAt = ghClock + GiangHo.PK_HINT_S; Log($"{s.G.Def.Name} ({PkModeName(BotPkMode(s.G.Def))}) đang đánh bạn, đánh trả được.", "bad"); }
                 }
                 if (s.Hostile) { PcFight(a, s, dt); continue; }
+                // Boss thế giới đã gục: người của đám đông chạy tới hộp, dạo quanh xác
+                if (WbPcTick(a, s, dt)) continue;
                 if (s.Tree != null && Map.Def.Town == true) { PcHarvest(a, s, dt); continue; }
                 var t = Map.Def.Town == true ? null : PcTarget(a, s);
                 if (t == null) { a.Target = 0; PcWander(a, s, dt); continue; }

@@ -32,7 +32,7 @@ namespace LacKiem.Bot
 
     public class PerHourR { public double Xp, Money, Kills; }
 
-    public class Bot
+    public partial class Bot
     {
         sealed class BanT { public double Pow, At; }
         /// <summary>Việc cần gặp NPC: Map là thành NPC đứng, Quest là nhiệm vụ của việc này</summary>
@@ -103,7 +103,8 @@ namespace LacKiem.Bot
             if (e.T == "kill") s.Kills++;
             if (e is DeathEvent de)
             {
-                s.Deaths++; deathsAt.Add(G.C.Clock); var ban = new BanT { Pow = Chars.CharPower(G.C) * 1.1, At = G.C.Clock + 1500 };
+                // Chết ở boss thế giới tính riêng (Bot.WorldBoss.cs), không đẩy auto sang bãi dễ hay tự tắt
+                s.Deaths++; if (WbFighting) WbDied(); else deathsAt.Add(G.C.Clock); var ban = new BanT { Pow = Chars.CharPower(G.C) * 1.1, At = G.C.Clock + 1500 };
                 if (G.Map.Def.Boss != null && de.By == World.MOBS[G.Map.Def.Boss.Mob]?.Name) bossBan[G.Map.Def.Boss.Mob] = ban;
                 if (G.Qobjs.Exists(o => o.Kind == "elite" && o.Name == de.By)) bossBan[de.By] = ban;
             }
@@ -140,6 +141,8 @@ namespace LacKiem.Bot
             if (Skills.NeedBranch(c.Sect, c.Branch)) g.ChooseBranch(PickBranch(c.Sect));
             Grow(); Ride();
             if (SongHold(dt) || StayHold() || DanceHold(dt)) return;
+            // Boss thế giới (Bot.WorldBoss.cs): đủ điều kiện thì tới đánh, mở hộp, xong thì quay lại
+            if (WbHold(dt)) return;
             if (Simple) { ThinkSimple(dt); return; }
             if (Hunt) { ThinkHunt(dt); return; }
             WatchSide(dt); WatchSect(dt);

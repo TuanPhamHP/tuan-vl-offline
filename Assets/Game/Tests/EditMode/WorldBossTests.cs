@@ -122,7 +122,8 @@ namespace LacKiem.Tests
         static Game NewGame(double epoch, bool on = true)
         {
             var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g = new Game(c, 5); g.Events.Clear();
-            c.Epoch = epoch; g.WbOn = on; return g;
+            // Đám đông ảo (vòng B6) tắt để soát luật lịch, thân boss, sổ sát thương riêng; đám đông có test ở WorldBossCrowdTests
+            c.Epoch = epoch; g.WbOn = on; g.WbCrowdForce = -1; return g;
         }
         /// <summary>Chạy một nhịp, trả các dòng tin kênh Hệ thống</summary>
         static List<string> Step(Game g)
@@ -162,7 +163,7 @@ namespace LacKiem.Tests
             Assert.AreEqual(w.Key, g.C.Mats[Game.WB_DONE]); Assert.AreEqual(0, g.WbLeft);
             Assert.IsNull(g.Wb, "ra khỏi khung giờ thì bỏ đợt");
             // Mở lại game giữa đợt đã xong thì boss không ra lại
-            var h = new Game(g.C, 6); h.WbOn = true; g.C.Epoch = At(2026, 12, 25, 14, 40); h.Events.Clear();
+            var h = new Game(g.C, 6) { WbCrowdForce = -1 }; h.WbOn = true; g.C.Epoch = At(2026, 12, 25, 14, 40); h.Events.Clear();
             for (int i = 0; i < 5; i++) Assert.IsEmpty(Step(h)); Assert.IsNull(h.Wb);
             // Đợt tối cùng ngày vẫn ra, hạt giống theo giờ 21
             g.C.Epoch = At(2026, 12, 25, 21, 30); Step(h);

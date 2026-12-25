@@ -137,7 +137,8 @@ namespace LacKiem.Sim
                 double p = GiangHo.OnlineP(d, now), len = GiangHo.SESSION_MIN[d.Kind] * 60;
                 if (g.On)
                 {
-                    if (GhNext() < 1 - Math.Exp(-dt / len)) { GhLogout(g, true); continue; }
+                    // Đang đánh boss thế giới (đám đông, Game.WorldBoss.Crowd.cs) thì ở lại tới khi xong đợt
+                    if (!WbHolds(g) && GhNext() < 1 - Math.Exp(-dt / len)) { GhLogout(g, true); continue; }
                     double before = g.S.Lvl; GhGrow(g, dt / 3600);
                     if (Math.Floor(g.S.Lvl / 10) > Math.Floor(before / 10) && g.S.Lvl >= 20) GhSys(g, "lvl");
                     g.ActT -= dt; if (g.ActT <= 0) GhPickAct(g);

@@ -80,7 +80,7 @@ namespace LacKiem.Tests
         public void DocPhanTramBossTheGioi()
         {
             var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g = new Game(c, 5);
-            c.Epoch = new DateTimeOffset(2026, 12, 25, 14, 29, 59, TimeSpan.FromHours(7)).ToUnixTimeMilliseconds(); g.WbOn = true;
+            c.Epoch = new DateTimeOffset(2026, 12, 25, 14, 29, 59, TimeSpan.FromHours(7)).ToUnixTimeMilliseconds(); g.WbOn = true; g.WbCrowdForce = -1;
             g.Enter(WorldBoss.BOSSES[WorldBoss.Pick(2026122514).Boss].Map); Run(g, 1.5);
             var m = g.WbBody(); Assert.IsNotNull(m);
             m.Buffs.Add(new Buff { Id = "thu_doc", Name = "Độc thử", T = 10, Dur = 10, DpsHpP = 0.05, Good = false });

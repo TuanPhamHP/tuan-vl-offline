@@ -25,7 +25,7 @@ namespace LacKiem.Tests
         static Game OnBossMap(bool inv = true)
         {
             var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g = new Game(c, 5);
-            c.Epoch = At(2026, 12, 25, 14, 29, 59); g.WbOn = true;
+            c.Epoch = At(2026, 12, 25, 14, 29, 59); g.WbOn = true; g.WbCrowdForce = -1;
             Assert.IsTrue(g.TestBoost("vodang")); c.Lvl = 90; g.Refresh(); g.Events.Clear();
             if (inv) g.Player.Buffs.Add(new Buff { Id = "thu_vo_dich", Name = "Thử", T = 1e6, Dur = 1e6, Inv = true, Good = true });
             g.Enter(WorldBoss.BOSSES[WorldBoss.Pick(2026122514).Boss].Map); g.Events.Clear();

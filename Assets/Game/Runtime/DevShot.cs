@@ -50,6 +50,11 @@ namespace LacKiem.Runtime
         float hudLeap;
         /// <summary>-lk-desk: chụp HUD và bảng ở chế độ máy tính (không bật cảm ứng, bảng là cửa sổ thường, không phải dạng tờ)</summary>
         bool hudDesk;
+        /// <summary>
+        /// -lk-wb live,dead cùng -lk-tour (mỗi mục của tour lấy một cảnh theo thứ tự, ví dụ -lk-tour jx102,jx102): cảnh boss thế giới ở map boss
+        /// đang đứng (WbSeed). Ảnh đặt tên &lt;tệp&gt;_&lt;map&gt;_wb-&lt;cảnh&gt;.png
+        /// </summary>
+        string hudWb;
 
         /// <summary>Đọc tham số dòng lệnh; trả về ô lưu muốn dùng (mặc định giữ nguyên)</summary>
         public static int Setup(App app, int slot)
@@ -85,7 +90,7 @@ namespace LacKiem.Runtime
             string fx = Arg(a, "-lk-fx"), hudShot = Arg(a, "-lk-hud");
             if (shot != null || fx != null || hudShot != null)
             {
-                var d = app.gameObject.AddComponent<DevShot>(); d.path = shot; d.auto = auto; d.map = map; d.secs = secs; d.hudOut = hudShot; d.hudPanel = Arg(a, "-lk-panel"); d.hudAim = Array.IndexOf(a, "-lk-aim") >= 0; d.hudBuffs = Array.IndexOf(a, "-lk-buffs") >= 0; d.hudTour = Arg(a, "-lk-tour"); d.hudChat = Arg(a, "-lk-chat"); d.hudGh8 = Array.IndexOf(a, "-lk-gh8") >= 0; d.hudTheLuc = Array.IndexOf(a, "-lk-theluc") >= 0; d.hudBf = Array.IndexOf(a, "-lk-bf") >= 0; d.hudGoods = Arg(a, "-lk-goods"); d.hudPk = Arg(a, "-lk-pk"); d.hudGoto = Arg(a, "-lk-goto"); d.hudParty = Array.IndexOf(a, "-lk-party") >= 0; d.hudTk = Array.IndexOf(a, "-lk-tangkiem") >= 0; if (int.TryParse(Arg(a, "-lk-tkstage"), out var tks)) d.hudTkStage = tks; if (int.TryParse(Arg(a, "-lk-zoom"), out var zi)) d.hudZoom = zi;
+                var d = app.gameObject.AddComponent<DevShot>(); d.path = shot; d.auto = auto; d.map = map; d.secs = secs; d.hudOut = hudShot; d.hudPanel = Arg(a, "-lk-panel"); d.hudAim = Array.IndexOf(a, "-lk-aim") >= 0; d.hudBuffs = Array.IndexOf(a, "-lk-buffs") >= 0; d.hudTour = Arg(a, "-lk-tour"); d.hudChat = Arg(a, "-lk-chat"); d.hudGh8 = Array.IndexOf(a, "-lk-gh8") >= 0; d.hudTheLuc = Array.IndexOf(a, "-lk-theluc") >= 0; d.hudBf = Array.IndexOf(a, "-lk-bf") >= 0; d.hudGoods = Arg(a, "-lk-goods"); d.hudPk = Arg(a, "-lk-pk"); d.hudGoto = Arg(a, "-lk-goto"); d.hudParty = Array.IndexOf(a, "-lk-party") >= 0; d.hudTk = Array.IndexOf(a, "-lk-tangkiem") >= 0; d.hudWb = Arg(a, "-lk-wb"); if (int.TryParse(Arg(a, "-lk-tkstage"), out var tks)) d.hudTkStage = tks; if (int.TryParse(Arg(a, "-lk-zoom"), out var zi)) d.hudZoom = zi;
                 // -lk-skill <id>: bảng Võ công mở ra chọn sẵn chiêu này (soi chi tiết chiêu, khối tầng)
                 if (Arg(a, "-lk-skill") is string skf) LacKiem.Runtime.UI.SkillsPanel.Focus(skf);
                 var res = Arg(a, "-lk-res")?.Split('x');
@@ -659,11 +664,13 @@ namespace LacKiem.Runtime
 #if !(UNITY_WEBGL && !UNITY_EDITOR)
             Quality.Dpr = hudDpr;
 #endif
-            app.Hud.SetTouch(true); app.View.ZoomIndex = hudZoom;
+            // -lk-desk cùng -lk-tour: HUD máy tính (không cảm ứng)
+            app.Hud.SetTouch(!hudDesk); app.View.ZoomIndex = hudZoom;
             var cam = app.View.Cam;
             var rw = new RenderTexture(hudW, hudH, 24); var ru = new RenderTexture(hudW, hudH, 24);
             cam.targetTexture = rw; app.Hud.RenderTo(ru);
             string stem = hudOut.EndsWith(".png") ? hudOut.Substring(0, hudOut.Length - 4) : hudOut;
+            int wbI = 0;
             foreach (var item in hudTour.Split(','))
             {
                 var parts = item.Split('@'); string id = parts[0], tag = parts.Length > 1 ? "_" + parts[1].Replace(':', '-') : "";
@@ -703,6 +710,8 @@ namespace LacKiem.Runtime
                 // -lk-gh8 cùng -lk-tour: dựng sẵn cảnh giang hồ vòng 8 (hảo hữu, người gặp gần đây, cây của bot vừa chín cạnh người chơi)
                 if (hudGh8) { Gh8Seed(g); yield return new WaitForSecondsRealtime(1.5f); }
                 if (hudTheLuc) { TheLucSeed(g); yield return new WaitForSecondsRealtime(0.5f); }
+                // -lk-wb live,dead cùng -lk-tour: cảnh boss thế giới (mỗi mục tour một cảnh theo thứ tự)
+                if (hudWb != null) { var wbs = hudWb.Split(','); string wm = wbs[Math.Min(wbI++, wbs.Length - 1)]; tag += "_wb-" + wm; yield return WbSeed(g, wm); }
                 if (hudBf && BfEnter(g))
                 {
                     // Chờ renderer nhận sự kiện đổi map và dựng xong nền chiến trường rồi mới chạy nhanh sim (chạy nhanh xóa sự kiện mỗi nhịp)
@@ -819,6 +828,43 @@ namespace LacKiem.Runtime
 #else
             Application.Quit();
 #endif
+        }
+
+        /// <summary>
+        /// Cảnh boss thế giới cho bản chụp (vòng B7): nhân vật cấp 90 đã vào phái, vô địch; đồng hồ giờ thật đặt vào 5 phút sau lúc ra của đợt
+        /// gần nhất có boss ở map đang đứng; đứng cạnh boss và đánh, chờ đám đông hiện thân (trần 10 trên điện thoại, 24 trên máy tính). "dead":
+        /// hạ boss rồi đứng cạnh bảo rương gần nhất. Không ghi save (ô 9)
+        /// </summary>
+        IEnumerator WbSeed(LacKiem.Sim.Game g, string mode)
+        {
+            var c = g.C;
+            if (c.Lvl < 90 || c.Sect == "tanthu") { g.TestBoost("caibang"); c.Lvl = 90; g.Refresh(); }
+            g.Player.Buffs.Add(new LacKiem.Core.Buff { Id = "shot_vo_dich", Name = "Chụp", T = 1e6, Dur = 1e6, Inv = true, Good = true });
+            g.GhViewCap = hudDesk ? 24 : 10;
+            if (g.Wb == null || g.Wb.Status != "live" || g.Wb.Boss.Map != g.Map.Def.Id)
+            {
+                double day = Economy.DayOf(c.Epoch), s = -1;
+                for (int k = 0; k < 120 && s < 0; k++)
+                    for (int i = 0; i < WorldBoss.SLOT_MIN.Length && s < 0; i++) { double st = WorldBoss.SlotStart(day + k, i); if (WorldBoss.BOSSES[WorldBoss.Pick(WorldBoss.Seed(st)).Boss].Map == g.Map.Def.Id) s = st; }
+                if (s < 0) { Debug.Log("[LK wb] map " + g.Map.Def.Id + " không có boss thế giới"); yield break; }
+                c.Mats[LacKiem.Sim.Game.WB_DONE] = 0; c.Epoch = s + 300e3;
+                float t0 = Time.realtimeSinceStartup; while (g.WbBody() == null && Time.realtimeSinceStartup - t0 < 10) yield return null;
+                var b = g.WbBody(); if (b == null) { Debug.Log("[LK wb] boss chưa có thân"); yield break; }
+                g.Player.X = g.Player.Px = b.X + 3; g.Player.Y = g.Player.Py = b.Y + 1.5; g.Player.Path.Clear();
+                yield return new WaitForSecondsRealtime(2f);
+                { float w0 = Time.realtimeSinceStartup; while (Jx2MapView.Busy && Time.realtimeSinceStartup - w0 < 15) yield return null; }
+                b = g.WbBody(); if (b != null) g.Attack(b.Id);
+                yield return new WaitForSecondsRealtime(9f);
+            }
+            if (mode == "dead")
+            {
+                var b = g.WbBody(); if (b != null) b.Hp = 1;
+                float t0 = Time.realtimeSinceStartup; while (g.Wb != null && g.Wb.Status == "live" && Time.realtimeSinceStartup - t0 < 5) yield return null;
+                g.Stop(); yield return new WaitForSecondsRealtime(1f);
+                var want = g.WbWant(); if (want != null) { g.Player.X = g.Player.Px = want.X + 1; g.Player.Y = g.Player.Py = want.Y + 0.5; g.Player.Path.Clear(); }
+                yield return new WaitForSecondsRealtime(1.5f);
+            }
+            Debug.Log($"[LK wb] {mode}: {g.Wb?.Status}, máu {g.WbBody()?.Hp}, hiện thân {g.Pcs.Count}, đám đông {g.WbCrowdHere()}, hộp {g.WbBoxesLeft(out _)}");
         }
 
         /// <summary>Cảnh soi giang hồ vòng 8: bốn hảo hữu, chín người gặp gần đây, một cây Bồ Đề Rụng Vàng của bot vừa chín cạnh người chơi (chỉ trong thành)</summary>

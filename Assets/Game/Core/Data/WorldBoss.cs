@@ -43,6 +43,11 @@ namespace LacKiem.Data
         public const double PHA_DICH = 100, VO_CU = 200, ELE_DEF = 150;
         /// <summary>Cột Bạo kích, Bạo thương trống; Chống bạo kích 50, Chống bạo thương 100 (trị thật như MobDef.AntiCrit, AntiCritD)</summary>
         public const double ANTI_CRIT = 50, ANTI_CRIT_D = 100;
+        /// <summary>
+        /// Thọ thương: cột recover_time 17 khung của cả bốn mẫu; cột skill3 là 635 "BOSS Bị động miễn dịch" cấp 20 nên giảm thời gian trúng
+        /// thương 100% (50 ở cấp 1 tới 100 ở cấp 20, như FAST_REC của Tools/Jx2Gen/gen_npcs.py), đòn thường không làm boss khựng
+        /// </summary>
+        public const double RECOVER = 17, FAST_REC = 100;
 
         /* ---------- Thưởng (wb_head.lua, wb_boss_death.lua) ---------- */
         /// <summary>Mở hộp, rương: chuyển sinh/cấp từ 79, đã vào phái (gf_CheckBaseCondition(79)), đã gây sát thương lên boss</summary>
@@ -123,7 +128,7 @@ namespace LacKiem.Data
             // Hp, Atk là hệ số của MkMob, bị thay bằng số tuyệt đối của server lúc dựng (Game.WbSpawn)
             Id = id, Name = name, Look = new Look { Body = "human", Model = model, Scale = 1.8 }, Hp = 1, Atk = 1, Spd = 3, Range = 1.3, AtkCd = 1.1,
             Xp = 0, Aggro = 0, Elem = "vo", Boss = true, EleDef = new[] { ELE_DEF, ELE_DEF, ELE_DEF, ELE_DEF, ELE_DEF },
-            AntiCrit = ANTI_CRIT, AntiCritD = ANTI_CRIT_D, PhaDich = PHA_DICH, VoCu = VO_CU,
+            AntiCrit = ANTI_CRIT, AntiCritD = ANTI_CRIT_D, PhaDich = PHA_DICH, VoCu = VO_CU, Recover = RECOVER, FastRec = FAST_REC,
         };
         public static readonly WbBoss[] BOSSES =
         {
@@ -277,5 +282,89 @@ namespace LacKiem.Data
             foreach (var a in t) { x -= a.W; if (x < 0) return a; }
             return t[t.Length - 1];
         }
+
+        /* ---------- Đám đông ảo (vòng B6, chủ dự án chốt 25/12/2026) ---------- */
+        /// <summary>
+        /// Mỗi đợt có CROWD_MIN tới CROWD_MAX người chơi ảo cấp từ OPEN_LVL kéo tới đánh, số người gieo theo hạt giống của đợt. Người chơi ảo
+        /// giang hồ đang online đủ cấp vào trước, còn lại là hào kiệt khác của server (FanDef) [Đ]. Họ góp sát thương không cần hiện thân;
+        /// người chơi đứng gần boss thì một phần hiện thân, tới trần hiện thân của giang hồ (điện thoại 10, máy tính 24)
+        /// </summary>
+        public const int CROWD_MIN = 60, CROWD_MAX = 80;
+        /// <summary>Số người của đợt: lượt rút thứ tư của hạt giống, sau boss, chỗ ra (Pick) và phái (SectOf), nên ba phần đó giữ nguyên</summary>
+        public static int CrowdN(double seed)
+        {
+            var r = new Rng(seed); int b = (int)r.Int(0, BOSSES.Length - 1); r.Int(0, BOSSES[b].PosCount - 1); r.Int(0, Skills.JOINABLE.Length - 1);
+            return CROWD_MIN + (int)r.Int(0, CROWD_MAX - CROWD_MIN);
+        }
+        /// <summary>
+        /// Một người trong đám đông lần lượt tới trong FAN_ARRIVE giây đầu (tin lan ra, thần hành, chạy tới chỗ boss). Lúc không hiện thân, mỗi
+        /// giây có FAN_DIE phần gục dưới đòn boss, nằm FAN_DOWN_MIN tới FAN_DOWN_MAX giây (về thành hồi sinh rồi quay lại), gục rồi thì FAN_QUIT
+        /// phần bỏ về luôn [Đ]
+        /// </summary>
+        public const double FAN_ARRIVE = 180, FAN_DIE = 1.0 / 300, FAN_DOWN_MIN = 20, FAN_DOWN_MAX = 60, FAN_QUIT = 0.05;
+        /// <summary>Cấp của hào kiệt gieo thêm: FAN_LVL_MIN tới FAN_LVL_MIN + FAN_LVL_SPAN − 1</summary>
+        public const double FAN_LVL_MIN = OPEN_LVL, FAN_LVL_SPAN = 27;
+        /// <summary>
+        /// Sát thương mỗi giây vào boss của một người trong đám đông (u trong [0, 1) gieo theo người): (FAN_DPS0 + FAN_DPS_LV × (cấp − 79)) ×
+        /// (FAN_DPS_LO + FAN_DPS_K × u). Cân ở vòng B8 để boss thường chết sát 20 phút khi người chơi không đánh, có đợt chạy thoát [Đ]
+        /// </summary>
+        public const double FAN_DPS0 = 950, FAN_DPS_LV = 20, FAN_DPS_LO = 0.55, FAN_DPS_K = 0.9;
+        public static double FanDps(double lvl, double u) => (FAN_DPS0 + FAN_DPS_LV * Math.Max(0, lvl - OPEN_LVL)) * (FAN_DPS_LO + FAN_DPS_K * u);
+        /// <summary>
+        /// Boss gục: mỗi người còn đứng ở map tới lấy một Đại Chiến Bảo Hạp sau FAN_BOX_MIN tới FAN_BOX_MIN + FAN_BOX_SPAN giây; FAN_CHEST_P
+        /// phần số người tranh Rương Vàng, bắt đầu kênh sau FAN_CHEST_MIN tới FAN_CHEST_MIN + FAN_CHEST_SPAN giây, người bắt đầu sớm nhất kênh
+        /// đủ BIG_CHANNEL giây thì lấy được [Đ]
+        /// </summary>
+        public const double FAN_BOX_MIN = 4, FAN_BOX_SPAN = 50, FAN_CHEST_P = 0.4, FAN_CHEST_MIN = 6, FAN_CHEST_SPAN = 30;
+        /// <summary>Người hiện thân xuất hiện cách boss FAN_NEAR tới FAN_FAR ô; người chơi đứng cách boss quá FAN_VIEW ô thì đám đông thôi hiện thân, mỗi giây dựng thêm tối đa FAN_SPAWN_S người</summary>
+        public const double FAN_NEAR = 2, FAN_FAR = 8, FAN_VIEW = 40; public const int FAN_SPAWN_S = 3;
+        /// <summary>Người hiện thân tán gẫu kênh Lân cận chừng FAN_LN_PER_MIN câu mỗi phút cả đám (bong bóng trên đầu)</summary>
+        public const double FAN_LN_PER_MIN = 2;
+
+        /// <summary>Tên hào kiệt gieo thêm [Đ]: kiểu game thủ viết liền, hoặc danh hiệu cộng đuôi vui như dàn giang hồ</summary>
+        static readonly string[] FAN_GAMER =
+        {
+            "BossLaCuaTao", "HotHopDaoHoa", "ProTopServer", "ChemBossThue", "KiemKhachVN", "SieuNhanDoGiap", "TanThuCap99", "ThichSanBoss",
+            "RuongVangCuaToi", "DanhBossMoiNgay", "xXBaDaoXx", "LaoDaiHamHop", "ChuyenGiaChetSom", "OngVuaBuffMau", "CaoThuMoiNap", "TieuMuoiSanBoss",
+        };
+        static readonly string[] FAN_HEAD = { "Kiếm Thánh", "Đao Vương", "Thần Quyền", "Độc Thủ", "Thiết Chưởng", "Phi Hiệp", "Huyết Ma", "Tiêu Dao", "Lãng Tử", "Cuồng Đao", "Bạch Kiếm", "Hắc Long", "Lão Tướng", "Tiểu Hiệp", "Đại Hiệp", "Nữ Hiệp" };
+        static readonly string[] FAN_TAIL = { "Đi Lạc", "Mất Dép", "Hết Mana", "Lag Cả Ngày", "Ăn Vạ", "Quên Bơm Máu", "Chạy Bo", "Săn Hộp", "Chờ Rương", "Mê Boss", "Đánh Dạo", "Bất Tỉnh", "Đứng Hóng", "Gõ Phím", "Nợ Tiền Thuốc", "Treo Đêm" };
+        static readonly string[] FAN_NUM = { "88", "99", "2k3", "VIP", "123", "79" };
+
+        /// <summary>
+        /// Hồ sơ hào kiệt thứ i gieo thêm của đợt (cố định theo hạt giống và i): tên không trùng tên đã có (used, thêm tên mới vào), phái và
+        /// nhánh chơi được, giới tính hợp phái, tính cách và kiểu gõ như dàn giang hồ. lvl là cấp
+        /// </summary>
+        public static GhDef FanDef(double seed, int i, HashSet<string> used, out double lvl)
+        {
+            string id = "wbk_" + Js.Num(seed) + "_" + i; uint h = GiangHo.Hash(id);
+            double R(int salt) => (GiangHo.Mix(h, (uint)salt) & 0xffffff) / (double)0x1000000;
+            string name = null; bool gamer = R(1) < 0.4;
+            for (int t = 0; name == null || used.Contains(name); t++)
+            {
+                if (gamer) name = FAN_GAMER[(int)(R(2 + t * 10) * FAN_GAMER.Length)] + (t > 0 ? FAN_NUM[(int)(R(3 + t * 10) * FAN_NUM.Length)] + (t > 3 ? (t - 3).ToString() : "") : "");
+                else name = FAN_HEAD[(int)(R(4 + t * 10) * FAN_HEAD.Length)] + " " + FAN_TAIL[(int)(R(5 + t * 10) * FAN_TAIL.Length)] + (t > 8 ? " " + (t - 8) : "");
+            }
+            used.Add(name);
+            var brs = new List<BranchDef>(); foreach (var b in Skills.BRANCHES) if (Array.IndexOf(Skills.JOINABLE, b.Sect) >= 0) brs.Add(b);
+            var br = brs[(int)(R(6) * brs.Count)]; var g = Skills.SECTS[br.Sect]?.Gender;
+            bool female = g == "nu" || (g != "nam" && R(7) < 0.4);
+            lvl = FAN_LVL_MIN + Math.Floor(R(8) * FAN_LVL_SPAN);
+            return new GhDef
+            {
+                Id = id, Name = name, Sect = br.Sect, Branch = br.Id, Female = female, Kind = 4, Type = gamer ? (R(9) < 0.5 ? 1 : 3) : (R(9) < 0.55 ? 0 : 2),
+                War = R(10) * R(10), Fun = 0.2 + R(11) * 0.8, Salty = R(12), Trade = 0, Grind = R(13), Cps = 3 + R(14) * 5, Rate = 1,
+            };
+        }
+
+        /* ---------- Lời người chơi ảo quanh boss thế giới [Đ] ---------- */
+        /// <summary>Boss vừa ra (kênh Thế giới); {map} là tên map boss</summary>
+        public static readonly string[] SAY_RA = { "boss tg ra ở {map} kìa ae, lên lẹ", "{map} có boss tg, ai đi ko", "boss tg ra rồi, tập trung {map}", "lên {map} hốt boss tg thôi ae", "boss thế giới đây rồi, {map} nha" };
+        /// <summary>Đang đánh (kênh Lân cận, bong bóng)</summary>
+        public static readonly string[] SAY_DANH = { "boss đánh đau vl", "đừng đứng chụm, nó đánh lan đó", "ai còn thuốc cho xin bình", "máu nó tụt chậm quá", "đông thế này mà chưa chết", "chém tiếp ae, sắp rồi", "nó đổi mục tiêu rồi kìa", "chết lần 3 rồi huhu" };
+        /// <summary>Boss gục (kênh Thế giới)</summary>
+        public static readonly string[] SAY_HA = { "hạ rồi ae, hốt hộp lẹ", "boss tg die rồi, chạy ra hộp", "gg boss tg, rương vàng đâu rồi", "xong boss, ai lấy được rương vàng chưa" };
+        /// <summary>Boss chạy thoát (kênh Thế giới)</summary>
+        public static readonly string[] SAY_THOAT = { "boss tg chạy mất rồi, đông mà ko giết nổi", "lại để boss chạy, buồn", "hết giờ rồi, mai đánh tiếp ae", "boss tg trâu quá, thua" };
     }
 }

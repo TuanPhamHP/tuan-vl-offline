@@ -362,7 +362,7 @@ namespace LacKiem.Runtime
             if (bannerT > 0 && (bannerT -= dt) <= 0) bannerBox.style.display = DisplayStyle.None;
             if (toastT > 0 && (toastT -= dt) <= 0) toast.style.display = DisplayStyle.None;
             Overlay(g, dt, al);
-            ChatFrame(g); DungeonFrame(g); PartyFrame(g);
+            ChatFrame(g); DungeonFrame(g); PartyFrame(g); WorldBossFrame(g);
             CastFrame(g, dt, al);
             FrameFast(g, dt);
             hudT += dt; if (hudT < 0.1f) return; hudT = 0;
@@ -1045,6 +1045,8 @@ namespace LacKiem.Runtime
                 var mp = WorldView.PosOf(m, al); var w = Iso.W(mp.x, mp.y, app.View.MobHeadZ(m));
                 if (Mathf.Abs(w.x - cp.x) > half || Mathf.Abs(w.y - cp.y) > halfH) continue;
                 bool boss = m.Def?.Boss == true, focus = g.Order != null && g.Order.Target == m.Id || app.View.Hover == m.Id;
+                // Hộp, rương quanh xác boss thế giới là vật: chỉ tên, không cấp, không thanh máu
+                if (g.WbIsBox(m)) { PutTag(w, m.Name, m.Def == WorldBoss.BIG_MOB ? "#ffd75a" : "#f4efe2", 1, 1, false); continue; }
                 PutTag(w, $"{m.Name} {Fmt.Num(m.Lvl)}", boss ? "#ffcf3d" : m.Elite == true ? "#ffb070" : focus ? "#fff2c0" : "#f4efe2", m.Hp, m.St.HpMax, true);
             }
             // NPC của map đang đứng; dấu ?, ! chỉ tính lại khi state đổi (g.Rev) hoặc sang map khác

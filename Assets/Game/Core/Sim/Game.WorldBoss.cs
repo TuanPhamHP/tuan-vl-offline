@@ -45,6 +45,13 @@ namespace LacKiem.Sim
         public double DeadX, DeadY; public bool BoxPending;
         /// <summary>Rương vàng đang kênh và giây kênh còn lại</summary>
         public WbBox Chan; public double ChanLeft;
+        /// <summary>
+        /// Đám đông ảo của đợt (vòng B6, Game.WorldBoss.Crowd.cs): người theo thứ tự vào, tra theo hồ sơ giang hồ; giây đã chạy tính từ đầu đợt,
+        /// RNG riêng theo hạt giống; giây boss gục; phần góp sát thương của đám đông còn nợ (âm là đòn thật của người hiện thân đã vượt phần
+        /// góp); người của đám đông tranh rương vàng sớm nhất và giây bắt đầu kênh; đám đông đã tản đi
+        /// </summary>
+        public readonly List<WbFan> Fans = new List<WbFan>(); public readonly Dictionary<Game.GhLive, WbFan> FanOf = new Dictionary<Game.GhLive, WbFan>();
+        public double Seed, FanT, DeadT, Bank; public Rng FanRng; public WbFan ChestBy; public double ChestAt = -1; public bool Spread, FansBoxed;
     }
 
     /// <summary>Một dòng sổ sát thương: tên người đánh, đội, tổng sát thương</summary>
@@ -92,10 +99,12 @@ namespace LacKiem.Sim
         {
             var c = C;
             if (!Away && wbAwayNews.Count > 0) { foreach (var s in wbAwayNews) Log("Lúc bạn vắng mặt: " + s, "ht"); wbAwayNews.Clear(); }
+            // Đám đông ảo đánh tới đúng giây hiện tại trước khi xét hết giờ, để đòn ở giây cuối vẫn kịp hạ boss
+            if (Wb != null) WbCrowdTick();
             if (Wb != null && Wb.Status == "live" && c.Epoch >= Wb.End) WbEscape();
             int slot = WorldBoss.SlotAt(c.Epoch, out double start);
             // Hộp quanh xác sống 30 phút, có thể quá khung 20 phút của đợt: giữ đợt tới khi hộp hết
-            if (Wb != null && (slot < 0 || start != Wb.Start) && !(Wb.Status == "dead" && c.Epoch < Wb.BoxEnd)) { WbClearBoxes(); Wb = null; }
+            if (Wb != null && (slot < 0 || start != Wb.Start) && !(Wb.Status == "dead" && c.Epoch < Wb.BoxEnd)) { WbCrowdSpread(Wb); WbClearBoxes(); Wb = null; }
             if (slot >= 0 && Wb == null)
             {
                 double key = WorldBoss.SlotKey(Economy.DayOf(start), slot);
@@ -107,6 +116,7 @@ namespace LacKiem.Sim
                 Wb = new WbState { Key = key, Start = start, End = start + WorldBoss.LIFE * 1000, Boss = b, BossIdx = bi, PosIdx = pi, X = b.Pos[pi * 2], Y = b.Pos[pi * 2 + 1], AwayStart = Away, Sect = sect, Kit = WbKit(sect) };
                 WbNews(WorldBoss.SayAppear(b, sect));
                 if (!Away) Log(b.Info, "ht");
+                WbCrowdInit(Wb, seed);
                 Rev++;
             }
             var w = Wb; if (w == null) return;
@@ -186,14 +196,27 @@ namespace LacKiem.Sim
         void WbDie(Actor a, double src)
         {
             var w = Wb; if (w == null || w.Status != "live") return;
-            a.Hp = 0; a.State = "dead"; a.StateT = 0; a.Buffs = new List<Buff>(); a.Path = new List<Pt>(); a.Target = 0; w.Pend = null;
             if (WbWho(src, out string name, out string team) == null) WbWho(w.LastSrc, out name, out team);
-            w.Status = "dead"; w.Hp = 0; w.Killer = name ?? "hào kiệt giang hồ"; w.KillerTeam = team;
+            WbFinish(a, name, team, (C.Epoch - w.Start) / 1000, true);
+        }
+
+        /// <summary>
+        /// Kết đợt khi boss gục (đòn trên thân hay đòn của đám đông ảo, Game.WorldBoss.Crowd.cs): name, team là người ra đòn cuối; t là giây
+        /// tính từ đầu đợt lúc gục. pending thì hộp rải ở nhịp kế (đang duyệt Mobs), không thì rải ngay
+        /// </summary>
+        void WbFinish(Actor a, string name, string team, double t, bool pending)
+        {
+            var w = Wb; if (w == null || w.Status != "live") return;
+            if (a != null) { a.Hp = 0; a.State = "dead"; a.StateT = 0; a.Buffs = new List<Buff>(); a.Path = new List<Pt>(); a.Target = 0; }
+            w.Pend = null;
+            w.Status = "dead"; w.Hp = 0; w.Killer = name ?? "hào kiệt giang hồ"; w.KillerTeam = team; w.DeadT = t;
             C.Mats[WB_DONE] = Math.Max(C.Mats[WB_DONE], w.Key);
             WbNews(WorldBoss.SayKilled(w.Boss, w.Killer));
             // Thưởng hạ boss cho cả đội người ra đòn cuối (wb_KillAward qua gf_TeamOperateEX): đội người chơi thì người chơi nhận
             if (team == WB_TEAM && !Away) WbKillAward();
-            w.DeadX = a.X; w.DeadY = a.Y; w.BoxPending = true; w.BoxEnd = C.Epoch + WorldBoss.BOX_LIFE * 1000;
+            w.DeadX = a?.X ?? w.X; w.DeadY = a?.Y ?? w.Y; w.BoxEnd = w.Start + (t + WorldBoss.BOX_LIFE) * 1000;
+            if (pending) w.BoxPending = true; else WbMakeBoxes(w.DeadX, w.DeadY);
+            WbCrowdKilled(w);
             Rev++;
         }
 
@@ -204,6 +227,7 @@ namespace LacKiem.Sim
             var body = WbBody(); if (body != null) WbHide(body);
             w.Status = "gone"; C.Mats[WB_DONE] = Math.Max(C.Mats[WB_DONE], w.Key);
             WbNews(WorldBoss.SayEscape(w.Boss));
+            WbCrowdSay(WorldBoss.SAY_THOAT, "tg", 2); WbCrowdSpread(w);
             Rev++;
         }
 
@@ -487,6 +511,67 @@ namespace LacKiem.Sim
             if (why != null) Log(why, "bad");
             Rev++;
         }
+
+        /* ---------------- Vòng B7: cho giao diện và auto ---------------- */
+
+        /// <summary>
+        /// Vì sao auto chưa đi đánh boss thế giới được; null là đi được: có đợt đang chạy hay còn hộp, không vắng mặt, không ở lôi đài, phó
+        /// bản, chiến trường, Thử võ công, đại lao; cấp từ 79 và đã vào phái như điều kiện mở hộp của server
+        /// </summary>
+        public string WbAutoWhy()
+        {
+            var w = Wb; if (w == null || w.Status == "gone") return "Không có boss thế giới.";
+            if (Away) return "Đang vắng mặt.";
+            if (Testing != null || Duel != null || Dungeon != null || Bf != null || InArena) return "Đang bận việc khác.";
+            if (PkJail > 0) return "Đang ngồi đại lao.";
+            if (C.Lvl < WorldBoss.OPEN_LVL || C.Sect == "tanthu") return "Cấp " + Js.Num(WorldBoss.OPEN_LVL) + " trở lên đã gia nhập môn phái mới tham gia được.";
+            if (!CanTravel(w.Boss.Map)) return "Chưa tới được " + w.Boss.MapName + ".";
+            return null;
+        }
+
+        /// <summary>Người chơi còn mở được hộp nhỏ của đợt này, rương vàng của hôm nay (đã gây sát thương lên boss)</summary>
+        public bool WbCanBox => Wb != null && Wb.Status == "dead" && WbJoined && C.Mats[WorldBoss.K_BOX] != Wb.Key;
+        public bool WbCanBig => Wb != null && Wb.Status == "dead" && WbJoined && C.Mats[WorldBoss.K_BIG] != Economy.DayOf(C.Epoch);
+
+        /// <summary>
+        /// Hộp hay rương người chơi nên tới mở (bỏ qua khoảng cách, cho auto và nút Tới bảo rương): hộp nhỏ còn lại trong WB_BOX_NEAR ô trước
+        /// (mở ngay), rồi rương vàng, rồi hộp nhỏ gần nhất; null khi không còn gì mở được
+        /// </summary>
+        public WbBox WbWant()
+        {
+            var w = Wb; if (w == null || w.Status != "dead" || !WbJoined) return null;
+            WbBox near = null; double nd = double.MaxValue; WbBox big = null;
+            foreach (var b in w.Boxes)
+            {
+                if (b.Taken) continue;
+                if (b.Big) { if (WbCanBig && w.Chan == null) big = b; continue; }
+                if (!WbCanBox) continue;
+                double d = Dist(Player.X, Player.Y, b.X, b.Y); if (d < nd) { nd = d; near = b; }
+            }
+            if (near != null && nd <= WB_BOX_NEAR) return near;
+            return big ?? near;
+        }
+        /// <summary>Hộp nhỏ trong chừng này ô thì auto mở trước khi kênh rương vàng (mở hộp nhỏ không phải đứng kênh)</summary>
+        const double WB_BOX_NEAR = 5;
+
+        /// <summary>Hộp nhỏ còn lại, rương vàng còn không</summary>
+        public int WbBoxesLeft(out bool big)
+        {
+            big = false; int n = 0; if (Wb == null) return 0;
+            foreach (var b in Wb.Boxes) { if (b.Taken) continue; if (b.Big) big = true; else n++; }
+            return n;
+        }
+
+        /// <summary>Hạng của người chơi trong sổ sát thương (1 là cao nhất, 0 là chưa đánh) và số người có tên trong sổ</summary>
+        public int WbRank(out int total)
+        {
+            total = 0; if (Wb == null) return 0;
+            double me = Wb.Hits.TryGetValue("p", out var h) ? h.Dmg : 0; int above = 0;
+            foreach (var kv in Wb.Hits) { if (kv.Value.Dmg <= 0) continue; total++; if (kv.Key != "p" && kv.Value.Dmg > me) above++; }
+            return me > 0 ? above + 1 : 0;
+        }
+        /// <summary>Sát thương người chơi (gộp thú gọi ra) đã gây lên boss của đợt</summary>
+        public double WbMyDmg => Wb != null && Wb.Hits.TryGetValue("p", out var h) ? h.Dmg : 0;
 
         /* ---------------- Vòng B5: thưởng thật, bán món hàng ---------------- */
 
