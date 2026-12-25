@@ -182,6 +182,8 @@ Trong mẫu, tên và tranh món ở quầy sư môn và túi đồ là đồ l�
 
 ### 3.8. Hiệu ứng khung
 
+**Bỏ hẳn (chủ dự án 26/12/2026):** cả lửa chạy quanh khung lẫn lóe sáng đều không làm ở đợt nào, không có nút tắt "Hiệu ứng khung"; Phần 5 của prompt (`FrameFx.cs`) bỏ, tranh `Ui/Npc/hieu_ung.png` không dùng. Phần dưới giữ để tra cứu.
+
 Chuyển động thật, vẽ mỗi khung hình. Mẫu chạy được ở `hoi-thoai-npc.html`; phần `// Hiệu ứng khung` trong `cong-cu/mockup.tpl.html` là bản tham chiếu, chép công thức sang C#.
 
 **Lửa chạy quanh khung.** Mỗi đầu lửa là một dải ngọn lửa bám viền, đậm ở đầu, nhỏ dần về đuôi, chạy vòng khép kín theo chiều kim đồng hồ.
@@ -276,6 +278,36 @@ Bản để dán ở `Art/_Example/npc/prompt-agent-code.md`, nội dung như sa
 > - Thử tay: vuốt đóng, chạm vùng tối (nhân vật đứng yên), nhận việc liên tiếp (tấm không nhấp nháy, không nhảy cuộn), bị quái đánh khi đang mở.
 >
 > **Báo lại**: ảnh bốn cỡ, chỗ nào phải lệch thiết kế và vì sao, rồi ghi vào `npc.md` thành mục 3.10 "Khi code". Đừng tự viết thêm hay sửa câu thoại, chữ nút; thiếu câu nào thì ghi vào mục 4.
+
+### 3.10. Khi code
+
+Vòng V1 (khung tấm, nội dung, thao tác) và V2 (lời thoại, tranh web) làm ngày 26/12/2026; Phần 4 (cửa hàng trong tấm) để đợt sau, Phần 5 bỏ hẳn.
+
+**Quyết định của chủ dự án trong lúc code**
+
+- 26/12/2026: bỏ lửa chạy quanh khung vì thấy xấu, rồi bỏ luôn lóe sáng; toàn bộ mục 3.8 không làm ở đợt nào, không thêm nút tắt trong Cài đặt, `hieu_ung.png` không dùng (vẫn nằm trong `Resources/Ui/Npc`, xóa được khi chắc không cần).
+
+**Chỗ trong code**
+
+- `Runtime/UI/NpcSheet.cs`: lớp bày tấm, số đo ở đầu tệp theo đơn vị tờ, bốn hàm bày `Task(lời).Gold(chữ, lệnh)` (kèm `.Drop` cho nút bỏ việc), `Choice`, `Svc`, `Info`. `Hud.RenderNpc` giữ biến `body` (vùng cuộn) và hàm `Say` (dòng tin) để phần của phiên khác cắm vào được (`TntNpcBox(g, n, body, Say)` của Thái Nhất Tháp đã chuyển sang `npcSheet.Task`, `npcSheet.Choice`).
+- Lớp trong gốc cây giao diện theo thứ tự `overlay`, `hud` (gồm bảng lớn), `npc`, `top` (toast, băng chữ). Lớp `top` lùi theo lề an toàn như `hud`.
+- Chân dung: `Runtime/World/PortraitCam.cs` tách phần chụp của `Portrait3D` (máy quay, RenderTexture, khung hình); `NpcPortrait` dựng model JX2 của NPC ở chỗ khuất, bật máy quay một khung rồi hủy model. Góc 3/4 (`Yaw` 200), khung bán thân (`Fill` 0,46, `Center` 0,78), nền `#2a1c14`.
+- `CloseNpc()` vẫn là đóng ngay (đổi map, trọng thương, mở bảng lớn từ tấm); `DismissNpc()` là đóng có hiệu ứng, Esc trong `App.cs` gọi hàm này, giữ nguyên thứ tự xét Esc.
+- DevShot: `talk:<id>` chụp thành `<tệp>_talk_<id>.png`; `talk:<id>+` tạm đổi nhân vật thành chưa nhập môn cấp 10 (trang bái sư); `talk:<id>#` hiện kèm một toast.
+
+**Lệch thiết kế và lý do**
+
+- Màn tối: project ở không gian màu Linear nên UI Toolkit trộn màu tuyến tính, đen 45% chỉ tối chừng 20% so với mẫu trình duyệt. Tấm dùng độ đục 0,73 (quy đổi gamma 2,2) để cảnh tối đúng như mẫu. Màn tối 0,55 của bảng lớn (`PanelHost`) chưa quy đổi nên trông nhạt hơn màn tối của tấm, ngược với ý "nhạt hơn" ở mục 3.3; quy đổi cả hai cho thống nhất thì chủ dự án quyết.
+- Việc mới: mọi việc NPC giao đều có lời trong hàng của nó (hộp cũ chỉ đọc lời ba việc đầu vì sợ dài quá màn); tấm có vùng cuộn và mẫu `ngang-nhieuviec` đọc đủ bốn lời. Dòng "Đang làm: …" đứng sau các việc mới như mẫu.
+- Việc sư môn: nút "Bỏ việc đang làm" nằm trong hàng việc, dưới nút trả (mục 3.2), thay vì đứng cuối hộp sau dòng thưởng.
+- Hàng việc không có lời (Kể lại sự việc, Nhận thư hằng ngày, Nhận Hỏa Phụng Linh, nhận, trả việc ngày tuần ở Vạn Kiếm Trũng, Đổi đội, Nhận thưởng vượt ải 7 lượt) chỉ có nút vàng dựng bên phải hàng; không viết thêm lời.
+- Hàng lựa chọn có lý do (`…Why` của Game: "Không đủ tiền.", "Cần 3 Phi Yên Thạch.") in lý do đỏ ở dòng dưới như mục 3.2; hộp cũ chỉ đổi màu nút. Lựa chọn khóa theo cấp (mức Tàng Kiếm, bản Kiếm Đãng, ải Vạn Kiếm Trũng, Phạn Thiên Lâm) vẫn không bấm được như cũ, mờ 55%, không có dòng lý do vì chữ nút đã ghi cấp.
+- Câu báo sau khi bấm (`npcSay`) là lý do không làm được thì in đỏ, lời NPC kể lại (Kể lại sự việc) giữ màu dòng tin.
+- Trang trước, trang sau ở bảng bái sư dùng ấn `truoc`, `sau` (mục 3.2, mẫu `ngang-baisu`) thay mũi tên JX2 `btn_prev`, `btn_next` của hộp cũ.
+- NPC không có model JX2 (máy chưa nhập, gói thiếu) thì chân dung luôn là ấn dự phòng, không dựng thân NPC chung để chụp.
+- Đang mở tấm mà tới gần NPC (bấm Đi tới, hay tự đi) thì nội dung dựng lại ngay, không chờ dữ liệu đổi.
+- Máy tính: nói chuyện với NPC khi đang mở bảng lớn thì đóng bảng đó, vì bảng lớn nằm trên tấm (mục 3.3) và tấm phủ màn tối lên cả màn.
+- Thanh cuộn nổi trên lề phải của tấm, không chiếm chỗ của nội dung, để hiện hay ẩn không làm chữ xuống dòng khác đi.
 
 ## 4. Chưa chốt
 

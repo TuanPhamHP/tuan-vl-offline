@@ -27,12 +27,15 @@ namespace LacKiem.Runtime.UI
             e.style.unitySliceScale = h / (srcH * k);
         }
 
-        /// <summary>Nút vàng mây cuộn, cao h; chữ nâu đậm giữa hai đầu mây</summary>
-        public static Button Gold(string text, Action fn, float h = 26, int size = 13)
+        /// <summary>
+        /// Nút vàng mây cuộn, cao h; chữ nâu đậm giữa hai đầu mây. wrap: chữ xuống tối đa hai dòng (nút hàng việc của tấm NPC, npc.md mục
+        /// 3.2), vẫn tràn thì hạ cỡ chữ còn 13; chữ nằm trong Label con "txt" để nơi gọi gắn thêm ấn mà Yoga vẫn đo được chữ
+        /// </summary>
+        public static Button Gold(string text, Action fn, float h = 26, int size = 13, bool wrap = false)
         {
             var tex = ItemArt.UiPiece("PhucLoi/nut_vang");
             if (tex == null) return Btn(text, fn, "#5a3a18", size);
-            var b = UseDisp(new Button(fn) { text = text });
+            var b = UseDisp(new Button(fn) { text = wrap ? "" : text });
             float cap = GOLD_SIDE / GOLD_H * h;
             b.style.height = h; b.style.minHeight = h; b.style.minWidth = cap * 2 + 24;
             b.style.paddingLeft = b.style.paddingRight = cap; b.style.paddingTop = b.style.paddingBottom = 0;
@@ -42,6 +45,22 @@ namespace LacKiem.Runtime.UI
             b.style.fontSize = size; b.style.color = C("#4a2a0c");
             b.style.unityTextAlign = TextAnchor.MiddleCenter; b.style.whiteSpace = WhiteSpace.NoWrap;
             SliceH(b, tex, GOLD_W, GOLD_H, GOLD_SIDE, GOLD_SIDE, h);
+            if (wrap)
+            {
+                b.style.flexDirection = FlexDirection.Row; b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center;
+                var l = Lbl(text, size, "#4a2a0c", true); l.name = "txt";
+                l.style.flexGrow = 1; l.style.flexShrink = 1; l.style.unityTextAlign = TextAnchor.MiddleCenter; l.style.whiteSpace = WhiteSpace.Normal;
+                b.Add(l);
+                // Quá hai dòng thì hạ còn 13 (một lần, không lặp lại khi bố cục đổi)
+                EventCallback<GeometryChangedEvent> fit = null;
+                fit = _ =>
+                {
+                    float fs = l.resolvedStyle.fontSize; if (fs <= 13 || float.IsNaN(l.layout.height)) return;
+                    float line = l.MeasureTextSize("Ậg", 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).y;
+                    if (line > 0 && l.layout.height > line * 2.4f) { l.style.fontSize = 13; l.UnregisterCallback(fit); }
+                };
+                l.RegisterCallback(fit);
+            }
             return b;
         }
 

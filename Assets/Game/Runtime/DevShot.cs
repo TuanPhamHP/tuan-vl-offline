@@ -484,6 +484,8 @@ namespace LacKiem.Runtime
                 cm.targetTexture = r1; app.Hud.RenderTo(r2);
                 string stem = hudOut.EndsWith(".png") ? hudOut.Substring(0, hudOut.Length - 4) : hudOut;
                 yield return new WaitForSecondsRealtime(3);
+                // Phái, nhánh, cấp cất lại khi cảnh "talk:<id>+" tạm đổi nhân vật thành chưa nhập môn
+                string tsSect = null, tsBranch = null; double tsLvl = 0;
                 foreach (var pidRaw in hudPanel.Split(','))
                 {
                     string pid0 = pidRaw.TrimEnd('%');
@@ -611,7 +613,14 @@ namespace LacKiem.Runtime
                             for (int bi = 0; bi < 6 && g.C.Bag.Count > 0; bi++) g.BoxPut(g.C.Bag[0]);
                             g.C.Money += 50000; g.BoxPutMoney(30000); pid = "box";
                         }
-                        else if (talkShot) { app.Talk(nid); pid = "talk"; }
+                        else if (talkShot)
+                        {
+                            // "talk:<id NPC>+": nhân vật chưa nhập môn cấp 10 (soi trang bái sư của sứ giả môn phái); chụp xong trả phái, nhánh, cấp
+                            if (pick) { tsSect = g.C.Sect; tsBranch = g.C.Branch; tsLvl = g.C.Lvl; g.C.Sect = "tanthu"; g.C.Branch = ""; g.C.Lvl = 10; g.Refresh(); g.Rev++; }
+                            app.Talk(nid); shotTag = "talk_" + nid + (pick ? "_tanthu" : ""); pid = "talk";
+                            // "talk:<id NPC>#": kèm một lời nhắc (soi toast nổi trên tấm)
+                            if (goods) app.Hud.Toast("Chưa có lệnh truy nã nào hợp sức ngươi.");
+                        }
                         else { LacKiem.Runtime.UI.NpcShopPanel.NpcId = nid; LacKiem.Runtime.UI.NpcShopPanel.DevPickFirst = pick; pid = "shop-npc"; }
                     }
                     if (pid == "shop-linh") { g.C.LsK = 99999; g.C.LsT = 9999; LacKiem.Runtime.UI.ShopPanel.DevTab = pick ? 1 : 0; LacKiem.Runtime.UI.ShopPanel.DevCart = pick; LacKiem.Runtime.UI.ShopPanel.DevLast = bags; }
@@ -623,6 +632,8 @@ namespace LacKiem.Runtime
                     var w1 = Read(r1); var u1 = Read(r2); var a1 = w1.GetPixels32(); var b1 = u1.GetPixels32();
                     for (int i = 0; i < a1.Length; i++) { float k = 1 - b1[i].a / 255f; a1[i] = new Color32((byte)Mathf.Min(255, b1[i].r + a1[i].r * k), (byte)Mathf.Min(255, b1[i].g + a1[i].g * k), (byte)Mathf.Min(255, b1[i].b + a1[i].b * k), 255); }
                     w1.SetPixels32(a1); w1.Apply(); System.IO.File.WriteAllBytes(stem + "_" + (pouchShot ?? ndShot ?? shotTag ?? pid) + (pick ? "2" : goods ? "3" : bags ? "4" : "") + ".png", w1.EncodeToPNG());
+                    if (talkShot) app.Hud.CloseNpc();
+                    if (tsLvl > 0) { g.C.Sect = tsSect; g.C.Branch = tsBranch; g.C.Lvl = tsLvl; tsLvl = 0; g.Refresh(); g.Rev++; }
                     LacKiem.Runtime.UI.PouchOpen.CloseCurrent(); if (duelShot) { g.ForfeitDuel(); LacKiem.Runtime.UI.DuelHud.Close(); g.Tick(0.05); g.Events.Clear(); g.LastDuel = null; }
                     Debug.Log("[LK hud] đã chụp bảng " + pid0); Destroy(w1); Destroy(u1);
                     app.Hud.Panels?.Close(); LacKiem.Runtime.UI.BagPanel.DevPickFirst = false; LacKiem.Runtime.UI.BagPanel.DevGoods = null; LacKiem.Runtime.UI.BagPanel.DevBulk = 0; LacKiem.Runtime.UI.CharPanel.DevMount = false; LacKiem.Runtime.UI.CharPanel.DevSlot = null;

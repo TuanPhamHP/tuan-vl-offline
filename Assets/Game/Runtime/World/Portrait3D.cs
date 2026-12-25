@@ -34,8 +34,10 @@ namespace LacKiem.Runtime
         /// <summary>Độ xoay khi kéo hết bề ngang màn hình</summary>
         public float DragDeg = 800;
 
-        public RenderTexture Rt { get; private set; }
+        public RenderTexture Rt => pc?.Rt;
         Humanoid3D body;
+        /// <summary>Máy quay và RenderTexture (phần chụp dùng chung với chân dung NPC, PortraitCam.cs)</summary>
+        PortraitCam pc;
         Camera cam;
         float yaw, lastX;
         bool dragging, shown;
@@ -66,21 +68,10 @@ namespace LacKiem.Runtime
 
         void Init()
         {
-            Rt = new RenderTexture(RT_W, RT_H, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB)
-            { name = "chan-dung", useMipMap = true, autoGenerateMips = true, filterMode = FilterMode.Trilinear, antiAliasing = 1 };
-            Rt.Create();
-
-            var cgo = new GameObject("may-quay-chan-dung"); cgo.transform.SetParent(transform, false);
-            cam = cgo.AddComponent<Camera>();
-            cam.orthographic = false;
-            cam.clearFlags = CameraClearFlags.SolidColor;
             // Nền trong suốt để quầng của khung UI hiện ra; mất kênh alpha thì vẫn là màu nền khung
-            var bg = UI.Theme.Col(UI.Theme.BG1); bg.a = 0; cam.backgroundColor = bg;
-            cam.cullingMask = 1 << LAYER;
-            cam.targetTexture = Rt;
-            cam.allowHDR = false; cam.allowMSAA = false;
-            cam.depth = -50;
-            cam.enabled = false;
+            var bg = UI.Theme.Col(UI.Theme.BG1); bg.a = 0;
+            pc = new PortraitCam(transform, "chan-dung", RT_W, RT_H, bg);
+            cam = pc.Cam;
 
             var sh = Resources.Load<Shader>("LacKiemGlow") ?? Shader.Find("LacKiem/Glow");
             if (sh != null)
@@ -98,10 +89,7 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>Đặt mọi con vào layer chân dung (gọi sau khi dựng, và khi Look đổi phòng khi áo, đồ dựng thêm vật mới)</summary>
-        void SetLayer()
-        {
-            foreach (var t in GetComponentsInChildren<Transform>(true)) t.gameObject.layer = LAYER;
-        }
+        void SetLayer() => PortraitCam.SetLayer(transform);
 
         /// <summary>Bật khi mở bảng (về góc 3/4), tắt khi đóng: tắt cả máy quay lẫn người để không tốn GPU, CPU</summary>
         public void Show(bool on)
@@ -156,16 +144,7 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>Máy quay phối cảnh nhẹ nhìn từ trước, hơi trên xuống, khung từ đầu tới chân</summary>
-        void Frame()
-        {
-            float h = body.Height3, v = h * Fill;
-            float d = v * 0.5f / Mathf.Tan(Fov * 0.5f * Mathf.Deg2Rad);
-            var rot = Quaternion.Euler(Pitch, 0, 0);
-            var target = transform.position + Vector3.up * (h * Center);
-            cam.fieldOfView = Fov;
-            cam.transform.SetPositionAndRotation(target + rot * new Vector3(0, 0, -d), rot);
-            cam.nearClipPlane = d * 0.3f; cam.farClipPlane = d * 2;
-        }
+        void Frame() => pc.Frame(transform.position, body.Height3, Fill, Center, Fov, Pitch);
 
         string standWt, standRole;
 
@@ -213,8 +192,7 @@ namespace LacKiem.Runtime
 
         void OnDestroy()
         {
-            if (cam != null) cam.targetTexture = null;
-            if (Rt != null) { Rt.Release(); Destroy(Rt); }
+            pc?.Dispose();
             if (wpnMesh != null) Destroy(wpnMesh);
             if (wpnMat != null) Destroy(wpnMat);
         }

@@ -23,21 +23,19 @@ namespace LacKiem.Runtime
             Say(mode == ThaiNhatThap.HERO
                 ? $"Bản Anh Hùng: đội {ThaiNhatThap.HERO_MIN} tới {ThaiNhatThap.PARTY_MAX} người, từ {ThaiNhatThap.HERO_ROUTES} lưu phái, ai cũng từ cấp {Fmt.Num(ThaiNhatThap.ENTER_LVL)} và đã gia nhập môn phái; chỉ mở thứ Tư, thứ Bảy, Chủ nhật."
                 : $"Bản Thường: đội 1 tới {ThaiNhatThap.PARTY_MAX} người, ai cũng từ cấp {Fmt.Num(ThaiNhatThap.ENTER_LVL)} và đã gia nhập môn phái.");
-            Say($"Hôm nay đã vào {Fmt.Num(g.TntToday)}/{Fmt.Num(ThaiNhatThap.DAY_MAX)} lượt. Đội có {Fmt.Num(g.Allies.Count + 1)} người, {Fmt.Num(g.YvRoutes())} lưu phái. Tinh lực {Fmt.Num(g.TinhLucNow)}/{Fmt.Num(g.TinhLucMax)}, Thiên Kiêu Lệnh {Fmt.Num(g.TklHave())}.");
-            body.Add(UiArt.Gold(g.Allies.Count == 0 ? "Gọi đội đủ lưu phái" : "Bổ sung đội đủ lưu phái", () => g.FormParty(Bots.PARTY_MAX - 1, ThaiNhatThap.ROLE), 30, 13));
-            var modes = new VisualElement(); modes.style.flexDirection = FlexDirection.Row; modes.style.flexWrap = Wrap.Wrap; modes.style.marginTop = 4;
+            // Tấm hội thoại (NpcSheet, npc.md mục 3.2): lời về đội cùng hàng với nút gọi đội, hai cách vào tháp là hàng lựa chọn
+            npcSheet.Task($"Hôm nay đã vào {Fmt.Num(g.TntToday)}/{Fmt.Num(ThaiNhatThap.DAY_MAX)} lượt. Đội có {Fmt.Num(g.Allies.Count + 1)} người, {Fmt.Num(g.YvRoutes())} lưu phái. Tinh lực {Fmt.Num(g.TinhLucNow)}/{Fmt.Num(g.TinhLucMax)}, Thiên Kiêu Lệnh {Fmt.Num(g.TklHave())}.")
+                .Gold(g.Allies.Count == 0 ? "Gọi đội đủ lưu phái" : "Bổ sung đội đủ lưu phái", () => g.FormParty(Bots.PARTY_MAX - 1, ThaiNhatThap.ROLE));
             foreach (bool tk in new[] { false, true })
             {
                 bool tkl = tk; string mn = ThaiNhatThap.ModeName(mode);
-                var mb = UiArt.Gold(tkl ? $"Phạn Thiên Lâm {mn} (đội trưởng tốn {Fmt.Num(ThaiNhatThap.TKL)} Thiên Kiêu Lệnh)" : $"Phạn Thiên Lâm {mn} (tốn {Fmt.Num(ThaiNhatThap.ENERGY)} Tinh Lực)", () =>
+                npcSheet.Choice(tkl ? $"Phạn Thiên Lâm {mn} (đội trưởng tốn {Fmt.Num(ThaiNhatThap.TKL)} Thiên Kiêu Lệnh)" : $"Phạn Thiên Lâm {mn} (tốn {Fmt.Num(ThaiNhatThap.ENERGY)} Tinh Lực)", () =>
                 {
                     var why = g.TntWhy(mode, tkl);
                     if (why != null) { Toast(why); return; }
                     CloseNpc(); g.EnterTnt(mode, tkl);
-                }, 30, 13);
-                mb.SetEnabled(c.Lvl >= ThaiNhatThap.ENTER_LVL); modes.Add(mb);
+                }, icon: "vao", enabled: c.Lvl >= ThaiNhatThap.ENTER_LVL);
             }
-            body.Add(modes);
         }
 
         /// <summary>Hộp Thái Nhất Tháp trong hộp phó bản chung</summary>

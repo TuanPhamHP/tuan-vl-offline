@@ -54,7 +54,8 @@ namespace LacKiem.Runtime
         /// <summary>Mép dưới của khung người chơi (đơn vị gốc HUD), để đặt nút nhỏ ngay bên dưới</summary>
         public Rect MeRect => meBox != null ? meBox.worldBound : default;
         UIDocument doc;
-        VisualElement root, overlay, hud;
+        /// <summary>Các lớp từ dưới lên (npc.md mục 3.3): chữ trên thế giới, HUD (cả bảng lớn), tấm hội thoại NPC, thông báo (toast, băng chữ)</summary>
+        VisualElement root, overlay, hud, npcLayer, top;
         float hudT;
 
         /// <summary>Đang gõ chữ trong ô nhập (ô tìm của bảng Bản đồ…): phím tắt, phím đi của game tạm tắt</summary>
@@ -87,7 +88,7 @@ namespace LacKiem.Runtime
             root.pickingMode = PickingMode.Ignore;
             root.style.position = Position.Absolute; root.style.left = 0; root.style.top = 0; root.style.right = 0; root.style.bottom = 0;
             LoadFonts();
-            overlay = Layer("overlay"); hud = Layer("hud");
+            overlay = Layer("overlay"); hud = Layer("hud"); npcLayer = Layer("npc"); top = Layer("top");
             BuildHud();
         }
 
@@ -195,7 +196,7 @@ namespace LacKiem.Runtime
         // (các phần còn lại của bố cục mới ở HudLayout.cs)
         Label meName, coin, botTxt, banner, bannerSub, toast, tgtName;
         Bar tgtBar;
-        VisualElement track, logBox, tgtBox, deathBox, npcBox, bannerBox, branchBox;
+        VisualElement track, logBox, tgtBox, deathBox, bannerBox, branchBox;
         /// <summary>Ô chuột vừa nạp chiêu bằng phím tắt: viền sáng trong chốc lát (HudLayout.UpdateCorners)</summary>
         readonly Dictionary<string, float> flashT = new Dictionary<string, float> { ["L"] = 0, ["R"] = 0 };
         float bannerT, toastT;
@@ -205,16 +206,19 @@ namespace LacKiem.Runtime
             // Bốn góc, nhật ký, cụm chiêu (HudLayout.cs)
             BuildCorners(); BuildCast();
 
-            // Băng chữ giữa màn hình (vào map, lên cấp) và lời nhắc
+            // Băng chữ giữa màn hình (vào map, lên cấp) và lời nhắc: ở lớp trên cùng, nổi trên tấm hội thoại NPC
             bannerBox = new VisualElement { pickingMode = PickingMode.Ignore }; Abs(bannerBox, 0, 130, 0); bannerBox.style.alignItems = Align.Center;
             banner = Lbl("", 34, "#ffe6a8", true); bannerSub = Lbl("", 15, "#e8dcc8");
-            bannerBox.Add(banner); bannerBox.Add(bannerSub); bannerBox.style.display = DisplayStyle.None; hud.Add(bannerBox);
+            bannerBox.Add(banner); bannerBox.Add(bannerSub); bannerBox.style.display = DisplayStyle.None; top.Add(bannerBox);
             toast = Lbl("", 15, "#fff2d8"); Abs(toast, 0, null, 0, 250); toast.style.unityTextAlign = TextAnchor.MiddleCenter; toast.style.display = DisplayStyle.None;
-            hud.Add(toast);
+            top.Add(toast);
 
-            // Bảng trọng thương và bảng NPC (giữa màn hình)
+            // Bảng trọng thương (giữa màn hình)
             deathBox = Box(18, "#1a0c0a", 0.92f); Center(deathBox, 420); deathBox.style.display = DisplayStyle.None; deathBox.pickingMode = PickingMode.Position; hud.Add(deathBox);
-            npcBox = Box(16, "#140f0c", 0.94f); Center(npcBox, 520); npcBox.style.display = DisplayStyle.None; npcBox.pickingMode = PickingMode.Position; hud.Add(npcBox);
+            // Tấm hội thoại NPC trượt từ đáy (NpcSheet.cs), lớp riêng sau HUD
+            npcSheet = new NpcSheet(npcLayer);
+            npcSheet.Dismissed += () => { npcId = null; npcFace?.Stop(); };
+            npcSheet.Relaid += () => npcRev = -1;
             // Chọn nhánh miễn phí (save cũ của phái đã chia nhánh)
             branchBox = Box(18, "#0c1418", 0.94f); Center(branchBox, 560); branchBox.style.display = DisplayStyle.None; branchBox.pickingMode = PickingMode.Position; hud.Add(branchBox);
             // Joystick ảo cho màn cảm ứng (ẩn khi không phải .touch)
@@ -278,6 +282,9 @@ namespace LacKiem.Runtime
             float kx = size.x / Mathf.Max(1, sw), ky = size.y / Mathf.Max(1, sh);
             hud.style.left = safe.xMin * kx; hud.style.right = (sw - safe.xMax) * kx;
             hud.style.top = (sh - safe.yMax) * ky; hud.style.bottom = safe.yMin * ky;
+            top.style.left = hud.style.left; top.style.right = hud.style.right; top.style.top = hud.style.top; top.style.bottom = hud.style.bottom;
+            // Tấm NPC phủ cả màn và tự cộng lề an toàn vào lề nội dung (npc.md mục 3.5)
+            npcPxK = ky; npcIns = new Vector4(safe.xMin * kx, (sh - safe.yMax) * ky, (sw - safe.xMax) * kx, safe.yMin * ky);
             // Nút chạm tối thiểu 56 điểm ảnh CSS (bản web) hoặc 56 dp (bản cài), quy ra đơn vị panel
             touchSize = Mathf.Max(58, TOUCH_MIN * Quality.Dpr * ky);
             TouchLayout();
@@ -345,7 +352,12 @@ namespace LacKiem.Runtime
             Stick = v; StickKnob(v);
         }
 
-        void StickUp() { stickPtr = -1; Stick = Vector2.zero; StickKnob(Vector2.zero); }
+        void StickUp()
+        {
+            // Nhả cả pointer đang giữ joystick (mở tấm NPC giữa lúc đang kéo): ngón đó không còn lái nữa
+            int p = stickPtr; stickPtr = -1; Stick = Vector2.zero; StickKnob(Vector2.zero);
+            if (p >= 0 && stickBase != null && stickBase.HasPointerCapture(p)) stickBase.ReleasePointer(p);
+        }
 
         void StickKnob(Vector2 v)
         {
@@ -362,6 +374,7 @@ namespace LacKiem.Runtime
             if (bannerT > 0 && (bannerT -= dt) <= 0) bannerBox.style.display = DisplayStyle.None;
             if (toastT > 0 && (toastT -= dt) <= 0) toast.style.display = DisplayStyle.None;
             Overlay(g, dt, al);
+            NpcFrame(g);
             ChatFrame(g); DungeonFrame(g); PartyFrame(g); WorldBossFrame(g); BossSuMonFrame(g);
             CastFrame(g, dt, al);
             FrameFast(g, dt);
@@ -598,9 +611,18 @@ namespace LacKiem.Runtime
             }
         }
 
-        /* ---------- Bảng NPC tối giản ---------- */
+        /* ---------- Hội thoại NPC: tấm trượt từ đáy (NpcSheet.cs, docs/thiet-ke/giao-dien/npc.md mục 3) ---------- */
         static string LineTag(QuestDef q) => q.Line == "arc" ? "[Cốt truyện] " : q.Line == "world" ? "[Thế giới] " : "";
         string npcId, npcSay; double npcRev = -1;
+        /// <summary>npcSay là lý do không làm được (dòng đỏ), không phải lời NPC kể</summary>
+        bool npcBad;
+        NpcSheet npcSheet;
+        /// <summary>Chân dung chụp từ model NPC (PortraitCam.cs); dựng lần đầu mở tấm</summary>
+        NpcPortrait npcFace;
+        /// <summary>Đơn vị panel trên một điểm ảnh màn hình, lề an toàn (trái, trên, phải, dưới) theo đơn vị panel; FitRoot đặt</summary>
+        float npcPxK = 1; Vector4 npcIns;
+        bool npcNear, npcWasNear, panelWas; float npcFarT;
+        NpcPortrait.State faceShown = NpcPortrait.State.None; string faceIcon;
 
         /// <summary>Bảng NPC đang mở (nhân vật chính 3D chuyển sang động tác nói chuyện)</summary>
         public bool NpcOpen => npcId != null;
@@ -613,93 +635,151 @@ namespace LacKiem.Runtime
             // Bàn đổi thưởng chiến trường tạm (không có NPC trên bản đồ): mở thẳng bảng đổi
             if (id == ChienTruong.AWARD_NPC || id == TrangBiBo.CL_SHOP) { CloseNpc(); NpcShopPanel.NpcId = id; Panels?.Open("shop-npc"); return; }
             if (n != null && n.Role == "xaphu" && g.NearNpc(id) && !g.TalkWaiting(id) && g.Offers(id).Count == 0 && g.Given(id).Count == 0) { CloseNpc(); Panels?.Open("map"); return; }
-            npcId = id; npcSay = null; npcRev = -1; sectDrop = false; sectPage = 0; npcBox.style.display = DisplayStyle.Flex; RenderNpc();
+            // Đang mở đúng NPC này (tới gần sau khi bấm Đi tới): không chạy lại hiệu ứng, giữ chiều cao tấm
+            bool keep = npcId == id && npcSheet.Shown;
+            // Bảng lớn nằm trên tấm (npc.md mục 3.3): nói chuyện với NPC thì đóng bảng đang mở
+            if (Panels != null && Panels.IsOpen) Panels.Close();
+            panelWas = false;
+            npcId = id; npcSay = null; npcBad = false; npcRev = -1; sectDrop = false; sectPage = 0;
+            StickUp();
+            npcSheet.Fit(rootSize, npcPxK, npcIns);
+            npcSheet.Open(n?.Name ?? id, n?.Hint, keep);
+            npcNear = g.NearNpc(id);
+            if (!keep)
+            {
+                npcWasNear = npcNear; npcFarT = 0; faceShown = NpcPortrait.State.None; faceIcon = null;
+                if (npcFace == null) npcFace = NpcPortrait.Create(transform);
+                npcFace.Begin(n);
+            }
+            RenderNpc();
         }
-        public void CloseNpc() { npcId = null; npcBox.style.display = DisplayStyle.None; }
+        /// <summary>Đóng ngay, không hiệu ứng (mở bảng lớn từ tấm, đổi map, trọng thương)</summary>
+        public void CloseNpc() { npcId = null; npcSheet?.Hide(); npcFace?.Stop(); }
+        /// <summary>Người chơi đóng (Esc): tấm trượt xuống, màn tối tan</summary>
+        public void DismissNpc() { if (npcId == null) return; npcSheet.Dismiss(); }
 
+        /// <summary>
+        /// Mỗi khung: hiệu ứng của tấm, chân dung, tự đóng (mở bảng lớn, trọng thương, đã đứng gần rồi đi xa quá NpcSheet.FAR_S giây).
+        /// Tới gần NPC sau khi mở từ xa thì dựng lại nội dung.
+        /// </summary>
+        void NpcFrame(Game g)
+        {
+            bool pOpen = Panels != null && Panels.IsOpen;
+            if (npcSheet.Visible)
+            {
+                if ((pOpen && !panelWas) || (npcId != null && g.Dead)) CloseNpc();
+                else
+                {
+                    npcSheet.Fit(rootSize, npcPxK, npcIns);
+                    npcSheet.Frame();
+                    if (npcId != null)
+                    {
+                        npcFace?.Tick(); FaceShow();
+                        bool near = g.NearNpc(npcId);
+                        if (near && !npcNear) npcRev = -1;
+                        npcNear = near;
+                        if (near) { npcWasNear = true; npcFarT = 0; }
+                        else if (npcWasNear && (npcFarT += Time.unscaledDeltaTime) > NpcSheet.FAR_S) DismissNpc();
+                    }
+                }
+            }
+            panelWas = pOpen;
+        }
+
+        /// <summary>Ảnh chụp xong thì hiện ảnh, chưa có (đang tải, máy không có model) thì ấn của nút đầu tiên</summary>
+        void FaceShow()
+        {
+            var st = npcFace != null ? npcFace.Now : NpcPortrait.State.Missing;
+            bool ready = st == NpcPortrait.State.Ready;
+            string ic = ready ? null : npcSheet.FirstIcon ?? UiIcons.FALLBACK;
+            if (st == faceShown && ic == faceIcon) return;
+            faceShown = st; faceIcon = ic;
+            npcSheet.ShowFace(ready ? npcFace.Rt : null, ic);
+        }
+
+        /// <summary>
+        /// Dựng nội dung tấm theo bốn hàm bày của NpcSheet (npc.md mục 3.2): hàng việc (Task: lời kèm nút vàng), hàng lựa chọn (Choice),
+        /// ô dịch vụ ở dải đáy (Svc), dòng tin (Say, Why). Điều kiện, lệnh, chữ trên nút giữ như hộp thoại cũ.
+        /// </summary>
         void RenderNpc()
         {
             var g = app.G; var c = g.C; var n = World.Npc(npcId); if (n == null || n.Map != g.Map.Def.Id) { CloseNpc(); return; }
-            npcRev = g.Rev; npcBox.Clear();
-            npcBox.Add(Lbl(n.Name, 20, "#ffe6a8", true));
-            npcBox.Add(Lbl(n.Hint ?? "", 13, "#bfb4a0"));
-            var body = new VisualElement(); body.style.marginTop = 8; npcBox.Add(body);
-            void Say(string t) { if (string.IsNullOrEmpty(t)) return; var l = Lbl(t, 14, "#efe6d4"); l.style.marginTop = 6; l.style.marginBottom = 4; body.Add(l); }
+            npcRev = g.Rev; var sh = npcSheet; sh.Clear();
+            var body = sh.Body;
+            void Say(string t) => sh.Info(t);
+            void Why(string t) => sh.Info(t, true);
             // Nâng đồ chiến trường ở NPC này (Game.CtUp): món trong hành trang hay món đang mặc; trả số món nâng được bày ra
             int CtUpBox(bool worn)
             {
-                var nid = npcId; var list = new System.Collections.Generic.List<Item>();
+                var nid = npcId; var list = new List<Item>();
                 if (worn) { foreach (var kv in c.Equip) if (kv.Value != null) list.Add(kv.Value); } else list.AddRange(c.Bag);
-                int n = 0;
+                int k = 0;
                 foreach (var it in list)
                 {
                     // Công thức 35, 36 có hai cách trả: mỗi cách một nút
                     foreach (var p in g.CtPairsOf(it, nid))
                     {
-                        n++; var item = it; var pp = p; var why = g.CtUpWhy(it, nid, pp); var to = Jx2Items.Get(p.To);
-                        body.Add(Btn("Nâng " + Items.ItemName(it) + (it.Plus > 0 ? " +" + Fmt.Num(it.Plus) : "") + " thành " + (to?.Name ?? p.To), () => { if (g.CtUp(item, nid, pp) == null) { npcSay = g.CtUpWhy(item, nid, pp) ?? npcSay; npcRev = -1; } }, why == null ? "#2d3a22" : "#3a2a1a"));
-                        Say("Cần " + g.CtCostText(p, it) + "." + (why != null ? " " + why : ""));
+                        k++; var item = it; var pp = p; var why = g.CtUpWhy(it, nid, pp); var to = Jx2Items.Get(p.To);
+                        sh.Choice("Nâng " + Items.ItemName(it) + (it.Plus > 0 ? " +" + Fmt.Num(it.Plus) : "") + " thành " + (to?.Name ?? p.To),
+                            () => { if (g.CtUp(item, nid, pp) == null) { npcSay = g.CtUpWhy(item, nid, pp) ?? npcSay; npcBad = true; npcRev = -1; } },
+                            sub: "Cần " + g.CtCostText(p, it) + ".", why: why, pic: ItemArt.Of(it, true), q: it.Q);
                     }
                 }
-                return n;
+                return k;
             }
             if (!g.NearNpc(npcId))
             {
-                Say("Đứng xa quá, lại gần để nói chuyện.");
-                var id = npcId; body.Add(Btn("Đi tới", () => g.GoNpc(id)));
+                var id = npcId; sh.Task("Đứng xa quá, lại gần để nói chuyện.").Gold("Đi tới", () => g.GoNpc(id));
             }
             else
             {
-                Say(npcSay);
+                if (!string.IsNullOrEmpty(npcSay)) sh.Info(npcSay, npcBad);
                 // Bước "gặp người" đang chờ NPC này
-                if (g.TalkWaiting(npcId)) body.Add(Btn("Kể lại sự việc", () => { npcSay = g.Talk(npcId); npcRev = -1; }, "#3a3014"));
+                if (g.TalkWaiting(npcId)) sh.Task(null).Gold("Kể lại sự việc", () => { npcSay = g.Talk(npcId); npcBad = false; npcRev = -1; });
                 // Đưa thư hằng ngày ở Dã Tẩu (Data/DuaThu.cs)
                 if (DuaThu.IsGiver(npcId) && g.DuaThuOpen())
                 {
                     var dtWhy = g.DuaThuWhy(npcId); var dtId = npcId;
-                    if (dtWhy == null) body.Add(Btn($"Nhận thư hằng ngày ({Fmt.Num(g.DuaThuDone() + 1)}/{Fmt.Num(DuaThu.PER_DAY)})", () => { g.DuaThuTake(dtId); npcRev = -1; }, "#2d3a22"));
-                    else Say(dtWhy);
+                    if (dtWhy == null) sh.Task(null).Gold($"Nhận thư hằng ngày ({Fmt.Num(g.DuaThuDone() + 1)}/{Fmt.Num(DuaThu.PER_DAY)})", () => { g.DuaThuTake(dtId); npcRev = -1; });
+                    else Why(dtWhy);
                 }
-                // Việc của mọi dòng (chính tuyến, cốt truyện, thế giới) mà NPC này giao: trả trước, rồi việc đang dở, rồi việc mới
+                // Việc của mọi dòng (chính tuyến, cốt truyện, thế giới) mà NPC này giao: trả trước, rồi việc mới, rồi việc đang dở (mẫu
+                // ngang-nhieuviec). Lời giao đi cùng hàng với nút của nó; vùng cuộn nên mọi việc mới đều có lời (hộp cũ chỉ đọc ba việc đầu)
                 var given = g.Given(npcId);
-                foreach (var q in given) { var qid = q.Id; if (g.QuestReady(qid)) { Say(q.Done); body.Add(Btn($"Trả việc: {LineTag(q)}{q.Name}", () => g.TurnIn(qid), "#2d3a22")); } }
-                foreach (var q in given) if (!g.QuestReady(q.Id)) Say($"Đang làm: {q.Name}.");
+                foreach (var q in given) { var qid = q.Id; if (g.QuestReady(qid)) sh.Task(q.Done).Gold($"Trả việc: {LineTag(q)}{q.Name}", () => g.TurnIn(qid)); }
                 var offers = g.Offers(npcId);
                 for (int i = 0; i < offers.Count; i++)
                 {
                     var q = offers[i]; var qid = q.Id;
-                    // Lời giao chỉ đọc cho ba việc đầu, để bảng không dài quá màn hình điện thoại
-                    if (i < 3) Say(q.Text);
-                    body.Add(Btn($"Nhận việc: {LineTag(q)}{q.Name} (cấp {Fmt.Num(q.Lvl)})", () => g.AcceptQuest(qid), "#2d3a22"));
+                    sh.Task(q.Text).Gold($"Nhận việc: {LineTag(q)}{q.Name} (cấp {Fmt.Num(q.Lvl)})", () => g.AcceptQuest(qid));
                 }
+                foreach (var q in given) if (!g.QuestReady(q.Id)) Say($"Đang làm: {q.Name}.");
                 // Nhiệm vụ sư môn: sứ giả môn phái ở mỗi thành, và Sứ giả Tịch Phong sau khi đã nhập môn
-                if (SectTasks.IsEnvoy(n) && (n.Role == SectTasks.ROLE || g.SectTaskOpen)) SectTaskBox(g, body, Say);
+                if (SectTasks.IsEnvoy(n) && (n.Role == SectTasks.ROLE || g.SectTaskOpen)) SectTaskBox(g);
                 // Quầy chiến mã Dương Môn (cửa hàng 51 của Dương Bài Phong, game bày ở Sứ giả môn phái; docs/thiet-ke/thu-cuoi.md mục 4)
                 if (n.Role == SectTasks.ROLE && c.Sect == "duonggia")
-                    body.Add(Btn("Chiến mã Dương Môn", () => { CloseNpc(); ShopPanel.Only = Shops.DUONG_MA; Panels?.Open("shop-linh"); }, "#3a2a1a"));
+                    sh.Svc("Chiến mã Dương Môn", () => { CloseNpc(); ShopPanel.Only = Shops.DUONG_MA; Panels?.Open("shop-linh"); });
                 // Báo danh chiến trường ở Biện Kinh (ChienTruong.SIGNUP_*): chọn phe lần đầu theo phe của NPC, báo danh vào trận; đổi thưởng ở nút cửa hàng
                 var camp = ChienTruong.CampOfNpc(npcId);
                 if (camp != null)
                 {
                     var bid = npcId;
                     if (string.IsNullOrEmpty(c.Side))
-                    {
-                        Say($"Muốn ra trận Nhạn Môn Quan thì phải đứng về một phe. Đã gia nhập phe {Points.SideName(camp)} thì không đổi được nữa.");
-                        body.Add(Btn("Gia nhập phe " + Points.SideName(camp), () => g.JoinSideAt(bid), "#2d3a22"));
-                    }
-                    else if (c.Side != camp) Say(g.SignUpWhy(npcId));
+                        sh.Task($"Muốn ra trận Nhạn Môn Quan thì phải đứng về một phe. Đã gia nhập phe {Points.SideName(camp)} thì không đổi được nữa.")
+                            .Gold("Gia nhập phe " + Points.SideName(camp), () => g.JoinSideAt(bid));
+                    else if (c.Side != camp) Why(g.SignUpWhy(npcId));
                     else
                     {
-                        Say($"Hôm nay còn {g.BattleTurns()}/{ChienTruong.DAILY} trận. Quân hàm {Points.RANKS[Chars.RankOf(c) - 1]}, điểm tích lũy {Fmt.Num(c.MeritSpend)}.");
+                        var turns = $"Hôm nay còn {g.BattleTurns()}/{ChienTruong.DAILY} trận. Quân hàm {Points.RANKS[Chars.RankOf(c) - 1]}, điểm tích lũy {Fmt.Num(c.MeritSpend)}.";
                         var why = g.SignUpWhy(npcId);
-                        if (why != null) Say(why); else body.Add(Btn("Báo danh vào trận", () => { CloseNpc(); g.SignUp(bid); }, "#2d3a22"));
+                        if (why != null) { Say(turns); Why(why); } else sh.Task(turns).Gold("Báo danh vào trận", () => { CloseNpc(); g.SignUp(bid); });
                         // Nâng Thương Ưng +14 đang mặc lên Lôi Hổ (cửa hàng 3038 của server)
                         CtUpBox(true);
                         // Hỏa Phụng Linh mỗi tuần theo quân hàm (Nguyên Soái 3, Tướng Quân 1)
                         if (TrangBiBo.HplOf(Chars.RankOf(c)) > 0)
                         {
                             var hw = g.HplWhy(npcId);
-                            if (hw == null) body.Add(Btn($"Nhận {Fmt.Num(TrangBiBo.HplOf(Chars.RankOf(c)))} Hỏa Phụng Linh tuần này", () => g.HplClaim(bid), "#2d3a22")); else Say(hw);
+                            if (hw == null) sh.Task(null).Gold($"Nhận {Fmt.Num(TrangBiBo.HplOf(Chars.RankOf(c)))} Hỏa Phụng Linh tuần này", () => g.HplClaim(bid)); else Why(hw);
                         }
                     }
                 }
@@ -708,27 +788,28 @@ namespace LacKiem.Runtime
                 {
                     Say($"Nón, áo, quần sư môn bộ 3 cường hóa +{Fmt.Num(TrangBiBo.UP_PLUS)} trở lên cần 4 Nữ Oa Tinh Thạch, 12 Hoàng Kim Đại Hồng Bao; ngọc bội cần 1 Nữ Oa, 15 hồng bao; vũ khí +{Fmt.Num(TrangBiBo.UP_PLUS)} cần 1 Nữ Oa, 20 hồng bao. Mỗi lần thêm {Fmt.Num(TrangBiBo.UP_VANG)} vàng, chắc chắn thành công, món bộ 4 bắt đầu từ +0.");
                     int shown = 0;
-                    foreach (var it in new System.Collections.Generic.List<Item>(c.Bag))
+                    foreach (var it in new List<Item>(c.Bag))
                     {
                         if (TrangBiBo.Up34(it.T) == null) continue; shown++; var item = it; var why = g.SumonUpWhy(it);
-                        body.Add(Btn("Nâng " + Items.ItemName(it) + (it.Plus > 0 ? " +" + Fmt.Num(it.Plus) : ""), () => { if (g.SumonUp(item) == null) { npcSay = g.SumonUpWhy(item); npcRev = -1; } }, why == null ? "#2d3a22" : "#3a2a1a"));
-                        if (why != null) Say(why);
+                        sh.Choice("Nâng " + Items.ItemName(it) + (it.Plus > 0 ? " +" + Fmt.Num(it.Plus) : ""), () => { if (g.SumonUp(item) == null) { npcSay = g.SumonUpWhy(item); npcBad = true; npcRev = -1; } },
+                            why: why, pic: ItemArt.Of(it, true), q: it.Q);
                     }
                     if (shown == 0) Say("Trong hành trang chưa có trang bị sư môn bộ 3 nào nâng được.");
                     // Nâng đồ chiến trường (Tướng Quân, Nguyên Soái…) trong hành trang, chế Thiên Quái Thạch từ Phi Yên Thạch
                     if (CtUpBox(false) == 0) Say("Đồ Tướng Quân, Nguyên Soái chiến trường trong hành trang cũng nâng được ở đây.");
                     Say($"Chế Thiên Quái Thạch: 3 Phi Yên Thạch và {Fmt.Num(TrangBiBoCt.TQ_VANG)} vàng chắc chắn được; 1 Phi Yên Thạch và {Fmt.Num(TrangBiBoCt.TQ_VANG)} vàng được 30%. Đang có {Fmt.Num(c.Mats[TrangBiBoCt.PHI_YEN])} Phi Yên Thạch.");
-                    body.Add(Btn("Chế Thiên Quái Thạch (3 Phi Yên)", () => { if (!g.TqMake(true)) { npcSay = g.TqWhy(true); npcRev = -1; } }, g.TqWhy(true) == null ? "#2d3a22" : "#3a2a1a"));
-                    body.Add(Btn("Thử chế (1 Phi Yên, 30%)", () => { if (g.TqWhy(false) != null) { npcSay = g.TqWhy(false); npcRev = -1; } else g.TqMake(false); }, g.TqWhy(false) == null ? "#2d3a22" : "#3a2a1a"));
+                    var tq = ItemArt.Goods(TrangBiBoCt.THIEN_QUAI, true);
+                    sh.Choice("Chế Thiên Quái Thạch (3 Phi Yên)", () => { if (!g.TqMake(true)) { npcSay = g.TqWhy(true); npcBad = true; npcRev = -1; } }, why: g.TqWhy(true), pic: tq);
+                    sh.Choice("Thử chế (1 Phi Yên, 30%)", () => { if (g.TqWhy(false) != null) { npcSay = g.TqWhy(false); npcBad = true; npcRev = -1; } else g.TqMake(false); }, why: g.TqWhy(false), pic: tq);
                 }
                 // Thợ rèn Lưu: tách đồ Tàng Kiếm, vũ khí Bộ Phi Yên lấy Phi Yên Thạch (Game.PhiYen)
                 if (npcId == Game.SMITH_LUU)
                 {
-                    foreach (var it in new System.Collections.Generic.List<Item>(c.Bag))
+                    foreach (var it in new List<Item>(c.Bag))
                     {
                         double py = TrangBiBoCt.PhiYenOf(it.T); if (py <= 0) continue; var item = it; var why = g.PhiYenWhy(it);
-                        body.Add(Btn($"Tách {Items.ItemName(it)} lấy {Fmt.Num(py)} Phi Yên Thạch", () => { if (g.PhiYen(item) <= 0) { npcSay = g.PhiYenWhy(item); npcRev = -1; } }, why == null ? "#2d3a22" : "#3a2a1a"));
-                        Say("Tốn 1 Nữ Oa Tinh Thạch" + (TrangBiBoCt.PhiYenNeedHb(it.T) ? " và 1 Hoàng Kim Đại Hồng Bao." : ".") + (why != null ? " " + why : ""));
+                        sh.Choice($"Tách {Items.ItemName(it)} lấy {Fmt.Num(py)} Phi Yên Thạch", () => { if (g.PhiYen(item) <= 0) { npcSay = g.PhiYenWhy(item); npcBad = true; npcRev = -1; } },
+                            sub: "Tốn 1 Nữ Oa Tinh Thạch" + (TrangBiBoCt.PhiYenNeedHb(it.T) ? " và 1 Hoàng Kim Đại Hồng Bao." : "."), why: why, pic: ItemArt.Of(it, true), q: it.Q);
                     }
                 }
                 // Hỏa Phụng Tử: nâng Lôi Hổ đang mặc lên Hỏa Phụng, nâng vũ khí Hỏa Phụng; đổi vũ khí ở nút cửa hàng
@@ -737,10 +818,12 @@ namespace LacKiem.Runtime
                 if (n.Role == "smith")
                 {
                     var sid = npcId; string each = Fmt.Money(TrangBiBo.Money(WeaponKf.PHU_VANG));
+                    var phu = ItemArt.Goods(WeaponKf.PHU, true);
                     foreach (var q in new[] { 1.0, 10.0 })
                     {
                         double qq = q; var pw = g.PhuBuyWhy(sid, qq);
-                        body.Add(Btn($"Mua {Fmt.Num(qq)} Giám định phù cấp 7 ({Fmt.Money(TrangBiBo.Money(WeaponKf.PHU_VANG) * qq)})", () => { if (!g.PhuBuy(sid, qq)) { npcSay = g.PhuBuyWhy(sid, qq); npcRev = -1; } }, pw == null ? "#2d3a22" : "#3a2a1a"));
+                        sh.Choice($"Mua {Fmt.Num(qq)} Giám định phù cấp 7 ({Fmt.Money(TrangBiBo.Money(WeaponKf.PHU_VANG) * qq)})", () => { if (!g.PhuBuy(sid, qq)) { npcSay = g.PhuBuyWhy(sid, qq); npcBad = true; npcRev = -1; } },
+                            why: pw, pic: phu, q: 2);
                     }
                     Say($"Giám định phù cấp 7 ({each} một tấm) cùng Thiên thạch dùng để Kích hoạt vũ khí cấp 76 chưa giám định. Đang có {Fmt.Num(c.Mats[WeaponKf.PHU] + c.Mats[Shops.MatKey(WeaponKf.PHU, true)])} tấm.");
                 }
@@ -752,31 +835,28 @@ namespace LacKiem.Runtime
                     if (gw == TranPhai.SAY_NOT_MINE) Say(gw);
                     else
                     {
-                        var pages = new System.Collections.Generic.List<string>();
+                        var pages = new List<string>();
                         for (int pi = 0; pi < 3; pi++) { var tk = BossSuMon.TanKey(tm.Route, pi); pages.Add(ItemLooks.Goods(tk).Name + " " + Fmt.Num(g.TanHave(tm.Route, pi))); }
                         Say(TranPhai.SAY_INTRO);
                         Say("Đang có " + string.Join(", ", pages) + ". " + TranPhai.SAY_FULL);
                         if (gw == null)
-                        {
-                            Say($"Ghép lúc này ra {Jx2Books.Book(tm.Book)?.Name} với tỉ lệ {Fmt.Num(g.TranGhepChance(mid))}%; thất bại thì mất các trang đã đưa.");
-                            body.Add(Btn("Đưa các trang sách cho sư phụ", () => { g.TranGhep(mid); npcRev = -1; }, "#2d3a22"));
-                        }
-                        else Say(gw);
+                            sh.Task($"Ghép lúc này ra {Jx2Books.Book(tm.Book)?.Name} với tỉ lệ {Fmt.Num(g.TranGhepChance(mid))}%; thất bại thì mất các trang đã đưa.")
+                                .Gold("Đưa các trang sách cho sư phụ", () => { g.TranGhep(mid); npcRev = -1; });
+                        else Why(gw);
                     }
                 }
                 // Đặc sứ Võ Lâm (Dương Châu): báo danh thí luyện boss sư môn (Game.BsmSign), giới thiệu bảy cao thủ, chỗ ra, giờ ra, cách nhận thưởng
                 if (npcId == BossSuMon.NPC)
                 {
-                    Say(BossSuMon.SAY_INTRO);
-                    if (g.BsmSigned) Say("Hôm nay đã báo danh. " + (g.BsmChestToday ? "Hôm nay đã nhận Túi cao thủ." : "Hạ được một vị cao thủ thì mở được một Túi cao thủ quanh chỗ người đó gục."));
+                    if (g.BsmSigned) { Say(BossSuMon.SAY_INTRO); Say("Hôm nay đã báo danh. " + (g.BsmChestToday ? "Hôm nay đã nhận Túi cao thủ." : "Hạ được một vị cao thủ thì mở được một Túi cao thủ quanh chỗ người đó gục.")); }
                     else
                     {
                         var sw = g.BsmSignWhy();
-                        body.Add(Btn("Ta muốn báo danh tham gia thí luyện", () => { if (!g.BsmSign()) { npcSay = g.BsmSignWhy(); npcRev = -1; } }, sw == null ? "#2d3a22" : "#3a2a1a"));
-                        if (sw != null) Say(sw);
+                        sh.Task(BossSuMon.SAY_INTRO).Gold("Ta muốn báo danh tham gia thí luyện", () => { if (!g.BsmSign()) { npcSay = g.BsmSignWhy(); npcBad = true; npcRev = -1; } }, sw == null);
+                        if (sw != null) Why(sw);
                     }
                     Say(BossSuMon.SAY_INFO);
-                    var sb = new System.Text.StringBuilder();
+                    var sb = new StringBuilder();
                     foreach (var bb in BossSuMon.BOSSES)
                     {
                         var lv = g.Bsm?.Bosses.Find(x => x.Boss == bb);
@@ -789,14 +869,14 @@ namespace LacKiem.Runtime
                 }
                 // Cửa hàng trang bị JX2 của NPC (Data/Jx2Shops): vũ khí, y phục, trang sức; Sứ giả môn phái bán đồ sư môn của phái; NPC báo danh đổi thưởng chiến trường
                 var shop = g.ShopOf(npcId);
-                if (shop != null && Jx2Items.Loaded) { var sid = npcId; body.Add(Btn(shop.Id.StartsWith("sect:") ? "Cửa hàng sư môn" : shop.Id.StartsWith("ct:") ? "Đổi thưởng chiến trường" : shop.Id.StartsWith("hp:") ? "Đổi vũ khí Hỏa Phụng" : "Mua hàng", () => { CloseNpc(); NpcShopPanel.NpcId = sid; Panels?.Open("shop-npc"); }, "#2d3a22")); }
+                if (shop != null && Jx2Items.Loaded) { var sid = npcId; sh.Svc(shop.Id.StartsWith("sect:") ? "Cửa hàng sư môn" : shop.Id.StartsWith("ct:") ? "Đổi thưởng chiến trường" : shop.Id.StartsWith("hp:") ? "Đổi vũ khí Hỏa Phụng" : "Mua hàng", () => { CloseNpc(); NpcShopPanel.NpcId = sid; Panels?.Open("shop-npc"); }); }
                 switch (n.Role)
                 {
                     case "sect":
                         if (c.Sect != "tanthu") Say($"Đã là đệ tử {Skills.SECTS[c.Sect]?.Name}.");
                         else if (c.Lvl < Skills.SECT_JOIN_LVL) Say($"Tới cấp {Fmt.Num(Skills.SECT_JOIN_LVL)} mới bái sư được.");
-                        // Danh sách hệ phái chia trang SECT_PAGE mục, nút trang trước, trang sau bằng icon JX2 (chủ dự án 24/12/2026: hơn 20 nhánh
-                        // nhét một lúc thì không đọc được gì)
+                        // Danh sách hệ phái chia trang SECT_PAGE mục (lưới hai cột ba hàng), nút trang trước, trang sau bằng icon JX2 (chủ dự án
+                        // 24/12/2026: hơn 20 nhánh nhét một lúc thì không đọc được gì)
                         var opts = new List<(string label, Action act)>();
                         foreach (var s in Skills.JOINABLE)
                         {
@@ -807,43 +887,38 @@ namespace LacKiem.Runtime
                         if (opts.Count > 0)
                         {
                             int pages = (opts.Count + SECT_PAGE - 1) / SECT_PAGE; sectPage = Mathf.Clamp(sectPage, 0, pages - 1);
-                            for (int i = sectPage * SECT_PAGE; i < Math.Min(opts.Count, (sectPage + 1) * SECT_PAGE); i++) { var o = opts[i]; body.Add(Btn(o.label, o.act, "#3a2a3a")); }
-                            if (pages > 1) body.Add(SectPager(pages));
+                            for (int i = sectPage * SECT_PAGE; i < Math.Min(opts.Count, (sectPage + 1) * SECT_PAGE); i++) { var o = opts[i]; sh.Choice(o.label, o.act, icon: "bai_su"); }
+                            if (pages > 1) sh.Add(SectPager(pages));
                         }
                         break;
                     // Mật Tịch đợt MT4: Hành Cước Thương Nhân đổi lệnh bài lấy yếu quyết; chủ quầy yếu quyết của hệ phái mới
                     case HanhCuoc.ROLE:
                         Say(g.HourNow >= HanhCuoc.HOUR ? HanhCuocPanel.SAY : HanhCuocPanel.SAY_EARLY);
-                        if (HanhCuoc.MAPS.Contains(g.Map.Def.Id)) body.Add(UiArt.Gold("Đổi bí kiếp", () => { CloseNpc(); Panels?.Open(HanhCuoc.ROLE); }, 32, 14));
+                        if (HanhCuoc.MAPS.Contains(g.Map.Def.Id)) sh.Svc("Đổi bí kiếp", () => { CloseNpc(); Panels?.Open(HanhCuoc.ROLE); });
                         else Say("Lão phu chỉ đổi bí kiếp ở Biện Kinh, Tương Dương, Thành Đô.");
                         break;
                     case HanhCuoc.SHOP_ROLE:
                         Say("Yếu quyết của bổn môn, đệ tử cần thì cứ chọn.");
-                        body.Add(UiArt.Gold("Mua yếu quyết", () => { CloseNpc(); Panels?.Open(HanhCuoc.SHOP_ROLE); }, 32, 14));
+                        sh.Svc("Mua yếu quyết", () => { CloseNpc(); Panels?.Open(HanhCuoc.SHOP_ROLE); });
                         break;
                     case Folk.ROLE:
                         Say(Folk.NPC_SAY);
-                        body.Add(UiArt.Gold("Chơi trò dân gian", () => { CloseNpc(); Panels?.Open(Folk.ROLE); }, 32, 14));
+                        sh.Svc("Chơi trò dân gian", () => { CloseNpc(); Panels?.Open(Folk.ROLE); });
                         break;
                     // Kiếm Đãng Yến Vân (docs/thiet-ke/kiem-dang-yen-van.md vòng A3): Yến Vân Hoa Thánh Lạc Phi ở Thành Đô
                     case YenVan.ROLE:
                         Say(YenVan.NPC_SAY);
-                        Say($"Hôm nay đã vào {Fmt.Num(g.YenVanToday)}/{YenVan.DAY_MAX} lần. Đội hiện có {Fmt.Num(g.Allies.Count + 1)} người, {Fmt.Num(g.YvRoutes())} lưu phái.");
-                        body.Add(UiArt.Gold(g.Allies.Count == 0 ? "Gọi đội đủ lưu phái" : "Bổ sung đội đủ lưu phái", () => g.FormParty(Bots.PARTY_MAX - 1, YenVan.ROLE, c.Lvl >= YenVan.HERO_LVL ? (int)YenVan.HERO_LVL : 0), 30, 13));
+                        sh.Task($"Hôm nay đã vào {Fmt.Num(g.YenVanToday)}/{YenVan.DAY_MAX} lần. Đội hiện có {Fmt.Num(g.Allies.Count + 1)} người, {Fmt.Num(g.YvRoutes())} lưu phái.")
+                            .Gold(g.Allies.Count == 0 ? "Gọi đội đủ lưu phái" : "Bổ sung đội đủ lưu phái", () => g.FormParty(Bots.PARTY_MAX - 1, YenVan.ROLE, c.Lvl >= YenVan.HERO_LVL ? (int)YenVan.HERO_LVL : 0));
+                        foreach (int md in new[] { YenVan.NORMAL, YenVan.HERO })
                         {
-                            var modes = new VisualElement(); modes.style.flexDirection = FlexDirection.Row; modes.style.flexWrap = Wrap.Wrap; modes.style.marginTop = 4;
-                            foreach (int md in new[] { YenVan.NORMAL, YenVan.HERO })
+                            int mode = md;
+                            sh.Choice($"Bản {YenVan.ModeName(mode)} (cấp {Fmt.Num(YenVan.LvlOf(mode))})", () =>
                             {
-                                int mode = md;
-                                var mb = UiArt.Gold($"Bản {YenVan.ModeName(mode)} (cấp {Fmt.Num(YenVan.LvlOf(mode))})", () =>
-                                {
-                                    var why = g.YenVanWhy(mode);
-                                    if (why != null) { Toast(why); return; }
-                                    CloseNpc(); g.EnterYenVan(mode);
-                                }, 32, 14);
-                                mb.SetEnabled(c.Lvl >= YenVan.LvlOf(mode)); modes.Add(mb);
-                            }
-                            body.Add(modes);
+                                var why = g.YenVanWhy(mode);
+                                if (why != null) { Toast(why); return; }
+                                CloseNpc(); g.EnterYenVan(mode);
+                            }, icon: "vao", enabled: c.Lvl >= YenVan.LvlOf(mode));
                         }
                         Say(YenVan.COND_SAY);
                         break;
@@ -852,162 +927,159 @@ namespace LacKiem.Runtime
                     // Vạn Kiếm Trũng (docs/thiet-ke/van-kiem-trung.md): Hắc Tổng Quản Nhật Nguyệt Thần Giáo ở Phượng Tường
                     case VanKiemTrung.ROLE:
                         Say(VanKiemTrung.SAY_HTQ);
-                        Say($"Đội hiện có {Fmt.Num(g.Allies.Count + 1)} người, {Fmt.Num(g.VktRoutes())} lưu phái; cần từ 5 người thuộc 5 lưu phái, ai cũng từ cấp {Fmt.Num(VanKiemTrungCards.ENTER_LVL)}. Tinh lực {Fmt.Num(g.TinhLucNow)}/{Fmt.Num(g.TinhLucMax)}, Thiên Kiêu Lệnh {Fmt.Num(g.TklHave())}.");
-                        body.Add(UiArt.Gold(g.Allies.Count == 0 ? "Gọi đội đủ lưu phái" : "Bổ sung đội đủ lưu phái", () => g.FormParty(Bots.PARTY_MAX - 1, VanKiemTrung.ROLE), 30, 13));
+                        sh.Task($"Đội hiện có {Fmt.Num(g.Allies.Count + 1)} người, {Fmt.Num(g.VktRoutes())} lưu phái; cần từ 5 người thuộc 5 lưu phái, ai cũng từ cấp {Fmt.Num(VanKiemTrungCards.ENTER_LVL)}. Tinh lực {Fmt.Num(g.TinhLucNow)}/{Fmt.Num(g.TinhLucMax)}, Thiên Kiêu Lệnh {Fmt.Num(g.TklHave())}.")
+                            .Gold(g.Allies.Count == 0 ? "Gọi đội đủ lưu phái" : "Bổ sung đội đủ lưu phái", () => g.FormParty(Bots.PARTY_MAX - 1, VanKiemTrung.ROLE));
+                        foreach (int md in new[] { VanKiemTrung.NORMAL, VanKiemTrung.THIEN_KIEU })
                         {
-                            var modes = new VisualElement(); modes.style.flexDirection = FlexDirection.Row; modes.style.flexWrap = Wrap.Wrap; modes.style.marginTop = 4;
-                            foreach (int md in new[] { VanKiemTrung.NORMAL, VanKiemTrung.THIEN_KIEU })
+                            int mode = md;
+                            string cost = mode == VanKiemTrung.THIEN_KIEU ? $"{Fmt.Num(VanKiemTrungCards.ENTER_TKL)} Thiên Kiêu Lệnh" : $"{Fmt.Num(VanKiemTrungCards.ENTER_ENERGY)} Tinh Lực";
+                            sh.Choice($"Vượt ải {VanKiemTrung.ModeName(mode)} ({cost})", () =>
                             {
-                                int mode = md;
-                                string cost = mode == VanKiemTrung.THIEN_KIEU ? $"{Fmt.Num(VanKiemTrungCards.ENTER_TKL)} Thiên Kiêu Lệnh" : $"{Fmt.Num(VanKiemTrungCards.ENTER_ENERGY)} Tinh Lực";
-                                var mb = UiArt.Gold($"Vượt ải {VanKiemTrung.ModeName(mode)} ({cost})", () =>
-                                {
-                                    var why = g.VktWhy(mode);
-                                    if (why != null) { Toast(why); return; }
-                                    CloseNpc(); g.EnterVkt(mode);
-                                }, 32, 14);
-                                mb.SetEnabled(c.Lvl >= VanKiemTrungCards.ENTER_LVL); modes.Add(mb);
-                            }
-                            body.Add(modes);
+                                var why = g.VktWhy(mode);
+                                if (why != null) { Toast(why); return; }
+                                CloseNpc(); g.EnterVkt(mode);
+                            }, icon: "vao", enabled: c.Lvl >= VanKiemTrungCards.ENTER_LVL);
                         }
                         // Nhiệm vụ ngày, tuần (gtask 85-88): nhận rồi mới đếm; đủ số lần thì trả ở đây
                         for (int ti = 0; ti < VanKiemTrungCards.TASKS.Length; ti++)
                         {
                             int i = ti; var t = VanKiemTrungCards.TASKS[i];
                             if (g.VktTaskDone(i)) { Say($"{t.Task}: đã trả {(VanKiemTrungCards.TaskWeekly(i) ? "tuần này" : "hôm nay")}."); continue; }
-                            if (!g.VktTaskHeld(i)) { if (g.VktTaskWhy(i) == null) body.Add(UiArt.Gold("Nhận: " + t.Task, () => g.VktTaskTake(i), 30, 13)); continue; }
-                            if (g.VktTaskClaimWhy(i) == null) body.Add(UiArt.Gold("Trả: " + t.Task, () => g.VktTaskClaim(i), 30, 13));
+                            if (!g.VktTaskHeld(i)) { if (g.VktTaskWhy(i) == null) sh.Task(null).Gold("Nhận: " + t.Task, () => g.VktTaskTake(i)); continue; }
+                            if (g.VktTaskClaimWhy(i) == null) sh.Task(null).Gold("Trả: " + t.Task, () => g.VktTaskClaim(i));
                             else Say($"{t.Task}: {Fmt.Num(g.VktTaskN(i))}/{Fmt.Num(t.Times)} lần.");
                         }
                         break;
                     case TangKiem.ROLE:
                         Say(TangKiem.NPC_SAY);
                         Say($"Hôm nay đã vượt ải {Fmt.Num(g.TangKiemToday)}/{TangKiem.DAILY_MAX} lượt. Lượt đầu miễn phí, từ lượt thứ hai mỗi lượt nộp một Anh Hùng Thiếp (đang có {Fmt.Num(g.TicketCount())}, bán ở Ngự Các).");
-                        if (g.Allies.Count == 0) Say("Đi một mình thì không qua nổi cổng sơn trang đâu. Gõ \"pt\" ở ô chat, hoặc bấm nút dưới để gọi đồng đạo.");
-                        body.Add(UiArt.Gold(g.Allies.Count == 0 ? "Gọi đội đủ hệ phái" : "Đổi đội đủ hệ phái", () => g.Chat("pt"), 30, 13));
-                        if (g.CanClaimSeven) body.Add(UiArt.Gold("Nhận thưởng vượt ải 7 lượt", () => g.ClaimSeven(), 30, 13));
+                        sh.Task(g.Allies.Count == 0 ? "Đi một mình thì không qua nổi cổng sơn trang đâu. Gõ \"pt\" ở ô chat, hoặc bấm nút dưới để gọi đồng đạo." : null)
+                            .Gold(g.Allies.Count == 0 ? "Gọi đội đủ hệ phái" : "Đổi đội đủ hệ phái", () => g.Chat("pt"));
+                        if (g.CanClaimSeven) sh.Task(null).Gold("Nhận thưởng vượt ải 7 lượt", () => g.ClaimSeven());
                         // Bốn mức: mức cao hơn cấp người chơi thì mờ; bấm mức chưa đủ điều kiện thì báo lý do
-                        var tiers = new VisualElement(); tiers.style.flexDirection = FlexDirection.Row; tiers.style.flexWrap = Wrap.Wrap; tiers.style.marginTop = 4;
                         foreach (var tv in TangKiem.TIERS)
                         {
                             double t = tv;
-                            var tb = UiArt.Gold(TangKiem.TierName(t), () =>
+                            sh.Choice(TangKiem.TierName(t), () =>
                             {
                                 var why = g.TangKiemWhy(t);
                                 if (why != null) { Toast(why); return; }
                                 CloseNpc(); g.EnterTangKiem(t);
-                            }, 32, 14);
-                            tb.SetEnabled(c.Lvl >= t); tiers.Add(tb);
+                            }, icon: "vao", enabled: c.Lvl >= t);
                         }
-                        body.Add(tiers);
                         break;
                     case Arena.ROLE:
                         Say(ArenaText.NPC_LORE);
-                        body.Add(Btn(ArenaText.MENU, () => { CloseNpc(); Panels?.Open("arena"); }, "#3a2a1a"));
+                        sh.Svc(ArenaText.MENU, () => { CloseNpc(); Panels?.Open("arena"); });
                         break;
                     // Văn Sức (docs/thiet-ke/van-suc.md vòng C): Thiên Công Xảo Thủ Lưu Thi Anh mở tiệm Chiết Xung Xã và bảng cường hóa, nâng phẩm chất
                     case VanSuc.ROLE:
                         Say(VanSuc.NPC_SAY);
                         // Tiệm Chiết Xung Xã là thẻ riêng của bảng Văn Sức (vòng F1); quầy vẫn trong Shops.ALL
-                        body.Add(UiArt.Gold("Chiết Xung Xã", () => { CloseNpc(); VanSucPanel.WantTab(VanSucPanel.T_SHOP); Panels?.Open(VanSuc.PANEL); }, 32, 14));
+                        sh.Svc("Chiết Xung Xã", () => { CloseNpc(); VanSucPanel.WantTab(VanSucPanel.T_SHOP); Panels?.Open(VanSuc.PANEL); });
                         // Bảng Văn Sức (VanSucPanel, vòng D): thẻ Cường hóa gọi g.VsEnhance, thẻ Nâng phẩm chất gọi g.VsQuality
-                        body.Add(UiArt.Gold("Cường hóa, nâng phẩm chất", () => { CloseNpc(); Panels?.Open(VanSuc.PANEL); }, 32, 14));
+                        sh.Svc("Cường hóa, nâng phẩm chất", () => { CloseNpc(); Panels?.Open(VanSuc.PANEL); });
                         break;
                     // Võ Lâm Minh trưởng lão Bách Hiểu Sinh: một lần nhận chỉ dẫn Văn Sức từ cấp 90
                     case VanSuc.GUIDE_ROLE:
-                        Say(VanSuc.GUIDE_SAY);
                         var vsWhy = g.VsGuideTaken || c.Lvl < VanSuc.REQ_LVL ? g.VsGuideWhy() : null;
-                        if (vsWhy != null) Say(vsWhy);
-                        else body.Add(Btn("Nhận chỉ dẫn Văn Sức", () => { var w = g.VsGuideWhy(); if (w != null) Toast(w); else g.VsGuide(); npcRev = -1; }, "#2d3a22"));
+                        if (vsWhy != null) { Say(VanSuc.GUIDE_SAY); Why(vsWhy); }
+                        else sh.Task(VanSuc.GUIDE_SAY).Gold("Nhận chỉ dẫn Văn Sức", () => { var w = g.VsGuideWhy(); if (w != null) Toast(w); else g.VsGuide(); npcRev = -1; });
                         break;
                     case "doctor":
                         Say($"Đang có {Fmt.Num(Chars.PotTotal(c, "hp"))} bình sinh lực, {Fmt.Num(Chars.PotTotal(c, "mp"))} bình nội lực.");
-                        body.Add(Btn("Mua thuốc", () => { CloseNpc(); Panels?.Open("shop-doctor"); }, "#2d3a22"));
+                        sh.Svc("Mua thuốc", () => { CloseNpc(); Panels?.Open("shop-doctor"); });
                         break;
                     case "merchant":
-                        body.Add(Btn("Bán đồ", () => { CloseNpc(); Panels?.Open("shop-merchant"); }, "#3a2a1a"));
+                        sh.Svc("Bán đồ", () => { CloseNpc(); Panels?.Open("shop-merchant"); });
                         break;
                     case "box":
                         Say(c.Lvl < BoxRules.LVL ? $"Tới cấp {Fmt.Num(BoxRules.LVL)} mới thuê được rương." : $"Rương đang chứa {Fmt.Num(c.Box.Count)}/{Fmt.Num(g.BoxCap)} món, tiền gửi {Fmt.Money(c.BoxMoney)}.");
-                        body.Add(Btn("Mở rương", () => { CloseNpc(); Panels?.Open("box"); }, "#3a2a1a"));
+                        sh.Svc("Mở rương", () => { CloseNpc(); Panels?.Open("box"); });
                         break;
                     case "smith":
-                        body.Add(Btn("Sửa, cường hóa, phân giải", () => { CloseNpc(); Panels?.Open("shop-smith"); }, "#3a2a3a"));
+                        sh.Svc("Sửa, cường hóa, phân giải", () => { CloseNpc(); Panels?.Open("shop-smith"); });
                         // Tách Văn Sức cấp 1, 2 (vòng F2; server: mục "Trang bị tách" của Chủ tiệm vũ khí), hiện khi hành trang có Văn Sức
-                        if (c.Bag.Exists(VanSuc.Is)) body.Add(Btn("Tách Văn Sức", () => { CloseNpc(); VanSucPanel.WantTab(VanSucPanel.T_TACH); Panels?.Open(VanSuc.PANEL); }, "#3a2a3a"));
-                        body.Add(Btn("Sửa hết đồ đang mặc", () => g.RepairAll(), "#3a2a1a"));
+                        if (c.Bag.Exists(VanSuc.Is)) sh.Svc("Tách Văn Sức", () => { CloseNpc(); VanSucPanel.WantTab(VanSucPanel.T_TACH); Panels?.Open(VanSuc.PANEL); });
+                        sh.Svc("Sửa hết đồ đang mặc", () => g.RepairAll());
                         break;
                     case "xaphu":
                         Say("Muốn đi đâu, cứ nói với lão một tiếng.");
-                        body.Add(Btn("Thần hành, xem bản đồ", () => { CloseNpc(); Panels?.Open("map"); }, "#3a2a1a"));
+                        sh.Svc("Thần hành, xem bản đồ", () => { CloseNpc(); Panels?.Open("map"); });
                         break;
                     case "bounty":
                         // Bộ đầu Biện Kinh nhận người mang điểm PK đầu thú (luật PK JX2, GiangHo.PK_JAIL_NPC)
                         if (n.Id == GiangHo.PK_JAIL_NPC && g.GhOn && (g.PkPts >= 1 || g.PkJail > 0))
                         {
                             if (g.PkJail > 0) Say($"Ngồi yên đó. Còn {Fmt.Num(System.Math.Ceiling(g.PkJail / 60))} phút nữa mới mãn hạn đại lao.");
-                            else
-                            {
-                                Say($"Ngươi mang {Fmt.Num(System.Math.Floor(g.PkPts))} điểm PK. Đầu thú thì vào đại lao ngồi {Fmt.Num(System.Math.Ceiling(g.PkPts) * GiangHo.PK_JAIL_S / 60)} phút, mãn hạn thì tội được xóa.");
-                                body.Add(Btn("Đầu thú, vào đại lao", () => { if (!g.PkSurrender()) Toast(g.PkSurrenderWhy() ?? "Chưa đầu thú được."); npcRev = -1; }, "#5a2a1a"));
-                            }
+                            else sh.Task($"Ngươi mang {Fmt.Num(System.Math.Floor(g.PkPts))} điểm PK. Đầu thú thì vào đại lao ngồi {Fmt.Num(System.Math.Ceiling(g.PkPts) * GiangHo.PK_JAIL_S / 60)} phút, mãn hạn thì tội được xóa.")
+                                .Gold("Đầu thú, vào đại lao", () => { if (!g.PkSurrender()) Toast(g.PkSurrenderWhy() ?? "Chưa đầu thú được."); npcRev = -1; });
                         }
                         // Không giới hạn số lần mỗi ngày (26/12/2026); lần bội của BOUNTY_BIG phải hạ nhiều quái hơn, thưởng thêm bạc
-                        Say($"Hôm nay đã trả {Fmt.Num(g.BountyToday())} lần truy nã. Cứ {Fmt.Num(Economy.BOUNTY_BIG)} lần thì có một lệnh lớn, hạ nhiều quái hơn và thưởng thêm bạc.");
-                        if (!c.Bounty.On) { if (g.BountyWhy() != null) Say(g.BountyWhy()); else body.Add(Btn("Nhận truy nã", () => { if (!g.AcceptBounty()) Toast("Chưa có lệnh truy nã nào hợp sức ngươi."); }, "#3a2a1a")); }
-                        else if (c.Bounty.N >= c.Bounty.Need) body.Add(Btn("Trả truy nã", () => g.TurnInBounty(), "#2d3a22"));
-                        else Say($"Đang truy nã {World.MOBS[c.Bounty.Mob]?.Name}: {Fmt.Num(c.Bounty.N)}/{Fmt.Num(c.Bounty.Need)}.");
+                        var today = $"Hôm nay đã trả {Fmt.Num(g.BountyToday())} lần truy nã. Cứ {Fmt.Num(Economy.BOUNTY_BIG)} lần thì có một lệnh lớn, hạ nhiều quái hơn và thưởng thêm bạc.";
+                        if (!c.Bounty.On)
+                        {
+                            if (g.BountyWhy() != null) { Say(today); Why(g.BountyWhy()); }
+                            else sh.Task(today).Gold("Nhận truy nã", () => { if (!g.AcceptBounty()) Toast("Chưa có lệnh truy nã nào hợp sức ngươi."); });
+                        }
+                        else if (c.Bounty.N >= c.Bounty.Need) sh.Task(today).Gold("Trả truy nã", () => g.TurnInBounty());
+                        else { Say(today); Say($"Đang truy nã {World.MOBS[c.Bounty.Mob]?.Name}: {Fmt.Num(c.Bounty.N)}/{Fmt.Num(c.Bounty.Need)}."); }
                         if (c.Bounty.On) { var br = g.BountyReward(); Say($"Thưởng: {Fmt.Num(br.Xp)} kinh nghiệm, {Fmt.Money(br.Money)}, {Fmt.Num(br.Iron)} tinh thiết, {Fmt.Num(br.LsK)} linh thạch khóa."); }
                         break;
                 }
             }
-            var close = Btn("Đóng [Esc]", CloseNpc, "#241a14"); close.style.marginTop = 10; close.style.alignSelf = Align.FlexEnd; npcBox.Add(close);
         }
 
-        /// <summary>Số hệ phái mỗi trang ở bảng bái sư của sứ giả môn phái; trang đang xem</summary>
-        const int SECT_PAGE = 5; int sectPage;
-        /// <summary>Hàng chuyển trang của bảng bái sư: nút trang trước, trang sau là icon mũi tên JX2 (btn_prev, btn_next), giữa là số trang</summary>
+        /// <summary>Số hệ phái mỗi trang ở bảng bái sư của sứ giả môn phái (đầy lưới hai cột ba hàng, npc.md mục 3.2); trang đang xem</summary>
+        const int SECT_PAGE = 6; int sectPage;
+        /// <summary>
+        /// Hàng chuyển trang của bảng bái sư (mức 3): nút trang trước, trang sau là ấn truoc, sau cỡ 40 trong vùng chạm 56 (npc.md mục 3.2),
+        /// giữa là "Trang 1/4" cỡ 16; hết trang thì mờ 30%. Đơn vị tờ như tấm
+        /// </summary>
         VisualElement SectPager(int pages)
         {
-            var r = new VisualElement(); r.style.flexDirection = FlexDirection.Row; r.style.justifyContent = Justify.Center; r.style.alignItems = Align.Center; r.style.marginTop = 6;
+            var r = new VisualElement(); r.style.flexDirection = FlexDirection.Row; r.style.justifyContent = Justify.Center; r.style.alignItems = Align.Center; r.style.height = 56;
             VisualElement Arrow(string art, int step, string tip)
             {
                 bool on = sectPage + step >= 0 && sectPage + step < pages;
-                var b = Jx2Btn(art, () => { if (!on) return; sectPage += step; npcRev = -1; }, tip);
-                b.style.width = b.style.height = 34; b.style.flexShrink = 0;
-                if (!on) { b.style.opacity = 0.3f; b.pickingMode = PickingMode.Ignore; }
-                return b;
+                var hit = new VisualElement { pickingMode = on ? PickingMode.Position : PickingMode.Ignore, tooltip = tip };
+                hit.style.width = hit.style.height = 56; hit.style.flexShrink = 0; hit.style.alignItems = Align.Center; hit.style.justifyContent = Justify.Center;
+                hit.Add(UiIcons.Seal(art, 40));
+                if (on) hit.AddManipulator(new Clickable(() => { sectPage += step; npcRev = -1; }));
+                else hit.style.opacity = NpcSheet.Op(0.3f);
+                return hit;
             }
-            r.Add(Arrow("btn_prev", -1, "Trang trước"));
-            var l = Lbl($"Trang {Fmt.Num(sectPage + 1)}/{Fmt.Num(pages)}", 14, "#efe6d4", true); l.style.marginLeft = l.style.marginRight = 14; r.Add(l);
-            r.Add(Arrow("btn_next", 1, "Trang sau"));
+            r.Add(Arrow("truoc", -1, "Trang trước"));
+            var l = Ui.Lbl($"Trang {Fmt.Num(sectPage + 1)}/{Fmt.Num(pages)}", 16, "#efe6d4", true); l.style.marginLeft = l.style.marginRight = 18; r.Add(l);
+            r.Add(Arrow("sau", 1, "Trang sau"));
             return r;
         }
 
         /// <summary>
-        /// Phần việc sư môn trong bảng sứ giả: lời giao theo phái, nhận, tiến độ, trả, bỏ việc (bấm hai lần mới bỏ), kèm chuỗi của vòng,
-        /// số việc còn lại hôm nay và điểm sư môn
+        /// Phần việc sư môn trong tấm sứ giả: lời giao theo phái cùng hàng với nút trả, nút bỏ việc (bấm hai lần mới bỏ) đứng dưới nút
+        /// chính; tiến độ, thưởng, chuỗi của vòng, số việc còn lại hôm nay và điểm sư môn là dòng tin
         /// </summary>
-        void SectTaskBox(Game g, VisualElement body, Action<string> say)
+        void SectTaskBox(Game g)
         {
-            if (!g.SectTaskOpen) { say("Việc sư môn chỉ giao cho đệ tử đã nhập môn. Thiếu hiệp tới cấp 10 thì bái sư ở sứ giả môn phái trước đã."); return; }
+            var sh = npcSheet;
+            if (!g.SectTaskOpen) { sh.Info("Việc sư môn chỉ giao cho đệ tử đã nhập môn. Thiếu hiệp tới cấp 10 thì bái sư ở sứ giả môn phái trước đã."); return; }
             var s = g.Sumon; var t = g.SectTaskNow; double left = g.SectTaskLeft;
             if (t == null)
             {
                 sectDrop = false;
-                if (left > 0) { say("Sư môn đang cần người. Nhận việc thì làm cho trọn, bỏ dở là chuỗi công của vòng tính lại từ đầu."); body.Add(Btn("Nhận việc sư môn", () => g.AcceptSectTask(), "#2d3a22")); }
-                else say("Hôm nay ngươi đã làm đủ việc cho sư môn. Nghỉ đi, mai quay lại.");
+                if (left > 0) sh.Task("Sư môn đang cần người. Nhận việc thì làm cho trọn, bỏ dở là chuỗi công của vòng tính lại từ đầu.").Gold("Nhận việc sư môn", () => g.AcceptSectTask());
+                else sh.Info("Hôm nay ngươi đã làm đủ việc cho sư môn. Nghỉ đi, mai quay lại.");
             }
             else
             {
-                say(g.SectTaskSay());
                 var r = g.SectTaskReward(); string rw = $"{Fmt.Num(r.Xp)} kinh nghiệm, {Fmt.Money(r.Money)}, {Fmt.Num(r.Pts)} điểm sư môn" + (r.LsT > 0 ? $", {Fmt.Num(r.LsT)} linh thạch" : "") + (r.Round ? " (đã gồm thưởng khép vòng)" : "");
-                if (g.SectTaskReady) body.Add(Btn("Trả việc sư môn", () => g.TurnInSectTask(), "#2d3a22"));
-                else say($"Đang làm: {g.SectTaskLabel()}" + (t.Need > 1 ? $", {Fmt.Num(t.N)}/{Fmt.Num(t.Need)}." : "."));
-                say("Thưởng: " + rw + ".");
-                body.Add(Btn(sectDrop ? "Bấm lần nữa để bỏ việc (chuỗi về 0)" : "Bỏ việc đang làm", () => { if (sectDrop) { sectDrop = false; g.AbandonSectTask(); } else { sectDrop = true; npcRev = -1; } }, "#3a1f1a"));
+                var row = sh.Task(g.SectTaskSay());
+                if (g.SectTaskReady) row.Gold("Trả việc sư môn", () => g.TurnInSectTask());
+                row.Drop(sectDrop ? "Bấm lần nữa để bỏ việc (chuỗi về 0)" : "Bỏ việc đang làm", () => { if (sectDrop) { sectDrop = false; g.AbandonSectTask(); } else { sectDrop = true; npcRev = -1; } });
+                if (!g.SectTaskReady) sh.Info($"Đang làm: {g.SectTaskLabel()}" + (t.Need > 1 ? $", {Fmt.Num(t.N)}/{Fmt.Num(t.Need)}." : "."));
+                sh.Info("Thưởng: " + rw + ".");
             }
-            say($"Vòng này: {Fmt.Num(s.Streak)}/{Fmt.Num(Economy.SUMON_ROUND)} việc liên tiếp. Hôm nay còn {Fmt.Num(left)}/{Fmt.Num(Economy.SUMON_DAILY)} việc. Điểm sư môn: {Fmt.Num(s.Pts)}.");
+            sh.Info($"Vòng này: {Fmt.Num(s.Streak)}/{Fmt.Num(Economy.SUMON_ROUND)} việc liên tiếp. Hôm nay còn {Fmt.Num(left)}/{Fmt.Num(Economy.SUMON_DAILY)} việc. Điểm sư môn: {Fmt.Num(s.Pts)}.");
         }
         bool sectDrop;
 

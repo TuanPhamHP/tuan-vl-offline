@@ -38,6 +38,10 @@ namespace LacKiem.Runtime.UI
             ("đường môn", "bai_su"), ("ngũ độc", "bai_su"), ("dương gia", "bai_su"), ("côn lôn", "bai_su"), ("minh giáo", "bai_su"),
             ("thúy yên", "bai_su"), ("‹", "truoc"), ("›", "sau"), ("×2", "x2"), ("×", "dong"), ("+", "them"), ("−", "bot"),
             ("trở lại", "truoc"), ("rời khỏi", "thoat"), ("chế tạo", "ren"),
+            // Nút của tấm hội thoại NPC chưa có luật (docs/thiet-ke/giao-dien/npc.md mục 3.6)
+            ("nâng", "cuong_hoa"), ("tách", "phan_giai"), ("thử chế", "ren"), ("chế", "ren"), ("đưa", "nop"),
+            ("ta muốn báo danh", "vao"), ("báo danh", "vao"), ("bản", "vao"), ("đầu thú", "vao"), ("tàng kiếm", "vao"),
+            ("cửa hàng", "mua"), ("chiết xung xã", "mua"), ("chiến mã", "len_ngua"), ("gia nhập", "theo"), ("bổ sung đội", "goi"),
         };
 
         static readonly Dictionary<string, string> forCache = new Dictionary<string, string>();
