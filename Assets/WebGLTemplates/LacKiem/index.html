@@ -159,15 +159,21 @@
         streamingAssetsUrl: "StreamingAssets",
         companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
         productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
-        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        // Khóa phiên bản của Data Caching (UnityCache): mỗi lần mở, UnityCache xóa mọi mục lưu với productVersion khác, nên gắn mã băm
+        // tên tệp data và wasm của bản build này vào để máy người chơi chỉ giữ bản mới nhất. Chỉ UnityCache đọc giá trị này; save
+        // (Application.persistentDataPath, /idbfs) và Application.version không phụ thuộc nó.
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION + "-" + DATA_FILENAME.slice(0, 8) + CODE_FILENAME.slice(0, 8)) }}},
         devicePixelRatio: window.lkDpr,
         // Ghi file trong Application.persistentDataPath (save) xuống IndexedDB ngay khi ghi; Unity 6 mặc định không tự ghi,
         // thiếu dòng này thì tải lại trang là mất save
         autoSyncPersistentDataPath: true,
         // Thay hộp alert mặc định của Unity; trả true để loader không alert nữa
         errorHandler: function (msg, file, line) { lkLoi(msg, file, line); return true; },
-        // Tên tệp là mã băm (BuildWeb bật Name Files As Hashes): tệp đã lưu đệm dùng thẳng, không hỏi lại máy chủ
-        cacheControl: function (url) { return /\/Build\//.test(url) ? "immutable" : "no-store"; },
+        // Tên tệp là mã băm (BuildWeb bật Name Files As Hashes): tệp đã lưu đệm dùng thẳng, không hỏi lại máy chủ. Loader truyền
+        // đường dẫn tương đối "Build/…" như trong config, nên regex nhận cả "Build/" ở đầu (trước 25/12/2026 regex đòi dấu / đứng
+        // trước, Data Caching không lưu gì). UnityWebRequest của game (StreamingAssets, /api đồng bộ save) cũng hỏi hàm này và vẫn
+        // nhận no-store.
+        cacheControl: function (url) { return /(^|\/)Build\//.test(url) ? "immutable" : "no-store"; },
       }, function (p) { bar.style.width = Math.round(100 * p) + '%'; }).then(function (inst) {
         window.lkInst = inst;
         var n = document.getElementById('nap'); if (n) n.remove();

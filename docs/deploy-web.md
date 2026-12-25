@@ -21,7 +21,7 @@ Trước khi build, `BuildWeb.Kits()` dựng đồng bộ các kit trong Resourc
 
 Cài đặt chính: nén Brotli có Decompression Fallback, tên tệp là mã băm, Data Caching, Code Optimization Disk Size with LTO, Strip Engine Code, Managed Stripping Medium (`Assets/Game/link.xml` giữ `LacKiem.Core`, `LacKiem.Runtime`, `Newtonsoft.Json`), IL2CPP Optimize Size, exception "Explicitly Thrown Only", chỉ WebGL2, bộ nhớ WebAssembly bắt đầu 256 MB, trần 1 GB, tăng theo cấp số (Safari iOS), template `Assets/WebGLTemplates/LacKiem` (toàn màn hình, thanh tải, service worker `sw.js`, độ phân giải vẽ tối đa `devicePixelRatio` 2 và điện thoại tự hạ về 1,5 khi 5 giây đầu dưới 40 khung/giây, hộp lỗi tiếng Việt có nội dung lỗi thật và nút Tải lại).
 
-Decompression Fallback là đánh đổi có chủ ý. Máy chủ gửi `Content-Encoding: br` thì trình duyệt tự giải nén, nhanh. Máy chủ không gửi (thử cục bộ, hoặc Cloudflare bỏ qua header) thì loader giải nén bằng JavaScript, game vẫn mở nhưng chậm hơn vài giây. Cái giá là tệp mang đuôi `.unityweb`, loader nặng thêm bộ giải nén và không dùng WebAssembly streaming.
+Decompression Fallback là đánh đổi có chủ ý, và trên Cloudflare nó là đường chạy thật. Dù `_headers` ghi `Content-Encoding: br`, Workers static assets vẫn nén thêm một lớp br lên tệp `.unityweb` lúc gửi; trình duyệt chỉ gỡ lớp ngoài đó và nhận lại đúng bytes trên đĩa, còn nguyên lớp nén của Unity (đo 25/12/2026 trên wasm, framework và các phần data: gỡ lớp ngoài ra đúng cỡ tệp, đầu tệp vẫn là dấu `UnityWeb Compressed Content (brotli)`). Chỉ các tệp mà `_headers` ghi `Content-Encoding: br` mới bị thêm lớp này; gói `StreamingAssets`, tệp tsv không có dòng đó thì Cloudflare gửi nguyên, có `Content-Length`. Vì vậy loader luôn giải nén wasm, framework bằng JavaScript (trong Worker), template giải nén các phần data bằng `brotli.js` (mục 4); game vẫn mở, chỉ chậm hơn so với trình duyệt tự giải nén. Cái giá của fallback là tệp mang đuôi `.unityweb`, loader nặng thêm bộ giải nén và không dùng WebAssembly streaming.
 
 ## 2. Thử cục bộ
 
@@ -32,7 +32,7 @@ npx serve Build/web          # hoặc
 python3 -m http.server 8000 -d Build/web
 ```
 
-Hai máy chủ này không đọc `_headers`, nên không gửi `Content-Encoding`; nhờ Decompression Fallback game vẫn chạy, chỉ mở chậm hơn bản trên Cloudflare. Các phần của tệp data cũng vậy: thiếu `Content-Encoding` thì template tải `Build/brotli.js` (bộ giải nén Brotli của Unity) rồi tự giải nén từng phần, mất thêm khoảng 1 giây trên máy tính. Thử trên điện thoại cùng mạng Wi-Fi: mở `http://<IP máy tính>:8000`. Service worker chỉ chạy trên `https` hoặc `localhost`.
+Hai máy chủ này không đọc `_headers`, nên không gửi `Content-Encoding`; loader của Unity giải nén wasm, framework bằng JavaScript, template tải `Build/brotli.js` (bộ giải nén Brotli của Unity) rồi giải nén từng phần data, khoảng 0,4 giây cho phần 20 MiB trên máy tính. Trên Cloudflare cũng đi đúng đường này (mục 1). Muốn giống Cloudflare hơn nữa (nén thêm một lớp br lúc gửi, không có `Content-Length`, có service worker) thì chạy `python3 -I Tools/WebBuild/cfsim.py 8737 Build/web` rồi mở `http://localhost:8737/`. Thử trên điện thoại cùng mạng Wi-Fi: mở `http://<IP máy tính>:8000`. Service worker chỉ chạy trên `https` hoặc `localhost`.
 
 Thêm `?thap` vào địa chỉ để ép mức đồ họa Thấp trên máy tính, `?cao` để ép mức thường trên điện thoại, `?dpr=1.5` để ép độ phân giải vẽ.
 
@@ -56,15 +56,27 @@ npx wrangler versions deploy <Version ID>@100% --name lackiem --message "<mô t�
 # 8 ký tự đầu trong Preview URL thì báo "could not be found"
 ```
 
-Mọi tệp phải trả 200 với cỡ gần bằng tệp trên đĩa (Cloudflare nén lại nên lệch vài phần trăm). Tệp `<tên>.data.unityweb` mà `dataUrl` trong `index.html` trỏ tới không có trong bản dựng khi tệp data đã tách (template nối các phần `<tên>.data.<n>.unityweb` thay cho nó, mục 4), nên đừng thử địa chỉ đó. Khoảng 30 giây đầu sau `versions deploy`, trang chính có thể trả 404 vì chưa lan hết; thử lại tới khi mọi tệp `.unityweb` (wasm, framework và các phần data) trả 200 rồi mới báo xong. Hỏng thì quay về bản trước bằng `npx wrangler rollback <Version ID cũ> --name lackiem -m "<lý do>" -y`.
+Mọi tệp phải trả 200; cỡ tải về là lớp Cloudflare nén thêm nên lệch tệp trên đĩa vài phần trăm. Tệp `<tên>.data.unityweb` mà `dataUrl` trong `index.html` trỏ tới không có trong bản dựng khi tệp data đã tách (template nối các phần `<tên>.data.<n>.unityweb` thay cho nó, mục 4), nên đừng thử địa chỉ đó. Khoảng 30 giây đầu sau `versions deploy`, trang chính có thể trả 404 vì chưa lan hết; thử lại tới khi mọi tệp `.unityweb` (wasm, framework và các phần data) trả 200 rồi mới báo xong. Hỏng thì quay về bản trước bằng `npx wrangler rollback <Version ID cũ> --name lackiem -m "<lý do>" -y`.
 
-Kiểm header thật:
+**Trước `versions deploy` bắt buộc mở game ở link xem trước bằng Chrome headless**, không chỉ curl: header `content-encoding: br` mà curl thấy là lớp Cloudflare tự thêm, không nói gì về lớp nén bên trong. Ngày 25/12/2026 template tin header đó nên bản xem trước 8b39f464 báo phần data sai cỡ và không mở được game, dù curl thấy đủ 200 và đủ header. Theo luật RAM, chỉ mở Chrome khi không có bản build web nào đang chạy:
+
+```bash
+node Tools/WebBuild/drive.mjs "<Preview URL>/" /tmp/xem-truoc 9741 1600x900 &
+# đợi khoảng 30 giây; phải thấy inst true và loi rỗng
+curl -sG http://127.0.0.1:9741/eval --data-urlencode "js=JSON.stringify({inst:!!window.lkInst,loi:(document.getElementById('loi-c')||{}).textContent||''})"
+curl -s "http://127.0.0.1:9741/shot?n=lan1"        # ảnh màn chọn nhân vật ở /tmp/xem-truoc/lan1.png
+curl -sG http://127.0.0.1:9741/eval --data-urlencode "js=location.reload()"
+# đợi rồi kiểm lại như trên; /tmp/xem-truoc/console.log phải có "[UnityCache] … served from the browser cache" cho data, wasm, framework
+curl -s http://127.0.0.1:9741/quit; rm -rf /tmp/xem-truoc/profile
+```
+
+Kiểm header (chỉ để biết kiểu tệp, không thay được bước mở game ở trên):
 
 ```bash
 curl -sI -H 'Accept-Encoding: br' https://lackiem.phamanhtuan290896.workers.dev/Build/<tên>.wasm.unityweb | grep -i 'content-'
 ```
 
-Phải thấy `content-encoding: br` và `content-type: application/wasm`; các phần `.data.<n>.unityweb` cũng phải có `content-encoding: br` (kiểu `application/octet-stream`). Không thấy thì game vẫn chạy nhờ fallback (wasm, framework do loader của Unity giải nén, các phần data do template giải nén bằng `Build/brotli.js`), chỉ chậm lúc mở.
+Phải thấy `content-type: application/wasm` (các phần `.data.<n>.unityweb` là `application/octet-stream`). `content-encoding: br` là lớp Cloudflare tự nén thêm; trình duyệt gỡ lớp đó mà vẫn nhận bytes còn nén của Unity (mục 1).
 
 ## 4. Tệp quá 25 MiB
 
@@ -74,9 +86,9 @@ Cloudflare Pages và Workers static assets không nhận tệp lớn hơn 25 MiB
 
 **Cách đang dùng: tách tệp data** (`BuildWeb.SplitData`, 25/12/2026). Sau khi Unity build, tệp data nén lớn hơn 20 MiB thì BuildWeb giải nén bằng `brotli` đi kèm Unity (`PlaybackEngines/WebGLSupport/BuildTools/Brotli`), cắt thành các phần bằng nhau không quá 20 MiB, nén Brotli lại từng phần song song (chất lượng 11) thành `Build/<tên>.data.<n>.unityweb`, giải nén thử để so từng byte với bản gốc, xóa tệp gốc, chép `Build/brotli.js` (bộ giải nén JS của Unity), rồi thay dòng `var lkParts = null;` trong `index.html` bằng danh sách phần. Brotli không làm phần nén lớn hơn bản gốc quá vài byte, nên mỗi phần luôn dưới 21 MiB dù tranh, model trong `Resources` tăng tới đâu; data lớn thêm chỉ sinh thêm phần. Không phải sửa code game, không phải hạ chất lượng tranh.
 
-Phía trang, template bọc `window.fetch`: khi loader của Unity tải `dataUrl` (vẫn là `Build/<tên>.data.unityweb` như trong config), trang tải song song các phần, đọc lần lượt và trả một `Response` liền có `Content-Length` bằng tổng cỡ đã giải nén, nên loader, thanh tải và Decompression Fallback chạy như với tệp liền. Cloudflare gửi `Content-Encoding: br` cho từng phần (theo `_headers`, như mọi tệp `.unityweb`), trình duyệt tự giải nén, không chậm hơn trước; máy chủ không gửi header đó thì trang giải nén bằng `brotli.js`. Trang đếm byte từng phần và in lỗi `[LacKiem]` vào console (hộp lỗi hiện kèm) khi phần nào trả mã lỗi hay sai cỡ. Service worker `sw.js` không phải đổi: nó bỏ qua mọi đường dẫn có `.data.`, kể cả các phần.
+Phía trang, template bọc `window.fetch`: khi loader của Unity tải `dataUrl` (vẫn là `Build/<tên>.data.unityweb` như trong config), trang tải song song các phần, đọc lần lượt và trả một `Response` liền có `Content-Length` bằng tổng cỡ đã giải nén, nên loader, thanh tải và Decompression Fallback chạy như với tệp liền. Trang không tin header `Content-Encoding`: mọi phần được đọc hết rồi so với cỡ gốc ghi trong `lkParts`, đúng cỡ thì dùng luôn, chưa đúng thì giải nén bằng `brotli.js` (khoảng 0,4 giây cho phần 20 MiB). Trên Cloudflare luôn rơi vào trường hợp sau, vì lớp br của Cloudflare chỉ bọc ngoài (mục 1). Trang đếm byte từng phần và in lỗi `[LacKiem]` vào console (hộp lỗi hiện kèm) khi phần nào trả mã lỗi hay sai cỡ. Data Caching của Unity lưu bản ghép (đã giải nén) vào UnityCache, nên lần mở sau không tải lại phần nào; `sw.js` bỏ qua mọi đường dẫn có `.data.`, kể cả các phần (mục 5).
 
-Kết quả ngày 25/12/2026 (bản có tranh Thế Giới 1024): tệp data 25,27 MiB nén thành hai phần 16,24 MiB và 9,14 MiB (mỗi phần 19,2 MiB trước khi nén), tổng chỉ hơn tệp liền 0,11 MiB; wasm 8,89 MiB; tệp lớn nhất ngoài `Build/` là gói `jx2-dong-tac` 20,00 MiB. Bước tách thêm khoảng 1 phút vào bản build. Đã soi bằng Chrome headless qua `python3 -m http.server` (đường `brotli.js`) và qua máy chủ thử có gửi `Content-Encoding: br` (đường của Cloudflare): game mở tới màn chọn nhân vật, không có lỗi.
+Kết quả ngày 25/12/2026 (bản có tranh Thế Giới 1024): tệp data 25,27 MiB nén thành hai phần 16,24 MiB và 9,14 MiB (mỗi phần 19,2 MiB trước khi nén), tổng chỉ hơn tệp liền 0,11 MiB; wasm 8,89 MiB; tệp lớn nhất ngoài `Build/` là gói `jx2-dong-tac` 20,00 MiB. Bước tách thêm khoảng 1 phút vào bản build. Đã soi bằng Chrome headless qua `python3 -m http.server` và qua `Tools/WebBuild/cfsim.py` (giả lập Cloudflare: nén chồng một lớp br, không có Content-Length, có service worker trên localhost): lần mở đầu và lần mở lại cùng hồ sơ đều vào màn chọn nhân vật, lần mở lại đọc data, wasm, framework từ UnityCache, không tải lại phần nào.
 
 **Trần vẫn giữ tự động.** `BuildWeb.Report` quét mọi tệp trong `Build/web` (cả `StreamingAssets`: gói tranh, động tác, model NPC, map JX2, bảng đồ); tệp nào quá 25 MiB thì build báo lỗi và thoát mã 1. Các gói trong `StreamingAssets` không đi qua `SplitData`: gói nào sát trần thì chia nhiều gói như model NPC (`NPC_PER_PACK`) hay hiệu ứng chiêu. Gói `jx2-dong-tac` (động tác JX2 cộng bộ ngựa) đang 20,00 MiB.
 
@@ -90,6 +102,7 @@ Kết quả ngày 25/12/2026 (bản có tranh Thế Giới 1024): tệp data 25,
 ## 5. Lưu ý
 
 - Save nằm trong IndexedDB của trình duyệt (`Application.persistentDataPath` trên WebGL); xóa dữ liệu trang là mất save.
-- Game không gọi mạng lúc chạy. Service worker chỉ lưu đệm chính các tệp của trang để mở lại khi mất mạng.
-- Data Caching của Unity (Cache Storage `UnityCache_…`) thực tế không lưu gì (soi 25/12/2026): loader gọi `cacheControl` của template với đường dẫn tương đối `Build/…`, mà regex `/\/Build\//` đòi dấu `/` đứng trước nên trả `no-store`. Tệp data, wasm, framework hiện chỉ nằm trong bộ đệm HTTP của trình duyệt (Cloudflare gửi `Cache-Control: immutable` cho `/Build/*`), còn `sw.js` bỏ qua tệp data, nên mất mạng mà bộ đệm HTTP đã bị dọn thì không mở được game. Sửa regex thành `/(^|\/)Build\//` là Unity lưu được (đã thử: lần mở thứ hai không tải lại phần nào), nhưng `productVersion` đang cố định 1.0 nên UnityCache giữ mọi bản build cũ tới 1 GB trên máy người chơi; muốn bật thì phải kèm `productVersion` đổi theo từng bản build. Chưa sửa, chờ chủ dự án chọn.
+- Game chỉ gọi mạng có chủ đích (đồng bộ save `/api/*`). Mất mạng vẫn mở được nhờ hai tầng lưu đệm. Data Caching của Unity giữ data (bản ghép), wasm, framework trong Cache Storage `UnityCache_…`; service worker `sw.js` giữ `index.html`, loader, `brotli.js` và các gói `StreamingAssets`. Hai bên không lưu trùng: `sw.js` bỏ qua mọi tệp `.unityweb` trong `Build/` và mọi đường dẫn có `.data.`.
+- Data Caching bật thật từ 25/12/2026. Trước đó UnityCache không lưu gì: loader gọi `cacheControl` của template với đường dẫn tương đối `Build/…`, mà regex cũ `/\/Build\//` đòi dấu `/` đứng trước nên trả `no-store`. Regex giờ là `/(^|\/)Build\//`; UnityWebRequest của game (`StreamingAssets`, `/api`) cũng hỏi hàm này và vẫn nhận `no-store`. `productVersion` trong template là `PRODUCT_VERSION` nối 8 ký tự đầu mã băm tên tệp data và wasm (ví dụ `1.0-c29d2bcc50c95409`): mỗi lần mở, UnityCache xóa mọi mục mang version khác, nên máy người chơi chỉ giữ bản build đang chạy (khoảng 47 MiB: data đã giải nén 38 MiB, wasm, framework). Giá trị này chỉ UnityCache đọc; save (`/idbfs`) và `Application.version` không phụ thuộc nó. Soi bằng log `[UnityCache] … served from the browser cache` hay IndexedDB `UnityCache` (store `RequestMetaDataStore`, trường `version`). Cảnh báo `[UnityCache] Response is served without Content-Length header` đến từ phản hồi Cloudflare nén lúc gửi (wasm, framework, gửi chunked không có `Content-Length`), chỉ làm thanh tải của tệp đó ước lượng sai; `Response` ghép của các phần data có `Content-Length` nên không gây cảnh báo.
+- `sw.js` lưu gói `StreamingAssets` theo đường dẫn bỏ phần `?v=<buildGUID>`, nên bản build mới đè bản cũ (trước đó mỗi bản build chồng thêm vài chục MB trên máy người chơi). Khi bản `sw.js` này kích hoạt trên máy đã có bản cũ, nó xóa các mục `.unityweb` và chuyển mục có `?v=` sang khóa mới (mục thêm sau đè mục trước). Mục khác (kể cả `/api/*` dạng GET) vẫn lưu theo cả địa chỉ như cũ.
 - Đổi cài đặt build thì sửa `BuildWeb.Configure()`, đừng sửa tay trong Player Settings vì lần build sau sẽ ghi đè.
