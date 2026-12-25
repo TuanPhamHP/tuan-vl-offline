@@ -249,4 +249,16 @@ Mỗi vòng có test ở `Tools/Tests`. Vòng đụng `CalcStats` hay luật tr�
 
 ### 15.4 Trạng thái
 
-Cập nhật sau mỗi vòng.
+Ngày 26/12/2026 (tới 06:30):
+
+| Vòng | Trạng thái |
+|---|---|
+| T0 | Xong (f0ab08d): mục 15 này |
+| T1 | Xong (9e93f65, 3ed63ec). `gen_items.py` tự dò mảnh: ngoại trang từ 1.180 lên 1.634 mẫu (dáng 1: nón 291, áo 318, quần 226; dáng 3: 272, 294, 233), đúng 454 món của nghiên cứu, món cũ giữ nguyên mọi cột kể cả số ô icon. 75 món không có icon ở pak nào dùng icon vẽ từ chính mảnh (`Tools/Jx2Gen/tt_icon.py`, tô bằng phần mềm, không cần Unity) thay cho chụp trong Editor [Đ]. Tủ áo (`gen_thoitrang.py`) từ 706 lên 1.118 món: server 902 (dáng 1 442, dáng 3 460), chỉ client 216 (chỉ thu thập, cộng Charm) |
+| T2 | Xong (9e93f65). Lưới tủ đồ tách submesh theo tập mặt, `wardrobe.tsv` cột 7 ghi texture từng lớp (439 mảnh hai lớp trở lên), `Jx2Wardrobe.Piece.Texs`, `Humanoid3D.Wear` một vật liệu mỗi submesh. Bộ đọc mtl theo cấu trúc LTAM (mỗi map 284 byte; 3.358/3.364 mtl đọc khớp, 6 mtl có khối trạng thái thì dò ô tên). Tủ đồ thường (`jx2-tu-do`) chưa nhập lại nên đồ thường nhiều lớp vẫn vẽ một texture |
+| T3 | Xong (9935e16, 00041c5). Tủ ngoại trang mỗi dáng chia `_tt_dau` (nón) và `_tt_than` (áo, quần), bốn gói `jx2-tt-<dáng>-dau`, `-than`; đã nhập ở LacKiem-b và chép về bản chính: nam 213 nón, 236 áo, 196 quần (566 lưới, 559 texture), nữ 217, 238, 202 (562 lưới, 583 texture). Cỡ gói chưa đo (chưa build web): lần build web sau xem bốn dòng "Gói tủ mảnh ngoại trang" trong log, gói nào quá 25 MiB thì tách thêm theo phần. DevShot `-lk-panel char_tt,char_tt+ -lk-tt 108_1157,109_473,110_909`: mặt người, tóc và mũ Hương Trạch Quán đúng texture từng lớp, áo Tiêu Dao Thường đen, quần Hạc Quy Trang |
+| T4 | Xong một phần (ec511b5): Mai Bất Dung chỉ bán 530 cho dáng 1, Hà Hài bán 532 cho dáng 3, rương hôn lễ 551, 552 theo phái (tCloth_Faction), vĩnh viễn, từ chối Tân Thủ và phái 8–10. Chưa làm: rương lễ phục chủ hôn 553 (thêm món hàng Ngự Các), túi ngoại trang của `ib_present_box.lua` làm phần thưởng |
+| T5 | Chưa làm: Tiệm quyến rũ 3080 |
+| T6 | Xong phần lõi (35054a6): bảng `ChuyenSinhTrangGen.cs` (240 món), `Game.CsChooseRoute`, `CsReceive`, phát bộ khi trùng sinh, khảm uẩn linh giữ dòng chuyển sinh; sim 7 giờ giống từng dòng. Chưa có giao diện: Hud.RenderNpc chưa có mục cho vai `rebirth` (cũng chưa có nút Trùng sinh) và agent hội thoại NPC đang sửa tệp đó |
+| T7 | Chưa làm: ba uẩn linh tầng 9, 10 (148/149/150 133–144) không có trong `coat_enchants`, cần kiểu uẩn linh riêng; bảng đã sinh (`ChuyenSinhTrang.CIXIU`), dòng đã có trong `attrs.tsv` |
+| T8–T12 | Chưa làm: thử áo trên chân dung, trang sức đeo hông, tiệm 3001 |
