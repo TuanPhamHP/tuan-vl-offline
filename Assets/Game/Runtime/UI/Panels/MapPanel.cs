@@ -23,6 +23,32 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>Cỡ tranh bản đồ (đơn vị panel): máy tính 600 × 300; tờ điện thoại (bảng phóng to) nhỏ hơn để danh sách nằm cạnh</summary>
         static float W = 600, H = 300;
+        /// <summary>
+        /// Phóng kiểu cover (chủ dự án 25/12/2026: trấn JX2 chỉ chiếm một góc hình thoi của map, map ngoài JX2 là khối gần vuông; "dùng cover
+        /// và di chuyển được mini map ở trong để không còn khoảng đen nào"): phần có nội dung phủ kín khung, kéo để xem phần bị cắt. Z là hệ số
+        /// phóng hình thoi W × H; OX, OY là độ lệch (điểm ảnh khung) của lớp tranh đang xem, giữ khi vẽ lại; panMap là map đã đặt tâm
+        /// </summary>
+        static float Z = 1, OX, OY; static string panMap;
+        /// <summary>Khung bao nội dung theo id map, đơn vị hình thoi W × H = 1 × 1 (tính một lần mỗi map)</summary>
+        static readonly Dictionary<string, Rect> fitCache = new Dictionary<string, Rect>();
+        /// <summary>Phóng tối đa, để tranh tổng quan 2048 × 1024 không vỡ hạt</summary>
+        const float ZMAX = 4;
+        /// <summary>Kéo quá chừng này điểm ảnh khung mới tính là kéo bản đồ; ít hơn là bấm để chạy tới</summary>
+        const float DRAG = 6;
+        // Lớp tranh (hình thoi đã phóng, mọi chấm, nhãn nằm trong đó) và khung bao chỗ kéo tới được trên lớp (điểm ảnh lớp)
+        VisualElement layer; Rect bound;
+
+        /// <summary>
+        /// Chỗ xem được của một map, tính một lần từ tranh tổng quan: hệ số phóng Z; trên lưới MW × MH của hình thoi chưa phóng, khung chiếm
+        /// Fw × Fh ô, Ok đánh dấu các ô đặt được góc trên trái của khung mà khung nằm trọn trong phần có tranh (Spots là danh sách các ô đó,
+        /// hàng ngang dài MW − Fw + 1); Reach là khung bao mọi chỗ xem được (đơn vị 1 × 1)
+        /// </summary>
+        sealed class Sight { public float Z; public int Fw, Fh; public bool[] Ok; public List<int> Spots; public Rect Reach; }
+        const int MW = 384, MH = 192;
+        static readonly Dictionary<string, Sight> sights = new Dictionary<string, Sight>();
+        Sight sight;
+        // Kéo bản đồ: con trỏ đang giữ, chỗ bắt đầu (điểm ảnh khung), độ lệch lúc bắt đầu, đã kéo quá ngưỡng chưa
+        int dragId = -1; Vector2 dragFrom, dragO; bool dragged;
         /// <summary>Tab bên phải: 0 Tìm map, 1 Tìm NPC</summary>
         static int side;
         /// <summary>Chữ trong ô tìm của từng tab (giữ khi đóng mở bảng, đổi tab)</summary>
@@ -59,7 +85,7 @@ namespace LacKiem.Runtime.UI
         };
         static readonly Dictionary<string, Texture2D> cache = new Dictionary<string, Texture2D>();
 
-        public override void OnOpen(Game g) { list = null; Sig(g); }
+        public override void OnOpen(Game g) { list = null; panMap = null; Sig(g); }
 
         bool Sig(Game g)
         {
@@ -69,13 +95,130 @@ namespace LacKiem.Runtime.UI
             return changed;
         }
 
-        /// <summary>Ô sim ra điểm trên minimap (hình thoi 2:1)</summary>
-        static Vector2 P(double x, double y, int n) => new Vector2((float)(((x - y) / n + 1) * W / 2), (float)((x + y) / n * H / 2));
+        /// <summary>Ô sim ra điểm trên lớp tranh (hình thoi 2:1 đã phóng Z lần; trừ OX, OY là ra điểm trên khung)</summary>
+        static Vector2 P(double x, double y, int n) => new Vector2((float)(((x - y) / n + 1) * W / 2) * Z, (float)((x + y) / n * H / 2) * Z);
+
+        /// <summary>
+        /// Khung bao phần có nội dung của map trong hình thoi (đơn vị 1 × 1): mọi ô đi được, NPC, bãi quái, boss, cổng; nới 3% mỗi bên.
+        /// Map JX2 chỉ có tranh ở vùng quanh trấn, ngoài đó là nền đen, nên khung này nhỏ hơn hình thoi nhiều
+        /// </summary>
+        static Rect Content(MapRt m)
+        {
+            if (fitCache.TryGetValue(m.Def.Id, out var r)) return r;
+            int n = m.N; double dmin = double.MaxValue, dmax = double.MinValue, smin = double.MaxValue, smax = double.MinValue;
+            void Add(double x, double y) { dmin = Math.Min(dmin, x - y); dmax = Math.Max(dmax, x - y); smin = Math.Min(smin, x + y); smax = Math.Max(smax, x + y); }
+            // ô (i, j) phủ x − y trong [i − j − 1, i − j + 1], x + y trong [i + j, i + j + 2]
+            for (int j = 0; j < n; j++)
+                for (int i = 0; i < n; i++)
+                    if (m.Block[j * n + i] == 0) { Add(i - 0.5, j + 0.5); Add(i + 1.5, j + 0.5); Add(i + 0.5, j - 0.5); Add(i + 0.5, j + 1.5); }
+            foreach (var q in World.NpcsOf(m.Def.Id)) Add(q.X, q.Y);
+            foreach (var cp in m.Camps) Add(cp.X, cp.Y);
+            if (m.Boss != null) Add(m.Boss.X, m.Boss.Y);
+            if (m.Portals != null) foreach (var pt in m.Portals) Add(pt.X, pt.Y);
+            if (dmin > dmax) r = new Rect(0, 0, 1, 1);
+            else
+            {
+                float x0 = (float)((dmin / n + 1) / 2), x1 = (float)((dmax / n + 1) / 2), y0 = (float)(smin / n / 2), y1 = (float)(smax / n / 2);
+                float mx = (x1 - x0) * 0.03f, my = (y1 - y0) * 0.03f;
+                r = Rect.MinMaxRect(Mathf.Max(0, x0 - mx), Mathf.Max(0, y0 - my), Mathf.Min(1, x1 + mx), Mathf.Min(1, y1 + my));
+            }
+            fitCache[m.Def.Id] = r; return r;
+        }
+
+        /// <summary>Hệ số phóng cover cho phần có nội dung phủ kín khung (giữ tỉ lệ, tối đa ZMAX); trả khung bao của phần đó trên lớp tranh</summary>
+        static Rect Fit(MapRt m)
+        {
+            var c = Content(m);
+            Z = Mathf.Clamp(Mathf.Max(1 / Mathf.Max(1e-3f, c.width), 1 / Mathf.Max(1e-3f, c.height)), 1, ZMAX);
+            return new Rect(c.x * W * Z, c.y * H * Z, c.width * W * Z, c.height * H * Z);
+        }
+
+        /// <summary>
+        /// Chỗ xem được của map từ tranh tổng quan ov (lưu theo id map): thu tranh về MW × MH, điểm gần đen là nền ngoài tranh; bắt đầu từ mức
+        /// phóng cover phần có tranh, tăng dần tới khi khung nằm trọn trong tranh ở ít nhất một chỗ và còn khoảng kéo (một phần tư bề ngang
+        /// khung theo tổng hai chiều), hoặc tới ZMAX. null khi tranh đen hết
+        /// </summary>
+        static Sight Look(string id, Texture ov)
+        {
+            if (sights.TryGetValue(id, out var r)) return r;
+            var rt = RenderTexture.GetTemporary(MW, MH, 0, RenderTextureFormat.ARGB32);
+            Graphics.Blit(ov, rt);
+            var prev = RenderTexture.active; RenderTexture.active = rt;
+            var tx = new Texture2D(MW, MH, TextureFormat.RGBA32, false); tx.ReadPixels(new Rect(0, 0, MW, MH), 0, 0); tx.Apply(false);
+            RenderTexture.active = prev; RenderTexture.ReleaseTemporary(rt);
+            var px = tx.GetPixels32(); UnityEngine.Object.Destroy(tx);
+            // Bảng cộng dồn số điểm đen (hàng 0 là đỉnh tranh; ảnh đọc về có hàng 0 ở đáy), khung bao phần có tranh
+            int S = MW + 1; var sum = new int[S * (MH + 1)]; int x0 = MW, x1 = -1, y0 = MH, y1 = -1;
+            for (int y = 0; y < MH; y++)
+                for (int x = 0; x < MW; x++)
+                {
+                    var c = px[(MH - 1 - y) * MW + x]; bool dark = Math.Max(c.r, Math.Max(c.g, c.b)) < 12;
+                    if (!dark) { x0 = Math.Min(x0, x); x1 = Math.Max(x1, x); y0 = Math.Min(y0, y); y1 = Math.Max(y1, y); }
+                    sum[(y + 1) * S + x + 1] = (dark ? 1 : 0) + sum[y * S + x + 1] + sum[(y + 1) * S + x] - sum[y * S + x];
+                }
+            if (x1 < 0) { sights[id] = null; return null; }
+            int Dark(int u, int v, int w, int h) => sum[(v + h) * S + u + w] - sum[v * S + u + w] - sum[(v + h) * S + u] + sum[v * S + u];
+            float z = Mathf.Clamp(Mathf.Max(MW / (x1 - x0 + 1f), MH / (y1 - y0 + 1f)), 1, ZMAX);
+            for (int it = 0; it < 60; it++)
+            {
+                // khung Fw × Fh ô ở mức z, rộng thêm một ô bù phần lẻ khi làm tròn; chỉ bỏ qua tối đa hai ô đen lẻ trong tranh
+                int fw = Mathf.Min(MW, Mathf.CeilToInt(MW / z) + 1), fh = Mathf.Min(MH, Mathf.CeilToInt(MH / z) + 1), sw = MW - fw + 1, tol = 2;
+                var ok = new bool[sw * (MH - fh + 1)]; var spots = new List<int>(); int u0 = MW, u1 = -1, v0 = MH, v1 = -1;
+                for (int v = 0; v + fh <= MH; v++)
+                    for (int u = 0; u + fw <= MW; u++)
+                    {
+                        if (Dark(u, v, fw, fh) > tol) continue;
+                        ok[v * sw + u] = true; spots.Add(v * sw + u);
+                        u0 = Math.Min(u0, u); u1 = Math.Max(u1, u); v0 = Math.Min(v0, v); v1 = Math.Max(v1, v);
+                    }
+                if (spots.Count > 0 && ((u1 - u0) + (v1 - v0) >= fw / 4 || z >= ZMAX))
+                {
+                    r = new Sight { Z = z, Fw = fw, Fh = fh, Ok = ok, Spots = spots, Reach = Rect.MinMaxRect((float)u0 / MW, (float)v0 / MH, (float)(u1 + fw) / MW, (float)(v1 + fh) / MH) };
+                    break;
+                }
+                if (z >= ZMAX) break;
+                z = Mathf.Min(ZMAX, z * 1.06f);
+            }
+            sights[id] = r; return r;
+        }
+
+        /// <summary>
+        /// Đặt độ lệch lớp tranh: có chỗ xem được (Sight) thì khung chỉ dừng ở chỗ nằm trọn trong tranh, ra ngoài thì về chỗ hợp lệ gần nhất;
+        /// không có thì kẹp trong khung bao nội dung (phần nội dung hẹp hơn khung thì nằm giữa)
+        /// </summary>
+        void Pan(float ox, float oy)
+        {
+            var v = sight;
+            if (v != null)
+            {
+                float cw = W * Z / MW, ch = H * Z / MH, u = ox / cw, w = oy / ch; int sw = MW - v.Fw + 1, sh = MH - v.Fh + 1;
+                bool Ok(int a, int b) => a >= 0 && b >= 0 && a < sw && b < sh && v.Ok[b * sw + a];
+                int fu = Mathf.FloorToInt(u), fv = Mathf.FloorToInt(w);
+                if (!(Ok(fu, fv) && Ok(fu + 1, fv) && Ok(fu, fv + 1) && Ok(fu + 1, fv + 1)))
+                {
+                    float bd = float.MaxValue; int bi = v.Spots[0];
+                    foreach (int i in v.Spots) { float du = i % sw - u, dv = i / sw - w, d = du * du + dv * dv; if (d < bd) { bd = d; bi = i; } }
+                    u = bi % sw; w = bi / sw;
+                }
+                OX = u * cw; OY = w * ch;
+            }
+            else
+            {
+                OX = bound.width > W ? Mathf.Clamp(ox, bound.xMin, bound.xMax - W) : bound.center.x - W / 2;
+                OY = bound.height > H ? Mathf.Clamp(oy, bound.yMin, bound.yMax - H) : bound.center.y - H / 2;
+            }
+            if (layer != null) { layer.style.left = -OX; layer.style.top = -OY; }
+        }
 
         public override void Render(Game g)
         {
             var m = g.Map; int n = m.N; marks.Clear();
             W = Sheet ? 470 : 600; H = W / 2;
+            var ov = App.View?.Overview() as RenderTexture;
+            // Có tranh tổng quan thì phóng theo phần có tranh (không lộ nền đen khi kéo); chưa có thì theo ô đi được, NPC, bãi quái
+            sight = ov != null ? Look(m.Def.Id, ov) : null;
+            if (sight != null) { Z = sight.Z; var q = sight.Reach; bound = new Rect(q.x * W * Z, q.y * H * Z, q.width * W * Z, q.height * H * Z); }
+            else bound = Fit(m);
             var keep = list?.scrollOffset ?? Vector2.zero;
             var wrap = Row(); wrap.style.alignItems = Align.FlexStart; wrap.style.flexShrink = 1; wrap.style.minHeight = 0;
             Body.Add(wrap);
@@ -86,10 +229,34 @@ namespace LacKiem.Runtime.UI
             left.Add(UiB.Note(g.Town ? "Trấn, an toàn. Bấm lên bản đồ để chạy tới." : $"Cấp {Fmt.Num(m.Def.Min)} đến {Fmt.Num(m.Def.Max)}. Bấm lên bản đồ để chạy tới."));
             var map = new VisualElement { pickingMode = PickingMode.Position };
             map.style.width = W; map.style.height = H; map.style.marginTop = 6; map.style.overflow = Overflow.Hidden;
-            var ov = App.View?.Overview() as RenderTexture;
-            map.style.backgroundImage = ov != null ? new StyleBackground(Background.FromRenderTexture(ov)) : new StyleBackground(Tex(m));
+            // Tranh cả hình thoi là một lớp con phóng Z lần, mọi chấm, nhãn nằm trên lớp đó; kéo là dời cả lớp, khung cắt phần ngoài
+            layer = new VisualElement { pickingMode = PickingMode.Ignore };
+            layer.style.position = Position.Absolute; layer.style.width = W * Z; layer.style.height = H * Z;
+            layer.style.backgroundImage = ov != null ? new StyleBackground(Background.FromRenderTexture(ov)) : new StyleBackground(Tex(m));
+            map.Add(layer);
+            // Mở bảng hay sang map khác thì lấy nhân vật làm tâm; vẽ lại trong cùng map thì giữ chỗ đang xem
+            if (panMap != m.Def.Id) { var pp = P(g.Player.X, g.Player.Y, n); panMap = m.Def.Id; Pan(pp.x - W / 2, pp.y - H / 2); }
+            else Pan(OX, OY);
             Border(map, "#c9a24a", 0.6f); Radius(map, 4);
-            map.RegisterCallback<PointerDownEvent>(e => Click(e.localPosition));
+            // Giữ rồi kéo là dời bản đồ, chạm, bấm không kéo là chạy tới chỗ đó
+            map.RegisterCallback<PointerDownEvent>(e =>
+            {
+                dragId = e.pointerId; dragFrom = map.WorldToLocal(e.position); dragO = new Vector2(OX, OY); dragged = false; map.CapturePointer(e.pointerId);
+            });
+            map.RegisterCallback<PointerMoveEvent>(e =>
+            {
+                if (e.pointerId != dragId) return;
+                var d = map.WorldToLocal(e.position) - dragFrom;
+                if (!dragged && d.sqrMagnitude < DRAG * DRAG) return;
+                dragged = true; HideTip(); Pan(dragO.x - d.x, dragO.y - d.y);
+            });
+            map.RegisterCallback<PointerUpEvent>(e =>
+            {
+                if (e.pointerId != dragId) return;
+                dragId = -1; if (map.HasPointerCapture(e.pointerId)) map.ReleasePointer(e.pointerId);
+                if (!dragged) Click(map.WorldToLocal(e.position));
+            });
+            map.RegisterCallback<PointerCaptureOutEvent>(e => dragId = -1);
             left.Add(map);
             wrap.Add(left);
 
@@ -107,13 +274,13 @@ namespace LacKiem.Runtime.UI
                 string t = $"{md.Name} {Fmt.Num(cp.Lvl)}";
                 tags.Add((t, t, cp.X, cp.Y, cp.Lvl > g.C.Lvl + 3 ? UiB.Bad : "#f6ecd6"));
             }
-            Tags(map, n);
-            foreach (var o in g.Qobjs) Dot(map, o.X, o.Y, n, "#ffcf3d", 8);
-            dot = Dot(map, g.Player.X, g.Player.Y, n, "#7ff0c8", 12);
+            Tags(layer, n);
+            foreach (var o in g.Qobjs) Dot(layer, o.X, o.Y, n, "#ffcf3d", 8);
+            dot = Dot(layer, g.Player.X, g.Player.Y, n, "#7ff0c8", 12);
             Border(dot, "#120807", 1, 2);
 
             var legend = Row(true); legend.style.marginTop = 4;
-            legend.Add(UiB.Note("Chấm xanh: thiếu hiệp. Chấm vàng: vật nhiệm vụ. Chữ đỏ: bãi quá cấp. Chữ vàng: boss. Chạm hoặc rê vào chấm để xem tên đầy đủ.", 12));
+            legend.Add(UiB.Note("Chấm xanh: thiếu hiệp. Chấm vàng: vật nhiệm vụ. Chữ đỏ: bãi quá cấp. Chữ vàng: boss. Chạm hoặc rê vào chấm để xem tên đầy đủ. Kéo bản đồ để xem chỗ khác.", 12));
             left.Add(legend);
 
             // Cột phải: Thần hành
@@ -225,7 +392,9 @@ namespace LacKiem.Runtime.UI
         void Click(Vector2 lp)
         {
             var g = App.G; if (g == null) return; int n = g.Map.N;
-            double a = (lp.x / W * 2 - 1) * n, b = lp.y / H * 2 * n, x = (a + b) / 2, y = (b - a) / 2;
+            // ngược phép phóng của P: điểm trên khung về điểm trên hình thoi W × H chưa phóng
+            float ux = (lp.x + OX) / Z, uy = (lp.y + OY) / Z;
+            double a = (ux / W * 2 - 1) * n, b = uy / H * 2 * n, x = (a + b) / 2, y = (b - a) / 2;
             if (x < 0 || y < 0 || x >= n || y >= n) return;
             App.B.Yield(8);
             if (g.MoveTo(x, y)) App.View.Mark(new Vector2((float)x, (float)y));
@@ -250,7 +419,7 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>
         /// Chấm cho mọi nhãn, rồi xếp chữ ngắn theo thứ tự ưu tiên: thử trên, dưới, phải, trái chấm; chỗ nào đè nhãn đã đặt hay ra ngoài
-        /// khung thì thử chỗ khác, hết chỗ thì bỏ chữ (rê, chạm vào chấm để xem tên đầy đủ).
+        /// khung bao chỗ kéo tới được thì thử chỗ khác, hết chỗ thì bỏ chữ (rê, chạm vào chấm để xem tên đầy đủ).
         /// </summary>
         void Tags(VisualElement map, int n)
         {
@@ -265,7 +434,7 @@ namespace LacKiem.Runtime.UI
                 {
                     var r = c == 0 ? new Rect(p.x - w / 2, p.y - h - 4, w, h) : c == 1 ? new Rect(p.x - w / 2, p.y + 4, w, h)
                         : c == 2 ? new Rect(p.x + 6, p.y - h / 2, w, h) : new Rect(p.x - 6 - w, p.y - h / 2, w, h);
-                    if (r.xMin < 0 || r.yMin < 0 || r.xMax > W || r.yMax > H || Hits(r)) continue;
+                    if (r.xMin < bound.xMin || r.yMin < bound.yMin || r.xMax > bound.xMax || r.yMax > bound.yMax || Hits(r)) continue;
                     placed.Add(r);
                     var l = Lbl(t.shrt, size, t.col, true);
                     l.style.position = Position.Absolute; l.style.left = r.x; l.style.top = r.y; l.style.width = w; l.style.height = h;
@@ -304,14 +473,14 @@ namespace LacKiem.Runtime.UI
             map.Add(e);
         }
 
-        /// <summary>Hiện tên đầy đủ trên chấm (dưới chấm khi sát mép trên), kẹp trong khung; sec = 0 là không tự ẩn</summary>
+        /// <summary>Hiện tên đầy đủ trên chấm (dưới chấm khi sát mép trên của khung), kẹp trong phần khung đang xem; sec = 0 là không tự ẩn</summary>
         void Tip(string t, Vector2 p, float sec)
         {
             if (tip == null) return;
             tip.text = t; tip.style.display = DisplayStyle.Flex;
             float w = t.Length * tipSize * 0.6f + 12;
-            tip.style.left = Mathf.Clamp(p.x - w / 2, 0, Mathf.Max(0, W - w));
-            tip.style.top = p.y < tipSize + 24 ? p.y + 10 : p.y - tipSize - 18;
+            tip.style.left = Mathf.Clamp(p.x - w / 2, OX, OX + Mathf.Max(0, W - w));
+            tip.style.top = p.y - OY < tipSize + 24 ? p.y + 10 : p.y - tipSize - 18;
             tip.BringToFront();
             tipUntil = sec > 0 ? Time.unscaledTime + sec : 0;
         }
