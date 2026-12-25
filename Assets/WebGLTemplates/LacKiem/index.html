@@ -76,8 +76,9 @@
       // Tệp data tách phần (docs/deploy-web.md mục 4): Cloudflare không nhận tệp quá 25 MiB, nên BuildWeb.SplitData giải nén tệp data,
       // cắt thành các phần không quá 20 MiB, nén Brotli lại từng phần thành Build/<tên>.data.<n>.unityweb và ghi danh sách vào lkParts.
       // Loader của Unity vẫn tải dataUrl như cũ; fetch dưới đây trả về các phần nối lại thành một luồng đã giải nén (Content-Length là
-      // tổng cỡ thật để thanh tải chạy đúng), Unity tự lưu đệm bản ghép (Data Caching). Máy chủ gửi Content-Encoding: br (Cloudflare đọc
-      // _headers) thì trình duyệt tự giải nén từng phần; không gửi (python http.server khi thử cục bộ) thì giải nén bằng Brotli.js của Unity.
+      // tổng cỡ thật để thanh tải chạy đúng), Unity tự lưu đệm bản ghép (Data Caching). Không tin header Content-Encoding: Cloudflare
+      // Workers coi phần đã nén sẵn là tệp thường rồi nén thêm một lớp br (25/12/2026, trình duyệt chỉ gỡ lớp ngoài, nhận lại đúng phần
+      // còn nén), còn python http.server không gửi header; nên mọi phần đều đọc hết rồi so cỡ, chưa đúng cỡ gốc thì giải nén bằng Brotli.js.
       var lkParts = null; // BuildWeb.SplitData thay dòng này, đừng sửa
       if (lkParts) (function () {
         var goc = window.fetch.bind(window), dich = new URL(lkParts.url, location.href).href, boGiai = null;
@@ -89,11 +90,10 @@
             return r.text();
           }).then(function (s) { return new Function(s + '\nreturn require("decompress.js");')(); }));
         }
-        // Một phần: Response khi trình duyệt đã giải nén (đọc dần), Uint8Array khi phải tự giải nén
+        // Một phần, luôn trả Uint8Array đúng cỡ gốc: trình duyệt đã gỡ hết lớp nén thì dùng luôn, còn nén thì tự giải nén
         function phan(p) {
           return goc(p[0], { credentials: 'same-origin' }).then(function (r) {
             if (!r.ok) throw hong('Không tải được ' + p[0] + ' (HTTP ' + r.status + ')');
-            if (/br/.test(r.headers.get('Content-Encoding') || '')) return r;
             return r.arrayBuffer().then(function (b) {
               var u = new Uint8Array(b);
               if (u.length === p[1]) return u;
