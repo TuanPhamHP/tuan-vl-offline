@@ -284,7 +284,9 @@ Thứ tự đã duyệt: thiết kế giao diện, tranh, chữ hiển thị tr�
   - Lên cấp có mây lành sau lưng rồi trước mặt, nói câu lên cấp (mở kỹ năng thì câu kỹ năng); được cho ăn thì nói câu no bụng; lúc làm thỉnh thoảng nói câu theo việc. Trên đầu không còn icon việc.
   - Chụp kiểm: DevShot `-lk-theluc -lk-linhthu` dựng đàn 12 con đủ 10 loài ở Lõi Vô Cực, rùa lười và trâu vừa lên cấp ở ruộng giữa đảo.
   - Chữ của bảng Tiểu Thế Giới: `TtgUi.Txt` đổi khoảng trắng đầu chữ thành lề trái, vì `WhiteSpace.Normal` nuốt mất nó (trước đó "12/12" dính "1 con lười", tên dính loài).
-  - **Vòng sau:** xóa tranh `nguoi_*`, tòa cũ, model linh dân; build web báo dung lượng.
+- **Dọn (vòng 3, cùng ngày):** đã xóa 12 tranh `nguoi_*`, `toa_linh_dan_cu`, `trong_linh_dan_cu` cùng dòng của chúng trong `bang-tranh.tsv`; bảng ô ruộng chưa có linh thú trồng thì hiện `do_trong`.
+  - Model NPC của linh dân cũ giữ nguyên: cả 11 con đều là model của NPC thành JX2 (`Jx2Npcs.cs`, cột "map đầu" của `npc_models.tsv`), không con nào riêng của linh dân.
+  - Linh thú trồng trọt nào chăm ô nào hỏi `Game.TlFarmerOf(i)`, chia ô như lúc qua ngày (có kỹ năng Thêm 1 ô, bỏ con không làm được). Bảng ô ruộng và chỗ đứng trên đảo dùng chung hàm này; trước đó UI chia cứng mỗi con 4 ô. Test `NguoiTrongChamOTheoKyNang`.
 
 ## 10. Ràng buộc kỹ thuật cho tranh
 

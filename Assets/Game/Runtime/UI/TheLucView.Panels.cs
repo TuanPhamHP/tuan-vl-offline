@@ -207,10 +207,9 @@ namespace LacKiem.Runtime.UI
             }
             b2.Add(gr2); body.Add(b2);
             // Người trồng ô này
-            int farmerIdx = idx / TL.FARM_PLOTS, k2 = 0; TlDisciple farmer = null;
-            foreach (var d in t.Disciples) if (d.Job == "trong") { if (k2 == farmerIdx) { farmer = d; break; } k2++; }
+            var farmer = g.TlFarmerOf(idx);
             var fr = Row(); fr.style.marginTop = 6;
-            fr.Add(Pic(farmer != null ? PortraitOf(farmer) : "nguoi_trong", 64, 92));
+            fr.Add(Pic(farmer != null ? PortraitOf(farmer) : "do_trong", 64, 92));
             var fc = new VisualElement(); fc.style.marginLeft = 10; fc.style.flexGrow = 1;
             fc.Add(Txt(farmer != null ? farmer.Name : "Chưa có linh thú trồng", 20, TEXT, true));
             fc.Add(Txt(p.OrderFert ? "tự bón Linh Phì" : "không tự bón", 18, DIM)); fr.Add(fc);

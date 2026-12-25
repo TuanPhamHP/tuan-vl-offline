@@ -230,7 +230,7 @@ Khung bảng, màu, font theo mục 4 của [tieu-the-gioi.md](tieu-the-gioi.md)
 | `rua` | 59 | 0.311, 0.277 | 0.74 | −25 ↔ −60 |
 | `coc` | 48 | -0.065, 0.251 | 0.60 | 35 ↔ 65 |
 
-**Tranh bỏ được** khi code đã chuyển xong: 12 tệp `nguoi_*` (code chỉ dùng cho linh dân; cư dân là model NPC), `toa_linh_dan_cu`, `trong_linh_dan_cu`. PR này chưa xóa để bản code đang chạy không mất hình. Model NPC riêng cho linh dân cũng bỏ được, trừ `passby_018_018_018a` vì trẻ con còn dùng; agent code kiểm lại. `thu_*` giữ nguyên cho linh súc và thú chạy chơi.
+**Tranh bỏ được** (agent code đã xóa ngày 25/12/2026; model NPC giữ vì cả 11 con đều là NPC thành JX2) khi code đã chuyển xong: 12 tệp `nguoi_*` (code chỉ dùng cho linh dân; cư dân là model NPC), `toa_linh_dan_cu`, `trong_linh_dan_cu`. PR này chưa xóa để bản code đang chạy không mất hình. Model NPC riêng cho linh dân cũng bỏ được, trừ `passby_018_018_018a` vì trẻ con còn dùng; agent code kiểm lại. `thu_*` giữ nguyên cho linh súc và thú chạy chơi.
 
 **Nguồn:** vẽ bằng Figma AI (`gpt-image-2.5-flare`), 16 tờ, 144 credit. Tờ gốc ở `Art/_Example/tieu-the-gioi/goc/`, cách cắt và xuất ở `cong-cu/cat-linh-thu.py`, `cong-cu/xuat-linh-thu.py`. Khung nhảy của cóc vẽ thừa một chân sau, đã xóa lúc xuất.
 
@@ -239,4 +239,4 @@ Khung bảng, màu, font theo mục 4 của [tieu-the-gioi.md](tieu-the-gioi.md)
 1. **Cộng theo loài:** đã chốt 25/12/2026 (chủ dự án chọn phương án cả hai, nhỏ hơn): làm việc hợp thì +9% cơ hội ra thêm sản lượng (phụ luyện +2% tỷ lệ thành, canh gác trộm ×0,88) và kinh nghiệm ×1,25. Thẻ ghi sau chữ "hợp ...".
 2. **Linh dân trong save cũ:** đã chốt 25/12/2026: đổi tên người sang tên linh thú một lần, kèm dòng chữ ở cuối mục 6.
 3. **Giới tính:** tranh linh thú không phân nam nữ. Trường `Female` không còn ảnh hưởng tới hình.
-4. **Tranh vẽ đi cạnh model 3D:** linh thú là tranh phẳng, cư dân là model NPC. Trong mockup hai bên đều là tranh nên chưa kiểm được độ lệch chất. Agent code chụp lại một cảnh có cả hai cho chủ dự án xem.
+4. **Tranh vẽ đi cạnh model 3D:** linh thú là tranh phẳng, cư dân là model NPC. Trong mockup hai bên đều là tranh nên chưa kiểm được độ lệch chất. Agent code đã chụp cảnh ruộng giữa đảo có cả hai ngày 25/12/2026 (DevShot `-lk-theluc -lk-linhthu -lk-panel sm:son_mon:center`), chờ chủ dự án xem.

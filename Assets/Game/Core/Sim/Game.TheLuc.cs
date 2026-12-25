@@ -444,6 +444,13 @@ namespace LacKiem.Sim
         static int FarmPlots(TlDisciple d) => FARM_PLOTS + (TlPerk(d, "trong5") ? 1 : 0) + (TlPerk(d, "trong15") ? 1 : 0);
         /// <summary>Người trồng trọt chăm ô i hôm nay; null nếu ô không ai chăm</summary>
         static TlDisciple FarmerAt(List<(TlDisciple d, int from, int n)> farm, int i) { foreach (var f in farm) if (i >= f.from && i < f.from + f.n) return f.d; return null; }
+        /// <summary>Linh thú trồng trọt đang chăm ô thứ i, chia ô như lúc qua ngày (kể cả kỹ năng Thêm 1 ô); null nếu ô không ai chăm</summary>
+        public TlDisciple TlFarmerOf(int i)
+        {
+            if (TL == null) return null; int from = 0;
+            foreach (var d in TL.Disciples) { if (!TlActive(d) || d.Job != "trong") continue; int n = FarmPlots(d); if (i >= from && i < from + n) return d; from += n; }
+            return null;
+        }
 
         /// <summary>Món ăn giá bán thấp nhất đang có trong kho (cây bậc thấp trước); null là kho hết đồ ăn</summary>
         string TlCheapFood()

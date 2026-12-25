@@ -4,7 +4,6 @@ Tòa	toa_dan_phong	442	512	0.5, 0.216	66.97	8×8	56.0	Đan phòng; chiếm 6.6 �
 Tòa	toa_khi_phuong	498	512	0.5, 0.243	71.14	8×8	63.0	Khí Phường; chiếm 7 ô
 Tòa	toa_kho	512	461	0.5, 0.278	73.14	8×8	58.0	Kho; chiếm 7 ô
 Tòa	toa_mo	512	507	0.5, 0.252	64	8×8	64.0	Mỏ linh khoáng; chiếm 8 ô
-Tòa	toa_linh_dan_cu	512	423	0.5, 0.303	64	8×8	53.0	Linh dân cư; chiếm 8 ô
 Tòa	toa_uy_thac	483	512	0.5, 0.236	109.77	8×8	61.0	bảng ủy thác; chiếm 4.4 ô
 Tòa	toa_cong	512	505	0.5, 0.253	73.14	8×8	64.0	Hư Không Môn; chiếm 7 ô
 Lõi	loi_01	346	384	0.5, 0.09	147.63	8×8	33.0	Hỗn Độn
@@ -23,7 +22,6 @@ Cảnh trong	trong_dien_loi	816	1020	0.5, 0.5	100	8×8	204.0	Điện Lõi
 Cảnh trong	trong_dan_phong	816	1020	0.5, 0.5	100	8×8	204.0	Đan phòng
 Cảnh trong	trong_khi_phuong	816	1020	0.5, 0.5	100	8×8	204.0	Khí Phường
 Cảnh trong	trong_kho	816	1020	0.5, 0.5	100	8×8	204.0	Kho
-Cảnh trong	trong_linh_dan_cu	816	1020	0.5, 0.5	100	8×8	204.0	Linh dân cư
 Đảo	vach_trai	407	345	0.5, 0.74	76	8×8	35.1	vách mép tây nam
 Đảo	vach_phai	398	346	0.5, 0.74	76	8×8	34.4	vách mép đông nam
 Đảo	vach_goc	360	321	0.5, 0.74	76	8×8	28.8	góc nam
@@ -35,18 +33,6 @@ Cảnh trong	trong_linh_dan_cu	816	1020	0.5, 0.5	100	8×8	204.0	Linh dân cư
 Đảo	o_ruong	480	240	0.5, 0.5	128	8×8	28.1	nền ô ruộng 3 × 3 ô và viền đá
 Đảo	hang_rao_a	76	92	0.5, 0.283	64	8×8	1.9	một nhịp dọc trục a (dài 2 ô)
 Đảo	hang_rao_b	76	92	0.5, 0.283	64	8×8	1.9	một nhịp dọc trục b (dài 2 ô)
-Người	nguoi_trong	176	256	0.5, 0.02	100	8×8	11.0	nam, nông dân nón lá
-Người	nguoi_hai	147	256	0.5, 0.02	100	8×8	9.5	nữ, hái thuốc
-Người	nguoi_nuoi	156	256	0.5, 0.02	100	8×8	10.0	nam, xách thóc
-Người	nguoi_mo	171	256	0.5, 0.02	100	8×8	11.0	nam, thợ mỏ
-Người	nguoi_phu	121	256	0.5, 0.02	100	8×8	8.0	nữ, cầm quạt
-Người	nguoi_gac	151	256	0.5, 0.02	100	8×8	9.5	nam, lính gác
-Người	nguoi_lao	157	256	0.5, 0.02	100	8×8	10.0	nam, ông lão
-Người	nguoi_o	155	256	0.5, 0.02	100	8×8	10.0	nữ, che ô
-Người	nguoi_nho	148	256	0.5, 0.02	100	8×8	9.5	nam, thư sinh
-Người	nguoi_ganh	246	256	0.5, 0.02	100	8×8	15.5	nữ, gánh hàng
-Người	nguoi_be_trai	184	256	0.5, 0.02	100	8×8	11.5	bé trai
-Người	nguoi_be_gai	162	256	0.5, 0.02	100	8×8	10.5	bé gái
 Thú	thu_linh_ke_0	106	128	0.5, 0.03	240.9	8×8	3.5	khung 1
 Thú	thu_linh_ke_1	101	128	0.5, 0.03	240.9	8×8	3.2	khung 2
 Thú	thu_bach_loc_0	92	128	0.5, 0.03	132.1	8×8	3.0	khung 1

@@ -198,8 +198,10 @@ namespace LacKiem.Runtime.UI
             {
                 case "trong":
                     {
-                        int k = 0; foreach (var x in t.Disciples) { if (x.Id == d.Id) break; if (x.Job == "trong") k++; }
-                        int i = Math.Min(t.Plots.Count - 1, k * TL.FARM_PLOTS); if (i < 0) return Door("detu");
+                        // Đứng ở ô đầu của phần ruộng mình chăm (Game.TlFarmerOf, có tính kỹ năng Thêm 1 ô); con không làm được thì theo thứ tự vào đảo
+                        int i = -1; for (int j = 0; j < t.Plots.Count && i < 0; j++) if (app.G.TlFarmerOf(j)?.Id == d.Id) i = j;
+                        if (i < 0) { int k = 0; foreach (var x in t.Disciples) { if (x.Id == d.Id) break; if (x.Job == "trong") k++; } i = Math.Min(t.Plots.Count - 1, k * TL.FARM_PLOTS); }
+                        if (i < 0) return Door("detu");
                         var p = TtgIsland.PlotAt(i); return island.FreeNear(p.x + 1.9f, p.y + 0.4f);
                     }
                 case "nuoi": { var pen = TtgIsland.Pen(island.Ring); return island.FreeNear(pen.xMin - 1, pen.center.y); }

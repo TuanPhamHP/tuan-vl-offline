@@ -262,6 +262,20 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void NguoiTrongChamOTheoKyNang()
+        {
+            var g = NewG(); var t = g.TL; t.Lt = 1e6; t.Lvl = 56;
+            for (int i = 0; i < 2; i++) t.Disciples.Add(new TlDisciple { Id = 900 + i, Kind = "trau", Name = "Trâu " + i, Job = "trong", Lvl = 1, Loyal = LOYAL_MAX, Pot = 90, GiftDay = -1 });
+            var a = t.Disciples[0]; var b = t.Disciples[1];
+            Assert.AreSame(a, g.TlFarmerOf(0)); Assert.AreSame(a, g.TlFarmerOf(FARM_PLOTS - 1)); Assert.AreSame(b, g.TlFarmerOf(FARM_PLOTS));
+            Assert.IsNull(g.TlFarmerOf(2 * FARM_PLOTS), "ô ngoài phần hai con chăm");
+            // Kỹ năng Thêm 1 ô ở cấp 5: con đầu chăm thêm một ô, phần của con sau lùi theo
+            a.Lvl = 5; Assert.AreSame(a, g.TlFarmerOf(FARM_PLOTS)); Assert.AreSame(b, g.TlFarmerOf(FARM_PLOTS + 1));
+            // Con lười không chăm ô nào, con sau nhận phần đầu
+            a.Loyal = 0; Assert.AreSame(b, g.TlFarmerOf(0));
+        }
+
+        [Test]
         public void LinhThuLoaiTenVaCongTheoLoai()
         {
             Assert.AreEqual(10, KINDS.Length);
