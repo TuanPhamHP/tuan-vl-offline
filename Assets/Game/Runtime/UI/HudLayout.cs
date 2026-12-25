@@ -29,7 +29,7 @@ namespace LacKiem.Runtime
         /// <summary>NPC đứng trong tầm này (ô) thì hiện nút nói chuyện nhanh cạnh cụm chiêu, khỏi phải chạm vào NPC (chủ dự án 19/12/2026)</summary>
         const double TALK_R = 3.5;
         HudIcon portraitArt, tgtArt, questFoldArt, autoArt;
-        Label lvlTxt, meSect, mmName, mmXY, questTitle, bountyTxt, infoTxt, qHpN, qMpN, qAutoN, bountyDay;
+        Label lvlTxt, mmName, mmXY, questTitle, bountyTxt, infoTxt, qHpN, qMpN, qAutoN, bountyDay;
         /// <summary>Tab Truy nã: hàng số lần hôm nay và nút Bắt đầu, Dừng tự làm truy nã (Bot.Hunt)</summary>
         VisualElement bountyRow; Button bountyBtn;
         readonly List<Label> keyLabels = new List<Label>();
@@ -72,7 +72,7 @@ namespace LacKiem.Runtime
         VisualElement pillBar; int lastSet = -1;
 
         /* ---------- Trạng thái hiển thị (chỉ cập nhật khi đổi) ---------- */
-        string toneSect, meKey, meSectK, meBranchK, tgtKey, mmMap, botStatus;
+        string toneSect, meKey, tgtKey, mmMap, botStatus;
         double lastLvl = -1, lastMoney = -1, lastHpN = -1, lastMpN = -1, lastTgt = -1;
         int mmObjs = -1, mmX = int.MinValue, mmY = int.MinValue, questTab, logTab;
         bool questOpen = true, lastBot, lastBotSet;
@@ -346,7 +346,7 @@ namespace LacKiem.Runtime
         void PlaceQuest()
         {
             if (questBox == null) return;
-            float bh = buffS + Mathf.Round(10 * FONT_K) + 8, top = 232 * hk + tgtPad + buffRowsN * bh + (buffRowsN > 0 ? 2 : 6);
+            float bh = buffS + Mathf.Round(10 * FONT_K) + 8, top = TopBottom + 2 * hk + tgtPad + buffRowsN * bh + (buffRowsN > 0 ? 2 : 6);
             questBox.style.top = top; questBox.style.maxHeight = Mathf.Max(110, questBottom - top);
         }
 
@@ -514,7 +514,7 @@ namespace LacKiem.Runtime
             float mmBottom = (14 + 210) * k + Fs(18) * 1.4f + 6;
 
             // Cột menu dọc bên trái: nếu không đủ chỗ phía trên joystick thì thu nhỏ icon trong cột
-            float colTop = 226 * k + (tall ? 0 : 0), stickD = 2.2f * touchSize;
+            float colTop = TopBottom + 2 * k, stickD = 2.2f * touchSize;
             float cName = Mathf.Round(Fs(18) * 1.3f), foldH = Mathf.Max(26, 30 * k);
             float avail = (t ? H - 24 - stickD - 10 : H - M - 30) - colTop;
             float kc = Mathf.Clamp((avail - 4 * (cName + 6) - foldH - 16) / (4 * 68f), 0.62f * k, k);
@@ -666,12 +666,12 @@ namespace LacKiem.Runtime
 
             // Khung mục tiêu: giữa khoảng trống của khung người chơi và hàng icon; màn dọc thì xuống dưới khung người chơi
             tgtPad = tall ? 58 : 0;
-            float gapL = PK_RIGHT * k, gapR = W - 256 * k - TOP_N * (bw + 6 * k) - 10 * k;
+            float gapL = TopRight, gapR = W - 256 * k - TOP_N * (bw + 6 * k) - 10 * k;
             tgtBox.style.left = tall || gapR - gapL < 290 ? Length.Percent(50) : new Length((gapL + gapR) / 2);
             tgtBox.style.top = tall ? under + 4 : gapR - gapL < 290 ? bh + 16 * k : M;
 
             // Hàng icon trạng thái và bảng nhiệm vụ: bên phải cột, dưới thẻ phái; không đè joystick, nhật ký
-            buffRow.style.top = 232 * k + tgtPad;
+            buffRow.style.top = TopBottom + 2 * k + tgtPad;
             questBox.style.left = 132 * k; questBox.style.width = Mathf.Max(320, 330 * k);
             if (tall) questBox.style.width = Mathf.Clamp(W - 132 * k - cols * (bw + 6 * k) - 24, 220, 380);
             questBottom = tall ? H - logBot - lineH - 40 : t ? H - 24 - stickD - 12 : H - M - 20;
@@ -735,13 +735,7 @@ namespace LacKiem.Runtime
             var tone = Theme.Of(c.Sect);
 
             // Người chơi
-            if (meKey != c.Name || meSectK != c.Sect || meBranchK != c.Branch)
-            {
-                meKey = c.Name; meSectK = c.Sect; meBranchK = c.Branch; SetText(meName, c.Name ?? "");
-                SetText(meSect, Skills.SECTS[c.Sect]?.Name ?? "");
-                var seal = SealOf(c.Sect, c.Branch);
-                sectSeal.style.backgroundImage = seal != null ? new StyleBackground(seal) : new StyleBackground(StyleKeyword.None);
-            }
+            if (meKey != c.Name) { meKey = c.Name; SetText(meName, c.Name ?? ""); }
             if (c.Lvl != lastLvl) { lastLvl = c.Lvl; lvlTxt.text = Fmt.Num(c.Lvl); }
             UpdateTop(g);
             if (c.Money != lastMoney) { lastMoney = c.Money; coin.text = Fmt.Money(c.Money); }

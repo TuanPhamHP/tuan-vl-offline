@@ -35,10 +35,13 @@ namespace LacKiem.Runtime
         sealed class BuffIcon { public VisualElement El, Box; public Label Glyph, Time; public string Id, Name; public int Sec = -2; }
 
         PBar hp, mp;
-        VisualElement xpTrack, xpFill, sectTag, sectSeal, portraitFrame, buffRow;
+        VisualElement xpTrack, xpFill, portraitFrame, buffRow;
         /// <summary>Thanh thể lực (xanh lục như JX2) mảnh dưới vạch kinh nghiệm</summary>
         VisualElement staTrack, staFill; double staV = -1, staM = -1;
-        /// <summary>Nút chế độ PK cạnh thẻ phái (chủ dự án 24/12/2026 không tìm thấy nút PK trong hàng lệnh nhanh): icon theo chế độ, tên chế độ bên dưới</summary>
+        /// <summary>
+        /// Nút chế độ PK ngang hàng thanh máu, nội lực (chủ dự án 24/12/2026 không tìm thấy nút PK trong hàng lệnh nhanh; 25/12/2026 bỏ thẻ
+        /// phái, đưa nút lên): icon theo chế độ, tên chế độ bên dưới
+        /// </summary>
         VisualElement pkBtn, pkRing; HudIcon pkArt; Label pkTxt; string pkShown;
         double xpV = -1, xpM = -1;
         readonly List<BuffIcon> buffIcons = new List<BuffIcon>();
@@ -47,6 +50,12 @@ namespace LacKiem.Runtime
         float buffS = 34;
         /// <summary>Hệ số từ điểm ảnh của mockup sang đơn vị HUD (Layout tính theo cỡ màn)</summary>
         float hk = 1;
+        /// <summary>Khung người chơi (chân dung, tên, máu, nội lực, nút PK) thu còn 70% cỡ mockup (chủ dự án 25/12/2026)</summary>
+        const float TOP_K = 0.7f;
+        /// <summary>Mép dưới khung người chơi (đơn vị mockup, chưa nhân TOP_K): đáy khung chân dung vàng</summary>
+        const float TOP_H = 172;
+        /// <summary>Mép dưới khung người chơi tính bằng đơn vị HUD: cột menu, hàng icon trạng thái, bảng nhiệm vụ đặt dưới mốc này</summary>
+        float TopBottom => TOP_H * TOP_K * hk;
 
         static VisualElement Pic(string piece)
         {
@@ -85,13 +94,6 @@ namespace LacKiem.Runtime
             staFill = El(); staFill.style.height = Length.Percent(100); staFill.style.width = 0;
             staFill.style.backgroundImage = new StyleBackground(GradX("#2f8a3a", "#9ff07a")); staFill.style.unityBackgroundScaleMode = ScaleMode.StretchToFill;
             staTrack.Add(staFill); meBox.Add(staTrack);
-
-            // Thẻ phái: ấn trong ô tròn đầu trái (tạm là icon chiêu trấn phái), tên phái trên thân nâu
-            sectTag = Pic("the_phai"); sectTag.style.position = Position.Absolute;
-            sectSeal = El(); sectSeal.style.position = Position.Absolute; sectSeal.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop; sectTag.Add(sectSeal);
-            meSect = Lbl("", 14, "#ffe9b8", true); meSect.style.position = Position.Absolute; meSect.style.whiteSpace = WhiteSpace.NoWrap;
-            meSect.style.unityTextAlign = TextAnchor.MiddleLeft; sectTag.Add(meSect);
-            meBox.Add(sectTag);
 
             // Nút chế độ PK: đế chung như icon HUD, icon theo chế độ (tranh Icons/Hud/pk_<chế độ> nếu có), tên chế độ màu theo mức nguy hiểm; bấm mở bảng Chiến đấu
             pkBtn = El(true); pkBtn.style.position = Position.Absolute; pkBtn.tooltip = "Chế độ PK";
@@ -134,40 +136,41 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>
-        /// Đặt cỡ, chỗ khung người chơi theo mockup nhân hk. Trả về độ cao (tính từ mép trên HUD) của mép dưới thẻ phái; hàng icon
-        /// trạng thái nằm ngay dưới mốc đó, lệch sang phải cột menu.
+        /// Đặt cỡ, chỗ khung người chơi theo mockup nhân hk và TOP_K. Trả về độ cao (tính từ mép trên HUD) của mép dưới khung (TopBottom);
+        /// hàng icon trạng thái nằm ngay dưới mốc đó, lệch sang phải cột menu (cột và hàng icon không thu theo TOP_K).
         /// </summary>
         float TopLayout(bool t)
         {
-            float k = hk;
+            float k = hk * TOP_K;
+            float Ft(float px) => Fs(px * TOP_K);
             void At(VisualElement e, float x, float y, float w, float h) { e.style.left = x * k; e.style.top = y * k; e.style.width = w * k; e.style.height = h * k; }
             At(portraitRing, 52, 36, 110, 110); Round(portraitRing, 55 * k);
             At(portraitFrame, 22, 14, 168, 155);
-            At(lvlBadge, 28, 114, 50, 50); lvlTxt.style.fontSize = Fs(20);
-            meName.style.left = 196 * k; meName.style.top = 18 * k; meName.style.fontSize = Fs(26);
+            At(lvlBadge, 28, 114, 50, 50); lvlTxt.style.fontSize = Ft(20);
+            meName.style.left = 196 * k; meName.style.top = 18 * k; meName.style.fontSize = Ft(26);
             At(hp.El, 192, 62, 290, 30); At(mp.El, 192, 96, 270, 30);
             foreach (var b in new[] { hp, mp })
             {
-                b.Tag.style.fontSize = b.Txt.style.fontSize = Mathf.Round(Mathf.Min(Fs(17), 30 * k * 0.74f));
+                b.Tag.style.fontSize = b.Txt.style.fontSize = Mathf.Round(Mathf.Min(Ft(17), 30 * k * 0.74f));
                 b.Tag.style.paddingLeft = 12 * k; b.Txt.style.paddingLeft = 40 * k; b.Txt.style.paddingRight = 18 * k;
             }
             At(xpTrack, 196, 130, 250, 5); Round(xpTrack, 3 * k);
             At(staTrack, 196, 137, 250, 4); Round(staTrack, 2 * k);
-            At(sectTag, 180, 142, 250, 87);
-            At(sectSeal, 10, 9, 68, 68); Round(sectSeal, 34 * k);
-            meSect.style.left = 96 * k; meSect.style.top = 22 * k; meSect.style.height = 44 * k; meSect.style.fontSize = Mathf.Round(Mathf.Min(Fs(22), 44 * k * 0.62f));
-            At(pkBtn, 438, 146, 62, 62);
-            At(pkRing, 0, 0, 62, 62); At(pkArt, 3, 3, 56, 56);
-            pkTxt.style.left = -34 * k; pkTxt.style.right = -34 * k; pkTxt.style.top = 62 * k; pkTxt.style.fontSize = Fs(15);
-            buffS = t ? Mathf.Max(34, 40 * k) : 34;
-            buffRow.style.left = 132 * k; buffRow.style.top = 232 * k; buffRow.style.width = 6 * (buffS + 8) + 4;
+            // Nút PK ngay sau thanh máu, cao bằng hai thanh máu, nội lực; tên chế độ dưới nút
+            At(pkBtn, 490, 58, 70, 70);
+            At(pkRing, 0, 0, 70, 70); At(pkArt, 4, 4, 62, 62);
+            pkTxt.style.left = -34 * k; pkTxt.style.right = -34 * k; pkTxt.style.top = 70 * k; pkTxt.style.fontSize = Ft(15);
+            buffS = t ? Mathf.Max(34, 40 * hk) : 34;
+            buffRow.style.left = 132 * hk; buffRow.style.top = TopBottom + 2 * hk; buffRow.style.width = 6 * (buffS + 8) + 4;
             foreach (var ic in buffIcons) SizeBuff(ic);
-            Size(meBox, PK_RIGHT * k, 230 * k);
-            return 230 * k;
+            Size(meBox, PK_RIGHT * k, TOP_H * k);
+            return TopBottom;
         }
 
-        /// <summary>Mép phải khung người chơi (cả nút PK), đơn vị mockup; HudLayout dùng để đặt khung mục tiêu</summary>
-        const float PK_RIGHT = 512;
+        /// <summary>Mép phải khung người chơi (cả nút PK), đơn vị mockup chưa nhân TOP_K</summary>
+        const float PK_RIGHT = 600;
+        /// <summary>Mép phải khung người chơi tính bằng đơn vị HUD; HudLayout dùng để đặt khung mục tiêu</summary>
+        float TopRight => PK_RIGHT * TOP_K * hk;
 
         /// <summary>Nút PK: chỉ đổi icon, chữ, màu khi chế độ đổi (Tân Thủ hiện Bảo hộ)</summary>
         void UpdatePk(Game g)
@@ -184,21 +187,6 @@ namespace LacKiem.Runtime
         {
             Size(ic.Box, buffS, buffS); ic.Glyph.style.fontSize = Mathf.Round(buffS * 0.36f);
             ic.El.style.width = buffS + 8;
-        }
-
-        /// <summary>Ấn phái: tranh Icons/Hud/an_<phái> nếu có (Thiếu Lâm, vo-tong.md mục 7.2); chưa có thì tạm lấy icon chiêu trấn phái của nhánh (chưa chọn nhánh thì của phái), không có nữa thì ô trống</summary>
-        static Texture2D SealOf(string sect, string branch)
-        {
-            var seal = Resources.Load<Texture2D>("Icons/Hud/an_" + sect); if (seal != null) return seal;
-            Texture2D any = null;
-            foreach (var kv in Skills.SKILL)
-            {
-                var s = kv.Value; if (s.Sect != sect || !s.Ult) continue;
-                var tex = IconArt.Skill(s.Id); if (tex == null) continue;
-                if (s.Branch == branch) return tex;
-                any ??= tex;
-            }
-            return any;
         }
 
         /* ---------- Cập nhật (10 lần mỗi giây) ---------- */

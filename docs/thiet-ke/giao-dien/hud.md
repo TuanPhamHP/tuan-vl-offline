@@ -86,8 +86,9 @@ Kích thước tính trên tờ 1920 × 886 của mockup; game co theo tỉ lệ
 - Tên nhân vật bên phải khung, cỡ 26, chữ trắng ngà viền tối.
 - Thanh HP (rộng 290, cao 30) và MP (rộng 270): đầu trái thẳng có vạch vàng `#e3b65a` dày 3, đầu phải nhọn (mũi 16). HP chuyển `#ff8b6e` → `#d8342a` → `#8e1412` từ trên xuống; MP `#8ee8ff` → `#2a9ed8` → `#145a8e`. Nền phần trống `#2a1a12`. Chữ "HP"/"MP" bên trái, số "hiện tại / tối đa" giữa thanh, cỡ 17.
 - Vạch kinh nghiệm mảnh (cao 5) dưới MP, vàng `#c88a2a` → `#ffe08a`. Mẫu của chủ dự án không có, giữ lại vì game đang hiện kinh nghiệm.
-- `the_phai` (rộng 250) dưới các thanh: ấn phái trong ô tròn đầu trái, tên phái chữ `#ffe9b8` cỡ 22. Tân Thủ ghi "Tân Thủ". Ấn phái tạm dùng icon chiêu nội công đặc trưng của phái (mockup dùng `dg_thaicuc`); khi có huy hiệu phái riêng thì thay.
-- Icon trạng thái (buff, debuff) giữ hàng nhỏ dưới thẻ phái như hiện nay.
+- `the_phai` (rộng 250) dưới các thanh: ấn phái trong ô tròn đầu trái, tên phái chữ `#ffe9b8` cỡ 22. Tân Thủ ghi "Tân Thủ". Ấn phái tạm dùng icon chiêu nội công đặc trưng của phái (mockup dùng `dg_thaicuc`); khi có huy hiệu phái riêng thì thay. **Đã bỏ ngày 25/12/2026** (chủ dự án): bảng tên không còn thẻ phái.
+- Icon trạng thái (buff, debuff) giữ hàng nhỏ dưới khung người chơi.
+- **Chủ dự án đổi ngày 25/12/2026.** Cả khung người chơi (chân dung, tên, HP, MP, nút PK) thu còn 70% số đo trên (`TOP_K` trong `Runtime/UI/HudTop.cs`); cột menu trái, hàng icon trạng thái và bảng nhiệm vụ dời lên ngay dưới khung. Nút chế độ PK nằm ngay sau thanh HP, cao bằng hai thanh HP và MP, tên chế độ dưới nút. Icon PK thay hai kiếm bắt chéo bằng đại đao dính máu vẽ bằng code (`HudIcon.Saber`): lưỡi tô màu chế độ (Luyện công xanh lục, ba phe Chiến đấu vàng, tím, lam, Đồ sát đỏ), số giọt máu 1, 2, 3 theo mức nguy hiểm. Có tranh `pk_*` của agent thiết kế thì tranh thay hình vẽ.
 
 **Góc trên phải: hàng icon và minimap**
 - Hàng 7 icon (từ 24/12/2026), từ trái sang: **Thế Lực, Phúc Lợi, Lôi Đài, Ngự Các, Chợ, Túi Đồ, Bản Đồ**. Mỗi nút rộng 104: đế 80, icon 76, tên dưới. Ngự Các dùng tranh `linh_phuong`. Mockup và sơ đồ trên vẽ từ lúc hàng còn 5 nút.

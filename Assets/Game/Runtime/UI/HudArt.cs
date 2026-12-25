@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -66,6 +67,58 @@ namespace LacKiem.Runtime.UI
         static void Ring(Painter2D p, Vector2 c, float r)
         {
             p.BeginPath(); p.Arc(c, r, Angle.Degrees(0), Angle.Degrees(360)); p.ClosePath(); p.Stroke();
+        }
+
+        static readonly Color BLOOD = new Color(0.62f, 0.04f, 0.07f), BLOOD_HI = new Color(1f, 0.36f, 0.3f), GRIP = new Color(0.23f, 0.13f, 0.06f);
+
+        /// <summary>
+        /// Chế độ PK (chủ dự án 25/12/2026 chê hai kiếm bắt chéo, muốn thanh đao có máu): đại đao chéo góc, mũi lên trên phải; lưỡi tô
+        /// màu chế độ (ink, HudTop.UpdatePk), đường lưỡi sáng, viền tối cho nổi trên đế; chắn tay và đốc màu nhấn (ink2), chuôi quấn nâu.
+        /// Máu loang ở nửa trên lưỡi và nhỏ giọt, càng nguy hiểm càng nhiều giọt: blood 1 Luyện công, 2 Chiến đấu, 3 Đồ sát
+        /// </summary>
+        void Saber(Painter2D p, Func<float, float, Vector2> P, float s, int blood)
+        {
+            Vector2 a = P(.3f, .7f), b = P(.89f, .11f), d = (b - a).normalized, n = new Vector2(-d.y, d.x);
+            float L = (b - a).magnitude;
+            // Điểm trên lưỡi: t từ chắn tay (0) tới mũi (1), w lệch về phía lưỡi (dương) hay sống (âm), theo phần cạnh s
+            Vector2 At(float t, float w) => a + d * (t * L) + n * (w * s);
+            // Lưỡi: sống gần thẳng, bụng đao phình dần về phía mũi rồi vát chéo vào mũi
+            p.BeginPath();
+            p.MoveTo(At(0, -.04f)); p.LineTo(At(.9f, -.045f)); p.LineTo(b); p.LineTo(At(.8f, .17f));
+            p.BezierCurveTo(At(.6f, .16f), At(.3f, .12f), At(0, .09f)); p.ClosePath();
+            p.fillColor = Color.Lerp(ink, Color.white, .12f); p.Fill();
+            p.strokeColor = DARK; p.lineWidth = s * .03f; p.Stroke();
+            // Đường lưỡi sáng và rãnh máu tối dọc sống
+            p.strokeColor = new Color(1, 1, 1, .7f); p.lineWidth = s * .022f;
+            p.BeginPath(); p.MoveTo(At(.05f, .07f)); p.BezierCurveTo(At(.3f, .105f), At(.6f, .14f), At(.78f, .15f)); p.Stroke();
+            p.strokeColor = new Color(0, 0, 0, .35f); p.lineWidth = s * .018f;
+            p.BeginPath(); p.MoveTo(At(.08f, .0f)); p.LineTo(At(.72f, .0f)); p.Stroke();
+            // Máu loang nửa trên lưỡi, phía lưỡi
+            p.fillColor = BLOOD;
+            p.BeginPath();
+            p.MoveTo(At(.5f, .13f)); p.LineTo(At(.8f, .168f)); p.LineTo(At(.88f, .07f));
+            p.BezierCurveTo(At(.78f, .04f), At(.7f, .1f), At(.62f, .06f)); p.BezierCurveTo(At(.58f, .11f), At(.54f, .07f), At(.5f, .13f)); p.ClosePath(); p.Fill();
+            // Giọt máu rơi thẳng xuống từ bụng đao: vệt mảnh rồi giọt tròn có đốm sáng
+            float[] ts = { .7f, .56f, .44f }, len = { .13f, .19f, .1f };
+            for (int i = 0; i < blood && i < ts.Length; i++)
+            {
+                var top = At(ts[i], .155f - .025f * i); var end = top + new Vector2(0, len[i] * s);
+                p.strokeColor = BLOOD; p.lineWidth = s * .03f;
+                p.BeginPath(); p.MoveTo(top); p.LineTo(end); p.Stroke();
+                p.fillColor = BLOOD; Disc(p, end + new Vector2(0, s * .012f), s * .036f);
+                p.fillColor = BLOOD_HI; Disc(p, end + new Vector2(-s * .01f, 0), s * .011f);
+            }
+            // Chắn tay, chuôi quấn, đốc tròn
+            p.strokeColor = ink2; p.lineWidth = s * .075f;
+            p.BeginPath(); p.MoveTo(a - n * (s * .1f)); p.LineTo(a + n * (s * .19f)); p.Stroke();
+            Vector2 h = a - d * (s * .2f);
+            p.strokeColor = GRIP; p.lineWidth = s * .07f;
+            p.BeginPath(); p.MoveTo(a - d * (s * .03f)); p.LineTo(h); p.Stroke();
+            p.strokeColor = ink2; p.lineWidth = s * .02f;
+            p.BeginPath();
+            for (int i = 1; i <= 3; i++) { var c = a - d * (s * .05f * i); p.MoveTo(c - n * (s * .035f)); p.LineTo(c + n * (s * .035f)); }
+            p.Stroke();
+            p.fillColor = ink2; Disc(p, h - d * (s * .025f), s * .045f);
         }
 
         void Draw(MeshGenerationContext mgc)
@@ -176,12 +229,7 @@ namespace LacKiem.Runtime.UI
                 case "pk_luyen":
                 case "pk_chien":
                 case "pk_dosat":
-                    // Chế độ PK: hai kiếm bắt chéo, chuôi dưới, đốc kiếm màu nhấn (màu chính theo chế độ, HudTop.UpdatePk)
-                    p.lineWidth = s * .08f;
-                    p.BeginPath(); p.MoveTo(P(.24f, .76f)); p.LineTo(P(.82f, .18f)); p.MoveTo(P(.76f, .76f)); p.LineTo(P(.18f, .18f)); p.Stroke();
-                    p.strokeColor = ink2; p.lineWidth = s * .07f;
-                    p.BeginPath(); p.MoveTo(P(.24f, .62f)); p.LineTo(P(.38f, .76f)); p.MoveTo(P(.76f, .62f)); p.LineTo(P(.62f, .76f));
-                    p.MoveTo(P(.24f, .76f)); p.LineTo(P(.14f, .86f)); p.MoveTo(P(.76f, .76f)); p.LineTo(P(.86f, .86f)); p.Stroke();
+                    Saber(p, P, s, kind == "pk_dosat" ? 3 : kind == "pk_chien" ? 2 : 1);
                     return;
                 case "market":
                     // Chợ: cân đĩa, cột giữa có đế, đòn ngang, hai đĩa treo
