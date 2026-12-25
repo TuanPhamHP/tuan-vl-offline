@@ -318,6 +318,8 @@ namespace LacKiem.Data
         public static List<Affix> UlEffect(UlDef u)
         {
             if (u == null || !Jx2Attrs.Loaded) return new List<Affix>();
+            // Uẩn linh chuyển sinh tầng 9, 10 (idx từ 1000, thoi-trang.md mục 15 vòng T7): nhiều dòng "mã:cấp" của item_inhesion_attr
+            if (u.Attr != null && u.Attr.IndexOf(':') > 0) return ChuyenSinhTrang.Effect(u.Attr);
             return Jx2Attrs.Line(Jx2Attrs.Get(u.Attr), u.ALv, 0.5, 1, Jx2Attrs.FIXED_K, true);
         }
         /// <summary>Phối phương có tác dụng trong game (bày ở tiệm, cho gắn)</summary>

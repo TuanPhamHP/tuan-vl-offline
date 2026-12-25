@@ -77,6 +77,18 @@ namespace LacKiem.Sim
                 it.Affix = ChuyenSinhTrang.Effect(lines);
                 got.Add(Items.ItemName(it));
             }
+            // Tầng 9, 10 kèm ba uẩn linh vào ngăn uẩn linh của tủ áo (g_tbRebornCixiuCfg: 148/id, 149/id + 4, 150/id; vòng T7)
+            var uls = new List<string>();
+            foreach (var x in ChuyenSinhTrang.CIXIU)
+            {
+                if (x.Tang != tang || x.Route != route) continue;
+                foreach (var t in new[] { "148_" + x.Id, "149_" + (x.Id + 4), "150_" + x.Id })
+                {
+                    var u = ThoiTrang.UlOfT(t); if (u == null) continue;
+                    c.Mats[ThoiTrang.KeyUlN(u.Idx)] = System.Math.Max(0, c.Mats[ThoiTrang.KeyUlN(u.Idx)]) + 1; uls.Add(u.Name);
+                }
+            }
+            if (uls.Count > 0) Log("Nhận uẩn linh chuyển sinh vào ngăn Uẩn Linh của Tủ áo: " + string.Join(", ", uls) + ".", "good");
             Player.Look = Chars.LookOf(c); Refresh(); Rev++;
             if (got.Count > 0) Log("Nhận ngoại trang chuyển sinh tầng " + Js.Num(tang) + " hướng " + ChuyenSinhTrang.RouteName(route) + ": " + string.Join(", ", got) + ".", "good");
             return got.Count;

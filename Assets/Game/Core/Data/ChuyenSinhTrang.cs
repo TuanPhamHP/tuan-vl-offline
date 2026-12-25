@@ -81,16 +81,15 @@ namespace LacKiem.Data
         }
 
         /// <summary>
-        /// Phần hiệu ứng gắn sẵn của món ngoại trang chuyển sinh: các Affix có mã dòng thuộc bộ của mẫu it.T (mọi tầng, mọi hướng). Khảm uẩn
-        /// linh thay hiệu ứng uẩn linh cũ nhưng giữ phần này, vì trên server dòng chuyển sinh là thuộc tính của món, uẩn linh là phần thêu riêng
+        /// Phần hiệu ứng gắn sẵn của món ngoại trang chuyển sinh: khảm uẩn linh (Game.UlPut) nối hiệu ứng uẩn linh sau phần gắn sẵn, nên phần gắn
+        /// sẵn là các Affix đứng trước phần của uẩn linh đang thêu (it.Ul). Khảm uẩn linh mới thay phần uẩn linh, giữ phần này, vì trên server
+        /// dòng chuyển sinh là thuộc tính của món, uẩn linh là phần thêu riêng (mã dòng hai phần có thể trùng nhau nên không tách theo mã)
         /// </summary>
         public static List<Affix> Base(Item it)
         {
             var keep = new List<Affix>(); if (it?.Affix == null || !IsCoat(it.T)) return keep;
-            var ids = new HashSet<string>();
-            foreach (var x in COATS)
-                if (x.T == it.T && x.Lines.Length > 0) foreach (var p in x.Lines.Split(',')) { int k = p.IndexOf(':'); if (k > 0) ids.Add(p.Substring(0, k)); }
-            foreach (var a in it.Affix) if (a.J != null && ids.Contains(a.J)) keep.Add(a);
+            int ul = it.Ul is double u ? ThoiTrang.UlEffect(ThoiTrang.Ul((int)u)).Count : 0;
+            for (int i = 0; i < it.Affix.Count - ul; i++) keep.Add(it.Affix[i]);
             return keep;
         }
     }

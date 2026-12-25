@@ -163,6 +163,28 @@ for ex in sorted(set(used_ex)):
     ul_ex.append((ex, items, money, pop, pmin, num(r.get('BangdingFlag')) == 1, max(1, num(r.get('BatchNum'), 1))))
 
 
+# Uẩn linh kèm bộ ngoại trang chuyển sinh tầng 9, 10 (thời trang đợt 2 vòng T7, docs/thiet-ke/thoi-trang.md mục 15; ksgvn g_tbRebornCixiuCfg:
+# 148/id, 149/id + 4, 150/id, id 133–140): không có trong coat_enchants nên thêm thành phối phương riêng idx UL_CS0 + n [Đ], dòng theo
+# item_inhesion_attr (nhiều dòng "mã:cấp"; ThoiTrang.UlEffect quy đổi như dòng chuyển sinh), tên theo cixiu.txt, cấp món bằng tầng. Không có
+# trong tiệm nào; Game.CsGive bỏ vào ngăn uẩn linh của tủ áo
+UL_CS0 = 1000
+cix_name = {}
+for c in rows(os.path.join(SRV, 'settings', 'item', 'cixiu.txt'))[1:]:
+    if len(c) > 3 and c[3].strip().isdigit(): cix_name['%s_%s' % (c[2].strip(), c[3].strip())] = c[0].strip()
+cix_lines = {}
+for c in rows(os.path.join(SRV, 'settings', 'item', 'item_inhesion_attr.txt'))[1:]:
+    if len(c) > 8 and c[1].strip() in ('148', '149', '150') and c[2].strip().isdigit():
+        cix_lines['%s_%s' % (c[1].strip(), c[2].strip())] = ','.join('%s:%s' % (c[k].strip(), c[k + 1].strip() or '1') for k in (3, 5, 7) if c[k].strip().isdigit())
+ROUTE_NAME = {1: 'Long Tử', 2: 'Hổ Tử', 3: 'Ưng Tử', 4: 'Phụng Tử'}
+n_cs = 0
+for tang, base in ((9, 133), (10, 137)):
+    for r, off in ((1, 0), (4, 1), (2, 2), (3, 3)):   # g_tbRebornCixiuCfg: Long, Phụng, Hổ, Ưng theo id tăng dần
+        for det, add, part in ((148, 0, 'tt_mu'), (149, 4, 'tt_ao'), (150, 0, 'tt_quan')):
+            tid = '%d_%d' % (det, base + off + add)
+            uls.append((UL_CS0 + n_cs, 'Chuyển sinh tầng %d: %s' % (tang, ROUTE_NAME[r]), tid, cix_name.get(tid, tid), tang, part, cix_lines[tid], 1, 0, []))
+            n_cs += 1
+print('uẩn linh chuyển sinh: %d phối phương (idx %d–%d)' % (n_cs, UL_CS0, UL_CS0 + n_cs - 1))
+
 L = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/gen_thoitrang.py (docs/thiet-ke/thoi-trang.md mục 6, 8).',
      '// Nguồn: settings/item/collect/coat.txt, coat_enchants.txt, equip_shop/*.txt của server JX2; giá, Not4Sale, Charm của bảng client 79fa6d30 (update_c, settings).',
      'namespace LacKiem.Data', '{', '    public static partial class ThoiTrang', '    {',

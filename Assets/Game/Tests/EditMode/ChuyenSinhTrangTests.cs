@@ -38,9 +38,13 @@ namespace LacKiem.Tests
             }
             // Dòng chuyển sinh quy đổi qua Jx2Attrs.Line: Long Tử tầng 1 nón có hiệu ứng
             Assert.Greater(ChuyenSinhTrang.Effect("389:3,102:1").Count, 0);
-            // Mã dòng chuyển sinh không trùng mã dòng của phối phương uẩn linh (Base tách được hai phần)
-            var cs = new HashSet<string>(ChuyenSinhTrang.COATS.SelectMany(x => x.Lines.Split(',')).Where(p => p.Contains(':')).Select(p => p.Split(':')[0]));
-            foreach (var u in ThoiTrang.ULS) Assert.IsFalse(cs.Contains(u.Attr), "phối phương " + u.Idx + " dòng " + u.Attr);
+            // Uẩn linh tầng 9, 10 (vòng T7): 24 phối phương riêng idx từ 1000, đủ ba phần mỗi tầng, mỗi hướng, có hiệu ứng
+            foreach (var x in ChuyenSinhTrang.CIXIU)
+                foreach (var t in new[] { "148_" + x.Id, "149_" + (x.Id + 4), "150_" + x.Id })
+                {
+                    var u = ThoiTrang.UlOfT(t); Assert.IsNotNull(u, t); Assert.GreaterOrEqual(u.Idx, 1000, t); Assert.AreEqual(x.Tang, u.Lvl, t);
+                    Assert.Greater(ThoiTrang.UlEffect(u).Count, 0, t + " có hiệu ứng");
+                }
         }
 
         static Game AtNpc(out Char c)
@@ -90,7 +94,16 @@ namespace LacKiem.Tests
             {
                 Assert.AreEqual(n0, ChuyenSinhTrang.Base(muc).Count, "khảm giữ dòng chuyển sinh");
                 Assert.Greater(muc.Affix.Count, n0, "có thêm dòng uẩn linh");
+                // Khảm lại uẩn linh khác: phần chuyển sinh vẫn đủ, phần uẩn linh thay chứ không chồng
+                c.Mats[ThoiTrang.KeyUlN(1)] = 1; int n1 = muc.Affix.Count;
+                Assert.IsTrue(g.TtUlAttach(muc, 1)); Assert.AreEqual(n1, muc.Affix.Count);
             }
+            // Trùng sinh tới lần 9 (tầng 9, hướng Hổ Tử): nhận bộ Song Đán không dòng và ba uẩn linh vào ngăn (vòng T7)
+            c.Rebirth = 8; c.Lvl = 125; c.Money = Economy.Vang(1e6); c.LsT = 1e6; c.Mats["loiLuanHoi"] = 100;
+            Assert.IsTrue(g.Rebirth());
+            Assert.AreEqual(9, g.CsTang);
+            Assert.AreEqual("108_901", c.Equip[ThoiTrang.MU]?.T);
+            foreach (var t in new[] { "148_135", "149_139", "150_135" }) Assert.AreEqual(1, c.Mats[ThoiTrang.KeyUlN(ThoiTrang.UlOfT(t).Idx)], t);
         }
     }
 }
