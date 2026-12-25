@@ -140,12 +140,27 @@ namespace LacKiem.Data
         public const double KHIEM_VU_XU = 200, KHIEM_VU_DAYS = 30;
         public static string[] KhiemVu(int body) => body == 3 ? new[] { "108_485", "109_503" } : new[] { "109_505" };
         /// <summary>
-        /// Rương y phục, rương trang sức hôn lễ 2/1/552, 551 (Ngự Các mục Tình Duyên, 100 xu, hạn 7 ngày): lễ phục, mão tân lang (dáng 1) hay
-        /// tân nương (dáng 3) đầu bảng ([Đ]: script mở rương không có trong bản server bung)
+        /// Rương y phục, rương trang sức hôn lễ 2/1/552, 551 (Ngự Các mục Tình Duyên, 100 xu). Theo script của server (item_billing/
+        /// xinhunlifubao.lua, xinhuntoushibao.lua, đợt 2 vòng T4): phải đã vào phái; rương y phục ra áo 109/(cột 4 + dáng − 1), rương trang sức ra
+        /// mũ 108/(cột 3 + dáng − 1) theo bảng tCloth_Faction của bảy phái 1–7 (tân lang dáng 1, tân nương dáng 3); không đặt hạn nên món vĩnh
+        /// viễn. Côn Lôn, Minh Giáo, Thúy Yên (phái 8–10) không có dòng trong bảng: rương trang sức từ chối, rương y phục server lỗi, game từ chối
+        /// cả hai [Đ]
         /// </summary>
         public const string HL_Y = "ruong_y_phuc_hon_le", HL_TS = "ruong_trang_suc_hon_le";
-        public const double HL_XU = 100, HL_DAYS = 7;
-        public static string HonLe(string id, int body) => id == HL_Y ? (body == 3 ? "109_540" : "109_538") : id == HL_TS ? (body == 3 ? "108_540" : "108_538") : null;
+        public const double HL_XU = 100;
+        /// <summary>tCloth_Faction: phái → (cột 3 mũ, cột 4 áo) của dáng 1</summary>
+        static readonly Dictionary<string, (int Mu, int Ao)> HL_SECT = new Dictionary<string, (int, int)>
+        {
+            ["thieulam"] = (167, 213), ["vodang"] = (171, 217), ["ngami"] = (175, 221), ["caibang"] = (179, 225), ["duongmon"] = (183, 229),
+            ["duonggia"] = (187, 233), ["ngudoc"] = (191, 237),
+        };
+        /// <summary>Mẫu món mở ra từ rương hôn lễ id theo dáng, phái; null là phái không có (Tân Thủ, phái 8–10)</summary>
+        public static string HonLe(string id, int body, string sect)
+        {
+            if (sect == null || !HL_SECT.TryGetValue(sect, out var p)) return null;
+            int b = body == 3 ? 2 : 0;
+            return id == HL_Y ? "109_" + (p.Ao + b) : id == HL_TS ? "108_" + (p.Mu + b) : null;
+        }
         /// <summary>Món hàng của tính năng (Túi đồ, Ngự Các); BOX và vé không bán ở Ngự Các (server không bán)</summary>
         public static readonly string[] GOODS = { BOX, VE_VANG, VE_BAC, VE_DONG, VIP_AH, VIP_TKH, VIP_TND, KHIEM_VU, HL_Y, HL_TS };
         public static bool IsGoods(string id) => id != null && Array.IndexOf(GOODS, id) >= 0;
@@ -163,8 +178,8 @@ namespace LacKiem.Data
             [VIP_TKH] = new GoodsLook { Name = "Ngoại trang VIP Tương Kiến Hoan", Kind = "Gói ngoại trang", Desc = "Dùng là thêm vào tủ áo bộ ngoại trang Tương Kiến Hoan đúng với dáng người, hiệu quả vĩnh viễn.", Art = "jx2goods:99", Quality = 3 },
             [VIP_TND] = new GoodsLook { Name = "Ngoại trang VIP Thiếu Niên Du", Kind = "Gói ngoại trang", Desc = "Dùng là thêm vào tủ áo bộ ngoại trang Thiếu Niên Du đúng với dáng người, hiệu quả vĩnh viễn.", Art = "jx2goods:100", Quality = 3 },
             [KHIEM_VU] = new GoodsLook { Name = "Khiêm Vũ Ngoại Trang Bao", Kind = "Gói ngoại trang", Desc = "Dùng là nhận được bộ ngoại trang Khiêm Vũ (hạn 30 ngày).", Art = "jx2goods:101", Quality = 2 },
-            [HL_Y] = new GoodsLook { Name = "Rương y phục (hôn lễ)", Kind = "Rương", Desc = "Rương của Thẩm Điện Điện, chứa lễ phục tân hôn (hạn 7 ngày).", Art = "jx2goods:6", Quality = 2 },
-            [HL_TS] = new GoodsLook { Name = "Rương trang sức (hôn lễ)", Kind = "Rương", Desc = "Rương của Thẩm Điện Điện, chứa nón tân hôn (hạn 7 ngày).", Art = "jx2goods:6", Quality = 2 },
+            [HL_Y] = new GoodsLook { Name = "Rương y phục (hôn lễ)", Kind = "Rương", Desc = "Rương của Thẩm Điện Điện, chứa lễ phục tân hôn theo môn phái.", Art = "jx2goods:6", Quality = 2 },
+            [HL_TS] = new GoodsLook { Name = "Rương trang sức (hôn lễ)", Kind = "Rương", Desc = "Rương của Thẩm Điện Điện, chứa nón tân hôn theo môn phái.", Art = "jx2goods:6", Quality = 2 },
         };
         public static GoodsLook Look(string id) => id != null && LOOKS.TryGetValue(id, out var l) ? l : null;
 
@@ -225,7 +240,7 @@ namespace LacKiem.Data
             if (VePts(id) > 0) return "Dùng: cộng " + Js.Num(VePts(id)) + " Điểm Tiếu Y để mua ngoại trang ở Tủ áo.";
             if (VipIdx(id) != null) return "Dùng: lưu ba món nón, áo, quần của bộ vào Tủ áo, vĩnh viễn.";
             if (id == KHIEM_VU) return "Dùng: nhận bộ ngoại trang Khiêm Vũ theo dáng người, hạn " + Js.Num(KHIEM_VU_DAYS) + " ngày.";
-            if (id == HL_Y || id == HL_TS) return "Dùng: nhận " + (id == HL_Y ? "lễ phục" : "mão") + " tân hôn theo dáng người, hạn " + Js.Num(HL_DAYS) + " ngày.";
+            if (id == HL_Y || id == HL_TS) return "Dùng (đã vào phái, trừ Côn Lôn, Minh Giáo, Thúy Yên): nhận " + (id == HL_Y ? "lễ phục" : "mão") + " tân hôn của môn phái theo dáng người, vĩnh viễn.";
             if (id == CO_LINH_NGOC) return "Đổi uẩn linh cấp 2 (10 viên), cấp 3 (50 viên) cùng Khắc bản ở thẻ Uẩn Linh của Tủ áo.";
             if (id == KHAC_BAN) return "Lưu uẩn linh cấp 2 trở lên thành phối phương; cùng Cổ Linh Ngọc đổi uẩn linh cấp 2, 3.";
             int th = id == TH_KB1 ? 1 : id == TH_KB2 ? 2 : id == TH_KB3 ? 3 : 0;
@@ -257,12 +272,14 @@ namespace LacKiem.Data
             return null;
         }
         /// <summary>
-        /// NPC phái mới bán nón, áo phái (buysell 112, 116): Mai Bất Dung (Côn Lôn) 530–533, Phương Thất Phật (Minh Giáo) 534–537; giá 10.000
-        /// đồng JX2 (1 vàng). Hà Hài (Thúy Yên, buysell 120) chưa thấy hàng ngoại trang trong bảng client [Đ]
+        /// NPC phái mới bán nón, áo phái theo settings/buysell.txt của server (đợt 2 vòng T4): Mai Bất Dung (Côn Lôn, buysell 112) 530–531 (dáng
+        /// 1, 2: game chỉ có dáng 1), Phương Thất Phật (Minh Giáo, buysell 116) 534–537, Hà Hài (Thúy Yên, buysell 120) 532–533 "Lâm Lang Sức",
+        /// "Loan Thái Y" (dáng 3, 4: game chỉ có dáng 3); giá 10.000 đồng JX2 (1 vàng). Dáng không có hàng thì null
         /// </summary>
         public static string[] SectWares(string npcId, int body)
         {
-            if (npcId == "jx509_yq") return body == 3 ? new[] { "108_532", "109_532" } : new[] { "108_530", "109_530" };
+            if (npcId == "jx509_yq") return body == 1 ? new[] { "108_530", "109_530" } : null;
+            if (npcId == "jx404_yq") return body == 3 ? new[] { "108_532", "109_532" } : null;
             if (npcId == "jx152_yq") return body == 3 ? new[] { "108_536", "109_536" } : new[] { "108_534", "109_534" };
             return null;
         }

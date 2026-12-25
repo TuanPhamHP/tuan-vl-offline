@@ -96,7 +96,12 @@ namespace LacKiem.Sim
                 return any ? null : "Tủ áo đã có đủ ba món của bộ này.";
             }
             if (id == ThoiTrang.KHIEM_VU) return Chars.BagFree(c) < ThoiTrang.KhiemVu(ThoiTrang.BodyOf(c)).Length ? "Hành trang không đủ chỗ trống." : null;
-            if (id == ThoiTrang.HL_Y || id == ThoiTrang.HL_TS) return Chars.BagFull(c) ? "Hành trang đã đầy." : null;
+            if (id == ThoiTrang.HL_Y || id == ThoiTrang.HL_TS)
+            {
+                if (c.Sect == "tanthu") return "Chưa gia nhập môn phái không thể mở " + ItemLooks.Goods(id).Name + ".";
+                if (ThoiTrang.HonLe(id, ThoiTrang.BodyOf(c), c.Sect) == null) return "Môn phái của các hạ không có " + (id == ThoiTrang.HL_Y ? "lễ phục" : "trang sức") + " tân hôn.";
+                return Chars.BagFull(c) ? "Hành trang đã đầy." : null;
+            }
             return "Món này chưa có công dụng.";
         }
 
@@ -127,8 +132,8 @@ namespace LacKiem.Sim
             }
             if (id == ThoiTrang.HL_Y || id == ThoiTrang.HL_TS)
             {
-                var it = TtGive(ThoiTrang.HonLe(id, body), c.Epoch + ThoiTrang.HL_DAYS * ThoiTrang.DAY_MS, false);
-                Log("Mở " + ItemLooks.Goods(id).Name + ": nhận " + string.Join(", ", NamesOf(it)) + " (hạn " + Js.Num(ThoiTrang.HL_DAYS) + " ngày).", "good"); return true;
+                var it = TtGive(ThoiTrang.HonLe(id, body, c.Sect), null, false);
+                Log("Mở " + ItemLooks.Goods(id).Name + ": nhận " + string.Join(", ", NamesOf(it)) + " (vĩnh viễn).", "good"); return true;
             }
             return false;
         }

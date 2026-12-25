@@ -3,7 +3,10 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using LacKiem.Bot;
+using LacKiem.Core;
 using LacKiem.Data;
+using LacKiem.Sim;
 using NUnit.Framework;
 
 namespace LacKiem.Tests
@@ -66,6 +69,25 @@ namespace LacKiem.Tests
             var l2 = hx[6].Split(';');
             StringAssert.Contains("m1_fa_", l2[0]);
             StringAssert.Contains("hd_091", l2[1].ToLowerInvariant());
+        }
+
+        [Test]
+        public void NguonTheoServer()
+        {
+            // Vòng T4: NPC phái mới theo buysell.txt (Mai Bất Dung 112: 530 dáng 1; Hà Hài 120: 532 dáng 3)
+            CollectionAssert.AreEqual(new[] { "108_530", "109_530" }, ThoiTrang.SectWares("jx509_yq", 1)); Assert.IsNull(ThoiTrang.SectWares("jx509_yq", 3));
+            CollectionAssert.AreEqual(new[] { "108_532", "109_532" }, ThoiTrang.SectWares("jx404_yq", 3)); Assert.IsNull(ThoiTrang.SectWares("jx404_yq", 1));
+            // Rương hôn lễ theo tCloth_Faction: Võ Đang áo 217 (dáng 1), Ngũ Độc mũ 191 + 2 (dáng 3); Côn Lôn, Tân Thủ không có
+            Assert.AreEqual("109_217", ThoiTrang.HonLe(ThoiTrang.HL_Y, 1, "vodang")); Assert.AreEqual("108_193", ThoiTrang.HonLe(ThoiTrang.HL_TS, 3, "ngudoc"));
+            Assert.IsNull(ThoiTrang.HonLe(ThoiTrang.HL_Y, 1, "conlon")); Assert.IsNull(ThoiTrang.HonLe(ThoiTrang.HL_TS, 1, "tanthu"));
+            foreach (var sect in new[] { "thieulam", "vodang", "ngami", "caibang", "duongmon", "duonggia", "ngudoc" })
+                foreach (var b in new[] { 1, 3 }) foreach (var id in new[] { ThoiTrang.HL_Y, ThoiTrang.HL_TS }) Assert.IsNotNull(Jx2Items.Get(ThoiTrang.HonLe(id, b, sect)), sect + " " + b + " " + id);
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g = new Game(c, 1); c.Lvl = 20; g.Refresh();
+            c.Mats[Shops.MatKey(ThoiTrang.HL_Y, false)] = 1;
+            StringAssert.Contains("Chưa gia nhập", g.TtUseWhy(ThoiTrang.HL_Y));
+            c.Sect = "vodang"; c.Branch = "daogia";
+            Assert.IsTrue(g.UseGoods(ThoiTrang.HL_Y));
+            var it = c.Bag.Last(ThoiTrang.Is); Assert.AreEqual("109_217", it.T); Assert.IsNull(it.Exp, "món trong rương hôn lễ vĩnh viễn (script không đặt hạn)");
         }
     }
 }
