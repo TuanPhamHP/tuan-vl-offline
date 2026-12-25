@@ -420,7 +420,12 @@ namespace LacKiem.Sim
             if (r.Xp > 0) { double xp = WorldBoss.Xp(r.Xp, C.Lvl, C.Rebirth); GainXp(xp); Log(from + ": nhận được " + Js.Num(xp) + " kinh nghiệm.", "good"); }
             switch (r.Kind)
             {
-                case BossSuMon.R_WEAPON: BsmGiveTpl(BossSuMon.Weapon76(BossSuMon.Route(C.Branch), rng.Next()), from); break;
+                case BossSuMon.R_WEAPON:
+                    {
+                        // Hộp vũ khí cấp 76 chưa giám định theo lưu phái người mở, kích hoạt ở Túi đồ (Sim/Game.WeaponKf.cs); nhánh mới không có
+                        var box = WeaponKf.BoxOf(BossSuMon.Weapon76(BossSuMon.Route(C.Branch), rng.Next())); if (box != null) BsmGiveGoods(box.Id, from);
+                        break;
+                    }
                 case BossSuMon.R_PANTS: case BossSuMon.R_DECO:
                     BsmGiveTpl(BossSuMon.SuitId(r.Kind, BossSuMon.RouteRoll(b.RouteW, rng.Next()), C.Gender == "nu"), from); break;
                 case BossSuMon.R_HEAD: BsmGiveTpl(BossSuMon.SuitId(r.Kind, BossSuMon.RouteRoll(b.HeadW, rng.Next()), C.Gender == "nu"), from); break;

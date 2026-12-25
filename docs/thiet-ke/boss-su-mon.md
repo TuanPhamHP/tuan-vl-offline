@@ -88,10 +88,34 @@ Quy tắc chọn món:
 - Thiếu Lâm chỉ có đồ nam, Nga My chỉ có đồ nữ, phái khác theo giới tính người mở.
 - Vũ khí cấp 76 theo lưu phái người mở. Nhánh mới không có vũ khí nhưng vẫn nhận kinh nghiệm của dòng đó.
 
-## 6. Chưa xong
+## 6. Hộp vũ khí cấp 76 và Kích hoạt
 
-- Server phát vũ khí cấp 76 dưới dạng hộp chưa giám định (2,1,375 tới 386), phải kích hoạt mới thành vũ khí. Game tạm trao thẳng vũ khí [Đ], chờ chủ dự án chốt có làm bước kích hoạt hay không.
-- Tàn quyển trấn phái (2,1,916 tới 957) đã có thẻ món và rơi đúng tỉ lệ. Ở server, đem đủ ba quyển tới sư phụ lưu phái thì ghép thành sách trấn phái 0,112,101 tới 114. Sách 0,112 và bước ghép chưa có trong game.
-- Sổ tay chế tạo vũ khí đã có thẻ món. Món này chỉ dùng cho bước kích hoạt cao cấp vũ khí cấp 76, nên chưa có công dụng trong game.
-- Model Đặc sứ Võ Lâm (`passby_063`) đã có trong client và đã thêm vào danh sách nhập của `gen_npcs.py`. Phải chạy bộ nhập Unity thì Đặc sứ mới có hình.
+Chủ dự án chốt ngày 25/12/2026 làm đúng server. Dòng vũ khí trong Túi cao thủ, Túi tùy thân ra hộp chưa giám định (2,1,375 tới 386, `other.txt` 534 tới 545) của vũ khí theo lưu phái người mở; hộp không khóa. Code ở `Core/Data/WeaponKf.cs`, `Core/Data/WeaponKfGen.cs` (sinh bằng `Tools/Jx2Gen/gen_kf.py` từ `weapon_kf_common.txt`, `weapon_kf_skill.txt`, `weapon_kf_dajiangshi.txt`) và `Core/Sim/Game.WeaponKf.cs`. Nút Kích hoạt nằm trên thẻ hộp ở Túi đồ.
+
+| Mức | Trả bằng vật liệu | Trả thay | Hỏng | Không dòng | 1 dòng | 2 dòng | 3 dòng |
+|---|---|---|---|---|---|---|---|
+| Thường | 1 Thiên thạch, 3 Giám định phù cấp 7, 1 vàng | 2 Bàn Long bích | 0% | 40% | 37% | 17% | 6% |
+| Kỹ | 5, 5, 20 vàng | 4 Bàn Long bích | 10% | 10% | 57% | 18% | 5% |
+| Cao cấp | 10, 10, 1 Sổ tay chế tạo vũ khí, 200 vàng | 1 Tẩy Tủy đơn | 15% | 10% | 61% | 12% | 2% |
+
+- Số dòng gieo theo `Attribute_Num_Rate` của `weapon_kaifeng_head.lua`. Chỉ lần gieo dòng đầu có thể làm hỏng; hỏng thì mất hộp và mọi thứ đã trả.
+- Mỗi dòng chọn hàng theo trọng số của bảng mức đó, lọc theo hệ của hộp (ngoại công, nội công hay chung), rồi gieo cấp 1 tới 7 theo trọng số cấp. Dòng 2 trùng dòng 1 thì bỏ cả dòng 2 và dòng 3; dòng 3 trùng dòng trước thì bỏ.
+- Vũ khí ra không khóa, phẩm chất theo số dòng. Trị của dòng dựng bằng `Jx2Attrs.Line` như mọi dòng JX2 khác.
+
+Nguồn vật liệu:
+
+- Thiên thạch: chín đầu mục Thục Sơn rơi 50% (`npcdroprateshushan013` tới `021`).
+- Giám định phù cấp 7: Tà Tiên Nhân rơi 5% (`npcdroprate200.ini`). Thợ rèn bán 0,85 vàng một tấm, giá của cửa hàng 11; server có cửa hàng này nhưng không NPC nào mở [Đ].
+- Bàn Long bích: Ngự Các 35 xu như `ib.txt`. Dùng thì đổi 35 vàng; mỗi ngày dùng được số lần theo cấp (tới cấp 10 một lần, cấp 75 bốn mươi lần, từ cấp 76 không giới hạn).
+- Tẩy Tủy đơn: server không bán; Ngự Các 140 xu, bằng giá 4 Bàn Long bích, theo chủ dự án chốt [Đ]. Dùng thì chọn một trong năm tiềm năng gốc và trả 5 điểm đã cộng về điểm chưa cộng.
+- Sổ tay chế tạo vũ khí: rơi ở Túi cao thủ và Túi tùy thân.
+
+Bốn vật liệu lấy ô 90 tới 93 của atlas, mười hai hộp lấy ô 78 tới 89.
+
+## 7. Chưa xong
+
+- Tàn quyển trấn phái (2,1,916 tới 957) đã có thẻ món và rơi đúng tỉ lệ. Chủ dự án chốt làm đúng server ở vòng sau:
+  - thêm ô mật tịch phụ và 14 sách trấn phái 0,112,101 tới 114;
+  - chiêu trấn phái tự học tới cấp 10, cấp 11 tới 20 đến từ thành của sách; save cũ đã học quá cấp 10 thì hạ về 10 và trả điểm;
+  - đặt 14 sư phụ lưu phái đúng chỗ ở bảy map phái để ghép tàn quyển (đủ ba trang chắc ra sách; thiếu trang thì chỉ có cơ hội, vẫn mất trang).
 - Auto chưa tự đi đánh boss sư môn.

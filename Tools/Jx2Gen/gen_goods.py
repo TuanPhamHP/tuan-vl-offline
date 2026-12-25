@@ -160,6 +160,24 @@ GOODS += [
     # ô 76: 42 tàn quyển trấn phái 2/1/916-957 chung tranh coll_105a0 (other.txt 778-819); ô 77: Sổ tay chế tạo vũ khí 2/0/397 (quest.txt 379)
     ('tan_quyen', r'\image\item\other\coll_105a0.spr', 'Tàn quyển trấn phái'),
     ('so_tay_che_tao_vu_khi', r'\image\item\other\secr_037a0.spr', 'Sổ tay chế tạo vũ khí'),
+    # Kích hoạt vũ khí cấp 76 (Data/WeaponKf.cs), ô 78 tới 89: 12 hộp chưa giám định 2/1/375-386 (other.txt 534-545), tranh lớn ở image/item/weapon
+    ('hop_vk76_375', r'\image\item\weapon\wea_han_014a0_80.spr', 'Vạn Nhẫn chưa giám định'),
+    ('hop_vk76_376', r'\image\item\weapon\wea_swd_023a0_80.spr', 'Hỏa Tinh chưa giám định'),
+    ('hop_vk76_377', r'\image\item\weapon\wea_sta_014a0_80.spr', 'Liệt Diệm chưa giám định'),
+    ('hop_vk76_378', r'\image\item\weapon\wea_dar_014a0_80.spr', 'Mãn Thiên Hoa Vũ chưa giám định'),
+    ('hop_vk76_379', r'\image\item\weapon\wea_bla_014a0_80.spr', 'Cổ Đính chưa giám định'),
+    ('hop_vk76_380', r'\image\item\weapon\wea_qin_014a0_80.spr', 'Hi Nhân Cầm chưa giám định'),
+    ('hop_vk76_381', r'\image\item\weapon\wea_bru_014a0_80.spr', 'Thần Hành chưa giám định'),
+    ('hop_vk76_382', r'\image\item\weapon\wea_can_014a0_80.spr', 'A La Hán Trượng chưa giám định'),
+    ('hop_vk76_383', r'\image\item\weapon\wea_qan_012a0_80.spr', 'Đại Hào Lôi Thương chưa giám định'),
+    ('hop_vk76_384', r'\image\item\weapon\wea_gon_012a0_80.spr', 'Thần Cung chưa giám định'),
+    ('hop_vk76_385', r'\image\item\weapon\wea_zhua_012a0_80.spr', 'Mãnh Hổ chưa giám định'),
+    ('hop_vk76_386', r'\image\item\weapon\wea_ddao_012a0_80.spr', 'Lăng Phong chưa giám định'),
+    # ô 90 tới 93: Thiên thạch 2/2/8 (other.txt 64), Giám định phù cấp 7 2/5/7 (fu.txt 8), Bàn Long bích 2/1/1000 (other.txt 831), Tẩy Tủy đơn 2/0/136 (quest.txt 122)
+    ('thien_thach', r'\image\item\other\smeta_001a0.spr', 'Thiên thạch'),
+    ('giam_dinh_phu_7', r'\image\item\other\fu_002a0.spr', 'Giám định phù cấp 7'),
+    ('ban_long_bich', r'\image\item\other\磐龙璧a0.spr', 'Bàn Long bích'),
+    ('tay_tuy_don', r'\image\item\usable\rich_001a0.spr', 'Tẩy Tủy đơn'),
 ]
 
 

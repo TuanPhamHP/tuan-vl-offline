@@ -362,6 +362,25 @@ namespace LacKiem.Data
             ["tan_quyen_956"] = new GoodsLook { Name = "Vô Thiên Ma Công-trung", Kind = "Thần bí", Desc = "Ngũ Độc Tà Hiệp Mật tịch trấn phái_trung.", Art = "jx2goods:76", Quality = 4 },
             ["tan_quyen_957"] = new GoodsLook { Name = "Vô Thiên Ma Công-hạ", Kind = "Thần bí", Desc = "Ngũ Độc Tà Hiệp Mật tịch trấn phái_hạ.", Art = "jx2goods:76", Quality = 4 },
             [BossSuMon.SO_TAY] = new GoodsLook { Name = "Sổ tay chế tạo vũ khí", Kind = "Thần bí", Desc = "Ghi lại phương pháp chế tạo vũ khí thượng đẳng.", Art = "jx2goods:77", Quality = 3 },
+            // Kích hoạt vũ khí cấp 76 (Data/WeaponKf.cs): 12 hộp chưa giám định 2/1/375-386 ô 78 tới 89 (other.txt 534-545, loại là cột binh khí),
+            // Thiên thạch 2/2/8 ô 90, Giám định phù cấp 7 2/5/7 ô 91, Bàn Long bích 2/1/1000 ô 92, Tẩy Tủy đơn 2/0/136 ô 93; tên, lời dẫn của JX2 (bỏ ghi chú
+            // nội bộ trong ngoặc của Thiên thạch, chữ màu của Bàn Long bích, Tẩy Tủy đơn)
+            ["hop_vk76_375"] = new GoodsLook { Name = "Vạn Nhẫn chưa giám định", Kind = "Hộ thủ", Desc = "Thần binh lợi khí, thế gian hiếm thấy.", Art = "jx2goods:78", Quality = 3 },
+            ["hop_vk76_376"] = new GoodsLook { Name = "Hỏa Tinh chưa giám định", Kind = "Trường kiếm", Desc = "Thần binh lợi khí, thế gian hiếm thấy.", Art = "jx2goods:79", Quality = 3 },
+            ["hop_vk76_377"] = new GoodsLook { Name = "Liệt Diệm chưa giám định", Kind = "Côn", Desc = "Thần binh lợi khí, thế gian hiếm thấy.", Art = "jx2goods:80", Quality = 3 },
+            ["hop_vk76_378"] = new GoodsLook { Name = "Mãn Thiên Hoa Vũ chưa giám định", Kind = "Ám khí", Desc = "Thần binh lợi khí, thế gian hiếm thấy.", Art = "jx2goods:81", Quality = 3 },
+            ["hop_vk76_379"] = new GoodsLook { Name = "Cổ Đính chưa giám định", Kind = "Đơn đao", Desc = "Thần binh lợi khí, thế gian hiếm thấy.", Art = "jx2goods:82", Quality = 3 },
+            ["hop_vk76_380"] = new GoodsLook { Name = "Hi Nhân Cầm chưa giám định", Kind = "Cầm", Desc = "Thần binh lợi khí, thế gian hiếm thấy.", Art = "jx2goods:83", Quality = 3 },
+            ["hop_vk76_381"] = new GoodsLook { Name = "Thần Hành chưa giám định", Kind = "Bút", Desc = "Thần binh lợi khí, thế gian hiếm thấy.", Art = "jx2goods:84", Quality = 3 },
+            ["hop_vk76_382"] = new GoodsLook { Name = "A La Hán Trượng chưa giám định", Kind = "Tích trượng", Desc = "Thần binh lợi khí, thế gian hiếm thấy.", Art = "jx2goods:85", Quality = 3 },
+            ["hop_vk76_383"] = new GoodsLook { Name = "Đại Hào Lôi Thương chưa giám định", Kind = "Thương", Desc = "Thần binh lợi khí, thế gian hiếm thấy.", Art = "jx2goods:86", Quality = 3 },
+            ["hop_vk76_384"] = new GoodsLook { Name = "Thần Cung chưa giám định", Kind = "Cung", Desc = "Thần binh lợi khí, thế gian hiếm thấy.", Art = "jx2goods:87", Quality = 3 },
+            ["hop_vk76_385"] = new GoodsLook { Name = "Mãnh Hổ chưa giám định", Kind = "Trảo", Desc = "Thần binh lợi khí, thế gian hiếm thấy.", Art = "jx2goods:88", Quality = 3 },
+            ["hop_vk76_386"] = new GoodsLook { Name = "Lăng Phong chưa giám định", Kind = "Song đao", Desc = "Thần binh lợi khí, thế gian hiếm thấy.", Art = "jx2goods:89", Quality = 3 },
+            [WeaponKf.THIEN_THACH] = new GoodsLook { Name = "Thiên thạch", Kind = "Thần bí", Desc = "Cuối năm ất Dậu, Xích tinh rơi ở Tây Bắc, Công Thâu Ban dùng liệt hỏa luyện thành tinh thạch, nguyên liệu để đúc thần khí.", Art = "jx2goods:90", Quality = 2 },
+            [WeaponKf.PHU] = new GoodsLook { Name = "Giám định phù cấp 7", Kind = "Phù Chỉ", Desc = "Có thể giám định trang bị và vũ khí cấp 7 trở xuống.", Art = "jx2goods:91", Quality = 2 },
+            [WeaponKf.BAN_LONG] = new GoodsLook { Name = "Bàn Long bích", Kind = "Thần bí", Desc = "Trên có khắc hoa văn hình Rồng. Nhấp chuột phải để đổi 35 tiền Vàng.", Art = "jx2goods:92", Quality = 3 },
+            [WeaponKf.TAY_TUY] = new GoodsLook { Name = "Tẩy Tủy đơn", Kind = "Dược phẩm", Desc = "Giúp hồi phục gân cốt, phân phối lại 5 điểm tiềm năng tùy ý.", Art = "jx2goods:93", Quality = 3 },
         };
 
         /// <summary>
@@ -383,7 +402,10 @@ namespace LacKiem.Data
         /// <summary>Món của GOODS_LOOKS giữ nguyên tên dài của JX2 (hai rương Sao chép Kiếm Đãng Yến Vân), ShopTests miễn luật tên 2 đến 4 chữ</summary>
         public static readonly string[] JX2_LONG_NAME = { "bao_ruong_kd_ib", "bao_ruong_kd", TrangBiBo.HB_TRONG, TrangBiBo.HB_DAY, TrangBiBoCt.TUI_TTTT, TrangBiBoCt.CUU_THIEN, TrangBiBoCt.BKHB_TRONG, TrangBiBoCt.DINH_HON, TrangBiBoCt.NGAN_PHIEU,
             // Túi tùy thân của bảy boss sư môn, tàn quyển trấn phái, Sổ tay chế tạo vũ khí: tên, lời dẫn nguyên của other.txt, quest.txt
-            "tui_thanh_thu", "tui_huyen_chan", "tui_duong_dien_duc", "tui_duong_hy", "tui_hoang_chinh_nhat", "tui_co_mac", "tui_tue_minh", BossSuMon.SO_TAY };
+            "tui_thanh_thu", "tui_huyen_chan", "tui_duong_dien_duc", "tui_duong_hy", "tui_hoang_chinh_nhat", "tui_co_mac", "tui_tue_minh", BossSuMon.SO_TAY,
+            // Hộp vũ khí cấp 76 chưa giám định, Thiên thạch (lời dẫn dài), Giám định phù cấp 7: tên, lời dẫn nguyên của JX2
+            "hop_vk76_375", "hop_vk76_376", "hop_vk76_377", "hop_vk76_378", "hop_vk76_379", "hop_vk76_380", "hop_vk76_381", "hop_vk76_382", "hop_vk76_383", "hop_vk76_384",
+            "hop_vk76_385", "hop_vk76_386", WeaponKf.THIEN_THACH, WeaponKf.PHU };
 
         /// <summary>Dữ liệu hiển thị của một món hàng theo id tranh: tra GOODS_LOOKS rồi tới bìa mật tịch; không có thì null</summary>
         static readonly System.Collections.Generic.Dictionary<string, GoodsLook> horseLooks = new System.Collections.Generic.Dictionary<string, GoodsLook>();

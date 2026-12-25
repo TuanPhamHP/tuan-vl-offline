@@ -1207,6 +1207,8 @@ namespace LacKiem.Sim
             if (boss) { bossId = 0; c.BossAt[d.Id] = c.Clock + (Map.Def.Boss?.Respawn ?? 200); Log("Đã hạ " + m.Name + ".", "good"); if (GhOn) GhReact("boss", m.Name); }
             // Thương Hải Châu: trùm từ cấp ThuongHai.BOSS_LV có thể cho viên chưa giám định (RNG riêng, chỉ khi người chơi đủ điều kiện)
             if (boss) PearlBoss(m);
+            // Đầu mục Thục Sơn, Tà Tiên Nhân rơi vật liệu Kích hoạt vũ khí cấp 76 (Sim/Game.WeaponKf.cs, RNG riêng)
+            KfMobDrop(m);
             // Rơi đồ
             void put(Drop x)
             {

@@ -158,8 +158,8 @@ namespace LacKiem.Data
             return ROUTES[ROUTES.Length - 1];
         }
         /// <summary>
-        /// Vũ khí cấp 76 theo lưu phái người mở (get_76_weapon: hộp 2,1,375-386 chưa giám định, kích hoạt ra vũ khí 0,d,p); Thiếu Lâm tục gia
-        /// gieo một nửa Liệt Diệm, một nửa Cổ Đính. Nhánh mới không có vũ khí. Trả mã món game (chi tiết_đặc thù)
+        /// Vũ khí cấp 76 theo lưu phái người mở (get_76_weapon); người mở nhận hộp chưa giám định của vũ khí đó (WeaponKf.BoxOf), kích hoạt ra
+        /// vũ khí 0,d,p. Thiếu Lâm tục gia gieo một nửa Liệt Diệm, một nửa Cổ Đính. Nhánh mới không có vũ khí. Trả mã món game (chi tiết_đặc thù)
         /// </summary>
         public static string Weapon76(int route, double u)
         {

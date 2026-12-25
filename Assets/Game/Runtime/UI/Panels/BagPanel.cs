@@ -251,6 +251,44 @@ namespace LacKiem.Runtime.UI
                 return have >= 2 ? GearUi.GoodsCard(g, id, w, Sell(1, $"Bán ({Fmt.Money(g.SellGoodsValue(id, 1))})"), Sell(have, "Bán hết"))
                     : GearUi.GoodsCard(g, id, w, Sell(1, $"Bán ({Fmt.Money(g.SellGoodsValue(id, 1))})"));
             }
+            // Hộp vũ khí cấp 76 chưa giám định (Game.Kf, noactivable_*.lua): ba mức trả bằng vật liệu, ba cách trả thay; mức kỹ, cao cấp có thể hỏng
+            if (WeaponKf.Box(id) != null)
+            {
+                var kf = new VisualElement(); kf.style.flexDirection = FlexDirection.Row; kf.style.flexWrap = Wrap.Wrap;
+                var cost = Lbl("Thường: " + Game.KfCostText(0, false) + ". Kỹ (hỏng 10%): " + Game.KfCostText(1, false) + ". Cao cấp (hỏng 15%): " + Game.KfCostText(2, false)
+                    + ". Trả thay: " + Game.KfCostText(0, true) + ", " + Game.KfCostText(1, true) + ", " + Game.KfCostText(2, true) + ".", 11, "#cdbfa6");
+                cost.style.whiteSpace = WhiteSpace.Normal; cost.style.width = Length.Percent(100); cost.style.marginBottom = 4; kf.Add(cost);
+                for (int t = 0; t < 3; t++)
+                    for (int a = 0; a < 2; a++)
+                    {
+                        int tier = t; bool alt = a == 1;
+                        string label = alt ? Fmt.Num(WeaponKf.ALT_N[tier]) + (tier < 2 ? " Bàn Long" : " Tẩy Tủy") : tier == 0 ? "Thường" : tier == 1 ? "Kỹ" : "Cao cấp";
+                        var b = Btn(label, Act(() =>
+                        {
+                            string why = g.KfWhy(id, tier, alt); if (why != null) { Fail(why); return; }
+                            var wpn = g.Kf(id, tier, alt);
+                            if (wpn == null) Fail("Vì kỹ xảo khai phong đã dùng không phù hợp dẫn đến vũ khí bị tổn hại.");
+                            else Note = $"Kích hoạt thành công {Items.ItemName(wpn)}, {Fmt.Num(wpn.Affix?.Count ?? 0)} hiệu ứng.";
+                        }), alt ? "#2d3a5a" : "#5a3a18", 13);
+                        b.style.width = Length.Percent(31); b.style.marginTop = 3; kf.Add(b);
+                    }
+                return GearUi.GoodsCard(g, id, w, kf);
+            }
+            // Tẩy Tủy đơn (xisuidan.lua): chọn một trong năm tiềm năng gốc, trả 5 điểm đã cộng về điểm chưa cộng
+            if (id == WeaponKf.TAY_TUY)
+            {
+                var tt = new VisualElement(); tt.style.flexDirection = FlexDirection.Row; tt.style.flexWrap = Wrap.Wrap;
+                foreach (var k in Jx2Attrs.POT5)
+                {
+                    string key = k; var b = Btn(Attrs.ATTRS[k].Name, Act(() =>
+                    {
+                        string why = g.TayTuyWhy(key); if (why != null || !g.TayTuy(key)) { Fail(why ?? "Chưa dùng được lúc này."); return; }
+                        Note = $"Đã trả lại điểm {Attrs.ATTRS[key].Name}, cộng lại ở bảng Nhân vật.";
+                    }), "#2d3a22", 13);
+                    b.style.width = Length.Percent(31); b.style.marginTop = 3; tt.Add(b);
+                }
+                return GearUi.GoodsCard(g, id, w, tt);
+            }
             if (Shops.Usable(id))
                 use = Btn("Dùng", Act(() =>
                 {

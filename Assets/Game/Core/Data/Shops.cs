@@ -120,6 +120,8 @@ namespace LacKiem.Data
             TrangBiBo.HB_TRONG,
             // Nguyên liệu nâng đồ chiến trường bán ở Ngự Các JX2 (docs/thiet-ke/trang-bi-su-mon-chien-truong.md vòng 5 phần 3)
             TrangBiBoCt.TUI_TTTT, TrangBiBoCt.CUU_THIEN, TrangBiBoCt.BKHB_TRONG, TrangBiBoCt.DINH_HON, TrangBiBoCt.NGAN_PHIEU,
+            // Kích hoạt vũ khí cấp 76 (docs/thiet-ke/boss-su-mon.md mục 6): Bàn Long Bích như ib.txt, Tẩy Tủy Đơn theo chủ dự án chốt 25/12/2026
+            WeaponKf.BAN_LONG, WeaponKf.TAY_TUY,
         };
         /// <summary>
         /// Vật phẩm nhiệm vụ JX2 làm từ kỹ năng sống (Bánh Ngô, Linh Phù Chỉ, Chu Sa…): game chưa có kỹ năng sống nên bán ở Ngự Các khóa giá
@@ -139,6 +141,8 @@ namespace LacKiem.Data
             // Túi Thiên Thạch Tinh Thạch 1.800 xu (8 viên), Cửu Thiên Vô Cực Đơn 3.000, Bạch Kim Hồng Bao trống 80, Định Hồn Thiên Thạch Thần Thạch 2.000,
             // Hoàng Kim Đại Ngân Phiếu 1.000 (ib.txt)
             [TrangBiBoCt.TUI_TTTT] = 1800, [TrangBiBoCt.CUU_THIEN] = 3000, [TrangBiBoCt.BKHB_TRONG] = 80, [TrangBiBoCt.DINH_HON] = 2000, [TrangBiBoCt.NGAN_PHIEU] = 1000,
+            // Bàn Long Bích 35 xu (ib.txt dòng 25); Tẩy Tủy Đơn server không bán, 140 xu bằng giá 4 Bàn Long Bích (chủ dự án chốt 25/12/2026 [Đ])
+            [WeaponKf.BAN_LONG] = 35, [WeaponKf.TAY_TUY] = 140,
             // Túi Trang Bị Kim Xà: 150 xu (tin VNG 6376, 6/2013)
             [KimXa.BAG] = KimXa.BAG_XU,
             // Lưu Kim 80 xu, Thiên Văn Thạch 50 xu (tin VNG hỗ trợ nguyên liệu cường hóa Văn Sức, 2018)
@@ -257,7 +261,9 @@ namespace LacKiem.Data
             // Nguyên liệu chiến trường dùng được: túi Thiên Thạch Tinh Thạch, Bạch Kim Hồng Bao, Hoàng Kim Đại Ngân Phiếu
             || id == TrangBiBoCt.TUI_TTTT || id == TrangBiBoCt.BKHB_TRONG || id == TrangBiBoCt.BKHB || id == TrangBiBoCt.NGAN_PHIEU || id == TrangBiBoCt.CUU_THIEN
             // Túi tùy thân của bảy boss sư môn mở ra một dòng thưởng
-            || BossSuMon.OfBag(id) != null;
+            || BossSuMon.OfBag(id) != null
+            // Bàn Long Bích đổi 35 vàng (giới hạn lần mỗi ngày theo cấp); hộp vũ khí chưa giám định, Tẩy Tủy Đơn chọn ở Túi đồ (BagPanel)
+            || id == WeaponKf.BAN_LONG;
         /// <summary>
         /// Món mở trang hành trang mở rộng thứ hai (vật phẩm 2/1/31527 "Mở rộng hành trang" của JX2: "Dùng xong sẽ mở trang hành trang mở rộng
         /// thứ hai"); tên, lời dẫn, tranh của agent thiết kế (Túi Không Đáy Lắm). Bán ở Ngự Các mục Thông Thiên cạnh món mở rộng rương
@@ -303,6 +309,10 @@ namespace LacKiem.Data
             if (id == TrangBiBoCt.NGAN_PHIEU) return "Dùng: đổi " + Js.Num(TrangBiBoCt.NGAN_PHIEU_XU) + " Vật phẩm Xu.";
             if (id == TrangBiBoCt.CUU_THIEN) return "Dùng (một lần mỗi nhân vật): lên cấp " + Js.Num(TrangBiBoCt.CT_CAP) + ", " + Js.Num(TrangBiBoCt.CT_DANH_VONG) + " danh vọng, " + Js.Num(TrangBiBoCt.CT_SU_MON) + " điểm sư môn, " + Js.Num(TrangBiBoCt.CT_CONG_TRANG) + " công trạng (Đô Thống). Cũng là nguyên liệu nâng Lôi Hổ Nguyên Soái.";
             if (BossSuMon.OfBag(id) != null) return "Dùng (đã vào lưu phái): mở ra một món, 30% là mật tịch trung cấp của phái boss; còn lại vũ khí cấp 76 của lưu phái mình kèm kinh nghiệm, đồ sư môn bộ 2, 3, tàn quyển trấn phái hay Sổ tay chế tạo vũ khí.";
+            if (id == WeaponKf.BAN_LONG) return "Dùng: đổi " + Js.Num(WeaponKf.BL_VANG) + " vàng. Mỗi ngày dùng được số lần theo cấp (tới cấp 75 có giới hạn, từ cấp 76 không giới hạn). Cũng trả thay Kích hoạt vũ khí cấp 76.";
+            if (id == WeaponKf.TAY_TUY) return "Dùng: trả 5 điểm đã cộng của một tiềm năng gốc để cộng lại. Cũng trả thay Kích hoạt cao cấp vũ khí cấp 76.";
+            if (WeaponKf.Box(id) != null) return "Kích hoạt ở Túi đồ: ba mức thường, kỹ, cao cấp; mức kỹ, cao cấp ra nhiều dòng hơn nhưng có thể làm hỏng vũ khí.";
+            if (id == WeaponKf.THIEN_THACH || id == WeaponKf.PHU) return "Vật liệu Kích hoạt vũ khí cấp 76 chưa giám định.";
             if (id == TrangBiBoCt.TTTT || id == TrangBiBoCt.DINH_HON || id == TrangBiBoCt.XU || id == TrangBiBoCt.THIEN_QUAI) return "Nguyên liệu nâng đồ chiến trường ở Học trò Thợ rèn Lưu (Tương Dương).";
             if (id == TrangBiBoCt.PHI_YEN) return "Chế Thiên Quái Thạch ở Học trò Thợ rèn Lưu, nâng đồ Nguyên Soái. Tách đồ Tàng Kiếm ở Thợ rèn Lưu để có.";
             if (id == TrangBiBoCt.TINH_HOA) return "Đổi vũ khí Hỏa Phụng ở Hỏa Phụng Tử (Tuyền Châu).";

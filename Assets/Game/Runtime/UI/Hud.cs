@@ -724,6 +724,17 @@ namespace LacKiem.Runtime
                 }
                 // Hỏa Phụng Tử: nâng Lôi Hổ đang mặc lên Hỏa Phụng, nâng vũ khí Hỏa Phụng; đổi vũ khí ở nút cửa hàng
                 if (npcId == TrangBiBoCt.HPT_NPC && CtUpBox(true) == 0) Say("Mặc trang bị Lôi Hổ +7 (trang sức không cần) để nâng lên Hỏa Phụng; tỉ lệ 10%, trang sức 5%, trượt thì món giữ nguyên và được 1 Hỏa Phụng Tinh Hoa.");
+                // Thợ rèn: Giám định phù cấp 7 cho Kích hoạt vũ khí cấp 76 (cửa hàng 11 của server, 0,85 vàng một tấm; Game.PhuBuy)
+                if (n.Role == "smith")
+                {
+                    var sid = npcId; string each = Fmt.Money(TrangBiBo.Money(WeaponKf.PHU_VANG));
+                    foreach (var q in new[] { 1.0, 10.0 })
+                    {
+                        double qq = q; var pw = g.PhuBuyWhy(sid, qq);
+                        body.Add(Btn($"Mua {Fmt.Num(qq)} Giám định phù cấp 7 ({Fmt.Money(TrangBiBo.Money(WeaponKf.PHU_VANG) * qq)})", () => { if (!g.PhuBuy(sid, qq)) { npcSay = g.PhuBuyWhy(sid, qq); npcRev = -1; } }, pw == null ? "#2d3a22" : "#3a2a1a"));
+                    }
+                    Say($"Giám định phù cấp 7 ({each} một tấm) cùng Thiên thạch dùng để Kích hoạt vũ khí cấp 76 chưa giám định. Đang có {Fmt.Num(c.Mats[WeaponKf.PHU] + c.Mats[Shops.MatKey(WeaponKf.PHU, true)])} tấm.");
+                }
                 // Đặc sứ Võ Lâm (Dương Châu): báo danh thí luyện boss sư môn (Game.BsmSign), giới thiệu bảy cao thủ, chỗ ra, giờ ra, cách nhận thưởng
                 if (npcId == BossSuMon.NPC)
                 {
