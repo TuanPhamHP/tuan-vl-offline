@@ -33,7 +33,7 @@ namespace LacKiem.Runtime
         {
             new Toa { Room = "dien", Art = "toa_dien_loi", Name = "Điện Lõi", Icon = "nut_nang", A = 36, B = 36, F = 10.5f },
             new Toa { Room = "dan", Art = "toa_dan_phong", Name = "Đan phòng", Icon = "nut_lo", A = 21.5f, B = 35.5f, F = 6.6f },
-            new Toa { Room = "detu", Art = "toa_linh_dan_cu", Name = "Linh dân cư", Icon = "nut_hoa", A = 20.5f, B = 49.8f, F = 8 },
+            new Toa { Room = "detu", Art = "toa_to_linh_thu", Name = "Tổ Linh Thú", Icon = "nut_hoa", A = 20.5f, B = 49.8f, F = 8 },
             new Toa { Room = "kho", Art = "toa_kho", Name = "Kho", Icon = "nut_kho", A = 50, B = 19.5f, F = 7 },
             new Toa { Room = "board", Art = "toa_uy_thac", Name = "Bảng ủy thác", Icon = "nut_tui", A = 50.3f, B = 27.8f, F = 4.4f },
             new Toa { Room = "cong", Art = "toa_cong", Name = "Hư Không Môn", Icon = "nut_cong", A = 9.5f, B = 65, F = 7 },

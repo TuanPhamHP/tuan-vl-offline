@@ -24,7 +24,7 @@ namespace LacKiem.Runtime.UI
         double candSel = -1;
 
         static bool IsWide(string r) => r == "dien" || r == "dan" || r == "kho" || r == "detu" || r == "khi" || r == "mocanh";
-        static string PicOf(string r) => r switch { "dien" => "trong_dien_loi", "dan" => "trong_dan_phong", "kho" => "trong_kho", "detu" => "trong_linh_dan_cu", "khi" => "trong_khi_phuong", _ => null };
+        static string PicOf(string r) => r switch { "dien" => "trong_dien_loi", "dan" => "trong_dan_phong", "kho" => "trong_kho", "detu" => "trong_to_linh_thu", "khi" => "trong_khi_phuong", _ => null };
 
         void Open(string r)
         {
@@ -178,7 +178,7 @@ namespace LacKiem.Runtime.UI
                 cell.RegisterCallback<ClickEvent>(_ =>
                 {
                     if (!open) { Say($"{cd.Name} mở khi Lõi tới {TL.CoreName(cd.MinLvl)}."); return; }
-                    if (p.State == "empty") Do(() => g.TlSow(id, cid), $"Đã gieo {cd.Name}."); else Do(() => g.TlSetOrder(id, cid, (int)p.OrderGrade), $"Linh dân sẽ gieo lại {cd.Name}.");
+                    if (p.State == "empty") Do(() => g.TlSow(id, cid), $"Đã gieo {cd.Name}."); else Do(() => g.TlSetOrder(id, cid, (int)p.OrderGrade), $"Linh thú sẽ gieo lại {cd.Name}.");
                 });
                 gr1.Add(cell);
             }
@@ -197,22 +197,22 @@ namespace LacKiem.Runtime.UI
             var fr = Row(); fr.style.marginTop = 6;
             fr.Add(Pic(farmer != null ? PortraitOf(farmer) : "nguoi_trong", 64, 92));
             var fc = new VisualElement(); fc.style.marginLeft = 10; fc.style.flexGrow = 1;
-            fc.Add(Txt(farmer != null ? farmer.Name : "Chưa có người trồng", 20, TEXT, true));
+            fc.Add(Txt(farmer != null ? farmer.Name : "Chưa có linh thú trồng", 20, TEXT, true));
             fc.Add(Txt(p.OrderFert ? "tự bón Linh Phì" : "không tự bón", 18, DIM)); fr.Add(fc);
-            fr.Add(IconBtn("nut_bon", p.OrderFert ? "Bật" : "Tắt", () => Do(() => g.TlSetOrderFert(id, !p.OrderFert)), Say, main: p.OrderFert, full: "Linh dân tự bón Linh Phì"));
+            fr.Add(IconBtn("nut_bon", p.OrderFert ? "Bật" : "Tắt", () => Do(() => g.TlSetOrderFert(id, !p.OrderFert)), Say, main: p.OrderFert, full: "Linh thú tự bón Linh Phì"));
             body.Add(fr);
         }
 
         /// <summary>Tranh người cố định theo giới tính và id linh dân (mục 3); việc đang làm hiện bằng hình nút nhỏ</summary>
-        static readonly string[] NAM = { "nguoi_trong", "nguoi_nuoi", "nguoi_mo", "nguoi_gac", "nguoi_nho", "nguoi_lao" }, NU = { "nguoi_hai", "nguoi_phu", "nguoi_o", "nguoi_ganh" };
-        static string PortraitOf(TlDisciple d) { var a = d.Female ? NU : NAM; return a[(int)(Math.Abs(d.Id) % a.Length)]; }
+        /// <summary>Chân dung linh thú theo loài (linhthu_&lt;loài&gt;, giao-dien/linh-thu.md mục 8): thẻ, danh sách, hóa sinh, ô ruộng, mỏ</summary>
+        static string PortraitOf(TlDisciple d) => "linhthu_" + (d.Kind ?? TL.KindOf(d.Id));
 
-        /* ---------------- Linh thú viên ---------------- */
+        /* ---------------- Linh súc viên ---------------- */
 
         void PenPanel(Game g, TlState t)
         {
             var lv = TL.Realm(t.Lvl); double eat = g.TlEatPerDay();
-            body.Add(Title("Linh thú viên"));
+            body.Add(Title("Linh súc viên"));
             body.Add(Txt($"{t.Beasts.Count}/{lv.Beasts} con · máng {Fmt.Num(t.Trough)}/{Fmt.Num(TL.TROUGH_MAX)} khẩu phần (mỗi ngày ăn {Fmt.Num(eat)}) · Linh Phì chờ nhặt {Fmt.Num(t.Dung)}", 19, t.Trough < eat ? BAD : TEXT));
             double goods = t.Dung; foreach (var b in t.Beasts) goods += b.Ready;
             Btns(IconBtn("nut_thu", "Nhặt", () => Do(() => g.TlCollect(), "Đã nhặt về kho."), Say, main: goods > 0, badge: (int)goods),
@@ -254,7 +254,7 @@ namespace LacKiem.Runtime.UI
                 var oid = o; cell.RegisterCallback<ClickEvent>(_ => Say($"{oid.Name} ({oid.Alt}): {oid.Lore}")); r.Add(col);
             }
             b1.Add(r); body.Add(b1);
-            var b2 = Block(); b2.Add(Txt("Người đào", 20, TITLE, true));
+            var b2 = Block(); b2.Add(Txt("Linh thú đào mỏ", 20, TITLE, true));
             int n = 0;
             foreach (var d in t.Disciples)
             {
@@ -263,10 +263,10 @@ namespace LacKiem.Runtime.UI
                 var c = new VisualElement(); c.style.marginLeft = 10; c.Add(Txt(d.Name, 19, TEXT, true));
                 c.Add(Txt(d.Hurt > 0 ? $"bị thương {Fmt.Num(d.Hurt)} ngày" : $"thể lực {Fmt.Num(d.Body)} · chuyến sau {Fmt.Num(TL.MINE_DAYS - d.Trip)} ngày", 18, d.Hurt > 0 ? BAD : DIM)); rr.Add(c); b2.Add(rr);
             }
-            if (n == 0) b2.Add(Txt("Chưa ai khai khoáng. Giao việc Khai khoáng cho linh dân ở Linh dân cư.", 18, DIM));
+            if (n == 0) b2.Add(Txt("Mỏ đang vắng. Vào Tổ Linh Thú giao việc Khai khoáng cho một con.", 18, DIM));
             body.Add(b2);
             body.Add(Txt($"Mỗi {TL.MINE_DAYS} ngày một chuyến, {TL.MINE_MIN} tới {TL.MINE_MAX} khoáng cộng thể lực ÷ {Fmt.Num(TL.MINE_DIV)}. Loại thấp dễ ra hơn.", 18, DIM));
-            Btns(IconBtn("nut_hoa", "Linh dân", () => Open("detu"), Say), IconBtn("nut_ren", "Khí Phường", () => GoRoom("khi"), Say, main: true));
+            Btns(IconBtn("linhthu_cao", "Linh thú", () => Open("detu"), Say), IconBtn("nut_ren", "Khí Phường", () => GoRoom("khi"), Say, main: true));
         }
 
         /* ---------------- Bảng ủy thác ---------------- */

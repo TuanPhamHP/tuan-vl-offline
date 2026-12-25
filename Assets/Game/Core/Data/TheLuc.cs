@@ -91,8 +91,8 @@ namespace LacKiem.Data
 
     /// <summary>Công việc của linh dân</summary>
     public sealed class TlJobDef { public string Id, Name, Desc; }
-    /// <summary>Kỹ năng bị động của linh dân: id, việc, tên (tạm, theo công dụng), công dụng, cấp mở</summary>
-    public sealed class TlPerkDef { public string Id, Job, Name, Desc; public int Lvl; }
+    /// <summary>Kỹ năng bị động của linh thú: id, việc, tên, công dụng, lời dẫn (giao-dien/linh-thu.md mục 4), cấp mở; icon là kn_&lt;việc&gt;_&lt;cấp&gt;</summary>
+    public sealed class TlPerkDef { public string Id, Job, Name, Desc, Lore; public int Lvl; }
 
     public static class TheLuc
     {
@@ -107,9 +107,9 @@ namespace LacKiem.Data
         /// <summary>
         /// Phiên bản khối dữ liệu trong save (the_luc.phien_ban); 2 thêm Linh thú viên, Linh Phì, ủy thác, tay nghề linh dân; 3 đổi thành Tiểu Thế
         /// Giới (cấp Thế Lực 1, 2, 3 thành Lõi cấp 1, 3, 5; thưởng đơn ủy thác thành bản nguyên); 4 thêm phần đan đã dùng (Pill, Ngo, TuViDay, TuViN); 5 thêm Khí Phường (Forge, Made); 6 thêm Khai ngộ (Than, Manh, Slots, Rolls,
-        /// RollDay, RollBuy) và cờ đã xem màn mở đầu (Seen)
+        /// RollDay, RollBuy) và cờ đã xem màn mở đầu (Seen); 7 chăm chỉ, cấp linh dân, tự cho ăn; 8 linh dân thành linh thú (loài Kind, tên theo loài)
         /// </summary>
-        public const double STATE_V = 7;
+        public const double STATE_V = 8;
         /// <summary>Số ngày nhật ký giữ lại</summary>
         public const int LOG_DAYS = 30;
 
@@ -310,35 +310,35 @@ namespace LacKiem.Data
         public static double LvBonus(double lvl) => LV_BONUS * Math.Max(0, lvl - 1);
         /// <summary>
         /// Kỹ năng bị động (chủ dự án duyệt khung 4 mốc ngày 25/12/2026): mỗi việc bốn kỹ năng mở ở cấp 5, 10, 15, 20; chỉ có tác dụng khi
-        /// linh dân đang làm đúng việc đó, đổi việc thì dùng bộ của việc mới. Tên là tên tạm theo công dụng, agent thiết kế đặt tên vui sau
-        /// (giao-dien/prompt-linh-thu.md). Số liệu ở các hằng PERK_*
+        /// linh thú đang làm đúng việc đó, đổi việc thì dùng bộ của việc mới. Tên, lời dẫn của agent thiết kế (giao-dien/linh-thu.md mục 4);
+        /// công dụng ghi số cụ thể, số liệu ở các hằng PERK_*
         /// </summary>
         public static readonly TlPerkDef[] PERKS =
         {
-            new TlPerkDef { Id = "trong5", Job = "trong", Lvl = 5, Name = "Thêm 1 ô", Desc = "Chăm thêm 1 ô ruộng" },
-            new TlPerkDef { Id = "trong10", Job = "trong", Lvl = 10, Name = "Cây lớn nhanh", Desc = "Mỗi ngày ô mình chăm có 20% lớn thêm 1 ngày tuổi" },
-            new TlPerkDef { Id = "trong15", Job = "trong", Lvl = 15, Name = "Thêm 1 ô nữa", Desc = "Chăm thêm 1 ô ruộng nữa" },
-            new TlPerkDef { Id = "trong20", Job = "trong", Lvl = 20, Name = "Thu thêm 1", Desc = "Mỗi lần thu hoạch chắc chắn thêm 1" },
-            new TlPerkDef { Id = "hai5", Job = "hai", Lvl = 5, Name = "Hái cẩn thận", Desc = "Tỉ lệ bị thương khi hái thuốc giảm một nửa" },
-            new TlPerkDef { Id = "hai10", Job = "hai", Lvl = 10, Name = "Hái nhanh", Desc = "Mỗi 2 ngày một chuyến thay vì 3" },
-            new TlPerkDef { Id = "hai15", Job = "hai", Lvl = 15, Name = "Tìm Tụ Linh Hoa", Desc = "Tỉ lệ mang về Tụ Linh Hoa gấp đôi" },
-            new TlPerkDef { Id = "hai20", Job = "hai", Lvl = 20, Name = "Tìm Huyết Sâm", Desc = "Mỗi chuyến 10% mang về thêm 1 Huyết Sâm" },
-            new TlPerkDef { Id = "nuoi5", Job = "nuoi", Lvl = 5, Name = "Tiết kiệm khẩu phần", Desc = "Mỗi ngày mỗi con 20% không tốn khẩu phần" },
-            new TlPerkDef { Id = "nuoi10", Job = "nuoi", Lvl = 10, Name = "Nhặt thêm sản vật", Desc = "Mỗi con thêm 20% cơ hội nhặt thêm 1 sản vật" },
-            new TlPerkDef { Id = "nuoi15", Job = "nuoi", Lvl = 15, Name = "Nhiều da lông", Desc = "Tỉ lệ ra da lông gấp rưỡi" },
-            new TlPerkDef { Id = "nuoi20", Job = "nuoi", Lvl = 20, Name = "Thú mau lớn", Desc = "Thú non lớn 2 ngày tuổi mỗi ngày" },
-            new TlPerkDef { Id = "phu5", Job = "phu", Lvl = 5, Name = "Phụ lò +2%", Desc = "Tỉ lệ thành công của mẻ đan +2%" },
-            new TlPerkDef { Id = "phu10", Job = "phu", Lvl = 10, Name = "Mẻ ngắn 1 ngày", Desc = "Mẻ đan khai lò lúc có người này ngắn đi 1 ngày (ít nhất 1 ngày)" },
-            new TlPerkDef { Id = "phu15", Job = "phu", Lvl = 15, Name = "Phụ lò +3%", Desc = "Tỉ lệ thành công của mẻ đan +3% nữa" },
-            new TlPerkDef { Id = "phu20", Job = "phu", Lvl = 20, Name = "Thêm 1 viên", Desc = "Mẻ đan thành có 20% ra thêm 1 viên" },
-            new TlPerkDef { Id = "gac5", Job = "gac", Lvl = 5, Name = "Bớt trộm", Desc = "Tỉ lệ bị trộm giảm 25%" },
-            new TlPerkDef { Id = "gac10", Job = "gac", Lvl = 10, Name = "Bớt sâu bệnh", Desc = "Tỉ lệ ruộng bị sâu bệnh giảm 20%" },
-            new TlPerkDef { Id = "gac15", Job = "gac", Lvl = 15, Name = "Bớt trộm nữa", Desc = "Tỉ lệ bị trộm giảm thêm 25%" },
-            new TlPerkDef { Id = "gac20", Job = "gac", Lvl = 20, Name = "Hết trộm", Desc = "Trộm không vào được ruộng" },
-            new TlPerkDef { Id = "khai5", Job = "khai", Lvl = 5, Name = "Đào cẩn thận", Desc = "Tỉ lệ bị thương khi khai khoáng giảm một nửa" },
-            new TlPerkDef { Id = "khai10", Job = "khai", Lvl = 10, Name = "Đào nhanh", Desc = "Mỗi ngày một chuyến thay vì 2" },
-            new TlPerkDef { Id = "khai15", Job = "khai", Lvl = 15, Name = "Thêm 1 khoáng", Desc = "Mỗi chuyến thêm 1 khoáng" },
-            new TlPerkDef { Id = "khai20", Job = "khai", Lvl = 20, Name = "Khoáng quý", Desc = "Mỗi chuyến 10% kèm 1 khoáng loại cao nhất đã mở" },
+            new TlPerkDef { Id = "trong5", Job = "trong", Lvl = 5, Name = "Tiện Tay Cuốc Luôn", Desc = "Chăm thêm 1 ô ruộng", Lore = "Cuốc xong ô nhà mình, thấy ô bên cạnh ngứa mắt. Thế là cuốc luôn, không ai nhờ." },
+            new TlPerkDef { Id = "trong10", Job = "trong", Lvl = 10, Name = "Hát Cho Cây Nghe", Desc = "Mỗi ngày ô mình chăm có 20% lớn thêm 1 ngày tuổi", Lore = "Hát dở tới mức cây phải lớn nhanh để được thu hoạch đi chỗ khác." },
+            new TlPerkDef { Id = "trong15", Job = "trong", Lvl = 15, Name = "Hai Tay Hai Cuốc", Desc = "Chăm thêm 1 ô ruộng nữa", Lore = "Tay trái cuốc ô này, tay phải cuốc ô kia. Hỏi cầm bát cơm bằng gì thì nó chưa nghĩ tới." },
+            new TlPerkDef { Id = "trong20", Job = "trong", Lvl = 20, Name = "Vét Tận Gốc", Desc = "Mỗi lần thu hoạch chắc chắn thêm 1", Lore = "Thu xong còn quay lại lật từng cục đất. Ruộng sạch tới mức giun cũng phải dọn nhà." },
+            new TlPerkDef { Id = "hai5", Job = "hai", Lvl = 5, Name = "Ngã Có Bài Bản", Desc = "Tỉ lệ bị thương khi hái thuốc giảm một nửa", Lore = "Vẫn ngã đều như trước, chỉ khác là giờ biết chọn bụi mềm mà ngã." },
+            new TlPerkDef { Id = "hai10", Job = "hai", Lvl = 10, Name = "Đường Tắt Của Ông Nội", Desc = "Mỗi 2 ngày một chuyến thay vì 3", Lore = "Ông nội dặn lối này đi nhanh hơn. Ông không dặn là phải bơi." },
+            new TlPerkDef { Id = "hai15", Job = "hai", Lvl = 15, Name = "Mũi Ngửi Ra Hoa", Desc = "Tỉ lệ mang về Tụ Linh Hoa gấp đôi", Lore = "Đứng ở cổng ngửi được hoa trên đỉnh núi. Mùi chân mình thì chưa bao giờ ngửi thấy." },
+            new TlPerkDef { Id = "hai20", Job = "hai", Lvl = 20, Name = "Nhổ Nhầm Ông Sâm", Desc = "Mỗi chuyến 10% mang về thêm 1 Huyết Sâm", Lore = "Tưởng củ cải nên nhổ. Củ cải mở mắt hỏi nhổ xong có biết trồng lại không." },
+            new TlPerkDef { Id = "nuoi5", Job = "nuoi", Lvl = 5, Name = "Kể Chuyện Trừ Cơm", Desc = "Mỗi ngày mỗi con 20% không tốn khẩu phần", Lore = "Kể chuyện hay quá, đàn gà nghe quên cả ăn. Chuyện nào cũng kết thúc bằng nồi cháo." },
+            new TlPerkDef { Id = "nuoi10", Job = "nuoi", Lvl = 10, Name = "Nhặt Không Sót Quả Nào", Desc = "Mỗi con thêm 20% cơ hội nhặt thêm 1 sản vật", Lore = "Gà vừa nhấc chân đã thấy quả trứng biến mất. Nó đang nghi ngờ chính mình." },
+            new TlPerkDef { Id = "nuoi15", Job = "nuoi", Lvl = 15, Name = "Chải Lông Có Nghề", Desc = "Tỉ lệ ra da lông gấp rưỡi", Lore = "Chải tới đâu lông rụng tới đó. Con nai khen mát, rồi soi gương và im lặng." },
+            new TlPerkDef { Id = "nuoi20", Job = "nuoi", Lvl = 20, Name = "Cơm Nắm Thúc Lớn", Desc = "Thú non lớn 2 ngày tuổi mỗi ngày", Lore = "Một nắm cơm, hai lời khen. Hôm trước còn là gà con, hôm sau đã đòi ra ở riêng." },
+            new TlPerkDef { Id = "phu5", Job = "phu", Lvl = 5, Name = "Quạt Đều Tay", Desc = "Tỉ lệ thành công của mẻ đan +2%", Lore = "Quạt ba canh giờ không lệch một nhịp. Ngủ rồi mà tay vẫn quạt." },
+            new TlPerkDef { Id = "phu10", Job = "phu", Lvl = 10, Name = "Lửa To Cho Nhanh", Desc = "Mẻ đan khai lò lúc có người này ngắn đi 1 ngày (ít nhất 1 ngày)", Lore = "Sách dạy lửa nhỏ ba ngày. Nó đọc sách bằng cách nhét sách vào lò." },
+            new TlPerkDef { Id = "phu15", Job = "phu", Lvl = 15, Name = "Nếm Thử Không Chết", Desc = "Tỉ lệ thành công của mẻ đan +3% nữa", Lore = "Mẻ nào cũng nếm trước một miếng. Lưỡi đã đổi sang màu xanh, nó bảo hợp với lông." },
+            new TlPerkDef { Id = "phu20", Job = "phu", Lvl = 20, Name = "Vét Đáy Lò", Desc = "Mẻ đan thành có 20% ra thêm 1 viên", Lore = "Người ta đổ lò là xong. Nó thò cả nửa mình vào trong, chui ra kèm một viên và ít muội." },
+            new TlPerkDef { Id = "gac5", Job = "gac", Lvl = 5, Name = "Ho Một Tiếng", Desc = "Tỉ lệ bị trộm giảm 25%", Lore = "Nửa đêm ho một tiếng thật to. Trộm sợ thì ít, sợ lây ho thì nhiều." },
+            new TlPerkDef { Id = "gac10", Job = "gac", Lvl = 10, Name = "Bắt Sâu Giờ Nghỉ", Desc = "Tỉ lệ ruộng bị sâu bệnh giảm 20%", Lore = "Đi tuần thấy con sâu nào cũng mời về đồn uống trà. Chưa con nào ra khỏi đồn." },
+            new TlPerkDef { Id = "gac15", Job = "gac", Lvl = 15, Name = "Thức Thật Cả Đêm", Desc = "Tỉ lệ bị trộm giảm thêm 25%", Lore = "Đêm đầu tiên nó thức thật, cả đảo lo lắng tới hỏi thăm." },
+            new TlPerkDef { Id = "gac20", Job = "gac", Lvl = 20, Name = "Khóa Cả Lối Mình Về", Desc = "Trộm không vào được ruộng", Lore = "Khóa kỹ tới mức trộm nản, chủ cũng nản. Chìa khóa nó cất ở bên trong." },
+            new TlPerkDef { Id = "khai5", Job = "khai", Lvl = 5, Name = "Đội Nồi Vào Mỏ", Desc = "Tỉ lệ bị thương khi khai khoáng giảm một nửa", Lore = "Đá rơi xuống kêu keng một tiếng. Trưa về nồi vẫn nấu cơm được, hơi móp." },
+            new TlPerkDef { Id = "khai10", Job = "khai", Lvl = 10, Name = "Đào Từ Phía Kia", Desc = "Mỗi ngày một chuyến thay vì 2", Lore = "Ai cũng đào từ ngoài vào. Nó hỏi sao không đào từ trong ra, và nó làm thật." },
+            new TlPerkDef { Id = "khai15", Job = "khai", Lvl = 15, Name = "Giấu Một Cục Trong Má", Desc = "Mỗi chuyến thêm 1 khoáng", Lore = "Hỏi có giấu gì không thì nó lắc đầu, trong miệng kêu lạo xạo." },
+            new TlPerkDef { Id = "khai20", Job = "khai", Lvl = 20, Name = "Nhặt Của Trời Rơi", Desc = "Mỗi chuyến 10% kèm 1 khoáng loại cao nhất đã mở", Lore = "Đang ngồi nghỉ thì khoáng quý rơi trúng đầu. Nó xin nghỉ thêm để thử vận may." },
         };
         public static TlPerkDef Perk(string id) { foreach (var p in PERKS) if (p.Id == id) return p; return null; }
         /// <summary>Bốn kỹ năng của một việc theo cấp mở; việc Nghỉ không có</summary>
@@ -373,7 +373,7 @@ namespace LacKiem.Data
         {
             new TlJobDef { Id = "trong", Name = "Trồng trọt", Desc = "Chăm 4 ô: chữa sâu, thu hoạch, gieo lại theo lệnh của ô" },
             new TlJobDef { Id = "hai", Name = "Hái thuốc", Desc = "Mỗi 3 ngày mang về Thanh Linh Thảo, có lúc kèm Tụ Linh Hoa" },
-            new TlJobDef { Id = "nuoi", Name = "Chăn nuôi", Desc = "Đổ đầy máng ăn từ kho, nhặt sản vật và Linh Phì ở Linh thú viên về kho" },
+            new TlJobDef { Id = "nuoi", Name = "Chăn nuôi", Desc = "Đổ đầy máng ăn từ kho, nhặt sản vật và Linh Phì ở Linh súc viên về kho" },
             new TlJobDef { Id = "phu", Name = "Phụ luyện đan", Desc = "Cộng tỷ lệ thành công lúc khai lò" },
             new TlJobDef { Id = "gac", Name = "Canh gác", Desc = "Giảm tỷ lệ bị trộm" },
             new TlJobDef { Id = "khai", Name = "Khai khoáng", Desc = "Mỗi 2 ngày đào khoáng thạch ở mỏ linh khoáng, thể lực càng cao càng nhiều; mở từ cảnh Sơ Khai" },
@@ -418,17 +418,80 @@ namespace LacKiem.Data
         /// <summary>Phụ luyện đan cộng (ngộ tính ÷ HELP_DIV) vào tỷ lệ, làm tròn xuống</summary>
         public const double HELP_DIV = 20;
 
-        /// <summary>Tên linh dân: tên Việt Nam bình thường (chủ dự án 24/12/2026), ghép họ với tên đệm và tên</summary>
-        public static readonly string[] HO = { "Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Huỳnh", "Phan", "Vũ", "Võ", "Đặng", "Bùi", "Đỗ", "Hồ", "Ngô", "Dương", "Lý", "Đinh", "Trương", "Lâm", "Mai" };
-        public static readonly string[] TEN_NAM =
+        /// <summary>Một loài linh thú (giao-dien/linh-thu.md mục 2): khóa, tên hiện, tên cổ, việc hợp, lời dẫn, hậu tố tên riêng</summary>
+        public sealed class TlKindDef { public string Id, Name, Old, Job, Lore; public string[] Suf; }
+        /// <summary>Mười loài linh thú (chủ dự án duyệt 25/12/2026); con nào cũng làm được mọi việc, làm việc hợp thì được cộng (FIT_*)</summary>
+        public static readonly TlKindDef[] KINDS =
         {
-            "Văn An", "Minh Khang", "Đức Huy", "Quốc Bảo", "Thành Long", "Hữu Phúc", "Gia Huy", "Tuấn Kiệt", "Hoàng Nam", "Văn Toàn",
-            "Công Danh", "Đình Trọng", "Minh Quân", "Thanh Tùng", "Quang Vinh", "Văn Hùng", "Trung Kiên", "Đăng Khoa", "Hải Đăng", "Văn Tài",
+            new TlKindDef { Id = "chuot", Name = "Chuột Tha Lộc", Old = "Tầm Dược Thử", Job = "hai", Lore = "Đi hái một gùi, về còn nửa gùi. Nửa kia nó bảo gửi tiền trang, tiền trang là cái hang sau Kho.", Suf = new[] { "Gùi", "Lủm", "Tha", "Hột", "Nia", "Cót", "Râu", "Tót" } },
+            new TlKindDef { Id = "trau", Name = "Trâu Vác Mây", Old = "Thanh Vân Ngưu", Job = "trong", Lore = "Cày xong vắt mây lên cổ lau mồ hôi. Ruộng bên cạnh vì thế mưa mãi không tạnh.", Suf = new[] { "Nghé", "Mây", "Cày", "Rơm", "Lì", "Mõ", "Ụt", "Bừa" } },
+            new TlKindDef { Id = "meo", Name = "Mèo Canh Nửa Buổi", Old = "Song Vĩ Miêu", Job = "gac", Lore = "Nhận gác cả đêm, gác thật nửa đêm. Nửa còn lại do cái đuôi thứ hai trực thay.", Suf = new[] { "Mướp", "Vện", "Rình", "Ngáp", "Khoang", "Chuông", "Vờn", "Nhem" } },
+            new TlKindDef { Id = "rong", Name = "Rồng Thổi Bếp", Old = "Đan Hỏa Long", Job = "phu", Lore = "Tổ tiên hô mưa gọi gió, đến đời nó thì hô lửa nhỏ lại kẻo khê mẻ đan.", Suf = new[] { "Khè", "Vảy", "Than", "Nhang", "Uốn", "Khói", "Bễ", "Sấm" } },
+            new TlKindDef { Id = "ho", Name = "Hổ Mọc Cánh", Old = "Phi Dực Hổ", Job = "gac", Lore = "Người ta nói như hổ thêm cánh. Nó thêm rồi, giờ đang tìm người dạy bay.", Suf = new[] { "Vằn", "Gầm", "Cánh", "Vuốt", "Phành", "Oai", "Nhào", "Lông" } },
+            new TlKindDef { Id = "gau", Name = "Gấu Ôm Đá", Old = "Tinh Thạch Hùng", Job = "khai", Lore = "Ngủ đông trong mỏ, tỉnh dậy đá đã mọc đầy lưng. Từ đó nó coi đi làm là đi thăm họ hàng.", Suf = new[] { "Ú", "Phệ", "Đá", "Mật", "Nục", "Khều", "Đèn", "Cục" } },
+            new TlKindDef { Id = "soi", Name = "Sói Ru Gà", Old = "Khiếu Nguyệt Lang", Job = "nuoi", Lore = "Đàn gà sợ nó đúng một ngày. Hôm sau chúng bắt nó thổi sáo ru ngủ, thiếu một bài là mổ.", Suf = new[] { "Hú", "Trăng", "Sáo", "Bờm", "Xám", "Ngân", "Tru", "Gió" } },
+            new TlKindDef { Id = "cao", Name = "Cáo Đếm Đuôi", Old = "Cửu Vĩ Hồ", Job = "phu", Lore = "Có chín đuôi, sáng nào đếm cũng ra tám. Cái thứ chín đang quạt lò nên không giơ lên.", Suf = new[] { "Chín", "Tám", "Lửa", "Ranh", "Phẩy", "Bông", "Xòe", "Liếc" } },
+            new TlKindDef { Id = "rua", Name = "Rùa Cõng Vườn", Old = "Huyền Sơn Quy", Job = "trong", Lore = "Trên lưng có sẵn một mảnh vườn, tưới ruộng nhà ngươi chỉ là làm thêm. Nó nói thế, rất chậm.", Suf = new[] { "Rêu", "Chậm", "Thông", "Mai", "Rề", "Đợi", "Núi", "Khề" } },
+            new TlKindDef { Id = "coc", Name = "Cóc Ngậm Tiền", Old = "Tam Túc Kim Thiềm", Job = "khai", Lore = "Thấy gì sáng cũng ngậm thử. Muốn biết hôm nay đào được gì thì bảo nó há miệng.", Suf = new[] { "Xu", "Cắc", "Tía", "Ngậm", "Phình", "Nhảy", "Kẽm", "Chum" } },
         };
-        public static readonly string[] TEN_NU =
+        public static TlKindDef Kind(string id) { if (id == null) return null; foreach (var k in KINDS) if (k.Id == id) return k; return null; }
+        /// <summary>Tiền tố tên riêng (mục 3); tên là tiền tố cộng hậu tố của loài, 12 × 8 = 96 tên mỗi loài</summary>
+        public static readonly string[] NAME_PRE = { "Tiểu", "Lão", "A", "Bé", "Út", "Ba", "Tư", "Cậu", "Đại", "Cụ", "Thím", "Chú" };
+        /// <summary>
+        /// Băm số (splitmix64) của id cộng muối: loài và tên rút theo id linh thú, không dùng bộ sinh số của đảo nên chuỗi ngẫu nhiên đang có
+        /// (chỉ số ứng viên, sâu bệnh, trộm…) không lệch; save cũ lấy loài cố định theo id
+        /// </summary>
+        public static ulong Mix(double id, ulong salt)
         {
-            "Thị Lan", "Thu Hà", "Ngọc Ánh", "Minh Thư", "Thảo Vy", "Thị Mai", "Bảo Ngọc", "Khánh Linh", "Thùy Dung", "Hồng Nhung",
-            "Phương Anh", "Thanh Hằng", "Kim Chi", "Mỹ Duyên", "Diệu Linh", "Thị Hoa", "Ngọc Trâm", "Thu Trang", "Lan Anh", "Thị Hiền",
+            unchecked
+            {
+                ulong x = (ulong)(long)Math.Floor(id) * 0x9E3779B97F4A7C15UL + salt * 0xD1B54A32D192ED03UL;
+                x ^= x >> 30; x *= 0xBF58476D1CE4E5B9UL; x ^= x >> 27; x *= 0x94D049BB133111EBUL; x ^= x >> 31; return x;
+            }
+        }
+        /// <summary>Loài của linh thú có id này</summary>
+        public static string KindOf(double id) => KINDS[(int)(Mix(id, 1) % (ulong)KINDS.Length)].Id;
+        /// <summary>Tên riêng cho linh thú id thuộc loài kind, tránh các tên trong taken (con đang có, ứng viên cùng lượt): bắt đầu ở một tên theo id rồi dò tên kế</summary>
+        public static string NameOf(string kind, double id, ICollection<string> taken)
+        {
+            var k = Kind(kind) ?? KINDS[0]; int n = NAME_PRE.Length * k.Suf.Length, at = (int)(Mix(id, 2) % (ulong)n);
+            for (int i = 0; i < n; i++) { int j = (at + i) % n; string s = NAME_PRE[j % NAME_PRE.Length] + " " + k.Suf[j / NAME_PRE.Length]; if (taken == null || !taken.Contains(s)) return s; }
+            return NAME_PRE[at % NAME_PRE.Length] + " " + k.Suf[at / NAME_PRE.Length] + " " + Math.Floor(id);
+        }
+        /// <summary>
+        /// Cộng theo loài khi làm đúng việc hợp (chủ dự án chọn 25/12/2026, phương án cả hai nhỏ): trồng trọt, hái thuốc, chăn nuôi, khai khoáng
+        /// thêm FIT_OUT cơ hội ra thêm 1 (bằng 3 cấp); phụ luyện đan +FIT_HELP tỷ lệ thành; canh gác trộm nhân FIT_THEFT_K; kinh nghiệm mỗi ngày
+        /// nhân FIT_EXP
+        /// </summary>
+        public const double FIT_OUT = 0.09, FIT_HELP = 2, FIT_THEFT_K = 0.88, FIT_EXP = 1.25;
+        /// <summary>
+        /// Câu bong bóng của linh thú (giao-dien/linh-thu.md mục 5): đang làm việc theo việc, lười biếng, được cho ăn, lên cấp, mở kỹ năng mới.
+        /// Con lười chỉ nói câu lười; lên cấp mà mở luôn kỹ năng thì nói câu mở kỹ năng
+        /// </summary>
+        public static string TalkWork(string job) => job switch
+        {
+            "trong" => "Cây ơi lớn nhanh, ta còn đi ngủ.", "hai" => "Cây này hình như vừa nháy mắt với ta.", "nuoi" => "Xếp hàng! Con nào chen thì ăn sau!",
+            "phu" => "Lửa vừa rồi, đừng ai thở mạnh.", "gac" => "Ai đó? À, cái bóng của ta.", "khai" => "Hòn này kêu rỗng, y như bụng ta.", _ => null,
+        };
+        public static readonly string[] TALK_LAZY =
+        {
+            "Hôm nay ta bận nằm.", "Đất chỗ này êm, dậy thì phí.", "Nghe mùi lộc nhung thì ta mới mở mắt.", "Ta đang tu luyện. Tu môn không động đậy.",
+            "Mai làm. Mai của ngày mai ấy.", "Khò… năm phút nữa… khò…",
+        };
+        public static readonly string[] TALK_FED =
+        {
+            "Ngon! Ta suýt quên là mình đang dỗi.", "Còn nữa không? Hỏi cho biết thôi.", "Ăn của ngươi rồi, thôi thì làm vậy.", "Miếng này đáng giá ba luống cuốc.",
+            "Lần sau nhớ hâm nóng nhé.",
+        };
+        public static readonly string[] TALK_LVL =
+        {
+            "Ta vừa mạnh lên, hay là cái quần chật đi nhỉ?", "Thấy chưa, ngủ đủ giấc là lên cấp!", "Xin một tràng vỗ tay. Vỗ nhỏ thôi, gà đang ngủ.",
+            "Từ nay gọi ta là tiền bối.", "Cấp mới, cơm cũng phải bát mới.",
+        };
+        public static readonly string[] TALK_PERK =
+        {
+            "Ta vừa nghĩ ra một trò!", "Học lỏm được một chiêu, đừng hỏi lỏm của ai.", "Tay ta tự biết làm, ta chỉ đi theo.", "Nhìn đây, chiêu này ông tổ ta cũng chưa biết.",
+            "Nghề dạy ta, giờ ta dạy lại nghề.",
         };
 
         /// <summary>
@@ -489,7 +552,7 @@ namespace LacKiem.Data
         {
             new TlWeatherDef { Id = "nang", Name = "Nắng ráo", Desc = "Bình thường", P = 0.55, PestK = 1, TheftK = 1 },
             new TlWeatherDef { Id = "mua", Name = "Mưa phùn", Desc = "Ẩm ướt, sâu bệnh gấp đôi", P = 0.22, PestK = 2, TheftK = 1 },
-            new TlWeatherDef { Id = "han", Name = "Nắng hạn", Desc = "Ô không có linh dân trồng trọt tưới thì cây đứng tuổi", P = 0.13, PestK = 1, TheftK = 1, Dry = true },
+            new TlWeatherDef { Id = "han", Name = "Nắng hạn", Desc = "Ô không có linh thú trồng trọt tưới thì cây đứng tuổi", P = 0.13, PestK = 1, TheftK = 1, Dry = true },
             new TlWeatherDef { Id = "suong", Name = "Sương mù", Desc = "Trộm dễ lẻn vào, gấp ba", P = 0.05, PestK = 1, TheftK = 3 },
             new TlWeatherDef { Id = "linh_vu", Name = "Linh vũ", Desc = "Mưa linh khí, cây đang lớn thêm 1 ngày tuổi", P = 0.05, PestK = 1, TheftK = 1, Grow = 1 },
         };
@@ -626,11 +689,11 @@ namespace LacKiem.Data
         {
             "Chưa có trời, chưa có đất, chưa có cả chỗ ngồi. Bù lại chưa ai phá được gì, và cũng chưa ai đòi ngươi đóng tiền chợ.",
             "Có cỏ, có đất, có người than mỏi lưng. Ba dấu hiệu chắc chắn của một thế giới thật. Con gà đầu tiên đã kịp ăn mất nắm hạt giống đầu tiên.",
-            "Linh khí dày tới mức phơi quần áo ba ngày không khô. Linh dân bảo mặc áo ẩm tu luyện nhanh hơn, chắc để đỡ phải phơi lại.",
+            "Linh khí dày tới mức phơi quần áo ba ngày không khô. Linh thú bảo lông ẩm tu luyện nhanh hơn, chắc để đỡ phải tắm.",
             "Trong động có trời, trong trời có mây, trên mây có người đòi tăng khẩu phần. Ngươi giả vờ không nghe, tiếng vọng nhắc lại đủ bảy lần.",
             "Đất lành chim đậu. Chim đậu xong thì ăn hạt giống, ăn xong thì rủ thêm họ hàng. Cũng may cái phúc này chia đều cho cả hàng rào.",
             "Nói là nhỏ nhưng đủ rộng để lạc đường đi ăn cơm. Người ta vẽ bản đồ, rồi lạc luôn chỗ để bản đồ.",
-            "Không lớn, không nhỏ, vừa đúng cỡ để hàng xóm ganh tị. Mà ngươi làm gì có hàng xóm, nên linh dân phải thay phiên nhau ganh tị giúp.",
+            "Không lớn, không nhỏ, vừa đúng cỡ để hàng xóm ganh tị. Mà ngươi làm gì có hàng xóm, nên linh thú phải thay phiên nhau ganh tị giúp.",
             "Đi từ đầu này tới đầu kia mất một buổi, tới nơi thì quên định làm gì. Đi về thì nhớ ra, nên lại phải đi.",
             "Trời màu huyền, đất màu hoàng, ví màu trống. Cổ nhân bảo trời đất vốn thế, chỉ cái ví là do ngươi tự làm.",
             "Trống rỗng một cách sang trọng. Ai hỏi sao không có gì thì đáp là cố ý, ai hỏi nữa thì nhắm mắt làm ra vẻ đang nhập định.",

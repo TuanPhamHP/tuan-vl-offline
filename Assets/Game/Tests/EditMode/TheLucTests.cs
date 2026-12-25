@@ -205,9 +205,9 @@ namespace LacKiem.Tests
         {
             var g = NewG(); var t = g.TL; t.Lt = 1e6; t.AutoFeed = false; g.TlRecruit(t.Candidates[0].Id); var d = t.Disciples[0];
             Assert.AreEqual(1, d.Lvl, "linh dân mới cấp 1");
-            d.Job = "hai"; d.Loyal = 4;
+            d.Kind = "gau"; d.Job = "hai"; d.Loyal = 4;
             Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(2, d.Loyal, "một ngày làm việc −2"); Assert.AreEqual(1, d.LvExp); Assert.AreEqual(1, d.Trip);
-            Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(0, d.Loyal); Assert.IsTrue(t.Log.Exists(l => l.Text.Contains("lười biếng")), "báo lười biếng");
+            Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(0, d.Loyal); Assert.IsTrue(t.Log.Exists(l => l.Text.Contains("lăn ra ngủ")), "báo lười biếng");
             // Không trả lương mấy ngày này để chuỗi đủ lương không cộng chăm chỉ (lười vẫn ở lại)
             double exp = d.LvExp, trip = d.Trip; t.Lt = 0;
             Days(g, 3, SECONDS_PER_DAY); t.Lt = 1e6; Assert.AreEqual(exp, d.LvExp, "lười thì không lên kinh nghiệm"); Assert.AreEqual(trip, d.Trip, "lười thì không đi hái thuốc");
@@ -258,7 +258,57 @@ namespace LacKiem.Tests
             // Lên cấp 5 thì báo kỹ năng vừa mở
             d.Job = "gac"; d.Loyal = LOYAL_MAX; d.Lvl = 4; d.LvExp = LvNeed(4) - 1;
             Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(5, d.Lvl);
-            Assert.IsTrue(t.Log.Exists(l => l.Text.Contains("mở kỹ năng " + Perk("gac5").Name)), "báo kỹ năng mở ở cấp 5");
+            Assert.IsTrue(t.Log.Exists(l => l.Text.Contains("học được " + Perk("gac5").Name)), "báo kỹ năng mở ở cấp 5");
+        }
+
+        [Test]
+        public void LinhThuLoaiTenVaCongTheoLoai()
+        {
+            Assert.AreEqual(10, KINDS.Length);
+            foreach (var k in KINDS) { Assert.IsNotNull(Job(k.Job), "việc hợp của " + k.Id); Assert.AreEqual(8, k.Suf.Length); }
+            // Tên không trùng: hết tên của một loài thì thêm số
+            var all = new HashSet<string>(); for (int i = 0; i < 96; i++) { var n = NameOf("meo", i, all); Assert.IsTrue(all.Add(n), "tên trùng " + n); }
+            StringAssert.EndsWith(" 7", NameOf("meo", 7, all), "hết 96 tên thì thêm số");
+            Assert.AreEqual(KindOf(123), KindOf(123), "loài cố định theo id");
+            // Ứng viên mỗi lượt: loài hợp lệ, tên không trùng với nhau và với con đang có
+            var g = NewG(); var t = g.TL; t.Lt = 1e7;
+            for (int r = 0; r < 30; r++)
+            {
+                if (t.Disciples.Count < 2 && t.Candidates.Count > 0) g.TlRecruit(t.Candidates[0].Id);
+                Assert.IsNull(g.TlReroll());
+                var names = new HashSet<string>(); foreach (var d in t.Disciples) names.Add(d.Name);
+                foreach (var d in t.Candidates) { Assert.IsNotNull(Kind(d.Kind)); Assert.IsTrue(names.Add(d.Name), "tên trùng trong lượt: " + d.Name); }
+            }
+            // Làm việc hợp loài: kinh nghiệm ×1,25 (8 ngày đủ 10 kinh nghiệm), thưởng phụ luyện +2
+            var x = t.Disciples[0]; x.Kind = "trau"; x.Job = "trong"; x.Loyal = LOYAL_MAX; x.Lvl = 1; x.LvExp = 0; x.Hurt = 0; x.Rest = 0; t.AutoFeed = false;
+            Assert.IsTrue(Game.TlFit(x)); Days(g, 8, SECONDS_PER_DAY); Assert.AreEqual(2, x.Lvl); Assert.AreEqual(0, x.LvExp, 1e-9);
+            x.Job = "phu"; x.Kind = "gau"; double b0 = g.TlHelpBonus(); x.Kind = "rong"; Assert.AreEqual(b0 + FIT_HELP, g.TlHelpBonus());
+        }
+
+        [Test]
+        public void SaveCuLinhDanThanhLinhThu()
+        {
+            var g = NewG(); var t = g.TL; t.Lt = 1e6; g.TlRecruit(t.Candidates[0].Id); var d = t.Disciples[0];
+            t.V = 7; d.Kind = null; d.Name = "Nguyễn Văn An"; d.Job = "khai"; d.Lvl = 6; d.Loyal = 42; d.Root = 55;
+            var h = new Game(SaveFile.Parse(SaveFile.Serialize(g.C), NOW), 3); h.Tick(0.05); var e = h.TL.Disciples[0];
+            Assert.AreEqual(STATE_V, h.TL.V); Assert.AreEqual(KindOf(e.Id), e.Kind, "loài lấy theo id");
+            Assert.AreNotEqual("Nguyễn Văn An", e.Name); CollectionAssert.Contains(NAME_PRE, e.Name.Split(' ')[0], "tên theo loài");
+            Assert.IsTrue(e.Job == "khai" && e.Lvl == 6 && e.Loyal == 42 && e.Root == 55, "giữ việc, cấp, chăm chỉ, chỉ số");
+            Assert.IsTrue(h.TL.Log.Exists(l => l.Text.Contains("mọc tai mọc đuôi")), "báo một dòng");
+            foreach (var c in h.TL.Candidates) Assert.IsNotNull(Kind(c.Kind), "ứng viên cũng có loài");
+        }
+
+        [Test]
+        public void TranhLinhThuCoDuTrongPack()
+        {
+            string root; try { root = TestUtil.RepoRoot(); } catch (System.IO.DirectoryNotFoundException) { Assert.Ignore("không tìm thấy gốc repo"); return; }
+            var dir = System.IO.Path.Combine(root, "Assets", "Game", "Art", "TieuTheGioi", "Pack");
+            if (!System.IO.Directory.Exists(dir)) { Assert.Ignore("không có thư mục tranh đảo"); return; }
+            var keys = new List<string> { "huy_hieu_cap", "an_luoi", "nut_cho_an", "nut_tu_cho_an", "zzz", "may_len_cap", "toa_to_linh_thu", "trong_to_linh_thu" };
+            foreach (var k in KINDS) foreach (var s in new[] { "", "_dung", "_di_0", "_lam", "_tay", "_luoi" }) keys.Add("linhthu_" + k.Id + s);
+            foreach (var j in JOBS) if (j.Id != "nghi") keys.Add("do_" + j.Id);
+            foreach (var p in PERKS) keys.Add($"kn_{p.Job}_{p.Lvl}");
+            foreach (var k in keys) Assert.IsTrue(System.IO.File.Exists(System.IO.Path.Combine(dir, k + ".png")), "thiếu tranh " + k);
         }
 
         [Test]
@@ -334,7 +384,7 @@ namespace LacKiem.Tests
             Assert.AreEqual(100, StatMax(60), "trần chỉ số 100");
             // Đủ người theo cảnh thì không hóa sinh thêm
             t.Lvl = 1; t.Disciples.Add(new TlDisciple { Id = 999, Name = "A B", Job = JOB_NEW });
-            StringAssert.Contains("tối đa", g.TlRecruit(t.Candidates[0].Id));
+            StringAssert.Contains("chỉ đủ chỗ nằm", g.TlRecruit(t.Candidates[0].Id));
         }
 
         [Test]

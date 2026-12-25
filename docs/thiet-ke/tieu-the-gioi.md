@@ -264,7 +264,20 @@ Thứ tự đã duyệt: thiết kế giao diện, tranh, chữ hiển thị tr�
 | Khai khoáng | Bị thương ít đi một nửa | Ngày nào cũng một chuyến | Thêm 1 khoáng mỗi chuyến | 10% kèm 1 khoáng loại cao nhất đã mở |
 
 - **Test kỹ năng:** `KyNangBiDongTheoViecVaCap`.
-- **Chờ agent thiết kế:** chủ dự án định đổi Linh dân thành **Linh thú** (huyễn thú tiên thú), prompt ở `giao-dien/prompt-linh-thu.md`. Tên vật nuôi trong Linh thú viên phải đổi để khỏi trùng.
+- **Linh dân thành Linh thú (vòng 1 của bản thiết kế `giao-dien/linh-thu.md`, 25/12/2026):**
+  - 10 loài (`TheLuc.KINDS`: khóa, tên, tên cổ, việc hợp, lời dẫn, hậu tố tên). Tên riêng là tiền tố cộng hậu tố của loài, không trùng với con đang có và ứng viên cùng lượt.
+  - Loài, tên rút bằng phép băm theo id (`TheLuc.KindOf`, `NameOf`), không dùng bộ sinh số của đảo. Lúc sinh ứng viên vẫn rút ba lần như giới tính, họ, tên cũ để chuỗi ngẫu nhiên của chỉ số không lệch.
+  - **Cộng theo loài** khi làm đúng việc hợp (chủ dự án chọn phương án "cả hai, nhỏ hơn"):
+    - trồng trọt, hái thuốc, chăn nuôi, khai khoáng thêm 9% cơ hội ra thêm 1, bằng 3 cấp;
+    - phụ luyện đan +2% tỷ lệ thành;
+    - canh gác trộm ×0,88;
+    - kinh nghiệm mỗi ngày ×1,25, phần dư giữ sang cấp sau (`FIT_*`, `Game.TlFit`).
+  - 24 kỹ năng mang tên, lời dẫn, icon `kn_<việc>_<cấp>` của thiết kế; số liệu giữ như vòng 2 (chủ dự án duyệt).
+  - Gà, hươu, chuồng thành Linh súc, Linh súc viên; tòa Linh dân cư thành Tổ Linh Thú (`toa_to_linh_thu`, cảnh trong `trong_to_linh_thu`).
+  - Bảng Tổ Linh Thú theo mockup: danh sách cả đàn 4 cột (con lười, sắp lười đứng trước), thẻ một con (dải chân dung, Cả đàn, kỹ năng, Cho ăn, Thưởng đan, Tâm nguyện, con đứng ở tranh bên trái kèm bong bóng), Hóa sinh. Công tắc Tự cho ăn ở hàng thẻ.
+  - **Save** khối `theLuc` lên bản 8, có trường `kind`. Linh dân cũ giữ chỉ số, việc, cấp, chăm chỉ; loài theo id; tên người đổi sang tên của loài một lần (chủ dự án chọn), nhật ký báo "Linh khí trên đảo dày quá…".
+  - **Test:** `LinhThuLoaiTenVaCongTheoLoai`, `SaveCuLinhDanThanhLinhThu`, `TranhLinhThuCoDuTrongPack`.
+  - **Vòng sau:** linh thú trên đảo là tranh (đứng, đi, làm việc ghép đồ nghề, lười, lên cấp, bong bóng); xóa tranh `nguoi_*`, tòa cũ, model linh dân; build web báo dung lượng.
 
 ## 10. Ràng buộc kỹ thuật cho tranh
 

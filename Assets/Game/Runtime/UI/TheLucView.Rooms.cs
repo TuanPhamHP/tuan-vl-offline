@@ -74,7 +74,7 @@ namespace LacKiem.Runtime.UI
                 b2.Add(mr);
                 b2.Add(Txt("Mở thêm khi lên cảnh", 19, TITLE, true));
                 var cr = Row(true); cr.style.marginTop = 6; var cur = TL.Realm(n);
-                if (nx.Plots > cur.Plots) cr.Add(Chip($"{nx.Plots} ô ruộng")); if (nx.Disciples > cur.Disciples) cr.Add(Chip($"{nx.Disciples} linh dân")); if (nx.Beasts > cur.Beasts) cr.Add(Chip($"{nx.Beasts} chỗ nuôi"));
+                if (nx.Plots > cur.Plots) cr.Add(Chip($"{nx.Plots} ô ruộng")); if (nx.Disciples > cur.Disciples) cr.Add(Chip($"{nx.Disciples} linh thú")); if (nx.Beasts > cur.Beasts) cr.Add(Chip($"{nx.Beasts} chỗ nuôi"));
                 foreach (var r in TL.RECIPES) if (r.MinLvl == n + 1) cr.Add(Chip(r.Name));
                 foreach (var o in TL.ORES) if (o.MinLvl == n + 1) cr.Add(Chip(o.Name));
                 cr.Add(Chip("1 lượt Khai ngộ")); b2.Add(cr);
@@ -291,7 +291,7 @@ namespace LacKiem.Runtime.UI
                     var b = Ui.Btn($"Mua 5 ({Fmt.Num(cd.Seed * 5)})", () => Do(() => g.TlBuySeed(cid, 5), $"Đã mua 5 hạt {cd.Name}."), "#2a2650", 17); col.Add(b); gr.Add(col);
                 }
                 body.Add(gr);
-                var ab = Row(); ab.Add(Txt("Linh dân tự mua hạt khi hết ", 19)); ab.Add(Ui.Btn(t.AutoBuy ? "Đang bật" : "Đang tắt", () => Do(() => { g.TlSetAutoBuy(!t.AutoBuy); return null; }), t.AutoBuy ? "#1f5a3c" : "#5a2a1a", 18)); body.Add(ab);
+                var ab = Row(); ab.Add(Txt("Linh thú tự mua hạt khi hết ", 19)); ab.Add(Ui.Btn(t.AutoBuy ? "Đang bật" : "Đang tắt", () => Do(() => { g.TlSetAutoBuy(!t.AutoBuy); return null; }), t.AutoBuy ? "#1f5a3c" : "#5a2a1a", 18)); body.Add(ab);
                 return;
             }
             var keys = t.Store.Keys(); keys.RemoveAll(k => k.StartsWith("hat_")); keys.Sort(string.CompareOrdinal);
@@ -325,27 +325,267 @@ namespace LacKiem.Runtime.UI
             body.Add(bs);
         }
 
-        /* ================= Linh dân cư ================= */
+        /* ================= Tổ Linh Thú (giao-dien/linh-thu.md mục 7) ================= */
 
+        /// <summary>Màu viền, nền thẻ con lười và con sắp lười (mục 7)</summary>
+        const string LAZY_EDGE = "#ff6a5a", LAZY_BG = "#2b1530", WARN_EDGE = "#ffb13d";
+        /// <summary>Câu thoại cho ngay sau khi cho ăn (con, câu); bảng dựng lại thì vẫn giữ tới khi chọn con khác</summary>
+        double talkDisc = -1; string talkLine;
+
+        /// <summary>
+        /// Tổ Linh Thú: thẻ Hóa sinh và thẻ Linh thú (danh sách cả đàn, chạm một ô thì thẻ một con), công tắc Tự cho ăn ở góc phải hàng thẻ
+        /// vì áp cho cả đàn
+        /// </summary>
         void DetuPanel(Game g, TlState t)
         {
-            var lv = TL.Realm(t.Lvl);
-            var cap = Txt($"{t.Disciples.Count}/{lv.Disciples} linh dân", 21, TEXT, true); cap.style.position = Position.Absolute; cap.style.left = 0; cap.style.right = 0; cap.style.top = 168;
+            var lv = TL.Realm(t.Lvl); int lazy = 0, warn = 0;
+            foreach (var d in t.Disciples) { if (d.Loyal <= 0) lazy++; else if (d.Loyal < TL.LOYAL_WARN) warn++; }
+            var cap = Txt($"{t.Disciples.Count}/{lv.Disciples} linh thú" + (lazy > 0 ? $" · {lazy} con đang lười" : ""), 21, lazy > 0 ? LAZY_EDGE : TEXT, true);
+            cap.style.position = Position.Absolute; cap.style.left = 0; cap.style.right = 0; cap.style.top = 168;
             cap.style.unityTextAlign = TextAnchor.MiddleCenter; cap.style.unityTextOutlineColor = Color.black; cap.style.unityTextOutlineWidth = 0.3f; picHost.Add(cap);
             if (showCandidates) { tab = "hoa"; showCandidates = false; }
-            if (selDisc >= 0 && tab == null) tab = "ds";
-            Tabs(("hoa", "nut_hoa", "Hóa sinh", null), ("ds", "nguoi_trong", "Linh dân", null));
-            if (tab == "ds") { DiscList(g, t); return; }
-            body.Add(Title("Ba luồng linh khí vừa tụ thành hình, giữ lại một", 24));
+            if (selDisc >= 0 && tab == null) tab = "the";
+            if (tab == null) tab = "ds";
+            var tr = Row(); tr.style.marginBottom = 10; tr.style.alignItems = Align.Center;
+            tr.Add(Tab("nut_hoa", "Hóa sinh", tab == "hoa", () => Pick(() => { tab = "hoa"; confirm = null; }), Say));
+            tr.Add(Tab("linhthu_cao", "Linh thú", tab != "hoa", () => Pick(() => { tab = "ds"; confirm = null; }), Say));
+            tr.Add(FeedSwitch(g, t, true)); body.Add(tr);
+            if (tab == "hoa") { Candidates(g, t, lv); return; }
+            var sd = TlDiscOf(t, selDisc);
+            if (tab == "the" && sd != null) { DiscCard(g, t, sd); return; }
+            tab = "ds"; DiscGrid(g, t, lv, lazy, warn);
+        }
+
+        /// <summary>Cả đàn theo chăm chỉ tăng dần (con lười, sắp lười đứng trước), cùng chăm chỉ thì theo thứ tự vào tổ</summary>
+        static List<TlDisciple> Herd(TlState t)
+        {
+            var r = new List<TlDisciple>(t.Disciples); var at = new Dictionary<double, int>();
+            for (int i = 0; i < r.Count; i++) at[r[i].Id] = i;
+            r.Sort((a, b) => a.Loyal != b.Loyal ? a.Loyal.CompareTo(b.Loyal) : at[a.Id].CompareTo(at[b.Id]));
+            return r;
+        }
+
+        static string KindName(TlDisciple d) => TL.Kind(d.Kind)?.Name ?? "";
+
+        /// <summary>Công tắc Tự cho ăn: ấn tranh, chữ trạng thái, viên gạt; head là bản to ở hàng thẻ, không thì dòng nhỏ dưới hàng món ăn</summary>
+        VisualElement FeedSwitch(Game g, TlState t, bool head)
+        {
+            var b = new VisualElement { pickingMode = PickingMode.Position }; b.style.flexDirection = FlexDirection.Row; b.style.alignItems = Align.Center;
+            if (head) { b.style.width = 320; b.style.height = 84; b.style.marginLeft = 5; b.style.paddingLeft = 10; b.style.paddingRight = 12; b.style.backgroundColor = C(BLOCK); Ui.Border(b, BLOCK_EDGE, 1, 1.5f); Ui.Radius(b, 10); }
+            else b.style.marginTop = 8;
+            b.Add(Pic("nut_tu_cho_an", head ? 60 : 40, head ? 60 : 40));
+            var tc = new VisualElement(); tc.style.flexGrow = 1; tc.style.flexShrink = 1; tc.style.marginLeft = 8;
+            string at = $"dưới {Fmt.Num(TL.AUTO_FEED_AT)}";
+            if (head) { tc.Add(Txt("Tự cho ăn", 20, TEXT, true)); tc.Add(Txt((t.AutoFeed ? "đang bật" : "đang tắt") + " · " + at, 17, DIM)); }
+            else tc.Add(Txt($"Tự cho ăn cả đàn, con nào {at} thì ăn món rẻ nhất", 17, TEXT));
+            b.Add(tc);
+            var sw = new VisualElement { pickingMode = PickingMode.Ignore }; sw.style.width = 64; sw.style.height = 32; sw.style.flexShrink = 0; Ui.Radius(sw, 16);
+            sw.style.backgroundColor = C(t.AutoFeed ? "#2f9e6a" : "#2a2550"); Ui.Border(sw, BLOCK_EDGE, 1, 1.5f);
+            var knob = new VisualElement { pickingMode = PickingMode.Ignore }; knob.style.position = Position.Absolute; knob.style.width = 26; knob.style.height = 26; knob.style.top = 2;
+            knob.style.left = t.AutoFeed ? 34 : 3; knob.style.backgroundColor = C("#f2ead8"); Ui.Radius(knob, 13); sw.Add(knob); b.Add(sw);
+            b.RegisterCallback<ClickEvent>(_ => Do(() => { g.TlSetAutoFeed(!t.AutoFeed); return null; }, t.AutoFeed ? "Đã tắt tự cho ăn." : "Đã bật tự cho ăn."));
+            return b;
+        }
+
+        /// <summary>Thanh chăm chỉ có số: xanh từ AUTO_FEED_AT, vàng dưới mốc đó, đỏ dưới LOYAL_WARN</summary>
+        static VisualElement DiligBar(double v, float h = 24)
+        {
+            var e = new VisualElement { pickingMode = PickingMode.Ignore };
+            e.style.height = h; e.style.flexGrow = 1; e.style.backgroundColor = C("#07061a"); Ui.Radius(e, h / 2); Ui.Border(e, BLOCK_EDGE, 1, 1.5f);
+            string col = v >= TL.AUTO_FEED_AT ? "#4fd08a" : v >= TL.LOYAL_WARN ? "#e8c46a" : "#ff5a4a";
+            var f = new VisualElement { pickingMode = PickingMode.Ignore }; f.style.position = Position.Absolute; f.style.left = 0; f.style.top = 0; f.style.bottom = 0;
+            f.style.width = Length.Percent(Mathf.Clamp01((float)(v / TL.LOYAL_MAX)) * 100); f.style.backgroundColor = C(col); f.style.borderTopLeftRadius = f.style.borderBottomLeftRadius = h / 2; e.Add(f);
+            var l = Ui.Lbl(Fmt.Num(v), FS_MIN, "#ffffff", true); l.style.position = Position.Absolute; l.style.left = 0; l.style.right = 0; l.style.top = 0; l.style.bottom = 0;
+            l.style.unityTextAlign = TextAnchor.MiddleCenter; l.style.unityTextOutlineColor = Color.black; l.style.unityTextOutlineWidth = 0.3f; e.Add(l);
+            return e;
+        }
+
+        /// <summary>Huy hiệu cấp: tranh huy_hieu_cap, số cấp giữa huy hiệu</summary>
+        static VisualElement LvBadge(double lvl, float size)
+        {
+            var b = Pic("huy_hieu_cap", size, size); b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center;
+            var l = Ui.Lbl(Fmt.Num(lvl), Math.Max(FS_MIN, (int)(size * 0.42f)), "#fff3d6", true); l.style.unityTextOutlineColor = Color.black; l.style.unityTextOutlineWidth = 0.3f; b.Add(l);
+            return b;
+        }
+
+        /// <summary>Danh sách cả đàn: lưới 4 cột, con chăm chỉ thấp đứng trước; dòng trên đếm con lười, sắp lười</summary>
+        void DiscGrid(Game g, TlState t, TlRealmDef lv, int lazy, int warn)
+        {
+            if (t.Disciples.Count == 0) { body.Add(Txt("Tổ còn trống. Sang thẻ Hóa sinh để giữ lại một con.", 19, DIM)); return; }
+            var hr = Row(); hr.style.alignItems = Align.Center; hr.style.marginBottom = 8;
+            hr.Add(Txt($"{t.Disciples.Count}/{lv.Disciples}", 24, TITLE, true));
+            if (lazy > 0) { var l = Txt($"  {lazy} con lười, cần cho ăn", 19, LAZY_EDGE, true); hr.Add(l); }
+            if (warn > 0) { var l = Txt($"{(lazy > 0 ? " ·" : "")}  {warn} con sắp lười", 19, WARN_EDGE, true); hr.Add(l); }
+            var sp = new VisualElement(); sp.style.flexGrow = 1; hr.Add(sp); hr.Add(Txt("Con chăm chỉ thấp đứng trước", 17, DIM));
+            body.Add(hr);
+            var grid = Row(true);
+            foreach (var d in Herd(t)) grid.Add(DiscTile(d));
+            body.Add(grid);
+        }
+
+        /// <summary>Một ô của danh sách: huy hiệu cấp, đồ nghề của việc, chân dung (lười thì khung ngủ mờ, ấn an_luoi, zzz), tên, việc, thanh chăm chỉ</summary>
+        VisualElement DiscTile(TlDisciple d)
+        {
+            bool lazy = d.Loyal <= 0, warn = !lazy && d.Loyal < TL.LOYAL_WARN; var id = d.Id; string kind = d.Kind ?? TL.KindOf(d.Id);
+            var c = new VisualElement { pickingMode = PickingMode.Position }; c.style.width = 226; c.style.marginRight = 10; c.style.marginBottom = 10;
+            c.style.paddingLeft = c.style.paddingRight = 10; c.style.paddingTop = 8; c.style.paddingBottom = 10;
+            c.style.backgroundColor = C(lazy ? LAZY_BG : BLOCK); Ui.Border(c, lazy ? LAZY_EDGE : warn ? WARN_EDGE : BLOCK_EDGE, 1, lazy || warn ? 2.5f : 1.5f); Ui.Radius(c, 12);
+            var art = new VisualElement { pickingMode = PickingMode.Ignore }; art.style.height = 130; art.style.alignItems = Align.Center; art.style.justifyContent = Justify.Center;
+            var pic = Pic(lazy ? $"linhthu_{kind}_luoi" : $"linhthu_{kind}", 170, 126); if (lazy) pic.style.opacity = 0.6f; art.Add(pic);
+            if (lazy)
+            {
+                var z = Pic("zzz", 54, 54); z.style.position = Position.Absolute; z.style.left = 6; z.style.top = 22; art.Add(z);
+                var s = Pic("an_luoi", 62, 62); s.style.position = Position.Absolute; s.style.right = -2; s.style.top = 28; art.Add(s);
+            }
+            var lb = LvBadge(d.Lvl, 46); lb.style.position = Position.Absolute; lb.style.left = -4; lb.style.top = -2; art.Add(lb);
+            if (JobIcon(d.Job) is string ic) { var j = Pic(ic, 36, 36); j.style.position = Position.Absolute; j.style.right = 0; j.style.top = 0; art.Add(j); }
+            c.Add(art);
+            var nr = Row(); nr.style.justifyContent = Justify.SpaceBetween; nr.style.alignItems = Align.Center; nr.style.marginTop = 4;
+            nr.Add(Txt(d.Name, 19, TEXT, true));
+            nr.Add(Txt(lazy ? "lười rồi" : warn ? "sắp lười" : TL.Job(d.Job)?.Name ?? "", 17, lazy ? LAZY_EDGE : warn ? WARN_EDGE : DIM, lazy || warn));
+            c.Add(nr);
+            var br = Row(); br.style.marginTop = 6; br.Add(DiligBar(d.Loyal, 24)); c.Add(br);
+            c.RegisterCallback<ClickEvent>(_ => Pick(() => { selDisc = id; tab = "the"; }));
+            return c;
+        }
+
+        /// <summary>
+        /// Thẻ một con: dải chân dung cả đàn để chuyển con, nút Cả đàn; khối thông tin (loài, việc hợp, lời dẫn, cấp, chăm chỉ, chỉ số); hàng
+        /// việc; hàng kỹ năng của việc đang giao; Cho ăn, công tắc tự cho ăn; Thưởng đan, Tâm nguyện. Con đang chọn đứng ở tranh bên trái,
+        /// có bong bóng thoại (lười thì nằm ngủ kèm zzz)
+        /// </summary>
+        void DiscCard(Game g, TlState t, TlDisciple sd)
+        {
+            if (talkDisc != sd.Id) { talkDisc = -1; talkLine = null; }
+            string kind = sd.Kind ?? TL.KindOf(sd.Id); var kd = TL.Kind(kind); bool lazy = sd.Loyal <= 0;
+            // Dải chân dung và nút Cả đàn
+            var strip = Row(); strip.style.alignItems = Align.Center; strip.style.marginBottom = 8;
+            strip.Add(IconBtn("linhthu_cao", "Cả đàn", () => Pick(() => tab = "ds"), Say));
+            foreach (var d in Herd(t))
+            {
+                var id = d.Id; bool sel = id == sd.Id, dl = d.Loyal <= 0, dw = !dl && d.Loyal < TL.LOYAL_WARN;
+                var m = new VisualElement { pickingMode = PickingMode.Position }; m.style.width = 62; m.style.height = 76; m.style.marginLeft = 6; m.style.alignItems = Align.Center; m.style.justifyContent = Justify.FlexEnd;
+                m.style.backgroundColor = C(dl ? LAZY_BG : BLOCK); Ui.Border(m, sel ? HOT : dl ? LAZY_EDGE : dw ? WARN_EDGE : BLOCK_EDGE, 1, sel ? 3 : 1.5f); Ui.Radius(m, 8);
+                var p = Pic($"linhthu_{d.Kind ?? TL.KindOf(d.Id)}", 56, 60); if (dl) p.style.opacity = 0.55f; m.Add(p);
+                var bb = new VisualElement { pickingMode = PickingMode.Ignore }; bb.style.alignSelf = Align.Stretch; bb.style.height = 5; bb.style.marginLeft = bb.style.marginRight = 4; bb.style.marginBottom = 3;
+                bb.style.backgroundColor = C(d.Loyal >= TL.AUTO_FEED_AT ? "#4fd08a" : d.Loyal >= TL.LOYAL_WARN ? "#e8c46a" : "#ff5a4a"); bb.style.width = Length.Percent(Mathf.Max(6, (float)d.Loyal)); m.Add(bb);
+                m.RegisterCallback<ClickEvent>(_ => Pick(() => selDisc = id)); strip.Add(m);
+            }
+            body.Add(strip);
+            // Khối thông tin
+            var b = Block(); var top = Row(); top.style.alignItems = Align.FlexStart;
+            var pw = new VisualElement(); pw.style.width = 150; pw.style.height = 180; pw.style.alignItems = Align.Center; pw.style.justifyContent = Justify.Center; pw.style.flexShrink = 0;
+            pw.Add(Pic($"linhthu_{kind}", 140, 176)); var lb = LvBadge(sd.Lvl, 50); lb.style.position = Position.Absolute; lb.style.left = 0; lb.style.top = 0; pw.Add(lb); top.Add(pw);
+            var info = new VisualElement(); info.style.flexGrow = 1; info.style.flexShrink = 1; info.style.marginLeft = 14;
+            var nr = Row(true); nr.style.alignItems = Align.FlexEnd; nr.Add(Title(sd.Name, 26));
+            nr.Add(Txt("  " + (kd?.Name ?? ""), 19, HOT, true));
+            if (kd != null) nr.Add(Txt($"  hợp {TL.Job(kd.Job)?.Name ?? kd.Job}: +{Fmt.Num(TL.FIT_OUT * 100)}% sản lượng, kinh nghiệm ×{Fmt.Num(TL.FIT_EXP)}" + (Game.TlFit(sd) ? " (đang hưởng)" : ""), 17, Game.TlFit(sd) ? GOOD : DIM));
+            info.Add(nr);
+            if (kd != null) { var lo = Txt(kd.Lore, 17, DIM); lo.style.marginTop = 2; info.Add(lo); }
+            var lr = Row(); lr.style.alignItems = Align.Center; lr.style.marginTop = 6; var ll = Txt($"Cấp {Fmt.Num(sd.Lvl)}", 19, TEXT, true); ll.style.width = 110; lr.Add(ll);
+            lr.Add(sd.Lvl >= TL.LV_MAX ? Bar(1, 1, 0, "tối đa", 24) : Bar(Math.Floor(sd.LvExp), TL.LvNeed(sd.Lvl), 0, $"{Fmt.Num(Math.Floor(sd.LvExp))}/{Fmt.Num(TL.LvNeed(sd.Lvl))} ngày", 24)); info.Add(lr);
+            var dr = Row(); dr.style.alignItems = Align.Center; dr.style.marginTop = 6; var dlb = Txt("Chăm chỉ", 19, TEXT, true); dlb.style.width = 110; dr.Add(dlb); dr.Add(DiligBar(sd.Loyal, 24)); info.Add(dr);
+            var st = Txt($"Linh căn {Fmt.Num(sd.Root)}   Ngộ tính {Fmt.Num(sd.Wit)}   Thể lực {Fmt.Num(sd.Body)}   Tiềm năng {Fmt.Num(sd.Pot)}", 19, TEXT, true); st.style.marginTop = 6; info.Add(st);
+            string state = (lazy ? "lăn ra ngủ, cho ăn hay thưởng đan để dậy" : "") + (sd.Hurt > 0 ? (lazy ? " · " : "") + $"bị thương {Fmt.Num(sd.Hurt)} ngày" : "") + (sd.Rest > 0 ? (lazy || sd.Hurt > 0 ? " · " : "") + $"nghỉ phép {Fmt.Num(sd.Rest)} ngày" : "");
+            if (state.Length > 0) info.Add(Txt(state, 18, lazy ? LAZY_EDGE : BAD, true));
+            top.Add(info); b.Add(top); body.Add(b);
+            // Hàng việc: 7 nút hình; việc mới có hiệu lực từ ngày sau thì ghi "từ mai"
+            var jb = Block(); var jr = Row(true); jr.style.alignItems = Align.Center; jr.Add(Txt("Việc  ", 20, TITLE, true));
+            foreach (var j in TL.JOBS)
+            {
+                var jid = j.Id; bool cur = (sd.NextJob ?? sd.Job) == jid; string label = sd.NextJob == jid ? "Từ mai" : j.Name;
+                jr.Add(IconBtn(JobIcon(jid) ?? "zzz", label, () => Do(() => g.TlSetJob(sd.Id, jid), $"{sd.Name} sẽ {j.Name.ToLowerInvariant()} từ ngày mai."), Say, main: cur, full: j.Name + ": " + j.Desc,
+                    lockWhy: jid == "khai" && t.Lvl < TL.MINE_LVL ? $"Mỏ linh khoáng mở khi Lõi tới {TL.CoreName(TL.MINE_LVL)}." : null));
+            }
+            jb.Add(jr); body.Add(jb);
+            // Kỹ năng của việc đang giao (việc mới nếu vừa đổi): đã mở sáng kèm công dụng, chưa mở xám kèm cấp mở; chạm icon đọc lời dẫn
+            var pj = sd.NextJob ?? sd.Job; var perks = TL.PerksOf(pj);
+            if (perks.Count > 0)
+            {
+                var kb = Block(); var kh = Row(); kh.style.alignItems = Align.FlexEnd;
+                kh.Add(Txt($"Kỹ năng {TL.Job(pj)?.Name ?? pj}", 20, TITLE, true)); kh.Add(Txt("  đổi việc thì đổi bộ kỹ năng", 17, DIM)); kb.Add(kh);
+                var kr = Row(); kr.style.marginTop = 6; kr.style.alignItems = Align.FlexStart;
+                foreach (var pk in perks)
+                {
+                    bool open = sd.Lvl >= pk.Lvl; var p = pk;
+                    var cell = Row(); cell.style.flexGrow = 1; cell.style.flexBasis = 0; cell.style.marginRight = 10; cell.style.alignItems = Align.FlexStart;
+                    var ic = Cell(TtgArt.Tex($"kn_{pk.Job}_{pk.Lvl}"), -1, null, 72); if (!open) ic.style.opacity = 0.35f;
+                    ic.RegisterCallback<ClickEvent>(_ => Say($"{p.Name}: {p.Lore}")); cell.Add(ic);
+                    var tc = new VisualElement(); tc.style.flexShrink = 1; tc.Add(Txt(pk.Name, 18, open ? TEXT : DIM, true)); tc.Add(Txt(open ? pk.Desc : $"mở ở cấp {pk.Lvl}", 17, open ? GOOD : DIM)); cell.Add(tc);
+                    kr.Add(cell);
+                }
+                kb.Add(kr); body.Add(kb);
+            }
+            // Cho ăn (trái) và Thưởng đan, Tâm nguyện (phải)
+            var bot = Row(); bot.style.alignItems = Align.Stretch;
+            var fb = Block(); fb.style.flexGrow = 1; fb.style.flexBasis = 0; fb.style.marginRight = 10;
+            var fh = Row(); fh.style.alignItems = Align.Center; fh.Add(Pic("nut_cho_an", 44, 44)); fh.Add(Txt(" Cho ăn", 20, TITLE, true)); fh.Add(Txt("  chạm một món là ăn ngay", 17, DIM)); fb.Add(fh);
+            var fr = Row(true); fr.style.marginTop = 6;
+            foreach (var f in TL.FEED)
+            {
+                string key = null;
+                if (f.Good) { if (g.TlCount(TL.GoodKey(f.Id)) >= 1) key = TL.GoodKey(f.Id); }
+                else for (int q = 0; q < TL.GRADES.Length && key == null; q++) if (g.TlCount(TL.HerbKey(f.Id, q)) >= 1) key = TL.HerbKey(f.Id, q);
+                if (key == null) continue; var fk = key;
+                var cell = Cell(ArtOf(key), f.Good ? -1 : TL.Split(key).lvl, $"+{Fmt.Num(f.Val)}", 84);
+                cell.RegisterCallback<ClickEvent>(_ =>
+                {
+                    var why = g.TlFeedWhy(sd.Id, fk); if (why != null) { Say(why); return; }
+                    talkDisc = sd.Id; talkLine = TL.TALK_FED[(int)(Math.Abs(t.Day + sd.Id) % TL.TALK_FED.Length)];
+                    Do(() => g.TlFeed(sd.Id, fk));
+                });
+                fr.Add(cell);
+            }
+            if (fr.childCount == 0) fr.Add(Txt("Kho chưa có gì ăn được: Thanh Linh Thảo, Tụ Linh Hoa, Linh Kê Noãn, Lộc Nhung…", 18, DIM));
+            fb.Add(fr); fb.Add(FeedSwitch(g, t, false)); bot.Add(fb);
+            var gb = Block(); gb.style.flexGrow = 1; gb.style.flexBasis = 0;
+            gb.Add(Txt("Thưởng đan", 20, TITLE, true)); var gr = Row(true); gr.style.marginTop = 6;
+            foreach (var r in TL.RECIPES)
+            {
+                string key = null; for (int q = 0; q < TL.QUALS.Length && key == null; q++) if (g.TlCount(TL.PillKey(r.Id, q)) >= 1) key = TL.PillKey(r.Id, q);
+                if (key == null) continue; var k2 = key; var more = g.TlGiftMore(sd, r.Id, TL.Split(key).lvl, false);
+                var cell = Cell(TtgArt.Tex("dan_" + r.Id), TL.Split(key).lvl, $"+{Fmt.Num(r.Gift)}", 72);
+                cell.RegisterCallback<ClickEvent>(_ => Do(() => g.TlGift(sd.Id, k2), $"Đã thưởng {r.Name}{more}.")); gr.Add(cell);
+            }
+            if (gr.childCount == 0) gr.Add(Txt("Kho chưa có đan để thưởng.", 18, DIM));
+            gb.Add(gr);
+            if (sd.Wish != null)
+            {
+                var wt = Txt("Tâm nguyện", 20, TITLE, true); wt.style.marginTop = 8; gb.Add(wt);
+                gb.Add(Txt(Game.TlWishText(sd) + $" (còn {Fmt.Num(Math.Max(0, sd.WishDue - t.Day))} ngày)", 18));
+                var wr = Row(); wr.style.justifyContent = Justify.FlexEnd;
+                wr.Add(IconBtn("nut_tui", "Đáp ứng", () => Do(() => g.TlWishDo(sd.Id), $"{sd.Name} vui tới mức vẫy cả đuôi."), Say, main: g.TlWishWhy(sd.Id) == null, lockWhy: g.TlWishWhy(sd.Id)));
+                wr.Add(Confirm("tu" + sd.Id, "nut_nho", "Từ chối", "Bấm lần nữa: từ chối tâm nguyện", () => g.TlWishDecline(sd.Id)));
+                gb.Add(wr);
+            }
+            bot.Add(gb); body.Add(bot);
+            Btns(Confirm("roi" + sd.Id, "nut_nho", "Cho rời", $"Bấm lần nữa: {sd.Name} rời Tiểu Thế Giới", () => g.TlDismiss(sd.Id)));
+            // Tranh bên trái: con đang chọn đứng trước hồ sen (lười thì nằm ngủ kèm zzz), bong bóng thoại
+            var stand = Pic(lazy ? $"linhthu_{kind}_luoi" : $"linhthu_{kind}_dung", 300, 300); Ui.Abs(stand, null, null, null, 40);
+            stand.style.left = Length.Percent(50); stand.style.translate = new Translate(Length.Percent(-50), 0); picHost.Add(stand);
+            if (lazy) { var z = Pic("zzz", 80, 80); Ui.Abs(z, null, null, null, 300); z.style.left = Length.Percent(56); picHost.Add(z); }
+            string say = lazy ? TL.TALK_LAZY[(int)(Math.Abs(t.Day + sd.Id) % TL.TALK_LAZY.Length)] : talkLine ?? TL.TalkWork(sd.Job);
+            if (say != null)
+            {
+                var bub = Txt($"“{say}”", 19, "#2a1d10", true); Ui.Abs(bub, null, null, null, 350); bub.style.left = Length.Percent(50); bub.style.translate = new Translate(Length.Percent(-50), 0);
+                bub.style.maxWidth = 380; bub.style.backgroundColor = C("#fff6e0"); Ui.Radius(bub, 16); bub.style.paddingLeft = bub.style.paddingRight = 14; bub.style.paddingTop = bub.style.paddingBottom = 8;
+                bub.style.unityTextAlign = TextAnchor.MiddleCenter; picHost.Add(bub);
+            }
+        }
+
+        /// <summary>Hóa sinh: ba luồng linh khí, mỗi con đủ chân dung, tên, loài, việc hợp, lời dẫn, ba chỉ số, tiềm năng, phí; Lại, Giữ</summary>
+        void Candidates(Game g, TlState t, TlRealmDef lv)
+        {
+            body.Add(Title("Ba luồng linh khí vừa mọc tai mọc đuôi, giữ lại một con", 24));
             var row = Row(); row.style.marginTop = 10; row.style.alignItems = Align.Stretch;
             if (candSel < 0 || !t.Candidates.Exists(x => x.Id == candSel)) candSel = t.Candidates.Count > 0 ? t.Candidates[0].Id : -1;
             foreach (var d in t.Candidates)
             {
-                var id = d.Id; bool sel = id == candSel;
+                var id = d.Id; bool sel = id == candSel; var kd = TL.Kind(d.Kind ?? TL.KindOf(d.Id));
                 var card = new VisualElement { pickingMode = PickingMode.Position }; card.style.flexGrow = 1; card.style.flexBasis = 0; card.style.marginRight = 12; card.style.alignItems = Align.Center;
                 card.style.backgroundColor = C(BLOCK); Ui.Border(card, sel ? EDGE : BLOCK_EDGE, 1, sel ? 2.5f : 1.5f); Ui.Radius(card, 14); card.style.paddingTop = 12; card.style.paddingBottom = 12; card.style.paddingLeft = card.style.paddingRight = 14;
-                card.Add(Pic(PortraitOf(d), 150, 200)); card.Add(Title(d.Name, 22));
-                string best = d.Root >= d.Wit && d.Root >= d.Body ? "trồng trọt" : d.Wit >= d.Body ? "phụ luyện" : "khai khoáng"; card.Add(Txt("Hợp " + best, 19, HOT, true));
+                card.Add(Pic($"linhthu_{kd?.Id}", 150, 190)); card.Add(Title(d.Name, 22));
+                if (kd != null) { card.Add(Txt(kd.Name, 19, HOT, true)); card.Add(Txt("hợp " + (TL.Job(kd.Job)?.Name ?? kd.Job).ToLowerInvariant(), 17, DIM)); var lo = Txt(kd.Lore, 17, DIM); lo.style.marginTop = 4; lo.style.unityTextAlign = TextAnchor.UpperCenter; card.Add(lo); }
                 foreach (var (nm, v) in new[] { ("Linh căn", d.Root), ("Ngộ tính", d.Wit), ("Thể lực", d.Body) })
                 {
                     var r = Row(); r.style.alignSelf = Align.Stretch; r.style.marginTop = 4; var l = Txt(nm, 17); l.style.width = 84; r.Add(l);
@@ -356,103 +596,18 @@ namespace LacKiem.Runtime.UI
                 card.RegisterCallback<ClickEvent>(_ => Pick(() => candSel = id));
                 row.Add(card);
             }
-            if (t.Candidates.Count == 0) row.Add(Txt("Lượt này không còn ai chờ.", 19, DIM));
+            if (t.Candidates.Count == 0) row.Add(Txt("Lượt này không còn luồng linh khí nào chờ.", 19, DIM));
             body.Add(row);
             var fr = Row(); fr.style.justifyContent = Justify.SpaceBetween; fr.style.marginTop = 12; fr.style.alignItems = Align.FlexEnd;
-            fr.Add(Txt($"Người không chọn tan về thức hải, không ai buồn đâu. Lượt mới tự ra sau {Fmt.Num(Math.Max(0, t.Refresh - t.Day))} ngày.", 18, DIM));
+            fr.Add(Txt($"Hai luồng không chọn tan về thức hải, lần sau lại mọc tai khác. Lượt mới tự ra sau {Fmt.Num(Math.Max(0, t.Refresh - t.Day))} ngày.", 18, DIM));
             var br = Row();
-            br.Add(IconBtn("nut_hoa", "Lại", () => Do(() => g.TlReroll(), "Ba linh dân mới đang thành hình."), Say, lockWhy: g.TlRerollWhy(), full: $"Hóa sinh lượt mới ({Fmt.Num(TL.RerollFee(t.Lvl))} nguyên khí)"));
-            bool full = t.Disciples.Count >= lv.Disciples;
-            br.Add(IconBtn("nut_hoa", "Giữ", () => Do(() => g.TlRecruit(candSel), "Linh dân mới đã thành hình."), Say, main: true, lockWhy: full ? $"Cảnh {lv.Name} có tối đa {lv.Disciples} linh dân." : candSel < 0 ? "Chọn một người." : null));
+            br.Add(IconBtn("nut_hoa", "Lại", () => Do(() => g.TlReroll(), "Ba luồng linh khí mới đang mọc tai."), Say, lockWhy: g.TlRerollWhy(), full: $"Hóa sinh lượt mới ({Fmt.Num(TL.RerollFee(t.Lvl))} nguyên khí)"));
+            bool full = t.Disciples.Count >= lv.Disciples; string pick = t.Candidates.Find(x => x.Id == candSel)?.Name;
+            br.Add(IconBtn("nut_hoa", "Giữ", () => Do(() => g.TlRecruit(candSel), $"{pick} đã vào tổ, đang chọn chỗ nằm."), Say, main: true,
+                lockWhy: full ? $"Tổ ở cảnh {lv.Name} chỉ đủ chỗ nằm cho {lv.Disciples} linh thú." : candSel < 0 ? "Chọn một con." : null));
             fr.Add(br); body.Add(fr);
         }
 
-        void DiscList(Game g, TlState t)
-        {
-            if (t.Disciples.Count == 0) { body.Add(Txt("Chưa có linh dân. Sang thẻ Hóa sinh để giữ lại một người.", 19, DIM)); return; }
-            if (selDisc < 0 || TlDiscOf(t, selDisc) == null) selDisc = t.Disciples[0].Id;
-            var list = Row(true);
-            foreach (var d in t.Disciples)
-            {
-                var id = d.Id; bool sel = id == selDisc;
-                var c = new VisualElement { pickingMode = PickingMode.Position }; c.style.width = 118; c.style.alignItems = Align.Center; c.style.marginRight = 8; c.style.marginBottom = 8;
-                c.style.backgroundColor = C(BLOCK); Ui.Border(c, sel ? EDGE : d.Loyal < TL.LOYAL_WARN ? BAD : BLOCK_EDGE, 1, sel ? 2.5f : 1.5f); Ui.Radius(c, 12); c.style.paddingTop = 6; c.style.paddingBottom = 6;
-                c.Add(Pic(PortraitOf(d), 70, 96));
-                var ic = JobIcon(d.Job); if (ic != null) { var j = Pic(ic, 34, 34); j.style.position = Position.Absolute; j.style.right = 6; j.style.top = 6; c.Add(j); }
-                if (d.Wish != null) { var w = Txt("!", 22, "#ffd860", true); w.style.position = Position.Absolute; w.style.left = 10; w.style.top = 4; c.Add(w); }
-                // Lười biếng thấy ngay trên ô, không phải bấm vào từng người (chủ dự án 25/12/2026)
-                if (d.Loyal <= 0) { var lz = Txt("Lười", 17, BAD, true); lz.style.position = Position.Absolute; lz.style.left = 8; lz.style.top = 74; c.Add(lz); }
-                c.Add(Txt(d.Name, 17, TEXT, true));
-                c.Add(Txt($"Cấp {Fmt.Num(d.Lvl)} · chăm {Fmt.Num(d.Loyal)}", 15, d.Loyal < TL.LOYAL_WARN ? BAD : DIM));
-                c.RegisterCallback<ClickEvent>(_ => Pick(() => selDisc = id)); list.Add(c);
-            }
-            body.Add(list);
-            var sd = TlDiscOf(t, selDisc); if (sd == null) return;
-            var b = Block();
-            string lv = sd.Lvl >= TL.LV_MAX ? $"cấp {Fmt.Num(sd.Lvl)} (tối đa)" : $"cấp {Fmt.Num(sd.Lvl)} ({Fmt.Num(sd.LvExp)}/{Fmt.Num(TL.LvNeed(sd.Lvl))} ngày)";
-            var hr = Row(); hr.Add(Title(sd.Name, 24)); hr.Add(Txt($"  {lv} · chăm chỉ {Fmt.Num(sd.Loyal)}/{Fmt.Num(TL.LOYAL_MAX)}" + (sd.Loyal <= 0 ? " · lười biếng" : "") + (sd.Hurt > 0 ? $" · bị thương {Fmt.Num(sd.Hurt)} ngày" : "") + (sd.Rest > 0 ? $" · nghỉ phép {Fmt.Num(sd.Rest)} ngày" : ""), 18, sd.Loyal < TL.LOYAL_WARN ? BAD : DIM)); b.Add(hr);
-            b.Add(Txt($"Linh căn {Fmt.Num(sd.Root)} · ngộ tính {Fmt.Num(sd.Wit)} · thể lực {Fmt.Num(sd.Body)} · tiềm năng {Fmt.Num(sd.Pot)}", 19));
-            var jr = Row(true); jr.style.marginTop = 8;
-            foreach (var j in TL.JOBS)
-            {
-                var jid = j.Id; bool cur = (sd.NextJob ?? sd.Job) == jid;
-                jr.Add(IconBtn(JobIcon(jid) ?? "nut_nho", j.Name.Split(' ')[0], () => Do(() => g.TlSetJob(sd.Id, jid), $"{sd.Name} sẽ {j.Name.ToLowerInvariant()} từ ngày mai."), Say, main: cur, full: j.Name + ": " + j.Desc,
-                    lockWhy: jid == "khai" && t.Lvl < TL.MINE_LVL ? $"Mỏ linh khoáng mở khi Lõi tới {TL.CoreName(TL.MINE_LVL)}." : null));
-            }
-            b.Add(jr); body.Add(b);
-            // Kỹ năng bị động của việc đang giao (việc mới nếu vừa đổi): đã mở thì sáng, chưa mở thì mờ kèm cấp mở
-            var pj = sd.NextJob ?? sd.Job; var perks = TL.PerksOf(pj);
-            if (perks.Count > 0)
-            {
-                var kb = Block(); kb.Add(Txt($"Kỹ năng {TL.Job(pj)?.Name.ToLowerInvariant()}", 20, TITLE, true));
-                foreach (var pk in perks)
-                {
-                    bool open = sd.Lvl >= pk.Lvl;
-                    var kr = Row(); kr.style.marginTop = 4;
-                    kr.Add(Txt($"Cấp {pk.Lvl}  ", 18, open ? GOOD : DIM, true));
-                    kr.Add(Txt($"{pk.Name}: {pk.Desc}", 18, open ? TEXT : DIM));
-                    kb.Add(kr);
-                }
-                body.Add(kb);
-            }
-            if (sd.Wish != null)
-            {
-                var wb = Block(); wb.Add(Txt("Tâm nguyện", 20, TITLE, true)); wb.Add(Txt(Game.TlWishText(sd) + $" (còn {Fmt.Num(Math.Max(0, sd.WishDue - t.Day))} ngày)", 19));
-                var wr = Row(); wr.style.justifyContent = Justify.FlexEnd;
-                wr.Add(IconBtn("nut_tui", "Đáp ứng", () => Do(() => g.TlWishDo(sd.Id), "Linh dân rất vui."), Say, main: g.TlWishWhy(sd.Id) == null, lockWhy: g.TlWishWhy(sd.Id)));
-                wr.Add(Confirm("tu" + sd.Id, "nut_nho", "Từ chối", "Bấm lần nữa: từ chối tâm nguyện", () => g.TlWishDecline(sd.Id)));
-                wb.Add(wr); body.Add(wb);
-            }
-            // Cho ăn: mỗi món ăn được có trong kho một ô (cây lấy bậc thấp nhất), ghi chăm chỉ hồi; công tắc tự cho ăn khi dưới AUTO_FEED_AT
-            var fb = Block(); var fh = Row(); fh.style.justifyContent = Justify.SpaceBetween; fh.style.alignItems = Align.Center;
-            fh.Add(Txt("Cho ăn", 20, TITLE, true));
-            fh.Add(IconBtn("nut_uong", t.AutoFeed ? "Tự ăn: bật" : "Tự ăn: tắt", () => Do(() => { g.TlSetAutoFeed(!t.AutoFeed); return null; }, t.AutoFeed ? "Đã tắt tự cho ăn." : "Đã bật tự cho ăn."), Say, main: t.AutoFeed,
-                full: $"Tự cho ăn: linh dân dưới {Fmt.Num(TL.AUTO_FEED_AT)} chăm chỉ mỗi ngày tự ăn một món rẻ nhất trong kho"));
-            fb.Add(fh);
-            var fr = Row(true); fr.style.marginTop = 6;
-            foreach (var f in TL.FEED)
-            {
-                string key = null;
-                if (f.Good) { if (g.TlCount(TL.GoodKey(f.Id)) >= 1) key = TL.GoodKey(f.Id); }
-                else for (int q = 0; q < TL.GRADES.Length && key == null; q++) if (g.TlCount(TL.HerbKey(f.Id, q)) >= 1) key = TL.HerbKey(f.Id, q);
-                if (key == null) continue; var fk = key;
-                var cell = Cell(ArtOf(key), f.Good ? -1 : TL.Split(key).lvl, $"+{Fmt.Num(f.Val)}", 84);
-                cell.RegisterCallback<ClickEvent>(_ => Do(() => g.TlFeed(sd.Id, fk), $"Đã cho {sd.Name} ăn {TL.ItemName(fk)}.")); fr.Add(cell);
-            }
-            if (fr.childCount == 0) fr.Add(Txt("Kho chưa có đồ ăn: Thanh Linh Thảo, Tụ Linh Hoa, Linh Kê Noãn, Lộc Nhung…", 18, DIM));
-            fb.Add(fr); body.Add(fb);
-            var gb = Block(); gb.Add(Txt("Thưởng đan", 20, TITLE, true)); var gr = Row(true); gr.style.marginTop = 6;
-            foreach (var r in TL.RECIPES)
-            {
-                string key = null; for (int q = 0; q < TL.QUALS.Length && key == null; q++) if (g.TlCount(TL.PillKey(r.Id, q)) >= 1) key = TL.PillKey(r.Id, q);
-                if (key == null) continue; var k2 = key; var more = g.TlGiftMore(sd, r.Id, TL.Split(key).lvl, false);
-                var cell = Cell(TtgArt.Tex("dan_" + r.Id), TL.Split(key).lvl, $"+{Fmt.Num(r.Gift)}", 84);
-                cell.RegisterCallback<ClickEvent>(_ => Do(() => g.TlGift(sd.Id, k2), $"Đã thưởng {r.Name}{more}.")); gr.Add(cell);
-            }
-            if (gr.childCount == 0) gr.Add(Txt("Kho chưa có đan để thưởng.", 18, DIM));
-            gb.Add(gr); body.Add(gb);
-            Btns(Confirm("roi" + sd.Id, "nut_nho", "Cho rời", $"Bấm lần nữa: {sd.Name} rời Tiểu Thế Giới", () => g.TlDismiss(sd.Id)));
-        }
         static TlDisciple TlDiscOf(TlState t, double id) => t.Disciples.Find(x => x.Id == id);
 
         /* ================= Khí Phường ================= */

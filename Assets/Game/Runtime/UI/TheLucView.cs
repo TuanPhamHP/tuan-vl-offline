@@ -197,7 +197,7 @@ namespace LacKiem.Runtime.UI
         {
             topBtns.Clear(); botBtns.Clear();
             topBtns.Add(IconBtn("nut_kho", "Kho", () => GoRoom("kho"), Say));
-            topBtns.Add(IconBtn("nut_hoa", "Linh dân", () => Open("detu"), Say));
+            topBtns.Add(IconBtn("linhthu_cao", "Linh thú", () => Open("detu"), Say));
             topBtns.Add(IconBtn("nut_cong", "Về", Exit, Say, full: "Về thân ngoài"));
             harvestBtn = IconBtn("nut_thu", "Thu hết", HarvestAll, Say); botBtns.Add(harvestBtn); harvestN = -1;
             botBtns.Add(IconBtn("nut_nho", "Tự chạy", AutoRun, Say, full: "Tự chạy tới việc kế tiếp"));
@@ -207,7 +207,7 @@ namespace LacKiem.Runtime.UI
         void HarvestAll()
         {
             var g = app.G; int n = g.TlHarvestAll(); bool got = g.TlCollect() == null;
-            Say(n > 0 || got ? $"Đã thu {n} ô" + (got ? ", nhặt sản vật linh thú." : ".") : "Chưa có ô nào chín, linh thú chưa có gì để nhặt.");
+            Say(n > 0 || got ? $"Đã thu {n} ô" + (got ? ", nhặt sản vật linh súc." : ".") : "Chưa có ô nào chín, linh súc chưa có gì để nhặt.");
             shownRev = -1;
         }
 
@@ -309,9 +309,9 @@ namespace LacKiem.Runtime.UI
                 if (t.Lvl < z.Lvl) continue;
                 Tag(z.Name, TtgIsland.W(z.A + z.F * 0.5f, z.B + z.F * 0.5f) + new Vector3(0, 0.15f, 0), 19, TITLE, "#0d0b24");
             }
-            // Linh thú viên là khu rào gỗ, không phải tòa: nhãn giữa khu rào như tên các tòa (chủ dự án 25/12/2026)
+            // Linh súc viên là khu rào gỗ, không phải tòa: nhãn giữa khu rào như tên các tòa (chủ dự án 25/12/2026)
             var pen = TtgIsland.Pen(TtgIsland.RingOf(t.Lvl));
-            Tag("Linh thú viên", TtgIsland.W(pen.center.x, pen.center.y) + new Vector3(0, 0.15f, 0), 19, TITLE, "#0d0b24");
+            Tag("Linh súc viên", TtgIsland.W(pen.center.x, pen.center.y) + new Vector3(0, 0.15f, 0), 19, TITLE, "#0d0b24");
             for (int i = 0; i < t.Plots.Count && i < 24; i++)
             {
                 var p = t.Plots[i]; if (p.State != "ripe" && p.State != "sick") continue; var at = TtgIsland.PlotAt(i);
@@ -337,7 +337,7 @@ namespace LacKiem.Runtime.UI
             string icon, text;
             if (near != null) { icon = near.Icon; text = near.Room == "cong" ? "Về thân ngoài" : near.Room == "board" || near.Room == "mine" ? near.Name : "Vào " + near.Name; }
             else if (nearPlot >= 0) { icon = "nut_gieo"; text = "Ô ruộng " + (nearPlot + 1); }
-            else if (nearPen) { icon = "nut_thu"; text = "Linh thú viên"; }
+            else if (nearPen) { icon = "nut_thu"; text = "Linh súc viên"; }
             else { icon = "nut_nang"; text = "Vào Điện Lõi"; }
             actIcon.style.backgroundImage = new StyleBackground(TtgArt.Tex(icon)); actLbl.text = text;
         }

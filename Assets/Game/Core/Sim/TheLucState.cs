@@ -159,6 +159,8 @@ namespace LacKiem.Sim
         public double Root, Wit, Body, Loyal;
         /// <summary>Cấp (1 tới TheLuc.LV_MAX) và kinh nghiệm đã tích cho cấp kế (bản 7)</summary>
         public double Lvl, LvExp;
+        /// <summary>Loài linh thú (TheLuc.KINDS, bản 8); trường Female còn trong save nhưng không đổi hình</summary>
+        public string Kind;
         public string Job, NextJob;
         public double Hurt, Trip, Paid, GiftDay;
         /// <summary>Tiềm năng (trần của ba chỉ số), điểm luyện đã tích cho lần lên tay nghề kế của chỉ số theo việc</summary>

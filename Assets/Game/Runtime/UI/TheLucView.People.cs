@@ -122,7 +122,8 @@ namespace LacKiem.Runtime.UI
         /// <summary>Model cho clip đi mượn (cùng bộ xương Biped): nam, nữ</summary>
         const string DONOR_M = "passby_033_033_033a", DONOR_F = "passby_379_379_379_379";
         static string JobKey(string job) => job switch { "khai" => "passby_114_114_114a", "nuoi" => "passby_054_054_054a", "phu" => "passby_018_018_018a", "gac" => "passby_032_032_032a", _ => null };
-        static string JobIcon(string job) => job switch { "trong" => "nut_gieo", "hai" => "nut_hoa", "nuoi" => "nut_thu", "phu" => "nut_lo", "gac" => "nut_cong", "khai" => "nut_dao", _ => null };
+        /// <summary>Icon việc: tranh đồ nghề do_&lt;việc&gt; của linh thú (giao-dien/linh-thu.md mục 8); việc Nghỉ không có</summary>
+        static string JobIcon(string job) => job == "trong" || job == "hai" || job == "nuoi" || job == "phu" || job == "gac" || job == "khai" ? "do_" + job : null;
 
         sealed class Person
         {

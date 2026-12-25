@@ -236,7 +236,7 @@ Khung bảng, màu, font theo mục 4 của [tieu-the-gioi.md](tieu-the-gioi.md)
 
 ## 9. Chưa chốt
 
-1. **Cộng theo loài:** việc hợp ở mục 2 là đề xuất hình và lore; cộng gì, bao nhiêu do chủ dự án và agent code định. Khi có số, ghi vào sau chữ "hợp ..." ở thẻ.
-2. **Linh dân trong save cũ:** đề xuất giữ nguyên chỉ số, việc, cấp, chăm chỉ; loài lấy cố định theo id; tên người đổi sang tên linh thú một lần, kèm dòng chữ ở cuối mục 6. Chủ dự án chưa chọn giữa đổi tên và giữ tên cũ.
+1. **Cộng theo loài:** đã chốt 25/12/2026 (chủ dự án chọn phương án cả hai, nhỏ hơn): làm việc hợp thì +9% cơ hội ra thêm sản lượng (phụ luyện +2% tỷ lệ thành, canh gác trộm ×0,88) và kinh nghiệm ×1,25. Thẻ ghi sau chữ "hợp ...".
+2. **Linh dân trong save cũ:** đã chốt 25/12/2026: đổi tên người sang tên linh thú một lần, kèm dòng chữ ở cuối mục 6.
 3. **Giới tính:** tranh linh thú không phân nam nữ. Trường `Female` không còn ảnh hưởng tới hình.
 4. **Tranh vẽ đi cạnh model 3D:** linh thú là tranh phẳng, cư dân là model NPC. Trong mockup hai bên đều là tranh nên chưa kiểm được độ lệch chất. Agent code chụp lại một cảnh có cả hai cho chủ dự án xem.
