@@ -118,7 +118,7 @@ namespace LacKiem.Sim
             if (Tr(sd.Qi)) SpendQi(sd.Qi.Value);
             // Cửa sổ nối chiêu tính từ lúc dứt động tác (CHAIN_WIN)
             ChainStart(sd, p.CastDur);
-            pend = new Pending { Sd = Skills.SKILL[id], Target = target, X = x, Y = y, Fired = false };
+            pend = new Pending { Sd = Skills.SKILL[id], Beats = sd.Beats, Target = target, X = x, Y = y, Fired = false };
             // Mũi chệch hướng (SkillDef.Wobble: Liên Xạ Thuật): 1 tới 3 mũi trong lần tung lệch ngẫu nhiên trong ± Wobble độ, mũi khác bay thẳng
             if (Tr(sd.Wobble) && sd.Beats != null && sd.Beats.Length > 0)
             {
@@ -192,11 +192,11 @@ namespace LacKiem.Sim
         {
             for (int i = 0; i < tails.Count; i++)
             {
-                var tl = tails[i]; var q = tl.Q; tl.T += dt; var bs = q.Sd.Beats;
+                var tl = tails[i]; var q = tl.Q; tl.T += dt; var bs = q.Beats;
                 if (bs != null) while (q.Beat < bs.Length && tl.T >= tl.Dur * bs[q.Beat].At) { q.Fired = true; q.K = bs[q.Beat].K; q.Beat++; Resolve(q); if (Dead) return; }
                 else if (!q.Fired && tl.T >= tl.Dur * (q.Sd.Impact ?? 0.45)) { q.Fired = true; Resolve(q); if (Dead) return; }
             }
-            tails.RemoveAll(tl => tl.Q.Sd.Beats != null ? tl.Q.Beat >= tl.Q.Sd.Beats.Length : tl.Q.Fired);
+            tails.RemoveAll(tl => tl.Q.Beats != null ? tl.Q.Beat >= tl.Q.Beats.Length : tl.Q.Fired);
         }
         /// <summary>Có vùng bám người của chiêu giữ tay (SkillDef.Hold) đang còn: người chơi không tung được chiêu khác</summary>
         /// <summary>Vùng bám người còn chạy của chiêu dừng khi di chuyển (SkillDef.MoveStop: Tẩy Tủy Kinh, Đả Cẩu Côn Trận); null khi không có</summary>
@@ -260,12 +260,12 @@ namespace LacKiem.Sim
         public string Chanting => Player.State == "cast" && pend != null && !pend.Fired ? pend.Sd.Id : null;
         /// <summary>
         /// Ngắt niệm ấn (người chơi di chuyển lúc đang vận chiêu, chủ dự án chốt 18/12/2026): chỉ chiêu có niệm (SkillDef.Impact) và chưa
-        /// phát. Ngắt vẫn tính như chiêu đã tung: nội lực đã trừ và hồi chiêu đã đặt lúc bắt đầu đều giữ nguyên, chỉ không ra đòn.
+        /// phát. Ngắt vẫn tính như chiêu đã tung: nội lực đã trừ giữ nguyên, hồi chiêu bắt đầu trôi từ lúc ngắt, chỉ không ra đòn.
         /// Bỏ lệnh đánh và chiêu xếp hàng. Đòn thường không ngắt được. Auto không dùng lệnh này.
         /// </summary>
         public bool CancelCast()
         {
-            var p = Player; if (p.State != "cast" || pend == null || !pend.Sd.Impact.HasValue || (pend.Fired && !pend.Sd.Gather) || pend.Sd.Beats != null) return false;
+            var p = Player; if (p.State != "cast" || pend == null || !pend.Sd.Impact.HasValue || (pend.Fired && !pend.Sd.Gather) || pend.Beats != null) return false;
             p.State = "idle"; p.StateT = 0; pend = null; Order = null; Queued = null; Gathering = false; Rev++;
             return true;
         }
@@ -352,6 +352,21 @@ namespace LacKiem.Sim
             double r = hi - lo >= 1 ? hi - 1 : lo, mid = (lo + hi) / 2;
             if (mid > 0 && Math.Abs(avg - mid) > 0.5) r *= avg / mid;
             return Math.Floor((r + Mod(a, ModK.Dmg)) * (1 + Mod(a, ModK.AtkP)));
+        }
+        /// <summary>
+        /// Khoảng lực đánh một đòn của người chơi theo loại đòn của chiêu sd, đúng hai đầu của AtkRoll (min và max − 1, cộng bùa tăng công;
+        /// chiêu lấy lực đánh tối đa thì hai đầu là AtkTop). Bảng Võ công nhân với phần trăm của chiêu để ghi sát thương tính sẵn
+        /// </summary>
+        public (double Lo, double Hi) AtkSpan(SkillDef sd)
+        {
+            var a = Player; string t = DmgOf(sd);
+            if (sd?.MaxAtk == true) { double top = AtkTop(a, t); return (top, top); }
+            double lo = t == "noi" ? a.St.MatkMin : a.St.PatkMin, hi = t == "noi" ? a.St.MatkMax : a.St.PatkMax, avg = t == "noi" ? a.St.Matk : a.St.Patk;
+            if (!(hi > 0)) { lo = hi = avg; }
+            hi *= 1 + MaxDmgP(a);
+            double mid = (lo + hi) / 2, k = mid > 0 && Math.Abs(avg - mid) > 0.5 ? avg / mid : 1;
+            double F(double r) => Math.Floor((r * k + Mod(a, ModK.Dmg)) * (1 + Mod(a, ModK.AtkP)));
+            return (F(lo), F(hi - lo >= 1 ? hi - 1 : lo));
         }
         /// <summary>Tỉ lệ sát thương tối đa từ tăng sức (Buff.MaxDmgP), cộng dồn</summary>
         static double MaxDmgP(Actor a) { double s = 0; var bs = a.Buffs; for (int i = 0; i < bs.Count; i++) if (bs[i].MaxDmgP > 0) s += bs[i].MaxDmgP.Value; return s; }

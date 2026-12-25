@@ -672,6 +672,42 @@ namespace LacKiem.Tests
                 Run(g, 1.2); t.X = p.X + 5; t.Y = p.Y; t.Hp = t.St.HpMax;
             }
             Assert.Greater(seenWide, 0, "có mũi chệch xa");
+            // Cấp 1 bắn đúng 3 mũi: vòng phát nhịp đọc bản chiêu theo cấp (trước đọc bản gốc 7 nhịp nên cấp nào cũng bắn 7 mũi)
+            for (int l = 1; l <= 3; l++)
+            {
+                g.C.Skills["jx735"] = l; g.Refresh(); Run(g, 2); g.Projs.Clear(); t.X = p.X + 5; t.Y = p.Y; t.Hp = t.St.HpMax; int shot = 0;
+                Assert.AreEqual("ok", g.Cast("jx735", t));
+                for (int i = 0; i < 80; i++)
+                {
+                    foreach (var pr in g.Projs) if (pr.Skill?.Id == "jx735" && !pr.Hit.Contains(-1)) { shot++; pr.Hit.Add(-1); }
+                    g.Tick(DT); g.Events.Clear();
+                }
+                Assert.AreEqual(n[l - 1], shot, "cấp " + l + " bắn đúng số mũi");
+            }
+            // Mô tả ghi số mũi theo BeatN (client ghi 3 → 9) và sát thương tính sẵn cạnh phần trăm lực đánh, bỏ chữ "điểm" thừa
+            var ds = SkillText.Jx2Desc("jx735");
+            Assert.AreEqual("Liên tiếp bắn 3 tiễn, lực tấn công mỗi tiễn 77% lực đánh", SkillText.Jx2Lines(ds, 1, null)[2]);
+            Assert.AreEqual("Liên tiếp bắn 4 tiễn, lực tấn công mỗi tiễn 84% (168–193) lực đánh",
+                SkillText.Jx2Lines(ds, 3, null, (x, z) => Math.Floor(200 * x + z) + "–" + Math.Floor(230 * x + z))[2]);
+            Assert.AreEqual("Liên tiếp bắn 7 tiễn, lực tấn công mỗi tiễn 99% lực đánh", SkillText.Jx2Lines(ds, 7, null)[2]);
+        }
+
+        [Test]
+        public void GianCachXuatChieuTinhTuLucDutDongTac()
+        {
+            // Chủ dự án 25/12/2026: giãn cách xuất chiêu tính từ lúc dứt động tác hoặc bị ngắt, hủy, không tính từ lúc bắt đầu ra chiêu
+            var (g, t) = Dummy("duonggia", "jx18"); var p = g.Player; g.Testing = null; g.C.Skills["jx735"] = 1; g.Refresh();
+            p.Mp = p.St.MpMax; t.X = p.X + 5; t.Y = p.Y;
+            Assert.AreEqual("ok", g.Cast("jx735", t)); double cd = g.Cds["jx735"], dur = p.CastDur;
+            Assert.AreEqual(1, cd, 1e-9); Assert.Greater(dur, 0.5, "Liên Xạ Thuật cấp 1 ra đòn 0,78 giây");
+            for (int i = 0; i < 100 && p.State == "cast"; i++) { g.Tick(DT); g.Events.Clear(); Assert.AreEqual(cd, g.Cds["jx735"], 1e-9, "đang ra đòn thì hồi chiêu đứng yên"); }
+            Assert.AreEqual("idle", p.State);
+            Run(g, 0.9); Assert.AreEqual("cd", g.CanCast("jx735"), "0,9 giây sau khi dứt động tác vẫn còn hồi chiêu");
+            Run(g, 0.15); Assert.AreEqual("ok", g.CanCast("jx735"), "đủ 1 giây sau khi dứt động tác thì tung lại được");
+            // Bị ngắt giữa chừng (bị kéo, đẩy lúc đang ra đòn đặt người chơi về idle): hồi chiêu trôi từ lúc ngắt
+            Assert.AreEqual("ok", g.Cast("jx735", t)); g.Tick(DT); g.Events.Clear();
+            p.State = "idle"; p.StateT = 0;
+            Run(g, 1.05); Assert.AreEqual("ok", g.CanCast("jx735"), "bị ngắt thì hồi chiêu tính từ lúc ngắt");
         }
 
         [Test]

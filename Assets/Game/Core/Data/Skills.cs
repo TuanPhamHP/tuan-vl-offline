@@ -325,7 +325,7 @@ namespace LacKiem.Data
             var hit = new List<string>();
             // Cùng thứ tự K_STATS (dmg, pdef, mdef, acc, haste, maxdmg, atkp, mpregen, burst); trước chỉ có năm tên nên tâm pháp có khóa
             // maxdmg, atkp, mpregen, burst làm bảng Nhân vật ném IndexOutOfRange (Văn Sức vòng D, 25/12/2026)
-            string[] what = { "sát thương", "ngoại phòng", "nội phòng", "chính xác", "tốc đánh", "sát thương tối đa", "công kích", "hồi nội lực", "tốc thi triển" };
+            string[] what = { "sát thương", "ngoại phòng", "nội phòng", "chính xác", "tốc đánh", "sát thương tối đa", "công kích", "hồi nội lực", "tốc xuất chiêu" };
             foreach (var s in Of(sect, branch))
             {
                 // Tâm pháp luôn có tác dụng, tăng sức chỉ khi đang vận: cộng theo thuộc tính lúc tung chiêu

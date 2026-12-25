@@ -28,7 +28,7 @@ namespace LacKiem.Runtime.UI
         static readonly Dictionary<string, string> PASSIVE = new Dictionary<string, string>
         {
             ["atkP"] = "công lực", ["hpP"] = "sinh lực", ["defP"] = "phòng thủ", ["crit"] = "chí mạng", ["critD"] = "sát thương chí mạng",
-            ["haste"] = "tốc đánh (đòn thường)", ["burst"] = "tốc thi triển", ["leech"] = "hút máu", ["mpRegen"] = "hồi nội lực", ["hpRegenP"] = "hồi máu mỗi giây", ["dotP"] = "sát thương độc",
+            ["haste"] = "tốc đánh (đòn thường)", ["burst"] = "tốc xuất chiêu", ["leech"] = "hút máu", ["mpRegen"] = "hồi nội lực", ["hpRegenP"] = "hồi máu mỗi giây", ["dotP"] = "sát thương độc",
             ["mpP"] = "nội lực tối đa", ["accP"] = "chính xác", ["dodgeP"] = "né tránh", ["speed"] = "tốc chạy",
             ["dmg"] = "lực đánh", ["pdef"] = "ngoại phòng", ["mdef"] = "nội phòng", ["accR"] = "chính xác",
             ["ccStun"] = "kháng choáng", ["ccRoot"] = "kháng định thân", ["ccKnock"] = "kháng đánh lui", ["ccSlow"] = "giảm ảnh hưởng làm chậm",
@@ -211,13 +211,21 @@ namespace LacKiem.Runtime.UI
             // Phần theo tiềm năng trong mô tả JX2 tính bằng tiềm năng hiện có của nhân vật (cả phần cộng thêm từ đồ, như bảng Nhân vật)
             var pts = g.Player?.St?.Pts;
             Func<string, double> pf = k => { int i = Array.IndexOf(Attrs.ATTR_IDS, k); return pts != null && i >= 0 && i < pts.Length ? pts[i] : 0; };
-            foreach (var line in MetaParts(s, lv, pf)) eff.Add(Lbl(Num(Cap(line)), 13, D_TEXT));
+            // Sát thương tính sẵn cạnh phần trăm lực đánh (chủ dự án 25/12/2026): lực đánh hiện có của nhân vật × phần trăm + phần cộng thẳng,
+            // trước chí mạng, ngũ hành và phòng thủ của mục tiêu
+            Func<double, double, string> df = null;
+            if (g.Player?.St != null)
+            {
+                var (alo, ahi) = g.AtkSpan(s);
+                df = (x, z) => { double a = Math.Floor(alo * x + z), b = Math.Floor(ahi * x + z); return a == b ? Fmt.Num(a) : Fmt.Num(a) + "–" + Fmt.Num(b); };
+            }
+            foreach (var line in MetaParts(s, lv, pf, df)) eff.Add(Lbl(Num(Cap(line)), 13, D_TEXT));
             scroll.Add(eff);
             UpBlocks(g, s, Math.Max(1, lv));
             if (lv > 0 && lv < max)
             {
                 var h = Lbl("Cấp kế tiếp", 14, D_UP, true); h.style.marginTop = 8; scroll.Add(h);
-                foreach (var line in MetaParts(s, lv + 1, pf)) scroll.Add(Lbl(Num(Cap(line)), 13, D_TEXT));
+                foreach (var line in MetaParts(s, lv + 1, pf, df)) scroll.Add(Lbl(Num(Cap(line)), 13, D_TEXT));
             }
             var hk = lv > 0 ? g.KeyFor(s.Id) : null; if (hk != null) scroll.Add(UiB.Note($"Phím tắt {hk}", 12, "#ffd75a"));
             // Yếu quyết đang khảm ở cuốn đang mang chỉnh số liệu chiêu này (Game.JueNote, đợt MT2)
@@ -310,14 +318,16 @@ namespace LacKiem.Runtime.UI
             }
         }
 
-        static List<string> MetaParts(SkillDef s0, double lv, Func<string, double> pts = null)
+        static List<string> MetaParts(SkillDef s0, double lv, Func<string, double> pts = null, Func<double, double, string> dmg = null)
         {
+            // Sát thương tính sẵn của k phần lực đánh (dmg), ghi trong ngoặc ngay sau phần trăm; không có dmg thì để trống
+            string D(double k) => dmg != null ? " (" + dmg(k, 0) + ")" : "";
             double l = Math.Max(1, lv); bool nw = Skills.IsNew(s0); var s = Skills.At(s0, l); double pl = nw ? 1 : l;
             var parts = new List<string>();
             // Mô tả đúng từng dòng EffectDesc của client JX2 với số của cấp đang xem và phần theo tiềm năng của nhân vật (chủ dự án 24/12/2026,
             // mọi phái); tâm pháp có dòng chỉnh tay (Lines, ghi dòng chưa có tác dụng) thì dùng dòng đó
             var jd = s0.Lines == null ? SkillText.Jx2Desc(s0.Id) : null;
-            if (jd != null && jd.Lines.Length > 0) return SkillText.Jx2Lines(jd, l, pts);
+            if (jd != null && jd.Lines.Length > 0) return SkillText.Jx2Lines(jd, l, pts, dmg);
             if (s.Passive != null && s0.Lines != null)
             {
                 // Mô tả đúng từng dòng của JX2 (SkillDef.Lines), số theo cấp đang xem
@@ -352,10 +362,10 @@ namespace LacKiem.Runtime.UI
                 // Đòn nhiều nhịp (Beats): cộng hệ số của mọi nhịp
                 double beats = 1; if (s.Beats != null && s.Beats.Length > 0) { beats = 0; foreach (var bt in s.Beats) beats += bt.K; }
                 double k = (nw ? s.Coef : Skills.SkillCoef(s, l)) * beats * (s.Ticks ?? 1) * (s.Count.HasValue && s.Kind == "bolt" && s.Pierce != true ? s.Count.Value : 1);
-                if (s.Swords.HasValue) parts.Add($"{Fmt.Num(s.Swords.Value)} thanh kiếm, mỗi thanh chém {Fmt.Num(s.Ticks ?? 3)} lượt, mỗi lượt {UiB.Pct(s.Coef)} công lực");
-                else if (s.Gap.HasValue && !s.Finish.HasValue && s.Count.HasValue) parts.Add($"{Fmt.Num(s.Count.Value)} đường kiếm khí, mỗi đường {UiB.Pct(s.Coef)} công lực");
-                else if (s.Gap.HasValue) parts.Add($"{Fmt.Num(s.Count ?? 1)} ngọn lửa nối nhau, mỗi ngọn {UiB.Pct(s.Coef)} công lực{(s.Finish.HasValue ? $"; dải lửa cuối {UiB.Pct(s.Coef * s.Finish.Value)}" : "")}");
-                else parts.Add($"{UiB.Pct(k)} công lực{(s.Kind == "summon" ? " mỗi cú cắn" : "")}");
+                if (s.Swords.HasValue) parts.Add($"{Fmt.Num(s.Swords.Value)} thanh kiếm, mỗi thanh chém {Fmt.Num(s.Ticks ?? 3)} lượt, mỗi lượt {UiB.Pct(s.Coef)}{D(s.Coef)} công lực");
+                else if (s.Gap.HasValue && !s.Finish.HasValue && s.Count.HasValue) parts.Add($"{Fmt.Num(s.Count.Value)} đường kiếm khí, mỗi đường {UiB.Pct(s.Coef)}{D(s.Coef)} công lực");
+                else if (s.Gap.HasValue) parts.Add($"{Fmt.Num(s.Count ?? 1)} ngọn lửa nối nhau, mỗi ngọn {UiB.Pct(s.Coef)}{D(s.Coef)} công lực{(s.Finish.HasValue ? $"; dải lửa cuối {UiB.Pct(s.Coef * s.Finish.Value)}{D(s.Coef * s.Finish.Value)}" : "")}");
+                else parts.Add($"{UiB.Pct(k)}{D(k)} công lực{(s.Kind == "summon" ? " mỗi cú cắn" : "")}");
                 // Trị số cộng thẳng mỗi đòn (JX2 Z): cộng với mọi mục tiêu, và phần chỉ cộng khi đánh quái
                 if (s.Flat > 0) parts.Add($"mỗi đòn cộng thêm {Fmt.Num(Math.Round(s.Flat.Value))} điểm sát thương");
                 if (s.FlatNpc > 0) parts.Add($"đánh quái cộng thêm {Fmt.Num(Math.Round(s.FlatNpc.Value))} điểm sát thương");

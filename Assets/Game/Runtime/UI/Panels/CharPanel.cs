@@ -242,7 +242,9 @@ namespace LacKiem.Runtime.UI
             KV2("Sinh lực", Fmt.Num(s.HpMax)); KV2("Nội lực", Fmt.Num(s.MpMax));
             KV2("Chí mạng", GearUi.Pct(s.Crit)); KV2("Sát thương chí mạng", GearUi.Pct(s.CritD));
             KV2("Né quái cùng cấp", GearUi.Pct(MobMiss(c.Lvl, s))); KV2("Chính xác", Fmt.Num(s.AccR));
-            KV2("Tốc đánh", "+" + GearUi.Pct(s.Haste)); KV2("Tốc chạy", "+" + GearUi.Pct(s.Speed / 4.3 - 1));
+            // Tốc đánh chỉ rút ngắn đòn thường, tốc xuất chiêu rút ngắn chiêu có hồi chiêu (Game.CastDur)
+            KV2("Tốc đánh", "+" + GearUi.Pct(s.Haste)); KV2("Tốc xuất chiêu", "+" + GearUi.Pct(s.Burst));
+            KV2("Tốc chạy", "+" + GearUi.Pct(s.Speed / 4.3 - 1));
             KV2("Giảm hồi chiêu", GearUi.Pct(s.Cdr)); KV2("Kháng khống chế", GearUi.Pct(s.CcRes));
             KV2("Kháng ngũ hành", GearUi.Pct(s.Res != null ? s.Res["kim"] : 0)); KV2("Hồi phục nhận được", "+" + GearUi.Pct(s.HealIn));
             KV2("Lên tầng 2 và 3", $"{GearUi.Pct(s.Tier2)}, {GearUi.Pct(s.Tier3)}"); KV2("Rơi đồ thêm", "+" + GearUi.Pct(s.Drop));
@@ -533,7 +535,8 @@ namespace LacKiem.Runtime.UI
             L("Ngoại phòng", Fmt.Num(s.Pdef)); L("Nội phòng", Fmt.Num(s.Mdef));
             L("Chính xác", Fmt.Num(s.AccR)); L("Né quái cùng cấp", GearUi.Pct(MobMiss(c.Lvl, s)));
             L("Chí mạng", GearUi.Pct(s.Crit)); L("Sát thương chí mạng", GearUi.Pct(s.CritD));
-            L("Tốc đánh", "+" + GearUi.Pct(s.Haste)); L("Tốc chạy", "+" + GearUi.Pct(s.Speed / 4.3 - 1));
+            L("Tốc đánh", "+" + GearUi.Pct(s.Haste)); L("Tốc xuất chiêu", "+" + GearUi.Pct(s.Burst));
+            L("Tốc chạy", "+" + GearUi.Pct(s.Speed / 4.3 - 1));
             L("Giảm hồi chiêu", GearUi.Pct(s.Cdr)); L("Kháng khống chế", GearUi.Pct(s.CcRes));
             L("Kháng ngũ hành", GearUi.Pct(s.Res != null ? s.Res["kim"] : 0)); L("Hút máu", GearUi.Pct(s.Leech));
             L("Hồi nội lực", Js.Fixed(s.MpRegen, 1).Replace('.', ',') + "/giây"); L("Hồi phục nhận được", "+" + GearUi.Pct(s.HealIn));

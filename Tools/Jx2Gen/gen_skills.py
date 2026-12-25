@@ -521,7 +521,8 @@ OVR = {
 # bảng trên. Khóa thêm: 'cs' là trường C# ghi thẳng (dict tên trường → giá trị số, chuỗi hoặc bool; ví dụ {'Arc': 120}); với chiêu bị động,
 # 'passive': ({khóa: giá trị cấp 1}, {khóa: giá trị cấp cao nhất}) thay cho phần đọc tự động. Khóa 'lvtab': {trường LvTab: [trị số cấp 1, cấp 2…]}
 # đè lên bảng theo cấp (SkillDef.LvTab, trường như "Coef", "Cd", "Buff.Haste", "Debuff.Chance", "Passive.hpP"). Giá trị '__bo__' bỏ khóa đó
-# khỏi bảng chỉnh tay đã có (bỏ chỉnh tay ở bảng trên mà không phải sửa nó); entry chỉ còn '__bo__' thì bỏ cả entry
+# khỏi bảng chỉnh tay đã có (bỏ chỉnh tay ở bảng trên mà không phải sửa nó); entry chỉ còn '__bo__' thì bỏ cả entry. Khóa 'dtok':
+# {chỗ trống i: {'Z': [trị số theo cấp]}} đè chỗ trống của mô tả JX2 (SkillDescJx2.cs) cho khớp số liệu đã chốt
 import glob as _glob, importlib.util as _iu  # noqa: E402
 for _fn in sorted(_glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ovr_*.py'))):
     _sp = _iu.spec_from_file_location(os.path.basename(_fn)[:-3], _fn); _m = _iu.module_from_spec(_sp); _sp.loader.exec_module(_m)
@@ -1258,7 +1259,10 @@ def desc_cs(sid, d):
 
 def add_desc(sid, s):
     d = desc_of(s, max(2, min(20, int(s.get('MaxLevel') or 10))))
-    if d: DESC[sid] = d
+    if not d: return
+    # Chỗ trống chỉnh tay (OVR 'dtok': {chỗ i: {'Z': [trị số cấp 1, cấp 2…]}}) khi số của client lệch số liệu chủ dự án chốt
+    for i, t in (OVR.get(s['id'], {}).get('dtok') or {}).items(): d[1][i] = dict(t)
+    DESC[sid] = d
 
 
 def main(write=True):

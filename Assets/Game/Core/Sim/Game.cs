@@ -65,6 +65,11 @@ namespace LacKiem.Sim
             public SkillDef Sd; public double Target; public double X, Y; public bool Fired;
             /// <summary>Đòn nhiều nhịp (SkillDef.Beats): nhịp kế tiếp chưa phát và hệ số nhân của nhịp đang phát</summary>
             public int Beat; public double K = 1;
+            /// <summary>
+            /// Nhịp của bản chiêu theo cấp lúc tung (Game.SkillAt: số mũi BeatN, mốc Beats.i.At); Sd là bản gốc mang đủ nhịp cấp cao nhất,
+            /// trước đây vòng phát đọc Sd.Beats nên Liên Xạ Thuật cấp 1 bắn 7 mũi thay vì 3
+            /// </summary>
+            public Beat[] Beats;
             /// <summary>Góc lệch (radian) của mũi ở từng nhịp (SkillDef.Wobble), gieo một lần lúc tung; null là mọi mũi bay thẳng</summary>
             public double[] Dev;
             /// <summary>Tầng chiêu đã lên ở lần tung này (SkillDef.Ups); null là tầng 1</summary>
@@ -303,7 +308,9 @@ namespace LacKiem.Sim
             var c = C; var p = Player; c.Clock += dt; c.Stat.Time += dt; CombatT += dt; StaminaTick(dt);
             c.Epoch += dt * 1000; double day = Economy.DayOf(c.Epoch); if (day != c.Daily.Day) { c.Daily.Day = day; c.Daily.Deaths = 0; c.Daily.Tk = 0; } if (day != Sumon.Day) SumonDay();
             StoneRushTick(); TlTick(dt);
-            if (Cds.Count > 0) foreach (var k in Cds.Keys()) { Cds[k] -= dt; if (Cds[k] <= 0) Cds.Delete(k); }
+            // Giãn cách xuất chiêu tính từ lúc dứt động tác hoặc bị ngắt, hủy (chủ dự án 25/12/2026): chiêu đang ra đòn chưa trừ hồi chiêu
+            string casting = p.State == "cast" && pend != null ? pend.Sd.Id : null;
+            if (Cds.Count > 0) foreach (var k in Cds.Keys()) { if (k == casting) continue; Cds[k] -= dt; if (Cds[k] <= 0) Cds.Delete(k); }
             HpCd = Math.Max(0, HpCd - dt); MpCd = Math.Max(0, MpCd - dt); TickQi(dt);
             if (Duel != null) TickDuel(dt);
             if (c.Plants != null && c.Plants.Count > 0) TickPlants();
@@ -555,16 +562,16 @@ namespace LacKiem.Sim
             if (p.State == "cast")
             {
                 if (pend != null && !pend.Fired && pend.RushLeft > 0 && RushStep(p, dt)) { pend.Fired = true; Resolve(pend); }
-                if (pend != null && pend.Sd.Beats != null)
+                if (pend != null && pend.Beats != null)
                 {
                     // Đòn nhiều nhịp: mỗi nhịp phát ở mốc của nó, cùng mục tiêu và điểm nhắm
-                    var bs = pend.Sd.Beats;
+                    var bs = pend.Beats;
                     while (pend != null && pend.Beat < bs.Length && p.StateT >= p.CastDur * bs[pend.Beat].At) { pend.Fired = true; pend.K = bs[pend.Beat].K; pend.Beat++; Resolve(pend); if (Dead) return; }
                 }
                 else if (pend != null && !pend.Fired && p.StateT >= p.CastDur * (pend.Sd.Impact ?? 0.45)) { pend.Fired = true; Resolve(pend); }
                 if (p.StateT < p.CastDur) return;
                 // Nhịp còn lại sau động tác chạy tiếp khi người đã tự do (TickTails)
-                if (pend != null && (pend.Sd.Beats != null ? pend.Beat < pend.Sd.Beats.Length && pend.Sd.Beats[pend.Beat].At > 1 - 1e-9 : !pend.Fired && (pend.Sd.Impact ?? 0.45) > 1 - 1e-9))
+                if (pend != null && (pend.Beats != null ? pend.Beat < pend.Beats.Length && pend.Beats[pend.Beat].At > 1 - 1e-9 : !pend.Fired && (pend.Sd.Impact ?? 0.45) > 1 - 1e-9))
                     tails.Add(new Tail { Q = pend, T = p.StateT, Dur = p.CastDur });
                 p.State = "idle"; p.StateT = 0; pend = null;
             }

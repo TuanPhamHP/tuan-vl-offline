@@ -19,25 +19,43 @@ namespace LacKiem.Data
 
         /// <summary>
         /// Các dòng mô tả JX2 ở cấp lv (chủ dự án 24/12/2026: bảng Võ công ghi đúng mô tả, số từng tầng như JX2): mỗi chỗ trống điền số của cấp
-        /// đó, cộng phần theo tiềm năng bằng pts(khóa tiềm năng) của người xem (null là không cộng); phần trăm lực đánh ghi "x% lực đánh"
+        /// đó, cộng phần theo tiềm năng bằng pts(khóa tiềm năng) của người xem (null là không cộng); phần trăm lực đánh ghi "x% lực đánh",
+        /// có dmg thì kèm sát thương tính sẵn dmg(x, phần cộng thẳng) trong ngoặc
         /// </summary>
-        public static List<string> Jx2Lines(SkillDesc d, double lv, Func<string, double> pts)
+        public static List<string> Jx2Lines(SkillDesc d, double lv, Func<string, double> pts, Func<double, double, string> dmg = null)
         {
             var r = new List<string>(); if (d?.Lines == null) return r;
             int l = (int)Math.Max(1, Math.Round(lv));
             var vals = new string[d.Toks?.Length ?? 0];
-            for (int i = 0; i < vals.Length; i++) vals[i] = TokText(d.Toks[i], l, pts);
+            for (int i = 0; i < vals.Length; i++) vals[i] = TokText(d.Toks[i], l, pts, dmg);
             foreach (var ln in d.Lines)
             {
                 string t = ln;
-                for (int i = vals.Length - 1; i >= 0; i--) t = t.Replace("{" + i + "}", vals[i]);
+                for (int i = vals.Length - 1; i >= 0; i--)
+                {
+                    // Client ghi "mỗi tiễn [=…] điểm" cho cả chỗ chỉ có phần trăm lực đánh: bỏ chữ "điểm" thừa sau "x% lực đánh"
+                    if (PureX(d.Toks[i], l, pts)) t = t.Replace("{" + i + "} điểm", "{" + i + "}");
+                    t = t.Replace("{" + i + "}", vals[i]);
+                }
                 r.Add(t);
             }
             return r;
         }
         static double LvAt(double[] a, int l) => a == null || a.Length == 0 ? 0 : a[Math.Min(l, a.Length) - 1];
-        /// <summary>Trị số một chỗ trống: Z + K·tiềm năng (bỏ phần lẻ như client, Dec thì giữ một chữ số lẻ), có X thì "x% lực đánh + …"</summary>
-        public static string TokText(DescTok t, int l, Func<string, double> pts)
+        /// <summary>Chỗ trống chỉ có phần trăm lực đánh ở cấp l (X khác 0, Z cộng phần theo tiềm năng bằng 0)</summary>
+        static bool PureX(DescTok t, int l, Func<string, double> pts)
+        {
+            if (t == null || (t.T != null && t.T.Length > 0) || LvAt(t.X, l) == 0) return false;
+            double z = LvAt(t.Z, l);
+            if (t.K != null && pts != null) foreach (var kv in t.K) z += LvAt(kv.Value, l) * pts(kv.Key);
+            return Math.Abs(z) < 1e-6;
+        }
+        /// <summary>
+        /// Trị số một chỗ trống: Z + K·tiềm năng (bỏ phần lẻ như client, Dec thì giữ một chữ số lẻ), có X thì "x% lực đánh + …"; có dmg thì
+        /// kèm sát thương tính sẵn của lực đánh người xem: "77% (159–175) lực đánh" (chủ dự án 25/12/2026), có phần cộng thẳng thì ghi
+        /// tổng ở cuối "x% lực đánh + z (…)"
+        /// </summary>
+        public static string TokText(DescTok t, int l, Func<string, double> pts, Func<double, double, string> dmg = null)
         {
             if (t == null) return "?";
             if (t.T != null && t.T.Length > 0) return t.T[Math.Min(l, t.T.Length) - 1];
@@ -45,8 +63,9 @@ namespace LacKiem.Data
             if (t.K != null && pts != null) foreach (var kv in t.K) z += LvAt(kv.Value, l) * pts(kv.Key);
             string n = t.Dec ? Num(z) : Js.Num(Math.Truncate(z + (z >= 0 ? 1e-6 : -1e-6)));
             if (x == 0) return n;
-            string xs = Js.Num(Math.Truncate(x + 1e-6)) + "% lực đánh";
-            return Math.Abs(z) < 1e-6 ? xs : xs + " + " + n;
+            string xp = Js.Num(Math.Truncate(x + 1e-6)) + "%", dv = dmg?.Invoke(x / 100, z);
+            if (Math.Abs(z) < 1e-6) return dv != null ? xp + " (" + dv + ") lực đánh" : xp + " lực đánh";
+            return xp + " lực đánh + " + n + (dv != null ? " (" + dv + ")" : "");
         }
 
         /// <summary>Các vế hiệu quả của một tăng sức (Buff) lên bản thân</summary>
@@ -64,7 +83,7 @@ namespace LacKiem.Data
             if (T(b.ChargeP)) r.Add($"đòn xung kích kế tiếp mạnh thêm {Pct(b.ChargeP.Value)}");
             if (T(b.Dr)) r.Add(b.Dr.Value > 0 ? $"giảm {Pct(b.Dr.Value)} sát thương nhận vào" : $"nhận thêm {Pct(b.Dr.Value)} sát thương");
             if (T(b.Haste)) r.Add($"tốc đánh (đòn thường) {Sign(b.Haste.Value)}{Pct(b.Haste.Value)}");
-            if (T(b.Burst)) r.Add($"tốc thi triển {Sign(b.Burst.Value)}{Pct(b.Burst.Value)}");
+            if (T(b.Burst)) r.Add($"tốc xuất chiêu {Sign(b.Burst.Value)}{Pct(b.Burst.Value)}");
             if (T(b.Crit)) r.Add($"chí mạng {Sign(b.Crit.Value)}{Pct(b.Crit.Value)}");
             if (T(b.Dodge)) r.Add($"né tránh {Sign(b.Dodge.Value)}{Pct(b.Dodge.Value)}");
             if (T(b.Speed)) r.Add($"tốc chạy {Sign(b.Speed.Value)}{Pct(b.Speed.Value)}");
@@ -125,7 +144,7 @@ namespace LacKiem.Data
                 default: return null;
             }
         }
-        static readonly string[] K_WHAT = { "lực đánh", "ngoại phòng", "nội phòng", "chính xác", "tốc đánh (đòn thường)", "tỉ lệ sát thương tối đa", "lực đánh", "hồi nội lực mỗi giây", "tốc thi triển" };
+        static readonly string[] K_WHAT = { "lực đánh", "ngoại phòng", "nội phòng", "chính xác", "tốc đánh (đòn thường)", "tỉ lệ sát thương tối đa", "lực đánh", "hồi nội lực mỗi giây", "tốc xuất chiêu" };
         /// <summary>Các vế trị số theo thuộc tính (SkillDef.PassiveK, BuffK): "ngoại phòng cộng thêm 70% Thể Chất"</summary>
         public static List<string> KLines(JsMap<double> k)
         {
