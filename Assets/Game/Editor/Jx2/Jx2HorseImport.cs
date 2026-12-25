@@ -24,8 +24,13 @@ namespace LacKiem.EditorTools
         const string DIR = "\\image\\player\\", OUT = "Assets/Game/Art/Jx2/horse/";
         /// <summary>Lưới làm chuẩn cây xương và để nướng clip</summary>
         const string REF = "RD_HORSE_001.mesh";
-        /// <summary>Tệp bảng hiển thị của client đã bung (tên gốc chưa dò ra, gọi theo mã băm)</summary>
+        /// <summary>Tệp bảng hiển thị thú cưỡi của client đã bung (\settings\npcres\娇小女主角坐骑.txt; bốn dáng giống nhau trừ trang phục rước đuốc)</summary>
         const string TABLE = "db9b054f.txt";
+        /// <summary>Nhánh bảng client theo thứ tự ưu tiên (docs/thiet-ke/thu-cuoi.md mục 12.1): shiina là gói riêng của bản offline, update_c
+        /// là gói VN (có Mao Ngưu, Hổ, Lân Sư, Hoa sen mà shiina thiếu), settings là bản cũ</summary>
+        static readonly string[] BRANCHES = { "shiina", "update_c", "settings" };
+        /// <summary>Lưới có ít nhất phần này số xương thuộc cây ngựa chuẩn thì coi là khung ngựa; xương thừa (Bone_HL, Bone_HR của 马20) treo vào cha của nó</summary>
+        const float SAME_FRAME = 0.9f;
 
         static Vector3 V(N.Vector3 v) => new Vector3(-v.X, v.Y, -v.Z);
         static Quaternion Q(N.Quaternion q) => new Quaternion(0, 1, 0, 0) * new Quaternion(q.X, q.Y, q.Z, q.W);
@@ -42,19 +47,23 @@ namespace LacKiem.EditorTools
             Debug.Log($"[JX2] Nhập ngựa xong sau {(DateTime.Now - t0).TotalSeconds:0} giây");
         }
 
-        /// <summary>Bảng hiển thị: kiểu hiển thị (bắt đầu bằng 马) → (lưới, vật liệu)</summary>
-        static Dictionary<string, (string Mesh, string Mtl)> Table(string root)
+        /// <summary>
+        /// Bảng hiển thị: kiểu hiển thị → (lưới, vật liệu), ghép ba nhánh client (nhánh trước thắng). Nhận mọi kiểu có lưới: ngoài ngựa 马xx
+        /// còn các thú khung ngựa không có thư mục động tác riêng (斑马, 白晓…, 女真战马; MountDef.Draw = Model, nhóm A1). Kiểu cần nhập lọc
+        /// sau theo MountDef.Draw, lưới khác khung ngựa thì bỏ lúc dựng
+        /// </summary>
+        public static Dictionary<string, (string Mesh, string Mtl)> Table(string root)
         {
             var r = new Dictionary<string, (string, string)>();
-            foreach (var pak in new[] { "settings_c", "settings" })
+            foreach (var pak in BRANCHES)
             {
                 string f = Path.Combine(root, pak, TABLE);
                 if (!File.Exists(f)) continue;
                 foreach (var line in Jx2.Jx2.Gbk.GetString(File.ReadAllBytes(f)).Split('\n'))
                 {
                     var c = line.TrimEnd('\r').Split('\t');
-                    if (c.Length < 3 || !c[0].StartsWith("马", StringComparison.Ordinal) || c[1].Length == 0 || r.ContainsKey(c[0])) continue;
-                    r[c[0]] = (c[1].Trim(), c[2].Trim());
+                    if (c.Length < 3 || c[0].Length == 0 || c[1].Trim().Length == 0 || r.ContainsKey(c[0].Trim())) continue;
+                    r[c[0].Trim()] = (c[1].Trim(), c[2].Trim());
                 }
             }
             return r;
@@ -107,10 +116,16 @@ namespace LacKiem.EditorTools
                     byte[] md = store.Read(DIR + meshFile);
                     if (md == null) { skipped.Add(meshFile + " (thiếu lưới)"); continue; }
                     var m = Jx2.Jx2.Mesh(md);
-                    bool same = m.Bones.Length > 0;
-                    foreach (var b in m.Bones) if (!parent.ContainsKey(b.Name)) { same = false; break; }
-                    if (!same) { skipped.Add(meshFile + " (khung xương khác ngựa chuẩn)"); continue; }
-                    var (go, bones, ord, local) = Build(Path.GetFileNameWithoutExtension(meshFile), m, parent);
+                    // Khung ngựa: gần hết xương thuộc cây chuẩn; xương thừa (Bone_HL, Bone_HR của 马20) giữ cha theo lưới, không có động tác
+                    int inRef = 0; foreach (var b in m.Bones) if (parent.ContainsKey(b.Name)) inRef++;
+                    if (m.Bones.Length == 0 || inRef < SAME_FRAME * m.Bones.Length) { skipped.Add(meshFile + " (khung xương khác ngựa chuẩn)"); continue; }
+                    var par = parent;
+                    if (inRef < m.Bones.Length)
+                    {
+                        par = new Dictionary<string, string>(parent);
+                        foreach (var b in m.Bones) if (!string.IsNullOrEmpty(b.Name) && !par.ContainsKey(b.Name)) par[b.Name] = b.Parent;
+                    }
+                    var (go, bones, ord, local) = Build(Path.GetFileNameWithoutExtension(meshFile), m, par);
                     string key = Ascii(Path.GetFileNameWithoutExtension(meshFile));
                     var pf = PrefabUtility.SaveAsPrefabAsset(go, OUT + key + ".prefab");
                     prefabOf[meshFile] = pf;
@@ -128,7 +143,7 @@ namespace LacKiem.EditorTools
                 Texture2D tex = null;
                 byte[] mtl = store.Read(DIR + row.Mtl);
                 var names = mtl != null ? Jx2.Jx2.MtlTextures(mtl) : new List<string>();
-                if (names.Count > 0) tex = ImportTex(store, DIR + "Texture\\" + names[0]);
+                if (names.Count > 0) tex = ImportTex(store, names[0]);
                 if (tex == null) skipped.Add(st + " (thiếu texture " + row.Mtl + ")");
                 models.Add(st); prefabs.Add(pf); texs.Add(tex);
             }
@@ -169,15 +184,22 @@ namespace LacKiem.EditorTools
             Debug.Log($"[JX2] Ngựa: {models.Count} kiểu hiển thị, {prefabOf.Count} lưới, {clips.Count} động tác" + (skipped.Count > 0 ? "; bỏ: " + string.Join(", ", skipped) : ""));
         }
 
-        /// <summary>Chép TGA gốc vào dự án để Unity nhập (giữ cỡ gốc 256); đã có thì dùng lại</summary>
-        static Texture2D ImportTex(Jx2Store store, string path)
+        /// <summary>Thư mục tìm texture theo tên tệp của mtl, lần lượt (\image\player\Texture\ là chỗ của hầu hết thú cưỡi)</summary>
+        public static readonly string[] TEX_DIRS = { DIR + "Texture\\", DIR, DIR + "tex\\" };
+
+        /// <summary>
+        /// Chép TGA gốc vào dự án để Unity nhập (giữ cỡ gốc 256); đã có thì dùng lại. Texture nén UCL NRV2B (xianhe3.tga, xianhe4.tga: u32 2,
+        /// u32 cỡ gốc) bung bằng Jx2.Unpack trước khi ghi
+        /// </summary>
+        static Texture2D ImportTex(Jx2Store store, string file)
         {
-            string tp = OUT + "tex/" + Ascii(Path.GetFileNameWithoutExtension(path.Replace('\\', '/'))) + ".tga";
+            string tp = OUT + "tex/" + Ascii(Path.GetFileNameWithoutExtension(file.Replace('\\', '/'))) + ".tga";
             if (!File.Exists(tp))
             {
-                byte[] tga = store.Read(path);
-                if (tga == null) { Debug.LogWarning("[JX2] Thiếu texture " + path); return null; }
-                File.WriteAllBytes(tp, tga);
+                byte[] tga = null;
+                foreach (var d in TEX_DIRS) if ((tga = store.Read(d + file)) != null) break;
+                if (tga == null) { Debug.LogWarning("[JX2] Thiếu texture " + file); return null; }
+                File.WriteAllBytes(tp, Jx2.Jx2.Unpack(tga));
                 AssetDatabase.ImportAsset(tp, ImportAssetOptions.ForceSynchronousImport);
             }
             return AssetDatabase.LoadAssetAtPath<Texture2D>(tp);

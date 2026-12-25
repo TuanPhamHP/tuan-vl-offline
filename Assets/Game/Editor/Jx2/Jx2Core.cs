@@ -219,22 +219,76 @@ namespace LacKiem.Jx2
             return r;
         }
 
-        // Tên tệp texture (không kèm đường dẫn) của từng lớp *MAP_DIFFUSE trong mtl.
+        /// <summary>
+        /// Tên tệp texture màu (không kèm đường dẫn) của mtl, theo thứ tự vật liệu. Mtl ghi texture theo ba kiểu (docs/thiet-ke/thu-cuoi.md
+        /// mục 12.1): lớp *MAP_DIFFUSE (đa số); không có DIFFUSE thì texture màu nằm ở lớp *MAP_ đầu tiên (thường là *MAP_OPACITY, 121 thú
+        /// cưỡi), lấy mọi lớp cùng kiểu đó; không có tên lớp nào (ô tên để trống: byte 0 rồi 0xCC, 71 thú cưỡi) thì lấy đường dẫn ở +20 của
+        /// các ô trống đó, cuối cùng là chuỗi .tga/.dds đầu tiên. Đường dẫn của lớp luôn ở +20 tính từ đầu ô tên lớp.
+        /// Dùng chung cho bộ nhập ngựa, thú cưỡi, nhân vật và ngoại trang.
+        /// </summary>
         public static List<string> MtlTextures(byte[] d)
         {
-            var r = new List<string>();
-            byte[] key = Encoding.ASCII.GetBytes("*MAP_DIFFUSE");
+            var r = MtlLayer(d, "*MAP_DIFFUSE");
+            if (r.Count > 0 || d == null) return r;
+            string kind = null;
+            byte[] map = Encoding.ASCII.GetBytes("*MAP_");
+            for (int i = 0; i + 40 <= d.Length && kind == null; i++)
+            {
+                if (!At(d, i, map)) continue;
+                int e = i + map.Length;
+                while (e < d.Length && e < i + 20 && ((d[e] >= (byte)'A' && d[e] <= (byte)'Z') || d[e] == (byte)'_')) e++;
+                if (e > i + map.Length && e < d.Length && d[e] == 0) kind = Encoding.ASCII.GetString(d, i, e - i);
+            }
+            if (kind != null) return MtlLayer(d, kind);
+            // Ô tên lớp để trống: byte 0 rồi 19 byte 0xCC, đường dẫn ở +20
             for (int i = 0; i + 40 <= d.Length; i++)
             {
-                int j = 0;
-                while (j < key.Length && d[i + j] == key[j]) j++;
-                if (j < key.Length) continue;
+                if (d[i] != 0) continue;
+                bool fill = true;
+                for (int k = 1; k < 20 && fill; k++) fill = d[i + k] == 0xCC;
+                if (!fill) continue;
                 string p = Str(d, i + 20, Math.Min(256, d.Length - i - 20));
-                int c = Math.Max(p.LastIndexOf('\\'), p.LastIndexOf('/'));
-                r.Add(c >= 0 ? p.Substring(c + 1) : p);
+                if (IsTex(p)) r.Add(FileOf(p));
+                i += 19;
+            }
+            if (r.Count > 0) return r;
+            // Dự phòng: chuỗi .tga/.dds đầu tiên không có byte đệm 0xCC, 0xCD
+            for (int i = 0; i < d.Length; i++)
+            {
+                if (d[i] == 0 || d[i] == 0xCC || d[i] == 0xCD || (i > 0 && d[i - 1] != 0 && d[i - 1] != 0xCC && d[i - 1] != 0xCD)) continue;
+                int e = i; while (e < d.Length && e < i + 256 && d[e] != 0 && d[e] != 0xCC && d[e] != 0xCD) e++;
+                if (e < d.Length && d[e] == 0)
+                {
+                    string p = Gbk.GetString(d, i, e - i);
+                    if (IsTex(p)) { r.Add(FileOf(p)); break; }
+                }
+                i = e;
             }
             return r;
         }
+
+        /// <summary>Tên tệp texture của từng lớp tên key (ví dụ "*MAP_DIFFUSE") trong mtl: đường dẫn ở +20 tính từ đầu tên lớp</summary>
+        static List<string> MtlLayer(byte[] d, string key)
+        {
+            var r = new List<string>();
+            if (d == null) return r;
+            byte[] k = Encoding.ASCII.GetBytes(key);
+            for (int i = 0; i + 40 <= d.Length; i++)
+            {
+                if (!At(d, i, k)) continue;
+                r.Add(FileOf(Str(d, i + 20, Math.Min(256, d.Length - i - 20))));
+            }
+            return r;
+        }
+
+        static bool At(byte[] d, int i, byte[] k)
+        {
+            if (i + k.Length > d.Length) return false;
+            for (int j = 0; j < k.Length; j++) if (d[i + j] != k[j]) return false;
+            return true;
+        }
+        static bool IsTex(string p) => p.EndsWith(".tga", StringComparison.OrdinalIgnoreCase) || p.EndsWith(".dds", StringComparison.OrdinalIgnoreCase);
+        static string FileOf(string p) { int c = Math.Max(p.LastIndexOf('\\'), p.LastIndexOf('/')); return c >= 0 ? p.Substring(c + 1) : p; }
 
         // TGA 24/32 bit, thô hoặc RLE; trả RGBA từ trên xuống.
         public static byte[] Tga(byte[] d, out int w, out int h)

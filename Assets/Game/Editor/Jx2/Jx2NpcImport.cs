@@ -127,7 +127,8 @@ namespace LacKiem.EditorTools
             if (File.Exists(tp)) return false;
             byte[] d = store.Read(src);
             if (d == null) { Debug.LogWarning("[JX2] Thiếu texture " + src); return false; }
-            File.WriteAllBytes(tp, d);
+            // Texture nén UCL NRV2B (u32 2, u32 cỡ gốc) bung trước khi ghi, không thì Unity không đọc được TGA
+            File.WriteAllBytes(tp, Jx2.Jx2.Unpack(d));
             return true;
         }
 
@@ -260,7 +261,7 @@ namespace LacKiem.EditorTools
         /// Lưới skin theo thứ tự xương order. Xương trong game là bản cứng của xương gốc nên bindpose = S(1/u)·F·nghịch đảo bản cứng·S(u)
         /// (công thức của Jx2HeroImport với một mảnh lưới: Offset·D rút gọn còn nghịch đảo bản cứng), F quay nửa vòng. Submesh theo subset.
         /// </summary>
-        static Mesh BuildMesh(string name, KMesh m, List<string> order, Dictionary<string, N.Matrix4x4> rigid)
+        internal static Mesh BuildMesh(string name, KMesh m, List<string> order, Dictionary<string, N.Matrix4x4> rigid)
         {
             int nv = m.Pos.Length;
             var mesh = new Mesh { name = name };
@@ -325,7 +326,7 @@ namespace LacKiem.EditorTools
         }
 
         /// <summary>Đặt khung xương theo khung f của động tác: xương có trong tệp ani lấy ma trận thế giới (bỏ tỉ lệ), xương khác giữ tư thế gốc</summary>
-        static void Pose(KAni a, int f, Dictionary<string, Transform> bones, List<string> order, Dictionary<string, (Vector3 P, Quaternion R)> bindLocal)
+        internal static void Pose(KAni a, int f, Dictionary<string, Transform> bones, List<string> order, Dictionary<string, (Vector3 P, Quaternion R)> bindLocal)
         {
             var at = new Dictionary<string, int>();
             for (int i = 0; i < a.Bones.Length; i++) if (!at.ContainsKey(a.Bones[i])) at[a.Bones[i]] = i;
@@ -362,7 +363,7 @@ namespace LacKiem.EditorTools
         }
 
         /// <summary>Nướng một động tác thành clip generic: đường cong localPosition, localRotation của mọi xương có trong tệp ani</summary>
-        static AnimationClip Bake(KAni a, string name, bool loop, Transform root, Dictionary<string, Transform> bones, List<string> order,
+        internal static AnimationClip Bake(KAni a, string name, bool loop, Transform root, Dictionary<string, Transform> bones, List<string> order,
             Dictionary<string, (Vector3 P, Quaternion R)> bindLocal)
         {
             var anim = new List<string>();
