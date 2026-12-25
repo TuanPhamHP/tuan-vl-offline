@@ -309,6 +309,59 @@ namespace LacKiem.Data
             [TrangBiBoCt.THIEN_QUAI] = new GoodsLook { Name = "Thiên Quái Thạch", Kind = "Thần bí", Desc = "Vật phẩm cực kỳ quý, có thể dùng để thăng cấp trang bị Tướng Quân, Nguyên Soái.", Art = "jx2goods:73", Quality = 3 },
             [TrangBiBoCt.TINH_HOA] = new GoodsLook { Name = "Hỏa Phụng Tinh Hoa", Kind = "Thần bí", Desc = "Tinh hoa do phượng hoàng sau khi tự thiêu để lại, có thể dùng để đổi vũ khí Hỏa Phụng.", Art = "jx2goods:74", Quality = 4 },
             [TrangBiBo.HB_DAY] = new GoodsLook { Name = "Hoàng Kim Đại Hồng Bao", Kind = "Hỉ sự", Desc = "Hoàng Kim Đại Hồng Bao, trong có chứa 999 vàng.", Art = "jx2goods:58", Quality = 3 },
+            // Boss sư môn (Data/BossSuMon.cs): bảy Túi tùy thân 2/1/958-964, chung tranh coll_038a0 (other.txt dòng 820-826)
+            ["tui_thanh_thu"] = new GoodsLook { Name = "Túi tùy thân của Thanh Thư", Kind = "Thần bí", Desc = "Lễ vật của Thanh Thư dành cho người mạnh nhất trong đợt thí luyện.", Art = "jx2goods:75", Quality = 3 },
+            ["tui_huyen_chan"] = new GoodsLook { Name = "Túi tùy thân của Huyền Chân", Kind = "Thần bí", Desc = "Lễ vật của Huyền Chân dành cho người mạnh nhất trong đợt thí luyện.", Art = "jx2goods:75", Quality = 3 },
+            ["tui_duong_dien_duc"] = new GoodsLook { Name = "Túi tùy thân của Dương Diên Đức", Kind = "Thần bí", Desc = "Lễ vật của Dương Diên Đức dành cho người mạnh nhất trong đợt thí luyện.", Art = "jx2goods:75", Quality = 3 },
+            ["tui_duong_hy"] = new GoodsLook { Name = "Túi tùy thân của Đường Hỷ", Kind = "Thần bí", Desc = "Lễ vật của Đường Hỷ dành cho người mạnh nhất trong đợt thí luyện.", Art = "jx2goods:75", Quality = 3 },
+            ["tui_hoang_chinh_nhat"] = new GoodsLook { Name = "Túi tùy thân của Hoàng Chính Nhất", Kind = "Thần bí", Desc = "Lễ vật của Hoàng Chính Nhất dành cho người mạnh nhất trong đợt thí luyện.", Art = "jx2goods:75", Quality = 3 },
+            ["tui_co_mac"] = new GoodsLook { Name = "Túi tùy thân của Cổ Mặc", Kind = "Thần bí", Desc = "Lễ vật của Cổ Mặc dành cho người mạnh nhất trong đợt thí luyện.", Art = "jx2goods:75", Quality = 3 },
+            ["tui_tue_minh"] = new GoodsLook { Name = "Túi tùy thân của Huệ Minh", Kind = "Thần bí", Desc = "Lễ vật của Huệ Minh dành cho người mạnh nhất trong đợt thí luyện.", Art = "jx2goods:75", Quality = 3 },
+            // Boss sư môn (Data/BossSuMon.cs): 42 tàn quyển trấn phái 2/1/916-957 (other.txt dòng 778-819, chung tranh coll_105a0) ô 76,
+            // Sổ tay chế tạo vũ khí 2/0/397 (quest.txt dòng 379, tranh secr_037a0) ô 77; tên, lời dẫn giữ nguyên chữ JX2
+            ["tan_quyen_916"] = new GoodsLook { Name = "Dịch Cân Kinh-thượng", Kind = "Thần bí", Desc = "Thiếu Lâm Tục Gia Mật tịch trấn phái_thượng.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_917"] = new GoodsLook { Name = "Dịch Cân Kinh-trung", Kind = "Thần bí", Desc = "Thiếu Lâm Tục Gia Mật tịch trấn phái_trung.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_918"] = new GoodsLook { Name = "Dịch Cân Kinh-hạ", Kind = "Thần bí", Desc = "Thiếu Lâm Tục Gia Mật tịch trấn phái_hạ.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_919"] = new GoodsLook { Name = "Như Lai Thần Chưởng-thượng", Kind = "Thần bí", Desc = "Thiếu Lâm Võ Tăng Mật tịch trấn phái_thượng.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_920"] = new GoodsLook { Name = "Như Lai Thần Chưởng-trung", Kind = "Thần bí", Desc = "Thiếu Lâm Võ Tăng Mật tịch trấn phái_trung.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_921"] = new GoodsLook { Name = "Như Lai Thần Chưởng-hạ", Kind = "Thần bí", Desc = "Thiếu Lâm Võ Tăng Mật tịch trấn phái_hạ.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_922"] = new GoodsLook { Name = "Tẩy Tủy Kinh-thượng", Kind = "Thần bí", Desc = "Thiếu Lâm Thiền Tăng Mật tịch trấn phái_thượng.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_923"] = new GoodsLook { Name = "Tẩy Tủy Kinh-trung", Kind = "Thần bí", Desc = "Thiếu Lâm Thiền Tăng Mật tịch trấn phái_trung.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_924"] = new GoodsLook { Name = "Tẩy Tủy Kinh-hạ", Kind = "Thần bí", Desc = "Thiếu Lâm Thiền Tăng Mật tịch trấn phái_hạ.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_925"] = new GoodsLook { Name = "Hấp Tinh Trận-thượng", Kind = "Thần bí", Desc = "Đường Môn Mật tịch trấn phái_thượng.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_926"] = new GoodsLook { Name = "Hấp Tinh Trận-trung", Kind = "Thần bí", Desc = "Đường Môn Mật tịch trấn phái_trung.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_927"] = new GoodsLook { Name = "Hấp Tinh Trận-hạ", Kind = "Thần bí", Desc = "Đường Môn Mật tịch trấn phái_hạ.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_928"] = new GoodsLook { Name = "Vạn Tướng Thần Công-thượng", Kind = "Thần bí", Desc = "Nga My Phật Gia Mật tịch trấn phái_thượng.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_929"] = new GoodsLook { Name = "Vạn Tướng Thần Công-trung", Kind = "Thần bí", Desc = "Nga My Phật Gia Mật tịch trấn phái_trung.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_930"] = new GoodsLook { Name = "Vạn Tướng Thần Công-hạ", Kind = "Thần bí", Desc = "Nga My Phật Gia Mật tịch trấn phái_hạ.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_931"] = new GoodsLook { Name = "Thiên Âm Trấn Hồn Khúc-thượng", Kind = "Thần bí", Desc = "Nga My Tục Gia Mật tịch trấn phái_thượng.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_932"] = new GoodsLook { Name = "Thiên Âm Trấn Hồn Khúc-trung", Kind = "Thần bí", Desc = "Nga My Tục Gia Mật tịch trấn phái_trung.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_933"] = new GoodsLook { Name = "Thiên Âm Trấn Hồn Khúc-hạ", Kind = "Thần bí", Desc = "Nga My Tục Gia Mật tịch trấn phái_hạ.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_934"] = new GoodsLook { Name = "Giáng Long Thập Bát Chưởng-thượng", Kind = "Thần bí", Desc = "Cái Bang Tĩnh y Mật tịch trấn phái_thượng.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_935"] = new GoodsLook { Name = "Giáng Long Thập Bát Chưởng-trung", Kind = "Thần bí", Desc = "Cái Bang Tĩnh y Mật tịch trấn phái_trung.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_936"] = new GoodsLook { Name = "Giáng Long Thập Bát Chưởng-hạ", Kind = "Thần bí", Desc = "Cái Bang Tĩnh y Mật tịch trấn phái_hạ.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_937"] = new GoodsLook { Name = "Đả Cẩu Côn Trận-thượng", Kind = "Thần bí", Desc = "Cái Bang Ô Y Mật tịch trấn phái_thượng.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_938"] = new GoodsLook { Name = "Đả Cẩu Côn Trận-trung", Kind = "Thần bí", Desc = "Cái Bang Ô Y Mật tịch trấn phái_trung.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_939"] = new GoodsLook { Name = "Đả Cẩu Côn Trận-hạ", Kind = "Thần bí", Desc = "Cái Bang Ô Y Mật tịch trấn phái_hạ.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_940"] = new GoodsLook { Name = "Vô Thượng Thái Cực Kiếm-thượng", Kind = "Thần bí", Desc = "Võ Đang Đạo Gia Mật tịch trấn phái_thượng.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_941"] = new GoodsLook { Name = "Vô Thượng Thái Cực Kiếm-trung", Kind = "Thần bí", Desc = "Võ Đang Đạo Gia Mật tịch trấn phái_trung.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_942"] = new GoodsLook { Name = "Vô Thượng Thái Cực Kiếm-hạ", Kind = "Thần bí", Desc = "Võ Đang Đạo Gia Mật tịch trấn phái_hạ.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_943"] = new GoodsLook { Name = "Thái Cực Thần Công-thượng", Kind = "Thần bí", Desc = "Võ Đang Tục Gia Mật tịch trấn phái_thượng.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_944"] = new GoodsLook { Name = "Thái Cực Thần Công-trung", Kind = "Thần bí", Desc = "Võ Đang Tục Gia Mật tịch trấn phái_trung.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_945"] = new GoodsLook { Name = "Thái Cực Thần Công-hạ", Kind = "Thần bí", Desc = "Võ Đang Tục Gia Mật tịch trấn phái_hạ.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_946"] = new GoodsLook { Name = "Liên Hoàn Toàn Long Thương-thượng", Kind = "Thần bí", Desc = "Dương Môn Thương Kỵ Mật tịch trấn phái_thượng.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_947"] = new GoodsLook { Name = "Liên Hoàn Toàn Long Thương-trung", Kind = "Thần bí", Desc = "Dương Môn Thương Kỵ Mật tịch trấn phái_trung.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_948"] = new GoodsLook { Name = "Liên Hoàn Toàn Long Thương-hạ", Kind = "Thần bí", Desc = "Dương Môn Thương Kỵ Mật tịch trấn phái_hạ.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_949"] = new GoodsLook { Name = "Bá Vương Tường Phụng Tiễn-thượng", Kind = "Thần bí", Desc = "Dương Môn Cung Kỵ Mật tịch trấn phái_thượng.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_950"] = new GoodsLook { Name = "Bá Vương Tường Phụng Tiễn-trung", Kind = "Thần bí", Desc = "Dương Môn Cung Kỵ Mật tịch trấn phái_trung.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_951"] = new GoodsLook { Name = "Bá Vương Tường Phụng Tiễn-hạ", Kind = "Thần bí", Desc = "Dương Môn Cung Kỵ Mật tịch trấn phái_hạ.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_952"] = new GoodsLook { Name = "Vô ảnh Ma Cổ-thượng", Kind = "Thần bí", Desc = "Ngũ Độc Cổ Sư Mật tịch trấn phái_thượng.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_953"] = new GoodsLook { Name = "Vô ảnh Ma Cổ-trung", Kind = "Thần bí", Desc = "Ngũ Độc Cổ Sư Mật tịch trấn phái_trung.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_954"] = new GoodsLook { Name = "Vô ảnh Ma Cổ-hạ", Kind = "Thần bí", Desc = "Ngũ Độc Cổ Sư Mật tịch trấn phái_hạ.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_955"] = new GoodsLook { Name = "Vô Thiên Ma Công-thượng", Kind = "Thần bí", Desc = "Ngũ Độc Tà Hiệp Mật tịch trấn phái_thượng.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_956"] = new GoodsLook { Name = "Vô Thiên Ma Công-trung", Kind = "Thần bí", Desc = "Ngũ Độc Tà Hiệp Mật tịch trấn phái_trung.", Art = "jx2goods:76", Quality = 4 },
+            ["tan_quyen_957"] = new GoodsLook { Name = "Vô Thiên Ma Công-hạ", Kind = "Thần bí", Desc = "Ngũ Độc Tà Hiệp Mật tịch trấn phái_hạ.", Art = "jx2goods:76", Quality = 4 },
+            [BossSuMon.SO_TAY] = new GoodsLook { Name = "Sổ tay chế tạo vũ khí", Kind = "Thần bí", Desc = "Ghi lại phương pháp chế tạo vũ khí thượng đẳng.", Art = "jx2goods:77", Quality = 3 },
         };
 
         /// <summary>
@@ -328,7 +381,9 @@ namespace LacKiem.Data
         public static string MatTichArt(int tier) => tier >= 0 && tier < MAT_TICH_LOOKS.Length ? MAT_TICH_LOOKS[tier].Art : null;
 
         /// <summary>Món của GOODS_LOOKS giữ nguyên tên dài của JX2 (hai rương Sao chép Kiếm Đãng Yến Vân), ShopTests miễn luật tên 2 đến 4 chữ</summary>
-        public static readonly string[] JX2_LONG_NAME = { "bao_ruong_kd_ib", "bao_ruong_kd", TrangBiBo.HB_TRONG, TrangBiBo.HB_DAY, TrangBiBoCt.TUI_TTTT, TrangBiBoCt.CUU_THIEN, TrangBiBoCt.BKHB_TRONG, TrangBiBoCt.DINH_HON, TrangBiBoCt.NGAN_PHIEU };
+        public static readonly string[] JX2_LONG_NAME = { "bao_ruong_kd_ib", "bao_ruong_kd", TrangBiBo.HB_TRONG, TrangBiBo.HB_DAY, TrangBiBoCt.TUI_TTTT, TrangBiBoCt.CUU_THIEN, TrangBiBoCt.BKHB_TRONG, TrangBiBoCt.DINH_HON, TrangBiBoCt.NGAN_PHIEU,
+            // Túi tùy thân của bảy boss sư môn, tàn quyển trấn phái, Sổ tay chế tạo vũ khí: tên, lời dẫn nguyên của other.txt, quest.txt
+            "tui_thanh_thu", "tui_huyen_chan", "tui_duong_dien_duc", "tui_duong_hy", "tui_hoang_chinh_nhat", "tui_co_mac", "tui_tue_minh", BossSuMon.SO_TAY };
 
         /// <summary>Dữ liệu hiển thị của một món hàng theo id tranh: tra GOODS_LOOKS rồi tới bìa mật tịch; không có thì null</summary>
         static readonly System.Collections.Generic.Dictionary<string, GoodsLook> horseLooks = new System.Collections.Generic.Dictionary<string, GoodsLook>();

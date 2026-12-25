@@ -138,8 +138,10 @@ namespace LacKiem.Runtime
             G = new Game(c, seed);
             // Giang hồ 100 người chơi ảo (Sim/Game.GiangHo.cs): chỉ bật trong game, sim và test để tắt; số bot hiện thân theo mức đồ họa
             G.GhOn = true; G.GhViewCap = Quality.Low ? 10 : 24; G.OffViewCap = Quality.Low ? 12 : 36; G.GhChatK = GhChat;
-            // Boss thế giới hai đợt mỗi ngày theo giờ thật (Sim/Game.WorldBoss.cs): như giang hồ, chỉ bật trong game
+            // Boss thế giới hai đợt mỗi ngày theo giờ thật (Sim/Game.WorldBoss.cs), boss sư môn 10 giờ, 22 giờ (Sim/Game.BossSuMon.cs): như giang
+            // hồ, chỉ bật trong game
             G.WbOn = true;
+            G.BsmOn = true;
             B = new BotT(G);
             G.Events.Clear();
             c.Epoch = Math.Max(c.Epoch, now);

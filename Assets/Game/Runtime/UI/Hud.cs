@@ -362,7 +362,7 @@ namespace LacKiem.Runtime
             if (bannerT > 0 && (bannerT -= dt) <= 0) bannerBox.style.display = DisplayStyle.None;
             if (toastT > 0 && (toastT -= dt) <= 0) toast.style.display = DisplayStyle.None;
             Overlay(g, dt, al);
-            ChatFrame(g); DungeonFrame(g); PartyFrame(g); WorldBossFrame(g);
+            ChatFrame(g); DungeonFrame(g); PartyFrame(g); WorldBossFrame(g); BossSuMonFrame(g);
             CastFrame(g, dt, al);
             FrameFast(g, dt);
             hudT += dt; if (hudT < 0.1f) return; hudT = 0;
@@ -724,6 +724,29 @@ namespace LacKiem.Runtime
                 }
                 // Hỏa Phụng Tử: nâng Lôi Hổ đang mặc lên Hỏa Phụng, nâng vũ khí Hỏa Phụng; đổi vũ khí ở nút cửa hàng
                 if (npcId == TrangBiBoCt.HPT_NPC && CtUpBox(true) == 0) Say("Mặc trang bị Lôi Hổ +7 (trang sức không cần) để nâng lên Hỏa Phụng; tỉ lệ 10%, trang sức 5%, trượt thì món giữ nguyên và được 1 Hỏa Phụng Tinh Hoa.");
+                // Đặc sứ Võ Lâm (Dương Châu): báo danh thí luyện boss sư môn (Game.BsmSign), giới thiệu bảy cao thủ, chỗ ra, giờ ra, cách nhận thưởng
+                if (npcId == BossSuMon.NPC)
+                {
+                    Say(BossSuMon.SAY_INTRO);
+                    if (g.BsmSigned) Say("Hôm nay đã báo danh. " + (g.BsmChestToday ? "Hôm nay đã nhận Túi cao thủ." : "Hạ được một vị cao thủ thì mở được một Túi cao thủ quanh chỗ người đó gục."));
+                    else
+                    {
+                        var sw = g.BsmSignWhy();
+                        body.Add(Btn("Ta muốn báo danh tham gia thí luyện", () => { if (!g.BsmSign()) { npcSay = g.BsmSignWhy(); npcRev = -1; } }, sw == null ? "#2d3a22" : "#3a2a1a"));
+                        if (sw != null) Say(sw);
+                    }
+                    Say(BossSuMon.SAY_INFO);
+                    var sb = new System.Text.StringBuilder();
+                    foreach (var bb in BossSuMon.BOSSES)
+                    {
+                        var lv = g.Bsm?.Bosses.Find(x => x.Boss == bb);
+                        string st = lv == null ? "" : lv.Status == "live" ? " (đang ở đó)" : lv.Status == "dead" ? " (đã bị " + lv.Killer + " hạ)" : " (đã rời đi)";
+                        sb.Append(sb.Length > 0 ? "; " : "").Append(bb.Title).Append(' ').Append(bb.Name).Append(" ở ").Append(bb.MapName).Append(st);
+                    }
+                    Say(sb + ".");
+                    if (g.Bsm == null) { double nm = BossSuMon.DayMin(BossSuMon.NextStart(c.Epoch)); Say($"Đợt tới: {(int)(nm / 60):00}:{(int)(nm % 60):00}."); }
+                    Say(BossSuMon.SAY_PRIZE);
+                }
                 // Cửa hàng trang bị JX2 của NPC (Data/Jx2Shops): vũ khí, y phục, trang sức; Sứ giả môn phái bán đồ sư môn của phái; NPC báo danh đổi thưởng chiến trường
                 var shop = g.ShopOf(npcId);
                 if (shop != null && Jx2Items.Loaded) { var sid = npcId; body.Add(Btn(shop.Id.StartsWith("sect:") ? "Cửa hàng sư môn" : shop.Id.StartsWith("ct:") ? "Đổi thưởng chiến trường" : shop.Id.StartsWith("hp:") ? "Đổi vũ khí Hỏa Phụng" : "Mua hàng", () => { CloseNpc(); NpcShopPanel.NpcId = sid; Panels?.Open("shop-npc"); }, "#2d3a22")); }
@@ -1143,6 +1166,7 @@ namespace LacKiem.Runtime
                 bool boss = m.Def?.Boss == true, focus = g.Order != null && g.Order.Target == m.Id || app.View.Hover == m.Id;
                 // Hộp, rương quanh xác boss thế giới là vật: chỉ tên, không cấp, không thanh máu
                 if (g.WbIsBox(m)) { PutTag(w, m.Name, m.Def == WorldBoss.BIG_MOB ? "#ffd75a" : "#f4efe2", 1, 1, false); continue; }
+                if (g.BsmIsChest(m)) { PutTag(w, m.Name, "#9fd8ff", 1, 1, false); continue; }
                 // NPC phe ta, vật trong Kiếm Đãng Yến Vân: chỉ tên
                 if (g.YvIsNpc(m)) { PutTag(w, m.Name, "#9ff0c4", 1, 1, false); continue; }
                 PutTag(w, $"{m.Name} {Fmt.Num(m.Lvl)}", boss ? "#ffcf3d" : m.Elite == true ? "#ffb070" : focus ? "#fff2c0" : "#f4efe2", m.Hp, m.St.HpMax, true);

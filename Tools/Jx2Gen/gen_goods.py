@@ -155,6 +155,11 @@ GOODS += [
     ('phi_yen_thach', r'\image\item\other\非烟石_80.spr', 'Phi Yên Thạch'),
     ('thien_quai_thach', r'\image\item\other\tianguashia0.spr', 'Thiên Quái Thạch'),
     ('hoa_phung_tinh_hoa', r'\image\item\other\大力火种.spr', 'Hỏa Phụng Tinh Hoa'),
+    # Boss sư môn (Data/BossSuMon.cs), ô 75: bảy Túi tùy thân 2/1/958-964 dùng chung tranh coll_038a0 (other.txt dòng 820-826)
+    ('tui_tuy_than_bsm', r'\image\item\other\coll_038a0.spr', 'Túi tùy thân'),
+    # ô 76: 42 tàn quyển trấn phái 2/1/916-957 chung tranh coll_105a0 (other.txt 778-819); ô 77: Sổ tay chế tạo vũ khí 2/0/397 (quest.txt 379)
+    ('tan_quyen', r'\image\item\other\coll_105a0.spr', 'Tàn quyển trấn phái'),
+    ('so_tay_che_tao_vu_khi', r'\image\item\other\secr_037a0.spr', 'Sổ tay chế tạo vũ khí'),
 ]
 
 

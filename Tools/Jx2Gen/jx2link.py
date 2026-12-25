@@ -774,6 +774,17 @@ def tangkiem(maps, npcs):
         if p is not None:
             npcs.append({'id': 'jx100_hpt', 'name': 'Hỏa Phụng Tử', 'zh': '火凤子', 'role': 'hoaphungtu', 'map': 100, 'x': p[0], 'y': p[1],
                          'model': hpt_model, 'scale': 1.0, 'female': False})
+    # Đặc sứ Võ Lâm (autoexec.lua: mẫu Võ Lâm Minh Chủ1 职能武林盟主1, Dương Châu 150 (1705, 3173)): báo danh thí luyện boss sư môn
+    # (Data/BossSuMon.cs). Model theo Jx2Npcs.BSM_DACSU (PETS của gen_npcs.py)
+    md = re.search(r'BSM_DACSU = "([^"]+)"', npc_cs); ds_model = md.group(1) if md else None
+    m = maps.get(150)
+    if m is not None:
+        geo = W.Geo(m.d['pw'], m.d['ph'])
+        used = {(int(q['x']), int(q['y'])) for q in npcs if q['map'] == 150}
+        p = free_spot(m, W.cell_sim(geo, m.d['rect'], 1705, 3173), used)
+        if p is not None:
+            npcs.append({'id': 'jx150_dsvl', 'name': 'Đặc sứ Võ Lâm', 'zh': '武林盟主特使', 'role': 'dacsuvolam', 'map': 150, 'x': p[0], 'y': p[1],
+                         'model': ds_model, 'scale': 1.0, 'female': False})
     L = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/jx2world.py link --batch 3 (Tools/Jx2Gen/jx2link.py, hàm tangkiem).',
          '// Điểm quái các ải Tàng Kiếm Sơn Trang từ settings/藏剑山庄/spawner/cangjian_spawner.txt của server JX2, đổi ra ô sim của map ải.',
          'namespace LacKiem.Data', '{',

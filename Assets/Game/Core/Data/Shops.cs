@@ -255,7 +255,9 @@ namespace LacKiem.Data
             // Cổ Linh Thạch: dùng là mở cửa hàng đổi sư môn bộ 4, 5
             || id == TrangBiBo.CO_LINH
             // Nguyên liệu chiến trường dùng được: túi Thiên Thạch Tinh Thạch, Bạch Kim Hồng Bao, Hoàng Kim Đại Ngân Phiếu
-            || id == TrangBiBoCt.TUI_TTTT || id == TrangBiBoCt.BKHB_TRONG || id == TrangBiBoCt.BKHB || id == TrangBiBoCt.NGAN_PHIEU || id == TrangBiBoCt.CUU_THIEN;
+            || id == TrangBiBoCt.TUI_TTTT || id == TrangBiBoCt.BKHB_TRONG || id == TrangBiBoCt.BKHB || id == TrangBiBoCt.NGAN_PHIEU || id == TrangBiBoCt.CUU_THIEN
+            // Túi tùy thân của bảy boss sư môn mở ra một dòng thưởng
+            || BossSuMon.OfBag(id) != null;
         /// <summary>
         /// Món mở trang hành trang mở rộng thứ hai (vật phẩm 2/1/31527 "Mở rộng hành trang" của JX2: "Dùng xong sẽ mở trang hành trang mở rộng
         /// thứ hai"); tên, lời dẫn, tranh của agent thiết kế (Túi Không Đáy Lắm). Bán ở Ngự Các mục Thông Thiên cạnh món mở rộng rương
@@ -300,6 +302,7 @@ namespace LacKiem.Data
             if (id == TrangBiBoCt.BKHB) return "Nâng đồ Nguyên Soái chiến trường ở Học trò Thợ rèn Lưu. Dùng: lấy lại " + Js.Num(TrangBiBoCt.BKHB_VANG) + " vàng.";
             if (id == TrangBiBoCt.NGAN_PHIEU) return "Dùng: đổi " + Js.Num(TrangBiBoCt.NGAN_PHIEU_XU) + " Vật phẩm Xu.";
             if (id == TrangBiBoCt.CUU_THIEN) return "Dùng (một lần mỗi nhân vật): lên cấp " + Js.Num(TrangBiBoCt.CT_CAP) + ", " + Js.Num(TrangBiBoCt.CT_DANH_VONG) + " danh vọng, " + Js.Num(TrangBiBoCt.CT_SU_MON) + " điểm sư môn, " + Js.Num(TrangBiBoCt.CT_CONG_TRANG) + " công trạng (Đô Thống). Cũng là nguyên liệu nâng Lôi Hổ Nguyên Soái.";
+            if (BossSuMon.OfBag(id) != null) return "Dùng (đã vào lưu phái): mở ra một món, 30% là mật tịch trung cấp của phái boss; còn lại vũ khí cấp 76 của lưu phái mình kèm kinh nghiệm, đồ sư môn bộ 2, 3, tàn quyển trấn phái hay Sổ tay chế tạo vũ khí.";
             if (id == TrangBiBoCt.TTTT || id == TrangBiBoCt.DINH_HON || id == TrangBiBoCt.XU || id == TrangBiBoCt.THIEN_QUAI) return "Nguyên liệu nâng đồ chiến trường ở Học trò Thợ rèn Lưu (Tương Dương).";
             if (id == TrangBiBoCt.PHI_YEN) return "Chế Thiên Quái Thạch ở Học trò Thợ rèn Lưu, nâng đồ Nguyên Soái. Tách đồ Tàng Kiếm ở Thợ rèn Lưu để có.";
             if (id == TrangBiBoCt.TINH_HOA) return "Đổi vũ khí Hỏa Phụng ở Hỏa Phụng Tử (Tuyền Châu).";

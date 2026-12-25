@@ -17,6 +17,8 @@ namespace LacKiem.Sim
         /// <summary>Tay nghề PK của bot (0..1): hiếu chiến, chăm cày, cấp cao thì phản xạ nhanh, né nhiều, đón đầu trúng</summary>
         static double PcKnack(GhLive g) => Math.Min(1, 0.25 + 0.45 * g.Def.War + 0.2 * g.Def.Grind + Math.Min(0.1, g.S.Lvl / 900));
 
+        static double PcKnack(PcState s) => s.Knack >= 0 ? s.Knack : PcKnack(s.G);
+
         static bool Ctrl(Buff b) => b != null && (b.Stun == true || b.Root == true || Tr(b.Slow));
 
         /// <summary>Hệ số một lần tung (hệ số × tổng nhịp × số lần đánh của vùng) để so chiêu với nhau</summary>
@@ -115,7 +117,7 @@ namespace LacKiem.Sim
             if (sk.Kind == "blast")
             {
                 // Đón đầu: người chơi đang chạy thì nhắm chỗ nó sẽ tới lúc chiêu nổ, không quá tầm chiêu (tay nghề càng cao càng đón trúng)
-                double lead = a.CastDur * (sk.Impact ?? 0.45) * PcKnack(s.G) / dt;
+                double lead = a.CastDur * (sk.Impact ?? 0.45) * PcKnack(s) / dt;
                 tx += (p.X - p.Px) * lead; ty += (p.Y - p.Py) * lead;
                 double d = Dist(a.X, a.Y, tx, ty), max = sk.Range + 1;
                 if (d > max) { tx = a.X + (tx - a.X) / d * max; ty = a.Y + (ty - a.Y) / d * max; }
@@ -206,7 +208,7 @@ namespace LacKiem.Sim
                 // Đạn vừa phát từ chiêu đang canh thì giữ nguyên phản xạ và quyết định đã gieo
                 bool chain = s.Threat is Pending op && key is Projectile nq && nq.Skill?.Id == op.Sd.Id;
                 s.Threat = key;
-                if (!chain) { double k = PcKnack(s.G); s.React = GiangHo.PK_REACT + (1 - k) * GiangHo.PK_REACT_K; s.Stay = GhNext() >= GiangHo.PK_DODGE_P * k; }
+                if (!chain) { double k = PcKnack(s); s.React = GiangHo.PK_REACT + (1 - k) * GiangHo.PK_REACT_K; s.Stay = GhNext() >= GiangHo.PK_DODGE_P * k; }
             }
             s.React -= dt;
             if (s.Stay || s.React > 0 || hold || s.DodgeCd > 0 || go > GiangHo.PK_DODGE_MAX) return false;

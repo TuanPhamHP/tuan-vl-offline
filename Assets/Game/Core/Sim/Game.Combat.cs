@@ -1106,6 +1106,8 @@ namespace LacKiem.Sim
             if (a.Hp <= 0) return; var p = Player;
             // Hộp, rương quanh xác boss thế giới là vật, không nhận đòn
             if (Wb != null && WbIsBox(a)) return;
+            // Túi cao thủ quanh xác boss sư môn cũng là vật
+            if (Bsm != null && BsmIsChest(a)) return;
             // Linh Điêu không bị đánh (chủ dự án 24/12/2026 theo bản 2009); đang vô địch (Buff.Inv) thì không nhận sát thương
             if (a.Kind == "pet" && a.Name == Skills.PET_NAME) return;
             if (a.Buffs.Count > 0 && a.Buffs.Exists(b => b.Inv == true)) return;
@@ -1180,6 +1182,8 @@ namespace LacKiem.Sim
             {
                 // Boss thế giới: không kinh nghiệm, không rơi đồ, kết đợt ở Sim/Game.WorldBoss.cs (kể cả khi bot giang hồ ra đòn cuối)
                 if (IsWb(a)) { WbDie(a, src); return; }
+                // Boss sư môn: kinh nghiệm của mẫu, Túi tùy thân, Túi cao thủ quanh xác (Sim/Game.BossSuMon.cs)
+                if (IsBsm(a)) { BsmDie(a, src); return; }
                 // Quái do bot giang hồ hạ: người chơi không được gì
                 if (Pcs.Count > 0) { KsDone(a, src); if (PcOf(src) != null) { PcKillMob(a); return; } }
                 KillMob(a);
@@ -1424,6 +1428,8 @@ namespace LacKiem.Sim
             if (Duel != null && m.Id == Duel.MobId) { FoeTick(m, dt); return; }
             // Boss thế giới đã bị đánh: đánh bằng chiêu một phái như người chơi (Sim/Game.WorldBoss.cs); chưa ai đánh thì đứng như quái bị động
             if (Wb != null && IsWb(m) && WbBrain(m, dt)) return;
+            // Boss sư môn: bộ chiêu của phái boss, bộ não PK của người chơi ảo (Sim/Game.BossSuMon.cs)
+            if (Bsm != null && BsmBrain(m, dt)) return;
             var home = m.Home;
             if (m.Returning == true)
             {

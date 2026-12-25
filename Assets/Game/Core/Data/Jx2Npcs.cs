@@ -103,6 +103,9 @@ namespace LacKiem.Data
         /// <summary>Look.Model của HPT_NPC (昆仑副掌门新): thú nuôi, NPC, quái riêng của phó bản</summary>
         public const string HPT_NPC = "jx2:passby_088_088_088a:60";
 
+        /// <summary>Look.Model của BSM_DACSU (职能武林盟主1): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string BSM_DACSU = "jx2:passby_063_063_063a:60";
+
         /// <summary>MobDef của mọi quái có trong NpcSort của các map gốc (World.MOBS nối thêm). Id "jxm_&lt;dòng mẫu server&gt;"</summary>
         public static readonly List<MobDef> MOBS = new List<MobDef>
         {

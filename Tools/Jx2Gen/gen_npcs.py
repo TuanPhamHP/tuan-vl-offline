@@ -504,7 +504,9 @@ PETS = {'PET_LINHDIEU': '七彩貂', 'TK_SUGIA': '王安石', 'TK_CHO': '看门�
         # Boss sư môn (script/task/faction_boss, docs/thiet-ke/trang-bi-su-mon-chien-truong.md vòng 5): Thanh Thư, Huyền Chân, Dương Diên Đức,
         # Tuệ Minh, Đường Hỷ, Hoàng Chính Nhất, Cổ Mặc và Túi cao thủ; Hỏa Phụng Tử ở Tuyền Châu (mẫu Côn Lôn Tân Phó Chưởng Môn)
         'BSM_THANHTHU': '青书', 'BSM_HUYENCHAN': '玄真', 'BSM_DUONGDIENDUC': '杨延德', 'BSM_TUEMINH': '慧明', 'BSM_DUONGHY': '唐喜',
-        'BSM_HOANGCHINHNHAT': '黄正一', 'BSM_COMAC': '古墨', 'BSM_TUI': '高手的包裹', 'HPT_NPC': '昆仑副掌门新'}
+        'BSM_HOANGCHINHNHAT': '黄正一', 'BSM_COMAC': '古墨', 'BSM_TUI': '高手的包裹', 'HPT_NPC': '昆仑副掌门新',
+        # Đặc sứ Võ Lâm ở Dương Châu (báo danh boss sư môn, autoexec.lua: mẫu Võ Lâm Minh Chủ1)
+        'BSM_DACSU': '职能武林盟主1'}
 PET_LOOK = {}
 for const, dn in PETS.items():
     m, _ = look_model(dn)

@@ -44,6 +44,8 @@ namespace LacKiem.Sim
             public Pt DodgeTo; public double DodgeT, DodgeCd;
             public object Threat; public double React; public bool Stay;
             public double PrevD, Run;
+            /// <summary>Tay nghề PK cố định (0..1) cho người đánh không phải bot giang hồ (boss sư môn); âm là tính theo hồ sơ bot (PcKnack)</summary>
+            public double Knack = -1;
             /// <summary>Cướp quái: giờ (đồng hồ giang hồ) cân nhắc lần tới, giờ hết thời gian chờ sau lần cướp trước</summary>
             public double KsAt, KsCdUntil;
             /// <summary>Vòng 8: đang hôi trái cây người chơi (luật kẻ hôi trái, Game.Plant.cs); đang ra thu cây của mình</summary>
