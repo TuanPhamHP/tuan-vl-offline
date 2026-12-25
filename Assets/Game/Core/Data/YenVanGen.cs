@@ -1,6 +1,6 @@
 // TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/gen_yenvan.py
 // Kiếm Đãng Yến Vân: tọa độ server của map mẫu 8013 Trụy Long Sơn và map 300 Thành Đô (script/missions/jiandangyanyun/) đổi ra ô sim
-// (jx2world.cell_sim, chỗ đứng kéo về ô đi được gần nhất đi tới được từ điểm vào; bẫy giữ nguyên), và chỉ số các mẫu NPC của phó bản
+// (jx2world.cell_sim, đúng tọa độ server; lưới giữ mọi mảng có điểm server, jx2world.keep_islands), và chỉ số các mẫu NPC của phó bản
 // (settings/npcs.txt dòng 3165 tới 3225, script khởi tạo, npc_wuxing.txt; cùng luật gen_npcs.py).
 using System.Collections.Generic;
 
@@ -26,61 +26,61 @@ namespace LacKiem.Data
         /// <summary>Map của phó bản (mẫu 8013) và thành có Lạc Phi (map 300)</summary>
         public const string MAP = "jx8013", TOWN = "jx300";
         /// <summary>Điểm vào map phó bản (entryPos (1562, 3264)), chỗ hồi sinh ở khu chết (tDeathPos (1695, 3250))</summary>
-        public static readonly double[] ENTRY = { 41.5, 95.5 }, DEATH = { 86.5, 49.5 };
+        public static readonly double[] ENTRY = { 42, 99 }, DEATH = { 81.67, 50 };
         /// <summary>Lạc Phi ở Thành Đô (AddJDYYNpc (1792, 3565)) và chỗ ra khi rời phó bản (exitPos (1798, 3556))</summary>
         public static readonly double[] LAC_PHI = { 229.5, 240.5 }, EXIT = { 228.5, 235.5 };
         /// <summary>Chỗ đứng của đội ở đầu từng khu (tPlayerPos), chỉ số 0 là ải 1; ải 6 (Sao chép) chung khu ải 5</summary>
         public static readonly double[][] ZONE =
         {
-            new double[] { 58.5, 110.5 }, // ải 1, server (1580, 3317)
-            new double[] { 83.5, 140.5 }, // ải 2, server (1563, 3409)
-            new double[] { 141.5, 163.5 }, // ải 3, server (1614, 3510)
-            new double[] { 184.5, 165.5 }, // ải 4, server (1676, 3577)
-            new double[] { 229.5, 189.5 }, // ải 5, server (1707, 3680)
-            new double[] { 229.5, 189.5 }, // ải 6, server (1707, 3680)
+            new double[] { 65.67, 110.67 }, // ải 1, server (1580, 3317)
+            new double[] { 90.67, 147 }, // ải 2, server (1563, 3409)
+            new double[] { 141.33, 163.67 }, // ải 3, server (1614, 3510)
+            new double[] { 184.33, 165.33 }, // ải 4, server (1676, 3577)
+            new double[] { 229, 189.33 }, // ải 5, server (1707, 3680)
+            new double[] { 229, 189.33 }, // ải 6, server (1707, 3680)
         };
         /// <summary>Chỗ NPC theo khóa "&lt;nhân vật&gt;:&lt;pha&gt;" (tNpcPos; nhân vật như YenVan.NPC, pha "01_1" chuẩn bị ải 1, "01_2_2" chiến đấu)</summary>
         public static readonly Dictionary<string, double[]> NPC = new Dictionary<string, double[]>
         {
-            ["qy:01_1"] = new double[] { 58.5, 110.5 }, // server (1580, 3319)
-            ["smr:01_1"] = new double[] { 34.5, 101.5 }, // server (1553, 3255)
-            ["zr:01_2_2"] = new double[] { 83.5, 107.5 }, // server (1586, 3336)
-            ["zr:06_2_2"] = new double[] { 230.5, 200.5 }, // server (1692, 3699)
-            ["tny:02_1"] = new double[] { 83.5, 140.5 }, // server (1559, 3415)
-            ["yy:02_2_2"] = new double[] { 89.5, 167.5 }, // server (1557, 3431)
-            ["yy:06_2_2"] = new double[] { 235.5, 204.5 }, // server (1695, 3712)
-            ["lwq:03_1"] = new double[] { 152.5, 165.5 }, // server (1629, 3529)
-            ["syy:03_2_2"] = new double[] { 153.5, 173.5 }, // server (1617, 3543)
-            ["syy:06_2_2"] = new double[] { 236.5, 199.5 }, // server (1702, 3706)
-            ["shx:03_2_2"] = new double[] { 152.5, 165.5 }, // server (1628, 3530)
-            ["shx:06_2_2"] = new double[] { 242.5, 203.5 }, // server (1706, 3720)
-            ["fj:03_2_2"] = new double[] { 146.5, 158.5 }, // server (1629, 3510)
-            ["fj:06_2_2"] = new double[] { 235.5, 204.5 }, // server (1695, 3712)
-            ["smmf:04_1"] = new double[] { 185.5, 164.5 }, // server (1679, 3576)
-            ["sl:04_1"] = new double[] { 194.5, 164.5 }, // server (1692, 3591)
-            ["sl:06_2_2"] = new double[] { 244.5, 205.5 }, // server (1705, 3727)
-            ["tbh:04_2_2"] = new double[] { 201.5, 180.5 }, // server (1679, 3625)
-            ["tbh:06_2_2"] = new double[] { 234.5, 201.5 }, // server (1698, 3706)
-            ["lf:05_1"] = new double[] { 229.5, 189.5 }, // server (1708, 3681)
-            ["lf:06_1"] = new double[] { 229.5, 189.5 }, // server (1708, 3681)
-            ["lf:05_2_3"] = new double[] { 229.5, 189.5 }, // server (1708, 3681)
-            ["hy:05_2_1"] = new double[] { 232.5, 199.5 }, // server (1696, 3700)
-            ["hy:05_2_2"] = new double[] { 232.5, 199.5 }, // server (1696, 3700)
-            ["hy:05_2_3"] = new double[] { 232.5, 199.5 }, // server (1696, 3700)
-            ["hy:06_2_2"] = new double[] { 238.5, 201.5 }, // server (1703, 3712)
-            ["jjg:0"] = new double[] { 87.5, 43.5 }, // server (1706, 3245)
+            ["qy:01_1"] = new double[] { 66.33, 111.33 }, // server (1580, 3319)
+            ["smr:01_1"] = new double[] { 36, 99 }, // server (1553, 3255)
+            ["zr:01_2_2"] = new double[] { 74, 115 }, // server (1586, 3336)
+            ["zr:06_2_2"] = new double[] { 230.33, 200.67 }, // server (1692, 3699)
+            ["tny:02_1"] = new double[] { 91.33, 150.33 }, // server (1559, 3415)
+            ["yy:02_2_2"] = new double[] { 96, 156.33 }, // server (1557, 3431)
+            ["yy:06_2_2"] = new double[] { 235.67, 204 }, // server (1695, 3712)
+            ["lwq:03_1"] = new double[] { 152.67, 165 }, // server (1629, 3529)
+            ["syy:03_2_2"] = new double[] { 153.33, 173.67 }, // server (1617, 3543)
+            ["syy:06_2_2"] = new double[] { 236, 199.67 }, // server (1702, 3706)
+            ["shx:03_2_2"] = new double[] { 152.67, 165.67 }, // server (1628, 3530)
+            ["shx:06_2_2"] = new double[] { 242, 203 }, // server (1706, 3720)
+            ["fj:03_2_2"] = new double[] { 146.33, 158.67 }, // server (1629, 3510)
+            ["fj:06_2_2"] = new double[] { 235.67, 204 }, // server (1695, 3712)
+            ["smmf:04_1"] = new double[] { 185, 164 }, // server (1679, 3576)
+            ["sl:04_1"] = new double[] { 194.33, 164.67 }, // server (1692, 3591)
+            ["sl:06_2_2"] = new double[] { 244, 205.67 }, // server (1705, 3727)
+            ["tbh:04_2_2"] = new double[] { 201.33, 180.33 }, // server (1679, 3625)
+            ["tbh:06_2_2"] = new double[] { 234.67, 201 }, // server (1698, 3706)
+            ["lf:05_1"] = new double[] { 229.67, 189.33 }, // server (1708, 3681)
+            ["lf:06_1"] = new double[] { 229.67, 189.33 }, // server (1708, 3681)
+            ["lf:05_2_3"] = new double[] { 229.67, 189.33 }, // server (1708, 3681)
+            ["hy:05_2_1"] = new double[] { 232, 199.67 }, // server (1696, 3700)
+            ["hy:05_2_2"] = new double[] { 232, 199.67 }, // server (1696, 3700)
+            ["hy:05_2_3"] = new double[] { 232, 199.67 }, // server (1696, 3700)
+            ["hy:06_2_2"] = new double[] { 238.33, 201.33 }, // server (1703, 3712)
+            ["jjg:0"] = new double[] { 83.67, 44.67 }, // server (1706, 3245)
         };
         /// <summary>Năm điểm Người thần bí đi qua ở cảnh mở ải 1 (tstage01.lua)</summary>
-        public static readonly double[] SMR_PATH = { 49.5, 99.5, 54.5, 102.5, 57.5, 108.5, 58.5, 109.5, 60.5, 101.5 };
+        public static readonly double[] SMR_PATH = { 47.33, 102.33, 54.67, 104.33, 59, 106.67, 62.33, 106.67, 63, 104.67 };
         /// <summary>Chỗ bị đẩy về khi giẫm bẫy theo ải (tTrapResetPos)</summary>
         public static readonly Dictionary<int, double[]> TRAP_RESET = new Dictionary<int, double[]>
         {
-            [1] = new double[] { 83.5, 107.5 },
-            [2] = new double[] { 89.5, 167.5 },
-            [3] = new double[] { 153.5, 165.5 },
-            [4] = new double[] { 192.5, 165.5 },
-            [5] = new double[] { 239.5, 201.5 },
-            [6] = new double[] { 239.5, 201.5 },
+            [1] = new double[] { 74.33, 114.67 },
+            [2] = new double[] { 97.33, 154.33 },
+            [3] = new double[] { 153, 165.33 },
+            [4] = new double[] { 192.67, 165 },
+            [5] = new double[] { 239.33, 201 },
+            [6] = new double[] { 239.33, 201 },
         };
         /// <summary>Bẫy chặn lối ra vào khu theo ải (tTrapPoints): mỗi bẫy bốn số x1, y1, x2, y2 (ô sim, không kéo về ô đi được)</summary>
         public static readonly Dictionary<int, double[]> TRAP = new Dictionary<int, double[]>
@@ -92,22 +92,22 @@ namespace LacKiem.Data
             [5] = new double[] { 222.67, 175.67, 230.67, 186.33, 226.67, 185.67, 225.33, 174.33 },
             [6] = new double[] { 222.67, 175.67, 230.67, 186.33, 226.67, 185.67, 225.33, 174.33 },
         };
-        /// <summary>Điểm cố định của kịch bản từng ải (khóa "&lt;ải&gt;:&lt;bảng&gt;", từng cặp x, y ô sim kéo về ô đi được, đi thẳng tới được từ giữa khu ải): BZH Bất Tri Hỏa, YHCS chỗ ra
+        /// <summary>Điểm cố định của kịch bản từng ải (khóa "&lt;ải&gt;:&lt;bảng&gt;", từng cặp x, y ô sim đúng tọa độ server): BZH Bất Tri Hỏa, YHCS chỗ ra
         /// Hộ Tống Hắc Dầu, CENTER chỗ Chúc Dung đứng khi Dục Hỏa Trùng Sinh; HG Hắc Quan, CH Thương Hỏa, HY Quạ Đen (ải 2) hay Kiến Đen (ải 3);
         /// BYJ Bát Vân Kiếm; FOL hoa hồng, JP Kim Bài, XM bản sao thủ tọa (ải 5)</summary>
         public static readonly Dictionary<string, double[]> POINTS = new Dictionary<string, double[]>
         {
-            ["1:BZH"] = new double[] { 57.5, 101.5, 83.5, 107.5, 83.5, 107.5, 88.5, 110.5, 87.5, 109.5, 94.5, 116.5, 75.5, 99.5, 73.5, 98.5, 82.5, 105.5, 83.5, 107.5, 83.5, 107.5 },
-            ["1:YHCS"] = new double[] { 57.5, 101.5, 83.5, 107.5, 95.5, 131.5, 95.5, 131.5, 94.5, 116.5, 82.5, 105.5, 71.5, 96.5, 58.5, 100.5 },
-            ["2:HG"] = new double[] { 80.5, 158.5, 88.5, 167.5, 94.5, 169.5, 97.5, 170.5, 114.5, 172.5, 80.5, 158.5, 97.5, 170.5, 72.5, 153.5 },
-            ["2:CH"] = new double[] { 94.5, 169.5, 97.5, 170.5, 94.5, 169.5, 80.5, 158.5, 80.5, 158.5 },
-            ["2:HY"] = new double[] { 94.5, 169.5, 97.5, 170.5, 94.5, 169.5, 80.5, 158.5, 80.5, 158.5, 97.5, 170.5, 72.5, 153.5, 94.5, 169.5, 97.5, 170.5 },
-            ["3:HY"] = new double[] { 147.5, 137.5, 146.5, 146.5, 157.5, 151.5, 147.5, 161.5, 161.5, 163.5, 164.5, 176.5, 149.5, 175.5, 154.5, 188.5, 157.5, 181.5 },
-            ["4:BYJ"] = new double[] { 194.5, 172.5, 200.5, 171.5, 201.5, 162.5, 192.5, 155.5, 185.5, 157.5, 196.5, 153.5, 207.5, 165.5, 204.5, 173.5 },
-            ["5:FOL"] = new double[] { 231.5, 208.5, 236.5, 204.5, 241.5, 218.5, 237.5, 208.5, 241.5, 204.5, 241.5, 211.5, 240.5, 205.5, 244.5, 214.5 },
-            ["5:JP"] = new double[] { 226.5, 196.5, 233.5, 203.5, 229.5, 209.5, 236.5, 202.5, 241.5, 203.5, 251.5, 204.5, 252.5, 211.5, 250.5, 197.5 },
-            ["5:XM"] = new double[] { 226.5, 196.5, 233.5, 203.5, 229.5, 209.5, 236.5, 202.5, 241.5, 203.5, 251.5, 204.5, 252.5, 211.5, 250.5, 197.5, 224.5, 202.5, 252.5, 210.5, 254.5, 202.5, 232.5, 211.5, 230.5, 187.5, 230.5, 187.5, 224.5, 202.5 },
-            ["1:CENTER"] = new double[] { 83.5, 107.5 },
+            ["1:BZH"] = new double[] { 67.33, 117.67, 67.67, 124, 75.33, 125, 81.67, 119.33, 84.67, 113, 87.33, 121.67, 73, 102, 67.33, 105.67, 75, 110, 71.33, 115, 67.67, 130 },
+            ["1:YHCS"] = new double[] { 63, 118.67, 65, 128.67, 73.67, 130.67, 85, 127.33, 90.67, 119.67, 80, 106.33, 69, 99.33, 63.67, 104 },
+            ["2:HG"] = new double[] { 88, 151.67, 89, 161.33, 95.67, 164.67, 102, 162.33, 109, 154.67, 102.67, 142.33, 102.67, 157.67, 81, 148.67 },
+            ["2:CH"] = new double[] { 98.33, 162.67, 104.67, 157, 102.67, 147.67, 94, 151.67, 87.67, 154 },
+            ["2:HY"] = new double[] { 98.33, 162.67, 104.67, 157, 102.67, 147.67, 94, 151.67, 87.67, 154, 102.67, 157.67, 81, 148.67, 95.67, 164.67, 102, 162.33 },
+            ["3:HY"] = new double[] { 147.33, 137, 146.67, 146.33, 157.33, 151, 147.67, 161.33, 161, 163.33, 164, 176.33, 149.67, 175.33, 154, 188.33, 157, 181.33 },
+            ["4:BYJ"] = new double[] { 194, 172.33, 200.33, 171.33, 201.67, 162.67, 192, 155.67, 185.33, 157.67, 196.67, 153.67, 207.33, 165, 204.33, 173.33 },
+            ["5:FOL"] = new double[] { 231, 208, 236.33, 204, 241, 218, 237.67, 208, 241, 204.67, 241, 211.33, 240, 205.67, 244.33, 214.67 },
+            ["5:JP"] = new double[] { 226.33, 196.67, 233.33, 203.67, 229.67, 209.33, 236.33, 202.67, 241.33, 203, 251, 204.67, 252.67, 211, 250, 197.67 },
+            ["5:XM"] = new double[] { 226.33, 196.67, 233.33, 203.67, 229.67, 209.33, 236.33, 202.67, 241.33, 203, 251, 204.67, 252.67, 211, 250, 197.67, 224.67, 202.33, 252, 210.33, 254.33, 202.67, 232.67, 211.67, 230.67, 187.67, 230.67, 187.67, 224.67, 202.33 },
+            ["1:CENTER"] = new double[] { 74.67, 114.33 },
         };
         /// <summary>Mẫu của 15 bản sao thủ tọa Tâm Ma Huyễn Tượng theo thứ tự POINTS["5:XM"] (tstage05.lua tNpcList_XM)</summary>
         public static readonly string[] XM_MOB = { "Thiếu Lâm Võ Tăng Thủ Tọa", "Thiếu Lâm Thiền Tăng Thủ Tọa", "Thiếu Lâm Tục Gia Thủ Tọa", "Võ Đang Đạo Gia Thủ Tọa", "Võ Đang Tục Gia Thủ Tọa", "Đường Môn Thủ Tọa", "Cái Bang Tịnh Y Thủ Tọa", "Cái Bang Ô Y Thủ Tọa", "Nga My Tục Gia Thủ Tọa", "Ngũ Độc Cổ Sư Thủ Tọa", "Minh Giáo Huyết Nhân Thủ Tọa", "Minh Giáo Trận Binh Thủ Tọa", "Minh Giáo Thánh Chiến Thủ Tọa", "Côn Lôn Thiên Sư Thủ Tọa", "Thúy Yên Vũ Tiên Thủ Tọa" };

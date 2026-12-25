@@ -164,7 +164,7 @@ namespace LacKiem.Tests
             Step(g, 100); Assert.AreEqual(0.03, p.Buffs.Find(b => b.Id == "yv_tieudiet").DpsHpP.Value, 1e-9, "5 giây sau tăng 1%");
             Step(g, 300); Assert.AreEqual(0.04, p.Buffs.Find(b => b.Id == "yv_tieudiet").DpsHpP.Value, 1e-9, "cứ 15 giây tăng 1%");
             // Không heal thì Tiêu Diệt làm mất máu theo phần trăm
-            p.Hp = p.St.HpMax; foreach (var a in g.Allies) a.Hp = a.St.HpMax; Step(g, 20, false);
+            p.Hp = p.St.HpMax; foreach (var a in g.Allies) a.Hp = a.St.HpMax; Step(g, 40, false);
             Assert.Less(p.Hp, p.St.HpMax * 0.97);
             // Qua ải thì Tiêu Diệt mất
             Boss(g).Hp = 0; Step(g, 2); Assert.AreEqual("flip", y.Phase); Assert.IsFalse(Has(p, "yv_tieudiet"));

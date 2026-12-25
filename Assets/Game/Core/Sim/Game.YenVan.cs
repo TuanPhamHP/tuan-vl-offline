@@ -268,7 +268,9 @@ namespace LacKiem.Sim
             y.PhaseLeft -= dt;
             if (y.Phase == "prep")
             {
-                if (y.PhaseLeft <= 0) LeaveDungeon("Đội trưởng thao tác quá giờ, phó bản đóng lại, cả đội được đưa về thành.");
+                if (y.PhaseLeft <= 0) { LeaveDungeon("Đội trưởng thao tác quá giờ, phó bản đóng lại, cả đội được đưa về thành."); return; }
+                // NPC dẫn đường mất (không nên có) thì dựng lại để đội trưởng còn mở được ải
+                if (MobAlive(y.GuideId) == null) { string g = YenVan.GUIDE[d.Stage]; y.GuideId = YvProp(d, g, YenVanGen.NPC.TryGetValue(g + ":0" + d.Stage + "_1", out var q) ? q : YenVanGen.ZONE[d.Stage - 1]).Id; }
                 return;
             }
             if (y.Phase == "flip")

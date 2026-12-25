@@ -253,7 +253,8 @@ def cell_sim(geo, rect, X, Y):
     return geo.sim(px, py)
 
 
-def walk_grid(geo, blk, W, H):
+def walk_grid(geo, blk, W, H, need=2):
+    """Ô game bị chặn khi từ need trong 5 điểm lấy mẫu rơi vào ô chặn JX2, ra ngoài map hay vào region không có tệp"""
     n = geo.n
     g = bytearray(n * n)
     offy = geo.offy
@@ -270,9 +271,9 @@ def walk_grid(geo, blk, W, H):
                     cx, cy = int(px // 32), int(py // 16)
                     if cx >= W or cy >= H or blk[cy * W + cx]:
                         c += 1
-                if c >= 2:
+                if c >= need:
                     break
-            g[row + x] = 1 if c >= 2 else 0
+            g[row + x] = 1 if c >= need else 0
     return g
 
 
@@ -368,6 +369,92 @@ def keep_court(g, n, pts, margin):
         if len(h) < 3 or near_hull(h, k % n + .5, k // n + .5, margin):
             out[k] = 0
     return out
+
+
+# Map phó bản Kiếm Đãng Yến Vân (mẫu 8013 Trụy Long Sơn) và Tàng Kiếm Sơn Trang (901–905), chủ dự án chốt 25/12/2026 "đánh ở giữa, theo
+# server": lưới chung (ô game chặn khi 2 trong 5 điểm mẫu rơi vào ô chặn JX2) làm mất cầu, lối đi hẹp một hai ô JX2 (ô game hình thoi phủ
+# chừng ba ô JX2 mỗi chiều), nên bệ giữa khu ải của Kiếm Đãng, bệ boss và các đảo của Liên Hoàn Sào (ải 4 Tàng Kiếm) tách thành mảng riêng
+# rồi bị largest(), keep_court() bỏ, điểm server bị kéo ra mép hay sang bên kia mặt nước. Các map này: ô game chặn khi từ 3 trong 5 điểm
+# mẫu bị chặn (đa số), mọi ô game có điểm server (người chơi, NPC, boss, quái, vật luật) mà chính ô server trống thì mở, rồi giữ mảng lớn nhất
+# cùng mọi mảng có điểm server (server dịch chuyển người chơi giữa các khu Kiếm Đãng, khu chết, điểm vào nên các khu đó có thể không nối nhau)
+SERVER_GRID = {8013, 901, 902, 903, 904, 905}
+
+
+def server_points(mid):
+    """Ô thế giới (X, Y) của mọi điểm server trên map phó bản mid (SERVER_GRID)"""
+    if mid == 8013:
+        import gen_yenvan
+        return gen_yenvan.server_points()
+    import jx2link
+    st = next((k for k, v in jx2link.TK_STAGE_MAP.items() if v == mid), None)
+    return jx2link.tk_points(st) if st is not None else []
+
+
+def keep_islands(g, n, pts):
+    """Giữ mảng ô trống lớn nhất cùng mọi mảng chứa một điểm của pts (tọa độ sim); điểm rơi vào ô chặn thì lấy ô trống gần nhất trong 2 ô"""
+    lab = [-1] * (n * n)
+    comps = []
+    for s0 in range(n * n):
+        if g[s0] or lab[s0] >= 0:
+            continue
+        cid = len(comps); comp = [s0]; lab[s0] = cid; i = 0
+        while i < len(comp):
+            k = comp[i]; i += 1; x, y = k % n, k // n
+            for kk, ok in ((k + 1, x + 1 < n), (k - 1, x > 0), (k + n, y + 1 < n), (k - n, y > 0)):
+                if ok and not g[kk] and lab[kk] < 0:
+                    lab[kk] = cid; comp.append(kk)
+        comps.append(comp)
+    if not comps:
+        return largest(g, n)
+    keep = {max(range(len(comps)), key=lambda c: len(comps[c]))}
+    for x, y in pts:
+        q = nearest_free(g, n, x, y, rmax=2)
+        if q is not None:
+            keep.add(lab[int(q[1]) * n + int(q[0])])
+    out = bytearray(b'\x01') * (n * n)
+    for c in keep:
+        for k in comps[c]:
+            out[k] = 0
+    return out
+
+
+LINK_MAX = 40
+
+
+def link_diag(g, n):
+    """
+    Mảnh ô trống nhỏ (dưới LINK_MAX ô, đoạn lối hẹp) chỉ chạm mảng lớn nhất ở góc chéo (lối hẹp chạy dọc trục thế giới thành bậc thang chéo
+    trên lưới hình thoi; tìm đường của game không cắt góc): mở một ô góc để nối. Khu riêng của server (khu chết, điểm vào Kiếm Đãng, chỉ tới
+    bằng dịch chuyển) lớn hơn nên giữ riêng dù chạm chéo
+    """
+    lab = [-1] * (n * n); comps = []
+    for s0 in range(n * n):
+        if g[s0] or lab[s0] >= 0:
+            continue
+        cid = len(comps); comp = [s0]; lab[s0] = cid; i = 0
+        while i < len(comp):
+            k = comp[i]; i += 1; x, y = k % n, k // n
+            for kk, ok in ((k + 1, x + 1 < n), (k - 1, x > 0), (k + n, y + 1 < n), (k - n, y > 0)):
+                if ok and not g[kk] and lab[kk] < 0:
+                    lab[kk] = cid; comp.append(kk)
+        comps.append(comp)
+    if len(comps) < 2:
+        return g
+    main = max(range(len(comps)), key=lambda c: len(comps[c]))
+    for c, comp in enumerate(comps):
+        if c == main or len(comp) >= LINK_MAX:
+            continue
+        done = False
+        for k in comp:
+            x, y = k % n, k // n
+            for dx, dy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+                a, b = x + dx, y + dy
+                if 0 <= a < n and 0 <= b < n and lab[b * n + a] == main and g[y * n + a] and g[b * n + x]:
+                    g[y * n + a] = 0; done = True
+                    break
+            if done:
+                break
+    return g
 
 
 def pack_bits(g):
@@ -487,8 +574,26 @@ def geo_one(C, T, TS, mid):
         nb += len(r['bios'])
     geo = Geo(nx * 512, ny * 512)
     n = geo.n
-    raw = walk_grid(geo, blk, W, H)
-    if mid in TK_COURT:
+    raw = walk_grid(geo, blk, W, H, 3 if mid in SERVER_GRID else 2)
+    if mid in SERVER_GRID:
+        pts = []
+        for X, Y in server_points(mid):
+            cx, cy = X - x0 * 16, Y - y0 * 32
+            p = cell_sim(geo, rect, X, Y); pts.append(p)
+            if 0 <= cx < W and 0 <= cy < H and not blk[cy * W + cx]:
+                raw[int(p[1]) * n + int(p[0])] = 0
+        g = keep_islands(raw, n, pts)
+        # Sân ải 2–4 Tàng Kiếm: bỏ ô ngoài bao lồi các điểm nới TK_MARGIN ô như keep_court (vùng ngoài tường sân cũng đi được)
+        if mid in TK_COURT:
+            h = hull(pts)
+            if len(h) >= 3:
+                for k in range(n * n):
+                    if not g[k] and not near_hull(h, k % n + .5, k // n + .5, TK_MARGIN):
+                        g[k] = 1
+                # cắt theo bao lồi có thể để lại mảnh trong bao không nối sân: lọc lại như trên
+                g = keep_islands(g, n, pts)
+        g = link_diag(g, n)
+    elif mid in TK_COURT:
         import jx2link
         g = keep_court(raw, n, [cell_sim(geo, rect, X, Y) for X, Y in jx2link.tk_points(TK_COURT[mid])], TK_MARGIN)
     else:

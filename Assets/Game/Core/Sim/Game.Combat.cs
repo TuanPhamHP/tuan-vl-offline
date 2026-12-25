@@ -1094,7 +1094,9 @@ namespace LacKiem.Sim
             // Linh Điêu không bị đánh (chủ dự án 24/12/2026 theo bản 2009); đang vô địch (Buff.Inv) thì không nhận sát thương
             if (a.Kind == "pet" && a.Name == Skills.PET_NAME) return;
             if (a.Buffs.Count > 0 && a.Buffs.Exists(b => b.Inv == true)) return;
-            // Kiếm Đãng Yến Vân: dấu Lôi Hống làm đòn kế tiếp của Dạ Oanh mất thêm phần sinh lực tối đa (Game.YenVan.Script.cs)
+            // Kiếm Đãng Yến Vân: NPC phe ta, vật bấm không nhận đòn (vùng chiêu còn sót của người chơi khi ải mới dựng NPC dẫn đường); dấu Lôi
+            // Hống làm đòn kế tiếp của Dạ Oanh mất thêm phần sinh lực tối đa (Game.YenVan.Script.cs)
+            if (Dungeon?.Yv != null && Dungeon.Props.Contains(a.Id)) return;
             if (!dot && v > 0 && a.Buffs.Count > 0 && Dungeon?.Yv?.Run != null) v += YvMarkHit(a, src);
             // Lôi đài đang đếm ngược: chưa ai đánh được ai
             if (Duel != null && Duel.Wait > 0 && (a == p || a.Id == Duel.MobId)) return;

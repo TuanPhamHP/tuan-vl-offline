@@ -106,7 +106,9 @@ namespace LacKiem.Tests
             Assert.IsTrue(g.InYenVan, "vẫn ở phó bản");
             Assert.AreEqual(-1, g.TkNear(out var kind)); Assert.IsNull(kind);
             Assert.IsFalse(g.CanNextStage); Assert.IsFalse(g.NextStage());
-            Assert.IsFalse(g.TkAuto()); Assert.IsNull(g.DungeonGoal());
+            // Bước chuẩn bị thiếu NPC dẫn đường thì TickYv dựng lại (vòng A10b), đích của auto là NPC đó chứ không theo luật Tàng Kiếm
+            Assert.IsFalse(g.TkAuto()); var gd = g.Mobs.Find(m => m.Id == g.Dungeon.Yv.GuideId); Assert.IsNotNull(gd, "NPC dẫn đường");
+            Assert.AreEqual(gd.X, g.DungeonGoal().X, 1e-9);
             Assert.AreEqual(YenVan.MISSION - 40 * DT, g.Dungeon.Yv.MissionLeft, 1e-6, "đếm 60 phút của cả phó bản");
         }
 

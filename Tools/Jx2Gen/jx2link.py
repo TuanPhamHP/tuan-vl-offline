@@ -726,6 +726,16 @@ def tk_points(stage):
     return pts + list(TK_POS.get(stage, []))
 
 
+def tk_spot(m, geo, X, Y):
+    """
+    Chỗ của một điểm server trên map ải Tàng Kiếm: đúng tọa độ server (cell_sim) khi ô đó đi được (lưới map ải theo jx2world.SERVER_GRID mở
+    mọi ô có điểm server mà ô server trống, chủ dự án chốt 25/12/2026), không thì ô đi được gần nhất (điểm server đặt trên ô chặn của chính
+    server, như một chỗ Lão bộc ải 3, một kiếm đài ải 5)
+    """
+    p = W.cell_sim(geo, m.d['rect'], X, Y)
+    return (round(p[0], 2), round(p[1], 2)) if m.free(int(p[0]), int(p[1])) else free_spot(m, p, set())
+
+
 def tangkiem(maps, npcs):
     rows = tk_spawner_rows()
     if rows is None:
@@ -759,21 +769,21 @@ def tangkiem(maps, npcs):
         geo = W.Geo(m.d['pw'], m.d['ph'])
         if m.entry: entry[st] = m.entry
         if st in TK_BOSS:
-            b = free_spot(m, W.cell_sim(geo, m.d['rect'], *TK_BOSS[st]), set())
+            b = tk_spot(m, geo, *TK_BOSS[st])
             if b: boss[st] = b
         out = []
         for r in rows:
             if int(r[2]) != st: continue
             kind = TK_KIND.get(r[5].strip())
             if kind is None: continue
-            p = free_spot(m, W.cell_sim(geo, m.d['rect'], int(r[3]), int(r[4])), set())
+            p = tk_spot(m, geo, int(r[3]), int(r[4]))
             if p is None: continue
             placed = int(r[0]) >= 10000
             out.append('new TkSpawn { Kind = "%s", X = %.1f, Y = %.1f, Placed = %s, Period = %s, Max = %s }' % (
                 kind, p[0], p[1], 'true' if placed else 'false', (r[8] if len(r) > 8 else '') or '0', (r[11] if len(r) > 11 else '') or '0'))
         spawns[st] = out
         if st in TK_POS:
-            pos[st] = [p for p in (free_spot(m, W.cell_sim(geo, m.d['rect'], X, Y), set()) for X, Y in TK_POS[st]) if p]
+            pos[st] = [p for p in (tk_spot(m, geo, X, Y) for X, Y in TK_POS[st]) if p]
         # Luống hoa ải 3: cụm trap của map ải gọi script Sứ giả Tàng Kiếm (ACT3_Trap: giẫm lên là đếm), ô sim và bán kính; trap ải 1
         # (ACT1_Trap, mai phục ở cổng) đã bị tắt trong script gốc nên không lấy
         tr = [t for t in m.d['traps'] if '藏剑使者' in (t.get('script') or '')]

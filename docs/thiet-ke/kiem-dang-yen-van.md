@@ -115,7 +115,7 @@ Server VN đòi Chuyển Sinh 7 cấp 90 (TransLevel từ 790). Agent code kiể
 
 ## 6. Chỗ agent code tự quyết [Đ]
 
-- Tọa độ server (map 8013 Trụy Long Sơn và map 300 Thành Đô) đổi sang ô sim bằng `jx2world.cell_sim` rồi kéo về ô đi được gần nhất (`Tools/Jx2Gen/gen_yenvan.py`, sinh `Core/Data/YenVanGen.cs`), như boss thế giới.
+- Tọa độ server của map 8013 Trụy Long Sơn đổi sang ô sim bằng `jx2world.cell_sim` và giữ đúng chỗ, không kéo đi đâu; điểm ở map 300 Thành Đô (Lạc Phi, chỗ ra) kéo về ô đi được gần nhất như các NPC thành (`Tools/Jx2Gen/gen_yenvan.py`, sinh `Core/Data/YenVanGen.cs`).
 - Phó bản dùng lại khung `DungeonState` của Tàng Kiếm với `Id` "yenvan" (vòng A2); phần riêng của Kiếm Đãng nằm ở `YvState` (`DungeonState.Yv`) và các hàm `Game.YenVan*.cs`, để Tàng Kiếm chạy y như cũ. Chỗ rẽ nhánh theo `Id` là map của ải (`DunMap`), ải cuối (`DunLast`), nhịp mỗi nhịp (`TickDungeon`), đích của auto (`DungeonGoal`), phần Tàng Kiếm của HUD và auto (`TkAuto`, `TkNear`).
 - Chỉ số boss, quái gọi đọc từ `npcs.json` của bộ giải nén (cùng nguồn với `gen_npcs.py`), kèm điểm Phá Địch, Vô Cụ, thủ ngũ hành từ script khởi tạo (`tzwj_boss.lua` cho bản Anh Hùng, `tzwj_fm.lua` cho bản Thường và Sao chép).
 
@@ -133,7 +133,7 @@ Vòng A6 tới A10 (kịch bản năm ải):
 - Đòn theo phần trăm sinh lực (Không Thiền, Xử Quyết) đi qua bước trừ máu chung nên khiên và nội lực gánh sát thương vẫn đỡ bớt; vô địch thì không mất.
 - Không Thiền không đưa boss ra khỏi map mà cho boss ẩn, vô địch, đứng choáng 3 giây rồi hiện lại.
 - Hộ Tống của Dục Hỏa đi theo đường đi được, tốc độ chỉnh để tới boss sau quãng chim bay chia 1 ô mỗi giây (server tốc 3 so với boss 20); điểm ra trùng chỗ boss thì bỏ. Đội và auto đánh Hộ Tống gần boss nhất.
-- Lưới sim của map 8013 chặn phần giữa mỗi khu ải (bệ đá rộng mà server vẫn cho đứng và đặt điểm lên đó), nên `gen_yenvan.py` kéo mỗi điểm kịch bản về ô gần nhất mà từ giữa khu ải đi thẳng tới được, không sang phía bên kia bệ hay ra ngoài bẫy. Điểm trên bệ dồn về mép bệ, có khi trùng nhau (hai Hắc Quan cùng chỗ, Bất Tri Hỏa nổ ở chỗ boss).
+- Lưới va chạm của map 8013 và các map ải Tàng Kiếm 901 tới 905 (vòng A10b, chủ dự án chốt 25/12/2026 "đánh ở giữa, theo server"). Lưới chung chặn ô game khi 2 trong 5 điểm mẫu rơi vào ô chặn của JX2, mà ô game hình thoi phủ chừng ba ô JX2 mỗi chiều, nên cầu và lối đi hẹp một hai ô JX2 biến mất; bệ giữa khu ải 1, ải 2 thành mảng riêng rồi bị bước giữ mảng lớn nhất chặn mất, điểm server bị kéo ra mép. Các map này giờ chặn ô game khi từ 3 trong 5 điểm mẫu bị chặn, mở mọi ô có điểm server mà chính ô server trống, giữ mảng lớn nhất cùng mọi mảng có điểm server (khu chết là mảng riêng, chỉ tới bằng hồi sinh và quay lại trận như server), và nối mảnh nhỏ dưới 40 ô chỉ chạm sân ở góc chéo (`jx2world.SERVER_GRID`, `keep_islands`, `link_diag`). Cả 136 điểm server đều đứng trên ô đi được, sân năm ải nối nhau, điểm vào nằm trong sân chung; lưới các map khác giống hệt trước **[Đ]**.
 - Nối Hắc Quan là đứng yên 1,5 giây (DoWait của server); quan đã có người nhận thì người khác không nối được. Bát Vân Kiếm bấm được nhiều lần tới khi hết giờ.
 - Thiên Vũ Bảo Luân quy về một trạng thái 300 giây giảm lực đánh 30% / 80% và chậm 20%. Hoa Đỏ, Lam quy về tăng lực đánh chung, hoa Vàng quy ra 50% / 125%. Thập Tự Tường (damage_reserved 60.000 trong 15 giây) quy ra 4.000 / 8.000 mỗi giây.
 - Lục Đạo Luân Hồi đánh người đứng trong 3,7 ô quanh người mang dấu cứ 3 giây một lần (đạn 1801 sống 54 khung), lần đầu sau 3 giây để kịp tản ra.
@@ -164,7 +164,7 @@ Vòng A6 tới A10 (kịch bản năm ải):
 | A14 | Thái Nhất quyển, tiệm Chiết Xung Xã đổi giá, danh vọng tách riêng | chưa |
 | A15 | Bản Anh Hùng đầy đủ và chế độ Sao chép | chưa |
 | A16, A17 | Auto và đồng đội theo cơ chế từng ải | phần cơ bản làm cùng A6 tới A10 |
-| A18 | Test đội 8 bot qua bản Thường, cân số, chụp soi | đã đo ở mục 9, chờ chốt hệ số máu |
+| A18 | Test không kẹt, không lỗi, chụp soi (không cân máu, chủ dự án chốt giữ máu server) | đã đo ở mục 9 |
 
 ## 8. Chỗ trong code
 
@@ -180,20 +180,30 @@ Vòng A6 tới A10 (kịch bản năm ải):
 | Model | `Tools/Jx2Gen/gen_npcs.py` (khối Kiếm Đãng Yến Vân), `Tools/Jx2Gen/yenvan_models.tsv`; thứ tự chạy `gen_yenvan.py`, `gen_npcs.py`, `gen_yenvan.py` |
 | Test | `Assets/Game/Tests/EditMode/YenVanTests.cs`, `YenVanScriptTests.cs` |
 
-## 9. Đo bản Thường (vòng A6 tới A10)
+## 9. Đo bản Thường (vòng A6 tới A10, đo lại ở A10b)
 
-Người chơi bật auto cùng 7 đồng đội bot, 8 lưu phái, đồ phẩm 3 cường hóa 7 theo cấp, chạy cả phó bản 60 phút. Số là giây chiến đấu của ải lúc qua, kèm số lần người chơi gục và số lần đồng đội gục trong ải đó.
+Chủ dự án chốt giữ đúng máu server cho cả bản Thường và Anh Hùng, `YenVan.HP_K` bằng 1 cho cả hai **[C]**. Đội người chơi cùng 7 bot cấp 95 tới 100, đồ phẩm 3 cường hóa 7, chưa qua được; phó bản là nội dung cho nhân vật có đồ tốt và Kim Xà, Văn Sức, Thương Hải Châu mạnh. A18 không cân máu, chỉ kiểm không kẹt, không lỗi.
 
-| Người chơi | Hệ số máu | Ải 1 | Ải 2 | Ải 3 | Ải 4 | Ải 5 |
+Người chơi bật auto cùng 7 đồng đội bot, 8 lưu phái, chạy cả phó bản 60 phút. Số đo lại sau A10b, khi trận đánh ở giữa sân như server.
+
+| Người chơi | Hệ số máu | Kết quả |
+|---|---|---|
+| Võ Đang cấp 95 | 1 (server) | ải 1 thua cả 11 lần trong 60 phút, boss xuống thấp nhất 37% (trung vị 74%), cả đội gây 17,8 nghìn sát thương mỗi giây lên boss, đồng đội gục 40 lần |
+| Võ Đang cấp 100 | 1 (server) | ải 1 thua 11 lần, thấp nhất 45% (trung vị 71%), 17,8 nghìn mỗi giây, đồng đội gục 68 lần |
+| Cái Bang cấp 95 | 1 (server) | ải 1 thua 11 lần, thấp nhất 42% (trung vị 73%), 19,5 nghìn mỗi giây, đồng đội gục 57 lần |
+
+Để soi kịch bản, hạ hệ số máu xuống 0,3 thì đội qua cả năm ải. Số là giây chiến đấu của ải lúc qua, kèm số lần người chơi gục và số lần đồng đội gục trong ải đó.
+
+| Người chơi | Ải 1 | Ải 2 | Ải 3 | Ải 4 | Ải 5 | Cả phó bản |
 |---|---|---|---|---|---|---|
-| Võ Đang cấp 95 | 1 (server) | thua cả 11 lần trong 60 phút, boss thấp nhất 58% | | | | |
-| Võ Đang cấp 100 | 1 (server) | thua, boss thấp nhất 67% | | | | |
-| Võ Đang cấp 95 | 0,5 | 282 giây, 0 / 7 | 174, 0 / 17 | 155, 0 / 4 | thua 9 lần, boss thấp nhất 14% | |
-| Võ Đang cấp 95 | 0,35 | 155, 0 / 2 | 124, 0 / 7 | 141, 0 / 5 | 298, 1 / 5 | 250, 0 / 2 |
-| Võ Đang cấp 95 | 0,25 | 133, 0 / 2 | 89, 0 / 5 | 100, 0 / 2 | 146, 0 / 3 | 186, 0 / 1 |
-| Cái Bang cấp 95 | 0,3 | 131, 0 / 1 | 77, 0 / 5 | 103, 0 / 3 | 192, 1 / 1 | 196, 0 / 1 |
-| Thiếu Lâm cấp 95 | 0,3 | 131, 0 / 2 | 112, 1 / 9 | 104, 0 / 4 | thua 1 lần rồi 204, 1 / 12 | 192, 0 / 1 |
-| Nga Mi cấp 95 | 0,3 | 253, 0 / 13 | 121, 0 / 7 | 122, 0 / 4 | 214, 0 / 4 | 226, 0 / 1 |
-| Võ Đang cấp 100 | 0,3 | 145, 0 / 6 | 104, 0 / 10 | 102, 0 / 2 | 281, 1 / 7 | 228, 0 / 0 |
+| Võ Đang cấp 95 | 157, 0 / 3 | 109, 0 / 17 | 133, 0 / 6 | 231, 1 / 3 | 186, 0 / 1 | 19,9 phút |
+| Cái Bang cấp 95 | 120, 0 / 7 | 88, 0 / 5 | 90, 0 / 0 | 225, 1 / 2 | 183, 0 / 1 | 18,1 phút |
+| Thiếu Lâm cấp 95 | 113, 0 / 1 | 132, 0 / 13 | 114, 0 / 0 | 219, 0 / 2 | 216, 0 / 2 | 19,5 phút |
+| Nga Mi cấp 95 | 151, 0 / 1 | 100, 0 / 2 | 123, 0 / 2 | thua 1 lần rồi 202, 1 / 6 | 214, 0 / 2 | 24,7 phút |
+| Võ Đang cấp 100 | 122, 0 / 0 | 125, 0 / 13 | 108, 0 / 1 | thua 1 lần rồi 250, 2 / 6 | 213, 0 / 0 | 24,9 phút |
 
-Cả đội gây chừng 11 tới 26 nghìn sát thương mỗi giây lên boss, nên với số máu server (Chúc Dung bản Thường 6 triệu, Sa La 13 triệu, Hồng Ấn 17 triệu) không ải nào qua được trong 5 phút, kể cả khi bỏ hết Dục Hỏa. Kịch bản, vật bấm, đồng đội và auto chạy đủ năm ải khi hạ hệ số máu; ải 4 là ải nặng nhất vì Sa La nhiều máu nhất so với nhịp 48 giây và Bảo Luân giảm lực đánh. Hệ số chừng 0,3 thì đội 8 người cấp 95 qua cả năm ải trong 18 tới 24 phút. Bản Anh Hùng với hệ số 0,3 thì cả đội cấp 100 bị đánh gục ngay ải 1 (Bất Tri Hỏa 400 nghìn, Hỏa Quyền 60 nghìn), đúng tinh thần bản khó của server. Chờ chủ dự án chốt giữ số server hay hạ hệ số máu cho bản Thường.
+Cả đội gây chừng 11 tới 28 nghìn sát thương mỗi giây lên boss, nên với số máu server (Chúc Dung bản Thường 6 triệu, Sa La 13 triệu, Hồng Ấn 17 triệu) đội 8 người cấp 95 tới 100 đồ trung bình không qua được ải 1 trong 5 phút. Kịch bản, vật bấm, đồng đội và auto chạy đủ năm ải khi hạ hệ số máu; ải 4 là ải nặng nhất vì Sa La nhiều máu nhất so với nhịp 48 giây và Bảo Luân giảm lực đánh. Bản Anh Hùng với hệ số 0,3 thì cả đội cấp 100 bị đánh gục ngay ải 1 (Bất Tri Hỏa 400 nghìn, Hỏa Quyền 60 nghìn), đúng tinh thần bản khó của server.
+
+## 10. Chưa làm
+
+- Map ải 8 Tử Trúc Lâm (908) và ải 9 Kiếm Chủng (909) của Tàng Kiếm có lỗi lưới cùng kiểu (điểm server rơi vào ô chặn, điểm chia nhiều mảng) nhưng hai ải này chưa mở trong game nên vòng A10b chưa sửa.

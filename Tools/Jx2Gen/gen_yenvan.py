@@ -1,7 +1,9 @@
 # Sinh Assets/Game/Core/Data/YenVanGen.cs cho phó bản Kiếm Đãng Yến Vân (docs/thiet-ke/kiem-dang-yen-van.md, vòng A1):
 #  - tọa độ server (ô 32 đơn vị thế giới) của map mẫu 8013 Trụy Long Sơn và map 300 Thành Đô, lấy từ script/missions/jiandangyanyun/
 #    (head.lua: tNpcPos, tPlayerPos, tTrapResetPos, tTrapPoints, tDeathPos; mission.lua: entryPos, exitPos; global/autoexec.lua: AddJDYYNpc),
-#    đổi ra ô sim bằng jx2world.cell_sim; chỗ đứng kéo về ô đi được gần nhất đi tới được từ điểm vào, bẫy giữ nguyên;
+#    đổi ra ô sim bằng jx2world.cell_sim, điểm trên map 8013 giữ đúng tọa độ server (lưới của map đó giữ mọi mảng có điểm server,
+#    jx2world.keep_islands, nên chạy "jx2world.py geo 8013 --force" rồi "jx2world.py link --batch 3" trước), điểm ở Thành Đô kéo về ô đi
+#    được gần nhất, bẫy giữ nguyên;
 #  - chỉ số các mẫu NPC của phó bản (dòng 3165 tới 3225 của settings/npcs.txt, bản giải ở catalog/rules/npc/npcs.json), cộng bạo kích,
 #    Phá Địch, Vô Cụ của script khởi tạo, công thủ ngũ hành của npc_wuxing.txt và thọ thương, cùng luật với gen_npcs.py;
 #  - model của từng mẫu (Look.Model, tỉ lệ dáng) đọc từ Tools/Jx2Gen/yenvan_models.tsv do gen_npcs.py ghi (vòng A5).
@@ -144,28 +146,15 @@ def reach_spot(m, dist, at):
     return best
 
 
-def arena_spot(m, dist, at, home):
+def server_points():
     """
-    Ô đi được gần (x, y) nhất mà từ chỗ giữa khu ải (home, dist là BFS từ đó) đi tới thẳng đường: quãng đi không quá 1,5 lần đường chim bay
-    cộng 8 ô. Lưới sim của map 8013 chặn phần giữa các khu ải (bệ đá), nên điểm server nằm trên bệ kéo ra mép bệ phía khu ải, không kéo sang
-    phía bên kia bệ hay ra ngoài bẫy chặn
+    Mọi điểm server của phó bản trên map 8013 (ô 32 đơn vị thế giới): điểm vào, khu chết, chỗ đứng đầu khu, NPC và boss, đường đi của
+    người thần bí, chỗ về giữa khu khi giẫm bẫy, điểm kịch bản từng ải. jx2world.keep_islands giữ mọi mảng ô trống có các điểm này
     """
-    cx, cy = int(at[0]), int(at[1])
-    best, bd = None, None
-    for r in range(0, 60):
-        if best is not None and (r - 1.5) ** 2 > bd:
-            break
-        for j in range(cy - r, cy + r + 1):
-            for i in (range(cx - r, cx + r + 1) if j in (cy - r, cy + r) else (cx - r, cx + r)):
-                if i < 0 or j < 0 or i >= m.n or j >= m.n or not m.free(i, j):
-                    continue
-                k = dist[j * m.n + i]
-                if k < 0 or k > 1.5 * ((i + .5 - home[0]) ** 2 + (j + .5 - home[1]) ** 2) ** .5 + 8:
-                    continue
-                d = (i + .5 - at[0]) ** 2 + (j + .5 - at[1]) ** 2
-                if bd is None or d < bd:
-                    bd, best = d, (i + .5, j + .5)
-    return best
+    pts = [ENTRY, DEATH] + list(ZONE) + list(NPC.values()) + list(SMR_PATH) + list(TRAP_RESET.values())
+    for lst in stage_points()[0].values():
+        pts += lst
+    return pts
 
 
 def geo_of(mid):
@@ -175,10 +164,15 @@ def geo_of(mid):
 
 def main():
     d, m, geo = geo_of(MAP)
+    # Chủ dự án chốt đánh ở giữa khu như server: điểm trên map 8013 giữ đúng tọa độ server (chỉ đổi cell_sim), lưới giữ mọi mảng có điểm
+    # server (jx2world.keep_islands); điểm rơi vào ô chặn thì dừng để soi lại lưới
     raw = lambda p: W.cell_sim(geo, d['rect'], p[0], p[1])  # noqa: E731
-    e0 = reach_spot(m, None, raw(ENTRY))
-    dist = L.bfs_dist(m, int(e0[0]), int(e0[1]))
-    spot = lambda p: reach_spot(m, dist, raw(p)) or sys.exit('không tìm được ô đi được cho %s' % (p,))  # noqa: E731
+    def spot(p):
+        q = raw(p)
+        if not m.free(int(q[0]), int(q[1])):
+            sys.exit('điểm server %s rơi vào ô chặn (%.2f, %.2f) của lưới map %d' % (p, q[0], q[1], MAP))
+        return (round(q[0], 2), round(q[1], 2))
+    e0 = spot(ENTRY)
     td, tm, tgeo = geo_of(TOWN)
     tdist = L.bfs_dist(tm, int(td['enter'][0]), int(td['enter'][1])) if td.get('enter') else None
     tspot = lambda p: reach_spot(tm, tdist, W.cell_sim(tgeo, td['rect'], p[0], p[1]))  # noqa: E731
@@ -196,7 +190,7 @@ def main():
     P = lambda p: '{ %s, %s }' % (num(p[0]), num(p[1]))  # noqa: E731
     out = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/gen_yenvan.py',
            '// Kiếm Đãng Yến Vân: tọa độ server của map mẫu 8013 Trụy Long Sơn và map 300 Thành Đô (script/missions/jiandangyanyun/) đổi ra ô sim',
-           '// (jx2world.cell_sim, chỗ đứng kéo về ô đi được gần nhất đi tới được từ điểm vào; bẫy giữ nguyên), và chỉ số các mẫu NPC của phó bản',
+           '// (jx2world.cell_sim, đúng tọa độ server; lưới giữ mọi mảng có điểm server, jx2world.keep_islands), và chỉ số các mẫu NPC của phó bản',
            '// (settings/npcs.txt dòng 3165 tới 3225, script khởi tạo, npc_wuxing.txt; cùng luật gen_npcs.py).',
            'using System.Collections.Generic;', '',
            'namespace LacKiem.Data', '{',
@@ -248,19 +242,12 @@ def main():
         out.append('            [%d] = new double[] { %s },' % (st, ', '.join(vals)))
     pts, xm = stage_points()
     out += ['        };',
-            '        /// <summary>Điểm cố định của kịch bản từng ải (khóa "&lt;ải&gt;:&lt;bảng&gt;", từng cặp x, y ô sim kéo về ô đi được, đi thẳng tới được từ giữa khu ải): BZH Bất Tri Hỏa, YHCS chỗ ra',
+            '        /// <summary>Điểm cố định của kịch bản từng ải (khóa "&lt;ải&gt;:&lt;bảng&gt;", từng cặp x, y ô sim đúng tọa độ server): BZH Bất Tri Hỏa, YHCS chỗ ra',
             '        /// Hộ Tống Hắc Dầu, CENTER chỗ Chúc Dung đứng khi Dục Hỏa Trùng Sinh; HG Hắc Quan, CH Thương Hỏa, HY Quạ Đen (ải 2) hay Kiến Đen (ải 3);',
             '        /// BYJ Bát Vân Kiếm; FOL hoa hồng, JP Kim Bài, XM bản sao thủ tọa (ải 5)</summary>',
             '        public static readonly Dictionary<string, double[]> POINTS = new Dictionary<string, double[]>', '        {']
-    homes = {}
     for k, lst in pts.items():
-        st = int(k.split(':')[0])
-        if st not in homes:
-            h = spot(TRAP_RESET[st])
-            homes[st] = (h, L.bfs_dist(m, int(h[0]), int(h[1])))
-        h, hd = homes[st]
-        fix = lambda p: arena_spot(m, hd, raw(p), h) or spot(p)  # noqa: E731
-        out.append('            ["%s"] = new double[] { %s },' % (k, ', '.join('%s, %s' % (num(q[0]), num(q[1])) for q in (fix(p) for p in lst))))
+        out.append('            ["%s"] = new double[] { %s },' % (k, ', '.join('%s, %s' % (num(q[0]), num(q[1])) for q in (spot(p) for p in lst))))
     miss = [n for n in xm if n not in {srv[r]['name'] for r in ROWS if r in srv}]
     if miss:
         sys.exit('tên bản sao không có trong mẫu: %s' % miss)

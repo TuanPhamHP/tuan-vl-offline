@@ -415,7 +415,18 @@ namespace LacKiem.Runtime
             {
                 g.EndTest(); g.C.Stat.Time = System.Math.Max(g.C.Stat.Time, 3600 * 40);
                 if (g.C.Sect == "tanthu") g.TestBoost("vodang"); else g.TestBoost(g.C.Sect, string.IsNullOrEmpty(g.C.Branch) ? null : g.C.Branch);
-                g.Chat("pt đi tàng kiếm");
+                // Giang hồ bật thì chỉ rủ được bot đang online, cấp theo giang hồ (thường thiếu người đủ cấp): tắt tạm lúc lập đội, nâng cấp hiển thị
+                // của đồng đội tới mức ải và bỏ lượt ngày đã dùng như cảnh Kiếm Đãng (-lk-yv)
+                {
+                    bool gh = g.GhOn; g.GhOn = false; g.Chat("pt đi tàng kiếm"); g.GhOn = gh;
+                    if (g.Dungeon == null)
+                    {
+                        double tier = LacKiem.Data.TangKiem.DefaultTier(g.C.Lvl); g.C.Daily.Tk = 0;
+                        gh = g.GhOn; g.GhOn = false; if (g.Allies.Count < 4) g.FormParty(4); g.GhOn = gh;
+                        foreach (var a in g.Allies) if (a.Lvl < tier) a.Lvl = tier;
+                        if (g.TangKiemWhy() == null) g.EnterTangKiem();
+                    }
+                }
                 if (g.Dungeon == null) Debug.Log("[LK] Không vào được Tàng Kiếm: " + g.TangKiemWhy());
                 // Qua nhanh các ải trước: đủ số quái gọi trùm, hạ trùm, sang ải kế
                 for (var dg = g.Dungeon; dg != null && dg.Stage < hudTkStage;)
