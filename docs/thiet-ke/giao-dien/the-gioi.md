@@ -73,7 +73,7 @@ Tranh đầu phủ kín bề ngang, tối dần xuống đáy; tên hoạt độ
 | Giờ ra | {14:30} và {21:30} mỗi ngày | Đứng {20} phút, hết giờ là hắn chạy, chạy rất nhanh. |
 | Điều kiện | Cấp {79} trở lên, đã vào phái | |
 
-Lời dẫn boss (ba câu sau viết ngày 25/12/2026, chờ duyệt cùng mục 8):
+Lời dẫn boss (ba câu sau viết ngày 25/12/2026; game đọc từ `WbBoss.Quip`, `Info` giữ lời gốc của server):
 
 | Boss | Lời dẫn |
 |---|---|
@@ -193,9 +193,9 @@ Nguồn: Figma AI (GPT Flare) ngày 25/12/2026, hai ảnh `goc/tranh-dau.png` v�
 - Trang bị Tướng Quân và Nguyên Soái của JX2 dùng chung một icon, hai ô nhìn giống nhau, chỉ khác viền.
 - Tranh tiền (Đồng) và tinh thiết chưa có (cùng mục Chưa chốt của `tranh-trang-bi.md`), nên phần thưởng tiền và tinh thiết của tab Nhiệm vụ đang ghi bằng một dòng chữ dưới hàng ô quà.
 
-### Câu agent code viết tạm
+## 9. Câu chốt
 
-Agent thiết kế viết lại ngày 25/12/2026, **chờ chủ dự án duyệt**. Chữ trong `{ }` là số hay tên đọc từ dữ liệu. Phần nghiêng trong ngoặc là chỗ dùng, không phải chữ hiện ra. "giữ" là không đổi. Câu nào của lõi (`BountyWhy`, `WbAutoWhy`, `BattleWhy`) thì chỉ thay ở bảng này, chữ ở chỗ khác giữ nguyên.
+Agent thiết kế viết lại ngày 25/12/2026, chủ dự án duyệt cùng ngày; agent code đã thay trong `QuestsPanel.NhiemVu.cs`, `QuestsPanel.HoatDong.cs`. Chữ trong `{ }` là số hay tên đọc từ dữ liệu; không tìm ra NPC hay thành thì câu bỏ vế đó. Phần nghiêng trong ngoặc là chỗ dùng, không phải chữ hiện ra. "giữ" là không đổi. Câu nào của lõi (`BountyWhy`, `WbAutoWhy`, `BattleWhy`) thì chỉ thay ở bảng này, xét theo điều kiện (hết lượt, chưa vào phái) chứ không so chuỗi; chữ ở chỗ khác giữ nguyên.
 
 **Danh sách việc, dòng phụ và chữ bên phải** (`QuestsPanel.NhiemVu.cs`)
 
@@ -268,7 +268,7 @@ Tên quái quá dài thì cắt bằng dấu ba chấm; tên đầy đủ có �
 | Đổi bằng điểm tích lũy<br>*(dòng đầu thẻ đồ chiến trường)* | giữ |
 | Công trạng; Linh thạch khóa<br>*(tên trên thẻ nổi)* | giữ |
 
-## 9. Khi code (vòng 1, 2; 25/12/2026)
+## 10. Khi code (vòng 1, 2; 25/12/2026)
 
 Agent code dựng theo tài liệu này trong `Runtime/UI/Panels/QuestsPanel.cs` (khung, chân bảng, ô quà, thẻ nổi), `QuestsPanel.NhiemVu.cs`, `QuestsPanel.HoatDong.cs`; ô quà và nút vàng dùng chung với Phúc Lợi qua `GiftUi.cs`. Những chỗ phải lệch hay phải chọn cách làm:
 
@@ -281,8 +281,9 @@ Agent code dựng theo tài liệu này trong `Runtime/UI/Panels/QuestsPanel.cs`
 - **Đưa thư**: ô Rương Đưa Thư đứng cạnh ô thưởng mỗi lá, dòng phụ nói rõ rương chỉ có khi đủ 10 lá.
 - **Câu tình trạng màu**: đỏ khi thiếu điều kiện (cấp, phái, việc trước); chưa tới giờ, hết lượt, hết trận thì xám kèm nút xám. Nhãn trên tranh xám cả khi boss đang ra mà người chơi thiếu cấp.
 - **Nút Tới nơi** (mục 5): việc nhiệm vụ, sư môn như bảng cũ; Đưa thư tới người nhận hay Dã Tẩu ở thành gần nhất (`App.GoNpcAt`); Truy nã lúc chưa nhận hay đủ số tới Bộ đầu thành gần nhất, lúc đang săn thì nút xám chờ lệnh tới bãi quái (vòng 3); Boss `g.Travel` tới map boss; Tàng Kiếm tới Sứ giả Tàng Kiếm thành gần nhất (hết lượt mà chưa nhận quà 7 lượt vẫn cho tới để nhận); Chiến trường tới NPC báo danh phe mình (chưa chọn phe thì NPC phe Tống, chọn phe ở đó).
-- **Boss thế giới**: tên boss trong câu tình trạng là tên đầy đủ của dữ liệu ("Đào Hoa Đảo Chủ Hoàng Long"), dữ liệu không có tên ngắn. Số người đang đánh (`Game.WbCrowdHere`) đúng cả khi người chơi đứng map khác vì đám đông ảo chạy theo từng giây đồng hồ dù người chơi ở đâu (`Game.WbCrowdTick`), nên giữ vế đó; đám đông 0 người thì bỏ vế. Boss đã gục mà còn hộp mở được có câu riêng (mục 8). Đồng hồ nhãn và câu tình trạng cập nhật mỗi giây theo đồng hồ nhân vật, không dựng lại bảng.
+- **Boss thế giới**: tên boss trong câu tình trạng là tên đầy đủ của dữ liệu ("Đào Hoa Đảo Chủ Hoàng Long"), dữ liệu không có tên ngắn. Số người đang đánh (`Game.WbCrowdHere`) đúng cả khi người chơi đứng map khác vì đám đông ảo chạy theo từng giây đồng hồ dù người chơi ở đâu (`Game.WbCrowdTick`), nên giữ vế đó; đám đông 0 người thì bỏ vế. Boss đã gục mà còn hộp mở được có câu riêng (mục 9). Đồng hồ nhãn và câu tình trạng cập nhật mỗi giây theo đồng hồ nhân vật, không dựng lại bảng.
 - **Quà bằng hình** đọc từ bảng thưởng trong code: Boss `WorldBoss.KILL`, `SMALL`, `BIG_FIXED`, `BIG` (nhóm trúng một món xếp phẩm chất cao trước, cùng phẩm thì hiếm trước); Tàng Kiếm `TangKiem.STAGE_XP`, `RUONG_Q`, `BOSS_GOOD_SLOT`, `SEVEN_*` và 10 Ma Tinh (`TrangBiBo.SEVEN_MA_TINH`, bảng mục 4 chưa ghi); Chiến trường `ChienTruong.Award` (điểm tích lũy, công trạng, kinh nghiệm) cộng Huân chương anh hùng khi thắng (`HC_WIN`), và mọi bậc `ChienTruong.AWARD`, kể cả Lôi Hổ Dũng Sĩ đổi bằng Huân chương anh hùng. Ô của hoạt động không có chữ dưới ô như mockup; số kinh nghiệm, điểm không ghi.
 - **Trang bị chiến trường đổi ra là đồ phẩm Thường** (`Game.BuyWare` dùng `Items.FromTpl`), nên ô viền màu phẩm Thường, khác viền tím, vàng của mockup.
 - **Chạm ô**: món hàng mở thẻ món chung (`GearUi.GoodsCard`, không nút); trang bị mở thẻ đồ xem trước của một món mẫu (không vào túi); ô khác hiện tên, số chính xác, ô Điểm tích lũy kèm lời dẫn mục 4. Điện thoại hạ tranh trong thẻ một nửa như Phúc Lợi.
 - **Tranh đầu** giữ 1024 px trên bản web (chủ dự án 25/12/2026); icon HUD và icon Điểm tích lũy 128.
+- **Câu chữ** theo mục 9 (thay ngày 25/12/2026). Lời dẫn bốn boss là trường `WbBoss.Quip` trong `Core/Data/WorldBoss.cs`, `Info` giữ lời gốc của server. Dòng phụ trong danh sách việc một dòng, dài quá thì cắt bằng dấu ba chấm (tên quái dài ở dòng "Đang lùng {quái}"). Không tìm ra sứ giả môn phái thì câu gọi chung "Sứ giả môn phái".

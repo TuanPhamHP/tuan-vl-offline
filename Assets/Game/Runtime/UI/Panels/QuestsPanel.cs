@@ -104,6 +104,8 @@ namespace LacKiem.Runtime.UI
 
         public override void Frame(Game g)
         {
+            // Đồng hồ và trạng thái của tab Hoạt động, chấm đỏ của tab lớn Hoạt động: mỗi giây
+            HdTick(g);
             if (g.Rev == rev) return; rev = g.Rev;
             double s = Sig(g); if (s != sig) { sig = s; Host.Refresh(); }
         }
@@ -118,7 +120,8 @@ namespace LacKiem.Runtime.UI
             int at = Tab * 3 + SubOf[Tab];
             if (keepFor == at) { if (listSc != null) listKeep = listSc.scrollOffset; if (detSc != null) detKeep = detSc.scrollOffset; }
             else { listKeep = detKeep = Vector2.zero; keepFor = at; }
-            listSc = detSc = null; tip = scrim = null;
+            listSc = detSc = null; tip = scrim = null; hdTag = footStatus = null;
+            hdKey = HdKeyOf(g, null); hdSec = Math.Floor(c.Epoch / 1000);
 
             root = GearUi.El(); root.pickingMode = PickingMode.Position; root.style.alignItems = Align.Stretch;
             if (sheet) { root.style.flexGrow = 1; root.style.flexShrink = 1; root.style.minHeight = 0; } else root.style.height = d.H;
@@ -182,7 +185,7 @@ namespace LacKiem.Runtime.UI
                 var bar = GearUi.El(); Abs(bar, 0, null, 0, 0); bar.style.height = 3; bar.style.backgroundColor = Theme.Col(GOLD); b.Add(bar);
             }
             var l = Lbl(i == T_NV ? "Nhiệm vụ" : "Hoạt động", d.FTab, on ? "#fff6d8" : Theme.TX3, true); l.style.whiteSpace = WhiteSpace.NoWrap; b.Add(l);
-            if (i == T_NV ? NvDot(g) : false) b.Add(Dot(8, 8));
+            if (i == T_NV ? NvDot(g) : HdDot(g)) b.Add(Dot(8, 8));
             int k = i; b.AddManipulator(new Clickable(() => { if (Tab == k) return; Tab = k; Host.Refresh(); }));
             return b;
         }
@@ -218,7 +221,7 @@ namespace LacKiem.Runtime.UI
                 }
                 else { b.style.backgroundColor = Theme.Col(ROW_BG); GearUi.Bd(b, Theme.Col(SUB_BD)); }
                 var l = Lbl(names[i], d.FSub, on ? "#fff6d8" : Theme.TX2, true); l.style.whiteSpace = WhiteSpace.NoWrap; b.Add(l);
-                if (Tab == T_NV && SubDot(g, i)) b.Add(Dot(-4, -4));
+                if (Tab == T_NV ? SubDot(g, i) : HdSubDot(g, i)) b.Add(Dot(-4, -4));
                 int k = i; b.AddManipulator(new Clickable(() => { if (SubOf[Tab] == k) return; SubOf[Tab] = k; Host.Refresh(); }));
                 box.Add(b);
             }
@@ -242,7 +245,7 @@ namespace LacKiem.Runtime.UI
             row.style.paddingLeft = tall ? d.Pad : d.Pad + 14; row.style.paddingRight = d.Pad + 8;
             var st = Lbl(f.Status ?? "", d.FStatus, ToneCol(f.Tone)); st.style.flexGrow = 1; st.style.flexShrink = 1; st.style.flexBasis = 0; st.style.marginRight = 10;
             if (f.Tone == 2) UseBold(st);
-            row.Add(st);
+            row.Add(st); footStatus = st;
             if (f.Alt != null)
             {
                 var alt = GearUi.BtnSub(f.Alt, () => f.AltFn?.Invoke(), d.FStatus); alt.style.height = d.BtnH - 4; alt.style.minWidth = d.AltW; alt.style.flexShrink = 0; alt.style.marginRight = 10;
@@ -266,13 +269,18 @@ namespace LacKiem.Runtime.UI
         /// </summary>
         sealed class Gift
         {
-            public Texture2D Tex; public string Name, Bd, Goods, Note; public double N; public bool NoNum; public float Bw = 1; public Color? Glow;
+            public Texture2D Tex; public string Name, Bd, Goods, Note, NoteCol, Head; public double N; public bool NoNum, Tint; public float Bw = 1; public Color? Glow;
+            /// <summary>Món trang bị xem trước (món mẫu, không vào túi): chạm ô mở thẻ đồ, Head là dòng đầu thẻ</summary>
+            public Item Gear;
         }
 
         static Gift GiftOf(Texture2D tex, string name, double n, string bd, Color? glow = null) => new Gift { Tex = tex, Name = name, N = n, Bd = bd, Glow = glow };
 
-        /// <summary>Hàng ô quà cỡ s, xuống dòng khi hết chỗ; chạm ô hiện thẻ nổi (tên, số chính xác hay thẻ món hàng), ô đang mở sáng viền</summary>
-        VisualElement Cells(List<Gift> gifts, float s)
+        /// <summary>
+        /// Hàng ô quà cỡ s, xuống dòng khi hết chỗ; caps là có tên nhỏ dưới ô (tab Nhiệm vụ), tab Hoạt động không có. Chạm ô hiện thẻ nổi (tên,
+        /// số chính xác, thẻ món hàng hay thẻ đồ), ô đang mở sáng viền. Ô nền tối ngả màu phẩm chất khi Tint
+        /// </summary>
+        VisualElement Cells(List<Gift> gifts, float s, bool caps = true)
         {
             var row = Row(true); row.style.alignItems = Align.FlexStart; row.style.marginLeft = -d.CellGap / 2;
             foreach (var gf in gifts)
@@ -280,7 +288,9 @@ namespace LacKiem.Runtime.UI
                 var ce = MakeCell(gf.Tex, null, gf.NoNum || gf.N <= 1 ? "" : Short(gf.N), gf.Name, gf.Bd, gf.Glow, gf.Bw, s, d.FNum, d.FCap, 1);
                 ce.Root.style.marginLeft = ce.Root.style.marginRight = d.CellGap / 2; ce.Root.style.marginBottom = 4;
                 ce.Cap.style.color = Theme.Col("#93a3ab"); ce.Cap.style.width = s + d.CellGap; ce.Cap.style.marginLeft = ce.Cap.style.marginRight = -d.CellGap / 2;
-                var f = ce.Frame; f.pickingMode = PickingMode.Position; var x = gf;
+                if (!caps) { ce.Cap.style.display = DisplayStyle.None; ce.Root.style.marginBottom = d.CellGap; }
+                if (gf.Tint) ce.Frame.style.backgroundColor = Theme.Mix("#0d171b", gf.Bd, 0.2f);
+                var f = ce.Frame; f.pickingMode = PickingMode.Position; f.userData = gf; var x = gf;
                 f.AddManipulator(new Clickable(() => TipShow(f, x)));
                 row.Add(ce.Root);
             }
@@ -294,7 +304,12 @@ namespace LacKiem.Runtime.UI
             bool same = tip != null && tip.userData == (object)gf; TipHide(); if (same) return;
             scrim = GearUi.El(); Abs(scrim, 0, 0, 0, 0); scrim.pickingMode = PickingMode.Position; scrim.AddManipulator(new Clickable(TipHide)); host.Add(scrim);
             VisualElement t;
-            if (gf.Goods != null && ItemLooks.Goods(gf.Goods) != null)
+            if (gf.Gear != null)
+            {
+                GearUi.ArtScale = sheet ? 0.5f : 1;
+                try { t = GearUi.Card(g, gf.Gear, gf.Head ?? "Trang bị", false, false, null, null, sheet ? 240 : 280); } finally { GearUi.ArtScale = 1; }
+            }
+            else if (gf.Goods != null && ItemLooks.Goods(gf.Goods) != null)
             {
                 GearUi.ArtScale = sheet ? 0.5f : 1;
                 try { t = GearUi.GoodsCard(g, gf.Goods, sheet ? 240 : 250); } finally { GearUi.ArtScale = 1; }
@@ -303,10 +318,11 @@ namespace LacKiem.Runtime.UI
             {
                 t = GearUi.El(); GearUi.Bg(t, Theme.BG0, 0.97f); GearUi.Bd(t, Theme.Col(GOLD2)); Radius(t, 3);
                 t.style.paddingLeft = t.style.paddingRight = 10; t.style.paddingTop = t.style.paddingBottom = 6;
+                t.style.maxWidth = sheet ? 230 : 290;
                 var r = Row(); r.Add(Lbl(gf.Name, d.FText, Theme.TX2));
                 if (!gf.NoNum) { var num = Lbl(Fmt.Num(gf.N), d.FText + 2, "#ffffff", true); num.style.marginLeft = 8; r.Add(num); }
                 t.Add(r);
-                if (gf.Note != null) t.Add(Lbl(gf.Note, d.FSmall, gf.Bd));
+                if (gf.Note != null) { var nl = Lbl(gf.Note, d.FSmall, gf.NoteCol ?? gf.Bd); nl.style.marginTop = 2; t.Add(nl); }
             }
             t.userData = gf;
             t.style.position = Position.Absolute; t.pickingMode = PickingMode.Position; t.AddManipulator(new Clickable(TipHide));
@@ -348,10 +364,25 @@ namespace LacKiem.Runtime.UI
         /* =================== DevShot =================== */
 
         /// <summary>
-        /// DevShot (-lk-panel "thegioi_&lt;cảnh&gt;"): dựng sẵn tiến độ để chụp rồi trả id bảng. Cảnh: chinh (chuỗi Tân thủ xong, chuỗi Ba bức
-        /// thư làm được 6 hồi, đang làm Người Liêu bí ẩn), phu (Phụ tuyến trống), ngay (truy nã đủ số chờ trả), xong (đang xem việc đã xong),
-        /// boss, tk, ct (tab Hoạt động). Chỉ để chụp, không lưu.
+        /// DevShot (-lk-panel "thegioi_&lt;cảnh&gt;"): dựng sẵn tiến độ để chụp rồi trả id bảng. Cảnh tab Nhiệm vụ: chinh (chuỗi Tân thủ xong,
+        /// chuỗi Ba bức thư làm được 6 hồi, đang làm Người Liêu bí ẩn), phu (Phụ tuyến trống), ngay (truy nã đủ số chờ trả), xong (đang xem việc
+        /// đã xong). Cảnh tab Hoạt động (thoát Thử võ công để không vướng "đang bận"): boss (boss đang ra, đồng hồ nhân vật đặt 5 phút sau giờ
+        /// ra đầu tiên của hôm nay), boss0 (chưa tới giờ: 3:12:08 trước giờ ra thứ hai), tk (Tàng Kiếm, đã vào 1 lượt), tk60 (thêm mức 60), ct
+        /// (Chiến trường, phe Tống); hậu tố "_tip" mở sẵn thẻ nổi của ô món hàng đầu tiên (boss) hay ô trang bị đầu tiên (tk, ct); hậu tố "20"
+        /// (boss20, tk20, ct20) đặt nhân vật cấp 20 (cảnh boss khác nâng tạm lên 90 nếu dưới cấp 79), cảnh Hoạt động sau đó trả lại cấp cũ. Cảnh Hoạt động tạm bỏ trạng thái Thử võ công lúc
+        /// bảng mở (để không vướng "đang bận") và trả lại khi đóng bảng, để App không lưu nhân vật thử vào ô 9 của DevShot. Cảnh nhân vật mới:
+        /// moi (cấp 1, Tân Thủ, đang làm việc Tân thủ đầu tiên, tab Chính tuyến), moingay (Hằng ngày), moict (Chiến trường); ngaydai (Hằng ngày,
+        /// đang săn truy nã con quái có tên dài nhất, soi dòng phụ cắt bằng dấu ba chấm). Các cảnh này để cuối danh sách. Chỉ để chụp.
         /// </summary>
+        static double devLvl;
+        static LacKiem.Sim.Char devTesting;
+
+        public override void OnClose()
+        {
+            // DevShot: trả lại trạng thái Thử võ công đã tạm bỏ (DevSeed), App thôi lưu định kỳ
+            if (devTesting != null && App != null && App.G != null && App.G.Testing == null) App.G.Testing = devTesting;
+            devTesting = null;
+        }
         public static string DevSeed(Game g, string tag)
         {
             var c = g.C; string k = tag.Substring(tag.IndexOf('_') + 1);
@@ -365,11 +396,46 @@ namespace LacKiem.Runtime.UI
                 var m = kv.Value; if (m.Town == true || m.Camps == null || m.Camps.Count == 0 || World.MOBS[m.Camps[0].Mob] == null || !World.Open(m.Id)) continue;
                 c.Bounty.On = true; c.Bounty.Map = m.Id; c.Bounty.Mob = m.Camps[0].Mob; c.Bounty.Need = 24; c.Bounty.N = 24; break;
             }
+            if (k.StartsWith("moi", StringComparison.Ordinal))
+            {
+                // Nhân vật mới: cấp 1 chưa vào phái, chưa xong việc nào, chưa nhận truy nã
+                c.Lvl = 1; c.Sect = "tanthu"; c.Branch = ""; devLvl = 0; c.Qdone.Clear(); c.Quests.Clear(); c.Bounty.On = false;
+                if (Quests.QUEST[QuestsJx2.FIRST] != null) c.Quests[QuestsJx2.FIRST] = new QState { Step = 0, N = 0 };
+                k = k == "moingay" ? "ngay" : k == "moict" ? "ct" : "chinh";
+            }
+            if (k == "ngaydai")
+            {
+                // Truy nã đang săn con quái có tên dài nhất trong các bãi
+                string best = null, bmap = null;
+                foreach (var kv in World.MAP)
+                {
+                    var m = kv.Value; if (m.Camps == null || !World.Open(m.Id)) continue;
+                    foreach (var cp in m.Camps) { var md = World.MOBS[cp.Mob]; if (md != null && (best == null || md.Name.Length > World.MOBS[best].Name.Length)) { best = cp.Mob; bmap = m.Id; } }
+                }
+                if (best != null) { c.Bounty.On = true; c.Bounty.Map = bmap; c.Bounty.Mob = best; c.Bounty.Need = 25; c.Bounty.N = 7; }
+                k = "ngay";
+            }
             showDone = k == "xong";
-            Tab = k == "boss" || k == "tk" || k == "ct" ? T_HD : T_NV;
+            bool tipOn = k.EndsWith("_tip", StringComparison.Ordinal); if (tipOn) k = k.Substring(0, k.Length - 4);
+            bool lv20 = k.EndsWith("20", StringComparison.Ordinal) && !k.StartsWith("tk60", StringComparison.Ordinal); if (lv20) k = k.Substring(0, k.Length - 2);
+            bool hd = k.StartsWith("boss", StringComparison.Ordinal) || k.StartsWith("tk", StringComparison.Ordinal) || k == "ct";
+            Tab = hd ? T_HD : T_NV;
             SubOf[T_NV] = k == "phu" ? S_PHU : k == "ngay" ? S_NGAY : S_CHINH;
-            SubOf[T_HD] = k == "tk" ? 1 : k == "ct" ? 2 : 0;
+            SubOf[T_HD] = k.StartsWith("tk", StringComparison.Ordinal) ? H_TK : k == "ct" ? H_CT : H_BOSS;
             SelOf[S_CHINH] = SelOf[S_PHU] = SelOf[S_NGAY] = null;
+            if (hd)
+            {
+                if (g.Testing != null) { devTesting = g.Testing; g.Testing = null; }
+                if (lv20) { if (devLvl <= 0) devLvl = c.Lvl; c.Lvl = 20; } else if (devLvl > 0) { c.Lvl = devLvl; devLvl = 0; }
+                // Cảnh boss đủ điều kiện: nhân vật thử dưới cấp mở hộp thì tạm nâng lên 90 như cảnh boss của DevShot (WbSeed)
+                if (!lv20 && k.StartsWith("boss", StringComparison.Ordinal) && c.Lvl < WorldBoss.OPEN_LVL) { devLvl = c.Lvl; c.Lvl = 90; }
+                double day = Economy.DayOf(c.Epoch);
+                if (k == "boss") { c.Mats[Game.WB_DONE] = 0; c.Epoch = WorldBoss.SlotStart(day, 0) + 300e3; }
+                if (k == "boss0") c.Epoch = WorldBoss.SlotStart(day, 1) - (3 * 3600 + 12 * 60 + 8) * 1000.0;
+                TkTier = k == "tk60" ? 60 : 0; if (k.StartsWith("tk", StringComparison.Ordinal)) c.Daily.Tk = 1;
+                if (k == "ct" && string.IsNullOrEmpty(c.Side)) c.Side = Points.SIDE_TONG;
+                DevTip = tipOn ? (k.StartsWith("boss", StringComparison.Ordinal) ? "goods" : "gear") : null;
+            }
             g.Rev++;
             return "quests";
         }

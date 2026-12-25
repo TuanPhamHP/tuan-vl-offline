@@ -635,8 +635,7 @@ namespace LacKiem.EditorTools
         /// </summary>
         const string PHUC_LOI_UI = "Assets/Game/Art/Ui/Resources/Ui/PhucLoi/", PHUC_LOI_HUD = "Assets/Game/Art/Icons/Resources/Icons/Hud/phuc_loi.png";
         const int PHUC_LOI_MAX = 256, SMALL_MAX = 128;
-        const string THE_GIOI_UI = "Assets/Game/Art/Ui/Resources/Ui/TheGioi/", THE_GIOI_HUD = "Assets/Game/Art/Icons/Resources/Icons/Hud/the_gioi.png";
-        const int THE_GIOI_MAX = 512;
+        const string THE_GIOI_HUD = "Assets/Game/Art/Icons/Resources/Icons/Hud/the_gioi.png";
 
         static int MaxFor(TextureImporter ti)
         {
@@ -651,9 +650,7 @@ namespace LacKiem.EditorTools
             if (path.StartsWith("Assets/Game/Art/Ui/Resources/Ui/Hud/", StringComparison.Ordinal))
                 return path.EndsWith("may_goc.png", StringComparison.Ordinal) || path.EndsWith("the_phai.png", StringComparison.Ordinal) ? 512 : PHUC_LOI_MAX;
             if (path == PHUC_LOI_HUD || path == "Assets/Game/Art/Icons/Resources/Icons/Hud/loi_dai.png") return SMALL_MAX;
-            // Bảng Thế Giới (docs/thiet-ke/giao-dien/the-gioi.md mục 7): tranh đầu ba hoạt động 1024 × 335 hạ còn 512 cho bản web (gói data chỉ còn
-            // khoảng 0,2 MiB dưới trần 25 MiB, bản 1024 tốn thêm khoảng 0,45 MiB); icon HUD Thế Giới 128
-            if (path.StartsWith(THE_GIOI_UI, StringComparison.Ordinal)) return THE_GIOI_MAX;
+            // Icon HUD Thế Giới (docs/thiet-ke/giao-dien/the-gioi.md mục 7) 128; tranh đầu ba hoạt động giữ trần chung 1024 (chủ dự án 25/12/2026)
             if (path == THE_GIOI_HUD) return SMALL_MAX;
             if (path.StartsWith(ITEMS, StringComparison.Ordinal))
             {

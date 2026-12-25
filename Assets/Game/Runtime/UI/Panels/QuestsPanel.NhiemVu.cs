@@ -105,11 +105,11 @@ namespace LacKiem.Runtime.UI
             if (st != null)
             {
                 e.Doing = true;
-                if (g.QuestReady(q.Id)) { e.Sub = "Xong, về trả · " + Quests.NpcName(Quests.ToOf(q)); e.SubCol = Theme.OK; e.Right = "Xong"; e.RightCol = Theme.OK; }
+                if (g.QuestReady(q.Id)) { e.Sub = Quests.NpcName(Quests.ToOf(q)) + " đang ngóng"; e.SubCol = Theme.OK; e.Right = "Xong"; e.RightCol = Theme.OK; }
                 else { e.Sub = "Đang làm · " + Quests.NpcName(q.Giver); var s = g.Qstep(q.Id); e.Right = s != null ? $"{Fmt.Num(st.N)}/{Fmt.Num(s.Need)}" : ""; e.RightCol = GOLD; }
             }
             else if (g.CanAccept(q.Id)) { e.Sub = "Nhận được · cấp " + Fmt.Num(q.Lvl); e.Right = "Mới"; e.RightCol = GOLD; }
-            else { e.Dim = true; e.Sub = AfterLock(g, q) ? "Mở sau " + AfterName(q) : "Mở ở cấp " + Fmt.Num(q.Lvl); e.Right = "Khóa"; e.RightCol = LOCK; }
+            else { e.Dim = true; e.Sub = AfterLock(g, q) ? "Mở sau " + AfterName(q) : "Cấp " + Fmt.Num(q.Lvl) + " hẵng tới"; e.Right = "Khóa"; e.RightCol = LOCK; }
             return e;
         }
 
@@ -170,44 +170,47 @@ namespace LacKiem.Runtime.UI
             foreach (var id in ids) if (Quests.QUEST[id].Line == "world") anyWorld = true;
             if (anyWorld)
             {
-                r.Add(new Entry { Head = true, Name = "Thế giới", SubCol = "#e8c46a", Right = world.Count > 0 ? $"Nhận được ở các thành: {Fmt.Num(world.Count)} việc" : null });
+                r.Add(new Entry { Head = true, Name = "Thế giới", SubCol = "#e8c46a", Right = world.Count > 0 ? $"{Fmt.Num(world.Count)} việc chờ ở các thành" : null });
                 foreach (var id in ids) if (Quests.QUEST[id].Line == "world") r.Add(QE(g, Quests.QUEST[id]));
                 for (int i = 0; i < world.Count && i < WORLD_MAX; i++) r.Add(QE(g, world[i]));
-                if (world.Count > WORLD_MAX) r.Add(new Entry { Note = true, Name = $"Còn {Fmt.Num(world.Count - WORLD_MAX)} việc cấp thấp hơn, gặp người trong thành để nhận." });
+                if (world.Count > WORLD_MAX) r.Add(new Entry { Note = true, Name = $"Còn {Fmt.Num(world.Count - WORLD_MAX)} việc cấp thấp hơn, dạo một vòng trong thành là có người nhờ." });
             }
             bool other = false;
             foreach (var id in ids)
             {
                 var l = Quests.QUEST[id].Line; if (l == "main" || l == "arc" || l == "world") continue;
-                if (!other) { other = true; r.Add(new Entry { Head = true, Name = "Việc khác", SubCol = "#e8c46a" }); }
+                if (!other) { other = true; r.Add(new Entry { Head = true, Name = "Việc linh tinh", SubCol = "#e8c46a" }); }
                 r.Add(QE(g, Quests.QUEST[id]));
             }
             return r;
         }
+
+        /// <summary>Dòng phụ của việc hằng ngày đã làm đủ số lần hôm nay</summary>
+        const string DONE_DAY = "Đủ rồi, mai tiếp";
 
         /// <summary>Hằng ngày: Truy nã, Việc sư môn, Đưa thư cho Dã Tẩu; bên phải là số lần hôm nay trên số lần tối đa</summary>
         static List<Entry> Ngay(Game g)
         {
             var c = g.C; var b = c.Bounty; var r = new List<Entry>();
             var e = new Entry { Key = "bounty", Name = "Truy nã", Right = $"{Fmt.Num(g.BountyToday())}/{Fmt.Num(Economy.BOUNTY_DAY)}", RightCol = GOLD };
-            if (c.Lvl < BOUNTY_OPEN) { e.Sub = "Mở ở cấp " + Fmt.Num(BOUNTY_OPEN); e.Dim = true; }
+            if (c.Lvl < BOUNTY_OPEN) { e.Sub = "Cấp " + Fmt.Num(BOUNTY_OPEN) + " hẵng tới"; e.Dim = true; }
             else if (b.On && b.N >= b.Need) { e.Sub = "Đủ số, về trả"; e.SubCol = Theme.OK; e.Doing = true; }
-            else if (b.On) { e.Sub = "Đang làm · " + (World.MOBS[b.Mob]?.Name ?? ""); e.Doing = true; }
-            else e.Sub = g.BountyToday() >= Economy.BOUNTY_DAY ? "Hết lượt" : "Chưa nhận";
+            else if (b.On) { e.Sub = "Đang lùng " + (World.MOBS[b.Mob]?.Name ?? ""); e.Doing = true; }
+            else e.Sub = g.BountyToday() >= Economy.BOUNTY_DAY ? DONE_DAY : "Chưa nhận";
             r.Add(e);
 
             var sm = g.Sumon; var t = g.SectTaskNow;
             e = new Entry { Key = "sect", Name = "Việc sư môn", Right = $"{Fmt.Num(Economy.SUMON_DAILY - g.SectTaskLeft)}/{Fmt.Num(Economy.SUMON_DAILY)}", RightCol = GOLD };
-            if (!g.SectTaskOpen) { e.Sub = "Cần vào phái"; e.Dim = true; }
+            if (!g.SectTaskOpen) { e.Sub = "Chưa có sư phụ"; e.Dim = true; }
             else if (g.SectTaskReady) { e.Sub = "Đủ số, về trả"; e.SubCol = Theme.OK; e.Doing = true; }
-            else if (t != null) { e.Sub = "Đang làm"; e.Doing = true; }
-            else e.Sub = g.SectTaskLeft > 0 ? "Chưa nhận" : "Hết lượt";
+            else if (t != null) { e.Sub = "Đang chạy việc"; e.Doing = true; }
+            else e.Sub = g.SectTaskLeft > 0 ? "Chưa nhận" : DONE_DAY;
             r.Add(e);
 
             e = new Entry { Key = "letter", Name = "Đưa thư cho Dã Tẩu", Right = $"{Fmt.Num(g.DuaThuDone())}/{Fmt.Num(DuaThu.PER_DAY)}", RightCol = GOLD };
-            if (!g.DuaThuOpen()) { e.Sub = "Chưa mở"; e.Dim = true; }
-            else if (g.DuaThuTo() != null) { e.Sub = "Đang cầm thư"; e.Doing = true; }
-            else e.Sub = g.DuaThuDone() >= DuaThu.PER_DAY ? "Hết lượt" : "Chưa nhận";
+            if (!g.DuaThuOpen()) { e.Sub = "Dã Tẩu chưa tin bạn"; e.Dim = true; }
+            else if (g.DuaThuTo() != null) { e.Sub = "Thư còn trong ngực áo"; e.Doing = true; }
+            else e.Sub = g.DuaThuDone() >= DuaThu.PER_DAY ? DONE_DAY : "Chưa nhận";
             r.Add(e);
             return r;
         }
@@ -281,9 +284,9 @@ namespace LacKiem.Runtime.UI
         /// <summary>Dòng kèm theo dưới hàng ô quà: tiền và tinh thiết chưa có tranh (giao-dien/tranh-trang-bi.md mục Chưa chốt) nên ghi bằng chữ</summary>
         static string Extra(double money, double iron)
         {
-            if (money > 0 && iron > 0) return $"Kèm theo {Fmt.Money(money)} và {Fmt.Num(iron)} tinh thiết.";
-            if (money > 0) return $"Kèm theo {Fmt.Money(money)}.";
-            return iron > 0 ? $"Kèm theo {Fmt.Num(iron)} tinh thiết." : null;
+            if (money > 0 && iron > 0) return $"Dúi thêm {Fmt.Money(money)} và {Fmt.Num(iron)} tinh thiết.";
+            if (money > 0) return $"Dúi thêm {Fmt.Money(money)}.";
+            return iron > 0 ? $"Dúi thêm {Fmt.Num(iron)} tinh thiết." : null;
         }
 
         static Gift XpGift(double xp) { var gf = GiftOf(ItemArt.KinhNghiem(true), "Kinh nghiệm", xp, BD_XP); gf.NoNum = !(xp > 0); return gf; }
@@ -320,10 +323,10 @@ namespace LacKiem.Runtime.UI
             }
             QuestGifts(g, q, t);
             var f = t.Foot; string to = Quests.ToOf(q);
-            if (ready) { f.Status = $"Đã xong, về gặp {Quests.NpcName(to)}{Where(to)} để trả."; f.Tone = 1; }
+            if (ready) { f.Status = $"Xong rồi, {Quests.NpcName(to)} đang ngóng{Where(to)}. Về trả thôi."; f.Tone = 1; }
             else if (on) f.Status = $"Đang làm bước {Fmt.Num(st.Step + 1)}/{Fmt.Num(q.Steps.Count)}.";
-            else if (can) f.Status = $"Gặp {Quests.NpcName(q.Giver)}{Where(q.Giver)} để nhận.";
-            else { f.Status = AfterLock(g, q) ? $"Mở sau {AfterName(q)}." : $"Mở khi đạt cấp {Fmt.Num(q.Lvl)}."; f.Tone = 2; }
+            else if (can) f.Status = $"{Quests.NpcName(q.Giver)}{Where(q.Giver)} đang tìm người nhờ việc.";
+            else { f.Status = AfterLock(g, q) ? $"Phải xong việc {AfterName(q)} trước đã." : $"Cần cấp {Fmt.Num(q.Lvl)}. Việc vẫn đợi, cứ luyện thong thả."; f.Tone = 2; }
             f.CanGo = (on || can) && !g.Dead; var id = q.Id; f.Go = () => App.GoQuest(id);
             return t;
         }
@@ -334,7 +337,7 @@ namespace LacKiem.Runtime.UI
             var t = new Det { Title = q.Name, Giver = $"{Quests.NpcName(q.Giver)} giao{Where(q.Giver)} · cấp {Fmt.Num(q.Lvl)}", Quote = string.IsNullOrEmpty(q.Done) ? q.Text : q.Done };
             foreach (var s in q.Steps) t.Steps.Add((Quests.StepLabel(s), 2, null));
             QuestGifts(g, q, t);
-            t.Foot.Status = "Việc này đã xong."; t.Foot.Tone = 3;
+            t.Foot.Status = "Việc này xong rồi, giờ chỉ còn để kể lại."; t.Foot.Tone = 3;
             return t;
         }
 
@@ -354,18 +357,19 @@ namespace LacKiem.Runtime.UI
             t.Gifts.Add(XpGift(on ? r.Xp : 0));
             if (r.LsK > 0) t.Gifts.Add(GiftOf(ItemArt.LinhThachKhoa, "LT khóa", r.LsK, BD_LSK));
             t.Extra = Extra(r.Money, r.Iron);
-            t.Info = $"Hôm nay đã trả {Fmt.Num(g.BountyToday())}/{Fmt.Num(Economy.BOUNTY_DAY)} lần. Đã xong {Fmt.Num(b.Done)} lần.";
+            t.Info = $"Hôm nay bắt hộ {Fmt.Num(g.BountyToday())}/{Fmt.Num(Economy.BOUNTY_DAY)} lần. Tính cả đời là {Fmt.Num(b.Done)} lần, Bộ đầu vẫn chưa nhớ tên bạn.";
             var f = t.Foot; Action toNpc = npc != null ? () => App.GoNpcAt(npc.Id) : (Action)null;
-            if (c.Lvl < BOUNTY_OPEN) { f.Status = $"Truy nã mở ở cấp {Fmt.Num(BOUNTY_OPEN)}."; f.Tone = 2; }
+            if (c.Lvl < BOUNTY_OPEN) { f.Status = $"Cần cấp {Fmt.Num(BOUNTY_OPEN)}. Giờ mà đi bắt giặc thì giặc bắt lại."; f.Tone = 2; }
             else if (ok) { f.Status = $"Đủ số rồi, về gặp {npcName} nhận thưởng."; f.Tone = 1; f.CanGo = !g.Dead; f.Go = toNpc; }
             else if (on)
             {
                 // Tới bãi quái của lệnh truy nã: App chưa có lệnh này, vòng 3 viết thêm (the-gioi.md mục 5)
                 double nth = g.BountyNth(); if (nth <= 0) nth = g.BountyToday() + 1;
-                f.Status = $"Đang làm lần {Fmt.Num(nth)}/{Fmt.Num(Economy.BOUNTY_DAY)} hôm nay.";
+                f.Status = $"Đang bắt giặc hộ lần {Fmt.Num(nth)}/{Fmt.Num(Economy.BOUNTY_DAY)} hôm nay.";
             }
-            else if (g.BountyWhy() is string why) { f.Status = why; f.Tone = 3; }
-            else { f.Status = $"Nhận truy nã ở chỗ {npcName}{(npc != null ? " ở " + MapName(npc.Map) : "")}."; f.CanGo = !g.Dead; f.Go = toNpc; }
+            // Hết lượt hôm nay (lý do của Game.BountyWhy) xét theo điều kiện, câu riêng của bảng; chữ của lõi ở chỗ khác giữ nguyên
+            else if (g.BountyToday() >= Economy.BOUNTY_DAY) { f.Status = $"Hôm nay bắt đủ {Fmt.Num(Economy.BOUNTY_DAY)} lần rồi, giặc cũng cần nghỉ. Mai quay lại."; f.Tone = 3; }
+            else { f.Status = $"{npcName} đang uống trà{(npc != null ? " ở " + MapName(npc.Map) : "")}, tới lấy lệnh truy nã."; f.CanGo = !g.Dead; f.Go = toNpc; }
             return t;
         }
 
@@ -384,19 +388,21 @@ namespace LacKiem.Runtime.UI
                 var say = g.SectTaskSay(); if (!string.IsNullOrEmpty(say)) t.Say = say;
             }
             var f = t.Foot;
-            if (!g.SectTaskOpen) { f.Status = "Bái sư nhập môn rồi mới nhận được việc sư môn ở sứ giả môn phái của mỗi thành."; f.Tone = 2; return t; }
+            if (!g.SectTaskOpen) { f.Status = "Chưa vào phái nào. Bái sư đã, rồi mới có người sai vặt."; f.Tone = 2; return t; }
             var r = g.SectTaskReward();
             t.Gifts.Add(XpGift(r.Xp));
             if (r.Pts > 0) t.Gifts.Add(GiftOf(ItemArt.SuMon(true), "Sư môn", r.Pts, BD_SUMON));
             if (r.LsT > 0) t.Gifts.Add(GiftOf(ItemArt.LinhThach, "Linh thạch", r.LsT, BD_LST, GLOW_LST));
             if (r.Round) t.Gifts.Add(GiftOf(ItemArt.DanhVong(true), "Danh vọng", Economy.SUMON_ROUND_FAME, BD_FAME));
             t.Extra = Extra(r.Money, 0);
-            t.Info = $"Vòng này: {Fmt.Num(s.Streak)}/{Fmt.Num(Economy.SUMON_ROUND)} việc liên tiếp" + (r.Round ? ", việc này khép vòng" : "") +
+            t.Info = $"Vòng này: {Fmt.Num(s.Streak)}/{Fmt.Num(Economy.SUMON_ROUND)} việc liên tiếp" + (r.Round ? ", xong việc này là trọn vòng" : "") +
                 $". Hôm nay còn {Fmt.Num(left)}/{Fmt.Num(Economy.SUMON_DAILY)} việc. Điểm sư môn: {Fmt.Num(s.Pts)}. Đã xong {Fmt.Num(s.Done)} việc, {Fmt.Num(s.Rounds)} vòng.";
-            if (ready) { f.Status = $"Đã xong, về gặp {Quests.NpcName(w?.Npc)}{Where(w?.Npc)} để trả. Sứ giả môn phái ở thành nào cũng nhận."; f.Tone = 1; }
-            else if (tk != null) f.Status = $"Đang làm việc thứ {Fmt.Num(s.Today + 1)}/{Fmt.Num(Economy.SUMON_DAILY)} hôm nay.";
-            else if (left > 0) f.Status = $"Gặp {Quests.NpcName(w?.Npc)}{Where(w?.Npc)} để nhận việc.";
-            else { f.Status = "Hôm nay đã làm đủ việc sư môn, mai quay lại."; f.Tone = 3; }
+            // Không tìm ra sứ giả thì gọi chung "Sứ giả môn phái" như vế sau của câu chốt
+            string envoy = w?.Npc != null && World.Npc(w.Npc) != null ? Quests.NpcName(w.Npc) : "Sứ giả môn phái";
+            if (ready) { f.Status = $"Xong rồi, về trả {envoy}{Where(w?.Npc)}. Sứ giả môn phái thành nào cũng nhận."; f.Tone = 1; }
+            else if (tk != null) f.Status = $"Đang chạy việc vặt thứ {Fmt.Num(s.Today + 1)}/{Fmt.Num(Economy.SUMON_DAILY)} hôm nay.";
+            else if (left > 0) f.Status = $"{envoy}{Where(w?.Npc)} đang tìm người sai vặt.";
+            else { f.Status = "Hôm nay sư phụ hết việc để sai rồi, mai quay lại."; f.Tone = 3; }
             f.CanGo = w != null && !g.Dead && (tk != null || left > 0); f.Go = () => App.GoSectTask();
             if (tk != null) { f.Alt = "Bỏ việc"; f.AltFn = () => { g.AbandonSectTask(); Host.Refresh(); }; }
             return t;
@@ -422,12 +428,12 @@ namespace LacKiem.Runtime.UI
             var chest = ItemLooks.Goods(DuaThu.CHEST);
             if (chest != null) { var gf = GiftOf(ItemArt.Goods(DuaThu.CHEST, true), chest.Name, 1, Theme.QHex(chest.Quality)); gf.Goods = DuaThu.CHEST; gf.NoNum = true; t.Gifts.Add(gf); }
             t.Extra = Extra(Js.Round(DuaThu.Money(c.Lvl)), 0);
-            if (chest != null) t.Info = $"Đủ {Fmt.Num(DuaThu.PER_DAY)} lá thư hôm nay thì nhận thêm {chest.Name}.";
+            if (chest != null) t.Info = $"Đưa đủ {Fmt.Num(DuaThu.PER_DAY)} lá trong ngày, Dã Tẩu tặng thêm {chest.Name}.";
             var f = t.Foot;
-            if (!open) { f.Status = "Làm xong việc \"Đưa thư\" của Dã Tẩu đã."; f.Tone = 2; }
-            else if (to != null) { f.Status = $"Đang cầm thư gửi {Quests.NpcName(to)} ở {MapName(tn?.Map)}."; f.CanGo = tn != null && !g.Dead; f.Go = () => App.GoNpcAt(to); }
-            else if (done >= DuaThu.PER_DAY) { f.Status = $"Hôm nay đã đưa đủ {Fmt.Num(DuaThu.PER_DAY)} lá thư, mai quay lại."; f.Tone = 3; }
-            else if (near != null) { f.Status = $"Gặp Dã Tẩu ở {MapName(near.Map)} để nhận thư."; f.CanGo = !g.Dead; var nid = near.Id; f.Go = () => App.GoNpcAt(nid); }
+            if (!open) { f.Status = "Phải xong việc \"Đưa thư\" của chuỗi Tân thủ trước, Dã Tẩu mới dám giao thư."; f.Tone = 2; }
+            else if (to != null) { f.Status = $"{Quests.NpcName(to)}{Where(to)} đang chờ thư. Đừng bóc ra xem."; f.CanGo = tn != null && !g.Dead; f.Go = () => App.GoNpcAt(to); }
+            else if (done >= DuaThu.PER_DAY) { f.Status = $"Hôm nay đưa đủ {Fmt.Num(DuaThu.PER_DAY)} lá rồi, Dã Tẩu đang mỏi tay. Mai quay lại."; f.Tone = 3; }
+            else if (near != null) { f.Status = $"Dã Tẩu{Where(near.Id)} vừa viết xong một phong, tới lấy đi."; f.CanGo = !g.Dead; var nid = near.Id; f.Go = () => App.GoNpcAt(nid); }
             return t;
         }
 

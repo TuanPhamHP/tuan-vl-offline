@@ -12,6 +12,8 @@ namespace LacKiem.Data
     public sealed class WbBoss
     {
         public string Id, Name, Map, MapName, Info;
+        /// <summary>Lời dẫn hài của game trên bảng Thế Giới (docs/thiet-ke/giao-dien/the-gioi.md mục 3, chủ dự án duyệt 25/12/2026); Info giữ lời gốc của server</summary>
+        public string Quip;
         public MobDef Mob;
         public double[] Pos;
         public int PosCount => Pos == null ? 0 : Pos.Length / 2;
@@ -134,16 +136,20 @@ namespace LacKiem.Data
         {
             new WbBoss { Id = "wb_hl", Name = "Đào Hoa Đảo Chủ Hoàng Long", Map = "jx102", MapName = "Đào Hoa đảo", Pos = WorldBossGen.POS[0],
                 Mob = Mob("wb_hl", "Đào Hoa Đảo Chủ Hoàng Long", "jx2:passby_514_514_514_514:140"),
-                Info = "Gần đây có rất nhiều hiệp sĩ xông vào Đào Hoa Đảo-Thanh Âm Động, liên tục hãm hại Tiên Tử trong động. Đào Hoa Đảo Chủ Hoàng Long biết được nên nổi giận, quyết định đích thân đánh bại những kẻ xâm phạm để bảo vệ Đào Hoa Đảo." },
+                Info = "Gần đây có rất nhiều hiệp sĩ xông vào Đào Hoa Đảo-Thanh Âm Động, liên tục hãm hại Tiên Tử trong động. Đào Hoa Đảo Chủ Hoàng Long biết được nên nổi giận, quyết định đích thân đánh bại những kẻ xâm phạm để bảo vệ Đào Hoa Đảo.",
+                Quip = "Chủ hòn đảo đẹp nhất giang hồ. Khách tới ngắm hoa thì tiếp, khách tới ghẹo tiên nữ thì tiễn bằng chưởng." },
             new WbBoss { Id = "wb_clbz", Name = "Tây Vực Thương Lang Bá Vương", Map = "jx508", MapName = "Quang Minh đỉnh", Pos = WorldBossGen.POS[1],
                 Mob = Mob("wb_clbz", "Tây Vực Thương Lang Bá Vương", "jx2:passby_492_492_492_492:140"),
-                Info = "Thương Lang Bá Vương hoành hành Tây Vực, luôn thừa cơ cướp bóc những người dân trong thôn hoặc đi ngang qua đó." },
+                Info = "Thương Lang Bá Vương hoành hành Tây Vực, luôn thừa cơ cướp bóc những người dân trong thôn hoặc đi ngang qua đó.",
+                Quip = "Cướp khắp Tây Vực, từ thương đoàn tới nồi cháo của dân. Tự phong Bá Vương, tới giờ chưa ai dám hỏi ai phong." },
             new WbBoss { Id = "wb_tj", Name = "Ngọc Sơn Chi Linh Thiên Cửu", Map = "jx401", MapName = "Điểm Thương sơn", Pos = WorldBossGen.POS[2],
                 Mob = Mob("wb_tj", "Ngọc Sơn Chi Linh Thiên Cửu", "jx2:passby_533_533_533_533:140"),
-                Info = "Sau khi đứa con thứ hai Già Lâu La bị sát hại, thần trí của Thiên Cửu bị bấn loạn, từng là Hộ Sơn Thần Điều nhưng nay đã biến thành hình dạng con người, quanh quẩn ở Điểm Thương Sơn và điên cuồng tấn công mọi sinh linh." },
+                Info = "Sau khi đứa con thứ hai Già Lâu La bị sát hại, thần trí của Thiên Cửu bị bấn loạn, từng là Hộ Sơn Thần Điều nhưng nay đã biến thành hình dạng con người, quanh quẩn ở Điểm Thương Sơn và điên cuồng tấn công mọi sinh linh.",
+                Quip = "Vốn là thần điều giữ núi, nay hóa thành người mà tính vẫn là chim. Gặp ai cũng mổ, gọi đó là chào hỏi." },
             new WbBoss { Id = "wb_mw", Name = "U Trạch Chi Ảnh Minh Võ", Map = "jx151", MapName = "Vân Mộng Trạch", Pos = WorldBossGen.POS[3],
                 Mob = Mob("wb_mw", "U Trạch Chi Ảnh Minh Võ", "jx2:passby_491_491_491_491:140"),
-                Info = "Minh Võ là một võ lâm cao thủ ẩn cư, kỹ năng thích sát thần bí, cao siêu và năng lực giám định chính xác bảo thạch. Lần hiện thân này mục đích là để tìm thần khí gây ảnh hưởng cực lớn cho võ lâm." },
+                Info = "Minh Võ là một võ lâm cao thủ ẩn cư, kỹ năng thích sát thần bí, cao siêu và năng lực giám định chính xác bảo thạch. Lần hiện thân này mục đích là để tìm thần khí gây ảnh hưởng cực lớn cho võ lâm.",
+                Quip = "Cao thủ ẩn cư, giỏi ám sát, giỏi cả xem ngọc. Ẩn kỹ tới mức phải ra giữa đầm đứng cho người ta tìm." },
         };
 
         /* ---------- Tin hệ thống (câu của server, sửa cho xuôi) ---------- */
