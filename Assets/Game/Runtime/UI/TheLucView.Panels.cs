@@ -22,6 +22,8 @@ namespace LacKiem.Runtime.UI
         string recipe = "hoi_khi_dan", fire = "van", extra; int grade;
         string forgeSlot = "armor"; int forgeTier; readonly List<double> gifts = new List<double>(), mileGear = new List<double>();
         double candSel = -1;
+        /// <summary>Hạt đang chọn ở bảng ô ruộng (chạm chỉ chọn để đọc, nút Gieo hạt mới gieo) và ô của lựa chọn đó</summary>
+        string sowSel; double sowPlot = -1;
 
         static bool IsWide(string r) => r == "dien" || r == "dan" || r == "kho" || r == "detu" || r == "khi" || r == "mocanh";
         static string PicOf(string r) => r switch { "dien" => "trong_dien_loi", "dan" => "trong_dan_phong", "kho" => "trong_kho", "detu" => "trong_to_linh_thu", "khi" => "trong_khi_phuong", _ => null };
@@ -149,7 +151,7 @@ namespace LacKiem.Runtime.UI
             var head = Row(); head.style.marginBottom = 12;
             head.Add(Pic(c != null ? $"cay_{c.Id}_2" : "cay_mam", 96, 96));
             var hc = new VisualElement(); hc.style.marginLeft = 14; hc.style.flexShrink = 1;
-            if (c == null) { hc.Add(Title($"Ô {idx + 1} · trống")); hc.Add(Txt("Chọn cây để gieo; hết hạt thì mua bằng nguyên khí.", 18, DIM)); }
+            if (c == null) { hc.Add(Title($"Ô {idx + 1} · trống")); hc.Add(Txt("Chạm một hạt để xem, bấm Gieo hạt để gieo; hết hạt thì mua bằng nguyên khí.", 18, DIM)); }
             else
             {
                 int gr = TL.GradeOf(p.Age, c.Ripe);
@@ -168,21 +170,34 @@ namespace LacKiem.Runtime.UI
             if (p.State == "sick") acts.Add(IconBtn("nut_hoa", "Chữa", () => Do(() => g.TlCure(id)), Say, main: true));
             if (p.State == "grow" || p.State == "sick") acts.Add(Confirm("nho" + id, "nut_nho", "Nhổ", "Bấm lần nữa: nhổ cây, không nhận gì", () => g.TlHarvest(id, true)));
             body.Add(acts);
-            // Gieo (ô trống) hay gieo lại (lệnh cho linh dân)
+            // Gieo (ô trống) hay gieo lại (lệnh cho linh thú): chạm hạt chỉ chọn để đọc, bấm nút Gieo hạt hay Gieo lại mới làm (chủ dự án 25/12/2026)
+            if (sowPlot != id || TL.Crop(sowSel) == null) { sowPlot = id; sowSel = p.OrderCrop ?? p.Crop ?? TL.CROPS[0].Id; }
             var b1 = Block(); b1.Add(Txt(p.State == "empty" ? "Gieo" : "Gieo lại", 20, TITLE, true)); var gr1 = Row(true); gr1.style.marginTop = 8;
             foreach (var cd in TL.CROPS)
             {
                 var cid = cd.Id; bool open = cd.MinLvl <= t.Lvl; double seeds = g.TlCount(TL.SeedKey(cid));
-                var cell = Cell(TtgArt.Tex("duoc_" + cid), -1, open ? Fmt.Num(seeds) : null, 84, p.OrderCrop == cid);
+                var cell = Cell(TtgArt.Tex("duoc_" + cid), -1, open ? Fmt.Num(seeds) : null, 84, sowSel == cid);
                 if (!open) cell.style.opacity = 0.4f;
-                cell.RegisterCallback<ClickEvent>(_ =>
-                {
-                    if (!open) { Say($"{cd.Name} mở khi Lõi tới {TL.CoreName(cd.MinLvl)}."); return; }
-                    if (p.State == "empty") Do(() => g.TlSow(id, cid), $"Đã gieo {cd.Name}."); else Do(() => g.TlSetOrder(id, cid, (int)p.OrderGrade), $"Linh thú sẽ gieo lại {cd.Name}.");
-                });
+                cell.RegisterCallback<ClickEvent>(_ => Pick(() => sowSel = cid));
                 gr1.Add(cell);
             }
-            b1.Add(gr1); body.Add(b1);
+            b1.Add(gr1);
+            var sc = TL.Crop(sowSel); bool sOpen = sc.MinLvl <= t.Lvl; double sN = g.TlCount(TL.SeedKey(sc.Id));
+            string sLock = sOpen ? null : $"{sc.Name} mở khi Lõi tới {TL.CoreName(sc.MinLvl)}.";
+            var sr = Row(); sr.style.marginTop = 10; sr.style.alignItems = Align.Center; sr.style.justifyContent = Justify.SpaceBetween;
+            var si = new VisualElement(); si.style.flexShrink = 1; si.style.marginRight = 10;
+            var sh = Row(); sh.Add(Txt(sc.Name, 20, TEXT, true)); if (sc.Alt != null) sh.Add(Txt("  " + sc.Alt, 17, DIM)); si.Add(sh);
+            si.Add(Txt($"Chín sau {Fmt.Num(sc.Ripe)} ngày, mỗi lần thu được {Fmt.Num(sc.Yield)} cây.", 18, DIM));
+            si.Add(Txt(sLock ?? (sN >= 1 ? $"Còn {Fmt.Num(sN)} hạt trong kho." : $"Hết hạt, gieo thì mua một hạt giá {Fmt.Num(sc.Seed)} nguyên khí."), 18, sLock != null ? BAD : sN >= 1 ? GOOD : HOT));
+            if (sc.Lore != null) si.Add(Txt(sc.Lore, 17, DIM));
+            if (p.State != "empty" && TL.Crop(p.OrderCrop) is TlCropDef oc) si.Add(Txt($"Linh thú đang hẹn gieo lại {oc.Name}.", 17, DIM));
+            sr.Add(si);
+            if (p.State == "empty")
+                sr.Add(IconBtn("nut_gieo", "Gieo hạt", () => Do(() => g.TlSow(id, sc.Id), $"Đã gieo {sc.Name}."), Say, main: true, lockWhy: sLock, full: $"Gieo {sc.Name} vào ô {idx + 1}"));
+            else
+                sr.Add(IconBtn("nut_gieo", "Gieo lại", () => Do(() => g.TlSetOrder(id, sc.Id, (int)p.OrderGrade), $"Linh thú sẽ gieo lại {sc.Name}."), Say, main: p.OrderCrop != sc.Id,
+                    lockWhy: sLock ?? (p.OrderCrop == sc.Id ? $"Đã hẹn gieo lại {sc.Name}." : null), full: $"Thu xong, linh thú gieo lại {sc.Name}"));
+            b1.Add(sr); body.Add(b1);
             var b2 = Block(); b2.Add(Txt("Đợi tới bậc", 20, TITLE, true)); var gr2 = Row(true); gr2.style.marginTop = 8;
             string ord = p.OrderCrop ?? p.Crop ?? "thanh_linh_thao";
             for (int k = 0; k < TL.GRADES.Length; k++)

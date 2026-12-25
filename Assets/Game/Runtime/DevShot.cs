@@ -787,7 +787,8 @@ namespace LacKiem.Runtime
                         app.Hud.SonMon.Show(smp[0] == "mocanh" ? "son_mon" : smp[0], smp.Length > 1 && smp[1] == "hoasinh");
                         if (tl != null && smp.Length > 1)
                         {
-                            if (smp[1] == "plot" && tl.Plots.Count > 0) app.Hud.SonMon.Select(plot: tl.Plots[0].Id);
+                            // "plot" là ô 1, "plotN" là ô N (ô trống thấy nút Gieo hạt)
+                            if (smp[1].StartsWith("plot") && tl.Plots.Count > 0) app.Hud.SonMon.Select(plot: tl.Plots[Math.Min(tl.Plots.Count, int.TryParse(smp[1].Substring(4), out var pn1) ? Math.Max(1, pn1) : 1) - 1].Id);
                             else if (smp[1] == "detu" && tl.Disciples.Count > 0) app.Hud.SonMon.Select(disc: tl.Disciples[0].Id);
                             else if (smp[1] == "pen" || smp[1] == "board" || smp[1] == "merchant") app.Hud.SonMon.Select(zone: smp[1]);
                             else if (smp[1] == "beast" && tl.Beasts.Count > 0) app.Hud.SonMon.Select(beast: tl.Beasts[0].Id);
@@ -985,6 +986,8 @@ namespace LacKiem.Runtime
                 }
                 LacKiem.Runtime.UI.TheLucView.DevLevel = t.Disciples[1].Id;
                 t.Lt += TheLuc.RerollFee(t.Lvl); g.TlReroll();
+                // Đủ ô ruộng của cảnh Vô Cực như khi lên cảnh thật (ô mới trống, soi nút Gieo hạt bằng sm:son_mon:plot5)
+                while (t.Plots.Count < TheLuc.Realm(t.Lvl).Plots) t.Plots.Add(new LacKiem.Sim.TlPlot { Id = t.NextId++, State = "empty" });
             }
         }
 
