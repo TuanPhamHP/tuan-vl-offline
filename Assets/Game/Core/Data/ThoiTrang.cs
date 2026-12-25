@@ -38,6 +38,15 @@ namespace LacKiem.Data
             return c.Sect == t.RSect ? null : "Chỉ đệ tử " + (Skills.SECTS[t.RSect]?.Name ?? "phái khác") + " mặc được.";
         }
 
+        /// <summary>Hạn dùng còn lại của món theo đồng hồ giờ thật now (ms): "vĩnh viễn", "còn N ngày", "còn N giờ", "đã hết hạn"</summary>
+        public static string ExpText(Item it, double now)
+        {
+            if (it?.Exp == null) return "vĩnh viễn";
+            double ms = it.Exp.Value - now; if (ms <= 0) return "đã hết hạn";
+            double d = Math.Floor(ms / 86400e3);
+            return d >= 1 ? "còn " + Js.Num(d) + " ngày" : "còn " + Js.Num(Math.Max(1, Math.Ceiling(ms / 3600e3))) + " giờ";
+        }
+
         /// <summary>
         /// Món ngoại trang mới theo mẫu t: id riêng (ID0 + bộ đếm K_NID), cấp bằng cấp yêu cầu, độ bền theo mẫu (không mòn), không dòng, khóa.
         /// exp là mốc hết hạn theo c.Epoch (ms), null là vĩnh viễn

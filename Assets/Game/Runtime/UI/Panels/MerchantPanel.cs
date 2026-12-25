@@ -44,7 +44,8 @@ namespace LacKiem.Runtime.UI
             Body.Add(Head($"Túi đồ {Fmt.Num(Chars.BagUsed(c))}/{Fmt.Num(Chars.BagCap(c))}"));
             var list = GearUi.ScrollMax(360);
             if (c.Bag.Count == 0) list.Add(GearUi.Dim("Túi trống.", 13));
-            foreach (var it in c.Bag) list.Add(ItemRow(g, it, now));
+            // Ngoại trang không bán được (docs/thiet-ke/thoi-trang.md mục 2)
+            foreach (var it in c.Bag) if (!ThoiTrang.Is(it)) list.Add(ItemRow(g, it, now));
             Body.Add(list);
             AddMsg();
         }

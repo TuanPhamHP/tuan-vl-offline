@@ -136,6 +136,31 @@ namespace LacKiem.EditorTools
         }
 
         /// <summary>
+        /// Dựng tủ mảnh ngoại trang (docs/thiet-ke/thoi-trang.md mục 10): dòng coat của Jx2Data/wardrobe.tsv, mỗi dáng một tủ
+        /// Jx2Closet.AssetTtOf ở thư mục tt/ của dáng (lưới, texture riêng để gói jx2-thoi-trang đứng một mình). Cần đã chạy "Nhập nhân vật
+        /// nam" một lần. Chạy nền được: -executeMethod LacKiem.EditorTools.Jx2HeroImport.ImportCoat -quit
+        /// </summary>
+        [MenuItem("LacKiem/JX2/Nhập tủ ngoại trang")]
+        public static void ImportCoat()
+        {
+            if (!Directory.Exists(Root)) { Debug.LogWarning("[JX2] Không thấy dữ liệu gốc ở " + Root); return; }
+            try
+            {
+                foreach (var b in BODY_LIST)
+                {
+                    Use(b);
+                    var store = new Jx2Store(Root);
+                    var go = Skeleton(store, out _, out _, out _);
+                    UnityEngine.Object.DestroyImmediate(go);
+                    BuildWardrobe(store, true);
+                }
+                AssetDatabase.SaveAssets();
+            }
+            catch (Exception e) { Debug.LogError("[JX2] Nhập tủ ngoại trang lỗi: " + e); }
+            finally { EditorUtility.ClearProgressBar(); }
+        }
+
+        /// <summary>
         /// Khung xương gộp của ba mảnh bộ đồ 000: đặt full, rigid, boneOrder (thứ tự xương chung của mọi lưới) và trả GameObject gốc có
         /// cây xương ở tư thế gốc
         /// </summary>
@@ -389,14 +414,16 @@ namespace LacKiem.EditorTools
         /// Tủ đồ theo Jx2Data/wardrobe.tsv (Tools/Jx2Gen/gen_items.py): mảnh mão, áo, hạ y của dáng đang nhập (dòng đầu mỗi ô là mảnh gốc
         /// khi ô trống) và mọi vũ khí cầm tay mà bảng mẫu đồ dùng. Lưu ở WARDROBE_ASSET, ngoài Resources (bản web tải qua Jx2Closet).
         /// </summary>
-        static Jx2Wardrobe BuildWardrobe(Jx2Store store)
+        static Jx2Wardrobe BuildWardrobe(Jx2Store store, bool coat = false)
         {
+            // coat: tủ mảnh ngoại trang (dòng coat, không vũ khí, không mảnh gốc), lưới và texture ở thư mục tt/ của dáng
+            string kind = coat ? "coat" : "part", outDir = coat ? OUT + "tt/" : OUT, asset = coat ? Jx2Closet.AssetTtOf(BODY) : WARDROBE_ASSET;
             string tsv = Path.Combine(Directory.GetCurrentDirectory(), "Jx2Data", "wardrobe.tsv");
             if (!File.Exists(tsv)) { Debug.LogWarning("[JX2] Thiếu " + tsv + " (chạy python3 -I Tools/Jx2Gen/gen_items.py), nhân vật chưa đổi được đồ"); return null; }
             var lists = new Dictionary<string, List<Jx2Wardrobe.Piece>> { { "head", new List<Jx2Wardrobe.Piece>() }, { "body", new List<Jx2Wardrobe.Piece>() }, { "leg", new List<Jx2Wardrobe.Piece>() } };
             var arms = new List<Jx2Wardrobe.Arm>();
             var meshCache = new Dictionary<string, Mesh>();
-            Directory.CreateDirectory(OUT + "do");
+            Directory.CreateDirectory(outDir + "do");
             var lines = File.ReadAllLines(tsv);
             for (int li = 0; li < lines.Length; li++)
             {
@@ -405,13 +432,13 @@ namespace LacKiem.EditorTools
                 if (li % 20 == 0) EditorUtility.DisplayProgressBar("JX2", $"Tủ đồ {BODY} {li}/{lines.Length}", (float)li / lines.Length);
                 try
                 {
-                    if (c[0] == "weapon")
+                    if (c[0] == "weapon" && !coat)
                     {
                         var (lm, lt) = Arm(store, c[2], c[3]); var (rm, rt) = Arm(store, c[4], c[5]);
                         if (lm != null || rm != null) arms.Add(new Jx2Wardrobe.Arm { Name = c[1], L = lm, LTex = lt, R = rm, RTex = rt });
                         continue;
                     }
-                    if (c[0] != "part" || c[1] != ANI_DIR || !lists.TryGetValue(c[2], out var list)) continue;
+                    if (c[0] != kind || c[1] != ANI_DIR || !lists.TryGetValue(c[2], out var list)) continue;
                     string key = c[4].ToLowerInvariant();
                     if (!meshCache.TryGetValue(key, out var mesh))
                     {
@@ -419,21 +446,21 @@ namespace LacKiem.EditorTools
                         if (d == null) { Debug.LogWarning("[JX2] Thiếu lưới " + c[4]); continue; }
                         string mn = Path.GetFileNameWithoutExtension(c[4].Replace('\\', '/')).ToLowerInvariant();
                         mesh = BuildMesh(mn, Jx2.Jx2.Mesh(d));
-                        Save(mesh, OUT + "do/" + mn + ".mesh.asset");
+                        Save(mesh, outDir + "do/" + mn + ".mesh.asset");
                         meshCache[key] = mesh;
                     }
-                    var tex = ImportTex(store, c[5]);
+                    var tex = ImportTex(store, c[5], outDir);
                     if (tex == null) continue;
                     list.Add(new Jx2Wardrobe.Piece { Name = c[3], Mesh = mesh, Tex = tex });
                 }
                 catch (Exception e) { Debug.LogWarning($"[JX2] Bỏ mảnh {c[1]} {c[3]}: {e.Message}"); }
             }
-            var wd = AssetDatabase.LoadAssetAtPath<Jx2Wardrobe>(WARDROBE_ASSET);
+            var wd = AssetDatabase.LoadAssetAtPath<Jx2Wardrobe>(asset);
             bool fresh = wd == null;
             if (fresh) wd = ScriptableObject.CreateInstance<Jx2Wardrobe>();
             wd.Head = lists["head"].ToArray(); wd.Body = lists["body"].ToArray(); wd.Leg = lists["leg"].ToArray(); wd.Weapons = arms.ToArray();
-            if (fresh) AssetDatabase.CreateAsset(wd, WARDROBE_ASSET); else EditorUtility.SetDirty(wd);
-            Debug.Log($"[JX2] Tủ đồ {BODY}: đầu {wd.Head.Length}, thân {wd.Body.Length}, chân {wd.Leg.Length}, vũ khí {wd.Weapons.Length}");
+            if (fresh) AssetDatabase.CreateAsset(wd, asset); else EditorUtility.SetDirty(wd);
+            Debug.Log($"[JX2] Tủ {(coat ? "ngoại trang" : "đồ")} {BODY}: đầu {wd.Head.Length}, thân {wd.Body.Length}, chân {wd.Leg.Length}, vũ khí {wd.Weapons.Length}");
             return wd;
         }
 

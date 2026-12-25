@@ -42,12 +42,17 @@ namespace LacKiem.Runtime
         public Piece Find(Piece[] list, string name)
         {
             if (list == null || list.Length == 0) return null;
+            return Get(name) ?? list[0];
+        }
+        /// <summary>Mảnh đúng tên; không có thì null (tủ mảnh ngoại trang không có mảnh gốc, Humanoid3D lùi về đồ thật)</summary>
+        public Piece Get(string name)
+        {
             if (pieceAt == null)
             {
                 pieceAt = new Dictionary<string, Piece>();
                 foreach (var l in new[] { Head, Body, Leg }) foreach (var p in l) if (p != null && p.Name != null) pieceAt[p.Name] = p;
             }
-            return name != null && pieceAt.TryGetValue(name, out var pc) ? pc : list[0];
+            return name != null && pieceAt.TryGetValue(name, out var pc) ? pc : null;
         }
 
         /// <summary>Vũ khí theo tên; không có thì null (tay không)</summary>

@@ -308,6 +308,12 @@ namespace LacKiem.Runtime.UI
             // Kim Xà: số sao và cấp dưỡng thành (vòng 1 luôn là cấp 1, docs/thiet-ke/kim-xa.md)
             var kx = KimXa.Piece(it.T);
             if (kx != null) box.Add(Line("Kim Xà", $"{Fmt.Num(kx.Star)} sao · dưỡng thành cấp 1"));
+            // Ngoại trang (docs/thiet-ke/thoi-trang.md mục 11): phần, hạn dùng; chưa gắn uẩn linh thì không có thuộc tính
+            if (ThoiTrang.Is(it))
+            {
+                box.Add(Line("Ngoại trang", ThoiTrang.PartName(it.Slot) + " · " + ThoiTrang.ExpText(it, c.Epoch), null, it.Exp != null ? Theme.TX2 : Theme.SETC));
+                if (it.Affix == null || it.Affix.Count == 0) { var l = Lbl("Không có thuộc tính, chỉ đổi hình nón, áo, quần.", 13, Theme.TX3); l.style.whiteSpace = WhiteSpace.Normal; box.Add(l); }
+            }
             // Văn Sức: cấp món, hệ, phẩm chất, cường hóa; điểm thủ đúng hệ theo cấp cường hóa hiện tại (VanSuc.Fastness)
             if (vs != null)
             {
@@ -350,10 +356,12 @@ namespace LacKiem.Runtime.UI
                 // Yêu cầu của mẫu JX2: chưa đạt thì đỏ; đạt thì ghi giới tính, hệ phái nếu mẫu có yêu cầu
                 string ew = jx != null ? Chars.EquipWhy(c, it) : null;
                 if (ew != null) { var l = Lbl("Chưa mặc được: " + ew, 13, Theme.NG); l.style.marginTop = 2; box.Add(l); }
-                else if (jx != null && (jx.Sex != 0 || jx.Branch != null))
+                else if (jx != null && (jx.Sex != 0 || jx.Branch != null || (jx.RSect != null && jx.RSect != ThoiTrang.NOT_TANTHU)))
                 {
                     var b = jx.Branch != null ? Skills.BRANCHES.Find(x => x.Id == jx.Branch) : null;
                     string req = (jx.Sex == 1 ? "nam" : jx.Sex == 2 ? "nữ" : "") + (b != null ? (jx.Sex != 0 ? ", " : "") + Skills.SECTS[b.Sect].Name + " " + b.Name : "");
+                    // Ngoại trang phái: đệ tử phái đó
+                    if (b == null && jx.RSect != null && Skills.SECTS[jx.RSect] != null) req += (jx.Sex != 0 ? ", " : "") + "đệ tử " + Skills.SECTS[jx.RSect].Name;
                     var l = Lbl("Dành cho " + req, 13, Theme.TX3); l.style.marginTop = 2; box.Add(l);
                 }
                 if (ew == null && Chars.LineReq(jx) is string lr) { var l = Lbl(lr, 13, Theme.TX3); l.style.marginTop = 2; l.style.whiteSpace = WhiteSpace.Normal; box.Add(l); }

@@ -17,7 +17,7 @@ namespace LacKiem.Runtime.UI
     /// Màn hình rộng thì Túi đồ mở kèm bên phải (PanelHost). Dạng tờ (điện thoại) là cửa sổ gọn, dày đặc như bảng nhân vật của game
     /// kiếm hiệp trên điện thoại (chủ dự án gửi ảnh mẫu 19/12/2026): khối trang bị, khối thuộc tính, khối tiềm năng (RenderSheet).
     /// </summary>
-    public sealed class CharPanel : GearPanelBase
+    public sealed partial class CharPanel : GearPanelBase
     {
         public override string Id => "char";
         public override string Title => "Nhân vật";
@@ -124,6 +124,8 @@ namespace LacKiem.Runtime.UI
             scroll.Add(mid);
             /* ---- Văn Sức: hàng năm ô và điểm công, thủ năm hệ (docs/thiet-ke/van-suc.md mục 6) ---- */
             var vsb = VsBlock(g, VsMode.Desk); vsb.style.marginTop = 6; scroll.Add(vsb);
+            /* ---- Ngoại trang: ba ô nón, áo, quần và nút Hiển thị ngoại trang (docs/thiet-ke/thoi-trang.md mục 11) ---- */
+            var ttb = TtBlock(g, VsMode.Desk); ttb.style.marginTop = 6; scroll.Add(ttb);
             /* ---- Bộ đồ đang mặc (sư môn, chiến trường…): bộ nào, mấy món, bật mấy dòng ---- */
             var sb = SuitBlock(g, true); if (sb != null) { sb.style.marginTop = 6; scroll.Add(sb); }
 
@@ -282,7 +284,7 @@ namespace LacKiem.Runtime.UI
             var eq = EquipBlock(g, sd, tone);
             if (tall) { eq.style.width = StyleKeyword.Auto; eq.style.height = S_TEQ; eq.style.marginBottom = 8; }
             root.Add(eq);
-            if (tall) { var vsb = VsBlock(g, VsMode.Wide); vsb.style.marginBottom = 8; root.Add(vsb); var sb = SuitBlock(g, false); if (sb != null) { sb.style.marginBottom = 8; root.Add(sb); } }
+            if (tall) { var vsb = VsBlock(g, VsMode.Wide); vsb.style.marginBottom = 8; root.Add(vsb); var ttb = TtBlock(g, VsMode.Wide); ttb.style.marginBottom = 8; root.Add(ttb); var sb = SuitBlock(g, false); if (sb != null) { sb.style.marginBottom = 8; root.Add(sb); } }
             var low = root;
             if (tall) { low = Row(); low.style.flexGrow = 1; low.style.flexShrink = 1; low.style.minHeight = 0; low.style.alignItems = Align.Stretch; root.Add(low); }
             if (sel == MountUi.SLOT)
@@ -530,7 +532,7 @@ namespace LacKiem.Runtime.UI
             sc.Add(Rule());
             if (ptSel != null) { sc.Add(TierTable(g, ptSel, true)); return blk; }
             // Văn Sức (màn ngang): năm ô nhỏ và điểm công, thủ năm hệ; màn dọc đã có hàng riêng dưới khối trang bị
-            if (!Tall) { sc.Add(VsBlock(g, VsMode.Col)); sc.Add(Rule()); }
+            if (!Tall) { sc.Add(VsBlock(g, VsMode.Col)); sc.Add(Rule()); sc.Add(TtBlock(g, VsMode.Col)); sc.Add(Rule()); }
             void L(string k, string v) => sc.Add(Line(k, v));
             sc.Add(Line("Sinh lực", Fmt.Num(s.HpMax), "#ff7a70", "#ff7a70")); sc.Add(Line("Nội lực", Fmt.Num(s.MpMax), "#6fb4ff", "#6fb4ff"));
             L("Ngoại công", Range(s.PatkMin, s.PatkMax)); L("Nội công", Range(s.MatkMin, s.MatkMax));

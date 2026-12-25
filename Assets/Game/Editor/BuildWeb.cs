@@ -54,6 +54,7 @@ namespace LacKiem.EditorTools
             if (!PackTtg()) return false;
             if (!PackJx2()) return false;
             if (!PackCloset()) return false;
+            if (!PackCoat()) return false;
             if (!PackJx2Fx()) return false;
             if (!PackJxMaps()) return false;
             if (!PackJx2Npc()) return false;
@@ -162,6 +163,41 @@ namespace LacKiem.EditorTools
             Debug.Log($"[LacKiem] Gói tủ đồ JX2: {n / 1048576.0:0.00} MiB → {SA}/{name}");
             if (n > LIMIT) { Debug.LogError("[LacKiem] Gói tủ đồ JX2 quá 25 MiB."); return false; }
             return true;
+        }
+
+        /// <summary>
+        /// Gói tủ mảnh ngoại trang (Jx2Closet.PackTt, docs/thiet-ke/thoi-trang.md mục 10): mỗi dáng một gói jx2-tt-&lt;dáng&gt; chứa tủ
+        /// Jx2Wardrobe_&lt;dáng&gt;_tt kéo theo lưới, texture ở thư mục tt/ của dáng (khoảng 400 lưới, 300 texture mỗi dáng; hai dáng gộp thì
+        /// quá trần 25 MiB). Game tải gói của dáng người chơi lúc lần đầu mặc ngoại trang
+        /// </summary>
+        static bool PackCoat()
+        {
+            const string SA = "Assets/StreamingAssets", TMP = "Temp/goi-thoi-trang";
+            var builds = new List<AssetBundleBuild>();
+            foreach (var b in LacKiem.Runtime.Jx2Anims.BODIES)
+            {
+                string name = LacKiem.Runtime.Jx2Closet.PackTt(b), a = LacKiem.Runtime.Jx2Closet.AssetTtOf(b);
+                if (File.Exists(a)) builds.Add(new AssetBundleBuild { assetBundleName = name, assetNames = new[] { a } });
+                else { Debug.Log("[LacKiem] Không có tủ mảnh ngoại trang " + b + ", bỏ qua gói."); if (File.Exists(Path.Combine(SA, name))) File.Delete(Path.Combine(SA, name)); }
+            }
+            if (builds.Count == 0) return true;
+            if (Directory.Exists(TMP)) Directory.Delete(TMP, true);
+            Directory.CreateDirectory(TMP);
+            var man = BuildPipeline.BuildAssetBundles(TMP, builds.ToArray(), BuildAssetBundleOptions.ChunkBasedCompression, BuildTarget.WebGL);
+            if (man == null) { Debug.LogError("[LacKiem] Gói tủ mảnh ngoại trang thất bại."); return false; }
+            Directory.CreateDirectory(SA);
+            bool ok = true;
+            foreach (var bb in builds)
+            {
+                string built = Path.Combine(TMP, bb.assetBundleName);
+                if (!File.Exists(built)) { Debug.LogError("[LacKiem] Gói " + bb.assetBundleName + " thất bại."); ok = false; continue; }
+                File.Copy(built, Path.Combine(SA, bb.assetBundleName), true);
+                long n = new FileInfo(built).Length;
+                Debug.Log($"[LacKiem] Gói tủ mảnh ngoại trang: {n / 1048576.0:0.00} MiB → {SA}/{bb.assetBundleName}");
+                if (n > LIMIT) { Debug.LogError("[LacKiem] Gói " + bb.assetBundleName + " quá 25 MiB."); ok = false; }
+            }
+            AssetDatabase.Refresh();
+            return ok;
         }
 
         static bool PackJx2()

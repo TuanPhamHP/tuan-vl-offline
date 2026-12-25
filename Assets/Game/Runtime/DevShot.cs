@@ -143,6 +143,34 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>
+        /// Dựng cảnh Thời trang để chụp (docs/thiet-ke/thoi-trang.md mục 11): mặc ba ngoại trang đầu tiên hợp dáng, cấp 1 của bảng mẫu (bỏ
+        /// ngoại trang cũ). "char_tt" mở bảng Nhân vật ("+" mở sẵn thẻ ô ngoại trang áo); "bag_tt" thêm một món hạn 7 ngày vào ô đầu Túi đồ
+        /// và mở thẻ của nó. Trả mã bảng cần mở
+        /// </summary>
+        static string TtSeed(LacKiem.Sim.Game g, string shot, bool pick)
+        {
+            var c = g.C; foreach (var sl in ThoiTrang.SLOTS) c.Equip.Delete(sl); c.Bag.RemoveAll(ThoiTrang.Is);
+            int body = c.Gender == "nu" ? 3 : 1, sex = body == 3 ? 2 : 1;
+            LacKiem.Data.ItemTpl Tpl(string s, int skip)
+            {
+                var l = LacKiem.Data.Jx2Items.ALL.FindAll(t => t.Slot == s && t.Body == body && t.RSect == null && t.Lvl <= 1 && (t.Sex == 0 || t.Sex == sex));
+                return l.Count > skip ? l[skip] : l.Count > 0 ? l[0] : null;
+            }
+            foreach (var sl in ThoiTrang.SLOTS) { var t = Tpl(sl, 3); if (t != null) { var it = ThoiTrang.Make(c, t); c.Equip[sl] = it; } }
+            g.Player.Look = LacKiem.Sim.Chars.LookOf(c); g.Refresh();
+            if (shot == "bag_tt")
+            {
+                var t = Tpl(ThoiTrang.AO, 7); if (t == null) return "bag";
+                var it = ThoiTrang.Make(c, t, c.Epoch + 7 * 86400e3);
+                if (LacKiem.Sim.Chars.BagFull(c)) c.Bag.RemoveAt(c.Bag.Count - 1);
+                c.Bag.Insert(0, it); LacKiem.Runtime.UI.BagPanel.DevPickFirst = true; g.Rev++;
+                return "bag";
+            }
+            if (pick) LacKiem.Runtime.UI.CharPanel.DevSlot = ThoiTrang.AO;
+            return "char";
+        }
+
+        /// <summary>
         /// Dựng cảnh Văn Sức để chụp (docs/thiet-ke/van-suc.md vòng D), RNG cố định để ảnh lặp lại được. Bỏ mọi Văn Sức cũ rồi cho cấp 90
         /// mặc đủ năm món Hoàn Mỹ bộ Long Văn cấp 4 (mũ +7, áo +3, nhẫn +11, ngọc bội +15) cùng ít Lưu Kim, Thiên Văn Thạch. "char_vs" mở bảng
         /// Nhân vật ("+" mở sẵn thẻ ô Văn Sức Quán); "bag_vs" thêm một mũ Vô Hạ bộ Phượng Văn vào ô đầu Túi đồ và mở thẻ của nó; "vansuc"
@@ -517,6 +545,8 @@ namespace LacKiem.Runtime
                     // chưa khóa ở ô đầu, mở sẵn thẻ của nó; "shop_kx" Ngự Các mục Kỳ Trân Các, chọn sẵn Túi Kim Xà
                     string shotTag = pid == "char_kx" || pid == "bag_kx" || pid == "shop_kx" ? pid : null;
                     if (shotTag != null) pid = KxSeed(g, shotTag, pick);
+                    // Thời trang (TtSeed): "char_tt", "char_tt+" mặc ba ngoại trang; "bag_tt" Túi đồ có ngoại trang hạn 7 ngày ở ô đầu
+                    if (pid == "char_tt" || pid == "bag_tt") { shotTag = pid; pid = TtSeed(g, shotTag, pick); }
                     // Văn Sức (vòng D, E1, F, VsSeed): "char_vs", "char_vs+", "bag_vs", "vansuc", "vansuc+", "vansuc_pc", "shop_cxx", "vansuc_kb", "vansuc_kb+",
                     // "vansuc_kb4", "vansuc_cut", "vansuc_cut+", "vansuc_cxx", "vansuc_cxx+", "vansuc_tach"; "vansuc", "vansuc_pc", "shop_cxx", "vansuc_cut",
                     // "vansuc_cxx" đứng cạnh Lưu Thi Anh (mở khắc bản ở đâu cũng được), "vansuc_tach" đứng cạnh Chủ tiệm vũ khí của Đại Lý phủ
