@@ -135,8 +135,11 @@ namespace LacKiem.Runtime.UI
             foreach (var it in c.Bag) if (VanSuc.Is(it)) s += it.Id * 0.13 + it.Plus * 5 + it.Q * 13 + (it.Bind == true ? 3 : 0);
             var ids = PlateIds();
             for (int i = 0; i < ids.Length; i++) s += (i + 1) * (g.GoodsHave(ids[i], true) * 19 + g.GoodsHave(ids[i], false) * 23);
-            // Thẻ Chiết Xung Xã: linh thạch khóa, danh vọng, số khắc bản của tiệm; thẻ Tách: đứng gần thợ rèn
-            s += c.LsK * 13 + c.Fame * 0.71 + (g.Near(VanSuc.RECYCLE_ROLE) ? 2003 : 0);
+            // Thẻ Chiết Xung Xã: linh thạch khóa, danh vọng Chiết Xung Xã, Thái Nhất quyển, số khắc bản của tiệm; thẻ Tách: đứng gần thợ rèn
+            s += c.LsK * 13 + g.CxxFame * 0.71 + (g.Near(VanSuc.RECYCLE_ROLE) ? 2003 : 0);
+            s += g.GoodsHave(VanSuc.DONG_QUYEN, true) * 41 + g.GoodsHave(VanSuc.DONG_QUYEN, false) * 43 + g.GoodsHave(VanSuc.THIET_QUYEN, true) * 47 + g.GoodsHave(VanSuc.THIET_QUYEN, false) * 53;
+            for (int i = 0; i < VanSuc.SIDE_GOODS.Length; i++) s += (i + 59) * (g.GoodsHave(VanSuc.SIDE_GOODS[i], true) * 7 + g.GoodsHave(VanSuc.SIDE_GOODS[i], false) * 11);
+            s += g.GoodsHave(VanSuc.PHONG_HOA, false) * 67;
             var gs = ShopIds();
             for (int i = 0; i < gs.Length; i++) s += (i + 3) * (g.GoodsHave(gs[i], true) * 29 + g.GoodsHave(gs[i], false) * 31);
             return s;
@@ -928,16 +931,39 @@ namespace LacKiem.Runtime.UI
 
         /* ---------- Thẻ Chiết Xung Xã (vòng F1, equip_shop 3079) ---------- */
 
-        /// <summary>Ô linh thạch khóa đang có (tiền của tiệm Chiết Xung Xã)</summary>
+        /// <summary>
+        /// Ô điểm Phong Hoa đang có ở đầu thẻ Chiết Xung Xã (vòng A14b: tiệm không còn tốn linh thạch khóa; điểm Phong Hoa là điểm, không nằm
+        /// trong Túi đồ nên hiện ở đây)
+        /// </summary>
         VisualElement CoinChip(Game g)
         {
             var e = Row(); e.style.flexShrink = 0; GearUi.Bg(e, Theme.BG2); GearUi.Bd(e, Theme.Col(Theme.LINE)); Radius(e, 2);
-            e.style.paddingLeft = 3; e.style.paddingRight = 7; e.style.paddingTop = e.style.paddingBottom = 2; e.style.marginLeft = 6;
-            var tex = ItemArt.Coin("lsK");
-            if (tex != null) { var im = new Image { image = tex, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore }; im.style.width = im.style.height = F(18); im.style.marginRight = 4; im.style.flexShrink = 0; e.Add(im); }
-            var nl = Lbl("Linh thạch khóa", F(11), Theme.TX3); nl.style.marginRight = 5; e.Add(nl);
-            e.Add(Lbl(Fmt.Num(g.C.LsK), F(12), "#7fc8d8", true));
+            e.style.paddingLeft = 7; e.style.paddingRight = 7; e.style.paddingTop = e.style.paddingBottom = 2; e.style.marginLeft = 6;
+            var nl = Lbl("Điểm Phong Hoa", F(11), Theme.TX3); nl.style.marginRight = 5; e.Add(nl);
+            e.Add(Lbl(Fmt.Num(g.GoodsHave(VanSuc.PHONG_HOA, false)), F(12), "#7fc8d8", true));
             return e;
+        }
+
+        /// <summary>Tên ngắn của món nộp thêm trên dòng hàng (bỏ chữ "Thái Nhất" của hai quyển, "Đôn Hoàng" của bốn phụ liệu cho vừa dòng)</summary>
+        static string CostShort(string id)
+        {
+            if (id == VanSuc.DONG_QUYEN) return "Đồng Quyển";
+            if (id == VanSuc.THIET_QUYEN) return "Thiết Quyển";
+            if (id == VanSuc.HUAN_CHUONG) return "Huân chương";
+            string n = VanSuc.CostName(id);
+            return n.StartsWith("Đôn Hoàng ") ? n.Substring("Đôn Hoàng ".Length) : n;
+        }
+        /// <summary>
+        /// Giá của qty món d: các món nộp thêm (Thái Nhất quyển) rồi linh thạch khóa, ví dụ "120 Thiết Quyển, 36.000 linh thạch khóa"; full là
+        /// tên đầy đủ của quyển, không thì tên ngắn và bỏ chữ linh thạch khóa (dòng hàng của danh sách)
+        /// </summary>
+        static string PriceText(ShopGood d, double qty, bool full)
+        {
+            string r = "";
+            if (d.Cost != null) foreach (var (id, n) in d.Cost) r += (r.Length > 0 ? ", " : "") + Fmt.Num(n * qty) + " " + (full ? VanSuc.CostName(id) : CostShort(id));
+            double ls = (d.Price ?? 0) * qty;
+            if (ls > 0 || r.Length == 0) r += (r.Length > 0 ? ", " : "") + Fmt.Num(ls) + (full ? " linh thạch khóa" : "");
+            return r;
         }
 
         /// <summary>Chữ mốc mở hàng của món d: "Danh vọng 2.000 (Bộc lộ tài năng)"; món không cần danh vọng ghi mức đầu</summary>
@@ -995,7 +1021,7 @@ namespace LacKiem.Runtime.UI
         Button GoodsRow(Game g, ShopGood d, bool on, System.Action click)
         {
             var look = ItemLooks.Goods(d.Id); int q = look?.Quality ?? 1; string qh = Theme.QHex(q); float ic = Sheet ? 34 : 38;
-            bool lockd = VanSuc.FameLocked(g.C.Fame, d);
+            bool lockd = VanSuc.FameLocked(g.CxxFame, d);
             var b = new Button(click) { text = "" };
             b.style.flexDirection = FlexDirection.Row; b.style.alignItems = Align.Center; b.style.flexShrink = 0;
             b.style.marginLeft = b.style.marginRight = b.style.marginTop = 0; b.style.marginBottom = 3;
@@ -1010,7 +1036,7 @@ namespace LacKiem.Runtime.UI
             var tx = GearUi.El(); tx.style.flexGrow = 1; tx.style.flexShrink = 1; tx.style.minWidth = 0;
             var nm = Lbl(look?.Name ?? d.Id, F(12), qh, true); nm.style.whiteSpace = WhiteSpace.NoWrap; nm.style.overflow = Overflow.Hidden; tx.Add(nm);
             double have = g.VsHave(d.Id);
-            string sub = lockd ? FameText(d) : "Giá " + Fmt.Num(d.Price ?? 0) + (have > 0 ? " · đang có " + Fmt.Num(have) : "");
+            string sub = lockd ? FameText(d) : PriceText(d, 1, false) + (have > 0 ? " · có " + Fmt.Num(have) : "");
             var sl = Lbl(sub, F(10), lockd ? Theme.NG : Theme.TX3); sl.style.whiteSpace = WhiteSpace.NoWrap; sl.style.overflow = Overflow.Hidden; tx.Add(sl);
             b.Add(tx);
             return b;
@@ -1021,13 +1047,16 @@ namespace LacKiem.Runtime.UI
         {
             var box = GearUi.El(); var c = g.C; var look = ItemLooks.Goods(d.Id);
             box.Add(Head2("Danh vọng Chiết Xung Xã"));
-            double fame = System.Math.Floor(c.Fame), next = VanSuc.FameNext(c.Fame);
-            box.Add(KV("Hiện có", Fmt.Num(fame) + " (" + VanSuc.FameTierName(c.Fame) + ")", Theme.BON));
+            double cxx = g.CxxFame, fame = System.Math.Floor(cxx), next = VanSuc.FameNext(cxx);
+            box.Add(KV("Hiện có", Fmt.Num(fame) + " (" + VanSuc.FameTierName(cxx) + ")", Theme.BON));
             box.Add(KV("Mức kế", double.IsNaN(next) ? "đã ở mức cao nhất" : Fmt.Num(next) + " (" + VanSuc.FameTierName(next) + ")"));
             var h = Head2(look?.Name ?? d.Id); h.style.marginTop = 8; box.Add(h);
-            bool lockd = VanSuc.FameLocked(c.Fame, d);
+            bool lockd = VanSuc.FameLocked(cxx, d);
             box.Add(KV("Mở bán", FameText(d), lockd ? Theme.NG : Theme.OK));
-            box.Add(KV("Giá", Fmt.Num(d.Price ?? 0) + " " + shop.CurName));
+            box.Add(KV("Giá", PriceText(d, 1, true)));
+            // Nơi nhận phụ liệu trong game (VanSuc.SideFrom); phụ liệu chưa có nguồn thì nói rõ
+            var side = VanSuc.ShopSide(d.Id);
+            if (side.Id != null) box.Add(KV("Phụ liệu", VanSuc.CostName(side.Id) + ". " + VanSuc.SideFrom(side.Id), Theme.TX3));
             double free = g.GoodsHave(d.Id, false), lk = g.GoodsHave(d.Id, true);
             box.Add(KV("Đang có", Fmt.Num(free + lk) + (lk > 0 ? " (khóa " + Fmt.Num(lk) + ")" : "")));
             if (!lockd)
@@ -1040,11 +1069,18 @@ namespace LacKiem.Runtime.UI
                 var nv = Lbl(Fmt.Num(shopQty), F(14), Theme.TX1, true); nv.style.minWidth = 34; nv.style.unityTextAlign = TextAnchor.MiddleCenter; r.Add(nv);
                 var pl = GearUi.BtnSub("+", () => { shopQty = Mathf.Min((int)Shops.BUY_MAX, shopQty + 1); Msg = null; Note = null; Host.Refresh(); }, F(13)); pl.style.width = pl.style.height = bh; GearUi.Disable(pl, shopQty < Shops.BUY_MAX); r.Add(pl);
                 box.Add(r);
+                // Tổng từng thứ phải nộp cho số lượng đã chọn: quyển, phụ liệu (đang có, phần khóa nộp trước), rồi linh thạch khóa nếu có
+                if (d.Cost != null)
+                    foreach (var (id, n) in d.Cost)
+                    {
+                        double need = n * shopQty, lq = g.GoodsHave(id, true), fq = g.GoodsHave(id, false);
+                        box.Add(KV(CostShort(id), "cần " + Fmt.Num(need) + ", đang có " + Fmt.Num(lq + fq) + (lq > 0 ? " (khóa " + Fmt.Num(lq) + ")" : ""), need > lq + fq ? Theme.NG : Theme.TX1));
+                    }
                 double total = shopQty * (d.Price ?? 0);
-                box.Add(KV("Tổng", Fmt.Num(total) + " " + shop.CurName + ", đang có " + Fmt.Num(g.ShopBalance(shop.Id)), total > g.ShopBalance(shop.Id) ? Theme.NG : Theme.TX1));
+                if (total > 0) box.Add(KV("Linh thạch khóa", "cần " + Fmt.Num(total) + ", đang có " + Fmt.Num(g.ShopBalance(shop.Id)), total > g.ShopBalance(shop.Id) ? Theme.NG : Theme.TX1));
             }
             box.Add(Note2("Món mua ở Chiết Xung Xã bị khóa. Khắc Bản Vỡ mở bằng nút Dùng trong Túi đồ, Khắc Bản Linh Hoạt mở ở thẻ " + TAB_KB + "."));
-            box.Add(Note2("Server bán bằng Thái Nhất Đồng Quyển, Thiết Quyển của Kiếm Đãng Yến Vân và mở hàng theo danh vọng Chiết Xung Xã; game chưa có hai loại quyển nên bán bằng linh thạch khóa, danh vọng là danh vọng giang hồ."));
+            box.Add(Note2("Giá đúng tiệm Chiết Xung Xã của server, món khóa nộp trước món thường. Lật bài ở Kiếm Đãng Yến Vân ra Thái Nhất Đồng Quyển, Huân chương anh hùng, Thiết Tinh cấp 2 (lá miễn phí) và Thiết Quyển (lá trả phí); mỗi ải qua được thêm 4 danh vọng Chiết Xung Xã."));
             return box;
         }
 
@@ -1073,7 +1109,7 @@ namespace LacKiem.Runtime.UI
             var cart = ShopCart(d); string why = g.BuyGoodsWhy(shop.Id, cart);
             if (why != null) { Fail(why); return; }
             if (!g.BuyGoods(shop.Id, cart)) { Fail("Chưa mua được lúc này."); return; }
-            Note = "Đã mua " + Fmt.Num(shopQty) + " " + (ItemLooks.Goods(d.Id)?.Name ?? d.Id) + ", hết " + Fmt.Num(shopQty * (d.Price ?? 0)) + " " + shop.CurName + ". Món mua ra bị khóa.";
+            Note = "Đã mua " + Fmt.Num(shopQty) + " " + (ItemLooks.Goods(d.Id)?.Name ?? d.Id) + ", hết " + PriceText(d, shopQty, true) + ". Món mua ra bị khóa.";
             shopQty = 1;
         }
 

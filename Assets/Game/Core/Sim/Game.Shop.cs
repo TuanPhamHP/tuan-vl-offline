@@ -38,11 +38,11 @@ namespace LacKiem.Sim
                 if (d == null || look == null) return "Cửa hàng không bày món này.";
                 if (d.Price == null) return look.Name + " chưa bán.";
                 if (double.IsNaN(n) || n < 1 || n > Shops.BUY_MAX || n != Math.Floor(n)) return "Số lượng không hợp lệ.";
-                // Tiệm danh vọng (Chiết Xung Xã): mở hàng theo mốc danh vọng của món
-                if (VanSuc.FameLocked(C.Fame, d))
+                // Tiệm danh vọng (Chiết Xung Xã): mở hàng theo mốc danh vọng Chiết Xung Xã của món (CxxFame, Game.VanSuc.cs)
+                if (VanSuc.FameLocked(CxxFame, d))
                 {
                     string tier = VanSuc.FameName(d.Fame);
-                    return look.Name + " mở bán khi danh vọng đạt " + Js.Num(d.Fame) + (tier != null ? " (" + tier + ")" : "") + ", đang có " + Js.Num(Math.Floor(C.Fame)) + ".";
+                    return look.Name + " mở bán khi danh vọng Chiết Xung Xã đạt " + Js.Num(d.Fame) + (tier != null ? " (" + tier + ")" : "") + ", đang có " + Js.Num(Math.Floor(CxxFame)) + ".";
                 }
                 // Ngựa (Ngự Các, mục Bách Thú): mỗi con một lần, vào ô thú cưỡi
                 var md = Mounts.Get(ln.Key);
@@ -54,8 +54,32 @@ namespace LacKiem.Sim
                 }
                 cost += n * d.Price.Value;
             }
+            // Món nộp thêm (ShopGood.Cost: Thái Nhất quyển, phụ liệu, điểm Phong Hoa ở tiệm Chiết Xung Xã): cộng cả giỏ rồi so với số đang có, khóa và thường
+            var need = CartItems(s, lines);
+            if (need != null)
+                foreach (var kv in need)
+                {
+                    double h = GoodsHave(kv.Key, true) + GoodsHave(kv.Key, false);
+                    if (h < kv.Value) return "Không đủ " + VanSuc.CostName(kv.Key) + ": cần " + Js.Num(kv.Value) + ", đang có " + Js.Num(h) + ".";
+                }
             double have = s.Cur == "lsK" ? C.LsK : C.LsT;
             return cost > have ? "Không đủ " + s.CurName + ": cần " + Js.Num(cost) + ", đang có " + Js.Num(have) + "." : null;
+        }
+
+        /// <summary>Tổng món nộp thêm của cả giỏ (ShopGood.Cost) theo id, giữ thứ tự gặp; null khi không món nào cần</summary>
+        static List<KeyValuePair<string, double>> CartItems(ShopDef s, IList<KeyValuePair<string, double>> lines)
+        {
+            List<KeyValuePair<string, double>> r = null;
+            foreach (var ln in lines)
+            {
+                var d = Shops.Good(s, ln.Key); if (d?.Cost == null) continue;
+                foreach (var (id, n) in d.Cost)
+                {
+                    r ??= new List<KeyValuePair<string, double>>(); int k = r.FindIndex(x => x.Key == id);
+                    if (k < 0) r.Add(new KeyValuePair<string, double>(id, n * ln.Value)); else r[k] = new KeyValuePair<string, double>(id, r[k].Value + n * ln.Value);
+                }
+            }
+            return r;
         }
 
         /// <summary>Mua n món id ở cửa hàng shop; true là đã trừ tiền và cất vào c.Mats (món của Ngự Các khóa cất ở khóa có tiền tố k_, ngựa vào ô thú cưỡi)</summary>
@@ -68,6 +92,18 @@ namespace LacKiem.Sim
             var c = C; var s = Shops.Of(shop);
             if (c.Mats == null) c.Mats = new JsMap<double>();
             if (s.Cur == "lsK") c.LsK -= cost; else c.LsT -= cost;
+            // Nộp món thêm (Thái Nhất quyển, phụ liệu): món khóa trước, thiếu mới lấy món thường, như các tiền tệ khóa khác của game; điểm
+            // Phong Hoa không có phần khóa nên trừ thẳng
+            string paid = "";
+            var need = CartItems(s, lines);
+            if (need != null)
+                foreach (var kv in need)
+                {
+                    string lk = Shops.MatKey(kv.Key, true), fk = Shops.MatKey(kv.Key, false);
+                    double fromLock = Math.Min(kv.Value, Math.Max(0, c.Mats[lk]));
+                    c.Mats[lk] = c.Mats[lk] - fromLock; c.Mats[fk] = c.Mats[fk] - (kv.Value - fromLock);
+                    paid += ", " + Js.Num(kv.Value) + " " + VanSuc.CostName(kv.Key);
+                }
             string what = "";
             foreach (var ln in lines)
             {
@@ -75,7 +111,9 @@ namespace LacKiem.Sim
                 string key = Shops.MatKey(ln.Key, s.Locks); c.Mats[key] = c.Mats[key] + ln.Value;
                 what += (what.Length > 0 ? ", " : "") + Js.Num(ln.Value) + " " + ItemLooks.Goods(ln.Key).Name;
             }
-            Log("Mua ở " + s.Name + ": " + what + ", hết " + Js.Num(cost) + " " + s.CurName + (s.Locks ? " (món mua ra bị khóa)." : "."), "good");
+            // Tiệm chỉ đổi bằng món (Chiết Xung Xã) thì không ghi "hết 0 linh thạch khóa"
+            string spent = cost > 0 || paid.Length == 0 ? ", hết " + Js.Num(cost) + " " + s.CurName : "";
+            Log("Mua ở " + s.Name + ": " + what + spent + (paid.Length > 0 ? ", nộp " + paid.Substring(2) : "") + (s.Locks ? " (món mua ra bị khóa)." : "."), "good");
             Rev++; return true;
         }
 
@@ -89,6 +127,7 @@ namespace LacKiem.Sim
             if (look == null) return "Không có món này.";
             if (GoodsHave(id, true) < 1 && GoodsHave(id, false) < 1) return "Không có " + look.Name + " trong hành trang.";
             if (id == VanSuc.LUU_KIM || id == VanSuc.THIEN_VAN) return look.Name + " dùng khi cường hóa Văn Sức ở Thiên Công Xảo Thủ Lưu Thi Anh.";
+            if (VanSuc.IsQuyen(id) || VanSuc.IsSide(id)) return look.Name + " dùng để đổi khắc bản ở tiệm Chiết Xung Xã của Thiên Công Xảo Thủ Lưu Thi Anh.";
             if (!Shops.Usable(id)) return id == "loi_luan_hoi" ? look.Name + " tự dùng khi trùng sinh." : look.Name + " chưa có công dụng, sẽ mở ở bản sau.";
             if (id == Shops.BAG_EXT_ITEM && C.Mats[Chars.K_BAG_EXT] >= 1) return "Hành trang đã mở trang mở rộng thứ hai.";
             if (BookUsable(id)) return BookUseWhy(id);
@@ -97,6 +136,7 @@ namespace LacKiem.Sim
             // Khắc bản Linh Hoạt, Hoàn Mỹ không mở ngẫu nhiên: chọn ở bảng Văn Sức (VsOpenPlate), Túi đồ mở bảng thay cho UseGoods
             if (VanSuc.Choosable(VanSuc.PlateOf(id))) return VS_PICK_HINT;
             if (VanSuc.PlateOf(id) != null && Chars.BagFull(C)) return "Hành trang đã đầy, chừa một ô để nhận Văn Sức.";
+            if (id == YenVan.CHEST_IB || id == YenVan.CHEST) return YvChestWhy(id);
             return null;
         }
 
@@ -119,6 +159,7 @@ namespace LacKiem.Sim
             if (id == NangDong.RUONG_TG) { NdOpenTg(); Rev++; return true; }
             if (id == NangDong.RUONG_NC) { NdOpenNc(); Rev++; return true; }
             if (id == KimXa.BAG) { KxOpenBag(locked); Rev++; return true; }
+            if (id == YenVan.CHEST_IB || id == YenVan.CHEST) { YvChestOpen(id, locked); Rev++; return true; }
             var vsPlate = VanSuc.PlateOf(id); if (vsPlate != null) { VsOpenRandom(vsPlate, locked); Rev++; return true; }
             if (id == Shops.BAG_EXT_ITEM) { m[Chars.K_BAG_EXT] = 1; Log("Đã mở trang hành trang mở rộng thứ hai: hành trang có " + Js.Num(Chars.BagCap(C)) + " ô.", "good"); Rev++; return true; }
             string pool = id == Economy.PILL_DAI ? Economy.OFFLINE_DAI_S : Economy.OFFLINE_S;

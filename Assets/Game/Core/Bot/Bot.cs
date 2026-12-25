@@ -228,6 +228,8 @@ namespace LacKiem.Bot
             if (g.Town && g.Duel == null)
             {
                 if (backTo != null && g.CanTravel(backTo)) { Set("Quay lại " + World.MAP[backTo].Name); g.Travel(backTo); return; }
+                // Đứng cạnh Lạc Phi ở Thành Đô, đủ điều kiện thì vào Kiếm Đãng Yến Vân (Bot.YenVan.cs)
+                if (YvTownThink(dt)) return;
                 Set("Auto chỉ đánh quái và nhặt đồ: ra bãi quái rồi bật auto");
                 if (!idleSaid) { idleSaid = true; g.Log("Auto chỉ tự đánh quái và nhặt đồ. Nhiệm vụ, mua thuốc, bán đồ, sửa đồ làm bằng tay; ra bãi quái rồi bật auto.", "bot"); }
                 return;

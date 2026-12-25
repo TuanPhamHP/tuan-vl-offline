@@ -297,8 +297,13 @@ namespace LacKiem.Tests
         public void LatBaiThienKieuLenh()
         {
             var g = Ready();
-            StringAssert.Contains("qua ải", g.PearlCardPaidWhy());
+            // Theo server lật bài chỉ có khi qua ải Kiếm Đãng Yến Vân: ngoài Kiếm Đãng (kể cả Tàng Kiếm đã qua ải) thì từ chối, lý do rõ
+            StringAssert.Contains("Kiếm Đãng", g.PearlCardPaidWhy());
             g.Dungeon = new DungeonState { Stage = 1, Done = true };
+            StringAssert.Contains("Kiếm Đãng", g.PearlCardPaidWhy(), "Tàng Kiếm không còn lá trả phí");
+            g.Dungeon = new DungeonState { Id = YenVan.ID, Stage = 1, Done = false, Yv = new YvState() };
+            StringAssert.Contains("qua ải", g.PearlCardPaidWhy());
+            g.Dungeon.Done = true;
             StringAssert.Contains("Thiên Kiêu Lệnh", g.PearlCardPaidWhy(), "chưa có lệnh");
             // 1 lệnh khóa dùng trước: lá này ra món khóa; mỗi ải tối đa 8 lá, mỗi lá 2 lệnh
             g.C.Mats[Shops.LOCK + ThuongHai.TKL] = 1; g.C.Mats[ThuongHai.TKL] = 20;

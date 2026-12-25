@@ -107,14 +107,14 @@ namespace LacKiem.Data
         {
             ("Tu Chân Yếu Quyết", Jx2Books.K_TU_CHAN, 1, 2), ("Tứ Linh Quy Nguyên Đơn", null, 1, 2), ("Bồi Nguyên Đơn", null, 1, 2),
             ("Thiên Môn Hồng Dược", null, 5, 8), ("Thiên Môn Lam Dược", null, 5, 8), ("Bạch Câu Hoàn", Economy.PILL, 1, 3),
-            ("Tẩy Tâm Thạch Khoáng", null, 1, 4), ("Luyện Lô Thiết Khoáng", null, 1, 4), ("Thiết Tinh Cấp 1", null, 1, 4), ("Thiết Tinh Cấp 2", null, 1, 2),
-            ("Thiết Tinh Cấp 3", null, 1, 6), ("Huy chương anh hùng", null, 1, 12), ("Huy chương anh hùng", null, 2, 6), ("Thái Nhất Đồng Quyển", null, 1, 11),
+            ("Tẩy Tâm Thạch Khoáng", null, 1, 4), ("Luyện Lô Thiết Khoáng", null, 1, 4), ("Thiết Tinh Cấp 1", null, 1, 4), ("Thiết Tinh Cấp 2", VanSuc.THIET_TINH_2, 1, 2),
+            ("Thiết Tinh Cấp 3", null, 1, 6), ("Huy chương anh hùng", VanSuc.HUAN_CHUONG, 1, 12), ("Huy chương anh hùng", VanSuc.HUAN_CHUONG, 2, 6), ("Thái Nhất Đồng Quyển", "thai_nhat_dong_quyen", 1, 11),
             ("Đồng Tế Chi Nguyện", "dong_te_chi_nguyen", 1, 4),
         };
         public static readonly (string Name, string Id, double N, double Pct)[] CARD_PAID_GOODS =
         {
             ("Đại Bạch Câu hoàn", Economy.PILL_DAI, 1, 6), ("Bạch Câu Tiên đơn", null, 1, 2), ("Đại Nhân sâm", "dai_nhan_sam", 1, 3),
-            ("Huy chương anh hùng", null, 1, 5), ("Huy chương anh hùng", null, 2, 2), ("Thái Nhất Thiết Quyển", null, 1, 2), ("Túi Đá Quý Cấp 3", null, 1, 2),
+            ("Huy chương anh hùng", VanSuc.HUAN_CHUONG, 1, 5), ("Huy chương anh hùng", VanSuc.HUAN_CHUONG, 2, 2), ("Thái Nhất Thiết Quyển", "thai_nhat_thiet_quyen", 1, 2), ("Túi Đá Quý Cấp 3", null, 1, 2),
             ("Lưu Kim", VanSuc.LUU_KIM, 1, 5), ("Thiên Văn Thạch", VanSuc.THIEN_VAN, 1, 4), ("Cổ Kim Thạch", "co_kim_thach", 1, 0.03), ("Điểm Tinh Ngọc-Nhỏ", null, 1, 0.001),
         };
         /// <summary>
@@ -137,9 +137,9 @@ namespace LacKiem.Data
             gi = goods.Length - 1;
         }
         /// <summary>
-        /// Nguồn [Đ]: game chưa có Kiếm Đãng Yên Vân nên mỗi ải Tàng Kiếm qua được, người chơi đủ điều kiện lật một lá miễn phí bản Thường
-        /// (CARD_FREE). Trùm từ BOSS_LV bị hạ có BOSS_P ra một viên không khóa, cấp theo DROP_W (nguồn riêng của game; cấp 4/5/6/7 theo thứ tự
-        /// của Bách Bảo Rương server KSG 1,5 / 0,75 / 0,25 / 0,07)
+        /// Nguồn châu: theo server chỉ có lật bài qua ải Kiếm Đãng Yến Vân (CARD_FREE, CARD_PAID; lá tạm sau mỗi ải Tàng Kiếm đã bỏ). Nguồn
+        /// riêng của game [Đ]: trùm từ BOSS_LV bị hạ có BOSS_P ra một viên không khóa, cấp theo DROP_W (cấp 4/5/6/7 theo thứ tự của Bách Bảo
+        /// Rương server KSG 1,5 / 0,75 / 0,25 / 0,07)
         /// </summary>
         public const double BOSS_P = 0.25, BOSS_LV = 100;
         public static readonly double[] DROP_W = { 12, 6, 3, 1.5, 0.75, 0.25, 0.07 };

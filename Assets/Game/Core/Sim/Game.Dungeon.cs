@@ -248,7 +248,10 @@ namespace LacKiem.Sim
         /// <summary>Rời phó bản: cả đội về chỗ cũ ở thành</summary>
         public void LeaveDungeon(string why = null)
         {
-            var d = Dungeon; if (d == null) return; Dungeon = null;
+            var d = Dungeon; if (d == null) return;
+            // Kiếm Đãng Yến Vân: bỏ trạng thái kịch bản, Chân Thiên Thần của Sao chép trên cả đội (Game.YenVan.Script.cs YvRunEnd)
+            if (d.Id == YenVan.ID && d.Yv != null) YvRunEnd(d);
+            Dungeon = null;
             if (why != null) Log(why, "info");
             if (Map.Def.Id == DunMap(d)) { Stop(); Enter(d.Back, d.BackAt); }
             Emit(new QuestEvent()); Rev++;
@@ -258,7 +261,7 @@ namespace LacKiem.Sim
         {
             var d = Dungeon; if (d == null) return;
             // Đổi map (về thành, hồi sinh ở thành, thần hành) là ra khỏi phó bản
-            if (Map.Def.Id != DunMap(d)) { Dungeon = null; Log($"Đã rời {(d.Id == YenVan.ID ? YenVan.NAME : TangKiem.NAME)}.", "info"); Emit(new QuestEvent()); Rev++; return; }
+            if (Map.Def.Id != DunMap(d)) { if (d.Id == YenVan.ID && d.Yv != null) YvRunEnd(d); Dungeon = null; Log($"Đã rời {(d.Id == YenVan.ID ? YenVan.NAME : TangKiem.NAME)}.", "info"); Emit(new QuestEvent()); Rev++; return; }
             // Kiếm Đãng Yến Vân có nhịp riêng (Game.YenVan.cs)
             if (d.Id == YenVan.ID) { TickYv(d, dt); return; }
             d.Left -= dt;
@@ -767,8 +770,6 @@ namespace LacKiem.Sim
             if (DunRng.Chance(TangKiem.BossGoodP(d.Lvl))) GiveDunItem(d, 3, TangKiem.BOSS_GOOD_SLOT[d.Stage], "Đồ quý của " + TangKiem.MOBS[TangKiem.BOSS[d.Stage]].Name);
             GiveDunItem(d, TangKiem.RUONG_Q, null, "Rương tinh chế");
             if (DunRng.Chance(TangKiem.RUONG_P2)) GiveDunItem(d, TangKiem.RUONG_Q, null, "Rương tinh chế");
-            // Lật bài Thương Hải Châu (JX2 phó bản Kiếm Đãng Yên Vân), chỉ khi người chơi đủ điều kiện mở tính năng
-            PearlCard();
             Log(more ? $"Chọn \"Sang ải {d.Stage + 1}\" (hoặc gõ \"tiếp\") để vào {TangKiem.STAGE_NAME[d.Stage + 1]}; sau {Js.Num(TangKiem.NEXT_WAIT)} giây không chọn thì cả đội về thành."
                      : $"Các ải sau chưa mở. Cả đội sẽ về thành sau {Js.Num(TangKiem.DONE_WAIT)} giây (gõ \"ra\" để về ngay).", "info");
             Emit(new QuestEvent()); Rev++;

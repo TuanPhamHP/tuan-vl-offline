@@ -30,7 +30,7 @@ namespace LacKiem.Runtime
             // Kiếm Đãng Yến Vân có hộp riêng (HudYenVan.cs), phần dưới là của Tàng Kiếm
             if (d != null && d.Id == YenVan.ID) { YvFrame(g, d); return; }
             if (d != null && d.Ask == "noiquan") key = "ask";
-            else if (d != null && d.Done) key = "done" + d.Stage + ":" + (int)d.Left + ":" + g.PaidLeft + ":" + g.TklHave();
+            else if (d != null && d.Done) key = "done" + d.Stage + ":" + (int)d.Left;
             else if (d != null && d.Stage == 5 && (near = g.TkNear(out kind)) >= 0) key = $"s5:{kind}:{near}:{d.Placed}:{d.Rule}:{d.PullOrder.Count}";
             if (key == dunKey) return; dunKey = key;
             dunBox.style.display = key == null ? DisplayStyle.None : DisplayStyle.Flex;
@@ -73,13 +73,7 @@ namespace LacKiem.Runtime
                 t.style.whiteSpace = WhiteSpace.Normal; t.style.marginTop = 6; dunBox.Add(t);
                 if (more) row.Add(UiArt.Gold($"Sang ải {d.Stage + 1}", () => g.NextStage(), 32, 14));
                 row.Add(UiArt.Gold("Về thành", () => g.LeaveDungeon("Cả đội rời phó bản."), 30, 13));
-                // Lật lá trả phí Thương Hải Châu (Thiên Kiêu Lệnh, Game.PearlCardPaid): chỉ khi đã mở Thương Hải Châu
-                if (ThuongHai.Open(g.C))
-                {
-                    var tk = Lbl($"Lật thêm lá: {Fmt.Num(ThuongHai.TKL_COST)} Thiên Kiêu Lệnh một lá, còn {g.PaidLeft}/{ThuongHai.PAID_MAX} lá. Đang có {Fmt.Num(g.TklHave())} lệnh.", 13, "#cdbfa6");
-                    tk.style.whiteSpace = WhiteSpace.Normal; tk.style.marginTop = 4; dunBox.Add(tk);
-                    if (g.PaidLeft > 0) row.Add(UiArt.Gold("Lật bài", () => g.PearlCardPaid(), 30, 13));
-                }
+                // Lật bài (lá trả phí Thiên Kiêu Lệnh) chỉ có ở Kiếm Đãng Yến Vân theo server (HudYenVan.YvCards), Tàng Kiếm không lật
             }
             dunBox.Add(row);
         }

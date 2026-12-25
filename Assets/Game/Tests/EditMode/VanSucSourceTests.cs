@@ -128,36 +128,42 @@ namespace LacKiem.Tests
             var s = Shops.Of(VanSuc.SHOP);
             Assert.IsTrue(s != null && s.Name == "Chiết Xung Xã" && s.Cur == "lsK" && s.Locks && s.Npc == VanSuc.ROLE, "quầy NPC, linh thạch khóa, món khóa");
             Assert.AreEqual(15, s.Goods.Length);
+            // Kiếm Đãng Yến Vân vòng A14, A14b: giá là Thái Nhất quyển và phụ liệu thật, không tốn linh thạch khóa (YenVanShopTests kiểm từng món)
             var want = new (string id, double price, double fame)[]
             {
-                ("kb_vo1_dau", 300, 0), ("kb_vo2_dau", 1500, 0), ("kb_lh2_dau", 30000, 0),
-                ("kb_vo1_ao", 300, 2000), ("kb_vo2_ao", 1500, 2000), ("kb_lh2_ao", 30000, 2000),
-                ("kb_vo1_quan", 300, 6000), ("kb_vo2_quan", 1500, 6000), ("kb_lh2_quan", 30000, 6000),
-                ("kb_vo1_nhan", 300, 12000), ("kb_vo2_nhan", 1500, 12000), ("kb_lh2_nhan", 30000, 12000),
-                ("kb_vo1_boi", 300, 20000), ("kb_vo2_boi", 1500, 20000), ("kb_lh2_boi", 30000, 20000),
+                ("kb_vo1_dau", 0, 0), ("kb_vo2_dau", 0, 0), ("kb_lh2_dau", 0, 0),
+                ("kb_vo1_ao", 0, 2000), ("kb_vo2_ao", 0, 2000), ("kb_lh2_ao", 0, 2000),
+                ("kb_vo1_quan", 0, 6000), ("kb_vo2_quan", 0, 6000), ("kb_lh2_quan", 0, 6000),
+                ("kb_vo1_nhan", 0, 12000), ("kb_vo2_nhan", 0, 12000), ("kb_lh2_nhan", 0, 12000),
+                ("kb_vo1_boi", 0, 20000), ("kb_vo2_boi", 0, 20000), ("kb_lh2_boi", 0, 20000),
             };
             CollectionAssert.AreEqual(want.Select(w => w.id), s.Goods.Select(d => d.Id), "thứ tự equip_shop 3079");
             foreach (var w in want) { var d = Shops.Good(s, w.id); Assert.AreEqual(w.price, d.Price, w.id); Assert.AreEqual(w.fame, d.Fame, w.id); }
             Assert.AreEqual("Áo", Shops.TabOf(s, "kb_lh2_ao")); CollectionAssert.AreEqual(VanSuc.SHOP_TABS, Shops.TabsOf(s));
             Assert.AreEqual("Bộc lộ tài năng", VanSuc.FameName(2000)); Assert.AreEqual("Cựu phụ thịnh danh", VanSuc.FameName(20000));
 
-            var g = NewGame(); var c = g.C; c.LsK = 100000; c.Fame = 0;
+            var g = NewGame(); var c = g.C; c.LsK = 1e6; c.Mats[YenVan.K_FAME] = 0;
+            Give(c, VanSuc.DONG_QUYEN, 20); Give(c, VanSuc.THIET_QUYEN, 500);
+            foreach (var sd in VanSuc.SIDE_GOODS) Give(c, sd, 500); c.Mats[VanSuc.PHONG_HOA] = 500;
             // Đứng xa Lưu Thi Anh thì không mua được
             StringAssert.Contains("Phải đứng gần Thiên Công Xảo Thủ Lưu Thi Anh", g.BuyGoodsWhy(VanSuc.SHOP, Cart("kb_vo1_dau")));
             Stand(g, VanSuc.NPC);
-            // Mũ mở từ danh vọng 0; áo cần 2000
+            // Mũ mở từ danh vọng 0; áo cần 2000 danh vọng Chiết Xung Xã
             Assert.IsTrue(g.BuyGoods(VanSuc.SHOP, "kb_vo1_dau", 2)); Assert.AreEqual(2, g.GoodsHave("kb_vo1_dau", true), "món mua ra bị khóa");
-            Assert.AreEqual(100000 - 600, c.LsK);
+            Assert.AreEqual(1e6, c.LsK); Assert.AreEqual(18, g.GoodsHave(VanSuc.DONG_QUYEN, false)); Assert.AreEqual(490, g.GoodsHave(VanSuc.HAO_HIEP, false));
             var why = g.BuyGoodsWhy(VanSuc.SHOP, Cart("kb_vo1_ao"));
-            StringAssert.Contains("mở bán khi danh vọng đạt 2000 (Bộc lộ tài năng)", why); StringAssert.Contains("đang có 0", why);
+            StringAssert.Contains("mở bán khi danh vọng Chiết Xung Xã đạt 2000 (Bộc lộ tài năng)", why); StringAssert.Contains("đang có 0", why);
             // Một dòng chưa đủ danh vọng chặn cả giỏ
             Assert.IsFalse(g.BuyGoods(VanSuc.SHOP, Cart("kb_vo2_dau", "kb_vo1_ao"))); Assert.AreEqual(0, g.GoodsHave("kb_vo2_dau", true));
-            c.Fame = 2000; Assert.IsTrue(g.BuyGoods(VanSuc.SHOP, Cart("kb_vo2_dau", "kb_vo1_ao")));
+            c.Mats[YenVan.K_FAME] = 2000; Assert.IsTrue(g.BuyGoods(VanSuc.SHOP, Cart("kb_vo2_dau", "kb_vo1_ao")));
             StringAssert.Contains("6000", g.BuyGoodsWhy(VanSuc.SHOP, Cart("kb_vo1_quan")));
-            c.Fame = 19999; StringAssert.Contains("20000", g.BuyGoodsWhy(VanSuc.SHOP, Cart("kb_lh2_boi")));
-            c.Fame = 20000; Assert.IsNull(g.BuyGoodsWhy(VanSuc.SHOP, Cart("kb_lh2_boi", "kb_vo1_nhan", "kb_vo1_quan")));
-            // Thiếu linh thạch khóa vẫn báo như quầy cũ; Ngự Các không bày khắc bản
-            c.LsK = 100; StringAssert.Contains("Không đủ linh thạch khóa", g.BuyGoodsWhy(VanSuc.SHOP, Cart("kb_lh2_boi")));
+            c.Mats[YenVan.K_FAME] = 19999; StringAssert.Contains("20000", g.BuyGoodsWhy(VanSuc.SHOP, Cart("kb_lh2_boi")));
+            c.Mats[YenVan.K_FAME] = 20000; Assert.IsNull(g.BuyGoodsWhy(VanSuc.SHOP, Cart("kb_lh2_boi", "kb_vo1_nhan", "kb_vo1_quan")));
+            // Danh vọng chung không mở hàng nữa
+            c.Fame = 1e6; c.Mats[YenVan.K_FAME] = 0; StringAssert.Contains("2000", g.BuyGoodsWhy(VanSuc.SHOP, Cart("kb_vo1_ao"))); c.Mats[YenVan.K_FAME] = 20000;
+            // Tiệm không tốn linh thạch khóa, thiếu phụ liệu thì báo phụ liệu; Ngự Các không bày khắc bản
+            c.LsK = 0; Assert.IsNull(g.BuyGoodsWhy(VanSuc.SHOP, Cart("kb_lh2_boi")));
+            c.Mats[VanSuc.DH_MA_NAO] = 59; StringAssert.Contains("Không đủ Đôn Hoàng Mã Não", g.BuyGoodsWhy(VanSuc.SHOP, Cart("kb_lh2_boi")));
             Assert.IsNull(Shops.Good(Shops.Of(Shops.NGU_CAC), "kb_vo1_dau")); Assert.IsFalse(g.BuyGoods(Shops.NGU_CAC_KHOA, "kb_vo1_dau", 1));
             // Khắc bản mua ở tiệm (khóa) mở ra món khóa
             Assert.IsTrue(g.UseGoods("kb_vo1_ao")); Assert.AreEqual(true, c.Bag.Last().Bind);

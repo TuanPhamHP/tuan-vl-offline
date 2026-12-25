@@ -157,6 +157,28 @@ namespace LacKiem.Sim
             return a > 0;
         }
 
+        /* ---------- Danh vọng Chiết Xung Xã (Kiếm Đãng Yến Vân vòng A14) ---------- */
+
+        /// <summary>
+        /// Danh vọng Chiết Xung Xã (danh vọng 6 của server) mở hàng tiệm Chiết Xung Xã: c.Mats[YenVan.K_FAME], tăng ở Kiếm Đãng Yến Vân. Đọc
+        /// lần đầu thì chép danh vọng chung sang (CxxFameInit) nên người chơi cũ giữ mức tiệm đã mở
+        /// </summary>
+        public double CxxFame { get { CxxFameInit(); return C.Mats[YenVan.K_FAME]; } }
+
+        /// <summary>
+        /// Lần đầu đọc danh vọng Chiết Xung Xã (Game dựng từ save gọi ngay, CxxFame gọi lại cho chắc): save chưa có khóa riêng thì lấy
+        /// min(c.Fame, 40.000) làm giá trị khởi đầu, lưu ở c.Mats (K_FAME_INIT đánh dấu đã chép), không tăng SAVE_V. Tiệm trước đây mở hàng theo
+        /// danh vọng chung nên người chơi cũ giữ đúng mức đã mở; nhân vật mới chép lúc tạo nên bắt đầu từ 0, danh vọng chung tăng sau đó không
+        /// mở thêm hàng
+        /// </summary>
+        public void CxxFameInit()
+        {
+            var m = C.Mats ??= new JsMap<double>();
+            if (m[YenVan.K_FAME_INIT] >= 1) return;
+            double f = C.Fame; f = double.IsNaN(f) ? 0 : Math.Max(0, Math.Min(f, VanSuc.FameStartMax));
+            m[YenVan.K_FAME] = Math.Max(m[YenVan.K_FAME], f); m[YenVan.K_FAME_INIT] = 1;
+        }
+
         /* ---------- Cường hóa (armory_level.txt) ---------- */
 
         /// <summary>Dòng cường hóa lên cấp kế của món it (VanSuc.ENHANCE[Plus + 1]); null khi đã +15</summary>

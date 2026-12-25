@@ -1,5 +1,6 @@
 // Văn Sức vòng F1 (docs/thiet-ke/van-suc.md mục 5, 6): thẻ Chiết Xung Xã của bảng Văn Sức đọc mức danh vọng Chiết Xung Xã như lời Hoa Thánh
 // Lạc Phi (luofei_npc.lua Talk_5, mốc settings/pop/pop_level.txt) và cùng một luật khóa hàng theo danh vọng với lệnh mua (Game.BuyGoods).
+// Từ vòng A14 của Kiếm Đãng Yến Vân danh vọng là danh vọng Chiết Xung Xã riêng (Game.CxxFame) và giá có Thái Nhất quyển.
 using System.Collections.Generic;
 using System.Linq;
 using LacKiem.Bot;
@@ -48,10 +49,11 @@ namespace LacKiem.Tests
             var c = Chars.SimChar("Thử", BotConfig.DefaultBot());
             var g = new Game(c, 1); Assert.IsTrue(g.TestBoost("vodang")); c.Lvl = 90; c.Bag.Clear(); g.Refresh();
             var n = World.Npc(VanSuc.NPC); g.Enter(n.Map, new Pt(n.X, n.Y)); g.Player.X = n.X; g.Player.Y = n.Y + 1;
-            c.LsK = 1e7;
+            c.LsK = 1e7; c.Mats[VanSuc.DONG_QUYEN] = 10; c.Mats[VanSuc.THIET_QUYEN] = 1000;
+            foreach (var sd in VanSuc.SIDE_GOODS) c.Mats[sd] = 1000; c.Mats[VanSuc.PHONG_HOA] = 1000;
             foreach (double fame in new double[] { 0, 2000, 6500, 12000, 20000 })
             {
-                c.Fame = fame;
+                c.Mats[YenVan.K_FAME] = fame; Assert.AreEqual(fame, g.CxxFame);
                 foreach (var d in s.Goods)
                 {
                     var why = g.BuyGoodsWhy(VanSuc.SHOP, new List<KeyValuePair<string, double>> { new KeyValuePair<string, double>(d.Id, 1) });
@@ -59,9 +61,10 @@ namespace LacKiem.Tests
                     else Assert.IsNull(why, d.Id + " ở danh vọng " + fame);
                 }
             }
-            // Mua ở thẻ Chiết Xung Xã như ở quầy: trừ linh thạch khóa, món mua ra bị khóa
-            c.Fame = 2000; double ls = c.LsK;
-            Assert.IsTrue(g.BuyGoods(VanSuc.SHOP, "kb_lh2_ao", 2)); Assert.AreEqual(2, g.GoodsHave("kb_lh2_ao", true)); Assert.AreEqual(ls - 60000, c.LsK);
+            // Mua ở thẻ Chiết Xung Xã như ở quầy: nộp Thái Nhất quyển và phụ liệu, không tốn linh thạch khóa, món mua ra bị khóa
+            c.Mats[YenVan.K_FAME] = 2000; double ls = c.LsK;
+            Assert.IsTrue(g.BuyGoods(VanSuc.SHOP, "kb_lh2_ao", 2)); Assert.AreEqual(2, g.GoodsHave("kb_lh2_ao", true)); Assert.AreEqual(ls, c.LsK);
+            Assert.AreEqual(1000 - 240, g.GoodsHave(VanSuc.THIET_QUYEN, false)); Assert.AreEqual(1000 - 120, g.GoodsHave(VanSuc.DH_HUYEN_THIET, false));
         }
     }
 }

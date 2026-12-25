@@ -3,7 +3,9 @@
 // một quầy của Shops.ALL; hai NPC của Võ Lâm Minh đứng ở Đại Lý phủ. Vòng E1: khắc bản Linh Hoạt, Hoàn Mỹ mở có chọn bộ, hệ, từng dòng như
 // server (VsPick, PlateChoices, PickWhy, MakePicked); Khắc Bản Vỡ vẫn mở ngẫu nhiên. Vòng E3: chế Khắc Bản Hoàn Mỹ cấp 3 từ bốn Văn Sức
 // Hoàn Mỹ cấp 2 cùng ô (CUTS, CutOk, CutRate). Vòng F1: mức danh vọng Chiết Xung Xã (FameTier, FameLocked) cho thẻ Chiết Xung Xã của
-// bảng Văn Sức. Vòng F2: tách Văn Sức cấp 1, 2 ở Chủ tiệm vũ khí (RecycleOk, RecycleBack). Lệnh ở Sim/Game.VanSuc.cs.
+// bảng Văn Sức. Vòng F2: tách Văn Sức cấp 1, 2 ở Chủ tiệm vũ khí (RecycleOk, RecycleBack). Kiếm Đãng Yến Vân vòng A14: Thái Nhất Đồng
+// Quyển, Thiết Quyển và giá tiệm Chiết Xung Xã theo equip_shop 3079 (SHOP_LINE, SHOP_SIDE), danh vọng Chiết Xung Xã riêng (Game.CxxFame).
+// Lệnh ở Sim/Game.VanSuc.cs.
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -39,6 +41,23 @@ namespace LacKiem.Data
         public const string SHOP = "chiet_xung_xa";
         /// <summary>Lưu Kim (vật phẩm 2/1/31096) và Thiên Văn Thạch (2/201/13): nguyên liệu cường hóa (armory_level.txt, Stuff_1, Stuff_3)</summary>
         public const string LUU_KIM = "luu_kim", THIEN_VAN = "thien_van_thach";
+        /// <summary>
+        /// Thái Nhất Đồng Quyển (vật phẩm 2/1/31066) và Thái Nhất Thiết Quyển (2/1/31067), món hàng xếp chồng trong c.Mats: tiền đổi khắc bản
+        /// ở tiệm Chiết Xung Xã. Nguồn là lật bài Kiếm Đãng Yến Vân (lá miễn phí JD_free1, YXJD_free1 cho Đồng Quyển khóa; lá trả phí JD_IB1,
+        /// YXJD_IB1 cho Thiết Quyển), cùng lá miễn phí Tàng Kiếm dùng bảng JD_free1
+        /// </summary>
+        public const string DONG_QUYEN = "thai_nhat_dong_quyen", THIET_QUYEN = "thai_nhat_thiet_quyen";
+        /// <summary>
+        /// Phụ liệu tiệm Chiết Xung Xã (vòng A14b), món hàng xếp chồng trong c.Mats theo vật phẩm JX2: Hào Hiệp Lệnh 2/95/2084, Huân chương anh
+        /// hùng 2/1/30499, Đôn Hoàng Huyền Thiết 2/1/31118, Hổ Phách 31119, Huyền Tinh 31120, Mã Não 31121, Thiết Tinh cấp 2 2/1/30534, Hiệp
+        /// Nghĩa Chi Chứng 2/1/30912. Điểm Phong Hoa (task 3407 "ornamentScore" của server) là điểm, lưu ở c.Mats[PHONG_HOA], không phải món
+        /// </summary>
+        public const string HAO_HIEP = "hao_hiep_lenh", HUAN_CHUONG = "huan_chuong_anh_hung", DH_HUYEN_THIET = "don_hoang_huyen_thiet", DH_HO_PHACH = "don_hoang_ho_phach",
+            DH_HUYEN_TINH = "don_hoang_huyen_tinh", DH_MA_NAO = "don_hoang_ma_nao", THIET_TINH_2 = "thiet_tinh_cap_2", HIEP_NGHIA = "hiep_nghia_chi_chung", PHONG_HOA = "diem_phong_hoa";
+        /// <summary>Tám món phụ liệu (không gồm điểm Phong Hoa), theo thứ tự ô icon 44–51 của atlas món hàng</summary>
+        public static readonly string[] SIDE_GOODS = { HAO_HIEP, HUAN_CHUONG, DH_HUYEN_THIET, DH_HO_PHACH, DH_HUYEN_TINH, DH_MA_NAO, THIET_TINH_2, HIEP_NGHIA };
+        /// <summary>Món phụ liệu của tiệm Chiết Xung Xã</summary>
+        public static bool IsSide(string id) => id != null && Array.IndexOf(SIDE_GOODS, id) >= 0;
         /// <summary>Giá ở Ngự Các VNG (tin hỗ trợ nguyên liệu cường hóa Văn Sức 2018): Lưu Kim 80 xu, Thiên Văn Thạch 50 xu</summary>
         public const double LUU_KIM_XU = 80, THIEN_VAN_XU = 50;
         /// <summary>Cờ trong c.Mats: đã nhận chỉ dẫn Văn Sức ở Bách Hiểu Sinh (một lần mỗi nhân vật)</summary>
@@ -73,7 +92,7 @@ namespace LacKiem.Data
         /// <summary>
         /// Mức danh vọng Chiết Xung Xã (danh vọng số 6 của server; mốc ở settings/pop/pop_level.txt, tên theo lời "Xem danh vọng Chiết Xung Xã"
         /// của Hoa Thánh Lạc Phi, luofei_npc.lua Talk_5): mức i từ FAME_TIERS[i] tới dưới mốc kế. Bảng đổi của tiệm ghi mức 12.000 là "Công
-        /// danh lớn lao", game theo lời NPC. Game dùng danh vọng chung c.Fame vì chưa có nguồn danh vọng riêng của Chiết Xung Xã
+        /// danh lớn lao", game theo lời NPC. Từ vòng A14 của Kiếm Đãng Yến Vân là danh vọng Chiết Xung Xã riêng (Game.CxxFame, c.Mats[YenVan.K_FAME])
         /// </summary>
         public static readonly double[] FAME_TIERS = { 0, 2000, 6000, 12000, 20000, 40000 };
         public static readonly string[] FAME_TIER_NAME = { "Sơ xuất mao lư", "Bộc lộ tài năng", "Danh tiếng thước khởi", "Công danh hiển hách", "Cựu phụ thịnh danh", "Vạn người ngưỡng mộ" };
@@ -91,8 +110,10 @@ namespace LacKiem.Data
             if (plateById == null) { var d = new Dictionary<string, VsPlate>(); foreach (var p in PLATES) d[PlateId(p)] = p; plateById = d; }
             return plateById.TryGetValue(id, out var x) ? x : null;
         }
-        /// <summary>Món hàng của hệ Văn Sức: khắc bản, Lưu Kim, Thiên Văn Thạch (thẻ giữ tên, lời dẫn dài của JX2)</summary>
-        public static bool IsGoods(string id) => id == LUU_KIM || id == THIEN_VAN || PlateOf(id) != null;
+        /// <summary>Món hàng của hệ Văn Sức: khắc bản, Lưu Kim, Thiên Văn Thạch, hai Thái Nhất quyển (thẻ giữ tên, lời dẫn dài của JX2)</summary>
+        public static bool IsGoods(string id) => id == LUU_KIM || id == THIEN_VAN || IsQuyen(id) || PlateOf(id) != null;
+        /// <summary>Thái Nhất Đồng Quyển hay Thiết Quyển</summary>
+        public static bool IsQuyen(string id) => id == DONG_QUYEN || id == THIET_QUYEN;
 
         /// <summary>
         /// Món Văn Sức mở từ Khắc Bản Vỡ pl (armory_box.lua MakeArmory, "Văn Sức khắc bản ngẫu nhiên"): đúng ô (detail) và cấp món của khắc
@@ -258,23 +279,49 @@ namespace LacKiem.Data
         /// <summary>Tỉ lệ thành công (%) của dòng cut với n nguyên liệu: SuccessProbability + n × ProbabilityAdd, tối đa 100 (ba nguyên liệu 0 + 3 × 34 = 102)</summary>
         public static double CutRate(VsCut cut, int n) => cut == null ? 0 : Math.Max(0, Math.Min(100, cut.Base + Math.Max(0, n) * cut.Add));
 
-        /// <summary>Hàng của tiệm Chiết Xung Xã: mỗi ô Khắc Bản Vỡ cấp 1, Vỡ cấp 2, Linh Hoạt cấp 2 (thứ tự equip_shop 3079), giá linh thạch khóa, mốc danh vọng theo ô</summary>
+        /// <summary>
+        /// Hàng của tiệm Chiết Xung Xã theo equip_shop 3079 (bảng đổi 32455–32469): mỗi ô Khắc Bản Vỡ cấp 1, Vỡ cấp 2, Linh Hoạt cấp 2, mốc
+        /// danh vọng Chiết Xung Xã theo ô. Giá là Thái Nhất quyển và phụ liệu đúng món, đúng số của server (ShopGood.Cost), không tốn linh thạch
+        /// khóa (vòng A14b: chủ dự án bảo nhập đủ phụ liệu thay cho quy ra linh thạch khóa)
+        /// </summary>
         public static ShopGood[] ShopGoods()
         {
             var r = new List<ShopGood>();
             for (int i = 0; i < SHOP_DETAIL.Length; i++)
-                foreach (var (kind, lvl, price) in SHOP_LINE)
+                for (int j = 0; j < SHOP_LINE.Length; j++)
                 {
+                    var (kind, lvl, quyen, n) = SHOP_LINE[j]; var side = SHOP_SIDE[i][j];
                     VsPlate pl = null; foreach (var p in PLATES) if (p.Detail == SHOP_DETAIL[i] && p.Kind == kind && p.Lvl == lvl) { pl = p; break; }
-                    if (pl != null) r.Add(new ShopGood { Id = PlateId(pl), Price = price, Fame = SHOP_FAME[i] });
+                    if (pl == null) continue;
+                    r.Add(new ShopGood { Id = PlateId(pl), Price = 0, Fame = SHOP_FAME[i], Cost = new[] { (quyen, n), (side.Id, side.N) } });
                 }
             return r.ToArray();
         }
+        /// <summary>Ba loại khắc bản mỗi ô và Thái Nhất quyển phải nộp (equip_shop_exchange: Vỡ cấp 1 một Đồng Quyển, Vỡ cấp 2 một Thiết Quyển, Linh Hoạt cấp 2 120 Thiết Quyển)</summary>
+        static readonly (string Kind, int Lvl, string Quyen, double N)[] SHOP_LINE = { ("vo", 1, DONG_QUYEN, 1), ("vo", 2, THIET_QUYEN, 1), ("linhhoat", 2, THIET_QUYEN, 120) };
         /// <summary>
-        /// Ba loại khắc bản mỗi ô và giá linh thạch khóa (tài liệu mục 5: server đổi bằng 1 Thái Nhất Đồng Quyển, 1 Thiết Quyển, 120 Thiết
-        /// Quyển; game chưa có hai loại quyển nên giá theo tỉ lệ đó)
+        /// Phụ liệu của server theo ô (cùng thứ tự SHOP_DETAIL) và loại khắc bản (cùng thứ tự SHOP_LINE): id món hàng của game, số lượng. Mục
+        /// Nhẫn Vỡ cấp 1 của server tốn 20 điểm Phong Hoa (task 3407) thay cho món, game giữ điểm ở c.Mats[PHONG_HOA]
         /// </summary>
-        static readonly (string Kind, int Lvl, double Price)[] SHOP_LINE = { ("vo", 1, 300), ("vo", 2, 1500), ("linhhoat", 2, 30000) };
+        public static readonly (string Id, double N)[][] SHOP_SIDE =
+        {
+            new[] { (HAO_HIEP, 5.0), (HAO_HIEP, 5), (HAO_HIEP, 320) },
+            new[] { (HUAN_CHUONG, 3.0), (DH_HUYEN_THIET, 1), (DH_HUYEN_THIET, 60) },
+            new[] { (THIET_TINH_2, 1.0), (DH_HUYEN_TINH, 1), (DH_HUYEN_TINH, 60) },
+            new[] { (PHONG_HOA, 20.0), (DH_HO_PHACH, 1), (DH_HO_PHACH, 60) },
+            new[] { (HIEP_NGHIA, 50.0), (DH_MA_NAO, 1), (DH_MA_NAO, 60) },
+        };
+        /// <summary>Phụ liệu server của món id ở tiệm Chiết Xung Xã (id game, số lượng); món lạ trả Id null</summary>
+        public static (string Id, double N) ShopSide(string id)
+        {
+            var p = PlateOf(id); int i = p == null ? -1 : Array.IndexOf(SHOP_DETAIL, p.Detail);
+            if (i >= 0) for (int j = 0; j < SHOP_LINE.Length; j++) if (SHOP_LINE[j].Kind == p.Kind && SHOP_LINE[j].Lvl == p.Lvl) return SHOP_SIDE[i][j];
+            return (null, 0);
+        }
+        /// <summary>Tên một thứ phải nộp ở tiệm (món hàng theo thẻ món, điểm Phong Hoa là điểm chứ không phải món)</summary>
+        public static string CostName(string id) => id == PHONG_HOA ? "điểm Phong Hoa" : ItemLooks.Goods(id)?.Name ?? id;
+        /// <summary>Danh vọng Chiết Xung Xã khởi đầu tối đa khi chép từ danh vọng chung lần đầu (mốc cao nhất 40.000, Vạn người ngưỡng mộ)</summary>
+        public static double FameStartMax => FAME_TIERS[FAME_TIERS.Length - 1];
         /// <summary>Tab của món ở tiệm Chiết Xung Xã (theo ô của khắc bản); món lạ trả ""</summary>
         public static string ShopTab(string id)
         {
@@ -317,11 +364,40 @@ namespace LacKiem.Data
         /// <summary>Phần hoàn trả khi tách món ở cấp cường hóa plus (RECYCLE_BACK, kẹp trong +0…+15)</summary>
         public static VsBack RecycleBack(double plus) => RECYCLE_BACK[(int)Math.Max(0, Math.Min(RECYCLE_BACK.Length - 1, Math.Floor(plus)))];
 
+        /// <summary>
+        /// Nguồn nhận phụ liệu trong game (vòng A14b, theo bảng CustomAward của server): Huân chương anh hùng ở lá miễn phí JD_free1, YXJD_free1
+        /// và lá trả phí JD_IB1, YXJD_IB1; Thiết Tinh cấp 2 ở lá miễn phí. Lá miễn phí Tàng Kiếm dùng bảng JD_free1 nên cũng ra hai món này. Các
+        /// phụ liệu khác chỉ có ở hệ thống game chưa có (tài liệu kiem-dang-yen-van.md vòng A14b)
+        /// </summary>
+        static readonly Dictionary<string, string> SIDE_FROM = new Dictionary<string, string>
+        {
+            [HUAN_CHUONG] = "Rơi từ lá miễn phí, lá trả phí khi lật bài ở Kiếm Đãng Yến Vân, Tàng Kiếm.",
+            [THIET_TINH_2] = "Rơi từ lá miễn phí khi lật bài ở Kiếm Đãng Yến Vân, Tàng Kiếm.",
+        };
+        static readonly string[] LINE_NAME = { "Vỡ Cấp 1", "Vỡ Cấp 2", "Linh Hoạt Cấp 2" };
+        /// <summary>Dòng công dụng của một phụ liệu: những khắc bản đổi bằng nó (theo SHOP_SIDE) và nơi nhận</summary>
+        static string SideLine(string id)
+        {
+            string r = "";
+            for (int i = 0; i < SHOP_SIDE.Length; i++)
+            {
+                string ls = "";
+                for (int j = 0; j < SHOP_SIDE[i].Length; j++) if (SHOP_SIDE[i][j].Id == id) ls += (ls.Length > 0 ? ", " : "") + LINE_NAME[j];
+                if (ls.Length > 0) r += (r.Length > 0 ? "; " : "") + "Khắc Bản " + ls + " mục " + SHOP_TABS[i];
+            }
+            return "Phụ liệu tiệm Chiết Xung Xã của Lưu Thi Anh, đổi " + r + ". " + SideFrom(id);
+        }
+        /// <summary>Câu nơi nhận một phụ liệu (hay điểm Phong Hoa) trong game; chưa có nguồn thì nói rõ</summary>
+        public static string SideFrom(string id) => SIDE_FROM.TryGetValue(id ?? "", out var f) ? f : "Hiện chưa có nơi nhận.";
+
         /// <summary>Dòng công dụng của món hàng Văn Sức (Shops.UseLine); null nếu không phải món của hệ này</summary>
         public static string UseLine(string id)
         {
             if (id == LUU_KIM) return "Nguyên liệu cường hóa Văn Sức ở Thiên Công Xảo Thủ Lưu Thi Anh (Đại Lý phủ): mỗi lần tốn 1 tới 5 viên, viên khóa dùng trước.";
             if (id == THIEN_VAN) return "Thêm khi cường hóa Văn Sức ở Lưu Thi Anh: hỏng thì giữ cấp cường hóa; từ +11 không đủ đá mà hỏng thì mất món.";
+            if (id == DONG_QUYEN) return "Đổi Khắc Bản Vỡ Cấp 1 ở tiệm Chiết Xung Xã của Lưu Thi Anh (Đại Lý phủ), quyển khóa dùng trước; rơi từ lá miễn phí Kiếm Đãng Yến Vân.";
+            if (id == THIET_QUYEN) return "Đổi Khắc Bản Vỡ Cấp 2, Linh Hoạt Cấp 2 ở tiệm Chiết Xung Xã của Lưu Thi Anh, quyển khóa dùng trước; rơi từ lá trả phí Kiếm Đãng Yến Vân.";
+            if (IsSide(id)) return SideLine(id);
             var p = PlateOf(id); if (p == null) return null;
             string part = PART_NAME.TryGetValue(p.Detail, out var s) ? s : "";
             string head = "Dùng: nhận 1 Văn Sức " + Q_NAME[Math.Max(0, Math.Min(Q_NAME.Length - 1, p.Q))] + " cấp " + p.Lvl + " (" + part + ")";

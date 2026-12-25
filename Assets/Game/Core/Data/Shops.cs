@@ -15,8 +15,10 @@ namespace LacKiem.Data
         public bool Proposed;
         /// <summary>Món của hệ thống Mật Tịch (mat-tich.md mục 3, 5): mua được trước, công dụng mở cùng hệ thống đó</summary>
         public bool MatTich;
-        /// <summary>Danh vọng (c.Fame) tối thiểu để mua (tiệm danh vọng Chiết Xung Xã của Văn Sức); 0 là không cần</summary>
+        /// <summary>Danh vọng Chiết Xung Xã (Game.CxxFame) tối thiểu để mua (tiệm danh vọng Chiết Xung Xã của Văn Sức); 0 là không cần</summary>
         public double Fame;
+        /// <summary>Món phải nộp thêm cho mỗi món mua (id món hàng hay điểm trong c.Mats, số lượng; tiệm Chiết Xung Xã đổi bằng Thái Nhất quyển và phụ liệu), món khóa nộp trước; null là không cần</summary>
+        public (string Id, double N)[] Cost;
     }
 
     public sealed class ShopDef
@@ -170,7 +172,7 @@ namespace LacKiem.Data
             new ShopDef { Id = NGU_CAC, Name = "Ngự Các", Cur = "lsT", CurName = "linh thạch", CurArt = "linh_thach", Locks = false, Goods = NguCac(false) },
             new ShopDef { Id = NGU_CAC_KHOA, Name = "Ngự Các (khóa)", Cur = "lsK", CurName = "linh thạch khóa", CurArt = "linh_thach_khoa", Locks = true, Goods = NguCac(true) },
             // Tiệm danh vọng Chiết Xung Xã ở Thiên Công Xảo Thủ Lưu Thi Anh (docs/thiet-ke/van-suc.md mục 5): khắc bản Văn Sức, mở hàng theo
-            // danh vọng, giá linh thạch khóa, món mua ra bị khóa
+            // danh vọng Chiết Xung Xã, giá Thái Nhất quyển và phụ liệu đúng equip_shop 3079 (ShopGood.Cost, không tốn linh thạch khóa), món mua ra bị khóa
             new ShopDef { Id = VanSuc.SHOP, Name = "Chiết Xung Xã", Cur = "lsK", CurName = "linh thạch khóa", CurArt = "linh_thach_khoa", Locks = true, Goods = VanSuc.ShopGoods(),
                 Npc = VanSuc.ROLE, Tabs = VanSuc.SHOP_TABS, Tab = VanSuc.ShopTab },
         };
@@ -236,7 +238,9 @@ namespace LacKiem.Data
         /// <summary>Món dùng được bằng nút "Dùng" trong Túi đồ (Game.UseGoods): hiện chỉ hai món đan ủy thác</summary>
         public static bool Usable(string id) => id == "banh_ngo" || id == Economy.PILL || id == KimXa.BAG || id == Economy.PILL_DAI || id == BAG_EXT_ITEM || id == DuaThu.CHEST || id == GiangHo.PK_PILL || id == NangDong.RUONG_TG || id == NangDong.RUONG_NC || Jx2Books.Usable(id) || TheLuc.Usable(id)
             // Khắc bản Văn Sức mở ra món; Lưu Kim, Thiên Văn Thạch dùng ở Lưu Thi Anh nên không có nút Dùng
-            || VanSuc.PlateOf(id) != null;
+            || VanSuc.PlateOf(id) != null
+            // Bảo rương Kiếm Đãng của hình thức Sao chép mở ra một lá (Game.YenVan.Copy.cs)
+            || id == YenVan.CHEST_IB || id == YenVan.CHEST;
         /// <summary>
         /// Món mở trang hành trang mở rộng thứ hai (vật phẩm 2/1/31527 "Mở rộng hành trang" của JX2: "Dùng xong sẽ mở trang hành trang mở rộng
         /// thứ hai"); tên, lời dẫn, tranh của agent thiết kế (Túi Không Đáy Lắm). Bán ở Ngự Các mục Thông Thiên cạnh món mở rộng rương
@@ -252,7 +256,7 @@ namespace LacKiem.Data
         /// </summary>
         public static string UseLine(string id, bool inShop)
         {
-            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id); if (pouch != null) return pouch;
+            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id); if (pouch != null) return pouch;
             string hours = Js.Num(Economy.OFFLINE_PILL_SECONDS / 3600);
             if (id == Economy.PILL) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game.";
             if (id == Economy.PILL_DAI) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game, kinh nghiệm trong thời gian đó nhân " + Js.Num(Economy.OFFLINE_DAI_XP).Replace('.', ',') + ".";
@@ -267,7 +271,7 @@ namespace LacKiem.Data
             if (id == "mo_rong_ruong") return "Mở thêm trang rương ở Thủ khố.";
             if (id == BAG_EXT_ITEM) return "Dùng: mở trang hành trang mở rộng thứ hai, thêm " + Js.Num(30) + " ô.";
             if (id == TangKiem.TICKET) return "Vào Tàng Kiếm Sơn Trang từ lượt thứ hai trong ngày: mỗi lượt nộp một thiếp.";
-            if (id == ThuongHai.TKL) return "Lật thêm lá sau mỗi ải Tàng Kiếm (đã mở Thương Hải Châu): " + Js.Num(ThuongHai.TKL_COST) + " lệnh một lá, tối đa " + ThuongHai.PAID_MAX + " lá mỗi ải.";
+            if (id == ThuongHai.TKL) return "Lật thêm lá sau mỗi ải Kiếm Đãng Yến Vân: " + Js.Num(ThuongHai.TKL_COST) + " lệnh một lá, tối đa " + ThuongHai.PAID_MAX + " lá mỗi ải.";
             if (id != null && id.StartsWith("lenh_bai_", System.StringComparison.Ordinal)) return "Đổi yếu quyết ở Hành Cước Thương Nhân (Biện Kinh, Tương Dương, Thành Đô, từ " + Js.Num(HanhCuoc.HOUR) + " giờ): " + Js.Num(HanhCuoc.CARDS) + " tấm và " + Economy.Money(HanhCuoc.COST) + " một cuốn.";
             if (id == Jx2Books.K_TU_CHAN) return "Dùng: tu vi +" + Js.Num(Jx2Books.TU_CHAN) + " để tọa thiền luyện mật tịch.";
             if (id == Jx2Books.K_SAM_TIEU) return "Dùng: " + Js.Num(Jx2Books.SAM_SEC / 3600) + " giờ tọa thiền luyện mật tịch nhanh gấp 2.";

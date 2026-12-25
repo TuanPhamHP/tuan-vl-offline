@@ -66,6 +66,13 @@ namespace LacKiem.Data
                     T(30, "sl", "baoluan_niem"), T(35, "sl", "baoluan"), T(45, "sl", "thienma", "Liên đài phật quang, hàng phục kẻ ác"),
                 } },
             },
+            // Ải 6, Sao chép (tstage06.lua): năm boss Sao chép cùng ra, đánh như quái thường. Lục Đạo Luân Hồi mỗi 20 giây (MkOnceProcedure) chỉ
+            // chạy khi tìm thấy Tư Mã Minh Phong, người mà chỉ ải 4 dựng ra; Sao chép nhảy thẳng từ ải 1 sang ải 6, lời gọi trong Init đã bị chú
+            // thích bỏ, nên trên server chiêu này không bao giờ ra và game cũng không có [Đ]
+            [6] = new[]
+            {
+                new YvPhase { Bosses = new[] { "zr", "yy", "syy", "sl", "hy" }, Loop = 20, Steps = new YvStep[0] },
+            },
             // Ải 5 (tstage05.lua): vòng 62 giây; Xử Quyết 6 giây sau Tử Vong Tuyên Cáo cùng lúc Kim Bài hiện, hoa hồng 5 giây sau đó; Kim Ô 8 lần cách 3 giây
             [5] = new[]
             {

@@ -456,7 +456,7 @@ namespace LacKiem.Sim
         /// <summary>Hết trận (qua ải, thua): bỏ trạng thái của kịch bản trên cả đội, vùng của boss, việc của đồng đội</summary>
         void YvRunEnd(DungeonState d)
         {
-            var y = d.Yv; if (y.Run == null) return;
+            var y = d.Yv; YvGodOff(); if (y.Run == null) return;
             Zones.RemoveAll(z => !z.Friendly && d.Mine.Contains(z.Owner));
             Player.Buffs.RemoveAll(b => b.Id != null && b.Id.StartsWith("yv_"));
             foreach (var a in Allies) a.Buffs.RemoveAll(b => b.Id != null && b.Id.StartsWith("yv_"));

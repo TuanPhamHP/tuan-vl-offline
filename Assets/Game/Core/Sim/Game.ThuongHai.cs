@@ -1,5 +1,5 @@
 // Thương Hải Châu (docs/thiet-ke/thuong-hai-chau.md): lệnh công khai giám định, đeo, tháo, tôi luyện, tách và hai nguồn châu (lật bài qua
-// ải Tàng Kiếm, trùm từ cấp ThuongHai.BOSS_LV). Dữ liệu và luật ở Data/ThuongHai.cs; giao diện và auto chỉ gọi các lệnh này.
+// ải Kiếm Đãng Yến Vân, trùm từ cấp ThuongHai.BOSS_LV). Dữ liệu và luật ở Data/ThuongHai.cs; giao diện và auto chỉ gọi các lệnh này.
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -163,32 +163,42 @@ namespace LacKiem.Sim
             Emit(new LootEvent { Kind = "item", Text = ItemLooks.Goods(id).Name, Q = ThuongHai.Look(id).Quality });
             Log(from + ": nhận " + ItemLooks.Goods(id).Name + ".", "good"); Rev++;
         }
-        /// <summary>Qua một ải Tàng Kiếm: người chơi đủ điều kiện lật một lá miễn phí bản Thường (JD_free1), món ra đều khóa</summary>
-        void PearlCard()
+        // Lá miễn phí theo server chỉ có ở Kiếm Đãng Yến Vân (Game.YenVan.Reward.cs YvFreeCard); lá tạm sau mỗi ải Tàng Kiếm đã bỏ (phiên Thương
+        // Hải Châu đồng ý 25/12/2026)
+        /// <summary>
+        /// Nhận món của một lá: viên chưa giám định cấp lv, hoặc món g (game chưa có thì chỉ báo tên), khóa hay không; trả tên món ra (cũng ghi
+        /// ở lastCard cho giao diện lật bài của Kiếm Đãng)
+        /// </summary>
+        string CardGive(int lv, (string Name, string Id, double N, double Pct) g, bool bind)
         {
-            if (!ThuongHai.Open(C)) return;
-            ThuongHai.Card(ThuongHai.CARD_FREE, ThuongHai.CARD_FREE_GOODS, LpRng, out int lv, out int gi);
-            CardGive(lv, gi >= 0 ? ThuongHai.CARD_FREE_GOODS[gi] : default, true);
-        }
-        /// <summary>Nhận món của một lá: viên chưa giám định cấp lv, hoặc món g (game chưa có thì chỉ báo tên), khóa hay không</summary>
-        void CardGive(int lv, (string Name, string Id, double N, double Pct) g, bool bind)
-        {
-            if (lv > 0) { PearlGain("Lật bài", lv, bind); return; }
-            if (g.Id == null) { Log("Lật bài: ra " + g.Name + " (game chưa có món này).", "info"); Rev++; return; }
+            if (lv > 0) { PearlGain("Lật bài", lv, bind); return lastCard = ItemLooks.Goods(ThuongHai.Unid(lv, bind)).Name; }
+            // Món game chưa có (Id null, hay id đã đặt mà chưa có thẻ món) thì chỉ báo tên
+            if (!CardHasGoods(g.Id)) { Log("Lật bài: ra " + g.Name + " (game chưa có món này).", "info"); Rev++; return lastCard = g.Name; }
             var m = C.Mats; string key = Shops.MatKey(g.Id, bind); m[key] = m[key] + g.N;
             Emit(new LootEvent { Kind = "item", Text = ItemLooks.Goods(g.Id).Name, Q = 2 });
             Log("Lật bài: nhận " + (g.N > 1 ? Js.Num(g.N) + " " : "") + ItemLooks.Goods(g.Id).Name + ".", "good"); Rev++;
+            return lastCard = (g.N > 1 ? Js.Num(g.N) + " " : "") + ItemLooks.Goods(g.Id).Name;
         }
+        /// <summary>Tên món của lá vừa lật (CardGive)</summary>
+        string lastCard;
+        /// <summary>
+        /// Món id của một lá có thẻ món trong game không (ItemLooks.Goods: bảng món hàng, món của boss thế giới như Đồng Tế Chi Nguyện, Cổ Kim
+        /// Thạch, bìa mật tịch); không thì lá chỉ báo tên
+        /// </summary>
+        public static bool CardHasGoods(string id) => id != null && ItemLooks.Goods(id) != null;
         /// <summary>Thiên Kiêu Lệnh đang có (thường và khóa)</summary>
         public double TklHave() => C.Mats[ThuongHai.TKL] + C.Mats[Shops.LOCK + ThuongHai.TKL];
         DungeonState paidD; int paidStage, paidN;
         /// <summary>Lá trả phí còn lật được ở ải vừa qua (ThuongHai.PAID_MAX mỗi ải)</summary>
         public int PaidLeft => Dungeon == null || !Dungeon.Done ? 0 : paidD == Dungeon && paidStage == Dungeon.Stage ? Math.Max(0, ThuongHai.PAID_MAX - paidN) : ThuongHai.PAID_MAX;
-        /// <summary>Lý do chưa lật được lá trả phí (null là lật được), chữ theo JX2</summary>
+        /// <summary>
+        /// Lý do chưa lật được lá trả phí (null là lật được), chữ theo JX2. Theo server lật bài chỉ có khi qua ải Kiếm Đãng Yến Vân (nguồn châu
+        /// duy nhất cùng trùm từ cấp 100); trong Kiếm Đãng không đòi đã mở Thương Hải Châu (Game.YenVan.Reward.cs)
+        /// </summary>
         public string PearlCardPaidWhy()
         {
-            if (Dungeon == null || !Dungeon.Done) return "Chỉ lật bài được sau khi qua ải.";
-            if (!ThuongHai.Open(C)) return ThuongHai.Why(C) ?? "Chưa mở Thương Hải Châu.";
+            if (!InYenVan) return "Lật bài chỉ có khi qua ải Kiếm Đãng Yến Vân.";
+            if (!Dungeon.Done) return "Chỉ lật bài được sau khi qua ải.";
             if (PaidLeft <= 0) return "Ải này đã lật hết " + ThuongHai.PAID_MAX + " lá.";
             if (TklHave() < ThuongHai.TKL_COST) return "Thiên Kiêu Lệnh mang theo trên người không đủ!";
             if (Chars.BagFull(C)) return "Hành trang không đủ chỗ.";
@@ -205,8 +215,10 @@ namespace LacKiem.Sim
             paidN++;
             var m = C.Mats; string lk = Shops.LOCK + ThuongHai.TKL; bool bind = false;
             for (int i = 0; i < ThuongHai.TKL_COST; i++) { if (m[lk] >= 1) { m[lk] = m[lk] - 1; bind = true; } else m[ThuongHai.TKL] = m[ThuongHai.TKL] - 1; }
-            ThuongHai.Card(ThuongHai.CARD_PAID, ThuongHai.CARD_PAID_GOODS, LpRng, out int lv, out int gi);
-            CardGive(lv, gi >= 0 ? ThuongHai.CARD_PAID_GOODS[gi] : default, bind);
+            // Kiếm Đãng bản Anh Hùng quay YXJD_IB1 (Game.YenVan.Reward.cs)
+            var goods = InYenVan && Dungeon.Yv.Mode == YenVan.HERO ? YenVan.PaidGoodsHero() : ThuongHai.CARD_PAID_GOODS;
+            ThuongHai.Card(ThuongHai.CARD_PAID, goods, LpRng, out int lv, out int gi);
+            CardGive(lv, gi >= 0 ? goods[gi] : default, bind);
             return true;
         }
         /// <summary>Hạ trùm từ cấp ThuongHai.BOSS_LV: người chơi đủ điều kiện có ThuongHai.BOSS_P xác suất nhận một viên chưa giám định</summary>

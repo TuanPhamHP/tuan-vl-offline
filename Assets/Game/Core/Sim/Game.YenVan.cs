@@ -3,7 +3,8 @@
 // ngày. Vòng A4: nhịp ải như script server, chuẩn bị (đội trưởng nói với NPC dẫn đường để mở ải, quá 5 phút thì đóng phó bản), chiến đấu
 // (5 phút, bẫy chặn hai đầu khu, thua thì về bước chuẩn bị của chính ải đó), qua ải (thời gian lật bài rồi tự sang ải kế); gục thì hồi sinh
 // ở khu chết, quay lại trận tốn 2 Thiên Kiêu Lệnh; cả phó bản tối đa 60 phút. Vòng A6 tới A10: kịch bản chiêu từng boss chạy bằng bộ chạy
-// chung ở Game.YenVan.Script.cs (pha, mốc giây, mốc máu theo Data/YenVanScript.cs). Thưởng (A11), lật bài (A12) làm sau.
+// chung ở Game.YenVan.Script.cs (pha, mốc giây, mốc máu theo Data/YenVanScript.cs). Vòng A11 tới A13: thưởng qua ải, lật bài
+// (Game.YenVan.Reward.cs), giao diện lật bài (Runtime/UI/HudYenVan.cs).
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -27,6 +28,8 @@ namespace LacKiem.Sim
         public bool InDeath; public int Fails;
         /// <summary>Kịch bản boss của trận đang đánh (Game.YenVan.Script.cs); null ngoài lúc chiến đấu</summary>
         public YvRun Run;
+        /// <summary>Giao diện lật bài của lần qua ải vừa rồi (Game.YenVan.Reward.cs); null ngoài lúc qua ải</summary>
+        public YvFlip Flip;
     }
 
     public partial class Game
@@ -164,7 +167,7 @@ namespace LacKiem.Sim
         /// <summary>Pha chuẩn bị của ải st: dọn boss của ải, dựng NPC dẫn đường, đưa người ở khu chết, người gục về khu ải, đặt 5 phút</summary>
         void YvPrep(DungeonState d, int st)
         {
-            var y = d.Yv; d.Stage = st; d.Done = false; d.BossUp = false; d.BossId = 0;
+            var y = d.Yv; d.Stage = st; d.Done = false; d.BossUp = false; d.BossId = 0; y.Flip = null;
             YvRunEnd(d); YvClearMobs(d);
             y.Phase = "prep"; y.PhaseLeft = YenVan.PREP; y.NextBoss = 0;
             string g = YenVan.GUIDE[st]; var gp = YenVanGen.NPC.TryGetValue(g + ":0" + st + "_1", out var q) ? q : YenVanGen.ZONE[st - 1];
@@ -211,8 +214,10 @@ namespace LacKiem.Sim
             var why = YvOpenWhy(); if (why != null) { Log(why, "bad"); return false; }
             var d = Dungeon; var y = d.Yv;
             y.Phase = "fight"; y.PhaseLeft = YenVan.FIGHT; y.NextBoss = 0; y.Run = new YvRun();
-            Log($"Bạn: Mở ải {d.Stage}.", "chat-me");
+            Log(y.Copy ? "Bạn: Mở hình thức Sao chép." : $"Bạn: Mở ải {d.Stage}.", "chat-me");
             YvNextPhase(d);
+            // Sao chép (vòng A15, Game.YenVan.Copy.cs): cả đội mang Chân Thiên Thần hạ phàm 5 phút
+            if (y.Copy) YvGodOn(d);
             Log($"Ải {d.Stage} {YenVan.STAGE_NAME[d.Stage]} bắt đầu, {Js.Num(YenVan.FIGHT / 60)} phút để vượt ải.", "quest");
             Emit(new QuestEvent()); Rev++; return true;
         }
@@ -288,6 +293,7 @@ namespace LacKiem.Sim
             }
             // Kịch bản boss theo mốc giây, mốc máu (Game.YenVan.Script.cs)
             YvScriptTick(d, dt); if (Dungeon != d || y.Phase != "fight") return;
+            YvGodTick();
             // Hạ hết boss của pha: sang pha kế (ải 3 có bốn pha); hết pha thì qua ải
             y.Bosses.RemoveAll(id => MobAlive(id) == null);
             if (y.Bosses.Count == 0 && !YvNextPhase(d)) { YvClear(d); return; }
@@ -313,7 +319,7 @@ namespace LacKiem.Sim
         /// <summary>Giẫm gần bẫy chặn khu trong chừng này ô thì bị đẩy về giữa khu [Đ]</summary>
         const double YV_TRAP_R = 1.2;
 
-        /// <summary>Qua ải: dọn quái còn lại, pha lật bài (15 giây, ải cuối 5 phút), đánh dấu Done cho lá trả phí; thưởng làm ở vòng A11, A12</summary>
+        /// <summary>Qua ải: dọn quái còn lại, pha lật bài (15 giây, ải cuối 5 phút), đánh dấu Done cho lá trả phí; thưởng qua ải, mở giao diện lật bài</summary>
         void YvClear(DungeonState d)
         {
             var y = d.Yv; d.Done = true; d.BossUp = false; d.BossId = 0;
@@ -321,6 +327,8 @@ namespace LacKiem.Sim
             foreach (var m in Mobs) if (m.Hp > 0 && d.Mine.Contains(m.Id) && !d.Props.Contains(m.Id)) { m.Hp = 0; m.State = "dead"; m.StateT = 0; }
             y.Phase = "flip"; y.PhaseLeft = d.Stage >= DunLast(d) ? YenVan.FLIP_T_LAST : YenVan.FLIP_T; y.Fails = 0;
             Log($"Vượt ải {d.Stage} {YenVan.STAGE_NAME[d.Stage]} thành công!", "good");
+            // Thưởng qua ải (vòng A11) và giao diện lật bài (vòng A12, Game.YenVan.Reward.cs)
+            YvReward(d); YvFlipStart(d);
             Log(d.Stage < DunLast(d) ? $"Sau {Js.Num(y.PhaseLeft)} giây cả đội sang ải {d.Stage + 1} {YenVan.STAGE_NAME[d.Stage + 1]}." : $"Đã qua ải cuối, cả đội về thành sau {Js.Num(y.PhaseLeft / 60)} phút.", "info");
             Emit(new QuestEvent()); Rev++;
         }

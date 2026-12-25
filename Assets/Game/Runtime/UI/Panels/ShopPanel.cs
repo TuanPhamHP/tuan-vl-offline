@@ -87,8 +87,8 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>Quầy hiện ở tab: quầy NPC đang mở (Only), hoặc mọi quầy không thuộc NPC</summary>
         static bool Shows(ShopDef s) => Only != null ? s.Id == Only : s.Npc == null;
-        /// <summary>Món chưa mở bán vì danh vọng chưa tới mốc (ShopGood.Fame)</summary>
-        static bool FameLocked(Game g, ShopGood d) => VanSuc.FameLocked(g.C.Fame, d);
+        /// <summary>Món chưa mở bán vì danh vọng Chiết Xung Xã chưa tới mốc (ShopGood.Fame)</summary>
+        static bool FameLocked(Game g, ShopGood d) => VanSuc.FameLocked(g.CxxFame, d);
 
         /// <summary>Dấu của những thứ bảng đang hiện: số dư hai loại linh thạch, số món đang có, phái (màu nhấn)</summary>
         static double Sig(Game g)
@@ -497,8 +497,15 @@ namespace LacKiem.Runtime.UI
             if (d.Fame > 0)
             {
                 string tier = VanSuc.FameName(d.Fame); bool lack = FameLocked(g, d);
-                sc.Add(Line("Mở bán", "Danh vọng " + Fmt.Num(d.Fame) + (tier != null ? " (" + tier + ")" : "") + (lack ? ", đang có " + Fmt.Num(System.Math.Floor(g.C.Fame)) : ""), lack ? Theme.NG : Theme.OK));
+                sc.Add(Line("Mở bán", "Danh vọng " + Fmt.Num(d.Fame) + (tier != null ? " (" + tier + ")" : "") + (lack ? ", đang có " + Fmt.Num(System.Math.Floor(g.CxxFame)) : ""), lack ? Theme.NG : Theme.OK));
             }
+            // Món nộp thêm mỗi món (Thái Nhất quyển, phụ liệu, điểm Phong Hoa của tiệm Chiết Xung Xã) và số đang có
+            if (d.Cost != null)
+                foreach (var (cid, cn) in d.Cost)
+                {
+                    double ch = g.GoodsHave(cid, true) + g.GoodsHave(cid, false);
+                    sc.Add(Line("Nộp", Fmt.Num(cn) + " " + VanSuc.CostName(cid) + ", đang có " + Fmt.Num(ch), ch < cn ? Theme.NG : Theme.TX1));
+                }
             var pr = Row(); pr.style.marginBottom = U(2);
             var pk = Lbl("Giá", F(11), Theme.TX3); pk.style.width = U(54); pk.style.flexShrink = 0; pr.Add(pk);
             if (d.Price != null)

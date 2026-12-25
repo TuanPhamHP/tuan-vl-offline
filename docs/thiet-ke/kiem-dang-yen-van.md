@@ -122,7 +122,7 @@ Server VN đòi Chuyển Sinh 7 cấp 90 (TransLevel từ 790). Agent code kiể
 - Vào phó bản (vòng A3): người chơi đứng cạnh Lạc Phi (`YenVan.NPCS`, ghép vào `World.NPCS` như NPC Văn Sức) chọn bản Thường hay Anh Hùng; nút "Gọi đội đủ lưu phái" và lệnh chat "pt đi yến vân" lập đội bot đủ cấp, ưu tiên phái chưa có. Lưu phái tính theo phái cộng nhánh của từng người (`Game.YvRoutes`). Lượt ngày lưu ở `c.Mats["yv_ngay"]`, `c.Mats["yv_luot"]`, không tăng `SAVE_V`. Lưu game trong phó bản thì lần sau đứng ở Thành Đô.
 - Nhịp ải (vòng A4): người chơi là đội trưởng; đứng trong 4 ô quanh NPC dẫn đường thì mở ải (auto chờ 3 giây rồi tự mở). Bẫy chặn khu đẩy người đứng trong 1,2 ô quanh đoạn bẫy về giữa khu. Khu chết là vòng 8 ô quanh chỗ hồi sinh.
 - Gục trong lúc chiến đấu thì hai nút hồi sinh đều đưa về khu chết, không về thành; gục lúc chuẩn bị hay lật bài thì đứng dậy ngay ở khu ải. Đồng đội bot gục thì nằm 30 giây rồi dậy cạnh người chơi như ở bãi, không trả lệnh quay lại trận; người chơi đứng ở khu chết thì đồng đội dậy ở đó cũng không tính là còn trong trận. Auto không tự trả Thiên Kiêu Lệnh để quay lại trận.
-- Boss mang chỉ số server (máu, công, phòng thủ, né, chính xác, bạo kích, Phá Địch, Vô Cụ, ngũ hành) và đánh thường như quái, chiêu riêng chạy theo kịch bản. Thưởng qua ải làm ở A11, lật bài ở A12; lúc này qua ải chỉ có thời gian lật bài rồi sang ải kế.
+- Boss mang chỉ số server (máu, công, phòng thủ, né, chính xác, bạo kích, Phá Địch, Vô Cụ, ngũ hành) và đánh thường như quái, chiêu riêng chạy theo kịch bản.
 - Model (vòng A5) lấy theo kiểu hiển thị (res_type) của mẫu server: `gen_npcs.py` đọc cột Res của `YenVanGen.cs`, thêm 39 model vào `Tools/Jx2Gen/npc_models.tsv` (gói của map 8013 nếu chưa map nào dùng) và ghi `Tools/Jx2Gen/yenvan_models.tsv`, rồi `gen_yenvan.py` chạy lại gắn model vào từng mẫu; `Jx2Npcs.cs` không đổi. Lăng Uyển Thu dùng model thủ tọa Thúy Yên (passby 462, đúng kiểu hiển thị của mẫu server), Kim Bài dùng model lệnh bài rơi (mẫu "Lệnh bài tổng quản ngoại viện"). Bát Vân Kiếm của server là người tàng hình nên dùng model kiếm của Tàng Kiếm; Hỏa Thần Chi Ảnh (đống lửa, người tàng hình) để vẽ bằng hiệu ứng ở vòng A6. Người là thân "human", vật, quạ, kiến là "beast"; boss to gấp 1,3 tỉ lệ dáng của client, kẹp 1,8.
 
 Vòng A6 tới A10 (kịch bản năm ải):
@@ -143,6 +143,61 @@ Vòng A6 tới A10 (kịch bản năm ải):
 - Qua ải hay thua thì mọi trạng thái của kịch bản trên cả đội và vùng chiêu của boss đều bỏ.
 - Sinh lực boss và quái gọi nhân `YenVan.HP_K`, mặc định 1 là đúng server; số đo ở mục 9.
 
+Vòng A11 tới A13 (thưởng qua ải, lật bài):
+
+- Qua ải 1 tới 5 thì người chơi nhận kinh nghiệm tExp nhân hệ số số lưu phái lúc vào phó bản, quy theo phần trăm một cấp như boss thế giới, kể cả khi đang đứng ở khu chết như server (thưởng phát cho mọi người trong phó bản). Danh vọng Chiết Xung Xã +4 vào khóa riêng `c.Mats["danh_vong_cxx"]`; chép mức cũ từ danh vọng chung một lần lúc nạp save thuộc vòng A14. Qua ải 5 thì nhật ký báo tin chúc mừng như `Msg2Global` của server.
+- Server còn phát Hỏa Tinh, Thổ Tinh cho chuỗi nhiệm vụ Văn Sức 426 và U Hỏa Trụy, Bích Thủy Châu… cho chuỗi chuyển sinh 462 tới 466 khi qua ải; game chưa có hai chuỗi đó (chuỗi Văn Sức đã rút gọn thành một lần nhận ở Bách Hiểu Sinh) nên chưa phát.
+- Giao diện lật bài có hàng 8 lá miễn phí và hàng 8 lá trả phí như server. Người chơi chọn một lá miễn phí, món ra đều khóa; đồng đội bot lật các ô còn lại ngay sau đó, lá của họ chỉ để xem, không ai nhận gì. Hết giờ qua ải mà chưa lật thì mất lá như server (giao diện đóng). Auto chờ 3 giây cho người chơi kịp chọn rồi lật ô trống đầu tiên, không lật lá trả phí.
+- Bản Anh Hùng đếm 10 lá miễn phí mỗi boss (mỗi ải) mỗi người theo ngày GMT+7 ở `c.Mats` (`YenVan.K_HERO_DAY`, `K_HERO_FLIP`); hết lá thì giao diện ghi rõ, lá trả phí vẫn lật được.
+- Lá trả phí dùng lại `PearlCardPaid` của phiên Thương Hải Châu (2 Thiên Kiêu Lệnh một lá, 8 lá mỗi ải, lệnh khóa dùng trước, đã dùng lệnh khóa thì món ra khóa). Trong Kiếm Đãng lệnh này không đòi đã mở Thương Hải Châu, vì đây là nguồn lá thật của server; bản Anh Hùng quay YXJD_IB1 (`YenVan.PaidGoodsHero`, Đá quý cấp 4 thay Túi Đá Quý Cấp 3, game chưa có nên lá chỉ báo tên). Lá miễn phí dùng RNG riêng của Kiếm Đãng, lá trả phí dùng RNG của Thương Hải Châu như trước.
+- Thái Nhất Đồng Quyển, Thiết Quyển trong bảng lá mang id `thai_nhat_dong_quyen`, `thai_nhat_thiet_quyen` của vòng A14; khi thẻ món chưa có thì lá chỉ báo tên.
+- Theo server, lật bài qua ải Kiếm Đãng Yến Vân là nguồn Thương Hải Châu duy nhất (ngoài trùm từ cấp 100 là nguồn riêng của game). Lá tạm sau mỗi ải Tàng Kiếm mà phiên Thương Hải Châu đặt khi chưa có Kiếm Đãng đã bỏ, cả lá miễn phí lẫn lá trả phí; lệnh lật lá trả phí ngoài Kiếm Đãng trả lời "Lật bài chỉ có khi qua ải Kiếm Đãng Yến Vân" (phiên Thương Hải Châu đồng ý 25/12/2026).
+
+Vòng A14 (Thái Nhất quyển, tiệm Chiết Xung Xã, danh vọng riêng):
+
+- Thái Nhất Đồng Quyển (2,1,31066) và Thái Nhất Thiết Quyển (2,1,31067) là món hàng xếp chồng trong `c.Mats` với id `thai_nhat_dong_quyen`, `thai_nhat_thiet_quyen` (`VanSuc.DONG_QUYEN`, `VanSuc.THIET_QUYEN`), bản khóa mang tiền tố `k_` như mọi món khóa. Tên và lời dẫn lấy nguyên cột "Thuyết minh" của `other.txt`, icon gốc là ô 42 và 43 của atlas món hàng (`Tools/Jx2Gen/gen_goods.py`, nối sau món boss thế giới), thẻ nằm ở `ItemLooks.GOODS_LOOKS` nên lá bài trao được món thật. Hai quyển không có nút Dùng, thẻ món chỉ tới tiệm Chiết Xung Xã của Lưu Thi Anh.
+- Danh vọng Chiết Xung Xã tách khỏi danh vọng chung, tiệm đọc `Game.CxxFame` (khóa `c.Mats["danh_vong_cxx"]`). Lần đầu Game dựng từ một save chưa có khóa riêng thì chép min(c.Fame, 40.000) sang và đặt cờ `danh_vong_cxx_chep`, nên người chơi cũ giữ đúng mức tiệm đã mở, còn nhân vật mới bắt đầu từ 0. `SAVE_V` vẫn là 25. Chép lúc nạp save chứ không đợi lúc mở tiệm lần đầu, để danh vọng chung kiếm thêm sau bản này không mở thêm hàng **[Đ]**.
+- Giá tiệm theo equip_shop 3079. Khắc Bản Vỡ cấp 1 tốn 1 Đồng Quyển, Vỡ cấp 2 tốn 1 Thiết Quyển, Linh Hoạt cấp 2 tốn 120 Thiết Quyển, cộng phụ liệu riêng của ô. Quyển khóa nộp trước quyển thường như các tiền tệ khóa khác của game, giỏ hàng cộng quyển của mọi dòng rồi mới so với số đang có, và thiếu quyển hay thiếu linh thạch khóa thì không dòng nào được mua. Khắc bản mua ra vẫn bị khóa như vòng C của Văn Sức.
+- ~~Phụ liệu game chưa có tính thành linh thạch khóa (Hào Hiệp Lệnh 300, Huân chương anh hùng 500, Thiết Tinh cấp 2 1.500, điểm Phong Hoa 75, Hiệp Nghĩa Chi Chứng 30, đồ Đôn Hoàng 1.500 một đơn vị) **[Đ]**.~~ Chủ dự án không duyệt cách quy này ("Làm luôn các phụ liệu, tìm kiếm thông tin kèm theo và xử lý chứ"), nên vòng A14b nhập đủ phụ liệu và tiệm đòi đúng món, đúng số của server.
+- Tráp Tầm Bảo (0,120,195 tới 198, trang sức lưng theo dáng người) ở mốc 40.000 đổi bằng 2000 điểm Phong Hoa, mỗi người một lần. Game chưa có ô trang sức lưng nên tiệm chưa bày món này **[Đ]**.
+- Test `YenVanShopTests`; sửa `VanSucShopTabTests`, `VanSucSourceTests.ChietXungXaMocDanhVong` và `ShopTests` (số đếm, giá tiền 0 cho món đổi bằng món).
+
+Vòng A14b (phụ liệu tiệm Chiết Xung Xã, rương Sao chép):
+
+- Tám phụ liệu là món hàng xếp chồng trong `c.Mats`, bản khóa mang tiền tố `k_`, thẻ ở `ItemLooks.GOODS_LOOKS`, icon gốc ô 44 tới 51 của atlas món hàng (`gen_goods.py`), id ở `VanSuc.SIDE_GOODS`. Tên theo `other.txt`. Lời dẫn theo cột "Thuyết minh", bỏ phần chữ màu ghi nguồn của bốn đồ Đôn Hoàng và câu "trong ngự các có bán" của Huân chương anh hùng vì game không có các nguồn đó, sửa "Chứng mình" thành "Chứng minh" **[Đ]**.
+- Điểm Phong Hoa là điểm (biến nhiệm vụ 3407 của server, tên trong code là `ornamentScore`, tăng giảm qua `script/function/ornament/ornament.lua`), không phải món. Game giữ ở `c.Mats["diem_phong_hoa"]` (`VanSuc.PHONG_HOA`), không có phần khóa, không hiện trong Túi đồ; thẻ Chiết Xung Xã hiện số điểm ở đầu thẻ thay cho ô linh thạch khóa.
+- Tiệm đòi quyển và phụ liệu đúng như equip_shop 3079 (`ShopGood.Cost` hai dòng, `ShopGood.Price` bằng 0). Món khóa nộp trước món thường, giỏ hàng cộng mọi dòng rồi mới so, thiếu một thứ thì không dòng nào được mua. Thẻ món của mỗi phụ liệu ghi những khắc bản đổi bằng nó và nơi nhận trong game (`VanSuc.SideLine`, `SideFrom`).
+- Hai rương của chế độ Sao chép là Bảo rương IB Kiếm Đãng Thường (2,1,31124, id `bao_ruong_kd_ib`, ô 52) và Bảo rương Kiếm Đãng Thường (2,1,31130, id `bao_ruong_kd`, ô 53). Vòng này chỉ nhập thẻ và tranh, tên giữ nguyên `other.txt` (miễn luật 2 tới 4 chữ qua `ItemLooks.JX2_LONG_NAME`), lời dẫn sửa "Đảng" thành "Đãng" **[Đ]**. Lệnh mở rương thuộc vòng Sao chép.
+- Nguồn tra trong script và bảng server (`pak_settings_s/12f480c7.txt` là bảng CustomAward, nhóm ở `d8af9141.txt`; `settings/gtask/`; script `missions/`, `newbattles/`, `online/`, `ksgvn/`). Cột "Bản VN" chỉ ghi điều đã kiểm. Kiếm Đãng đóng trên bản VN (lối vào của Lạc Phi bị chú thích), chiến trường `newbattles/sign_up_npc.lua` phát Huân chương anh hùng ở đoạn không chú thích, các nguồn `ksgvn/` là phần riêng của server VN. Nguồn khác chưa kiểm lối vào.
+
+| Phụ liệu (server) | Công dụng khác trên server | Nguồn trên server | Nguồn trong game |
+|---|---|---|---|
+| Hào Hiệp Lệnh (2,95,2084) | Chế trang bị Hào Hiệp ở Đỗ Tứ Nương, Thành Đô (300 mỗi món) và công thức `item_haoxia_recipe` (200, 400); nộp việc ngày của bang hội | CustomAward của Hỏa đàn (quái nhỏ 13% hai cái, thắp lửa 2,5%, thắp lửa thu phí 6% năm cái), Trái Tim Băng Giá và hộp quà mùa đông (5%), trồng cây Bồ Đề, Vô Hoa và nhiệm vụ trồng cây, Thợ Săn, trộm kinh thư, đào kho báu thế lực (nhiệm vụ đào kho báu 50%), Quân Đoàn Tây Vực, vận tiêu, cướp tiêu, bảo hiểm tiêu xa, danh vọng thế lực 12.000, 20.000, 40.000 (10, 20, 30 cái), cống hiến thế lực (5, 10), Ngọc Phách, Bách Hiểu Sinh bí pháp 99 (20%), Thánh Vật truyền đạo, boss Thất Lạc Nhai của thế lực (5%), Rương Lễ Hội, Song Đán, Tàng Bảo Đồ, Xuân Mới; Olympic (50 cái); tích lũy đổi thưởng của VNG (50 khóa); Túi Quà Võ Lâm của server VN (0,5%) | chưa có |
+| Huân chương anh hùng (2,1,30499) | Dùng thì mở tiệm 3029 đổi trang bị; nguyên liệu nâng vũ khí Chiến Cuồng, Lôi Hổ của VNG (19 tới 200 cái); nộp việc ngày của bang hội | Lật bài Kiếm Đãng (JD_free1 12% một cái, 6% hai cái; YXJD_free1 11%, 5%; JD_IB1, YXJD_IB1 5%, 2%); Tàng Kiếm mới (rương bạc, lật bài trả phí Vạn Kiếm Trũng một, hai, bốn, mười cái); chiến trường (thắng 1, thua 0, dùng Quân Công Chương loại k thì thua k, thắng k cộng 1); chiến trường liên server (1, 2, 6); Ân Oán Đài (thắng 1 hay 2); Thiên Môn Trận (2, 3, 4); Thái Nhất Tháp, Lương Sơn, Địa Huyền Cung; nhiệm vụ Sát Thủ Đường; nhiệm vụ gtask (vượt Vạn Kiếm Trũng một lần 2 cái, bảy lần 4 cái, một lần lật bài thu phí 3 cái); túi quà Võ Lâm 3v3, Hỏa đàn, hộp quà mùa đông (18%), boss Thất Lạc Nhai (2%), thẻ VIP, sự kiện | lá miễn phí và lá trả phí Kiếm Đãng cả hai bản (đã nối, đúng tỉ lệ bảng); lá miễn phí tạm của Tàng Kiếm dùng bảng JD_free1 nên cũng ra |
+| Đôn Hoàng Huyền Thiết (2,1,31118) | Giá khắc bản Vỡ cấp 3 trong `g_tArmoryCost` (đã chú thích) | Thắng Thiên Môn Trận (0,1% ở phần thưởng riêng phe thắng); Hỏa đàn (1%); hộp quà mùa đông (5%, khóa); Rương Lễ Hội (6, 5, 10%); Ném Tuyết (2%); thẻ Nguyên Đán (5%); Túi Quà Võ Lâm VN (1%) | chưa có |
+| Đôn Hoàng Hổ Phách (2,1,31119) | Như trên | Thắng chiến trường liên server (`kf_define.lua`); Ném Tuyết (2%); thẻ Nguyên Đán (5%); Túi Quà Võ Lâm, Bách Bảo Rương của server VN | chưa có |
+| Đôn Hoàng Huyền Tinh (2,1,31120) | Như trên | Boss Tử Quang Các của bang hội (`tong_mission`); Hỏa đàn (0,5%); hộp quà mùa đông (2%, khóa); Ném Tuyết, thẻ Nguyên Đán; Túi Quà Võ Lâm, Bách Bảo Rương VN | chưa có |
+| Đôn Hoàng Mã Não (2,1,31121) | Như trên | Yến tiệc bang hội (`tong_feast`); Ném Tuyết, thẻ Nguyên Đán; Túi Quà Võ Lâm, Bách Bảo Rương VN | chưa có |
+| Thiết Tinh cấp 2 (2,1,30534) | Thức ăn dưỡng thành Kim Xà (400 kinh nghiệm, `equip_feed`) | Lật bài miễn phí Kiếm Đãng (JD_free1, YXJD_free1 2%, khóa); lật bài miễn phí Vạn Kiếm Trũng và rương đồng, rương tinh lực của Tàng Kiếm mới; Thiên Môn Trận (phe thắng 5%); Thái Nhất, Lương Sơn, Địa Huyền Cung, Long Hổ Đường; báo danh hằng ngày (5%); Hỏa đàn; chiến trường liên server; Thiên Hạc Tháp; sự kiện; Túi Quà Võ Lâm VN (0,5%) | lá miễn phí Kiếm Đãng cả hai bản (đã nối); lá miễn phí tạm Tàng Kiếm |
+| Hiệp Nghĩa Chi Chứng (2,1,30912) | Không thấy công dụng khác | Boss Thất Lạc Nhai của thế lực (tiểu quái 20, 30 cái, boss 50 cái mỗi người, vật ẩn 50%); danh hiệu bang hội (`tong_title`); Thiên Hạc Tháp (1, 5, 20 cái); Ném Tuyết, Song Đán; tân thủ, đua top, hằng tháng của server VN | chưa có |
+| Điểm Phong Hoa (task 3407) | Tiệm Đổi Điểm Phong Hoa (hàng 32013 tới 32016 cần 23 điểm), Tráp Tầm Bảo của tiệm 3079 | Tụ Bảo Bồn Tết 2016 (Đồng Tiền Cát Tường); tân thủ (100, 200), tiêu xu (10.000), đua top (30.000, 20.000), Túi Quà Võ Lâm (1 tới 10 điểm) của server VN | chưa có |
+
+- Hiện chỉ Huân chương anh hùng và Thiết Tinh cấp 2 có nguồn trong game, nên tiệm mới đổi được Khắc Bản Vỡ cấp 1 mục Áo và mục Quần. Mục Đầu cả ba món, Khắc Bản Vỡ cấp 2 và Linh Hoạt cấp 2 các ô khác, Khắc Bản Vỡ cấp 1 mục Nhẫn và Ngọc Bội chờ chủ dự án chọn nguồn (câu hỏi ở báo cáo vòng A14b). Lá miễn phí của server không khóa Huân chương anh hùng (cột bind trống) mà lệnh lật lá miễn phí của game cho mọi món ra khóa; vì tiệm nộp món khóa trước nên không ảnh hưởng việc đổi.
+- Test `YenVanShopTests` thêm `PhuLieuTheoJx2` (thẻ, ô icon, điểm Phong Hoa, tỉ lệ ở bốn bảng lá) và kiểm nộp phụ liệu, điểm Phong Hoa, thiếu phụ liệu không mua.
+
+Vòng A15 tới A18 (Sao chép, rà bản Anh Hùng, auto, đồng đội, test):
+
+- Sao chép mở ở bước chuẩn bị ải 1 bản Thường bằng nút "Sao chép (10 Thiên Kiêu Lệnh)" trong hộp chuẩn bị (`Game.YvCopy`). Người chơi là đội trưởng nên trả 10 lệnh như script server VN (`tstage01.lua`), lệnh khóa dùng trước; trang 52pk của bản Trung ghi 25 lệnh **[Đ]**. Phải đứng gần Thanh Diên và chừa 2 ô túi như server, còn điều kiện 100 sức lực mỗi người thì bỏ vì game không có sức lực. Lượt ngày đã tính lúc vào phó bản nên Sao chép không trừ thêm lượt.
+- Cả đội sang bước chuẩn bị ải 6 ở khu ải 5, cạnh Hoa Thánh Lạc Phi. Nói với Lạc Phi thì năm boss mẫu "-Sao chép" của server (Chúc Dung 4 triệu máu, Dạ Oanh 3 triệu, Tô Y Y 2 triệu, Sa La 6 triệu, Hồng Ấn 7 triệu) cùng ra và đánh như quái thường, không có chiêu kịch bản.
+- Lục Đạo Luân Hồi mỗi 20 giây (`MkOnceProcedure` của `tstage06.lua`) chỉ chạy khi tìm thấy Tư Mã Minh Phong, người mà chỉ ải 4 dựng ra. Sao chép nhảy thẳng từ ải 1 sang ải 6 và lời gọi trong `Init` đã bị chú thích, nên trên server chiêu này không bao giờ ra và game cũng không có **[Đ]**.
+- Chân Thiên Thần hạ phàm (`tGodStates`) phát cho cả đội lúc mở ải 6 và kéo dài 5 phút. Sinh lực tối đa nhân 10 rồi hồi đầy, bạo kích cộng 10% qua `Buff.Crit`, miễn dịch qua `Buff.Immune`; sát thương bạo kích cộng 50%, phòng thủ bạo kích và giảm thương bạo kích cộng 10% thì chỉnh thẳng vào bảng chỉ số vì `Buff` chưa có các trường đó **[Đ]**. Đổi đồ dựng lại bảng chỉ số thì `YvGodTick` chỉnh lại theo bảng mới. Hết giờ, gục, thua, qua ải hay rời phó bản thì chỉ số trở về như cũ (`YvGodOff` gọi trong `YvRunEnd`).
+- Hạ đủ năm boss thì người chơi nhận 14,1 triệu kinh nghiệm nhân hệ số lưu phái, quy theo phần trăm cấp như các ải khác, cộng 10 danh vọng Chiết Xung Xã, 5 Bảo rương IB Kiếm Đãng Thường và 5 Bảo rương Kiếm Đãng Thường (`YvCopyReward`). Sao chép không lật bài, hết giờ chờ của ải cuối thì về thành như sau ải 5. Server phát 5 rương thường cho mỗi thành viên, game không phát cho đồng đội bot vì bot không có túi.
+- Mở rương bằng nút Dùng trong Túi đồ (`Game.UseGoods`, `YvChestOpen`). Bảo rương IB quay một lần bảng lá trả phí JD_IB1, Bảo rương thường quay một lần bảng lá miễn phí JD_free1, dùng RNG lá miễn phí của Kiếm Đãng. Món trong rương thường luôn khóa, rương IB khóa thì món ra khóa, món bảng game chưa có thì chỉ báo tên như lá lật. Túi đầy thì không mở.
+- Rà bản Anh Hùng. Chiêu boss lấy số cấp 20 của server (cột Anh Hùng của `YenVanScript.DMG`), máu theo mẫu Anh Hùng, 10 lá miễn phí mỗi boss mỗi ngày, lá rút bảng YXJD_free1 và YXJD_IB1; bản Anh Hùng không có Sao chép như server. Các phần này đã có từ vòng A6 tới A13, vòng này thêm test số chiêu cấp 20.
+- Auto (vòng A16) ở chế độ chỉ đánh và nhặt, mặc định trong game, đứng cạnh Lạc Phi ở Thành Đô mà đủ điều kiện vào bản Thường thì chờ 3 giây cho người chơi kịp tự chọn rồi vào (`Bot.YvTownThink`). Auto không tự lập đội, không vào bản Anh Hùng, không trả Thiên Kiêu Lệnh cho Sao chép hay để quay lại trận **[Đ]**. Trong phó bản auto mở ải, đánh, lật lá miễn phí như vòng A4 và A12; ở Sao chép do người chơi tự trả lệnh, auto mở ải 6 rồi đánh boss gần nhất tới hết. Sim bật AutoQuest nên không đi qua nhánh này.
+- Đồng đội bot (vòng A17) ở ải 6 đánh boss như ở các ải khác (`AllyTarget`), còn né vùng và bấm vật của vòng A6 tới A10 vẫn chạy ở năm ải thường. Bảng theo dõi ở Sao chép ghi số boss còn sống trên năm và phần trăm máu gộp.
+- Test `YenVanCopyTests` (vòng A18) kiểm trả lệnh và sang ải 6, thiếu lệnh hay ở bản Anh Hùng thì không mở, năm boss và Chân Thiên Thần (chỉ số, chỉnh lại khi dựng lại bảng, gỡ khi qua ải, thua, rời phó bản), thưởng và không lật bài, mở rương (khóa trước, mỗi rương một lá, hết rương), số chiêu Anh Hùng cấp 20, vượt đủ năm ải rồi về thành, auto tự vào từ Lạc Phi mà không trả lệnh, không đủ đội thì không vào, auto cùng đồng đội hạ đủ năm boss Sao chép khi hạ hệ số máu 0,3. Thua đánh lại và giới hạn 60 phút đã có test ở `YenVanTests`.
+
 ## 7. Lộ trình
 
 | Vòng | Việc | Trạng thái |
@@ -158,13 +213,16 @@ Vòng A6 tới A10 (kịch bản năm ải):
 | A8 | Ải 3 Thiên Thủ | xong |
 | A9 | Ải 4 Sa La | xong |
 | A10 | Ải 5 Hồng Ấn | xong |
-| A11 | Thưởng qua ải (kinh nghiệm, danh vọng, tin ải 5) | chưa |
-| A12 | Lật bài (lá miễn phí, lá trả phí chung với Thương Hải Châu, trần tuần Anh Hùng) | chưa |
-| A13 | Giao diện lật bài 8 lá | chưa |
-| A14 | Thái Nhất quyển, tiệm Chiết Xung Xã đổi giá, danh vọng tách riêng | chưa |
-| A15 | Bản Anh Hùng đầy đủ và chế độ Sao chép | chưa |
-| A16, A17 | Auto và đồng đội theo cơ chế từng ải | phần cơ bản làm cùng A6 tới A10 |
-| A18 | Test không kẹt, không lỗi, chụp soi (không cân máu, chủ dự án chốt giữ máu server) | đã đo ở mục 9 |
+| A11 | Thưởng qua ải (kinh nghiệm, danh vọng, tin ải 5) | xong |
+| A12 | Lật bài (lá miễn phí, lá trả phí chung với Thương Hải Châu, trần ngày Anh Hùng) | xong |
+| A13 | Giao diện lật bài 8 lá | xong |
+| A14 | Thái Nhất quyển, tiệm Chiết Xung Xã đổi giá, danh vọng tách riêng | xong |
+| A14b | Phụ liệu tiệm Chiết Xung Xã (tám món, điểm Phong Hoa), hai rương Sao chép (chỉ thẻ) | xong, nguồn còn thiếu chờ chủ dự án |
+| TK1 | Dữ liệu lật bài, Rương Bạc, Rương Đồng của Vạn Kiếm Trũng (`VanKiemTrungCards.cs`), Thiết Tinh cấp 1, 3 | xong (chỉ dữ liệu, mục 11) |
+| TK2 | Phó bản riêng Vạn Kiếm Trũng (map 6020, 4 ải, NPC Hắc Tổng Quản ở Phượng Tường, cấp 70, đội 5 lưu phái, lật bài, rương, nhiệm vụ ngày và tuần); Tàng Kiếm không lật bài | chưa, sau Kiếm Đãng Yến Vân |
+| A15 | Bản Anh Hùng đầy đủ và chế độ Sao chép, mở rương | xong |
+| A16, A17 | Auto và đồng đội theo cơ chế từng ải, auto vào từ Lạc Phi | xong |
+| A18 | Test không kẹt, không lỗi, chụp soi (không cân máu, chủ dự án chốt giữ máu server) | xong, số đo ở mục 9 |
 
 ## 8. Chỗ trong code
 
@@ -175,10 +233,13 @@ Vòng A6 tới A10 (kịch bản năm ải):
 | Khung phó bản | `Assets/Game/Core/Sim/Game.Dungeon.cs` (`DungeonState`), phần Kiếm Đãng ở `Assets/Game/Core/Sim/Game.YenVan.cs` (`YvState`, `YenVanWhy`, `EnterYenVan`, `YvOpen`, `YvBack`, `TickYv`, `DunMap`, `DunLast`); hồi sinh ở khu chết móc ở `Game.Revive` (Game.Commands.cs), lưu game ở map 8013 về Thành Đô ở `Game` (Game.cs) |
 | Lạc Phi, lệnh chat | `YenVan.NPCS` ghép vào `World.NPCS` (World.cs); "pt đi yến vân" ở `ChatCmd.DEST` và `Game.GoDest`, `FormParty` (Game.Party.cs) |
 | Giao diện | `Assets/Game/Runtime/UI/HudYenVan.cs` (hộp chuẩn bị, khu chết, qua ải; dòng bảng theo dõi), móc ở `HudDungeon.DungeonFrame`, `Hud.Tracker`, hộp thoại NPC và nhãn tên ở `Hud.cs` |
-| Auto | `Assets/Game/Core/Bot/Bot.YenVan.cs` (`YvThink`, gọi ở `ThinkSimple`) |
-| Chụp soi | `Assets/Game/Runtime/DevShot.cs`, tham số `-lk-yv duchoa,kimbai,tamma` cùng `-lk-tour jx300@230.5:240.5,…` |
+| Sao chép, rương | `Assets/Game/Core/Sim/Game.YenVan.Copy.cs` (`YvCopyWhy`, `YvCopy`, `YvGodOn`, `YvGodTick`, `YvGodOff`, `YvCopyReward`, `YvChestWhy`, `YvChestOpen`); móc ở `YvOpen`, `TickYv` (Game.YenVan.cs), `YvRunEnd` (Game.YenVan.Script.cs), `YvReward`, `Game.UseGoodsWhy`, `UseGoods` (Game.Shop.cs), `Shops.Usable`, `Shops.UseLine`; nút ở hộp chuẩn bị của `HudYenVan` |
+| Thưởng, lật bài | `Assets/Game/Core/Sim/Game.YenVan.Reward.cs` (`YvReward`, `YvFlip`, `YvFreeCard`, `YvPaidCard`, `YvHeroFreeLeft`); lá trả phí chung `Game.PearlCardPaid` (Game.ThuongHai.cs); giao diện 8 lá ở `HudYenVan.YvCards` |
+| Tiệm Chiết Xung Xã, Thái Nhất quyển, phụ liệu | `Assets/Game/Core/Data/VanSucSource.cs` (`DONG_QUYEN`, `THIET_QUYEN`, `SIDE_GOODS`, `PHONG_HOA`, `ShopGoods`, `SHOP_LINE`, `SHOP_SIDE`, `ShopSide`, `CostName`, `SideFrom`), thẻ món ở `ItemLooks.GOODS_LOOKS`, nguồn ở bảng lá `ThuongHai.CARD_FREE_GOODS`, `CARD_PAID_GOODS`, `YenVan.CARD_FREE_HERO_GOODS`, danh vọng riêng `Game.CxxFame`, `CxxFameInit` (Game.VanSuc.cs, gọi ở hàm dựng `Game`), nộp quyển ở `CartCost`, `BuyGoods` (Game.Shop.cs, `ShopGood.Cost`); thẻ ở `VanSucPanel.RenderShop` |
+| Auto | `Assets/Game/Core/Bot/Bot.YenVan.cs` (`YvThink`, `YvTownThink`, gọi ở `ThinkSimple`) |
+| Chụp soi | `Assets/Game/Runtime/DevShot.cs`, tham số `-lk-yv duchoa,kimbai,tamma,copybtn,copy` cùng `-lk-tour jx300@230.5:240.5,…` |
 | Model | `Tools/Jx2Gen/gen_npcs.py` (khối Kiếm Đãng Yến Vân), `Tools/Jx2Gen/yenvan_models.tsv`; thứ tự chạy `gen_yenvan.py`, `gen_npcs.py`, `gen_yenvan.py` |
-| Test | `Assets/Game/Tests/EditMode/YenVanTests.cs`, `YenVanScriptTests.cs` |
+| Test | `Assets/Game/Tests/EditMode/YenVanTests.cs`, `YenVanScriptTests.cs`, `YenVanRewardTests.cs`, `YenVanCopyTests.cs` |
 
 ## 9. Đo bản Thường (vòng A6 tới A10, đo lại ở A10b)
 
@@ -204,6 +265,57 @@ Người chơi bật auto cùng 7 đồng đội bot, 8 lưu phái, chạy cả 
 
 Cả đội gây chừng 11 tới 28 nghìn sát thương mỗi giây lên boss, nên với số máu server (Chúc Dung bản Thường 6 triệu, Sa La 13 triệu, Hồng Ấn 17 triệu) đội 8 người cấp 95 tới 100 đồ trung bình không qua được ải 1 trong 5 phút. Kịch bản, vật bấm, đồng đội và auto chạy đủ năm ải khi hạ hệ số máu; ải 4 là ải nặng nhất vì Sa La nhiều máu nhất so với nhịp 48 giây và Bảo Luân giảm lực đánh. Bản Anh Hùng với hệ số 0,3 thì cả đội cấp 100 bị đánh gục ngay ải 1 (Bất Tri Hỏa 400 nghìn, Hỏa Quyền 60 nghìn), đúng tinh thần bản khó của server.
 
+Sao chép với máu server (vòng A18): Võ Đang cấp 95 bật auto cùng 7 đồng đội bot. Trong 5 phút không ai gục nhờ Chân Thiên Thần, cả đội hạ được Chúc Dung và Tô Y Y, gây chừng 12 triệu trên tổng 22 triệu máu của năm boss (khoảng 41 nghìn mỗi giây nhờ bạo kích cộng thêm), hết giờ thì thua và đánh lại ở bước chuẩn bị ải 6. Hạ hệ số máu xuống 0,3 thì cả đội qua trong 196 giây, không ai gục.
+
 ## 10. Chưa làm
 
 - Map ải 8 Tử Trúc Lâm (908) và ải 9 Kiếm Chủng (909) của Tàng Kiếm có lỗi lưới cùng kiểu (điểm server rơi vào ô chặn, điểm chia nhiều mảng) nhưng hai ải này chưa mở trong game nên vòng A10b chưa sửa.
+- Thành viên đội Sao chép không nhận 5 Bảo rương thường như server, vì đồng đội bot không có túi.
+- Đội 8 người cấp 95 đồ trung bình chưa hạ kịp năm boss Sao chép trong 5 phút với máu server (mục 9); chủ dự án đã chốt giữ máu server.
+- Điều kiện 100 sức lực mỗi người của Sao chép chưa có vì game chưa có sức lực.
+
+## 11. Phó bản Vạn Kiếm Trũng (vòng TK1 dữ liệu)
+
+Chủ dự án chốt ngày 25/12/2026 rằng Vạn Kiếm Trũng là phó bản riêng theo server, làm sau khi xong Kiếm Đãng Yến Vân, còn Tàng Kiếm Sơn Trang của game giữ như hiện tại, không lật bài **[C]**. Phương án trước đó (đem bảng lá của Vạn Kiếm Trũng gắn vào Tàng Kiếm) đã bỏ. Vòng TK1 chỉ làm dữ liệu và tài liệu.
+
+### 11.1 Phó bản nào của server **[S]**
+
+- Tàng Kiếm của game là Tàng Kiếm Sơn Trang (藏剑山庄), script `script/藏剑山庄/task_script/` (TKH) và `settings/藏剑山庄/spawner/cangjian_spawner.txt`, NPC Tàng Kiếm sứ giả ở năm thành, bảy ải. Script này không có giao diện lật bài, không gọi `MA_Mission_OpenUI` hay bảng CustomAward; thưởng của nó là rương tinh chế khi hạ boss, bảo rương ngẫu nhiên và thưởng bảy lượt, game đã làm.
+- Vạn Kiếm Trũng (万剑冢) là phó bản khác, mission 57, map động 6020, thư mục `settings/static_script/missions/cangjianshanzhuang/` (tên thư mục dễ nhầm với Tàng Kiếm). Lối vào là Hắc Tổng Quản Nhật Nguyệt Thần Giáo ở Phượng Tường (map 500, tọa độ 1699, 3059; `script/global/autoexec.lua` hàm `new_task_npc_create2`, có gọi khi khởi động), mở khi công tắc `SYS_SWITCH_WANJIAZHONG_MISSION` bật (chưa kiểm trạng thái của bản VN). Điều kiện là cấp 70, đã vào lưu phái, đội từ 5 lưu phái; bản thường mỗi người tốn 15 tinh lực, bản Thiên Kiêu đội trưởng tốn 3 Thiên Kiêu Lệnh, bản Khiêu chiến 2 lần mỗi ngày trong đợt mở.
+- Lá miễn phí tạm sau mỗi ải Tàng Kiếm (`Game.PearlCard` của phiên Thương Hải Châu, bảng JD_free1) không thuộc server; giữ hay bỏ là việc của phiên Thương Hải Châu, vòng này không đổi.
+
+### 11.2 Nhịp và bảng của Vạn Kiếm Trũng **[S]**
+
+- Bốn ải. Qua ải 1, 2, 3 thì sinh 1 Rương Đồng và 4 Rương Bạc cạnh chỗ boss (`ttd_passStage` trong `head.lua`). Qua ải 4 thì sinh Kim Rương; đội trưởng bấm thì mở giao diện lật bài có 8 lá miễn phí (mã 0 tới 7, mỗi người một lá) và 8 lá trả phí (mã 8 tới 15). Bảng lá miễn phí của ải 1 tới 3 bị chú thích, nên chỉ ải 4 có lật bài.
+- Lá miễn phí rút trong nhóm tạp vật (nhóm đồ và nhóm "đại tệ" tỉ lệ 0, trần 30 đại tệ mỗi ngày nên không tác dụng), tổng trọng số 10000 trên `N_MAX_RAND_RATE` 10000, nên lá nào cũng ra món. Có Thiết Tinh cấp 1, 2, 3 (5%, 5,5%, 9,47%), Tu Chân Yếu Quyết, Bạch Câu Hoàn, Cây Bát Nhã, Cây Tứ Linh, Tứ Linh Quy Nguyên Đơn, Bồi Nguyên Đơn, Băng Tinh Thạch, Túi tiền, khoáng Tẩy Tâm và Luyện Lô, cùng 12 loại giày Kim Xà (giày 1 sao 6% mỗi loại, giày ngũ hành 0,5%, ba giày hiếm 0,01% có báo toàn server). Không có châu.
+- Lá trả phí tốn 1 Thiên Kiêu Lệnh mỗi lá (Kiếm Đãng tốn 2), tổng trọng số 10000. Có Huân chương anh hùng 1, 2, 4, 10 cái (15,06%, 5%, 1%, 1,23%, khóa), Lôi Hổ Tinh Phách, Đại Bạch Câu Hoàn, Bạch Câu Tiên Đơn, Đại Nhân Sâm, Mảnh Thiên Môn, Thiên Môn Kim Lệnh 0,1%, Hoàng Kim và Bạch Kim Đại Hồng Bao, giày Kim Xà.
+- Rương Bạc mở bằng 1 Thiên Kiêu Lệnh, người mở nhận món hay chia cho một người trong đội; bảng tổng 100000, gần giống lá trả phí (Huân chương anh hùng 15,06%, 5%, 1%, 1,23%; Thiên Môn Kim Lệnh 0,1% có báo). Rương Đồng mở miễn phí, món ra được cả đội gieo xúc xắc; bảng theo ải, ải 1 có Mảnh Tu Chân Yếu Quyết và Thiết Tinh cấp 1, 2, 3 (10, 40, 30, 20 trên 100), ải 2, 3 thêm đan và giày. Rương Tinh Lực (`box_jingli.lua`) có bảng nhưng lời gọi `drop_jingli_box` bị chú thích.
+- Kinh nghiệm cố định qua ải bản Thường là 2, 2,5, 3, 3,5 triệu, nhân (1 cộng hệ số lưu phái 0,2 tới 1 cho 5 tới 8 lưu phái) và hệ số cấu hình của VNG.
+- Không có trần lá miễn phí theo ngày hay tuần. NPC vào phó bản có nhiệm vụ ngày (thông quan 1 lần được 5 triệu kinh nghiệm và 2 Huân chương anh hùng; lật lá trả phí 1 lần được 8 triệu kinh nghiệm, 30 vàng và 3 Huân chương) và nhiệm vụ tuần (thông quan 7 lần được 9 triệu và 4 Huân chương; lật lá trả phí 15 lần được 50 triệu và 8 Huân chương).
+- Bản Khiêu chiến (`mission_award_hard.lua`) dùng bảng khác, gồm Điểm tích lũy khiêu chiến (2,1,30961), Ô Giấy Dầu, Áo Tơi (ngoại trang 0,120), Rương Đồng của nó rút nhóm CustomAward TZWJ_free. Game chưa có điểm này nên chỉ ghi lại.
+- Vài chỗ lệch trong script. Hai Đại Hồng Bao của lá trả phí đặt số giây hạn dùng vào ô báo toàn server nên không có hạn, còn ở Rương Bạc thì hạn 15 ngày. Thiên Môn Kim Lệnh của lá trả phí ghi biến `msg` vào ô hạn dùng, lúc nạp biến này chưa có nên không báo toàn server.
+
+### 11.3 Dữ liệu trong game
+
+- `Assets/Game/Core/Data/VanKiemTrungCards.cs` gồm các hằng (`STAGES`, `CARD_STAGE`, `BOX_STAGES`, `CARDS`, `PAID_TKL`, `YIN_PER_STAGE`, `YIN_TKL`, `STAGE_XP`, `ROUTE_XP_ADD`, `ENTER_*`, `TASKS`) và các bảng `FREE`, `PAID`, `YIN`, `TONG[1..3]`. Mỗi dòng (`VktCard`) giữ tên JX2, g, d, p, số lượng, trọng số, khóa theo cột bind, hạn dùng theo ngày, báo toàn server, id món của game và mẫu Kim Xà. Id game có sẵn cho Tu Chân Yếu Quyết, Bạch Câu Hoàn, Đại Bạch Câu Hoàn, Đại Nhân Sâm, Huân chương anh hùng, Thiết Tinh cấp 1, 2, 3; Giày Vải Thô gắn mẫu Kim Xà 1 sao `154_1`. Các món còn lại để id trống, khi nối thì lá chỉ báo tên như lá Kiếm Đãng.
+- Thiết Tinh cấp 1 (2,1,30533, `thiet_tinh_cap_1`, ô 54) và cấp 3 (2,1,30535, `thiet_tinh_cap_3`, ô 55) nhập theo `other.txt`. Công dụng trên server là thức ăn dưỡng thành Kim Xà, game chưa có nên thẻ món ghi công dụng sẽ mở ở bản sau. Hai món này cũng có trong bảng lá Kiếm Đãng (JD_free1, YXJD_free1) nhưng các dòng đó vẫn để id trống vì tệp đang do agent Kiếm Đãng sửa; agent đó chỉ cần đặt `VanKiemTrungCards.TT1`, `VanKiemTrungCards.TT3` vào hai dòng.
+- Test `Assets/Game/Tests/EditMode/VanKiemTrungCardsTests.cs` kiểm tổng trọng số, các món chính, cột khóa, id game có thẻ món, mẫu Kim Xà có trong bảng, hai Thiết Tinh mới.
+
+### 11.4 Kế hoạch phó bản Vạn Kiếm Trũng (sau Kiếm Đãng Yến Vân)
+
+- Map và NPC. Map 6020 dựng theo bộ giải nén như các map phó bản khác (lưới va chạm theo `jx2world`, điểm của bốn ải lấy từ `head.lua`). NPC Hắc Tổng Quản Nhật Nguyệt Thần Giáo đứng ở Phượng Tường (map 500, 1699, 3059, kéo về ô đi được gần nhất như NPC thành), hộp thoại có Vượt ải thường, Vượt ải Thiên Kiêu, Điều kiện, Nhiệm vụ ngày, Nhiệm vụ tuần, Đổi phần thưởng (tiệm của NPC, cần tra khi làm).
+- Điều kiện vào. Cấp 70, đã vào lưu phái, đội từ 5 lưu phái, kể cả đồng đội bot; vé vào là 15 tinh lực mỗi người hay 3 Thiên Kiêu Lệnh của đội trưởng. Game chưa có tinh lực nên phải chọn vé thay thế, câu hỏi ở báo cáo vòng TK1. Bản Khiêu chiến để sau vì cần điểm tích lũy khiêu chiến.
+- Bốn ải. Quái, boss, kịch bản từng ải đọc từ `mission.lua`, `head.lua` của server, dùng lại khung `DungeonState` và bộ chạy kịch bản chung của Kiếm Đãng (`YenVanScript`) nếu hợp. Kinh nghiệm qua ải theo `STAGE_XP` nhân hệ số lưu phái, quy theo phần trăm một cấp như boss thế giới.
+- Thưởng qua ải. Ải 1 tới 3 sinh 1 Rương Đồng (miễn phí, đội gieo xúc xắc, bảng `TONG` theo ải) và 4 Rương Bạc (1 Thiên Kiêu Lệnh mỗi rương, người mở nhận hay chia, bảng `YIN`). Ải 4 sinh Kim Rương, đội trưởng bấm thì mở giao diện 8 lá miễn phí (`FREE`, mỗi người một lá) và 8 lá trả phí (`PAID`, 1 Thiên Kiêu Lệnh mỗi lá).
+  - Lệnh lõi đặt trong tệp mới (ví dụ `Game.VanKiemTrung.cs`), mỗi lệnh có hàm `...Why`. Dùng RNG riêng để không lệch chuỗi ngẫu nhiên của chiến đấu và sim.
+  - Món ra theo dòng. `Id` vào `c.Mats` (khóa khi `Bind`), `Kx` tạo đồ Kim Xà bằng hàm sinh của Kim Xà, id trống thì báo tên. Hạn dùng 7 và 15 ngày bỏ qua vì game chưa có món hạn dùng **[Đ]**.
+  - Rương Đồng do đồng đội là bot nên người chơi gieo xúc xắc cùng đội như server, chỉ nhận khi gieo cao nhất **[Đ]**.
+- Nhiệm vụ ngày, tuần ở NPC theo `TASKS` (thông quan 1 lần, lật lá trả phí 1 lần mỗi ngày; thông quan 7 lần, lật lá trả phí 15 lần mỗi tuần), thưởng kinh nghiệm, vàng và Huân chương anh hùng, đếm ở `c.Mats` theo ngày GMT+7 và tuần, không tăng `SAVE_V`.
+- Giao diện. Dùng lại hộp 8 lá của Kiếm Đãng (`HudYenVan.YvCards`) sau khi tách thành dạng chung, nút mở rương khi đứng gần Rương Đồng, Rương Bạc, Kim Rương, dòng bảng theo dõi và hộp qua ải như Kiếm Đãng.
+- Auto. Vào khi đủ điều kiện, đánh theo cơ chế ải, lật lá miễn phí ô trống đầu, mở Rương Đồng, không trả Thiên Kiêu Lệnh cho lá trả phí hay Rương Bạc, như auto Kiếm Đãng.
+- Kiểm. Test điều kiện vào, nhịp ải, lá miễn phí mỗi người một lá, lá trả phí trừ đúng lệnh, Rương Bạc một người mở, Rương Đồng một lần, nhiệm vụ ngày và tuần; sim 7 giờ; DevShot ải, hộp lật bài và rương ở máy tính và điện thoại.
+
+### 11.5 Cột khóa của lá miễn phí
+
+- Server khóa món theo từng dòng của bảng, phần tử thứ năm của vật phẩm là 4 hay cột bind của CustomAward là 4 thì khóa, để trống thì không khóa. Lá miễn phí không khóa hết: ở JD_free1 của Kiếm Đãng, Huân chương anh hùng, khoáng Tẩy Tâm, Luyện Lô không khóa; ở Vạn Kiếm Trũng, khoáng và giày không khóa (cột khóa của từng dòng nằm trong `tables/kdyv_lat_bai.tsv` của bản ghi server và trong `VktCard.Bind`).
+- Lệnh lật lá miễn phí hiện tại của game (`CardGive(lv, g, bind: true)`) cho mọi món ra khóa. Cách áp do agent Kiếm Đãng làm: thêm cột khóa cho bảng lá (`ThuongHai.CARD_FREE_GOODS`, `CARD_PAID_GOODS`, `YenVan.CARD_FREE_HERO_GOODS`) theo bảng CustomAward, lá miễn phí lấy khóa theo cột thay cho luôn khóa. Riêng lá trả phí giữ luật hiện có (đã dùng lệnh khóa thì món ra khóa) cộng thêm cột khóa của dòng. Tiệm Chiết Xung Xã nộp món khóa trước nên đổi luật khóa không ảnh hưởng việc đổi.

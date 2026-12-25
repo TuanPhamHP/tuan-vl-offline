@@ -100,6 +100,35 @@ GOODS += [
     ('tieu_dao_tan_quyen', r'\image\item\book\逍遥秘籍残卷a0.spr', 'Mật Tịch Tiêu Dao Tàn Quyển'),
 ]
 
+# Kiếm Đãng Yến Vân (docs/thiet-ke/kiem-dang-yen-van.md vòng A14): Thái Nhất Đồng Quyển 2/1/31066 ô 42, Thái Nhất Thiết Quyển 2/1/31067 ô 43
+# (VanSuc.DONG_QUYEN, THIET_QUYEN). Tranh theo cột "Hiện hình lớn trên giao diện" của other.txt: Thiết Quyển ghi a1 là tranh lớn, a0 là tranh nhỏ.
+# Thêm món mới thì nối tiếp ở cuối danh sách
+GOODS += [
+    ('thai_nhat_dong_quyen', r'\image\item\other\太一铜a0.spr', 'Thái Nhất Đồng Quyển'),
+    ('thai_nhat_thiet_quyen', r'\image\item\other\太一铁券a1.spr', 'Thái Nhất Thiết Quyển'),
+]
+
+# Phụ liệu tiệm Chiết Xung Xã (docs/thiet-ke/kiem-dang-yen-van.md vòng A14b), ô 44–51, tranh theo cột "Hiện hình lớn trên giao diện" của
+# other.txt: Hào Hiệp Lệnh 2/95/2084, Huân chương anh hùng 2/1/30499, bốn đồ Đôn Hoàng 2/1/31118–31121, Thiết Tinh cấp 2 2/1/30534, Hiệp
+# Nghĩa Chi Chứng 2/1/30912 (id ghi ở VanSuc.SHOP_SIDE). Thêm món mới thì nối tiếp ở cuối danh sách
+GOODS += [
+    ('hao_hiep_lenh', r'\image\item\other\武林豪杰令a0.spr', 'Hào Hiệp Lệnh'),
+    ('huan_chuong_anh_hung', r'\image\item\other\勋章80.spr', 'Huân chương anh hùng'),
+    ('don_hoang_huyen_thiet', r'\image\item\other\光武玄铁a0.spr', 'Đôn Hoàng Huyền Thiết'),
+    ('don_hoang_ho_phach', r'\image\item\other\光武遗宝a0.spr', 'Đôn Hoàng Hổ Phách'),
+    ('don_hoang_huyen_tinh', r'\image\item\other\光昭烈武精华a0.spr', 'Đôn Hoàng Huyền Tinh'),
+    ('don_hoang_ma_nao', r'\image\item\other\光昭之殁a0.spr', 'Đôn Hoàng Mã Não'),
+    ('thiet_tinh_cap_2', r'\image\item\other\meta_001a0.spr', 'Thiết Tinh cấp 2'),
+    ('hiep_nghia_chi_chung', r'\image\item\other\称号道具3a0.spr', 'Hiệp Nghĩa Chi Chứng'),
+    # Hai rương của chế độ Sao chép Kiếm Đãng Yến Vân, ô 52, 53: Bảo rương IB 2/1/31124, Bảo rương thường 2/1/31130 (tranh rương thường trùng
+    # tranh Hoàng Kim bảo rương ô 6 như server)
+    ('bao_ruong_kd_ib', r'\image\item\other\quest_069a0.spr', 'Bảo rương IB Kiếm Đãng Thường'),
+    ('bao_ruong_kd', r'\image\item\other\secr_001a0.spr', 'Bảo rương Kiếm Đãng Thường'),
+    # Thiết Tinh cấp 1 2/1/30533, cấp 3 2/1/30535 (ô 54, 55; lật bài Kiếm Đãng, Vạn Kiếm Trũng, rương đồng; VanKiemTrungCards.TT1, TT3)
+    ('thiet_tinh_cap_1', r'\image\item\other\ormeta_001a0.spr', 'Thiết Tinh cấp 1'),
+    ('thiet_tinh_cap_3', r'\image\item\other\meta_003a0.spr', 'Thiết Tinh cấp 3'),
+]
+
 
 if __name__ == '__main__':
     main()

@@ -118,6 +118,8 @@ namespace LacKiem.Data
         public static string FameName(double v) { int k = 0; for (int i = 0; i < FAME_TIER.Length; i++) if (v >= FAME_TIER[i]) k = i; return FAME_NAME[k]; }
 
         /* ---------- Lật bài (docs/thiet-ke/kiem-dang-yen-van.md mục 5) ---------- */
+        /// <summary>Số lá mỗi hàng của giao diện lật bài: 8 lá miễn phí (mã 0 tới 7), 8 lá trả phí (mã 8 tới 15) như MA_Mission_OpenUI của server</summary>
+        public const int CARDS = 8;
         /// <summary>
         /// Mỗi ải qua được, mỗi người lật một lá miễn phí. Bản Thường không có trần (tối đa 5 lượt × 5 ải mỗi ngày); bản Anh Hùng mỗi boss mỗi
         /// người 10 lá mỗi ngày theo GMT+7 (Economy.DayOf), như hỏi đáp 52pk (chủ dự án chốt 25/12/2026, không theo tuần như chuyên đề xoyo)
@@ -132,11 +134,34 @@ namespace LacKiem.Data
         public static readonly (string Name, string Id, double N, double Pct)[] CARD_FREE_HERO_GOODS =
         {
             ("Tu Chân Yếu Quyết", Jx2Books.K_TU_CHAN, 1, 4), ("Tứ Linh Quy Nguyên Đơn", null, 1, 4), ("Bồi Nguyên Đơn", null, 1, 4), ("Lưu Kim", VanSuc.LUU_KIM, 1, 0.1),
-            ("Bạch Câu Hoàn", Economy.PILL, 1, 4), ("Thảo Phạt Lệnh", null, 1, 4), ("Huyền Thạch", null, 1, 4), ("Thiết Tinh Cấp 1", null, 1, 5), ("Thiết Tinh Cấp 2", null, 1, 2),
-            ("Thiết Tinh Cấp 3", null, 1, 5.4), ("Huy chương anh hùng", null, 1, 11), ("Huy chương anh hùng", null, 2, 5), ("Thái Nhất Đồng Quyển", null, 1, 8),
+            ("Bạch Câu Hoàn", Economy.PILL, 1, 4), ("Thảo Phạt Lệnh", null, 1, 4), ("Huyền Thạch", null, 1, 4), ("Thiết Tinh Cấp 1", null, 1, 5), ("Thiết Tinh Cấp 2", VanSuc.THIET_TINH_2, 1, 2),
+            ("Thiết Tinh Cấp 3", null, 1, 5.4), ("Huy chương anh hùng", VanSuc.HUAN_CHUONG, 1, 11), ("Huy chương anh hùng", VanSuc.HUAN_CHUONG, 2, 5), ("Thái Nhất Đồng Quyển", "thai_nhat_dong_quyen", 1, 8),
             ("Đồng Tế Chi Nguyện", "dong_te_chi_nguyen", 2, 2),
         };
         /// <summary>Lá trả phí Anh Hùng YXJD_IB1 giống JD_IB1 (ThuongHai.CARD_PAID_GOODS) trừ Túi Đá Quý cấp 3 thay bằng Đá quý cấp 4 (2,1,31001)</summary>
         public const string HERO_PAID_SWAP = "Đá quý cấp 4";
+        static (string Name, string Id, double N, double Pct)[] paidHero;
+        /// <summary>Bảng món khác của lá trả phí bản Anh Hùng (YXJD_IB1): JD_IB1 với dòng Túi Đá Quý Cấp 3 đổi thành Đá quý cấp 4 (game chưa có, lá chỉ báo tên)</summary>
+        public static (string Name, string Id, double N, double Pct)[] PaidGoodsHero()
+        {
+            if (paidHero != null) return paidHero;
+            var r = ((string Name, string Id, double N, double Pct)[])ThuongHai.CARD_PAID_GOODS.Clone();
+            for (int i = 0; i < r.Length; i++) if (r[i].Name == "Túi Đá Quý Cấp 3") r[i] = (HERO_PAID_SWAP, null, 1, r[i].Pct);
+            return paidHero = r;
+        }
+
+        /* ---------- Sao chép (vòng A15; tstage01.lua JumpToStage(6), tstage06.lua, head.lua tGodStates, JDYY_GivePrizeZuoBi) ---------- */
+        /// <summary>Mỗi thành viên phải chừa chừng này ô túi mới mở được Sao chép (gf_Judge_Room_Weight(2, 100); 100 sức lực game không có)</summary>
+        public const int COPY_BAG = 2;
+        /// <summary>Chân Thiên Thần hạ phàm: 5 phút, sinh lực tăng tối đa 10 lần (state_life_max_percent_add 1000), bạo kích +10, sát thương bạo kích +50, phòng thủ bạo kích +10, giảm thương bạo kích +10 (điểm server, mỗi điểm 1%), miễn dịch</summary>
+        public const string GOD_NAME = "Chân Thiên Thần hạ phàm";
+        public const double GOD_T = 300, GOD_HP_K = 10, GOD_CRIT = 0.10, GOD_CRITD = 0.5, GOD_CRITDEF = 0.10, GOD_CRITDRES = 0.10;
+        /// <summary>Bảo rương IB Kiếm Đãng Thường (2,1,31124, mở ra một lá JD_IB1) và Bảo rương Kiếm Đãng Thường (2,1,31130, một lá JD_free1), món ở Char.Mats; thẻ món nhập ở vòng A14</summary>
+        public const string CHEST_IB = "bao_ruong_kd_ib", CHEST = "bao_ruong_kd";
+        /// <summary>Qua Sao chép đội trưởng nhận 5 rương IB và 5 rương thường (thành viên 5 rương thường)</summary>
+        public const double COPY_CHEST_IB = 5, COPY_CHEST = 5;
+        /// <summary>Dòng công dụng của hai rương trên thẻ món</summary>
+        public static string ChestLine(string id) => id == CHEST_IB ? "Dùng: mở ra một lần quay bảng lá trả phí Kiếm Đãng Yến Vân bản Thường (JD_IB1). Nhận khi qua hình thức Sao chép."
+            : id == CHEST ? "Dùng: mở ra một lần quay bảng lá miễn phí Kiếm Đãng Yến Vân bản Thường (JD_free1), món ra khóa. Nhận khi qua hình thức Sao chép." : null;
     }
 }

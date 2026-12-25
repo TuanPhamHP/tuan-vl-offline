@@ -56,7 +56,7 @@ namespace LacKiem.Runtime
         /// </summary>
         string hudWb;
         /// <summary>
-        /// -lk-yv duchoa,kimbai,tamma cùng -lk-tour (mỗi mục tour một cảnh, mục tour là Thành Đô cạnh Lạc Phi, ví dụ jx300@230.5:240.5): vào Kiếm
+        /// -lk-yv duchoa,kimbai,tamma,copybtn,copy cùng -lk-tour (mỗi mục tour một cảnh, mục tour là Thành Đô cạnh Lạc Phi, ví dụ jx300@230.5:240.5): vào Kiếm
         /// Đãng Yến Vân bản Thường với 7 đồng đội, mở ải rồi nhảy kịch bản tới lúc Dục Hỏa Trùng Sinh (ải 1), Kim Bài và Xử Quyết hay Tâm Ma Huyễn
         /// Tượng (ải 5). Ảnh đặt tên &lt;tệp&gt;_&lt;map&gt;_yv-&lt;cảnh&gt;.png
         /// </summary>
@@ -181,7 +181,10 @@ namespace LacKiem.Runtime
             LacKiem.Runtime.UI.VanSucPanel.DevShop = null; LacKiem.Runtime.UI.VanSucPanel.DevQty = 0; LacKiem.Runtime.UI.VanSucPanel.DevNoStone = false;
             if (shot == "vansuc_cxx")
             {
-                c.LsK = 99999; c.Fame = 6500;
+                // Tiệm đọc danh vọng Chiết Xung Xã riêng (Kiếm Đãng Yến Vân vòng A14): đặt 6.500 vào khóa riêng, kèm Thái Nhất quyển thường và khóa để ảnh thấy giá
+                c.LsK = 99999; c.Fame = 6500; m[YenVan.K_FAME] = 6500; m[YenVan.K_FAME_INIT] = 1;
+                m[Shops.MatKey("thai_nhat_dong_quyen", false)] = 3; m[Shops.MatKey("thai_nhat_dong_quyen", true)] = 2;
+                m[Shops.MatKey("thai_nhat_thiet_quyen", false)] = 150; m[Shops.MatKey("thai_nhat_thiet_quyen", true)] = 20;
                 LacKiem.Runtime.UI.VanSucPanel.DevTab = LacKiem.Runtime.UI.VanSucPanel.T_SHOP;
                 LacKiem.Runtime.UI.VanSucPanel.DevShop = pick ? "kb_vo1_nhan" : "kb_lh2_ao"; LacKiem.Runtime.UI.VanSucPanel.DevQty = pick ? 1 : 2;
                 return VanSuc.PANEL;
@@ -239,7 +242,9 @@ namespace LacKiem.Runtime
             }
             if (shot == "shop_cxx")
             {
-                c.LsK = 99999; c.Fame = 6500; LacKiem.Runtime.UI.ShopPanel.Only = VanSuc.SHOP;
+                c.LsK = 99999; c.Fame = 6500; c.Mats[YenVan.K_FAME] = 6500; c.Mats[YenVan.K_FAME_INIT] = 1;
+                c.Mats[Shops.MatKey("thai_nhat_dong_quyen", false)] = 3; c.Mats[Shops.MatKey("thai_nhat_thiet_quyen", false)] = 150;
+                LacKiem.Runtime.UI.ShopPanel.Only = VanSuc.SHOP;
                 return "shop-linh";
             }
             if (pick) LacKiem.Runtime.UI.CharPanel.DevSlot = VanSuc.MU;
@@ -873,11 +878,27 @@ namespace LacKiem.Runtime
             if (!g.EnterYenVan(YenVan.NORMAL)) { Debug.Log("[LK yv] không vào được: " + g.YenVanWhy(YenVan.NORMAL)); yield break; }
             yield return new WaitForSecondsRealtime(1f);
             { float w0 = Time.realtimeSinceStartup; while (Jx2MapView.Busy && Time.realtimeSinceStartup - w0 < 15) yield return null; }
-            int st = mode == "duchoa" ? 1 : 5; double at = mode == "duchoa" ? 29.9 : mode == "kimbai" ? 4.9 : 47.9; float wait = mode == "duchoa" ? 6f : mode == "kimbai" ? 7.6f : 3f;
+            bool copy = mode == "copy";
+            int st = mode == "duchoa" || copy || mode == "copybtn" ? 1 : 5; double at = mode == "duchoa" ? 29.9 : mode == "kimbai" ? 4.9 : copy ? 0 : 47.9; float wait = mode == "duchoa" ? 6f : mode == "kimbai" ? 7.6f : copy ? 6f : 3f;
             var d = g.Dungeon; var y = d.Yv;
             if (st > 1) { d.Stage = st - 1; y.Phase = "flip"; y.PhaseLeft = 0.05; yield return new WaitForSecondsRealtime(0.5f); }
             var gd = g.Mobs.Find(m => m.Id == y.GuideId);
             if (gd != null) { g.Player.X = g.Player.Px = gd.X + 1; g.Player.Y = g.Player.Py = gd.Y; g.Player.Path.Clear(); }
+            // "copybtn": đứng cạnh Thanh Diên ở bước chuẩn bị ải 1 với đủ 10 Thiên Kiêu Lệnh để ảnh thấy nút Sao chép; "copy": trả lệnh mở hình
+            // thức Sao chép (vòng A15), rồi mở ải 6 cạnh Lạc Phi
+            if (mode == "copybtn")
+            {
+                g.C.Mats[ThuongHai.TKL] = g.C.Mats[ThuongHai.TKL] + YenVan.COPY_COST; yield return new WaitForSecondsRealtime(2f);
+                Debug.Log($"[LK yv] copybtn: ải {d.Stage}, pha {y.Phase}, Sao chép {(g.YvCopyWhy() ?? "mở được")}"); yield break;
+            }
+            if (copy)
+            {
+                g.C.Mats[ThuongHai.TKL] = g.C.Mats[ThuongHai.TKL] + YenVan.COPY_COST;
+                if (!g.YvCopy()) { Debug.Log("[LK yv] không mở được Sao chép: " + g.YvCopyWhy()); yield break; }
+                yield return new WaitForSecondsRealtime(1f);
+                gd = g.Mobs.Find(m => m.Id == y.GuideId);
+                if (gd != null) { g.Player.X = g.Player.Px = gd.X + 1; g.Player.Y = g.Player.Py = gd.Y; g.Player.Path.Clear(); }
+            }
             if (!g.YvOpen()) { Debug.Log("[LK yv] không mở được ải: " + g.YvOpenWhy()); yield break; }
             g.Player.Buffs.Add(new LacKiem.Core.Buff { Id = "shot_vo_dich", Name = "Chụp", T = 1e6, Dur = 1e6, Inv = true, Good = true });
             var b = g.Mobs.Find(m => m.Id == y.Bosses[0]);

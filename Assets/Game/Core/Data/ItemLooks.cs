@@ -260,6 +260,28 @@ namespace LacKiem.Data
             [VanSuc.LUU_KIM] = new GoodsLook { Name = "Lưu Kim", Kind = "Nguyên liệu", Desc = "Một loại thuộc Kim thần kỳ, có thể dùng để cường hóa Văn Sức.", Art = "jx2goods:28", Quality = 2 },
             [VanSuc.THIEN_VAN] = new GoodsLook { Name = "Thiên Văn Thạch", Kind = "Nguyên liệu", Desc = "Đá thạch phát ra ánh sáng thần bí, là nguyên liệu để hỗ trợ cường hóa Văn Sức.", Art = "jx2goods:29", Quality = 3 },
             [ThuongHai.TKL] = new GoodsLook { Name = "Thiên Kiêu Lệnh", Kind = "Lệnh bài", Desc = "Lệnh bài con cưng của trời, dùng để nhận thêm cơ hội lật thẻ và sử dụng dịch vụ tăng giá trị. (Cửa hàng có bán)", Art = "jx2goods:30", Quality = 3 },
+            // Kiếm Đãng Yến Vân vòng A14: Thái Nhất Đồng Quyển 2/1/31066, Thiết Quyển 2/1/31067, tên và lời dẫn nguyên cột "Thuyết minh" của other.txt
+            // (thêm dấu chấm cuối), icon gốc ô 42, 43 của atlas món hàng; phẩm chất theo cột "Cấp" (1, 2) như Lưu Kim, Thiên Văn Thạch
+            [VanSuc.DONG_QUYEN] = new GoodsLook { Name = "Thái Nhất Đồng Quyển", Kind = "Tiền tệ", Desc = "Vật Chiết Xung Xã đánh rơi khi tập kích Thiên Âm Giáo, đem đến trả cho Hoa Thánh Lạc Phi ắt được hậu tạ (Có thể dùng để đổi Hoa Văn Cấp 1).", Art = "jx2goods:42", Quality = 2 },
+            [VanSuc.THIET_QUYEN] = new GoodsLook { Name = "Thái Nhất Thiết Quyển", Kind = "Tiền tệ", Desc = "Vật Chiết Xung Xã đánh rơi khi tập kích Thiên Âm Giáo, đem đến trả cho Hoa Thánh Lạc Phi ắt được hậu tạ (Có thể dùng để đổi Hoa Văn Cấp 2).", Art = "jx2goods:43", Quality = 3 },
+            // Phụ liệu tiệm Chiết Xung Xã (vòng A14b), ô 44–51: tên, lời dẫn theo cột "Thuyết minh" của other.txt. Bỏ phần chữ màu ghi nguồn nhận của
+            // bốn đồ Đôn Hoàng (Thiên Môn Trận, chiến trường liên server, Tử Quang Các, yến tiệc bang hội game chưa có) và câu "trong ngự các có bán"
+            // của Huân chương anh hùng (Ngự Các game không bán); sửa "Chứng mình" thành "Chứng minh" [Đ]
+            [VanSuc.HAO_HIEP] = new GoodsLook { Name = "Hào Hiệp Lệnh", Kind = "Nguyên liệu", Desc = "Nguyên liệu chế tạo trang bị Hào Hiệp.", Art = "jx2goods:44", Quality = 2 },
+            [VanSuc.HUAN_CHUONG] = new GoodsLook { Name = "Huân chương anh hùng", Kind = "Tín vật", Desc = "Huy chương dùng để tặng cho anh hùng chiến đấu, có thể đổi các loại trang bị mạnh mẽ.", Art = "jx2goods:45", Quality = 2 },
+            [VanSuc.DH_HUYEN_THIET] = new GoodsLook { Name = "Đôn Hoàng Huyền Thiết", Kind = "Nguyên liệu", Desc = "Đôn Hoàng Huyền Thiết, loại khoáng thạch thần kỳ ở Đôn Hoàng Thịnh.", Art = "jx2goods:46", Quality = 3 },
+            [VanSuc.DH_HO_PHACH] = new GoodsLook { Name = "Đôn Hoàng Hổ Phách", Kind = "Nguyên liệu", Desc = "Đôn Hoàng Hổ Phách, loại bảo thạch thần kỳ ở Đôn Hoàng Thịnh.", Art = "jx2goods:47", Quality = 3 },
+            [VanSuc.DH_HUYEN_TINH] = new GoodsLook { Name = "Đôn Hoàng Huyền Tinh", Kind = "Nguyên liệu", Desc = "Đôn Hoàng Huyền Tinh, loại khoáng thạch thần kỳ ở Đôn Hoàng Thịnh.", Art = "jx2goods:48", Quality = 3 },
+            [VanSuc.DH_MA_NAO] = new GoodsLook { Name = "Đôn Hoàng Mã Não", Kind = "Nguyên liệu", Desc = "Đôn Hoàng Mã Não, loại bảo thạch thần kỳ ở Đôn Hoàng Thịnh.", Art = "jx2goods:49", Quality = 3 },
+            [VanSuc.THIET_TINH_2] = new GoodsLook { Name = "Thiết Tinh cấp 2", Kind = "Nguyên liệu", Desc = "Thiết Tinh cấp 2, có thể dưỡng thành trang bị cung cấp một số kinh nghiệm.", Art = "jx2goods:50", Quality = 2 },
+            [VanSuc.HIEP_NGHIA] = new GoodsLook { Name = "Hiệp Nghĩa Chi Chứng", Kind = "Tín vật", Desc = "Chứng minh vinh dự do ba nước tây vực dành cho sau khi chống Thiên Âm Giáo.", Art = "jx2goods:51", Quality = 1 },
+            // Hai rương của chế độ Sao chép Kiếm Đãng Yến Vân (2/1/31124, 2/1/31130), ô 52, 53: chỉ có thẻ, lệnh mở rương do vòng Sao chép làm.
+            // Tên giữ nguyên của other.txt (sáu, năm chữ, miễn luật 2 đến 4 chữ qua JX2_LONG_NAME); lời dẫn sửa "Đảng" thành "Đãng" [Đ]
+            ["bao_ruong_kd_ib"] = new GoodsLook { Name = "Bảo rương IB Kiếm Đãng Thường", Kind = "Bảo rương", Desc = "Thường Kiếm Đãng IB Bảo rương, chuột phải để mở.", Art = "jx2goods:52", Quality = 3 },
+            ["bao_ruong_kd"] = new GoodsLook { Name = "Bảo rương Kiếm Đãng Thường", Kind = "Bảo rương", Desc = "Thường Kiếm Đãng Bảo rương, chuột phải để mở.", Art = "jx2goods:53", Quality = 2 },
+            // Thiết Tinh cấp 1, cấp 3 (2/1/30533, 2/1/30535), ô 54, 55: tên, lời dẫn của other.txt; công dụng (thức ăn dưỡng thành Kim Xà) chưa có trong game
+            [VanKiemTrungCards.TT1] = new GoodsLook { Name = "Thiết Tinh cấp 1", Kind = "Nguyên liệu", Desc = "Thiết Tinh cấp 1, có thể dưỡng thành trang bị cung cấp số lượng nhỏ kinh nghiệm.", Art = "jx2goods:54", Quality = 1 },
+            [VanKiemTrungCards.TT3] = new GoodsLook { Name = "Thiết Tinh cấp 3", Kind = "Nguyên liệu", Desc = "Thiết Tinh cấp 3, có thể dưỡng thành trang bị cung cấp số lượng lớn kinh nghiệm.", Art = "jx2goods:55", Quality = 3 },
         };
 
         /// <summary>
@@ -277,6 +299,9 @@ namespace LacKiem.Data
 
         /// <summary>Id tranh bìa mật tịch theo bậc 0..4; bậc lạ trả null</summary>
         public static string MatTichArt(int tier) => tier >= 0 && tier < MAT_TICH_LOOKS.Length ? MAT_TICH_LOOKS[tier].Art : null;
+
+        /// <summary>Món của GOODS_LOOKS giữ nguyên tên dài của JX2 (hai rương Sao chép Kiếm Đãng Yến Vân), ShopTests miễn luật tên 2 đến 4 chữ</summary>
+        public static readonly string[] JX2_LONG_NAME = { "bao_ruong_kd_ib", "bao_ruong_kd" };
 
         /// <summary>Dữ liệu hiển thị của một món hàng theo id tranh: tra GOODS_LOOKS rồi tới bìa mật tịch; không có thì null</summary>
         static readonly System.Collections.Generic.Dictionary<string, GoodsLook> horseLooks = new System.Collections.Generic.Dictionary<string, GoodsLook>();
