@@ -227,5 +227,46 @@ namespace LacKiem.Tests
             double full = spent(0), half = spent(0.5);
             Assert.Greater(full, 0); Assert.AreEqual(full / 2, half, 1e-6);
         }
+
+        [Test]
+        public void KhoangGieoCuaDongNgauNhien()
+        {
+            // Thẻ đồ ghi khoảng gieo cạnh dòng ngẫu nhiên, "May Mắn +7 | (1 - 12)" (chủ dự án 25/12/2026): trị số đã gieo luôn nằm trong khoảng,
+            // mỗi dòng chữ một khoảng, và gieo đủ nhiều thì chạm cả hai đầu
+            var hit = new Dictionary<string, (double Lo, double Hi, bool Min, bool Max)>();
+            foreach (var t in new[] { Jx2Items.ALL.First(x => x.Slot == "weapon" && x.Lvl >= 10 && x.Lvl < 20), Jx2Items.ALL.First(x => x.Slot == "armor" && x.Lvl >= 40) })
+                for (int s = 0; s < 3000; s++)
+                {
+                    var it = new Item { Id = 100 + s, Slot = t.Slot, T = t.Id, Lvl = t.Lvl, Q = 4, Affix = Jx2Attrs.Roll(t, t.Lvl, 4, new Rng(s * 17 + 3)) };
+                    var rg = Jx2Attrs.RangeTexts(it); var ls = Jx2Attrs.Lines(it.Affix); Assert.AreEqual(ls.Count, rg.Count, "mỗi dòng chữ một khoảng");
+                    // Dòng nhiều hiệu ứng: số khoảng không vượt số con số trên chữ ("Nội, ngoại công 2,7%" hai hiệu ứng, một con số)
+                    for (int i = 0; i < ls.Count; i++)
+                        if (rg[i] != null) Assert.LessOrEqual(rg[i].Split(',').Count(p => p.Contains(" - ")), System.Text.RegularExpressions.Regex.Matches(ls[i], @"\d+").Count, ls[i] + " | " + rg[i]);
+                    foreach (var a in it.Affix)
+                    {
+                        if (!Jx2Attrs.RangeOf(a, t, it.Lvl, out double lo, out double hi)) continue;
+                        double v = System.Math.Abs(a.V); Assert.That(v, Is.InRange(lo - 1e-9, hi + 1e-9), a.K + " ngoài khoảng " + lo + " - " + hi);
+                        string key = t.Id + a.K + (a.J ?? "") + (a.I ?? 0);
+                        hit.TryGetValue(key, out var h); hit[key] = (lo, hi, h.Min || System.Math.Abs(v - lo) < 1e-9, h.Max || System.Math.Abs(v - hi) < 1e-9);
+                    }
+                }
+            Assert.Greater(hit.Count, 10);
+            Assert.Greater(hit.Values.Count(h => h.Min && h.Max), hit.Count / 2, "phần lớn dòng chạm cả hai đầu khoảng");
+            // Dòng riêng May Mắn trên vũ khí cấp 10–19: đầu trên là trần của game ở cấp đó, chữ khoảng "(a - b)"
+            var w = Jx2Items.ALL.First(x => x.Slot == "weapon" && x.Lvl >= 10 && x.Lvl < 20);
+            var mm = new Affix { K = "mayman", V = 3, L = 1 };
+            Assert.IsTrue(Jx2Attrs.RangeOf(mm, w, w.Lvl, out double mlo, out double mhi));
+            Assert.AreEqual(System.Math.Max(1, Js.Round(Jx2Attrs.CURVE["mayman"].Max(w.Lvl))), mhi, 1e-9); Assert.GreaterOrEqual(mlo, 1);
+            var one = new Item { Id = 1, Slot = w.Slot, T = w.Id, Lvl = w.Lvl, Q = 1, Affix = new List<Affix> { mm } };
+            Assert.AreEqual("(" + Js.Num(mlo) + " - " + Js.Num(mhi) + ")", Jx2Attrs.RangeTexts(one)[0]);
+            // Dòng phần trăm ghi phần trăm một chữ số lẻ như trị số của dòng
+            var pr = Jx2Attrs.Roll(w, w.Lvl, 4, new Rng(11)).Concat(Enumerable.Range(0, 200).SelectMany(k => Jx2Attrs.Roll(w, w.Lvl, 4, new Rng(k))))
+                .First(a => a.J != null && Jx2Attrs.CURVE[a.K].Pct && Jx2Attrs.RangeOf(a, w, w.Lvl, out _, out _));
+            var pit = new Item { Id = 2, Slot = w.Slot, T = w.Id, Lvl = w.Lvl, Q = 1, Affix = new List<Affix> { pr } };
+            StringAssert.IsMatch(@"^\(\d+,\d% - \d+,\d%(, .*)?\)$", Jx2Attrs.RangeTexts(pit)[0]);
+            // Đồ cũ (dòng không có cấp dòng) không ghi khoảng
+            var old = new Item { Id = 3, Slot = w.Slot, T = w.Id, Lvl = w.Lvl, Q = 1, Affix = new List<Affix> { new Affix { K = "mayman", V = 3 } } };
+            Assert.IsNull(Jx2Attrs.RangeTexts(old)[0]);
+        }
     }
 }

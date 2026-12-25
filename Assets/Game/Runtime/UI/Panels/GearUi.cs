@@ -370,7 +370,14 @@ namespace LacKiem.Runtime.UI
                     if (f.Live.Length > 0) box.Add(Lbl(Jx2Attrs.FixedText(f), 13, Theme.AFF));
                     else { var d = Lbl(Jx2Attrs.FixedText(f) + " (chưa có tác dụng)", 12, Theme.TX4); d.style.whiteSpace = WhiteSpace.Normal; box.Add(d); }
                 }
-                foreach (var line in vs != null ? VanSuc.LineTexts(it.Affix) : Jx2Attrs.Lines(it.Affix)) box.Add(Lbl(line, 13, Theme.AFF));
+                if (vs != null) foreach (var line in VanSuc.LineTexts(it.Affix)) box.Add(Lbl(line, 13, Theme.AFF));
+                else
+                {
+                    // Dòng gieo ngẫu nhiên kèm khoảng gieo được trên món này, chữ mờ hơn: "May Mắn +7 | (1 - 12)" (chủ dự án 25/12/2026)
+                    var lines = Jx2Attrs.Lines(it.Affix); var rgs = Jx2Attrs.RangeTexts(it);
+                    for (int i = 0; i < lines.Count; i++)
+                        box.Add(Lbl(i < rgs.Count && rgs[i] != null ? $"{lines[i]} <color={Theme.TX3}>| {rgs[i]}</color>" : lines[i], 13, Theme.AFF));
+                }
                 // Dòng ẩn của Kim Xà: mờ, kèm cấp dưỡng thành mở dòng (như tooltip VNG)
                 if (it.Hide != null)
                     for (int i = 0; i < it.Hide.Count; i++)

@@ -429,7 +429,7 @@ namespace LacKiem.Data
             if (t == null || !Loaded || q < 1) return res;
             int detail = int.TryParse(t.Id.Split('_')[0], out var dv) ? dv : -1, cap = CapLevel(lvl);
             var pool = Pool(t.Slot, detail);
-            AttrRow proto = pool.Find(r => r.Magic == "state_add_strength") ?? (pool.Count > 0 ? pool[0] : null);
+            AttrRow proto = Proto(pool);
             if (proto == null) return res;
             // Ứng viên: dòng JX2 và dòng riêng (mượn tỉ lệ, khoảng trị số của dòng mẫu proto)
             var cand = new List<(AttrRow R, string Own, double W)>();
@@ -449,14 +449,108 @@ namespace LacKiem.Data
                 if (!usedKey.Add(key)) { i--; continue; }
                 int n = PickLevel(pick.R, cap, rng); double roll = rng.Next();
                 if (pick.Own == null) res.AddRange(Line(pick.R, n, roll, lvl));
-                else
-                {
-                    var d = CURVE[pick.Own]; double top = RawMax(proto, cap);
-                    double raw = RawMin(proto, n) + (RawMax(proto, n) - RawMin(proto, n)) * roll, v = d.Max(lvl) * raw / top;
-                    res.Add(new Affix { K = pick.Own, V = d.Pct ? Math.Round(v, 4) : Math.Max(1, Js.Round(v)), L = n });
-                }
+                else res.Add(new Affix { K = pick.Own, V = OwnV(CURVE[pick.Own], proto, n, roll, lvl), L = n });
             }
             return res;
+        }
+        /// <summary>Dòng mẫu của các dòng riêng của game (OWN) trên ô: dòng Sức mạnh của ô, không có thì dòng đầu của ô</summary>
+        static AttrRow Proto(List<AttrRow> pool) => pool.Find(r => r.Magic == "state_add_strength") ?? (pool.Count > 0 ? pool[0] : null);
+        /// <summary>Trị số dòng riêng của game cấp n, lăn roll: mượn khoảng của dòng mẫu proto, tỉ lệ theo trần của khóa ở cấp đồ lvl</summary>
+        static double OwnV(KeyDef d, AttrRow proto, int n, double roll, double lvl)
+        {
+            double top = RawMax(proto, CapLevel(lvl));
+            double raw = RawMin(proto, n) + (RawMax(proto, n) - RawMin(proto, n)) * roll, v = d.Max(lvl) * raw / top;
+            return d.Pct ? Math.Round(v, 4) : Math.Max(1, Js.Round(v));
+        }
+
+        /* ---------- Khoảng gieo của dòng ngẫu nhiên ---------- */
+
+        /// <summary>Kích hoạt khi trúng mà trị số theo cấp dòng chứ không theo lần lăn (giây choáng, định thân; phần làm chậm): không ghi khoảng</summary>
+        static readonly string[] NO_RANGE = { "proc_slow", "proc_atkslow", "proc_stun", "proc_root" };
+
+        /// <summary>
+        /// Khoảng trị số của các dòng ngẫu nhiên trên món (thẻ đồ ghi "May Mắn +7 | (1 - 12)", chủ dự án 25/12/2026): mỗi phần tử ứng với
+        /// một dòng chữ của Lines(it.Affix), là trị nhỏ nhất và lớn nhất Roll gieo được cho dòng đó trên món này (mọi cấp dòng rút được tới
+        /// CapLevel của cấp đồ, lăn từ 0 tới 1, làm tròn như lúc gieo). Phần tử null: dòng không gieo kiểu JX2 (đồ cũ, Kim Xà, Thương Hải
+        /// Châu, Văn Sức) hoặc không có khoảng. Dòng nhiều hiệu ứng ghi khoảng từng hiệu ứng, cách nhau dấu phẩy
+        /// </summary>
+        public static List<string> RangeTexts(Item it)
+        {
+            var res = new List<string>(); var list = it?.Affix; if (list == null) return res;
+            bool jx2 = Loaded && !KimXa.Is(it) && !ThuongHai.Is(it) && !VanSuc.Is(it);
+            var t = jx2 ? Jx2Items.Get(it.T) : null;
+            // Cùng cách gộp dòng chữ của Lines: các hiệu ứng liền nhau cùng mã dòng, cùng cấp là một dòng
+            for (int i = 0; i < list.Count;)
+            {
+                var a = list[i]; var r = a.J != null ? Get(a.J) : null; int j = i + 1;
+                if (r != null) while (j < list.Count && list[j].J == a.J && list[j].L == a.L) j++;
+                var parts = new List<string>();
+                if (jx2)
+                    foreach (var x in Shown(r, list, i, j))
+                        if (RangeOf(x, t, it.Lvl, out double lo, out double hi)) parts.Add(RangeText(x.K, lo, hi));
+                res.Add(parts.Count > 0 ? "(" + string.Join(", ", parts) + ")" : null);
+                i = j;
+            }
+            return res;
+        }
+        /// <summary>
+        /// Các hiệu ứng của dòng list[i..j) có con số trên chữ của RowText, theo thứ tự đọc: tiềm năng hay lời gốc không có chỗ trống thì
+        /// chỉ hiệu ứng đầu; còn lại là hiệu ứng có chỗ /1, /2, /3 trong lời gốc (dòng "Nội, ngoại công /1%" có hai hiệu ứng, một con số)
+        /// </summary>
+        static List<Affix> Shown(AttrRow r, IList<Affix> list, int i, int j)
+        {
+            var res = new List<Affix>();
+            if (r == null) { res.Add(list[i]); return res; }
+            Affix At(int n) { for (int k = i; k < j; k++) if ((int)(list[k].I ?? 0) == n) return list[k]; return null; }
+            var a0 = At(0); string s = (r.Desc ?? r.Magic).Replace("<enter>", " ");
+            if (a0 != null && (Array.IndexOf(Attrs.ATTR_IDS, a0.K) >= 0 || (s.IndexOf("/1", StringComparison.Ordinal) < 0 && s.IndexOf("/t", StringComparison.Ordinal) < 0))) { res.Add(a0); return res; }
+            var at = new List<(int Pos, Affix A)>();
+            for (int n = 0; n < 3; n++) { int p = s.IndexOf("/" + (n + 1), StringComparison.Ordinal); var x = At(n); if (p >= 0 && x != null) at.Add((p, x)); }
+            at.Sort((x, y) => x.Pos.CompareTo(y.Pos));
+            foreach (var x in at) res.Add(x.A);
+            return res;
+        }
+        /// <summary>
+        /// Trị nhỏ nhất, lớn nhất của một dòng gieo bởi Roll trên món mẫu t cấp lvl; false là dòng không gieo kiểu JX2 (đồ cũ không có cấp
+        /// dòng), trị số không theo lần lăn, hay hai đầu bằng nhau
+        /// </summary>
+        public static bool RangeOf(Affix a, ItemTpl t, double lvl, out double lo, out double hi)
+        {
+            lo = double.MaxValue; hi = double.MinValue;
+            if (a?.K == null || a.L == null || Array.IndexOf(NO_RANGE, a.K) >= 0 || !CURVE.TryGetValue(a.K, out var d)) return false;
+            int cap = CapLevel(lvl);
+            if (a.J != null)
+            {
+                // Dòng JX2: tính lại bằng chính Line ở mọi cấp dòng rút được, lăn 0 và 1, lấy hiệu ứng cùng số thứ tự
+                var r = Get(a.J); if (r == null) return false; int ix = (int)(a.I ?? 0);
+                foreach (int n in Levels(r, cap))
+                    foreach (double roll in ROLLS)
+                        foreach (var x in Line(r, n, roll, lvl)) if ((int)(x.I ?? 0) == ix) { double v = Math.Abs(x.V); lo = Math.Min(lo, v); hi = Math.Max(hi, v); }
+            }
+            else
+            {
+                // Dòng riêng của game: mượn khoảng của dòng mẫu cùng ô như Roll
+                if (t == null || Array.FindIndex(OWN, o => o.K == a.K) < 0) return false;
+                int detail = int.TryParse(t.Id.Split('_')[0], out var dv) ? dv : -1;
+                var proto = Proto(Pool(t.Slot, detail)); if (proto == null) return false;
+                foreach (int n in Levels(proto, cap))
+                    foreach (double roll in ROLLS) { double v = Math.Abs(OwnV(d, proto, n, roll, lvl)); lo = Math.Min(lo, v); hi = Math.Max(hi, v); }
+            }
+            return hi > lo;
+        }
+        static readonly double[] ROLLS = { 0, 1 };
+        /// <summary>Các cấp dòng PickLevel rút được trong các cấp tới cap (tỉ lệ khác 0); không cấp nào có tỉ lệ thì chỉ cấp 1</summary>
+        static List<int> Levels(AttrRow r, int cap)
+        {
+            var l = new List<int>(); for (int n = 1; n <= cap && n <= 7; n++) if (r.Rate[n - 1] > 0) l.Add(n);
+            if (l.Count == 0) l.Add(1);
+            return l;
+        }
+        /// <summary>Chữ một khoảng theo cách ghi trị số của dòng: "1 - 12", phần trăm "1,0% - 5,2%"</summary>
+        static string RangeText(string key, double lo, double hi)
+        {
+            bool pct = CURVE.TryGetValue(key, out var d) && d.Pct; string p = pct ? "%" : "";
+            return Num(lo, pct) + p + " - " + Num(hi, pct) + p;
         }
 
         /* ---------- Chữ hiển thị ---------- */
