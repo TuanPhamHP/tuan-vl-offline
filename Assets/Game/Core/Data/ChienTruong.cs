@@ -76,6 +76,13 @@ namespace LacKiem.Data
         /// duyệt 24/12/2026 (khoảng 30 phút luyện công) với tỉ lệ thắng, hòa, thua 35 : 30 : 25 của EXP_AWARD_WIN, DRAW, LOSE. Chỉ trận đầu mỗi ngày
         /// </summary>
         public const double XP_WIN = 0.35, XP_DRAW = 0.30, XP_LOSE = 0.25;
+        /// <summary>
+        /// Huân chương anh hùng (2,1,30499, VanSuc.HUAN_CHUONG) khi nhận thưởng trận: thắng 1, hòa hay thua 0, không khóa (sign_up_npc.lua
+        /// tYinXiongXunZhang[0] = {0, 1}; dùng Quân Công Chương loại k thì thua k, thắng k + 1, game chưa có Quân Công Chương)
+        /// </summary>
+        public const double HC_WIN = 1, HC_LOSE = 0;
+        /// <summary>Số Huân chương anh hùng theo kết quả trận (1 thắng, 0 hòa, −1 thua)</summary>
+        public static double HuanChuong(int res) => res > 0 ? HC_WIN : HC_LOSE;
         /// <summary>Khóa c.Mats: ngày (Economy.DayOf) đã nhận kinh nghiệm chiến trường</summary>
         public const string K_XP = "ct_kn";
 

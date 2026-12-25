@@ -197,7 +197,7 @@ namespace LacKiem.Sim
 
         /// <summary>
         /// Hết giờ: phe nhiều điểm công cộng hơn thắng (bằng nhau thì hòa); thưởng theo BT_EndBattle (ChienTruong.Award): điểm tích lũy, công
-        /// trạng; kinh nghiệm chỉ trận đầu mỗi ngày. Về lại map trước khi vào trận
+        /// trạng, Huân chương anh hùng khi thắng; kinh nghiệm chỉ trận đầu mỗi ngày. Về lại map trước khi vào trận
         /// </summary>
         void EndBattle()
         {
@@ -205,9 +205,11 @@ namespace LacKiem.Sim
             Log($"Chiến trường kết thúc: phe {Points.SideName(b.Side)} {res}, {Js.Num(b.PubMine)} điểm so với {Js.Num(b.PubTheirs)}. Bạn hạ {b.MyKills}, gục {b.MyDeaths}, được {Js.Num(b.Pts)} điểm trận.", r < 0 ? "bad" : "good");
             var aw = ChienTruong.Award(r, b.Act, b.PubMine, ChienTruong.ALLY_N + 1, ChienTruong.FOE_N, b.Pts, Chars.RankOf(c));
             c.MeritSpend += aw.Pts; c.Merit += aw.Merit;
+            double hc = ChienTruong.HuanChuong(r);
+            if (hc > 0) c.Mats[VanSuc.HUAN_CHUONG] = c.Mats[VanSuc.HUAN_CHUONG] + hc;
             double day = Economy.DayOf(c.Epoch), xp = 0;
             if (c.Mats[ChienTruong.K_XP] != day) { c.Mats[ChienTruong.K_XP] = day; xp = Js.Round(aw.Xp * World.XpNeed(c.Lvl, c.Rebirth)); }
-            Log($"Thưởng chiến trường: {Js.Num(aw.Pts)} điểm tích lũy, {Js.Num(aw.Merit)} công trạng" + (xp > 0 ? $", {Js.Num(xp)} kinh nghiệm" : "") + $" (tích cực {Js.Num(Math.Min(ChienTruong.ACT_MAX, b.Act))}%).", "good");
+            Log($"Thưởng chiến trường: {Js.Num(aw.Pts)} điểm tích lũy, {Js.Num(aw.Merit)} công trạng" + (xp > 0 ? $", {Js.Num(xp)} kinh nghiệm" : "") + (hc > 0 ? $", {Js.Num(hc)} Huân chương anh hùng" : "") + $" (tích cực {Js.Num(Math.Min(ChienTruong.ACT_MAX, b.Act))}%).", "good");
             BfClear(); Enter(b.BackMap, b.BackAt); if (Dead) { Player.State = "idle"; Player.Hp = Player.St.HpMax; }
             if (xp > 0) GainXp(xp);
             Rev++;

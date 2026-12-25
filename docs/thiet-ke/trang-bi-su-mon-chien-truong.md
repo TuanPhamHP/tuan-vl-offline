@@ -141,6 +141,7 @@ Bộ: bậc 1–11 dùng chung cho mọi lưu phái (Đô Thống: độ bền t
   - Đổi trang bị (`Game.BfAwardShop`, ở NPC báo danh phe mình ở Biện Kinh: Triệu Diên Niên phe Tống, Tiêu Viễn Lâu phe Liêu; hay lệnh chat "đổi thưởng chiến trường", "ctdoi"): 18 món phe mình hợp giới tính; mỗi món cần quân hàm, điểm tích lũy, vàng (quy sang Đồng như cửa hàng NPC) và Nữ Oa Tinh Thạch theo bảng mục 3.2; điểm tích lũy và Nữ Oa bị trừ, khóa trước.
   - Một trận thắng đủ tích cực cho khoảng 700 điểm tích lũy và 2.100 công trạng, trận thua khoảng 250 và 740. Lên Đô Thống và đổi món Đô Thống đầu tiên mất khoảng 8 ngày nếu thắng cả ba trận mỗi ngày, khoảng 3 tuần nếu thua hết.
   - Auto không vào chiến trường nên sim không đổi.
+  - Thắng trận được 1 Huân chương anh hùng không khóa, hòa hay thua không có (`sign_up_npc.lua` `tYinXiongXunZhang`; món do phiên Kiếm Đãng nhập, tiệm Chiết Xung Xã và đồ Lôi Hổ dùng). Quân Công Chương (thua k, thắng k + 1) chưa có trong game.
 
 ## 5. Chưa làm, chờ sau
 

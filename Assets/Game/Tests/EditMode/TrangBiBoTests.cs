@@ -109,6 +109,7 @@ namespace LacKiem.Tests
             Assert.AreEqual(0.35 * 1.125, a.Xp, 1e-9);
             // Thua, chỉ có tích cực đầu trận 20: ⌊⌊200 × 0,2⌋ × 1,125⌋ = 45; điểm trận đã 900 thì điểm tích lũy chỉ còn 100, công trạng không bị trần đó
             var b = ChienTruong.Award(-1, 20, 0, 20, 25, 0, 1); Assert.AreEqual(45, b.Pts, 1e-9); Assert.AreEqual(135, b.Merit, 1e-9);
+            Assert.AreEqual(1, ChienTruong.HuanChuong(1), 1e-9); Assert.AreEqual(0, ChienTruong.HuanChuong(0), 1e-9); Assert.AreEqual(0, ChienTruong.HuanChuong(-1), 1e-9);
             var d = ChienTruong.Award(1, 100, 400, 20, 25, 900, 6); Assert.AreEqual(100, d.Pts, 1e-9); Assert.AreEqual(2091, d.Merit, 1e-9); Assert.AreEqual(0.35 * 1.125 * 3, d.Xp, 1e-9);
         }
 
