@@ -50,6 +50,8 @@ namespace LacKiem.Sim
         public bool[] AltarDone, AltarWrong; public int Placed, Rule = -1;
         /// <summary>Quái đứng làm vật (kiếm, kiếm đài): không chết, đồng đội và auto không đánh</summary>
         internal HashSet<double> Props = new HashSet<double>();
+        /// <summary>Phần riêng của Kiếm Đãng Yến Vân (Id là YenVan.ID; Sim/Game.YenVan.cs); null ở Tàng Kiếm</summary>
+        public YvState Yv;
     }
     sealed class DungeonPoint { public TkSpawn S; public double Mob; public double Wait; public int Count; }
 
@@ -182,6 +184,7 @@ namespace LacKiem.Sim
         public Pt DungeonGoal()
         {
             var d = Dungeon; if (d == null || d.Done) return null;
+            if (d.Id == YenVan.ID) return YvGoal(d);
             var p = Player; Actor best = null; double bd = double.MaxValue;
             if (d.Stage == 5 && !d.BossUp && d.Guards == 0) { var tp = St5Goal(d); if (tp != null) return tp; }
             // Ải 4: bám một màu (FocusColor) tới khi phá hết, rồi tới màu đang phá dở; chỉ nhắm lư hương còn lại của màu đó (gần nhất)
@@ -234,19 +237,20 @@ namespace LacKiem.Sim
         /// <summary>Qua ải rồi: sang ải kế (cả đội)</summary>
         public bool NextStage()
         {
-            var d = Dungeon; if (d == null || !d.Done || d.Stage >= TangKiem.LAST_STAGE) return false;
+            // Kiếm Đãng tự sang ải kế sau giờ lật bài (Game.YenVan.cs), không chọn
+            var d = Dungeon; if (d == null || d.Id == YenVan.ID || !d.Done || d.Stage >= DunLast(d)) return false;
             Stop(); EnterStage(d, d.Stage + 1); return true;
         }
 
         /// <summary>Đang chờ chọn sang ải kế (đã qua ải và còn ải đang mở)</summary>
-        public bool CanNextStage => Dungeon != null && Dungeon.Done && Dungeon.Stage < TangKiem.LAST_STAGE;
+        public bool CanNextStage => Dungeon != null && Dungeon.Id != YenVan.ID && Dungeon.Done && Dungeon.Stage < DunLast(Dungeon);
 
         /// <summary>Rời phó bản: cả đội về chỗ cũ ở thành</summary>
         public void LeaveDungeon(string why = null)
         {
             var d = Dungeon; if (d == null) return; Dungeon = null;
             if (why != null) Log(why, "info");
-            if (Map.Def.Id == TangKiemGen.MAP[d.Stage]) { Stop(); Enter(d.Back, d.BackAt); }
+            if (Map.Def.Id == DunMap(d)) { Stop(); Enter(d.Back, d.BackAt); }
             Emit(new QuestEvent()); Rev++;
         }
 
@@ -254,7 +258,9 @@ namespace LacKiem.Sim
         {
             var d = Dungeon; if (d == null) return;
             // Đổi map (về thành, hồi sinh ở thành, thần hành) là ra khỏi phó bản
-            if (Map.Def.Id != TangKiemGen.MAP[d.Stage]) { Dungeon = null; Log($"Đã rời {TangKiem.NAME}.", "info"); Emit(new QuestEvent()); Rev++; return; }
+            if (Map.Def.Id != DunMap(d)) { Dungeon = null; Log($"Đã rời {(d.Id == YenVan.ID ? YenVan.NAME : TangKiem.NAME)}.", "info"); Emit(new QuestEvent()); Rev++; return; }
+            // Kiếm Đãng Yến Vân có nhịp riêng (Game.YenVan.cs)
+            if (d.Id == YenVan.ID) { TickYv(d, dt); return; }
             d.Left -= dt;
             if (d.Done) { if (d.Left <= 0) LeaveDungeon($"Rời {TangKiem.NAME}."); return; }
             if (d.Left <= 0) { LeaveDungeon($"Hết giờ vượt ải {TangKiem.STAGE_NAME[d.Stage]}, cả đội bị đưa về thành."); return; }
@@ -658,7 +664,7 @@ namespace LacKiem.Sim
         /// <summary>Vật gần người chơi nhất có thể tương tác ở ải 5: "sword" (chỗ kiếm) hoặc "altar" (kiếm đài); kind null là không có</summary>
         public int TkNear(out string kind)
         {
-            kind = null; var d = Dungeon; if (d == null || d.Stage != 5 || d.BossUp || d.SwordIds == null) return -1; var p = Player;
+            kind = null; var d = Dungeon; if (d == null || d.Id == YenVan.ID || d.Stage != 5 || d.BossUp || d.SwordIds == null) return -1; var p = Player;
             for (int i = 0; i < 5; i++) { var s = d.SwordIds[i] != 0 ? MobAlive(d.SwordIds[i]) : null; if (s != null && Dist(s.X, s.Y, p.X, p.Y) <= TangKiem.NEAR) { kind = "sword"; return i; } }
             if (TkNextSword() >= 0)
                 for (int j = 0; j < 5; j++) { var a = d.AltarDone[j] ? null : MobAlive(d.AltarIds[j]); if (a != null && Dist(a.X, a.Y, p.X, p.Y) <= TangKiem.NEAR) { kind = "altar"; return j; } }
