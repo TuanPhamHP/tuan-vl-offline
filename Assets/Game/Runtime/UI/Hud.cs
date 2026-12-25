@@ -654,9 +654,27 @@ namespace LacKiem.Runtime
                 }
                 // Nhiệm vụ sư môn: sứ giả môn phái ở mỗi thành, và Sứ giả Tịch Phong sau khi đã nhập môn
                 if (SectTasks.IsEnvoy(n) && (n.Role == SectTasks.ROLE || g.SectTaskOpen)) SectTaskBox(g, body, Say);
-                // Cửa hàng trang bị JX2 của NPC (Data/Jx2Shops): vũ khí, y phục, trang sức; Sứ giả môn phái bán đồ sư môn của phái
+                // Báo danh chiến trường ở Biện Kinh (ChienTruong.SIGNUP_*): chọn phe lần đầu theo phe của NPC, báo danh vào trận; đổi thưởng ở nút cửa hàng
+                var camp = ChienTruong.CampOfNpc(npcId);
+                if (camp != null)
+                {
+                    var bid = npcId;
+                    if (string.IsNullOrEmpty(c.Side))
+                    {
+                        Say($"Muốn ra trận Nhạn Môn Quan thì phải đứng về một phe. Đã gia nhập phe {Points.SideName(camp)} thì không đổi được nữa.");
+                        body.Add(Btn("Gia nhập phe " + Points.SideName(camp), () => g.JoinSideAt(bid), "#2d3a22"));
+                    }
+                    else if (c.Side != camp) Say(g.SignUpWhy(npcId));
+                    else
+                    {
+                        Say($"Hôm nay còn {g.BattleTurns()}/{ChienTruong.DAILY} trận. Quân hàm {Points.RANKS[Chars.RankOf(c) - 1]}, điểm tích lũy {Fmt.Num(c.MeritSpend)}.");
+                        var why = g.SignUpWhy(npcId);
+                        if (why != null) Say(why); else body.Add(Btn("Báo danh vào trận", () => { CloseNpc(); g.SignUp(bid); }, "#2d3a22"));
+                    }
+                }
+                // Cửa hàng trang bị JX2 của NPC (Data/Jx2Shops): vũ khí, y phục, trang sức; Sứ giả môn phái bán đồ sư môn của phái; NPC báo danh đổi thưởng chiến trường
                 var shop = g.ShopOf(npcId);
-                if (shop != null && Jx2Items.Loaded) { var sid = npcId; body.Add(Btn(shop.Id.StartsWith("sect:") ? "Cửa hàng sư môn" : "Mua hàng", () => { CloseNpc(); NpcShopPanel.NpcId = sid; Panels?.Open("shop-npc"); }, "#2d3a22")); }
+                if (shop != null && Jx2Items.Loaded) { var sid = npcId; body.Add(Btn(shop.Id.StartsWith("sect:") ? "Cửa hàng sư môn" : shop.Id.StartsWith("ct:") ? "Đổi thưởng chiến trường" : "Mua hàng", () => { CloseNpc(); NpcShopPanel.NpcId = sid; Panels?.Open("shop-npc"); }, "#2d3a22")); }
                 switch (n.Role)
                 {
                     case "sect":

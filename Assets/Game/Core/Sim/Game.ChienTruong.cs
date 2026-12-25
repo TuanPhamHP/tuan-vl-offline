@@ -61,6 +61,24 @@ namespace LacKiem.Sim
             return null;
         }
 
+        /// <summary>Vì sao chưa báo danh được ở NPC npcId (ChienTruong.SIGNUP_*): phải đứng gần, đúng phe của NPC, rồi tới BattleWhy; null là được</summary>
+        public string SignUpWhy(string npcId)
+        {
+            string camp = ChienTruong.CampOfNpc(npcId); if (camp == null) return "Người này không nhận báo danh chiến trường.";
+            if (!NearNpc(npcId)) return "Phải đứng gần " + (World.Npc(npcId)?.Name ?? "người báo danh") + ".";
+            if (string.IsNullOrEmpty(C.Side)) return "Chưa chọn phe Tống hay Liêu.";
+            if (C.Side != camp) return "Chỉ nhận người phe " + Points.SideName(camp) + "; phe " + Points.SideName(C.Side) + " báo danh ở " + World.Npc(ChienTruong.SignupOf(C.Side))?.Name + ".";
+            return BattleWhy();
+        }
+        /// <summary>Báo danh ở NPC của phe mình rồi vào trận (EnterBattle)</summary>
+        public bool SignUp(string npcId) => SignUpWhy(npcId) == null && EnterBattle();
+        /// <summary>Chọn phe lần đầu ở NPC báo danh: theo phe của NPC (server xếp phe theo NPC người chơi báo danh), một lần duy nhất như ChooseSide</summary>
+        public bool JoinSideAt(string npcId)
+        {
+            string camp = ChienTruong.CampOfNpc(npcId);
+            return camp != null && NearNpc(npcId) && ChooseSide(camp);
+        }
+
         /// <summary>Vào trận: mất một lượt, rời tổ đội, đứng ở hậu doanh phe mình; 19 bot phe ta và 25 bot phe địch vào theo</summary>
         public bool EnterBattle()
         {

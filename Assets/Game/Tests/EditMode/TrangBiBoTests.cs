@@ -149,5 +149,21 @@ namespace LacKiem.Tests
             // Tiên Phong cần quân hàm Tiên Phong (80.000 công trạng)
             var tp = s.Wares.First(w => Jx2Items.Get(w.T).LTier == 2); StringAssert.Contains("Tiên Phong", g.BuyWareWhy(npc, tp.T));
         }
+
+        [Test]
+        public void BaoDanhOBienKinh()
+        {
+            var g = Bf(); var c = g.C; c.Side = null; string tong = ChienTruong.SIGNUP_TONG, lieu = ChienTruong.SIGNUP_LIEU;
+            void Near(string id) { var n = World.Npc(id); g.Enter(n.Map, new Pt(n.X, n.Y)); g.Player.X = n.X; g.Player.Y = n.Y + 1; g.Events.Clear(); }
+            // Hai NPC báo danh của server có sẵn ở Biện Kinh: Triệu Diên Niên phe Tống, Tiêu Viễn Lâu phe Liêu
+            Assert.AreEqual("Triệu Diên Niên", World.Npc(tong).Name); Assert.AreEqual("Tiêu Viễn Lâu", World.Npc(lieu).Name);
+            Assert.AreEqual(World.HubOf(ChienTruong.MAP), World.Npc(tong).Map);
+            Near(tong); StringAssert.Contains("phe", g.SignUpWhy(tong)); Assert.IsNull(g.ShopOf(tong));
+            Assert.IsFalse(g.JoinSideAt(lieu), "đứng xa mà chọn được phe");
+            Near(lieu); Assert.IsTrue(g.JoinSideAt(lieu)); Assert.AreEqual(Points.SIDE_LIEU, c.Side); Assert.IsFalse(g.JoinSideAt(lieu), "phe chỉ chọn một lần");
+            Assert.AreEqual("ct:lieu", g.ShopOf(lieu)?.Id);
+            Near(tong); StringAssert.Contains("Tiêu Viễn Lâu", g.SignUpWhy(tong)); Assert.IsNull(g.ShopOf(tong)); Assert.IsFalse(g.SignUp(tong));
+            Near(lieu); Assert.IsNull(g.SignUpWhy(lieu)); Assert.IsTrue(g.SignUp(lieu)); Assert.IsNotNull(g.Bf); Assert.AreEqual(Points.SIDE_LIEU, g.Bf.Side);
+        }
     }
 }

@@ -180,6 +180,7 @@ namespace LacKiem.Sim
         public NpcShop ShopOf(string npcId)
         {
             if (npcId == ChienTruong.AWARD_NPC) return BfAwardShop();
+            var camp = ChienTruong.CampOfNpc(npcId); if (camp != null) return camp == C.Side ? BfAwardShop() : null;
             var own = Jx2Shops.Of(npcId); if (own != null) return own;
             return SectTasks.IsEnvoy(World.Npc(npcId)) && C.Sect != "tanthu" ? Jx2Shops.SectShop(C.Sect) : null;
         }
@@ -190,7 +191,7 @@ namespace LacKiem.Sim
             var w = Array.Find(s.Wares, x => x.T == t); var tp = Jx2Items.Get(t);
             if (w == null || tp == null) return "Cửa hàng không bày món này.";
             bool award = s.Id.StartsWith("ct:");
-            if (!award && !NearNpc(npcId)) return "Phải đứng gần " + (World.Npc(npcId)?.Name ?? "chủ tiệm") + ".";
+            if (npcId != ChienTruong.AWARD_NPC && !NearNpc(npcId)) return "Phải đứng gần " + (World.Npc(npcId)?.Name ?? "chủ tiệm") + ".";
             if (w.Sumon > (C.Sumon?.Pts ?? 0)) return "Cần " + Js.Num(w.Sumon) + " điểm sư môn mới mua được.";
             if (Chars.BagFull(C)) return "Túi đồ đã đầy.";
             var a = award ? ChienTruong.AwardOf(tp.LTier) : null;

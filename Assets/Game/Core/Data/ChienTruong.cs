@@ -111,8 +111,18 @@ namespace LacKiem.Data
         public static AwardTier AwardOf(double ltier) => Array.Find(AWARD, a => a.LTier == ltier);
         /// <summary>Giá vàng JX2 quy sang Đồng như cửa hàng NPC (Pay(vàng × 10.000) đồng JX2, đồng JX2 × HanhCuoc.JX)</summary>
         public static double AwardMoney(AwardTier a) => a.Vang * 10000 * HanhCuoc.JX;
-        /// <summary>Mã "NPC" của bàn đổi thưởng tạm, mở bằng lệnh chat cho tới khi có NPC báo danh ở Biện Kinh (chiến trường vòng 2)</summary>
+        /// <summary>Mã "NPC" của bàn đổi thưởng mở bằng lệnh chat (không cần đứng gần ai); ở NPC báo danh cũng đổi được</summary>
         public const string AWARD_NPC = "ct_doi";
+        /// <summary>
+        /// NPC báo danh ở Biện Kinh theo server (script 中原一区/汴京/npc): Triệu Diên Niên nhận phe Tống (赵延年.lua, g_nNpcCamp = SONG_ID,
+        /// bản Việt gọi là Tiểu Phương), Tiêu Viễn Lâu nhận phe Liêu (萧远楼.lua, LIAO_ID, bản Việt gọi Tiểu Ngọc); tên, model, chỗ đứng đã có
+        /// trong Jx2Maps (jx200_27, jx200_28). Báo danh, chọn phe lần đầu và đổi thưởng chiến trường (battleaward.lua) ở hai NPC này
+        /// </summary>
+        public const string SIGNUP_TONG = "jx200_27", SIGNUP_LIEU = "jx200_28";
+        /// <summary>NPC báo danh của phe (chưa chọn phe thì NPC phe Tống)</summary>
+        public static string SignupOf(string side) => side == Points.SIDE_LIEU ? SIGNUP_LIEU : SIGNUP_TONG;
+        /// <summary>Phe mà NPC báo danh nhận; null nếu không phải NPC báo danh</summary>
+        public static string CampOfNpc(string npcId) => npcId == SIGNUP_TONG ? Points.SIDE_TONG : npcId == SIGNUP_LIEU ? Points.SIDE_LIEU : null;
 
         public static Pt CampOf(string side) => side == Points.SIDE_LIEU ? CAMP_LIEU : CAMP_TONG;
         public static string Other(string side) => side == Points.SIDE_LIEU ? Points.SIDE_TONG : Points.SIDE_LIEU;

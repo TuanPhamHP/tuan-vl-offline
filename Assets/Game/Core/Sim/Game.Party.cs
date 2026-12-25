@@ -135,7 +135,7 @@ namespace LacKiem.Sim
                 case "hold": PartyMode = "hold"; if (Allies.Count > 0) Say(AllyDef(Allies[0]), Bots.SAY["hold"]); Rev++; break;
                 case "go": GoDest(it.Dest, it.Tier); break;
                 case "leave": if (Bf != null) LeaveBattle(); else if (Dungeon != null) LeaveDungeon("Cả đội rời phó bản."); else Log("Đang không ở trong phó bản.", "info"); break;
-                // Vòng 1 chiến trường: vào trận bằng lệnh chat (NPC báo danh ở Biện Kinh làm ở vòng 2)
+                // Lối tắt vào trận bằng lệnh chat (có từ vòng 1); báo danh theo server ở NPC Biện Kinh (Game.SignUp, ChienTruong.SIGNUP_*)
                 case "battle": { var why = BattleWhy(); if (why != null) Log(why, "info"); else EnterBattle(); break; }
                 // Bàn đổi thưởng tạm: giao diện mở bảng đổi khi nhận NpcEvent mang mã ChienTruong.AWARD_NPC
                 case "bfaward":

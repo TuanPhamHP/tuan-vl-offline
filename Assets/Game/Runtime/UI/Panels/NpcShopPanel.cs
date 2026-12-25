@@ -45,7 +45,7 @@ namespace LacKiem.Runtime.UI
                 var r = Lbl($"Phe {Points.SideName(c.Side)}, quân hàm {Points.RANKS[Chars.RankOf(c) - 1]}. Điểm tích lũy {Fmt.Num(c.MeritSpend)}, Nữ Oa Tinh Thạch {Fmt.Num(g.NuOaHave())}.", 13, "#efe6d4");
                 r.style.marginBottom = 4; r.style.whiteSpace = WhiteSpace.Normal; Body.Add(r);
             }
-            else if (!g.NearNpc(NpcId))
+            if (NpcId != ChienTruong.AWARD_NPC && !g.NearNpc(NpcId))
             {
                 var r = Row(true); r.style.marginBottom = 6;
                 r.Add(Lbl($"Đang đứng xa {World.Npc(NpcId)?.Name}, lại gần mới mua được.", 14, GearUi.RED));
