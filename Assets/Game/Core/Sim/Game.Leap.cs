@@ -22,7 +22,7 @@ namespace LacKiem.Sim
 
         /// <summary>
         /// Thi triển khinh công được không (chủ dự án 23/12/2026: chỉ bị khóa bởi tê liệt, phong, và khi không thi triển được chiêu):
-        /// 'stamina' (không ở kiểu Luyện công mà thể lực dưới Jx2Combat.QG_STAMINA) | 'ok' | 'cd' (đang giãn cách) | 'lock' (choáng, ngủ, loạn, tê liệt: Buff.Stun; trói: Buff.Root; phong tỏa khinh công: Buff.NoQg) |
+        /// 'stamina' (không ở kiểu Luyện công mà thể lực dưới Jx2Combat.QG_STAMINA) | 'horse' (đang cưỡi) | 'ok' | 'cd' (đang giãn cách) | 'lock' (choáng, ngủ, loạn, tê liệt: Buff.Stun; trói: Buff.Root; phong tỏa khinh công: Buff.NoQg) |
         /// 'busy' (chết, đang thần hành, đang nhảy, đang giữ tay chiêu bão kích SkillDef.Hold). Đo trong JX2: lệnh lúc đang bay hay trong
         /// giãn cách bị bỏ, không xếp hàng
         /// </summary>
@@ -31,6 +31,8 @@ namespace LacKiem.Sim
             var p = Player;
             if (Dead || p.State == "dead" || Channel != null || Leap != null || Holding) return "busy";
             foreach (var b in p.Buffs) if (b.Stun == true || b.Root == true || b.NoQg == true) return "lock";
+            // Đang cưỡi thì không khinh công (chuỗi engine LOC_G_NPC_RIDE_1), server từ chối chứ không tự xuống ngựa
+            if (Riding) return "horse";
             if (Tr(Cds[Skills.QG_ID])) return "cd";
             if (QgStamina() > 0 && StaminaNow < QgStamina()) return "stamina";
             return "ok";
@@ -39,8 +41,8 @@ namespace LacKiem.Sim
         /// <summary>
         /// Khinh công tới điểm (x, y): xa hơn QG_RANGE thì kéo về đúng tầm theo hướng đó; bấm ngay chỗ đứng thì nhảy hết tầm về hướng đang
         /// quay mặt. Nhảy theo đường thẳng, gặp ô chặn thì dừng ở chỗ trống cuối cùng trước nó. Đang ra đòn (kể cả niệm ấn: khinh công
-        /// không ngắt chiêu, đo trong JX2) thì chờ dứt đòn rồi nhảy. Bỏ lệnh đánh, đường đi, chiêu xếp hàng; đang cưỡi thì xuống ngựa
-        /// (JX2 HorseLimit 1). Thời gian nhảy và giãn cách không theo tốc đánh, tốc chạy hay làm chậm.
+        /// không ngắt chiêu, đo trong JX2) thì chờ dứt đòn rồi nhảy. Bỏ lệnh đánh, đường đi, chiêu xếp hàng, lượt lên ngựa; đang cưỡi thì
+        /// không nhảy (CanLeap). Thời gian nhảy và giãn cách không theo tốc đánh, tốc chạy hay làm chậm.
         /// 'ok' | 'cd' | 'lock' | 'busy' | 'far' (ô chặn ngay trước mặt, không nhích được)
         /// </summary>
         public string LeapTo(double x, double y)
@@ -64,7 +66,7 @@ namespace LacKiem.Sim
             for (int i = 1; i <= n; i++) { double s = Math.Min(d, i * LEAP_STEP); if (Blocked(p.X + dx * s, p.Y + dy * s)) { wall = true; break; } go = s; }
             if (go < LEAP_STEP) return "far";
             StopMeditate(null); Order = null; Queued = null; NpcGoal = null; trapGo = null; Gathering = false; sideTo = null;
-            if (C.Riding) Dismount();
+            StopMount();
             p.Path = new List<Pt>(); p.Dir = JsMath.Atan2(dy, dx);
             double move = Skills.QG_RISE + go / Skills.QG_SPEED;
             Leap = new LeapRun

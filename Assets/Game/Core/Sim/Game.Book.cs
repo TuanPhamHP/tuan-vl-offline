@@ -147,6 +147,8 @@ namespace LacKiem.Sim
         /// <summary>Vì sao chưa tọa thiền được; null là được</summary>
         public string MeditateWhy()
         {
+            // Không tọa thiền khi cưỡi (chuỗi engine LOC_G_NPC_RIDE_2)
+            if (C.Riding) return "Đang cưỡi ngựa, không thể tọa thiền. Xin hãy xuống ngựa trước!";
             var b = BookTrain; var d = b == null ? null : Jx2Books.Book(b.N);
             if (d == null) return "Chưa mang mật tịch.";
             if (Dead) return "Đang trọng thương.";
@@ -165,7 +167,7 @@ namespace LacKiem.Sim
         {
             if (!on) { StopMeditate(null); return true; }
             if (MeditateWhy() != null) return false;
-            var p = Player; Order = null; Queued = null; NpcGoal = null; trapGo = null; Gathering = false; p.Path = new List<Pt>();
+            var p = Player; Order = null; Queued = null; NpcGoal = null; trapGo = null; Gathering = false; p.Path = new List<Pt>(); StopMount();
             Meditating = true; medT = 0; Log("Bắt đầu tọa thiền luyện " + Jx2Books.Book(BookTrain.N).Name + ".", "info"); Rev++; return true;
         }
         void StopMeditate(string why)

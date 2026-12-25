@@ -77,8 +77,8 @@ OVR = {
     # Hai tâm pháp theo đúng mô tả và trị số từng cấp của JX2 (chủ dự án 24/12/2026: "sai hết cả mô tả và hiệu quả từng tầng"). Số từng cấp
     # lấy từ timeline server (jx2-skill-timeline/route-18.json, factor_z), chữ theo EffectDesc của client. Bản sinh trước kẹp tốc đánh ở
     # 30% rồi co cả cấp 1 (12,9% thay cho 15%), và gán hồi sinh lực 0,1 → 0,6%, nội lực 0,3 → 1,5 không đúng nghĩa "khi ngồi thiền mỗi 10
-    # giây hồi … điểm". Dòng game chưa có cơ chế (ngồi thiền, lên ngựa, ngoại thương, sửa phòng ngự lưu phái, dược liệu) vẫn ghi nhưng không
-    # có tác dụng
+    # giây hồi … điểm". Dòng game chưa có cơ chế (ngồi thiền, ngoại thương, sửa phòng ngự lưu phái, dược liệu) vẫn ghi nhưng không
+    # có tác dụng; tốc lên ngựa có tác dụng từ 25/12/2026 (Game.MountSpeedAdd, docs/thiet-ke/thu-cuoi.md mục 2.4)
     733: {'passive': ({'haste': 0.15, 'crit': 0.01}, {'haste': 0.35, 'crit': 0.15}),
           'passive_lv': {'haste': [0.15, 0.17, 0.19, 0.21, 0.23, 0.26, 0.28, 0.30, 0.32, 0.35],
                          'crit': [0.01, 0.02, 0.04, 0.05, 0.07, 0.08, 0.10, 0.11, 0.13, 0.15]},
@@ -87,7 +87,7 @@ OVR = {
                     ('Khi ngồi thiền, mỗi 10 giây tăng hồi phục nội lực {0} điểm', [5, 5, 6, 6, 7, 7, 8, 8, 9, 10], False),
                     ('Tốc độ tấn công tăng {0}%', [15, 17, 19, 21, 23, 26, 28, 30, 32, 35], True),
                     ('Tăng xác suất đánh trí mạng {0}%', [1, 2, 4, 5, 7, 8, 10, 11, 13, 15], True),
-                    ('Tăng tốc độ lên ngựa {0}%', [100, 130, 160, 200, 230, 260, 300, 330, 360, 400], False),
+                    ('Tăng tốc độ lên ngựa {0}%', [100, 130, 160, 200, 230, 260, 300, 330, 360, 400], True),
                     ('?Tăng tốc độ hồi phục ngoại thương {0}%', [0, 0, 5, 7, 10, 12, 15, 17, 20, 25], False),
                     ('Sửa phòng ngự lưu phái', None, False),
                     ('Sửa hiệu quả dược liệu', None, False),

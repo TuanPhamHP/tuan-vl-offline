@@ -82,7 +82,7 @@ namespace LacKiem.EditorTools
 
             // Kiểu hiển thị cần nhập: mọi kiểu mà bảng ngựa của lõi dùng
             var want = new List<string>();
-            foreach (var m in LacKiem.Data.Mounts.ALL) if (!want.Contains(m.Model)) want.Add(m.Model);
+            foreach (var m in LacKiem.Data.Mounts.ALL) if (!want.Contains(m.Draw)) want.Add(m.Draw);
 
             // Cây xương chuẩn từ lưới RD_HORSE_001
             byte[] refData = store.Read(DIR + REF) ?? throw new FileNotFoundException(REF);

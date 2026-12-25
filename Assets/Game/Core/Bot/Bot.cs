@@ -139,7 +139,7 @@ namespace LacKiem.Bot
             if (p.Mp / p.St.MpMax < f.MpAt) g.UsePot("mp");
             if (g.Channel != null) { Set("Thần hành tới " + World.MAP[g.Channel.Map].Name); return; }
             if (Skills.NeedBranch(c.Sect, c.Branch)) g.ChooseBranch(PickBranch(c.Sect));
-            Grow(); Ride();
+            Grow(); if (Ride()) return;
             if (SongHold(dt) || StayHold() || DanceHold(dt)) return;
             // Boss thế giới (Bot.WorldBoss.cs): đủ điều kiện thì tới đánh, mở hộp, xong thì quay lại
             if (WbHold(dt)) return;
@@ -282,19 +282,23 @@ namespace LacKiem.Bot
         /// <summary>Quãng đường còn lại (ô) từ đó auto của phái đi bộ khi đánh mới lên ngựa để đi cho nhanh</summary>
         const double RIDE_PATH = 14;
         /// <summary>
-        /// Thú cưỡi: phái có chiêu chỉ đánh khi cưỡi (Dương Gia) thì luôn ngồi trên ngựa, luật chiêu lo phần còn lại. Phái khác có ngựa
-        /// (mua ở thương nhân) thì lên ngựa khi đi đường dài mà không đánh, xuống ngựa khi vào trận. Chỉ gọi lệnh công khai của Game.
+        /// Thú cưỡi (docs/thiet-ke/thu-cuoi.md mục 3): lên ngựa mất vài giây đứng yên (Game.MountTime), trong lúc đó auto đứng chờ (trả true).
+        /// Phái có chiêu chỉ đánh khi cưỡi (Dương Gia) thì luôn giữ trên ngựa. Phái khác có ngựa thì lên ngựa khi đi đường dài mà không đánh;
+        /// vào trận thì xuống ngựa trước nếu bộ chiêu có chiêu không thi triển được khi cưỡi (Horse 1) hay đang cưỡi ngự kiếm (không ra chiêu),
+        /// còn lại đánh trên lưng ngựa. Chỉ gọi lệnh công khai của Game.
         /// </summary>
-        void Ride()
+        bool Ride()
         {
-            var g = G; if (!g.CanRide) return;
-            if (g.HorseSkills) { if (!g.Riding) g.MountUp(); return; }
+            var g = G; if (g.Mounting) { Set("Lên ngựa"); return true; }
+            if (!g.CanRide) return false;
+            if (g.HorseSkills) { if (!g.Riding && g.MountUp()) { Set("Lên ngựa"); return true; } return false; }
             bool fight = g.Order != null || g.Queued != null || g.Player.State == "cast" || g.CombatT < 3;
-            if (g.Riding) { if (fight) g.Dismount(); return; }
-            if (fight) return;
+            if (g.Riding) { if (fight && (g.FootSkills || g.RideNoSkill)) g.Dismount(); return false; }
+            if (fight) return false;
             var path = g.Player.Path; double left = 0, x = g.Player.X, y = g.Player.Y;
             for (int i = 0; i < path.Count && left < RIDE_PATH; i++) { left += Dist(x, y, path[i].X, path[i].Y); x = path[i].X; y = path[i].Y; }
-            if (left >= RIDE_PATH) g.MountUp();
+            if (left >= RIDE_PATH && g.MountUp()) { Set("Lên ngựa"); return true; }
+            return false;
         }
 
         /// <summary>Nhánh auto chọn: nhánh đặt trong cấu hình nếu phái có nhánh đó, không thì nhánh đầu</summary>
@@ -648,6 +652,8 @@ namespace LacKiem.Bot
             if (q.HaveM <= 0 && f.MpAt > 0 && c.Money >= q.PrM * 12) return "hết " + Economy.POTS["mp"][q.Tm].Name;
             town = World.TownWith(here, "merchant"); if (Chars.BagFree(c) <= 1 && c.Bag.Exists(i => i.Q <= f.SellQ && !KimXa.Is(i) && !VanSuc.Is(i) && !ThoiTrang.Is(i))) return "đầy túi";
             town = World.TownWith(here, "smith"); if (f.RepairAt > 0 && c.Equip.Values().Exists(i => i != null && i.Dur < i.DurMax * f.RepairAt && Items.RepairCost(i) <= c.Money)) return "sửa đồ";
+            // Ngựa đang dùng mệt (độ bền dưới RepairAt, Game.MountWear.cs): về Thợ rèn cho ăn
+            if (f.RepairAt > 0 && g.CurMount != null && g.MountDur(c.Mount) < g.MountDurMax(c.Mount) * f.RepairAt && g.FeedCost(c.Mount) <= c.Money) return "cho ngựa ăn";
             var tq = TownQuest(); if (tq != null) { town = tq.Map; return tq.Label.Substring(0, 1).ToLowerInvariant() + tq.Label.Substring(1); }
             // Việc sư môn: đủ số thì về trả ngay; đưa thư và nhận việc mới thì chờ lúc không còn bước nhiệm vụ nào làm được ngoài bãi
             var sj = SectJob(QuestGoal() == null); if (sj != null) { town = sj.Map; return sj.Label.Substring(0, 1).ToLowerInvariant() + sj.Label.Substring(1); }
@@ -680,7 +686,7 @@ namespace LacKiem.Bot
                 return;
             }
             // Đã về trấn thì sửa luôn mọi món đã mòn mà đủ tiền sửa
-            if (f.RepairAt > 0 && c.Equip.Values().Exists(i => i != null && i.Dur < i.DurMax * 0.95 && Items.RepairCost(i) <= c.Money))
+            if (f.RepairAt > 0 && (c.Equip.Values().Exists(i => i != null && i.Dur < i.DurMax * 0.95 && Items.RepairCost(i) <= c.Money) || (g.CurMount != null && g.MountDur(c.Mount) < g.MountDurMax(c.Mount) * 0.95 && g.FeedCost(c.Mount) <= c.Money)))
             {
                 at("smith", "Sửa đồ", () => { double m0 = c.Money; double n = g.RepairAll(); if (n != 0) g.Log("Sửa " + Js.Num(n) + " món, hết " + Economy.Money(m0 - c.Money) + ".", "bot"); });
                 return;

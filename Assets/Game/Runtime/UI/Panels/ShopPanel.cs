@@ -401,9 +401,12 @@ namespace LacKiem.Runtime.UI
             var r = Row(); r.style.marginBottom = U(1);
             var l = Lbl(label, F(10), Theme.TX3); l.style.flexGrow = 1; l.style.whiteSpace = WhiteSpace.NoWrap; r.Add(l);
             var coin = Coin(shop, U(14)); coin.style.marginRight = U(2); r.Add(coin);
-            var n = Lbl(Fmt.Num(v), F(11), col, true); n.style.whiteSpace = WhiteSpace.NoWrap; r.Add(n);
+            var n = Lbl(Amt(shop, v), F(11), col, true); n.style.whiteSpace = WhiteSpace.NoWrap; r.Add(n);
             return r;
         }
+        /// <summary>Số tiền theo tiền của quầy: quầy trả bằng tiền (chiến mã Dương Môn) in Vàng, Bạc, Đồng; quầy linh thạch in số</summary>
+        static string Amt(ShopDef shop, double v) => shop.Cur == "money" ? Economy.Money(v) : Fmt.Num(v);
+        static string AmtName(ShopDef shop, double v) => shop.Cur == "money" ? Economy.Money(v) : Fmt.Num(v) + " " + shop.CurName;
 
         /// <summary>Cột lật trang ở mép phải lưới: mũi tên lên, "1/3", mũi tên xuống</summary>
         VisualElement Pager(int pages)
@@ -511,7 +514,7 @@ namespace LacKiem.Runtime.UI
             if (d.Price != null)
             {
                 var coin = Coin(shop, U(15)); coin.style.marginRight = U(3); pr.Add(coin);
-                pr.Add(Lbl(Fmt.Num(d.Price.Value) + " " + shop.CurName, F(11), Theme.BON, true));
+                pr.Add(Lbl(AmtName(shop, d.Price.Value), F(11), Theme.BON, true));
             }
             else pr.Add(Lbl("Chưa bán", F(11), Theme.TX3, true));
             sc.Add(pr);
@@ -559,7 +562,7 @@ namespace LacKiem.Runtime.UI
             // Lý do nút đang tắt, hoặc kết quả lần mua vừa rồi
             string msg, mcol;
             if (!string.IsNullOrEmpty(Msg)) { msg = Msg; mcol = Theme.NG; }
-            else if (shortOf) { msg = $"Thiếu {Fmt.Num(total - bal)} {shop.CurName}."; mcol = Theme.NG; }
+            else if (shortOf) { msg = $"Thiếu {AmtName(shop, total - bal)}."; mcol = Theme.NG; }
             else if (why != null) { msg = why; mcol = Theme.NG; }
             else if (!string.IsNullOrEmpty(Note)) { msg = Note; mcol = Theme.OK; }
             else if (!any) { msg = "Bấm dấu cộng ở món muốn mua để đặt số lượng."; mcol = Theme.TX4; }
@@ -596,7 +599,7 @@ namespace LacKiem.Runtime.UI
             if (!g.BuyGoods(shop.Id, lines)) { Fail("Chưa mua được lúc này."); return; }
             double n = 0; foreach (var ln in lines) n += ln.Value;
             qty[tab].Clear();
-            Note = $"Đã mua {Fmt.Num(n)} món, hết {Fmt.Num(total)} {shop.CurName}." + (shop.Locks ? " Món mua ra bị khóa." : "");
+            Note = $"Đã mua {Fmt.Num(n)} món, hết {AmtName(shop, total)}." + (shop.Locks ? " Món mua ra bị khóa." : "");
         }
     }
 }

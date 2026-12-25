@@ -114,6 +114,8 @@ namespace LacKiem.Sim
         double bossId = 0;
         /** RNG riêng cho mòn đồ, để thêm độ bền không làm lệch chuỗi ngẫu nhiên của các đòn đánh */
         readonly Rng wearRng;
+        /// <summary>RNG riêng của mòn ngựa (Game.MountWear.cs), không lệch chuỗi ngẫu nhiên của chiến đấu, mòn đồ</summary>
+        readonly Rng horseRng;
         /** Gieo kháng khống chế (CcResist, Knock): RNG riêng để không lệch chuỗi chiến đấu; chỉ gieo khi mục tiêu có kháng */
         readonly Rng ccRng;
         /// <summary>Gieo phần sát thương có hiệu lực theo chênh cấp (Jx2Combat.LVL_PROB), tách khỏi Rng để không lệch chuỗi ngẫu nhiên chiến đấu</summary>
@@ -155,7 +157,7 @@ namespace LacKiem.Sim
         {
             C = c;
             int s = Js.ToInt32(seed);
-            Rng = new Rng(seed); wearRng = new Rng(s ^ 0x5bd1e995); attrRng = new Rng(s ^ 0x2545f491); wpnRng = new Rng(s ^ 0x6a09e667); procRng = new Rng(s ^ 0x1f83d9ab); qiRng = new Rng(s ^ 0x5be0cd19); qrng = new Rng(s ^ 0x2f6b1c3d); smRng = new Rng(s ^ 0x3c6ef372); smDropRng = new Rng(s ^ 0x1f83d9ab); pouchRng = new Rng(s ^ 0x510e527f); duelRng = new Rng(s ^ 0x1b873593); plantRng = new Rng(s ^ 0x4cf5ad43); bookRng = new Rng(s ^ 0x7137449a); letterRng = new Rng(s ^ 0x2b8e3f1d); ccRng = new Rng(s ^ 0x9b05688c); songRng = new Rng(s ^ 0x5d6a3e1f); curseRng = new Rng(s ^ 0x7a3b9c51); elemRng = new Rng(s ^ 0x3f84d5b5); lvRng = new Rng(s ^ 0x6c8e9cf5); wobRng = new Rng(s ^ 0x1b0c3e7d);
+            Rng = new Rng(seed); wearRng = new Rng(s ^ 0x5bd1e995); attrRng = new Rng(s ^ 0x2545f491); wpnRng = new Rng(s ^ 0x6a09e667); procRng = new Rng(s ^ 0x1f83d9ab); qiRng = new Rng(s ^ 0x5be0cd19); qrng = new Rng(s ^ 0x2f6b1c3d); smRng = new Rng(s ^ 0x3c6ef372); smDropRng = new Rng(s ^ 0x1f83d9ab); pouchRng = new Rng(s ^ 0x510e527f); duelRng = new Rng(s ^ 0x1b873593); plantRng = new Rng(s ^ 0x4cf5ad43); bookRng = new Rng(s ^ 0x7137449a); letterRng = new Rng(s ^ 0x2b8e3f1d); ccRng = new Rng(s ^ 0x9b05688c); songRng = new Rng(s ^ 0x5d6a3e1f); curseRng = new Rng(s ^ 0x7a3b9c51); elemRng = new Rng(s ^ 0x3f84d5b5); lvRng = new Rng(s ^ 0x6c8e9cf5); wobRng = new Rng(s ^ 0x1b0c3e7d); horseRng = new Rng(s ^ 0x4a7c15e3);
             // Nạp save đang ở trấn thì luôn về điểm tới: save cũ lưu tọa độ của trấn 36 × 36 (thanh-tri.md mục 6), mà SAVE_V không đổi
             // Save nhắc tới map không còn trong dữ liệu thì về Lạc Hà Trấn thay vì ném lỗi
             if (c.Map == null || !World.MAP.Has(c.Map)) c.Map = World.HOME;
@@ -216,7 +218,7 @@ namespace LacKiem.Sim
                 Hp = old != null && old.Hp > 0 ? Math.Min(old.Hp, st.HpMax) : st.HpMax, Mp = old != null ? Math.Min(old.Mp, st.MpMax) : st.MpMax, St = st, Buffs = old?.Buffs ?? new List<Buff>(),
                 State = "idle", StateT = 0, CastDur = 0, Path = new List<Pt>(), Target = 0, Look = look, AtkCd = 0, Moved = 0,
             };
-            Mobs = new List<Actor>(); Pets = new List<Actor>(); Drops = new List<Drop>(); Projs = new List<Projectile>(); Zones = new List<Zone>(); respawn = new List<RespawnAt>(); Order = null; Queued = null; pend = null; tails.Clear(); trapGo = null; Meditating = false; Channel = null; NpcGoal = null; bossId = 0; ResetQi(true);
+            Mobs = new List<Actor>(); Pets = new List<Actor>(); Drops = new List<Drop>(); Projs = new List<Projectile>(); Zones = new List<Zone>(); respawn = new List<RespawnAt>(); Order = null; Queued = null; pend = null; tails.Clear(); trapGo = null; Meditating = false; Channel = null; NpcGoal = null; bossId = 0; ResetQi(true); MountLeft = 0; MountTotal = 0;
             Leap = null; leapQ = null;
             for (int i = 0; i < Map.Camps.Count; i++) for (int k = 0; k < World.CAMP_SIZE; k++) Spawn(i);
             PlaceAllies();
@@ -342,6 +344,9 @@ namespace LacKiem.Sim
             PreTick(p, dt); foreach (var a in Mobs) PreTick(a, dt); foreach (var a in Pets) PreTick(a, dt); foreach (var a in Allies) PreTick(a, dt); foreach (var a in Pcs) if (a.Def == null) PreTick(a, dt);
             if (p.State != "dead") TickPlayer(dt);
             if (Meditating) TickMeditate(dt);
+            // Đang lên ngựa (Game.Mount.cs): đếm thanh tiến độ, di chuyển, ra chiêu, bị khống chế thì hủy
+            if (MountLeft > 0) MountTick(dt);
+            MountWearTick(dt);
             // Duyệt theo chỉ số trên mảng chụp lúc bắt đầu: quái gọi thêm trong vòng (boss gọi sói) vẫn được duyệt như for…of của JS
             { var mobs = Mobs; for (int i = 0; i < mobs.Count; i++) TickMob(mobs[i], dt); }
             TickLinhDieu(dt); TickVolley(dt);
@@ -530,10 +535,8 @@ namespace LacKiem.Sim
         double SpeedOf(Actor a)
         {
             double slow = 0; foreach (var b in a.Buffs) slow = Math.Max(slow, b.Slow ?? 0);
-            double v = a.St.Speed * (1 + Mod(a, ModK.Speed)) * (1 - slow);
-            // Đang cưỡi: nhân thêm tốc chạy của ngựa (MountRules.SpeedOf); đi bộ thì giữ nguyên từng số
-            if (a == Player && C.Riding) v *= 1 + RideSpeed;
-            return v;
+            // Tốc chạy của ngựa đang cưỡi đã cộng vào phần trăm tốc chạy trong Stats.Speed (Chars.CalcStats, như engine JX2)
+            return a.St.Speed * (1 + Mod(a, ModK.Speed)) * (1 - slow);
         }
         /// <summary>
         /// Nhịp trôi hồi đòn của quái: 1 trừ mức giảm tốc ra đòn lớn nhất đang dính (Buff.AtkSlow). Chỉ kéo dài quãng nghỉ giữa hai
@@ -608,7 +611,10 @@ namespace LacKiem.Sim
                     if (r == "ok") { sideTo = null; var nx = o.Main ?? BasicId; if (o.Repeat && nx != null) o.Skill = nx; else Order = null; return; }
                     // Vừa tàng hình (bước đầu của Tàn Ảnh Quyết): giữ chiêu này để lần sau hiện ra ra đòn
                     if (r == "hide") { sideTo = null; return; }
-                    if ((r == "cd" || r == "mp" || r == "hp" || r == "silence" || r == "chain" || r == "horse" || r == "weapon" || (r == "qi" && o.Skill != BasicId)) && BasicId != null) o.Skill = BasicId;
+                    // Cưỡi ngự kiếm (không ra chiêu, kể cả đòn thường): bỏ lệnh đánh như server từ chối
+                    if (r == "ride") { Order = null; return; }
+                    // Chiêu sai trạng thái cưỡi (Horse 1 khi cưỡi, Horse 2 khi đi bộ hay ngựa không phải chiến mã Dương Môn) chuyển sang đòn thường
+                    if ((r == "cd" || r == "mp" || r == "hp" || r == "silence" || r == "chain" || r == "horse" || r == "foot" || r == "warhorse" || r == "weapon" || (r == "qi" && o.Skill != BasicId)) && BasicId != null) o.Skill = BasicId;
                     // Võ Tông hết ô giữa lệnh đánh: tự vận tụ khí tới đầy rồi đánh tiếp (bấm lại mục tiêu là thôi vận, đánh bằng ô đang có)
                     else if (r == "qi" && !Gathering) { var gs = GatherSkill; if (gs != null && Cast(gs.Id) == "ok") { Gathering = true; return; } }
                     // Đang múa thì không đánh được (Game.CanCast) nhưng đi được: lệnh đánh thành đi tới mục tiêu cho vùng múa trúng nó

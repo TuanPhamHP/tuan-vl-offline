@@ -13,7 +13,7 @@ namespace LacKiem.Sim
         /// <summary>Số dư tiền của cửa hàng (linh thạch khóa hoặc linh thạch thường); cửa hàng lạ trả 0</summary>
         public double ShopBalance(string shop)
         {
-            var s = Shops.Of(shop); return s == null ? 0 : s.Cur == "lsK" ? C.LsK : C.LsT;
+            var s = Shops.Of(shop); return s == null ? 0 : s.Cur == "lsK" ? C.LsK : s.Cur == "money" ? C.Money : C.LsT;
         }
 
         /// <summary>Số món đang có trong hành trang: locked là phần bị khóa (mua ở Ngự Các khóa), không thì phần tự do</summary>
@@ -62,7 +62,8 @@ namespace LacKiem.Sim
                     double h = GoodsHave(kv.Key, true) + GoodsHave(kv.Key, false);
                     if (h < kv.Value) return "Không đủ " + VanSuc.CostName(kv.Key) + ": cần " + Js.Num(kv.Value) + ", đang có " + Js.Num(h) + ".";
                 }
-            double have = s.Cur == "lsK" ? C.LsK : C.LsT;
+            double have = ShopBalance(shop);
+            if (s.Cur == "money") return cost > have ? "Không đủ tiền: cần " + Economy.Money(cost) + ", đang có " + Economy.Money(have) + "." : null;
             return cost > have ? "Không đủ " + s.CurName + ": cần " + Js.Num(cost) + ", đang có " + Js.Num(have) + "." : null;
         }
 
@@ -91,7 +92,7 @@ namespace LacKiem.Sim
             if (CartCost(shop, lines, out double cost) != null) return false;
             var c = C; var s = Shops.Of(shop);
             if (c.Mats == null) c.Mats = new JsMap<double>();
-            if (s.Cur == "lsK") c.LsK -= cost; else c.LsT -= cost;
+            if (s.Cur == "lsK") c.LsK -= cost; else if (s.Cur == "money") c.Money -= cost; else c.LsT -= cost;
             // Nộp món thêm (Thái Nhất quyển, phụ liệu): món khóa trước, thiếu mới lấy món thường, như các tiền tệ khóa khác của game; điểm
             // Phong Hoa không có phần khóa nên trừ thẳng
             string paid = "";
@@ -112,7 +113,7 @@ namespace LacKiem.Sim
                 what += (what.Length > 0 ? ", " : "") + Js.Num(ln.Value) + " " + ItemLooks.Goods(ln.Key).Name;
             }
             // Tiệm chỉ đổi bằng món (Chiết Xung Xã) thì không ghi "hết 0 linh thạch khóa"
-            string spent = cost > 0 || paid.Length == 0 ? ", hết " + Js.Num(cost) + " " + s.CurName : "";
+            string spent = cost > 0 || paid.Length == 0 ? ", hết " + (s.Cur == "money" ? Economy.Money(cost) : Js.Num(cost) + " " + s.CurName) : "";
             Log("Mua ở " + s.Name + ": " + what + spent + (paid.Length > 0 ? ", nộp " + paid.Substring(2) : "") + (s.Locks ? " (món mua ra bị khóa)." : "."), "good");
             Rev++; return true;
         }

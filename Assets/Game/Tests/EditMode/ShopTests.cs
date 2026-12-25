@@ -128,8 +128,9 @@ namespace LacKiem.Tests
             var nc = Shops.Of(Shops.NGU_CAC); var nk = Shops.Of(Shops.NGU_CAC_KHOA);
             Assert.IsTrue(nc != null && nc.Cur == "lsT" && !nc.Locks && nc.Name == "Ngự Các", "Ngự Các nhận linh thạch thường");
             Assert.IsTrue(nk != null && nk.Cur == "lsK" && nk.Locks && nk.Name == "Ngự Các (khóa)", "Ngự Các khóa nhận linh thạch khóa, hàng bị khóa");
-            // Hai quầy Ngự Các và tiệm danh vọng Chiết Xung Xã của Văn Sức (quầy NPC, VanSucSourceTests kiểm riêng)
-            Assert.AreEqual(3, Shops.ALL.Length);
+            // Hai quầy Ngự Các, tiệm danh vọng Chiết Xung Xã của Văn Sức (quầy NPC, VanSucSourceTests kiểm riêng) và quầy chiến mã Dương Môn
+            // (quầy NPC, MountTests kiểm riêng)
+            Assert.AreEqual(4, Shops.ALL.Length);
             Assert.AreEqual(2, Shops.ALL.Count(x => x.Npc == null), "bảng Ngự Các chỉ hiện quầy không thuộc NPC");
             CollectionAssert.AreEqual(Shops.NGU_CAC_GOODS, System.Array.ConvertAll(nc.Goods, d => d.Id), "Ngự Các bày đúng thứ tự bảng");
             CollectionAssert.AreEqual(Shops.NGU_CAC_GOODS.Concat(Shops.NGU_CAC_QUEST).ToArray(), System.Array.ConvertAll(nk.Goods, d => d.Id), "Ngự Các khóa bày cùng hàng, thêm vật phẩm nhiệm vụ");
@@ -143,7 +144,8 @@ namespace LacKiem.Tests
 
             foreach (var s in Shops.ALL)
             {
-                Assert.IsNotNull(ItemLooks.GOODS_LOOKS[s.CurArt], $"{s.Name}: thiếu icon tiền");
+                // Quầy trả bằng tiền (chiến mã Dương Môn) không có tranh tiền riêng
+                if (s.Cur != "money") Assert.IsNotNull(ItemLooks.GOODS_LOOKS[s.CurArt], $"{s.Name}: thiếu icon tiền");
                 var seen = new HashSet<string>();
                 foreach (var d in s.Goods)
                 {
@@ -168,6 +170,8 @@ namespace LacKiem.Tests
                 // Mật Tịch JX2 (đợt MT1): giá xu ở Ngự Các JX2 × 2
                 ("tu_chan_yeu_quyet", 30), ("tieu_nhan_sam", 60), ("dai_nhan_sam", 180), ("nu_oa_tinh_thach", 2000), ("vo_ngan_thuy", 800),
                 ("ma15", 400), ("ma49", 400), ("ma50", 400), ("ma34", 400), ("ma16", 300), ("ma19", 300), ("ma20", 300),
+                // Bốn Kỳ Lân: ib.txt mục Bách Thú 400 xu × 2
+                ("ma30001", 800), ("ma30002", 800), ("ma30003", 800), ("ma30004", 800),
                 // Tàng Kiếm Anh Hùng Thiếp: 20 xu ở Sứ giả Tàng Kiếm × 2
                 (TangKiem.TICKET, 40),
                 // Túi Kim Xà: 150 xu (VNG 6/2013) × 2

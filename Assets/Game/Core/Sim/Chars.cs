@@ -443,6 +443,12 @@ namespace LacKiem.Sim
                 // Dòng cố định của mẫu JX2 (không lưu trên món, đọc từ mẫu)
                 if (it.T != null) foreach (var f in Jx2Attrs.FixedLive(Jx2Items.Get(it.T))) AddAffix(c, a, p, f);
             }
+            // Thú cưỡi đang cưỡi (docs/thiet-ke/thu-cuoi.md mục 2.3): dòng gốc khác tốc chạy cộng như dòng đồ; tốc chạy của ngựa cộng ngoài trần ở dưới
+            var ride = Mounts.RideOf(c);
+            if (ride != null) foreach (var f in Mounts.LiveBase(ride)) AddAffix(c, a, p, f);
+            // Dòng script gắn thêm khi phát ngựa (Char.MountInfo, Mã Bài 3,403…): tốc chạy cộng ngoài trần, dòng khác như dòng đồ
+            var rline = ride != null && c.MountInfo != null ? c.MountInfo[ride.Id]?.Lines : null; double rideSpd = ride?.SpeedP ?? 0;
+            if (rline != null) { foreach (var f in Mounts.Live(rline)) AddAffix(c, a, p, f); foreach (var l in rline) rideSpd += Mounts.LineSpeed(l); }
             // Văn Sức (Chars.VanSuc.cs): điểm công, thủ ngũ hành, điểm thủ theo cường hóa, thưởng bộ năm món
             VanSucStats(c, equip, a, p, out var eleAtk, out var eleDef);
             // Thưởng bộ đồ (đợt 8): đếm số ô đang mặc món còn hiệu lực của cùng bộ, bật dòng theo Jx2Attrs.SuitOn
@@ -478,6 +484,8 @@ namespace LacKiem.Sim
             {
                 // Chiêu kiểu cũ nhân số liệu với tầng; chiêu kiểu mới lấy số đúng cấp (Skills.At). Chiêu của nhánh khác không có tác dụng
                 var sk = Skills.SKILL[kv.Key]; if (sk?.Passive == null || !Skills.InUse(sk, c.Sect, c.Branch)) continue;
+                // Ngự Mã Thuật (horse_limit 2): chỉ có tác dụng khi đang cưỡi (phần phòng ngự theo bậc ngựa cộng ở dưới)
+                if (kv.Key == MountRules.HORSE_SKILL && ride == null) continue;
                 // Bị động theo loại vũ khí (đao pháp, côn pháp): chỉ có tác dụng khi đang cầm đúng loại
                 if (!string.IsNullOrEmpty(sk.Weapon) && equip["weapon"]?.WeaponType != sk.Weapon) continue;
                 bool nw = Skills.IsNew(sk); double lv = nw ? 1 : kv.Value; var at = nw ? Skills.At(sk, kv.Value) : sk; var ps = at.Passive;
@@ -499,6 +507,9 @@ namespace LacKiem.Sim
                         (pk5 ??= new double[Skills.K_STATS.Length * 5])[st * 5 + JX2_ATTR[ai]] += e.Value * lv;
                     }
             }
+            // Ngự Mã Thuật khi cưỡi (state_horse_armor_add + state_horse_armor_add_lvl_enhance / 100 × bậc ngựa): cộng vào hộ giáp ngoại, nội công
+            if (ride != null && c.Skills[MountRules.HORSE_SKILL] > 0 && Skills.SKILL[MountRules.HORSE_SKILL] is SkillDef hsk && Skills.InUse(hsk, c.Sect, c.Branch))
+            { double ha = MountRules.HorseArmor(c.Skills[MountRules.HORSE_SKILL], ride.Tier); p.PArmor += ha; p.MArmor += ha; }
             // Cộng dồn phần tuyến tính và số điểm vào từng đường tiệm cận theo bảng ATTRS
             var lin = new double[LIN_KEYS.Length];
             var cp = new double[CURVE_KEYS.Length];
@@ -530,7 +541,8 @@ namespace LacKiem.Sim
             double burstK = 0;
             if (bk != null) foreach (var (k5, cap) in bk) burstK += Math.Min(cap, k5[0] * str + k5[1] * dex + k5[2] * ene + k5[3] * vit + k5[4] * obs);
             double burst = Math.Min(CAPS.Haste, p.Burst + burstK);
-            double speed = Math.Min(CAPS.Speed, p.Speed) + (tt ? Tt("speed") : 0);
+            // Tốc chạy của ngựa cộng vào phần trăm tốc chạy như engine (Run × (100 + %tốc)/100), ngoài trần CAPS.Speed của đồ, chiêu
+            double speed = Math.Min(CAPS.Speed, p.Speed) + (tt ? Tt("speed") : 0) + rideSpd;
             // Đan Tiểu Thế Giới (tieu-the-gioi.md mục 5): phần trăm vĩnh viễn nhân vào chỉ số cuối, mỗi chỉ số tối đa TheLuc.PILL_CAP
             var pill = c.TheLuc?.Pill;
             double PillK(string k) => pill == null ? 1 : 1 + Math.Min(TheLuc.PILL_CAP, Math.Max(0, pill[k]));

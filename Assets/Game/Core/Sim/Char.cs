@@ -102,6 +102,14 @@ namespace LacKiem.Sim
     }
 
     /// <summary>PK của người chơi (giang hồ vòng 6, save bản 23): chế độ (Game.PK_MODES); điểm PK 0..GiangHo.PK_MAX; cừu nhân (id bot đã giết người chơi)</summary>
+    /// <summary>Một dòng của Char.MountInfo: giờ hết hạn (ms theo Char.Epoch, null là vĩnh viễn), độ bền đang có (null là đầy), dòng "mã:cấp" gắn thêm</summary>
+    public class MountTag
+    {
+        public double? Exp;
+        public double? Dur;
+        public List<string> Lines;
+    }
+
     public class PkState
     {
         public string Mode;
@@ -266,6 +274,11 @@ namespace LacKiem.Sim
         public string Mount;
         /// <summary>Đang cưỡi con ở ô thú cưỡi</summary>
         public bool Riding;
+        /// <summary>
+        /// Hạn dùng, độ bền, dòng script gắn thêm của từng thú cưỡi theo id (docs/thiet-ke/thu-cuoi.md mục 3.3, Game.MountWear.cs); con không có
+        /// dòng là vĩnh viễn, đầy độ bền. Null khi không con nào có dòng (save cũ không có trường này, không đổi SAVE_V)
+        /// </summary>
+        public JsMap<MountTag> MountInfo;
         /// <summary>Mật tịch đang sở hữu (save bản 20) và cuốn đang mang ở ô Mật tịch (Book.Id, 0 là ô trống)</summary>
         public List<Book> Books;
         public double BookOn;

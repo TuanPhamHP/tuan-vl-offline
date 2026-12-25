@@ -209,7 +209,9 @@ namespace LacKiem.Runtime
             // Cầm khúc ngồi tấu (Game.Playing) và vũ đạo (Game.Dancing; vùng của cầm khúc cũng mang Dance nên chỉ lấy khi không tấu)
             string song = g.Playing;
             int leap = LeapPhase(g, a, pos, out float lk);
-            DrawAs(a, pos, dt, talking, g.C.Sect, g.C.Equip?["weapon"], g.Riding, g.CurMount?.Model, g.CombatT < 4, song, song == null ? g.Dancing : null, leap, lk, g.Leap);
+            // Thú cưỡi đặc biệt ẩn vũ khí khi cưỡi (bảng 0f0d83de HideWeapon); ngựa vẽ bằng kiểu ngựa đã nhập (MountDef.Draw)
+            var mount = g.Riding ? g.CurMount : null; var wpn = mount?.HideWeapon == true ? null : g.C.Equip?["weapon"];
+            DrawAs(a, pos, dt, talking, g.C.Sect, wpn, g.Riding, g.CurMount?.Draw, g.CombatT < 4, song, song == null ? g.Dancing : null, leap, lk, g.Leap);
         }
 
         /// <summary>Nhấc người lên giữa cú khinh công: phần chiều cao người ở giữa quãng bay (ước lượng, soi hình rồi chỉnh)</summary>

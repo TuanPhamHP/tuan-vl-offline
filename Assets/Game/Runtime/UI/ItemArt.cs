@@ -292,7 +292,8 @@ namespace LacKiem.Runtime.UI
         public static Texture2D LinhThach => Get("linh_thach", true);
         public static Texture2D LinhThachKhoa => Get("linh_thach_khoa", true);
         /// <summary>Icon tiền theo mã tiền của cửa hàng (ShopDef.Cur): "lsK" là linh thạch khóa, còn lại là linh thạch thường</summary>
-        public static Texture2D Coin(string cur) => cur == "lsK" ? LinhThachKhoa : LinhThach;
+        /// <summary>Icon tiền của quầy; quầy trả bằng tiền ("money", chiến mã Dương Môn) không có tranh riêng nên null (ShopPanel vẽ chấm màu)</summary>
+        public static Texture2D Coin(string cur) => cur == "lsK" ? LinhThachKhoa : cur == "money" ? null : LinhThach;
 
         /// <summary>Icon kinh nghiệm (bình ngọc lục có khói linh khí) cho ô thưởng: bản 512 px hoặc bản 128 px</summary>
         public static Texture2D KinhNghiem(bool small) => Get("kinh_nghiem", small);

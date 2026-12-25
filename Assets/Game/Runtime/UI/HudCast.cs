@@ -56,9 +56,18 @@ namespace LacKiem.Runtime
             {
                 // Vũ đạo đang múa (SkillDef.Dance, tự dừng khi hết thời gian JX2; chủ dự án 23/12/2026 muốn biết còn bao lâu): thanh tím
                 // rút dần theo thời gian còn lại của vùng múa, ghi số giây
+                // Lên ngựa (Game.Mount.cs: 9000 / (100 + tốc lên ngựa) khung): thanh vàng "Thú cưỡi" đầy dần (chuỗi client LOC_G_PROGRESS_DESC_6)
                 Zone dz = null;
-                foreach (var z in g.Zones) if (z.Friendly && z.Skill != null && z.Skill.Dance && z.Owner == p.Id && z.Dur > 0) { dz = z; break; }
-                if (dz != null)
+                if (!g.Mounting) foreach (var z in g.Zones) if (z.Friendly && z.Skill != null && z.Skill.Dance && z.Owner == p.Id && z.Dur > 0) { dz = z; break; }
+                if (g.Mounting && g.MountTotal > 0)
+                {
+                    if (castKey != "mount") { castKey = "mount"; castPct = -1; castBox.style.display = DisplayStyle.Flex; castFill.style.backgroundColor = T("#e0b050"); }
+                    float k = Mathf.Clamp01(1 - Mathf.Max(0f, (float)(g.MountLeft - al * App.DT)) / (float)g.MountTotal);
+                    castFill.style.width = Length.Percent(k * 100);
+                    int pct = Mathf.RoundToInt(k * 100);
+                    if (pct != castPct) { castPct = pct; castTxt.text = $"Thú cưỡi ({pct}%)"; }
+                }
+                else if (dz != null)
                 {
                     string key = "dance:" + dz.Skill.Id;
                     if (castKey != key) { castKey = key; castPct = -1; castBox.style.display = DisplayStyle.Flex; castFill.style.backgroundColor = T("#b06cff"); }

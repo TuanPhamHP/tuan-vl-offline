@@ -108,6 +108,8 @@ namespace LacKiem.Data
             // Mật Tịch JX2 (đợt MT1): đồ tu luyện, tháo yếu quyết
             "tu_chan_yeu_quyet", "tieu_nhan_sam", "dai_nhan_sam", "nu_oa_tinh_thach", "vo_ngan_thuy",
             "ma15", "ma49", "ma50", "ma16", "ma19", "ma20", "ma34",
+            // Kim, Thủy, Ngọc, Hỏa Kỳ Lân (ib.txt mục Bách Thú 400 xu, không hạn dùng; cưỡi được khi đã chuyển sinh, docs/thiet-ke/thu-cuoi.md mục 4)
+            "ma30001", "ma30002", "ma30003", "ma30004",
             // Tàng Kiếm Sơn Trang: lượt thứ hai trở đi trong ngày nộp một thiếp (Data/TangKiem.cs)
             TangKiem.TICKET,
             // Kim Xà: Túi Trang Bị Kim Xà Cuồng Vũ, VNG bán ở Ngự Các lúc ra mắt (docs/thiet-ke/kim-xa.md mục 4)
@@ -134,6 +136,7 @@ namespace LacKiem.Data
             [Economy.PILL_DAI] = 16, ["mo_rong_ruong"] = 1000, [GiangHo.PK_PILL] = 100,
             ["tu_chan_yeu_quyet"] = 15, ["tieu_nhan_sam"] = 30, ["dai_nhan_sam"] = 90, ["nu_oa_tinh_thach"] = 1000, ["vo_ngan_thuy"] = 400,
             ["ma15"] = 200, ["ma49"] = 200, ["ma50"] = 200, ["ma34"] = 200, ["ma16"] = 150, ["ma19"] = 150, ["ma20"] = 150,
+            ["ma30001"] = 400, ["ma30002"] = 400, ["ma30003"] = 400, ["ma30004"] = 400,
             // Sứ giả Tàng Kiếm bán 1 Anh Hùng Thiếp lấy 20 Vật phẩm Xu (TKH:3539-3547)
             [TangKiem.TICKET] = 20,
             // Hoàng Kim Đại Hồng Bao (trống) 20 xu (ib.txt dòng 147)
@@ -188,7 +191,25 @@ namespace LacKiem.Data
             // danh vọng Chiết Xung Xã, giá Thái Nhất quyển và phụ liệu đúng equip_shop 3079 (ShopGood.Cost, không tốn linh thạch khóa), món mua ra bị khóa
             new ShopDef { Id = VanSuc.SHOP, Name = "Chiết Xung Xã", Cur = "lsK", CurName = "linh thạch khóa", CurArt = "linh_thach_khoa", Locks = true, Goods = VanSuc.ShopGoods(),
                 Npc = VanSuc.ROLE, Tabs = VanSuc.SHOP_TABS, Tab = VanSuc.ShopTab },
+            // Chiến mã Dương Môn (docs/thiet-ke/thu-cuoi.md mục 4): cửa hàng 51 của Dương Bài Phong ở Thiên Ba Dương Phủ (goods.txt 1085, 1370,
+            // 1373); game chưa có map đó nên bày ở Sứ giả môn phái [Đ], trả bằng tiền, chỉ đệ tử Dương Gia mua được
+            new ShopDef { Id = DUONG_MA, Name = "Chiến mã Dương Môn", Cur = "money", CurName = "đồng", CurArt = "tien", Locks = false, Goods = DuongMa(),
+                Npc = SectTasks.ROLE, Tabs = new[] { "Chiến mã" }, Tab = _ => "Chiến mã" },
         };
+        /// <summary>Quầy chiến mã Dương Môn (Dương Bài Phong, cửa hàng 51 của JX2)</summary>
+        public const string DUONG_MA = "duong_ma";
+        /// <summary>
+        /// Giá JX2 của cửa hàng 51 theo đồng JX2 (10 lượng, 10 vàng, 500 vàng), × 10,24 sang Đồng như Jx2Shops (1 lượng JX2 = 1 Bạc):
+        /// Chiến mã sơ cấp 10.240, Chiến mã cao cấp 1.024.000, Tướng quân chiến mã 51.200.000
+        /// </summary>
+        static ShopGood[] DuongMa()
+        {
+            // Mảng cục bộ: hàm chạy trong lúc dựng ALL, trước các trường tĩnh khai báo sau ALL
+            var jx = new (string Id, double Jx)[] { ("ma10", 1000), ("ma22", 100000), ("ma23", 5000000) };
+            var r = new ShopGood[jx.Length];
+            for (int i = 0; i < r.Length; i++) r[i] = new ShopGood { Id = jx[i].Id, Price = System.Math.Round(jx[i].Jx * 10.24) };
+            return r;
+        }
 
         /// <summary>Các mục của quầy (tab ở bảng cửa hàng): mục riêng của quầy, không có thì mục của Ngự Các</summary>
         public static string[] TabsOf(ShopDef s) => s?.Tabs ?? NGU_CAC_TABS;

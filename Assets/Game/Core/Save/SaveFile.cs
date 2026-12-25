@@ -506,6 +506,25 @@ namespace LacKiem.Save
             if (!seen.Contains(id)) id = "";
             c["mount"] = id;
             var r = c["riding"]; c["riding"] = id != "" && r != null && r.Type == JTokenType.Boolean && r.Value<bool>();
+            // Hạn dùng, độ bền, dòng thêm theo id (docs/thiet-ke/thu-cuoi.md mục 3.3): không phải object thì bỏ; bỏ dòng của con không có
+            // trong danh sách, trường sai kiểu, dòng "mã:cấp" lạ; độ bền âm về 0; không còn gì thì bỏ cả trường
+            if (Nullish(c["mountInfo"])) { c.Remove("mountInfo"); return; }
+            if (!(c["mountInfo"] is JObject mi)) { c.Remove("mountInfo"); return; }
+            foreach (var pr in new List<JProperty>(mi.Properties()))
+            {
+                if (!seen.Contains(pr.Name) || !(pr.Value is JObject o)) { pr.Remove(); continue; }
+                foreach (var k in new[] { "exp", "dur" }) if (!Nullish(o[k]) && !IsNum(o[k])) o.Remove(k);
+                if (IsNum(o["dur"]) && o["dur"].Value<double>() < 0) o["dur"] = 0.0;
+                if (!Nullish(o["lines"]))
+                {
+                    var keepL = new JArray();
+                    if (o["lines"] is JArray la) foreach (var t in la) if (t.Type == JTokenType.String && Mounts.SplitLine(t.Value<string>(), out _, out _)) keepL.Add(t);
+                    if (keepL.Count > 0) o["lines"] = keepL; else o.Remove("lines");
+                }
+                foreach (var k in new List<string> { "exp", "dur", "lines" }) if (Nullish(o[k])) o.Remove(k);
+                if (!o.HasValues) pr.Remove();
+            }
+            if (!mi.HasValues) c.Remove("mountInfo");
         }
         static void V11to12(JObject c) { c["sumon"] = Json.ParseTree(Json.Stringify(Chars.NewSumon())); c["v"] = 12.0; }
         /// <summary>

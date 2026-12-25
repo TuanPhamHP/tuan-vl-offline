@@ -183,6 +183,9 @@ namespace LacKiem.Sim
             var k = Economy.RebirthCost(c.Rebirth); c.Money -= k.Money; c.LsT -= k.LsT; c.Mats["loiLuanHoi"] = c.Mats["loiLuanHoi"] - k.Core;
             c.Rebirth++; c.Lvl = Economy.REBIRTH_START; c.Xp = 0; c.Attr = Chars.EmptyAttr(); c.AttrPts = Chars.TotalPotential(Economy.REBIRTH_START, c.Rebirth) + TlAttrBonus();
             GrantMounts(false); Refresh(); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax;
+            // Ngựa chuyển sinh (define_reborn.lua, 30 ngày): Niên thú, Bạch Hổ, Hắc Hổ, phi kiếm, Long Mã, Cửu Vĩ Tuyết Hồ theo lần trùng sinh
+            var rh = MountRules.RebirthHorse(c.Rebirth);
+            if (rh != null && GainMountTimed(rh, MountRules.REBIRTH_HORSE_DAYS * 86400)) Log("Nhận thú cưỡi " + Mounts.Get(rh).Name + " (" + Js.Num(MountRules.REBIRTH_HORSE_DAYS) + " ngày).", "good");
             Emit(new RebirthEvent { N = c.Rebirth }); Log("Trùng sinh lần " + Js.Num(c.Rebirth) + ". Về cấp " + Js.Num(Economy.REBIRTH_START) + ", có " + Js.Num(c.AttrPts) + " điểm tiềm năng; lên cấp nhận điểm theo bảng chuyển sinh " + Js.Num(Math.Min(5, c.Rebirth)) + " của JX2.", "good");
             Rev++; return true;
         }
@@ -205,8 +208,9 @@ namespace LacKiem.Sim
             // Nút thử (test) tự mặc bộ đồ thử cùng cấp nên giữ vũ khí bái sư như cũ, không tặng bộ sư môn 1
             if (test || !GiveSectSet()) GiveSectWeapon(Rng, wpnRng);
             foreach (var qid in c.Quests.Keys()) if (Qstep(qid)?.Kind == "sect") Advance(qid);
-            // Phái có ngựa thưởng (Dương Gia): nhận ngựa và lên ngựa luôn, vì chiêu của phái chỉ đánh được khi cưỡi
-            GrantMounts(true); if (Mounts.LadderOf(id) != null) MountUp();
+            // Phái có ngựa tặng (Dương Gia, server phát Chiến mã sơ cấp lúc nhập hệ phái): nhận ngựa và ngồi sẵn trên ngựa, vì chiêu của
+            // phái chỉ đánh được khi cưỡi
+            GrantMounts(true); if (Mounts.LadderOf(id) != null) RideNow();
             Player.Look = Chars.LookOf(c); Order = null; Queued = null; Refresh();
             var bn = Skills.Branch(id, branch)?.Name;
             Emit(new SectEvent { Id = id }); Log("Bái sư nhập môn " + Skills.SECTS[id].Name + (bn != null ? ", theo nhánh " + bn : "") + ". Tiềm năng được trả lại để cộng theo đường của phái.", "good");
@@ -465,7 +469,7 @@ namespace LacKiem.Sim
             var c = C; double k = Items.RepairCost(it); if (!Near("smith") || !Tr(k) || c.Money < k) return false;
             bool broken = it.Dur <= 0; c.Money -= k; it.Dur = it.DurMax; if (broken) Refresh(); Rev++; return true;
         }
-        public double RepairAll() { double n = 0; foreach (var it in C.Equip.Values()) if (it != null && Tr(Items.RepairCost(it)) && Repair(it)) n++; return n; }
+        public double RepairAll() { double n = 0; foreach (var it in C.Equip.Values()) if (it != null && Tr(Items.RepairCost(it)) && Repair(it)) n++; return n + FeedAll(); }
         /** Bán ở mọi nơi (chủ dự án 23/12/2026: bán hàng loạt ngay trong Túi đồ); bot vẫn chỉ bán khi tới chỗ thương nhân. Ngoại trang không bán được (thoi-trang.md mục 2) */
         public bool Sell(Item it) { int i = C.Bag.IndexOf(it); if (i < 0 || ThoiTrang.Is(it)) return false; C.Bag.RemoveAt(i); C.Money += Items.SellPrice(it); Rev++; return true; }
         /** Phân giải làm được ở mọi nơi để bot không phải chạy về quá nhiều */
@@ -647,7 +651,7 @@ namespace LacKiem.Sim
             if (cur != null) for (int i = 0; i < wts.Count; i++) if (wts[i] == cur.WeaponType) { fit = true; break; }
             if (wts.Count > 0 && !fit) c.Equip["weapon"] = NewItem(new Rng(0x7e57), c.NextId++, sect, c.Lvl, 2, "weapon", null, wts[0]);
             // Thử nhánh có chiêu chỉ đánh khi cưỡi (Dương Gia): nhận tạm ngựa thưởng của phái và lên ngựa; thoát thử là trả lại như cũ
-            GrantMounts(false); if (HorseSkills) MountUp(); else Dismount();
+            GrantMounts(false); if (HorseSkills) RideNow(); else ForceDismount();
             Cds = new JsMap<double>(); Order = null; Queued = null; Player.Look = Chars.LookOf(c); Refresh(); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax;
             if (!Mobs.Exists(m => m.Def?.Id == "honhan" && m.Hp > 0)) CallDummies();
             BarFill();

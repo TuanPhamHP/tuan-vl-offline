@@ -345,8 +345,9 @@ namespace LacKiem.Runtime
             if (st == "lock") { Hud.Toast(g.C.Lvl >= s.Unlock ? $"Chưa học {s.Name}. Mở bảng Võ công để học." : $"{s.Name} học được từ cấp {s.Unlock}."); return; }
             if (st == "mp") { Hud.Toast("Không đủ nội lực."); return; }
             if (st == "weapon") { Hud.Toast($"Không cầm vũ khí hợp phái ({Chars.WeaponTypeNames(g.C)}) nên không thi triển được {s.Name}."); return; }
-            // Chiêu chỉ đánh khi cưỡi (Dương Gia) mà không có ngựa cưỡi được; có ngựa thì lõi tự lên ngựa khi tung (Game.Mount.cs)
-            if (st == "horse") { Hud.Toast($"{s.Name} phải cưỡi ngựa mới đánh được. Chưa có thú cưỡi dùng được."); return; }
+            // Luật chiêu theo ngựa (Game.Mount.cs, chuỗi của engine JX2): chiêu Horse 1 khi cưỡi, Horse 2 khi đi bộ hay không cưỡi chiến mã
+            // Dương Môn, cưỡi ngự kiếm; server từ chối, không tự lên, xuống ngựa
+            if (st == "horse" || st == "foot" || st == "warhorse" || st == "ride") { Hud.Toast(Game.HorseMsg(st)); return; }
             if (st == "cd") return;
             // Võ Tông (vo-tong.md mục 5.1): thiếu ô, lỡ nhịp nối chiêu, hoặc chưa ra chiêu tầng dưới
             if (st == "qi") { Hud.Toast($"Tràng hạt chưa đủ, cần {s.Qi} hạt. Ngồi vận công đi đã."); Hud.QiDeny(s.Id, true); return; }
@@ -430,6 +431,19 @@ namespace LacKiem.Runtime
             if (r == "lock") Hud.Toast("Đang bị khống chế, không thi triển được khinh công.");
             else if (r == "far") Hud.Toast("Vướng vật cản, không nhảy được.");
             else if (r == "stamina") Hud.Toast("Thể lực không đủ, không thi triển được khinh công.");
+            // Chuỗi engine LOC_G_NPC_RIDE_1: đang cưỡi thì server từ chối khinh công, không tự xuống ngựa
+            else if (r == "horse") Hud.Toast("Đang cưỡi ngựa, không thể sử dụng khinh công!");
+        }
+
+        /// <summary>Phím H, nút thú cưỡi: lên ngựa (đứng yên vài giây), xuống ngựa, hay thôi lượt lên ngựa đang chạy; không được thì báo lý do</summary>
+        public void RideKey()
+        {
+            var g = G; if (g == null) return;
+            B.Yield();
+            if (g.Mounting) { g.StopMount(); return; }
+            var w = g.Riding ? g.DismountWhy() : g.MountUpWhy();
+            if (w != null) { Hud.Toast(w); return; }
+            if (g.Riding) g.Dismount(); else g.MountUp();
         }
 
         /// <summary>Người chơi tự di chuyển lúc đang niệm ấn thì ngắt niệm (vẫn mất nội lực và tính hồi chiêu); đòn thường không ngắt</summary>
@@ -559,6 +573,8 @@ namespace LacKiem.Runtime
                 if (kb.digit1Key.wasPressedThisFrame) Pot("hp");
                 if (kb.digit2Key.wasPressedThisFrame) Pot("mp");
                 if (kb.spaceKey.wasPressedThisFrame) ToggleBot();
+                // H: lên, xuống ngựa (đang lên thì thôi)
+                if (kb.hKey.wasPressedThisFrame) RideKey();
                 // Khinh công: nhảy về phía con trỏ chuột trên đất (xa hơn tầm thì nhảy hết tầm), chuột trên giao diện thì theo hướng quay mặt
                 if (kb.vKey.wasPressedThisFrame)
                 {

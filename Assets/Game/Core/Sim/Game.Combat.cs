@@ -12,7 +12,7 @@ namespace LacKiem.Sim
         public double SkillLv(string id) => C.Skills[id] + TranBonus(id);
         /// <summary>
         /// 'ok' | 'cd' | 'mp' | 'lock' | 'qi' (thiếu ô tụ khí) | 'chain' (chưa tới tầng, cửa sổ nối chiêu chưa mở hoặc đã hết) |
-        /// 'horse' (chiêu chỉ đánh khi cưỡi mà không có ngựa cưỡi được; có ngựa thì ra đòn tự lên ngựa, xem HorseFor)
+        /// 'horse' | 'warhorse' | 'foot' | 'ride' (luật chiêu theo ngựa, Game.HorseRule: server từ chối, không tự lên, xuống ngựa)
         /// </summary>
         public string CanCast(string id)
         {
@@ -25,7 +25,7 @@ namespace LacKiem.Sim
             // Đang múa (vũ đạo Thúy Yên, chủ dự án: chiêu múa phải múa suốt thời gian chiêu): đi được nhưng không đánh thường, không ra chiêu
             // khác; điệu khác (múa điệu mới thì điệu cũ dừng) và chiêu ngưng điệu (Đoạn Vân Quyết) vẫn tung được
             if (!sd.Dance && !sd.DanceBuff && Dancing != null) return "busy";
-            if (sd.Horse == 2 && !Riding && !CanRide) return "horse";
+            var hr = HorseRule(sd); if (hr != null) return hr;
             // Không cầm vũ khí hợp phái thì không thi triển được chiêu, chỉ đánh thường (chủ dự án 24/12/2026); Thử võ công thì bỏ qua
             if (Testing == null && id != BasicId && !Chars.Armed(C)) return "weapon";
             if (Tr(Cds[id])) return "cd";
@@ -75,7 +75,6 @@ namespace LacKiem.Sim
                         if (d < bd && ClearLine(p.X, p.Y, m.X, m.Y, 0.05)) { bd = d; aim = m; }
                     }
                 if (aim != null) p.Dir = JsMath.Atan2(aim.Y - p.Y, aim.X - p.X);
-                HorseFor(sd);
                 Begin(id, sd, 0, p.X + JsMath.Cos(p.Dir) * sd.Range, p.Y + JsMath.Sin(p.Dir) * sd.Range); return "ok";
             }
             if (t != null && sd.Kind != "buff" && sd.Kind != "heal" && sd.Kind != "summon" && !sd.Trap)
@@ -89,7 +88,6 @@ namespace LacKiem.Sim
                 if (Dist(p.X, p.Y, t.X, t.Y) - t.R * 0.6 > Skills.TrapReach(sd)) return "far";
                 p.Dir = JsMath.Atan2(t.Y - p.Y, t.X - p.X);
             }
-            HorseFor(sd);
             Begin(id, sd, t?.Id ?? 0, t?.X ?? p.X, t?.Y ?? p.Y);
             if (t != null && sd.Trap) pend.Aim = true;
             return "ok";
@@ -184,7 +182,6 @@ namespace LacKiem.Sim
             if (d > sd.Range) { x = p.X + dx / d * sd.Range; y = p.Y + dy / d * sd.Range; }
             p.Dir = JsMath.Atan2(dy, dx);
             Order = null; Queued = null; NpcGoal = null; trapGo = null;
-            HorseFor(sd);
             Begin(id, sd, 0, x, y); return "ok";
         }
         /// <summary>Phát các nhịp sau động tác tới mốc (Game.Tail): đòn nhiều nhịp theo Beat.At, đòn một nhịp theo Impact; hết nhịp thì bỏ</summary>
@@ -235,7 +232,6 @@ namespace LacKiem.Sim
             var p = Player; if (p.State == "cast" || p.State == "leap" || p.State == "dead" || Channel != null) return "busy";
             var r = CanCast(id); if (r != "ok") return r; var sd = SkillAt(id);
             if (Dist(p.X, p.Y, x, y) > 1e-6) p.Dir = JsMath.Atan2(y - p.Y, x - p.X);
-            HorseFor(sd);
             Begin(id, sd, 0, x, y); pend.Aim = true; return "ok";
         }
         /// <summary>
@@ -897,7 +893,7 @@ namespace LacKiem.Sim
             // Trong trận lôi đài đồ không mòn (và không gọi wearRng, để chuỗi mòn đồ ngoài trận không đổi)
             if (Duel != null) { }
             else if (src == Player) Wear("weapon", Economy.REPAIR.WeaponWear);
-            else if (dst == Player) Wear(wearRng.Pick(WORN), Economy.REPAIR.ArmorWear);
+            else if (dst == Player) { Wear(wearRng.Pick(WORN), Economy.REPAIR.ArmorWear); MountHit(); }
             if (src == Player)
             {
                 if (Tr(src.St.Leech)) src.Hp = Math.Min(src.St.HpMax, src.Hp + d * src.St.Leech);

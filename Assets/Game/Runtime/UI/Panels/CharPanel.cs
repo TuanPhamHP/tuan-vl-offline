@@ -785,7 +785,7 @@ namespace LacKiem.Runtime.UI
         Button MountCell(Game g, float size) => MountUi.Cell(g, sel == MountUi.SLOT, () =>
         {
             Msg = null; Note = null;
-            if (g.CurMount == null) { sel = null; Note = Skills.SECTS[g.C.Sect] != null && Mounts.LadderOf(g.C.Sect) != null ? "Đủ cấp bái sư thì phái tặng chiến mã." : "Chưa có thú cưỡi. Mua ngựa ở Thương nhân trong thành."; }
+            if (g.CurMount == null) { sel = null; Note = Mounts.LadderOf(g.C.Sect) != null ? "Chưa có thú cưỡi. Chiến mã Dương Môn mua ở Sứ giả môn phái." : "Chưa có thú cưỡi. Ngựa bán ở Ngự Các, mục Bách Thú."; }
             else sel = sel == MountUi.SLOT ? null : MountUi.SLOT;
             Host.Refresh();
         }, size);
@@ -793,8 +793,10 @@ namespace LacKiem.Runtime.UI
         /// <summary>Nút Lên ngựa hoặc Xuống ngựa và Đóng thẻ của thẻ ngựa</summary>
         Button[] MountActs(Game g)
         {
-            var toggle = g.Riding ? GearUi.BtnSub("Xuống ngựa", Act(() => { if (!g.Dismount()) Fail("Không xuống ngựa được."); }))
-                : GearUi.BtnMain("Lên ngựa", Act(() => { if (!g.MountUp()) Fail(g.Dead ? "Đang trọng thương." : g.MountWhy(g.C.Mount) ?? "Không lên ngựa được."); }));
+            // Lên ngựa mất vài giây đứng yên (thanh tiến độ "Thú cưỡi" giữa màn hình), bấm lại thì thôi; xuống ngựa tức thì (Game.Mount.cs)
+            var toggle = g.Mounting ? GearUi.BtnSub("Thôi lên ngựa", Act(() => g.StopMount()))
+                : g.Riding ? GearUi.BtnSub("Xuống ngựa", Act(() => { var w = g.DismountWhy(); if (w != null || !g.Dismount()) Fail(w ?? "Không xuống ngựa được."); }))
+                : GearUi.BtnMain("Lên ngựa", Act(() => { var w = g.MountUpWhy(); if (w != null || !g.MountUp()) Fail(w ?? "Không lên ngựa được."); }));
             var shut = GearUi.BtnSub("Đóng thẻ", () => { sel = null; Msg = null; Note = null; Host.Refresh(); });
             return new[] { toggle, shut };
         }

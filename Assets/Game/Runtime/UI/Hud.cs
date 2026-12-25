@@ -668,6 +668,9 @@ namespace LacKiem.Runtime
                 }
                 // Nhiệm vụ sư môn: sứ giả môn phái ở mỗi thành, và Sứ giả Tịch Phong sau khi đã nhập môn
                 if (SectTasks.IsEnvoy(n) && (n.Role == SectTasks.ROLE || g.SectTaskOpen)) SectTaskBox(g, body, Say);
+                // Quầy chiến mã Dương Môn (cửa hàng 51 của Dương Bài Phong, game bày ở Sứ giả môn phái; docs/thiet-ke/thu-cuoi.md mục 4)
+                if (n.Role == SectTasks.ROLE && c.Sect == "duonggia")
+                    body.Add(Btn("Chiến mã Dương Môn", () => { CloseNpc(); ShopPanel.Only = Shops.DUONG_MA; Panels?.Open("shop-linh"); }, "#3a2a1a"));
                 // Báo danh chiến trường ở Biện Kinh (ChienTruong.SIGNUP_*): chọn phe lần đầu theo phe của NPC, báo danh vào trận; đổi thưởng ở nút cửa hàng
                 var camp = ChienTruong.CampOfNpc(npcId);
                 if (camp != null)

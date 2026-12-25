@@ -10,7 +10,8 @@ namespace LacKiem.Runtime.UI
 {
     /// <summary>
     /// Ô thú cưỡi và thẻ ngựa (Core/Sim/Game.Mount.cs) theo kiểu ô trang bị, thẻ đồ của GearUi: icon ngựa gốc JX2 (spr đổi ra PNG ở
-    /// Resources/Icons/Mounts/), viền màu theo bậc ngựa, dấu "Đang cưỡi". Thẻ ghi bậc, cấp, phái được cưỡi, tốc chạy thêm, lời gốc của JX2.
+    /// Resources/Icons/Mounts/, khóa h&lt;mã băm&gt; do gen_horses.py bung), viền màu theo bậc ngựa, dấu "Đang cưỡi" hay "Lên ngựa". Thẻ ghi bậc,
+    /// cấp, phái được cưỡi, tốc chạy, dòng khi cưỡi, độ bền, hạn dùng, lời gốc của JX2.
     /// Chỉ đọc state và gọi lệnh của Game.
     /// </summary>
     static class MountUi
@@ -47,7 +48,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Ô thú cưỡi: ô trống hiện chữ "Thú cưỡi" mờ; có ngựa thì icon trong viền màu bậc, đang cưỡi thì viền màu nhấn và chữ nhỏ ở đáy</summary>
         public static Button Cell(Game g, bool sel, Action click, float size)
         {
-            var d = g.CurMount; bool ride = g.Riding;
+            var d = g.CurMount; bool ride = g.Riding || g.Mounting;
             var b = new Button(click) { text = "" };
             b.style.width = size; b.style.height = size; b.style.marginLeft = b.style.marginRight = b.style.marginTop = b.style.marginBottom = 0;
             b.style.paddingLeft = b.style.paddingRight = b.style.paddingTop = b.style.paddingBottom = 0; Radius(b, 3);
@@ -65,7 +66,7 @@ namespace LacKiem.Runtime.UI
             else { var n = Lbl(d.Name, 9, qh, true); n.style.unityTextAlign = TextAnchor.MiddleCenter; n.style.whiteSpace = WhiteSpace.Normal; Abs(n, 2, 2, 2, 2); b.Add(n); }
             if (ride)
             {
-                var r = Lbl("Đang cưỡi", size >= 56 ? 10 : 9, Theme.BG0, true); r.style.unityTextAlign = TextAnchor.MiddleCenter;
+                var r = Lbl(g.Mounting ? "Lên ngựa" : "Đang cưỡi", size >= 56 ? 10 : 9, Theme.BG0, true); r.style.unityTextAlign = TextAnchor.MiddleCenter;
                 r.style.backgroundColor = Theme.Col(Theme.Cur.Ac, 0.92f); Abs(r, 0, null, 0, 0); r.pickingMode = PickingMode.Ignore; b.Add(r);
             }
             return b;
@@ -108,10 +109,25 @@ namespace LacKiem.Runtime.UI
             box.Add(Line("Loại", NAME + " · bậc " + Fmt.Num(d.Tier)));
             box.Add(Line("Cấp yêu cầu", Fmt.Num(d.Lvl), c.Lvl >= d.Lvl ? Theme.TX1 : Theme.NG));
             box.Add(Line("Phái", d.Sect == null ? "Mọi phái" : Skills.SECTS[d.Sect]?.Name ?? d.Sect, d.Sect == null || d.Sect == c.Sect ? Theme.TX1 : Theme.NG));
-            box.Add(Line("Tốc chạy", "+" + GearUi.Pct(Mounts.SpeedOf(d)) + " khi cưỡi", Theme.OK));
+            // Tốc chạy theo dòng gốc của từng con cộng dòng script gắn thêm (Mã Bài), cộng vào phần trăm tốc chạy khi cưỡi (docs/thiet-ke/thu-cuoi.md mục 2)
+            double sp = Mounts.SpeedOf(d) + g.MountExtraSpeed(d.Id);
+            box.Add(Line("Tốc chạy", sp > 0 ? "+" + GearUi.Pct(sp) + " khi cưỡi" : "Không cộng tốc chạy", sp > 0 ? Theme.OK : Theme.TX3));
+            // Dòng khác tốc chạy (chính xác, sinh lực), có tác dụng khi cưỡi
+            var extra = g.MountTagOf(d.Id)?.Lines;
+            foreach (var bl in d.Base) if (Mounts.LineSpeed(bl) == 0 && Mounts.LineText(bl) is string lt) box.Add(Line("Khi cưỡi", lt, Theme.OK));
+            if (extra != null) foreach (var bl in extra) if (Mounts.LineSpeed(bl) == 0 && Mounts.LineText(bl) is string lt) box.Add(Line("Khi cưỡi", lt, Theme.OK));
+            if (g.HasMount(d.Id))
+            {
+                double dm = g.MountDurMax(d.Id), dc = g.MountDur(d.Id);
+                box.Add(Line("Độ bền", Fmt.Num(Math.Floor(dc)) + " / " + Fmt.Num(dm), dc <= 0 ? Theme.NG : dc < dm * 0.2 ? Theme.BON : Theme.TX1));
+                var exp = g.MountExpire(d.Id);
+                box.Add(Line("Hạn dùng", exp is double e ? "còn " + Fmt.Dur(Math.Max(0, (e - c.Epoch) / 1000)) : "Vĩnh viễn", exp != null ? Theme.BON : Theme.TX1));
+            }
             string why = g.MountWhy(d.Id);
-            if (why != null && g.HasMount(d.Id)) { var w = Lbl(why, 12, Theme.NG); w.style.marginTop = 2; box.Add(w); }
-            if (g.HorseSkills) { var hn = Lbl("Chiêu của phái chỉ đánh được khi đang cưỡi; tung chiêu thì tự lên ngựa.", 12, Theme.TX3); hn.style.marginTop = 2; hn.style.whiteSpace = WhiteSpace.Normal; box.Add(hn); }
+            if (why != null && g.HasMount(d.Id)) { var w = Lbl(why, 12, Theme.NG); w.style.marginTop = 2; w.style.whiteSpace = WhiteSpace.Normal; box.Add(w); }
+            if (d.NoSkill) { var nk = Lbl("Thú cưỡi đặc biệt: khi cưỡi không thể dùng kỹ năng.", 12, Theme.BON); nk.style.marginTop = 2; nk.style.whiteSpace = WhiteSpace.Normal; box.Add(nk); }
+            if (g.HorseSkills) { var hn = Lbl(d.War ? "Chiêu kỵ chiến của phái chỉ thi triển được khi đang cưỡi chiến mã Dương Môn." : "Chiêu kỵ chiến của phái cần chiến mã Dương Môn, con này không dùng được.", 12, Theme.TX3); hn.style.marginTop = 2; hn.style.whiteSpace = WhiteSpace.Normal; box.Add(hn); }
+            { var rn = Lbl("Lên ngựa mất " + Fmt.Num(g.MountTime()) + " giây đứng yên; khi cưỡi không khinh công, không tọa thiền.", 12, Theme.TX3); rn.style.marginTop = 2; rn.style.whiteSpace = WhiteSpace.Normal; box.Add(rn); }
             if (!string.IsNullOrEmpty(d.Desc)) { var lore = Lbl(d.Desc, 12, Theme.LORE); lore.style.marginTop = 7; lore.style.whiteSpace = WhiteSpace.Normal; box.Add(lore); }
 
             // Ngựa khác đã có: chạm để đặt vào ô
