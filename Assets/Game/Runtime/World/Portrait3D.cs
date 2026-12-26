@@ -50,6 +50,18 @@ namespace LacKiem.Runtime
         /// chơi (ngoại trang đang xem đặt vào ô của nó); bảng Tủ áo đặt khi chọn món, xóa khi đóng. Chỉ là hình, không đổi state
         /// </summary>
         public static Look TryLook;
+        /// <summary>
+        /// Thú cưỡi thử (Tủ áo thẻ Thú cưỡi, Quyến rũ; thoi-trang.md mục 15.7): khác null thì chân dung ngồi trên con thú id này (MountDef.Id),
+        /// dựng như Hero3D.SyncHorse (bộ riêng theo MountDef.Kind kèm động tác người cưỡi, không có thì bộ ngựa theo MountDef.Draw), khung hình
+        /// lùi ra cho thấy cả con thú. Chỉ là hình, không đổi ô thú cưỡi
+        /// </summary>
+        public static string TryMount;
+        /// <summary>
+        /// Nền máy quay: trong suốt cho bảng Nhân vật (quầng, vòng sáng của khung UI nằm sau ảnh), đặc khi đang thử ở Tủ áo hay đang đeo trang
+        /// sức đeo hông: hiệu ứng trang sức vẽ cộng sáng không ghi kênh alpha, trên nền trong suốt thì phần ngoài thân người mất hẳn khi UI ghép
+        /// ảnh (cánh Oanh Trần Vũ chỉ còn vệt mờ trên lưng)
+        /// </summary>
+        Color bgClear, bgSolid;
 
         // Binh khí bay giản lược
         Transform wpn; MeshFilter wpnMf; MeshRenderer wpnR; Material wpnMat; Mesh wpnMesh; string wpnKey;
@@ -77,6 +89,7 @@ namespace LacKiem.Runtime
         {
             // Nền trong suốt để quầng của khung UI hiện ra; mất kênh alpha thì vẫn là màu nền khung
             var bg = UI.Theme.Col(UI.Theme.BG1); bg.a = 0;
+            bgClear = bg; bgSolid = UI.Theme.Col(UI.Theme.BG1);
             pc = new PortraitCam(transform, "chan-dung", RT_W, RT_H, bg);
             cam = pc.Cam;
 
@@ -141,28 +154,139 @@ namespace LacKiem.Runtime
             // Thân JX2 đứng theo tư thế của loại vũ khí đang cầm, để vũ khí cầm tay nằm đúng chỗ như ngoài thế giới (đổi vũ khí mới tra lại)
             string wt = g.C.Equip?["weapon"]?.WeaponType;
             if (standRole == null || wt != standWt) { standWt = wt; standRole = HeroMotion.StandRole(wt, body); }
-            body.Animate(dt, standRole, 1, false);
+            var md = TryMount != null ? Mounts.Get(TryMount) : null;
+            bool built = SyncHorse(md);
+            bool ride = md != null && horse != null;
+            string role = ride ? RideRole(wt) : standRole;
+            body.Animate(dt, role, 1, false);
+            if (ride) { string hn = role.Substring(Humanoid3D.JX.Length); int sl = hn.IndexOf('/'); if (sl >= 0) hn = hn.Substring(sl + 1); horse.Animate(dt, hn, "骑马空手站立", 1, false); }
             var lk = TryLook ?? a.Look;
+            var og = lk?.Gear; bool orn = og != null && (og.OrnDau != null || og.OrnLung != null || og.OrnChan != null);
+            var cbg = TryLook != null || orn ? bgSolid : bgClear; if (cam.backgroundColor != cbg) cam.backgroundColor = cbg;
             body.Hanfu?.Sync(lk, sect);
             body.Gear?.Sync(lk);
             body.SyncOutfit(lk);
-            if (!ReferenceEquals(lk, look)) { look = lk; SetLayer(); }
-            Weapon(g);
-            Frame();
+            // Thú cưỡi đặc biệt ẩn vũ khí (HideWeapon), Diều Bay ẩn cả người (HideNpc) như Hero3D.DrawAs
+            body.HideArms(ride && (md.HideWeapon || md.HideNpc));
+            body.HideBody(ride && md.HideNpc && rideDir != null);
+            if (!ReferenceEquals(lk, look) || built) { look = lk; SetLayer(); }
+            Weapon(g, ride && (md.HideWeapon || md.HideNpc));
+            Frame(ride);
         }
 
-        /// <summary>Máy quay phối cảnh nhẹ nhìn từ trước, hơi trên xuống, khung từ đầu tới chân</summary>
-        void Frame() => pc.Frame(transform.position, body.Height3, Fill, Center, Fov, Pitch);
+        /// <summary>
+        /// Máy quay phối cảnh nhẹ nhìn từ trước, hơi trên xuống, khung từ đầu tới chân; đang cưỡi thử thì khung cao theo đầu người cưỡi
+        /// (chỗ ngồi của thú đặc biệt cao hơn ngựa chuẩn theo Rider.Lift) và rộng đủ cả thân con thú
+        /// </summary>
+        void Frame(bool ride = false)
+        {
+            if (!ride) { pc.Frame(transform.position, body.Height3, Fill, Center, Fov, Pitch); return; }
+            // Cỡ con thú đo theo hộp bao của lưới trong khung của người (không đổi khi xoay): bán kính ngang xa nhất R, đỉnh cao nhất; chỉ tăng
+            // kể từ lúc đổi con nên khung không rung theo động tác thở
+            Measure();
+            float top = Mathf.Max(rideTop, body.Height3 * (1 + Hero3D.RIDE_HEAD_STD + rideLift));
+            float v = Mathf.Max(top * RIDE_MARGIN, 2 * rideR * RIDE_MARGIN / ((float)RT_W / RT_H));
+            pc.Frame(transform.position, v, 1, top * 0.5f / v, Fov, RIDE_PITCH);
+        }
+        /// <summary>Khung khi cưỡi thử: lề quanh con thú và người cưỡi, góc nhìn xuống, góc xoay mặc định (nghiêng hơn khung đứng để thấy thân thú)</summary>
+        const float RIDE_MARGIN = 1.1f, RIDE_PITCH = 12, RIDE_YAW = 228;
+        /// <summary>Bán kính ngang xa nhất, đỉnh cao nhất của con thú đang cưỡi thử (tính từ chỗ đặt chân của chân dung)</summary>
+        float rideR, rideTop;
+        readonly System.Collections.Generic.Dictionary<HorseRig, SkinnedMeshRenderer[]> horseRs = new System.Collections.Generic.Dictionary<HorseRig, SkinnedMeshRenderer[]>();
+
+        /// <summary>Đo hộp bao (localBounds theo xương gốc, đổi sang khung không xoay của người) của các lưới con thú; không cấp phát</summary>
+        void Measure()
+        {
+            if (horse?.Go == null) return;
+            if (!horseRs.TryGetValue(horse, out var rs)) { rs = horse.Go.GetComponentsInChildren<SkinnedMeshRenderer>(true); horseRs[horse] = rs; }
+            var inv = Quaternion.Inverse(body.transform.rotation); var o = transform.position;
+            foreach (var r in rs)
+            {
+                if (r == null) continue;
+                var lb = r.localBounds; var m = (r.rootBone != null ? r.rootBone : r.transform).localToWorldMatrix;
+                for (int i = 0; i < 8; i++)
+                {
+                    var c = lb.center + Vector3.Scale(lb.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                    var q = inv * (m.MultiplyPoint3x4(c) - o);
+                    rideR = Mathf.Max(rideR, Mathf.Sqrt(q.x * q.x + q.z * q.z)); rideTop = Mathf.Max(rideTop, q.y);
+                }
+            }
+        }
+
+        /* ---------- Thú cưỡi thử ---------- */
+
+        /// <summary>Mỗi kiểu thú dựng một lần rồi giữ suốt đời chân dung (như Hero3D), đổi con chỉ bật tắt</summary>
+        readonly System.Collections.Generic.Dictionary<string, HorseRig> horses = new System.Collections.Generic.Dictionary<string, HorseRig>();
+        readonly System.Collections.Generic.HashSet<string> riderKinds = new System.Collections.Generic.HashSet<string>();
+        HorseRig horse; string rideDir; float rideLift;
+
+        /// <summary>
+        /// Hiện thú cưỡi d (null: không cưỡi), cùng luật với Hero3D.SyncHorse: thú có bộ riêng (MountDef.Kind, Jx2Mounts) dựng từ bộ đó và nạp
+        /// động tác người cưỡi theo kiểu; gói đang tải hay không có bộ thì vẽ bằng bộ ngựa theo MountDef.Draw. Trả true khi vừa dựng con mới
+        /// (cần đặt lại layer chân dung)
+        /// </summary>
+        bool SyncHorse(MountDef d)
+        {
+            HorseRig want = null; string dir = null; float lift = 0; bool built = false;
+            if (d != null)
+            {
+                bool done = false;
+                if (!string.IsNullOrEmpty(d.Kind))
+                {
+                    var ms = Jx2Mounts.Get(d.Kind, out _);
+                    var mm = ms?.Find(d.Model);
+                    if (mm != null)
+                    {
+                        string key = "k:" + d.Kind + "/" + d.Model;
+                        if (!horses.TryGetValue(key, out want)) { want = HorseRig.Create(body, mm); horses[key] = want; built = true; }
+                        done = want != null;
+                        var rider = done ? ms.RiderOf(body.Jx2BodyKey) : null;
+                        if (rider != null)
+                        {
+                            dir = d.Kind + "/"; lift = rider.Lift;
+                            if (riderKinds.Add(d.Kind))
+                            {
+                                var roles = new string[rider.Names.Length];
+                                for (int i = 0; i < roles.Length; i++) roles[i] = Humanoid3D.JX + dir + rider.Names[i];
+                                body.AddRoles(roles, rider.Clips);
+                            }
+                        }
+                    }
+                }
+                if (!done && d.Draw != null && !horses.TryGetValue(d.Draw, out want))
+                {
+                    var set = Jx2Anims.Horse();
+                    want = set != null ? HorseRig.Create(body, set, d.Draw) : null;
+                    if (set != null) { horses[d.Draw] = want; built = true; }
+                }
+            }
+            rideDir = dir; rideLift = Mathf.Clamp(lift, -0.25f, 3f);
+            if (want != horse) { horse?.Show(false); horse = want; horse?.Show(true); rideR = rideTop = 0; if (want != null) yaw = RIDE_YAW; }
+            return built;
+        }
+
+        /// <summary>
+        /// Động tác ngồi yên trên lưng thú: 骑马 + tiền tố theo vũ khí + 站立 (HeroMotion.RSET), thiếu thì tay không; người và con thú phải cùng
+        /// có clip cùng tên (động tác cưỡi của JX2 tính sẵn độ cao yên). Thú đặc biệt có động tác người cưỡi riêng thì lấy trong thư mục của kiểu
+        /// </summary>
+        string RideRole(string wt)
+        {
+            string P = Humanoid3D.JX, dir = rideDir ?? "";
+            string st = wt != null && HeroMotion.RSET.TryGetValue(wt, out var v) ? v : "空手";
+            foreach (var n in new[] { "骑马" + st + "站立", "骑马空手站立" })
+                if (body.RoleLen(P + dir + n) > 0 && horse.Has(n)) return P + dir + n;
+            return body.RoleLen(P + dir + "骑马空手站立") > 0 ? P + dir + "骑马空手站立" : standRole;
+        }
 
         string standWt, standRole;
 
         /// <summary>Binh khí bay cạnh vai phải như tư thế nghỉ của FlyingWeapon (không đòn, không vệt sáng); tay không thì ẩn</summary>
-        void Weapon(Game g)
+        void Weapon(Game g, bool hide = false)
         {
             if (wpn == null) return;
             var weapon = g.C.Equip?["weapon"];
-            // Bao Tay đeo trên tay (GearVisual), không bay; thân JX2 cầm vũ khí thật trên tay thì cũng không bay
-            bool show = weapon != null && weapon.WeaponType != "gauntlet" && !body.HoldsWeapon;
+            // Bao Tay đeo trên tay (GearVisual), không bay; thân JX2 cầm vũ khí thật trên tay thì cũng không bay; thú cưỡi thử ẩn vũ khí thì ẩn
+            bool show = weapon != null && weapon.WeaponType != "gauntlet" && !body.HoldsWeapon && !hide;
             if (wpnR.enabled != show) wpnR.enabled = show;
             if (!show) return;
             float H = body.Height3;
@@ -200,6 +324,7 @@ namespace LacKiem.Runtime
 
         void OnDestroy()
         {
+            foreach (var h in horses.Values) h?.Destroy(); horses.Clear();
             pc?.Dispose();
             if (wpnMesh != null) Destroy(wpnMesh);
             if (wpnMat != null) Destroy(wpnMat);

@@ -634,7 +634,10 @@ namespace LacKiem.Runtime
                     if (shotTag != null) pid = KxSeed(g, shotTag, pick);
                     // Thời trang (TtSeed): "char_tt", "char_tt+" mặc ba ngoại trang; "bag_tt" Túi đồ có ngoại trang hạn 7 ngày ở ô đầu
                     if (pid == "char_tt" || pid == "bag_tt") { shotTag = pid; pid = TtSeed(g, shotTag, pick); }
-                    // "tuao": bảng Tủ áo có 3.000 Điểm Tiếu Y, sáu món đã lưu, vài uẩn linh; "+" mở thẻ Uẩn Linh
+                    // "tuao": bảng Tủ áo có 3.000 Điểm Tiếu Y, sáu món đã lưu, vài uẩn linh; "+" mở thẻ Uẩn Linh. "tuao_<thẻ>" (ban, co, thu, ngua,
+                    // ul, ul2, qr, qr2, qr3, qr4, ts, cl) mở sẵn đúng thẻ và chọn sẵn một hàng (TuAoSeed), soi ô icon và chân dung xem thử
+                    string tuaoTab = pid.StartsWith("tuao_", StringComparison.Ordinal) ? pid.Substring(5) : null;
+                    if (tuaoTab != null) { shotTag = pid; pid = "tuao"; }
                     if (pid == "tuao")
                     {
                         var tc = g.C; g.TtLogin(); tc.Mats[ThoiTrang.K_PTS] = 3000; int body = ThoiTrang.BodyOf(tc), n = 0;
@@ -646,6 +649,7 @@ namespace LacKiem.Runtime
                         var tsel = Arg(Environment.GetCommandLineArgs(), "-lk-tt"); if (tsel != null) LacKiem.Runtime.UI.TuAoPanel.DevSel = tsel.Split(',')[0];
                         // Mã món đầu là trang sức đeo hông: mở thẻ Trang sức, có 3.000 điểm Phong Hoa (soi thử trang sức trên chân dung, vòng T11)
                         if (tsel != null && TrangSuc.IsSlot(Jx2Items.Get(tsel.Split(',')[0])?.Slot)) { LacKiem.Runtime.UI.TuAoPanel.Want = LacKiem.Runtime.UI.TuAoPanel.T_TS; tc.Mats[TrangSuc.K_PTS] = 3000; }
+                        if (tuaoTab != null) TuAoSeed(g, tuaoTab);
                     }
                     // Văn Sức (vòng D, E1, F, VsSeed): "char_vs", "char_vs+", "bag_vs", "vansuc", "vansuc+", "vansuc_pc", "shop_cxx", "vansuc_kb", "vansuc_kb+",
                     // "vansuc_kb4", "vansuc_cut", "vansuc_cut+", "vansuc_cxx", "vansuc_cxx+", "vansuc_tach"; "vansuc", "vansuc_pc", "shop_cxx", "vansuc_cut",
@@ -756,6 +760,16 @@ namespace LacKiem.Runtime
                     if (tsLvl > 0) { g.C.Sect = tsSect; g.C.Branch = tsBranch; g.C.Lvl = tsLvl; tsLvl = 0; g.Refresh(); g.Rev++; }
                     LacKiem.Runtime.UI.PouchOpen.CloseCurrent(); if (duelShot || duelAct) { g.ForfeitDuel(); LacKiem.Runtime.UI.DuelHud.Close(); g.Tick(0.05); g.Events.Clear(); g.LastDuel = null; }
                     if (duelAct && app.B.On) app.B.Stop();
+                    // Tủ áo: số hiệu ứng trang sức đang gắn trên chân dung xem thử, layer của chúng (soi trang sức không hiện trên chân dung)
+                    if (shotTag != null && shotTag.StartsWith("tuao_", StringComparison.Ordinal) && app.View.Portrait != null)
+                        foreach (var tv in app.View.Portrait.GetComponentsInChildren<TrangSucView>(true))
+                        {
+                            int n = 0, on = 0, l30 = 0;
+                            foreach (var tr in tv.GetComponentsInChildren<Transform>(true))
+                                if (tr.name.StartsWith("ts_", StringComparison.Ordinal))
+                                    foreach (var r in tr.GetComponentsInChildren<Renderer>(true)) { n++; if (r.enabled && r.gameObject.activeInHierarchy) on++; if (r.gameObject.layer == Portrait3D.LAYER) l30++; }
+                            Debug.Log($"[LK hud] trang sức trên chân dung ({shotTag}): {tv.Count} hiệu ứng, {n} renderer, {on} đang bật, {l30} ở layer chân dung");
+                        }
                     Debug.Log("[LK hud] đã chụp bảng " + pid0); Destroy(w1); Destroy(u1);
                     app.Hud.Panels?.Close(); LacKiem.Runtime.UI.BagPanel.DevPickFirst = false; LacKiem.Runtime.UI.BagPanel.DevGoods = null; LacKiem.Runtime.UI.BagPanel.DevBulk = 0; LacKiem.Runtime.UI.CharPanel.DevMount = false; LacKiem.Runtime.UI.CharPanel.DevSlot = null;
                     LacKiem.Runtime.UI.ShopPanel.DevGrp = null; LacKiem.Runtime.UI.ShopPanel.DevPick = null;
@@ -1249,6 +1263,57 @@ namespace LacKiem.Runtime
                 // Đủ ô ruộng của cảnh Vô Cực như khi lên cảnh thật (ô mới trống, soi nút Gieo hạt bằng sm:son_mon:plot5)
                 while (t.Plots.Count < TheLuc.Realm(t.Lvl).Plots) t.Plots.Add(new LacKiem.Sim.TlPlot { Id = t.NextId++, State = "empty" });
             }
+        }
+
+        /// <summary>
+        /// Dựng sẵn cho ảnh "tuao_&lt;thẻ&gt;" (thoi-trang.md mục 15.7): ba thú cưỡi (ngựa Dương Môn, Kỳ Lân, Thần Lộc), điểm quyến rũ, điểm Phong
+        /// Hoa, vài uẩn linh trong ngăn và phối phương đã lưu, vật liệu uẩn linh, một ngoại trang vĩnh viễn trong túi; mở đúng thẻ và chọn sẵn
+        /// một hàng qua TuAoPanel.DevSel. Chỉ để chụp, không lưu
+        /// </summary>
+        static void TuAoSeed(LacKiem.Sim.Game g, string tab)
+        {
+            var c = g.C; int body = ThoiTrang.BodyOf(c);
+            foreach (var id in new[] { "ma10", "ma38", "ma10122" }) g.GainMountTimed(id, 0);
+            g.UseMount("ma10");
+            c.Mats[TiemQuyenRu.K_DUNG] = 60000; c.Mats[TrangSuc.K_PTS] = 3000;
+            int on = 0; foreach (var x in TrangSuc.ORNS) if (x.Body == body && on < 3) { c.Mats[TrangSuc.KeyOrn(x.Idx)] = 1; on++; }
+            foreach (var t in new[] { "148_1", "149_18", "150_35" }) { var u = ThoiTrang.UlOfT(t); if (u != null) c.Mats[ThoiTrang.KeyUlN(u.Idx)] = 1; }
+            int ln = 0; foreach (var u in ThoiTrang.ULS) if (ln < 4 && u.Lvl <= 2 && ThoiTrang.UlLive(u)) { c.Mats[ThoiTrang.KeyUl(u.Idx)] = 1; ln++; }
+            foreach (var (id, n) in new[] { (ThoiTrang.CO_LINH_NGOC, 12.0), (ThoiTrang.KHAC_BAN, 30.0), (ThoiTrang.TH_KB1, 2.0), (ThoiTrang.TINH_HOA4, 5.0) }) c.Mats[Shops.MatKey(id, false)] = n;
+            // Một ngoại trang vĩnh viễn trong túi (thẻ Thu thập): hộp Nón Hoán Hùng của Tiệm quyến rũ mở ra món theo dáng
+            // Túi đầy (ô lưu thử) thì bỏ món cuối để có chỗ (chỉ để chụp, không lưu)
+            while (LacKiem.Sim.Chars.BagFree(c) < 1 && c.Bag.Count > 0) c.Bag.RemoveAt(c.Bag.Count - 1);
+            int hh = Array.FindIndex(TiemQuyenRu.WARES, w => w.Id == 35029);
+            if (hh < 0 || !g.TqrBuy(hh))
+            {
+                Debug.Log("[LK hud] không đổi được hộp Hoán Hùng: " + (hh >= 0 ? g.TqrWhy(hh) : "không có hàng") + "; cấp thẳng món trong hộp");
+                foreach (var b in TiemQuyenRu.BOXES) if (b.Body == body) { g.TtGive(b.T, null, false); break; }
+            }
+            c.Mats[TiemQuyenRu.K_DUNG] = 60000; g.Rev++;
+            string first = null, pick = null;
+            int T(string k) => k == "ban" ? LacKiem.Runtime.UI.TuAoPanel.T_BAN : k == "co" ? LacKiem.Runtime.UI.TuAoPanel.T_CO : k == "thu" ? LacKiem.Runtime.UI.TuAoPanel.T_THU
+                : k == "ngua" ? LacKiem.Runtime.UI.TuAoPanel.T_NGUA : k.StartsWith("ul") ? LacKiem.Runtime.UI.TuAoPanel.T_UL : k.StartsWith("qr") ? LacKiem.Runtime.UI.TuAoPanel.T_QR
+                : k == "ts" ? LacKiem.Runtime.UI.TuAoPanel.T_TS : LacKiem.Runtime.UI.TuAoPanel.T_CL;
+            switch (tab)
+            {
+                case "ban": foreach (var x in ThoiTrang.COATS) if (x.Body == body && x.ForSale && Jx2Items.Get(x.T)?.Slot == ThoiTrang.AO) { pick = x.T; break; } break;
+                case "co": foreach (var x in ThoiTrang.COATS) if (x.Body == body && g.TtOwned(x.Idx)) { pick = x.T; break; } break;
+                case "thu": first = c.Bag.FindLast(ThoiTrang.Is)?.T; pick = first; break;
+                case "ngua": pick = "ma10122"; break;
+                case "ul": pick = "148_1"; break;
+                case "ul2": pick = "149_18"; LacKiem.Runtime.UI.TuAoPanel.WantSec = LacKiem.Runtime.UI.TuAoPanel.S_TB; LacKiem.Runtime.UI.TuAoPanel.WantLv = 1; break;
+                case "qr": pick = "2,1,31128"; break;
+                case "qr2": pick = "2,1,31545"; break;
+                case "qr3": pick = "0,105,148"; break;
+                case "qr4": foreach (var w in TiemQuyenRu.WARES) if (TiemQuyenRu.Kind(w.Jx) == TiemQuyenRu.K_ORN && w.Jx.StartsWith("0,120,", StringComparison.Ordinal) && TiemQuyenRu.Fits(w, c)) { pick = w.Jx; break; } break;
+                case "ts": foreach (var x in TrangSuc.ORNS) if (x.Body == body && x.T.StartsWith("120_", StringComparison.Ordinal)) { pick = x.T; break; } break;
+                case "cl": foreach (var w in TiemCoLinh.WARES) if (w.Body == body) { pick = w.T; break; } break;
+            }
+            // Hiệu ứng trang sức đeo hông giữ ở mốc 1 giây như ảnh -lk-ts (cánh Oanh Trần Vũ có đoạn tắt hẳn trong vòng lặp)
+            TrangSucView.FreezeMs = 1000;
+            LacKiem.Runtime.UI.TuAoPanel.Want = T(tab);
+            LacKiem.Runtime.UI.TuAoPanel.DevSel = pick;
+            Debug.Log("[LK hud] tủ áo thẻ " + tab + ", chọn " + (pick ?? "-"));
         }
 
         /// <summary>Soi thú cưỡi (-lk-mount): mỗi con chụp đứng và chạy, rồi thoát</summary>

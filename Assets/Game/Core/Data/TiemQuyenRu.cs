@@ -2,6 +2,7 @@
 // show_equip_shop(3080)); mỗi hàng đòi tổng Mị lực tới mốc (task 3461) và trừ "điểm quyến rũ dùng được" (task 3463). Bảng hàng sinh ở
 // TiemQuyenRuGen.cs (Tools/Jx2Gen/gen_tqr.py); tệp này là luật.
 using System;
+using System.Collections.Generic;
 using Char = LacKiem.Sim.Char;
 
 namespace LacKiem.Data
@@ -37,6 +38,19 @@ namespace LacKiem.Data
         public static string OrnOf(string jx) => Kind(jx) == K_ORN ? jx.Substring(2).Replace(',', '_') : null;
         /// <summary>Id thú cưỡi của game ứng với món 0,105,p (Mounts: "ma" + p)</summary>
         public static string MountOf(string jx) => jx != null && jx.StartsWith("0,105,", StringComparison.Ordinal) ? "ma" + jx.Substring(6) : null;
+        /// <summary>
+        /// Mẫu món mở ra từ hộp, túi của hàng jx theo dáng body (thử trên chân dung ở Tủ áo, thoi-trang.md mục 15.7): hộp ngoại trang theo
+        /// BOXES (ib_present_box.lua); túi trang sức 2/1/315xx theo lời dẫn client other.txt "Mở nhận 1 bộ trang sức đeo hông &lt;tên&gt; tương
+        /// ứng", tức các món ngăn trang sức cùng tên nhóm, cùng dáng [Đ] (server không có script mở túi nên vẫn không đổi được). Hàng khác
+        /// thì danh sách rỗng
+        /// </summary>
+        public static List<string> Contents(string jx, string name, int body)
+        {
+            var r = new List<string>(); string k = Kind(jx);
+            if (k == K_BOX) { foreach (var b in BOXES) if (b.Box == jx && b.Body == body) r.Add(b.T); }
+            else if (k == K_BAG) { foreach (var x in TrangSuc.ORNS) if (x.Body == body && x.Group == name) r.Add(x.T); }
+            return r;
+        }
         /// <summary>Hàng hợp giới tính, dáng của người chơi (−1 là mọi)</summary>
         public static bool Fits((int Id, string Name, string Jx, int Sex, int Body, double Limit, double Cost, string Extra) w, Char c)
         {

@@ -28,7 +28,7 @@ namespace LacKiem.Runtime.UI
                 var r = Row(); r.style.alignItems = Align.Center; r.style.marginBottom = 3; r.style.paddingLeft = r.style.paddingRight = 4;
                 // Chọn món thì cột thử trên chân dung và thẻ xem trước chiếm chỗ: tên giữ tối thiểu 120 điểm ảnh, nút giá xuống dòng khi hẹp
                 r.style.flexWrap = Wrap.Wrap;
-                if (sel == x.T) r.style.backgroundColor = new Color(1, 0.85f, 0.45f, 0.10f);
+                SelBg(r, sel == x.T);
                 r.Add(Icon(x.T));
                 var info = new VisualElement(); info.style.flexGrow = 1; info.style.flexShrink = 1; info.style.minWidth = 120;
                 info.Add(Lbl(t?.Name ?? x.T, 14, owned ? Theme.SETC : "#f0e6d2", true));
@@ -67,7 +67,7 @@ namespace LacKiem.Runtime.UI
                 var w = TiemCoLinh.WARES[i]; if (w.Body != body) continue;
                 var t = Jx2Items.Get(w.T); string why = g.TclWhy(i);
                 var r = Row(); r.style.alignItems = Align.Center; r.style.marginBottom = 3; r.style.paddingLeft = r.style.paddingRight = 4;
-                if (sel == w.T) r.style.backgroundColor = new Color(1, 0.85f, 0.45f, 0.10f);
+                SelBg(r, sel == w.T);
                 r.Add(Icon(w.T));
                 var info = new VisualElement(); info.style.flexGrow = 1; info.style.flexShrink = 1; info.style.minWidth = 0;
                 info.Add(Lbl(t?.Name ?? w.T, 14, "#f0e6d2", true));

@@ -92,7 +92,8 @@ namespace LacKiem.Runtime.UI
             box.style.paddingLeft = box.style.paddingRight = 11; box.style.paddingTop = box.style.paddingBottom = 9;
             outer.Add(box);
             GearUi.Corners(box, Theme.Col(tone.Ac, 0.85f));
-            var h = GearUi.Cap(g.Riding ? "Đang cưỡi" : "Ô thú cưỡi", Theme.TX3, 10); h.style.marginBottom = 5; box.Add(h);
+            // Thẻ của con khác con trong ô (Tủ áo xem thử): ghi đã có hay chỉ xem thử
+            var h = GearUi.Cap(d.Id != c.Mount ? (g.HasMount(d.Id) ? "Đã có" : "Xem thử") : g.Riding ? "Đang cưỡi" : "Ô thú cưỡi", Theme.TX3, 10); h.style.marginBottom = 5; box.Add(h);
 
             var tex = Icon(d);
             var art = GearUi.El(); art.style.height = width * 0.5f * GearUi.ArtScale; art.style.marginLeft = art.style.marginRight = -4;

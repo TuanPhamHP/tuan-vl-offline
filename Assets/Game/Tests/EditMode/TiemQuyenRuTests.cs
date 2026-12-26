@@ -27,6 +27,19 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void MonMoRaDeThuTrenChanDung()
+        {
+            // Hộp Tử Dạ Trang ra đủ ba món theo dáng; túi trang sức ra bộ trang sức cùng tên, cùng dáng (lời dẫn client other.txt)
+            CollectionAssert.AreEqual(new[] { "108_825", "109_825", "110_825" }, TiemQuyenRu.Contents("2,1,31128", "Hộp Tử Dạ Trang", 1));
+            CollectionAssert.AreEqual(new[] { "108_827", "109_827", "110_827" }, TiemQuyenRu.Contents("2,1,31128", "Hộp Tử Dạ Trang", 3));
+            CollectionAssert.AreEqual(new[] { "119_203", "120_203", "121_203" }, TiemQuyenRu.Contents("2,1,31545", "Hoa Quy Táng", 1));
+            foreach (var w in TiemQuyenRu.WARES)
+                if (TiemQuyenRu.Kind(w.Jx) == TiemQuyenRu.K_BAG)
+                    foreach (int body in new[] { 1, 3 }) Assert.AreEqual(3, TiemQuyenRu.Contents(w.Jx, w.Name, body).Count, w.Name + " dáng " + body + ": đủ ba ô đầu vai, lưng, chân");
+            Assert.IsEmpty(TiemQuyenRu.Contents("0,105,148", "Lạc Đà Trắng", 1), "thú cưỡi không mở ra món");
+        }
+
+        [Test]
         public void DiemDungDuocVaDoiHang()
         {
             if (!Jx2Items.LoadDefault() || Jx2Items.Get("108_622") == null) Assert.Ignore("chưa có Jx2Data sinh từ đợt 2");

@@ -475,7 +475,7 @@ namespace LacKiem.Runtime
         }
         bool ride;
         /// <summary>Loại vũ khí sang tiền tố động tác cưỡi ngựa của JX2 (骑马<tiền tố><hành động>); thiếu thì 空手</summary>
-        static readonly Dictionary<string, string> RSET = new Dictionary<string, string>
+        public static readonly Dictionary<string, string> RSET = new Dictionary<string, string>
         {
             { "sword", "单手类" }, { "saber", "单手类" }, { "short_staff", "单手类" }, { "brush", "单手类" }, { "dagger", "单手类" },
             { "staff", "双手类" }, { "zen_staff", "双手类" }, { "whisk", "双手类法师" }, { "bow", "弓" }, { "crossbow", "弓" }, { "spear", "枪" },

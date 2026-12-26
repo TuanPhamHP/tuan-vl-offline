@@ -9,16 +9,18 @@ using static LacKiem.Runtime.UI.Ui;
 namespace LacKiem.Runtime.UI
 {
     /// <summary>
-    /// Tủ áo Thiên Biến Tiếu (docs/thiet-ke/thoi-trang.md mục 6, 11; giao diện Collection của client JX2): bốn thẻ Bán (mua bằng Điểm Tiếu Y ba
-    /// hạn), Đã có (món đã lưu, lấy ra hạn 30 ngày), Thu thập (thu ngoại trang vĩnh viễn trong túi vào tủ), Thú cưỡi (ngựa đang có, mị lực).
-    /// Trên cùng là Điểm Tiếu Y và Mị lực. Chọn một món thì thẻ đồ xem trước ở bên phải. Mở từ món tủ áo trong Túi đồ
+    /// Tủ áo Thiên Biến Tiếu (docs/thiet-ke/thoi-trang.md mục 6, 11; giao diện Collection của client JX2): các thẻ Bán (mua bằng Điểm Tiếu Y ba
+    /// hạn), Đã có (món đã lưu, lấy ra hạn 30 ngày), Thu thập (thu ngoại trang vĩnh viễn trong túi vào tủ), Thú cưỡi (ngựa đang có, mị lực),
+    /// Uẩn Linh, Quyến rũ, Trang sức, Cổ Linh. Trên cùng là Điểm Tiếu Y và Mị lực. Mỗi hàng có ô icon gốc JX2; chọn một hàng thì bên phải là
+    /// chân dung mặc thử (ngoại trang, trang sức, cả bộ của hộp, túi, cưỡi thử thú; mục 15.7) và thẻ xem trước. Mở từ món tủ áo trong Túi đồ
     /// </summary>
     public sealed partial class TuAoPanel : GearPanelBase
     {
         public override string Id => ThoiTrang.PANEL;
         public override string Title => "Tủ áo Thiên Biến Tiếu";
         public override bool InMenu => false;
-        public override float Width => 940;
+        /// <summary>Danh sách, chân dung xem thử (220) và thẻ xem trước (300) cạnh nhau: danh sách còn khoảng 450 cho tên và hai nút giá</summary>
+        public override float Width => 1000;
 
         public const int T_BAN = 0, T_CO = 1, T_THU = 2, T_NGUA = 3, T_UL = 4, T_QR = 5, T_TS = 6, T_CL = 7;
         static readonly string[] TABS = { "Bán", "Đã có", "Thu thập", "Thú cưỡi", "Uẩn Linh", "Quyến rũ", "Trang sức", "Cổ Linh" };
@@ -26,6 +28,10 @@ namespace LacKiem.Runtime.UI
         readonly Dictionary<string, int> ulPick = new Dictionary<string, int>();
         static readonly string[] PARTS = { "Tất cả", "Nón", "Áo", "Quần" };
         int tab, part; string sel; Item preview; string previewT;
+        /// <summary>Chọn ở các thẻ không phải món ngoại trang: thú cưỡi (thẻ Thú cưỡi, hàng ngựa của Quyến rũ), bộ món của hộp, túi (Quyến rũ: tên,
+        /// mẫu từng món, món đang xem thẻ), uẩn linh (idx), hàng Quyến rũ đang chọn</summary>
+        string selMount, selSetName, selPiece; List<string> selSet; int selUl, qrSel = -1;
+        void ClearSel() { sel = null; selMount = null; selSet = null; selSetName = null; selPiece = null; selUl = 0; qrSel = -1; }
         /// <summary>Thẻ mở sẵn ở lần mở bảng kế (bảng Nhân vật, DevShot)</summary>
         public static int Want = -1;
         /// <summary>Mục của thẻ Uẩn Linh: ngăn (uẩn linh đang giữ, phối phương), bốn loại tiệm đổi của server, tiệm vật liệu</summary>
@@ -38,7 +44,7 @@ namespace LacKiem.Runtime.UI
 
         public override void OnOpen(Game g)
         {
-            base.OnOpen(g); if (Want >= 0) { tab = Want; Want = -1; } sel = null; preview = null; previewT = null; splitAsk = 0;
+            base.OnOpen(g); if (Want >= 0) { tab = Want; Want = -1; } ClearSel(); preview = null; previewT = null; splitAsk = 0;
             if (WantSec >= 0) { sec = WantSec; WantSec = -1; ulLv = WantLv; WantLv = -1; part = 0; }
         }
         /// <summary>Mục, cấp của thẻ Uẩn Linh ứng với vật liệu id (nút Mở ở Túi đồ): Cổ Linh Ngọc mở Tụ Bảo cấp 2, Thiên Huyễn Khắc Bản và Tinh
@@ -61,7 +67,7 @@ namespace LacKiem.Runtime.UI
             ch.style.marginLeft = 14; hd.Add(ch);
             Body.Add(hd);
             var tabs = Row(); tabs.style.marginBottom = 4;
-            for (int i = 0; i < TABS.Length; i++) { int k = i; tabs.Add(GearUi.Tab(TABS[i], tab == i, () => { tab = k; sel = null; Msg = null; Note = null; Host.Refresh(); })); }
+            for (int i = 0; i < TABS.Length; i++) { int k = i; tabs.Add(GearUi.Tab(TABS[i], tab == i, () => { tab = k; ClearSel(); Msg = null; Note = null; Host.Refresh(); })); }
             Body.Add(tabs);
             if (tab != T_NGUA && tab != T_QR && tab != T_TS && tab != T_CL)
             {
@@ -70,9 +76,14 @@ namespace LacKiem.Runtime.UI
                 Body.Add(pr);
             }
             if (!Jx2Items.Loaded) { Body.Add(GearUi.Dim("Chưa tải được bảng đồ JX2, tủ áo tạm đóng.", 13)); AddMsg(); return; }
+            bool dev = DevSel != null;
+            if (dev) { DevPick(g, DevSel); DevSel = null; }
+            // Thẻ Uẩn Linh: dải vật liệu chiếm cả bề ngang bảng trên cột danh sách (11 ô một hàng), danh sách bên dưới đủ chỗ
+            if (tab == T_UL) Body.Add(MatStrip(g));
 
             var cols = Row(); cols.style.alignItems = Align.FlexStart;
             var list = GearUi.ScrollMax(440); list.style.flexGrow = 1; list.style.flexShrink = 1; list.style.minWidth = 0; list.style.marginRight = 10;
+            KeepScroll(list, dev);
             int n = 0;
             if (tab == T_CO) UlChips(g, list);
             if (tab == T_UL) UlTab(g, list);
@@ -101,33 +112,115 @@ namespace LacKiem.Runtime.UI
                 }
                 if (n == 0) list.Add(GearUi.Dim("Hành trang không có ngoại trang. Chỉ món vĩnh viễn (quà bái sư, tiệm phái) thu vào tủ được.", 13));
             }
-            else if (tab == T_NGUA)
-            {
-                if (c.Mounts != null)
-                    foreach (var id in c.Mounts)
-                    {
-                        var md = Mounts.Get(id); if (md == null) continue;
-                        var r = Row(); r.style.marginBottom = 3;
-                        r.Add(Lbl(md.Name, 14, "#f0e6d2", true));
-                        var cm = Lbl($"  mị lực {Fmt.Num(ThoiTrang.MountCharm(id))}", 12, GearUi.DIM); r.Add(cm);
-                        list.Add(r); n++;
-                    }
-                if (n == 0) list.Add(GearUi.Dim("Chưa có thú cưỡi.", 13));
-                list.Add(GearUi.Dim("Thú cưỡi đang có tự tính vào mị lực; cưỡi, cất ngựa ở ô thú cưỡi của bảng Nhân vật.", 12));
-            }
+            else if (tab == T_NGUA) NguaTab(g, list);
             cols.Add(list);
-            if (DevSel != null) { sel = DevSel; DevSel = null; }
-            var st = sel != null ? Jx2Items.Get(sel) : null;
-            if (st == null) tryT = null;
-            if (st != null)
-            {
-                if (previewT != sel) { preview = ThoiTrang.Preview(st); previewT = sel; }
-                var cur = c.Equip[st.Slot];
-                cols.Add(TryOn(g, st));
-                cols.Add(GearUi.Card(g, preview, "Xem trước", false, cur != null, cur, null, 300));
-            }
+            Preview(g, cols);
             Body.Add(cols);
             AddMsg();
+        }
+
+        /// <summary>
+        /// Cột bên phải theo hàng đang chọn: thú cưỡi (cưỡi thử trên chân dung, thẻ ngựa), bộ món của hộp, túi ở Quyến rũ (mặc cả bộ, danh sách
+        /// món dưới chân dung, thẻ món đang xem), uẩn linh (ngoại trang phần đó mang uẩn linh này: chân dung, thẻ đồ có dòng uẩn linh), hay một
+        /// món ngoại trang, trang sức (mặc thử, thẻ đồ). Không chọn gì thì tắt chân dung
+        /// </summary>
+        void Preview(Game g, VisualElement cols)
+        {
+            var c = g.C;
+            if ((tab == T_NGUA || tab == T_QR) && selMount != null && Mounts.Get(selMount) is MountDef md)
+            {
+                cols.Add(TryOn(g, null, md.Id, md.Name));
+                cols.Add(MountUi.Card(g, md, 300, null));
+                return;
+            }
+            if (tab == T_QR && selSet != null)
+            {
+                var tpls = new List<ItemTpl>(); foreach (var t in selSet) { var x = Jx2Items.Get(t); if (x != null) tpls.Add(x); }
+                if (tpls.Count > 0)
+                {
+                    var pick = Jx2Items.Get(selPiece ?? "") ?? tpls[0]; var cur = c.Equip[pick.Slot];
+                    cols.Add(TryOn(g, tpls, null, selSetName, SetList(tpls, pick)));
+                    cols.Add(GearUi.Card(g, ThoiTrang.Preview(pick), "Xem trước", false, cur != null, cur, null, 300));
+                    return;
+                }
+            }
+            if (tab == T_UL && selUl > 0 && ThoiTrang.Ul(selUl) is UlDef u && UlPreview(g, u) is Item ui)
+            {
+                var st0 = Jx2Items.Get(ui.T); var cur = c.Equip[ui.Slot];
+                cols.Add(TryOn(g, new[] { st0 }, null, Items.ItemName(ui) + " · " + ThoiTrang.UlShort(u) + " " + Fmt.Num(u.Lvl)));
+                cols.Add(GearUi.Card(g, ui, "Xem trước", false, cur != null, cur, null, 300));
+                return;
+            }
+            var st = sel != null ? Jx2Items.Get(sel) : null;
+            if (st == null) { NoTry(); return; }
+            if (previewT != sel) { preview = ThoiTrang.Preview(st); previewT = sel; }
+            var now = c.Equip[st.Slot];
+            cols.Add(TryOn(g, new[] { st }, null, st.Name));
+            cols.Add(GearUi.Card(g, preview, "Xem trước", false, now != null, now, null, 300));
+        }
+
+        /// <summary>
+        /// Ngoại trang phần của uẩn linh u mang uẩn linh đó, để xem thử (không đổi đồ): món đang mặc ở phần đó (giữ dòng chuyển sinh gắn sẵn),
+        /// chưa mặc thì món đầu đã lưu trong tủ, rồi món đầu đang bán đúng dáng; không có món nào thì null
+        /// </summary>
+        static Item UlPreview(Game g, UlDef u)
+        {
+            var c = g.C; int body = ThoiTrang.BodyOf(c); var w = c.Equip[u.Slot];
+            ItemTpl st = w != null ? Jx2Items.Get(w.T) : null;
+            if (st == null) foreach (var x in ThoiTrang.COATS) if (x.Body == body && g.TtOwned(x.Idx) && Jx2Items.Get(x.T)?.Slot == u.Slot) { st = Jx2Items.Get(x.T); break; }
+            if (st == null) foreach (var x in ThoiTrang.COATS) if (x.Body == body && x.ForSale && Jx2Items.Get(x.T)?.Slot == u.Slot) { st = Jx2Items.Get(x.T); break; }
+            if (st == null) return null;
+            var it = ThoiTrang.Preview(st, w?.Exp);
+            var a = w != null ? ChuyenSinhTrang.Base(w) : new List<Affix>(); a.AddRange(ThoiTrang.UlEffect(u)); it.Affix = a; it.Ul = u.Idx;
+            return it;
+        }
+
+        /// <summary>DevShot chọn sẵn: mã thú cưỡi ở thẻ Thú cưỡi, mã hàng JX2 ở Quyến rũ, mã uẩn linh ở Uẩn Linh, mã món ở thẻ khác</summary>
+        void DevPick(Game g, string id)
+        {
+            ClearSel();
+            if (tab == T_NGUA) { selMount = id; return; }
+            if (tab == T_UL) { selUl = ThoiTrang.UlOfT(id)?.Idx ?? 0; return; }
+            if (tab == T_QR) { for (int i = 0; i < TiemQuyenRu.WARES.Length; i++) if (TiemQuyenRu.WARES[i].Jx == id && TiemQuyenRu.Fits(TiemQuyenRu.WARES[i], g.C)) { QrPick(g, i); return; } return; }
+            sel = id;
+        }
+
+        /// <summary>Ô icon trong hàng: tranh trong viền màu phẩm chất q, nền sáng hơn khi đang chọn; không có tranh thì chữ tên rút gọn</summary>
+        static VisualElement Pic(Texture2D tex, double q, bool on, float size = 40, string alt = null)
+        {
+            var b = GearUi.El(); b.style.width = b.style.height = size; b.style.flexShrink = 0; b.style.marginRight = 8; Radius(b, 3);
+            b.style.backgroundColor = Theme.Mix(on ? Theme.BG3 : Theme.BG2, Theme.QHex(q), on ? 0.22f : 0.12f);
+            GearUi.Bd(b, on ? Theme.Col(Theme.Cur.Ac) : Theme.QCol(q, 0.75f), on ? 2 : 1);
+            if (tex != null)
+            {
+                var im = new Image { image = tex, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                im.style.position = Position.Absolute; im.style.left = im.style.top = im.style.right = im.style.bottom = 2; b.Add(im);
+            }
+            else if (alt != null) { var l = Lbl(alt, 9, Theme.QHex(q), true); l.style.unityTextAlign = TextAnchor.MiddleCenter; l.style.whiteSpace = WhiteSpace.Normal; Abs(l, 2, 2, 2, 2); b.Add(l); }
+            return b;
+        }
+
+        /// <summary>Nền hàng đang chọn (vàng nhạt) như các hàng ngoại trang; ghi lại hàng đó để cuộn tới khi DevShot chọn sẵn</summary>
+        void SelBg(VisualElement r, bool on) { if (on) { r.style.backgroundColor = new Color(1, 0.85f, 0.45f, 0.10f); selRow = r; } }
+        VisualElement selRow;
+        /// <summary>Vị trí cuộn của danh sách theo thẻ, mục: chạm một hàng thì bảng dựng lại mà danh sách không nhảy về đầu</summary>
+        float listY; string listKey;
+
+        /// <summary>
+        /// Giữ vị trí cuộn của danh sách qua lần dựng lại (đổi thẻ, mục, bộ lọc phần thì về đầu); toTop là lần DevShot vừa chọn sẵn thì cuộn
+        /// tới hàng đang chọn
+        /// </summary>
+        void KeepScroll(ScrollView list, bool toSel)
+        {
+            string key = tab + "|" + part + "|" + sec + "|" + ulLv;
+            if (key != listKey) { listKey = key; listY = 0; }
+            selRow = null; float y0 = listY; bool done = false;
+            list.verticalScroller.valueChanged += v => listY = v;
+            list.RegisterCallback<GeometryChangedEvent>(_ =>
+            {
+                if (done) return; done = true;
+                if (toSel && selRow != null && list.contentContainer.Contains(selRow)) list.ScrollTo(selRow); else if (y0 > 0) list.scrollOffset = new Vector2(0, y0);
+            });
         }
 
         bool PartOk(string t)
@@ -148,9 +241,11 @@ namespace LacKiem.Runtime.UI
         VisualElement CoatRow(Game g, CoatDef x, bool owned)
         {
             var t = Jx2Items.Get(x.T); var r = Row(); r.style.alignItems = Align.Center; r.style.marginBottom = 3; r.style.paddingLeft = r.style.paddingRight = 4;
-            if (sel == x.T) r.style.backgroundColor = new Color(1, 0.85f, 0.45f, 0.10f);
+            SelBg(r, sel == x.T);
+            // Ba nút giá chiếm chỗ khi cột chân dung, thẻ xem trước đang mở: tên giữ tối thiểu 90 điểm ảnh (từng bị ép thành chữ dọc), nút thừa xuống dòng
+            r.style.flexWrap = Wrap.Wrap;
             r.Add(Icon(x.T));
-            var info = new VisualElement(); info.style.flexGrow = 1; info.style.flexShrink = 1; info.style.minWidth = 0;
+            var info = new VisualElement(); info.style.flexGrow = 1; info.style.flexShrink = 1; info.style.minWidth = 90;
             info.Add(Lbl(t?.Name ?? x.T, 14, owned ? Theme.SETC : "#f0e6d2", true));
             string why = Chars.EquipWhy(g.C, new Item { T = x.T });
             info.Add(Lbl(ThoiTrang.PartName(t?.Slot) + (x.Charm > 0 ? $" · mị lực {Fmt.Num(x.Charm)}" : "") + (owned ? " · đã lưu" : "") + (why != null ? " · " + why : ""), 12, why != null ? GearUi.RED : GearUi.DIM));
@@ -212,7 +307,6 @@ namespace LacKiem.Runtime.UI
             var sr = Row(); sr.style.flexWrap = Wrap.Wrap; sr.style.marginBottom = 4;
             for (int i = 0; i < SECS.Length; i++) { int k = i; sr.Add(GearUi.Tab(SECS[i], sec == i, () => { sec = k; ulLv = -1; splitAsk = 0; Msg = null; Note = null; Host.Refresh(); })); }
             list.Add(sr);
-            list.Add(MatStrip(g));
             if (sec == S_NGAN) { UlBag(g, list); return; }
             string kind = SEC_KIND[sec];
             // Cấp của mục (Tụ Bảo, Thiên Huyễn 1–3; Tinh Hoa 4–6): chọn một cấp, mặc định cấp đầu
@@ -247,17 +341,32 @@ namespace LacKiem.Runtime.UI
             if (sec == S_TINH) list.Add(GearUi.Dim("Tinh Hoa Uẩn Linh có được khi phân giải uẩn linh cấp 4, 5, 6 ở mục Ngăn (đứng gần Chủ tiệm vũ khí) hay ở tiệm danh vọng.", 12));
         }
 
-        /// <summary>Dải vật liệu uẩn linh và món trả đang có (khóa lẫn không khóa)</summary>
+        /// <summary>
+        /// Dải vật liệu uẩn linh và món trả đang có (khóa lẫn không khóa): mỗi món một ô icon gốc JX2 trong viền phẩm chất, số đang có ở góc,
+        /// tên nhỏ dưới ô; món chưa có thì mờ
+        /// </summary>
         VisualElement MatStrip(Game g)
         {
-            var r = Row(); r.style.flexWrap = Wrap.Wrap; r.style.marginBottom = 4;
+            var r = Row(); r.style.flexWrap = Wrap.Wrap; r.style.marginBottom = 4; r.style.alignItems = Align.FlexStart;
             foreach (var id in new[] { TrangBiBo.CO_LINH, ThoiTrang.CO_LINH_NGOC, ThoiTrang.KHAC_BAN, ThoiTrang.TH_KB1, ThoiTrang.TH_KB2, ThoiTrang.TH_KB3, ThoiTrang.TINH_HOA4, ThoiTrang.TINH_HOA5, ThoiTrang.TINH_HOA6, VanSuc.HUAN_CHUONG, TrangBiBo.MA_TINH })
             {
                 var d = ItemLooks.Goods(id); if (d == null) continue;
-                var l = Lbl($"{d.Name} {Fmt.Num(g.TtMatHave(id))}", 12, g.TtMatHave(id) > 0 ? "#f0e6d2" : GearUi.DIM); l.style.marginRight = 12; r.Add(l);
+                double have = g.TtMatHave(id);
+                var w = GearUi.El(); w.style.width = MAT_W; w.style.alignItems = Align.Center; w.style.marginRight = 4; w.style.marginBottom = 4; w.tooltip = d.Name;
+                var cell = GearUi.El(); cell.style.width = cell.style.height = 38; Radius(cell, 3);
+                cell.style.backgroundColor = Theme.Mix(Theme.BG2, Theme.QHex(d.Quality), 0.12f); GearUi.Bd(cell, Theme.QCol(d.Quality, 0.7f));
+                var art = GearUi.GoodsArt(id, true, 2); if (art != null) cell.Add(art);
+                var cnt = Lbl(Fmt.Num(have), 11, Theme.TX1, true); Abs(cnt, null, null, 2, 0); cell.Add(cnt);
+                if (have < 1) cell.style.opacity = 0.5f;
+                w.Add(cell);
+                var nm = Lbl(d.Name, 10, have > 0 ? Theme.TX2 : Theme.TX4); nm.style.whiteSpace = WhiteSpace.Normal; nm.style.unityTextAlign = TextAnchor.UpperCenter; nm.style.marginTop = 1;
+                w.Add(nm);
+                r.Add(w);
             }
             return r;
         }
+        /// <summary>Bề rộng một ô của dải vật liệu (ô icon và tên hai dòng dưới)</summary>
+        const float MAT_W = 74;
 
         /// <summary>Danh vọng ba phe đang có (Game.DanhVong.cs): "Thiên Hành Tiêu Cục 2.000, Lục Phiến Môn chưa mở, …"</summary>
         static string DvNow(Game g)
@@ -350,28 +459,50 @@ namespace LacKiem.Runtime.UI
             if (n == 0) list.Add(GearUi.Dim("Ngăn trống. Đổi uẩn linh ở mục Tụ Bảo, Thiên Huyễn hay Tinh Hoa.", 12));
             list.Add(GearUi.Dim("Mỗi món ngoại trang mang một uẩn linh, khảm mới thì thay uẩn linh cũ; uẩn linh đã khảm không gỡ ra được. Uẩn linh cấp 7 trở lên khảm thẳng thì hạn ngoại trang còn 60 ngày.", 12));
             var h3 = Lbl("Phối phương đã lưu", 13, Theme.Cur.Ac, true); h3.style.marginTop = 8; list.Add(h3);
-            var names = new List<string>();
-            foreach (var u in ThoiTrang.ULS) if (g.TtUlLearned(u.Idx) && (part == 0 || u.Slot == ThoiTrang.SLOTS[part - 1])) names.Add($"{ThoiTrang.PartName(u.Slot)}: {ThoiTrang.UlShort(u)} {Fmt.Num(u.Lvl)}");
-            var nl = Lbl(names.Count > 0 ? string.Join(" · ", names) : "Chưa có.", 12, GearUi.DIM); nl.style.whiteSpace = WhiteSpace.Normal; list.Add(nl);
+            // Mỗi phối phương một ô nhỏ: icon, phần, tên nhóm, cấp; chạm để xem thử như hàng uẩn linh
+            var chips = Row(); chips.style.flexWrap = Wrap.Wrap; chips.style.marginTop = 2;
+            foreach (var u in ThoiTrang.ULS)
+            {
+                if (!g.TtUlLearned(u.Idx) || (part != 0 && u.Slot != ThoiTrang.SLOTS[part - 1])) continue;
+                bool on = selUl == u.Idx; int id = u.Idx;
+                var ch = Row(); ch.style.alignItems = Align.Center; ch.style.marginRight = 6; ch.style.marginBottom = 4; ch.style.paddingLeft = 2; ch.style.paddingRight = 8; Radius(ch, 3);
+                GearUi.Bg(ch, Theme.BG1, 0.85f); GearUi.Bd(ch, on ? Theme.Col(Theme.Cur.Ac) : Theme.Col(Theme.LINE));
+                ch.Add(Pic(TuAoArt.Ul(u), UlQ(u), on, 28, ThoiTrang.UlShort(u)));
+                ch.Add(Lbl($"{ThoiTrang.PartName(u.Slot)}: {ThoiTrang.UlShort(u)} {Fmt.Num(u.Lvl)}", 12, Theme.TX2));
+                ch.RegisterCallback<ClickEvent>(_ => { int k = selUl == id ? 0 : id; ClearSel(); selUl = k; Host.Refresh(); });
+                ch.pickingMode = PickingMode.Position;
+                chips.Add(ch);
+            }
+            if (chips.childCount > 0) list.Add(chips); else list.Add(GearUi.Dim("Chưa có.", 12));
             list.Add(GearUi.Dim("Phối phương đã lưu đính kèm được mỗi lần lấy ngoại trang ra ở thẻ Đã có (cấp 4–6 trả thêm Huân chương anh hùng và Tinh Hoa cùng cấp, cấp 7–8 trả 100 vàng và 5 Huân chương).", 12));
         }
 
-        /// <summary>Một dòng uẩn linh: tên nhóm, cấp, phần, chữ thêm; các hiệu ứng theo thang của game (ThoiTrang.UlEffect)</summary>
+        /// <summary>
+        /// Một dòng uẩn linh: ô icon gốc JX2 (viền theo cấp), tên nhóm, cấp, phần, chữ thêm; các hiệu ứng theo thang của game (ThoiTrang.UlEffect).
+        /// Chạm hàng (ngoài nút) thì bên phải xem thử ngoại trang phần đó mang uẩn linh này; nút xuống dòng khi hẹp
+        /// </summary>
         VisualElement UlRow(UlDef u, string extra)
         {
-            var r = Row(); r.style.alignItems = Align.Center; r.style.marginBottom = 3; r.style.paddingLeft = r.style.paddingRight = 4;
-            var info = new VisualElement(); info.style.flexGrow = 1; info.style.flexShrink = 1; info.style.minWidth = 0;
+            var r = Row(); r.style.alignItems = Align.Center; r.style.marginBottom = 3; r.style.paddingLeft = r.style.paddingRight = 4; r.style.flexWrap = Wrap.Wrap;
+            bool on = selUl == u.Idx; SelBg(r, on);
+            r.Add(Pic(TuAoArt.Ul(u), UlQ(u), on, 40, ThoiTrang.UlShort(u)));
+            int id = u.Idx;
+            r.RegisterCallback<ClickEvent>(e => { if (e.target is Button) return; int k = selUl == id ? 0 : id; ClearSel(); selUl = k; Host.Refresh(); });
+            r.pickingMode = PickingMode.Position;
+            var info = new VisualElement(); info.style.flexGrow = 1; info.style.flexShrink = 1; info.style.minWidth = 140;
             info.Add(Lbl($"{ThoiTrang.UlShort(u)} cấp {Fmt.Num(u.Lvl)} · {ThoiTrang.PartName(u.Slot)}{extra}", 14, "#f0e6d2", true));
             var eff = Jx2Attrs.Lines(ThoiTrang.UlEffect(u));
             var el = Lbl(eff.Count > 0 ? string.Join(", ", eff) : "chưa có tác dụng", 12, Theme.AFF); el.style.whiteSpace = WhiteSpace.Normal; info.Add(el);
             r.Add(info);
             return r;
         }
+        /// <summary>Màu viền ô uẩn linh theo cấp món: 1–2 thường, 3–4 tốt, 5–6 hiếm, 7 cực phẩm, 8 trở lên thần binh</summary>
+        static double UlQ(UlDef u) => u.Lvl >= 8 ? 4 : u.Lvl >= 7 ? 3 : u.Lvl >= 5 ? 2 : u.Lvl >= 3 ? 1 : 0;
 
         VisualElement BagRow(Game g, Item it)
         {
             var r = Row(); r.style.alignItems = Align.Center; r.style.marginBottom = 3; r.style.paddingLeft = r.style.paddingRight = 4;
-            if (sel == it.T) r.style.backgroundColor = new Color(1, 0.85f, 0.45f, 0.10f);
+            SelBg(r, sel == it.T);
             r.Add(Icon(it.T));
             var info = new VisualElement(); info.style.flexGrow = 1; info.style.flexShrink = 1; info.style.minWidth = 0;
             info.Add(Lbl(Items.ItemName(it), 14, "#f0e6d2", true));
