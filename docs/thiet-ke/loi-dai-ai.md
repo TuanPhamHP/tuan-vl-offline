@@ -67,7 +67,7 @@ Bộ chiêu của đấu thủ là chiêu chủ động của nhánh ở đúng 
 
 ### 2.3 Chiến thuật theo khoảng cách và phái đối thủ
 
-- **Tầm mong muốn**: cận chiến (đòn thường tầm tới 3 ô) đứng trong tầm đòn thường; đánh xa giữ dải từ `max(3, tầm đòn thường của người chơi + 1)` tới 85% tầm chiêu xa nhất của mình (tối đa 8 ô).
+- **Tầm mong muốn** theo chiêu có sát thương mỗi giây cao nhất của bộ (`DuelPrefRange`, 90% tầm của chiêu đó): dưới 3,5 ô thì đứng như cận chiến (Cầm sống bằng khúc quanh thân nên đứng gần dù đòn thường bắn xa); từ 3,5 ô thì giữ dải tới tầm đó (tối đa 8 ô). Mép trong của dải chỉ lùi xa khỏi tầm cận chiến của người chơi khi người chơi đánh cận chiến; gặp người chơi đánh xa thì đứng trong tầm mình mà đánh, lùi ra chẳng ích gì.
 - **Đánh xa (hit & run)**: đánh xong mà người chơi trong dải gần thì lùi chếch một góc (không lùi thẳng), dính khống chế lên người chơi thì lùi ngay để giãn; người chơi áp sát dưới 2,5 ô thì khinh công ra xa nếu được (thoát), không thì tung khống chế để cắt đuôi rồi lùi.
 - **Cận chiến (áp sát)**: người chơi cách xa hơn tầm chiêu áp sát hay khinh công có lợi hơn chạy bộ thì khinh công tới cách người chơi khoảng 1,5 ô (không nhảy vào giữa vùng chiêu của người chơi); có chiêu lướt, xung kích sẵn thì dùng chiêu trước.
 - **Gặp phái đánh xa** (người chơi đánh xa): cận chiến cắt góc chứ không chạy thẳng theo đuôi, dùng khinh công gắt hơn; đánh xa với đánh xa thì giữ dải và đi ngang (strafe) giữa hai chiêu.
@@ -79,13 +79,15 @@ Bộ chiêu của đấu thủ là chiêu chủ động của nhánh ở đúng 
 
 Chỉ số đấu thủ vẫn là bản sao chỉ số người chơi nhân hệ số mức (`Arena.TIERS`, không đổi). Hạng đổi tay nghề:
 
-| Hạng | Tay nghề (`Knack`, phản xạ né, đón đầu) | Nghĩ giữa hai chiêu | Nghĩ trong combo | Uống máu dưới | Khinh công | Đi ngang |
-|---|---|---|---|---|---|---|
-| Luyện Tay Chân | 0,55 | 1,2 giây | 0,45 giây | 40% | ít | 30% |
-| Kỳ Phùng Địch Thủ | 0,8 | 0,85 giây | 0,25 giây | 50% | vừa | 55% |
-| Liều Mạng Một Phen | 1 | 0,55 giây | 0,12 giây | 55% | gắt | 75% |
+| Hạng | Tay nghề (`Knack`: phản xạ né, đón đầu) | Nghĩ sau chiêu | Nghĩ trong combo | Nghỉ sau đòn thường | Uống máu dưới (lúc nguy) | Khinh công | Đi ngang | Theo dõi hồi chiêu người chơi |
+|---|---|---|---|---|---|---|---|---|
+| Luyện Tay Chân | 0,55 | 0,9 giây | 0,35 giây | 0,25 giây | 40% (50%) | 35% | 30% | không |
+| Kỳ Phùng Địch Thủ | 0,8 | 0,5 giây | 0,18 giây | 0,1 giây | 50% (60%) | 70% | 55% | có |
+| Liều Mạng Một Phen | 1 | 0,25 giây | 0,08 giây | 0,03 giây | 55% (65%) | 100% | 75% | có |
 
-Số cuối cùng ghi ở `ArenaAi.TIERS` sau khi đo (mục 6). Chủ dự án dặn không hạ độ khó: hạng cao được phép rất khó.
+Thời gian nghĩ lệch ngẫu nhiên 0,7 tới 1,3 lần. Đã thử nghĩ nhanh hơn nữa ở hai hạng trên (0,35 và 0,12 giây): tỉ lệ thắng không đổi, nên giữ mức trên cho giống người bấm tay.
+
+Số ở `ArenaAi.TIERS`. Chủ dự án dặn không hạ độ khó: hạng cao được phép rất khó.
 
 ### 2.5 Công bằng
 
@@ -93,13 +95,15 @@ Số cuối cùng ghi ở `ArenaAi.TIERS` sau khi đo (mục 6). Chủ dự án 
 - Không nhìn trước RNG. Ngẫu nhiên của bộ não dùng `duelRng`, câu nói dùng RNG riêng, không đụng chuỗi ngẫu nhiên chiến đấu.
 - Hồi chiêu của người chơi chỉ biết qua quan sát: chiêu nào đấu thủ thấy người chơi tung thì nó tính lúc hồi xong theo hồi chiêu gốc và mức giảm hồi chiêu của người chơi. Chiêu chưa thấy tung coi như sẵn sàng.
 - Nội lực thật (bản sao `MpMax`, hồi như người chơi), trước đây đấu thủ không tốn nội lực.
+- **Bản sao thật sự** (đo ra khi làm, 26/12/2026): bộ não cũ chạy trên một "bản sao" thiếu nhiều thứ nên đấu thủ cùng nhánh với người chơi chỉ gây khoảng 1/5 sát thương mỗi giây so với người chơi. Đã sửa để đấu thủ là người chơi máy đúng nghĩa: đánh luôn trúng như người chơi (trước đây tính như quái, trượt theo chính xác và né), có phần sát thương theo tiềm năng, vũ khí, cộng thẳng của chiêu (`HitFlat`), chép công vũ khí, hộ giáp, tốc ra chiêu, ngũ hành Văn Sức và tổng tiềm năng của người chơi (chia lại theo nhánh đấu thủ); nội lực gánh sát thương của Vô Ngã Tâm Pháp và giảm sát thương độc áp cả cho đấu thủ; gieo lên tầng chiêu theo cấp chiêu và Tier2, Tier3 như người chơi; hiệu ứng xấu có xác suất phải gieo (trước đây của đấu thủ luôn dính); chiêu vùng nhắm người như người chơi nhắm quái (nổ ở chỗ người chơi lúc phát). Nội lực không thấp hơn nội lực của một người chơi nhánh đấu thủ cùng cấp.
 
 ## 3. Hình và hiệu ứng như người chơi
 
 - **Thân**: đấu thủ có một `Char` riêng dựng như người chơi ảo giang hồ (`PcChar`): phái, nhánh, giới tính, đồ JX2 theo cấp và loại vũ khí của nhánh, cường hóa theo hạng; renderer vẽ bằng `Hero3D` như đồng đội và bot giang hồ (`Game.AllyChar` trả nhân vật của đấu thủ). Trong sim đấu thủ vẫn là quái `dauthu_<phái>` (cùng luật sát thương như trước), chỉ hình là người chơi.
 - **Động tác**: mỗi lần ra đòn tăng `DuelState.CastN` như bot giang hồ; renderer gọi `Hero3D.Cast(chiêu)` nên động tác chiêu, đòn thường, xung kích theo đúng bảng động tác JX2 của người chơi. Khinh công: trạng thái `leap` với `LeapRun` như người chơi, `Hero3D` phát bật nhảy, bay, đáp đất.
 - **Hiệu ứng**: `FoeResolve` gửi id chiêu trong `FxEvent` (hiệu ứng trúng JX2); `Jx2FxView` phát hiệu ứng ra chiêu, bám người của đấu thủ ở chỗ đấu thủ đứng (trước đây chỉ của người chơi) và hiệu ứng vùng của chiêu JX2 cho cả vùng của đấu thủ; đạn bay đã có hiệu ứng gốc từ trước.
-- **Tên, thanh máu**: như người chơi ảo (khối đối thủ của `DuelHud` giữ nguyên).
+- **Tên, thanh máu**: như người chơi ảo đang đánh mình (tên màu Đồ sát, thanh máu), khối đối thủ của `DuelHud` giữ nguyên, bong bóng câu nói trên đầu.
+- **Soi hình**: cảnh DevShot `-lk-panel dauthu.<hạng>.<phái>.<nhánh>.<cast|leap|noi|t8>` (người chơi thử nhanh phái `-lk-fxsect` bật auto, chụp lúc đấu thủ đang giữa động tác một chiêu có hồi chiêu, đang bay khinh công, đang nói hay giây 8). Ảnh 26/12/2026 ở `~/personal/lackiem-scratch-backup/loi-dai-ai/shots/` (`may-tinh_*.png` 1600 × 900, `dien-thoai_*.png` 2682 × 1320 màn ngang): đấu thủ là model người JX2 mặc đồ theo phái (Võ Đang áo trắng đỏ đang bay khinh công, Ngũ Độc nữ áo lam đang tung chiêu có hiệu ứng gốc, Thiền Tăng có vòng lửa dưới chân), tên đỏ, bong bóng "để xem võ đang có j hay", "hụt rồi, tiếc ghê ha".
 
 ## 4. Trash talk
 
@@ -121,6 +125,66 @@ Câu ở `Core/Data/ArenaTalk.cs`, giọng bỗ bã như người chơi ảo gia
 
 ## 6. Đo
 
-Lệnh: `MSBUILDDISABLENODEREUSE=1 dotnet run -c Release --project Tools/Sim -p:UseSharedCompilation=false -- arena [số trận mỗi ô] [phái đấu thủ] [số trận ghi diễn biến]`, thêm `LK_ARENA_OUT=<thư mục>` để ghi bảng và diễn biến từng giây. Người chơi là năm nhân vật thử nhanh cấp 60 (Võ Đang Đạo Gia, Nga Mi Phật Gia, Đường Môn Ám Khí, Ngũ Độc Tà Hiệp, Thiếu Lâm Tục Gia) chỉ bật auto, mỗi bên mang bình như nhau. Mọi số đọc từ state và sự kiện như người đứng xem (`Tools/Sim/ArenaRun.cs`), chạy được trên cả bản trước và sau. Định nghĩa từng cột ở đầu `ArenaRun.cs`.
+Lệnh: `MSBUILDDISABLENODEREUSE=1 dotnet run -c Release --project Tools/Sim -p:UseSharedCompilation=false -- arena [số trận mỗi ô] [phái đấu thủ] [số trận ghi diễn biến]`, thêm `LK_ARENA_OUT=<thư mục>` để ghi bảng và diễn biến từng giây. Người chơi là năm nhân vật thử nhanh cấp 60 (Võ Đang Đạo Gia, Nga Mi Phật Gia, Đường Môn Ám Khí, Ngũ Độc Tà Hiệp, Thiếu Lâm Tục Gia) chỉ bật auto, mỗi bên mang 20 bình sinh lực và nội lực bậc 4 (dùng được 3 bình sinh lực mỗi trận). Mọi số đọc từ state và sự kiện như người đứng xem (`Tools/Sim/ArenaRun.cs`), chạy được trên cả bản trước và sau. Định nghĩa từng cột ở đầu `ArenaRun.cs`; tóm tắt: combo là khống chế đã dính rồi nối tiếp chiêu có hồi chiêu khi người chơi còn dính (cộng 0,8 giây), trúng trọn là mọi chiêu nối đều gây sát thương; né vùng là đứng trong vùng chiêu đang chạy của người chơi rồi ra khỏi vùng khi vùng còn chạy (số đầu là né được, số sau là số lần dính vùng); đúng tầm là cận chiến cách tới 2,5 ô, đánh xa cách 3 tới 8 ô; hit & run là đấu thủ đánh xa dứt chiêu rồi trong 2 giây tự lùi xa ít nhất 1,5 ô; bình đúng lúc là uống khi máu dưới 55%; hộ thân đúng lúc khi máu dưới 60%, phí khi máu từ 90%; sát thương mỗi giây là sát thương thật đã trừ khiên, nội lực gánh.
 
-Bảng trước và sau điền khi đo xong.
+Mỗi hạng 100 trận (5 nhân vật người chơi × 5 phái đấu thủ × 4 trận), trần 180 giây. Cột "Thắng" là số trận **người chơi** (auto) thắng. Bản ghi đầy đủ ở `~/personal/lackiem-scratch-backup/loi-dai-ai/do-truoc/` và `do-sau/` (`bang.md` có thêm bảng theo hạng và nhánh, theo nhân vật người chơi; `dien-bien-*.txt` là diễn biến từng giây của trận mẫu: vị trí hai bên, khoảng cách, máu, nội lực, chiêu, khống chế, câu nói).
+
+**Trước** (bộ não 20/12/2026, trận 180 giây):
+
+| Nhóm | Trận | Thắng | Dài TB (min–max) | Trúng đầu (đấu thủ/người) | Combo/trận | Dài combo | Trúng trọn | Né vùng | Khinh công (vào/ra) | Đúng tầm | Hit&run | Bình (đúng lúc) | Hộ thân (đúng/phí) | Đứng yên >1s | Hụt tầm/khác | Bị khống chế (giây, ng/đt) | Câu nói | Sát thương/giây (đt/ng) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Kỳ Phùng Địch Thủ | 100 | 83 | 78 (8–180) | 8.7/9.1 | 4.46 | 3.9 | 35% | 28/144 | 0/0 | 47% | 132 | 196 (183) | 10/4 trên 22 | 2826 | 0/312 | 31.3/3.6 | 0 | 203/884 |
+| Liều Mạng Một Phen | 100 | 79 | 92 (10–180) | 6.6/9.5 | 5.16 | 3.8 | 34% | 31/200 | 0/0 | 51% | 181 | 218 (205) | 12/0 trên 27 | 3222 | 0/363 | 35.0/6.1 | 0 | 242/1044 |
+| Luyện Tay Chân | 100 | 84 | 71 (8–180) | 8.1/9.4 | 4.16 | 3.9 | 37% | 22/114 | 0/0 | 43% | 143 | 184 (177) | 8/2 trên 16 | 2561 | 0/257 | 28.9/2.6 | 0 | 183/764 |
+
+**Sau** (067dc2e):
+
+| Nhóm | Trận | Thắng | Dài TB (min–max) | Trúng đầu (đấu thủ/người) | Combo/trận | Dài combo | Trúng trọn | Né vùng | Khinh công (vào/ra) | Đúng tầm | Hit&run | Bình (đúng lúc) | Hộ thân (đúng/phí) | Đứng yên >1s | Hụt tầm/khác | Bị khống chế (giây, ng/đt) | Câu nói | Sát thương/giây (đt/ng) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Kỳ Phùng Địch Thủ | 100 | 70 | 82 (11–180) | 3.0/8.0 | 3.12 | 3.5 | 37% | 101/343 | 38/325 | 76% | 617 | 278 (174) | 11/15 trên 35 | 1 | 19/349 | 12.4/9.3 | 517 | 704/1096 |
+| Liều Mạng Một Phen | 100 | 66 | 72 (11–180) | 2.8/7.3 | 2.77 | 3.1 | 48% | 95/427 | 109/329 | 77% | 306 | 278 (166) | 15/36 trên 67 | 4 | 44/262 | 8.0/9.0 | 518 | 873/1409 |
+| Luyện Tay Chân | 100 | 85 | 68 (11–180) | 3.6/8.4 | 2.53 | 3.0 | 45% | 74/256 | 16/137 | 83% | 543 | 259 (208) | 11/19 trên 35 | 276 | 1/313 | 9.8/5.9 | 428 | 547/1056 |
+
+Đọc bảng:
+
+- Đấu thủ gây sát thương mỗi giây gấp 3 tới 3,6 lần trước (183–242 lên 547–873), trúng đòn đầu sau 2,8–3,6 giây thay vì 6,6–8,7. Người chơi auto thắng 85, 70, 66 trên 100 trận theo hạng, trước là 84, 83, 79: hai hạng trên khó hơn rõ, hạng dưới như cũ. Auto vẫn gây sát thương mỗi giây nhiều hơn đấu thủ khoảng 1,6 lần; phần còn lại nằm ở những thứ người chơi có mà đấu thủ chưa có (dòng kích hoạt của đồ, yếu quyết, chiêu tụ khí, bẫy, gọi thú, tường kiếm chưa có bản đấu thủ) và ở thời gian đấu thủ phải di chuyển (đứng ra đòn khoảng 55–75% thời gian, auto đứng ra đòn 90% vì không né, không lùi).
+- Hành vi: đứng yên quá 1 giây gần như hết (2.561–3.222 lần trên 100 trận xuống 1–276, hạng thấp còn nhiều vì nghĩ lâu); có khinh công (0 lên 153–438 cú mỗi 100 trận, vào áp sát nhiều nhất ở hạng cao); né vùng được 74–101 lần (trước 22–31); đúng tầm 76–83% (trước 43–51%); hit & run 306–617; nói 4,3–5,2 câu mỗi trận.
+- Combo ít hơn nhưng thật hơn: trước 4,2–5,2 combo mỗi trận phần lớn do lỗi (bẫy Đường Môn bị phát như vùng nổ tức thì, khống chế người chơi 110 giây mỗi trận, xem cột bị khống chế 29–35 giây), sau 2,5–3,1 combo, dài 3–3,5 chiêu, trúng trọn 37–48%. Mở combo hay gặp: Bất Động Minh Vương Chú, Triền Mộng Kiếm ý, Linh Tê Truy Mệnh, Thi Độc Thuật; kết: Phục Hổ Khí Công, Vạn Độc Đoạt Mệnh Đao, Thê Phong Đoạt, Thái ất Tam Thanh kiếm, Tích Dương Kiếm Khí.
+- Theo nhánh đấu thủ (bảng đầy đủ trong `do-sau/bang.md`): mạnh nhất là Ngũ Độc Tà Hiệp, Đường Môn Nhậm Hiệp, Ám Khí, Võ Đang Đạo Gia (người chơi thắng 0–5 trên 12–17 trận ở hạng cao); yếu nhất là Võ Đang Tục Gia, Nga Mi Tục Gia, Thiếu Lâm Thiền Tăng (đứng trong vùng chiêu nhiều, bộ chiêu dựa vào cơ chế đấu thủ chưa có).
+- Diễn biến mẫu (`do-sau/dien-bien-1-vodang-daogia-vodang-daogia.txt`, gương Võ Đang Đạo Gia, hạng Kỳ Phùng): đấu thủ nói câu vào trận, mở bằng Triền Mộng Kiếm ý (chậm 8 giây) rồi dồn Huyền Võ Kiếm Trận, Thái Thanh, Chính Lưỡng Nghi, Thái ất, Tích Dương trong lúc người chơi còn chậm; người chơi áp vào 2,9 ô và tung chiêu vùng thì đấu thủ lùi giãn rồi khinh công ra khỏi vùng, đứng lại tung Bôn Lôi, Chân Võ; người chơi uống bình thì đấu thủ cà khịa; tới giây 21 lại mở bằng Triền Mộng và nối Thái Thanh. Trận này người chơi hết 180 giây mà không hạ được đấu thủ (luật đài tính là thua).
+- Test: `DuelAiTests` (nối combo khi người chơi dính choáng, đánh xa giữ tầm khi bị người chơi cận chiến áp sát, cận chiến khinh công hay lướt áp sát, bơm máu đúng lúc và không quá 3 bình, hồi chiêu và nội lực như người chơi, câu nói và hình như người chơi) cùng `DuelTests` cũ; 764 test qua.
+
+## 7. Câu trash talk (chờ duyệt)
+
+Câu sinh từ mẫu `[a|b]` (chọn một) và `{me}` (tên người chơi), `{sect}` (phái người chơi), `{skill}` (chiêu vừa hụt hay chiêu mở combo); một phần ba đấu thủ gõ kiểu viết tắt (`GiangHoTalk.Style`). Mỗi câu lọc qua `GiangHoTalk.Clean`.
+
+- **Vào trận** (`vao`): 
+- **Mở combo** (`combo`): “đứng im, [đẹp|ngoan] lắm”
+- **Người chơi hụt chiêu (đấu thủ vừa né)** (`ne`): “múa đẹp đó, mà trúng ai vậy”
+- **Người chơi chạy xa** (`chay`): 
+- **Người chơi uống bình** (`binh_ng`): “uống từ từ thôi, hết thuốc là hết chuyện”; “uống nữa đi, tôi chờ”
+- **Đấu thủ uống bình** (`binh_toi`): “nghỉ tí uống ngụm nước”; “tưởng tôi hết máu à, [có|còn] thuốc nhé”; “bình này tôi mua bằng tiền thật đấy”; “[ực|ực ực], xong rồi, đánh tiếp”
+- **Khinh công áp sát** (`khinh`): “tôi tới đây”; “[bay|nhảy] một cái là tới”
+- **Khinh công thoát** (`thoat`): “gần quá, [ngại|sợ] lắm”; “giữ khoảng cách, nam nữ thụ thụ bất thân”; “bai bai, đuổi theo đi”; “đứng xa cho dễ nói chuyện”
+- **Đấu thủ sắp thua** (`sap_thua`): “từ từ, để tôi [lấy hơi|vén tay áo]”; “hôm nay tay run, mai tính sổ”; “mạng còn dài lắm nhé”; “khoan, để tôi đổi chiêu”; “đánh hay đấy, nhưng chưa xong đâu”; “trọng tài ơi lag [quá|vl]”
+- **Người chơi sắp thua** (`sap_thang`): “ngủ ngon nha, dậy là về thành”
+- **Đấu thủ thắng** (`thang`): “gà”
+- **Đấu thủ thua** (`thua`): 
+- **Sắp hết giờ, đấu thủ nhiều máu hơn** (`het_gio`): 
+- **Gặp người chơi phái Thiếu Lâm** (`thieulam`): “tụng kinh xong chưa sư huynh”; “đầu trọc đánh đau không đấy”; “hết khí thì ngồi thở chút đi”
+- **Gặp người chơi phái Võ Đang** (`vodang`): “Võ Đang đứng xa ném kiếm à, lại gần đây”; “đạo sĩ mà nóng tính thế”; “đừng bay, đánh tử tế”
+- **Gặp người chơi phái Nga Mi** (`ngami`): “Nga Mi đánh nhẹ tay thôi tỷ”; “đàn hay đấy, mà tôi điếc”; “niệm phật cũng không cứu được đâu”
+- **Gặp người chơi phái Đường Môn** (`duongmon`): “lại chôn mìn, đánh nhau hay đi làm vườn”; “ám khí bay đâu cũng được, trừ chỗ tôi”; “Đường Môn lén lút quen rồi”
+- **Gặp người chơi phái Ngũ Độc** (`ngudoc`): “mang theo con gì đấy, rắn hay rết”; “độc nhẹ thôi, tôi yếu bụng”; “Ngũ Độc không đánh tay được à”
+- **Gặp người chơi phái Cái Bang** (`caibang`): “ăn mày mà võ cũng ra gì phết”; “gậy đánh chó đừng đánh người”; “Cái Bang xin cơm xong chưa”
+- **Gặp người chơi phái Dương Gia** (`duonggia`): “cưỡi ngựa lên đài là phạm luật đấy”; “thương dài thế, cầm có mỏi không”
+- **Gặp người chơi phái Côn Lôn** (`conlon`): “sét đánh tôi không chết đâu”; “Côn Lôn gọi mưa gió giỏi lắm à”
+- **Gặp người chơi phái Minh Giáo** (`minhgiao`): “Minh Giáo lửa to thế, cháy nhà bây giờ”; “đừng thắp lửa trên đài”
+- **Gặp người chơi phái Thúy Yên** (`thuyyen`): “Thúy Yên múa đẹp, nhưng tôi không xem đâu”; “hoa lá cành thế, đánh nhau hay đi hội”
+
+## 8. Còn lại
+
+- Bản đấu thủ cho các cơ chế người chơi có: tụ khí Võ Tông (nên Võ Tông chưa lên đài), bẫy Đường Môn, gọi thú, tường kiếm, trận bật tắt; khi có thì Đường Môn Ám Khí, Ngũ Độc Cổ Sư, Thiếu Lâm mạnh lên đúng kiểu.
+- Đấu thủ chưa có dòng kích hoạt của đồ, yếu quyết; thú cưỡi cho nhánh cưỡi ngựa khi Dương Gia lên đài (cần tên đấu thủ của agent thiết kế cho năm phái mới).
+- Chưa có kế theo từng cặp phái (mục 3 của ghi chép nghiên cứu: ví dụ gặp Cầm thì áp sát ngắt tiếng đàn); hiện chiến thuật theo khoảng cách và tầm chiêu chung.
+- Trong trận HUD ẩn nhật ký nên câu trash talk chỉ thấy ở bong bóng; muốn hiện thêm khung chat trong trận thì cần agent thiết kế sửa `giao-dien/loi-dai.md` mục 6.
