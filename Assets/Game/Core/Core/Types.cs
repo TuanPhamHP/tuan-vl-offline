@@ -359,6 +359,33 @@ namespace LacKiem.Core
         /// </summary>
         public double? InvEvery, InvDur, InvMana, PulseT;
         public string Aura; public double? AuraEvery, AuraR, AuraT;
+        /// <summary>
+        /// Ngồi vận công hồi độ bền (Bổ Kim Thuật, Bổ Thạch Thuật; JX2 state_weapon_restore_time, state_armor_restore_time): mỗi RepairT giây
+        /// hồi 1 độ bền cho vũ khí (RepairSlot "weapon") hoặc món y phục thấp độ bền nhất ("armor": mão, áo, hạ y), tốn 1 Tinh Thiết.
+        /// RepairAcc là đồng hồ của lõi (Game.TickRepair)
+        /// </summary>
+        public string RepairSlot; public double? RepairT, RepairAcc;
+        /// <summary>Tan khi người mang bị đánh trúng (ngồi vận công của Bổ Kim, Bổ Thạch: đi, đánh, bị đánh là dừng như tọa thiền)</summary>
+        public bool? HurtDel;
+        /// <summary>
+        /// Thiên Hà Thần Công (JX2 state_poison_perdure_dec, state_non_poison_perdure_add âm): độc và hiệu ứng xấu người khác gây lên người
+        /// mang ngắn đi phần này (Game.AddBuff)
+        /// </summary>
+        public double? InCut;
+        /// <summary>
+        /// Tử Hà Thần Công (JX2 state_poison_perdure_add, state_non_poison_perdure_add dương): độc, hiệu ứng xấu người mang gây lên đối thủ
+        /// và tăng sức người mang tự tung dài thêm phần này
+        /// </summary>
+        public double? OutExt;
+        /// <summary>Thiên Hà, Tử Hà từ thành 6 (JX2 state_assist_effect_add): trị số tăng sức người mang tự tung mạnh thêm phần này, âm là yếu đi</summary>
+        public double? AssistK;
+        /// <summary>
+        /// Triêm Y Thập Bát Điệt, Tứ Linh (JX2 state_knockback_when_lose_hp): bị đánh trúng thì xác suất này đẩy lùi kẻ đánh Skills.KNOCK_HURT ô
+        /// (gieo ccRng như xác suất đánh lui của chiêu)
+        /// </summary>
+        public double? KnockHurt;
+        /// <summary>Điểm né cộng thêm (JX2 state_dodge_point_increase của Tứ Linh): cộng vào Stats.DodgeR khi quái đánh người mang</summary>
+        public double? DodgePt;
         public Buff Clone() => (Buff)MemberwiseClone();
         /// <summary>Đặt một trường số theo tên (bảng SkillDef.LvTab "Buff.&lt;tên&gt;"); false là tên chưa hỗ trợ</summary>
         public bool SetNum(string f, double v)
@@ -388,6 +415,8 @@ namespace LacKiem.Core
                 case "HitHpPct": HitHpPct = v; break; case "MaxDmgP": MaxDmgP = v; break; case "AtkTrans": AtkTrans = v; break; case "RandElem": RandElem = v; break; case "YinP": YinP = v; break;
                 case "InvEvery": InvEvery = v; break; case "InvDur": InvDur = v; break; case "InvMana": InvMana = v; break;
                 case "AuraEvery": AuraEvery = v; break; case "AuraR": AuraR = v; break;
+                case "RepairT": RepairT = v; break; case "InCut": InCut = v; break; case "OutExt": OutExt = v; break; case "AssistK": AssistK = v; break;
+                case "KnockHurt": KnockHurt = v; break; case "DodgePt": DodgePt = v; break;
                 default:
                     // "Procs.<i>.<Chance|V|Dur>": chép mảng và dòng đó trước khi đặt (bản sao Buff dùng chung mảng với chiêu gốc)
                     if (f.StartsWith("Procs.", System.StringComparison.Ordinal) && Procs != null)

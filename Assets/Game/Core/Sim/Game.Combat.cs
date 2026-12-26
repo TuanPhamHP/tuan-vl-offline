@@ -540,7 +540,7 @@ namespace LacKiem.Sim
             if (sd.Buff != null && sd.Kind != "buff" && sd.Kind != "heal" && q.Beat <= 1)
             {
                 var sb = sd.Buff.Clone(); sb.Id = sd.Id; sb.Name = sd.Name; sb.T = sd.Buff.Dur * ThuongHai.BuffTimeK(sd, p.St); sb.Color = sd.Color; BuffAttr(sb, sd, p);
-                AddBuff(p, sb);
+                SelfBuffK(p, sb); AddBuff(p, sb);
             }
             // Liên kết sinh lực tổ đội (SkillDef.LinkP: Đả Cẩu Côn Trận từ cấp 6), gắn một lần ở nhịp đầu
             if (Tr(sd.LinkP) && q.Beat <= 1)
@@ -703,7 +703,7 @@ namespace LacKiem.Sim
                         nb.Dr = Tr(b.Dr) ? b.Dr.Value + (nw ? 0 : 0.012 * (lv - 1)) : (double?)null;
                         // Triệt tiêu ngoại công: lượng theo cấp chiêu cộng thêm theo Thể Chất (Gân cốt của JX2)
                         if (Tr(b.PShield)) nb.PShield = b.PShield.Value + PtsOf(p, "thechat") * (b.PShieldK ?? Skills.PSHIELD_PER_THECHAT);
-                        BuffAttr(nb, sd, p);
+                        BuffAttr(nb, sd, p); SelfBuffK(p, nb);
                         if (sd.Toggle) { nb.T = double.PositiveInfinity; nb.Drain = sd.Drain; }
                         AddBuff(p, nb);
                         // Tăng sức tung lên cả đồng đội gần (SkillDef.AllyR: Độ Nguyên Quyết)
@@ -801,6 +801,8 @@ namespace LacKiem.Sim
         {
             // Miễn dịch trạng thái xấu (Buff.Immune): bỏ hiệu ứng xấu theo xác suất, 1 là miễn hẳn; chỉ gieo ccRng khi có miễn dịch
             if (!b.Good && b.Src != a.Id && ImmuneP(a) is double ip && ip > 0 && (ip >= 1 || ccRng.Chance(ip))) { Emit(new ResistEvent { X = a.X, Y = a.Y, Id = a.Id, Skill = b.Id }); return; }
+            // Thời gian hiệu ứng xấu người khác gây: Tử Hà của người gây dài thêm, Thiên Hà của người mang ngắn đi (thọ thương là khựng theo khung, giữ nguyên)
+            if (!b.Good && b.Src != a.Id && b.Id != HURT_ID) DebuffTimeK(a, b);
             a.Buffs = a.Buffs.FindAll(x => x.Id != b.Id); a.Buffs.Add(b); if (a == Player) Rev++;
             // Bị chảy máu thì ấn đang chờ trên người (Buff.Wound: Hủ Thương ấn) tan và phát độc của nó
             if (b.Bleed == true && a.Buffs.Exists(x => x.Wound != null))
@@ -827,7 +829,8 @@ namespace LacKiem.Sim
             // Đấu thủ lôi đài là người chơi máy: đánh luôn trúng như người chơi (trước 26/12/2026 tính như quái, trượt theo chính xác / né)
             if (src.Kind == "mob" && !IsDuelFoe(src) && !IsPkPet(src))
             {
-                double acc = (src.St.AccR + Mod(src, ModK.Acc)) * Math.Max(0, 1 + Mod(src, ModK.AccP)), dg = Math.Max(0, dst.St.DodgeR);
+                // điểm né của người bị đánh cộng điểm né tạm thời (Buff.DodgePt: Tứ Linh Chiến Ý, Vô Song)
+                double acc = (src.St.AccR + Mod(src, ModK.Acc)) * Math.Max(0, 1 + Mod(src, ModK.AccP)), dg = Math.Max(0, dst.St.DodgeR + DodgePts(dst));
                 miss += 1 - Math.Max(Jx2Combat.MOB_HIT_MIN, Math.Min(1, acc + dg > 0 ? acc / (acc + dg) : 1));
             }
             if (miss > 0 && Rng.Chance(Math.Min(Attrs.CAPS.Dodge, miss))) { Emit(new MissEvent { X = dst.X, Y = dst.Y }); if (dst.Kind == "mob") Aggro(dst, src); return; }
@@ -908,6 +911,8 @@ namespace LacKiem.Sim
             // Chiêu đánh mục tiêu cao cấp hơn: phần sát thương chỉ có hiệu lực theo xác suất chênh cấp của JX2 (đòn vẫn trúng, không trừ máu)
             if (sd != null && src.Kind != "mob" && dst.Lvl > src.Lvl && !lvRng.Chance(Math.Max(0, 1 - Jx2Combat.LVL_PROB * (dst.Lvl - src.Lvl)))) d = 0;
             ApplyDamage(dst, d, crit, src.Id, false);
+            // Bị đánh trúng: ngồi vận công (Buff.HurtDel: Bổ Kim, Bổ Thạch) tan; Triêm Y, Tứ Linh (Buff.KnockHurt) gieo đẩy lùi kẻ đánh
+            if (dst.Buffs.Count > 0 && src != dst) HurtBuffs(src, dst, d);
             // Người chơi ảo đang PK ghi sát thương đã gây, đã nhận (đồ sát ước thế trận theo nhịp mất máu hai bên, Game.GiangHo.DoSat.cs)
             if (d > 0 && pkMinds.Count > 0) { if (PkOf(src) is PkMind ko && ko.Body != null) ko.DmgOut += d; if (PkOf(dst) is PkMind ki && ki.Body != null) ki.DmgIn += d; }
             if (d > 0 && dst.Hp > 0) Hurt(src, dst, sd);

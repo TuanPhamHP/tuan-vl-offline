@@ -101,14 +101,14 @@ Tâm pháp trung cấp theo hệ phái:
 | Id | Chiêu (cuốn, cấp đeo) | Tác dụng thành 1 → 10 | Làm trong game |
 |---|---|---|---|
 | 459 | Tu La Công (Tu La Mật tịch, 35) | 10 giây: công nội, ngoại +20 → +50%, phòng −100 → −50, tốc chạy +10 → +20%, tốn thêm 33% nội lực; hồi 180 giây | Đủ |
-| 460, 461 | Bổ Kim Thuật, Bổ Thạch Thuật (40) | Ngồi 20 phút: mỗi 60 → 18 giây hồi 1 độ bền vũ khí (Bổ Kim) hoặc y phục (Bổ Thạch), tốn 1 Tinh Thiết | Làm theo độ bền và Tinh Thiết sẵn có (mục 7) |
-| 462 | Ngũ Quỷ Ban Vận Thuật (45) | Sức mang +10 → +30% | **[Đ] Chỉ hiện, chưa có tác dụng**: game không có sức nặng |
-| 463 | Thiên Hà Thần Công (50) | 120 giây: độc và hiệu ứng xấu trên thân ngắn đi 10 → 30%; từ thành 6 hiệu quả tăng sức của mình −10 → −15%; hồi 60 giây | Làm theo thời gian hiệu ứng xấu của game |
-| 464 | Tử Hà Thần Công (50) | 120 giây: thời gian hiệu ứng mình gây dài thêm 10 → 30%; từ thành 6 hiệu quả tăng sức +10 → +15%; hồi 60 giây | Như 463 |
-| 465 | Triêm Y Thập Bát Điệt (Chiêm Y Phổ, 55) | 90 giây: bị đánh thì 1 → 10% đẩy lùi kẻ đánh; hồi 180 giây | Làm theo đẩy lùi sẵn có |
+| 460, 461 | Bổ Kim Thuật, Bổ Thạch Thuật (40) | Ngồi 20 phút: mỗi 60 → 18 giây hồi 1 độ bền vũ khí (Bổ Kim) hoặc y phục (Bổ Thạch), tốn 1 Tinh Thiết | **Xong M4**: ngồi vận công theo độ bền và Tinh Thiết sẵn có (mục 7, 9.4) |
+| 462 | Ngũ Quỷ Ban Vận Thuật (45) | Sức mang +10 → +30% | **[Đ] Chỉ hiện, chưa có tác dụng**: game không có sức nặng; thẻ chiêu ghi "chưa có tác dụng trong bản này" (M4) |
+| 463 | Thiên Hà Thần Công (50) | 120 giây: độc và hiệu ứng xấu trên thân ngắn đi 10 → 30%; từ thành 6 hiệu quả tăng sức của mình −10 → −15%; hồi 60 giây | **Xong M4** (mục 9.4) |
+| 464 | Tử Hà Thần Công (50) | 120 giây: thời gian hiệu ứng mình gây dài thêm 10 → 30%; từ thành 6 hiệu quả tăng sức +10 → +15%; hồi 60 giây | **Xong M4** |
+| 465 | Triêm Y Thập Bát Điệt (Chiêm Y Phổ, 55) | 90 giây: bị đánh thì 1 → 10% đẩy lùi kẻ đánh; hồi 180 giây | **Xong M4**: đẩy lùi sẵn có, quãng 2,4 ô |
 | 495 | Ngũ Hành Tụ Thủ Tâm Pháp (Ngũ Hành, 55) | Bị động: năm tiềm năng mỗi loại +3 → +35 | Đủ (mục 4) |
 | 496 | Bách Thảo hoàn thần thuật (Bách Thảo) | Bị động: sinh lực +3 → +18%, nội lực +3 → +12% | Đủ |
-| 967–970 | Tứ Linh Chiến Ý, Thiên Ý, Tử Ý, Vô Song | Gộp Triêm Y với né +10 → +60, Thiên Hà, Tử Hà | Như 463–465 |
+| 967–970 | Tứ Linh Chiến Ý, Thiên Ý, Tử Ý, Vô Song | Gộp Triêm Y với né +10 → +60 điểm, Thiên Hà, Tử Hà theo script từng cuốn | **Xong M4**: Chiến Ý là Triêm Y cộng né, Thiên Ý là Triêm Y cộng Thiên Hà, Tử Ý chỉ Triêm Y, Vô Song là Triêm Y cộng né và Thiên Hà (mục 9.4) |
 
 Chiêu chủ động phổ thông có chiêu con bật theo tỉ lệ 0 → 15% ở thành cao (catalog), làm theo bảng sinh như các chiêu khác.
 
@@ -199,6 +199,8 @@ Theo thứ tự ưu tiên: server trước, rồi tới Shiina (bản offline m�
 
 ## 7. Chiêu phổ thông cần cơ chế
 
+Đã làm ở vòng M4, chi tiết và các [Đ] ở mục 9.4.
+
 - **Bổ Kim, Bổ Thạch:**
   - Kiểu "ngồi": dùng chiêu thì nhân vật ngồi 20 phút như tọa thiền, đánh hay di chuyển là dừng.
   - Mỗi chu kỳ (60 giây ở thành 1, 18 giây ở thành 10, nội suy theo bảng catalog) hồi 1 độ bền cho vũ khí (Bổ Kim) hoặc cho món y phục thấp nhất (Bổ Thạch), tốn 1 Tinh Thiết trong túi. Hết Tinh Thiết thì dừng.
@@ -230,7 +232,7 @@ Mỗi vòng xong thì commit, push. Không build web, không deploy. Mọi dotne
 | M1, **xong** 27/12 (mục 9.1) | Bộ sinh chiêu: bộ lọc, `passive_of`, nhánh route 0; sinh lại `SkillsJx2.cs`, `SkillDescJx2.cs`; `gen_fx.py` | Test mang từng bậc ra đúng hai chiêu, cấp theo thành; không trùng id |
 | M2, **xong** 27/12 (mục 9.2) | Tâm pháp vào `CalcStats`: tiềm năng, Phá Địch, Vô Cụ, sinh lực điểm | Test Chân Quyển thành 10 cộng +35 năm tiềm năng; Bí Điển +100, Phá Địch, Vô Cụ +50; trần |
 | M3, **xong** 27/12 (mục 5, 5.1) | Nguồn: quái rơi phổ thông, thưởng việc sư môn, túi boss sư môn, Lương Sơn, tiệm Chân Quyển, tiệm danh vọng cao, siêu cấp, Nhà Sưu Tầm (trung cấp, Bí Điển, mảnh), Phiếu ở Rương Vàng boss thế giới; Lan Hoa bỏ (mục 5.1). Giao diện tối thiểu: bảng đổi `MatTichPanel` | `MatTichNguonTests` (9 test); sim 64 giờ so cùng gốc |
-| M4 | Cơ chế chiêu phổ thông: Bổ Kim, Bổ Thạch, Thiên Hà, Tử Hà, Triêm Y, Tứ Linh | Test |
+| M4, **xong** 27/12 (mục 9.4) | Cơ chế chiêu phổ thông: Bổ Kim, Bổ Thạch, Thiên Hà, Tử Hà, Triêm Y, Tứ Linh; nối `atkBuffT`, `defBuffT`; rà ba chỗ bậc trên khác sơ cấp | `MatTichChungTests` (12 test); sim 7 giờ so cùng gốc |
 | M5, **xong** 27/12 (mục 9.3) | Giao diện: khối "Hiệu quả vĩnh viễn", bậc sách, chiêu chung route 0 trên bảng Võ công và bộ chiêu, bảng NPC đổi làm lại có chọn cuốn nộp; auto mang sách, dùng chiêu mật tịch | 4 test mới trong `MatTichTests`; sim 7 giờ giống từng byte; DevShot |
 | M6 | Sim 64 giờ, so mốc | Mốc CLAUDE.md |
 | Sau | Chân Võ Mật Tịch: tách sách, Tinh Hoa, Quán Thông, Thủ Ký, lịch luyện, 8 tầng (`chan-vo.md`) | Ngoài phạm vi chủ dự án nêu, làm khi còn thời gian |
@@ -254,15 +256,12 @@ Làm trong commit "Mật tịch đầy đủ vòng M1, M2" ngày 27/12/2026.
 | `state_max_damage` | `crit` | **[Đ]** Mỗi điểm là 1% bạo kích, như dòng đồ (`Jx2Attrs.MAGIC` đã đối chiếu engine SO2GameSvrD) |
 | `state_ignore_dodge` | `accP` | **[Đ]** Quy ra chính xác phần trăm, như yếu quyết (`Game.Jue`), vì lõi chưa có chỉ số bỏ qua né |
 | `state_cast_technique_rate` | `tierP` | **[Đ]** Cộng vào xác suất lên tầng chiêu, như tâm pháp Khởi Vũ |
-| `state_attack_buff_time`, `state_defence_buff_time` | `atkBuffT`, `defBuffT` | Lõi đã có chỉ số này từ Kim Xà nhưng combat chưa đọc, nên hiện chưa có tác dụng thật |
+| `state_attack_buff_time`, `state_defence_buff_time` | `atkBuffT`, `defBuffT` | Rà ở M4: combat đã đọc từ Thương Hải Châu vòng 3 (`ThuongHai.BuffTimeK` ở hai chỗ tung tăng sức), nên tâm pháp Như Ý Kim Đỉnh có tác dụng ngay từ M1 (mục 9.4) |
 
 - **Thuộc tính bỏ qua** vì lõi chưa có chỉ số tương ứng: `state_life_link` (nối máu của route 20), `state_burst_enhance_rate_spec_1` (tốc thi triển riêng một chiêu, số gói), hai dòng `*_parmor_per_add_when_life_less_than_per` của route 26 (không có trị Z) và `state_max_carry_percent_add` của Ngũ Quỷ.
 - **[Đ] Kế thừa chỉnh tay của sơ cấp.** Phụ Kỳ Hành Trận Lệnh, Hồng Trần Túy Mộng Ngâm và Phong Hoa Thiên Diệp ở cả ba bậc trên (9 chiêu) bị mô hình chung đọc thành chiêu tiện ích, không tung được. Trong khi đó chiêu sơ cấp cùng hệ phái đã có bảng chỉnh tay, và mục 3.1 cho thấy chiêu chủ động gần như không đổi qua các bậc. Vì vậy các chiêu này kế thừa bảng của 1203, 1194, 1253 (`BOOK_INHERIT`). Riêng Hồng Trần Túy Mộng Ngâm duy trì 15 giây thay vì 10 giây, theo `tier_diff.txt`.
-- **Chỗ bậc trên khác sơ cấp theo mô hình chung,** giữ như mô hình ra và rà lại ở M4:
-  - Route 25: bậc trên ra chiêu hồi máu, trong khi sơ cấp đã chỉnh tay thành tăng tốc ra đòn.
-  - Route 12: từ Chân Quyển ra chiêu vùng thay cho đánh gần.
-  - Route 20: U Minh ở mọi bậc là chiêu tiện ích, giống sơ cấp.
-- **Chiêu route 0 chưa có cơ chế.** Bổ Kim, Bổ Thạch, Thiên Hà, Tử Hà, Triêm Y, Tứ Linh Thiên Ý và Tử Ý đang là chiêu tiện ích không tác dụng, còn Ngũ Quỷ là bị động rỗng. Tu La Công, Tứ Linh Chiến Ý và Vô Song là tăng sức theo mô hình, nhưng phần phòng −100 → −50 của Tu La chưa quy. Ngũ Hành và Bách Thảo đã đủ. Phần còn lại làm ở M4.
+- **Chỗ bậc trên khác sơ cấp theo mô hình chung,** đã rà ở M4 (mục 9.4): route 25 sửa theo server, route 12 và route 20 đúng server nên giữ.
+- **Chiêu route 0 chưa có cơ chế** ở M1: Bổ Kim, Bổ Thạch, Thiên Hà, Tử Hà, Triêm Y, Tứ Linh Thiên Ý và Tử Ý là chiêu tiện ích không tác dụng, Ngũ Quỷ là bị động rỗng. Vòng M4 đã làm (mục 9.4). Phần phòng −100 → −50 của Tu La Công vẫn chưa quy.
 - **Tâm pháp** vẫn có `Icon` chung và `Desc` trống. Việc gộp vào thẻ chiêu chủ động để vòng M5.
 - **Bảng hiệu ứng.** Đã chạy `gen_fx.py` với `FX_OUT` trỏ ra thư mục tạm. Bảng nối tăng từ 537 lên 660 dòng, vì chiêu bậc trên dùng chung tệp `.3e` với sơ cấp. Danh sách hiệu ứng tăng từ 473 lên 480 vì có 7 tệp `.3e` mới của route 0 trong thư mục `秘籍` (Thiên Hà, Tử Hà, Tu La Công, Triêm Y, và tệp Kim Thiền Công mà Tứ Linh Chiến Ý dùng lúc tung), nên số `fxNNNN` từ fx0421 trở đi bị đánh lại. Vòng này không ghi đè `jx2-assets/fx_unity` và không chạy Unity. Trong lúc chờ, chiêu mới dùng hiệu ứng theo tên `Fx` như các chiêu chưa có hiệu ứng riêng. Việc nhập lại ghi ở dòng "Chờ Unity" của bảng trên.
 - `gen_books.py` chạy thử ra thư mục tạm cho `books.tsv` và `jue.tsv` giống từng byte, nên không cần sinh lại.
@@ -305,6 +304,48 @@ Làm trong commit "Mật tịch đầy đủ vòng M1, M2" ngày 27/12/2026.
 - **Sim 7 giờ** chạy trước và sau trên cùng gốc e87f822, ra giống từng byte trừ cột thời gian chạy thật. Lý do là trong 7 giờ nhân vật chưa tới cấp nhận sách, và sách nhận được có 0 thành vì auto không tọa thiền.
 - **DevShot** (`DevShot.cs`, `Game.TestBookTiers`): cảnh `mattich_cq` là tab Mật tịch có mỗi bậc một cuốn và đang mang Chân Quyển 4 thành; cảnh `skills_mt` là tab Võ công chọn sẵn chiêu chủ động của cuốn; cảnh `nhasuutam+` là bảng đổi có sáu cuốn sơ cấp, trong đó một cuốn đã khảm yếu quyết.
 
+### 9.4 Vòng M4: cơ chế chiêu chung route 0
+
+Số từng thành theo script server `秘籍武功/*.lua`, ghi ở bảng chỉnh tay `Tools/Jx2Gen/ovr_chung.py`; lõi ở `Sim/Game.MatTichChung.cs` và các trường mới của `Buff`.
+
+- **Bổ Kim Thuật, Bổ Thạch Thuật** thành chiêu tăng sức "ngồi vận công" 1.200 giây, mỗi `RepairT` giây (60, 48, 40, 34, 30, 26, 24, 22, 20, 18 theo thành) hồi 1 độ bền và trừ 1 Tinh Thiết (`Char.Iron`, cùng Tinh Thiết của cường hóa).
+  - Bước đi (`MoveDel`, tức `state_move_del_magic` của server), ra đòn (`AtkDel`) hay bị đánh trúng (`HurtDel`, mới) thì đứng dậy. Không ngồi được khi cưỡi ngựa (`HorseLimit 1`).
+  - Hết Tinh Thiết, hay không còn món cần hồi, thì đứng dậy ngay và ghi nhật ký. Thử võ công thì vẫn ngồi được nhưng không hồi, không tốn gì.
+  - Món hỏng (độ bền 0) có lại 1 độ bền thì có lại tác dụng.
+  - **[Đ]** Giãn cách 600 giây theo `skill_cast_interval` 10.800 khung của server, dù mô tả client ghi 10 giây.
+  - **[Đ]** Y phục của Bổ Thạch là mão, áo, hạ y (`Skills.CLOTH_SLOTS`, ba món có ngoại phòng, nội phòng JX2). Món được hồi là món có tỉ lệ độ bền thấp nhất. Trang sức không tính.
+  - Auto không tự dùng hai chiêu này: `FightNew` (vòng M5) bỏ qua tăng sức có `MoveDel` hay `AtkDel`, nên không ngồi giữa trận, không cần chặn thêm. Thiên Hà, Tử Hà, Triêm Y và bốn chiêu Tứ Linh nay là tăng sức thường, auto dùng theo luật tăng sức sẵn có khi mang cuốn đó.
+- **Thiên Hà, Tử Hà.** Server dùng `state_poison_perdure_dec` (Thiên Hà), `state_poison_perdure_add` (Tử Hà) và `state_non_poison_perdure_add` (âm ở Thiên Hà, dương ở Tử Hà) với cùng trị 10 → 30% hai lượt (thành 1–5 rồi 6–10), thêm `state_assist_effect_add` từ thành 6.
+  - Thiên Hà (`Buff.InCut`): độc và hiệu ứng xấu người khác gây lên người mang ngắn đi, tính ở `Game.AddBuff`, trần 95%. Thọ thương giữ nguyên vì là khựng theo khung.
+  - Tử Hà (`Buff.OutExt`): hiệu ứng xấu người mang gây lên đối thủ dài thêm, tăng sức người mang tự tung cũng dài thêm.
+  - `Buff.AssistK`: trị số có lợi của tăng sức tung sau đó nhân `1 + AssistK` (Thiên Hà −10 → −15%, Tử Hà +10 → +15%).
+  - **[Đ]** Server không nói rõ phía người gây hay người nhận. Theo mô tả ("chống đỡ mọi sự tấn công từ bên ngoài") nên chọn: Thiên Hà tính ở phía người nhận, Tử Hà ở phía người gây. Phần `assist_effect` áp lên tăng sức tự tung, tính lúc tung, không đổi tăng sức đang có.
+  - **[Đ]** Thời gian chỉ đổi phần còn lại (`Buff.T`), như kéo dài hỗ trợ của Thương Hải Châu.
+- **Triêm Y Thập Bát Điệt** (`Buff.KnockHurt`): `state_knockback_when_lose_hp` có z = 9 · 65.536 + n. Mỗi đòn trúng làm mất máu có n% (1 → 10) đẩy kẻ đánh lùi 9 đơn vị 16 điểm, quy ra 2,4 ô như quãng đánh lui của chiêu (`Skills.KNOCK_HURT`). Boss không bị đẩy, như các đòn đánh lui khác.
+  - **[Đ]** Xác suất gieo bằng `ccRng`, RNG của đánh lui (cùng RNG với `SkillDef.PushP`). Chỉ gieo khi có tăng sức này, nên người không mang sách giữ nguyên chuỗi ngẫu nhiên.
+  - Thời gian 90 giây theo `skill_effect_persist_time` (mô tả client ghi 60).
+- **Tứ Linh** theo đúng script từng cuốn:
+  - Chiến Ý (967): Triêm Y cộng né +10 → +60 điểm, 90 giây.
+  - Thiên Ý (968): Triêm Y cộng Thiên Hà, 90 giây.
+  - Tử Ý (969): chỉ Triêm Y, 120 giây. **[Đ]** Mô tả client ghi "Kéo dài thời gian" nhưng script server `四灵紫衣诀.lua` chỉ có `state_knockback_when_lose_hp`, nên làm theo server.
+  - Vô Song (970): Triêm Y cộng né và Thiên Hà, 120 giây.
+  - Né là điểm né thật (`Buff.DodgePt`, cộng vào `Stats.DodgeR` khi quái đánh), thay cho né quy đổi 10% của mô hình chung. **[Đ]** Các chiêu khác có `state_dodge_point_increase` vẫn giữ quy đổi cũ, để sim không đổi.
+- **Ngũ Quỷ** giữ bị động rỗng. Thẻ chiêu hiện dòng "Sức lực tối đa tăng 10 → 30%" kèm "(chưa có tác dụng trong bản này)" (`SkillDef.LineOn`).
+- **`atkBuffT`, `defBuffT`** (tâm pháp Như Ý Kim Đỉnh của Nga Mi Phật gia, +10 → +35%): combat đã đọc từ Thương Hải Châu vòng 3. `ThuongHai.BuffTimeK` nhân thời gian tăng sức theo kiểu hỗ trợ của chiêu (cột Style1: 8 là tấn công, 10 là phòng thủ) ở hai chỗ tung tăng sức của người chơi, gồm cả phần tung lên đồng đội. Vòng M4 thêm test, không phải sửa lõi.
+- **Rà ba chỗ bậc trên khác sơ cấp** (so `tier_diff.txt` và bảng skills.txt của server):
+  - **Route 25, mô hình sai, đã sửa.** Hồi Phong Trảm Nhật Công (1296, 1456, 30253) giữ cơ chế của Hồi Phong Liệt Diệm. Server chỉ khác ba chỗ: duy trì 1 → 12 giây thay 1 → 10, giãn cách 1.080 khung thay 1.620, và chiêu tán 1298 cộng `imme_life_percent_add` 1%. Mô hình chung đọc chiêu tán đó thành chiêu hồi máu theo lực đánh và bỏ mất phần nộ khí. Bộ sinh đã cho ba chiêu này kế thừa bảng chỉnh tay của 1202 (`BOOK_INHERIT`): nộ khí quy ra tốc ra đòn +2% mỗi thành, duy trì 4 + thời gian JX2 (5 → 16 giây), hồi chiêu bằng thời gian. **[Đ]** Phần hồi 1% sinh lực quy thành hồi 1% sinh lực mỗi giây trong lúc tăng sức.
+  - **Route 12, đúng server.** skills.txt của Vô Song Quỳ Thiên Du Long Côn (1440) và bản Bí Điển (30237) có `UseRange` 300 thay 144. Vì vậy bậc Chân Quyển trở lên tung được từ xa 5 ô thành vùng ở chỗ mục tiêu, script giống hệt trung cấp. Giữ như mô hình ra.
+  - **Route 20, đúng server.** U Minh ở cả bốn bậc giống hệt nhau và là tiện ích phong ấn thi thể, game chưa có cơ chế đó. Giữ là tiện ích không tác dụng.
+- **Test** (`MatTichChungTests`, 12 test):
+  - Bổ Kim hồi 3 độ bền trong 3 chu kỳ 18 giây và tốn 3 Tinh Thiết, hết Tinh Thiết thì đứng dậy, có ghi nhật ký.
+  - Bổ Kim dừng khi bước đi và khi bị đánh trúng, không chạy khi Thử võ công. Bổ Thạch hồi món y phục thấp nhất, món hỏng có lại tác dụng.
+  - Thiên Hà thành 3 rút ngắn độc và hiệu ứng xấu 20%, không rút tăng sức tốt. Thiên Hà thành 10 làm Phật Quang Chiến Khí yếu đi 15%.
+  - Tử Hà thành 10 làm tăng sức tự tung dài thêm 30%, mạnh thêm 15%, và độc mình gây dài thêm 30%.
+  - Triêm Y đẩy lùi khoảng 10% trong 400 đòn, đẩy đúng 2,4 ô, không mang thì không đẩy.
+  - Tứ Linh: điểm né, thành phần từng cuốn; thêm điểm né thì quái trúng ít hơn.
+  - Như Ý Kim Đỉnh thành 10 kéo dài Phật Quang Chiến Khí 35%. Hồi Phong bậc trên là tăng sức như sơ cấp. Ngũ Quỷ ghi chưa có tác dụng.
+- **Sim 7 giờ** chạy trước (origin/main 39a6474, đã có auto mang sách của M5) và sau trên cùng gốc, ra giống từng byte trừ cột thời gian chạy thật. Lý do như M5: trong 7 giờ sách nhận được có 0 thành nên chưa có chiêu mật tịch nào.
+
 ## 10. Chưa chốt
 
 1. Bậc "[Siêu] Mật Tịch Siêu Cấp 99" của VNG 07/2026: chưa làm vì server không có dữ liệu.
@@ -317,3 +358,4 @@ Làm trong commit "Mật tịch đầy đủ vòng M1, M2" ngày 27/12/2026.
 8. Mốc danh vọng cho tiệm nâng cấp (24.000 và 40.000 của ba phe game thay 40.000 và 80.000 danh vọng thế lực của server).
 9. Ngũ Hành 155 chưa có nguồn rơi vì game không có boss Lan Hoa.
 10. Các **[Đ]** của vòng M5 ở mục 9.3: auto chỉ mang sách trong sim, tên "Xác suất lên tầng chiêu", Ngũ Hành, Bách Thảo, Tứ Linh gộp vào bậc Phổ thông.
+11. Các **[Đ]** của vòng M4 ở mục 9.4: giãn cách Bổ Kim, Bổ Thạch 600 giây; y phục là mão, áo, hạ y; phía người nhận, người gây của Thiên Hà, Tử Hà; Tử Ý chỉ đẩy lùi; điểm né thật chỉ ở Tứ Linh; hồi 1% sinh lực mỗi giây của Hồi Phong Trảm Nhật Công.

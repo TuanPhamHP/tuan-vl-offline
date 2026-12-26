@@ -135,6 +135,13 @@ namespace LacKiem.Data
         public const double TRAP_AIM = 8, TRAP_BOOK = 5;
         /// <summary>Buff có hiệu ứng khi bị đánh (Buff.HurtHeal, HurtExtend): phần sinh lực hồi mỗi lần, số giây buff được kéo dài thành (Phồn Hoa Mậu 15 giây)</summary>
         public const double HURT_HEAL = 0.05, HURT_EXTEND = 15;
+        /// <summary>
+        /// Quãng đẩy lùi kẻ đánh của Triêm Y, Tứ Linh (Buff.KnockHurt; JX2 state_knockback_when_lose_hp z = 9 · 65536 + xác suất): 9 đơn vị 16 điểm
+        /// bản đồ, quy như quãng đánh lui của chiêu (jx2skill.knock: 9 × 16 / 60 = 2,4 ô)
+        /// </summary>
+        public const double KNOCK_HURT = 2.4;
+        /// <summary>Ba món y phục Bổ Thạch Thuật hồi độ bền (Buff.RepairSlot "armor"): mão, áo, hạ y, những món có ngoại phòng, nội phòng JX2</summary>
+        public static readonly string[] CLOTH_SLOTS = { "helm", "armor", "pants" };
         /// <summary>Bán kính (ô) đồng đội nhận vô địch theo nhịp của Vạn Tướng Thần Công (Buff.InvEvery; ước lượng như vùng lan tỏa JX2)</summary>
         public const double PULSE_R = 6;
         /// <summary>Nhịp tỏa hào quang của trận kỳ (Phụ Kỳ Lệnh): JX2 cờ Phụ Kỳ duy trì 2 giây, phát lại liên tục</summary>
@@ -546,6 +553,8 @@ namespace LacKiem.Data
             r.Immune = N(a.Immune, b.Immune, c.Immune); r.DpsFlat = N(a.DpsFlat, b.DpsFlat, c.DpsFlat); r.DpsHpP = N(a.DpsHpP, b.DpsHpP, c.DpsHpP); r.DpsNpcK = N(a.DpsNpcK, b.DpsNpcK, c.DpsNpcK);
             if (a.Wound != null) r.Wound = LerpBuff(a.Wound, b.Wound, c.Wound, v);
             r.CcStun = N(a.CcStun, b.CcStun, c.CcStun); r.CcRoot = N(a.CcRoot, b.CcRoot, c.CcRoot); r.CcKnock = N(a.CcKnock, b.CcKnock, c.CcKnock); r.CcSlow = N(a.CcSlow, b.CcSlow, c.CcSlow);
+            r.RepairT = N(a.RepairT, b.RepairT, c.RepairT); r.InCut = N(a.InCut, b.InCut, c.InCut); r.OutExt = N(a.OutExt, b.OutExt, c.OutExt);
+            r.AssistK = N(a.AssistK, b.AssistK, c.AssistK); r.KnockHurt = N(a.KnockHurt, b.KnockHurt, c.KnockHurt); r.DodgePt = N(a.DodgePt, b.DodgePt, c.DodgePt);
             return r;
         }
     }

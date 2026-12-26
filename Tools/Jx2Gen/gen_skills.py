@@ -679,8 +679,16 @@ R0_SECT, R0_ELEM, R0_COLOR = 'chung', 'vo', '#e8d9a8'
 # Chiêu chủ động bậc trên mà mô hình chung chỉ ra chiêu tiện ích (không tung được) trong khi chiêu sơ cấp cùng hệ phái đã có bảng chỉnh tay
 # (Phụ Kỳ, Túy Mộng, Phồn Hoa): kế thừa bảng của chiêu sơ cấp, vì chiêu chủ động gần như không đổi qua các bậc (mat-tich-day-du.md mục
 # 3.1, tier_diff); chỗ server khác số giữa hai bậc ghi ở BOOK_INHERIT_ADJ (Hồng Trần Túy Mộng Ngâm duy trì 10 thành 15 giây)
-BOOK_INHERIT = {1300: 1203, 1458: 1203, 30255: 1203, 1305: 1194, 1462: 1194, 30259: 1194, 1308: 1253, 1464: 1253, 30261: 1253}
-BOOK_INHERIT_ADJ = {1305: {'buff_dur': 15}, 1462: {'buff_dur': 15}, 30259: {'buff_dur': 15}}
+BOOK_INHERIT = {1300: 1203, 1458: 1203, 30255: 1203, 1305: 1194, 1462: 1194, 30259: 1194, 1308: 1253, 1464: 1253, 30261: 1253,
+                1296: 1202, 1456: 1202, 30253: 1202}
+# Hồi Phong Trảm Nhật Công (route 25 bậc trên, vòng M4 rà lại): mô hình chung đọc chiêu tán ra 1298 (imme_life_percent_add 1%) thành chiêu
+# hồi máu theo lực đánh, mất phần nộ khí. Script server giữ cơ chế của Hồi Phong Liệt Diệm (state_diffuse_skill_effect, chiêu tán 1290 →
+# 1298), chỉ khác: duy trì 1 → 12 giây thay 1 → 10, và chiêu tán thêm hồi 1% sinh lực. Kế thừa bảng chỉnh tay của 1202 (nộ khí quy ra tốc
+# ra đòn, 4 + thời gian JX2 giây, hồi chiêu bằng thời gian) cộng hồi 1% sinh lực mỗi giây trong lúc tăng sức [quy đổi]
+_HP_DUR = [4 + x for x in (1, 2, 3, 5, 6, 7, 8, 10, 11, 12)]
+_HP_ADJ = {'buff': {'Haste': 0.2, 'HpRegenP': 0.01}, 'buff_dur': _HP_DUR[-1], 'cd': _HP_DUR[-1], 'radius': 0,
+           'lo': {'buff': {'Haste': 0.02, 'HpRegenP': 0.01}, 'buff_dur': _HP_DUR[0], 'cd': _HP_DUR[0]}, 'lvtab': {'Buff.Dur': _HP_DUR, 'Cd': _HP_DUR}}
+BOOK_INHERIT_ADJ = {1305: {'buff_dur': 15}, 1462: {'buff_dur': 15}, 30259: {'buff_dur': 15}, 1296: _HP_ADJ, 1456: _HP_ADJ, 30253: _HP_ADJ}
 
 
 def learn_cs(s, maxlv):

@@ -364,6 +364,8 @@ namespace LacKiem.Sim
             PreTick(p, dt); foreach (var a in Mobs) PreTick(a, dt); foreach (var a in Pets) PreTick(a, dt); foreach (var a in Allies) PreTick(a, dt); foreach (var a in Pcs) if (a.Def == null) PreTick(a, dt);
             if (p.State != "dead") TickPlayer(dt);
             if (Meditating) TickMeditate(dt);
+            // Ngồi vận công hồi độ bền (Bổ Kim, Bổ Thạch; Sim/Game.MatTichChung.cs)
+            if (p.Buffs.Count > 0 && p.State != "dead") TickRepair(dt);
             // Đang lên ngựa (Game.Mount.cs): đếm thanh tiến độ, di chuyển, ra chiêu, bị khống chế thì hủy
             if (MountLeft > 0) MountTick(dt);
             MountWearTick(dt);

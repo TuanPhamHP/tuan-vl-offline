@@ -105,6 +105,12 @@ namespace LacKiem.Data
             if (T(b.HurtHeal)) r.Add($"bị đánh trúng: {Pct(b.HurtHeal.Value)} hồi sinh lực");
             if (T(b.HurtExtend)) r.Add($"bị đánh trúng: {Pct(b.HurtExtend.Value)} kéo dài hiệu quả");
             if (T(b.HurtAtkSlow)) r.Add($"bị đánh trúng: kẻ đánh giảm tốc ra đòn {Pct(b.HurtAtkSlow.Value)} trong {Num(b.HurtDur ?? 3)} giây");
+            if (T(b.KnockHurt)) r.Add($"bị đánh trúng: {Pct(b.KnockHurt.Value)} đẩy lùi kẻ đánh");
+            if (T(b.DodgePt)) r.Add($"né tránh +{Num(b.DodgePt.Value)} điểm");
+            if (T(b.InCut)) r.Add($"độc và hiệu ứng xấu trên thân ngắn đi {Pct(b.InCut.Value)}");
+            if (T(b.OutExt)) r.Add($"hiệu ứng mình gây dài thêm {Pct(b.OutExt.Value)}");
+            if (T(b.AssistK)) r.Add($"hiệu quả tăng sức tự tung {Sign(b.AssistK.Value)}{Pct(b.AssistK.Value)}");
+            if (T(b.RepairT)) r.Add($"ngồi vận công, mỗi {Num(b.RepairT.Value)} giây hồi 1 độ bền {(b.RepairSlot == "weapon" ? "vũ khí" : "món y phục thấp nhất")}, tốn 1 Tinh Thiết");
             if (T(b.Slow)) r.Add($"bản thân đi chậm {Pct(b.Slow.Value)}");
             if (T(b.Dps)) r.Add($"gây {Pct(b.Dps.Value)} lực đánh mỗi giây");
             if (!string.IsNullOrEmpty(b.Basic)) r.Add($"đòn thường thành {Skills.SKILL[b.Basic]?.Name ?? b.Basic}");
