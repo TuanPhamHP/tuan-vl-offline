@@ -115,7 +115,8 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>
         /// Chính tuyến: chuỗi chính của thế giới cũ (khi chưa tắt), rồi mỗi chuỗi cốt truyện (QuestDef.Arc) một đầu mục kèm số hồi; trong chuỗi là
-        /// việc đang làm, việc nhận được, và một việc kế tiếp chưa mở. Chuỗi chưa chạm tới thì chưa hiện; chuỗi xong hẳn chỉ còn đầu mục xanh
+        /// việc đang làm, việc nhận được, và một việc kế tiếp chưa mở. Chuỗi chưa chạm tới cũng hiện, kèm việc đầu còn khóa (chủ dự án 26/12/2026:
+        /// việc chưa nhận phải hiện ra để biết đường mà nhận); chuỗi xong hẳn chỉ còn đầu mục xanh
         /// </summary>
         List<Entry> Chinh(Game g)
         {
@@ -135,7 +136,7 @@ namespace LacKiem.Runtime.UI
                     if (q.Line != "arc" || Quests.ArcOf(q) != arc) continue; total++;
                     if (g.IsDone(q.Id)) done++; else if (c.Quests[q.Id] != null) doing.Add(q); else if (g.CanAccept(q.Id)) open.Add(q); else if (World.QuestOpen(q)) shut.Add(q);
                 }
-                if (done == 0 && doing.Count == 0 && open.Count == 0) continue;
+                if (done == 0 && doing.Count == 0 && open.Count == 0 && shut.Count == 0) continue;
                 r.Add(HeadE(arc, done, total));
                 if (done == total) continue;
                 foreach (var q in doing) r.Add(QE(g, q));
@@ -161,7 +162,11 @@ namespace LacKiem.Runtime.UI
             return r;
         }
 
-        /// <summary>Phụ tuyến: việc thế giới đang làm, việc nhận được ở các thành (cấp cao trước, tối đa WORLD_MAX), rồi dòng khác đang làm</summary>
+        /// <summary>
+        /// Phụ tuyến: việc thế giới đang làm, việc nhận được ở các thành (cấp cao trước, tối đa WORLD_MAX), mỗi chuỗi danh vọng ba phe một đầu mục
+        /// với mọi việc chưa xong (đang làm, nhận được, còn khóa kèm lý do: chủ dự án 26/12/2026 muốn việc chưa nhận hiện hết để biết đường mà
+        /// nhận), rồi dòng khác đang làm
+        /// </summary>
         static List<Entry> Phu(Game g)
         {
             var r = new List<Entry>(); var ids = g.ActiveQuests();
@@ -175,10 +180,27 @@ namespace LacKiem.Runtime.UI
                 for (int i = 0; i < world.Count && i < WORLD_MAX; i++) r.Add(QE(g, world[i]));
                 if (world.Count > WORLD_MAX) r.Add(new Entry { Note = true, Name = $"Còn {Fmt.Num(world.Count - WORLD_MAX)} việc cấp thấp hơn, dạo một vòng trong thành là có người nhờ." });
             }
+            // Danh vọng ba phe: chuỗi dẫn nhập rồi việc lặp ngày, tuần; việc khóa ghi lý do của lõi (Game.DvAcceptWhy) thay vì cấp
+            var dvArcs = new List<string>();
+            foreach (var q in Quests.QUESTS) if (DanhVong.Is(q) && World.QuestOpen(q) && !dvArcs.Contains(Quests.ArcOf(q))) dvArcs.Add(Quests.ArcOf(q));
+            foreach (var arc in dvArcs)
+            {
+                var rows = new List<Entry>(); int total = 0, done = 0;
+                foreach (var q in Quests.QUESTS)
+                {
+                    if (!DanhVong.Is(q) || Quests.ArcOf(q) != arc || !World.QuestOpen(q)) continue; total++;
+                    if (g.IsDone(q.Id)) { done++; continue; }
+                    var e = QE(g, q);
+                    if (e.Dim) e.Sub = g.C.Lvl < q.Lvl ? "Cấp " + Fmt.Num(q.Lvl) + " hẵng tới" : g.DvAcceptWhy(q) ?? e.Sub;
+                    rows.Add(e);
+                }
+                if (rows.Count == 0) continue;
+                r.Add(HeadE(arc, done, total)); r.AddRange(rows);
+            }
             bool other = false;
             foreach (var id in ids)
             {
-                var l = Quests.QUEST[id].Line; if (l == "main" || l == "arc" || l == "world") continue;
+                var l = Quests.QUEST[id].Line; if (l == "main" || l == "arc" || l == "world" || l == DanhVong.LINE) continue;
                 if (!other) { other = true; r.Add(new Entry { Head = true, Name = "Việc linh tinh", SubCol = "#e8c46a" }); }
                 r.Add(QE(g, Quests.QUEST[id]));
             }
