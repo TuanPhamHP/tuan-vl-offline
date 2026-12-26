@@ -358,7 +358,7 @@ namespace LacKiem.Runtime.UI
         /* =================== Ô quà =================== */
 
         /// <summary>
-        /// Hàng ô quà của một mốc theo thứ tự rương, kinh nghiệm, LT khóa, linh thạch, nguyên khí, danh vọng, sư môn, điểm luyện; loại nào
+        /// Hàng ô quà của một mốc theo thứ tự rương, món hàng khác, kinh nghiệm, LT khóa, linh thạch, nguyên khí, danh vọng, sư môn, điểm luyện; loại nào
         /// bằng 0 thì bỏ ô. Ô kinh nghiệm giữ lại để NdFrame đổi số khi lên cấp. Chưa mở Tiểu Thế Giới thì ô nguyên khí xám, ghi "Chưa mở".
         /// caps là có chữ dưới ô; m là lề hai bên mỗi ô. Chạm ô hiện thẻ nổi (NdTipShow)
         /// </summary>
@@ -389,6 +389,8 @@ namespace LacKiem.Runtime.UI
                 if (DevTip) { DevTip = false; var f = c.Frame; EventCallback<GeometryChangedEvent> once = null; once = e => { f.UnregisterCallback(once); NdTipShow(f, id, null, n, false); }; f.RegisterCallback(once); }
             }
             chest(NangDong.RUONG_TG, gift.RuongTg); chest(NangDong.RUONG_NC, gift.RuongNc);
+            // Món hàng khác của mốc (Cổ Linh Thạch, hạt giống, Thiên Kiêu Lệnh: chủ dự án 26/12/2026)
+            if (gift.Goods != null) foreach (var (id, n, _) in gift.Goods) add(ItemArt.Goods(id, true), n, ItemLooks.Goods(id).Name, BD_SEED, null, id, false);
             if (gift.XpPerLvl > 0) { var c = add(ItemArt.KinhNghiem(true), 0, "Kinh nghiệm", BD_XP, null, null, false, xp: true); bx.XpCell = c.Root; bx.Xp = c.Num; }
             if (gift.LsK > 0) add(ItemArt.LinhThachKhoa, gift.LsK, "LT khóa", BD_LSK, null, null, false);
             if (gift.LsT > 0) add(ItemArt.LinhThach, gift.LsT, "Linh thạch", BD_LST, GLOW_LST, null, false);

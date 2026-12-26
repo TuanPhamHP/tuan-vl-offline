@@ -42,7 +42,16 @@ namespace LacKiem.Tests
             CollectionAssert.AreEqual(new double[] { 1, 2, 2, 3, 3 }, NangDong.DAY.Select(d => d.Fame).ToArray(), "danh vọng mốc ngày");
             CollectionAssert.AreEqual(new double[] { 1, 1, 1, 2, 3 }, NangDong.DAY.Select(d => d.Sumon).ToArray(), "sư môn mốc ngày");
             var d200 = NangDong.DAY[4];
-            Assert.IsTrue(d200.XpPerLvl == 0 && d200.LsK == 100 && d200.LsT == 3 && d200.Nk == 180 && d200.TuVi == 300, "mốc 200 điểm");
+            Assert.IsTrue(d200.XpPerLvl == 0 && d200.LsK == 100 && d200.LsT == 5 && d200.Nk == 180 && d200.TuVi == 300, "mốc 200 điểm (thêm 2 linh thạch 26/12/2026)");
+            // Chủ dự án 26/12/2026: Cổ Linh Thạch (không khóa) và hạt giống bản khóa ở mốc ngày, Cổ Linh Thạch và Thiên Kiêu Lệnh bản khóa ở mốc tuần
+            double N(NdGift d, string id, bool lk) => d.Goods.Where(x => x.Id == id && x.Lock == lk).Sum(x => x.N);
+            CollectionAssert.AreEqual(new double[] { 3, 3, 4, 5, 5 }, NangDong.DAY.Select(d => N(d, TrangBiBo.CO_LINH, false)).ToArray(), "Cổ Linh Thạch mốc ngày");
+            CollectionAssert.AreEqual(new double[] { 1, 1, 0, 0, 0 }, NangDong.DAY.Select(d => N(d, Welfare.SEED_NHO, true)).ToArray(), "Bồ Đề Bình Dân khóa");
+            CollectionAssert.AreEqual(new double[] { 0, 0, 1, 1, 0 }, NangDong.DAY.Select(d => N(d, Welfare.SEED_TRUNG, true)).ToArray(), "Hồ Lô Hên Xui khóa");
+            CollectionAssert.AreEqual(new double[] { 0, 0, 0, 0, 1 }, NangDong.DAY.Select(d => N(d, NangDong.SEED_LON, true)).ToArray(), "Bồ Đề Rụng Vàng khóa");
+            CollectionAssert.AreEqual(new double[] { 5, 5, 7, 8, 15, 30 }, NangDong.WEEK.Select(d => N(d, TrangBiBo.CO_LINH, false)).ToArray(), "Cổ Linh Thạch mốc tuần");
+            CollectionAssert.AreEqual(new double[] { 1, 2, 3, 4, 4, 6 }, NangDong.WEEK.Select(d => N(d, ThuongHai.TKL, true)).ToArray(), "Thiên Kiêu Lệnh khóa mốc tuần");
+            Assert.IsTrue(NangDong.DAY.Concat(NangDong.WEEK).All(d => d.Goods.All(x => ItemLooks.GOODS_LOOKS.Has(x.Id))), "món thưởng nào cũng có tên, tranh");
             CollectionAssert.AreEqual(new double[] { 100, 200, 300, 500, 700, 1400 }, NangDong.WEEK.Select(d => d.At).ToArray());
             CollectionAssert.AreEqual(new double[] { 3, 3, 3, 4, 5, 6 }, NangDong.WEEK.Select(d => d.Fame).ToArray(), "danh vọng mốc tuần");
             CollectionAssert.AreEqual(new double[] { 3, 3, 3, 4, 5, 6 }, NangDong.WEEK.Select(d => d.Sumon).ToArray(), "sư môn mốc tuần");
@@ -86,6 +95,7 @@ namespace LacKiem.Tests
             var g = NewGame(); var c = g.C; c.Mats[NangDong.K_WEEK] = NangDong.WeekOf(Economy.DayOf(c.Epoch)); c.Mats[NangDong.K_WPTS] = 1400;
             for (int i = 0; i < NangDong.WEEK.Length; i++) Assert.IsTrue(g.NdClaim(true, i), "mốc tuần " + i);
             Assert.AreEqual(2, g.GoodsHave(NangDong.RUONG_TG, true)); Assert.AreEqual(5, g.GoodsHave(NangDong.RUONG_NC, true));
+            Assert.AreEqual(70, g.GoodsHave(TrangBiBo.CO_LINH, false), "Cổ Linh Thạch sáu mốc tuần"); Assert.AreEqual(20, g.GoodsHave(ThuongHai.TKL, true), "Thiên Kiêu Lệnh khóa sáu mốc tuần");
             // Rương Ngự Các: một trong bốn phần
             double[] before = NangDong.NC_LOOT.Select(e => g.GoodsHave(e.Id, true)).ToArray();
             Assert.IsNull(g.UseGoodsWhy(NangDong.RUONG_NC)); Assert.IsTrue(g.UseGoods(NangDong.RUONG_NC));

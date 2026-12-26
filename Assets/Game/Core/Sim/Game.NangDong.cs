@@ -119,6 +119,8 @@ namespace LacKiem.Sim
             if (gift.TuVi > 0) { c.TuVi = Math.Min(TuViMax, c.TuVi + gift.TuVi); got.Add(Js.Num(gift.TuVi) + " điểm luyện"); }
             void chest(string id, double n) { if (!(n > 0)) return; string k = Shops.MatKey(id, true); m[k] = m[k] + n; got.Add(Js.Num(n) + " " + ItemLooks.Goods(id).Name); }
             chest(NangDong.RUONG_TG, gift.RuongTg); chest(NangDong.RUONG_NC, gift.RuongNc);
+            if (gift.Goods != null)
+                foreach (var (id, n, lk) in gift.Goods) { string k = Shops.MatKey(id, lk); m[k] = m[k] + n; got.Add(Js.Num(n) + " " + ItemLooks.Goods(id).Name + (lk ? " (khóa)" : "")); }
             Log($"Năng động {(week ? "tuần" : "ngày")} mốc {Js.Num(gift.At)} điểm: nhận {string.Join(", ", got)}.", "good");
             if (xp > 0) GainXp(xp);
             Rev++; return true;
