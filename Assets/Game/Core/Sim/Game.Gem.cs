@@ -155,12 +155,23 @@ namespace LacKiem.Sim
             return "Mang tới Hoàn Nhan Hy Y ở Tương Dương để khảm vào trang bị đã đục lỗ.";
         }
         /// <summary>Mở một túi đá quý (item_gem_pag.lua): một viên cấp của túi, loại ngẫu nhiên đều 4 loại, khóa</summary>
-        bool GemUseGoods(string id)
+        bool GemUseGoods(string id) => GemOpenPouch(id, 1) > 0;
+        /// <summary>Mở tối đa n túi đá quý id (UseGoodsN gộp một dòng nhật ký): mỗi túi một viên khóa cấp của túi, loại ngẫu nhiên; trả số túi đã mở</summary>
+        double GemOpenPouch(string id, double n)
         {
-            int lv = Gem.PouchLv(id); if (lv <= 0 || GoodsAll(id) < 1) return false;
-            TakeGoods(id, 1); int t = (int)GemRng.Int(1, 4); var g = Gem.Def(Gem.Key(t, lv)); GemGive(g.Key, 1, true);
-            Emit(new LootEvent { Kind = "mat", Text = g.Name, Q = ItemLooks.Goods(g.Key)?.Quality ?? 2 });
-            Log($"Mở {ItemLooks.Goods(id)?.Name}: nhận được 1 {g.Name} (khóa).", "good"); Rev++; return true;
+            int lv = Gem.PouchLv(id); if (lv <= 0) return 0;
+            var got = new double[5]; double k = 0;
+            while (k < n && GoodsAll(id) >= 1) { TakeGoods(id, 1); int t = (int)GemRng.Int(1, 4); GemGive(Gem.Key(t, lv), 1, true); got[t]++; k++; }
+            if (k < 1) return 0;
+            var parts = new System.Collections.Generic.List<string>();
+            for (int t = 1; t <= 4; t++) if (got[t] > 0)
+                {
+                    var g = Gem.Def(Gem.Key(t, lv)); parts.Add(Js.Num(got[t]) + " " + g.Name);
+                    Emit(new LootEvent { Kind = "mat", Text = g.Name, Q = ItemLooks.Goods(g.Key)?.Quality ?? 2 });
+                }
+            GemLog(k == 1 ? $"Mở {ItemLooks.Goods(id)?.Name}: nhận được 1 {Gem.Def(Gem.Key(Array.FindIndex(got, x => x > 0), lv)).Name} (khóa)."
+                          : $"Mở {Js.Num(k)} {ItemLooks.Goods(id)?.Name}: nhận được {string.Join(", ", parts)} (khóa).");
+            Rev++; return k;
         }
     }
 }

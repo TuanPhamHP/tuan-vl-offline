@@ -161,6 +161,23 @@ namespace LacKiem.Sim
         }
 
         /// <summary>
+        /// Dùng tối đa n món id một lần (nút "Dùng N" ở Túi đồ), trả số đã dùng. Hộp Hên Xui, bánh Sự kiện tháng và túi đá quý gộp kết quả thành một
+        /// dòng nhật ký (SktOpen, SktUse, GemOpenPouch); món khác dùng lần lượt tới đủ n hay tới khi UseGoodsWhy báo lý do
+        /// </summary>
+        public double UseGoodsN(string id, double n)
+        {
+            // Món sự kiện: xét sang tháng trước (thu hồi hộp, bánh tháng cũ), để số đếm dưới đây chỉ là số đã dùng
+            if (SuKienThang.IsGoods(id)) SktExpire();
+            n = Math.Floor(n); if (!(n >= 1) || UseGoodsWhy(id) != null) return 0;
+            double h0 = GoodsAll(id);
+            if (id == SuKienThang.HOP) { SktOpen(n); return h0 - GoodsAll(id); }
+            if (SuKienThang.IsGoods(id) && SktCakeKind(id) >= 0) { SktUse(SktCakeKind(id), n); return h0 - GoodsAll(id); }
+            if (Gem.PouchLv(id) > 0) return GemOpenPouch(id, n);
+            double k = 0; while (k < n && UseGoodsWhy(id) == null && UseGoods(id)) k++;
+            return k;
+        }
+
+        /// <summary>
         /// Dùng một món trong hành trang (nút "Dùng" ở Túi đồ): trừ một viên, viên bị khóa (k_) trước viên thường. Bạch Câu Hoàn cộng
         /// OFFLINE_PILL_SECONDS giây vào quỹ thời gian ủy thác, Đại Bạch Câu Hoàn cộng vào quỹ riêng có hệ số kinh nghiệm. Món chưa có
         /// công dụng hoặc không có trong hành trang thì trả false (lý do ở UseGoodsWhy).

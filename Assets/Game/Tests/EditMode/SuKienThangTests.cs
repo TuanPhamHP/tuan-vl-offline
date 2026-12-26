@@ -89,6 +89,22 @@ namespace LacKiem.Tests
         }
 
         /// <summary>Chữ theo thiết kế giao-dien/su-kien-thang.md: đủ 12 tháng ở mỗi bảng, không câu rỗng; tên món mới (mục 5); đủ icon riêng ở Items/Pack</summary>
+        /// <summary>Túi đồ "Dùng N" (Game.UseGoodsN): mở 155 Hộp Hên Xui hay túi đá quý một lần, kết quả gộp một dòng nhật ký</summary>
+        [Test]
+        public void DungNhieuMotLan()
+        {
+            var g = Hero(); g.SktExpire(); Give(g, SuKienThang.HOP, 155); g.Events.Clear();
+            Assert.AreEqual(155, g.UseGoodsN(SuKienThang.HOP, 200), 1e-9); Assert.AreEqual(0, Have(g, SuKienThang.HOP), 1e-9);
+            StringAssert.StartsWith("Mở 155 " + ItemLooks.Goods(SuKienThang.HOP).Name, g.SktLastText);
+            Assert.AreEqual(0, g.UseGoodsN(SuKienThang.HOP, 1), 1e-9);
+            Give(g, Gem.Pouch(2), 7); g.Events.Clear();
+            Assert.AreEqual(5, g.UseGoodsN(Gem.Pouch(2), 5), 1e-9); Assert.AreEqual(2, Have(g, Gem.Pouch(2)), 1e-9);
+            StringAssert.StartsWith("Mở 5 " + ItemLooks.Goods(Gem.Pouch(2)).Name, g.GemLastText);
+            double got = 0; for (int t = 1; t <= 4; t++) got += g.GoodsHave(Gem.Key(t, 2), true); Assert.AreEqual(5, got, 1e-9);
+            // Món khác dùng lần lượt: dừng khi hết
+            Give(g, Economy.PILL, 3); Assert.AreEqual(3, g.UseGoodsN(Economy.PILL, 10), 1e-9);
+        }
+
         [Test]
         public void ChuVaIconTheoThietKe()
         {
