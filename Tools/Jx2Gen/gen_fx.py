@@ -4,7 +4,8 @@
 import sys, os, json, re, csv, glob, unicodedata
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/personal/jx2-assets')
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.join(ROOT, 'fx_unity')
+# FX_OUT: ghi ra thư mục khác (so bảng mới với bảng đã nhập trước khi ghi đè)
+OUT = os.environ.get('FX_OUT') or os.path.join(ROOT, 'fx_unity')
 
 def norm(s):
     s = unicodedata.normalize('NFD', s.lower()); s = ''.join(c for c in s if unicodedata.category(c) != 'Mn').replace('đ', 'd')
@@ -57,6 +58,31 @@ for x, parents in child.items():
     for j in parents: byjx.setdefault(x, []).extend(g for g in byjx[j] if g not in byjx.get(x, []))
 
 ROLE = [('LauncherBurstSFX', 'burst'), ('PersistSFX', 'persist'), ('TargetSFX', 'target'), ('.FlySFX', 'fly'), ('.CollisionSFX', 'hit'), ('.VanishSFX', 'vanish')]
+# Đạn gốc của vai đạn (fly, hit, vanish; cột slot "Missle<id>.FlySFX"): chiêu sinh đạn đó (chính chiêu của dòng, không thì chiêu cùng hệ
+# phái có MissleID ấy) cho số viên ở cấp tối đa, hình thế, thứ tự sinh, khoảng khung giữa hai viên, chờ trước viên đầu; bản ghi đạn cho
+# thời gian sống (khung), tốc độ (điểm mỗi khung), độ cao bay và tốc độ rơi (điểm). Jx2FxView dựng lại đạn mà lõi không có (đạn đứng yên,
+# mưa kiếm, tường, vòng), đặt độ cao và độ nghiêng của hình bay theo các số này
+bymis = {}
+for s2 in allsk.values():
+    if s2.get('MissleID'): bymis.setdefault(int(s2['MissleID']), []).append(s2['id'])
+def mis_cols(sid, slot):
+    m = re.match(r'Missle(\d+)\.', slot)
+    if not m: return [0] * 10
+    mid = int(m.group(1)); owner = allsk.get(sid)
+    if not owner or int(owner.get('MissleID') or 0) != mid:
+        route = owner.get('Route') if owner else None
+        cand = [x for x in bymis.get(mid, []) if allsk[x].get('Route') == route] or bymis.get(mid, [])
+        owner = allsk.get(cand[0]) if cand else None
+    if not owner: return [mid] + [0] * 9
+    lv = int(owner.get('MaxLevel') or 1)
+    mi = J.missile(owner, lv) or {}
+    rec = owner.get('missle') or {}
+    if int(rec.get('ID') or 0) != mid:
+        rec = next((allsk[x].get('missle') or {} for x in bymis.get(mid, []) if int((allsk[x].get('missle') or {}).get('ID') or 0) == mid), {})
+    i = lambda v: int(round(float(v or 0)))
+    return [mid, max(1, i(mi.get('n'))), i(mi.get('form')), i(mi.get('order')), i(mi.get('gd')), i(mi.get('life') or rec.get('LifeTime')),
+            i(mi.get('speed') if mi.get('speed') is not None else rec.get('Speed')), i(rec.get('Height')), i(rec.get('ZSpeed')), i(mi.get('wait'))]
+
 rows = []; need = {}
 for r in csv.DictReader(open(os.path.join(ROOT, 'catalog/fx/index.tsv'), encoding='utf-8'), delimiter='\t'):
     if r['found'] != '1' or not r['path'].lower().endswith('.3e'): continue
@@ -66,8 +92,12 @@ for r in csv.DictReader(open(os.path.join(ROOT, 'catalog/fx/index.tsv'), encodin
     role = next((v for k, v in ROLE if k in r['slot']), None)
     if not role: continue
     need.setdefault(r['path'].lower(), None)
-    wait = float(r['waittime_frames']) if r['waittime_frames'] not in ('', '-1') else 0
-    for g in byjx[sid]: rows.append((g, role, r['path'].lower(), max(0, wait) / 18.0, r['pos'] or '0'))
+    # Waittime âm (−1, −18, −54: chiêu vận lâu như cầm khúc, Tẩy Tủy Kinh, Kỳ Môn Thuẫn, Bá Vương Tường Phụng Tiễn) [Đ]: hiệu ứng lặp suốt
+    # lúc ra chiêu; ghi −1 để Jx2FxView lặp. Số dương là khung chờ trước khi phát
+    w = r['waittime_frames']
+    wait = -1.0 if w not in ('', None) and float(w) < 0 else (float(w) / 18.0 if w not in ('', None) else 0)
+    mc = mis_cols(sid, r['slot']) if role in ('fly', 'hit', 'vanish') else [0] * 10
+    for g in byjx[sid]: rows.append((g, role, r['path'].lower(), wait, r['pos'] or '0', mc))
 
 # effect.json theo đường dẫn nguồn
 src2dir = {}
@@ -115,7 +145,9 @@ for i, p in enumerate(sorted(need)):
         if e['frame_mul'] <= 0: fi = d['duration_ms'] / max(1, t.get('frames') or 1)
         L.append(' '.join(['el', str(e['type']), '1' if e['blend'] == 'additive' else '0', '1' if e.get('x2') else '0', num(w), num(h), num(dd),
                            str(e.get('segments') or 16), '1' if e.get('radial_uv') else '0', str(e.get('rings') or 4), '1' if e['has_pivot'] else '0',
-                           str(t.get('frames') or 1), str(t.get('cols') or 1), str(t.get('rows') or 1), num(fi), str(e['frame_start']), str(e['bright']), sheet, mesh]))
+                           str(t.get('frames') or 1), str(t.get('cols') or 1), str(t.get('rows') or 1), num(fi), str(e['frame_start']), str(e['bright']), sheet, mesh,
+                           # cờ thử Z của engine (f2 khác 1): phần tử bị người, ngựa đứng trước che
+                           '1' if e.get('ztest', True) else '0']))
         for k in ('pos', 'rot', 'color', 'scale', 'visible', 'pivot'):
             keys = e['tracks'].get(k) or []
             L.append('tr %s %d %s' % (k, len(keys), ' '.join(num(v) for key in keys for v in key)))
@@ -123,9 +155,10 @@ for i, p in enumerate(sorted(need)):
     open(os.path.join(OUT, 'fx', name + '.fxt'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
 seen = set()
 with open(os.path.join(OUT, 'table.tsv'), 'w', encoding='utf-8') as fh:
-    for g, role, p, delay, pos in rows:
+    # Cột 7..16 (vai đạn): id đạn, số viên, hình thế, thứ tự sinh, khung giữa hai viên, thời gian sống, tốc độ, độ cao, tốc độ rơi, chờ
+    for g, role, p, delay, pos, mc in rows:
         if p not in ids or (g, role, p) in seen: continue
-        seen.add((g, role, p)); fh.write('\t'.join([g, role, ids[p], num(delay), pos, str(bundles[p.split('\\')[-2]])]) + '\n')
+        seen.add((g, role, p)); fh.write('\t'.join([g, role, ids[p], num(delay), pos, str(bundles[p.split('\\')[-2]])] + [str(x) for x in mc]) + '\n')
 with open(os.path.join(OUT, 'list.tsv'), 'w', encoding='utf-8') as fh:
     for p, n in sorted(ids.items(), key=lambda x: x[1]): fh.write(n + '\t' + p + '\n')
 sz = sum(os.path.getsize(t) for t in tex if os.path.exists(t))

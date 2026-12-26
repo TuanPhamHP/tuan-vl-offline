@@ -16,6 +16,8 @@ namespace LacKiem.Runtime
             /// <summary>1 tứ giác nằm đất, 2 tứ giác dựng, 3 vòm, 4 nón cụt, 5 billboard, 6 lưới</summary>
             public int Type;
             public bool Add, X2, Radial, HasPivot;
+            /// <summary>Cờ thử Z của engine (f2 khác 1): phần tử bị người, ngựa đứng trước che. Asset nhập trước khi có cờ này để false (vẽ đè như cũ)</summary>
+            public bool ZTest;
             public float W, H, E, Bright;
             public int Segs, Rings;
             public Texture2D Tex;

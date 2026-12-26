@@ -68,7 +68,14 @@ namespace LacKiem.EditorTools
                 var c = line.Split('\t');
                 if (c.Length < 6) continue;
                 int.TryParse(c[4], NumberStyles.Integer, INV, out int pos);
-                entries.Add(new Jx2FxTable.Entry { Skill = c[0], Role = c[1], Fx = c[2], Delay = F(c[3]), Pos = pos, Bundle = int.Parse(c[5], INV) });
+                var en = new Jx2FxTable.Entry { Skill = c[0], Role = c[1], Fx = c[2], Delay = F(c[3]), Pos = pos, Bundle = int.Parse(c[5], INV) };
+                // Cột 7..16 của vai đạn (gen_fx.py): id đạn, số viên, hình thế, thứ tự sinh, khung giữa hai viên, sống, tốc độ, độ cao, rơi, chờ
+                if (c.Length >= 16)
+                {
+                    int I(int k) => int.TryParse(c[k], NumberStyles.Integer, INV, out int v) ? v : 0;
+                    en.Mis = I(6); en.Num = I(7); en.Form = I(8); en.Order = I(9); en.Gap = I(10); en.Life = I(11); en.Speed = I(12); en.Height = I(13); en.ZSpeed = I(14); en.Wait = I(15);
+                }
+                entries.Add(en);
             }
             var table = AssetDatabase.LoadAssetAtPath<Jx2FxTable>(TABLE);
             bool fresh = table == null;
@@ -139,6 +146,8 @@ namespace LacKiem.EditorTools
                         Segs = int.Parse(c[7], INV), Radial = c[8] == "1", Rings = int.Parse(c[9], INV), HasPivot = c[10] == "1",
                         Frames = int.Parse(c[11], INV), Cols = int.Parse(c[12], INV), Rows = int.Parse(c[13], INV), FrameMs = Mathf.Max(0.001f, F(c[14])),
                         FrameStart = int.Parse(c[15], INV), Bright = F(c[16]),
+                        // Cột 20: cờ thử Z (gen_fx.py từ 26/12/2026); tệp cũ không có thì thử Z như phần lớn phần tử của engine
+                        ZTest = c.Length <= 19 || c[19] == "1",
                     };
                     cur.Tex = texPath.TryGetValue(c[17], out string tp) ? AssetDatabase.LoadAssetAtPath<Texture2D>(tp) : null;
                     if (cur.Type == 6) cur.Mesh = MeshOf(c[18], meshes, dir);
