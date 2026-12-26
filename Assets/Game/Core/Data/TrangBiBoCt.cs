@@ -39,7 +39,7 @@ namespace LacKiem.Data
         /// </summary>
         public const string HPT_NPC = "jx100_hpt";
         /// <summary>Công thức làm ở Học trò Thợ rèn Lưu (món trong hành trang, món ra không khóa, upgrade_npc.lua)</summary>
-        public static readonly HashSet<string> AT_HTL = new HashSet<string> { "17", "18", "19", "25", "26", "27", "28", "29", "30" };
+        public static readonly HashSet<string> AT_HTL = new HashSet<string> { "17", "18", "19", "25", "26", "27", "28", "29", "30", "45", "46", "47", "48", "49", "50" };
         /// <summary>Công thức làm ở Hỏa Phụng Tử (equip_shop: món gốc phải đang mặc, món ra khóa)</summary>
         public static readonly HashSet<string> AT_HPT = new HashSet<string> { "37", "38" };
         /// <summary>Công thức làm ở Hỏa Long Đỉnh (cửa hàng 3052) và Hỏa Phụng Tử Vạn Linh Đài (3054, 3053); equip_shop như AT_HPT</summary>
@@ -70,7 +70,40 @@ namespace LacKiem.Data
         /// Thất bại: 25 mất 1 Phi Yên Thạch (30%) hay 1 Nữ Oa (70%); 26 mất 1 Thiên Quái Thạch (90%) hay 1 Nữ Oa (10%); 28 mất 1 Nữ Oa hay 1 Bạch Kim
         /// Hồng Bao (mỗi bên một nửa); cả ba luôn mất vàng, món giữ nguyên. 37, 38 mất hết nguyên liệu, món gốc giữ nguyên và được 1 Hỏa Phụng Tinh Hoa
         /// </summary>
-        public static (string id, double p) FailLoss(string recipe) => recipe == "25" ? (PHI_YEN, 0.3) : recipe == "26" ? (THIEN_QUAI, 0.9) : (BKHB, 0.5);
+        public static (string id, double p) FailLoss(string recipe) => recipe == "25" ? (PHI_YEN, 0.3) : recipe == "26" ? (THIEN_QUAI, 0.9) : IsThienChi(recipe) ? (TrangBiBo.HB_DAY, 0.7) : (BKHB, 0.5);
+
+        /* ---------- Thiên Chi Tàng Kiếm (công thức 45–50) ---------- */
+        /// <summary>
+        /// Học trò Thợ rèn Lưu nâng Tàng Kiếm vàng lên Thiên Chi Tàng Kiếm (upgrade_npc.lua UN:1075-1095, 1473-1492; giá UH:106-111): 1 Hoàng Kim Đại
+        /// Hồng Bao (đã nạp vàng) + 1 Nữ Oa + 100 vàng; mão, áo, hạ y phải cường hóa từ +7; món không khóa. Tỉ lệ mão 2%, áo, hạ y, trang sức 6%, cộng
+        /// theo cường hóa (TcPlusBonus). Thành món Thiên Chi +6 (trang sức +0), trang sức theo dáng người làm (TcTo). Trượt mất 1 Hồng Bao (70%) hay
+        /// 1 Nữ Oa (30%) và vàng, món giữ nguyên. Server đã tắt mục này (UN:45-48), chủ dự án mở lại 26/12/2026. Dữ liệu viết tay vì gen_ctup.py chỉ
+        /// đọc bảng công thức chiến trường
+        /// </summary>
+        public static bool IsThienChi(string recipe) => recipe == "45" || recipe == "46" || recipe == "47" || recipe == "48" || recipe == "49" || recipe == "50";
+        /// <summary>Cộng tỉ lệ theo cường hóa món gốc: +8, 9 thêm 3; +10, 11 thêm 5; +12, 13 thêm 7; +14, 15 thêm 9</summary>
+        public static double TcPlusBonus(double plus) => plus >= 14 ? 9 : plus >= 12 ? 7 : plus >= 10 ? 5 : plus >= 8 ? 3 : 0;
+        static readonly string[] TC_PAIRS =
+        {
+            "45|mão|103_95|103_30001||", "45|mão|103_97|103_30003||", "46|áo|100_95|100_30001||", "46|áo|100_97|100_30003||",
+            "47|hạ y|101_95|101_30001||", "47|hạ y|101_97|101_30003||",
+            "48|trang sức|102_38|102_30001||", "49|trang sức|102_39|102_30002||", "50|trang sức|102_40|102_30003||",
+        };
+        static readonly CtUpCost[] TC_COSTS =
+        {
+            new CtUpCost { Recipe = "45", Group = "mão", NeedPlus = 7, Mats = TrangBiBo.HB_DAY + ":1;" + Jx2Books.K_NU_OA + ":1", Vang = 100, Rate = 2, ResultPlus = 6 },
+            new CtUpCost { Recipe = "46", Group = "áo", NeedPlus = 7, Mats = TrangBiBo.HB_DAY + ":1;" + Jx2Books.K_NU_OA + ":1", Vang = 100, Rate = 6, ResultPlus = 6 },
+            new CtUpCost { Recipe = "47", Group = "hạ y", NeedPlus = 7, Mats = TrangBiBo.HB_DAY + ":1;" + Jx2Books.K_NU_OA + ":1", Vang = 100, Rate = 6, ResultPlus = 6 },
+            new CtUpCost { Recipe = "48", Group = "trang sức", NeedPlus = 0, Mats = TrangBiBo.HB_DAY + ":1;" + Jx2Books.K_NU_OA + ":1", Vang = 100, Rate = 6, ResultPlus = 0 },
+            new CtUpCost { Recipe = "49", Group = "trang sức", NeedPlus = 0, Mats = TrangBiBo.HB_DAY + ":1;" + Jx2Books.K_NU_OA + ":1", Vang = 100, Rate = 6, ResultPlus = 0 },
+            new CtUpCost { Recipe = "50", Group = "trang sức", NeedPlus = 0, Mats = TrangBiBo.HB_DAY + ":1;" + Jx2Books.K_NU_OA + ":1", Vang = 100, Rate = 6, ResultPlus = 0 },
+        };
+        /// <summary>Mẫu món ra của cặp p cho người làm giới gender: trang sức Thiên Chi dáng nữ là 102_30007..30009</summary>
+        public static string TcTo(CtUpPair p, string gender)
+        {
+            if (!IsThienChi(p.Recipe) || gender != "nu" || !p.To.StartsWith("102_", StringComparison.Ordinal)) return p.To;
+            return "102_" + (int.Parse(p.To.Substring(4)) + 6);
+        }
 
         /* ---------- Phi Yên Thạch, Thiên Quái Thạch ---------- */
         /// <summary>
@@ -98,7 +131,7 @@ namespace LacKiem.Data
             if (pairs == null)
             {
                 pairs = new Dictionary<string, List<CtUpPair>>();
-                foreach (var s in TrangBiBoCtGen.PAIRS)
+                foreach (var s in Concat(TrangBiBoCtGen.PAIRS, TC_PAIRS))
                 {
                     var f = s.Split('|');
                     var pr = new CtUpPair { Recipe = f[0], Group = f[1], From = f[2], To = f[3], Side = f[4], Route = f[5] };
@@ -110,7 +143,8 @@ namespace LacKiem.Data
             return t != null && pairs.TryGetValue(t, out var r) ? r : EMPTY;
         }
         static readonly List<CtUpPair> EMPTY = new List<CtUpPair>();
-        public static CtUpCost CostOf(CtUpPair p) => Array.Find(TrangBiBoCtGen.COSTS, c => c.Recipe == p.Recipe && c.Group == p.Group);
+        public static CtUpCost CostOf(CtUpPair p) => Array.Find(TrangBiBoCtGen.COSTS, c => c.Recipe == p.Recipe && c.Group == p.Group) ?? Array.Find(TC_COSTS, c => c.Recipe == p.Recipe && c.Group == p.Group);
+        static IEnumerable<string> Concat(string[] a, string[] b) { foreach (var x in a) yield return x; foreach (var x in b) yield return x; }
         /// <summary>Nguyên liệu của dòng giá: danh sách (khóa, số)</summary>
         public static List<(string id, double n)> Mats(CtUpCost c)
         {

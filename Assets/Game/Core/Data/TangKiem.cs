@@ -130,6 +130,32 @@ namespace LacKiem.Data
         }
 
         /// <summary>
+        /// Điểm tích lũy Tàng Kiếm (TB_BONUS_SCORE, lưu ở c.Mats[K_DIEM]): mỗi ải qua được cộng như TB_StoreScore (task_head.lua 1661-1674): tổng điểm
+        /// đội gom tới ải đó chia (số người × số ải), nhân (1,2 − thời gian đã dùng trên giới hạn ải) và (15 + 1,5 × ải) / 10. Tổng điểm đội là trị
+        /// thưởng của boss từng ải đã qua (TB_BONUS_TABLE chia 100, hàng theo mức); điểm của quái thường lấy từ chỉ số ẩn của từng mẫu quái mà
+        /// bản offline không có, nên chưa tính, thời gian đã dùng lấy nửa giới hạn và đội coi như đủ MIN_PARTY người [Đ: hướng cày lâu hơn]
+        /// </summary>
+        public const string K_DIEM = "tk_diem";
+        /// <summary>Trị thưởng boss ải 1..5 theo mức 30..90 (TB_BONUS_TABLE, cột ải 6, 7 của server là 0)</summary>
+        public static readonly double[][] BONUS =
+        {
+            new double[] { 1500, 3000, 4500, 6000, 7500 }, new double[] { 3000, 6000, 9000, 12000, 15000 }, new double[] { 25000, 32500, 42250, 54925, 71402 },
+            new double[] { 50000, 65000, 85000, 108000, 150000 }, new double[] { 100000, 130000, 170000, 220000, 320000 },
+            new double[] { 200000, 260000, 340000, 440000, 600000 }, new double[] { 300000, 390000, 510000, 660000, 900000 },
+        };
+        public const double SCORE_TIME = 0.5;
+        /// <summary>Điểm tích lũy mỗi người nhận khi qua ải stage ở mức tier</summary>
+        public static double StageScore(double tier, int stage)
+        {
+            int row = System.Math.Max(0, System.Math.Min(BONUS.Length - 1, (int)(tier / 10) - 3)); if (stage < 1 || stage > BONUS[row].Length) return 0;
+            double total = 0; for (int k = 0; k < stage; k++) total += BONUS[row][k] / 100;
+            return Js.Round(total / (MIN_PARTY * stage) * (1.2 - SCORE_TIME) * (15 + stage * 1.5) / 10);
+        }
+        /// <summary>Đổi điểm ở Sứ giả (GS_EnterTaskTalk_6): Bội 5x của lưu phái mình 100.000 điểm, Bội 7x 500.000; lưu phái 23, 29, 30 và lưu phái chưa có bộ bị từ chối</summary>
+        public const double BOI_5X = 100000, BOI_7X = 500000;
+        public static double BoiCost(int bac) => bac == 7 ? BOI_7X : BOI_5X;
+
+        /// <summary>
         /// Mẫu Tàng Kiếm không rơi ngẫu nhiên (Jx2Items.Fits): bộ 5x, 7x của 14 lưu phái cũ, bộ 5x của 8 lưu phái mới (mã bộ 300089–300112), bộ
         /// tím, vàng (mão, áo, hạ y _91–_98, trang sức 102_36–40), Thiên Chi Tàng Kiếm (mã bộ 30031–30034, trang sức 102_30001–30012). Server chỉ có
         /// các nguồn riêng ở phó bản (quét droprate không có mẫu nào); chủ dự án duyệt bỏ khỏi bể rơi 26/12/2026

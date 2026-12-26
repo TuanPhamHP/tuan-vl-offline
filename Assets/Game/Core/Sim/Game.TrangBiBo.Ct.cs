@@ -46,6 +46,7 @@ namespace LacKiem.Sim
         {
             var cost = TrangBiBoCt.CostOf(p); double r = cost.Rate;
             if (p.Recipe == "25" || p.Recipe == "26") r += TrangBiBoCt.PlusBonus(it.Plus) + TrangBiBoCt.MeritBonus(p.Recipe, C.Merit);
+            if (TrangBiBoCt.IsThienChi(p.Recipe)) r += TrangBiBoCt.TcPlusBonus(it.Plus);
             return Math.Min(100, r);
         }
         /// <summary>Dòng giá đọc được: nguyên liệu, vàng, cường hóa cần, tỉ lệ</summary>
@@ -67,6 +68,7 @@ namespace LacKiem.Sim
             bool worn = TrangBiBoCt.Worn(p.Recipe);
             if (worn ? !IsWorn(it) : !c.Bag.Contains(it)) return worn ? "Phải đang mặc món này mới nâng được." : "Món phải nằm trong hành trang.";
             if (cost.NeedPlus > 0 && tp.Slot != "ring" && it.Plus < cost.NeedPlus) return "Món phải cường hóa +" + Js.Num(cost.NeedPlus) + " trở lên.";
+            if (TrangBiBoCt.IsThienChi(p.Recipe) && it.Bind == true) return "Món đã khóa thì không nâng lên Thiên Chi được.";
             if (p.Recipe == "28" && (c.Merit < TrangBiBoCt.R28_MERIT || Chars.RankOf(c) < 6)) return "Cần quân hàm Nguyên Soái và " + Js.Num(TrangBiBoCt.R28_MERIT) + " công trạng.";
             var hw = HpCtWhy(p.Recipe); if (hw != null) return hw;
             if (c.Money < TrangBiBo.Money(cost.Vang)) return "Cần " + Js.Num(cost.Vang) + " vàng (" + Economy.Money(TrangBiBo.Money(cost.Vang)) + ").";
@@ -81,7 +83,7 @@ namespace LacKiem.Sim
         public Item CtUp(Item it, string npcId, CtUpPair pick = null)
         {
             if (CtUpWhy(it, npcId, pick) != null) return null;
-            var c = C; var p = pick ?? CtPairOf(it, npcId); var cost = TrangBiBoCt.CostOf(p); var to = Jx2Items.Get(p.To);
+            var c = C; var p = pick ?? CtPairOf(it, npcId); var cost = TrangBiBoCt.CostOf(p); var to = Jx2Items.Get(TrangBiBoCt.TcTo(p, c.Gender));
             double rate = CtRate(p, it); c.Money -= TrangBiBo.Money(cost.Vang);
             if (rate < 100 && TbbRng.Next() * 100 >= rate)
             {

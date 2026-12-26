@@ -758,6 +758,31 @@ namespace LacKiem.Sim
             Rev++;
         }
 
+        /* ---------- Điểm tích lũy, đổi Bội ---------- */
+        /// <summary>Điểm tích lũy Tàng Kiếm đang có</summary>
+        public double TkScore => C.Mats == null ? 0 : Math.Max(0, C.Mats[TangKiem.K_DIEM]);
+        /// <summary>Bội bậc bac (5, 7) của lưu phái người chơi đổi được ở Sứ giả; null khi lưu phái không có bộ</summary>
+        public ItemTpl TkBoiTpl(int bac) => TangKiem.TkPieces(TangKiem.TkRoute(C.Branch), bac, C.Gender).Find(t => t.Slot == "ring");
+        /// <summary>Vì sao chưa đổi được Bội bậc bac; null là được: gần Sứ giả, đã vào lưu phái có bộ, đủ điểm, túi còn chỗ</summary>
+        public string TkBoiWhy(int bac)
+        {
+            if (!Near(TangKiem.ROLE)) return "Phải đứng gần Sứ giả Tàng Kiếm.";
+            if (string.IsNullOrEmpty(C.Sect) || C.Sect == "tanthu") return "Ngươi chưa gia nhập môn phái, không thể nhận phần thưởng!";
+            if (TkBoiTpl(bac) == null) return "Tại hạ hình như không thấy lưu phái các hạ đã học, nên không có trang bị nào dành cho các hạ đổi.";
+            if (TkScore < TangKiem.BoiCost(bac)) return $"Điểm tích lũy của bạn không đủ (cần {Js.Num(TangKiem.BoiCost(bac))}, đang có {Js.Num(TkScore)}).";
+            if (Chars.BagFull(C)) return "Túi đã đầy.";
+            return null;
+        }
+        /// <summary>Đổi Bội bậc bac (GS_TaskReward_1, 2): trừ điểm, Bội vào túi</summary>
+        public bool TkBoi(int bac)
+        {
+            var why = TkBoiWhy(bac); if (why != null) { Log(why, "bad"); return false; }
+            var t = TkBoiTpl(bac); C.Mats[TangKiem.K_DIEM] = TkScore - TangKiem.BoiCost(bac);
+            var it = Items.FromTpl(t, C.NextId++, C.Sect); it.Q = TangKiem.RUONG_Q; C.Bag.Add(it);
+            Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q });
+            Log($"Đổi {Js.Num(TangKiem.BoiCost(bac))} điểm tích lũy Tàng Kiếm lấy {Items.ItemName(it)}.", "good"); Rev++; return true;
+        }
+
         /* ---------- Thưởng 7 lượt ---------- */
         /// <summary>Đủ 7 lượt hôm nay và chưa nhận thưởng</summary>
         public bool CanClaimSeven => C.Daily.Tk >= TangKiem.DAILY_MAX && C.Daily.Tk < TangKiem.SEVEN_DONE;
@@ -787,6 +812,9 @@ namespace LacKiem.Sim
             double xp = Js.Round(World.MobXp(d.Lvl) * (TangKiem.STAGE_XP.TryGetValue(d.Stage, out var k) ? k : 40));
             GainXp(xp);
             Log($"Qua ải {d.Stage} {TangKiem.STAGE_NAME[d.Stage]}! Được {Js.Num(xp)} kinh nghiệm.", "good");
+            // Điểm tích lũy Tàng Kiếm (TB_StoreScore), đổi Bội ở Sứ giả
+            double sc = TangKiem.StageScore(d.Lvl, d.Stage);
+            if (sc > 0) { C.Mats[TangKiem.K_DIEM] = Math.Max(0, C.Mats[TangKiem.K_DIEM]) + sc; Log($"Điểm tích lũy Tàng Kiếm +{Js.Num(sc)} (đang có {Js.Num(C.Mats[TangKiem.K_DIEM])}).", "info"); }
             // Hộp Quà Sự Kiện (Game.SuKienThang.cs, ksg_system_listener.lua)
             SktGive(SuKienThang.SRC_DUN, "Qua ải " + TangKiem.STAGE_NAME[d.Stage]);
             // Đồ quý của boss: mức cao nhất và người chơi từ cấp 70 thì đúng mẫu bộ tím của server (TangKiem.GoodTpl), còn lại món ngẫu nhiên phẩm 3

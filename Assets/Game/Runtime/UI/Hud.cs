@@ -1113,6 +1113,19 @@ namespace LacKiem.Runtime
                         sh.Task(g.Allies.Count == 0 ? "Đi một mình thì cổng sơn trang cười cho. Gõ \"pt\" ở ô chat, hoặc bấm nút dưới để gọi đồng đạo." : null)
                             .Gold(g.Allies.Count == 0 ? "Gọi đội đủ hệ phái" : "Đổi đội đủ hệ phái", () => g.Chat("pt"));
                         if (g.CanClaimSeven) sh.Task(null).Gold("Nhận thưởng vượt ải 7 lượt", () => g.ClaimSeven());
+                        // Đổi điểm tích lũy lấy Bội 5x, 7x của lưu phái (GS_EnterTaskTalk_6; chữ server)
+                        {
+                            var boiRow = sh.Task($"Điểm tích lũy của ngươi hiện là {Fmt.Num(g.TkScore)} điểm. Xin hỏi muốn đổi phần thưởng nào?");
+                            foreach (var bac0 in new[] { 5, 7 })
+                            {
+                                int bac = bac0; var bt = g.TkBoiTpl(bac);
+                                boiRow.Gold($"{bt?.Name ?? (bac == 5 ? "Trang phục cấp 50" : "Trang phục cấp 70")}: {Fmt.Num(TangKiem.BoiCost(bac))} điểm", () =>
+                                {
+                                    var why = g.TkBoiWhy(bac); if (why != null) { npcSay = why; npcBad = true; npcRev = -1; return; }
+                                    g.TkBoi(bac);
+                                }, g.TkBoiWhy(bac) == null);
+                            }
+                        }
                         // Bốn mức: mức cao hơn cấp người chơi thì mờ; bấm mức chưa đủ điều kiện thì báo lý do
                         foreach (var tv in TangKiem.TIERS)
                         {

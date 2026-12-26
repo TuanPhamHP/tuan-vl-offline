@@ -148,6 +148,40 @@ namespace LacKiem.Tests
             StringAssert.Contains("15 Hoàng Kim", g.SumonUpWhy(nb)); c.Mats[TrangBiBo.HB_DAY] = 15; Assert.AreEqual("102_1431", g.SumonUp(nb)?.T);
         }
 
+        /// <summary>Học trò Thợ rèn Lưu nâng Tàng Kiếm vàng lên Thiên Chi (công thức 45–50, server tắt, chủ dự án mở 26/12/2026)</summary>
+        [Test]
+        public void NangThienChi()
+        {
+            var g = Vd(); var c = g.C; var n = World.Npc(TrangBiBo.UP_NPC);
+            g.Enter(n.Map, new Pt(n.X, n.Y)); g.Player.X = n.X; g.Player.Y = n.Y + 1; g.Events.Clear();
+            // Mão vàng: cần +7, tỉ lệ 2% cộng theo cường hóa (+10 thêm 5), món khóa không nâng được
+            var mao = Items.FromTpl(Jx2Items.Get("103_95"), c.NextId++, c.Sect); c.Bag.Add(mao); mao.Plus = 6;
+            var p = g.CtPairOf(mao, TrangBiBo.UP_NPC); Assert.IsNotNull(p); Assert.AreEqual("103_30001", p.To);
+            c.Money = TrangBiBo.Money(100) * 400; c.Mats[TrangBiBo.HB_DAY] = 400; c.Mats[Jx2Books.K_NU_OA] = 400;
+            StringAssert.Contains("+7", g.CtUpWhy(mao, TrangBiBo.UP_NPC)); mao.Plus = 7;
+            Assert.AreEqual(2, g.CtRate(p, mao), 1e-9); mao.Plus = 10; Assert.AreEqual(7, g.CtRate(p, mao), 1e-9);
+            mao.Bind = true; StringAssert.Contains("khóa", g.CtUpWhy(mao, TrangBiBo.UP_NPC)); mao.Bind = null;
+            Assert.IsNull(g.CtUpWhy(mao, TrangBiBo.UP_NPC));
+            // Trượt thì mất đúng 1 Hồng Bao hay 1 Nữ Oa, món giữ; thành thì ra Thiên Chi +6
+            Item ni = null;
+            for (int i = 0; i < 400 && ni == null; i++)
+            {
+                double have = c.Mats[TrangBiBo.HB_DAY] + c.Mats[Jx2Books.K_NU_OA];
+                ni = g.CtUp(mao, TrangBiBo.UP_NPC);
+                if (ni == null) { Assert.AreEqual(have - 1, c.Mats[TrangBiBo.HB_DAY] + c.Mats[Jx2Books.K_NU_OA], 1e-9); Assert.IsTrue(c.Bag.Contains(mao)); }
+            }
+            Assert.IsNotNull(ni); Assert.AreEqual("103_30001", ni.T); Assert.AreEqual(6, ni.Plus, 1e-9); Assert.IsFalse(c.Bag.Contains(mao));
+            // Trang sức không cần cường hóa, ra theo dáng người làm: nữ là 102_30007..30009; mọi món ra đều có mẫu
+            foreach (var from in new[] { "103_95", "103_97", "100_95", "100_97", "101_95", "101_97", "102_38", "102_39", "102_40" })
+                foreach (var sx in new[] { "nam", "nu" })
+                {
+                    var pr = TrangBiBoCt.PairsOf(from).Single(x => TrangBiBoCt.IsThienChi(x.Recipe));
+                    var to = Jx2Items.Get(TrangBiBoCt.TcTo(pr, sx)); Assert.IsNotNull(to, from + sx); StringAssert.StartsWith("Thiên Chi Tàng Kiếm", to.Name);
+                    Assert.AreEqual(Jx2Items.Get(from).Slot, to.Slot);
+                }
+            Assert.AreEqual("102_30007", TrangBiBoCt.TcTo(TrangBiBoCt.PairsOf("102_38")[0], "nu")); Assert.AreEqual(0, TrangBiBoCt.CostOf(TrangBiBoCt.PairsOf("102_40")[0]).NeedPlus, 1e-9);
+        }
+
         [Test]
         public void CoLinhThachVaThaiNhatLenh()
         {

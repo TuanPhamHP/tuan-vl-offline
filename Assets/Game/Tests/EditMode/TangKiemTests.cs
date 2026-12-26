@@ -422,5 +422,24 @@ namespace LacKiem.Tests
                 }
             Assert.IsFalse(TangKiem.IsTkTpl(Jx2Items.Get("100_8055")), "Thiên Chi Viêm Đế không phải đồ Tàng Kiếm");
         }
+
+        /// <summary>Điểm tích lũy theo TB_StoreScore (chỉ điểm boss), đổi Bội 5x 100.000 điểm, 7x 500.000 ở Sứ giả</summary>
+        [Test]
+        public void DiemTichLuyDoiBoi()
+        {
+            // Mức 60 ải 1: 500 điểm đội / 5 người × 0,7 × 1,65 = 115,5; ải 5 gom 4.580 điểm đội
+            Assert.AreEqual(116, TangKiem.StageScore(60, 1), 1e-9); Assert.AreEqual(Js.Round(4580 / 25.0 * 0.7 * 2.25), TangKiem.StageScore(60, 5), 1e-9);
+            Assert.Greater(TangKiem.StageScore(60, 5), TangKiem.StageScore(50, 5)); Assert.AreEqual(0, TangKiem.StageScore(60, 6), 1e-9);
+            var g = Hero(); var c = g.C;
+            StringAssert.Contains("Sứ giả", g.TkBoiWhy(5));
+            var n = World.NpcOfRole(World.TownWith(g.Map.Def.Id, TangKiem.ROLE), TangKiem.ROLE); Assert.IsNotNull(n);
+            g.Enter(n.Map, new Pt(n.X, n.Y)); g.Player.X = g.Player.Px = n.X; g.Player.Y = g.Player.Py = n.Y + 1;
+            if (!Jx2Items.LoadDefault()) Assert.Ignore("chưa có Jx2Data/items.tsv");
+            c.Mats[TangKiem.K_DIEM] = 99999; StringAssert.Contains("không đủ", g.TkBoiWhy(5));
+            c.Mats[TangKiem.K_DIEM] = 650000; Assert.IsNull(g.TkBoiWhy(5), g.TkBoiWhy(5));
+            Assert.AreEqual("102_1451", g.TkBoiTpl(5).Id); Assert.AreEqual("102_1471", g.TkBoiTpl(7).Id);
+            Assert.IsTrue(g.TkBoi(7)); Assert.AreEqual(150000, g.TkScore, 1e-9); Assert.IsTrue(c.Bag.Exists(x => x.T == "102_1471"));
+            Assert.IsTrue(g.TkBoi(5)); Assert.AreEqual(50000, g.TkScore, 1e-9); Assert.IsNotNull(g.TkBoiWhy(5));
+        }
     }
 }
