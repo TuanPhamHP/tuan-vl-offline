@@ -632,6 +632,8 @@ namespace LacKiem.Runtime
                     // chưa khóa ở ô đầu, mở sẵn thẻ của nó; "shop_kx" Ngự Các mục Kỳ Trân Các, chọn sẵn Túi Kim Xà
                     string shotTag = pid == "char_kx" || pid == "bag_kx" || pid == "shop_kx" ? pid : null;
                     if (shotTag != null) pid = KxSeed(g, shotTag, pick);
+                    // "char_tab_<tab>" (attr, stat, pts, vs, tt): bảng Nhân vật dạng tờ mở sẵn tab đó ở khu còn lại
+                    if (pid.StartsWith("char_tab_", StringComparison.Ordinal)) { shotTag = pid; LacKiem.Runtime.UI.CharPanel.DevTab = pid.Substring(9); pid = "char"; }
                     // Thời trang (TtSeed): "char_tt", "char_tt+" mặc ba ngoại trang; "bag_tt" Túi đồ có ngoại trang hạn 7 ngày ở ô đầu
                     if (pid == "char_tt" || pid == "bag_tt") { shotTag = pid; pid = TtSeed(g, shotTag, pick); }
                     // "tuao": bảng Tủ áo có 3.000 Điểm Tiếu Y, sáu món đã lưu, vài uẩn linh; "+" mở thẻ Uẩn Linh. "tuao_<thẻ>" (ban, co, thu, ngua,
