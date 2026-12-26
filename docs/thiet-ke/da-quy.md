@@ -54,4 +54,4 @@ Ký hiệu: **[S]** theo server (bảng, script hay mã máy engine), **[Đ]** s
 ## 6. Chưa chốt
 
 - Độc sát của Hắc Diệu ở vũ khí chưa có tác dụng (cần dựng dòng kích hoạt riêng: xác suất 100%, 18 khung, trị theo cấp).
-- Lời dẫn của đá (server không có) và bố cục hội thoại Hoàn Nhan Hy Y đang là chữ chức năng của agent code; nhờ agent thiết kế.
+- Lời dẫn của đá (server không có) và bố cục hội thoại Hoàn Nhan Hy Y đang là chữ chức năng của agent code. Thiết kế ở [giao-dien/da-quy.md](giao-dien/da-quy.md) (26/12/2026, chờ duyệt).
