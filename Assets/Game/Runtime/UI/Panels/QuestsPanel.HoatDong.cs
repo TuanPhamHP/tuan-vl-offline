@@ -72,7 +72,7 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>
         /// Tranh đầu cao h: tranh phủ kín bề ngang neo dọc theo hoạt động, lớp tối dần, tên hoạt động góc dưới trái, nhãn trạng thái góc dưới phải.
-        /// Hoạt động chưa có tranh (năm phó bản, mục Chưa chốt) thì dải nền tối thấp hơn, chỉ có tên và nhãn
+        /// Thiếu tệp tranh thì dải nền tối thấp hơn, chỉ có tên và nhãn
         /// </summary>
         VisualElement Banner(string name, string art, float anchor, float h, HdSt st)
         {
@@ -111,7 +111,7 @@ namespace LacKiem.Runtime.UI
             var groups = pb ? PbGifts(g, i) : i == H_BOSS ? BossGifts(g) : i == H_TK ? TkGifts(g) : CtGifts(g);
 
             var sc = ScrollBox(); detSc = sc;
-            sc.Add(pb ? Banner(PbName(PbId(i)), null, 0, d.Banner, st) : Banner(HD_NAME[i], HD_ART[i], HD_ANCHOR[i], d.Banner, st));
+            sc.Add(pb ? Banner(PbName(PbId(i)), PbArt(PbId(i)), PbAnchor(PbId(i)), d.Banner, st) : Banner(HD_NAME[i], HD_ART[i], HD_ANCHOR[i], d.Banner, st));
             var body = GearUi.El(); body.style.paddingLeft = body.style.paddingRight = tall ? d.Pad : d.Pad + 14; body.style.paddingTop = sheet ? 8 : 14; body.style.paddingBottom = d.Pad;
             var intro = Lbl(pb ? PbIntro(PbId(i)) : HD_INTRO[i], d.FText + (sheet ? 0 : 1), Theme.TX2); intro.style.marginBottom = sheet ? 4 : 8;
             if (tall)

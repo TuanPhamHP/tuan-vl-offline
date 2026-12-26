@@ -24,19 +24,22 @@ namespace LacKiem.Runtime.UI
         static string PbId(int i) => i == H_VKT ? VanKiemTrung.ID : i == H_DHC ? DiaHuyenCung.ID : i == H_TNT ? ThaiNhatThap.ID : i == H_LS ? LuongSon.ID : i == H_YV ? YenVan.ID : null;
         static bool IsPb(int i) => PbId(i) != null;
 
-        /// <summary>Lời dẫn (ghi ở mục Chưa chốt của tài liệu, chờ agent thiết kế viết lại)</summary>
+        /// <summary>Lời dẫn (agent thiết kế viết lại, mục 8b của tài liệu)</summary>
         static string PbIntro(string id)
         {
             switch (id)
             {
-                case VanKiemTrung.ID: return "Dưới Tàng Kiếm Sơn Trang là mộ của vạn thanh kiếm, kiếm nằm lâu hóa ra binh mã, cơ quan, kiếm linh, cuối cùng là một thanh ma kiếm. Hắc Tổng Quản chỉ mở cửa cho đội đủ năm lưu phái. Gục giữa trận thì ra mật thất ngồi, muốn vào lại phải nộp Thiên Kiêu Lệnh: chết cũng tốn tiền.";
-                case DiaHuyenCung.ID: return "Thiên Âm Giáo chiếm Địa Huyền Cung làm nhà riêng, nhốt cả nhân sĩ võ lâm làm người hầu. Phái Côn Lôn nhờ người vào cứu, qua ba điện rồi tóm Cung Chủ. Cứu được ai thì người đó quay lại đánh giúp, bỏ mặc thì họ hóa Cương Thi đánh lại mình.";
-                case ThaiNhatThap.ID: return "Dương Lệnh Công nằm lại trong Thái Nhất Tháp cùng thanh đao Hoang Hỏa Lưu Kim, nên con cháu nhà họ Dương rủ người vào rước về. Ba ải rừng Phạn Thiên Lâm rồi ba tầng tháp, tầng nào cũng có thứ không thích bị làm phiền. Bản Anh Hùng do Mộc Quế Anh dẫn, đòn đau hơn mà thưởng cũng hậu hơn.";
-                case LuongSon.ID: return "Hảo hán Lương Sơn rảnh tay thì mở hội, khách tới bao nhiêu đánh bấy nhiêu. Đới Tông lo ghi danh, đội hai người đã nhận. Đường lên Tụ Nghĩa Đường thỉnh thoảng rẽ vào một ải lạ, có hôm phải oẳn tù tì với cả sơn trại.";
-                case YenVan.ID: return "Thiên Âm Giáo dựng trận trên Trụy Long Sơn, Hoa Thánh Lạc Phi đi gom người lên quyết chiến. Năm ải năm trùm, qua ải nào được lật bài ải đó. Đội càng nhiều lưu phái thì kinh nghiệm càng dày, đi một mình thì đứng dưới chân núi mà ngắm.";
+                case VanKiemTrung.ID: return "Dưới Tàng Kiếm Sơn Trang chôn vạn thanh kiếm. Nằm lâu quá hóa chán, chúng tự mọc ra binh mã, cơ quan, kiếm linh và một thanh ma kiếm khó ở. Gục thì ra mật thất ngồi kiểm điểm, muốn vào lại phải nộp Thiên Kiêu Lệnh: chết cũng có giá vé.";
+                case DiaHuyenCung.ID: return "Thiên Âm Giáo chiếm Địa Huyền Cung, bắt nhân sĩ võ lâm về quét nhà. Phái Côn Lôn nhờ người tới đòi, qua ba điện là gặp Cung Chủ. Cứu ai thì người ấy quay ra đánh giúp, còn bỏ mặc thì họ hóa Cương Thi và nhớ rất rõ ai đã đi ngang qua.";
+                case ThaiNhatThap.ID: return "Dương Lệnh Công yên nghỉ trong Thái Nhất Tháp cùng thanh Hoang Hỏa Lưu Kim, con cháu nhờ người vào rước cả hai về. Ba ải rừng, ba tầng tháp, tầng nào cũng có kẻ đang ngủ ngon. Bản Anh Hùng do Mộc Quế Anh dẫn đường, đòn đau hơn, quà cũng khác.";
+                case LuongSon.ID: return "Hảo hán Lương Sơn rảnh là mở hội, khách tới được tiếp bằng nắm đấm. Đới Tông ghi danh, đội hai người đã nhận. Đường lên Tụ Nghĩa Đường có hôm rẽ vào ải lạ, phải oẳn tù tì với cả sơn trại, thua thì đừng cãi.";
+                case YenVan.ID: return "Thiên Âm Giáo bày trận trên Trụy Long Sơn, Hoa Thánh Lạc Phi đi gom người từng đội một. Năm ải, năm trùm, qua ải nào lật bài ải đó, lật ra gì là do tay. Đội càng nhiều lưu phái thì kinh nghiệm càng dày, cãi nhau cũng dày theo.";
             }
             return "";
         }
+        /// <summary>Tranh đầu (Resources/Ui/TheGioi/pb_&lt;id&gt;) neo dọc theo phần trăm, mục 7 của tài liệu</summary>
+        static string PbArt(string id) => "pb_" + id;
+        static float PbAnchor(string id) => id == VanKiemTrung.ID ? 16 : id == DiaHuyenCung.ID ? 32 : id == ThaiNhatThap.ID ? 8 : id == LuongSon.ID ? 22 : 13;
         static string PbName(string id) => id == VanKiemTrung.ID ? VanKiemTrung.NAME : id == DiaHuyenCung.ID ? DiaHuyenCung.NAME : id == ThaiNhatThap.ID ? ThaiNhatThap.NAME : id == LuongSon.ID ? "Lương Sơn Quần Hùng Hội" : YenVan.NAME;
 
         /// <summary>Bản đang xem của Thái Nhất Tháp, Kiếm Đãng (nút bản chỉ đổi điều kiện và quà đang xem; chọn bản thật ở NPC)</summary>
