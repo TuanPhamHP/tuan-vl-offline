@@ -146,6 +146,8 @@ namespace LacKiem.Runtime
         /* ---------- Sự kiện ---------- */
 
         Game game;
+        /// <summary>Chiêu của CastEvent gần nhất của người chơi (hiệu ứng lặp suốt lúc ra chiêu tan khi người chơi đổi chiêu)</summary>
+        string castSkill;
         readonly List<(float At, Jx2FxTable.Entry E)> queue = new List<(float, Jx2FxTable.Entry)>();
         /// <summary>Hiệu ứng ra chiêu của người khác người chơi (đấu thủ lôi đài) chờ phát: thời điểm, hiệu ứng, id người tung</summary>
         readonly List<(float At, Jx2FxTable.Entry E, double Id)> actorQ = new List<(float, Jx2FxTable.Entry, double)>();
@@ -175,9 +177,11 @@ namespace LacKiem.Runtime
                     var v = I; v.game = g;
                     float cast = (float)Math.Max(0.1, g.Player.CastDur);
                     bool burst = false;
-                    foreach (var en in l) if (en.Role == "burst") { burst = true; v.queue.Add((v.clock + Mathf.Min(en.Delay, cast * 0.8f), en)); }
+                    // Waittime âm (Delay < 0): phát ngay, lặp tới hết lúc ra chiêu (LateUpdate)
+                    foreach (var en in l) if (en.Role == "burst") { burst = true; v.queue.Add((v.clock + Mathf.Clamp(en.Delay, 0, cast * 0.8f), en)); }
                     // Chiêu chỉ có hiệu ứng bám người (tăng sức, khí công): phát một lượt lúc ra chiêu
                     if (!burst) foreach (var en in l) if (en.Role == "persist") { v.queue.Add((v.clock, en)); break; }
+                    v.castSkill = c.Skill;
                     break;
                 }
                 case ZoneHitEvent zh:
@@ -392,6 +396,10 @@ namespace LacKiem.Runtime
             public bool Fly, Thick;
             /// <summary>Bẫy đang bám (Zone.Id), 0 là không</summary>
             public double Zone;
+            /// <summary>Xương gắn theo SFXPos (đầu, tay, vũ khí, ngực của người chơi); null là đặt ở chân</summary>
+            public Transform Bone;
+            /// <summary>Lặp tới khi người chơi thôi ra chiêu này (Waittime âm)</summary>
+            public string CastLoop;
             /// <summary>Đạn dựng lại: vận tốc (ô sim mỗi giây), tốc rơi (m mỗi giây), góc chúi mũi (độ), hiệu ứng tan phát ở chỗ cuối</summary>
             public double Vx, Vy; public float Vz, Pitch; public Jx2FxTable.Entry Then;
         }
@@ -440,7 +448,7 @@ namespace LacKiem.Runtime
                 lv.Parts = BuildParts(fx, lv.Root, matAdd, matAlpha);
             }
             lv.T = 0; lv.Loop = loop; lv.Life = life; lv.X = x; lv.Y = y; lv.Yaw = yaw; lv.FollowPlayer = follow; lv.Up = 0; lv.FollowId = 0;
-            lv.Vx = lv.Vy = 0; lv.Vz = 0; lv.Pitch = 0; lv.Then = null;
+            lv.Bone = null; lv.CastLoop = null; lv.Vx = lv.Vy = 0; lv.Vz = 0; lv.Pitch = 0; lv.Then = null;
             lv.Proj = proj != null ? proj.Id : 0; lv.Seen = true; lv.Fly = proj != null; lv.Zone = 0;
             // Đầu sói của xung kích (lưới 3D) không phải mũi tên: chỉ to gấp đôi như mọi hiệu ứng, không dày thêm
             lv.Thick = proj != null && proj.Skill?.Kind == "bolt";
@@ -487,7 +495,7 @@ namespace LacKiem.Runtime
         void ClearAll()
         {
             for (int i = lives.Count - 1; i >= 0; i--) Kill(i);
-            queue.Clear(); actorQ.Clear(); pend.Clear(); shots.Clear(); hero = null; zoneNext.Clear();
+            queue.Clear(); actorQ.Clear(); pend.Clear(); shots.Clear(); hero = null; bones.Clear(); boneHero = null; zoneNext.Clear(); castSkill = null;
         }
 
         void OnDestroy()
@@ -506,15 +514,20 @@ namespace LacKiem.Runtime
             if (g == null || !On) { if (lives.Count > 0) ClearAll(); return; }
             var pl = g.Player;
 
-            // Hiệu ứng của người tung tới giờ phát
+            // Hiệu ứng của người tung tới giờ phát: gắn theo SFXPos (đầu, tay, vũ khí, ngực; 0 đứng yên ở chỗ ra chiêu, còn lại ở chân và đi
+            // theo người); Waittime âm thì lặp tới hết lúc ra chiêu
             for (int i = queue.Count - 1; i >= 0; i--)
             {
                 if (queue[i].At > clock) continue;
                 var en = queue[i].E; queue.RemoveAt(i);
                 var fx = Get(en);
                 if (fx == null) continue;
-                bool persist = en.Role == "persist";
-                Spawn(fx, pl.X, pl.Y, Iso.Yaw(pl.Dir), persist, persist ? Mathf.Clamp(fx.Duration * 0.002f, 1.5f, 3f) : 0, null, true);
+                bool persist = en.Role == "persist", hold = en.Delay < 0 && en.Role == "burst";
+                float life = hold ? (float)Math.Max(Math.Max(fx.Duration * 0.001, pl.CastDur + 0.1), StanceDur(castSkill)) : persist ? Mathf.Clamp(fx.Duration * 0.002f, 1.5f, 3f) : 0;
+                var nl = Spawn(fx, pl.X, pl.Y, Iso.Yaw(pl.Dir), persist || hold, life, null, en.Pos != 0);
+                if (nl == null) continue;
+                nl.Bone = BoneOf(g, en.Pos);
+                if (hold) nl.CastLoop = castSkill;
             }
 
             // Hiệu ứng ra chiêu của đấu thủ tới giờ phát: ở chỗ người tung, đi theo người đó
@@ -653,6 +666,8 @@ namespace LacKiem.Runtime
                 var lv = lives[i];
                 lv.T += tdt * 1000;
                 bool done = lv.Proj != 0 || lv.Zone != 0 ? !lv.Seen : lv.Loop ? lv.T >= lv.Life * 1000 : lv.T >= lv.Fx.Duration;
+                // Lặp suốt lúc ra chiêu: người chơi thôi ra chiêu đó (xong, bị ngắt) thì tan
+                if (!done && lv.CastLoop != null && lv.T > 200 && (pl.State != "cast" || castSkill != lv.CastLoop) && !HasBuff(pl, lv.CastLoop)) done = true;
                 if (done)
                 {
                     var then = lv.Then; double tx = lv.X, ty = lv.Y; float tyaw = lv.Yaw;
@@ -669,6 +684,51 @@ namespace LacKiem.Runtime
                 if (lv.Vz != 0) { lv.Up += lv.Vz * tdt; if (lv.Up <= 0.05f) { lv.Up = 0.05f; lv.Vz = 0; lv.Pitch = 0; } }
                 Pose(lv);
             }
+        }
+
+        /// <summary>
+        /// Thế đứng kèm chiêu tấn công (Kỳ Môn Thuẫn: JX2 là một động tác 10,5 giây, lõi là đòn 0,3 giây cộng thế đứng 10 giây): thời gian thế
+        /// đứng để hiệu ứng lặp suốt lúc ra chiêu kéo tới hết thế; 0 khi chiêu không có thế đứng
+        /// </summary>
+        static float StanceDur(string skill)
+        {
+            var sd = skill != null ? LacKiem.Data.Skills.SKILL[skill] : null;
+            return sd?.Buff != null && sd.Kind != "buff" && sd.Kind != "heal" ? (float)sd.Buff.Dur : 0;
+        }
+        static bool HasBuff(Actor a, string id) { var bs = a.Buffs; if (bs != null) for (int i = 0; i < bs.Count; i++) if (bs[i].Id == id) return StanceDur(id) > 0; return false; }
+
+        /* ---------- Điểm gắn (SFXPos) ---------- */
+
+        /// <summary>Xương của Hero3D người chơi theo tên (dựng một lần mỗi Hero3D)</summary>
+        readonly Dictionary<string, Transform> bones = new Dictionary<string, Transform>();
+        Hero3D boneHero;
+        /// <summary>Tên xương của từng SFXPos [Đ]: 2 đầu, 3 tay trái, 4 tay phải, 5 vũ khí (khe tay phải), 6 ngực; 0, 1 là chân (không cần xương)</summary>
+        static readonly string[][] POS_BONE =
+        {
+            null, null, new[] { "Bip01 Head" }, new[] { "Bip01 L Hand" }, new[] { "Bip01 R Hand" }, new[] { "S_HR", "Bip01 R Hand" }, new[] { "Bip01 Spine2", "Bip01 Spine1", "Bip01 Spine" },
+        };
+
+        /// <summary>Hero3D của người chơi: cái gần chỗ người chơi nhất (đồng đội, đấu thủ cũng là Hero3D)</summary>
+        Hero3D PlayerHero(Game g)
+        {
+            var w = Iso.W(g.Player.X, g.Player.Y);
+            if (boneHero != null && boneHero.isActiveAndEnabled && ((Vector2)boneHero.transform.position - (Vector2)w).sqrMagnitude < 0.5f) return boneHero;
+            Hero3D best = null; float bd = 0.5f;
+            foreach (var h in FindObjectsByType<Hero3D>(FindObjectsSortMode.None))
+            {
+                if (!h.isActiveAndEnabled) continue;
+                float d = ((Vector2)h.transform.position - (Vector2)w).sqrMagnitude; if (d < bd) { bd = d; best = h; }
+            }
+            if (best != boneHero) { boneHero = best; bones.Clear(); if (best != null) foreach (var t in best.GetComponentsInChildren<Transform>(true)) if (!bones.ContainsKey(t.name)) bones[t.name] = t; }
+            return boneHero;
+        }
+
+        /// <summary>Xương của người chơi cho SFXPos; null là đặt ở chân (SFXPos 0, 1, hoặc thân không có xương đó)</summary>
+        Transform BoneOf(Game g, int pos)
+        {
+            if (pos < 2 || pos >= POS_BONE.Length || POS_BONE[pos] == null || PlayerHero(g) == null) return null;
+            foreach (string n in POS_BONE[pos]) if (bones.TryGetValue(n, out var t) && t != null) return t;
+            return null;
         }
 
         /// <summary>
@@ -707,7 +767,9 @@ namespace LacKiem.Runtime
             // Hiệu ứng đạn bay của JX2 dựng dọc trục +Y (đầu mũi tên ở +Y, đuôi kéo về -Y); engine gốc đặt trục đó theo hướng bay, nên
             // nằm ngang theo hướng trước của hiệu ứng (-Z trước khi quay nửa vòng) thay vì dựng đứng; đạn đang rơi chúi mũi xuống Pitch độ
             if (lv.Proj != 0 || lv.Fly) facing *= Quaternion.Euler(-lv.Pitch, 0, 0) * Quaternion.Euler(-90, 0, 0);
-            root.SetPositionAndRotation(w + Iso.Tilt * (Vector3.up * (lv.Up * 100 * unit)), facing);
+            // Gắn xương (SFXPos đầu, tay, vũ khí, ngực): gốc hiệu ứng ở đúng chỗ xương, hướng vẫn theo hướng mặt
+            var at = lv.Bone != null && lv.Bone.gameObject.activeInHierarchy ? lv.Bone.position : w + Iso.Tilt * (Vector3.up * (lv.Up * 100 * unit));
+            root.SetPositionAndRotation(at, facing);
             // Chủ dự án 22/12/2026: hiệu ứng gốc to gấp đôi; đạn bay dày gấp đôi nữa (bề ngang và bề dày, không đổi chiều dài theo hướng bay)
             root.localScale = lv.Thick ? new Vector3(unit * SIZE * THICK, unit * SIZE, unit * SIZE * THICK) : Vector3.one * (unit * SIZE);
             PoseElems(fx, lv.Parts, ms, mpb, Iso.Order(lv.X, lv.Y, 9), Quaternion.identity);
