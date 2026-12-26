@@ -128,6 +128,33 @@ namespace LacKiem.Tests
             Assert.AreEqual(10, g.KmQi, 1e-9); Assert.AreEqual(470, g.KmTuLinhMin, 1e-9);
         }
 
+        /// <summary>Chữ theo thiết kế (giao-dien/kinh-mach.md mục 1, 2): lời dẫn 66 huyệt, đường nối, tên server, dòng công dụng, lý do có tên huyệt</summary>
+        [Test]
+        public void ChuVaDuongNoiTheoThietKe()
+        {
+            // 66 lời dẫn, không rỗng, không trùng
+            Assert.IsTrue(KinhMach.NODES.All(n => !string.IsNullOrWhiteSpace(n.Desc)));
+            Assert.AreEqual(66, KinhMach.NODES.Select(n => n.Desc).Distinct().Count());
+            // Đường nối khớp đủ mọi cặp huyệt trước → huyệt sau, kiểu hợp lệ
+            var pairs = KinhMach.NODES.SelectMany(n => n.Pre.Select(p => (p, n.Id))).ToHashSet();
+            CollectionAssert.AreEquivalent(pairs.ToArray(), KinhMach.CONNS.Select(c => (c.From, c.To)).ToArray());
+            foreach (var cn in KinhMach.CONNS) CollectionAssert.Contains(new[] { "T", "ND", "DN", "NDN", "DND" }, cn.Kind);
+            // Sáu món giữ tên server (chủ dự án chốt 27/12/2026), lời dẫn mới; dòng công dụng không còn tên vui của thiết kế
+            Assert.AreEqual("Kinh Mạch Đồng Nhân", ItemLooks.Goods(KinhMach.DONG_NHAN).Name); Assert.AreEqual("Dịch Cân Đan", ItemLooks.Goods(KinhMach.DICH_CAN).Name);
+            StringAssert.StartsWith("Người đồng đầy lỗ châm", ItemLooks.Goods(KinhMach.DONG_NHAN).Desc);
+            foreach (var id in new[] { KinhMach.BOI_NGUYEN, KinhMach.TU_LINH, KinhMach.DONG_NHAN, KinhMach.NGAN_NHAN, KinhMach.TU_LINH_HOAN, KinhMach.DICH_CAN })
+                foreach (var old in new[] { "Đồng Cảnh Ngộ", "Bạc Phận", "Bồi Hồi Đơn", "Tứ Linh Tinh", "Hoàn Toàn Nghỉ", "Cân Nhắc Lại" })
+                    StringAssert.DoesNotContain(old, KinhMach.UseLine(id) + ItemLooks.Goods(id).Name, id);
+            StringAssert.Contains(ItemLooks.Goods(KinhMach.NGAN_NHAN).Name, KinhMach.UseLine(KinhMach.DONG_NHAN));
+            // Lý do có tên huyệt bấm được, câu dựng từ cùng một hàm
+            var g = Hero(); g.C.Mats[KinhMach.K_REALM] = 1;
+            var w = g.KmNodeWhyOf(5); Assert.AreEqual(Game.KmWhyKind.Pre, w.Kind); CollectionAssert.AreEqual(new[] { 1 }, w.Nodes);
+            Assert.AreEqual(g.KmWhyText(w), g.KmNodeWhy(5)); StringAssert.Contains("Nhậm Mạch", g.KmNodeWhy(5));
+            Assert.AreEqual(KinhMachTalk.WHY_NONE, Hero().KmNodeWhy(1));
+            // Câu kết quả: thông, tẩy
+            g.KmGainQi(5000, null); Assert.IsTrue(g.KmNodeUp(1)); Assert.AreEqual(string.Format(KinhMachTalk.NODE_OK, "Nhậm Mạch", 1), g.KmLastText);
+        }
+
         [Test]
         public void ThuocTinhHuyetVaoChiSo()
         {

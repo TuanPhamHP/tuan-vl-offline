@@ -849,8 +849,8 @@ namespace LacKiem.Runtime
             }
             else
             {
-                // Liên Chi, Hoàn Nhan Hy Y tự in dòng kết quả (xanh) ở đầu hộp của mình (HudSuKien.cs, HudGem.cs)
-                if (!string.IsNullOrEmpty(npcSay) && n.Role != SuKienThang.ROLE && n.Role != Gem.ROLE) sh.Info(npcSay, npcBad);
+                // Liên Chi, Hoàn Nhan Hy Y, Nhạc Bất Quần tự in dòng kết quả (xanh) ở đầu hộp của mình (HudSuKien.cs, HudGem.cs, HudKinhMach.cs)
+                if (!string.IsNullOrEmpty(npcSay) && n.Role != SuKienThang.ROLE && n.Role != Gem.ROLE && n.Role != KinhMach.ROLE) sh.Info(npcSay, npcBad);
                 // Bước "gặp người" đang chờ NPC này
                 if (g.TalkWaiting(npcId)) sh.Task(null).Gold("Kể lại sự việc", () => { npcSay = g.Talk(npcId); npcBad = false; npcRev = -1; });
                 // Đưa thư hằng ngày ở Dã Tẩu (Data/DuaThu.cs)
@@ -1107,30 +1107,10 @@ namespace LacKiem.Runtime
                             else Say($"{t.Task}: {Fmt.Num(g.VktTaskN(i))}/{Fmt.Num(t.Times)} lần.");
                         }
                         break;
-                    // Nhạc Bất Quần (Hoa Sơn): đột phá cảnh giới Kinh mạch, mở bảng huyệt (Data/KinhMach.cs, Sim/Game.KinhMach.cs)
+                    // Nhạc Bất Quần (Hoa Sơn): đột phá cảnh giới Kinh mạch, ghép Ngân Nhân, mở bảng huyệt (HudKinhMach.cs)
                     case KinhMach.ROLE:
-                    {
-                        int kr = g.KmRealm, nr = kr + 1;
-                        Say(kr < 1 ? "Chưa có cảnh giới Kinh mạch." : $"Cảnh giới {KinhMach.REALM[kr]}: Khí Hải {Fmt.Num(g.KmQi)} chân khí, Đan Điền {Fmt.Num(g.KmDanTian())}/{Fmt.Num(g.KmCap)}.");
-                        if (nr <= KinhMach.UpMax)
-                        {
-                            var need = new List<string> { $"cấp {Fmt.Num(KinhMach.UP_LVL[nr])}", $"{Fmt.Num(KinhMach.UpXp(nr, c.Lvl))} kinh nghiệm" };
-                            foreach (var (iid, inn) in KinhMach.UP_ITEMS[nr]) need.Add($"{Fmt.Num(inn)} {ItemLooks.Goods(iid)?.Name ?? iid}");
-                            var kw = g.KmUpWhy();
-                            sh.Task($"Đột phá {KinhMach.REALM[nr]} cần {string.Join(", ", need)}.")
-                                .Gold("Đột phá " + KinhMach.REALM[nr], () => { if (!g.KmUp()) { npcSay = g.KmUpWhy(); npcBad = true; npcRev = -1; } }, kw == null);
-                        }
-                        else if (nr < KinhMach.REALM.Length) Say($"Cảnh giới {KinhMach.REALM[nr]} chưa mở.");
-                        // Ghép Ngân Nhân: 3 Đồng Nhân + 100 vàng mỗi cái (Game.KmCraft)
-                        {
-                            double km = g.KmCraftMax();
-                            var cr = sh.Task($"Ghép {ItemLooks.Goods(KinhMach.NGAN_NHAN)?.Name}: {Fmt.Num(KinhMach.CRAFT_DONG)} {ItemLooks.Goods(KinhMach.DONG_NHAN)?.Name} và {Fmt.Num(KinhMach.CRAFT_VANG)} vàng mỗi cái, chắc chắn thành.");
-                            cr.Gold("Ghép 1", () => { if (!g.KmCraft(1)) { npcSay = g.KmCraftWhy(1); npcBad = true; npcRev = -1; } }, g.KmCraftWhy(1) == null);
-                            if (km > 1) { double kn = km; cr.Gold($"Ghép hết {Fmt.Num(kn)}", () => { if (!g.KmCraft(kn)) { npcSay = g.KmCraftWhy(kn); npcBad = true; npcRev = -1; } }); }
-                        }
-                        sh.Svc("Bảng Kinh mạch", () => { CloseNpc(); Panels?.Open("kinhmach"); });
+                        KmNpcBox(g, Say, Why);
                         break;
-                    }
                     case TangKiem.ROLE:
                         Say(TangKiem.NPC_SAY);
                         Say($"Hôm nay đã vượt ải {Fmt.Num(g.TangKiemToday)}/{TangKiem.DAILY_MAX} lượt. Lượt đầu miễn phí, từ lượt thứ hai mỗi lượt nộp một Anh Hùng Thiếp (đang có {Fmt.Num(g.TicketCount())}, bán ở Ngự Các).");

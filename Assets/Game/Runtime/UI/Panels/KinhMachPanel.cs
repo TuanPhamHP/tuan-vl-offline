@@ -18,6 +18,8 @@ namespace LacKiem.Runtime.UI
         public override bool InMenu => false;
         public override float Width => 720;
         static int mach;
+        /// <summary>Câu đùa khi hụt xoay vòng theo bộ đếm của giao diện (không gọi RNG của sim)</summary>
+        static int joke;
 
         public override void Render(Game g)
         {
@@ -36,7 +38,7 @@ namespace LacKiem.Runtime.UI
             if (g.KmDanTian(mach) > 0)
             {
                 int mk = mach; string rw = g.KmResetWhy(mk);
-                var rb = Btn($"Tẩy {KinhMach.MACH[mk]} (1 {ItemLooks.Goods(KinhMach.DICH_CAN)?.Name}, trả {Fmt.Num(g.KmDanTian(mk))} chân khí)", Act(() => { if (!g.KmReset(mk)) Fail(g.KmResetWhy(mk)); }), rw == null ? "#3a2a1a" : "#24201a", 12);
+                var rb = Btn($"{KinhMachTalk.BTN_RESET} {KinhMach.MACH[mk]} (1 {ItemLooks.Goods(KinhMach.DICH_CAN)?.Name}, trả {Fmt.Num(g.KmDanTian(mk))} chân khí)", Act(() => { if (g.KmReset(mk)) Note = g.KmLastText; else Fail(g.KmResetWhy(mk)); }), rw == null ? "#3a2a1a" : "#24201a", 12);
                 rb.style.opacity = rw == null ? 1 : 0.55f; rb.style.alignSelf = Align.FlexStart; rb.style.marginBottom = 4; Body.Add(rb);
             }
             AddMsg();
@@ -68,7 +70,13 @@ namespace LacKiem.Runtime.UI
             {
                 double q = n.Qi[l]; int id = n.Id; var (mid, mn) = KinhMach.MAT[l + 1]; double rate = g.KmNodeRate(id);
                 string cost = (q > 0 ? Fmt.Num(q) : "") + (mid != null ? $"{(q > 0 ? ", " : "")}{Fmt.Num(mn)} {ItemLooks.Goods(mid)?.Name}" : "") + (rate < 100 ? $", {Fmt.Num(rate)}%" : "");
-                var b = Btn(cost.Length > 0 ? $"Đả thông ({cost})" : "Đả thông", Act(() => { if (!g.KmNodeUp(id)) Fail(g.KmNodeWhy(id) ?? "Đả thông thất bại, mất chân khí và vật liệu của lần thử."); }), why == null ? "#4a3a1a" : "#24201a", 13);
+                var b = Btn(cost.Length > 0 ? $"{KinhMachTalk.BTN_NODE} ({cost})" : KinhMachTalk.BTN_NODE, Act(() =>
+                {
+                    // Hỏi lý do TRƯỚC khi bấm: null trước mà lệnh trả false là hụt (hụt xong hết chân khí thì lý do sau đã khác)
+                    var w0 = g.KmNodeWhy(id); if (w0 != null) { Fail(w0); return; }
+                    if (g.KmNodeUp(id)) Note = g.KmLastText;
+                    else Fail(g.KmLastText + " " + KinhMachTalk.MISS_JOKE[joke++ % KinhMachTalk.MISS_JOKE.Length]);
+                }), why == null ? "#4a3a1a" : "#24201a", 13);
                 b.style.opacity = why == null ? 1 : 0.55f; b.style.flexShrink = 0; top.Add(b);
             }
             row.Add(top);

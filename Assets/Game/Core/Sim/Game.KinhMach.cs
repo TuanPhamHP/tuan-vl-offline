@@ -78,6 +78,10 @@ namespace LacKiem.Sim
             if (whole > 0) KmGainQi(whole, null);
         }
 
+        /// <summary>Câu kết quả của lần đột phá, đả thông, ghép, tẩy gần nhất (hội thoại và bảng hiện ở dòng kết quả); KmLastMiss là lần đả thông vừa hụt</summary>
+        public string KmLastText { get; private set; }
+        public bool KmLastMiss { get; private set; }
+
         /// <summary>Đủ điều kiện cấp của cảnh giới r: cấp ≥ UP_LVL, đã trùng sinh thì luôn đạt</summary>
         bool KmLvlOk(int r) => KinhMach.UP_REBIRTH[r] > 0 ? C.Rebirth >= KinhMach.UP_REBIRTH[r] && C.Lvl >= KinhMach.UP_LVL[r] : C.Rebirth >= 1 || C.Lvl >= KinhMach.UP_LVL[r];
         /// <summary>Vì sao chưa lên được cảnh giới kế tiếp; null là được: gần Nhạc Bất Quần, cảnh giới mở ở vòng này, đủ cấp, kinh nghiệm, vật phẩm</summary>
@@ -93,15 +97,38 @@ namespace LacKiem.Sim
             foreach (var (id, n) in KinhMach.UP_ITEMS[r]) if (GoodsAll(id) < n) return $"Cần {Js.Num(n)} {ItemLooks.Goods(id)?.Name ?? id}.";
             return null;
         }
+        /// <summary>
+        /// Câu Nhạc Bất Quần cho lý do chưa đột phá (giao-dien/kinh-mach.md mục 1.2): thiếu cấp, thiếu trùng sinh, bốn huyệt cuối chưa đủ tầng, thiếu
+        /// kinh nghiệm hay vật phẩm, đã hết bậc; lý do khác (đứng xa) thì null để giao diện in nguyên văn
+        /// </summary>
+        public string KmUpSay()
+        {
+            if (!Near(KinhMach.ROLE)) return null;
+            int r = KmRealm + 1; if (r > KinhMach.REALM.Length - 1) return KinhMachTalk.SAY_TOP;
+            if (r > KinhMach.UpMax) return null;
+            if (KinhMach.UP_REBIRTH[r] > 0 ? C.Rebirth < KinhMach.UP_REBIRTH[r] : false) return KinhMachTalk.SAY_REBIRTH;
+            if (!KmLvlOk(r)) return KinhMachTalk.SAY_LVL;
+            if (r == KinhMach.REALM.Length - 1) foreach (var last in KinhMach.LAST) if (KmLevel(last) < KinhMach.SAINT_LAST) return KinhMachTalk.SAY_SAINT;
+            return KmUpWhy() != null ? KinhMachTalk.SAY_GIFT : null;
+        }
+        /// <summary>Câu Nhạc Bất Quần khi chưa ghép được n Ngân Nhân: thiếu Đồng Nhân, thiếu vàng; lý do khác null</summary>
+        public string KmCraftSay(double n = 1)
+        {
+            if (!Near(KinhMach.ROLE) || !(n >= 1)) return null;
+            if (GoodsAll(KinhMach.DONG_NHAN) < KinhMach.CRAFT_DONG * n) return KinhMachTalk.SAY_CRAFT_DONG;
+            if (C.Money < TrangBiBo.Money(KinhMach.CRAFT_VANG * n)) return KinhMachTalk.SAY_CRAFT_VANG;
+            return null;
+        }
+
         /// <summary>Lên cảnh giới kế tiếp: trừ kinh nghiệm, vật phẩm; mở trần tiềm năng và tầng huyệt mới</summary>
         public bool KmUp()
         {
             var why = KmUpWhy(); if (why != null) { Log(why, "bad"); return false; }
             int r = KmRealm + 1; C.Xp -= KinhMach.UpXp(r, C.Lvl);
             foreach (var (id, n) in KinhMach.UP_ITEMS[r]) TakeGoods(id, n);
-            C.Mats[KinhMach.K_REALM] = r; Refresh();
+            C.Mats[KinhMach.K_REALM] = r; Refresh(); KmLastText = string.Format(KinhMachTalk.SAY_UP, KinhMach.REALM[r]); KmLastMiss = false;
             Log($"Kinh mạch đột phá, lên cảnh giới {KinhMach.REALM[r]}: trần chân khí {Js.Num(KinhMach.MAX_QI[r])}, trần mỗi tiềm năng {Js.Num(KinhMach.ATTR_CAP[r])}, mở huyệt tầng {r}.", "good");
-            if (KinhMach.UpNews(r)) Log($"Chúc mừng {C.Name} kinh mạch đột phá, đạt cảnh giới {KinhMach.REALM[r]}!", "ht");
+            if (KinhMach.UpNews(r)) Log(string.Format(r >= KinhMach.REALM.Length - 1 ? KinhMachTalk.NEWS_THANH : KinhMachTalk.NEWS_HOANG, C.Name), "ht");
             Rev++; return true;
         }
 
@@ -110,27 +137,60 @@ namespace LacKiem.Sim
         /// đạt tầng đó (huyệt gốc thì huyệt cuối của mạch đạt tầng trước); cảnh giới ≥ tầng; ba huyệt tương xung; đủ chân khí trong Khí Hải và
         /// Đan Điền cộng chân khí cần không vượt trần. Bách Li tầng 1 của server còn đòi Lăng Ba Vi Bộ cấp 8, game chưa có chiêu này nên bỏ [Đ]
         /// </summary>
-        public string KmNodeWhy(int id)
+        public string KmNodeWhy(int id) => KmWhyText(KmNodeWhyOf(id));
+
+        /// <summary>
+        /// Loại lý do chưa đả thông (KmNodeWhyOf): bảng Kinh mạch cần tên huyệt bấm được (Nodes) và số (N, Item) để tô đỏ ô thiếu; KmNodeWhy dựng câu
+        /// từ đây (giao-dien/kinh-mach.md mục 2.5) nên luật chỉ ở một chỗ
+        /// </summary>
+        public enum KmWhyKind { None, NoNode, NoRealm, Full, Realm, Root, Pre, Clash, Qi, DanTian, Mat }
+        public sealed class KmWhy { public KmWhyKind Kind; public int Node, Level; public int[] Nodes; public double N; public string Item; }
+        public KmWhy KmNodeWhyOf(int id)
         {
-            var n = KinhMach.Node(id); if (n == null) return "Không có huyệt này.";
-            if (KmRealm < 1) return "Chưa có cảnh giới, gặp Nhạc Bất Quần ở Hoa Sơn để đột phá.";
-            int l = KmLevel(id) + 1; if (l > KinhMach.MAX_LEVEL) return $"{n.Name} đã đả thông hết {KinhMach.MAX_LEVEL} tầng.";
-            if (KmRealm < l) return $"Cần cảnh giới {KinhMach.REALM[l]} mới đả thông tầng {l}.";
+            var n = KinhMach.Node(id); var w = new KmWhy { Node = id };
+            if (n == null) { w.Kind = KmWhyKind.NoNode; return w; }
+            if (KmRealm < 1) { w.Kind = KmWhyKind.NoRealm; return w; }
+            int l = KmLevel(id) + 1; w.Level = l;
+            if (l > KinhMach.MAX_LEVEL) { w.Kind = KmWhyKind.Full; return w; }
+            if (KmRealm < l) { w.Kind = KmWhyKind.Realm; return w; }
             if (KinhMach.IsRoot(id))
             {
-                int last = KinhMach.LAST[n.Mach]; if (l > 1 && KmLevel(last) < l - 1) return $"{KinhMach.Node(last).Name} phải đạt tầng {l - 1} trước.";
+                int last = KinhMach.LAST[n.Mach]; if (l > 1 && KmLevel(last) < l - 1) { w.Kind = KmWhyKind.Root; w.Nodes = new[] { last }; return w; }
             }
             else
             {
                 bool pre = false; foreach (var p in n.Pre) if (KmLevel(p) >= l) { pre = true; break; }
-                if (!pre) { var names = new List<string>(); foreach (var p in n.Pre) names.Add(KinhMach.Node(p)?.Name); return $"Cần {string.Join(" hay ", names)} đạt tầng {l} trước."; }
+                if (!pre) { w.Kind = KmWhyKind.Pre; w.Nodes = n.Pre; return w; }
             }
             if (Array.IndexOf(KinhMach.CLASH, id) >= 0)
-                foreach (var o in KinhMach.CLASH) if (o != id && KmLevel(o) > 0) return $"{n.Name} tương xung với {KinhMach.Node(o).Name} đã mở.";
+                foreach (var o in KinhMach.CLASH) if (o != id && KmLevel(o) > 0) { w.Kind = KmWhyKind.Clash; w.Nodes = new[] { o }; return w; }
             double q = n.Qi[l - 1];
-            if (KmQi < q) return $"Cần {Js.Num(q)} chân khí trong Khí Hải (đang có {Js.Num(KmQi)}).";
-            if (KmDanTian() + q > KmCap) return $"Đan Điền đã gần đầy trần {Js.Num(KmCap)} của cảnh giới {KinhMach.REALM[KmRealm]}.";
-            var (mid, mn) = KinhMach.MAT[l]; if (mid != null && GoodsAll(mid) < mn) return $"Mỗi lần thử tầng {l} cần {Js.Num(mn)} {ItemLooks.Goods(mid)?.Name}.";
+            if (KmQi < q) { w.Kind = KmWhyKind.Qi; w.N = q - KmQi; return w; }
+            if (KmDanTian() + q > KmCap) { w.Kind = KmWhyKind.DanTian; w.N = KmCap; return w; }
+            var (mid, mn) = KinhMach.MAT[l]; if (mid != null && GoodsAll(mid) < mn) { w.Kind = KmWhyKind.Mat; w.N = mn - GoodsAll(mid); w.Item = mid; return w; }
+            w.Kind = KmWhyKind.None; return w;
+        }
+        /// <summary>Câu lý do của w (null khi đả thông được)</summary>
+        public string KmWhyText(KmWhy w)
+        {
+            string N(int id) => KinhMach.Node(id)?.Name;
+            switch (w.Kind)
+            {
+                case KmWhyKind.None: return null;
+                case KmWhyKind.NoNode: return "Không có huyệt này.";
+                case KmWhyKind.NoRealm: return KinhMachTalk.WHY_NONE;
+                case KmWhyKind.Full: return KinhMachTalk.NODE_FULL;
+                case KmWhyKind.Realm: return string.Format(KinhMachTalk.WHY_REALM, KinhMach.REALM[w.Level], w.Level);
+                case KmWhyKind.Root: return string.Format(KinhMachTalk.WHY_ROOT, w.Level - 1, N(w.Nodes[0]));
+                case KmWhyKind.Pre:
+                    if (w.Nodes.Length == 1) return string.Format(KinhMachTalk.WHY_PRE, w.Level, N(w.Nodes[0]));
+                    var names = new List<string>(); foreach (var p in w.Nodes) names.Add(N(p));
+                    return string.Format(KinhMachTalk.WHY_PRE_MANY, w.Level, string.Join(KinhMachTalk.OR, names));
+                case KmWhyKind.Clash: return string.Format(KinhMachTalk.WHY_CLASH, N(w.Node), N(w.Nodes[0]));
+                case KmWhyKind.Qi: return string.Format(KinhMachTalk.WHY_QI, Js.Num(w.N));
+                case KmWhyKind.DanTian: return string.Format(KinhMachTalk.WHY_FULL, Js.Num(w.N), KinhMach.REALM[KmRealm]);
+                case KmWhyKind.Mat: return string.Format(KinhMachTalk.WHY_MAT, Js.Num(w.N), ItemLooks.Goods(w.Item)?.Name ?? w.Item);
+            }
             return null;
         }
         /// <summary>Đả thông tầng kế tiếp của huyệt id (KMeridian::NodeLevelUp): trừ chân khí ở Khí Hải, tăng tầng, gắn thuộc tính mới</summary>
@@ -143,11 +203,12 @@ namespace LacKiem.Sim
             // Tầng có tỉ lệ: gieo random(10000) + 1 như engine, lớn hơn tỉ lệ là thất bại, không trả chân khí và vật liệu
             if (KinhMach.RATE[l] < 10000 && Math.Floor(KmRng.Next() * 10000) + 1 > KinhMach.RATE[l])
             {
-                Log($"Đả thông {n.Name} tầng {l} thất bại: mất {Js.Num(q)} chân khí" + (mid != null ? $" và {Js.Num(mn)} {ItemLooks.Goods(mid)?.Name}." : "."), "bad");
+                KmLastText = mid != null ? string.Format(KinhMachTalk.NODE_MISS, Js.Num(q), Js.Num(mn), ItemLooks.Goods(mid)?.Name) : string.Format(KinhMachTalk.NODE_MISS_QI, Js.Num(q));
+                KmLastMiss = true; Log(KmLastText, "bad");
                 Rev++; return false;
             }
             C.Mats[KinhMach.NodeKey(id)] = l; Refresh();
-            Log($"Đả thông {n.Name} tầng {l}" + (q > 0 ? $", tốn {Js.Num(q)} chân khí." : "."), "good");
+            KmLastText = string.Format(KinhMachTalk.NODE_OK, n.Name, l); KmLastMiss = false; Log(KmLastText, "good");
             Rev++; return true;
         }
         /// <summary>Tỉ lệ thành công (phần trăm) của lần đả thông tầng kế tiếp của huyệt id</summary>
@@ -170,7 +231,7 @@ namespace LacKiem.Sim
             var why = KmCraftWhy(n); if (why != null) { Log(why, "bad"); return false; }
             TakeGoods(KinhMach.DONG_NHAN, KinhMach.CRAFT_DONG * n); C.Money -= TrangBiBo.Money(KinhMach.CRAFT_VANG * n);
             var k = Shops.MatKey(KinhMach.NGAN_NHAN, false); C.Mats[k] = Math.Max(0, C.Mats[k]) + n;
-            Log($"Ghép được {Js.Num(n)} {ItemLooks.Goods(KinhMach.NGAN_NHAN)?.Name}.", "good"); Rev++; return true;
+            Log($"Ghép được {Js.Num(n)} {ItemLooks.Goods(KinhMach.NGAN_NHAN)?.Name}.", "good"); KmLastText = KinhMachTalk.SAY_CRAFT; KmLastMiss = false; Rev++; return true;
         }
 
         /// <summary>Vì sao chưa tẩy được mạch mach; null là được: có Dịch Cân Đan, mạch đang có chân khí trong huyệt</summary>
@@ -188,7 +249,7 @@ namespace LacKiem.Sim
             double back = KmDanTian(mach); TakeGoods(KinhMach.DICH_CAN, 1);
             foreach (var n in KinhMach.NODES) if (n.Mach == mach) C.Mats.Delete(KinhMach.NodeKey(n.Id));
             C.Mats[KinhMach.K_QI] = KmQi + back; Refresh();
-            Log($"Tẩy {KinhMach.MACH[mach]}: mọi huyệt về tầng 0, trả {Js.Num(back)} chân khí về Khí Hải.", "good");
+            KmLastText = string.Format(KinhMachTalk.RESET_OK, Js.Num(back)); KmLastMiss = false; Log(KmLastText, "good");
             Rev++; return true;
         }
     }

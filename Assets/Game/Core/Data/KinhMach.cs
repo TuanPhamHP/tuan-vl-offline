@@ -10,7 +10,9 @@ namespace LacKiem.Data
     /// <summary>Một thuộc tính của huyệt: loại hiệu ứng JX2, chữ server (%d là trị), kỹ năng (huyệt cuối mạch), trị tầng 1..6 (đúng số hiển thị)</summary>
     public sealed class KmAttr { public string Magic, Desc; public int Skill; public double[] V; }
     /// <summary>Một huyệt: mạch, tên, ô trên bảng, huyệt trước nối vào, chân khí mỗi tầng, thuộc tính</summary>
-    public sealed class KmNode { public int Id, Mach, X, Y; public string Name; public int[] Pre; public double[] Qi; public KmAttr[] Attrs; }
+    public sealed class KmNode { public int Id, Mach, X, Y; public string Name, Desc; public int[] Pre; public double[] Qi; public KmAttr[] Attrs; }
+    /// <summary>Một đường nối vẽ trên bảng: huyệt trước, huyệt sau, kiểu khúc vuông góc (T, ND, DN, NDN, DND), mốc chỗ rẽ theo ô của bảng</summary>
+    public sealed class KmConn { public int From, To, Mark; public string Kind; }
 
     public static partial class KinhMach
     {
@@ -77,15 +79,15 @@ namespace LacKiem.Data
         /// <summary>Chân khí mỗi việc ngày Lương Sơn, Địa Huyền Cung theo mức việc 1, 2, 3</summary>
         public static readonly double[] QI_DAILY = { 0, 100, 200, 300 };
 
-        /// <summary>Tên, lời dẫn server (other.txt), ô atlas jx2goods 282 tới 287 (Tools/Jx2Gen/gen_goods.py)</summary>
+        /// <summary>Tên server (other.txt; chủ dự án chốt 27/12/2026 giữ tên server), lời dẫn của agent thiết kế (giao-dien/kinh-mach.md mục 1.1), ô atlas jx2goods 282 tới 287</summary>
         public static Dictionary<string, GoodsLook> LOOKS => looks ??= new Dictionary<string, GoodsLook>
         {
-            [BOI_NGUYEN] = new GoodsLook { Name = "Bồi Nguyên Đơn", Kind = "Đan dược", Desc = "Bí dược dùng để tu luyện, trong chứa ít thiên địa linh khí.", Art = "jx2goods:282", Quality = 2 },
-            [TU_LINH] = new GoodsLook { Name = "Tứ Linh Quy Nguyên Đơn", Kind = "Đan dược", Desc = "Bí dược dùng để tu luyện, trong chứa thiên địa linh khí.", Art = "jx2goods:283", Quality = 3 },
-            [DONG_NHAN] = new GoodsLook { Name = "Kinh Mạch Đồng Nhân", Kind = "Vật liệu", Desc = "Có thể dùng để đả thông huyệt vị cấp 4.", Art = "jx2goods:284", Quality = 3 },
-            [NGAN_NHAN] = new GoodsLook { Name = "Kinh Mạch Ngân Nhân", Kind = "Vật liệu", Desc = "Có thể dùng để đả thông huyệt vị cấp cao.", Art = "jx2goods:285", Quality = 4 },
-            [TU_LINH_HOAN] = new GoodsLook { Name = "Tụ Linh Hoàn", Kind = "Đan dược", Desc = "Đơn dược thần kỳ, giúp các hạ nhận được chân khí trong lúc nghỉ ngơi.", Art = "jx2goods:286", Quality = 3 },
-            [DICH_CAN] = new GoodsLook { Name = "Dịch Cân Đan", Kind = "Đan dược", Desc = "Vật phẩm quý hiếm có thể tẩy điểm chân khí.", Art = "jx2goods:287", Quality = 4 },
+            [BOI_NGUYEN] = new GoodsLook { Name = "Bồi Nguyên Đơn", Kind = "Đan dược", Desc = "Uống vào thấy lòng bồi hồi. Một phần là chân khí, chín phần là tiếc tiền.", Art = "jx2goods:282", Quality = 2 },
+            [TU_LINH] = new GoodsLook { Name = "Tứ Linh Quy Nguyên Đơn", Kind = "Đan dược", Desc = "Long, lân, quy, phụng góp lại một viên. Long bận, lân bận, phụng bận, nên toàn là quy.", Art = "jx2goods:283", Quality = 3 },
+            [DONG_NHAN] = new GoodsLook { Name = "Kinh Mạch Đồng Nhân", Kind = "Vật liệu", Desc = "Người đồng đầy lỗ châm. Nhìn ngươi đả thông hụt, nó hiểu hết.", Art = "jx2goods:284", Quality = 3 },
+            [NGAN_NHAN] = new GoodsLook { Name = "Kinh Mạch Ngân Nhân", Kind = "Vật liệu", Desc = "Người bạc, phận cũng bạc: sinh ra từ ba người đồng, chết vì một cái huyệt.", Art = "jx2goods:285", Quality = 4 },
+            [TU_LINH_HOAN] = new GoodsLook { Name = "Tụ Linh Hoàn", Kind = "Đan dược", Desc = "Uống xong cứ nghỉ hoàn toàn, chân khí tự tới. Siêng quá là mất tác dụng.", Art = "jx2goods:286", Quality = 3 },
+            [DICH_CAN] = new GoodsLook { Name = "Dịch Cân Đan", Kind = "Đan dược", Desc = "Lẽ ra phải cân nhắc trước khi mở huyệt. Thôi, nuốt viên này rồi cân nhắc lại.", Art = "jx2goods:287", Quality = 4 },
         };
         static Dictionary<string, GoodsLook> looks;
         public static bool IsGoods(string id) => id == BOI_NGUYEN || id == TU_LINH || id == DONG_NHAN || id == NGAN_NHAN || id == TU_LINH_HOAN || id == DICH_CAN;
@@ -94,11 +96,12 @@ namespace LacKiem.Data
         /// <summary>Dòng công dụng ở thẻ món (Shops.UseLine); null khi không phải món kinh mạch</summary>
         public static string UseLine(string id)
         {
-            if (QiOf(id) > 0) return $"Dùng: nhận {Js.Num(QiOf(id))} chân khí vào Khí Hải (cần đã có cảnh giới Kinh mạch).";
-            if (id == DONG_NHAN) return "Lên cảnh giới Võ Vương ở Nhạc Bất Quần (Hoa Sơn) cần 10 cái, Võ Tôn cần 20; đả thông huyệt tầng 4 cần 3 cái mỗi lần thử; 3 cái ghép được 1 Ngân Nhân.";
-            if (id == NGAN_NHAN) return "Đả thông huyệt tầng 5 cần 3 cái, tầng 6 cần 6 cái mỗi lần thử.";
-            if (id == TU_LINH_HOAN) return $"Dùng: cộng {Js.Num(TU_LINH_MIN)} phút Tụ Linh; ủy thác rời mạng mỗi phút được {Js.Num(TU_LINH_QI_MIN)} chân khí. Lên Võ Tôn cần 10 viên.";
-            if (id == DICH_CAN) return "Tẩy một mạch ở bảng Kinh mạch: mọi huyệt của mạch về tầng 0, chân khí đã đổ vào mạch trả về Khí Hải.";
+            string N(string k) => ItemLooks.Goods(k)?.Name ?? k;
+            if (QiOf(id) > 0) return $"Dùng: nhận {Js.Num(QiOf(id))} chân khí vào Khí Hải. Cần có cảnh giới Kinh mạch.";
+            if (id == DONG_NHAN) return $"Đột phá Võ Vương, Võ Tôn và đả thông huyệt tầng 4. {Js.Num(CRAFT_DONG)} cái ghép được 1 {N(NGAN_NHAN)} ở Nhạc Bất Quần, Hoa Sơn.";
+            if (id == NGAN_NHAN) return $"Đả thông huyệt tầng 5 ({Js.Num(MAT[5].N)} cái mỗi lần thử) và tầng 6 ({Js.Num(MAT[6].N)} cái).";
+            if (id == TU_LINH_HOAN) return $"Dùng: thêm {Js.Num(TU_LINH_MIN)} phút Tụ Linh. Ủy thác rời mạng thì mỗi phút được {Js.Num(TU_LINH_QI_MIN)} chân khí.";
+            if (id == DICH_CAN) return "Tẩy một mạch ở bảng Kinh mạch: mọi huyệt về tầng 0, chân khí trả về Khí Hải.";
             return null;
         }
         /// <summary>Giá Ngự Các mục Kỳ Trân Các (ib.txt dòng 82, 83): Bồi Nguyên Đơn 10 xu, Tứ Linh Quy Nguyên Đơn 20 xu</summary>
