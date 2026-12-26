@@ -127,5 +127,108 @@ namespace LacKiem.Tests
             for (int i = 0; i < 400 && t.Hp > 0; i++) { g.Tick(0.05); g.Events.Clear(); foreach (var a in g.Allies) cast |= a.State == "cast"; low = System.Math.Min(low, t.Hp); }
             Assert.IsTrue(cast, "bot Tân Thủ phải ra chiêu"); Assert.Less(low, hp0, "bot Tân Thủ phải gây sát thương");
         }
+
+        /* ---------- Bảng Tổ Đội (docs/thiet-ke/giao-dien/to-doi.md mục 4) ---------- */
+
+        static Game Bare(double lvl = 50)
+        {
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g = new Game(c, 5);
+            c.Stat.Time = 3600 * 30; c.Lvl = lvl; g.Refresh(); return g;
+        }
+
+        static List<double> Ids(Game g) { var r = new List<double>(); foreach (var a in g.Allies) r.Add(a.Id); return r; }
+
+        [Test]
+        public void BangToDoiKichDungNguoi()
+        {
+            var g = Bare(); g.FormParty(4); Assert.AreEqual(4, g.Allies.Count);
+            var before = Ids(g); var victim = g.Allies[1]; string name = victim.Name;
+            Assert.IsFalse(g.KickAlly(-12345), "id không có trong đội thì không kích ai");
+            Assert.AreEqual(4, g.Allies.Count);
+            double rev = g.Rev;
+            Assert.IsTrue(g.KickAlly(victim.Id));
+            Assert.AreEqual(3, g.Allies.Count); Assert.Greater(g.Rev, rev, "kích xong bảng phải dựng lại");
+            Assert.IsFalse(g.Allies.Exists(a => a.Id == victim.Id || a.Name == name), "đúng người bị kích rời đội");
+            before.Remove(victim.Id); CollectionAssert.AreEqual(before, Ids(g), "những người còn lại giữ nguyên, đúng thứ tự");
+            Assert.IsNull(g.AllyDef(victim), "người bị kích không còn hồ sơ đồng đội");
+            Assert.IsFalse(g.KickAlly(victim.Id), "kích lại người đã rời đội thì không có gì");
+        }
+
+        [Test]
+        public void BangToDoiLapNhanhKhiDaCoDoiThiGoiThem()
+        {
+            // Luyện công: đội 4 người (3 đồng đội) bấm "Đủ 8 người" thì gọi thêm 4, ba người cũ giữ nguyên chỗ
+            var g = Bare(); g.FormParty(3); var old = Ids(g); Assert.AreEqual(3, old.Count);
+            Assert.AreEqual(Bots.PARTY_MAX - 1 - 3, g.FormParty(Bots.PARTY_MAX - 1));
+            Assert.AreEqual(Bots.PARTY_MAX - 1, g.Allies.Count);
+            CollectionAssert.AreEqual(old, Ids(g).GetRange(0, 3), "không thay người cũ");
+            // Đã đủ người tối thiểu thì nút "Đội {n} người" không gọi thêm ai
+            Assert.AreEqual(0, g.FormParty(Game.PartyNeed(null) - 1)); Assert.AreEqual(Bots.PARTY_MAX - 1, g.Allies.Count);
+
+            // Tàng Kiếm từ đội 4 người: gọi đủ số tối thiểu của nơi đó thì thêm đúng một người đủ cấp
+            g = Bare(); g.FormParty(3); old = Ids(g);
+            int need = Game.PartyNeed(TangKiem.ROLE); Assert.AreEqual(TangKiem.MIN_PARTY, need);
+            Assert.AreEqual(need - 1 - 3, g.FormParty(need - 1, TangKiem.ROLE));
+            Assert.AreEqual(need - 1, g.Allies.Count); CollectionAssert.AreEqual(old, Ids(g).GetRange(0, 3));
+            Assert.GreaterOrEqual(g.Allies[g.Allies.Count - 1].Lvl, g.PartyLvlNeed(TangKiem.ROLE));
+
+            // Địa Huyền Cung (trần cấp 99): người gọi thêm nằm trong khoảng cấp mà PartyLvlNeed, PartyLvlCap báo
+            g = Bare(85); g.C.Stat.Time = 40 * 3600; g.FormParty(2, DiaHuyenCung.ROLE); old = Ids(g);
+            g.FormParty(Bots.PARTY_MAX - 1, DiaHuyenCung.ROLE);
+            CollectionAssert.AreEqual(old, Ids(g).GetRange(0, old.Count));
+            Assert.Greater(g.Allies.Count, old.Count, "đủ bot cấp 80 tới 99 để gọi thêm");
+            foreach (var a in g.Allies)
+            {
+                Assert.GreaterOrEqual(a.Lvl, g.PartyLvlNeed(DiaHuyenCung.ROLE)); Assert.LessOrEqual(a.Lvl, Game.PartyLvlCap(DiaHuyenCung.ROLE));
+            }
+            Assert.AreEqual(DiaHuyenCung.PARTY_MIN, Game.PartyNeed(DiaHuyenCung.ROLE)); Assert.AreEqual(Bots.PARTY_DEFAULT + 1, Game.PartyNeed(null));
+        }
+
+        [Test]
+        public void BangToDoiMoiTheoIdKhiGiangHoTat()
+        {
+            var g = Bare(); Assert.IsFalse(g.GhPool);
+            var b = Bots.ALL.Find(x => x.Sect == "ngami");
+            Assert.IsNull(g.InviteBlock(b.Id)); Assert.IsTrue(g.InviteById(b.Id));
+            Assert.AreEqual(1, g.Allies.Count); Assert.AreEqual(b, g.AllyDef(g.Allies[0]));
+            Assert.AreEqual("in", g.InviteBlock(b.Id)); Assert.IsFalse(g.InviteById(b.Id)); Assert.AreEqual(1, g.Allies.Count);
+            Assert.AreEqual("none", g.InviteBlock("khong-co-ai"));
+            g.FormParty(Bots.PARTY_MAX - 1);
+            var free = Bots.ALL.Find(x => !g.InParty(x));
+            Assert.AreEqual("full", g.InviteBlock(free.Id)); Assert.IsFalse(g.InviteById(free.Id)); Assert.AreEqual(Bots.PARTY_MAX - 1, g.Allies.Count);
+        }
+
+        [Test]
+        public void BangToDoiLyDoMoiKhopGhInviteWhy()
+        {
+            // Giang hồ bật: mã lý do của bảng Tổ Đội theo đúng điều kiện của GhInviteWhy (bảng Hảo hữu)
+            var c = Chars.NewChar("Thử", new NewLook { Gender = "nam" }, BotConfig.DefaultBot(), Economy.SIM_EPOCH + 13 * 3600e3); c.Lvl = 40;
+            var g = new Game(c, 3); g.GhOn = true; g.Refresh();
+            for (int i = 0; i < 20 * 5; i++) { g.Tick(0.05); g.Events.Clear(); }
+            Assert.IsTrue(g.GhPool);
+            var x = g.Gh.Find(o => o.On && !o.Stall && g.GhPartyOf(o) == null); Assert.IsNotNull(x);
+            Assert.IsTrue(g.InviteById(x.Def.Id)); Assert.AreEqual(1, g.Allies.Count);
+            foreach (var o in g.Gh)
+            {
+                string code = g.InviteBlock(o.Def.Id), why = g.GhInviteWhy(o.Def.Id);
+                Assert.AreEqual(why == null, code == null, o.Def.Name + ": " + why);
+                if (code == "in") StringAssert.Contains("trong đội", why);
+                if (code == "off") StringAssert.Contains("không online", why);
+                if (code == "stall") StringAssert.Contains("bày sạp", why);
+                if (code == "busy") StringAssert.Contains("đội khác", why);
+            }
+            Assert.AreEqual("in", g.InviteBlock(x.Def.Id));
+        }
+
+        [Test]
+        public void BangToDoiDoiCheDo()
+        {
+            var g = Bare(); g.FormParty(2); double rev = g.Rev;
+            g.SetPartyMode("hold"); Assert.AreEqual("hold", g.PartyMode); Assert.Greater(g.Rev, rev);
+            g.SetPartyMode("lung tung"); Assert.AreEqual("hold", g.PartyMode, "giá trị lạ thì bỏ qua");
+            g.SetPartyMode("follow"); Assert.AreEqual("follow", g.PartyMode);
+            g.Chat("đứng yên"); Assert.AreEqual("hold", g.PartyMode, "lệnh chat đi qua cùng lệnh");
+            Assert.IsNull(g.PartyBusy());
+        }
     }
 }

@@ -131,8 +131,8 @@ namespace LacKiem.Sim
                 case "disband": Disband(); break;
                 case "list": ListParty(); break;
                 case "online": GhList(); break;
-                case "follow": PartyMode = "follow"; if (Allies.Count > 0) Say(AllyDef(Allies[0]), Bots.SAY["follow"]); Rev++; break;
-                case "hold": PartyMode = "hold"; if (Allies.Count > 0) Say(AllyDef(Allies[0]), Bots.SAY["hold"]); Rev++; break;
+                case "follow": SetPartyMode("follow"); break;
+                case "hold": SetPartyMode("hold"); break;
                 case "go": GoDest(it.Dest, it.Tier); break;
                 case "leave": if (Bf != null) LeaveBattle(); else if (Dungeon != null) LeaveDungeon("Cả đội rời phó bản."); else Log("Đang không ở trong phó bản.", "info"); break;
                 // Lối tắt vào trận bằng lệnh chat (có từ vòng 1); báo danh theo server ở NPC Biện Kinh (Game.SignUp, ChienTruong.SIGNUP_*)
@@ -249,6 +249,92 @@ namespace LacKiem.Sim
                 Log($"  {d.Name}: {Skills.SECTS[d.Sect].Name} {br?.Name}, cấp {Js.Num(a.Lvl)}, máu {Js.Num(Math.Max(0, a.Hp))}/{Js.Num(a.St.HpMax)}", "info");
             }
         }
+
+        /* ---------------- Lệnh của bảng Tổ Đội (docs/thiet-ke/giao-dien/to-doi.md mục 4) ---------------- */
+
+        /// <summary>Đổi chế độ đội: "follow" đi theo, "hold" đứng canh (như lệnh chat "theo tôi", "đứng yên"); giá trị khác thì bỏ qua</summary>
+        public void SetPartyMode(string mode)
+        {
+            if (mode != "follow" && mode != "hold") return;
+            PartyMode = mode; if (Allies.Count > 0) Say(AllyDef(Allies[0]), Bots.SAY[mode]); Rev++;
+        }
+
+        /// <summary>
+        /// Vì sao bảng Tổ Đội chưa đổi được đội lúc này; null là đổi được. Ở chiến trường, Allies là bot phe mình chứ không phải tổ đội (đội
+        /// đã tạm giải tán khi vào trận), nên không kích, mời, lập đội ở đó
+        /// </summary>
+        public string PartyBusy() => Bf != null ? "Đang ở chiến trường, tổ đội tạm giải tán." : null;
+
+        /// <summary>Đang rủ người từ giang hồ (bật và có dàn bot): mời, lập đội chỉ lấy người đang online, rảnh như PartyPool</summary>
+        public bool GhPool => GhOn && Gh.Count > 0;
+
+        /// <summary>Bot của dàn tổ đội (Bots.ALL) có id này; null nếu không có</summary>
+        static BotDef BotById(string id) { foreach (var b in Bots.ALL) if (b.Id == id) return b; return null; }
+
+        /// <summary>
+        /// Vì sao chưa mời được người có id này, dạng mã cho nhãn ngắn của bảng Tổ Đội (mục 4b); null là mời được. Giang hồ bật: id bot giang
+        /// hồ, cùng điều kiện và thứ tự với GhInviteWhy ("none" không có ai, "full" đội đủ người, "in" đã vào đội, "off" không online, "stall"
+        /// đang bày sạp, "busy" ở đội khác). Giang hồ tắt: id trong Bots.ALL, ai cũng rảnh nên chỉ có "none", "full", "in"
+        /// </summary>
+        public string InviteBlock(string id)
+        {
+            if (GhPool)
+            {
+                var g = GhById(id); if (g == null) return "none";
+                if (Allies.Count >= Bots.PARTY_MAX - 1) return "full";
+                if (InParty(BotDefOf(g.Def))) return "in";
+                if (!g.On) return "off";
+                if (g.Stall) return "stall";
+                if (GhPartyOf(g) != null) return "busy";
+                return null;
+            }
+            var b = BotById(id); if (b == null) return "none";
+            if (Allies.Count >= Bots.PARTY_MAX - 1) return "full";
+            if (InParty(b)) return "in";
+            return null;
+        }
+
+        /// <summary>
+        /// Mời một người vào đội theo id (bảng Tổ Đội, không dò tên như lệnh chat "mời"): giang hồ bật thì như GhInvite, tắt thì lấy trong
+        /// dàn tổ đội Bots.ALL. Không mời được thì ghi lý do vào nhật ký và trả false
+        /// </summary>
+        public bool InviteById(string id)
+        {
+            var busy = PartyBusy(); if (busy != null) { Log(busy, "bad"); return false; }
+            if (GhPool) return GhInvite(id);
+            var b = BotById(id); var why = InviteBlock(id);
+            if (why != null) { Log(why == "full" ? $"Đội đã đủ {Bots.PARTY_MAX} người." : why == "in" ? $"{b.Name} đã ở trong đội." : "Không có ai như vậy.", "bad"); return false; }
+            AddAlly(b); return true;
+        }
+
+        /// <summary>Kích một đồng đội khỏi đội theo id Actor (bảng Tổ Đội; lệnh chat "kích" dò theo tên). Không có ai như vậy thì trả false</summary>
+        public bool KickAlly(double id)
+        {
+            var busy = PartyBusy(); if (busy != null) { Log(busy, "bad"); return false; }
+            foreach (var a in Allies)
+            {
+                if (a.Id != id) continue;
+                Say(AllyDef(a), Bots.SAY["leave"]); RemoveAlly(a); return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Số người tối thiểu (tính cả người chơi) mà nơi dest cần, theo điều kiện vào của từng nơi (dest như FormParty; null là luyện công: số
+        /// người của lệnh "pt" không kèm số). Thái Nhất Tháp bản Thường đi một mình được, lấy mức của bản Anh Hùng
+        /// </summary>
+        public static int PartyNeed(string dest) =>
+            dest == TangKiem.ROLE ? TangKiem.MIN_PARTY : dest == VanKiemTrung.ROLE ? VanKiemTrung_PartyMin : dest == DiaHuyenCung.ROLE ? DiaHuyenCung.PARTY_MIN
+            : dest == ThaiNhatThap.ROLE ? ThaiNhatThap.HERO_MIN : dest == LuongSon.ROLE ? LuongSon.PARTY_MIN : dest == YenVan.ROLE ? YenVan.PARTY_MIN : Bots.PARTY_DEFAULT + 1;
+
+        /// <summary>Cấp thấp nhất FormParty(n, dest, tier) nhận vào đội (cùng mốc với biến need trong FormParty)</summary>
+        public double PartyLvlNeed(string dest, int tier = 0) =>
+            dest == "tangkiem" ? (tier > 0 ? tier : TangKiem.DefaultTier(C.Lvl)) : dest == YenVan.ROLE ? (tier >= YenVan.HERO_LVL ? YenVan.HERO_LVL : YenVan.NORMAL_LVL)
+            : dest == VanKiemTrung.ROLE ? VanKiemTrungCards.ENTER_LVL : dest == ThaiNhatThap.ROLE ? ThaiNhatThap.ENTER_LVL : dest == LuongSon.ROLE ? LuongSon.ENTER_LVL
+            : dest == DiaHuyenCung.ROLE ? DiaHuyenCung.LVL_MIN : 1;
+
+        /// <summary>Cấp cao nhất FormParty nhận vào đội (Địa Huyền Cung tới 99, nơi khác không giới hạn; cùng mốc với biến cap trong FormParty)</summary>
+        public static double PartyLvlCap(string dest) => dest == DiaHuyenCung.ROLE ? DiaHuyenCung.LVL_MAX : double.MaxValue;
 
         /* ---------------- Dựng đồng đội ---------------- */
 

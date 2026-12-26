@@ -32,6 +32,8 @@ namespace LacKiem.Runtime.UI
             h.Add(new TuAoPanel());
             // Hảo hữu, cừu nhân, gần đây; xếp hạng (vòng 8)
             h.Add(new FriendsPanel()); h.Add(new RankPanel());
+            // Tổ Đội: đội của tôi, mời người, lập nhanh (docs/thiet-ke/giao-dien/to-doi.md mục 4); mở từ tab Tổ đội của bảng theo dõi, chip Lập đội
+            h.Add(new PartyPanel());
             // Cửa sổ chat lớn: chạm khung chat trên HUD là mở (chủ dự án 23/12/2026)
             h.Add(new ChatPanel());
         }

@@ -141,6 +141,19 @@ Khuôn, viền, tab, nút vàng dùng lại của bảng Thế Giới, ba cỡ: 
 - Thẻ đang chọn viền vàng. Chưa đủ cấp thì tranh xám và ghi "Cần cấp {N}, đang cấp {M}", không chọn được.
 - Chân bảng: nút phụ gọi đủ số người tối thiểu của nơi đang chọn ("Đội {5} người") và nút vàng "Đủ 8 người". Đã có đội thì gọi thêm, không thay người cũ. Xong thì về tab Đội của tôi.
 
+### 4d. Trạng thái code (26/12/2026)
+
+Đã làm bảng ba tab ở `Runtime/UI/Panels/PartyPanel.cs`, id `"party"`; tab mở chọn bằng `PartyPanel.Want` (0 Đội của tôi, 1 Mời người, 2 Lập nhanh) đặt trước `Panels.Open("party")`. Lõi thêm các lệnh công khai trong `Game.Party.cs`: `KickAlly(id Actor)`, `InviteById(id)` (giang hồ bật thì như `GhInvite`, tắt thì lấy trong dàn tổ đội), `InviteBlock(id)` trả mã lý do theo đúng điều kiện của `GhInviteWhy`, `SetPartyMode`, `PartyBusy`, cùng `PartyNeed`, `PartyLvlNeed`, `PartyLvlCap` đọc số người, cấp của từng nơi. Giải tán gọi `Disband()`, lập nhanh gọi `FormParty(n, nơi, 0)`; `FormParty` vốn bổ sung tới đủ n đồng đội và không thay người cũ, nên không phải sửa. Màu, chữ viết tắt phái ở mục 6 nằm ở lớp `PartyBadge` để tab Tổ đội của bảng theo dõi dùng chung.
+
+Chỗ khác thiết kế hoặc thiết kế chưa nói:
+
+- Khung, tab lớn, chân bảng dựng lại trong `PartyPanel` theo cùng số đo, màu của bảng Thế Giới; nút vàng dùng chung `GiftUi.GoldButton`. Không tách hàm khung chung khỏi `QuestsPanel.cs` để khỏi đụng tệp đó.
+- Nút "Đội {n} người" ở Lập nhanh: Luyện công lấy số người của lệnh "pt" (5). Thái Nhất Tháp bản Thường đi một mình được, nên nút lấy mức bản Anh Hùng (4). Địa Huyền Cung quá cấp 99 cũng khóa thẻ, dòng dưới tên ghi "Chỉ nhận cấp 80 tới 99, đang cấp {M}". Tàng Kiếm khóa dưới mức thấp nhất (30).
+- Nhãn lý do có thêm "Không online", chỉ gặp khi tìm đúng tên một người đang offline. Ô tìm tên tìm không dấu và theo chữ đầu như ô tìm của bảng Bản đồ.
+- "{n} lưu phái" đếm theo nhánh như điều kiện vào phó bản; "Phái mới" và lọc "Phái đội chưa có" xét theo phái như lệnh lập đội.
+- Ở chiến trường, danh sách đồng đội là bot phe mình chứ không phải tổ đội, nên bảng ghi "Đang ở chiến trường, tổ đội tạm giải tán." và xám mọi nút; lệnh `KickAlly`, `InviteById` cũng từ chối ở đó. Trong phó bản code không cấm kích, mời, giải tán, nên bảng để bấm được (mục 7).
+- Chip "Lập đội" ở lệnh nhanh mở bảng ở tab Lập nhanh (lệnh `@party:2`); phần này đi cùng đợt 2b vì danh sách chip chuyển sang `ChatPanel.cs`. Nút "Mời đội" ở bảng Hảo hữu giữ nguyên.
+
 ## 5. Câu chữ
 
 | Chỗ | Câu |

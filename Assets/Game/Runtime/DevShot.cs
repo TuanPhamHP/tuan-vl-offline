@@ -623,6 +623,8 @@ namespace LacKiem.Runtime
                     if (pid.StartsWith("pearl", StringComparison.Ordinal)) { shotTag = pid; LacKiem.Runtime.UI.PearlPanel.DevSeed(g, pid); pid = "pearl"; }
                     // Bảng Thế Giới: "thegioi_chinh", "thegioi_phu", "thegioi_ngay", "thegioi_xong", "thegioi_boss", "thegioi_tk", "thegioi_ct" dựng sẵn tiến độ rồi mở đúng tab (QuestsPanel.DevSeed)
                     if (pid.StartsWith("thegioi_", StringComparison.Ordinal)) { shotTag = pid; pid = LacKiem.Runtime.UI.QuestsPanel.DevSeed(g, pid); }
+                    // Bảng Tổ Đội: "party_doi", "party_kich", "party_moi", "party_lap0"… dựng đội rồi mở đúng tab (PartyPanel.DevSeed)
+                    if (pid.StartsWith("party_", StringComparison.Ordinal)) { shotTag = pid; pid = LacKiem.Runtime.UI.PartyPanel.DevSeed(g, pid); }
                     // "chat_many": 90 tin dài trong nhật ký rồi mở cửa sổ chat, soi lúc tin dồn quá khung (từng vẽ các dòng đè lên nhau)
                     if (pid == "chat_many")
                     {
