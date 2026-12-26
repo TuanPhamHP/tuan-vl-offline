@@ -24,7 +24,7 @@ namespace LacKiem.Runtime.UI
             int r = g.KmRealm;
             Body.Add(Lbl(r < 1 ? "Chưa có cảnh giới. Gặp Nhạc Bất Quần ở Hoa Sơn để đột phá Võ Hiền (từ cấp 80)." :
                 $"Cảnh giới {KinhMach.REALM[r]} · trần mỗi tiềm năng {Fmt.Num(KinhMach.ATTR_CAP[r])} · mở huyệt tới tầng {r}", 14, GearUi.GOLD, true));
-            Body.Add(Lbl($"Khí Hải {Fmt.Num(g.KmQi)} chân khí · Đan Điền {Fmt.Num(g.KmDanTian())} · trần {Fmt.Num(g.KmCap)}", 13, GearUi.TX));
+            Body.Add(Lbl($"Khí Hải {Fmt.Num(g.KmQi)} chân khí · Đan Điền {Fmt.Num(g.KmDanTian())} · trần {Fmt.Num(g.KmCap)}" + (g.KmTuLinhMin >= 1 ? $" · Tụ Linh còn {Fmt.Num(System.Math.Floor(g.KmTuLinhMin))} phút" : ""), 13, GearUi.TX));
             var tr = Row(true); tr.style.marginTop = 6; tr.style.marginBottom = 4;
             for (int i = 0; i < 4; i++)
             {
@@ -32,11 +32,18 @@ namespace LacKiem.Runtime.UI
                 tr.Add(GearUi.Toggle(KinhMach.MACH[i] + (dt > 0 ? " · " + Fmt.Num(dt) : ""), mach == i, () => { mach = k; Host.Refresh(); }));
             }
             Body.Add(tr);
+            // Tẩy mạch đang xem bằng Dịch Cân Đan (KMeridian::Restore): chân khí đã đổ vào mạch trả về Khí Hải
+            if (g.KmDanTian(mach) > 0)
+            {
+                int mk = mach; string rw = g.KmResetWhy(mk);
+                var rb = Btn($"Tẩy {KinhMach.MACH[mk]} (1 {ItemLooks.Goods(KinhMach.DICH_CAN)?.Name}, trả {Fmt.Num(g.KmDanTian(mk))} chân khí)", Act(() => { if (!g.KmReset(mk)) Fail(g.KmResetWhy(mk)); }), rw == null ? "#3a2a1a" : "#24201a", 12);
+                rb.style.opacity = rw == null ? 1 : 0.55f; rb.style.alignSelf = Align.FlexStart; rb.style.marginBottom = 4; Body.Add(rb);
+            }
             AddMsg();
             var list = GearUi.ScrollMax(460);
             foreach (var n in KinhMach.NODES) if (n.Mach == mach) list.Add(NodeRow(g, n));
             Body.Add(list);
-            Body.Add(GearUi.Dim("Đả thông huyệt cần một huyệt nối vào đã tới tầng đó; huyệt gốc tầng sau cần huyệt cuối của mạch tới tầng trước. Chân khí đổ vào huyệt cộng với Khí Hải không vượt trần cảnh giới.", 12));
+            Body.Add(GearUi.Dim("Đả thông huyệt cần một huyệt nối vào đã tới tầng đó; huyệt gốc tầng sau cần huyệt cuối của mạch tới tầng trước. Chân khí đổ vào huyệt cộng với Khí Hải không vượt trần cảnh giới. Tầng 4 trở lên có tỉ lệ; thất bại mất chân khí và vật liệu của lần thử.", 12));
         }
 
         VisualElement NodeRow(Game g, KmNode n)
@@ -59,8 +66,9 @@ namespace LacKiem.Runtime.UI
             top.Add(info);
             if (l < KinhMach.MAX_LEVEL)
             {
-                double q = n.Qi[l]; int id = n.Id;
-                var b = Btn(q > 0 ? $"Đả thông ({Fmt.Num(q)})" : "Đả thông", Act(() => { if (!g.KmNodeUp(id)) Fail(g.KmNodeWhy(id)); }), why == null ? "#4a3a1a" : "#24201a", 13);
+                double q = n.Qi[l]; int id = n.Id; var (mid, mn) = KinhMach.MAT[l + 1]; double rate = g.KmNodeRate(id);
+                string cost = (q > 0 ? Fmt.Num(q) : "") + (mid != null ? $"{(q > 0 ? ", " : "")}{Fmt.Num(mn)} {ItemLooks.Goods(mid)?.Name}" : "") + (rate < 100 ? $", {Fmt.Num(rate)}%" : "");
+                var b = Btn(cost.Length > 0 ? $"Đả thông ({cost})" : "Đả thông", Act(() => { if (!g.KmNodeUp(id)) Fail(g.KmNodeWhy(id) ?? "Đả thông thất bại, mất chân khí và vật liệu của lần thử."); }), why == null ? "#4a3a1a" : "#24201a", 13);
                 b.style.opacity = why == null ? 1 : 0.55f; b.style.flexShrink = 0; top.Add(b);
             }
             row.Add(top);

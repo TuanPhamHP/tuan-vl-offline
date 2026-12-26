@@ -323,6 +323,10 @@ GOODS += [
     ('boi_nguyen_don', r'\image\item\usable\六阳正气丹a0.spr', 'Bồi Nguyên Đơn'),
     ('tu_linh_quy_nguyen_don', r'\image\item\usable\玉衡行云丹a0.spr', 'Tứ Linh Quy Nguyên Đơn'),
     ('kinh_mach_dong_nhan', r'\image\item\other\经脉铜人a0.spr', 'Kinh Mạch Đồng Nhân'),
+    # Kinh mạch vòng 2, ô 285 tới 287: Kinh Mạch Ngân Nhân 2/1/30731, Tụ Linh Hoàn 30458, Dịch Cân Đan 30549 (other.txt dòng 2089, 1818, 1907)
+    ('kinh_mach_ngan_nhan', r'\image\item\other\经脉银人a0.spr', 'Kinh Mạch Ngân Nhân'),
+    ('tu_linh_hoan', r'\image\item\other\聚灵丸80.spr', 'Tụ Linh Hoàn'),
+    ('dich_can_don', r'\image\item\usable\玉衡行云丹a0.spr', 'Dịch Cân Đan'),
 ]
 
 

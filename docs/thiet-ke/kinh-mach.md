@@ -8,6 +8,7 @@ Theo hệ Kinh mạch (经脉) của server JX2 offline. Bản tra cứu đầy 
 - Trần mỗi tiềm năng mở theo cảnh giới như server: 999, rồi 1200, 1400, 1600, 1800, 2000, 2200.
 - Mở Võ Thánh và huyệt tầng 6, dù script server không cho lên (điều kiện lên Võ Thánh sẽ đề xuất ở vòng sau).
 - Đả thông tầng 4 tới 6 giữ đúng engine: thất bại mất cả vật liệu lẫn chân khí.
+- Vòng 2: Võ Tôn và Võ Hoàng theo bảng tiêu hao gốc (server đã khóa menu này); Võ Thánh gấp đôi Võ Hoàng; "6 chuyển" của server là trùng sinh đủ 6 lần (trùng sinh của game không giới hạn); Tụ Linh Hoàn bán ở Ngự Các 30 xu; cho ghép 3 Đồng Nhân thành 1 Ngân Nhân.
 
 ## 2. Luật
 
@@ -16,9 +17,16 @@ Theo hệ Kinh mạch (经脉) của server JX2 offline. Bản tra cứu đầy 
   - Võ Hiền: cấp 80, 1.000.000 kinh nghiệm JX2, 1 Bạch Câu Hoàn.
   - Võ Tướng: cấp 90, 1.000.000.000 kinh nghiệm JX2, 5 Đại Nhân Sâm, 5 Bạch Câu Tiên Đơn.
   - Võ Vương: cấp 90, 1.500.000.000 kinh nghiệm JX2, 10 Kinh Mạch Đồng Nhân, 10 Bạch Câu Hoàn, 10 Mảnh Mật Tịch.
-  - Đã trùng sinh thì luôn đủ cấp ("chuyển sinh" của server tính là trùng sinh của game) [Đ]. Kinh nghiệm JX2 quy sang thang game như Sự kiện tháng: chia 5 triệu, nhân `TuiQua.XP_PER_LVL` × cấp [Đ]. Thanh xung kích 60 giây của server bỏ [Đ].
+  - Võ Tôn: trùng sinh 6 lần, cấp 90, 1.500.000.000 kinh nghiệm JX2, 20 Kinh Mạch Đồng Nhân, 10 Bồi Nguyên Đơn, 10 Tụ Linh Hoàn.
+  - Võ Hoàng: trùng sinh 6 lần, cấp 90, 20 Thiên Cang Lệnh, 20 Thiên Môn Kim Lệnh; báo toàn server.
+  - Võ Thánh: trùng sinh 6 lần, cấp 90, 40 Thiên Cang Lệnh, 40 Thiên Môn Kim Lệnh, bốn huyệt cuối mạch (Bách Li, Tinh Minh, Thiếu Xung, Khí Xung) đạt tầng 5; báo toàn server.
+  - Ba cảnh giới đầu: đã trùng sinh thì luôn đủ cấp [Đ]. Kinh nghiệm JX2 quy sang thang game như Sự kiện tháng: chia 5 triệu, nhân `TuiQua.XP_PER_LVL` × cấp [Đ]. Thanh xung kích 60 giây của server bỏ [Đ].
 - **Chân khí**: Khí Hải là phần chưa dùng, Đan Điền là phần đã đổ vào huyệt. Tổng hai thứ không vượt trần cảnh giới; nhận thêm khi đã đầy thì phần thừa mất. Chưa có cảnh giới thì không nhận được chân khí. Trần ngày từng loại nguồn của server là 65.535 nên không làm.
 - **Đả thông huyệt tầng L**: có một huyệt nối vào đạt tầng L (huyệt gốc thì huyệt cuối của mạch đạt tầng L − 1), cảnh giới ≥ L, đủ chân khí trong Khí Hải và Đan Điền cộng chân khí cần không vượt trần. Huyền Khu, Chí Dương, Thân Trụ tương xung, chỉ mở được một. Bách Li tầng 1 của server còn đòi chiêu Lăng Ba Vi Bộ cấp 8; game chưa có chiêu này nên bỏ [Đ].
+- **Tầng 4 tới 6**: tỉ lệ 20%, 20%, 10% (gieo random(10000) + 1 như engine, RNG riêng), mỗi lần thử 3 Kinh Mạch Đồng Nhân, 3 Ngân Nhân, 6 Ngân Nhân; thất bại mất chân khí và vật liệu, huyệt giữ tầng.
+- **Ghép Ngân Nhân** ở Nhạc Bất Quần: 3 Đồng Nhân và 100 vàng thành 1 Ngân Nhân, chắc chắn (server cần thêm Ngân Đĩnh, game chưa có).
+- **Tẩy mạch** bằng Dịch Cân Đan (Ngự Các 600 xu) ở bảng Kinh mạch: mọi huyệt của mạch về tầng 0, chân khí đã đổ vào mạch trả về Khí Hải không bị trần.
+- **Tụ Linh Hoàn** (Ngự Các 30 xu): mỗi viên 480 phút Tụ Linh; khi ủy thác rời mạng có thật, mỗi phút được 1 chân khí.
 - **Thuộc tính huyệt**: trị trong bảng bằng đúng số hiển thị, quy sang chỉ số game cùng cách của châu Thương Hải. Hiệu ứng "tấn công có tỷ lệ" (6 huyệt), bốn kỹ năng ở huyệt cuối mạch và vài loại game chưa có (độc sát, phục hồi độ bền, tiềm năng ảnh hưởng theo phần trăm) in trên bảng kèm "chưa có tác dụng".
 
 ## 3. Nguồn chân khí và món
@@ -29,7 +37,7 @@ Theo hệ Kinh mạch (经脉) của server JX2 offline. Bản tra cứu đầy 
 | Bồi Nguyên Đơn (2,1,30351; Ngự Các 10 xu; rương, lá bài Địa Huyền Cung, Lương Sơn, Thái Nhất Tháp) | 6 |
 | Tứ Linh Quy Nguyên Đơn (2,1,30352; Ngự Các 20 xu; rương, lá bài) | 12 |
 
-Kinh Mạch Đồng Nhân (2,1,30730) là vật liệu lên Võ Vương và đả thông tầng 4; nguồn hiện có là lá bài Lương Sơn. Tên và lời dẫn ba món giữ chữ server; agent thiết kế có thể viết lại theo `giao-dien/trang-bi.md` mục 5.
+Kinh Mạch Đồng Nhân (2,1,30730) là vật liệu lên Võ Vương, Võ Tôn và đả thông tầng 4; Ngân Nhân (2,1,30731) cho tầng 5, 6; cả hai có ở lá bài, rương Lương Sơn. Tụ Linh Hoàn (2,1,30458) và Dịch Cân Đan (2,1,30549) bán ở Ngự Các. Tên và lời dẫn ba món giữ chữ server; agent thiết kế có thể viết lại theo `giao-dien/trang-bi.md` mục 5.
 
 ## 4. Code
 
@@ -42,7 +50,7 @@ Kinh Mạch Đồng Nhân (2,1,30730) là vật liệu lên Võ Vương và đ�
 
 ## 5. Vòng sau và chưa chốt
 
-- Vòng 2: tầng 4 tới 6 (20%, 20%, 10%; 3 Đồng Nhân, 3 Ngân Nhân, 6 Ngân Nhân), Võ Tôn, Võ Hoàng, Võ Thánh, Dịch Cân Đan tẩy mạch, bốn kỹ năng huyệt cuối.
+- Vòng 2 đã làm: tầng 4 tới 6, Võ Tôn, Võ Hoàng, Võ Thánh, ghép Ngân Nhân, Dịch Cân Đan tẩy mạch, Tụ Linh Hoàn. Còn bốn kỹ năng huyệt cuối mạch (Cấp Tốc, Thiểm Hiển, Phá Phủ, Nội Hỏa).
 - Vòng 3: bảng đồ thị theo client (cần agent thiết kế), Tụ Linh Hoàn khi ủy thác, các nguồn phụ.
-- Chờ chủ dự án chọn: đường lên Võ Tôn (bản VNG, bảng gốc hay nhiệm vụ), Võ Hoàng (nhiệm vụ gtask 343 hay bảng gốc), điều kiện Võ Thánh, Bắc Đẩu Tụ Khí Thuật với đồng đội AI.
+- Chờ chủ dự án chọn: Bắc Đẩu Tụ Khí Thuật với đồng đội AI; Đại Tụ Linh Hoàn, Tụ Linh Tiên Đơn.
 - Lời NPC Nhạc Bất Quần đang là chữ chức năng; agent thiết kế viết lại.

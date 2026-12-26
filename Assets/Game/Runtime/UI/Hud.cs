@@ -1121,6 +1121,13 @@ namespace LacKiem.Runtime
                                 .Gold("Đột phá " + KinhMach.REALM[nr], () => { if (!g.KmUp()) { npcSay = g.KmUpWhy(); npcBad = true; npcRev = -1; } }, kw == null);
                         }
                         else if (nr < KinhMach.REALM.Length) Say($"Cảnh giới {KinhMach.REALM[nr]} chưa mở.");
+                        // Ghép Ngân Nhân: 3 Đồng Nhân + 100 vàng mỗi cái (Game.KmCraft)
+                        {
+                            double km = g.KmCraftMax();
+                            var cr = sh.Task($"Ghép {ItemLooks.Goods(KinhMach.NGAN_NHAN)?.Name}: {Fmt.Num(KinhMach.CRAFT_DONG)} {ItemLooks.Goods(KinhMach.DONG_NHAN)?.Name} và {Fmt.Num(KinhMach.CRAFT_VANG)} vàng mỗi cái, chắc chắn thành.");
+                            cr.Gold("Ghép 1", () => { if (!g.KmCraft(1)) { npcSay = g.KmCraftWhy(1); npcBad = true; npcRev = -1; } }, g.KmCraftWhy(1) == null);
+                            if (km > 1) { double kn = km; cr.Gold($"Ghép hết {Fmt.Num(kn)}", () => { if (!g.KmCraft(kn)) { npcSay = g.KmCraftWhy(kn); npcBad = true; npcRev = -1; } }); }
+                        }
                         sh.Svc("Bảng Kinh mạch", () => { CloseNpc(); Panels?.Open("kinhmach"); });
                         break;
                     }

@@ -272,10 +272,10 @@ namespace LacKiem.Sim
         public double SpendOffline(double dt)
         {
             var m = C.Mats; if (m == null || !(dt > 0)) return 0;
-            if (TakeOffline(m, Economy.OFFLINE_TIEN_S, dt)) return MonPhoBan.TIEN_XP;
-            if (TakeOffline(m, Economy.OFFLINE_DAI_S, dt)) return Economy.OFFLINE_DAI_XP;
-            if (TakeOffline(m, Economy.OFFLINE_S, dt)) return 1;
-            return 0;
+            double k = TakeOffline(m, Economy.OFFLINE_TIEN_S, dt) ? MonPhoBan.TIEN_XP : TakeOffline(m, Economy.OFFLINE_DAI_S, dt) ? Economy.OFFLINE_DAI_XP : TakeOffline(m, Economy.OFFLINE_S, dt) ? 1 : 0;
+            // Tụ Linh Hoàn (Data/KinhMach.cs): chân khí theo phút ủy thác rời mạng có thật
+            if (k > 0) KmOfflineTick(dt);
+            return k;
         }
 
         /// <summary>Trừ dt giây ở quỹ `pool`; false là quỹ này đã hết</summary>

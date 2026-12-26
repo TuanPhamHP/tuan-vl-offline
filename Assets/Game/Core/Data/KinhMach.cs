@@ -32,18 +32,37 @@ namespace LacKiem.Data
         /// </summary>
         public static readonly double[] ATTR_CAP = { 999, 1200, 1400, 1600, 1800, 2000, 2200 };
         /// <summary>
-        /// Điều kiện lên cảnh giới ở Nhạc Bất Quần (vòng 1: ba cảnh giới đầu): cấp (đã trùng sinh thì luôn đạt; "chuyển sinh" của server tính là trùng
-        /// sinh của game [Đ]), kinh nghiệm JX2 (quy sang thang game như Sự kiện tháng: chia 5 triệu, nhân TuiQua.XP_PER_LVL × cấp [Đ]), vật phẩm
+        /// Điều kiện lên cảnh giới ở Nhạc Bất Quần: cấp; số lần trùng sinh ("6 chuyển" của server là trùng sinh đủ 6 lần, chủ dự án chốt 26/12/2026;
+        /// ba cảnh giới đầu đã trùng sinh thì luôn đủ cấp); kinh nghiệm JX2 (quy sang thang game như Sự kiện tháng: chia 5 triệu, nhân
+        /// TuiQua.XP_PER_LVL × cấp [Đ]); vật phẩm. Võ Tôn, Võ Hoàng theo bảng tiêu hao gốc (server khóa menu này, chủ dự án chọn mở); Võ Thánh server
+        /// không có, chủ dự án chốt gấp đôi Võ Hoàng và cần đủ bốn huyệt cuối mạch tầng 5 (SAINT_LAST). Lên Võ Hoàng, Võ Thánh báo toàn server
         /// </summary>
-        public static readonly double[] UP_LVL = { 0, 80, 90, 90 };
-        public static readonly double[] UP_EXP = { 0, 1e6, 1e9, 1.5e9 };
+        public static readonly double[] UP_LVL = { 0, 80, 90, 90, 90, 90, 90 };
+        public static readonly double[] UP_REBIRTH = { 0, 0, 0, 0, 6, 6, 6 };
+        public static readonly double[] UP_EXP = { 0, 1e6, 1e9, 1.5e9, 1.5e9, 0, 0 };
         public static readonly (string Id, double N)[][] UP_ITEMS =
         {
             new (string, double)[0],
             new[] { (Economy.PILL, 1.0) },
             new[] { (Jx2Books.K_SAM_DAI, 5.0), (MonPhoBan.BACH_CAU_TIEN, 5.0) },
             new[] { (DONG_NHAN, 10.0), (Economy.PILL, 10.0), ("manh_mat_tich", 10.0) },
+            new[] { (DONG_NHAN, 20.0), (BOI_NGUYEN, 10.0), (TU_LINH_HOAN, 10.0) },
+            new[] { (TrangBiBo.CANG, 20.0), (TrangBiBo.KIM, 20.0) },
+            new[] { (TrangBiBo.CANG, 40.0), (TrangBiBo.KIM, 40.0) },
         };
+        public static bool UpNews(int r) => r >= 5;
+        public const int SAINT_LAST = 5;
+
+        /* ---------- Đả thông tầng 4..6 (meridian_node.txt Rate4..6, Consume4..6; KMeridian::NodeLevelUp) ---------- */
+        /// <summary>Tỉ lệ thành công phần vạn theo tầng (tầng 1..3 luôn thành công), vật liệu mỗi lần thử; thất bại mất cả chân khí lẫn vật liệu (chủ dự án giữ đúng engine)</summary>
+        public static readonly double[] RATE = { 0, 10000, 10000, 10000, 2000, 2000, 1000 };
+        public static readonly (string Id, double N)[] MAT = { (null, 0), (null, 0), (null, 0), (null, 0), (DONG_NHAN, 3), (NGAN_NHAN, 3), (NGAN_NHAN, 6) };
+
+        /* ---------- Ghép Ngân Nhân, tẩy mạch, Tụ Linh Hoàn ---------- */
+        /// <summary>Ghép ở Nhạc Bất Quần: 3 Đồng Nhân + 100 vàng thành 1 Ngân Nhân chắc chắn (server cần thêm Ngân Đĩnh game chưa có; chủ dự án chốt thay bằng vàng)</summary>
+        public const double CRAFT_DONG = 3, CRAFT_VANG = 100;
+        /// <summary>Tụ Linh Hoàn: mỗi viên 480 phút; khi ủy thác rời mạng mỗi phút được 1 chân khí (item_julingwan.lua)</summary>
+        public const double TU_LINH_MIN = 480, TU_LINH_QI_MIN = 1;
         /// <summary>Cảnh giới cao nhất lên được ở vòng này</summary>
         public static int UpMax => UP_LVL.Length - 1;
         /// <summary>Kinh nghiệm game phải nộp để lên cảnh giới r ở cấp lvl</summary>
@@ -51,35 +70,47 @@ namespace LacKiem.Data
 
         /* ---------- Món hàng (other.txt 2,1,30351, 30352, 30730) ---------- */
         public const string BOI_NGUYEN = "boi_nguyen_don", TU_LINH = "tu_linh_quy_nguyen_don", DONG_NHAN = "kinh_mach_dong_nhan";
+        /// <summary>Kinh Mạch Ngân Nhân 2,1,30731; Tụ Linh Hoàn 2,1,30458; Dịch Cân Đan 2,1,30549</summary>
+        public const string NGAN_NHAN = "kinh_mach_ngan_nhan", TU_LINH_HOAN = "tu_linh_hoan", DICH_CAN = "dich_can_don";
         /// <summary>Chân khí khi dùng Bồi Nguyên Đơn, Tứ Linh Quy Nguyên Đơn (item script)</summary>
         public const double QI_BOI = 6, QI_TU_LINH = 12;
         /// <summary>Chân khí mỗi việc ngày Lương Sơn, Địa Huyền Cung theo mức việc 1, 2, 3</summary>
         public static readonly double[] QI_DAILY = { 0, 100, 200, 300 };
 
-        /// <summary>Tên, lời dẫn server (other.txt), ô atlas jx2goods 282 tới 284 (Tools/Jx2Gen/gen_goods.py)</summary>
+        /// <summary>Tên, lời dẫn server (other.txt), ô atlas jx2goods 282 tới 287 (Tools/Jx2Gen/gen_goods.py)</summary>
         public static Dictionary<string, GoodsLook> LOOKS => looks ??= new Dictionary<string, GoodsLook>
         {
             [BOI_NGUYEN] = new GoodsLook { Name = "Bồi Nguyên Đơn", Kind = "Đan dược", Desc = "Bí dược dùng để tu luyện, trong chứa ít thiên địa linh khí.", Art = "jx2goods:282", Quality = 2 },
             [TU_LINH] = new GoodsLook { Name = "Tứ Linh Quy Nguyên Đơn", Kind = "Đan dược", Desc = "Bí dược dùng để tu luyện, trong chứa thiên địa linh khí.", Art = "jx2goods:283", Quality = 3 },
             [DONG_NHAN] = new GoodsLook { Name = "Kinh Mạch Đồng Nhân", Kind = "Vật liệu", Desc = "Có thể dùng để đả thông huyệt vị cấp 4.", Art = "jx2goods:284", Quality = 3 },
+            [NGAN_NHAN] = new GoodsLook { Name = "Kinh Mạch Ngân Nhân", Kind = "Vật liệu", Desc = "Có thể dùng để đả thông huyệt vị cấp cao.", Art = "jx2goods:285", Quality = 4 },
+            [TU_LINH_HOAN] = new GoodsLook { Name = "Tụ Linh Hoàn", Kind = "Đan dược", Desc = "Đơn dược thần kỳ, giúp các hạ nhận được chân khí trong lúc nghỉ ngơi.", Art = "jx2goods:286", Quality = 3 },
+            [DICH_CAN] = new GoodsLook { Name = "Dịch Cân Đan", Kind = "Đan dược", Desc = "Vật phẩm quý hiếm có thể tẩy điểm chân khí.", Art = "jx2goods:287", Quality = 4 },
         };
         static Dictionary<string, GoodsLook> looks;
-        public static bool IsGoods(string id) => id == BOI_NGUYEN || id == TU_LINH || id == DONG_NHAN;
+        public static bool IsGoods(string id) => id == BOI_NGUYEN || id == TU_LINH || id == DONG_NHAN || id == NGAN_NHAN || id == TU_LINH_HOAN || id == DICH_CAN;
         /// <summary>Chân khí khi dùng món id (0 là món không dùng được)</summary>
         public static double QiOf(string id) => id == BOI_NGUYEN ? QI_BOI : id == TU_LINH ? QI_TU_LINH : 0;
         /// <summary>Dòng công dụng ở thẻ món (Shops.UseLine); null khi không phải món kinh mạch</summary>
         public static string UseLine(string id)
         {
             if (QiOf(id) > 0) return $"Dùng: nhận {Js.Num(QiOf(id))} chân khí vào Khí Hải (cần đã có cảnh giới Kinh mạch).";
-            if (id == DONG_NHAN) return "Lên cảnh giới Võ Vương ở Nhạc Bất Quần (Hoa Sơn) cần 10 cái; đả thông huyệt tầng 4 cần 3 cái mỗi lần thử.";
+            if (id == DONG_NHAN) return "Lên cảnh giới Võ Vương ở Nhạc Bất Quần (Hoa Sơn) cần 10 cái, Võ Tôn cần 20; đả thông huyệt tầng 4 cần 3 cái mỗi lần thử; 3 cái ghép được 1 Ngân Nhân.";
+            if (id == NGAN_NHAN) return "Đả thông huyệt tầng 5 cần 3 cái, tầng 6 cần 6 cái mỗi lần thử.";
+            if (id == TU_LINH_HOAN) return $"Dùng: cộng {Js.Num(TU_LINH_MIN)} phút Tụ Linh; ủy thác rời mạng mỗi phút được {Js.Num(TU_LINH_QI_MIN)} chân khí. Lên Võ Tôn cần 10 viên.";
+            if (id == DICH_CAN) return "Tẩy một mạch ở bảng Kinh mạch: mọi huyệt của mạch về tầng 0, chân khí đã đổ vào mạch trả về Khí Hải.";
             return null;
         }
         /// <summary>Giá Ngự Các mục Kỳ Trân Các (ib.txt dòng 82, 83): Bồi Nguyên Đơn 10 xu, Tứ Linh Quy Nguyên Đơn 20 xu</summary>
         public const double XU_BOI = 10, XU_TU_LINH = 20;
+        /// <summary>Tụ Linh Hoàn 30 xu (server không bán, chủ dự án chốt 26/12/2026), Dịch Cân Đan 600 xu (ib.txt dòng 78)</summary>
+        public const double XU_TU_LINH_HOAN = 30, XU_DICH_CAN = 600;
 
         /* ---------- Lưu ở c.Mats ---------- */
         /// <summary>Cảnh giới, Khí Hải; tầng huyệt n ở khóa K_NODE + n</summary>
         public const string K_REALM = "km_canh_gioi", K_QI = "km_khi_hai", K_NODE = "km_h";
+        /// <summary>Giây Tụ Linh còn lại, phần lẻ chân khí chưa cộng khi ủy thác rời mạng</summary>
+        public const string K_TU_LINH_S = "km_tu_linh_s", K_TU_LINH_DU = "km_tu_linh_du";
 
         static Dictionary<int, KmNode> byId;
         public static KmNode Node(int id)

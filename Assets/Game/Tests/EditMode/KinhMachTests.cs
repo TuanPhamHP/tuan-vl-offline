@@ -83,6 +83,52 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void CanhGioiCaoTangCaoTayMach()
+        {
+            var g = Hero(); var c = g.C; AtNpc(g); c.Mats[KinhMach.K_REALM] = 3;
+            // Võ Tôn: trùng sinh đủ 6 lần và cấp 90, bảng gốc 20 Đồng Nhân, 10 Bồi Nguyên Đơn, 10 Tụ Linh Hoàn
+            StringAssert.Contains("trùng sinh 6", g.KmUpWhy());
+            c.Rebirth = 6; c.Lvl = 90; c.Xp = KinhMach.UpXp(4, 90);
+            Give(g, KinhMach.DONG_NHAN, 20); Give(g, KinhMach.BOI_NGUYEN, 10); Give(g, KinhMach.TU_LINH_HOAN, 10);
+            Assert.IsNull(g.KmUpWhy(), g.KmUpWhy()); Assert.IsTrue(g.KmUp()); Assert.AreEqual(4, g.KmRealm);
+            // Võ Hoàng: 20 Thiên Cang Lệnh, 20 Thiên Môn Kim Lệnh; Võ Thánh gấp đôi và cần bốn huyệt cuối tầng 5
+            Give(g, TrangBiBo.CANG, 60); Give(g, TrangBiBo.KIM, 60); Assert.IsTrue(g.KmUp(), g.KmUpWhy()); Assert.AreEqual(5, g.KmRealm);
+            StringAssert.Contains("tầng 5", g.KmUpWhy());
+            foreach (var last in KinhMach.LAST) c.Mats[KinhMach.NodeKey(last)] = 5;
+            Assert.IsTrue(g.KmUp(), g.KmUpWhy()); Assert.AreEqual(6, g.KmRealm); Assert.AreEqual(2200, KinhMach.AttrCap(c), 1e-9);
+            StringAssert.Contains("cao nhất", g.KmUpWhy());
+            // Tầng 4: 20%, mỗi lần thử 3 Đồng Nhân; thất bại mất chân khí và vật liệu, thành thì lên tầng
+            c.Mats[KinhMach.NodeKey(1)] = 4; c.Mats[KinhMach.NodeKey(5)] = 3; c.Mats[KinhMach.K_QI] = 0; g.KmGainQi(900000, null);
+            Give(g, KinhMach.DONG_NHAN, 3 * 300); Assert.AreEqual(20, g.KmNodeRate(5), 1e-9);
+            int fails = 0;
+            for (int i = 0; i < 300 && g.KmLevel(5) < 4; i++)
+            {
+                double qi = g.KmQi, dn = g.GoodsHave(KinhMach.DONG_NHAN, false);
+                if (!g.KmNodeUp(5)) { fails++; Assert.AreEqual(qi - KinhMach.Node(5).Qi[3], g.KmQi, 1e-9); Assert.AreEqual(dn - 3, g.GoodsHave(KinhMach.DONG_NHAN, false), 1e-9); }
+            }
+            Assert.AreEqual(4, g.KmLevel(5)); Assert.Greater(fails, 0, "20% thì phải có lần thất bại");
+            // Ghép Ngân Nhân: 3 Đồng Nhân + 100 vàng mỗi cái
+            Give(g, KinhMach.DONG_NHAN, 6); c.Money = TrangBiBo.Money(200); Assert.AreEqual(2, g.KmCraftMax(), 1e-9);
+            Assert.IsTrue(g.KmCraft(2)); Assert.AreEqual(2, g.GoodsHave(KinhMach.NGAN_NHAN, false), 1e-9); Assert.AreEqual(0, g.GoodsHave(KinhMach.DONG_NHAN, false), 1e-9);
+            // Tẩy Nhậm Mạch bằng Dịch Cân Đan: huyệt về 0, chân khí trả về Khí Hải không bị trần
+            double dt0 = g.KmDanTian(0), qi0 = g.KmQi; Assert.Greater(dt0, 0);
+            StringAssert.Contains(ItemLooks.Goods(KinhMach.DICH_CAN).Name, g.KmResetWhy(0)); Give(g, KinhMach.DICH_CAN, 1);
+            Assert.IsTrue(g.KmReset(0)); Assert.AreEqual(0, g.KmDanTian(0), 1e-9); Assert.AreEqual(qi0 + dt0, g.KmQi, 1e-9); Assert.AreEqual(0, g.KmLevel(5));
+            Give(g, KinhMach.DICH_CAN, 1); StringAssert.Contains("chưa đả thông", g.KmResetWhy(0));
+        }
+
+        [Test]
+        public void TuLinhHoanKhiUyThac()
+        {
+            var g = Hero(); var c = g.C; c.Mats[KinhMach.K_REALM] = 1;
+            Give(g, KinhMach.TU_LINH_HOAN, 1); Assert.IsTrue(g.UseGoods(KinhMach.TU_LINH_HOAN)); Assert.AreEqual(480, g.KmTuLinhMin, 1e-9);
+            // Không có quỹ ủy thác thì không trừ gì; có quỹ thì mỗi phút được 1 chân khí
+            for (int i = 0; i < 120; i++) g.SpendOffline(1); Assert.AreEqual(0, g.KmQi, 1e-9);
+            c.Mats[Economy.OFFLINE_S] = 3600; for (int i = 0; i < 600; i++) g.SpendOffline(1);
+            Assert.AreEqual(10, g.KmQi, 1e-9); Assert.AreEqual(470, g.KmTuLinhMin, 1e-9);
+        }
+
+        [Test]
         public void ThuocTinhHuyetVaoChiSo()
         {
             var g = Hero(); var c = g.C; c.Mats[KinhMach.K_REALM] = 3;
