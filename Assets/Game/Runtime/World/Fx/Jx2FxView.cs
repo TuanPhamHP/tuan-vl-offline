@@ -192,6 +192,8 @@ namespace LacKiem.Runtime
                 }
                 case FxEvent f:
                 {
+                    // Đạn của lõi chạm kẻ địch (sự kiện "spark" không mang id chiêu): hiệu ứng va chạm gốc ở chỗ trúng
+                    if (f.Skill == null) { if (f.Fx == "spark" && inst != null) inst.ProjHit(g, f); break; }
                     var l = Of(f.Skill);
                     if (l == null) break;
                     var v = I; v.game = g;
@@ -221,6 +223,48 @@ namespace LacKiem.Runtime
             }
         }
         static readonly string[] HIT_ROLES = { "hit", "target", "vanish" };
+
+        /* ---------- Đạn của lõi: va chạm, tan (nhóm A) ---------- */
+
+        /// <summary>Đạn của lõi mang chiêu có hiệu ứng va chạm hoặc tan: chỗ, vận tốc, quãng còn lại ở lần thấy cuối; đã trúng ở đâu</summary>
+        sealed class Shot { public string Skill; public double X, Y, Vx, Vy, Left, Hx, Hy; public bool Pierce, Hit, Seen; }
+        readonly Dictionary<double, Shot> shots = new Dictionary<double, Shot>();
+        readonly List<double> gone = new List<double>();
+
+        static Jx2FxTable.Entry First(List<Jx2FxTable.Entry> l, string role) { if (l != null) foreach (var en in l) if (en.Role == role) return en; return null; }
+
+        /// <summary>
+        /// Sự kiện "spark" của ProjTry (đạn của lõi trúng một kẻ địch, Dir = hướng bay của đúng viên đó): tìm viên cùng hướng gần chỗ trúng nhất,
+        /// phát hiệu ứng va chạm gốc (CollisionSFX) ở chỗ kẻ bị trúng, ghi chỗ trúng để hiệu ứng tan đặt đúng chỗ viên dừng
+        /// </summary>
+        void ProjHit(Game g, FxEvent f)
+        {
+            Shot best = null; double bd = 1e9;
+            foreach (var s in shots.Values)
+            {
+                if (JsMath.Atan2(s.Vy, s.Vx) != f.Dir) continue;
+                double d = (s.X - f.X) * (s.X - f.X) + (s.Y - f.Y) * (s.Y - f.Y); if (d < bd) { bd = d; best = s; }
+            }
+            if (best == null)
+                foreach (var pr in g.Projs)
+                {
+                    if (pr.Skill == null || JsMath.Atan2(pr.Vy, pr.Vx) != f.Dir) continue;
+                    var l0 = Of(pr.Skill.Id); if (l0 == null) continue;
+                    double d = (pr.X - f.X) * (pr.X - f.X) + (pr.Y - f.Y) * (pr.Y - f.Y); if (d >= bd) continue;
+                    bd = d; best = Track(pr);
+                }
+            if (best == null || bd > 64) return;
+            best.Hit = true; best.Hx = f.X; best.Hy = f.Y;
+            var en = First(Of(best.Skill), "hit"); var fx = en != null ? Get(en) : null;
+            if (fx != null) Spawn(fx, f.X, f.Y, Iso.Yaw(f.Dir), false, 0, null);
+        }
+
+        Shot Track(Projectile pr)
+        {
+            if (!shots.TryGetValue(pr.Id, out var s)) shots[pr.Id] = s = new Shot { Skill = pr.Skill.Id };
+            s.X = pr.X; s.Y = pr.Y; s.Vx = pr.Vx; s.Vy = pr.Vy; s.Left = pr.Left; s.Pierce = pr.Pierce; s.Seen = true;
+            return s;
+        }
 
         /// <summary>
         /// Một lần ra đòn của người khác người chơi có model người chơi (đấu thủ lôi đài, WorldView gọi khi số lần ra đòn đổi): hiệu ứng ra
@@ -274,6 +318,8 @@ namespace LacKiem.Runtime
             public bool Fly, Thick;
             /// <summary>Bẫy đang bám (Zone.Id), 0 là không</summary>
             public double Zone;
+            /// <summary>Đạn bay có tốc rơi (ZSpeed): tốc rơi (m mỗi giây), góc chúi mũi (độ)</summary>
+            public float Vz, Pitch;
         }
 
         readonly List<Live> lives = new List<Live>();
@@ -320,6 +366,7 @@ namespace LacKiem.Runtime
                 lv.Parts = BuildParts(fx, lv.Root, matAdd, matAlpha);
             }
             lv.T = 0; lv.Loop = loop; lv.Life = life; lv.X = x; lv.Y = y; lv.Yaw = yaw; lv.FollowPlayer = follow; lv.Up = 0; lv.FollowId = 0;
+            lv.Vz = 0; lv.Pitch = 0;
             lv.Proj = proj != null ? proj.Id : 0; lv.Seen = true; lv.Fly = proj != null; lv.Zone = 0;
             // Đầu sói của xung kích (lưới 3D) không phải mũi tên: chỉ to gấp đôi như mọi hiệu ứng, không dày thêm
             lv.Thick = proj != null && proj.Skill?.Kind == "bolt";
@@ -366,7 +413,7 @@ namespace LacKiem.Runtime
         void ClearAll()
         {
             for (int i = lives.Count - 1; i >= 0; i--) Kill(i);
-            queue.Clear(); actorQ.Clear(); rain.Clear(); hero = null; zoneNext.Clear();
+            queue.Clear(); actorQ.Clear(); rain.Clear(); shots.Clear(); hero = null; zoneNext.Clear();
         }
 
         void OnDestroy()
@@ -416,11 +463,14 @@ namespace LacKiem.Runtime
                 var fx = Get(rr.E); if (fx != null) Spawn(fx, rr.X, rr.Y, Iso.Yaw(pl.Dir), false, 0, null);
             }
 
-            // Hiệu ứng bám đạn
+            // Hiệu ứng bám đạn: ở độ cao bay của đạn gốc (Height), đạn có tốc rơi (ZSpeed: mưa tên Lưu Quang Tuyệt Ảnh) thì hạ dần và chúi mũi
             foreach (var lv in lives) if (lv.Proj != 0) lv.Seen = false;
+            foreach (var sh in shots.Values) sh.Seen = false;
             foreach (var pr in g.Projs)
             {
                 if (pr.Skill == null || pr.Delay > 0) continue;
+                var l = Of(pr.Skill.Id);
+                if (l != null && (First(l, "hit") != null || First(l, "vanish") != null)) Track(pr);
                 if (byProj.TryGetValue(pr.Id, out var lv))
                 {
                     lv.Seen = true;
@@ -430,15 +480,35 @@ namespace LacKiem.Runtime
                     lv.X = lv.Sim.x; lv.Y = lv.Sim.y; lv.Yaw = Iso.Yaw(Math.Atan2(pr.Vy, pr.Vx));
                     continue;
                 }
-                var l = Of(pr.Skill.Id);
                 if (l == null) continue;
                 foreach (var en in l)
                 {
                     if (en.Role != "fly") continue;
                     var fx = Get(en);
-                    if (fx != null) { var nl = Spawn(fx, pr.X, pr.Y, Iso.Yaw(Math.Atan2(pr.Vy, pr.Vx)), true, 0, pr); if (nl != null) { nl.Up = 0.8f; nl.Fly = true; } }
+                    if (fx != null)
+                    {
+                        var nl = Spawn(fx, pr.X, pr.Y, Iso.Yaw(Math.Atan2(pr.Vy, pr.Vx)), true, 0, pr);
+                        if (nl != null)
+                        {
+                            nl.Up = en.Height > 0 ? en.Height / 100f : en.Mis != 0 ? 0.1f : 0.8f; nl.Fly = true;
+                            if (en.ZSpeed != 0 && en.Speed > 0) { nl.Vz = en.ZSpeed * 18 / 100f; nl.Pitch = Mathf.Atan2(-en.ZSpeed, en.Speed) * Mathf.Rad2Deg; }
+                        }
+                    }
                     break;
                 }
+            }
+            // Đạn đã mất (trúng rồi dừng, hết quãng, chạm vách): hiệu ứng tan gốc (VanishSFX) ở chỗ viên dừng
+            gone.Clear();
+            foreach (var kv in shots) if (!kv.Value.Seen) gone.Add(kv.Key);
+            foreach (double id in gone)
+            {
+                var sh = shots[id]; shots.Remove(id);
+                var en = First(Of(sh.Skill), "vanish"); var fx = en != null ? Get(en) : null;
+                if (fx == null) continue;
+                double x = sh.X, y = sh.Y, v = Math.Sqrt(sh.Vx * sh.Vx + sh.Vy * sh.Vy);
+                if (sh.Hit && !sh.Pierce) { x = sh.Hx; y = sh.Hy; }
+                else if (v > 1e-6 && sh.Left <= v * (dt + 0.1) * 1.5) { x += sh.Vx / v * sh.Left; y += sh.Vy / v * sh.Left; }
+                Spawn(fx, x, y, Iso.Yaw(Math.Atan2(sh.Vy, sh.Vx)), false, 0, null);
             }
 
             // Bẫy đang nằm chờ (Đường Môn): mỗi bẫy giữ hình riêng của nó (vai "fly", đạn bẫy đứng yên của JX2) lặp tại chỗ tới khi bị kích
@@ -488,14 +558,17 @@ namespace LacKiem.Runtime
             }
             else if (zoneNext.Count > 0) zoneNext.Clear();
 
+            float tdt = dt;
             for (int i = lives.Count - 1; i >= 0; i--)
             {
                 var lv = lives[i];
-                lv.T += dt * 1000;
+                lv.T += tdt * 1000;
                 bool done = lv.Proj != 0 || lv.Zone != 0 ? !lv.Seen : lv.Loop ? lv.T >= lv.Life * 1000 : lv.T >= lv.Fx.Duration;
                 if (done) { Kill(i); continue; }
                 if (lv.FollowPlayer) { lv.X = pl.X; lv.Y = pl.Y; }
                 else if (lv.FollowId != 0) { var who = ActorOf(g, lv.FollowId); if (who != null) { lv.X = who.X; lv.Y = who.Y; } }
+                // Tốc rơi: hạ tới sát đất rồi thôi chúi mũi
+                if (lv.Vz != 0) { lv.Up += lv.Vz * tdt; if (lv.Up <= 0.05f) { lv.Up = 0.05f; lv.Vz = 0; lv.Pitch = 0; } }
                 Pose(lv);
             }
         }
@@ -534,8 +607,8 @@ namespace LacKiem.Runtime
             // Model gốc nhìn về -Z: quay thêm nửa vòng để hướng trước của hiệu ứng trùng hướng mặt của người tung
             var facing = Iso.Tilt * Quaternion.AngleAxis(lv.Yaw + 180 + fx.Spin * lv.T * 0.001f * Mathf.Rad2Deg, Vector3.up);
             // Hiệu ứng đạn bay của JX2 dựng dọc trục +Y (đầu mũi tên ở +Y, đuôi kéo về -Y); engine gốc đặt trục đó theo hướng bay, nên
-            // nằm ngang theo hướng trước của hiệu ứng (-Z trước khi quay nửa vòng) thay vì dựng đứng
-            if (lv.Proj != 0 || lv.Fly) facing *= Quaternion.Euler(-90, 0, 0);
+            // nằm ngang theo hướng trước của hiệu ứng (-Z trước khi quay nửa vòng) thay vì dựng đứng; đạn đang rơi chúi mũi xuống Pitch độ
+            if (lv.Proj != 0 || lv.Fly) facing *= Quaternion.Euler(-lv.Pitch, 0, 0) * Quaternion.Euler(-90, 0, 0);
             root.SetPositionAndRotation(w + Iso.Tilt * (Vector3.up * (lv.Up * 100 * unit)), facing);
             // Chủ dự án 22/12/2026: hiệu ứng gốc to gấp đôi; đạn bay dày gấp đôi nữa (bề ngang và bề dày, không đổi chiều dài theo hướng bay)
             root.localScale = lv.Thick ? new Vector3(unit * SIZE * THICK, unit * SIZE, unit * SIZE * THICK) : Vector3.one * (unit * SIZE);
