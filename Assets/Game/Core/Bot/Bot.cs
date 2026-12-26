@@ -326,6 +326,8 @@ namespace LacKiem.Bot
             // Auto trong game không đụng tới đồ: không mặc, không phân giải (chủ dự án chốt ở trang "Duyệt bộ đồ JX2" 22/12/2026); chỉ sim
             // (AutoQuest bật) còn tự thay đồ để đo nhịp lên cấp như người chơi có thay đồ
             if (f.AutoEquip && !Simple && !Hunt && g.Rev != pearlRev) { pearlRev = g.Rev; if (g.PearlWhy() == null) PearlUp(); }
+            // Vật phẩm danh vọng ba phe: dùng khi phe đã mở (Game.DvUseWhy)
+            if (DvOn() && !Simple && !Hunt && g.Rev != dvRev) { dvRev = g.Rev; foreach (var id in DanhVong.GOODS) for (int k = 0; k < 1000 && g.UseGoodsWhy(id) == null; k++) g.UseGoods(id); }
             if (c.Bag.Count == 0 || Simple || Hunt) return;
             // Chỉ so đồ lại khi túi hoặc chỉ số đổi (g.rev tăng), không làm mỗi nhịp
             if (f.AutoEquip && g.Rev != equipRev)
@@ -347,7 +349,7 @@ namespace LacKiem.Bot
             }
         }
 
-        double pearlRev = -1;
+        double pearlRev = -1, dvRev = -1;
         /// <summary>
         /// Thương Hải Châu theo cùng luật thay đồ của sim (chỉ khi AutoEquip, mỗi lần một việc, qua lệnh công khai): giám định viên cấp cao
         /// trước, đeo châu cấp cao nhất hợp luật vào ô trống (chỉ đổi được trong kiểu Luyện Công), Tráp sắp đầy thì tách viên cấp thấp nhất
@@ -396,7 +398,11 @@ namespace LacKiem.Bot
             G.Log("Auto bỏ qua nhiệm vụ \"" + (Quests.QUEST[id]?.Name ?? id) + "\" trong phiên này: " + why + ".", "bot");
         }
         /// <summary>Auto có làm nhiệm vụ này không: dòng cốt truyện, thế giới theo công tắc SideQuests; nhiệm vụ đã bỏ qua thì thôi</summary>
-        bool Wanted(string id) { if (questSkip.Contains(id)) return false; var q = Quests.QUEST[id]; return q != null && World.QuestOpen(q) && (Cfg.SideQuests || !Quests.IsSide(q)); }
+        bool Wanted(string id) { if (questSkip.Contains(id)) return false; var q = Quests.QUEST[id]; return q != null && World.QuestOpen(q) && (Cfg.SideQuests || !Quests.IsSide(q)) && (!DanhVong.Is(q) || DvOn()); }
+        /// <summary>Công tắc việc danh vọng ba phe (BotCfg.DvJobs)</summary>
+        bool DvOn() => Cfg.DvJobs;
+        /// <summary>Việc danh vọng auto muốn nhận lúc này: nhận được, dữ liệu làm được, mọi bước đánh quái vừa sức (như việc thế giới)</summary>
+        bool DvWanted(QuestDef q) => DvOn() && !questSkip.Contains(q.Id) && G.CanAccept(q.Id) && DataOk(q) && FitsNow(q);
         /// <summary>Nhiệm vụ đang làm mà auto theo: chính tuyến trước, rồi cốt truyện, thế giới</summary>
         List<string> Active()
         {
@@ -435,7 +441,8 @@ namespace LacKiem.Bot
                     if (!m.Camps.Exists(x => x.Mob == s.Mob)) { SkipQuest(id, md.Name + " không ở " + m.Name); continue; }
                     if (camps(s.Mob)) return new Goal { Map = s.Map, Mob = s.Mob, Label = label, Quest = id }; continue;
                 }
-                if ((s.Kind == "defend" || s.Kind == "elite") && !camps(s.Mob)) continue;
+                // Thủ lĩnh ở map không có bãi quái (Thiên Âm Thánh Địa của việc danh vọng): hiện ra theo cấp nhân vật, không cần bãi của khuôn
+                if ((s.Kind == "defend" || s.Kind == "elite") && !(s.Kind == "elite" && m.Camps.Count == 0) && !camps(s.Mob)) continue;
                 // Thủ lĩnh: thua rồi thì đợi mạnh hơn hoặc 25 phút sau mới thử lại, như boss
                 if (s.Kind == "elite" && !BossOk(s.Obj, (m.Camps.Find(x => x.Mob == s.Mob)?.Lvl ?? 0) + 1)) continue;
                 if (s.Near == "boss" && m.Boss != null && !BossOk(m.Boss.Mob, m.Boss.Lvl)) continue;
@@ -495,6 +502,7 @@ namespace LacKiem.Bot
                 else if (m == null) bad = "không có map " + s.Map;
                 else if (s.Kind == "reach" || s.Kind == "interact") continue;
                 else if (md == null) bad = "không có quái " + s.Mob;
+                else if (s.Kind == "elite" && m.Camps.Count == 0) continue;
                 else if (md.Boss == true ? m.Boss?.Mob != s.Mob : !m.Camps.Exists(x => x.Mob == s.Mob)) bad = md.Name + " không ở " + m.Name;
                 if (bad != null) break;
             }
@@ -510,6 +518,7 @@ namespace LacKiem.Bot
                 if (string.IsNullOrEmpty(s.Mob) || string.IsNullOrEmpty(s.Map)) continue; var m = World.MAP[s.Map]; var md = World.MOBS[s.Mob];
                 if (m == null || md == null || s.Kind == "reach" || s.Kind == "interact") continue;
                 if (md.Boss == true) { if (m.Boss == null || m.Boss.Lvl > G.C.Lvl + 1) return false; continue; }
+                if (s.Kind == "elite" && m.Camps.Count == 0) continue;
                 if (!m.Camps.Exists(x => x.Mob == s.Mob && x.Lvl <= mx)) return false;
             }
             return true;
@@ -547,6 +556,8 @@ namespace LacKiem.Bot
             foreach (var id in act) if (g.QuestReady(id) && pick(0, id, Quests.ToOf(Quests.QUEST[id]))) { hit = true; break; }
             if (!hit) foreach (var id in act) { var s = g.Qstep(id); if ((s?.Kind == "talk" || s?.Kind == "give") && pick(1, id, s.Npc)) { hit = true; break; } }
             if (!hit) foreach (var q in Quests.QUESTS) if (!Quests.IsSide(q) && !questSkip.Contains(q.Id) && g.CanAccept(q.Id) && pick(2, q.Id, q.Giver)) { hit = true; break; }
+            // Việc danh vọng ba phe (không nằm trong Quests.QUESTS): nhận khi đang ở thành hay hết việc ngoài bãi, như việc thế giới
+            if (!hit && DvOn() && g.C.Lvl >= DanhVong.LVL && (g.Town || QuestGoal() == null)) foreach (var q in DanhVong.QUESTS) if (DvWanted(q) && pick(2, q.Id, q.Giver)) { hit = true; break; }
             // Ngoài bãi, lần dò trước không thấy việc nào để nhận thì SIDE_SCAN giây sau mới dò lại (dò cả trăm nhiệm vụ mỗi 0,1 giây là phí)
             if (!hit && Cfg.SideQuests && (g.Town || (g.C.Clock >= sideScanAt && QuestGoal() == null)) && SideCount() < SIDE_MAX)
             {
@@ -566,7 +577,7 @@ namespace LacKiem.Bot
         void WatchSide(double dt)
         {
             var go = QuestGoal(); var id = go?.Quest; var st = id != null ? G.C.Quests[id] : null;
-            if (st == null || !Quests.IsSide(Quests.QUEST[id])) { watchId = null; return; }
+            if (st == null || !(Quests.IsSide(Quests.QUEST[id]) || DanhVong.Is(Quests.QUEST[id]))) { watchId = null; return; }
             // Đang chờ boss mọc lại thì không tính là dậm chân
             if (go.Boss && G.BossReadyIn(go.Mob) > 0) return;
             if (id != watchId || st.Step != watchStep || st.N != watchN) { watchId = id; watchStep = st.Step; watchN = st.N; watchT = 0; return; }

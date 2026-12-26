@@ -113,7 +113,7 @@ Chỉ nhận được khi danh vọng phe đó đã mở **[S]**. Mỗi lần tr
 
 1. **NPC đứng ở Đại Lý phủ** (jx400, thành gần Thất Lạc Nhai): Thiên Khải-Tiêu Đầu, Đạp vân-Lục Phiến Môn, Lâm Gia Thành-người giàu, Trư Tiểu Bạch. Tiền lệ: hai NPC Văn Sức của Võ Lâm Minh (map có quái) đứng ở Đại Lý phủ (`VanSuc.NPC_MAP`). Bách Hiểu Sinh của việc 345, 346, 349, 350 là Võ Lâm Minh trưởng lão Bách Hiểu Sinh đã có ở Đại Lý phủ.
 2. **Người ở Thiên Âm Thánh Địa và Bộ lạc Vương Kỳ** (Đồng Mã Quán, Quách Tĩnh An, Viên Thông Đại Sư, Tiêu Thiên Hựu) không dựng thành NPC: việc giao gói hàng là bước "tới nơi" mang tên người đó trên map của họ. Gói hàng không thành món hàng.
-3. **Quái gọi bằng vật phẩm** (Khâm Phạm Triều Đình, Kiều Dương) và Thiên Âm ác Đồ là thủ lĩnh hiện ra khi tới gần chỗ của bước ở Thiên Âm Thánh Địa (map không có bãi quái), khuôn Thiên Âm Sát Thủ (`jxm_709`, model 天阴杀手; server dùng 杀手10), cấp nhân vật + 2. Không có vật phẩm Hành Tiêu, Dạ Minh Châu.
+3. **Quái gọi bằng vật phẩm** (Khâm Phạm Triều Đình, Kiều Dương) và Thiên Âm ác Đồ là thủ lĩnh hiện ra khi tới gần chỗ của bước ở Thiên Âm Thánh Địa (map không có bãi quái), khuôn Thiên Âm Thích Khách (`jxm_2261`, mang đúng model 杀手10 của ba mẫu server), cấp nhân vật + 2. Không có vật phẩm Hành Tiêu, Dạ Minh Châu.
 4. **Thu vật** (Phong Tín Tử nở rộ, Biện Lôi) là vật điều tra trên map, đứng sát một giây là thu; không mô phỏng thời gian chờ mọc lại của bụi.
 5. **Dạ yến** gặp ba người theo thứ tự Biện Kinh, Tuyền Châu, Thành Đô (server nhận theo thứ tự nào cũng được).
 6. **Mốc mức** theo VNG và tiệm (13.000, 24.000), trần 40.000; không theo bảng engine 12.000, 20.000.
@@ -147,7 +147,7 @@ Chỉ nhận được khi danh vọng phe đó đã mở **[S]**. Mỗi lần tr
 - Bộ Khổng Tước Minh Vương ở ba tiệm (40.000 danh vọng): chờ phần Thời trang thêm loại hàng ngoại trang vào `UL_SHOPS`.
 - Uẩn linh cấp 8 (tiệm Long Môn 3115) vẫn không có nguồn.
 - Nguồn Tinh Hoa khác trên server và VNG (Khiêu Chiến Lệnh, code Thái Nhất Lệnh, sự kiện Thánh Hỏa Đàn, đua top) là sự kiện, không làm.
-- Model riêng của Thiên Khải (天王副帮主), Lâm Gia Thành (赵佶), Trư Tiểu Bạch (小白公猪): có trong client, chưa nhập; tạm dùng model gần.
+- Model NPC theo NpcResType của mẫu server: Đạp Vân (素还真) và Lâm Gia Thành (赵佶, passby 014a) đúng model; Thiên Khải (天王副帮主: lưới passby 023a, texture 023b) chưa nhập nên dùng 天王帮主 cùng lưới, texture 023a **[Đ]**; Trư Tiểu Bạch (小白公猪, enemy 222) có trong client, chưa nhập, tạm dùng heo rừng. Nhập hai model này cần Unity (`Jx2NpcImport`), để vòng D4.
 - Câu chữ game tự viết: dòng "Chưa mở" ở bảng Nhân vật, nhãn nút Giới thiệu, Cửa hàng, dòng đếm tuần, câu ở mục Danh vọng của Tủ áo. Chờ agent thiết kế (prompt `giao-dien/prompt-danh-vong.md`).
 
 ## 8. Lộ trình
@@ -158,9 +158,11 @@ Chỉ nhận được khi danh vọng phe đó đã mở **[S]**. Mỗi lần tr
 | D1 | Dữ liệu và lệnh: `Data/DanhVong.cs` (ba phe, mức, NPC, 26 việc), `Sim/Game.DanhVong.cs` (đọc, cộng, mở danh vọng, nhận, trả việc lặp, dùng vật phẩm), móc vào `Game.CanAccept`, `Game.TurnIn`, `Quests`, `World.NPCS`; tiệm 3074–3076 tự mở; test |
 | D2 | Giao diện: tấm NPC phe, bảng Nhân vật, Tủ áo, sáu vật phẩm danh vọng (món hàng, icon), Túi cao thủ ra vật phẩm +10; prompt cho agent thiết kế |
 | D3 | Auto (`DvJobs`), thủ lĩnh ở map không bãi; test auto; sim 7 giờ và 64 giờ trước, sau |
-| D4 | Model NPC phe (nhập bằng Unity khi máy rảnh) |
+| D4 | Model Thiên Khải (天王副帮主, khóa `passby_023_023a_023b`) và Trư Tiểu Bạch (小白公猪, `enemy\222`): thêm hai kiểu hiển thị vào danh sách nhập của `gen_npcs.py` (như `PETS`), chạy lại, rồi nhập bằng `Tools/WebBuild/unity-bw.sh … -executeMethod LacKiem.EditorTools.Jx2NpcImport.Import -jx2npc-keys <khóa>` ở bản sao LacKiem-b theo luật RAM; đổi `Look.Model` trong `DanhVong.NPCS`. Chưa làm |
 
 ## 9. Trạng thái
 
 - D0 tài liệu (88ee306), D1 dữ liệu, lệnh, nhiệm vụ, vật phẩm, nguồn ở Túi cao thủ (a74da39): `Data/DanhVong.cs`, `Sim/Game.DanhVong.cs`, test `DanhVongTests`; icon sáu vật phẩm ở ô 125–129 của atlas goods-icons (`gen_goods.py`), Tín Vật Tụ Bảo Trai chung ô 70.
 - D2 giao diện: tấm NPC phe (`HudDanhVong.cs`, vai `danhvong`: lời chào, mức, tình trạng việc ngày và tuần như `pop_get_state`, nút giới thiệu, nút Cửa hàng mở Tủ áo đúng mục), ba hàng danh vọng phe ở bảng Nhân vật (chạm thì hiện bảng mức), quà của việc danh vọng ở bảng Thế Giới (kinh nghiệm, danh vọng phe), câu mục Danh vọng ở Tủ áo; prompt `giao-dien/prompt-danh-vong.md`. Chưa chụp DevShot (chưa mở Unity).
+- D2 đã push ở 1a9660a.
+- D3 auto: `BotCfg.DvJobs` (mặc định bật, save cũ không có công tắc thì bật như `SectJobs`); `Bot.Wanted` chặn việc danh vọng khi tắt, `TownQuest` nhận việc danh vọng (không nằm trong `Quests.QUESTS`) khi đang ở thành hay hết việc ngoài bãi, chỉ việc vừa sức (`DataOk`, `FitsNow`); thủ lĩnh ở map không có bãi quái đánh được (`QuestGoalNow`, `DataOk`, `FitsNow`); việc danh vọng mãi không nhích thì bỏ trong phiên như việc thế giới (`WatchSide`); auto dùng vật phẩm danh vọng khi phe đã mở. Test `DanhVongTests.AutoLamViecDanhVong`: auto cấp 90 tự làm chuỗi Thiên Hành Tiêu Cục (gồm thủ lĩnh ở Thiên Âm Thánh Địa) và việc ngày Báo bình an; tắt công tắc thì không nhận. Nhân vật thử không đồ chết trước Thiên Âm ác Đồ cấp 92 và cả quái cấp 85 của Thất Lạc Nhai, auto lui về bãi dễ hơn như thường: độ khó để nguyên. Khuôn thủ lĩnh đổi sang Thiên Âm Thích Khách (model 杀手10 của server), Lâm Gia Thành dùng đúng model 赵佶, Thiên Khải dùng 天王帮主 cùng lưới.

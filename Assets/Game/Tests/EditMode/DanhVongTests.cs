@@ -155,6 +155,32 @@ namespace LacKiem.Tests
             Assert.IsTrue(g.QuestReady("dv367"), "thu đủ 10 Biện Lôi");
         }
 
+        /// <summary>Auto (AutoQuest như sim) với DvJobs: tự nhận, làm chuỗi dẫn nhập Thiên Hành Tiêu Cục (gồm thủ lĩnh ở Thiên Âm Thánh Địa), rồi việc ngày</summary>
+        [Test]
+        public void AutoLamViecDanhVong()
+        {
+            var g = NewGame(90); var c = g.C; c.Bot.SideQuests = false; c.Bot.SectJobs = false; c.Bot.DvJobs = true;
+            // Hai phe kia coi như đã làm chuỗi, để auto chỉ làm Thiên Hành Tiêu Cục cho nhanh
+            foreach (int f in new[] { 1, 2 }) foreach (var q in DanhVong.Intro(f)) c.Qdone.Add(q.Id);
+            Stand(g, DanhVong.NPC_TK); var b = new LacKiem.Bot.Bot(g); b.Start(); int stuck = 0;
+            for (int i = 0; i < 72000 * 2 && !(g.DvOpen(0) && g.DvDoneToday("dv359")); i++)
+            {
+                g.Tick(DT); b.Tick(DT);
+                foreach (var e in g.Events) { b.OnEvent(e); if (e is LogEvent l && l.Text.StartsWith("Bị kẹt", StringComparison.Ordinal)) stuck++; }
+                g.Events.Clear();
+                // Nhân vật thử không có đồ, chết cả với quái cấp 85: giữ đầy máu để chỉ thử luồng việc của auto (độ khó của thủ lĩnh để nguyên)
+                if (!g.Dead) g.Player.Hp = g.Player.St.HpMax;
+            }
+            Assert.IsTrue(g.DvOpen(0), "auto chưa mở danh vọng Thiên Hành Tiêu Cục (đang: " + b.Status + ", đã trả: " + string.Join(" ", c.Qdone.Where(x => x.StartsWith("dv"))) + ")");
+            Assert.IsTrue(g.DvDoneToday("dv359"), "auto chưa làm việc ngày Báo bình an (đang: " + b.Status + ")");
+            Assert.AreEqual(0, stuck, "auto bị kẹt");
+            // Tắt công tắc thì không nhận việc danh vọng
+            var g2 = NewGame(90); g2.C.Bot.SideQuests = false; g2.C.Bot.SectJobs = false; g2.C.Bot.DvJobs = false; Stand(g2, DanhVong.NPC_TK);
+            var b2 = new LacKiem.Bot.Bot(g2); b2.Start();
+            for (int i = 0; i < 72000 / 6; i++) { g2.Tick(DT); b2.Tick(DT); foreach (var e in g2.Events) b2.OnEvent(e); g2.Events.Clear(); }
+            Assert.IsFalse(g2.C.Quests.Has("dv344") || g2.IsDone("dv344"), "tắt công tắc mà auto vẫn nhận việc danh vọng");
+        }
+
         [Test]
         public void VatPhamDanhVong()
         {

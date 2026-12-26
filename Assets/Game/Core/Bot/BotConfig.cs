@@ -24,6 +24,11 @@ namespace LacKiem.Bot
         /// <summary>Tự nhận và làm nhiệm vụ sư môn ở sứ giả môn phái (nhiem-vu-v2.md mục 6) khi đã nhập môn; tắt thì auto không đụng tới việc sư môn</summary>
         public bool SectJobs;
         /// <summary>
+        /// Tự làm việc danh vọng ba phe (docs/thiet-ke/danh-vong.md mục 5): chuỗi dẫn nhập ở NPC phe từ cấp 80, ba việc ngày, việc tuần khi phe
+        /// đã mở, chỉ khi vừa sức; dùng vật phẩm danh vọng khi phe đã mở. Tắt thì auto không đụng tới việc danh vọng
+        /// </summary>
+        public bool DvJobs;
+        /// <summary>
         /// Auto tự làm việc ngoài đánh quái: nhiệm vụ mọi dòng, truy nã, bái sư, về thành mua thuốc, bán đồ, sửa đồ, đổi bãi theo cấp.
         /// Chủ dự án chốt 19/12/2026: trong game auto CHỈ tự đánh quái quanh chỗ bật và nhặt đồ, nhiệm vụ làm bằng tay, nên mặc định tắt
         /// và không có công tắc trong Cài đặt. Sim bật lên (Chars.SimChar) để đo nhịp độ cả chương như trước.
@@ -41,7 +46,7 @@ namespace LacKiem.Bot
             Map = "", Boss = true, Elite = true, Dodge = true, Kite = true, LvlOver = 1, Pull = 2, Skills = new JsMap<bool>(),
             HpAt = 0.6, MpAt = 0.25, PotMin = 2, PotBuy = 30, ReviveHere = false,
             PickQ = 0, PickGold = true, SellQ = 0, BreakQ = 2, AutoEquip = true, EnhanceTo = 7, RepairAt = 0.2,
-            Attr = true, SkillUp = true, AutoSect = "", AutoBranch = "", SideQuests = true, SectJobs = true, AutoQuest = false,
+            Attr = true, SkillUp = true, AutoSect = "", AutoBranch = "", SideQuests = true, SectJobs = true, DvJobs = true, AutoQuest = false,
         };
 
         /// <summary>Bán kính (ô) quanh chỗ bật auto mà auto tìm quái khi chỉ đánh và nhặt (AutoQuest tắt)</summary>

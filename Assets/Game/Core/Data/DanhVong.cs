@@ -84,14 +84,15 @@ namespace LacKiem.Data
         public const string SAY_DONE = "Nhiệm vụ hoàn thành!";
 
         /// <summary>
-        /// Bốn NPC ở Đại Lý phủ [Đ] (chỗ đứng ở server: Thất Lạc Nhai 6300, yp/vn/server_start.lua, autoexec.lua). Model: Đạp Vân là 素还真 như
-        /// server; Thiên Khải (天王副帮主), Lâm Gia Thành (赵佶), Trư Tiểu Bạch (小白公猪) chưa nhập nên tạm dùng Tiêu sư, chủ cầm đồ, heo rừng
+        /// Bốn NPC ở Đại Lý phủ [Đ] (chỗ đứng ở server: Thất Lạc Nhai 6300, yp/vn/server_start.lua, autoexec.lua). Model theo NpcResType của mẫu
+        /// server (npcs.txt): Đạp Vân 素还真 (passby 015b), Lâm Gia Thành 赵佶 (passby 014a); Thiên Khải 天王副帮主 (lưới passby 023a, texture 023b)
+        /// chưa nhập nên dùng 天王帮主 cùng lưới, texture 023a [Đ]; Trư Tiểu Bạch 小白公猪 (enemy 222) chưa nhập nên tạm dùng heo rừng
         /// </summary>
         public static readonly List<NpcDef> NPCS = new List<NpcDef>
         {
-            new NpcDef { Id = NPC_TK, Name = "Thiên Khải-Tiêu Đầu", Role = ROLE, Map = NPC_MAP, X = 138.5, Y = 97.5, Look = new Look { Body = "human", Model = "jx2:passby_036_036_036a:60", Scale = 1.05 }, Hint = "Danh vọng Thiên Hành Tiêu Cục" }, // 天启
+            new NpcDef { Id = NPC_TK, Name = "Thiên Khải-Tiêu Đầu", Role = ROLE, Map = NPC_MAP, X = 138.5, Y = 97.5, Look = new Look { Body = "human", Model = "jx2:passby_023_023a_023a:60", Scale = 1 }, Hint = "Danh vọng Thiên Hành Tiêu Cục" }, // 天启
             new NpcDef { Id = NPC_DV, Name = "Đạp vân-Lục Phiến Môn", Role = ROLE, Map = NPC_MAP, X = 142.5, Y = 97.5, Look = new Look { Body = "human", Model = "jx2:passby_015_015_015b:60", Scale = 1 }, Hint = "Danh vọng Lục Phiến Môn" }, // 踏云
-            new NpcDef { Id = NPC_LGT, Name = "Lâm Gia Thành-người giàu", Role = ROLE, Map = NPC_MAP, X = 146.5, Y = 97.5, Look = new Look { Body = "human", Model = "jx2:passby_008_008_008a:60", Scale = 1 }, Hint = "Danh vọng Tụ Bảo Trai" }, // 林嘉诚
+            new NpcDef { Id = NPC_LGT, Name = "Lâm Gia Thành-người giàu", Role = ROLE, Map = NPC_MAP, X = 146.5, Y = 97.5, Look = new Look { Body = "human", Model = "jx2:passby_014_014_014a:60", Scale = 1 }, Hint = "Danh vọng Tụ Bảo Trai" }, // 林嘉诚
             new NpcDef { Id = NPC_TTB, Name = "Trư Tiểu Bạch", Role = null, Map = NPC_MAP, X = 148.5, Y = 99.5, Look = new Look { Body = "beast", Model = "jx2:enemy_075_075_075a:70", Scale = 0.7 } }, // 小白公猪
         };
         /// <summary>NPC của tính năng này (việc sư môn không chọn làm người nhận thư, để chuỗi ngẫu nhiên của sim không đổi)</summary>
@@ -106,10 +107,10 @@ namespace LacKiem.Data
         /// <summary>Map: Thất Lạc Nhai, Thiên Âm Thánh Địa, Hưng Khánh, Quỳnh Kết, Thiên Long Tự, Bộ lạc Vương Kỳ</summary>
         const string TLN = "jx6300", TATD = "jx6400", HK = "jx6200", QK = "jx6100", TLT = "jx6000", VK = "jx600";
         /// <summary>
-        /// Khuôn thủ lĩnh hiện ra ở Thiên Âm Thánh Địa (Thiên Âm ác Đồ, Khâm Phạm Triều Đình, Kiều Dương; server: mẫu 杀手10, 800.000 sinh lực) [Đ]:
-        /// Thiên Âm Sát Thủ (天阴杀手) đã có model
+        /// Khuôn thủ lĩnh hiện ra ở Thiên Âm Thánh Địa (Thiên Âm ác Đồ, Khâm Phạm Triều Đình, Kiều Dương; server: mẫu TXBJ_TYET, LSM_CTQF, LSM_QY,
+        /// kiểu hiển thị 杀手10, 800.000 sinh lực) [Đ]: Thiên Âm Thích Khách, quái game mang đúng model của 杀手10 (enemy 024b)
         /// </summary>
-        public const string ELITE_MOB = "jxm_709";
+        public const string ELITE_MOB = "jxm_2261";
         public const string NAME_TIEU_KY = "Thiên Âm ác Đồ", NAME_KHAM_PHAM = "Khâm Phạm Triều Đình", NAME_KIEU_DUONG = "Kiều Dương";
 
         static QuestStep Talk(string npc, string say = null) => new QuestStep { Kind = "talk", Npc = npc, Need = 1, Say = say };
