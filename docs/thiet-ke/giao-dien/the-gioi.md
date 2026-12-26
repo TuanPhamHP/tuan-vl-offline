@@ -199,6 +199,7 @@ Nguồn: Figma AI (GPT Flare) ngày 25/12/2026, hai ảnh `goc/tranh-dau.png` v�
 - Việc thế giới JX2 chưa có dữ liệu nên Phụ tuyến đang trống.
 - Trang bị Tướng Quân và Nguyên Soái của JX2 dùng chung một icon, hai ô nhìn giống nhau, chỉ khác viền.
 - Tranh tiền (Đồng) và tinh thiết chưa có (cùng mục Chưa chốt của `tranh-trang-bi.md`), nên phần thưởng tiền và tinh thiết của tab Nhiệm vụ đang ghi bằng một dòng chữ dưới hàng ô quà.
+- **Boss sư môn ở tab Hoạt động** (chủ dự án yêu cầu 26/12/2026, agent code dựng): tab con thứ chín, sau Kiếm Đãng (`QuestsPanel.HoatDong.cs`, `H_BSM`). Tranh đầu đang mượn tranh Boss thế giới (`boss`), lời dẫn là bản tạm của agent code (`BSM_INTRO`): cần agent thiết kế vẽ tranh `boss_su_mon` và viết lại lời dẫn theo giọng các thẻ khác. Các dòng: Cao thủ (bảy boss, map), Giờ ra, Báo danh (Đặc sứ Võ Lâm ở Dương Châu, điều kiện), Hôm nay; quà đội hạ boss và Túi cao thủ, Túi tùy thân đọc từ `BossSuMon`; nút Tới nơi đưa tới Đặc sứ khi chưa báo danh, tới map boss cùng phái khi boss đang ra.
 
 ### 8b. Năm phó bản ở tab Hoạt động (agent code dựng, agent thiết kế bổ sung 26/12/2026)
 

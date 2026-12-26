@@ -21,6 +21,8 @@ namespace LacKiem.Runtime.UI
     public sealed partial class QuestsPanel
     {
         public const int H_BOSS = 0, H_TK = 1, H_CT = 2;
+        /// <summary>Boss sư môn (chủ dự án 26/12/2026), đứng sau năm phó bản (QuestsPanel.PhoBan.cs, H_VKT tới H_YV)</summary>
+        public const int H_BSM = 8;
         /// <summary>Tranh đầu (Resources/Ui/TheGioi) và chỗ neo dọc khi phủ kín bề ngang (mục 7 của tài liệu), tên hoạt động, lời dẫn</summary>
         static readonly string[] HD_ART = { "boss", "tang_kiem", "chien_truong" };
         static readonly float[] HD_ANCHOR = { 14, 38, 8 };
@@ -107,13 +109,14 @@ namespace LacKiem.Runtime.UI
         {
             int i = Mathf.Clamp(SubOf[T_HD], 0, HD_SUBS.Length - 1); bool pb = IsPb(i);
             var st = HdState(g, i); hdKey = HdKeyOf(g, st); hdSec = Math.Floor(g.C.Epoch / 1000);
-            var rows = pb ? PbRows(g, i) : i == H_BOSS ? BossRows(g) : i == H_TK ? TkRows(g) : CtRows(g);
-            var groups = pb ? PbGifts(g, i) : i == H_BOSS ? BossGifts(g) : i == H_TK ? TkGifts(g) : CtGifts(g);
+            var rows = pb ? PbRows(g, i) : i == H_BOSS ? BossRows(g) : i == H_TK ? TkRows(g) : i == H_BSM ? BsmRows(g) : CtRows(g);
+            var groups = pb ? PbGifts(g, i) : i == H_BOSS ? BossGifts(g) : i == H_TK ? TkGifts(g) : i == H_BSM ? BsmGifts(g) : CtGifts(g);
 
             var sc = ScrollBox(); detSc = sc;
-            sc.Add(pb ? Banner(PbName(PbId(i)), PbArt(PbId(i)), PbAnchor(PbId(i)), d.Banner, st) : Banner(HD_NAME[i], HD_ART[i], HD_ANCHOR[i], d.Banner, st));
+            sc.Add(pb ? Banner(PbName(PbId(i)), PbArt(PbId(i)), PbAnchor(PbId(i)), d.Banner, st) : i == H_BSM ? Banner(BSM_NAME, BSM_ART, HD_ANCHOR[H_BOSS], d.Banner, st)
+                : Banner(HD_NAME[i], HD_ART[i], HD_ANCHOR[i], d.Banner, st));
             var body = GearUi.El(); body.style.paddingLeft = body.style.paddingRight = tall ? d.Pad : d.Pad + 14; body.style.paddingTop = sheet ? 8 : 14; body.style.paddingBottom = d.Pad;
-            var intro = Lbl(pb ? PbIntro(PbId(i)) : HD_INTRO[i], d.FText + (sheet ? 0 : 1), Theme.TX2); intro.style.marginBottom = sheet ? 4 : 8;
+            var intro = Lbl(pb ? PbIntro(PbId(i)) : i == H_BSM ? BSM_INTRO : HD_INTRO[i], d.FText + (sheet ? 0 : 1), Theme.TX2); intro.style.marginBottom = sheet ? 4 : 8;
             if (tall)
             {
                 // Màn dọc: mô tả, dòng đầu, quà, các dòng còn lại
@@ -205,7 +208,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Khóa dựng lại: chấm đỏ các hoạt động, Sự Kiện và trạng thái hoạt động đang xem (không gồm đồng hồ)</summary>
         static string HdKeyOf(Game g, HdSt st) => (BossDot(g) ? "1" : "0") + (TkDot(g) ? "1" : "0") + (SkDot(g) ? "1" : "0") + (st?.Key ?? "");
 
-        HdSt HdState(Game g, int i) => IsPb(i) ? PbSt(g, i) : i == H_BOSS ? BossSt(g) : i == H_TK ? TkSt(g) : CtSt(g);
+        HdSt HdState(Game g, int i) => IsPb(i) ? PbSt(g, i) : i == H_BOSS ? BossSt(g) : i == H_TK ? TkSt(g) : i == H_BSM ? BsmSt(g) : CtSt(g);
 
         /// <summary>Boss thế giới có chấm: boss đang ra mà người chơi đủ điều kiện, hoặc còn hộp, rương mở được</summary>
         static bool BossDot(Game g) => (g.Wb != null && g.Wb.Status == "live" && g.WbAutoWhy() == null) || g.WbCanBox || g.WbCanBig;
@@ -315,6 +318,86 @@ namespace LacKiem.Runtime.UI
             var idx = new Dictionary<WbAward, int>(); for (int k = 0; k < list.Length; k++) idx[list[k]] = k;
             l.Sort((a, b) => Q(a) != Q(b) ? Q(b) - Q(a) : a.W != b.W ? a.W.CompareTo(b.W) : idx[a] - idx[b]);
             return l;
+        }
+
+        /* =================== Boss sư môn =================== */
+
+        /// <summary>Tên, tranh đầu (tạm dùng tranh Boss thế giới) và lời dẫn tạm của Boss sư môn; tranh riêng, lời dẫn chờ agent thiết kế (giao-dien/the-gioi.md mục 8)</summary>
+        const string BSM_NAME = "Boss sư môn", BSM_ART = "boss";
+        const string BSM_INTRO = "Mỗi ngày hai lần, bảy cao thủ của các đại phái rời sơn môn ra thử tài người trong giang hồ, ai cũng đánh bằng võ công của đúng phái mình. Báo danh với Đặc sứ Võ Lâm ở Dương Châu rồi tới tận môn phái tìm họ: đội hạ được ai thì có Túi tùy thân, quanh xác còn rơi Túi cao thủ cho người đã báo danh.";
+
+        /// <summary>Số boss sư môn còn đứng ở đợt đang chạy</summary>
+        static int BsmLiveN(Game g) { int n = 0; if (g.Bsm != null) foreach (var b in g.Bsm.Bosses) if (b.Status == "live") n++; return n; }
+        /// <summary>Boss để chỉ tới: boss cùng phái người chơi nếu còn đứng, không thì boss còn đứng đầu tiên</summary>
+        static BsmBoss BsmPick(Game g)
+        {
+            BsmBoss first = null; if (g.Bsm == null) return null;
+            foreach (var b in g.Bsm.Bosses) { if (b.Status != "live") continue; if (b.Boss.Sect == g.C.Sect) return b.Boss; first ??= b.Boss; }
+            return first;
+        }
+        static string Hm(double min) => $"{(int)(min / 60)}:{(int)(min % 60):00}";
+
+        HdSt BsmSt(Game g)
+        {
+            var c = g.C; var s = new HdSt(); double now = c.Epoch; int live = BsmLiveN(g);
+            double nx = BossSuMon.NextStart(now); if (nx <= now) nx = BossSuMon.NextStart(nx + BossSuMon.LIFE * 1000 + 1);
+            var npc = World.Npc(BossSuMon.NPC); string npcName = npc?.Name ?? "Đặc sứ Võ Lâm";
+            s.Tag = live > 0 ? "Đang ra · còn " + Clock(g.BsmLeft) : "Đợt sau " + HourMin(nx);
+            s.TagOn = live > 0 && g.BsmSigned;
+            string why = g.BsmSigned ? null : g.BsmSignWhy();
+            if (c.Lvl < BossSuMon.SIGN_LVL) { s.Status = $"Cần cấp {Fmt.Num(BossSuMon.SIGN_LVL)} để báo danh, đang cấp {Fmt.Num(c.Lvl)}."; s.Tone = 2; }
+            else if (!g.BsmSigned && why == null)
+            {
+                s.Status = $"Chưa báo danh hôm nay. Gặp {npcName} trước {Hm(BossSuMon.SIGN_END_MIN)}."; s.Tone = 1; s.CanGo = npc != null;
+                if (s.CanGo) s.Go = () => App.GoNpcAt(BossSuMon.NPC);
+            }
+            else if (!g.BsmSigned) { s.Status = why; s.Tone = 2; }
+            else if (live > 0)
+            {
+                var b = BsmPick(g); s.Tone = 1; s.CanGo = b != null;
+                s.Status = $"Đã báo danh. {Fmt.Num(live)}/{Fmt.Num(BossSuMon.BOSSES.Length)} cao thủ còn đứng" + (b != null ? $", {b.Name} ở {b.MapName}." : ".");
+                if (b != null) { var map = b.Map; s.Go = () => g.Travel(map); }
+            }
+            else { s.Status = $"Đã báo danh. Còn {Clock((nx - now) / 1000)} nữa tới đợt sau."; s.Tone = 3; }
+            s.Key = $"m{live}{s.Tone}{(s.CanGo ? 1 : 0)}{(s.TagOn ? 1 : 0)}{(g.BsmSigned ? 1 : 0)}{(g.BsmChestToday ? 1 : 0)}{c.Lvl}";
+            return s;
+        }
+
+        static List<InfoRow> BsmRows(Game g)
+        {
+            var r = new List<InfoRow>(); var names = new List<string>();
+            foreach (var b in BossSuMon.BOSSES) names.Add($"{b.Name} ({b.MapName})");
+            r.Add(new InfoRow { Label = "Cao thủ", Value = string.Join(", ", names), Small = "Mỗi người đánh bằng võ công của đúng phái mình." });
+            var times = new List<string>(); foreach (int m in BossSuMon.SLOT_MIN) times.Add(Hm(m));
+            r.Add(new InfoRow { Label = "Giờ ra", Value = string.Join(" và ", times) + " mỗi ngày", Small = $"Đứng {Fmt.Num(BossSuMon.LIFE / 60)} phút, hết giờ thì về núi, không ai có thưởng." });
+            var npc = World.Npc(BossSuMon.NPC); string where = npc != null && World.MAP[npc.Map] != null ? World.MAP[npc.Map].Name : "Dương Châu";
+            r.Add(new InfoRow { Label = "Báo danh", Value = $"{npc?.Name ?? "Đặc sứ Võ Lâm"} ở {where}, trước {Hm(BossSuMon.SIGN_END_MIN)}",
+                Small = $"Cấp {Fmt.Num(BossSuMon.SIGN_LVL)} trở lên, chiêu cấp 55 của lưu phái đủ cấp {Fmt.Num(BossSuMon.SKILL55_LV)}." });
+            r.Add(new InfoRow { Label = "Hôm nay", Value = (g.BsmSigned ? "Đã báo danh" : "Chưa báo danh") + " · " + (g.BsmChestToday ? "đã mở Túi cao thủ" : "còn mở được 1 Túi cao thủ") });
+            return r;
+        }
+
+        /// <summary>
+        /// Quà Boss sư môn (BossSuMon.CHEST, BAG, KILL_XP): đội hạ boss nhận kinh nghiệm và Túi tùy thân của boss cùng phái người chơi (không có thì
+        /// boss đầu bảng); Túi cao thủ, Túi tùy thân trúng một món: món theo lưu phái người chơi để làm mẫu
+        /// </summary>
+        static List<GiftGroup> BsmGifts(Game g)
+        {
+            var c = g.C; var r = new List<GiftGroup>(); bool nu = c.Gender == "nu";
+            int route = BossSuMon.Route(c.Branch); if (System.Array.IndexOf(BossSuMon.ROUTES, route) < 0) route = BossSuMon.ROUTES[0];
+            var b = System.Array.Find(BossSuMon.BOSSES, x => x.Sect == c.Sect) ?? BossSuMon.BOSSES[0];
+            var kill = new GiftGroup { Title = "Đội hạ boss", Note = "nhận hết" };
+            kill.Gifts.Add(XpGift(0)); kill.Gifts.Add(GoodsGift(b.Bag, 1)); r.Add(kill);
+            var bag = new GiftGroup { Title = "Túi cao thủ, Túi tùy thân", Note = "trúng một món; có cả mật tịch trung cấp của phái boss" };
+            var box = WeaponKf.BoxOf(BossSuMon.Weapon76(route, 0)); if (box != null) bag.Gifts.Add(GoodsGift(box.Id, 1));
+            foreach (var k in new[] { BossSuMon.R_PANTS, BossSuMon.R_HEAD, BossSuMon.R_DECO })
+            {
+                var t = Jx2Items.Get(BossSuMon.SuitId(k, route, nu)); if (t != null) bag.Gifts.Add(GearGift(g, t, TrangBiBo.SetQ(t), "Túi cao thủ"));
+            }
+            for (int n = 0; n < 3; n++) { var tk = BossSuMon.TanKey(route, n); if (tk != null) bag.Gifts.Add(GoodsGift(tk, 1)); }
+            bag.Gifts.Add(GoodsGift(BossSuMon.SO_TAY, 1)); bag.Gifts.Add(XpGift(0));
+            r.Add(bag);
+            return r;
         }
 
         /* =================== Tàng Kiếm =================== */
