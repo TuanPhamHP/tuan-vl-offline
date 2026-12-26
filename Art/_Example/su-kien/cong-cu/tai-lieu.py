@@ -12,7 +12,7 @@ def phu(): return '| Tháng | Dòng nhỏ |\n|---|---|\n' + '\n'.join(f'| {t[0]}
 def dan(): return '| Tháng | Câu của tháng |\n|---|---|\n' + '\n'.join(f'| {t[0]} | {chu.DAN[i]} |' for i, t in enumerate(TH))
 def vat():
     h = lambda k, n, m: f'| `{k}` | {n} | {m[0]} | {m[1]} |'
-    return '\n'.join(['| Khóa | Tên server | Tên đề xuất | Lời dẫn đề xuất |', '|---|---|---|---|', h('hop_qua_su_kien', 'Hộp Quà Sự Kiện', mon.HOP), h('tieu_dao_ngoc', 'Tiêu Dao Ngọc', mon.TDN)] + [h(k, n, mon.D[i][j]) for i, t in enumerate(TH) for j, (k, n) in enumerate(t[2])])
+    return '\n'.join(['| Khóa | Tên server | Tên mới | Lời dẫn |', '|---|---|---|---|', h('hop_qua_su_kien', 'Hộp Quà Sự Kiện', mon.HOP), h('tieu_dao_ngoc', 'Tiêu Dao Ngọc', mon.TDN)] + [h(k, n, mon.D[i][j]) for i, t in enumerate(TH) for j, (k, n) in enumerate(t[2])])
 if __name__ == '__main__':
     p = H + '../../../../docs/thiet-ke/giao-dien/su-kien-thang.md'; s = open(p, encoding='utf8').read()
     for moi in (loi(), dan(), phu(), vat()):

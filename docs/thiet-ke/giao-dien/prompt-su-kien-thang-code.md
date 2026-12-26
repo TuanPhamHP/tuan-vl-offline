@@ -1,4 +1,4 @@
-# Prompt cho agent code: hội thoại Liên Chi và thẻ Sự kiện tháng
+# Prompt cho agent code: hội thoại Liên Chi và tab Sự Kiện
 
 Viết ngày 26/12/2026. Dán nguyên phần dưới đường kẻ cho agent code ở máy local, sau khi PR thiết kế đã merge.
 
@@ -53,7 +53,7 @@ Vai trò cạnh tên Liên Chi thành "{tên sự kiện} · còn {n} ngày". L�
 - Các ô 166 tới 239 của atlas giữ nguyên, để không lệch số ô của món khác.
 - Kiểm bản web: tranh trong `Pack/` được gói thành AssetBundle riêng.
 
-**Phần 5: tên và lời dẫn món.** Chỉ làm khi chủ dự án nói đã duyệt mục 5. Khi đó sửa ở `gen_sukien.py` rồi sinh lại, không sửa tay `SuKienThangData.cs`; `HOP`, `TDN` sửa ở `SuKienThang.cs`. Khóa món giữ nguyên nên save không đổi. Chữ nào đang viết cứng "Hộp Quà Sự Kiện", "Tiêu Dao Ngọc" ở giao diện, nhật ký thì đổi sang đọc tên từ dữ liệu.
+**Phần 5: tên và lời dẫn món.** Chủ dự án đã duyệt mục 5 ngày 26/12/2026. Sửa ở `gen_sukien.py` rồi sinh lại, không sửa tay `SuKienThangData.cs`; `HOP`, `TDN` sửa ở `SuKienThang.cs`. Khóa món giữ nguyên nên save không đổi. Chữ nào đang viết cứng "Hộp Quà Sự Kiện", "Tiêu Dao Ngọc" ở giao diện, nhật ký thì đổi sang đọc tên từ dữ liệu.
 
 **Kiểm tra**
 

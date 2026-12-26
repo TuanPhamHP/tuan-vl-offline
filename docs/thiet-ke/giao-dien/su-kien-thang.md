@@ -1,6 +1,6 @@
 # Thiết kế giao diện: Sự kiện tháng
 
-Chủ dự án giao ngày 26/12/2026. **Chờ duyệt.** Luật, số liệu, tên món ở [../su-kien-thang.md](../su-kien-thang.md); khung tấm hội thoại ở [npc.md](npc.md) mục 3; khuôn thẻ ở [the-gioi.md](the-gioi.md) mục 3, 4.
+Chủ dự án giao ngày 26/12/2026. Tên và lời dẫn món đã duyệt 26/12; phần còn lại duyệt khi merge. Luật, số liệu, tên món ở [../su-kien-thang.md](../su-kien-thang.md); khung tấm hội thoại ở [npc.md](npc.md) mục 3; khuôn thẻ ở [the-gioi.md](the-gioi.md) mục 3, 4.
 
 **Phạm vi:** chỉ chữ hiển thị và cách bày. Không đổi luật, ngưỡng, tỉ lệ. Chữ trong `{ }` đọc từ dữ liệu; {A}, {B}, {C} là tên ba loại bánh của tháng.
 
@@ -249,13 +249,13 @@ Cảnh chính là lễ hội Việt Nam, chi tiết phụ lấy từ lễ hội 
 
 Tranh gốc ở `goc/`, vẽ bằng Figma AI (GPT Flare). Phần đang dùng là 11 ảnh, khoảng 99 credit; tính cả hai ảnh thử đã bỏ thì khoảng 117 credit. Cắt bằng `cong-cu/cat-icon.py`, `cat-nen.py`; mẫu dựng bằng `build.py`, chụp bằng `chup.js`, `chup-the.js`. HTML của thẻ nhúng icon JX2 của các thẻ khác nên không đưa lên repo.
 
-## 5. Tên và lời dẫn món (đề xuất, chờ duyệt riêng)
+## 5. Tên và lời dẫn món (chủ dự án duyệt 26/12/2026)
 
-Mỗi món một tên riêng hài và một lời dẫn, theo quy tắc ở [trang-bi.md](trang-bi.md) mục 5: tên 2 đến 4 chữ, phải có cú đùa hoặc chơi chữ, không mô tả. Lời dẫn giải nghĩa cú đùa của chính tên đó. Nhiều tên chỉ gợi món gốc ("Thông Báo Nghỉ Lễ" là Cây Thông An Lành), icon giúp nhận ra món. Lời dẫn thay câu "Dùng để chế tạo …" của server; công dụng không mất vì dòng `UseLine` của thẻ món đã nói đủ. **Khóa món giữ nguyên**, chỉ đổi chữ hiển thị. Chưa duyệt thì giữ chữ server.
+Mỗi món một tên riêng hài và một lời dẫn, theo quy tắc ở [trang-bi.md](trang-bi.md) mục 5: tên 2 đến 4 chữ, phải có cú đùa hoặc chơi chữ, không mô tả. Lời dẫn giải nghĩa cú đùa của chính tên đó. Nhiều tên chỉ gợi món gốc ("Thông Báo Nghỉ Lễ" là Cây Thông An Lành), icon giúp nhận ra món. Lời dẫn thay câu "Dùng để chế tạo …" của server; công dụng không mất vì dòng `UseLine` của thẻ món đã nói đủ. **Khóa món giữ nguyên**, chỉ đổi chữ hiển thị.
 
-Duyệt tên thì mọi chỗ {A}, {B}, {C}, Hộp Quà Sự Kiện, Tiêu Dao Ngọc trong tài liệu này hiện tên mới, vì đều đọc từ dữ liệu. Tên sự kiện của 12 tháng giữ nguyên.
+Mọi chỗ {A}, {B}, {C}, Hộp Quà Sự Kiện, Tiêu Dao Ngọc trong tài liệu này hiện tên mới, vì đều đọc từ dữ liệu. Tên sự kiện của 12 tháng giữ nguyên.
 
-| Khóa | Tên server | Tên đề xuất | Lời dẫn đề xuất |
+| Khóa | Tên server | Tên mới | Lời dẫn |
 |---|---|---|---|
 | `hop_qua_su_kien` | Hộp Quà Sự Kiện | Hộp Hên Xui | Hên thì cười, xui thì cười méo. Đằng nào cũng mở thêm hộp nữa. |
 | `tieu_dao_ngoc` | Tiêu Dao Ngọc | Ngọc Lười | Cầm lên là muốn nằm. Người mài viên ngọc này mài được một nửa thì đi ngủ. |
@@ -334,7 +334,6 @@ Duyệt tên thì mọi chỗ {A}, {B}, {C}, Hộp Quà Sự Kiện, Tiêu Dao N
 
 ## 6. Chưa chốt
 
-1. Duyệt tên và lời dẫn món ở mục 5. Chưa duyệt thì agent code giữ chữ server.
-2. Tranh đầu của Boss, Tàng Kiếm, Chiến trường và năm phó bản có vẽ lại cùng kiểu tiên hiệp này hay không.
-3. Chấm đỏ có nên bật thêm khi sắp hết tháng mà còn hộp, bánh chưa dùng hay không.
-4. Chân dung Liên Chi chụp từ model `passby_085_085_085a`; ảnh nền vẽ cô mặc áo đỏ trắng thêu vàng, có thể khác model. Cần ảnh chụp trong game để so.
+1. Tranh đầu của Boss, Tàng Kiếm, Chiến trường và năm phó bản có vẽ lại cùng kiểu tiên hiệp này hay không.
+2. Chấm đỏ có nên bật thêm khi sắp hết tháng mà còn hộp, bánh chưa dùng hay không.
+3. Chân dung Liên Chi chụp từ model `passby_085_085_085a`; ảnh nền vẽ cô mặc áo đỏ trắng thêu vàng, có thể khác model. Cần ảnh chụp trong game để so.

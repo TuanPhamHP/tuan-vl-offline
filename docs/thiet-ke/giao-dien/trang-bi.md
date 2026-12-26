@@ -82,6 +82,7 @@ Số bậc tranh chốt ngày 16/12/2026: **7 bậc theo tên bậc**, mỗi b�
 
 - **Món nào cũng có một tên riêng và một dòng lời dẫn.** Không món nào để trống lời dẫn.
 - **Tên** hài hước, dễ nhớ, **2 đến 4 chữ** (chốt 16/12/2026; ba tên 5 chữ đã duyệt trước đó giữ nguyên), có nghĩa, không tục. Tên phải có cú đùa hoặc chơi chữ, **không đặt kiểu mô tả** món đồ. Ví dụ tốt: Kiếm Ghẻ, Gậy Chăn Vịt, Đao Mổ Cóc, Nhẫn Mếu, Bùa Bình Thường. Ví dụ dở (chỉ mô tả): Cung Dây Linh Thạch, Gậy Chống Đường Tuyết, Áo Lụa Không Phải Lụa.
+- **Mẫu chuẩn về giọng** (chủ dự án chốt 26/12/2026 cho mọi món đặt tên từ nay): bộ tên ở [su-kien-thang.md](su-kien-thang.md) mục 5, như Bánh Chưng Hửng, Câu Đối Phó, Sao Quả Tạ. Tên chơi chữ, lời dẫn nối tiếp cú đùa của chính tên đó. Tên không cần gọi thẳng món gốc.
 - **Lời dẫn** kể xuất xứ của món đồ bằng giọng kiếm hiệp, vui, có một cú chốt bất ngờ ở cuối. Dài 1 đến 2 câu, tối đa khoảng 120 ký tự để vừa thẻ trên điện thoại. Ví dụ: "Cung tên thường dùng để bắn... ruồi. Một tên trúng, một tên trượt. :D"
 - Toàn tiếng Việt; không dùng tiếng Anh trong tên hay lời dẫn.
 - Phải khớp lore trong ../the-gioi.md: chỉ nhắc linh thạch, linh khí, linh quang khi món đó thật sự có; không nhắc tên người, địa danh, môn phái không có trong lore.
