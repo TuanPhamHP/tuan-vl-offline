@@ -416,7 +416,10 @@ namespace LacKiem.Sim
             var rng = BsmRng; string from = bag ? ItemLooks.Goods(b.Bag)?.Name ?? b.Bag : b.ChestName;
             if (rng.Next() * 1000 < (bag ? BossSuMon.BAG_BOOK : BossSuMon.CHEST_BOOK))
             {
-                double id = b.Books[(int)Math.Min(b.Books.Length - 1, Math.Floor(rng.Next() * b.Books.Length))];
+                // Túi cao thủ: cuốn trung cấp đúng hệ phái người mở, mọi hệ phái có cuốn trung cấp (Data/MatTichNguon.BsmBook [Đ]); Túi tùy thân giữ
+                // cuốn của phái boss như cũ
+                double own = bag ? 0 : MatTichNguon.BsmBook(C.Branch);
+                double id = own > 0 ? own : b.Books[(int)Math.Min(b.Books.Length - 1, Math.Floor(rng.Next() * b.Books.Length))];
                 var bk = GainBook(id, false); Log(from + ": nhận được mật tịch " + (bk != null ? Jx2Books.Book(id)?.Name : Js.Num(id)) + ".", "good");
                 return;
             }

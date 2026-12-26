@@ -415,6 +415,8 @@ namespace LacKiem.Data
         internal static readonly bool GemLooks = AddLooks(Gem.LOOKS);
         /// <summary>Kinh mạch: Bồi Nguyên Đơn, Tứ Linh Quy Nguyên Đơn, Kinh Mạch Đồng Nhân (Data/KinhMach.LOOKS)</summary>
         internal static readonly bool KmLooks = AddLooks(KinhMach.LOOKS);
+        /// <summary>Mật tịch vòng M3: Túi mật tịch sư môn cao cấp, Phiếu Đổi Mật Tịch Siêu Cấp, Mảnh Mật Tịch Siêu Cấp 90 (Data/MatTichNguon.LOOKS)</summary>
+        internal static readonly bool MtLooks = AddLooks(MatTichNguon.LOOKS);
         static bool AddLooks(System.Collections.Generic.Dictionary<string, GoodsLook> d) { foreach (var kv in d) GOODS_LOOKS[kv.Key] = kv.Value; return true; }
 
         /// <summary>
@@ -441,7 +443,9 @@ namespace LacKiem.Data
             "hop_vk76_375", "hop_vk76_376", "hop_vk76_377", "hop_vk76_378", "hop_vk76_379", "hop_vk76_380", "hop_vk76_381", "hop_vk76_382", "hop_vk76_383", "hop_vk76_384",
             "hop_vk76_385", "hop_vk76_386", WeaponKf.THIEN_THACH, WeaponKf.PHU,
             // Túi Quà Võ Lâm: lời dẫn ba câu của other.txt
-            TuiQua.ID };
+            TuiQua.ID,
+            // Mật tịch vòng M3: tên dài của other.txt và VNG
+            MatTichNguon.TUI, MatTichNguon.PHIEU, MatTichNguon.MANH90 };
 
         /// <summary>Dữ liệu hiển thị của một món hàng theo id tranh: tra GOODS_LOOKS rồi tới bìa mật tịch; không có thì null</summary>
         static readonly System.Collections.Generic.Dictionary<string, GoodsLook> horseLooks = new System.Collections.Generic.Dictionary<string, GoodsLook>();

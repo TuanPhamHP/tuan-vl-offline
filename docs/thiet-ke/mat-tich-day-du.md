@@ -29,7 +29,7 @@ Ghi chép nghiên cứu đầy đủ, có URL và đường dẫn source, ở `~
 | Chiêu trung cấp, Chân Quyển, cao cấp, siêu cấp, Bí Điển (132 chiêu) | **Thiếu**: mang cuốn không ra chiêu |
 | Chiêu phổ thông cao, Ngũ Hành, Bách Thảo, Tứ Linh (13 chiêu) | **Thiếu** |
 | Tâm pháp cộng tiềm năng, Phá Địch, Vô Cụ | **Thiếu** |
-| Nguồn sách | Chỉ có đại sự kiện sư môn (sơ cấp, phổ thông, Tứ Linh) và túi trồng cây |
+| Nguồn sách | Trước M3 chỉ có đại sự kiện sư môn (sơ cấp, phổ thông, Tứ Linh) và túi trồng cây; M3 thêm đủ các nguồn ở mục 5 |
 | Sách trấn phái 0/112 | Có |
 
 ## 2. Bậc mật tịch
@@ -153,31 +153,44 @@ Chiêu chủ động phổ thông có chiêu con bật theo tỉ lệ 0 → 15% 
 
 ## 5. Nguồn sách
 
-Theo thứ tự ưu tiên: server trước, rồi tới Shiina (bản offline mà dữ liệu này lấy từ đó), cuối cùng là VNG khi server bỏ trống.
+Theo thứ tự ưu tiên: server trước, rồi tới Shiina (bản offline mà dữ liệu này lấy từ đó), cuối cùng là VNG khi server bỏ trống. Cột "Trong game" là chỗ cắm thật sau vòng M3 (27/12/2026); số liệu ở `Data/MatTichNguon.cs`, luật ở `Sim/Game.MatTichNguon.cs`.
 
-| Bậc | Nguồn | Điều kiện, giá, tỉ lệ | Gốc |
-|---|---|---|---|
-| Phổ thông cao 60–66 | Quái rơi theo cặp quái của server | 0,05–0,08% mỗi lần gieo vật rơi, quái cấp 33–55 (`nguon.md` mục 1) | server |
-| Phổ thông cao 60–66 | Boss Lan Hoa | 60–63 mỗi cuốn 1%, 64–66 mỗi cuốn 0,075%; Ngũ Hành 0,01% | server |
-| Phổ thông cao, Tứ Linh | Đại sự kiện sư môn khi trượt sách sư môn | Đã có | server |
-| Sơ cấp | Đại sự kiện sư môn 12,5% | Đã có | server |
-| Sơ cấp | Thưởng ngẫu nhiên của việc sư môn, từ cấp 45 | Mỗi việc gieo 2 lần: Mật tịch 0,6%, Tâm Pháp 0,48% mỗi lần (`task/random/task_head.lua`) | server |
-| Phổ thông cao | Thưởng ngẫu nhiên của việc sư môn | Khoảng 0,84% mỗi lần gieo | server |
-| Trung cấp | Túi boss sư môn "Cao thủ thử luyện" | Mỗi ngày một túi, 2% ra cuốn trung cấp của phái (`task/faction_boss/boss_baoxiang_*.lua`) | server |
-| Trung cấp | Boss Lương Sơn cấp 4 | 2,8% ra Túi mật tịch sư môn cao cấp (2/1/30627), mở ra 1 trong 17 cuốn trung cấp | server |
-| Trung cấp | Nhà Sưu Tầm Mật Tịch: 5 cuốn sơ cấp bất kỳ, không khóa, cộng 100 vàng | Ra 1 cuốn trung cấp phái ngẫu nhiên | **[Đ] VNG 2010**: server không có đường đổi sách sơ cấp thừa |
-| Chân Quyển | Tiệm 3003 | 2 Thiên Môn Kim Lệnh (2/1/30370) đổi 1 cuốn đúng hệ phái | server |
-| Chân Quyển | Tiệm 3039 | 50 Mảnh Mật Tịch (2/1/30669) cộng 10 vàng đổi 1 cuốn đúng hệ phái | server |
-| Chân Quyển cao cấp | Tiệm danh vọng 3064–3066 | 5 Chân Quyển cùng hệ phái, 400 Hào Hiệp Lệnh, danh vọng từ 40.000 | server |
-| Chân Quyển siêu cấp | Tiệm danh vọng | 5 cuốn cao cấp cùng hệ phái, 1.000 Hào Hiệp Lệnh, 1 Phiếu Đổi Mật Tịch Siêu Cấp (2/1/30879), danh vọng từ 80.000 | server |
-| Phiếu Đổi Mật Tịch Siêu Cấp | Server không có nguồn | **[Đ]** theo Shiina: Bách Bảo Rương 1% nếu game có, không thì rương vàng boss thế giới | Shiina |
-| Bí Điển | Nhà Sưu Tầm Mật Tịch | 5 Thiên Cang Lệnh và 5 Thiên Môn Kim Lệnh ra 1 cuốn phái ngẫu nhiên; 10 và 10 ra 1 cuốn đúng hệ phái | **[Đ] VNG 2021**: server chỉ có ở menu GM |
-| Bí Điển | Nhà Sưu Tầm Mật Tịch | 100 Mảnh Mật Tịch Siêu Cấp 90 ra 1 cuốn phái ngẫu nhiên, 200 mảnh ra 1 cuốn đúng hệ phái. Mảnh mua 600 vàng một mảnh, 6.000 vàng mười mảnh | **[Đ] VNG 2021** |
+| Bậc | Nguồn | Điều kiện, giá, tỉ lệ | Gốc | Trong game |
+|---|---|---|---|---|
+| Phổ thông cao 60–66 | Quái rơi theo cặp quái của server | 0,01–0,08% mỗi con, quái cấp 33–55 (`nguon.md` mục 1) | server | `MOB_DROP` nối 10 quái `jxm_<dòng npcs.txt>`: Dơi hút máu, Âm Hồn (60), Đồng nhân (61), Cá sấu, Thiên Âm Võ Sĩ (62), Cô Lâu đao thủ, Oan Hồn (63), Tà Tăng (64), Kiếm Tà (65), Mãng Khấu (66); gieo ở `KillMob` |
+| Phổ thông cao 60–66 | Boss Lan Hoa | 60–63 mỗi cuốn 1%, 64–66 mỗi cuốn 0,075%; Ngũ Hành 0,01% | server | **[Đ] Bỏ**: game chưa có boss Lan Hoa, nên Ngũ Hành 155 chưa có quái rơi |
+| Phổ thông cao, Tứ Linh | Đại sự kiện sư môn khi trượt sách sư môn | Đã có | server | `SumonBookEvent` (có từ trước) |
+| Sơ cấp | Đại sự kiện sư môn 12,5% | Đã có | server | như trên |
+| Sơ cấp | Thưởng ngẫu nhiên của việc sư môn, từ cấp 45 | Mỗi việc gieo 2 lần: Mật tịch 0,6%, Tâm Pháp 0,48% mỗi lần (`task/random/task_head.lua`) | server | `MtSectRoll` lúc trả việc sư môn (`TurnInSectTask`), đúng thứ tự random của `PayAward` |
+| Phổ thông cao | Thưởng ngẫu nhiên của việc sư môn | Khoảng 0,84% mỗi lần gieo | server | như trên; cấp 30–49 chỉ ra 60–63 |
+| Trung cấp | Túi boss sư môn "Cao thủ thử luyện" | Mỗi ngày một túi, 2% ra cuốn trung cấp (`task/faction_boss/boss_baoxiang_*.lua`) | server | `BsmAward` của Túi cao thủ: cuốn đúng hệ phái người mở, đủ 22 hệ phái **[Đ]**; Túi tùy thân giữ như cũ |
+| Trung cấp | Boss Lương Sơn cấp 4 | 2,8% ra Túi mật tịch sư môn cao cấp (2/1/30627), mở ra 1 trong 17 cuốn trung cấp | server (bảng có, không được gọi) **[Đ]** | `MtLsRoll` khi hạ boss nhóm 4 ở Tụ Nghĩa, gieo riêng ngoài bảng thẻ; túi mở ở Túi đồ |
+| Trung cấp | Nhà Sưu Tầm Mật Tịch: 5 cuốn sơ cấp bất kỳ, không khóa, cộng 100 vàng | Ra 1 cuốn trung cấp phái ngẫu nhiên | **[Đ] VNG 2010**: server không có đường đổi sách sơ cấp thừa | đường đổi `trung_5so` |
+| Chân Quyển | Tiệm 3003 | 2 Thiên Môn Kim Lệnh (2/1/30370) đổi 1 cuốn đúng hệ phái | server | đường đổi `cq_tmkl` ở Nhà Sưu Tầm **[Đ]** |
+| Chân Quyển | Tiệm 3039 | 50 Mảnh Mật Tịch (2/1/30669) cộng 10 vàng đổi 1 cuốn đúng hệ phái | server | đường đổi `cq_manh` ở Nhà Sưu Tầm **[Đ]** |
+| Chân Quyển cao cấp | Tiệm danh vọng 3064–3066 | 5 Chân Quyển cùng hệ phái, 400 Hào Hiệp Lệnh, danh vọng từ 40.000 | server | đường đổi `dv_cao_<phe>` ở ba NPC danh vọng (nút "Nâng cấp mật tịch"), danh vọng phe từ 24.000 **[Đ]** |
+| Chân Quyển siêu cấp | Tiệm danh vọng | 5 cuốn cao cấp cùng hệ phái, 1.000 Hào Hiệp Lệnh, 1 Phiếu Đổi Mật Tịch Siêu Cấp (2/1/30879), danh vọng từ 80.000 | server | đường đổi `dv_sieu_<phe>`, danh vọng phe từ 40.000 **[Đ]** |
+| Phiếu Đổi Mật Tịch Siêu Cấp | Server không có nguồn | **[Đ]** theo Shiina: Bách Bảo Rương 1% nếu game có, không thì rương vàng boss thế giới | Shiina | Rương Vàng Đại Chiến 1% (`MtWbRoll`), vì game không có Bách Bảo Rương |
+| Bí Điển | Nhà Sưu Tầm Mật Tịch | 5 Thiên Cang Lệnh và 5 Thiên Môn Kim Lệnh ra 1 cuốn phái ngẫu nhiên; 10 và 10 ra 1 cuốn đúng hệ phái | **[Đ] VNG 2021**: server chỉ có ở menu GM | `bd_lenh5`, `bd_lenh10` |
+| Bí Điển | Nhà Sưu Tầm Mật Tịch | 100 Mảnh Mật Tịch Siêu Cấp 90 ra 1 cuốn phái ngẫu nhiên, 200 mảnh ra 1 cuốn đúng hệ phái. Mảnh mua 600 vàng một mảnh, 6.000 vàng mười mảnh | **[Đ] VNG 2021** | `bd_manh100`, `bd_manh200`, `manh90_1`, `manh90_10` |
 
-- **Nhà Sưu Tầm Mật Tịch** là NPC của bản Việt, đứng ở Phượng Tường 221/195; năm 2010 có ở bảy thành. **[Đ]** Đặt NPC ở Phượng Tường nếu game có map đó; không thì đặt ở thành chính đầu tiên có tiệm sách. NPC chỉ giữ các đường đổi ghi ở bảng trên. Tiệm bán sách phổ thông bằng vàng của VNG 2012 không làm, vì server đã có quái rơi.
-- Món mới: Túi mật tịch sư môn cao cấp, Phiếu Đổi Mật Tịch Siêu Cấp, Mảnh Mật Tịch Siêu Cấp 90 (khóa Mats). Sách sinh ra theo công thức engine đã có (`Jx2Books.Make`).
+- **Nhà Sưu Tầm Mật Tịch** là NPC của bản Việt, đứng ở Phượng Tường 221/195; năm 2010 có ở bảy thành. **[Đ]** Game có Phụng Tường phủ (`jx500`): tọa độ VNG quy ra ô sim (221 × 8, 195 × 16 ô 32 đơn vị, `jx2world.cell_sim`) là ô đi được (158,5; 153,5). Model tạm của Hành Cước Thương Nhân vì server không có mẫu. NPC chỉ giữ các đường đổi ghi ở bảng trên. Tiệm bán sách phổ thông bằng vàng của VNG 2012 không làm, vì server đã có quái rơi.
+- Món mới: Túi mật tịch sư môn cao cấp, Phiếu Đổi Mật Tịch Siêu Cấp, Mảnh Mật Tịch Siêu Cấp 90 (khóa Mats `tui_mat_tich_su_mon_cao_cap`, `phieu_doi_mat_tich_sieu_cap`, `manh_mat_tich_sc90`; icon client ô 6, 288, 289 của atlas `goods-icons.png`). Sách sinh ra theo công thức engine đã có (`Jx2Books.Make`).
 - Mọi đường đổi lấy cuốn **mới ở cấp 1**: nguồn nào cũng không nói cuốn mới giữ cấp, thành hay phụ lục của cuốn cũ.
-- Chỗ cắm vào hệ thống đang có (tiệm, NPC, boss sư môn, Lương Sơn, danh vọng) ghi ở mục 9 sau khi soát code.
+- **Cuốn bị nộp** là cuốn trong `C.Books`: mặc định cuốn chưa khảm yếu quyết, cấp thấp nhất trước, rồi ít thành hơn; không bao giờ là cuốn đang mang ở hai ô. Lệnh `MtTrade(id, pick)` nhận danh sách id cuốn người chơi tự chọn (được chọn cuốn đã khảm). Auto không gọi lệnh đổi.
+- **Cuốn từ nguồn mới** sinh bằng RNG riêng `MtRng` và đánh số bằng bộ đếm riêng `c.Mats["mt_nid"]` (từ 3e9), không lấy `c.NextId` (hạt giống dòng đồ rơi) hay `bookRng`, nên mốc sim không đổi.
+
+### 5.1 Quyết định [Đ] của vòng M3
+
+1. **Lan Hoa:** game không có boss này, nên bỏ cả tỉ lệ 60–66 lẫn Ngũ Hành 155 của nó. Ngũ Hành tạm chưa có nguồn rơi.
+2. **Việc sư môn:** việc sư môn của game coi là nhiệm vụ sư môn ngẫu nhiên của server (`PayAward`, gieo 2 lần, giữ đúng thứ tự random). Mảnh Băng thạch (40% của phần thưởng đặc biệt) và Lệnh bài sư môn 5% không phát: game chưa có Băng thạch, còn lệnh bài đã phát theo điểm cống hiến (`Game.HanhCuoc.cs`). Trúng phổ thông thấp 51–59 thì không nhận gì, vì phạm vi bỏ bậc đó. Server chỉ có bảng `FactionBook` cho 14 hệ phái cũ; game cho mọi hệ phái có cặp sơ cấp.
+3. **Boss sư môn:** server cho cuốn của phái boss (chỉ 7 phái, người chơi đánh boss phái mình). Game cho phép mở túi của mọi boss, nên Túi cao thủ ra cuốn trung cấp **đúng hệ phái người mở**, đủ 22 hệ phái. Túi tùy thân (300‰) giữ cuốn của phái boss như trước.
+4. **Lương Sơn:** bảng `box.lua tClause4` có dòng túi 2,8%, nhưng server không đặt rương `box.lua` ở đâu: các lệnh `dropBox(npc, 0)` đều bị comment, còn `stage_6.lua` dùng `box_ib.lua` mà dòng túi ở đó cũng comment. Game vẫn làm theo thiết kế: boss nhóm 4 (tBoss[4]) ở Tụ Nghĩa gieo 2,8%, ngoài bảng thẻ lật. Túi chia đều 17 cuốn của `t_FactionBook`, không theo hệ phái; không có hạn 7 ngày vì món hàng của game chưa có hạn.
+5. **Tiệm 3003, 3039:** server mở bằng cách dùng món, không có NPC, nên đặt ở Nhà Sưu Tầm. Game đổi cuốn đúng hệ phái người chơi ở cả hai tiệm (server 3039 không khóa hệ phái) cho giao diện một dòng. Hai tiệm của server không có 231, 235 (Nhậm Hiệp, Kiếm Tôn), trong khi tiệm danh vọng đòi 5 cuốn 231, 235 để lên cao cấp; game cho đổi hai cuốn này để hai hệ phái không bị kẹt.
+6. **Tiệm danh vọng:** 3064, 3065, 3066 ứng với ba tiệm danh vọng 3074 (Thiên Hành Tiêu Cục), 3075 (Lục Phiến Môn), 3076 (Tụ Bảo Trai) theo thứ tự. Server đòi danh vọng thế lực (task 3324–3326) 40.000 "Cựu phụ thịnh danh" và 80.000 "Vạn người ngưỡng mộ"; game chưa có danh vọng thế lực, ba phe của game trần 40.000, nên lấy mốc cùng tên của game: 24.000 và 40.000. Server phát cuốn khóa, nhưng sách của game chưa có cờ khóa.
+7. **Phiếu Đổi Mật Tịch Siêu Cấp:** game không có Bách Bảo Rương của Shiina, nên Rương Vàng Đại Chiến (mỗi ngày một rương) ra phiếu 1%, cùng tỉ lệ của Shiina. Lời dẫn của phiếu trong other.txt ghi "tiêu hao 2 quyển", bảng tiệm ghi 5; game theo bảng tiệm.
+8. **Khóa:** sách của game không có cờ khóa (đổi cấu trúc `Book` phải tăng `SAVE_V`), nên mọi cuốn tính là "không khóa" ở đường đổi 5 sơ cấp. Mảnh Mật Tịch Siêu Cấp 90 mua bằng vàng không khóa; nguyên liệu nộp lấy phần khóa trước.
+9. **Hệ phái ngẫu nhiên:** trung cấp và Bí Điển chia đều trong cả 22 cuốn của bậc đó (bản VNG 2010 mới có 14 cuốn trung cấp).
 
 ## 6. Khóa, giao dịch, đổi phái
 
@@ -214,7 +227,7 @@ Mỗi vòng xong thì commit, push. Không build web, không deploy. Mọi dotne
 |---|---|---|
 | M1, **xong** 27/12 (mục 9.1) | Bộ sinh chiêu: bộ lọc, `passive_of`, nhánh route 0; sinh lại `SkillsJx2.cs`, `SkillDescJx2.cs`; `gen_fx.py` | Test mang từng bậc ra đúng hai chiêu, cấp theo thành; không trùng id |
 | M2, **xong** 27/12 (mục 9.2) | Tâm pháp vào `CalcStats`: tiềm năng, Phá Địch, Vô Cụ, sinh lực điểm | Test Chân Quyển thành 10 cộng +35 năm tiềm năng; Bí Điển +100, Phá Địch, Vô Cụ +50; trần |
-| M3 | Nguồn: quái rơi phổ thông, Lan Hoa, thưởng việc sư môn, túi boss sư môn, Lương Sơn, tiệm Chân Quyển, tiệm danh vọng cao, siêu cấp, Nhà Sưu Tầm (trung cấp, Bí Điển, mảnh) | Test từng đường đổi, tỉ lệ bằng RNG riêng |
+| M3, **xong** 27/12 (mục 5, 5.1) | Nguồn: quái rơi phổ thông, thưởng việc sư môn, túi boss sư môn, Lương Sơn, tiệm Chân Quyển, tiệm danh vọng cao, siêu cấp, Nhà Sưu Tầm (trung cấp, Bí Điển, mảnh), Phiếu ở Rương Vàng boss thế giới; Lan Hoa bỏ (mục 5.1). Giao diện tối thiểu: bảng đổi `MatTichPanel` | `MatTichNguonTests` (9 test); sim 64 giờ so cùng gốc |
 | M4 | Cơ chế chiêu phổ thông: Bổ Kim, Bổ Thạch, Thiên Hà, Tử Hà, Triêm Y, Tứ Linh | Test |
 | M5 | Giao diện: khối "Hiệu quả vĩnh viễn", bậc sách, bảng NPC đổi; auto | DevShot khi RAM cho phép |
 | M6 | Sim 64 giờ, so mốc | Mốc CLAUDE.md |
@@ -267,8 +280,11 @@ Làm trong commit "Mật tịch đầy đủ vòng M1, M2" ngày 27/12/2026.
 ## 10. Chưa chốt
 
 1. Bậc "[Siêu] Mật Tịch Siêu Cấp 99" của VNG 07/2026: chưa làm vì server không có dữ liệu.
-2. Nguồn Phiếu Đổi Mật Tịch Siêu Cấp (mục 5).
-3. Đặt Nhà Sưu Tầm Mật Tịch ở đâu, và có giữ đường đổi 5 sơ cấp ra 1 trung cấp của VNG 2010 không.
+2. Nguồn Phiếu Đổi Mật Tịch Siêu Cấp: tạm Rương Vàng Đại Chiến 1% (mục 5.1 điểm 7).
+3. Nhà Sưu Tầm Mật Tịch đã đặt ở Phụng Tường phủ, giữ đường đổi 5 sơ cấp ra 1 trung cấp của VNG 2010; chờ duyệt cùng các [Đ] ở mục 5.1.
 4. Tên "Tất cả thuộc tính" hay "Kháng tất cả" cho dòng tâm pháp.
 5. Chân Võ Mật Tịch.
 6. Các **[Đ]** của vòng M1 ở mục 9.1: mã phái "chung" cho chiêu route 0, cách quy `state_max_damage`, `state_ignore_dodge`, `state_cast_technique_rate`, và việc kế thừa chỉnh tay sơ cấp.
+7. Lương Sơn: nguồn túi 2,8% không được gọi trên server (mục 5.1 điểm 4); giữ hay bỏ.
+8. Mốc danh vọng cho tiệm nâng cấp (24.000 và 40.000 của ba phe game thay 40.000 và 80.000 danh vọng thế lực của server).
+9. Ngũ Hành 155 chưa có nguồn rơi vì game không có boss Lan Hoa.

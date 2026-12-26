@@ -1049,6 +1049,11 @@ namespace LacKiem.Runtime
                         Say("Yếu quyết bổn môn đây, cứ chọn. Đọc không hiểu là đúng rồi, ta cũng vậy.");
                         sh.Svc("Mua yếu quyết", () => { CloseNpc(); Panels?.Open(HanhCuoc.SHOP_ROLE); });
                         break;
+                    // Mật tịch vòng M3: Nhà Sưu Tầm Mật Tịch ở Phụng Tường phủ (Data/MatTichNguon.cs)
+                    case MatTichNguon.ROLE:
+                        Say(MatTichNguon.SAY);
+                        sh.Svc("Đổi mật tịch", () => { CloseNpc(); MatTichPanel.Scope = MatTichNguon.S_NST; Panels?.Open(MatTichNguon.ROLE); }, "doi");
+                        break;
                     case Folk.ROLE:
                         Say(Folk.NPC_SAY);
                         sh.Svc("Chơi trò dân gian", () => { CloseNpc(); Panels?.Open(Folk.ROLE); });

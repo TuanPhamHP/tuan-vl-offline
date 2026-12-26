@@ -329,6 +329,13 @@ GOODS += [
     ('dich_can_don', r'\image\item\usable\玉衡行云丹a0.spr', 'Dịch Cân Đan'),
 ]
 
+# Mật tịch vòng M3 (docs/thiet-ke/mat-tich-day-du.md mục 5), ô 288, 289: Phiếu Đổi Mật Tịch Siêu Cấp 2/1/30879 (other.txt), Mảnh Mật Tịch Siêu
+# Cấp 90 của VNG (không có id server) dùng tranh Mảnh Mật Tịch 2/1/30669. Túi mật tịch sư môn cao cấp 2/1/30627 dùng ô 6 (secr_001a0.spr)
+GOODS += [
+    ('phieu_doi_mat_tich_sieu_cap', r'\image\item\other\礼品包装纸80.spr', 'Phiếu Đổi Mật Tịch Siêu Cấp'),
+    ('manh_mat_tich_sc90', r'\image\item\other\散落的秘籍碎片a0.spr', 'Mảnh Mật Tịch Siêu Cấp 90'),
+]
+
 
 if __name__ == '__main__':
     main()

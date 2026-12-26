@@ -1249,6 +1249,8 @@ namespace LacKiem.Sim
             if (boss) PearlBoss(m);
             // Đầu mục Thục Sơn, Tà Tiên Nhân rơi vật liệu Kích hoạt vũ khí cấp 76 (Sim/Game.WeaponKf.cs, RNG riêng)
             KfMobDrop(m);
+            // Quái cấp 33–55 rơi mật tịch phổ thông cao theo bảng rơi của server (Sim/Game.MatTichNguon.cs, RNG riêng)
+            MtMobDrop(m);
             // Rơi đồ
             void put(Drop x)
             {

@@ -333,3 +333,4 @@ Vòng V1 (khung tấm, nội dung, thao tác) và V2 (lời thoại, tranh web) 
 5. Hàng bán ra của Tạp Hóa Lạc Hà: chờ dữ liệu, rồi thêm tab "Mua" cạnh "Bán đồ" theo thẻ hàng của mục 3.7.
 6. Tên tab thứ tư của cửa hàng sư môn (món bộ 4, bộ 5 đổi Ma Tinh): code tạm ghi "Bộ 4, bộ 5" (mục 3.10, vòng V3).
 7. Lời rao cho các quầy trang bị NPC thường (Chủ tiệm vũ khí, y phục, trang sức), bàn đổi thưởng chiến trường, cửa hàng Cổ Linh Thạch, quầy Hỏa Phụng Tử: chưa có câu, dòng dưới tên đang để trống.
+8. **Nhà Sưu Tầm Mật Tịch** (Phụng Tường phủ, vòng M3 của [../mat-tich-day-du.md](../mat-tich-day-du.md)): NPC của VNG, không có mẫu trong server, đang mượn model Hành Cước Thương Nhân (`passby_076`). Lời mở đầu lấy từ ảnh hội thoại VNG 2019. Bảng đổi đang là giao diện tối thiểu (mỗi đường đổi một thẻ: nguyên liệu, cuốn sẽ nộp, nút Đổi, lý do), làm đẹp ở vòng M5; nút "Nâng cấp mật tịch" ở ba NPC danh vọng mở cùng bảng.

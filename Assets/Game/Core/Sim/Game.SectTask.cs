@@ -89,8 +89,8 @@ namespace LacKiem.Sim
             double roll = rng.Next();
             if (towns.Count > 0 && (cands.Count == 0 || roll < Economy.SUMON_TALK_P))
             {
-                // NPC danh vọng ba phe không nhận thư sư môn (thêm sau, để chuỗi ngẫu nhiên của sim giữ như trước)
-                var town = rng.Pick(towns); var pool = World.NpcsOf(town.Id); if (town.Id == DanhVong.NPC_MAP) pool = pool.FindAll(x => !DanhVong.IsNpc(x.Id)); var npc = rng.Pick(pool);
+                // NPC danh vọng ba phe, Nhà Sưu Tầm Mật Tịch không nhận thư sư môn (thêm sau, để chuỗi ngẫu nhiên của sim giữ như trước)
+                var town = rng.Pick(towns); var pool = World.NpcsOf(town.Id); if (town.Id == DanhVong.NPC_MAP) pool = pool.FindAll(x => !DanhVong.IsNpc(x.Id)); if (town.Id == MatTichNguon.NPC_MAP) pool = pool.FindAll(x => x.Id != MatTichNguon.NPC_ID); var npc = rng.Pick(pool);
                 t.Kind = "talk"; t.Map = town.Id; t.Npc = npc.Id; t.Mob = ""; t.Item = ""; t.Need = 1;
             }
             else if (cands.Count > 0)
@@ -126,6 +126,8 @@ namespace LacKiem.Sim
             Log("Trả việc sư môn: " + Js.Num(r.Xp) + " kinh nghiệm, " + Economy.Money(r.Money) + ", " + Js.Num(r.Pts) + " điểm sư môn."
                 + (r.Round ? " Khép một vòng " + Js.Num(Economy.SUMON_ROUND) + " việc, sư môn thưởng thêm, được " + Js.Num(Economy.SUMON_ROUND_FAME) + " danh vọng và " + Js.Num(r.LsT) + " linh thạch." : ""), "quest");
             GainXp(r.Xp); SumonBookEvent(); NdAdd(NangDong.SUMON);
+            // Phần thưởng đặc biệt của việc sư môn: mật tịch sơ cấp, phổ thông cao (task_head.lua PayAward; Sim/Game.MatTichNguon.cs)
+            MtSectRoll();
             // Hộp Quà Sự Kiện (Game.SuKienThang.cs, ksg_system_listener.lua)
             SktGive(SuKienThang.SRC_SECT, "Trả việc sư môn");
             Emit(new QuestEvent()); Rev++; return true;

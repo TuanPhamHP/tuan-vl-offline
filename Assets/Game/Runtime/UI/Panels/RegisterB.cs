@@ -18,6 +18,8 @@ namespace LacKiem.Runtime.UI
             h.Add(new FolkPanel());
             // Mật Tịch đợt MT4: Hành Cước Thương Nhân, quầy yếu quyết của hệ phái mới
             h.Add(new HanhCuocPanel()); h.Add(new YqShopPanel());
+            // Mật tịch vòng M3: Nhà Sưu Tầm Mật Tịch, nâng Chân Quyển ở tiệm danh vọng
+            h.Add(new MatTichPanel());
             // Giang hồ 100 bot: danh sách người đang online (mở từ nút nhanh dưới ô chat)
             h.Add(new GiangHoPanel());
             // Sạp hàng của người chơi ảo (mở từ nút ngữ cảnh khi đứng gần sạp, hoặc từ bảng Giang hồ)

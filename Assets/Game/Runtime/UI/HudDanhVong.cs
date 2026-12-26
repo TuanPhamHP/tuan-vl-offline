@@ -40,6 +40,8 @@ namespace LacKiem.Runtime
             {
                 CloseNpc(); TuAoPanel.Want = TuAoPanel.T_UL; TuAoPanel.WantSec = TuAoPanel.S_DV; TuAoPanel.WantLv = -1; Panels?.Open(ThoiTrang.PANEL);
             });
+            // Mật tịch vòng M3: nâng Chân Quyển lên cao cấp, siêu cấp như tiệm danh vọng 3064–3066 của server (Data/MatTichNguon.cs)
+            int ff = f; sh.Svc("Nâng cấp mật tịch", () => { CloseNpc(); MatTichPanel.Scope = MatTichNguon.ScopeDv(ff); Panels?.Open(MatTichNguon.ROLE); }, "doi");
         }
     }
 }
