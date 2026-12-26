@@ -157,5 +157,70 @@ namespace LacKiem.Tests
             Assert.LessOrEqual(s1.Pts[Idx("coluc")], 5000);
             Assert.AreEqual(100, s1.Pts[Idx("noinang")] - s0.Pts[Idx("noinang")], 1e-9, "tiềm năng chưa chạm trần vẫn cộng đủ");
         }
+
+        /* ---------- Vòng M5: chiêu mật tịch trên bảng Võ công và bộ chiêu, auto mang sách và dùng chiêu (mục 8) ---------- */
+
+        [Test]
+        public void ChieuChungCuonPhoThongVaoBoChieu()
+        {
+            // Tu La Mật tịch (route 0): Tu La Công có trong BookSkills, đặt được vào ô của bộ chiêu; cất sách thì ô đó trống
+            var g = Real("ngudoc", "jx21"); var b = g.GainBook(60); Assert.IsTrue(g.BookEquip(b.Id), g.BookWhy(b)); b.Thanh = 3; g.Refresh();
+            CollectionAssert.AreEqual(new[] { "jx459" }, g.BookSkills.Select(s => s.Id).ToArray());
+            Assert.IsTrue(g.Slottable("jx459")); g.SetBarSlot(0, 0, "jx459"); Assert.AreEqual("jx459", g.BarSkill(0, 0));
+            g.BookOff(); Assert.AreEqual(0, g.BookSkills.Count); Assert.IsNull(g.BarSkill(0, 0), "cất sách thì ô trống");
+            // Chân Quyển: chiêu chủ động và tâm pháp theo thứ tự trong bảng sách
+            var g2 = Real("thieulam", "jx2"); var b2 = g2.GainBook(204); Assert.IsTrue(g2.BookEquip(b2.Id)); b2.Thanh = 4; g2.Refresh();
+            CollectionAssert.AreEqual(new[] { "jx1426", "jx1427" }, g2.BookSkills.Select(s => s.Id).ToArray());
+        }
+
+        [Test]
+        public void TenBacSach()
+        {
+            Assert.AreEqual("Sư môn trung cấp (Mật tịch 70)", Jx2Books.TierName("trung"));
+            Assert.AreEqual("Phổ thông", Jx2Books.TierName("khac"), "Ngũ Hành, Bách Thảo, Tứ Linh gộp vào bậc phổ thông");
+            var order = new[] { "pho", "khac", "so", "trung", "chan", "cao", "sieu", "bidien" };
+            for (int i = 1; i < order.Length; i++) Assert.Greater(Jx2Books.GrpRank(order[i]), Jx2Books.GrpRank(order[i - 1]), order[i]);
+            Assert.Less(Jx2Books.GrpRank("tran"), 0, "sách trấn phái ở ô phụ, không xếp bậc");
+        }
+
+        [Test]
+        public void AutoMangCuonBacCaoNhat()
+        {
+            // Sim (AutoQuest, AutoEquip): bậc cao nhất mang được, cùng bậc thì nhiều thành hơn rồi cấp cao hơn; Bí Điển chưa đủ cấp đeo, cuốn
+            // khác hệ phái và sách trấn phái bị bỏ qua. Auto trong game không đổi sách (như luật thay đồ)
+            foreach (bool sim in new[] { true, false })
+            {
+                var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Bot.AutoQuest = sim; c.Bot.AutoEquip = true;
+                c.Sect = "thieulam"; c.Branch = "jx2"; c.Lvl = 85;
+                var g = new Game(c, 7); var bot = new LacKiem.Bot.Bot(g); bot.Start();
+                void Go(double s) { for (int i = 0; i < s / 0.05; i++) { g.Tick(0.05); bot.Tick(0.05); g.Events.Clear(); } }
+                var so = g.GainBook(1); so.Thanh = 9;
+                var cqA = g.GainBook(204); cqA.Thanh = 2; cqA.Lvl = 30;
+                var cqB = g.GainBook(204); cqB.Thanh = 3; cqB.Lvl = 5;
+                var cqC = g.GainBook(204); cqC.Thanh = 3; cqC.Lvl = 9;
+                var bd = g.GainBook(30045); bd.Thanh = 5;
+                var khac = Jx2Books.BOOKS.Find(x => x.Grp == "sieu" && x.Branch != null && x.Branch != "jx2"); var kb = g.GainBook(khac.Id); kb.Thanh = 5;
+                g.GainBook(101);
+                Go(2);
+                if (!sim) { Assert.AreEqual(0, c.BookOn, 1e-9, "auto trong game không mang sách"); continue; }
+                Assert.AreEqual(cqC.Id, c.BookOn, 1e-9, "Chân Quyển nhiều thành, cấp cao hơn");
+                var cao = g.GainBook(30001); Go(8);
+                Assert.AreEqual(cao.Id, c.BookOn, 1e-9, "Chân Quyển cao cấp là bậc cao hơn, dù chưa có thành");
+                c.Lvl = 90; g.Rev++; Go(8);
+                Assert.AreEqual(bd.Id, c.BookOn, 1e-9, "đủ cấp 90 thì mang Bí Điển");
+            }
+        }
+
+        [Test]
+        public void AutoDungChieuMatTich()
+        {
+            // Mang Tu La Mật tịch 3 thành (Thử võ công giữ nguyên cấp chiêu nên ghi thẳng): auto bật Tu La Công khi đánh hình nhân
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Bot.AutoQuest = false; c.Map = "truclam"; var g = new Game(c, 5); Assert.IsFalse(g.Town, "cần bãi ngoài thành"); g.StartTest("thieulam", "jx2"); g.Events.Clear();
+            var b = g.GainBook(60); Assert.IsTrue(g.BookEquip(b.Id), g.BookWhy(b)); b.Thanh = 3; g.C.Skills["jx459"] = 3; g.Refresh();
+            Assert.IsTrue(g.BookSkills.Exists(s => s.Id == "jx459"));
+            var bot = new LacKiem.Bot.Bot(g); bot.Start(); bool on = false;
+            for (int i = 0; i < 600 && !on; i++) { g.Tick(0.05); bot.Tick(0.05); foreach (var e in g.Events) bot.OnEvent(e); g.Events.Clear(); on = g.Player.Buffs.Exists(x => x.Id == "jx459"); }
+            Assert.IsTrue(on, "auto dùng chiêu mật tịch chung Tu La Công: " + g.CanCast("jx459") + ", " + bot.Status + ", quái " + g.Mobs.Count + ", buff " + string.Join(";", g.Player.Buffs.Select(x => x.Id)));
+        }
     }
 }

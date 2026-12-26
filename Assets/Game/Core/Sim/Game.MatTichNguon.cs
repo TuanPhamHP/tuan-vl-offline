@@ -120,6 +120,19 @@ namespace LacKiem.Sim
             return r;
         }
 
+        /// <summary>
+        /// Mọi cuốn nộp được cho đường đổi id (bảng đổi cho người chơi chọn, vòng M5), kể cả cuốn đã khảm yếu quyết: chưa khảm trước, rồi cấp
+        /// thấp, ít thành, id nhỏ như MtPick. Cuốn đang mang ở hai ô không có ở đây
+        /// </summary>
+        public List<Book> MtCandidates(string id)
+        {
+            var t = MatTichNguon.Trade(id); var r = new List<Book>(); if (t?.InGrp == null || C.Books == null) return r;
+            foreach (var b in C.Books) if (MtCanGive(t, b)) r.Add(b);
+            int J(Book b) => b.Jue == null ? 0 : b.Jue.Count;
+            r.Sort((a, b) => J(a) != J(b) ? J(a).CompareTo(J(b)) : a.Lvl != b.Lvl ? a.Lvl.CompareTo(b.Lvl) : a.Thanh != b.Thanh ? a.Thanh.CompareTo(b.Thanh) : a.Id.CompareTo(b.Id));
+            return r;
+        }
+
         /// <summary>Danh sách cuốn sẽ nộp: pick (id cuốn người chơi chọn) nếu có, không thì MtPick; null khi pick không hợp lệ</summary>
         List<Book> MtGive(MtTrade t, IList<double> pick, out string why)
         {

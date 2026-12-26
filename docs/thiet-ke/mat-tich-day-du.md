@@ -209,6 +209,8 @@ Theo thứ tự ưu tiên: server trước, rồi tới Shiina (bản offline m�
 
 ## 8. Giao diện và auto
 
+Đã làm ở vòng M5 (mục 9.3), kể cả bảng đổi và hai chỗ lệch có ghi [Đ].
+
 - **Bảng Võ công, tab Mật tịch:**
   - Thẻ chiêu mật tịch có khối "Hiệu quả vĩnh viễn" liệt kê tâm pháp theo thành hiện tại và thành 10.
   - Mỗi cuốn hiện bậc bằng chữ: Phổ thông, Sơ cấp, Trung cấp ("Mật tịch 70"), Chân Quyển, cao cấp, siêu cấp, Bí Điển.
@@ -229,7 +231,7 @@ Mỗi vòng xong thì commit, push. Không build web, không deploy. Mọi dotne
 | M2, **xong** 27/12 (mục 9.2) | Tâm pháp vào `CalcStats`: tiềm năng, Phá Địch, Vô Cụ, sinh lực điểm | Test Chân Quyển thành 10 cộng +35 năm tiềm năng; Bí Điển +100, Phá Địch, Vô Cụ +50; trần |
 | M3, **xong** 27/12 (mục 5, 5.1) | Nguồn: quái rơi phổ thông, thưởng việc sư môn, túi boss sư môn, Lương Sơn, tiệm Chân Quyển, tiệm danh vọng cao, siêu cấp, Nhà Sưu Tầm (trung cấp, Bí Điển, mảnh), Phiếu ở Rương Vàng boss thế giới; Lan Hoa bỏ (mục 5.1). Giao diện tối thiểu: bảng đổi `MatTichPanel` | `MatTichNguonTests` (9 test); sim 64 giờ so cùng gốc |
 | M4 | Cơ chế chiêu phổ thông: Bổ Kim, Bổ Thạch, Thiên Hà, Tử Hà, Triêm Y, Tứ Linh | Test |
-| M5 | Giao diện: khối "Hiệu quả vĩnh viễn", bậc sách, bảng NPC đổi; auto | DevShot khi RAM cho phép |
+| M5, **xong** 27/12 (mục 9.3) | Giao diện: khối "Hiệu quả vĩnh viễn", bậc sách, chiêu chung route 0 trên bảng Võ công và bộ chiêu, bảng NPC đổi làm lại có chọn cuốn nộp; auto mang sách, dùng chiêu mật tịch | 4 test mới trong `MatTichTests`; sim 7 giờ giống từng byte; DevShot |
 | M6 | Sim 64 giờ, so mốc | Mốc CLAUDE.md |
 | Sau | Chân Võ Mật Tịch: tách sách, Tinh Hoa, Quán Thông, Thủ Ký, lịch luyện, 8 tầng (`chan-vo.md`) | Ngoài phạm vi chủ dự án nêu, làm khi còn thời gian |
 | Chờ Unity | Nhập lại bảng hiệu ứng: `python3 -I Tools/Jx2Gen/gen_fx.py` rồi `Jx2FxImport` trong Unity (mục 9.1) | Chạy khi RAM cho phép, theo luật đếm Unity |
@@ -277,6 +279,32 @@ Làm trong commit "Mật tịch đầy đủ vòng M1, M2" ngày 27/12/2026.
   - Tiềm năng đã chạm trần tổng thì giữ nguyên.
 - **Sim 7 giờ** chạy trước và sau trên cùng gốc, ra giống từng byte (trừ cột thời gian chạy thật), vì auto chưa mang cuốn bậc trên.
 
+### 9.3 Vòng M5: giao diện và auto
+
+- **Bảng Võ công, tab Võ công** (`SkillsPanel.cs`):
+  - Lưới chiêu lấy thêm `Game.BookSkills`, tức chiêu mật tịch của cuốn đang mang theo thứ tự trong bảng sách. Danh sách này có cả chiêu chung route 0 như Tu La Công, Tứ Linh Chiến Ý, nên chiêu chung hiện trên bảng và đặt được vào ô như chiêu sơ cấp.
+  - Bảng Bộ chiêu (`BarPanel`), lưới chọn chiêu cho ô chuột (`Hud`) và danh sách "Chiêu được dùng" của auto (`SettingsPanel`) cũng lấy thêm `BookSkills`. Trước vòng này chiêu mật tịch sơ cấp chỉ đặt được vào ô chuột trái từ thẻ chiêu, chưa xếp được vào bộ chiêu.
+  - Cuốn có chiêu chủ động thì tâm pháp không thành ô riêng mà gộp vào thẻ chiêu chủ động, như client JX2. Cuốn chỉ có tâm pháp (Ngũ Hành, Bách Thảo) vẫn hiện tâm pháp thành ô.
+  - Thẻ chiêu chủ động có khối **"Hiệu quả vĩnh viễn"** với hai cột, một cột ở thành hiện tại và một cột ở thành 10; đã tới thành 10 thì chỉ còn một cột kèm chữ "(Cao nhất)". Số đọc từ `Passive` của tâm pháp cùng cuốn, đúng số `CalcStats` cộng. Phần "Hiệu quả vĩnh viễn" trong mô tả client của chiêu chủ động bị cắt để khỏi hiện hai lần.
+  - Tên dòng: `allPot5` là "Tất cả thuộc tính", năm khóa riêng mang tên tiềm năng của game (Cơ Lực, Nội Năng, Thể Chất, Phản Xạ, Cảm Biến), rồi "Phá Địch", "Vô Cụ", "Sinh lực tối đa", "Nội lực tối đa". Khóa khác lấy tên ở `Jx2Attrs.CURVE`. **[Đ]** `tierP` gọi là "Xác suất lên tầng chiêu" theo cách quy của M1, thay cho chữ "xác suất xuất chiêu" của client.
+  - Dòng client mà lõi chưa có chỉ số, gồm tốc thi triển riêng một chiêu của route 12, 15, 18 và phần chuyển sát thương qua Cương Thi của route 20, vẫn hiện với số của client và ghi "chưa có tác dụng trong bản này".
+- **Tab Mật tịch** (`SkillsPanel.MatTich.cs`): cuốn đang mang và danh sách sách trong hành trang hiện nhãn bậc có màu theo token phẩm chất (`Jx2Books.TierName`, `TierTag`). Danh sách được nhóm theo bậc từ cao xuống thấp, trong một bậc thì cuốn nhiều thành, cấp cao lên trước, sách trấn phái xếp cuối.
+  - `Jx2Books.GrpName` thêm "khac" là "Phổ thông" và "tran" là "Trấn phái". Trước đó hai nhóm này rơi vào chữ "Mật tịch", nên túi đồ ghi "Mật tịch mật tịch". `TierName` ghi trung cấp là "Sư môn trung cấp (Mật tịch 70)".
+  - **[Đ]** Ngũ Hành, Bách Thảo, Tứ Linh gộp vào bậc "Phổ thông" như bản Việt gọi chung là mật tịch phổ thông. Khi xếp, chúng vẫn đứng trên phổ thông cao (`GrpRank` 1 so với 0).
+- **Bảng đổi mật tịch** (`MatTichPanel`, làm lại theo kiểu bảng NPC của Ngự Các): lời NPC, ví tiền, mục "Đổi mật tịch" và "Mảnh mật tịch". Mỗi đường đổi là một thẻ gồm tranh thứ nhận, nhãn bậc và chữ thứ nhận, nguyên liệu dạng ô có tranh với số đang có trên số cần (đủ thì xanh, thiếu thì đỏ), nút Đổi và lý do.
+  - Đường đổi phải nộp sách có danh sách mọi cuốn nộp được (`Game.MtCandidates`) để chạm chọn. Mặc định chọn theo `Game.MtPick`, tức cuốn cấp thấp nhất, chưa khảm yếu quyết. Đã đủ số thì chạm cuốn mới sẽ thay cuốn chọn sớm nhất. Cuốn đã khảm yếu quyết có chữ vàng ghi số yếu quyết và chỉ bị nộp khi người chơi chọn tay.
+- **Auto** (`Bot.cs`):
+  - `BookUp` mang cuốn tốt nhất qua `g.BookEquip`. Cuốn tốt nhất là cuốn bậc cao nhất theo `GrpRank`; cùng bậc thì cuốn nhiều thành hơn, rồi cấp cao hơn. Cuốn khác hệ phái, chưa đủ cấp đeo, sách trấn phái và cuốn không dạy chiêu nào có trong game (phổ thông thấp 51–59) bị bỏ qua. Auto chỉ đổi khi cuốn mới hơn hẳn cuốn đang mang, và không đổi, ghép hay mua sách.
+  - **[Đ]** `BookUp` chỉ chạy khi có `AutoEquip` và không ở kiểu chỉ đánh và nhặt, tức chỉ trong sim, như luật thay đồ chủ dự án chốt ngày 22/12/2026 ("auto trong game không đụng tới đồ"). Lý do là mật tịch là đồ ở ô 11 của JX2. Muốn auto trong game cũng tự mang sách thì bỏ điều kiện `!Simple` ở `Grow`.
+  - `FightNew` duyệt thêm `BookSkills` sau bộ chiêu sư phụ dạy, theo cùng luật kiểu chiêu. Lượt duyệt đi từ cuối nên tăng sức mật tịch như Tu La Công, Tứ Linh Chiến Ý, Vô Song được bật trước khi vào trận. Thiên Hà, Tử Hà, Triêm Y, Tứ Linh Thiên Ý, Tử Ý, Bổ Kim, Bổ Thạch đang là chiêu bị động không tác dụng (chờ M4) nên auto bỏ qua; khi M4 đổi chúng thành tăng sức thì auto dùng theo luật tăng sức sẵn có. Riêng Bổ Kim, Bổ Thạch, nếu M4 làm thành kiểu ngồi, phải chặn ở `FightNew` để auto không ngồi giữa trận.
+- **Test** (`MatTichTests`, 4 test mới):
+  - Tu La Công có trong `BookSkills`, đặt được vào ô bộ chiêu, cất sách thì ô trống. Chân Quyển ra chiêu chủ động rồi tâm pháp.
+  - Tên bậc và thứ bậc `GrpRank`.
+  - Sim mang Chân Quyển nhiều thành, cấp cao hơn, rồi Chân Quyển cao cấp dù chưa có thành, rồi Bí Điển khi đủ cấp 90; auto trong game không mang.
+  - Auto bật Tu La Công khi đánh hình nhân.
+- **Sim 7 giờ** chạy trước và sau trên cùng gốc e87f822, ra giống từng byte trừ cột thời gian chạy thật. Lý do là trong 7 giờ nhân vật chưa tới cấp nhận sách, và sách nhận được có 0 thành vì auto không tọa thiền.
+- **DevShot** (`DevShot.cs`, `Game.TestBookTiers`): cảnh `mattich_cq` là tab Mật tịch có mỗi bậc một cuốn và đang mang Chân Quyển 4 thành; cảnh `skills_mt` là tab Võ công chọn sẵn chiêu chủ động của cuốn; cảnh `nhasuutam+` là bảng đổi có sáu cuốn sơ cấp, trong đó một cuốn đã khảm yếu quyết.
+
 ## 10. Chưa chốt
 
 1. Bậc "[Siêu] Mật Tịch Siêu Cấp 99" của VNG 07/2026: chưa làm vì server không có dữ liệu.
@@ -288,3 +316,4 @@ Làm trong commit "Mật tịch đầy đủ vòng M1, M2" ngày 27/12/2026.
 7. Lương Sơn: nguồn túi 2,8% không được gọi trên server (mục 5.1 điểm 4); giữ hay bỏ.
 8. Mốc danh vọng cho tiệm nâng cấp (24.000 và 40.000 của ba phe game thay 40.000 và 80.000 danh vọng thế lực của server).
 9. Ngũ Hành 155 chưa có nguồn rơi vì game không có boss Lan Hoa.
+10. Các **[Đ]** của vòng M5 ở mục 9.3: auto chỉ mang sách trong sim, tên "Xác suất lên tầng chiêu", Ngũ Hành, Bách Thảo, Tứ Linh gộp vào bậc Phổ thông.

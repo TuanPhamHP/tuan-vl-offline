@@ -39,7 +39,9 @@ namespace LacKiem.Runtime.UI
             grid.style.backgroundColor = C("#0e0a08", 0.75f); Radius(grid, 6); Border(grid, "#c9a24a", 0.45f);
             grid.style.paddingLeft = grid.style.paddingTop = 8; grid.style.paddingRight = grid.style.paddingBottom = 8;
             int n = 0; var basic = g.BasicId;
-            foreach (var s in g.MySkills)
+            // Chiêu sư phụ dạy rồi chiêu mật tịch của cuốn đang mang (sơ cấp tới Bí Điển, chiêu chung như Tu La Công)
+            var have = g.MySkills; have.AddRange(g.BookSkills);
+            foreach (var s in have)
             {
                 if (s.Kind == "passive" || s.Id == basic || !g.Slottable(s.Id)) continue;
                 int at = -1; for (int j = 0; j < Chars.BAR_SLOTS; j++) if (g.BarSkill(j, set) == s.Id) { at = j; break; }

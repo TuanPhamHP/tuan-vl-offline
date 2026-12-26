@@ -29,6 +29,23 @@ namespace LacKiem.Runtime.UI
             return e;
         }
         static string F(double v) => Fmt.Num(Math.Floor(v));
+
+        /// <summary>
+        /// Màu bậc sách theo token phẩm chất (Theme.Q): phổ thông nhạt, sơ cấp lục, trung cấp lam, Chân Quyển tím, cao cấp cam, siêu cấp vàng,
+        /// Bí Điển đỏ, trấn phái vàng nhạt
+        /// </summary>
+        internal static string TierColor(string grp) => grp switch
+        {
+            "so" => Theme.Q[1], "trung" => Theme.Q[2], "chan" => Theme.Q[3], "cao" => Theme.Q[5], "sieu" => Theme.Q[4], "bidien" => Theme.NG, "tran" => Theme.BON, _ => Theme.Q[0],
+        };
+        /// <summary>Nhãn bậc sách (Jx2Books.TierName): chữ màu bậc trên nền cùng màu, vạch màu bên trái; bảng đổi mật tịch dùng chung</summary>
+        internal static Label TierTag(string grp)
+        {
+            string col = TierColor(grp); var l = Lbl(Jx2Books.TierName(grp), 12, col, true);
+            l.style.alignSelf = Align.FlexStart; l.style.paddingLeft = 6; l.style.paddingRight = 8; l.style.paddingTop = l.style.paddingBottom = 1; l.style.marginTop = 2;
+            l.style.backgroundColor = C(col, 0.14f); l.style.borderLeftWidth = 3; l.style.borderLeftColor = C(col, 0.9f); Radius(l, 3);
+            return l;
+        }
         static string Sec(double s) => s.ToString("0.#").Replace('.', ',');
 
         void RenderBook(Game g, Vector2 keep)
@@ -56,7 +73,8 @@ namespace LacKiem.Runtime.UI
                 var big = Img(ItemArt.BookBig(d), Sheet ? 84 : 104); big.style.marginRight = 10; top.Add(big);
                 var col = new VisualElement { pickingMode = PickingMode.Ignore }; col.style.flexShrink = 1; top.Add(col);
                 col.Add(Lbl(d.Name, 17, "#ffe6a8", true));
-                col.Add(UiB.Note(Jx2Books.GrpName(d.Grp) + ", cấp đeo " + Fmt.Num(d.Lvl), 12));
+                col.Add(TierTag(d.Grp));
+                col.Add(UiB.Note("Cấp đeo " + Fmt.Num(d.Lvl), 12));
                 col.Add(Lbl("Cấp " + Fmt.Num(b.Lvl) + " / " + Jx2Books.MAX_LV, 15, "#f6ead0", true));
                 col.Add(Lbl("Lĩnh hội " + Fmt.Num(b.Thanh) + " / " + Jx2Books.THANH_MAX + " thành", 13, b.Thanh > 0 ? UiB.Good : UiB.Dim));
                 // Thanh điểm luyện của cấp đang luyện
@@ -73,11 +91,12 @@ namespace LacKiem.Runtime.UI
                 }
                 if (d.SkillName != null)
                 {
-                    // Chiêu mật tịch có khi cuốn đã lĩnh hội từ 1 thành, cấp chiêu bằng số thành (đợt MT3); bậc trên sơ cấp chưa sinh chiêu
-                    var sk = d.Skills.Length > 0 ? Skills.SKILL["jx" + d.Skills[0]] : null;
+                    // Chiêu mật tịch có khi cuốn đã lĩnh hội từ 1 thành, cấp chiêu bằng số thành (đợt MT3); tâm pháp cùng cuốn hiện ở khối
+                    // "Hiệu quả vĩnh viễn" trên thẻ chiêu chủ động (vòng M5)
+                    var sk = d.Skills.Length > 0 ? Skills.SKILL["jx" + d.Skills[0]] : null; bool tpm = TamPhapOf(sk) != null;
                     string t = sk == null ? $"Chiêu mật tịch: {d.SkillName}, cuốn bậc này chưa có chiêu trong bản này."
-                        : b.Thanh >= 1 ? $"Chiêu mật tịch: {d.SkillName} cấp {Fmt.Num(Math.Min(Skills.MaxLv(sk), b.Thanh))}, xem ở tab Võ công."
-                        : $"Chiêu mật tịch: {d.SkillName}, có khi lĩnh hội được 1 thành (gieo ở các cấp 10, 20, …).";
+                        : b.Thanh >= 1 ? $"Chiêu mật tịch: {d.SkillName} cấp {Fmt.Num(Math.Min(Skills.MaxLv(sk), b.Thanh))}" + (tpm ? ", tâm pháp ghi ở khối Hiệu quả vĩnh viễn của thẻ chiêu" : "") + ", xem ở tab Võ công."
+                        : $"Chiêu mật tịch: {d.SkillName}" + (tpm ? " và tâm pháp" : "") + ", có khi lĩnh hội được 1 thành (gieo ở các cấp 10, 20, …).";
                     box.Add(UiB.Note(t, 12, sk != null && b.Thanh >= 1 ? UiB.Good : UiB.Dim));
                 }
                 var off = Btn("Cất sách", () => { g.BookOff(); Host.Refresh(); }, "#3a2a1a", 13); off.style.marginTop = 8; off.style.alignSelf = Align.FlexStart; box.Add(off);
@@ -191,21 +210,29 @@ namespace LacKiem.Runtime.UI
             var bl = UiB.Card(); left.Add(bl);
             bl.Add(Lbl("Mật tịch trong hành trang", 15, "#e8c46a", true));
             int other = 0;
-            if (c.Books != null)
-                foreach (var x in c.Books)
-                {
-                    if (x.Id == c.BookOn || x.Id == c.BookPhu) continue; var xd = Jx2Books.Book(x.N); if (xd == null) continue; other++;
-                    var row = Row(); row.style.alignItems = Align.Center; row.style.marginTop = 6;
-                    var ic = Img(ItemArt.BookIcon(xd), 36); ic.style.marginRight = 8; row.Add(ic);
-                    var col = new VisualElement { pickingMode = PickingMode.Ignore }; col.style.flexShrink = 1; col.style.flexGrow = 1; row.Add(col);
-                    col.Add(Lbl(xd.Name, 14, "#f6ead0", true));
-                    col.Add(UiB.Note($"Cấp {Fmt.Num(x.Lvl)}, {x.Jue.Count}/{Fmt.Num(x.Pg)} trang, {Fmt.Num(x.Thanh)} thành", 11));
-                    string why = g.BookWhy(x); double uid = x.Id;
-                    var m = UiB.On(Btn("Mang", () => { if (!g.BookEquip(uid)) App.Hud.Toast(g.BookWhy(g.BookById(uid))); Host.Refresh(); }, "#5a3a18", 12), why == null);
-                    row.Add(m);
-                    bl.Add(row);
-                    if (why != null) bl.Add(UiB.Note(why, 11, UiB.Bad));
-                }
+            // Nhóm theo bậc từ cao xuống thấp (Jx2Books.GrpRank, sách trấn phái cuối cùng); trong một bậc thì nhiều thành, cấp cao lên trước
+            var list = new List<Book>();
+            if (c.Books != null) foreach (var x in c.Books) if (x.Id != c.BookOn && x.Id != c.BookPhu && Jx2Books.Book(x.N) != null) list.Add(x);
+            int Rank(Book x) => Jx2Books.GrpRank(Jx2Books.Book(x.N).Grp);
+            list.Sort((p, q) => Rank(p) != Rank(q) ? Rank(q).CompareTo(Rank(p)) : p.Thanh != q.Thanh ? q.Thanh.CompareTo(p.Thanh) : p.Lvl != q.Lvl ? q.Lvl.CompareTo(p.Lvl) : p.Id.CompareTo(q.Id));
+            string grp = null;
+            foreach (var x in list)
+            {
+                var xd = Jx2Books.Book(x.N); other++;
+                // Mỗi bậc một dòng tiêu đề (Phổ thông gộp cả Ngũ Hành, Bách Thảo, Tứ Linh)
+                string gn = Jx2Books.TierName(xd.Grp);
+                if (gn != grp) { grp = gn; var hd = TierTag(xd.Grp); hd.style.marginTop = 10; bl.Add(hd); }
+                var row = Row(); row.style.alignItems = Align.Center; row.style.marginTop = 6;
+                var ic = Img(ItemArt.BookIcon(xd), 36); ic.style.marginRight = 8; row.Add(ic);
+                var col = new VisualElement { pickingMode = PickingMode.Ignore }; col.style.flexShrink = 1; col.style.flexGrow = 1; row.Add(col);
+                col.Add(Lbl(xd.Name, 14, "#f6ead0", true));
+                col.Add(UiB.Note($"Cấp {Fmt.Num(x.Lvl)}, {x.Jue.Count}/{Fmt.Num(x.Pg)} trang, {Fmt.Num(x.Thanh)} thành", 11));
+                string why = g.BookWhy(x); double uid = x.Id;
+                var m = UiB.On(Btn("Mang", () => { if (!g.BookEquip(uid)) App.Hud.Toast(g.BookWhy(g.BookById(uid))); Host.Refresh(); }, "#5a3a18", 12), why == null);
+                row.Add(m);
+                bl.Add(row);
+                if (why != null) bl.Add(UiB.Note(why, 11, UiB.Bad));
+            }
             if (other == 0) bl.Add(UiB.Note("Không có cuốn nào khác.", 12));
 
             BookFrame(g);

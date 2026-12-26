@@ -278,7 +278,20 @@ namespace LacKiem.Data
         public static string GrpName(string g) => g switch
         {
             "so" => "Sư môn sơ cấp", "trung" => "Sư môn trung cấp", "chan" => "Chân Quyển", "cao" => "Chân Quyển cao cấp", "sieu" => "Chân Quyển siêu cấp",
-            "bidien" => "Bí Điển", "pho" => "Phổ thông", _ => "Mật tịch",
+            "bidien" => "Bí Điển", "pho" => "Phổ thông", "khac" => "Phổ thông", "tran" => "Trấn phái", _ => "Mật tịch",
+        };
+        /// <summary>
+        /// Tên bậc hiện trên tab Mật tịch: như GrpName, riêng trung cấp kèm tên thường gọi của bản Việt "Mật tịch 70" (mat-tich-day-du.md
+        /// mục 2: server đòi cấp 75, giao diện vẫn gọi theo thói quen)
+        /// </summary>
+        public static string TierName(string g) => g == "trung" ? GrpName(g) + " (Mật tịch 70)" : GrpName(g);
+        /// <summary>
+        /// Thứ bậc của nhóm sách từ thấp lên cao (auto chọn cuốn để mang, tab Mật tịch xếp sách): phổ thông, rồi Ngũ Hành, Bách Thảo, Tứ
+        /// Linh, sư môn sơ cấp, trung cấp, Chân Quyển, cao cấp, siêu cấp, Bí Điển. Sách trấn phái (ô phụ) và nhóm lạ là −1
+        /// </summary>
+        public static int GrpRank(string g) => g switch
+        {
+            "pho" => 0, "khac" => 1, "so" => 2, "trung" => 3, "chan" => 4, "cao" => 5, "sieu" => 6, "bidien" => 7, _ => -1,
         };
 
         /// <summary>

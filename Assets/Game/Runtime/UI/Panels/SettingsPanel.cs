@@ -63,6 +63,8 @@ namespace LacKiem.Runtime.UI
 
             s.Add(Head("Chiêu được dùng"));
             var list = g.MySkills; int shown = 0; int cap = Skills.BranchesOf(g.C.Sect).Count > 0 ? list.Count : 5;
+            // Chiêu mật tịch của cuốn đang mang: auto dùng như chiêu sư phụ dạy (Bot.FightNew), tắt được từng chiêu
+            if (cap == list.Count) { list.AddRange(g.BookSkills); cap = list.Count; }
             for (int i = 1; i < list.Count && i < cap; i++)
             {
                 var sd = list[i]; if (sd.Kind == "passive") continue; var id = sd.Id; shown++;

@@ -73,6 +73,52 @@ namespace LacKiem.Sim
         }
         static int ParseJx(string id) => id != null && id.StartsWith("jx", StringComparison.Ordinal) && int.TryParse(id.Substring(2), out var n) ? n : -1;
 
+        /// <summary>
+        /// Chiêu mật tịch đang có nhờ cuốn đang mang (chiêu của nhánh và chiêu chung route 0 như Tu La Công), theo thứ tự trong bảng sách:
+        /// bảng Võ công, bộ chiêu, auto dùng thêm sau bộ chiêu sư phụ dạy (MySkills). Rỗng khi ô Mật tịch trống hay cuốn chưa có thành nào
+        /// </summary>
+        public List<SkillDef> BookSkills
+        {
+            get
+            {
+                var r = new List<SkillDef>(); var b = BookWorn; var d = b == null ? null : Jx2Books.Book(b.N); if (d == null || C.Skills == null) return r;
+                foreach (var n in d.Skills)
+                {
+                    var sk = Skills.SKILL["jx" + n];
+                    if (sk != null && sk.Book && C.Skills[sk.Id] > 0 && Skills.InUse(sk, C.Sect, C.Branch)) r.Add(sk);
+                }
+                return r;
+            }
+        }
+
+        /// <summary>
+        /// Đồ thử cho công cụ chụp (DevShot "mattich_cq", "skills_mt"): cấp 90, mỗi bậc sư môn một cuốn của nhánh đang theo cùng vài cuốn
+        /// phổ thông, mang cuốn Chân Quyển đã lĩnh hội 4 thành. Thử võ công không ghi chiêu mật tịch theo cuốn (SyncBookSkills bỏ qua) nên
+        /// ghi thẳng cấp chiêu như lúc thường. Trả id chiêu chủ động của cuốn đang mang; không dùng trong lối chơi
+        /// </summary>
+        public string TestBookTiers()
+        {
+            if (!Jx2Books.Loaded) return null;
+            if (C.Lvl < 90) C.Lvl = 90;
+            Book worn = null;
+            foreach (var grp in new[] { "so", "trung", "chan", "cao", "sieu", "bidien" })
+            {
+                var d = Jx2Books.BOOKS.Find(x => x.Grp == grp && x.Branch == C.Branch); if (d == null) continue;
+                var b = GainBook(d.Id, false); for (int i = 1; i < (grp == "chan" ? 47 : 12); i++) Jx2Books.LevelUp(b, bookRng, false);
+                if (grp == "chan") worn = b;
+            }
+            foreach (var id in new[] { 60, 64, 155, 159 }) GainBook(id, false);
+            if (worn == null) { Refresh(); Rev++; return null; }
+            worn.Thanh = Math.Max(4, worn.Thanh); C.BookOn = worn.Id;
+            string act = null; var wd = Jx2Books.Book(worn.N);
+            foreach (var n in wd.Skills)
+            {
+                var sk = Skills.SKILL["jx" + n]; if (sk == null || !Skills.InUse(sk, C.Sect, C.Branch)) continue;
+                C.Skills[sk.Id] = Math.Min(Skills.MaxLv(sk), worn.Thanh); if (sk.Kind != "passive" && act == null) act = sk.Id;
+            }
+            Refresh(); Rev++; return act;
+        }
+
         /// <summary>Cuốn mật tịch dạy chiêu id (theo bảng sách); null khi không phải chiêu mật tịch hoặc chưa nạp bảng</summary>
         public static BookDef BookOfSkill(string id)
         {

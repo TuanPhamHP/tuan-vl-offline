@@ -92,9 +92,10 @@ namespace LacKiem.Runtime.UI
             if (br == null) head.Add(Lbl($"{Fmt.Num(c.SkillPts)} điểm võ công", 16, c.SkillPts > 0 ? UiB.Good : "#f6ead0", true));
             else head.Add(Lbl($"Kinh nghiệm đang tích {Fmt.Num(c.Xp)}, tiền {Fmt.Money(c.Money)}", 14, "#f6ead0"));
             Body.Add(head);
-            // Bộ chiêu sư phụ dạy, rồi chiêu mật tịch đang có (theo số thành của cuốn đang mang)
-            var all = new List<SkillDef>(g.MySkills);
-            foreach (var bs in Skills.BookOf(c.Sect, c.Branch)) if (c.Skills[bs.Id] > 0) all.Add(bs);
+            // Bộ chiêu sư phụ dạy, rồi chiêu mật tịch đang có theo số thành của cuốn đang mang, kể cả chiêu chung route 0 của cuốn phổ thông.
+            // Tâm pháp của cuốn có chiêu chủ động không thành ô riêng: gộp vào thẻ chiêu chủ động ở khối "Hiệu quả vĩnh viễn" như client JX2
+            var all = g.MySkills; var bks = g.BookSkills; bool bact = bks.Exists(x => x.Kind != "passive");
+            foreach (var bs in bks) if (!(bact && bs.Kind == "passive")) all.Add(bs);
             if (Skills.NeedBranch(c.Sect, c.Branch) || all.Count == 0) { Body.Add(UiB.Note("Chưa chọn nhánh. Chọn nhánh ở bảng giữa màn hình để học võ công.")); scroll = null; return; }
             if (sel == null || !all.Exists(x => x.Id == sel)) sel = all[0].Id;
 
@@ -221,6 +222,7 @@ namespace LacKiem.Runtime.UI
             }
             foreach (var line in MetaParts(s, lv, pf, df)) eff.Add(Lbl(Num(Cap(line)), 13, D_TEXT));
             scroll.Add(eff);
+            Forever(s, lv, pf);
             UpBlocks(g, s, Math.Max(1, lv));
             if (lv > 0 && lv < max)
             {
@@ -324,6 +326,99 @@ namespace LacKiem.Runtime.UI
             }
         }
 
+        /* ---------- Khối "Hiệu quả vĩnh viễn" của chiêu mật tịch (mat-tich-day-du.md mục 3.4, 8; vòng M5) ---------- */
+
+        /// <summary>Dòng mở đầu phần tâm pháp trong mô tả client JX2 của chiêu chủ động mật tịch</summary>
+        const string FOREVER = "Hiệu quả vĩnh viễn";
+        /// <summary>Dòng tâm pháp của client mà lõi chưa có chỉ số (M1 bỏ qua): tốc thi triển riêng một chiêu, chuyển sát thương qua Cương Thi</summary>
+        static readonly System.Text.RegularExpressions.Regex NOCORE = new System.Text.RegularExpressions.Regex("tốc độ xuất chiêu|tốc độ thi triển|cương thi",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+        /// <summary>
+        /// Tâm pháp đi cùng chiêu chủ động mật tịch act trong một cuốn (BookDef.Skills; Chân Quyển, cao cấp, siêu cấp dùng chung một cặp chiêu
+        /// nên cuốn nào cũng ra cùng tâm pháp). null khi act là tâm pháp, không phải chiêu mật tịch, hay cuốn không có tâm pháp
+        /// </summary>
+        static SkillDef TamPhapOf(SkillDef act)
+        {
+            if (act == null || !act.Book || act.Kind == "passive") return null;
+            var d = Game.BookOfSkill(act.Id); if (d == null) return null;
+            foreach (var n in d.Skills) { var sk = Skills.SKILL["jx" + n]; if (sk != null && sk.Book && sk.Kind == "passive") return sk; }
+            return null;
+        }
+
+        /// <summary>Tên một dòng tâm pháp mật tịch theo khóa Passive (Tools/Jx2Gen/gen_skills.py passive_of) và dòng đó tính bằng phần trăm hay điểm</summary>
+        static (string name, bool pct) TpKey(string k)
+        {
+            switch (k)
+            {
+                case "allPot5": return ("Tất cả thuộc tính", false);
+                case "phaDich": return ("Phá Địch", false);
+                case "voCu": return ("Vô Cụ", false);
+                case "hp": return ("Sinh lực tối đa", false);
+                case "mp": return ("Nội lực tối đa", false);
+                case "hpP": return ("Sinh lực tối đa", true);
+                case "mpP": return ("Nội lực tối đa", true);
+                case "atkP": return ("Công lực", true);
+                case "accP": return ("Chính xác", true);
+                case "dodgeP": return ("Né tránh", true);
+                case "tierP": return ("Xác suất lên tầng chiêu", true);
+            }
+            // Năm tiềm năng riêng mang tên tiềm năng của game (Cơ Lực, Nội Năng, Thể Chất, Phản Xạ, Cảm Biến); khóa dòng đồ theo bảng Jx2Attrs
+            var ad = Attrs.ATTRS[k]; if (ad != null) return (ad.Name, false);
+            if (Jx2Attrs.CURVE.TryGetValue(k, out var kd)) return (kd.Name, kd.Pct);
+            return (PASSIVE.TryGetValue(k, out var t) ? Cap(t) : k, !PASSIVE_PTS.Contains(k));
+        }
+        static string TpVal(string k, double v) => TpKey(k).pct ? "+" + UiB.Pct(v) : "+" + Fmt.Num(Math.Round(v));
+
+        /// <summary>
+        /// Khối "Hiệu quả vĩnh viễn" ở thẻ chiêu chủ động mật tịch: như client JX2, tâm pháp cùng cuốn không thành thẻ riêng mà liệt kê tác
+        /// dụng ở đây, một cột theo thành hiện tại (cấp chiêu bằng số thành của cuốn đang mang) và một cột ở thành 10. Số đọc từ Passive của
+        /// tâm pháp, đúng số lõi cộng ở CalcStats; dòng client mà lõi chưa có chỉ số thì ghi chưa có tác dụng
+        /// </summary>
+        void Forever(SkillDef s, double lv, Func<string, double> pf)
+        {
+            var tp = TamPhapOf(s); if (tp == null) return;
+            double mx = Skills.MaxLv(tp), cur = Math.Max(1, Math.Min(mx, lv)); bool top = cur >= mx;
+            var a = Skills.At(tp, cur).Passive; var z = Skills.At(tp, mx).Passive;
+            var box = new VisualElement { pickingMode = PickingMode.Ignore }; box.style.marginTop = 8; box.style.paddingTop = 6;
+            box.style.borderTopWidth = 1; box.style.borderTopColor = C(D_UP, 0.35f);
+            box.Add(Lbl(FOREVER, 14, D_UP, true));
+            box.Add(Lbl($"Tâm pháp {tp.Name}, cùng cấp với chiêu này" + (top ? $" <color={D_MAX}>(Cao nhất)</color>" : ""), 12, UiB.Dim));
+            float vw = Sheet ? 64 : 88;
+            void Line(string name, string v1, string v2, string col, string vcol, bool head)
+            {
+                var r = Row(); r.style.alignItems = Align.FlexStart; r.style.marginTop = head ? 4 : 2;
+                var n = Lbl(name, 13, col, head); n.style.flexGrow = 1; n.style.flexShrink = 1; n.style.whiteSpace = WhiteSpace.Normal; r.Add(n);
+                foreach (var v in top ? new[] { v1 } : new[] { v1, v2 })
+                {
+                    var l = Lbl(v, 13, vcol, true); l.style.width = vw; l.style.flexShrink = 0; l.style.unityTextAlign = TextAnchor.UpperRight; r.Add(l);
+                }
+                box.Add(r);
+            }
+            Line("", $"Thành {Fmt.Num(cur)}", $"Thành {Fmt.Num(mx)}", UiB.Dim, D_KIND, true);
+            int rows = 0;
+            if (z != null)
+                foreach (var kv in z)
+                {
+                    double v1 = a != null ? a[kv.Key] : 0;
+                    Line(TpKey(kv.Key).name, TpVal(kv.Key, v1), TpVal(kv.Key, kv.Value), D_TEXT, D_NUM, false); rows++;
+                }
+            // Dòng client mà lõi chưa có chỉ số: lấy chữ và số của client ở hai cấp
+            var jd = SkillText.Jx2Desc(s.Id);
+            if (jd != null && jd.Lines.Length > 0)
+            {
+                var l1 = SkillText.Jx2Lines(jd, cur, pf); var l2 = SkillText.Jx2Lines(jd, mx, pf); int at = l1.IndexOf(FOREVER);
+                for (int i = at + 1; at >= 0 && i < l1.Count && i < l2.Count; i++)
+                {
+                    if (!NOCORE.IsMatch(l1[i])) continue;
+                    var m1 = NUMS.Match(l1[i]); var m2 = NUMS.Match(l2[i]);
+                    string name = m1.Success ? l1[i].Remove(m1.Index, m1.Length).Trim() : l1[i];
+                    Line(Cap(name) + " (chưa có tác dụng trong bản này)", m1.Success ? m1.Value : "", m2.Success ? m2.Value : "", UiB.Dim, UiB.Dim, false); rows++;
+                }
+            }
+            if (rows > 0) scroll.Add(box);
+        }
+
         static List<string> MetaParts(SkillDef s0, double lv, Func<string, double> pts = null, Func<double, double, string> dmg = null)
         {
             // Sát thương tính sẵn của k phần lực đánh (dmg), ghi trong ngoặc ngay sau phần trăm; không có dmg thì để trống
@@ -333,7 +428,13 @@ namespace LacKiem.Runtime.UI
             // Mô tả đúng từng dòng EffectDesc của client JX2 với số của cấp đang xem và phần theo tiềm năng của nhân vật (chủ dự án 24/12/2026,
             // mọi phái); tâm pháp có dòng chỉnh tay (Lines, ghi dòng chưa có tác dụng) thì dùng dòng đó
             var jd = s0.Lines == null ? SkillText.Jx2Desc(s0.Id) : null;
-            if (jd != null && jd.Lines.Length > 0) return SkillText.Jx2Lines(jd, l, pts, dmg);
+            if (jd != null && jd.Lines.Length > 0)
+            {
+                // Chiêu mật tịch có tâm pháp: phần "Hiệu quả vĩnh viễn" của mô tả client vẽ riêng ở khối Forever, đọc từ số liệu tâm pháp
+                var jl = SkillText.Jx2Lines(jd, l, pts, dmg); int cut = TamPhapOf(s0) != null ? jl.IndexOf(FOREVER) : -1;
+                if (cut >= 0) jl.RemoveRange(cut, jl.Count - cut);
+                return jl;
+            }
             if (s.Passive != null && s0.Lines != null)
             {
                 // Mô tả đúng từng dòng của JX2 (SkillDef.Lines), số theo cấp đang xem

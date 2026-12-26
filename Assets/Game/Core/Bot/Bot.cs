@@ -342,6 +342,8 @@ namespace LacKiem.Bot
             if (f.AutoEquip && !Simple && !Hunt && g.Rev != pearlRev) { pearlRev = g.Rev; if (g.PearlWhy() == null) PearlUp(); }
             // Vật phẩm danh vọng ba phe: dùng khi phe đã mở (Game.DvUseWhy)
             if (DvOn() && !Simple && !Hunt && g.Rev != dvRev) { dvRev = g.Rev; foreach (var id in DanhVong.GOODS) for (int k = 0; k < 1000 && g.UseGoodsWhy(id) == null; k++) g.UseGoods(id); }
+            // Mật tịch là đồ ở ô 11 của JX2 nên theo cùng luật thay đồ: chỉ sim tự mang cuốn tốt hơn (mat-tich-day-du.md mục 8)
+            if (f.AutoEquip && !Simple && !Hunt && g.Rev != bookRev) { bookRev = g.Rev; BookUp(); }
             if (c.Bag.Count == 0 || Simple || Hunt) return;
             // Chỉ so đồ lại khi túi hoặc chỉ số đổi (g.rev tăng), không làm mỗi nhịp
             if (f.AutoEquip && g.Rev != equipRev)
@@ -363,7 +365,36 @@ namespace LacKiem.Bot
             }
         }
 
-        double pearlRev = -1, dvRev = -1;
+        double pearlRev = -1, dvRev = -1, bookRev = -1;
+
+        /// <summary>
+        /// Mang cuốn mật tịch tốt nhất mang được (docs/thiet-ke/mat-tich-day-du.md mục 8): bậc cao nhất theo Jx2Books.GrpRank, cùng bậc thì
+        /// cuốn nhiều thành hơn, rồi cấp cao hơn; cuốn khác hệ phái, chưa đủ cấp đeo (Game.BookWhy) và cuốn không dạy chiêu nào có trong
+        /// game (phổ thông thấp đã bỏ) thì bỏ qua. Chỉ đổi khi hơn hẳn cuốn đang mang. Không đổi, ghép, mua sách; sách trấn phái ở ô phụ để
+        /// người chơi tự mang
+        /// </summary>
+        void BookUp()
+        {
+            var g = G; var c = g.C; if (c.Books == null || c.Books.Count == 0 || !Jx2Books.Loaded || g.Meditating) return;
+            Book best = null; var cur = g.BookWorn; if (cur != null && g.BookWhy(cur) != null) cur = null;
+            int Cmp(Book a, Book b)
+            {
+                if (b == null) return 1; if (a == null) return -1;
+                int ra = Jx2Books.GrpRank(Jx2Books.Book(a.N)?.Grp), rb = Jx2Books.GrpRank(Jx2Books.Book(b.N)?.Grp);
+                if (ra != rb) return ra.CompareTo(rb);
+                if (a.Thanh != b.Thanh) return a.Thanh.CompareTo(b.Thanh);
+                return a.Lvl.CompareTo(b.Lvl);
+            }
+            foreach (var b in c.Books)
+            {
+                var d = Jx2Books.Book(b.N); if (d == null || Jx2Books.GrpRank(d.Grp) < 0 || g.BookWhy(b) != null) continue;
+                bool any = false; foreach (var n in d.Skills) if (Skills.SKILL["jx" + n] != null) { any = true; break; }
+                if (!any) continue;
+                if (Cmp(b, best) > 0) best = b;
+            }
+            if (best == null || best == cur || Cmp(best, cur) <= 0) return;
+            g.BookEquip(best.Id);
+        }
         /// <summary>
         /// Thương Hải Châu theo cùng luật thay đồ của sim (chỉ khi AutoEquip, mỗi lần một việc, qua lệnh công khai): giám định viên cấp cao
         /// trước, đeo châu cấp cao nhất hợp luật vào ô trống (chỉ đổi được trong kiểu Luyện Công), Tráp sắp đầy thì tách viên cấp thấp nhất
@@ -1085,7 +1116,9 @@ namespace LacKiem.Bot
         void FightNew(Actor t, List<Actor> at)
         {
             if (G.UsesQi) { FightQi(t, at); return; }
-            var g = G; var p = g.Player; var f = Cfg; var ss = g.MySkills; double d = Dist(t.X, t.Y, p.X, p.Y);
+            // Chiêu mật tịch của cuốn đang mang (cả chiêu chung route 0 như Tu La Công) xếp sau bộ chiêu sư phụ dạy, dùng theo cùng luật kiểu
+            // chiêu: lượt duyệt đi từ cuối nên tăng sức mật tịch được bật trước (mat-tich-day-du.md mục 8)
+            var g = G; var p = g.Player; var f = Cfg; var ss = g.MySkills; ss.AddRange(g.BookSkills); double d = Dist(t.X, t.Y, p.X, p.Y);
             Func<double, double, double, int> near = (x, y, r) => g.Mobs.FindAll(m => m.Hp > 0 && m.Returning != true && Dist(m.X, m.Y, x, y) < r + m.R).Count;
             var melee = at.FindAll(m => string.IsNullOrEmpty(m.Def.Proj) && Dist(m.X, m.Y, p.X, p.Y) < 1.7);
             if (f.Kite && Skills.RangeOf(g.C.Sect, g.C.Branch) > RANGED && melee.Count > 0 && kiteT <= 0 && p.Hp < p.St.HpMax * 0.6 && g.Pets.Count == 0)
