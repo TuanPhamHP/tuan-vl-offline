@@ -11,9 +11,10 @@ Mẫu ở `Art/_Example/su-kien/`:
 | `mockup/hoi-thoai-lien-chi.html` | **Mẫu bấm được**: đổi màn, tình huống, tháng; mở hộp, đổi, dùng, nhận quà chạy thử được |
 | `mockup/ngang-*.jpg`, `nho-*.jpg`, `doc-*.jpg`, `pc-*.jpg` | Hội thoại ở bốn cỡ màn |
 | `mockup/the-pc-*.jpg`, `the-ngang-*.jpg`, `the-doc-*.jpg` | Thẻ ở tab Hoạt động |
-| `tranh/su_kien.png` | Tranh đầu của thẻ |
+| `tranh/su_kien_01.png` … `su_kien_12.png` | Ảnh nền của thẻ, mỗi tháng một tranh; xem gộp ở `mockup/anh-nen-12-thang.jpg` |
+| `tranh/icon/` | 75 icon (72 món, Hộp Quà, Tiêu Dao Ngọc, điểm Phong Hoa); xem gộp ở `mockup/icon-12-thang.jpg` |
 
-Trong mẫu có ba thứ giữ chỗ: icon tháng 12, Hộp Quà, Tiêu Dao Ngọc vẽ tạm (game dùng atlas `jx2goods` ô 166 tới 239), viên đá xanh xám thay cho món chưa có icon trong repo, và chân dung Liên Chi (game chụp từ model). Số đã dùng, số đang có là ví dụ.
+Trong mẫu có hai thứ giữ chỗ: viên đá xanh xám thay cho món chưa có icon trong repo, và chân dung Liên Chi (game chụp từ model). Số đã dùng, số đang có là ví dụ.
 
 ## 1. Lời thoại Liên Chi
 
@@ -142,12 +143,7 @@ Bấm xong thì câu kết quả thay câu của Liên Chi ở dòng đầu, mà
 ## 3. Thẻ Sự kiện tháng ở tab Hoạt động
 
 - **Tab con** "Sự kiện tháng" đứng **đầu danh sách** vì là việc có hạn. Bảng vẫn mở mặc định ở Boss thế giới như cũ. Tab con thành chín nút: màn ngang giữ cao 34, cách 5 (vừa cột); **màn dọc đổi từ bốn sang ba nút một hàng, ba hàng**; máy tính giữ như cũ.
-- **Tranh đầu** `tranh/su_kien.png` (1024 × 337), neo dọc 15%. Tên trên tranh: "Sự kiện tháng". Góc phải gắn đĩa tròn: khung `Hud/khung_chan_dung`, trong là icon {C} của tháng trên nền `#2a1410`, nên thẻ tự đổi theo tháng.
-
-| | Máy tính | Màn ngang | Màn dọc |
-|---|---|---|---|
-| Đĩa (rộng × cao) | 104 × 96 | 54 × 50 | 92 × 85 |
-| Cách phải, cách trên | 44, 12 | 118, 6 (bên trái nhãn) | 16, 16 |
+- **Ảnh nền** đổi theo tháng: `su_kien_<tháng hai chữ số>` (rộng 1024, cao khoảng 333), phủ kín bề ngang như các thẻ khác. Neo dọc 36%, riêng tháng 4, 5, 6, 10 là 40%, để dải mỏng ở màn ngang vẫn thấy mặt Liên Chi. Tên trên tranh: "Sự kiện tháng". Không gắn gì thêm lên tranh.
 
 **Lời dẫn** đổi theo tháng: câu của tháng, một dấu cách, rồi câu chỉ dẫn dùng chung cho mọi tháng:
 
@@ -220,9 +216,34 @@ Nhãn nguồn, số đọc từ `SRC_*` nhân `BOX_MUL`: Online {60} phút · M�
 
 ## 4. Tranh
 
-`tranh/su_kien.png` cắt từ `goc/lien-chi.png` (1792 × 768, lấy dải cao 590 từ y 109). Vẽ bằng Figma AI (GPT Flare) ngày 26/12/2026, một ảnh, khoảng 9 credit. Chủ dự án chọn cách "một tranh chung, gắn bánh C" cùng ngày. Dùng quanh năm nên tranh không có tuyết hay đồ riêng của mùa nào.
+Chủ dự án chốt hướng **tiên hiệp** ngày 26/12/2026 (so với hướng cyber), vẽ lại icon cho đủ 12 tháng, và mỗi tháng một ảnh nền theo lễ hội lớn của tháng. Quyết định này thay cho "một tranh chung, gắn bánh C" chốt trước đó cùng ngày.
 
-Mẫu dựng bằng `cong-cu/build.py`, chụp bằng `chup.js`, `chup-the.js`. HTML của thẻ nhúng icon JX2 nên không đưa lên repo.
+### 4.1. Ảnh nền
+
+Cảnh chính là lễ hội Việt Nam, chi tiết phụ lấy từ lễ hội thế giới cùng dịp. Liên Chi có mặt trong mọi tranh, cùng gương mặt và áo đỏ trắng, tay cầm món của tháng. Lễ theo âm lịch xê dịch mỗi năm nên tháng chỉ gần đúng.
+
+| Tháng | Lễ hội Việt Nam | Thế giới | Trong tranh |
+|---|---|---|---|
+| 1 | Tết Nguyên Đán | Lễ hội băng Cáp Nhĩ Tân | Nồi bánh chưng, đào và mai, tháp băng xa |
+| 2 | Hội Lim | Carnival Rio | Thuyền rồng hát quan họ, lông vũ màu bay |
+| 3 | Chùa Hương | Holi | Đò suối Yến, động chùa, bột màu |
+| 4 | Giỗ Tổ Hùng Vương, pháo hoa 30/4 | Songkran | Cầu rồng, đền trên núi, trống đồng, tia nước |
+| 5 | Phật Đản, mùa sen | Bun Bang Fai (Lào) | Chùa trên cột giữa hồ sen, pháo tre xa |
+| 6 | Tết Thiếu nhi, Tết Đoan Ngọ | Đua thuyền rồng | Trẻ thả diều, thuyền rồng |
+| 7 | Mùa phượng, bế giảng | Gion Matsuri | Sân trường xưa, bia đá, kiệu đèn |
+| 8 | Thất Tịch, Vu Lan | Obon | Cầu Ô Thước, hoa đăng trên sông |
+| 9 | Trung Thu | Trung thu Đông Á | Phố cổ, đèn ông sao, múa lân, thỏ ngọc |
+| 10 | Katê | Diwali | Tháp Chăm, múa quạt, đèn dầu |
+| 11 | Nhà giáo 20/11, Ok Om Bok | Yi Peng | Thầy đồ và học trò, ghe ngo, đèn trời |
+| 12 | Festival hoa Đà Lạt | Giáng Sinh | Cây thông lớn, đồi thông tuyết, cẩm tú cầu |
+
+### 4.2. Icon món
+
+`tranh/icon/<khóa món>.png` 256 px cho thẻ món, `<khóa món>_s.png` 128 px cho ô. Khóa trùng `SuKienThangData.cs`; thêm `hop_qua_su_kien`, `tieu_dao_ngoc`, `diem_phong_hoa`. Icon có sẵn nền xanh đen mờ dần ra mép, đặt **phủ kín ô**. Dùng thay các ô 166 tới 239 của atlas `jx2goods`.
+
+### 4.3. Nguồn và dựng lại
+
+Tranh gốc ở `goc/`, vẽ bằng Figma AI (GPT Flare). Phần đang dùng là 11 ảnh, khoảng 99 credit; tính cả hai ảnh thử đã bỏ thì khoảng 117 credit. Cắt bằng `cong-cu/cat-icon.py`, `cat-nen.py`; mẫu dựng bằng `build.py`, chụp bằng `chup.js`, `chup-the.js`. HTML của thẻ nhúng icon JX2 của các thẻ khác nên không đưa lên repo.
 
 ## 5. Tên và lời dẫn món (đề xuất, chờ duyệt riêng)
 
@@ -308,6 +329,6 @@ Mẫu dựng bằng `cong-cu/build.py`, chụp bằng `chup.js`, `chup-the.js`. 
 ## 6. Chưa chốt
 
 1. Duyệt lời dẫn món ở mục 5. Chưa duyệt thì agent code giữ chữ server.
-2. Điểm Phong Hoa chưa có tranh. Mẫu vẽ tạm hoa năm cánh; trong lúc chờ, ô này hiện chữ "Phong Hoa" như dòng chữ cũ.
+2. Tranh đầu của Boss, Tàng Kiếm, Chiến trường và năm phó bản có vẽ lại cùng kiểu tiên hiệp này hay không.
 3. Chấm đỏ có nên bật thêm khi sắp hết tháng mà còn hộp, bánh chưa dùng hay không.
-4. Chân dung Liên Chi chụp từ model `passby_085_085_085a`; tranh đầu vẽ cô mặc áo đỏ viền xanh, có thể khác model. Cần ảnh chụp trong game để so.
+4. Chân dung Liên Chi chụp từ model `passby_085_085_085a`; ảnh nền vẽ cô mặc áo đỏ trắng thêu vàng, có thể khác model. Cần ảnh chụp trong game để so.

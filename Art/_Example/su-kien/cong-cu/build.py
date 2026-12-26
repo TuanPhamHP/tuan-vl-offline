@@ -1,5 +1,5 @@
-# Dựng mockup Sự kiện tháng: python3 -I build.py <thư mục ra> [Jx2Data/goods-icons.png]
-# Có goods-icons.png thì thay hình giữ chỗ tháng 12 bằng icon JX2 thật; bản đó KHÔNG commit (Jx2Data không lên git).
+# Dựng mockup Sự kiện tháng: python3 -I build.py <thư mục ra>; đặt biến THE_GIOI=<the-gioi.html> để dựng cả thẻ Hoạt động.
+# Tranh lấy ở ../tranh, cắt trước bằng cat-icon.py, cat-nen.py.
 import base64, io, json, os, re, sys
 H = os.path.dirname(os.path.abspath(__file__)) + '/'
 sys.path.insert(0, H)
@@ -9,13 +9,13 @@ R = H + '../../../../'; UI = R + 'Assets/Game/Art/Ui/Resources/Ui/'; PACK = R + 
 o = {k: 'data:image/svg+xml;base64,' + base64.b64encode(v.encode()).decode() for k, v in hinh.H.items()}
 def uri(im, q=90):
     b = io.BytesIO(); im.save(b, 'WEBP', quality=q); return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
-if len(sys.argv) > 2:
-    g = Image.open(sys.argv[2]).convert('RGBA')
-    for k, i in dict(hop=166, tdn=167, m1=234, m2=235, m3=236, a=237, b=238, c=239).items(): o[k] = uri(g.crop((i % 8 * 80, i // 8 * 80, i % 8 * 80 + 80, i // 8 * 80 + 80)), 95)
 for n in 'danh_vong su_mon cong_trang manh_mat_tich kinh_nghiem dai_nhan_sam tieu_nhan_sam tu_chan_yeu_quyet nu_oa_tinh_thach bach_cau_hoan hat_bo_de_vang hat_bo_de_binh_dan'.split(): o[n] = uri(Image.open(PACK + n + '_s.png'))
+I_ = lambda k, z=88: uri(Image.open(H + '../tranh/icon/' + k + '.png').resize((z, z), Image.LANCZOS), 86)
 D = open(R + 'Assets/Game/Core/Data/SuKienThangData.cs', encoding='utf8').read()
 TH = [[int(m), n, re.findall(r'SktItem\("\w+", "([^"]*)"', b)] for m, n, b in re.findall(r'new SktMonth\((\d+), "([^"]*)", new\[\]\s*\{(.*?)\n            \}\)', D, re.S)]
 assert len(TH) == 12 and all(len(t[2]) == 6 for t in TH)
+KH = re.findall(r'SktItem\("(\w+)"', D); M6 = ('m1', 'm2', 'm3', 'a', 'b', 'c')
+o.update(hop=I_('hop_qua_su_kien'), tdn=I_('tieu_dao_ngoc'), ph=I_('diem_phong_hoa'), **{f'{k}_{i // 6 + 1}': I_(KH[i]) for i in range(72) for k in [M6[i % 6]]})
 J = lambda x: json.dumps(x, ensure_ascii=False)
 # Hội thoại: CSS khung tấm lấy từ mẫu hội thoại NPC đã duyệt
 n = dict(o)
@@ -31,7 +31,7 @@ print('hoi-thoai-lien-chi.html', len(t) // 1024, 'KB')
 # Thẻ Hoạt động: vá vào mockup bảng Thế Giới (the-gioi.html dựng bởi Art/_Example/the-gioi/cong-cu/build.py, nhúng icon JX2 nên không commit)
 def the(src, dst):
     t = open(src, encoding='utf8').read(); A, B, C = TH[11][2][3:]
-    im = {'sk': uri(Image.open(H + '../tranh/su_kien.png'), 90), 'khung': n['khung_chan_dung'], **{k: o[k] for k in ('m1', 'm2', 'm3', 'ph', 'da', 'danh_vong', 'su_mon', 'cong_trang', 'manh_mat_tich', 'dai_nhan_sam', 'tieu_nhan_sam', 'tu_chan_yeu_quyet', 'nu_oa_tinh_thach', 'bach_cau_hoan', 'hat_bo_de_vang', 'hat_bo_de_binh_dan')}, 'cc': o['c']}
+    im = {**{f'sk{i}': uri(Image.open(H + f'../tranh/su_kien_{i:02d}.png'), 86) for i in range(1, 13)}, **{k: o[k + '_12'] for k in ('m1', 'm2', 'm3')}, **{k: o[k] for k in ('ph', 'da', 'danh_vong', 'su_mon', 'cong_trang', 'manh_mat_tich', 'dai_nhan_sam', 'tieu_nhan_sam', 'tu_chan_yeu_quyet', 'nu_oa_tinh_thach', 'bach_cau_hoan', 'hat_bo_de_vang', 'hat_bo_de_binh_dan')}}
     N = {'m1': [TH[11][2][0], 2, 'Nguyên liệu thứ nhất.'], 'm2': [TH[11][2][1], 2, 'Nguyên liệu thứ hai.'], 'm3': [TH[11][2][2], 2, f'Nguyên liệu của {C}.'], 'ph': ['Điểm Phong Hoa', 2, 'Đổi trang sức ở Tủ áo.'], 'danh_vong': ['Danh vọng', 2, ''], 'su_mon': ['Điểm sư môn', 2, ''], 'cong_trang': ['Công trạng', 2, ''], 'manh_mat_tich': ['Bí Kíp Gói Xôi', 1, ''], 'dai_nhan_sam': ['Đại Nhân Sâm', 2, ''], 'tieu_nhan_sam': ['Tiểu Nhân Sâm', 1, ''], 'tu_chan_yeu_quyet': ['Tu Chân Yếu Quyết', 1, ''], 'nu_oa_tinh_thach': ['Nữ Oa Tinh Thạch', 3, ''], 'bach_cau_hoan': ['Bạch Câu Hoàn', 1, ''], 'hat_bo_de_vang': ['Hạt Bồ Đề Rụng Vàng', 3, ''], 'hat_bo_de_binh_dan': ['Hạt Bồ Đề Bình Dân', 1, '']}
     D = lambda ten, q, c=1: ['da', c, q, ten]
     moc = lambda x, k, q, ten, c=1: [k, c, q, f'Dùng đủ {x} {C}: {ten}.']
@@ -45,14 +45,11 @@ def the(src, dst):
     ro = lambda d, tiep: [['Tháng này', f'{TH[11][1]}<small>{chu.PHU[11]}</small>'], ['Thời gian', 'Từ ngày 1 tới hết ngày 31 tháng 12<small>Sang tháng là thu hết hộp, nguyên liệu và bánh, cất kỹ mấy cũng thu.</small>'], ['Đã dùng', f'{A} {d[0]}/5.000<br>{B} {d[1]}/5.000<br>{C} {d[2]}/5.000<small>{tiep}</small>'], ['Kiếm hộp', chip + '<small>Số trong ô là số hộp mỗi lần. Không giới hạn mỗi ngày.</small>'], ['Điều kiện', 'Cấp 80 trở lên mới đổi và dùng được bánh<small>Chưa đủ cấp vẫn nhặt và mở hộp được.</small>']]
     r1 = ro(('1.240', '1.215', '0'), f'Dùng thêm 760 {A} và 785 {B} nữa là mở khóa {C}.'); r2 = ro(('2.150', '2.006', '436'), f'Dùng thêm 64 {C} nữa là nhận 2 Thiên Thạch Tinh Thạch.'); r3 = ro(('0', '0', '0'), f'Dùng đủ 2.000 {A} và 2.000 {B} thì mở khóa {C}.')
     st = {'open': ['Còn 6 ngày', 'Còn 36 hộp chưa mở. Liên Chi đứng ở Biện Kinh.', ''], 'wait': ['Còn 6 ngày', 'Quà 2.000 đang chờ, gặp Liên Chi ở Biện Kinh mà nhận.', 'good'], 'low': ['Cần cấp 80', 'Cần cấp 80, đang cấp 62. Hộp thì cứ mở trong Túi đồ.', 'bad']}
-    p = f'Object.assign(I,{J(im)});Object.assign(N,{J(N)});T.a.unshift(["sk","Sự kiện tháng"]);T.a.push(["v1","Vạn Kiếm Trũng"],["v2","Địa Huyền Cung"],["v3","Thái Nhất Tháp"],["v4","Lương Sơn"],["v5","Kiếm Đãng"]);GI.sk=()=>{J(gi)};A.sk={{t:"Sự kiện tháng",im:"sk",jk:{J(chu.DAN[11] + " " + chu.THE)},ro:m=>({{open:{J(r1)},wait:{J(r2)},low:{J(r3)}}})[m],s:{J(st)}}};'
-    k = "let M='open';const S={};"; assert k in t; t = t.replace(k, p + k, 1).replace('{boss:14,tk:38,ct:8}', '{boss:14,tk:38,ct:8,sk:15}')
-    t = t.replace('<h4>${a.t}</h4>', '${s.a=="sk"?`<div class="dia"><i style="background-image:url(${I.cc})"></i><u style="background-image:url(${I.khung})"></u></div>`:""}<h4>${a.t}</h4>', 1)
+    p = f'Object.assign(I,{J(im)});Object.assign(N,{J(N)});T.a.unshift(["sk","Sự kiện tháng"]);T.a.push(["v1","Vạn Kiếm Trũng"],["v2","Địa Huyền Cung"],["v3","Thái Nhất Tháp"],["v4","Lương Sơn"],["v5","Kiếm Đãng"]);GI.sk=()=>{J(gi)};A.sk={{t:"Sự kiện tháng",get im(){{return"sk"+(window.THANG||12)}},jk:{J(chu.DAN[11] + " " + chu.THE)},ro:m=>({{open:{J(r1)},wait:{J(r2)},low:{J(r3)}}})[m],s:{J(st)}}};'
+    k = "let M='open';const S={};"; assert k in t; t = t.replace(k, p + k, 1).replace('{boss:14,tk:38,ct:8}', '{boss:14,tk:38,ct:8,sk:[4,5,6,10].includes(window.THANG||12)?40:36}')
     t = t.replace("const off=M!='open';", "const off=s.a=='sk'?M=='low':M!='open';", 1).replace("${M=='open'?'go':''}", "${!off?'go':''}", 1).replace("(x=='boss'&&M=='open')", "(x=='boss'&&M=='open')||(x=='sk'&&M=='wait')", 1)
-    css2 = '''.dia{position:absolute;z-index:2;right:44px;top:12px;width:104px;height:96px}.dia i{position:absolute;left:18.500%;top:15.300%;width:65.200%;height:70.600%;border-radius:50%;background:#2a1410 center/82% no-repeat}.dia u{position:absolute;inset:0;background:center/100% 100%}
-.land .dia{width:54px;height:50px;right:118px;top:6px}.port .dia{width:92px;height:85px;right:16px;top:16px}
-.ngs{display:flex;flex-wrap:wrap;gap:5px}.ngs span{border:1px solid #2c4048;background:#0c161a;padding:1px 4px 1px 8px;font-size:.93em;white-space:nowrap}.ngs b{font:500 1em var(--d);color:var(--gold);margin-left:7px;padding:0 4px;background:#1b1a10}
+    css2 = '''.ngs{display:flex;flex-wrap:wrap;gap:5px}.ngs span{border:1px solid #2c4048;background:#0c161a;padding:1px 4px 1px 8px;font-size:.93em;white-space:nowrap}.ngs b{font:500 1em var(--d);color:var(--gold);margin-left:7px;padding:0 4px;background:#1b1a10}
 .port .tabs{display:grid!important;grid-template-columns:repeat(3,1fr)}.port .tabs .tab{min-height:34px}.land .tabs{gap:5px}.land .tab{min-height:34px!important;font-size:13px!important}.desk .tab{min-height:48px!important}
 .bn .pl{bottom:12px!important}.port .co .ro:nth-of-type(n){order:3}.port .co .jk+.ro{order:1}'''
     t = t.replace('</style></head>', css2 + '</style></head>', 1); open(dst, 'w', encoding='utf8').write(t); print(dst, len(t) // 1024, 'KB')
-if len(sys.argv) > 3 or os.environ.get('THE_GIOI'): the(sys.argv[3] if len(sys.argv) > 3 else os.environ['THE_GIOI'], sys.argv[1] + '/the-su-kien.html')
+if os.environ.get('THE_GIOI'): the(os.environ['THE_GIOI'], sys.argv[1] + '/the-su-kien.html')

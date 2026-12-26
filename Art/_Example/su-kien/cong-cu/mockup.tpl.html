@@ -5,7 +5,7 @@
 .khu{position:relative;padding:9px 16px;border:0}.khu::before{content:'';position:absolute;inset:0;border:14px solid transparent;border-image:var(--hang) 46 fill/14px stretch}.khu>*{position:relative}
 .loi{font-size:15px;color:#efe6d4;padding:2px 20px;min-height:22px}.loi.tot{color:#8fe07a}.loi.do{color:#ff8a7a}
 .tdo{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.tb{display:flex;gap:9px;align-items:center;min-width:0}.tb>div{flex:1;min-width:0}
-.hinh{flex:none;width:44px;height:44px;border:1px solid var(--q);border-radius:4px;background:#0b0807 center/88% no-repeat;position:relative;display:block}
+.hinh{flex:none;width:44px;height:44px;border:1px solid var(--q);border-radius:4px;background:#0b0807 center/100% no-repeat;position:relative;display:block}
 .hinh u{position:absolute;right:2px;bottom:-3px;font:700 13px/18px Oswald;text-decoration:none;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 1px 2px #000}.hinh u.th{color:#ff8a7a}
 .tb b{display:flex;justify-content:space-between;gap:6px;font-size:14px;line-height:1.3;color:#f6ead0}.tb b span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb b em{font-style:normal;color:#ffe6a8;flex:none}
 .vach{height:9px;margin-top:4px;background:#0a0605;border:1px solid #5a4326;position:relative}.vach i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#a06c1c,#ffd35a)}.vach s{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff3cf}.vach s.qua{background:#8fe07a}
@@ -36,8 +36,7 @@ let man=u.get('man')||(innerHeight>innerWidth*1.15?'doc':'ngang'),canh=u.get('ca
 const viec=()=>{const l=S.lv>=80;return{qua:[0,1].filter(i=>S.d[i]>=2000&&!S.q[i]).length,hop:S.hop,doi:l?Math.floor(Math.min(S.m[0]/10,S.m[1]/10,S.tdn/20))+Math.floor(Math.min(S.c[0],S.c[1],S.m[2]/20)):0,dung:l?S.c[0]+S.c[1]+(mo()?S.c[2]:0):0}};
 const mo=()=>S.d[0]>=2000&&S.d[1]>=2000;
 function dat(k){canh=k;S=JSON.parse(JSON.stringify(CANH[k]));bao=null;const v=viec();tab=u.get('tab')||['qua','hop','doi','dung'].find(x=>v[x])||'hop'}
-const N=i=>TH[th-1][2][i],anh=k=>/^[mabc]\d?$/.test(k)&&th!=12?chu(k):I[k];
-const chu=k=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="#3a2416" stroke="#c9a24a" stroke-width="2"/><text x="32" y="42" font-size="28" text-anchor="middle" fill="#ffe6a8" font-family="sans-serif">${{m1:1,m2:2,m3:3,a:'A',b:'B',c:'C'}[k]}</text></svg>`);
+const N=i=>TH[th-1][2][i],anh=k=>I[/^(m\d|[abc])$/.test(k)?k+'_'+th:k];
 const h=(k,q,n,thieu)=>`<i class="hinh" style="--q:${QC[q]};background-image:url('${anh(k)}')">${n!=null?`<u class="${thieu?'th':''}">${n}</u>`:''}</i>`;
 const an=(ic,t,d,tat)=>`<div class="anb ${tat?'mo':''}" data-l="${d}"><i style="background-image:url(${I['i_'+ic]})"></i>${t}</div>`;
 const nut=(t,ic,d,tat)=>`<div class="nut ${tat?'mo':''}" data-l="${d}"><s style="background-image:url(${I['i_'+ic]})"></s>${t}</div>`;
