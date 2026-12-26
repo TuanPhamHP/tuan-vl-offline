@@ -1132,6 +1132,30 @@ namespace LacKiem.Runtime
                         Say(c.Lvl < BoxRules.LVL ? $"Tới cấp {Fmt.Num(BoxRules.LVL)} mới thuê được rương. Giờ có gì đâu mà gửi." : $"Rương đang chứa {Fmt.Num(c.Box.Count)}/{Fmt.Num(g.BoxCap)} món, tiền gửi {Fmt.Money(c.BoxMoney)}.");
                         sh.Svc("Mở rương", () => { CloseNpc(); Panels?.Open("box"); });
                         break;
+                    case "rebirth":
+                    {
+                        // Trùng sinh và ngoại trang chuyển sinh (docs/thiet-ke/thoi-trang.md mục 15, vòng T6; ksgvn lib_reborn.lua): chọn hướng tu
+                        // luyện (lần đầu miễn phí, đổi hướng tầng × 100 Xu), mỗi lần trùng sinh nhận bộ ngoại trang tầng min(n, 10), nhận lại 100 × tầng vàng
+                        var rk = Economy.RebirthCost(c.Rebirth);
+                        sh.Task($"Trùng sinh lần {Fmt.Num(c.Rebirth + 1)}: cần cấp {Fmt.Num(Economy.REBIRTH_LEVEL)}, {Fmt.Money(rk.Money)}, {Fmt.Num(rk.LsT)} linh thạch, {Fmt.Num(rk.Core)} Lõi Luân Hồi. Về cấp {Fmt.Num(Economy.REBIRTH_START)}, giữ võ công, đồ, tiền.")
+                            .Gold("Trùng sinh", () => { if (!g.Rebirth()) { npcSay = "Chưa đủ điều kiện trùng sinh."; npcBad = true; npcRev = -1; } }, g.CanRebirth());
+                        int csT = g.CsTang, csR = g.CsRoute;
+                        Say(csR == 0 ? "Chưa chọn hướng tu luyện. Chọn rồi thì mỗi lần trùng sinh nhận một bộ ngoại trang chuyển sinh theo hướng."
+                            : $"Đang tu hướng {ChuyenSinhTrang.RouteName(csR)}" + (csT > 0 ? $", bộ ngoại trang tầng {Fmt.Num(csT)}." : ", trùng sinh lần đầu sẽ nhận bộ tầng 1."));
+                        foreach (var rr in ChuyenSinhTrang.ROUTES)
+                        {
+                            int r1 = rr; string rw = g.CsRouteWhy(r1);
+                            string sub = (csR != 0 && csT >= 1 && csR != r1 ? $"Đổi hướng: {Fmt.Num(ChuyenSinhTrang.ChangeLsT(csT))} linh thạch. " : "") + ChuyenSinhTrang.RouteInfo(r1);
+                            sh.Choice(ChuyenSinhTrang.RouteName(r1), () => { if (!g.CsChooseRoute(r1)) { npcSay = g.CsRouteWhy(r1); npcBad = true; npcRev = -1; } }, sub, csR == r1 ? null : rw);
+                        }
+                        if (csT >= 1 && csR != 0)
+                        {
+                            string cw = g.CsReceiveWhy();
+                            sh.Task($"Mất bộ ngoại trang chuyển sinh thì nhận lại bộ tầng {Fmt.Num(csT)}: {Fmt.Money(TrangBiBo.Money(ChuyenSinhTrang.ReceiveVang(csT)))}.")
+                                .Gold("Nhận lại ngoại trang", () => { if (!g.CsReceive()) { npcSay = g.CsReceiveWhy(); npcBad = true; npcRev = -1; } }, cw == null);
+                        }
+                        break;
+                    }
                     case "smith":
                         sh.Svc("Sửa, cường hóa, phân giải", () => { CloseNpc(); Panels?.Open("shop-smith"); });
                         // Tách Văn Sức cấp 1, 2 (vòng F2; server: mục "Trang bị tách" của Chủ tiệm vũ khí), hiện khi hành trang có Văn Sức
