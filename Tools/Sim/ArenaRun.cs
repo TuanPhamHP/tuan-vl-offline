@@ -5,6 +5,8 @@
 //   dotnet run -c Release --project Tools/Sim -- arena [số trận mỗi ô] [lọc phái đấu thủ] [số trận ghi diễn biến mỗi ô]
 //   LK_ARENA_OUT=<thư mục> ghi bảng (bang.md) và diễn biến từng giây (dien-bien-*.txt)
 //   LK_ARENA_ME=vodang:daogia,ngami:jx8  đổi danh sách nhân vật người chơi (mặc định 5 phái, nhánh đầu đánh được của mỗi phái)
+//   LK_ARENA_BR=jx9  chỉ đánh với một nhánh đấu thủ
+//   LK_PK_OFF=jx21,jx31  tắt kế đánh theo nhánh của các nhánh này ("all" là tắt hết), để so có và không có kế đánh
 //   LK_ARENA_BUILDS=60,90  chỉ in bảng build đấu thủ (tiềm năng, chiêu, đồ, chỉ số) của mọi nhánh lên đài, theo hạng, ở các cấp này
 //
 // Định nghĩa (ghi lại ở docs/thiet-ke/loi-dai-ai.md mục Đo):
@@ -55,6 +57,7 @@ namespace LacKiem.Tools.SimRun
         public static int Run(string[] args)
         {
             var bl = Environment.GetEnvironmentVariable("LK_ARENA_BUILDS"); if (!string.IsNullOrEmpty(bl)) return Builds(bl);
+            foreach (var b in (Environment.GetEnvironmentVariable("LK_PK_OFF") ?? "").Split(',')) if (b != "") PkPlans.OFF.Add(b);
             int per = args.Length > 1 && int.TryParse(args[1], out var pn) ? pn : 4;
             string only = args.Length > 2 && args[2] != "" && args[2] != "all" ? args[2] : null;
             int tlN = args.Length > 3 && int.TryParse(args[3], out var tn) ? tn : 1;
@@ -70,6 +73,7 @@ namespace LacKiem.Tools.SimRun
                     // Mỗi nhánh đấu thủ đánh đủ số trận như nhau (vòng 3: trước đây nhánh gieo ngẫu nhiên nên mỗi hạng gặp nhánh mạnh, yếu lệch nhau)
                     foreach (var fb in DuelProbe.Branches(foe))
                     {
+                        var onlyBr = Environment.GetEnvironmentVariable("LK_ARENA_BR"); if (!string.IsNullOrEmpty(onlyBr) && fb != onlyBr) continue;
                         int k = 0;
                         foreach (var (ms, mb) in me)
                             for (int i = 0; i < per; i++, k++)

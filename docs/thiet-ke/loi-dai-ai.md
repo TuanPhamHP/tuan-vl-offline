@@ -185,9 +185,9 @@ Câu sinh từ mẫu `[a|b]` (chọn một) và `{me}` (tên người chơi), `{
 
 ## 8. Còn lại
 
-- Vòng 3 đã làm tụ khí Võ Tông, bẫy Đường Môn, gọi thú, dòng kích hoạt của đồ, yếu quyết (mục 9); còn tường kiếm (chưa chiêu nào dùng `SkillDef.Wall`) và trận bật tắt. Phần còn lại của vòng 3 ở mục 9.8.
+- Vòng 3 đã làm tụ khí Võ Tông, bẫy Đường Môn, gọi thú, dòng kích hoạt của đồ, yếu quyết (mục 9); vòng 4 làm trận bật tắt, khúc đàn ngồi tấu, tàng hình hai bước (mục 10); còn tường kiếm (chưa chiêu nào dùng `SkillDef.Wall`). Phần còn lại ở mục 9.8 và 10.4.
 - Thú cưỡi cho nhánh cưỡi ngựa khi Dương Gia lên đài (cần tên đấu thủ của agent thiết kế cho năm phái mới).
-- Chưa có kế theo từng cặp phái (mục 3 của ghi chép nghiên cứu: ví dụ gặp Cầm thì áp sát ngắt tiếng đàn); hiện chiến thuật theo khoảng cách và tầm chiêu chung.
+- Kế đánh theo nhánh có ở vòng 4 (mục 10.2); chưa có kế theo từng cặp phái cụ thể (ví dụ gặp Cầm thì áp sát ngắt tiếng đàn), hiện điều kiện chỉ chia đối thủ cận chiến hay đánh xa.
 - Trong trận HUD ẩn nhật ký nên câu trash talk chỉ thấy ở bong bóng; muốn hiện thêm khung chat trong trận thì cần agent thiết kế sửa `giao-dien/loi-dai.md` mục 6.
 
 ## 9. Vòng 3: nhân vật đầy đủ, cơ chế riêng của người chơi, bớt chạy
@@ -306,8 +306,97 @@ Test thêm: `DungNhanVatNhuNguoiChoi` (tổng tiềm năng đúng, tiềm năng 
 
 ### 9.8 Chưa làm
 
-- Tường kiếm (không có dữ liệu chiêu dùng `SkillDef.Wall`) và trận bật tắt (khúc đàn Nga Mi Tục Gia, `jx40`, `jx155`, `jx80`).
+- Tường kiếm (không có dữ liệu chiêu dùng `SkillDef.Wall`). Trận bật tắt và khúc đàn đã làm ở vòng 4 (mục 10).
 - Bot PK giang hồ (`PcChar`) chưa dùng chung bộ dựng nhân vật: chưa làm. Bot giang hồ vẫn có đồ JX2 theo cấp để vẽ và chỉ số riêng như trước.
 - Đồ chiến trường theo quân hàm cho hạng cao.
 - Cân bằng theo nhánh: Tà Hiệp, Đạo Gia quá mạnh; Võ Tông, Nga Mi Tục Gia, Võ Đang Tục Gia, Nhậm Hiệp, Ám Khí quá yếu. Đây là cân bằng của bộ chiêu (người chơi cùng nhánh cũng vậy), cần chủ dự án quyết có chỉnh theo nhánh trong `FighterBuild`, `ArenaAi` hay chỉnh chiêu.
 - Đo ở cấp 60 nên Kim Xà, Văn Sức, bộ sư môn 3–5 chưa đo bằng trận; mới kiểm bằng test và bảng build cấp 90.
+
+## 10. Vòng 4: bộ não PK chung, kế đánh theo nhánh, khúc đàn, trận, tàng hình
+
+Chủ dự án nhận xét (26/12/2026): "bot pk vẫn khá tệ. trong khi combo chiêu thì nga mi tục gia và võ đang tục gia rất là mạnh đấy nhé. Việc Tà Hiệp mạnh là hiểu được", rồi mở rộng: bộ não PK dùng chung cho lôi đài, đồ sát, chiến trường. Phần chung ghi ở `pk-ai.md`; mục này là giai đoạn 1 (lôi đài).
+
+### 10.1 Đã làm
+
+- **Bộ não chung `PkMind`**: đồ nghề của đấu thủ (dòng kích hoạt, yếu quyết, tụ khí, cổ trùng) chuyển từ biến riêng của lôi đài sang trạng thái từng người (`Game.Pk.Kit.cs`, bỏ `Game.Duel.Kit.cs`).
+- **Khúc đàn ngồi tấu** cho Nga Mi Tục Gia như người chơi: ngồi yên, vùng bám người, hiệu ứng gieo từng nhịp, Đoạn Thủy đổi khúc. Vòng 3 đấu thủ chỉ có vùng 8 nhịp đứng yên một chỗ.
+- **Trận bật tắt**: Bắc Đẩu Thất Tinh Trận, La Hán Trận, Phật Quang Phổ Chiếu.
+- **Tàng hình hai bước**: Tàn Ảnh Quyết. Chi tiết của cả ba cơ chế ở `pk-ai.md` mục 2.
+- **Kế đánh theo nhánh** (`Data/PkPlan.cs`): chuỗi combo chuẩn, điều kiện chuyển theo đối thủ cận chiến hay đánh xa, đang dính khống chế hay không, đang niệm chiêu hay đang lao vào.
+- **Cầm cộng Thân pháp**: mọi khúc đàn trong dữ liệu chiêu của game tính theo Thân pháp (`AttrK`, `DebuffK` của `phanxa`), nên tiềm năng Cầm đổi sang Thân pháp → Nội công **[Đ]**. Bài người chơi JX2 dùng Linh hoạt vì bản của họ khác.
+- **Cận chiến không né vùng thường**: đứng trong vùng sát thương thường của người chơi mà đánh tiếp, chỉ né vùng có khống chế hay khi máu dưới nửa. Đo được Võ Đang Tục Gia đi ra vào vùng của Đạo Gia 14 giây liền không ra đòn nào.
+
+### 10.2 Combo từng nhánh (dữ liệu ở `Data/PkPlan.cs`, nguồn ở `combo-nhanh.md`)
+
+| Nhánh | Chuỗi đấu thủ đang dùng | Điều kiện |
+|---|---|---|
+| Nga Mi Tục Gia | Dương Quan, Ô Dạ hay Tĩnh Dạ (dừng khi ra chữ) → Tùy Ý (khi đối thủ đang bị giữ) → Mê Tâm → Phần Cầm. Đối thủ niệm chiêu dài trong vùng khúc: ngồi Tùy Ý hay Mê Tâm ngay. Đối thủ bị giữ trong vùng: Tùy Ý, Mê Tâm, Phần Cầm. Kẻ áp sát: Bích Hải đẩy. Đối thủ ngoài vùng khúc: Phần Cầm, Bích Hải | "Ra chữ thì Đoạn Thủy" (出字断水); ra ngoài vùng khúc 1,2 giây thì Đoạn Thủy |
+| Võ Đang Tục Gia | Quân Tử định (phải dính) → Càn Khôn hay Thế Vân (chỉ khi còn cách từ 2 ô) → Thất Tinh → Thượng Thanh → Thiếu Dương. Gặp cận chiến máu dày: Quân Tử → Thế Vân → Thiếu Âm → Thượng Thanh. Mất máu: Tàn Ảnh vô địch, hết vô địch thì rơi xuống Tàn Ảnh Thích → Thất Tinh → Thượng Thanh | Quân Tử khi đối thủ không đang bị khống chế; Bắc Đẩu Trận bật từ trước trận |
+| Thiếu Lâm Võ Tông | Chuỗi quyền cước theo tụ khí (vòng 3); La Hán Trận bật suốt | |
+| Thiếu Lâm Tục Gia | Xả Thân vào → Đạt Ma → Kim Cang Phục Ma Khuyên → Nhiên Mộc → Vô Thường; đứng gần: Nhiên Mộc → Vô Thường → Đạt Ma | Xả Thân khi cách từ 2,5 ô |
+| Thiếu Lâm Thiền Tăng | Bị áp sát: Sư Tử Hống (phải dính) → Đà Lôi Phá ×2 → Cà Sa; ở xa: Bất Động (phải dính) → Đà Lôi Phá ×2 → Cà Sa | |
+| Võ Đang Đạo Gia | Lạc Sương hay Triền Mộng (phải dính) → Bôn Lôi → Tích Dương → Vô Hình Kiếm → Thái Thanh → Lưỡng Nghi → Liệt Diệm | |
+| Đường Môn Ám Khí | Đối thủ bị giữ: Bạo Vũ → Mãn Thiên | |
+| Đường Môn Nhậm Hiệp | Máu dưới nửa: Hỗn Độn Đấu Phách | suy luận |
+| Ngũ Độc Tà Hiệp | Thi Bộc (phải dính) → Vạn Độc Đoạt Mệnh Đao → Thi Độc Thuật | |
+| Nga Mi Phật Gia, Ngũ Độc Cổ Sư | Không có chuỗi; Phật Gia bật Phật Quang Phổ Chiếu suốt | chuỗi theo bài làm yếu đi (mục 10.3) |
+
+### 10.3 Đo
+
+ArenaRun như vòng 3: 110 trận mỗi hạng, 11 nhánh × 5 nhân vật × 2 trận, cấp 60, tốc đạn mới. Bản ghi ở `~/personal/lackiem-scratch-backup/loi-dai-ai/do-v4/`; bản tắt hết kế đánh (`LK_PK_OFF=all`, vẫn có khúc đàn, trận, tàng hình) ở `do-v4-noplan/`.
+
+| Nhóm | Trận | Thắng | Dài TB (min–max) | Trúng đầu (đấu thủ/người) | Chiêu/phút | Combo/trận | Dài combo | Trúng trọn | Né vùng | Khinh công (vào/ra) | Đúng tầm | Hit&run | Bình (đúng lúc) | Hộ thân (đúng/phí) | Đứng yên >1s | Hụt tầm/khác | Bị khống chế (giây, ng/đt) | Câu nói | Sát thương/giây (đt/ng) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Kỳ Phùng Địch Thủ | 110 | 72 | 73 (9–180) | 3.4/7.5 | 27.7 | 2.88 | 3.4 | 53% | 78/615 | 44/237 | 70% | 442 | 274 (173) | 88/31 trên 173 | 88 | 70/330 | 9.7/10.1 | 530 | 757/1246 |
+| Liều Mạng Một Phen | 110 | 52 | 69 (8–180) | 3.1/7.9 | 31.2 | 2.88 | 3.6 | 56% | 84/623 | 62/242 | 67% | 272 | 248 (142) | 82/78 trên 258 | 95 | 86/318 | 9.6/10.2 | 524 | 1034/1160 |
+| Luyện Tay Chân | 110 | 88 | 68 (9–180) | 3.3/8.2 | 23.9 | 2.44 | 3.1 | 41% | 80/580 | 26/151 | 74% | 414 | 274 (231) | 57/16 trên 100 | 466 | 53/300 | 8.9/8.6 | 476 | 519/1201 |
+
+- **Theo hạng**: người chơi auto thắng 80%, 65%, 47% (mục tiêu 80, 65, 50). Vòng 3 là 82%, 67%, 49%.
+- **Theo nhánh**, tính số trận đấu thủ thắng trên 30 trận của cả ba hạng:
+
+  | Nhánh | Có kế đánh | Tắt kế đánh | Vòng 3 |
+  |---|---|---|---|
+  | Ngũ Độc Tà Hiệp | 30 | 30 | 30 |
+  | Võ Đang Đạo Gia | 24 | 21 | 21 |
+  | Nga Mi Phật Gia | 14 | 14 | 13 |
+  | Thiếu Lâm Tục Gia | 14 | 13 | 13 |
+  | Ngũ Độc Cổ Sư | 13 | 13 | 13 |
+  | Thiếu Lâm Thiền Tăng | 11 | 12 | 12 |
+  | Đường Môn Nhậm Hiệp | 6 | 5 | 5 |
+  | Đường Môn Ám Khí | 3 | 3 | 3 |
+  | Võ Đang Tục Gia | 2 | 11 (lúc đo còn lợi dụng lỗ tàng hình, mục 10.4) | 2 |
+  | Thiếu Lâm Võ Tông | 1 | 0 | 0 |
+  | Nga Mi Tục Gia | 0 | 0 | 0 |
+
+- **Mục tiêu chưa đạt**: Nga Mi Tục Gia, Võ Đang Tục Gia chưa vào nhóm mạnh, Cầm còn 0 trận thắng. Lý do ở mục 10.4.
+- **Diễn biến Bút** (`do-v4/dien-bien-2-vodang-jx15-vodang-daogia.txt`, Liều Mạng, gặp Đạo Gia):
+  - Giây 1,8 khinh công áp sát, Quân Tử định 3 giây.
+  - Đã sát người nên bỏ Càn Khôn: giây 2,7 Thất Tinh, giây 5,0 Thượng Thanh, giây 7,3 Thiếu Dương, đúng chuỗi của bài người chơi.
+  - Lần đo trước, Càn Khôn ra chiêu 1,4 giây khi đã sát người làm mất nửa thời gian định, nên đã sửa: chỉ Càn Khôn, Thế Vân khi còn cách từ 2 ô.
+  - Đạo Gia vẫn trừ gần hết máu đấu thủ (33,5 nghìn) trong khoảng 2 giây bùng chiêu, trận xong sau 8 giây.
+- **Diễn biến Cầm** (`do-v4/dien-bien-2-ngami-jx9-vodang-daogia.txt`):
+  - Khinh công vào, Phần Cầm, Bích Hải.
+  - Giây 5 ngồi Mê Tâm, người chơi bước ra ngoài vùng khúc thì giây 7,4 Đoạn Thủy.
+  - Giây 20,6 người chơi đứng sát thì ngồi Tùy Ý, ra ngoài vùng thì Đoạn Thủy, rồi Bích Hải.
+  - Cầm đánh đúng nhịp ngồi, đổi khúc, nhưng người chơi ở trong vùng khúc rất ít.
+
+### 10.4 Vì sao Cầm, Bút chưa mạnh, cần chủ dự án quyết
+
+1. **Auto của người chơi né vùng của địch ngay lập tức** (`Bot.Dodge`, bật sẵn): vào vùng là bước ra mép vùng cộng 0,7 ô trong cùng nhịp. Khúc đàn trong dữ liệu game có bán kính 4 ô (yếu quyết cộng thêm 1,7 ô). Ở JX2, yếu quyết cho mỗi khúc "+13 ô", người chơi nói khúc rộng "hơn một màn hình". Vì vậy khúc chỉ trúng khi người chơi đang dính khống chế hay đang niệm chiêu: 30 trận đo chỉ có khoảng 4 nhịp Tùy Ý mỗi trận.
+   - Phương án đề xuất: chủ dự án chốt lại quy đổi phạm vi yếu quyết khúc đàn (`state_missle_damage_range_add`, hiện `v × CELL_JX / 2`), vì luật này áp cho cả người chơi Cầm.
+   - Phương án khác: cho auto né vùng có độ trễ như người thật.
+2. **Võ Đang Tục Gia, Võ Tông cấp 60 ít máu** (25–34 nghìn) mà phải đánh cận chiến. Nhân vật thử nhanh của người chơi (Đạo Gia, Tà Hiệp) dồn được 10–16 nghìn sát thương mỗi giây trong lúc bùng chiêu, nên đấu thủ cận chiến chết trước khi hết chuỗi.
+   - Bút có combo đúng (Quân Tử, Càn Khôn, Thất Tinh, Thượng Thanh; Thất Tinh khoảng 7.300 mỗi đòn) nhưng chỉ có một khống chế mỗi 18 giây.
+   - Muốn Bút vào nhóm mạnh mà vẫn giữ 80/65/50 thì phải nâng đồ riêng hai nhánh này hay hạ nhánh khác trong `FighterBuild`. Agent code chưa làm, vì như vậy là chỉnh độ khó theo nhánh.
+3. **Lỗ tàng hình của luật người chơi**: Tàn Ảnh tàng hình lần đầu không vào hồi chiêu, nên ra đòn chiêu khác để hiện ra rồi tàng hình lại ngay được, vô địch 10 giây mỗi 12 giây.
+   - Đấu thủ không lợi dụng lỗ này **[Đ]**. Nếu lợi dụng thì Bút thắng 11–12 trên 30 trận.
+   - Đề xuất sửa luật người chơi: hồi chiêu tính từ lần tàng hình.
+
+### 10.5 [Đ] Điểm tự quyết vòng 4
+
+1. Tiềm năng Cầm: Thân pháp → Nội công, theo dữ liệu chiêu của game (mục 10.1).
+2. Chỉ giữ chuỗi nào đo thấy không làm đấu thủ yếu đi (`pk-ai.md` mục 3).
+3. Trận tự tắt khi nội lực dưới 30%; tàng hình ra đòn chiêu khác thì chiêu tàng hình vào hồi chiêu (`pk-ai.md` mục 2).
+4. Cận chiến không né vùng sát thương thường (mục 10.1).
+5. Tàn Ảnh vô địch khi máu dưới 90%.
+6. Tục Gia Bút bật Bắc Đẩu Trận từ lúc đếm ngược như mọi tăng sức giữ lâu.

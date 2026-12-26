@@ -62,7 +62,7 @@ namespace LacKiem.Data
             ["daogia"] = new FighterPot { Main = "noinang", Sub = "cambien", Tank = 100, Src = "52pk 2008–2013 (Nội 55, Linh hoạt 45)" },
             ["jx15"] = new FighterPot { Main = "cambien", Sub = "phanxa", Tank = 150, Src = "52pk 2008 (Linh hoạt 55, Thân 45); 2013 bản Linh hoạt, Gân" },
             ["jx8"] = new FighterPot { Main = "noinang", Sub = "thechat", Tank = 0, Src = "52pk 2006 (Nội 55, Gân 45)" },
-            ["jx9"] = new FighterPot { Main = "noinang", Sub = "cambien", Tank = 50, Src = "52pk 2007, 2013 (Linh hoạt, Nội khoảng 50/50)" },
+            ["jx9"] = new FighterPot { Main = "phanxa", Sub = "noinang", Tank = 50, Src = "dữ liệu chiêu của game: mọi khúc đàn theo Thân pháp (AttrK, DebuffK phanxa), BranchDef Nội 3 : Thân 2; bài 52pk 2007, 2013 dùng Linh hoạt vì bản JX2 của họ khác [Đ]" },
             ["jx6"] = new FighterPot { Main = "phanxa", Sub = "coluc", Tank = 150, Src = "52pk 2008 (Thân 55, Sức 45; bản Thân, Gân rất khó đánh)" },
             ["jx31"] = new FighterPot { Main = "cambien", Sub = "coluc", Tank = 100, Src = "suy luận (không có bài build Nhậm Hiệp)" },
             ["jx20"] = new FighterPot { Main = "phanxa", Sub = "coluc", Tank = 225, Src = "52pk 2007 (Thân 350 rồi Sức; bản trâu Thân, 225 Gân, Sức)" },

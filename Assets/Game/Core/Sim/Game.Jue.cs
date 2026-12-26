@@ -13,7 +13,7 @@ namespace LacKiem.Sim
     public partial class Game
     {
         /// <summary>Số liệu chiêu đã chỉnh theo yếu quyết đang khảm (dựng lại trong Refresh)</summary>
-        sealed class JueMod
+        internal sealed class JueMod
         {
             public double CdSub, CastK = 1, RadiusAdd, RangeK = 1, DurK = 1, MpK = 1, ChanceAdd, CoefK = 1, CoefAdd;
         }

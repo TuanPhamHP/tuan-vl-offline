@@ -75,6 +75,69 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void CamTauKhucVaDoanThuyDoiKhuc()
+        {
+            // Bộ não chung (Game.Pk.Song.cs): Cầm ngồi tấu khúc như người chơi (đứng yên, vùng bám người đánh người chơi mỗi nhịp), người chơi
+            // ra khỏi vùng khúc thì Đoạn Thủy Tâm Pháp dừng khúc
+            int sang = 0, cut = 0; double hurt = 0;
+            for (int seed = 1; seed <= 3; seed++)
+            {
+                var g = Ready(seed); Assert.IsTrue(g.StartDuel(2, "ngami", "jx9"), g.DuelWhy()); PastReady(g);
+                var m = Foe(g); var p = g.Player; string name = g.Duel.Name; bool moved = false;
+                for (int i = 0; i < 400 && g.Duel != null; i++)
+                {
+                    // Người chơi đứng yên sát đấu thủ (dính choáng) cho tới khi đấu thủ tấu, rồi chạy xa ngoài vùng khúc
+                    if (!moved) { p.X = m.X + 1.5; p.Y = m.Y; if (!p.Buffs.Exists(b => b.Id == "thu-choang")) p.Buffs.Add(new Buff { Id = "thu-choang", Name = "choáng", Stun = true, T = 3, Dur = 3, Good = false }); }
+                    double hp0 = p.Hp; p.Hp = Math.Max(p.Hp, p.St.HpMax * 0.5); hp0 = p.Hp;
+                    g.Tick(0.05);
+                    if (m.State == "song") { sang++; Assert.IsTrue(g.Zones.Exists(z => z.Owner == m.Id && !z.Friendly && z.Chase == m.Id), "khúc phải có vùng bám người"); }
+                    if (!moved) hurt += Math.Max(0, hp0 - p.Hp);
+                    if (m.State == "song" && sang > 30 && !moved) { moved = true; p.Buffs.RemoveAll(b => b.Id == "thu-choang"); p.X = m.X + 9; p.Y = m.Y; }
+                    if (moved) { p.X = m.X + 9; p.Y = m.Y; }
+                    foreach (var e in g.Events) if (e is LogEvent l && l.Text.StartsWith(name + " tung Đoạn Thủy")) cut++;
+                    g.Events.Clear();
+                }
+            }
+            Assert.Greater(sang, 30, "Cầm không ngồi tấu khúc nào");
+            Assert.Greater(hurt, 0, "khúc của Cầm không đánh trúng người chơi đứng trong vùng");
+            Assert.Greater(cut, 0, "người chơi ra khỏi vùng khúc mà Cầm không Đoạn Thủy dừng khúc");
+        }
+
+        [Test]
+        public void ButQuanTuRoiNoiChuoiVaTanAnh()
+        {
+            // Kế đánh của Võ Đang Tục Gia (Data/PkPlan.cs): Quân Tử định dính thì nối lướt (Càn Khôn, Thế Vân) hay Thất Tinh; Bắc Đẩu Thất Tinh trận
+            // bật là tăng sức giữ mãi, trừ nội lực; mất máu thì Tàn Ảnh tàng hình vô địch, ra đòn chiêu khác thì Tàn Ảnh vào hồi chiêu
+            int follow = 0, quan = 0, inv = 0, drained = 0;
+            var after = new[] { "Càn Khôn Quyết", "Thế Vân Tung", "Thất Tinh Quyết" };
+            for (int seed = 1; seed <= 4; seed++)
+            {
+                var g = Ready(seed); Assert.IsTrue(g.StartDuel(2, "vodang", "jx15"), g.DuelWhy()); PastReady(g);
+                var m = Foe(g); var p = g.Player; string name = g.Duel.Name; m.X = p.X + 4; m.Y = p.Y;
+                var seq = new List<string>(); double mp0 = -1;
+                for (int i = 0; i < 600 && g.Duel != null; i++)
+                {
+                    p.Hp = Math.Max(p.Hp, p.St.HpMax * 0.5);
+                    if (i == 300) m.Hp = m.St.HpMax * 0.8;
+                    if (m.Buffs.Exists(b => b.Id == "jx155" && b.Drain > 0)) { if (mp0 < 0) mp0 = m.Mp; else if (m.Mp < mp0 - 1e-6) drained++; mp0 = m.Mp; }
+                    if (m.Buffs.Exists(b => b.Inv == true)) inv++;
+                    g.Tick(0.05);
+                    foreach (var e in g.Events) if (e is LogEvent l && l.Text.StartsWith(name + " tung ")) seq.Add(l.Text.Substring(name.Length + 6).TrimEnd('.'));
+                    g.Events.Clear();
+                }
+                for (int i = 0; i < seq.Count; i++)
+                {
+                    if (seq[i] != "Quân Tử Công") continue; quan++;
+                    for (int j = i + 1; j < Math.Min(seq.Count, i + 3); j++) if (after.Contains(seq[j])) { follow++; break; }
+                }
+            }
+            Assert.Greater(quan, 0, "Bút không dùng Quân Tử Công");
+            Assert.Greater(follow, 0, "Quân Tử dính mà Bút không nối lướt hay Thất Tinh");
+            Assert.Greater(inv, 0, "Bút mất máu mà không Tàn Ảnh vô địch");
+            Assert.Greater(drained, 0, "Bắc Đẩu Thất Tinh trận bật mà không trừ nội lực");
+        }
+
+        [Test]
         public void CanChienKhinhCongApSat()
         {
             // Đấu thủ cận chiến (Võ Đang Tục Gia) đứng xa người chơi 9 ô ở hạng cao: phải áp sát (khinh công hay lướt) trong vài giây
@@ -223,7 +286,7 @@ namespace LacKiem.Tests
 
             var g2 = Ready(6); Assert.IsTrue(g2.StartDuel(1, "ngudoc", "jx20"), g2.DuelWhy()); PastReady(g2);
             Actor pet = null; double xp0 = g2.C.Xp;
-            for (int i = 0; i < 800 && g2.Duel != null && pet == null; i++) { g2.Player.Hp = g2.Player.St.HpMax; g2.Tick(0.05); g2.Events.Clear(); pet = g2.Mobs.Find(g2.IsDuelPet); }
+            for (int i = 0; i < 800 && g2.Duel != null && pet == null; i++) { g2.Player.Hp = g2.Player.St.HpMax; g2.Tick(0.05); g2.Events.Clear(); pet = g2.Mobs.Find(g2.IsPkPet); }
             Assert.IsNotNull(pet, "Tà Hiệp không gọi thú");
             pet.Hp = 1; for (int i = 0; i < 200 && pet.Hp > 0; i++) { g2.Player.Hp = g2.Player.St.HpMax; g2.Attack(pet.Id); g2.Tick(0.05); g2.Events.Clear(); }
             g2.Tick(0.05); Assert.AreEqual(xp0, g2.C.Xp, "hạ cổ trùng của đấu thủ mà vẫn được kinh nghiệm");

@@ -131,7 +131,9 @@ namespace LacKiem.Sim
             // (Chars.BuildFighter, Data/FighterBuild.cs); chỉ số tính bằng CalcStats như người chơi, yếu quyết của mật tịch áp như BuildJue
             Duel = new DuelState { Tier = tier, MobId = m.Id, T = Arena.TIME, Wait = Arena.READY, Sect = sect, Name = f.Name, Nick = f.Nick, Branch = branch };
             Duel.Char = FoeChar(sect, branch, ArenaAi.Female(sect, f.Name), f.Name, C.Lvl, tier); m.Look = Chars.LookOf(Duel.Char);
-            var st = Chars.CalcStats(Duel.Char); FoeJue(Duel.Char, st); m.St = st; FoeProcsBuild(Duel.Char);
+            // Bộ não PK chung (PkMind, docs/thiet-ke/pk-ai.md): đồ nghề ngoài chiêu, kế đánh theo nhánh của đấu thủ
+            dm = PkNew(m, Duel.Char); dm.Target = p.Id;
+            var st = Chars.CalcStats(Duel.Char); PkJue(dm, Duel.Char, st, tier); m.St = st; PkProcsBuild(dm, Duel.Char);
             m.Hp = st.HpMax; m.Mp = st.MpMax; m.Home = new Pt(p.X, p.Y);
             LastDuel = null;
             // Khiên người chơi bật từ trước trận tính theo sát thương ngoài đài, bỏ đi cho công bằng; đấu thủ bật sẵn chiêu tăng sức
@@ -157,7 +159,7 @@ namespace LacKiem.Sim
             var d = Duel; var mob = Mobs.Find(x => x.Id == d.MobId);
             // Việc không tốn lượt của đấu thủ (hồi chiêu, bình, khinh công đang bay, quan sát, câu nói), chạy cả lúc nó bị choáng
             if (d.Over == null && mob != null && mob.Hp > 0) FoeAlways(mob, dt);
-            if (d.Over == null) DuelPetsTick(dt);
+            if (d.Over == null && dm != null) { PkPetsTick(dm, Player, dt); if (mob != null) { PkSongTick(mob, dm, Player, dt); PkToggleTick(mob, dt); } }
             if (d.Over == null && d.Wait > 0)
             {
                 // Đếm ngược: đồng hồ trận chưa chạy, đấu thủ đứng yên (TickMob bỏ qua), đòn đánh vào đấu thủ không tính (ApplyDamage)
@@ -196,7 +198,7 @@ namespace LacKiem.Sim
         List<SkillDef> FoeSkills(Actor m)
         {
             var d = Duel; if (d.Kit != null) return d.Kit;
-            duelLv.Clear(); var c = d.Char; string branch = d.Branch; if (string.IsNullOrEmpty(branch)) { var bs = Skills.BranchesOf(d.Sect); branch = bs.Count > 0 ? bs[0].Id : null; }
+            var km = PkOf(m) ?? dm; km?.Lv.Clear(); var c = d.Char; string branch = d.Branch; if (string.IsNullOrEmpty(branch)) { var bs = Skills.BranchesOf(d.Sect); branch = bs.Count > 0 ? bs[0].Id : null; }
             var kit = new List<SkillDef>(); var all = new List<SkillDef>(Skills.Of(d.Sect, branch)); all.AddRange(Skills.BookOf(d.Sect, branch));
             foreach (var s in all)
             {
@@ -204,11 +206,13 @@ namespace LacKiem.Sim
                 double lv = c != null ? c.Skills[s.Id] : FoeSkillLv(s, m.Lvl); if (!(lv > 0)) continue;
                 if (s.Kind == "passive") continue;
                 // Tụ khí (Võ Tông) và bẫy (Đường Môn) có bản đấu thủ (Game.Duel.Kit.cs); trận bật tắt và tường kiếm chưa có
-                if (s.Toggle || s.Wall.HasValue) continue;
-                var sd = Skills.At(s, lv); duelLv[s.Id] = lv;
+                // Trận bật tắt, khúc đàn ngồi tấu, tàng hình hai bước có bản của bộ não chung (Game.Pk.Song.cs); tường kiếm chưa có (không chiêu nào dùng)
+                if (s.Wall.HasValue) continue;
+                var sd = Skills.At(s, lv); if (km != null) km.Lv[s.Id] = lv;
                 // Yếu quyết khảm trên mật tịch của đấu thủ sửa số liệu chiêu như SkillAt của người chơi (FoeJue)
-                if (duelJueMods.TryGetValue(s.Id, out var jm)) sd = JueApply(sd, jm);
-                if (sd.Dance) { sd = sd.CloneDef(); sd.Dance = false; if (Tr(sd.Ticks)) sd.Ticks = Math.Min(sd.Ticks.Value, 8); }
+                if (km != null && km.JueMods.TryGetValue(s.Id, out var jm)) sd = JueApply(sd, jm);
+                // Vũ đạo không ngồi (Thúy Yên) như bot giang hồ: không giữ người, tối đa 8 nhịp; cầm khúc ngồi tấu thì giữ như người chơi
+                if (sd.Dance && !sd.Sit && sd.Kind != "buff") { sd = sd.CloneDef(); sd.Dance = false; if (Tr(sd.Ticks)) sd.Ticks = Math.Min(sd.Ticks.Value, 8); }
                 kit.Add(sd);
             }
             return d.Kit = kit;
@@ -267,8 +271,12 @@ namespace LacKiem.Sim
             var p = tgt ?? Player; double co = Skills.IsNew(sd) ? sd.Coef : Skills.SkillCoef(sd, FoeSkillLv(sd, m.Lvl));
             // Bẫy của đấu thủ lôi đài: đặt như người chơi (PlaceTrap, trong tầm đặt bẫy về phía chỗ nhắm), kích lên người chơi
             if (sd.Trap) { if (Duel != null && m.Id == Duel.MobId) PlaceTrap(m, sd, co, true, tx, ty, false); return; }
-            // Gọi thú của đấu thủ lôi đài (cổ trùng đánh người chơi)
-            if (sd.Kind == "summon") { if (Duel != null && m.Id == Duel.MobId) DuelSummon(m, sd, co); return; }
+            // Gọi thú, cầm khúc ngồi tấu, trận bật tắt của người chơi ảo có bộ não chung (Game.Pk.Kit.cs, Game.Pk.Song.cs)
+            var pkm = PkOf(m);
+            if (sd.Kind == "summon") { if (pkm != null) PkSummon(m, pkm, sd, co, p); return; }
+            if (pkm != null && sd.Sit && Tr(sd.Ticks)) { PkSongStart(m, pkm, sd, co); return; }
+            if (pkm != null && sd.Toggle) { PkToggle(m, sd); return; }
+            if (pkm != null && sd.Kind == "buff" && sd.Dance && sd.Buff == null) { PkSongStop(m, pkm); return; }
             // Đòn nhiều nhịp của Võ Tông: đấu thủ dồn cả chuỗi nhịp vào một đòn, và chưa theo luật tụ khí, chuỗi liên chiêu (làm ở đợt sau)
             if (sd.Beats != null) { double k = 0; foreach (var b in sd.Beats) k += b.K; co *= k; }
             // Id chiêu đi kèm (hiệu ứng trúng gốc JX2 ở Jx2FxView) và người tung (Director không coi là chiêu người chơi); chiến trường đông
@@ -381,7 +389,7 @@ namespace LacKiem.Sim
             var d = Duel; var c = C; var p = Player; var t = Arena.TIERS[d.Tier]; bool win = d.Over == "win";
             // Câu chốt trận của đấu thủ (người chơi thắng thì đấu thủ cay, thua thì đấu thủ khoe); bỏ cuộc cũng là đấu thủ thắng
             if (mob != null && d.Over != "left") FoeSay(win ? "thua" : "thang", null, true);
-            Duel = null; duelBrain = null; DuelPetsClear();
+            Duel = null; duelBrain = null; if (mob != null) PkDrop(mob); else if (dm != null) { PkPetsClear(dm); pkMinds.Remove(dm.Id); } dm = null;
             if (mob != null) Mobs.Remove(mob);
             Projs = new List<Projectile>(); Zones = new List<Zone>();
             p.Buffs.RemoveAll(b => !b.Good); if (!Dead) { p.Hp = p.St.HpMax; p.Mp = p.St.MpMax; }

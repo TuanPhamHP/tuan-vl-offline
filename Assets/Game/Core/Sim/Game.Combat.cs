@@ -820,7 +820,7 @@ namespace LacKiem.Sim
             // trúng theo chính xác / (chính xác + né), kẹp 50–100%; cộng bùa né tạm thời của người bị đánh
             double miss = Mod(dst, ModK.Dodge);
             // Đấu thủ lôi đài là người chơi máy: đánh luôn trúng như người chơi (trước 26/12/2026 tính như quái, trượt theo chính xác / né)
-            if (src.Kind == "mob" && !IsDuelFoe(src) && !IsDuelPet(src))
+            if (src.Kind == "mob" && !IsDuelFoe(src) && !IsPkPet(src))
             {
                 double acc = (src.St.AccR + Mod(src, ModK.Acc)) * Math.Max(0, 1 + Mod(src, ModK.AccP)), dg = Math.Max(0, dst.St.DodgeR);
                 miss += 1 - Math.Max(Jx2Combat.MOB_HIT_MIN, Math.Min(1, acc + dg > 0 ? acc / (acc + dg) : 1));
@@ -906,6 +906,8 @@ namespace LacKiem.Sim
             if (d > 0 && dst.Hp > 0) Hurt(src, dst, sd);
             // Đang tấu cầm khúc mà trúng đòn: Skills.SONG_BREAK xác suất gãy khúc (luật JX2; RNG riêng songRng)
             if (dst == Player && d > 0 && Playing != null && songRng.Chance(Skills.SONG_BREAK)) { Log("Trúng đòn, khúc đàn bị ngắt.", "info"); StopSong(); }
+            // Người chơi ảo đang tấu khúc trúng đòn cũng có SONG_BREAK xác suất gãy khúc (RNG riêng của nó)
+            else if (d > 0 && pkMinds.Count > 0 && PkOf(dst) is PkMind ksg && ksg.Song != null && ksg.Rng.Chance(Skills.SONG_BREAK)) PkSongStop(dst, ksg);
             // Phản đòn: trả lại phần sát thương vừa nhận cho người đánh (không phản lại phản đòn: ApplyDamage không gọi Hit)
             double thorns = dst.St.Thorns + Mod(dst, ModK.Thorns);
             // Chiêu bỏ qua phản đòn (SkillDef.ThornsIgnore: Xả Thân Quyết, Ngọc Long Xuyên Nguyệt Quyết)
@@ -924,7 +926,9 @@ namespace LacKiem.Sim
             }
             // Hiệu ứng xấu có xác suất: đòn đang ra gieo một lần mỗi lần tung (pend.Proc); đạn, vùng còn lại sau khi đòn đã dứt (hoặc khi
             // đang ra chiêu khác) thì gieo mỗi lần trúng bằng procRng (cầm khúc, vũ đạo, bẫy của JX2 gieo mỗi nhịp)
-            bool proc = !Tr(sd?.Debuff?.Chance) || src != Player || (pend != null && pend.Sd.Id == sd.Id ? pend.Proc : procRng.Chance(sd.Debuff.Chance.Value));
+            // Người chơi ảo tấu khúc: hiệu ứng có xác suất gieo từng nhịp như khúc của người chơi (RNG riêng của nó)
+            bool proc = !Tr(sd?.Debuff?.Chance) || (src != Player ? !(sd.Sit && PkOf(src) is PkMind kp) || kp.Rng.Chance(Math.Min(1, sd.Debuff.Chance.Value))
+                : (pend != null && pend.Sd.Id == sd.Id ? pend.Proc : procRng.Chance(sd.Debuff.Chance.Value)));
             if (sd?.Debuff != null && dst.Hp > 0 && proc) PutDebuff(src, dst, sd, sd.Debuff, sd.Id, pvk);
             // Hiệu ứng xấu thứ hai có xác suất riêng (SkillDef.Debuff2: ngủ của Tĩnh Dạ Tư, chảy máu của Phong Cổ), gieo mỗi lần trúng bằng ccRng
             if (sd?.Debuff2 != null && dst.Hp > 0 && (!Tr(sd.Debuff2.Chance) ? sd.Debuff2.Chance == null : ccRng.Chance(Math.Min(1, sd.Debuff2.Chance.Value))))
@@ -936,11 +940,12 @@ namespace LacKiem.Sim
                 if (src == Player && ProcFoe(dst)) GearProcs(dst, t, "hit");
                 else if (dst == Player && ProcFoe(src)) GearProcs(src, t, "hurt");
             }
-            // Dòng kích hoạt của đồ đấu thủ lôi đài mặc (đồ bộ, chiêu có Procs của nhánh nó; Game.Duel.Kit.cs, RNG riêng)
-            if (Duel != null && duelProcs.Count > 0)
+            // Dòng kích hoạt của đồ người chơi ảo đang PK mặc (đồ bộ, chiêu có Procs của nhánh nó; bộ não chung Game.Pk.Kit.cs, RNG riêng),
+            // chỉ với đối thủ nó đang nhắm
+            if (pkMinds.Count > 0)
             {
-                if (dst == Player && IsDuelFoe(src)) FoeProcs(src, dst, t, "hit");
-                else if (src == Player && IsDuelFoe(dst)) FoeProcs(dst, src, t, "hurt");
+                var ks = PkOf(src); if (ks != null && ks.Procs.Count > 0 && dst.Id == ks.Target) PkProcs(ks, src, dst, t, "hit");
+                var kd = PkOf(dst); if (kd != null && kd.Procs.Count > 0 && src.Id == kd.Target) PkProcs(kd, dst, src, t, "hurt");
             }
             // Dòng kích hoạt của Văn Sức (2.23 bị đánh trúng, 2.24 đánh trúng; special_state_config, RNG riêng): cùng luật đối thủ với dòng đồ
             // (ProcFoe), kích cả khi PK
@@ -1185,7 +1190,7 @@ namespace LacKiem.Sim
             if (a.Hp > 0) return;
             a.Hp = 0;
             // Cổ trùng của đấu thủ lôi đài gục: chỉ biến mất, không kinh nghiệm, không đồ (Game.Duel.Kit.cs)
-            if (Duel != null && IsDuelPet(a)) { a.State = "dead"; a.StateT = 0; a.Buffs = new List<Buff>(); a.Path = new List<Pt>(); return; }
+            if (IsPkPet(a)) { a.State = "dead"; a.StateT = 0; a.Buffs = new List<Buff>(); a.Path = new List<Pt>(); return; }
             // Lôi đài: hết máu là thua hoặc thắng trận, không chết thật; kết toán ở đầu nhịp sau (TickDuel)
             if (Duel != null && (a == p || a.Id == Duel.MobId))
             {
@@ -1467,6 +1472,8 @@ namespace LacKiem.Sim
             // Boss sư môn: bộ chiêu của phái boss, bộ não PK của người chơi ảo (Sim/Game.BossSuMon.cs)
             if (Bsm != null && BsmBrain(m, dt)) return;
             var home = m.Home;
+            // Đang về chỗ sinh: không hồi máu (chủ dự án 26/12/2026 bỏ luật quái, boss hồi đầy máu khi thôi đuổi; trùm phó bản vẫn hồi đầy khi
+            // cả đội gục, Game.BossReset)
             if (m.Returning == true)
             {
                 if (Dist(m.X, m.Y, home.X, home.Y) < 0.6) { m.Returning = false; m.Target = 0; m.Path = new List<Pt>(); m.State = "idle"; }
