@@ -25,7 +25,7 @@ namespace LacKiem.Tools.SimRun
         {
             Console.OutputEncoding = Encoding.UTF8;
             // Đo trận lôi đài tự động (ArenaRun.cs): dotnet run -c Release --project Tools/Sim -- arena [số trận mỗi ô] [phái đấu thủ] [số trận ghi diễn biến]
-            if (args.Length > 0 && args[0] == "arena") { if (Environment.GetEnvironmentVariable("LK_JX2ITEMS") != "0") LacKiem.Data.Jx2Items.LoadDefault(); return ArenaRun.Run(args); }
+            if (args.Length > 0 && args[0] == "arena") { if (Environment.GetEnvironmentVariable("LK_JX2ITEMS") != "0") LacKiem.Data.Jx2Items.LoadDefault(); if (Environment.GetEnvironmentVariable("LK_JX2BOOKS") != "0") LacKiem.Data.Jx2Books.LoadDefault(); return ArenaRun.Run(args); }
             // Đồ JX2 (Jx2Data/items.tsv, Tools/Jx2Gen/gen_items.py) như trong game; LK_JX2ITEMS=0 chạy với đồ lớp nền cũ để so mốc
             if (Environment.GetEnvironmentVariable("LK_JX2ITEMS") != "0") LacKiem.Data.Jx2Items.LoadDefault();
             // LK_JX2ATTRS=0: đồ JX2 nhưng dòng thuộc tính theo luật cũ (không dòng cố định, dòng ngẫu nhiên kiểu cũ) để so mốc đợt 7a

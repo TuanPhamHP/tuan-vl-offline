@@ -1,0 +1,160 @@
+// Dựng một nhân vật đầy đủ như người chơi thật cùng cấp (đấu thủ lôi đài; docs/thiet-ke/loi-dai-ai.md mục 9). Chủ dự án 26/12/2026: "bot phải có
+// đồ bộ, học skill và cộng tiềm năng các kiểu chứ". Tiềm năng cộng theo build PK của nhánh (Data/FighterBuild.POT), chiêu học theo cấp mở,
+// chiêu yêu cầu, trấn phái tự học tới 10 rồi cộng thành sách, mật tịch sư môn theo hạng; đồ là bộ sư môn của nhánh theo cấp và hạng (dòng cố
+// định, dòng bộ đúng bảng server qua Items.FromTpl), cường hóa theo hạng, ô bộ không có lấp món JX2 thường, Kim Xà từ cấp 70, Văn Sức từ cấp 90.
+// Chỉ số tính bằng Chars.CalcStats như người chơi. RNG riêng theo tên, cấp, hạng nên cùng đấu thủ thì cùng đồ.
+using System;
+using System.Collections.Generic;
+using LacKiem.Bot;
+using LacKiem.Core;
+using LacKiem.Data;
+
+namespace LacKiem.Sim
+{
+    /// <summary>Đầu vào dựng nhân vật: tên, giới tính ("nam" | "nu"), phái, nhánh, cấp, trùng sinh, hạng (FighterBuild.TIERS), đồng hồ, hạt giống</summary>
+    public sealed class FighterSpec
+    {
+        public string Name, Gender = "nam", Sect, Branch;
+        public double Lvl, Rebirth, Epoch;
+        public int Tier;
+        public uint Seed;
+    }
+
+    public static partial class Chars
+    {
+        /// <summary>Cấp chiêu cao nhất mà cấp nhân vật lvl luyện được (SkillDef.Lv của chiêu, NeedLvl); 0 là chưa mở</summary>
+        public static double SkillLvAt(SkillDef s, double lvl)
+        {
+            double max = Skills.MaxLv(s), k = 0; while (k < max && Skills.NeedLvl(s, k + 1) <= lvl) k++;
+            return k;
+        }
+
+        /// <summary>Sát thương một lần tung chia giây ra đòn gốc (để xếp chiêu chủ lực): hệ số × tổng nhịp × số mũi × tối đa 5 nhịp vùng</summary>
+        static double SkillRate(SkillDef d)
+        {
+            double v = d.Coef; if (d.Beats != null) { double k = 0; foreach (var b in d.Beats) k += b.K; v *= k; }
+            if (d.Kind == "bolt") v *= d.Count ?? 1;
+            if (d.Ticks.HasValue && d.Ticks.Value > 0) v *= Math.Min(d.Ticks.Value, 5);
+            return Math.Max(0, v) / Math.Max(0.4, d.Cast);
+        }
+
+        /// <summary>Nhân vật đầy đủ như người chơi thật theo spec (FighterSpec, FighterBuild); chỉ số lấy bằng CalcStats(kết quả)</summary>
+        public static Char BuildFighter(FighterSpec s)
+        {
+            var t = FighterBuild.TIERS[Math.Max(0, Math.Min(FighterBuild.TIERS.Length - 1, s.Tier))];
+            var c = NewChar(s.Name, new NewLook { Gender = s.Gender }, BotConfig.DefaultBot(), s.Epoch);
+            c.Sect = s.Sect; c.Branch = s.Branch ?? ""; c.Lvl = s.Lvl; c.Rebirth = s.Rebirth;
+            var rng = new Rng(s.Seed == 0 ? 7 : s.Seed);
+
+            /* ---- Tiềm năng: tiềm năng chính tới đầy, (hạng trâu) Gân cốt, tiềm năng phụ, phần dư vào tiềm năng còn lại ---- */
+            c.Attr = EmptyAttr(); double total = TotalPotential(s.Lvl, s.Rebirth), cap = Attrs.AllocCap(s.Rebirth);
+            if (!FighterBuild.POT.TryGetValue(c.Branch, out var pot))
+                foreach (var kv in Skills.AttrSplit(c.Attr, c.Sect, c.Branch, total, s.Rebirth)) c.Attr[kv.Key] = kv.Value;
+            else
+            {
+                void put(string k, double max) { double n = Math.Max(0, Math.Min(Math.Min(max, cap) - c.Attr[k], total)); c.Attr[k] = c.Attr[k] + n; total -= n; }
+                put(pot.Main, cap);
+                if (t.Tank && pot.Tank > 0 && pot.Main != "thechat" && pot.Sub != "thechat") put("thechat", Math.Min(pot.Tank, FighterBuild.TANK_MAX));
+                put(pot.Sub, cap);
+                foreach (var k in Jx2Attrs.POT5) { if (total <= 0) break; put(k, cap); }
+            }
+            c.AttrPts = 0;
+
+            /* ---- Chiêu ---- */
+            var sk = new JsMap<double>(); var list = Skills.Of(c.Sect, c.Branch);
+            foreach (var d in list)
+            {
+                double k = SkillLvAt(d, s.Lvl); if (k <= 0) continue;
+                // Trấn phái tự học tối đa 10; thành sách trấn phái cộng thêm (Game.TranBonus của người chơi)
+                if (TranPhai.IsTranSkill(d.Id)) k = Math.Min(Skills.MaxLv(d), Math.Min(k, TranPhai.ULT_LEARN) + t.Thanh);
+                sk[d.Id] = k;
+            }
+            // Chiêu yêu cầu chiêu trước (SkillDef.Req): chưa đủ thì chưa học được, xét lặp vì chiêu sau cũng yêu cầu chiêu trước
+            for (int pass = 0; pass < 4; pass++)
+                foreach (var d in list)
+                {
+                    if (d.Req == null || d.Req.Count == 0 || !(sk[d.Id] > 0)) continue;
+                    bool any = false, all = true; foreach (var kv in d.Req) { bool ok = sk[kv.Key] >= kv.Value; any |= ok; all &= ok; }
+                    if (!(d.ReqAny ? any : all)) sk.Delete(d.Id);
+                }
+            // Chủ lực luyện tối đa trước: trấn phái, CORE_SKILLS chiêu đánh mạnh nhất, chiêu khống chế ra nhanh, tăng sức; chiêu khác luyện tới SideSkill
+            var core = new HashSet<string>(); var dmg = new List<SkillDef>();
+            foreach (var d in list)
+            {
+                if (!(sk[d.Id] > 0) || d.Kind == "passive") continue; var a = Skills.At(d, sk[d.Id]);
+                if (a.Kind == "buff" || a.Kind == "heal") { core.Add(d.Id); continue; }
+                if (a.Debuff != null && (a.Debuff.Stun == true || a.Debuff.Root == true || (a.Debuff.Slow ?? 0) > 0) && a.Cast <= 1.2) core.Add(d.Id);
+                if (a.Coef > 0) dmg.Add(a);
+            }
+            // Trấn phái luôn luyện trước như người chơi thật (chiêu mạnh nhất phái, sách trấn phái cộng tiếp)
+            foreach (var d in list) if (sk[d.Id] > 0 && TranPhai.IsTranSkill(d.Id)) core.Add(d.Id);
+            dmg.Sort((x, y) => SkillRate(y).CompareTo(SkillRate(x)));
+            for (int i = 0; i < dmg.Count && i < FighterBuild.CORE_SKILLS; i++) core.Add(dmg[i].Id);
+            if (t.SideSkill < 1)
+                foreach (var d in list) if (sk[d.Id] > 1 && !core.Contains(d.Id) && Skills.Basic(c.Sect, c.Branch)?.Id != d.Id) sk[d.Id] = Math.Max(1, Math.Floor(sk[d.Id] * t.SideSkill));
+            // Mật tịch sư môn của nhánh: cấp chiêu theo thành của cuốn (Game.SyncBookSkills), chỉ khi tới cấp mở của chiêu
+            if (t.Thanh > 0) foreach (var d in Skills.BookOf(c.Sect, c.Branch)) if (s.Lvl >= d.Unlock) sk[d.Id] = Math.Min(Skills.MaxLv(d), t.Thanh);
+            c.Skills = sk;
+
+            /* ---- Đồ ---- */
+            int sex = s.Gender == "nu" ? 2 : 1, body = sex == 2 ? 3 : 1; var wts = WeaponTypesOf(c);
+            bool fits(ItemTpl x) => (x.Sex == 0 || x.Sex == sex) && (x.Body == 0 || x.Body == body) && x.Lvl <= s.Lvl && (x.Slot != "weapon" || wts.Count == 0 || (x.WType != null && Contains(wts, x.WType)));
+            int top = 0;
+            if (Jx2Items.Loaded && !string.IsNullOrEmpty(c.Branch))
+                for (int n = 5; n >= 1 && top == 0; n--)
+                {
+                    bool has = false, all = true;
+                    foreach (var x in Jx2Items.ALL) if (x.Line == "sm" && x.LTier == n && x.Branch == c.Branch && (x.Sex == 0 || x.Sex == sex) && (x.Body == 0 || x.Body == body)) { has = true; if (x.Lvl > s.Lvl) all = false; }
+                    if (has && all) top = n;
+                }
+            int set = top > 0 ? Math.Max(1, Math.Min(t.MaxSet, top + t.SetDown)) : 0;
+            double plus = Math.Min(Items.PLUS_MAX, t.Plus);
+            if (set > 0)
+            {
+                var taken = new List<string>(); int rings = 0;
+                foreach (var x in Jx2Items.ALL)
+                {
+                    if (x.Line != "sm" || x.LTier != set || x.Branch != c.Branch || !fits(x)) continue;
+                    if (x.Slot == "ring") { if (rings >= 2) continue; rings++; } else if (taken.Contains(x.Slot)) continue; else taken.Add(x.Slot);
+                    var it = Items.FromTpl(x, c.NextId++, c.Sect); it.Plus = plus; c.Equip[Items.EquipSlot(c.Equip, it)] = it;
+                }
+            }
+            // Ô bộ sư môn không có (bộ 1 thiếu nhẫn, bộ 2 thiếu một nhẫn): món JX2 thường hợp cấp, phẩm chất theo hạng
+            foreach (var sl in Items.SLOTS)
+            {
+                if (c.Equip[sl] != null) continue;
+                var it = Items.MakeItem(rng, c.NextId++, c.Sect, s.Lvl, t.Q, sl, null, sl == "weapon" && wts.Count > 0 ? wts[0] : null);
+                Items.ApplyJx2(it, s.Gender, c.Branch, true); it.Plus = plus; c.Equip[sl] = it;
+            }
+            // Kim Xà (áo choàng, huy chương, giày) từ cấp 70: món nhiều sao nhất hạng này có, dưỡng thành tới KxFeed
+            if (t.KxStar > 0)
+                foreach (var sl in KimXa.SLOTS)
+                {
+                    KxPiece best = null;
+                    foreach (var p in KimXa.PIECES) if (p.Slot == sl && p.Star <= t.KxStar && KimXa.LvlOk(p.Lvl, s.Lvl, s.Rebirth) && (best == null || p.Star > best.Star)) best = p;
+                    if (best == null) continue;
+                    var it = KimXa.Make(best, c.NextId++, rng); it.Fl = Math.Max(1, Math.Min(t.KxFeed, KimXa.MaxLv(best))); KimXa.Regrow(it); c.Equip[sl] = it;
+                }
+            // Văn Sức từ cấp 90 + VsFrom: cấp món VsLv, thêm một mỗi 10 cấp; tới cấp có bộ năm món thì mặc đủ một bộ (thưởng bộ), chưa tới thì
+            // món lẻ cùng một hệ
+            if (t.VsQ >= 0 && s.Lvl >= VanSuc.REQ_LVL + t.VsFrom)
+            {
+                int lvMax = (int)Math.Max(1, Math.Min(6, t.VsLv + Math.Floor((s.Lvl - VanSuc.REQ_LVL - t.VsFrom) / 10)));
+                var suits = new List<int>(); foreach (var p in VanSuc.PIECES) if (p.Suit != 0 && p.Lvl <= lvMax && !suits.Contains(p.Suit)) suits.Add(p.Suit);
+                int suit = suits.Count > 0 ? suits[(int)Math.Min(suits.Count - 1, Math.Floor(rng.Next() * suits.Count))] : 0;
+                string elem = Attrs.ELEMS[(int)Math.Min(Attrs.ELEMS.Length - 1, Math.Floor(rng.Next() * Attrs.ELEMS.Length))];
+                foreach (var sl in new[] { VanSuc.MU, VanSuc.AO, VanSuc.QUAN, VanSuc.TSUC, VanSuc.TSUC })
+                {
+                    VsPiece best = null;
+                    foreach (var p in VanSuc.PIECES)
+                        if (p.Slot == sl && p.Lvl <= lvMax && (suit != 0 ? p.Suit == suit : p.Suit == 0 && p.Elem == elem) && (best == null || p.Lvl > best.Lvl)) best = p;
+                    if (best == null) continue;
+                    var it = VanSuc.Make(best, t.VsQ, c.NextId++, rng); it.Plus = Math.Min(VanSuc.PlusMax, t.VsPlus); c.Equip[Items.EquipSlot(c.Equip, it)] = it;
+                }
+            }
+            return c;
+        }
+
+        static bool Contains(IReadOnlyList<string> l, string v) { for (int i = 0; i < l.Count; i++) if (l[i] == v) return true; return false; }
+    }
+}

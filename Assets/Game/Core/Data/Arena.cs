@@ -1,7 +1,8 @@
 // Lôi đài tỉ thí với đấu thủ máy (docs/thiet-ke/diem-va-tui.md mục 4; chủ dự án duyệt 20/12/2026).
 namespace LacKiem.Data
 {
-    /// <summary>Một mức đối thủ: hệ số chỉ số so với người chơi và công trạng khi thắng</summary>
+    /// <summary>Một mức đối thủ: công trạng khi thắng. K (hệ số chỉ số so với người chơi) không còn dùng từ 26/12/2026: đấu thủ là nhân vật đầy
+    /// đủ dựng theo hạng (Data/FighterBuild.cs, docs/thiet-ke/loi-dai-ai.md mục 9)</summary>
     public class ArenaTier
     {
         public string Name;
@@ -27,8 +28,8 @@ namespace LacKiem.Data
         };
         /// <summary>
         /// Đấu thủ đánh như người chơi (chủ dự án 20/12/2026: "bot phải giống người, mạnh hơn cũng được"; không độn máu, không bớt
-        /// công): chỉ số là bản sao chỉ số người chơi nhân hệ số mức, chiêu là chiêu của phái với thời gian niệm, hồi chiêu, số luồng,
-        /// vùng, hiệu ứng xấu như của người chơi. Mức hệ số 1 là đúng một bản sao của người chơi.
+        /// công): chiêu là chiêu của phái với thời gian niệm, hồi chiêu, số luồng, vùng, hiệu ứng xấu như của người chơi. Trước 26/12/2026
+        /// chỉ số là bản sao chỉ số người chơi nhân K; từ đó là nhân vật đầy đủ cùng cấp (đồ bộ, chiêu, tiềm năng) tính bằng CalcStats.
         /// </summary>
         /// <summary>
         /// Sát thương, độc và khiên giữa người với người trên lôi đài nhân hệ số này, cho cả hai chiều như nhau. Chủ dự án 24/12/2026: đúng 1

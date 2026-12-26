@@ -1,5 +1,5 @@
 // Số liệu bộ não đấu thủ lôi đài (docs/thiet-ke/loi-dai-ai.md mục 2; chủ dự án giao 26/12/2026: "bot pk lôi đài phải cực giỏi giống người pk").
-// Chỉ số của đấu thủ vẫn là bản sao chỉ số người chơi nhân hệ số mức (Arena.TIERS); bảng này chỉ đổi tay nghề theo hạng.
+// Từ vòng 3 chỉ số của đấu thủ lấy từ nhân vật đầy đủ (Chars.BuildFighter, Data/FighterBuild.cs); bảng này chỉ đổi tay nghề theo hạng.
 namespace LacKiem.Data
 {
     /// <summary>Tay nghề của đấu thủ ở một hạng (Arena.TIERS cùng chỉ số)</summary>
@@ -38,6 +38,8 @@ namespace LacKiem.Data
         public const double NEAR_MIN = 3, FAR_K = 0.85, FAR_MAX = 8;
         /// <summary>Người chơi cách dưới ESCAPE ô thì đấu thủ đánh xa khinh công thoát (khi có lợi)</summary>
         public const double ESCAPE = 2.5;
+        /// <summary>Giây tối thiểu giữa hai lần khinh công thoát khi bị áp sát (vòng 3: thoát liên tục làm mất lượt đánh)</summary>
+        public const double ESCAPE_CD = 5;
         /// <summary>Cận chiến khinh công áp sát khi người chơi cách quá GAP_LEAP ô; đáp cách người chơi LAND_GAP ô</summary>
         public const double GAP_LEAP = 4.5, LAND_GAP = 1.5;
         /// <summary>Người chơi đứng yên quá STILL giây thì chiêu nhắm đất, chiêu vùng được cộng điểm</summary>
@@ -55,14 +57,12 @@ namespace LacKiem.Data
         public static bool Female(string sect, string name) => sect == "ngami" || name == "Hà Xà Xà" || name == "Phượng Bếp" || name == "Hạt Tử Nương";
 
         /// <summary>
-        /// Nhánh đấu thủ được dùng: mọi nhánh của phái trừ Võ Tông (đấu thủ chưa có bộ não tụ khí Thất Bảo, đánh thiếu ô khí thì không giống
-        /// người chơi); phái chỉ có nhánh đó thì vẫn dùng
+        /// Nhánh đấu thủ được dùng: mọi nhánh của phái. Từ vòng 3 (26/12/2026) đấu thủ có tụ khí Thất Bảo nên Võ Tông lên đài được
         /// </summary>
         public static System.Collections.Generic.List<string> Branches(string sect)
         {
             var r = new System.Collections.Generic.List<string>();
-            foreach (var b in Skills.BranchesOf(sect)) if (b.Id != "votong") r.Add(b.Id);
-            if (r.Count == 0) foreach (var b in Skills.BranchesOf(sect)) r.Add(b.Id);
+            foreach (var b in Skills.BranchesOf(sect)) r.Add(b.Id);
             return r;
         }
     }

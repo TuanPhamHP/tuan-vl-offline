@@ -747,7 +747,8 @@ namespace LacKiem.Sim
         /// quay mặt trước, rồi lần lượt xoay 60 độ, bỏ chỗ bị chặn hoặc đã có bẫy; hết chỗ thì đặt dưới chân. Đủ số bẫy tối đa của chiêu
         /// thì bỏ bẫy cũ nhất
         /// </summary>
-        void PlaceTrap(Actor p, SkillDef sd, double co, bool aim = false, double ax = 0, double ay = 0)
+        /// <remarks>friendly false: bẫy của đấu thủ lôi đài (Game.Duel.Kit.cs) kích lên người chơi; trần số bẫy tính theo từng người đặt</remarks>
+        void PlaceTrap(Actor p, SkillDef sd, double co, bool aim = false, double ax = 0, double ay = 0, bool friendly = true)
         {
             double tx = p.X, ty = p.Y; bool done = false;
             if (aim)
@@ -762,10 +763,10 @@ namespace LacKiem.Sim
                 if (Blocked(cx, cy) || Zones.Exists(z => z.Trap && JsMath.Hypot(z.X - cx, z.Y - cy) < 0.7)) continue;
                 tx = cx; ty = cy; break;
             }
-            var mine = Zones.FindAll(z => z.Trap && z.Skill.Id == sd.Id);
+            var mine = Zones.FindAll(z => z.Trap && z.Skill.Id == sd.Id && z.Owner == p.Id);
             int max = Math.Max(1, (int)Math.Round(sd.Count ?? 1));
             for (int i = 0; i <= mine.Count - max; i++) Zones.Remove(mine[i]);
-            Zones.Add(new Zone { Id = nid++, X = tx, Y = ty, R = sd.Radius, T = 0, Dur = Skills.TRAP_LIFE, Every = Skills.TRAP_STEP, Next = Skills.TRAP_ARM, Owner = p.Id, Skill = sd, Coef = co, Fx = sd.Fx, Color = sd.Color, Friendly = true, Trap = true });
+            Zones.Add(new Zone { Id = nid++, X = tx, Y = ty, R = sd.Radius, T = 0, Dur = Skills.TRAP_LIFE, Every = Skills.TRAP_STEP, Next = Skills.TRAP_ARM, Owner = p.Id, Skill = sd, Coef = co, Fx = sd.Fx, Color = sd.Color, Friendly = friendly, Trap = true });
         }
         /// <summary>Ngưng mọi điệu múa (SkillDef.Dance) của người chơi đang chạy</summary>
         void StopDance() { if (Zones.RemoveAll(z => z.Friendly && z.Skill != null && (z.Skill.Dance || z.Skill.DanceBuff)) > 0) Rev++; }
@@ -776,6 +777,13 @@ namespace LacKiem.Sim
         /// <summary>Bẫy với kẻ địch: có con chạm vào (trong bán kính bẫy) thì kích lên mọi con trong bán kính rồi tan; true là đã kích</summary>
         bool TrapTry(Zone z, Actor o)
         {
+            // Bẫy của đấu thủ lôi đài: người chơi chạm vào thì kích lên người chơi rồi tan
+            if (!z.Friendly)
+            {
+                var pl = Player; if (!(pl.Hp > 0) || JsMath.Hypot(pl.X - z.X, pl.Y - z.Y) >= z.R + pl.R) return false;
+                Emit(new FxEvent { Fx = z.Fx, X = z.X, Y = z.Y, Dir = 0, R = z.R, Color = z.Color, Skill = z.Skill.Id, Src = o.Id });
+                Hit(o, pl, z.Coef, z.Skill); return true;
+            }
             var list = Mobs; bool touch = false;
             for (int i = 0; i < list.Count && !touch; i++) touch = list[i].Hp > 0 && JsMath.Hypot(list[i].X - z.X, list[i].Y - z.Y) < z.R + list[i].R;
             if (!touch) return false;
@@ -812,7 +820,7 @@ namespace LacKiem.Sim
             // trúng theo chính xác / (chính xác + né), kẹp 50–100%; cộng bùa né tạm thời của người bị đánh
             double miss = Mod(dst, ModK.Dodge);
             // Đấu thủ lôi đài là người chơi máy: đánh luôn trúng như người chơi (trước 26/12/2026 tính như quái, trượt theo chính xác / né)
-            if (src.Kind == "mob" && !IsDuelFoe(src))
+            if (src.Kind == "mob" && !IsDuelFoe(src) && !IsDuelPet(src))
             {
                 double acc = (src.St.AccR + Mod(src, ModK.Acc)) * Math.Max(0, 1 + Mod(src, ModK.AccP)), dg = Math.Max(0, dst.St.DodgeR);
                 miss += 1 - Math.Max(Jx2Combat.MOB_HIT_MIN, Math.Min(1, acc + dg > 0 ? acc / (acc + dg) : 1));
@@ -927,6 +935,12 @@ namespace LacKiem.Sim
             {
                 if (src == Player && ProcFoe(dst)) GearProcs(dst, t, "hit");
                 else if (dst == Player && ProcFoe(src)) GearProcs(src, t, "hurt");
+            }
+            // Dòng kích hoạt của đồ đấu thủ lôi đài mặc (đồ bộ, chiêu có Procs của nhánh nó; Game.Duel.Kit.cs, RNG riêng)
+            if (Duel != null && duelProcs.Count > 0)
+            {
+                if (dst == Player && IsDuelFoe(src)) FoeProcs(src, dst, t, "hit");
+                else if (src == Player && IsDuelFoe(dst)) FoeProcs(dst, src, t, "hurt");
             }
             // Dòng kích hoạt của Văn Sức (2.23 bị đánh trúng, 2.24 đánh trúng; special_state_config, RNG riêng): cùng luật đối thủ với dòng đồ
             // (ProcFoe), kích cả khi PK
@@ -1170,6 +1184,8 @@ namespace LacKiem.Sim
             else if (a.Kind == "mob" && Allies.Count > 0) AllyTaunt(a, Actor(src));
             if (a.Hp > 0) return;
             a.Hp = 0;
+            // Cổ trùng của đấu thủ lôi đài gục: chỉ biến mất, không kinh nghiệm, không đồ (Game.Duel.Kit.cs)
+            if (Duel != null && IsDuelPet(a)) { a.State = "dead"; a.StateT = 0; a.Buffs = new List<Buff>(); a.Path = new List<Pt>(); return; }
             // Lôi đài: hết máu là thua hoặc thắng trận, không chết thật; kết toán ở đầu nhịp sau (TickDuel)
             if (Duel != null && (a == p || a.Id == Duel.MobId))
             {
@@ -1370,21 +1386,23 @@ namespace LacKiem.Sim
         /// gắn bản sao; không thì dựng theo kiểu: độc sát, làm chậm, chậm đòn, choáng, định thân, giảm phòng thủ (giảm nội phòng), giảm công,
         /// đẩy lùi. Boss miễn choáng, định thân, đẩy lùi; làm chậm còn 40%
         /// </summary>
-        void ApplyProc(ProcLine pr, Actor foe, string t)
+        /// <remarks>owner: người mang hiệu ứng (null là người chơi; đấu thủ lôi đài dùng dòng kích hoạt của đồ nó mặc, Game.Duel.Kit.cs)</remarks>
+        void ApplyProc(ProcLine pr, Actor foe, string t, Actor owner = null)
         {
-            var dst = pr.Self ? Player : foe; bool bossy = dst.Def?.Boss == true;
+            owner ??= Player;
+            var dst = pr.Self ? owner : foe; bool bossy = dst.Def?.Boss == true;
             if (pr.Buff != null)
             {
-                var nb = pr.Buff.Clone(); nb.Id = "proc:" + pr.Id; nb.T = pr.Dur; nb.Dur = pr.Dur; nb.Src = Player.Id;
+                var nb = pr.Buff.Clone(); nb.Id = "proc:" + pr.Id; nb.T = pr.Dur; nb.Dur = pr.Dur; nb.Src = owner.Id;
                 if (bossy) { nb.Stun = false; nb.Root = false; if (Tr(nb.Slow)) nb.Slow *= 0.4; }
                 AddBuff(dst, nb); return;
             }
             if (bossy && (pr.Kind == "stun" || pr.Kind == "root" || pr.Kind == "push")) return;
-            if (pr.Kind == "push") { Knock(dst, dst.X - Player.X, dst.Y - Player.Y, pr.V); return; }
-            var b = new Buff { Id = "gear:" + pr.Id, T = pr.Dur, Dur = pr.Dur, Src = Player.Id, Good = false };
+            if (pr.Kind == "push") { Knock(dst, dst.X - owner.X, dst.Y - owner.Y, pr.V); return; }
+            var b = new Buff { Id = "gear:" + pr.Id, T = pr.Dur, Dur = pr.Dur, Src = owner.Id, Good = false };
             switch (pr.Kind)
             {
-                case "poison": b.Name = "Độc sát"; b.Dps = Atk(Player, t ?? "ngoai") * pr.V + AttrBonus(Player, pr.K); b.Tick = 0.5; b.Color = "#7ad35a"; break;
+                case "poison": b.Name = "Độc sát"; b.Dps = Atk(owner, t ?? "ngoai") * pr.V + AttrBonus(owner, pr.K); b.Tick = 0.5; b.Color = "#7ad35a"; break;
                 case "slow": b.Name = "Chậm"; b.Slow = bossy ? pr.V * 0.4 : pr.V; break;
                 case "atkslow": b.Name = "Chậm đòn"; b.AtkSlow = bossy ? pr.V * 0.4 : pr.V; break;
                 case "stun": b.Name = "Choáng"; b.Stun = true; b.T = b.Dur = pr.V; break;

@@ -37,7 +37,7 @@ namespace LacKiem.Sim
         /// <summary>Né: chiêu vừa né (tên) và lúc kiểm xem có thật thoát không; máu đấu thủ lúc né</summary>
         string duelDodged; double duelDodgeAt = -1, duelDodgeHp;
         /// <summary>Người chơi đang chạy xa bao lâu; đấu thủ đang lui ra chờ bình, hồi chiêu tới lúc nào (khinh công thoát khi máu thấp)</summary>
-        double duelRunT, duelResetUntil;
+        double duelRunT, duelResetUntil, duelEscapeAt;
         /// <summary>Giây đã chờ né một mối nguy mà chưa né được (quá THREAT_WAIT thì thôi chờ, đánh tiếp: người chơi ra đòn liên tục không làm đấu thủ đứng im)</summary>
         double duelThreatT;
         const double THREAT_WAIT = 0.5;
@@ -58,7 +58,7 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Nội lực một lần tung của đấu thủ, như MpCost của người chơi (phần trăm nội lực tối đa, giảm tiêu hao)</summary>
-        double FoeMp(Actor m, SkillDef sd) => (sd.Mp + (sd.MpP ?? 0) * m.St.MpMax) * (1 - Math.Max(-1, Math.Min(0.6, m.St.ManaCost + Mod(m, ModK.ManaCost))));
+        double FoeMp(Actor m, SkillDef sd) => ((sd.Gather ? Skills.QiMp(duelQi + 1) : sd.Mp) + (sd.MpP ?? 0) * m.St.MpMax) * (1 - Math.Max(-1, Math.Min(0.6, m.St.ManaCost + Mod(m, ModK.ManaCost))));
 
         /// <summary>Giây còn lại của khống chế trên người a (lớn nhất các hiệu ứng choáng, trói, chậm); 0 là không dính</summary>
         static double HeldLeft(Actor a) { double t = 0; foreach (var b in a.Buffs) if (!b.Good && Ctrl(b)) t = Math.Max(t, b.T ?? 0); return t; }
@@ -95,6 +95,8 @@ namespace LacKiem.Sim
             duelFreeAt = -99; duelWasHeld = false; duelCtrl = null; duelComboUntil = -1; duelMoveTo = null; duelStrafeAt = 0;
             duelTalkAt = 0; duelSitAt.Clear(); duelRecent.Clear(); duelDodged = null; duelDodgeAt = -1; duelRunT = 0; duelResetUntil = 0; duelThreatT = 0;
             d.Stamina = ArenaAi.STAMINA;
+            // Võ Tông lên đài với ô tụ khí đầy như người chơi vận sẵn trước khi lên đài (người chơi giữ ô khi đổi map) [Đ]
+            duelChainT = 0; duelChainTier = 0; duelLastLink = null; duelQi = DuelQiMax(duelBrain);
         }
 
         /* ---------------- Việc mỗi nhịp không tốn lượt (TickDuel gọi, kể cả lúc đấu thủ bị choáng) ---------------- */
@@ -115,7 +117,7 @@ namespace LacKiem.Sim
                 return;
             }
             CdTick(s.Cds, CastHold(m), dt);
-            s.Think -= dt; d.FoePotCd -= dt; d.FoeMpCd -= dt; d.LeapCd -= dt;
+            s.Think -= dt; d.FoePotCd -= dt; d.FoeMpCd -= dt; d.LeapCd -= dt; if (duelChainT > 0) duelChainT -= dt;
             d.Stamina = Math.Min(ArenaAi.STAMINA, d.Stamina + Jx2Combat.STAMINA_REGEN_FIGHT * dt);
             // Hồi máu, nội lực như người chơi (hồi gốc cộng phần trăm của bình đang hồi dần)
             m.Hp = Math.Min(m.St.HpMax, m.Hp + (m.St.HpRegen + m.St.HpMax * Mod(m, ModK.HpRegenP)) * dt);
@@ -253,7 +255,7 @@ namespace LacKiem.Sim
             var p = Player;
             foreach (var z in Zones)
             {
-                if (z.Owner != p.Id || z.T < -0.3 || z.Dur - z.T <= 0.8 || z.Follow.HasValue || z.Wall || z.Trap || z.Coef <= 0) continue;
+                if (z.Owner != p.Id || z.T < -0.3 || z.Dur - z.T <= 0.8 || z.Follow.HasValue || z.Wall || (z.Coef <= 0 && !z.Trap)) continue;
                 double dx = p.X - m.X, dy = p.Y - m.Y, l2 = dx * dx + dy * dy; if (l2 < 1e-6) continue;
                 double u = Math.Max(0, Math.Min(1, ((z.X - m.X) * dx + (z.Y - m.Y) * dy) / l2));
                 if (Dist(m.X + dx * u, m.Y + dy * u, z.X, z.Y) < z.R + 0.3) return true;
@@ -309,11 +311,13 @@ namespace LacKiem.Sim
             var p = Player; bool clear = ClearLine(m.X, m.Y, p.X, p.Y, 0.05), rooted = HasRoot(m), flee = s.Run > GiangHo.PK_FLEE_V;
             double heldLeft = HeldLeft(p), hp = m.Hp / m.St.HpMax;
             bool combo = duelComboUntil >= C.Clock, still = duelStill > ArenaAi.STILL;
+            // Võ Tông: chuỗi tụ khí như auto của người chơi (Game.Duel.Kit.cs)
+            var qp = DuelQiPick(m, s, dist); if (qp != null) return qp;
             var basic = PcBasic(s); double topRate = basic != null ? DuelRate(m, basic, still) : 0, far = basic != null ? PvpReach(basic) : 0;
             bool dmgReady = false, openerReady = false;
             foreach (var sk in s.Kit)
             {
-                if (!Tr(sk.Cd) || s.Cds[sk.Id] > 0 || m.Mp < FoeMp(m, sk)) continue;
+                if (!Tr(sk.Cd) || s.Cds[sk.Id] > 0 || m.Mp < FoeMp(m, sk) || sk.Gather || sk.Trap || sk.Kind == "summon" || !DuelQiOk(sk)) continue;
                 if (sk.Kind == "buff")
                 {
                     if (sk.Buff == null || m.Buffs.Exists(b => b.Id == sk.Id)) continue;
@@ -333,7 +337,11 @@ namespace LacKiem.Sim
             SkillDef best = null; double bs = double.MinValue;
             foreach (var sk in s.Kit)
             {
-                if (!Tr(sk.Cd) || s.Cds[sk.Id] > 0 || m.Mp < FoeMp(m, sk) || sk.Kind == "buff" || sk.Kind == "heal") continue;
+                if (!Tr(sk.Cd) || s.Cds[sk.Id] > 0 || m.Mp < FoeMp(m, sk) || sk.Kind == "buff" || sk.Kind == "heal" || sk.Gather || !DuelQiOk(sk)) continue;
+                // Bẫy: điểm riêng (đặt trên đường người chơi áp sát, đuổi theo)
+                if (sk.Trap) { double ts = DuelTrapScore(m, s, sk, dist); if (ts > 0) { ts += duelRng.Next() * 0.2; if (ts > bs) { bs = ts; best = sk; } } continue; }
+                // Gọi thú: khi chưa có thú (hết giờ, bị hạ) thì gọi trước, thú gánh đòn và cắn người chơi
+                if (sk.Kind == "summon") { if (duelPets.Count == 0) { double ps = 1.3 + duelRng.Next() * 0.2; if (ps > bs) { bs = ps; best = sk; } } continue; }
                 bool dash = sk.Kind == "dash", isCtrl = Ctrl(sk.Debuff), opener = DuelOpener(m, sk) && !p.Buffs.Exists(b => b.Id == sk.Id);
                 double rate = DuelRate(m, sk, still), k = topRate > 0 ? Math.Min(1, rate / topRate) : 0, reach = PvpReach(sk), cast = CastDur(m, sk), hit = cast * (sk.Impact ?? 0.45);
                 if (sk.Kind == "nova" && dist > sk.Radius + 1) continue;
@@ -343,7 +351,9 @@ namespace LacKiem.Sim
                 // Sát thương theo giây ra đòn (người chơi giỏi xoay chiêu có lực mạnh nhất trên mỗi giây đứng ra đòn); chiêu có hồi chiêu cộng thêm
                 // một chút so với đòn thường (phần theo tiềm năng, cộng thẳng, hiệu ứng của chiêu chưa tính trong hệ số)
                 double sc = 0.4 + 0.9 * k + (sk.Coef > 0 ? 0.25 : 0);
-                sc += dist <= reach && clear ? 0.6 : -0.4 + 0.03 * Math.Min(10, reach);
+                // Vòng 3: chiêu phải đi bộ tới tầm mới tung bị trừ nhiều hơn (mỗi ô phải đi trừ thêm), trừ khi lệch dưới 1 ô
+                double walk = Math.Max(0, dist - reach);
+                sc += dist <= reach && clear ? 0.6 : walk < 1 && clear ? 0.3 : -0.4 - 0.12 * Math.Min(8, walk) + 0.03 * Math.Min(10, reach);
                 if (opener)
                 {
                     // Mở combo bằng khống chế ra nhanh khi còn chiêu nối; nối khống chế khi cái cũ sắp tan, không chồng phí
@@ -400,6 +410,7 @@ namespace LacKiem.Sim
             if (Tr(sk.Cd)) s.Cds[sk.Id] = sk.Cd * (1 - m.St.Cdr);
             m.Mp = Math.Max(0, m.Mp - FoeMp(m, sk));
             m.State = "cast"; m.StateT = 0; m.CastDur = CastDur(m, sk); m.Tele = 0; m.CastId = sk.Id;
+            DuelQiCast(sk, m.CastDur);
             double tx = p.X, ty = p.Y;
             if (sk.Kind == "blast")
             {
@@ -487,9 +498,10 @@ namespace LacKiem.Sim
                 return;
             }
             // Chỉ né tầm cận chiến của người chơi: người chơi cũng đánh xa thì lùi ra xa chẳng ích gì, đứng trong tầm mình mà đánh
-            double reachP = PlayerReach(), near = reachP < 3.5 ? Math.Max(ArenaAi.NEAR_MIN, reachP + 1.5) : ArenaAi.NEAR_MIN, far = PcFar(s);
+            double reachP = PlayerReach(), near = reachP < 3.5 ? Math.Max(ArenaAi.NEAR_MIN, reachP + 1.5) : ArenaAi.NEAR_MIN, far = Math.Max(PcFar(s), FoeReachNow(m, s));
             if (far < near + 1) far = near + 1;
-            if (dist < near)
+            // Vòng 3: chỉ lùi khi người chơi cận chiến đang áp vào (khoảng cách đang giảm) hay đã sát dưới 2 ô; đứng trong tầm mình thì đứng đánh
+            if (dist < near && (dist < 2 || s.Run < -0.5))
             {
                 // Bị áp sát: lùi chếch ra xa (đánh xong lùi, thả diều)
                 var to = FoeAway(m, Math.Min(4, near - dist + 1.5));
@@ -498,6 +510,14 @@ namespace LacKiem.Sim
             if (dist > far || !ClearLine(m.X, m.Y, p.X, p.Y, 0.05)) { PcChase(m, s, p, far * 0.9, dt); return; }
             if (C.Clock >= duelStrafeAt) { duelStrafeAt = C.Clock + ArenaAi.STRAFE_EVERY; if (duelRng.Next() < ai.Strafe && FoeStrafe(m, dist, ArenaAi.STRAFE_STEP)) return; }
             if (m.State == "move") { m.State = "idle"; m.StateT = 0; m.Path = new List<Pt>(); }
+        }
+
+        /// <summary>Tầm xa nhất trong các chiêu đánh của đấu thủ dùng được ngay hay sắp hồi xong (dưới 1 giây): đứng trong tầm đó thì khỏi tiến lại</summary>
+        double FoeReachNow(Actor m, PcState s)
+        {
+            double r = 0;
+            foreach (var sk in s.Kit) if (sk.Coef > 0 && sk.Kind != "dash" && s.Cds[sk.Id] < 1 && m.Mp >= FoeMp(m, sk)) r = Math.Max(r, PvpReach(sk));
+            return Math.Min(ArenaAi.FAR_MAX, r * 0.95);
         }
 
         /// <summary>Tầm đòn thường của người chơi (chiêu không hồi chiêu xa nhất đã học), để đấu thủ đánh xa đứng ngoài tầm đó</summary>
@@ -548,7 +568,8 @@ namespace LacKiem.Sim
                 {
                     var q = s.Pend; s.Pend = null; d.Pend = null; s.RushLeft = 0;
                     // Chiêu nhắm người như người chơi nhắm quái (Resolve lấy chỗ mục tiêu lúc phát): vùng nổ ở chỗ người chơi đang đứng lúc phát
-                    if (p.Hp > 0) FoeResolve(m, q, q.Kind == "blast" ? p.X : s.PendX, q.Kind == "blast" ? p.Y : s.PendY, true);
+                    if (q.Gather) DuelGatherHit(s, q);
+                    else if (p.Hp > 0) FoeResolve(m, q, q.Kind == "blast" && !q.Trap ? p.X : s.PendX, q.Kind == "blast" && !q.Trap ? p.Y : s.PendY, true);
                 }
                 if (m.StateT < m.CastDur) return;
                 m.State = "idle"; m.StateT = 0;
@@ -585,6 +606,10 @@ namespace LacKiem.Sim
             // Thấy chiêu sắp trúng và định né thì chưa ra đòn mới, nhưng chỉ chờ tối đa THREAT_WAIT giây
             bool wait = s.Threat != null && !s.Stay; duelThreatT = wait ? duelThreatT + dt : 0;
             if (s.Think > 0 || (wait && duelThreatT < THREAT_WAIT)) { FoeMove(m, s, ai, dist, ranged, dt); return; }
+            // Đánh xa bị người chơi cận chiến dính sát (dưới 1,8 ô, không đang khống chế được người chơi): lùi ra trước rồi mới đánh (thả diều),
+            // trừ khi còn chiêu khống chế ra nhanh để cắt đuôi
+            if (ranged && dist < 1.8 && PlayerReach() < 3.5 && HeldLeft(p) <= 0.3 && !resetting && !s.Kit.Exists(k => DuelOpener(m, k) && s.Cds[k.Id] <= 0 && m.Mp >= FoeMp(m, k)))
+            { FoeMove(m, s, ai, dist, ranged, dt); if (m.State == "move") return; }
             var sk = DuelPick(m, s, ai, dist, ranged);
             if (sk == null) { FoeMove(m, s, ai, dist, ranged, dt); return; }
             bool nova = sk.Kind == "nova", self = Skills.SelfCast(sk) && !nova;
@@ -615,10 +640,14 @@ namespace LacKiem.Sim
             if (!FoeCanLeap(m) || ai.Leap <= 0) return false;
             var d = Duel; var p = Player; double hp = m.Hp / m.St.HpMax;
             // Bị áp sát chỉ đáng thoát khi người chơi đánh cận chiến (người chơi đánh xa thì đứng gần hay xa cũng trúng như nhau)
-            bool close = ranged && dist < ArenaAi.ESCAPE && PlayerReach() < 3.5;
-            bool low = hp < 0.3 && dist < 4 && HeldLeft(p) <= 0 && (d.FoePots >= Arena.POTS || d.FoePotCd > 1.5);
+            // Vòng 3 (26/12/2026, giảm thời gian chạy): chỉ thoát khi người chơi cận chiến đang áp sát thật (đang ra đòn hay đang lao vào) và
+            // đấu thủ đã mất máu, mỗi ESCAPE_CD giây một lần; khinh công thoát liên tục làm đấu thủ mất lượt đánh mà người chơi đánh xa vẫn với tới
+            bool rush = p.State == "cast" || s.Run < -1;
+            bool close = ranged && dist < ArenaAi.ESCAPE && PlayerReach() < 3.5 && rush && hp < 0.8 && C.Clock >= duelEscapeAt;
+            bool low = hp < 0.3 && dist < 4 && HeldLeft(p) <= 0 && (d.FoePots >= Arena.POTS || d.FoePotCd > 1.5) && C.Clock >= duelEscapeAt;
             if (!close && !low) return false;
             if (duelRng.Next() > ai.Leap * (low ? 0.6 : 0.5)) { d.LeapCd = 0.6; return false; }
+            duelEscapeAt = C.Clock + ArenaAi.ESCAPE_CD;
             var to = FoeAway(m, Skills.QG_RANGE * 0.8); if (to == null) return false;
             if (!FoeLeapTo(m, to.X, to.Y)) return false;
             if (low) duelResetUntil = C.Clock + Math.Max(2.5, d.FoePotCd);

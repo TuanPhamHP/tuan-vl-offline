@@ -40,9 +40,9 @@ namespace LacKiem.Tests
             // Sàn 16 × 16 ô đi được hết, vành ngoài chặn
             for (int y = 0; y < g.Map.N; y++) for (int x = 0; x < g.Map.N; x++)
             { bool deck = x >= Arena.RIM && y >= Arena.RIM && x < Arena.RIM + Arena.DECK && y < Arena.RIM + Arena.DECK; Assert.AreEqual(deck ? 0 : 1, g.Map.Block[y * (int)g.Map.N + x], $"ô ({x}, {y})"); }
-            // Đấu thủ là bản sao chỉ số của người chơi nhân hệ số mức: không độn máu, không bớt công
-            var ps = g.Player.St; double k = Arena.TIERS[2].K;
-            Assert.IsTrue(mob != null && mob.Def.Id.StartsWith("dauthu_") && mob.St.HpMax == System.Math.Round(ps.HpMax * k) && System.Math.Abs(mob.St.Matk - System.Math.Max(ps.Patk, ps.Matk) * k) < 1e-6 && mob.St.Crit == ps.Crit && mob.St.Haste == ps.Haste, "chỉ số đấu thủ không phải bản sao của người chơi");
+            // Đấu thủ là nhân vật đầy đủ như người chơi thật cùng cấp (vòng 3, 26/12/2026): chỉ số tính bằng CalcStats từ nhân vật của nó
+            var fc = g.Duel.Char; var fst = Chars.CalcStats(fc);
+            Assert.IsTrue(mob != null && mob.Def.Id.StartsWith("dauthu_") && fc.Lvl == c.Lvl && fc.Sect == g.Duel.Sect && mob.St.HpMax >= fst.HpMax && mob.St.Crit == fst.Crit, "chỉ số đấu thủ phải tính từ nhân vật của nó");
             // Trên đài mỗi bên uống tối đa Arena.POTS bình sinh lực
             g.C.Pots["hp"][0] = 9;
             for (int i = 0; i < Arena.POTS; i++) { g.Player.Hp = 1; g.HpCd = 0; Assert.IsTrue(g.UsePot("hp"), "bình thứ " + (i + 1)); }
@@ -112,7 +112,7 @@ namespace LacKiem.Tests
                 g.Tick(0.05); g.Player.Hp = g.Player.St.HpMax;
                 foreach (var e in g.Events) if (e is LogEvent l && l.Text.StartsWith(name + " tung "))
                 {
-                    n++; var sk = Skills.Of("vodang", "daogia").First(s => l.Text.Contains(s.Name));
+                    n++; var sk = Skills.Of("vodang", "daogia").Concat(Skills.BookOf("vodang", "daogia")).First(s => l.Text.Contains(s.Name));
                     if (ctrlAt < 0 && Ctrl(sk.Debuff)) ctrlAt = n;
                     if (ultAt < 0 && sk.Id == big.Id) ultAt = n;
                 }
@@ -150,7 +150,7 @@ namespace LacKiem.Tests
             for (int n = 1; n <= 12; n++)
             {
                 Assert.IsTrue(g.StartDuel(1), "trận " + n + ": " + g.DuelWhy()); var mob = g.Mobs.Find(m => m.Id == g.Duel.MobId); mob.Hp = 1; Run(g, 70);
-                for (int i = 0; i < 600 && g.Duel != null; i++) { mob.Buffs.Clear(); mob.Hp = System.Math.Min(mob.Hp, 1); g.Player.Hp = g.Player.St.HpMax; g.Attack(mob.Id); g.Tick(0.05); g.Events.Clear(); }
+                for (int i = 0; i < 600 && g.Duel != null; i++) { mob.Buffs.Clear(); mob.Hp = System.Math.Min(mob.Hp, 1); mob.St.HpRegen = 0; mob.Mp = 0; mob.St.Patk = mob.St.Matk = mob.St.PatkMin = mob.St.PatkMax = mob.St.MatkMin = mob.St.MatkMax = 0; g.Player.Hp = g.Player.St.HpMax; g.Attack(mob.Id); g.Tick(0.05); g.Events.Clear(); }
                 var r = g.LastDuel; Assert.IsTrue(g.Duel == null && r != null && r.Win, "trận " + n + " không thắng: " + r?.Why);
                 Assert.AreEqual(n <= 10, r.Counted, "trận " + n); Assert.AreEqual(n <= 10 ? 20 : 0, r.Merit, "trận " + n);
             }
@@ -167,7 +167,7 @@ namespace LacKiem.Tests
         {
             var g = Ready(); var c = g.C; c.Merit = 14995; c.MeritSpend = 100; c.Fame = 201;
             Assert.IsTrue(g.StartDuel(1)); var mob = g.Mobs.Find(m => m.Id == g.Duel.MobId); mob.Hp = 1; Run(g, 70);
-            for (int i = 0; i < 600 && g.Duel != null; i++) { mob.Buffs.Clear(); mob.Hp = System.Math.Min(mob.Hp, 1); g.Player.Hp = g.Player.St.HpMax; g.Attack(mob.Id); g.Tick(0.05); g.Events.Clear(); }
+            for (int i = 0; i < 600 && g.Duel != null; i++) { mob.Buffs.Clear(); mob.Hp = System.Math.Min(mob.Hp, 1); mob.St.HpRegen = 0; mob.Mp = 0; mob.St.Patk = mob.St.Matk = mob.St.PatkMin = mob.St.PatkMax = mob.St.MatkMin = mob.St.MatkMax = 0; g.Player.Hp = g.Player.St.HpMax; g.Attack(mob.Id); g.Tick(0.05); g.Events.Clear(); }
             Assert.AreEqual("Hiệu Úy", g.LastDuel.Rank); Assert.IsTrue(c.Merit == 15015 && c.MeritSpend == 100);
             c.Fame = 1; c.Lvl = 30; Assert.IsNotNull(g.DuelWhy());
             // Danh vọng không xuống dưới 0

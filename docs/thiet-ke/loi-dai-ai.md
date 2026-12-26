@@ -1,6 +1,6 @@
 # Đấu thủ lôi đài: bộ não PK, hình như người chơi, trash talk
 
-Chủ dự án giao ngày 26/12/2026: "các bot pk trong lôi đài đang có vấn đề lớn: Hình ảnh không giống người chơi gì cả. Chiêu thức cũng đang không có animation / hiệu ứng hình ảnh giống người chơi. Không biết tung combo hay là di chuyển né, hit & run hay áp sát bằng khinh công ... Tôi muốn bot pk lôi đài phải cực giỏi giống người pk, trash talk hài hước vv." Cùng ngày dặn thêm: một trận dài 3 phút (`Arena.TIME` = 180 giây, trước là 90), và phần kiểm phải đo thời gian, combo, hành vi chứ không chỉ thắng thua.
+Chủ dự án giao ngày 26/12/2026: "các bot pk trong lôi đài đang có vấn đề lớn: Hình ảnh không giống người chơi gì cả. Chiêu thức cũng đang không có animation / hiệu ứng hình ảnh giống người chơi. Không biết tung combo hay là di chuyển né, hit & run hay áp sát bằng khinh công ... Tôi muốn bot pk lôi đài phải cực giỏi giống người pk, trash talk hài hước vv." Cùng ngày dặn thêm: một trận dài 3 phút (`Arena.TIME` = 180 giây, trước là 90), và phần kiểm phải đo thời gian, combo, hành vi chứ không chỉ thắng thua. Vòng 3 cùng ngày (chủ dự án duyệt "Thêm vòng mạnh hơn", rồi "bot phải có đồ bộ, học skill và cộng tiềm năng các kiểu chứ"): đấu thủ là một nhân vật đầy đủ, có cơ chế riêng của người chơi, bớt chạy; xem mục 9.
 
 Luật lôi đài (điều kiện, mức, thưởng) vẫn ở `diem-va-tui.md` mục 4, chữ và bố cục ở `giao-dien/loi-dai.md`. Tài liệu này lo bộ não, hình, hiệu ứng và câu nói của đấu thủ. Chỗ đánh dấu **[Đ]** là agent code tự quyết, chờ chủ dự án xem lại.
 
@@ -49,13 +49,14 @@ Bộ chiêu của đấu thủ là chiêu chủ động của nhánh ở đúng 
 
 | Phần | Cách tính |
 |---|---|
-| Sát thương | 0,5 + 0,5 × hệ số / hệ số cao nhất bộ |
-| Tầm | trong tầm, đường thông +0,6; ngoài tầm −0,4 (+0,03 mỗi ô tầm) |
+| Sát thương | 0,4 + 0,9 × sát thương trên giây ra đòn / mức cao nhất bộ; chiêu có sát thương +0,25 |
+| Tầm | trong tầm, đường thông +0,6; lệch dưới 1 ô +0,3; ngoài tầm −0,4, trừ thêm 0,12 mỗi ô phải đi (tối đa 8 ô), +0,03 mỗi ô tầm (vòng 3) |
 | Mở combo | khống chế mà người chơi chưa dính: +0,8 khi còn ít nhất một chiêu sát thương sẵn sàng để nối, không thì +0,3; người chơi đang chạy trốn +1 |
 | Nối khống chế | người chơi đang dính khống chế sắp hết (còn dưới thời gian ra đòn của chiêu) +0,5; còn lâu thì −0,3 (không chồng khống chế phí) |
-| Dồn khi đã khống chế | chiêu sát thương khi người chơi đang dính khống chế còn đủ lâu để chiêu kịp trúng: +1; chiêu lớn khi chưa khống chế mà mình còn chiêu khống chế sẵn: −0,6 (để dành) |
+| Dồn khi đã khống chế | chiêu sát thương khi người chơi đang dính khống chế còn đủ lâu để chiêu kịp trúng: +0,4 + 0,7 × tỉ lệ sát thương; chiêu lớn khi chưa khống chế mà mình còn chiêu khống chế sẵn: −0,6 (để dành) |
 | Chen lúc đối thủ ra đòn | người chơi đang vận chiêu dài: chiêu ra nhanh +0,4 |
-| Bắt bài đứng yên | người chơi đứng yên quá 1,2 giây: chiêu nhắm đất, chiêu vùng +0,4 |
+| Bắt bài đứng yên | người chơi đứng yên quá 1,2 giây: chiêu nhắm đất, chiêu vùng +0,3 |
+| Bẫy, gọi thú, tụ khí (vòng 3) | bẫy và gọi thú có điểm riêng (mục 9.2); Võ Tông chọn chiêu theo chuỗi tụ khí trước mọi chiêu khác |
 | Đánh lúc đối thủ hết chiêu | chiêu lớn của người chơi (theo quan sát) còn hồi: +0,3 cho chiêu lớn của mình |
 | Áp sát | như bộ não giang hồ (lướt khi cách quá tầm, kéo về khi người chơi ở xa) |
 | Hiệu ứng xấu khác | độc, giảm phòng chưa dính +0,15 |
@@ -68,7 +69,7 @@ Bộ chiêu của đấu thủ là chiêu chủ động của nhánh ở đúng 
 ### 2.3 Chiến thuật theo khoảng cách và phái đối thủ
 
 - **Tầm mong muốn** theo chiêu có sát thương mỗi giây cao nhất của bộ (`DuelPrefRange`, 90% tầm của chiêu đó): dưới 3,5 ô thì đứng như cận chiến (Cầm sống bằng khúc quanh thân nên đứng gần dù đòn thường bắn xa); từ 3,5 ô thì giữ dải tới tầm đó (tối đa 8 ô). Mép trong của dải chỉ lùi xa khỏi tầm cận chiến của người chơi khi người chơi đánh cận chiến; gặp người chơi đánh xa thì đứng trong tầm mình mà đánh, lùi ra chẳng ích gì.
-- **Đánh xa (hit & run)**: đánh xong mà người chơi trong dải gần thì lùi chếch một góc (không lùi thẳng), dính khống chế lên người chơi thì lùi ngay để giãn; người chơi áp sát dưới 2,5 ô thì khinh công ra xa nếu được (thoát), không thì tung khống chế để cắt đuôi rồi lùi.
+- **Đánh xa (hit & run)**: đánh xong mà người chơi trong dải gần thì lùi chếch một góc (không lùi thẳng), dính khống chế lên người chơi thì lùi ngay để giãn; người chơi áp sát dưới 2,5 ô thì khinh công ra xa nếu được (thoát), không thì tung khống chế để cắt đuôi rồi lùi. Từ vòng 3 chỉ lùi khi người chơi cách dưới 2 ô hay đang lao tới, và chỉ khinh công thoát khi người chơi cận chiến đang ra đòn hay lao vào, máu dưới 80%, cách lần thoát trước ít nhất 5 giây (mục 9.3).
 - **Cận chiến (áp sát)**: người chơi cách xa hơn tầm chiêu áp sát hay khinh công có lợi hơn chạy bộ thì khinh công tới cách người chơi khoảng 1,5 ô (không nhảy vào giữa vùng chiêu của người chơi); có chiêu lướt, xung kích sẵn thì dùng chiêu trước.
 - **Gặp phái đánh xa** (người chơi đánh xa): cận chiến cắt góc chứ không chạy thẳng theo đuôi, dùng khinh công gắt hơn; đánh xa với đánh xa thì giữ dải và đi ngang (strafe) giữa hai chiêu.
 - **Gặp phái cận chiến**: đánh xa giữ dải xa hơn 1 ô, ưu tiên làm chậm, trói.
@@ -77,13 +78,13 @@ Bộ chiêu của đấu thủ là chiêu chủ động của nhánh ở đúng 
 
 ### 2.4 Độ khó theo hạng
 
-Chỉ số đấu thủ vẫn là bản sao chỉ số người chơi nhân hệ số mức (`Arena.TIERS`, không đổi). Hạng đổi tay nghề:
+Hạng đổi tay nghề (bảng dưới) và, từ vòng 3, đồ, chiêu, mật tịch của nhân vật đấu thủ (mục 9.4). Chỉ số đấu thủ không còn là bản sao chỉ số người chơi nhân hệ số mức (`Arena.TIERS.K` bỏ không dùng), mà tính từ nhân vật đầy đủ của nó.
 
 | Hạng | Tay nghề (`Knack`: phản xạ né, đón đầu) | Nghĩ sau chiêu | Nghĩ trong combo | Nghỉ sau đòn thường | Uống máu dưới (lúc nguy) | Khinh công | Đi ngang | Theo dõi hồi chiêu người chơi |
 |---|---|---|---|---|---|---|---|---|
 | Luyện Tay Chân | 0,55 | 0,9 giây | 0,35 giây | 0,25 giây | 40% (50%) | 35% | 30% | không |
-| Kỳ Phùng Địch Thủ | 0,8 | 0,5 giây | 0,18 giây | 0,1 giây | 50% (60%) | 70% | 55% | có |
-| Liều Mạng Một Phen | 1 | 0,25 giây | 0,08 giây | 0,03 giây | 55% (65%) | 100% | 75% | có |
+| Kỳ Phùng Địch Thủ | 0,8 | 0,5 giây | 0,18 giây | 0,1 giây | 50% (60%) | 70% | 45% | có |
+| Liều Mạng Một Phen | 1 | 0,25 giây | 0,08 giây | 0,03 giây | 55% (65%) | 100% | 50% | có |
 
 Thời gian nghĩ lệch ngẫu nhiên 0,7 tới 1,3 lần. Đã thử nghĩ nhanh hơn nữa ở hai hạng trên (0,35 và 0,12 giây): tỉ lệ thắng không đổi, nên giữ mức trên cho giống người bấm tay.
 
@@ -95,11 +96,11 @@ Số ở `ArenaAi.TIERS`. Chủ dự án dặn không hạ độ khó: hạng ca
 - Không nhìn trước RNG. Ngẫu nhiên của bộ não dùng `duelRng`, câu nói dùng RNG riêng, không đụng chuỗi ngẫu nhiên chiến đấu.
 - Hồi chiêu của người chơi chỉ biết qua quan sát: chiêu nào đấu thủ thấy người chơi tung thì nó tính lúc hồi xong theo hồi chiêu gốc và mức giảm hồi chiêu của người chơi. Chiêu chưa thấy tung coi như sẵn sàng.
 - Nội lực thật (bản sao `MpMax`, hồi như người chơi), trước đây đấu thủ không tốn nội lực.
-- **Bản sao thật sự** (đo ra khi làm, 26/12/2026): bộ não cũ chạy trên một "bản sao" thiếu nhiều thứ nên đấu thủ cùng nhánh với người chơi chỉ gây khoảng 1/5 sát thương mỗi giây so với người chơi. Đã sửa để đấu thủ là người chơi máy đúng nghĩa: đánh luôn trúng như người chơi (trước đây tính như quái, trượt theo chính xác và né), có phần sát thương theo tiềm năng, vũ khí, cộng thẳng của chiêu (`HitFlat`), chép công vũ khí, hộ giáp, tốc ra chiêu, ngũ hành Văn Sức và tổng tiềm năng của người chơi (chia lại theo nhánh đấu thủ); nội lực gánh sát thương của Vô Ngã Tâm Pháp và giảm sát thương độc áp cả cho đấu thủ; gieo lên tầng chiêu theo cấp chiêu và Tier2, Tier3 như người chơi; hiệu ứng xấu có xác suất phải gieo (trước đây của đấu thủ luôn dính); chiêu vùng nhắm người như người chơi nhắm quái (nổ ở chỗ người chơi lúc phát). Nội lực không thấp hơn nội lực của một người chơi nhánh đấu thủ cùng cấp.
+- **Bản sao thật sự** (đo ra khi làm, 26/12/2026): bộ não cũ chạy trên một "bản sao" thiếu nhiều thứ nên đấu thủ cùng nhánh với người chơi chỉ gây khoảng 1/5 sát thương mỗi giây so với người chơi. Đã sửa để đấu thủ là người chơi máy đúng nghĩa: đánh luôn trúng như người chơi (trước đây tính như quái, trượt theo chính xác và né), có phần sát thương theo tiềm năng, vũ khí, cộng thẳng của chiêu (`HitFlat`), chép công vũ khí, hộ giáp, tốc ra chiêu, ngũ hành Văn Sức và tổng tiềm năng của người chơi (chia lại theo nhánh đấu thủ); nội lực gánh sát thương của Vô Ngã Tâm Pháp và giảm sát thương độc áp cả cho đấu thủ; gieo lên tầng chiêu theo cấp chiêu và Tier2, Tier3 như người chơi; hiệu ứng xấu có xác suất phải gieo (trước đây của đấu thủ luôn dính); chiêu vùng nhắm người như người chơi nhắm quái (nổ ở chỗ người chơi lúc phát). Nội lực không thấp hơn nội lực của một người chơi nhánh đấu thủ cùng cấp. Từ vòng 3 đấu thủ không còn là bản sao: mọi chỉ số (kể cả nội lực, không còn mức sàn) tính bằng `CalcStats` từ nhân vật đầy đủ của nó (mục 9.1).
 
 ## 3. Hình và hiệu ứng như người chơi
 
-- **Thân**: đấu thủ có một `Char` riêng dựng như người chơi ảo giang hồ (`PcChar`): phái, nhánh, giới tính, đồ JX2 theo cấp và loại vũ khí của nhánh, cường hóa theo hạng; renderer vẽ bằng `Hero3D` như đồng đội và bot giang hồ (`Game.AllyChar` trả nhân vật của đấu thủ). Trong sim đấu thủ vẫn là quái `dauthu_<phái>` (cùng luật sát thương như trước), chỉ hình là người chơi.
+- **Thân**: đấu thủ có một `Char` riêng; từ vòng 3 là nhân vật đầy đủ `Chars.BuildFighter` (mục 9.1: tiềm năng, chiêu, đồ bộ sư môn, Kim Xà, Văn Sức theo cấp và hạng), trước đó dựng như người chơi ảo giang hồ (`PcChar`) chỉ để vẽ. Renderer vẽ bằng `Hero3D` như đồng đội và bot giang hồ (`Game.AllyChar` trả nhân vật của đấu thủ). Trong sim đấu thủ vẫn là quái `dauthu_<phái>` với chỉ số `CalcStats` của nhân vật đó.
 - **Động tác**: mỗi lần ra đòn tăng `DuelState.CastN` như bot giang hồ; renderer gọi `Hero3D.Cast(chiêu)` nên động tác chiêu, đòn thường, xung kích theo đúng bảng động tác JX2 của người chơi. Khinh công: trạng thái `leap` với `LeapRun` như người chơi, `Hero3D` phát bật nhảy, bay, đáp đất.
 - **Hiệu ứng**: `FoeResolve` gửi id chiêu trong `FxEvent` (hiệu ứng trúng JX2); `Jx2FxView` phát hiệu ứng ra chiêu, bám người của đấu thủ ở chỗ đấu thủ đứng (trước đây chỉ của người chơi) và hiệu ứng vùng của chiêu JX2 cho cả vùng của đấu thủ; đạn bay đã có hiệu ứng gốc từ trước.
 - **Tên, thanh máu**: như người chơi ảo đang đánh mình (tên màu Đồ sát, thanh máu), khối đối thủ của `DuelHud` giữ nguyên, bong bóng câu nói trên đầu.
@@ -111,13 +112,13 @@ Câu ở `Core/Data/ArenaTalk.cs`, giọng bỗ bã như người chơi ảo gia
 
 ## 5. [Đ] Điểm tự quyết
 
-1. **[Đ] Nhánh đấu thủ** gieo ngẫu nhiên trong các nhánh của phái (`ArenaAi.Branches`), trừ Thiếu Lâm Võ Tông: đấu thủ chưa có bộ não tụ khí Thất Bảo nên đánh Võ Tông thiếu ô khí, không giống người chơi. Thiếu Lâm lên đài là Tục Gia hay Thiền Tăng. Danh sách phái lên đài vẫn là năm phái có tên đấu thủ trong `ArenaText.FIGHTERS` (tên do agent thiết kế viết); năm phái mới chưa có tên đấu thủ nên chưa lên đài.
+1. **[Đ] Nhánh đấu thủ** gieo ngẫu nhiên trong các nhánh của phái (`ArenaAi.Branches`). Vòng 2 bỏ Thiếu Lâm Võ Tông vì đấu thủ chưa có tụ khí Thất Bảo; từ vòng 3 có tụ khí nên Võ Tông lên đài. Danh sách phái lên đài vẫn là năm phái có tên đấu thủ trong `ArenaText.FIGHTERS` (tên do agent thiết kế viết); năm phái mới chưa có tên đấu thủ nên chưa lên đài.
 2. **[Đ] Giới tính đấu thủ** theo tên (`ArenaAi.Female`): Nga Mi đều là nữ; Ngũ Độc có Hà Xà Xà, Phượng Bếp, Hạt Tử Nương là nữ; còn lại nam.
-3. **[Đ] Đồ để vẽ** theo hạng: phẩm chất 1, 2, 3 và cường hóa +0, +3, +6; ngoại trang (một bộ nón, áo, quần cùng nhóm của tủ áo) với xác suất 15%, 55%, 90%; hạng cao nhất có 60% đeo thêm một trang sức. Chỉ để vẽ, chỉ số vẫn là bản sao người chơi. Chưa có thú cưỡi vì năm phái lên đài không có nhánh cưỡi ngựa.
-4. **[Đ] Nội lực thật** cho đấu thủ (bản sao `MpMax`, hồi như người chơi, uống bình nội lực cùng bậc người chơi mang, không giới hạn số bình như người chơi). Trước đây đấu thủ không tốn nội lực.
+3. **[Đ] Đồ** theo hạng: từ vòng 3 là đồ thật tính vào chỉ số (mục 9.4). Ngoại trang (một bộ nón, áo, quần cùng nhóm của tủ áo) với xác suất 15%, 55%, 90% và trang sức (hạng cao nhất, 60%) vẫn chỉ để vẽ. Chưa có thú cưỡi vì năm phái lên đài không có nhánh cưỡi ngựa.
+4. **[Đ] Nội lực thật** cho đấu thủ (`MpMax` của nhân vật đấu thủ, hồi như người chơi, uống bình nội lực cùng bậc người chơi mang, không giới hạn số bình như người chơi). Trước đây đấu thủ không tốn nội lực.
 5. **[Đ] Bình sinh lực** hồi ngay phần Now và hồi dần phần Hot như `UsePot` của người chơi (trước đây đấu thủ hồi cả hai phần ngay lập tức).
 6. **[Đ] Thể lực khinh công** của đấu thủ: quỹ 100, mỗi cú 5, hồi 1/6 mỗi giây như người chơi ở chế độ PK (`Jx2Combat.QG_STAMINA`, `STAMINA_REGEN_FIGHT`). Đấu thủ đánh xa dùng khinh công để thoát khi bị áp sát dưới 2,5 ô hay khi máu thấp mà bình đang hồi; cận chiến dùng để áp sát khi người chơi cách quá 4,5 ô hay đang chạy, đáp cách 1,5 ô, không đáp vào vùng chiêu của người chơi.
-7. **[Đ] Đòn thường nối nhau** như người giữ phím (nghỉ `BasicGap` 0,3, 0,15, 0,05 giây theo hạng), chỉ chiêu có hồi chiêu mới phải nghĩ `Think`. Trước đây đấu thủ nghỉ 1,4 giây sau cả đòn thường.
+7. **[Đ] Đòn thường nối nhau** như người giữ phím (nghỉ `BasicGap` 0,25, 0,1, 0,03 giây theo hạng), chỉ chiêu có hồi chiêu mới phải nghĩ `Think`. Trước đây đấu thủ nghỉ 1,4 giây sau cả đòn thường.
 8. **[Đ] Hồi chiêu người chơi** chỉ biết qua quan sát (mục 2.5); hạng Luyện Tay Chân không theo dõi (`Read` = false).
 9. **[Đ] Trash talk** hiện ở kênh Lân cận và bong bóng; trong trận HUD vẫn ẩn nhật ký như thiết kế `giao-dien/loi-dai.md` mục 6, nên trong trận người chơi thấy bong bóng, câu vẫn nằm trong lịch sử kênh. Kiểu gõ theo đấu thủ (một phần ba viết tắt như game thủ, còn lại đủ dấu).
 10. **[Đ] Hiệu ứng**: đòn của đấu thủ, bot PK giang hồ, boss sư môn, boss thế giới (mọi chỗ gọi `FoeResolve`, trừ chiến trường đông người) mang id chiêu nên có hiệu ứng trúng gốc JX2; hiệu ứng ra chiêu, bám người, vùng gốc JX2 hiện cho đấu thủ lôi đài. Vòng báo vùng dựng bằng code của vùng đấu thủ vẫn giữ để người chơi thấy chỗ nguy.
@@ -127,7 +128,7 @@ Câu ở `Core/Data/ArenaTalk.cs`, giọng bỗ bã như người chơi ảo gia
 
 Lệnh: `MSBUILDDISABLENODEREUSE=1 dotnet run -c Release --project Tools/Sim -p:UseSharedCompilation=false -- arena [số trận mỗi ô] [phái đấu thủ] [số trận ghi diễn biến]`, thêm `LK_ARENA_OUT=<thư mục>` để ghi bảng và diễn biến từng giây. Người chơi là năm nhân vật thử nhanh cấp 60 (Võ Đang Đạo Gia, Nga Mi Phật Gia, Đường Môn Ám Khí, Ngũ Độc Tà Hiệp, Thiếu Lâm Tục Gia) chỉ bật auto, mỗi bên mang 20 bình sinh lực và nội lực bậc 4 (dùng được 3 bình sinh lực mỗi trận). Mọi số đọc từ state và sự kiện như người đứng xem (`Tools/Sim/ArenaRun.cs`), chạy được trên cả bản trước và sau. Định nghĩa từng cột ở đầu `ArenaRun.cs`; tóm tắt: combo là khống chế đã dính rồi nối tiếp chiêu có hồi chiêu khi người chơi còn dính (cộng 0,8 giây), trúng trọn là mọi chiêu nối đều gây sát thương; né vùng là đứng trong vùng chiêu đang chạy của người chơi rồi ra khỏi vùng khi vùng còn chạy (số đầu là né được, số sau là số lần dính vùng); đúng tầm là cận chiến cách tới 2,5 ô, đánh xa cách 3 tới 8 ô; hit & run là đấu thủ đánh xa dứt chiêu rồi trong 2 giây tự lùi xa ít nhất 1,5 ô; bình đúng lúc là uống khi máu dưới 55%; hộ thân đúng lúc khi máu dưới 60%, phí khi máu từ 90%; sát thương mỗi giây là sát thương thật đã trừ khiên, nội lực gánh.
 
-Mỗi hạng 100 trận (5 nhân vật người chơi × 5 phái đấu thủ × 4 trận), trần 180 giây. Cột "Thắng" là số trận **người chơi** (auto) thắng. Bản ghi đầy đủ ở `~/personal/lackiem-scratch-backup/loi-dai-ai/do-truoc/` và `do-sau/` (`bang.md` có thêm bảng theo hạng và nhánh, theo nhân vật người chơi; `dien-bien-*.txt` là diễn biến từng giây của trận mẫu: vị trí hai bên, khoảng cách, máu, nội lực, chiêu, khống chế, câu nói).
+Hai bảng dưới là vòng 2: mỗi hạng 100 trận (5 nhân vật người chơi × 5 phái đấu thủ × 4 trận, nhánh đấu thủ gieo ngẫu nhiên), trần 180 giây. Số đo vòng 3 (mỗi nhánh đấu thủ đánh đủ số trận như nhau) ở mục 9.6. Cột "Thắng" là số trận **người chơi** (auto) thắng. Bản ghi đầy đủ ở `~/personal/lackiem-scratch-backup/loi-dai-ai/do-truoc/` và `do-sau/` (`bang.md` có thêm bảng theo hạng và nhánh, theo nhân vật người chơi; `dien-bien-*.txt` là diễn biến từng giây của trận mẫu: vị trí hai bên, khoảng cách, máu, nội lực, chiêu, khống chế, câu nói).
 
 **Trước** (bộ não 20/12/2026, trận 180 giây):
 
@@ -184,7 +185,129 @@ Câu sinh từ mẫu `[a|b]` (chọn một) và `{me}` (tên người chơi), `{
 
 ## 8. Còn lại
 
-- Bản đấu thủ cho các cơ chế người chơi có: tụ khí Võ Tông (nên Võ Tông chưa lên đài), bẫy Đường Môn, gọi thú, tường kiếm, trận bật tắt; khi có thì Đường Môn Ám Khí, Ngũ Độc Cổ Sư, Thiếu Lâm mạnh lên đúng kiểu.
-- Đấu thủ chưa có dòng kích hoạt của đồ, yếu quyết; thú cưỡi cho nhánh cưỡi ngựa khi Dương Gia lên đài (cần tên đấu thủ của agent thiết kế cho năm phái mới).
+- Vòng 3 đã làm tụ khí Võ Tông, bẫy Đường Môn, gọi thú, dòng kích hoạt của đồ, yếu quyết (mục 9); còn tường kiếm (chưa chiêu nào dùng `SkillDef.Wall`) và trận bật tắt. Phần còn lại của vòng 3 ở mục 9.8.
+- Thú cưỡi cho nhánh cưỡi ngựa khi Dương Gia lên đài (cần tên đấu thủ của agent thiết kế cho năm phái mới).
 - Chưa có kế theo từng cặp phái (mục 3 của ghi chép nghiên cứu: ví dụ gặp Cầm thì áp sát ngắt tiếng đàn); hiện chiến thuật theo khoảng cách và tầm chiêu chung.
 - Trong trận HUD ẩn nhật ký nên câu trash talk chỉ thấy ở bong bóng; muốn hiện thêm khung chat trong trận thì cần agent thiết kế sửa `giao-dien/loi-dai.md` mục 6.
+
+## 9. Vòng 3: nhân vật đầy đủ, cơ chế riêng của người chơi, bớt chạy
+
+Chủ dự án duyệt "Thêm vòng mạnh hơn" (26/12/2026) với ba việc: cho đấu thủ những cơ chế người chơi có (dòng kích hoạt của đồ, yếu quyết, tụ khí, bẫy, gọi thú, tường kiếm), bớt thua vì di chuyển, và đo lại tới khi auto người chơi thắng khoảng 80% ở Luyện Tay Chân, 65% ở Kỳ Phùng, 50% ở Liều Mạng. Cùng ngày dặn thêm: "bot phải có đồ bộ, học skill và cộng tiềm năng các kiểu chứ", tức đấu thủ phải là một nhân vật dựng như người chơi thật cùng cấp, cùng hạng, chỉ số tính bằng `Chars.CalcStats`.
+
+### 9.1 Đấu thủ là một nhân vật đầy đủ
+
+`Chars.BuildFighter(FighterSpec)` (`Core/Sim/Chars.Build.cs`, bảng ở `Core/Data/FighterBuild.cs`) dựng một `Char` như người chơi thật cùng cấp và cùng số lần trùng sinh với người chơi; `StartDuel` lấy chỉ số bằng `CalcStats` của nhân vật đó (thay bản sao chỉ số người chơi nhân `Arena.TIERS.K`, hệ số K bỏ không dùng). RNG riêng theo tên, cấp, hạng nên cùng một đấu thủ thì cùng đồ.
+
+- **Tiềm năng**: tổng điểm theo cấp và trùng sinh (`Chars.TotalPotential`, trần mỗi tiềm năng `Attrs.AllocCap`). Dồn tiềm năng chính tới trần; hạng có bản trâu thì cộng Gân cốt tới mức của nhánh; rồi tiềm năng phụ; dư thì rải sang tiềm năng còn lại. Ở cấp 60 tổng chỉ 333 điểm nên mọi nhánh mới đủ tiềm năng chính (người chơi thật cũng đầy tiềm năng chính quanh cấp 59–61); tiềm năng phụ và Gân cốt có từ khoảng cấp 70.
+- **Chiêu**: học mọi chiêu đã tới cấp mở, cấp chiêu cao nhất cấp nhân vật cho phép (`Skills.NeedLvl`), bỏ chiêu chưa đủ chiêu yêu cầu (`SkillDef.Req`). Trấn phái tự học tới 10 rồi cộng thành sách trấn phái theo hạng. Chủ lực luyện đầy trước: trấn phái, 3 chiêu sát thương mạnh nhất (hệ số trên giây ra đòn), chiêu khống chế ra nhanh (dưới 1,2 giây), chiêu tăng sức, hồi máu; chiêu khác luyện tới phần `SideSkill` của hạng như người chơi thiếu kinh nghiệm, tiền. Mật tịch sư môn của nhánh lên theo thành.
+- **Đồ**: bộ sư môn của nhánh (dòng `sm` của bảng món JX2, đúng giới tính, dáng, loại vũ khí), dòng cố định và dòng bộ đúng bảng server qua `Items.FromTpl`. Lấy bộ cao nhất mà mọi món đã tới cấp, hạng thấp lùi một bộ, mỗi hạng có bộ trần. Ô bộ sư môn không có (bộ 1, bộ 2 thiếu nhẫn, ngọc bội) lấp bằng món JX2 thường hợp cấp, phẩm chất theo hạng. Kim Xà (áo choàng, huy chương, giày) từ cấp 70 theo số sao và cấp dưỡng thành của hạng. Văn Sức từ cấp 90 (Liều Mạng) hay 95 (Kỳ Phùng), cấp món tăng một mỗi 10 cấp nhân vật, tới món cấp 4 thì mặc đủ một bộ năm món (thưởng bộ). Văn Sức rất mạnh: một món cấp 4 Vô Hạ +10 cho 10.000 sinh lực và 126 điểm tiềm năng, cả bộ làm sinh lực gấp đôi, nên đi chậm theo cấp như người chơi mới mở hệ này.
+- **Yếu quyết** (`FoeJue`, `Game.Duel.Kit.cs`): hạng có mật tịch mang cuốn có dòng hỗ trợ `BookS` và khảm tối đa `BookPg` yếu quyết của nhánh. Chọn yếu quyết có nhiều hiệu ứng sửa chiêu lên chiêu đã học (chiêu chủ lực tính gấp đôi), không trùng nhóm loại trừ; phần sửa chiêu áp như `JueApply` của người chơi, phần tăng công, chỉ số thường trực áp như `BuildJue`.
+- **Dòng kích hoạt của đồ** (`FoeProcsBuild`, `FoeProcs`): dựng như `BuildProcs` của người chơi từ đồ đấu thủ mặc (dòng bộ, chiêu có `Procs`), kích lúc đánh trúng và bị đánh trúng với RNG riêng, hiệu ứng đặt bằng `ApplyProc` với chủ là đấu thủ.
+- **Xem bảng build**: `LK_ARENA_BUILDS=60,90 dotnet run -c Release --project Tools/Sim -- arena` in tiềm năng, cấp từng chiêu, đồ, sinh lực, nội lực, công, phòng của mọi nhánh lên đài ở mọi hạng. Bản 26/12/2026 ở `~/personal/lackiem-scratch-backup/loi-dai-ai/do-vong3/build-dau-thu.md`.
+
+### 9.2 Cơ chế người chơi có, nay đấu thủ có
+
+- **Tụ khí Thất Bảo** (Võ Tông): ô khí và chuỗi quyền cước theo tầng như auto của người chơi (`Bot.FightQi`). Đủ 4 khí thì Huệ Nhãn, còn hạn chuỗi thì nối tầng sau, người chơi ở xa (trên 3,5 ô) hay đang dính khống chế lâu thì tụ khí, không thì mở tầng 1. Võ Tông lên đài từ vòng này.
+- **Bẫy** (Đường Môn): đặt bằng `PlaceTrap` như người chơi; bẫy của đấu thủ kích lên người chơi, trần số bẫy tính theo từng người đặt. Điểm đặt bẫy cao khi chưa có bẫy nào, khi người chơi đánh cận chiến hay đang áp sát; không đặt khi người chơi quá gần (dưới 1,5 ô) hay quá xa (trên 7 ô). Đấu thủ đi đường tránh bẫy của người chơi như tránh vùng chiêu.
+- **Gọi thú** (Ngũ Độc Tà Hiệp): cổ trùng theo đúng công thức gọi thú của người chơi (công bằng công đấu thủ nhân hệ số chiêu và độc sát, sinh lực 30% của đấu thủ, sống 25 giây). Cổ trùng nằm trong `Mobs` nên người chơi đánh được, gục thì biến mất không có kinh nghiệm, hết trận thì dọn.
+- **Tường kiếm**: chưa làm, vì không chiêu nào trong dữ liệu chiêu hiện có dùng `SkillDef.Wall`. Trận bật tắt (`Toggle`) vẫn chưa có bản đấu thủ.
+
+### 9.3 Bớt mất lượt vì chạy
+
+- Chọn chiêu trừ điểm theo số ô phải đi tới tầm (mỗi ô trừ thêm 0,12, tối đa 8 ô); chiêu tung được ngay tại chỗ hay chỉ lệch dưới 1 ô được cộng.
+- Đánh xa lấy mép ngoài theo tầm của chiêu đang sẵn sàng, chỉ lùi khi người chơi cách dưới 2 ô hay đang lao tới, không lùi sớm khi người chơi chỉ đứng gần.
+- Khinh công thoát khi bị áp sát chỉ khi người chơi cận chiến đang ra đòn hay đang lao vào, máu dưới 80%, và cách lần thoát trước ít nhất `ArenaAi.ESCAPE_CD` (5 giây); thoát vì máu thấp cũng theo hồi này. Vòng 2 đấu thủ thoát liên tục, mất lượt đánh.
+- Đánh xa bị người chơi cận chiến kề dưới 1,8 ô mà không có chiêu khống chế sẵn thì lùi một bước trước khi đánh.
+
+### 9.4 Đồ, chiêu, mật tịch theo hạng (`FighterBuild.TIERS`)
+
+| Hạng | Bộ sư môn | Cường hóa | Phẩm chất món lấp | Chiêu phụ | Bản trâu | Thành trấn phái và mật tịch sư môn | Mật tịch mang theo | Kim Xà (từ cấp 70) | Văn Sức |
+|---|---|---|---|---|---|---|---|---|---|
+| Luyện Tay Chân | thấp hơn bộ cao nhất một bộ, tối đa bộ 3 | +3 | 1 | 60% cấp tối đa | không | không | không | không | không |
+| Kỳ Phùng Địch Thủ | bộ cao nhất, tối đa bộ 4 | +3 | 1 | 85% | không | 5 | dòng hỗ trợ 50, 2 trang yếu quyết | 2 sao, dưỡng thành 5 | từ cấp 95, món cấp 1, Phổ Thông +5 |
+| Liều Mạng Một Phen | bộ cao nhất kể cả bộ 5 | +8 | 3 | đầy | có | 10 | dòng hỗ trợ 100, 4 trang | 3 sao, dưỡng thành 10 | từ cấp 90, món cấp 2, Vô Hạ +10 |
+
+Ở cấp 60 (mốc đo) Luyện Tay Chân mặc bộ sư môn 1 (4 món), hai hạng trên bộ 2 (5 món); ở cấp 90 là bộ 3, bộ 4, bộ 5. Ví dụ chỉ số (sinh lực, ngoại công / nội công) theo ba hạng:
+
+| Nhánh | Cấp 60 | Cấp 90 |
+|---|---|---|
+| Võ Đang Đạo Gia | 24.200 (145/625), 26.900 (208/869), 26.900 (289/1.003) | 38.500 (300/1.196), 46.800 (303/1.312), 69.800 (644/1.859) |
+| Đường Môn Ám Khí | 30.900 (144/40), 33.200 (223/49), 33.200 (300/49) | 52.300 (662/96), 59.900 (719/78), 96.200 (1.049/271) |
+| Thiếu Lâm Tục Gia | 53.700 (258/30), 63.000 (463/5), 65.000 (620/5) | 89.700 (1.018/48), 102.200 (1.181/44), 144.400 (1.976/299) |
+
+### 9.5 Build từng nhánh (`FighterBuild.POT`)
+
+Tiềm năng theo bài người chơi PK (ghi chép đủ 29 nguồn và đường dẫn ở `~/personal/lackiem-scratch-backup/loi-dai-ai/build-nhanh.md`; nguồn chính: 52pk "剑侠情缘网络版2参数全攻略" 2008 https://jx2.52pk.com/shtml/20080213/259347.shtml, Baidu Zhidao 2007 https://zhidao.baidu.com/question/38915213/answer/134119800.html, Võ Tông 52pk 2013 https://jx2.52pk.com/jingyan/20130524/5562996.shtml và 17173 2013 http://jx2.17173.com/content/2013-02-01/20130201113954687.shtml, Tà Hiệp doyo 2011 https://www.doyo.cn/article/4411). Người chơi dồn tiềm năng chính tới đầy (350) rồi mới cộng phụ; bản trâu chen Gân cốt vào giữa. Chiêu chủ lực đọc từ bảng build ở cấp 60 (chiêu luyện đầy cả ở hạng thấp nhất), trấn phái có từ cấp 80.
+
+| Nhánh | Tiềm năng (thứ tự cộng) | Gân cốt bản trâu (Liều Mạng) | Chiêu chủ lực | Nguồn |
+|---|---|---|---|---|
+| Thiếu Lâm Võ Tông | Nội công → Linh hoạt | 100 | Vi Đà Quyền, La Hán Quyền, Ca Diệp Thối, Đại Tu Di Chưởng, Huệ Nhãn Chú, La Hán Trận, Long Trảo Thủ, Thất Bảo Chiếu Pháp; trấn phái Như Lai Thần Chưởng | 52pk 2013 (Nội 55, Linh hoạt 45); 2007 có bản Nội, Thân, Gân |
+| Thiếu Lâm Tục Gia | Gân cốt → Sức mạnh | (Gân cốt là chính) | Kim Chung Tráo, Nhiên Mộc đao pháp, Vô Thường côn pháp, Xả Thân Quyết, Phong Ma côn pháp; Dịch Cân Kinh | 52pk 2008 (Gân 55, Sức 45) |
+| Thiếu Lâm Thiền Tăng | Nội công → Gân cốt | (Gân cốt là phụ) | Kim Cang Bất Hoại, Cà Sa Phục Ma thần công, Phục Hổ Khí Công, Vô Tướng Thần Công, Sư Tử Hống, Bất Động Minh Vương Chú; Tẩy Tủy Kinh | 52pk 2010 (Nội 55, Gân 45) |
+| Võ Đang Đạo Gia | Nội công → Linh hoạt | 100 | Vô Ngã Tâm Pháp, Thái Thanh Kiếm Khí, Triền Mộng Kiếm ý, Chính Lưỡng Nghi Kiếm Pháp, Huyền Võ Kiếm Trận; Vô Thượng Thái Cực Kiếm | 52pk 2008–2013 (Nội 55, Linh hoạt 45) |
+| Võ Đang Tục Gia | Linh hoạt → Thân pháp | 150 | Thất Tinh Quyết, Bắc Đẩu Thất Tinh trận, Tàn ảnh Quyết, Thái ất Tiêu Diêu Công, Càn Khôn Quyết; Thái Cực Thần Công | 52pk 2008 (Linh hoạt 55, Thân 45); 2013 bản Linh hoạt, Gân |
+| Nga Mi Phật Gia | Nội công → Gân cốt | (Gân cốt là phụ) | gần như mọi chiêu (tăng sức, hồi máu, khống chế): Lưu Thủy Quyết, Liên Hoa Tâm Kinh, Ngọc Nữ kiếm pháp, Phổ Tế Chúng Sinh, Phật Quang Phổ Chiếu, Đại Bi Chú…; Vạn Tướng Thần Công | 52pk 2006 (Nội 55, Gân 45) |
+| Nga Mi Tục Gia | Nội công → Linh hoạt | 50 | Tùy ý Khúc, Đoạn Thủy Tâm Pháp, Ô Dạ Đề, Mê Tâm Phiêu Hương Khúc; Thiên Âm Trấn Hồn Khúc | 52pk 2007, 2013 (Linh hoạt, Nội khoảng 50/50) |
+| Đường Môn Ám Khí | Thân pháp → Sức mạnh | 150 | Truy Tâm Tiễn, Bạo Vũ Lê Hoa Châm, Mãn Thiên Hoa Vũ, Câu Hồn Tĩnh, Đoạt Phách Phiên, Tỏa Mệnh Châm, Tâm Nhãn, Hàm Sa Xạ ảnh; Hấp Tinh Trận | 52pk 2008 (Thân 55, Sức 45; bản Thân, Gân khó đánh nhất) |
+| Đường Môn Nhậm Hiệp | Linh hoạt → Sức mạnh | 100 | Linh Tê Truy Mệnh, Sát ý, Bích Lạc Nhẫn, Kinh Hồng Đoạn, Thê Phong Đoạt, Hỗn Độn Đấu Phách, Lưu Tinh Cản Nguyệt | **[Đ] suy luận** (không tìm được bài build Nhậm Hiệp) |
+| Ngũ Độc Tà Hiệp | Thân pháp → Sức mạnh | 225 | Thi Độc Thuật, Vạn Độc Đoạt Mệnh Đao, Thi Bộc Đại Pháp, Thi Liệt Ma Công; Vô Thiên Ma Công | doyo 2011 (Thân 350 → Gân 225 → Sức, hoặc Thân → Sức → Gân) |
+| Ngũ Độc Cổ Sư | Linh hoạt → Nội công | 100 | Hương Cổ, Cuồng Phong Trảo; Vô ảnh Ma Cổ | 52pk 2007 (Linh hoạt 55, Nội 45; bản bào mòn thêm Gân) |
+
+Bốn nhánh của phái chưa lên đài đã có dòng trong `FighterBuild.POT` để dùng khi có tên đấu thủ: Cái Bang Tĩnh Y (Sức → Gân, 52pk 2008), Ô Y (Thân 350 → Linh hoạt, 52pk), Dương Gia Thương Kỵ (Sức → Gân, 52pk 2009), Cung Kỵ (Thân → Gân, doyo). Nhánh không có dòng (Côn Lôn, Thúy Yên, Minh Giáo) thì chia theo `Skills.AttrSplit` như người chơi mới.
+
+### 9.6 Đo
+
+Lệnh như mục 6. Từ vòng 3 mỗi nhánh đấu thủ đánh đủ số trận như nhau (vòng 2 gieo ngẫu nhiên nên mỗi hạng gặp nhánh mạnh, yếu lệch nhau, đó là lý do số vòng 2 ở mục 6 không so thẳng được). Mỗi hạng 110 trận: 11 nhánh đấu thủ (có Võ Tông) × 5 nhân vật người chơi × 2 trận, người chơi cấp 60. Để so, cùng bộ đo chạy lại trên code vòng 2 (991d4b4): 10 nhánh (chưa có Võ Tông) × 5 × 2 = 100 trận mỗi hạng. Số vòng 3 đo trên 863d55f, sau khi agent hiệu ứng đổi tốc đạn theo bảng đạn JX2 (6727d68); số vòng 2 đo trước lần đổi đó. Cùng code vòng 3 mà còn tốc đạn cũ thì người chơi thắng 87, 69, 56 trên 110 trận. Bản ghi ở `~/personal/lackiem-scratch-backup/loi-dai-ai/do-vong3b/` (tốc đạn mới), `do-vong3/` (tốc đạn cũ) và `do-vong2-chia-deu/`.
+
+**Vòng 2, chia đều nhánh** (991d4b4):
+
+| Nhóm | Trận | Thắng | Dài TB (min–max) | Trúng đầu (đấu thủ/người) | Chiêu/phút | Combo/trận | Dài combo | Trúng trọn | Né vùng | Khinh công (vào/ra) | Đúng tầm | Hit&run | Bình (đúng lúc) | Hộ thân (đúng/phí) | Đứng yên >1s | Hụt tầm/khác | Bị khống chế (giây, ng/đt) | Câu nói | Sát thương/giây (đt/ng) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Kỳ Phùng Địch Thủ | 100 | 72 | 80 (12–180) | 3.4/8.2 | 25.1 | 2.67 | 3.6 | 38% | 97/398 | 31/320 | 77% | 608 | 275 (162) | 15/20 trên 41 | 4 | 14/334 | 11.3/10.3 | 510 | 697/1110 |
+| Liều Mạng Một Phen | 100 | 50 | 81 (7–180) | 2.4/7.8 | 26.4 | 3.02 | 3.4 | 44% | 105/388 | 66/436 | 73% | 448 | 250 (129) | 10/20 trên 41 | 6 | 28/348 | 10.6/9.3 | 539 | 913/1170 |
+| Luyện Tay Chân | 100 | 88 | 67 (10–180) | 4.4/8.5 | 23.9 | 2.58 | 3.1 | 44% | 76/269 | 21/142 | 81% | 538 | 259 (217) | 11/18 trên 33 | 280 | 3/327 | 9.6/6.0 | 424 | 535/1069 |
+
+**Vòng 3**:
+
+| Nhóm | Trận | Thắng | Dài TB (min–max) | Trúng đầu (đấu thủ/người) | Chiêu/phút | Combo/trận | Dài combo | Trúng trọn | Né vùng | Khinh công (vào/ra) | Đúng tầm | Hit&run | Bình (đúng lúc) | Hộ thân (đúng/phí) | Đứng yên >1s | Hụt tầm/khác | Bị khống chế (giây, ng/đt) | Câu nói | Sát thương/giây (đt/ng) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Kỳ Phùng Địch Thủ | 110 | 74 | 71 (8–180) | 3.1/8.2 | 27.9 | 3.22 | 3.2 | 50% | 88/546 | 44/220 | 69% | 452 | 260 (167) | 71/35 trên 165 | 17 | 18/327 | 9.4/9.9 | 516 | 809/1222 |
+| Liều Mạng Một Phen | 110 | 54 | 66 (8–180) | 2.9/8.0 | 31.6 | 3.04 | 3.3 | 55% | 103/446 | 84/288 | 67% | 296 | 249 (145) | 94/58 trên 226 | 8 | 33/343 | 8.0/8.0 | 519 | 1086/1205 |
+| Luyện Tay Chân | 110 | 90 | 69 (10–180) | 3.8/8.6 | 23.8 | 2.78 | 2.8 | 56% | 88/504 | 25/170 | 74% | 401 | 272 (235) | 44/20 trên 92 | 416 | 3/339 | 8.8/8.5 | 480 | 519/1184 |
+
+Đọc bảng:
+
+- **Thắng thua đạt mục tiêu**: người chơi auto thắng 82%, 67%, 49% (mục tiêu 80%, 65%, 50%). Bỏ Võ Tông ra (đấu thủ Võ Tông thua cả 30 trận) thì còn 80%, 64%, 44% trên 100 trận, so với 88%, 72%, 50% của vòng 2 cùng cách chia: cả ba hạng khó hơn.
+- **Bớt chạy**: số chiêu mỗi phút ở hạng thấp như cũ, hai hạng trên tăng 11% và 20% (23,9, 25,1, 26,4 thành 23,8, 27,9, 31,6). Khinh công thoát tính trên 100 trận từ 142, 320, 436 thành 155, 200, 262; hit & run giảm từ 538, 608, 448 xuống 365, 411, 269. Đúng tầm thấp hơn 6–8 điểm vì đấu thủ đứng lại tung chiêu thay vì đi về dải: rõ nhất ở Thiếu Lâm Tục Gia (tung chiêu ở 3–4,5 ô, trung vị 3,7 ô, trong khi đúng tầm cận chiến tính tới 2,5 ô: đúng tầm 27–57%, vòng 2 62–75%).
+- **Đánh chắc hơn**: combo mỗi trận 2,78, 3,22, 3,04 (vòng 2 2,58, 2,67, 3,02), trúng trọn 50–56% (vòng 2 38–44%); sát thương mỗi giây của đấu thủ 519, 809, 1.086 (vòng 2 535, 697, 913). Hộ thân dùng nhiều hơn (92, 165, 226 lần) phần lớn do Võ Tông có chiêu hộ thân; dùng đúng lúc (máu dưới 60%) 42–48%, phí (máu từ 90%) 21–26%.
+- **Theo nhánh** (đấu thủ thắng trên 30 trận của cả ba hạng): Ngũ Độc Tà Hiệp 30, Võ Đang Đạo Gia 21, Nga Mi Phật Gia 13, Ngũ Độc Cổ Sư 13, Thiếu Lâm Tục Gia 13, Thiếu Lâm Thiền Tăng 12, Nhậm Hiệp 5, Đường Môn Ám Khí 3, Võ Đang Tục Gia 2, Nga Mi Tục Gia 0, Võ Tông 0. Tà Hiệp mạnh vì Vạn Độc Đoạt Mệnh Đao và Thi Bộc Đại Pháp choáng 2 giây mỗi khoảng 8 giây (người chơi bị khống chế 12–22 giây mỗi trận); vòng 2 chưa có cổ trùng mà Tà Hiệp đã thắng phần lớn. Người chơi Tà Hiệp cũng là nhân vật người chơi mạnh nhất (thắng 53 trên 66 trận), nên đây là cân bằng nhánh chứ không phải bộ não. Đã thử cho auto người chơi bỏ qua cổ trùng, nhắm thẳng đấu thủ: số đo không đổi, nên không giữ.
+- **Nhánh yếu**: Võ Tông cấp 60 chỉ có 25–28 nghìn sinh lực và đánh cận chiến bằng chuỗi Thất Bảo, gây 430–800 sát thương mỗi giây trong khi người chơi gây 1.600–1.750. Nga Mi Tục Gia tung 8–14 chiêu mỗi phút vì phần lớn khúc đàn là trận bật tắt (đấu thủ chưa dùng). Võ Đang Tục Gia, Nhậm Hiệp, Ám Khí ở cấp 60 mới đủ tiềm năng chính (Thân, Linh hoạt) nên công thấp hơn bản sao chỉ số vòng 2; Ám Khí đặt bẫy dưới chân nhưng người chơi đánh xa không đi vào bẫy.
+- **[Đ] Mức đồ chọn bằng số đo** (tốc đạn cũ): lần đo đầu với Kỳ Phùng +4 và Liều Mạng +9 cho 68 và 49 trên 110 trận; hạ còn +3 và +8 thì 69 và 56; với tốc đạn mới là 74 và 54, vẫn sát mục tiêu nên giữ. Cường hóa hai hạng dưới (+3) thấp hơn chuẩn PK "+7" trong bài người chơi, để giữ tỉ lệ thắng mục tiêu.
+
+Diễn biến mẫu (`do-vong3b/`):
+
+- `dien-bien-2-ngudoc-jx20-vodang-daogia.txt` (Liều Mạng, Tà Hiệp gặp người chơi Võ Đang Đạo Gia, người chơi thua sau 44 giây): giây 0 đấu thủ gọi Tà Linh Đại Pháp khi còn cách 11 ô, giây 3,65 tung Thi Bộc Đại Pháp, choáng dính lúc 4,6 thì nối ngay Vạn Độc Đoạt Mệnh Đao, Thi Độc Thuật (chậm 4 giây), gọi thêm Thao Thi Thuật; từ đó lặp choáng, đạn, làm chậm mỗi khoảng 8 giây, đứng yên ở 4–7 ô mà đánh, không chạy. Thi Độc Thuật dính thì nói "Thi Độc Thuật dính rồi, giờ tới phần chính".
+- `dien-bien-2-thieulam-votong-vodang-daogia.txt` (Liều Mạng, Võ Tông, người chơi thắng sau 58 giây): giây 1,8 khinh công áp sát từ 11,3 xuống 1,1 ô và mở La Hán Quyền, Vi Đà Quyền, Đại Tu Di Chưởng theo chuỗi tụ khí; người chơi tung vùng thì đấu thủ ra khỏi vùng rồi khinh công thoát; giây 26–29 Vi Đà Quyền trói 1 giây, nối Đại Tu Di Chưởng, rồi La Hán Quyền trói 2 giây. Võ Tông nối chuỗi đúng nhưng ít máu, công thấp hơn người chơi đánh xa thả diều nên vẫn thua.
+- `dien-bien-1-duongmon-jx6-vodang-daogia.txt` (Kỳ Phùng, Đường Môn Ám Khí, người chơi thắng sau 92 giây): đấu thủ đặt Đoạt Phách Phiên dưới chân lúc giây 2,3 rồi mọi chiêu đều tung ở 6,3–7,1 ô, xoay Truy Tâm Tiễn, Bạo Vũ Lê Hoa Châm, Mãn Thiên Hoa Vũ; cả trận chỉ lùi giãn khoảng cách hai lần (giây 5,7 và 66,6) và khinh công thoát một lần (giây 67,3), không còn chạy qua lại như vòng 2.
+
+Test thêm: `DungNhanVatNhuNguoiChoi` (tổng tiềm năng đúng, tiềm năng chính đầy, cấp chiêu không vượt trần, áo là đồ sư môn đúng bộ theo cấp và hạng, cường hóa theo hạng, cấp 90 có Kim Xà và Văn Sức), `VoTongTuKhiNoiChuoi`, `DuongMonDatBayVaThuNguDoc`; 776 test qua.
+
+### 9.7 [Đ] Điểm tự quyết vòng 3
+
+1. **[Đ] Mức đồ, chiêu, mật tịch theo hạng** ở bảng 9.4, chỉnh theo số đo (mục 9.6). Chiến trường chưa dùng: hạng cao mặc bộ sư môn 5 thay đồ quân hàm, vì quân hàm đi theo hệ chiến trường của người chơi.
+2. **[Đ] Văn Sức đi chậm theo cấp** (Kỳ Phùng từ cấp 95, Liều Mạng từ cấp 90, món cấp 1 hay 2 rồi thêm một mỗi 10 cấp): bản đầu cho Liều Mạng cấp 90 cả bộ Văn Sức cấp 4 Vô Hạ +10 làm sinh lực gấp 2,6 lần Kỳ Phùng.
+3. **[Đ] Trùng sinh** của đấu thủ bằng của người chơi; cấp bằng cấp người chơi như trước.
+4. **[Đ] Võ Tông vào trận với đủ khí**, như người chơi tụ sẵn trong lúc đếm ngược.
+5. **[Đ] Ngoại trang, trang sức** của đấu thủ vẫn chỉ để vẽ (bản xem trước của tủ áo không mang chỉ số).
+6. **[Đ] Hồi khinh công thoát** 5 giây (`ArenaAi.ESCAPE_CD`).
+7. **[Đ] Chọn yếu quyết, chiêu chủ lực tự động** theo dữ liệu chiêu (mục 9.1), không viết tay theo nhánh. Chiêu độc theo thời gian (cổ của Cổ Sư) không có hệ số nên chưa được tính là chủ lực, luyện dở ở hai hạng dưới.
+8. **[Đ] Tiềm năng Nhậm Hiệp** suy luận (Linh hoạt → Sức mạnh), không có nguồn.
+9. **[Đ] Cổ trùng** của đấu thủ nằm trong `Mobs`: người chơi đánh được, đòn vùng trúng cả cổ trùng; gục thì không có kinh nghiệm, không rơi đồ.
+
+### 9.8 Chưa làm
+
+- Tường kiếm (không có dữ liệu chiêu dùng `SkillDef.Wall`) và trận bật tắt (khúc đàn Nga Mi Tục Gia, `jx40`, `jx155`, `jx80`).
+- Bot PK giang hồ (`PcChar`) chưa dùng chung bộ dựng nhân vật: chưa làm. Bot giang hồ vẫn có đồ JX2 theo cấp để vẽ và chỉ số riêng như trước.
+- Đồ chiến trường theo quân hàm cho hạng cao.
+- Cân bằng theo nhánh: Tà Hiệp, Đạo Gia quá mạnh; Võ Tông, Nga Mi Tục Gia, Võ Đang Tục Gia, Nhậm Hiệp, Ám Khí quá yếu. Đây là cân bằng của bộ chiêu (người chơi cùng nhánh cũng vậy), cần chủ dự án quyết có chỉnh theo nhánh trong `FighterBuild`, `ArenaAi` hay chỉnh chiêu.
+- Đo ở cấp 60 nên Kim Xà, Văn Sức, bộ sư môn 3–5 chưa đo bằng trận; mới kiểm bằng test và bảng build cấp 90.

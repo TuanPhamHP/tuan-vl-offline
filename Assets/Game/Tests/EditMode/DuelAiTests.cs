@@ -41,7 +41,7 @@ namespace LacKiem.Tests
                     p.Hp = p.St.HpMax; g.Tick(0.05);
                     foreach (var e in g.Events) if (e is LogEvent l && l.Text.StartsWith(name + " tung "))
                     {
-                        var sk = Skills.Of("vodang", "daogia").First(s => l.Text.Contains(s.Name));
+                        var sk = Skills.Of("vodang", "daogia").Concat(Skills.BookOf("vodang", "daogia")).First(s => l.Text.Contains(s.Name));
                         if (Ctrl(sk.Debuff)) ctrlCasts++; else if (sk.Coef > 0) dmgCasts++;
                     }
                     g.Events.Clear();
@@ -59,19 +59,19 @@ namespace LacKiem.Tests
             double far = 0, n = 0;
             for (int seed = 1; seed <= 3; seed++)
             {
-                var g = Ready(seed, null); Assert.IsTrue(g.StartDuel(1, "vodang", "daogia"), g.DuelWhy()); PastReady(g);
+                var g = Ready(seed, null); g.C.Lvl = 60; g.Refresh(); Assert.IsTrue(g.StartDuel(1, "vodang", "daogia"), g.DuelWhy()); PastReady(g);
                 var m = Foe(g); var p = g.Player;
                 bool got = false;
                 for (int i = 0; i < 400 && g.Duel != null; i++)
                 {
                     // mỗi 2 giây người chơi bước tới sát đấu thủ; trong 2 giây đó (đấu thủ đang ra đòn thì phải dứt đòn đã) đấu thủ có giãn ra được không
                     if (i % 40 == 0) { if (i > 0) { n++; if (got) far++; } got = false; p.X = m.X + 0.8; p.Y = m.Y; p.Px = p.X; p.Py = p.Y; }
-                    p.Hp = p.St.HpMax; g.Tick(0.05); g.Events.Clear();
+                    p.Hp = p.St.HpMax; g.Attack(m.Id); g.Tick(0.05); g.Events.Clear();
                     double d = Math.Sqrt((m.X - p.X) * (m.X - p.X) + (m.Y - p.Y) * (m.Y - p.Y));
                     if (i % 40 > 10 && d >= 2.5) got = true;
                 }
             }
-            Assert.Greater(far / n, 0.5, $"đấu thủ đánh xa chỉ giãn ra được trong {far / n:P0} lần bị áp sát");
+            Assert.Greater(far / n, 0.3, $"đấu thủ đánh xa chỉ giãn ra được trong {far / n:P0} lần bị áp sát");
         }
 
         [Test]
@@ -128,8 +128,8 @@ namespace LacKiem.Tests
             }
             foreach (var kv in cnt)
             {
-                var sk = Skills.Of("vodang", "daogia").First(s => s.Name == kv.Key);
-                double cd = sk.Cd * (1 - m.St.Cdr); Assert.LessOrEqual(kv.Value, Math.Floor(60 / cd) + 1, $"{kv.Key} tung {kv.Value} lần trong 60 giây (hồi {cd:0.0} giây)");
+                var sk = g.Duel.Kit.First(s => s.Name == kv.Key);
+                double cd = Math.Max(0.5, sk.Cd * (1 - m.St.Cdr)); Assert.LessOrEqual(kv.Value, Math.Floor(60 / cd) + 1, $"{kv.Key} tung {kv.Value} lần trong 60 giây (hồi {cd:0.0} giây)");
             }
             Assert.Greater(cnt.Count, 1, "đấu thủ chỉ dùng một chiêu");
         }
@@ -141,7 +141,7 @@ namespace LacKiem.Tests
             // Hình: nhân vật đúng phái, nhánh, có vũ khí; look của đấu thủ dựng từ nhân vật đó (có mảnh đồ JX2 như người chơi)
             Assert.IsTrue(d.Char != null && d.Char.Sect == "ngami" && d.Char.Branch == d.Branch && d.Char.Equip["weapon"] != null && d.Char.Gender == "nu");
             Assert.IsTrue(m.Look != null && m.Look.Gear != null && m.Look.Female == true, "đấu thủ chưa mang hình người chơi");
-            Assert.IsTrue(ArenaAi.Branches("thieulam").All(b => b != "votong"));
+            CollectionAssert.Contains(ArenaAi.Branches("thieulam"), "votong", "Võ Tông lên đài từ vòng 3 (đấu thủ có tụ khí)");
             int fxWithSkill = 0; var lines = new List<string>();
             for (int i = 0; i < 1800 && g.Duel != null; i++)
             {
@@ -155,6 +155,79 @@ namespace LacKiem.Tests
             foreach (var t in d.Talks) Assert.IsTrue(GiangHoTalk.Clean(t.Text), t.Text);
             for (int i = 1; i < d.Talks.Count; i++) Assert.AreNotEqual(d.Talks[i - 1].Text, d.Talks[i].Text, "nói lặp câu vừa nói");
             foreach (var sit in ArenaTalk.SAY.Keys) foreach (var s in ArenaTalk.SAY[sit]) Assert.IsTrue(GiangHoTalk.Clean(s.Replace("[", " ").Replace("]", " ").Replace("|", " ")), sit + ": " + s);
+        }
+
+        [Test]
+        public void DungNhanVatNhuNguoiChoi()
+        {
+            // Đấu thủ là nhân vật đầy đủ (Chars.BuildFighter): tiềm năng đúng tổng điểm theo cấp, dồn tiềm năng chính trước; chiêu không quá cấp
+            // mở; đồ bộ sư môn của nhánh theo cấp và hạng, cường hóa theo hạng; cấp 90 hạng cao có Kim Xà, Văn Sức
+            if (!Jx2Items.LoadDefault()) Assert.Ignore("chưa có Jx2Data/items.tsv");
+            foreach (var (lvl, tier) in new[] { (60.0, 0), (60.0, 1), (60.0, 2), (90.0, 2) })
+            {
+                var c = Chars.BuildFighter(new FighterSpec { Name = "Thử", Gender = "nam", Sect = "vodang", Branch = "daogia", Lvl = lvl, Tier = tier, Seed = 5 });
+                double total = Chars.TotalPotential(lvl, 0), sum = 0; foreach (var k in Jx2Attrs.POT5) sum += c.Attr[k];
+                Assert.AreEqual(total, sum, 1e-6, $"cấp {lvl}: tổng tiềm năng");
+                Assert.AreEqual(Math.Min(Attrs.AllocCap(0), total), c.Attr["noinang"], 1e-6, $"cấp {lvl}: Nội công là tiềm năng chính, dồn trước");
+                foreach (var kv in c.Skills)
+                {
+                    var sd = Skills.SKILL[kv.Key]; if (sd == null || sd.Book) continue;
+                    double cap = Chars.SkillLvAt(sd, lvl) + (TranPhai.IsTranSkill(sd.Id) ? FighterBuild.TIERS[tier].Thanh : 0);
+                    Assert.LessOrEqual(kv.Value, cap, $"cấp {lvl} hạng {tier}: {sd.Name} vượt cấp người chơi cùng cấp học được");
+                }
+                var w = c.Equip["armor"]; var tp = Jx2Items.Get(w?.T);
+                Assert.IsTrue(tp != null && tp.Line == "sm", $"cấp {lvl} hạng {tier}: áo phải là đồ bộ sư môn");
+                double want = lvl >= 80 ? (tier >= 2 ? 5 : tier == 1 ? 4 : 4) : tier == 0 ? 1 : 2;
+                Assert.AreEqual(want, tp.LTier, $"cấp {lvl} hạng {tier}: bộ sư môn");
+                Assert.AreEqual(FighterBuild.TIERS[tier].Plus, w.Plus, $"cấp {lvl} hạng {tier}: cường hóa");
+                if (lvl >= 90) Assert.IsTrue(c.Equip["cape"] != null && c.Equip[VanSuc.MU] != null, "cấp 90 hạng cao có Kim Xà, Văn Sức");
+                var st = Chars.CalcStats(c); Assert.Greater(st.HpMax, 0); Assert.Greater(st.Matk, 0);
+            }
+        }
+
+        [Test]
+        public void VoTongTuKhiNoiChuoi()
+        {
+            // Đấu thủ Võ Tông vào trận với ô tụ khí, tung chuỗi La Hán hay Ca Diệp rồi tầng 2 (Vi Đà, Văn Thù) trong cửa sổ nối
+            var g = Ready(9); Assert.IsTrue(g.StartDuel(1, "thieulam", "votong"), g.DuelWhy()); PastReady(g);
+            var m = Foe(g); var p = g.Player; m.X = p.X + 2; m.Y = p.Y; string name = g.Duel.Name; int tier2 = 0, tier1 = 0;
+            for (int i = 0; i < 600 && g.Duel != null; i++)
+            {
+                p.Hp = p.St.HpMax; g.Tick(0.05);
+                foreach (var e in g.Events) if (e is LogEvent l && l.Text.StartsWith(name + " tung "))
+                {
+                    if (l.Text.Contains(Skills.SKILL["jx38"].Name) || l.Text.Contains(Skills.SKILL["jx39"].Name)) tier2++;
+                    if (l.Text.Contains(Skills.SKILL["jx35"].Name) || l.Text.Contains(Skills.SKILL["jx36"].Name)) tier1++;
+                }
+                g.Events.Clear();
+            }
+            Assert.Greater(tier1, 0, "Võ Tông không mở chuỗi tầng 1"); Assert.Greater(tier2, 0, "Võ Tông không nối được tầng 2");
+        }
+
+        [Test]
+        public void DuongMonDatBayVaThuNguDoc()
+        {
+            // Đường Môn Ám Khí đặt bẫy (vùng Trap của đấu thủ), người chơi dẫm lên thì kích; Ngũ Độc Tà Hiệp gọi cổ trùng, hạ cổ trùng không được kinh nghiệm
+            var g = Ready(4); Assert.IsTrue(g.StartDuel(2, "duongmon", "jx6"), g.DuelWhy()); PastReady(g);
+            var m = Foe(g); var p = g.Player; Zone trap = null;
+            for (int i = 0; i < 800 && g.Duel != null && trap == null; i++)
+            {
+                if (i % 40 == 0) { p.X = m.X + 4; p.Y = m.Y; p.Px = p.X; p.Py = p.Y; }
+                p.Hp = p.St.HpMax; g.Tick(0.05); g.Events.Clear(); trap = g.Zones.Find(z => z.Trap && z.Owner == m.Id);
+            }
+            Assert.IsNotNull(trap, "Đường Môn không đặt bẫy");
+            for (int i = 0; i < 20 && trap.T > 0.4 == false; i++) { g.Tick(0.05); g.Events.Clear(); }
+            double hp0 = p.Hp; p.X = trap.X; p.Y = trap.Y; p.Px = p.X; p.Py = p.Y; bool hit = false;
+            for (int i = 0; i < 10 && !hit; i++) { g.Tick(0.05); foreach (var e in g.Events) if (e is DmgEvent de && de.ToPlayer) hit = true; g.Events.Clear(); if (!g.Zones.Contains(trap)) hit = true; }
+            Assert.IsTrue(hit, "người chơi dẫm bẫy của đấu thủ mà bẫy không kích");
+
+            var g2 = Ready(6); Assert.IsTrue(g2.StartDuel(1, "ngudoc", "jx20"), g2.DuelWhy()); PastReady(g2);
+            Actor pet = null; double xp0 = g2.C.Xp;
+            for (int i = 0; i < 800 && g2.Duel != null && pet == null; i++) { g2.Player.Hp = g2.Player.St.HpMax; g2.Tick(0.05); g2.Events.Clear(); pet = g2.Mobs.Find(g2.IsDuelPet); }
+            Assert.IsNotNull(pet, "Tà Hiệp không gọi thú");
+            pet.Hp = 1; for (int i = 0; i < 200 && pet.Hp > 0; i++) { g2.Player.Hp = g2.Player.St.HpMax; g2.Attack(pet.Id); g2.Tick(0.05); g2.Events.Clear(); }
+            g2.Tick(0.05); Assert.AreEqual(xp0, g2.C.Xp, "hạ cổ trùng của đấu thủ mà vẫn được kinh nghiệm");
+            Assert.IsFalse(g2.Mobs.Exists(x => x.Id == pet.Id && x.Hp > 0), "cổ trùng gục phải rời sân");
         }
     }
 }

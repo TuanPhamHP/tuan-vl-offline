@@ -5,6 +5,7 @@
 //   dotnet run -c Release --project Tools/Sim -- arena [số trận mỗi ô] [lọc phái đấu thủ] [số trận ghi diễn biến mỗi ô]
 //   LK_ARENA_OUT=<thư mục> ghi bảng (bang.md) và diễn biến từng giây (dien-bien-*.txt)
 //   LK_ARENA_ME=vodang:daogia,ngami:jx8  đổi danh sách nhân vật người chơi (mặc định 5 phái, nhánh đầu đánh được của mỗi phái)
+//   LK_ARENA_BUILDS=60,90  chỉ in bảng build đấu thủ (tiềm năng, chiêu, đồ, chỉ số) của mọi nhánh lên đài, theo hạng, ở các cấp này
 //
 // Định nghĩa (ghi lại ở docs/thiet-ke/loi-dai-ai.md mục Đo):
 // - Combo: đấu thủ tung chiêu khống chế (choáng, trói, chậm) và chiêu đó dính lên người chơi, rồi tung tiếp chiêu có hồi chiêu khi người
@@ -53,6 +54,7 @@ namespace LacKiem.Tools.SimRun
 
         public static int Run(string[] args)
         {
+            var bl = Environment.GetEnvironmentVariable("LK_ARENA_BUILDS"); if (!string.IsNullOrEmpty(bl)) return Builds(bl);
             int per = args.Length > 1 && int.TryParse(args[1], out var pn) ? pn : 4;
             string only = args.Length > 2 && args[2] != "" && args[2] != "all" ? args[2] : null;
             int tlN = args.Length > 3 && int.TryParse(args[3], out var tn) ? tn : 1;
@@ -65,13 +67,17 @@ namespace LacKiem.Tools.SimRun
                 foreach (var foe in Arena.SECTS)
                 {
                     if (only != null && foe != only) continue;
-                    int k = 0;
-                    foreach (var (ms, mb) in me)
-                        for (int i = 0; i < per; i++, k++)
-                        {
-                            var f = One(ms, mb, foe, tier, 1000 + tier * 97 + i * 13 + ms.Length * 7, k < tlN);
-                            if (f != null) all.Add(f);
-                        }
+                    // Mỗi nhánh đấu thủ đánh đủ số trận như nhau (vòng 3: trước đây nhánh gieo ngẫu nhiên nên mỗi hạng gặp nhánh mạnh, yếu lệch nhau)
+                    foreach (var fb in DuelProbe.Branches(foe))
+                    {
+                        int k = 0;
+                        foreach (var (ms, mb) in me)
+                            for (int i = 0; i < per; i++, k++)
+                            {
+                                var f = One(ms, mb, foe, fb, tier, 1000 + i * 13 + ms.Length * 7, k < tlN);
+                                if (f != null) all.Add(f);
+                            }
+                    }
                 }
             var sb = new StringBuilder();
             sb.AppendLine($"Lôi đài tự động: {all.Count} trận, {(DateTime.Now - t0).TotalSeconds:0} giây chạy thật. Trần trận {Arena.TIME} giây.");
@@ -94,6 +100,38 @@ namespace LacKiem.Tools.SimRun
                 foreach (var f in all.Where(x => x.Timeline != null))
                     File.WriteAllText(Path.Combine(outDir, $"dien-bien-{f.Tier}-{f.Foe.Replace('/', '-')}-{f.Me.Replace('/', '-')}.txt"), string.Join("\n", f.Timeline) + "\n");
             }
+            return 0;
+        }
+
+        /// <summary>Bảng build đấu thủ (Chars.BuildFighter) của mọi nhánh lên đài ở từng hạng: để soi và chép vào docs/thiet-ke/loi-dai-ai.md mục 9</summary>
+        static int Builds(string lvls)
+        {
+            var sb = new StringBuilder(); var pn = new Dictionary<string, string> { ["coluc"] = "Sức", ["noinang"] = "Nội", ["thechat"] = "Gân", ["phanxa"] = "Thân", ["cambien"] = "Linh" };
+            foreach (var ls in lvls.Split(','))
+            {
+                double lvl = double.Parse(ls, CultureInfo.InvariantCulture);
+                sb.AppendLine($"## Cấp {lvl}"); sb.AppendLine("| Nhánh | Hạng | Tiềm năng | Chiêu (cấp) | Đồ | Sinh lực / nội lực | Ngoại / nội công | Ngoại / nội phòng |"); sb.AppendLine("|---|---|---|---|---|---|---|---|");
+                foreach (var sect in Arena.SECTS)
+                    foreach (var br in DuelProbe.Branches(sect))
+                        for (int tier = 0; tier < FighterBuild.TIERS.Length; tier++)
+                        {
+                            var c = Chars.BuildFighter(new FighterSpec { Name = "Thử", Gender = sect == "ngami" ? "nu" : "nam", Sect = sect, Branch = br, Lvl = lvl, Tier = tier, Epoch = Economy.SIM_EPOCH, Seed = 7 });
+                            var st = Chars.CalcStats(c);
+                            string pot = string.Join(", ", Jx2Attrs.POT5.Where(k => c.Attr[k] > 0).OrderByDescending(k => c.Attr[k]).Select(k => pn[k] + " " + c.Attr[k]));
+                            var sks = c.Skills.Where(kv => kv.Value > 0).Select(kv => (d: Skills.SKILL[kv.Key], lv: kv.Value)).Where(x => x.d != null && x.d.Kind != "passive").OrderByDescending(x => x.lv).ThenBy(x => x.d.Unlock);
+                            string skl = string.Join(", ", sks.Select(x => x.d.Name + " " + x.lv));
+                            var sm = new Dictionary<double, int>(); var other = new List<string>(); double plus = 0;
+                            foreach (var sl in Items.SLOTS.Concat(KimXa.SLOTS).Concat(new[] { VanSuc.MU, VanSuc.AO, VanSuc.QUAN, VanSuc.TSUC, VanSuc.TSUC2 }).Distinct())
+                            {
+                                var it = c.Equip[sl]; if (it == null) continue; var tp = Jx2Items.Get(it.T);
+                                if (tp != null && tp.Line == "sm") { sm[tp.LTier] = (sm.TryGetValue(tp.LTier, out var n) ? n : 0) + 1; plus = Math.Max(plus, it.Plus); }
+                                else other.Add(Items.ItemName(it) + (it.Plus > 0 ? " +" + it.Plus : ""));
+                            }
+                            string eq = string.Join(", ", sm.Select(kv => $"bộ sư môn {kv.Key} ({kv.Value} món)")) + $" +{plus}" + (other.Count > 0 ? "; khác: " + string.Join(", ", other) : "");
+                            sb.AppendLine($"| {sect}/{br} | {tier} | {pot} | {skl} | {eq} | {st.HpMax:0} / {st.MpMax:0} | {st.Patk:0} / {st.Matk:0} | {st.Pdef:0} / {st.Mdef:0} |");
+                        }
+            }
+            Console.Write(sb.ToString());
             return 0;
         }
 
@@ -134,7 +172,7 @@ namespace LacKiem.Tools.SimRun
         static bool Ctrl(Buff b) => b != null && !b.Good && (b.Stun == true || b.Root == true || (b.Slow ?? 0) > 0);
         static bool Guard(SkillDef sd) => sd?.Buff != null && ((sd.Buff.Shield ?? 0) > 0 || (sd.Buff.Dr ?? 0) > 0 || (sd.Buff.DefP ?? 0) > 0 || (sd.Buff.PShield ?? 0) > 0 || (sd.Buff.HalfDmg ?? 0) > 0 || sd.Buff.Block == true || (sd.Buff.Pdef ?? 0) > 0 || (sd.Buff.Mdef ?? 0) > 0);
 
-        static Fight One(string mySect, string myBranch, string foeSect, int tier, int seed, bool timeline)
+        static Fight One(string mySect, string myBranch, string foeSect, string foeBranch, int tier, int seed, bool timeline)
         {
             var c = Chars.SimChar("Đấu sĩ", BotConfig.DefaultBot(), "tho"); c.Lvl = 30; c.Fame = 300; c.Side = Points.SIDE_TONG;
             if (int.TryParse(Environment.GetEnvironmentVariable("LK_ARENA_SEED"), out var fixSeed)) seed = fixSeed;
@@ -144,7 +182,7 @@ namespace LacKiem.Tools.SimRun
             if (Environment.GetEnvironmentVariable("LK_ARENA_NOPOT") != "1") { c.Pots["hp"][3] = 20; if (c.Pots["mp"] != null) c.Pots["mp"][3] = 20; }
             g.Refresh(); g.Player.Hp = g.Player.St.HpMax; g.Player.Mp = g.Player.St.MpMax;
             var bot = new LacKiem.Bot.Bot(g); bot.Start();
-            if (!g.StartDuel(tier, foeSect)) { Console.Error.WriteLine("không thách đấu được: " + g.DuelWhy()); return null; }
+            if (!g.StartDuel(tier, foeSect, foeBranch)) { Console.Error.WriteLine("không thách đấu được: " + g.DuelWhy()); return null; }
             var d = g.Duel; double foeId = d.MobId; string foeName = d.Name;
             if (Environment.GetEnvironmentVariable("LK_ARENA_KIT") == "1")
             {

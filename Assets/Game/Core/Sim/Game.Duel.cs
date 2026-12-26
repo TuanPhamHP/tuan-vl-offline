@@ -126,22 +126,13 @@ namespace LacKiem.Sim
             var m = MkMob(def, C.Lvl, at.X, at.Y, false);
             var who = ArenaText.FIGHTERS[sect]; var f = who[(int)Math.Min(who.Length - 1, Math.Floor(duelRng.Next() * who.Length))]; m.Name = f.Name;
             var brs = ArenaAi.Branches(sect); string branch = foeBranch ?? (brs.Count > 0 ? brs[(int)Math.Min(brs.Count - 1, Math.Floor(duelRng.Next() * brs.Count))] : "");
-            // Chỉ số: bản sao đúng mọi chỉ số của người chơi (tốc đánh, chí mạng, kháng, giảm hồi chiêu…); công, thủ, máu, chính xác,
-            // né nhân hệ số mức. Mức Kỳ Phùng Địch Thủ (hệ số 1) là đúng một bản sao của người chơi, không độn máu, không bớt công
-            var st = CloneStats(p.St); double atk = Math.Max(st.Patk, st.Matk) * t.K;
-            st.Patk = atk; st.Matk = atk; st.Pdef *= t.K; st.Mdef *= t.K; st.HpMax = Js.Round(st.HpMax * t.K); st.AccR *= t.K; st.DodgeR *= t.K;
-            // Phần CloneStats không chép mà trận người với người cần (26/12/2026, trước đây đấu thủ thiếu nên đánh nhẹ hơn hẳn bản sao): công vũ
-            // khí, hộ giáp, tốc ra chiêu, ngũ hành Văn Sức; tiềm năng cùng tổng điểm của người chơi chia lại theo nhánh của đấu thủ (Skills.AttrSplit)
-            var ps = p.St; st.WpnPMin = ps.WpnPMin * t.K; st.WpnPMax = ps.WpnPMax * t.K; st.PArmor = ps.PArmor * t.K; st.MArmor = ps.MArmor * t.K; st.Burst = ps.Burst;
-            st.EleAtk = ps.EleAtk; st.EleDef = ps.EleDef; st.Pot = ps.Pot; st.Pts = FoePts(ps, sect, branch, t.K);
-            // Nội lực thật như người chơi (bản sao MpMax, hồi nội lực, tiêu hao theo chiêu; trước 26/12/2026 đấu thủ không tốn nội lực)
-            st.Leech = 0; m.St = st;
-            m.Hp = st.HpMax; m.Mp = st.MpMax; m.Home = new Pt(p.X, p.Y);
+            // Đấu thủ là một nhân vật đầy đủ như người chơi thật cùng cấp, cùng trùng sinh (chủ dự án 26/12/2026: "bot phải có đồ bộ, học skill và
+            // cộng tiềm năng các kiểu chứ"): đồ bộ sư môn theo cấp và hạng, chiêu học theo cấp, tiềm năng theo build của nhánh, mật tịch theo hạng
+            // (Chars.BuildFighter, Data/FighterBuild.cs); chỉ số tính bằng CalcStats như người chơi, yếu quyết của mật tịch áp như BuildJue
             Duel = new DuelState { Tier = tier, MobId = m.Id, T = Arena.TIME, Wait = Arena.READY, Sect = sect, Name = f.Name, Nick = f.Nick, Branch = branch };
             Duel.Char = FoeChar(sect, branch, ArenaAi.Female(sect, f.Name), f.Name, C.Lvl, tier); m.Look = Chars.LookOf(Duel.Char);
-            // Nội lực: không thấp hơn nội lực của một người chơi nhánh đấu thủ cùng cấp (người chơi khác phái, nhất là Tân Thủ, có thể ít
-            // nội lực hơn hẳn giá chiêu của nhánh đấu thủ)
-            { var fs = Chars.CalcStats(Duel.Char); if (fs.MpMax > st.MpMax) { st.MpMax = fs.MpMax; m.Mp = st.MpMax; } st.MpRegen = Math.Max(st.MpRegen, fs.MpRegen); }
+            var st = Chars.CalcStats(Duel.Char); FoeJue(Duel.Char, st); m.St = st; FoeProcsBuild(Duel.Char);
+            m.Hp = st.HpMax; m.Mp = st.MpMax; m.Home = new Pt(p.X, p.Y);
             LastDuel = null;
             // Khiên người chơi bật từ trước trận tính theo sát thương ngoài đài, bỏ đi cho công bằng; đấu thủ bật sẵn chiêu tăng sức
             // trong lúc đếm ngược như người chơi vẫn làm
@@ -166,6 +157,7 @@ namespace LacKiem.Sim
             var d = Duel; var mob = Mobs.Find(x => x.Id == d.MobId);
             // Việc không tốn lượt của đấu thủ (hồi chiêu, bình, khinh công đang bay, quan sát, câu nói), chạy cả lúc nó bị choáng
             if (d.Over == null && mob != null && mob.Hp > 0) FoeAlways(mob, dt);
+            if (d.Over == null) DuelPetsTick(dt);
             if (d.Over == null && d.Wait > 0)
             {
                 // Đếm ngược: đồng hồ trận chưa chạy, đấu thủ đứng yên (TickMob bỏ qua), đòn đánh vào đấu thủ không tính (ApplyDamage)
@@ -204,54 +196,33 @@ namespace LacKiem.Sim
         List<SkillDef> FoeSkills(Actor m)
         {
             var d = Duel; if (d.Kit != null) return d.Kit;
-            duelLv.Clear(); string branch = d.Branch; if (string.IsNullOrEmpty(branch)) { var bs = Skills.BranchesOf(d.Sect); branch = bs.Count > 0 ? bs[0].Id : null; }
-            var kit = new List<SkillDef>();
-            foreach (var s in Skills.Of(d.Sect, branch))
+            duelLv.Clear(); var c = d.Char; string branch = d.Branch; if (string.IsNullOrEmpty(branch)) { var bs = Skills.BranchesOf(d.Sect); branch = bs.Count > 0 ? bs[0].Id : null; }
+            var kit = new List<SkillDef>(); var all = new List<SkillDef>(Skills.Of(d.Sect, branch)); all.AddRange(Skills.BookOf(d.Sect, branch));
+            foreach (var s in all)
             {
-                // Cùng nhánh với người chơi: người chơi có chiêu nào thì đấu thủ có chiêu đó, kể cả chiêu chưa tới cấp mở (nhân vật thử
-                // nhanh có đủ mọi chiêu), để hai bên đúng là bản sao của nhau
-                bool mine = C.Sect == d.Sect && C.Branch == branch && C.Skills[s.Id] > 0;
-                if (s.Kind == "passive" || s.Kind == "summon" || (s.Unlock > m.Lvl && !mine)) continue;
-                if (s.Gather || s.Toggle || s.Wall.HasValue || s.Trap) continue;
-                // Cùng nhánh với người chơi thì chiêu không thấp hơn cấp người chơi đã luyện, để hai bên thật sự ngang nhau
-                double lv = FoeSkillLv(s, m.Lvl); if (C.Sect == d.Sect && C.Branch == branch) lv = Math.Max(lv, C.Skills[s.Id]);
+                // Cấp chiêu là cấp nhân vật đấu thủ đã học (Chars.BuildFighter: theo cấp mở, chiêu yêu cầu, chủ lực trước, thành sách trấn phái, mật tịch)
+                double lv = c != null ? c.Skills[s.Id] : FoeSkillLv(s, m.Lvl); if (!(lv > 0)) continue;
+                if (s.Kind == "passive") continue;
+                // Tụ khí (Võ Tông) và bẫy (Đường Môn) có bản đấu thủ (Game.Duel.Kit.cs); trận bật tắt và tường kiếm chưa có
+                if (s.Toggle || s.Wall.HasValue) continue;
                 var sd = Skills.At(s, lv); duelLv[s.Id] = lv;
+                // Yếu quyết khảm trên mật tịch của đấu thủ sửa số liệu chiêu như SkillAt của người chơi (FoeJue)
+                if (duelJueMods.TryGetValue(s.Id, out var jm)) sd = JueApply(sd, jm);
                 if (sd.Dance) { sd = sd.CloneDef(); sd.Dance = false; if (Tr(sd.Ticks)) sd.Ticks = Math.Min(sd.Ticks.Value, 8); }
                 kit.Add(sd);
             }
             return d.Kit = kit;
         }
 
-        /// <summary>Tiềm năng của đấu thủ: tổng điểm tiềm năng của người chơi (nhân hệ số mức) chia theo nhánh của đấu thủ như người chơi nhánh đó cộng điểm</summary>
-        static double[] FoePts(Stats ps, string sect, string branch, double k)
-        {
-            if (ps.Pts == null) return null;
-            double total = 0; foreach (var v in ps.Pts) total += v;
-            var r = new double[ps.Pts.Length];
-            foreach (var kv in Skills.AttrSplit(null, sect, branch, total)) { int i = Array.IndexOf(Attrs.ATTR_IDS, kv.Key); if (i >= 0 && i < r.Length) r[i] = kv.Value * k; }
-            return r;
-        }
-
         /// <summary>
-        /// Nhân vật để vẽ đấu thủ như người chơi (chủ dự án 26/12/2026: "hình ảnh không giống người chơi gì cả"): phái, nhánh, giới tính, đồ JX2
-        /// theo cấp, loại vũ khí của nhánh, phẩm chất và cường hóa theo hạng; hạng trên có ngoại trang, hạng cao nhất thêm trang sức. Chỉ để
-        /// vẽ: chỉ số trận vẫn là bản sao của người chơi. RNG riêng theo tên và hạng nên cùng đấu thủ thì cùng hình
+        /// Nhân vật đấu thủ: dựng đầy đủ như người chơi thật cùng cấp (Chars.BuildFighter: tiềm năng, chiêu, đồ bộ, Kim Xà, Văn Sức theo hạng),
+        /// cộng ngoại trang và trang sức đeo hông chỉ để vẽ (hạng trên dễ có hơn). RNG riêng theo tên và hạng nên cùng đấu thủ thì cùng đồ, cùng hình
         /// </summary>
         Char FoeChar(string sect, string branch, bool female, string name, double lvl, int tier)
         {
-            string gender = female ? "nu" : "nam";
-            var c = Chars.NewChar(name, new NewLook { Gender = gender }, BotConfig.DefaultBot(), C.Epoch);
-            c.Sect = sect; c.Branch = branch; c.Lvl = lvl;
-            // Tiềm năng như người chơi nhánh đó cộng điểm (để tính nội lực của một người chơi nhánh này, Chars.CalcStats)
-            c.Attr = Chars.EmptyAttr(); foreach (var kv in Skills.AttrSplit(null, sect, branch, Chars.TotalPotential(lvl, 0))) c.Attr[kv.Key] = kv.Value;
-            var sk = new JsMap<double>(); foreach (var s in Skills.Of(sect, branch)) if (s.Unlock <= lvl) sk[s.Id] = FoeSkillLv(s, lvl); c.Skills = sk;
-            var rng = new Rng(GiangHo.Mix(GiangHo.Hash(name), (uint)(lvl * 7 + tier)));
-            var wts = Chars.WeaponTypesOf(c); double q = Math.Min(3, 1 + tier), plus = tier * 3;
-            foreach (var sl in Items.SLOTS)
-            {
-                var it = Items.MakeItem(rng, c.NextId++, sect, lvl, q, sl, null, sl == "weapon" && wts.Count > 0 ? wts[0] : null);
-                Items.ApplyJx2(it, gender, branch, true); it.Plus = plus; c.Equip[sl] = it;
-            }
+            string gender = female ? "nu" : "nam"; uint seed = GiangHo.Mix(GiangHo.Hash(name), (uint)(lvl * 7 + tier));
+            var c = Chars.BuildFighter(new FighterSpec { Name = name, Gender = gender, Sect = sect, Branch = branch, Lvl = lvl, Rebirth = C.Rebirth, Tier = tier, Epoch = C.Epoch, Seed = seed });
+            var rng = new Rng(seed ^ 0x5bd1e995);
             // Ngoại trang (một bộ nón, áo, quần cùng nhóm) và trang sức: theo hạng, chỉ khi bảng món JX2 đã nạp
             int body = female ? 3 : 1;
             if (rng.Next() < (tier == 0 ? 0.15 : tier == 1 ? 0.55 : 0.9))
@@ -294,6 +265,10 @@ namespace LacKiem.Sim
         {
             // Chiêu kiểu cũ (phái chưa làm lại): hệ số theo tầng chiêu như Resolve
             var p = tgt ?? Player; double co = Skills.IsNew(sd) ? sd.Coef : Skills.SkillCoef(sd, FoeSkillLv(sd, m.Lvl));
+            // Bẫy của đấu thủ lôi đài: đặt như người chơi (PlaceTrap, trong tầm đặt bẫy về phía chỗ nhắm), kích lên người chơi
+            if (sd.Trap) { if (Duel != null && m.Id == Duel.MobId) PlaceTrap(m, sd, co, true, tx, ty, false); return; }
+            // Gọi thú của đấu thủ lôi đài (cổ trùng đánh người chơi)
+            if (sd.Kind == "summon") { if (Duel != null && m.Id == Duel.MobId) DuelSummon(m, sd, co); return; }
             // Đòn nhiều nhịp của Võ Tông: đấu thủ dồn cả chuỗi nhịp vào một đòn, và chưa theo luật tụ khí, chuỗi liên chiêu (làm ở đợt sau)
             if (sd.Beats != null) { double k = 0; foreach (var b in sd.Beats) k += b.K; co *= k; }
             // Id chiêu đi kèm (hiệu ứng trúng gốc JX2 ở Jx2FxView) và người tung (Director không coi là chiêu người chơi); chiến trường đông
@@ -406,7 +381,7 @@ namespace LacKiem.Sim
             var d = Duel; var c = C; var p = Player; var t = Arena.TIERS[d.Tier]; bool win = d.Over == "win";
             // Câu chốt trận của đấu thủ (người chơi thắng thì đấu thủ cay, thua thì đấu thủ khoe); bỏ cuộc cũng là đấu thủ thắng
             if (mob != null && d.Over != "left") FoeSay(win ? "thua" : "thang", null, true);
-            Duel = null; duelBrain = null;
+            Duel = null; duelBrain = null; DuelPetsClear();
             if (mob != null) Mobs.Remove(mob);
             Projs = new List<Projectile>(); Zones = new List<Zone>();
             p.Buffs.RemoveAll(b => !b.Good); if (!Dead) { p.Hp = p.St.HpMax; p.Mp = p.St.MpMax; }
