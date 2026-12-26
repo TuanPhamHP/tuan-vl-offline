@@ -388,7 +388,8 @@ namespace LacKiem.Runtime.UI
             var b = System.Array.Find(BossSuMon.BOSSES, x => x.Sect == c.Sect) ?? BossSuMon.BOSSES[0];
             var kill = new GiftGroup { Title = "Đội hạ boss", Note = "nhận hết" };
             kill.Gifts.Add(XpGift(0)); kill.Gifts.Add(GoodsGift(b.Bag, 1)); r.Add(kill);
-            var bag = new GiftGroup { Title = "Túi cao thủ, Túi tùy thân", Note = "trúng một món; có cả mật tịch trung cấp của phái boss" };
+            // Tiêu đề, ghi chú ngắn như nhóm Đại Chiến Bảo Hạp: dài quá thì tiêu đề bị ép thành cột chữ dọc (DevShot 26/12/2026); Túi tùy thân cùng bảng
+            var bag = new GiftGroup { Title = "Túi cao thủ", Note = "trúng một món" };
             var box = WeaponKf.BoxOf(BossSuMon.Weapon76(route, 0)); if (box != null) bag.Gifts.Add(GoodsGift(box.Id, 1));
             foreach (var k in new[] { BossSuMon.R_PANTS, BossSuMon.R_HEAD, BossSuMon.R_DECO })
             {
