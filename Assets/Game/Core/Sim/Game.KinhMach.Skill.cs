@@ -71,8 +71,10 @@ namespace LacKiem.Sim
             {
                 c.Mats[KinhMach.K_PHA_PHU_END] = c.Clock + KinhMach.PHA_PHU_DUR;
                 Emit(new CastEvent { Skill = KinhMach.FX_PHA_PHU, X = p.X, Y = p.Y });
+                // Script chỉ cộng giới hạn sinh lực, không hồi máu: giữ sinh lực hiện tại (Refresh vốn nâng theo tỉ lệ khi trần tăng)
+                double hp0 = p.Hp;
                 Log($"{name}: {Js.Num(KinhMach.PHA_PHU_DUR)} giây sinh lực tối đa +{Js.Num(KinhMach.PHA_PHU_HP[l - 1])}, phòng nội và ngoại +{Js.Num(KinhMach.PHA_PHU_DEF[l - 1])}.", "good");
-                Refresh();
+                Refresh(); p.Hp = Math.Min(hp0, p.St.HpMax);
             }
             Rev++; return true;
         }

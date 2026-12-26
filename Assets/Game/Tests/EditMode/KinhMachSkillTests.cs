@@ -32,8 +32,9 @@ namespace LacKiem.Tests
         public void PhaPhuMuoiGiay()
         {
             var g = NewGame(); var c = g.C; c.Mats[KinhMach.NodeKey(KinhMach.SK_PHA_PHU)] = 1;
-            double hp0 = g.Player.St.HpMax, mp0 = g.Player.Mp;
+            double hp0 = g.Player.St.HpMax, mp0 = g.Player.Mp; g.Player.Hp = hp0 / 2;
             Assert.IsTrue(g.KmSkillUse(KinhMach.SK_PHA_PHU));
+            Assert.AreEqual(hp0 / 2, g.Player.Hp, 1e-6, "chỉ cộng giới hạn, không hồi máu");
             Assert.Greater(g.Player.St.HpMax, hp0 + 2000, "tầng 1: sinh lực tối đa +3.000");
             Assert.AreEqual(System.Math.Floor(g.Player.St.MpMax * 0.05), mp0 - g.Player.Mp, 1e-6, "tốn 5% nội lực");
             Assert.IsNotNull(g.KmSkillWhy(KinhMach.SK_PHA_PHU), "đang hồi chiêu");
