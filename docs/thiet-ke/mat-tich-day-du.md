@@ -1,0 +1,229 @@
+# Mật tịch đầy đủ theo JX2
+
+Chủ dự án giao lúc 00:20 ngày 27/12/2026. Việc gồm nghiên cứu nguồn, viết tài liệu này, chỉnh điểm tiềm năng cho đúng JX2, tìm tài nguyên, lập kế hoạch và code. Mọi điểm phải cân nhắc đều chọn theo server JX2 gốc. Chỗ server không có thì lấy bản Việt của VNG, ghi **[Đ]** kèm lý do. Trong khung tự làm từ 00:20 tới 07:20 không hỏi chủ dự án, nên các [Đ] chờ duyệt sau.
+
+Phạm vi theo chủ dự án:
+- **Bỏ** mật tịch phổ thông thấp từ Trường Quyền Phổ tới Kim Thiền Phổ (0/107/51–59).
+- **Làm** từ phổ thông cao (Tu La, Bổ Kim, Bổ Thạch, Ngũ Quỷ, Thiên Hà, Tử Hà Mật tịch, Chiêm Y Phổ, cùng Ngũ Hành, Bách Thảo, Tứ Linh) qua sư môn sơ cấp 45, trung cấp, Chân Quyển, Chân Quyển cao cấp, Chân Quyển siêu cấp, tới Bí Điển.
+
+Đọc cùng:
+- [jx2-yeu-quyet-mat-tich.md](jx2-yeu-quyet-mat-tich.md): tài liệu tham khảo source, công thức engine (mục 2.10), bảng sách và chiêu (mục 6).
+- [mat-tich.md](mat-tich.md): thiết kế cũ theo VL2 (18/12/2026), đã thay bằng luật JX2 từ đợt MT1.
+
+Ghi chép nghiên cứu đầy đủ, có URL và đường dẫn source, ở `~/personal/lackiem-scratch-backup/mat-tich/`:
+- `web.md`: nguồn web, gồm 52pk, 17173, Sina, Bahamut, VNG và Wayback.
+- `offline.md`, `nguon.md`, `chan-vo.md`: source server.
+- `chieu_mat_tich.tsv`: bảng chiêu máy đọc.
+
+## 1. Hiện trạng trước việc này
+
+Đã có từ đợt MT1–MT3 (22/12/2026) và sách trấn phái (`Game.TranPhai.cs`):
+
+| Phần | Trạng thái |
+|---|---|
+| 180 sách 0/107, 394 yếu quyết, icon và bìa (`Jx2Books.cs`, `gen_books.py`) | Có đủ mọi bậc |
+| Sinh cuốn, lên cấp, trang phụ lục, thành theo công thức engine | Có |
+| Tu vi, tọa thiền, Nhân sâm, Luyện kỹ, Tu Chân Yếu Quyết | Có |
+| Khảm, tháo, xóa yếu quyết; hiệu lực theo dòng hỗ trợ | Có |
+| Chiêu mật tịch sơ cấp (27 chiêu) | Có |
+| Chiêu trung cấp, Chân Quyển, cao cấp, siêu cấp, Bí Điển (132 chiêu) | **Thiếu**: mang cuốn không ra chiêu |
+| Chiêu phổ thông cao, Ngũ Hành, Bách Thảo, Tứ Linh (13 chiêu) | **Thiếu** |
+| Tâm pháp cộng tiềm năng, Phá Địch, Vô Cụ | **Thiếu** |
+| Nguồn sách | Chỉ có đại sự kiện sư môn (sơ cấp, phổ thông, Tứ Linh) và túi trồng cây |
+| Sách trấn phái 0/112 | Có |
+
+## 2. Bậc mật tịch
+
+| Bậc | Id 0/107 | Cấp đeo | Bốn dòng lúc sinh | Chiêu dạy |
+|---|---|---|---|---|
+| Phổ thông cao | 60–66 | 35–55 | thấp, không chia chính phụ | Một chiêu chung (459–465) |
+| Ngũ Hành, Bách Thảo, Tứ Linh | 155–157, 159–165 | 55–80 | đều nhau | 495, 496, 967–970 |
+| Sư môn sơ cấp, cặp "Mật tịch" và "Tâm Pháp" | 1–28, 180–191, 228–229, 232–233 | 45 | Mật tịch thiên công, Tâm Pháp thiên thủ | Chiêu sơ cấp; năm hệ phái có thêm tâm pháp nhỏ |
+| Sư môn trung cấp | 166–179, 198–203, 230, 234 | 75 | như sơ cấp | Chiêu trung cấp và tâm pháp trung cấp |
+| Chân Quyển | 204–223, 231, 235 | 75 | ba dòng chính cao | Chiêu "Vô Song …" và tâm pháp Chân Quyển |
+| Chân Quyển cao cấp | 30001–30017, 30035–30037, 30041, 30043 | 75 | dòng chính 150;150 | Như Chân Quyển |
+| Chân Quyển siêu cấp | 30018–30034, 30038–30040, 30042, 30044 | 75 | dòng chính 200;200, 3 trang | Như Chân Quyển |
+| Bí Điển | 30045–30066 | 90 | như siêu cấp | Chiêu "[Bí Điển] …" và tâm pháp Bí Điển |
+
+- **Cấp đeo trung cấp:** chủ dự án nhớ là 70. Bản Việt đòi 70 từ 2010 tới 2021, rồi bảo trì 11/08/2021 nâng cả trung cấp lẫn Chân Quyển lên 75. Server ghi 75. **[Đ] Giữ 75 theo server** (`book.txt` cột 24); tên gọi trên giao diện vẫn là "Mật tịch 70" theo thói quen bản Việt.
+- **"Bí Điển Thần Binh"** là tên phiên bản VNG tháng 07/2026. Bậc mới của phiên bản đó là "[Siêu] Mật Tịch Siêu Cấp 99", không có trong server. **[Đ] Chưa làm bậc 99.** Lý do: không có dữ liệu sách, chiêu hay tâm pháp trong server. Bí Điển ở bảng trên chính là "Mật Tịch Siêu Cấp 90" của VNG (tooltip VNG 2021 trùng tên "[Bí Điển] Mật Tịch X").
+- Một ô mật tịch chính (ô 11) và một ô phụ cho sách trấn phái, như hiện tại.
+
+## 3. Chiêu mật tịch
+
+### 3.1 Luật
+
+- **Không học chồng.** Engine dạy hai chiêu của cuốn đang mang, chiêu chủ động ở trường `+0x7c` và tâm pháp ở `+0xa4`, với cấp bằng số thành; tháo cuốn thì bỏ cả hai (hàm `0x7963a4`, `0x79653e`). Tâm pháp bậc dưới không cộng dồn với bậc trên. Game đã làm đúng ở `Game.SyncBookSkills`.
+- **Cấp bằng số thành,** tối đa 10. Mọi chiêu mật tịch có `MaxLevel = 10`.
+- **Chiêu chủ động gần như không đổi qua các bậc.**
+  - Chân Quyển, cao cấp, siêu cấp dùng chung một cặp id chiêu.
+  - Từ Chân Quyển lên Bí Điển, chiêu chủ động giống hệt ở cả 22 hệ phái.
+  - Từ sơ cấp lên trung cấp có mười hệ phái tăng nhẹ, ví dụ Xuyên Vân Lạc Hồng Tiễn 240–420% thành 320–500%, Hồi Phong giãn cách 90 thành 60 giây (`tier_diff.txt`).
+- **Tâm pháp là chỗ khác nhau chính giữa các bậc** (mục 3.2).
+- Chiêu mật tịch không có yếu quyết (đã có từ MT1).
+
+### 3.2 Tâm pháp
+
+| Bậc | Tâm pháp cộng gì (thành 1 → 10) |
+|---|---|
+| Sơ cấp | Chỉ route 12, 15, 18, 20, 26: tốc thi triển riêng, sát thương điểm, nối máu |
+| Trung cấp | Mỗi hệ phái một thứ (bảng dưới). Không có "mọi tiềm năng" |
+| Chân Quyển, cao cấp, siêu cấp | Giữ tâm pháp trung cấp, thêm **mọi tiềm năng 3/6/9/12/15/18/21/25/30/35** |
+| Bí Điển | Giữ tâm pháp trung cấp, thêm **mọi tiềm năng 10 → 100**, **Phá Địch 5 → 50**, **Vô Cụ 5 → 50** (thay dòng 3–35, không cộng hai lần) |
+
+Tâm pháp trung cấp theo hệ phái:
+
+| Route | Cộng gì |
+|---|---|
+| 2 | Ngoại công +1 → +5% |
+| 3 | Phòng ngoại +5 → +50, sinh lực +150 → +1.500 |
+| 4, 9 | Sinh lực +150 → +2.000 |
+| 6, 11 | Sinh lực +80 → +1.000, nội lực +5 → +50 |
+| 8 | Thời gian tăng sức công, thủ +10 → +35% |
+| 12 | Tốc thi triển chiêu riêng +10 → +30, sinh lực +150 → +1.500 |
+| 14 | Nội lực +80 → +1.000 |
+| 15 | Sát thương +10 → +40 điểm, tốc thi triển riêng, sinh lực +150 → +1.500 |
+| 17 | Xác suất tấn công tối đa +1 → +5 |
+| 18 | Tốc thi triển riêng, sinh lực +80 → +1.000, nội lực +5 → +50 |
+| 20 | Nối máu 5–30, sinh lực +1 → +5%, kỹ thuật +1 → +5, phòng nội, ngoại +5 → +50 |
+| 21 | **Gân cốt, Linh hoạt +2 → +25** |
+| 23 | Sinh lực +80 → +1.000 |
+| 25 | Chí mạng +1 → +12% |
+| 26 | Phòng khi máu thấp, sinh lực +60 → +700, nội lực +10 → +120 |
+| 27 | **Nội công, Gân cốt, Thân pháp +2 → +25** |
+| 29 | Chính xác, né +1 → +5% |
+| 30 | **Linh hoạt +3 → +35**, phòng nội, ngoại +5 → +60 |
+| 31 | Tấn công tối đa +1 → +10%, bỏ qua né +1 → +10% |
+| 32 | Tốc đánh +3 → +30% |
+
+### 3.3 Chiêu phổ thông cao và chiêu chung
+
+| Id | Chiêu (cuốn, cấp đeo) | Tác dụng thành 1 → 10 | Làm trong game |
+|---|---|---|---|
+| 459 | Tu La Công (Tu La Mật tịch, 35) | 10 giây: công nội, ngoại +20 → +50%, phòng −100 → −50, tốc chạy +10 → +20%, tốn thêm 33% nội lực; hồi 180 giây | Đủ |
+| 460, 461 | Bổ Kim Thuật, Bổ Thạch Thuật (40) | Ngồi 20 phút: mỗi 60 → 18 giây hồi 1 độ bền vũ khí (Bổ Kim) hoặc y phục (Bổ Thạch), tốn 1 Tinh Thiết | Làm theo độ bền và Tinh Thiết sẵn có (mục 7) |
+| 462 | Ngũ Quỷ Ban Vận Thuật (45) | Sức mang +10 → +30% | **[Đ] Chỉ hiện, chưa có tác dụng**: game không có sức nặng |
+| 463 | Thiên Hà Thần Công (50) | 120 giây: độc và hiệu ứng xấu trên thân ngắn đi 10 → 30%; từ thành 6 hiệu quả tăng sức của mình −10 → −15%; hồi 60 giây | Làm theo thời gian hiệu ứng xấu của game |
+| 464 | Tử Hà Thần Công (50) | 120 giây: thời gian hiệu ứng mình gây dài thêm 10 → 30%; từ thành 6 hiệu quả tăng sức +10 → +15%; hồi 60 giây | Như 463 |
+| 465 | Triêm Y Thập Bát Điệt (Chiêm Y Phổ, 55) | 90 giây: bị đánh thì 1 → 10% đẩy lùi kẻ đánh; hồi 180 giây | Làm theo đẩy lùi sẵn có |
+| 495 | Ngũ Hành Tụ Thủ Tâm Pháp (Ngũ Hành, 55) | Bị động: năm tiềm năng mỗi loại +3 → +35 | Đủ (mục 4) |
+| 496 | Bách Thảo hoàn thần thuật (Bách Thảo) | Bị động: sinh lực +3 → +18%, nội lực +3 → +12% | Đủ |
+| 967–970 | Tứ Linh Chiến Ý, Thiên Ý, Tử Ý, Vô Song | Gộp Triêm Y với né +10 → +60, Thiên Hà, Tử Hà | Như 463–465 |
+
+Chiêu chủ động phổ thông có chiêu con bật theo tỉ lệ 0 → 15% ở thành cao (catalog), làm theo bảng sinh như các chiêu khác.
+
+### 3.4 Sinh chiêu
+
+- **Bộ sinh:** `Tools/Jx2Gen/gen_skills.py`, nguồn `~/personal/jx2-assets/catalog/rules/skills/<route>.json`. Catalog đã có đủ 172 chiêu; 155 chiêu có số server ở `~/personal/jx2-skill-timeline`. Không cần trích thêm.
+- **Ba việc phải sửa trong bộ sinh:**
+  1. **Bộ lọc** ở dòng 1298 nhận thêm "Sư môn trung cấp", "Chân Quyển", "Bí Điển".
+  2. **`passive_of`** đọc thêm các thuộc tính tâm pháp đang bỏ:
+     - tiềm năng: `state_add_allability`, `state_add_strength|energy|vitality|dexterity|observe`;
+     - Phá Địch, Vô Cụ: `state_destiny_attack_point_add`, `state_destiny_armor_point_add`;
+     - sát thương: `state_max_damage`, `state_ignore_dodge`;
+     - thời gian tăng sức: `state_attack_buff_time`, `state_defence_buff_time`;
+     - khác: `state_cast_technique_rate`, `state_life_link`.
+
+     Sinh lực điểm `state_life_max_point_add` giữ dạng điểm, không quy ra phần trăm.
+  3. **Chiêu route 0** đi theo một nhánh riêng, `Branch = null`.
+- **Hình:** chiêu bậc trên dùng đúng icon spr, động tác và tệp `.3e` của chiêu sơ cấp cùng hệ phái (ví dụ 975, 1426, 30223 cùng `秘籍\mj001_a(金刚伏魔圈).3e`). Bộ sinh ghi `JX2_ICON`, `JX2_ANI` cho chiêu mới. `gen_fx.py` nối lại bảng hiệu ứng; nhập lại trong Unity chạy lúc RAM cho phép.
+- Hai hiệu ứng `mj015` (Hồi Phong) và `mj016` (Hàn Băng Ngưng Huyết) không có trong client, đã thiếu từ bậc sơ cấp; giữ hình chung như hiện tại.
+- **Tâm pháp không có thẻ riêng.** JX2 gộp tâm pháp vào thẻ chiêu chủ động thành khối "Hiệu quả vĩnh viễn". Bảng Võ công làm như vậy.
+
+## 4. Điểm tiềm năng
+
+Đối chiếu yêu cầu "chỉnh lại về điểm tiềm năng cho phù hợp".
+
+- **Luyện sách tới mốc không cho tiềm năng,** ở server cũng như mọi nguồn web. Bốn dòng của sách chỉ dùng cho yếu quyết. Chân Võ 8 tầng cũng không có tầng tiềm năng.
+- **Tiềm năng của mật tịch chỉ đến từ tâm pháp của cuốn đang mang:**
+  - Chân Quyển mọi bậc: tối đa +35 mỗi tiềm năng.
+  - Bí Điển: tối đa +100.
+  - Ba hệ phái ở bậc trung cấp trở lên cộng riêng: Cổ Sư +25, Huyết Nhân +25, Linh Nữ +35.
+  - Ngũ Hành: +35.
+- **Engine** (`KSpecialAttribute::AddAllAbility` ở `0x725ba8`): `state_add_allability` gọi `StrengthAdd`, `DexterityAdd`, `EnergyAdd`, `VitaltyAdd`, `ObserveAdd` với cùng một trị. Vậy là cộng X điểm vào cả năm tiềm năng, giống dòng đồ "Tất cả thuộc tính".
+  - Tooltip chiêu bản Việt gọi dòng này là "Kháng tất cả". **[Đ] Theo engine, hiển thị "Tất cả thuộc tính".**
+- **Game đã theo luật tiềm năng JX2** (vòng A Văn Sức, `Attrs.PotAt`, `AllocCap`, `KinhMach.ATTR_CAP`):
+  - Dòng đồ `allPot5` cộng vào năm tiềm năng qua `Chars.AddAffix`.
+  - Còn thiếu: vòng tâm pháp trong `CalcStats` chỉ cộng `Passive` vào chỉ số, không cộng vào mảng tiềm năng.
+- **Chỉnh:**
+  1. `Passive` nhận các khóa tiềm năng (`allPot5` và năm khóa riêng). `CalcStats` cộng chúng vào năm tiềm năng cùng chỗ với dòng đồ. Điểm này không tính vào trần điểm tự phân 350, nhưng vẫn kẹp theo trần tổng `attrCap` như mọi nguồn khác.
+  2. Phá Địch, Vô Cụ của Bí Điển nối vào chỉ số Phá Địch, Vô Cụ sẵn có của Văn Sức.
+  3. Sinh lực, nội lực điểm của tâm pháp cộng dạng điểm.
+- Không chỉnh gì khác ở hệ tiềm năng. Đường cong điểm theo cấp và trần tự phân đã đúng `uplevel.txt`.
+
+## 5. Nguồn sách
+
+Theo thứ tự ưu tiên: server trước, rồi tới Shiina (bản offline mà dữ liệu này lấy từ đó), cuối cùng là VNG khi server bỏ trống.
+
+| Bậc | Nguồn | Điều kiện, giá, tỉ lệ | Gốc |
+|---|---|---|---|
+| Phổ thông cao 60–66 | Quái rơi theo cặp quái của server | 0,05–0,08% mỗi lần gieo vật rơi, quái cấp 33–55 (`nguon.md` mục 1) | server |
+| Phổ thông cao 60–66 | Boss Lan Hoa | 60–63 mỗi cuốn 1%, 64–66 mỗi cuốn 0,075%; Ngũ Hành 0,01% | server |
+| Phổ thông cao, Tứ Linh | Đại sự kiện sư môn khi trượt sách sư môn | Đã có | server |
+| Sơ cấp | Đại sự kiện sư môn 12,5% | Đã có | server |
+| Sơ cấp | Thưởng ngẫu nhiên của việc sư môn, từ cấp 45 | Mỗi việc gieo 2 lần: Mật tịch 0,6%, Tâm Pháp 0,48% mỗi lần (`task/random/task_head.lua`) | server |
+| Phổ thông cao | Thưởng ngẫu nhiên của việc sư môn | Khoảng 0,84% mỗi lần gieo | server |
+| Trung cấp | Túi boss sư môn "Cao thủ thử luyện" | Mỗi ngày một túi, 2% ra cuốn trung cấp của phái (`task/faction_boss/boss_baoxiang_*.lua`) | server |
+| Trung cấp | Boss Lương Sơn cấp 4 | 2,8% ra Túi mật tịch sư môn cao cấp (2/1/30627), mở ra 1 trong 17 cuốn trung cấp | server |
+| Trung cấp | Nhà Sưu Tầm Mật Tịch: 5 cuốn sơ cấp bất kỳ, không khóa, cộng 100 vàng | Ra 1 cuốn trung cấp phái ngẫu nhiên | **[Đ] VNG 2010**: server không có đường đổi sách sơ cấp thừa |
+| Chân Quyển | Tiệm 3003 | 2 Thiên Môn Kim Lệnh (2/1/30370) đổi 1 cuốn đúng hệ phái | server |
+| Chân Quyển | Tiệm 3039 | 50 Mảnh Mật Tịch (2/1/30669) cộng 10 vàng đổi 1 cuốn đúng hệ phái | server |
+| Chân Quyển cao cấp | Tiệm danh vọng 3064–3066 | 5 Chân Quyển cùng hệ phái, 400 Hào Hiệp Lệnh, danh vọng từ 40.000 | server |
+| Chân Quyển siêu cấp | Tiệm danh vọng | 5 cuốn cao cấp cùng hệ phái, 1.000 Hào Hiệp Lệnh, 1 Phiếu Đổi Mật Tịch Siêu Cấp (2/1/30879), danh vọng từ 80.000 | server |
+| Phiếu Đổi Mật Tịch Siêu Cấp | Server không có nguồn | **[Đ]** theo Shiina: Bách Bảo Rương 1% nếu game có, không thì rương vàng boss thế giới | Shiina |
+| Bí Điển | Nhà Sưu Tầm Mật Tịch | 5 Thiên Cang Lệnh và 5 Thiên Môn Kim Lệnh ra 1 cuốn phái ngẫu nhiên; 10 và 10 ra 1 cuốn đúng hệ phái | **[Đ] VNG 2021**: server chỉ có ở menu GM |
+| Bí Điển | Nhà Sưu Tầm Mật Tịch | 100 Mảnh Mật Tịch Siêu Cấp 90 ra 1 cuốn phái ngẫu nhiên, 200 mảnh ra 1 cuốn đúng hệ phái. Mảnh mua 600 vàng một mảnh, 6.000 vàng mười mảnh | **[Đ] VNG 2021** |
+
+- **Nhà Sưu Tầm Mật Tịch** là NPC của bản Việt, đứng ở Phượng Tường 221/195; năm 2010 có ở bảy thành. **[Đ]** Đặt NPC ở Phượng Tường nếu game có map đó; không thì đặt ở thành chính đầu tiên có tiệm sách. NPC chỉ giữ các đường đổi ghi ở bảng trên. Tiệm bán sách phổ thông bằng vàng của VNG 2012 không làm, vì server đã có quái rơi.
+- Món mới: Túi mật tịch sư môn cao cấp, Phiếu Đổi Mật Tịch Siêu Cấp, Mảnh Mật Tịch Siêu Cấp 90 (khóa Mats). Sách sinh ra theo công thức engine đã có (`Jx2Books.Make`).
+- Mọi đường đổi lấy cuốn **mới ở cấp 1**: nguồn nào cũng không nói cuốn mới giữ cấp, thành hay phụ lục của cuốn cũ.
+- Chỗ cắm vào hệ thống đang có (tiệm, NPC, boss sư môn, Lương Sơn, danh vọng) ghi ở mục 9 sau khi soát code.
+
+## 6. Khóa, giao dịch, đổi phái
+
+- Sách từ NPC đổi không khóa, sách từ quà thì khóa, giữ như hệ khóa Mats hiện có.
+- **Đổi phái:** không nguồn nào nói rõ. Engine bỏ qua tâm pháp và chiêu của cuốn không đúng hệ phái (yếu quyết khác hệ phái không khảm được, Chân Võ đổi phái thì hết tác dụng). **[Đ]** Sách vẫn giữ trong hành trang. Cuốn khác hệ phái thì không mang được, như `BookWhy` hiện nay.
+
+## 7. Chiêu phổ thông cần cơ chế
+
+- **Bổ Kim, Bổ Thạch:**
+  - Kiểu "ngồi": dùng chiêu thì nhân vật ngồi 20 phút như tọa thiền, đánh hay di chuyển là dừng.
+  - Mỗi chu kỳ (60 giây ở thành 1, 18 giây ở thành 10, nội suy theo bảng catalog) hồi 1 độ bền cho vũ khí (Bổ Kim) hoặc cho món y phục thấp nhất (Bổ Thạch), tốn 1 Tinh Thiết trong túi. Hết Tinh Thiết thì dừng.
+  - Không chạy trong lúc Thử võ công.
+- **Thiên Hà, Tử Hà, Tứ Linh:** dùng hệ số thời gian hiệu ứng xấu và hiệu quả tăng sức nếu bộ sinh quy được; không quy được thì chiêu vẫn có, chỉ phần tác dụng chưa quy hiện "chưa có tác dụng" trên thẻ, như yếu quyết chưa làm.
+- **Triêm Y:** bị đánh trúng thì gieo tỉ lệ, trúng thì đẩy lùi kẻ đánh, dùng đẩy lùi sẵn có.
+- **Ngũ Quỷ:** chỉ hiện.
+
+## 8. Giao diện và auto
+
+- **Bảng Võ công, tab Mật tịch:**
+  - Thẻ chiêu mật tịch có khối "Hiệu quả vĩnh viễn" liệt kê tâm pháp theo thành hiện tại và thành 10.
+  - Mỗi cuốn hiện bậc bằng chữ: Phổ thông, Sơ cấp, Trung cấp ("Mật tịch 70"), Chân Quyển, cao cấp, siêu cấp, Bí Điển.
+- **NPC Nhà Sưu Tầm Mật Tịch và các tiệm đổi:** dùng khung bảng NPC sẵn có. Mỗi dòng đổi hiện đủ nguyên liệu, số đang có, nút Đổi và lý do không đổi được. Đổi kiểu "5 cuốn cùng hệ" cho chọn cuốn nào bỏ, mặc định chọn cuốn cấp thấp nhất, chưa khảm yếu quyết.
+- **Auto:**
+  - Mang cuốn bậc cao nhất dùng được của hệ phái. Cùng bậc thì cuốn nhiều thành hơn, rồi cấp cao hơn.
+  - Dùng chiêu mật tịch chủ động như chiêu khác.
+  - Không tự đổi sách, không tự ghép, không mua mảnh.
+- **Tranh:** không cần tranh mới. Bìa, icon sách, icon chiêu và hiệu ứng đều có trong client.
+
+## 9. Kế hoạch
+
+Mỗi vòng xong thì commit, push. Không build web, không deploy. Mọi dotnet chạy theo luật RAM.
+
+| Vòng | Việc | Kiểm |
+|---|---|---|
+| M1 | Bộ sinh chiêu: bộ lọc, `passive_of`, nhánh route 0; sinh lại `SkillsJx2.cs`, `SkillDescJx2.cs`; `gen_fx.py` | Test mang từng bậc ra đúng hai chiêu, cấp theo thành; không trùng id |
+| M2 | Tâm pháp vào `CalcStats`: tiềm năng, Phá Địch, Vô Cụ, sinh lực điểm | Test Chân Quyển thành 10 cộng +35 năm tiềm năng; Bí Điển +100, Phá Địch, Vô Cụ +50; trần |
+| M3 | Nguồn: quái rơi phổ thông, Lan Hoa, thưởng việc sư môn, túi boss sư môn, Lương Sơn, tiệm Chân Quyển, tiệm danh vọng cao, siêu cấp, Nhà Sưu Tầm (trung cấp, Bí Điển, mảnh) | Test từng đường đổi, tỉ lệ bằng RNG riêng |
+| M4 | Cơ chế chiêu phổ thông: Bổ Kim, Bổ Thạch, Thiên Hà, Tử Hà, Triêm Y, Tứ Linh | Test |
+| M5 | Giao diện: khối "Hiệu quả vĩnh viễn", bậc sách, bảng NPC đổi; auto | DevShot khi RAM cho phép |
+| M6 | Sim 64 giờ, so mốc | Mốc CLAUDE.md |
+| Sau | Chân Võ Mật Tịch: tách sách, Tinh Hoa, Quán Thông, Thủ Ký, lịch luyện, 8 tầng (`chan-vo.md`) | Ngoài phạm vi chủ dự án nêu, làm khi còn thời gian |
+
+## 10. Chưa chốt
+
+1. Bậc "[Siêu] Mật Tịch Siêu Cấp 99" của VNG 07/2026: chưa làm vì server không có dữ liệu.
+2. Nguồn Phiếu Đổi Mật Tịch Siêu Cấp (mục 5).
+3. Đặt Nhà Sưu Tầm Mật Tịch ở đâu, và có giữ đường đổi 5 sơ cấp ra 1 trung cấp của VNG 2010 không.
+4. Tên "Tất cả thuộc tính" hay "Kháng tất cả" cho dòng tâm pháp.
+5. Chân Võ Mật Tịch.
