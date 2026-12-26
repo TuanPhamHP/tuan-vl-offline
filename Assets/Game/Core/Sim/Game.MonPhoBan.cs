@@ -31,7 +31,14 @@ namespace LacKiem.Sim
                 case MonPhoBan.TT_LINH_THACH: return "Mang tới Thợ rèn Lưu ở Tương Dương để nâng vũ khí lên +7.";
                 case MonPhoBan.TAY_TUY_LINH: return "Chọn tiềm năng muốn khôi phục ở Túi đồ.";
                 case MonPhoBan.MANH_THIEN_CANG: return c.Lvl >= World.LEVEL_MAX && c.Xp >= World.XpNeed(c.Lvl, c.Rebirth) - 1 ? "Kinh nghiệm đã đầy." : null;
+                // Kim Xà vòng 3 (Sim/Game.KimXa.cs): khoáng mở bằng Bí Ngân; đá, dụng cụ, Băng Tinh Thạch dùng ở Ngũ Hành Tôn Giả
+                case MonPhoBan.KHOANG_TTT: case MonPhoBan.KHOANG_LLT: return KxOreWhy(id);
+                case MonPhoBan.BI_NGAN_TOAN: return "Bí Ngân Toản tự dùng khi mở Tẩy Tâm Thạch Khoáng.";
+                case MonPhoBan.BI_NGAN_CHUY: return "Bí Ngân Chùy tự dùng khi mở Luyện Lô Thiết Khoáng.";
+                case MonPhoBan.BANG_TINH: return "Mang tới Ngũ Hành Tôn Giả ở Thành Đô để ghép Luyện Lô Thiết, Tẩy Tâm Thạch cấp cao.";
             }
+            if (MonPhoBan.LltLv(id) > 0) return $"Mang tới Ngũ Hành Tôn Giả ở Thành Đô để tinh luyện trang bị dưỡng thành {Js.Num(MonPhoBan.LltLv(id))} sao.";
+            if (MonPhoBan.TttLv(id) > 0) return "Trùng luyện trang bị dưỡng thành tạm đóng (theo server), Tẩy Tâm Thạch chỉ ghép được bằng Băng Tinh Thạch.";
             return null;
         }
         double NhanSamMonth() => C.Mats[MonPhoBan.K_NHAN_SAM_THANG] == MonthOf(C.Epoch) ? Math.Max(0, C.Mats[MonPhoBan.K_NHAN_SAM_N]) : 0;
@@ -40,6 +47,7 @@ namespace LacKiem.Sim
         void MpbUse(string id)
         {
             var c = C;
+            if (KimXa.OreOf(id) >= 0) { KxOpenOre(id); return; }
             switch (id)
             {
                 case MonPhoBan.MANH_TU_CHAN:

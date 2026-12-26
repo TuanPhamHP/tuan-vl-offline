@@ -12,6 +12,20 @@ namespace LacKiem.Data
             MANH_THIEN_MON = "manh_thien_mon", TUI_TIEN = "tui_tien", NHAN_SAM_VN = "nhan_sam_van_nam", MANH_THIEN_CANG = "manh_thien_cang",
             TT_LINH_THACH = "thien_thach_linh_thach", BAO_THIEN_THACH = "bao_thien_thach", HOA_THI_BICH = "hoa_thi_bich", TAY_TUY_LINH = "tay_tuy_linh_don",
             MANH_HC6 = "manh_huy_chuong_kx6", MANH_HC7 = "manh_huy_chuong_kx7";
+        /// <summary>
+        /// Kim Xà vòng 3 (docs/thiet-ke/kim-xa.md mục 10): Luyện Lô Thiết cấp 1 tới 7 (2/1/30527–30532, 31401; tinh luyện), Tẩy Tâm Thạch cấp
+        /// 1 tới 6 (30521–30526; trùng luyện, server tắt), hai loại khoáng (30536, 30537), Bí Ngân Toản, Bí Ngân Chùy (30538, 30539), Băng Tinh
+        /// Thạch (30554). Luật ở Data/KimXa.cs, Sim/Game.KimXa.cs
+        /// </summary>
+        public const string KHOANG_TTT = "khoang_tay_tam_thach", KHOANG_LLT = "khoang_luyen_lo_thiet", BI_NGAN_TOAN = "bi_ngan_toan", BI_NGAN_CHUY = "bi_ngan_chuy",
+            BANG_TINH = "bang_tinh_thach";
+        public const int LLT_MAX = 7, TTT_MAX = 6;
+        /// <summary>Khóa Luyện Lô Thiết, Tẩy Tâm Thạch cấp k</summary>
+        public static string Llt(int k) => "luyen_lo_thiet_" + k;
+        public static string Ttt(int k) => "tay_tam_thach_" + k;
+        /// <summary>Cấp của một viên Luyện Lô Thiết (0 khi không phải)</summary>
+        public static int LltLv(string id) { for (int k = 1; k <= LLT_MAX; k++) if (id == Llt(k)) return k; return 0; }
+        public static int TttLv(string id) { for (int k = 1; k <= TTT_MAX; k++) if (id == Ttt(k)) return k; return 0; }
 
         /* ---------- Công dụng (script dùng của server) ---------- */
         /// <summary>Mảnh Tu Chân Yếu Quyết 2/1/30315: 50 điểm tu luyện mỗi mảnh (item_use_add.ini dòng 24, ModifyPopur), không vượt trần tu vi</summary>
@@ -81,6 +95,20 @@ namespace LacKiem.Data
             [TAY_TUY_LINH] = new GoodsLook { Name = "Tẩy Tủy linh đơn", Kind = "Dược phẩm", Desc = "Các tiên nhân đặc biệt bào chế cho người muốn chuyển hướng luyện công. Tùy ý phân phối lại điểm tiềm năng.", Art = "jx2goods:140", Quality = 4 },
             [MANH_HC6] = new GoodsLook { Name = "Mảnh Huy Chương Kim Xà Cấp 6", Kind = "Thần bí", Desc = "Đủ 1000 mảnh trùng luyện được 1 Huy Chương Kim Xà Cấp 6.", Art = "jx2goods:141", Quality = 4 },
             [MANH_HC7] = new GoodsLook { Name = "Mảnh Huy Chương Cấp 7", Kind = "Thần bí", Desc = "Đủ 1000 mảnh trùng luyện được 1 Huy Chương Cấp 7.", Art = "jx2goods:142", Quality = 4 },
+            [KHOANG_TTT] = new GoodsLook { Name = "Tẩy Tâm Thạch Khoáng", Kind = "Nguyên liệu", Desc = "Tẩy Tâm Thạch Khoáng, có thể nhận được các loại cấp độ Tẩy Tâm Thạch, cần phải dùng Bí Ngân Toản (Ngự Các có bán) để mở.", Art = "jx2goods:157", Quality = 2 },
+            [KHOANG_LLT] = new GoodsLook { Name = "Luyện Lô Thiết Khoáng", Kind = "Nguyên liệu", Desc = "Luyện Lô Thiết Khoáng, có thể nhận được các loại cấp độ Luyện Lô Thiết, cần phải dùng Bí Ngân Chùy (Ngự Các có bán) để mở.", Art = "jx2goods:158", Quality = 2 },
+            [BI_NGAN_TOAN] = new GoodsLook { Name = "Bí Ngân Toản", Kind = "Nguyên liệu", Desc = "Công cụ dùng để mở Tẩy Tâm Thạch Khoáng, nhận được Tẩy Tâm Thạch.", Art = "jx2goods:159", Quality = 2 },
+            [BI_NGAN_CHUY] = new GoodsLook { Name = "Bí Ngân Chùy", Kind = "Nguyên liệu", Desc = "Công cụ dùng để mở Luyện Lô Thiết Khoáng, nhận được Luyện Lô Thiết.", Art = "jx2goods:160", Quality = 2 },
+            [BANG_TINH] = new GoodsLook { Name = "Băng Tinh Thạch", Kind = "Nguyên liệu", Desc = "Có thể lấy Luyện Lô Thiết, Tẩy Tâm Thạch từ cấp thấp hợp thành cấp cao.", Art = "jx2goods:161", Quality = 3 },
         };
+        /// <summary>Luyện Lô Thiết ở ô atlas 143 tới 149, Tẩy Tâm Thạch ở ô 151 tới 156 (ô 150 là Túi Quà Võ Lâm); phẩm theo cấp [Đ]</summary>
+        static MonPhoBan()
+        {
+            for (int k = 1; k <= LLT_MAX; k++)
+                LOOKS[Llt(k)] = new GoodsLook { Name = "Luyện Lô Thiết cấp " + k, Kind = "Nguyên liệu", Desc = $"Luyện Lô Thiết cấp {k}, có thể tinh luyện thuộc tính mở khóa trang bị {k} sao.", Art = "jx2goods:" + (142 + k), Quality = StoneQ(k) };
+            for (int k = 1; k <= TTT_MAX; k++)
+                LOOKS[Ttt(k)] = new GoodsLook { Name = "Tẩy Tâm Thạch cấp " + k, Kind = "Nguyên liệu", Desc = $"Tẩy Tâm Thạch cấp {k}, có thể trùng luyện thuộc tính dưỡng thành trang bị {k} sao.", Art = "jx2goods:" + (150 + k), Quality = StoneQ(k) };
+        }
+        static int StoneQ(int k) => k <= 3 ? 2 : k <= 5 ? 3 : 4;
     }
 }

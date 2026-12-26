@@ -1,5 +1,6 @@
 // Kim Xà vòng 1 (docs/thiet-ke/kim-xa.md): bảng món, trị số dòng theo bảng JX2 chia 10, rút dòng không trùng nhóm xung đột, Túi Kim Xà ở
 // Ngự Các mở ra món 1 sao, cấp 70 mới mặc, khóa khi mặc, dòng ẩn không cộng chỉ số, không phân giải, không bày sạp, lưu và nạp lại.
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using LacKiem.Bot;
@@ -211,6 +212,62 @@ namespace LacKiem.Tests
             Assert.AreEqual(string.Join(";", it.Hide.Select(a => a.J + "=" + a.V)), string.Join(";", p.Hide.Select(a => a.J + "=" + a.V)));
             Assert.AreEqual(js, SaveFile.Serialize(d), "ghi lại lần hai khác lần đầu");
             Assert.AreEqual(Chars.CalcStats(c).Pdef, Chars.CalcStats(d).Pdef, 1e-9);
+        }
+
+        static double Have(Game g, string id) => g.GoodsHave(id, true) + g.GoodsHave(id, false);
+
+        /// <summary>Vòng 3: tinh luyện (rút lại dòng ẩn, xem rồi giữ hay hủy), mở khoáng, ghép bằng Băng Tinh Thạch, đổi Bí Ngân bằng Huân chương</summary>
+        [Test]
+        public void TinhLuyenMoKhoangBangTinh()
+        {
+            // Mỗi món có tinh luyện; 1 sao Luyện Lô Thiết cấp 1 cộng 20.000 đồng, 7 sao cấp 7 cộng 100.000 (equip_evolution); phí dưỡng thành bản tệp rời
+            foreach (var p in KimXa.PIECES) Assert.IsNotNull(KimXa.Refine(p), p.Id);
+            Assert.AreEqual(MonPhoBan.Llt(1), KimXa.Refine(KimXa.Piece("152_1")).Mat); Assert.AreEqual(20000, KimXa.Refine(KimXa.Piece("152_1")).Money);
+            Assert.AreEqual(MonPhoBan.Llt(7), KimXa.Refine(KimXa.Piece("154_37")).Mat); Assert.AreEqual(100000, KimXa.Refine(KimXa.Piece("154_37")).Money);
+            Assert.AreEqual(0.86, KimXa.FEED_FEE[6], 1e-9); Assert.AreEqual(1.32, KimXa.FEED_FEE[7], 1e-9);
+            var n = World.Npc(Game.KX_NPC); var g = NewGame(); var c = g.C;
+            var it = KimXa.Make(KimXa.Piece("152_3"), c.NextId++, new Rng(9)); c.Bag.Add(it); Assert.Greater(it.Hide.Count, 0);
+            c.Money = TrangBiBo.Money(100);
+            StringAssert.Contains("Ngũ Hành Tôn Giả", g.KxRefineWhy(it));
+            g.Enter(n.Map, new Pt(n.X + 1, n.Y)); g.Player.X = g.Player.Px = n.X + 1; g.Player.Y = g.Player.Py = n.Y;
+            StringAssert.Contains("Luyện Lô Thiết cấp 3", g.KxRefineWhy(it));
+            c.Mats[Shops.MatKey(MonPhoBan.Llt(3), true)] = 3; double m0 = c.Money;
+            // Hủy bỏ: giữ dòng cũ, vật liệu và phí vẫn mất
+            var old = it.Hide.Select(a => a.J).ToArray();
+            Assert.IsTrue(g.KxRefine(it), g.KxRefineWhy(it)); Assert.AreSame(it, g.KxPendItem); Assert.AreEqual(old.Length, g.KxPendHide.Count);
+            StringAssert.Contains("Thu hoạch", g.KxRefineWhy(it));
+            Assert.AreEqual(2, Have(g, MonPhoBan.Llt(3)), 1e-9); Assert.AreEqual(m0 - TrangBiBo.Money(6), c.Money, 1e-6);
+            Assert.IsTrue(g.KxRefineTake(false)); CollectionAssert.AreEqual(old, it.Hide.Select(a => a.J).ToArray()); Assert.IsNull(g.KxPendItem);
+            // Thu hoạch: món nhận đúng dòng vừa rút; nhóm xung đột của dòng hiện không ra lại ở dòng ẩn
+            Assert.IsTrue(g.KxRefine(it)); var pend = g.KxPendHide; Assert.IsTrue(g.KxRefineTake(true)); Assert.AreSame(pend, it.Hide);
+            var cf = new HashSet<int>(it.Affix.Select(a => KimXa.LineOf(a.J).Conflict));
+            foreach (var a in it.Hide) Assert.IsFalse(cf.Contains(KimXa.LineOf(a.J).Conflict), a.J);
+
+            // Mở khoáng: cần Bí Ngân Chùy; ra một viên Luyện Lô Thiết cấp 1 tới 4 không khóa; tỉ lệ 50, 30, 15, 5
+            Assert.AreEqual(MonPhoBan.Llt(1), KimXa.OreRoll(1, 0)); Assert.AreEqual(MonPhoBan.Llt(2), KimXa.OreRoll(1, 0.5));
+            Assert.AreEqual(MonPhoBan.Llt(3), KimXa.OreRoll(1, 0.8)); Assert.AreEqual(MonPhoBan.Llt(4), KimXa.OreRoll(1, 0.96)); Assert.AreEqual(MonPhoBan.Ttt(1), KimXa.OreRoll(0, 0.1));
+            c.Mats[Shops.MatKey(MonPhoBan.KHOANG_LLT, false)] = 1; StringAssert.Contains("Bí Ngân Chùy", g.UseGoodsWhy(MonPhoBan.KHOANG_LLT));
+            c.Mats[Shops.MatKey(MonPhoBan.BI_NGAN_CHUY, true)] = 1; double free0 = 0; for (int k = 1; k <= 4; k++) free0 += g.GoodsHave(MonPhoBan.Llt(k), false);
+            Assert.IsTrue(g.UseGoods(MonPhoBan.KHOANG_LLT)); double free1 = 0; for (int k = 1; k <= 4; k++) free1 += g.GoodsHave(MonPhoBan.Llt(k), false);
+            Assert.AreEqual(free0 + 1, free1, 1e-9); Assert.AreEqual(0, Have(g, MonPhoBan.KHOANG_LLT), 1e-9); Assert.AreEqual(0, Have(g, MonPhoBan.BI_NGAN_CHUY), 1e-9);
+            // Đá, Băng Tinh Thạch dùng ở Ngũ Hành Tôn Giả; Tẩy Tâm Thạch: trùng luyện tạm đóng như server
+            c.Mats[Shops.MatKey(MonPhoBan.Llt(2), false)] = 1; StringAssert.Contains("Ngũ Hành Tôn Giả", g.UseGoodsWhy(MonPhoBan.Llt(2))); c.Mats[Shops.MatKey(MonPhoBan.Ttt(1), false)] = 1;
+            StringAssert.Contains("tạm đóng", g.UseGoodsWhy(MonPhoBan.Ttt(1)));
+
+            // Băng Tinh Thạch: 4 Luyện Lô Thiết cấp 1 cộng 2 viên ra 1 cấp 2 (khóa); ghép nhiều lần một lượt
+            foreach (var k in new[] { MonPhoBan.Llt(1), MonPhoBan.Llt(2) }) { c.Mats[Shops.MatKey(k, true)] = 0; c.Mats[Shops.MatKey(k, false)] = 0; }
+            c.Mats[Shops.MatKey(MonPhoBan.Llt(1), false)] = 9; c.Mats[Shops.MatKey(MonPhoBan.BANG_TINH, true)] = 5;
+            int li = Array.FindIndex(KimXa.COMBINE, r => r.Out == MonPhoBan.Llt(2)); Assert.AreEqual(2, g.KxCombineMax(li), 1e-9);
+            StringAssert.Contains("Cần 12 Luyện Lô Thiết cấp 1", g.KxCombineWhy(li, 3));
+            Assert.IsTrue(g.KxCombine(li, 2)); Assert.AreEqual(2, g.GoodsHave(MonPhoBan.Llt(2), true), 1e-9);
+            Assert.AreEqual(1, Have(g, MonPhoBan.Llt(1)), 1e-9); Assert.AreEqual(1, Have(g, MonPhoBan.BANG_TINH), 1e-9);
+
+            // Bí Ngân Toản đổi 4 Huân chương anh hùng, món không khóa
+            c.Mats[Shops.MatKey(VanSuc.HUAN_CHUONG, false)] = 7;
+            Assert.IsTrue(g.KxTool(MonPhoBan.BI_NGAN_TOAN)); Assert.AreEqual(3, Have(g, VanSuc.HUAN_CHUONG), 1e-9); Assert.AreEqual(1, g.GoodsHave(MonPhoBan.BI_NGAN_TOAN, false), 1e-9);
+            StringAssert.Contains("Huân chương", g.KxToolWhy(MonPhoBan.BI_NGAN_TOAN));
+            // Ngự Các bán Bí Ngân, Luyện Lô Thiết cấp 3, Băng Tinh Thạch theo giá xu VNG
+            Assert.AreEqual(240, Shops.LsTOf(MonPhoBan.BI_NGAN_TOAN)); Assert.AreEqual(3600, Shops.LsTOf(MonPhoBan.Llt(3))); Assert.AreEqual(180, Shops.LsTOf(MonPhoBan.BANG_TINH));
         }
     }
 }

@@ -25,6 +25,14 @@ GROW, UNLOCK, GROUP = '9c0370e9', 'd1060d50', '4b59e62f'
 # Dưỡng thành (vòng 2): bảng kinh nghiệm equip_feed_exp (kinh nghiệm lên từng cấp, kinh nghiệm khi làm thức ăn theo cấp và theo cường hóa) và hệ
 # số phí common_enhance_ef_feed (theo số sao)
 EXP, FEEDFEE = 'c0651350', '78a46a5a'
+# Phí dưỡng thành lấy bản tệp rời của server (17/08/2024, mới hơn bảng pak: 6 sao 0,86, 7 sao 1,32 thay 1,75, 2,64), không có thì bảng pak
+FEEDFEE_NEW = os.path.expanduser('~/personal/jx2offline_tuan/extract/server/settings/item/equip_feed/common_enhance_ef_feed.txt')
+# Vòng 3: bảng equip_evolution, chỉ lấy tinh luyện (JingLian, Luyện Lô Thiết cộng phí): trùng luyện (Chongzhu) server tắt, tẩy luyện (XiLian) chưa làm
+EVO = '3d4166ee'
+# Mã vật liệu server → khóa món hàng của game
+MAT = {(2, 1, 30521 + i): 'tay_tam_thach_%d' % (i + 1) for i in range(6)}
+MAT.update({(2, 1, 30527 + i): 'luyen_lo_thiet_%d' % (i + 1) for i in range(6)})
+MAT.update({(2, 1, 31401): 'luyen_lo_thiet_7', (2, 1, 31614): 'luyen_lo_thiet_8'})
 
 
 def clean(s):
@@ -105,7 +113,22 @@ exp = {}
 for c in erows:
     nums = lambda pre, n: [float(c[eh.index('%s%d' % (pre, k))]) for k in range(1, n + 1) if eh.index('%s%d' % (pre, k)) < len(c) and c[eh.index('%s%d' % (pre, k))].strip() not in ('',)]
     exp[int(c[0])] = (nums('LvUpExp', 15), nums('FeedExpLv', 15), nums('FeedExpEnhance', 15))
-fh_, frows = srv(FEEDFEE)
+vh, vrows = srv(EVO, False)
+evo = []
+for c in vrows:
+    if len(c) < 34 or c[0].strip() != 'JingLian' or not c[6].strip().isdigit(): continue
+    pid = '%s_%s' % (c[6].strip(), c[7].strip())
+    if pid not in {p['id'] for p in pieces}: continue
+    g, d, pp, n = (c[vh.index('Need1%s' % k)].strip() for k in 'GDPN')
+    if not (g.isdigit() and d.isdigit() and pp.isdigit()): continue
+    key = MAT.get((int(g), int(d), int(pp)))
+    if key is None: continue
+    evo.append((c[0].strip(), pid, key, float(n or 1), float(c[vh.index('NeedMoney')] or 0)))
+if os.path.exists(FEEDFEE_NEW):
+    lines = [ln.split('\t') for ln in open(FEEDFEE_NEW, encoding='latin-1').read().replace('\r', '').split('\n')]
+    fh_, frows = lines[0], [c for c in lines[1:] if c and c[0].strip().isdigit()]
+else:
+    fh_, frows = srv(FEEDFEE)
 fee = {int(c[0]): float(c[fh_.index('MoneyRate')]) for c in frows}
 with open(OUT, 'w', encoding='utf-8') as fh:
     w = fh.write
@@ -141,5 +164,10 @@ with open(OUT, 'w', encoding='utf-8') as fh:
     w('        };\n')
     w('        /// <summary>Hệ số phí dưỡng thành theo số sao của món được nuôi (common_enhance_ef_feed MoneyRate): phí là kinh nghiệm nhận × hệ số, đồng JX2</summary>\n')
     w('        public static readonly double[] FEED_FEE = { 0, %s };\n' % ', '.join('%g' % fee[k] for k in sorted(fee)))
+    w('        /// <summary>Tinh luyện theo món (equip_evolution kiểu JingLian): loại, mã món, khóa vật liệu, số, phí đồng JX2</summary>\n')
+    w('        public static readonly KxEvo[] EVO =\n        {\n')
+    for x in evo:
+        w('            new KxEvo(%s, %s, %s, %g, %g),\n' % (q(x[0]), q(x[1]), q(x[2]), x[3], x[4]))
+    w('        };\n')
     w('    }\n}\n')
 print('Kim Xà: %d món, %d dòng thuộc tính trong %d nhóm (%s) -> %s' % (len(pieces), len(out), len(need), sorted(need), os.path.relpath(OUT, REPO)))

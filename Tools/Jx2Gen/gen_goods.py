@@ -61,10 +61,8 @@ GOODS = [
 
 # Ô cố định ngoài thứ tự GOODS (giữ chỗ với phiên khác đang nối tiếp GOODS): ô -> (id món hàng, tranh lớn, tên). GOODS chạm tới ô cố định thì
 # dừng với lỗi; khi đó chuyển ô cố định lên sau ô cuối của GOODS và sửa "jx2goods:<ô>" của món đó.
-# Ô 150: Túi Quà Võ Lâm 2/1/50016 (Data/TuiQua.cs; other.txt, tranh 布包3a0)
-AT = {
-    150: ('tui_qua_vo_lam', r'\image\item\other\布包3a0.spr', 'Túi Quà Võ Lâm'),
-}
+# Túi Quà Võ Lâm từng giữ ô 150 ở đây, nay đã vào GOODS đúng ô đó (khối Kim Xà vòng 3 cuối tệp)
+AT = {}
 
 
 def main():
@@ -253,6 +251,31 @@ GOODS += [
     # Mảnh Huy Chương Kim Xà cấp 6, 7 (Data/MonPhoBan.cs), ô 141, 142
     ('manh_huy_chuong_kx6', r'\image\item\other\6级金蛇徽章碎片大.spr', 'Mảnh Huy Chương Kim Xà Cấp 6'),
     ('manh_huy_chuong_kx7', r'\image\item\other\7级徽章碎片a0.spr', 'Mảnh Huy Chương Cấp 7'),
+]
+
+# Kim Xà vòng 3 (Data/MonPhoBan.cs, docs/thiet-ke/kim-xa.md mục 10), tranh lớn theo cột "Hiện hình lớn" của other.txt: Luyện Lô Thiết cấp 1 tới 7
+# ô 143 tới 149; ô 150 là Túi Quà Võ Lâm 2/1/50016 (Data/TuiQua.cs, trước giữ chỗ ở bảng AT); Tẩy Tâm Thạch cấp 1 tới 6 ô 151 tới 156; Tẩy Tâm
+# Thạch Khoáng, Luyện Lô Thiết Khoáng, Bí Ngân Toản, Bí Ngân Chùy, Băng Tinh Thạch ô 157 tới 161
+GOODS += [
+    ('luyen_lo_thiet_1', r'\image\item\other\meta_002a0.spr', 'Luyện Lô Thiết cấp 1'),
+    ('luyen_lo_thiet_2', r'\image\item\other\meta_004a0.spr', 'Luyện Lô Thiết cấp 2'),
+    ('luyen_lo_thiet_3', r'\image\item\other\meta_005a0.spr', 'Luyện Lô Thiết cấp 3'),
+    ('luyen_lo_thiet_4', r'\image\item\other\meta_006a0.spr', 'Luyện Lô Thiết cấp 4'),
+    ('luyen_lo_thiet_5', r'\image\item\other\5级炼炉铁a0.spr', 'Luyện Lô Thiết cấp 5'),
+    ('luyen_lo_thiet_6', r'\image\item\other\6级炼炉铁a0.spr', 'Luyện Lô Thiết cấp 6'),
+    ('luyen_lo_thiet_7', r'\image\item\other\7级炼炉铁a0.spr', 'Luyện Lô Thiết cấp 7'),
+    ('tui_qua_vo_lam', r'\image\item\other\布包3a0.spr', 'Túi Quà Võ Lâm'),
+    ('tay_tam_thach_1', r'\image\item\other\ormeta_003a0.spr', 'Tẩy Tâm Thạch cấp 1'),
+    ('tay_tam_thach_2', r'\image\item\other\ormeta_004a0.spr', 'Tẩy Tâm Thạch cấp 2'),
+    ('tay_tam_thach_3', r'\image\item\other\ormeta_002a0.spr', 'Tẩy Tâm Thạch cấp 3'),
+    ('tay_tam_thach_4', r'\image\item\other\4级洗心石a0.spr', 'Tẩy Tâm Thạch cấp 4'),
+    ('tay_tam_thach_5', r'\image\item\other\5级洗心石a0.spr', 'Tẩy Tâm Thạch cấp 5'),
+    ('tay_tam_thach_6', r'\image\item\other\6级洗心石a0.spr', 'Tẩy Tâm Thạch cấp 6'),
+    ('khoang_tay_tam_thach', r'\image\item\other\ormeta_012a0.spr', 'Tẩy Tâm Thạch Khoáng'),
+    ('khoang_luyen_lo_thiet', r'\image\item\other\黑金a0.spr', 'Luyện Lô Thiết Khoáng'),
+    ('bi_ngan_toan', r'\image\item\other\yinzhen_a0.spr', 'Bí Ngân Toản'),
+    ('bi_ngan_chuy', r'\image\item\cloth\tool_003a0.spr', 'Bí Ngân Chùy'),
+    ('bang_tinh_thach', r'\image\item\other\ningshuiqijing_a0.spr', 'Băng Tinh Thạch'),
 ]
 
 

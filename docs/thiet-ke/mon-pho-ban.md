@@ -31,7 +31,7 @@ Mười một món mới có tên, lời dẫn của server và icon client ở 
 ## 2. Nhóm B: cần một cơ chế nhỏ
 
 - **Kim Xà nhiều sao** (42 món) và Mảnh Huy Chương Kim Xà cấp 6, 7: đã làm ngày 26/12/2026 (`docs/thiet-ke/kim-xa.md` mục 8); bảng thưởng trỏ tới món Kim Xà, hai loại mảnh ở ô atlas 141, 142.
-- **Kim Xà trùng luyện, tinh luyện**: Tẩy Tâm Thạch cấp 2, 3 (trùng luyện, server tắt), Luyện Lô Thiết cấp 2, 3 (tinh luyện, đang chạy), hai loại khoáng mở bằng Bí Ngân Toản, Bí Ngân Chùy (ra đá cấp 1 tới 4 theo 50, 30, 15, 5%), Băng Tinh Thạch ghép 4 viên cấp thấp thành 1 viên cấp cao.
+- **Kim Xà trùng luyện, tinh luyện**: đã làm ngày 26/12/2026 (`docs/thiet-ke/kim-xa.md` mục 10): Luyện Lô Thiết tinh luyện dòng ẩn ở Ngũ Hành Tôn Giả, Tẩy Tâm Thạch có món nhưng trùng luyện tắt như server, hai loại khoáng mở bằng Bí Ngân Toản, Bí Ngân Chùy (ra đá cấp 1 tới 4 theo 50, 30, 15, 5%), Băng Tinh Thạch ghép 4 viên cấp thấp thành 1 viên cấp cao.
 - **Cường hóa kiểu JX2**: Mảnh Thiên Thạch (cường hóa +1 tới +4), Hộp Mảnh Thiên Thạch nhỏ (10 mảnh), Đại Định Hồn Thiên Thạch Linh Thạch (giữ món ở +10 khi thất bại).
 - **Lặt vặt**: Ngũ Hoa Tụ Nguyên Tán (5 loại, +50 một tiềm năng 10 phút), Bánh ít Bác Bảo (+60 cả năm tiềm năng 3 phút) cần buff cộng điểm tiềm năng; Quân Công Chương, Đại, Huy Hoàng (công trạng nhân 2, 5, 10, kinh nghiệm nhân 1,5, 2, 2,5 khi nhận thưởng chiến trường); Mảnh Thú Cưỡi (1.000 mảnh nâng tốc ngựa đang cưỡi lên 140%); Thiên Lý Truyền Âm Phù Chỉ (phù chat Thế giới).
 - **Đi theo hệ khác**: Ma Đao Thạch cấp 1 tới 3 (gieo lại lực công vũ khí, cần đọc engine), Phiếu Đổi Ngoại Trang (Tiệm Phong Hoa, trang sức đeo hông), Lưu Li Kim (chế Nhẫn Hào Hiệp), Bích Ngọc Linh Lung (gtask 315).

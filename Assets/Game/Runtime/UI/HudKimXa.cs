@@ -9,8 +9,9 @@ using static LacKiem.Runtime.UI.Ui;
 namespace LacKiem.Runtime
 {
     /// <summary>
-    /// Kim Xà ở Ngũ Hành Tôn Giả (Sim/Game.KimXa.cs, docs/thiet-ke/kim-xa.md vòng 2): mỗi món Kim Xà đang mặc hay trong hành trang một dòng (cấp
-    /// dưỡng thành, kinh nghiệm), nút nuôi bằng Thiết Tinh cấp 1, 2, 3 và bằng món Kim Xà khác trong hành trang. Chỉ đọc state, bấm là gọi lệnh của Game
+    /// Kim Xà ở Ngũ Hành Tôn Giả (Sim/Game.KimXa.cs, docs/thiet-ke/kim-xa.md vòng 2, 3): mỗi món Kim Xà đang mặc hay trong hành trang một dòng (cấp
+    /// dưỡng thành, kinh nghiệm), nút tinh luyện, nút nuôi bằng Thiết Tinh cấp 1, 2, 3 và bằng món Kim Xà khác trong hành trang; kết quả tinh luyện
+    /// đang chờ thì chỉ hiện Thu hoạch, Hủy bỏ; ghép đá bằng Băng Tinh Thạch, đổi Bí Ngân bằng Huân chương. Chỉ đọc state, bấm là gọi lệnh của Game
     /// </summary>
     public sealed partial class Hud
     {
@@ -22,12 +23,27 @@ namespace LacKiem.Runtime
             var list = new List<Item>();
             foreach (var s in KimXa.SLOTS) { var it = c.Equip[s]; if (it != null) list.Add(it); }
             foreach (var it in c.Bag) if (KimXa.Is(it)) list.Add(it);
-            if (list.Count == 0) { Say("Chưa có trang bị dưỡng thành nào (áo choàng, huy chương, giày Kim Xà)."); return; }
+            // Kết quả tinh luyện đang chờ: so dòng ẩn cũ, mới rồi Thu hoạch hay Hủy bỏ (khung EquipEvolution của client)
+            if (g.KxPendItem != null)
+            {
+                var pi = g.KxPendItem;
+                npcSheet.Task($"Tinh luyện {Items.ItemName(pi)}. Thuộc tính cũ: {string.Join("; ", Jx2Attrs.Lines(pi.Hide ?? new List<Affix>()))}.");
+                npcSheet.Task($"Thuộc tính mới: {string.Join("; ", Jx2Attrs.Lines(g.KxPendHide))}.");
+                npcSheet.Choice("Thu hoạch: nhận trang bị thuộc tính mới", () => g.KxRefineTake(true), pic: ItemArt.Of(pi, true), q: pi.Q);
+                npcSheet.Choice("Hủy bỏ: giữ thuộc tính cũ", () => g.KxRefineTake(false));
+                return;
+            }
+            if (list.Count == 0) Say("Chưa có trang bị dưỡng thành nào (áo choàng, huy chương, giày Kim Xà).");
             foreach (var it0 in list)
             {
                 var it = it0; var p = KimXa.Piece(it.T); double lv = KimXa.FeedLv(it), max = KimXa.MaxLv(p);
                 string st = lv >= max ? $"cấp {Fmt.Num(lv)}/{Fmt.Num(max)} (tối đa)" : $"cấp {Fmt.Num(lv)}/{Fmt.Num(max)}, kinh nghiệm {Fmt.Num(it.Fx ?? 0)}/{Fmt.Num(KimXa.NeedExp(p, lv))}";
                 npcSheet.Task($"{Items.ItemName(it)} {Fmt.Num(p.Star)} sao: {st}.");
+                // Tinh luyện: rút lại mọi thuộc tính mở khóa, mất vật liệu và phí dù giữ hay hủy
+                var ev = KimXa.Refine(p);
+                if (ev != null && (it.Hide?.Count ?? 0) > 0)
+                    npcSheet.Choice($"Tinh luyện: {Fmt.Num(ev.N)} {ItemLooks.Goods(ev.Mat)?.Name}, {Economy.Money(TrangBiBo.Money(ev.Money / 10000))}", () => { if (!g.KxRefine(it)) { npcSay = g.KxRefineWhy(it); npcBad = true; npcRev = -1; } },
+                        why: g.KxRefineWhy(it), pic: ItemArt.Goods(ev.Mat, true));
                 if (lv >= max) continue;
                 foreach (var f in KimXa.FOODS)
                 {
@@ -46,6 +62,25 @@ namespace LacKiem.Runtime
                     npcSheet.Choice($"Dùng {Items.ItemName(fi)} làm thức ăn (+{Fmt.Num(KimXa.ItemFoodExp(fi))} kinh nghiệm)", () => { if (g.KxFeed(it, null, fi) < 0) { npcSay = g.KxFeedWhy(it, null, fi); npcBad = true; npcRev = -1; } },
                         why: g.KxFeedWhy(it, null, fi), pic: ItemArt.Of(fi, true), q: fi.Q);
                 }
+            }
+            // Ghép bằng Băng Tinh Thạch (bingjingshi.lua): chỉ hiện công thức đã có đá cấp dưới
+            for (int i0 = 0; i0 < KimXa.COMBINE.Length; i0++)
+            {
+                int i = i0; var r = KimXa.COMBINE[i]; if (g.GoodsHave(r.In, true) + g.GoodsHave(r.In, false) <= 0) continue;
+                double mx = Math.Max(1, g.KxCombineMax(i));
+                foreach (var n0 in mx > 1 ? new[] { 1.0, mx } : new[] { 1.0 })
+                {
+                    double n = n0;
+                    npcSheet.Choice($"Ghép {Fmt.Num(n)} {ItemLooks.Goods(r.Out)?.Name}: {Fmt.Num(r.InN * n)} {ItemLooks.Goods(r.In)?.Name}, {Fmt.Num(r.Bang * n)} Băng Tinh Thạch", () => { if (!g.KxCombine(i, n)) { npcSay = g.KxCombineWhy(i, n); npcBad = true; npcRev = -1; } },
+                        why: g.KxCombineWhy(i, n), pic: ItemArt.Goods(r.Out, true));
+                }
+            }
+            // Bí Ngân Toản, Bí Ngân Chùy đổi bằng Huân chương anh hùng (cửa hàng 3029)
+            foreach (var t0 in KimXa.HC_TOOLS)
+            {
+                var t = t0;
+                npcSheet.Choice($"Đổi 1 {ItemLooks.Goods(t.Id)?.Name}: {Fmt.Num(t.Hc)} {ItemLooks.Goods(VanSuc.HUAN_CHUONG)?.Name}", () => { if (!g.KxTool(t.Id)) { npcSay = g.KxToolWhy(t.Id); npcBad = true; npcRev = -1; } },
+                    why: g.KxToolWhy(t.Id), pic: ItemArt.Goods(t.Id, true));
             }
         }
     }

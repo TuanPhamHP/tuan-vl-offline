@@ -114,6 +114,8 @@ namespace LacKiem.Data
             TangKiem.TICKET,
             // Kim Xà: Túi Trang Bị Kim Xà Cuồng Vũ, VNG bán ở Ngự Các lúc ra mắt (docs/thiet-ke/kim-xa.md mục 4)
             KimXa.BAG,
+            // Kim Xà vòng 3: Bí Ngân Toản, Bí Ngân Chùy, Luyện Lô Thiết cấp 3 (tin VNG 6376, Ngự Các 15/06/2013), Băng Tinh Thạch (bingjingshi.lua)
+            MonPhoBan.BI_NGAN_TOAN, MonPhoBan.BI_NGAN_CHUY, "luyen_lo_thiet_3", MonPhoBan.BANG_TINH,
             // Văn Sức: nguyên liệu cường hóa, VNG bán ở Ngự Các mục Kỳ Trân Các (docs/thiet-ke/van-suc.md mục 5)
             VanSuc.LUU_KIM, VanSuc.THIEN_VAN,
             // Thiên Kiêu Lệnh: lật lá trả phí sau mỗi ải (docs/thiet-ke/thuong-hai-chau.md mục 8)
@@ -154,6 +156,8 @@ namespace LacKiem.Data
             [TinhLuc.HOAN] = 100, [TinhLuc.TIEU_HOAN] = 20,
             // Túi Trang Bị Kim Xà: 150 xu (tin VNG 6376, 6/2013)
             [KimXa.BAG] = KimXa.BAG_XU,
+            // Bí Ngân Toản 120 xu, Bí Ngân Chùy 180 xu, Luyện Lô Thiết cấp 3 1.800 xu (tin VNG 6376); Băng Tinh Thạch 90 xu (chú thích đầu bingjingshi.lua)
+            [MonPhoBan.BI_NGAN_TOAN] = 120, [MonPhoBan.BI_NGAN_CHUY] = 180, ["luyen_lo_thiet_3"] = 1800, [MonPhoBan.BANG_TINH] = 90,
             // Lưu Kim 80 xu, Thiên Văn Thạch 50 xu (tin VNG hỗ trợ nguyên liệu cường hóa Văn Sức, 2018)
             [VanSuc.LUU_KIM] = VanSuc.LUU_KIM_XU, [VanSuc.THIEN_VAN] = VanSuc.THIEN_VAN_XU,
             // Thiên Kiêu Lệnh: Ngự Các VN bán Bao Nhỏ 10 lệnh 200 xu, Bao Lớn 50 lệnh 1000 xu (item_billing/packed_ib_item.lua), game bán lẻ từng lệnh
@@ -172,7 +176,7 @@ namespace LacKiem.Data
         /// Mục của Ngự Các mà món nằm trong (tab ở bảng Ngự Các, dòng "Mục" trên thẻ món): theo mục JX2 bày món đó; Anh Hùng Thiếp JX2 không
         /// bán ở Ngự Các thì vào Thông Thiên cùng các loại thiệp, lệnh thư; món lạ vào Lạc Viên
         /// </summary>
-        public static string NguCacTab(string id) => System.Array.IndexOf(NGU_CAC_QUEST, id) >= 0 ? "Nhiệm vụ" : id == ThoiTrang.HL_Y || id == ThoiTrang.HL_TS || id == ThoiTrang.HL_CH ? "Tình Duyên" : ThoiTrang.Xu(id) > 0 ? "Kỳ Trân Các" : id == KimXa.BAG || id == VanSuc.LUU_KIM || id == VanSuc.THIEN_VAN ? "Kỳ Trân Các" : id.StartsWith("hat_") ? "Lạc Viên" : id == Economy.PILL || id == Economy.PILL_DAI || id == GiangHo.PK_PILL ? "Bảo Đường"
+        public static string NguCacTab(string id) => System.Array.IndexOf(NGU_CAC_QUEST, id) >= 0 ? "Nhiệm vụ" : id == ThoiTrang.HL_Y || id == ThoiTrang.HL_TS || id == ThoiTrang.HL_CH ? "Tình Duyên" : ThoiTrang.Xu(id) > 0 ? "Kỳ Trân Các" : id == KimXa.BAG || id == VanSuc.LUU_KIM || id == VanSuc.THIEN_VAN || MonPhoBan.IsGoods(id) ? "Kỳ Trân Các" : id.StartsWith("hat_") ? "Lạc Viên" : id == Economy.PILL || id == Economy.PILL_DAI || id == GiangHo.PK_PILL ? "Bảo Đường"
             : id.Contains("luan_hoi") || IsMatTich(id) ? "Cửu Huyền" : id == "mo_rong_ruong" || id == BAG_EXT_ITEM || id == TangKiem.TICKET ? "Thông Thiên" : Mounts.Get(id) != null ? "Bách Thú" : "Lạc Viên";
 
         /// <summary>Giá một món ở Ngự Các tính bằng linh thạch thường (giá xu JX2 × 2, không có thì theo bảng PRICE); 0 nếu không bán</summary>
@@ -319,7 +323,7 @@ namespace LacKiem.Data
         /// </summary>
         public static string UseLine(string id, bool inShop)
         {
-            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id) ?? ThoiTrang.UseLine(id) ?? DanhVong.UseLine(id); if (pouch != null) return pouch;
+            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id) ?? ThoiTrang.UseLine(id) ?? DanhVong.UseLine(id) ?? KimXa.UseLine(id); if (pouch != null) return pouch;
             string hours = Js.Num(Economy.OFFLINE_PILL_SECONDS / 3600);
             if (id == Economy.PILL) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game.";
             if (id == Economy.PILL_DAI) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game, kinh nghiệm trong thời gian đó nhân " + Js.Num(Economy.OFFLINE_DAI_XP).Replace('.', ',') + ".";

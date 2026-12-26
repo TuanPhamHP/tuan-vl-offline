@@ -107,7 +107,7 @@ namespace LacKiem.Data
         {
             ("Tu Chân Yếu Quyết", Jx2Books.K_TU_CHAN, 1, 2), ("Tứ Linh Quy Nguyên Đơn", null, 1, 2), ("Bồi Nguyên Đơn", null, 1, 2),
             ("Thiên Môn Hồng Dược", null, 5, 8), ("Thiên Môn Lam Dược", null, 5, 8), ("Bạch Câu Hoàn", Economy.PILL, 1, 3),
-            ("Tẩy Tâm Thạch Khoáng", null, 1, 4), ("Luyện Lô Thiết Khoáng", null, 1, 4), ("Thiết Tinh Cấp 1", null, 1, 4), ("Thiết Tinh Cấp 2", VanSuc.THIET_TINH_2, 1, 2),
+            ("Tẩy Tâm Thạch Khoáng", MonPhoBan.KHOANG_TTT, 1, 4), ("Luyện Lô Thiết Khoáng", MonPhoBan.KHOANG_LLT, 1, 4), ("Thiết Tinh Cấp 1", null, 1, 4), ("Thiết Tinh Cấp 2", VanSuc.THIET_TINH_2, 1, 2),
             ("Thiết Tinh Cấp 3", null, 1, 6), ("Huy chương anh hùng", VanSuc.HUAN_CHUONG, 1, 12), ("Huy chương anh hùng", VanSuc.HUAN_CHUONG, 2, 6), ("Thái Nhất Đồng Quyển", "thai_nhat_dong_quyen", 1, 11),
             ("Đồng Tế Chi Nguyện", "dong_te_chi_nguyen", 1, 4),
         };

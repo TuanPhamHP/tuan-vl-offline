@@ -52,6 +52,14 @@ namespace LacKiem.Data
         }
     }
 
+    /// <summary>Một dòng equip_evolution: loại (JingLian là tinh luyện), mã món, khóa món hàng vật liệu, số viên, phí đồng JX2</summary>
+    public sealed class KxEvo
+    {
+        public readonly string Type, Piece, Mat;
+        public readonly double N, Money;
+        public KxEvo(string type, string piece, string mat, double n, double money) { Type = type; Piece = piece; Mat = mat; N = n; Money = money; }
+    }
+
     public static partial class KimXa
     {
         /// <summary>Ba ô Kim Xà, ngoài Items.SLOTS để đồ rơi ngẫu nhiên không sinh ra Kim Xà</summary>
@@ -193,6 +201,75 @@ namespace LacKiem.Data
         {
             var p = Piece(it?.T); if (p == null || !UNLOCK.TryGetValue(p.Unlock, out var us) || i < 0 || i >= us.Length) return 0;
             return us[i].Lv;
+        }
+
+        /* ---------- Tinh luyện, mở khoáng, Băng Tinh Thạch (vòng 3) ---------- */
+        /// <summary>Tinh luyện của món (EVO): vật liệu, số viên, phí đồng JX2; null khi món không có</summary>
+        public static KxEvo Refine(KxPiece p)
+        {
+            if (p == null) return null;
+            foreach (var e in EVO) if (e.Piece == p.Id) return e;
+            return null;
+        }
+        /// <summary>
+        /// Tinh luyện (equip_feed_npc.lua, khung EquipEvolution 3 của client; tin VNG 6366, 6505): rút lại mọi dòng ẩn trong một lần, cấp dòng
+        /// theo dòng vừa rút như lúc sinh món. Dòng hiện, cấp dưỡng thành, cường hóa giữ nguyên; nhóm xung đột của dòng hiện không ra lại. Rút
+        /// cả dòng chưa mở [Đ: ảnh VNG chỉ có món cấp tối đa]. Trả danh sách dòng mới, chưa gán vào món
+        /// </summary>
+        public static List<Affix> RollHide(Item it, Rng rng)
+        {
+            var p = Piece(it?.T); var res = new List<Affix>();
+            if (p == null || !UNLOCK.TryGetValue(p.Unlock, out var us)) return res;
+            var taken = new HashSet<int>();
+            if (it.Affix != null) foreach (var a in it.Affix) { var l = LineOf(a.J); if (l != null) taken.Add(l.Conflict); }
+            foreach (var u in us) { var l = Roll(u.Group, rng, taken); var a = Effect(l, l?.Lv ?? 1); if (a != null) res.Add(a); }
+            return res;
+        }
+        /// <summary>
+        /// Khoáng (item_xixinshi_park.lua, item_lianlutie_park.lua): khoáng, dụng cụ mở, bốn cấp đá ra theo ORE_W. Một khoáng cộng một dụng cụ ra
+        /// một viên, không khóa như server
+        /// </summary>
+        public static readonly (string Ore, string Tool, string[] Out)[] ORES =
+        {
+            (MonPhoBan.KHOANG_TTT, MonPhoBan.BI_NGAN_TOAN, new[] { MonPhoBan.Ttt(1), MonPhoBan.Ttt(2), MonPhoBan.Ttt(3), MonPhoBan.Ttt(4) }),
+            (MonPhoBan.KHOANG_LLT, MonPhoBan.BI_NGAN_CHUY, new[] { MonPhoBan.Llt(1), MonPhoBan.Llt(2), MonPhoBan.Llt(3), MonPhoBan.Llt(4) }),
+        };
+        /// <summary>Trọng số cấp 1, 2, 3, 4 của đá ra khi mở khoáng (gf_SumRandBase 50, 30, 15, 5)</summary>
+        public static readonly double[] ORE_W = { 50, 30, 15, 5 };
+        public static int OreOf(string id) { for (int i = 0; i < ORES.Length; i++) if (ORES[i].Ore == id) return i; return -1; }
+        /// <summary>Đá ra với số ngẫu nhiên r trong [0, 1)</summary>
+        public static string OreRoll(int ore, double r)
+        {
+            double sum = 0; foreach (var w in ORE_W) sum += w;
+            double x = r * sum; var outs = ORES[ore].Out;
+            for (int i = 0; i < outs.Length; i++) { if (x < ORE_W[i]) return outs[i]; x -= ORE_W[i]; }
+            return outs[outs.Length - 1];
+        }
+        /// <summary>
+        /// Ghép bằng Băng Tinh Thạch (bingjingshi.lua): 4 viên cấp dưới cộng số Băng Tinh Thạch ra 1 viên cấp trên, chắc chắn, không tốn tiền,
+        /// món ra khóa; chỉ tới cấp 4
+        /// </summary>
+        public static readonly (string Out, string In, double InN, double Bang)[] COMBINE =
+        {
+            (MonPhoBan.Ttt(2), MonPhoBan.Ttt(1), 4, 1), (MonPhoBan.Llt(2), MonPhoBan.Llt(1), 4, 2),
+            (MonPhoBan.Ttt(3), MonPhoBan.Ttt(2), 4, 1), (MonPhoBan.Llt(3), MonPhoBan.Llt(2), 4, 2),
+            (MonPhoBan.Ttt(4), MonPhoBan.Ttt(3), 4, 3), (MonPhoBan.Llt(4), MonPhoBan.Llt(3), 4, 3),
+        };
+        /// <summary>
+        /// Bí Ngân Toản, Bí Ngân Chùy đổi bằng Huân chương anh hùng (cửa hàng 3029, equip_shop_exchange 30220, 30221: 4 Huân chương mỗi món), game
+        /// đổi ở Ngũ Hành Tôn Giả [Đ: server mở cửa hàng khi dùng Huân chương]
+        /// </summary>
+        public static readonly (string Id, double Hc)[] HC_TOOLS = { (MonPhoBan.BI_NGAN_TOAN, 4), (MonPhoBan.BI_NGAN_CHUY, 4) };
+        /// <summary>Dòng công dụng ở thẻ món (Shops.UseLine) của nguyên liệu vòng 3; null khi không phải</summary>
+        public static string UseLine(string id)
+        {
+            int l = MonPhoBan.LltLv(id), t = MonPhoBan.TttLv(id), o = OreOf(id);
+            if (l > 0) return $"Tinh luyện trang bị dưỡng thành {Js.Num(l)} sao ở Ngũ Hành Tôn Giả (Thành Đô): rút lại mọi thuộc tính mở khóa, xem rồi giữ mới hay giữ cũ.";
+            if (t > 0) return "Trùng luyện trang bị dưỡng thành đang tạm đóng (theo server); ghép lên cấp cao bằng Băng Tinh Thạch ở Ngũ Hành Tôn Giả.";
+            if (o >= 0) return $"Dùng (cần 1 {ItemLooks.Goods(ORES[o].Tool)?.Name}): ra 1 viên cấp 1, 2, 3, 4 theo tỉ lệ 50, 30, 15, 5%, không khóa.";
+            foreach (var h in HC_TOOLS) if (h.Id == id) return $"Tự dùng khi mở khoáng. Đổi ở Ngũ Hành Tôn Giả, mỗi món {Js.Num(h.Hc)} Huân chương anh hùng.";
+            if (id == MonPhoBan.BANG_TINH) return "Ở Ngũ Hành Tôn Giả: ghép 4 viên Luyện Lô Thiết, Tẩy Tâm Thạch cấp dưới thành 1 viên cấp trên (tới cấp 4), món ra khóa.";
+            return null;
         }
     }
 }
