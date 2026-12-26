@@ -20,32 +20,33 @@ Bảng theo dõi có ba tab: **Nhiệm vụ | Truy nã | Tổ đội {n}** ({n} 
 - **Tab Tổ đội, chưa có đội:** câu "Một mình một ngựa, không ai chia đồ, cũng không ai kéo dậy." và nút vàng **Lập đội** mở bảng ở tab Lập nhanh.
 - **Ở tab Nhiệm vụ, Truy nã:** một dải thu gọn dưới đáy bảng, mỗi đồng đội một ô phái rộng 20 kèm vạch máu 3. Người gục thì ô mờ. Chạm dải là sang tab Tổ đội. Nhờ vậy lúc nào cũng thấy máu đội.
 - Đội đủ 8 người là 7 hàng, vẫn nằm trên joystick ở màn ngang 440 điểm.
-- Bảng theo dõi gập được như cũ; khi gập vẫn giữ dải thu gọn.
+- Bảng theo dõi gập được như cũ; khi gập còn một dòng việc và dải thu gọn.
 
 ## 3. Xếp chỗ HUD
 
 Số đo là điểm CSS trên iPhone cầm dọc 440 × 956 và cầm ngang 956 × 440.
 
-**Màn dọc, từ trên xuống, dưới vùng an toàn:**
+**Màn dọc.** Chủ dự án nhắc ngày 26/12/2026: HUD che hết khung chơi, icon phải có nút hiện đủ và thu gọn. Mặc định phần trên chỉ còn hai hàng và một bảng theo dõi thu gọn, cao khoảng 150 điểm tính từ dưới vùng an toàn:
 
 | Hàng | Bên trái | Bên phải |
 |---|---|---|
-| 1 | khung người chơi và nút PK, rộng khoảng 200 | minimap 112 × 100 |
-| 2 | nút ☰ 46 × 30, khung mục tiêu 246 | (minimap) |
-| 3 | hàng icon trạng thái | tiền |
-| 4 | **bảy icon trên một hàng**, trọn bề rộng, đế 36 | |
-| 5 | chỉ khi bấm ☰: hàng bốn icon Thế Giới, Nhân Vật, Võ Công, Cài Đặt | |
-| 6 | bảng theo dõi, rộng 212, sát mép trái | |
-| 7 | hộp boss thế giới, boss sư môn, phó bản, chiến trường, xếp chồng, rộng tối đa 92% | |
+| 1 | khung người chơi và nút PK, rộng khoảng 200; icon trạng thái nối bên phải, tối đa 5, dư thì ghi "+{n}" | minimap 90 × 78 |
+| 2 | nút ☰ 46 × 30, khung mục tiêu 240 | tiền, dưới minimap |
+| 3 | bảng theo dõi thu gọn, rộng 212 | |
+| 4 | hộp boss thế giới, boss sư môn, phó bản, chiến trường, xếp chồng, rộng tối đa 92% | |
 
-- Nút ☰ thay cột menu dọc ở màn dọc; có chấm đỏ khi một trong bốn icon bên trong có chấm. Hàng 5 mở ra thì các hàng dưới lùi xuống, không đè.
+- **Nút ☰ mở và thu gọn toàn bộ icon.** Mặc định thu gọn: không icon nào nằm trên khung chơi. Bấm ☰ thì mở một khay nền tối viền vàng ngay dưới hàng 2, đủ 11 icon xếp 6 cột: Thế Giới, Nhân Vật, Võ Công, Cài Đặt, Tiểu Thế Giới, Phúc Lợi, Lôi Đài, Ngự Các, Chợ, Túi Đồ, Bản Đồ. Khay nằm trên bảng theo dõi, không đẩy phần nào.
+- Khay đóng lại khi bấm ✕, bấm ra ngoài khay, hoặc chọn một icon (mở bảng rồi khay tự đóng).
+- Nút ☰ có chấm đỏ khi bất kỳ icon nào trong khay có chấm.
+- **Bảng theo dõi thu gọn** (mặc định ở màn dọc): một dòng tên việc và tiến độ, dưới là dải đội. Bấm dòng việc thì mở đủ ba tab, bấm dải đội thì mở thẳng tab Tổ đội, bấm ⌃ thì thu lại.
 - Khung chat thu còn một dòng tin mới nhất và ô nhập; bấm mũi tên mới mở các tab và nhiều dòng.
 - Dòng trạng thái auto ("Đánh Lộ tặc cấp 25") là phần tử đầu của khung chat, luôn đứng trên tin, không đè dòng nào.
 - Cụm chiêu, ô bình, Khóa, Auto, joystick giữ nguyên.
 
-**Màn ngang:** giữ bố cục hiện tại, ba chỗ sửa:
+**Màn ngang:** giữ bố cục hiện tại, bốn chỗ sửa:
 
-- Khung mục tiêu nằm gọn giữa nút PK và icon đầu hàng, rộng 164. Hàng icon cách khung ít nhất 10. Thiếu chỗ thì khung mục tiêu hẹp lại trước (tối thiểu 120).
+- Nút ☰ 28 × 30 sát trái minimap, mở và thu gọn hàng 7 icon. Màn ngang mặc định mở; thu gọn thì còn nút ☰ kèm chấm đỏ. Lựa chọn được nhớ riêng cho màn ngang.
+- Khung mục tiêu nằm gọn giữa nút PK và icon đầu hàng, rộng 138, thiếu chỗ thì hẹp lại (tối thiểu 120).
 - Bảng theo dõi ngay dưới khung người chơi, bên phải cột menu, rộng 172.
 - Dòng trạng thái auto đứng trên khung chat như màn dọc.
 

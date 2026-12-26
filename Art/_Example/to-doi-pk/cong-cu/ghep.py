@@ -16,7 +16,7 @@ def rows(R,o,w=2400):
     c=Image.new('RGB',(w+48,sum(i.height+24 for i in ims)+24),'#1c2224');y=24
     for i in ims:c.paste(i,(24,y));y+=i.height+24
     c.save(f'{O}/{o}',quality=88)
-rows([['hdoc0','hdoc1','hdoc2']],'hud-doc.jpg');rows([['hngang0'],['hngang2']],'hud-ngang.jpg',2000)
+rows([['hdoc0','hdoc1','hdoc2']],'hud-doc.jpg');rows([['hngang2'],['hngang0']],'hud-ngang.jpg',2000)
 rows([['desk-doi','desk-moi'],['desk-lap','desk-kick'],['land-doi','land-moi','land-lap']],'to-doi-ngang.jpg');rows([['port-doi','port-moi','port-lap','port-ko']],'to-doi-doc.jpg')
 rows([['desk-pk1','desk-pk4'],['land-pk0','land-pk1','land-pk4']],'pk-ngang.jpg');rows([['port-pk0','port-pk1','port-pk4']],'pk-doc.jpg')
 h=lambda v,k:Image.open(f'/tmp/td/h-{v}-{k}.png').convert('RGB');K='vkt dhc tnt ls yenvan'.split()
