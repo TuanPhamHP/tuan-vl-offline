@@ -235,7 +235,7 @@ namespace LacKiem.Runtime
         /// tròn; 0 tường vuông góc hướng ra chiêu; 1, 2 ở tâm. Đạn có tốc độ thì bay: quạt từ người tung, vòng tỏa ra từ tâm, thẳng theo hướng.
         /// Thứ tự sinh 2, 3, 5, 6 sinh lần lượt cách nhau Gap khung (cả loạt dồn trong 4 giây). Trả true khi có dựng
         /// </summary>
-        bool Emulate(Game g, List<Jx2FxTable.Entry> l, double x, double y, double r, double dir, float share)
+        bool Emulate(Game g, List<Jx2FxTable.Entry> l, double x, double y, double r, double dir, float share, int turn = 1, int turns = 1)
         {
             bool any = false; var pl = g.Player;
             for (int i = 0; i < l.Count; i++)
@@ -245,7 +245,12 @@ namespace LacKiem.Runtime
                 bool dup = false; for (int j = 0; j < i; j++) if (l[j].Role == "fly" && l[j].Mis == en.Mis) dup = true;
                 if (dup || Get(en) == null) continue;
                 Jx2FxTable.Entry then = null; foreach (var e2 in l) if (e2.Role == "vanish" && e2.Mis == en.Mis) { then = e2; break; }
-                int n = Mathf.Clamp(Mathf.CeilToInt(Mathf.Max(1, en.Num) * share), 1, 40);
+                // Vùng theo nhịp: lượt thứ turn trong turns lượt sinh phần của nó sao cho cả vùng đúng Num viên (Vô Ảnh Ma Cổ một con cổ sống
+                // 15 giây cho cả vùng, không phải mỗi lượt một con); còn lại lấy share của Num, ít nhất một viên
+                int n = turns > 1 ? Mathf.CeilToInt((float)turn * Mathf.Max(1, en.Num) / turns) - Mathf.CeilToInt((float)(turn - 1) * Mathf.Max(1, en.Num) / turns)
+                                  : Mathf.CeilToInt(Mathf.Max(1, en.Num) * share);
+                n = Mathf.Clamp(n, 0, 40);
+                if (n == 0) { any = true; continue; }
                 bool seq = en.Gap > 0 && (en.Order == 2 || en.Order == 3 || en.Order == 5 || en.Order == 6);
                 float gap = seq ? Mathf.Min(en.Gap / 18f, 4f / n) : 0;
                 bool moving = en.Speed >= EMU_MOVE;
@@ -370,13 +375,15 @@ namespace LacKiem.Runtime
             return null;
         }
         /// <summary>
-        /// Hệ số cỡ mọi hiệu ứng JX2 so với cỡ gốc, và hệ số dày thêm của hiệu ứng đạn bay (chủ dự án 22/12/2026). Vùng trúng của đạn
-        /// nhân theo Skills.PROJ_HIT_K, đổi cỡ hình thì xem lại hệ số đó.
+        /// Hệ số cỡ mọi hiệu ứng JX2 so với cỡ gốc (chủ dự án 22/12/2026). Vùng trúng của đạn nhân theo Skills.PROJ_HIT_K, đổi cỡ hình
+        /// thì xem lại hệ số đó. Đạn bay không dày thêm nữa (chủ dự án bỏ hệ số dày gấp đôi ngày 26/12/2026)
         /// </summary>
-        public const float SIZE = (float)LacKiem.Data.Skills.FX_SCALE, THICK = 2f;
+        public const float SIZE = (float)LacKiem.Data.Skills.FX_SCALE;
         static readonly string[] ZONE_ROLES = { "target", "hit", "vanish", "persist", "burst" };
         /// <summary>Lúc (theo clock) phát lại hiệu ứng kế tiếp của từng vùng theo nhịp (Zone.Id)</summary>
         readonly Dictionary<double, float> zoneNext = new Dictionary<double, float>();
+        /// <summary>Số lượt đã phát của từng vùng (chia số viên đạn dựng lại theo lượt)</summary>
+        readonly Dictionary<double, int> zoneTurn = new Dictionary<double, int>();
 
         /* ---------- Phát ---------- */
 
@@ -395,8 +402,8 @@ namespace LacKiem.Runtime
             public double FollowId;
             /// <summary>Đạn đang bám (Id), 0 là không</summary>
             public double Proj; public Vector2 Sim; public bool Seen;
-            /// <summary>Hiệu ứng đạn bay (vai "fly"): nằm theo hướng bay; Thick: đạn của chiêu bắn (tên, ám khí) thì dày thêm THICK lần</summary>
-            public bool Fly, Thick;
+            /// <summary>Hiệu ứng đạn bay (vai "fly"): nằm theo hướng bay</summary>
+            public bool Fly;
             /// <summary>Bẫy đang bám (Zone.Id), 0 là không</summary>
             public double Zone;
             /// <summary>Xương gắn theo SFXPos (đầu, tay, vũ khí, ngực của người chơi); null là đặt ở chân</summary>
@@ -456,8 +463,6 @@ namespace LacKiem.Runtime
             lv.T = 0; lv.Loop = loop; lv.Life = life; lv.X = x; lv.Y = y; lv.Yaw = yaw; lv.FollowPlayer = follow; lv.Up = 0; lv.FollowId = 0;
             lv.Bone = null; lv.CastLoop = null; lv.Vx = lv.Vy = 0; lv.Vz = 0; lv.Pitch = 0; lv.Then = null;
             lv.Proj = proj != null ? proj.Id : 0; lv.Seen = true; lv.Fly = proj != null; lv.Zone = 0;
-            // Đầu sói của xung kích (lưới 3D) không phải mũi tên: chỉ to gấp đôi như mọi hiệu ứng, không dày thêm
-            lv.Thick = proj != null && proj.Skill?.Kind == "bolt";
             if (proj != null) { lv.Sim = new Vector2((float)proj.X, (float)proj.Y); byProj[proj.Id] = lv; }
             lives.Add(lv);
             Pose(lv);
@@ -502,7 +507,7 @@ namespace LacKiem.Runtime
         void ClearAll()
         {
             for (int i = lives.Count - 1; i >= 0; i--) Kill(i);
-            queue.Clear(); actorQ.Clear(); pend.Clear(); shots.Clear(); hero = null; bones.Clear(); boneHero = null; zoneNext.Clear(); castSkill = null;
+            queue.Clear(); actorQ.Clear(); pend.Clear(); shots.Clear(); hero = null; bones.Clear(); boneHero = null; zoneNext.Clear(); zoneTurn.Clear(); castSkill = null;
         }
 
         void OnDestroy()
@@ -532,7 +537,7 @@ namespace LacKiem.Runtime
                 var fx = Get(en);
                 if (fx == null) continue;
                 bool persist = en.Role == "persist", hold = en.Delay < 0 && en.Role == "burst";
-                float life = hold ? (float)Math.Max(Math.Max(fx.Duration * 0.001, pl.CastDur + 0.1), StanceDur(castSkill)) : persist ? Mathf.Clamp(fx.Duration * 0.002f, 1.5f, 3f) : 0;
+                float life = hold ? (float)Math.Max(fx.Duration * 0.001, pl.CastDur + 0.1) : persist ? Mathf.Clamp(fx.Duration * 0.002f, 1.5f, 3f) : 0;
                 var nl = Spawn(fx, pl.X, pl.Y, Iso.Yaw(pl.Dir), persist || hold, life, null, en.Pos != 0);
                 if (nl == null) continue;
                 nl.Bone = BoneOf(g, en.Pos);
@@ -560,8 +565,14 @@ namespace LacKiem.Runtime
                 var fx = Get(pd.E); if (fx == null) continue;
                 var nl = Spawn(fx, pd.X, pd.Y, pd.Yaw, pd.Life * 1000 > fx.Duration, pd.Life, null);
                 if (nl == null) continue;
-                if (pd.Life * 1000 <= fx.Duration) { nl.Loop = true; nl.Life = fx.Duration * 0.001f; } // đạn sống ngắn hơn hình: hình phát trọn một lượt
                 nl.Up = pd.Up; nl.Vz = pd.Vz; nl.Pitch = pd.Pitch; nl.Then = pd.Then; nl.Fly = pd.Moving;
+                // Đạn đứng yên sống ngắn hơn hình bay (đòn cận chiến JX2 là đạn 2 khung): hình bay phát trọn một lượt, hiệu ứng tan ra đúng lúc
+                // đạn hết đời (Life), không chờ hình bay hết
+                if (!pd.Moving && pd.Life * 1000 <= fx.Duration)
+                {
+                    nl.Loop = true; nl.Life = fx.Duration * 0.001f; nl.Then = null;
+                    if (pd.Then != null) pend.Add(new Pend { At = clock + pd.Life, E = pd.Then, X = pd.X, Y = pd.Y, Yaw = pd.Yaw, Up = pd.Up });
+                }
                 if (pd.Moving) { nl.Vx = pd.Vx; nl.Vy = pd.Vy; nl.Life = pd.Life; }
             }
 
@@ -654,8 +665,9 @@ namespace LacKiem.Runtime
                     bool follow = z.Follow.HasValue;
                     double zx = follow ? pl.X : z.X, zy = follow ? pl.Y : z.Y;
                     // Số lượt phát của vùng (thời gian vùng chia nhịp phát, nhịp phát ít nhất 0,5 giây)
-                    float turns = Mathf.Max(1, (float)(z.Dur / Math.Max(0.5, z.Every)));
-                    bool emu = !LoreShoots(z.Skill) && Emulate(g, l, zx, zy, z.R, pl.Dir, 1f / turns);
+                    int turns = Mathf.Max(1, Mathf.RoundToInt((float)(z.Dur / Math.Max(0.5, z.Every))));
+                    int turn = zoneTurn.TryGetValue(z.Id, out int tn) ? tn + 1 : 1; zoneTurn[z.Id] = turn;
+                    bool emu = !LoreShoots(z.Skill) && Emulate(g, l, zx, zy, z.R, pl.Dir, 1f / turns, Math.Min(turn, turns), turns);
                     Jx2FxTable.Entry pick = null;
                     foreach (string role in emu ? CENTER_ROLES : ZONE_ROLES)
                     {
@@ -665,9 +677,9 @@ namespace LacKiem.Runtime
                     var fx = pick != null ? Get(pick) : null;
                     if (fx != null) Spawn(fx, zx, zy, Iso.Yaw(pl.Dir), false, 0, null, follow);
                 }
-                if (zoneNext.Count > 64) zoneNext.Clear();
+                if (zoneNext.Count > 64) { zoneNext.Clear(); zoneTurn.Clear(); }
             }
-            else if (zoneNext.Count > 0) zoneNext.Clear();
+            else if (zoneNext.Count > 0) { zoneNext.Clear(); zoneTurn.Clear(); }
 
             float tdt = dt;
             for (int i = lives.Count - 1; i >= 0; i--)
@@ -676,7 +688,7 @@ namespace LacKiem.Runtime
                 lv.T += tdt * 1000;
                 bool done = lv.Proj != 0 || lv.Zone != 0 ? !lv.Seen : lv.Loop ? lv.T >= lv.Life * 1000 : lv.T >= lv.Fx.Duration;
                 // Lặp suốt lúc ra chiêu: người chơi thôi ra chiêu đó (xong, bị ngắt) thì tan
-                if (!done && lv.CastLoop != null && lv.T > 200 && (pl.State != "cast" || castSkill != lv.CastLoop) && !HasBuff(pl, lv.CastLoop)) done = true;
+                if (lv.CastLoop != null) done = lv.T > 60000 || (lv.T > 200 && !Holding(g, lv.CastLoop));
                 if (done)
                 {
                     var then = lv.Then; double tx = lv.X, ty = lv.Y; float tyaw = lv.Yaw;
@@ -696,15 +708,19 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>
-        /// Thế đứng kèm chiêu tấn công (Kỳ Môn Thuẫn: JX2 là một động tác 10,5 giây, lõi là đòn 0,3 giây cộng thế đứng 10 giây): thời gian thế
-        /// đứng để hiệu ứng lặp suốt lúc ra chiêu kéo tới hết thế; 0 khi chiêu không có thế đứng
+        /// Người chơi còn đang "ra chiêu" skill theo nghĩa động tác dài của JX2: đang ở trạng thái ra chiêu đó; hoặc còn vùng theo nhịp của chiêu
+        /// (Như Lai Thần Chưởng, Ngũ Lôi Chính Pháp Phù: JX2 là một động tác 6–10 giây, lõi là đòn ngắn cộng vùng theo nhịp); hoặc còn thế đứng
+        /// bắn loạt (Kỳ Môn Thuẫn, SkillDef.Volley: JX2 động tác 10,5 giây, lõi là đòn 0,3 giây cộng thế đứng 10 giây)
         /// </summary>
-        static float StanceDur(string skill)
+        bool Holding(Game g, string skill)
         {
-            var sd = skill != null ? LacKiem.Data.Skills.SKILL[skill] : null;
-            return sd?.Buff != null && sd.Kind != "buff" && sd.Kind != "heal" ? (float)sd.Buff.Dur : 0;
+            var pl = g.Player;
+            if (pl.State == "cast" && castSkill == skill) return true;
+            foreach (var z in g.Zones) if (z.Skill != null && z.Skill.Id == skill && z.Owner == pl.Id && !z.Trap && z.T <= z.Dur) return true;
+            var sd = LacKiem.Data.Skills.SKILL[skill];
+            if (sd != null && Tr(sd.Volley)) { var bs = pl.Buffs; if (bs != null) for (int i = 0; i < bs.Count; i++) if (bs[i].Id == skill) return true; }
+            return false;
         }
-        static bool HasBuff(Actor a, string id) { var bs = a.Buffs; if (bs != null) for (int i = 0; i < bs.Count; i++) if (bs[i].Id == id) return StanceDur(id) > 0; return false; }
 
         /* ---------- Điểm gắn (SFXPos) ---------- */
 
@@ -779,8 +795,9 @@ namespace LacKiem.Runtime
             // Gắn xương (SFXPos đầu, tay, vũ khí, ngực): gốc hiệu ứng ở đúng chỗ xương, hướng vẫn theo hướng mặt
             var at = lv.Bone != null && lv.Bone.gameObject.activeInHierarchy ? lv.Bone.position : w + Iso.Tilt * (Vector3.up * (lv.Up * 100 * unit));
             root.SetPositionAndRotation(at, facing);
-            // Chủ dự án 22/12/2026: hiệu ứng gốc to gấp đôi; đạn bay dày gấp đôi nữa (bề ngang và bề dày, không đổi chiều dài theo hướng bay)
-            root.localScale = lv.Thick ? new Vector3(unit * SIZE * THICK, unit * SIZE, unit * SIZE * THICK) : Vector3.one * (unit * SIZE);
+            // Chủ dự án 22/12/2026: hiệu ứng gốc to gấp đôi. Đạn bay (tên, ám khí) từng dày thêm gấp đôi nữa làm nón đuôi tên thành cột sáng
+            // to gấp bốn JX2; chủ dự án bỏ phần dày thêm ngày 26/12/2026 (docs/thiet-ke/hieu-ung-chieu-jx2.md nhóm F), mọi hiệu ứng đều SIZE
+            root.localScale = Vector3.one * (unit * SIZE);
             PoseElems(fx, lv.Parts, ms, mpb, Iso.Order(lv.X, lv.Y, 9), Quaternion.identity);
         }
 
