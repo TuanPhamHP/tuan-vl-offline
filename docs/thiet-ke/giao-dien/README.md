@@ -23,6 +23,7 @@ Chốt với chủ dự án ngày 16/12/2026. Thư mục này là nguồn chuẩ
 | [to-doi.md](to-doi.md) | Bảng Tổ Đội (đội của tôi, mời người, lập nhanh), tab Tổ đội trên HUD, xếp lại HUD màn dọc và ngang cho hết đè nhau, icon chat và bảng Trò Chuyện toàn màn hình | Thiết kế 26/12, chưa code |
 | [chien-dau-pk.md](chien-dau-pk.md) | Bảng Chiến Đấu (PK), năm icon chế độ, câu chữ | Thiết kế 26/12, chưa code |
 | [da-quy.md](da-quy.md) | Đá quý: lời dẫn bốn loại đá, hội thoại Hoàn Nhan Hy Y (khảm, ghép, rương), dòng lỗ trên thẻ đồ | Chờ duyệt, viết 26/12 |
+| [kinh-mach.md](kinh-mach.md) | Kinh mạch: bảng đồ thị 66 huyệt, hội thoại Nhạc Bất Quần (đột phá, ghép), tên và lời dẫn sáu món, câu báo toàn server | Chờ duyệt, viết 26/12 |
 
 Đọc cùng: [../trang-bi.md](../trang-bi.md) (hệ thống trang bị), [../the-gioi.md](../the-gioi.md) (lore, giọng điệu ở mục 1, hình ảnh ở mục 9), [../kinh-te.md](../kinh-te.md) (cửa hàng, dược phẩm), [../vo-cong.md](../vo-cong.md) (chiêu, ngũ hành).
 

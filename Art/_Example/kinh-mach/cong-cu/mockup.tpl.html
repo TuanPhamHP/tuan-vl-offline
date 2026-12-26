@@ -1,0 +1,172 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>Kinh mạch</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>/*FONT*/
+/*NPC*/
+/* ---------- khung bảng lớn (Themed) ---------- */
+.bang{position:absolute;background:linear-gradient(180deg,#0b1519,#05090b);border:1px solid #2b4048;display:flex;flex-direction:column;overflow:hidden;color:#c3ced3}
+.gc{position:absolute;width:18px;height:18px;border:2px solid #c9953a;pointer-events:none;z-index:5}.gc.a{left:4px;top:4px;border-right:0;border-bottom:0}.gc.c{left:4px;bottom:4px;border-right:0;border-top:0}.gc.e{right:4px;bottom:4px;border-left:0;border-top:0}
+.hd{flex:none;height:44px;display:flex;align-items:center;padding:0 8px 0 18px;border-bottom:1px solid #22343b;background:linear-gradient(180deg,#0f1d22,#0a1418)}.hd h3{font-size:20px;font-weight:600;color:#f6e7bf;letter-spacing:.03em}.hd .an{margin-left:auto;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}.hd .an i{width:34px;height:34px;background:center/contain no-repeat}
+.in{flex:1;min-height:0;display:flex;gap:10px;padding:8px 10px 10px}
+.trai2{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.do2{position:relative;flex:1;min-height:0;border:1px solid #2f5a63;overflow:hidden;background:#04202b}
+.do2>.nen{position:absolute;inset:0;background:linear-gradient(#02101a66,#02101a66),var(--nen) center/100% 100%}
+.do2 svg{position:absolute;inset:0;width:100%;height:100%}
+/* huyệt */
+.hu{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);cursor:pointer;color:var(--c)}
+.hu i{position:absolute;inset:15%;background:var(--at) 0 0/1100% 1200%}.hu .vg{overflow:visible;position:absolute;inset:0}
+.hu.mo i{filter:drop-shadow(0 0 3px var(--c))}.hu.duoc::before{content:'';position:absolute;inset:-5px;border-radius:50%;background:radial-gradient(circle,transparent 58%,var(--c) 66%,transparent 72%);opacity:.75}
+.hu.duoc::after{content:'';position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:#8fe07a;border:2px solid #06222c;z-index:3}
+.hu.chon::before{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid #fff3c4;box-shadow:0 0 10px #ffe6a8;background:none;opacity:1}
+.hu b{position:absolute;right:-4px;bottom:-5px;min-width:15px;text-align:center;font:700 13px/15px Oswald;color:#fff;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 2px #000}
+.hu u{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:3px;white-space:nowrap;text-decoration:none;font:600 13px/15px Oswald;color:#b8cdd2;text-shadow:0 1px 2px #000;background:#04222dd9;padding:0 4px;border-radius:3px;z-index:2}.hu.mo u{color:var(--c)}.hu.chon u{color:#fff3c4}
+.hu .xk{position:absolute;left:-3px;top:-4px;width:16px;height:16px;border-radius:50%;background:#7c1f1a;border:1px solid #ffb09a;color:#fff;font:700 11px/14px Oswald;text-align:center;z-index:3}
+.bm{position:absolute;transform:translate(-50%,-50%);cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap;color:var(--c);font:600 13.5px/16px Oswald;text-shadow:0 0 4px #001,0 1px 2px #000}.bm small{display:block;color:#d6e6ea;font-size:13px}.bm i{width:30px;height:30px;background:center/contain no-repeat}
+.bm.on{text-decoration:underline;text-underline-offset:4px}
+/* tâm: người ngồi thiền, sáu hạt cảnh giới */
+.tamt{position:absolute;transform:translate(-50%,-50%);cursor:pointer}.tamt>i{position:absolute;inset:0;border-radius:50%;background:var(--thien) center/100%;box-shadow:0 0 0 2px #7fd6e0,0 0 0 7px #11414c,0 0 0 8px #7fd6e088,0 0 26px 6px var(--cg)}
+.tamt.cao>i{background-image:var(--thien2)}.tamt.k>i{filter:grayscale(1) brightness(.5)}
+.hat{position:absolute;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 36% 26%,#ffffffd9,transparent 26%),radial-gradient(circle at 50% 40%,var(--h),color-mix(in srgb,var(--h) 25%,#000) 92%);box-shadow:0 0 0 1px #0009}.hat.t{filter:grayscale(.9) brightness(.42)}.hat.n{box-shadow:0 0 0 2px #fff3c4,0 0 14px var(--h)}
+.bien{position:absolute;left:50%;top:100%;transform:translate(-50%,-4px);background:#0a2a36;border:1.5px solid #58c7d6;padding:2px 14px;font:600 16px/22px Oswald;color:var(--cg);white-space:nowrap;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%)}
+/* cột phải */
+.phai{flex:none;width:300px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.tt2{flex:none;padding:0 2px}.tt2 h4{font-size:17px;line-height:22px;color:var(--cg);font-weight:600;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.tt2 h4 small{font-size:13px;color:#93a3ab;font-weight:600}
+.thanh{height:12px;border:1px solid #3a525b;background:#071014;display:flex;margin:4px 0 5px}.thanh i{height:100%;background:linear-gradient(#ffe08a,#c9862a)}.thanh u{height:100%;background:linear-gradient(#8fdcff,#2a7fd0)}
+.cs{display:flex;justify-content:space-between;gap:8px;font-size:13px;line-height:17px;color:#93a3ab}.cs b{color:#f2f6f7;font-weight:600}.cs .d::before,.cs .k::before{content:'';display:inline-block;width:8px;height:8px;margin-right:5px;background:#e0a63e}.cs .k::before{background:#4fa8ea}
+.the2{flex:1;min-height:0;display:flex;flex-direction:column;border:1px solid #2c4048;background:#0a1418}
+.cu2{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:10px 12px 6px}
+.td{display:flex;gap:10px;align-items:center;margin-bottom:8px}.td .hu{position:relative;margin:0;flex:none;--s:54px;cursor:default}.td .hu::before,.td .hu::after{display:none}.td h5{font-size:19px;line-height:23px;color:var(--c);font-weight:600}.td small{font-size:13px;color:#93a3ab}
+.dan{font-size:13.5px;line-height:18px;color:#d8c08a;margin:0 0 7px}.hep .at{padding:4px 0}.hep .at p{line-height:17px}.hep .sm{padding:3px 0}.hep .dan{font-size:13px;line-height:16px;margin-bottom:5px}.pc .dan{font-size:15px;line-height:20px}
+.at{border-top:1px solid #1d2a30;padding:6px 0}.at p{font-size:14px;line-height:19px;display:grid;grid-template-columns:50px 1fr;gap:6px;color:#c3ced3}.at p>span{color:#93a3ab;font-size:13px}.at .ke{color:#8fe07a}.at .ke>span{color:#8fe07a}.at em{font-style:normal;color:#7f8e95;font-size:13px}
+.ly{font-size:13.5px;line-height:18px;color:#ff8a7a;padding-top:6px;border-top:1px solid #1d2a30}.ly a{display:inline-block;color:#ffe6a8;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:5px 2px}
+.nh2{font-size:13.5px;line-height:18px;color:#a9b7bd}.nh2 b{color:#ffe6a8}
+.kq2{padding:7px 0 2px;font-size:14px;line-height:19px}.kq2.do{color:#ff8a7a}.kq2.tot{color:#8fe07a}
+.ch2{flex:none;border-top:1px solid #1d2a30;padding:8px 8px 6px 12px;display:flex;align-items:center;gap:8px}.ch2 .gia{flex:1;min-width:0;display:flex;gap:8px;align-items:flex-start}
+.ov{width:62px;text-align:center;font-size:12.5px;line-height:15px;color:#a9b7bd}.ov .o{width:46px;height:46px;margin:0 auto 3px}.ov.th,.ov .th{color:#ff8a7a}
+.o{flex:none;display:block;position:relative;border:1px solid var(--q,#3a525b);border-radius:4px;background:#0b0807 center/86% no-repeat}.o u{position:absolute;right:3px;bottom:-2px;font:700 13px/18px Oswald;text-decoration:none;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 1px 2px #000;white-space:nowrap}.o u.th{color:#ff8a7a}
+.tl2{font:700 20px/22px Oswald;color:#ffcf6a;text-align:center;min-width:46px}.tl2 small{display:block;font:600 12.5px/14px Oswald;color:#93a3ab}
+.anb{cursor:pointer;width:78px;flex:none;min-height:70px;text-align:center;font-size:13.5px;line-height:1.2;color:#f6ead0;font-weight:700}.anb i{display:block;width:50px;height:50px;margin:0 auto 2px;background:center/contain no-repeat}.anb.mo{opacity:.45}.anb:active i{transform:scale(.94)}.anb.hoi{color:#ff8a7a}
+.bcg{width:100%;border-collapse:collapse;font-size:13.5px}.bcg th{font-weight:600;color:#93a3ab;font-size:13px;text-align:right;padding-bottom:4px}.bcg th:first-child,.bcg td:first-child{text-align:left}.bcg td{text-align:right;padding:4px 0;border-top:1px solid #1d2a30;color:#a9b7bd}.bcg tr.n td{color:#fff}.bcg tr.n td:first-child,.bcg tr.d td:first-child{color:var(--h)}.bcg .hat{position:static;display:inline-block;transform:none;width:14px;height:14px;margin-right:7px;vertical-align:-2px}
+.sm{display:flex;justify-content:space-between;font-size:14px;line-height:19px;padding:5px 0;border-top:1px solid #1d2a30;color:#a9b7bd;gap:10px}.sm b{color:#f2f6f7;font-weight:600;text-align:right}
+/* tab mạch: màn nhỏ, cầm dọc */
+.tm{flex:none;display:flex;gap:4px}.tm a{flex:1;min-width:0;cursor:pointer;height:42px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:14px;line-height:16px;color:var(--c,#c3ced3);background:#0d191d;border:1px solid #2c4048}.tm a small{font-size:12.5px;color:#93a3ab}.tm a.on{border-color:var(--c,#c9953a);background:linear-gradient(0deg,color-mix(in srgb,var(--c,#ffd35a) 26%,transparent),#0d191d)}
+.hep .phai{width:264px;gap:6px}.hep .in{padding:6px 8px 8px;gap:8px}.hep .cu2{padding:7px 10px 4px}.hep .td{margin-bottom:5px}.hep .td .hu{--s:46px}.hep .td h5{font-size:17px;line-height:20px}.hep .hd{height:38px}.hep .hd .an{height:38px}.hep .hd .an i{width:30px;height:30px}.hep .ov{width:54px}.hep .ov .o{width:40px;height:40px}.hep .ch2{padding:6px 4px 4px 8px;gap:4px}.hep .anb{width:70px;min-height:62px}.hep .anb i{width:44px;height:44px}.hep .bcg td{padding:2px 0}
+.doc .in{flex-direction:column}.doc .trai2{flex:1 1 0}.doc .phai{display:contents}.doc .tt2{order:-1;padding-left:92px;position:relative;min-height:84px}.doc .the2{flex:0 0 372px}.doc .tt2 .tn{position:absolute;left:4px;top:2px;width:78px;height:78px}
+.pc .hd{height:52px}.pc .hd h3{font-size:24px}.pc .hd .an{width:auto;padding-right:8px;display:flex;align-items:center;gap:6px;font-size:14px;color:#e6dccb}.pc .phai{width:330px}.pc .at p,.pc .nh2,.pc .ly{font-size:15px;line-height:20px}
+/* ---------- hội thoại ---------- */
+.than{overflow-y:auto;scrollbar-width:none}
+.khu{position:relative;padding:10px 16px;min-width:0}.khu::before{content:'';position:absolute;inset:0;border:14px solid transparent;border-image:var(--hang) 46 fill/14px stretch}.khu>*{position:relative}
+.loi{font-size:15px;color:#efe6d4;padding:2px 20px;min-height:22px}.loi.tot{color:#8fe07a}.loi.do{color:#ff8a7a}
+.hai{display:flex;gap:6px;align-items:stretch}.hai .khu:first-child{flex:1}.hai .gp{flex:none;width:300px}
+.khu h5{font-size:16px;line-height:21px;color:#ffe6a8;display:flex;gap:9px;align-items:center;font-weight:600}.khu h5 .hat{position:static;transform:none;width:24px;height:24px;flex:none}.khu h5 .mui{color:#c9a24a;font-size:20px}
+.duoc2{display:flex;flex-wrap:wrap;gap:0 16px;font-size:13.5px;line-height:19px;color:#bfb4a0;margin:3px 0 7px}.duoc2 b{color:#8fe07a;font-weight:600}
+.can{display:flex;gap:10px;align-items:flex-end}.can .l{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px 6px;align-items:flex-start}.can .ov{width:74px;color:#cfc3ae}.can .ov .o{width:50px;height:50px;border-color:var(--q,#6a5433)}
+.dk{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px;line-height:19px}.dk span::before{content:'';display:inline-block;width:9px;height:9px;transform:rotate(45deg);margin-right:8px;background:#8fe07a}.dk .x{color:#ff8a7a}.dk .x::before{background:none;border:1.5px solid #ff8a7a}
+.gp .can{align-items:center;justify-content:space-between}.gp .ct{display:flex;align-items:center;gap:7px}.gp .ct .ov{width:62px}.gp .mui{color:#c9a24a;font-size:24px;padding-bottom:18px}.gp .an3{display:flex}.gp .anb{width:66px}.gp p{font-size:13.5px;line-height:18px;color:#bfb4a0}
+.gp .dong2{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.o1{cursor:pointer}
+.hep .hai .gp{width:278px}.hep .gp .ct{gap:4px}.hep .gp .ct .ov{width:52px}.hep .khu.gp .anb{width:58px;font-size:13px}.hep .khu{padding:8px 12px}.hep .can .ov{width:64px}.hep .can .ov .o{width:44px;height:44px}.hep .khu .anb{width:66px}.hep .khu h5{font-size:15px}
+.doc .hai{flex-direction:column}.doc .hai .gp{width:auto}.doc .gp .dong2{margin-top:0}
+</style><body><div id="thanh"></div><div id="vo"><div id="khung"></div></div><script>
+const I=/*IMG*/,DATA=/*DATA*/,NOI=/*NOI*/;
+/*CHU*/
+const RS=document.documentElement.style;for(const[k,v]of Object.entries({mep:'mep_tam',quai:'quai_keo',hang:'nen_hang',khung:'khung_chan_dung',at:'huyet',nen:'nen_sao',thien:'thien_1',thien2:'thien_2'}))RS.setProperty('--'+k,`url(${I[v]})`);
+const u=new URLSearchParams(location.search),tinh=u.has('man'),$=c=>document.querySelector(c),$$=c=>[...document.querySelectorAll(c)],f=n=>Math.round(n).toLocaleString('vi');
+const ids=Object.keys(DATA).map(Number),LAST=[13,36,51,65],XUNG=[19,23,27],TRAN=[0,150,300,450,600,750,900].map(x=>x*1e3),TN=[999,1200,1400,1600,1800,2000,2200],TL=[0,100,100,100,20,20,10],VL=[0,0,0,0,['dong',3],['ngan',3],['ngan',6]];
+const UP=[0,[80,0,1e6,{bccau:1}],[90,0,1e9,{sam:5,bctien:5}],[90,0,1.5e9,{dong:10,bccau:10,manh:10}],[90,6,1.5e9,{dong:20,boi:10,tulinh:10}],[90,6,0,{cang:20,kim:20}],[90,6,0,{cang:40,kim:40}]];
+const Q={dong:2,ngan:3,boi:1,quy:2,tulinh:2,dichcan:3,sam:3,manh:3,bccau:1,bctien:2,cang:2,kim:2},QC=['#b9b5cf','#53e08c','#4fb2ff','#bc72ff','#ffc94d'];
+// Đường đi mẫu: mở lần lượt theo luật
+const N0=[1,5,6,7,11,12,14,16,17,66,13],N1=[8,10,18,15,9],D0=[2,23,24,25,21,22,30,29,31,32,33],DOI=[3,37,38,39,40,43,45,47],X0=[4,52,53,54,55,58];
+const dung=(...c)=>{const L={};for(const[n,ds]of c)for(let l=1;l<=n;l++)for(const i of ds)L[i]=Math.max(L[i]||0,l);return L};
+const mon0={dong:7,ngan:4,dichcan:2,boi:18,tulinh:3,sam:12,bccau:30,manh:64,bctien:2,cang:9,kim:23};
+const L3=()=>dung([2,[...N0,...N1]],[1,D0],[1,DOI],[1,X0]),L4=()=>dung([3,[...N0,...N1]],[2,D0],[1,DOI],[1,X0]);
+const CANH={
+ xem:{t:'Bảng: mở được ngay',cg:3,L:L3,kh:36500,sel:34,tl:432},
+ thieu:{t:'Bảng: thiếu huyệt trước',cg:3,L:L3,kh:36500,sel:50,tl:432},
+ xung:{t:'Bảng: huyệt tương xung',cg:3,L:L3,kh:36500,sel:27,tl:432},
+ tang4:{t:'Bảng: tầng 4 có tỉ lệ',cg:4,L:L4,kh:42000,sel:5,tl:120,up:[1]},
+ hut:{t:'Bảng: vừa đả thông hụt',cg:4,L:L4,kh:42000,sel:5,tl:120,up:[1],hut:1},
+ tay:{t:'Bảng: tẩy mạch',cg:3,L:L3,kh:36500,sel:'m0',tl:432,hoi:1},
+ canh:{t:'Bảng: xem cảnh giới',cg:3,L:L3,kh:36500,sel:'cg',tl:432},
+ chua:{t:'Bảng: chưa có cảnh giới',cg:0,L:()=>({}),kh:0,sel:'cg',tl:0},
+ hoang:{t:'Bảng: Võ Hoàng, tranh cao cấp',cg:5,L:L4,kh:42000,sel:14,tl:120},
+ npdu:{t:'Nhạc Bất Quần: đủ để đột phá',np:1,cg:2,L:()=>dung([2,N0],[1,D0]),kh:21000,lv:96,ts:1,xp:21.6e6,mon:{dong:14}},
+ npcap:{t:'Nhạc Bất Quần: lần đầu, chưa đủ cấp',np:1,cg:0,L:()=>({}),kh:0,lv:72,ts:0,xp:9e4,mon:{dong:0,ngan:0,bccau:3}},
+ npthieu:{t:'Nhạc Bất Quần: chưa đủ trùng sinh',np:1,cg:3,L:L3,kh:36500,lv:93,ts:2,xp:2.2e6,mon:{dong:14}},
+ npthanh:{t:'Nhạc Bất Quần: lên Võ Thánh',np:1,cg:5,L:()=>{const L=dung([5,N0],[5,D0],[4,DOI],[3,X0]);Object.assign(L,{34:5,36:5,51:4,65:3});return L},kh:21000,lv:97,ts:6,xp:9e6,mon:{cang:40,kim:33}},
+ nphet:{t:'Nhạc Bất Quần: hết bậc',np:1,cg:6,L:L4,kh:0,lv:97,ts:7,xp:0,mon:{}}};
+const MAN={ngang:{w:1195,h:550,den:77.5,day:26},nho:{w:834,h:469,den:0,day:26,cls:'hep'},doc:{w:550,h:1040,den:0,day:26,cls:'doc'},pc:{w:2000,h:1125,den:0,day:8,rong:1040,cls:'pc'}};
+let man=u.get('man')||(innerHeight>innerWidth*1.15?'doc':'ngang'),canh=u.get('canh')||'xem',S,sel,ca,bao,hoi,nbao,nhut=0;
+const lv=i=>S.L[i]||0,ten=i=>DATA[i].n,mc=i=>typeof i=='number'?DATA[i].m:i[0]=='m'?+i[1]:0;
+const dd=m=>ids.reduce((s,i)=>s+(m==null||DATA[i].m==m?DATA[i].q*lv(i):0),0),XP=(r,l)=>Math.round(UP[r][2]/5e6*500*l),co=k=>S.mon[k]||0;
+function dat(k){canh=k;const c=CANH[k];S={cg:c.cg,L:c.L(),kh:c.kh,tl:c.tl,lv:c.lv||93,ts:c.ts??2,xp:c.xp||0,tien:c.np?4.2e5:0,mon:{...mon0,...c.mon}};for(const i of c.up||[])S.L[i]=4;sel=c.sel||'cg';ca=0;bao=nbao=null;hoi=c.hoi||0;
+ if(c.hut){S.kh-=1000;S.mon.dong-=3;bao=[hutChu(5,4,'dong',3,0),'do']}}
+const hutChu=(i,l,m,n,k)=>`Đả thông hụt: mất ${f(DATA[i].q)} chân khí, ${n} ${MON[m]}. ${HUT[k]}`;
+// Lý do chưa đả thông được: [chữ, các huyệt cần chạm tới]
+function viSao(i){const n=DATA[i],l=lv(i)+1;
+ if(S.cg<1)return['Chưa có cảnh giới, gặp Nhạc Bất Quần ở Hoa Sơn để đột phá.'];if(l>6)return['het'];
+ if(S.cg<l)return[`Cần cảnh giới ${CG[l]} mới đả thông tầng ${l}.`];
+ if(i<=4){const z=LAST[n.m];if(l>1&&lv(z)<l-1)return[`Cần đạt tầng ${l-1} trước:`,[z]]}else if(!n.p.some(p=>lv(p)>=l))return[`Cần ${n.p.length>1?'một huyệt ':''}đạt tầng ${l} trước:`,n.p];
+ if(XUNG.includes(i)){const o=XUNG.find(o=>o!=i&&lv(o));if(o)return[`${n.n} tương xung với huyệt đã mở:`,[o],1]}
+ if(S.kh<n.q)return[`Khí Hải thiếu ${f(n.q-S.kh)} chân khí.`];if(dd()+n.q>TRAN[S.cg])return[`Đan Điền đã gần đầy trần ${f(TRAN[S.cg])} của cảnh giới ${CG[S.cg]}.`];
+ const v=VL[l];if(v&&co(v[0])<v[1])return[`Thiếu ${v[1]-co(v[0])} ${MON[v[0]]} cho một lần thử.`];return null}
+const vong=(l,cg)=>{let s='';for(let k=0;k<6;k++){const a=(k*60-90+6)*Math.PI/180,b=(k*60-90+54)*Math.PI/180,P=t=>`${(50+47*Math.cos(t)).toFixed(1)} ${(50+47*Math.sin(t)).toFixed(1)}`;s+=`<path d="M${P(a)}A47 47 0 0 1 ${P(b)}" fill="none" stroke="${k<l?'currentColor':k<cg?'#6d8a92':'#24414a'}" stroke-width="${k<l?9:5}"/>`}return`<svg class="vg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#041a23" opacity=".88"/>${s}</svg>`};
+const hu=(i,x)=>{const l=lv(i),w=viSao(i),k=i-1,xk=w&&w[2],t=x.tn?`<u>${ten(i)}</u>`:'';return`<div class="hu ${l?'mo':''} ${!w?'duoc':''} ${sel===i&&!x.the?'chon':''}" ${x.the?'':`data-l="h${i}"`} style="--c:${MM[DATA[i].m]};${x.st||''}">${vong(l,S.cg)}<i style="background-position:${k%11*10}% ${((k/11|0)+(l?6:0))/11*100}%"></i>${l?`<b>${l}</b>`:''}${xk?'<span class="xk">×</span>':''}${t}</div>`};
+const hat=(k,st='',c='')=>`<span class="hat ${c}" style="--h:${CGM[k]};${st}"></span>`;
+const GOC=[[8,284],[72,0],[0,0]];
+function banDo(W,H,q){ // q: null là cả bốn mạch, số là một mạch
+ const B=q==null?[2,46,2,31]:[[2,20,2,15],[28,46,2,15],[2,23,21,31],[28,46,21,31]][q],tn=q!=null||W>1000,p=q==null?[30,30,30,W>800?62:54]:[46,46,34,48];
+ const kx=(W-p[0]-p[1])/(B[1]-B[0]),ky=(H-p[2]-p[3])/(B[3]-B[2]),X=x=>p[0]+(x-B[0])*kx,Y=y=>p[2]+(y-B[2])*ky,s=q!=null?Math.min(50,ky*3*.72,kx*3*.72):Math.min(46,kx*3*.84,ky*3*.84);
+ let d='';for(const[a,b,k,m]of NOI){const A=DATA[a],Z=DATA[b];if(q!=null&&A.m!=q)continue;const x1=X(A.x),y1=Y(A.y),x2=X(Z.x),y2=Y(Z.y),t={T:`L${x2} ${y2}`,ND:`L${x2} ${y1}L${x2} ${y2}`,DN:`L${x1} ${y2}L${x2} ${y2}`,NDN:`L${X(m)} ${y1}L${X(m)} ${y2}L${x2} ${y2}`,DND:`L${x1} ${Y(m)}L${x2} ${Y(m)}L${x2} ${y2}`}[k],on=lv(a)&&lv(b);d=(on?d:'')+`<path d="M${x1} ${y1}${t}" fill="none" stroke="${MM[A.m]}" stroke-width="${on?3:1.6}" opacity="${on?1:.38}"/>`+(on?'':d)}
+ let h=`<div class="nen"></div><svg>${d}</svg>`;
+ if(q==null){const r=Math.min(kx*4.5,ky*5.2,100),cx=X(24.2),cy=Y(16.2);
+  h+=`<div class="tamt ${S.cg?S.cg>4?'cao':'':'k'}" data-l="cg" style="--cg:${CGM[S.cg]};left:${cx}px;top:${cy}px;width:${2*r}px;height:${2*r}px"><i></i>${[1,2,3,4,5,6].map(k=>{const a=(k*60+75)*-1*Math.PI/180+Math.PI*1.166*0,g=[0,150,87,34,-19,-78,-134][k]*Math.PI/180;return hat(k,`width:${r*.36}px;height:${r*.36}px;left:${r+r*1.02*Math.cos(g)}px;top:${r+r*1.02*Math.sin(g)}px`,k>S.cg?'t':k==S.cg?'n':'')}).join('')}<span class="bien" style="top:calc(100% + ${r*.24}px)">${S.cg?CG[S.cg]:'Chưa khai mạch'}</span></div>`;
+  const V=[[7,W>800?8.4:8.5],[41,18.1],[4.6,32.6+(W>800?.6:.3)],[41.5,32.6+(W>800?.6:.3)]];for(let m=0;m<4;m++)h+=`<div class="bm ${sel=='m'+m?'on':''}" data-l="m${m}" style="--c:${MM[m]};left:${Math.max(62,X(V[m][0]))}px;top:${Y(V[m][1])}px"><i style="background-image:url(${I.i_dem_lai})"></i><span>${MACH[m]}<small>${f(dd(m))}</small></span></div>`}
+ for(const i of ids)if(q==null||DATA[i].m==q)h+=hu(i,{tn,st:`--s:${s}px;left:${X(DATA[i].x)}px;top:${Y(DATA[i].y)}px`});return h}
+const TAT=/tỷ lệ|độ bền|Độc sát|Cổ Độc|ảnh h|Kỹ năng/i;
+const chu=(a,l)=>a[1]?`Kỹ năng ${a[0]} cấp ${l}`:a[0].replace('%d',f(a[2][l-1])).replace('%%','%').replace(/tăng(\d)/,'tăng $1');
+const anb=(ic,t,d,mo,c)=>`<div class="anb ${mo?'mo':''} ${c||''}" data-l="${d}"><i style="background-image:url(${I['i_'+ic]})"></i>${t}</div>`;
+const ov=(k,n,x={})=>`<div class="ov"><span class="o" style="--q:${QC[Q[k]]};background-image:url('${I['m_'+k]}')"><u class="${co(k)<n?'th':''}">${x.mot?n:f(co(k))+'/'+n}</u></span>${MON[k]}</div>`;
+function the(){
+ if(sel=='cg'){const np=S.cg<6;return`<div class="cu2"><div class="nh2" style="margin-bottom:6px">${S.cg?S.cg<6?`Lên <b>${CG[S.cg+1]}</b> ở Nhạc Bất Quần, Hoa Sơn.`:'Hết bậc để lên. Giờ chỉ còn huyệt để thông.':'Chưa khai mạch thì chân khí tới cũng không có chỗ chứa. Từ cấp 80, tìm Nhạc Bất Quần ở Hoa Sơn để lên <b>Võ Hiền</b>.'}</div><table class="bcg"><tr><th>Cảnh giới</th><th>Trần chân khí</th><th>Tiềm năng</th><th>Tầng</th></tr>${[1,2,3,4,5,6].map(k=>`<tr class="${k==S.cg?'n':k<S.cg?'d':''}" style="--h:${CGM[k]}"><td>${hat(k,'',k>S.cg?'t':'')}${CG[k]}</td><td>${f(TRAN[k])}</td><td>${f(TN[k])}</td><td>${k}</td></tr>`).join('')}</table></div>${np?`<div class="ch2"><div class="nh2 gia">Trần tiềm năng tính cho mỗi loại.</div>${anb('di_toi','Đi tới','x')}</div>`:''}`}
+ if(sel[0]=='m'){const m=+sel[1],ds=ids.filter(i=>DATA[i].m==m),n=ds.filter(lv).length,z=LAST[m],k=dd(m),w=co('dichcan')<1?`Cần 1 ${MON.dichcan} (Ngự Các).`:!n?`${MACH[m]} chưa đả thông huyệt nào.`:'';
+  return`<div class="cu2" style="--c:${MM[m]}"><div class="td">${hu(m+1,{the:1})}<div><h5>${MACH[m]}</h5><small>đã mở ${n}/${ds.length} huyệt</small></div></div>${bao||hoi?'':`<p class="dan">${DATA[m+1].t}</p>`}${bao?`<div class="kq2 ${bao[1]}">${bao[0]}</div>`:''}<div class="sm">Chân khí đã đổ<b>${f(k)}</b></div><div class="sm">Huyệt cuối<b><a data-l="h${z}" style="text-decoration:underline;text-underline-offset:3px;cursor:pointer">${ten(z)}</a> · tầng ${lv(z)}/6</b></div><div class="sm" style="border-bottom:1px solid #1d2a30">Kỹ năng<b>${DATA[z].a[0][0]} <span style="color:#7f8e95;font-weight:600">(chưa có tác dụng)</span></b></div><div class="${hoi?'kq2 do':'nh2'}" style="padding-top:8px">${hoi?`Tẩy là ${n} huyệt về tầng 0, ${f(k)} chân khí về Khí Hải. ${MON.dong}, ${MON.ngan} đã tốn thì mất luôn. Bấm lần nữa để tẩy.`:'Tẩy mạch: mọi huyệt về tầng 0, chân khí trả đủ về Khí Hải.'}</div></div><div class="ch2"><div class="gia">${ov('dichcan',1)}</div>${anb('dem_lai',hoi?'Tẩy thật':'Tẩy mạch','tay',w,hoi?'hoi':'')}</div>`}
+ const i=sel,n=DATA[i],l=lv(i),k=l+1,w=viSao(i),v=VL[k];let a='';
+ for(const t of n.a){const td=TAT.test(chu(t,1))?' <em>(chưa có tác dụng)</em>':'',d0=t[2].findIndex(x=>x>0)+1;
+  if(l<d0-1)a+=`<div class="at"><p><span>Tầng ${d0}</span><em>${chu(t,d0)}</em></p></div>`;
+  else a+=`<div class="at">${l>=d0?`<p><span>Tầng ${l}</span><span style="color:#f2f6f7;font-size:inherit">${chu(t,l)}${td}</span></p>`:''}${k<=6?`<p class="ke"><span>Tầng ${k}</span><span style="font-size:inherit">${chu(t,k)}${l>=d0?'':td}</span></p>`:''}</div>`}
+ if(i<=4)a=`<div class="at nh2">Huyệt gốc của mạch, mở không tốn chân khí. Mỗi tầng sau cần <b>${ten(LAST[n.m])}</b> đạt tầng trước.</div>`;
+ const het=l>=6;
+ return`<div class="cu2" style="--c:${MM[n.m]}"><div class="td">${hu(i,{the:1})}<div><h5>${n.n}</h5><small>${MACH[n.m]} · tầng ${l}/6</small></div></div>${bao?'':`<p class="dan">${n.t}</p>`}${bao?`<div class="kq2 ${bao[1]}" style="padding:0 0 7px">${bao[0]}</div>`:''}${a}${het?'<div class="nh2" style="padding-top:6px;color:#8fe07a">Đã thông đủ sáu tầng.</div>':w?`<div class="ly">${w[0]} ${(w[1]||[]).map(p=>`<a data-l="h${p}">${ten(p)}</a>`).join(' hoặc ')}</div>`:TL[k]<100&&!bao?'<div class="nh2" style="padding-top:6px;border-top:1px solid #1d2a30">Hụt thì mất cả chân khí lẫn vật liệu, huyệt vẫn giữ tầng.</div>':''}</div>${het?'':`<div class="ch2"><div class="gia">${n.q?`<div class="ov ${S.kh<n.q?'th':''}"><span class="o" style="--q:#3f8fc0;background-image:url('${I.chan_khi}')"><u class="${S.kh<n.q?'th':''}">${f(n.q)}</u></span>Chân khí</div>`:''}${v?ov(v[0],v[1]):''}</div>${TL[k]<100?`<div class="tl2">${TL[k]}%<small>thành</small></div>`:''}${anb('luyen_ky',`Đả thông`,'da',w)}</div>`}`}
+function trangThai(){const d=dd(),t=TRAN[S.cg]||1;return`<div class="tt2" style="--cg:${CGM[S.cg]}">${man=='doc'?`<div class="tamt tn ${S.cg?S.cg>4?'cao':'':'k'}" data-l="cg" style="transform:none"><i style="box-shadow:0 0 0 2px #7fd6e0,0 0 14px 3px var(--cg)"></i></div>`:''}<h4>${S.cg?CG[S.cg]:'Chưa khai mạch'}<small>${S.tl?`Tụ Linh còn ${f(S.tl)} phút`:''}</small></h4><div class="thanh"><i style="width:${d/t*100}%"></i><u style="width:${S.kh/t*100}%"></u></div><div class="cs"><span class="d">Đan Điền <b>${f(d)}</b></span><span class="k">Khí Hải <b>${f(S.kh)}</b></span></div><div class="cs"><span>Còn chứa được <b>${f(Math.max(0,(S.cg?t:0)-d-S.kh))}</b></span><span>Trần <b>${f(TRAN[S.cg])}</b></span></div></div>`}
+function veBang(m,W){const pc=man=='pc',tach=man=='nho'||man=='doc',bw=pc?1400:W-(man=='ngang'?0:16),bh=pc?760:m.h-(man=='ngang'?0:16),q=tach&&!ca?mc(sel):null;
+ const tab=tach?`<div class="tm">${[0,1,2,3].map(k=>`<a class="${q===k?'on':''}" data-l="m${k}" style="--c:${MM[k]}">${MACH[k]}<small>${f(dd(k))}</small></a>`).join('')}<a class="${ca?'on':''}" style="flex:.62" data-l="ca">Toàn đồ</a></div>`:'';
+ return`<div class="phu" style="opacity:.55"></div><div class="bang" style="width:${bw}px;height:${bh}px;left:${(W-bw)/2}px;top:${(m.h-bh)/2}px"><span class="gc a"></span><span class="gc c"></span><span class="gc e"></span><div class="hd"><h3>Kinh mạch</h3><div class="an"><i style="background-image:url(${I.i_dong})"></i>${pc?'Đóng [Esc]':''}</div></div><div class="in"><div class="trai2">${tab}<div class="do2" data-q="${q??''}"></div></div><div class="phai">${trangThai()}<div class="the2">${the()}</div></div></div></div>`}
+/* ---------- hội thoại ---------- */
+function dieuKien(){const r=S.cg+1;if(r>6)return null;const[c,t,,ds]=UP[r],xp=XP(r,S.lv),L=[];
+ L.push([t?S.lv>=c:S.ts>0||S.lv>=c,`Cấp ${c}`,'cap']);if(t)L.push([S.ts>=t,`Trùng sinh ${t} lần (đang ${S.ts})`,'chuyen']);
+ if(r==6)for(const z of LAST)L.push([lv(z)>=5,`${ten(z)} tầng ${lv(z)}/5`,'huyet']);
+ const mon=Object.entries(ds),thieu=S.xp<xp||mon.some(([k,n])=>co(k)<n),h=L.find(x=>!x[0]);return{r,L,xp,mon,sao:h?h[2]:thieu?'thieu':null}}
+const kM=()=>Math.min(Math.floor(co('dong')/3),Math.floor(S.tien/10000));
+function veNoi(m,W){const pc=m.cls=='pc',d=dieuKien(),loi=nbao?nbao:[S.cg==6?LOI.het:d.sao&&d.sao!='thieu'&&S.cg?LOI[d.sao]:S.cg?LOI.mo:LOI.chua,''],n=kM();
+ const dp=d?`<div class="khu"><h5>${S.cg?hat(S.cg)+CG[S.cg]+'<span class="mui">›</span>':''}${hat(d.r)}<span style="color:${CGM[d.r]}">${CG[d.r]}</span></h5><div class="duoc2"><span>Trần chân khí <b>${f(TRAN[d.r])}</b></span><span>Trần mỗi tiềm năng <b>${f(TN[d.r])}</b></span><span>Mở huyệt <b>tầng ${d.r}</b></span></div><div class="can"><div class="l"><div class="dk">${d.L.map(x=>`<span class="${x[0]?'':'x'}">${x[1]}</span>`).join('')}${d.xp?`<span class="${S.xp<d.xp?'x':''}">Kinh nghiệm ${f(S.xp)}/${f(d.xp)}</span>`:''}</div>${d.mon.map(([k,n])=>ov(k,n)).join('')}</div>${anb('cuong_hoa','Đột phá','dp',d.sao)}</div></div>`:`<div class="khu"><h5>${hat(6)}<span style="color:${CGM[6]}">Võ Thánh</span></h5><div class="duoc2" style="margin-bottom:0"><span>Trần chân khí <b>${f(TRAN[6])}</b></span><span>Trần mỗi tiềm năng <b>${f(TN[6])}</b></span><span>Mở huyệt <b>tầng 6</b></span></div></div>`;
+ const gh=`<div class="khu gp"><h5>Ghép ${MON.ngan}</h5><div class="dong2"><div class="ct">${ov('dong',3)}<span class="mui">›</span>${ov('ngan',1,{mot:1})}</div><div class="an3">${anb('ren','Ghép 1','g1',n<1)}${n>1?anb('mo_het','Ghép hết '+n,'gm'):''}</div></div><p class="${S.tien<10000?'do':''}">Mỗi lần 9 vàng 784 bạc, ghép là ăn chắc.</p></div>`;
+ return`<div class="phu"></div><div class="tam" style="max-height:${m.h*(pc?.6:man=='doc'?.86:.92)}px;${m.rong?`width:${m.rong}px;left:${(W-m.rong)/2}px`:'left:0;right:0'}"><div class="mep"></div><div class="quai"></div><div class="dau"><div class="chan"><i style="background-image:url(${I.npc})"></i><b></b></div><span class="ten">Nhạc Bất Quần</span><span class="vai">Đột phá cảnh giới kinh mạch</span><div class="dong"><i style="background-image:url(${I.i_dong})"></i>${pc?'Đóng [Esc]':''}</div></div><div class="than"><div class="loi ${loi[1]}">${loi[0]}</div><div class="hai">${dp}${gh}</div></div><div class="dv"><div class="o1" data-l="mobang"><i style="background-image:url(${I.i_luyen_ky})"></i>Bảng Kinh mạch</div></div><div class="day" style="height:${m.day}px"></div></div>`}
+function ve(){const m=MAN[man],W=m.w-2*m.den,K=$('#khung'),c0=$('.cu2')?.scrollTop||0;K.className='man '+(m.cls||'');K.style.width=m.w+'px';K.style.height=m.h+'px';
+ K.innerHTML=`<div style="position:absolute;overflow:hidden;left:${m.den}px;right:${m.den}px;top:0;bottom:0"><div class="canh" style="background-image:url(${I.canh})"></div>${CANH[canh].np?veNoi(m,W):veBang(m,W)}</div>`;
+ const b=$('.do2');if(b){const q=b.dataset.q===''?null:+b.dataset.q;b.innerHTML=banDo(b.clientWidth,b.clientHeight,q);
+  // Chạm trượt trong vòng 28 đơn vị thì lấy huyệt gần nhất
+  b.onclick=e=>{if(e.target.closest('[data-l]'))return;const r=b.getBoundingClientRect(),z=r.width/b.offsetWidth;let g=null,d=28*z;for(const h of $$('.do2 .hu')){const a=h.getBoundingClientRect(),t=Math.hypot(a.x+a.width/2-e.clientX,a.y+a.height/2-e.clientY);if(t<d){d=t;g=h}}if(g){lam(g.dataset.l);ve()}}}
+ $$('[data-l]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();lam(e.dataset.l);ve()});vua()}
+function lam(l){
+ if(l=='ca'){ca=1;return}if(l=='mobang'){const s=S;CANH[canh].np=0;sel='cg';bao=null;return}
+ if(l=='cg'||/^m\d$/.test(l)){if(l!='cg')ca=0;sel=l;bao=null;hoi=0;return}
+ if(/^h\d/.test(l)){sel=+l.slice(1);bao=null;hoi=0;return}
+ if(l=='da'){const i=sel,w=viSao(i);if(w)return;const k=lv(i)+1,n=DATA[i],v=VL[k];S.kh-=n.q;if(v)S.mon[v[0]]-=v[1];if(Math.random()*100<TL[k]){S.L[i]=k;bao=[`Thông! ${n.n} lên tầng ${k}.`,'tot']}else bao=[hutChu(i,k,v[0],v[1],nhut++%3),'do'];return}
+ if(l=='tay'){const m=+sel[1],n=dd(m);if(co('dichcan')<1||!lv(m+1))return;if(!hoi){hoi=1;return}hoi=0;S.mon.dichcan--;for(const i of ids)if(DATA[i].m==m)delete S.L[i];S.kh+=n;bao=[`Tẩy xong: ${f(n)} chân khí đã về Khí Hải.`,'tot'];return}
+ if(l=='dp'){const d=dieuKien();if(d.sao){nbao=[LOI[d.sao],'do'];return}S.xp-=d.xp;for(const[k,n]of d.mon)S.mon[k]-=n;S.cg=d.r;nbao=[LOI.xong(CG[d.r]),'tot'];return}
+ if(l=='g1'||l=='gm'){const n=kM();if(n<1){nbao=[co('dong')<3?LOI.ghepthieu:LOI.ghepvang,'do'];return}const k=l=='g1'?1:n;S.mon.dong-=3*k;S.mon.ngan+=k;S.tien-=1e4*k;nbao=[LOI.ghepxong,'tot']}}
+function vua(){if(tinh)return;const K=Math.min(innerWidth/MAN[man].w,(innerHeight-$('#thanh').offsetHeight)/MAN[man].h);$('#khung').style.transform=`scale(${K})`;$('#vo').style.width=MAN[man].w*K+'px';$('#vo').style.height=MAN[man].h*K+'px'}
+if(tinh)$('#thanh').remove();else{const ch=(t,o,v,fn)=>{const l=document.createElement('label');l.textContent=t;const s=document.createElement('select');o.forEach(([a,b])=>s.add(new Option(b,a,a==v,a==v)));s.onchange=()=>{fn(s.value);ve()};l.append(s);$('#thanh').append(l)};
+ for(const k in CANH)CANH[k].np0=CANH[k].np;ch('Màn',[['ngang','Điện thoại ngang'],['nho','Màn nhỏ'],['doc','Cầm dọc'],['pc','Máy tính']],man,v=>man=v);ch('Tình huống',Object.entries(CANH).map(([k,v])=>[k,v.t]),canh,k=>{CANH[k].np=CANH[k].np0;dat(k)});onresize=vua}
+dat(canh);if(u.has('ca'))ca=1;ve();
+window.kiem=()=>({the:$('.cu2')&&[$('.cu2').clientHeight,$('.cu2').scrollHeight],than:$('.than')&&[$('.than').clientHeight,$('.than').scrollHeight],tran:$$('.khu,.ch2,.tt2,.tm a,.ov,.sm,.cs,.do2').filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.className),s:$('.do2 .hu')?.offsetWidth,ho:S.L&&dd()<=TRAN[S.cg]});
+</script></body></html>
