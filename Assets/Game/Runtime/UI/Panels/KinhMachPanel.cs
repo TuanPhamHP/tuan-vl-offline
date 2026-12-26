@@ -31,6 +31,28 @@ namespace LacKiem.Runtime.UI
 
         public override void OnOpen(Game g) { base.OnOpen(g); picked = false; result = null; armMach = -1; }
 
+        /// <summary>
+        /// DevShot ("kinhmach_*"): dựng sẵn trạng thái rồi mở bảng. "kinhmach_moi" chưa có cảnh giới; "kinhmach_vt" Võ Tôn, Nhậm Mạch thông tới Bách Li tầng 3,
+        /// Đốc Mạch mở Thân Trụ (khóa Huyền Khu, Chí Dương), đủ chân khí, chọn Khúc Cốt tầng 4; "kinhmach_tay" như vt, đang hỏi lại tẩy Nhậm Mạch;
+        /// "kinhmach_canh" như vt, mở thẻ cảnh giới. Chỉ để chụp, không lưu
+        /// </summary>
+        public static void DevSeed(Game g, string tag)
+        {
+            var c = g.C; picked = true; result = null; armMach = -1; selMach = -1; selRealm = false; selNode = 1;
+            foreach (var n in KinhMach.NODES) c.Mats.Delete(KinhMach.NodeKey(n.Id));
+            c.Mats[KinhMach.K_QI] = 0; c.Mats[KinhMach.K_REALM] = 0;
+            if (tag == "kinhmach_moi") { selRealm = true; g.Rev++; return; }
+            c.Mats[KinhMach.K_REALM] = 4;
+            foreach (var id in new[] { 1, 5, 6, 7, 10, 12, 14, 18, 15, 66, 13 }) c.Mats[KinhMach.NodeKey(id)] = 3;
+            c.Mats[KinhMach.NodeKey(2)] = 2; c.Mats[KinhMach.NodeKey(27)] = 1;
+            c.Mats[KinhMach.K_QI] = Math.Max(0, KinhMach.MAX_QI[4] - g.KmDanTian() - 50000);
+            c.Mats[Shops.MatKey(KinhMach.DONG_NHAN, false)] = 7; c.Mats[KinhMach.K_TU_LINH_S] = 300 * 60;
+            selNode = 5;
+            if (tag == "kinhmach_tay") { selMach = 0; armMach = 0; c.Mats[Shops.MatKey(KinhMach.DICH_CAN, false)] = 1; }
+            if (tag == "kinhmach_canh") selRealm = true;
+            g.Refresh(); g.Rev++;
+        }
+
         /* ---------- Atlas icon huyệt (Resources/Ui/KinhMach/huyet.png, Tools/Jx2Gen/gen_kinhmach_art.py) ---------- */
         static Texture2D atlas; static readonly Dictionary<int, Texture2D> cells = new Dictionary<int, Texture2D>();
         /// <summary>Icon huyệt id: khung 0 xám (chưa mở), khung 1 màu mạch</summary>

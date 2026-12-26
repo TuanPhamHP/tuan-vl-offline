@@ -673,6 +673,8 @@ namespace LacKiem.Runtime
                     }
                     // Thương Hải Châu: "pearl", "pearl_bo", "pearl_id", "pearl_ql", "pearl_tach", "pearl_gt" dựng sẵn châu rồi mở bảng ở tab tương ứng
                     if (pid.StartsWith("pearl", StringComparison.Ordinal)) { shotTag = pid; LacKiem.Runtime.UI.PearlPanel.DevSeed(g, pid); pid = "pearl"; }
+                    // Bảng Kinh mạch: "kinhmach_moi", "kinhmach_vt", "kinhmach_tay", "kinhmach_canh" dựng sẵn cảnh giới, huyệt rồi mở bảng (KinhMachPanel.DevSeed)
+                    if (pid.StartsWith("kinhmach_", StringComparison.Ordinal)) { shotTag = pid; LacKiem.Runtime.UI.KinhMachPanel.DevSeed(g, pid); pid = "kinhmach"; }
                     // Bảng Thế Giới: "thegioi_chinh", "thegioi_phu", "thegioi_ngay", "thegioi_xong", "thegioi_boss", "thegioi_tk", "thegioi_ct" dựng sẵn tiến độ rồi mở đúng tab (QuestsPanel.DevSeed)
                     if (pid.StartsWith("thegioi_", StringComparison.Ordinal)) { shotTag = pid; pid = LacKiem.Runtime.UI.QuestsPanel.DevSeed(g, pid); }
                     // Bảng Tổ Đội: "party_doi", "party_kich", "party_moi", "party_lap0"… dựng đội rồi mở đúng tab (PartyPanel.DevSeed)
