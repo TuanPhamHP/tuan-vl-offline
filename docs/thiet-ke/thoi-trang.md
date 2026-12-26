@@ -315,36 +315,42 @@ Ngoài trần ngày, server còn phát túi ở quà tân thủ hằng ngày (10
 **Mở túi.** Trừ một túi, cộng kinh nghiệm thay thế, rồi rút **một lần** trên cả bảng như `KsgAward:GiveByRandom` **[S]**: `nRate` là phần trăm trên 100, sáu dòng điểm Phong Hoa chiếm 60, các dòng món 21,222 (41 dòng thường cộng 6 dòng VIP mà server luôn ghép vào bảng), phần còn lại 18,778 không có gì. Nghĩa là mỗi túi ra điểm Phong Hoa, hoặc một món, hoặc chỉ có kinh nghiệm, không phải vừa điểm vừa món.
 
 - Điểm Phong Hoa **[S]**: 1, 2, 3, 4, 5, 10 điểm với `nRate` 30, 15, 8, 4, 2, 1, trung bình 1,2 điểm mỗi túi, cộng vào `c.Mats["diem_phong_hoa"]` (task 3407) như quà tân thủ.
-- Món **[Đ]**: chỉ giữ món game đã có; phần `nRate` của món bị bỏ chia lại cho món giữ lại theo tỉ lệ (nhân 21,222 / 10,325 ≈ 2,055), nên phần "một món" vẫn là 21,222% và xác suất điểm Phong Hoa không đổi. Món vào hành trang bản khóa như `nStatus = 4` của server. Hạn 7 ngày, 30 ngày của server bỏ vì game không có món có hạn. Bảng Mật Tịch JX2 chưa nạp thì bỏ dòng mật tịch ngẫu nhiên và chia lại như trên.
+- Món **[Đ]**: chỉ giữ món game đã có; phần `nRate` của món bị bỏ chia lại cho món giữ lại theo tỉ lệ (nhân 21,222 / 15,525 ≈ 1,367 từ khi Kim Xà vòng 3 thêm Tẩy Tâm Thạch, Luyện Lô Thiết cấp 1 tới 3; trước đó 21,222 / 10,325 ≈ 2,055), nên phần "một món" vẫn là 21,222% và xác suất điểm Phong Hoa không đổi. Món vào hành trang bản khóa như `nStatus = 4` của server. Hạn 7 ngày, 30 ngày của server bỏ vì game không có món có hạn. Bảng Mật Tịch JX2 chưa nạp thì bỏ dòng mật tịch ngẫu nhiên và chia lại như trên.
 - Báo toàn server khi ra Mật Tịch Tiêu Dao (szQuality), Mảnh Huy Chương Cấp 7 (szHighQuality), Thiên Môn Kim Lệnh, Thiên Cang Lệnh (szHighestQuality), chữ của server.
 
 | Món giữ lại | Mã JX2 | Số lượng | nRate server | Xác suất trong game (%) |
 |---|---|---|---|---|
-| Mật Tịch Tiêu Dao | 0/112/224 | 1 | 0,005 | 0,0103 |
-| Lăng Ba Vi Bộ | 0/112/78 | 1 | 0,05 | 0,1028 |
-| Bàn Long bích | 2/1/1000 | 1 | 0,25 | 0,5138 |
-| Hào Hiệp Lệnh | 2/95/2084 | 1 | 0,5 | 1,0277 |
-| Đồng Tế Chi Nguyện | 2/1/30913 | 1 | 0,05 | 0,1028 |
-| Mảnh Huy Chương Kim Xà Cấp 6 (một phần ba dòng Mảnh Kim Xà cấp 6) | 2/1/31384 | 3 | 0,0333 | 0,0685 |
-| Định Hồn Thiên Thạch Thần Thạch | 2/1/1067 | 1 | 0,05 | 0,1028 |
-| Tu Chân Yếu Quyết | 2/0/554 | 1 | 0,5 | 1,0277 |
-| Cây Tứ Linh, trong game là hạt Hồ Lô Hên Xui (`MonPhoBan.SEED_OF`) | 2/1/30269 | 1 | 0,5 | 1,0277 |
-| Túi tiền | 2/1/30367 | 1 | 1 | 2,0554 |
-| Thiên Thạch Tinh Thạch | 2/1/1009 | 1 | 0,5 | 1,0277 |
-| Thiên Thạch linh thạch | 2/1/1068 | 1 | 0,1 | 0,2055 |
-| Đôn Hoàng Huyền Thiết, Hổ Phách, Huyền Tinh, Mã Não (mỗi món) | 2/1/31118–31121 | 1 | 1 | 2,0554 |
-| Thiết Tinh cấp 1 | 2/1/30533 | 1 | 2 | 4,1108 |
-| Thiết Tinh cấp 2 | 2/1/30534 | 1 | 0,5 | 1,0277 |
-| Thiết Tinh cấp 3 | 2/1/30535 | 1 | 0,2 | 0,4111 |
-| Mật tịch ngẫu nhiên, một trong 16 cuốn phổ thông | 0/107/51–66 | 1 | 0,05 | 0,1028 |
-| Thiên Môn Kim Lệnh (VIP) | 2/1/30370 | 1 | 0,01 | 0,0206 |
-| Thiên Cang Lệnh (VIP) | 2/95/204 | 1 | 0,01 | 0,0206 |
-| Mảnh Huy Chương Cấp 7 (VIP, một phần ba dòng Mảnh Kim Xà cấp 7) | 2/1/31398 | 3 | 0,0167 | 0,0343 |
+| Mật Tịch Tiêu Dao | 0/112/224 | 1 | 0,005 | 0,0068 |
+| Lăng Ba Vi Bộ | 0/112/78 | 1 | 0,05 | 0,0683 |
+| Bàn Long bích | 2/1/1000 | 1 | 0,25 | 0,3417 |
+| Hào Hiệp Lệnh | 2/95/2084 | 1 | 0,5 | 0,6835 |
+| Đồng Tế Chi Nguyện | 2/1/30913 | 1 | 0,05 | 0,0683 |
+| Mảnh Huy Chương Kim Xà Cấp 6 (một phần ba dòng Mảnh Kim Xà cấp 6) | 2/1/31384 | 3 | 0,0333 | 0,0455 |
+| Định Hồn Thiên Thạch Thần Thạch | 2/1/1067 | 1 | 0,05 | 0,0683 |
+| Tu Chân Yếu Quyết | 2/0/554 | 1 | 0,5 | 0,6835 |
+| Cây Tứ Linh, trong game là hạt Hồ Lô Hên Xui (`MonPhoBan.SEED_OF`) | 2/1/30269 | 1 | 0,5 | 0,6835 |
+| Túi tiền | 2/1/30367 | 1 | 1 | 1,3670 |
+| Thiên Thạch Tinh Thạch | 2/1/1009 | 1 | 0,5 | 0,6835 |
+| Thiên Thạch linh thạch | 2/1/1068 | 1 | 0,1 | 0,1367 |
+| Đôn Hoàng Huyền Thiết, Hổ Phách, Huyền Tinh, Mã Não (mỗi món) | 2/1/31118–31121 | 1 | 1 | 1,3670 |
+| Thiết Tinh cấp 1 | 2/1/30533 | 1 | 2 | 2,7339 |
+| Thiết Tinh cấp 2 | 2/1/30534 | 1 | 0,5 | 0,6835 |
+| Thiết Tinh cấp 3 | 2/1/30535 | 1 | 0,2 | 0,2734 |
+| Tẩy Tâm Thạch cấp 1 (món thật từ Kim Xà vòng 3) | 2/1/30521 | 1 | 2 | 2,7339 |
+| Tẩy Tâm Thạch cấp 2 (món thật từ Kim Xà vòng 3) | 2/1/30522 | 1 | 0,5 | 0,6835 |
+| Tẩy Tâm Thạch cấp 3 (món thật từ Kim Xà vòng 3) | 2/1/30523 | 1 | 0,1 | 0,1367 |
+| Luyện Lô Thiết cấp 1 (món thật từ Kim Xà vòng 3) | 2/1/30527 | 1 | 2 | 2,7339 |
+| Luyện Lô Thiết cấp 2 (món thật từ Kim Xà vòng 3) | 2/1/30528 | 1 | 0,5 | 0,6835 |
+| Luyện Lô Thiết cấp 3 (món thật từ Kim Xà vòng 3) | 2/1/30529 | 1 | 0,1 | 0,1367 |
+| Mật tịch ngẫu nhiên, một trong 16 cuốn phổ thông | 0/107/51–66 | 1 | 0,05 | 0,0683 |
+| Thiên Môn Kim Lệnh (VIP) | 2/1/30370 | 1 | 0,01 | 0,0137 |
+| Thiên Cang Lệnh (VIP) | 2/95/204 | 1 | 0,01 | 0,0137 |
+| Mảnh Huy Chương Cấp 7 (VIP, một phần ba dòng Mảnh Kim Xà cấp 7) | 2/1/31398 | 3 | 0,0167 | 0,0228 |
 
 Món bị bỏ vì game chưa có (tên theo `other.txt`, `nRate` server, tổng 5,697 từ Kim Xà vòng 3): Cường hóa quyển 12, 13, 14, 15 (0,1 mỗi món); Túi Đá Quý Cấp 1, 2, 3 (2; 0,5; 0,1); Ma Đao Thạch cấp 1, 2, 3 (1; 0,5; 0,05); Mảnh Thú Cưỡi (1); Mảnh Giày, Mảnh Phi Phong Kim Xà Cấp 6 (hai phần ba của 0,1); Đại Định Hồn (0,001); Võ Lâm Bảo Điển (0,01); Hồi Tiên Đơn (0,02); Rương Trấn Phái (0,005); VIP: Mảnh Giày, Mảnh Phi Phong Cấp 7 (hai phần ba của 0,05), Cổ Phổ-Túi Tàn Quyển (0,001), Túi Đá Quý Cấp 7 (0,005), Túi Sách Kỹ Năng Thú Nuôi Cấp 6 (0,005). Khi game có món nào trong số này thì thêm lại vào `TuiQua.ITEMS` với `nRate` server, phần chia lại tự giảm; Luyện Lô Thiết cấp 1–3 sắp thành món thật ở vòng Kim Xà của phiên khác (khóa `luyen_lo_thiet_1..3`), có thì chuyển ba dòng đó từ `DROPPED` sang `ITEMS`.
 
 **Sim.** Sim 64 giờ trên HEAD a86d608 và trên bản có Túi Quà giống từng dòng (bỏ cột thời gian chạy thật): sim không gọi `AddOnline`, boss thế giới tắt, nên auto trong sim không nhận túi.
 
-**Kinh nghiệm thay thế [Đ].** Server cho 5.000.000 kinh nghiệm mỗi túi, tức 0,67% một cấp 90 của JX2 (quy theo `WorldBoss.Xp`); 100 túi một ngày là 67% một cấp mỗi ngày, phá nhịp ở `nhip-do.md`. Game cho **20 × cấp** mỗi túi (`TuiQua.XP_PER_LVL`): cả trần 100 túi là 2.000 × cấp, vẫn dưới 3.000 × cấp của bốn mốc Quà Online một ngày; nguồn thật mỗi ngày là 5 túi (online, 100 × cấp, khoảng 0,4% một cấp ở cấp 60, trong khi 8 giờ auto ở cấp 60 lên chừng bốn cấp) và từ cấp 79 thêm tới 30 túi hộp boss thế giới (cộng 50 khi tự tay hạ boss): 35 túi ở cấp 90 khoảng 1,2% một cấp. Chọn nhỏ vì chưa đo được nhịp người chơi thật nhận túi (sim không nhận túi); phân vân thì cày lâu hơn. Cấp tối đa (server: `CanModifyExp` ≠ 1) thì 50% 10 danh vọng, 50% 10 điểm sư môn như `tbAdditionAward` **[S]**.
+**Kinh nghiệm thay thế [Đ].** Server cho 5.000.000 kinh nghiệm mỗi túi, tức 0,67% một cấp 90 của JX2 (quy theo `WorldBoss.Xp`); 100 túi một ngày là 67% một cấp mỗi ngày, phá nhịp ở `nhip-do.md`. Bản đầu đề xuất 20 × cấp; chủ dự án chốt **500 × cấp** mỗi túi (`TuiQua.XP_PER_LVL`, AskUserQuestion 26/12/2026), cùng lúc chốt giữ cách rút một lần mỗi túi như server và auto không tự mở túi. Số dưới đây tính cho mức 20 × cấp của bản đầu, nhân 25 cho mức đã chốt: nguồn thật mỗi ngày là 5 túi (online, 100 × cấp, khoảng 0,4% một cấp ở cấp 60, trong khi 8 giờ auto ở cấp 60 lên chừng bốn cấp) và từ cấp 79 thêm tới 30 túi hộp boss thế giới (cộng 50 khi tự tay hạ boss): 35 túi ở cấp 90 khoảng 1,2% một cấp. Chọn nhỏ vì chưa đo được nhịp người chơi thật nhận túi (sim không nhận túi); phân vân thì cày lâu hơn. Cấp tối đa (server: `CanModifyExp` ≠ 1) thì 50% 10 danh vọng, 50% 10 điểm sư môn như `tbAdditionAward` **[S]**.
 
 **Giao diện.** Túi đồ: thẻ túi có "Dùng" (một túi) và "Mở hết" (tới 100 túi), kết quả gộp một dòng nhật ký và dòng báo, kèm số túi đã nhận hôm nay. Thẻ món: tên và lời dẫn của `other.txt`, bỏ câu "Nếu như có thân phận Đại Hiệp, phần thưởng nhận được sẽ không khoá!" vì game không có thân phận đó **[Đ]**; icon `布包3a0` ở ô cố định 150 của atlas món hàng (`gen_goods.py`, bảng `AT`). Auto không tự mở túi.

@@ -105,10 +105,10 @@ namespace LacKiem.Data
         };
 
         /// <summary>
-        /// Kinh nghiệm mỗi túi thay 5.000.000 của server [Đ]: XP_PER_LVL × cấp. 100 túi (trần ngày thường) là 2.000 × cấp, dưới 3.000 × cấp của
-        /// cả bốn mốc Quà Online một ngày (Welfare); nguồn thật mỗi ngày 5 túi (online), cấp 79 trở lên thêm tới 30 túi hộp boss thế giới
+        /// Kinh nghiệm mỗi túi thay 5.000.000 của server [Đ]: XP_PER_LVL × cấp (chủ dự án chốt 500 ngày 26/12/2026, bản đầu đề xuất 20).
+        /// Nguồn thật mỗi ngày 5 túi (online), cấp 79 trở lên thêm tới 30 túi hộp boss thế giới, cộng 50 khi tự tay hạ boss
         /// </summary>
-        public const double XP_PER_LVL = 20;
+        public const double XP_PER_LVL = 500;
         /// <summary>Không cộng được kinh nghiệm (cấp tối đa): 50% 10 danh vọng, 50% 10 điểm sư môn (tbAdditionAward khi CanModifyExp ≠ 1) [S]</summary>
         public const double FULL_FAME = 10, FULL_SUMON = 10, FULL_FAME_P = 0.5;
         /// <summary>Số túi mở tối đa trong một lần "Mở hết"</summary>

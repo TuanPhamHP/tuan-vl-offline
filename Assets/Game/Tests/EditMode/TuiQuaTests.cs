@@ -23,6 +23,8 @@ namespace LacKiem.Tests
         }
 
         static List<string> Logs(Game g) => g.Events.OfType<LogEvent>().Select(e => e.Text).ToList();
+        /// <summary>Tổng kinh nghiệm đã có (cộng phần của các cấp đã qua), để đo kinh nghiệm cộng thêm cả khi lên cấp</summary>
+        static double TotXp(LacKiem.Sim.Char c) { double s = c.Xp; for (int l = 1; l < c.Lvl; l++) s += World.XpNeed(l, c.Rebirth); return s; }
 
         [Test]
         public void TrongSoPhongHoa()
@@ -138,13 +140,12 @@ namespace LacKiem.Tests
         [Test]
         public void KinhNghiemThayThe()
         {
-            // 20 × cấp mỗi túi thay 5 triệu của server; cấp tối đa không cộng
-            Assert.AreEqual(740, TuiQua.Xp(37)); Assert.AreEqual(0, TuiQua.Xp(World.LEVEL_MAX));
-            // 100 túi (trần ngày thường) còn dưới 3.000 × cấp của bốn mốc Quà Online một ngày
-            Assert.Less(TuiQua.DAILY_MAX * TuiQua.XP_PER_LVL, Welfare.XP1 + Welfare.XP2 + Welfare.XP3 + Welfare.XP4);
+            // 500 × cấp mỗi túi thay 5 triệu của server (chủ dự án chốt 26/12/2026); cấp tối đa không cộng. Đo bằng tổng kinh nghiệm vì túi có
+            // thể làm lên cấp, túi sau tính theo cấp mới
+            Assert.AreEqual(18500, TuiQua.Xp(37)); Assert.AreEqual(0, TuiQua.Xp(World.LEVEL_MAX));
             var g = NewGame(TUE, 20); g.TqTestGive(3);
-            Assert.IsNotNull(g.TqOpen()); Assert.AreEqual(400, g.C.Xp); Assert.AreEqual(2, g.TqHave());
-            Assert.IsTrue(g.UseGoods(TuiQua.ID)); Assert.AreEqual(800, g.C.Xp);
+            double t0 = TotXp(g.C); Assert.IsNotNull(g.TqOpen()); Assert.AreEqual(TuiQua.Xp(20), TotXp(g.C) - t0, 1e-6); Assert.AreEqual(2, g.TqHave());
+            double l1 = g.C.Lvl, t1 = TotXp(g.C); Assert.IsTrue(g.UseGoods(TuiQua.ID)); Assert.AreEqual(TuiQua.Xp(l1), TotXp(g.C) - t1, 1e-6);
             // Cấp tối đa: 10 danh vọng hay 10 điểm sư môn (tbAdditionAward)
             var m = NewGame(TUE, World.LEVEL_MAX); m.TqTestGive(20);
             double fame = m.C.Fame, sm = m.Sumon.Pts; m.TqOpen(20);
@@ -159,9 +160,10 @@ namespace LacKiem.Tests
             var before = new Dictionary<string, double>(); foreach (var kv in g.C.Mats) before[kv.Key] = kv.Value;
             double books = g.C.Books?.Count ?? 0;
             g.Events.Clear();
+            double x0 = TotXp(g.C);
             string text = g.TqOpen(TuiQua.OPEN_ALL);
             Assert.IsNotNull(text); StringAssert.StartsWith("Mở 100 Túi Quà Võ Lâm: được ", text);
-            Assert.AreEqual(0, g.TqHave()); Assert.AreEqual(100 * 20 * 30, g.C.Xp, 1e-9, "không lên cấp trong 100 túi ở cấp 30");
+            Assert.AreEqual(0, g.TqHave()); Assert.GreaterOrEqual(TotXp(g.C) - x0, 100 * TuiQua.Xp(30) - 1e-6, "mỗi túi ít nhất 500 × cấp 30");
             Assert.IsNull(g.TqOpen(), "hết túi"); Assert.IsNotNull(g.TqOpenWhy());
             // Chỉ đổi điểm Phong Hoa, món giữ lại (bản khóa), mật tịch; món nào cũng có trong bảng
             var allowed = new HashSet<string> { TrangSuc.K_PTS, Shops.MatKey(TuiQua.ID, false), Shops.MatKey(TuiQua.ID, true) };

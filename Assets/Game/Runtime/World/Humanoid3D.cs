@@ -443,6 +443,10 @@ namespace LacKiem.Runtime
                 if (s == null) return false;
                 var go = new GameObject("jx_arm_" + socket) { layer = model.gameObject.layer };
                 go.transform.SetParent(s, false);
+                // Ma trận khe S_HL, S_HR của JX2 có định thức âm (trục z lật), bộ nhập chỉ giữ phần quay cứng (Jx2.Rigid) nên khe mất phép soi
+                // gương. Thân skin không sao vì gương triệt tiêu giữa tư thế gốc và khung động tác, còn lưới tĩnh gắn thẳng vào khe thì lật theo
+                // trục z: cung cầm ngược dây (chủ dự án báo 26/12/2026). Trả lại phép soi gương ở đây; Unity tự đảo mặt khi tỉ lệ âm
+                go.transform.localScale = new Vector3(1, 1, -1);
                 mf = go.AddComponent<MeshFilter>();
                 var mr = go.AddComponent<MeshRenderer>();
                 mr.sharedMaterial = MakeMat(toon, null, null, go.name);
