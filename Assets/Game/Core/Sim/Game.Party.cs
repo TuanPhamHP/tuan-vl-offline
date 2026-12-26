@@ -407,7 +407,8 @@ namespace LacKiem.Sim
 
         /// <summary>
         /// Quái để đánh, theo thứ tự: giải cứu (quái đang nhắm người trong đội dưới RESCUE_AT máu), mục tiêu người chơi đang đánh, trùm phó
-        /// bản, quái đang đánh người trong đội, rồi quái gây hấn trong ENGAGE_R ô quanh mình hay quanh người chơi (tự đánh)
+        /// bản, quái đang đánh người trong đội, rồi quái gây hấn trong ENGAGE_R ô quanh mình hay quanh người chơi (tự đánh). Người chơi đang
+        /// đi đường (chế độ đi theo, ngoài phó bản) thì không đánh quái dọc đường, chỉ giải cứu và đánh lại người khác (bot giang hồ)
         /// </summary>
         Actor AllyTarget(Actor a)
         {
@@ -419,13 +420,16 @@ namespace LacKiem.Sim
                 double d = Dist(m.X, m.Y, a.X, a.Y); if (d < Bots.ASSIST_R && d < bd) { bd = d; best = m; }
             }
             if (best != null) return best;
+            // Chủ dự án 26/12/2026: auto đi tới bãi nhiệm vụ, quái dọc đường gây hấn là cả đội đứng lại đánh, không tới nơi được; người khác
+            // đánh thì vẫn đánh lại
+            bool walk = PartyMode == "follow" && Dungeon == null && Order == null && p.Path.Count > 0;
             if (Order != null) { var t = MobAlive(Order.Target); if (t != null && !IsProp(t) && Dist(t.X, t.Y, p.X, p.Y) < Bots.ASSIST_R) return t; }
             var dg = Dungeon;
             // Kiếm Đãng Yến Vân: khu ải có bẫy chặn, đồng đội đánh boss (Hộ Tống lúc Dục Hỏa) dù người chơi ở xa, ở khu chết
             if (dg != null && dg.BossUp) { var b = MobAlive(dg.BossId); if (b != null && AllyFoe(b) && (Dist(b.X, b.Y, p.X, p.Y) < Bots.ASSIST_R + 4 || dg.Yv != null)) return b; }
             foreach (var m in Mobs)
             {
-                if (!AllyFoe(m)) continue;
+                if (!AllyFoe(m) || (walk && m.Kind != "pc")) continue;
                 bool ours = Tr(m.Target) && PartyMember(m.Target) != null;
                 double home = PartyMode == "hold" ? Dist(m.X, m.Y, a.X, a.Y) : Dist(m.X, m.Y, p.X, p.Y), d = Dist(m.X, m.Y, a.X, a.Y);
                 if (ours) { if (home > Bots.ASSIST_R) continue; }

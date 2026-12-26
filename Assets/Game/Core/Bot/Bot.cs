@@ -780,6 +780,12 @@ namespace LacKiem.Bot
         /// trên BUSY_HP thì vẫn đi làm việc ở chỗ khác (về trấn, đổi bãi, tới bãi hay vật nhiệm vụ); không thì auto đánh mãi một bãi
         /// </summary>
         const double BUSY_LEAVE = 12, BUSY_HP = 0.5; double busyT = 0;
+        /// <summary>
+        /// Đang đi tới bãi, vật nhiệm vụ ở map này mà máu còn trên PASS_HP: quái dọc đường đánh thì không đứng lại đánh trả, đi tiếp (chủ dự
+        /// án 26/12/2026: auto làm truy nã đi ngang bãi khác, quái gây hấn làm cả đội đứng lại đánh, mãi không tới bãi nhiệm vụ). Chỉ với quái:
+        /// người khác (bot giang hồ, Kind "pc") đánh thì vẫn đánh trả như cũ
+        /// </summary>
+        const double PASS_HP = 0.3;
         void DoField(double dt)
         {
             var g = G; var c = g.C; var p = g.Player; var f = Cfg; var go = Simple ? Stay() : GoalOf(); var at = Attackers();
@@ -787,6 +793,7 @@ namespace LacKiem.Bot
             if (f.Dodge && Dodge()) return;
             busyT = at.Count == 0 ? 0 : busyT + dt;
             bool push = !Simple && busyT > BUSY_LEAVE && p.Hp > p.St.HpMax * BUSY_HP && !at.Exists(m => m.Def.Boss == true);
+            bool pass = !Simple && at.Count > 0 && p.Hp > p.St.HpMax * PASS_HP && !at.Exists(m => m.Def.Boss == true || m.Kind == "pc");
             // Về thành hoặc đổi bãi khi đã rảnh tay (chỉ khi auto được làm việc ngoài đánh quái), hoặc khi bị đánh không dứt (push)
             // Trong trận lôi đài không về thành, không đổi bãi: rời đài là thua
             if (!Simple && g.Duel == null && (at.Count == 0 || push || (Chars.PotTotal(c, "hp") == 0 && p.Hp < p.St.HpMax * 0.35)))
@@ -805,8 +812,9 @@ namespace LacKiem.Bot
             }
             else resting = false;
             if (Flee(go, at)) return;
-            // Bị đánh không dứt ở chỗ không phải bãi, vật nhiệm vụ: đi tiếp tới đó (quái đuổi theo thì đánh ở đó); không thì một giây sau xét lại
-            if (push && g.Duel == null && FarFromGoal(go, at)) { Roam(go); return; }
+            // Đang đi đường (đích ở chỗ khác trên map này) hay bị đánh không dứt ở chỗ không phải bãi, vật nhiệm vụ: đi tiếp tới đó, quái
+            // đuổi theo thì đánh ở đó; không thì một giây sau xét lại
+            if ((pass || push) && g.Duel == null && FarFromGoal(go, at)) { Roam(go); return; }
             if (push) busyT = BUSY_LEAVE - 1;
             if (HoldObj(go)) return;
             var t = PickTarget(go, at);

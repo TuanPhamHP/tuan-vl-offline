@@ -95,6 +95,23 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void DiDuongDongDoiKhongDungLaiDanh()
+        {
+            // Chủ dự án 26/12/2026: người chơi đang đi đường thì đồng đội (chế độ đi theo) đi theo, không đứng lại đánh quái gây hấn dọc đường;
+            // người chơi đứng lại đánh thì đồng đội đánh như cũ
+            var c = Player(); var g = new Game(c, 7);
+            Assert.IsTrue(g.Travel("truclam")); for (int i = 0; i < 200 && g.Map.Def.Id != "truclam"; i++) { g.Tick(0.05); g.Events.Clear(); }
+            Assert.IsTrue(g.InviteById(Bots.ALL[0].Id)); var a = g.Allies[0];
+            var m = g.Mobs.Find(x => x.Hp > 0 && x.Def.Atk > 0 && x.Def.Boss != true);
+            var at = LacKiem.Sim.PathFind.NearestFree(g.Map, new Pt(a.X + 1, a.Y)); m.X = at.X; m.Y = at.Y; m.Target = a.Id;
+            var far = g.Map.Camps[g.Map.Camps.Count - 1]; Assert.IsTrue(g.MoveTo(far.X, far.Y));
+            for (int i = 0; i < 40 && g.Player.Path.Count > 0; i++) { g.Tick(0.05); g.Events.Clear(); Assert.AreNotEqual("cast", a.State, "đồng đội đứng lại đánh lúc người chơi đi đường"); }
+            g.Stop(); m.Hp = m.St.HpMax = 1e9; g.Attack(m.Id); bool hit = false;
+            for (int i = 0; i < 20 * 8 && !hit; i++) { g.Tick(0.05); g.Events.Clear(); hit = a.State == "cast"; }
+            Assert.IsTrue(hit, "người chơi đứng lại đánh mà đồng đội không đánh cùng");
+        }
+
+        [Test]
         public void SaveCuNhanAutoChiDanh()
         {
             // Save ghi trước khi có công tắc: nạp lên thì auto không làm nhiệm vụ
