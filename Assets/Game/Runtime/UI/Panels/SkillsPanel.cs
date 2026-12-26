@@ -383,7 +383,9 @@ namespace LacKiem.Runtime.UI
             var box = new VisualElement { pickingMode = PickingMode.Ignore }; box.style.marginTop = 8; box.style.paddingTop = 6;
             box.style.borderTopWidth = 1; box.style.borderTopColor = C(D_UP, 0.35f);
             box.Add(Lbl(FOREVER, 14, D_UP, true));
-            box.Add(Lbl($"Tâm pháp {tp.Name}, cùng cấp với chiêu này" + (top ? $" <color={D_MAX}>(Cao nhất)</color>" : ""), 12, UiB.Dim));
+            // Tên tâm pháp JX2 đa số đã có chữ "tâm pháp" ("Vô Song Tiềm Long Túc Diệt Công tâm pháp"): không thêm lần nữa
+            string tpn = tp.Name.IndexOf("tâm pháp", StringComparison.OrdinalIgnoreCase) >= 0 ? Cap(tp.Name) : "Tâm pháp " + tp.Name;
+            box.Add(Lbl($"{tpn}, cùng cấp với chiêu này" + (top ? $" <color={D_MAX}>(Cao nhất)</color>" : ""), 12, UiB.Dim));
             float vw = Sheet ? 64 : 88;
             void Line(string name, string v1, string v2, string col, string vcol, bool head)
             {

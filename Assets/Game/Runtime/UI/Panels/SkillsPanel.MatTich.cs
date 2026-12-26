@@ -231,7 +231,8 @@ namespace LacKiem.Runtime.UI
                 col.Add(UiB.Note($"Cấp {Fmt.Num(x.Lvl)}, {x.Jue.Count}/{Fmt.Num(x.Pg)} trang, {Fmt.Num(x.Thanh)} thành", 11));
                 string why = g.BookWhy(x); double uid = x.Id;
                 var m = UiB.On(Btn("Mang", () => { if (!g.BookEquip(uid)) App.Hud.Toast(g.BookWhy(g.BookById(uid))); Host.Refresh(); }, "#5a3a18", 12), why == null);
-                row.Add(m);
+                // Tên sách dài không được ép nút xuống hai dòng ("Ma / ng")
+                m.style.flexShrink = 0; m.style.whiteSpace = WhiteSpace.NoWrap; row.Add(m);
                 bl.Add(row);
                 if (why != null) bl.Add(UiB.Note(why, 11, UiB.Bad));
             }
