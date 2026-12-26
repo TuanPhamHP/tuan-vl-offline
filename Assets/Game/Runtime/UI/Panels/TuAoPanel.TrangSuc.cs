@@ -10,7 +10,7 @@ namespace LacKiem.Runtime.UI
     /// <summary>
     /// Thẻ Trang sức của Tủ áo (Tiểu Tiểu Ngọc Lâu của VNG; docs/thiet-ke/thoi-trang.md mục 15, vòng T9): món trang sức đeo hông đúng dáng theo
     /// nhóm của collect/ornament.txt, ba nút giá điểm Phong Hoa (1 Tuần, 1 Tháng, Vĩnh cửu), món đã có thì Lấy ra (30 ngày, PopPrice vàng).
-    /// Chọn món thì thẻ đồ xem trước bên phải như ngoại trang
+    /// Chọn món thì chân dung bên phải mặc thử (hình trang sức gắn xương từ vòng T11) và thẻ đồ xem trước như ngoại trang
     /// </summary>
     public sealed partial class TuAoPanel
     {
@@ -18,7 +18,7 @@ namespace LacKiem.Runtime.UI
         {
             var c = g.C; int body = ThoiTrang.BodyOf(c);
             var hd = Lbl($"Điểm Phong Hoa {Fmt.Num(g.TsPoints)}", 14, "#ffe6a8", true); hd.style.marginBottom = 2; list.Add(hd);
-            list.Add(GearUi.Dim("Trang sức đeo hông chỉ để trang trí, món vĩnh viễn trong ngăn cộng Mị lực. Hình trên người chưa có (chờ vòng hiệu ứng).", 12));
+            list.Add(GearUi.Dim("Trang sức đeo hông chỉ để trang trí, món vĩnh viễn trong ngăn cộng Mị lực.", 12));
             string grp = null;
             foreach (var x in TrangSuc.ORNS)
             {
@@ -26,9 +26,11 @@ namespace LacKiem.Runtime.UI
                 if (x.Group != grp) { grp = x.Group; var gl = Lbl(grp, 13, Theme.Cur.Ac, true); gl.style.marginTop = 6; list.Add(gl); }
                 var t = Jx2Items.Get(x.T); bool owned = g.TsOwned(x.Idx);
                 var r = Row(); r.style.alignItems = Align.Center; r.style.marginBottom = 3; r.style.paddingLeft = r.style.paddingRight = 4;
+                // Chọn món thì cột thử trên chân dung và thẻ xem trước chiếm chỗ: tên giữ tối thiểu 120 điểm ảnh, nút giá xuống dòng khi hẹp
+                r.style.flexWrap = Wrap.Wrap;
                 if (sel == x.T) r.style.backgroundColor = new Color(1, 0.85f, 0.45f, 0.10f);
                 r.Add(Icon(x.T));
-                var info = new VisualElement(); info.style.flexGrow = 1; info.style.flexShrink = 1; info.style.minWidth = 0;
+                var info = new VisualElement(); info.style.flexGrow = 1; info.style.flexShrink = 1; info.style.minWidth = 120;
                 info.Add(Lbl(t?.Name ?? x.T, 14, owned ? Theme.SETC : "#f0e6d2", true));
                 info.Add(Lbl(ThoiTrang.PartName(t?.Slot) + (x.Charm > 0 ? $" · mị lực {Fmt.Num(x.Charm)}" : "") + (owned ? " · đã có" : ""), 12, GearUi.DIM));
                 r.Add(info);

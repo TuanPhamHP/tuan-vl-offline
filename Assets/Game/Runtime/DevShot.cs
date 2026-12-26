@@ -582,6 +582,8 @@ namespace LacKiem.Runtime
                         LacKiem.Runtime.UI.TuAoPanel.Want = pick ? LacKiem.Runtime.UI.TuAoPanel.T_UL : LacKiem.Runtime.UI.TuAoPanel.T_BAN;
                         // -lk-tt id,...: chọn sẵn món đầu để soi thử áo trên chân dung (thoi-trang.md mục 15 vòng T8)
                         var tsel = Arg(Environment.GetCommandLineArgs(), "-lk-tt"); if (tsel != null) LacKiem.Runtime.UI.TuAoPanel.DevSel = tsel.Split(',')[0];
+                        // Mã món đầu là trang sức đeo hông: mở thẻ Trang sức, có 3.000 điểm Phong Hoa (soi thử trang sức trên chân dung, vòng T11)
+                        if (tsel != null && TrangSuc.IsSlot(Jx2Items.Get(tsel.Split(',')[0])?.Slot)) { LacKiem.Runtime.UI.TuAoPanel.Want = LacKiem.Runtime.UI.TuAoPanel.T_TS; tc.Mats[TrangSuc.K_PTS] = 3000; }
                     }
                     // Văn Sức (vòng D, E1, F, VsSeed): "char_vs", "char_vs+", "bag_vs", "vansuc", "vansuc+", "vansuc_pc", "shop_cxx", "vansuc_kb", "vansuc_kb+",
                     // "vansuc_kb4", "vansuc_cut", "vansuc_cut+", "vansuc_cxx", "vansuc_cxx+", "vansuc_tach"; "vansuc", "vansuc_pc", "shop_cxx", "vansuc_cut",
