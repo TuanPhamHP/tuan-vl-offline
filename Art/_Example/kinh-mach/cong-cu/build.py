@@ -1,5 +1,5 @@
 # Dựng mockup Kinh mạch: python3 -I build.py (ra ../mockup/kinh-mach.html). Cần pillow, numpy, opencv-python-headless; chạy git lfs pull trước.
-# Luật và trị đọc từ KinhMachData.cs. Icon huyệt, nền sao, người ngồi thiền cắt từ hai ảnh tham khảo của client nên độ phân giải thấp;
+# Luật và trị đọc từ KinhMachData.cs. Icon huyệt, nền sao cắt từ hai ảnh tham khảo của client nên độ phân giải thấp;
 # tranh sáu món (atlas jx2goods) không nằm trong repo, trong mẫu là hình giữ chỗ.
 import base64, io, json, os, re
 import cv2, numpy as np
@@ -39,12 +39,8 @@ cv2.circle(m, (366, 283), 100, 255, -1); cv2.circle(m, (668, 526), 64, 255, -1)
 nen = cv2.inpaint(g, m, 7, cv2.INPAINT_TELEA)[34:570, 10:700]
 nen = cv2.resize(nen, None, fx=1.5, fy=1.5, interpolation=cv2.INTER_CUBIC); nen = cv2.GaussianBlur(nen, (0, 0), 2)
 I['nen_sao'] = enc(Image.fromarray(nen[:, :, ::-1]), 80)
-m2 = np.zeros(g.shape[:2], 'uint8')
-for x, y in ((321, 230), (383, 218), (430, 261), (425, 323), (371, 355), (311, 332)): cv2.circle(m2, (x, y), 17, 255, -1)
-cv2.rectangle(m2, (318, 340), (414, 360), 255, -1)
-f = cv2.inpaint(g, m2, 5, cv2.INPAINT_TELEA)[283 - 72:283 + 72, 366 - 72:366 + 72]
-I['thien'] = enc(Image.fromarray(cv2.resize(f, None, fx=3, fy=3, interpolation=cv2.INTER_LANCZOS4)[:, :, ::-1]), 90)
-ck = Image.fromarray(cv2.resize(g[496:556, 624:712], None, fx=2, fy=2, interpolation=cv2.INTER_LANCZOS4)[:, :, ::-1]).convert('RGBA'); vo = Image.new('L', ck.size); ImageDraw.Draw(vo).ellipse((6, 4, 170, 116), fill=255); ck.putalpha(vo); I['chan_khi'] = enc(ck)
+# Tranh vẽ mới (cong-cu/cat-tranh.py cắt từ tranh/chan-khi-goc.png)
+for k in ('thien_1', 'thien_2', 'chan_khi'): I[k] = uri(KM + 'tranh/' + k + '.png', 92)
 
 # Món: tranh có sẵn trong Pack, còn lại là hình giữ chỗ
 I['m_sam'] = uri(PACK + 'dai_nhan_sam_s.png'); I['m_bccau'] = uri(PACK + 'bach_cau_hoan_s.png'); I['m_manh'] = uri(PACK + 'manh_mat_tich_s.png'); I['m_xp'] = uri(PACK + 'kinh_nghiem_s.png')
@@ -64,6 +60,8 @@ for l in rd(R + 'Assets/Game/Core/Data/KinhMachData.cs').splitlines():
     at = [[d, int(s), [float(v) for v in vs.split(',')]] for d, s, vs in re.findall(r'Desc = "([^"]+)", Skill = (\d+), V = new double\[\] \{([^}]*)\}', l)]
     D[int(q[1])] = dict(m=int(q[2]), n=q[3], x=int(q[4]), y=int(q[5]), p=[int(v) for v in q[6].split(',') if v.strip()], q=float(q[7]), a=at)
 assert len(D) == 66
+mt = dict(l.split('\t') for l in rd(KM + 'mo-ta-huyet.tsv').splitlines()); assert len(mt) == 66
+for k, v in mt.items(): D[int(k)]['t'] = v
 noi = json.loads(rd(KM + 'duong-noi.json'))['noi']; assert {(a, b) for a, b, *_ in noi} == {(p, i) for i, n in D.items() for p in n['p']}
 J = lambda x: json.dumps(x, ensure_ascii=False)
 t = rd(H + 'mockup.tpl.html')

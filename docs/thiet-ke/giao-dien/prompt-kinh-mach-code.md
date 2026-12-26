@@ -15,6 +15,7 @@ Thay bảng Kinh mạch dạng danh sách bằng bảng đồ thị, dựng lạ
 **Phần 1: chữ**
 
 - `Assets/Game/Core/Data/KinhMach.cs`: `LOOKS` nhận tên, lời dẫn mới (mục 1.1); `UseLine` theo mục 1.5, tên món và số đọc từ dữ liệu, không viết cứng.
+- `KmNode` thêm `Desc`, lấy từ `Art/_Example/kinh-mach/mo-ta-huyet.tsv` (66 câu, mục 1.6). `KinhMachData.cs` do `gen_kinhmach.py` sinh ra nên sửa ở công cụ.
 - Lời NPC và câu hụt (mục 1.2, 1.3) để trong `Core/Data` cạnh `NpcTalk.cs`, không viết cứng trong UI.
 - `Assets/Game/Core/Sim/Game.KinhMach.cs`: thay chữ trong `KmUp`, `KmNodeUp`, `KmNodeWhy`, `KmReset`.
 - Tên cũ còn nằm ở trường `Name` của lá bài, rương: `DiaHuyenCungCardsGen.cs`, `LuongSonCardsGen.cs`, `ThaiNhatThapCardsGen.cs`, `VanKiemTrungCards.cs`, `YenVan.cs`, `ThuongHai.cs`. Nơi hiển thị phải lấy tên theo `Id` qua `ItemLooks.Goods`; đừng sửa tay file `*Gen.cs`. Dòng không có `Id` (`YenVan.cs`, `ThuongHai.cs`, `VanKiemTrungCards.cs`) thì kiểm xem tên có hiện cho người chơi không, có thì thay bằng tên mới. Tên cũ dùng làm khóa tra cứu ở đâu thì giữ khóa đó.
@@ -56,13 +57,14 @@ Thay bảng Kinh mạch dạng danh sách bằng bảng đồ thị, dựng lạ
 
 **Phần 4: tranh**
 
-- Nhập từ client: 66 icon huyệt (bản xám, bản màu; cột icon trong `huyet-vi.tsv`), nền sao, hình ngồi thiền theo cảnh giới (`BodyImage` trong `canh-gioi.tsv`), hạt chân khí. Ưu tiên file `.spr` gốc, không cắt lại từ `icon-huyet.png` hay `bang-kinh-mach-goc.png`.
+- Nhập từ client: 66 icon huyệt (bản xám, bản màu; cột icon trong `huyet-vi.tsv`), nền sao. Ưu tiên file `.spr` gốc, không cắt lại từ `icon-huyet.png` hay `bang-kinh-mach-goc.png`.
+- Chép `thien_1.png`, `thien_2.png`, `chan_khi.png` từ `Art/_Example/kinh-mach/tranh/` vào `Assets/Game/Art/Ui/Resources/Ui/KinhMach/`, nạp qua `ItemArt.UiPiece`. Hình tâm: cảnh giới 0 tới 4 dùng `thien_1` (0 thì xám), 5 và 6 dùng `thien_2`. Không dùng `BodyImage` và viên chân khí của client. `chan_khi.png` dùng cho mọi ô chân khí.
 - Không dùng hạt cảnh giới của client vì có chữ Hán; vẽ hạt trơn theo màu ở mục 2.3.
 - `UiIcons.RULES` thêm khóa cho "Đả thông", "Đột phá", "Ghép", "Tẩy" theo mục 4. Kiểm để luật mới không đổi icon của nút khác có cùng chữ ("Ghép" đá quý, "Đột phá" ở bảng khác nếu có).
 
 **Kiểm tra**
 
-1. Chạy `KinhMachTests`, `ShopTests` và các test EditMode liên quan. Thêm test: đường nối khớp đủ mọi cặp `Pre`; sáu món có tên, lời dẫn mới; `UseLine` không còn tên cũ; hàm lý do mới khớp `KmNodeWhy`.
+1. Chạy `KinhMachTests`, `ShopTests` và các test EditMode liên quan. Thêm test: đường nối khớp đủ mọi cặp `Pre`; sáu món có tên, lời dẫn mới; đủ 66 lời dẫn huyệt, không câu nào rỗng hay trùng; `UseLine` không còn tên cũ; hàm lý do mới khớp `KmNodeWhy`.
 2. `grep` sáu tên cũ trong `Assets`: chỉ được còn ở comment, khóa tra cứu và trường `Name` không hiển thị.
 3. DevShot bảng `kinhmach` và `talk:jx502_nbq` ở điện thoại ngang, 16:9 nhỏ, cầm dọc, máy tính; so với ảnh trong `mockup/`. Chụp đủ: mở được ngay, thiếu huyệt trước, tương xung, tầng 4, vừa hụt, hỏi lại trước khi tẩy, thẻ cảnh giới, chưa có cảnh giới; hội thoại lúc đủ điều kiện, thiếu cấp, thiếu trùng sinh, lên Võ Thánh, hết bậc.
 4. Gửi riêng cho chủ dự án một ảnh icon huyệt trên màn nét cao để quyết có vẽ lại không (mục 5, câu 2).
