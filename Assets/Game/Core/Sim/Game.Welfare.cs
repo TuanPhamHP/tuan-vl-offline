@@ -34,6 +34,9 @@ namespace LacKiem.Sim
             double b = Math.Min(Welfare.ONLINE_MAX, a + dt); m[Welfare.K_ONLINE] = b;
             // Việc Năng động "online trong ngày" đếm theo phút đã online
             NdTo(NangDong.ONLINE, b / 60);
+            // Túi Quà Võ Lâm (Game.TuiQua.cs): xét hết hạn khi mở game, qua ngày; online đủ 60 phút trong ngày thì nhận 5 túi
+            TqTick();
+            if (a < TuiQua.ONLINE_MIN * 60 && b >= TuiQua.ONLINE_MIN * 60) TqGive(TuiQua.ONLINE_N, "Online " + Js.Num(TuiQua.ONLINE_MIN) + " phút");
             bool opened = false;
             foreach (var gift in Welfare.ONLINE) { double need = gift.Minutes * 60; if (a < need && b >= need) opened = true; }
             if (turned || opened) Rev++;

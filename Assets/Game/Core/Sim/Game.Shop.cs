@@ -130,6 +130,8 @@ namespace LacKiem.Sim
             if (TheLuc.BagSplit(id).recipe != null) return TlUseWhy(id);
             var look = id == null ? null : ItemLooks.GOODS_LOOKS[id];
             if (look == null) return "Không có món này.";
+            // Túi Quà Võ Lâm (Game.TuiQua.cs): hết hạn khi sang tháng
+            if (id == TuiQua.ID) return TqOpenWhy();
             if (GoodsHave(id, true) < 1 && GoodsHave(id, false) < 1) return "Không có " + look.Name + " trong hành trang.";
             if (id == VanSuc.LUU_KIM || id == VanSuc.THIEN_VAN) return look.Name + " dùng khi cường hóa Văn Sức ở Thiên Công Xảo Thủ Lưu Thi Anh.";
             if (VanSuc.IsQuyen(id) || VanSuc.IsSide(id)) return look.Name + " dùng để đổi khắc bản ở tiệm Chiết Xung Xã của Thiên Công Xảo Thủ Lưu Thi Anh.";
@@ -161,6 +163,8 @@ namespace LacKiem.Sim
         /// </summary>
         public bool UseGoods(string id)
         {
+            // Túi Quà Võ Lâm tự thu hồi túi tháng trước rồi mới xét (Game.TqOpen)
+            if (id == TuiQua.ID) return TqOpen() != null;
             if (UseGoodsWhy(id) != null) return false;
             if (ThoiTrang.IsGoods(id)) return TtUse(id);
             if (DanhVong.IsGoods(id)) return DvUse(id);

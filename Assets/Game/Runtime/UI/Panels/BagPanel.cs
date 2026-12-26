@@ -319,6 +319,17 @@ namespace LacKiem.Runtime.UI
                 bx.style.width = Length.Percent(48); bg.style.width = Length.Percent(48); bx.style.marginTop = bg.style.marginTop = 3; row.Add(bx); row.Add(bg);
                 return GearUi.GoodsCard(g, id, w, row);
             }
+            // Túi Quà Võ Lâm (Game.TuiQua.cs): "Dùng" mở một túi, "Mở hết" mở tới TuiQua.OPEN_ALL túi; kết quả ghi ở dòng báo và nhật ký
+            if (id == TuiQua.ID)
+            {
+                Button Open(int n, string label) => Btn(label, Act(() =>
+                {
+                    string why = g.TqOpenWhy(); string got = why == null ? g.TqOpen(n) : null;
+                    if (got == null) { Fail(why ?? g.TqOpenWhy() ?? "Chưa mở được lúc này."); return; }
+                    Note = got + $" Hôm nay đã nhận {Fmt.Num(g.TqToday())}/{Fmt.Num(g.TqLimit())} túi từ hoạt động.";
+                }), n > 1 ? "#3a3222" : "#2d3a22", 14);
+                return g.TqHave() >= 2 ? GearUi.GoodsCard(g, id, w, Open(1, "Dùng"), Open(TuiQua.OPEN_ALL, "Mở hết")) : GearUi.GoodsCard(g, id, w, Open(1, "Dùng"));
+            }
             if (Shops.Usable(id))
                 use = Btn("Dùng", Act(() =>
                 {

@@ -153,12 +153,15 @@ namespace LacKiem.Tests
             var small = w.Boxes.FindAll(b => !b.Big);
             Near(g, small[0].X, small[0].Y, 0.5);
             double xp0 = g.C.Xp, lv0 = g.C.Lvl; var before = new JsMap<double>(); foreach (var kv in g.C.Mats) before[kv.Key] = kv.Value;
+            // Túi Quà Võ Lâm (Game.TuiQua.cs): người ra đòn cuối 50 túi, hộp nhỏ 10 túi
+            Assert.AreEqual(w.Killer == g.C.Name ? TuiQua.WB_KILL_N : 0, g.TqHave()); double tq0 = g.TqHave();
             Assert.IsNull(g.WbOpenWhy(small[0].ActorId));
             Assert.IsTrue(g.WbOpen(small[0].ActorId));
             Assert.IsTrue(small[0].Taken); Assert.AreEqual(w.Key, g.C.Mats[WorldBoss.K_BOX]);
             Assert.IsTrue(g.C.Lvl > lv0 || g.C.Xp > xp0, "có kinh nghiệm");
-            int got = 0; foreach (var kv in g.C.Mats) if (kv.Value > before[kv.Key] && kv.Key != WorldBoss.K_BOX) got++;
+            int got = 0; foreach (var kv in g.C.Mats) if (kv.Value > before[kv.Key] && kv.Key != WorldBoss.K_BOX && kv.Key != TuiQua.ID && !kv.Key.StartsWith("tq_")) got++;
             Assert.AreEqual(1, got, "một món theo bảng");
+            Assert.AreEqual(tq0 + TuiQua.WB_SMALL_N, g.TqHave(), "10 Túi Quà Võ Lâm");
             Step(g); Assert.IsFalse(g.Mobs.Exists(o => o.Id == small[0].ActorId), "hộp đã mở biến mất");
             // Mỗi đợt một hộp
             Near(g, small[1].X, small[1].Y, 0.5);
@@ -185,12 +188,13 @@ namespace LacKiem.Tests
         {
             var g = OnBossMap(); var w = g.Wb; Kill(g);
             var big = w.Boxes.Find(b => b.Big); Near(g, big.X, big.Y, 0.5);
-            double mm = g.C.Mats[WorldBoss.MANH_MAT_TICH];
+            double mm = g.C.Mats[WorldBoss.MANH_MAT_TICH], tq0 = g.TqHave();
             Assert.IsTrue(g.WbOpen(big.ActorId)); Assert.AreSame(big, w.Chan);
             Assert.IsTrue(g.Player.Buffs.Exists(b => b.Id == "wb_kenh" && b.Root == true), "bị định thân lúc kênh");
             Run(g, 14); Assert.IsFalse(big.Taken, "chưa đủ 15 giây");
             Run(g, 1.2); Assert.IsTrue(big.Taken); Assert.IsNull(w.Chan);
             Assert.GreaterOrEqual(g.C.Mats[WorldBoss.MANH_MAT_TICH], mm + 40, "40 Mảnh Mật Tịch");
+            Assert.AreEqual(tq0 + TuiQua.WB_BIG_N, g.TqHave(), "20 Túi Quà Võ Lâm");
             Assert.AreEqual(Economy.DayOf(g.C.Epoch), g.C.Mats[WorldBoss.K_BIG]);
             Assert.IsFalse(g.Player.Buffs.Exists(b => b.Id == "wb_kenh"));
             // Chết giữa lúc kênh thì hủy (đợt khác cùng ngày đã nhận thì không mở lại được)

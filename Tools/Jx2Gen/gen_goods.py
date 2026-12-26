@@ -59,13 +59,24 @@ GOODS = [
     ('thien_kieu_lenh', r'\image\item\other\天骄令a0.spr', 'Thiên Kiêu Lệnh'),
 ]
 
+# Ô cố định ngoài thứ tự GOODS (giữ chỗ với phiên khác đang nối tiếp GOODS): ô -> (id món hàng, tranh lớn, tên). GOODS chạm tới ô cố định thì
+# dừng với lỗi; khi đó chuyển ô cố định lên sau ô cuối của GOODS và sửa "jx2goods:<ô>" của món đó.
+# Ô 150: Túi Quà Võ Lâm 2/1/50016 (Data/TuiQua.cs; other.txt, tranh 布包3a0)
+AT = {
+    150: ('tui_qua_vo_lam', r'\image\item\other\布包3a0.spr', 'Túi Quà Võ Lâm'),
+}
+
 
 def main():
     from PIL import Image
     P = Packs()
-    rows = (len(GOODS) + COLS - 1) // COLS
+    clash = [c for c in AT if c < len(GOODS)]
+    if clash:
+        sys.exit('GOODS có %d ô, đè ô cố định %s của AT: chuyển ô cố định lên sau ô cuối' % (len(GOODS), clash))
+    cells = list(enumerate(GOODS)) + sorted(AT.items())
+    rows = (max(i for i, _ in cells) + COLS) // COLS
     atlas = Image.new('RGBA', (COLS * ICON, rows * ICON))
-    for i, g in enumerate(GOODS):
+    for i, g in cells:
         gid, spr, name = g[:3]
         f = P.find(spr)
         if not f:
@@ -80,7 +91,7 @@ def main():
         atlas.paste(im, (x, y))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     atlas.save(OUT, optimize=True)
-    print('đã ghi %d icon: %s' % (len(GOODS), os.path.relpath(OUT, REPO)))
+    print('đã ghi %d icon: %s' % (len(cells), os.path.relpath(OUT, REPO)))
 
 
 # Boss thế giới (docs/thiet-ke/boss-the-gioi.md vòng B1): món thưởng của hộp nhỏ, rương vàng game chưa có, ô 31 trở đi (ô 30 là Thiên Kiêu

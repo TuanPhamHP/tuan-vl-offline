@@ -407,6 +407,8 @@ namespace LacKiem.Data
         internal static readonly bool DvLooks = AddLooks(DanhVong.LOOKS);
         /// <summary>Món bảng thưởng phó bản (Data/MonPhoBan.LOOKS) ghép vào GOODS_LOOKS</summary>
         internal static readonly bool MpbLooks = AddLooks(MonPhoBan.LOOKS);
+        /// <summary>Túi Quà Võ Lâm (Data/TuiQua.LOOKS)</summary>
+        internal static readonly bool TqLooks = AddLooks(TuiQua.LOOKS);
         static bool AddLooks(System.Collections.Generic.Dictionary<string, GoodsLook> d) { foreach (var kv in d) GOODS_LOOKS[kv.Key] = kv.Value; return true; }
 
         /// <summary>
@@ -431,7 +433,9 @@ namespace LacKiem.Data
             "tui_thanh_thu", "tui_huyen_chan", "tui_duong_dien_duc", "tui_duong_hy", "tui_hoang_chinh_nhat", "tui_co_mac", "tui_tue_minh", BossSuMon.SO_TAY,
             // Hộp vũ khí cấp 76 chưa giám định, Thiên thạch (lời dẫn dài), Giám định phù cấp 7: tên, lời dẫn nguyên của JX2
             "hop_vk76_375", "hop_vk76_376", "hop_vk76_377", "hop_vk76_378", "hop_vk76_379", "hop_vk76_380", "hop_vk76_381", "hop_vk76_382", "hop_vk76_383", "hop_vk76_384",
-            "hop_vk76_385", "hop_vk76_386", WeaponKf.THIEN_THACH, WeaponKf.PHU };
+            "hop_vk76_385", "hop_vk76_386", WeaponKf.THIEN_THACH, WeaponKf.PHU,
+            // Túi Quà Võ Lâm: lời dẫn ba câu của other.txt
+            TuiQua.ID };
 
         /// <summary>Dữ liệu hiển thị của một món hàng theo id tranh: tra GOODS_LOOKS rồi tới bìa mật tịch; không có thì null</summary>
         static readonly System.Collections.Generic.Dictionary<string, GoodsLook> horseLooks = new System.Collections.Generic.Dictionary<string, GoodsLook>();

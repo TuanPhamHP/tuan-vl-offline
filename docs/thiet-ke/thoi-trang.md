@@ -265,6 +265,7 @@ Ngày 26/12/2026:
 | T9 | Xong phần dữ liệu (2ed33b0): 654 mẫu 119/120/121, ba ô `ts_dau`, `ts_lung`, `ts_chan` theo luật ngoại trang (`ThoiTrang.IsSlot`), ngăn Trang sức của Tủ áo 392 món mua bằng điểm Phong Hoa ba hạn, lưu, lấy ra, thu vào, Mị lực (177.050 mỗi dáng), quà tân thủ 100 điểm Phong Hoa [Đ], hàng ba ô ở bảng Nhân vật |
 | T10–T11 | Xong (7005b63), chi tiết ở mục 15.5 dưới: 587 trên 658 món trang sức dáng 1, 3 có hình (đầu vai 154, lưng 285, chân 148), mọi món của ngăn trang sức trong tủ áo và của Tiệm quyến rũ đều có hình. 343 hiệu ứng `.3e`, 343 gói `jx2-trang-suc-<tên>` tổng 37,04 MiB, gói lớn nhất 0,86 MiB. Hiện ngoài map và ở chân dung (bảng Nhân vật, thử áo ở Tủ áo), hai dáng, theo nút "Hiển thị ngoại trang" |
 | T12 | Xong (afd2288): 18 hàng ngoại trang phái dáng 1, 3 của tiệm 3001 ở thẻ Cổ Linh của Tủ áo, mỗi món 10 Cổ Linh Thạch và 3 vàng, hạn 720 giờ (Khắc bản của tiệm này agent Uẩn Linh đã làm; thuốc, đá, báo không thuộc thời trang) |
+| T13 | Xong: Túi Quà Võ Lâm bản giữ nhịp (mục 15.6): nguồn online 60 phút và ba nguồn boss thế giới, trần ngày, thu hồi khi sang tháng, bảng điểm Phong Hoa đúng server, 23 dòng món game đã có, kinh nghiệm 20 × cấp thay 5 triệu |
 
 Tủ đồ thường `jx2-tu-do` đã nhập lại với lưới nhiều vật liệu (nam 70 lưới 89 texture, nữ 104 lưới 131 texture; vũ khí 240/239), chép về bản chính. Nguồn điểm Phong Hoa khác còn chờ (mục 15.5).
 
@@ -287,6 +288,63 @@ Tủ đồ thường `jx2-tu-do` đã nhập lại với lưới nhiều vật l
 **Nguồn điểm Phong Hoa** (task 3407) trên server, đã tra hết `script/` **[S]**:
 - Quà tân thủ 100 điểm (`ksgvn/event/newplayer/newplayer_head.lua`): đã có từ vòng T9.
 - Phong Hoa Quyển 2/1/31004 (1 điểm mỗi quyển, `ksgvn/autoexec/ksg_system_head.lua` `_ksg_HandlePhongHoaQuyen`): nguồn duy nhất là phần thưởng "Nhận Thưởng Tiến Cấp 200" (50 quyển) của Mục tiêu tháng (`settings/online/monthly_goals/task_main.txt` dòng 120, phải kích hoạt bằng 50 Thiên Kiêu Lệnh, cộng Điểm Rèn Luyện từ việc ngày, việc tháng). Game chưa có hệ Mục tiêu tháng, nên chờ.
-- Túi Quà Võ Lâm 2/1/50016 (`ksgvn/item/item_tuiqua_volam.lua`: 1–10 điểm Phong Hoa với trọng số 30, 15, 8, 4, 2, 1 trên khoảng 100, trung bình 1,2 điểm mỗi túi; mỗi túi còn cho 5 triệu kinh nghiệm và một món trong 45 món): phát ở hoạt động KSG (online 60 phút 5 túi, Phúc Tinh, Nữ Oa 10, vận tiêu, cướp tiêu 5, hạ boss thế giới 50, rương boss 10 và 20; tối đa 100 túi một ngày, cuối tuần gấp đôi), xóa hết khi sang tháng. Không làm **[Đ]**: 5 triệu kinh nghiệm mỗi túi, 100 túi một ngày phá nhịp lên cấp đang giữ (`nhip-do.md`), và phần lớn 45 món trong túi game chưa có. Chờ chủ dự án.
+- Túi Quà Võ Lâm 2/1/50016: đã làm bản giữ nhịp (chủ dự án chốt 26/12/2026), xem mục 15.6.
 - Sự kiện: tháng (`ksgvn/event/monthly/monthly_head.lua`: phần thưởng 20 điểm, mốc 200 lần 2.000, mốc tích lũy 3.000), đua top máy chủ (30.000 và 20.000), tiêu tiền (10.000), Tụ Bảo Bồn Tết 2016. Chờ như mọi sự kiện.
 - Chỗ tiêu điểm còn thiếu: Tráp Tầm Bảo (0/120/195–198, Hành Nhất Đảm) ở tiệm Chiết Xung Xã mốc 40.000 giá 2.000 điểm Phong Hoa (`equip_shop` 3079, đổi 32470; `docs/thiet-ke/van-suc.md`): ô và hình đã có, còn phải cho tiệm Chiết Xung Xã bán loại hàng là món trang sức (tiệm đó hiện chỉ bán món hàng).
+
+### 15.6 Túi Quà Võ Lâm (vòng T13, chủ dự án chốt 26/12/2026: bản giữ nhịp)
+
+Nguồn server **[S]**: `ksgvn/item/item_tuiqua_volam.lua` (mở túi), `ksgvn/libs/lib_award.lua` `KsgAward:TuiQua` (nhận túi), `ksgvn/define/define_item.lua` (trần), `ksgvn/autoexec/ksg_system.lua`, `ksg_system_listener.lua` (hoạt động phát túi). Dữ liệu ở `Assets/Game/Core/Data/TuiQua.cs`, luật ở `Sim/Game.TuiQua.cs`, test `TuiQuaTests`. Mọi số nằm ở `c.Mats` (`tui_qua_vo_lam`, `tq_thang`, `tq_ngay`, `tq_nhan`), không đổi hình dạng save.
+
+**Nhận túi.** Mỗi lần một hoạt động phát túi **[S]**: thu hồi túi của tháng trước, rồi nếu số túi đã nhận hôm nay chưa vượt trần thì cộng cả số túi của lần đó và báo "Hôm nay còn có thể nhận x/y Túi Quà Võ Lâm". Trần 100 túi một ngày (`TUIQUA_DAILY_MAX`), thứ Bảy và Chủ nhật gấp đôi (`TUIQUA_WEEKEND_LIMIT_RATE`); server xét số đã nhận trước khi cộng (`nCurDayCount > nLimit`) nên lần cuối có thể vượt trần một ít, game giữ đúng như vậy. Ngày, thứ theo GMT+7 của `c.Epoch`. Túi không khóa (server không đặt `nStatus`). Hệ số VIP 1,25 không làm (game không có tài khoản VIP) **[Đ]**.
+
+| Hoạt động (server) | Túi | Trong game |
+|---|---|---|
+| Online 60 phút trong ngày (`event_player_daily_online_minute`) | 5 | Đã gắn: `Game.AddOnline` khi giờ online hôm nay vượt 60 phút, mỗi ngày một lần. Runtime gọi, sim không gọi |
+| Hạ boss thế giới (`killboss`, người ra đòn cuối) | 50 | Đã gắn: `Game.WbFinish` khi người chơi (hay thú gọi ra) ra đòn cuối; đồng đội ra đòn cuối thì không có túi như server |
+| Mở Đại Chiến Bảo Hạp (hộp nhỏ boss thế giới) | 10 | Đã gắn: `Game.WbSmallAward` |
+| Mở Rương Vàng Đại Chiến | 20 | Đã gắn: `Game.WbBigAward` |
+| Dùng 16 và 32 Ngôi Sao May Mắn (Phúc Tinh) | 10 mỗi mốc | Chưa có nguồn: game chưa có Ngôi Sao May Mắn |
+| Dùng 100 và 200 Nữ Oa Bảo Hạp | 10 mỗi mốc | Chưa có nguồn: game có Nữ Oa Tinh Thạch nhưng chưa có Nữ Oa Bảo Hạp |
+| Hoàn thành vận tiêu, cướp tiêu | 5 mỗi lần | Chưa có nguồn: game chưa có vận tiêu |
+
+Ngoài trần ngày, server còn phát túi ở quà tân thủ hằng ngày (10, VIP 20), Thẻ Tân Thủ (15 tới 210 theo mốc), Túi Quà Tân Thủ (10), gộp máy chủ (200), đền bù đóng Hóa Cảnh: game chưa có các hệ này, chưa có nguồn. Boss thế giới chỉ chạy khi `WbOn` (App bật, sim và test tắt) nên ba nguồn boss và nguồn online không đụng sim.
+
+**Hết hạn.** Sang tháng (GMT+7) thì mọi túi đang giữ bị thu hồi, cả bản khóa **[S]**: lúc nhận túi, lúc dùng túi (báo "Túi quà này đã hết hạn. Không thể sử dụng."), và lúc mở game thay cho lúc đăng nhập của server (khung đầu của `AddOnline`, rồi mỗi lần qua ngày). Server ghi số tháng 1 tới 12, game ghi năm × 12 + tháng để vắng đúng 12 tháng vẫn thu hồi **[Đ]**.
+
+**Mở túi.** Trừ một túi, cộng kinh nghiệm thay thế, rồi rút **một lần** trên cả bảng như `KsgAward:GiveByRandom` **[S]**: `nRate` là phần trăm trên 100, sáu dòng điểm Phong Hoa chiếm 60, các dòng món 21,222 (41 dòng thường cộng 6 dòng VIP mà server luôn ghép vào bảng), phần còn lại 18,778 không có gì. Nghĩa là mỗi túi ra điểm Phong Hoa, hoặc một món, hoặc chỉ có kinh nghiệm, không phải vừa điểm vừa món.
+
+- Điểm Phong Hoa **[S]**: 1, 2, 3, 4, 5, 10 điểm với `nRate` 30, 15, 8, 4, 2, 1, trung bình 1,2 điểm mỗi túi, cộng vào `c.Mats["diem_phong_hoa"]` (task 3407) như quà tân thủ.
+- Món **[Đ]**: chỉ giữ món game đã có; phần `nRate` của món bị bỏ chia lại cho món giữ lại theo tỉ lệ (nhân 21,222 / 10,325 ≈ 2,055), nên phần "một món" vẫn là 21,222% và xác suất điểm Phong Hoa không đổi. Món vào hành trang bản khóa như `nStatus = 4` của server. Hạn 7 ngày, 30 ngày của server bỏ vì game không có món có hạn. Bảng Mật Tịch JX2 chưa nạp thì bỏ dòng mật tịch ngẫu nhiên và chia lại như trên.
+- Báo toàn server khi ra Mật Tịch Tiêu Dao (szQuality), Mảnh Huy Chương Cấp 7 (szHighQuality), Thiên Môn Kim Lệnh, Thiên Cang Lệnh (szHighestQuality), chữ của server.
+
+| Món giữ lại | Mã JX2 | Số lượng | nRate server | Xác suất trong game (%) |
+|---|---|---|---|---|
+| Mật Tịch Tiêu Dao | 0/112/224 | 1 | 0,005 | 0,0103 |
+| Lăng Ba Vi Bộ | 0/112/78 | 1 | 0,05 | 0,1028 |
+| Bàn Long bích | 2/1/1000 | 1 | 0,25 | 0,5138 |
+| Hào Hiệp Lệnh | 2/95/2084 | 1 | 0,5 | 1,0277 |
+| Đồng Tế Chi Nguyện | 2/1/30913 | 1 | 0,05 | 0,1028 |
+| Mảnh Huy Chương Kim Xà Cấp 6 (một phần ba dòng Mảnh Kim Xà cấp 6) | 2/1/31384 | 3 | 0,0333 | 0,0685 |
+| Định Hồn Thiên Thạch Thần Thạch | 2/1/1067 | 1 | 0,05 | 0,1028 |
+| Tu Chân Yếu Quyết | 2/0/554 | 1 | 0,5 | 1,0277 |
+| Cây Tứ Linh, trong game là hạt Hồ Lô Hên Xui (`MonPhoBan.SEED_OF`) | 2/1/30269 | 1 | 0,5 | 1,0277 |
+| Túi tiền | 2/1/30367 | 1 | 1 | 2,0554 |
+| Thiên Thạch Tinh Thạch | 2/1/1009 | 1 | 0,5 | 1,0277 |
+| Thiên Thạch linh thạch | 2/1/1068 | 1 | 0,1 | 0,2055 |
+| Đôn Hoàng Huyền Thiết, Hổ Phách, Huyền Tinh, Mã Não (mỗi món) | 2/1/31118–31121 | 1 | 1 | 2,0554 |
+| Thiết Tinh cấp 1 | 2/1/30533 | 1 | 2 | 4,1108 |
+| Thiết Tinh cấp 2 | 2/1/30534 | 1 | 0,5 | 1,0277 |
+| Thiết Tinh cấp 3 | 2/1/30535 | 1 | 0,2 | 0,4111 |
+| Mật tịch ngẫu nhiên, một trong 16 cuốn phổ thông | 0/107/51–66 | 1 | 0,05 | 0,1028 |
+| Thiên Môn Kim Lệnh (VIP) | 2/1/30370 | 1 | 0,01 | 0,0206 |
+| Thiên Cang Lệnh (VIP) | 2/95/204 | 1 | 0,01 | 0,0206 |
+| Mảnh Huy Chương Cấp 7 (VIP, một phần ba dòng Mảnh Kim Xà cấp 7) | 2/1/31398 | 3 | 0,0167 | 0,0343 |
+
+Món bị bỏ vì game chưa có (tên theo `other.txt`, `nRate` server, tổng 10,897): Cường hóa quyển 12, 13, 14, 15 (0,1 mỗi món); Túi Đá Quý Cấp 1, 2, 3 (2; 0,5; 0,1); Ma Đao Thạch cấp 1, 2, 3 (1; 0,5; 0,05); Mảnh Thú Cưỡi (1); Mảnh Giày, Mảnh Phi Phong Kim Xà Cấp 6 (hai phần ba của 0,1); Đại Định Hồn (0,001); Võ Lâm Bảo Điển (0,01); Hồi Tiên Đơn (0,02); Tẩy Tâm Thạch cấp 1, 2, 3 (2; 0,5; 0,1); Luyện Lô Thiết Cấp 1, 2, 3 (2; 0,5; 0,1); Rương Trấn Phái (0,005); VIP: Mảnh Giày, Mảnh Phi Phong Cấp 7 (hai phần ba của 0,05), Cổ Phổ-Túi Tàn Quyển (0,001), Túi Đá Quý Cấp 7 (0,005), Túi Sách Kỹ Năng Thú Nuôi Cấp 6 (0,005). Khi game có món nào trong số này thì thêm lại vào `TuiQua.ITEMS` với `nRate` server, phần chia lại tự giảm; Luyện Lô Thiết cấp 1–3 sắp thành món thật ở vòng Kim Xà của phiên khác (khóa `luyen_lo_thiet_1..3`), có thì chuyển ba dòng đó từ `DROPPED` sang `ITEMS`.
+
+**Sim.** Sim 64 giờ trên HEAD a86d608 và trên bản có Túi Quà giống từng dòng (bỏ cột thời gian chạy thật): sim không gọi `AddOnline`, boss thế giới tắt, nên auto trong sim không nhận túi.
+
+**Kinh nghiệm thay thế [Đ].** Server cho 5.000.000 kinh nghiệm mỗi túi, tức 0,67% một cấp 90 của JX2 (quy theo `WorldBoss.Xp`); 100 túi một ngày là 67% một cấp mỗi ngày, phá nhịp ở `nhip-do.md`. Game cho **20 × cấp** mỗi túi (`TuiQua.XP_PER_LVL`): cả trần 100 túi là 2.000 × cấp, vẫn dưới 3.000 × cấp của bốn mốc Quà Online một ngày; nguồn thật mỗi ngày là 5 túi (online, 100 × cấp, khoảng 0,4% một cấp ở cấp 60, trong khi 8 giờ auto ở cấp 60 lên chừng bốn cấp) và từ cấp 79 thêm tới 30 túi hộp boss thế giới (cộng 50 khi tự tay hạ boss): 35 túi ở cấp 90 khoảng 1,2% một cấp. Chọn nhỏ vì chưa đo được nhịp người chơi thật nhận túi (sim không nhận túi); phân vân thì cày lâu hơn. Cấp tối đa (server: `CanModifyExp` ≠ 1) thì 50% 10 danh vọng, 50% 10 điểm sư môn như `tbAdditionAward` **[S]**.
+
+**Giao diện.** Túi đồ: thẻ túi có "Dùng" (một túi) và "Mở hết" (tới 100 túi), kết quả gộp một dòng nhật ký và dòng báo, kèm số túi đã nhận hôm nay. Thẻ món: tên và lời dẫn của `other.txt`, bỏ câu "Nếu như có thân phận Đại Hiệp, phần thưởng nhận được sẽ không khoá!" vì game không có thân phận đó **[Đ]**; icon `布包3a0` ở ô cố định 150 của atlas món hàng (`gen_goods.py`, bảng `AT`). Auto không tự mở túi.

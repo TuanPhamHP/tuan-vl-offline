@@ -301,7 +301,9 @@ namespace LacKiem.Data
             // Bàn Long Bích đổi 35 vàng (giới hạn lần mỗi ngày theo cấp); hộp vũ khí chưa giám định, Tẩy Tủy Đơn chọn ở Túi đồ (BagPanel)
             || id == WeaponKf.BAN_LONG
             // Thuốc tinh lực (Data/TinhLuc.cs)
-            || id == TinhLuc.HOAN || id == TinhLuc.TIEU_HOAN;
+            || id == TinhLuc.HOAN || id == TinhLuc.TIEU_HOAN
+            // Túi Quà Võ Lâm mở ra điểm Phong Hoa hay một món (Data/TuiQua.cs)
+            || id == TuiQua.ID;
         /// <summary>
         /// Món mở trang hành trang mở rộng thứ hai (vật phẩm 2/1/31527 "Mở rộng hành trang" của JX2: "Dùng xong sẽ mở trang hành trang mở rộng
         /// thứ hai"); tên, lời dẫn, tranh của agent thiết kế (Túi Không Đáy Lắm). Bán ở Ngự Các mục Thông Thiên cạnh món mở rộng rương
@@ -326,6 +328,7 @@ namespace LacKiem.Data
             if (System.Array.IndexOf(NGU_CAC_QUEST, id) >= 0) return "Vật phẩm nhiệm vụ: mang tới người cần khi làm nhiệm vụ.";
             if (id == DuaThu.CHEST) return "Dùng: mở ra ngẫu nhiên 10 linh thạch, Bạch Câu Hoàn, hạt Bồ Đề Bình Dân hoặc 10% kinh nghiệm một cấp; hiếm khi 100 linh thạch.";
             if (id == GiangHo.PK_PILL) return "Dùng: giảm 1 điểm PK.";
+            if (id == TuiQua.ID) return "Dùng: nhận " + Js.Num(TuiQua.XP_PER_LVL) + " × cấp kinh nghiệm, thường kèm 1 tới 10 điểm Phong Hoa hoặc một món quý. Mỗi ngày nhận tối đa " + Js.Num(TuiQua.DAILY_MAX) + " túi từ hoạt động (cuối tuần " + Js.Num(TuiQua.DAILY_MAX * TuiQua.WEEKEND_RATE) + "); túi hết hạn khi sang tháng.";
             if (id == KimXa.BAG) return "Dùng: mở ra một món Kim Xà 1 tới 3 sao ngẫu nhiên (áo choàng, huy chương hoặc giày; 3 sao ngũ hành hiếm). Túi mua bằng linh thạch khóa thì món cũng khóa.";
             if (id == NangDong.RUONG_TG) return "Dùng: mở ra một túi yếu quyết hoặc túi mật tịch của một nhánh ngẫu nhiên (Thường 73%, Tốt 15%, Hiếm 10%, Cực phẩm 2%).";
             if (id == NangDong.RUONG_NC) return "Dùng: mở ra 1 Bạch Câu Hoàn, 4 hạt Bồ Đề Bình Dân, 3 hạt Hồ Lô Hên Xui hoặc 1 hạt Bồ Đề Rụng Vàng.";
