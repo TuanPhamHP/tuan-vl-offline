@@ -333,7 +333,7 @@ namespace LacKiem.Runtime.UI
                     }
                     continue;
                 }
-                bool live = KinhMach.Live(a, Math.Max(1, FirstOn(a)), n.Id).Count > 0 || a.Magic == "state_npc_event_2_magic" && KinhMach.TrigLive(n.Id); string tail = live ? "" : " " + KinhMachTalk.NOT_LIVE;
+                bool live = KinhMach.Live(a, Math.Max(1, FirstOn(a)), n.Id).Count > 0 || a.Magic == "state_npc_event_2_magic" && KinhMach.TrigLive(n.Id) || KinhMach.SpecialLive(a.Magic); string tail = live ? "" : " " + KinhMachTalk.NOT_LIVE;
                 bool shown = false;
                 if (l > 0 && a.V[l - 1] != 0) { f.Add(Txt($"Tầng {l}: {KinhMach.Text(a, l)}{tail}", 12, live ? "#ffffff" : GearUi.DIM)); shown = true; }
                 if (l < KinhMach.MAX_LEVEL && a.V[l] != 0) { f.Add(Txt($"Tầng {l + 1}: {KinhMach.Text(a, l + 1)}{tail}", 12, live ? "#8fe07a" : GearUi.DIM)); shown = true; }

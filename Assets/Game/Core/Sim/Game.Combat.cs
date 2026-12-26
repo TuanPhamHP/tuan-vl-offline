@@ -1308,6 +1308,8 @@ namespace LacKiem.Sim
             var c = C; if (c.Lvl >= World.LEVEL_MAX) { c.Xp = 0; return; }
             // Hệ số tạm thời (Đại Bạch Câu Hoàn lúc chạy bù, Game.Shop.cs); bằng 1 thì không đụng tới số, sim giữ nguyên từng byte
             if (XpMul != 1) v = Js.Round(v * XpMul);
+            // Huyệt Quan Nguyên: kinh nghiệm nhận được tăng % (chưa có cảnh giới thì 0, số giữ nguyên)
+            double kmXp = KinhMach.SumOf(c, KinhMach.M_EXP); if (kmXp > 0) v = Js.Round(v * (1 + kmXp / 100));
             c.Xp += v;
             while (c.Lvl < World.LEVEL_MAX && c.Xp >= World.XpNeed(c.Lvl, c.Rebirth))
             {

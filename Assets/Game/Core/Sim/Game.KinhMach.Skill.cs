@@ -79,7 +79,22 @@ namespace LacKiem.Sim
             Rev++; return true;
         }
 
-        double capTocMove;
+        double capTocMove, kmRestoreAt = -1;
+        /// <summary>Mỗi RESTORE_EVERY giây (theo đồng hồ nhân vật): huyệt hồi độ bền cộng vào món đang mặc ở ô tương ứng, không quá độ bền tối đa</summary>
+        void KmRestoreTick()
+        {
+            var c = C; double at = Math.Floor(c.Clock / KinhMach.RESTORE_EVERY);
+            if (kmRestoreAt < 0) { kmRestoreAt = at; return; }
+            if (at == kmRestoreAt) return;
+            kmRestoreAt = at;
+            foreach (var kv in KinhMach.RESTORE_SLOT)
+            {
+                double v = KinhMach.SumOf(c, kv.Key); if (!(v > 0)) continue;
+                var it = c.Equip?[kv.Value]; if (it == null || !(it.DurMax > 0) || it.Dur >= it.DurMax) continue;
+                bool broken = it.Dur <= 0; it.Dur = Math.Min(it.DurMax, it.Dur + v); if (broken) Refresh();
+                Rev++;
+            }
+        }
         /// <summary>
         /// Mỗi nhịp (Game.Tick): Cấp Tốc đang bật thì trừ thể lực, hết thể lực hay lên ngựa thì tắt; đang di chuyển cứ CAP_TOC_EVERY giây thêm một
         /// nấc tốc chạy tới trần, đứng yên thì về 0. Phá Phủ hết giờ thì tính lại chỉ số. Không có kỹ năng nào đang chạy thì không làm gì
@@ -87,6 +102,7 @@ namespace LacKiem.Sim
         void KmSkillTick(double dt)
         {
             var c = C; if (c.Mats == null) return;
+            if (c.Mats[KinhMach.K_REALM] > 0) KmRestoreTick();
             if (c.Mats[KinhMach.K_PHA_PHU_END] > 0 && c.Clock >= c.Mats[KinhMach.K_PHA_PHU_END]) { c.Mats[KinhMach.K_PHA_PHU_END] = 0; Refresh(); Rev++; }
             if (!KmCapTocOn) return;
             int l = KmSkillLv(KinhMach.SK_CAP_TOC);

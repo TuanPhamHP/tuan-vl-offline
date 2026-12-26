@@ -176,6 +176,31 @@ namespace LacKiem.Data
             if (n > 0) r.AddRange(ThuongHai.GemVal("state_move_speed_percent_add", CapTocPct(l, n) * ThuongHai.RAW_DIV, "km13")); return r;
         });
 
+        /* ---------- Thuộc tính huyệt có cơ chế riêng ngoài bảng chỉ số ---------- */
+        /// <summary>
+        /// Loại thuộc tính game xử lý riêng: giảm cấp yêu cầu trang bị (Kiến Li, Chars.EquipWhy), kinh nghiệm nhận được tăng % (Quan Nguyên,
+        /// Game.GainXp), hồi độ bền nón, áo, quần, vũ khí mỗi 600 giây (Tuyền Ky, Tử Cung, Thiên Đột, Liêm Tuyền, Game.KmSkillTick)
+        /// </summary>
+        public const string M_EQUIP_NEED = "state_dec_equip_need", M_EXP = "state_inc_exp_gain";
+        public static readonly Dictionary<string, string> RESTORE_SLOT = new Dictionary<string, string>
+        {
+            ["state_hat_restore_time"] = "helm", ["state_clothes_restore_time"] = "armor", ["state_trousers_restore_time"] = "pants", ["state_weapon_restore_600s"] = "weapon",
+        };
+        public const double RESTORE_EVERY = 600;
+        public static bool SpecialLive(string magic) => magic == M_EQUIP_NEED || magic == M_EXP || RESTORE_SLOT.ContainsKey(magic);
+        /// <summary>Tổng trị của loại thuộc tính magic ở các huyệt đã thông của c (0 khi chưa có cảnh giới)</summary>
+        public static double SumOf(Char c, string magic)
+        {
+            if (c?.Mats == null || c.Mats[K_REALM] <= 0) return 0;
+            double s = 0;
+            foreach (var n in NODES)
+            {
+                int l = (int)System.Math.Max(0, System.Math.Min(MAX_LEVEL, c.Mats[NodeKey(n.Id)])); if (l <= 0) continue;
+                foreach (var a in n.Attrs) if (a.Magic == magic) s += a.V[l - 1];
+            }
+            return s;
+        }
+
         /* ---------- Hiệu ứng "tấn công có tỷ lệ" (vòng 3b, special_state_config.txt dòng 37–44) ---------- */
         public const string TRIG_DMG = "dmg", TRIG_GU = "gu", TRIG_GU_LAYER = "gu_lop", TRIG_PATK = "patkP", TRIG_MATK = "matkP";
         /// <summary>Thời gian trạng thái (180 khung), giãn cách gieo lại (imme_effect_interval 36 khung) theo giây</summary>

@@ -1,5 +1,6 @@
 // Kinh mạch vòng 3a (docs/thiet-ke/kinh-mach.md mục 5.1): bốn kỹ năng huyệt cuối mạch, cấp bằng tầng huyệt. Nội Hỏa bị động; Phá Phủ 10 giây sinh
 // lực, phòng; Thiểm Hiển dịch chuyển không xuyên ô chặn; Cấp Tốc bật tắt, tốn thể lực, dồn tốc chạy khi di chuyển, về 0 khi đứng yên.
+using System.Linq;
 using System.Reflection;
 using LacKiem.Bot;
 using LacKiem.Data;
@@ -68,6 +69,32 @@ namespace LacKiem.Tests
             p.State = "idle"; Tick(g, 0.05); Assert.AreEqual(0, c.Mats[KinhMach.K_CAP_TOC_N], "đứng yên thì nấc về 0");
             Assert.AreEqual(37, KinhMach.CapTocPct(1, 3), 1e-9, "tầng 1: 15%, 30%, trần 37%");
             Assert.IsTrue(g.KmSkillUse(KinhMach.SK_CAP_TOC)); Assert.IsFalse(g.KmCapTocOn, "bấm lần nữa thì tắt");
+        }
+
+        [Test]
+        public void ThuocTinhCoCoCheRieng()
+        {
+            var g = NewGame(); var c = g.C;
+            // Quan Nguyên (inc_exp_gain): kinh nghiệm nhận được tăng %; Kiến Li (dec_equip_need): giảm cấp yêu cầu trang bị
+            int qn = KinhMach.NODES.First(n => n.Attrs.Any(a => a.Magic == KinhMach.M_EXP)).Id, kl = KinhMach.NODES.First(n => n.Attrs.Any(a => a.Magic == KinhMach.M_EQUIP_NEED)).Id;
+            c.Lvl = 50; c.Xp = 0; g.GainXp(1000); double base0 = c.Xp;
+            c.Mats[KinhMach.NodeKey(qn)] = 6; c.Xp = 0; g.GainXp(1000);
+            Assert.AreEqual(System.Math.Round(base0 * 1.3), c.Xp, 1, "tầng 6: kinh nghiệm +30%");
+            Assert.IsTrue(KinhMach.SpecialLive(KinhMach.M_EXP) && KinhMach.SpecialLive("state_weapon_restore_600s"));
+            // Cấp quy đổi: vũ khí Hào Hiệp cấp 590 cần trùng sinh 5 cấp 90; Kiến Li tầng 6 giảm 8 cấp
+            var hh = Jx2Items.Get("2_30732"); Assume.That(hh != null, "items.tsv có Hào Hiệp Kiếm của Võ Đang Đạo Gia");
+            var w = Items.FromTpl(hh, c.NextId++, c.Sect); c.Lvl = 85; c.Rebirth = 5;
+            StringAssert.Contains("trùng sinh 5", Chars.EquipWhy(c, w) ?? "");
+            c.Mats[KinhMach.NodeKey(kl)] = 6; Assert.IsFalse((Chars.EquipWhy(c, w) ?? "").Contains("trùng sinh"), "Kiến Li tầng 6: 582 thì cấp 85 trùng sinh 5 đủ");
+        }
+
+        [Test]
+        public void HoiDoBenMoi600Giay()
+        {
+            var g = NewGame(); var c = g.C; int lt = KinhMach.NODES.First(n => n.Attrs.Any(a => a.Magic == "state_weapon_restore_600s")).Id;
+            c.Mats[KinhMach.NodeKey(lt)] = 6; var w = c.Equip["weapon"]; Assume.That(w != null && w.DurMax > 10, "đang cầm vũ khí có độ bền");
+            w.Dur = w.DurMax - 10; c.Clock = 1200.5; Tick(g, 0.05);
+            Tick(g, 600); Assert.AreEqual(w.DurMax - 6, w.Dur, 1e-9, "tầng 6: mỗi 600 giây hồi 4 độ bền vũ khí");
         }
     }
 }

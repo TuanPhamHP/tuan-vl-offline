@@ -264,7 +264,8 @@ namespace LacKiem.Sim
             // Văn Sức mặc từ cấp VanSuc.REQ_LVL (Data/VanSuc), kể cả khi chưa nạp bảng mẫu JX2
             if (VanSuc.Is(it) && c.Lvl < VanSuc.REQ_LVL) return "Cần đạt cấp " + Js.Num(VanSuc.REQ_LVL) + ".";
             var t = Jx2Items.Get(it?.T); if (t == null) return null;
-            if (kx == null && c.Lvl < t.Lvl) return "Cần đạt cấp " + Js.Num(t.Lvl) + ".";
+            // Cấp từ 100 trở lên là cấp quy đổi của JX2 (590 là trùng sinh 5 cấp 90), xét như Kim Xà; huyệt Kiến Li giảm cấp yêu cầu
+            if (kx == null && !KimXa.LvlOk(t.Lvl - KinhMach.SumOf(c, KinhMach.M_EQUIP_NEED), c.Lvl, c.Rebirth)) return KimXa.LvlWhy(t.Lvl);
             bool nu = c.Gender == "nu";
             if (t.Sex == 1 && nu) return "Chỉ nam mặc được.";
             if (t.Sex == 2 && !nu) return "Chỉ nữ mặc được.";
