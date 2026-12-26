@@ -159,3 +159,8 @@ Chỉ nhận được khi danh vọng phe đó đã mở **[S]**. Mỗi lần tr
 | D2 | Giao diện: tấm NPC phe, bảng Nhân vật, Tủ áo, sáu vật phẩm danh vọng (món hàng, icon), Túi cao thủ ra vật phẩm +10; prompt cho agent thiết kế |
 | D3 | Auto (`DvJobs`), thủ lĩnh ở map không bãi; test auto; sim 7 giờ và 64 giờ trước, sau |
 | D4 | Model NPC phe (nhập bằng Unity khi máy rảnh) |
+
+## 9. Trạng thái
+
+- D0 tài liệu (88ee306), D1 dữ liệu, lệnh, nhiệm vụ, vật phẩm, nguồn ở Túi cao thủ (a74da39): `Data/DanhVong.cs`, `Sim/Game.DanhVong.cs`, test `DanhVongTests`; icon sáu vật phẩm ở ô 125–129 của atlas goods-icons (`gen_goods.py`), Tín Vật Tụ Bảo Trai chung ô 70.
+- D2 giao diện: tấm NPC phe (`HudDanhVong.cs`, vai `danhvong`: lời chào, mức, tình trạng việc ngày và tuần như `pop_get_state`, nút giới thiệu, nút Cửa hàng mở Tủ áo đúng mục), ba hàng danh vọng phe ở bảng Nhân vật (chạm thì hiện bảng mức), quà của việc danh vọng ở bảng Thế Giới (kinh nghiệm, danh vọng phe), câu mục Danh vọng ở Tủ áo; prompt `giao-dien/prompt-danh-vong.md`. Chưa chụp DevShot (chưa mở Unity).

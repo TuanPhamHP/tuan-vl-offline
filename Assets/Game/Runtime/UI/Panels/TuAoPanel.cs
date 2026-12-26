@@ -236,7 +236,9 @@ namespace LacKiem.Runtime.UI
                 }
             }
             if (n == 0) list.Add(GearUi.Dim("Không có hàng ở phần này.", 12));
-            if (sec == S_DV) list.Add(GearUi.Dim("Ba tiệm danh vọng của server (Thiên Hành Tiêu Cục, Lục Phiến Môn, Tụ Bảo Trai) bán uẩn linh cấp 7 và Tinh Hoa Uẩn Linh, cần danh vọng của ba phe đó; game chưa có ba danh vọng này nên hàng còn khóa.", 12));
+            if (sec == S_DV) list.Add(GearUi.Dim("Ba tiệm danh vọng (Thiên Hành Tiêu Cục bán uẩn linh nón, Lục Phiến Môn áo, Tụ Bảo Trai quần) bán uẩn linh cấp 7 và Tinh Hoa Uẩn Linh theo mức danh vọng phe. Đang có: "
+                + DvNow(g)
+                + ". Mở danh vọng ở Thiên Khải, Đạp Vân, Lâm Gia Thành (Đại Lý phủ).", 12));
             if (sec == S_TINH) list.Add(GearUi.Dim("Tinh Hoa Uẩn Linh có được khi phân giải uẩn linh cấp 4, 5, 6 ở mục Ngăn (đứng gần Chủ tiệm vũ khí) hay ở tiệm danh vọng.", 12));
         }
 
@@ -252,6 +254,13 @@ namespace LacKiem.Runtime.UI
             return r;
         }
 
+        /// <summary>Danh vọng ba phe đang có (Game.DanhVong.cs): "Thiên Hành Tiêu Cục 2.000, Lục Phiến Môn chưa mở, …"</summary>
+        static string DvNow(Game g)
+        {
+            var parts = new List<string>();
+            for (int f = 0; f < DanhVong.FACTIONS.Length; f++) parts.Add(DanhVong.FACTIONS[f].Name + " " + (g.DvOpen(f) ? Fmt.Num(g.DvPoints(f)) : "chưa mở"));
+            return string.Join(", ", parts);
+        }
         /// <summary>Giá của mã đổi x nhân n: món trả, tiền, mốc danh vọng</summary>
         static string CostText(UlExDef x, int n = 1)
         {

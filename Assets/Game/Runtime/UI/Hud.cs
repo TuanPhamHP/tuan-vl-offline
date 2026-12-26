@@ -1053,6 +1053,8 @@ namespace LacKiem.Runtime
                     case LuongSon.ROLE: LsNpcBox(g, n, body, Say); break;
                     // Địa Huyền Cung (docs/thiet-ke/dia-huyen-cung.md, HudDiaHuyenCung.cs): Côn Lôn Phái Vân Hi Hòa ở Phượng Tường
                     case DiaHuyenCung.ROLE: DhcNpcBox(g, n, body, Say); break;
+                    // Danh vọng ba phe (docs/thiet-ke/danh-vong.md, HudDanhVong.cs): Thiên Khải, Đạp Vân, Lâm Gia Thành ở Đại Lý phủ
+                    case DanhVong.ROLE: DvNpcBox(g, n, Say); break;
                     // Vạn Kiếm Trũng (docs/thiet-ke/van-kiem-trung.md): Hắc Tổng Quản Nhật Nguyệt Thần Giáo ở Phượng Tường
                     case VanKiemTrung.ROLE:
                         Say(VanKiemTrung.SAY_HTQ);

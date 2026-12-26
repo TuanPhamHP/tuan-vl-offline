@@ -48,6 +48,8 @@ namespace LacKiem.Runtime.UI
         /// <summary>Loại điểm đang mở bảng bậc: "fame", "sumon", "merit"; null là không mở</summary>
         string ptSel;
         static readonly string[] PT_IDS = { "fame", "sumon", "merit" };
+        /// <summary>Ba danh vọng phe Thiên Hành Tiêu Cục, Lục Phiến Môn, Tụ Bảo Trai (Game.DanhVong.cs), hàng sau ba loại điểm</summary>
+        static readonly string[] DV_IDS = { "dv0", "dv1", "dv2" };
         const string PT_GOLD = "#e8c56a", PT_NAME = "#f0d9a0", SIDE_TONG = "#d8432f", SIDE_LIEU = "#3d6fd1";
         /// <summary>
         /// Sáu ô JX2 (22/12/2026) cộng ba ô Kim Xà (docs/thiet-ke/kim-xa.md): cột trái vũ khí, mão, áo, hạ y, giày; cột phải hai ô trang sức,
@@ -160,6 +162,7 @@ namespace LacKiem.Runtime.UI
             scroll.Add(GearUi.SecHead("Danh vọng, sư môn, công trạng"));
             var pts = GearUi.El(); pts.style.marginTop = 4;
             foreach (var id in PT_IDS) pts.Add(PointRow(g, id, false));
+            foreach (var id in DV_IDS) pts.Add(PointRow(g, id, false));
             scroll.Add(pts);
             if (ptSel != null) scroll.Add(TierTable(g, ptSel, false));
             /* ---- Tinh lực (Data/TinhLuc.cs): vé vào phó bản, mỗi 10 phút hồi 1 điểm ---- */
@@ -417,6 +420,14 @@ namespace LacKiem.Runtime.UI
                 p.Label = "Danh vọng"; p.Art = "danh_vong"; p.Bar = PT_GOLD; p.Tier = Points.FAME_TIERS[t].Name; p.Num = Fmt.Num(c.Fame);
                 p.Sub = top ? "bậc cao nhất" : "bậc sau: " + Fmt.Num(Points.FAME_TIERS[t + 1].At);
             }
+            else if (id.StartsWith("dv"))
+            {
+                // Danh vọng phe (docs/thiet-ke/danh-vong.md mục 4): chưa mở thì mờ
+                int f = id[2] - '0'; var fa = DanhVong.FACTIONS[f]; bool open = g.DvOpen(f); double v = g.DvPoints(f), nx = DanhVong.NextTier(v);
+                p.Label = "Danh vọng " + fa.Name; p.Art = "danh_vong"; p.Bar = PT_GOLD; p.Off = !open;
+                p.Tier = open ? DanhVong.TierName(v) : "Chưa mở"; p.Num = open ? Fmt.Num(v) : "—";
+                if (open) p.Sub = double.IsNaN(nx) ? "mức cao nhất" : "mức sau: " + Fmt.Num(nx);
+            }
             else if (id == "sumon")
             {
                 string title = Points.SumonTitle(c.Sect, g.Sumon.Pts);
@@ -488,6 +499,12 @@ namespace LacKiem.Runtime.UI
             var c = g.C; var box = GearUi.El(); box.style.marginBottom = compact ? 2 : 6;
             int n, cur; System.Func<int, string> name, at, art = _ => null; string note = null;
             if (id == "fame") { n = Points.FAME_TIERS.Length; cur = Points.FameTier(c.Fame); name = i => Points.FAME_TIERS[i].Name; at = i => Fmt.Num(Points.FAME_TIERS[i].At); }
+            else if (id.StartsWith("dv"))
+            {
+                int f = id[2] - '0'; var fa = DanhVong.FACTIONS[f]; bool open = g.DvOpen(f);
+                n = DanhVong.TIERS.Length; cur = open ? g.DvTier(f) : -1; name = i => DanhVong.TIER_NAMES[i]; at = i => Fmt.Num(DanhVong.TIERS[i]);
+                note = open ? "Danh vọng " + fa.Name + " " + Fmt.Num(g.DvPoints(f)) + ", tối đa " + Fmt.Num(DanhVong.CAP) + "." : "Chưa mở: xong chuỗi nhiệm vụ dẫn nhập ở " + fa.NpcName + " (Đại Lý phủ), từ cấp " + Fmt.Num(DanhVong.LVL) + ".";
+            }
             else if (id == "sumon")
             {
                 var row = Points.SUMON_TITLES[c.Sect];
@@ -534,6 +551,7 @@ namespace LacKiem.Runtime.UI
             var sc = Scroll(); sc.verticalScroller.style.width = 4; blk.Add(sc);
             // Ba loại điểm ở đầu khối (khối trang bị bên trái đã kín chiều cao tờ); chạm một hàng thì khối này đổi sang bảng bậc
             foreach (var id in PT_IDS) sc.Add(PointRow(g, id, true));
+            foreach (var id in DV_IDS) sc.Add(PointRow(g, id, true));
             sc.Add(Rule());
             if (ptSel != null) { sc.Add(TierTable(g, ptSel, true)); return blk; }
             // Văn Sức (màn ngang): năm ô nhỏ và điểm công, thủ năm hệ; màn dọc đã có hàng riêng dưới khối trang bị

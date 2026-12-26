@@ -294,6 +294,15 @@ namespace LacKiem.Runtime.UI
         /// <summary>Thưởng khi trả một việc (như Game.TurnIn): kinh nghiệm, linh thạch khóa, bình máu hợp cấp hồi, danh vọng, một món trang bị; tiền và tinh thiết ghi bằng chữ</summary>
         static void QuestGifts(Game g, QuestDef q, Det t)
         {
+            // Nhiệm vụ danh vọng ba phe (Game.DanhVong.cs): kinh nghiệm JX2 quy theo cấp của việc dẫn nhập, danh vọng phe khi mở hay mỗi lần trả việc lặp
+            var dv = DanhVong.Meta(q.Id);
+            if (dv != null)
+            {
+                if (dv.Jx2Xp > 0) t.Gifts.Add(XpGift(WorldBoss.Xp(dv.Jx2Xp, g.C.Lvl, g.C.Rebirth)));
+                double dn = dv.Opens ? DanhVong.OPEN_GAIN : dv.Repeat ? DanhVong.TASK_GAIN : 0;
+                if (dn > 0) t.Gifts.Add(GiftOf(ItemArt.DanhVong(true), DanhVong.FACTIONS[dv.Faction].Name, dn, BD_FAME));
+                return;
+            }
             int mi = Quests.MAIN.IndexOf(q); double stone = mi >= 0 ? Economy.StoneQuest(mi) : 1; int pt = Economy.PotDropTier(q.Lvl, false);
             if (q.Xp > 0) t.Gifts.Add(XpGift(q.Xp));
             if (stone > 0) t.Gifts.Add(GiftOf(ItemArt.LinhThachKhoa, "LT khóa", stone, BD_LSK));
