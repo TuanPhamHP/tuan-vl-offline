@@ -18,7 +18,7 @@ Lập kế hoạch ngắn chờ duyệt, rồi làm theo bốn đợt, mỗi đ�
 ## Đợt 2. HUD hết đè nhau
 
 1. Bỏ `partyBox` nổi trong `HudParty.cs`. Thêm tab "Tổ đội {n}" vào bảng theo dõi (cạnh Nhiệm vụ, Truy nã) và dải thu gọn ở hai tab kia, theo `to-doi.md` mục 2.
-2. `HudLayout.cs`, `Layout()`: xếp lại theo bảng ở mục 3. Màn dọc: mặc định không hiện icon nào, nút ☰ (có chấm đỏ gộp) mở khay 11 icon 6 cột, bấm ngoài hoặc chọn icon thì khay đóng; bảng theo dõi mặc định thu còn một dòng và dải đội; minimap 90 × 78 điểm CSS; khung mục tiêu cạnh nút ☰. Màn ngang: thêm nút ☰ cạnh minimap để thu gọn hàng 7 icon, mặc định mở, nhớ lựa chọn. Tính vị trí từ chiều cao thật của phần đứng trên, không đặt cứng phần trăm.
+2. `HudLayout.cs`, `Layout()`: xếp lại theo bảng ở mục 3. Màn dọc: mặc định không hiện icon nào, nút ☰ (có chấm đỏ gộp) hiện 11 icon 6 cột nổi thẳng trên khung chơi, không nền, không viền; lúc mở thì ẩn bảng theo dõi; bấm ra ngoài hoặc chọn icon thì thu lại; bảng theo dõi mặc định thu còn một dòng và dải đội; minimap 90 × 78 điểm CSS; khung mục tiêu cạnh nút ☰. Màn ngang: thêm nút ☰ cạnh minimap để thu gọn hàng 7 icon, mặc định mở, nhớ lựa chọn. Tính vị trí từ chiều cao thật của phần đứng trên, không đặt cứng phần trăm.
 3. Hộp boss thế giới (`HudWorldBoss`), boss sư môn (`HudBossSuMon`), phó bản (`HudDungeon` và các hộp dùng chung `dunBox`), chiến trường: ở màn dọc xếp chồng thành một cột dưới bảng theo dõi.
 4. Dòng trạng thái auto (`PlaceBotTxt`) thành phần tử đầu của khung chat. Màn dọc chat mặc định thu còn một dòng và ô nhập.
 5. HUD luôn vẽ dưới bảng đang mở.
@@ -39,7 +39,7 @@ Lập kế hoạch ngắn chờ duyệt, rồi làm theo bốn đợt, mỗi đ�
 ## Kiểm tra
 
 - Build không lỗi, test xanh. Không đụng combat nên không cần chạy lại mốc sim, trừ khi đợt 3 đổi `FormParty`.
-- DevShot ở bốn cỡ: 440 × 956, 390 × 844, 956 × 440, 1600 × 900. Mỗi cỡ chụp: không đội; đội 5; đội 8 có người gục; đang khóa mục tiêu; có hộp boss; trong phó bản; khay ☰ mở và đóng. Màn dọc lúc thu gọn, phần HUD phía trên cao không quá 150 điểm CSS dưới vùng an toàn (chưa kể hộp boss, phó bản). Thêm một kiểm tra tự động: lấy `worldBound` của mọi phần HUD đang hiện, không cặp nào giao nhau quá 1 điểm (trừ khay ☰ đang mở).
+- DevShot ở bốn cỡ: 440 × 956, 390 × 844, 956 × 440, 1600 × 900. Mỗi cỡ chụp: không đội; đội 5; đội 8 có người gục; đang khóa mục tiêu; có hộp boss; trong phó bản; ☰ mở và đóng. Màn dọc lúc thu gọn, phần HUD phía trên cao không quá 150 điểm CSS dưới vùng an toàn (chưa kể hộp boss, phó bản). Thêm một kiểm tra tự động: lấy `worldBound` của mọi phần HUD đang hiện, không cặp nào giao nhau quá 1 điểm.
 - Bảng Tổ Đội: mời, kích (Thôi và Kích thật), giải tán, lập nhanh từ 0 người và từ 4 người. Bảng PK: 0 điểm, 2 điểm, 6 điểm, Tân Thủ.
 - Cập nhật trạng thái trong hai tài liệu và mục 10 của `the-gioi.md`; chỗ lệch thiết kế thì ghi lại.
 - Tuân thủ mục "RAM và tiến trình ngầm" của `CLAUDE.md`.

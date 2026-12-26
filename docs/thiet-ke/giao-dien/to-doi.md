@@ -35,9 +35,9 @@ Số đo là điểm CSS trên iPhone cầm dọc 440 × 956 và cầm ngang 956
 | 3 | bảng theo dõi thu gọn, rộng 212 | |
 | 4 | hộp boss thế giới, boss sư môn, phó bản, chiến trường, xếp chồng, rộng tối đa 92% | |
 
-- **Nút ☰ mở và thu gọn toàn bộ icon.** Mặc định thu gọn: không icon nào nằm trên khung chơi. Bấm ☰ thì mở một khay nền tối viền vàng ngay dưới hàng 2, đủ 11 icon xếp 6 cột: Thế Giới, Nhân Vật, Võ Công, Cài Đặt, Tiểu Thế Giới, Phúc Lợi, Lôi Đài, Ngự Các, Chợ, Túi Đồ, Bản Đồ. Khay nằm trên bảng theo dõi, không đẩy phần nào.
-- Khay đóng lại khi bấm ✕, bấm ra ngoài khay, hoặc chọn một icon (mở bảng rồi khay tự đóng).
-- Nút ☰ có chấm đỏ khi bất kỳ icon nào trong khay có chấm.
+- **Nút ☰ mở và thu gọn toàn bộ icon.** Mặc định thu gọn: không icon nào nằm trên khung chơi. Bấm ☰ thì hiện ngay dưới hàng 2 đủ 11 icon xếp 6 cột: Thế Giới, Nhân Vật, Võ Công, Cài Đặt, Tiểu Thế Giới, Phúc Lợi, Lôi Đài, Ngự Các, Chợ, Túi Đồ, Bản Đồ. **Không có nền, không có viền khay** (chủ dự án chốt 26/12/2026): icon trên đế tròn `de_icon` và tên viền tối nổi thẳng trên khung chơi. Lúc icon đang mở thì bảng theo dõi tạm ẩn để không chồng chữ, thu gọn thì hiện lại. Khoảng trống giữa các icon vẫn nhận chạm của khung chơi.
+- Icon thu lại khi bấm ✕, bấm ra khung chơi, hoặc chọn một icon.
+- Nút ☰ có chấm đỏ khi bất kỳ icon nào đang ẩn có chấm.
 - **Bảng theo dõi thu gọn** (mặc định ở màn dọc): một dòng tên việc và tiến độ, dưới là dải đội. Bấm dòng việc thì mở đủ ba tab, bấm dải đội thì mở thẳng tab Tổ đội, bấm ⌃ thì thu lại.
 - Khung chat thu còn một dòng tin mới nhất và ô nhập; bấm mũi tên mới mở các tab và nhiều dòng.
 - Dòng trạng thái auto ("Đánh Lộ tặc cấp 25") là phần tử đầu của khung chat, luôn đứng trên tin, không đè dòng nào.

@@ -36,7 +36,7 @@ p.nt{max-width:78ch}
 .joy{width:104px;height:104px;border-radius:50%;background:#00000050;border:1px solid #c9a24a}.joy::after{content:"";position:absolute;left:31px;top:31px;width:42px;height:42px;border-radius:50%;background:#c9a24a99}
 .mot{display:flex;gap:8px;align-items:center;height:25px;font:500 12px/1 var(--d);cursor:pointer}.mot span{color:#7ff0c8}.mot em{margin-left:auto;font-style:normal;color:#ffd75a}.mot+.dai{margin-top:0;padding-top:4px}
 .gap{overflow:visible}.cr::after{content:"";position:absolute;right:-3px;top:-3px;width:8px;height:8px;border-radius:50%;background:#e0201a;border:1.5px solid #fff0d0}
-.mo:not(button){z-index:5;background:#140c08;border:1.5px solid #c99a3e;border-radius:8px;padding:9px 4px 7px}.mo .ic{display:grid;grid-template-columns:repeat(6,1fr);gap:8px 0;justify-items:center}
+.khay{z-index:5;padding:4px 0 0}.khay .ic{display:grid;grid-template-columns:repeat(6,1fr);gap:8px 0;justify-items:center}
 /* ===== bảng Tổ Đội ===== */
 .pg{flex:1;min-height:0;display:flex;flex-direction:column}
 .tomtat{flex:none;display:flex;align-items:center;gap:16px;padding:14px 24px 4px;font-size:14.5px}.tomtat b{font:500 19px var(--d);color:#ffe6a8}.tomtat .ch{margin-left:auto}.tomtat .ch button{padding:0 14px}
@@ -110,8 +110,7 @@ function hud(id){const s=H[id],doc=id=='hdoc';let h='';
  if(doc){const y0=62;
   h=at(7,y0+4,0,'',me())+at(210,y0+8,0,'bf',`<i style="--b:url(${I.vc})"></i><i style="--b:url(${I.kc})"></i>`)+at(344,y0+4,0,'',mm(90,78))+`<div class="a ti" style="right:9px;top:${y0+83}px">4 vàng <s>708 bạc</s></div>`
   +nut(8,y0+62,46,30)+at(62,y0+62,240,'tg',tg)
-  +at(8,y0+98,212,'td',td(s))
-  +(s.cot?at(8,y0+98,424,'mo','<div class="ic">'+ics([...COT,...TOP])+'</div>'):'')
+  +(s.cot?at(8,y0+98,424,'khay','<div class="ic">'+ics([...COT,...TOP])+'</div>'):at(8,y0+98,212,'td',td(s)))
   +at(8,711,0,'tt','Đánh Lộ tặc cấp 25')+at(8,730,250,'lg s','<span style="color:#ff9ad8">[Mật]</span>Đường Môn Lạc Đường: Ok cảm…<i>▴</i>')+at(8,757,250,'gõ','Chạm để chat')}
  else h=at(68,4,0,'',me())+at(69,54,44,'gap vien','⌃','height:19px')+at(278,5,138,'tg',tg)
   +at(119,56,172,'td',td(s))+(s.cot?`<div class="a ic" style="right:208px;top:5px;width:330px">${ics(TOP)}</div>`:'')+nut(752,8,28,30)+`<div class="a" style="right:68px;top:5px">${mm(103,92)}</div>`+`<div class="a ti" style="right:76px;top:98px">4 vàng <s>708 bạc</s></div>`
