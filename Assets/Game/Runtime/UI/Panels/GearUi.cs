@@ -354,6 +354,13 @@ namespace LacKiem.Runtime.UI
                 // Định hồn (vòng 4): cường hóa thất bại từ +7, +10 giữ lại cấp đó
                 if (it.Dh != null) box.Add(Line("Định hồn", (KimXa.HasDh(it, KimXa.DH10) ? "giữ +10" : "") + (KimXa.HasDh(it, KimXa.DH10) && KimXa.HasDh(it, KimXa.DH7) ? ", " : "") + (KimXa.HasDh(it, KimXa.DH7) ? "giữ +7" : "") + " khi cường hóa thất bại"));
             }
+            // Đá quý (docs/thiet-ke/da-quy.md): mỗi lỗ đã đục một dòng, đá đang khảm kèm hiệu ứng theo ô của món
+            if (it.Gem != null && Gem.PartOf(it.Slot) >= 0)
+                for (int gk = 1; gk <= it.Gem.Count; gk++)
+                {
+                    double gv = it.Gem[gk - 1]; if (gv < Gem.HOLE_EMPTY) continue; var gd = Gem.DefP(gv);
+                    box.Add(Line("Lỗ " + gk, gd == null ? "Chưa khảm" : gd.Name + ": " + Gem.Text(gd, Gem.PartOf(it.Slot))));
+                }
             // Ngoại trang (docs/thiet-ke/thoi-trang.md mục 11): phần, hạn dùng; chưa gắn uẩn linh thì không có thuộc tính
             if (ThoiTrang.Is(it))
             {

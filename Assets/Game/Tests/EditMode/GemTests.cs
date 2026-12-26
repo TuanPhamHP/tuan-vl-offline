@@ -1,0 +1,81 @@
+// Đá quý (Data/Gem.cs, Sim/Game.Gem.cs; docs/thiet-ke/da-quy.md)
+using System.Linq;
+using LacKiem.Bot;
+using LacKiem.Core;
+using LacKiem.Data;
+using LacKiem.Save;
+using LacKiem.Sim;
+using NUnit.Framework;
+
+namespace LacKiem.Tests
+{
+    public class GemTests
+    {
+        bool jx2Was;
+        [SetUp] public void Jx2() { jx2Was = World.JX2_ONLY; World.JX2_ONLY = true; }
+        [TearDown] public void Restore() => World.JX2_ONLY = jx2Was;
+
+        static Game Hero()
+        {
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g = new Game(c, 3);
+            Assert.IsTrue(g.TestBoost("vodang")); c.Lvl = 90; g.Refresh(); return g;
+        }
+        static double Have(Game g, string id) => g.GoodsHave(id, true) + g.GoodsHave(id, false);
+        static void Give(Game g, string id, double n) => g.C.Mats[Shops.MatKey(id, false)] = n;
+
+        [Test]
+        public void DuLieu()
+        {
+            // 36 viên, mã loại × 100 + cấp không trùng, ô atlas 240 tới 275, 6 túi ở 276 tới 281
+            Assert.AreEqual(36, Gem.GEMS.Length); Assert.AreEqual(36, Gem.GEMS.Select(x => x.P).Distinct().Count());
+            CollectionAssert.AreEqual(Enumerable.Range(240, 36).ToArray(), Gem.GEMS.Select(x => x.Cell).ToArray());
+            for (int k = 1; k <= 6; k++) Assert.AreEqual("jx2goods:" + (275 + k), ItemLooks.Goods(Gem.Pouch(k)).Art);
+            foreach (var kv in Gem.LOOKS) { Assert.AreSame(kv.Value, ItemLooks.Goods(kv.Key), kv.Key); Assert.IsTrue(Shops.Usable(kv.Key), kv.Key); }
+            Assert.Greater(Gem.HOLES.Count, 800);
+            // Hiệu ứng theo ô (trị bảng chia 10): Hổ Phách cấp 9 ở mũ 22.000 sinh lực; Huyết Trích cấp 1 ở vũ khí 25 sát thương (điểm công ngoại)
+            var hp9 = Gem.Def(Gem.Key(3, 9)).Name; StringAssert.Contains("Hổ Phách", hp9);
+            Assert.AreEqual(22000, Gem.Live(Gem.Def(Gem.Key(3, 9)), 0).Single(a => a.K == "hp").V, 1e-9);
+            Assert.AreEqual(25, Gem.Live(Gem.Def(Gem.Key(1, 1)), 3).Single().V, 1e-9); Assert.AreEqual("dmg", Gem.Live(Gem.Def(Gem.Key(1, 1)), 3).Single().K);
+            Assert.AreEqual(0, Gem.Live(Gem.Def(Gem.Key(4, 1)), 3).Length, "độc sát của Hắc Diệu chưa có tác dụng");
+            Assert.AreEqual(0, Gem.PartOf("helm")); Assert.AreEqual(1, Gem.PartOf("pants")); Assert.AreEqual(2, Gem.PartOf("ring")); Assert.AreEqual(3, Gem.PartOf("weapon")); Assert.AreEqual(-1, Gem.PartOf("cape"));
+        }
+
+        [Test]
+        public void DucKhamThaoGhep()
+        {
+            if (!Jx2Items.LoadDefault()) Assert.Ignore("chưa có Jx2Data/items.tsv");
+            // Một mũ có lỗ trong bảng mẫu
+            var g = Hero(); var c = g.C;
+            var tpl = Gem.HOLES.Keys.Select(k => Jx2Items.Get(k)).FirstOrDefault(t => t != null && t.Slot == "helm" && t.Lvl <= 90 && Chars.CanEquip(c, Items.FromTpl(t, 0, c.Sect)));
+            Assert.IsNotNull(tpl, "mũ có lỗ mặc được");
+            var it = Items.FromTpl(tpl, c.NextId++, c.Sect); c.Bag.Add(it); Assert.IsTrue(Gem.Holeable(it));
+            StringAssert.Contains("Hoàn Nhan Hy Y", g.GemHoleWhy(it));
+            var n = World.Npc("jx350_hnhy"); Assert.IsNotNull(n); g.Enter(n.Map, new Pt(n.X + 1, n.Y)); g.Player.X = g.Player.Px = n.X + 1; g.Player.Y = g.Player.Py = n.Y;
+            // Đục lỗ 1: tốn đủ 4 loại đá, thiếu một loại thì không đục được
+            var (cnt, lv) = Gem.HoleCost(it, 1); Assert.Greater(cnt, 0);
+            for (int t = 1; t <= 3; t++) Give(g, Gem.Key(t, lv), cnt);
+            StringAssert.Contains("Hắc Diệu", g.GemHoleWhy(it)); Give(g, Gem.Key(4, lv), cnt);
+            Assert.IsTrue(g.GemHole(it), g.GemHoleWhy(it)); Assert.AreEqual(1, Gem.Holes(it)); Assert.AreEqual(Gem.HOLE_EMPTY, Game.GemAt(it, 1));
+            for (int t = 1; t <= 4; t++) Assert.AreEqual(0, Have(g, Gem.Key(t, lv)), 1e-9);
+            // Khảm Hổ Phách cấp 5 vào mũ đang mặc: cộng sinh lực, món khóa
+            g.Equip(it); Assert.AreSame(it, c.Equip["helm"]); double hp0 = Chars.CalcStats(c).HpMax;
+            Give(g, Gem.Key(3, 5), 1); Assert.IsTrue(g.GemInsert(it, 1, Gem.Key(3, 5)), g.GemInsertWhy(it, 1, Gem.Key(3, 5)));
+            Assert.AreEqual(305, Game.GemAt(it, 1)); Assert.AreEqual(true, it.Bind); Assert.Greater(Chars.CalcStats(c).HpMax, hp0);
+            // Khảm đè: viên cũ mất
+            Give(g, Gem.Key(1, 2), 1); Assert.IsTrue(g.GemInsert(it, 1, Gem.Key(1, 2))); Assert.AreEqual(102, Game.GemAt(it, 1)); Assert.AreEqual(0, Have(g, Gem.Key(3, 5)), 1e-9);
+            // Tháo: tốn Vật phẩm Xu bằng cấp đá, đá trả về, lỗ trống
+            StringAssert.Contains(ItemLooks.Goods(TrangBiBoCt.XU).Name, g.GemRemoveWhy(it, 1)); Give(g, TrangBiBoCt.XU, 5);
+            Assert.IsTrue(g.GemRemove(it, 1)); Assert.AreEqual(3, Have(g, TrangBiBoCt.XU), 1e-9); Assert.AreEqual(1, Have(g, Gem.Key(1, 2)), 1e-9); Assert.AreEqual(Gem.HOLE_EMPTY, Game.GemAt(it, 1));
+            // Ghép: 4 viên cấp 1 ra 1 viên cấp 2, phí 1 vàng mỗi viên ra; chỉ tới cấp 6
+            Give(g, Gem.Key(2, 1), 9); c.Money = TrangBiBo.Money(100); double m0 = c.Money;
+            Assert.AreEqual(2, g.GemComposeMax(2, 2), 1e-9); Assert.IsTrue(g.GemCompose(2, 2, 2)); Assert.AreEqual(2, Have(g, Gem.Key(2, 2)), 1e-9); Assert.AreEqual(1, Have(g, Gem.Key(2, 1)), 1e-9);
+            Assert.AreEqual(m0 - TrangBiBo.Money(2), c.Money, 1e-6); StringAssert.Contains("cấp 6", g.GemComposeWhy(2, 7));
+            // Túi đá quý cấp 3: một viên cấp 3 khóa, loại ngẫu nhiên
+            Give(g, Gem.Pouch(3), 1); Assert.IsTrue(g.UseGoods(Gem.Pouch(3)));
+            Assert.AreEqual(1, Enumerable.Range(1, 4).Sum(t => g.GoodsHave(Gem.Key(t, 3), true)), 1e-9);
+            // Lưu, nạp lại giữ lỗ và đá
+            Give(g, Gem.Key(4, 6), 1); Assert.IsTrue(g.GemInsert(it, 1, Gem.Key(4, 6)));
+            var d = SaveFile.Parse(SaveFile.Serialize(c), c.Epoch); Assert.AreEqual(406, d.Equip[it.Slot].Gem[0], 1e-9);
+        }
+    }
+}

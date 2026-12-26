@@ -322,7 +322,9 @@ namespace LacKiem.Data
             // Túi Quà Võ Lâm mở ra điểm Phong Hoa hay một món (Data/TuiQua.cs)
             || id == TuiQua.ID
             // Sự kiện tháng: mở hộp, dùng bánh; nguyên liệu, Tiêu Dao Ngọc đổi ở Liên Chi (Data/SuKienThang.cs)
-            || SuKienThang.IsGoods(id);
+            || SuKienThang.IsGoods(id)
+            // Đá quý: mở túi; đá khảm ở Hoàn Nhan Hy Y (Data/Gem.cs)
+            || Gem.IsGoods(id);
         /// <summary>
         /// Món mở trang hành trang mở rộng thứ hai (vật phẩm 2/1/31527 "Mở rộng hành trang" của JX2: "Dùng xong sẽ mở trang hành trang mở rộng
         /// thứ hai"); tên, lời dẫn, tranh của agent thiết kế (Túi Không Đáy Lắm). Bán ở Ngự Các mục Thông Thiên cạnh món mở rộng rương
@@ -338,7 +340,7 @@ namespace LacKiem.Data
         /// </summary>
         public static string UseLine(string id, bool inShop)
         {
-            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id) ?? ThoiTrang.UseLine(id) ?? DanhVong.UseLine(id) ?? KimXa.UseLine(id) ?? SuKienThang.UseLine(id); if (pouch != null) return pouch;
+            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id) ?? ThoiTrang.UseLine(id) ?? DanhVong.UseLine(id) ?? KimXa.UseLine(id) ?? SuKienThang.UseLine(id) ?? Gem.UseLine(id); if (pouch != null) return pouch;
             string hours = Js.Num(Economy.OFFLINE_PILL_SECONDS / 3600);
             if (id == Economy.PILL) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game.";
             if (id == Economy.PILL_DAI) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game, kinh nghiệm trong thời gian đó nhân " + Js.Num(Economy.OFFLINE_DAI_XP).Replace('.', ',') + ".";

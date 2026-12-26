@@ -305,5 +305,16 @@ def _sukien():
 GOODS += _sukien()
 
 
+# Đá quý (Data/Gem.cs, docs/thiet-ke/da-quy.md): 36 viên (4 loại × cấp 1..9) rồi 6 túi đá quý từ ô 240 theo gen_gem.items() (tranh lớn của gem.txt,
+# other.txt)
+def _gem():
+    import gen_gem  # noqa: E402
+    assert len(GOODS) == gen_gem.FIRST_CELL, 'GOODS phải dừng ở ô %d trước đá quý' % gen_gem.FIRST_CELL
+    return gen_gem.items()
+
+
+GOODS += _gem()
+
+
 if __name__ == '__main__':
     main()

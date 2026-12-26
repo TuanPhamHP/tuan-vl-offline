@@ -444,6 +444,8 @@ namespace LacKiem.Sim
                 foreach (var f in it.Affix) AddAffix(c, a, p, f);
                 // Dòng ẩn Kim Xà đã mở theo cấp dưỡng thành
                 if (it.Hide != null) for (int hi = 0; hi < it.Hide.Count; hi++) if (KimXa.Unlocked(it, hi)) AddAffix(c, a, p, it.Hide[hi]);
+                // Đá quý đang khảm: hiệu ứng theo ô thuộc tính của món (Data/Gem.cs)
+                if (it.Gem != null) { int part = Gem.PartOf(it.Slot); for (int gi = 0; gi < it.Gem.Count; gi++) if (it.Gem[gi] > Gem.HOLE_EMPTY) foreach (var f in Gem.Live(Gem.DefP(it.Gem[gi]), part)) AddAffix(c, a, p, f); }
                 // Dòng cố định của mẫu JX2 (không lưu trên món, đọc từ mẫu)
                 if (it.T != null) foreach (var f in Jx2Attrs.FixedLive(Jx2Items.Get(it.T))) AddAffix(c, a, p, f);
             }

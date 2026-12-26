@@ -141,12 +141,12 @@ namespace LacKiem.Data
         /// <summary>Lá trả phí Anh Hùng YXJD_IB1 giống JD_IB1 (ThuongHai.CARD_PAID_GOODS) trừ Túi Đá Quý cấp 3 thay bằng Đá quý cấp 4 (2,1,31001)</summary>
         public const string HERO_PAID_SWAP = "Đá quý cấp 4";
         static (string Name, string Id, double N, double Pct)[] paidHero;
-        /// <summary>Bảng món khác của lá trả phí bản Anh Hùng (YXJD_IB1): JD_IB1 với dòng Túi Đá Quý Cấp 3 đổi thành Đá quý cấp 4 (game chưa có, lá chỉ báo tên)</summary>
+        /// <summary>Bảng món khác của lá trả phí bản Anh Hùng (YXJD_IB1): JD_IB1 với dòng Túi Đá Quý Cấp 3 đổi thành Đá quý cấp 4 (2,1,31001, túi đá quý cấp 4 của Data/Gem.cs)</summary>
         public static (string Name, string Id, double N, double Pct)[] PaidGoodsHero()
         {
             if (paidHero != null) return paidHero;
             var r = ((string Name, string Id, double N, double Pct)[])ThuongHai.CARD_PAID_GOODS.Clone();
-            for (int i = 0; i < r.Length; i++) if (r[i].Name == "Túi Đá Quý Cấp 3") r[i] = (HERO_PAID_SWAP, null, 1, r[i].Pct);
+            for (int i = 0; i < r.Length; i++) if (r[i].Name == "Túi Đá Quý Cấp 3") r[i] = (HERO_PAID_SWAP, Gem.Pouch(4), 1, r[i].Pct);
             return paidHero = r;
         }
 

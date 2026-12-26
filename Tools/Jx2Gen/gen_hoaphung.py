@@ -38,8 +38,10 @@ NPCS = [
     ('jx300_nhtg', 'Ngũ Hành Tôn Giả', 'nguhanhtongia', 300, 1921, 3576, 'Côn Lôn Tân Chưởng Môn'),
     # Liên Chi ở Biện Kinh: Sự kiện tháng (script/ksgvn/autoexec/autoload_npc.lua dòng 6, mẫu Chủ quản Hỏa Khí phòng; docs/thiet-ke/su-kien-thang.md)
     ('jx200_lienchi', 'Liên Chi', 'lienchi', 200, 1332, 2794, 'Chủ quản Hỏa Khí phòng'),
+    # Hoàn Nhan Hy Y ở Tương Dương: đục lỗ, khảm, tháo, ghép đá quý (settings/static_script/gem/imp_npc_gem.lua dòng 6, mẫu Gem_Npc; docs/thiet-ke/da-quy.md)
+    ('jx350_hnhy', 'Hoàn Nhan Hy Y', 'daquy', 350, 1381, 3017, 'Gem_Npc'),
 ]
-NAMES = ['Trấn mộ lãnh quân', 'Côn Luân Nam đệ tử', 'Lò nướng bánh', 'Hồ Yêu', 'tianyuanshizhu', 'Côn Lôn Tân Chưởng Môn', 'Chủ quản Hỏa Khí phòng']
+NAMES = ['Trấn mộ lãnh quân', 'Côn Luân Nam đệ tử', 'Lò nướng bánh', 'Hồ Yêu', 'tianyuanshizhu', 'Côn Lôn Tân Chưởng Môn', 'Chủ quản Hỏa Khí phòng', 'Gem_Npc']
 
 
 @functools.lru_cache(maxsize=None)

@@ -41,7 +41,7 @@ Mười một món mới có tên, lời dẫn của server và icon client ở 
 | Hệ | Món | Việc chính | Cỡ ước lượng |
 |---|---|---|---|
 | Kinh mạch | Tứ Linh Quy Nguyên Đơn, Bồi Nguyên Đơn, Kinh Mạch Đồng Nhân, Ngân Nhân | sáu cảnh giới, huyệt vị, chân khí có trần ngày | 3 tới 4 vòng |
-| Đá quý | Huyết Trích, Nguyệt Bạch, Hổ Phách, Hắc Diệu Thạch cấp 1 tới 5, Túi Đá Quý cấp 1 tới 4 | đục lỗ, khảm, thuộc tính theo ô; chỉ một số bộ đồ có lỗ | 2 tới 3 vòng |
+| Đá quý | Huyết Trích, Nguyệt Bạch, Hổ Phách, Hắc Diệu Thạch cấp 1 tới 5, Túi Đá Quý cấp 1 tới 4 | vòng 1 đã làm ngày 26/12/2026 (`docs/thiet-ke/da-quy.md`): đục lỗ, khảm, tháo, ghép, túi; vòng 2 Rương May Mắn, chép đá khi nâng đồ | 2 vòng |
 | Linh Thạch Bát Quái | Linh Thạch Nguyên Thạch cấp 4 tới 6 | Tụ Linh Đỉnh, linh thạch 7 cấp, bộ Bát Quái; phải đặt tên khác vì "linh thạch" là tiền của game | 3 vòng trở lên |
 | Sát khí | Đấu hồn | thanh sát khí, chiêu trấn phái tiêu sát khí; đổi cân bằng | 1 tới 2 vòng |
 | Sự kiện tháng | Hộp Quà Sự Kiện | đã làm ngày 26/12/2026 (`docs/thiet-ke/su-kien-thang.md`): 12 tháng, Liên Chi ở Biện Kinh, đổi bánh, thưởng theo mốc | xong |

@@ -1,0 +1,125 @@
+// Đá quý (宝石) theo server JX2 (docs/thiet-ke/da-quy.md; tra cứu ở research/da-quy của jx2-combat-formula). Chủ dự án chốt 26/12/2026: đục
+// lỗ tốn đủ 4 loại đá như engine; bật tháo đá bằng Vật phẩm Xu (server đã khóa ở NPC); bật Rương May Mắn Đá Quý; nâng đồ đã khảm thì chép
+// lỗ và đá sang món mới. Bảng 36 viên và mẫu có lỗ ở GemData.cs (sinh bởi Tools/Jx2Gen/gen_gem.py); luật chạy ở Sim/Game.Gem.cs.
+using System.Collections.Generic;
+using LacKiem.Core;
+
+namespace LacKiem.Data
+{
+    /// <summary>Một viên đá: loại (1 Huyết Trích, 2 Nguyệt Bạch, 3 Hổ Phách, 4 Hắc Diệu), cấp, tên, hiệu ứng theo 4 ô, số Xu khi tháo, ô atlas</summary>
+    public sealed class GemDef
+    {
+        public readonly int Type, Lv, Remove, Cell; public readonly string Name; public readonly string[] Magic; public readonly double[] Raw;
+        /// <summary>Hiệu ứng đã quy đổi theo ô (dựng một lần, CalcStats đọc mỗi lần không cấp phát)</summary>
+        internal Affix[][] Live;
+        public GemDef(int type, int lv, string name, string[] magic, double[] raw, int remove, int cell)
+        {
+            Type = type; Lv = lv; Name = name; Magic = magic; Raw = raw; Remove = remove; Cell = cell;
+        }
+        /// <summary>Mã trên món: loại × 100 + cấp (Item.Gem)</summary>
+        public double P => Type * 100 + Lv;
+        public string Key => Gem.Key(Type, Lv);
+    }
+
+    public static partial class Gem
+    {
+        /// <summary>Vai NPC Hoàn Nhan Hy Y ở Tương Dương (imp_npc_gem.lua: map 350 (1381, 3017), mẫu Gem_Npc)</summary>
+        public const string ROLE = "daquy";
+        /// <summary>Lỗ tối đa trên một món; trị của lỗ trong Item.Gem: 0 chưa đục, 1 đã đục còn trống, loại × 100 + cấp là đá đang khảm</summary>
+        public const int MAX_HOLE = 3;
+        public const double HOLE_NONE = 0, HOLE_EMPTY = 1;
+        /// <summary>Tên 4 ô thuộc tính (item_gem.txt): Mũ, Áo quần, Trang sức, Vũ khí</summary>
+        public static readonly string[] PART_NAME = { "Mũ", "Áo quần", "Trang sức", "Vũ khí" };
+        /// <summary>Ô thuộc tính của một ô trang bị (engine 0xd41d6c): mũ 0; áo, quần 1; trang sức 2; vũ khí 3; ô khác không có lỗ (−1)</summary>
+        public static int PartOf(string slot) => slot == "helm" ? 0 : slot == "armor" || slot == "pants" ? 1 : slot == "ring" || slot == "pendant" ? 2 : slot == "weapon" ? 3 : -1;
+        /// <summary>Cấp ghép tối đa (G_MAX_GEM_LEVEL của Cẩm Nang): 4 viên cấp n − 1 ra 1 viên cấp n</summary>
+        public const int COMPOSE_MAX = 6, COMPOSE_NEED = 4;
+        /// <summary>Phí ghép mỗi viên ra theo cấp ra 1..6 (g_tComposeConsume, vàng JX2)</summary>
+        public static readonly double[] COMPOSE_GOLD = { 0, 0, 1, 4, 20, 100, 1000 };
+
+        /// <summary>Khóa món hàng của viên loại t cấp lv</summary>
+        public static string Key(int t, int lv) => "dq_" + t + "_" + lv;
+        static Dictionary<string, GemDef> byKey; static Dictionary<double, GemDef> byP;
+        public static GemDef Def(string key)
+        {
+            if (key == null) return null;
+            if (byKey == null) { var d = new Dictionary<string, GemDef>(); foreach (var g in GEMS) d[g.Key] = g; byKey = d; }
+            return byKey.TryGetValue(key, out var x) ? x : null;
+        }
+        public static GemDef DefP(double p)
+        {
+            if (byP == null) { var d = new Dictionary<double, GemDef>(); foreach (var g in GEMS) d[g.P] = g; byP = d; }
+            return byP.TryGetValue(p, out var x) ? x : null;
+        }
+
+        /// <summary>Món có lỗ được không (mẫu nằm trong bảng đục lỗ)</summary>
+        public static bool Holeable(Item it) => it?.T != null && HOLES.ContainsKey(it.T) && PartOf(it.Slot) >= 0;
+        /// <summary>Số lỗ đã đục của món</summary>
+        public static int Holes(Item it) { int n = 0; if (it?.Gem != null) foreach (var v in it.Gem) if (v >= HOLE_EMPTY) n++; return n; }
+        /// <summary>Giá đục lỗ thứ k (1..3) của món: số viên mỗi loại và cấp đá; (0, 0) khi không có</summary>
+        public static (double N, int Lv) HoleCost(Item it, int k)
+        {
+            if (it?.T == null || !HOLES.TryGetValue(it.T, out var s) || k < 1 || k > MAX_HOLE) return (0, 0);
+            var p = s.Split(',')[k - 1].Split(':');
+            return (double.Parse(p[0], System.Globalization.CultureInfo.InvariantCulture), int.Parse(p[1]));
+        }
+
+        /// <summary>
+        /// Hiệu ứng của viên g ở ô part theo khóa chỉ số game: cùng cách quy của châu Thương Hải (ThuongHai.KeysOf: điểm công ngoại, nội vào sát
+        /// thương, điểm bạo kích, phòng bạo kích, bạo kích cộng thêm, giảm sát thương bạo kích theo engine; còn lại Jx2Attrs.MagicKey), trị thô
+        /// chia 10. Độc sát của Hắc Diệu ở vũ khí là dòng kích hoạt khi đánh trúng, chưa có tác dụng (thẻ đồ vẫn in) [Đ]
+        /// </summary>
+        public static Affix[] Live(GemDef g, int part)
+        {
+            if (g == null || part < 0 || part > 3) return NONE;
+            if (g.Live == null) g.Live = new Affix[4][];
+            if (g.Live[part] == null)
+            {
+                string m = g.Magic[part], j = "gem" + g.P + "_" + part;
+                // Điểm công ngoại, nội tính vào Sát thương như Kim Xà (KimXa.ALIAS, chủ dự án 25/12/2026)
+                g.Live[part] = m == "state_p_attack_point_add" || m == "state_m_attack_point_add"
+                    ? new[] { new Affix { K = "dmg", V = Js.Round(g.Raw[part] / ThuongHai.RAW_DIV), J = j, L = 0 } }
+                    : ThuongHai.GemVal(m, g.Raw[part], j).ToArray();
+            }
+            return g.Live[part];
+        }
+        static readonly Affix[] NONE = new Affix[0];
+        /// <summary>Chữ hiệu ứng của viên g ở ô part (thẻ món, thẻ đồ): tên chỉ số và trị, hay lời gốc khi game chưa có</summary>
+        public static string Text(GemDef g, int part)
+        {
+            var l = Live(g, part);
+            if (l.Length == 0) return g.Magic[part] == "state_poison_damage" ? $"Độc sát {Js.Num(g.Raw[part] / 10)} điểm mỗi lần trúng (chưa có tác dụng)" : g.Magic[part];
+            var parts = new List<string>(); foreach (var a in l) parts.Add(Jx2Attrs.Text(a));
+            return string.Join(", ", parts);
+        }
+
+        /* ---------- Túi đá quý ---------- */
+        /// <summary>Túi đá quý cấp 1..6 (other.txt 2,1,30998–31001, 31024, 31123): mở ra một viên cấp đó, loại ngẫu nhiên đều 4 loại, khóa (item_gem_pag.lua)</summary>
+        public static string Pouch(int lv) => "tui_da_quy_" + lv;
+        public static int PouchLv(string id) { for (int k = 1; k <= 6; k++) if (id == Pouch(k)) return k; return 0; }
+
+        /* ---------- Món hàng ---------- */
+        static HashSet<string> all;
+        public static bool IsGoods(string id) { if (id == null) return false; if (all == null) all = new HashSet<string>(LOOKS.Keys); return all.Contains(id); }
+        /// <summary>Tên, lời dẫn, ô atlas của 36 viên và 6 túi (dựng lười vì GEMS ở tệp sinh)</summary>
+        public static Dictionary<string, GoodsLook> LOOKS => looks ??= BuildLooks();
+        static Dictionary<string, GoodsLook> looks;
+        static Dictionary<string, GoodsLook> BuildLooks()
+        {
+            var d = new Dictionary<string, GoodsLook>();
+            foreach (var g in GEMS)
+                d[g.Key] = new GoodsLook { Name = g.Name, Kind = "Đá quý", Desc = $"Đá quý cấp {g.Lv}, khảm vào trang bị đã đục lỗ ở Hoàn Nhan Hy Y (Tương Dương).", Art = "jx2goods:" + g.Cell, Quality = g.Lv <= 2 ? 1 : g.Lv <= 4 ? 2 : g.Lv <= 6 ? 3 : 4 };
+            for (int k = 1; k <= 6; k++)
+                d[Pouch(k)] = new GoodsLook { Name = k == 6 ? "Bao Đá Quý Cấp 6" : "Túi Đá Quý Cấp " + k, Kind = "Túi", Desc = $"Túi đựng Đá Quý Cấp {k}, dùng sẽ nhận được 1 Đá Quý Cấp {k} (khóa) ngẫu nhiên.", Art = "jx2goods:" + (GEMS.Length + 240 + k - 1), Quality = k <= 2 ? 2 : k <= 4 ? 3 : 4 };
+            return d;
+        }
+        /// <summary>Dòng công dụng ở thẻ món (Shops.UseLine); null khi không phải</summary>
+        public static string UseLine(string id)
+        {
+            int pl = PouchLv(id); if (pl > 0) return $"Dùng: nhận 1 viên Đá Quý Cấp {pl} (khóa), loại ngẫu nhiên trong 4 loại.";
+            var g = Def(id); if (g == null) return null;
+            var parts = new List<string>(); for (int k = 0; k < 4; k++) parts.Add(PART_NAME[k] + ": " + Text(g, k));
+            return "Khảm vào lỗ trang bị ở Hoàn Nhan Hy Y (Tương Dương). " + string.Join("; ", parts) + ".";
+        }
+    }
+}

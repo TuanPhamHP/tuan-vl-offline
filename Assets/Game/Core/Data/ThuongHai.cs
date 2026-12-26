@@ -114,7 +114,7 @@ namespace LacKiem.Data
         public static readonly (string Name, string Id, double N, double Pct)[] CARD_PAID_GOODS =
         {
             ("Đại Bạch Câu hoàn", Economy.PILL_DAI, 1, 6), ("Bạch Câu Tiên đơn", null, 1, 2), ("Đại Nhân sâm", "dai_nhan_sam", 1, 3),
-            ("Huy chương anh hùng", VanSuc.HUAN_CHUONG, 1, 5), ("Huy chương anh hùng", VanSuc.HUAN_CHUONG, 2, 2), ("Thái Nhất Thiết Quyển", "thai_nhat_thiet_quyen", 1, 2), ("Túi Đá Quý Cấp 3", null, 1, 2),
+            ("Huy chương anh hùng", VanSuc.HUAN_CHUONG, 1, 5), ("Huy chương anh hùng", VanSuc.HUAN_CHUONG, 2, 2), ("Thái Nhất Thiết Quyển", "thai_nhat_thiet_quyen", 1, 2), ("Túi Đá Quý Cấp 3", "tui_da_quy_3", 1, 2),
             ("Lưu Kim", VanSuc.LUU_KIM, 1, 5), ("Thiên Văn Thạch", VanSuc.THIEN_VAN, 1, 4), ("Cổ Kim Thạch", "co_kim_thach", 1, 0.03), ("Điểm Tinh Ngọc-Nhỏ", null, 1, 0.001),
         };
         /// <summary>
@@ -238,6 +238,8 @@ namespace LacKiem.Data
         }
         /// <summary>Dòng có tác dụng trong game: loại hiệu ứng (hay kiểu kích hoạt khi đánh trúng) game đã có</summary>
         public static bool Live(LpAttr a) => KeysOf(a).Length > 0;
+        /// <summary>Hiệu ứng của một dòng phát sinh khi mặc (loại hiệu ứng magic, trị thô raw) theo cùng cách quy của châu; Đá quý dùng (Data/Gem.cs)</summary>
+        internal static List<Affix> GemVal(string magic, double raw, string j) => Val(KeysOf(magic), raw, j, 0);
         /// <summary>
         /// Hiệu ứng của trị thô raw: chia 10, nhân hệ số của loại hiệu ứng, khóa phần trăm chia thêm 100; J giữ mã dòng, L số lần tôi luyện
         /// trúng. Một loại hiệu ứng có thể ra nhiều khóa (hộ giáp ra ngoại và nội), cùng J

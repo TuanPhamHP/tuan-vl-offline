@@ -84,6 +84,8 @@ namespace LacKiem.Core
         public double? Fl, Fx;
         /// <summary>Kim Xà đã định hồn (KimXa.DH7, DH10 cộng lại): cường hóa thất bại từ +7 về +7, từ +10 về +10 thay vì về +0; null là chưa</summary>
         public double? Dh;
+        /// <summary>Lỗ đá quý (Data/Gem, tối đa 3): 0 chưa đục, 1 đã đục còn trống, loại × 100 + cấp là đá đang khảm; null là món chưa đục lỗ nào</summary>
+        public List<double> Gem;
     }
 
     public class Stats

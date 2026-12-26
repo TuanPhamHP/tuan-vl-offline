@@ -411,6 +411,8 @@ namespace LacKiem.Data
         internal static readonly bool TqLooks = AddLooks(TuiQua.LOOKS);
         /// <summary>Sự kiện tháng: hộp, Tiêu Dao Ngọc, 72 món của 12 tháng (Data/SuKienThang.LOOKS)</summary>
         internal static readonly bool SktLooks = AddLooks(SuKienThang.LOOKS);
+        /// <summary>Đá quý: 36 viên và 6 túi (Data/Gem.LOOKS)</summary>
+        internal static readonly bool GemLooks = AddLooks(Gem.LOOKS);
         static bool AddLooks(System.Collections.Generic.Dictionary<string, GoodsLook> d) { foreach (var kv in d) GOODS_LOOKS[kv.Key] = kv.Value; return true; }
 
         /// <summary>

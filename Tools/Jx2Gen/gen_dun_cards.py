@@ -78,6 +78,9 @@ GDP = {
     # Kim Xà vòng 4: Mảnh Thiên thạch, Hộp Mảnh nhỏ, Bao mảnh, Đại Định Hồn (MonPhoBan.MANH_TT…)
     (2, 2, 7): {'Id': 'manh_thien_thach'}, (2, 1, 30788): {'Id': 'hop_manh_thien_thach'}, (2, 1, 1049): {'Id': 'bao_manh_thien_thach'},
     (2, 1, 1113): {'Id': 'dai_dinh_hon'},
+    # Đá quý (Data/Gem.cs): đá 2/22/loại×100+cấp, túi đá quý cấp 1 tới 6
+    **{(2, 22, t * 100 + lv): {'Id': 'dq_%d_%d' % (t, lv)} for t in range(1, 5) for lv in range(1, 10)},
+    **{(2, 1, p): {'Id': 'tui_da_quy_%d' % k} for k, p in ((1, 30998), (2, 30999), (3, 31000), (4, 31001), (5, 31024), (6, 31123))},
     **{(2, 1, 30520 + k): {'Id': 'tay_tam_thach_%d' % k} for k in range(1, 7)}, **{(2, 1, 30526 + k): {'Id': 'luyen_lo_thiet_%d' % k} for k in range(1, 7)},
     (1, 0, 6): {'Pot': 'hp:3'}, (1, 0, 16): {'Pot': 'hp:3,mp:3'}, (1, 0, 11): {'Pot': 'mp:3'}, (1, 0, 32): {'Pot': 'hp:5,mp:5'},
 }

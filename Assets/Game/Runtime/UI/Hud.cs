@@ -946,6 +946,8 @@ namespace LacKiem.Runtime
                 if (n.Role == HoaPhung.R_HPT || n.Role == HoaPhung.R_DTCL || n.Role == HoaPhung.R_YH) HpChainBox(g, n.Role, Say, Why);
                 // Liên Chi (Biện Kinh): Sự kiện tháng (HudSuKien.cs)
                 if (n.Role == SuKienThang.ROLE) SktNpcBox(g, Say, Why);
+                // Hoàn Nhan Hy Y (Tương Dương): đục lỗ, khảm, tháo, ghép đá quý (HudGem.cs)
+                if (n.Role == Gem.ROLE) GemNpcBox(g, Say, Why);
                 if (n.Role == HoaPhung.R_YH) HpYhBox(g, Say, Why);
                 // Hỏa Long Đỉnh: nâng vũ khí Hỏa Phụng cấp 1 đang mặc lên cấp 2 (công thức 39b, cửa hàng 3052)
                 if (n.Role == HoaPhung.R_HLD) { Say(HoaPhung.SAY_HLD); if (CtUpBox(true) == 0) Say("Chưa mặc vũ khí Hỏa Phụng cấp 1 nào nâng được ở đây."); }

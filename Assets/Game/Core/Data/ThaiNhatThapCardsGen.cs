@@ -239,38 +239,38 @@ namespace LacKiem.Data
             },
             ["gem_lv1_normal"] = new[]
             {
-                new DunCard { Name = "HuyếtTríchThạch Lv1", G = 2, D = 22, P = 101, N = 1, W = 250000 },
-                new DunCard { Name = "NguyệtBạchThạch Lv1", G = 2, D = 22, P = 201, N = 1, W = 250000 },
-                new DunCard { Name = "Hổ Phách Thạch Cấp 1", G = 2, D = 22, P = 301, N = 1, W = 250000 },
-                new DunCard { Name = "Hắc Diệu Thạch Cấp 1", G = 2, D = 22, P = 401, N = 1, W = 250000 },
+                new DunCard { Name = "HuyếtTríchThạch Lv1", G = 2, D = 22, P = 101, N = 1, W = 250000, Id = "dq_1_1" },
+                new DunCard { Name = "NguyệtBạchThạch Lv1", G = 2, D = 22, P = 201, N = 1, W = 250000, Id = "dq_2_1" },
+                new DunCard { Name = "Hổ Phách Thạch Cấp 1", G = 2, D = 22, P = 301, N = 1, W = 250000, Id = "dq_3_1" },
+                new DunCard { Name = "Hắc Diệu Thạch Cấp 1", G = 2, D = 22, P = 401, N = 1, W = 250000, Id = "dq_4_1" },
             },
             ["gem_lv2_normal"] = new[]
             {
-                new DunCard { Name = "HuyếtTríchThạch Lv2", G = 2, D = 22, P = 102, N = 1, W = 250000 },
-                new DunCard { Name = "NguyệtBạchThạch Lv2", G = 2, D = 22, P = 202, N = 1, W = 250000 },
-                new DunCard { Name = "Hổ Phách Thạch Cấp 2", G = 2, D = 22, P = 302, N = 1, W = 250000 },
-                new DunCard { Name = "Hắc Diệu Thạch Cấp 2", G = 2, D = 22, P = 402, N = 1, W = 250000 },
+                new DunCard { Name = "HuyếtTríchThạch Lv2", G = 2, D = 22, P = 102, N = 1, W = 250000, Id = "dq_1_2" },
+                new DunCard { Name = "NguyệtBạchThạch Lv2", G = 2, D = 22, P = 202, N = 1, W = 250000, Id = "dq_2_2" },
+                new DunCard { Name = "Hổ Phách Thạch Cấp 2", G = 2, D = 22, P = 302, N = 1, W = 250000, Id = "dq_3_2" },
+                new DunCard { Name = "Hắc Diệu Thạch Cấp 2", G = 2, D = 22, P = 402, N = 1, W = 250000, Id = "dq_4_2" },
             },
             ["gem_lv3_normal"] = new[]
             {
-                new DunCard { Name = "HuyếtTríchThạch Lv3", G = 2, D = 22, P = 103, N = 1, W = 250000 },
-                new DunCard { Name = "NguyệtBạchThạch Lv3", G = 2, D = 22, P = 203, N = 1, W = 250000 },
-                new DunCard { Name = "Hổ Phách Thạch Cấp 3", G = 2, D = 22, P = 303, N = 1, W = 250000 },
-                new DunCard { Name = "Hắc Diệu Thạch Cấp 3", G = 2, D = 22, P = 403, N = 1, W = 250000 },
+                new DunCard { Name = "HuyếtTríchThạch Lv3", G = 2, D = 22, P = 103, N = 1, W = 250000, Id = "dq_1_3" },
+                new DunCard { Name = "NguyệtBạchThạch Lv3", G = 2, D = 22, P = 203, N = 1, W = 250000, Id = "dq_2_3" },
+                new DunCard { Name = "Hổ Phách Thạch Cấp 3", G = 2, D = 22, P = 303, N = 1, W = 250000, Id = "dq_3_3" },
+                new DunCard { Name = "Hắc Diệu Thạch Cấp 3", G = 2, D = 22, P = 403, N = 1, W = 250000, Id = "dq_4_3" },
             },
             ["gem_lv4_normal"] = new[]
             {
-                new DunCard { Name = "HuyếtTríchThạch Lv4", G = 2, D = 22, P = 104, N = 1, W = 250000 },
-                new DunCard { Name = "NguyệtBạchThạch Lv4", G = 2, D = 22, P = 204, N = 1, W = 250000 },
-                new DunCard { Name = "Hổ Phách Thạch Cấp 4", G = 2, D = 22, P = 304, N = 1, W = 250000 },
-                new DunCard { Name = "Hắc Diệu Thạch Cấp 4", G = 2, D = 22, P = 404, N = 1, W = 250000 },
+                new DunCard { Name = "HuyếtTríchThạch Lv4", G = 2, D = 22, P = 104, N = 1, W = 250000, Id = "dq_1_4" },
+                new DunCard { Name = "NguyệtBạchThạch Lv4", G = 2, D = 22, P = 204, N = 1, W = 250000, Id = "dq_2_4" },
+                new DunCard { Name = "Hổ Phách Thạch Cấp 4", G = 2, D = 22, P = 304, N = 1, W = 250000, Id = "dq_3_4" },
+                new DunCard { Name = "Hắc Diệu Thạch Cấp 4", G = 2, D = 22, P = 404, N = 1, W = 250000, Id = "dq_4_4" },
             },
             ["gem_lv5_normal"] = new[]
             {
-                new DunCard { Name = "HuyếtTríchThạch Lv5", G = 2, D = 22, P = 105, N = 1, W = 250000 },
-                new DunCard { Name = "NguyệtBạchThạch Lv5", G = 2, D = 22, P = 205, N = 1, W = 250000 },
-                new DunCard { Name = "Hổ Phách Thạch Cấp 5", G = 2, D = 22, P = 305, N = 1, W = 250000 },
-                new DunCard { Name = "Hắc Diệu Thạch Cấp 5", G = 2, D = 22, P = 405, N = 1, W = 250000 },
+                new DunCard { Name = "HuyếtTríchThạch Lv5", G = 2, D = 22, P = 105, N = 1, W = 250000, Id = "dq_1_5" },
+                new DunCard { Name = "NguyệtBạchThạch Lv5", G = 2, D = 22, P = 205, N = 1, W = 250000, Id = "dq_2_5" },
+                new DunCard { Name = "Hổ Phách Thạch Cấp 5", G = 2, D = 22, P = 305, N = 1, W = 250000, Id = "dq_3_5" },
+                new DunCard { Name = "Hắc Diệu Thạch Cấp 5", G = 2, D = 22, P = 405, N = 1, W = 250000, Id = "dq_4_5" },
             },
             ["lingtu_tou"] = new[]
             {
