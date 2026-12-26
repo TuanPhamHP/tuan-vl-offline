@@ -416,8 +416,9 @@ namespace LacKiem.Runtime
         public static string DevGem;
         static Item devHelm, devArmor;
         /// <summary>
-        /// DevShot "gem_*": dựng sẵn mũ có lỗ đang mặc (lỗ 1 Hổ Phách 5, lỗ 2 trống, lỗ 3 chưa đục), áo có lỗ trong hành trang (lỗ 1 trống), một
-        /// loạt đá, Huân chương, tiền; "gem_trong" thì chưa có món nào. Áp khu và lựa chọn ở GemDevApply. Chỉ để chụp, không lưu
+        /// DevShot "gem_*": dựng sẵn mũ có lỗ đang mặc (lỗ 1 Hổ Phách 5, lỗ 2 trống, lỗ 3 chưa đục), áo có lỗ trong hành trang (lỗ 1 trống; "gem_the"
+        /// thì lỗ 1 Nguyệt Bạch 4, lỗ 2 trống, áo lên đầu túi), một loạt đá, Huân chương, tiền; "gem_trong" thì chưa có món nào. Áp khu và lựa
+        /// chọn ở GemDevApply. Chỉ để chụp, không lưu
         /// </summary>
         public static void GemDevSeed(Game g, string tag)
         {
@@ -436,6 +437,7 @@ namespace LacKiem.Runtime
             if (devArmor == null) { devArmor = Make("armor"); if (devArmor != null) { devArmor.Q = 2; c.Bag.Insert(0, devArmor); } }
             if (devHelm != null) devHelm.Gem = new List<double> { Gem.Def(Gem.Key(3, 5)).P, Gem.HOLE_EMPTY, Gem.HOLE_NONE };
             if (devArmor != null) devArmor.Gem = new List<double> { Gem.HOLE_EMPTY, Gem.HOLE_NONE, Gem.HOLE_NONE };
+            if (devArmor != null && tag == "gem_the") { devArmor.Gem[0] = Gem.Def(Gem.Key(2, 4)).P; devArmor.Gem[1] = Gem.HOLE_EMPTY; c.Bag.Remove(devArmor); c.Bag.Insert(0, devArmor); }
             void Set(int t, int lv, double n) => c.Mats[Shops.MatKey(Gem.Key(t, lv), false)] = n;
             for (int t = 1; t <= 4; t++) for (int lv = 1; lv <= 9; lv++) Set(t, lv, 0);
             Set(1, 1, 7); Set(1, 3, 6); Set(2, 2, 3); Set(2, 3, 2); Set(3, 4, 1); Set(4, 2, 9); Set(4, 1, 2);

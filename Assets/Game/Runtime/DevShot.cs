@@ -687,14 +687,20 @@ namespace LacKiem.Runtime
                     // "shop-npc:<id NPC>": tới đứng cạnh NPC đó (vào map của NPC), mở cửa hàng trang bị JX2; "+" thì chọn sẵn món đầu cho thấy thẻ đồ
                     // "box:<id NPC>": tới cạnh Thủ khố đó, gửi sẵn vài món và ít tiền, mở bảng Rương
                     // Đá quý: "gem_trong", "gem_kham", "gem_duc", "gem_thieu", "gem_thay", "gem_ghep", "gem_ruong" dựng sẵn món có lỗ và đá rồi mở
-                    // hội thoại Hoàn Nhan Hy Y ở đúng khu (Hud.GemDevSeed); ảnh mang tên cảnh
+                    // hội thoại Hoàn Nhan Hy Y ở đúng khu (Hud.GemDevSeed); "gem_the" mở Túi đồ chọn sẵn áo có đá, lỗ trống, lỗ chưa đục; ảnh mang tên cảnh
                     string gemShot = pid.StartsWith("gem_", StringComparison.Ordinal) ? pid : null;
-                    if (gemShot != null) { Hud.GemDevSeed(g, gemShot); pid = "talk:jx350_hnhy"; }
+                    if (gemShot != null)
+                    {
+                        Hud.GemDevSeed(g, gemShot);
+                        if (gemShot == "gem_the") { LacKiem.Runtime.UI.BagPanel.DevPickFirst = true; pid = "bag"; } else pid = "talk:jx350_hnhy";
+                    }
                     // "talk:<id NPC>": tới cạnh NPC đó, mở hộp thoại của nó (soi model NPC và nút trong hộp thoại)
                     bool boxShot = pid.StartsWith("box:", StringComparison.Ordinal), talkShot = pid.StartsWith("talk:", StringComparison.Ordinal);
                     if (pid.StartsWith("shop-npc:", StringComparison.Ordinal) || boxShot || talkShot)
                     {
                         var nid = pid.Substring(pid.IndexOf(':') + 1); var nn = LacKiem.Data.World.Npc(nid);
+                        // Ô lưu thử đang bật auto thì auto Thần hành về thành giữa chừng, kéo nhân vật khỏi NPC (từng chụp nhầm Tuyền Châu): tắt trước
+                        if (app.B != null && app.B.On) app.B.Stop();
                         if (nn != null && g.Map.Def.Id != nn.Map)
                         {
                             g.Enter(nn.Map, new LacKiem.Core.Pt(nn.X, nn.Y + 1)); float w0 = Time.realtimeSinceStartup; yield return new WaitForSecondsRealtime(0.5f);
