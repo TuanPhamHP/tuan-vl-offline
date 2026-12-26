@@ -319,8 +319,10 @@ namespace LacKiem.Runtime
         float touchSize = 117;
         /// <summary>Đơn vị panel của một điểm ảnh CSS (bản web) hay một dp (bản cài); FitRoot tính lại</summary>
         float ptK = 1.85f;
-        /// <summary>Đường kính joystick và núm giữa theo cỡ nút chạm</summary>
-        const float STICK_D = 2.2f, STICK_K = 0.9f;
+        /// <summary>Lề an toàn ở đáy màn (điểm CSS): bảng Trò Chuyện trừ phần này khỏi chiều cao bàn phím ảo</summary>
+        public float SafeBottomCss => FakeScreen.x > 0 ? 0 : safe.yMin / Mathf.Max(0.1f, Quality.Dpr);
+        /// <summary>Đường kính joystick và núm giữa theo cỡ nút chạm: 2,2 và 0,9 nhân 1,1 (to-doi.md mục 3b: 104 thành 114, núm 42 thành 46 điểm)</summary>
+        const float STICK_D = 2.42f, STICK_K = 0.99f;
 
         /// <summary>Bật, tắt chế độ cảm ứng: lớp .touch trên gốc, joystick, nút chiêu và thuốc to hơn</summary>
         public void SetTouch(bool on)
@@ -396,7 +398,7 @@ namespace LacKiem.Runtime
             if (toastT > 0 && (toastT -= dt) <= 0) toast.style.display = DisplayStyle.None;
             Overlay(g, dt, al);
             NpcFrame(g);
-            ChatFrame(g); DungeonFrame(g); PartyFrame(g); WorldBossFrame(g); BossSuMonFrame(g); PlaceBoxes(); MenuOutside();
+            ChatFrame(g); DungeonFrame(g); PartyFrame(g); WorldBossFrame(g); BossSuMonFrame(g); PlaceBoxes(); MenuOutside(); PlaceBotTxt(); ChatIcoFrame();
             CastFrame(g, dt, al);
             FrameFast(g, dt);
             hudT += dt; if (hudT < 0.1f) return; hudT = 0;

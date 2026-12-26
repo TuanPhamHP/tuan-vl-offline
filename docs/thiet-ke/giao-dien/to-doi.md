@@ -100,7 +100,7 @@ Chủ dự án chốt 26/12/2026: gộp Rao bán và Chiến đấu vào Thế g
 
 **Đợt 2, HUD hết đè (đã làm):**
 
-- Bỏ hàng thẻ đồng đội nổi. Bảng theo dõi có ba tab Nhiệm vụ, Truy nã, Tổ đội {n} và dải thu gọn (`Runtime/UI/HudParty.cs`); dòng thu gọn lấy việc đầu của bảng theo dõi kèm tiến độ "n/m" nếu dòng bước có. Nút Quản lý, Lập đội mở bảng Tổ Đội (`"party"`, tab qua `PartyPanel.Want`), bản chưa có bảng đó thì mở bảng Trò Chuyện.
+- Bỏ hàng thẻ đồng đội nổi. Bảng theo dõi có ba tab Nhiệm vụ, Truy nã, Tổ đội {n} và dải thu gọn (`Runtime/UI/HudParty.cs`); dòng thu gọn lấy việc đầu của bảng theo dõi kèm tiến độ "n/m" nếu dòng bước có. Nút Quản lý, Lập đội mở bảng Tổ Đội (`"party"`, tab qua `PartyPanel.Want`); nút Đi theo, Đứng canh gọi `Game.SetPartyMode`; ô phái dùng `PartyBadge`.
 - `HudLayout.Layout()` xếp theo mục 3, số đo đổi từ điểm CSS sang đơn vị panel bằng `Hud.ptK`. Màn dọc: khung người chơi, icon trạng thái nối bên phải (tối đa 5, dư thì "+n"), minimap 90 × 78; hàng 2 là nút ☰ 46 × 30 và khung mục tiêu 240, tiền dưới minimap; hàng 3 là bảng theo dõi 212, mặc định thu gọn. Nút ☰ mở lưới 11 icon 6 cột không nền ngay dưới hàng 2 và cột tiền; lúc mở thì bảng theo dõi ẩn, chạm ra ngoài lưới hay chọn một icon thì lưới thu lại. Màn ngang và máy tính: nút ☰ 28 × 30 sát trái minimap thu, mở hàng 7 icon, mặc định mở, lựa chọn nhớ ở PlayerPrefs `lk_hud_icons` (không vào save); khung mục tiêu nằm giữa nút PK và icon đầu hàng, rộng 138, hẹp lại tới 120; bảng theo dõi rộng 172.
 - Hộp boss thế giới, boss sư môn, phó bản (gồm mọi hộp dùng chung `dunBox`) do `PlaceBoxes` xếp mỗi khung theo chiều cao thật của phần đứng trên: màn dọc một cột ở mép trái, dưới bảng theo dõi hay lưới icon đang mở, rộng tối đa 92%; màn ngang, máy tính giữa trên, dưới khung mục tiêu và hàng icon, không lấn sang bảng theo dõi và cột minimap.
 - Phần HUD dựng sau lúc đầu (hộp boss, phó bản, bảng chọn chiêu) chèn trước mốc `hud-mark`, nên luôn nằm dưới Tiểu Thế Giới và mọi bảng đang mở.
@@ -113,6 +113,21 @@ Chủ dự án chốt 26/12/2026: gộp Rao bán và Chiến đấu vào Thế g
 - Màn dọc: icon trạng thái hiện tối đa 5 nhưng ít hơn khi khoảng trống trước minimap hẹp (màn 390 điểm).
 - Lưới icon màn dọc thu lại khi chạm bất kỳ chỗ nào ngoài lưới và nút ☰, kể cả phần HUD khác, không chỉ khung chơi.
 - Chấm đỏ của nút ☰ màn ngang chỉ tính bảy icon hàng trên, vì bốn icon cột trái không bị nút này ẩn.
+
+**Đợt 2b, phần dưới màn cảm ứng và bảng Trò Chuyện (đã làm):**
+
+- Bốn kênh Tổng hợp, Thế giới, Mật, Hệ thống ở mọi cỡ màn (`Hud.CHAT_TABS`, `Hud.Pass`, hằng `TAB_ALL`, `TAB_WORLD`, `TAB_MAT`, `TAB_SYS`); tab Thế giới nhận thêm Rao bán và Chiến đấu, nhãn kênh hiện ở tab Tổng hợp và Thế giới trên cả khung HUD lẫn `ChatLines`. Hàng tab của khung chat không xuống dòng: nút co đều, khe 2 điểm, nút kéo giãn cuối hàng cao bằng nút tab.
+- Hai ô bình rời hàng ô nhanh vào cụm chiêu ở cảm ứng: cùng tâm và bán kính với nút khinh công, màn dọc 42° và 63°, màn ngang 39° và 58°, cỡ bằng nút khinh công. Máy tính giữ hàng ô nhanh như cũ. Nút nói chuyện nhanh (NPC gần, thu hoạch, sạp) dời sang 180° của cùng vòng, vì góc cũ trùng ô bình.
+- Joystick, núm và vùng chạm nhân 1,1 (`Hud.STICK_D`, `STICK_K`), giữ mép trái, mép dưới.
+- Màn dọc: không hiện khung chat trên HUD; icon chat (`tro_chuyen` trên `de_icon`, 42 điểm) ở mép trái ngay trên joystick, số đỏ là tin Mật nhận được chưa đọc (đếm ở `Hud.MatUnread`, chỉ ở giao diện, không vào save; mở tab Mật là về 0), dòng trạng thái auto bên phải icon; thanh tụ chiêu, lên ngựa ra giữa màn ngay dưới chân nhân vật, rộng 180 cao 14, không chặn chạm. Lời hỏi mua lúc bảng chat đóng vẫn hiện Toast; bảng đang mở thì chỉ ghim ở đầu vùng tin.
+- Màn ngang và máy tính: dòng trạng thái auto đứng hẳn trên mép khung chat, cách 6 điểm, đo mép thật của khung mỗi khung hình (kể cả lúc kéo giãn, mở lệnh nhanh, biểu cảm, có thanh tụ chiêu). Khung chat giữ chỗ và bề ngang cũ khi hai ô bình rời đi; riêng máy tính khung nhích lên trên dòng khung/giây ở mép dưới trái, vì trước đây đè lên dòng đó.
+- Bảng Trò Chuyện màn dọc phủ kín lớp HUD theo mục 3c (`ChatPanel.RenderTall`): tiêu đề và nút đóng, bốn tab chia đều có số chưa đọc ở tab Mật, lời hỏi mua ghim đầu vùng tin, nút "Tin mới" khi đang đọc tin cũ, tên kênh tô màu theo kênh và tên người vàng nhạt, lệnh nhanh vuốt ngang, hàng nhập Chung hay "Mật: {tên}", biểu cảm, Gửi. Mở bảng không tự bật bàn phím. Lệnh nhanh dùng chung `ChatPanel.CHIPS` với thanh chat HUD; chip mở bảng khác hay làm nhân vật đi (Lập đội, Đi Tàng Kiếm, Sang ải, Rời ải) thì đóng bảng chat; chip Lập đội mở bảng Tổ Đội ở tab Lập nhanh. Xoay máy lúc đang mở thì bảng dựng lại theo cách mới, giữ tab và chữ đang gõ.
+- Bàn phím ảo (việc 6): `LkKbInset` trong `LacKiemWeb.jslib` đọc phần bàn phím che đáy trang từ `visualViewport` (Safari iOS, bản cài lên màn hình chính và Chrome Android không thu `innerHeight` khi bàn phím mở); bảng Trò Chuyện màn dọc đệm đáy bằng phần đó trừ lề an toàn dưới, nên hàng nhập đứng ngay trên bàn phím, vùng tin co lại, lệnh nhanh ẩn. Chưa thử trên máy thật: cần chủ dự án thử trên iPhone (Safari và bản cài) xem hàng nhập có đứng sát trên bàn phím không, trang có bị cuộn lệch lên không.
+
+**Chỗ lệch của đợt 2b:**
+
+- Nhãn [Chiến đấu] giờ hiện cả ở tab Tổng hợp của khung HUD (trước chỉ nhãn các kênh trò chuyện), theo mục 3d.
+- Số chưa đọc chỉ hiện ở icon chat màn dọc và tab Mật của bảng Trò Chuyện; hàng tab của khung chat HUD ở màn ngang không có số.
 
 ## 4. Bảng Tổ Đội
 

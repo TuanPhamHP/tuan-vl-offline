@@ -22,8 +22,6 @@ namespace LacKiem.Runtime
         /// <summary>Khung hình vừa gửi bằng Enter: cùng khung đó ChatFrame không đặt con trỏ lại vào ô gõ</summary>
         int chatSentFrame = -1;
         readonly VisualElement[] chatHits = new VisualElement[4];
-        /// <summary>Lệnh hay dùng, bấm là gửi ngay (điện thoại gõ chữ khó): nhãn nút, câu lệnh; câu lệnh bắt đầu bằng @ là mở bảng có id đó</summary>
-        static readonly (string label, string cmd)[] CHIPS = { ("Lập đội", "pt"), ("Đi Tàng Kiếm", "pt đi tàng kiếm"), ("Sang ải", "tiếp"), ("Rời ải", "ra"), ("Theo tôi", "theo tôi"), ("Giang hồ", "@online"), ("Bày sạp", "@mystall"), ("Giao dịch", "@trade"), ("PK", "@pk"), ("Hảo hữu", "@friends"), ("Xếp hạng", "@rank"), ("Lệnh", "giup") };
         /// <summary>Tranh ô gõ (điểm ảnh tranh): rộng, cao; viền trái (ô vuông chọn kênh) và viền phải (mặt cười, bong bóng, phím Enter) giữ nguyên khi giãn ngang</summary>
         const int BAR_W = 367, BAR_H = 24, BAR_L = 26, BAR_R = 62;
         /// <summary>Bảng biểu cảm theo ini JX2: 11 cột × 2 hàng ô 20, lề trái 9, lề trên 7, cách 4; tranh khung 284 × 58, cột lật trang ở x 275</summary>
@@ -37,10 +35,11 @@ namespace LacKiem.Runtime
             // Hàng lệnh nhanh, ẩn sẵn: mở bằng ô vuông kênh hoặc bong bóng trên thanh nhập
             chatChips = new VisualElement(); chatChips.style.flexDirection = FlexDirection.Row; chatChips.style.flexWrap = Wrap.Wrap; chatChips.style.marginTop = 3;
             chatChips.style.display = DisplayStyle.None;
-            foreach (var (label, cmd) in CHIPS)
+            // Lệnh hay dùng, bấm là gửi ngay (điện thoại gõ chữ khó); danh sách dùng chung với bảng Trò Chuyện (ChatPanel.CHIPS)
+            foreach (var (label, cmd) in LacKiem.Runtime.UI.ChatPanel.CHIPS)
             {
                 var c = cmd;
-                chatChips.Add(UiArt.Gold(label, () => { if (c.StartsWith("@")) Panels?.Open(c.Substring(1)); else app.G?.Chat(c); ChatPopups(false, false); }, 26, 12));
+                chatChips.Add(UiArt.Gold(label, () => { LacKiem.Runtime.UI.ChatPanel.RunChip(Panels, app.G, c); ChatPopups(false, false); }, 26, 12));
             }
             // Bảng biểu cảm, ẩn sẵn: mở bằng mặt cười
             emoBox = new VisualElement { pickingMode = PickingMode.Position }; emoBox.style.marginTop = 3; emoBox.style.display = DisplayStyle.None;
@@ -215,7 +214,8 @@ namespace LacKiem.Runtime
                 lastOffer = g.Offer; lastAgreed = false;
                 if (g.Offer != null && g.OfferItem() is LacKiem.Core.Item oi)
                 {
-                    Toast($"{g.OfferBotName()} muốn mua {Items.ItemName(oi)}");
+                    // Bảng Trò Chuyện đang mở thì lời hỏi mua đã ghim ở đầu vùng tin, không báo thêm
+                    if (Panels?.Shown("chat") != true) Toast($"{g.OfferBotName()} muốn mua {Items.ItemName(oi)}");
                     if (Panels != null && !Panels.IsOpen && g.CombatT > 5) Panels.Open("trade");
                 }
             }

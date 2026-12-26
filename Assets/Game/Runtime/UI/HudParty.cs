@@ -24,13 +24,8 @@ namespace LacKiem.Runtime
         /// <summary>Số đo theo điểm CSS (đặt ở PartyLayout theo hướng màn): hàng, ô phái, chữ</summary>
         float pRowH = 24, pBadge = 18, pName = 12, pCellW = 20;
 
-        /// <summary>Màu và chữ tắt phái (to-doi.md mục 6; tạm giữ ở đây tới khi có PartyBadge của bảng Tổ Đội)</summary>
-        static readonly Dictionary<string, (string tag, string hex)> SECT_TAG = new Dictionary<string, (string, string)>
-        {
-            ["thieulam"] = ("TL", "#c8782a"), ["vodang"] = ("VĐ", "#8d8a78"), ["ngami"] = ("NM", "#c4708c"), ["duongmon"] = ("ĐM", "#3d7d6e"), ["ngudoc"] = ("NĐ", "#7a4bb0"),
-            ["caibang"] = ("CB", "#8a6a3c"), ["duonggia"] = ("DG", "#a8322a"), ["conlon"] = ("CL", "#7f98b8"), ["minhgiao"] = ("MG", "#c25a20"), ["thuyyen"] = ("TY", "#5fae7c"),
-        };
-        static (string tag, string hex) SectTag(string sect) => sect != null && SECT_TAG.TryGetValue(sect, out var v) ? v : ("TT", "#8a7a62");
+        /// <summary>Chữ tắt và màu phái (to-doi.md mục 6), dùng chung với bảng Tổ Đội</summary>
+        static (string tag, string hex) SectTag(string sect) => (PartyBadge.Abbr(sect), PartyBadge.Hex(sect));
 
         /// <summary>Dựng thân tab Tổ đội (vào questBody) và dải thu gọn (đặt ở đáy questBox); BuildCorners gọi một lần</summary>
         void BuildParty()
@@ -39,13 +34,13 @@ namespace LacKiem.Runtime
             partyList = El(); partyBody.Add(partyList);
             partyEmpty = El(); partyEmpty.style.alignItems = Align.FlexStart;
             var say = Ui.UseBold(Lbl("Một mình một ngựa, không ai chia đồ, cũng không ai kéo dậy.", 13, "#fff3d6")); say.style.whiteSpace = WhiteSpace.Normal; partyEmpty.Add(say);
-            partyEmptyBtn = UiArt.Gold("Lập đội", () => OpenParty(2), 24, 12); partyEmptyBtn.style.marginTop = 4; partyEmpty.Add(partyEmptyBtn);
+            partyEmptyBtn = UiArt.Gold("Lập đội", () => OpenParty(PartyPanel.T_QUICK), 24, 12); partyEmptyBtn.style.marginTop = 4; partyEmpty.Add(partyEmptyBtn);
             partyBody.Add(partyEmpty);
             partyBtns = El(); partyBtns.style.flexDirection = FlexDirection.Row; partyBtns.style.alignItems = Align.Center; partyBtns.style.marginTop = 3;
             partyMode = Btn("Đi theo", () => PartyModeToggle(), "#1c120c", 12);
             partyMode.style.flexGrow = 1; partyMode.style.flexBasis = 0; partyMode.style.marginLeft = 0; partyMode.style.marginRight = 4; partyMode.style.paddingTop = partyMode.style.paddingBottom = 0;
             partyBtns.Add(partyMode);
-            partyManage = UiArt.Gold("Quản lý", () => OpenParty(0), 24, 12); partyManage.style.flexGrow = 1; partyManage.style.flexBasis = 0; partyManage.style.marginLeft = partyManage.style.marginRight = 0;
+            partyManage = UiArt.Gold("Quản lý", () => OpenParty(PartyPanel.T_TEAM), 24, 12); partyManage.style.flexGrow = 1; partyManage.style.flexBasis = 0; partyManage.style.marginLeft = partyManage.style.marginRight = 0;
             partyBtns.Add(partyManage);
             partyBody.Add(partyBtns);
             questBody.Add(partyBody);
@@ -66,25 +61,15 @@ namespace LacKiem.Runtime
             partyKey = null;
         }
 
-        /// <summary>Đổi chế độ đội Đi theo, Đứng canh bằng lệnh của Game (như gõ lệnh trong chat)</summary>
+        /// <summary>Đổi chế độ đội Đi theo, Đứng canh bằng lệnh công khai của Game</summary>
         void PartyModeToggle()
         {
             var g = app?.G; if (g == null) return;
-            g.Chat(g.PartyMode == "follow" ? "đứng yên" : "theo tôi");
+            g.SetPartyMode(g.PartyMode == "hold" ? "follow" : "hold");
         }
 
-        /// <summary>
-        /// Mở bảng Tổ Đội ở tab cho trước (0 Đội của tôi, 1 Mời người, 2 Lập nhanh). Bảng chưa có trong bản này thì mở bảng Trò Chuyện, chỗ có
-        /// lệnh nhanh Lập đội như trước
-        /// </summary>
-        void OpenParty(int tab)
-        {
-            if (Panels == null) return;
-            if (!Panels.Has("party")) { OpenChat(); return; }
-            var t = Type.GetType("LacKiem.Runtime.UI.PartyPanel");
-            t?.GetField("Want", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)?.SetValue(null, tab);
-            Panels.Open("party");
-        }
+        /// <summary>Mở bảng Tổ Đội ở tab cho trước (PartyPanel.T_TEAM, T_INVITE, T_QUICK)</summary>
+        void OpenParty(int tab) { if (Panels != null) ChatPanel.OpenParty(Panels, tab); }
 
         void PartyFrame(Game g)
         {

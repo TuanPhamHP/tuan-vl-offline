@@ -1469,13 +1469,43 @@ namespace LacKiem.Runtime
                 return best;
             }
             yield return Shot("khong-doi");
+            // Khóa mục tiêu, bật auto để có dòng trạng thái auto (soi chỗ đứng của dòng này trên khung chat, cạnh icon chat)
             var dm = Near(); if (dm != null) g.Attack(dm.Id);
+            if (app.B != null && !app.B.On) app.ToggleBot();
             yield return Shot("khoa");
+            if (app.B != null && app.B.On) app.ToggleBot();
             g.Stop();
-            { var pl = g.Player; var at = new Vector2((float)pl.X + 3.5f, (float)pl.Y + 1.5f); g.CastAt("jx136", at.x, at.y); hud.Aim = new AimView { On = true, At = at, Range = 7, Radius = 2 }; }
-            yield return Shot("tu-chieu", 1.1f);
+            // Tụ chiêu: chờ hết đòn đang đánh rồi niệm Tích Dương vào một điểm (thử lại tới khi đang niệm), chụp giữa lúc niệm
+            {
+                var pl = g.Player; var at = new Vector2((float)pl.X + 3.5f, (float)pl.Y + 1.5f);
+                for (int i = 0; i < 40 && g.Chanting == null; i++) { g.CastAt("jx136", at.x, at.y); yield return new WaitForSecondsRealtime(0.05f); }
+                Debug.Log("[LK layout] tụ chiêu: " + (g.Chanting ?? "không niệm được"));
+                hud.Aim = new AimView { On = true, At = at, Range = 7, Radius = 2 };
+            }
+            yield return Shot("tu-chieu", 0.5f);
             hud.Aim = default;
             hud.DevMenuFlip(); yield return Shot("menu", 0.8f); hud.DevMenuFlip();
+            // Bảng Trò Chuyện (to-doi.md mục 3c, 3d): tin mẫu ở các kênh, tab Tổng hợp, tab Mật, có lời hỏi mua, bàn phím ảo giả lập (màn dọc)
+            {
+                hud.Line("Kiếm Khách Bán Kem: Hôm nay trời đẹp, ai mua kem không", "tg");
+                hud.Line("Dương Gia Út: Bán Thanh Sương bào, xem sạp ở Tuyền Châu", "rb");
+                hud.Line("Đường Môn Lạc Đường: Ai đi Tàng Kiếm không", "mat");
+                hud.Line("Đã tới " + g.Map.Def.Name + ".", "info");
+                hud.Line("Đường Môn Lạc Đường: Ok cảm ơn " + g.C.Name, "mat");
+                hud.Line("Nhặt được Thanh Sương bào.", "loot");
+                LacKiem.Runtime.UI.ChatPanel.Tab = Hud.TAB_ALL; hud.OpenChat();
+                yield return Shot("chat-tong", 1.2f);
+                LacKiem.Runtime.UI.ChatPanel.Tab = Hud.TAB_MAT; hud.Panels.Refresh();
+                yield return Shot("chat-mat", 0.8f);
+                if (g.C.Bag.Count == 0) g.TestKit();
+                var oit = g.C.Bag.Find(x => x.Q >= 1) ?? (g.C.Bag.Count > 0 ? g.C.Bag[0] : null);
+                if (oit != null && g.Gh.Count > 0) g.Offer = new LacKiem.Sim.Game.TradeOffer { Bot = g.Gh[0].Def.Id, ItemId = oit.Id, Price = 12500, Until = 1e15 };
+                LacKiem.Runtime.UI.ChatPanel.Tab = Hud.TAB_ALL; hud.Panels.Refresh();
+                yield return Shot("chat-mua", 0.8f);
+                if (hudH > hudW) { LacKiem.Runtime.UI.ChatPanel.DevKb = 290; yield return Shot("chat-banphim", 0.8f); LacKiem.Runtime.UI.ChatPanel.DevKb = 0; }
+                g.Offer = null; hud.Panels.Close();
+                yield return null;
+            }
             // Rời thử võ công: nhân vật nâng như cảnh Tàng Kiếm (cấp, tiềm năng, đồ), giữ đầy máu
             g.EndTest(); g.C.Stat.Time = Math.Max(g.C.Stat.Time, 3600 * 40);
             if (g.C.Sect == "tanthu") g.TestBoost("vodang"); else g.TestBoost(g.C.Sect, string.IsNullOrEmpty(g.C.Branch) ? null : g.C.Branch);

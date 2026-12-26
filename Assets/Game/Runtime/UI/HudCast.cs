@@ -86,11 +86,40 @@ namespace LacKiem.Runtime
                 int pct = Mathf.RoundToInt(k * 100);
                 if (pct != castPct) { castPct = pct; castTxt.text = $"{s.Name} ({pct}%)"; }
             }
+            // Màn dọc: thanh nằm giữa màn ngay dưới chân nhân vật (to-doi.md mục 3b), theo điểm chân trên màn mỗi khung
+            if (laidTall && castKey != null && root.panel != null && app.View?.Cam != null)
+            {
+                var pp = WorldView.PosOf(p, al); var sp = WorldToPanel(Iso.W(pp.x, pp.y, 0)); var hb = hud.worldBound;
+                float x = sp.x - hb.x - P(90), y = sp.y - hb.y + P(14);
+                if (Mathf.Abs(castBox.style.left.value.value - x) > 0.5f) castBox.style.left = x;
+                if (Mathf.Abs(castBox.style.top.value.value - y) > 0.5f) castBox.style.top = y;
+            }
 
             if (aimBtn == null) return;
             if (g.Dead) { AimEnd(); return; }
             if (!aimOn && (aimHold += dt) >= AIM_HOLD) AimBegin(g);
             if (aimOn) AimUpdate(g);
+        }
+
+        /// <summary>
+        /// Chỗ thanh vận chiêu theo hướng màn (Layout gọi): màn ngang, máy tính là phần tử đầu của khối khung chat như cũ; màn dọc không có khung
+        /// chat nên thanh ra lớp HUD, rộng 180 cao 14 điểm kèm chữ, không chặn chạm
+        /// </summary>
+        void CastPlace(bool tall)
+        {
+            if (castBox == null) return;
+            if (tall)
+            {
+                if (castBox.parent != hud) { castBox.RemoveFromHierarchy(); HudAdd(castBox); }
+                castBox.style.position = Position.Absolute; castBox.style.width = P(180); castBox.style.height = P(14); castBox.style.marginBottom = 0;
+                Round(castBox, P(7)); castTxt.style.fontSize = P(10);
+            }
+            else
+            {
+                if (castBox.parent != logWrap) { castBox.RemoveFromHierarchy(); logWrap.Insert(0, castBox); }
+                castBox.style.position = Position.Relative; castBox.style.left = castBox.style.top = StyleKeyword.Auto; castBox.style.width = StyleKeyword.Auto;
+                castBox.style.height = 30; castBox.style.marginBottom = 6; Round(castBox, 15); castTxt.style.fontSize = Mathf.Round(13 * FONT_K);
+            }
         }
 
         /// <summary>Ngón vừa chạm một nút chiêu nhắm được: chờ xem là chạm nhanh, giữ hay kéo</summary>

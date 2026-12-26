@@ -277,13 +277,15 @@ namespace LacKiem.Runtime
             logLineTxt.RegisterCallback<PointerDownEvent>(e => { if (logN > 0 && Reply(logs[(logAt - 1 + logs.Length) % logs.Length])) e.StopPropagation(); });
             logLine.Add(logLineTxt); logWrap.Add(logLine);
             // Hàng tab (tranh p频道分页_a: thường, đang chọn, rê chuột) và nút kéo giãn
-            var head = logHead = El(); head.style.flexDirection = FlexDirection.Row; head.style.alignItems = Align.Center; head.style.flexWrap = Wrap.Wrap; head.style.marginTop = 2;
+            // Một hàng không bao giờ xuống dòng (to-doi.md mục 3d): khung hẹp thì các nút co đều nhau, nút kéo giãn cuối hàng cao bằng nút tab
+            var head = logHead = El(); head.style.flexDirection = FlexDirection.Row; head.style.alignItems = Align.Center; head.style.flexWrap = Wrap.NoWrap; head.style.marginTop = 2;
             string[] tabs = CHAT_TABS;
             for (int i = 0; i < tabs.Length; i++)
             {
-                int k = i; var b = El(true); b.style.marginRight = 2; b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center;
+                int k = i; var b = El(true); b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center;
+                b.style.flexGrow = 0; b.style.flexShrink = 1; b.style.minWidth = 0; b.style.overflow = Overflow.Hidden;
                 b.style.unityBackgroundScaleMode = ScaleMode.StretchToFill;
-                var l = Outline(Lbl(tabs[i], 12, "#b6b6b6", true)); l.pickingMode = PickingMode.Ignore; b.Add(l);
+                var l = Outline(Lbl(tabs[i], 12, "#b6b6b6", true)); l.pickingMode = PickingMode.Ignore; l.style.whiteSpace = WhiteSpace.NoWrap; b.Add(l);
                 b.RegisterCallback<PointerEnterEvent>(_ => { if (k != logTab) { l.style.color = C("#ffffff"); b.style.backgroundImage = new StyleBackground(Jx2Win.Tex("chat_tab_2")); } });
                 b.RegisterCallback<PointerLeaveEvent>(_ => LogShow());
                 b.AddManipulator(new Clickable(() => { logTab = k; logScroll = 0; if (logRows == 1) logRows = 6; LogShow(); }));
@@ -295,6 +297,17 @@ namespace LacKiem.Runtime
             hud.Add(logWrap);
             logWrap.RegisterCallback<GeometryChangedEvent>(_ => PlaceBotTxt());
             LogShow();
+
+            // Icon chat của màn dọc (to-doi.md mục 3b): tranh tro_chuyen trên đế, mép trái ngay trên joystick, số đỏ là tin Mật chưa đọc
+            chatIco = El(true); chatIco.Add(FillPic("de_icon"));
+            var chatArt = new HudIcon("talk"); Fill(chatArt, 6); chatArt.Paint(C("#fff3d6"), C("#2a1608"));
+            var chatTex = Resources.Load<Texture2D>("Icons/Hud/tro_chuyen"); if (chatTex != null) chatArt.Picture = chatTex;
+            chatIco.Add(chatArt);
+            chatBadge = El(); chatBadge.style.position = Position.Absolute; chatBadge.style.backgroundColor = C("#e0201a"); Ring(chatBadge, C("#fff0d0"), 1.5f);
+            chatBadge.style.alignItems = Align.Center; chatBadge.style.justifyContent = Justify.Center; chatBadge.style.display = DisplayStyle.None;
+            chatBadgeN = Lbl("", 10, "#ffffff", true); chatBadgeN.style.whiteSpace = WhiteSpace.NoWrap; chatBadge.Add(chatBadgeN); chatIco.Add(chatBadge);
+            chatIco.AddManipulator(new Clickable(() => OpenChat()));
+            chatIco.style.display = DisplayStyle.None; hud.Add(chatIco);
 
             // Dưới phải: mây góc phía sau, cụm chiêu (dựng theo phái ở BuildSkills), nút Khóa và Auto trên đế chung phía trên cụm
             cluster = El(); Abs(cluster, null, null, 0, 0); hud.Add(cluster);
@@ -748,8 +761,20 @@ namespace LacKiem.Runtime
                 bool stack = cb + rl + 1.75f * f < H - mmBottom;
                 Put(qAuto, rl, 84, us);
                 if (stack) Put(lockBtn, rl, 84, ls, us * 0.5f + ls * 0.5f + Fs(16) + 6); else Put(lockBtn, rl, 103, ls);
-                // Nút nói chuyện nhanh, thu hoạch: cùng vòng với Auto, lùi sang trái
-                Put(talkBtn, rl, stack ? 104 : 121, ls); Round(talkBtn, ls / 2);
+                // Hai ô bình trên cung ngoài cùng của nút khinh công, cùng tâm, cùng bán kính, đi tiếp lên từ nút đó (to-doi.md mục 3b): góc tính
+                // từ phương ngang bên trái của nút đánh, màn dọc 42° và 63°, màn ngang 39° và 58°; cỡ bằng nút khinh công
+                if (t)
+                {
+                    foreach (var qb in new[] { qHp, qMp }) if (qb.parent != cluster) { qb.RemoveFromHierarchy(); cluster.Add(qb); qb.style.marginLeft = 0; }
+                    Put(qHp, rl, 180 - (tall ? 42 : 39), d0); Put(qMp, rl, 180 - (tall ? 63 : 58), d0);
+                    foreach (var (qb, qn) in new[] { (qHp, qHpN), (qMp, qMpN) })
+                    {
+                        Round(qb, d0 / 2); qn.style.fontSize = Mathf.Round(d0 * 0.3f);
+                        qn.style.left = 0; qn.style.right = 0; qn.style.bottom = -d0 * 0.06f; qn.style.unityTextAlign = TextAnchor.LowerCenter;
+                    }
+                }
+                // Nút nói chuyện nhanh, thu hoạch: cùng vòng với Auto, bên trái cụm (cung trên đã có khinh công và hai ô bình)
+                Put(talkBtn, rl, t ? 180 : stack ? 104 : 121, ls); Round(talkBtn, ls / 2);
                 Round(autoGlow, us / 2);
                 qAutoN.style.fontSize = Fs(20); lockName.style.fontSize = Fs(16);
             }
@@ -795,37 +820,66 @@ namespace LacKiem.Runtime
             }
             foreach (var c in touchChips) c.style.display = t ? DisplayStyle.Flex : DisplayStyle.None;
 
-            // Ô bình nhanh bên trái cụm chiêu, sát đáy; màn dọc thì nằm ngay trên joystick
+            // Máy tính: ô bình nhanh bên trái thanh chiêu như cũ (cảm ứng thì hai ô đã vào cụm chiêu ở trên)
             float q = Mathf.Max(t ? 0.9f * u : 56, 84 * k), qRight = t ? span + 0.1f * f : deskQ, qW = 2 * (q + 8);
-            float qBot = tall ? 24 + stickD + 14 : M, logBot = M;
-            foreach (var c in quick.Children()) { Size(c, q, q); Round(c, q / 2); }
-            qHpN.style.fontSize = qMpN.style.fontSize = Fs(18);
-            quick.style.bottom = qBot;
-            float lineH = Mathf.Max(t ? 46 : 40, 58 * k);
-            if (tall)
+            // Máy tính: khung chat đứng trên dòng khung/giây ở mép dưới trái (trước đây đè lên dòng đó)
+            float logBot = t ? M : M + Mathf.Round(11 * FONT_K) + 2;
+            quick.style.display = t ? DisplayStyle.None : DisplayStyle.Flex;
+            if (!t)
             {
-                // Ô đầu có lề trái 8 nên lùi hàng 8 cho thẳng mép với joystick
-                quick.style.right = StyleKeyword.Auto; quick.style.left = M - 8;
-                logBot = qBot + q + 8;
-                logWrap.style.left = M; logWrap.style.width = Mathf.Clamp(W - span - M - 8, 220, 640 * k);
+                foreach (var qb in new[] { qHp, qMp })
+                    if (qb.parent != quick)
+                    {
+                        qb.RemoveFromHierarchy(); quick.Add(qb); qb.style.position = Position.Relative;
+                        qb.style.left = qb.style.right = qb.style.top = qb.style.bottom = StyleKeyword.Auto; qb.style.marginLeft = 8;
+                    }
+                foreach (var (qb, qn) in new[] { (qHp, qHpN), (qMp, qMpN) })
+                {
+                    Size(qb, q, q); Round(qb, q / 2); qn.style.fontSize = Fs(18);
+                    qn.style.left = StyleKeyword.Auto; qn.style.right = 4; qn.style.bottom = 0; qn.style.unityTextAlign = TextAnchor.LowerRight;
+                }
             }
-            else
+            quick.style.bottom = M; quick.style.left = StyleKeyword.Auto; quick.style.right = qRight;
+            float lineH = Mathf.Max(t ? 46 : 40, 58 * k);
+            // Màn dọc bỏ hẳn khung chat trên HUD (to-doi.md mục 3b): icon chat ở mép trái ngay trên joystick, dòng trạng thái auto bên phải icon
+            logWrap.style.display = tall ? DisplayStyle.None : DisplayStyle.Flex;
             {
-                quick.style.left = StyleKeyword.Auto; quick.style.right = qRight;
-                // Khung chat: máy tính ở dưới trái như JX2; cảm ứng giữa đáy, chừa joystick bên trái và hàng ô nhanh bên phải
+                // Khung chat: máy tính ở dưới trái như JX2; cảm ứng giữa đáy, chừa joystick bên trái và chỗ cũ của hàng ô nhanh bên phải (hai ô
+                // bình rời vào cụm chiêu nhưng khung giữ nguyên bề ngang, chỗ đứng như trước)
                 float lo = t ? 24 + stickD + 16 : M, hi = W - qRight - qW - 16;
                 float lw = Mathf.Clamp(hi - lo, 240, (t ? 640 : 470) * k);
                 float lx = t ? Mathf.Clamp((W - lw) / 2, lo, Mathf.Max(lo, hi - lw)) : lo;
                 logWrap.style.left = lx; logWrap.style.width = lw;
             }
             logWrap.style.bottom = logBot;
-            // Dòng trạng thái auto: ngay trên khung chat (PlaceBotTxt theo chiều cao khung), canh trái theo nó
-            botTxt.style.right = StyleKeyword.Auto; botTxt.style.left = logWrap.style.left;
-            botTxt.style.unityTextAlign = TextAnchor.LowerLeft; botTxt.style.maxWidth = logWrap.style.width; PlaceBotTxt();
+            float ci = P(42), cb0 = 24 + stickD + P(8);
+            chatIco.style.display = tall ? DisplayStyle.Flex : DisplayStyle.None;
+            Abs(chatIco, 24, null, null, cb0); Size(chatIco, ci, ci); Round(chatIco, ci / 2);
+            { float bs = P(17); Size(chatBadge, bs, bs); Round(chatBadge, bs / 2); chatBadge.style.right = -P(3); chatBadge.style.top = -P(3); chatBadgeN.style.fontSize = P(10); }
+            if (tall)
+            {
+                // Dòng trạng thái auto bên phải icon chat, giữa theo chiều cao icon, không lấn sang cụm chiêu
+                botTxt.style.left = 24 + ci + P(6); botTxt.style.right = StyleKeyword.Auto; botTxt.style.bottom = cb0 + ci / 2 - P(10);
+                botTxt.style.maxWidth = Mathf.Max(P(80), W - span - (24 + ci + P(6)) - P(4)); botTxt.style.unityTextAlign = TextAnchor.MiddleLeft;
+            }
+            else
+            {
+                // Dòng trạng thái auto: đứng hẳn trên mép khung chat, cách 6 điểm (PlaceBotTxt theo mép thật của khung mỗi khung hình)
+                botTxt.style.right = StyleKeyword.Auto; botTxt.style.left = logWrap.style.left;
+                botTxt.style.unityTextAlign = TextAnchor.LowerLeft; botTxt.style.maxWidth = logWrap.style.width;
+            }
+            botTxt.style.fontSize = t ? P(12) : Mathf.Round(12 * FONT_K);
+            botTxt.style.whiteSpace = WhiteSpace.NoWrap; botTxt.style.overflow = Overflow.Hidden; botTxt.style.textOverflow = TextOverflow.Ellipsis;
+            PlaceBotTxt(); CastPlace(tall);
             // Cỡ theo tranh JX2 (giao diện gốc 800 × 600) nhân chs; cảm ứng to hơn cho dễ chạm
             float chs = t ? Mathf.Clamp(u / 45f, 1.8f, 2.3f) : 1.45f * k;
-            foreach (var b in logTabs) { Size(b, 53 * chs, 16 * chs); var l = b.Q<Label>(); if (l != null) l.style.fontSize = Fs(12); }
-            Size(logFold, 14 * chs, 20 * chs);
+            for (int i = 0; i < logTabs.Count; i++)
+            {
+                var b = logTabs[i]; b.style.height = 16 * chs; b.style.flexBasis = 53 * chs; b.style.width = StyleKeyword.Auto;
+                b.style.marginRight = i < logTabs.Count - 1 ? Mathf.Max(1, P(2)) : 0;
+                var l = b.Q<Label>(); if (l != null) l.style.fontSize = Fs(12);
+            }
+            Size(logFold, 11.2f * chs, 16 * chs); logFold.style.flexShrink = 0; logFold.style.marginLeft = Mathf.Max(1, P(2));
             Size(logUp, 15 * chs, 11 * chs); Size(logDown, 15 * chs, 11 * chs); Size(logEnd, 14 * chs, 15 * chs);
             foreach (var l in logLbl) l.style.fontSize = Fs(15);
             logLineTxt.style.fontSize = Fs(15); logLine.style.height = Fs(15) + 10;
@@ -835,7 +889,7 @@ namespace LacKiem.Runtime
             // icon trạng thái; không đè joystick, nhật ký
             questBox.style.left = tall ? edge : 132 * k;
             questBox.style.width = tall ? P(212) : t ? P(172) : Mathf.Max(320, 330 * k);
-            questBottom = tall ? H - logBot - lineH - 40 : t ? H - 24 - stickD - 12 : H - M - 20;
+            questBottom = tall ? Mathf.Min(H - cb0 - ci, P(6) + P(212) > W - span ? H - (cb + rl + 2.2f * f) : H) - P(6) : t ? H - 24 - stickD - 12 : H - M - 20;
             float qh = tall ? P(22) : t ? Mathf.Max(36, 0.4f * u) : 28;
             Size(questFold, qh, qh);
             questBox.style.paddingLeft = tall ? P(6) : 10; questBox.style.paddingRight = tall ? P(4) : 8;
@@ -1237,30 +1291,44 @@ namespace LacKiem.Runtime
         int logN, logAt;
 
         /// <summary>
-        /// Tab Thế giới: kênh Thế giới (tg), Lân cận (ln), lời của tổ đội và người chơi (chat, chat-me), thông báo hệ thống của giang hồ (ht);
-        /// Rao bán: rb; Mật: tin nhắn riêng gửi và nhận (mat; chủ dự án 23/12/2026 cần kênh Mật để xem); Chiến đấu: thua trận, boss, đồ hỏng,
-        /// nhặt đồ; Hệ thống: phần còn lại (cả ht)
+        /// Bốn kênh trên một hàng (to-doi.md mục 3d, chủ dự án chốt 26/12/2026). Tổng hợp: mọi tin. Thế giới: kênh Thế giới (tg), Lân cận (ln),
+        /// lời của tổ đội và người chơi (chat, chat-me), thông báo hệ thống của giang hồ (ht), thêm Rao bán (rb) và Chiến đấu (thua trận, boss, đồ
+        /// hỏng, nhặt đồ). Mật: tin nhắn riêng gửi và nhận (mat). Hệ thống: phần còn lại (cả ht)
         /// </summary>
         static bool Combat(string tone) => tone == "bad" || tone == "loot";
         static bool Talk(string tone) => tone == "tg" || tone == "rb" || tone == "ln" || tone == "mat" || tone == "chat" || tone == "chat-me";
         bool LogPass(string tone) => Pass(logTab, tone);
+        public const int TAB_ALL = 0, TAB_WORLD = 1, TAB_MAT = 2, TAB_SYS = 3;
         static bool Pass(int tab, string tone) => tab switch
         {
-            0 => true,
-            1 => tone == "tg" || tone == "ln" || tone == "chat" || tone == "chat-me" || tone == "ht",
-            2 => tone == "rb",
-            3 => tone == "mat",
-            4 => Combat(tone),
+            TAB_ALL => true,
+            TAB_WORLD => tone == "tg" || tone == "ln" || tone == "chat" || tone == "chat-me" || tone == "ht" || tone == "rb" || Combat(tone),
+            TAB_MAT => tone == "mat",
             _ => !Combat(tone) && !Talk(tone),
         };
+        /// <summary>Tab có nhãn kênh đầu tin ([Rao bán], [Chiến đấu]…): Tổng hợp và Thế giới, để gộp kênh rồi vẫn phân biệt được</summary>
+        static bool Labeled(int tab) => tab == TAB_ALL || tab == TAB_WORLD;
         /// <summary>Nhãn kênh của một dòng trên thanh một dòng</summary>
         static string Chan(string tone) => tone switch
         {
             "tg" => "Thế giới", "rb" => "Rao bán", "ln" => "Lân cận", "mat" => "Mật", "chat" => "Tổ đội", "chat-me" => "Chat", _ => Combat(tone) ? "Chiến đấu" : "Hệ thống",
         };
 
+        /// <summary>Màu nhãn kênh ở bảng Trò Chuyện toàn màn hình (to-doi.md mục 3c, theo mockup hud-doc)</summary>
+        static string ChanHex(string tone) => tone switch
+        {
+            "tg" => "#5fb8ff", "rb" => "#ffb060", "ln" => "#9fe0a0", "mat" => "#ff7ad0", "chat" => "#7ff0c8", "chat-me" => "#7ff0c8", _ => Combat(tone) ? "#ffb060" : "#7fd8ff",
+        };
+        /// <summary>Tên người đứng đầu tin trò chuyện ("Tên: lời") tô vàng nhạt; tin khác giữ nguyên</summary>
+        static string NameTint(string body, string tone)
+        {
+            if (!Talk(tone) || string.IsNullOrEmpty(body)) return body;
+            int k = body.IndexOf(": "); if (k <= 0 || k > 40 || body.IndexOf('<') >= 0 && body.IndexOf('<') < k) return body;
+            return $"<color=#ffe7a8><b>{body.Substring(0, k)}</b></color>{body.Substring(k)}";
+        }
+
         /// <summary>Tên các tab chat, dùng chung cho khung chat HUD và cửa sổ chat lớn (ChatPanel)</summary>
-        public static readonly string[] CHAT_TABS = { "Tổng hợp", "Thế giới", "Rao bán", "Mật", "Chiến đấu", "Hệ thống" };
+        public static readonly string[] CHAT_TABS = { "Tổng hợp", "Thế giới", "Mật", "Hệ thống" };
         /// <summary>Tăng mỗi khi có tin mới (cửa sổ chat lớn so để vẽ lại danh sách tin)</summary>
         public int LogVer { get; private set; }
 
@@ -1268,7 +1336,7 @@ namespace LacKiem.Runtime
         /// Tin của tab (cũ trước, tối đa n tin) cho cửa sổ chat lớn: chữ đã đổi mã biểu cảm thành hình, tab Tổng hợp có nhãn kênh; màu; tên
         /// người để trả lời khi là tin Mật có tên đứng đầu (null nếu không)
         /// </summary>
-        public List<(string text, Color col, string whisper)> ChatLines(int tab, int n)
+        public List<(string text, Color col, string whisper)> ChatLines(int tab, int n, bool chanCol = false)
         {
             var r = new List<(string, Color, string)>();
             for (int i = 0; i < logN && r.Count < n; i++)
@@ -1276,7 +1344,7 @@ namespace LacKiem.Runtime
                 var e = logs[(logAt - 1 - i + logs.Length * 2) % logs.Length];
                 if (!Pass(tab, e.Tone)) continue;
                 string body = Emo.Rich((e.T ?? "").Replace("<", "‹"));
-                r.Add((tab == 0 ? $"<color=#7fd8ff>[{Chan(e.Tone)}]</color> {body}" : body, e.Col, WhisperName(e)));
+                r.Add((Labeled(tab) ? $"<color={(chanCol ? ChanHex(e.Tone) : "#7fd8ff")}>[{Chan(e.Tone)}]</color> {(chanCol ? NameTint(body, e.Tone) : body)}" : body, e.Col, WhisperName(e)));
             }
             r.Reverse(); return r;
         }
@@ -1286,6 +1354,8 @@ namespace LacKiem.Runtime
             LogVer++;
             var e = new LogE { T = t, Tone = tone, Col = col ?? C(TONE.TryGetValue(tone ?? "", out var h) ? h : "#e8dcc8") };
             logs[logAt] = e; logAt = (logAt + 1) % logs.Length; if (logN < logs.Length) logN++;
+            // Tin Mật nhận được (không phải tin mình gửi "Gửi Tên: …"): đếm chưa đọc cho icon chat, tab Mật; đang xem tab Mật thì coi như đã đọc
+            if (tone == "mat" && !(t ?? "").StartsWith("Gửi ") && !(logOpen && logTab == TAB_MAT && logWrap != null && logWrap.resolvedStyle.display == DisplayStyle.Flex)) MatUnread++;
             if (logOpen && LogPass(tone)) { if (logScroll > 0) logScroll++; LogRender(); }
             if (!logOpen) LogLatest();
         }
@@ -1330,6 +1400,7 @@ namespace LacKiem.Runtime
             logBox.style.display = logOpen ? DisplayStyle.Flex : DisplayStyle.None;
             logLine.style.display = logOpen ? DisplayStyle.None : DisplayStyle.Flex;
             if (!logOpen) LogLatest();
+            if (logOpen && logTab == TAB_MAT) MatSeen();
             Texture2D off = Jx2Win.Tex("chat_tab"), on = Jx2Win.Tex("chat_tab_1");
             for (int i = 0; i < logTabs.Count; i++)
             {
@@ -1356,7 +1427,7 @@ namespace LacKiem.Runtime
                 if (skip > 0) { skip--; continue; }
                 // Chỉ dòng tin Mật nhận chạm (để trả lời); dòng khác để chạm xuyên xuống bản đồ như cũ
                 logShown[k] = e; var l = logLbl[k--]; l.pickingMode = e.Tone == "mat" ? PickingMode.Position : PickingMode.Ignore;
-                SetText(l, logTab == 0 && Talk(e.Tone) ? $"<color=#7fd8ff>[{Chan(e.Tone)}]</color> {Emo.Rich((e.T ?? "").Replace("<", "‹"))}" : Emo.Rich(e.T));
+                SetText(l, Labeled(logTab) && (Talk(e.Tone) || Combat(e.Tone)) ? $"<color=#7fd8ff>[{Chan(e.Tone)}]</color> {Emo.Rich((e.T ?? "").Replace("<", "‹"))}" : Emo.Rich(e.T));
                 l.style.color = e.Col; l.style.display = DisplayStyle.Flex;
             }
             for (; k >= 0; k--) logLbl[k].style.display = DisplayStyle.None;
@@ -1373,13 +1444,26 @@ namespace LacKiem.Runtime
             LogRender();
         }
 
-        /// <summary>Dòng trạng thái auto ngay trên khung chat (khung cao thấp theo số dòng và hàng lệnh nhanh, bảng biểu cảm)</summary>
+        /// <summary>
+        /// Dòng trạng thái auto đứng hẳn trên mép khung chat, cách 6 điểm (to-doi.md mục 3b), kể cả khi khung kéo giãn, mở hàng lệnh nhanh, bảng
+        /// biểu cảm hay có thanh tụ chiêu: đo mép trên thật của khung mỗi khung hình (Frame gọi), chỉ ghi style khi đổi. Màn dọc không có khung chat
+        /// </summary>
         void PlaceBotTxt()
         {
-            if (botTxt == null || logWrap == null) return;
-            float h = logWrap.resolvedStyle.height, b = logWrap.resolvedStyle.bottom;
-            if (float.IsNaN(h) || float.IsNaN(b)) return;
-            botTxt.style.bottom = b + h + 6;
+            if (botTxt == null || logWrap == null || laidTall) return;
+            var hb = hud.worldBound; var lb = logWrap.worldBound;
+            if (float.IsNaN(lb.yMin) || lb.height <= 0 || hb.height <= 0) return;
+            float b = hb.yMax - lb.yMin + P(6);
+            if (Mathf.Abs(botTxt.style.bottom.value.value - b) > 0.5f) botTxt.style.bottom = b;
+        }
+
+        /// <summary>Số tin Mật chưa đọc trên icon chat: quá 9 thì "9+", không có thì ẩn; chỉ đổi chữ khi số đổi</summary>
+        void ChatIcoFrame()
+        {
+            if (chatBadge == null) return;
+            int n = MatUnread; if (n == chatShownN) return; chatShownN = n;
+            chatBadge.style.display = n > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            chatBadgeN.text = n > 9 ? "9+" : n.ToString();
         }
 
         /// <summary>Chữ viền đen như chữ chat của JX2 (TextShadow, BorderColor 0,0,0), cộng quầng sáng nhẹ cho dễ đọc trên nền tối (chủ dự án 23/12/2026)</summary>

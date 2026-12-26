@@ -2,5 +2,13 @@
 mergeInto(LibraryManager.library, {
   LkDpr: function () {
     return (typeof window !== 'undefined' && (window.lkDpr || window.devicePixelRatio)) || 1;
+  },
+  // Phần bàn phím ảo che đáy trang, điểm ảnh CSS (bảng Trò Chuyện màn dọc đẩy hàng nhập lên trên bàn phím, to-doi.md mục 3c). Safari iOS
+  // (cả bản cài lên màn hình chính) và Chrome Android từ bản 108 không thu innerHeight khi bàn phím mở, chỉ thu visualViewport và có khi
+  // cuộn trang lên (offsetTop); phần bị che là từ đáy vùng nhìn thấy tới đáy trang
+  LkKbInset: function () {
+    if (typeof window === 'undefined' || !window.visualViewport) return 0;
+    var v = window.visualViewport;
+    return Math.max(0, window.innerHeight - v.height - v.offsetTop);
   }
 });

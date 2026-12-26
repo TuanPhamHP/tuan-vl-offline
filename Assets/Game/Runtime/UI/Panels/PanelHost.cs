@@ -452,7 +452,8 @@ namespace LacKiem.Runtime.UI
         /// </summary>
         void Paint(Slot s, GamePanel p, Game g)
         {
-            string key = p.Id + "|" + (p.Themed && g != null ? g.C.Sect : "");
+            // Bảng đổi Bare theo hướng màn (Trò Chuyện màn dọc tự vẽ khung) thì tô lại khi đổi
+            string key = p.Id + "|" + (p.Themed && g != null ? g.C.Sect : "") + (p.Bare ? "|bare" : "");
             if (s.Painted == key) return;
             s.Painted = key;
             var f = s.Frame; s.Corners.Clear();
