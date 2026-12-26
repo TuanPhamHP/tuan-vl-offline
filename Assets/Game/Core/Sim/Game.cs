@@ -343,7 +343,7 @@ namespace LacKiem.Sim
         /* ---------------- Vòng lặp ---------------- */
         public void Tick(double dt)
         {
-            var c = C; var p = Player; c.Clock += dt; c.Stat.Time += dt; CombatT += dt; StaminaTick(dt);
+            var c = C; var p = Player; c.Clock += dt; c.Stat.Time += dt; CombatT += dt; StaminaTick(dt); KmSkillTick(dt);
             c.Epoch += dt * 1000; double day = Economy.DayOf(c.Epoch); if (day != c.Daily.Day) { c.Daily.Day = day; c.Daily.Deaths = 0; c.Daily.Tk = 0; } if (day != Sumon.Day) SumonDay();
             StoneRushTick(); TlTick(dt); TtTick();
             // Giãn cách xuất chiêu tính từ lúc dứt động tác hoặc bị ngắt, hủy (chủ dự án 25/12/2026): chiêu đang ra đòn chưa trừ hồi chiêu

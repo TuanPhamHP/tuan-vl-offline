@@ -48,6 +48,7 @@ namespace LacKiem.Sim
             if (GoodsAll(id) < 1) return $"Không có {nm} trong hành trang.";
             if (KmRealm < 1) return "Chưa có cảnh giới Kinh mạch, gặp Nhạc Bất Quần ở Hoa Sơn để đột phá.";
             if (KmRoom <= 0) return $"Chân khí đã đầy trần {Js.Num(KmCap)} của cảnh giới {KinhMach.REALM[KmRealm]}.";
+            if (id == KinhMach.TAY_TRAN && KmQi + KmDanTian() >= KinhMach.TAY_TRAN_LIMIT) return $"{nm} chỉ dùng được khi Khí Hải cộng Đan Điền dưới {Js.Num(KinhMach.TAY_TRAN_LIMIT)}.";
             return null;
         }
         /// <summary>Dùng một đan dược kinh mạch: trừ một viên, cộng chân khí</summary>
@@ -62,6 +63,16 @@ namespace LacKiem.Sim
                 Rev++; return true;
             }
             KmGainQi(KinhMach.QiOf(id), "Dùng " + ItemLooks.Goods(id)?.Name); return true;
+        }
+        Rng kmDropRng;
+        /// <summary>RNG riêng của món Kinh mạch rơi thêm (Tẩy Trần Đan ở rương boss Lương Sơn)</summary>
+        Rng KmDropRng => kmDropRng ??= new Rng(Js.ToInt32(C.Clock * 1000) ^ 0x0b4d7c29);
+        /// <summary>Rương boss Lương Sơn nhóm grp (box.lua tClause4, tClause5): gieo Tẩy Trần Đan 4%, 5%, khóa, ngoài bảng thẻ</summary>
+        void KmLsRoll(int grp)
+        {
+            double p = KinhMach.LsTayTranP(grp); if (!(p > 0) || !(KmDropRng.Next() < p)) return;
+            var k = Shops.MatKey(KinhMach.TAY_TRAN, true); C.Mats[k] = Math.Max(0, C.Mats[k]) + 1;
+            Log($"Rương Lương Sơn: nhận 1 {ItemLooks.Goods(KinhMach.TAY_TRAN)?.Name}.", "good"); Rev++;
         }
         /// <summary>Phút Tụ Linh còn lại</summary>
         public double KmTuLinhMin => C.Mats == null ? 0 : Math.Max(0, C.Mats[KinhMach.K_TU_LINH_S]) / 60;

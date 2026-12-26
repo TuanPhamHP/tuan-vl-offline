@@ -120,6 +120,8 @@ namespace LacKiem.Data
             MonPhoBan.BAO_MANH_TT, MonPhoBan.DAI_DINH_HON,
             // Kinh mạch: Bồi Nguyên Đơn, Tứ Linh Quy Nguyên Đơn (ib.txt dòng 82, 83), Tụ Linh Hoàn (chủ dự án chốt), Dịch Cân Đan (ib.txt dòng 78)
             KinhMach.BOI_NGUYEN, KinhMach.TU_LINH, KinhMach.TU_LINH_HOAN, KinhMach.DICH_CAN,
+            // Dung Luyện Thạch (ib.txt dòng 79, Kỳ Trân Các cạnh Dịch Cân Đan): vật liệu đổi Chiến Cuồng lên Hào Hiệp
+            DungLuyen.DUNG_LUYEN_THACH,
             // Văn Sức: nguyên liệu cường hóa, VNG bán ở Ngự Các mục Kỳ Trân Các (docs/thiet-ke/van-suc.md mục 5)
             VanSuc.LUU_KIM, VanSuc.THIEN_VAN,
             // Thiên Kiêu Lệnh: lật lá trả phí sau mỗi ải (docs/thiet-ke/thuong-hai-chau.md mục 8)
@@ -173,6 +175,8 @@ namespace LacKiem.Data
             [MonPhoBan.BAO_MANH_TT] = 1000, [MonPhoBan.DAI_DINH_HON] = 5000,
             // Bồi Nguyên Đơn 10 xu, Tứ Linh Quy Nguyên Đơn 20 xu (ib.txt dòng 82, 83); Tụ Linh Hoàn 30 xu (chủ dự án chốt); Dịch Cân Đan 600 xu (ib.txt dòng 78)
             [KinhMach.BOI_NGUYEN] = KinhMach.XU_BOI, [KinhMach.TU_LINH] = KinhMach.XU_TU_LINH, [KinhMach.TU_LINH_HOAN] = KinhMach.XU_TU_LINH_HOAN, [KinhMach.DICH_CAN] = KinhMach.XU_DICH_CAN,
+            // Dung Luyện Thạch 200 xu (ib.txt dòng 79)
+            [DungLuyen.DUNG_LUYEN_THACH] = DungLuyen.XU_DUNG_LUYEN_THACH,
             // Lưu Kim 80 xu, Thiên Văn Thạch 50 xu (tin VNG hỗ trợ nguyên liệu cường hóa Văn Sức, 2018)
             [VanSuc.LUU_KIM] = VanSuc.LUU_KIM_XU, [VanSuc.THIEN_VAN] = VanSuc.THIEN_VAN_XU,
             // Thiên Kiêu Lệnh: Ngự Các VN bán Bao Nhỏ 10 lệnh 200 xu, Bao Lớn 50 lệnh 1000 xu (item_billing/packed_ib_item.lua), game bán lẻ từng lệnh

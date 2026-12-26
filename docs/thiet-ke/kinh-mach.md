@@ -56,7 +56,7 @@ Chủ dự án giao làm đầy đủ Kinh mạch trong đợt 7 giờ không h�
 
 ### 5.1 Bốn kỹ năng huyệt cuối mạch (vòng 3a)
 
-Engine cho kỹ năng với cấp bằng tầng huyệt (tối đa 6), gỡ khi huyệt về tầng 0. Trị nội suy tuyến tính giữa cấp 1 và 6. Ba chiêu chủ động hiện ở bảng chiêu, đặt được lên thanh phím, dùng được trong thành, không giới hạn vũ khí; auto không dùng [Đ].
+Engine cho kỹ năng với cấp bằng tầng huyệt (tối đa 6), gỡ khi huyệt về tầng 0. Trị nội suy tuyến tính giữa cấp 1 và 6. Ba chiêu chủ động dùng được trong thành, không giới hạn vũ khí; auto không dùng [Đ]. Đã làm (`Game.KinhMach.Skill.cs`, `KmSkillUse`, `KmSkillWhy`, chỉ số ở `CalcStats` qua `KinhMach.NoiHoaLive`, `PhaPhuLive`, `CapTocLive`): ấn Dùng hay Bật/Tắt nằm ở thẻ huyệt của bảng Kinh mạch; chưa đặt lên thanh phím được (mục 7). Thiểm Hiển dịch chuyển theo hướng đang nhìn tới ô đi được xa nhất trong tầm vì giao diện chưa có chọn điểm [Đ].
 
 | Huyệt | Kỹ năng | Luật |
 |---|---|---|
@@ -82,8 +82,8 @@ Trạng thái cùng dòng làm mới thời gian, không cộng dồn. Cổ đ�
 
 ### 5.3 Nguồn chân khí thêm (vòng 3c)
 
-- Chiến trường Nhạn Môn Quan: nhận thưởng sau trận cộng 10 chân khí khi thua, 30 khi thắng (`t_award_zhanchang`). Trận nhỏ 5, 15 khi game có trận nhỏ.
-- Tẩy Trần Đan (2,1,30613): rơi ở rương boss Lương Sơn cấp 4 (4%) và cấp 5 (5%). Dùng nhập số viên, mỗi viên 400 chân khí, chỉ khi Khí Hải + Đan Điền < 150.000, số viên tối đa `⌈(150.000 − Khí Hải − Đan Điền) / 400⌉`.
+- Chiến trường Nhạn Môn Quan: nhận thưởng sau trận cộng 10 chân khí khi thua (hay hòa), 30 khi thắng (`t_award_zhanchang`; đã làm ở `EndBattle`). Trận nhỏ 5, 15 khi game có trận nhỏ.
+- Tẩy Trần Đan (2,1,30613, atlas `jx2goods` ô 309): rơi ở rương boss Lương Sơn nhóm 4 (4%) và nhóm 5 (5%) theo box.lua, gieo riêng (`KmLsRoll`, RNG riêng). Mỗi viên 400 chân khí, chỉ dùng khi Khí Hải + Đan Điền < 150.000 (đã làm; dùng nhiều viên qua `UseGoodsN`).
 - Danh hiệu cảnh giới chỉ để hiển thị, không cộng thuộc tính; làm khi game có bảng danh hiệu.
 - Để sau vì game chưa có hoạt động: Thiên Môn Trận (180 tới 420 khi thắng), Tài Nguyên Chiến (10), ba chuỗi gtask Hoa Sơn (2.185, 8.000 chân khí), Bắc Đẩu Tụ Khí Thuật với đồng đội AI, Đại Tụ Linh Hoàn, Tụ Linh Tiên Đơn.
 
@@ -96,14 +96,14 @@ Cảnh giới 7 tới 12 và huyệt tầng 7 tới 12 của client mới (Võ T
 Cùng đợt với [tiem-nang.md](tiem-nang.md) và [dung-luyen.md](dung-luyen.md). Mỗi lượt build, test, sim lần lượt theo luật RAM, commit và push sau mỗi lượt lớn, không build web, không deploy.
 
 1. (Đã làm) Tiềm năng sát server (tiem-nang.md), sim 64 giờ trước và sau; sửa bố cục bảng Kinh mạch ở màn ngang thấp.
-2. Kinh mạch vòng 3b (đã làm: `Game.KinhMach.Trig.cs`, `KinhMach.TRIGS`) và 3c (chiến trường, Tẩy Trần Đan).
+2. (Đã làm) Kinh mạch vòng 3b (`Game.KinhMach.Trig.cs`, `KinhMach.TRIGS`) và 3c (chiến trường, Tẩy Trần Đan).
 3. (Đã làm) Dung Luyện DL1 (lõi, chỉ số, nguồn tạm) và DL2 (bảng, nút ở bảng Nhân vật).
-4. Kinh mạch vòng 3a (bốn kỹ năng huyệt).
-5. Dung Luyện DL3 (Dung Luyện Thạch, Hào Hiệp, Vẩy Kỳ Lân).
-6. DevShot, cập nhật tài liệu, prompt cho agent thiết kế (tranh món Dung Luyện, bảng Dung Luyện).
+4. (Đã làm) Kinh mạch vòng 3a (bốn kỹ năng huyệt).
+5. (Đã làm) Dung Luyện DL3 (Dung Luyện Thạch, Hào Hiệp, Vẩy Kỳ Lân).
+6. DevShot, cập nhật tài liệu, prompt cho agent thiết kế (`giao-dien/prompt-dung-luyen.md`: tranh món Dung Luyện, bảng Dung Luyện).
 
 ## 7. Chưa chốt
 
-- Giao diện còn: chế độ xem một mạch cho màn nhỏ và cầm dọc, tên huyệt trên bản đồ.
+- Giao diện còn: chế độ xem một mạch cho màn nhỏ và cầm dọc, tên huyệt trên bản đồ; đặt Cấp Tốc, Thiểm Hiển, Phá Phủ lên thanh phím (cần đưa vào hệ chiêu, phối hợp phiên đang sửa bảng chiêu); Thiểm Hiển chọn điểm đến bằng chạm.
 - Chờ chủ dự án chọn: Bắc Đẩu Tụ Khí Thuật với đồng đội AI; nguồn Đại Tụ Linh Hoàn, Tụ Linh Tiên Đơn.
 - Các [Đ] ở mục 5 nếu chủ dự án muốn khác: Cấp Tốc tắt khi ra chiêu, Hậu Đỉnh quy về độc, chữ Nội Hỏa.

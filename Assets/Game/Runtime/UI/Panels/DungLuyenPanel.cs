@@ -23,6 +23,8 @@ namespace LacKiem.Runtime.UI
         public override float Width => 900;
 
         static int sel; static string result; static bool resultBad;
+        /// <summary>Tờ ngang: phần chiều cao tờ dành cho thanh tiêu đề và lề, còn lại cho lò</summary>
+        const float SHEET_CHROME = 96;
         public override void OnOpen(Game g) { base.OnOpen(g); result = null; }
 
         /// <summary>DevShot ("dungluyen_*"): "dungluyen_moi" chưa đủ điều kiện; "dungluyen_dang" đã mở, Đầu cấp 7, Y phục chạm trần bậc 0, có nguyên liệu. Chỉ để chụp</summary>
@@ -70,10 +72,12 @@ namespace LacKiem.Runtime.UI
         public override void Render(Game g)
         {
             bool tall = Tall;
+            // Tờ ngang thấp (điện thoại xoay ngang): lò co theo chiều cao tờ, bốn ô vị trí xếp dọc bên trái lò; cầm dọc thì ô vị trí ở trên
+            float s = tall ? 260 : Sheet && Host.SheetH > 0 ? Mathf.Clamp(Host.SheetH - SHEET_CHROME, 180, 300) : 300;
             var root = El(); root.style.flexDirection = tall ? FlexDirection.Column : FlexDirection.Row; root.style.alignItems = Align.FlexStart;
-            var left = El(); left.style.alignItems = Align.Center; left.style.flexShrink = 0;
-            if (tall) left.style.alignSelf = Align.Stretch;
-            left.Add(Parts(g, tall)); var fn = Furnace(g, tall ? 260 : 300); fn.style.marginTop = 6; left.Add(fn);
+            var left = El(); left.style.flexShrink = 0;
+            if (tall) { left.style.alignItems = Align.Center; left.style.alignSelf = Align.Stretch; left.Add(Parts(g, true)); var fn = Furnace(g, s); fn.style.marginTop = 6; left.Add(fn); }
+            else { left.style.flexDirection = FlexDirection.Row; left.style.alignItems = Align.FlexStart; left.Add(Parts(g, false)); var fn = Furnace(g, s); fn.style.marginLeft = 6; left.Add(fn); }
             root.Add(left);
             var card = Card(g); card.style.flexGrow = 1; card.style.flexShrink = 1;
             if (tall) { card.style.marginTop = 8; card.style.alignSelf = Align.Stretch; } else card.style.marginLeft = 12;
@@ -84,12 +88,12 @@ namespace LacKiem.Runtime.UI
         /// <summary>Bốn ô vị trí: tên, cấp/cấp tối đa của bậc; ô đang chọn viền vàng, ô chưa mặc đồ chữ mờ</summary>
         VisualElement Parts(Game g, bool tall)
         {
-            var row = Row(true); row.style.justifyContent = Justify.Center;
+            var row = tall ? Row(true) : El(); row.style.justifyContent = tall ? Justify.Center : Justify.FlexStart;
             for (int p = 0; p < DungLuyen.PARTS.Length; p++)
             {
                 int pp = p; bool worn = g.C.Equip?[DungLuyen.SLOT[p]] != null;
                 var b = Btn($"{DungLuyen.PARTS[p].Name} · {g.DlLvl(p)}/{g.DlCap(p)}", () => { sel = pp; result = null; Host.Refresh(); }, sel == p ? "#4a3a1a" : "#1e1a14", 12);
-                b.style.color = C(worn ? "#f6ead0" : "#9a8f7c"); b.style.marginRight = 4; b.style.marginBottom = 4;
+                b.style.color = C(worn ? "#f6ead0" : "#9a8f7c"); b.style.marginRight = 4; b.style.marginBottom = 4; if (!tall) b.style.minWidth = 116;
                 if (sel == p) Ui.Border(b, "#ffcf3f", 0.9f, 1);
                 row.Add(b);
             }
@@ -133,8 +137,9 @@ namespace LacKiem.Runtime.UI
             void Attr(string m, double v, double nx)
             {
                 bool live = DungLuyen.LiveMagic(m); string tail = live ? "" : " (chưa có tác dụng)";
-                f.Add(Txt(l > 0 ? DungLuyen.AttrText(m, v) + tail : DungLuyen.AttrText(m, 0).Replace(" 0", ": Chưa") + tail, 13, live ? "#ffffff" : GearUi.DIM));
-                if (l < 200) f.Add(Txt("Cấp kế: " + DungLuyen.AttrText(m, nx), 12, live ? "#8fe07a" : GearUi.DIM));
+                string nm = DungLuyen.AttrName(m);
+                f.Add(Txt((l > 0 ? $"{nm} {Fmt.Num(v)}" : $"{nm}: Chưa") + tail, 13, live ? "#ffffff" : GearUi.DIM));
+                if (l < 200) f.Add(Txt($"Cấp kế: {nm} {Fmt.Num(nx)}", 12, live ? "#8fe07a" : GearUi.DIM));
             }
             Attr(part.M1, DungLuyen.V1At(p, l), DungLuyen.V1At(p, l + 1));
             Attr(part.M2, DungLuyen.V2At(p, l), DungLuyen.V2At(p, l + 1));

@@ -39,7 +39,7 @@ namespace LacKiem.Data
         /// </summary>
         public const string HPT_NPC = "jx100_hpt";
         /// <summary>Công thức làm ở Học trò Thợ rèn Lưu (món trong hành trang, món ra không khóa, upgrade_npc.lua)</summary>
-        public static readonly HashSet<string> AT_HTL = new HashSet<string> { "17", "18", "19", "25", "26", "27", "28", "29", "30", "45", "46", "47", "48", "49", "50" };
+        public static readonly HashSet<string> AT_HTL = new HashSet<string> { "17", "18", "19", "25", "26", "27", "28", "29", "30", "45", "46", "47", "48", "49", "50", HH };
         /// <summary>Công thức làm ở Hỏa Phụng Tử (equip_shop: món gốc phải đang mặc, món ra khóa)</summary>
         public static readonly HashSet<string> AT_HPT = new HashSet<string> { "37", "38" };
         /// <summary>Công thức làm ở Hỏa Long Đỉnh (cửa hàng 3052) và Hỏa Phụng Tử Vạn Linh Đài (3054, 3053); equip_shop như AT_HPT</summary>
@@ -105,6 +105,33 @@ namespace LacKiem.Data
             return "102_" + (int.Parse(p.To.Substring(4)) + 6);
         }
 
+        /* ---------- Chiến Cuồng lên Hào Hiệp (công thức hh; docs/thiet-ke/dung-luyen.md mục 2) ---------- */
+        /// <summary>
+        /// Shop Huyền Tinh của Thợ rèn Lưu (equip_shop_exchange.txt 32403–32454, 32519–32530; zk_main.lua): 1 vũ khí Chiến Cuồng, 25 Dung Luyện Thạch,
+        /// 1 Vẩy Kỳ Lân, 3 Thiên Môn Kim Lệnh, 2 Thiên Cang Lệnh ra 1 vũ khí Hào Hiệp cùng loại, khóa; cường hóa từ +12 còn +7, dưới +12 về 0
+        /// (enhance_reduce_s). Cần cấp quy đổi 590 (trùng sinh 5, cấp 90); gtask 380 bỏ vì game chưa có. Game đặt ở Học trò Thợ rèn Lưu cùng các
+        /// công thức nâng đồ khác [Đ]
+        /// </summary>
+        public const string HH = "hh";
+        public static bool IsHaoHiep(string recipe) => recipe == HH;
+        public static double HhPlus(double plus) => plus >= 12 ? 7 : 0;
+        public const double HH_REBIRTH = 5, HH_LVL = 90;
+        static readonly string[] HH_PAIRS =
+        {
+            "hh|vũ khí|3_30143|3_30724||", "hh|vũ khí|3_30144|3_30724||", "hh|vũ khí|8_30147|8_30725||", "hh|vũ khí|8_30148|8_30725||", "hh|vũ khí|0_30145|0_30726||", "hh|vũ khí|0_30146|0_30726||",
+            "hh|vũ khí|1_30149|1_30727||", "hh|vũ khí|1_30150|1_30727||", "hh|vũ khí|1_30151|1_30727||", "hh|vũ khí|1_30152|1_30727||", "hh|vũ khí|2_30153|2_30728||", "hh|vũ khí|2_30154|2_30728||",
+            "hh|vũ khí|10_30155|10_30729||", "hh|vũ khí|10_30156|10_30729||", "hh|vũ khí|0_30157|0_30730||", "hh|vũ khí|0_30158|0_30730||", "hh|vũ khí|0_30159|0_30730||", "hh|vũ khí|0_30160|0_30730||",
+            "hh|vũ khí|5_30161|5_30731||", "hh|vũ khí|5_30162|5_30731||", "hh|vũ khí|5_30163|5_30731||", "hh|vũ khí|5_30164|5_30731||", "hh|vũ khí|2_30165|2_30732||", "hh|vũ khí|2_30166|2_30732||",
+            "hh|vũ khí|2_30167|2_30732||", "hh|vũ khí|2_30168|2_30732||", "hh|vũ khí|9_30169|9_30733||", "hh|vũ khí|9_30170|9_30733||", "hh|vũ khí|9_30171|9_30733||", "hh|vũ khí|9_30172|9_30733||",
+            "hh|vũ khí|6_30173|6_30734||", "hh|vũ khí|6_30174|6_30734||", "hh|vũ khí|6_30175|6_30734||", "hh|vũ khí|6_30176|6_30734||", "hh|vũ khí|4_30177|4_30735||", "hh|vũ khí|4_30178|4_30735||",
+            "hh|vũ khí|4_30179|4_30735||", "hh|vũ khí|4_30180|4_30735||", "hh|vũ khí|7_30181|7_30736||", "hh|vũ khí|7_30182|7_30736||", "hh|vũ khí|7_30183|7_30736||", "hh|vũ khí|7_30184|7_30736||",
+            "hh|vũ khí|11_30185|11_30737||", "hh|vũ khí|11_30186|11_30737||", "hh|vũ khí|11_30187|11_30737||", "hh|vũ khí|11_30188|11_30737||", "hh|vũ khí|2_30189|2_30738||", "hh|vũ khí|2_30190|2_30738||",
+            "hh|vũ khí|13_30203|13_30742||", "hh|vũ khí|13_30204|13_30742||", "hh|vũ khí|12_30205|12_30743||", "hh|vũ khí|12_30206|12_30743||", "hh|vũ khí|3_30191|3_30739||", "hh|vũ khí|3_30192|3_30739||",
+            "hh|vũ khí|3_30193|3_30739||", "hh|vũ khí|3_30194|3_30739||", "hh|vũ khí|9_30195|9_30740||", "hh|vũ khí|9_30196|9_30740||", "hh|vũ khí|9_30197|9_30740||", "hh|vũ khí|9_30198|9_30740||",
+            "hh|vũ khí|11_30199|11_30741||", "hh|vũ khí|11_30200|11_30741||", "hh|vũ khí|11_30201|11_30741||", "hh|vũ khí|11_30202|11_30741||",
+        };
+        static readonly CtUpCost HH_COST = new CtUpCost { Recipe = HH, Group = "vũ khí", NeedPlus = 0, Mats = DungLuyen.DUNG_LUYEN_THACH + ":25;" + DungLuyen.VAY_KY_LAN + ":1;thien_mon_kim_lenh:3;thien_cang_lenh:2", Vang = 0, Rate = 100, ResultPlus = 0 };
+
         /* ---------- Phi Yên Thạch, Thiên Quái Thạch ---------- */
         /// <summary>
         /// Tách đồ lấy Phi Yên Thạch ở Thợ rèn Lưu (武器强化.lua get_PhiYen): đồ Tàng Kiếm ra 10 viên, Thiên Chi Tàng Kiếm ra 19 (cùng tốn 1 Nữ Oa
@@ -131,7 +158,7 @@ namespace LacKiem.Data
             if (pairs == null)
             {
                 pairs = new Dictionary<string, List<CtUpPair>>();
-                foreach (var s in Concat(TrangBiBoCtGen.PAIRS, TC_PAIRS))
+                foreach (var s in Concat(Concat(TrangBiBoCtGen.PAIRS, TC_PAIRS), HH_PAIRS))
                 {
                     var f = s.Split('|');
                     var pr = new CtUpPair { Recipe = f[0], Group = f[1], From = f[2], To = f[3], Side = f[4], Route = f[5] };
@@ -143,8 +170,8 @@ namespace LacKiem.Data
             return t != null && pairs.TryGetValue(t, out var r) ? r : EMPTY;
         }
         static readonly List<CtUpPair> EMPTY = new List<CtUpPair>();
-        public static CtUpCost CostOf(CtUpPair p) => Array.Find(TrangBiBoCtGen.COSTS, c => c.Recipe == p.Recipe && c.Group == p.Group) ?? Array.Find(TC_COSTS, c => c.Recipe == p.Recipe && c.Group == p.Group);
-        static IEnumerable<string> Concat(string[] a, string[] b) { foreach (var x in a) yield return x; foreach (var x in b) yield return x; }
+        public static CtUpCost CostOf(CtUpPair p) => p.Recipe == HH ? HH_COST : Array.Find(TrangBiBoCtGen.COSTS, c => c.Recipe == p.Recipe && c.Group == p.Group) ?? Array.Find(TC_COSTS, c => c.Recipe == p.Recipe && c.Group == p.Group);
+        static IEnumerable<string> Concat(IEnumerable<string> a, string[] b) { foreach (var x in a) yield return x; foreach (var x in b) yield return x; }
         /// <summary>Nguyên liệu của dòng giá: danh sách (khóa, số)</summary>
         public static List<(string id, double n)> Mats(CtUpCost c)
         {

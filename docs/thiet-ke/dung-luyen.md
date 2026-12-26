@@ -16,7 +16,7 @@ Chủ dự án yêu cầu làm đầy đủ nên làm cả hai [Đ]; phần 2 gh
 ## 2. Đổi Chiến Cuồng lên Hào Hiệp (theo server)
 
 - Ngự Các, trang Kỳ Trân Các: Dung Luyện Thạch 200 Xu (`ib.txt:79`).
-- Thợ rèn Lưu (Tương Dương), mục "Tăng cấp Chiến Cuồng": mỗi dòng nộp 1 vũ khí Chiến Cuồng đúng loại, 25 Dung Luyện Thạch, 1 Vẩy Kỳ Lân, 3 Thiên Môn Kim Lệnh, 2 Thiên Cang Lệnh, nhận 1 vũ khí Hào Hiệp cùng loại, khóa. Cường hóa từ +12 trở lên còn +7, dưới +12 về 0 (`enhance_reduce_s`). Hào Hiệp giữ sát thương của Chiến Cuồng, đòi cấp 99, không thuộc bộ.
+- Học trò Thợ rèn Lưu (Tương Dương), cùng chỗ các công thức nâng đồ khác của game [Đ; server đặt ở Shop Huyền Tinh của Thợ rèn Lưu], công thức `hh`: mỗi dòng nộp 1 vũ khí Chiến Cuồng đúng loại, 25 Dung Luyện Thạch, 1 Vẩy Kỳ Lân, 3 Thiên Môn Kim Lệnh, 2 Thiên Cang Lệnh, nhận 1 vũ khí Hào Hiệp cùng loại, khóa. Cường hóa từ +12 trở lên còn +7, dưới +12 về 0 (`enhance_reduce_s`). Hào Hiệp giữ sát thương của Chiến Cuồng, đòi cấp 99, không thuộc bộ.
 - Điều kiện mở mục: cấp quy đổi ≥ 590, tức trùng sinh 5 lần và cấp 90 theo cách quy "n chuyển là trùng sinh n lần" chủ dự án chốt cho Kinh mạch [Đ]; bỏ gtask 380 vì game chưa có chuỗi đó [Đ].
 - Vẩy Kỳ Lân (2,1,31064) trên server chỉ rơi từ hai boss sự kiện tháng 6/2016 (Hỏa Kỳ Lân Con ở Vũ Lăng Sơn, Thần Thú Hỏa Kỳ Lân ở Linh Bảo Sơn). Game đã có món này (`vay_ky_lan`) trong bảng thưởng boss thế giới (`Data/WorldBoss.cs`), nên dùng nguồn đó, không thêm nguồn mới.
 
@@ -83,6 +83,7 @@ Theo bảng client, lượng kinh nghiệm cần rất lớn so với nguồn n�
 ## 4. Giao diện
 
 - Nút "Dung Luyện" (búa đúc của client `铸造按钮.spr`) ở bảng Nhân vật, mở bảng `dungluyen`.
+- Màn ngang thấp (điện thoại xoay ngang): bốn ô vị trí xếp dọc bên trái, lò co theo chiều cao tờ; cầm dọc thì ô vị trí ở trên, lò dưới, thẻ dưới cùng.
 - Bảng dựng theo cửa sổ client: lò đúc giữa (`炉子-完整.spr` khung 0 khi chưa chọn, khung 1 khi đã chọn), nền trời sao (`熔炼底版背景.spr`), bốn ô vị trí với cấp, thanh kinh nghiệm, thuộc tính hiện tại và cấp kế, ba ô nguyên liệu với số có, nút Dung luyện, Luyện nhanh, Tăng bậc (thay vùng nguyên liệu khi chạm trần bậc), hết bậc thì báo đã tối đa. Điện thoại: bốn ô vị trí thành hàng trên cùng, lò và thuộc tính giữa, nguyên liệu và nút dưới.
 - Tranh: lò, nền, nút búa lấy từ client bằng `Tools/Jx2Gen/gen_dungluyen_art.py` (`Resources/Ui/DungLuyen/`); icon Dung Luyện Thạch (`烈武石a0.spr`) vào atlas `jx2goods` ô 298. Mười tám món nguyên liệu và đá chưa có tranh trong client (chỉ có tên trong bảng thưởng), nên mượn tranh quặng của client ở ô 290 tới 297, 299 tới 307 (Sinh Thiết, Thiên Thanh Thạch trùng tên món client), chờ agent thiết kế.
 - Chữ chức năng do agent code viết; lời dẫn vui và tên riêng chờ agent thiết kế (chữ món giữ tên server như Kinh mạch).
@@ -93,13 +94,13 @@ Theo bảng client, lượng kinh nghiệm cần rất lớn so với nguồn n�
 - `Core/Sim/Game.DungLuyen.cs`: `DlOpenWhy`, `DlFeed(viTri, món)`, `DlFeedAll()`, `DlRankUp(viTri)` cùng bản `…Why`, `DlDungeonDraw` (nguồn tạm); `Chars.CalcStats` cộng thuộc tính các vị trí đang mặc đồ.
 - Bảng `Runtime/UI/Panels/DungLuyenPanel.cs` (`dungluyen`), nút búa ở bảng Nhân vật cạnh nút Thương Hải Châu; DevShot `dungluyen_moi`, `dungluyen_dang`, `dungluyen_bac`. Kiểm tra: `DungLuyenTests`.
 - Lưu ở `c.Mats` như Kinh mạch: `dl_cap_<vt>`, `dl_bac_<vt>`, `dl_kn_<vt>`; không đổi cấu trúc `Char`, không tăng `SAVE_V`.
-- Đổi Chiến Cuồng: món Hào Hiệp sinh bằng `gen_items.py`, dòng đổi ở cửa hàng Thợ rèn Lưu.
+- Đổi Chiến Cuồng (đã làm): 20 vũ khí Hào Hiệp 0,x,30724–30743 sinh bằng `gen_items.py` (`hh_add`: client không có tranh, mượn tranh vũ khí Chiến Cuồng cùng dòng đổi nên atlas icon không thêm ô; dáng 0 là mọi dáng); 64 cặp và giá ở `TrangBiBoCt` (`HH_PAIRS`, `HH_COST`, `HhPlus`), luật ở `Game.CtUpWhy`, `CtUp`; Dung Luyện Thạch ở Ngự Các 200 xu (`Shops.NGU_CAC_XU`).
 
 ## 6. Kế hoạch
 
 1. Vòng DL1 (đã làm): dữ liệu, lõi, chỉ số, test, nguồn tạm từ việc ngày Lương Sơn, Địa Huyền Cung.
 2. Vòng DL2 (đã làm): bảng Dung Luyện, nút ở bảng Nhân vật, DevShot.
-3. Vòng DL3: Dung Luyện Thạch ở Ngự Các, vũ khí Hào Hiệp, dòng đổi ở Thợ rèn Lưu, Vẩy Kỳ Lân.
+3. Vòng DL3 (đã làm): Dung Luyện Thạch ở Ngự Các, vũ khí Hào Hiệp, dòng đổi ở Học trò Thợ rèn Lưu; Vẩy Kỳ Lân dùng nguồn boss thế giới sẵn có.
 4. Sau đợt này: phó bản Ly Đảo, bậc 5 trở lên, huyễn hóa vũ khí.
 
 ## 7. Chưa chốt

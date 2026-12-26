@@ -484,6 +484,10 @@ namespace LacKiem.Sim
                 {
                     int kl = (int)Math.Max(0, c.Mats[KinhMach.NodeKey(nd.Id)]); if (kl <= 0) continue;
                     for (int ai = 0; ai < nd.Attrs.Length; ai++) foreach (var f in KinhMach.LiveAt(nd, ai, kl)) AddAffix(c, a, p, f);
+                    // Kỹ năng huyệt cuối mạch (Game.KinhMach.Skill.cs): Nội Hỏa bị động, Phá Phủ còn giờ, Cấp Tốc đang bật
+                    if (nd.Id == KinhMach.SK_NOI_HOA) foreach (var f in KinhMach.NoiHoaLive(Math.Min(6, kl))) AddAffix(c, a, p, f);
+                    else if (nd.Id == KinhMach.SK_PHA_PHU && c.Mats[KinhMach.K_PHA_PHU_END] > c.Clock) foreach (var f in KinhMach.PhaPhuLive(Math.Min(6, kl))) AddAffix(c, a, p, f);
+                    else if (nd.Id == KinhMach.SK_CAP_TOC && c.Mats[KinhMach.K_CAP_TOC] > 0) foreach (var f in KinhMach.CapTocLive(Math.Min(6, kl), (int)Math.Max(0, Math.Min(9, c.Mats[KinhMach.K_CAP_TOC_N])))) AddAffix(c, a, p, f);
                 }
             // Dung Luyện (Data/DungLuyen.cs): hai thuộc tính theo cấp mỗi vị trí, chỉ khi ô đó đang mặc món còn hiệu lực
             if (c.Mats != null)

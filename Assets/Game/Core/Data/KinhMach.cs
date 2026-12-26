@@ -74,6 +74,15 @@ namespace LacKiem.Data
         public const string BOI_NGUYEN = "boi_nguyen_don", TU_LINH = "tu_linh_quy_nguyen_don", DONG_NHAN = "kinh_mach_dong_nhan";
         /// <summary>Kinh Mạch Ngân Nhân 2,1,30731; Tụ Linh Hoàn 2,1,30458; Dịch Cân Đan 2,1,30549</summary>
         public const string NGAN_NHAN = "kinh_mach_ngan_nhan", TU_LINH_HOAN = "tu_linh_hoan", DICH_CAN = "dich_can_don";
+        /// <summary>
+        /// Tẩy Trần Đan 2,1,30613 (vòng 3c, item_xichendan_imp.lua): mỗi viên 400 chân khí, chỉ dùng khi Khí Hải + Đan Điền dưới 150.000; rơi ở rương
+        /// boss Lương Sơn nhóm 4 (4%) và nhóm 5 (5%) theo box.lua tClause4, tClause5
+        /// </summary>
+        public const string TAY_TRAN = "tay_tran_don";
+        public const double QI_TAY_TRAN = 400, TAY_TRAN_LIMIT = 150000;
+        public static double LsTayTranP(int grp) => grp == 4 ? 0.04 : grp == 5 ? 0.05 : 0;
+        /// <summary>Chân khí nhận thưởng sau trận chính Nhạn Môn Quan: thua (hay hòa) 10, thắng 30 (meridian_award_zhenqi.lua t_award_zhanchang)</summary>
+        public const double QI_CT_LOSE = 10, QI_CT_WIN = 30;
         /// <summary>Chân khí khi dùng Bồi Nguyên Đơn, Tứ Linh Quy Nguyên Đơn (item script)</summary>
         public const double QI_BOI = 6, QI_TU_LINH = 12;
         /// <summary>Chân khí mỗi việc ngày Lương Sơn, Địa Huyền Cung theo mức việc 1, 2, 3</summary>
@@ -87,16 +96,18 @@ namespace LacKiem.Data
             [DONG_NHAN] = new GoodsLook { Name = "Kinh Mạch Đồng Nhân", Kind = "Vật liệu", Desc = "Người đồng đầy lỗ châm. Nhìn ngươi đả thông hụt, nó hiểu hết.", Art = "jx2goods:284", Quality = 3 },
             [NGAN_NHAN] = new GoodsLook { Name = "Kinh Mạch Ngân Nhân", Kind = "Vật liệu", Desc = "Người bạc, phận cũng bạc: sinh ra từ ba người đồng, chết vì một cái huyệt.", Art = "jx2goods:285", Quality = 4 },
             [TU_LINH_HOAN] = new GoodsLook { Name = "Tụ Linh Hoàn", Kind = "Đan dược", Desc = "Uống xong cứ nghỉ hoàn toàn, chân khí tự tới. Siêng quá là mất tác dụng.", Art = "jx2goods:286", Quality = 3 },
+            [TAY_TRAN] = new GoodsLook { Name = "Tẩy Trần Đan", Kind = "Đan dược", Desc = "Tẩy Trần Đan bổ sung chân khí, chân khí không đủ 150000 mới có thể sử dụng.", Art = "jx2goods:309", Quality = 3 },
             [DICH_CAN] = new GoodsLook { Name = "Dịch Cân Đan", Kind = "Đan dược", Desc = "Lẽ ra phải cân nhắc trước khi mở huyệt. Thôi, nuốt viên này rồi cân nhắc lại.", Art = "jx2goods:287", Quality = 4 },
         };
         static Dictionary<string, GoodsLook> looks;
-        public static bool IsGoods(string id) => id == BOI_NGUYEN || id == TU_LINH || id == DONG_NHAN || id == NGAN_NHAN || id == TU_LINH_HOAN || id == DICH_CAN;
+        public static bool IsGoods(string id) => id == BOI_NGUYEN || id == TU_LINH || id == DONG_NHAN || id == NGAN_NHAN || id == TU_LINH_HOAN || id == DICH_CAN || id == TAY_TRAN;
         /// <summary>Chân khí khi dùng món id (0 là món không dùng được)</summary>
-        public static double QiOf(string id) => id == BOI_NGUYEN ? QI_BOI : id == TU_LINH ? QI_TU_LINH : 0;
+        public static double QiOf(string id) => id == BOI_NGUYEN ? QI_BOI : id == TU_LINH ? QI_TU_LINH : id == TAY_TRAN ? QI_TAY_TRAN : 0;
         /// <summary>Dòng công dụng ở thẻ món (Shops.UseLine); null khi không phải món kinh mạch</summary>
         public static string UseLine(string id)
         {
             string N(string k) => ItemLooks.Goods(k)?.Name ?? k;
+            if (id == TAY_TRAN) return $"Dùng: nhận {Js.Num(QI_TAY_TRAN)} chân khí vào Khí Hải, chỉ khi Khí Hải cộng Đan Điền dưới {Js.Num(TAY_TRAN_LIMIT)}. Cần có cảnh giới Kinh mạch.";
             if (QiOf(id) > 0) return $"Dùng: nhận {Js.Num(QiOf(id))} chân khí vào Khí Hải. Cần có cảnh giới Kinh mạch.";
             if (id == DONG_NHAN) return $"Đột phá Võ Vương, Võ Tôn và đả thông huyệt tầng 4. {Js.Num(CRAFT_DONG)} cái ghép được 1 {N(NGAN_NHAN)} ở Nhạc Bất Quần, Hoa Sơn.";
             if (id == NGAN_NHAN) return $"Đả thông huyệt tầng 5 ({Js.Num(MAT[5].N)} cái mỗi lần thử) và tầng 6 ({Js.Num(MAT[6].N)} cái).";
@@ -108,6 +119,60 @@ namespace LacKiem.Data
         public const double XU_BOI = 10, XU_TU_LINH = 20;
         /// <summary>Tụ Linh Hoàn 30 xu (server không bán, chủ dự án chốt 26/12/2026), Dịch Cân Đan 600 xu (ib.txt dòng 78)</summary>
         public const double XU_TU_LINH_HOAN = 30, XU_DICH_CAN = 600;
+
+        /* ---------- Bốn kỹ năng huyệt cuối mạch (vòng 3a; skills.txt 2206-2209, script 经脉凌波, 经脉闪现, 经脉少冲, 经脉气冲) ---------- */
+        /// <summary>Huyệt cuối mỗi mạch cho kỹ năng cấp bằng tầng huyệt: Bách Li Cấp Tốc, Tinh Minh Thiểm Hiển, Thiếu Xung Phá Phủ, Khí Xung Nội Hỏa</summary>
+        public const int SK_CAP_TOC = 13, SK_THIEM_HIEN = 36, SK_PHA_PHU = 51, SK_NOI_HOA = 65;
+        public static bool IsSkillNode(int id) => id == SK_CAP_TOC || id == SK_THIEM_HIEN || id == SK_PHA_PHU || id == SK_NOI_HOA;
+        public static string SkillName(int id) => id == SK_CAP_TOC ? "Cấp Tốc" : id == SK_THIEM_HIEN ? "Thiểm Hiển" : id == SK_PHA_PHU ? "Phá Phủ" : id == SK_NOI_HOA ? "Nội Hỏa" : null;
+        /// <summary>Thiểm Hiển, Phá Phủ tốn 5% nội lực tối đa (cost_mana_percent)</summary>
+        public const double SK_MANA_P = 0.05;
+        /// <summary>Cấp Tốc tầng 1..6: nấc tăng tốc (state_accelerate), trần tăng tốc (state_accelerate_limit), né tránh (state_dodge_point_increase)</summary>
+        public static readonly double[] CAP_TOC_STEP = { 15, 15, 15, 15, 20, 20 }, CAP_TOC_CAP = { 37, 37, 40, 40, 43, 43 }, CAP_TOC_DODGE = { 20, 40, 40, 60, 60, 80 };
+        /// <summary>Thể lực mỗi giây (state_lost_stamina_per18), giây giữa hai nấc khi di chuyển (state_accelerate_interval 36 khung)</summary>
+        public const double CAP_TOC_STAMINA = 2, CAP_TOC_EVERY = 2;
+        public static int CapTocMaxN(int l) => (int)System.Math.Ceiling(CAP_TOC_CAP[l - 1] / CAP_TOC_STEP[l - 1]);
+        public static double CapTocPct(int l, double n) => System.Math.Min(CAP_TOC_CAP[l - 1], n * CAP_TOC_STEP[l - 1]);
+        /// <summary>Thiểm Hiển: hồi chiêu tầng 1..6 (5400 tới 540 khung), tầm 600 đơn vị engine = 10 ô (60 đơn vị một ô như gen_skills.UNIT)</summary>
+        public static readonly double[] THIEM_CD = { 300, 240, 180, 120, 60, 30 };
+        public const double THIEM_RANGE = 10;
+        /// <summary>Phá Phủ: sinh lực tối đa, phòng nội và ngoại tầng 1..6; 10 giây; hồi chiêu 300 giây</summary>
+        public static readonly double[] PHA_PHU_HP = { 3000, 4000, 5000, 6000, 7000, 8000 }, PHA_PHU_DEF = { 200, 240, 280, 320, 360, 400 };
+        public const double PHA_PHU_DUR = 10, PHA_PHU_CD = 300;
+        /// <summary>Nội Hỏa: Nội công (state_add_energy), đánh chí mạng % (state_critical_hit_rate; chữ client ghi nhầm "chính xác") tầng 1..6</summary>
+        public static readonly double[] NOI_HOA_ENE = { 25, 30, 35, 40, 45, 50 }, NOI_HOA_CRIT = { 5, 8, 11, 14, 17, 20 };
+        public static double SkillCd(int node, int l) => node == SK_THIEM_HIEN ? THIEM_CD[System.Math.Max(0, System.Math.Min(5, l - 1))] : node == SK_PHA_PHU ? PHA_PHU_CD : 0;
+        public const string K_CAP_TOC = "km_ct_on", K_CAP_TOC_N = "km_ct_n", K_PHA_PHU_END = "km_pp_end";
+        static readonly Dictionary<int, string> cdKeys = new Dictionary<int, string>();
+        public static string CdKey(int node) { if (!cdKeys.TryGetValue(node, out var k)) cdKeys[node] = k = "km_cd_" + node; return k; }
+        /// <summary>Chữ kỹ năng của huyệt node ở cấp l cho thẻ huyệt</summary>
+        public static string SkillText(int node, int l)
+        {
+            int i = System.Math.Max(0, System.Math.Min(5, l - 1)); string n = SkillName(node) + " cấp " + Js.Num(System.Math.Max(1, l));
+            switch (node)
+            {
+                case SK_CAP_TOC: return $"{n}: bật tắt, mỗi giây tốn {Js.Num(CAP_TOC_STAMINA)} thể lực; khi di chuyển mỗi {Js.Num(CAP_TOC_EVERY)} giây tăng tốc {Js.Num(CAP_TOC_STEP[i])}%, tối đa {Js.Num(CAP_TOC_CAP[i])}%; né tránh +{Js.Num(CAP_TOC_DODGE[i])}. Không dùng khi cưỡi ngựa.";
+                case SK_THIEM_HIEN: return $"{n}: tốn 5% nội lực, chớp mắt dịch chuyển tới {Js.Num(THIEM_RANGE)} ô theo hướng đang nhìn. Hồi chiêu {Js.Num(THIEM_CD[i])} giây.";
+                case SK_PHA_PHU: return $"{n}: tốn 5% nội lực, {Js.Num(PHA_PHU_DUR)} giây sinh lực tối đa +{Js.Num(PHA_PHU_HP[i])}, phòng nội và ngoại +{Js.Num(PHA_PHU_DEF[i])}. Hồi chiêu {Js.Num(PHA_PHU_CD)} giây.";
+                case SK_NOI_HOA: return $"{n} (bị động): Nội công +{Js.Num(NOI_HOA_ENE[i])}, đánh chí mạng +{Js.Num(NOI_HOA_CRIT[i])}%.";
+            }
+            return null;
+        }
+        static readonly Dictionary<int, List<Affix>> skCache = new Dictionary<int, List<Affix>>();
+        static List<Affix> SkCached(int k, System.Func<List<Affix>> mk) { if (!skCache.TryGetValue(k, out var r)) skCache[k] = r = mk(); return r; }
+        /// <summary>Chỉ số của Nội Hỏa tầng l (bị động), Phá Phủ tầng l (đang hiệu lực), Cấp Tốc tầng l với n nấc (đang bật); dựng một lần</summary>
+        public static List<Affix> NoiHoaLive(int l) => SkCached(100 + l, () => { var r = ThuongHai.GemVal("state_add_energy", NOI_HOA_ENE[l - 1] * ThuongHai.RAW_DIV, "km65"); r.AddRange(ThuongHai.GemVal("state_critical_hit_rate", NOI_HOA_CRIT[l - 1] * ThuongHai.RAW_DIV, "km65")); return r; });
+        public static List<Affix> PhaPhuLive(int l) => SkCached(200 + l, () =>
+        {
+            var r = ThuongHai.GemVal("state_life_max_point_add", PHA_PHU_HP[l - 1] * ThuongHai.RAW_DIV, "km51");
+            r.AddRange(ThuongHai.GemVal("state_o_defence_point_add", PHA_PHU_DEF[l - 1] * ThuongHai.RAW_DIV, "km51"));
+            r.AddRange(ThuongHai.GemVal("state_i_defence_point_add", PHA_PHU_DEF[l - 1] * ThuongHai.RAW_DIV, "km51")); return r;
+        });
+        public static List<Affix> CapTocLive(int l, int n) => SkCached(1000 + l * 10 + n, () =>
+        {
+            var r = ThuongHai.GemVal("state_dodge_point_increase", CAP_TOC_DODGE[l - 1] * ThuongHai.RAW_DIV, "km13");
+            if (n > 0) r.AddRange(ThuongHai.GemVal("state_move_speed_percent_add", CapTocPct(l, n) * ThuongHai.RAW_DIV, "km13")); return r;
+        });
 
         /* ---------- Hiệu ứng "tấn công có tỷ lệ" (vòng 3b, special_state_config.txt dòng 37–44) ---------- */
         public const string TRIG_DMG = "dmg", TRIG_GU = "gu", TRIG_GU_LAYER = "gu_lop", TRIG_PATK = "patkP", TRIG_MATK = "matkP";

@@ -315,6 +315,8 @@ namespace LacKiem.Sim
                 LsChest(d, "IBbaoxiang", "Rương Hảo Hán", LuongSon.HAOHAN[grp], cx, cy);
                 // Boss nhóm 4: Túi mật tịch sư môn cao cấp 2,8% (box.lua tClause4), gieo riêng ngoài bảng thẻ (Sim/Game.MatTichNguon.cs)
                 MtLsRoll(grp);
+                // Tẩy Trần Đan 4% (nhóm 4), 5% (nhóm 5) theo box.lua, gieo riêng (Sim/Game.KinhMach.cs)
+                KmLsRoll(grp);
                 if (k < 4) { LsChest(d, "tongbaoxiang", "Rương Đồng", "LS_tong" + (3 + k), cx, cy); for (int i = 0; i < LuongSon.YIN_N; i++) LsChest(d, "yinbaoxiang", "Rương Bạc", "LS_yin", cx, cy); }
                 else LsKim(d, 2, cx, cy);
             }

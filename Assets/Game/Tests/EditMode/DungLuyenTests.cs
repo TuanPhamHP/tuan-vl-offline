@@ -2,6 +2,7 @@
 // món khóa dùng trước, luyện nhanh, tăng bậc, thuộc tính chỉ có khi mặc đồ ở ô đó, nguồn tạm Ly Đảo.
 using System.Linq;
 using LacKiem.Bot;
+using LacKiem.Core;
 using LacKiem.Data;
 using LacKiem.Sim;
 using NUnit.Framework;
@@ -106,6 +107,25 @@ namespace LacKiem.Tests
             Assert.Greater(after, before, "50 lần rút phải ra món");
             var g2 = Make(false); g2.DlDungeonDraw("Thử");
             Assert.AreEqual(0, DungLuyen.LD_FREE.Select(x => x.Id).Distinct().Sum(id => g2.GoodsHave(id, true)), "chưa mở thì không rút");
+        }
+
+        /// <summary>Học trò Thợ rèn Lưu đổi vũ khí Chiến Cuồng lên Hào Hiệp (công thức hh): đủ vật liệu, trùng sinh 5 cấp 90, cường hóa +12 còn +7, món ra khóa</summary>
+        [Test]
+        public void ChienCuongLenHaoHiep()
+        {
+            var g = Make(false); var c = g.C; c.Rebirth = 5; c.Lvl = 90; var n = World.Npc(TrangBiBo.UP_NPC);
+            g.Enter(n.Map, new Pt(n.X, n.Y)); g.Player.X = n.X; g.Player.Y = n.Y + 1;
+            Assume.That(Jx2Items.Get("3_30724") != null, "items.tsv có vũ khí Hào Hiệp (gen_items.py)");
+            var w = Items.FromTpl(Jx2Items.Get("3_30143"), c.NextId++, c.Sect); c.Bag.Add(w); w.Plus = 13;
+            var p = g.CtPairOf(w, TrangBiBo.UP_NPC); Assert.IsNotNull(p); Assert.AreEqual("3_30724", p.To);
+            StringAssert.Contains("Dung Luyện Thạch", g.CtUpWhy(w, TrangBiBo.UP_NPC));
+            Give(g, DungLuyen.DUNG_LUYEN_THACH, 25, false); Give(g, DungLuyen.VAY_KY_LAN, 1, false); Give(g, "thien_mon_kim_lenh", 3, false); Give(g, "thien_cang_lenh", 2, false);
+            c.Rebirth = 4; StringAssert.Contains("trùng sinh", g.CtUpWhy(w, TrangBiBo.UP_NPC)); c.Rebirth = 5;
+            Assert.IsNull(g.CtUpWhy(w, TrangBiBo.UP_NPC));
+            var ni = g.CtUp(w, TrangBiBo.UP_NPC); Assert.IsNotNull(ni);
+            Assert.AreEqual("3_30724", ni.T); Assert.AreEqual(7, ni.Plus, 1e-9, "từ +12 còn +7"); Assert.AreEqual(true, ni.Bind);
+            Assert.AreEqual(0, g.GoodsHave(DungLuyen.DUNG_LUYEN_THACH, false));
+            Assert.AreEqual(0, TrangBiBoCt.HhPlus(11)); Assert.AreEqual(400, Shops.LsTOf(DungLuyen.DUNG_LUYEN_THACH), 1e-9, "Ngự Các 200 xu (400 linh thạch)");
         }
     }
 }

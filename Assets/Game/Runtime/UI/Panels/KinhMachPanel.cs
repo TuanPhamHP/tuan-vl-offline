@@ -268,7 +268,20 @@ namespace LacKiem.Runtime.UI
             if (KinhMach.IsRoot(n.Id)) f.Add(Txt(string.Format(KinhMachTalk.ROOT_NOTE, KinhMach.Node(KinhMach.LAST[n.Mach]).Name), 12, GearUi.DIM));
             foreach (var a in n.Attrs)
             {
-                if (a.Skill > 0) { f.Add(Txt(KinhMach.Text(a, Math.Max(1, l)) + " " + KinhMachTalk.NOT_LIVE, 12, GearUi.DIM)); continue; }
+                if (a.Skill > 0)
+                {
+                    // Kỹ năng huyệt cuối mạch (vòng 3a): chữ kỹ năng, ấn Dùng hay Bật/Tắt khi đã thông
+                    f.Add(Txt(KinhMach.SkillText(n.Id, Math.Max(1, l)), 12, l > 0 ? "#ffffff" : GearUi.DIM));
+                    if (l > 0 && n.Id != KinhMach.SK_NOI_HOA)
+                    {
+                        int sid = n.Id; double cd = g.KmSkillCd(sid); bool tog = sid == KinhMach.SK_CAP_TOC;
+                        string cap = tog ? (g.KmCapTocOn ? "Tắt" : "Bật") : cd > 0 ? $"{Fmt.Num(Math.Ceiling(cd))} giây" : "Dùng";
+                        var sr = Row(); sr.style.justifyContent = Justify.FlexEnd;
+                        sr.Add(Seal(cap, "luyen_ky", () => { var w0 = g.KmSkillWhy(sid); if (w0 != null) { result = w0; resultBad = true; } else if (g.KmSkillUse(sid)) { result = KinhMach.SkillName(sid) + (tog ? (g.KmCapTocOn ? " đã bật." : " đã tắt.") : " đã dùng."); resultBad = false; } Host.Refresh(); }, g.KmSkillWhy(sid) == null));
+                        f.Add(sr);
+                    }
+                    continue;
+                }
                 bool live = KinhMach.Live(a, Math.Max(1, FirstOn(a)), n.Id).Count > 0 || a.Magic == "state_npc_event_2_magic" && KinhMach.TrigLive(n.Id); string tail = live ? "" : " " + KinhMachTalk.NOT_LIVE;
                 bool shown = false;
                 if (l > 0 && a.V[l - 1] != 0) { f.Add(Txt($"Tầng {l}: {KinhMach.Text(a, l)}{tail}", 12, live ? "#ffffff" : GearUi.DIM)); shown = true; }

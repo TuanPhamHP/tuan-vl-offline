@@ -69,6 +69,7 @@ namespace LacKiem.Sim
             if (worn ? !IsWorn(it) : !c.Bag.Contains(it)) return worn ? "Phải đang mặc món này mới nâng được." : "Món phải nằm trong hành trang.";
             if (cost.NeedPlus > 0 && tp.Slot != "ring" && it.Plus < cost.NeedPlus) return "Món phải cường hóa +" + Js.Num(cost.NeedPlus) + " trở lên.";
             if (TrangBiBoCt.IsThienChi(p.Recipe) && it.Bind == true) return "Món đã khóa thì không nâng lên Thiên Chi được.";
+            if (TrangBiBoCt.IsHaoHiep(p.Recipe) && (c.Rebirth < TrangBiBoCt.HH_REBIRTH || c.Lvl < TrangBiBoCt.HH_LVL)) return "Cần trùng sinh " + Js.Num(TrangBiBoCt.HH_REBIRTH) + " lần và cấp " + Js.Num(TrangBiBoCt.HH_LVL) + " mới tăng cấp vũ khí Chiến Cuồng.";
             if (p.Recipe == "28" && (c.Merit < TrangBiBoCt.R28_MERIT || Chars.RankOf(c) < 6)) return "Cần quân hàm Nguyên Soái và " + Js.Num(TrangBiBoCt.R28_MERIT) + " công trạng.";
             var hw = HpCtWhy(p.Recipe); if (hw != null) return hw;
             if (c.Money < TrangBiBo.Money(cost.Vang)) return "Cần " + Js.Num(cost.Vang) + " vàng (" + Economy.Money(TrangBiBo.Money(cost.Vang)) + ").";
@@ -102,8 +103,9 @@ namespace LacKiem.Sim
                 Rev++; return null;
             }
             foreach (var (id, n) in TrangBiBoCt.Mats(cost)) CtTake(id, n);
-            var ni = Items.FromTpl(to, c.NextId++, c.Sect); ni.Plus = to.Slot == "ring" ? 0 : cost.ResultPlus; GemCarry(it, ni);
-            if (TrangBiBoCt.Worn(p.Recipe)) ni.Bind = true;
+            var ni = Items.FromTpl(to, c.NextId++, c.Sect); ni.Plus = TrangBiBoCt.IsHaoHiep(p.Recipe) ? TrangBiBoCt.HhPlus(it.Plus) : to.Slot == "ring" ? 0 : cost.ResultPlus; GemCarry(it, ni);
+            // Hào Hiệp ra khóa (BangdingFlag 1 của dòng đổi), như món của cửa hàng equip_shop
+            if (TrangBiBoCt.Worn(p.Recipe) || TrangBiBoCt.IsHaoHiep(p.Recipe)) ni.Bind = true;
             string slot = null;
             foreach (var kv in c.Equip) if (kv.Value == it) { slot = kv.Key; break; }
             bool worn = slot != null;

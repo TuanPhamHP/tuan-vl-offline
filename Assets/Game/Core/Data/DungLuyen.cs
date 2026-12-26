@@ -61,7 +61,8 @@ namespace LacKiem.Data
             ["state_o_defence_point_add"] = "Phòng thủ ngoại công tăng", ["state_def_critical_damage_increase"] = "Giảm sát thương bạo kích tăng",
             ["state_parry_damage"] = "Ngự thủ tăng", ["state_i_defence_point_add"] = "Nội phòng tăng",
         };
-        public static string AttrText(string magic, double v) => (ATTR_TEXT.TryGetValue(magic, out var t) ? t : magic) + " " + Js.Num(v);
+        public static string AttrName(string magic) => ATTR_TEXT.TryGetValue(magic, out var t) ? t : magic;
+        public static string AttrText(string magic, double v) => AttrName(magic) + " " + Js.Num(v);
         /// <summary>Magic game có cơ chế: cùng cách quy của châu Thương Hải; đỡ đòn, ngự thủ chưa có thì in kèm "chưa có tác dụng"</summary>
         public static bool LiveMagic(string magic) => ThuongHai.GemVal(magic, 10, "dl").Count > 0;
         static readonly Dictionary<int, List<Affix>> liveCache = new Dictionary<int, List<Affix>>();
@@ -111,6 +112,8 @@ namespace LacKiem.Data
         public const int FIRST_CELL = 290;
         /// <summary>Vẩy Kỳ Lân đã có trong game: thưởng boss thế giới (Data/WorldBoss.cs)</summary>
         public const string DUNG_LUYEN_THACH = "dung_luyen_thach", VAY_KY_LAN = "vay_ky_lan";
+        /// <summary>Giá Ngự Các mục Kỳ Trân Các (ib.txt dòng 79)</summary>
+        public const double XU_DUNG_LUYEN_THACH = 200;
         static Dictionary<string, GoodsLook> BuildLooks()
         {
             var d = new Dictionary<string, GoodsLook>(); int cell = FIRST_CELL;
@@ -131,7 +134,7 @@ namespace LacKiem.Data
         public static string UseLine(string id)
         {
             if (!IsGoods(id)) return null;
-            if (id == DUNG_LUYEN_THACH) return "Thợ rèn Lưu, Tương Dương: 25 viên cùng Vẩy Kỳ Lân, Thiên Môn Kim Lệnh, Thiên Cang Lệnh đổi vũ khí Chiến Cuồng lên Hào Hiệp.";
+            if (id == DUNG_LUYEN_THACH) return "Học trò Thợ rèn Lưu, Tương Dương: 25 viên cùng Vẩy Kỳ Lân, Thiên Môn Kim Lệnh, Thiên Cang Lệnh đổi vũ khí Chiến Cuồng lên Hào Hiệp.";
             int p = FeedPart(id, out var xp);
             if (p >= 0) return $"Dung luyện vị trí {PARTS[p].Name} (bảng Nhân vật, nút Dung Luyện): mỗi cái {Js.Num(xp)} kinh nghiệm, dùng tới bậc {Js.Num(MAX_RANK)}.";
             return "Tăng bậc dung luyện ở bảng Dung Luyện.";

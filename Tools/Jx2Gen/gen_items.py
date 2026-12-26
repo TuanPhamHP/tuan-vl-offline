@@ -258,6 +258,27 @@ print('trang sức đeo hông: %d món dáng 1, 3, dùng chung' % ts_n)
 kx_add({2: 80, 3: 90, 4: 80, 5: 80, 6: 80, 7: 80, 8: 80, 9: 80, 26: 80, 27: 80, 28: 80, 29: 590, 30: 590, 31: 590, 32: 590, 33: 590, 34: 590,
         35: 590, 36: 590, 37: 590})
 
+# Vũ khí Hào Hiệp (docs/thiet-ke/dung-luyen.md mục 2): đổi từ vũ khí Chiến Cuồng ở Học trò Thợ rèn Lưu (equip_shop_exchange.txt 32403–32454,
+# 32519–32530), nối sau Kim Xà. Bảng client không ghi tranh và dáng (icon_small, req_body trống): mượn tranh của vũ khí Chiến Cuồng đầu tiên
+# cùng dòng đổi (research/dung-luyen/doi-chien-cuong.tsv) nên atlas icon không thêm ô; dáng 0 là mọi dáng. Cấp 590 là trùng sinh 5 cấp 90
+def hh_add():
+    tsv = os.path.expanduser('~/personal/jx2-combat-formula/research/dung-luyen/doi-chien-cuong.tsv')
+    src = {}
+    for ln in open(tsv, encoding='utf-8'):
+        if ln.startswith('#') or ln.startswith('hàng'): continue
+        c = ln.rstrip('\n').split('\t'); src.setdefault(c[4], c[9])
+    wj = {(r['detail'], r['particular']): r for r in json.load(open(os.path.join(ROOT, 'catalog/rules/items', 'weapon.json'), encoding='utf-8'))['items']}
+    for to, frm in sorted(src.items(), key=lambda kv: tuple(int(a) for a in kv[0].split(','))):
+        _, det, par = (int(a) for a in to.split(',')); _, fd, fp = (int(a) for a in frm.split(','))
+        r, cc = wj.get((det, par)), wj.get((fd, fp))
+        if r is None or cc is None or det not in WTYPE: continue
+        r = dict(r, icon_small=r.get('icon_small') or cc['icon_small'], req_body=0)
+        rt = r.get('req_route')
+        rows.append({'r': r, 'slot': 'weapon', 'id': '%d_%d' % (det, par), 'branch': BID.get(rt, 'jx%d' % rt) if rt else '', 'pw': power(r, 'weapon')})
+
+
+hh_add()
+
 # Hệ số mạnh yếu: sức mạnh gốc chia trung vị của các món cùng ô (vũ khí: mọi loại) có cấp yêu cầu trong khoảng ±5
 by_slot = {}
 for x in rows: by_slot.setdefault(x['slot'], []).append(x)
