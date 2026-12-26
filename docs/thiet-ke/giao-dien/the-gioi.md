@@ -140,6 +140,7 @@ Chủ dự án chốt 25/12/2026: **phần thưởng hiện bằng tranh 2D có 
 | | Rương Vàng | {40} Gói Xôi và một món | Mảnh Mật Tịch đứng đầu, rồi các món của rương |
 | Tàng Kiếm | Qua mỗi ải | nhận hết | kinh nghiệm, một món trang bị phẩm 2 (tranh áo theo mức) |
 | | Đồ quý của trùm | hiếm, theo ải | quần, áo, nhẫn, mũ theo mức, phẩm 3; thẻ ghi trùm của ải nào |
+| | Tàng Kiếm vàng | từ cấp {80}, trúng một món | chỉ hiện ở mức 60: Tử Kim mão, Kim Lũ Thường, Ô kim phục, Bảo Châu, Kỳ Thạch, Kim ấn, phẩm vàng, của Trưởng lão Tàng Kiếm Các (`TangKiem.HK_DROP`) |
 | | Đủ {7} lượt trong ngày | nhận ở Sứ giả | kinh nghiệm, linh thạch khóa, Anh Hùng Thiếp |
 | Chiến trường | Hết trận | thua cũng có, ít hơn | điểm tích lũy, công trạng, kinh nghiệm |
 | | Đổi bằng điểm tích lũy | cần đủ quân hàm | trang bị Đô Thống, Tiên Phong, Tướng Quân, Nguyên Soái theo phe của người chơi |

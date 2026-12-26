@@ -789,6 +789,9 @@ namespace LacKiem.Sim
             Log($"Qua ải {d.Stage} {TangKiem.STAGE_NAME[d.Stage]}! Được {Js.Num(xp)} kinh nghiệm.", "good");
             // Đồ quý của boss, rồi Rương tinh chế: trang bị đúng phái của người chơi
             if (DunRng.Chance(TangKiem.BossGoodP(d.Lvl))) GiveDunItem(d, 3, TangKiem.BOSS_GOOD_SLOT[d.Stage], "Đồ quý của " + TangKiem.MOBS[TangKiem.BOSS[d.Stage]].Name);
+            // Tàng Kiếm vàng của trùm ải 5 (mức cao nhất, người chơi từ cấp 80): quay một lần, trúng tối đa một món; ngoài điều kiện thì không quay
+            // nên chuỗi DunRng không đổi
+            if (TangKiem.HkOn(d.Stage, d.Lvl, C.Lvl)) { var hk = TangKiem.HkRoll(DunRng.Next(), C.Lvl); if (hk != null) GiveHk(TangKiem.HkTpl(hk, C.Gender)); }
             GiveDunItem(d, TangKiem.RUONG_Q, null, "Rương tinh chế");
             if (DunRng.Chance(TangKiem.RUONG_P2)) GiveDunItem(d, TangKiem.RUONG_Q, null, "Rương tinh chế");
             Log(more ? $"Chọn \"Sang ải {d.Stage + 1}\" (hoặc gõ \"tiếp\") để vào {TangKiem.STAGE_NAME[d.Stage + 1]}; sau {Js.Num(TangKiem.NEXT_WAIT)} giây không chọn thì cả đội về thành."
@@ -804,6 +807,17 @@ namespace LacKiem.Sim
             var wts = slot == "weapon" ? Chars.WeaponTypesOf(C) : null;
             var it = NewItem(DunRng, C.NextId++, C.Sect, d.Lvl, q, slot, null, wts != null && wts.Count > 0 ? wts[0] : null); C.Bag.Add(it);
             Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q }); Log($"{from}: nhận được {Items.ItemName(it)}.", "good");
+        }
+
+        /// <summary>Một món Tàng Kiếm vàng (mẫu tpl) vào túi, phẩm TangKiem.HK_Q, báo toàn server như món vàng của server; túi đầy thì báo mất</summary>
+        void GiveHk(string tpl)
+        {
+            var t = Jx2Items.Get(tpl); if (t == null) return;
+            string who = TangKiem.MOBS[TangKiem.BOSS[TangKiem.HK_STAGE]].Name;
+            if (Chars.BagFull(C)) { Log($"{who} rơi {t.Name} nhưng túi đã đầy, không nhận được.", "bad"); return; }
+            var it = Items.FromTpl(t, C.NextId++, C.Sect); it.Q = TangKiem.HK_Q; C.Bag.Add(it);
+            Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q });
+            Log($"Người chơi {C.Name} hạ {who} ở Tàng Kiếm Sơn Trang, nhận được {Items.ItemName(it)}!", "ht");
         }
     }
 }

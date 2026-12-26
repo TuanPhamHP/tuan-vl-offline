@@ -374,7 +374,8 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>
         /// Quà Tàng Kiếm (Game.StageClear, ClaimSeven): qua mỗi ải kinh nghiệm và một món phẩm TangKiem.RUONG_Q (tranh áo theo mức); đồ quý
-        /// phẩm 3 của trùm theo ô TangKiem.BOSS_GOOD_SLOT, thẻ ghi trùm của ải nào; đủ lượt trong ngày: kinh nghiệm, linh thạch khóa, Anh Hùng
+        /// phẩm 3 của trùm theo ô TangKiem.BOSS_GOOD_SLOT, thẻ ghi trùm của ải nào; ở mức cao nhất thêm sáu món Tàng Kiếm vàng của trùm ải 5
+        /// (TangKiem.HK_DROP); đủ lượt trong ngày: kinh nghiệm, linh thạch khóa, Anh Hùng
         /// Thiếp, Ma Tinh. Tranh trang bị là mẫu JX2 đúng ô, cấp cao nhất không vượt mức đang xem, hợp phái và giới của người chơi
         /// </summary>
         List<GiftGroup> TkGifts(Game g)
@@ -393,6 +394,14 @@ namespace LacKiem.Runtime.UI
                 boss.Gifts.Add(GearGift(g, TopTpl(g, sl, tier), 3, "Đồ quý của " + string.Join(", ", who)));
             }
             r.Add(boss);
+            // Tàng Kiếm vàng của trùm ải 5 (Game.GiveHk): chỉ rơi ở mức cao nhất cho người chơi từ cấp TangKiem.HK_LVL, nên chỉ hiện ở mức đó
+            if (tier >= TangKiem.TIERS[TangKiem.TIERS.Length - 1])
+            {
+                string hw = TangKiem.MOBS[TangKiem.BOSS[TangKiem.HK_STAGE]].Name;
+                var hk = new GiftGroup { Title = "Tàng Kiếm vàng", Note = $"từ cấp {Fmt.Num(TangKiem.HK_LVL)}, trúng một món" };
+                foreach (var d in TangKiem.HK_DROP) hk.Gifts.Add(GearGift(g, Jx2Items.Get(TangKiem.HkTpl(d.Tpl, g.C.Gender)), TangKiem.HK_Q, "Tàng Kiếm vàng của " + hw));
+                r.Add(hk);
+            }
             var seven = new GiftGroup { Title = $"Đủ {Fmt.Num(TangKiem.DAILY_MAX)} lượt trong ngày", Note = "nhận ở Sứ giả" };
             seven.Gifts.Add(XpGift(0));
             seven.Gifts.Add(Tinted(GiftOf(ItemArt.LinhThachKhoa, "Linh thạch khóa", TangKiem.SEVEN_LSK, BD_LSK)));

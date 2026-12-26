@@ -364,5 +364,27 @@ namespace LacKiem.Tests
             g.Chat("pt đi tàng kiếm"); Assert.IsNotNull(g.Dungeon);
             g.Chat("ra"); Assert.IsNull(g.Dungeon); Assert.AreEqual(town, g.Map.Def.Id);
         }
+
+        /// <summary>Tàng Kiếm vàng (chủ dự án 26/12/2026 tăng tỉ lệ): trùm ải 5, mức 60, người chơi từ cấp 80; tỉ lệ server nhân HK_MUL, mẫu đúng giới</summary>
+        [Test]
+        public void TangKiemVang()
+        {
+            Assert.IsTrue(TangKiem.HkOn(5, 60, 80)); Assert.IsFalse(TangKiem.HkOn(4, 60, 90)); Assert.IsFalse(TangKiem.HkOn(5, 50, 90)); Assert.IsFalse(TangKiem.HkOn(5, 60, 79));
+            Assert.AreEqual(0, TangKiem.HkTotal(79), 1e-12);
+            Assert.AreEqual(0.0315 * TangKiem.HK_MUL, TangKiem.HkTotal(80), 1e-9); Assert.AreEqual(0.0335 * TangKiem.HK_MUL, TangKiem.HkTotal(95), 1e-9);
+            Assert.Greater(TangKiem.HK_MUL, 1, "tỉ lệ đã tăng so với server");
+            // Một lần quay ra đủ sáu món, ngoài tổng tỉ lệ thì không trúng
+            var seen = new System.Collections.Generic.HashSet<string>(); double tot = TangKiem.HkTotal(80);
+            for (double r = 0; r < tot; r += 0.0001) seen.Add(TangKiem.HkRoll(r, 80));
+            Assert.AreEqual(6, seen.Count); Assert.IsNull(TangKiem.HkRoll(tot, 80)); Assert.IsNull(TangKiem.HkRoll(0, 70));
+            Assert.AreEqual("100_97", TangKiem.HkTpl("100_95", "nu")); Assert.AreEqual("100_95", TangKiem.HkTpl("100_95", "nam")); Assert.AreEqual("102_38", TangKiem.HkTpl("102_38", "nu"));
+            if (!Jx2Items.LoadDefault()) Assert.Ignore("chưa có Jx2Data/items.tsv");
+            foreach (var d in TangKiem.HK_DROP)
+                foreach (var sx in new[] { "nam", "nu" })
+                {
+                    var t = Jx2Items.Get(TangKiem.HkTpl(d.Tpl, sx)); Assert.IsNotNull(t, d.Tpl); Assert.AreEqual(80, t.Lvl, 1e-9, t.Id);
+                    StringAssert.Contains("Tàng Kiếm", t.Name + " " + t.Desc, t.Id); Assert.IsTrue(t.Sex == 0 || t.Sex == (sx == "nu" ? 2 : 1), t.Id);
+                }
+        }
     }
 }

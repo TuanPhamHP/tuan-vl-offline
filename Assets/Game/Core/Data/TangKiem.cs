@@ -57,6 +57,35 @@ namespace LacKiem.Data
         /// <summary>Ô của đồ quý từng ải: Tổng Quản khố (quần), Tổng Quản Ngoại trang (áo), Tiểu Thư Giới Chỉ (nhẫn), Trang Chủ mão (mũ), Trưởng Lão Chỉ Hoàn (nhẫn)</summary>
         public static readonly Dictionary<int, string> BOSS_GOOD_SLOT = new Dictionary<int, string> { [1] = "pants", [2] = "armor", [3] = "ring", [4] = "helm", [5] = "ring" };
         /// <summary>
+        /// Tàng Kiếm vàng (bộ Hoàng Kim cấp 80) của trùm (tBOSS_GOOD_DROP mức 80, 90): Trưởng lão Tàng Kiếm Các (ải 5) Kim ấn, Kỳ Thạch mỗi món
+        /// 0,4% (mức 90 0,5%); Cửu Tuyệt Kiếm Ma (ải 7) Tử Kim mão 0,6%, Kim Lũ Thường 1%, Ô kim phục 0,6%, Bảo Châu 0,15%. Ải 7 chưa mở nên phần
+        /// của Cửu Tuyệt Kiếm Ma dồn về trùm ải 5 [Đ]. Server tra mức theo cấp thấp nhất của đội (phải từ 80); mức của game chỉ tới 60, nên đòi
+        /// mức cao nhất và người chơi từ cấp HK_LVL [Đ]. Quay một lần như server, trúng tối đa một món, phẩm vàng HK_Q, dáng theo giới (mẫu dáng
+        /// 2, 4 chưa có). Chủ dự án 26/12/2026 tăng tỉ lệ rơi: mọi tỉ lệ nhân HK_MUL
+        /// </summary>
+        public const int HK_STAGE = 5;
+        public const double HK_LVL = 80, HK_MUL = 5, HK_Q = 4;
+        /// <summary>Mẫu (dáng nam, nữ đổi đuôi _95 thành _97), tỉ lệ ở mức 80, mức 90 trước khi nhân HK_MUL</summary>
+        public static readonly (string Tpl, double P80, double P90)[] HK_DROP =
+        {
+            ("102_40", 0.004, 0.005), ("102_39", 0.004, 0.005),                                        // Kim ấn, Kỳ Thạch (Trưởng lão)
+            ("103_95", 0.006, 0.006), ("100_95", 0.01, 0.01), ("101_95", 0.006, 0.006), ("102_38", 0.0015, 0.0015), // Tử Kim mão, Kim Lũ Thường, Ô kim phục, Bảo Châu (Cửu Tuyệt Kiếm Ma)
+        };
+        /// <summary>Mẫu đúng giới: mão, áo, hạ y dáng nữ là _97; trang sức dùng chung</summary>
+        public static string HkTpl(string tpl, string gender) => gender == "nu" && tpl.EndsWith("_95") ? tpl.Substring(0, tpl.Length - 2) + "97" : tpl;
+        /// <summary>Tổng tỉ lệ trúng một món Tàng Kiếm vàng ở cấp lvl (đã nhân HK_MUL); dưới HK_LVL là 0</summary>
+        public static double HkTotal(double lvl) { double s = 0; foreach (var d in HK_DROP) s += HkP(d, lvl); return s; }
+        static double HkP((string Tpl, double P80, double P90) d, double lvl) => lvl < HK_LVL ? 0 : (lvl >= 90 ? d.P90 : d.P80) * HK_MUL;
+        /// <summary>Món trúng với số ngẫu nhiên r trong [0, 1) ở cấp lvl (mẫu dáng nam), không trúng thì null</summary>
+        public static string HkRoll(double r, double lvl)
+        {
+            double acc = 0;
+            foreach (var d in HK_DROP) { acc += HkP(d, lvl); if (r < acc) return d.Tpl; }
+            return null;
+        }
+        /// <summary>Lượt này có quay Tàng Kiếm vàng không: trùm ải HK_STAGE, mức cao nhất, người chơi từ cấp HK_LVL</summary>
+        public static bool HkOn(int stage, double tier, double lvl) => stage == HK_STAGE && tier >= TIERS[TIERS.Length - 1] && lvl >= HK_LVL;
+        /// <summary>
         /// Rương tinh chế khi hạ boss (GT_Drop): một món trang bị đúng phái của người chơi, phẩm RUONG_Q; thêm món thứ hai với xác suất RUONG_P2
         /// [bảng cangjian_gears.txt không có trong dữ liệu offline nên tỉ lệ là ước lượng]
         /// </summary>
