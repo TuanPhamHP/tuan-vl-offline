@@ -85,15 +85,15 @@ namespace LacKiem.Data
 
         /// <summary>
         /// Bốn NPC ở Đại Lý phủ [Đ] (chỗ đứng ở server: Thất Lạc Nhai 6300, yp/vn/server_start.lua, autoexec.lua). Model theo NpcResType của mẫu
-        /// server (npcs.txt): Đạp Vân 素还真 (passby 015b), Lâm Gia Thành 赵佶 (passby 014a); Thiên Khải 天王副帮主 (lưới passby 023a, texture 023b)
-        /// chưa nhập nên dùng 天王帮主 cùng lưới, texture 023a [Đ]; Trư Tiểu Bạch 小白公猪 (enemy 222) chưa nhập nên tạm dùng heo rừng
+        /// server (npcs.txt): Đạp Vân 素还真 (passby 015b), Lâm Gia Thành 赵佶 (passby 014a), Thiên Khải 天王副帮主 (lưới passby 023a, texture 023b,
+        /// Jx2Npcs.DV_THIENKHAI), Trư Tiểu Bạch 小白公猪 (enemy 222, Jx2Npcs.DV_TRUTIEUBACH; vòng D4)
         /// </summary>
         public static readonly List<NpcDef> NPCS = new List<NpcDef>
         {
-            new NpcDef { Id = NPC_TK, Name = "Thiên Khải-Tiêu Đầu", Role = ROLE, Map = NPC_MAP, X = 138.5, Y = 97.5, Look = new Look { Body = "human", Model = "jx2:passby_023_023a_023a:60", Scale = 1 }, Hint = "Danh vọng Thiên Hành Tiêu Cục" }, // 天启
+            new NpcDef { Id = NPC_TK, Name = "Thiên Khải-Tiêu Đầu", Role = ROLE, Map = NPC_MAP, X = 138.5, Y = 97.5, Look = new Look { Body = "human", Model = Jx2Npcs.DV_THIENKHAI, Scale = 1 }, Hint = "Danh vọng Thiên Hành Tiêu Cục" }, // 天启
             new NpcDef { Id = NPC_DV, Name = "Đạp vân-Lục Phiến Môn", Role = ROLE, Map = NPC_MAP, X = 142.5, Y = 97.5, Look = new Look { Body = "human", Model = "jx2:passby_015_015_015b:60", Scale = 1 }, Hint = "Danh vọng Lục Phiến Môn" }, // 踏云
             new NpcDef { Id = NPC_LGT, Name = "Lâm Gia Thành-người giàu", Role = ROLE, Map = NPC_MAP, X = 146.5, Y = 97.5, Look = new Look { Body = "human", Model = "jx2:passby_014_014_014a:60", Scale = 1 }, Hint = "Danh vọng Tụ Bảo Trai" }, // 林嘉诚
-            new NpcDef { Id = NPC_TTB, Name = "Trư Tiểu Bạch", Role = null, Map = NPC_MAP, X = 148.5, Y = 99.5, Look = new Look { Body = "beast", Model = "jx2:enemy_075_075_075a:70", Scale = 0.7 } }, // 小白公猪
+            new NpcDef { Id = NPC_TTB, Name = "Trư Tiểu Bạch", Role = null, Map = NPC_MAP, X = 148.5, Y = 99.5, Look = new Look { Body = "beast", Model = Jx2Npcs.DV_TRUTIEUBACH, Scale = 0.7 } }, // 小白公猪
         };
         /// <summary>NPC của tính năng này (việc sư môn không chọn làm người nhận thư, để chuỗi ngẫu nhiên của sim không đổi)</summary>
         public static bool IsNpc(string id) => id == NPC_TK || id == NPC_DV || id == NPC_LGT || id == NPC_TTB;

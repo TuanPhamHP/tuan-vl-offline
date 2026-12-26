@@ -82,6 +82,9 @@ namespace LacKiem.Tests
                 g.GoNpc(n.Id); for (int i = 0; i < 20 * 120 && !g.NearNpc(n.Id); i++) { g.Tick(DT); g.Events.Clear(); }
                 Assert.IsTrue(g.NearNpc(n.Id), "đi bộ tới " + n.Id);
             }
+            // Model theo mẫu server (vòng D4): Thiên Khải 天王副帮主 (texture 023b, không mượn 天王帮主), Trư Tiểu Bạch 小白公猪 (enemy 222)
+            Assert.AreEqual(Jx2Npcs.DV_THIENKHAI, World.Npc(DanhVong.NPC_TK).Look.Model); StringAssert.Contains("passby_023_023a_023b", Jx2Npcs.DV_THIENKHAI);
+            Assert.AreEqual(Jx2Npcs.DV_TRUTIEUBACH, World.Npc(DanhVong.NPC_TTB).Look.Model); StringAssert.Contains("enemy_222_", Jx2Npcs.DV_TRUTIEUBACH);
             for (int f = 0; f < 3; f++) Assert.AreEqual(f, DanhVong.FactionOfNpc(DanhVong.FACTIONS[f].Npc));
             // Vật phẩm danh vọng: món hàng dùng được, icon client
             foreach (var id in DanhVong.GOODS) { Assert.IsNotNull(ItemLooks.Goods(id), id); Assert.IsTrue(Shops.Usable(id), id); StringAssert.StartsWith("jx2goods:", ItemLooks.Goods(id).Art); }

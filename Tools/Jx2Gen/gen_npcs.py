@@ -509,12 +509,17 @@ PETS = {'PET_LINHDIEU': '七彩貂', 'TK_SUGIA': '王安石', 'TK_CHO': '看门�
         'BSM_DACSU': '职能武林盟主1',
         # Sư phụ lưu phái ghép sách trấn phái (Data/TranPhai.cs): bảng TEMP của client không có mẫu hiển thị cho Đường Thiên Tiếu, Đại Kiếm Châu,
         # Ngô Ngôn, Liễu Tân Trúc (disp_of rơi về 江湖豪杰), nên dùng mẫu chức vị của đúng phái như các sư phụ khác (Du Chấn Sinh mang 031b 武当副掌门) [Đ]
-        'SP_DUONGMON': '唐门副门主', 'SP_VODANG': '武当护法', 'SP_NGUDOC': '五毒护法'}
+        'SP_DUONGMON': '唐门副门主', 'SP_VODANG': '武当护法', 'SP_NGUDOC': '五毒护法',
+        # NPC danh vọng ở Đại Lý phủ (docs/thiet-ke/danh-vong.md vòng D4): Thiên Khải là mẫu 天王副帮主 (lưới passby 023a, texture 023b),
+        # Trư Tiểu Bạch là 小白公猪 (enemy 222); đưa vào gói của map 400 như các NPC khác của Đại Lý phủ
+        'DV_THIENKHAI': '天王副帮主', 'DV_TRUTIEUBACH': '小白公猪'}
+# Map gốc đặt model vào gói (mặc định 100, Tuyền Châu)
+PET_MAP = {'DV_THIENKHAI': 400, 'DV_TRUTIEUBACH': 400}
 PET_LOOK = {}
 for const, dn in PETS.items():
     m, _ = look_model(dn)
     if not m: raise SystemExit('thiếu model thú nuôi ' + dn)
-    k = m.split(':')[1]; MODELS[k]['first'] = min(MODELS[k]['first'], 100); MODELS[k]['kind'] = MODELS[k]['kind'] or 'pet'
+    k = m.split(':')[1]; MODELS[k]['first'] = min(MODELS[k]['first'], PET_MAP.get(const, 100)); MODELS[k]['kind'] = MODELS[k]['kind'] or 'pet'
     PET_LOOK[const] = (m, dn)
 
 # ---------- Kiếm Đãng Yến Vân ----------

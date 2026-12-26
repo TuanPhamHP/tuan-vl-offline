@@ -115,6 +115,12 @@ namespace LacKiem.Data
         /// <summary>Look.Model của SP_NGUDOC (五毒护法): thú nuôi, NPC, quái riêng của phó bản</summary>
         public const string SP_NGUDOC = "jx2:passby_026_026c_026c:60";
 
+        /// <summary>Look.Model của DV_THIENKHAI (天王副帮主): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string DV_THIENKHAI = "jx2:passby_023_023a_023b:60";
+
+        /// <summary>Look.Model của DV_TRUTIEUBACH (小白公猪): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string DV_TRUTIEUBACH = "jx2:enemy_222_222_222a:80";
+
         /// <summary>MobDef của mọi quái có trong NpcSort của các map gốc (World.MOBS nối thêm). Id "jxm_&lt;dòng mẫu server&gt;"</summary>
         public static readonly List<MobDef> MOBS = new List<MobDef>
         {
