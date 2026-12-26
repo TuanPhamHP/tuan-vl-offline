@@ -78,7 +78,7 @@ namespace LacKiem.Sim
             c.Bag.Remove(it);
             c.Money -= TrangBiBo.Money(TrangBiBo.UP_VANG);
             TakeGoods(Jx2Books.K_NU_OA, TrangBiBo.UpNuOa(tp)); TakeGoods(TrangBiBo.HB_DAY, TrangBiBo.UpHongBao(tp));
-            var ni = Items.FromTpl(to, c.NextId++, c.Sect); ni.Bind = true; c.Bag.Add(ni);
+            var ni = Items.FromTpl(to, c.NextId++, c.Sect); ni.Bind = true; GemCarry(it, ni); c.Bag.Add(ni);
             Emit(new LootEvent { Kind = "item", Text = Items.ItemName(ni), Q = ni.Q });
             Log("Học trò Thợ rèn Lưu nâng " + Items.ItemName(it) + " thành " + Items.ItemName(ni) + ".", "good");
             Rev++; return ni;

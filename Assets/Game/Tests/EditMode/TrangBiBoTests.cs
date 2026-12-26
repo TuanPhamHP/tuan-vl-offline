@@ -136,7 +136,10 @@ namespace LacKiem.Tests
             var ao = Items.FromTpl(Jx2Items.Get("100_1421"), c.NextId++, c.Sect); c.Bag.Add(ao); ao.Plus = 6;
             c.Money = TrangBiBo.Money(TrangBiBo.UP_VANG); c.Mats[TrangBiBo.HB_DAY] = 12; c.Mats[Jx2Books.K_NU_OA] = 4;
             StringAssert.Contains("+7", g.SumonUpWhy(ao)); ao.Plus = 7;
+            // Đá quý đang khảm (docs/thiet-ke/da-quy.md vòng 2): món mới không có lỗ thì đá trả về hành trang bản khóa
+            ao.Gem = new System.Collections.Generic.List<double> { 306, 1 };
             var ni = g.SumonUp(ao); Assert.IsNotNull(ni, g.SumonUpWhy(ao));
+            Assert.IsNull(ni.Gem); Assert.AreEqual(1, g.GoodsHave(Gem.Key(3, 6), true), 1e-9);
             Assert.AreEqual("100_1431", ni.T); Assert.AreEqual(0, ni.Plus, 1e-9); Assert.AreEqual(true, ni.Bind); Assert.IsFalse(c.Bag.Contains(ao));
             Assert.AreEqual(0, c.Money, 1e-6); Assert.AreEqual(0, c.Mats[TrangBiBo.HB_DAY], 1e-9); Assert.AreEqual(0, g.NuOaHave(), 1e-9);
             // Ngọc bội không cần cường hóa: 1 Nữ Oa, 15 hồng bao

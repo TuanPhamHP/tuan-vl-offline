@@ -8,8 +8,8 @@ Ký hiệu: **[S]** theo server (bảng, script hay mã máy engine), **[Đ]** s
 
 - Giá đục lỗ theo engine: mỗi lần đục tốn đủ bốn loại đá, mỗi loại đúng số viên và cấp của bảng giá (đọc từ mã máy hàm Do của KCommonEnhanceGem, chưa có tài liệu khác xác nhận).
 - Bật tháo đá: tốn Vật phẩm Xu bằng cấp đá, trả đá về (server đã khóa mục này ở NPC).
-- Bật Rương May Mắn Đá Quý như server (vòng 2).
-- Nâng đồ đã khảm lên món mới thì chép lỗ và đá sang món mới (server chỉ chép khi nâng thất bại; vòng 2).
+- Bật Rương May Mắn Đá Quý như server.
+- Nâng đồ đã khảm lên món mới thì chép lỗ và đá sang món mới (server chỉ chép khi nâng thất bại).
 
 ## 2. Đá và thuộc tính [S]
 
@@ -35,22 +35,23 @@ Ký hiệu: **[S]** theo server (bảng, script hay mã máy engine), **[Đ]** s
 - **Tháo** (chủ dự án bật): tốn Vật phẩm Xu bằng cấp đá (`consume_cnt_remove`), đá trả về bản khóa **[Đ]**, lỗ còn trống.
 - **Ghép** **[S]** (Cẩm Nang Đá Quý, `imp_item_gem_box.lua`): 4 viên cấp n − 1 ra 1 viên cấp n, chắc chắn, phí mỗi viên ra 1, 4, 20, 100, 1.000 vàng cho cấp 2 tới 6; chỉ tới cấp 6. Game ghép thẳng từ hành trang ở Hoàn Nhan Hy Y, không làm kho Cẩm Nang riêng vì hành trang của game đã xếp chồng món hàng **[Đ]**; viên ra không khóa như khi rút khỏi Cẩm Nang.
 - **Túi đá quý** **[S]**: cấp 1 tới 4, cấp 5 và Bao cấp 6 (2,1,30998–31001, 31024, 31123); mở ra một viên đúng cấp, loại ngẫu nhiên đều bốn loại, khóa. Túi cấp 7 tới 9 của server lỗi script nên không làm.
+- **Rương May Mắn Đá Quý** **[S]** (`lucky_box.txt`, `lb_define.lua`, `lb_head.lua`; vòng 2): ở Hoàn Nhan Hy Y, từ cấp 90; mỗi ngày 8 lượt thường, mỗi lượt 2 Huân chương anh hùng, và 40 lượt loại hai, mỗi lượt 4 Huân chương (có nút quay 10); mỗi lượt ra một viên không khóa: lượt thường 80% cấp 1, 15% cấp 2, 4% cấp 3, 0,96% cấp 4, 0,032% cấp 5, 0,008% cấp 6; lượt loại hai 80%, 15%, 4%, 0,92%, 0,04%, 0,04%; bốn loại như nhau; cấp 4 trở lên báo toàn server.
+- **Nâng đồ đã khảm** (vòng 2): nâng sư môn bộ 4 ở Học trò Thợ rèn Lưu và nâng đồ chiến trường, Hỏa Phụng ở thợ rèn chép lỗ và đá sang món mới nếu món mới có lỗ; món mới không có lỗ thì đá trả về hành trang bản khóa **[Đ]**, không mất.
 - **Lưu:** `Item.Gem` (tối đa ba trị: 0 chưa đục, 1 trống, loại × 100 + cấp là đá), không tăng `SAVE_V` theo tiền lệ của Kim Xà. Gieo loại đá của túi bằng RNG riêng.
 
 ## 4. Nguồn
 
 - Bảng thưởng phó bản nay trao món thật: Thái Nhất Tháp (đá cấp 1 tới 5), Lương Sơn (túi cấp 1 tới 4), Kiếm Đãng Yến Vân Anh Hùng (túi cấp 4), Thương Hải Di Châu (túi cấp 3), Túi Quà Võ Lâm (túi cấp 1, 2, 3 theo `nRate` server 2; 0,5; 0,1).
-- Rương May Mắn Đá Quý (cấp 90, lượt trả bằng Huân chương anh hùng): vòng 2.
+- Rương May Mắn Đá Quý (mục 3).
 - Tiệm Phúc Lợi Bang (bang hội, game đã thay bằng phe), tiệm Kim Hổ phù (sự kiện 2016 đã hết), Bách Bảo Rương KSG: không làm **[Đ]**.
 
 ## 5. Code
 
 - `Assets/Game/Core/Data/Gem.cs` (kiểu dữ liệu, giá đục lỗ, quy đổi, món hàng), `GemData.cs` (sinh); `Assets/Game/Core/Sim/Game.Gem.cs` (đục, khảm, tháo, ghép, mở túi); `Chars.CalcStats` cộng dòng đá theo ô.
-- `Assets/Game/Runtime/UI/HudGem.cs`: hội thoại Hoàn Nhan Hy Y; `GearUi`: dòng "Lỗ n" trên thẻ đồ.
+- `Assets/Game/Runtime/UI/HudGem.cs`: hội thoại Hoàn Nhan Hy Y (đục, khảm, tháo, Rương May Mắn, ghép); `GearUi`: dòng "Lỗ n" trên thẻ đồ.
 - Kiểm tra: `GemTests`.
 
 ## 6. Chưa chốt
 
 - Độc sát của Hắc Diệu ở vũ khí chưa có tác dụng (cần dựng dòng kích hoạt riêng: xác suất 100%, 18 khung, trị theo cấp).
 - Lời dẫn của đá (server không có) và bố cục hội thoại Hoàn Nhan Hy Y đang là chữ chức năng của agent code; nhờ agent thiết kế.
-- Vòng 2: Rương May Mắn Đá Quý, chép lỗ và đá khi nâng đồ.

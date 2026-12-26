@@ -77,5 +77,23 @@ namespace LacKiem.Tests
             Give(g, Gem.Key(4, 6), 1); Assert.IsTrue(g.GemInsert(it, 1, Gem.Key(4, 6)));
             var d = SaveFile.Parse(SaveFile.Serialize(c), c.Epoch); Assert.AreEqual(406, d.Equip[it.Slot].Gem[0], 1e-9);
         }
+
+        /// <summary>Vòng 2: Rương May Mắn Đá Quý (cấp 90, 8 lượt thường, 40 lượt loại hai mỗi ngày, Huân chương anh hùng)</summary>
+        [Test]
+        public void RuongMayMan()
+        {
+            // Bảng: lượt thường 80% cấp 1, 15% cấp 2, 4% cấp 3; số 0 ra Huyết Trích cấp 1
+            Assert.AreEqual(Gem.Key(1, 1), Gem.LuckyRoll(false, 0).Key);
+            int lv1 = 0; for (int i = 0; i < 1000; i++) if (Gem.LuckyRoll(false, (i + 0.5) / 1000).Lv == 1) lv1++;
+            Assert.AreEqual(800, lv1, 1); Assert.AreEqual(6, Gem.LuckyRoll(true, 0.99999).Lv);
+            var g = Hero(); var c = g.C; var n = World.Npc("jx350_hnhy"); g.Enter(n.Map, new Pt(n.X + 1, n.Y)); g.Player.X = g.Player.Px = n.X + 1; g.Player.Y = g.Player.Py = n.Y;
+            StringAssert.Contains("Huân chương", g.GemLuckyWhy(false)); Give(g, VanSuc.HUAN_CHUONG, 100);
+            Assert.IsNotNull(g.GemLucky(false, 8)); Assert.AreEqual(84, Have(g, VanSuc.HUAN_CHUONG), 1e-9); Assert.AreEqual(8, g.GemLuckyToday(false), 1e-9);
+            Assert.AreEqual(8, Gem.GEMS.Sum(x => g.GoodsHave(x.Key, false)), 1e-9);
+            StringAssert.Contains("hết 8 lượt", g.GemLuckyWhy(false));
+            Assert.IsNotNull(g.GemLucky(true, 10)); Assert.AreEqual(44, Have(g, VanSuc.HUAN_CHUONG), 1e-9); Assert.AreEqual(10, g.GemLuckyToday(true), 1e-9);
+            StringAssert.Contains("còn 30 lượt", g.GemLuckyWhy(true, 31));
+            c.Lvl = 80; StringAssert.Contains("Cấp 90", g.GemLuckyWhy(true));
+        }
     }
 }

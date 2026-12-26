@@ -100,7 +100,7 @@ namespace LacKiem.Sim
                 Rev++; return null;
             }
             foreach (var (id, n) in TrangBiBoCt.Mats(cost)) CtTake(id, n);
-            var ni = Items.FromTpl(to, c.NextId++, c.Sect); ni.Plus = to.Slot == "ring" ? 0 : cost.ResultPlus;
+            var ni = Items.FromTpl(to, c.NextId++, c.Sect); ni.Plus = to.Slot == "ring" ? 0 : cost.ResultPlus; GemCarry(it, ni);
             if (TrangBiBoCt.Worn(p.Recipe)) ni.Bind = true;
             string slot = null;
             foreach (var kv in c.Equip) if (kv.Value == it) { slot = kv.Key; break; }

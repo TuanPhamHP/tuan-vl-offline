@@ -64,6 +64,17 @@ namespace LacKiem.Runtime
                         why: g.GemRemoveWhy(it, k), pic: ItemArt.Goods(d.Key, true));
                 }
             }
+            // Rương May Mắn Đá Quý: lượt thường, lượt loại hai (quay 1, quay 10)
+            foreach (bool ib0 in new[] { false, true })
+            {
+                bool ib = ib0; double max = ib ? Gem.LUCKY_IB_MAX : Gem.LUCKY_FREE_MAX, left = max - g.GemLuckyToday(ib), cost = ib ? Gem.LUCKY_IB_COST : Gem.LUCKY_FREE_COST;
+                foreach (var n0 in ib ? new[] { 1.0, 10.0 } : new[] { 1.0 })
+                {
+                    double n = n0;
+                    npcSheet.Choice($"Rương May Mắn Đá Quý, {(ib ? "lượt loại hai" : "lượt thường")} ×{Fmt.Num(n)}: {Fmt.Num(cost * n)} {ItemLooks.Goods(VanSuc.HUAN_CHUONG)?.Name} (còn {Fmt.Num(Math.Max(0, left))}/{Fmt.Num(max)} hôm nay)",
+                        () => { if (g.GemLucky(ib, n) == null) { npcSay = g.GemLuckyWhy(ib, n); npcBad = true; npcRev = -1; } }, why: g.GemLuckyWhy(ib, n), pic: ItemArt.Goods(Gem.Key(3, 6), true));
+                }
+            }
             // Ghép 4 viên thành 1, theo loại và cấp còn đủ đá
             for (int t0 = 1; t0 <= 4; t0++)
                 for (int lv0 = 2; lv0 <= Gem.COMPOSE_MAX; lv0++)

@@ -102,6 +102,49 @@ namespace LacKiem.Sim
             Log($"Ghép được {Js.Num(n)} {Gem.Def(Gem.Key(t, lv)).Name}.", "good"); Rev++; return true;
         }
 
+        /// <summary>Số lượt Rương May Mắn đã quay hôm nay (ib: lượt loại hai)</summary>
+        public double GemLuckyToday(bool ib) => C.Mats != null && C.Mats[Gem.K_LB_DAY] == Economy.DayOf(C.Epoch) ? Math.Max(0, C.Mats[ib ? Gem.K_LB_IB : Gem.K_LB_FREE]) : 0;
+        /// <summary>Vì sao chưa quay được n lượt Rương May Mắn (ib: lượt loại hai); null là được: gần NPC, cấp 90, còn lượt hôm nay, đủ Huân chương anh hùng</summary>
+        public string GemLuckyWhy(bool ib, double n = 1)
+        {
+            var w = GemNearWhy(); if (w != null) return w;
+            if (C.Rebirth * 100 + C.Lvl < Gem.LUCKY_LVL) return $"Cấp {Js.Num(Gem.LUCKY_LVL)} trở lên mới mở được Rương May Mắn Đá Quý.";
+            double max = ib ? Gem.LUCKY_IB_MAX : Gem.LUCKY_FREE_MAX, left = max - GemLuckyToday(ib);
+            if (n < 1 || left < n) return left <= 0 ? $"Hôm nay đã dùng hết {Js.Num(max)} lượt." : $"Hôm nay chỉ còn {Js.Num(left)} lượt.";
+            double need = (ib ? Gem.LUCKY_IB_COST : Gem.LUCKY_FREE_COST) * n;
+            return GoodsAll(VanSuc.HUAN_CHUONG) < need ? $"Cần {Js.Num(need)} {ItemLooks.Goods(VanSuc.HUAN_CHUONG)?.Name}." : null;
+        }
+        /// <summary>Quay n lượt (_lb_OnLottery): mỗi lượt trừ Huân chương anh hùng, ra một viên không khóa theo bảng, cấp 4 trở lên báo toàn server. Trả dòng kết quả hay null</summary>
+        public string GemLucky(bool ib, double n = 1)
+        {
+            var why = GemLuckyWhy(ib, n); if (why != null) { Log(why, "bad"); return null; }
+            var m = C.Mats; double day = Economy.DayOf(C.Epoch);
+            if (m[Gem.K_LB_DAY] != day) { m[Gem.K_LB_DAY] = day; m[Gem.K_LB_FREE] = 0; m[Gem.K_LB_IB] = 0; }
+            var got = new System.Collections.Generic.Dictionary<string, double>(); var order = new System.Collections.Generic.List<string>();
+            for (int i = 0; i < n; i++)
+            {
+                TakeGoods(VanSuc.HUAN_CHUONG, ib ? Gem.LUCKY_IB_COST : Gem.LUCKY_FREE_COST);
+                var k = ib ? Gem.K_LB_IB : Gem.K_LB_FREE; m[k] = Math.Max(0, m[k]) + 1;
+                var g = Gem.LuckyRoll(ib, GemRng.Next()); GemGive(g.Key, 1, false);
+                if (!got.ContainsKey(g.Name)) { got[g.Name] = 0; order.Add(g.Name); } got[g.Name]++;
+                if (g.Lv >= Gem.LUCKY_NEWS_LV) Log($"Chúc mừng {C.Name} mở Rương May Mắn Đá Quý nhận được {g.Name}!", "ht");
+            }
+            var parts = new System.Collections.Generic.List<string>(); foreach (var name in order) parts.Add(Js.Num(got[name]) + " " + name);
+            string text = $"Rương May Mắn Đá Quý ({Js.Num(n)} lượt): được {string.Join(", ", parts)}.";
+            Log(text, "good"); Rev++; return text;
+        }
+
+        /// <summary>
+        /// Nâng đồ đã khảm lên món mới (sư môn, chiến trường, Hỏa Phụng): chủ dự án chốt 26/12/2026 chép lỗ và đá sang món mới khi món mới cũng có
+        /// lỗ (server chỉ chép khi nâng thất bại); món mới không có lỗ thì đá trả về hành trang bản khóa [Đ], không mất
+        /// </summary>
+        void GemCarry(Item from, Item to)
+        {
+            if (from?.Gem == null || to == null) return;
+            if (Gem.Holeable(to)) { to.Gem = new System.Collections.Generic.List<double>(from.Gem); return; }
+            foreach (var v in from.Gem) { var g = Gem.DefP(v); if (g != null) { GemGive(g.Key, 1, true); Log($"{Items.ItemName(to)} không có lỗ: {g.Name} trả về hành trang.", "info"); } }
+        }
+
         /// <summary>Vì sao chưa dùng được món đá quý id ở Túi đồ (UseGoodsWhy gọi); null là dùng được (chỉ túi đá quý)</summary>
         string GemUseGoodsWhy(string id)
         {

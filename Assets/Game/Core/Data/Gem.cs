@@ -93,6 +93,25 @@ namespace LacKiem.Data
             return string.Join(", ", parts);
         }
 
+        /* ---------- Rương May Mắn Đá Quý (vòng 2) ---------- */
+        /// <summary>
+        /// Rương May Mắn Đá Quý (lucky_box.txt, lb_define.lua, lb_head.lua): từ cấp LUCKY_LVL; mỗi ngày LUCKY_FREE_MAX lượt thường tốn
+        /// LUCKY_FREE_COST Huân chương anh hùng, LUCKY_IB_MAX lượt loại hai tốn LUCKY_IB_COST; mỗi lượt ra một viên không khóa, cấp 4 trở lên báo
+        /// toàn server. Trọng số mỗi loại theo cấp 1..6 (cấp 1 có hai ô trong bảng nên nhân đôi), 4 loại như nhau
+        /// </summary>
+        public const double LUCKY_LVL = 90, LUCKY_FREE_MAX = 8, LUCKY_IB_MAX = 40, LUCKY_FREE_COST = 2, LUCKY_IB_COST = 4, LUCKY_NEWS_LV = 4;
+        public static readonly double[] LUCKY_FREE_W = { 0, 20000, 3750, 1000, 240, 8, 2 }, LUCKY_IB_W = { 0, 2000, 375, 100, 23, 1, 1 };
+        /// <summary>Ngày (GMT+7) và số lượt thường, lượt loại hai đã quay hôm nay (c.Mats)</summary>
+        public const string K_LB_DAY = "dq_lb_ngay", K_LB_FREE = "dq_lb_thuong", K_LB_IB = "dq_lb_loai2";
+        /// <summary>Viên ra với số ngẫu nhiên r trong [0, 1): cấp theo trọng số, loại chia đều trong 4 loại</summary>
+        public static GemDef LuckyRoll(bool ib, double r)
+        {
+            var w = ib ? LUCKY_IB_W : LUCKY_FREE_W; double sum = 0; for (int lv = 1; lv <= 6; lv++) sum += w[lv] * 4;
+            double x = r * sum;
+            for (int lv = 1; lv <= 6; lv++) for (int t = 1; t <= 4; t++) { if (x < w[lv]) return Def(Key(t, lv)); x -= w[lv]; }
+            return Def(Key(4, 6));
+        }
+
         /* ---------- Túi đá quý ---------- */
         /// <summary>Túi đá quý cấp 1..6 (other.txt 2,1,30998–31001, 31024, 31123): mở ra một viên cấp đó, loại ngẫu nhiên đều 4 loại, khóa (item_gem_pag.lua)</summary>
         public static string Pouch(int lv) => "tui_da_quy_" + lv;
