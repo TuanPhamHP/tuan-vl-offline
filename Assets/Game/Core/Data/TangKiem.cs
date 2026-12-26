@@ -91,6 +91,64 @@ namespace LacKiem.Data
         /// </summary>
         public const double RUONG_Q = 2, RUONG_P2 = 0.5;
 
+        /* ---------- Đồ Tàng Kiếm đúng mẫu server (research/tang-kiem/do-tang-kiem.md) ---------- */
+        /// <summary>
+        /// Đồ quý của boss đúng mẫu server (tGOOD_DROP_ITEM, bộ tím cấp 70): Tổng Quản khố (ải 1), Tổng Quản Ngoại trang (ải 2), Tiểu Thư Giới Chỉ
+        /// (ải 3), Trang Chủ mão (ải 4), Trưởng Lão Chỉ Hoàn (ải 5), tỉ lệ BossGoodP theo cấp người chơi. Server chỉ phát khi cấp thấp nhất của đội
+        /// từ 70; mức của game chỉ tới 60 nên đòi mức cao nhất và người chơi từ cấp GOOD_LVL [Đ]; ngoài điều kiện đó vẫn là món ngẫu nhiên phẩm 3
+        /// theo ô như trước [Đ]. Mão, áo, hạ y dáng nữ đổi đuôi _91 thành _93
+        /// </summary>
+        public const double GOOD_LVL = 70, GOOD_Q = 3;
+        public static readonly Dictionary<int, string> BOSS_GOOD_TPL = new Dictionary<int, string> { [1] = "101_91", [2] = "100_91", [3] = "102_36", [4] = "103_91", [5] = "102_37" };
+        public static bool GoodOn(double tier, double lvl) => tier >= TIERS[TIERS.Length - 1] && lvl >= GOOD_LVL;
+        public static string GoodTpl(int stage, string gender) { var t = BOSS_GOOD_TPL[stage]; return gender == "nu" && t.EndsWith("_91") ? t.Substring(0, t.Length - 2) + "93" : t; }
+
+        /// <summary>
+        /// Rương tinh chế ra bộ Tàng Kiếm theo lưu phái (GT_Drop, mở rương SG:1203-1304): từ mức RUONG_5X_TIER một món bộ 5x của lưu phái người
+        /// chơi, ô ngẫu nhiên trong mão, áo, hạ y, Bội, vũ khí; mức cao nhất và người chơi từ cấp RUONG_7X_LVL thì bộ 7x [Đ] (server chọn bậc 5 hay 7
+        /// theo bảng cangjian_gears.txt, bản offline không có). Mức 30, 40, người chưa vào lưu phái hay lưu phái không có bộ (8 lưu phái mới chưa
+        /// rõ mã bộ theo lưu phái) vẫn ra món ngẫu nhiên như trước
+        /// </summary>
+        public const double RUONG_5X_TIER = 50, RUONG_7X_LVL = 70;
+        /// <summary>14 lưu phái cũ có bộ 5x, 7x (mã lưu phái JX2; Jx2Books.BranchOf ra nhánh của game)</summary>
+        public static readonly int[] TK_ROUTES = { 2, 3, 4, 6, 8, 9, 11, 12, 14, 15, 17, 18, 20, 21 };
+        /// <summary>Mã bộ của bộ bậc bac (5, 7) lưu phái route dáng body: "&lt;lưu phái&gt;&lt;bậc&gt;0&lt;dáng&gt;01", ví dụ 250101</summary>
+        public static double TkSet(int route, int bac, int body) => route * 100000 + bac * 10000 + body * 100 + 1;
+        /// <summary>Lưu phái JX2 của nhánh game (0 khi không có bộ Tàng Kiếm)</summary>
+        public static int TkRoute(string branch) { if (string.IsNullOrEmpty(branch)) return 0; foreach (var r in TK_ROUTES) if (Jx2Books.BranchOf(r) == branch) return r; return 0; }
+        /// <summary>Các mẫu của bộ bac lưu phái route, dáng theo giới (không có dáng đó thì dáng còn lại: Thiếu Lâm chỉ nam, Nga Mi chỉ nữ)</summary>
+        public static List<ItemTpl> TkPieces(int route, int bac, string gender)
+        {
+            var res = new List<ItemTpl>(); if (route <= 0) return res;
+            foreach (int body in gender == "nu" ? new[] { 3, 1 } : new[] { 1, 3 })
+            {
+                double set = TkSet(route, bac, body);
+                foreach (var t in Jx2Items.ALL) if (t.Set == set) res.Add(t);
+                if (res.Count > 0) return res;
+            }
+            return res;
+        }
+
+        /// <summary>
+        /// Mẫu Tàng Kiếm không rơi ngẫu nhiên (Jx2Items.Fits): bộ 5x, 7x của 14 lưu phái cũ, bộ 5x của 8 lưu phái mới (mã bộ 300089–300112), bộ
+        /// tím, vàng (mão, áo, hạ y _91–_98, trang sức 102_36–40), Thiên Chi Tàng Kiếm (mã bộ 30031–30034, trang sức 102_30001–30012). Server chỉ có
+        /// các nguồn riêng ở phó bản (quét droprate không có mẫu nào); chủ dự án duyệt bỏ khỏi bể rơi 26/12/2026
+        /// </summary>
+        public static bool IsTkTpl(ItemTpl t)
+        {
+            if (t?.Id == null) return false;
+            double s = t.Set;
+            if (s >= 300089 && s <= 300112 || s >= 30031 && s <= 30034) return true;
+            if (s >= 200000 && s < 2200000)
+            {
+                long v = (long)s; int r = (int)(v / 100000), b = (int)(v / 10000 % 10), d = (int)(v / 100 % 10);
+                if ((b == 5 || b == 7) && v % 100 == 1 && d >= 1 && d <= 4 && System.Array.IndexOf(TK_ROUTES, r) >= 0) return true;
+            }
+            int u = t.Id.IndexOf('_'); if (u <= 0 || !int.TryParse(t.Id.Substring(0, u), out var dd) || !int.TryParse(t.Id.Substring(u + 1), out var pp)) return false;
+            if ((dd == 100 || dd == 101 || dd == 103) && pp >= 91 && pp <= 98) return true;
+            return dd == 102 && (pp >= 36 && pp <= 40 || pp >= 30001 && pp <= 30012);
+        }
+
         /* ---------- Ải 2 Đại Viện (TKS ACT2) ---------- */
         /// <summary>Lời Tổng quản nội viện khi đội vào ải, và hai lựa chọn của đội trưởng</summary>
         public const string NOIQUAN_SAY = "Các vị đến thật không đúng lúc. Thiên Cương Du Long kiếm của trang chủ vừa biến mất, lại đúng lúc các vị bước vào đại viện...";

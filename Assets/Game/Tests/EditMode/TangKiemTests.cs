@@ -1,4 +1,5 @@
 // Phó bản Tàng Kiếm Sơn Trang ải 1 đến 3, lượt mỗi ngày (Data/TangKiem.cs, Sim/Game.Dungeon.cs; chủ dự án 22/12/2026)
+using System.Linq;
 using LacKiem.Bot;
 using LacKiem.Core;
 using LacKiem.Data;
@@ -385,6 +386,41 @@ namespace LacKiem.Tests
                     var t = Jx2Items.Get(TangKiem.HkTpl(d.Tpl, sx)); Assert.IsNotNull(t, d.Tpl); Assert.AreEqual(80, t.Lvl, 1e-9, t.Id);
                     StringAssert.Contains("Tàng Kiếm", t.Name + " " + t.Desc, t.Id); Assert.IsTrue(t.Sex == 0 || t.Sex == (sx == "nu" ? 2 : 1), t.Id);
                 }
+        }
+
+        /// <summary>Đồ Tàng Kiếm đúng mẫu server: đồ quý bộ tím (mức 60, từ cấp 70), rương tinh chế ra bộ 5x/7x của lưu phái, không còn rơi ngẫu nhiên</summary>
+        [Test]
+        public void DoTangKiemDungMau()
+        {
+            Assert.IsTrue(TangKiem.GoodOn(60, 70)); Assert.IsFalse(TangKiem.GoodOn(60, 69)); Assert.IsFalse(TangKiem.GoodOn(50, 90));
+            Assert.AreEqual("100_93", TangKiem.GoodTpl(2, "nu")); Assert.AreEqual("102_36", TangKiem.GoodTpl(3, "nu")); Assert.AreEqual("103_91", TangKiem.GoodTpl(4, "nam"));
+            Assert.AreEqual(250101, TangKiem.TkSet(2, 5, 1), 1e-9); Assert.AreEqual(2170301, TangKiem.TkSet(21, 7, 3), 1e-9);
+            Assert.AreEqual(14, TangKiem.TkRoute("daogia")); Assert.AreEqual(4, TangKiem.TkRoute("votong")); Assert.AreEqual(0, TangKiem.TkRoute(""));
+            if (!Jx2Items.LoadDefault()) Assert.Ignore("chưa có Jx2Data/items.tsv");
+            // Bộ tím: đúng tên server, cấp 70
+            var names = new[] { null, "Tổng Quản khố", "Tổng Quản Ngoại trang", "Tiểu Thư Giới Chỉ", "Trang Chủ mão", "Trưởng Lão Chỉ Hoàn" };
+            for (int st = 1; st <= 5; st++) foreach (var sx in new[] { "nam", "nu" })
+                {
+                    var t = Jx2Items.Get(TangKiem.GoodTpl(st, sx)); Assert.IsNotNull(t, st + sx); Assert.AreEqual(names[st], t.Name); Assert.AreEqual(70, t.Lvl, 1e-9);
+                    Assert.IsTrue(TangKiem.IsTkTpl(t), t.Id);
+                }
+            // Bộ 5x, 7x của mọi lưu phái cũ đủ năm ô, cấp 50, 70; Thiếu Lâm nữ vẫn ra dáng nam, Nga Mi nam ra dáng nữ
+            foreach (var r in TangKiem.TK_ROUTES)
+                foreach (var bac in new[] { 5, 7 })
+                {
+                    var ps = TangKiem.TkPieces(r, bac, "nu"); var slots = new System.Collections.Generic.HashSet<string>();
+                    foreach (var t in ps) { slots.Add(t.Slot); Assert.AreEqual(bac * 10, t.Lvl, 1e-9, t.Id); Assert.IsTrue(TangKiem.IsTkTpl(t), t.Id); }
+                    CollectionAssert.AreEquivalent(new[] { "helm", "armor", "pants", "ring", "weapon" }, slots.ToArray(), $"lưu phái {r} bậc {bac}");
+                    Assert.IsNotNull(Jx2Books.BranchOf(r));
+                }
+            // Không món Tàng Kiếm nào vào bể rơi ngẫu nhiên, ở mọi ô, mọi cấp; món thường vẫn còn
+            foreach (var sl in new[] { "helm", "armor", "pants", "ring", "weapon" })
+                foreach (var lv in new[] { 50.0, 70, 80, 90 })
+                {
+                    var c = Jx2Items.Candidates(sl, lv, null, "nam", null); Assert.Greater(c.Count, 0, sl + lv);
+                    foreach (var t in c) Assert.IsFalse(TangKiem.IsTkTpl(t), t.Id + " " + t.Name);
+                }
+            Assert.IsFalse(TangKiem.IsTkTpl(Jx2Items.Get("100_8055")), "Thiên Chi Viêm Đế không phải đồ Tàng Kiếm");
         }
     }
 }

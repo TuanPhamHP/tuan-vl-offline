@@ -381,17 +381,31 @@ namespace LacKiem.Runtime.UI
         List<GiftGroup> TkGifts(Game g)
         {
             double tier = TkTierOf(g); var r = new List<GiftGroup>();
+            // Rương tinh chế từ mức 50: áo của bộ Tàng Kiếm 5x (mức cao nhất, từ cấp 70: 7x) theo lưu phái người chơi (Game.GiveRuong)
             var stage = new GiftGroup { Title = "Qua mỗi ải", Note = "nhận hết" };
-            stage.Gifts.Add(XpGift(0)); stage.Gifts.Add(GearGift(g, TopTpl(g, "armor", tier), TangKiem.RUONG_Q, "Qua mỗi ải"));
+            int route = tier >= TangKiem.RUONG_5X_TIER ? TangKiem.TkRoute(g.C.Branch) : 0;
+            var tk = TangKiem.TkPieces(route, tier >= TangKiem.TIERS[TangKiem.TIERS.Length - 1] && g.C.Lvl >= TangKiem.RUONG_7X_LVL ? 7 : 5, g.C.Gender);
+            var tkArmor = tk.Find(t => t.Slot == "armor");
+            stage.Gifts.Add(XpGift(0)); stage.Gifts.Add(GearGift(g, tkArmor ?? TopTpl(g, "armor", tier), TangKiem.RUONG_Q, "Qua mỗi ải"));
             r.Add(stage);
+            // Đồ quý của trùm: mức cao nhất, người chơi từ cấp 70 là đúng mẫu bộ tím từng ải (Game.StageClear), còn lại món ngẫu nhiên theo ô
             var boss = new GiftGroup { Title = "Đồ quý của trùm", Note = "hiếm, theo ải" };
-            var slots = new List<string>();
-            foreach (var kv in TangKiem.BOSS_GOOD_SLOT) if (!slots.Contains(kv.Value)) slots.Add(kv.Value);
-            foreach (var sl in slots)
+            if (TangKiem.GoodOn(tier, g.C.Lvl))
             {
-                var who = new List<string>();
-                foreach (var kv in TangKiem.BOSS_GOOD_SLOT) if (kv.Value == sl && TangKiem.BOSS.TryGetValue(kv.Key, out var bid) && TangKiem.MOBS.TryGetValue(bid, out var bm)) who.Add(bm.Name);
-                boss.Gifts.Add(GearGift(g, TopTpl(g, sl, tier), 3, "Đồ quý của " + string.Join(", ", who)));
+                foreach (var kv in TangKiem.BOSS_GOOD_TPL)
+                    if (TangKiem.BOSS.TryGetValue(kv.Key, out var bid) && TangKiem.MOBS.TryGetValue(bid, out var bm))
+                        boss.Gifts.Add(GearGift(g, Jx2Items.Get(TangKiem.GoodTpl(kv.Key, g.C.Gender)), TangKiem.GOOD_Q, "Đồ quý của " + bm.Name));
+            }
+            else
+            {
+                var slots = new List<string>();
+                foreach (var kv in TangKiem.BOSS_GOOD_SLOT) if (!slots.Contains(kv.Value)) slots.Add(kv.Value);
+                foreach (var sl in slots)
+                {
+                    var who = new List<string>();
+                    foreach (var kv in TangKiem.BOSS_GOOD_SLOT) if (kv.Value == sl && TangKiem.BOSS.TryGetValue(kv.Key, out var bid) && TangKiem.MOBS.TryGetValue(bid, out var bm)) who.Add(bm.Name);
+                    boss.Gifts.Add(GearGift(g, TopTpl(g, sl, tier), 3, "Đồ quý của " + string.Join(", ", who)));
+                }
             }
             r.Add(boss);
             // Tàng Kiếm vàng của trùm ải 5 (Game.GiveHk): chỉ rơi ở mức cao nhất cho người chơi từ cấp TangKiem.HK_LVL, nên chỉ hiện ở mức đó

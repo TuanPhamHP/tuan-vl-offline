@@ -789,13 +789,16 @@ namespace LacKiem.Sim
             Log($"Qua ải {d.Stage} {TangKiem.STAGE_NAME[d.Stage]}! Được {Js.Num(xp)} kinh nghiệm.", "good");
             // Hộp Quà Sự Kiện (Game.SuKienThang.cs, ksg_system_listener.lua)
             SktGive(SuKienThang.SRC_DUN, "Qua ải " + TangKiem.STAGE_NAME[d.Stage]);
-            // Đồ quý của boss, rồi Rương tinh chế: trang bị đúng phái của người chơi
-            if (DunRng.Chance(TangKiem.BossGoodP(d.Lvl))) GiveDunItem(d, 3, TangKiem.BOSS_GOOD_SLOT[d.Stage], "Đồ quý của " + TangKiem.MOBS[TangKiem.BOSS[d.Stage]].Name);
+            // Đồ quý của boss: mức cao nhất và người chơi từ cấp 70 thì đúng mẫu bộ tím của server (TangKiem.GoodTpl), còn lại món ngẫu nhiên phẩm 3
+            // theo ô như trước; rồi Rương tinh chế
+            string good = "Đồ quý của " + TangKiem.MOBS[TangKiem.BOSS[d.Stage]].Name;
+            if (TangKiem.GoodOn(d.Lvl, C.Lvl)) { if (DunRng.Chance(TangKiem.BossGoodP(C.Lvl))) GiveTkTpl(Jx2Items.Get(TangKiem.GoodTpl(d.Stage, C.Gender)), TangKiem.GOOD_Q, good); }
+            else if (DunRng.Chance(TangKiem.BossGoodP(d.Lvl))) GiveDunItem(d, 3, TangKiem.BOSS_GOOD_SLOT[d.Stage], good);
             // Tàng Kiếm vàng của trùm ải 5 (mức cao nhất, người chơi từ cấp 80): quay một lần, trúng tối đa một món; ngoài điều kiện thì không quay
             // nên chuỗi DunRng không đổi
             if (TangKiem.HkOn(d.Stage, d.Lvl, C.Lvl)) { var hk = TangKiem.HkRoll(DunRng.Next(), C.Lvl); if (hk != null) GiveHk(TangKiem.HkTpl(hk, C.Gender)); }
-            GiveDunItem(d, TangKiem.RUONG_Q, null, "Rương tinh chế");
-            if (DunRng.Chance(TangKiem.RUONG_P2)) GiveDunItem(d, TangKiem.RUONG_Q, null, "Rương tinh chế");
+            GiveRuong(d);
+            if (DunRng.Chance(TangKiem.RUONG_P2)) GiveRuong(d);
             Log(more ? $"Chọn \"Sang ải {d.Stage + 1}\" (hoặc gõ \"tiếp\") để vào {TangKiem.STAGE_NAME[d.Stage + 1]}; sau {Js.Num(TangKiem.NEXT_WAIT)} giây không chọn thì cả đội về thành."
                      : $"Các ải sau chưa mở. Cả đội sẽ về thành sau {Js.Num(TangKiem.DONE_WAIT)} giây (gõ \"ra\" để về ngay).", "info");
             Emit(new QuestEvent()); Rev++;
@@ -808,6 +811,33 @@ namespace LacKiem.Sim
             slot = slot ?? Items.SLOTS[(int)DunRng.Int(0, Items.SLOTS.Length - 1)];
             var wts = slot == "weapon" ? Chars.WeaponTypesOf(C) : null;
             var it = NewItem(DunRng, C.NextId++, C.Sect, d.Lvl, q, slot, null, wts != null && wts.Count > 0 ? wts[0] : null); C.Bag.Add(it);
+            Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q }); Log($"{from}: nhận được {Items.ItemName(it)}.", "good");
+        }
+
+        /// <summary>
+        /// Rương tinh chế: từ mức TangKiem.RUONG_5X_TIER một món bộ Tàng Kiếm 5x của lưu phái người chơi (mức cao nhất, từ cấp RUONG_7X_LVL: 7x), ô
+        /// ngẫu nhiên trong các ô của bộ, vũ khí đúng loại của nhánh khi bộ có hai loại (Thiếu Lâm tục gia: Đao, Côn); không có bộ thì món ngẫu nhiên
+        /// </summary>
+        void GiveRuong(DungeonState d)
+        {
+            int route = d.Lvl >= TangKiem.RUONG_5X_TIER ? TangKiem.TkRoute(C.Branch) : 0;
+            int bac = d.Lvl >= TangKiem.TIERS[TangKiem.TIERS.Length - 1] && C.Lvl >= TangKiem.RUONG_7X_LVL ? 7 : 5;
+            var ps = TangKiem.TkPieces(route, bac, C.Gender);
+            if (ps.Count == 0) { GiveDunItem(d, TangKiem.RUONG_Q, null, "Rương tinh chế"); return; }
+            var slots = new List<string>(); foreach (var t in ps) if (!slots.Contains(t.Slot)) slots.Add(t.Slot);
+            string slot = slots[(int)DunRng.Int(0, slots.Count - 1)];
+            var wts = Chars.WeaponTypesOf(C); ItemTpl pick = null;
+            bool Fit(ItemTpl t) { for (int i = 0; i < wts.Count; i++) if (wts[i] == t.WType) return true; return false; }
+            foreach (var t in ps) if (t.Slot == slot && (pick == null || slot == "weapon" && Fit(t) && !Fit(pick))) pick = t;
+            GiveTkTpl(pick, TangKiem.RUONG_Q, "Rương tinh chế");
+        }
+
+        /// <summary>Một món đúng mẫu Tàng Kiếm (đồ quý boss, rương tinh chế) phẩm q vào túi; túi đầy thì báo mất</summary>
+        void GiveTkTpl(ItemTpl t, double q, string from)
+        {
+            if (t == null) return;
+            if (Chars.BagFull(C)) { Log($"{from}: túi đã đầy, không nhận được {t.Name}.", "bad"); return; }
+            var it = Items.FromTpl(t, C.NextId++, C.Sect); it.Q = q; C.Bag.Add(it);
             Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q }); Log($"{from}: nhận được {Items.ItemName(it)}.", "good");
         }
 

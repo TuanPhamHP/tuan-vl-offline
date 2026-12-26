@@ -139,7 +139,7 @@ namespace LacKiem.Data
             int s = sex == "nu" ? 2 : 1;
             // Nền chiến đấu JX2: món mang đúng chỉ số của mẫu, nên bỏ các mẫu đặc biệt cấp yêu cầu thấp mà chỉ số cao bất thường (vũ khí sư
             // môn, hoạt động: K vượt K_DROP so với trung vị cùng ô, cùng cấp); không còn mẫu nào thì lấy cả các mẫu đó. Trang bị theo bộ (sư
-            // môn, chiến trường) không bao giờ rơi ngẫu nhiên, chỉ có qua nguồn riêng (server)
+            // môn, chiến trường) và đồ Tàng Kiếm (TangKiem.IsTkTpl) không bao giờ rơi ngẫu nhiên, chỉ có qua nguồn riêng (server)
             for (int pass = 0; pass < 2; pass++)
             {
                 double kmax = pass == 0 ? K_DROP : double.MaxValue, top = -1;
@@ -155,6 +155,6 @@ namespace LacKiem.Data
         /// <summary>Độ rộng nhóm cấp khi chọn mẫu: món ra là mẫu có cấp yêu cầu trong khoảng [cao nhất − WINDOW, cao nhất]</summary>
         public const double WINDOW = 5;
         static bool Fits(ItemTpl t, double lvl, string wtype, int sex, string branch) =>
-            t.Line == null && t.Lvl <= Math.Max(1, lvl) && (wtype == null || t.WType == wtype) && (t.Sex == 0 || t.Sex == sex) && (t.Branch == null || t.Branch == branch);
+            t.Line == null && !TangKiem.IsTkTpl(t) && t.Lvl <= Math.Max(1, lvl) && (wtype == null || t.WType == wtype) && (t.Sex == 0 || t.Sex == sex) && (t.Branch == null || t.Branch == branch);
     }
 }
