@@ -43,6 +43,11 @@ namespace LacKiem.Runtime
         bool dragging, shown;
         string sect;
         Look look;
+        /// <summary>
+        /// Look thử áo (Tủ áo, docs/thiet-ke/thoi-trang.md mục 15 vòng T8): khác null thì chân dung mặc theo Look này thay cho Look của người
+        /// chơi (ngoại trang đang xem đặt vào ô của nó); bảng Tủ áo đặt khi chọn món, xóa khi đóng. Chỉ là hình, không đổi state
+        /// </summary>
+        public static Look TryLook;
 
         // Binh khí bay giản lược
         Transform wpn; MeshFilter wpnMf; MeshRenderer wpnR; Material wpnMat; Mesh wpnMesh; string wpnKey;
@@ -135,10 +140,11 @@ namespace LacKiem.Runtime
             string wt = g.C.Equip?["weapon"]?.WeaponType;
             if (standRole == null || wt != standWt) { standWt = wt; standRole = HeroMotion.StandRole(wt, body); }
             body.Animate(dt, standRole, 1, false);
-            body.Hanfu?.Sync(a.Look, sect);
-            body.Gear?.Sync(a.Look);
-            body.SyncOutfit(a.Look);
-            if (!ReferenceEquals(a.Look, look)) { look = a.Look; SetLayer(); }
+            var lk = TryLook ?? a.Look;
+            body.Hanfu?.Sync(lk, sect);
+            body.Gear?.Sync(lk);
+            body.SyncOutfit(lk);
+            if (!ReferenceEquals(lk, look)) { look = lk; SetLayer(); }
             Weapon(g);
             Frame();
         }

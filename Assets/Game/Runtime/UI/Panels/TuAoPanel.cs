@@ -115,10 +115,12 @@ namespace LacKiem.Runtime.UI
             }
             cols.Add(list);
             var st = sel != null ? Jx2Items.Get(sel) : null;
+            if (st == null) tryT = null;
             if (st != null)
             {
                 if (previewT != sel) { preview = ThoiTrang.Preview(st); previewT = sel; }
                 var cur = c.Equip[st.Slot];
+                cols.Add(TryOn(g, st));
                 cols.Add(GearUi.Card(g, preview, "Xem trước", false, cur != null, cur, null, 300));
             }
             Body.Add(cols);
