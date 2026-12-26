@@ -9,7 +9,8 @@ using LacKiem.Data;
 namespace LacKiem.Sim
 {
     /// <summary>Trận đang đấu (không lưu): mức, đấu thủ, giây còn lại; Over khác null là trận đã ngã ngũ, chờ kết toán ở đầu nhịp sau</summary>
-    public class DuelState
+    /// <remarks>Thân của đấu thủ (khinh công, bình, đếm lượt ra đòn) nằm ở PkBody, bộ não chung đọc qua PkMind.Body</remarks>
+    public class DuelState : PkBody
     {
         public int Tier;
         public double MobId, T;
@@ -17,24 +18,16 @@ namespace LacKiem.Sim
         public double Wait;
         /// <summary>Phái, tên và biệt hiệu của đấu thủ (ArenaText.FIGHTERS)</summary>
         public string Sect, Name, Nick;
-        /// <summary>Bộ chiêu của đấu thủ (đúng cấp chiêu), hồi chiêu từng chiêu, chiêu đang niệm và chỗ nhắm lúc bắt đầu niệm</summary>
-        public List<SkillDef> Kit; public JsMap<double> Cds; public SkillDef Pend; public double PendX, PendY;
+        /// <summary>Bộ chiêu của đấu thủ (đúng cấp chiêu), hồi chiêu từng chiêu</summary>
+        public List<SkillDef> Kit; public JsMap<double> Cds;
         /// <summary>null | "win" | "ko" (hết máu) | "time" (hết giờ) | "quit" (bỏ cuộc) | "left" (rời chỗ đấu)</summary>
         public string Over;
-        /// <summary>Số bình sinh lực mỗi bên đã uống trong trận (tối đa Arena.POTS); bậc bình và hồi bình của đấu thủ (−1 là không có)</summary>
-        public int Pots, FoePots; public int FoePotT = -1; public double FoePotCd;
+        /// <summary>Số bình sinh lực người chơi đã uống trong trận (tối đa Arena.POTS); bình của đấu thủ ở PkBody</summary>
+        public int Pots;
         /// <summary>Nhánh của đấu thủ; nhân vật để vẽ như người chơi (phái, nhánh, giới tính, đồ, ngoại trang) bằng Hero3D</summary>
         public string Branch; public Char Char;
-        /// <summary>Số lần ra đòn và chiêu vừa ra (renderer so số lần để phát động tác như bot giang hồ)</summary>
-        public int CastN; public string CastId;
-        /// <summary>Cú khinh công đang bay (null là không nhảy), giây giãn cách còn lại, thể lực khinh công (ArenaAi.STAMINA)</summary>
-        public Game.LeapRun Leap; public double LeapCd, Stamina;
-        /// <summary>Bậc bình nội lực (−1 là không có) và hồi bình nội lực của đấu thủ</summary>
-        public int FoeMpT = -1; public double FoeMpCd;
         /// <summary>Câu vừa nói (bong bóng trên đầu), giây còn hiện; mọi câu đã nói trong trận</summary>
         public string Bubble; public double BubbleT; public List<DuelTalk> Talks = new List<DuelTalk>();
-        /// <summary>Đếm cho đo đạc: số lần khinh công, số lần bắt đầu né</summary>
-        public int Leaps, Dodges;
     }
 
     /// <summary>Kết quả trận vừa xong, để giao diện hiện bảng kết quả</summary>
@@ -191,31 +184,13 @@ namespace LacKiem.Sim
         }
 
         /// <summary>
-        /// Bộ chiêu của đấu thủ: chiêu chủ động của nhánh (DuelState.Branch) mà cấp của nó đã mở, lấy số liệu đúng cấp chiêu. Bỏ bị động, gọi
-        /// thú, vận tụ khí, trận bật tắt, tường kiếm, bẫy (chưa có bản đánh người chơi); vũ đạo, cầm khúc như bot giang hồ: không ngồi giữ
-        /// người, tối đa 8 nhịp
+        /// Bộ chiêu của đấu thủ: chiêu chủ động của nhánh (DuelState.Branch) theo cấp chiêu nhân vật đấu thủ đã học (bộ chung PkKit của
+        /// Game.Pk.Brain.cs)
         /// </summary>
         List<SkillDef> FoeSkills(Actor m)
         {
             var d = Duel; if (d.Kit != null) return d.Kit;
-            var km = PkOf(m) ?? dm; km?.Lv.Clear(); var c = d.Char; string branch = d.Branch; if (string.IsNullOrEmpty(branch)) { var bs = Skills.BranchesOf(d.Sect); branch = bs.Count > 0 ? bs[0].Id : null; }
-            var kit = new List<SkillDef>(); var all = new List<SkillDef>(Skills.Of(d.Sect, branch)); all.AddRange(Skills.BookOf(d.Sect, branch));
-            foreach (var s in all)
-            {
-                // Cấp chiêu là cấp nhân vật đấu thủ đã học (Chars.BuildFighter: theo cấp mở, chiêu yêu cầu, chủ lực trước, thành sách trấn phái, mật tịch)
-                double lv = c != null ? c.Skills[s.Id] : FoeSkillLv(s, m.Lvl); if (!(lv > 0)) continue;
-                if (s.Kind == "passive") continue;
-                // Tụ khí (Võ Tông) và bẫy (Đường Môn) có bản đấu thủ (Game.Duel.Kit.cs); trận bật tắt và tường kiếm chưa có
-                // Trận bật tắt, khúc đàn ngồi tấu, tàng hình hai bước có bản của bộ não chung (Game.Pk.Song.cs); tường kiếm chưa có (không chiêu nào dùng)
-                if (s.Wall.HasValue) continue;
-                var sd = Skills.At(s, lv); if (km != null) km.Lv[s.Id] = lv;
-                // Yếu quyết khảm trên mật tịch của đấu thủ sửa số liệu chiêu như SkillAt của người chơi (FoeJue)
-                if (km != null && km.JueMods.TryGetValue(s.Id, out var jm)) sd = JueApply(sd, jm);
-                // Vũ đạo không ngồi (Thúy Yên) như bot giang hồ: không giữ người, tối đa 8 nhịp; cầm khúc ngồi tấu thì giữ như người chơi
-                if (sd.Dance && !sd.Sit && sd.Kind != "buff") { sd = sd.CloneDef(); sd.Dance = false; if (Tr(sd.Ticks)) sd.Ticks = Math.Min(sd.Ticks.Value, 8); }
-                kit.Add(sd);
-            }
-            return d.Kit = kit;
+            return d.Kit = PkKit(PkOf(m) ?? dm, d.Char, d.Sect, d.Branch, m.Lvl);
         }
 
         /// <summary>
@@ -270,7 +245,7 @@ namespace LacKiem.Sim
             // Chiêu kiểu cũ (phái chưa làm lại): hệ số theo tầng chiêu như Resolve
             var p = tgt ?? Player; double co = Skills.IsNew(sd) ? sd.Coef : Skills.SkillCoef(sd, FoeSkillLv(sd, m.Lvl));
             // Bẫy của đấu thủ lôi đài: đặt như người chơi (PlaceTrap, trong tầm đặt bẫy về phía chỗ nhắm), kích lên người chơi
-            if (sd.Trap) { if (Duel != null && m.Id == Duel.MobId) PlaceTrap(m, sd, co, true, tx, ty, false); return; }
+            if (sd.Trap) { if ((Duel != null && m.Id == Duel.MobId) || PkOf(m) != null) PlaceTrap(m, sd, co, true, tx, ty, false); return; }
             // Gọi thú, cầm khúc ngồi tấu, trận bật tắt của người chơi ảo có bộ não chung (Game.Pk.Kit.cs, Game.Pk.Song.cs)
             var pkm = PkOf(m);
             if (sd.Kind == "summon") { if (pkm != null) PkSummon(m, pkm, sd, co, p); return; }

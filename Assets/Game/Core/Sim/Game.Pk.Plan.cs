@@ -1,7 +1,7 @@
 // Kế đánh theo nhánh của người chơi ảo đang PK (bộ não chung PkMind, docs/thiet-ke/pk-ai.md mục 3; dữ liệu ở Data/PkPlan.cs). Mỗi nhịp được
 // chọn chiêu: đang theo chuỗi thì làm bước kế (đủ điều kiện, dùng được), bước có Land thì chờ khống chế dính mới đi tiếp (trượt thì bỏ chuỗi),
 // bước chưa hồi xong thì chờ tối đa Wait giây; không có chuỗi thì mở chuỗi đầu tiên hợp đối thủ, hợp điều kiện. Không có bước nào làm được
-// thì trả null để phần chấm điểm chiêu chung của hoạt động lo (Game.Duel.Brain.cs DuelPick).
+// thì trả null để phần chấm điểm chiêu chung của bộ não lo (Game.Pk.Brain.cs PkPick).
 using System;
 using System.Globalization;
 using LacKiem.Core;
@@ -11,12 +11,18 @@ namespace LacKiem.Sim
 {
     public partial class Game
     {
-        /// <summary>Tầm đòn thường của đối thủ t (người chơi: chiêu không hồi chiêu xa nhất đã học; người chơi ảo: đòn thường của bộ nó)</summary>
+        /// <summary>
+        /// Tầm đòn thường của đối thủ t (người chơi: chiêu không hồi chiêu xa nhất đã học; người chơi ảo: đòn thường của nhánh nó; đồng đội: đòn
+        /// không hồi chiêu xa nhất trong bộ của nó)
+        /// </summary>
         double PkReachOf(Actor t)
         {
             if (t == Player) return PlayerReach();
-            var k = PkOf(t); if (k?.Char == null) return 1.5;
-            var b = Skills.Basic(k.Char.Sect, k.Char.Branch); return b == null ? 1.5 : Math.Min(6, Math.Max(1.5, b.Range));
+            var k = PkOf(t);
+            if (k?.Char != null) { var b = Skills.Basic(k.Char.Sect, k.Char.Branch); return b == null ? 1.5 : Math.Min(6, Math.Max(1.5, b.Range)); }
+            var kit = PkKitOf(t); if (kit == null) return 1.5;
+            double r = 1.5; foreach (var sk in kit) if (!Tr(sk.Cd) && sk.Coef > 0 && sk.Kind != "passive") r = Math.Max(r, sk.Range);
+            return Math.Min(r, 6);
         }
 
         /// <summary>Điều kiện của kế đánh (PkStep.If, PkChain.If): các mục cách bằng dấu phẩy, đều phải đúng</summary>

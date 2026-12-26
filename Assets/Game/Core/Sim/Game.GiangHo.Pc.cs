@@ -52,6 +52,18 @@ namespace LacKiem.Sim
             public double KsAt, KsCdUntil;
             /// <summary>Vòng 8: đang hôi trái cây người chơi (luật kẻ hôi trái, Game.Plant.cs); đang ra thu cây của mình</summary>
             public Robber Rob; public GhTree Tree;
+            /// <summary>
+            /// PK vòng B (Game.GiangHo.DoSat.cs): bộ chiêu đánh quái và bộ chiêu PK đầy đủ của nhân vật dựng như người chơi (Kit trỏ tới một trong
+            /// hai), hạng đồ (FighterBuild.TIERS), lực chiến lúc dựng
+            /// </summary>
+            public List<SkillDef> FarmKit, PkKit; public int Tier; public double Pow;
+            /// <summary>
+            /// Đồ sát: lúc cân nhắc gây sự lần sau; đang chạy trốn tới lúc nào, chạy về đâu; bot gọi mình tới đánh hội đồng; lúc vào giao chiến;
+            /// lúc được nói câu kế. Lúc được gây sự lại, nuôi thù nằm ở DsMem theo bot (giữ qua lần hiện thân sau)
+            /// </summary>
+            public double DsAt, FleeUntil; public Pt FleeTo; public GhLive CalledBy; public double FightAt, TalkAt;
+            /// <summary>Trí nhớ đồ sát của bot này (Game.DsMemOf)</summary>
+            public DsMem Mem;
         }
         readonly Dictionary<double, PcState> pcs = new Dictionary<double, PcState>();
         /// <summary>Sát thương người chơi và bot gây lên từng con quái (để biết ai cướp quái của ai); chỉ ghi khi có bot hiện thân</summary>
@@ -66,7 +78,7 @@ namespace LacKiem.Sim
         public GhDef PcDef(Actor a) => pcs.TryGetValue(a.Id, out var s) ? s.G.Def : OffDefOf(a);
 
         /// <summary>Bỏ mọi bot hiện thân (đổi map, vào lôi đài, phó bản, Thử võ công)</summary>
-        void PcClear() { foreach (var a in Pcs) PkForget(a); Pcs.Clear(); pcs.Clear(); ks.Clear(); }
+        void PcClear() { foreach (var a in Pcs) { PkForget(a); PkDrop(a); } Pcs.Clear(); pcs.Clear(); ks.Clear(); }
 
         /// <summary>
         /// Mỗi lần tầng thế giới cập nhật: bot online đang ở map này thì hiện thân (giữ con đang có trước, rồi theo thứ tự dàn), tới trần
@@ -80,7 +92,7 @@ namespace LacKiem.Sim
             {
                 var a = Pcs[i]; var s = pcs[a.Id];
                 bool keep = s.G.On && s.G.S.Map == here && (a.Hp > 0 || s.Down > 0) && Dist(a.X, a.Y, p.X, p.Y) < GiangHo.PC_FAR && i < GhViewCap && !GhInParty(s.G);
-                if (!keep) { if (s.Rob?.Carry != null) Log($"{s.G.Def.Name} đã ôm mất một trái.", "bad"); PkForget(a); Pcs.RemoveAt(i); pcs.Remove(a.Id); }
+                if (!keep) { if (s.Rob?.Carry != null) Log($"{s.G.Def.Name} đã ôm mất một trái.", "bad"); PkForget(a); PkDrop(a); Pcs.RemoveAt(i); pcs.Remove(a.Id); }
             }
             if (Pcs.Count >= GhViewCap) return;
             // Sạp đang bày ở map này hiện trước (người chơi tới mua được), tối đa STALL_VIEW phần trần để còn chỗ cho người đi lại, rồi tới người khác
@@ -105,7 +117,11 @@ namespace LacKiem.Sim
             // Người của đám đông boss thế giới hiện thân quanh boss (Game.WorldBoss.Crowd.cs)
             var at = fixedAt ?? WbSpotFor(g) ?? (g.Stall ? StallSpot(d) : PcSpot(lv, out _, out _)); if (at == null) return;
             double ax = at.X, ay = at.Y; if (!g.Stall) PcSpot(lv, out ax, out ay, at);
-            var kit = new List<SkillDef>(); var c = PcChar(d, lv, kit);
+            // Bot đã bái sư là nhân vật đầy đủ như người chơi cùng cấp (đồ bộ sư môn, tiềm năng theo build, chiêu chủ lực luyện trước, mật tịch theo
+            // hạng; Chars.BuildFighter như đấu thủ lôi đài, chủ dự án 26/12/2026); Tân Thủ giữ cách dựng cũ
+            var kit = new List<SkillDef>(); int tier = GhTier(g); bool fighter = lv >= Skills.SECT_JOIN_LVL && !string.IsNullOrEmpty(d.Branch);
+            var c = fighter ? GhFighter(g, lv, tier) : PcChar(d, lv, kit);
+            if (fighter) kit = PcFarmKit(c);
             var st = Chars.CalcStats(c);
             var a = new Actor
             {
@@ -113,7 +129,50 @@ namespace LacKiem.Sim
                 Hp = st.HpMax, Mp = st.MpMax, St = st, Buffs = new List<Buff>(), State = "idle", StateT = 0, CastDur = 0, Path = new List<Pt>(), Target = 0, Look = Chars.LookOf(c),
             };
             if (g.Stall) a.Dir = 1.57;
-            Pcs.Add(a); pcs[a.Id] = new PcState { G = g, C = c, Kit = kit, Ax = ax, Ay = ay, Idle = GhNext() * 6 };
+            var ps = new PcState { G = g, C = c, Kit = kit, FarmKit = kit, Tier = tier, Ax = ax, Ay = ay, Idle = GhNext() * 6 };
+            if (fighter)
+            {
+                // Bộ não PK chung gắn từ lúc hiện thân: yếu quyết của mật tịch theo hạng sửa chiêu, chỉ số; dòng kích hoạt của đồ đang mặc
+                var k = PkNew(a, c); PkJue(k, c, st, tier); PkProcsBuild(k, c); a.Hp = st.HpMax; a.Mp = st.MpMax;
+                ps.PkKit = PkKit(k, c, c.Sect, c.Branch, lv); ps.Pow = Chars.Power(st, lv, Skills.DmgOf(c.Sect, c.Branch));
+            }
+            Pcs.Add(a); pcs[a.Id] = ps;
+        }
+
+        /// <summary>
+        /// Hạng đồ của bot giang hồ (FighterBuild.TIERS) [Đ]: quỹ giang hồ đã nâng đồ hai bậc hay cường hóa từ 6 là hạng cao nhất (như người chơi
+        /// chịu chơi), nâng một bậc hay rất chăm cày là hạng giữa, còn lại như người mới
+        /// </summary>
+        int GhTier(GhLive g)
+        {
+            var gs = g.S; double gear = gs?.Gear ?? 0, plus = gs?.Plus ?? 0;
+            return gear >= 2 || plus >= 6 ? 2 : gear >= 1 || g.Def.Grind >= DoSat.GRIND_TIER ? 1 : 0;
+        }
+
+        /// <summary>Nhân vật đầy đủ của bot (Chars.BuildFighter) ở cấp lv, hạng tier; cường hóa của quỹ giang hồ (GhBot.Plus) cao hơn thì giữ theo quỹ</summary>
+        Char GhFighter(GhLive g, double lv, int tier)
+        {
+            var d = g.Def;
+            var c = Chars.BuildFighter(new FighterSpec { Name = d.Name, Gender = d.Female ? "nu" : "nam", Sect = d.Sect, Branch = d.Branch, Lvl = lv, Tier = tier, Epoch = C.Epoch, Seed = GiangHo.Mix(GiangHo.Hash(d.Id), (uint)lv) });
+            double plus = g.S?.Plus ?? 0;
+            if (plus > 0) foreach (var sl in Items.SLOTS) { var it = c.Equip[sl]; if (it != null && it.Plus < plus) it.Plus = Math.Min(Items.PLUS_MAX, plus); }
+            return c;
+        }
+
+        /// <summary>Bộ chiêu đánh quái của nhân vật c như PcChar: bỏ bị động, gọi thú, hồi máu, tụ khí, trận, bẫy, tường; vũ đạo, cầm khúc không giữ người, tối đa 8 nhịp</summary>
+        static List<SkillDef> PcFarmKit(Char c)
+        {
+            var kit = new List<SkillDef>(); var all = new List<SkillDef>(Skills.Of(c.Sect, c.Branch)); all.AddRange(Skills.BookOf(c.Sect, c.Branch));
+            foreach (var s in all)
+            {
+                double sl = c.Skills[s.Id]; if (!(sl > 0)) continue;
+                if (s.Kind == "passive" || s.Kind == "summon" || s.Kind == "heal" || s.Gather || s.Toggle || s.Trap || s.Wall.HasValue) continue;
+                var sd = Skills.At(s, sl);
+                if (sd.Dance) { sd = sd.CloneDef(); sd.Dance = false; if (Tr(sd.Ticks)) sd.Ticks = Math.Min(sd.Ticks.Value, 8); }
+                if (sd.Stealth.HasValue) continue;
+                kit.Add(sd);
+            }
+            return kit;
         }
 
         /// <summary>
@@ -284,8 +343,10 @@ namespace LacKiem.Sim
             foreach (var a in Pcs.ToArray())
             {
                 var s = pcs[a.Id];
-                CdTick(s.Cds, CastHold(a), dt);
-                s.Think -= dt; s.PotCd -= dt; s.Quiet += dt; s.Idle -= dt; if (s.BubbleT > 0) s.BubbleT -= dt;
+                // Bot có bộ não PK chung đang giao chiến (Game.GiangHo.DoSat.cs): hồi chiêu, nghĩ, bình, khinh công do PkAlways lo như đấu thủ lôi đài
+                var km = DsBrain(a, s);
+                if (km == null) { CdTick(s.Cds, CastHold(a), dt); s.Think -= dt; s.PotCd -= dt; }
+                s.Quiet += dt; s.Idle -= dt; if (s.BubbleT > 0) s.BubbleT -= dt;
                 // Gục: nằm một lúc rồi về thành hồi sinh (biến khỏi map), có khi lên kênh Thế giới than
                 if (a.Hp <= 0)
                 {
@@ -297,13 +358,16 @@ namespace LacKiem.Sim
                         PkStop(a, s);
                     }
                     s.Down -= dt;
-                    if (s.Down <= 0) { s.G.S.Map = World.HubOf(Map.Def.Id) ?? World.HOME; s.G.Act = "thanh"; s.G.Stall = false; PkForget(a); Pcs.Remove(a); pcs.Remove(a.Id); }
+                    if (s.Down <= 0) { s.G.S.Map = World.HubOf(Map.Def.Id) ?? World.HOME; s.G.Act = "thanh"; s.G.Stall = false; PkForget(a); PkDrop(a); Pcs.Remove(a); pcs.Remove(a.Id); }
                     continue;
                 }
                 TickBuffs(a, dt); if (a.Hp <= 0) continue;
+                // Việc không tốn lượt của bộ não (kể cả lúc bị choáng): hồi chiêu, máu, nội lực, bình, quan sát người chơi, thú, khúc đàn, trận
+                if (km != null) { PkAlways(a, km, s, Player, dt); PkPetsTick(km, Player, dt); PkSongTick(a, km, Player, dt); PkToggleTick(a, dt); if (a.Hp <= 0) continue; }
                 if (HasStun(a)) { if (a.State == "cast") { a.State = "idle"; s.Pend = null; } continue; }
                 // Đang hôi trái cây người chơi: chỉ chạy theo luật kẻ hôi trái
                 if (s.Rob != null) { PcRob(a, s, dt); continue; }
+                if (km != null) { DsTick(a, km, s, dt); continue; }
                 if (s.Quiet > 5) { a.Hp = Math.Min(a.St.HpMax, a.Hp + a.St.HpMax * Bots.OUT_REGEN * dt); a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpMax * Bots.OUT_REGEN * dt); }
                 else a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpRegen * dt);
                 bool pvp = s.Hostile || s.Engaged;
@@ -323,15 +387,10 @@ namespace LacKiem.Sim
                     if (a.StateT < a.CastDur) continue; a.State = "idle"; a.StateT = 0;
                     s.Think = s.Hostile && HeldLeft(Player) > 0.3 ? Bots.THINK * 0.3 : Bots.THINK * (0.8 + GhNext() * 0.8);
                 }
-                // PK: bot mà chế độ cho phép đánh người chơi (PkWants) thì lao vào; đang giao chiến thì đánh người chơi thay vì đánh quái
-                if (!s.Hostile && PkWants(a, s))
-                {
-                    s.Hostile = true; s.Engaged = true; s.Provoked = true; s.PvpPots = 0; PkSync();
-                    if (GhChatK > 0) GhSay(s.G, "ln", s.G.S.Fr <= GiangHo.PK_REVENGE_FR ? "pk_bao_thu" : "pk_gay", 0.3, null, true);
-                    // Bị đánh trước thì chế độ nào cũng đánh trả được (bot vào Mobs ở PkSync): báo tối đa PK_HINT_S giây một lần
-                    if (ghClock >= pkHintAt) { pkHintAt = ghClock + GiangHo.PK_HINT_S; Log($"{s.G.Def.Name} ({PkModeName(BotPkMode(s.G.Def))}) đang đánh bạn, đánh trả được.", "bad"); }
-                }
-                if (s.Hostile) { PcFight(a, s, dt); continue; }
+                // PK: bot mà chế độ cho phép đánh người chơi (PkWants) thì lao vào; đang giao chiến thì đánh người chơi thay vì đánh quái. Bot dựng
+                // như người chơi (có bộ não chung) chọn lúc gây sự, gọi đồng bọn (DsEngage); bot cũ đánh bằng PcFight như trước
+                if (!s.Hostile && PkWants(a, s)) PkEngage(a, s);
+                if (s.Hostile) { if (DsBrain(a, s) is PkMind k2) DsTick(a, k2, s, dt); else PcFight(a, s, dt); continue; }
                 // Boss thế giới đã gục: người của đám đông chạy tới hộp, dạo quanh xác
                 if (WbPcTick(a, s, dt)) continue;
                 if (s.Tree != null && Map.Def.Town == true) { PcHarvest(a, s, dt); continue; }

@@ -55,7 +55,7 @@ namespace LacKiem.Tests
         public void DanhXaGiuTamKhiBiApSat()
         {
             // Đấu thủ Võ Đang Đạo Gia (đánh xa) gặp người chơi chỉ đánh tay không cận chiến (Tân Thủ): người chơi cứ áp sát tới cạnh, đấu thủ
-            // phải lùi, khinh công ra xa phần lớn thời gian (gặp người chơi đánh xa thì không cần lùi, xem FoeMove)
+            // phải lùi, khinh công ra xa phần lớn thời gian (gặp người chơi đánh xa thì không cần lùi, xem PkMove)
             double far = 0, n = 0;
             for (int seed = 1; seed <= 3; seed++)
             {

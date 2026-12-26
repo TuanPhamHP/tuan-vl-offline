@@ -908,6 +908,8 @@ namespace LacKiem.Sim
             // Chiêu đánh mục tiêu cao cấp hơn: phần sát thương chỉ có hiệu lực theo xác suất chênh cấp của JX2 (đòn vẫn trúng, không trừ máu)
             if (sd != null && src.Kind != "mob" && dst.Lvl > src.Lvl && !lvRng.Chance(Math.Max(0, 1 - Jx2Combat.LVL_PROB * (dst.Lvl - src.Lvl)))) d = 0;
             ApplyDamage(dst, d, crit, src.Id, false);
+            // Người chơi ảo đang PK ghi sát thương đã gây, đã nhận (đồ sát ước thế trận theo nhịp mất máu hai bên, Game.GiangHo.DoSat.cs)
+            if (d > 0 && pkMinds.Count > 0) { if (PkOf(src) is PkMind ko && ko.Body != null) ko.DmgOut += d; if (PkOf(dst) is PkMind ki && ki.Body != null) ki.DmgIn += d; }
             if (d > 0 && dst.Hp > 0) Hurt(src, dst, sd);
             // Đang tấu cầm khúc mà trúng đòn: Skills.SONG_BREAK xác suất gãy khúc (luật JX2; RNG riêng songRng)
             if (dst == Player && d > 0 && Playing != null && songRng.Chance(Skills.SONG_BREAK)) { Log("Trúng đòn, khúc đàn bị ngắt.", "info"); StopSong(); }

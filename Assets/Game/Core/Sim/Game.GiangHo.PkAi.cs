@@ -29,10 +29,12 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Tầm ra đòn lên người chơi: chiêu quanh thân thì trong bán kính, tăng sức thì mọi chỗ</summary>
-        double PvpReach(SkillDef sk)
+        double PvpReach(SkillDef sk) => PvpReach(sk, Player);
+        /// <summary>Tầm ra đòn lên đối thủ t (người chơi, đồng đội, người chơi ảo khác)</summary>
+        static double PvpReach(SkillDef sk, Actor t)
         {
             bool nova = sk.Kind == "nova"; if (Skills.SelfCast(sk) && !nova) return 1e9;
-            return nova ? sk.Radius * 0.8 : sk.Range + Player.R * 0.6;
+            return nova ? sk.Radius * 0.8 : sk.Range + t.R * 0.6;
         }
 
         /// <summary>Đòn thường của bot (chiêu không hồi chiêu tầm xa nhất)</summary>
@@ -146,13 +148,13 @@ namespace LacKiem.Sim
             else if (a.State == "move") { a.State = "idle"; a.StateT = 0; a.Path = new List<Pt>(); }
         }
 
-        /// <summary>Một nhịp xung kích của bot nhắm người chơi: lao theo hướng đã định; true là tới nơi (hết quãng, chạm người chơi hoặc vật cản)</summary>
-        bool PcRushStep(Actor a, PcState s, double dt)
+        /// <summary>Một nhịp xung kích của bot nhắm đối thủ t (mặc định người chơi): lao theo hướng đã định; true là tới nơi (hết quãng, chạm đối thủ hoặc vật cản)</summary>
+        bool PcRushStep(Actor a, PcState s, double dt, Actor t = null)
         {
             double step = Math.Min(s.RushLeft, s.RushV * dt), nx = a.X + s.Rx * step, ny = a.Y + s.Ry * step;
             if (Blocked(nx, ny)) { s.RushLeft = 0; return true; }
             a.X = nx; a.Y = ny; s.RushLeft -= step;
-            var p = Player; if (JsMath.Hypot(p.X - a.X, p.Y - a.Y) < p.R + Skills.RUSH_HIT) { s.RushLeft = 0; return true; }
+            var p = t ?? Player; if (JsMath.Hypot(p.X - a.X, p.Y - a.Y) < p.R + Skills.RUSH_HIT) { s.RushLeft = 0; return true; }
             return s.RushLeft <= 1e-6;
         }
 

@@ -447,6 +447,6 @@ ArenaRun như mục 10.3 (110 trận mỗi hạng, cấp 60). Bản trước đo
 
 ### 11.3 [Đ] Điểm tự quyết vòng 5
 
-1. Ô trong mô tả yếu quyết là ô engine 32 điểm, phạm vi là cạnh vùng vuông (`pk-ai.md` mục 2). Bán kính gốc của chiêu giữ nguyên.
+1. Ô trong mô tả yếu quyết là ô engine 32 điểm, phạm vi là cạnh vùng vuông (`pk-ai.md` mục 2). Bán kính gốc của chiêu giữ như hiện tại, không nhân đôi theo cách đọc ô engine: **đã chốt** (chủ dự án 26/12/2026).
 2. Kế đánh Cầm đổi điều kiện theo vùng khúc thật (`song:X`, bước khúc chỉ chọn khúc đang phủ đối thủ).
 3. Chưa làm gì thêm cho Cầm, Bút, Võ Tông ngoài hai sửa luật vì chủ dự án dặn không chỉnh độ khó theo nhánh.

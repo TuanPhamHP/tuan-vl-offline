@@ -130,12 +130,19 @@ namespace LacKiem.Sim
         /// đấu hiếu chiến từ PK_CHIEN_HUNT đánh người ở phe Chiến đấu khác và người Đồ sát; bot hiếu chiến đang thù người chơi (thân thiện từ
         /// PK_REVENGE_FR trở xuống) thì cừu sát bất kể chế độ
         /// </summary>
+        /// <remarks>
+        /// Vòng B (pk-ai.md mục 4): luật trên chỉ là được phép; bot dựng như người chơi (có bộ não chung) còn chọn lúc gây sự theo thế trận
+        /// (Game.GiangHo.DoSat.cs DsWants), bot vừa phải chạy (nuôi thù) thì quay lại báo thù khi đã hồi máu
+        /// </remarks>
         bool PkWants(Actor a, PcState s)
         {
             if (!PkField || PkNewbie || BotNewbie(s.G) || Dead || Player.Hp <= 0 || Dist(a.X, a.Y, Player.X, Player.Y) > GiangHo.PK_SEEK) return false;
             var d = s.G.Def; string m = BotPkMode(d);
-            if (m == "dosat" || (PkCamp(m) > 0 && d.War >= GiangHo.PK_CHIEN_HUNT && PkMay(m, PkMode))) return true;
-            return s.G.S.Fr <= GiangHo.PK_REVENGE_FR && d.War >= GiangHo.PK_CHIEN_WAR * 0.8;
+            bool may = m == "dosat" || (PkCamp(m) > 0 && d.War >= GiangHo.PK_CHIEN_HUNT && PkMay(m, PkMode));
+            bool hate = s.G.S.Fr <= GiangHo.PK_REVENGE_FR && d.War >= GiangHo.PK_CHIEN_WAR * 0.8;
+            if (!may && !hate) return false;
+            if (PkOf(a)?.Char == null) return true;
+            return DsWants(a, s, hate || DsMemOf(s).Grudge);
         }
 
         /// <summary>Bị người chơi (hay đồng đội) đánh: bot vào giao chiến và đánh lại</summary>
@@ -143,14 +150,16 @@ namespace LacKiem.Sim
         {
             if (!pcs.TryGetValue(a.Id, out var s)) return;
             s.ByPlayer = true;
-            if (!s.Hostile && PkField) { s.Hostile = true; s.Engaged = true; PkSync(); }
+            // Bot dựng như người chơi bị đánh thì gọi đồng bọn (DsCall chỉ gọi người mà luật PK cho đánh người chơi)
+            if (!s.Hostile && PkField && Player.Hp > 0) { s.Hostile = true; s.Engaged = true; PkSync(); if (DsBrain(a, s) is PkMind k) DsCall(a, s, k); }
         }
 
-        /// <summary>Thôi giao chiến: về mốc, rời Mobs</summary>
+        /// <summary>Thôi giao chiến: về mốc, rời Mobs; bot có bộ não chung thì tắt bộ não (khúc đàn, thú, trận bật tắt), về bộ chiêu đánh quái</summary>
         void PkStop(Actor a, PcState s)
         {
             s.Hostile = false; s.Engaged = false; s.ByPlayer = false; s.PvpPots = 0; a.Target = 0; a.Returning = null; a.Path = new List<Pt>(); PkForget(a);
             s.DodgeTo = null; s.Threat = null; s.RushLeft = 0; s.PrevD = 0; s.Run = 0;
+            DsStop(a, s);
         }
 
         /// <summary>Người chơi bị bot giết: thêm cừu nhân, bot cà khịa trên kênh Lân cận (có lúc khoe trên Thế giới), thôi giao chiến</summary>
@@ -162,6 +171,14 @@ namespace LacKiem.Sim
             if (BotPkMode(s.G.Def) == "dosat") s.G.S.Pk += 1; GhMet(s.G, "giết bạn");
             if (GhChatK > 0) { GhSay(s.G, "ln", "pk_thang", 1, null, true); if (GhNext() < 0.3) GhSay(s.G, "tg", "khoe", 4, null, true); }
             PkStop(a, s);
+            // Cả bọn đang đánh thôi giao chiến; bot dựng như người chơi nghỉ DoSat.SATED giây mới gây sự lại (không canh chỗ người chơi hồi sinh)
+            if (PkOf(a)?.Char != null) { var m0 = DsMemOf(s); m0.BackAt = Math.Max(m0.BackAt, C.Clock + DoSat.SATED); }
+            foreach (var o in Pcs)
+            {
+                if (o == a || !pcs.TryGetValue(o.Id, out var s2) || !s2.Hostile) continue;
+                if (PkOf(o)?.Char != null) { var m2 = DsMemOf(s2); m2.BackAt = Math.Max(m2.BackAt, C.Clock + DoSat.SATED); }
+                PkStop(o, s2);
+            }
         }
 
         /// <summary>

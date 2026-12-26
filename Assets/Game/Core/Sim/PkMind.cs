@@ -9,6 +9,22 @@ using LacKiem.Data;
 
 namespace LacKiem.Sim
 {
+    /// <summary>
+    /// Thân của người chơi ảo đang PK mà renderer, bộ đo đọc: số lần ra đòn, chiêu đang niệm, khinh công, thể lực, bình đã uống. Lôi đài dùng
+    /// chính DuelState (kế thừa lớp này); bot giang hồ, bot chiến trường có thân riêng trong PkMind.Body
+    /// </summary>
+    public class PkBody
+    {
+        /// <summary>Số lần ra đòn và chiêu vừa ra (renderer so số lần để phát động tác), chiêu đang niệm và chỗ nhắm lúc bắt đầu niệm</summary>
+        public int CastN; public string CastId; public SkillDef Pend; public double PendX, PendY;
+        /// <summary>Cú khinh công đang bay (null là không nhảy), giây giãn cách còn lại, thể lực khinh công (ArenaAi.STAMINA)</summary>
+        public Game.LeapRun Leap; public double LeapCd, Stamina = ArenaAi.STAMINA;
+        /// <summary>Bình sinh lực đã uống trong trận, tối đa mỗi trận; bậc bình sinh lực, nội lực (−1 là không có) và giây hồi bình</summary>
+        public int FoePots, PotMax = Arena.POTS, FoePotT = -1, FoeMpT = -1; public double FoePotCd, FoeMpCd;
+        /// <summary>Đếm cho đo đạc: số lần khinh công, số lần bắt đầu né</summary>
+        public int Leaps, Dodges;
+    }
+
     public sealed class PkMind
     {
         /// <summary>Actor của người chơi ảo, đối thủ đang nhắm (Actor.Id)</summary>
@@ -50,5 +66,42 @@ namespace LacKiem.Sim
         public int Chains, ChainsDone;
         /// <summary>Lúc mở chuỗi gần nhất theo tên (không mở lại một chuỗi quá dày)</summary>
         public readonly Dictionary<string, double> ChainSeen = new Dictionary<string, double>();
+
+        /* Lớp hoạt động gắn vào bộ não (Game.Pk.Brain.cs, PkBrainReset) */
+        /// <summary>Thân (khinh công, bình, đếm lượt ra đòn); tay nghề; RNG quyết định của bộ não (lôi đài: duelRng)</summary>
+        public PkBody Body; public ArenaSkill Ai; public Rng Dec;
+        /// <summary>Lôi đài: vùng nguy là vùng người chơi tung, ghi nhật ký mỗi lần tung chiêu, câu nói theo luật đài</summary>
+        public bool Arena;
+        /// <summary>Câu nói theo tình huống (ArenaTalk.SAY): tình huống, tên chiêu, bắt buộc nói; null là không nói</summary>
+        public System.Action<string, string, bool> Say;
+
+        /* Quan sát đối thủ (như người đứng đối diện thấy) */
+        /// <summary>Lúc (C.Clock) thấy đối thủ tung từng chiêu có hồi chiêu: tự tính lúc chiêu đó hồi xong</summary>
+        public readonly Dictionary<string, double> Seen = new Dictionary<string, double>();
+        /// <summary>Lượt tung của người chơi đã thấy (so tham chiếu Pending); số lần ra đòn đã thấy của đối thủ không phải người chơi; số bình người chơi đã uống</summary>
+        public object SeenKey; public int SeenN, SeenPots;
+        /// <summary>Đối thủ đứng yên bao lâu, chỗ đứng nhịp trước, đang chạy xa bao lâu</summary>
+        public double Still, Tx, Ty, RunT;
+
+        /* Quyết định */
+        /// <summary>Vừa thoát khống chế lúc nào; nhịp trước có đang dính không</summary>
+        public double FreeAt = -99; public bool WasHeld;
+        /// <summary>Chiêu khống chế vừa tung đang chờ xem có dính (tới hạn CtrlBy), và hạn cuối của chuỗi combo đang mở</summary>
+        public SkillDef Ctrl; public double CtrlBy, ComboUntil = -1;
+        /// <summary>Đích đi ngang, lùi giữ tầm đang theo; giây còn được đi; lúc được cân nhắc đi ngang lần sau</summary>
+        public Pt MoveTo; public double MoveT, StrafeAt;
+        /// <summary>Né: chiêu vừa né (tên) và lúc kiểm xem có thật thoát không; máu lúc né</summary>
+        public string Dodged; public double DodgeAt = -1, DodgeHp;
+        /// <summary>Đang lui ra chờ bình, hồi chiêu tới lúc nào; lúc được khinh công thoát lần sau; giây đã chờ né một mối nguy</summary>
+        public double ResetUntil, EscapeAt, ThreatT;
+        /// <summary>Ngoài lôi đài: vùng nguy đang đứng trong lần trước, lúc thấy nó, đã quyết chịu trận vùng đó chưa (phản xạ như bot giang hồ)</summary>
+        public object ZoneSeen; public double ZoneAt; public bool ZoneStay;
+
+        /// <summary>Sát thương đã gây lên đối thủ và đã nhận (đồ sát: giảm dần theo cửa sổ DoSat.WIN giây để ước nhịp mất máu hai bên)</summary>
+        public double DmgOut, DmgIn;
+
+        /* Đếm cho bộ đo (Tools/Sim): số chuỗi khống chế dính, số lần ra đòn, khinh công thoát, khinh công áp sát; đồ sát: số lần bắt đầu chạy,
+           chạy thoát, gọi đồng bọn, quay lại báo thù */
+        public int Combos, Casts, Escapes, LeapIns, Flees, Fled, Calls, Returns;
     }
 }

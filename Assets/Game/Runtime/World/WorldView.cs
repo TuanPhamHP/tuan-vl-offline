@@ -851,7 +851,15 @@ namespace LacKiem.Runtime
                     if (duelFoe) { DuelFoeDraw(a, h, ac, pos); return; }
                     int n = app.G.AllyCastN(a, out var sk);
                     if (!allyCast.TryGetValue(a.Id, out var seen) || seen != n) { allyCast[a.Id] = n; if (seen != 0 || n != 0) h.Cast(sk); }
-                    h.DrawAs(a, pos, Time.unscaledDeltaTime, false, ac.Sect, ac.Equip?["weapon"], false, null, true, null, app.G.DancingOf(a));
+                    // Bot giang hồ đang PK bằng bộ não chung khinh công như người chơi (Game.PkLeapOf): bật nhảy, bay, đáp đất
+                    var pl = app.G.PkLeapOf(a); int pleap = 0; float plk = 0;
+                    if (pl != null && a.State == "leap")
+                    {
+                        double dx = pl.X1 - pl.X0, dy = pl.Y1 - pl.Y0, d2 = dx * dx + dy * dy;
+                        plk = d2 > 1e-6 ? Mathf.Clamp01((float)(((pos.x - pl.X0) * dx + (pos.y - pl.Y0) * dy) / d2)) : 1;
+                        pleap = pl.T >= pl.Land - 1e-9 ? 2 : 1;
+                    }
+                    h.DrawAs(a, pos, Time.unscaledDeltaTime, false, ac.Sect, ac.Equip?["weapon"], false, null, true, null, app.G.DancingOf(a), pleap, plk, pl);
                     return;
                 }
             }
