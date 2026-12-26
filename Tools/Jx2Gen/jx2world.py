@@ -201,6 +201,34 @@ class Tables:
         for e in self.nav:
             if e['type'] in (1, 2) and e['src'] and e['pos'] and e['npc']:
                 self.navnpc[e['src']].append((e['npc'], e['pos']))
+        self.srvpts = script_points()
+
+
+def script_points():
+    """
+    Chỗ server JX2 đưa người chơi tới hay đặt NPC, viết thẳng bằng số trong script server: NewWorld(map, x, y) và
+    CreateNpc("mẫu", "tên", map, x, y) (ô 32 đơn vị thế giới). Chỉ làm điểm neo cho clip_reach. Lưu đệm ở Jx2Data/work/srvpts.json
+    """
+    f = os.path.join(WORK, 'srvpts.json')
+    if os.path.exists(f):
+        return {int(k): [tuple(p) for p in v] for k, v in jload(f).items()}
+    base = os.path.dirname(SRV)
+    rxs = [re.compile(rb'NewWorld\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)'),
+           re.compile(rb'CreateNpc\(\s*"[^"]*"\s*,\s*"[^"]*"\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)')]
+    out = collections.defaultdict(set)
+    for d in ('script', 'settings'):
+        for root, _, fs in os.walk(os.path.join(base, d)):
+            for fn in fs:
+                if not fn.endswith(('.lua', '.txt')):
+                    continue
+                with open(os.path.join(root, fn), 'rb') as fh:
+                    b = fh.read()
+                for rx in rxs:
+                    for m in rx.finditer(b):
+                        out[int(m.group(1))].add((int(m.group(2)), int(m.group(3))))
+    res = {k: sorted(v) for k, v in out.items()}
+    jdump({str(k): v for k, v in res.items()}, f)
+    return res
 
 
 def trap_scripts(P):
@@ -251,6 +279,112 @@ def cell_sim(geo, rect, X, Y):
     px = (X * 32 + 16) - rect[0] * 512
     py = ((Y * 32 + 16) - rect[1] * 1024) / 2.0
     return geo.sim(px, py)
+
+
+VOID_THR, VOID_FRAC = 12, 0.08
+
+
+def art_void(mid, nx, ny):
+    """
+    Ô JX2 không có tranh nền (bytearray W × H, W = nx·16, H = ny·32; 1 là trống): nền ghép sẵn của bước art (ô nền, vật dán, vật thể nhóm 0)
+    tại ô đó gần như đen tuyền (dưới VOID_FRAC số điểm ảnh sáng hơn VOID_THR) hoặc region không có tranh. Client JX2 có tệp region cho cả
+    rect của map, kể cả vùng ngoài rìa chỉ lót RegionTileDefault.spr (ô đen) mà không có ô chặn nào; trên màn hình đó là vùng đen ngoài ảnh.
+    None khi chưa có gói art (Jx2Data/maps/jxm-<id>.json)
+    """
+    f = os.path.join(OUT, 'jxm-%d.json' % mid)
+    if not os.path.exists(f):
+        return None
+    from PIL import Image
+    ix = jload(f)
+    W = nx * 16
+    v = bytearray(b'\x01') * (W * ny * 32)
+    packs = {}
+    T = ix['tiles']
+    lut = [255 if p > VOID_THR else 0 for p in range(256)]
+    lim = VOID_FRAC * 255
+    for k in range(0, len(T), 4):
+        rx, ry, pi, ei = T[k:k + 4]
+        name = ix['tilePacks'][pi]
+        if name not in packs:
+            with open(os.path.join(OUT, name), 'rb') as fh:
+                packs = {name: fh.read()}          # gói nền theo khối 8 × 8 region, chỉ mục xếp theo khối: giữ một gói
+        b = packs[name]
+        off, ln = struct.unpack_from('<II', b, 8 + 8 * ei)
+        im = Image.open(io.BytesIO(b[off:off + ln])).convert('L').point(lut).resize((16, 32), Image.BOX)
+        px = im.tobytes()
+        for cy in range(32):
+            row = (ry * 32 + cy) * W + rx * 16
+            for cx in range(16):
+                v[row + cx] = 1 if px[cy * 16 + cx] < lim else 0
+    return v
+
+
+OCC_K = 8          # tỉ lệ thu nhỏ của mặt nạ che (1/8 điểm ảnh map)
+
+
+def occ_grid(mid, n):
+    """
+    Độ che của từng ô game (bytearray n × n, 0–100): phần trăm diện tích hình thoi của ô bị sprite vật thể (cây, nhà, tường; không tính
+    nền, vật dán) phủ lên, theo gói art. Nhân vật đứng ở ô che nhiều thì lẫn sau tán cây, mái nhà. Lưu đệm ở Jx2Data/work/occ/<id>.bin
+    (bỏ đệm khi gói art mới hơn). None khi chưa có gói art
+    """
+    f = os.path.join(OUT, 'jxm-%d.json' % mid)
+    if not os.path.exists(f):
+        return None
+    cache = os.path.join(WORK, 'occ', '%d.bin' % mid)
+    if os.path.exists(cache) and os.path.getmtime(cache) >= os.path.getmtime(f):
+        with open(cache, 'rb') as fh:
+            b = fh.read()
+        if len(b) == n * n:
+            return bytearray(b)
+    from PIL import Image, ImageChops
+    ix = jload(f)
+    k = 1.0 / OCC_K
+    Wm, Hm = int(math.ceil(ix['nx'] * 512 * k)), int(math.ceil(ix['ny'] * 512 * k))
+    mask = Image.new('L', (Wm, Hm), 0)
+    S, O = ix['sprites'], ix['objs']
+    small = {}
+    packs = {}
+    for o in range(0, len(O), 6):
+        si = O[o]
+        if si not in small:
+            s = si * 6
+            name = ix['sprPacks'][S[s + 2]]
+            if name not in packs:
+                with open(os.path.join(OUT, name), 'rb') as fh:
+                    packs[name] = fh.read()
+            b = packs[name]
+            off, ln = struct.unpack_from('<II', b, 8 + 8 * S[s + 3])
+            im = Image.open(io.BytesIO(b[off:off + ln])).convert('RGBA').getchannel('A').point(lambda p: 255 if p > 96 else 0)
+            w, h = max(1, int(round(im.size[0] * k))), max(1, int(round(im.size[1] * k)))
+            small[si] = (im.resize((w, h), Image.BOX), S[s + 4], S[s + 5])
+        im, dx, dy = small[si]
+        x, y = int(round((O[o + 1] + dx) * k)), int(round((O[o + 2] + dy) * k))
+        box = (x, y, x + im.size[0], y + im.size[1])
+        cx0, cy0, cx1, cy1 = max(0, box[0]), max(0, box[1]), min(Wm, box[2]), min(Hm, box[3])
+        if cx0 >= cx1 or cy0 >= cy1:
+            continue
+        part = im.crop((cx0 - x, cy0 - y, cx1 - x, cy1 - y))
+        mask.paste(ImageChops.lighter(mask.crop((cx0, cy0, cx1, cy1)), part), (cx0, cy0))
+    px = mask.load()
+    geo = Geo(ix['nx'] * 512, ix['ny'] * 512)
+    out = bytearray(n * n)
+    # lấy mẫu 9 điểm trong hình thoi mỗi ô
+    pts = [(.5, .5), (.25, .25), (.75, .25), (.25, .75), (.75, .75), (.5, .2), (.5, .8), (.2, .5), (.8, .5)]
+    for j in range(n):
+        for i in range(n):
+            t = 0
+            for a, c in pts:
+                X, Y = geo.px(i + a, j + c)
+                xi, yi = int(X * k), int(Y * k)
+                if 0 <= xi < Wm and 0 <= yi < Hm:
+                    t += px[xi, yi]
+            out[j * n + i] = int(round(100.0 * t / (255.0 * len(pts))))
+    os.makedirs(os.path.dirname(cache), exist_ok=True)
+    with open(cache + '.tmp', 'wb') as fh:
+        fh.write(bytes(out))
+    os.replace(cache + '.tmp', cache)
+    return out
 
 
 def walk_grid(geo, blk, W, H, need=2):
@@ -380,7 +514,9 @@ def keep_court(g, n, pts, margin):
 # 6020 Vạn Kiếm Trũng (gen_vkt.py): mật thất là gian tách rời sân, lưới chung bỏ mất
 # 6075 Thái Nhất Tháp (gen_taiyi.py): khu vào, khu chết và sáu sân là tám mảng tách rời, server dời người bằng SetPos
 # 427 Địa Huyền Cung (gen_dhc.py): lưới chung chỉ giữ mảng lớn nhất, mảng đó không chứa điểm nào của phó bản
-SERVER_GRID = {8013, 901, 902, 903, 904, 905, 6020, 6075, 427}
+# 908 Tử Trúc Lâm, 909 Kiếm Chủng (ải 8, 9 Tàng Kiếm, chưa mở trong game): lối trong rừng trúc, các hố quanh lôi đài là mảng tách rời nối nhau bằng
+# trap; trước 26/12/2026 chúng nối qua vùng ngoài (rừng, vùng đen) nên lưới chung còn giữ, sau khi cắt vùng ngoài (clip_reach) thì phải giữ theo điểm server
+SERVER_GRID = {8013, 901, 902, 903, 904, 905, 908, 909, 6020, 6075, 427}
 # Map dựng lưới với ngưỡng 3 (như SERVER_GRID) nhưng chỉ giữ mảng lớn nhất: Phượng Tường 500 với ngưỡng 2 tách khu đông (có Côn Lôn Phái Vân Hi Hòa,
 # cửa vào Địa Huyền Cung) khỏi thành, với ngưỡng 3 cả thành nối thành một mảng
 NEED3 = {500}
@@ -573,6 +709,7 @@ def geo_one(C, T, TS, mid):
     nx, ny = x1 - x0 + 1, y1 - y0 + 1
     W, H = nx * 16, ny * 32
     blk = bytearray(b'\x01') * (W * H)          # region không có tệp: chặn
+    half = bytearray(W * H)                     # ô chặn nửa ô (hình tam giác LT, RT, LB, RB ở bậc thang của đường chéo)
     traps = collections.defaultdict(list)       # id -> [(cx, cy)]
     nb = 0
     for rx, ry, fpath in regs:
@@ -582,13 +719,18 @@ def geo_one(C, T, TS, mid):
         ob = r['obstacle']
         for cx in range(16):
             for cy in range(32):
-                blk[(gy + cy) * W + gx + cx] = 1 if (ob and (ob[cx * 32 + cy] & 0xff)) else 0
+                v = (ob[cx * 32 + cy] & 0xff) if ob else 0
+                blk[(gy + cy) * W + gx + cx] = 1 if v else 0
+                half[(gy + cy) * W + gx + cx] = 1 if (v >> 4) in (2, 3, 4, 5) else 0
         for t in r['traps']:
             for k in range(t['len']):
                 traps[t['id']].append((gx + t['x'] + k, gy + t['y']))
         nb += len(r['bios'])
     geo = Geo(nx * 512, ny * 512)
     n = geo.n
+    same = [i for i, v in C.maps.items() if v.get('path') == path]       # bản sao phụ bản dùng chung địa hình
+    apts = anchors(T, mid, rect, traps, same)
+    blk, st, pas = clip_reach(mid, blk, W, H, nx, ny, apts, half)
     raw = walk_grid(geo, blk, W, H, 3 if mid in SERVER_GRID or mid in NEED3 else 2)
     if mid in SERVER_GRID:
         pts = []
@@ -612,6 +754,9 @@ def geo_one(C, T, TS, mid):
         import jx2link
         g = keep_court(raw, n, [cell_sim(geo, rect, X, Y) for X, Y in jx2link.tk_points(TK_COURT[mid])], TK_MARGIN)
     else:
+        if st['mode'] != 'cũ' and not st['mode'].startswith('cũ:'):
+            sure = [cell_sim(geo, rect, cx + x0 * 16, cy + y0 * 32) for kind, cx, cy in apts if kind in SURE]
+            raw, st['joined'] = join_parts(geo, raw, n, pas, W, H, sure)
         g = largest(raw, n)
     free = n * n - sum(g)
     # trap -> cụm theo tọa độ sim (một script có thể có vài cửa)
@@ -647,9 +792,224 @@ def geo_one(C, T, TS, mid):
          'bits': pack_bits(g), 'traps': tr, 'enter': conv(ent) if ent else None,
          'zone': {'lvl': z['lvl'], 'pts': [conv(p) for p in z['pts']]} if z else None,
          'sorts': C.npcsorts(path), 'npcs': npcs, 'navnpc': navnpc}
-    print('%d %s (%s): N=%d, đi được %d (%.0f%%), %d region, %d trap, %d vật thể' % (
-        mid, e.get('name', ''), path, n, free, 100.0 * free / (n * n), len(regs), len(tr), nb), flush=True)
+    d['clip'] = st
+    print('%d %s (%s): N=%d, đi được %d (%.0f%%), %d region, %d trap, %d vật thể; ô JX2 trống %d, bỏ %d không tranh, %d ngoài tầm (%s)' % (
+        mid, e.get('name', ''), path, n, free, 100.0 * free / (n * n), len(regs), len(tr), nb, st['free'], st['void'], st['out'], st['mode']),
+        flush=True)
     return d
+
+
+# Lưới chặn của region JX2 chỉ vẽ đường viền: rìa hang, mép vực, tường thành, bờ nước là một dải ô chặn mảnh, còn vùng phía bên kia (lòng
+# hố đen, mặt vách, rừng ngoài tường, vùng đen ngoài ảnh lót RegionTileDefault.spr) không có ô chặn nào. Engine JX2 không cần lấp vì người
+# chơi bắt đầu ở trong và không vượt được đường viền. Lưới game trước đây (largest) giữ mảng ô trống lớn nhất, nên ở nhiều map mảng đó là vùng
+# đen bên ngoài (Băng Tâm động_1, Đại lao: lòng hang bị chặn, chỉ vùng đen đi được) hoặc vùng trong nối với vùng ngoài qua khe viền
+# (Tuyền Châu, Mộ Tuyết sơn trang): quái, bãi, đường đi của auto rơi ra vùng đen, rừng ngoài tường (chủ dự án báo 26/12/2026).
+# Sửa: (1) ô JX2 không có tranh nền (art_void) coi là chặn; (2) chỉ giữ ô JX2 trống tới được theo 4 hướng từ các điểm neo của game gốc
+# (điểm vào, ô trap, NPC theo bảng server, NPC của bảng tìm đường, điểm nhiệm vụ sát thủ, điểm server của SERVER_GRID). Map không có tranh
+# (art chưa chạy) hay không còn đủ chỗ sau khi cắt (CLIP_MIN) thì giữ lưới cũ và ghi lý do.
+CLIP_MIN = 0.05
+ANCHOR_R = 4
+# Mảng tới được nhỏ hơn POCKET_MIN ô JX2 chỉ giữ khi chứa một điểm neo loại SURE
+POCKET_MIN = 400
+SURE = {'vao', 'trap', 'server'}
+
+
+JOIN_MIN = 30
+
+
+def join_parts(geo, g, n, pas, W, H, sure=(), min_size=JOIN_MIN):
+    """
+    Nối các mảng ô game trống (từ min_size ô) vào mảng lớn nhất theo đường đi trên ô JX2: lối hẹp một hai ô JX2 (ô game hình thoi phủ chừng
+    ba ô JX2 mỗi chiều) tới được trong engine JX2 nhưng bị khép khi lấy mẫu ô game, nên khu phía sau tách khỏi mảng chính. Trước khi cắt vùng
+    ngoài (clip_reach) các khu đó nối nhau qua vùng đen bên ngoài. Tìm đường ngắn nhất (4 hướng, trên blk) từ mảng lớn nhất tới mỗi mảng rồi
+    mở các ô game có ô JX2 của đường đó; mảng không tới được trên ô JX2 thì để nguyên (largest bỏ sau). pas là mặt nạ ô JX2 đi qua được
+    (clip_reach: ô trống tới được và ô nửa ô); mảng chứa một điểm của sure (tọa độ sim của điểm vào, trap, điểm server) thì nối dù nhỏ hơn min_size
+    """
+    lab = [-1] * (n * n)
+    sizes = []
+    for s0 in range(n * n):
+        if g[s0] or lab[s0] >= 0:
+            continue
+        cid = len(sizes); comp = [s0]; lab[s0] = cid; i = 0
+        while i < len(comp):
+            k = comp[i]; i += 1; x, y = k % n, k // n
+            for kk, ok in ((k + 1, x + 1 < n), (k - 1, x > 0), (k + n, y + 1 < n), (k - n, y > 0)):
+                if ok and not g[kk] and lab[kk] < 0:
+                    lab[kk] = cid; comp.append(kk)
+        sizes.append(len(comp))
+    if len(sizes) < 2:
+        return g, 0
+    main = max(range(len(sizes)), key=lambda c: sizes[c])
+    want = {c for c in range(len(sizes)) if c != main and sizes[c] >= min_size}
+    for x, y in sure:
+        q = nearest_free(g, n, x, y, rmax=2)
+        if q is not None and lab[int(q[1]) * n + int(q[0])] != main:
+            want.add(lab[int(q[1]) * n + int(q[0])])
+    if not want:
+        return g, 0
+    # ô game chứa tâm mỗi ô JX2 trống
+    N = W * H
+    gc = [-1] * N
+    for k in range(N):
+        if not pas[k]:
+            continue
+        s = geo.sim((k % W) * 32 + 16, (k // W) * 16 + 8)
+        i, j = int(s[0]), int(s[1])
+        if 0 <= i < n and 0 <= j < n:
+            gc[k] = j * n + i
+    par = [-2] * N
+    q = collections.deque()
+    for k in range(N):
+        if gc[k] >= 0 and lab[gc[k]] == main:
+            par[k] = -1
+            q.append(k)
+    best = {}
+    while q:
+        k = q.popleft()
+        x = k % W
+        for j2, ok in ((k + 1, x + 1 < W), (k - 1, x > 0), (k + W, k + W < N), (k - W, k >= W)):
+            if ok and pas[j2] and par[j2] == -2:
+                par[j2] = k
+                q.append(j2)
+                c = lab[gc[j2]] if gc[j2] >= 0 else -1
+                if c in want and c not in best:
+                    best[c] = j2
+    opened = 0
+
+    def open_cell(c):
+        nonlocal opened
+        if g[c]:
+            g[c] = 0
+            opened += 1
+
+    def jx_free(c):
+        """Ô JX2 ở tâm ô game c đi qua được"""
+        X, Y = geo.px(c % n + .5, c // n + .5)
+        cx, cy = int(X // 32), int(Y // 16)
+        return 0 <= cx < W and 0 <= cy < H and pas[cy * W + cx]
+    for c, k in best.items():
+        prev = -1
+        while k >= 0:
+            cur = gc[k]
+            if cur >= 0:
+                open_cell(cur)
+                # ô JX2 kề nhau có thể rơi vào hai ô game chéo nhau (lưới JX2 xoay 45 độ so với ô game); tìm đường của game đi 4 hướng nên mở
+                # thêm một ô vuông góc ở giữa
+                if prev >= 0 and prev != cur:
+                    pi, pj, ci, cj = prev % n, prev // n, cur % n, cur // n
+                    if abs(pi - ci) == 1 and abs(pj - cj) == 1:
+                        a, b = cj * n + pi, pj * n + ci
+                        if g[a] and g[b]:
+                            open_cell(a if jx_free(a) or not jx_free(b) else b)
+                prev = cur
+            k = par[k]
+    return g, opened
+
+
+def anchors(T, mid, rect, traps, same=()):
+    """Điểm neo theo ô JX2 cục bộ (cx, cy) của map: chỗ game gốc chắc chắn đứng được; same là các id dùng chung địa hình"""
+    x0, y0 = rect[0] * 16, rect[1] * 32
+    pts = []
+    ent = T.enter.get(mid)
+    if ent:
+        pts.append(('vao', ent[0] - x0, ent[1] - y0))
+    for cells in traps.values():
+        pts += [('trap', cx, cy) for cx, cy in cells]
+    for q in T.npcs.get(mid, []):
+        if q['mx'] is not None and q['my'] is not None:
+            pts.append(('npc', q['mx'] * 8 + 4 - x0, q['my'] * 16 + 8 - y0))
+    for _, p in T.navnpc.get(mid, []):
+        pts.append(('nav', p[0] - x0, p[1] - y0))
+    z = T.zone.get(mid) if mid in T.zone else None
+    for p in (z['pts'] if z else []):
+        if p[0] is not None and p[1] is not None:
+            pts.append(('zone', p[0] - x0, p[1] - y0))
+    if mid in SERVER_GRID:
+        pts += [('server', X - x0, Y - y0) for X, Y in server_points(mid)]
+    for i in set(same) | {mid}:
+        pts += [('script', X - x0, Y - y0) for X, Y in T.srvpts.get(i, ())]
+    return pts
+
+
+def clip_reach(mid, blk, W, H, nx, ny, pts, half):
+    """
+    Chặn ô không có tranh nền và ô JX2 ngoài tầm các điểm neo; trả (lưới mới, thống kê, mặt nạ đi qua được cho join_parts). Ô nửa ô (half: vật
+    cản hình tam giác ở bậc thang đường chéo) vẫn chặn khi lấy mẫu ô game nhưng cho loang qua: engine JX2 chỉ chặn nửa tam giác, lối chéo
+    giữa hai bậc thang đi được (Long Môn trấn: trap sang Quang Minh đỉnh chỉ nối vào thành qua ô nửa)
+    """
+    free0 = W * H - sum(blk)
+    st = {'free': free0, 'void': 0, 'out': 0, 'anchors': len(pts), 'seeds': 0, 'mode': 'cũ'}
+    void = art_void(mid, nx, ny)
+    N = W * H
+    if void is None:
+        st['mode'] = 'cũ: thiếu tranh'
+        return blk, st, bytearray(1 if (not blk[k] or half[k]) else 0 for k in range(N))
+    b2 = bytearray(blk)
+    for k in range(W * H):
+        if void[k] and not b2[k]:
+            b2[k] = 1
+    fv = W * H - sum(b2)
+    if fv < free0 * CLIP_MIN:
+        st['mode'] = 'cũ: gần như không có tranh nền'
+        return blk, st, bytearray(1 if (not blk[k] or half[k]) else 0 for k in range(N))
+    st['void'] = free0 - fv
+    # ô loang qua được: trống sau khi bỏ vùng không tranh, hoặc ô nửa ô có tranh
+    go = bytearray(1 if (not b2[k] or (half[k] and not void[k])) else 0 for k in range(N))
+    # hạt giống: ô trống gần mỗi điểm neo trong ANCHOR_R ô; mỗi hạt loang ra một mảng (4 hướng), nhớ cỡ mảng và loại điểm neo trong đó
+    lab = [-1] * N
+    comps = []                                   # [cỡ, tập loại điểm neo]
+    for kind, cx, cy in pts:
+        best = None
+        for r in range(ANCHOR_R + 1):
+            for j in range(cy - r, cy + r + 1):
+                for i in range(cx - r, cx + r + 1):
+                    if max(abs(i - cx), abs(j - cy)) != r or not (0 <= i < W and 0 <= j < H) or b2[j * W + i]:
+                        continue
+                    best = j * W + i
+                    break
+                if best is not None:
+                    break
+            if best is not None:
+                break
+        if best is None:
+            continue
+        st['seeds'] += 1
+        if lab[best] >= 0:
+            comps[lab[best]][1].add(kind)
+            continue
+        cid = len(comps)
+        lab[best] = cid
+        q = collections.deque([best])
+        size = 1
+        while q:
+            k = q.popleft()
+            x = k % W
+            for j, ok in ((k + 1, x + 1 < W), (k - 1, x > 0), (k + W, k + W < N), (k - W, k >= W)):
+                if ok and go[j] and lab[j] < 0:
+                    lab[j] = cid
+                    size += 1
+                    q.append(j)
+        comps.append([size, {kind}])
+    if not comps:
+        st['mode'] = 'chỉ cắt vùng không tranh: không có điểm neo'
+        return b2, st, go
+    # mảng nhỏ chỉ giữ khi có điểm neo chắc chắn (điểm vào, trap, điểm server của phó bản): điểm NPC theo bảng server làm tròn tới 8 × 16 ô,
+    # điểm script có khi rơi đúng mép viền (NewWorld của map 8012 trên địa hình Hào Tung Cốc), loang ra mảnh vành ngoài
+    keep = {c for c, (size, kinds) in enumerate(comps) if size >= POCKET_MIN or kinds & SURE}
+    seen = bytearray(N)
+    for k in range(N):
+        if lab[k] >= 0 and lab[k] in keep:
+            seen[k] = 1
+    reach = sum(seen)
+    if reach < fv * CLIP_MIN:
+        st['mode'] = 'chỉ cắt vùng không tranh: vùng tới được quá nhỏ (%d)' % reach
+        return b2, st, go
+    for k in range(N):
+        if not seen[k]:
+            b2[k] = 1
+    st['out'] = fv - sum(1 for k in range(N) if seen[k] and not b2[k])
+    st['mode'] = 'cắt'
+    return b2, st, seen
 
 
 # ---------------- art: nền và vật thể ----------------

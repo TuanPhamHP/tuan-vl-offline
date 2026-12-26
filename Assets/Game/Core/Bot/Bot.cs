@@ -35,6 +35,14 @@ namespace LacKiem.Bot
     public partial class Bot
     {
         sealed class BanT { public double Pow, At; }
+        /// <summary>
+        /// Map luyện công bỏ tạm (id → hết hạn theo c.Clock): đã thận trọng tối đa (Caution từ 6) mà vẫn chết FARM_DEATHS lần trong FARM_WIN giây
+        /// ở cùng map thì FarmMap bỏ map đó FARM_BAN giây. Hết tiền mua thuốc rồi chết ngay khi thần hành tới (bãi cung thủ sát điểm vào) thì
+        /// trước đây cứ quay lại đúng map đó (sim 26/12/2026: Võ Đang chết 161 lần ở Thanh Khê động)
+        /// </summary>
+        readonly Dictionary<string, double> farmBan = new Dictionary<string, double>();
+        readonly List<(string Map, double At)> farmDeaths = new List<(string, double)>();
+        const int FARM_DEATHS = 2; const double FARM_WIN = 1800, FARM_BAN = 7200;
         /// <summary>Việc cần gặp NPC: Map là thành NPC đứng, Quest là nhiệm vụ của việc này</summary>
         sealed class TownTask { public string Npc; public string Label; public Action Act; public string Map; public string Quest; }
         sealed class PotPlanR { public int Th, Tm; public double PrH, PrM, HaveH, HaveM; }
@@ -105,6 +113,12 @@ namespace LacKiem.Bot
             {
                 // Chết ở boss thế giới tính riêng (Bot.WorldBoss.cs), không đẩy auto sang bãi dễ hay tự tắt
                 s.Deaths++; if (WbFighting) WbDied(); else deathsAt.Add(G.C.Clock); var ban = new BanT { Pow = Chars.CharPower(G.C) * 1.1, At = G.C.Clock + 1500 };
+                if (!WbFighting && Caution >= 6)
+                {
+                    string here = G.Map.Def.Id; double now = G.C.Clock; farmDeaths.Add((here, now)); farmDeaths.RemoveAll(x => x.At < now - FARM_WIN);
+                    int nHere = 0; foreach (var x in farmDeaths) if (x.Map == here) nHere++;
+                    if (nHere >= FARM_DEATHS) { farmBan[here] = now + FARM_BAN; farmDeaths.RemoveAll(x => x.Map == here); }
+                }
                 if (G.Map.Def.Boss != null && de.By == World.MOBS[G.Map.Def.Boss.Mob]?.Name) bossBan[G.Map.Def.Boss.Mob] = ban;
                 if (G.Qobjs.Exists(o => o.Kind == "elite" && o.Name == de.By)) bossBan[de.By] = ban;
             }
@@ -468,6 +482,7 @@ namespace LacKiem.Bot
             foreach (var x in World.MAPS)
             {
                 if (x.Town == true || x.Camps == null || x.Camps.Count == 0 || !g.CanTravel(x.Id)) continue;
+                if (farmBan.TryGetValue(x.Id, out var fb) && fb > g.C.Clock) continue;
                 double l = x.Camps[0].Lvl; if (l <= mx && l > bl) { bl = l; best = x; }
                 // chưa đủ cấp map nào: map có bãi đầu thấp nhất (thế giới cũ là map khai đầu tiên; thế giới JX2 không xếp theo cấp)
                 if (first == null || l < first.Camps[0].Lvl) first = x;
@@ -816,7 +831,7 @@ namespace LacKiem.Bot
             if (Flee(go, at)) return;
             // Đang đi đường (đích ở chỗ khác trên map này) hay bị đánh không dứt ở chỗ không phải bãi, vật nhiệm vụ: đi tiếp tới đó, quái
             // đuổi theo thì đánh ở đó; không thì một giây sau xét lại
-            if ((pass || push) && g.Duel == null && FarFromGoal(go, at)) { Roam(go); return; }
+            if ((pass || push) && g.Duel == null && FarFromGoal(go, at)) { Roam(go, true); return; }
             if (push) busyT = BUSY_LEAVE - 1;
             if (HoldObj(go)) return;
             var t = PickTarget(go, at);
@@ -1134,7 +1149,12 @@ namespace LacKiem.Bot
             if ((hitT += dt) < 4) return false; hitT = 0; g.MoveTo(t.X, t.Y); Paused = 1; return true;
         }
 
-        void Roam(Goal go)
+        /// <summary>
+        /// Đi tìm quái khi chưa có mục tiêu. toGoal: đang đi ngang tới đích ở chỗ khác (bị đánh mà vẫn đi tiếp, Tick), thì không rẽ sang hang boss
+        /// không phải đích: tới hang vẫn đang đi ngang nên không đánh, đứng chịu đòn mãi (sim 26/12/2026: đứng 21 phút ở hang Thỏ đen giữa bãi
+        /// Heo rừng của Tây Tuyền Châu khi đang đi thu đồ của Côn đồ)
+        /// </summary>
+        void Roam(Goal go, bool toGoal = false)
         {
             var g = G; var p = g.Player; var f = Cfg; var m = g.Map;
             if (Simple)
@@ -1147,7 +1167,7 @@ namespace LacKiem.Bot
             if (m.Camps.Count == 0 && go.Pt == null) { Set(go.Label); return; }
             if (go.Pt != null) { Set(go.Label); if (p.Path.Count == 0 && Dist(go.Pt.X, go.Pt.Y, p.X, p.Y) > 0.8) g.MoveTo(go.Pt.X, go.Pt.Y); return; }
             var b = m.Def.Boss;
-            if (b != null && m.Boss != null && g.BossReadyIn(b.Mob) <= 0 && ((go.Boss && go.Mob == b.Mob) || (f.Boss && BossOk(b.Mob, b.Lvl)))) { Set("Tìm " + World.MOBS[b.Mob].Name); if (p.Path.Count == 0) g.MoveTo(m.Boss.X, m.Boss.Y); return; }
+            if (b != null && m.Boss != null && g.BossReadyIn(b.Mob) <= 0 && ((go.Boss && go.Mob == b.Mob) || (!toGoal && f.Boss && BossOk(b.Mob, b.Lvl)))) { Set("Tìm " + World.MOBS[b.Mob].Name); if (p.Path.Count == 0) g.MoveTo(m.Boss.X, m.Boss.Y); return; }
             if (roamCamp >= 0 && p.Path.Count > 0) { Set("Tới bãi " + World.MOBS[m.Camps[roamCamp].Mob].Name); return; }
             if (roamCamp >= 0) visited[roamCamp] = g.C.Clock;
             double mx = MaxLvl() + (!string.IsNullOrEmpty(go.Mob) && !go.Boss ? 1 : 0); int best = -1; double bs = -1e9; bool danger = b != null && m.Boss != null && g.BossReadyIn(b.Mob) <= 0 && !BossOk(b.Mob, b.Lvl);

@@ -48,7 +48,7 @@ namespace LacKiem.Tests
         public void BaiTheoCapMauServer()
         {
             // Mỗi bãi lấy đúng mẫu và cấp mà gen_npcs.py ghi cho loại NpcSort đó ở map đó (Jx2Sort.Lvl, khi mẫu rõ cấp)
-            int checkedCamps = 0;
+            int checkedCamps = 0, sortedCamps = 0;
             foreach (var def in Jx2Maps.MAPS)
             {
                 if (def.Town == true || def.Camps.Count == 0) continue;
@@ -57,13 +57,17 @@ namespace LacKiem.Tests
                 if (!Jx2Npcs.SORTS.TryGetValue(d.Jx, out var sorts)) continue;
                 for (int i = 0; i < def.Camps.Count; i++)
                 {
+                    sortedCamps++;
                     var s = sorts.FirstOrDefault(x => x.Src == d.CampSrc[i]);
                     Assert.That(s, Is.Not.Null, def.Id + ": " + d.CampSrc[i] + " có trong SORTS");
                     Assert.That(def.Camps[i].Mob, Is.EqualTo(s.Mob), def.Id + ": mẫu của " + d.CampSrc[i]);
                     if (s.Lvl > 0) { Assert.That(def.Camps[i].Lvl, Is.EqualTo(s.Lvl), def.Id + ": cấp của " + d.CampSrc[i]); checkedCamps++; }
                 }
             }
-            Assert.That(checkedCamps, Is.GreaterThan(3000), "gần hết bãi lấy cấp mẫu server");
+            // Số bãi theo diện tích đi được (jx2link: một bãi mỗi 700 ô, 6 tới 36 bãi mỗi map); từ 26/12/2026 lưới bỏ vùng đen ngoài ảnh và vùng ngoài
+            // đường viền nên tổng bãi giảm từ khoảng 3.500 xuống khoảng 3.000: xét theo tỉ lệ
+            Assert.That(checkedCamps, Is.GreaterThan(2000), "đủ bãi lấy cấp mẫu server");
+            Assert.That(checkedCamps, Is.GreaterThan(sortedCamps * 0.85), "gần hết bãi lấy cấp mẫu server");
             // Thế giới có bãi tới cấp 90 trở lên như server (trước đây bãi cao nhất là cấp 68)
             Assert.That(Jx2Maps.MAPS.Where(m => m.Town != true).SelectMany(m => m.Camps).Max(c => c.Lvl), Is.GreaterThanOrEqualTo(95));
         }

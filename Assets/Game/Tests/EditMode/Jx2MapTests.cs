@@ -29,7 +29,9 @@ namespace LacKiem.Tests
                 Assert.That(m.N, Is.EqualTo(d.N)); Assert.That(m.Block.Length, Is.EqualTo(d.N * d.N));
                 Assert.That(Free(m, m.Entry.X, m.Entry.Y), d.Id + ": điểm vào đi được");
                 int free = m.Block.Count(b => b == 0);
-                Assert.That(free, Is.GreaterThan(500), d.Id + ": đủ chỗ đi");
+                // Từ 26/12/2026 lưới chỉ giữ phần có tranh nền tới được từ điểm neo (docs/thiet-ke/luoi-map-jx2.md): mật thất của phái
+                // (Mộc nhân hạng 209 ô, U Nan Quật 194 ô) và mái Tử Cấm (Thiên ngoại phi tiên 168 ô) nhỏ hơn 500 dù đúng cỡ phòng
+                Assert.That(free, Is.GreaterThan(150), d.Id + ": đủ chỗ đi");
                 if (m.Boss != null) Assert.That(Free(m, m.Boss.X, m.Boss.Y), d.Id + ": chỗ boss đi được");
                 foreach (var o in d.Portals) Assert.That(JsMath.Hypot(m.Entry.X - o.X, m.Entry.Y - o.Y), Is.GreaterThan(o.R), d.Id + ": điểm vào nằm ngoài vùng cổng");
                 foreach (var c in m.Camps) Assert.That(Free(m, c.X, c.Y), d.Id + ": bãi quái trên ô trống");

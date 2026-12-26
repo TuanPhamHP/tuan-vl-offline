@@ -9,6 +9,10 @@ ROOT = W.ROOT
 CORE = os.path.join(ROOT, 'Assets', 'Game', 'Core', 'Data')
 CAMP_R = 6.8                 # World.CAMP_R
 CAMP_SIZE = 6                # World.CAMP_SIZE
+# Ngưỡng độ che (phần trăm) thử lần lượt khi chọn tâm bãi (camp_spots): lấy ngưỡng nhỏ nhất còn đủ chỗ
+OCC_STEPS = (12, 25, 40, 60)
+# Map có ít ô đi được hơn chừng này thì không đưa vào game
+FREE_MIN = 150
 REGION_VI = {'江南区': 'Giang Nam', '中原一区': 'Trung Nguyên', '中原二区': 'Trung Nguyên', '西南区': 'Tây Nam', '西北区': 'Tây Bắc',
              '北区': 'phương Bắc', '世界地图': 'bí cảnh', '战场': 'chiến trường', '三国势力': 'biên cương'}
 # Thành chính mặc định của từng nhóm khi không đi tới thành nào qua cổng
@@ -277,7 +281,9 @@ def cmd_link(a):
     maps = {}
     for f in glob.glob(os.path.join(W.WORK, 'geo', '*.json')):
         d = W.jload(f)
-        if d['group'] not in groups or d['free'] < 400:
+        # Map quá nhỏ (mảnh lỗi) thì bỏ. Ngưỡng cũ 400 tính cả vùng đen ngoài ảnh; sau khi cắt vùng ngoài (jx2world.clip_reach, 26/12/2026) mật thất
+        # của phái (Mộc nhân hạng 209 ô, U Nan Quật 194 ô) và mái Tử Cấm (Thiên ngoại phi tiên 168 ô) còn dưới 400 dù đúng cỡ phòng
+        if d['group'] not in groups or d['free'] < FREE_MIN:
             continue
         if not os.path.exists(os.path.join(W.OUT, 'jxm-%d.json' % d['id'])):
             print('  chưa có hình, bỏ qua:', d['id'], d['name'])
@@ -661,7 +667,24 @@ def camp_spots(m, want, rnd):
         if len(cand) >= want * 3 or r == 2:
             break
     cand = [c for c in cand if all(math.hypot(c[0] + .5 - a[0], c[1] + .5 - a[1]) > CAMP_R + 6 for a in avoid)]
-    zone = [(int(p[0]), int(p[1])) for p in ((m.d.get('zone') or {}).get('pts') or [])]
+    # Bãi ở chỗ thoáng, nhìn thấy mặt đất: độ che trung bình (W.occ_grid, phần trăm ô bị tán cây, mái nhà, tường phủ) trong vòng 2 ô quanh tâm
+    # không quá ngưỡng nhỏ nhất còn đủ want × 3 chỗ. Trước đây rừng ngoài tường (Mộ Tuyết sơn trang) trống hẳn ô chặn nên được chọn trước,
+    # quái đứng lẫn trong rừng (chủ dự án báo 26/12/2026)
+    occ = W.occ_grid(m.id, n)
+    if occ is not None and cand:
+        def occ_avg(x, y):
+            t = c = 0
+            for j in range(max(0, y - 2), min(n, y + 3)):
+                for i in range(max(0, x - 2), min(n, x + 3)):
+                    t += occ[j * n + i]; c += 1
+            return t / max(1, c)
+        oa = {c: occ_avg(*c) for c in cand}
+        for T in OCC_STEPS:
+            c2 = [c for c in cand if oa[c] <= T]
+            if len(c2) >= want * 3:
+                cand = c2
+                break
+    zone =[(int(p[0]), int(p[1])) for p in ((m.d.get('zone') or {}).get('pts') or [])]
     cs = set(cand)
     pri = []
     for zx, zy in zone:

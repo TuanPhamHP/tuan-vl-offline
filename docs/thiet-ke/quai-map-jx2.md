@@ -53,6 +53,6 @@ Lần sinh này bỏ 63 id quái khỏi `Jx2Npcs.MOBS`, gồm các id `jxm_x…`
 
 ## Chưa làm
 
-- Toạ độ và số con thật của quái dã ngoại. Server JX2 đặt quái theo dữ liệu region phía server, không có trong gói client lẫn bản bung `extract/server`. Dữ liệu này có thể nằm trong ổ máy ảo `~/vm/jx2-server.qcow2` (thư mục GameServer). Hiện bộ sinh vẫn chia bãi theo `Number` của NpcSort (giới hạn số con tối đa của client) và đặt bãi ở chỗ thoáng, ưu tiên gần điểm nhiệm vụ sát thủ.
+- Toạ độ và số con thật của quái dã ngoại. Từ 26/12/2026 bãi chỉ đặt trên vùng đi được có tranh nền và tránh chỗ bị tán cây, mái nhà che kín (`docs/thiet-ke/luoi-map-jx2.md`), tổng bãi còn 2.969. Server JX2 đặt quái theo dữ liệu region phía server, không có trong gói client lẫn bản bung `extract/server`. Dữ liệu này có thể nằm trong ổ máy ảo `~/vm/jx2-server.qcow2` (thư mục GameServer). Hiện bộ sinh vẫn chia bãi theo `Number` của NpcSort (giới hạn số con tối đa của client) và đặt bãi ở chỗ thoáng, ưu tiên gần điểm nhiệm vụ sát thủ.
 - Tên hiện của quái theo bảng đổi tên (như Thỏ rừng) chưa dùng. MobDef vẫn mang tên mẫu (như Thỏ trắng) để khớp lời nhiệm vụ đã viết.
 - Sáu tên quái chưa nối được mẫu server (血蝠, 千年树人 và bốn tên của Thế Ngoại Đào Viên) vẫn dùng mẫu đoán.
