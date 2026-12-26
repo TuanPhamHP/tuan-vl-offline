@@ -40,6 +40,7 @@ Mỗi vòng ra bản chạy được, chủ dự án bấm Play thử rồi góp
 | 8 | Trồng cây, hôi trái, hảo hữu, xếp hạng | Xong lõi và test (23/12/2026); tên các bảng, câu thoại mới chờ chủ dự án duyệt cùng kho câu |
 | 8b | Sạp ủy thác offline giữa sáu thành lớn, quỹ giang hồ nâng đồ cho bot chăm cày (mục 11b) | Xong lõi và test (24/12/2026) |
 | 8c | Đấu giá trong bảng Chợ: phiên 15 phút cả ngày, chỉ bot treo (mục 11c) | Xong lõi và test (24/12/2026): vòng 1 lõi phiên, tab Đấu giá; vòng 2 chấm đỏ, câu nói của bot (chủ dự án duyệt câu ở trang vòng 3); icon Chợ của agent thiết kế (PR #13, búa đấu giá) đã vào game |
+| 8d | Hội thoại có mạch (chủ dự án giao 26/12/2026): tính cách cố định theo bot, lore và quan hệ mười phái, chủ đề kênh, lời đáp đúng ý, cảnh nhiều lượt, sự kiện gắn chủ đề, kho câu sinh từ tài liệu ([giang-ho-hoi-thoai.md](giang-ho-hoi-thoai.md)) | Xong lõi và test (26/12/2026); chủ dự án chốt độ gắt, nhịp đông vui hơn, được gọi tên lore |
 | 9 | Chat bằng AI qua Worker (sau đồng bộ save vòng 2); hồ sơ bot và xếp hạng lên D1 | |
 
 ## 3. Tầng thế giới (vòng 1)

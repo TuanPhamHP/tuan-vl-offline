@@ -65,18 +65,19 @@ def parse():
         if not l.strip(): continue
         if l.startswith("### "):
             m = re.match(r"^### (chude|phai|tinh|canh) ([a-z0-9_]+) — (.+)$", l)
+            if m and m.group(1) == "phai": m = re.match(r"^### (phai) ([a-z]+) — (.+)$", l)
             mc = re.match(r"^### cap ([a-z]+) ([a-z]+)$", l)
             if m:
                 kind, ident, ten = m.groups()
+                # Cùng một chủ đề, phái, tính cách viết thành nhiều đoạn thì gộp lại (đoạn sau thêm câu vào đoạn trước)
                 if kind == "chude":
-                    if ident in chude: err(no, "trùng chủ đề " + ident)
-                    chude[ident] = {}; chude_ten[ident] = ten; cur = ("chude", chude[ident])
+                    chude_ten.setdefault(ident, ten); cur = ("chude", chude.setdefault(ident, {}))
                 elif kind == "phai":
                     if ident not in BRANCHES: err(no, "phái lạ " + ident)
-                    phai[ident] = {}; cur = ("phai", phai[ident])
+                    cur = ("phai", phai.setdefault(ident, {}))
                 elif kind == "tinh":
                     if ident not in TINH: err(no, "tính cách lạ " + ident)
-                    tinh[ident] = {}; cur = ("tinh", tinh[ident])
+                    cur = ("tinh", tinh.setdefault(ident, {}))
                 else:
                     if any(c["id"] == ident for c in canh): err(no, "trùng cảnh " + ident)
                     c = {"id": ident, "ten": ten, "chude": None, "vai": "", "loi": [], "no": no}
@@ -84,7 +85,7 @@ def parse():
             elif mc:
                 x, y = mc.groups()
                 if x not in BRANCHES or y not in BRANCHES: err(no, "cặp phái lạ " + l)
-                cap[x + ">" + y] = {}; cur = ("cap", cap[x + ">" + y])
+                cur = ("cap", cap.setdefault(x + ">" + y, {}))
             else:
                 err(no, "tiêu đề lạ: " + l); cur = None
             continue
@@ -98,9 +99,10 @@ def parse():
             m = re.match(r"^- ([A-D]): (.+)$", l)
             if not m: err(no, "câu cảnh sai cú pháp: " + l); continue
             check_text(no, m.group(2), SCENE_KEYS); box["loi"].append((m.group(1), m.group(2))); continue
-        m = re.match(r"^- ([a-z_]+)(?: @([a-z,]+))?: (.+)$", l)
+        m = re.match(r"^- ([a-z_]+)(?: #([a-z]+))?(?: @([a-z,]+))?: (.+)$", l)
         if not m: err(no, "câu sai cú pháp: " + l); continue
-        act, who, text = m.groups()
+        act, y, who, text = m.groups()
+        if y and kind != "chude": err(no, "ý (#) chỉ dùng cho câu của chủ đề")
         allowed = {"chude": ACTS, "phai": PHAI_KINDS, "cap": CAP_KINDS, "tinh": TINH_SITS}[kind]
         if act not in allowed: err(no, f"lượt lạ '{act}' trong {kind}")
         ws = who.split(",") if who else []
@@ -108,7 +110,7 @@ def parse():
             if w not in TINH: err(no, "tính cách lạ @" + w)
         if kind == "tinh" and ws: err(no, "câu của tính cách không cần @")
         check_text(no, text, KEYS)
-        box.setdefault(act, []).append((text, ws))
+        box.setdefault(act, []).append((text, ws, y))
     for c in canh:
         no = c["no"]
         if c["chude"] not in chude: err(no, f"cảnh {c['id']}: chủ đề lạ {c['chude']}")
@@ -141,6 +143,9 @@ def parse():
                     err(no, f"cảnh {c['id']}: {{{k}}} nói tới vai không có")
                 if k in ROLES and k not in roles: err(no, f"cảnh {c['id']}: {{{k}}} nói tới vai không có")
     for t, acts in chude.items():
+        ys = {y for _, _, y in acts.get("dap", [])}
+        for _, _, y in acts.get("hoi", []):
+            if y and y not in ys and None not in ys: errs.append(f"chủ đề {t}: câu hỏi #{y} không có câu đáp")
         if t != "chung" and "mo" not in acts and "hoi" not in acts: errs.append(f"chủ đề {t}: thiếu câu mở (mo hay hoi)")
     if "chung" not in chude: errs.append("thiếu chủ đề chung")
     for s in BRANCHES:
@@ -159,8 +164,9 @@ def cs(s):
 
 def lines_cs(items, ind):
     out = []
-    for text, ws in items:
-        out.append(f"{ind}L({cs(text)}{''.join(', ' + cs(w) for w in ws)}),")
+    for text, ws, y in items:
+        if y: out.append(f"{ind}LY({cs(y)}, {cs(text)}{''.join(', ' + cs(w) for w in ws)}),")
+        else: out.append(f"{ind}L({cs(text)}{''.join(', ' + cs(w) for w in ws)}),")
     return "\n".join(out)
 
 
@@ -196,7 +202,8 @@ def main():
          "// python3 -I Tools/GiangHo/gen_thoai.py.",
          "using System.Collections.Generic;", "", "namespace LacKiem.Data", "{",
          "    public static class GiangHoThoaiGen", "    {",
-         "        static GhLine L(string t, params string[] tinh) => new GhLine(t, tinh.Length == 0 ? null : tinh);", "",
+         "        static GhLine L(string t, params string[] tinh) => new GhLine(t, tinh.Length == 0 ? null : tinh);",
+         "        static GhLine LY(string y, string t, params string[] tinh) => new GhLine(t, tinh.Length == 0 ? null : tinh, y);", "",
          "        /// <summary>Tên chủ đề theo id</summary>",
          "        public static readonly Dictionary<string, string> CHUDE_TEN = new Dictionary<string, string>", "        {"]
     for k, v in chude_ten.items(): o.append(f"            [{cs(k)}] = {cs(v)},")

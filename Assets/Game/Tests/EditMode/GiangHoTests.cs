@@ -70,7 +70,8 @@ namespace LacKiem.Tests
         {
             var g = NewGame(AT21); var logs = Run(g, 1800);
             var tg = logs.FindAll(l => l.Tone == "tg"); var rb = logs.FindAll(l => l.Tone == "rb"); var ht = logs.FindAll(l => l.Tone == "ht");
-            Assert.Greater(tg.Count, 50, "30 phút cao điểm phải có nhiều tin Thế giới"); Assert.Less(tg.Count, 300, "không ngập kênh: cao điểm khoảng 7 tin mỗi phút");
+            // Chủ dự án chọn "đông vui hơn" ngày 26/12/2026 (docs/thiet-ke/giang-ho-hoi-thoai.md mục 7): trần 20 câu mỗi phút, cao điểm khoảng 11
+            Assert.Greater(tg.Count, 50, "30 phút cao điểm phải có nhiều tin Thế giới"); Assert.Less(tg.Count, 20 * 30, "không ngập kênh: trần 20 tin mỗi phút");
             Assert.Greater(rb.Count, 10, "có rao bán");
             var seen = new Queue<string>();
             foreach (var l in tg)

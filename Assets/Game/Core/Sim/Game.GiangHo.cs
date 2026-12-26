@@ -23,12 +23,25 @@ namespace LacKiem.Sim
             public bool Stall; public string Sign; public double Disc, DiscT;
             /// <summary>Mẫu câu bot vừa dùng (tránh lặp theo từng bot)</summary>
             public readonly List<string> Used = new List<string>();
+            /// <summary>Lần cuối bot tự nói mở chuyện, lần cuối bot nói bất kỳ câu nào (đồng hồ giang hồ; hội thoại có mạch, Game.GiangHo.Talk.cs)</summary>
+            public double LastSelf = -1e9, LastSay = -1e9;
         }
         /// <summary>Cả dàn bot theo thứ tự GiangHo.ALL; rỗng khi chưa bật giang hồ</summary>
         public readonly List<GhLive> Gh = new List<GhLive>();
 
         /// <summary>Một tin chờ gửi: Who null là thông báo hệ thống về người chơi; To là bot bị nói tới (cãi lại được); Depth là lượt trong chuỗi đáp</summary>
-        sealed class GhMsg { public double At; public GhLive Who, To; public string Chan, Text, Tag; public int Depth; }
+        /// <summary>
+        /// Một tin chờ gửi: Who null là thông báo hệ thống; To là bot bị nói tới (cãi lại được); Depth là lượt trong chuỗi đáp. Hội thoại có mạch
+        /// (Game.GiangHo.Talk.cs): Topic, Act là chủ đề và lượt; Kind là nguồn câu; LineTinh là tính cách câu mẫu dành cho; Parent là câu được
+        /// đáp, Row là dòng của nó trong GhTrace; Spont là câu tự nói; Choc là câu chọc phái; Ctx, N là chỗ trống của sự kiện; Subj, SubjSect,
+        /// SubjMe là người của sự kiện (SubjMe: người chơi)
+        /// </summary>
+        sealed class GhMsg
+        {
+            public double At; public GhLive Who, To; public string Chan, Text, Tag; public int Depth;
+            public string Topic, Act, Kind, LineTinh, Scene, SubjSect, Y; public GhMsg Parent; public int Row = -1; public bool Spont, Choc, SubjMe;
+            public Dictionary<string, string> Ctx; public double N = -1; public GhLive Subj;
+        }
         /// <summary>Câu người chơi vừa gõ (bong bóng trên đầu) và giây còn hiện</summary>
         string meSay; double meSayT;
         /// <summary>Bong bóng chat trên đầu người chơi; null khi không có</summary>
@@ -39,7 +52,14 @@ namespace LacKiem.Sim
         List<MapDef> ghFieldMaps, ghTowns;
 
         Rng GhR => ghRng ??= new Rng(0x6a1 + Math.Floor(C.Epoch / 1000) % 1e7);
-        double GhNext() => GhR.Next();
+        /// <summary>
+        /// Ngẫu nhiên của chat (chủ dự án 26/12/2026, hội thoại có mạch): trong lúc ghép câu, chọn người đáp, diễn cảnh (ghTalking &gt; 0) thì
+        /// GhNext lấy từ ghTalkRng riêng, nên sửa kho câu hay luật hội thoại không làm lệch chuỗi ngẫu nhiên của tầng thế giới (online, việc,
+        /// sạp, PK)
+        /// </summary>
+        Rng ghTalkRng; int ghTalking;
+        Rng GhTR => ghTalkRng ??= new Rng(0x7a1c + Math.Floor(C.Epoch / 1000) % 1e7);
+        double GhNext() => ghTalking > 0 ? GhTR.Next() : GhR.Next();
 
         /// <summary>Số bot đang online</summary>
         public int GhOnline() { int n = 0; foreach (var g in Gh) if (g.On) n++; return n; }
@@ -55,8 +75,11 @@ namespace LacKiem.Sim
             // Ngồi đại lao: chạy mỗi nhịp, trước TickPlayer, để lệnh đi, đánh ra giữa hai nhịp không kịp chạy
             PkJailTick(dt);
             if (ghStepT >= GiangHo.TICK) { GhStep(ghStepT); ghStepT = 0; }
-            GhChatTick(dt); PalTick(dt); GhTreeTick(); OffSync(); AucTick(dt);
-            for (int i = 0; i < ghQ.Count;) { if (ghQ[i].At <= ghClock) { var m = ghQ[i]; ghQ.RemoveAt(i); GhSend(m); } else i++; }
+            ghTalking++; try { GhChatTick(dt); } finally { ghTalking--; }
+            PalTick(dt); GhTreeTick(); OffSync(); AucTick(dt);
+            ghTalking++;
+            try { for (int i = 0; i < ghQ.Count;) { if (ghQ[i].At <= ghClock) { var m = ghQ[i]; ghQ.RemoveAt(i); GhSend(m); } else i++; } }
+            finally { ghTalking--; }
         }
 
         /* ---------------- Tầng thế giới ---------------- */
@@ -212,7 +235,7 @@ namespace LacKiem.Sim
             if (GhChatK <= 0) return;
             int on = GhOnline(); if (on == 0) return;
             double perMin = GiangHo.WorldPerMin(on) * GhChatK;
-            if (GhNext() < dt * perMin / 60) GhTalkWorld();
+            if (GhNext() < dt * perMin * GiangHoThoai.TALK_K / 60) GhTalkWorld();
             if (GhNext() < dt * perMin * GiangHo.RAO_K / 60) GhTalkRao();
             if (GhNext() < dt * GiangHo.SYS_PER_MIN * Math.Min(1, on / 50.0) * GhChatK / 60) GhSysRandom();
             // Bot hiện thân đứng gần người chơi tán gẫu trên kênh Lân cận (bong bóng trên đầu)
@@ -241,19 +264,6 @@ namespace LacKiem.Sim
 
         static double GhTalky(GhLive g) => g.Def.Fun * (g.Def.Kind == 3 ? 0.08 : 1);
 
-        void GhTalkWorld()
-        {
-            var g = GhPick(GhTalky); if (g == null) return;
-            double lv = g.S.Lvl, salty = g.Def.Salty;
-            // Tình huống theo tính cách và cấp: tân thủ hay hỏi, từ cấp 30 hay tuyển đội Tàng Kiếm
-            var opts = new List<(string sit, double w)> { ("chem", 0.45), ("khoe", 0.1), ("cay", 0.08 + 0.12 * salty), ("boss", 0.06) };
-            if (lv < 30) opts.Add(("hoi", 0.18)); else opts.Add(("tuyen", 0.08));
-            double sum = 0; foreach (var o in opts) sum += o.w;
-            double x = GhNext() * sum; string sit = "chem";
-            foreach (var o in opts) { x -= o.w; if (x <= 0) { sit = o.sit; break; } }
-            GhSay(g, "tg", sit);
-        }
-
         /// <summary>Món trên sạp, đơn thu mua đang được rao (để {item}, {gia}, {goods} khớp với sạp); null là rao món sinh tạm</summary>
         StallWare ghWare; StallOrder ghBuy;
 
@@ -276,13 +286,38 @@ namespace LacKiem.Sim
         /// </summary>
         void GhSay(GhLive g, string chan, string sit, double delay = 0, string[] pool = null, bool reply = false, GhLive to = null, int depth = 0)
         {
-            pool = pool ?? (GiangHoTalk.SAY.TryGetValue(sit, out var p) ? p : null) ?? (GiangHoTalk.REPLY.TryGetValue(sit, out var q) ? q : null);
-            if (pool == null) return;
-            var text = GhCompose(g, chan, sit, pool); if (text == null) return;
+            ghTalking++; try { GhSay0(g, chan, sit, delay, pool, reply, to, depth); } finally { ghTalking--; }
+        }
+
+        void GhSay0(GhLive g, string chan, string sit, double delay, string[] pool, bool reply, GhLive to, int depth)
+        {
+            // Hội thoại có mạch: tình huống gắn chủ đề thì lời đáp lấy câu cùng chủ đề (trừ chuỗi cãi nhau, kênh Mật)
+            string topic = to == null && chan != "mat" && !GiangHoTalk.ARGUE.Contains(sit) && GiangHoThoai.SIT_TOPIC.TryGetValue(sit, out var tp0) ? tp0 : null;
+            string tinh = GhTinh(g), kind = "cu", lineTinh = null, text = null;
+            if (pool == null)
+            {
+                // Câu riêng của tính cách, hay câu mở cùng chủ đề trong kho mới theo tính cách người nói
+                GhLine[] tp = null; GhLine picked = null;
+                if (GiangHoThoaiGen.TINH.TryGetValue(tinh, out var td) && td.TryGetValue(sit, out var arr) && GhNext() < GiangHoThoai.TINH_P) { tp = arr; kind = "tinh"; }
+                else if (topic != null && GiangHoThoai.SIT_USE_TOPIC.Contains(sit) && GhNext() < GiangHoThoai.TOPIC_MO_P) { tp = GhPoolFor(topic, "mo", tinh, false); kind = "chude"; }
+                if (tp != null) text = GhComposeT(g, chan, sit, () => (picked = GhPickLine(tp, tinh))?.T);
+                if (text != null) lineTinh = kind == "tinh" ? tinh : picked?.Tinh == null ? null : string.Join(",", picked.Tinh);
+                else kind = "cu";
+            }
+            if (text == null)
+            {
+                pool = pool ?? (GiangHoTalk.SAY.TryGetValue(sit, out var p) ? p : null) ?? (GiangHoTalk.REPLY.TryGetValue(sit, out var q) ? q : null);
+                if (pool == null) return;
+                text = GhCompose(g, chan, sit, pool); if (text == null) return;
+            }
             string fix = null;
             if (GhNext() < GiangHo.TYPO_P && g.Def.Type != 0) text = GiangHoTalk.Typo(text, GhNext, out fix);
             double at = ghClock + delay + (reply ? text.Length / g.Def.Cps : 0);
-            ghQ.Add(new GhMsg { At = at, Who = g, Chan = chan, Text = text, Tag = sit, To = to, Depth = reply ? Math.Max(1, depth) : 0 });
+            ghQ.Add(new GhMsg
+            {
+                At = at, Who = g, Chan = chan, Text = text, Tag = sit, To = to, Depth = reply ? Math.Max(1, depth) : 0,
+                Topic = topic, Act = topic != null ? "mo" : null, Kind = kind, LineTinh = lineTinh, N = ghN, Ctx = ghCtx,
+            });
             if (fix != null) ghQ.Add(new GhMsg { At = at + 1.5 + GhNext() * 2.5, Who = g, Chan = chan, Text = "*" + fix, Depth = 1 });
         }
 
@@ -290,18 +325,25 @@ namespace LacKiem.Sim
         /// Ghép câu: chọn mẫu bot chưa dùng gần đây, chọn nhánh, điền chỗ trống, thêm chửi thề viết tắt (bot cay cú), đuôi câu (bot hài hước),
         /// áp kiểu gõ; câu trùng một câu gần đây của kênh hay chứa từ cấm thì thử lại. null nếu không ghép được
         /// </summary>
-        string GhCompose(GhLive g, string chan, string sit, string[] pool)
+        string GhCompose(GhLive g, string chan, string sit, string[] pool) => GhComposeT(g, chan, sit, () => pool[(int)(GhNext() * pool.Length)]);
+
+        /// <summary>Như GhCompose, mẫu lấy từ hàm bốc (kho mới bốc theo tính cách; cảnh đưa đúng một mẫu)</summary>
+        string GhComposeT(GhLive g, string chan, string sit, Func<string> pick, bool hardTpl = false)
         {
             var d = g.Def;
             if (!ghRecent.TryGetValue(chan, out var recent)) ghRecent[chan] = recent = new Queue<string>();
             for (int tries = 0; tries < 8; tries++)
             {
-                var tpl = pool[(int)(GhNext() * pool.Length)];
+                ghTenPick = null; ghSect2Pick = null;
+                var tpl = pick(); if (tpl == null) continue;
                 if (tries < 5 && g.Used.Contains(tpl)) continue;
+                // Mẫu vừa có người khác dùng trên kênh thì thử mẫu khác (hai người liền nhau nói cùng một mẫu nghe như máy)
+                if ((hardTpl || tries < 5) && GhTplRecent(chan, tpl)) continue;
                 var s = GiangHoTalk.Fill(GiangHoTalk.Expand(tpl, GhNext), k => GhVal(g, k));
                 if (s == null) continue;
                 bool salty = sit == "cay" || sit == "khia" || sit == "khia_fail";
-                if (salty && GhNext() < d.Salty * 0.6)
+                // Tốt bụng, gà mờ, thầy bói, con buôn không chửi thề (giữ giọng của tính cách)
+                if (salty && GiangHoThoai.Swears(GhTinh(g)) && GhNext() < d.Salty * 0.6)
                     s = GhNext() < 0.5 ? GiangHoTalk.SWEAR_PRE[(int)(GhNext() * GiangHoTalk.SWEAR_PRE.Length)] + " " + s
                                        : s + " " + GiangHoTalk.SWEAR_POST[(int)(GhNext() * GiangHoTalk.SWEAR_POST.Length)];
                 s = GiangHoTalk.Style(s, d.Type, GhNext);
@@ -321,6 +363,7 @@ namespace LacKiem.Sim
                 var key = ChatCmd.Fold(s);
                 if (recent.Contains(key)) continue;
                 recent.Enqueue(key); while (recent.Count > GiangHo.RECENT) recent.Dequeue();
+                GhTplNote(chan, tpl);
                 g.Used.Add(tpl); while (g.Used.Count > 6) g.Used.RemoveAt(0);
                 return s;
             }
@@ -330,6 +373,7 @@ namespace LacKiem.Sim
         /// <summary>Giá trị một chỗ trống trong mẫu câu; null là không điền được (chọn mẫu khác)</summary>
         string GhVal(GhLive g, string k)
         {
+            if (GhValX(g, k, out var xv)) return xv;
             var d = g.Def; double lv = Math.Floor(g.S.Lvl);
             switch (k)
             {
@@ -371,7 +415,7 @@ namespace LacKiem.Sim
         {
             var d = g.Def; double lv = Math.Max(1, Math.Floor(g.S.Lvl)), r = GhNext();
             double q = r < 0.03 ? 4 : r < 0.25 ? 3 : r < 0.7 ? 2 : 1;
-            var it = Items.MakeItem(GhR, ghItemId++, d.Sect, lv, q);
+            var it = Items.MakeItem(ghTalking > 0 ? GhTR : GhR, ghItemId++, d.Sect, lv, q);
             Items.ApplyJx2(it, d.Female ? "nu" : "nam", d.Branch, true);
             if (GhNext() < 0.4) it.Plus = Math.Floor(GhNext() * 9);
             return it;
@@ -388,7 +432,9 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Thông báo hệ thống do bot gây ra: mốc cấp, cường hóa, qua ải cuối Tàng Kiếm; bot khác có thể vào chúc hay cà khịa</summary>
-        void GhSys(GhLive g, string kind)
+        void GhSys(GhLive g, string kind) { ghTalking++; try { GhSys0(g, kind); } finally { ghTalking--; } }
+
+        void GhSys0(GhLive g, string kind)
         {
             if (GhChatK <= 0) return;
             string[] pool; string tag = "ht_ok";
@@ -400,9 +446,14 @@ namespace LacKiem.Sim
                 default: pool = GiangHoTalk.SYS_ENH_FAIL; tag = "ht_fail"; break;
             }
             int n = 10 + (int)(GhNext() * 6);
-            var text = GiangHoTalk.Fill(pool[(int)(GhNext() * pool.Length)], k => k == "n" ? Js.Num(kind == "enh_fail" ? n - 1 : n) : GhVal(g, k));
+            // Tên món không kèm số cường hóa cũ (câu đã nói +n lên +m)
+            var text = GiangHoTalk.Fill(pool[(int)(GhNext() * pool.Length)], k => k == "n" ? Js.Num(kind == "enh_fail" ? n - 1 : n)
+                : k == "item" ? Items.ItemName(GhMakeItem(g)) : GhVal(g, k));
             if (text == null) return;
-            ghQ.Add(new GhMsg { At = ghClock, Who = g, Chan = "ht", Text = text, Tag = tag });
+            // Hội thoại có mạch: thông báo gắn chủ đề, bot khác đáp bằng câu ai_* của chủ đề (người của sự kiện là bot g)
+            string topic = kind == "lvl" ? "caycap" : kind == "tk" ? "phoban" : "cuonghoa";
+            double nn = kind == "lvl" ? Math.Floor(g.S.Lvl) : kind == "enh_fail" ? n - 1 : kind == "tk" ? 5 : n;
+            GhSysTopic(text, topic, tag == "ht_fail" ? "ai_fail" : "ai_ok", nn, g);
         }
 
         void GhSysRandom()
@@ -416,8 +467,12 @@ namespace LacKiem.Sim
         /// <summary>Gửi tin ra nhật ký (tone là kênh: tg Thế giới, rb Rao bán, ht Hệ thống), rồi có thể hẹn một bot khác đáp</summary>
         void GhSend(GhMsg m)
         {
+            // Trần cứng mỗi phút của kênh Thế giới (chủ dự án 26/12/2026: tối đa 20 câu): quá thì bỏ câu của bot
+            if (m.Who != null && m.Chan == "tg" && GhSentLast("tg") >= GiangHoThoai.CAP_HARD) return;
             Log(m.Chan == "ht" || m.Who == null ? m.Text : m.Who.Def.Name + ": " + m.Text, m.Chan);
             if (m.Who != null && m.Chan != "rb" && m.Chan != "ht") PcSaid(m.Who, m.Text);
+            GhNoteSent(m); GhTraceAdd(m);
+            if (m.Topic != null && m.Act != null) { GhTopicReply(m); return; }
             if (m.Tag == null) return;
             string chan = m.Chan == "ht" ? "tg" : m.Chan;
             double wait = GiangHo.REPLY_MIN + GhNext() * (GiangHo.REPLY_MAX - GiangHo.REPLY_MIN);
@@ -447,7 +502,9 @@ namespace LacKiem.Sim
         /* ---------------- Người chơi nói, sự kiện của người chơi ---------------- */
 
         /// <summary>Câu người chơi gõ không phải lệnh (Game.Chat): hiện bong bóng, bot được nhắc tên thì đáp, không thì có lúc vài bot đáp theo ý câu</summary>
-        void GhHear(string text)
+        void GhHear(string text) { ghTalking++; try { GhHear0(text); } finally { ghTalking--; } }
+
+        void GhHear0(string text)
         {
             meSay = text; meSayT = GiangHo.BUBBLE_S + text.Length * GiangHo.BUBBLE_PER_CHAR;
             if (Gh.Count == 0) return;
@@ -458,6 +515,8 @@ namespace LacKiem.Sim
             GhLive named = null; int best = 0;
             foreach (var g in Gh) { if (!g.On) continue; var fn = ChatCmd.Fold(g.Def.Name); if (fn.Length > best && t.Contains(" " + fn + " ")) { named = g; best = fn.Length; } }
             if (named != null) { GhMet(named, "trò chuyện"); if (sit == "rep_bot") GhBargain(named, "tg"); else GhSay(named, "tg", sit ?? "rep_ten", 1 + GhNext() * 3, null, true); return; }
+            // Hội thoại có mạch: câu có chữ khớp chủ đề hay nhắc tên phái thì bot đáp đúng chủ đề đó
+            if ((sit == null || sit == "rep_hoi") && GhHearTopic(text, sit == "rep_hoi")) return;
             if (sit == "rep_bot") sit = "rep_ban";
             if (sit == null) { if (GhNext() < 0.25) { var by = GhPick(GhTalky); if (by != null) GhSay(by, "tg", "rep", 2 + GhNext() * 4, null, true); } return; }
             Func<GhLive, double> w = sit == "rep_chui" ? (Func<GhLive, double>)(b => b.Def.Salty * b.Def.Salty) : sit == "rep_ban" || sit == "rep_mua" ? (b => b.Def.Trade) : (Func<GhLive, double>)GhTalky;
@@ -482,7 +541,9 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Nhắn riêng "@tên nội dung": bot (tên dài nhất khớp phần đầu) đáp trên kênh Mật; true nếu câu là nhắn riêng</summary>
-        bool GhWhisper(string text)
+        bool GhWhisper(string text) { ghTalking++; try { return GhWhisper0(text); } finally { ghTalking--; } }
+
+        bool GhWhisper0(string text)
         {
             if (Gh.Count == 0 || text.Length < 2 || text[0] != '@') return false;
             var t = ChatCmd.Fold(text.Substring(1)); GhLive to = null; int best = 0;
@@ -515,10 +576,12 @@ namespace LacKiem.Sim
         /// Sự kiện của người chơi: chết (bot đứng gần có lúc cười trên kênh Lân cận), lên cấp mốc 10, hạ trùm, cường hóa từ +12 (thông báo hệ
         /// thống, bot chúc hay cà khịa)
         /// </summary>
-        void GhReact(string kind, string what = null, double n = 0)
+        void GhReact(string kind, string what = null, double n = 0) { ghTalking++; try { GhReact0(kind, what, n); } finally { ghTalking--; } }
+
+        void GhReact0(string kind, string what, double n)
         {
             if (Gh.Count == 0 || GhChatK <= 0) return;
-            string text = null, tag = "ht_me_ok";
+            string text = null, tag = "ht_me_ok", topic = null;
             switch (kind)
             {
                 case "chet":
@@ -527,13 +590,14 @@ namespace LacKiem.Sim
                         if (a != null && GhNext() < 0.35 + pcs[a.Id].G.Def.Fun * 0.4) GhSay(pcs[a.Id].G, "ln", "cuoi_chet", 1 + GhNext() * 2, null, true);
                         return;
                     }
-                case "lvl": if (n < 20 || n % 10 != 0) return; text = $"Chúc mừng {C.Name} đạt cấp {Js.Num(n)}!"; break;
-                case "boss": text = $"{C.Name} đã hạ {what}!"; break;
-                case "enh_ok": if (n < 12) return; text = $"{C.Name} cường hóa {what} lên +{Js.Num(n)} thành công!"; break;
-                case "enh_fail": if (n + 1 < 12) return; text = $"{C.Name} cường hóa {what} thất bại, món đồ còn +{Js.Num(n)}."; tag = "ht_me_fail"; break;
+                case "lvl": if (n < 20 || n % 10 != 0) return; text = $"Chúc mừng {C.Name} đạt cấp {Js.Num(n)}!"; topic = "caycap"; break;
+                case "boss": text = $"{C.Name} đã hạ {what}!"; topic = "bossmap"; break;
+                case "enh_ok": if (n < 12) return; text = $"{C.Name} cường hóa {what} lên +{Js.Num(n)} thành công!"; topic = "cuonghoa"; break;
+                case "enh_fail": if (n + 1 < 12) return; text = $"{C.Name} cường hóa {what} thất bại, món đồ còn +{Js.Num(n)}."; tag = "ht_me_fail"; topic = "cuonghoa"; break;
                 default: return;
             }
-            ghQ.Add(new GhMsg { At = ghClock + 0.3, Chan = "ht", Text = text, Tag = tag });
+            // Hội thoại có mạch: bot đáp bằng câu ai_* của chủ đề, rồi mạch kênh Thế giới sang chủ đề đó
+            GhSysTopic(text, topic, tag == "ht_me_fail" ? "ai_fail" : "ai_ok", kind == "enh_fail" ? n : kind == "boss" ? -1 : n, null, kind == "boss" ? what : null);
         }
 
         /// <summary>Bot vừa nói (Thế giới, Lân cận, Mật): bot đang hiện thân thì hiện bong bóng trên đầu</summary>

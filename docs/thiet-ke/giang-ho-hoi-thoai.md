@@ -24,7 +24,7 @@ Nguồn chính là cẩm nang môn phái của VNG (mã **[V]**, mục 8) và b�
 Những điều giữ cho khớp với game đang có:
 
 - Tên phái, tên nhánh lấy đúng `Skills.SECTS` và `SkillsJx2.BRANCHES` (Nga Mi chứ không phải Nga My; Thiếu Lâm có Võ Tông, Tục Gia, Thiền Tăng; Đường Môn có Ám Khí, Nhậm Hiệp).
-- Câu của bot không gọi tên chưởng môn hay sư phụ, vì NPC trong game dùng tên của dữ liệu JX2 và tài liệu cũ `the-gioi.md` (Huệ Quang, Thanh Hư, Tĩnh Nguyệt) lại khác; chỉ dùng nhân vật lịch sử đã có trong game là Dương Nghiệp và Xa Thái Quân (`WorldV2.cs`).
+- Chủ dự án cho phép ngày 26/12/2026 bot gọi tên chưởng môn, sư phụ, nhân vật lore và NPC để trêu cho hài, tếu. Tên lấy theo dữ liệu game khi game đã có NPC đó (Huyền Bi, Huyền Khổ, Huyền Hối, Tử Hạc Chân Nhân, Du Chấn Sinh, Đại Kiếm Châu, Tuệ Tâm sư thái, Đường Thiên Tiếu, Đường Lộng Nguyệt, Bạch Doanh Doanh, Ngô Ngôn, Liễu Tân Trúc, Mã Tịnh Sinh, Tống Nguyên An, Xa Thái Quân, Dương Tôn Bảo, Mục Quế Anh, Vân Hi Hòa, Khấu Chuẩn, Bách Hiểu Sinh, Tống Giang, Hoàn Nhan Hy Y), còn lại theo cẩm nang VNG (phương trượng Huyền Từ, Chân Như Sư Thái, Đường Môn Lão Lão, Long Tại Thiên, Tần Bất Tri, Phương Lạp, Phương Thất Phật, Lợi Thiên Nhuận, Tư Hành Phương, Vương Dần, Sài Hoàng Nhi, Chu Tử Văn, Hồ Man Thành). Tên trong tài liệu cũ `the-gioi.md` (Huệ Quang, Thanh Hư, Tĩnh Nguyệt) không dùng.
 - Thiếu Lâm toàn nam, Nga Mi và Thúy Yên toàn nữ (đúng dàn bot ở `GiangHo.cs`), nên câu trêu hai phái nữ chỉ trêu vai trò (buff, múa), không trêu giới tính.
 - Địa danh dùng tên map đang có: Tuyền Châu, Dương Châu, Biện Kinh, Thành Đô, Tương Dương, Đại Lý phủ, Phụng Tường phủ, Nhạn Môn Quan (chiến trường Tống Liêu), Quang Minh đỉnh, Điểm Thương sơn, Vân Mộng Trạch, Đào Hoa đảo.
 
@@ -181,7 +181,7 @@ Quy ra giọng nói khi bot B đáp câu của bot A (luật ở mục 5.4): qua
 
 ## 4. Tính cách bot
 
-Mỗi bot có đúng một tính cách cố định suốt đời, gán bằng băm id (`GiangHo.Hash`, không dùng `string.GetHashCode`), có liên hệ với năm nét đã có: cay cú cao thì dễ là Cay cú, máu buôn bán cao thì Con buôn hay Đại gia, hiếu chiến cao thì Trẻ trâu, hài hước cao thì Tấu hài; khoảng sáu mươi bot có tên gợi ý rõ thì gán theo tên (bảng `GiangHoThoai.BY_NAME`, ví dụ "Đường Môn Lạc Đường" là Gà mờ, "Thánh Nhọ" là Thầy bói nhân phẩm). Tính cách quyết định xưng hô (`{toi}`, `{ban}`), chủ đề hay nói, xác suất cà khịa, và câu riêng của tính cách được ưu tiên gấp ba câu chung, nên cùng một bot nói câu nào cũng ra một giọng.
+Mỗi bot có đúng một tính cách cố định suốt đời, chia một lần cho cả dàn 100 người (`GiangHoThoai.Deal`). Khoảng sáu mươi bot có tên gợi ý rõ thì lấy theo tên (bảng `GiangHoThoai.BY_NAME`, ví dụ "Đường Môn Lạc Đường" là Gà mờ, "Thánh Nhọ" là Thầy bói nhân phẩm). Bot còn lại xếp theo băm id (`GiangHo.Hash`, không dùng `string.GetHashCode`): nét nổi bật quyết định trước nếu tính cách đó chưa đủ phần (cay cú cao là Cay cú, hiếu chiến cao là Trẻ trâu, máu buôn bán cao là Con buôn hay Đại gia), không thì nhận tính cách đang ít người nhất, nên mỗi tính cách có tám, chín người. Tính cách quyết định xưng hô (`{toi}`, `{ban}`), chủ đề hay nói, xác suất cà khịa, và câu riêng của tính cách được ưu tiên gấp ba câu chung, nên cùng một bot nói câu nào cũng ra một giọng.
 
 | Id | Tính cách | Xưng / gọi | Hay nói về | Khi đáp người khác |
 | --- | --- | --- | --- | --- |
@@ -191,7 +191,7 @@ Mỗi bot có đúng một tính cách cố định suốt đời, gán bằng b
 | `thanhlag` | Thánh lag | tôi / ông, bà | lag, rớt mạng, chết vì lag | đồng cảm chuyện lag |
 | `gamo` | Gà mờ | em / anh, chị | hỏi đường, hỏi cách chơi, xin đồ | cảm ơn, khen "giỏi thế" |
 | `daigia` | Đại gia | anh, chị / chú em | tiền, đấu giá, mua cả sạp | bao, cho, chê đồ rẻ |
-| `laolang` | Lão làng chảnh | ông đây, bà đây / mấy đứa | "hồi xưa", phái, cày cấp | chỉ đường kiểu dạy đời, chê |
+| `laolang` | Lão làng chảnh | ông, bà / mấy đứa | "hồi xưa", phái, cày cấp | chỉ đường kiểu dạy đời, chê |
 | `tretrau` | Trẻ trâu | tao / mày | PK, lôi đài, phái mình mạnh nhất | "gà", "ra đây solo" |
 | `totbung` | Tốt bụng | mình / bạn | rủ đi đội, dẫn đường | chỉ đường thật, an ủi, bênh |
 | `conbuon` | Con buôn | em / đại hiệp | giá cả, sạp, thu mua | hỏi mua món vừa khoe |
@@ -202,11 +202,11 @@ Gà mờ là tính cách chứ không phải cấp: bot Gà mờ cấp 80 vẫn 
 
 ## 5. Cơ chế hội thoại có mạch
 
-Dữ liệu ở `Core/Data` (`GiangHoThoai.cs` viết tay: tính cách, ma trận, biệt danh, hằng nhịp; `GiangHoThoaiGen.cs` sinh từ mục 6), luật ở `Core/Sim/Game.GiangHo.Talk.cs`, không đụng DOM hay Unity. Chỉ chạy khi `Game.GhOn` (sim, test để tắt), dùng RNG riêng `ghRng` của giang hồ, nên chuỗi ngẫu nhiên chiến đấu và mốc sim không đổi.
+Dữ liệu ở `Core/Data` (`GiangHoThoai.cs` viết tay: tính cách, ma trận, biệt danh, hằng nhịp; `GiangHoThoaiGen.cs` sinh từ mục 6), luật ở `Core/Sim/Game.GiangHo.Talk.cs`, không đụng DOM hay Unity. Chỉ chạy khi `Game.GhOn` (sim, test để tắt), nên chuỗi ngẫu nhiên chiến đấu và mốc sim không đổi. Chat có RNG riêng `ghTalkRng`: trong lúc ghép câu, chọn người đáp, diễn cảnh thì `GhNext` lấy từ đó thay cho `ghRng` của tầng thế giới, nên sửa kho câu hay luật hội thoại không làm lệch chuyện bot nào online, đi đâu, bày sạp hay PK.
 
 ### 5.1 Chủ đề kênh
 
-Mỗi kênh (Thế giới, Lân cận) giữ một mạch: chủ đề đang nói, ai nói câu cuối, còn sống tới lúc nào (`TOPIC_TTL`, 150 giây sau câu cuối). Có 21 chủ đề (chào hỏi, hỏi đường, khoe, xin, lag, phó bản, boss thế giới, boss map, PK, chết, lôi đài, chiến trường, cường hóa, đá quý, sự kiện, ban đêm, cày cấp, tiền, thú cưỡi, phái, đời thường) cộng nhóm `chung` làm câu dự phòng. Khi kênh cần một câu tự nói, mạch còn sống thì `KEEP_P` (55%) phần câu mới nói tiếp chủ đề đó do một người khác nói (kể chuyện của mình, hỏi thêm), còn lại mở chủ đề mới chọn theo tính cách người nói và ngữ cảnh: chủ đề ban đêm chỉ có từ 23 giờ tới 5 giờ sáng; boss thế giới nặng gấp sáu khi đợt boss đang diễn ra và gấp đôi trong nửa giờ trước 14 giờ 30, 21 giờ 30; phó bản từ cấp 30; chiến trường từ cấp 40; giờ cơm thì đời thường nặng hơn.
+Mỗi kênh (Thế giới, Lân cận) giữ một mạch: chủ đề đang nói, ai nói câu cuối, còn sống tới lúc nào (`TOPIC_TTL`, 150 giây sau câu cuối). Thông báo hệ thống của một sự kiện giữ mạch 60 giây (`EVENT_HOLD`): trong lúc đó câu của chủ đề khác (cảnh đang diễn, lời đáp chuyện cũ) vẫn hiện nhưng không cướp mạch. Có 21 chủ đề (chào hỏi, hỏi đường, khoe, xin, lag, phó bản, boss thế giới, boss map, PK, chết, lôi đài, chiến trường, cường hóa, đá quý, sự kiện, ban đêm, cày cấp, tiền, thú cưỡi, phái, đời thường) cộng nhóm `chung` làm câu dự phòng. Khi kênh cần một câu tự nói, mạch còn sống thì `KEEP_P` (55%) phần câu mới nói tiếp chủ đề đó do một người khác nói (kể chuyện của mình, hỏi thêm), còn lại mở chủ đề mới chọn theo tính cách người nói và ngữ cảnh: chủ đề ban đêm chỉ có từ 23 giờ tới 5 giờ sáng; boss thế giới nặng gấp sáu khi đợt boss đang diễn ra và gấp đôi trong nửa giờ trước 14 giờ 30, 21 giờ 30; phó bản từ cấp 30; chiến trường từ cấp 40; giờ cơm thì đời thường nặng hơn.
 
 ### 5.2 Lượt và luật đáp
 
@@ -220,11 +220,11 @@ Mỗi câu trong kho có một lượt: `mo` (mở chuyện, kể), `hoi` (hỏi
 | `hua` | có lúc người thứ ba `chot` |
 | thông báo hệ thống | một hai người `ai_ok`, `ai_khia` hoặc `ai_fail`; sau đó mạch kênh sang chủ đề của sự kiện |
 
-Chủ đề thiếu câu cho lượt cần thì lấy ở nhóm `chung` (các câu chung cũ như "chuẩn", "ra đây solo" vẫn còn ở đó), nên lời đáp không bao giờ trống.
+Chủ đề thiếu câu cho lượt cần thì lấy ở nhóm `chung` (các câu chung cũ như "chuẩn", "ra đây solo" vẫn còn ở đó), nên lời đáp không bao giờ trống. Câu hỏi gắn ý (`#duong`, `#thuoc`, `#xoa`…) chỉ được đáp bằng câu đáp cùng ý hay câu đáp không gắn ý, và chỉ người có câu đáp hợp ý theo tính cách của mình mới đứng ra đáp, nên hỏi đường không còn nhận câu trả lời về cộng điểm. Câu chung của kho có `{toi}`, nên gà mờ nói "em cũng vừa tạch", trẻ trâu nói "tao cũng vừa tạch". Người vừa nói trong 25 giây được chọn đáp ít hơn, và một mẫu câu vừa có người dùng trên kênh (60 mẫu gần nhất) thì người sau tránh, để kênh có nhiều giọng.
 
 ### 5.3 Đoạn hội thoại dựng sẵn
 
-Mục 6 có các cảnh (`canh`) nhiều lượt (3 tới 7 câu, 2 tới 4 người) với điều kiện vai: phái hay nhánh (`A=caibang/jx11`), tính cách (`A@thayboi`), quan hệ phái giữa hai vai (`AB=T,G`), giờ (`dem`), boss thế giới (`wb`). Mỗi lần kênh Thế giới cần câu tự nói, `SCENE_P` (18%) phần thử mở một cảnh: chọn cảnh hợp ngữ cảnh chưa diễn trong `SCENE_RECENT` cảnh gần nhất, bốc bot online đủ điều kiện cho từng vai, rồi xếp từng câu cách nhau 2,5 tới 7 giây cộng thời gian gõ theo tốc độ gõ của người nói. Trong lúc cảnh đang diễn, câu lẻ tự nói giảm một nửa, người đang đóng cảnh không được chọn nói câu lẻ, nên cảnh xen giữa câu lẻ mà không ngập kênh. Câu cuối của cảnh có thể được người ngoài phụ họa.
+Mục 6 có các cảnh (`canh`) nhiều lượt (3 tới 7 câu, 2 tới 4 người) với điều kiện vai: phái hay nhánh (`A=caibang/jx11`), tính cách (`A@thayboi`), quan hệ phái giữa hai vai (`AB=T,G`), giờ (`dem`), boss thế giới (`wb`). Mỗi lần kênh Thế giới cần câu tự nói, `SCENE_P` (30%) phần thử mở một cảnh: chọn cảnh hợp ngữ cảnh chưa diễn trong `SCENE_RECENT` cảnh gần nhất, bốc bot online đủ điều kiện cho từng vai, rồi xếp từng câu cách nhau 2,5 tới 7 giây cộng thời gian gõ theo tốc độ gõ của người nói. Trong lúc cảnh đang diễn, câu lẻ tự nói giảm một nửa, người đang đóng cảnh không được chọn nói câu lẻ, nên cảnh xen giữa câu lẻ mà không ngập kênh. Câu cuối của cảnh có thể được người ngoài phụ họa.
 
 ### 5.4 Quan hệ phái trong lời đáp
 
@@ -236,8 +236,8 @@ Khi bot B đáp bot A, mức quan hệ của hai phái (mục 3) đổi ba thứ
 
 ### 5.6 Nhịp và chống lặp
 
-- Nhịp tự nói giữ như cũ (`GiangHo.WorldPerMin`, trần 3,5 câu mỗi phút, nhân cài đặt tần suất). Thêm trần cứng: trong 60 giây gần nhất kênh Thế giới đã có `CAP_SOFT` (9) câu thì không mở câu mới, không mở cảnh; tới `CAP_HARD` (12) thì bỏ cả lời đáp đang chờ.
-- Một bot vừa tự nói thì `SELF_CD` (40) giây sau mới được chọn tự nói tiếp (lời đáp, cãi nhau, cảnh không tính).
+- Chủ dự án chọn "đông vui hơn" (26/12/2026): nhịp tự nói bằng `GiangHo.WorldPerMin` nhân `TALK_K` (1,4), nên cao điểm khoảng 4,9 lượt tự nói mỗi phút, nhân cài đặt tần suất. Trần cứng: trong 60 giây gần nhất kênh Thế giới đã có `CAP_SOFT` (15) câu thì không mở câu mới, không mở cảnh; tới `CAP_HARD` (20) thì bỏ cả lời đáp đang chờ.
+- Một bot vừa tự nói thì `SELF_CD` (28) giây sau mới được chọn tự nói tiếp (lời đáp, cãi nhau, cảnh không tính).
 - Chống lặp giữ ba lớp cũ (mẫu có `[a|b]`, kiểu gõ, nhớ 160 câu gần nhất của mỗi kênh và 6 mẫu gần nhất của mỗi bot), thêm nhớ `SCENE_RECENT` cảnh gần nhất.
 
 ### 5.7 Test
@@ -248,7 +248,7 @@ Khi bot B đáp bot A, mức quan hệ của hai phái (mục 3) đổi ba thứ
 
 Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai dấu `kho:begin`, `kho:end`):
 
-- `### chude <id> — <tên>`: một chủ đề. Mỗi dòng `- <lượt>: <câu>` hoặc `- <lượt> @<tính cách>[,<tính cách>]: <câu>` (câu chỉ dành cho các tính cách đó).
+- `### chude <id> — <tên>`: một chủ đề. Mỗi dòng `- <lượt>: <câu>` hoặc `- <lượt> @<tính cách>[,<tính cách>]: <câu>` (câu chỉ dành cho các tính cách đó). Câu hỏi và câu đáp có thể gắn ý `#<ý>` đặt trước `@` (ví dụ `- hoi #duong @gamo: …`): câu hỏi có ý nào thì chỉ được đáp bằng câu đáp cùng ý hoặc câu đáp không gắn ý. Cùng một chủ đề, phái, tính cách viết thành nhiều đoạn thì bộ sinh gộp lại.
 - `### phai <id phái> — <tên>`: `tuhao` (người phái này tự hào), `choc` (người phái khác chọc phái này), `khen` (phái thân khen), `benh` (phái thân bênh khi phái này bị chọc), `bi_choc` (người phái này cãi lại khi bị chọc).
 - `### cap <phái nói> <phái bị nói>`: câu riêng của một cặp: `khia` (chọc), `than` (thân).
 - `### tinh <id> — <tên>`: câu riêng của tính cách cho các tình huống cũ của giang hồ (`on`, `off`, `back`, `rep_chao`, `rep_chui`, `rep_hoi`, `rep_ten`, `rep_mat`, `cuoi_chet`, `ks_bi`, `ks_cuop`, `pk_gay`, `pk_thang`, `pk_thua`, `an_ui`, `cai_end`).
@@ -298,45 +298,47 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 
 ### chude hoiduong — Hỏi đường, hỏi cách chơi
 
-- hoi @gamo: em hỏi ngu tí, đi {map} kiểu gì ạ
-- hoi @gamo: các bác ơi {phai} cộng tiềm năng gì ạ
-- hoi @gamo: cấp {lvl} nên luyện ở đâu ạ
-- hoi @gamo: mua thuốc ở đâu vậy ạ, em hết bình rồi
-- hoi @gamo: Tàng Kiếm vào ở đâu ạ, em tìm mãi không thấy sứ giả
-- hoi @gamo: sao em đánh mãi con quái không chết thế ạ
-- hoi @gamo: auto bật ở đâu ạ, em bấm mãi
-- hoi @gamo: thú cưỡi mua ở đâu ạ, đi bộ mỏi chân quá
-- hoi: ai biết xa phu ở {thanh} đứng đâu không
-- hoi: ai chỉ đường lên {map} với, lạc nãy giờ
-- hoi: Tiêu Kiếp Tán mua ở đâu thế ae
-- hoi @thanhlag: ae cho hỏi, tôi đứng im mà sao nhân vật cứ chạy
-- hoi @tretrau: đứa nào biết chỗ nào nhiều người để pk không
-- hoi @daigia: đồ xịn nhất cấp {lvl} là gì, anh mua luôn
-- hoi @conbuon: tinh thiết giờ giá bao nhiêu một khối ae
-- hoi @hong: ai biết vụ hôm qua ở {map} không, kể tui nghe
-- dap @totbung: ra xa phu chọn {map} là tới, không mất bao nhiêu đâu
-- dap @totbung: dồn vào tiềm năng chính của nhánh trước, phụ cộng sau cũng được
-- dap @totbung: thuốc mua ở dược điếm trong thành, nhớ mua dư vài bình
-- dap @totbung: sứ giả Tàng Kiếm đứng trong thành, đủ đội 5 người là vào được
+- hoi #duong @gamo: em hỏi ngu tí, đi {map} kiểu gì ạ
+- hoi #manh @gamo: các bác ơi {phai} cộng tiềm năng gì ạ
+- hoi #duong @gamo: cấp {lvl} nên luyện ở đâu ạ
+- hoi #thuoc @gamo: mua thuốc ở đâu vậy ạ, em hết bình rồi
+- hoi #manh @gamo: sao em đánh mãi con quái không chết thế ạ
+- hoi #auto @gamo: auto bật ở đâu ạ, em bấm mãi
+- hoi #duong: ai biết xa phu ở {thanh} đứng đâu không
+- hoi #duong: ai chỉ đường lên {map} với, lạc nãy giờ
+- hoi #lag @thanhlag: ae cho hỏi, tôi đứng im mà sao nhân vật cứ chạy
+- dap #duong @totbung: ra xa phu chọn {map} là tới, không mất bao nhiêu đâu
+- dap #manh @totbung: dồn vào tiềm năng chính của nhánh trước, phụ cộng sau cũng được
+- dap #thuoc @totbung: thuốc mua ở dược điếm trong thành, nhớ mua dư vài bình
 - dap @totbung: cần thì nhắn mình, mình dẫn đi một vòng
 - dap @laolang: hồi ông chơi chả ai chỉ, tự mò hết, giờ tụi nhỏ sướng
 - dap @laolang: đọc bảng nhiệm vụ đi, cái gì cũng hỏi
-- dap @laolang: cấp {lvl} thì ra {map}, đừng hỏi lại lần hai
-- dap @tauhai: đi thẳng, gặp con heo thì rẽ trái, gặp con heo thứ hai là lạc rồi đấy
-- dap @tauhai: muốn mạnh thì cộng hết vào đẹp trai, tui cộng rồi mà chưa thấy mạnh
-- dap @hong: hỏi xa phu ấy, mà nãy tui thấy có đứa bị pk ở đó đấy
-- dap @conbuon: muốn nhanh thì mua ở sạp em, rẻ hơn Ngự Các
-- dap @daigia: lên Ngự Các mua đồ xịn, tiền là giải quyết được hết
-- dap @thayboi: đi hướng đông nam, giờ này hướng đó vượng
+- dap #duong @laolang: cấp {lvl} thì ra {map}, đừng hỏi lại lần hai
+- dap #duong @tauhai: đi thẳng, gặp con heo thì rẽ trái, gặp con heo thứ hai là lạc rồi đấy
+- dap #manh @tauhai: muốn mạnh thì cộng hết vào đẹp trai, tui cộng rồi mà chưa thấy mạnh
+- dap #duong @hong: hỏi xa phu ấy, mà nãy tui thấy có đứa bị pk ở đó đấy
+- dap #thuoc @conbuon: muốn nhanh thì mua ở sạp em, rẻ hơn Ngự Các
+- dap #manh @daigia: lên Ngự Các mua đồ xịn, tiền là giải quyết được hết
+- dap #duong @thayboi: đi hướng đông nam, giờ này hướng đó vượng
 - dap @caycu: tự tìm hiểu đi, tôi cũng đang lạc đây
-- dap @thanhlag: chỉ thì chỉ nhưng tôi lag, chưa chắc tới đâu
-- dap @tretrau: hỏi tao làm gì, tao chỉ biết đường ra bãi pk
-- dap: mở bản đồ thế giới ra xem, có ghi hết
-- dap: cấp {lvl} thì {map} hợp đấy
-- dap: Tiêu Kiếp Tán bán ở Ngự Các, mục Bảo Đường
+- dap #duong @thanhlag: chỉ thì chỉ nhưng tôi lag, chưa chắc tới đâu
+- dap #duong @tretrau: hỏi tao làm gì, tao chỉ biết đường ra bãi pk
+- dap #duong: mở bản đồ thế giới ra xem, có ghi hết
+- dap #duong: cấp {lvl} thì {map} hợp đấy
+- dap #thuoc: thuốc bán ở dược điếm trong thành ấy, ra mua dư vài bình
+- dap #auto @laolang: tự đánh tay đi, auto làm gì cho hư người
+- dap #auto @tauhai: auto ở trong tim mỗi người, tìm kỹ là thấy
+- dap #auto @totbung: mở bảng Auto ra, bật lên là nhân vật tự đánh
+- dap #lag @tauhai: nhân vật muốn tự do, cứ để nó đi
+- dap #lag: chắc lag đấy, đứng yên tí là hết
+- dap #manh @laolang: đánh không chết thì về luyện thêm, hỏi gì
+- dap #manh: cộng tiềm năng chính của nhánh, đồ đập lên một chút là đánh được
+- dap #auto: bật auto trong bảng Auto ấy, nó tự đánh tự nhặt
+- dap #thuoc @tauhai: thuốc bán ở dược điếm, còn thuốc chữa nghèo thì chưa ai bán
+- dap #thuoc @gamo: em cũng đang tìm chỗ mua thuốc ạ
 - hua @gamo: dạ em cảm ơn ạ, để em thử
 - hua @gamo: em hiểu rồi ạ, à mà chưa hiểu lắm
-- hua: chuẩn, tôi cũng đi đường đó
+- hua: chuẩn, {toi} cũng đi đường đó
 - hua @totbung: có gì không hiểu cứ hỏi tiếp nhé
 - khia @laolang: câu này hôm qua hỏi rồi mà
 - khia @tretrau: hỏi ngu thế, gà [vl|vãi]
@@ -350,37 +352,36 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 
 ### chude khoe — Khoe đồ, khoe cấp
 
-- mo @khoedo: vừa ra {item}, đẹp không ae
+- mo #do @khoedo: vừa ra {item}, đẹp không ae
 - mo @khoedo: cấp {lvl} rồi nhé, đứa nào theo kịp không
-- mo @khoedo: đập +{n} ăn ngay phát đầu, nhân phẩm là có thật
-- mo @khoedo: áo mới, ai đi qua {thanh} nhớ ngắm
+- mo #dap @khoedo: đập +{n} ăn ngay phát đầu, nhân phẩm là có thật
+- mo #do @khoedo: áo mới, ai đi qua {thanh} nhớ ngắm
 - mo @khoedo: solo boss {boss} một mình, không tốn bình nào
 - mo @daigia: mua nguyên bộ đồ mới, hết có [vài|mấy] vàng, rẻ
 - mo @daigia: vừa quét sạch sạp ở {thanh}, ai cần thì xin anh
 - mo @tretrau: lực chiến tao giờ top server rồi, đứa nào solo không
 - mo @laolang: hồi ông +12 thì tụi bây còn chưa tạo nhân vật
 - mo: một ngày lên [2|3] cấp, cày không biết mệt
-- mo: nhặt được {item} ở {map}, may thế
+- mo #do: nhặt được {item} ở {map}, may thế
 - mo @tauhai: tui vừa khoe đồ với con heo ở {map}, nó chết vì ganh tị
-- mo @thanhlag: ra được {item} đúng lúc rớt mạng, vào lại vẫn còn, mừng muốn khóc
+- mo #do @thanhlag: ra được {item} đúng lúc rớt mạng, vào lại vẫn còn, mừng muốn khóc
 - mo @gamo: em vừa lên cấp {lvl} ạ, vui quá
 - mo @conbuon: vừa bán được món đồ ế cả tuần, khoe tí
-- mo @hong: tui vừa thấy có người mặc cả bộ +12 đi qua {thanh}, chói mắt
 - hua: gg {ten}
 - hua: [đỉnh|ghê] vậy {ten}
 - hua @totbung: chúc mừng {ten} nhé
 - hua @hong: cho xin tí vía {ten} ơi
 - hua @gamo: oa {goi} {ten} giỏi thế
-- hua @conbuon: đồ đẹp đấy, bán không {ten}, em trả giá cao
-- hua @thayboi: hôm nay {ten} có sao chiếu mệnh, nên đập thêm phát nữa
+- hua #do @conbuon: đồ đẹp đấy, bán không {ten}, em trả giá cao
+- hua #dap @thayboi: hôm nay {ten} có sao chiếu mệnh, nên đập thêm phát nữa
 - hua @tauhai: khao đi {ten}, không khao là xui ba đời
 - khia @caycu: khoe ít thôi, tí hỏng cho xem
 - khia @caycu: may thôi, hôm sau tạch
 - khia @laolang: cái đó mà cũng khoe, hồi xưa ông vứt ngoài đường
-- khia @daigia: món đó anh có ba cái trong kho, chưa thèm mặc
-- khia @tretrau: đồ xịn mà người gà thì cũng thế thôi
+- khia #do @daigia: món đó anh có ba cái trong kho, chưa thèm mặc
+- khia #do @tretrau: đồ xịn mà người gà thì cũng thế thôi
 - khia @tauhai: khoe xong nhớ đứng xa mấy đứa Đồ sát ra nhé
-- khia @khoedo: +{n} mà khoe, anh đập +15 rồi đây này
+- khia #dap @khoedo: +{n} mà khoe, anh đập +15 rồi đây này
 - khia: thế mà cũng khoe
 - cai @khoedo: ghen tị thì nói thẳng đi
 - cai @khoedo: có giỏi thì khoe cái của mình ra xem
@@ -389,34 +390,40 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 - chot @tauhai: thôi khoe thì khoe, nhưng đừng khoe trước mặt Đồ sát
 - chot: ok mày nhất, mày nhất được chưa
 - chot @laolang: rồi rồi, đồ đẹp, người xấu, cân bằng
+- hua #dap @hong: +{n} thật à, cho xin vía
 
 ### chude xin — Xin đồ, mượn tiền
 
-- mo @gamo: anh chị nào dư bình máu cho em xin vài bình ạ
-- mo @gamo: ai cho em xin bộ đồ cũ với ạ, em nghèo quá
-- mo @caycu: hết tiền mua thuốc, ai cho mượn vài bạc
-- mo @tauhai: cho tui xin một vàng, mai trả hai vàng, ngày kia trốn
-- mo @thanhlag: ai cho mượn tí linh thạch, máy tôi lag không bán được đồ
-- mo @hong: ai cho xin vía với, mai tui đập đồ
-- mo @tretrau: cho xin bình máu đi, mai tao trả gấp đôi
-- mo @conbuon: ai cho em ứng trước ít tiền nhập hàng không, lãi chia đôi
-- mo: ai cho mượn ít bạc không, mai trả
-- mo: xin một chân đi Tàng Kiếm, hứa không chết
-- hua @totbung: qua đây mình cho mấy bình
+- mo #binh @gamo: anh chị nào dư bình máu cho em xin vài bình ạ
+- mo #do @gamo: ai cho em xin bộ đồ cũ với ạ, em nghèo quá
+- mo #tien @caycu: hết tiền mua thuốc, ai cho mượn vài bạc
+- mo #tien @tauhai: cho tui xin một vàng, mai trả hai vàng, ngày kia trốn
+- mo #tien @thanhlag: ai cho mượn tí linh thạch, máy tôi lag không bán được đồ
+- mo #via @hong: ai cho xin vía với, mai tui đập đồ
+- mo #binh @tretrau: cho xin bình máu đi, mai tao trả gấp đôi
+- mo #tien @conbuon: ai cho em ứng trước ít tiền nhập hàng không, lãi chia đôi
+- mo #tien: ai cho mượn ít bạc không, mai trả
+- mo #pt: xin một chân đi Tàng Kiếm, hứa không chết
+- hua #binh @totbung: qua đây mình cho mấy bình
 - hua @daigia: xin gì cứ nói, anh cho
-- hua @daigia: chuyển [5|10] vàng rồi đó, khỏi trả
-- hua @conbuon: cho mượn thì được, lãi một ngày một phần mười nhé
-- hua: tôi cũng nghèo, đứng chung hàng với {ten}
+- hua #tien @daigia: chuyển [5|10] vàng rồi đó, khỏi trả
+- hua #tien @conbuon: cho mượn thì được, lãi một ngày một phần mười nhé
+- hua: {toi} cũng nghèo, đứng chung hàng với {ten}
 - khia @laolang: tự cày đi, ai cho không ai bao giờ
-- khia @caycu: hôm qua mượn chưa trả mà
+- khia #tien @caycu: hôm qua mượn chưa trả mà
 - khia @tauhai: xin thì có, cho thì không
-- khia @conbuon: không có tiền thì bán đồ đi, sạp em thu mua
-- khia: lại là {ten}, tháng này mượn [3|4] lần rồi
-- cai: mượn có tí mà nói như mượn cả gia tài
+- khia #tien @conbuon: không có tiền thì bán đồ đi, sạp em thu mua
+- khia #tien: lại là {ten}, tháng này mượn [3|4] lần rồi
+- cai #tien: mượn có tí mà nói như mượn cả gia tài
 - cai @gamo: em xin thôi mà, không cho thì thôi ạ
 - cai @tretrau: không cho thì thôi, nói nhiều
 - chot @tauhai: thôi ai có lòng thì cho, ai không có thì cho lời khuyên, rẻ hơn
 - chot @daigia: thôi được rồi, anh bao hết
+- hua #do @daigia: đồ cũ anh vứt đầy kho, qua lấy
+- hua #via @hong: vía đây, cầm lấy mà đập
+- hua #via @thayboi: vía phải xin đúng giờ mới linh, con xin sai giờ rồi
+- hua #pt @totbung: vào đội mình nè, chết thì mình kéo dậy
+- khia #pt: chân thì có, hứa không chết thì chưa chắc
 
 ### chude lag — Lag, rớt mạng
 
@@ -430,15 +437,16 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 - mo @hong: ae có lag không hay mình tui
 - mo: server hôm nay sao giật thế
 - mo: vừa giật cái, thấy mình nằm dưới đất rồi
-- hoi @thanhlag: ae có cách nào hết lag không
-- hoi: lag thế này có phải do đông người không ae
-- dap @tauhai: rút dây mạng ra là hết lag, vì hết vào được game
-- dap @totbung: tắt bớt mấy cái đang tải đi, đỡ hơn đấy
+- hoi #het @thanhlag: ae có cách nào hết lag không
+- hoi #dong: lag thế này có phải do đông người không ae
+- dap #het @tauhai: rút dây mạng ra là hết lag, vì hết vào được game
+- dap #het @totbung: tắt bớt mấy cái đang tải đi, đỡ hơn đấy
 - dap @laolang: hồi xưa ông chơi mạng chập chờn còn chẳng kêu
-- dap @thayboi: mạng lag là do hướng đặt máy, quay về hướng tây thử xem
-- dap @daigia: đổi mạng xịn đi, có bao nhiêu đâu
-- dap: đông người thì giật thôi, đợi tí là hết
-- hua: tôi cũng lag, tưởng mình tôi
+- dap #het @thayboi: mạng lag là do hướng đặt máy, quay về hướng tây thử xem
+- dap #het @daigia: đổi mạng xịn đi, có bao nhiêu đâu
+- dap #het: tắt bớt cái gì đang chạy đi, đỡ được tí
+- dap #dong: đông người thì giật thôi, đợi tí là hết
+- hua: {toi} cũng lag, tưởng mình {toi}
 - hua @thanhlag: đúng rồi, nãy tôi cũng đứng hình
 - hua @caycu: lag đúng lúc boss tung chiêu, chịu
 - khia @laolang: lag hay gà thì tự biết
@@ -447,44 +455,51 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 - khia: lần nào chết cũng lag nhỉ
 - cai @thanhlag: lag thật mà, không tin qua nhà tôi xem
 - cai @caycu: chết vì lag cũng là chết, nói gì nữa
-- cai: ai bảo gà, mạng nhà tôi lag thì tôi nói lag
+- cai: ai bảo gà, mạng nhà {toi} lag thì {toi} nói lag
 - chot @tauhai: thôi ae, lag thì đứng im cho cái lag nó đi qua
 - chot @thanhlag: thôi tôi out đây, lag quá, mai vào lại
 
 ### chude phoban — Phó bản, đi đội
 
-- mo: vừa qua ải [2|3|4] Tàng Kiếm, mệt
-- mo @caycu: đội Tàng Kiếm gà quá, chết ở ải 2 mười lần
-- mo @laolang: Tàng Kiếm giờ dễ, hồi xưa ải 1 đã chết cả đội
-- mo @totbung: ai cần đi Tàng Kiếm {tier} thì vào đội mình, mình dẫn
-- mo @tauhai: đi Tàng Kiếm, tui phụ trách nằm đất cho đội đỡ cô đơn
-- mo @thanhlag: rớt mạng ở ải 4, vào lại đội đã qua ải 5
-- mo @hong: nghe nói có đội vừa qua ải 5 trong 15 phút, thật không ae
-- mo @khoedo: một mình gánh cả đội Tàng Kiếm, anh mệt quá
-- mo: Vạn Kiếm Trũng ai đi không, thiếu người
-- mo: Thái Nhất Tháp tầng trên khó [vl|thật], ai có kinh nghiệm không
-- mo: Địa Huyền Cung hôm nay rơi đồ gì không ae
-- mo @gamo: em sợ đi phó bản, sợ làm cả đội chết
-- hoi @gamo: Tàng Kiếm ải 3 giẫm hoa có sao không ạ
-- hoi: ải 4 lư hương đánh màu nào trước ae
-- hoi: ải 5 rút kiếm cần tiềm năng gì vậy
-- hoi: Anh Hùng Thiếp mua ở đâu thế
-- dap @totbung: đừng giẫm luống hoa, giẫm nhiều là trùm cộng máu đấy
-- dap @totbung: ải 4 phá hết một màu lư hương rồi mới sang màu khác
-- dap @laolang: rút kiếm thì nhìn hệ kiếm, đủ tiềm năng thì rút, không thì để người khác
-- dap @tauhai: ải 3 thấy hoa thì hái tặng crush, trùm nổi giận là đúng bài
+- mo #ai: vừa qua ải [2|3|4] Tàng Kiếm, mệt
+- mo #ai @caycu: đội Tàng Kiếm gà quá, chết ở ải 2 mười lần
+- mo #ai @laolang: Tàng Kiếm giờ dễ, hồi xưa ải 1 đã chết cả đội
+- mo #ru @totbung: ai cần đi Tàng Kiếm {tier} thì vào đội mình, mình dẫn
+- mo #ai @tauhai: đi Tàng Kiếm, tui phụ trách nằm đất cho đội đỡ cô đơn
+- mo #ai @thanhlag: rớt mạng ở ải 4, vào lại đội đã qua ải 5
+- mo #ai @hong: nghe nói có đội vừa qua ải 5 trong 15 phút, thật không ae
+- mo #ai @khoedo: một mình gánh cả đội Tàng Kiếm, anh mệt quá
+- mo #ru: Vạn Kiếm Trũng ai đi không, thiếu người
+- mo #so @gamo: em sợ đi phó bản, sợ làm cả đội chết
+- hoi #hoa @gamo: Tàng Kiếm ải 3 giẫm hoa có sao không ạ
+- hoi #vao @gamo: Tàng Kiếm vào ở đâu ạ, em tìm mãi không thấy sứ giả
+- hoi #luhuong: ải 4 lư hương đánh màu nào trước ae
+- hoi #kiem: ải 5 rút kiếm cần tiềm năng gì vậy
+- hoi #thiep: Anh Hùng Thiếp mua ở đâu thế
+- dap #hoa @totbung: đừng giẫm luống hoa, giẫm nhiều là trùm cộng máu đấy
+- dap #luhuong @totbung: ải 4 phá hết một màu lư hương rồi mới sang màu khác
+- dap #kiem @laolang: rút kiếm thì nhìn hệ kiếm, đủ tiềm năng thì rút, không thì để người khác
+- dap #kiem: kiếm hệ nào thì cần tiềm năng hệ đó, không đủ thì để người khác rút
+- dap #kiem @tauhai: rút được hay không thì kéo thử, kéo không lên là biết
+- dap #hoa @tauhai: ải 3 thấy hoa thì hái tặng crush, trùm nổi giận là đúng bài
 - dap @thayboi: vào ải nhớ bước chân trái trước, chân phải vào là chết cả đội
-- dap: Anh Hùng Thiếp bán ở Ngự Các
-- hua: tôi cũng vừa đi về, ải 2 ức chế thật
-- hua @caycu: đội tôi cũng gà, chắc server này chung số phận
-- hua @totbung: lần sau rủ mình, mình đi cùng
-- khia @laolang: đội chết ở ải 2 thì đừng gọi là đi Tàng Kiếm
-- khia @tretrau: đội gà thì đi bao nhiêu chẳng chết
-- khia: chắc {ten} là người chết nhiều nhất đội
+- dap #thiep: Anh Hùng Thiếp bán ở Ngự Các
+- dap #vao @totbung: sứ giả Tàng Kiếm đứng trong thành, đủ đội 5 người là vào được
+- dap #vao @laolang: tìm Sứ giả Tàng Kiếm ấy, đứng to thế mà không thấy
+- dap #vao: Sứ giả Tàng Kiếm đứng trong thành, lập đội 5 người rồi tới nói chuyện
+- dap #luhuong @tauhai: màu nào đẹp thì đánh trước, tui toàn đánh vậy
+- dap #luhuong: phá hết một màu rồi mới sang màu khác, phá dở dang là cả đội dính
+- dap #hoa: đừng giẫm luống hoa, giẫm nhiều là trùm lên máu
+- hua #ai: {toi} cũng vừa đi về, ải 2 ức chế thật
+- hua #ai @caycu: đội tôi cũng gà, chắc server này chung số phận
+- hua #ai @totbung: lần sau rủ mình, mình đi cùng
+- khia #ai @laolang: đội chết ở ải 2 thì đừng gọi là đi Tàng Kiếm
+- khia #ai @tretrau: đội gà thì đi bao nhiêu chẳng chết
+- khia #ai: chắc {ten} là người chết nhiều nhất đội
 - khia @tauhai: {ten} đi phó bản để ngắm cảnh hả
-- cai: không chết thì sao biết đường mà qua
-- cai @caycu: chết vì đồng đội, không phải vì tôi
-- cai @khoedo: không có anh thì cả đội còn chết sớm hơn
+- cai #ai: không chết thì sao biết đường mà qua
+- cai #ai @caycu: chết vì đồng đội, không phải vì tôi
+- cai #ai @khoedo: không có anh thì cả đội còn chết sớm hơn
 - chot @tauhai: tóm lại phó bản dễ, chỉ có đồng đội là khó
 - chot @totbung: thôi tối nay lập đội đi chung, ai đi thì báo
 - ai_ok: gg đội {ai}, qua ải 5 rồi
@@ -493,42 +508,58 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 - ai_khia @caycu: qua ải 5 thì có gì đâu mà lên hệ thống
 - ai_khia @laolang: đội đó chắc đánh mức thấp
 - ai_khia @tretrau: qua ải mà cũng khoe, tao qua ngày mấy lần
+- hua #ru: cho {toi} một chân
+- hua #ru @gamo: em đi với được không ạ
+- hua #ru @laolang: đội đủ mạnh chưa mà rủ
+- khia #ru @tretrau: đội toàn gà thì rủ làm gì
+- hua #so @totbung: đi với mình, mình lo cho
+- khia #so: sợ thì ở nhà trồng cây
+- hoi #thap: Thái Nhất Tháp tầng trên khó [vl|thật], ai có kinh nghiệm không
+- dap #thap @laolang: mang đủ thuốc, đi đủ đội, đừng hỏi nhiều
+- dap #thap @totbung: tầng trên đánh chậm thôi, đừng kéo nhiều quái một lúc
+- dap #thap: đi đông vào, tầng trên quái đánh đau
+- hoi #roi: Địa Huyền Cung hôm nay rơi đồ gì không ae
+- dap #roi: rơi toàn đồ không cần, như mọi ngày
+- dap #roi @tauhai: rơi nước mắt
 
 ### chude bosstg — Boss thế giới
 
-- mo: boss thế giới sắp ra rồi ae, chuẩn bị đi
-- mo: {wb} ra rồi kìa, lên lẹ
+- mo #ra: boss thế giới sắp ra rồi ae, chuẩn bị đi
+- mo #ra: {wb} ra rồi kìa, lên lẹ
 - mo @hong: nghe nói {wb} hôm nay rơi rương vàng, thật không
-- mo @caycu: đánh {wb} cả đợt mà không được hộp nào, ức
-- mo @daigia: boss thế giới để anh, ai muốn hộp thì đứng sau anh
+- mo #hop @caycu: đánh {wb} cả đợt mà không được hộp nào, ức
+- mo #ra @daigia: boss thế giới để anh, ai muốn hộp thì đứng sau anh
 - mo @thanhlag: tới chỗ {wb} thì boss chạy mất rồi, lag
 - mo @tauhai: tui tới đánh {wb} ba nhát, nó chưa kịp biết tui là ai thì tui chết
 - mo @laolang: {wb} ngày xưa khó hơn nhiều, giờ ai cũng đánh được
 - mo @tretrau: đánh boss chán rồi, tao đi chém mấy đứa đứng đánh boss
 - mo @thayboi: muốn ra rương vàng thì đứng hướng đông của boss
-- mo: [hai rưỡi|chín rưỡi] có boss, ai đi không
-- hoi @gamo: boss thế giới ra ở đâu vậy ạ
-- hoi: {wb} đánh có đau không ae
-- dap @totbung: nhìn thông báo hệ thống là biết chỗ, ra sớm đứng đợi
-- dap @laolang: đứng xa ra, đứng gần là nằm luôn
-- dap @tauhai: đau, nhưng không đau bằng không được hộp
-- dap: đau lắm, nhớ mang nhiều bình
-- hua: đang chạy tới đây
-- hua @totbung: đợi mình với, đi chung cho vui
-- hua @hong: đông thế này chắc lag cả map
-- khia @tretrau: tới đó tao chém hết
+- mo #ra: [hai rưỡi|chín rưỡi] có boss, ai đi không
+- hoi #o @gamo: boss thế giới ra ở đâu vậy ạ
+- hoi #dau: {wb} đánh có đau không ae
+- dap #o @totbung: nhìn thông báo hệ thống là biết chỗ, ra sớm đứng đợi
+- dap #o: hệ thống báo chỗ ra đấy, để ý kênh hệ thống
+- dap #dau @laolang: đứng xa ra, đứng gần là nằm luôn
+- dap #dau @tauhai: đau, nhưng không đau bằng không được hộp
+- dap #dau: đau lắm, nhớ mang nhiều bình
+- hua #ra: đang chạy tới đây
+- hua #ra @totbung: đợi mình với, đi chung cho vui
+- hua #ra @hong: đông thế này chắc lag cả map
+- khia #ra @tretrau: tới đó tao chém hết
 - khia @laolang: đánh boss mà đứng như trời trồng thì được gì
-- khia @daigia: hộp nhỏ ai thèm, anh chờ rương vàng
+- khia #hop @daigia: hộp nhỏ ai thèm, anh chờ rương vàng
 - cai: đứng như trời trồng vẫn được hộp đấy, đố biết sao
-- cai @caycu: được hộp là được, đẹp hay không kệ
+- cai #hop @caycu: được hộp là được, đẹp hay không kệ
 - chot @tauhai: boss đi rồi, ai được rương vàng thì khao, ai không được thì khao luôn cho đỡ buồn
 - chot: thôi xong đợt rồi, đợt sau đi tiếp
+- hua #hop: {toi} cũng trắng tay, đợt sau gỡ
+- khia #hop @tauhai: không được hộp thì được kinh nghiệm sống
 
 ### chude bossmap — Boss map, hạ trùm
 
-- mo: boss {boss} vừa ra ở {map}, ai lên không
-- mo @caycu: canh {boss} cả tiếng, đi vệ sinh về thì đứa khác hốt
-- mo @khoedo: vừa solo {boss}, nhẹ nhàng
+- mo #ra: boss {boss} vừa ra ở {map}, ai lên không
+- mo #vs @caycu: canh {boss} cả tiếng, đi vệ sinh về thì đứa khác hốt
+- mo #solo @khoedo: vừa solo {boss}, nhẹ nhàng
 - mo @tauhai: {boss} nhìn tui một cái rồi bỏ chạy, chắc nó sợ
 - mo @hong: ai vừa hốt {boss} vậy, khai ra
 - mo: {boss} rơi đồ gì không ae
@@ -536,11 +567,11 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 - dap: đi một mình hơi khó, rủ thêm người
 - dap @totbung: đi đông vào, nó đánh lan đấy
 - dap @khoedo: anh đi một mình được, còn chú thì không
-- hua: tôi cũng đang canh {boss}
-- khia @laolang: {boss} mà cũng phải đi đông, gà thế
-- khia: canh boss mà đi vệ sinh, đáng đời
-- cai: đi vệ sinh là nhu cầu, boss thì không
-- chot @tauhai: boss thì ra lại, cơ hội đi vệ sinh thì không
+- hua #ra: {toi} cũng đang canh {boss}
+- khia #ra @laolang: {boss} mà cũng phải đi đông, gà thế
+- khia #vs: canh boss mà đi vệ sinh, đáng đời
+- cai #vs: đi vệ sinh là nhu cầu, boss thì không
+- chot #vs @tauhai: boss thì ra lại, cơ hội đi vệ sinh thì không
 - ai_ok: gg {ai}, hạ {boss} rồi à
 - ai_ok @totbung: {ai} hạ boss rồi, chúc mừng nhé
 - ai_ok @hong: {ai} hốt {boss} rồi kìa ae, có đồ gì không
@@ -551,41 +582,56 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 - ai_khia @laolang: hạ có con {boss} mà cũng lên hệ thống
 - ai_khia @tretrau: {ai} ra đây, đồ boss nộp lại
 - ai_khia @daigia: {boss} đấy anh để dành cho {ai} đấy
+- khia #solo @caycu: solo được thì giỏi, khoe làm gì
+- hua #solo @hong: solo thật à, quay lại cho xem với
 
 ### chude pk — PK, Đồ sát
 
-- mo @tretrau: đứa nào ở {map} ra solo không
-- mo @tretrau: vừa chém [2|3] đứa ở {map}, gà quá
-- mo @tretrau: bật Đồ sát rồi, gặp ai chém người đó
-- mo @caycu: đứa nào vừa giết tôi ở {map}, ra mặt
-- mo @caycu: đang luyện công thì bị chém, chơi bẩn
-- mo @hong: ai vừa bị Đồ sát ở {map} đó, tui thấy hết rồi
-- mo @tauhai: bị pk ba lần, giờ tui đi đâu cũng đi giữa đám đông
+- mo #solo @tretrau: đứa nào ở {map} ra solo không
+- mo #chem @tretrau: vừa chém [2|3] đứa ở {map}, gà quá
+- mo #chem @tretrau: bật Đồ sát rồi, gặp ai chém người đó
+- mo #bi @caycu: đứa nào vừa giết tôi ở {map}, ra mặt
+- mo #bi @caycu: đang luyện công thì bị chém, chơi bẩn
+- mo #bi @hong: ai vừa bị Đồ sát ở {map} đó, tui thấy hết rồi
+- mo #bi @tauhai: bị pk ba lần, giờ tui đi đâu cũng đi giữa đám đông
 - mo @laolang: pk giờ toàn đánh hội đồng, hồi xưa solo mới là cao thủ
-- mo @totbung: ai bị pk ở {map} thì qua đây mình đứng cùng
-- mo @thanhlag: bị chém lúc đang lag, chết không kịp hiểu
-- mo: tên đỏ ở {map} kìa ae, tránh ra
-- mo: điểm pk 8 rồi, giờ vào thành không được, ai mua hộ Tiêu Kiếp Tán với
-- hoi @gamo: Đồ sát là gì vậy ạ, sao người ta đánh em
-- hoi: điểm pk xóa thế nào ae
-- dap @totbung: tới Bộ đầu Biện Kinh đầu thú, ngồi đại lao là hết
-- dap: mua Tiêu Kiếp Tán ở Ngự Các, mỗi viên trừ một điểm
-- dap @tretrau: xóa làm gì, để đỏ cho người ta sợ
-- dap @laolang: Đồ sát là đứa đánh mọi người, đứng xa ra là được
-- hua: tôi cũng vừa bị chém ở đó
-- hua @caycu: thằng tên đỏ đó giết tôi hai lần rồi
+- mo #bi @totbung: ai bị pk ở {map} thì qua đây mình đứng cùng
+- mo #bi @thanhlag: bị chém lúc đang lag, chết không kịp hiểu
+- mo #bi: tên đỏ ở {map} kìa ae, tránh ra
+- mo #diem: điểm pk 8 rồi, giờ vào thành không được, ai mua hộ Tiêu Kiếp Tán với
+- hoi #dosat @gamo: Đồ sát là gì vậy ạ, sao người ta đánh em
+- hoi #xoa: điểm pk xóa thế nào ae
+- hoi #xoa: Tiêu Kiếp Tán mua ở đâu thế ae
+- hoi #cho @tretrau: đứa nào biết chỗ nào nhiều người để pk không
+- hoi #drama @hong: ai biết vụ hôm qua ở {map} không, kể tui nghe
+- dap #xoa @totbung: tới Bộ đầu Biện Kinh đầu thú, ngồi đại lao là hết
+- dap #cho @tauhai: chỗ nào có tên đỏ là chỗ đó đông, đông xác
+- dap #xoa: mua Tiêu Kiếp Tán ở Ngự Các mục Bảo Đường, mỗi viên trừ một điểm
+- dap #xoa @tretrau: xóa làm gì, để đỏ cho người ta sợ
+- dap #dosat @laolang: Đồ sát là đứa đánh mọi người, đứng xa ra là được
+- hua #bi: {toi} cũng vừa bị chém ở đó
+- hua #bi @caycu: thằng tên đỏ đó giết tôi hai lần rồi
 - hua @hong: có ai quay lại cảnh đó không, tui muốn xem
-- khia @tretrau: bị giết thì về luyện thêm đi
-- khia @laolang: đứng giữa bãi mà bị chém thì trách ai
-- khia @tauhai: {ten} chết nhiều quá, chắc được miễn phí một suất hồi sinh
-- khia: gà thì đừng ra ngoài thành
-- cai @caycu: đánh lén thì giỏi, solo xem nào
+- khia #bi @tretrau: bị giết thì về luyện thêm đi
+- khia #bi @laolang: đứng giữa bãi mà bị chém thì trách ai
+- khia #bi @tauhai: {ten} chết nhiều quá, chắc được miễn phí một suất hồi sinh
+- khia #bi: gà thì đừng ra ngoài thành
+- cai #bi @caycu: đánh lén thì giỏi, solo xem nào
 - cai @tretrau: ra đây, nói nhiều thế
-- cai @thanhlag: lag nên mới chết, không thì còn lâu
-- cai: hội đồng mà cũng khoe
+- cai #bi @thanhlag: lag nên mới chết, không thì còn lâu
+- cai #chem: hội đồng mà cũng khoe
 - chot @tauhai: thôi ae, oán oán tương báo bao giờ mới xong, đi cày đi
 - chot @totbung: ai muốn đi bãi an toàn thì vào đội mình
 - chot @tretrau: hẹn mai, nhớ mang nhiều bình vào
+- hua #chem @hong: chém ai thế, kể nghe
+- khia #chem @caycu: chém người luyện công thì giỏi gì
+- khia #chem @laolang: chém mấy đứa gà mà cũng khoe
+- khia #chem: gặp đúng người là biết tay
+- khia #solo @caycu: solo thì solo, sợ gì
+- khia #solo @laolang: chưa đủ tuổi solo với ông đâu
+- hua #solo @hong: ai nhận lời thì báo, tui ra xem
+- hua #diem @totbung: tới Bộ đầu Biện Kinh đầu thú đi, ngồi đại lao là sạch
+- khia #diem: đỏ tới 8 điểm thì chịu rồi, đừng mong ai mua hộ
 
 ### chude chet — Chết, bị quái vây
 
@@ -598,7 +644,7 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 - mo @hong: ai vừa chết ở {map} không, thấy xác nằm la liệt
 - mo @thayboi: hôm nay hạn tam tai, ra đường là chết
 - mo: hết thuốc giữa bãi, chết như ngóe
-- hua: tôi cũng vừa nằm ở đó
+- hua: {toi} cũng vừa nằm ở đó
 - hua @totbung: lần sau mang thêm bình nhé {ten}
 - hua @totbung: cần ai đi cùng thì gọi mình
 - hua @thayboi: chết là giải hạn, chết xong là hên
@@ -612,80 +658,91 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 
 ### chude loidai — Lôi đài
 
-- mo @tretrau: lên lôi đài với tao không, ai thua mất bình
-- mo @caycu: thua lôi đài vì đối thủ uống bình đúng lúc, cay
-- mo @khoedo: thắng [5|7] trận lôi đài liền, mời người tiếp theo
+- mo #solo @tretrau: lên lôi đài với tao không, ai thua mất bình
+- mo #thua @caycu: thua lôi đài vì đối thủ uống bình đúng lúc, cay
+- mo #thang @khoedo: thắng [5|7] trận lôi đài liền, mời người tiếp theo
 - mo @laolang: lôi đài bây giờ toàn đứa chạy vòng vòng, hồi xưa đứng đánh
 - mo @tauhai: lên lôi đài, tui chưa đánh đã xin hàng, đối thủ tưởng tui có âm mưu
 - mo @hong: có ai xem trận lôi đài vừa rồi không, hay [vl|vãi]
 - mo @thanhlag: lên lôi đài thì lag, xuống lôi đài thì hết lag, lạ ghê
 - mo: lôi đài hôm nay đông thế
-- hoi: lôi đài uống được mấy bình vậy ae
-- hoi @gamo: lên lôi đài có mất gì không ạ
-- dap: ba bình thôi, uống khôn vào
-- dap @totbung: thua chỉ mất mặt thôi, không mất đồ đâu
-- hua: tôi cũng thua trận vừa rồi
-- khia @tretrau: thua thì về luyện, lôi đài không có chỗ cho gà
-- khia: thắng mấy con gà thì khoe làm gì
-- cai @khoedo: gà thì lên đây đánh với anh xem
-- cai: thắng là thắng, gà hay không ai biết
+- hoi #binh: lôi đài uống được mấy bình vậy ae
+- hoi #mat @gamo: lên lôi đài có mất gì không ạ
+- dap #binh: ba bình thôi, uống khôn vào
+- dap #mat @totbung: thua chỉ mất mặt thôi, không mất đồ đâu
+- dap #mat: lôi đài thua không mất gì đâu, mất mặt thôi
+- hua #thua: {toi} cũng thua trận vừa rồi
+- khia #thua @tretrau: thua thì về luyện, lôi đài không có chỗ cho gà
+- khia #thang: thắng mấy con gà thì khoe làm gì
+- cai #thang @khoedo: gà thì lên đây đánh với anh xem
+- cai #thang: thắng là thắng, gà hay không ai biết
 - chot @tauhai: lôi đài là nơi kết bạn, kết xong rồi đánh nhau
+- hua: đông thật, xếp hàng mãi mới tới lượt
+- hua @hong: trận nào hay nhớ gọi tui
+- hua #thang @hong: thắng liền thế à, khoe bảng đi
 
 ### chude chientruong — Chiến trường Nhạn Môn Quan
 
-- mo: Nhạn Môn Quan đông không ae, đi chiến trường không
-- mo @tretrau: phe Liêu đâu ra đây, tao đứng đầu cầu
-- mo @caycu: phe mình thua vì đứa nào cứ đứng nhặt đồ
+- mo #ru: Nhạn Môn Quan đông không ae, đi chiến trường không
+- mo #solo @tretrau: phe Liêu đâu ra đây, tao đứng đầu cầu
+- mo #thua @caycu: phe mình thua vì đứa nào cứ đứng nhặt đồ
 - mo @laolang: chiến trường giờ không ai giữ đội hình, tụi nhỏ toàn chạy lung tung
 - mo @tauhai: vào chiến trường tui chạy nhầm sang phe bên kia, họ tưởng tui là gián điệp
 - mo @hong: nghe nói phe Tống thắng liền [3|4] trận rồi
-- mo @khoedo: vừa đứng đầu bảng điểm chiến trường
-- mo @totbung: ai vào chiến trường lần đầu thì đi sau mình
-- hoi @gamo: chiến trường vào ở đâu ạ
-- hoi: hôm nay phe nào đông hơn ae
-- dap: ra Nhạn Môn Quan, tới giờ là vào
-- dap @laolang: phe nào có ông thì phe đó đông
-- hua: tôi phe Tống, đi chung không
+- mo #thang @khoedo: vừa đứng đầu bảng điểm chiến trường
+- mo #ru @totbung: ai vào chiến trường lần đầu thì đi sau mình
+- hoi #o @gamo: chiến trường vào ở đâu ạ
+- hoi #dong: hôm nay phe nào đông hơn ae
+- dap #o: ra Nhạn Môn Quan, tới giờ là vào
+- dap #dong: phe nào đông thì không biết, phe nào thắng thì biết sau
+- dap #dong @laolang: phe nào có ông thì phe đó đông
+- hua #ru: {toi} phe Tống, đi chung không
 - khia: phe Liêu hôm nay ngủ hết rồi à
 - khia @tretrau: phe mày toàn gà, sang phe tao đi
 - cai: phe nào thắng thì biết, đừng nói trước
 - chot @tauhai: Tống hay Liêu không quan trọng, quan trọng là về được nhà
+- hua #thua: phe nào cũng có đứa đứng nhặt đồ
+- hua #thang @hong: đứng đầu bảng thật à, khoe ảnh đi
+- khia #thang @caycu: đứng đầu nhờ đồng đội thôi
+- khia #solo @laolang: hô to thế, lát gặp Liêu thật thì chạy
 
 ### chude cuonghoa — Cường hóa, đập đồ
 
-- mo @caycu: đập +{n} tạch [3|4] lần liền, bỏ game
-- mo @caycu: vừa tụt từ +{n} xuống, mất cả tháng cày
-- mo @caycu: đập đồ toàn tạch, chắc thợ rèn ghét tôi
-- mo @thayboi: muốn đập +12 thì đập lúc ba giờ sáng, quay mặt về hướng bắc
-- mo @thayboi: hôm nay mệnh Kim, đập vũ khí là ăn
-- mo @thayboi: trước khi đập nhớ thắp nhang cho thợ rèn
-- mo @khoedo: +{n} ăn ngay phát đầu, nhân phẩm vô cực
-- mo @tauhai: đập đồ tạch, tui chuyển sang nghề bán sắt vụn
-- mo @daigia: đập hỏng thì mua cái khác đập tiếp, có gì đâu
-- mo @gamo: cường hóa là gì vậy ạ, em đập thử bị tụt
-- mo @hong: ai vừa lên +12 trên hệ thống vậy, xin vía
-- mo @laolang: đập đồ phải có kinh nghiệm, cứ bấm bừa thì tạch là đúng
+- mo #tach @caycu: đập +{n} tạch [3|4] lần liền, bỏ game
+- mo #tach @caycu: vừa tụt từ +{n} xuống, mất cả tháng cày
+- mo #tach @caycu: đập đồ toàn tạch, chắc thợ rèn ghét tôi
+- mo #meo @thayboi: muốn đập +12 thì đập lúc ba giờ sáng, quay mặt về hướng bắc
+- mo #meo @thayboi: hôm nay mệnh Kim, đập vũ khí là ăn
+- mo #meo @thayboi: trước khi đập nhớ thắp nhang cho thợ rèn
+- mo #an @khoedo: +{n} ăn ngay phát đầu, nhân phẩm vô cực
+- mo #tach @tauhai: đập đồ tạch, tui chuyển sang nghề bán sắt vụn
+- mo #giau @daigia: đập hỏng thì mua cái khác đập tiếp, có gì đâu
+- mo #tach @gamo: cường hóa là gì vậy ạ, em đập thử bị tụt
+- mo #via @hong: ai vừa lên +12 trên hệ thống vậy, xin vía
+- mo #meo @laolang: đập đồ phải có kinh nghiệm, cứ bấm bừa thì tạch là đúng
 - mo @thanhlag: đang đập thì lag, không biết ăn hay tạch, hồi hộp
-- mo: tuần này đập đồ toàn tạch, chắc hệ thống ghét tôi
-- hoi: ae đập từ +9 lên +10 dễ không
-- hoi @gamo: đập tạch có mất đồ không ạ
-- dap @totbung: tạch chỉ tụt cấp cường hóa thôi, không mất đồ
-- dap @thayboi: tỉ lệ thì trời biết, nhưng đập sau khi ăn sáng thì cao hơn
-- dap @laolang: tỉ lệ thấp, đừng đập lúc đang cay
-- dap @tauhai: tỉ lệ năm mươi năm mươi, ăn hoặc không ăn
-- dap: tạch thì tụt xuống một cấp, đập lại thôi
-- hua: tôi cũng vừa tạch, đứng chung hội nhé
-- hua @caycu: tạch [5|6] lần rồi, tôi hiểu cảm giác
-- hua @thayboi: tạch là do sai giờ, lần sau hỏi thầy
-- hua @hong: hôm nay ai cũng tạch, chắc hệ thống đang đói
-- khia @laolang: đập mà không tính giờ, tạch là đúng
-- khia @daigia: đập +{n} mà cũng than, anh đập chơi chơi
-- khia @tauhai: tạch nhiều thế, thợ rèn sắp mua được nhà rồi
+- mo #tach: tuần này đập đồ toàn tạch, chắc hệ thống ghét {toi}
+- hoi #tile: ae đập từ +9 lên +10 dễ không
+- hoi #mat @gamo: đập tạch có mất đồ không ạ
+- dap #mat @totbung: tạch chỉ tụt cấp cường hóa thôi, không mất đồ
+- dap #mat @tauhai: không mất đồ, chỉ mất niềm tin vào cuộc sống
+- dap #tile @thayboi: tỉ lệ thì trời biết, nhưng đập sau khi ăn sáng thì cao hơn
+- dap #tile @laolang: tỉ lệ thấp, đừng đập lúc đang cay
+- dap #tile @tauhai: tỉ lệ năm mươi năm mươi, ăn hoặc không ăn
+- dap #tile: càng lên cao càng khó, đập +10 trở lên là cầu trời
+- dap #mat: tạch thì tụt xuống một cấp, đập lại thôi
+- hua #tach: {toi} cũng vừa tạch, đứng chung hội nhé
+- hua #tach @caycu: tạch [5|6] lần rồi, tôi hiểu cảm giác
+- hua #tach @thayboi: tạch là do sai giờ, lần sau hỏi thầy
+- hua #tach @hong: hôm nay ai cũng tạch, chắc hệ thống đang đói
+- khia #tach @laolang: đập mà không tính giờ, tạch là đúng
+- khia #tach @daigia: đập +{n} mà cũng than, anh đập chơi chơi
+- khia #tach @tauhai: tạch nhiều thế, thợ rèn sắp mua được nhà rồi
 - khia @tretrau: gà mà đòi đập +12
 - khia: nhân phẩm có hạn, đập ít thôi
-- cai @caycu: đập thử đi rồi nói
-- cai @thayboi: không tin thì thôi, mai tạch đừng kêu thầy
-- cai: tạch đâu phải do tôi muốn
+- cai #tach @caycu: đập thử đi rồi nói
+- cai #meo @thayboi: không tin thì thôi, mai tạch đừng kêu thầy
+- cai #tach: tạch đâu phải do {toi} muốn
 - chot @tauhai: thôi để đồ +0 cho an toàn, không tạch được nữa
 - chot @thayboi: thầy nói rồi, mai ngày tốt, giờ đi ngủ
 - ai_ok: gg {ai}, +{n} rồi kìa
@@ -706,50 +763,71 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 - ai_fail @caycu: {ai} cũng tạch à, chào mừng vào hội
 - ai_fail @tretrau: {ai} tạch kìa ae, gà quá
 - ai_fail @laolang: đập kiểu {ai} thì tạch là đúng
+- hua #an @hong: xin vía phát
+- hua #an: +{n} đẹp đấy, gg
+- khia #an @caycu: may thôi, lần sau tạch
+- hua #meo @gamo: dạ để em thử ạ
+- hua #meo @hong: thật không thầy, tui thử luôn
+- khia #meo @laolang: mê tín vừa thôi
+- khia #meo @caycu: làm theo rồi vẫn tạch đây này
+- khia #giau @caycu: giàu thì nói làm gì
+- hua #giau @gamo: anh cho em xin cái hỏng ạ
+- hua #via @khoedo: vía anh đây, cầm lấy
+- khia #via @laolang: vía người khác không đập hộ được đâu
 
 ### chude daquy — Đá quý
 
-- mo: khảm được viên đá cấp [3|4] rồi ae
-- mo @caycu: khảm đè nhầm lỗ, viên đá cũ bay mất, cay
-- mo @caycu: đục một cái lỗ tốn đủ bốn loại đá, nghèo luôn
-- mo @daigia: mua nguyên túi đá quý, khảm kín lỗ
-- mo @thayboi: đá đỏ hợp mệnh Hỏa, mệnh Thủy thì khảm đá xanh
-- mo @gamo: đá quý khảm vào đâu vậy ạ, em có mấy viên
-- mo @conbuon: thu mua đá quý giá cao, ai bán nhắn em
-- mo @khoedo: áo anh giờ kín lỗ đá, nhìn lấp lánh
-- mo @tauhai: tui khảm đá vào cái quần, giờ đi đâu cũng lấp lánh
-- mo: ghép bốn viên mới ra một viên cấp trên, tốn [vl|thật]
-- hoi: Hoàn Nhan Hy Y đứng đâu vậy ae
-- hoi: món nào mới đục lỗ được vậy
-- dap: Hoàn Nhan Hy Y ở Tương Dương, đục lỗ khảm đá ở đó
-- dap @laolang: món có lỗ mới khảm được, không có lỗ thì khảm vào mắt à
-- dap @totbung: nhìn thẻ đồ có khối Đá quý là biết, khảm đè thì mất viên cũ đấy
-- hua: tôi cũng đang gom đá
-- hua @hong: đá nhìn đẹp thật, khoe ảnh đi
-- khia @daigia: đá cấp thấp thế mà cũng khoe
-- khia @laolang: khảm đá trước khi có đồ xịn là phí
+- mo #khoe: khảm được viên đá cấp [3|4] rồi ae
+- mo #tach @caycu: khảm đè nhầm lỗ, viên đá cũ bay mất, cay
+- mo #ton @caycu: đục một cái lỗ tốn đủ bốn loại đá, nghèo luôn
+- mo #khoe @daigia: mua nguyên túi đá quý, khảm kín lỗ
+- mo #meo @thayboi: đá đỏ hợp mệnh Hỏa, mệnh Thủy thì khảm đá xanh
+- hoi #lo @gamo: đá quý khảm vào đâu vậy ạ, em có mấy viên
+- mo #mua @conbuon: thu mua đá quý giá cao, ai bán nhắn em
+- mo #khoe @khoedo: áo anh giờ kín lỗ đá, nhìn lấp lánh
+- mo #khoe @tauhai: tui khảm đá vào cái quần, giờ đi đâu cũng lấp lánh
+- mo #ton: ghép bốn viên mới ra một viên cấp trên, tốn [vl|thật]
+- hoi #o: Hoàn Nhan Hy Y đứng đâu vậy ae
+- hoi #lo: món nào mới đục lỗ được vậy
+- dap #o: Hoàn Nhan Hy Y ở Tương Dương, đục lỗ khảm đá ở đó
+- dap #lo: món nào có trong bảng đục lỗ mới đục được, xem thẻ đồ ấy
+- dap #lo @laolang: món có lỗ mới khảm được, không có lỗ thì khảm vào mắt à
+- dap #lo @totbung: nhìn thẻ đồ có khối Đá quý là biết, khảm đè thì mất viên cũ đấy
+- hua #ton: {toi} cũng đang gom đá
+- hua #khoe @hong: đá nhìn đẹp thật, khoe ảnh đi
+- khia #khoe @daigia: đá cấp thấp thế mà cũng khoe
+- khia #khoe @laolang: khảm đá trước khi có đồ xịn là phí
 - cai: đá nào cũng là đá, có còn hơn không
 - chot @tauhai: thôi để dành đá xây nhà
+- hua #tach: {toi} cũng từng khảm đè mất viên cấp cao, đau lòng
+- hua #ton: đá đắt thật, gom mãi chưa đủ
+- hua #mua @conbuon: em cũng thu, trả cao hơn
+- hua #meo @gamo: dạ mệnh em là gì ạ
+- khia #meo @laolang: đá là đá, mệnh gì ở đây
 
 ### chude sukien — Sự kiện, Hộp Hên Xui
 
-- mo: sự kiện tháng này ra bánh gì vậy ae
-- mo @caycu: mở [10|20] Hộp Hên Xui, ra toàn đồ xui
-- mo @khoedo: mở Hộp Hên Xui ra đồ xịn ngay phát đầu
-- mo @thayboi: mở hộp phải xoa tay ba lần, thầy thử rồi
-- mo @tauhai: Hộp Hên Xui đúng tên thật, tui xui
+- hoi #banh: sự kiện tháng này ra bánh gì vậy ae
+- mo #xui @caycu: mở [10|20] Hộp Hên Xui, ra toàn đồ xui
+- mo #hen @khoedo: mở Hộp Hên Xui ra đồ xịn ngay phát đầu
+- mo #meo @thayboi: mở hộp phải xoa tay ba lần, thầy thử rồi
+- mo #xui @tauhai: Hộp Hên Xui đúng tên thật, tui xui
 - mo @hong: ai mở hộp ra đồ hiếm chưa, khoe đi
-- mo @daigia: anh mở một trăm hộp, ra một đống, ai xin không
-- mo @gamo: bánh sự kiện ăn được không ạ
-- hoi @gamo: bánh sự kiện dùng làm gì vậy ạ
-- hoi: Hộp Hên Xui mở cái một hay mở cả chồng thì hên hơn ae
-- dap: dùng ra phần thưởng, gom đủ thì đổi
-- dap @thayboi: mở cái một, mỗi cái một lời cầu
-- dap @tauhai: mở cả chồng cho xui một lần rồi thôi
-- hua: tôi cũng mở toàn đồ xui
-- khia: mở hộp mà mong ra đồ xịn, ngây thơ
-- cai: không mở sao biết hên hay xui
+- mo #hen @daigia: anh mở một trăm hộp, ra một đống, ai xin không
+- hoi #banh @gamo: bánh sự kiện ăn được không ạ
+- hoi #banh @gamo: bánh sự kiện dùng làm gì vậy ạ
+- hoi #hop: Hộp Hên Xui mở cái một hay mở cả chồng thì hên hơn ae
+- dap #banh: dùng ra phần thưởng, gom đủ thì đổi
+- dap #hop: mở kiểu gì cũng xui như nhau, đừng hy vọng
+- dap #hop @thayboi: mở cái một, mỗi cái một lời cầu
+- dap #hop @tauhai: mở cả chồng cho xui một lần rồi thôi
+- hua #xui: {toi} cũng mở toàn đồ xui
+- khia #xui: mở hộp mà mong ra đồ xịn, ngây thơ
+- cai #xui: không mở sao biết hên hay xui
 - chot @tauhai: hộp hên xui, mở ra thì xui, không mở thì hên
+- hua #hen @hong: xin vía mở hộp
+- khia #hen @caycu: hên một lần thôi
+- hua #meo @gamo: dạ em xoa rồi ạ, vẫn xui
 
 ### chude dem — Ban đêm, cú đêm
 
@@ -766,7 +844,7 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 - hoi: ae còn ai thức không
 - dap @tauhai: còn tui, tui là cú đêm chuyên nghiệp
 - dap: còn đây, chưa ngủ được
-- hua: tôi cũng chưa ngủ
+- hua: {toi} cũng chưa ngủ
 - khia @laolang: thức đêm cày mà vẫn chưa lên cấp
 - khia: còn thức à, mai lại ngủ gật
 - cai: ngủ thì ai cày cho
@@ -775,24 +853,24 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 
 ### chude caycap — Cày cấp, kinh nghiệm
 
-- mo: cày {map} cả buổi mới lên nửa cấp
-- mo @caycu: chết một phát mất sạch kinh nghiệm cả buổi
+- mo #cay: cày {map} cả buổi mới lên nửa cấp
+- mo #chet @caycu: chết một phát mất sạch kinh nghiệm cả buổi
 - mo @laolang: cấp {lvl} giờ dễ, hồi xưa cày cả tháng
-- mo @khoedo: một ngày lên [2|3] cấp, ai bằng
-- mo @thanhlag: treo máy cả đêm, sáng dậy thấy nhân vật đứng ngắm tường
-- mo @tauhai: tui cày ở {map}, giờ quái quen mặt chào tui luôn
+- mo #nhanh @khoedo: một ngày lên [2|3] cấp, ai bằng
+- mo #cay @thanhlag: treo máy cả đêm, sáng dậy thấy nhân vật đứng ngắm tường
+- mo #cay @tauhai: tui cày ở {map}, giờ quái quen mặt chào tui luôn
 - mo @gamo: cấp {lvl} rồi mà em vẫn chưa biết đánh ạ
-- mo @totbung: ai cần đi cày chung ở {map} thì vào đội mình
-- mo @tretrau: cày chán rồi, cho tao đứa nào solo
-- mo: cấp càng cao càng lâu lên, nản
+- mo #ru @totbung: ai cần đi cày chung ở {map} thì vào đội mình
+- mo #solo @tretrau: cày chán rồi, cho tao đứa nào solo
+- mo #cay: cấp càng cao càng lâu lên, nản
 - hoi: cấp {lvl} cày đâu nhanh nhất ae
 - dap: ra {map}, quái đông, ít người
 - dap @laolang: cày chăm vào, hỏi nhiều không lên cấp được đâu
 - dap @tauhai: cày ở nhà, ngủ một giấc dậy là xong
-- hua: tôi cũng đang cày ở đó
-- khia @laolang: cấp {lvl} mà than, chưa thấy gì
-- khia @tretrau: cày cả ngày mà vẫn cấp thấp thế
-- cai: cày bao lâu thì kệ tôi
+- hua #cay: {toi} cũng đang cày ở đó
+- khia #cay @laolang: cấp {lvl} mà than, chưa thấy gì
+- khia #cay @tretrau: cày cả ngày mà vẫn cấp thấp thế
+- cai #cay: cày bao lâu thì kệ {toi}
 - chot @tauhai: cày cấp như trồng cây, ngồi nhìn thì không lớn
 - ai_ok: gg {ai}, cấp {n} rồi à
 - ai_ok @totbung: chúc mừng {ai} lên cấp {n}
@@ -803,56 +881,79 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 - ai_khia @tretrau: cấp {n} thôi mà, tao {lvl} rồi
 - ai_khia @caycu: {ai} cày ngày cày đêm à, không ngủ à
 - ai_khia @daigia: cấp {n}, anh lên cái vèo
+- hua #chet: {toi} cũng vừa mất nửa cấp vì chết
+- hua #nhanh @hong: cày gì mà nhanh thế, chỉ với
+- khia #nhanh @caycu: chắc không ngủ
+- hua #ru: cho {toi} một chân
+- khia #solo @laolang: cày chưa xong đã đòi solo
+- hua #viec: {toi} cũng đang chạy việc cho Khấu Chuẩn đây
+- khia #viec @laolang: việc nhiều thì làm, kêu ca gì
 
 ### chude tien — Tiền, giá cả, chợ, đấu giá
 
-- mo @conbuon: giá tinh thiết hôm nay xuống rồi ae, ai bán nhanh tay
-- mo @conbuon: đồ ở chợ {thanh} rẻ hơn chỗ khác, ai buôn thì đi
-- mo @conbuon: đấu giá phiên sau có món ngon, ae chuẩn bị ví
-- mo @daigia: anh vừa vét sạch phiên đấu giá, ai cần thì ra giá
-- mo @daigia: tiền không thành vấn đề, vấn đề là không có gì để mua
-- mo @caycu: đấu giá bị đứa nào vượt giá phút cuối, cay
-- mo @tauhai: ví tui mỏng tới mức gió thổi bay
-- mo @gamo: em có mấy món đồ không dùng, bán ở đâu ạ
-- mo @hong: ai mua món Thần binh trên đấu giá vậy, giàu thế
+- mo #gia @conbuon: giá tinh thiết hôm nay xuống rồi ae, ai bán nhanh tay
+- mo #gia @conbuon: đồ ở chợ {thanh} rẻ hơn chỗ khác, ai buôn thì đi
+- mo #daugia @conbuon: đấu giá phiên sau có món ngon, ae chuẩn bị ví
+- mo #daugia @daigia: anh vừa vét sạch phiên đấu giá, ai cần thì ra giá
+- mo #giau @daigia: tiền không thành vấn đề, vấn đề là không có gì để mua
+- mo #daugia @caycu: đấu giá bị đứa nào vượt giá phút cuối, cay
+- mo #ngheo @tauhai: ví tui mỏng tới mức gió thổi bay
+- hoi #ban @gamo: em có mấy món đồ không dùng, bán ở đâu ạ
+- mo #daugia @hong: ai mua món Thần binh trên đấu giá vậy, giàu thế
 - mo @laolang: hồi xưa một vàng mua được cả bộ đồ
-- mo: Ngự Các giờ bán gì cũng đắt
-- hoi: Nữ Oa Tinh Thạch giờ giá bao nhiêu vậy ae
-- hoi @gamo: bán đồ cho thương nhân hay bày sạp lời hơn ạ
-- dap @conbuon: bày sạp lời hơn, nhưng phải ngồi chờ
-- dap @totbung: món nào không dùng thì bán cho thương nhân, đỡ mất công
-- dap @daigia: giá bao nhiêu anh mua hết
+- mo #gia: Ngự Các giờ bán gì cũng đắt
+- hoi #gia: Nữ Oa Tinh Thạch giờ giá bao nhiêu vậy ae
+- hoi #ban @gamo: bán đồ cho thương nhân hay bày sạp lời hơn ạ
+- hoi #gia @conbuon: tinh thiết giờ giá bao nhiêu một khối ae
+- hoi #do @daigia: đồ xịn nhất cấp {lvl} là gì, anh mua luôn
+- dap #ban @conbuon: bày sạp lời hơn, nhưng phải ngồi chờ
+- dap #ban @totbung: món nào không dùng thì bán cho thương nhân, đỡ mất công
+- dap #ban: bán cho thương nhân thì nhanh, bày sạp thì lời hơn
+- dap #gia @daigia: giá bao nhiêu anh mua hết
+- dap #do @conbuon: đồ xịn sạp em có đủ, ghé xem đi
+- dap #do @laolang: đồ xịn không bằng tay xịn
+- dap #do: xem ở bảng Chợ, đồ xịn có cả đấy
+- dap #gia @conbuon: giá lên xuống theo giờ, hỏi em lúc nào em báo lúc đó
 - dap: xem ở bảng Chợ ấy, có giá hết
-- hua: tôi cũng thấy giá dạo này lên
-- hua @conbuon: giá này ai bán thì nhắn em, em thu hết
-- khia @daigia: nghèo thì đừng đi đấu giá
-- khia @conbuon: không biết buôn thì đừng than
-- khia @tauhai: {ten} giàu tới mức mua cả Ngự Các
+- hua #gia: {toi} cũng thấy giá dạo này lên
+- hua #gia @conbuon: giá này ai bán thì nhắn em, em thu hết
+- khia #daugia @daigia: nghèo thì đừng đi đấu giá
+- khia #gia @conbuon: không biết buôn thì đừng than
+- khia #giau @tauhai: {ten} giàu tới mức mua cả Ngự Các
 - cai: nghèo nhưng có nghĩa khí
-- cai @caycu: giàu thì giỏi lắm à
+- cai #giau @caycu: giàu thì giỏi lắm à
 - chot @tauhai: thôi ae, tiền nhiều để làm gì, để đập đồ tạch chứ gì
 - chot @conbuon: mua bán vui vẻ, ai cần gì ghé sạp em
+- hua #ngheo: {toi} cũng nghèo, ví toàn bụi
+- khia #ngheo @daigia: nghèo thì đi cày đi chú em
+- hua #daugia @hong: phiên sau có gì hay báo tui
+- hua #giau @gamo: cho em xin ít ạ
 
 ### chude ngua — Thú cưỡi, thời trang
 
-- mo @khoedo: con ngựa mới của anh đẹp không ae
-- mo @khoedo: thời trang mới mặc vào, đứng giữa thành ai cũng nhìn
-- mo @daigia: mua luôn [2|3] con ngựa, mỗi ngày cưỡi một con
-- mo @tauhai: ngựa tui chạy chậm tới mức tui xuống đẩy
-- mo @caycu: ngựa đi được nửa đường hết thể lực, phải đi bộ
-- mo @gamo: thú cưỡi lấy ở đâu vậy ạ
-- mo @hong: ai mặc bộ thời trang hồng ở {thanh} vậy, nổi thế
+- mo #khoe @khoedo: con ngựa mới của anh đẹp không ae
+- mo #khoe @khoedo: thời trang mới mặc vào, đứng giữa thành ai cũng nhìn
+- mo #khoe @daigia: mua luôn [2|3] con ngựa, mỗi ngày cưỡi một con
+- mo #cham @tauhai: ngựa tui chạy chậm tới mức tui xuống đẩy
+- mo #cham @caycu: ngựa đi được nửa đường hết thể lực, phải đi bộ
+- hoi #mua @gamo: thú cưỡi mua ở đâu ạ, đi bộ mỏi chân quá
+- mo #khoe @hong: ai mặc bộ thời trang hồng ở {thanh} vậy, nổi thế
 - mo @thanhlag: cưỡi ngựa lag, ngựa đi trước người đi sau
 - mo: con ngựa trắng kia đẹp nhỉ
-- hoi: ngựa nào chạy nhanh nhất vậy ae
-- dap @daigia: con đắt nhất là nhanh nhất
-- dap @totbung: mua ở Ngự Các, nhớ cho ăn cho đủ
-- dap @tauhai: ngựa nhanh nhất là ngựa của người khác
-- hua: tôi cũng thích con đó
-- khia @laolang: ngựa xịn mà cưỡi không biết đường thì cũng thế
-- khia: mặc đẹp mà đánh gà
-- cai @khoedo: đẹp là được, đánh gà kệ anh
+- hoi #nhanh: ngựa nào chạy nhanh nhất vậy ae
+- dap #nhanh @daigia: con đắt nhất là nhanh nhất
+- dap #mua @totbung: mua ở Ngự Các, nhớ cho ăn cho đủ
+- dap #mua: thú cưỡi bán ở Ngự Các ấy
+- dap #nhanh: ngựa nào cũng nhanh hơn đi bộ
+- dap #nhanh @tauhai: ngựa nhanh nhất là ngựa của người khác
+- hua: {toi} cũng thích con đó
+- khia #khoe @laolang: ngựa xịn mà cưỡi không biết đường thì cũng thế
+- khia #khoe: mặc đẹp mà đánh gà
+- cai #khoe @khoedo: đẹp là được, đánh gà kệ anh
 - chot @tauhai: thôi đi bộ cho khỏe, ngựa để làm cảnh
+- hua #cham: ngựa {toi} cũng thế, cho ăn hoài vẫn chậm
+- khia #cham @daigia: bán đi mua con khác
+- hua #khoe: đẹp thật, mua ở đâu thế
 
 ### chude phai — Bàn chuyện phái mạnh yếu
 
@@ -879,14 +980,14 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 
 ### chude doithuong — Đời thường
 
-- mo @tauhai: ăn tối xong lên game, ăn no quá đánh không nổi
+- mo #an @tauhai: ăn tối xong lên game, ăn no quá đánh không nổi
 - mo @thanhlag: mất điện, đang chơi bằng điện thoại, lag gấp đôi
 - mo @gamo: em vừa đi học về ạ
 - mo @caycu: đi làm cả ngày mệt, vào game lại bị pk
-- mo @hong: ae ăn gì chưa, kể nghe với
+- mo #an @hong: ae ăn gì chưa, kể nghe với
 - mo @totbung: trời mưa, ae ở nhà cày cho vui
 - mo @laolang: ông chơi game này từ hồi tụi bây chưa đi học
-- mo @daigia: vừa đi ăn nhà hàng về, lên game khoe tí
+- mo #an @daigia: vừa đi ăn nhà hàng về, lên game khoe tí
 - mo @conbuon: vừa đi chợ thật về, giờ đi chợ trong game
 - mo @tretrau: mai thi mà tao vẫn ngồi đây, đỉnh chưa
 - mo: nay cuối tuần, cày cả ngày thôi
@@ -895,10 +996,14 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 - dap @tauhai: ăn mì gói, giống tiền trong ví
 - dap @hong: tui ăn bún, mà sao hỏi vậy, có kèo à
 - dap: ăn cơm rồi, giờ cày
-- hua: tôi cũng vừa ăn xong
-- khia @laolang: hỏi ăn gì làm gì, lo cày đi
+- hua #an: {toi} cũng vừa ăn xong
+- khia #an @laolang: hỏi ăn gì làm gì, lo cày đi
 - cai: hỏi thăm nhau tí cũng không được à
 - chot @tauhai: thôi ăn no rồi đi đánh boss cho tiêu cơm
+- hua: {toi} cũng thế
+- hua @tauhai: đời game thủ là vậy
+- hua @hong: kể tiếp đi
+- khia @laolang: chuyện đời thì để ngoài đời kể
 
 ### chude chung — Câu dự phòng cho mọi chủ đề
 
@@ -976,7 +1081,7 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 - khen: Võ Đang đánh xa mà đau thật
 - khen: có đạo sĩ trong đội là boss xuống máu nhanh hẳn
 - benh: trêu Võ Đang thì coi chừng ăn kiếm khí vào mặt
-- benh: Võ Đang là anh em, ai chọc là chọc cả tôi
+- benh: Võ Đang là anh em, ai chọc là chọc cả {toi}
 - bi_choc: vô lượng thiên tôn, nói nữa bần đạo vẽ bùa cho câm luôn
 - bi_choc: tĩnh chế động, để xem ai nói được lâu hơn
 - bi_choc: mũi trâu nhưng kiếm sắc, thử không
@@ -986,7 +1091,7 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 ### phai ngami — Nga Mi
 
 - tuhao: đội nào cũng cần Nga Mi, không tin bỏ ra mà đi
-- tuhao: Phật Gia hồi máu cả đội, không có chúng tôi thì nằm hết
+- tuhao: Phật Gia hồi máu cả đội, không có chúng {toi} thì nằm hết
 - tuhao: tiếng đàn Nga Mi làm cả bãi quái rối loạn
 - tuhao: đỡ gạt giỏi nhất giang hồ, đánh mãi không trúng đâu
 - tuhao: Nga Mi cứu người trước, hỏi chuyện sau
@@ -1022,8 +1127,8 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 - khen: Đường Môn bắn boss từ xa, an toàn mà đau
 - khen: có Nhậm Hiệp là boss chưa kịp đánh đã nằm
 - benh: trêu Đường Môn thì đêm ngủ nhớ khóa cửa
-- benh: Đường Môn là bạn làm ăn, chọc là tôi tính sổ
-- bi_choc: nói nữa đi, kim của tôi không cần nhìn mặt
+- benh: Đường Môn là bạn làm ăn, chọc là {toi} tính sổ
+- bi_choc: nói nữa đi, kim của {toi} không cần nhìn mặt
 - bi_choc: chưa thấy mũi châm thì chưa biết sợ
 - bi_choc: Đường Môn không cãi, Đường Môn ghi sổ
 - bi_choc: đứng xa là chiến thuật, đứng gần mới là liều
@@ -1044,10 +1149,10 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 - khen: Ngũ Độc thả độc lan cả bãi, nhìn đã mắt
 - khen: có Cổ Sư thì boss mòn dần, đội đỡ mệt
 - benh: chọc Ngũ Độc thì tối nay ngủ chung với rết
-- benh: Ngũ Độc là người nhà, ai nói xấu là tôi nhớ
+- benh: Ngũ Độc là người nhà, ai nói xấu là {toi} nhớ
 - bi_choc: nói tiếp đi, tối nay trong chăn có quà
 - bi_choc: Ngũ Độc bẩn nhưng thắng, còn {ten} sạch mà nằm
-- bi_choc: con cổ của tôi đói rồi đấy
+- bi_choc: con cổ của {toi} đói rồi đấy
 - bi_choc: tà gì mà tà, chỉ là hơi độc thôi
 
 ### phai caibang — Cái Bang
@@ -1057,7 +1162,7 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 - tuhao: Giáng Long Thập Bát Chưởng, nghe tên đã thấy đau
 - tuhao: có cơm thì cùng ăn, Cái Bang không giấu riêng
 - tuhao: tai mắt Cái Bang khắp thiên hạ, chuyện gì cũng biết
-- choc: Cái Bang ăn mày mà giàu hơn cả tôi
+- choc: Cái Bang ăn mày mà giàu hơn cả {toi}
 - choc: {biet} mà mặc đồ xịn thế, ăn xin ở đâu vậy
 - choc: Tĩnh Y với Ô Y còn chưa thống nhất áo sạch hay áo bẩn
 - choc: Cái Bang đánh nhau xong ngủ luôn ngoài bãi à
@@ -1070,7 +1175,7 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 - bi_choc: ăn mày nhưng có nghĩa khí, hơn khối người
 - bi_choc: chọc nữa đi, bang chủ đang đọc kênh thế giới
 - bi_choc: cho xin miếng cơm thì thôi, chọc thì ăn gậy
-- bi_choc: bát tôi rỗng nhưng nắm đấm đầy
+- bi_choc: bát {toi} rỗng nhưng nắm đấm đầy
 
 ### phai duonggia — Dương Gia
 
@@ -1089,9 +1194,9 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 - benh: trêu Dương phủ là trêu cả triều đình đấy nhé
 - benh: Dương Gia giữ Nhạn Môn Quan cho mà chơi, chọc gì
 - bi_choc: ra Nhạn Môn Quan rồi nói chuyện
-- bi_choc: ngựa của tôi giẫm qua thì đừng kêu
+- bi_choc: ngựa của {toi} giẫm qua thì đừng kêu
 - bi_choc: Dương phủ không chấp, Dương phủ ghi vào quân lệnh
-- bi_choc: nói nữa tôi báo Xa Thái Quân đấy
+- bi_choc: nói nữa {toi} báo Xa Thái Quân đấy
 
 ### phai conlon — Côn Lôn
 
@@ -1107,7 +1212,7 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 - khen: Thiên Sư sét đánh lan nhìn sướng mắt
 - khen: Kiếm Tôn đứng giữ chiến trường chắc chắn thật
 - benh: chọc Côn Lôn thì coi chừng bị dán bùa lên trán
-- benh: Côn Lôn ít bạn nhưng có tôi, chọc thử xem
+- benh: Côn Lôn ít bạn nhưng có {toi}, chọc thử xem
 - bi_choc: lá bùa này viết tên {ten} đấy
 - bi_choc: sét không có mắt, đứng gần là trúng
 - bi_choc: không có minh hữu thì sao, có sét là đủ
@@ -1118,7 +1223,7 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 - tuhao: Minh Giáo nhận người mọi nghề, miễn có chí là được
 - tuhao: Huyết Nhân càng ít máu càng đánh đau
 - tuhao: Trận Binh vẽ trận, cả đội đối phương đứng im
-- tuhao: thiên hạ gọi ma giáo, chúng tôi gọi là thánh hỏa
+- tuhao: thiên hạ gọi ma giáo, chúng {toi} gọi là thánh hỏa
 - tuhao: Thánh Chiến một đao chém cả hàng
 - choc: {biet} lại vào thành phá à
 - choc: Minh Giáo đốt lửa cả ngày, không sợ cháy nhà à
@@ -1128,7 +1233,7 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 - khen: Minh Giáo vào trận là đông vui hẳn
 - khen: Thánh Chiến chém một đao là cả bãi nằm
 - benh: ai bảo Minh Giáo là ma, ma gì mà nghĩa khí thế
-- benh: Minh Giáo là bạn, chọc là chọc cả tôi
+- benh: Minh Giáo là bạn, chọc là chọc cả {toi}
 - bi_choc: ma giáo thì sao, ma giáo vẫn hạ boss trước {ten}
 - bi_choc: thánh hỏa chưa tắt thì Minh Giáo chưa thua
 - bi_choc: gọi ma giáo nữa đi, ma giáo ghi nhớ
@@ -1148,7 +1253,7 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 - khen: Thúy Yên buff cho đội đánh sướng thật
 - khen: Vũ Tiên múa một cái là đối phương yếu hẳn
 - benh: trêu Thúy Yên thì chuẩn bị ăn quạt vào mặt
-- benh: Thúy Yên là bạn, chọc nữa là tôi vào cuộc
+- benh: Thúy Yên là bạn, chọc nữa là {toi} vào cuộc
 - bi_choc: hoa hồng có gai, nhớ chưa
 - bi_choc: quạt này đánh người, không chỉ để múa
 - bi_choc: nói nữa đi, điệu múa tiếp theo dành cho {ten}
@@ -1651,7 +1756,7 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 - chude: chientruong
 - vai: A=duonggia C@tauhai
 - A: phe Liêu đâu, ra Nhạn Môn Quan nói chuyện
-- B: hôm nay phe Liêu toàn người quen của tôi đấy {A} ơi
+- B: hôm nay phe Liêu toàn người quen của {toi} đấy {A} ơi
 - A: người quen thì lát gặp ở chiến trường chào một tiếng rồi đánh
 - C: tui vào phe nào cũng chạy, phe nào thắng tui theo
 - A: loại như {C} Dương phủ gọi là kỵ binh hai mang
@@ -1865,7 +1970,7 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 
 - chude: phai
 - vai: A=ngudoc
-- A: hôm nay sinh nhật con cổ của tôi, ai qua chơi không
+- A: hôm nay sinh nhật con cổ của {toi}, ai qua chơi không
 - B: sinh nhật con sâu à
 - A: cổ trùng, không phải sâu, nó nghe thấy là buồn đấy
 - B: nó buồn thì sao
@@ -1887,7 +1992,7 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 
 - chude: phai
 - vai: A=minhgiao/jx27 C@tauhai
-- A: Huyết Nhân càng ít máu càng mạnh, nên tôi không uống bình
+- A: Huyết Nhân càng ít máu càng mạnh, nên {toi} không uống bình
 - B: thế sao nãy nằm ở {map}
 - A: mạnh quá nên nằm nghỉ
 - C: mạnh tới mức không đứng dậy nổi
@@ -1948,7 +2053,7 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 - vai: A@hong
 - A: ae ơi nãy ai giết ai ở {map} vậy, tui tới muộn
 - B: {C} bị Đồ sát chém đấy
-- C: không phải bị chém, tôi nằm nghỉ
+- C: không phải bị chém, {toi} nằm nghỉ
 - A: nằm nghỉ mà mất kinh nghiệm à
 - C: nghỉ có trả phí
 
@@ -1996,7 +2101,7 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 
 - chude: doithuong
 - vai: A=caibang
-- A: Cái Bang ngủ đâu cũng hồi máu, nên tôi ngủ giữa đường Tuyền Châu
+- A: Cái Bang ngủ đâu cũng hồi máu, nên {toi} ngủ giữa đường Tuyền Châu
 - B: thế ngựa người ta giẫm thì sao
 - A: thì hồi máu tiếp
 - C: lần sau ngủ ở vệ đường giùm cái, chắn lối
@@ -2239,7 +2344,7 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 - A: Ngũ Độc quay đầu đi, Thiếu Lâm cảm hóa cho
 - B: cảm hóa thế nào
 - A: niệm kinh cho nghe ba ngày ba đêm
-- B: thế thì cổ trùng của tôi cũng thành Phật mất
+- B: thế thì cổ trùng của {toi} cũng thành Phật mất
 
 ### canh tk_ai_ganh — Ai gánh
 
@@ -2278,25 +2383,291 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 - A: trả lễ thế nào thầy
 - C: chuyển cho thầy một vàng
 
+### phai thieulam — Thiếu Lâm, nhắc tên sư phụ (thêm sau khi chủ dự án cho gọi tên ngày 26/12/2026)
+
+- tuhao: Huyền Khổ đại sư dạy Võ Tông, đấm một quyền là mộc nhân xin nghỉ hưu
+- tuhao: phương trượng Huyền Từ niệm một câu, cả Tung Sơn im phăng phắc
+- choc: Huyền Bi đại sư dạy Tục Gia chỉ biết thủ, chắc ngày xưa bị đánh nhiều quá
+- choc: phương trượng Huyền Từ ăn chay cả đời, nhìn đệ tử đi đánh heo chắc buồn lắm
+- choc: Huyền Hối đại sư dạy Thiền Tăng đánh nhẹ như gãi lưng
+- khen: đệ tử Huyền Khổ đại sư đấm đau thật
+- bi_choc: nói nữa bần tăng mách Huyền Khổ đại sư, đại sư không niệm kinh đâu, đại sư đấm
+
+### phai vodang — Võ Đang, nhắc tên sư phụ
+
+- tuhao: Du Chấn Sinh đạo trưởng dạy kiếm, một chiêu nhiều hệ, quái không biết né hệ nào
+- tuhao: Tử Hạc Chân Nhân nhìn qua là biết đệ tử nào có căn cơ
+- choc: Tử Hạc Chân Nhân nhận đệ tử dễ quá, nhận cả {ten}
+- choc: Đại Kiếm Châu tên là kiếm mà dạy cầm bút, Võ Đang đặt tên khó hiểu thật
+- choc: đệ tử Du Chấn Sinh múa kiếm đẹp, nhưng toàn chém gió
+- bi_choc: nói nữa bần đạo dắt {ten} lên gặp Tử Hạc Chân Nhân nghe giảng đạo ba ngày
+
+### phai ngami — Nga Mi, nhắc tên sư phụ
+
+- tuhao: Chân Như Sư Thái dạy rồi, cứu người trước, mắng người sau
+- choc: Chân Như Sư Thái mà thấy đệ tử đứng buff cho Đồ sát chắc ngất
+- choc: học trò Tuệ Tâm sư thái gảy đàn làm cả bãi quái ngủ, đội mình cũng ngủ
+- khen: học trò Chân Như Sư Thái hồi máu không trượt phát nào
+- bi_choc: chọc nữa đi, mai bần ni nhờ Tuệ Tâm sư thái gảy cho {ten} một khúc ru ngủ ba ngày
+
+### phai duongmon — Đường Môn, nhắc tên sư phụ
+
+- tuhao: Đường Môn Lão Lão nói rồi, ai chọc Đường Môn thì ghi tên vào sổ
+- tuhao: Đường Thiên Tiếu dạy đặt bẫy, bẫy xong mới cười, nên mới tên là Thiên Tiếu
+- choc: Đường Lộng Nguyệt bị phụ tình nên dạy đệ tử lạnh lùng, giờ cả nhánh không ai có người yêu
+- choc: Đường Thiên Tiếu cười cả ngày mà đệ tử thì mặt lạnh như tiền
+- khen: học trò Đường Lộng Nguyệt ra tay là boss chưa kịp đau đã nằm
+- bi_choc: nói nữa {toi} mách Đường Môn Lão Lão, bà ấy không cần nhìn mặt cũng ném trúng
+
+### phai ngudoc — Ngũ Độc, nhắc tên giáo chủ, sư phụ
+
+- tuhao: giáo chủ Bạch Doanh Doanh muốn Ngũ Độc hòa vào võ lâm, nên {toi} mới đứng đây nói chuyện tử tế
+- tuhao: Ngô Ngôn sư phụ dạy Tà Hiệp, gọi cương thi còn nhanh hơn gọi xa phu
+- choc: Liễu Tân Trúc dạy Cổ Sư nuôi cổ, nghe tên tưởng dạy cắm hoa
+- choc: giáo chủ Bạch Doanh Doanh tên nghe hiền thế mà đệ tử toàn thả độc
+- khen: học trò Liễu Tân Trúc thả cổ đều tay thật
+- bi_choc: nói nữa {toi} báo giáo chủ Bạch Doanh Doanh, giáo chủ hiền nhưng con cổ của giáo chủ thì không
+
+### phai caibang — Cái Bang, nhắc tên trưởng lão
+
+- tuhao: Long Tại Thiên nhận đệ tử không hỏi tiền, chỉ hỏi có bát chưa
+- tuhao: Mã Tịnh Sinh trưởng lão dạy chưởng, một chưởng là cả bãi rung
+- choc: Mã Tịnh Sinh tên có chữ tịnh mà đệ tử ăn ở bẩn thế
+- choc: Tống Nguyên An dạy Ô Y, áo bẩn từ thầy tới trò
+- choc: Long Tại Thiên tên nghe như rồng, đệ tử thì nằm vệ đường
+- khen: học trò Mã Tịnh Sinh đánh chưởng đau thật
+- bi_choc: nói nữa {toi} gọi Tống Nguyên An trưởng lão tới, trưởng lão mang theo côn chứ không mang bát
+
+### phai duonggia — Dương Gia, nhắc tên tướng nhà Dương
+
+- tuhao: Xa Thái Quân trăm tuổi vẫn cầm thương, phái khác có ai bằng
+- tuhao: Mục Quế Anh dạy Cung Kỵ, bắn một mũi giữa vạn quân trúng tướng Liêu
+- tuhao: Dương Tôn Bảo dạy Thương Kỵ, xông trận không cần nhìn đường
+- choc: Xa Thái Quân trăm tuổi còn ra trận, đệ tử thì ngủ trong thành
+- choc: Dương Tôn Bảo dạy xông trận, đệ tử xông nhầm vào quái cấp cao
+- khen: quân của Xa Thái Quân giữ Nhạn Môn Quan chắc thật
+- bi_choc: nói nữa {toi} báo Mục Quế Anh, một mũi tên từ Biện Kinh bay tới tận chỗ {ten}
+
+### phai conlon — Côn Lôn, nhắc tên sư phụ
+
+- tuhao: Tần Bất Tri sư phụ gọi sét không cần nhìn trời
+- tuhao: Vân Hi Hòa dạy Kiếm Tôn, ra mặt là giặc tự lui
+- choc: Tần Bất Tri tên là không biết, hỏi gì đệ tử cũng không biết
+- choc: Vân Hi Hòa ở tận Phượng Tường, đệ tử đi học kiếm chắc mỏi chân
+- bi_choc: nói nữa {toi} nhờ Tần Bất Tri sư phụ gọi một tia sét, sư phụ không biết {ten} là ai nhưng sét thì biết
+
+### phai minhgiao — Minh Giáo, nhắc tên giáo chủ, sư phụ
+
+- tuhao: giáo chủ Phương Lạp nói rồi, thánh hỏa không tắt thì Minh Giáo không lùi
+- tuhao: Vương Dần dạy Trận Binh, vẽ một trận là cả đội đối phương đứng im như tượng
+- choc: Phương Thất Phật giữ tiệm sư môn, bán đồ còn đắt hơn Ngự Các
+- choc: Tư Hành Phương dạy Huyết Nhân không uống bình, đệ tử nằm đầy đường
+- choc: giáo chủ Phương Lạp mà biết đệ tử xếp hàng mua thuốc chắc buồn lắm
+- khen: học trò Lợi Thiên Nhuận chém một đao là cả hàng quái nằm
+- bi_choc: nói nữa {toi} báo giáo chủ Phương Lạp, giáo chủ không giận đâu, giáo chủ đốt
+
+### phai thuyyen — Thúy Yên, nhắc tên chưởng môn, sư phụ
+
+- tuhao: chưởng môn Sài Hoàng Nhi nói rồi, Thúy Yên không cần ai thương hại
+- tuhao: Chu Tử Văn dạy Vũ Tiên, múa một điệu là đối phương quên cả đánh
+- choc: Hồ Man Thành dạy Linh Nữ nuôi điêu, con điêu ăn khỏe hơn cả đệ tử
+- choc: Thúy Yên từ hồi nhị tổ đuổi hết nam đệ tử thì giận dai tới giờ
+- bi_choc: nói nữa {toi} báo chưởng môn Sài Hoàng Nhi, chưởng môn đã ghét nhà Tống thì ghét thêm {ten} cũng được
+
+### chude hoiduong — Hỏi đường, nhắc NPC
+
+- dap @laolang: muốn biết gì thì hỏi Bách Hiểu Sinh, đừng hỏi ông
+- dap @tauhai: hỏi Bách Hiểu Sinh ấy, ông ấy biết tuốt, trừ chỗ bán bánh bao
+- mo @gamo: Khấu Chuẩn giao em nhiều việc quá, em làm không kịp ạ
+
+### chude pk — PK, nhắc NPC
+
+- dap #xoa @tauhai: tới Bộ đầu Biện Kinh đầu thú, nhớ mang theo gối
+- dap #dosat @totbung: tên đỏ là Đồ sát đấy, gặp thì chạy vào thành
+- dap #dosat: Đồ sát là chế độ đánh mọi người, tên đỏ đấy, gặp thì tránh
+- dap #dosat @tauhai: Đồ sát là người đã chọn con đường cô đơn, đánh ai cũng được, không ai chơi cùng
+- dap #cho: ra {map} ấy, giờ này đông người
+- dap #cho @laolang: đi tìm người mà chém thì đừng hỏi ông
+- dap #drama: nghe nói có đứa tên đỏ chém cả bãi
+- dap #drama @tauhai: vụ đó tui có mặt, tui là người nằm
+
+### chude phoban — Phó bản, nhắc NPC
+
+- mo #ru: Tống Giang ở Lương Sơn vừa giao việc, ai đi Lương Sơn không
+
+### chude daquy — Đá quý, nhắc NPC
+
+- mo @hong: nghe nói Hoàn Nhan Hy Y từng đục lỗ trên cả cái nồi
+
+### chude caycap — Cày cấp, nhắc NPC
+
+- mo #viec @tauhai: Khấu Chuẩn giao việc nhiều tới mức tui tưởng ông ấy là sếp tui
+
+### canh xa_thai_quan — Bà đỡ đội nón sắt
+
+- chude: phai
+- vai: A=duonggia B@tretrau,caycu C@tauhai
+- B: Dương phủ toàn người già, chưởng môn trăm tuổi
+- A: Xa Thái Quân trăm tuổi vẫn cầm thương ra trận, {B} cấp mấy rồi
+- B: ...cấp {lvl}
+- A: Xa Thái Quân lên cấp đó từ lúc còn chưa biết đi
+- C: Xa Thái Quân sinh ra đã cầm thương, bà đỡ còn phải đội nón sắt
+
+### canh tan_bat_tri — Sư phụ Bất Tri
+
+- chude: hoiduong
+- vai: A=conlon B@gamo
+- B: {goiA} ơi Thiên Sư học ở đâu ạ
+- A: tìm Tần Bất Tri sư phụ
+- B: dạ sư phụ ở đâu ạ
+- A: không biết
+- B: thế sao {goiA} học được
+- A: thì vì thế sư phụ mới tên là Bất Tri
+
+### canh phuong_that_phat — Tiệm sư môn
+
+- chude: tien
+- vai: A=minhgiao B@conbuon
+- B: tiệm sư môn Minh Giáo bán đắt thế, em mở sạp ngay cạnh bán rẻ hơn được không
+- A: Phương Thất Phật giữ tiệm, mở sạp cạnh thì coi chừng bị đốt sạp
+- B: thế em bán giá bằng Phương Thất Phật
+- A: thì không ai mua
+- C: tóm lại Minh Giáo độc quyền
+
+### canh huyen_kho — Đấm cho khổ
+
+- chude: phai
+- vai: A=thieulam/votong B@tretrau C@hong
+- B: Võ Tông đấm yếu xìu
+- A: Huyền Khổ đại sư dạy rồi, đấm là phải đấm cho khổ
+- B: khổ ai
+- A: khổ người bị đấm, ra đây
+- C: lại có người sắp được độ hóa bằng nắm đấm
+
+### canh tu_hac — Nước cũng có lúc sôi
+
+- chude: phai
+- vai: A=vodang B=thieulam
+- A: Tử Hạc Chân Nhân dạy đệ tử Võ Đang phải tĩnh như nước
+- B: thế sao {A} cãi trên kênh thế giới cả buổi
+- A: nước cũng có lúc sôi
+- B: A Di Đà Phật, sôi thì cho sư xin ít nấu mì chay
+
+### canh long_nguyet — Độc thân là kỹ năng bị động
+
+- chude: phai
+- vai: A=duongmon/jx31 B@tauhai
+- B: nghe nói Nhậm Hiệp Đường Môn toàn người lạnh lùng
+- A: sư phụ Đường Lộng Nguyệt dạy rồi, tình cảm làm tay run, tay run thì trượt
+- B: thế {A} có người yêu chưa
+- A: chưa, tay chưa trượt phát nào
+- B: tui hiểu rồi, độc thân là kỹ năng bị động của Nhậm Hiệp
+
+### canh que_anh — Tên mục chưa
+
+- chude: phai
+- vai: A=duonggia/jx18 B=thuyyen
+- B: Cung Kỵ bắn từ xa thế, có dám lại gần không
+- A: Mục Quế Anh dạy rồi, cung gỗ mục tên tre mục vẫn lấy đầu tướng giữa vạn quân
+- B: thế tên của {A} mục chưa
+- A: chưa, mới mua ở Ngự Các
+- B: hèn gì bắn trượt
+
+### canh hoang_nhi — Đường vòng
+
+- chude: phai
+- vai: A=thuyyen B=duonggia
+- A: chưởng môn Sài Hoàng Nhi dặn, thấy lính nhà Tống thì đi đường vòng
+- B: thế sao {A} đứng chắn đường lính Dương phủ
+- A: vì đây là đường vòng
+
+### canh bat_vang — Bát vàng
+
+- chude: phai
+- vai: A=caibang B@daigia C@hong
+- B: Cái Bang nhận đệ tử có cần tiền không
+- A: Long Tại Thiên nhận đệ tử chỉ hỏi một câu, có bát chưa
+- B: {toi} có bát vàng được không
+- A: được, bát vàng thì vào thẳng chức trưởng lão
+- C: Cái Bang cũng biết làm ăn ghê
+
+### canh bach_hieu_sinh — Biết tuốt
+
+- chude: hoiduong
+- vai: A@gamo B@laolang C@tauhai
+- A: em hỏi Bách Hiểu Sinh mà ông ấy không biết đường tới {map} ạ
+- B: Bách Hiểu Sinh biết chuyện thiên hạ, không biết đường, đường thì hỏi xa phu
+- C: Bách Hiểu Sinh biết tuốt nhưng không biết mình đang đứng ở đâu
+- A: dạ giống em ạ
+
+### canh khau_chuan — Việc nước, việc đưa thư
+
+- chude: caycap
+- vai: A@caycu B@totbung C@tauhai
+- A: Khấu Chuẩn giao việc gì mà nhiều thế, chạy đi chạy lại cả buổi
+- B: Khấu Chuẩn làm quan to mà, việc nước nhiều
+- A: việc nước thì liên quan gì tới việc tôi đi đưa thư
+- C: ông ấy nhờ ae đưa thư để tiết kiệm tiền xa phu
+
+### canh hoan_nhan — Loại con chưa có
+
+- chude: daquy
+- vai: A@caycu B@thayboi
+- A: Hoàn Nhan Hy Y đục lỗ thì luôn thành, mà sao đá tôi khảm vào nhìn vẫn xấu
+- B: tại con khảm viên màu không hợp mệnh
+- A: đá có bốn loại, mệnh tôi hợp loại nào
+- B: loại con chưa có
+
+### canh tong_giang — Toàn người nóng tính
+
+- chude: phoban
+- vai: A@totbung B@tretrau C@tauhai
+- A: Tống Giang ở Lương Sơn đang cần người, ai đi cùng mình không
+- B: đi đánh Lương Sơn à
+- A: không, đi giúp Tống Giang
+- B: thế không đánh ai à, chán
+- C: tới Lương Sơn kiểu gì cũng có đánh, ở đó toàn người nóng tính
+
+### canh chan_nhu — Con cổ cũng được hồi máu
+
+- chude: phai
+- vai: A=ngami B=ngudoc
+- B: Nga Mi có hồi máu cho cả Ngũ Độc không
+- A: Chân Như Sư Thái dạy cứu người không phân biệt phái
+- B: thế hồi cho {toi} đi
+- A: hồi rồi, nhưng {B} đứng xa ra, con cổ trên vai {B} cũng được hồi máu đấy
+
+### canh huyen_tu_phuong_lap — Cãi hộ chưởng môn
+
+- chude: phai
+- vai: A=thieulam B=minhgiao
+- A: phương trượng Huyền Từ nói Minh Giáo chỉ cần quay đầu là bờ
+- B: giáo chủ Phương Lạp nói bờ đó toàn sư đứng cầm côn
+- A: sư cầm côn để đỡ người qua sông
+- B: đỡ kiểu gì mà gõ vào đầu
+- C: hai vị chưởng môn chưa gặp nhau mà đệ tử đã cãi hộ rồi
+
 <!-- kho:end -->
 
-## 7. Chờ chủ dự án duyệt
+## 7. Chủ dự án đã chốt, còn chờ
 
-1. **Ma trận quan hệ.** Các ô [SĐ] là agent tự đặt cho có chuyện cà khịa: Thiếu Lâm và Võ Đang ganh nhau, Võ Đang và Côn Lôn cãi đạo, Ngũ Độc và Cái Bang (rắn), Minh Giáo và Thúy Yên cùng không ưa triều đình, Đường Môn và Ngũ Độc kình địch (lấy từ `the-gioi.md` bản cũ, JX2 không có nguồn).
-2. **Tính cách.** Mười hai tính cách và bảng gán theo tên ở `GiangHoThoai.BY_NAME`. Có cần thêm kiểu nào không, ví dụ "thả thính" (đã cố ý bỏ để tránh chuyện giới tính) hay "treo máy câm".
-3. **Độ gắt.** Trẻ trâu xưng "tao", gọi "mày"; chửi thề vẫn chỉ viết tắt như đã duyệt. Câu chọc phái nữ chỉ chọc vai trò (buff, múa). Chỗ nào thấy quá tay thì đánh dấu để bỏ.
-4. **Nhịp.** Trần cứng 12 câu mỗi phút ở kênh Thế giới, một bot tự nói cách nhau ít nhất 40 giây, 18% lượt tự nói thử mở cảnh dựng sẵn.
-5. **Tên chưởng môn.** Bot không gọi tên chưởng môn để khỏi lệch NPC; nếu muốn bot nhắc tên (Huyền Từ, Long Tại Thiên, Phương Lạp…) thì cần chốt tên dùng chung cho NPC trước.
-6. **Kho câu.** Bản đầu có số câu ở bảng dưới; muốn thêm chủ đề hay cảnh thì ghi thẳng vào mục 6 rồi chạy lại bộ sinh.
+Chủ dự án chốt ngày 26/12/2026 (hỏi qua AskUserQuestion):
+
+1. **Độ gắt:** giữ như bản nháp. Trẻ trâu xưng "tao", gọi "mày"; cà khịa cay cú; chửi thề chỉ viết tắt, không tục nặng, không vùng miền, giới tính, người thật.
+2. **Nhịp:** "đông vui hơn". Trần 20 câu mỗi phút ở kênh Thế giới, khoảng 30% lượt tự nói mở cảnh nhiều lượt, một bot tự nói cách nhau 28 giây; vẫn không lặp câu gần nhau (mục 5.6).
+3. **Tên lore:** được gọi tên chưởng môn, sư phụ, nhân vật lore, NPC trong game của các phái và trêu thật hài, tếu. Đã thêm câu và 15 cảnh có tên (mục 6, các đoạn "nhắc tên").
+4. **Ma trận quan hệ, 12 tính cách:** dùng luôn; chủ dự án sửa tài liệu sau nếu muốn.
+
+Còn chờ: các ô ma trận ghi [SĐ] ở mục 3 và bảng gán tính cách theo tên (`GiangHoThoai.BY_NAME`) do agent tự đặt, chủ dự án sửa thẳng ở đây hay trong code khi thấy cần; thêm chủ đề hay cảnh thì ghi vào mục 6 rồi chạy lại bộ sinh.
 
 | Nhóm | Số câu |
 | --- | --- |
-| 21 chủ đề cộng nhóm chung | 610 (chào 35, hỏi đường 49, khoe 39, xin 25, lag 30, phó bản 40, boss thế giới 27, boss map 25, PK 32, chết 20, lôi đài 18, chiến trường 17, cường hóa 53, đá quý 21, sự kiện 17, ban đêm 19, cày cấp 28, tiền 26, thú cưỡi 18, phái 20, đời thường 20, chung 31) |
-| Câu của mười phái (tự hào, bị chọc, khen, bênh, cãi lại) | 190 |
+| 21 chủ đề cộng nhóm chung | 729 (chào 35, hỏi đường 54, khoe 39, xin 30, lag 31, phó bản 61, boss thế giới 30, boss map 27, PK 53, chết 20, lôi đài 22, chiến trường 22, cường hóa 66, đá quý 28, sự kiện 21, ban đêm 19, cày cấp 36, tiền 37, thú cưỡi 23, phái 20, đời thường 24, chung 31) |
+| Câu của mười phái (tự hào, bị chọc, khen, bênh, cãi lại; có đoạn nhắc tên chưởng môn, sư phụ) | 251 |
 | Câu riêng của 36 cặp phái | 72 |
 | Câu riêng của 12 tính cách | 223 |
-| 70 cảnh dựng sẵn | 335 |
-| Tổng | 1.430 câu mẫu, mỗi mẫu còn nhân lên nhờ chỗ chọn trong ngoặc vuông, kiểu gõ và chỗ trống |
+| 85 cảnh dựng sẵn (15 cảnh nhắc tên lore) | 404 |
+| Tổng | 1.679 câu mẫu, mỗi mẫu còn nhân lên nhờ chỗ chọn trong ngoặc vuông, kiểu gõ và chỗ trống |
 
 Đếm lại bằng `python3 -I Tools/GiangHo/gen_thoai.py --dem`.
 
