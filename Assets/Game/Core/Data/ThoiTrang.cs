@@ -147,6 +147,8 @@ namespace LacKiem.Data
         /// cả hai [Đ]
         /// </summary>
         public const string HL_Y = "ruong_y_phuc_hon_le", HL_TS = "ruong_trang_suc_hon_le";
+        /// <summary>Rương lễ phục chủ hôn 2/1/553 (zhuhunlifubao.lua, đợt 2 vòng T4): không cần phái, ra 109/(241 + dáng − 1) Chủ hôn lễ phục, vĩnh viễn</summary>
+        public const string HL_CH = "ruong_le_phuc_chu_hon";
         public const double HL_XU = 100;
         /// <summary>tCloth_Faction: phái → (cột 3 mũ, cột 4 áo) của dáng 1</summary>
         static readonly Dictionary<string, (int Mu, int Ao)> HL_SECT = new Dictionary<string, (int, int)>
@@ -157,12 +159,13 @@ namespace LacKiem.Data
         /// <summary>Mẫu món mở ra từ rương hôn lễ id theo dáng, phái; null là phái không có (Tân Thủ, phái 8–10)</summary>
         public static string HonLe(string id, int body, string sect)
         {
+            if (id == HL_CH) return "109_" + (241 + (body == 3 ? 2 : 0));
             if (sect == null || !HL_SECT.TryGetValue(sect, out var p)) return null;
             int b = body == 3 ? 2 : 0;
             return id == HL_Y ? "109_" + (p.Ao + b) : id == HL_TS ? "108_" + (p.Mu + b) : null;
         }
         /// <summary>Món hàng của tính năng (Túi đồ, Ngự Các); BOX và vé không bán ở Ngự Các (server không bán)</summary>
-        public static readonly string[] GOODS = { BOX, VE_VANG, VE_BAC, VE_DONG, VIP_AH, VIP_TKH, VIP_TND, KHIEM_VU, HL_Y, HL_TS };
+        public static readonly string[] GOODS = { BOX, VE_VANG, VE_BAC, VE_DONG, VIP_AH, VIP_TKH, VIP_TND, KHIEM_VU, HL_Y, HL_TS, HL_CH };
         public static bool IsGoods(string id) => id != null && Array.IndexOf(GOODS, id) >= 0;
         /// <summary>
         /// Tên, loại, lời dẫn (other.txt của server) và icon (atlas goods-icons, Tools/Jx2Gen/gen_goods.py: ô 94 tủ áo, 95–97 ba vé, 98–100 ba
@@ -180,6 +183,7 @@ namespace LacKiem.Data
             [KHIEM_VU] = new GoodsLook { Name = "Khiêm Vũ Ngoại Trang Bao", Kind = "Gói ngoại trang", Desc = "Dùng là nhận được bộ ngoại trang Khiêm Vũ (hạn 30 ngày).", Art = "jx2goods:101", Quality = 2 },
             [HL_Y] = new GoodsLook { Name = "Rương y phục (hôn lễ)", Kind = "Rương", Desc = "Rương của Thẩm Điện Điện, chứa lễ phục tân hôn theo môn phái.", Art = "jx2goods:6", Quality = 2 },
             [HL_TS] = new GoodsLook { Name = "Rương trang sức (hôn lễ)", Kind = "Rương", Desc = "Rương của Thẩm Điện Điện, chứa nón tân hôn theo môn phái.", Art = "jx2goods:6", Quality = 2 },
+            [HL_CH] = new GoodsLook { Name = "Rương lễ phục chủ hôn", Kind = "Rương", Desc = "Lễ bao chủ hôn, bên trong chứa lễ phục chủ hôn.", Art = "jx2goods:6", Quality = 2 },
         };
         public static GoodsLook Look(string id) => id != null && LOOKS.TryGetValue(id, out var l) ? l : null;
 
@@ -240,6 +244,7 @@ namespace LacKiem.Data
             if (VePts(id) > 0) return "Dùng: cộng " + Js.Num(VePts(id)) + " Điểm Tiếu Y để mua ngoại trang ở Tủ áo.";
             if (VipIdx(id) != null) return "Dùng: lưu ba món nón, áo, quần của bộ vào Tủ áo, vĩnh viễn.";
             if (id == KHIEM_VU) return "Dùng: nhận bộ ngoại trang Khiêm Vũ theo dáng người, hạn " + Js.Num(KHIEM_VU_DAYS) + " ngày.";
+            if (id == HL_CH) return "Dùng: nhận lễ phục chủ hôn theo dáng người, vĩnh viễn.";
             if (id == HL_Y || id == HL_TS) return "Dùng (đã vào phái, trừ Côn Lôn, Minh Giáo, Thúy Yên): nhận " + (id == HL_Y ? "lễ phục" : "mão") + " tân hôn của môn phái theo dáng người, vĩnh viễn.";
             if (id == CO_LINH_NGOC) return "Đổi uẩn linh cấp 2 (10 viên), cấp 3 (50 viên) cùng Khắc bản ở thẻ Uẩn Linh của Tủ áo.";
             if (id == KHAC_BAN) return "Lưu uẩn linh cấp 2 trở lên thành phối phương; cùng Cổ Linh Ngọc đổi uẩn linh cấp 2, 3.";
@@ -250,7 +255,7 @@ namespace LacKiem.Data
             return null;
         }
         /// <summary>Giá xu ở Ngự Các (ib.txt); 0 là không bán</summary>
-        public static double Xu(string id) => id == VIP_AH || id == VIP_TKH || id == VIP_TND ? VIP_XU : id == KHIEM_VU ? KHIEM_VU_XU : id == HL_Y || id == HL_TS ? HL_XU : 0;
+        public static double Xu(string id) => id == VIP_AH || id == VIP_TKH || id == VIP_TND ? VIP_XU : id == KHIEM_VU ? KHIEM_VU_XU : id == HL_Y || id == HL_TS || id == HL_CH ? HL_XU : 0;
 
         /* ---------- Bái sư, NPC phái mới (tài liệu mục 5) ---------- */
         /// <summary>

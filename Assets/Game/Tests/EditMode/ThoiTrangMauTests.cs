@@ -88,6 +88,11 @@ namespace LacKiem.Tests
             c.Sect = "vodang"; c.Branch = "daogia";
             Assert.IsTrue(g.UseGoods(ThoiTrang.HL_Y));
             var it = c.Bag.Last(ThoiTrang.Is); Assert.AreEqual("109_217", it.T); Assert.IsNull(it.Exp, "món trong rương hôn lễ vĩnh viễn (script không đặt hạn)");
+            // Rương lễ phục chủ hôn 553 (zhuhunlifubao.lua): không cần phái, Chủ hôn lễ phục 109/241 dáng 1
+            Assert.AreEqual("109_241", ThoiTrang.HonLe(ThoiTrang.HL_CH, 1, "tanthu")); Assert.AreEqual("109_243", ThoiTrang.HonLe(ThoiTrang.HL_CH, 3, null));
+            Assert.AreEqual(200, Shops.LsTOf(ThoiTrang.HL_CH)); Assert.AreEqual("Tình Duyên", Shops.NguCacTab(ThoiTrang.HL_CH));
+            c.Mats[Shops.MatKey(ThoiTrang.HL_CH, false)] = 1; Assert.IsTrue(g.UseGoods(ThoiTrang.HL_CH));
+            Assert.AreEqual("109_241", c.Bag.Last(ThoiTrang.Is).T);
         }
     }
 }
