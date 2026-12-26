@@ -23,14 +23,14 @@ Nguồn là server JX2 offline ở `~/personal/jx2offline_tuan/extract/server`: 
 | Thiên Thạch linh thạch | 2/1/1068 | ở Thợ rèn Lưu nâng thẳng vũ khí lên +7 | lựa chọn ở Thợ rèn Lưu, vũ khí đang cầm dưới +7 |
 | Thiên thạch | 2/2/8 | vật liệu Kích hoạt vũ khí 76 | món đã có, bảng thưởng trỏ tới |
 | Hắc Ngọc Đoạn Tục Cao, Vạn Vật Quy Nguyên Đơn, Sinh Sinh Hóa Tán, Cửu Chuyển Hoàn Hồn Đan | 1/0/6, 11, 16, 32 | thuốc hồi sinh lực, nội lực của engine | quy về bậc bình của game [Đ]: bình máu bậc 4, bình nội lực bậc 4, cả hai bậc 4, cả hai bậc 6 |
-| Cây Bát Nhã nhỏ, Cây Bát Nhã, Cây Tứ Linh | 2/0/504, 2/0/398, 2/1/30269 | hạt giống, server tắt ("Tính năng tạm đóng nhé") | món có trong túi, dùng thì báo tạm đóng như server |
+| Cây Bát Nhã nhỏ, Cây Bát Nhã, Cây Tứ Linh | 2/0/504, 2/0/398, 2/1/30269 | hạt giống, server tắt ("Tính năng tạm đóng nhé") | là hạt cây Bồ Đề của game (chủ dự án 26/12/2026): Bồ Đề Bình Dân, Bồ Đề Rụng Vàng (cần vào phái, rơi trái như Bát Nhã Đa Mật), Hồ Lô Hên Xui (bốn loại quả như Tứ Linh); trồng theo luật `docs/thiet-ke/trong-cay.md`; hạt riêng đã phát ở bản trước gộp vào hạt Bồ Đề khi nạp |
 | Giày Vải Thô | 0/154/1 | giày Kim Xà 1 sao | đã có từ vòng Kim Xà |
 
-Mười bốn món mới có tên, lời dẫn của server và icon client ở ô atlas 130 tới 143 (`MonPhoBan.LOOKS`, `gen_goods.py`). Bảng thưởng Thái Nhất Tháp, Lương Sơn, Địa Huyền Cung sinh lại bằng `gen_dun_cards.py` với bảng mã `GDP`; bảng Vạn Kiếm Trũng trỏ thẳng tới khóa món mới. Luật chạy ở `Core/Sim/Game.MonPhoBan.cs`, kiểm ở `Tests/EditMode/MonPhoBanTests.cs`.
+Mười một món mới có tên, lời dẫn của server và icon client ở ô atlas 130 tới 140 (`MonPhoBan.LOOKS`, `gen_goods.py`). Bảng thưởng Thái Nhất Tháp, Lương Sơn, Địa Huyền Cung sinh lại bằng `gen_dun_cards.py` với bảng mã `GDP`; bảng Vạn Kiếm Trũng trỏ thẳng tới khóa món mới. Luật chạy ở `Core/Sim/Game.MonPhoBan.cs`, kiểm ở `Tests/EditMode/MonPhoBanTests.cs`.
 
-## 2. Nhóm B: cần một cơ chế nhỏ (chưa làm)
+## 2. Nhóm B: cần một cơ chế nhỏ
 
-- **Kim Xà nhiều sao** (42 món): áo choàng 0/152, huy chương 0/153, giày 0/154 với mã 2 tới 9 (2 và 3 sao, 3 sao chia ngũ hành), 26 tới 28 (4 sao Sĩ, Hiệp, Ẩn), 29 tới 37 (5 tới 7 sao). Bảng grow, unlock, exp của từng bậc có ở `settings/item/equip_feed`, `gen_kimxa.py` mới sinh bậc 1 sao. Kèm Mảnh Huy Chương Kim Xà cấp 6, 7 (1.000 mảnh ghép một huy chương; bản bung thiếu script).
+- **Kim Xà nhiều sao** (42 món) và Mảnh Huy Chương Kim Xà cấp 6, 7: đã làm ngày 26/12/2026 (`docs/thiet-ke/kim-xa.md` mục 8); bảng thưởng trỏ tới món Kim Xà, hai loại mảnh ở ô atlas 141, 142.
 - **Kim Xà trùng luyện, tinh luyện**: Tẩy Tâm Thạch cấp 2, 3 (trùng luyện, server tắt), Luyện Lô Thiết cấp 2, 3 (tinh luyện, đang chạy), hai loại khoáng mở bằng Bí Ngân Toản, Bí Ngân Chùy (ra đá cấp 1 tới 4 theo 50, 30, 15, 5%), Băng Tinh Thạch ghép 4 viên cấp thấp thành 1 viên cấp cao.
 - **Cường hóa kiểu JX2**: Mảnh Thiên Thạch (cường hóa +1 tới +4), Hộp Mảnh Thiên Thạch nhỏ (10 mảnh), Đại Định Hồn Thiên Thạch Linh Thạch (giữ món ở +10 khi thất bại).
 - **Lặt vặt**: Ngũ Hoa Tụ Nguyên Tán (5 loại, +50 một tiềm năng 10 phút), Bánh ít Bác Bảo (+60 cả năm tiềm năng 3 phút) cần buff cộng điểm tiềm năng; Quân Công Chương, Đại, Huy Hoàng (công trạng nhân 2, 5, 10, kinh nghiệm nhân 1,5, 2, 2,5 khi nhận thưởng chiến trường); Mảnh Thú Cưỡi (1.000 mảnh nâng tốc ngựa đang cưỡi lên 140%); Thiên Lý Truyền Âm Phù Chỉ (phù chat Thế giới).
@@ -49,6 +49,4 @@ Mười bốn món mới có tên, lời dẫn của server và icon client ở 
 
 ## 4. Thứ tự đề xuất
 
-1. Kim Xà vòng 2 tới 4 (nhiều sao, dưỡng thành, trùng luyện, tinh luyện, cường hóa Kim Xà): dùng khoảng 55 dòng của nhóm B.
-2. Lô lặt vặt của nhóm B (buff tiềm năng, Quân Công Chương, Mảnh Thú Cưỡi, phù chat, bùa giữ cấp).
-3. Các hệ lớn theo chủ dự án chọn: Kinh mạch, Đá quý, Sát khí, Sự kiện tháng, Linh Thạch Bát Quái.
+Chủ dự án chốt ngày 26/12/2026: Kim Xà 2 tới 7 sao (cùng dưỡng thành, trùng luyện, tinh luyện, cường hóa Kim Xà), rồi Sự kiện tháng, rồi Đá quý, rồi phần còn lại (Kinh mạch, lô lặt vặt nhóm B, phó bản bản đầy đủ). Ba hạt giống Bát Nhã nhỏ, Bát Nhã, Tứ Linh được bật trồng: chủ dự án chỉ ra hệ cây Bát Nhã chính là cây Bồ Đề của game, nên ba hạt quy về ba hạt cây Bồ Đề, trồng theo luật cây Bồ Đề.

@@ -945,6 +945,8 @@ namespace LacKiem.Runtime
                 if (n.Role == HoaPhung.R_YH) HpYhBox(g, Say, Why);
                 // Hỏa Long Đỉnh: nâng vũ khí Hỏa Phụng cấp 1 đang mặc lên cấp 2 (công thức 39b, cửa hàng 3052)
                 if (n.Role == HoaPhung.R_HLD) { Say(HoaPhung.SAY_HLD); if (CtUpBox(true) == 0) Say("Chưa mặc vũ khí Hỏa Phụng cấp 1 nào nâng được ở đây."); }
+                // Ngũ Hành Tôn Giả (Thành Đô): dưỡng thành Kim Xà (HudKimXa.cs)
+                if (npcId == Game.KX_NPC) KxNpcBox(g, Say, Why);
                 // Hỏa Phụng Tử ở Vạn Linh Đài: thăng cấp vũ khí (39, 40) sau khi xong chuỗi, rời Vạn Linh Đài
                 if (n.Role == HoaPhung.R_VLD)
                 {

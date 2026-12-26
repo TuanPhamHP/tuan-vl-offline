@@ -80,6 +80,8 @@ namespace LacKiem.Core
         public double? Exp;
         /// <summary>Uẩn linh đang thêu trên ngoại trang (idx phối phương ThoiTrang.ULS, docs/thiet-ke/thoi-trang.md mục 8); hiệu ứng nằm ở Affix; null là chưa thêu</summary>
         public double? Ul;
+        /// <summary>Kim Xà (Data/KimXa): cấp dưỡng thành (null là 1) và kinh nghiệm đã có của cấp đang nuôi; null ở món khác</summary>
+        public double? Fl, Fx;
     }
 
     public class Stats

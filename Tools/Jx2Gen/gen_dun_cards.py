@@ -63,13 +63,15 @@ def const(name):
     return next(iter(v))
 
 
-# Món trước đây game chưa có, nay có (Data/MonPhoBan.cs; docs/thiet-ke/mon-pho-ban.md): mã server → trường DunCard. Bình thuốc quy về bậc bình của game
+# Món trước đây game chưa có, nay có (Data/MonPhoBan.cs; docs/thiet-ke/mon-pho-ban.md): mã server → trường DunCard. Bình thuốc quy về bậc bình của game;
+# ba hạt Bát Nhã nhỏ, Bát Nhã Đa Mật, Tứ Linh là hạt cây Bồ Đề Bình Dân, Bồ Đề Rụng Vàng, Hồ Lô Hên Xui (MonPhoBan.SEED_OF)
 GDP = {
     (2, 1, 30315): {'Id': 'manh_tu_chan_yeu_quyet'}, (2, 1, 30311): {'Id': 'thanh_vat_su_mon'}, (2, 1, 1008): {'Id': 'bach_cau_tien_don'},
     (2, 1, 30410): {'Id': 'manh_thien_mon'}, (2, 1, 30367): {'Id': 'tui_tien'}, (2, 1, 30071): {'Id': 'nhan_sam_van_nam'},
     (2, 1, 30390): {'Id': 'manh_thien_cang'}, (2, 1, 1068): {'Id': 'thien_thach_linh_thach'}, (2, 1, 1050): {'Id': 'bao_thien_thach'},
-    (2, 1, 1001): {'Id': 'hoa_thi_bich'}, (2, 0, 137): {'Id': 'tay_tuy_linh_don'}, (2, 0, 504): {'Id': 'hat_bat_nha_nho'},
-    (2, 0, 398): {'Id': 'hat_bat_nha'}, (2, 1, 30269): {'Id': 'hat_tu_linh'}, (2, 2, 8): {'Id': 'thien_thach'}, (2, 0, 554): {'Id': 'tu_chan_yeu_quyet'},
+    (2, 1, 1001): {'Id': 'hoa_thi_bich'}, (2, 0, 137): {'Id': 'tay_tuy_linh_don'}, (2, 0, 504): {'Id': 'hat_bo_de_binh_dan'},
+    (2, 0, 398): {'Id': 'hat_bo_de_vang'}, (2, 1, 30269): {'Id': 'hat_ho_lo'}, (2, 2, 8): {'Id': 'thien_thach'}, (2, 0, 554): {'Id': 'tu_chan_yeu_quyet'},
+    (2, 1, 31384): {'Id': 'manh_huy_chuong_kx6'}, (2, 1, 31398): {'Id': 'manh_huy_chuong_kx7'},
     (1, 0, 6): {'Pot': 'hp:3'}, (1, 0, 16): {'Pot': 'hp:3,mp:3'}, (1, 0, 11): {'Pot': 'mp:3'}, (1, 0, 32): {'Pot': 'hp:5,mp:5'},
 }
 
@@ -85,6 +87,9 @@ def resolve(hint, g, d, p, name=''):
         k = None
     if k in GDP:
         return dict(GDP[k])
+    # Áo choàng, huy chương, giày Kim Xà 1 tới 7 sao (KimXaData.cs)
+    if k and k[0] == 0 and k[1] in (152, 153, 154) and kx_piece('%d_%d' % (k[1], k[2])):
+        return {'Kx': '%d_%d' % (k[1], k[2])}
     h = (hint or '').strip()
     m = re.match(r'có: items\.tsv (\d+_\d+)', h)
     if m:

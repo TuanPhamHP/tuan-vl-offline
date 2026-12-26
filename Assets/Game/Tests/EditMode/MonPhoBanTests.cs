@@ -75,8 +75,12 @@ namespace LacKiem.Tests
             c.Lvl = 60; Give(g, MonPhoBan.HOA_THI_BICH, 3); m0 = c.Money; Assert.IsTrue(g.UseGoods(MonPhoBan.HOA_THI_BICH)); Assert.AreEqual(m0 + TrangBiBo.Money(2000), c.Money, 1e-6);
             StringAssert.Contains("mỗi ngày", g.UseGoodsWhy(MonPhoBan.HOA_THI_BICH)); c.Lvl = 90; Assert.IsNull(g.UseGoodsWhy(MonPhoBan.HOA_THI_BICH));
             c.Lvl = 50; StringAssert.Contains("Cấp 51", g.UseGoodsWhy(MonPhoBan.HOA_THI_BICH)); c.Lvl = 80;
-            // Hạt giống: server tắt
-            foreach (var s in MonPhoBan.SEEDS) { Give(g, s); Assert.AreEqual(MonPhoBan.SEED_OFF, g.UseGoodsWhy(s)); }
+            // Hạt giống của bảng thưởng là hạt cây Bồ Đề; hạt riêng của bản cũ trong save được gộp vào hạt Bồ Đề khi nạp
+            foreach (var kv in MonPhoBan.SEED_OF) Assert.IsTrue(Plants.ALL.Any(p => p.Seed == kv.Value), kv.Value);
+            c.Mats[Shops.MatKey("hat_bat_nha_nho", true)] = 2; c.Mats["hat_tu_linh"] = 1; double bd = c.Mats[Shops.MatKey("hat_bo_de_binh_dan", true)];
+            var c3 = LacKiem.Save.SaveFile.Parse(LacKiem.Save.SaveFile.Serialize(c), c.Epoch); var g3 = new Game(c3, 3);
+            Assert.AreEqual(bd + 2, g3.C.Mats[Shops.MatKey("hat_bo_de_binh_dan", true)], 1e-9); Assert.AreEqual(0, g3.C.Mats[Shops.MatKey("hat_bat_nha_nho", true)], 1e-9);
+            Assert.GreaterOrEqual(g3.C.Mats["hat_ho_lo"], 1);
         }
 
         [Test]

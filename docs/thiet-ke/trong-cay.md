@@ -78,3 +78,7 @@ Từ giang hồ vòng 8 (23/12/2026, `giang-ho.md` mục 10): khi có người c
 ## 6. Để lại đợt sau
 
 Bát Nhã Chứng Thư và đổi thưởng theo mốc điểm; cây thứ tư (Tứ Linh); cây chắn đường đi (hiện cây không chặn ô).
+
+## Hạt từ bảng thưởng phó bản (26/12/2026)
+
+Chủ dự án chỉ ra hệ cây Thái Hư Bát Nhã của JX2 chính là cây Bồ Đề của game. Ba hạt trong bảng thưởng Vạn Kiếm Trũng, Lương Sơn, Địa Huyền Cung (`docs/thiet-ke/mon-pho-ban.md`) vì vậy là hạt cây Bồ Đề, trồng theo luật ở trên: Cây Bát Nhã nhỏ (2/0/504) là Bồ Đề Bình Dân, Cây Bát Nhã Đa Mật (2/0/398, cần vào phái, rơi trái) là Bồ Đề Rụng Vàng, Cây Tứ Linh (2/1/30269, bốn loại quả) là Hồ Lô Hên Xui (`MonPhoBan.SEED_OF`). Script trồng của server đã tắt và có luật riêng (Lộ Thủy, tưới theo giai đoạn, map trồng), game không dùng. Hạt riêng đã phát ở bản f687d8d được gộp vào hạt Bồ Đề tương ứng khi nạp nhân vật.

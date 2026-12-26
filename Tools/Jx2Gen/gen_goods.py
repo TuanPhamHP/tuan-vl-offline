@@ -227,7 +227,7 @@ GOODS += [
     ('don_kiem_tieu_su', r'\image\item\other\桃木剑a0.spr', 'Độn Kiếm Tiêu Sư'),
     ('mat_thu_luc_phien', r'\image\item\other\金玉页80.spr', 'Mật Thư Lục Phiến Môn'),
     ('hang_hoa_bi_mat', r'\image\item\other\橙色华丽包裹a0.spr', 'Hàng hóa bị mất'),
-    # Món bảng thưởng phó bản (Data/MonPhoBan.cs, docs/thiet-ke/mon-pho-ban.md), ô 130 tới 143: other.txt, quest.txt của server
+    # Món bảng thưởng phó bản (Data/MonPhoBan.cs, docs/thiet-ke/mon-pho-ban.md), ô 130 tới 140: other.txt, quest.txt của server
     ('manh_tu_chan_yeu_quyet', r'\image\item\other\巴山夜雨残卷a0.spr', 'Mảnh Tu Chân Yếu Quyết'),
     ('thanh_vat_su_mon', r'\image\item\other\jifenpaizia0.spr', 'Thánh Vật Sư Môn'),
     ('bach_cau_tien_don', r'\image\item\other\白驹仙丹a0.spr', 'Bạch Câu Tiên Đơn'),
@@ -239,9 +239,9 @@ GOODS += [
     ('bao_thien_thach', r'\image\item\other\打包的陨铁(d).spr', 'Bao Thiên Thạch'),
     ('hoa_thi_bich', r'\image\item\other\和氏璧a0.spr', 'Hòa Thị Bích'),
     ('tay_tuy_linh_don', r'\image\item\usable\rich_002a0.spr', 'Tẩy Tủy linh đơn'),
-    ('hat_bat_nha_nho', r'\image\item\other\般若树种(d).spr', 'Cây Bát Nhã nhỏ'),
-    ('hat_bat_nha', r'\image\item\other\树种a0.spr', 'Cây Bát Nhã'),
-    ('hat_tu_linh', r'\image\item\other\四灵树种子80.spr', 'Cây Tứ Linh'),
+    # Mảnh Huy Chương Kim Xà cấp 6, 7 (Data/MonPhoBan.cs), ô 141, 142
+    ('manh_huy_chuong_kx6', r'\image\item\other\6级金蛇徽章碎片大.spr', 'Mảnh Huy Chương Kim Xà Cấp 6'),
+    ('manh_huy_chuong_kx7', r'\image\item\other\7级徽章碎片a0.spr', 'Mảnh Huy Chương Cấp 7'),
 ]
 
 

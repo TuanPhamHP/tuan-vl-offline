@@ -3,7 +3,7 @@
 #                                        thuộc tính mà món dùng (dòng hiện: equip_feed_grow, dòng ẩn: equip_feed_unlock) và cấp mở dòng ẩn
 # Khác bảng mẫu Jx2Data/items.tsv (ngoài git), tệp này lên git để lõi game chạy được cả khi máy không có Jx2Data; tên, tranh, cấp yêu
 # cầu của món vẫn lấy theo mẫu khi có. Nguồn: catalog/rules/items/{cape,badge,foot}.json, item_attribute.json và bảng server UTF-8
-# catalog/rules/tables/srv/<băm>.txt của jx2-assets. Vòng 1 chỉ có bậc 1 sao.
+# catalog/rules/tables/srv/<băm>.txt của jx2-assets. Bậc 1 tới 7 sao (STARS).
 # Chạy: python3 -I Tools/Jx2Gen/gen_kimxa.py [thư mục jx2-assets]
 import json
 import os
@@ -16,9 +16,15 @@ RULES = os.path.join(ROOT, 'catalog', 'rules')
 
 # detail JX2 → bảng json, ô của game, băm bảng server UTF-8 (cột phòng thủ)
 PIECES = {152: ('cape', 'cape', 'd286b3fe'), 153: ('badge', 'badge', 'fda43f7f'), 154: ('foot', 'foot', '5541281c')}
-# particular → số sao, cấp nhân vật yêu cầu (VNG, trang duyệt KX-3)
-STARS = {1: (1, 70)}
+# particular → số sao, cấp nhân vật yêu cầu: 1 sao cấp 70 theo VNG (trang duyệt KX-3); 2 tới 7 sao theo cột cấp yêu cầu của bảng server
+# (chủ dự án chốt 26/12/2026 làm Kim Xà 2 tới 7 sao): 2 sao 80, 3 sao 90, 3 sao ngũ hành 80, 4 sao 80, 5 tới 7 sao 590 (trùng sinh 5 cấp 90,
+# so trùng sinh × 100 + cấp như mọi cấp yêu cầu JX2). Particular 10 tới 25 là áo choàng, huy chương, giày chiến trường, 38 tới 40 là 8 sao: chưa làm
+STARS = {1: (1, 70), 2: (2, 80), 3: (3, 90), 4: (3, 80), 5: (3, 80), 6: (3, 80), 7: (3, 80), 8: (3, 80), 9: (3, 80), 26: (4, 80), 27: (4, 80), 28: (4, 80),
+         29: (5, 590), 30: (5, 590), 31: (5, 590), 32: (6, 590), 33: (6, 590), 34: (6, 590), 35: (7, 590), 36: (7, 590), 37: (7, 590)}
 GROW, UNLOCK, GROUP = '9c0370e9', 'd1060d50', '4b59e62f'
+# Dưỡng thành (vòng 2): bảng kinh nghiệm equip_feed_exp (kinh nghiệm lên từng cấp, kinh nghiệm khi làm thức ăn theo cấp và theo cường hóa) và hệ
+# số phí common_enhance_ef_feed (theo số sao)
+EXP, FEEDFEE = 'c0651350', '78a46a5a'
 
 
 def clean(s):
@@ -94,6 +100,13 @@ for c in arows:
     va = (a.get(A_VAL) or '0;0').split(';') + ['0']
     out.append((int(g), aid, a[A_TYPE], float(va[0] or 0), float(va[1] or 0), int(c[C_R] or 0), int(c[C_C] or 0), grade, int(c[C_LV] or 1)))
 
+eh, erows = srv(EXP)
+exp = {}
+for c in erows:
+    nums = lambda pre, n: [float(c[eh.index('%s%d' % (pre, k))]) for k in range(1, n + 1) if eh.index('%s%d' % (pre, k)) < len(c) and c[eh.index('%s%d' % (pre, k))].strip() not in ('',)]
+    exp[int(c[0])] = (nums('LvUpExp', 15), nums('FeedExpLv', 15), nums('FeedExpEnhance', 15))
+fh_, frows = srv(FEEDFEE)
+fee = {int(c[0]): float(c[fh_.index('MoneyRate')]) for c in frows}
 with open(OUT, 'w', encoding='utf-8') as fh:
     w = fh.write
     w('// Sinh bởi Tools/Jx2Gen/gen_kimxa.py, đừng sửa tay. Nguồn: bảng equip_feed và item_attribute của server JX2 (docs/thiet-ke/kim-xa.md).\n')
@@ -118,5 +131,15 @@ with open(OUT, 'w', encoding='utf-8') as fh:
     w('        public static readonly KxLine[] LINES =\n        {\n')
     for x in out:
         w('            new KxLine(%d, %s, %s, %g, %g, %d, %d, %s, %d),\n' % (x[0], q(x[1]), q(x[2]), x[3], x[4], x[5], x[6], q(x[7]), x[8]))
-    w('        };\n    }\n}\n')
+    w('        };\n')
+    w('        /// <summary>Bảng kinh nghiệm dưỡng thành (equip_feed_exp): kinh nghiệm lên từng cấp (phần tử 0 là cấp 1, luôn 0), kinh nghiệm khi làm thức ăn theo cấp dưỡng thành của món, kinh nghiệm cộng thêm theo cường hóa</summary>\n')
+    w('        public static readonly System.Collections.Generic.Dictionary<int, KxExp> EXP = new System.Collections.Generic.Dictionary<int, KxExp>\n        {\n')
+    for k in sorted(exp):
+        lv, fd, en = exp[k]
+        f = lambda xs: 'new double[] { %s }' % ', '.join('%g' % x for x in xs)
+        w('            [%d] = new KxExp(%s, %s, %s),\n' % (k, f(lv), f(fd), f(en)))
+    w('        };\n')
+    w('        /// <summary>Hệ số phí dưỡng thành theo số sao của món được nuôi (common_enhance_ef_feed MoneyRate): phí là kinh nghiệm nhận × hệ số, đồng JX2</summary>\n')
+    w('        public static readonly double[] FEED_FEE = { 0, %s };\n' % ', '.join('%g' % fee[k] for k in sorted(fee)))
+    w('    }\n}\n')
 print('Kim Xà: %d món, %d dòng thuộc tính trong %d nhóm (%s) -> %s' % (len(pieces), len(out), len(need), sorted(need), os.path.relpath(OUT, REPO)))

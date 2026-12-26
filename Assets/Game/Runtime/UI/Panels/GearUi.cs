@@ -345,10 +345,10 @@ namespace LacKiem.Runtime.UI
             var c = g.C; var tone = Theme.Cur; string why = Chars.InactiveWhy(c, it); var look = Items.ItemLook(it);
             var jx = Jx2Items.Get(it.T); var vs = VanSuc.Piece(it.T);
             // 3, 4. Loại, chỉ số gốc
-            box.Add(Line("Loại", jx != null ? $"{TypeName(it)} · cần cấp {Fmt.Num(jx.Lvl)}" : $"{TypeName(it)} · cấp {Fmt.Num(it.Lvl)}"));
-            // Kim Xà: số sao và cấp dưỡng thành (vòng 1 luôn là cấp 1, docs/thiet-ke/kim-xa.md)
+            box.Add(Line("Loại", jx != null ? $"{TypeName(it)} · cần {(jx.Lvl >= 100 ? $"trùng sinh {Fmt.Num(Math.Floor(jx.Lvl / 100))} cấp {Fmt.Num(jx.Lvl % 100)}" : "cấp " + Fmt.Num(jx.Lvl))}" : $"{TypeName(it)} · cấp {Fmt.Num(it.Lvl)}"));
+            // Kim Xà: số sao, cấp dưỡng thành và kinh nghiệm (docs/thiet-ke/kim-xa.md vòng 2)
             var kx = KimXa.Piece(it.T);
-            if (kx != null) box.Add(Line("Kim Xà", $"{Fmt.Num(kx.Star)} sao · dưỡng thành cấp 1"));
+            if (kx != null) { double fl = KimXa.FeedLv(it), fm = KimXa.MaxLv(kx); box.Add(Line("Kim Xà", $"{Fmt.Num(kx.Star)} sao · dưỡng thành cấp {Fmt.Num(fl)}/{Fmt.Num(fm)}" + (fl < fm ? $" · {Fmt.Num(it.Fx ?? 0)}/{Fmt.Num(KimXa.NeedExp(kx, fl))} kinh nghiệm" : ""))); }
             // Ngoại trang (docs/thiet-ke/thoi-trang.md mục 11): phần, hạn dùng; chưa gắn uẩn linh thì không có thuộc tính
             if (ThoiTrang.Is(it))
             {
@@ -431,11 +431,12 @@ namespace LacKiem.Runtime.UI
                     for (int i = 0; i < lines.Count; i++)
                         box.Add(Lbl(i < rgs.Count && rgs[i] != null ? $"{lines[i]} <color={Theme.TX3}>| {rgs[i]}</color>" : lines[i], 13, Theme.AFF));
                 }
-                // Dòng ẩn của Kim Xà: mờ, kèm cấp dưỡng thành mở dòng (như tooltip VNG)
+                // Dòng ẩn của Kim Xà: chưa mở thì mờ, kèm cấp dưỡng thành mở dòng (như tooltip VNG); đã mở thì sáng như dòng thường
                 if (it.Hide != null)
                     for (int i = 0; i < it.Hide.Count; i++)
                     {
-                        var d = Lbl($"Cấp {Fmt.Num(KimXa.UnlockLv(it, i))}: {Jx2Attrs.Lines(new[] { it.Hide[i] })[0]} (chưa mở)", 12, Theme.TX4);
+                        bool open = KimXa.Unlocked(it, i);
+                        var d = open ? Lbl(Jx2Attrs.Lines(new[] { it.Hide[i] })[0], 13, Theme.AFF) : Lbl($"Cấp {Fmt.Num(KimXa.UnlockLv(it, i))}: {Jx2Attrs.Lines(new[] { it.Hide[i] })[0]} (chưa mở)", 12, Theme.TX4);
                         d.style.whiteSpace = WhiteSpace.Normal; box.Add(d);
                     }
             }

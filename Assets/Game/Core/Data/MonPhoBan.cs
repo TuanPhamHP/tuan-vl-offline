@@ -11,7 +11,7 @@ namespace LacKiem.Data
         public const string MANH_TU_CHAN = "manh_tu_chan_yeu_quyet", THANH_VAT = "thanh_vat_su_mon", BACH_CAU_TIEN = "bach_cau_tien_don",
             MANH_THIEN_MON = "manh_thien_mon", TUI_TIEN = "tui_tien", NHAN_SAM_VN = "nhan_sam_van_nam", MANH_THIEN_CANG = "manh_thien_cang",
             TT_LINH_THACH = "thien_thach_linh_thach", BAO_THIEN_THACH = "bao_thien_thach", HOA_THI_BICH = "hoa_thi_bich", TAY_TUY_LINH = "tay_tuy_linh_don",
-            HAT_BAT_NHA_NHO = "hat_bat_nha_nho", HAT_BAT_NHA = "hat_bat_nha", HAT_TU_LINH = "hat_tu_linh";
+            MANH_HC6 = "manh_huy_chuong_kx6", MANH_HC7 = "manh_huy_chuong_kx7";
 
         /* ---------- Công dụng (script dùng của server) ---------- */
         /// <summary>Mảnh Tu Chân Yếu Quyết 2/1/30315: 50 điểm tu luyện mỗi mảnh (item_use_add.ini dòng 24, ModifyPopur), không vượt trần tu vi</summary>
@@ -29,6 +29,12 @@ namespace LacKiem.Data
         public const string K_NHAN_SAM_THANG = "nsvn_thang", K_NHAN_SAM_N = "nsvn_n";
         /// <summary>Mảnh Thiên Cang 2/1/30390: 1 mảnh đổi 400.000 kinh nghiệm JX2, hay 999 mảnh ghép 1 Thiên Cang Lệnh báo toàn server (tiangangsuipian.lua dòng 19 tới 57)</summary>
         public const double THIEN_CANG_XP = 400000, THIEN_CANG_GHEP = 999;
+        /// <summary>
+        /// Mảnh Huy Chương Kim Xà cấp 6 2/1/31384, cấp 7 2/1/31398: đủ 1.000 mảnh trùng luyện được một huy chương 6, 7 sao (lời dẫn; script
+        /// golden_snake_equip_fragment.lua không có trong bản bung). Game bốc đều một trong ba huy chương của bậc [Đ]
+        /// </summary>
+        public const double HC_GHEP = 1000;
+        public static readonly string[] HC6 = { "153_32", "153_33", "153_34" }, HC7 = { "153_35", "153_36", "153_37" };
         /// <summary>Thiên Thạch linh thạch 2/1/1068: ở Thợ rèn Lưu nâng thẳng vũ khí lên +7 (lời dẫn; engine)</summary>
         public const double TT_LINH_PLUS = 7;
         /// <summary>Bao Thiên Thạch 2/1/1050: 100 Thiên thạch 2/2/8 (dabaoyuntie.lua dòng 16 tới 33)</summary>
@@ -36,9 +42,17 @@ namespace LacKiem.Data
         /// <summary>Hòa Thị Bích 2/1/1001: đổi 2.000 vàng; cấp 50 trở xuống không dùng được, cấp 51 tới 75 mỗi ngày một viên, trên 75 không giới hạn (heshibi.lua dòng 17 tới 70)</summary>
         public const double HTB_VANG = 2000, HTB_LVL_MIN = 51, HTB_LVL_FREE = 76;
         public const string K_HTB_DAY = "htb_ngay";
-        /// <summary>Ba hạt giống: server tắt ("Tính năng tạm đóng nhé", seed_item_xiao.lua, seed_item.lua, item_4soultreeseed.lua)</summary>
-        public static readonly HashSet<string> SEEDS = new HashSet<string> { HAT_BAT_NHA_NHO, HAT_BAT_NHA, HAT_TU_LINH };
-        public const string SEED_OFF = "Tính năng tạm đóng nhé.";
+        /// <summary>
+        /// Ba hạt giống của bảng thưởng là hạt cây Bồ Đề của game (chủ dự án 26/12/2026: hệ cây Bát Nhã của JX2 chính là cây Bồ Đề, sửa cho đồng bộ):
+        /// Cây Bát Nhã nhỏ 2/0/504 → Bồ Đề Bình Dân, Cây Bát Nhã (Đa Mật, cần vào phái, rơi trái) 2/0/398 → Bồ Đề Rụng Vàng, Cây Tứ Linh (bốn loại
+        /// quả) 2/1/30269 → Hồ Lô Hên Xui. Luật trồng theo Data/Plants.cs (docs/thiet-ke/trong-cay.md), không theo script server (đã tắt)
+        /// </summary>
+        public static readonly Dictionary<string, string> SEED_OF = new Dictionary<string, string>
+        {
+            ["2,0,504"] = "hat_bo_de_binh_dan", ["2,0,398"] = "hat_bo_de_vang", ["2,1,30269"] = "hat_ho_lo",
+        };
+        /// <summary>Khóa hạt riêng của bản f687d8d (đã phát qua bảng thưởng) → hạt cây Bồ Đề; Game chuyển khi nạp nhân vật</summary>
+        public static readonly (string Old, string New)[] SEED_RENAME = { ("hat_bat_nha_nho", "hat_bo_de_binh_dan"), ("hat_bat_nha", "hat_bo_de_vang"), ("hat_tu_linh", "hat_ho_lo") };
 
         /// <summary>Bốn loại thuốc của bảng thưởng quy về bậc bình của game (Economy.POTS) theo lượng hồi của usable.txt [Đ]</summary>
         public static readonly Dictionary<string, string> POTS = new Dictionary<string, string>
@@ -65,9 +79,8 @@ namespace LacKiem.Data
             [BAO_THIEN_THACH] = new GoodsLook { Name = "Bao Thiên Thạch", Kind = "Thần bí", Desc = "Thiên Thạch lớn, chứa 100 Thiên Thạch.", Art = "jx2goods:138", Quality = 3 },
             [HOA_THI_BICH] = new GoodsLook { Name = "Hòa Thị Bích", Kind = "Thần bí", Desc = "Hội tụ tinh hoa đất trời, giá trị vô song. Nhấp chuột phải để đổi 2000 vàng.", Art = "jx2goods:139", Quality = 4 },
             [TAY_TUY_LINH] = new GoodsLook { Name = "Tẩy Tủy linh đơn", Kind = "Dược phẩm", Desc = "Các tiên nhân đặc biệt bào chế cho người muốn chuyển hướng luyện công. Tùy ý phân phối lại điểm tiềm năng.", Art = "jx2goods:140", Quality = 4 },
-            [HAT_BAT_NHA_NHO] = new GoodsLook { Name = "Cây Bát Nhã nhỏ", Kind = "Thần bí", Desc = "Hạt giống cây Bát Nhã nhỏ. Có thể trồng ở Biện Kinh, Thành Đô, Tuyền Châu.", Art = "jx2goods:141", Quality = 2 },
-            [HAT_BAT_NHA] = new GoodsLook { Name = "Cây Bát Nhã", Kind = "Thần bí", Desc = "Hạt giống cây Bát Nhã Đa Mật. Có thể trồng ở Tây Thành Đô.", Art = "jx2goods:142", Quality = 3 },
-            [HAT_TU_LINH] = new GoodsLook { Name = "Cây Tứ Linh", Kind = "Thần bí", Desc = "Cây giống Tứ Linh, dùng để trồng cây Tứ Linh thần kỳ.", Art = "jx2goods:143", Quality = 3 },
+            [MANH_HC6] = new GoodsLook { Name = "Mảnh Huy Chương Kim Xà Cấp 6", Kind = "Thần bí", Desc = "Đủ 1000 mảnh trùng luyện được 1 Huy Chương Kim Xà Cấp 6.", Art = "jx2goods:141", Quality = 4 },
+            [MANH_HC7] = new GoodsLook { Name = "Mảnh Huy Chương Cấp 7", Kind = "Thần bí", Desc = "Đủ 1000 mảnh trùng luyện được 1 Huy Chương Cấp 7.", Art = "jx2goods:142", Quality = 4 },
         };
     }
 }

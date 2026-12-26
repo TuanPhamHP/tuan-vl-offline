@@ -326,7 +326,7 @@ namespace LacKiem.Data
             if (System.Array.IndexOf(NGU_CAC_QUEST, id) >= 0) return "Vật phẩm nhiệm vụ: mang tới người cần khi làm nhiệm vụ.";
             if (id == DuaThu.CHEST) return "Dùng: mở ra ngẫu nhiên 10 linh thạch, Bạch Câu Hoàn, hạt Bồ Đề Bình Dân hoặc 10% kinh nghiệm một cấp; hiếm khi 100 linh thạch.";
             if (id == GiangHo.PK_PILL) return "Dùng: giảm 1 điểm PK.";
-            if (id == KimXa.BAG) return "Dùng: mở ra một món Kim Xà 1 sao ngẫu nhiên (áo choàng, huy chương hoặc giày). Túi mua bằng linh thạch khóa thì món cũng khóa.";
+            if (id == KimXa.BAG) return "Dùng: mở ra một món Kim Xà 1 tới 3 sao ngẫu nhiên (áo choàng, huy chương hoặc giày; 3 sao ngũ hành hiếm). Túi mua bằng linh thạch khóa thì món cũng khóa.";
             if (id == NangDong.RUONG_TG) return "Dùng: mở ra một túi yếu quyết hoặc túi mật tịch của một nhánh ngẫu nhiên (Thường 73%, Tốt 15%, Hiếm 10%, Cực phẩm 2%).";
             if (id == NangDong.RUONG_NC) return "Dùng: mở ra 1 Bạch Câu Hoàn, 4 hạt Bồ Đề Bình Dân, 3 hạt Hồ Lô Hên Xui hoặc 1 hạt Bồ Đề Rụng Vàng.";
             if (id == "mo_rong_ruong") return "Mở thêm trang rương ở Thủ khố.";

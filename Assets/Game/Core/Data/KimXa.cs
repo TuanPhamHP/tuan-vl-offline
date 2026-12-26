@@ -1,6 +1,6 @@
 // Kim Xà: trang bị dưỡng thành JX2 (áo choàng, huy chương, giày), docs/thiet-ke/kim-xa.md, chủ dự án duyệt 24/12/2026 (trang duyệt
 // "Duyệt Kim Xà cấp 1"). Bảng món và nhóm dòng ở KimXaData.cs (sinh bởi Tools/Jx2Gen/gen_kimxa.py); tệp này là kiểu dữ liệu, ô, túi
-// Ngự Các và cách rút dòng. Vòng 1 chỉ có bậc 1 sao, cấp dưỡng thành luôn là 1.
+// Ngự Các và cách rút dòng. Bậc 1 tới 7 sao (chủ dự án chốt 26/12/2026 mở rộng từ 1 sao).
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -17,6 +17,13 @@ namespace LacKiem.Data
         {
             Id = id; Slot = slot; Name = name; Desc = desc; PDef = pdef; MDef = mdef; Dur = dur; Star = star; Lvl = lvl; Grow = grow; Unlock = unlock; Exp = exp;
         }
+    }
+
+    /// <summary>Bảng kinh nghiệm dưỡng thành (equip_feed_exp): kinh nghiệm lên từng cấp (LvUp[0] là cấp 1), kinh nghiệm khi làm thức ăn theo cấp, theo cường hóa</summary>
+    public sealed class KxExp
+    {
+        public readonly double[] LvUp, Feed, FeedEnh;
+        public KxExp(double[] lvUp, double[] feed, double[] feedEnh) { LvUp = lvUp; Feed = feed; FeedEnh = feedEnh; }
     }
 
     /// <summary>Một dòng hiện: nhóm rút dòng, cấp dòng tăng Step mỗi LvUp cấp dưỡng thành</summary>
@@ -52,6 +59,11 @@ namespace LacKiem.Data
         /// <summary>Túi Kim Xà (vật phẩm 2/1/30544 "Túi Trang Bị Kim Xà Cuồng Vũ" của JX2), bán ở Ngự Các giá BAG_XU xu như VNG lúc ra mắt (trang duyệt KX-6)</summary>
         public const string BAG = "tui_kim_xa";
         public const double BAG_XU = 150;
+        /// <summary>Tỉ lệ bậc của Túi Kim Xà theo rương JX2 (particular, trọng số phần trăm): 1, 2, 3 sao 30 mỗi bậc, 3 sao ngũ hành Kim, Mộc, Thủy, Hỏa, Thổ 1 mỗi hệ, Âm 5</summary>
+        public static readonly (int P, double W)[] BAG_W = { (1, 30), (2, 30), (3, 30), (4, 1), (5, 1), (6, 1), (7, 1), (8, 1), (9, 5) };
+        /// <summary>Cấp yêu cầu từ 100 trở lên là trùng sinh × 100 + cấp như mọi cấp yêu cầu JX2 (590: trùng sinh 5 cấp 90)</summary>
+        public static bool LvlOk(double need, double lvl, double rebirth) => need >= 100 ? rebirth * 100 + lvl >= need : lvl >= need;
+        public static string LvlWhy(double need) => need >= 100 ? $"Cần trùng sinh {Js.Num(System.Math.Floor(need / 100))} cấp {Js.Num(need % 100)}." : "Cần đạt cấp " + Js.Num(need) + ".";
         /// <summary>Trị số trong bảng item_attribute của dòng dưỡng thành gấp 10 lần số hiện (Sinh lực "2500;200" hiện +250, khớp tooltip VNG)</summary>
         public const double RAW_DIV = 10;
 
@@ -140,6 +152,40 @@ namespace LacKiem.Data
             if (UNLOCK.TryGetValue(p.Unlock, out var us))
                 foreach (var u in us) { var l = Roll(u.Group, rng, taken); var a = Effect(l, l?.Lv ?? 1); if (a != null) it.Hide.Add(a); }
             return it;
+        }
+
+        /* ---------- Dưỡng thành (vòng 2) ---------- */
+        /// <summary>
+        /// Thức ăn Thiết Tinh cấp 1, 2, 3 (VanKiemTrungCards.TT1, VanSuc.THIET_TINH_2, VanKiemTrungCards.TT3): bảng kinh nghiệm 5, 6, 7 ("Thực phẩm
+        /// 1, 2, 3 sao" của equip_feed_exp) cho 200, 400, 1.000 kinh nghiệm mỗi viên
+        /// </summary>
+        public static readonly (string Id, int Exp)[] FOODS = { ("thiet_tinh_cap_1", 5), ("thiet_tinh_cap_2", 6), ("thiet_tinh_cap_3", 7) };
+        public static double FoodExp(string goods) { foreach (var f in FOODS) if (f.Id == goods && EXP.TryGetValue(f.Exp, out var e) && e.Feed.Length > 0) return e.Feed[0]; return 0; }
+        /// <summary>Cấp dưỡng thành của món (1 khi chưa nuôi) và cấp tối đa theo bảng kinh nghiệm của bậc</summary>
+        public static double FeedLv(Item it) => it?.Fl ?? 1;
+        public static double MaxLv(KxPiece p) => p != null && EXP.TryGetValue(p.Exp, out var e) ? e.LvUp.Length : 1;
+        /// <summary>Kinh nghiệm cần để lên cấp kế từ cấp lv; 0 khi đã tối đa</summary>
+        public static double NeedExp(KxPiece p, double lv) => p != null && EXP.TryGetValue(p.Exp, out var e) && lv < e.LvUp.Length ? e.LvUp[(int)lv] : 0;
+        /// <summary>Kinh nghiệm món it cho khi làm thức ăn: theo cấp dưỡng thành của nó, cộng theo cường hóa (equip_feed_exp FeedExpLv, FeedExpEnhance)</summary>
+        public static double ItemFoodExp(Item it)
+        {
+            var p = Piece(it?.T); if (p == null || !EXP.TryGetValue(p.Exp, out var e) || e.Feed.Length == 0) return 0;
+            int lv = (int)Math.Min(e.Feed.Length, Math.Max(1, FeedLv(it))); double v = e.Feed[lv - 1];
+            int pl = (int)Math.Max(0, it.Plus); if (pl > 0 && pl <= e.FeedEnh.Length) v += e.FeedEnh[pl - 1];
+            return v;
+        }
+        /// <summary>Phí nuôi (đồng JX2): kinh nghiệm nhận × hệ số theo số sao của món được nuôi (FEED_FEE)</summary>
+        public static double FeedFee(KxPiece p, double exp) => exp * (p != null && p.Star >= 1 && p.Star < FEED_FEE.Length ? FEED_FEE[(int)p.Star] : 1);
+        /// <summary>Dòng ẩn thứ i của món đã mở chưa (cấp dưỡng thành từ cấp mở trở lên)</summary>
+        public static bool Unlocked(Item it, int i) { double lv = UnlockLv(it, i); return lv > 0 && FeedLv(it) >= lv; }
+        /// <summary>Tính lại trị các dòng hiện theo cấp dưỡng thành (cấp dòng theo bảng phát triển), giữ dòng JX2 đã rút</summary>
+        public static void Regrow(Item it)
+        {
+            var p = Piece(it?.T); if (p == null || it.Affix == null || !GROW.TryGetValue(p.Grow, out var gs)) return;
+            for (int i = 0; i < it.Affix.Count && i < gs.Length; i++)
+            {
+                var a = Effect(LineOf(it.Affix[i].J), GrowLv(gs[i], FeedLv(it))); if (a != null) it.Affix[i] = a;
+            }
         }
 
         /// <summary>Cấp dưỡng thành mở dòng ẩn thứ i của món (bảng mở khóa); 0 khi không có</summary>

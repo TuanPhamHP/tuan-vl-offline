@@ -34,8 +34,10 @@ NPCS = [
     ('jx509_tru4', 'Thiên Nguyên Pháp Trận Thạch Trụ', None, 509, 1580, 3120, 'tianyuanshizhu'),
     ('jx509_tru5', 'Thiên Nguyên Pháp Trận Thạch Trụ', None, 509, 1572, 3112, 'tianyuanshizhu'),
     ('jx8011_hpt', 'Hỏa Phụng Tử', 'hoaphungvld', 8011, 1552, 3211, 'Côn Lôn Tân Phó Chưởng Môn'),
+    # Ngũ Hành Tôn Giả ở Thành Đô: dưỡng thành Kim Xà (script/equip_feed/equip_feed_npc.lua, docs/thiet-ke/kim-xa.md vòng 2)
+    ('jx300_nhtg', 'Ngũ Hành Tôn Giả', 'nguhanhtongia', 300, 1921, 3576, 'Côn Lôn Tân Chưởng Môn'),
 ]
-NAMES = ['Trấn mộ lãnh quân', 'Côn Luân Nam đệ tử', 'Lò nướng bánh', 'Hồ Yêu', 'tianyuanshizhu']
+NAMES = ['Trấn mộ lãnh quân', 'Côn Luân Nam đệ tử', 'Lò nướng bánh', 'Hồ Yêu', 'tianyuanshizhu', 'Côn Lôn Tân Chưởng Môn']
 
 
 @functools.lru_cache(maxsize=None)

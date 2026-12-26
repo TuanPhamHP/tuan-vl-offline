@@ -1,6 +1,6 @@
 // Món của bảng thưởng phó bản dùng được với hệ game đã có (Data/MonPhoBan.cs; docs/thiet-ke/mon-pho-ban.md): tu vi, điểm sư môn, quỹ ủy thác
 // Bạch Câu Tiên Đơn, ghép mảnh Thiên Môn, Thiên Cang, Túi tiền, Nhân Sâm Vạn Năm, Bao Thiên Thạch, Hòa Thị Bích, Tẩy Tủy linh đơn, Thiên Thạch
-// linh thạch ở Thợ rèn Lưu; hạt giống bị tắt như server.
+// linh thạch ở Thợ rèn Lưu. Hạt giống của bảng thưởng là hạt cây Bồ Đề (MonPhoBan.SEED_OF).
 using System;
 using LacKiem.Core;
 using LacKiem.Data;
@@ -16,11 +16,11 @@ namespace LacKiem.Sim
         string MpbWhy(string id)
         {
             var c = C;
-            if (MonPhoBan.SEEDS.Contains(id)) return MonPhoBan.SEED_OFF;
             switch (id)
             {
                 case MonPhoBan.MANH_TU_CHAN: return c.TuVi >= TuViMax ? "Tu vi đã đầy, không nhận thêm điểm tu luyện được." : null;
                 case MonPhoBan.THANH_VAT: return c.Sumon == null ? "Phải gia nhập môn phái mới nhận được điểm sư môn." : null;
+                case MonPhoBan.MANH_HC6: case MonPhoBan.MANH_HC7: return GhepManhWhy(id);
                 case MonPhoBan.MANH_THIEN_MON: return GoodsAll(id) < MonPhoBan.THIEN_MON_GHEP ? $"Cần {Js.Num(MonPhoBan.THIEN_MON_GHEP)} Mảnh Thiên Môn để ghép 1 Thiên Môn Kim Lệnh." : null;
                 case MonPhoBan.NHAN_SAM_VN:
                     if (c.Lvl < MonPhoBan.NHAN_SAM_LVL) return $"Cấp {Js.Num(MonPhoBan.NHAN_SAM_LVL)} trở lên mới dùng được Nhân Sâm Vạn Năm.";
@@ -83,13 +83,23 @@ namespace LacKiem.Sim
         /// <summary>Ghép Mảnh Thiên Môn (200 thành 1 Thiên Môn Kim Lệnh) hay Mảnh Thiên Cang (999 thành 1 Thiên Cang Lệnh, báo toàn server); null là ghép được</summary>
         public string GhepManhWhy(string id)
         {
-            double need = id == MonPhoBan.MANH_THIEN_MON ? MonPhoBan.THIEN_MON_GHEP : id == MonPhoBan.MANH_THIEN_CANG ? MonPhoBan.THIEN_CANG_GHEP : 0;
+            bool hc = id == MonPhoBan.MANH_HC6 || id == MonPhoBan.MANH_HC7;
+            double need = id == MonPhoBan.MANH_THIEN_MON ? MonPhoBan.THIEN_MON_GHEP : id == MonPhoBan.MANH_THIEN_CANG ? MonPhoBan.THIEN_CANG_GHEP : hc ? MonPhoBan.HC_GHEP : 0;
             if (need <= 0) return "Món này không ghép được.";
-            return GoodsAll(id) < need ? $"Cần {Js.Num(need)} {ItemLooks.Goods(id).Name}." : null;
+            if (GoodsAll(id) < need) return $"Cần {Js.Num(need)} {ItemLooks.Goods(id).Name}.";
+            return hc && Chars.BagFull(C) ? "Hành trang đã đầy." : null;
         }
         public bool GhepManh(string id)
         {
             var why = GhepManhWhy(id); if (why != null) { Log(why, "bad"); return false; }
+            if (id == MonPhoBan.MANH_HC6 || id == MonPhoBan.MANH_HC7)
+            {
+                // Huy chương Kim Xà 6, 7 sao: bốc đều một trong ba của bậc (KxRng)
+                TakeGoods(id, MonPhoBan.HC_GHEP); var set = id == MonPhoBan.MANH_HC6 ? MonPhoBan.HC6 : MonPhoBan.HC7;
+                var it = KimXa.Make(KimXa.Piece(set[(int)KxRng.Int(0, set.Length - 1)]), C.NextId++, KxRng); it.Bind = true; C.Bag.Add(it);
+                Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q });
+                Log($"Trùng luyện {Js.Num(MonPhoBan.HC_GHEP)} {ItemLooks.Goods(id).Name} thành {Items.ItemName(it)}.", "good"); Rev++; return true;
+            }
             bool mon = id == MonPhoBan.MANH_THIEN_MON; double need = mon ? MonPhoBan.THIEN_MON_GHEP : MonPhoBan.THIEN_CANG_GHEP;
             TakeGoods(id, need); string to = mon ? TrangBiBo.KIM : TrangBiBo.CANG;
             var k = Shops.MatKey(to, true); C.Mats[k] = Math.Max(0, C.Mats[k]) + 1;

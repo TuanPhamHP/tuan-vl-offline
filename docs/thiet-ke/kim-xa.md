@@ -1,6 +1,6 @@
 # Kim Xà (trang bị dưỡng thành JX2)
 
-Chủ dự án giao ngày 24/12/2026, chốt làm từ Kim Xà cấp 1 (1 sao) vì "cấp 9 còn rất lâu mới tới". Trang duyệt: https://claude.ai/artifact/K8ZFobmcevjMd9uCt1HxZM (collection `reviews`, mục KX-1 tới KX-12). Chủ dự án duyệt cả 12 phương án đề xuất ngày 24/12/2026.
+Chủ dự án giao ngày 24/12/2026, chốt làm từ Kim Xà cấp 1 (1 sao) vì "cấp 9 còn rất lâu mới tới". Ngày 26/12/2026 chủ dự án chốt mở rộng lên 2 tới 7 sao (mục 8). Trang duyệt: https://claude.ai/artifact/K8ZFobmcevjMd9uCt1HxZM (collection `reviews`, mục KX-1 tới KX-12). Chủ dự án duyệt cả 12 phương án đề xuất ngày 24/12/2026.
 
 Ký hiệu: **[S]** đọc thẳng từ bảng server JX2 offline, **[V]** từ trang VNG (bản lưu web.archive.org), **[Đ]** suy đoán hay tự chọn.
 
@@ -35,7 +35,7 @@ Ký hiệu: **[S]** đọc thẳng từ bảng server JX2 offline, **[V]** từ 
 
 ## 4. Nguồn nhận (KX-6)
 
-- Túi Trang Bị Kim Xà ở Ngự Các, giá 150 xu (300 linh thạch hoặc 3.000 linh thạch khóa) như VNG lúc ra mắt **[V]**. Mở ra một món; khi game mới có bậc 1 sao thì ra một trong ba món 1 sao với tỉ lệ ngang nhau **[Đ]**. Khi có bậc 2, 3 sao thì theo tỉ lệ rương JX2 (1 sao 30%, 2 sao 30%, 3 sao 30%, 3 sao ngũ hành 1% mỗi hệ, Âm 5%) **[S]**.
+- Túi Trang Bị Kim Xà ở Ngự Các, giá 150 xu (300 linh thạch hoặc 3.000 linh thạch khóa) như VNG lúc ra mắt **[V]**. Mở ra một món theo tỉ lệ rương JX2: 1 sao 30%, 2 sao 30%, 3 sao 30%, 3 sao ngũ hành Kim tới Thổ 1% mỗi hệ, Âm 5% **[S]**; trong bậc, ba ô ngang nhau **[Đ]**. Trước 26/12/2026 túi chỉ ra 1 sao.
 - Bang hội, yến tiệc, rương phó bản làm sau thì thêm nguồn theo server **[S]**.
 
 ## 5. Các vòng
@@ -69,3 +69,35 @@ Ký hiệu: **[S]** đọc thẳng từ bảng server JX2 offline, **[V]** từ 
 - Auto: chủ dự án chốt ngày 22/12/2026 rằng auto trong game không đụng đồ (`Bot.cs`, test `AutoTrongGameKhongDungDo`), ngược với KX-12. Ngày 25/12/2026 chủ dự án chọn giữ luật 22/12: auto không mặc Kim Xà, người chơi tự mặc. Tên túi "Túi Kim Xà" cũng được giữ.
 - RNG riêng `KxRng` (gieo theo đồng hồ nhân vật) cho chọn món và rút dòng.
 - Chụp soi: DevShot `char_kx` (cấp 70 mặc ba món; thêm `+` thì mở thẻ áo choàng), `bag_kx` (Túi đồ, thẻ món chưa khóa), `shop_kx` (Ngự Các mục Kỳ Trân Các).
+
+## 8. Kim Xà 2 tới 7 sao (26/12/2026)
+
+Chủ dự án chốt ngày 26/12/2026 (AskUserQuestion) làm Kim Xà 2 tới 7 sao trước Sự kiện tháng và Đá quý. Phần này là dữ liệu và nguồn nhận; dưỡng thành, trùng luyện, tinh luyện, cường hóa làm ở các vòng 2 tới 4 ở mục 5.
+
+| Bậc | Áo choàng (152) | Huy chương (153) | Giày (154) | Phòng thủ | Cấp yêu cầu |
+|---|---|---|---|---|---|
+| 2 sao | Cẩm Đoạn (2) | Thiết Chế (2) | Tinh Trí Bố Hài (2) | 25/25 | 80 |
+| 3 sao | Hỏa Vân (3) | Ngọc Chế (3) | Bố Chế Cao Đồng Ngoa (3) | 30/30 | 90 |
+| 3 sao ngũ hành | Ngũ Hành Kim, Mộc, Thủy, Hỏa, Thổ, Âm Chế (4 tới 9) | như áo choàng | Chiến Hài ngũ hành | theo bảng | 80 |
+| 4 sao | Du Hiệp, Thiết Huyết, Vân Du (26 tới 28) | Du Hiệp, Thiết Huyết, Vân Du | Trường Hài Du Hiệp, Chiến Hài Thiết Huyết, Đạo Hài Vân Du | theo bảng | 80 |
+| 5 sao | Hiệp Cốt, Quỷ Phù, Đằng Vân (29 tới 31) | Hiệp Cốt, Quỷ Phù, Đằng Vân | theo bảng | theo bảng | 590 |
+| 6 sao | Hoan Lăng, Đằng Giao, Khởi Phượng (32 tới 34) | Hoan Lăng, Đằng Giao, Khởi Phượng Chương | theo bảng | theo bảng | 590 |
+| 7 sao | Sát Lang, Nhuệ Nha, Mộng Sát (35 tới 37) | Sát Lang, Nhuệ Nha, Mộng Sát | theo bảng | theo bảng | 590 |
+
+- Tên, lời dẫn, phòng thủ, mã bảng phát triển, mở khóa, kinh nghiệm theo bảng server (`catalog/rules/items/{cape,badge,foot}.json`, cột phòng ngự của bảng UTF-8) **[S]**. `gen_kimxa.py` (`STARS`) sinh 63 món và 1.972 dòng thuộc tính trong 96 nhóm; `gen_items.py` (`kx_add`) nối 60 mẫu mới sau trang sức để ô icon của món cũ không đổi.
+- Cấp yêu cầu theo cột của bảng server, riêng 1 sao giữ 70 theo VNG (KX-3). 590 là trùng sinh 5 cấp 90, so trùng sinh × 100 + cấp (`KimXa.LvlOk`); thẻ đồ ghi "cần trùng sinh 5 cấp 90". Đồ JX2 khác có cấp 590, 690, 790 vẫn theo luật cũ của game (chưa mặc được), cần quyết định riêng.
+- Particular 10 tới 25 là áo choàng, huy chương, giày chiến trường (Tống, Liêu Tướng Quân, Nguyên Soái) và 38 tới 40 là 8 sao: chưa làm.
+- Nguồn nhận: Túi Kim Xà theo tỉ lệ rương (mục 4); bảng thưởng phó bản (áo choàng ở Địa Huyền Cung, huy chương ở Lương Sơn, giày ở Vạn Kiếm Trũng) trao món Kim Xà qua `DunCard.Kx`, `VktCard.Kx`; Mảnh Huy Chương Kim Xà cấp 6, cấp 7 (2/1/31384, 31398, ô atlas món hàng 141, 142): đủ 1.000 mảnh trùng luyện được một huy chương 6, 7 sao, bốc đều một trong ba của bậc **[Đ]** (script `golden_snake_equip_fragment.lua` không có trong bản bung).
+- Dòng hiện, dòng ẩn của các bậc dùng cùng cách rút như 1 sao (mục 3) với bảng phát triển, mở khóa của bậc đó. Cấp dưỡng thành vẫn là 1 cho tới vòng 2.
+- Kiểm tra: `KimXaTests.NhieuSao` (bảng, sinh món, cấp 590, tỉ lệ túi, bảng thưởng, mảnh huy chương).
+
+
+## 9. Vòng 2: dưỡng thành (26/12/2026)
+
+- **Nơi nuôi:** Ngũ Hành Tôn Giả ở Thành Đô (`jx300_nhtg`; `equip_feed_npc.lua`: mẫu Côn Lôn Tân Chưởng Môn, map 300 (1921, 3576)) **[S]**. Trên server, hội thoại NPC bị chú thích và người chơi nuôi bằng cách dùng Thiết Tinh (mở khung CommonEnhanceItem 101); game không có khung đó nên nuôi qua tấm hội thoại của NPC **[Đ]**.
+- **Bảng kinh nghiệm** (`equip_feed_exp`, `KimXa.EXP`, sinh bởi `gen_kimxa.py`) **[S]**: mỗi bậc một dòng gồm kinh nghiệm lên từng cấp, kinh nghiệm khi làm thức ăn theo cấp dưỡng thành và theo cường hóa. 1 sao 8 cấp (200, 600, 1.000, 1.200, 1.800, 2.400, 2.800); 2 sao 9 cấp; 3 sao, 3 sao ngũ hành 10 cấp; 4 sao 11 cấp; 5 tới 7 sao 12 cấp.
+- **Thức ăn:** Thiết Tinh cấp 1, 2, 3 (dòng "Thực phẩm 1, 2, 3 sao") cho 200, 400, 1.000 kinh nghiệm mỗi viên; món Kim Xà khác trong hành trang cho kinh nghiệm theo cấp dưỡng thành của nó (1 sao cấp 1 là 300) cộng theo cường hóa, món bị dùng mất **[S]**.
+- **Phí:** kinh nghiệm nhận × hệ số theo số sao của món được nuôi (`common_enhance_ef_feed` MoneyRate: 1 sao 0,25, 2 sao 0,5, 3 sao 1, 4 sao 0,88, 5 sao 1,32, 6 sao 1,75, 7 sao 2,64), tính bằng đồng JX2 **[S]**; bảng ghi theo EnhanceID 1 tới 8, game hiểu là số sao **[Đ]**.
+- **Lên cấp:** kinh nghiệm dồn qua nhiều cấp trong một lần; ở cấp tối đa phần thừa mất. Dòng hiện tính lại theo cấp dòng của bảng phát triển (`KimXa.Regrow`); dòng ẩn mở khi cấp dưỡng thành tới cấp mở của bảng mở khóa và từ đó cộng chỉ số (`KimXa.Unlocked`, `Chars.CalcStats`). Thẻ đồ hiện cấp, kinh nghiệm, dòng ẩn đã mở sáng như dòng thường.
+- **Lưu:** `Item.Fl` (cấp dưỡng thành, null là 1), `Item.Fx` (kinh nghiệm của cấp đang nuôi), để trống ở món khác nên không tăng `SAVE_V`.
+- Kiểm tra: `KimXaTests.DuongThanh`.

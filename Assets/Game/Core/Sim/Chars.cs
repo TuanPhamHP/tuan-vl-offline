@@ -237,11 +237,11 @@ namespace LacKiem.Sim
                 return "Không thể đeo vũ khí này: " + Skills.SECTS[c.Sect].Name + (b != null ? " " + b.Name : "") + " chỉ dùng " + WeaponTypeNames(c) + ".";
             }
             // Kim Xà xét cấp theo bảng riêng (Data/KimXa), kể cả khi chưa nạp bảng mẫu JX2
-            var kx = KimXa.Piece(it?.T); if (kx != null && c.Lvl < kx.Lvl) return "Cần đạt cấp " + Js.Num(kx.Lvl) + ".";
+            var kx = KimXa.Piece(it?.T); if (kx != null && !KimXa.LvlOk(kx.Lvl, c.Lvl, c.Rebirth)) return KimXa.LvlWhy(kx.Lvl);
             // Văn Sức mặc từ cấp VanSuc.REQ_LVL (Data/VanSuc), kể cả khi chưa nạp bảng mẫu JX2
             if (VanSuc.Is(it) && c.Lvl < VanSuc.REQ_LVL) return "Cần đạt cấp " + Js.Num(VanSuc.REQ_LVL) + ".";
             var t = Jx2Items.Get(it?.T); if (t == null) return null;
-            if (c.Lvl < t.Lvl) return "Cần đạt cấp " + Js.Num(t.Lvl) + ".";
+            if (kx == null && c.Lvl < t.Lvl) return "Cần đạt cấp " + Js.Num(t.Lvl) + ".";
             bool nu = c.Gender == "nu";
             if (t.Sex == 1 && nu) return "Chỉ nam mặc được.";
             if (t.Sex == 2 && !nu) return "Chỉ nữ mặc được.";
@@ -442,6 +442,8 @@ namespace LacKiem.Sim
                 if (Items.HasJx2Base(it)) { var j = Items.Jx2Of(it); wPMin += j.PMin; wPMax += j.PMax; wMMin += j.MMin; wMMax += j.MMax; ePdef += j.PDef; eMdef += j.MDef; }
                 else if (it.T == null) { double m = Items.PlusMul(it); iAtk += it.Atk * m; iDef += it.Def * m; iHp += it.Hp * m; }
                 foreach (var f in it.Affix) AddAffix(c, a, p, f);
+                // Dòng ẩn Kim Xà đã mở theo cấp dưỡng thành
+                if (it.Hide != null) for (int hi = 0; hi < it.Hide.Count; hi++) if (KimXa.Unlocked(it, hi)) AddAffix(c, a, p, it.Hide[hi]);
                 // Dòng cố định của mẫu JX2 (không lưu trên món, đọc từ mẫu)
                 if (it.T != null) foreach (var f in Jx2Attrs.FixedLive(Jx2Items.Get(it.T))) AddAffix(c, a, p, f);
             }

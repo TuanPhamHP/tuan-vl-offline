@@ -50,8 +50,9 @@ namespace LacKiem.Tests
         public void SinhMonHaiDongHienHaiDongAn()
         {
             var seen = new HashSet<string>();
+            // Món 1 sao: hai dòng hiện, hai dòng ẩn mở ở cấp dưỡng thành 4 và 8
             for (int s = 0; s < 200; s++)
-                foreach (var p in KimXa.PIECES)
+                foreach (var p in KimXa.PIECES.Where(q => q.Star == 1))
                 {
                     var it = KimXa.Make(p, s + 1, new Rng(s * 31 + 7));
                     Assert.AreEqual(p.Slot, it.Slot); Assert.AreEqual(p.Id, it.T); Assert.AreEqual(1, it.Q); Assert.AreEqual(100, it.DurMax);
@@ -78,10 +79,10 @@ namespace LacKiem.Tests
             Assert.IsNull(g.UseGoodsWhy(KimXa.BAG)); Assert.IsTrue(g.UseGoods(KimXa.BAG));
             Assert.AreEqual(n0 + 1, c.Bag.Count); var it = c.Bag[c.Bag.Count - 1];
             Assert.IsTrue(KimXa.Is(it)); Assert.AreEqual(true, it.Bind, "túi khóa ra món khóa"); Assert.AreEqual(0, g.GoodsHave(KimXa.BAG, true));
-            // Cấp 60 chưa mặc được
-            Assert.AreEqual("Cần đạt cấp 70.", Chars.EquipWhy(c, it)); g.Equip(it); Assert.IsTrue(c.Bag.Contains(it));
-            // Cấp 70: mặc vào đúng ô, phòng thủ cộng 20, dòng hiện có tác dụng, dòng ẩn chưa
-            c.Lvl = 70; g.Refresh();
+            // Túi ra 1 tới 3 sao (cấp 70 tới 90): cấp 60 chưa mặc được
+            var kp = KimXa.Piece(it.T); Assert.LessOrEqual(kp.Star, 3); Assert.AreEqual(KimXa.LvlWhy(kp.Lvl), Chars.EquipWhy(c, it)); g.Equip(it); Assert.IsTrue(c.Bag.Contains(it));
+            // Đủ cấp: mặc vào đúng ô, phòng thủ cộng, dòng hiện có tác dụng, dòng ẩn chưa
+            c.Lvl = kp.Lvl; g.Refresh();
             var st0 = Chars.CalcStats(c); double pdef0 = g.Player.St.Pdef;
             g.Equip(it); Assert.AreSame(it, c.Equip[it.Slot]); Assert.AreEqual(true, it.Bind);
             Assert.IsTrue(g.Player.St.Pdef > pdef0, "mặc vào tăng ngoại phòng");
@@ -93,6 +94,81 @@ namespace LacKiem.Tests
             g.Unequip(it.Slot); Assert.IsTrue(c.Bag.Contains(it)); Assert.AreEqual(true, it.Bind);
             Assert.IsFalse(Items.CanDismantle(it)); Assert.IsFalse(g.Dismantle(it)); Assert.IsTrue(c.Bag.Contains(it));
             Assert.IsTrue(g.Sell(it)); Assert.IsFalse(c.Bag.Contains(it));
+        }
+
+        [Test]
+        public void NhieuSao()
+        {
+            // 21 bậc mỗi ô: 1, 2, 3 sao, sáu 3 sao ngũ hành, ba 4 sao, ba mỗi bậc 5 tới 7 sao (chủ dự án chốt 26/12/2026)
+            Assert.AreEqual(63, KimXa.PIECES.Length);
+            foreach (var slot in KimXa.SLOTS) Assert.AreEqual(21, KimXa.PIECES.Count(p => p.Slot == slot), slot);
+            var stars = KimXa.PIECES.GroupBy(p => p.Star).ToDictionary(x => x.Key, x => x.Count());
+            CollectionAssert.AreEquivalent(new double[] { 1, 2, 3, 4, 5, 6, 7 }, stars.Keys.ToArray());
+            Assert.AreEqual(3, stars[1]); Assert.AreEqual(3, stars[2]); Assert.AreEqual(21, stars[3]); Assert.AreEqual(9, stars[4]);
+            Assert.AreEqual("Áo Choàng Cẩm Đoạn", KimXa.Piece("152_2").Name); Assert.AreEqual(25, KimXa.Piece("152_2").PDef); Assert.AreEqual(80, KimXa.Piece("152_2").Lvl);
+            Assert.AreEqual(590, KimXa.Piece("153_35").Lvl); Assert.AreEqual(7, KimXa.Piece("153_35").Star);
+            // Mọi món sinh được, dòng hiện theo bảng phát triển, dòng ẩn theo bảng mở khóa (cấp mở tăng dần), không trùng nhóm xung đột
+            foreach (var p in KimXa.PIECES)
+            {
+                var it = KimXa.Make(p, 1, new Rng(7)); Assert.IsTrue(KimXa.GROW.ContainsKey(p.Grow) && KimXa.UNLOCK.ContainsKey(p.Unlock), p.Id);
+                Assert.Greater(it.Affix.Count, 0, p.Id); Assert.LessOrEqual(it.Affix.Count, KimXa.GROW[p.Grow].Length, p.Id); Assert.LessOrEqual(it.Hide.Count, KimXa.UNLOCK[p.Unlock].Length, p.Id);
+                for (int i = 1; i < KimXa.UNLOCK[p.Unlock].Length; i++) Assert.GreaterOrEqual(KimXa.UnlockLv(it, i), KimXa.UnlockLv(it, i - 1), p.Id);
+                var conf = it.Affix.Concat(it.Hide).Select(a => KimXa.LineOf(a.J).Conflict).ToList(); Assert.AreEqual(conf.Count, conf.Distinct().Count(), p.Id);
+                Assert.IsNotNull(Jx2Items.Get(p.Id), p.Id + ": mẫu trong items.tsv");
+            }
+            // Cấp yêu cầu 590: trùng sinh 5 cấp 90
+            var g = NewGame(125); var c = g.C; var hc = KimXa.Make(KimXa.Piece("153_35"), c.NextId++, new Rng(3));
+            c.Rebirth = 4; Assert.AreEqual("Cần trùng sinh 5 cấp 90.", Chars.EquipWhy(c, hc));
+            c.Rebirth = 5; c.Lvl = 90; Assert.IsNull(Chars.EquipWhy(c, hc));
+            // Túi Kim Xà theo tỉ lệ rương JX2: 1, 2, 3 sao mỗi bậc khoảng 30%, 3 sao ngũ hành hiếm
+            var g2 = NewGame(90); var c2 = g2.C; var cnt = new Dictionary<string, int>();
+            for (int i = 0; i < 600; i++)
+            {
+                c2.Mats[Shops.MatKey(KimXa.BAG, true)] = 1; Assert.IsTrue(g2.UseGoods(KimXa.BAG)); var it = c2.Bag[c2.Bag.Count - 1]; c2.Bag.Remove(it);
+                string par = it.T.Split('_')[1]; string k = par == "1" || par == "2" || par == "3" ? par : "nh"; cnt[k] = cnt.TryGetValue(k, out var v) ? v + 1 : 1;
+                c2.Clock += 1.234;
+            }
+            foreach (var k in new[] { "1", "2", "3" }) Assert.IsTrue(cnt.TryGetValue(k, out var v) && v > 120 && v < 240, k + ": " + (cnt.TryGetValue(k, out var v2) ? v2 : 0));
+            Assert.IsTrue(cnt.TryGetValue("nh", out var nh) && nh > 20 && nh < 110, "3 sao ngũ hành: " + nh);
+            // Bảng thưởng phó bản trỏ tới Kim Xà nhiều sao: áo choàng Địa Huyền Cung, huy chương Lương Sơn, giày Vạn Kiếm Trũng
+            Assert.IsTrue(DiaHuyenCungCardsGen.TABLES.Values.SelectMany(t => t).Any(x => x.Kx == "152_2"));
+            Assert.IsTrue(LuongSonCardsGen.TABLES.Values.SelectMany(t => t).Any(x => x.Kx == "153_35"));
+            Assert.IsTrue(VanKiemTrungCards.FREE.Concat(VanKiemTrungCards.PAID).Any(x => x.Kx == "154_26"));
+            // Mảnh Huy Chương Kim Xà cấp 6: 1.000 mảnh ghép một huy chương 6 sao
+            c2.Mats[Shops.MatKey(MonPhoBan.MANH_HC6, true)] = 999; Assert.IsNotNull(g2.GhepManhWhy(MonPhoBan.MANH_HC6));
+            c2.Mats[Shops.MatKey(MonPhoBan.MANH_HC6, true)] = 1000; Assert.IsTrue(g2.UseGoods(MonPhoBan.MANH_HC6));
+            var hc6 = c2.Bag[c2.Bag.Count - 1]; Assert.AreEqual(6, KimXa.Piece(hc6.T).Star); Assert.AreEqual(true, hc6.Bind);
+        }
+
+        [Test]
+        public void DuongThanh()
+        {
+            // Ngũ Hành Tôn Giả ở Thành Đô; 1 sao 8 cấp, kinh nghiệm từng cấp 200, 600, 1.000, 1.200, 1.800, 2.400, 2.800 (equip_feed_exp)
+            var n = World.Npc(Game.KX_NPC); Assert.IsNotNull(n); Assert.AreEqual("jx300", n.Map); Assert.AreEqual("Ngũ Hành Tôn Giả", n.Name);
+            var p1 = KimXa.Piece("152_1"); Assert.AreEqual(8, KimXa.MaxLv(p1)); Assert.AreEqual(200, KimXa.NeedExp(p1, 1)); Assert.AreEqual(2800, KimXa.NeedExp(p1, 7));
+            Assert.AreEqual(200, KimXa.FoodExp(VanKiemTrungCards.TT1)); Assert.AreEqual(400, KimXa.FoodExp(VanSuc.THIET_TINH_2)); Assert.AreEqual(1000, KimXa.FoodExp(VanKiemTrungCards.TT3));
+            var g = NewGame(); var c = g.C; g.Enter(n.Map, new Pt(n.X + 1, n.Y)); g.Player.X = g.Player.Px = n.X + 1; g.Player.Y = g.Player.Py = n.Y;
+            var it = KimXa.Make(p1, c.NextId++, new Rng(4)); c.Bag.Add(it); g.Equip(it); Assert.AreSame(it, c.Equip[it.Slot]);
+            double hp0 = Chars.CalcStats(c).HpMax; var v0 = it.Affix.Select(a => a.V).ToArray();
+            // Không có Thiết Tinh, không đủ tiền
+            StringAssert.Contains("Không đủ", g.KxFeedWhy(it, VanKiemTrungCards.TT1, null));
+            c.Mats[Shops.MatKey(VanKiemTrungCards.TT3, true)] = 10; c.Money = 0; StringAssert.Contains("phí", g.KxFeedWhy(it, VanKiemTrungCards.TT3, null));
+            // 1.000 kinh nghiệm: lên cấp 3 (200 + 600), dư 200; phí 1.000 × 0,25 đồng JX2
+            c.Money = TrangBiBo.Money(100); double m0 = c.Money;
+            Assert.AreEqual(2, g.KxFeed(it, VanKiemTrungCards.TT3, null)); Assert.AreEqual(3, KimXa.FeedLv(it)); Assert.AreEqual(200, it.Fx ?? 0, 1e-9);
+            Assert.AreEqual(m0 - TrangBiBo.Money(1000 * 0.25 / 10000), c.Money, 1e-6); Assert.AreEqual(9, g.GoodsHave(VanKiemTrungCards.TT3, true), 1e-9);
+            Assert.IsFalse(KimXa.Unlocked(it, 0), "dòng ẩn 1 mở ở cấp 4");
+            // Thêm 9 viên: tối đa cấp 8, dòng ẩn mở và cộng chỉ số, dòng hiện tính lại theo cấp
+            Assert.Greater(g.KxFeed(it, VanKiemTrungCards.TT3, null, 9), 0); Assert.AreEqual(8, KimXa.FeedLv(it)); Assert.IsTrue(KimXa.Unlocked(it, 0) && KimXa.Unlocked(it, 1));
+            StringAssert.Contains("tối đa", g.KxFeedWhy(it, VanKiemTrungCards.TT3, null));
+            var noHide = it.Hide; it.Hide = null; var st0 = Chars.CalcStats(c); it.Hide = noHide; var st1 = Chars.CalcStats(c);
+            Assert.IsTrue(st1.Pot.Sum() + st1.HpMax + st1.Pdef + st1.Mdef + st1.Patk + st1.Matk > st0.Pot.Sum() + st0.HpMax + st0.Pdef + st0.Mdef + st0.Patk + st0.Matk || it.Hide.All(a => a.V == 0), "dòng ẩn đã mở cộng chỉ số");
+            Assert.IsTrue(it.Affix.Select(a => a.V).Zip(v0, (x, y) => x >= y).All(b => b), "dòng hiện không giảm khi lên cấp");
+            // Món Kim Xà khác làm thức ăn: kinh nghiệm theo cấp dưỡng thành của nó, món bị dùng mất
+            var it2 = KimXa.Make(KimXa.Piece("153_1"), c.NextId++, new Rng(5)); c.Bag.Add(it2); var food = KimXa.Make(KimXa.Piece("154_1"), c.NextId++, new Rng(6)); c.Bag.Add(food);
+            Assert.AreEqual(300, KimXa.ItemFoodExp(food)); Assert.AreEqual(1, g.KxFeed(it2, null, food)); Assert.IsFalse(c.Bag.Contains(food)); Assert.AreEqual(100, it2.Fx ?? 0, 1e-9);
+            // Lưu, nạp lại giữ cấp dưỡng thành
+            var d = SaveFile.Parse(SaveFile.Serialize(c), c.Epoch); Assert.AreEqual(8, d.Equip[it.Slot].Fl ?? 0, 1e-9);
         }
 
         [Test]
@@ -127,7 +203,7 @@ namespace LacKiem.Tests
         public void LuuVaNapLai()
         {
             var g = NewGame(); var c = g.C;
-            var it = KimXa.Make(KimXa.PIECES[1], c.NextId++, new Rng(11)); c.Bag.Add(it); g.Equip(it);
+            var it = KimXa.Make(KimXa.Piece("153_1"), c.NextId++, new Rng(11)); c.Bag.Add(it); g.Equip(it);
             var js = SaveFile.Serialize(c); var d = SaveFile.Parse(js, c.Epoch);
             var p = d?.Equip[it.Slot]; Assert.IsNotNull(p, "nạp lại mất món Kim Xà");
             Assert.AreEqual(it.T, p.T); Assert.AreEqual(true, p.Bind); Assert.AreEqual(20, p.PDef);

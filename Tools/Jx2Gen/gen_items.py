@@ -69,23 +69,30 @@ for t in TABLES:
 
 # Kim Xà (docs/thiet-ke/kim-xa.md): áo choàng, huy chương, giày dưỡng thành, nối sau mọi món khác để số ô icon của món cũ không đổi.
 # Bảng json của ba ô không có phòng thủ: lấy cột "Phòng ngự (Nội, ngoại)" của bảng server UTF-8 (catalog/rules/tables/srv). Cấp yêu
-# cầu theo VNG (trang duyệt KX-3: 1 sao cấp 70), không theo cột cấp của bảng. Vòng 1 chỉ có bậc 1 sao (particular 1)
+# cầu theo VNG (trang duyệt KX-3: 1 sao cấp 70), không theo cột cấp của bảng. Bậc 2 tới 7 sao nối sau trang sức (kx_add ở dưới)
 KX_TABLE = {152: ('cape', 'cape', 'd286b3fe'), 153: ('badge', 'badge', 'fda43f7f'), 154: ('foot', 'foot', '5541281c')}
 KX_LVL = {1: 70}
-for det, (t, slot, h) in sorted(KX_TABLE.items()):
-    srv = open(os.path.join(ROOT, 'catalog/rules/tables/srv', h + '.txt'), encoding='utf-8').read().split('\n')
-    head = srv[0].split('\t'); cp = head.index('Phân loại chi tiết'); cd = next(i for i, c in enumerate(head) if c.startswith('Phòng ngự'))
-    defs = {}
-    for ln in srv[1:]:
-        c = ln.split('\t')
-        if len(c) > cd and c[cp].isdigit(): defs.setdefault(int(c[cp]), c[cd])
-    for r in json.load(open(os.path.join(ROOT, 'catalog/rules/items', t + '.json'), encoding='utf-8'))['items']:
-        if r['particular'] not in KX_LVL or not r.get('icon_small'): continue
-        mi, pi = (int(v) for v in defs[r['particular']].split(';'))
-        # chữ hoa đầu câu mất khi giải mã TCVN3 ("áo Choàng Tạo Bố")
-        nm, ds, dn = clean(r['name']), clean(r.get('desc')), clean(r.get('drop_name'))
-        r = dict(r, name=nm[:1].upper() + nm[1:], desc=ds[:1].upper() + ds[1:], drop_name=dn[:1].upper() + dn[1:], req_level=KX_LVL[r['particular']], tier=1, defence_phys_magic=[pi, mi])
-        rows.append({'r': r, 'slot': slot, 'id': '%d_%d' % (det, r['particular']), 'branch': '', 'pw': 0})
+
+
+def kx_add(lv_map):
+    """Nối các mẫu Kim Xà có particular trong lv_map (particular → cấp yêu cầu) vào rows"""
+    for det, (t, slot, h) in sorted(KX_TABLE.items()):
+        srv = open(os.path.join(ROOT, 'catalog/rules/tables/srv', h + '.txt'), encoding='utf-8').read().split('\n')
+        head = srv[0].split('\t'); cp = head.index('Phân loại chi tiết'); cd = next(i for i, c in enumerate(head) if c.startswith('Phòng ngự'))
+        defs = {}
+        for ln in srv[1:]:
+            c = ln.split('\t')
+            if len(c) > cd and c[cp].isdigit(): defs.setdefault(int(c[cp]), c[cd])
+        for r in json.load(open(os.path.join(ROOT, 'catalog/rules/items', t + '.json'), encoding='utf-8'))['items']:
+            if r['particular'] not in lv_map or not r.get('icon_small'): continue
+            mi, pi = (int(v) for v in defs[r['particular']].split(';'))
+            # chữ hoa đầu câu mất khi giải mã TCVN3 ("áo Choàng Tạo Bố")
+            nm, ds, dn = clean(r['name']), clean(r.get('desc')), clean(r.get('drop_name'))
+            r = dict(r, name=nm[:1].upper() + nm[1:], desc=ds[:1].upper() + ds[1:], drop_name=dn[:1].upper() + dn[1:], req_level=lv_map[r['particular']], tier=1, defence_phys_magic=[pi, mi])
+            rows.append({'r': r, 'slot': slot, 'id': '%d_%d' % (det, r['particular']), 'branch': '', 'pw': 0})
+
+
+kx_add(KX_LVL)
 
 # Văn Sức (docs/thiet-ke/van-suc.md): 225 món của bảng rời server settings/item/armory.txt (không qua pak_settings_s), nối sau Kim Xà để số
 # ô icon của món cũ không đổi, và xếp cuối bảng mẫu. Icon theo cột icon nhỏ (a1.spr) của bảng, cấp yêu cầu 90 (bảng ghi 99; van-suc.md mục 11), phòng thủ
@@ -245,6 +252,11 @@ for c in srv_rows(os.path.join(VS_SRV, 'settings', 'item', 'ornament.txt'))[2:]:
          'tier': 1, 'durability': 10, 'price': 0, 'set_id': 0}
     rows.append({'r': r, 'slot': TS_SLOT[det], 'id': '%d_%d' % (det, par), 'branch': '', 'pw': 0}); ts_n += 1
 print('trang sức đeo hông: %d món dáng 1, 3, dùng chung' % ts_n)
+
+# Kim Xà 2 tới 7 sao (chủ dự án chốt 26/12/2026; docs/thiet-ke/kim-xa.md), nối sau trang sức để số ô icon của món cũ không đổi. Cấp yêu cầu
+# theo bảng server như gen_kimxa.STARS (5 tới 7 sao 590: trùng sinh 5 cấp 90)
+kx_add({2: 80, 3: 90, 4: 80, 5: 80, 6: 80, 7: 80, 8: 80, 9: 80, 26: 80, 27: 80, 28: 80, 29: 590, 30: 590, 31: 590, 32: 590, 33: 590, 34: 590,
+        35: 590, 36: 590, 37: 590})
 
 # Hệ số mạnh yếu: sức mạnh gốc chia trung vị của các món cùng ô (vũ khí: mọi loại) có cấp yêu cầu trong khoảng ±5
 by_slot = {}

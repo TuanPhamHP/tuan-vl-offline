@@ -374,6 +374,7 @@ enemy_083_083_083a	\image\enemy\083\083.mesh	\image\enemy\083\083g.Ani	\image\en
 enemy_083_083_083b	\image\enemy\083\083.mesh	\image\enemy\083\083e.Ani	\image\enemy\083\083b.Mtl	\image\enemy\083\Texture\mon_tex083a.tga	514	mob	持剑兵马俑
 enemy_316_316_316_316	\image\enemy\316\316.mesh	\image\enemy\316\316.Ani	\image\enemy\316\316.Mtl	\image\enemy\316\Texture\mon_tex316a.tga;\image\enemy\316\Texture\mon_tex316a.tga	514	npc	东南镇墓将军,东北镇墓将军,镇墓领军
 enemy_316_316_316_316c	\image\enemy\316\316.mesh	\image\enemy\316\316c.Ani	\image\enemy\316\316.Mtl	\image\enemy\316\Texture\mon_tex316a.tga;\image\enemy\316\Texture\mon_tex316a.tga	514	npc	守墓将军
+passby_087_087_087a	\image\passby\087\087.mesh	\image\passby\087\087a.Ani	\image\passby\087\087a.Mtl	\image\passby\087\Texture\npc_tex087.Tga	514	npc	昆仑掌门新
 passby_180_180_180_180	\image\passby\180\180.mesh	\image\passby\180\180.Ani	\image\passby\180\180.Mtl	\image\passby\180\Texture\npc_tex180a.tga;\image\passby\180\Texture\npc_tex180a.tga	514	npc	昆仑男弟子
 passby_200_202_202_200	\image\passby\200\202.mesh	\image\passby\200\200.Ani	\image\passby\200\202.Mtl	\image\passby\200\Texture\npc_200a.tga	514	npc	盛世火炬台
 passby_244_244_244_244	\image\passby\244\244.Mesh	\image\passby\244\244.Ani	\image\passby\244\244.Mtl	\image\passby\244\Texture\npc_tex184a.tga	514	npc	天元法阵石柱
