@@ -66,7 +66,7 @@ namespace LacKiem.Runtime.UI
         sealed class NdBox
         {
             public int I = -1; public bool Week;
-            public VisualElement Box, Zone, Cells, Seal, Rib, Notch, XpCell, Conn; public Label RibNum, Xp; public GoldBtn B;
+            public VisualElement Box, Zone, Cells, Seal, Rib, Notch, XpCell, Conn; public Label RibNum, Xp; public GoldBtn B; public CellFit Fit;
             public int State = -2; public double Left = -1, XpV = -1; public float Stamp = -1;
         }
         /// <summary>Một việc hôm nay: thanh, tên, tiến độ hay dấu tích, ô điểm, vạch tiến độ</summary>
@@ -273,8 +273,9 @@ namespace LacKiem.Runtime.UI
             bx.RibNum.style.textShadow = cap.style.textShadow; bx.Rib.Add(bx.RibNum);
             t.Add(bx.Rib);
             bx.Zone = GearUi.El(); bx.Zone.style.flexGrow = 1; bx.Zone.style.flexShrink = 1; bx.Zone.style.minWidth = 0; bx.Zone.style.alignItems = Align.Center; bx.Zone.style.justifyContent = Justify.Center;
-            bx.Cells = Row(); bx.Cells.style.alignItems = Align.FlexStart; bx.Cells.style.justifyContent = Justify.Center;
-            if (tall) { bx.Cells.style.flexWrap = Wrap.Wrap; bx.Cells.style.width = Length.Percent(100); }
+            bx.Cells = Row(); bx.Cells.style.alignItems = Align.FlexStart; bx.Cells.style.justifyContent = Justify.Center; bx.Cells.style.flexShrink = 0;
+            // Hàng ô vừa bề ngang vùng giữa dải lụa và nút; khay cao theo nội dung nên giữ một hàng tới khi ô còn FIT_ROW cỡ gốc rồi mới xuống hàng
+            bx.Fit = new CellFit(bx.Zone, bx.Cells) { S = d.Cell, M = d.Gap / 2, Mb = 4, NumSize = d.FNum, Caps = true, FreeH = true, Ok = FIT_ROW };
             bx.Zone.Add(bx.Cells);
             bx.Seal = SealOf(d.Seal, d.FSeal); bx.Zone.Add(bx.Seal);
             t.Add(bx.Zone);
@@ -296,14 +297,15 @@ namespace LacKiem.Runtime.UI
             bx.Notch.style.left = Length.Percent((i + 0.5f) / NangDong.DAY.Length * 100);
             RibbonBg(bx.Rib, tc, nd.RibW); bx.RibNum.text = Fmt.Num(gift.At);
             bx.Seal.style.display = DisplayStyle.None;
-            NdCells(g, bx, gift, true, nd.Gap / 2);
+            NdCells(g, bx, gift);
         }
 
         /* =================== Thẻ tuần =================== */
 
         /// <summary>
-        /// Thẻ một mốc tuần: không dải lụa (số điểm đã ở huy hiệu), ô quà xếp hai cột, rương đứng đầu, nút ở đáy, mũi nhọn chỉ lên huy hiệu.
-        /// Màn dọc là một hàng: huy hiệu ở đầu, vạch dọc nối lên huy hiệu hàng trên, ô quà bốn cột, nút bên phải
+        /// Thẻ một mốc tuần: không dải lụa (số điểm đã ở huy hiệu), ô quà xếp lưới (thường hai cột) giữa thẻ, rương đứng đầu, nút ở đáy, mũi
+        /// nhọn chỉ lên huy hiệu. Màn dọc là một hàng: huy hiệu ở đầu, vạch dọc nối lên huy hiệu hàng trên, ô quà hai hàng, nút bên phải.
+        /// Vùng ô quà giãn hết chỗ còn lại, CellFit chọn số cột và cỡ ô để mọi ô nằm gọn trong thẻ
         /// </summary>
         VisualElement NdWeekCard(Game g, NdGift gift, int i, bool tall)
         {
@@ -320,13 +322,15 @@ namespace LacKiem.Runtime.UI
                 w.style.flexGrow = 1; w.style.flexShrink = 1; w.style.flexBasis = 0; w.style.minWidth = 0; w.style.justifyContent = Justify.SpaceBetween;
                 bool desk = d == ND_DESK;
                 w.style.paddingTop = desk ? 12 : 9; w.style.paddingBottom = desk ? 10 : 4; w.style.paddingLeft = w.style.paddingRight = desk ? 7 : 2;
-                w.style.borderTopWidth = 2; w.style.borderTopColor = Theme.Col(tc); bx.Zone.style.alignSelf = Align.Center;
+                w.style.borderTopWidth = 2; w.style.borderTopColor = Theme.Col(tc);
+                bx.Zone.style.flexGrow = 1; bx.Zone.style.flexShrink = 1; bx.Zone.style.minHeight = 0; bx.Zone.style.alignItems = Align.Center; bx.Zone.style.justifyContent = Justify.Center;
                 var notch = GearUi.El(); notch.style.position = Position.Absolute; notch.style.top = -9; notch.style.left = Length.Percent(50); notch.style.width = notch.style.height = 14;
                 notch.style.translate = new Translate(-7, 0); notch.style.rotate = new Rotate(new Angle(45, AngleUnit.Degree));
                 notch.style.borderTopWidth = notch.style.borderLeftWidth = 2; notch.style.borderTopColor = notch.style.borderLeftColor = Theme.Col(tc); bx.Notch = notch; w.Add(notch);
-                // Hai cột ô quà cách nhau gx; máy tính có chữ dưới ô nên hai cột cách xa hơn
-                float gx = desk ? 10 : 4; bx.Cells.style.width = 2 * (d.Cell + gx) + GRID_SLACK;
-                NdCells(g, bx, gift, desk, gx / 2);
+                // Ô quà cách nhau gx; máy tính có chữ dưới ô nên các cột cách xa hơn
+                float gx = desk ? 10 : 4;
+                bx.Fit = new CellFit(bx.Zone, bx.Cells) { S = d.Cell, M = gx / 2, Mb = 4, NumSize = d.FNum, Caps = desk };
+                NdCells(g, bx, gift);
                 bx.Zone.Add(bx.Seal); w.Add(bx.Zone);
                 bx.B = GoldButton(() => NdClaimAt(bx), d.BtnH, d.FBtn, d.FDone); bx.B.Foot.style.marginTop = 4; w.Add(bx.B.Foot);
             }
@@ -344,13 +348,14 @@ namespace LacKiem.Runtime.UI
                 }
                 var mi = ndMiles[i] = NdMileEl(gift, i, true); var m = mi.M.Root;
                 m.style.position = Position.Absolute; m.style.left = 7; m.style.top = (rowH - 2 - d.Med) / 2; w.Add(m);
-                // Lưới bốn cột vừa đúng bề rộng ô để ấn son nằm giữa hàng ô; nút đẩy sang mép phải
-                bx.Zone.style.flexShrink = 1; bx.Zone.style.minWidth = 0;
-                bx.Cells.style.width = 4 * (d.Cell + 4) + GRID_SLACK;
-                NdCells(g, bx, gift, false, 2);
+                // Vùng ô quà giãn giữa huy hiệu và nút, cao bằng hàng: lưới xếp đủ cột để mọi ô vừa hai hàng (ấn son nằm giữa vùng)
+                bx.Zone.style.flexGrow = 1; bx.Zone.style.flexShrink = 1; bx.Zone.style.flexBasis = 0; bx.Zone.style.minWidth = 0; bx.Zone.style.alignSelf = Align.Stretch;
+                bx.Zone.style.alignItems = Align.Center; bx.Zone.style.justifyContent = Justify.Center;
+                bx.Fit = new CellFit(bx.Zone, bx.Cells) { S = d.Cell, M = 2, Mb = 4, NumSize = d.FNum, Caps = false };
+                NdCells(g, bx, gift);
                 bx.Zone.Add(bx.Seal); w.Add(bx.Zone);
                 bx.B = GoldButton(() => NdClaimAt(bx), d.BtnH, d.FBtn - 2, d.FDone); bx.B.Foot.style.width = d.BtnW;
-                bx.B.Foot.style.marginLeft = StyleKeyword.Auto; bx.B.Foot.style.flexShrink = 0; w.Add(bx.B.Foot);
+                bx.B.Foot.style.marginLeft = 6; bx.B.Foot.style.flexShrink = 0; w.Add(bx.B.Foot);
             }
             return w;
         }
@@ -360,26 +365,20 @@ namespace LacKiem.Runtime.UI
         /// <summary>
         /// Hàng ô quà của một mốc theo thứ tự rương, món hàng khác, kinh nghiệm, LT khóa, linh thạch, nguyên khí, danh vọng, sư môn, điểm luyện; loại nào
         /// bằng 0 thì bỏ ô. Ô kinh nghiệm giữ lại để NdFrame đổi số khi lên cấp. Chưa mở Tiểu Thế Giới thì ô nguyên khí xám, ghi "Chưa mở".
-        /// caps là có chữ dưới ô; m là lề hai bên mỗi ô. Chạm ô hiện thẻ nổi (NdTipShow)
+        /// Cỡ ô, lề, có chữ dưới ô hay không theo bx.Fit; chữ dưới ô gói trong bước ô, tối đa hai dòng (CellFit). Chạm ô hiện thẻ nổi (NdTipShow)
         /// </summary>
-        void NdCells(Game g, NdBox bx, NdGift gift, bool caps, float m)
+        void NdCells(Game g, NdBox bx, NdGift gift)
         {
-            var d = nd; bx.Cells.Clear(); bx.XpCell = null; bx.Xp = null; bool desk = d == ND_DESK, nkOff = g.TL == null;
+            var d = nd; var fit = bx.Fit; fit.Clear(); bx.XpCell = null; bx.Xp = null; bool nkOff = g.TL == null;
             CellEl add(Texture2D tex, double v, string name, string bd, Color? glow, string goods, bool chest, bool xp = false, bool off = false)
             {
                 var c = MakeCell(tex, null, Short(v), name, bd, glow, chest ? 2 : 1, d.Cell, d.FNum, d.FCap);
-                c.Root.style.marginLeft = c.Root.style.marginRight = m; c.Root.style.marginBottom = 4;
-                if (!caps) c.Cap.style.display = DisplayStyle.None;
-                else
-                {
-                    c.Cap.style.color = Theme.Col(chest ? CHEST_CAP : "#93a3ab");
-                    // Máy tính: chữ một dòng tràn sang khoảng trống hai bên ô; tên rương tối đa hai dòng. Điện thoại: chữ xuống dòng trong bề rộng ô
-                    if (desk && !chest) { c.Cap.style.whiteSpace = WhiteSpace.NoWrap; c.Cap.style.width = d.Cell + 16; c.Cap.style.marginLeft = c.Cap.style.marginRight = -8; }
-                    else { c.Cap.style.width = d.Cell + (chest ? 14 : 4); c.Cap.style.marginLeft = c.Cap.style.marginRight = chest ? -7 : -2; }
-                }
+                c.Root.style.marginLeft = c.Root.style.marginRight = fit.M; c.Root.style.marginBottom = fit.Mb;
+                if (!fit.Caps) c.Cap.style.display = DisplayStyle.None;
+                else c.Cap.style.color = Theme.Col(chest ? CHEST_CAP : "#93a3ab");
                 var f = c.Frame; f.pickingMode = PickingMode.Position;
                 f.AddManipulator(new Clickable(() => NdTipShow(f, goods, name, xp ? g.NdXp(gift) : v, off)));
-                bx.Cells.Add(c.Root);
+                fit.Add(c, name, off);
                 return c;
             }
             void chest(string id, double n)
@@ -584,8 +583,8 @@ namespace LacKiem.Runtime.UI
             if (bx.XpCell != null)
             {
                 double xp = g.NdXp(gift);
-                // Cấp tối đa không có kinh nghiệm: ẩn ô
-                if (xp != bx.XpV) { bx.XpV = xp; bx.Xp.text = Short(xp); bx.XpCell.style.display = xp > 0 ? DisplayStyle.Flex : DisplayStyle.None; }
+                // Cấp tối đa không có kinh nghiệm: ẩn ô, xếp lại hàng ô
+                if (xp != bx.XpV) { bx.XpV = xp; bx.Xp.text = Short(xp); bx.XpCell.style.display = xp > 0 ? DisplayStyle.Flex : DisplayStyle.None; bx.Fit?.Run(true); }
             }
             if (st != bx.State)
             {

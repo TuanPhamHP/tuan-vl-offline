@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using LacKiem.Data;
 using LacKiem.Sim;
 using UnityEngine;
@@ -15,7 +16,8 @@ namespace LacKiem.Runtime.UI
     /// Chỉ đọc state và gọi Game.ClaimOnline, ClaimOnlineAll. Bảng không dựng lại theo g.Rev: Render dựng khung một lần, Frame so
     /// trạng thái rồi chỉ gán lại chữ, màu, độ mờ khi có thay đổi; quầng đập và ấn đóng cũng chạy trong Frame, không cấp phát.
     /// Huy hiệu, nút vàng, ấn son, ô quà, dải lụa dựng bằng hàm chung (Medal, GoldButton, SealOf, MakeCell, RibbonBg) để tab Năng động
-    /// (WelfarePanel.NangDong.cs) dùng lại cùng hình; ô quà, nút vàng, cắt 9 mảnh ở GiftUi để bảng Thế Giới dùng chung.
+    /// (WelfarePanel.NangDong.cs) dùng lại cùng hình; ô quà, nút vàng, cắt 9 mảnh ở GiftUi để bảng Thế Giới dùng chung. Hàng ô quà của
+    /// mọi thẻ, khay đặt qua CellFit để luôn nằm gọn trong khung ở mọi cỡ màn.
     /// </summary>
     public sealed partial class WelfarePanel : GearPanelBase
     {
@@ -50,7 +52,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Các phần tử của một mốc mà Frame cập nhật</summary>
         sealed class Card
         {
-            public VisualElement Box, Rib, Top, Cells, XpCell, Seal, Corner; public MedalEl M; public GoldBtn B;
+            public VisualElement Box, Rib, Top, Cells, XpCell, Seal, Corner; public MedalEl M; public GoldBtn B; public CellFit Fit;
             public Label Xp, Desc;
             public int State = -1, At = -2; public bool Next; public double Left = -1, XpV = -1; public float Stamp = -1;
         }
@@ -258,13 +260,15 @@ namespace LacKiem.Runtime.UI
             cd.Desc = Lbl($"Online đủ <color=#ffffff><b>{Fmt.Num(gift.Minutes)} phút</b></color> sẽ nhận quà", F(13), Theme.TX2); right.Add(cd.Desc);
             cd.Top.Add(right); t.Add(cd.Top);
 
-            // Hàng ô quà căn giữa, tên loại dưới ô; ấn son nằm đè lên vùng này khi đã nhận
+            // Hàng ô quà căn giữa, tên loại dưới ô; ấn son nằm đè lên vùng này khi đã nhận. Vùng giãn hết phần còn lại của thẻ, CellFit
+            // xếp ô vừa vùng đó (thẻ hẹp thì xuống hai hàng hay thu ô), không tràn sang thẻ bên cạnh
             var zone = GearUi.El(); zone.style.flexGrow = 1; zone.style.flexShrink = 1; zone.style.minHeight = 0; zone.style.justifyContent = Justify.Center; zone.style.alignItems = Align.Center;
             cd.Cells = Row(); cd.Cells.style.justifyContent = Justify.Center; cd.Cells.style.alignItems = Align.FlexStart; cd.Cells.style.flexShrink = 0;
-            cd.XpCell = Cell(ItemArt.KinhNghiem(true), "xp", "", "Kinh nghiệm", BD_XP, false, out cd.Xp); cd.Cells.Add(cd.XpCell);
-            if (gift.LsK > 0) cd.Cells.Add(Cell(ItemArt.LinhThachKhoa, null, Short(gift.LsK), "LT khóa", BD_LSK, false, out _));
-            if (gift.LsT > 0) cd.Cells.Add(Cell(ItemArt.LinhThach, null, Short(gift.LsT), "Linh thạch", BD_LST, true, out _));
-            if (gift.Seed != null && gift.SeedN > 0) cd.Cells.Add(Cell(ItemArt.Goods(gift.Seed, true), null, Short(gift.SeedN), ItemLooks.Goods(gift.Seed)?.Name ?? "Hạt giống", BD_SEED, false, out _));
+            var fit = cd.Fit = new CellFit(zone, cd.Cells) { S = U(CELL), M = U(3), Mb = U(4), NumSize = F(13), Caps = true };
+            var xc = Cell(ItemArt.KinhNghiem(true), "xp", "", "Kinh nghiệm", BD_XP, false); cd.XpCell = xc.Root; cd.Xp = xc.Num; fit.Add(xc, "Kinh nghiệm");
+            if (gift.LsK > 0) fit.Add(Cell(ItemArt.LinhThachKhoa, null, Short(gift.LsK), "LT khóa", BD_LSK, false), "LT khóa");
+            if (gift.LsT > 0) fit.Add(Cell(ItemArt.LinhThach, null, Short(gift.LsT), "Linh thạch", BD_LST, true), "Linh thạch");
+            if (gift.Seed != null && gift.SeedN > 0) { string sn = ItemLooks.Goods(gift.Seed)?.Name ?? "Hạt giống"; fit.Add(Cell(ItemArt.Goods(gift.Seed, true), null, Short(gift.SeedN), sn, BD_SEED, false), sn); }
             zone.Add(cd.Cells);
             cd.Seal = SealOf(U(SEAL), F(16));
             zone.Add(cd.Seal);
@@ -327,12 +331,9 @@ namespace LacKiem.Runtime.UI
         /// <summary>Quầng đỏ mờ trong ô linh thạch (không khóa)</summary>
         static readonly Color GLOW_LST = new Color(1, 0.35f, 0.27f, 0.45f);
 
-        /// <summary>Một ô quà của Quà Online (MakeCell với cỡ, viền, chữ của thẻ Quà Online)</summary>
-        VisualElement Cell(Texture2D tex, string kind, string amount, string name, string bd, bool glow, out Label num)
-        {
-            var c = MakeCell(tex, kind, amount, name, bd, glow ? GLOW_LST : (Color?)null, 1, U(CELL), F(13), F(12));
-            num = c.Num; return c.Root;
-        }
+        /// <summary>Một ô quà của Quà Online (MakeCell với cỡ, viền, chữ của thẻ Quà Online; cỡ thật do CellFit đặt)</summary>
+        CellEl Cell(Texture2D tex, string kind, string amount, string name, string bd, bool glow) =>
+            MakeCell(tex, kind, amount, name, bd, glow ? GLOW_LST : (Color?)null, 1, U(CELL), F(13), F(12));
 
         /// <summary>
         /// Một ô quà cỡ s: ô vuông nền tối viền theo loại (dày bw), quầng mờ bên trong nếu có, tranh ở giữa, số lượng góc dưới phải chữ
@@ -340,6 +341,203 @@ namespace LacKiem.Runtime.UI
         /// </summary>
         CellEl MakeCell(Texture2D tex, string kind, string amount, string name, string bd, Color? glow, float bw, float s, int numSize, int capSize) =>
             GiftUi.MakeCell(tex, kind, amount, name, bd, glow, bw, s, numSize, capSize, k);
+
+        /* =================== Lưới ô quà tự khớp khung =================== */
+
+        /// <summary>Ô còn ít nhất phần này của cỡ gốc thì nhận cách xếp đó, không xuống thêm hàng; khay quà tab Ngày (cao theo nội dung) giữ một hàng tới FIT_ROW</summary>
+        const float FIT_OK = 0.85f, FIT_ROW = 0.7f;
+        /// <summary>Lưới có chữ dưới ô được giãn bước ô tới chừng này lần cỡ ô (cộng lề) khi vùng còn rộng, để tên ít phải xuống dòng</summary>
+        const float FIT_SPREAD = 1.6f;
+        /// <summary>Khoảng trống tối thiểu giữa chữ dưới hai ô cạnh nhau (đơn vị giao diện)</summary>
+        const float CAP_GAP = 6;
+
+        /// <summary>
+        /// Lưới ô quà tự khớp vùng chứa (26/12/2026: hàng ô từng tràn khỏi thẻ, đè sang thẻ bên cạnh, chữ dưới ô đè lên nhau). Mỗi khi vùng
+        /// chứa đổi cỡ, số ô đang hiện đổi hay vừa dựng ô mới, lưới thử từ một hàng trở đi và lấy cách xếp ít hàng nhất mà ô còn ít nhất Ok lần
+        /// cỡ gốc (không cách nào đạt thì lấy cách cho ô to nhất), chia đều số ô mỗi hàng, rồi đặt cỡ ô, cỡ số và bề ngang lưới để flex-wrap
+        /// xuống dòng đúng số cột. Lưới có chữ dưới ô giãn bước ô theo bề ngang còn dư (tới FIT_SPREAD lần cỡ ô); chữ dưới ô ngắt dòng bằng tay
+        /// trong một bước trừ CAP_GAP, tối đa hai dòng, dài hơn thì cắt bằng dấu ba chấm, nên không đè chữ ô bên (ngắt bằng tay vì để Yoga tự
+        /// gói thì tên vừa sát bề ngang có lúc đo một dòng mà vẽ hai dòng, mất dòng sau); số lượng dài hơn ô thì thu cỡ chữ cho vừa ô.
+        /// Box phải có cỡ do khung quyết định (giãn theo thẻ), không do ô; FreeH là vùng cao theo nội dung, chỉ bề ngang bị giới hạn.
+        /// </summary>
+        sealed class CellFit
+        {
+            /// <summary>Vùng chứa để đo, lưới ô (hàng flex-wrap)</summary>
+            public readonly VisualElement Box, Grid;
+            /// <summary>Cỡ ô gốc, lề tối thiểu hai bên mỗi ô, lề dưới mỗi ô, dư thêm bề ngang lưới, tỉ lệ chấp nhận; cỡ số gốc; có chữ dưới ô; cao theo nội dung</summary>
+            public float S, M, Mb, Slack = GRID_SLACK, Ok = FIT_OK; public int NumSize; public bool Caps, FreeH;
+
+            sealed class Item { public CellEl C; public string Name; public bool KeepNum; public float W1 = -1; }
+            readonly List<Item> items = new List<Item>();
+            readonly List<Item> shown = new List<Item>();
+            float lastW = -1, lastH = -1, lineH = -1, capTop; int lastN = -1;
+            /// <summary>Có ô mới chưa qua lượt bố cục đầu tiên: chưa đo chữ được, chờ GeometryChanged của ô hay của lưới</summary>
+            bool pending;
+
+            public CellFit(VisualElement box, VisualElement grid)
+            {
+                Box = box; Grid = grid;
+                Box.RegisterCallback<GeometryChangedEvent>(_ => Run(false));
+                WaitLayout(Grid);
+            }
+
+            /// <summary>Bỏ hết ô (dựng lại hàng ô của mốc khác)</summary>
+            public void Clear() { items.Clear(); Grid.Clear(); lastN = -1; pending = false; WaitLayout(Grid); }
+
+            /// <summary>Thêm một ô vào lưới; name là tên đầy đủ dưới ô; keepNum giữ cỡ chữ số riêng của ô (ô nguyên khí "Chưa mở")</summary>
+            public void Add(CellEl c, string name, bool keepNum = false)
+            {
+                items.Add(new Item { C = c, Name = name ?? "", KeepNum = keepNum }); Grid.Add(c.Root); lastN = -1; pending = true;
+                WaitLayout(c.Root);
+            }
+
+            /// <summary>Lượt bố cục đầu tiên của phần tử thì xếp lại (một lần)</summary>
+            void WaitLayout(VisualElement e)
+            {
+                EventCallback<GeometryChangedEvent> once = null;
+                once = _ => { e.UnregisterCallback(once); if (pending || lastN < 0) { pending = false; Run(true); } };
+                e.RegisterCallback(once);
+            }
+
+            /// <summary>Xếp lại; force bỏ qua so cỡ cũ (đổi số ô đang hiện)</summary>
+            public void Run(bool force)
+            {
+                if (pending || Box.panel == null) return;
+                var r = Box.contentRect; float W = r.width, H = FreeH ? float.PositiveInfinity : r.height;
+                if (!(W > 1) || !(H > 1)) return;
+                shown.Clear(); foreach (var it in items) if (it.C.Root.style.display != DisplayStyle.None) shown.Add(it);
+                int n = shown.Count; if (n == 0) return;
+                if (!force && n == lastN && Mathf.Abs(W - lastW) < 0.5f && (FreeH || Mathf.Abs(H - lastH) < 0.5f)) return;
+                lastW = W; lastH = H; lastN = n;
+                if (Caps) Measure();
+                float best = -1; int cols = n;
+                for (int c = n; c >= 1; c--)
+                {
+                    float s = SizeFor(c, W, H);
+                    if (s >= S * Ok) { best = s; cols = c; break; }
+                    if (s > best + 0.01f) { best = s; cols = c; }
+                }
+                // Chia đều các hàng: 10 ô tám cột thành hai hàng năm ô; ít cột hơn mà cùng số hàng thì ô không nhỏ đi
+                int rows = (n + cols - 1) / cols, even = (n + rows - 1) / rows;
+                if (even < cols) { float s2 = SizeFor(even, W, H); if (s2 >= best - 0.01f) { best = s2; cols = even; } }
+                Apply(cols, Mathf.Max(8, Mathf.Floor(best)), W);
+            }
+
+            /// <summary>Dư bề ngang của lưới cols cột: mỗi ô làm tròn theo điểm ảnh lệch tới gần một đơn vị, thiếu thì ô cuối hàng bị đẩy xuống dòng</summary>
+            float Slk(int cols) => Slack + cols;
+
+            /// <summary>Bước ô (cỡ ô cộng hai lề): không chữ thì sát nhau; có chữ thì giãn theo bề ngang còn dư, tới FIT_SPREAD lần cỡ ô</summary>
+            float Pitch(int cols, float s, float W) =>
+                Caps ? Mathf.Max(s + 2 * M, Mathf.Min((W - Slk(cols)) / cols, s * FIT_SPREAD + 2 * M)) : s + 2 * M;
+
+            /// <summary>Cỡ ô lớn nhất khi xếp cols cột: vừa bề ngang, và (vùng có trần cao) tổng các hàng ô cộng chữ dưới ô vừa chiều cao</summary>
+            float SizeFor(int cols, float W, float H)
+            {
+                float s = Mathf.Min(S, (W - Slk(cols)) / cols - 2 * M);
+                if (FreeH) return s;
+                int rows = (shown.Count + cols - 1) / cols;
+                // Chữ dưới ô xuống dòng nhiều hơn khi ô nhỏ đi: lặp vài lượt tới khi cỡ ô đứng yên
+                for (int pass = 0; pass < 4; pass++)
+                {
+                    float sh = (H - (Caps ? CapSum(cols, Pitch(cols, s, W) - CAP_GAP) : 0)) / rows - Mb;
+                    if (sh >= s - 0.25f) break;
+                    s = sh;
+                }
+                return s;
+            }
+
+            /// <summary>Tổng chiều cao chữ dưới ô (dòng rộng tối đa w) của mọi hàng: mỗi hàng cao bằng tên nhiều dòng nhất trong hàng (một hay hai dòng)</summary>
+            float CapSum(int cols, float w)
+            {
+                float sum = 0;
+                for (int i = 0; i < shown.Count; i += cols)
+                {
+                    int lines = 0;
+                    for (int j = i; j < i + cols && j < shown.Count; j++)
+                        if (shown[j].C.Cap.style.display != DisplayStyle.None) lines = Mathf.Max(lines, shown[j].W1 >= 0 && shown[j].W1 <= w + 0.5f ? 1 : 2);
+                    if (lines > 0) sum += lines * lineH + capTop;
+                }
+                return sum;
+            }
+
+            /// <summary>Đo một lần: chiều cao một dòng chữ dưới ô và bề ngang một dòng của từng tên</summary>
+            void Measure()
+            {
+                foreach (var it in shown)
+                {
+                    var cap = it.C.Cap;
+                    if (lineH < 0)
+                    {
+                        float lh = cap.MeasureTextSize("Ậg", 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).y;
+                        if (lh > 0) { lineH = lh; capTop = cap.resolvedStyle.marginTop; if (float.IsNaN(capTop)) capTop = 0; }
+                    }
+                    if (it.W1 < 0 && it.Name.Length > 0)
+                    {
+                        float w1 = cap.MeasureTextSize(it.Name, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
+                        if (w1 > 0) it.W1 = w1;
+                    }
+                }
+                if (lineH < 0) lineH = NumSize * 1.4f;
+            }
+
+            void Apply(int cols, float s, float W)
+            {
+                float p = Pitch(cols, s, W), capW = p - 2, m = (p - s) / 2;
+                Grid.style.flexWrap = Wrap.Wrap; Grid.style.justifyContent = Justify.Center; Grid.style.width = cols * p + Slk(cols);
+                // Ô nhỏ đi thì số trên ô nhỏ theo (không dưới 10)
+                int fs = Mathf.Clamp(Mathf.RoundToInt(NumSize * s / S + 1), Mathf.Min(10, NumSize), NumSize);
+                foreach (var it in items)
+                {
+                    var c = it.C;
+                    c.Root.style.width = s; c.Root.style.marginLeft = c.Root.style.marginRight = m; c.Root.style.marginBottom = Mb;
+                    c.Frame.style.width = c.Frame.style.height = s;
+                    if (!it.KeepNum) c.Num.style.fontSize = NumFit(c.Num, fs, s - 3);
+                    if (!Caps || c.Cap.style.display == DisplayStyle.None) continue;
+                    // Chữ dưới ô rộng một bước ô (chừa 1 mỗi bên), canh giữa ô; dòng đã ngắt sẵn nên không để Yoga tự gói
+                    c.Cap.style.whiteSpace = WhiteSpace.NoWrap; c.Cap.style.width = capW; c.Cap.style.marginLeft = c.Cap.style.marginRight = (s - capW) / 2;
+                    c.Cap.text = Wrap2(c.Cap, it, p - CAP_GAP);
+                }
+            }
+
+            /// <summary>
+            /// Ngắt tên thành tối đa hai dòng, mỗi dòng rộng không quá w: vừa một dòng thì giữ nguyên; không thì dòng đầu lấy nhiều từ nhất vừa
+            /// w, phần còn lại xuống dòng hai; dòng nào vẫn dài (một từ quá dài, hay phần còn lại quá dài) thì cắt chữ cuối, thêm dấu ba chấm
+            /// </summary>
+            static string Wrap2(Label cap, Item it, float w)
+            {
+                string full = it.Name;
+                if (it.W1 >= 0 && it.W1 <= w) return full;
+                var words = full.Split(' ');
+                string l1 = words[0]; int k = 1;
+                while (k < words.Length && Width(cap, l1 + " " + words[k]) <= w) { l1 += " " + words[k]; k++; }
+                if (Width(cap, l1) > w) l1 = Cut(cap, l1, w);
+                if (k >= words.Length) return l1;
+                string l2 = string.Join(" ", words, k, words.Length - k);
+                if (Width(cap, l2) > w) l2 = Cut(cap, l2, w);
+                return l1 + "\n" + l2;
+            }
+
+            /// <summary>Cắt bớt chữ cuối và thêm dấu ba chấm tới khi vừa bề ngang w</summary>
+            static string Cut(Label cap, string t, float w)
+            {
+                for (int i = t.Length - 1; i > 0; i--) { string c = t.Substring(0, i).TrimEnd() + "…"; if (Width(cap, c) <= w) return c; }
+                return "…";
+            }
+
+            /// <summary>Bề ngang một dòng chữ theo font, cỡ chữ đang dùng của nhãn</summary>
+            static float Width(Label cap, string t) =>
+                cap.MeasureTextSize(t, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
+
+            /// <summary>Cỡ chữ số lượng để số nằm trong bề ngang room của ô (số kinh nghiệm dài như "244.000" trên ô nhỏ); không dưới 9</summary>
+            static int NumFit(Label num, int fs, float room)
+            {
+                string t = num.text; float f0 = num.resolvedStyle.fontSize;
+                if (string.IsNullOrEmpty(t) || !(f0 > 0)) return fs;
+                float w = num.MeasureTextSize(t, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x * fs / f0;
+                return w > room && w > 0 ? Mathf.Max(9, Mathf.FloorToInt(fs * room / w)) : fs;
+            }
+
+        }
 
         /// <summary>Bấm "Nhận thưởng": tắt nút ngay để không bấm hai lần; nhận được thì ấn son đóng xuống</summary>
         void Claim(int i)
@@ -405,8 +603,8 @@ namespace LacKiem.Runtime.UI
                 if (xp != cd.XpV)
                 {
                     cd.XpV = xp; cd.Xp.text = Short(xp);
-                    // Cấp tối đa không có kinh nghiệm: ẩn ô
-                    cd.XpCell.style.display = xp > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+                    // Cấp tối đa không có kinh nghiệm: ẩn ô, xếp lại hàng ô
+                    cd.XpCell.style.display = xp > 0 ? DisplayStyle.Flex : DisplayStyle.None; cd.Fit.Run(true);
                 }
                 if (st != cd.State || nx != cd.Next)
                 {
