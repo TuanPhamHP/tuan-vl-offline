@@ -93,7 +93,8 @@ Trạng thái cùng dòng làm mới thời gian, không cộng dồn. Cổ đ�
 - Quan Nguyên (`state_inc_exp_gain`): kinh nghiệm nhận được tăng 5% tới 30% (`Game.GainXp`).
 - Tuyền Ky, Tử Cung, Thiên Đột, Liêm Tuyền: mỗi 600 giây hồi 2 tới 4 độ bền cho nón, áo, quần, vũ khí đang mặc (`Game.KmRestoreTick`, theo đồng hồ nhân vật).
 - Kiên Tĩnh, Chính Doanh, Âm Đô: phần sinh lực do Gân cốt, phần ngoại công do Sức mạnh, phần nội công do Nội công tăng 5% tới 20% (`KinhMach.PerOf`, đặt sau khi có tiềm năng cuối trong `CalcStats`, phiên Mật tịch đồng ý).
-- Còn chưa có cơ chế: độc sát (Huyền Khu, Hậu Đỉnh), vác năng (game không có sức mang), tốc cưỡi ngựa cộng thêm (chưa rõ thang của trị 100 tới 200%), tránh đẩy lùi.
+- Thần Quyết: tốc lên ngựa cộng thêm 100 tới 200 (`Game.MountSpeedAdd`, cùng chỗ tâm pháp Dương Gia, thời gian lên ngựa 9000 / (100 + tốc) khung). Mục Song: tránh đẩy lùi 5% tới 10% (quy về kháng đánh lui `ccKnock`).
+- Còn chưa có cơ chế: độc sát (Huyền Khu, Hậu Đỉnh; Văn Sức cũng để chờ), vác năng (game không có sức mang).
 
 ### 5.5 Không làm
 

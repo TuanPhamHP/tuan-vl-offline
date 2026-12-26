@@ -182,6 +182,8 @@ namespace LacKiem.Data
         /// Game.GainXp), hồi độ bền nón, áo, quần, vũ khí mỗi 600 giây (Tuyền Ky, Tử Cung, Thiên Đột, Liêm Tuyền, Game.KmSkillTick)
         /// </summary>
         public const string M_EQUIP_NEED = "state_dec_equip_need", M_EXP = "state_inc_exp_gain";
+        /// <summary>Thần Quyết: tốc lên ngựa cộng thêm (Game.MountSpeedAdd, như tâm pháp Dương Gia); Mục Song: tránh đẩy lùi (Live quy về ccKnock)</summary>
+        public const string M_MOUNT = "state_mounting_speed_add", M_KNOCK = "state_knockback_immune";
         public static readonly Dictionary<string, string> RESTORE_SLOT = new Dictionary<string, string>
         {
             ["state_hat_restore_time"] = "helm", ["state_clothes_restore_time"] = "armor", ["state_trousers_restore_time"] = "pants", ["state_weapon_restore_600s"] = "weapon",
@@ -189,7 +191,7 @@ namespace LacKiem.Data
         public const double RESTORE_EVERY = 600;
         /// <summary>Kiên Tĩnh, Chính Doanh, Âm Đô: Gân cốt ảnh hưởng sinh lực, Sức mạnh ảnh hưởng ngoại công, Nội công ảnh hưởng nội công +% (Chars.CalcStats)</summary>
         public const string M_VIT_LIFE = "state_vitality_life_per_add", M_STR_ATK = "state_strength_attack_per_add", M_ENE_ATK = "state_energy_i_attack_per_add";
-        public static bool SpecialLive(string magic) => magic == M_EQUIP_NEED || magic == M_EXP || RESTORE_SLOT.ContainsKey(magic) || magic == M_VIT_LIFE || magic == M_STR_ATK || magic == M_ENE_ATK;
+        public static bool SpecialLive(string magic) => magic == M_EQUIP_NEED || magic == M_EXP || RESTORE_SLOT.ContainsKey(magic) || magic == M_VIT_LIFE || magic == M_STR_ATK || magic == M_ENE_ATK || magic == M_MOUNT;
         /// <summary>Ba hệ số "tiềm năng ảnh hưởng chỉ số" (phần, 0,05 là 5%) của c trong một lượt duyệt huyệt; chưa có cảnh giới thì 0</summary>
         public static void PerOf(Char c, out double vitLife, out double strAtk, out double eneAtk)
         {
@@ -262,6 +264,8 @@ namespace LacKiem.Data
         public static List<Affix> Live(KmAttr a, int l, int nodeId)
         {
             if (a == null || a.Skill > 0 || l < 1 || l > MAX_LEVEL || a.V[l - 1] == 0) return EMPTY;
+            // Mục Song: tránh hiệu quả bị đẩy lùi +n% quy về kháng đánh lui (khóa ccKnock của Chars.AddAffix, Game.Knock)
+            if (a.Magic == M_KNOCK) return new List<Affix> { new Affix { K = "ccKnock", V = a.V[l - 1] / 100, J = "km" + nodeId } };
             return ThuongHai.GemVal(a.Magic, a.V[l - 1] * ThuongHai.RAW_DIV, "km" + nodeId);
         }
         static readonly List<Affix> EMPTY = new List<Affix>();

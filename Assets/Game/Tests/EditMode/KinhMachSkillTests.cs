@@ -106,5 +106,16 @@ namespace LacKiem.Tests
             Assert.Greater(s6.HpMax, s0.HpMax, "Kiên Tĩnh tầng 6: phần sinh lực do Gân cốt +20%");
             Assert.IsTrue(KinhMach.SpecialLive(KinhMach.M_STR_ATK) && KinhMach.SpecialLive(KinhMach.M_ENE_ATK));
         }
+
+        [Test]
+        public void LenNguaVaTranhDayLui()
+        {
+            var g = NewGame(); var c = g.C;
+            int tq = KinhMach.NODES.First(n => n.Attrs.Any(a => a.Magic == KinhMach.M_MOUNT)).Id, ms = KinhMach.NODES.First(n => n.Attrs.Any(a => a.Magic == KinhMach.M_KNOCK)).Id;
+            double t0 = g.MountTime(); c.Mats[KinhMach.NodeKey(tq)] = 6;
+            Assert.Less(g.MountTime(), t0, "Thần Quyết tầng 6: tốc lên ngựa +200");
+            double k0 = Chars.CalcStats(c).CcKnock; c.Mats[KinhMach.NodeKey(ms)] = 6;
+            Assert.AreEqual(0.10, Chars.CalcStats(c).CcKnock - k0, 1e-9, "Mục Song tầng 6: tránh đẩy lùi +10%");
+        }
     }
 }
