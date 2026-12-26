@@ -315,38 +315,41 @@ Ngoài trần ngày, server còn phát túi ở quà tân thủ hằng ngày (10
 **Mở túi.** Trừ một túi, cộng kinh nghiệm thay thế, rồi rút **một lần** trên cả bảng như `KsgAward:GiveByRandom` **[S]**: `nRate` là phần trăm trên 100, sáu dòng điểm Phong Hoa chiếm 60, các dòng món 21,222 (41 dòng thường cộng 6 dòng VIP mà server luôn ghép vào bảng), phần còn lại 18,778 không có gì. Nghĩa là mỗi túi ra điểm Phong Hoa, hoặc một món, hoặc chỉ có kinh nghiệm, không phải vừa điểm vừa món.
 
 - Điểm Phong Hoa **[S]**: 1, 2, 3, 4, 5, 10 điểm với `nRate` 30, 15, 8, 4, 2, 1, trung bình 1,2 điểm mỗi túi, cộng vào `c.Mats["diem_phong_hoa"]` (task 3407) như quà tân thủ.
-- Món **[Đ]**: chỉ giữ món game đã có; phần `nRate` của món bị bỏ chia lại cho món giữ lại theo tỉ lệ (nhân 21,222 / 15,526 ≈ 1,367 từ khi Kim Xà vòng 3, 4 thêm Tẩy Tâm Thạch, Luyện Lô Thiết cấp 1 tới 3, Đại Định Hồn; trước đó 21,222 / 10,325 ≈ 2,055), nên phần "một món" vẫn là 21,222% và xác suất điểm Phong Hoa không đổi. Món vào hành trang bản khóa như `nStatus = 4` của server. Hạn 7 ngày, 30 ngày của server bỏ vì game không có món có hạn. Bảng Mật Tịch JX2 chưa nạp thì bỏ dòng mật tịch ngẫu nhiên và chia lại như trên.
+- Món **[Đ]**: chỉ giữ món game đã có; phần `nRate` của món bị bỏ chia lại cho món giữ lại theo tỉ lệ (nhân 21,222 / 18,126 ≈ 1,171 từ khi Kim Xà vòng 3, 4 và Đá quý vòng 1 thêm Tẩy Tâm Thạch, Luyện Lô Thiết cấp 1 tới 3, Đại Định Hồn, Túi Đá Quý cấp 1 tới 3; bản đầu 21,222 / 10,325 ≈ 2,055), nên phần "một món" vẫn là 21,222% và xác suất điểm Phong Hoa không đổi. Món vào hành trang bản khóa như `nStatus = 4` của server. Hạn 7 ngày, 30 ngày của server bỏ vì game không có món có hạn. Bảng Mật Tịch JX2 chưa nạp thì bỏ dòng mật tịch ngẫu nhiên và chia lại như trên.
 - Báo toàn server khi ra Mật Tịch Tiêu Dao (szQuality), Mảnh Huy Chương Cấp 7 (szHighQuality), Thiên Môn Kim Lệnh, Thiên Cang Lệnh (szHighestQuality), chữ của server.
 
 | Món giữ lại | Mã JX2 | Số lượng | nRate server | Xác suất trong game (%) |
 |---|---|---|---|---|
-| Mật Tịch Tiêu Dao | 0/112/224 | 1 | 0,005 | 0,0068 |
-| Lăng Ba Vi Bộ | 0/112/78 | 1 | 0,05 | 0,0683 |
-| Bàn Long bích | 2/1/1000 | 1 | 0,25 | 0,3417 |
-| Hào Hiệp Lệnh | 2/95/2084 | 1 | 0,5 | 0,6834 |
-| Đồng Tế Chi Nguyện | 2/1/30913 | 1 | 0,05 | 0,0683 |
-| Mảnh Huy Chương Kim Xà Cấp 6 (một phần ba dòng Mảnh Kim Xà cấp 6) | 2/1/31384 | 3 | 0,0333 | 0,0455 |
-| Định Hồn Thiên Thạch Thần Thạch | 2/1/1067 | 1 | 0,05 | 0,0683 |
-| Đại Định Hồn (món thật từ Kim Xà vòng 4) | 2/1/1113 | 1 | 0,001 | 0,0014 |
-| Tu Chân Yếu Quyết | 2/0/554 | 1 | 0,5 | 0,6834 |
-| Cây Tứ Linh, trong game là hạt Hồ Lô Hên Xui (`MonPhoBan.SEED_OF`) | 2/1/30269 | 1 | 0,5 | 0,6834 |
-| Túi tiền | 2/1/30367 | 1 | 1 | 1,3669 |
-| Thiên Thạch Tinh Thạch | 2/1/1009 | 1 | 0,5 | 0,6834 |
-| Thiên Thạch linh thạch | 2/1/1068 | 1 | 0,1 | 0,1367 |
-| Đôn Hoàng Huyền Thiết, Hổ Phách, Huyền Tinh, Mã Não (mỗi món) | 2/1/31118–31121 | 1 | 1 | 1,3669 |
-| Thiết Tinh cấp 1 | 2/1/30533 | 1 | 2 | 2,7337 |
-| Thiết Tinh cấp 2 | 2/1/30534 | 1 | 0,5 | 0,6834 |
-| Thiết Tinh cấp 3 | 2/1/30535 | 1 | 0,2 | 0,2734 |
-| Tẩy Tâm Thạch cấp 1 (món thật từ Kim Xà vòng 3) | 2/1/30521 | 1 | 2 | 2,7337 |
-| Tẩy Tâm Thạch cấp 2 (món thật từ Kim Xà vòng 3) | 2/1/30522 | 1 | 0,5 | 0,6834 |
-| Tẩy Tâm Thạch cấp 3 (món thật từ Kim Xà vòng 3) | 2/1/30523 | 1 | 0,1 | 0,1367 |
-| Luyện Lô Thiết cấp 1 (món thật từ Kim Xà vòng 3) | 2/1/30527 | 1 | 2 | 2,7337 |
-| Luyện Lô Thiết cấp 2 (món thật từ Kim Xà vòng 3) | 2/1/30528 | 1 | 0,5 | 0,6834 |
-| Luyện Lô Thiết cấp 3 (món thật từ Kim Xà vòng 3) | 2/1/30529 | 1 | 0,1 | 0,1367 |
-| Mật tịch ngẫu nhiên, một trong 16 cuốn phổ thông | 0/107/51–66 | 1 | 0,05 | 0,0683 |
-| Thiên Môn Kim Lệnh (VIP) | 2/1/30370 | 1 | 0,01 | 0,0137 |
-| Thiên Cang Lệnh (VIP) | 2/95/204 | 1 | 0,01 | 0,0137 |
-| Mảnh Huy Chương Cấp 7 (VIP, một phần ba dòng Mảnh Kim Xà cấp 7) | 2/1/31398 | 3 | 0,0167 | 0,0228 |
+| Mật Tịch Tiêu Dao | 0/112/224 | 1 | 0,005 | 0,0059 |
+| Lăng Ba Vi Bộ | 0/112/78 | 1 | 0,05 | 0,0585 |
+| Bàn Long bích | 2/1/1000 | 1 | 0,25 | 0,2927 |
+| Hào Hiệp Lệnh | 2/95/2084 | 1 | 0,5 | 0,5854 |
+| Đồng Tế Chi Nguyện | 2/1/30913 | 1 | 0,05 | 0,0585 |
+| Mảnh Huy Chương Kim Xà Cấp 6 (một phần ba dòng Mảnh Kim Xà cấp 6) | 2/1/31384 | 3 | 0,0333 | 0,0390 |
+| Định Hồn Thiên Thạch Thần Thạch | 2/1/1067 | 1 | 0,05 | 0,0585 |
+| Đại Định Hồn (món thật từ Kim Xà vòng 4) | 2/1/1113 | 1 | 0,001 | 0,0012 |
+| Tu Chân Yếu Quyết | 2/0/554 | 1 | 0,5 | 0,5854 |
+| Cây Tứ Linh, trong game là hạt Hồ Lô Hên Xui (`MonPhoBan.SEED_OF`) | 2/1/30269 | 1 | 0,5 | 0,5854 |
+| Túi tiền | 2/1/30367 | 1 | 1 | 1,1708 |
+| Thiên Thạch Tinh Thạch | 2/1/1009 | 1 | 0,5 | 0,5854 |
+| Thiên Thạch linh thạch | 2/1/1068 | 1 | 0,1 | 0,1171 |
+| Đôn Hoàng Huyền Thiết, Hổ Phách, Huyền Tinh, Mã Não (mỗi món) | 2/1/31118–31121 | 1 | 1 | 1,1708 |
+| Thiết Tinh cấp 1 | 2/1/30533 | 1 | 2 | 2,3416 |
+| Thiết Tinh cấp 2 | 2/1/30534 | 1 | 0,5 | 0,5854 |
+| Thiết Tinh cấp 3 | 2/1/30535 | 1 | 0,2 | 0,2342 |
+| Tẩy Tâm Thạch cấp 1 (món thật từ Kim Xà vòng 3) | 2/1/30521 | 1 | 2 | 2,3416 |
+| Tẩy Tâm Thạch cấp 2 (món thật từ Kim Xà vòng 3) | 2/1/30522 | 1 | 0,5 | 0,5854 |
+| Tẩy Tâm Thạch cấp 3 (món thật từ Kim Xà vòng 3) | 2/1/30523 | 1 | 0,1 | 0,1171 |
+| Luyện Lô Thiết cấp 1 (món thật từ Kim Xà vòng 3) | 2/1/30527 | 1 | 2 | 2,3416 |
+| Luyện Lô Thiết cấp 2 (món thật từ Kim Xà vòng 3) | 2/1/30528 | 1 | 0,5 | 0,5854 |
+| Luyện Lô Thiết cấp 3 (món thật từ Kim Xà vòng 3) | 2/1/30529 | 1 | 0,1 | 0,1171 |
+| Túi Đá Quý cấp 1 (món thật từ Đá quý vòng 1) | 2/1/30998 | 1 | 2 | 2,3416 |
+| Túi Đá Quý cấp 2 (món thật từ Đá quý vòng 1) | 2/1/30999 | 1 | 0,5 | 0,5854 |
+| Túi Đá Quý cấp 3 (món thật từ Đá quý vòng 1) | 2/1/31000 | 1 | 0,1 | 0,1171 |
+| Mật tịch ngẫu nhiên, một trong 16 cuốn phổ thông | 0/107/51–66 | 1 | 0,05 | 0,0585 |
+| Thiên Môn Kim Lệnh (VIP) | 2/1/30370 | 1 | 0,01 | 0,0117 |
+| Thiên Cang Lệnh (VIP) | 2/95/204 | 1 | 0,01 | 0,0117 |
+| Mảnh Huy Chương Cấp 7 (VIP, một phần ba dòng Mảnh Kim Xà cấp 7) | 2/1/31398 | 3 | 0,0167 | 0,0196 |
 
 Món bị bỏ vì game chưa có (tên theo `other.txt`, `nRate` server, tổng 3,096 từ Đá quý vòng 1): Cường hóa quyển 12, 13, 14, 15 (0,1 mỗi món); Ma Đao Thạch cấp 1, 2, 3 (1; 0,5; 0,05); Mảnh Thú Cưỡi (1); Mảnh Giày, Mảnh Phi Phong Kim Xà Cấp 6 (hai phần ba của 0,1); Võ Lâm Bảo Điển (0,01); Hồi Tiên Đơn (0,02); Rương Trấn Phái (0,005); VIP: Mảnh Giày, Mảnh Phi Phong Cấp 7 (hai phần ba của 0,05), Cổ Phổ-Túi Tàn Quyển (0,001), Túi Đá Quý Cấp 7 (0,005), Túi Sách Kỹ Năng Thú Nuôi Cấp 6 (0,005). Khi game có món nào trong số này thì thêm lại vào `TuiQua.ITEMS` với `nRate` server, phần chia lại tự giảm; Luyện Lô Thiết cấp 1–3 sắp thành món thật ở vòng Kim Xà của phiên khác (khóa `luyen_lo_thiet_1..3`), có thì chuyển ba dòng đó từ `DROPPED` sang `ITEMS`.
 
