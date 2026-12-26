@@ -235,7 +235,7 @@ Mỗi vòng xong thì commit, push. Không build web, không deploy. Mọi dotne
 | M4, **xong** 27/12 (mục 9.4) | Cơ chế chiêu phổ thông: Bổ Kim, Bổ Thạch, Thiên Hà, Tử Hà, Triêm Y, Tứ Linh; nối `atkBuffT`, `defBuffT`; rà ba chỗ bậc trên khác sơ cấp | `MatTichChungTests` (12 test); sim 7 giờ so cùng gốc |
 | M5, **xong** 27/12 (mục 9.3) | Giao diện: khối "Hiệu quả vĩnh viễn", bậc sách, chiêu chung route 0 trên bảng Võ công và bộ chiêu, bảng NPC đổi làm lại có chọn cuốn nộp; auto mang sách, dùng chiêu mật tịch | 4 test mới trong `MatTichTests`; sim 7 giờ giống từng byte; DevShot |
 | M6, **xong** 27/12 | Sim 64 giờ trên bản gộp 64f47b4 (M1–M5 cùng các commit của phiên khác), so với hai mốc e87f822 và 84ff18c | 64f47b4 ra giống hệt 84ff18c từng dòng, nên M4, M5 không làm lệch sim; M1–M3 đã so trước và sau ở từng vòng, cũng không lệch. Lý do: sách trong sim chưa có thành nào, nên không có chiêu, không có tâm pháp. Cả 10 phái kẹt 0, hỏng 0. Nhịp lên cấp chậm hơn bảng mốc của CLAUDE.md đã có từ trước Mật tịch; commit tiềm năng 84ff18c làm Thiếu Lâm chậm thêm và Võ Đang chết nhiều hơn (số ở `~/personal/lackiem-scratch-backup/mat-tich/sim64-*.txt`) |
-| Sau | Chân Võ Mật Tịch: tách sách, Tinh Hoa, Quán Thông, Thủ Ký, lịch luyện, 8 tầng (`chan-vo.md`) | Ngoài phạm vi chủ dự án nêu, làm khi còn thời gian |
+| Chân Võ, **xong** 27/12 (mục 11) | Chân Võ Mật Tịch: tách sách, Tinh Hoa, tiệm 3072, Quán Thông, lịch luyện, 8 tầng, Thủ Ký và Kỷ Yếu (`chan-vo.md`); save bản 26 | `ChanVoTests` (9 test); sim 7 giờ giống từng byte |
 | Nhập hiệu ứng, **xong** 27/12 ở vòng M5 (mục 9.3) | Nhập lại bảng hiệu ứng: `python3 -I Tools/Jx2Gen/gen_fx.py` rồi `Jx2FxImport` trong Unity (mục 9.1) | 480 hiệu ứng, 2.902 phần tử, 660 dòng nối, 13 gói |
 
 ### 9.1 Vòng M1: chiêu mật tịch mọi bậc
@@ -355,10 +355,77 @@ Số từng thành theo script server `秘籍武功/*.lua`, ghi ở bảng chỉ
 2. Nguồn Phiếu Đổi Mật Tịch Siêu Cấp: tạm Rương Vàng Đại Chiến 1% (mục 5.1 điểm 7).
 3. Nhà Sưu Tầm Mật Tịch đã đặt ở Phụng Tường phủ, giữ đường đổi 5 sơ cấp ra 1 trung cấp của VNG 2010; chờ duyệt cùng các [Đ] ở mục 5.1.
 4. Tên "Tất cả thuộc tính" hay "Kháng tất cả" cho dòng tâm pháp.
-5. Chân Võ Mật Tịch.
+5. Các **[Đ]** của vòng Chân Võ ở mục 11.6: NeedExp bản pak, trần lịch luyện 5.000 của server, tên Kỷ Yếu 122, 123, Kỷ Yếu không chiếm ô, Hồn Thạch không hạn dùng, gộp tỉ lệ xuất chiêu phụ 1 và 2.
 6. Các **[Đ]** của vòng M1 ở mục 9.1: mã phái "chung" cho chiêu route 0, cách quy `state_max_damage`, `state_ignore_dodge`, `state_cast_technique_rate`, và việc kế thừa chỉnh tay sơ cấp.
 7. Lương Sơn: nguồn túi 2,8% không được gọi trên server (mục 5.1 điểm 4); giữ hay bỏ.
 8. Mốc danh vọng cho tiệm nâng cấp (24.000 và 40.000 của ba phe game thay 40.000 và 80.000 danh vọng thế lực của server).
 9. Ngũ Hành 155 chưa có nguồn rơi vì game không có boss Lan Hoa.
 10. Các **[Đ]** của vòng M5 ở mục 9.3: auto chỉ mang sách trong sim, tên "Xác suất lên tầng chiêu", Ngũ Hành, Bách Thảo, Tứ Linh gộp vào bậc Phổ thông.
 11. Các **[Đ]** của vòng M4 ở mục 9.4: giãn cách Bổ Kim, Bổ Thạch 600 giây; y phục là mão, áo, hạ y; phía người nhận, người gây của Thiên Hà, Tử Hà; Tử Ý chỉ đẩy lùi; điểm né thật chỉ ở Tứ Linh; hồi 1% sinh lực mỗi giây của Hồi Phong Trảm Nhật Công.
+
+## 11. Chân Võ Mật Tịch
+
+Làm ngày 27/12/2026 theo dòng "Sau" của mục 9. Luật và số đọc từ server ở `~/personal/lackiem-scratch-backup/mat-tich/chan-vo.md`, bảng tám tầng ở `book_appendix.tsv` cùng thư mục. Số liệu ở `Data/ChanVo.cs` (`ChanVoData`), luật ở `Sim/Game.ChanVo.cs`, chỉ số ở `Sim/Chars.ChanVo.cs`, giao diện ở `Runtime/UI/Panels/ChanVoPanel.cs` và `SkillsPanel.ChanVo.cs`.
+
+### 11.1 Vòng đời
+
+1. **Tách** ở Trác Thiên Hành (Tương Dương, `jx350_13`, nút "Chân Võ Mật Tịch"): Chân Quyển, cao cấp, siêu cấp đã luyện cấp 99 ra 10, 20, 30 Chân Quyển Tinh Hoa khóa (`equip_recycle.txt` nhóm 10). Cuốn bị hủy cùng yếu quyết và Chân Võ trên nó. Cuốn đang mang phải cất trước, vì giao diện tách của server chỉ nhận món trong hành trang. Bảng hỏi lại một lần như server xác nhận hai lần.
+2. **Cửa Hàng Chân Võ Tinh Hoa** (tiệm 3072): 30 Tinh Hoa một Quán Thông Quyển, 10 Tinh Hoa một Chân Võ Thủ Ký. Server mở tiệm bằng chuột phải Tinh Hoa, nên lệnh đổi không cần đứng ở NPC; bảng mở từ NPC hay từ khối Chân Võ ở tab Mật tịch.
+3. **Thăng hoa** bằng Quán Thông Quyển (dùng ở Túi đồ hay nút Thăng hoa): Chân Quyển 204–223, 231, 235 hoặc cao cấp, siêu cấp 30001–30044, cấp 99, đang mang ở ô Mật tịch, không tọa thiền, chưa thăng hoa. Cuốn nhận `Book.Cv` với AppendixID theo hệ phái người chơi (`g_Route2AppID`), tám tầng cấp 0. Bốn dòng, phụ lục, yếu quyết, chiêu của cuốn giữ nguyên.
+4. **Lịch luyện** (`Char.LichLuyen`, task 3409): đổi từ tu vi 300:1, mỗi lần kẹp theo chỗ trống tới 5.000 và theo tu vi. Chân Võ Hồn Thạch cộng 500, chỉ chặn khi đã đầy nên vượt được 5.000 như `simple_item.lua`; bán ở Ngự Các 900 xu (1.800 linh thạch).
+5. **Tu luyện tầng 1–7**: nút Tu luyện là ngồi tọa thiền như mật tịch thường; mỗi khung engine (18 lần một giây, `TimeUsePerPoint = 0`) trừ 1 lịch luyện, nạp 1 điểm. Đủ NeedExp của tầng thì gieo một lần và xóa điểm nạp. Đi, đánh, bật auto, hết lịch luyện hay tầng tối đa thì đứng dậy; điểm đang nạp giữ trên cuốn. Nhân sâm không có tác dụng, như server.
+6. **Thủ Ký và Kỷ Yếu**: dùng Thủ Ký chép toàn bộ Chân Võ của cuốn đang mang sang một Kỷ Yếu (`Char.KyYeu`), tầng của cuốn về 0 nhưng cuốn vẫn là đã thăng hoa; không đòi cấp 99. Kỷ Yếu chép vào cuốn cấp 99 đã thăng hoa cùng cặp (bản thường, cao cấp, siêu cấp cùng hệ phái dùng chung một Kỷ Yếu), ghi đè Chân Võ của cuốn đó, rồi mất.
+7. **Auto** không tách, không đổi tiệm, không thăng hoa, không đổi lịch luyện, không luyện tầng (bật auto là đứng dậy). Khi tự chọn sách mang, cùng bậc thì auto giữ cuốn đã thăng hoa trước rồi mới xét thành, cấp.
+
+### 11.2 Luật mở tầng và lỗi
+
+Thứ tự kiểm như `GS 0x4e5976`: cuốn chưa đầy cấp, chưa thăng hoa, tầng ngoài 1–7, tầng đã tối đa, tầng trước còn cấp 0 ("Bạn cần tu luyện cấp trước đó"), hết lịch luyện. Tầng 8 không chọn được.
+
+### 11.3 Gieo cấp
+
+- Mỗi lần gieo rút một cấp trong khoảng Rate của tầng theo trọng số `(hi − v + 1)³ + q` (`GS 0xd8fff4`), lệch mạnh về số thấp.
+- Tầng chưa luyện thì nhận luôn; ra cao hơn thì nhận, bộ đếm trượt về 0; không cao hơn thì giữ cấp cũ, bộ đếm +1.
+- Đủ ngưỡng `max(2, ceil(9 × P[bậc màu] / (hi − lo)))` với P = 3, 23, 74 thì lần đó ép lên cấp cũ + 1 (bộ đếm về 0, suy luận).
+- Sau mỗi lần gieo, tầng 8 bằng số tầng 1–7 đã tối đa nếu lớn hơn cấp đang có.
+- RNG riêng `CvRng`, nên chuỗi ngẫu nhiên chiến đấu, `bookRng`, `MtRng` không đổi. Kỳ vọng khoảng 200 lần gieo một tầng, cả bảy tầng khoảng 690 nghìn lịch luyện (khoảng 207 triệu tu vi).
+
+### 11.4 Tác dụng
+
+Hiệu lực mỗi tầng là `trunc(trị 16 bit thấp đã chia 10 × cấp / 100)`, chỉ khi cuốn ở ô Mật tịch chính và hệ phái người chơi trùng hệ phái lưu lúc thăng hoa. Đổi phái thì cả tám tầng hết tác dụng, bảng hiện câu "không phù hợp với lưu phái" của server.
+
+| Tầng | Vào game |
+|---|---|
+| 1 | Phòng thủ bạo kích (`Stats.CritDef`), trừ vào xác suất bạo kích của kẻ đánh, tối đa 25% |
+| 2 | Giảm sát thương bạo kích (`Stats.CritDRes`), tối đa 50% |
+| 3 | Ngoại công % (`patkP`), nội công % (`matkP`) 1–15%, hoặc 50–200 điểm sát thương (`dmg`) theo hệ phái |
+| 4–6 | Chỉnh chiêu chính của hệ phái qua `JueMod` của yếu quyết (`Game.CvMods` trong `BuildJue`): sát thương chiêu nhân hệ số, thời gian duy trì nhân thời gian, giãn cách trừ hồi chiêu (khung / 18 giây), tỉ lệ xuất chiêu phụ như yếu quyết. `state_skill_adjust_2` (Xuyên Tâm Thích, Thi Độc Thuật, Phong Cổ, Vạn Cổ Thực Thiên) và chiêu game chưa có hiện "chưa có tác dụng" |
+| 7 | Vô Cụ (`Stats.VoCu`) 2–200 |
+| 8 | Bạo kích cộng thêm (`Stats.CritD`) 20 mỗi tầng đã tối đa, tối đa 140% |
+
+Tầng 1, 2, 3, 7, 8 cộng ở một khối riêng trong `CalcStats` ngay sau vòng tâm pháp (`ChanVoStats`), không tạo object.
+
+### 11.5 Save bản 26
+
+- `Book.Cv` (AppendixID, hệ phái, cấp tám tầng, bộ đếm trượt bảy tầng, tầng và điểm đang nạp), `Char.LichLuyen`, `Char.KyYeu`.
+- `V25to26` đặt lịch luyện 0 và Kỷ Yếu rỗng.
+- Lúc nạp: Chân Võ có AppendixID lạ hay cấp không phải mảng 8 số thì bỏ; cấp kẹp vào khoảng của tầng; bộ đếm thiếu về 0; lịch luyện âm về 0; Kỷ Yếu mã lạ hay Chân Võ dị dạng thì bỏ.
+- Món hàng mới nằm trong `c.Mats` (`chan_quyen_tinh_hoa`, `quan_thong_quyen`, `chan_vo_thu_ky`, `chan_vo_hon_thach`), icon client ô 311–314 của atlas `goods-icons.png` (`gen_goods.py`, các ô cũ giữ nguyên từng điểm ảnh).
+
+### 11.6 Quyết định [Đ] của vòng Chân Võ
+
+1. **NeedExp** lấy bản pak của server (150, 150, 400, 500, 600, 700, 1.000) thay bản rời của Shiina (mọi tầng 1), theo thứ tự nguồn đã chốt. Tầng 8 không luyện.
+2. **Trần lịch luyện** 5.000 của server (`MaxPopur2Count`), không lấy 6.000 của VNG.
+3. **Chân Võ Hồn Thạch** có nguồn ở Ngự Các server (900 xu), nên bán ở Ngự Các; cột hạn 30 ngày bỏ vì món hàng của game chưa có hạn. Chợ ủy thác và đấu giá của 100 bot không bày món này, để hàng chợ của save cũ không đổi. Đại Chân Võ Hồn Thạch không có nguồn trong server nên không làm.
+4. **Tách cần cấp 99** theo lời NPC (bảng `equip_recycle` không ghi, engine chưa kiểm).
+5. **Tên Kỷ Yếu 122, 123**: server ghi đổi chỗ tên Tiềm Long Túc Diệt và Vô Trần Bồ Đề; game đặt tên theo cuốn ghép thật. Kỷ Yếu không chiếm ô hành trang, hiện ở bảng Chân Võ.
+6. **Ghi Kỷ Yếu** giữ AppendixID cũ cho Chân Võ trống của cuốn (script tạo subdata mới, suy luận theo hệ phái lúc ghi).
+7. **Bất Diệt Tâm Pháp** (Nga My phật gia tầng 5) có hai tham số phụ 1, phụ 2; game có một xác suất hiệu ứng phụ nên chỉ cộng một lần.
+8. **Tự động tu chân** (Khôi Lỗi Cơ Quan Nhân, task 4439) không làm: script vật phẩm không có trong bản offline. Tầng tối đa thì đứng dậy, không tự chuyển tầng.
+9. **Chuột phải Chân Quyển Tinh Hoa** không mở tiệm từ Túi đồ; tiệm mở ở bảng Chân Võ (từ NPC hay tab Mật tịch), lệnh đổi không cần đứng ở NPC.
+
+### 11.7 Còn lại
+
+- Chưa chụp DevShot bảng Chân Võ (không mở Unity trong phiên này).
+- Bảng chỉnh chiêu của engine (`state_skill_adjust_2`) chưa có trong game, nên bốn tầng 4, 6 của Đường Môn, Ngũ Độc hiện "chưa có tác dụng".
+- Bản web cần chép lại `goods-icons.png` sang StreamingAssets ở lần build web tới.
+

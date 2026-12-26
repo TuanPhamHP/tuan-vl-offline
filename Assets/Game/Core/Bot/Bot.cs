@@ -369,7 +369,7 @@ namespace LacKiem.Bot
 
         /// <summary>
         /// Mang cuốn mật tịch tốt nhất mang được (docs/thiet-ke/mat-tich-day-du.md mục 8): bậc cao nhất theo Jx2Books.GrpRank, cùng bậc thì
-        /// cuốn nhiều thành hơn, rồi cấp cao hơn; cuốn khác hệ phái, chưa đủ cấp đeo (Game.BookWhy) và cuốn không dạy chiêu nào có trong
+        /// cuốn đã thăng hoa Chân Võ, rồi cuốn nhiều thành hơn, rồi cấp cao hơn; cuốn khác hệ phái, chưa đủ cấp đeo (Game.BookWhy) và cuốn không dạy chiêu nào có trong
         /// game (phổ thông thấp đã bỏ) thì bỏ qua. Chỉ đổi khi hơn hẳn cuốn đang mang. Không đổi, ghép, mua sách; sách trấn phái ở ô phụ để
         /// người chơi tự mang
         /// </summary>
@@ -382,6 +382,8 @@ namespace LacKiem.Bot
                 if (b == null) return 1; if (a == null) return -1;
                 int ra = Jx2Books.GrpRank(Jx2Books.Book(a.N)?.Grp), rb = Jx2Books.GrpRank(Jx2Books.Book(b.N)?.Grp);
                 if (ra != rb) return ra.CompareTo(rb);
+                // Cùng bậc thì cuốn đã thăng hoa Chân Võ trước (auto không tự thăng hoa, chỉ giữ cuốn người chơi đã luyện)
+                if ((a.Cv != null) != (b.Cv != null)) return a.Cv != null ? 1 : -1;
                 if (a.Thanh != b.Thanh) return a.Thanh.CompareTo(b.Thanh);
                 return a.Lvl.CompareTo(b.Lvl);
             }

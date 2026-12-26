@@ -219,7 +219,7 @@ namespace LacKiem.Sim
         void StopMeditate(string why)
         {
             if (!Meditating) return;
-            Meditating = false; medT = 0; if (why != null) Log(why, "info"); Rev++;
+            Meditating = false; medT = 0; cvLayer = 0; cvT = 0; if (why != null) Log(why, "info"); Rev++;
         }
 
         /// <summary>
@@ -228,6 +228,8 @@ namespace LacKiem.Sim
         /// </summary>
         void TickMeditate(double dt)
         {
+            // Tọa thiền luyện tầng Chân Võ (Game.ChanVo.cs): nhịp riêng, không tốn tu vi, nhân sâm không có tác dụng (TimeUsePerPoint = 0)
+            if (cvLayer > 0) { TickCv(dt); return; }
             var p = Player; var c = C;
             if (p.Path.Count > 0 || Order != null || p.State == "cast" || Channel != null || trapGo != null || c.BotOn || Dead) { StopMeditate(null); return; }
             var b = BookTrain; var d = b == null ? null : Jx2Books.Book(b.N); if (d == null) { StopMeditate(null); return; }

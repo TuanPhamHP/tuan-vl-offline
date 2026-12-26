@@ -356,5 +356,16 @@ for _i, _g in enumerate([
 ]):
     AT[DL_FIRST_CELL + _i] = _g
 
+# Chân Võ Mật Tịch (Data/ChanVo.cs FIRST_CELL, docs/thiet-ke/mat-tich-day-du.md mục 11), ô cố định 311 tới 314 (AT): Chân Quyển Tinh Hoa 2/114/117,
+# Quán Thông Quyển 2/114/118, Chân Võ Thủ Ký 2/114/120, Chân Võ Hồn Thạch 2/114/143, tranh theo cột "Hiện hình lớn trên giao diện" của other.txt
+CV_FIRST_CELL = 311
+for _i, _g in enumerate([
+    ('chan_quyen_tinh_hoa', '\\image\\item\\zwmj\\武学真传a0.spr', 'Chân Quyển Tinh Hoa'),
+    ('quan_thong_quyen', '\\image\\item\\zwmj\\无字天书a0.spr', 'Quán Thông Quyển'),
+    ('chan_vo_thu_ky', '\\image\\item\\zwmj\\真武手记a0.spr', 'Chân Võ Thủ Ký'),
+    ('chan_vo_hon_thach', _O + '4级怒涛石a0.spr', 'Chân Võ Hồn Thạch'),
+]):
+    AT[CV_FIRST_CELL + _i] = _g
+
 if __name__ == '__main__':
     main()

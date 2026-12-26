@@ -139,6 +139,8 @@ namespace LacKiem.Sim
             if (KinhMach.IsGoods(id)) return KmUseGoodsWhy(id);
             // Mật tịch vòng M3: Túi mật tịch sư môn cao cấp mở ra cuốn trung cấp; phiếu, mảnh dùng ở NPC (Game.MatTichNguon.cs)
             if (MatTichNguon.IsGoods(id)) return MtUseGoodsWhy(id);
+            // Chân Võ Mật Tịch: Quán Thông Quyển thăng hoa cuốn đang mang, Chân Võ Hồn Thạch cộng lịch luyện (Game.ChanVo.cs)
+            if (ChanVoData.IsGoods(id)) return CvUseGoodsWhy(id);
             if (GoodsHave(id, true) < 1 && GoodsHave(id, false) < 1) return "Không có " + look.Name + " trong hành trang.";
             if (id == VanSuc.LUU_KIM || id == VanSuc.THIEN_VAN) return look.Name + " dùng khi cường hóa Văn Sức ở Thiên Công Xảo Thủ Lưu Thi Anh.";
             if (VanSuc.IsQuyen(id) || VanSuc.IsSide(id)) return look.Name + " dùng để đổi khắc bản ở tiệm Chiết Xung Xã của Thiên Công Xảo Thủ Lưu Thi Anh.";
@@ -193,6 +195,7 @@ namespace LacKiem.Sim
             if (Gem.IsGoods(id)) return GemUseGoods(id);
             if (KinhMach.IsGoods(id)) return KmUseGoods(id);
             if (MatTichNguon.IsGoods(id)) return MtUseGoods(id);
+            if (ChanVoData.IsGoods(id)) return CvUseGoods(id);
             if (UseGoodsWhy(id) != null) return false;
             if (ThoiTrang.IsGoods(id)) return TtUse(id);
             if (DanhVong.IsGoods(id)) return DvUse(id);

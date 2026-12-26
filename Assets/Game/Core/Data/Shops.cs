@@ -136,6 +136,8 @@ namespace LacKiem.Data
             ThoiTrang.VIP_AH, ThoiTrang.VIP_TKH, ThoiTrang.VIP_TND, ThoiTrang.KHIEM_VU, ThoiTrang.HL_Y, ThoiTrang.HL_TS, ThoiTrang.HL_CH,
             // Tinh Lực Hoàn, Tiểu Tinh Lực Hoàn: Ngự Các JX2 mục Bảo Đường (Data/TinhLuc.cs)
             TinhLuc.HOAN, TinhLuc.TIEU_HOAN,
+            // Chân Võ Hồn Thạch: Ngự Các JX2 trang 1 (ib.txt), +500 lịch luyện (Data/ChanVo.cs)
+            ChanVoData.HON_THACH,
         };
         /// <summary>
         /// Vật phẩm nhiệm vụ JX2 làm từ kỹ năng sống (Bánh Ngô, Linh Phù Chỉ, Chu Sa…): game chưa có kỹ năng sống nên bán ở Ngự Các khóa giá
@@ -184,6 +186,8 @@ namespace LacKiem.Data
             // Ngoại trang: gói VIP 600 xu, Khiêm Vũ 200 xu (ib.txt mục Kỳ Trân Các), rương hôn lễ 100 xu (mục Tình Duyên)
             [ThoiTrang.VIP_AH] = ThoiTrang.VIP_XU, [ThoiTrang.VIP_TKH] = ThoiTrang.VIP_XU, [ThoiTrang.VIP_TND] = ThoiTrang.VIP_XU,
             [ThoiTrang.KHIEM_VU] = ThoiTrang.KHIEM_VU_XU, [ThoiTrang.HL_Y] = ThoiTrang.HL_XU, [ThoiTrang.HL_TS] = ThoiTrang.HL_XU, [ThoiTrang.HL_CH] = ThoiTrang.HL_XU,
+            // Chân Võ Hồn Thạch 900 xu (ib.txt trang 1; cột TimeLimit 30 ngày bỏ vì món hàng của game chưa có hạn [Đ])
+            [ChanVoData.HON_THACH] = ChanVoData.HON_XU,
         };
         /// <summary>
         /// Các mục của Ngự Các theo thứ tự số mục của JX2 (catalog/rules/ngu_cac.tsv, cột ten_muc: 1 Lạc Viên … 8 Tình Duyên, 12 Thái Hoa), cộng
@@ -336,7 +340,9 @@ namespace LacKiem.Data
             // Kinh mạch: đan dược cho chân khí (Data/KinhMach.cs)
             || KinhMach.QiOf(id) > 0 || id == KinhMach.TU_LINH_HOAN
             // Túi mật tịch sư môn cao cấp (Data/MatTichNguon.cs)
-            || id == MatTichNguon.TUI;
+            || id == MatTichNguon.TUI
+            // Chân Võ Mật Tịch: Quán Thông Quyển thăng hoa cuốn đang mang, Chân Võ Thủ Ký chép sang Kỷ Yếu, Chân Võ Hồn Thạch cộng lịch luyện (Data/ChanVo.cs)
+            || id == ChanVoData.QUAN_THONG || id == ChanVoData.HON_THACH || id == ChanVoData.THU_KY;
         /// <summary>
         /// Món mở trang hành trang mở rộng thứ hai (vật phẩm 2/1/31527 "Mở rộng hành trang" của JX2: "Dùng xong sẽ mở trang hành trang mở rộng
         /// thứ hai"); tên, lời dẫn, tranh của agent thiết kế (Túi Không Đáy Lắm). Bán ở Ngự Các mục Thông Thiên cạnh món mở rộng rương
@@ -352,7 +358,7 @@ namespace LacKiem.Data
         /// </summary>
         public static string UseLine(string id, bool inShop)
         {
-            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id) ?? ThoiTrang.UseLine(id) ?? DanhVong.UseLine(id) ?? KimXa.UseLine(id) ?? SuKienThang.UseLine(id) ?? Gem.UseLine(id) ?? KinhMach.UseLine(id) ?? MatTichNguon.UseLine(id) ?? DungLuyen.UseLine(id); if (pouch != null) return pouch;
+            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id) ?? ThoiTrang.UseLine(id) ?? DanhVong.UseLine(id) ?? KimXa.UseLine(id) ?? SuKienThang.UseLine(id) ?? Gem.UseLine(id) ?? KinhMach.UseLine(id) ?? MatTichNguon.UseLine(id) ?? DungLuyen.UseLine(id) ?? ChanVoData.UseLine(id); if (pouch != null) return pouch;
             string hours = Js.Num(Economy.OFFLINE_PILL_SECONDS / 3600);
             if (id == Economy.PILL) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game.";
             if (id == Economy.PILL_DAI) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game, kinh nghiệm trong thời gian đó nhân " + Js.Num(Economy.OFFLINE_DAI_XP).Replace('.', ',') + ".";

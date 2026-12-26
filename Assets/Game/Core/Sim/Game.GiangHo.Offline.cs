@@ -147,12 +147,15 @@ namespace LacKiem.Sim
         public static bool OffShop(string id) => (Mix(Hash(id), 17) & 0xffff) / 65536.0 < OFF_SHOP_P;
 
         static List<string> offGoods;
-        /// <summary>Món Ngự Các chợ ủy thác bày được: mọi món Ngự Các đang bán (cả ngựa), trừ vật phẩm nhiệm vụ chỉ có ở Ngự Các khóa</summary>
+        /// <summary>
+        /// Món Ngự Các chợ ủy thác bày được: mọi món Ngự Các đang bán (cả ngựa), trừ vật phẩm nhiệm vụ chỉ có ở Ngự Các khóa và Chân Võ Hồn
+        /// Thạch (Data/ChanVo.cs, thêm sau; để hàng chợ, đấu giá của save cũ không đổi [Đ])
+        /// </summary>
         public static List<string> OffGoodsIds()
         {
             if (offGoods != null) return offGoods;
             offGoods = new List<string>();
-            foreach (var id in Shops.NGU_CAC_GOODS) if (Shops.LsTOf(id) > 0 && ItemLooks.Goods(id) != null && Array.IndexOf(Shops.NGU_CAC_QUEST, id) < 0) offGoods.Add(id);
+            foreach (var id in Shops.NGU_CAC_GOODS) if (Shops.LsTOf(id) > 0 && ItemLooks.Goods(id) != null && Array.IndexOf(Shops.NGU_CAC_QUEST, id) < 0 && id != ChanVoData.HON_THACH) offGoods.Add(id);
             return offGoods;
         }
 

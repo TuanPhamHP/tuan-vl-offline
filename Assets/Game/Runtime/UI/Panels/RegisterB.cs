@@ -20,6 +20,8 @@ namespace LacKiem.Runtime.UI
             h.Add(new HanhCuocPanel()); h.Add(new YqShopPanel());
             // Mật tịch vòng M3: Nhà Sưu Tầm Mật Tịch, nâng Chân Quyển ở tiệm danh vọng
             h.Add(new MatTichPanel());
+            // Chân Võ Mật Tịch: Trác Thiên Hành ở Tương Dương, khối Chân Võ ở tab Mật tịch (Data/ChanVo.cs)
+            h.Add(new ChanVoPanel());
             // Giang hồ 100 bot: danh sách người đang online (mở từ nút nhanh dưới ô chat)
             h.Add(new GiangHoPanel());
             // Sạp hàng của người chơi ảo (mở từ nút ngữ cảnh khi đứng gần sạp, hoặc từ bảng Giang hồ)

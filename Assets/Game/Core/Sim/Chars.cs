@@ -25,7 +25,7 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Phiên bản cấu trúc save. Đổi cấu trúc Char thì tăng SAVE_V và thêm bước migrate trong SaveFile.cs.</summary>
-        public const double SAVE_V = 25;
+        public const double SAVE_V = 26;
         /// <summary>
         /// Hành trang theo JX2 (chủ dự án chốt 23/12/2026): mỗi trang 5 × 6 = BAG_PAGE ô (ini update_c/4b7593bb hành trang, 0fd2045a mở rộng
         /// hành trang). Có sẵn trang chính và trang mở rộng thứ nhất (BAG_BASE ô); trang mở rộng thứ hai (+BAG_EXT) mở bằng món
@@ -81,7 +81,7 @@ namespace LacKiem.Sim
                 Stat = new CharStat { Kills = 0, Deaths = 0, Time = 0, Bosses = 0, BotTime = 0 }, Bot = bot, BotOn = false, Seen = seen ?? epoch, Clock = 0,
                 Epoch = epoch, Daily = new Daily { Day = 0, Deaths = 0, Tk = 0 }, Sumon = NewSumon(), Fame = 0, Merit = 0, MeritSpend = 0, Side = "", Plants = new List<PlantT>(),
                 Mounts = new List<string>(), Mount = "", Riding = false,
-                Books = new List<Book>(), BookOn = 0, BookPhu = 0, TuVi = 0, TuViT = 0, SamTieu = 0, SamDai = 0, LuyenKy = false,
+                Books = new List<Book>(), BookOn = 0, BookPhu = 0, TuVi = 0, TuViT = 0, SamTieu = 0, SamDai = 0, LuyenKy = false, LichLuyen = 0, KyYeu = new List<CvNote>(),
             };
         }
         /// <summary>Chỗ xuất phát của nhân vật mới: điểm vào của thành HOME (map JX2), hoặc điểm tới của Lạc Hà Trấn ở thế giới cũ</summary>
@@ -560,6 +560,8 @@ namespace LacKiem.Sim
                         (pk5 ??= new double[Skills.K_STATS.Length * 5])[st * 5 + JX2_ATTR[ai]] += e.Value * lv;
                     }
             }
+            // Chân Võ Mật Tịch (Chars.ChanVo.cs): tầng chỉ số của cuốn đang mang đã thăng hoa, chỉ khi đúng hệ phái lúc thăng hoa
+            ChanVoStats(c, p);
             // Ngự Mã Thuật khi cưỡi (state_horse_armor_add + state_horse_armor_add_lvl_enhance / 100 × bậc ngựa): cộng vào hộ giáp ngoại, nội công
             if (ride != null && c.Skills[MountRules.HORSE_SKILL] > 0 && Skills.SKILL[MountRules.HORSE_SKILL] is SkillDef hsk && Skills.InUse(hsk, c.Sect, c.Branch))
             { double ha = MountRules.HorseArmor(c.Skills[MountRules.HORSE_SKILL], ride.Tier); p.PArmor += ha; p.MArmor += ha; }

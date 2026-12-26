@@ -290,6 +290,10 @@ namespace LacKiem.Sim
         public double SamTieu, SamDai;
         /// <summary>Luyện kỹ: mỗi cấp tốn gấp đôi, mọi bậc +1 (nút trong tab Mật tịch)</summary>
         public bool LuyenKy;
+        /// <summary>Lịch luyện (task 3409 của server, save bản 26): điểm để luyện tầng Chân Võ, đổi từ tu vi 300:1, giữ tối đa ChanVo.LL_MAX</summary>
+        public double LichLuyen;
+        /// <summary>Kỷ Yếu Chân Võ đang giữ (save bản 26, Game.ChanVo.cs); không chiếm ô hành trang [Đ]</summary>
+        public List<CvNote> KyYeu;
         /// <summary>Giang hồ 100 người chơi ảo (save bản 23); null là chưa dựng, Game dựng khi bật GhOn</summary>
         public GhWorld Gh;
         /// <summary>PK (giang hồ vòng 6, save bản 23); null là chưa có, Game dựng khi cần</summary>

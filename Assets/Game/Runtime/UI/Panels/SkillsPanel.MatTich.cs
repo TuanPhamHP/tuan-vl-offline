@@ -103,6 +103,8 @@ namespace LacKiem.Runtime.UI
                 }
                 var off = Btn("Cất sách", () => { g.BookOff(); Host.Refresh(); }, "#3a2a1a", 13); off.style.marginTop = 8; off.style.alignSelf = Align.FlexStart; box.Add(off);
             }
+            // Chân Võ Mật Tịch (SkillsPanel.ChanVo.cs): tám tầng của cuốn đang mang đã thăng hoa, hay lời nhắc thăng hoa khi cuốn đủ điều kiện
+            ChanVoBlock(g, b, left);
 
             /* ----- Ô mật tịch phụ: sách trấn phái 0,112 (Data/TranPhai.cs) ----- */
             var pb = g.BookPhuWorn; var pd = pb == null ? null : Jx2Books.Book(pb.N);

@@ -31,6 +31,31 @@ namespace LacKiem.Core
         public List<double> T;
         public double A, Q, Thanh, Pg;
         public List<double> Jue;
+        /// <summary>Chân Võ Bảo Điển gắn khi thăng hoa bằng Quán Thông Quyển (save bản 26, Data/ChanVo.cs); null là cuốn chưa thăng hoa</summary>
+        public ChanVo Cv;
+    }
+
+    /// <summary>
+    /// Chân Võ Bảo Điển trên một cuốn đã thăng hoa (subdata BookAppendix 65537 của server, chan-vo.md mục 2.2): AppendixID theo hệ phái người
+    /// chơi lúc thăng hoa (1–22), hệ phái đó (Route), cấp tám tầng L (0 là chưa luyện), bộ đếm trượt bảy tầng F, tầng đang nạp điểm và số điểm
+    /// lịch luyện đã nạp cho lần gieo tới (giữ khi đứng dậy như D+0x5C của server)
+    /// </summary>
+    public class ChanVo
+    {
+        public double App, Route;
+        public List<double> L;
+        public List<double> F;
+        public double Layer, Pts;
+    }
+
+    /// <summary>
+    /// Kỷ Yếu Chân Võ 2/114/121–142 (save bản 26): sinh khi dùng Chân Võ Thủ Ký, mang toàn bộ Chân Võ của cuốn ghi sang (item_zhenwushouji.lua);
+    /// Id riêng, mã Kỷ Yếu Ky theo hệ phái của cuốn (ChanVoData.KyOf), Chân Võ đã chép
+    /// </summary>
+    public class CvNote
+    {
+        public double Id, Ky;
+        public ChanVo Cv;
     }
 
     public class Affix

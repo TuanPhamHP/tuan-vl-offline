@@ -134,6 +134,8 @@ namespace LacKiem.Sim
             jueMods.Clear(); jueProcs.Clear(); juePierce = 0; jueMount = 0;
             // Dòng bộ Thương Hải Châu riêng của lưu phái (Game.ThuongHai.cs) chỉnh chiêu như yếu quyết, có cả khi không mang sách
             PearlMods();
+            // Tầng 4–6 của Chân Võ Mật Tịch (Game.ChanVo.cs) chỉnh chiêu như yếu quyết, có cả khi cuốn chưa khảm yếu quyết nào
+            CvMods();
             var b = BookWorn; if (b == null || !Jx2Books.Loaded || b.Jue == null) return;
             var st = Player.St; var c = C; double atkP = 0;
             // Yếu quyết gắn cùng hiệu ứng vào chiêu cha và chiêu con (đạn) mà game gộp làm một chiêu: chỉ tính một lần

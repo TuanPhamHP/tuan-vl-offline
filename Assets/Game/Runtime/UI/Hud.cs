@@ -1056,6 +1056,11 @@ namespace LacKiem.Runtime
                         Say(MatTichNguon.SAY);
                         sh.Svc("Đổi mật tịch", () => { CloseNpc(); MatTichPanel.Scope = MatTichNguon.S_NST; Panels?.Open(MatTichNguon.ROLE); }, "doi");
                         break;
+                    // Chân Võ Mật Tịch: Trác Thiên Hành ở Tương Dương tách Chân Quyển, đổi Tinh Hoa, thăng hoa, luyện tầng (Data/ChanVo.cs)
+                    case ChanVoData.ROLE:
+                        Say(ChanVoData.SAY);
+                        sh.Svc("Chân Võ Mật Tịch", () => { CloseNpc(); Panels?.Open(ChanVoData.ROLE); }, "doi");
+                        break;
                     case Folk.ROLE:
                         Say(Folk.NPC_SAY);
                         sh.Svc("Chơi trò dân gian", () => { CloseNpc(); Panels?.Open(Folk.ROLE); });

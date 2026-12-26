@@ -286,6 +286,27 @@ namespace LacKiem.Save
         static void V23to24(JObject c) { c["pearls"] = new JObject(); c["pearlBag"] = new JArray(); c["v"] = 24.0; }
         /// <summary>Bản 25 thêm thể lực đang có (Char.Stamina); save cũ chưa có thì đầy</summary>
         static void V24to25(JObject c) { c.Remove("stamina"); c["v"] = 25.0; }
+        /// <summary>Bản 26: Chân Võ Mật Tịch (Data/ChanVo.cs). Sách cũ chưa thăng hoa (không có Book.Cv), lịch luyện bằng 0, chưa có Kỷ Yếu</summary>
+        static void V25to26(JObject c) { c["lichLuyen"] = 0.0; c["kyYeu"] = new JArray(); c["v"] = 26.0; }
+        /// <summary>
+        /// Chân Võ trên một cuốn (bản 26): không phải object, AppendixID lạ, cấp tám tầng không phải mảng 8 số thì bỏ (cuốn thành chưa thăng hoa);
+        /// cấp kẹp vào khoảng của tầng, bộ đếm trượt thiếu hay dị dạng về 0, tầng đang nạp lạ về 0
+        /// </summary>
+        static void FixCv(JObject o)
+        {
+            if (Nullish(o["cv"])) { o.Remove("cv"); return; }
+            var cv = o["cv"] as JObject; var app = cv == null || !IsNum(cv["app"]) ? null : LacKiem.Data.ChanVoData.App((int)cv["app"].Value<double>());
+            bool eight(JToken x) { if (!(x is JArray a) || a.Count != LacKiem.Data.ChanVoData.LAYERS) return false; foreach (var v in a) if (!IsNum(v)) return false; return true; }
+            if (app == null || !eight(cv["l"])) { o.Remove("cv"); return; }
+            var l = (JArray)cv["l"];
+            for (int i = 0; i < l.Count; i++) { double v = l[i].Value<double>(); l[i] = double.IsNaN(v) || v <= 0 ? 0.0 : Math.Min(app.L[i].Hi, Math.Floor(v)); }
+            var f = new JArray(); var of = cv["f"] as JArray;
+            for (int i = 0; i < LacKiem.Data.ChanVoData.TRAIN; i++) { double v = of != null && i < of.Count && IsNum(of[i]) ? of[i].Value<double>() : 0; f.Add(double.IsNaN(v) || v < 0 ? 0.0 : Math.Floor(v)); }
+            cv["f"] = f;
+            if (!IsNum(cv["route"])) cv["route"] = (double)app.Route;
+            { double v = IsNum(cv["layer"]) ? cv["layer"].Value<double>() : 0; cv["layer"] = v >= 1 && v <= LacKiem.Data.ChanVoData.TRAIN ? Math.Floor(v) : 0.0; }
+            { double v = IsNum(cv["pts"]) ? cv["pts"].Value<double>() : 0; cv["pts"] = double.IsNaN(v) || v < 0 ? 0.0 : Math.Floor(v); }
+        }
         /// <summary>Hồ sơ giang hồ dị dạng thì bỏ cả (Game dựng lại); bỏ bot thiếu id hay số không hợp lệ, bot trùng id giữ cái đầu</summary>
         /// <summary>
         /// PK dị dạng thì bỏ (Game dựng lại ở Luyện công); bỏ cừu nhân không phải chuỗi. Chế độ "chien" của bản trước luật JX2 (24/12/2026) đổi
@@ -403,10 +424,25 @@ namespace LacKiem.Save
                     if (!four(o["s"]) || !four(o["t"])) continue;
                     foreach (var k in new[] { "pts", "a", "q", "thanh", "pg" }) if (!IsNum(o[k])) o[k] = 0.0;
                     var jl = new JArray(); if (o["jue"] is JArray ja) foreach (var v in ja) if (IsNum(v)) jl.Add(v);
-                    o["jue"] = jl; keep.Add(o);
+                    o["jue"] = jl; FixCv(o); keep.Add(o);
                 }
             c["books"] = keep;
             foreach (var k in new[] { "bookOn", "tuVi", "tuViT", "samTieu", "samDai" }) if (Nullish(c[k]) || !(c[k].Type == JTokenType.Integer || c[k].Type == JTokenType.Float)) c[k] = 0.0;
+            // Lịch luyện (bản 26): không phải số hay âm thì về 0
+            { var t = c["lichLuyen"]; double v = IsNum(t) ? t.Value<double>() : 0; c["lichLuyen"] = double.IsNaN(v) || double.IsInfinity(v) || v < 0 ? 0.0 : v; }
+            // Kỷ Yếu Chân Võ (bản 26): không phải mảng thì rỗng; bỏ Kỷ Yếu thiếu id, mã lạ hay Chân Võ dị dạng
+            {
+                var keepKy = new JArray();
+                if (c["kyYeu"] is JArray ka)
+                    foreach (var t in ka)
+                    {
+                        if (!(t is JObject o) || !IsNum(o["id"]) || !IsNum(o["ky"])) continue;
+                        double ky = o["ky"].Value<double>(); if (ky < LacKiem.Data.ChanVoData.KY_FIRST || ky > LacKiem.Data.ChanVoData.KY_LAST) continue;
+                        FixCv(o); if (o["cv"] == null) continue;
+                        keepKy.Add(o);
+                    }
+                c["kyYeu"] = keepKy;
+            }
             if (c["luyenKy"]?.Type != JTokenType.Boolean) c["luyenKy"] = false;
         }
         static void AddMounts(JObject c) { c["mounts"] = new JArray(); c["mount"] = ""; c["riding"] = false; }
@@ -671,6 +707,7 @@ namespace LacKiem.Save
                 if (Num(c["v"]) < 23) V22to23(c);
                 if (Num(c["v"]) < 24) V23to24(c);
                 if (Num(c["v"]) < 25) V24to25(c);
+                if (Num(c["v"]) < 26) V25to26(c);
                 // Bù trường thiếu cho save đang ở bản mới nhất nhưng thiếu dữ liệu
                 var bot = (JObject)Json.ParseTree(Json.Stringify(BotConfig.DefaultBot()));
                 if (c["bot"] is JObject ob) foreach (var p in ob.Properties()) bot[p.Name] = p.Value.DeepClone();
