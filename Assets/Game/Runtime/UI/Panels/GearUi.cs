@@ -640,7 +640,8 @@ namespace LacKiem.Runtime.UI
             void Chip(string k, string v, string col)
             {
                 var e = Row(); Bg(e, Theme.BG2); Bd(e, Theme.Col(Theme.LINE)); Radius(e, 2); Pad(e, 8, 3); e.style.marginRight = 6; e.style.marginBottom = 3;
-                e.Add(Lbl(k + "  ", 11, Theme.TX3)); e.Add(Lbl(v, 13, col, true)); r.Add(e);
+                // Khoảng cách bằng lề: UI Toolkit bỏ dấu cách cuối nhãn (từng hiện "Tiền19", như ghi chú ở Purse)
+                var kl = Lbl(k, 11, Theme.TX3); kl.style.marginRight = 5; e.Add(kl); e.Add(Lbl(v, 13, col, true)); r.Add(e);
             }
             Chip("Tiền", Fmt.Money(c.Money), Theme.BON);
             Chip("Tinh thiết", Fmt.Num(c.Iron), Theme.TX2);

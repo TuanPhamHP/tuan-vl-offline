@@ -18,6 +18,8 @@ namespace LacKiem.Runtime.UI
     public sealed partial class SkillsPanel
     {
         Label tuViLbl, ptsLbl, medLbl; VisualElement ptsFill; Button medBtn;
+        /// <summary>Công cụ chụp (DevShot "mattich_list"): tab Mật tịch mở ra thì cuộn tới danh sách sách trong hành trang</summary>
+        public static bool DevList;
         /// <summary>Nút Tháo, Xóa đang chờ bấm lần hai (hỏi lại một lần): "tháo:0", "xóa:1"…</summary>
         static string armed; static float armedT;
 
@@ -234,6 +236,8 @@ namespace LacKiem.Runtime.UI
                 if (why != null) bl.Add(UiB.Note(why, 11, UiB.Bad));
             }
             if (other == 0) bl.Add(UiB.Note("Không có cuốn nào khác.", 12));
+            // Công cụ chụp ("mattich_list"): cuộn tới danh sách sách trong hành trang
+            if (DevList) { var sv = scroll; sv.schedule.Execute(() => sv.ScrollTo(bl)).StartingIn(100); }
 
             BookFrame(g);
             UiB.Restore(scroll, keep);

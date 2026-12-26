@@ -236,7 +236,7 @@ Mỗi vòng xong thì commit, push. Không build web, không deploy. Mọi dotne
 | M5, **xong** 27/12 (mục 9.3) | Giao diện: khối "Hiệu quả vĩnh viễn", bậc sách, chiêu chung route 0 trên bảng Võ công và bộ chiêu, bảng NPC đổi làm lại có chọn cuốn nộp; auto mang sách, dùng chiêu mật tịch | 4 test mới trong `MatTichTests`; sim 7 giờ giống từng byte; DevShot |
 | M6 | Sim 64 giờ, so mốc | Mốc CLAUDE.md |
 | Sau | Chân Võ Mật Tịch: tách sách, Tinh Hoa, Quán Thông, Thủ Ký, lịch luyện, 8 tầng (`chan-vo.md`) | Ngoài phạm vi chủ dự án nêu, làm khi còn thời gian |
-| Chờ Unity | Nhập lại bảng hiệu ứng: `python3 -I Tools/Jx2Gen/gen_fx.py` rồi `Jx2FxImport` trong Unity (mục 9.1) | Chạy khi RAM cho phép, theo luật đếm Unity |
+| Nhập hiệu ứng, **xong** 27/12 ở vòng M5 (mục 9.3) | Nhập lại bảng hiệu ứng: `python3 -I Tools/Jx2Gen/gen_fx.py` rồi `Jx2FxImport` trong Unity (mục 9.1) | 480 hiệu ứng, 2.902 phần tử, 660 dòng nối, 13 gói |
 
 ### 9.1 Vòng M1: chiêu mật tịch mọi bậc
 
@@ -302,6 +302,8 @@ Làm trong commit "Mật tịch đầy đủ vòng M1, M2" ngày 27/12/2026.
   - Sim mang Chân Quyển nhiều thành, cấp cao hơn, rồi Chân Quyển cao cấp dù chưa có thành, rồi Bí Điển khi đủ cấp 90; auto trong game không mang.
   - Auto bật Tu La Công khi đánh hình nhân.
 - **Sim 7 giờ** chạy trước và sau trên cùng gốc e87f822, ra giống từng byte trừ cột thời gian chạy thật. Lý do là trong 7 giờ nhân vật chưa tới cấp nhận sách, và sách nhận được có 0 thành vì auto không tọa thiền.
+- **Nhập lại hiệu ứng chiêu** (dòng "Chờ Unity" cũ của bảng mục 9): `gen_fx.py` ghi thẳng `~/personal/jx2-assets/fx_unity` (660 dòng nối, 480 hiệu ứng, như số M1 đo bằng `FX_OUT`), rồi `unity-bw.sh 1800 -quit -executeMethod LacKiem.EditorTools.Jx2FxImport.Import` ở LacKiem-b ra 480 hiệu ứng, 2.902 phần tử, 581 atlas, 318 lưới, 13 gói. Kết quả đã chép về cây chung (`Assets/Game/Art/Jx2/fx/`, `Jx2FxTable.asset`, đều nằm ngoài git). Mọi dòng nối cũ (537) vẫn trỏ đúng tệp `.3e` cũ. Bản sao trước khi nhập ở `~/personal/lackiem-scratch-backup/fx-27-12/`.
+  - **Bẫy:** tệp `.fxt` ghi đường dẫn tuyệt đối tới atlas, nên bảng sinh bằng `FX_OUT` chỉ dùng để so, không chép sang `fx_unity` được. Lần nhập đầu dùng bảng chép như vậy đã ra 0 phần tử, phải sinh lại tại chỗ rồi nhập lại.
 - **DevShot** (`DevShot.cs`, `Game.TestBookTiers`): cảnh `mattich_cq` là tab Mật tịch có mỗi bậc một cuốn và đang mang Chân Quyển 4 thành; cảnh `skills_mt` là tab Võ công chọn sẵn chiêu chủ động của cuốn; cảnh `nhasuutam+` là bảng đổi có sáu cuốn sơ cấp, trong đó một cuốn đã khảm yếu quyết.
 
 ### 9.4 Vòng M4: cơ chế chiêu chung route 0

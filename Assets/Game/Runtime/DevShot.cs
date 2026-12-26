@@ -615,15 +615,6 @@ namespace LacKiem.Runtime
                     if ((bags && pid == "bag") || pouchShot != null) { g.TestPouches(6); LacKiem.Runtime.UI.BagPanel.DevGoods = "tui_yq_daogia_3"; }
                     // "mattich": tab Mật tịch của bảng Võ công với một cuốn sư môn đã luyện vài cấp, yếu quyết, Tu Chân, Nhân sâm (Game.TestBooks)
                     if (pid == "mattich") { g.TestBooks(); LacKiem.Runtime.UI.SkillsPanel.DevTab = 1; pid = "skills"; }
-                    // Mật tịch đầy đủ vòng M5 (Game.TestBookTiers: mỗi bậc một cuốn, mang Chân Quyển 4 thành): "mattich_cq" là tab Mật tịch với
-                    // danh sách sách nhóm theo bậc, "skills_mt" là tab Võ công chọn sẵn chiêu chủ động của cuốn (khối Hiệu quả vĩnh viễn)
-                    if (pid == "mattich_cq" || pid == "skills_mt")
-                    {
-                        var wb = g.BookWorn;
-                        if (wb == null || LacKiem.Data.Jx2Books.Book(wb.N)?.Grp != "chan") { var bact = g.TestBookTiers(); if (bact != null) LacKiem.Runtime.UI.SkillsPanel.Focus(bact); }
-                        else { var bsk = g.BookSkills.Find(x => x.Kind != "passive"); if (bsk != null) LacKiem.Runtime.UI.SkillsPanel.Focus(bsk.Id); }
-                        LacKiem.Runtime.UI.SkillsPanel.DevTab = pid == "mattich_cq" ? 1 : 0; pid = "skills";
-                    }
                     // "nhasuutam+": bảng đổi của Nhà Sưu Tầm Mật Tịch có sẵn sáu cuốn sơ cấp của nhánh (một cuốn đã khảm yếu quyết), Thiên Môn
                     // Kim Lệnh, Mảnh Mật Tịch và tiền, để soi danh sách chọn cuốn nộp; "nhasuutam" là bảng như đang có
                     if (pid == MatTichNguon.ROLE && pick && Jx2Books.Loaded)
@@ -634,6 +625,14 @@ namespace LacKiem.Runtime
                         var jq = Jx2Books.JUES.Find(x => x.Branch == g.C.Branch && x.Cls == "pho"); var b5 = so.Count > 0 ? g.C.Books[g.C.Books.Count - 1] : null;
                         if (jq != null && b5 != null && b5.Pg >= 1) b5.Jue.Add(jq.Id);
                         g.C.Mats[TrangBiBo.KIM] = 3; g.C.Mats[WorldBoss.MANH_MAT_TICH] = 20; g.C.Money = Math.Max(g.C.Money, 2e7); g.Rev++;
+                        // Đường đổi chỉ bấm được ở Phụng Tường phủ: thần hành tới đó, và cuộn bảng tới đường đổi 5 cuốn sơ cấp (danh sách chọn cuốn)
+                        string nm = MatTichNguon.NPC_MAP;
+                        if (g.Map.Def.Id != nm)
+                        {
+                            if (g.Travel(nm)) { float tw = Time.realtimeSinceStartup; while ((g.Channel != null || g.Map.Def.Id != nm) && Time.realtimeSinceStartup - tw < 20) yield return null; }
+                            else Debug.Log($"[LK hud] không thần hành được tới {nm}: có map {World.MAP.Has(nm)}, mở {World.Open(nm)}, chết {g.Dead}");
+                        }
+                        LacKiem.Runtime.UI.MatTichPanel.DevScroll = "trung_5so";
                     }
                     if (pid == "bag" && bulkShot) { g.TestKit(); LacKiem.Runtime.UI.BagPanel.DevBulk = 2; }
                     if (pid == "bag" && pick) { if (hudKit != null) g.TestKitTiers(KitTiers(hudKit)); else g.TestKit(); LacKiem.Runtime.UI.BagPanel.DevPickFirst = true; }
@@ -654,6 +653,16 @@ namespace LacKiem.Runtime
                     if (shotTag != null) pid = KxSeed(g, shotTag, pick);
                     // "char_tab_<tab>" (attr, stat, pts, vs, tt): bảng Nhân vật dạng tờ mở sẵn tab đó ở khu còn lại
                     if (pid.StartsWith("char_tab_", StringComparison.Ordinal)) { shotTag = pid; LacKiem.Runtime.UI.CharPanel.DevTab = pid.Substring(9); pid = "char"; }
+                    // Mật tịch đầy đủ vòng M5 (Game.TestBookTiers: mỗi bậc một cuốn, mang Chân Quyển 4 thành): "mattich_cq" là tab Mật tịch với
+                    // danh sách sách nhóm theo bậc, "skills_mt" là tab Võ công chọn sẵn chiêu chủ động của cuốn (khối Hiệu quả vĩnh viễn), "mattich_list" là tab Mật tịch cuộn tới danh sách sách
+                    LacKiem.Runtime.UI.SkillsPanel.DevList = pid == "mattich_list"; if (pid == "mattich_list") pid = "mattich_cq";
+                    if (pid == "mattich_cq" || pid == "skills_mt")
+                    {
+                        var wb = g.BookWorn;
+                        if (wb == null || LacKiem.Data.Jx2Books.Book(wb.N)?.Grp != "chan") { var bact = g.TestBookTiers(); if (bact != null) LacKiem.Runtime.UI.SkillsPanel.Focus(bact); }
+                        else { var bsk = g.BookSkills.Find(x => x.Kind != "passive"); if (bsk != null) LacKiem.Runtime.UI.SkillsPanel.Focus(bsk.Id); }
+                        LacKiem.Runtime.UI.SkillsPanel.DevTab = pid == "mattich_cq" ? 1 : 0; shotTag = LacKiem.Runtime.UI.SkillsPanel.DevList ? "mattich_list" : pid; pid = "skills";
+                    }
                     // Thời trang (TtSeed): "char_tt", "char_tt+" mặc ba ngoại trang; "bag_tt" Túi đồ có ngoại trang hạn 7 ngày ở ô đầu
                     if (pid == "char_tt" || pid == "bag_tt") { shotTag = pid; pid = TtSeed(g, shotTag, pick); }
                     // "tuao": bảng Tủ áo có 3.000 Điểm Tiếu Y, sáu món đã lưu, vài uẩn linh; "+" mở thẻ Uẩn Linh. "tuao_<thẻ>" (ban, co, thu, ngua,

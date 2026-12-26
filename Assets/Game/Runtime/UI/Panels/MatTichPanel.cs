@@ -30,6 +30,8 @@ namespace LacKiem.Runtime.UI
         static readonly Dictionary<string, List<double>> picks = new Dictionary<string, List<double>>();
 
         public override void OnOpen(Game g) { lastGot.Clear(); picks.Clear(); }
+        /// <summary>Công cụ chụp (DevShot "nhasuutam+"): bảng mở ra thì cuộn tới thẻ của đường đổi này</summary>
+        public static string DevScroll;
 
         static VisualElement Icon(Texture2D t, float size)
         {
@@ -82,7 +84,8 @@ namespace LacKiem.Runtime.UI
                 bool isGoods = t.OutGoods != null;
                 if (!isGoods && !books) { books = true; scroll.Add(GearUi.SecHead(Scope == MatTichNguon.S_NST ? "Đổi mật tịch" : "Nâng cấp mật tịch")); }
                 if (isGoods && !goods) { goods = true; scroll.Add(GearUi.SecHead("Mảnh mật tịch")); }
-                scroll.Add(Card(g, t));
+                var card = Card(g, t); scroll.Add(card);
+                if (DevScroll == t.Id) scroll.schedule.Execute(() => scroll.ScrollTo(card)).StartingIn(100);
             }
 
             if (lastGot.Count > 0)
