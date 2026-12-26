@@ -107,7 +107,7 @@ Kích thước tính trên tờ 1920 × 886 của mockup; game co theo tỉ lệ
 - Nút đánh thường: `vong_nut_danh` 186 ở góc, icon tròn trong lòng (icon của chiêu đánh thường theo phái, thiếu thì `danh_thuong`).
 - Chiêu: vòng tròn icon 84 dưới `vien_chieu` 96, xếp trên hai cung quanh nút đánh (cung trong bán kính 170, cung ngoài 290 tính từ tâm nút đánh). Tầng chiêu ở góc dưới phải chữ `#ffe9b8` cỡ 16. Đang hồi chiêu: phủ quạt tối 62% quay theo thời gian, số giây giữa nút cỡ 24.
 - Auto: nút icon trên cung, phía trên phải cụm; đang bật thì đế sáng viền vàng. Khóa mục tiêu: nút nhỏ hơn (đế 64) ngay trên Auto.
-- Ô bình máu: đế chung 84 với tranh bình đang chọn, số lượng góc dưới phải, đặt bên trái cung ngoài.
+- Ô bình máu: đế chung 84 với tranh bình đang chọn, số lượng góc dưới phải, đặt bên trái cung ngoài. Màn cảm ứng đổi từ 26/12/2026: xem mục 5.
 - Bốn nút bộ chiêu 1 đến 4: tròn 28 dưới cụm, đang chọn thì viền `#ffd75a`, nền `#5a3a12`.
 - `may_goc` sau cụm chiêu ở góc dưới phải, không nhận chạm.
 
@@ -121,7 +121,7 @@ Kích thước tính trên tờ 1920 × 886 của mockup; game co theo tỉ lệ
 ## 4. Màn dọc và máy tính
 
 - Máy tính (chuột, bàn phím): cùng bố cục; nhãn phím tắt nhỏ ở góc nút như hiện nay.
-- Màn dọc (thiết kế lại 26/12/2026): mọi icon ẩn sau nút ☰, mặc định thu gọn, mở ra không có nền; bảng theo dõi có tab Tổ đội và mặc định còn một dòng, chat thu một dòng. Bảng xếp chỗ đầy đủ ở [to-doi.md](to-doi.md) mục 3, áp cả cho chỗ đè nhau ở màn ngang. Cụm chiêu thu nhỏ 85% như cũ.
+- Màn dọc (thiết kế lại 26/12/2026): mọi icon ẩn sau nút ☰, mặc định thu gọn, mở ra không có nền; bảng theo dõi có tab Tổ đội và mặc định còn một dòng. Màn cảm ứng dọc và ngang: hai ô bình nằm trên cung ngoài cùng của cụm chiêu, joystick to hơn 10%, bỏ khung chat thay bằng icon chat mở bảng Trò Chuyện toàn màn hình. Bảng xếp chỗ đầy đủ ở [to-doi.md](to-doi.md) mục 3, 3b, 3c, áp cả cho chỗ đè nhau ở màn ngang. Cụm chiêu thu nhỏ 85% như cũ.
 
 ## 5. Nguồn tranh
 

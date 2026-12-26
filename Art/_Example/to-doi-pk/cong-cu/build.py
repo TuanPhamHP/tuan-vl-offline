@@ -5,6 +5,7 @@ S={k:f'{H}Hud/{k}.png' for k in 'tieu_the_gioi phuc_loi loi_dai linh_phuong cho 
 S|={k:f'{E}hud/icon/{k}.png' for k in 'pk_luyen pk_chien1 pk_chien2 pk_chien3 pk_dosat to_doi'.split()}
 S|={k:f'{E}the-gioi/tranh/{k}.png' for k in 'boss tang_kiem pb_vkt pb_dhc pb_tnt pb_ls pb_yenvan'.split()}
 S|={'de':E+'hud/ui/de_icon.png','huy':E+'hud/ui/huy_hieu_cap.png','khung':E+'hud/ui/khung_chan_dung.png','goc':E+'hud/ui/goc_may.png','nut':E+'phuc-loi/ui/nut_vang.png','ngang':'/tmp/td/ngang.jpg','doc':'/tmp/td/doc.jpg','vc':H+'Skills/dg_batquai.png','kc':H+'Skills/dg_batquai.png'}
+S|={'hp':R+'Assets/Game/Art/Items/Pack/hp2_s.png','mp':R+'Assets/Game/Art/Items/Pack/mp2_s.png'}
 o={}
 import os,glob
 if not os.path.exists(S['vc']): S['vc']=sorted(glob.glob(H+'Skills/dg*.png'))[0]

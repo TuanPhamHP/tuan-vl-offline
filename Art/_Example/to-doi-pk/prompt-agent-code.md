@@ -2,12 +2,12 @@
 
 Repo Unity `tuan-vl-offline`. Kéo `main` về, chạy `git lfs pull`, rồi đọc:
 
-- `docs/thiet-ke/giao-dien/to-doi.md` (HUD và bảng Tổ Đội)
+- `docs/thiet-ke/giao-dien/to-doi.md` (HUD, bảng Trò Chuyện, bảng Tổ Đội)
 - `docs/thiet-ke/giao-dien/chien-dau-pk.md` (bảng PK, icon)
 - `docs/thiet-ke/giao-dien/the-gioi.md` mục 7 và 8b (tranh đầu, lời dẫn phó bản)
 - Mockup: `Art/_Example/to-doi-pk/mockup/*.jpg`, `Art/_Example/the-gioi/mockup/pho-ban.jpg`
 
-Lập kế hoạch ngắn chờ duyệt, rồi làm theo bốn đợt, mỗi đợt một commit. Không đổi luật, số liệu. Chỗ nào phải lệch thiết kế thì báo lại. Số trong mockup là ví dụ, mọi số trong giao diện đọc từ dữ liệu.
+Lập kế hoạch ngắn chờ duyệt, rồi làm theo các đợt dưới đây, mỗi đợt một commit. Không đổi luật, số liệu. Chỗ nào phải lệch thiết kế thì báo lại. Số trong mockup là ví dụ, mọi số trong giao diện đọc từ dữ liệu.
 
 ## Đợt 1. Tranh đầu năm phó bản
 
@@ -20,15 +20,25 @@ Lập kế hoạch ngắn chờ duyệt, rồi làm theo bốn đợt, mỗi đ�
 1. Bỏ `partyBox` nổi trong `HudParty.cs`. Thêm tab "Tổ đội {n}" vào bảng theo dõi (cạnh Nhiệm vụ, Truy nã) và dải thu gọn ở hai tab kia, theo `to-doi.md` mục 2.
 2. `HudLayout.cs`, `Layout()`: xếp lại theo bảng ở mục 3. Màn dọc: mặc định không hiện icon nào, nút ☰ (có chấm đỏ gộp) hiện 11 icon 6 cột nổi thẳng trên khung chơi, không nền, không viền; lúc mở thì ẩn bảng theo dõi; bấm ra ngoài hoặc chọn icon thì thu lại; bảng theo dõi mặc định thu còn một dòng và dải đội; minimap 90 × 78 điểm CSS; khung mục tiêu cạnh nút ☰. Màn ngang: thêm nút ☰ cạnh minimap để thu gọn hàng 7 icon, mặc định mở, nhớ lựa chọn. Tính vị trí từ chiều cao thật của phần đứng trên, không đặt cứng phần trăm.
 3. Hộp boss thế giới (`HudWorldBoss`), boss sư môn (`HudBossSuMon`), phó bản (`HudDungeon` và các hộp dùng chung `dunBox`), chiến trường: ở màn dọc xếp chồng thành một cột dưới bảng theo dõi.
-4. Dòng trạng thái auto (`PlaceBotTxt`) thành phần tử đầu của khung chat. Màn dọc chat mặc định thu còn một dòng và ô nhập.
-5. HUD luôn vẽ dưới bảng đang mở.
+4. HUD luôn vẽ dưới bảng đang mở.
+
+## Đợt 2b. Phần dưới màn cảm ứng và bảng Trò Chuyện
+
+Theo `to-doi.md` mục 3b, 3c. Chỉ áp cho màn cảm ứng (dọc và ngang); máy tính giữ như cũ.
+
+1. `qHp`, `qMp` rời chỗ cũ (`quick`), đặt theo góc và bán kính ở mục 3b, cùng tâm với cụm chiêu, tính cùng chỗ với nút khinh công trong `Layout()` để co giãn theo cụm. Chạm, giữ, viền phẩm cấp, số lượng giữ nguyên.
+2. Joystick (`stickBase` và núm) nhân 1,1, kèm bán kính kéo và vùng chạm. Giữ mép trái, mép dưới.
+3. Không hiện `logWrap` (gồm `chatBar`, `chatChips`, `emoBox`, `logLine`). Hai thứ đang sống nhờ `logWrap` phải dời ra trước: `castBox` (`HudCast.cs` chèn vào đầu `logWrap`) ra giữa màn dưới chân nhân vật, `botTxt` (`PlaceBotTxt` đo chiều cao `logWrap`) sang cạnh icon chat. `ChatFrame` vẫn phải chạy để có Toast hỏi mua.
+4. Icon chat: tranh `tro_chuyen` (tệp có sẵn ở `Icons/Hud`), đế `de_icon`, bấm gọi `OpenChat()`. Số tin Mật chưa đọc: chưa thấy có bộ đếm trong code, nếu đúng vậy thì đếm ở phía giao diện, không ghi vào save.
+5. `ChatPanel.cs`: thêm cách bày toàn màn hình dọc và ngang theo mục 3c, dùng lại phần lọc tab, hỏi mua, kênh, biểu cảm đang có. Chuyển `CHIPS` từ `HudChat.cs` ra chỗ dùng chung cho cả hai nơi.
+6. Bàn phím ảo: hàng nhập đứng trên bàn phím ở cả bản web trên iPhone (Safari và bản cài PWA). Chỗ này chưa kiểm được ở thiết kế, làm xong báo lại kết quả trên máy thật.
 
 ## Đợt 3. Bảng Tổ Đội
 
 1. Bảng mới ba tab theo `to-doi.md` mục 4, dùng lại khung, tab, nút vàng của bảng Thế Giới.
 2. Lõi (`Game.Party.cs`): cần lệnh công khai để kích một đồng đội theo id Actor (hiện `Kick(name)` là private) và để mời một người khi giang hồ đang tắt (hiện `Invite` private, `GhInvite` chỉ chạy khi giang hồ bật). Giao diện chỉ gọi lệnh công khai. Giải tán dùng `Disband()`, lập nhanh dùng `FormParty(n, dest, tier)`; đã có đội thì gọi thêm chứ không thay người cũ, nếu `FormParty` không làm vậy thì báo lại trước khi sửa.
 3. Lý do không mời được lấy theo cùng điều kiện với `GhInviteWhy`, rút thành nhãn ngắn ở mục 4b.
-4. Chip "Lập đội" ở chat và nút "Mời đội" ở bảng Hảo hữu giữ nguyên; chip mở bảng ở tab Lập nhanh.
+4. Chip "Lập đội" ở lệnh nhanh và nút "Mời đội" ở bảng Hảo hữu giữ nguyên; chip mở bảng ở tab Lập nhanh.
 5. Thêm test cho kích đúng người và cho lập nhanh khi đã có đội.
 
 ## Đợt 4. Bảng Chiến Đấu
@@ -39,7 +49,7 @@ Lập kế hoạch ngắn chờ duyệt, rồi làm theo bốn đợt, mỗi đ�
 ## Kiểm tra
 
 - Build không lỗi, test xanh. Không đụng combat nên không cần chạy lại mốc sim, trừ khi đợt 3 đổi `FormParty`.
-- DevShot ở bốn cỡ: 440 × 956, 390 × 844, 956 × 440, 1600 × 900. Mỗi cỡ chụp: không đội; đội 5; đội 8 có người gục; đang khóa mục tiêu; có hộp boss; trong phó bản; ☰ mở và đóng. Màn dọc lúc thu gọn, phần HUD phía trên cao không quá 150 điểm CSS dưới vùng an toàn (chưa kể hộp boss, phó bản). Thêm một kiểm tra tự động: lấy `worldBound` của mọi phần HUD đang hiện, không cặp nào giao nhau quá 1 điểm.
+- DevShot ở bốn cỡ: 440 × 956, 390 × 844, 956 × 440, 1600 × 900. Mỗi cỡ chụp: không đội; đội 5; đội 8 có người gục; đang khóa mục tiêu; có hộp boss; trong phó bản; ☰ mở và đóng; đang tụ chiêu; bảng Trò Chuyện mở (tab Tổng hợp, tab Mật, có lời hỏi mua). Màn dọc lúc thu gọn, phần HUD phía trên cao không quá 150 điểm CSS dưới vùng an toàn (chưa kể hộp boss, phó bản). Thêm một kiểm tra tự động: lấy `worldBound` của mọi phần HUD đang hiện, không cặp nào giao nhau quá 1 điểm.
 - Bảng Tổ Đội: mời, kích (Thôi và Kích thật), giải tán, lập nhanh từ 0 người và từ 4 người. Bảng PK: 0 điểm, 2 điểm, 6 điểm, Tân Thủ.
 - Cập nhật trạng thái trong hai tài liệu và mục 10 của `the-gioi.md`; chỗ lệch thiết kế thì ghi lại.
 - Tuân thủ mục "RAM và tiến trình ngầm" của `CLAUDE.md`.
