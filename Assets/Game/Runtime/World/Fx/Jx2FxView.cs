@@ -19,7 +19,7 @@ namespace LacKiem.Runtime
     {
         public const string PACK = "jx2-fx-", DIR = "Assets/Game/Art/Jx2/fx/";
         /// <summary>Số hiệu ứng phát cùng lúc tối đa; quá thì bỏ cái cũ nhất</summary>
-        const int CAP = 28;
+        const int CAP = 40;
         /// <summary>Công tắc (PlayerPrefs "lk-fx-jx2", mặc định bật)</summary>
         public static bool On { get => PlayerPrefs.GetInt("lk-fx-jx2", 1) != 0; set => PlayerPrefs.SetInt("lk-fx-jx2", value ? 1 : 0); }
 
@@ -32,13 +32,6 @@ namespace LacKiem.Runtime
         /// hình tên bay (vai "fly") của chiêu khác cùng hệ phái
         /// </summary>
         static readonly Dictionary<string, string> FLY_FROM = new Dictionary<string, string> { ["jx739"] = "jx735" };
-        /// <summary>
-        /// Chiêu rơi kiếm không có đạn trong lõi (Chân Vũ Thất Tiệt Kiếm: 7 kiếm khí đứng yên giáng xuống vùng): mỗi nhịp nổ phát chừng này
-        /// bản hiệu ứng vai "fly" (420_c, kiếm giáng từ trên cao) rải trong bán kính nổ, lệch nhau tới RAIN_LAG giây (chủ dự án 23/12/2026:
-        /// "không thấy hiệu ứng tung chiêu gì cả"; trước đây vai fly chỉ bám đạn nên không bao giờ phát)
-        /// </summary>
-        static readonly Dictionary<string, int> RAIN = new Dictionary<string, int> { ["jx145"] = 4 };
-        const float RAIN_LAG = 0.15f;
         static readonly Dictionary<string, Jx2Fx> cache = new Dictionary<string, Jx2Fx>();
         static readonly Dictionary<int, AssetBundle> packs = new Dictionary<int, AssetBundle>();
         static readonly HashSet<int> loading = new HashSet<int>();
@@ -156,10 +149,17 @@ namespace LacKiem.Runtime
         readonly List<(float At, Jx2FxTable.Entry E)> queue = new List<(float, Jx2FxTable.Entry)>();
         /// <summary>Hiệu ứng ra chiêu của người khác người chơi (đấu thủ lôi đài) chờ phát: thời điểm, hiệu ứng, id người tung</summary>
         readonly List<(float At, Jx2FxTable.Entry E, double Id)> actorQ = new List<(float, Jx2FxTable.Entry, double)>();
-        /// <summary>Kiếm giáng chờ phát (RAIN): thời điểm, hiệu ứng, chỗ rơi</summary>
-        readonly List<(float At, Jx2FxTable.Entry E, double X, double Y)> rain = new List<(float, Jx2FxTable.Entry, double, double)>();
-        readonly System.Random rainRng = new System.Random(145);
+        /// <summary>Đạn dựng lại (Emulate) chờ tới lượt sinh</summary>
+        readonly List<Pend> pend = new List<Pend>();
+        /// <summary>Gieo chỗ rơi của đạn hình thế ngẫu nhiên; chỉ để vẽ, không đụng Rng của lõi</summary>
+        readonly System.Random emuRng = new System.Random(145);
         float clock;
+
+        /// <summary>Một viên đạn JX2 dựng lại chờ sinh: hiệu ứng bay, chỗ, vận tốc (ô sim mỗi giây), thời gian sống, độ cao, tốc rơi, hiệu ứng tan</summary>
+        sealed class Pend
+        {
+            public float At, Life, Up, Vz, Pitch, Yaw; public Jx2FxTable.Entry E, Then; public double X, Y, Vx, Vy; public bool Moving;
+        }
 
         public static void OnEvent(GameEvent e, Game g)
         {
@@ -197,32 +197,95 @@ namespace LacKiem.Runtime
                     var l = Of(f.Skill);
                     if (l == null) break;
                     var v = I; v.game = g;
-                    Jx2FxTable.Entry pick = null;
-                    foreach (string role in HIT_ROLES)
-                    {
-                        foreach (var en in l) if (en.Role == role) { pick = en; break; }
-                        if (pick != null) break;
-                    }
-                    var fx = pick != null ? Get(pick) : null;
+                    var sd = LacKiem.Data.Skills.SKILL[f.Skill];
+                    // Chiêu bắn có mũi con (Bá Vương Tường Phụng Tiễn: mao tiễn 556): sự kiện mang id chiêu chỉ đến từ mũi con trúng (SubShots),
+                    // nên dùng hiệu ứng của chiêu con
+                    if (sd != null && sd.Kind == "bolt" && sd.SubSkill != null) { var ls = Of(sd.SubSkill); if (ls == null) break; l = ls; sd = LacKiem.Data.Skills.SKILL[sd.SubSkill]; }
+                    // Đạn JX2 lõi không có (đạn đứng yên, mưa kiếm, tường, vòng): dựng lại quanh chỗ nổ; khi đó hiệu ứng tan đi theo từng viên
+                    bool emu = !LoreShoots(sd) && !Tr(sd?.Ticks) && v.Emulate(g, l, f.X, f.Y, f.R, f.Dir, sd != null && sd.Beats != null && sd.Beats.Length > 1 ? 1f / sd.Beats.Length : 1f);
+                    var fx = Pick(l, emu ? CENTER_ROLES : HIT_ROLES);
                     if (fx != null) v.Spawn(fx, f.X, f.Y, Iso.Yaw(f.Dir), false, 0, null);
-                    // Kiếm giáng rải trong vùng nổ (RAIN)
-                    if (RAIN.TryGetValue(f.Skill ?? "", out int rn))
-                        foreach (var en in l)
-                            if (en.Role == "fly")
-                            {
-                                double r = Math.Max(0.8, f.R * 0.85);
-                                for (int k = 0; k < rn; k++)
-                                {
-                                    double a = v.rainRng.NextDouble() * Math.PI * 2, d = r * Math.Sqrt(v.rainRng.NextDouble());
-                                    v.rain.Add((v.clock + (float)v.rainRng.NextDouble() * RAIN_LAG, en, f.X + Math.Cos(a) * d, f.Y + Math.Sin(a) * d));
-                                }
-                                break;
-                            }
                     break;
                 }
             }
         }
-        static readonly string[] HIT_ROLES = { "hit", "target", "vanish" };
+        static readonly string[] HIT_ROLES = { "hit", "target", "vanish" }, CENTER_ROLES = { "hit", "target" };
+        static bool Tr(double? v) => v.HasValue && v.Value != 0;
+
+        /// <summary>
+        /// Lõi tự có đạn bay cho chiêu này (Projectile: chiêu bắn, luồng kiếm tỏa, phi thương, bẫy): hình bay bám đạn của lõi, không dựng lại
+        /// </summary>
+        static bool LoreShoots(SkillDef sd) => sd != null && (sd.Kind == "bolt" || Tr(sd.Rays) || Tr(sd.Shot) || Tr(sd.Throw) || sd.Trap);
+
+        /* ---------- Đạn JX2 dựng lại (docs/thiet-ke/hieu-ung-chieu-jx2.md mục 3, nhóm B) ---------- */
+
+        /// <summary>Tốc độ (điểm mỗi khung) từ chừng này trở lên thì đạn dựng lại có bay; chậm hơn (cổ trùng bò, đạn đứng yên) thì đứng tại chỗ</summary>
+        const int EMU_MOVE = 20;
+
+        /// <summary>
+        /// Dựng các viên đạn JX2 của chiêu (vai "fly" có số liệu đạn) quanh chỗ nổ (x, y), bán kính r ô sim, hướng dir: share là phần số viên
+        /// của lần này (1 cả loạt; 1/số nhịp với đòn nhiều nhịp; 1/số lượt với vùng theo nhịp). Hình thế: 4, 5 rải ngẫu nhiên trong vùng; 3 vòng
+        /// tròn; 0 tường vuông góc hướng ra chiêu; 1, 2 ở tâm. Đạn có tốc độ thì bay: quạt từ người tung, vòng tỏa ra từ tâm, thẳng theo hướng.
+        /// Thứ tự sinh 2, 3, 5, 6 sinh lần lượt cách nhau Gap khung (cả loạt dồn trong 4 giây). Trả true khi có dựng
+        /// </summary>
+        bool Emulate(Game g, List<Jx2FxTable.Entry> l, double x, double y, double r, double dir, float share)
+        {
+            bool any = false; var pl = g.Player;
+            for (int i = 0; i < l.Count; i++)
+            {
+                var en = l[i];
+                if (en.Role != "fly" || en.Mis == 0) continue;
+                bool dup = false; for (int j = 0; j < i; j++) if (l[j].Role == "fly" && l[j].Mis == en.Mis) dup = true;
+                if (dup || Get(en) == null) continue;
+                Jx2FxTable.Entry then = null; foreach (var e2 in l) if (e2.Role == "vanish" && e2.Mis == en.Mis) { then = e2; break; }
+                int n = Mathf.Clamp(Mathf.CeilToInt(Mathf.Max(1, en.Num) * share), 1, 40);
+                bool seq = en.Gap > 0 && (en.Order == 2 || en.Order == 3 || en.Order == 5 || en.Order == 6);
+                float gap = seq ? Mathf.Min(en.Gap / 18f, 4f / n) : 0;
+                bool moving = en.Speed >= EMU_MOVE;
+                float up = Mathf.Max(0, en.Height) / 100f, vz = en.ZSpeed * 18 / 100f;
+                float pitch = moving && en.ZSpeed != 0 ? Mathf.Atan2(-en.ZSpeed, en.Speed) * Mathf.Rad2Deg : 0;
+                // Bay: tốc độ hình (ô mỗi giây) và quãng (ô) theo bảng đạn (60 điểm một ô), kẹp cho đọc được trên màn hình
+                float vis = Mathf.Clamp(en.Speed * 0.3f, 2, 13), dist = Mathf.Clamp(en.Speed * en.Life / 60f, 1, 12);
+                float life = moving ? dist / vis : Mathf.Max(0.05f, en.Life / 18f);
+                // Đạn rơi (ZSpeed âm: chưởng Như Lai từ trên trời): chạm đất là hết đời, tan ở đó
+                if (en.ZSpeed < 0 && en.Height > 0) life = Mathf.Min(life, en.Height / (float)-en.ZSpeed / 18f);
+                double rr = Math.Max(0.6, r);
+                // Hướng bắn từ người tung tới chỗ nổ; vùng quanh thân (chỗ nổ trùng người tung) thì theo hướng dir
+                double aim = (x - pl.X) * (x - pl.X) + (y - pl.Y) * (y - pl.Y) > 0.09 ? JsMath.Atan2(y - pl.Y, x - pl.X) : dir;
+                for (int k = 0; k < n; k++)
+                {
+                    double px = x, py = y, a = dir;
+                    switch (en.Form)
+                    {
+                        case 4: case 5:
+                        {
+                            double t = emuRng.NextDouble() * Math.PI * 2, d = rr * Math.Sqrt(emuRng.NextDouble());
+                            px = x + Math.Cos(t) * d; py = y + Math.Sin(t) * d; break;
+                        }
+                        case 3:
+                        {
+                            a = dir + Math.PI * 2 * k / n;
+                            if (!moving) { px = x + Math.Cos(a) * rr * 0.8; py = y + Math.Sin(a) * rr * 0.8; }
+                            break;
+                        }
+                        case 0:
+                            if (n > 1) { double t = (k / (double)(n - 1) - 0.5) * 2 * rr; px = x - Math.Sin(dir) * t; py = y + Math.Cos(dir) * t; }
+                            break;
+                        case 2:
+                            if (moving) { px = pl.X; py = pl.Y; a = aim + (n > 1 ? (k / (double)(n - 1) - 0.5) * Math.Min(2.1, 0.35 * (n - 1)) : 0); }
+                            break;
+                        case 1:
+                            if (moving) { px = pl.X; py = pl.Y; a = aim; }
+                            break;
+                    }
+                    var pd = new Pend { At = clock + k * gap, E = en, Then = then, X = px, Y = py, Life = life, Up = up, Vz = vz, Pitch = pitch, Moving = moving, Yaw = Iso.Yaw(a) };
+                    if (moving) { pd.Vx = Math.Cos(a) * vis; pd.Vy = Math.Sin(a) * vis; }
+                    pend.Add(pd);
+                }
+                any = true;
+            }
+            return any;
+        }
 
         /* ---------- Đạn của lõi: va chạm, tan (nhóm A) ---------- */
 
@@ -257,6 +320,17 @@ namespace LacKiem.Runtime
             best.Hit = true; best.Hx = f.X; best.Hy = f.Y;
             var en = First(Of(best.Skill), "hit"); var fx = en != null ? Get(en) : null;
             if (fx != null) Spawn(fx, f.X, f.Y, Iso.Yaw(f.Dir), false, 0, null);
+        }
+
+        /// <summary>Lúc phóng vòng mũi con kế tiếp của từng đạn (SubRing)</summary>
+        readonly Dictionary<double, float> subNext = new Dictionary<double, float>();
+        void SubRing(Game g, Projectile pr)
+        {
+            if (subNext.TryGetValue(pr.Id, out float at) && at > clock) return;
+            subNext[pr.Id] = clock + (float)(pr.Skill.SubEvery ?? 0.5);
+            var ls = Of(pr.Skill.SubSkill); var fly = First(ls, "fly"); if (fly == null || fly.Num <= 0) return;
+            int n = Math.Min(8, (int)(LacKiem.Data.Skills.At(pr.Skill, g.SkillLv(pr.Skill.Id)).SubCount ?? 0));
+            if (n > 0) Emulate(g, ls, pr.X, pr.Y, 0.5, JsMath.Atan2(pr.Vy, pr.Vx), n / (float)fly.Num);
         }
 
         Shot Track(Projectile pr)
@@ -318,8 +392,8 @@ namespace LacKiem.Runtime
             public bool Fly, Thick;
             /// <summary>Bẫy đang bám (Zone.Id), 0 là không</summary>
             public double Zone;
-            /// <summary>Đạn bay có tốc rơi (ZSpeed): tốc rơi (m mỗi giây), góc chúi mũi (độ)</summary>
-            public float Vz, Pitch;
+            /// <summary>Đạn dựng lại: vận tốc (ô sim mỗi giây), tốc rơi (m mỗi giây), góc chúi mũi (độ), hiệu ứng tan phát ở chỗ cuối</summary>
+            public double Vx, Vy; public float Vz, Pitch; public Jx2FxTable.Entry Then;
         }
 
         readonly List<Live> lives = new List<Live>();
@@ -366,7 +440,7 @@ namespace LacKiem.Runtime
                 lv.Parts = BuildParts(fx, lv.Root, matAdd, matAlpha);
             }
             lv.T = 0; lv.Loop = loop; lv.Life = life; lv.X = x; lv.Y = y; lv.Yaw = yaw; lv.FollowPlayer = follow; lv.Up = 0; lv.FollowId = 0;
-            lv.Vz = 0; lv.Pitch = 0;
+            lv.Vx = lv.Vy = 0; lv.Vz = 0; lv.Pitch = 0; lv.Then = null;
             lv.Proj = proj != null ? proj.Id : 0; lv.Seen = true; lv.Fly = proj != null; lv.Zone = 0;
             // Đầu sói của xung kích (lưới 3D) không phải mũi tên: chỉ to gấp đôi như mọi hiệu ứng, không dày thêm
             lv.Thick = proj != null && proj.Skill?.Kind == "bolt";
@@ -413,7 +487,7 @@ namespace LacKiem.Runtime
         void ClearAll()
         {
             for (int i = lives.Count - 1; i >= 0; i--) Kill(i);
-            queue.Clear(); actorQ.Clear(); rain.Clear(); shots.Clear(); hero = null; zoneNext.Clear();
+            queue.Clear(); actorQ.Clear(); pend.Clear(); shots.Clear(); hero = null; zoneNext.Clear();
         }
 
         void OnDestroy()
@@ -455,12 +529,18 @@ namespace LacKiem.Runtime
                 if (nl != null) nl.FollowId = id;
             }
 
-            // Kiếm giáng (RAIN) tới giờ rơi
-            for (int i = rain.Count - 1; i >= 0; i--)
+            // Đạn JX2 dựng lại tới lượt sinh (Emulate)
+            for (int i = pend.Count - 1; i >= 0; i--)
             {
-                if (rain[i].At > clock) continue;
-                var rr = rain[i]; rain.RemoveAt(i);
-                var fx = Get(rr.E); if (fx != null) Spawn(fx, rr.X, rr.Y, Iso.Yaw(pl.Dir), false, 0, null);
+                var pd = pend[i];
+                if (pd.At > clock) continue;
+                pend.RemoveAt(i);
+                var fx = Get(pd.E); if (fx == null) continue;
+                var nl = Spawn(fx, pd.X, pd.Y, pd.Yaw, pd.Life * 1000 > fx.Duration, pd.Life, null);
+                if (nl == null) continue;
+                if (pd.Life * 1000 <= fx.Duration) { nl.Loop = true; nl.Life = fx.Duration * 0.001f; } // đạn sống ngắn hơn hình: hình phát trọn một lượt
+                nl.Up = pd.Up; nl.Vz = pd.Vz; nl.Pitch = pd.Pitch; nl.Then = pd.Then; nl.Fly = pd.Moving;
+                if (pd.Moving) { nl.Vx = pd.Vx; nl.Vy = pd.Vy; nl.Life = pd.Life; }
             }
 
             // Hiệu ứng bám đạn: ở độ cao bay của đạn gốc (Height), đạn có tốc rơi (ZSpeed: mưa tên Lưu Quang Tuyệt Ảnh) thì hạ dần và chúi mũi
@@ -471,6 +551,9 @@ namespace LacKiem.Runtime
                 if (pr.Skill == null || pr.Delay > 0) continue;
                 var l = Of(pr.Skill.Id);
                 if (l != null && (First(l, "hit") != null || First(l, "vanish") != null)) Track(pr);
+                // Đạn có mũi con (Bá Vương Tường Phụng Tiễn): JX2 cứ 9 khung phóng một vòng mao tiễn (chiêu 556, hình thế vòng) dù có địch hay
+                // không; dựng lại theo SubEvery của lõi, số mũi theo SubCount ở cấp hiện tại (0 ở cấp thấp như JX2), tối đa 8 cho nhẹ
+                if (pr.Skill.SubSkill != null && pr.Friendly) SubRing(g, pr);
                 if (byProj.TryGetValue(pr.Id, out var lv))
                 {
                     lv.Seen = true;
@@ -497,6 +580,7 @@ namespace LacKiem.Runtime
                     break;
                 }
             }
+            if (subNext.Count > 32) subNext.Clear();
             // Đạn đã mất (trúng rồi dừng, hết quãng, chạm vách): hiệu ứng tan gốc (VanishSFX) ở chỗ viên dừng
             gone.Clear();
             foreach (var kv in shots) if (!kv.Value.Seen) gone.Add(kv.Key);
@@ -529,9 +613,10 @@ namespace LacKiem.Runtime
                 }
             }
 
-            // Vùng theo nhịp của chiêu sinh từ JX2 (trận kỳ, vùng sát khí): mỗi nhịp phát lại hiệu ứng ở tâm vùng (đích, trúng, tan, rồi
-            // bám người, ra chiêu); vùng quanh thân đi theo người. Cầm khúc, vũ đạo thì một hình bám người lặp suốt vùng (Keep), hiệu ứng
-            // trúng đặt lên từng kẻ địch theo ZoneHitEvent. Chiêu làm tay giữ hình riêng của SkillFx
+            // Vùng theo nhịp của chiêu sinh từ JX2 (trận kỳ, vùng sát khí, mưa kiếm): mỗi nhịp dựng lại phần đạn JX2 của nhịp đó (Emulate:
+            // số viên chia đều cho số nhịp, rải theo hình thế trong bán kính vùng), rồi hiệu ứng ở tâm vùng (đích, trúng; khi không dựng đạn
+            // thì cả tan, bám người, ra chiêu); vùng quanh thân đi theo người. Cầm khúc, vũ đạo thì một hình bám người lặp suốt vùng (Keep),
+            // hiệu ứng trúng đặt lên từng kẻ địch theo ZoneHitEvent. Chiêu làm tay giữ hình riêng của SkillFx
             if (g.Zones.Count > 0)
             {
                 foreach (var z in g.Zones)
@@ -544,15 +629,19 @@ namespace LacKiem.Runtime
                     zoneNext[z.Id] = clock + Mathf.Max(0.5f, (float)z.Every);
                     var l = Of(z.Skill.Id);
                     if (l == null) continue;
+                    bool follow = z.Follow.HasValue;
+                    double zx = follow ? pl.X : z.X, zy = follow ? pl.Y : z.Y;
+                    // Số lượt phát của vùng (thời gian vùng chia nhịp phát, nhịp phát ít nhất 0,5 giây)
+                    float turns = Mathf.Max(1, (float)(z.Dur / Math.Max(0.5, z.Every)));
+                    bool emu = !LoreShoots(z.Skill) && Emulate(g, l, zx, zy, z.R, pl.Dir, 1f / turns);
                     Jx2FxTable.Entry pick = null;
-                    foreach (string role in ZONE_ROLES)
+                    foreach (string role in emu ? CENTER_ROLES : ZONE_ROLES)
                     {
                         foreach (var en in l) if (en.Role == role) { pick = en; break; }
                         if (pick != null) break;
                     }
                     var fx = pick != null ? Get(pick) : null;
-                    bool follow = z.Follow.HasValue;
-                    if (fx != null) Spawn(fx, follow ? pl.X : z.X, follow ? pl.Y : z.Y, Iso.Yaw(pl.Dir), false, 0, null, follow);
+                    if (fx != null) Spawn(fx, zx, zy, Iso.Yaw(pl.Dir), false, 0, null, follow);
                 }
                 if (zoneNext.Count > 64) zoneNext.Clear();
             }
@@ -564,9 +653,18 @@ namespace LacKiem.Runtime
                 var lv = lives[i];
                 lv.T += tdt * 1000;
                 bool done = lv.Proj != 0 || lv.Zone != 0 ? !lv.Seen : lv.Loop ? lv.T >= lv.Life * 1000 : lv.T >= lv.Fx.Duration;
-                if (done) { Kill(i); continue; }
+                if (done)
+                {
+                    var then = lv.Then; double tx = lv.X, ty = lv.Y; float tyaw = lv.Yaw;
+                    Kill(i);
+                    // Đạn dựng lại hết đời: hiệu ứng tan gốc ở chỗ cuối
+                    var tf = then != null ? Get(then) : null;
+                    if (tf != null) Spawn(tf, tx, ty, tyaw, false, 0, null);
+                    continue;
+                }
                 if (lv.FollowPlayer) { lv.X = pl.X; lv.Y = pl.Y; }
                 else if (lv.FollowId != 0) { var who = ActorOf(g, lv.FollowId); if (who != null) { lv.X = who.X; lv.Y = who.Y; } }
+                else if (lv.Vx != 0 || lv.Vy != 0) { lv.X += lv.Vx * tdt; lv.Y += lv.Vy * tdt; }
                 // Tốc rơi: hạ tới sát đất rồi thôi chúi mũi
                 if (lv.Vz != 0) { lv.Up += lv.Vz * tdt; if (lv.Up <= 0.05f) { lv.Up = 0.05f; lv.Vz = 0; lv.Pitch = 0; } }
                 Pose(lv);
