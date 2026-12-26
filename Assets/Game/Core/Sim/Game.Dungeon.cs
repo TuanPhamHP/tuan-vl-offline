@@ -182,6 +182,12 @@ namespace LacKiem.Sim
             {
                 bool boss = def.Boss == true;
                 double hk = boss ? TangKiem.BOSS_HP_K.GetValueOrDefault(d.Stage, 1) : TangKiem.MOB_HP_K, ak = boss ? TangKiem.BOSS_ATK_K.GetValueOrDefault(d.Stage, 1) : TangKiem.MOB_ATK_K;
+                if (boss)
+                {
+                    hk *= TangKiem.BOSS_HP_X; ak *= TangKiem.BOSS_ATK_X;
+                    m.St.Pdef = Math.Round(m.St.Pdef * TangKiem.BOSS_DEF_X); m.St.Mdef = Math.Round(m.St.Mdef * TangKiem.BOSS_DEF_X);
+                    m.St.Haste = (1 + m.St.Haste) * TangKiem.BOSS_SPD_X - 1;
+                }
                 hpK *= hk; m.St.Patk *= ak / hk; m.St.Matk *= ak / hk;
             }
             if (hpK != 1) { m.St.HpMax = Js.Round(m.St.HpMax * hpK); m.Hp = m.St.HpMax; m.St.Patk *= hpK; m.St.Matk *= hpK; }

@@ -79,6 +79,8 @@ namespace LacKiem.Tests
             }
             Assert.IsTrue(d.BossUp, "đủ 25 Gia đinh thì boss ra"); Assert.GreaterOrEqual(d.GiaDinh, TangKiem.ST1_KILLS);
             var boss = g.Mobs.Find(m => m.Id == d.BossId); Assert.IsNotNull(boss); Assert.IsTrue(boss.Def.Boss);
+            // Chủ dự án 26/12/2026: trùm Tàng Kiếm tốc đánh gấp đôi (Haste cộng thêm), phòng thủ, máu, công nhân thêm (TangKiem.BOSS_*_X)
+            Assert.GreaterOrEqual(boss.St.Haste, TangKiem.BOSS_SPD_X - 1 - 1e-9, "tốc đánh trùm gấp đôi");
             // Boss đánh lui ở mốc 95%: người đứng sát bị đẩy ra
             var p = g.Player; p.X = boss.X + 1; p.Y = boss.Y; boss.Target = p.Id; boss.Hp = boss.St.HpMax * 0.94;
             g.Tick(DT); g.Events.Clear();
@@ -332,9 +334,10 @@ namespace LacKiem.Tests
             var g = Hero(); var bot = new LacKiem.Bot.Bot(g) { On = true };
             g.Chat("pt đi tàng kiếm"); var d = g.Dungeon; var boss = St1Boss(g, d);
             double t = 0;
-            for (; t < 300 && boss.Hp > 0; t += DT) { g.Tick(DT); bot.Tick(DT); g.Events.Clear(); }
+            for (; t < 420 && boss.Hp > 0; t += DT) { g.Tick(DT); bot.Tick(DT); g.Events.Clear(); }
             Assert.LessOrEqual(boss.Hp, 0, "đội 5 người cùng cấp hạ được trùm ải 1");
-            Assert.That(t, Is.InRange(45, 200), "hạ trùm ải 1 mất khoảng 1–3 phút");
+            // Chủ dự án 26/12/2026 tăng sức trùm Tàng Kiếm (máu × 3, phòng thủ × 2, công × 2, tốc đánh × 2): khoảng 2–7 phút thay vì 1–3 phút
+            Assert.That(t, Is.InRange(90, 420), "hạ trùm ải 1 mất khoảng 2–7 phút");
         }
 
         /// <summary>Đồng đội tự xông vào quái gây hấn quanh đội (không chờ bị đánh); buff của nhánh hỗ trợ phủ cả người chơi</summary>

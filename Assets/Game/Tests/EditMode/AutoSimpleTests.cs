@@ -112,6 +112,33 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void ToDoiCoNgaMiKiemLuonBuff()
+        {
+            // Chủ dự án 26/12/2026: đội lập ra luôn có một Nga Mi kiếm (Phật Gia); người đó buff đủ, buff Liên Hoa cho mọi người, ưu tiên người
+            // chơi, cả lúc không đánh
+            var c = Player(); c.Lvl = 60; var g = new Game(c, 7); g.Refresh();
+            Assert.Greater(g.FormParty(Bots.PARTY_DEFAULT), 0);
+            var nm = g.Allies.Find(a => g.AllyChar(a).Branch == Bots.PARTY_MUST); Assert.IsNotNull(nm, "đội không có Nga Mi kiếm");
+            for (int i = 0; i < 20 * 20 && !g.Player.Buffs.Exists(b => b.Id == "jx81"); i++) { g.Tick(0.05); g.Events.Clear(); }
+            Assert.IsTrue(g.Player.Buffs.Exists(b => b.Id == "jx81"), "Nga Mi kiếm chưa buff Liên Hoa Tâm Kinh cho người chơi lúc rảnh");
+            foreach (var a in g.Allies) if (a.Hp > 0 && Math.Sqrt((a.X - nm.X) * (a.X - nm.X) + (a.Y - nm.Y) * (a.Y - nm.Y)) < Bots.PARTY_BUFF_R - 1)
+                    Assert.IsTrue(a.Buffs.Exists(b => b.Id == "jx81"), a.Name + " chưa có Liên Hoa");
+        }
+
+        [Test]
+        public void QuaiVeChoKhongHoiMau()
+        {
+            // Chủ dự án 26/12/2026 bỏ luật quái, boss hồi đầy máu khi thôi đuổi: đang về chỗ sinh thì máu giữ nguyên
+            var c = Player(); var g = new Game(c, 7);
+            Assert.IsTrue(g.Travel("truclam")); for (int i = 0; i < 200 && g.Map.Def.Id != "truclam"; i++) { g.Tick(0.05); g.Events.Clear(); }
+            var m = g.Mobs.Find(x => x.Hp > 0 && x.Def.Atk > 0 && x.Def.Boss != true);
+            var at = LacKiem.Sim.PathFind.NearestFree(g.Map, new Pt(m.Home.X + 6, m.Home.Y)); m.X = at.X; m.Y = at.Y;
+            m.Hp = m.St.HpMax * 0.4; m.Target = 0; m.Returning = true; double hp = m.Hp;
+            for (int i = 0; i < 20 * 3; i++) { g.Tick(0.05); g.Events.Clear(); }
+            Assert.AreEqual(hp, m.Hp, 1e-6, "quái về chỗ sinh mà vẫn hồi máu");
+        }
+
+        [Test]
         public void SaveCuNhanAutoChiDanh()
         {
             // Save ghi trước khi có công tắc: nạp lên thì auto không làm nhiệm vụ

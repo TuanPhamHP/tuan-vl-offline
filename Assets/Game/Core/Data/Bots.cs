@@ -16,6 +16,14 @@ namespace LacKiem.Data
         public const int PARTY_MAX = 8;
         /// <summary>Lập đội mặc định bao nhiêu bot (cộng người chơi là 5: đủ điều kiện Tàng Kiếm)</summary>
         public const int PARTY_DEFAULT = 4;
+        /// <summary>Nhánh đội lập ra luôn phải có một người (chủ dự án 26/12/2026: tổ đội khi tạo luôn có 1 Nga Mi kiếm, tức Phật Gia jx8)</summary>
+        public const string PARTY_MUST = "jx8";
+        /// <summary>
+        /// Nhánh luôn giữ đủ buff cho cả đội (chủ dự án 26/12/2026: Nga Mi kiếm luôn buff đầy đủ và Liên Hoa cho mọi người, ưu tiên người
+        /// chơi): buff cả lúc không đánh, làm mới khi buff trên ai đó còn dưới BUFF_REFRESH phần thời gian (ít nhất 3 giây)
+        /// </summary>
+        public const string BUFFER = "jx8";
+        public const double BUFF_REFRESH = 0.2;
         /// <summary>Đi theo: cách người chơi quá FOLLOW_FAR ô thì chạy lại gần còn FOLLOW_NEAR ô; quá TELEPORT ô thì dịch chuyển cạnh người chơi</summary>
         public const double FOLLOW_FAR = 3.5, FOLLOW_NEAR = 2, TELEPORT = 18;
         /// <summary>Tìm quái để đánh trong bán kính này quanh người chơi (chỉ quái đang đánh người trong đội, hoặc mục tiêu người chơi chọn)</summary>

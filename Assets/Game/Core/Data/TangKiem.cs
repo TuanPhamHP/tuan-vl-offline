@@ -303,6 +303,11 @@ namespace LacKiem.Data
         public static readonly Dictionary<int, double> BOSS_HP_K = new Dictionary<int, double> { [1] = 8, [2] = 8, [3] = 8, [4] = 7, [5] = 8 };
         public static readonly Dictionary<int, double> BOSS_ATK_K = new Dictionary<int, double> { [1] = 6, [2] = 6, [3] = 6, [4] = 3, [5] = 3 };
         public static double MobLvl(double tier, double top) => System.Math.Max(tier, top);
+        /// <summary>
+        /// Tăng sức trùm Tàng Kiếm, nhân thêm trên BOSS_HP_K, BOSS_ATK_K (chủ dự án 26/12/2026): tốc đánh × BOSS_SPD_X, phòng thủ ngoại, nội
+        /// × BOSS_DEF_X, máu × BOSS_HP_X, sát thương công kích × BOSS_ATK_X
+        /// </summary>
+        public const double BOSS_SPD_X = 2, BOSS_DEF_X = 2, BOSS_HP_X = 3, BOSS_ATK_X = 2;
 
         /// <summary>Boss từng ải</summary>
         public static readonly Dictionary<int, string> BOSS = new Dictionary<int, string> { [1] = "tk_tongquan", [2] = "tk_noiquan", [3] = "tk_tieuthu", [4] = "tk_trangchu", [5] = "tk_truonglao" };

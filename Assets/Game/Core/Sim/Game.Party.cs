@@ -174,7 +174,8 @@ namespace LacKiem.Sim
 
         /// <summary>
         /// Lập đội n bot: ưu tiên phái chưa có trong đội (tính cả phái người chơi), cấp gần người chơi nhất; đi phó bản thì chỉ lấy bot đủ
-        /// cấp vào (Tàng Kiếm: cấp của mức tier, 0 là mức mặc định theo cấp người chơi; Địa Huyền Cung thêm trần cấp 99). Đội đang có thì bổ sung cho tới n bot
+        /// cấp vào (Tàng Kiếm: cấp của mức tier, 0 là mức mặc định theo cấp người chơi; Địa Huyền Cung thêm trần cấp 99). Đội đang có thì bổ sung cho tới n bot.
+        /// Đội luôn có một Nga Mi kiếm (Bots.PARTY_MUST): chưa có thì rủ người đó trước
         /// </summary>
         public int FormParty(int n, string dest = null, int tier = 0)
         {
@@ -183,6 +184,16 @@ namespace LacKiem.Sim
             double cap = dest == DiaHuyenCung.ROLE ? DiaHuyenCung.LVL_MAX : double.MaxValue;
             var have = new HashSet<string> { C.Sect };
             foreach (var a in Allies) have.Add(AllyDef(a).Sect);
+            if (C.Branch != Bots.PARTY_MUST && !Allies.Exists(a => AllyDef(a).Branch == Bots.PARTY_MUST) && Allies.Count < n && Allies.Count < Bots.PARTY_MAX - 1)
+            {
+                BotDef must = null; double ms = double.MaxValue;
+                foreach (var b in PartyPool())
+                {
+                    if (b.Branch != Bots.PARTY_MUST || InParty(b)) continue; double lv = BotLvl(b); if (lv < need || lv > cap) continue;
+                    double sc = Math.Abs(lv - C.Lvl); if (sc < ms) { ms = sc; must = b; }
+                }
+                if (must != null) { AddAlly(must); have.Add(must.Sect); added++; }
+            }
             while (Allies.Count < n && Allies.Count < Bots.PARTY_MAX - 1)
             {
                 BotDef best = null; double bs = double.MaxValue;
@@ -455,11 +466,31 @@ namespace LacKiem.Sim
         /// <summary>Buff này còn ai cần: nhánh hỗ trợ xét cả đội trong PARTY_BUFF_R ô, nhánh khác xét bản thân</summary>
         bool NeedBuff(Actor a, SkillDef sk, bool support)
         {
+            // Nga Mi kiếm (Bots.BUFFER): xét người chơi trước, làm mới buff sắp hết trên người chơi, đồng đội, chính mình
+            if (ally.TryGetValue(a.Id, out var st) && st.Def.Branch == Bots.BUFFER)
+            {
+                if (Player.Hp > 0 && Dist(Player.X, Player.Y, a.X, a.Y) < Bots.PARTY_BUFF_R && BuffLow(Player, sk)) return true;
+                foreach (var o in Allies) if (o.Hp > 0 && Dist(o.X, o.Y, a.X, a.Y) < Bots.PARTY_BUFF_R && BuffLow(o, sk)) return true;
+                return BuffLow(a, sk);
+            }
             if (!a.Buffs.Exists(b => b.Id == sk.Id)) return true;
             if (!support) return false;
             if (Player.Hp > 0 && Dist(Player.X, Player.Y, a.X, a.Y) < Bots.PARTY_BUFF_R && !Player.Buffs.Exists(b => b.Id == sk.Id)) return true;
             foreach (var o in Allies) if (o.Hp > 0 && Dist(o.X, o.Y, a.X, a.Y) < Bots.PARTY_BUFF_R && !o.Buffs.Exists(b => b.Id == sk.Id)) return true;
             return false;
+        }
+
+        /// <summary>Buff của chiêu sk chưa có trên o hoặc còn dưới Bots.BUFF_REFRESH phần thời gian (ít nhất 3 giây)</summary>
+        static bool BuffLow(Actor o, SkillDef sk)
+        {
+            var b = o.Buffs.Find(x => x.Id == sk.Id); return b == null || b.T < Math.Max(3, sk.Buff.Dur * Bots.BUFF_REFRESH);
+        }
+        /// <summary>Chiêu buff đang cần của Nga Mi kiếm lúc không đánh (Bots.BUFFER); null khi không phải nhánh đó hay không ai cần</summary>
+        SkillDef BufferPick(Actor a, AllyState s)
+        {
+            if (s.Def.Branch != Bots.BUFFER) return null;
+            foreach (var sk in s.Kit) if (sk.Kind == "buff" && sk.Buff != null && Tr(sk.Cd) && s.Cds[sk.Id] <= 0 && a.Mp >= sk.Mp && NeedBuff(a, sk, true)) return sk;
+            return null;
         }
 
         /// <summary>
@@ -548,6 +579,15 @@ namespace LacKiem.Sim
                 if (Bf != null && (Bf.Phase != "fight" || BfRetreat(a, s, dt))) { if (Bf.Phase != "fight") BfAdvance(a, true, dt); continue; }
                 var t = Bf != null ? BfTarget(a, true) : AllyTarget(a);
                 if (t == null && Bf != null) { BfAdvance(a, true, dt); continue; }
+                // Nga Mi kiếm buff cả lúc không đánh (đi đường, đứng chờ)
+                SkillDef idleBuff = t == null && s.Think <= 0 ? BufferPick(a, s) : null;
+                if (t == null && idleBuff != null)
+                {
+                    a.Path = new List<Pt>(); s.Cds[idleBuff.Id] = idleBuff.Cd * (1 - a.St.Cdr); a.Mp = Math.Max(0, a.Mp - idleBuff.Mp);
+                    a.State = "cast"; a.StateT = 0; a.CastDur = CastDur(a, idleBuff); a.CastId = idleBuff.Id;
+                    s.Pend = idleBuff; s.PendT = a.Id; s.PendX = a.X; s.PendY = a.Y; s.CastN++; s.CastId = idleBuff.Id;
+                    continue;
+                }
                 if (t == null)
                 {
                     if (YvAllyAlone) { if (a.State == "move") a.State = "idle"; continue; }
