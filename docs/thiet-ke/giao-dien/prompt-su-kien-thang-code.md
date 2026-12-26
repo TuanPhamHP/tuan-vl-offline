@@ -4,7 +4,7 @@ Viết ngày 26/12/2026. Dán nguyên phần dưới đường kẻ cho agent co
 
 ---
 
-Dựng lại hội thoại Liên Chi và thêm thẻ Sự kiện tháng vào tab Hoạt động theo thiết kế ở `docs/thiet-ke/giao-dien/su-kien-thang.md`. Chỉ đổi chữ và cách bày: không đổi luật, số liệu, tỉ lệ, `SAVE_V`. Lập kế hoạch ngắn, chờ chủ dự án duyệt rồi mới code.
+Dựng lại hội thoại Liên Chi và thêm tab Sự Kiện vào bảng Thế Giới theo thiết kế ở `docs/thiet-ke/giao-dien/su-kien-thang.md`. Chỉ đổi chữ và cách bày: không đổi luật, số liệu, tỉ lệ, `SAVE_V`. Lập kế hoạch ngắn, chờ chủ dự án duyệt rồi mới code.
 
 **Chuẩn bị**
 
@@ -36,11 +36,11 @@ Dựng lại hội thoại Liên Chi và thêm thẻ Sự kiện tháng vào tab
 
 Vai trò cạnh tên Liên Chi thành "{tên sự kiện} · còn {n} ngày". Lý do không làm được lấy từ `Game` thì giữ nguyên chữ khi hiện lúc bấm.
 
-**Phần 3: thẻ Sự kiện tháng** (`Panels/QuestsPanel.HoatDong.cs`, `QuestsPanel.cs`)
+**Phần 3: tab Sự Kiện ở bảng Thế Giới** (`Panels/QuestsPanel.HoatDong.cs`, `QuestsPanel.cs`)
 
 - Chép 12 tệp `Art/_Example/su-kien/tranh/su_kien_01.png` tới `su_kien_12.png` vào `Assets/Game/Art/Ui/Resources/Ui/TheGioi/`, đặt cách nhập giống `boss.png`, rồi `chmod u+w` các tệp đó. Chỉ nạp tranh của tháng đang diễn ra.
-- Tab con mới đứng **đầu danh sách** nhưng nên lấy chỉ số cuối (`H_SK = 8`) và thêm mảng thứ tự hiển thị cho `SubBar`. Chèn vào đầu `HD_SUBS` sẽ làm lệch `H_BOSS` tới `H_YV`, `HD_ART`, `HD_ANCHOR`, `HD_NAME`, `HD_INTRO`. Bảng vẫn mở mặc định ở Boss thế giới.
-- `SubBar` màn dọc: `per` của tab Hoạt động từ 4 thành 3, sửa cả công thức bề ngang (đang viết cứng ba khoảng cách, nay là hai).
+- Thêm **tab lớn thứ ba** "Sự Kiện" (`T_SK = 2`) sau Hoạt động; không thêm gì vào `HD_SUBS`. Sửa mọi chỗ đang coi chỉ có hai tab: `SubOf` dài 2, hai vòng `i < 2` ở thanh tiêu đề, chỗ chọn tên tab và chấm đỏ trong `BigTab`, các nhánh `Tab == T_HD ? … : …` (rẽ nhầm sang Nhiệm vụ), `CurFoot`, `HudDot`, nhịp cập nhật mỗi giây. Bảng vẫn mở mặc định ở Nhiệm vụ.
+- Tab này không gọi `SubBar`, thẻ chiếm hết bề ngang. Dải tranh cao 250 ở máy tính, 112 ở màn ngang (mục 3), không sửa `Banner` dùng chung của tab Hoạt động.
 - Thêm hàm dòng thông tin, nhóm quà, trạng thái và chấm đỏ như `TkRows`, `TkGifts`, `TkSt`, `TkDot`. Mọi con số đọc từ `SuKienThang` (`MAX_USE`, `GIFT_REQ`, `MILESTONES`, `SRC_*` nhân `BOX_MUL`, `AWARD1`, `AWARD2`, `GIFTS`), không chép số từ mockup. `HdSt.Key` gồm tháng, ngày, số hộp, số bánh đã dùng và quà đã nhận.
 - Lời dẫn theo tháng đang diễn ra, không phải hằng số như `HD_INTRO`. Ảnh nền và chỗ neo cũng theo tháng (mục 3).
 - Nút Tới nơi đi tới Liên Chi ở Biện Kinh bằng cách các thẻ khác đang dùng để tới NPC báo danh.
@@ -57,9 +57,9 @@ Vai trò cạnh tên Liên Chi thành "{tên sự kiện} · còn {n} ngày". L�
 
 **Kiểm tra**
 
-1. Chạy test EditMode, gồm `SuKienThangTests` và `TheGioiQuaTests`. Thêm test: đủ 12 tháng ở mỗi bảng chữ, không câu nào rỗng, thứ tự tab con chứa đủ mọi chỉ số đúng một lần.
+1. Chạy test EditMode, gồm `SuKienThangTests` và `TheGioiQuaTests`. Thêm test: đủ 12 tháng ở mỗi bảng chữ, không câu nào rỗng.
 2. Chụp DevShot hội thoại Liên Chi (`jx200_lienchi`) ở điện thoại ngang, màn 16:9 nhỏ, cầm dọc và máy tính, so với ảnh `ngang-*`, `nho-*`, `doc-*`, `pc-*`. Chụp đủ: chưa có gì, đang giữa tháng, có quà chờ nhận, chưa đủ cấp.
-3. Chụp thẻ ở ba cỡ màn, so với `the-pc-*`, `the-ngang-*`, `the-doc-*`. Chín tab con phải vừa cột ở màn ngang. Chụp thêm thẻ ở cả 12 tháng, so với `anh-nen-12-thang.jpg`.
+3. Chụp thẻ ở ba cỡ màn, so với `the-pc-*`, `the-ngang-*`, `the-doc-*`. Ba tab lớn phải vừa một hàng ở màn dọc; tab Nhiệm vụ và Hoạt động không đổi so với trước. Chụp thêm thẻ ở cả 12 tháng, so với `anh-nen-12-thang.jpg`.
 4. Thử tháng 3 và tháng 10: hai tháng trùng tên sự kiện "Quốc Sắc Thiên Hương" nhưng phải ra câu và bánh khác nhau.
 5. Mở lại hội thoại vài NPC khác (thợ rèn, sứ giả môn phái) để chắc `NpcSheet` không đổi.
 6. Theo quy định RAM và tiến trình ngầm trong `CLAUDE.md`.

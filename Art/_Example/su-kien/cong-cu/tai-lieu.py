@@ -6,7 +6,7 @@ D = open(H + '../../../../Assets/Game/Core/Data/SuKienThangData.cs', encoding='u
 TH = [[int(m), n, re.findall(r'SktItem\("(\w+)", "([^"]*)"', b)] for m, n, b in re.findall(r'new SktMonth\((\d+), "([^"]*)", new\[\]\s*\{(.*?)\n            \}\)', D, re.S)]
 assert all(len(x) == 6 for x in mon.D) and len(mon.D) == len(chu.LOI) == len(chu.PHU) == len(chu.DAN) == 12
 assert max(map(len, chu.LOI)) <= 140 and max(map(len, chu.PHU)) <= 75 and max(len(y[1]) for x in mon.D for y in x) <= 100 and max(len(y[0]) for x in mon.D for y in x) <= 24
-TEN = [mon.HOP[0], mon.TDN[0]] + [y[0] for x in mon.D for y in x]; assert len(set(TEN)) == 74
+TEN = [mon.HOP[0], mon.TDN[0]] + [y[0] for x in mon.D for y in x]; assert len(set(TEN)) == 74 and all(2 <= len(x.split()) <= 4 for x in TEN)
 def loi(): return '| Tháng | Sự kiện | Câu của Liên Chi |\n|---|---|---|\n' + '\n'.join(f'| {t[0]} | {t[1]} | {chu.LOI[i]} |' for i, t in enumerate(TH))
 def phu(): return '| Tháng | Dòng nhỏ |\n|---|---|\n' + '\n'.join(f'| {t[0]} | {chu.PHU[i]} |' for i, t in enumerate(TH))
 def dan(): return '| Tháng | Câu của tháng |\n|---|---|\n' + '\n'.join(f'| {t[0]} | {chu.DAN[i]} |' for i, t in enumerate(TH))

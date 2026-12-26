@@ -19,7 +19,7 @@ Mockup: `Art/_Example/the-gioi/mockup/` có bốn ảnh, `may-tinh-hoat-dong.jpg
 └───────────────────────────────────────────────────────────────────┘
 ```
 
-- **Hai tab lớn** ở thanh tiêu đề: Nhiệm vụ, Hoạt động. **Ba tab con** ở cột trái. Mở bảng thì vào Nhiệm vụ, Chính tuyến; lần sau trong cùng phiên thì nhớ tab đang xem.
+- **Hai tab lớn** ở thanh tiêu đề: Nhiệm vụ, Hoạt động (thêm tab thứ ba Sự Kiện, [su-kien-thang.md](su-kien-thang.md) mục 3). **Ba tab con** ở cột trái. Mở bảng thì vào Nhiệm vụ, Chính tuyến; lần sau trong cùng phiên thì nhớ tab đang xem.
 - **Chân bảng đứng yên**, không cuộn theo: bên trái là câu tình trạng, bên phải là nút vàng "Tới nơi" (`nut_vang` của Phúc Lợi). Chỉ phần thân cuộn.
 - Tab đang chọn: nền vàng mờ, viền vàng, vạch sáng bên trái; tab lớn thì vạch vàng ở đáy. Chấm đỏ nhô ra góc trên phải của tab, không đè chữ.
 
