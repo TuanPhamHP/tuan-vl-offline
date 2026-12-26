@@ -649,13 +649,11 @@ namespace LacKiem.Tests
         [Test]
         public void Vong4Lo16LienXaThuat()
         {
-            // Liên Xạ Thuật (chủ dự án chốt 26/12/2026 theo server): 3 → 9 mũi theo cấp như mô tả JX2; hệ số mỗi mũi chia lại theo số mũi cũ ÷ mới
-            // để tổng một lần tung giữ như bản 3 → 7 mũi (giữ độ khó; JX2 77% → 99% mỗi mũi); quạt 9 hướng chia đều
+            // Liên Xạ Thuật (chủ dự án chốt 26/12/2026 theo server): 3 → 9 mũi theo cấp như mô tả JX2, mỗi mũi 77% → 99% đủ hệ số JX2; quạt 9 hướng chia đều
             // trong 20 độ, mỗi mũi một hướng chưa dùng, thứ tự ngẫu nhiên (MisslesForm 2, MissleGenerateOrder 3)
             var lx = Skills.SKILL["jx735"]; int[] n = { 3, 4, 5, 6, 7, 8, 9 };
             for (int l = 1; l <= 7; l++) Assert.AreEqual(n[l - 1], Skills.At(lx, l).Beats.Length, "số mũi cấp " + l);
-            Assert.AreEqual(0.77, Skills.At(lx, 1).Coef, 1e-9); Assert.AreEqual(0.77, Skills.At(lx, 7).Coef, 1e-9);
-            Assert.AreEqual(0.99 * 7, Skills.At(lx, 7).Coef * 9, 1e-9, "tổng 9 mũi cấp 7 bằng 7 mũi 99% của bản trước");
+            Assert.AreEqual(0.77, Skills.At(lx, 1).Coef, 1e-9); Assert.AreEqual(0.99, Skills.At(lx, 7).Coef, 1e-9);
             Assert.AreEqual(20, lx.Fan.Value, 1e-9); Assert.AreEqual(9, lx.FanN); Assert.IsNull(lx.Wobble);
             var (g, t) = Dummy("duonggia", "jx18"); var p = g.Player; g.C.Skills["jx735"] = 7; g.Refresh(); t.X = p.X + 5; t.Y = p.Y;
             int casts = 0, seenWide = 0;
@@ -691,9 +689,9 @@ namespace LacKiem.Tests
             // Mô tả ghi số mũi theo BeatN (client ghi 3 → 9) và sát thương tính sẵn cạnh phần trăm lực đánh, bỏ chữ "điểm" thừa
             var ds = SkillText.Jx2Desc("jx735");
             Assert.AreEqual("Liên tiếp bắn 3 tiễn, lực tấn công mỗi tiễn 77% lực đánh", SkillText.Jx2Lines(ds, 1, null)[2]);
-            Assert.AreEqual("Liên tiếp bắn 5 tiễn, lực tấn công mỗi tiễn 67% (134–154) lực đánh",
+            Assert.AreEqual("Liên tiếp bắn 5 tiễn, lực tấn công mỗi tiễn 84% (168–193) lực đánh",
                 SkillText.Jx2Lines(ds, 3, null, (x, z) => Math.Floor(200 * x + z) + "–" + Math.Floor(230 * x + z))[2]);
-            Assert.AreEqual("Liên tiếp bắn 9 tiễn, lực tấn công mỗi tiễn 77% lực đánh", SkillText.Jx2Lines(ds, 7, null)[2]);
+            Assert.AreEqual("Liên tiếp bắn 9 tiễn, lực tấn công mỗi tiễn 99% lực đánh", SkillText.Jx2Lines(ds, 7, null)[2]);
         }
 
         /// <summary>Một lần đo ở bảng tốc Tích Dương Kiếm Khí: niệm tới lúc phóng, cả động tác, chu kỳ tung lặp; đòn thường; giây</summary>

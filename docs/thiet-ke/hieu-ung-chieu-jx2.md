@@ -220,7 +220,7 @@ Vòng đầu (nhóm A–G, P) chỉ sửa Runtime và dữ liệu hình. Sau đ�
 | Chiêu | Server | Lõi trước 26/12 | Lõi từ 26/12 |
 | --- | --- | --- | --- |
 | Mọi đạn bắn | Tốc `Speed` 60–200 điểm mỗi khung, sống `LifeTime` khung | 13 ô mỗi giây cho mọi đạn | `SkillDef.Speed` = Speed × 18 ÷ 60 ô mỗi giây (tên Dương Gia 36–45, kiếm khí Võ Đang 18–36, ám khí Đường Môn 30–36, Linh Tê Truy Mệnh 4,8…); chiêu không ghi thì 13 như cũ (`Skills.PROJ_V`). Đạn bay theo bước con tối đa 0,35 ô để không xuyên quái, vách. Bộ não đấu thủ lôi đài và bot PK giang hồ tính thời gian bay theo tốc này. Quãng bay (`Fly`) giữ nguyên |
-| jx735 Liên Xạ Thuật | 9 viên hình thế quạt (MisslesForm 2), sinh ngẫu nhiên lần lượt (MissleGenerateOrder 3) cách 3 khung sau MissleWaitTime 8, cả chuỗi theo BurstSpeed 120; mô tả "liên tiếp bắn 3 → 9 tiễn" | 3 → 7 mũi, 1 tới 3 mũi chệch ±15° (`Wobble`) | 3 → 9 mũi theo cấp, mốc mũi theo khung JX2; quạt 9 hướng chia đều trong 20° (góc quạt ước lượng [Đ]: hẹp để cả quạt trúng một mục tiêu trong tầm 7 ô; quạt 36° làm Cung Kỵ chết 37 lần trong sim 64 giờ); hệ số mỗi mũi chia lại theo số mũi cũ ÷ mới để tổng một lần tung bằng bản trước (giữ độ khó; JX2 77% → 99% mỗi mũi, bảng Võ công ghi đúng hệ số đã chia), mỗi mũi một hướng chưa dùng, thứ tự ngẫu nhiên (`SkillDef.Fan`, `FanN`) |
+| jx735 Liên Xạ Thuật | 9 viên hình thế quạt (MisslesForm 2), sinh ngẫu nhiên lần lượt (MissleGenerateOrder 3) cách 3 khung sau MissleWaitTime 8, cả chuỗi theo BurstSpeed 120; mô tả "liên tiếp bắn 3 → 9 tiễn" | 3 → 7 mũi, 1 tới 3 mũi chệch ±15° (`Wobble`) | 3 → 9 mũi theo cấp, mốc mũi theo khung JX2; quạt 9 hướng chia đều trong 20° (góc quạt ước lượng [Đ]: hẹp để cả quạt trúng một mục tiêu trong tầm 7 ô; quạt 36° làm Cung Kỵ chết 37 lần trong sim 64 giờ); mỗi mũi 77% → 99% lực đánh đúng server (chủ dự án chốt "đủ hệ số JX2" 26/12/2026), mỗi mũi một hướng chưa dùng, thứ tự ngẫu nhiên (`SkillDef.Fan`, `FanN`) |
 | jx744 Lưu Quang Tuyệt Ảnh Tiễn | 18 → 36 viên, hình thế 0 (tường), cao 240, rơi 24 mỗi khung | 3 hàng × 6 → 12 mũi tỏa quạt 0,5 rad | 3 hàng, mỗi hàng là tường mũi xếp ngang cách nhau 0,2 ô (ước lượng [Đ]), bay song song (`SkillDef.Lane`); tốc 45; phần "từ trên không" ở hình (nhóm C2) |
 | jx739 Kỳ Môn Thuẫn | Type 23 khiên chặn đạn; chiêu con 960 → 964 bắn 5 loạt 10 mũi hình quạt cách nhau 36 khung (2 giây), mỗi mũi 60% → 100%, đạn 429 tốc 150 | Khiên chặn mọi đòn bay 10 giây, mỗi giây một loạt (chủ dự án chốt 22/12) | Khiên giữ nguyên; 5 loạt cách 2 giây (`Volley` = 2), tốc 45. Hai tham số khiên của bảng (missle_param1 60 → 80, missle_param2 40 → 200) chưa rõ nghĩa, lõi vẫn chặn mọi đòn bay [Đ] |
 | jx745 Bá Vương Tường Phụng Tiễn | Phượng (đạn 158) tốc 80, sống 180 khung (10 giây), tan khi chạm; cứ 9 khung phóng vòng 4 → 16 mao tiễn (chiêu 556, đạn 159 hình thế vòng, tốc 30, sống 72 khung) | Phượng bay 4 lần tầm ở 13 ô mỗi giây; mao tiễn đánh thẳng kẻ địch gần trong 3 ô, không có đạn | Phượng 24 ô mỗi giây, bay 240 ô (10 giây); mao tiễn có đạn thật tỏa vòng quanh phượng mỗi 0,5 giây, tốc 9 ô mỗi giây, quãng 36 ô, vùng trúng 0,4 ô, phóng cả khi không có kẻ địch gần như JX2. Hình vòng mao tiễn dựng ở Runtime đã bỏ vì lõi có đạn thật |
@@ -229,36 +229,35 @@ Dữ liệu sinh bằng `python3 -I Tools/Jx2Gen/gen_skills.py` (bộ sinh ghi `
 
 ### 5.1 Sim 64 giờ trước và sau
 
-Lệnh: `dotnet run -c Release --project Tools/Sim -- 64` (10 phái, nhánh đầu của mỗi phái), cùng HEAD 046138d trước và sau bản vá; Dương Gia Cung Kỵ chạy riêng bằng `LK_BRANCH=jx18 … -- 64 duonggia`, ba hạt giống 42, 7, 99 (hạt giống đặt tạm qua biến LK_SEED trong worktree thử, không đưa vào repo). Giờ auto lên cấp, số lần chết; kẹt 0 và hỏng đồ 0 ở mọi phái cả trước và sau.
+Lệnh: `dotnet run -c Release --project Tools/Sim -- 64` (10 phái, nhánh đầu của mỗi phái) trên HEAD 151e911, "trước" là HEAD đó bỏ commit chỉnh lõi 6727d68, "sau" là HEAD cộng bản Liên Xạ đủ hệ số JX2; Dương Gia Cung Kỵ chạy riêng bằng `LK_BRANCH=jx18 … -- 64 duonggia`, ba hạt giống 42, 7, 99 (hạt giống đặt tạm qua biến LK_SEED trong worktree thử, không đưa vào repo). Số là giờ auto lên cấp và số lần chết; kẹt 0, hỏng đồ 0 ở mọi lần chạy. Kết quả 10 phái trùng từng số với lần đo trên HEAD 046138d.
 
 | Phái (nhánh đầu) | Cấp 30 trước → sau | Cấp 40 trước → sau | Cấp 50 trước → sau | Chết trước → sau | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| Thiếu Lâm, Cái Bang, Dương Gia (Thương Kỵ), Thúy Yên | không đổi | không đổi | không đổi | không đổi | không có chiêu bắn đổi tốc trước cấp 64 giờ |
-| Võ Đang Đạo Gia | 31,93 → 29,28 | – | – | 13 → 7 | kiếm khí 18–36 ô mỗi giây, không xuyên: trúng sớm hơn; nghỉ lâu nhất 281 → 629 giây (một lần đứng chờ hồi máu lâu ở bãi mới) |
+| Thiếu Lâm, Cái Bang, Dương Gia (Thương Kỵ), Thúy Yên | không đổi | không đổi | không đổi | không đổi | chưa dùng chiêu bắn đổi tốc trong 64 giờ |
+| Võ Đang Đạo Gia | 31,93 → 29,28 | – | – | 13 → 7 | kiếm khí 18–36 ô mỗi giây, không xuyên nên trúng sớm hơn. Nghỉ lâu nhất 281 → 629 giây: đoạn này là lúc auto đánh boss nhiệm vụ Cửu Vĩ Ngân Hồ ở Thất Tinh động 1 (phút 3532–3547, chết hai lần, về trấn mua thuốc hai lần, rồi tự bỏ nhiệm vụ), không phải kẹt; bản trước không gặp đoạn này vì đường cốt truyện rẽ khác |
 | Nga My Phật Gia | 40,92 → 37,88 | – | – | 0 → 0 | như trên |
 | Đường Môn Ám Khí | 29,64 → 29,11 | 60,36 → 60,04 | – | 4 → 1 | gần như không đổi |
 | Côn Lôn Thiên Sư | 16,26 → 16,33 | 38,80 → 40,40 | – | 0 → 0 | |
 | Ngũ Độc Tà Hiệp | 16,29 → 16,29 | 32,24 → 38,08 | 60,59 → chưa (cấp 48) | 1 → 2 | Vạn Độc Đoạt Mệnh Đao xuyên thấu: đạn 45 ô mỗi giây đi qua bầy quái trong 0,2 giây, quái đi vào đường đạn sau đó không còn dính như đạn 13 ô mỗi giây |
 | Minh Giáo Thánh Chiến | 12,75 → 12,75 | 30,41 → 38,00 | 58,37 → chưa (cấp 47) | 0 → 2 | Bá Hoàng Đoạn xuyên thấu, cùng lý do |
 
-Dương Gia Cung Kỵ (Liên Xạ quạt 20°, hệ số mỗi mũi chia lại):
+Dương Gia Cung Kỵ (Liên Xạ 3 → 9 mũi, quạt 20°, mỗi mũi 77% → 99% đủ hệ số JX2):
 
-| Hạt giống | Cấp 30 trước → sau | Chết trước → sau | Quái hạ trước → sau |
-| --- | --- | --- | --- |
-| 42 | 26,21 → 21,60 | 4 → 1 | 21.830 → 21.739 |
-| 7 | 22,24 → 32,90 | 2 → 0 | 21.879 → 19.668 |
-| 99 | 24,62 → 23,53 | 4 → 2 | 22.610 → 22.364 |
-| Trung bình | 24,36 → 26,01 | 3,3 → 1 | 22.106 → 21.257 |
+| Hạt giống | Cấp ở giờ 64 trước → sau | Cấp 30 trước → sau | Chết trước → sau | Quái hạ trước → sau | Nghỉ lâu nhất trước → sau |
+| --- | --- | --- | --- | --- | --- |
+| 42 | 37 → 38 | 26,21 → 25,98 | 4 → 4 | 21.830 → 24.127 | 257 → 236 |
+| 7 | 37 → 38 | 22,24 → 22,10 | 2 → 3 | 21.879 → 22.733 | 322 → 217 |
+| 99 | 37 → 37 | 24,62 → 33,25 | 4 → 5 | 22.610 → 21.147 | 201 → 201 |
+| Trung bình | | 24,36 → 27,11 | 3,3 → 4 | 22.106 → 22.669 | |
 
-Hai bản thử bỏ đi: quạt 30–36° với hệ số đủ 77% → 99% mỗi mũi lên cấp 30 nhanh hơn khoảng 6 giờ (dễ hơn); quạt 36° với hệ số chia lại thì chết 37 lần trong 64 giờ.
+Các bản thử bỏ đi: quạt 30–36° (lên cấp 30 nhanh hơn khoảng 6 giờ ở hạt 42); quạt 36° với hệ số chia theo số mũi (chết 37 lần); quạt 20° với hệ số chia theo số mũi (cấp 30 trung bình 26,0 giờ, nay bỏ vì chủ dự án chốt đủ hệ số JX2).
 
-Kết luận: không phái nào dễ hơn rõ rệt hay chết vọt. Ngũ Độc Tà Hiệp và Minh Giáo Thánh Chiến chậm hơn 6–8 giờ ở cấp 40 vì đạn xuyên thấu bay nhanh như JX2 nên quét ít quái hơn; theo nguyên tắc "phân vân thì chọn hướng cày lâu hơn" thì giữ, chờ chủ dự án quyết có bù hệ số hay không (mục 6). Võ Đang, Nga My nhanh hơn khoảng 3 giờ ở cấp 30, nằm trong độ dao động theo hạt giống (Cung Kỵ dao động tới 10 giờ giữa các hạt).
+Chủ dự án chốt 26/12/2026: Ngũ Độc Tà Hiệp và Minh Giáo Thánh Chiến chậm hơn 6–8 giờ ở cấp 40 do đạn xuyên thấu bay đúng tốc JX2 thì giữ, cày lâu hơn, không bù hệ số. Liên Xạ Thuật đủ hệ số JX2. Không phái nào chết vọt hay kẹt; Võ Đang, Nga My nhanh hơn khoảng 3 giờ ở cấp 30, nằm trong độ dao động theo hạt giống (Cung Kỵ dao động tới 11 giờ giữa các hạt).
 
 ## 6. Chờ chủ dự án duyệt
 
 1. Nghĩa `SFXPos` [Đ] ở mục 2: hiệu ứng tay trái, tay phải, vũ khí hiện đúng chỗ chưa khi soi trong game.
-2. Ngũ Độc Tà Hiệp, Minh Giáo Thánh Chiến lên cấp 40 chậm hơn 6–8 giờ sau khi đạn xuyên thấu bay đúng tốc JX2 (mục 5.1): giữ (cày lâu hơn) hay bù hệ số Vạn Độc Đoạt Mệnh Đao, Bá Hoàng Đoạn.
-3. Đạn của chiêu vùng có tốc độ (Như Lai Thần Chưởng, Dịch Cân Kinh, Tùy Ý Khúc, Hấp Tinh Trận) nay bay ra theo hình thế với tốc hình kẹp 2–13 ô mỗi giây; muốn chậm như JX2 thì cần số đo thật.
+2. Đạn của chiêu vùng có tốc độ (Như Lai Thần Chưởng, Dịch Cân Kinh, Tùy Ý Khúc, Hấp Tinh Trận) nay bay ra theo hình thế với tốc hình kẹp 2–13 ô mỗi giây; muốn chậm như JX2 thì cần số đo thật.
 
 ## 7. Ảnh trước và sau
 
@@ -266,5 +265,8 @@ Kết luận: không phái nào dễ hơn rõ rệt hay chết vọt. Ngũ Độ
 
 - 22 chiêu tiêu biểu trước và sau khi sửa: `truoc/<nhánh>/<chiêu>.png`, `sau/<nhánh>/<chiêu>.png`.
 - Ghép trước (hàng trên) và sau (hàng dưới): `ss_<chiêu>.png`, ví dụ ss_jx735 (nhóm A: va chạm 416_c ở mục tiêu), ss_jx741 (nhóm A: tan 616_c), ss_jx1023 (nhóm B: chín tia sét rải trong vùng), ss_jx133 (nhóm B: tường kiếm), ss_jx745 (nhóm B, C, D: tụ khí trước ngực lặp suốt 3,5 giây, vòng mao tiễn), ss_jx153 (nhóm C: lửa ở tay trái), ss_jx34 (nhóm C: ở ngực), ss_jx739 (nhóm D: khiên lặp suốt thế đứng).
+
+- Nhóm F (bỏ dày gấp đôi): `nhomF/th_jx735.png`, `th_jx737.png`, `th_jx740.png`, `th_jx741.png` (hàng trên trước, hàng dưới sau).
+- Nhóm P và chỉnh lõi (26/12/2026, sau commit 6727d68): `v2_a.png` (Liên Xạ quạt, Lưu Quang tường mũi, phượng Bá Vương với vòng mao tiễn có đạn), `v2_b.png` (Vô Ngã, Kim Chung Tráo, Kim Cang Bất Hoại hiện hình bám người gốc suốt trạng thái; Vô Tướng Thần Công giữ khiên cũ), `v2_c.png` (Kỳ Môn Thuẫn lặp suốt thế đứng, 5 loạt; Huyễn Thần Quyết; Băng Huyết ấn hiện trên quái mang ấn).
 
 Khi soát lại thì chụp bằng lệnh ở mục 1 và so cùng chiêu, cùng khung.

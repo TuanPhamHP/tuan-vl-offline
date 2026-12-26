@@ -111,16 +111,14 @@ OVR = {
     # (MissleGenerateOrder 3) cách nhau 3 khung sau MissleWaitTime 8, cả chuỗi theo BurstSpeed 120 (chia 1,2); số mũi bắn ra theo mô tả
     # "liên tiếp bắn [skill_display_persist_time] tiễn" 3 → 9 theo cấp (BeatN), mỗi mũi vào một hướng của quạt 9 hướng chia đều trong 20 độ
     # (SkillDef.Fan, FanN; góc quạt ước lượng [Đ]: hẹp đủ để cả quạt trúng một mục tiêu trong tầm 7 ô như bản cũ đa số mũi bay thẳng; quạt
-    # 36 độ làm Cung Kỵ chết 37 lần trong sim 64 giờ). Giữ độ khó (sim 64 giờ Cung Kỵ: bản đủ 77% → 99% mỗi mũi lên cấp 30 nhanh hơn 6
-    # giờ): hệ số mỗi mũi nhân số mũi cũ ÷ số mũi mới theo cấp (3/3, 4/4, 4/5, 5/6, 6/7, 6/8, 7/9) nên tổng sát thương một lần tung bằng bản
-    # trước; JX2 ghi 77% → 99% mỗi mũi (damage_life X) [Đ]
-    735: {'raw': True, 'coef': 0.77, 'lo': {'coef': 0.77}, 'cs': {'Fan': 20, 'FanN': 9},
+    # 36 độ làm Cung Kỵ chết 37 lần trong sim 64 giờ), mỗi mũi 77% → 99% lực đánh đúng damage_life X của server (chủ dự án chốt "đủ hệ số
+    # JX2" 26/12/2026, bỏ bản chia hệ số theo số mũi)
+    735: {'raw': True, 'coef': 0.99, 'lo': {'coef': 0.77}, 'cs': {'Fan': 20, 'FanN': 9},
           'beats': [(0.222, 1), (0.306, 1), (0.389, 1), (0.472, 1), (0.556, 1), (0.639, 1), (0.722, 1), (0.806, 1), (0.889, 1)],
-          'lvtab': dict({'Coef': [0.77, 0.8, 0.672, 0.7333, 0.78, 0.7125, 0.77], 'BeatN': [3, 4, 5, 6, 7, 8, 9]}, **{'Beats.0.At': [0.476, 0.417, 0.351, 0.303, 0.267, 0.247, 0.222], 'Beats.1.At': [0.655, 0.573, 0.482, 0.417, 0.367, 0.34, 0.306], 'Beats.2.At': [0.833, 0.729, 0.614, 0.53, 0.467, 0.432, 0.389], 'Beats.3.At': [0.95, 0.885, 0.746, 0.644, 0.567, 0.525, 0.472], 'Beats.4.At': [0.95, 0.95, 0.877, 0.758, 0.667, 0.617, 0.556], 'Beats.5.At': [0.95, 0.95, 0.95, 0.871, 0.767, 0.71, 0.639], 'Beats.6.At': [0.95, 0.95, 0.95, 0.95, 0.867, 0.802, 0.722], 'Beats.7.At': [0.95, 0.95, 0.95, 0.95, 0.95, 0.895, 0.806], 'Beats.8.At': [0.95, 0.95, 0.95, 0.95, 0.95, 0.95, 0.889]}),
+          'lvtab': dict({'Coef': [0.77, 0.8, 0.84, 0.88, 0.91, 0.95, 0.99], 'BeatN': [3, 4, 5, 6, 7, 8, 9]}, **{'Beats.0.At': [0.476, 0.417, 0.351, 0.303, 0.267, 0.247, 0.222], 'Beats.1.At': [0.655, 0.573, 0.482, 0.417, 0.367, 0.34, 0.306], 'Beats.2.At': [0.833, 0.729, 0.614, 0.53, 0.467, 0.432, 0.389], 'Beats.3.At': [0.95, 0.885, 0.746, 0.644, 0.567, 0.525, 0.472], 'Beats.4.At': [0.95, 0.95, 0.877, 0.758, 0.667, 0.617, 0.556], 'Beats.5.At': [0.95, 0.95, 0.95, 0.871, 0.767, 0.71, 0.639], 'Beats.6.At': [0.95, 0.95, 0.95, 0.95, 0.867, 0.802, 0.722], 'Beats.7.At': [0.95, 0.95, 0.95, 0.95, 0.95, 0.895, 0.806], 'Beats.8.At': [0.95, 0.95, 0.95, 0.95, 0.95, 0.95, 0.889]}),
           # mô tả client ghi 3 → 9 tiễn: chỗ trống số tiễn theo BeatN cho bảng Võ công khớp số mũi bắn ra
-          # chỗ trống 2 (lực tấn công mỗi tiễn) theo hệ số đã chia lại, để bảng Võ công ghi đúng sát thương thật
-          'dtok': {1: {'Z': [3, 4, 5, 6, 7, 8, 9]}, 2: {'Z': [0], 'X': [77, 80, 67.2, 73.33, 78, 71.25, 77]}},
-          'why': 'bắn liên tiếp 3 → 9 mũi theo cấp như mô tả JX2, quạt 9 hướng trong 20 độ (MisslesForm 2) thứ tự ngẫu nhiên; hệ số mỗi mũi chia lại để tổng một lần tung bằng bản trước (giữ độ khó; JX2 77% → 99% mỗi mũi)'},
+          'dtok': {1: {'Z': [3, 4, 5, 6, 7, 8, 9]}},
+          'why': 'bắn liên tiếp 3 → 9 mũi theo cấp như mô tả JX2, quạt 9 hướng trong 20 độ (MisslesForm 2) thứ tự ngẫu nhiên, mỗi mũi 77% → 99% lực đánh như server'},
     # Triền Vân Tiễn (server): sát thương 0 ở cấp 1–4 rồi 120%, 140%, 160%, 180% (cấp 5–8); giảm tốc theo hai vòng 20% → 35% (cấp 1–4),
     # 20% → 39% (cấp 5–8) trong 6 giây (cấp 1–4), 8 giây (cấp 5–8); giảm né 6% → 28%; nội lực 4 (cấp 1–4), 5 (cấp 5–8). Phần cộng theo
     # Nội công (trần 85%) lõi chưa có, giữ số cố định
