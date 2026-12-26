@@ -12,8 +12,8 @@ namespace LacKiem.Data
     {
         /// <summary>Điều kiện tham gia</summary>
         public const double MIN_LVL = 20, MIN_FAME = 200;
-        /// <summary>Thời gian một trận (giây); hết giờ là thua</summary>
-        public const double TIME = 90;
+        /// <summary>Thời gian một trận (giây); hết giờ là thua. Chủ dự án 26/12/2026: 3 phút (trước là 90 giây)</summary>
+        public const double TIME = 180;
         /// <summary>Số trận tính thưởng mỗi ngày; đủ số này được DAY_FAME danh vọng</summary>
         public const double DAY_FIGHTS = 10, DAY_FAME = 5;
         /// <summary>Thua một trận tính thưởng: công trạng an ủi và danh vọng bị trừ. Trận ngoài lượt tính thưởng không được, không mất gì</summary>

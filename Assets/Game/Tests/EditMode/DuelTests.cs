@@ -50,8 +50,8 @@ namespace LacKiem.Tests
             // Đếm ngược: đồng hồ trận chưa chạy, đòn đánh vào đấu thủ không tính, đấu thủ chưa đánh
             double hp0 = mob.Hp; for (int i = 0; i < 40; i++) { g.Attack(mob.Id); g.Tick(0.05); g.Events.Clear(); }
             Assert.IsTrue(g.Duel.Wait > 0 && g.Duel.T == Arena.TIME && mob.Hp == hp0 && g.Player.Hp == g.Player.St.HpMax, "đang đếm ngược mà đã đánh nhau");
-            g.Stop(); Run(g, 2100);
-            Assert.IsNull(g.Duel, "trận không kết thúc sau 100 giây"); var r = g.LastDuel;
+            g.Stop(); Run(g, (int)((Arena.TIME + 10) * 20));
+            Assert.IsNull(g.Duel, "trận không kết thúc sau Arena.TIME + 10 giây"); var r = g.LastDuel;
             var fs = ArenaText.FIGHTERS[r.Sect]; Assert.IsTrue(fs.Any(f => f.Name == r.Name && f.Nick == r.Nick) && r.Line >= 0 && r.Line < ArenaText.RESULT[r.Why].Length, "tên đấu thủ hoặc lời kết quả sai");
             Assert.IsTrue(r != null && !r.Win && (r.Why == "ko" || r.Why == "time") && r.Counted && r.Merit == Arena.LOSE_MERIT && r.Fame == -Arena.LOSE_FAME);
             Assert.IsTrue(c.Fame == 298 && c.Merit == 3 && c.MeritSpend == 0 && g.DuelLeft() == Arena.DAY_FIGHTS - 1, "lôi đài chỉ cho công trạng, điểm tích lũy chiến trường chỉ có từ trận");

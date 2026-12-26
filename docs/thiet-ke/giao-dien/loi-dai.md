@@ -4,7 +4,7 @@
 
 Tranh, mockup, ảnh gốc, công cụ: `Art/_Example/loi-dai/` (PNG qua Git LFS). Mockup: `mockup/loi-dai.html` (mở bằng trình duyệt), ảnh chụp `mockup/loi-dai.png`; đài ghép trên ba khung cảnh: `mockup/canh-*.png`.
 
-Luật và con số (điều kiện vào, ba mức, công trạng, danh vọng, 90 giây, 10 trận có thưởng mỗi ngày, mốc quân hàm) do chủ dự án chốt, agent code làm phần luật. Tài liệu này chỉ lo chữ hiển thị, tranh và bố cục. Chữ có `{…}` là chỗ code điền số hay tên lấy từ dữ liệu; đừng viết số vào chữ.
+Luật và con số (điều kiện vào, ba mức, công trạng, danh vọng, 180 giây (3 phút, chủ dự án đổi từ 90 giây ngày 26/12/2026), 10 trận có thưởng mỗi ngày, mốc quân hàm) do chủ dự án chốt, agent code làm phần luật. Tài liệu này chỉ lo chữ hiển thị, tranh và bố cục. Chữ có `{…}` là chỗ code điền số hay tên lấy từ dữ liệu; đừng viết số vào chữ.
 
 Đọc cùng: [README.md](README.md) (phong cách, token), [diem-va-tui.md](diem-va-tui.md) mục 4 (quân hàm, quân hiệu Tống và Liêu đã có tranh) và mục 7.1 (bảng Nhân vật), [npc.md](npc.md), [thanh-tri.md](thanh-tri.md) mục 3 (bố cục trấn), [../do-hoa-2-5d.md](../do-hoa-2-5d.md) mục 1, 4 (quy cách tranh 2,5D), [nhan-vat-3d.md](nhan-vat-3d.md) (nhân vật là model 3D), [../the-gioi-v2.md](../the-gioi-v2.md) (bối cảnh Bắc Tống, Liêu).
 
