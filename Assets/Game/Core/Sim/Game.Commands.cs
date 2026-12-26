@@ -185,7 +185,7 @@ namespace LacKiem.Sim
         {
             var c = C; if (Dead || !Near("rebirth") || !CanRebirth()) return false;
             var k = Economy.RebirthCost(c.Rebirth); c.Money -= k.Money; c.LsT -= k.LsT; c.Mats["loiLuanHoi"] = c.Mats["loiLuanHoi"] - k.Core;
-            c.Rebirth++; c.Lvl = Economy.REBIRTH_START; c.Xp = 0; c.Attr = Chars.EmptyAttr(); c.AttrPts = Chars.TotalPotential(Economy.REBIRTH_START, c.Rebirth) + TlAttrBonus();
+            c.Rebirth++; c.Lvl = Economy.REBIRTH_START; c.Xp = 0; c.Attr = Chars.EmptyAttr(); Chars.SetGoc1(c); c.AttrPts = PotTotal();
             GrantMounts(false); Refresh(); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax;
             // Ngựa chuyển sinh (define_reborn.lua, 30 ngày): Niên thú, Bạch Hổ, Hắc Hổ, phi kiếm, Long Mã, Cửu Vĩ Tuyết Hồ theo lần trùng sinh
             var rh = MountRules.RebirthHorse(c.Rebirth);
@@ -210,7 +210,7 @@ namespace LacKiem.Sim
             var bs = Skills.BranchesOf(id); if (bs.Count > 0) { branch = branch ?? bs[0].Id; if (Skills.Branch(id, branch) == null) return false; } else branch = "";
             double spent = 0; foreach (var kv in c.Skills) spent += Skills.SKILL[kv.Key]?.Sect == "tanthu" ? kv.Value : 0;
             c.Sect = id; c.Branch = branch; c.Skills = new JsMap<double> { [Skills.Basic(id, branch).Id] = 1 }; c.SkillPts += Math.Max(0, spent - 1); c.Hotbar = Chars.NewHotbar(); LearnGather(); ResetQi();
-            c.Attr = Chars.EmptyAttr(); c.AttrPts = Chars.TotalPotential(c.Lvl, c.Rebirth) + TlAttrBonus();
+            c.Attr = Chars.EmptyAttr(); Chars.SetGoc1(c); c.AttrPts = PotTotal();
             // Nút thử (test) tự mặc bộ đồ thử cùng cấp nên giữ vũ khí bái sư như cũ, không tặng bộ sư môn 1
             if (test || !GiveSectSet()) GiveSectWeapon(Rng, wpnRng);
             // Ngoại trang phái (faction_main_*.lua): mặc thẳng vào ô ngoại trang còn trống, không chiếm túi, id riêng (sim không đổi)
@@ -354,8 +354,12 @@ namespace LacKiem.Sim
         /// <summary>Chiêu và ô của một phím tắt; null nếu phím trống hoặc chiêu không còn dùng được</summary>
         public HotKey HotKeyOf(string key) { var h = Hb.Keys.TryGet(key, out var v) ? v : null; return h != null && Slottable(h.S) ? h : null; }
 
-        /// <summary>k: AttrId</summary>
-        public void AddAttr(string k, double n = 1) { var c = C; n = Math.Min(Math.Min(n, c.AttrPts), Attrs.AllocCap(c.Rebirth) - c.Attr[k]); if (n <= 0 || !Attrs.Allocatable(k)) return; c.Attr[k] += n; c.AttrPts -= n; Refresh(); }
+        /// <summary>k: AttrId. Trần so với gốc gồm cả điểm khởi đầu như engine (VA 0x5a95d8): sau bái sư mỗi tiềm năng nhận tối đa AllocCap − 1 điểm</summary>
+        public void AddAttr(string k, double n = 1) { var c = C; n = Math.Min(Math.Min(n, c.AttrPts), AllocRoom(k)); if (n <= 0 || !Attrs.Allocatable(k)) return; c.Attr[k] += n; c.AttrPts -= n; Refresh(); }
+        /// <summary>Số điểm còn phân được vào tiềm năng k trước khi chạm trần phân điểm</summary>
+        public double AllocRoom(string k) { var c = C; int j = Array.IndexOf(Jx2Combat.ATTR5, k); return Attrs.AllocCap(c.Rebirth) - (j >= 0 ? Chars.StartOf(c, j) : 0) - c.Attr[k]; }
+        /// <summary>Tổng điểm tiềm năng tự phân được: bảng cấp JX2, điểm thưởng Tiểu Thế Giới, 15 điểm khởi đầu khi gốc đã về 1</summary>
+        public double PotTotal() { var c = C; return Chars.TotalPotential(c.Lvl, c.Rebirth) + TlAttrBonus() + Chars.FreeStart(c); }
         /// <summary>Tổng điểm tiềm năng đã cộng vào tám tiềm năng</summary>
         /// <summary>
         /// Save trước luật tiềm năng JX2 (25/12/2026, docs/thiet-ke/van-suc.md mục 7): trả lại mọi điểm đã phân, kể cả điểm ở Khí Hải, Ý Chí,
@@ -365,11 +369,26 @@ namespace LacKiem.Sim
         {
             var c = C; if (c.Mats[Chars.K_POT_JX2] >= 1) return;
             c.Mats[Chars.K_POT_JX2] = 1;
-            double spent = AttrSpent(), total = Chars.TotalPotential(c.Lvl, c.Rebirth) + TlAttrBonus();
+            double spent = AttrSpent(), total = PotTotal();
             if (spent <= 0 && c.AttrPts == total) return;
             c.Attr = Chars.EmptyAttr(); c.AttrPts = total;
             var names = new List<string>(); foreach (var k in Jx2Attrs.POT5) names.Add(Attrs.ATTRS[k].Name);
             Log("Điểm tiềm năng đổi theo luật JX2: mỗi cấp nhận 3 tới 12 điểm tùy cấp, chỉ " + string.Join(", ", names) + " nhận điểm. Đã trả lại toàn bộ, có " + Js.Num(total) + " điểm để phân lại.", "info");
+        }
+        /// <summary>
+        /// Save trước luật tiềm năng 27/12/2026 (docs/thiet-ke/tiem-nang.md): cấp trên 99 không còn điểm, nhân vật đã bái sư có gốc năm thuộc tính
+        /// về 1 và 15 điểm khởi đầu thành điểm tự do. Trả hết điểm đã phân rồi đặt điểm chưa phân bằng tổng mới, như engine kiểm lại lúc đăng
+        /// nhập. Chạy một lần (Chars.K_POT_B)
+        /// </summary>
+        void ToJx2PotB()
+        {
+            var c = C; if (c.Mats[Chars.K_POT_B] >= 1) return;
+            c.Mats[Chars.K_POT_B] = 1;
+            if (c.Sect != "tanthu") Chars.SetGoc1(c);
+            double spent = AttrSpent(), total = PotTotal();
+            if (spent <= 0 && c.AttrPts == total) return;
+            c.Attr = Chars.EmptyAttr(); c.AttrPts = total;
+            Log("Điểm tiềm năng chỉnh theo server JX2: từ cấp " + Js.Num(Attrs.MAX_POT_LVL + 1) + " không nhận thêm điểm, đã bái sư thì năm tiềm năng gốc về 1 và 15 điểm khởi đầu thành điểm tự do. Đã trả lại toàn bộ, có " + Js.Num(total) + " điểm để phân lại.", "info");
         }
         public double AttrSpent() { double n = 0; var c = C; foreach (var k in Attrs.ATTR_IDS) n += c.Attr[k]; return n; }
         /// <summary>Lý do chưa tẩy điểm tiềm năng miễn phí được; null là tẩy được. Dưới cấp Attrs.FREE_RESET_LVL thì tẩy được, không tính lúc Thử võ công</summary>
@@ -387,7 +406,8 @@ namespace LacKiem.Sim
         public bool ResetAttrs()
         {
             if (ResetAttrsWhy() != null) return false;
-            var c = C; double n = AttrSpent(); c.Attr = Chars.EmptyAttr(); c.AttrPts += n; Refresh();
+            // Tẩy như ResetProperty: gốc về 1, lần đầu thì 15 điểm khởi đầu cũng thành điểm tự do
+            var c = C; double n = AttrSpent() + Chars.SetGoc1(c); c.Attr = Chars.EmptyAttr(); c.AttrPts += n; Refresh();
             Log("Đã tẩy điểm tiềm năng, trả lại " + Js.Num(n) + " điểm để cộng lại.", "good");
             return true;
         }
@@ -610,8 +630,8 @@ namespace LacKiem.Sim
             if (c.Sect != sect || (bs.Count > 0 && c.Branch != (branch ?? bs[0].Id))) { if (!JoinSect(sect, branch, true)) return false; }
             TestBoost();
             // Tiềm năng: tẩy rồi chia theo tiềm năng chính và phụ của nhánh như auto (Skills.AttrSplit)
-            c.Attr = Chars.EmptyAttr(); c.AttrPts = Chars.TotalPotential(c.Lvl, c.Rebirth) + TlAttrBonus();
-            foreach (var kv in Skills.AttrSplit(c.Attr, c.Sect, c.Branch, c.AttrPts)) AddAttr(kv.Key, kv.Value);
+            c.Attr = Chars.EmptyAttr(); Chars.SetGoc1(c); c.AttrPts = PotTotal();
+            foreach (var kv in Skills.AttrSplit(c.Attr, c.Sect, c.Branch, c.AttrPts, c.Rebirth, 1)) AddAttr(kv.Key, kv.Value);
             // Đồ: mỗi ô một món cùng cấp, phẩm TEST_GEAR_Q; vũ khí đúng loại của phái, nhánh (kiếm cho Võ Đang Đạo Gia…). RNG riêng để
             // không lệch chuỗi ngẫu nhiên chiến đấu. Món đang mặc về túi nếu còn chỗ, không thì bị thay
             var grng = new Rng(0x7e57 + c.NextId); var wts = Chars.WeaponTypesOf(c);

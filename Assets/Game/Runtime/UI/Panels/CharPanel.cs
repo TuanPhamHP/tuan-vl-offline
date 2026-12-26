@@ -142,7 +142,7 @@ namespace LacKiem.Runtime.UI
             scroll.Add(xr);
             var rb = Lbl($"Trùng sinh {Fmt.Num(c.Rebirth)} lần", 11, Theme.TX3); rb.style.marginTop = 2;
             // Nút Thương Hải Châu (btnLeftPearl của JX2) cạnh dòng trùng sinh
-            var rr = Row(); rr.style.justifyContent = Justify.SpaceBetween; rr.style.alignItems = Align.Center; rr.Add(rb); rr.Add(PearlPanel.OpenBtn(Host, 30, true)); scroll.Add(rr);
+            var rr = Row(); rr.style.justifyContent = Justify.SpaceBetween; rr.style.alignItems = Align.Center; rr.Add(rb); var rbt = Row(); rbt.style.alignItems = Align.Center; rbt.Add(DungLuyenPanel.OpenBtn(Host, 26)); rbt.Add(PearlPanel.OpenBtn(Host, 30, true)); rr.Add(rbt); scroll.Add(rr);
 
             /* ---- Tổng chỉ số JX2 từ đồ: sát thương vũ khí, ngoại phòng, nội phòng ---- */
             var eq = FromGear(c);
@@ -421,6 +421,7 @@ namespace LacKiem.Runtime.UI
             var ln = Lbl($"{sd?.Name ?? c.Sect} · cấp {Fmt.Num(c.Lvl)}" + (c.Lvl >= World.LEVEL_MAX ? " (tối đa)" : ""), 13, Theme.TX1, true); ln.style.whiteSpace = WhiteSpace.NoWrap; lv.Add(ln);
             lv.Add(Lbl($"Trùng sinh {Fmt.Num(c.Rebirth)} lần", 10, Theme.TX3));
             top.Add(lv);
+            top.Add(DungLuyenPanel.OpenBtn(Host, 22));
             top.Add(PearlPanel.OpenBtn(Host, 22, false));
             blk.Add(top);
 

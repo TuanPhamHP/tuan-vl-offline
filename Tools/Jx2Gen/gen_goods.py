@@ -336,6 +336,23 @@ GOODS += [
     ('manh_mat_tich_sc90', r'\image\item\other\散落的秘籍碎片a0.spr', 'Mảnh Mật Tịch Siêu Cấp 90'),
 ]
 
+# Dung Luyện (Data/DungLuyen.cs FIRST_CELL, docs/thiet-ke/dung-luyen.md), ô cố định 290 tới 308 (AT; phiên Mật tịch giữ ô 288, 289 ở cuối GOODS):
+# 16 nguyên liệu và đá tăng bậc 2/102/263–278 cùng hai đá chưa tên 279, 367 theo thứ tự DungLuyen.MAT_NAME. Client chỉ có tên các món này trong
+# bảng thưởng Ly Đảo, không có tranh: mượn tranh quặng của client (Sinh Thiết, Thiên Thanh Thạch trùng tên món client), chờ agent thiết kế. Rồi
+# Dung Luyện Thạch 2/1/31063 (other.txt; Vẩy Kỳ Lân đã có ở ô 37 của boss thế giới); ô 309 Tẩy Trần Đan 2/1/30613 của Kinh mạch vòng 3c (other.txt dòng 1971)
+DL_FIRST_CELL = 290
+_O = '\\image\\item\\other\\'
+for _i, _g in enumerate([
+    ('dl_263', _O + 'ormeta_005a0.spr', 'Mảnh Hoàng Đồng'), ('dl_264', _O + 'meta_006a0.spr', 'Hoàng Đồng'), ('dl_265', _O + 'secr_002a0.spr', 'Tinh Hoa Hoàng Đồng'),
+    ('dl_266', _O + 'ormeta_004a0.spr', 'Bạch Ngân Khoáng'), ('dl_267', _O + 'meta_005a0.spr', 'Bạch Ngân'), ('dl_268', _O + 'meta_002a0.spr', 'Tinh Hoa Bạch Ngân'),
+    ('dl_269', _O + 'ormeta_012a0.spr', 'Mảnh Hoàng Ngọc'), ('dl_270', _O + 'secr_003a0.spr', 'Hoàng Ngọc'), ('dl_271', _O + 'ormeta_009a0.spr', 'Tinh Hoa Hoàng Ngọc'),
+    ('dl_272', _O + 'ormeta_001a0.spr', 'Sinh Thiết Khoáng'), ('dl_273', _O + 'smeta_001a0.spr', 'Sinh Thiết'), ('dl_274', _O + 'meta_001a0.spr', 'Tinh Hoa Sinh Thiết'),
+    ('dl_275', _O + 'ormeta_002a0.spr', 'Huỳnh Thạch'), ('dl_276', _O + 'ormeta_007a0.spr', 'Hổ Nhãn Thạch'), ('dl_277', _O + 'ormeta_011a0.spr', 'Thiên Thanh Thạch'),
+    ('dl_278', _O + 'ormeta_006a0.spr', 'Lục Tùng Thạch'), ('dl_279', _O + 'ormeta_003a0.spr', 'Đá Tăng Bậc 279'), ('dl_367', _O + 'ormeta_010a0.spr', 'Đá Tăng Bậc 367'),
+    ('dung_luyen_thach', _O + '烈武石a0.spr', 'Dung Luyện Thạch'),
+    ('tay_tran_don', _O + 'item_121a0.spr', 'Tẩy Trần Đan'),
+]):
+    AT[DL_FIRST_CELL + _i] = _g
 
 if __name__ == '__main__':
     main()

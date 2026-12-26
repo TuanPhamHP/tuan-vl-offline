@@ -29,16 +29,18 @@ namespace LacKiem.Tests
             Assert.IsNull(g.ResetAttrsWhy(), "Tân Thủ đã cộng điểm mà không cho tẩy");
             double rev = g.Rev; g.Events.Clear();
             Assert.IsTrue(g.ResetAttrs(), "không tẩy được");
-            Assert.AreEqual(all, c.AttrPts, "chưa trả đủ điểm"); Assert.IsTrue(c.Attr.Values().All(v => v == 0), "còn điểm đã cộng");
+            // Lần tẩy đầu như ResetProperty của JX2: gốc về 1, 15 điểm khởi đầu cũng thành điểm tự do (docs/thiet-ke/tiem-nang.md mục 3)
+            Assert.AreEqual(all + 15, c.AttrPts, "chưa trả đủ điểm"); Assert.IsTrue(c.Attr.Values().All(v => v == 0), "còn điểm đã cộng");
             Assert.IsTrue(g.Rev > rev, "không tăng Rev"); Assert.IsTrue(g.Events.Any(e => e is LacKiem.Core.LogEvent), "không ghi nhật ký");
-            // Chỉ số khớp nhân vật mới cùng cấp; sinh lực, nội lực không vượt mức tối đa mới
+            // Chỉ số khớp nhân vật mới cùng cấp có gốc 1 (chưa phân 15 điểm khởi đầu); sinh lực, nội lực không vượt mức tối đa mới
+            g0.C.Mats[Chars.K_GOC1] = 1; g0.Refresh();
             var a = g.Player.St; var b = g0.Player.St;
             Assert.IsTrue(a.HpMax == b.HpMax && a.MpMax == b.MpMax && a.Patk == b.Patk && a.Matk == b.Matk && a.Pdef == b.Pdef && a.Mdef == b.Mdef, "chỉ số sau tẩy khác nhân vật mới cùng cấp");
             Assert.AreEqual(Chars.Power(b, 8, "ngoai"), Chars.Power(a, 8, "ngoai"), "lực chiến sau tẩy khác nhân vật mới cùng cấp");
             Assert.IsTrue(g.Player.Hp <= a.HpMax && g.Player.Mp <= a.MpMax && g.Player.Hp > 0, "sinh lực, nội lực vượt mức tối đa mới");
             // Tẩy không giới hạn số lần; lần hai khi chưa cộng lại thì không làm gì
-            rev = g.Rev; Assert.IsTrue(!g.ResetAttrs() && g.Rev == rev && c.AttrPts == all, "tẩy lần hai khi chưa cộng mà vẫn đổi state");
-            g.AddAttr("phanxa", 4); Assert.IsTrue(g.ResetAttrs() && c.AttrPts == all, "không tẩy được lần nữa");
+            rev = g.Rev; Assert.IsTrue(!g.ResetAttrs() && g.Rev == rev && c.AttrPts == all + 15, "tẩy lần hai khi chưa cộng mà vẫn đổi state");
+            g.AddAttr("phanxa", 4); Assert.IsTrue(g.ResetAttrs() && c.AttrPts == all + 15, "không tẩy được lần nữa");
         }
 
         [Test]

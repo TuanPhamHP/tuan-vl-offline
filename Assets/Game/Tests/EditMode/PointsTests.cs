@@ -101,7 +101,7 @@ namespace LacKiem.Tests
                 Assert.IsTrue(g.MySkills.Count > 0 && g.MySkills.All(s => c.Skills[s.Id] == Skills.MaxLv(s)), sect + ": chiêu chưa tối đa");
                 // Tiềm năng chia theo chính và phụ của nhánh như auto (Skills.AttrSplit): cộng hết, tiềm năng chính nhiều nhất
                 string main = Skills.MainOf(sect, c.Branch);
-                Assert.IsTrue(c.AttrPts == 0 && Attrs.ATTR_IDS.Sum(k => c.Attr[k]) == Chars.TotalPotential(c.Lvl, 0) + g.TlAttrBonus(), sect + ": tiềm năng chưa cộng hết");
+                Assert.IsTrue(c.AttrPts == 0 && Attrs.ATTR_IDS.Sum(k => c.Attr[k]) == g.PotTotal() && Chars.FreeStart(c) == 15, sect + ": tiềm năng chưa cộng hết");
                 Assert.IsTrue(Attrs.ATTR_IDS.All(k => c.Attr[main] >= c.Attr[k]), sect + ": tiềm năng chính không nhiều nhất");
                 foreach (var sl in Items.SLOTS) Assert.IsTrue(c.Equip[sl] != null && c.Equip[sl].Q == Game.TEST_GEAR_Q && c.Equip[sl].Lvl == c.Lvl, $"{sect}: ô {sl} chưa có đồ thử");
                 CollectionAssert.Contains(Chars.WeaponTypesOf(c).ToList(), c.Equip["weapon"].WeaponType, sect + ": vũ khí thử không đúng loại của phái");

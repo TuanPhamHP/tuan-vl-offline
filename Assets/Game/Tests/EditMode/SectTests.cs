@@ -59,7 +59,7 @@ namespace LacKiem.Tests
             var ks = c.Skills.Keys();
             Assert.IsTrue(ks.Count == 1 && c.Skills[ks[0]] == 1 && !c.Skills.Has("tt1"), "võ công sau bái sư");
             Assert.AreEqual(pts + 3, c.SkillPts, "điểm võ công (trả lại 1 + 3 - 1)");
-            Assert.IsTrue(c.AttrPts == Chars.TotalPotential(c.Lvl, 0) && c.Attr.Values().All(v => v == 0), "chưa trả lại tiềm năng");
+            Assert.IsTrue(c.AttrPts == Chars.TotalPotential(c.Lvl, 0) + 15 && Chars.Goc1(c) && c.Attr.Values().All(v => v == 0), "chưa trả lại tiềm năng");
             // Sư phụ trao vũ khí phái: đang tay không hay vũ khí Tân Thủ không hợp thì cầm luôn (luật vũ khí 24/12/2026), hợp thì vào túi
             var wp = c.Equip["weapon"];
             Assert.IsTrue(wp != null && Chars.WeaponTypesOf(c).Contains(wp.WeaponType) && Chars.Armed(c), "chưa cầm vũ khí đúng phái");

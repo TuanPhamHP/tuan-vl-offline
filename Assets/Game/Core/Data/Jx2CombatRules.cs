@@ -14,6 +14,12 @@ namespace LacKiem.Data
         public static readonly string[] ATTR5 = { "coluc", "phanxa", "noinang", "thechat", "cambien" };
         /// <summary>Trần tổng một thuộc tính</summary>
         public const double ATTR_CAP = 999;
+        /// <summary>
+        /// Chính xác, né tránh thêm mỗi lần trùng sinh (gblvar_cfg.ini gblvarTransLife2HitPara 8500, 2DogePara 10000, chia 100 như hệ số
+        /// thuộc tính), tính tới TL_MAX lần như số Phục Sinh của server (docs/thiet-ke/tiem-nang.md mục 4)
+        /// </summary>
+        public const double ACC_TL = 85, DODGE_TL = 100, TL_MAX = 5;
+        public static double TlTimes(double rebirth) => Math.Max(0, Math.Min(TL_MAX, rebirth));
         /// <summary>Chính xác, né tránh mỗi cấp và mỗi điểm thuộc tính (gblvar_cfg.ini)</summary>
         public const double ACC_LV = 8.5, DODGE_LV = 10, ACC_PT = 0.85, DODGE_PT = 1;
         /// <summary>Quái đánh người chơi trúng ít nhất 50%; người chơi đánh quái luôn trúng (đo: 157/157 đòn)</summary>

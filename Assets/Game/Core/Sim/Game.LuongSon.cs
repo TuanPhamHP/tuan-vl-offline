@@ -471,6 +471,8 @@ namespace LacKiem.Sim
             string hc = VanSuc.HUAN_CHUONG; C.Mats[hc] = Math.Max(0, C.Mats[hc]) + 1;
             Log($"Trả việc {LuongSon.TASK_NAME[i]}: {Js.Num(xp)} kinh nghiệm, 1 Huân chương anh hùng.", "good");
             KmGainQi(KinhMach.QI_DAILY[i + 1], "Việc " + LuongSon.TASK_NAME[i]);
+            // Dung Luyện, nguồn tạm (dung-luyen.md mục 3.5): một lần rút thưởng miễn phí Ly Đảo
+            DlDungeonDraw("Việc " + LuongSon.TASK_NAME[i]);
             LsGive("LS_daily" + (i + 1), "Thưởng việc " + LuongSon.TASK_NAME[i]);
             Rev++; return true;
         }

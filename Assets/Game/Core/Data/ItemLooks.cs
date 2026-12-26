@@ -417,6 +417,8 @@ namespace LacKiem.Data
         internal static readonly bool KmLooks = AddLooks(KinhMach.LOOKS);
         /// <summary>Mật tịch vòng M3: Túi mật tịch sư môn cao cấp, Phiếu Đổi Mật Tịch Siêu Cấp, Mảnh Mật Tịch Siêu Cấp 90 (Data/MatTichNguon.LOOKS)</summary>
         internal static readonly bool MtLooks = AddLooks(MatTichNguon.LOOKS);
+        /// <summary>Dung Luyện: nguyên liệu, đá tăng bậc, Dung Luyện Thạch, Vẩy Kỳ Lân (Data/DungLuyen.LOOKS)</summary>
+        internal static readonly bool DlLooks = AddLooks(DungLuyen.LOOKS);
         static bool AddLooks(System.Collections.Generic.Dictionary<string, GoodsLook> d) { foreach (var kv in d) GOODS_LOOKS[kv.Key] = kv.Value; return true; }
 
         /// <summary>

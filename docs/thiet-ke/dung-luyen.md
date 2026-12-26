@@ -18,7 +18,7 @@ Chủ dự án yêu cầu làm đầy đủ nên làm cả hai [Đ]; phần 2 gh
 - Ngự Các, trang Kỳ Trân Các: Dung Luyện Thạch 200 Xu (`ib.txt:79`).
 - Thợ rèn Lưu (Tương Dương), mục "Tăng cấp Chiến Cuồng": mỗi dòng nộp 1 vũ khí Chiến Cuồng đúng loại, 25 Dung Luyện Thạch, 1 Vẩy Kỳ Lân, 3 Thiên Môn Kim Lệnh, 2 Thiên Cang Lệnh, nhận 1 vũ khí Hào Hiệp cùng loại, khóa. Cường hóa từ +12 trở lên còn +7, dưới +12 về 0 (`enhance_reduce_s`). Hào Hiệp giữ sát thương của Chiến Cuồng, đòi cấp 99, không thuộc bộ.
 - Điều kiện mở mục: cấp quy đổi ≥ 590, tức trùng sinh 5 lần và cấp 90 theo cách quy "n chuyển là trùng sinh n lần" chủ dự án chốt cho Kinh mạch [Đ]; bỏ gtask 380 vì game chưa có chuỗi đó [Đ].
-- Vẩy Kỳ Lân (2,1,31064) trên server chỉ rơi từ hai boss sự kiện tháng 6/2016 (Hỏa Kỳ Lân Con ở Vũ Lăng Sơn, Thần Thú Hỏa Kỳ Lân ở Linh Bảo Sơn), gọi lúc 21:00, sống 2 giờ. Game cho Vẩy Kỳ Lân vào Sự kiện tháng 6 như món thưởng của tháng đó [Đ, tạm]; gọi boss hằng ngày để vòng sau.
+- Vẩy Kỳ Lân (2,1,31064) trên server chỉ rơi từ hai boss sự kiện tháng 6/2016 (Hỏa Kỳ Lân Con ở Vũ Lăng Sơn, Thần Thú Hỏa Kỳ Lân ở Linh Bảo Sơn). Game đã có món này (`vay_ky_lan`) trong bảng thưởng boss thế giới (`Data/WorldBoss.cs`), nên dùng nguồn đó, không thêm nguồn mới.
 
 ## 3. Hệ Dung Luyện (theo client mới)
 
@@ -76,7 +76,7 @@ Hai thuộc tính mỗi vị trí, trị đọc thẳng từ bảng client (`cap
 
 Nguồn duy nhất trong dữ liệu là ba nhóm thưởng Ly Đảo của client mới (miễn phí thường, miễn phí anh hùng, trả phí). Server và client đều không có script phó bản Ly Đảo, nên không biết mỗi lượt rút mấy lần. Game đã có map Bí Cảnh Ly Đảo (`jx5605`) nhưng chưa có phó bản.
 
-Vòng này [Đ, tạm]: mỗi lần vượt xong một phó bản hằng ngày có thẻ Hoạt động (Tàng Kiếm, Vạn Kiếm Trũng, Địa Huyền Cung, Thái Nhất Tháp, Lương Sơn, Kiếm Đãng Yến Vân) được một lần rút nhóm "Thưởng miễn phí Ly Đảo (Thường)" với đúng trọng số client, khi nhân vật đã mở Dung Luyện. Đây là cách gắn nhóm thưởng vào phó bản sẵn có, không tự đặt số lượng mới. Nhóm trả phí chưa có giá Xu nên chưa bán.
+Vòng này [Đ, tạm]: mỗi lần nộp việc ngày Lương Sơn hay Địa Huyền Cung (cùng chỗ nhận chân khí Kinh mạch) được một lần rút phần Dung Luyện của nhóm "Thưởng miễn phí Ly Đảo (Thường)" với đúng trọng số client (80% của nhóm; 20% còn lại là món ngoài hệ nên lần rút đó không ra gì), khi nhân vật đã mở Dung Luyện. RNG riêng. Đây là cách gắn nhóm thưởng vào phó bản sẵn có, không tự đặt số lượng mới. Nhóm trả phí chưa có giá Xu nên chưa bán.
 
 Theo bảng client, lượng kinh nghiệm cần rất lớn so với nguồn này (lên cấp 50 Đầu cần 1.860.000 kinh nghiệm, một lần rút miễn phí kỳ vọng khoảng 1,3 kinh nghiệm mỗi vị trí). Phải chốt lại khi có phó bản Ly Đảo (mục 6).
 
@@ -84,20 +84,21 @@ Theo bảng client, lượng kinh nghiệm cần rất lớn so với nguồn n�
 
 - Nút "Dung Luyện" (búa đúc của client `铸造按钮.spr`) ở bảng Nhân vật, mở bảng `dungluyen`.
 - Bảng dựng theo cửa sổ client: lò đúc giữa (`炉子-完整.spr` khung 0 khi chưa chọn, khung 1 khi đã chọn), nền trời sao (`熔炼底版背景.spr`), bốn ô vị trí với cấp, thanh kinh nghiệm, thuộc tính hiện tại và cấp kế, ba ô nguyên liệu với số có, nút Dung luyện, Luyện nhanh, Tăng bậc (thay vùng nguyên liệu khi chạm trần bậc), hết bậc thì báo đã tối đa. Điện thoại: bốn ô vị trí thành hàng trên cùng, lò và thuộc tính giữa, nguyên liệu và nút dưới.
-- Tranh: lò, nền, nút, icon Dung Luyện Thạch lấy từ client (`tranh-dung-luyen.png`). Mười sáu món nguyên liệu và đá chưa có tranh trong client (chỉ có tên trong bảng thưởng), nên dùng icon tạm và ghi vào mục "Chưa chốt" để agent thiết kế vẽ.
+- Tranh: lò, nền, nút búa lấy từ client bằng `Tools/Jx2Gen/gen_dungluyen_art.py` (`Resources/Ui/DungLuyen/`); icon Dung Luyện Thạch (`烈武石a0.spr`) vào atlas `jx2goods` ô 298. Mười tám món nguyên liệu và đá chưa có tranh trong client (chỉ có tên trong bảng thưởng), nên mượn tranh quặng của client ở ô 290 tới 297, 299 tới 307 (Sinh Thiết, Thiên Thanh Thạch trùng tên món client), chờ agent thiết kế.
 - Chữ chức năng do agent code viết; lời dẫn vui và tên riêng chờ agent thiết kế (chữ món giữ tên server như Kinh mạch).
 
 ## 5. Code và save
 
 - `Core/Data/DungLuyen.cs` (vị trí, bậc, món, quy thuộc tính), `DungLuyenData.cs` sinh bằng `python3 -I Tools/Jx2Gen/gen_dungluyen.py` từ `cap-vi-tri.tsv`, `bac-vi-tri.tsv`.
-- `Core/Sim/Game.DungLuyen.cs`: `DlOpenWhy`, `DlFeed(viTri, món, số)`, `DlFeedAll()`, `DlRankUp(viTri)` cùng bản `…Why`; `Chars.CalcStats` cộng thuộc tính các vị trí đang mặc đồ.
+- `Core/Sim/Game.DungLuyen.cs`: `DlOpenWhy`, `DlFeed(viTri, món)`, `DlFeedAll()`, `DlRankUp(viTri)` cùng bản `…Why`, `DlDungeonDraw` (nguồn tạm); `Chars.CalcStats` cộng thuộc tính các vị trí đang mặc đồ.
+- Bảng `Runtime/UI/Panels/DungLuyenPanel.cs` (`dungluyen`), nút búa ở bảng Nhân vật cạnh nút Thương Hải Châu; DevShot `dungluyen_moi`, `dungluyen_dang`, `dungluyen_bac`. Kiểm tra: `DungLuyenTests`.
 - Lưu ở `c.Mats` như Kinh mạch: `dl_cap_<vt>`, `dl_bac_<vt>`, `dl_kn_<vt>`; không đổi cấu trúc `Char`, không tăng `SAVE_V`.
 - Đổi Chiến Cuồng: món Hào Hiệp sinh bằng `gen_items.py`, dòng đổi ở cửa hàng Thợ rèn Lưu.
 
 ## 6. Kế hoạch
 
-1. Vòng DL1: dữ liệu, lõi, chỉ số, test, nguồn tạm từ phó bản hằng ngày.
-2. Vòng DL2: bảng Dung Luyện, nút ở bảng Nhân vật, DevShot.
+1. Vòng DL1 (đã làm): dữ liệu, lõi, chỉ số, test, nguồn tạm từ việc ngày Lương Sơn, Địa Huyền Cung.
+2. Vòng DL2 (đã làm): bảng Dung Luyện, nút ở bảng Nhân vật, DevShot.
 3. Vòng DL3: Dung Luyện Thạch ở Ngự Các, vũ khí Hào Hiệp, dòng đổi ở Thợ rèn Lưu, Vẩy Kỳ Lân.
 4. Sau đợt này: phó bản Ly Đảo, bậc 5 trở lên, huyễn hóa vũ khí.
 
@@ -105,7 +106,7 @@ Theo bảng client, lượng kinh nghiệm cần rất lớn so với nguồn n�
 
 - Nguồn nguyên liệu thật (phó bản Ly Đảo, số lần rút, nhóm trả phí) và nhịp cày: bảng client cho lượng cần quá lớn so với nguồn tạm.
 - Điều kiện mở: trùng sinh 9 lần cấp 90 theo script, hay cấp 100 theo chữ hướng dẫn.
-- Hai món đá tăng bậc 2,102,279 và 2,102,367 chưa có tên và nguồn trong client; bậc 3, 4 chưa lên được tới khi có.
+- Hai món đá tăng bậc 2,102,279 và 2,102,367 chưa có tên và nguồn trong client (game tạm gọi "Đá Tăng Bậc 279", "Đá Tăng Bậc 367"); bậc 3, 4 chưa lên được tới khi có.
 - Tranh 16 món nguyên liệu, đá; tên riêng, lời dẫn vui cho món mới (agent thiết kế).
 - Đỡ đòn, ngự thủ: cần cơ chế mới.
 - Bốn vị trí còn đóng, huyễn hóa vũ khí, bậc 5 trở lên.

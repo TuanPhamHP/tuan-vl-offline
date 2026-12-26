@@ -26,6 +26,10 @@ namespace LacKiem.Runtime.UI
         /// <summary>Màu mạch Nhậm, Đốc, Đới, Xung (mục 2.3)</summary>
         static readonly string[] MACH_COL = { "#8fe39b", "#f0d264", "#ff8f86", "#7db8ff" };
         const float W0 = 736, H0 = 580, G = 15, BX = 8, BY = 32, CENTER_X = 243, CENTER_Y = 165, CENTER_S = 245;
+        /// <summary>Phần tranh nền được hiện: bỏ dải tiêu đề client (0–31) và đáy trống; huyệt nằm trong 57–532</summary>
+        const float VY0 = 40, VY1 = 552;
+        /// <summary>Tờ ngang: phần chiều cao tờ dành cho thanh tiêu đề và lề, còn lại cho bản đồ</summary>
+        const float SHEET_CHROME = 84;
         static int selNode, selMach = -1, armMach = -1, joke; static bool selRealm, picked; static string result; static bool resultBad;
         float k, nodeS;
 
@@ -97,7 +101,14 @@ namespace LacKiem.Runtime.UI
             bool sheet = Sheet, tall = Tall;
             float rightW = !sheet ? 330 : tall ? 0 : 300;
             float mapW = !sheet ? Width - rightW - 48 : tall ? 520 : 1040 - rightW - 40;
-            k = mapW / W0; nodeS = Mathf.Max(26, (!sheet ? 40 : tall ? 30 : 35) * Mathf.Min(1, k * 1.05f));
+            k = mapW / W0;
+            // Tờ ngang thấp (điện thoại xoay ngang): bản đồ co cho vừa chiều cao, cột phải lấy phần ngang dư
+            if (sheet && !tall && Host.SheetH > 0)
+            {
+                float kh = (Host.SheetH - SHEET_CHROME) / (VY1 - VY0);
+                if (kh < k) { k = Mathf.Max(0.55f, kh); rightW = Mathf.Min(420, rightW + mapW - W0 * k); }
+            }
+            nodeS = Mathf.Max(26, (!sheet ? 40 : tall ? 30 : 35) * Mathf.Min(1, k * 1.05f));
             var root = El(); root.style.flexDirection = tall ? FlexDirection.Column : FlexDirection.Row; root.style.alignItems = Align.FlexStart;
             if (tall)
             {
@@ -148,7 +159,9 @@ namespace LacKiem.Runtime.UI
         /* ---------- Bản đồ (mục 2.3, 2.4) ---------- */
         VisualElement Map(Game g)
         {
-            var map = El(); map.style.width = W0 * k; map.style.height = H0 * k; map.style.flexShrink = 0; map.style.overflow = Overflow.Hidden; Radius(map, 4);
+            var view = El(); view.style.width = W0 * k; view.style.height = (VY1 - VY0) * k; view.style.flexShrink = 0; view.style.overflow = Overflow.Hidden; Radius(view, 4);
+            var map = El(); map.style.position = Position.Absolute; map.style.left = 0; map.style.top = -VY0 * k; map.style.width = W0 * k; map.style.height = H0 * k;
+            view.Add(map);
             map.style.backgroundColor = C("#0a1020"); Pic(map, ItemArt.UiPiece("KinhMach/nen")); map.style.unityBackgroundScaleMode = ScaleMode.StretchToFill;
             // Đường nối: một element dưới các huyệt; hai đầu đã mở thì sáng dày 3, còn lại dày 1,6 mờ 38%
             var lines = El(); lines.style.position = Position.Absolute; lines.style.left = lines.style.top = 0; lines.style.width = W0 * k; lines.style.height = H0 * k;
@@ -176,7 +189,7 @@ namespace LacKiem.Runtime.UI
             map.Add(lines);
             map.Add(CenterPiece(g));
             foreach (var n in KinhMach.NODES) map.Add(NodeEl(g, n));
-            return map;
+            return view;
         }
 
         /// <summary>Tâm bản đồ: người ngồi thiền (thien_1 tới Võ Tôn, xám khi chưa có cảnh giới; thien_2 cho Võ Hoàng, Võ Thánh), viền màu cảnh giới, sáu hạt</summary>
@@ -256,7 +269,7 @@ namespace LacKiem.Runtime.UI
             foreach (var a in n.Attrs)
             {
                 if (a.Skill > 0) { f.Add(Txt(KinhMach.Text(a, Math.Max(1, l)) + " " + KinhMachTalk.NOT_LIVE, 12, GearUi.DIM)); continue; }
-                bool live = KinhMach.Live(a, Math.Max(1, FirstOn(a)), n.Id).Count > 0; string tail = live ? "" : " " + KinhMachTalk.NOT_LIVE;
+                bool live = KinhMach.Live(a, Math.Max(1, FirstOn(a)), n.Id).Count > 0 || a.Magic == "state_npc_event_2_magic" && KinhMach.TrigLive(n.Id); string tail = live ? "" : " " + KinhMachTalk.NOT_LIVE;
                 bool shown = false;
                 if (l > 0 && a.V[l - 1] != 0) { f.Add(Txt($"Tầng {l}: {KinhMach.Text(a, l)}{tail}", 12, live ? "#ffffff" : GearUi.DIM)); shown = true; }
                 if (l < KinhMach.MAX_LEVEL && a.V[l] != 0) { f.Add(Txt($"Tầng {l + 1}: {KinhMach.Text(a, l + 1)}{tail}", 12, live ? "#8fe07a" : GearUi.DIM)); shown = true; }

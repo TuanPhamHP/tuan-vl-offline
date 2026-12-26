@@ -957,6 +957,8 @@ namespace LacKiem.Sim
             // Dòng kích hoạt của Văn Sức (2.23 bị đánh trúng, 2.24 đánh trúng; special_state_config, RNG riêng): cùng luật đối thủ với dòng đồ
             // (ProcFoe), kích cả khi PK
             if (src == Player || dst == Player) VsTrigHit(src, dst);
+            // Hiệu ứng "tấn công có tỷ lệ" của huyệt Kinh mạch đã mở (Game.KinhMach.Trig.cs, RNG riêng, chỉ gieo khi có huyệt)
+            if (src == Player) KmTrigHit(src, dst, t);
             // Buff có hiệu ứng khi bị đánh (Túy Mộng Ngâm, Phồn Hoa Mậu): người chơi bị quái đánh trúng
             if (dst == Player && src.Kind == "mob" && !pvp && dst.Buffs.Count > 0) BuffHurt(src, t);
             // Hiệu ứng của yếu quyết đang khảm: chiêu đó đánh trúng quái, hoặc bị quái đánh trúng

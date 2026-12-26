@@ -164,6 +164,29 @@ namespace LacKiem.Sim
         }
         /// <summary>Khóa c.Mats đánh dấu save đã trả điểm tiềm năng theo luật JX2 (Game.ToJx2Pot, 25/12/2026)</summary>
         public const string K_POT_JX2 = "tn_jx2";
+        /// <summary>Khóa c.Mats đánh dấu save đã đổi sang luật tiềm năng 27/12/2026: không điểm trên cấp 99, gốc 1 sau bái sư (Game.ToJx2PotB)</summary>
+        public const string K_POT_B = "tn_jx2_b";
+        /// <summary>
+        /// Khóa c.Mats: đã vào hệ phái hay đã tẩy điểm, gốc năm thuộc tính về 1 và phần chênh của điểm khởi đầu thành điểm tự do, như
+        /// ResetProperty của server JX2 (faction_head.lua:494; docs/thiet-ke/tiem-nang.md mục 3)
+        /// </summary>
+        public const string K_GOC1 = "tn_goc1";
+        public static bool Goc1(Char c) => c.Mats[K_GOC1] >= 1;
+        /// <summary>Điểm khởi đầu của thuộc tính JX2 thứ k (thứ tự Jx2Combat.ATTR5): START khi chưa tẩy lần nào, 1 sau đó</summary>
+        public static double StartOf(Char c, int k) => Goc1(c) ? 1 : Jx2Combat.START[k];
+        /// <summary>Điểm khởi đầu đổi thành điểm tự do sau lần tẩy đầu: Σ(START − 1) = 15</summary>
+        public static double FreeStart(Char c)
+        {
+            if (!Goc1(c)) return 0;
+            double s = 0; foreach (var v in Jx2Combat.START) s += v - 1;
+            return s;
+        }
+        /// <summary>Đặt cờ gốc 1 (một lần): trả về số điểm tự do vừa có thêm, 15 hay 0</summary>
+        public static double SetGoc1(Char c)
+        {
+            if (Goc1(c)) return 0;
+            c.Mats[K_GOC1] = 1; return FreeStart(c);
+        }
 
         /* Bảng tra dựng một lần từ ATTRS: mỗi tiềm năng cộng vào chỉ số tuyến tính nào, đổ điểm vào đường cong nào.
            Khóa LinKey, CurveKey đổi thành chỉ số mảng để calcStats không tạo object trong vòng lặp nóng. */
@@ -462,6 +485,14 @@ namespace LacKiem.Sim
                     int kl = (int)Math.Max(0, c.Mats[KinhMach.NodeKey(nd.Id)]); if (kl <= 0) continue;
                     for (int ai = 0; ai < nd.Attrs.Length; ai++) foreach (var f in KinhMach.LiveAt(nd, ai, kl)) AddAffix(c, a, p, f);
                 }
+            // Dung Luyện (Data/DungLuyen.cs): hai thuộc tính theo cấp mỗi vị trí, chỉ khi ô đó đang mặc món còn hiệu lực
+            if (c.Mats != null)
+                for (int dp = 0; dp < DungLuyen.SLOT.Length; dp++)
+                {
+                    int dl = DungLuyen.Lvl(c, dp); if (dl <= 0) continue;
+                    var dit = equip?[DungLuyen.SLOT[dp]]; if (dit == null || !IsActive(c, dit)) continue;
+                    foreach (var f in DungLuyen.Live(dp, dl)) AddAffix(c, a, p, f);
+                }
             // Văn Sức (Chars.VanSuc.cs): điểm công, thủ ngũ hành, điểm thủ theo cường hóa, thưởng bộ năm món
             VanSucStats(c, equip, a, p, out var eleAtk, out var eleDef);
             // Thưởng bộ đồ (đợt 8): đếm số ô đang mặc món còn hiệu lực của cùng bộ, bật dòng theo Jx2Attrs.SuitOn
@@ -548,7 +579,9 @@ namespace LacKiem.Sim
             string br = string.IsNullOrEmpty(c.Branch) ? null : c.Branch;
             // Trần mỗi tiềm năng: 999, mở theo cảnh giới Kinh mạch (KinhMach.ATTR_CAP)
             double attrCap = KinhMach.AttrCap(c);
-            double T(int k) { int ai = JX2_IDX[k]; double v = a[ai]; if (double.IsNaN(v)) v = 0; return Math.Min(attrCap, Jx2Combat.START[k] + Jx2Combat.Bounce(br, c.Lvl, k) + v); }
+            // Gốc (điểm khởi đầu + điểm tự phân + dòng đồ) chịu trần, phần tự cộng của hệ phái cộng ngoài trần như engine (VA 0x60737e)
+            bool g1 = Goc1(c);
+            double T(int k) { int ai = JX2_IDX[k]; double v = a[ai]; if (double.IsNaN(v)) v = 0; return Math.Min(attrCap, (g1 ? 1 : Jx2Combat.START[k]) + v) + Jx2Combat.Bounce(br, c.Lvl, k); }
             double str = T(0), dex = T(1), ene = T(2), vit = T(3), obs = T(4), sum5 = str + dex + ene + vit + obs;
             // Thần thông đang vận (Khai ngộ, tieu-the-gioi.md mục 4): không vận gì thì mọi số giữ nguyên
             var tl = c.TheLuc; bool tt = tl?.Slots != null && tl.Slots.Count > 0;
@@ -597,8 +630,8 @@ namespace LacKiem.Sim
                 Patk = (pMin + pMax) / 2, Matk = (mMin + mMax) / 2, PatkMin = pMin, PatkMax = pMax, MatkMin = mMin, MatkMax = mMax, WpnPMin = wPMin, WpnPMax = wPMax, PArmor = p.PArmor, MArmor = p.MArmor,
                 Pdef = Math.Floor(pdef), Mdef = Math.Floor(mdef), PdefP = Math.Min(0.95, p.PdefP), MdefP = Math.Min(0.95, p.MdefP),
                 HpMax = hpMax, MpMax = mpMax,
-                DodgeR = (Jx2Combat.DODGE_LV * c.Lvl + Jx2Combat.DODGE_PT * sum5 + lin[L_DODGER] + p.DodgeR) * (1 + p.DodgeP) * (tt ? 1 + Tt("dodge") : 1),
-                AccR = (Jx2Combat.ACC_LV * c.Lvl + Jx2Combat.ACC_PT * sum5 + lin[L_ACCR] + p.AccR + K(Skills.K_ACC)) * (1 + p.AccP) * (tt ? 1 + Tt("acc") : 1),
+                DodgeR = (Jx2Combat.DODGE_LV * c.Lvl + Jx2Combat.DODGE_TL * Jx2Combat.TlTimes(c.Rebirth) + Jx2Combat.DODGE_PT * sum5 + lin[L_DODGER] + p.DodgeR) * (1 + p.DodgeP) * (tt ? 1 + Tt("dodge") : 1),
+                AccR = (Jx2Combat.ACC_LV * c.Lvl + Jx2Combat.ACC_TL * Jx2Combat.TlTimes(c.Rebirth) + Jx2Combat.ACC_PT * sum5 + lin[L_ACCR] + p.AccR + K(Skills.K_ACC)) * (1 + p.AccP) * (tt ? 1 + Tt("acc") : 1),
                 Crit = crit, CritD = Jx2Combat.CRIT_DMG + p.CritD, Haste = haste, Burst = burst, Speed = 4.3 * (1 + speed),
                 Cdr = Math.Min(CAPS.Cdr, cv(C_CDR)), ResGain = Math.Min(CAPS.ResGain, cv(C_RESGAIN)),
                 CcRes = Math.Min(CAPS.CcRes, cv(C_CCRES, Attrs.RatingOf(p.CcRes, CAP[C_CCRES] ?? 0.7))),

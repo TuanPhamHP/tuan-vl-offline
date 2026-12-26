@@ -15,7 +15,7 @@ namespace LacKiem.Tests
         {
             // Cột chưa chuyển sinh: 3 + ⌊cấp/10⌋ ở cấp 2–99
             for (int l = 2; l <= 99; l++) Assert.AreEqual(3 + l / 10, Attrs.PotAt(l, 0), "cấp " + l);
-            Assert.AreEqual(0, Attrs.PotAt(1, 0)); Assert.AreEqual(12, Attrs.PotAt(110, 0), "trên cấp 99 bằng cấp 99");
+            Assert.AreEqual(0, Attrs.PotAt(1, 0)); Assert.AreEqual(0, Attrs.PotAt(100, 0), "cấp 100 không cho điểm (27/12/2026)"); Assert.AreEqual(0, Attrs.PotAt(110, 5));
             // Tổng tới cấp 99 theo sáu cột (uplevel.txt): 744, 864, 984, 1.085, 1.185, 1.285
             double[] top = { 744, 864, 984, 1085, 1185, 1285 };
             for (int r = 0; r < top.Length; r++) Assert.AreEqual(top[r], Chars.TotalPotential(99, r), "chuyển sinh " + r);
@@ -44,8 +44,8 @@ namespace LacKiem.Tests
             Assert.AreEqual(350, Attrs.AllocCap(0)); Assert.AreEqual(450, Attrs.AllocCap(1)); Assert.AreEqual(650, Attrs.AllocCap(5)); Assert.AreEqual(650, Attrs.AllocCap(8));
             var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Lvl = 99; c.AttrPts = Chars.TotalPotential(99, 0);
             var g = new Game(c, 1); c.AttrPts = 744; c.Attr = Chars.EmptyAttr();
-            g.AddAttr("coluc", 400); Assert.AreEqual(350, c.Attr["coluc"], "không vượt 350"); Assert.AreEqual(744 - 350, c.AttrPts);
-            var add = Skills.AttrSplit(c.Attr, "thieulam", null, c.AttrPts);
+            g.AddAttr("coluc", 400); Assert.AreEqual(345, c.Attr["coluc"], "gốc gồm 5 điểm khởi đầu không vượt 350"); Assert.AreEqual(744 - 345, c.AttrPts);
+            var add = Skills.AttrSplit(c.Attr, "thieulam", null, c.AttrPts, 0, Jx2Combat.START[0]);
             Assert.AreEqual(0, add["coluc"], "auto không cộng thêm vào tiềm năng đã chạm trần");
         }
 

@@ -90,7 +90,7 @@ namespace LacKiem.Runtime
             return f;
         }
         /// <summary>Tranh món kèm viền màu phẩm; dim là xám tối (bánh C còn khóa, mốc đã qua)</summary>
-        static VisualElement SktPic(string id, float size, bool dim = false, string border = null)
+        internal static VisualElement SktPic(string id, float size, bool dim = false, string border = null)
         {
             var look = ItemLooks.Goods(id);
             var o = new VisualElement { pickingMode = PickingMode.Ignore }; o.style.width = o.style.height = size; o.style.flexShrink = 0;
@@ -100,12 +100,12 @@ namespace LacKiem.Runtime
             return o;
         }
         /// <summary>Số nhỏ ở góc tranh (đang có/cần, số món); đỏ khi thiếu</summary>
-        static void SktCorner(VisualElement pic, string t, bool lack = false)
+        internal static void SktCorner(VisualElement pic, string t, bool lack = false)
         {
             var l = Ui.Lbl(t, 12, lack ? "#ff8a7a" : "#ffe6a8", true); l.style.position = Position.Absolute; l.style.right = 2; l.style.bottom = 0;
             l.style.unityTextOutlineWidth = 1; l.style.unityTextOutlineColor = Color.black; pic.Add(l);
         }
-        static string Short(double v) => v >= 10000 ? Fmt.Num(Math.Floor(v / 1000)) + "k" : Fmt.Num(v);
+        internal static string Short(double v) => v >= 10000 ? Fmt.Num(Math.Floor(v / 1000)) + "k" : Fmt.Num(v);
         /// <summary>Nút trong khu: ấn 46 kèm chữ 13 bên dưới, vùng chạm 72 × 68 (dọc 60), không viền, không hộp; chưa đủ điều kiện thì mờ 45% nhưng chạm vẫn báo lý do</summary>
         static Button SktBtn(string text, string icon, Action fn, bool ok, float w = 72)
         {

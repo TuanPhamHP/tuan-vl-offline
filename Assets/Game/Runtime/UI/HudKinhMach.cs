@@ -87,7 +87,8 @@ namespace LacKiem.Runtime
                 var nl = Ui.Lbl(ItemLooks.Goods(id)?.Name ?? id, 11, "#cfc3ae"); nl.style.whiteSpace = WhiteSpace.Normal; nl.style.unityTextAlign = TextAnchor.UpperCenter; nl.style.marginTop = 2; col.Add(nl);
                 items.Add(col);
             }
-            f.Add(items);
+            // Ấn Đột phá cùng hàng với vật phẩm, sát phải, để tờ ngang thấp không phải cuộn
+            var foot = RowOf(); foot.style.alignItems = Align.FlexEnd; items.style.flexGrow = 1; items.style.flexShrink = 1; foot.Add(items); f.Add(foot);
             bool ok = g.KmUpWhy() == null;
             var b = SktBtn(KinhMachTalk.BTN_UP, "cuong_hoa", () =>
             {
@@ -95,7 +96,7 @@ namespace LacKiem.Runtime
                 else { npcSay = g.KmUpSay() ?? g.KmUpWhy(); npcBad = true; }
                 npcRev = -1;
             }, ok, 84);
-            b.style.alignSelf = Align.FlexEnd; f.Add(b);
+            b.style.flexShrink = 0; foot.Add(b);
             return f;
         }
 

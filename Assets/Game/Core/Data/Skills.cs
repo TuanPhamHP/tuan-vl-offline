@@ -359,9 +359,10 @@ namespace LacKiem.Data
         /// năng thiếu nhất so với tỉ lệ, bỏ qua tiềm năng đã chạm ATTR_SOFT khi còn tiềm năng dưới mức; phần lẻ vào tiềm năng chính.
         /// Auto, Thử võ công, người chơi ảo và đồng đội dùng chung
         /// </summary>
-        public static JsMap<double> AttrSplit(JsMap<double> have, string sect, string branch, double pts, double rebirth = 0)
+        /// <summary>start: điểm khởi đầu của mỗi tiềm năng tính vào trần phân điểm (1 sau bái sư, Chars.StartOf); 0 giữ trần cũ</summary>
+        public static JsMap<double> AttrSplit(JsMap<double> have, string sect, string branch, double pts, double rebirth = 0, double start = 0)
         {
-            double cap = Attrs.AllocCap(rebirth);
+            double cap = Attrs.AllocCap(rebirth) - start;
             var r = RatioOf(sect, branch); var add = new JsMap<double>(); if (r == null || !(pts > 0)) return add;
             var ks = r.Keys(); int n = (int)Math.Floor(pts);
             for (int i = 0; i < n; i++)

@@ -92,6 +92,8 @@ namespace LacKiem.Runtime.UI
                 return float.IsNaN(h) || h <= 0 ? 0 : h - EDGE_PAD * 2;
             }
         }
+        /// <summary>Chiều cao lớp tờ (đơn vị tờ, gồm cả thanh tiêu đề của khung); 0 khi chưa đo được hay không ở tờ</summary>
+        public float SheetH => Sheet && zoom > 0 && fitH > 0 ? fitH / zoom : 0;
         /// <summary>Màn đang dọc (cao hơn rộng rõ rệt): bảng dạng tờ xếp các khối theo chiều đứng. Đổi hướng lúc đang mở thì dựng lại bảng</summary>
         public bool Tall { get; private set; }
         readonly List<GamePanel> panels = new List<GamePanel>();

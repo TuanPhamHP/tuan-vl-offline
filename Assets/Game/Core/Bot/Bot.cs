@@ -325,7 +325,7 @@ namespace LacKiem.Bot
             if (f.Attr && c.AttrPts > 0)
             {
                 // Cộng theo tiềm năng chính và phụ của nhánh (Skills.AttrSplit: tỉ lệ gợi ý, trần mềm ATTR_SOFT), phần lẻ vào tiềm năng chính
-                foreach (var kv in Skills.AttrSplit(c.Attr, c.Sect, c.Branch, c.AttrPts, c.Rebirth)) g.AddAttr(kv.Key, kv.Value);
+                foreach (var kv in Skills.AttrSplit(c.Attr, c.Sect, c.Branch, c.AttrPts, c.Rebirth, Chars.Goc1(c) ? 1 : 0)) g.AddAttr(kv.Key, kv.Value);
             }
             if (f.SkillUp && !string.IsNullOrEmpty(c.Branch)) SkillUpNew();
             else if (f.SkillUp && c.SkillPts > 0)

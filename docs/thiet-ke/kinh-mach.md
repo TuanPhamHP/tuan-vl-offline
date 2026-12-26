@@ -95,9 +95,9 @@ Cảnh giới 7 tới 12 và huyệt tầng 7 tới 12 của client mới (Võ T
 
 Cùng đợt với [tiem-nang.md](tiem-nang.md) và [dung-luyen.md](dung-luyen.md). Mỗi lượt build, test, sim lần lượt theo luật RAM, commit và push sau mỗi lượt lớn, không build web, không deploy.
 
-1. Tiềm năng sát server (tiem-nang.md), sim 64 giờ trước và sau; sửa bố cục bảng Kinh mạch ở màn ngang thấp.
-2. Kinh mạch vòng 3b (hiệu ứng có tỷ lệ) và 3c (chiến trường, Tẩy Trần Đan).
-3. Dung Luyện DL1 (lõi, chỉ số, nguồn tạm) và DL2 (bảng, nút ở bảng Nhân vật).
+1. (Đã làm) Tiềm năng sát server (tiem-nang.md), sim 64 giờ trước và sau; sửa bố cục bảng Kinh mạch ở màn ngang thấp.
+2. Kinh mạch vòng 3b (đã làm: `Game.KinhMach.Trig.cs`, `KinhMach.TRIGS`) và 3c (chiến trường, Tẩy Trần Đan).
+3. (Đã làm) Dung Luyện DL1 (lõi, chỉ số, nguồn tạm) và DL2 (bảng, nút ở bảng Nhân vật).
 4. Kinh mạch vòng 3a (bốn kỹ năng huyệt).
 5. Dung Luyện DL3 (Dung Luyện Thạch, Hào Hiệp, Vẩy Kỳ Lân).
 6. DevShot, cập nhật tài liệu, prompt cho agent thiết kế (tranh món Dung Luyện, bảng Dung Luyện).

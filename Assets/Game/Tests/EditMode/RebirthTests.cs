@@ -27,7 +27,7 @@ namespace LacKiem.Tests
             var k0 = Economy.RebirthCost(0);
             Assert.IsTrue(g.Rebirth(), "không trùng sinh được lần 1");
             Assert.IsTrue(c.Rebirth == 1 && c.Lvl == 10 && c.Xp == 0, $"sau lần 1: rebirth {c.Rebirth}, cấp {c.Lvl}");
-            Assert.AreEqual(28, c.AttrPts, "điểm sau lần 1");
+            Assert.AreEqual(28 + 15, c.AttrPts, "điểm sau lần 1 (gồm 15 điểm khởi đầu khi gốc về 1)");
             Assert.IsTrue(c.Money == Economy.Vang(3) - k0.Money && c.Mats["loiLuanHoi"] == 0, "trừ sai chi phí lần 1");
             Assert.AreEqual(4, c.Skills["jx136"], "mất võ công sau trùng sinh");
 
@@ -36,7 +36,7 @@ namespace LacKiem.Tests
             Assert.IsTrue(k1.Money == Economy.Vang(8) && k1.LsT == 10 && k1.Core == 2, "chi phí lần 2 sai");
             c.Lvl = 125; c.Money = Economy.Vang(8); c.LsT = 10; c.Mats["loiLuanHoi"] = 2;
             Assert.IsTrue(g.Rebirth(), "không trùng sinh được lần 2");
-            Assert.AreEqual(28, c.AttrPts, "điểm sau lần 2");
+            Assert.AreEqual(28 + 15, c.AttrPts, "điểm sau lần 2");
 
             // Lên cấp 11 sau trùng sinh lần 2: 4 điểm như bảng JX2 cột chuyển sinh 2
             double before = c.AttrPts; g.GainXp(World.XpNeed(10, c.Rebirth));

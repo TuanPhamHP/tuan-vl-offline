@@ -109,6 +109,23 @@ namespace LacKiem.Data
         /// <summary>Tụ Linh Hoàn 30 xu (server không bán, chủ dự án chốt 26/12/2026), Dịch Cân Đan 600 xu (ib.txt dòng 78)</summary>
         public const double XU_TU_LINH_HOAN = 30, XU_DICH_CAN = 600;
 
+        /* ---------- Hiệu ứng "tấn công có tỷ lệ" (vòng 3b, special_state_config.txt dòng 37–44) ---------- */
+        public const string TRIG_DMG = "dmg", TRIG_GU = "gu", TRIG_GU_LAYER = "gu_lop", TRIG_PATK = "patkP", TRIG_MATK = "matkP";
+        /// <summary>Thời gian trạng thái (180 khung), giãn cách gieo lại (imme_effect_interval 36 khung) theo giây</summary>
+        public const double TRIG_DUR = 10, TRIG_CD = 2;
+        public const int PHONG_PHU = 28;
+        /// <summary>
+        /// Huyệt có hiệu ứng khi đánh trúng: Bách Hội sát thương tăng thêm, Thân Trụ cổ độc lên mục tiêu mỗi đòn, Phong Phủ lớp đòn kèm cổ độc,
+        /// Thiên Tông ngoại công %, Thương Khúc nội công %; trị là số hiển thị của huyệt ở tầng đang có. Hậu Đỉnh "kèm độc sát" chưa có cơ chế
+        /// </summary>
+        public static readonly (int Node, string Kind, double Chance, double Dur, double Cd)[] TRIGS =
+        {
+            (24, TRIG_DMG, 0.1, TRIG_DUR, TRIG_CD), (27, TRIG_GU, 1, TRIG_DUR, 0), (PHONG_PHU, TRIG_GU_LAYER, 0.1, TRIG_DUR, TRIG_CD),
+            (38, TRIG_PATK, 0.1, TRIG_DUR, TRIG_CD), (53, TRIG_MATK, 0.1, TRIG_DUR, TRIG_CD),
+        };
+        /// <summary>Huyệt id có hiệu ứng khi đánh trúng đã có tác dụng trong game</summary>
+        public static bool TrigLive(int id) { foreach (var t in TRIGS) if (t.Node == id) return true; return false; }
+
         /* ---------- Lưu ở c.Mats ---------- */
         /// <summary>Cảnh giới, Khí Hải; tầng huyệt n ở khóa K_NODE + n</summary>
         public const string K_REALM = "km_canh_gioi", K_QI = "km_khi_hai", K_NODE = "km_h";
