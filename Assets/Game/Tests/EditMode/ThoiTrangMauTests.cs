@@ -30,7 +30,7 @@ namespace LacKiem.Tests
         [Test]
         public void ThemMauDot2()
         {
-            var tt = Jx2Items.ALL.Where(t => ThoiTrang.IsSlot(t.Slot)).ToList();
+            var tt = Jx2Items.ALL.Where(t => System.Array.IndexOf(ThoiTrang.SLOTS, t.Slot) >= 0).ToList();
             if (tt.Count < 1500) Assert.Ignore("Jx2Data sinh bằng gen_items.py trước đợt 2 (" + tt.Count + " mẫu ngoại trang)");
             // Số món theo ô, dáng của nghiên cứu đợt 2 (mau-them.tsv: đã có cộng thêm được)
             var want = new Dictionary<(string, double), int>
@@ -57,7 +57,7 @@ namespace LacKiem.Tests
             if (!parts.Any(c => c.Length > 6)) Assert.Ignore("wardrobe.tsv sinh trước vòng T2 (chưa có cột texture từng lớp)");
             // Mọi mảnh ngoại trang của bảng mẫu có dòng trong tủ mảnh
             var names = new HashSet<string>(parts.Select(c => c[3]));
-            foreach (var t in Jx2Items.ALL.Where(t => ThoiTrang.IsSlot(t.Slot))) Assert.IsTrue(names.Contains(t.Look), t.Id + " " + t.Look);
+            foreach (var t in Jx2Items.ALL.Where(t => System.Array.IndexOf(ThoiTrang.SLOTS, t.Slot) >= 0)) Assert.IsTrue(names.Contains(t.Look), t.Id + " " + t.Look);
             foreach (var c in parts.Where(c => c.Length > 6))
             {
                 var ls = c[6].Split(';');

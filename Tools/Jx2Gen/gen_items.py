@@ -229,6 +229,23 @@ for tt_pass in (0, 1):
         rows.append({'r': r, 'slot': slot, 'id': '%d_%d' % (det, par), 'branch': '', 'pw': 0, 'rsect': rsect, 'tn': tt_pass})
 print('ngoại trang: %d món dáng 1, 3 có mảnh riêng (%d món chỉ bộ đọc mảnh đủ tìm được), bỏ %d món thiếu mảnh' % (len(tt_seen), tt_new, tt_skip))
 
+# Trang sức đeo hông (thời trang đợt 2 vòng T9, docs/thiet-ke/thoi-trang.md mục 15): detail 119 đầu-vai, 120 lưng-eo, 121 chân của bảng rời
+# server settings/item/ornament.txt, dáng 1, 3 và món dùng chung (cột dáng trống), nối sau ngoại trang để số ô icon của món cũ không đổi. Hình
+# trên người là hiệu ứng .3e gắn xương (vòng T10, T11), không có mảnh lưới nên cột look trống; không phòng thủ, không dòng
+TS_SLOT = {119: 'ts_dau', 120: 'ts_lung', 121: 'ts_chan'}
+ts_n = 0
+for c in srv_rows(os.path.join(VS_SRV, 'settings', 'item', 'ornament.txt'))[2:]:
+    if len(c) < 23 or not c[2].strip().isdigit() or int(c[2]) not in TS_SLOT or not c[3].strip().isdigit(): continue
+    det, par = int(c[2]), int(c[3]); body = int(c[16]) if c[16].strip().isdigit() else 0
+    if body not in (0, 1, 3) or any(x['id'] == '%d_%d' % (det, par) for x in rows[-ts_n:] if ts_n): continue
+    ic, il = clean(c[18]), clean(c[19])
+    if ic.endswith('a0.spr') and il.endswith('a1.spr'): ic = il
+    r = {'name': vs_cap(c[0]), 'detail': det, 'particular': par, 'icon_small': ic, 'req_level': int(c[14]) if c[14].strip().isdigit() else 1,
+         'req_sex': int(c[15]) if c[15].strip().isdigit() else 0, 'req_body': body, 'desc': vs_cap(c[20]), 'drop_name': vs_cap(c[22]),
+         'tier': 1, 'durability': 10, 'price': 0, 'set_id': 0}
+    rows.append({'r': r, 'slot': TS_SLOT[det], 'id': '%d_%d' % (det, par), 'branch': '', 'pw': 0}); ts_n += 1
+print('trang sức đeo hông: %d món dáng 1, 3, dùng chung' % ts_n)
+
 # Hệ số mạnh yếu: sức mạnh gốc chia trung vị của các món cùng ô (vũ khí: mọi loại) có cấp yêu cầu trong khoảng ±5
 by_slot = {}
 for x in rows: by_slot.setdefault(x['slot'], []).append(x)
@@ -419,7 +436,7 @@ load_setgear()
 COLS = ['id', 'slot', 'wtype', 'name', 'lvl', 'sex', 'body', 'branch', 'tier', 'dur', 'price', 'k', 'icon', 'show', 'set', 'drop', 'desc',
         'look', 'hand', 'fixed', 'pmin', 'pmax', 'mmin', 'mmax', 'pdef', 'mdef', 'line', 'ltier', 'lbranch', 'side', 'rsumon', 'rrank', 'rmerit', 'rsect']
 # Văn Sức rồi ngoại trang xếp cuối bảng (thứ tự các mẫu cũ giữ nguyên)
-rows.sort(key=lambda x: (x['slot'].startswith('tt_'), x['slot'].startswith('vs_'), x['slot'], x['r']['req_level'], x['id']))
+rows.sort(key=lambda x: (x['slot'].startswith('ts_'), x['slot'].startswith('tt_'), x['slot'].startswith('vs_'), x['slot'], x['r']['req_level'], x['id']))
 with open(os.path.join(OUT, 'items.tsv'), 'w', encoding='utf-8') as fh:
     fh.write('# Sinh bởi Tools/Jx2Gen/gen_items.py, đừng sửa tay. Cột: ' + ' '.join(COLS) + '\n')
     for x in rows:

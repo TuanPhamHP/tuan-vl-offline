@@ -38,13 +38,15 @@ namespace LacKiem.Sim
 
         /* ---------- Hạn dùng (tài liệu mục 4) ---------- */
         double ttNextCheck;
+        /// <summary>Ô xét hạn: ba ô ngoại trang và ba ô trang sức đeo hông (đợt 2 vòng T9)</summary>
+        static readonly string[] TT_EXP_SLOTS = { ThoiTrang.MU, ThoiTrang.AO, ThoiTrang.QUAN, TrangSuc.DAU, TrangSuc.LUNG, TrangSuc.CHAN };
         /// <summary>Mỗi EXP_CHECK_S giây game: món ngoại trang quá hạn ở ô ngoại trang hay trong túi thì mất (như server), ghi nhật ký</summary>
         void TtTick()
         {
             var c = C; if (c.Epoch < ttNextCheck) return;
             ttNextCheck = c.Epoch + ThoiTrang.EXP_CHECK_S * 1000;
             bool look = false; List<string> gone = null;
-            foreach (var s in ThoiTrang.SLOTS)
+            foreach (var s in TT_EXP_SLOTS)
             {
                 var it = c.Equip[s]; if (it?.Exp == null || it.Exp.Value > c.Epoch) continue;
                 c.Equip.Delete(s); look = true; (gone ??= new List<string>()).Add(Items.ItemName(it));
@@ -146,6 +148,7 @@ namespace LacKiem.Sim
         public bool TtLogin()
         {
             var c = C; if (c.Mats == null) c.Mats = new JsMap<double>();
+            TsLogin();
             if (c.Mats[ThoiTrang.K_BOX] >= 1) return false;
             c.Mats[ThoiTrang.K_BOX] = 1;
             if (!TtHas(ThoiTrang.BOX)) { string k = Shops.MatKey(ThoiTrang.BOX, true); c.Mats[k] = Math.Max(0, c.Mats[k]) + 1; }
@@ -370,6 +373,7 @@ namespace LacKiem.Sim
         /// <summary>Vì sao chưa thu món it (trong túi) vào tủ được; null là được</summary>
         public string TtStoreWhy(Item it)
         {
+            if (it != null && TrangSuc.IsSlot(it.Slot)) return TsStoreWhy(it);
             var c = C; if (it == null || !c.Bag.Contains(it) || !ThoiTrang.Is(it)) return "Chỉ thu được ngoại trang trong hành trang.";
             if (it.Exp != null) return "Vật phẩm này không phải là vật phẩm vĩnh cửu, không thể lưu trữ.";
             var x = ThoiTrang.CoatOfT(it.T); if (x == null) return "Tủ áo không thu món này.";
@@ -380,6 +384,7 @@ namespace LacKiem.Sim
         public bool TtStore(Item it)
         {
             if (TtStoreWhy(it) != null) return false;
+            if (TrangSuc.IsSlot(it.Slot)) return TsStore(it);
             var c = C; var x = ThoiTrang.CoatOfT(it.T);
             c.Bag.Remove(it); c.Mats[ThoiTrang.KeyCoat(x.Idx)] = 1;
             Log("Thu vào Tủ áo: " + Items.ItemName(it) + ".", "good"); Rev++; return true;

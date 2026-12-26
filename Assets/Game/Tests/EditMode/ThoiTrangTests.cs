@@ -27,7 +27,7 @@ namespace LacKiem.Tests
         [Test]
         public void BangMau()
         {
-            var tt = Jx2Items.ALL.Where(t => ThoiTrang.IsSlot(t.Slot)).ToList();
+            var tt = Jx2Items.ALL.Where(t => System.Array.IndexOf(ThoiTrang.SLOTS, t.Slot) >= 0).ToList();
             Assert.Greater(tt.Count, 900, "ngoại trang dáng 1, 3 có mảnh riêng");
             foreach (var s in ThoiTrang.SLOTS)
             {

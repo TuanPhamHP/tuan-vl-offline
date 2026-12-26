@@ -68,6 +68,28 @@ namespace LacKiem.Runtime.UI
             Radius(ta, 4); ta.style.flexShrink = 0; GearUi.Bg(ta, Theme.BG0, 0.7f);
             cells.Add(ta);
             blk.Add(cells);
+            // Ba ô trang sức đeo hông (đầu vai, lưng, chân; đợt 2 vòng T9): chỉ hiện khi có món ở ô hay trong ngăn trang sức của tủ áo
+            bool any = false; foreach (var k in TrangSuc.SLOTS) if (c.Equip[k] != null) any = true;
+            if (!any) foreach (var x in TrangSuc.ORNS) if (g.TsOwned(x.Idx)) { any = true; break; }
+            if (any)
+            {
+                var tr = Row(); tr.style.flexShrink = 0; tr.style.alignItems = Align.FlexStart; tr.style.marginTop = desk ? 5 : 3;
+                tr.Add(Lbl("Trang sức", fs, Theme.TX2)); 
+                for (int i = 0; i < TrangSuc.SLOTS.Length; i++)
+                {
+                    var k = TrangSuc.SLOTS[i]; var it = c.Equip[k];
+                    var w = GearUi.El(); w.style.alignItems = Align.Center; w.style.flexShrink = 0; w.style.width = desk ? cell + 14 : cell; w.style.marginLeft = 6;
+                    w.Add(GearUi.SlotCell(g, k, it, sel == k, () =>
+                    {
+                        Msg = null; Note = null;
+                        if (it == null) Note = "Ô trang sức còn trống: mua ở ngăn Trang sức của Tủ áo bằng điểm Phong Hoa rồi mặc vào. Trang sức chỉ trang trí, không có thuộc tính.";
+                        else sel = sel == k ? null : k;
+                        Host.Refresh();
+                    }, cell, TrangSuc.PartName(k), desk ? 10 : col ? 7 : 9));
+                    tr.Add(w);
+                }
+                blk.Add(tr);
+            }
             return blk;
         }
     }

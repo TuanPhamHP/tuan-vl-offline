@@ -31,7 +31,9 @@ namespace LacKiem.Sim
             // Năm ô Văn Sức (Data/VanSuc.SLOTS): hai ô trang sức cùng tên
             ["vs_mu"] = "Văn Sức Quán", ["vs_ao"] = "Văn Sức Y", ["vs_quan"] = "Văn Sức Trang", ["vs_tsuc"] = "Văn Sức Giới Chỉ", ["vs_tsuc2"] = "Văn Sức Giới Chỉ",
             // Ba ô ngoại trang (Data/ThoiTrang.SLOTS)
-            ["tt_mu"] = "Ngoại trang nón", ["tt_ao"] = "Ngoại trang áo", ["tt_quan"] = "Ngoại trang quần" };
+            ["tt_mu"] = "Ngoại trang nón", ["tt_ao"] = "Ngoại trang áo", ["tt_quan"] = "Ngoại trang quần",
+            // Ba ô trang sức đeo hông (Data/TrangSuc.SLOTS)
+            ["ts_dau"] = "Trang sức đầu vai", ["ts_lung"] = "Trang sức lưng", ["ts_chan"] = "Trang sức chân" };
         /// <summary>Ô trang sức thứ hai: món Slot "ring" mặc vào ô ring hoặc ô này (EquipSlot)</summary>
         public const string RING2 = "pendant";
         public static readonly string[] Q_NAME = { "Thường", "Tốt", "Hiếm", "Cực phẩm", "Thần binh" };

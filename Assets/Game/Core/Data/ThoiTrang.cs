@@ -63,7 +63,7 @@ namespace LacKiem.Data
         public const string MU = "tt_mu", AO = "tt_ao", QUAN = "tt_quan";
         public static readonly string[] SLOTS = { MU, AO, QUAN };
         /// <summary>Tên phần của ô (thẻ đồ "Ngoại trang · Nón")</summary>
-        public static string PartName(string slot) => slot == MU ? "Nón" : slot == AO ? "Áo" : slot == QUAN ? "Quần" : "";
+        public static string PartName(string slot) => slot == MU ? "Nón" : slot == AO ? "Áo" : slot == QUAN ? "Quần" : TrangSuc.PartName(slot);
         /// <summary>
         /// Khóa c.Mats: K_HIDE 1 là đang tắt "Hiển thị ngoại trang" (mặc định bật, tài liệu mục 3); K_NID là bộ đếm id món ngoại trang (mục 2:
         /// không lấy c.NextId để quà bái sư không làm lệch hạt giống dòng của đồ rơi sau đó)
@@ -74,7 +74,8 @@ namespace LacKiem.Data
         /// <summary>Mẫu yêu cầu "Tân thủ không thể dùng" (cột rsect của bảng mẫu)</summary>
         public const string NOT_TANTHU = "notanthu";
 
-        public static bool IsSlot(string s) => s == MU || s == AO || s == QUAN;
+        /// <summary>Ô ngoại trang, kể cả ba ô trang sức đeo hông (TrangSuc.SLOTS, đợt 2 vòng T9) theo cùng luật: không chỉ số, không bán, khóa, có hạn</summary>
+        public static bool IsSlot(string s) => s == MU || s == AO || s == QUAN || TrangSuc.IsSlot(s);
         /// <summary>Món là ngoại trang (theo ô của món, không cấp phát)</summary>
         public static bool Is(Item it) => it != null && IsSlot(it.Slot);
         /// <summary>Đang tắt hiển thị ngoại trang</summary>
@@ -397,6 +398,7 @@ namespace LacKiem.Data
             Index(); int body = BodyOf(c); double s = 0;
             foreach (var x in COATS) if (x.Body == body && x.Charm > 0 && c.Mats[KeyCoat(x.Idx)] >= 1) s += x.Charm;
             if (c.Mounts != null) foreach (var id in c.Mounts) if (c.MountInfo?[id]?.Exp == null) s += MountCharm(id);
+            s += TrangSuc.Charm(c, body);   // ngăn trang sức đeo hông (đợt 2 vòng T9)
             return s;
         }
 
