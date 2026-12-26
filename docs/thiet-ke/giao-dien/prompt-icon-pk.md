@@ -1,5 +1,7 @@
 # Prompt cho agent thiết kế: icon nút chế độ PK
 
+**Đã vẽ xong ngày 26/12/2026**, xem [chien-dau-pk.md](chien-dau-pk.md). Phần dưới giữ để tra cứu.
+
 Viết ngày 24/12/2026. Dán nguyên phần dưới đường kẻ cho agent thiết kế.
 
 ---

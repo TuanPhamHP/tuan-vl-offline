@@ -1,0 +1,112 @@
+# Thiết kế giao diện: Tổ Đội và HUD không đè nhau
+
+Chủ dự án giao ngày 26/12/2026: màn dọc các phần HUD đè lên nhau, tổ đội chưa có chỗ quản lý (mời, tạo, giải tán, kích). Đọc cùng [hud.md](hud.md), [the-gioi.md](the-gioi.md) (khuôn bảng) và [chien-dau-pk.md](chien-dau-pk.md).
+
+**Phạm vi:** hình và cách bày. Không đổi luật đội, số người, cách bot chọn chiêu. Tên, cấp, máu trong mockup là ví dụ.
+
+Mockup: `Art/_Example/to-doi-pk/mockup/` (`hud-doc.jpg`, `hud-ngang.jpg`, `to-doi-ngang.jpg`, `to-doi-doc.jpg`).
+
+## 1. Vì sao đang đè
+
+Hàng thẻ đồng đội (`HudParty.partyBox`) đặt cứng ở left 26%, top 8 và thêm vào HUD sau cùng, nên nằm trên thanh máu, nút PK, khung mục tiêu và bảng nhiệm vụ ở mọi cỡ màn. **Bỏ hẳn hàng thẻ này.** Đội chuyển vào bảng theo dõi bên trái.
+
+Quy tắc chung: không phần HUD nào tự đặt chỗ riêng bằng phần trăm màn hình. Mỗi phần thuộc một cột trong mục 3, phần sau đứng dưới phần trước theo chiều cao thật. HUD luôn nằm dưới mọi bảng đang mở.
+
+## 2. Tab Tổ đội trong bảng theo dõi
+
+Bảng theo dõi có ba tab: **Nhiệm vụ | Truy nã | Tổ đội {n}** ({n} tính cả người chơi, chưa có đội thì không ghi số).
+
+- **Tab Tổ đội, đang có đội:** mỗi đồng đội một hàng cao 24: ô phái 18 (hai chữ viết tắt, nền màu phái), tên xanh ngọc cắt bằng "…", cấp bên phải, thanh máu mảnh 3 dưới tên. Người gục thì hàng mờ 55%, tên thay bằng "Gục, {12} giây nữa dậy". Dưới cùng hai nút: chế độ đội ("Đi theo" hoặc "Đứng canh", chạm là đổi) và nút vàng **Quản lý** mở bảng Tổ Đội.
+- **Tab Tổ đội, chưa có đội:** câu "Một mình một ngựa, không ai chia đồ, cũng không ai kéo dậy." và nút vàng **Lập đội** mở bảng ở tab Lập nhanh.
+- **Ở tab Nhiệm vụ, Truy nã:** một dải thu gọn dưới đáy bảng, mỗi đồng đội một ô phái rộng 20 kèm vạch máu 3. Người gục thì ô mờ. Chạm dải là sang tab Tổ đội. Nhờ vậy lúc nào cũng thấy máu đội.
+- Đội đủ 8 người là 7 hàng, vẫn nằm trên joystick ở màn ngang 440 điểm.
+- Bảng theo dõi gập được như cũ; khi gập vẫn giữ dải thu gọn.
+
+## 3. Xếp chỗ HUD
+
+Số đo là điểm CSS trên iPhone cầm dọc 440 × 956 và cầm ngang 956 × 440.
+
+**Màn dọc, từ trên xuống, dưới vùng an toàn:**
+
+| Hàng | Bên trái | Bên phải |
+|---|---|---|
+| 1 | khung người chơi và nút PK, rộng khoảng 200 | minimap 112 × 100 |
+| 2 | nút ☰ 46 × 30, khung mục tiêu 246 | (minimap) |
+| 3 | hàng icon trạng thái | tiền |
+| 4 | **bảy icon trên một hàng**, trọn bề rộng, đế 36 | |
+| 5 | chỉ khi bấm ☰: hàng bốn icon Thế Giới, Nhân Vật, Võ Công, Cài Đặt | |
+| 6 | bảng theo dõi, rộng 212, sát mép trái | |
+| 7 | hộp boss thế giới, boss sư môn, phó bản, chiến trường, xếp chồng, rộng tối đa 92% | |
+
+- Nút ☰ thay cột menu dọc ở màn dọc; có chấm đỏ khi một trong bốn icon bên trong có chấm. Hàng 5 mở ra thì các hàng dưới lùi xuống, không đè.
+- Khung chat thu còn một dòng tin mới nhất và ô nhập; bấm mũi tên mới mở các tab và nhiều dòng.
+- Dòng trạng thái auto ("Đánh Lộ tặc cấp 25") là phần tử đầu của khung chat, luôn đứng trên tin, không đè dòng nào.
+- Cụm chiêu, ô bình, Khóa, Auto, joystick giữ nguyên.
+
+**Màn ngang:** giữ bố cục hiện tại, ba chỗ sửa:
+
+- Khung mục tiêu nằm gọn giữa nút PK và icon đầu hàng, rộng 164. Hàng icon cách khung ít nhất 10. Thiếu chỗ thì khung mục tiêu hẹp lại trước (tối thiểu 120).
+- Bảng theo dõi ngay dưới khung người chơi, bên phải cột menu, rộng 172.
+- Dòng trạng thái auto đứng trên khung chat như màn dọc.
+
+**Máy tính:** như màn ngang.
+
+## 4. Bảng Tổ Đội
+
+Khuôn, viền, tab, nút vàng dùng lại của bảng Thế Giới, ba cỡ: 1180 × 692, 800 × 430, 470 × 900. Mở từ nút Quản lý, Lập đội, và chip "Lập đội" ở chat. Ba tab:
+
+### 4a. Đội của tôi
+
+- Đầu tab: "{5}/8 người", "{5} lưu phái", hai nút **Đi theo | Đứng canh** (nút đang chọn nền vàng).
+- Tám ô: máy tính và màn ngang 4 × 2, màn dọc một cột. Ô đầu là người chơi, nhãn "Đội trưởng", không có nút Kích.
+- Mỗi thẻ: viền trên màu phái, huy hiệu tròn (đế `de_icon`, viết tắt phái), tên, "{phái} {nhánh}, cấp {n}", thanh máu, nút **Kích**. Gục thì thẻ mờ 75%, chữ đỏ nhạt "Gục, {12} giây nữa dậy"; vẫn kích được.
+- **Kích hai bước ngay trong thẻ:** bấm Kích thì nút đổi thành "Thôi" và "Kích thật" (nền đỏ). Bấm chỗ khác là thôi. Không mở hộp thoại.
+- Ô trống viền đứt "+ Mời thêm", bấm sang tab Mời người.
+- Chân bảng: câu theo chế độ, nút **Giải tán** (đỏ tối) và nút vàng **Bổ sung đội** (sang Lập nhanh). Bấm Giải tán thì chân bảng đổi thành "Giải tán thật à? {4} người đang nhìn bạn." với nút Thôi, Giải tán.
+- Chưa có đội: icon `to_doi`, "Đội đang có đúng một người", nút Mời người và nút vàng Lập nhanh.
+
+### 4b. Mời người
+
+- Hàng lọc: ô tìm tên, Tất cả, **Phái đội chưa có** (viền xanh), rồi mười phái. Điện thoại cuộn ngang một hàng.
+- Mỗi người một hàng: huy hiệu phái, tên, nhãn "Hảo hữu" (vàng), "Phái mới" (xanh, khi đội chưa có phái đó), "{phái} {nhánh}, cấp {n}. Đang ở {map}.", điểm thân thiện (chỉ máy tính), nút **Mời**.
+- Xếp: hảo hữu trước, rồi phái đội chưa có, rồi cấp gần người chơi.
+- Không mời được thì hàng mờ và nút xám ghi lý do ngắn: Đang bày sạp, Ở đội khác, Đã vào đội, Đội đủ 8. Người offline không hiện, trừ khi tìm đúng tên.
+
+### 4c. Lập nhanh
+
+- "Lập đội để đi đâu?" rồi các thẻ có tranh đầu của tab Hoạt động: Luyện công (tranh `boss`), Tàng Kiếm Sơn Trang, Vạn Kiếm Trũng, Địa Huyền Cung, Thái Nhất Tháp, Lương Sơn, Kiếm Đãng Yến Vân. Dòng dưới tên là điều kiện đội đọc từ dữ liệu.
+- Thẻ đang chọn viền vàng. Chưa đủ cấp thì tranh xám và ghi "Cần cấp {N}, đang cấp {M}", không chọn được.
+- Chân bảng: nút phụ gọi đủ số người tối thiểu của nơi đang chọn ("Đội {5} người") và nút vàng "Đủ 8 người". Đã có đội thì gọi thêm, không thay người cũ. Xong thì về tab Đội của tôi.
+
+## 5. Câu chữ
+
+| Chỗ | Câu |
+|---|---|
+| Chân bảng, Đi theo | Cả đội đi theo bạn, đánh quái quanh bạn. |
+| Chân bảng, Đứng canh | Cả đội đứng canh tại chỗ, chỉ đánh quái tới gần. |
+| Hỏi giải tán | Giải tán thật à? {4} người đang nhìn bạn. |
+| Chưa có đội, tiêu đề | Đội đang có đúng một người |
+| Chưa có đội, câu dẫn | Người đó là bạn. Đồ nhặt được khỏi chia, nhưng gục thì cũng khỏi ai kéo. Bấm Lập nhanh để chọn chỗ đi, bạn đồng hành tự xếp. |
+| Chân tab Mời người | Đội đang có {5}/8 người, {5} lưu phái. Chỉ mời được người đang online và rảnh. |
+| Lọc phái không có ai | **Phái này đi vắng cả rồi** Chọn phái khác, hoặc chờ họ ăn cơm xong. |
+| Lập nhanh, câu phụ | Người được xếp đều đủ cấp, ưu tiên phái đội chưa có. |
+| Lập nhanh, đã có đội | Đội đang có {5} người, bấm là gọi thêm cho đủ. |
+| Lập nhanh, chưa có đội | Bấm là có đội, khỏi đăng tin tuyển người. |
+
+## 6. Màu và chữ viết tắt phái
+
+Màu dưới đây chỉnh sáng hơn màu gốc để đọc được trên nền tối cỡ 18.
+
+| Phái | Tắt | Màu | Phái | Tắt | Màu |
+|---|---|---|---|---|---|
+| Thiếu Lâm | TL | `#c8782a` | Cái Bang | CB | `#8a6a3c` |
+| Võ Đang | VĐ | `#8d8a78` | Dương Gia | DG | `#a8322a` |
+| Nga Mi | NM | `#c4708c` | Côn Lôn | CL | `#7f98b8` |
+| Đường Môn | ĐM | `#3d7d6e` | Minh Giáo | MG | `#c25a20` |
+| Ngũ Độc | NĐ | `#7a4bb0` | Thúy Yên | TY | `#5fae7c` |
+
+## 7. Chưa chốt
+
+- Trong phó bản có cho kích, mời, giải tán không: theo luật đang có của code; bị cấm thì nút xám kèm lý do.
+- Chân dung thay huy hiệu chữ: chờ có tranh chân dung theo phái.
+- Người bị kích có giảm thân thiện không: là luật, thiết kế không quyết.

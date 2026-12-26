@@ -1,0 +1,45 @@
+# Prompt cho agent code: tranh phó bản, HUD hết đè, bảng Tổ Đội, bảng Chiến Đấu
+
+Repo Unity `tuan-vl-offline`. Kéo `main` về, chạy `git lfs pull`, rồi đọc:
+
+- `docs/thiet-ke/giao-dien/to-doi.md` (HUD và bảng Tổ Đội)
+- `docs/thiet-ke/giao-dien/chien-dau-pk.md` (bảng PK, icon)
+- `docs/thiet-ke/giao-dien/the-gioi.md` mục 7 và 8b (tranh đầu, lời dẫn phó bản)
+- Mockup: `Art/_Example/to-doi-pk/mockup/*.jpg`, `Art/_Example/the-gioi/mockup/pho-ban.jpg`
+
+Lập kế hoạch ngắn chờ duyệt, rồi làm theo bốn đợt, mỗi đợt một commit. Không đổi luật, số liệu. Chỗ nào phải lệch thiết kế thì báo lại. Số trong mockup là ví dụ, mọi số trong giao diện đọc từ dữ liệu.
+
+## Đợt 1. Tranh đầu năm phó bản
+
+1. Chép `Art/_Example/the-gioi/tranh/pb_{vkt,dhc,tnt,ls,yenvan}.png` vào cùng thư mục Resources và cùng cách nhập với ba tranh đầu `boss`, `tang_kiem`, `chien_truong`. Không chép `pb_yenvan_2`.
+2. `QuestsPanel.HoatDong.cs`: chỗ `pb ? Banner(PbName(PbId(i)), null, 0, …)` đổi sang tranh `"pb_" + PbId(i)` kèm neo dọc: vkt 16, dhc 32, tnt 8, ls 22, yenvan 13. Dải đầu dùng đủ chiều cao.
+3. `QuestsPanel.PhoBan.cs`, `PbIntro`: thay năm lời dẫn theo bảng mục 8b.
+
+## Đợt 2. HUD hết đè nhau
+
+1. Bỏ `partyBox` nổi trong `HudParty.cs`. Thêm tab "Tổ đội {n}" vào bảng theo dõi (cạnh Nhiệm vụ, Truy nã) và dải thu gọn ở hai tab kia, theo `to-doi.md` mục 2.
+2. `HudLayout.cs`, `Layout()`: xếp lại theo bảng ở mục 3. Màn dọc: bảy icon một hàng, nút ☰ mở hàng icon thứ hai thay cột dọc, minimap 112 × 100 điểm CSS, khung mục tiêu dưới khung người chơi. Tính vị trí từ chiều cao thật của phần đứng trên, không đặt cứng phần trăm.
+3. Hộp boss thế giới (`HudWorldBoss`), boss sư môn (`HudBossSuMon`), phó bản (`HudDungeon` và các hộp dùng chung `dunBox`), chiến trường: ở màn dọc xếp chồng thành một cột dưới bảng theo dõi.
+4. Dòng trạng thái auto (`PlaceBotTxt`) thành phần tử đầu của khung chat. Màn dọc chat mặc định thu còn một dòng và ô nhập.
+5. HUD luôn vẽ dưới bảng đang mở.
+
+## Đợt 3. Bảng Tổ Đội
+
+1. Bảng mới ba tab theo `to-doi.md` mục 4, dùng lại khung, tab, nút vàng của bảng Thế Giới.
+2. Lõi (`Game.Party.cs`): cần lệnh công khai để kích một đồng đội theo id Actor (hiện `Kick(name)` là private) và để mời một người khi giang hồ đang tắt (hiện `Invite` private, `GhInvite` chỉ chạy khi giang hồ bật). Giao diện chỉ gọi lệnh công khai. Giải tán dùng `Disband()`, lập nhanh dùng `FormParty(n, dest, tier)`; đã có đội thì gọi thêm chứ không thay người cũ, nếu `FormParty` không làm vậy thì báo lại trước khi sửa.
+3. Lý do không mời được lấy theo cùng điều kiện với `GhInviteWhy`, rút thành nhãn ngắn ở mục 4b.
+4. Chip "Lập đội" ở chat và nút "Mời đội" ở bảng Hảo hữu giữ nguyên; chip mở bảng ở tab Lập nhanh.
+5. Thêm test cho kích đúng người và cho lập nhanh khi đã có đội.
+
+## Đợt 4. Bảng Chiến Đấu
+
+1. Icon 128 đã có trong `Icons/Hud` (Unity sẽ sinh `.meta`, commit kèm, kiểm kiểu nhập giống `cho.png`). `HudTop.UpdatePk` và `IconArt.HUD`: ba phe dùng `pk_chien1`, `pk_chien2`, `pk_chien3` thay `pk_chien`, rồi xóa `pk_chien.png`.
+2. `PkPanel.cs`: dựng lại theo `chien-dau-pk.md` mục 2, câu chữ mục 3. Bật Đồ sát hỏi lại ở chân bảng.
+
+## Kiểm tra
+
+- Build không lỗi, test xanh. Không đụng combat nên không cần chạy lại mốc sim, trừ khi đợt 3 đổi `FormParty`.
+- DevShot ở bốn cỡ: 440 × 956, 390 × 844, 956 × 440, 1600 × 900. Mỗi cỡ chụp: không đội; đội 5; đội 8 có người gục; đang khóa mục tiêu; có hộp boss; trong phó bản; ☰ mở. Thêm một kiểm tra tự động: lấy `worldBound` của mọi phần HUD đang hiện, không cặp nào giao nhau quá 1 điểm.
+- Bảng Tổ Đội: mời, kích (Thôi và Kích thật), giải tán, lập nhanh từ 0 người và từ 4 người. Bảng PK: 0 điểm, 2 điểm, 6 điểm, Tân Thủ.
+- Cập nhật trạng thái trong hai tài liệu và mục 10 của `the-gioi.md`; chỗ lệch thiết kế thì ghi lại.
+- Tuân thủ mục "RAM và tiến trình ngầm" của `CLAUDE.md`.

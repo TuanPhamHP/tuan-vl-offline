@@ -41,6 +41,8 @@ Tranh ở `Art/_Example/hud/icon/`: `<tên>.png` 512 px và `<tên>_s.png` 128 p
 | `linh_phuong` | Linh Phường | quầy hàng mái ngói đỏ, linh thạch và đồng tiền lỗ vuông | mới, cần nhập vào Assets |
 | `cho` | Chợ (thu mua, đấu giá) | búa đấu giá sơn mài đỏ đầu bịt vàng gõ lên đế tròn, một thỏi vàng bên phải | mới 24/12/2026, đã đặt vào Assets; so với cả hàng ở `Art/_Example/hud/so-sanh-cho.png` |
 | `loi_dai` | Lôi Đài | lôi đài vuông thảm đỏ, kiếm giáo bắt chéo, cờ Tống Liêu | mới, thay icon đĩa vàng ở `Art/_Example/loi-dai/ui/loi_dai.png` |
+| `pk_luyen`, `pk_chien1`, `pk_chien2`, `pk_chien3`, `pk_dosat` | nút chế độ PK | xem [chien-dau-pk.md](chien-dau-pk.md) mục 1 | mới 26/12/2026, đã đặt vào Assets |
+| `to_doi` | bảng Tổ Đội | ba hiệp khách sau lá cờ đỏ | mới 26/12/2026, đã đặt vào Assets |
 | `phuc_loi` | Phúc Lợi | giữ nguyên `Art/_Example/phuc-loi/tranh/phuc_loi.png` | đã có |
 
 Icon `loi_dai` cũ có đĩa vàng riêng, đặt lên đế chung sẽ thành hai lớp đĩa, nên vẽ lại bản không đĩa. Bản cũ vẫn dùng được ở chỗ khác (thẻ trong bảng Lôi Đài).
@@ -99,7 +101,7 @@ Kích thước tính trên tờ 1920 × 886 của mockup; game co theo tỉ lệ
 **Cột menu dọc bên trái**
 - Khung dọc rộng 104, nền tối `rgba(28,18,12,.86)`, viền vàng `#c99a3e` dày 2, bo 14.
 - Từ trên xuống: **Thế Giới, Nhân Vật, Võ Công, Cài Đặt** (Thế Giới thay Nhiệm Vụ từ 25/12/2026), mỗi nút cao 108 (đế 64, icon 68, tên cỡ 18). Đáy cột là mũi tên vàng gập cột lại (thu còn mũi tên).
-- Bảng theo dõi nhiệm vụ đứng ngay bên phải cột (cách 12), nền tối mờ dần sang phải, vạch vàng bên trái; tiêu đề vàng `#ffd75a` cỡ 17, dòng bước cỡ 15, số tiến độ xanh ngọc `#7ff0c8`. Các tab Nhiệm vụ, Truy nã hiện có giữ ở đầu bảng này.
+- Bảng theo dõi nhiệm vụ đứng ngay bên phải cột (cách 12), nền tối mờ dần sang phải, vạch vàng bên trái; tiêu đề vàng `#ffd75a` cỡ 17, dòng bước cỡ 15, số tiến độ xanh ngọc `#7ff0c8`. Các tab Nhiệm vụ, Truy nã hiện có giữ ở đầu bảng này, thêm tab Tổ đội từ 26/12/2026 ([to-doi.md](to-doi.md) mục 2).
 
 **Dưới phải: cụm chiêu**
 - Nút đánh thường: `vong_nut_danh` 186 ở góc, icon tròn trong lòng (icon của chiêu đánh thường theo phái, thiếu thì `danh_thuong`).
@@ -119,7 +121,7 @@ Kích thước tính trên tờ 1920 × 886 của mockup; game co theo tỉ lệ
 ## 4. Màn dọc và máy tính
 
 - Máy tính (chuột, bàn phím): cùng bố cục; nhãn phím tắt nhỏ ở góc nút như hiện nay.
-- Màn dọc: hàng 7 icon xuống dưới minimap thành lưới 4 + 3; cột trái giữ nguyên, gập mặc định; cụm chiêu thu nhỏ 85%.
+- Màn dọc (thiết kế lại 26/12/2026): bảy icon thành một hàng dưới khung người chơi và minimap, cột trái thành nút ☰ mở hàng icon thứ hai, bảng theo dõi có tab Tổ đội, chat thu một dòng. Bảng xếp chỗ đầy đủ ở [to-doi.md](to-doi.md) mục 3, áp cả cho chỗ đè nhau ở màn ngang. Cụm chiêu thu nhỏ 85% như cũ.
 
 ## 5. Nguồn tranh
 
@@ -135,6 +137,8 @@ Vẽ bằng Figma AI (GPT Flare) ngày 20/12/2026, 5 ảnh lưới 2 × 2 ở `A
 
 Icon `cho` vẽ thêm ngày 24/12/2026 cùng model, 1 ảnh `luoi-6.png` (khoảng 9 credit): bốn biến thể búa đấu giá, dùng ô trên trái vì búa và thỏi vàng rõ nhất ở cỡ 80 và 48.
 
+Năm icon PK và `to_doi` vẽ ngày 26/12/2026 cùng model, 1 ảnh lưới 3 × 2 `luoi-7.png` (khoảng 9 credit), cắt bằng `cong-cu/cat-3x2.py`.
+
 Cắt: icon bằng `Art/_Example/vat-pham-linh-thach/cong-cu/cat-luoi.py`; mảnh giao diện bằng `cong-cu/cat-vung.py` (theo vùng liền, vì `the_phai` tràn qua ô lưới). Mockup ghép bằng `cong-cu/build.py` từ `cong-cu/mockup.tpl.html`.
 
 Câu lệnh mẫu để vẽ thêm icon cùng kiểu (tiếng Anh, lưới 2 × 2):
@@ -148,7 +152,6 @@ Four separate mobile game HUD menu icons arranged in a 2x2 grid, each object cen
 - Mẫu của chủ dự án có **Hoạt Động, Shop, Quà, Bạn Bè**. Game chưa có hệ thống tương ứng (Bạn Bè cũng không hợp bản chơi đơn), nên chưa vẽ. Khi có tính năng thì vẽ thêm theo câu lệnh mẫu ở mục 5.
 - Cảnh trấn trong mẫu (hoa đào, đèn lồng ấm, màu nắng chiều) là việc tranh map, không thuộc đợt này.
 - Huy hiệu riêng cho từng phái (thay icon chiêu trên thẻ phái): chưa vẽ.
-- Nút chế độ PK (agent code thêm 24/12/2026): ngay bên phải thẻ phái, đế `de_icon` cỡ 62, tên chế độ bên dưới đổi màu (Luyện công `#9ff0a8`, Chiến đấu `#ffd75a`, Đồ sát `#ff6a5a`, Tân Thủ ghi "Bảo hộ"), bấm mở bảng Chiến đấu. Icon đang là hình vẽ tạm; code đã nối tên tệp `pk_luyen`, `pk_chien`, `pk_dosat`. Việc cho agent thiết kế ở `prompt-icon-pk.md`.
 - Điều kiện hiện chấm đỏ (agent code đề xuất, chủ dự án duyệt 20/12/2026, đã code): Phúc Lợi khi có mốc chờ nhận; Lôi Đài khi đủ cấp, đủ danh vọng và còn trận có thưởng trong ngày; Túi Đồ khi còn túi Yếu Quyết hoặc Mật Tịch chưa mở; Chợ (thêm 24/12/2026) khi có tin đấu giá chưa xem (bị vượt giá, phiên đã chốt) hay hòm đấu giá còn món; Linh Phường và Bản Đồ không có chấm.
 
 ## 7. Chỗ bản code lệch mockup (chủ dự án chấp nhận 20/12/2026)

@@ -1,0 +1,2 @@
+const{chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1700,height:1200}});p.on('pageerror',e=>console.log(e.message));await p.goto('file:///tmp/td/the-gioi-pho-ban.html');await p.evaluate(()=>document.fonts.ready);
+for(const k of['vkt','dhc','tnt','ls','yenvan'])for(const v of['desk','land','port']){await p.evaluate(([v,k])=>{Object.assign(mock.S[v],{t:'a',a:k});mock.draw(v)},[v,k]);await p.locator('#'+v+' .pn').screenshot({path:`/tmp/td/h-${v}-${k}.png`})}await b.close()})()

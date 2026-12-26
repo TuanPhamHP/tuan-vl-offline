@@ -177,13 +177,19 @@ Bấm xong thì đóng bảng. Không đi được thì nút xám và câu tình
 | `tranh/boss.png` | 1024 × 335 | tranh đầu Boss thế giới; neo dọc 14% từ trên |
 | `tranh/tang_kiem.png` | 1024 × 338 | tranh đầu Tàng Kiếm; neo dọc 38% |
 | `tranh/chien_truong.png` | 1024 × 337 | tranh đầu Chiến trường; neo dọc 8% |
+| `tranh/pb_vkt.png` | 1024 × 336 | tranh đầu Vạn Kiếm Trũng; neo dọc 16% |
+| `tranh/pb_dhc.png` | 1024 × 334 | tranh đầu Địa Huyền Cung; neo dọc 32% |
+| `tranh/pb_tnt.png` | 1024 × 335 | tranh đầu Thái Nhất Tháp; neo dọc 8% |
+| `tranh/pb_ls.png` | 1024 × 336 | tranh đầu Lương Sơn; neo dọc 22% |
+| `tranh/pb_yenvan.png` | 1024 × 335 | tranh đầu Kiếm Đãng Yến Vân; neo dọc 13% |
+| `tranh/pb_yenvan_2.png` | 1024 × 337 | phương án Kiếm Đãng không dùng |
 | `icon/the_gioi.png`, `_s` | 512, 128 | icon HUD Thế Giới (hỗn thiên nghi vàng, quả cầu ngọc), thay `nhiem_vu` ở cột trái |
 | `icon/diem_tich_luy.png`, `_s` | 512, 128 | ô quà Điểm tích lũy chiến trường (chồng quân bài đồng) |
 | `icon/the_gioi_2.png`, `_s` | 512, 128 | phương án icon không dùng |
 
 "Neo dọc" là `background-position-y` khi tranh phủ kín bề ngang. So icon với cả hàng HUD: `so-sanh-icon.png`. Tranh boss vẽ Hoàng Long, dùng chung cho cả bốn boss.
 
-Nguồn: Figma AI (GPT Flare) ngày 25/12/2026, hai ảnh `goc/tranh-dau.png` và `goc/luoi-icon.png`, khoảng 18 credit. Cắt bằng `cong-cu/cat.py` và `Art/_Example/vat-pham-linh-thach/cong-cu/cat-luoi.py`.
+Nguồn: Figma AI (GPT Flare) ngày 25/12/2026, hai ảnh `goc/tranh-dau.png` và `goc/luoi-icon.png`, khoảng 18 credit. Năm tranh phó bản vẽ ngày 26/12/2026 cùng model, hai ảnh `goc/tranh-pho-ban-1.png`, `-2.png`, khoảng 18 credit, cắt bằng `cong-cu/cat-pho-ban.py`; thử ba cỡ màn ở `mockup/pho-ban.jpg`. Tên tệp là `pb_` cộng id phó bản trong code. Cắt bằng `cong-cu/cat.py` và `Art/_Example/vat-pham-linh-thach/cong-cu/cat-luoi.py`.
 
 ## 8. Chưa chốt
 
@@ -193,22 +199,22 @@ Nguồn: Figma AI (GPT Flare) ngày 25/12/2026, hai ảnh `goc/tranh-dau.png` v�
 - Trang bị Tướng Quân và Nguyên Soái của JX2 dùng chung một icon, hai ô nhìn giống nhau, chỉ khác viền.
 - Tranh tiền (Đồng) và tinh thiết chưa có (cùng mục Chưa chốt của `tranh-trang-bi.md`), nên phần thưởng tiền và tinh thiết của tab Nhiệm vụ đang ghi bằng một dòng chữ dưới hàng ô quà.
 
-### 8b. Năm phó bản ở tab Hoạt động (agent code dựng 26/12/2026, chờ agent thiết kế)
+### 8b. Năm phó bản ở tab Hoạt động (agent code dựng, agent thiết kế bổ sung 26/12/2026)
 
-Chủ dự án yêu cầu ngày 26/12/2026: "trong giao diện Thế giới tôi cần bổ sung các phó bản như Vạn Kiếm Trũng… kèm nút đến nơi như kiểu của Tàng Kiếm". Agent code dựng thêm năm tab con theo khung của Tàng Kiếm, xếp theo cấp vào: **Vạn Kiếm Trũng, Địa Huyền Cung, Thái Nhất Tháp, Lương Sơn, Kiếm Đãng** (tên đầy đủ trên tranh đầu: Vạn Kiếm Trũng, Địa Huyền Cung, Thái Nhất Tháp, Lương Sơn Quần Hùng Hội, Kiếm Đãng Yến Vân). Vạn Linh Đài không đưa vào vì là chỗ gọi boss của chuỗi Hỏa Phụng, không có lượt hay vé như phó bản. Mọi câu dưới đây do agent code viết tạm, đúng luật trong code nhưng chưa qua thiết kế; agent thiết kế viết lại rồi agent code thay. Chữ trong `{ }` đọc từ dữ liệu.
+Chủ dự án yêu cầu ngày 26/12/2026: "trong giao diện Thế giới tôi cần bổ sung các phó bản như Vạn Kiếm Trũng… kèm nút đến nơi như kiểu của Tàng Kiếm". Agent code dựng thêm năm tab con theo khung của Tàng Kiếm, xếp theo cấp vào: **Vạn Kiếm Trũng, Địa Huyền Cung, Thái Nhất Tháp, Lương Sơn, Kiếm Đãng** (tên đầy đủ trên tranh đầu: Vạn Kiếm Trũng, Địa Huyền Cung, Thái Nhất Tháp, Lương Sơn Quần Hùng Hội, Kiếm Đãng Yến Vân). Vạn Linh Đài không đưa vào vì là chỗ gọi boss của chuỗi Hỏa Phụng, không có lượt hay vé như phó bản. Năm lời dẫn dưới đây do agent thiết kế viết lại, agent code thay vào `PbIntro`; các câu khác giữ như agent code đã viết. Chữ trong `{ }` đọc từ dữ liệu.
 
-- **Tranh đầu** năm phó bản chưa có: tạm là dải nền tối thấp hơn (55% chiều cao ở máy tính và màn dọc), chỉ có tên và nhãn. Cần năm tranh cùng quy cách mục 7, kèm chỗ neo dọc.
-- **Tab con**: tám nút. Màn ngang hạ cao nút còn 34 và khoảng cách 5 để cột vừa khung 430; màn dọc xếp bốn nút một hàng, hai hàng. Cần thiết kế duyệt cách xếp này, hay đổi sang nhóm "Phó bản" riêng.
+- **Tranh đầu** đã có ở mục 7; bỏ dải nền tối thấp tạm, dùng đủ chiều cao như ba tab đầu.
+- **Tab con**: tám nút. Màn ngang hạ cao nút còn 34 và khoảng cách 5 để cột vừa khung 430; màn dọc xếp bốn nút một hàng, hai hàng. Thiết kế giữ cách xếp này.
 - **Nút bản** (Thái Nhất Tháp, Kiếm Đãng): hai nút Thường, Anh Hùng như bốn nút mức Tàng Kiếm; chỉ đổi điều kiện, quà đang xem, chọn bản thật vẫn ở NPC.
 - **Quà** đọc từ bảng thưởng của server (`Core/Data/PhoBanQua.cs` gộp `DunCard`, `VktCard`, bảng lá Kiếm Đãng): mỗi nhóm tối đa 12 ô, phẩm cao trước, cùng phẩm thì hiếm trước; món game chưa có, tiền, điểm tu luyện, bình thuốc không hiện. Bản Anh Hùng Thái Nhất Tháp chỉ còn Huân chương anh hùng và Thái Nhất Lệnh vì các món khác của bảng YXTY_ game chưa có.
 
-| Chỗ | Câu tạm |
+| Chỗ | Câu |
 |---|---|
-| Lời dẫn Vạn Kiếm Trũng | Dưới Tàng Kiếm Sơn Trang là mộ của vạn thanh kiếm, kiếm nằm lâu hóa ra binh mã, cơ quan, kiếm linh, cuối cùng là một thanh ma kiếm. Hắc Tổng Quản chỉ mở cửa cho đội đủ năm lưu phái. Gục giữa trận thì ra mật thất ngồi, muốn vào lại phải nộp Thiên Kiêu Lệnh: chết cũng tốn tiền. |
-| Lời dẫn Địa Huyền Cung | Thiên Âm Giáo chiếm Địa Huyền Cung làm nhà riêng, nhốt cả nhân sĩ võ lâm làm người hầu. Phái Côn Lôn nhờ người vào cứu, qua ba điện rồi tóm Cung Chủ. Cứu được ai thì người đó quay lại đánh giúp, bỏ mặc thì họ hóa Cương Thi đánh lại mình. |
-| Lời dẫn Thái Nhất Tháp | Dương Lệnh Công nằm lại trong Thái Nhất Tháp cùng thanh đao Hoang Hỏa Lưu Kim, nên con cháu nhà họ Dương rủ người vào rước về. Ba ải rừng Phạn Thiên Lâm rồi ba tầng tháp, tầng nào cũng có thứ không thích bị làm phiền. Bản Anh Hùng do Mộc Quế Anh dẫn, đòn đau hơn mà thưởng cũng hậu hơn. |
-| Lời dẫn Lương Sơn | Hảo hán Lương Sơn rảnh tay thì mở hội, khách tới bao nhiêu đánh bấy nhiêu. Đới Tông lo ghi danh, đội hai người đã nhận. Đường lên Tụ Nghĩa Đường thỉnh thoảng rẽ vào một ải lạ, có hôm phải oẳn tù tì với cả sơn trại. |
-| Lời dẫn Kiếm Đãng Yến Vân | Thiên Âm Giáo dựng trận trên Trụy Long Sơn, Hoa Thánh Lạc Phi đi gom người lên quyết chiến. Năm ải năm trùm, qua ải nào được lật bài ải đó. Đội càng nhiều lưu phái thì kinh nghiệm càng dày, đi một mình thì đứng dưới chân núi mà ngắm. |
+| Lời dẫn Vạn Kiếm Trũng | Dưới Tàng Kiếm Sơn Trang chôn vạn thanh kiếm. Nằm lâu quá hóa chán, chúng tự mọc ra binh mã, cơ quan, kiếm linh và một thanh ma kiếm khó ở. Gục thì ra mật thất ngồi kiểm điểm, muốn vào lại phải nộp Thiên Kiêu Lệnh: chết cũng có giá vé. |
+| Lời dẫn Địa Huyền Cung | Thiên Âm Giáo chiếm Địa Huyền Cung, bắt nhân sĩ võ lâm về quét nhà. Phái Côn Lôn nhờ người tới đòi, qua ba điện là gặp Cung Chủ. Cứu ai thì người ấy quay ra đánh giúp, còn bỏ mặc thì họ hóa Cương Thi và nhớ rất rõ ai đã đi ngang qua. |
+| Lời dẫn Thái Nhất Tháp | Dương Lệnh Công yên nghỉ trong Thái Nhất Tháp cùng thanh Hoang Hỏa Lưu Kim, con cháu nhờ người vào rước cả hai về. Ba ải rừng, ba tầng tháp, tầng nào cũng có kẻ đang ngủ ngon. Bản Anh Hùng do Mộc Quế Anh dẫn đường, đòn đau hơn, quà cũng khác. |
+| Lời dẫn Lương Sơn | Hảo hán Lương Sơn rảnh là mở hội, khách tới được tiếp bằng nắm đấm. Đới Tông ghi danh, đội hai người đã nhận. Đường lên Tụ Nghĩa Đường có hôm rẽ vào ải lạ, phải oẳn tù tì với cả sơn trại, thua thì đừng cãi. |
+| Lời dẫn Kiếm Đãng Yến Vân | Thiên Âm Giáo bày trận trên Trụy Long Sơn, Hoa Thánh Lạc Phi đi gom người từng đội một. Năm ải, năm trùm, qua ải nào lật bài ải đó, lật ra gì là do tay. Đội càng nhiều lưu phái thì kinh nghiệm càng dày, cãi nhau cũng dày theo. |
 | Dòng "Bản", dòng nhỏ | Thái Nhất Tháp Anh Hùng: Chỉ mở {thứ Tư, thứ Bảy và Chủ nhật}. Hôm nay {có mở / không mở}. Kiếm Đãng Anh Hùng: Bản Anh Hùng cần cấp {100}, mỗi trùm lật được {10} lá miễn phí mỗi ngày. |
 | Dòng "Đường đi" | tên các ải trong dữ liệu; dòng nhỏ: Mỗi ải chuẩn bị {5} phút, đánh {8} phút; cả phó bản tối đa {150} phút. *(Vạn Kiếm Trũng, Thái Nhất Tháp)* · Sau {Hậu Điện} còn {Mộ Hậu Chủ Sứ}: mỗi lần truy tìm tốn {2} Thiên Kiêu Lệnh, tối đa {4} lần. · Có lúc rẽ vào ải ẩn {Oẳn tù tì} hay {Khiêu chiến hiệp sĩ}. Mỗi ải đánh tối đa {30} phút. · Mỗi ải chuẩn bị {5} phút, đánh {5} phút, thua thì đánh lại; cả phó bản tối đa {60} phút. *(Kiếm Đãng)* |
 | Dòng "Điều kiện" | Đội từ {5} người thuộc {5} lưu phái, ai cũng từ cấp {70} · Đội từ {4} người thuộc {3} lưu phái, ai cũng từ cấp {80} tới {99} · Đội 1 tới {8} người, ai cũng từ cấp {90} và đã vào lưu phái · Đội {4} tới {8} người thuộc {4} lưu phái, ai cũng từ cấp {90} · Đội từ {2} người, ai cũng từ cấp {90} và đã vào lưu phái · Đội {4} tới {8} người thuộc {4} lưu phái, ai cũng từ cấp {95}; dòng nhỏ: Thiếu người thì tới nơi bấm gọi đội, đồng đạo tự xếp cho đủ lưu phái. |
