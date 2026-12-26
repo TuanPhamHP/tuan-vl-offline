@@ -24,13 +24,13 @@ Lập kế hoạch ngắn chờ duyệt, rồi làm theo các đợt dưới đ�
 
 ## Đợt 2b. Phần dưới màn cảm ứng và bảng Trò Chuyện
 
-Theo `to-doi.md` mục 3b, 3c. Chỉ áp cho màn cảm ứng (dọc và ngang); máy tính giữ như cũ.
+Theo `to-doi.md` mục 3b, 3c. Việc 1, 2 áp cho màn cảm ứng dọc và ngang. Việc 3 tới 6 chỉ áp cho màn dọc: điện thoại xoay ngang giữ khung chat, `castBox`, `botTxt` như cũ, chỉ tính lại mép phải của khung vì hai ô bình đã rời hàng dưới. Máy tính giữ như cũ. Xoay máy phải đổi qua lại đúng giữa hai cách.
 
 1. `qHp`, `qMp` rời chỗ cũ (`quick`), đặt theo góc và bán kính ở mục 3b, cùng tâm với cụm chiêu, tính cùng chỗ với nút khinh công trong `Layout()` để co giãn theo cụm. Chạm, giữ, viền phẩm cấp, số lượng giữ nguyên.
 2. Joystick (`stickBase` và núm) nhân 1,1, kèm bán kính kéo và vùng chạm. Giữ mép trái, mép dưới.
-3. Không hiện `logWrap` (gồm `chatBar`, `chatChips`, `emoBox`, `logLine`). Hai thứ đang sống nhờ `logWrap` phải dời ra trước: `castBox` (`HudCast.cs` chèn vào đầu `logWrap`) ra giữa màn dưới chân nhân vật, `botTxt` (`PlaceBotTxt` đo chiều cao `logWrap`) sang cạnh icon chat. `ChatFrame` vẫn phải chạy để có Toast hỏi mua.
+3. Màn dọc không hiện `logWrap` (gồm `chatBar`, `chatChips`, `emoBox`, `logLine`). Hai thứ đang sống nhờ `logWrap` phải dời ra trước: `castBox` (`HudCast.cs` chèn vào đầu `logWrap`) ra giữa màn dưới chân nhân vật, `botTxt` (`PlaceBotTxt` đo chiều cao `logWrap`) sang cạnh icon chat. `ChatFrame` vẫn phải chạy để có Toast hỏi mua.
 4. Icon chat: tranh `tro_chuyen` (tệp có sẵn ở `Icons/Hud`), đế `de_icon`, bấm gọi `OpenChat()`. Số tin Mật chưa đọc: chưa thấy có bộ đếm trong code, nếu đúng vậy thì đếm ở phía giao diện, không ghi vào save.
-5. `ChatPanel.cs`: thêm cách bày toàn màn hình dọc và ngang theo mục 3c, dùng lại phần lọc tab, hỏi mua, kênh, biểu cảm đang có. Chuyển `CHIPS` từ `HudChat.cs` ra chỗ dùng chung cho cả hai nơi.
+5. `ChatPanel.cs`: thêm cách bày toàn màn hình cho màn dọc theo mục 3c, dùng lại phần lọc tab, hỏi mua, kênh, biểu cảm đang có. Chuyển `CHIPS` từ `HudChat.cs` ra chỗ dùng chung cho cả hai nơi.
 6. Bàn phím ảo: hàng nhập đứng trên bàn phím ở cả bản web trên iPhone (Safari và bản cài PWA). Chỗ này chưa kiểm được ở thiết kế, làm xong báo lại kết quả trên máy thật.
 
 ## Đợt 3. Bảng Tổ Đội

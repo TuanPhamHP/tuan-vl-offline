@@ -121,7 +121,7 @@ Kích thước tính trên tờ 1920 × 886 của mockup; game co theo tỉ lệ
 ## 4. Màn dọc và máy tính
 
 - Máy tính (chuột, bàn phím): cùng bố cục; nhãn phím tắt nhỏ ở góc nút như hiện nay.
-- Màn dọc (thiết kế lại 26/12/2026): mọi icon ẩn sau nút ☰, mặc định thu gọn, mở ra không có nền; bảng theo dõi có tab Tổ đội và mặc định còn một dòng. Màn cảm ứng dọc và ngang: hai ô bình nằm trên cung ngoài cùng của cụm chiêu, joystick to hơn 10%, bỏ khung chat thay bằng icon chat mở bảng Trò Chuyện toàn màn hình. Bảng xếp chỗ đầy đủ ở [to-doi.md](to-doi.md) mục 3, 3b, 3c, áp cả cho chỗ đè nhau ở màn ngang. Cụm chiêu thu nhỏ 85% như cũ.
+- Màn dọc (thiết kế lại 26/12/2026): mọi icon ẩn sau nút ☰, mặc định thu gọn, mở ra không có nền; bảng theo dõi có tab Tổ đội và mặc định còn một dòng. Màn cảm ứng dọc và ngang: hai ô bình nằm trên cung ngoài cùng của cụm chiêu, joystick to hơn 10%. Riêng màn dọc bỏ khung chat, thay bằng icon chat mở bảng Trò Chuyện toàn màn hình. Bảng xếp chỗ đầy đủ ở [to-doi.md](to-doi.md) mục 3, 3b, 3c, áp cả cho chỗ đè nhau ở màn ngang. Cụm chiêu thu nhỏ 85% như cũ.
 
 ## 5. Nguồn tranh
 

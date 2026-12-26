@@ -4,7 +4,7 @@ Chủ dự án giao ngày 26/12/2026: màn dọc các phần HUD đè lên nhau,
 
 **Phạm vi:** hình và cách bày. Không đổi luật đội, số người, cách bot chọn chiêu. Tên, cấp, máu trong mockup là ví dụ.
 
-Mockup: `Art/_Example/to-doi-pk/mockup/` (`hud-doc.jpg` và `hud-ngang.jpg` gồm cả bảng Trò Chuyện, `to-doi-ngang.jpg`, `to-doi-doc.jpg`).
+Mockup: `Art/_Example/to-doi-pk/mockup/` (`hud-doc.jpg` gồm cả bảng Trò Chuyện, `hud-ngang.jpg`, `to-doi-ngang.jpg`, `to-doi-doc.jpg`).
 
 ## 1. Vì sao đang đè
 
@@ -52,7 +52,7 @@ Số đo là điểm CSS trên iPhone cầm dọc 440 × 956 và cầm ngang 956
 
 ## 3b. Phần dưới màn hình cảm ứng: bình, joystick, icon chat
 
-Chủ dự án chốt 26/12/2026, áp cho cả màn dọc và màn ngang.
+Chủ dự án chốt 26/12/2026. Bình và joystick áp cho cả màn dọc và màn ngang. **Chat chỉ đổi ở màn dọc; điện thoại xoay ngang giữ khung chat như cũ** (tin, tab, ô nhập, dòng trạng thái auto đứng ngay trên khung, thanh tụ chiêu trong khung, bảng chat mở ra như hiện tại). Các dòng về chat dưới đây và mục 3c chỉ nói màn dọc.
 
 - **Hai ô bình** rời chỗ giữa màn, sang khu chiêu thức. Nút tròn trên `de_icon`, cỡ bằng nút khinh công, viền màu theo phẩm cấp bình, số lượng ở đáy. Hai bình nằm trên **cung ngoài cùng, cùng tâm và bán kính với nút khinh công**, đi tiếp lên từ nút này: khinh công, bình máu, bình nội lực, cách nhau khoảng 20 độ. Góc tính từ phương ngang bên trái của nút đánh:
 
@@ -63,17 +63,16 @@ Chủ dự án chốt 26/12/2026, áp cho cả màn dọc và màn ngang.
 
 - Khe giữa bình với ô 6, ô 7 và nút Auto tối thiểu 4 điểm. Cỡ màn khác thì giữ góc, bán kính nhân theo tỉ lệ cụm chiêu. Chạm và giữ bình như cũ.
 - **Joystick to hơn 10%**: đường kính 104 thành 114, núm giữa 42 thành 46, vùng nhận chạm to theo cùng tỉ lệ. Giữ mép trái và mép dưới, phần to thêm nở lên trên và sang phải.
-- **Bỏ hẳn khung chat trên HUD**: không còn dòng tin, tab, ô nhập, chip lệnh nhanh. Thay bằng **icon chat** 42 trên `de_icon`, tranh `tro_chuyen`: màn dọc ở mép trái ngay trên joystick, màn ngang ở bên phải chân joystick. Số đỏ là số tin Mật chưa đọc, quá 9 thì ghi "9+", không có thì ẩn. Kênh khác không tính số.
+- **Màn dọc bỏ hẳn khung chat trên HUD**: không còn dòng tin, tab, ô nhập, chip lệnh nhanh. Thay bằng **icon chat** 42 trên `de_icon`, tranh `tro_chuyen`: ở mép trái ngay trên joystick. Số đỏ là số tin Mật chưa đọc, quá 9 thì ghi "9+", không có thì ẩn. Kênh khác không tính số.
 - Dòng trạng thái auto ("Đánh Lộ tặc cấp 25") đứng bên phải icon chat, tự ẩn khi tắt auto.
 - Thanh tụ chiêu, cưỡi ngựa (trước nằm trong khung chat) chuyển ra giữa màn, dưới chân nhân vật, rộng 180, cao 14 kèm chữ; không chặn chạm.
 - Lời hỏi mua lúc bảng chat đóng vẫn hiện Toast như hiện tại.
 
-## 3c. Bảng Trò Chuyện toàn màn hình
+## 3c. Bảng Trò Chuyện toàn màn hình (màn dọc)
 
 Bấm icon chat là mở. Phủ kín màn, nền tối 98%, trò chơi vẫn chạy phía dưới. Bấm ✕ hoặc nút quay lại của máy thì đóng. Nội dung và luật giữ của `ChatPanel`, chỉ bày lại:
 
 - **Màn dọc**, từ trên xuống, chừa vùng an toàn: tiêu đề và ✕ (48), sáu tab ngang chia đều (44), vùng tin, lệnh nhanh (46, vuốt ngang), hàng nhập (58).
-- **Màn ngang**: sáu tab thành cột trái rộng 112, bên phải là vùng tin, lệnh nhanh (40), hàng nhập (46). Chừa tai thỏ hai bên.
 - **Sáu tab** như hiện có: Tổng hợp, Thế giới, Rao bán, Mật, Chiến đấu, Hệ thống. Tab Mật có số chưa đọc, mở tab là hết số.
 - **Vùng tin:** tin mới ở đáy, tự cuộn khi đang ở đáy. Đang đọc tin cũ thì không cuộn, hiện nút "Tin mới" ở đáy vùng tin. Tên kênh tô màu theo kênh, tên người màu vàng nhạt, chữ 14,5. Chạm tin Mật là trả lời riêng người đó.
 - **Lời hỏi mua** là dải ghim đầu vùng tin, có hai nút Bán, Không như cũ.
@@ -81,11 +80,11 @@ Bấm icon chat là mở. Phủ kín màn, nền tối 98%, trò chơi vẫn ch�
 - **Hàng nhập:** nút kênh (Chung, hoặc "Mật: {tên}"), ô "Nhập nội dung", biểu cảm, Gửi. Bàn phím ảo mở thì hàng nhập đứng ngay trên bàn phím, vùng tin co lại, lệnh nhanh ẩn. Gửi xong không đóng bảng.
 - Mở bảng không tự bật bàn phím, chỉ bật khi chạm ô nhập.
 
-Máy tính giữ bảng `ChatPanel` hiện tại.
+Máy tính và điện thoại xoay ngang giữ bảng `ChatPanel` hiện tại. Xoay máy lúc bảng đang mở thì bảng đổi cách bày, giữ tab và chữ đang gõ.
 
 ## 4. Bảng Tổ Đội
 
-Khuôn, viền, tab, nút vàng dùng lại của bảng Thế Giới, ba cỡ: 1180 × 692, 800 × 430, 470 × 900. Mở từ nút Quản lý, Lập đội, và chip "Lập đội" trong bảng Trò Chuyện (máy tính: thanh chat). Ba tab:
+Khuôn, viền, tab, nút vàng dùng lại của bảng Thế Giới, ba cỡ: 1180 × 692, 800 × 430, 470 × 900. Mở từ nút Quản lý, Lập đội, và chip "Lập đội" trong bảng Trò Chuyện (màn ngang, máy tính: thanh chat). Ba tab:
 
 ### 4a. Đội của tôi
 
