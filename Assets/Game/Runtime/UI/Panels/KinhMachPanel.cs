@@ -107,6 +107,8 @@ namespace LacKiem.Runtime.UI
             bool sheet = Sheet, tall = Tall;
             float rightW = !sheet ? 330 : tall ? 0 : 300;
             float mapW = !sheet ? Width - rightW - 48 : tall ? 520 : 1040 - rightW - 40;
+            // Cầm dọc: bản đồ không rộng quá chỗ trống của tờ (điện thoại hẹp hơn 550 đơn vị tờ)
+            if (tall && Host.RoomW > 0) mapW = Mathf.Min(mapW, Host.RoomW - 24);
             k = mapW / W0;
             // Tờ ngang thấp (điện thoại xoay ngang): bản đồ co cho vừa chiều cao, cột phải lấy phần ngang dư
             if (sheet && !tall && Host.SheetH > 0)
