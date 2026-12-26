@@ -136,6 +136,7 @@ namespace LacKiem.Sim
             if (SuKienThang.IsGoods(id)) return SktUseGoodsWhy(id);
             // Đá quý (Game.Gem.cs): mở túi đá quý; đá khảm ở NPC
             if (Gem.IsGoods(id)) return GemUseGoodsWhy(id);
+            if (KinhMach.IsGoods(id)) return KmUseGoodsWhy(id);
             if (GoodsHave(id, true) < 1 && GoodsHave(id, false) < 1) return "Không có " + look.Name + " trong hành trang.";
             if (id == VanSuc.LUU_KIM || id == VanSuc.THIEN_VAN) return look.Name + " dùng khi cường hóa Văn Sức ở Thiên Công Xảo Thủ Lưu Thi Anh.";
             if (VanSuc.IsQuyen(id) || VanSuc.IsSide(id)) return look.Name + " dùng để đổi khắc bản ở tiệm Chiết Xung Xã của Thiên Công Xảo Thủ Lưu Thi Anh.";
@@ -188,6 +189,7 @@ namespace LacKiem.Sim
             if (id == TuiQua.ID) return TqOpen() != null;
             if (SuKienThang.IsGoods(id)) return SktUseGoods(id);
             if (Gem.IsGoods(id)) return GemUseGoods(id);
+            if (KinhMach.IsGoods(id)) return KmUseGoods(id);
             if (UseGoodsWhy(id) != null) return false;
             if (ThoiTrang.IsGoods(id)) return TtUse(id);
             if (DanhVong.IsGoods(id)) return DvUse(id);

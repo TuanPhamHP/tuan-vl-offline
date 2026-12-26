@@ -83,6 +83,8 @@ GDP = {
     **{(2, 1, p): {'Id': 'tui_da_quy_%d' % k} for k, p in ((1, 30998), (2, 30999), (3, 31000), (4, 31001), (5, 31024), (6, 31123))},
     **{(2, 1, 30520 + k): {'Id': 'tay_tam_thach_%d' % k} for k in range(1, 7)}, **{(2, 1, 30526 + k): {'Id': 'luyen_lo_thiet_%d' % k} for k in range(1, 7)},
     (1, 0, 6): {'Pot': 'hp:3'}, (1, 0, 16): {'Pot': 'hp:3,mp:3'}, (1, 0, 11): {'Pot': 'mp:3'}, (1, 0, 32): {'Pot': 'hp:5,mp:5'},
+    # Kinh mạch (Data/KinhMach.cs): Bồi Nguyên Đơn, Tứ Linh Quy Nguyên Đơn, Kinh Mạch Đồng Nhân
+    (2, 1, 30351): {'Id': 'boi_nguyen_don'}, (2, 1, 30352): {'Id': 'tu_linh_quy_nguyen_don'}, (2, 1, 30730): {'Id': 'kinh_mach_dong_nhan'},
 }
 
 

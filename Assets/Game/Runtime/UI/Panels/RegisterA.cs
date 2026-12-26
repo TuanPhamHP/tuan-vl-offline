@@ -14,6 +14,8 @@ namespace LacKiem.Runtime.UI
             h.Add(new SmithPanel());
             // Văn Sức: cường hóa, nâng phẩm chất ở Thiên Công Xảo Thủ Lưu Thi Anh (mở từ hộp thoại NPC)
             h.Add(new VanSucPanel());
+            // Kinh mạch: bảng huyệt (mở từ hội thoại Nhạc Bất Quần ở Hoa Sơn)
+            h.Add(new KinhMachPanel());
             h.Add(new ShopPanel());
             h.Add(new WelfarePanel());
             h.Add(new ArenaPanel());

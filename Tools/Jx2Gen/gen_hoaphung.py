@@ -40,8 +40,10 @@ NPCS = [
     ('jx200_lienchi', 'Liên Chi', 'lienchi', 200, 1332, 2794, 'Chủ quản Hỏa Khí phòng'),
     # Hoàn Nhan Hy Y ở Tương Dương: đục lỗ, khảm, tháo, ghép đá quý (settings/static_script/gem/imp_npc_gem.lua dòng 6, mẫu Gem_Npc; docs/thiet-ke/da-quy.md)
     ('jx350_hnhy', 'Hoàn Nhan Hy Y', 'daquy', 350, 1381, 3017, 'Gem_Npc'),
+    # Nhạc Bất Quần ở Hoa Sơn: đột phá cảnh giới Kinh mạch (岳不群.lua, research/kinh-mach/kinh-mach.md mục 1.2; Data/KinhMach.cs)
+    ('jx502_nbq', 'Nhạc Bất Quần', 'kinhmach', 502, 1682, 3102, 'Nhạc Bất Quần'),
 ]
-NAMES = ['Trấn mộ lãnh quân', 'Côn Luân Nam đệ tử', 'Lò nướng bánh', 'Hồ Yêu', 'tianyuanshizhu', 'Côn Lôn Tân Chưởng Môn', 'Chủ quản Hỏa Khí phòng', 'Gem_Npc']
+NAMES = ['Trấn mộ lãnh quân', 'Côn Luân Nam đệ tử', 'Lò nướng bánh', 'Hồ Yêu', 'tianyuanshizhu', 'Côn Lôn Tân Chưởng Môn', 'Chủ quản Hỏa Khí phòng', 'Gem_Npc', 'Nhạc Bất Quần']
 
 
 @functools.lru_cache(maxsize=None)

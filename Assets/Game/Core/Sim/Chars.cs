@@ -455,6 +455,13 @@ namespace LacKiem.Sim
             // Dòng script gắn thêm khi phát ngựa (Char.MountInfo, Mã Bài 3,403…): tốc chạy cộng ngoài trần, dòng khác như dòng đồ
             var rline = ride != null && c.MountInfo != null ? c.MountInfo[ride.Id]?.Lines : null; double rideSpd = ride?.SpeedP ?? 0;
             if (rline != null) { foreach (var f in Mounts.Live(rline)) AddAffix(c, a, p, f); foreach (var l in rline) rideSpd += Mounts.LineSpeed(l); }
+            // Kinh mạch (Data/KinhMach.cs): thuộc tính các huyệt đã đả thông theo tầng; chưa có cảnh giới thì bỏ qua cả vòng
+            if (c.Mats != null && c.Mats[KinhMach.K_REALM] > 0)
+                foreach (var nd in KinhMach.NODES)
+                {
+                    int kl = (int)Math.Max(0, c.Mats[KinhMach.NodeKey(nd.Id)]); if (kl <= 0) continue;
+                    for (int ai = 0; ai < nd.Attrs.Length; ai++) foreach (var f in KinhMach.LiveAt(nd, ai, kl)) AddAffix(c, a, p, f);
+                }
             // Văn Sức (Chars.VanSuc.cs): điểm công, thủ ngũ hành, điểm thủ theo cường hóa, thưởng bộ năm món
             VanSucStats(c, equip, a, p, out var eleAtk, out var eleDef);
             // Thưởng bộ đồ (đợt 8): đếm số ô đang mặc món còn hiệu lực của cùng bộ, bật dòng theo Jx2Attrs.SuitOn
@@ -534,7 +541,9 @@ namespace LacKiem.Sim
             // Năm thuộc tính JX2 (Sức mạnh, Thân pháp, Nội công, Gân cốt, Linh hoạt): điểm khởi đầu + phần tự cộng theo hệ phái + điểm tự
             // phân và dòng đồ (a), trần 999
             string br = string.IsNullOrEmpty(c.Branch) ? null : c.Branch;
-            double T(int k) { int ai = JX2_IDX[k]; double v = a[ai]; if (double.IsNaN(v)) v = 0; return Math.Min(Jx2Combat.ATTR_CAP, Jx2Combat.START[k] + Jx2Combat.Bounce(br, c.Lvl, k) + v); }
+            // Trần mỗi tiềm năng: 999, mở theo cảnh giới Kinh mạch (KinhMach.ATTR_CAP)
+            double attrCap = KinhMach.AttrCap(c);
+            double T(int k) { int ai = JX2_IDX[k]; double v = a[ai]; if (double.IsNaN(v)) v = 0; return Math.Min(attrCap, Jx2Combat.START[k] + Jx2Combat.Bounce(br, c.Lvl, k) + v); }
             double str = T(0), dex = T(1), ene = T(2), vit = T(3), obs = T(4), sum5 = str + dex + ene + vit + obs;
             // Thần thông đang vận (Khai ngộ, tieu-the-gioi.md mục 4): không vận gì thì mọi số giữ nguyên
             var tl = c.TheLuc; bool tt = tl?.Slots != null && tl.Slots.Count > 0;

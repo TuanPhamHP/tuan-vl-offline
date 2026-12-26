@@ -413,6 +413,8 @@ namespace LacKiem.Data
         internal static readonly bool SktLooks = AddLooks(SuKienThang.LOOKS);
         /// <summary>Đá quý: 36 viên và 6 túi (Data/Gem.LOOKS)</summary>
         internal static readonly bool GemLooks = AddLooks(Gem.LOOKS);
+        /// <summary>Kinh mạch: Bồi Nguyên Đơn, Tứ Linh Quy Nguyên Đơn, Kinh Mạch Đồng Nhân (Data/KinhMach.LOOKS)</summary>
+        internal static readonly bool KmLooks = AddLooks(KinhMach.LOOKS);
         static bool AddLooks(System.Collections.Generic.Dictionary<string, GoodsLook> d) { foreach (var kv in d) GOODS_LOOKS[kv.Key] = kv.Value; return true; }
 
         /// <summary>

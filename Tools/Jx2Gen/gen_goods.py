@@ -315,6 +315,16 @@ def _gem():
 
 GOODS += _gem()
 
+# Kinh mạch (Data/KinhMach.cs, research/kinh-mach/kinh-mach.md mục 5), ô 282 tới 284: Bồi Nguyên Đơn 2/1/30351, Tứ Linh Quy Nguyên Đơn 30352,
+# Kinh Mạch Đồng Nhân 30730 (other.txt dòng 1711, 1712, 2088)
+KM_FIRST_CELL = 282
+assert len(GOODS) == KM_FIRST_CELL, 'GOODS phải dừng ở ô %d trước món Kinh mạch' % KM_FIRST_CELL
+GOODS += [
+    ('boi_nguyen_don', r'\image\item\usable\六阳正气丹a0.spr', 'Bồi Nguyên Đơn'),
+    ('tu_linh_quy_nguyen_don', r'\image\item\usable\玉衡行云丹a0.spr', 'Tứ Linh Quy Nguyên Đơn'),
+    ('kinh_mach_dong_nhan', r'\image\item\other\经脉铜人a0.spr', 'Kinh Mạch Đồng Nhân'),
+]
+
 
 if __name__ == '__main__':
     main()

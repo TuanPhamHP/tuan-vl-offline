@@ -460,7 +460,7 @@ namespace LacKiem.Sim
             if (!LsTaskHeld(i)) return "Chưa nhận việc này.";
             return LsTaskMet(i) ? null : "Chưa xong việc.";
         }
-        /// <summary>Trả việc i: kinh nghiệm cố định 3, 4, 6 triệu JX2, 1 Huân chương anh hùng, một món rút ở bảng tự do (chân khí của server game chưa có)</summary>
+        /// <summary>Trả việc i: kinh nghiệm cố định 3, 4, 6 triệu JX2, 1 Huân chương anh hùng, chân khí 100, 200, 300 (Data/KinhMach.cs), một món rút ở bảng tự do</summary>
         public bool LsTaskClaim(int i)
         {
             var why = LsTaskClaimWhy(i); if (why != null) { Log(why, "bad"); return false; }
@@ -468,6 +468,7 @@ namespace LacKiem.Sim
             double xp = WorldBoss.Xp(LuongSon.TASK_XP[i], C.Lvl, C.Rebirth); GainXp(xp);
             string hc = VanSuc.HUAN_CHUONG; C.Mats[hc] = Math.Max(0, C.Mats[hc]) + 1;
             Log($"Trả việc {LuongSon.TASK_NAME[i]}: {Js.Num(xp)} kinh nghiệm, 1 Huân chương anh hùng.", "good");
+            KmGainQi(KinhMach.QI_DAILY[i + 1], "Việc " + LuongSon.TASK_NAME[i]);
             LsGive("LS_daily" + (i + 1), "Thưởng việc " + LuongSon.TASK_NAME[i]);
             Rev++; return true;
         }

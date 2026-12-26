@@ -1,0 +1,70 @@
+using LacKiem.Data;
+using LacKiem.Sim;
+using UnityEngine;
+using UnityEngine.UIElements;
+using static LacKiem.Runtime.UI.Ui;
+
+namespace LacKiem.Runtime.UI
+{
+    /// <summary>
+    /// Bảng Kinh mạch dạng danh sách tạm (vòng 1, Data/KinhMach.cs, Sim/Game.KinhMach.cs; bảng đồ thị theo client chờ agent thiết kế): cảnh giới,
+    /// Khí Hải, Đan Điền trên trần; bốn mạch, mỗi huyệt một hàng có tầng, thuộc tính tầng hiện tại và tầng kế, chân khí cần, nút Đả thông.
+    /// Mở từ hội thoại Nhạc Bất Quần (Hoa Sơn). Chỉ đọc state, bấm là gọi lệnh của Game
+    /// </summary>
+    public sealed class KinhMachPanel : GearPanelBase
+    {
+        public override string Id => "kinhmach";
+        public override string Title => "Kinh mạch";
+        public override bool InMenu => false;
+        public override float Width => 720;
+        static int mach;
+
+        public override void Render(Game g)
+        {
+            int r = g.KmRealm;
+            Body.Add(Lbl(r < 1 ? "Chưa có cảnh giới. Gặp Nhạc Bất Quần ở Hoa Sơn để đột phá Võ Hiền (từ cấp 80)." :
+                $"Cảnh giới {KinhMach.REALM[r]} · trần mỗi tiềm năng {Fmt.Num(KinhMach.ATTR_CAP[r])} · mở huyệt tới tầng {r}", 14, GearUi.GOLD, true));
+            Body.Add(Lbl($"Khí Hải {Fmt.Num(g.KmQi)} chân khí · Đan Điền {Fmt.Num(g.KmDanTian())} · trần {Fmt.Num(g.KmCap)}", 13, GearUi.TX));
+            var tr = Row(true); tr.style.marginTop = 6; tr.style.marginBottom = 4;
+            for (int i = 0; i < 4; i++)
+            {
+                int k = i; double dt = g.KmDanTian(i);
+                tr.Add(GearUi.Toggle(KinhMach.MACH[i] + (dt > 0 ? " · " + Fmt.Num(dt) : ""), mach == i, () => { mach = k; Host.Refresh(); }));
+            }
+            Body.Add(tr);
+            AddMsg();
+            var list = GearUi.ScrollMax(460);
+            foreach (var n in KinhMach.NODES) if (n.Mach == mach) list.Add(NodeRow(g, n));
+            Body.Add(list);
+            Body.Add(GearUi.Dim("Đả thông huyệt cần một huyệt nối vào đã tới tầng đó; huyệt gốc tầng sau cần huyệt cuối của mạch tới tầng trước. Chân khí đổ vào huyệt cộng với Khí Hải không vượt trần cảnh giới.", 12));
+        }
+
+        VisualElement NodeRow(Game g, KmNode n)
+        {
+            int l = g.KmLevel(n.Id); string why = g.KmNodeWhy(n.Id);
+            var row = new VisualElement(); row.style.marginBottom = 4; row.style.paddingLeft = row.style.paddingRight = 6; row.style.paddingTop = row.style.paddingBottom = 4;
+            row.style.backgroundColor = C(l > 0 ? "#2a2214" : "#1a1612", 0.9f); Radius(row, 4);
+            var top = Row(); top.style.alignItems = Align.Center;
+            var nm = Lbl(n.Name, 14, l > 0 ? GearUi.GOLD : GearUi.TX, true); nm.style.width = 120; top.Add(nm);
+            var lv = Lbl($"tầng {l}/{KinhMach.MAX_LEVEL}", 13, l > 0 ? GearUi.UP : GearUi.DIM); lv.style.width = 80; top.Add(lv);
+            var info = new VisualElement(); info.style.flexGrow = 1; info.style.flexShrink = 1; info.style.minWidth = 0;
+            if (n.Attrs.Length == 0) info.Add(Lbl(KinhMach.IsRoot(n.Id) ? "Huyệt gốc của mạch" : "", 12, GearUi.DIM));
+            foreach (var a in n.Attrs)
+            {
+                bool live = a.Skill == 0 && KinhMach.Live(a, Mathf.Max(1, l), n.Id).Count > 0;
+                string now = l > 0 ? KinhMach.Text(a, l) : null, next = l < KinhMach.MAX_LEVEL ? KinhMach.Text(a, l + 1) : null;
+                string t = (now ?? "chưa mở") + (next != null ? $"  →  tầng {l + 1}: {next}" : "") + (live ? "" : " (chưa có tác dụng)");
+                var al = Lbl(t, 12, live ? "#cfe4ff" : GearUi.DIM); al.style.whiteSpace = WhiteSpace.Normal; info.Add(al);
+            }
+            top.Add(info);
+            if (l < KinhMach.MAX_LEVEL)
+            {
+                double q = n.Qi[l]; int id = n.Id;
+                var b = Btn(q > 0 ? $"Đả thông ({Fmt.Num(q)})" : "Đả thông", Act(() => { if (!g.KmNodeUp(id)) Fail(g.KmNodeWhy(id)); }), why == null ? "#4a3a1a" : "#24201a", 13);
+                b.style.opacity = why == null ? 1 : 0.55f; b.style.flexShrink = 0; top.Add(b);
+            }
+            row.Add(top);
+            return row;
+        }
+    }
+}

@@ -16,7 +16,7 @@ namespace LacKiem.Data
                 new DunCard { Name = "Thiết Tinh cấp 3", G = 2, D = 1, P = 30535, N = 1, W = 100000, Id = "thiet_tinh_cap_3" },
                 new DunCard { Name = "Nhân Sâm Vạn Năm", G = 2, D = 1, P = 30071, N = 1, W = 380000, Id = "nhan_sam_van_nam" },
                 new DunCard { Name = "Túi Đá Quý Cấp 1", G = 2, D = 1, P = 30998, N = 1, W = 70000, Id = "tui_da_quy_1" },
-                new DunCard { Name = "Kinh Mạch Đồng Nhân", G = 2, D = 1, P = 30730, N = 1, W = 50000 },
+                new DunCard { Name = "Kinh Mạch Đồng Nhân", G = 2, D = 1, P = 30730, N = 1, W = 50000, Id = "kinh_mach_dong_nhan" },
             },
             ["LS_tong2"] = new[]
             {
@@ -27,24 +27,24 @@ namespace LacKiem.Data
                 new DunCard { Name = "Huy Chương Thiết Chế", G = 0, D = 153, P = 2, N = 1, W = 150000, Kx = "153_2" },
                 new DunCard { Name = "Nhân Sâm Vạn Năm", G = 2, D = 1, P = 30071, N = 1, W = 330000, Id = "nhan_sam_van_nam" },
                 new DunCard { Name = "Túi Đá Quý Cấp 1", G = 2, D = 1, P = 30998, N = 1, W = 70000, Id = "tui_da_quy_1" },
-                new DunCard { Name = "Kinh Mạch Đồng Nhân", G = 2, D = 1, P = 30730, N = 1, W = 50000 },
+                new DunCard { Name = "Kinh Mạch Đồng Nhân", G = 2, D = 1, P = 30730, N = 1, W = 50000, Id = "kinh_mach_dong_nhan" },
             },
             ["LS_tong3"] = new[]
             {
-                new DunCard { Name = "Tứ Linh Quy Nguyên Đơn", G = 2, D = 1, P = 30352, N = 1, W = 50000 },
-                new DunCard { Name = "Bồi Nguyên Đơn", G = 2, D = 1, P = 30351, N = 1, W = 50000 },
+                new DunCard { Name = "Tứ Linh Quy Nguyên Đơn", G = 2, D = 1, P = 30352, N = 1, W = 50000, Id = "tu_linh_quy_nguyen_don" },
+                new DunCard { Name = "Bồi Nguyên Đơn", G = 2, D = 1, P = 30351, N = 1, W = 50000, Id = "boi_nguyen_don" },
                 new DunCard { Name = "Nhân Sâm Vạn Năm", G = 2, D = 1, P = 30071, N = 1, W = 400000, Id = "nhan_sam_van_nam" },
                 new DunCard { Name = "Túi Đá Quý Cấp 1", G = 2, D = 1, P = 30998, N = 1, W = 120000, Id = "tui_da_quy_1" },
                 new DunCard { Name = "Túi Đá Quý Cấp 2", G = 2, D = 1, P = 30999, N = 1, W = 30000, Id = "tui_da_quy_2" },
                 new DunCard { Name = "Huy Chương Đồng Chế", G = 0, D = 153, P = 1, N = 1, W = 150000, Kx = "153_1" },
                 new DunCard { Name = "Huy Chương Thiết Chế", G = 0, D = 153, P = 2, N = 1, W = 100000, Kx = "153_2" },
                 new DunCard { Name = "Huy Chương Ngọc Chế", G = 0, D = 153, P = 3, N = 1, W = 50000, Kx = "153_3" },
-                new DunCard { Name = "Kinh Mạch Đồng Nhân", G = 2, D = 1, P = 30730, N = 1, W = 50000 },
+                new DunCard { Name = "Kinh Mạch Đồng Nhân", G = 2, D = 1, P = 30730, N = 1, W = 50000, Id = "kinh_mach_dong_nhan" },
             },
             ["LS_tong4"] = new[]
             {
-                new DunCard { Name = "Tứ Linh Quy Nguyên Đơn", G = 2, D = 1, P = 30352, N = 1, W = 50000 },
-                new DunCard { Name = "Bồi Nguyên Đơn", G = 2, D = 1, P = 30351, N = 1, W = 50000 },
+                new DunCard { Name = "Tứ Linh Quy Nguyên Đơn", G = 2, D = 1, P = 30352, N = 1, W = 50000, Id = "tu_linh_quy_nguyen_don" },
+                new DunCard { Name = "Bồi Nguyên Đơn", G = 2, D = 1, P = 30351, N = 1, W = 50000, Id = "boi_nguyen_don" },
                 new DunCard { Name = "Huy Chương Kim Chế ngũ hành", G = 0, D = 153, P = 4, N = 1, W = 60000, Kx = "153_4" },
                 new DunCard { Name = "Huy Chương Mộc Chế ngũ hành", G = 0, D = 153, P = 5, N = 1, W = 60000, Kx = "153_5" },
                 new DunCard { Name = "Huy Chương Thủy Chế ngũ hành", G = 0, D = 153, P = 6, N = 1, W = 60000, Kx = "153_6" },
@@ -57,7 +57,7 @@ namespace LacKiem.Data
                 new DunCard { Name = "Nhân Sâm Vạn Năm", G = 2, D = 1, P = 30071, N = 1, W = 350000, Id = "nhan_sam_van_nam" },
                 new DunCard { Name = "Túi Đá Quý Cấp 1", G = 2, D = 1, P = 30998, N = 1, W = 100000, Id = "tui_da_quy_1" },
                 new DunCard { Name = "Túi Đá Quý Cấp 2", G = 2, D = 1, P = 30999, N = 1, W = 25000, Id = "tui_da_quy_2" },
-                new DunCard { Name = "Kinh Mạch Đồng Nhân", G = 2, D = 1, P = 30730, N = 1, W = 50000 },
+                new DunCard { Name = "Kinh Mạch Đồng Nhân", G = 2, D = 1, P = 30730, N = 1, W = 50000, Id = "kinh_mach_dong_nhan" },
             },
             ["LS_tong5"] = new[]
             {
@@ -70,7 +70,7 @@ namespace LacKiem.Data
                 new DunCard { Name = "Nhân Sâm Vạn Năm", G = 2, D = 1, P = 30071, N = 1, W = 350000, Id = "nhan_sam_van_nam" },
                 new DunCard { Name = "Túi Đá Quý Cấp 1", G = 2, D = 1, P = 30998, N = 1, W = 100000, Id = "tui_da_quy_1" },
                 new DunCard { Name = "Túi Đá Quý Cấp 2", G = 2, D = 1, P = 30999, N = 1, W = 25000, Id = "tui_da_quy_2" },
-                new DunCard { Name = "Kinh Mạch Đồng Nhân", G = 2, D = 1, P = 30730, N = 1, W = 50000 },
+                new DunCard { Name = "Kinh Mạch Đồng Nhân", G = 2, D = 1, P = 30730, N = 1, W = 50000, Id = "kinh_mach_dong_nhan" },
             },
             ["LS_tong6"] = new[]
             {
@@ -84,7 +84,7 @@ namespace LacKiem.Data
                 new DunCard { Name = "Túi Đá Quý Cấp 1", G = 2, D = 1, P = 30998, N = 1, W = 150000, Id = "tui_da_quy_1" },
                 new DunCard { Name = "Túi Đá Quý Cấp 2", G = 2, D = 1, P = 30999, N = 1, W = 24000, Id = "tui_da_quy_2" },
                 new DunCard { Name = "Tuí đá quý cấp 3", G = 2, D = 1, P = 31000, N = 1, W = 10000, Id = "tui_da_quy_3" },
-                new DunCard { Name = "Kinh Mạch Đồng Nhân", G = 2, D = 1, P = 30730, N = 1, W = 50000 },
+                new DunCard { Name = "Kinh Mạch Đồng Nhân", G = 2, D = 1, P = 30730, N = 1, W = 50000, Id = "kinh_mach_dong_nhan" },
             },
             ["LS_yin"] = new[]
             {
@@ -274,8 +274,8 @@ namespace LacKiem.Data
                 new DunCard { Name = "Cây Bát Nhã", G = 2, D = 0, P = 398, N = 1, W = 10000, Hours = 168, Bind = true, Id = "hat_bo_de_vang" },
                 new DunCard { Name = "Cây Tứ Linh", G = 2, D = 1, P = 30269, N = 1, W = 20000, Hours = 168, Bind = true, Id = "hat_ho_lo" },
                 new DunCard { Name = "Tu Chân Yếu Quyết", G = 2, D = 0, P = 554, N = 1, W = 30000, Hours = 168, Bind = true, Id = "tu_chan_yeu_quyet" },
-                new DunCard { Name = "Tứ Linh Quy Nguyên Đơn", G = 2, D = 1, P = 30352, N = 1, W = 50000, Hours = 168 },
-                new DunCard { Name = "Bồi Nguyên Đơn", G = 2, D = 1, P = 30351, N = 1, W = 60000, Hours = 168 },
+                new DunCard { Name = "Tứ Linh Quy Nguyên Đơn", G = 2, D = 1, P = 30352, N = 1, W = 50000, Hours = 168, Id = "tu_linh_quy_nguyen_don" },
+                new DunCard { Name = "Bồi Nguyên Đơn", G = 2, D = 1, P = 30351, N = 1, W = 60000, Hours = 168, Id = "boi_nguyen_don" },
                 new DunCard { Name = "Băng Tinh Thạch", G = 2, D = 1, P = 30554, N = 1, W = 50000, Id = "bang_tinh_thach" },
                 new DunCard { Name = "Bạch Câu Hoàn", G = 2, D = 1, P = 270, N = 1, W = 50000, Hours = 168, Id = "bach_cau_hoan" },
                 new DunCard { Name = "Tẩy Tâm Thạch Khoáng", G = 2, D = 1, P = 30536, N = 1, W = 30000, Id = "khoang_tay_tam_thach" },
@@ -365,8 +365,8 @@ namespace LacKiem.Data
                 new DunCard { Name = "Cây Bát Nhã", G = 2, D = 0, P = 398, N = 1, W = 10000, Hours = 168, Bind = true, Id = "hat_bo_de_vang" },
                 new DunCard { Name = "Cây Tứ Linh", G = 2, D = 1, P = 30269, N = 1, W = 20000, Hours = 168, Bind = true, Id = "hat_ho_lo" },
                 new DunCard { Name = "Tu Chân Yếu Quyết", G = 2, D = 0, P = 554, N = 1, W = 30000, Hours = 168, Bind = true, Id = "tu_chan_yeu_quyet" },
-                new DunCard { Name = "Tứ Linh Quy Nguyên Đơn", G = 2, D = 1, P = 30352, N = 1, W = 50000, Hours = 168 },
-                new DunCard { Name = "Bồi Nguyên Đơn", G = 2, D = 1, P = 30351, N = 1, W = 60000, Hours = 168 },
+                new DunCard { Name = "Tứ Linh Quy Nguyên Đơn", G = 2, D = 1, P = 30352, N = 1, W = 50000, Hours = 168, Id = "tu_linh_quy_nguyen_don" },
+                new DunCard { Name = "Bồi Nguyên Đơn", G = 2, D = 1, P = 30351, N = 1, W = 60000, Hours = 168, Id = "boi_nguyen_don" },
                 new DunCard { Name = "Băng Tinh Thạch", G = 2, D = 1, P = 30554, N = 1, W = 50000, Id = "bang_tinh_thach" },
                 new DunCard { Name = "Bạch Câu Hoàn", G = 2, D = 1, P = 270, N = 1, W = 50000, Hours = 168, Id = "bach_cau_hoan" },
                 new DunCard { Name = "Tẩy Tâm Thạch Khoáng", G = 2, D = 1, P = 30536, N = 1, W = 30000, Id = "khoang_tay_tam_thach" },
@@ -454,7 +454,7 @@ namespace LacKiem.Data
             {
                 new DunCard { Name = "Ma Đao Thạch cấp 1", G = 2, D = 1, P = 30428, N = 1, W = 1500, Bind = true },
                 new DunCard { Name = "Thiết Tinh cấp 1", G = 2, D = 1, P = 30533, N = 1, W = 3000, Bind = true, Id = "thiet_tinh_cap_1" },
-                new DunCard { Name = "Bồi Nguyên Đơn", G = 2, D = 1, P = 30351, N = 1, W = 4500, Bind = true },
+                new DunCard { Name = "Bồi Nguyên Đơn", G = 2, D = 1, P = 30351, N = 1, W = 4500, Bind = true, Id = "boi_nguyen_don" },
                 new DunCard { Name = "Thiên Lý Truyền Âm Phù Chỉ", G = 2, D = 1, P = 3508, N = 1, W = 500, Bind = true },
                 new DunCard { Name = "Thiết Tinh cấp 2", G = 2, D = 1, P = 30534, N = 1, W = 500, Bind = true, Id = "thiet_tinh_cap_2" },
             },
@@ -476,7 +476,7 @@ namespace LacKiem.Data
                 new DunCard { Name = "MA_GivePopur(4000)", G = 0, D = 0, P = 0, N = 4000, W = 5000, TuVi = 4000 },
                 new DunCard { Name = "Ma Đao Thạch cấp 3", G = 2, D = 1, P = 30430, N = 1, W = 500, Bind = true },
                 new DunCard { Name = "Thiết Tinh cấp 3", G = 2, D = 1, P = 30535, N = 1, W = 1500, Bind = true, Id = "thiet_tinh_cap_3" },
-                new DunCard { Name = "Tứ Linh Quy Nguyên Đơn", G = 2, D = 1, P = 30352, N = 1, W = 1000, Bind = true },
+                new DunCard { Name = "Tứ Linh Quy Nguyên Đơn", G = 2, D = 1, P = 30352, N = 1, W = 1000, Bind = true, Id = "tu_linh_quy_nguyen_don" },
                 new DunCard { Name = "Cây Bát Nhã", G = 2, D = 0, P = 398, N = 1, W = 500, Bind = true, Id = "hat_bo_de_vang" },
                 new DunCard { Name = "Băng Tinh Thạch", G = 2, D = 1, P = 30554, N = 1, W = 1000, Bind = true, Id = "bang_tinh_thach" },
             },

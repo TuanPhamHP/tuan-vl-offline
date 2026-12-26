@@ -118,6 +118,8 @@ namespace LacKiem.Data
             MonPhoBan.BI_NGAN_TOAN, MonPhoBan.BI_NGAN_CHUY, "luyen_lo_thiet_3", MonPhoBan.BANG_TINH,
             // Kim Xà vòng 4: Bao mảnh Thiên Thạch, Đại Định Hồn (ib.txt dòng 51, 55)
             MonPhoBan.BAO_MANH_TT, MonPhoBan.DAI_DINH_HON,
+            // Kinh mạch: Bồi Nguyên Đơn, Tứ Linh Quy Nguyên Đơn (ib.txt dòng 82, 83)
+            KinhMach.BOI_NGUYEN, KinhMach.TU_LINH,
             // Văn Sức: nguyên liệu cường hóa, VNG bán ở Ngự Các mục Kỳ Trân Các (docs/thiet-ke/van-suc.md mục 5)
             VanSuc.LUU_KIM, VanSuc.THIEN_VAN,
             // Thiên Kiêu Lệnh: lật lá trả phí sau mỗi ải (docs/thiet-ke/thuong-hai-chau.md mục 8)
@@ -169,6 +171,8 @@ namespace LacKiem.Data
             [MonPhoBan.BI_NGAN_TOAN] = 120, [MonPhoBan.BI_NGAN_CHUY] = 180, ["luyen_lo_thiet_3"] = 1800, [MonPhoBan.BANG_TINH] = 90,
             // Bao mảnh Thiên Thạch (100 mảnh) 1.000 xu, Đại Định Hồn 5.000 xu (ib.txt dòng 51, 55)
             [MonPhoBan.BAO_MANH_TT] = 1000, [MonPhoBan.DAI_DINH_HON] = 5000,
+            // Bồi Nguyên Đơn 10 xu, Tứ Linh Quy Nguyên Đơn 20 xu (ib.txt dòng 82, 83)
+            [KinhMach.BOI_NGUYEN] = KinhMach.XU_BOI, [KinhMach.TU_LINH] = KinhMach.XU_TU_LINH,
             // Lưu Kim 80 xu, Thiên Văn Thạch 50 xu (tin VNG hỗ trợ nguyên liệu cường hóa Văn Sức, 2018)
             [VanSuc.LUU_KIM] = VanSuc.LUU_KIM_XU, [VanSuc.THIEN_VAN] = VanSuc.THIEN_VAN_XU,
             // Thiên Kiêu Lệnh: Ngự Các VN bán Bao Nhỏ 10 lệnh 200 xu, Bao Lớn 50 lệnh 1000 xu (item_billing/packed_ib_item.lua), game bán lẻ từng lệnh
@@ -324,7 +328,9 @@ namespace LacKiem.Data
             // Sự kiện tháng: mở hộp, dùng bánh; nguyên liệu, Tiêu Dao Ngọc đổi ở Liên Chi (Data/SuKienThang.cs)
             || SuKienThang.IsGoods(id)
             // Đá quý: mở túi; đá khảm ở Hoàn Nhan Hy Y (Data/Gem.cs)
-            || Gem.IsGoods(id);
+            || Gem.IsGoods(id)
+            // Kinh mạch: đan dược cho chân khí (Data/KinhMach.cs)
+            || KinhMach.QiOf(id) > 0;
         /// <summary>
         /// Món mở trang hành trang mở rộng thứ hai (vật phẩm 2/1/31527 "Mở rộng hành trang" của JX2: "Dùng xong sẽ mở trang hành trang mở rộng
         /// thứ hai"); tên, lời dẫn, tranh của agent thiết kế (Túi Không Đáy Lắm). Bán ở Ngự Các mục Thông Thiên cạnh món mở rộng rương
@@ -340,7 +346,7 @@ namespace LacKiem.Data
         /// </summary>
         public static string UseLine(string id, bool inShop)
         {
-            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id) ?? ThoiTrang.UseLine(id) ?? DanhVong.UseLine(id) ?? KimXa.UseLine(id) ?? SuKienThang.UseLine(id) ?? Gem.UseLine(id); if (pouch != null) return pouch;
+            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id) ?? ThoiTrang.UseLine(id) ?? DanhVong.UseLine(id) ?? KimXa.UseLine(id) ?? SuKienThang.UseLine(id) ?? Gem.UseLine(id) ?? KinhMach.UseLine(id); if (pouch != null) return pouch;
             string hours = Js.Num(Economy.OFFLINE_PILL_SECONDS / 3600);
             if (id == Economy.PILL) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game.";
             if (id == Economy.PILL_DAI) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game, kinh nghiệm trong thời gian đó nhân " + Js.Num(Economy.OFFLINE_DAI_XP).Replace('.', ',') + ".";
