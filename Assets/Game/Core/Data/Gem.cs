@@ -120,14 +120,14 @@ namespace LacKiem.Data
         /* ---------- Món hàng ---------- */
         static HashSet<string> all;
         public static bool IsGoods(string id) { if (id == null) return false; if (all == null) all = new HashSet<string>(LOOKS.Keys); return all.Contains(id); }
-        /// <summary>Tên, lời dẫn, ô atlas của 36 viên và 6 túi (dựng lười vì GEMS ở tệp sinh)</summary>
+        /// <summary>Tên, lời dẫn (theo loại, GemTalk.LORE), ô atlas của 36 viên và 6 túi (dựng lười vì GEMS ở tệp sinh)</summary>
         public static Dictionary<string, GoodsLook> LOOKS => looks ??= BuildLooks();
         static Dictionary<string, GoodsLook> looks;
         static Dictionary<string, GoodsLook> BuildLooks()
         {
             var d = new Dictionary<string, GoodsLook>();
             foreach (var g in GEMS)
-                d[g.Key] = new GoodsLook { Name = g.Name, Kind = "Đá quý", Desc = $"Đá quý cấp {g.Lv}, khảm vào trang bị đã đục lỗ ở Hoàn Nhan Hy Y (Tương Dương).", Art = "jx2goods:" + g.Cell, Quality = g.Lv <= 2 ? 1 : g.Lv <= 4 ? 2 : g.Lv <= 6 ? 3 : 4 };
+                d[g.Key] = new GoodsLook { Name = g.Name, Kind = "Đá quý", Desc = GemTalk.LORE[g.Type], Art = "jx2goods:" + g.Cell, Quality = g.Lv <= 2 ? 1 : g.Lv <= 4 ? 2 : g.Lv <= 6 ? 3 : 4 };
             for (int k = 1; k <= 6; k++)
                 d[Pouch(k)] = new GoodsLook { Name = k == 6 ? "Bao Đá Quý Cấp 6" : "Túi Đá Quý Cấp " + k, Kind = "Túi", Desc = $"Túi đựng Đá Quý Cấp {k}, dùng sẽ nhận được 1 Đá Quý Cấp {k} (khóa) ngẫu nhiên.", Art = "jx2goods:" + (GEMS.Length + 240 + k - 1), Quality = k <= 2 ? 2 : k <= 4 ? 3 : 4 };
             return d;

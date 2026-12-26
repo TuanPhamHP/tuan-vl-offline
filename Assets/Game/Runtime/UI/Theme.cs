@@ -16,6 +16,8 @@ namespace LacKiem.Runtime.UI
         public static readonly string[] Q = { "#b9b5cf", "#53e08c", "#4fb2ff", "#bc72ff", "#ffc94d", "#ff7a45" };
         /// <summary>Trạng thái: đạt, thiếu/lỗi, thưởng và sửa chiêu, dòng thuộc tính, thưởng bộ, lời dẫn</summary>
         public const string OK = "#6fe0a0", NG = "#ff5a5a", BON = "#ffd35a", AFF = "#7fb8ff", SETC = "#53e08c", LORE = "#c7b98f";
+        /// <summary>Màu loại đá quý 1..4 (docs/thiet-ke/giao-dien/da-quy.md mục 2.6): chỉ cho chữ, viền, chấm; Hắc Diệu tím vì đen không đọc được trên nền tối</summary>
+        public static readonly string[] GEM = { "#ffffff", "#ff86a6", "#cfe4ff", "#ffb347", "#b9a4ff" };
         /// <summary>Ngũ hành: chỉ cho icon chiêu, hiệu ứng, nhãn hệ</summary>
         public const string KIM = "#e8e4d8", MOC = "#6fd37a", THUY = "#5fb4ff", HOA = "#ff7a45", THO = "#d8a45a";
 

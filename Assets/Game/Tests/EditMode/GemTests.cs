@@ -60,6 +60,8 @@ namespace LacKiem.Tests
             // Khảm Hổ Phách cấp 5 vào mũ đang mặc: cộng sinh lực, món khóa
             g.Equip(it); Assert.AreSame(it, c.Equip["helm"]); double hp0 = Chars.CalcStats(c).HpMax;
             Give(g, Gem.Key(3, 5), 1); Assert.IsTrue(g.GemInsert(it, 1, Gem.Key(3, 5)), g.GemInsertWhy(it, 1, Gem.Key(3, 5)));
+            // Câu kết quả cho hội thoại (HudGem): đúng câu nhật ký của lần bấm gần nhất
+            StringAssert.StartsWith("Khảm " + Gem.Def(Gem.Key(3, 5)).Name, g.GemLastText);
             Assert.AreEqual(305, Game.GemAt(it, 1)); Assert.AreEqual(true, it.Bind); Assert.Greater(Chars.CalcStats(c).HpMax, hp0);
             // Khảm đè: viên cũ mất
             Give(g, Gem.Key(1, 2), 1); Assert.IsTrue(g.GemInsert(it, 1, Gem.Key(1, 2))); Assert.AreEqual(102, Game.GemAt(it, 1)); Assert.AreEqual(0, Have(g, Gem.Key(3, 5)), 1e-9);
@@ -94,6 +96,24 @@ namespace LacKiem.Tests
             Assert.IsNotNull(g.GemLucky(true, 10)); Assert.AreEqual(44, Have(g, VanSuc.HUAN_CHUONG), 1e-9); Assert.AreEqual(10, g.GemLuckyToday(true), 1e-9);
             StringAssert.Contains("còn 30 lượt", g.GemLuckyWhy(true, 31));
             c.Lvl = 80; StringAssert.Contains("Cấp 90", g.GemLuckyWhy(true));
+        }
+
+        [Test]
+        public void ChuTheoThietKe()
+        {
+            // Bốn lời dẫn theo loại (docs/thiet-ke/giao-dien/da-quy.md mục 1.1), không câu nào rỗng, mọi cấp cùng loại dùng chung một câu; túi giữ chữ server
+            Assert.AreEqual(5, GemTalk.LORE.Length);
+            for (int t = 1; t <= 4; t++)
+            {
+                Assert.IsFalse(string.IsNullOrWhiteSpace(GemTalk.LORE[t]), "loại " + t);
+                for (int lv = 1; lv <= 9; lv++) Assert.AreEqual(GemTalk.LORE[t], ItemLooks.Goods(Gem.Key(t, lv)).Desc, Gem.Key(t, lv));
+                StringAssert.StartsWith(GemTalk.TYPE[t], Gem.Def(Gem.Key(t, 1)).Name);
+            }
+            CollectionAssert.AllItemsAreUnique(GemTalk.LORE.Skip(1).ToArray());
+            StringAssert.StartsWith("Túi đựng Đá Quý Cấp 1", ItemLooks.Goods(Gem.Pouch(1)).Desc);
+            foreach (var t in new[] { GemTalk.SAY_OPEN, GemTalk.SAY_NONE, GemTalk.SAY_REN, GemTalk.SAY_MO }) Assert.IsFalse(string.IsNullOrWhiteSpace(t));
+            Assert.AreEqual(GemTalk.HINT, World.Npc("jx350_hnhy").Hint);
+            Assert.AreEqual("Lượt cay cú", GemTalk.LB_IB);
         }
     }
 }

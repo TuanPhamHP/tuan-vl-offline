@@ -686,6 +686,10 @@ namespace LacKiem.Runtime
                     else if (ndShot != null) { NdSeed(g, pid == "welfare_ndw"); LacKiem.Runtime.UI.WelfarePanel.DevSel = goods ? 0 : bags ? 3 : -1; LacKiem.Runtime.UI.WelfarePanel.DevTip = pick; pid = "welfare"; }
                     // "shop-npc:<id NPC>": tới đứng cạnh NPC đó (vào map của NPC), mở cửa hàng trang bị JX2; "+" thì chọn sẵn món đầu cho thấy thẻ đồ
                     // "box:<id NPC>": tới cạnh Thủ khố đó, gửi sẵn vài món và ít tiền, mở bảng Rương
+                    // Đá quý: "gem_trong", "gem_kham", "gem_duc", "gem_thieu", "gem_thay", "gem_ghep", "gem_ruong" dựng sẵn món có lỗ và đá rồi mở
+                    // hội thoại Hoàn Nhan Hy Y ở đúng khu (Hud.GemDevSeed); ảnh mang tên cảnh
+                    string gemShot = pid.StartsWith("gem_", StringComparison.Ordinal) ? pid : null;
+                    if (gemShot != null) { Hud.GemDevSeed(g, gemShot); pid = "talk:jx350_hnhy"; }
                     // "talk:<id NPC>": tới cạnh NPC đó, mở hộp thoại của nó (soi model NPC và nút trong hộp thoại)
                     bool boxShot = pid.StartsWith("box:", StringComparison.Ordinal), talkShot = pid.StartsWith("talk:", StringComparison.Ordinal);
                     if (pid.StartsWith("shop-npc:", StringComparison.Ordinal) || boxShot || talkShot)
@@ -714,6 +718,7 @@ namespace LacKiem.Runtime
                         }
                         else { LacKiem.Runtime.UI.NpcShopPanel.NpcId = nid; LacKiem.Runtime.UI.NpcShopPanel.DevPickFirst = pick; pid = "shop-npc"; }
                     }
+                    if (gemShot != null) shotTag = gemShot;
                     // "shop-doctor", "shop-merchant": tới cạnh Dược sư, Thương nhân (map đang đứng, không có thì thành nhà) rồi mở quầy hàng trong tấm
                     // hội thoại; Thương nhân thì túi có đồ thử để bày
                     if (pid == "shop-doctor" || pid == "shop-merchant")

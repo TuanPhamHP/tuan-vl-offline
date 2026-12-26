@@ -48,10 +48,10 @@ Ký hiệu: **[S]** theo server (bảng, script hay mã máy engine), **[Đ]** s
 ## 5. Code
 
 - `Assets/Game/Core/Data/Gem.cs` (kiểu dữ liệu, giá đục lỗ, quy đổi, món hàng), `GemData.cs` (sinh); `Assets/Game/Core/Sim/Game.Gem.cs` (đục, khảm, tháo, ghép, mở túi); `Chars.CalcStats` cộng dòng đá theo ô.
-- `Assets/Game/Runtime/UI/HudGem.cs`: hội thoại Hoàn Nhan Hy Y (đục, khảm, tháo, Rương May Mắn, ghép); `GearUi`: dòng "Lỗ n" trên thẻ đồ.
+- `Assets/Game/Runtime/UI/HudGem.cs`: hội thoại Hoàn Nhan Hy Y theo [giao-dien/da-quy.md](giao-dien/da-quy.md) mục 2 (chủ dự án duyệt 26/12/2026): ba ô Khảm đá, Ghép đá, Rương May Mắn có số đỏ; khảm chọn được món, lỗ, viên bất kỳ, Thay bấm hai lần; câu kết quả lấy từ `Game.GemLastText`, hiện 4 giây. Chữ ở `Core/Data/GemTalk.cs` (lời dẫn bốn loại đá, lời NPC, nhãn), màu loại đá ở `Theme.GEM`. `GearUi.GemBlock`: khối "Đá quý" trên thẻ đồ (mục 3).
 - Kiểm tra: `GemTests`.
 
 ## 6. Chưa chốt
 
 - Độc sát của Hắc Diệu ở vũ khí chưa có tác dụng (cần dựng dòng kích hoạt riêng: xác suất 100%, 18 khung, trị theo cấp).
-- Lời dẫn của đá (server không có) và bố cục hội thoại Hoàn Nhan Hy Y đang là chữ chức năng của agent code. Thiết kế ở [giao-dien/da-quy.md](giao-dien/da-quy.md) (26/12/2026, chờ duyệt).
+- Mẫu Thanh Long Nguyên Soái y, Trang (`100;101_30609`) có giá lỗ 1 là `0:0` ngay trong bảng của server (các mẫu cùng bộ như `103_30609` là `2:2`), nên món này không đục được lỗ nào; game giữ đúng số server, thẻ lỗ ghi "Không đục được". Sửa thành `2:2` như cả bộ hay giữ thì chủ dự án quyết.

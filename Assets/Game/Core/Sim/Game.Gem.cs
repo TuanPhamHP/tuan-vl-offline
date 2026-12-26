@@ -17,6 +17,9 @@ namespace LacKiem.Sim
         string GemOwnWhy(Item it) => it == null || (!IsWorn(it) && !C.Bag.Contains(it)) ? "Món phải đang mặc hay nằm trong hành trang." : null;
         void GemGive(string id, double n, bool locked) { var k = Shops.MatKey(id, locked); C.Mats[k] = Math.Max(0, C.Mats[k]) + n; }
         void GemChanged(Item it) { if (IsWorn(it)) Refresh(); Rev++; }
+        /// <summary>Câu kết quả của lần đục, khảm, tháo, ghép, mở rương gần nhất (đúng câu ghi nhật ký; hội thoại Hoàn Nhan Hy Y hiện ở dòng đầu)</summary>
+        public string GemLastText { get; private set; }
+        void GemLog(string t) { GemLastText = t; Log(t, "good"); }
 
         /// <summary>Vì sao chưa đục được lỗ kế tiếp của món it; null là được: gần NPC, món có lỗ trong bảng, chưa đủ lỗ, đủ 4 loại đá theo giá của lỗ</summary>
         public string GemHoleWhy(Item it)
@@ -37,7 +40,7 @@ namespace LacKiem.Sim
             if (it.Gem == null) it.Gem = new System.Collections.Generic.List<double>();
             while (it.Gem.Count < k) it.Gem.Add(Gem.HOLE_NONE);
             it.Gem[k - 1] = Gem.HOLE_EMPTY;
-            Log($"Đục lỗ thứ {k} trên {Items.ItemName(it)}.", "good"); GemChanged(it); return true;
+            GemLog($"Đục lỗ thứ {k} trên {Items.ItemName(it)}."); GemChanged(it); return true;
         }
 
         /// <summary>Trị của lỗ k (1..3) trên món: 0 chưa đục, 1 trống, loại × 100 + cấp là đá</summary>
@@ -56,7 +59,7 @@ namespace LacKiem.Sim
             var why = GemInsertWhy(it, k, gem); if (why != null) { Log(why, "bad"); return false; }
             var g = Gem.Def(gem); var old = Gem.DefP(it.Gem[k - 1]);
             TakeGoods(gem, 1); it.Gem[k - 1] = g.P; it.Bind = true;
-            Log($"Khảm {g.Name} vào lỗ thứ {k} của {Items.ItemName(it)}" + (old != null ? $", {old.Name} cũ bị thay mất." : "."), "good");
+            GemLog($"Khảm {g.Name} vào lỗ thứ {k} của {Items.ItemName(it)}" + (old != null ? $", {old.Name} cũ bị thay mất." : "."));
             GemChanged(it); return true;
         }
 
@@ -73,7 +76,7 @@ namespace LacKiem.Sim
             var why = GemRemoveWhy(it, k); if (why != null) { Log(why, "bad"); return false; }
             var g = Gem.DefP(it.Gem[k - 1]);
             TakeGoods(TrangBiBoCt.XU, g.Remove); it.Gem[k - 1] = Gem.HOLE_EMPTY; GemGive(g.Key, 1, true);
-            Log($"Tháo {g.Name} khỏi lỗ thứ {k} của {Items.ItemName(it)}.", "good"); GemChanged(it); return true;
+            GemLog($"Tháo {g.Name} khỏi lỗ thứ {k} của {Items.ItemName(it)}."); GemChanged(it); return true;
         }
 
         /// <summary>Số lần ghép được viên loại t lên cấp lv với số đá cấp lv − 1 và tiền đang có</summary>
@@ -99,7 +102,7 @@ namespace LacKiem.Sim
             var why = GemComposeWhy(t, lv, n); if (why != null) { Log(why, "bad"); return false; }
             TakeGoods(Gem.Key(t, lv - 1), Gem.COMPOSE_NEED * n); C.Money -= TrangBiBo.Money(Gem.COMPOSE_GOLD[lv] * n);
             GemGive(Gem.Key(t, lv), n, false);
-            Log($"Ghép được {Js.Num(n)} {Gem.Def(Gem.Key(t, lv)).Name}.", "good"); Rev++; return true;
+            GemLog($"Ghép được {Js.Num(n)} {Gem.Def(Gem.Key(t, lv)).Name}."); Rev++; return true;
         }
 
         /// <summary>Số lượt Rương May Mắn đã quay hôm nay (ib: lượt loại hai)</summary>
@@ -131,7 +134,7 @@ namespace LacKiem.Sim
             }
             var parts = new System.Collections.Generic.List<string>(); foreach (var name in order) parts.Add(Js.Num(got[name]) + " " + name);
             string text = $"Rương May Mắn Đá Quý ({Js.Num(n)} lượt): được {string.Join(", ", parts)}.";
-            Log(text, "good"); Rev++; return text;
+            GemLog(text); Rev++; return text;
         }
 
         /// <summary>

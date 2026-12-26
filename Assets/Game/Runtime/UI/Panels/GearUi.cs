@@ -268,6 +268,59 @@ namespace LacKiem.Runtime.UI
             return r;
         }
 
+        /// <summary>Khối "Đá quý" của thẻ đồ (CardLines)</summary>
+        static void GemBlock(Item it, VisualElement box, bool compact)
+        {
+            int part = Gem.PartOf(it.Slot), holes = Gem.Holes(it), stones = 0;
+            for (int k = 1; k <= Gem.MAX_HOLE; k++) if (Game.GemAt(it, k) > Gem.HOLE_EMPTY) stones++;
+            box.Add(Sep());
+            var head = Row(); head.style.marginBottom = 3;
+            var ht = Lbl(GemTalk.CARD_TITLE, 13, Theme.TX1, true); ht.style.flexGrow = 1; head.Add(ht);
+            head.Add(Lbl(holes == 0 ? GemTalk.CARD_NONE : string.Format(GemTalk.CARD_COUNT, stones), 12, Theme.TX3));
+            box.Add(head);
+            if (holes == 0) return;
+            for (int k = 1; k <= Gem.MAX_HOLE; k++)
+            {
+                double v = Game.GemAt(it, k); var d = Gem.DefP(v);
+                var r = Row(); r.style.marginBottom = 2; r.style.minHeight = 24;
+                if (d != null)
+                {
+                    var ic = El(); ic.style.width = ic.style.height = 22; ic.style.flexShrink = 0; ic.style.marginRight = 8;
+                    var tex = ItemArt.Goods(d.Key, true); if (tex != null) { ic.style.backgroundImage = new StyleBackground(tex); ic.style.unityBackgroundScaleMode = ScaleMode.ScaleToFit; }
+                    r.Add(ic);
+                    var tl = Lbl(Gem.Text(d, part), 13, Theme.GEM[d.Type]); tl.style.flexGrow = 1; tl.style.flexShrink = 1; tl.style.whiteSpace = WhiteSpace.Normal; r.Add(tl);
+                    if (!compact) { var nl = Lbl(GemTalk.Short(d.Type, d.Lv), 12, Theme.TX3); nl.style.flexShrink = 0; nl.style.marginLeft = 6; r.Add(nl); }
+                }
+                else
+                {
+                    bool open = v >= Gem.HOLE_EMPTY;
+                    var ring = GemRing(18, open ? GEM_GOLD : Theme.TX4, !open); ring.style.marginLeft = 2; ring.style.marginRight = 10; r.Add(ring);
+                    r.Add(Lbl(open ? GemTalk.CARD_EMPTY : GemTalk.CARD_NEVER, 13, open ? Theme.TX2 : Theme.TX4));
+                }
+                box.Add(r);
+            }
+        }
+        /// <summary>Vàng của vòng lỗ trống (thẻ đồ, hội thoại Hoàn Nhan Hy Y)</summary>
+        public const string GEM_GOLD = "#e2b65a";
+        /// <summary>
+        /// Vòng tròn cỡ size: liền (lỗ trống) hay đứt nét 12 đoạn (chưa đục); USS không có viền đứt nét nên vẽ bằng generateVisualContent.
+        /// fill khác null thì tô nền trong vòng (quầng màu loại đá)
+        /// </summary>
+        public static VisualElement GemRing(float size, string col, bool dashed, float width = 2, Color? fill = null)
+        {
+            var e = El(); e.style.width = e.style.height = size; e.style.flexShrink = 0;
+            var c = Theme.Col(col);
+            e.generateVisualContent += mgc =>
+            {
+                var p = mgc.painter2D; float r = size / 2 - width / 2; var o = new Vector2(size / 2, size / 2);
+                if (fill != null) { p.fillColor = fill.Value; p.BeginPath(); p.Arc(o, size / 2, Angle.Degrees(0), Angle.Degrees(360)); p.Fill(); }
+                p.strokeColor = c; p.lineWidth = width;
+                if (!dashed) { p.BeginPath(); p.Arc(o, r, Angle.Degrees(0), Angle.Degrees(360)); p.Stroke(); return; }
+                for (int i = 0; i < 12; i++) { p.BeginPath(); p.Arc(o, r, Angle.Degrees(i * 30), Angle.Degrees(i * 30 + 17)); p.Stroke(); }
+            };
+            return e;
+        }
+
         static VisualElement Sep(float my = 5)
         {
             var e = El(); e.style.height = 1; e.style.marginTop = e.style.marginBottom = my; e.style.backgroundColor = Theme.Col(Theme.LINE); return e;
@@ -354,13 +407,6 @@ namespace LacKiem.Runtime.UI
                 // Định hồn (vòng 4): cường hóa thất bại từ +7, +10 giữ lại cấp đó
                 if (it.Dh != null) box.Add(Line("Định hồn", (KimXa.HasDh(it, KimXa.DH10) ? "giữ +10" : "") + (KimXa.HasDh(it, KimXa.DH10) && KimXa.HasDh(it, KimXa.DH7) ? ", " : "") + (KimXa.HasDh(it, KimXa.DH7) ? "giữ +7" : "") + " khi cường hóa thất bại"));
             }
-            // Đá quý (docs/thiet-ke/da-quy.md): mỗi lỗ đã đục một dòng, đá đang khảm kèm hiệu ứng theo ô của món
-            if (it.Gem != null && Gem.PartOf(it.Slot) >= 0)
-                for (int gk = 1; gk <= it.Gem.Count; gk++)
-                {
-                    double gv = it.Gem[gk - 1]; if (gv < Gem.HOLE_EMPTY) continue; var gd = Gem.DefP(gv);
-                    box.Add(Line("Lỗ " + gk, gd == null ? "Chưa khảm" : gd.Name + ": " + Gem.Text(gd, Gem.PartOf(it.Slot))));
-                }
             // Ngoại trang (docs/thiet-ke/thoi-trang.md mục 11): phần, hạn dùng; chưa gắn uẩn linh thì không có thuộc tính
             if (ThoiTrang.Is(it))
             {
@@ -452,6 +498,10 @@ namespace LacKiem.Runtime.UI
                         d.style.whiteSpace = WhiteSpace.Normal; box.Add(d);
                     }
             }
+
+            // 6b. Đá quý (docs/thiet-ke/giao-dien/da-quy.md mục 3): tiêu đề và số viên, mỗi lỗ một dòng (đá kèm hiệu ứng theo ô màu loại đá, lỗ
+            // trống, chưa đục); món đục được mà chưa đục lỗ nào chỉ có tiêu đề; thẻ thu gọn bỏ tên đá
+            if (Gem.PartOf(it.Slot) >= 0 && (Gem.Holeable(it) || Gem.Holes(it) > 0)) GemBlock(it, box, compact);
 
             // 7. Thưởng bộ đồ (đợt 8): tên bộ, số ô đang mặc trên tổng; dòng đang bật sáng, dòng chưa bật mờ kèm số món cần mặc
             var suit = Jx2Attrs.SuitOf(jx);

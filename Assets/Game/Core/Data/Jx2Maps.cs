@@ -1342,7 +1342,7 @@ namespace LacKiem.Data
             new NpcDef { Id = "jx8011_hpt", Name = "Hỏa Phụng Tử", Role = "hoaphungvld", Map = "jx8011", X = 35.5, Y = 54.5, Look = new Look { Body = "human", Model = "jx2:passby_088_088_088a:60", Scale = 1 } }, // 昆仑副掌门新
             new NpcDef { Id = "jx300_nhtg", Name = "Ngũ Hành Tôn Giả", Role = "nguhanhtongia", Map = "jx300", X = 276.5, Y = 200.5, Look = new Look { Body = "human", Model = "jx2:passby_087_087_087a:60", Scale = 1 } }, // 昆仑掌门新
             new NpcDef { Id = "jx200_lienchi", Name = "Liên Chi", Role = "lienchi", Map = "jx200", X = 198.5, Y = 232.5, Look = new Look { Body = "human", Model = "jx2:passby_085_085_085a:60", Scale = 1 } }, // 火器房主管
-            new NpcDef { Id = "jx350_hnhy", Name = "Hoàn Nhan Hy Y", Role = "daquy", Map = "jx350", X = 150.5, Y = 210.5, Look = new Look { Body = "human", Model = "jx2:passby_489_489_489_489:70", Scale = 1.08 } }, // 完颜希尹
+            new NpcDef { Id = "jx350_hnhy", Name = "Hoàn Nhan Hy Y", Role = "daquy", Map = "jx350", X = 150.5, Y = 210.5, Look = new Look { Body = "human", Model = "jx2:passby_489_489_489_489:70", Scale = 1.08 }, Hint = "Đục lỗ, khảm đá, ghép đá" }, // 完颜希尹
         };
     }
 }

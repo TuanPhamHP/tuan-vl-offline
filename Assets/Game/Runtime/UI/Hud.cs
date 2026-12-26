@@ -217,7 +217,7 @@ namespace LacKiem.Runtime
             deathBox = Box(18, "#1a0c0a", 0.92f); Center(deathBox, 420); deathBox.style.display = DisplayStyle.None; deathBox.pickingMode = PickingMode.Position; hud.Add(deathBox);
             // Tấm hội thoại NPC trượt từ đáy (NpcSheet.cs), lớp riêng sau HUD
             npcSheet = new NpcSheet(npcLayer);
-            npcSheet.Dismissed += () => { npcId = null; npcFace?.Stop(); shopView = null; sktZone = -1; };
+            npcSheet.Dismissed += () => { npcId = null; npcFace?.Stop(); shopView = null; sktZone = -1; GemReset(); };
             npcSheet.Relaid += () => { npcRev = -1; shopRev = -1; };
             npcSheet.Back += ShopBack;
             foreach (var v in new SheetShop[] { shopNpc, shopDoc, shopMer }) { v.Refresh = RenderShop; v.Say = ShopSay; }
@@ -415,7 +415,7 @@ namespace LacKiem.Runtime
             Death(g);
             BranchPrompt(g);
             if (shopView != null && npcSheet.InShop) { if (shopRev != g.Rev) RenderShop(); }
-            else if (npcId != null && npcRev != g.Rev) RenderNpc();
+            else if (npcId != null) { GemSayTick(); if (npcRev != g.Rev) RenderNpc(); }
             PotArt(c, "hp", qHp, ref potHpT); PotArt(c, "mp", qMp, ref potMpT);
         }
 
@@ -676,7 +676,7 @@ namespace LacKiem.Runtime
             // Bảng lớn nằm trên tấm (npc.md mục 3.3): nói chuyện với NPC thì đóng bảng đang mở
             if (Panels != null && Panels.IsOpen) Panels.Close();
             panelWas = false;
-            npcId = id; npcSay = null; npcBad = false; npcRev = -1; sectDrop = false; sectPage = 0; if (!keep) sktZone = -1;
+            npcId = id; npcSay = null; npcBad = false; npcRev = -1; sectDrop = false; sectPage = 0; if (!keep) { sktZone = -1; GemReset(); }
             StickUp();
             npcSheet.Fit(rootSize, npcPxK, npcIns);
             npcSheet.Open(n?.Name ?? id, n?.Hint, keep);
@@ -849,8 +849,8 @@ namespace LacKiem.Runtime
             }
             else
             {
-                // Liên Chi tự in dòng kết quả (xanh) ở đầu hộp của mình (HudSuKien.cs)
-                if (!string.IsNullOrEmpty(npcSay) && n.Role != SuKienThang.ROLE) sh.Info(npcSay, npcBad);
+                // Liên Chi, Hoàn Nhan Hy Y tự in dòng kết quả (xanh) ở đầu hộp của mình (HudSuKien.cs, HudGem.cs)
+                if (!string.IsNullOrEmpty(npcSay) && n.Role != SuKienThang.ROLE && n.Role != Gem.ROLE) sh.Info(npcSay, npcBad);
                 // Bước "gặp người" đang chờ NPC này
                 if (g.TalkWaiting(npcId)) sh.Task(null).Gold("Kể lại sự việc", () => { npcSay = g.Talk(npcId); npcBad = false; npcRev = -1; });
                 // Đưa thư hằng ngày ở Dã Tẩu (Data/DuaThu.cs)
