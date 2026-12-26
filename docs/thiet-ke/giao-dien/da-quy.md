@@ -74,7 +74,7 @@ Chọn món thì chọn sẵn lỗ trống đầu tiên; không có thì lỗ đ
 - *Khảm vào lỗ trống.* Bốn cột theo loại đá, tiêu đề cột là thuộc tính đá đó cho ở ô của món này, màu loại đá. Trong cột là các viên đang có, cấp cao trước, số cấp ở góc trái trên, số lượng ở góc phải dưới. Chọn sẵn viên cấp cao nhất. Dòng trên: "{tên đá}: {thuộc tính}". Món chưa khóa thì thêm "Khảm xong là món khóa." Nút ấn `kham`, chữ "Khảm".
 - *Lỗ đang có đá.* Cùng bốn cột, thêm nút "Tháo" (ấn `bo`, số Vật phẩm Xu và icon xu dưới chữ) và "Thay" (ấn `doi`). Dòng phụ: "Thay thì mất {loại} {cấp} đang khảm. Muốn giữ thì tháo trước." Bấm Thay lần đầu, dòng trên thành đỏ "Thay thì {tên đá} vỡ luôn, không trả lại. Bấm lần nữa để thay." và chữ nút thành "Thay thật" màu đỏ. Chọn viên, lỗ hay món khác thì trở về như cũ. Bấm lần hai mới gọi lệnh.
 - *Lỗ chưa tới lượt.* Một dòng "Lỗ {k−1} đục xong mới tới lỗ {k}."
-- *Không có viên đá nào.* Một dòng "Chưa có viên đá nào. Mở Rương May Mắn là có." Lỗ đang có đá thì vẫn hiện nút Tháo.
+- *Không có viên đá nào.* Một dòng "Chưa có viên nào để khảm. Ghép đá, mở rương hay mở Túi Đá Quý đều ra đá." Lỗ đang có đá thì vẫn hiện nút Tháo.
 
 Chưa có món nào đục được: thay cả ba khối bằng một khung "Bộ có lỗ: Chiến Cuồng, Hỏa Phụng, Thanh Long, Thương Ưng, Hào Hiệp, Linh Đồ, vũ khí trấn phái." và dòng nhỏ "Mặc vào hoặc để trong hành trang là hiện ở đây."
 
@@ -82,7 +82,7 @@ Chưa có món nào đục được: thay cả ba khối bằng một khung "B�
 
 Bảng bốn hàng loại đá, sáu cột cấp 1 tới 6 (`COMPOSE_MAX`). Mỗi ô là icon kèm số đang có; không có viên nào thì mờ; ghép được ngay thì có chấm xanh `#8fe07a`. Chọn sẵn ô cấp cao nhất ghép được.
 
-Bên phải (cầm dọc thì bên dưới): viên nguồn kèm "đang có/4", mũi tên, viên thành phẩm, tên đá thành phẩm, dòng "Phí mỗi viên {tiền}. Ghép là ăn chắc.", nút ấn `ren` "Ghép 1". Ghép được từ hai viên trở lên thì thêm "Ghép hết {n}". Chọn ô cấp 1 thì ghi "Cấp 1 không ghép ra được." và không có nút.
+Bên phải (cầm dọc thì bên dưới): viên nguồn kèm "đang có/4", mũi tên, viên thành phẩm, tên đá thành phẩm, dòng "Phí mỗi viên {tiền}. Ghép là ăn chắc.", nút ấn `ren` "Ghép 1". Ghép được từ hai viên trở lên thì thêm "Ghép hết {n}". Chọn ô cấp 1 thì ghi "Cấp 1 là nhỏ nhất rồi, nhặt chứ không ghép." và không có nút.
 
 ### 2.4. Rương May Mắn
 
