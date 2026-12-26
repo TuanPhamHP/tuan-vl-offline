@@ -182,8 +182,9 @@ namespace LacKiem.Runtime
                     bool burst = false;
                     // Waittime âm (Delay < 0): phát ngay, lặp tới hết lúc ra chiêu (LateUpdate)
                     foreach (var en in l) if (en.Role == "burst") { burst = true; v.queue.Add((v.clock + Mathf.Clamp(en.Delay, 0, cast * 0.8f), en)); }
-                    // Chiêu chỉ có hiệu ứng bám người (tăng sức, khí công): phát một lượt lúc ra chiêu
-                    if (!burst) foreach (var en in l) if (en.Role == "persist") { v.queue.Add((v.clock, en)); break; }
+                    // Chiêu chỉ có hiệu ứng bám người mà không gắn trạng thái: phát một lượt lúc ra chiêu; chiêu gắn tăng sức, hiệu ứng xấu thì
+                    // hình bám người hiện suốt trạng thái (States)
+                    if (!burst && !StateSkill(c.Skill)) foreach (var en in l) if (en.Role == "persist") { v.queue.Add((v.clock, en)); break; }
                     v.castSkill = c.Skill;
                     break;
                 }
@@ -364,7 +365,7 @@ namespace LacKiem.Runtime
             float cast = (float)Math.Max(0.1, a.CastDur);
             bool burst = false;
             foreach (var en in l) if (en.Role == "burst") { burst = true; v.actorQ.Add((v.clock + Mathf.Min(en.Delay, cast * 0.8f), en, a.Id)); }
-            if (!burst) foreach (var en in l) if (en.Role == "persist") { v.actorQ.Add((v.clock, en, a.Id)); break; }
+            if (!burst && !StateSkill(skill)) foreach (var en in l) if (en.Role == "persist") { v.actorQ.Add((v.clock, en, a.Id)); break; }
         }
 
         /// <summary>Người tung id trên map (đấu thủ, quái, bot giang hồ) để hiệu ứng đi theo; null khi đã mất</summary>
@@ -372,6 +373,7 @@ namespace LacKiem.Runtime
         {
             if (id == g.Player.Id) return g.Player;
             foreach (var m in g.Mobs) if (m.Id == id) return m;
+            foreach (var a in g.Allies) if (a.Id == id) return a;
             return null;
         }
         /// <summary>
@@ -406,6 +408,8 @@ namespace LacKiem.Runtime
             public bool Fly;
             /// <summary>Bẫy đang bám (Zone.Id), 0 là không</summary>
             public double Zone;
+            /// <summary>Hình bám người theo trạng thái (States): id người mang, id chiêu của trạng thái; Skill null là không phải</summary>
+            public double StateActor; public string StateSkill;
             /// <summary>Xương gắn theo SFXPos (đầu, tay, vũ khí, ngực của người chơi); null là đặt ở chân</summary>
             public Transform Bone;
             /// <summary>Lặp tới khi người chơi thôi ra chiêu này (Waittime âm)</summary>
@@ -417,6 +421,7 @@ namespace LacKiem.Runtime
         readonly List<Live> lives = new List<Live>();
         readonly Dictionary<Jx2Fx, Stack<Live>> pool = new Dictionary<Jx2Fx, Stack<Live>>();
         readonly Dictionary<double, Live> byProj = new Dictionary<double, Live>(), byZone = new Dictionary<double, Live>();
+        readonly Dictionary<(double, string), Live> byState = new Dictionary<(double, string), Live>();
         Material matAdd, matAlpha, matAddZ, matAlphaZ;
         MaterialPropertyBlock mpb;
         static Mesh quad;
@@ -451,7 +456,7 @@ namespace LacKiem.Runtime
         {
             if (fx == null || fx.Elems.Length == 0 || !Mats()) return null;
             // Quá trần thì bỏ hiệu ứng cũ nhất, chừa hình bám đạn, bẫy, vùng (cầm khúc, vũ đạo lặp suốt vùng; bỏ đi là hình giật về đầu)
-            if (lives.Count >= CAP) { int k = 0; while (k < lives.Count - 1 && (lives[k].Proj != 0 || lives[k].Zone != 0)) k++; Kill(k); }
+            if (lives.Count >= CAP) { int k = 0; while (k < lives.Count - 1 && (lives[k].Proj != 0 || lives[k].Zone != 0 || lives[k].StateSkill != null)) k++; Kill(k); }
             Live lv;
             if (pool.TryGetValue(fx, out var st) && st.Count > 0) { lv = st.Pop(); lv.Root.gameObject.SetActive(true); }
             else
@@ -461,7 +466,7 @@ namespace LacKiem.Runtime
                 lv.Parts = BuildParts(fx, lv.Root, matAdd, matAlpha, matAddZ, matAlphaZ);
             }
             lv.T = 0; lv.Loop = loop; lv.Life = life; lv.X = x; lv.Y = y; lv.Yaw = yaw; lv.FollowPlayer = follow; lv.Up = 0; lv.FollowId = 0;
-            lv.Bone = null; lv.CastLoop = null; lv.Vx = lv.Vy = 0; lv.Vz = 0; lv.Pitch = 0; lv.Then = null;
+            lv.Bone = null; lv.CastLoop = null; lv.Vx = lv.Vy = 0; lv.Vz = 0; lv.Pitch = 0; lv.Then = null; lv.StateSkill = null; lv.StateActor = 0;
             lv.Proj = proj != null ? proj.Id : 0; lv.Seen = true; lv.Fly = proj != null; lv.Zone = 0;
             if (proj != null) { lv.Sim = new Vector2((float)proj.X, (float)proj.Y); byProj[proj.Id] = lv; }
             lives.Add(lv);
@@ -499,6 +504,7 @@ namespace LacKiem.Runtime
             var lv = lives[i]; lives.RemoveAt(i);
             if (lv.Proj != 0) byProj.Remove(lv.Proj);
             if (lv.Zone != 0) byZone.Remove(lv.Zone);
+            if (lv.StateSkill != null) byState.Remove((lv.StateActor, lv.StateSkill));
             lv.Root.gameObject.SetActive(false);
             if (!pool.TryGetValue(lv.Fx, out var st)) pool[lv.Fx] = st = new Stack<Live>();
             st.Push(lv);
@@ -507,7 +513,7 @@ namespace LacKiem.Runtime
         void ClearAll()
         {
             for (int i = lives.Count - 1; i >= 0; i--) Kill(i);
-            queue.Clear(); actorQ.Clear(); pend.Clear(); shots.Clear(); hero = null; bones.Clear(); boneHero = null; zoneNext.Clear(); zoneTurn.Clear(); castSkill = null;
+            queue.Clear(); actorQ.Clear(); pend.Clear(); shots.Clear(); hero = null; bones.Clear(); boneHero = null; zoneNext.Clear(); zoneTurn.Clear(); castSkill = null; byState.Clear();
         }
 
         void OnDestroy()
@@ -681,12 +687,14 @@ namespace LacKiem.Runtime
             }
             else if (zoneNext.Count > 0) { zoneNext.Clear(); zoneTurn.Clear(); }
 
+            States(g);
+
             float tdt = dt;
             for (int i = lives.Count - 1; i >= 0; i--)
             {
                 var lv = lives[i];
                 lv.T += tdt * 1000;
-                bool done = lv.Proj != 0 || lv.Zone != 0 ? !lv.Seen : lv.Loop ? lv.T >= lv.Life * 1000 : lv.T >= lv.Fx.Duration;
+                bool done = lv.Proj != 0 || lv.Zone != 0 || lv.StateSkill != null ? !lv.Seen : lv.Loop ? lv.T >= lv.Life * 1000 : lv.T >= lv.Fx.Duration;
                 // Lặp suốt lúc ra chiêu: người chơi thôi ra chiêu đó (xong, bị ngắt) thì tan
                 if (lv.CastLoop != null) done = lv.T > 60000 || (lv.T > 200 && !Holding(g, lv.CastLoop));
                 if (done)
@@ -698,8 +706,8 @@ namespace LacKiem.Runtime
                     if (tf != null) Spawn(tf, tx, ty, tyaw, false, 0, null);
                     continue;
                 }
-                if (lv.FollowPlayer) { lv.X = pl.X; lv.Y = pl.Y; }
-                else if (lv.FollowId != 0) { var who = ActorOf(g, lv.FollowId); if (who != null) { lv.X = who.X; lv.Y = who.Y; } }
+                if (lv.FollowPlayer) { lv.X = pl.X; lv.Y = pl.Y; if (lv.StateSkill != null) lv.Yaw = Iso.Yaw(pl.Dir); }
+                else if (lv.FollowId != 0) { var who = ActorOf(g, lv.FollowId); if (who != null) { lv.X = who.X; lv.Y = who.Y; if (lv.StateSkill != null) lv.Yaw = Iso.Yaw(who.Dir); } }
                 else if (lv.Vx != 0 || lv.Vy != 0) { lv.X += lv.Vx * tdt; lv.Y += lv.Vy * tdt; }
                 // Tốc rơi: hạ tới sát đất rồi thôi chúi mũi
                 if (lv.Vz != 0) { lv.Up += lv.Vz * tdt; if (lv.Up <= 0.05f) { lv.Up = 0.05f; lv.Vz = 0; lv.Pitch = 0; } }
@@ -710,7 +718,7 @@ namespace LacKiem.Runtime
         /// <summary>
         /// Người chơi còn đang "ra chiêu" skill theo nghĩa động tác dài của JX2: đang ở trạng thái ra chiêu đó; hoặc còn vùng theo nhịp của chiêu
         /// (Như Lai Thần Chưởng, Ngũ Lôi Chính Pháp Phù: JX2 là một động tác 6–10 giây, lõi là đòn ngắn cộng vùng theo nhịp); hoặc còn thế đứng
-        /// bắn loạt (Kỳ Môn Thuẫn, SkillDef.Volley: JX2 động tác 10,5 giây, lõi là đòn 0,3 giây cộng thế đứng 10 giây)
+        /// bắn loạt hay khiên chặn đạn (Kỳ Môn Thuẫn, SkillDef.Volley hoặc Buff.Block: JX2 động tác 10,5 giây, lõi là đòn ngắn cộng thế đứng 10 giây)
         /// </summary>
         bool Holding(Game g, string skill)
         {
@@ -718,8 +726,75 @@ namespace LacKiem.Runtime
             if (pl.State == "cast" && castSkill == skill) return true;
             foreach (var z in g.Zones) if (z.Skill != null && z.Skill.Id == skill && z.Owner == pl.Id && !z.Trap && z.T <= z.Dur) return true;
             var sd = LacKiem.Data.Skills.SKILL[skill];
-            if (sd != null && Tr(sd.Volley)) { var bs = pl.Buffs; if (bs != null) for (int i = 0; i < bs.Count; i++) if (bs[i].Id == skill) return true; }
+            if (sd != null && (Tr(sd.Volley) || sd.Buff?.Block == true)) { var bs = pl.Buffs; if (bs != null) for (int i = 0; i < bs.Count; i++) if (bs[i].Id == skill) return true; }
             return false;
+        }
+
+        /* ---------- Hình bám người theo trạng thái (PersistSFX) ---------- */
+
+        /// <summary>Số hình bám người trên quái tối đa (quái gần người chơi trước), cho nhẹ khi đánh lan gắn hiệu ứng xấu lên cả bầy</summary>
+        const int STATE_MOBS = 12;
+        /// <summary>Vai persist của chiêu (null khi không có hoặc chiêu là cầm khúc, vũ đạo đã có hình bám người theo vùng); dựng một lần mỗi id</summary>
+        static readonly Dictionary<string, Jx2FxTable.Entry> persistOf = new Dictionary<string, Jx2FxTable.Entry>();
+        static Jx2FxTable.Entry PersistOf(string id)
+        {
+            if (id == null) return null;
+            if (persistOf.TryGetValue(id, out var e)) return e;
+            e = Held(id) ? null : First(Of(id), "persist");
+            persistOf[id] = e; return e;
+        }
+        /// <summary>Chiêu gắn trạng thái mang id của nó (tăng sức lên người tung, hiệu ứng xấu lên kẻ trúng)</summary>
+        static bool StateSkill(string id) { var sd = id != null ? LacKiem.Data.Skills.SKILL[id] : null; return sd != null && (sd.Buff != null || sd.Debuff != null); }
+
+        /// <summary>
+        /// Chiêu có hình gốc JX2 cho trạng thái của nó: hiệu ứng bám người (PersistSFX), hay hiệu ứng ra chiêu lặp suốt thế đứng (Kỳ Môn Thuẫn).
+        /// SkillFx hỏi để bỏ khiên tự vẽ (chủ dự án chốt 26/12/2026, thay quyết định khiên cũ); chiêu không có hình gốc thì giữ khiên
+        /// </summary>
+        public static bool OwnsState(string skill)
+        {
+            if (!On || skill == null) return false;
+            var p = PersistOf(skill); if (p != null && Get(p) != null) return true;
+            var l = Of(skill); if (l != null) foreach (var en in l) if (en.Role == "burst" && en.Delay < 0 && Get(en) != null) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// PersistSFX như engine gốc (chủ dự án chốt 26/12/2026): trạng thái mang id chiêu còn trên người (tăng sức của người chơi, đồng đội;
+        /// hiệu ứng xấu trên quái gần) thì hình bám người của chiêu đó lặp tại chỗ người mang, gắn xương theo SFXPos ở người chơi; trạng thái
+        /// hết thì hình tan. Trước đây chỉ lặp 1,5–3 giây lúc ra chiêu
+        /// </summary>
+        void States(Game g)
+        {
+            foreach (var lv in lives) if (lv.StateSkill != null) lv.Seen = false;
+            var pl = g.Player;
+            StateOf(g, pl, true);
+            foreach (var a in g.Allies) if (a.Hp > 0) StateOf(g, a, false);
+            int n = 0;
+            foreach (var m in g.Mobs)
+            {
+                if (n >= STATE_MOBS) break;
+                if (m.Hp <= 0 || m.Buffs == null || m.Buffs.Count == 0 || Math.Abs(m.X - pl.X) + Math.Abs(m.Y - pl.Y) > 24) continue;
+                n += StateOf(g, m, false);
+            }
+        }
+
+        int StateOf(Game g, Actor a, bool player)
+        {
+            var bs = a.Buffs; if (bs == null) return 0;
+            int made = 0;
+            for (int i = 0; i < bs.Count; i++)
+            {
+                var e = PersistOf(bs[i].Id); if (e == null) continue;
+                var key = (a.Id, bs[i].Id);
+                if (byState.TryGetValue(key, out var have)) { have.Seen = true; made++; continue; }
+                var fx = Get(e); if (fx == null) continue;
+                var nl = Spawn(fx, a.X, a.Y, Iso.Yaw(a.Dir), true, 1e6f, null, player);
+                if (nl == null) continue;
+                nl.StateActor = a.Id; nl.StateSkill = bs[i].Id; nl.Seen = true; byState[key] = nl;
+                if (player) nl.Bone = BoneOf(g, e.Pos); else nl.FollowId = a.Id;
+                made++; // đếm cả hình đã có để trần STATE_MOBS tính đúng số hình đang hiện
+            }
+            return made;
         }
 
         /* ---------- Điểm gắn (SFXPos) ---------- */

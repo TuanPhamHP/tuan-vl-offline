@@ -1050,9 +1050,12 @@ namespace LacKiem.Runtime
         /// </summary>
         void Shield(Game g, float al, float dt)
         {
-            // Khiên Vô Ngã, hoặc khiên chặn đòn bay của thế đứng Kỳ Môn Thuẫn (Buff.Block): cùng hình, màu theo chiêu
+            // Khiên Vô Ngã, hoặc khiên chặn đòn bay của thế đứng Kỳ Môn Thuẫn (Buff.Block): cùng hình, màu theo chiêu. Chiêu có hình gốc JX2 cho
+            // trạng thái (hiệu ứng bám người PersistSFX, hay hiệu ứng ra chiêu lặp suốt thế đứng) thì không vẽ khiên này nữa, hình gốc hiện suốt
+            // trạng thái (chủ dự án chốt 26/12/2026, thay quyết định khiên cũ); chiêu không có hình gốc thì giữ khiên
             var p = g.Player; bool on = false;
-            foreach (var b in p.Buffs) if (b.Id == VONGA || b.Block == true || (b.Id != null && GUARD.Contains(b.Id))) { on = true; shieldSkill = Skills.SKILL[b.Id] != null ? b.Id : VONGA; break; }
+            foreach (var b in p.Buffs)
+                if ((b.Id == VONGA || b.Block == true || (b.Id != null && GUARD.Contains(b.Id))) && !Jx2FxView.OwnsState(b.Id)) { on = true; shieldSkill = Skills.SKILL[b.Id] != null ? b.Id : VONGA; break; }
             if (!on || p.Hp <= 0) { if (shieldOn) Shatter(); shieldOn = false; return; }
             var pp = WorldView.PosOf(p, al); var foot = Iso.W(pp.x, pp.y);
             if (!shieldOn) { shieldOn = true; shieldT = 0; }
