@@ -116,6 +116,8 @@ namespace LacKiem.Data
             KimXa.BAG,
             // Kim Xà vòng 3: Bí Ngân Toản, Bí Ngân Chùy, Luyện Lô Thiết cấp 3 (tin VNG 6376, Ngự Các 15/06/2013), Băng Tinh Thạch (bingjingshi.lua)
             MonPhoBan.BI_NGAN_TOAN, MonPhoBan.BI_NGAN_CHUY, "luyen_lo_thiet_3", MonPhoBan.BANG_TINH,
+            // Kim Xà vòng 4: Bao mảnh Thiên Thạch, Đại Định Hồn (ib.txt dòng 51, 55)
+            MonPhoBan.BAO_MANH_TT, MonPhoBan.DAI_DINH_HON,
             // Văn Sức: nguyên liệu cường hóa, VNG bán ở Ngự Các mục Kỳ Trân Các (docs/thiet-ke/van-suc.md mục 5)
             VanSuc.LUU_KIM, VanSuc.THIEN_VAN,
             // Thiên Kiêu Lệnh: lật lá trả phí sau mỗi ải (docs/thiet-ke/thuong-hai-chau.md mục 8)
@@ -158,6 +160,8 @@ namespace LacKiem.Data
             [KimXa.BAG] = KimXa.BAG_XU,
             // Bí Ngân Toản 120 xu, Bí Ngân Chùy 180 xu, Luyện Lô Thiết cấp 3 1.800 xu (tin VNG 6376); Băng Tinh Thạch 90 xu (chú thích đầu bingjingshi.lua)
             [MonPhoBan.BI_NGAN_TOAN] = 120, [MonPhoBan.BI_NGAN_CHUY] = 180, ["luyen_lo_thiet_3"] = 1800, [MonPhoBan.BANG_TINH] = 90,
+            // Bao mảnh Thiên Thạch (100 mảnh) 1.000 xu, Đại Định Hồn 5.000 xu (ib.txt dòng 51, 55)
+            [MonPhoBan.BAO_MANH_TT] = 1000, [MonPhoBan.DAI_DINH_HON] = 5000,
             // Lưu Kim 80 xu, Thiên Văn Thạch 50 xu (tin VNG hỗ trợ nguyên liệu cường hóa Văn Sức, 2018)
             [VanSuc.LUU_KIM] = VanSuc.LUU_KIM_XU, [VanSuc.THIEN_VAN] = VanSuc.THIEN_VAN_XU,
             // Thiên Kiêu Lệnh: Ngự Các VN bán Bao Nhỏ 10 lệnh 200 xu, Bao Lớn 50 lệnh 1000 xu (item_billing/packed_ib_item.lua), game bán lẻ từng lệnh

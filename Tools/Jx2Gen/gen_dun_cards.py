@@ -75,6 +75,9 @@ GDP = {
     # Kim Xà vòng 3: khoáng, Bí Ngân, Băng Tinh Thạch, Tẩy Tâm Thạch cấp 1 tới 6, Luyện Lô Thiết cấp 1 tới 7 (MonPhoBan.Ttt, Llt)
     (2, 1, 30536): {'Id': 'khoang_tay_tam_thach'}, (2, 1, 30537): {'Id': 'khoang_luyen_lo_thiet'}, (2, 1, 30538): {'Id': 'bi_ngan_toan'},
     (2, 1, 30539): {'Id': 'bi_ngan_chuy'}, (2, 1, 30554): {'Id': 'bang_tinh_thach'}, (2, 1, 31401): {'Id': 'luyen_lo_thiet_7'},
+    # Kim Xà vòng 4: Mảnh Thiên thạch, Hộp Mảnh nhỏ, Bao mảnh, Đại Định Hồn (MonPhoBan.MANH_TT…)
+    (2, 2, 7): {'Id': 'manh_thien_thach'}, (2, 1, 30788): {'Id': 'hop_manh_thien_thach'}, (2, 1, 1049): {'Id': 'bao_manh_thien_thach'},
+    (2, 1, 1113): {'Id': 'dai_dinh_hon'},
     **{(2, 1, 30520 + k): {'Id': 'tay_tam_thach_%d' % k} for k in range(1, 7)}, **{(2, 1, 30526 + k): {'Id': 'luyen_lo_thiet_%d' % k} for k in range(1, 7)},
     (1, 0, 6): {'Pot': 'hp:3'}, (1, 0, 16): {'Pot': 'hp:3,mp:3'}, (1, 0, 11): {'Pot': 'mp:3'}, (1, 0, 32): {'Pot': 'hp:5,mp:5'},
 }

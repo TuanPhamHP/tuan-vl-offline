@@ -260,6 +260,33 @@ namespace LacKiem.Data
         /// đổi ở Ngũ Hành Tôn Giả [Đ: server mở cửa hàng khi dùng Huân chương]
         /// </summary>
         public static readonly (string Id, double Hc)[] HC_TOOLS = { (MonPhoBan.BI_NGAN_TOAN, 4), (MonPhoBan.BI_NGAN_CHUY, 4) };
+        /* ---------- Cường hóa (vòng 4) ---------- */
+        /// <summary>
+        /// Bảng cường hóa Kim Xà (enhance/cape_enhance.txt, badge_enhance.txt, foot_enhance.txt giống nhau; engine xếp detail 152, 153, 154 vào ba
+        /// bảng này): lên +k cộng phòng ngoại, nội Def (giống Items.ENH_ARMOR 15 cấp đầu nên chỉ cần tăng it.Plus), tỉ lệ thành công Odd (%,
+        /// rand(100) &lt; Odd), mỗi lần một viên Mat, phí NeedFee × (cấp hiện tại + 1) đồng JX2. Tối đa +15
+        /// </summary>
+        public static readonly (double Def, double Odd, string Mat, double Fee)[] ENH =
+        {
+            (2, 100, MonPhoBan.MANH_TT, 80), (3, 70, MonPhoBan.MANH_TT, 80), (3, 60, MonPhoBan.MANH_TT, 80), (6, 50, MonPhoBan.MANH_TT, 80),
+            (8, 40, WeaponKf.THIEN_THACH, 80), (12, 30, WeaponKf.THIEN_THACH, 80), (16, 30, WeaponKf.THIEN_THACH, 80),
+            (5, 30, TrangBiBoCt.TTTT, 100), (5, 70, TrangBiBoCt.TTTT, 100), (5, 20, TrangBiBoCt.TTTT, 100), (4, 20, TrangBiBoCt.TTTT, 100),
+            (4, 20, TrangBiBoCt.TTTT, 100), (4, 10, TrangBiBoCt.TTTT, 100), (3, 5, TrangBiBoCt.TTTT, 100), (3, 1, TrangBiBoCt.TTTT, 100),
+        };
+        public static int EnhMax => ENH.Length;
+        /// <summary>
+        /// Hệ số L của công thức phí engine (NeedFee × (cấp + 1) × L, nhân thêm L khi L &gt; 3): cột "Đánh giá đẳng cấp" của Kim Xà ghi "1;8" tới
+        /// "1;12", đọc như số nguyên ra 1 [Đ]
+        /// </summary>
+        public const double ENH_L = 1;
+        /// <summary>Phí lên cấp kế tiếp từ cấp plus, đồng JX2</summary>
+        public static double EnhFee(double plus) => plus < 0 || plus >= ENH.Length ? 0 : ENH[(int)plus].Fee * (plus + 1) * ENH_L * (ENH_L > 3 ? ENH_L : 1);
+        /// <summary>Cờ định hồn (Item.Dh): Định Hồn Thiên Thạch Thần Thạch 2/1/1067 giữ +7 (DING7), Đại Định Hồn 2/1/1113 giữ +10 (DING10)</summary>
+        public const double DH7 = 1, DH10 = 2;
+        public static bool HasDh(Item it, double f) => it?.Dh != null && ((int)it.Dh.Value & (int)f) != 0;
+        /// <summary>Cấp sau khi cường hóa thất bại từ cấp plus (engine 0x8510d9): về +10 nếu đã định hồn +10 và đang từ +10, về +7 nếu định hồn +7 và từ +7, còn lại về +0</summary>
+        public static double EnhFailTo(Item it, double plus) => HasDh(it, DH10) && plus >= 10 ? 10 : HasDh(it, DH7) && plus >= 7 ? 7 : 0;
+
         /// <summary>Dòng công dụng ở thẻ món (Shops.UseLine) của nguyên liệu vòng 3; null khi không phải</summary>
         public static string UseLine(string id)
         {
@@ -269,6 +296,12 @@ namespace LacKiem.Data
             if (o >= 0) return $"Dùng (cần 1 {ItemLooks.Goods(ORES[o].Tool)?.Name}): ra 1 viên cấp 1, 2, 3, 4 theo tỉ lệ 50, 30, 15, 5%, không khóa.";
             foreach (var h in HC_TOOLS) if (h.Id == id) return $"Tự dùng khi mở khoáng. Đổi ở Ngũ Hành Tôn Giả, mỗi món {Js.Num(h.Hc)} Huân chương anh hùng.";
             if (id == MonPhoBan.BANG_TINH) return "Ở Ngũ Hành Tôn Giả: ghép 4 viên Luyện Lô Thiết, Tẩy Tâm Thạch cấp dưới thành 1 viên cấp trên (tới cấp 4), món ra khóa.";
+            // Vòng 4: cường hóa Kim Xà ở Thợ rèn Lưu
+            if (id == MonPhoBan.MANH_TT) return "Cường hóa trang bị dưỡng thành lên +1 tới +4 ở Thợ rèn Lưu (Tương Dương), mỗi lần 1 mảnh.";
+            if (id == MonPhoBan.HOP_MANH_TT) return $"Dùng: nhận {Js.Num(MonPhoBan.HOP_MANH_N)} Mảnh Thiên thạch.";
+            if (id == MonPhoBan.BAO_MANH_TT) return $"Dùng: nhận {Js.Num(MonPhoBan.BAO_MANH_N)} Mảnh Thiên thạch.";
+            if (id == MonPhoBan.DAI_DINH_HON) return "Định hồn trang bị dưỡng thành ở Thợ rèn Lưu: cường hóa từ +10 trở lên thất bại thì về +10 thay vì về +0.";
+            if (id == TrangBiBoCt.DINH_HON) return "Định hồn trang bị dưỡng thành ở Thợ rèn Lưu: cường hóa từ +7 trở lên thất bại thì về +7 thay vì về +0.";
             return null;
         }
     }

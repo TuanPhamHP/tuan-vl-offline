@@ -36,6 +36,8 @@ namespace LacKiem.Sim
                 case MonPhoBan.BI_NGAN_TOAN: return "Bí Ngân Toản tự dùng khi mở Tẩy Tâm Thạch Khoáng.";
                 case MonPhoBan.BI_NGAN_CHUY: return "Bí Ngân Chùy tự dùng khi mở Luyện Lô Thiết Khoáng.";
                 case MonPhoBan.BANG_TINH: return "Mang tới Ngũ Hành Tôn Giả ở Thành Đô để ghép Luyện Lô Thiết, Tẩy Tâm Thạch cấp cao.";
+                case MonPhoBan.MANH_TT: return "Mang tới Thợ rèn Lưu ở Tương Dương để cường hóa trang bị dưỡng thành lên +1 tới +4.";
+                case MonPhoBan.DAI_DINH_HON: return "Mang tới Thợ rèn Lưu ở Tương Dương để định hồn trang bị dưỡng thành (+10).";
             }
             if (MonPhoBan.LltLv(id) > 0) return $"Mang tới Ngũ Hành Tôn Giả ở Thành Đô để tinh luyện trang bị dưỡng thành {Js.Num(MonPhoBan.LltLv(id))} sao.";
             if (MonPhoBan.TttLv(id) > 0) return "Trùng luyện trang bị dưỡng thành tạm đóng (theo server), Tẩy Tâm Thạch chỉ ghép được bằng Băng Tinh Thạch.";
@@ -48,6 +50,12 @@ namespace LacKiem.Sim
         {
             var c = C;
             if (KimXa.OreOf(id) >= 0) { KxOpenOre(id); return; }
+            // Hộp Mảnh Thiên Thạch (Nhỏ) ra 10 mảnh, Bao mảnh Thiên Thạch ra 100 mảnh (other.txt)
+            if (id == MonPhoBan.HOP_MANH_TT || id == MonPhoBan.BAO_MANH_TT)
+            {
+                double nm = id == MonPhoBan.HOP_MANH_TT ? MonPhoBan.HOP_MANH_N : MonPhoBan.BAO_MANH_N; var mk = Shops.MatKey(MonPhoBan.MANH_TT, false);
+                c.Mats[mk] = Math.Max(0, c.Mats[mk]) + nm; Log($"Mở {ItemLooks.Goods(id)?.Name}: nhận {Js.Num(nm)} Mảnh Thiên thạch.", "good"); return;
+            }
             switch (id)
             {
                 case MonPhoBan.MANH_TU_CHAN:

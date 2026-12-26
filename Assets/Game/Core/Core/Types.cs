@@ -82,6 +82,8 @@ namespace LacKiem.Core
         public double? Ul;
         /// <summary>Kim Xà (Data/KimXa): cấp dưỡng thành (null là 1) và kinh nghiệm đã có của cấp đang nuôi; null ở món khác</summary>
         public double? Fl, Fx;
+        /// <summary>Kim Xà đã định hồn (KimXa.DH7, DH10 cộng lại): cường hóa thất bại từ +7 về +7, từ +10 về +10 thay vì về +0; null là chưa</summary>
+        public double? Dh;
     }
 
     public class Stats

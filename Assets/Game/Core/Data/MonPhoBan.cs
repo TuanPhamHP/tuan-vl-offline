@@ -19,6 +19,12 @@ namespace LacKiem.Data
         /// </summary>
         public const string KHOANG_TTT = "khoang_tay_tam_thach", KHOANG_LLT = "khoang_luyen_lo_thiet", BI_NGAN_TOAN = "bi_ngan_toan", BI_NGAN_CHUY = "bi_ngan_chuy",
             BANG_TINH = "bang_tinh_thach";
+        /// <summary>
+        /// Kim Xà vòng 4 (docs/thiet-ke/kim-xa.md mục 11): Mảnh Thiên thạch 2/2/7 (cường hóa +1 tới +4), Hộp Mảnh Thiên Thạch (Nhỏ) 2/1/30788 ra 10
+        /// mảnh, Bao mảnh Thiên Thạch 2/1/1049 ra 100 mảnh, Đại Định Hồn 2/1/1113 (giữ +10 khi cường hóa thất bại)
+        /// </summary>
+        public const string MANH_TT = "manh_thien_thach", HOP_MANH_TT = "hop_manh_thien_thach", BAO_MANH_TT = "bao_manh_thien_thach", DAI_DINH_HON = "dai_dinh_hon";
+        public const double HOP_MANH_N = 10, BAO_MANH_N = 100;
         public const int LLT_MAX = 7, TTT_MAX = 6;
         /// <summary>Khóa Luyện Lô Thiết, Tẩy Tâm Thạch cấp k</summary>
         public static string Llt(int k) => "luyen_lo_thiet_" + k;
@@ -99,6 +105,10 @@ namespace LacKiem.Data
             [KHOANG_LLT] = new GoodsLook { Name = "Luyện Lô Thiết Khoáng", Kind = "Nguyên liệu", Desc = "Luyện Lô Thiết Khoáng, có thể nhận được các loại cấp độ Luyện Lô Thiết, cần phải dùng Bí Ngân Chùy (Ngự Các có bán) để mở.", Art = "jx2goods:158", Quality = 2 },
             [BI_NGAN_TOAN] = new GoodsLook { Name = "Bí Ngân Toản", Kind = "Nguyên liệu", Desc = "Công cụ dùng để mở Tẩy Tâm Thạch Khoáng, nhận được Tẩy Tâm Thạch.", Art = "jx2goods:159", Quality = 2 },
             [BI_NGAN_CHUY] = new GoodsLook { Name = "Bí Ngân Chùy", Kind = "Nguyên liệu", Desc = "Công cụ dùng để mở Luyện Lô Thiết Khoáng, nhận được Luyện Lô Thiết.", Art = "jx2goods:160", Quality = 2 },
+            [MANH_TT] = new GoodsLook { Name = "Mảnh Thiên thạch", Kind = "Nguyên liệu", Desc = "Nguyên liệu để đúc thần khí.", Art = "jx2goods:162", Quality = 2 },
+            [HOP_MANH_TT] = new GoodsLook { Name = "Hộp Mảnh Thiên Thạch (Nhỏ)", Kind = "Túi", Desc = "Một hộp Mảnh Thiên Thạch (Nhỏ), hình như bên trong có chứa một ít Mảnh Thiên Thạch. Nhận được 10 Mảnh Thiên Thạch.", Art = "jx2goods:163", Quality = 2 },
+            [BAO_MANH_TT] = new GoodsLook { Name = "Bao mảnh Thiên Thạch", Kind = "Túi", Desc = "Mảnh Thiên Thạch lớn (chứa 100 mảnh Thiên Thạch).", Art = "jx2goods:164", Quality = 3 },
+            [DAI_DINH_HON] = new GoodsLook { Name = "Đại Định Hồn", Kind = "Thần bí", Desc = "Tinh Hoa Thiên Thạch được Mạc Gia Đại Sư tinh luyện. Vũ khí cường hóa đến cấp 10 khi thất bại sẽ trở về cấp 10, được sử dụng tại thợ rèn Lưu.", Art = "jx2goods:165", Quality = 4 },
             [BANG_TINH] = new GoodsLook { Name = "Băng Tinh Thạch", Kind = "Nguyên liệu", Desc = "Có thể lấy Luyện Lô Thiết, Tẩy Tâm Thạch từ cấp thấp hợp thành cấp cao.", Art = "jx2goods:161", Quality = 3 },
         };
         /// <summary>Luyện Lô Thiết ở ô atlas 143 tới 149, Tẩy Tâm Thạch ở ô 151 tới 156 (ô 150 là Túi Quà Võ Lâm); phẩm theo cấp [Đ]</summary>

@@ -269,5 +269,44 @@ namespace LacKiem.Tests
             // Ngự Các bán Bí Ngân, Luyện Lô Thiết cấp 3, Băng Tinh Thạch theo giá xu VNG
             Assert.AreEqual(240, Shops.LsTOf(MonPhoBan.BI_NGAN_TOAN)); Assert.AreEqual(3600, Shops.LsTOf(MonPhoBan.Llt(3))); Assert.AreEqual(180, Shops.LsTOf(MonPhoBan.BANG_TINH));
         }
+
+        /// <summary>Vòng 4: cường hóa Kim Xà ở Thợ rèn Lưu theo bảng cape_enhance (tối đa +15), thất bại về +0 hay về +7, +10 khi đã định hồn</summary>
+        [Test]
+        public void CuongHoa()
+        {
+            // Bảng: 15 cấp, phòng cộng dồn 83 như Items.PlusSum, vật liệu theo ba khúc, phí NeedFee × (cấp + 1)
+            Assert.AreEqual(15, KimXa.EnhMax); Assert.AreEqual(83, KimXa.ENH.Sum(r => r.Def), 1e-9); Assert.AreEqual(Items.PlusSum(15, false), KimXa.ENH.Sum(r => r.Def), 1e-9);
+            Assert.AreEqual(MonPhoBan.MANH_TT, KimXa.ENH[3].Mat); Assert.AreEqual(WeaponKf.THIEN_THACH, KimXa.ENH[4].Mat); Assert.AreEqual(TrangBiBoCt.TTTT, KimXa.ENH[14].Mat);
+            Assert.AreEqual(1, KimXa.ENH[14].Odd); Assert.AreEqual(80, KimXa.EnhFee(0), 1e-9); Assert.AreEqual(1500, KimXa.EnhFee(14), 1e-9);
+            // Thất bại: về +0; định hồn +7 giữ +7 khi từ +7; định hồn +10 giữ +10 khi từ +10
+            var t = new Item { Plus = 9 }; Assert.AreEqual(0, KimXa.EnhFailTo(t, 9));
+            t.Dh = KimXa.DH7; Assert.AreEqual(7, KimXa.EnhFailTo(t, 9)); Assert.AreEqual(0, KimXa.EnhFailTo(t, 6));
+            t.Dh = KimXa.DH10; Assert.AreEqual(0, KimXa.EnhFailTo(t, 9)); Assert.AreEqual(10, KimXa.EnhFailTo(t, 12));
+            t.Dh = KimXa.DH7 + KimXa.DH10; Assert.AreEqual(7, KimXa.EnhFailTo(t, 9)); Assert.AreEqual(10, KimXa.EnhFailTo(t, 14));
+
+            var g = NewGame(); var c = g.C; var it = KimXa.Make(KimXa.Piece("152_1"), c.NextId++, new Rng(3)); c.Bag.Add(it);
+            StringAssert.Contains("Thợ rèn Lưu", g.KxEnhWhy(it));
+            var n = World.Npc(Game.SMITH_LUU); g.Enter(n.Map, new Pt(n.X + 1, n.Y)); g.Player.X = g.Player.Px = n.X + 1; g.Player.Y = g.Player.Py = n.Y;
+            StringAssert.Contains("Mảnh Thiên thạch", g.KxEnhWhy(it));
+            // Hộp Mảnh Thiên Thạch (Nhỏ) ra 10 mảnh; +1 chắc chắn thành công, trừ một mảnh và phí
+            c.Mats[Shops.MatKey(MonPhoBan.HOP_MANH_TT, true)] = 1; Assert.IsTrue(g.UseGoods(MonPhoBan.HOP_MANH_TT)); Assert.AreEqual(10, Have(g, MonPhoBan.MANH_TT), 1e-9);
+            c.Money = TrangBiBo.Money(1000); double m0 = c.Money, d0 = Items.Jx2Of(it).PDef;
+            Assert.AreEqual("ok", g.KxEnhance(it)); Assert.AreEqual(1, it.Plus); Assert.AreEqual(9, Have(g, MonPhoBan.MANH_TT), 1e-9);
+            Assert.AreEqual(m0 - TrangBiBo.Money(80 / 10000.0), c.Money, 1e-6); Assert.AreEqual(d0 + 2, Items.Jx2Of(it).PDef, 1e-9);
+            // Định hồn +10 rồi thử +14 lên +15 tới khi có kết quả: chỉ ra +15 hay về +10, không mất món
+            StringAssert.Contains("Đại Định Hồn", g.KxSoulWhy(it, true));
+            c.Mats[Shops.MatKey(MonPhoBan.DAI_DINH_HON, false)] = 1; c.Mats[Shops.MatKey(TrangBiBoCt.DINH_HON, false)] = 1;
+            Assert.IsTrue(g.KxSoul(it, true)); Assert.IsTrue(KimXa.HasDh(it, KimXa.DH10)); StringAssert.Contains("đã định hồn", g.KxSoulWhy(it, true));
+            Assert.IsTrue(g.KxSoul(it, false)); Assert.IsTrue(KimXa.HasDh(it, KimXa.DH7) && KimXa.HasDh(it, KimXa.DH10));
+            it.Plus = 14; c.Mats[Shops.MatKey(TrangBiBoCt.TTTT, false)] = 500;
+            for (int i = 0; i < 500 && it.Plus == 14; i++) g.KxEnhance(it);
+            Assert.IsTrue(it.Plus == 10 || it.Plus == 15, "+" + it.Plus); Assert.IsTrue(c.Bag.Contains(it));
+            it.Plus = 15; StringAssert.Contains("+15", g.KxEnhWhy(it));
+            // Lưu, nạp lại giữ cấp cường hóa và cờ định hồn
+            var d = SaveFile.Parse(SaveFile.Serialize(c), c.Epoch); var it2 = d.Bag.First(x => x.Id == it.Id);
+            Assert.AreEqual(15, it2.Plus); Assert.AreEqual(KimXa.DH7 + KimXa.DH10, it2.Dh ?? 0, 1e-9);
+            // Ngự Các: Bao mảnh Thiên Thạch 1.000 xu, Đại Định Hồn 5.000 xu
+            Assert.AreEqual(2000, Shops.LsTOf(MonPhoBan.BAO_MANH_TT)); Assert.AreEqual(10000, Shops.LsTOf(MonPhoBan.DAI_DINH_HON));
+        }
     }
 }

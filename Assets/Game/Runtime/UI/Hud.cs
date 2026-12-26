@@ -929,6 +929,8 @@ namespace LacKiem.Runtime
                 // Thợ rèn Lưu: tách đồ Tàng Kiếm, vũ khí Bộ Phi Yên lấy Phi Yên Thạch (Game.PhiYen); Thiên Thạch linh thạch nâng vũ khí lên +7
                 if (npcId == Game.SMITH_LUU)
                 {
+                    // Cường hóa, định hồn Kim Xà (HudKimXa.cs, kim-xa.md mục 11)
+                    KxEnhBox(g);
                     if (g.GoodsHave(MonPhoBan.TT_LINH_THACH, true) + g.GoodsHave(MonPhoBan.TT_LINH_THACH, false) > 0)
                         sh.Choice("Dùng Thiên Thạch linh thạch nâng vũ khí đang cầm lên +7", () => { if (!g.TtLinh()) { npcSay = g.TtLinhWhy(); npcBad = true; npcRev = -1; } }, why: g.TtLinhWhy(), pic: ItemArt.Goods(MonPhoBan.TT_LINH_THACH, true));
                     foreach (var it in new List<Item>(c.Bag))

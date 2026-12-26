@@ -348,7 +348,12 @@ namespace LacKiem.Runtime.UI
             box.Add(Line("Loại", jx != null ? $"{TypeName(it)} · cần {(jx.Lvl >= 100 ? $"trùng sinh {Fmt.Num(Math.Floor(jx.Lvl / 100))} cấp {Fmt.Num(jx.Lvl % 100)}" : "cấp " + Fmt.Num(jx.Lvl))}" : $"{TypeName(it)} · cấp {Fmt.Num(it.Lvl)}"));
             // Kim Xà: số sao, cấp dưỡng thành và kinh nghiệm (docs/thiet-ke/kim-xa.md vòng 2)
             var kx = KimXa.Piece(it.T);
-            if (kx != null) { double fl = KimXa.FeedLv(it), fm = KimXa.MaxLv(kx); box.Add(Line("Kim Xà", $"{Fmt.Num(kx.Star)} sao · dưỡng thành cấp {Fmt.Num(fl)}/{Fmt.Num(fm)}" + (fl < fm ? $" · {Fmt.Num(it.Fx ?? 0)}/{Fmt.Num(KimXa.NeedExp(kx, fl))} kinh nghiệm" : ""))); }
+            if (kx != null)
+            {
+                double fl = KimXa.FeedLv(it), fm = KimXa.MaxLv(kx); box.Add(Line("Kim Xà", $"{Fmt.Num(kx.Star)} sao · dưỡng thành cấp {Fmt.Num(fl)}/{Fmt.Num(fm)}" + (fl < fm ? $" · {Fmt.Num(it.Fx ?? 0)}/{Fmt.Num(KimXa.NeedExp(kx, fl))} kinh nghiệm" : "")));
+                // Định hồn (vòng 4): cường hóa thất bại từ +7, +10 giữ lại cấp đó
+                if (it.Dh != null) box.Add(Line("Định hồn", (KimXa.HasDh(it, KimXa.DH10) ? "giữ +10" : "") + (KimXa.HasDh(it, KimXa.DH10) && KimXa.HasDh(it, KimXa.DH7) ? ", " : "") + (KimXa.HasDh(it, KimXa.DH7) ? "giữ +7" : "") + " khi cường hóa thất bại"));
+            }
             // Ngoại trang (docs/thiet-ke/thoi-trang.md mục 11): phần, hạn dùng; chưa gắn uẩn linh thì không có thuộc tính
             if (ThoiTrang.Is(it))
             {

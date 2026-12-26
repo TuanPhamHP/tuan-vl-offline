@@ -83,5 +83,34 @@ namespace LacKiem.Runtime
                     why: g.KxToolWhy(t.Id), pic: ItemArt.Goods(t.Id, true));
             }
         }
+
+        /// <summary>
+        /// Cường hóa Kim Xà ở Thợ rèn Lưu (Sim/Game.KimXa.cs, kim-xa.md mục 11): mỗi món Kim Xà đang mặc hay trong hành trang một nút cường hóa (vật
+        /// liệu, phí, tỉ lệ, thất bại về đâu) và nút định hồn +7, +10 khi có viên định hồn. Chỉ đọc state, bấm là gọi lệnh của Game
+        /// </summary>
+        void KxEnhBox(Game g)
+        {
+            var c = g.C; var list = new List<Item>();
+            foreach (var s in KimXa.SLOTS) { var it = c.Equip[s]; if (it != null) list.Add(it); }
+            foreach (var it in c.Bag) if (KimXa.Is(it)) list.Add(it);
+            foreach (var it0 in list)
+            {
+                var it = it0;
+                if (it.Plus < KimXa.EnhMax)
+                {
+                    var r = KimXa.ENH[(int)it.Plus]; double to = KimXa.EnhFailTo(it, it.Plus);
+                    npcSheet.Choice($"Cường hóa {Items.ItemName(it)} lên +{Fmt.Num(it.Plus + 1)}", () => { if (g.KxEnhance(it) == "no") { npcSay = g.KxEnhWhy(it); npcBad = true; npcRev = -1; } },
+                        sub: $"1 {ItemLooks.Goods(r.Mat)?.Name}, {Economy.Money(TrangBiBo.Money(KimXa.EnhFee(it.Plus) / 10000))}, tỉ lệ {Fmt.Num(r.Odd)}%" + (r.Odd < 100 ? $"; thất bại về +{Fmt.Num(to)}." : "."),
+                        why: g.KxEnhWhy(it), pic: ItemArt.Of(it, true), q: it.Q);
+                }
+                foreach (var big0 in new[] { false, true })
+                {
+                    bool big = big0; string gd = big ? MonPhoBan.DAI_DINH_HON : TrangBiBoCt.DINH_HON;
+                    if (KimXa.HasDh(it, big ? KimXa.DH10 : KimXa.DH7) || g.GoodsHave(gd, true) + g.GoodsHave(gd, false) <= 0) continue;
+                    npcSheet.Choice($"Định hồn {Items.ItemName(it)} (+{(big ? 10 : 7)}): 1 {ItemLooks.Goods(gd)?.Name}", () => { if (!g.KxSoul(it, big)) { npcSay = g.KxSoulWhy(it, big); npcBad = true; npcRev = -1; } },
+                        why: g.KxSoulWhy(it, big), pic: ItemArt.Goods(gd, true));
+                }
+            }
+        }
     }
 }

@@ -188,5 +188,60 @@ namespace LacKiem.Sim
             Log($"Đổi được {Js.Num(n)} {ItemLooks.Goods(id)?.Name}.", "good");
             Rev++; return true;
         }
+
+        /* ---------------- Cường hóa Kim Xà (vòng 4) ---------------- */
+
+        /// <summary>
+        /// Vì sao chưa cường hóa được món Kim Xà it; null là được: đứng gần Thợ rèn Lưu (武器强化.lua), món đang mặc hay trong hành trang, chưa +15,
+        /// đủ một viên vật liệu của cấp kế (KimXa.ENH) và phí
+        /// </summary>
+        public string KxEnhWhy(Item it)
+        {
+            if (!KimXa.Is(it)) return "Không phải trang bị dưỡng thành.";
+            if (!NearNpc(SMITH_LUU)) return "Phải đứng gần " + (World.Npc(SMITH_LUU)?.Name ?? "Thợ rèn Lưu") + ".";
+            if (!IsWorn(it) && !C.Bag.Contains(it)) return "Món phải đang mặc hay nằm trong hành trang.";
+            if (it.Plus >= KimXa.EnhMax) return $"Trang bị đã cường hóa tới +{Js.Num(KimXa.EnhMax)}.";
+            var r = KimXa.ENH[(int)it.Plus];
+            if (GoodsAll(r.Mat) < 1) return $"Cần 1 {ItemLooks.Goods(r.Mat)?.Name}.";
+            double fee = TrangBiBo.Money(KimXa.EnhFee(it.Plus) / 10000);
+            return C.Money < fee ? $"Cần {Economy.Money(fee)} phí cường hóa." : null;
+        }
+        /// <summary>
+        /// Cường hóa món Kim Xà it một cấp (engine 0x850112): trừ vật liệu và phí trước, thành công khi rand(100) nhỏ hơn tỉ lệ của bảng; thất
+        /// bại về +0, hay về +7, +10 nếu đã định hồn (KimXa.EnhFailTo); không bao giờ mất món. Lên từ +10 trở lên thì báo toàn server. Trả 'ok' |
+        /// 'fail' | 'no'
+        /// </summary>
+        public string KxEnhance(Item it)
+        {
+            var why = KxEnhWhy(it); if (why != null) { Log(why, "bad"); return "no"; }
+            var r = KimXa.ENH[(int)it.Plus];
+            TakeGoods(r.Mat, 1); C.Money -= TrangBiBo.Money(KimXa.EnhFee(it.Plus) / 10000);
+            bool ok = KxRng.Next() * 100 < r.Odd;
+            if (ok) it.Plus++; else it.Plus = KimXa.EnhFailTo(it, it.Plus);
+            Emit(new EnhanceEvent { Ok = ok, Plus = it.Plus });
+            if (ok) Log(it.Plus >= 10 ? $"Người chơi {C.Name} cường hóa {Items.ItemName(it)} lên +{Js.Num(it.Plus)}!" : $"{Items.ItemName(it)} lên +{Js.Num(it.Plus)}.", it.Plus >= 10 ? "ht" : "good");
+            else Log($"Cường hóa {Items.ItemName(it)} thất bại, còn +{Js.Num(it.Plus)}.", "bad");
+            if (IsWorn(it)) Refresh();
+            Rev++; return ok ? "ok" : "fail";
+        }
+        /// <summary>Vì sao chưa định hồn được món Kim Xà it bằng Định Hồn (big false, giữ +7) hay Đại Định Hồn (big true, giữ +10); null là được</summary>
+        public string KxSoulWhy(Item it, bool big)
+        {
+            if (!KimXa.Is(it)) return "Không phải trang bị dưỡng thành.";
+            if (!NearNpc(SMITH_LUU)) return "Phải đứng gần " + (World.Npc(SMITH_LUU)?.Name ?? "Thợ rèn Lưu") + ".";
+            if (!IsWorn(it) && !C.Bag.Contains(it)) return "Món phải đang mặc hay nằm trong hành trang.";
+            if (KimXa.HasDh(it, big ? KimXa.DH10 : KimXa.DH7)) return $"Trang bị đã định hồn (+{(big ? 10 : 7)}).";
+            string g = big ? MonPhoBan.DAI_DINH_HON : TrangBiBoCt.DINH_HON;
+            return GoodsAll(g) < 1 ? $"Cần 1 {ItemLooks.Goods(g)?.Name}." : null;
+        }
+        /// <summary>Định hồn món Kim Xà it: trừ một viên, gắn cờ giữ +7 hay +10 (engine không xét cấp cường hóa hiện tại, cờ ở lại sau mọi lần cường hóa)</summary>
+        public bool KxSoul(Item it, bool big)
+        {
+            var why = KxSoulWhy(it, big); if (why != null) { Log(why, "bad"); return false; }
+            TakeGoods(big ? MonPhoBan.DAI_DINH_HON : TrangBiBoCt.DINH_HON, 1);
+            it.Dh = (double)((int)(it.Dh ?? 0) | (int)(big ? KimXa.DH10 : KimXa.DH7));
+            Log($"{Items.ItemName(it)} đã định hồn: cường hóa từ +{(big ? 10 : 7)} trở lên thất bại sẽ về +{(big ? 10 : 7)}.", "good");
+            Rev++; return true;
+        }
     }
 }

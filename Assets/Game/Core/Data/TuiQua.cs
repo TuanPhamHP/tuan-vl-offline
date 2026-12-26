@@ -84,6 +84,8 @@ namespace LacKiem.Data
             new TqItem { Id = "tay_tam_thach_3", W = 0.1, Jx2 = "2/1/30523" },
             new TqItem { Id = "luyen_lo_thiet_1", W = 2, Jx2 = "2/1/30527" }, new TqItem { Id = "luyen_lo_thiet_2", W = 0.5, Jx2 = "2/1/30528" },
             new TqItem { Id = "luyen_lo_thiet_3", W = 0.1, Jx2 = "2/1/30529" },
+            // Đại Định Hồn: món thật từ Kim Xà vòng 4 (MonPhoBan.DAI_DINH_HON), trước nằm ở DROPPED
+            new TqItem { Id = "dai_dinh_hon", W = 0.001, Jx2 = "2/1/1113" },
             new TqItem { Book = true, W = 0.05, Jx2 = "0/107/51-66" },
             // Ba dòng VIP (tbVipAward) server ghép vào bảng cho mọi người
             new TqItem { Id = TrangBiBo.KIM, W = 0.01, News = 3, Jx2 = "2/1/30370" },
@@ -91,14 +93,14 @@ namespace LacKiem.Data
             new TqItem { Id = MonPhoBan.MANH_HC7, W = 0.05 / 3, N = 3, News = 2, Jx2 = "2/1/31398" },
         };
 
-        /// <summary>Món của bảng server game chưa có, bị bỏ (tên theo other.txt, nRate của server); tổng 5,6967 (cộng ITEMS ra ITEM_TOTAL)</summary>
+        /// <summary>Món của bảng server game chưa có, bị bỏ (tên theo other.txt, nRate của server); tổng 5,6957 (cộng ITEMS ra ITEM_TOTAL)</summary>
         public static readonly (string Name, double W)[] DROPPED =
         {
             ("Cường hóa quyển 12", 0.1), ("Cường hóa quyển 13", 0.1), ("Cường hóa quyển 14", 0.1), ("Cường hóa quyển 15", 0.1),
             ("Túi Đá Quý Cấp 1", 2), ("Túi Đá Quý Cấp 2", 0.5), ("Túi Đá Quý Cấp 3", 0.1),
             ("Ma Đao Thạch cấp 1", 1), ("Ma Đạo Thạch cấp 2", 0.5), ("Ma Đao Thạch cấp 3", 0.05),
             ("Mảnh Thú Cưỡi", 1), ("Mảnh Giày Kim Xà Cấp 6", 0.1 / 3), ("Mảnh Phi Phong Kim Xà Cấp 6", 0.1 / 3),
-            ("Đại Định Hồn", 0.001), ("Võ Lâm Bảo Điển", 0.01), ("Hồi Tiên Đơn", 0.02),
+            ("Võ Lâm Bảo Điển", 0.01), ("Hồi Tiên Đơn", 0.02),
             ("Rương Trấn Phái", 0.005),
             ("Mảnh Giày Cấp 7", 0.05 / 3), ("Mảnh Phi Phong Cấp 7", 0.05 / 3), ("Cổ Phổ-Túi Tàn Quyển", 0.001),
             ("Túi Đá Quý Cấp 7", 0.005), ("Túi Sách Kỹ Năng Thú Nuôi Cấp 6", 0.005),

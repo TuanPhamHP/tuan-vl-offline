@@ -278,6 +278,15 @@ GOODS += [
     ('bang_tinh_thach', r'\image\item\other\ningshuiqijing_a0.spr', 'Băng Tinh Thạch'),
 ]
 
+# Kim Xà vòng 4 (Data/MonPhoBan.cs, docs/thiet-ke/kim-xa.md mục 11), ô 162 tới 165: Mảnh Thiên thạch 2/2/7, Hộp Mảnh Thiên Thạch (Nhỏ) 2/1/30788,
+# Bao mảnh Thiên Thạch 2/1/1049, Đại Định Hồn 2/1/1113 (tranh lớn theo cột "Hiện hình lớn" của other.txt)
+GOODS += [
+    ('manh_thien_thach', r'\image\item\other\陨铁碎片(d).spr', 'Mảnh Thiên thạch'),
+    ('hop_manh_thien_thach', r'\image\item\other\萝卜小礼盒a0.spr', 'Hộp Mảnh Thiên Thạch (Nhỏ)'),
+    ('bao_manh_thien_thach', r'\image\item\other\打包的陨铁碎片(d).spr', 'Bao mảnh Thiên Thạch'),
+    ('dai_dinh_hon', r'\image\item\other\强化精石.spr', 'Đại Định Hồn'),
+]
+
 
 if __name__ == '__main__':
     main()

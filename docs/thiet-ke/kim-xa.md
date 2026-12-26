@@ -43,7 +43,7 @@ Ký hiệu: **[S]** đọc thẳng từ bảng server JX2 offline, **[V]** từ 
 1. Vòng 1: ba ô Áo choàng, Huy chương, Giày; ba món 1 sao; dòng hiện, dòng ẩn (chưa mở); Túi Trang Bị Kim Xà ở Ngự Các; auto tự mặc khi ô trống (KX-12).
 2. Vòng 2: dưỡng thành ở NPC Ngũ Hành Tôn Giả, Thành Đô (240/223) **[V]**: 8 cấp, kinh nghiệm từng cấp 200, 600, 1.000, 1.200, 1.800, 2.400, 2.800, tổng 10.000 **[S]**; thức ăn Thiết Tinh cấp 1, 2, 3 cho 200, 400, 1.000, món Kim Xà khác cho 300 tới 6.200 theo cấp **[S]**; phí theo kinh nghiệm hệ số 0,25 **[S]**; Thiết Tinh cấp 3 ở Ngự Các 30 xu, cấp 1 và 2 thưởng chiến trường, lôi đài (KX-9).
 3. Vòng 3: tinh luyện (Luyện Lô Thiết cấp 1 cộng 20.000) đổi dòng ẩn, xem rồi giữ hay hủy **[S][V]**; trùng luyện (Tẩy Tâm Thạch) server tắt nên không làm; mở khoáng, ghép bằng Băng Tinh Thạch. Đã làm ngày 26/12/2026, xem mục 10.
-4. Vòng 4: cường hóa +1 tới +15 bằng bảng riêng của JX2 (phòng thủ cộng 2, 3, 3, 6, 8, 12, 16, 5, 5, 5, 4, 4, 4, 3, 3; tỉ lệ 100% xuống 1%; Mảnh Thiên Thạch, Thiên Thạch, Thiên Thạch Tinh Thạch) **[S]**, tách khỏi cường hóa đồ đang có (KX-11).
+4. Vòng 4: cường hóa +1 tới +15 bằng bảng riêng của JX2 (phòng thủ cộng 2, 3, 3, 6, 8, 12, 16, 5, 5, 5, 4, 4, 4, 3, 3; tỉ lệ 100% xuống 1%; Mảnh Thiên Thạch, Thiên Thạch, Thiên Thạch Tinh Thạch) **[S]**, tách khỏi cường hóa đồ đang có (KX-11). Đã làm ngày 26/12/2026, xem mục 11.
 
 ## 6. Nguồn dữ liệu
 
@@ -114,3 +114,18 @@ Nguồn: `equip_evolution.txt`, `equip_feed_npc.lua`, `item_*_park.lua`, `bingji
 - **Nguồn**: khoáng, Băng Tinh Thạch có sẵn trong bảng thưởng Vạn Kiếm Trũng, Thái Nhất Tháp, Lương Sơn, Địa Huyền Cung và lá miễn phí Thương Hải Di Châu, nay trao món thật; Túi Quà Võ Lâm ra Tẩy Tâm Thạch, Luyện Lô Thiết cấp 1, 2, 3 theo `nRate` server 2; 0,5; 0,1. Bí Ngân Toản, Bí Ngân Chùy đổi 4 Huân chương anh hùng mỗi món như cửa hàng 3029 (game đổi ở Ngũ Hành Tôn Giả **[Đ]**), hay mua ở Ngự Các 120, 180 xu; Ngự Các còn bán Luyện Lô Thiết cấp 3 1.800 xu (tin VNG 6376, 15/06/2013) và Băng Tinh Thạch 90 xu (chú thích đầu `bingjingshi.lua`). Luyện Lô Thiết cấp 5, 6, 7 không có nguồn trên server ngoài Long Hổ Đường (cần Bích Túy, không có nguồn) và sự kiện, nên món 5 sao trở lên chưa tinh luyện được **[S]**.
 - **Món hàng** (`MonPhoBan.LOOKS`, tên và lời dẫn của `other.txt`): Luyện Lô Thiết cấp 1 tới 7 ở ô atlas 143 tới 149, Tẩy Tâm Thạch cấp 1 tới 6 ở ô 151 tới 156, hai khoáng, Bí Ngân Toản, Bí Ngân Chùy, Băng Tinh Thạch ở ô 157 tới 161; ô 150 là Túi Quà Võ Lâm.
 - Kiểm tra: `KimXaTests.TinhLuyenMoKhoangBangTinh`.
+
+## 11. Vòng 4: cường hóa (26/12/2026)
+
+Nguồn: `settings/item/enhance/cape_enhance.txt`, `badge_enhance.txt`, `foot_enhance.txt` (ba bảng giống nhau), hàm cường hóa của engine `so2gamesvrd` (0x850112, nhánh thất bại 0x8510d9, phí 0x851cca), `script/中原二区/襄阳/npc/武器强化.lua`. Bản tra cứu đủ địa chỉ và dòng ở `research/kim-xa/vong-4.md` của `~/personal/jx2-combat-formula`.
+
+- **Nơi làm:** Thợ rèn Lưu ở Tương Dương (`jx350_18`, menu cường hóa của `武器强化.lua` đang bật) **[S]**. Tách khỏi cường hóa đồ thường của game ở thợ rèn (đồng, tinh thiết, trần +20), lệnh đó vẫn từ chối Kim Xà (KX-11).
+- **Bảng** (`KimXa.ENH`) **[S]**: lên +1 tới +15 cộng phòng ngoại, nội 2, 3, 3, 6, 8, 12, 16, 5, 5, 5, 4, 4, 4, 3, 3 (cộng dồn 83, trùng 15 cấp đầu của `Items.ENH_ARMOR`, nên phòng thủ đi qua `Items.Jx2Of` như đồ thường); tỉ lệ thành công 100, 70, 60, 50, 40, 30, 30, 30, 70, 20, 20, 20, 10, 5, 1%; mỗi lần một viên: +1 tới +4 Mảnh Thiên thạch, +5 tới +7 Thiên thạch, +8 tới +15 Thiên Thạch Tinh Thạch. Tối đa +15. Mỗi cấp chỉ cộng phòng thủ, không đổi dòng hiện, dòng ẩn; kinh nghiệm khi làm thức ăn đã tăng theo cường hóa từ vòng 2.
+- **Phí:** NeedFee (80 ở +1 tới +7, 100 ở +8 tới +15) × (cấp hiện tại + 1) × L đồng JX2 **[S]**. L lấy từ cột "Đánh giá đẳng cấp" của Kim Xà, ghi "1;8" tới "1;12", đọc như số nguyên ra 1 **[Đ]** (`KimXa.ENH_L`).
+- **Thất bại** **[S]**: vật liệu, phí mất; món về +0 ở mọi cấp. Món đã định hồn bằng Định Hồn Thiên Thạch Thần Thạch (2/1/1067) mà đang từ +7 trở lên thì về +7; đã định hồn bằng Đại Định Hồn (2/1/1113) mà đang từ +10 trở lên thì về +10. Không bao giờ mất món. Lên từ +10 trở lên thì báo toàn server.
+- **Định hồn** **[S]**: ở Thợ rèn Lưu, mỗi loại một viên, gắn cờ lên món (`Item.Dh`, không tăng `SAVE_V`); engine không xét cấp cường hóa hiện tại và cờ ở lại sau mọi lần cường hóa. Thẻ đồ ghi dòng "Định hồn".
+- **Chưa làm:** cường hóa an toàn (Cường hóa quyển 12 tới 15 giữ nguyên cấp khi thất bại ở +12 tới +15) vì server không còn nguồn quyển nào đang chạy; Thiên Thạch linh thạch đưa thẳng Kim Xà lên +7 (engine cho, game hiện chỉ cho vũ khí như lời dẫn món).
+- **Nguồn vật liệu:** Mảnh Thiên thạch từ Hộp Mảnh Thiên Thạch (Nhỏ) 10 mảnh (lá thưởng Lương Sơn, nay trao món thật) và Bao mảnh Thiên Thạch 100 mảnh (Ngự Các 1.000 xu, `ib.txt` dòng 51); Thiên thạch từ Bao Thiên Thạch và bảng thưởng phó bản; Thiên Thạch Tinh Thạch, Định Hồn Thiên Thạch Thần Thạch đã có ở Ngự Các; Đại Định Hồn ở Ngự Các 5.000 xu (`ib.txt` dòng 55), lá thưởng Lương Sơn và Túi Quà Võ Lâm.
+- **Món hàng mới** (`MonPhoBan.LOOKS`, tên và lời dẫn của `other.txt`): Mảnh Thiên thạch, Hộp Mảnh Thiên Thạch (Nhỏ), Bao mảnh Thiên Thạch, Đại Định Hồn ở ô atlas 162 tới 165.
+- **Kỳ vọng:** theo luật này, từ +0 lên +7 tốn trung bình khoảng 455 lần thử; có cả hai cờ định hồn mà không có quyển an toàn thì lên +15 cần cỡ 622 nghìn Thiên Thạch Tinh Thạch, nên +15 gần như không đạt được, đúng như server khi không có quyển.
+- Kiểm tra: `KimXaTests.CuongHoa`.
